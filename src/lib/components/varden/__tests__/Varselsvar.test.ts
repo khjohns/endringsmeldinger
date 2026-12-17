@@ -693,7 +693,9 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
       screen.getByText(/Du sender et nytt svar på kravet hvis du vil endre dem\./)
     ).toBeInTheDocument();
     await fireEvent.click(lenke);
-    expect(await screen.findByText(/^Det forrige svaret er brev \d/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Se brevet før sending' })
+    ).toBeInTheDocument();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
   });
 });

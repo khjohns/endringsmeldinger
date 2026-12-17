@@ -113,9 +113,6 @@
       {#snippet gjelder()}
         {#if kravbrev}{@const l = HODET.erstatter(kravbrev)}{l.foer}{l.lenke}{l.etter}{/if}
       {/snippet}
-      {#if kravbrev && svarbrevet}
-        <p class="merknad">{KRAVSKJEMA.svaretPaaPaaberopelsen(svarbrevet)}</p>
-      {/if}
       <div class="begrunnelse">
         <Tekstomraade
           id={id('tekst')}
@@ -137,6 +134,10 @@
     <div class="stoette kolonnegruppe">
       <Panelramme stegene>
         <div class="handling">
+          <!-- MM-U34 punkt 2: virkningen av å sende står ved knappen (oppdragsgiver 17.12 i #3064). -->
+          {#if kravbrev && svarbrevet}
+            <p class="dempet">{KRAVSKJEMA.svaretPaaPaaberopelsen(svarbrevet)}</p>
+          {/if}
           <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
         </div>
       </Panelramme>
@@ -199,11 +200,6 @@
 </Arbeidsflate>
 
 <style>
-  .merknad {
-    padding-bottom: var(--spacing-4);
-    color: var(--ink-3);
-    font-size: 14px;
-  }
   /* Som seksjonene og foten i `Brevskjema`. */
   .begrunnelse {
     padding: var(--spacing-6) 0;
@@ -215,6 +211,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
+  }
+  .dempet {
+    color: var(--ink-3);
+    font-size: 14px;
   }
   /* Et langt brev ruller i rammen. */
   .stoette {

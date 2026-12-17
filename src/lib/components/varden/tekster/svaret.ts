@@ -54,9 +54,6 @@ const FORMKNAPP: Record<Oppgjoersform, string> = {
 
 export const SKJEMA = haerdet({
   overskrift: 'Svar på kravet',
-  // U-13, T-2 og T-4 i BF-08.
-  forrigeSvar: (b: Brevref, endringsordre = false) =>
-    `Det forrige svaret er ${brevref(b)}, og det står som det ble sendt${endringsordre ? ', også endringsordren i det' : ''}.`,
   lesBrevetHer: 'Les brevet',
   lukkBrevet: 'Lukk brevet',
   varselPunktTittel: 'Varselet om vederlagsjustering',

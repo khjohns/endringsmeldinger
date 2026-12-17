@@ -827,7 +827,6 @@
       ? {
           linje: paaberopelsen ? HODET.forholdet(forholdet?.navn ?? null, paaberopelsen) : null,
           brev: paaberopelsen,
-          merknader: [FRISTKRAV.eldre(forrige, lagtTil!.dato)],
         }
       : forrige
         ? { linje: HODET.erstatter(forrige), brev: forrige }
@@ -906,6 +905,8 @@
         <Melding art="feil" levende={false}>{FRISTKRAV.ingenFristtabell}</Melding>
       {/if}
       {#if forrige}<p class="dempet">{FRISTKRAV.trekkHjelp}</p>{/if}
+      <!-- Ved fristene, ikke i hodet: trekket gjelder dem (oppdragsgiver 17.12 i #3064). -->
+      {#if eldre}<p class="dempet">{FRISTKRAV.eldre(forrige, lagtTil!.dato)}</p>{/if}
       <div class="tabell">
         {#if v.frister.some((p) => p.noekkel !== aapen || p.trukket)}
           <div class="kolonner" aria-hidden="true">

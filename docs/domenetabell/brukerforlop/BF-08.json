@@ -520,6 +520,11 @@
       "dato": "2026-12-07",
       "forhold": "VS-U108, #2731",
       "hva": "Et varsel byggherren ikke påberoper er for sent, og ikke har påberopt før, står ikke i brevet (U-4)."
+    },
+    {
+      "dato": "2026-12-17",
+      "forhold": "#3020, oppdragsgiver 17.12 i #3064",
+      "hva": "Hodet i det nye svaret sier ikke lenger at det forrige svaret står som det ble sendt (U-13)."
     }
   ]
 }

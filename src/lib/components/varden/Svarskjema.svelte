@@ -89,8 +89,6 @@
     onendre = () => {},
     onlagttil = () => {},
     tittel = SVARTITTEL[spor],
-    forrigeSvar = null,
-    forrigeMedEndringsordre = false,
     forbeholdene,
     egnePunkter = false,
   }: {
@@ -157,10 +155,6 @@
     onlagttil?: () => void;
     /** Tittelen på brevet, når svaret ikke gjelder kravet i sporet (VS-U79). */
     tittel?: string;
-    /** Brevet med byggherrens forrige svar, når svaret er et nytt svar på kravet (HF-U29). */
-    forrigeSvar?: Brevet | null;
-    /** Det forrige svaret er en endringsordre, som også står som den ble sendt (T-4 i BF-08). */
-    forrigeMedEndringsordre?: boolean;
     /**
      * Ett felt for forbeholdet per svar i brevet, i stedet for feltet for hele svaret, når brevet
      * har flere svar (LV-U81, #2451). `tekster.forbehold` sier da bare om et forbehold er skrevet.
@@ -438,7 +432,6 @@
   oppfolging={{
     linje: HODET.svar(kravbrevet, gjeldende),
     brev: kravbrevet,
-    merknader: forrigeSvar ? [SKJEMA.forrigeSvar(forrigeSvar, forrigeMedEndringsordre)] : [],
   }}
   {onvedsiden}
   {lagtTil}

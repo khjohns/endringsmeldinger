@@ -1027,7 +1027,6 @@
     ? {
         linje: paaberopelsen ? HODET.forholdet(forholdet?.navn ?? null, paaberopelsen) : null,
         brev: paaberopelsen,
-        merknader: [KRAVSKJEMA.eldre(kravbrevet, lagtTil!.dato)],
       }
     : kravbrevet
       ? { linje: HODET.erstatter(kravbrevet), brev: kravbrevet }
@@ -1083,6 +1082,8 @@
     aktiv={ventendePunkt === id('postene')}
   >
     <p class="intro">{KRAVSKJEMA.posteneIntro}</p>
+    <!-- Ved postene, ikke i hodet: trekket gjelder dem (oppdragsgiver 17.12 i #3064). -->
+    {#if eldre}<p class="intro">{KRAVSKJEMA.eldre(kravbrevet, lagtTil!.dato)}</p>{/if}
     {#if v.poster.length}
       {#if v.poster.some((p) => p.noekkel !== aapen || p.trukket)}
         <div class="kolonner" aria-hidden="true">

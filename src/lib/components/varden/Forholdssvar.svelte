@@ -22,7 +22,6 @@
   import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import {
-    erRegistrertEndringsordre,
     kravversjonenPaaDagen,
     sakenPaaDagen,
     type Kjernesakkontekst,
@@ -56,13 +55,7 @@
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
-  import {
-    brevene,
-    brevMedElement,
-    nyttSvarIUtkastet,
-    standpunktene,
-    underOverskriften,
-  } from './lesing';
+  import { brevene, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
   import {
     begrunnelserForTemaene,
     kravbrevetI,
@@ -218,17 +211,6 @@
   const somSendt = (k: { type: 'brev'; svar: Svarutkast[] }) =>
     lagtTil ? somLagtTil(k) : somNyttSvar(k, valg.erstatter);
   const tilBrevet = $derived(lagtTil ? utkast : somSendt(utkast));
-  const forrigeSvar = $derived(
-    !lagtTil && valg.erstatter ? brevMedElement(u, valg.erstatter) : null
-  );
-  // Et svar lagt til er en endringsordre bare når byggherren har oppgitt det (OV-U6).
-  const forrigeErEndringsordre = $derived.by(() => {
-    const forrige = u.spor.forhold.svar.find((x) => x.id === valg.erstatter);
-    if (!forrige || !blirEndringsordre(forrige.beslutningsgrunnlag)) return false;
-    if (brevMedElement(u, forrige.id)?.sendt === null) return true;
-    const h = u.journal.find((x) => x.art === 'dokument' && x.dokument.id === forrige.dokument);
-    return h?.art === 'dokument' && erRegistrertEndringsordre(forrige, h.dokument);
-  });
   const foersteSporsmaal = $derived(lagene?.ubesvart[0]?.spoersmaal);
   // GR-U12: kjernen stiller spørsmålet om varselet etter punkt 32.2 (#2279).
   const varseletStilt = $derived(stilt(lagene, 'grunnlag_varslet_i_tide'));
@@ -365,8 +347,6 @@
   {u}
   spor="forhold"
   utkast={tilBrevet}
-  {forrigeSvar}
-  forrigeMedEndringsordre={forrigeErEndringsordre}
   medTekstene={(punktene) => somSendt(forholdssvaret(valg, u, kjernesak.regler, punktene, krav)!)}
   {lagtTil}
   {onavbrudd}

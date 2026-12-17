@@ -88,11 +88,11 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     // Svaret kan ikke godtas her når den nye påberopelsen er sendt (MM-U34 punkt 2).
     // #3020: linja under tittelen sier hvilket brev den nye påberopelsen erstatter.
     expect(document.querySelector('.gjelder')).toHaveTextContent(/^erstatter brev 1 av /);
-    expect(
-      skjema.getByText(
-        /^Gjeldende svar på påberopelsen er brev 2\. Du kan ikke godta det svaret her etter at du har sendt brevet\.$/
-      )
-    ).toBeTruthy();
+    // Påminnelsen står i panelet ved knappen, ikke i hodet (oppdragsgiver 17.12 i #3064).
+    const paaminnelsen = screen.getByText(
+      /^Gjeldende svar på påberopelsen er brev 2\. Du kan ikke godta det svaret her etter at du har sendt brevet\.$/
+    );
+    expect(paaminnelsen.closest('form')).toBeNull();
     expect(document.body.textContent).not.toMatch(/Oppdaterer kravet|tilbud/);
     expect(skjema.queryByRole('button', { name: 'Se brevet før sending' })).toBeNull();
     // S-3 B: teksten står slik den sist ble sendt, i ett felt, uten hjelpetekst.

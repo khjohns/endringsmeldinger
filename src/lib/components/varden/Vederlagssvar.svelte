@@ -263,9 +263,6 @@
   );
   // Revisjonen av det gjeldende svaret når kravversjonen har et (HF-U29).
   const utkast = $derived(somNyttSvar(brevutkast, valg.erstatter));
-  const forrigeSvar = $derived(
-    utkast.type === 'revisjon' ? brevMedElement(u, utkast.erstatter) : null
-  );
   // Et svar lagt til forhåndsvises med datoen, så kjernen regner det mot saken slik den var da.
   const etter = $derived(forhaandsvistSvar(kjernesak, utkast, lagtTil));
   // OV-U33: lagene står også før spørsmålene er besvart (`lagIVederlaget`).
@@ -765,7 +762,6 @@
   {u}
   spor="vederlag"
   {utkast}
-  {forrigeSvar}
   medTekstene={(punktene) =>
     somNyttSvar(vederlagssvaret(valg, u, kjernesak.regler, punktene, sendt)!, valg.erstatter)}
   {lagtTil}

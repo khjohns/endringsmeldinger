@@ -63,15 +63,8 @@
     kjernesak: Kjernesakkontekst;
     u: Utledning;
     avsender: Part;
-    /**
-     * Linja under tittelen, med lenken som åpner `brev` ved siden av (#3020). `merknader` står
-     * under hodet, som at kravet er det første i sporet (U-3 i BF-51).
-     */
-    oppfolging?: {
-      linje: Gjelderlinje | null;
-      brev: Brevet | null;
-      merknader?: readonly string[];
-    } | null;
+    /** Linja under tittelen, med lenken som åpner `brev` ved siden av (#3020). */
+    oppfolging?: { linje: Gjelderlinje | null; brev: Brevet | null } | null;
     onvedsiden?: (vedSiden: boolean) => void;
     sendes?: boolean;
     /** Korrespondansen kravet eller svaret legges til fra (OV-U80), eller `null`. */
@@ -171,11 +164,6 @@
         sendes={sendesHerfra}
         gjelder={oppfolging?.linje ? gjelder : undefined}
       >
-        {#if oppfolging?.merknader?.length}
-          <div class="merknader">
-            {#each oppfolging.merknader as m (m)}<p>{m}</p>{/each}
-          </div>
-        {/if}
         {#if lesebrev && leser && side.smal}
           <div class="innebrev" id={leseId}>
             {@render brevet(lesebrev, 'kant')}
@@ -234,14 +222,6 @@
   }
   .brevskjema {
     display: contents;
-  }
-  .merknader {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-1);
-    padding-bottom: var(--spacing-4);
-    color: var(--ink-3);
-    font-size: 14px;
   }
   /* Knappen til brevkontrollen og «Forkast utkast» etter det siste punktet (#3020). */
   .skjemafot {
