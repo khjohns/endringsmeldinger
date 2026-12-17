@@ -7,7 +7,7 @@
 -->
 
 <script lang="ts">
-  import '#lib/components/kontraktsbord/theme.css';
+  import '#lib/termino.css';
   import type { Snippet } from 'svelte';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
@@ -88,7 +88,7 @@
   const fotlinjer = $derived(kontrakt ?? kontraktFraProsjektet());
 </script>
 
-<div class="varden tema-varden" class:innfelt={panelInne} class:toArk>
+<div class="varden termino" class:innfelt={panelInne} class:toArk>
   <!-- Streken løper over panelet og topplinja, også der panelet er felt inn (system.md, «Skallet»). -->
   <div class="toppstrek" aria-hidden="true"></div>
 

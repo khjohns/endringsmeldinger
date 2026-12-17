@@ -28,7 +28,7 @@
   });
 </script>
 
-<div class="tema-varden side">
+<div class="termino side">
   <header class="topp">
     <a class="merkenavn" href={resolve('/')}><Terminomerke /></a>
     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- stien er løst over -->

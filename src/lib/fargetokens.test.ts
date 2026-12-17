@@ -9,15 +9,14 @@
  * tokenet, så et token som bare finnes i én komponent eller bare i mørk modus,
  * regnes som definert.
  *
- * **Kontrast.** Fargeparene leses fra `theme.css` i lys og mørk modus og prøves mot
- * WCAG 2.1 AA (1.4.3 og 1.4.11): 4,5:1 for tekst og 3:1 for fokusmarkeringen. En farge
- * med alfa legges over flaten den står på. Parene er blekknivåene på flatene og
- * statusfargene på sin egen bakgrunn. `--warning`, `--draft` og `--control-border`
- * holder ikke kravet ennå og står i #1258.
+ * **Kontrast.** Fargeparene leses fra `termino.css` i lyst og mørkt tema og prøves mot
+ * WCAG 2.1 AA (1.4.3 og 1.4.11): 4,5:1 for tekst og 3:1 for fokusmarkeringen og markører.
+ * En farge med alfa legges over flaten den står på. Parene er blekknivåene, lenkefargen og
+ * fokusmarkeringen på flatene, statusfargene og utkastet på sin egen bakgrunn, feltkantene,
+ * primærknappens tilstander, sidepanelet og det gule kjennetegnet.
  *
- * **Varden.** Fargene Varden bruker fra de globale temablokkene, skal settes i
- * begge Varden-blokkene. Kontrastprøven dekker også lenkefargen, overleggsflaten,
- * brevflatene, utkast, feltkanter, primærknappens tilstander og sidepanelet.
+ * **Termino.** Profilfargene står med verdiene fra `docs/design/termino/profil/farger.json`,
+ * og hver farge i lyst tema har en egen verdi i mørkt tema (#3048).
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -26,7 +25,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const TEMA = join(SRC, 'lib', 'components', 'kontraktsbord', 'theme.css');
+const TEMA = join(SRC, 'lib', 'termino.css');
+const PROFILFARGER = resolve(SRC, '..', 'docs', 'design', 'termino', 'profil', 'farger.json');
 
 function kildefiler(mappe: string): string[] {
   return readdirSync(mappe, { withFileTypes: true }).flatMap((e) => {
@@ -65,7 +65,7 @@ export function udefinerteTokens(tekster: Record<string, string>): Record<string
   );
 }
 
-type Modus = 'lys' | 'mørk' | 'varden' | 'varden-mørk';
+type Modus = 'lys' | 'mørk';
 type Rgba = [number, number, number, number];
 
 function temablokker(css: string): Record<Modus, Record<string, string>> {
@@ -79,20 +79,13 @@ function temablokker(css: string): Record<Modus, Record<string, string>> {
   return {
     lys: les(/(?<=^|\})\s*:root\s*\{([^}]*)\}/g),
     mørk: les(/:root\.dark\s*\{([^}]*)\}/g),
-    varden: les(/(?<=^|\})\s*\.tema-varden\s*\{([^}]*)\}/g),
-    'varden-mørk': les(/:root\.dark\s+\.tema-varden\s*\{([^}]*)\}/g),
   };
 }
 
 /** Tokenverdiene med arv mellom temablokkene. */
 export function tokenverdier(css: string): Record<Modus, Record<string, string>> {
-  const { lys, mørk, varden, 'varden-mørk': vardenMørk } = temablokker(css);
-  return {
-    lys,
-    mørk: { ...lys, ...mørk },
-    varden: { ...lys, ...varden },
-    'varden-mørk': { ...lys, ...mørk, ...varden, ...vardenMørk },
-  };
+  const { lys, mørk } = temablokker(css);
+  return { lys, mørk: { ...lys, ...mørk } };
 }
 
 function farge(verdier: Record<string, string>, token: string): Rgba {
@@ -141,8 +134,7 @@ export function kontrast(a: Rgba, b: Rgba): number {
 
 const BLEKK = ['--ink', '--ink-2', '--ink-3', '--ink-4'];
 const FLATER = ['--canvas', '--surface', '--surface-warm', '--surface-inset', '--surface-selected'];
-const STATUS = ['--danger', '--success'];
-/** Den aktive tonen for det som gjelder, bare i brevtråden i Varden. */
+/** Den aktive tonen for det som gjelder, bare i brevtråden. */
 const BREVFLATER = ['--flate-gjeldende'];
 
 /** Parene under kravet, som «modus: forgrunn på bakgrunn (forholdstall)». */
@@ -153,20 +145,10 @@ export function brudd(verdier: Record<Modus, Record<string, string>>): string[] 
     const forhold = kontrast(over(farge(verdier[modus], fg), flate), flate);
     if (forhold < krav) funn.push(`${modus}: ${fg} på ${bg} (${forhold.toFixed(2)})`);
   };
-  for (const modus of ['lys', 'mørk', 'varden', 'varden-mørk'] as const) {
-    for (const bg of FLATER) {
-      for (const fg of BLEKK) prov(modus, fg, bg, 4.5);
-      prov(modus, '--control-focus', bg, 3);
-    }
-    for (const s of STATUS) prov(modus, s, `${s}-bg`, 4.5, '--surface');
-  }
-  for (const modus of ['varden', 'varden-mørk'] as const) {
-    for (const bg of [...FLATER, '--overlay-1', ...BREVFLATER]) prov(modus, '--brand', bg, 4.5);
-    for (const fg of BLEKK) prov(modus, fg, '--overlay-1', 4.5);
-    prov(modus, '--control-focus', '--overlay-1', 3);
+  for (const modus of ['lys', 'mørk'] as const) {
     // Flatene i brevtråden (#2560, system.md «Farge som betyr noe»): teksten og fokus står på dem.
-    for (const bg of BREVFLATER) {
-      for (const fg of BLEKK) prov(modus, fg, bg, 4.5);
+    for (const bg of [...FLATER, '--overlay-1', ...BREVFLATER]) {
+      for (const fg of [...BLEKK, '--brand']) prov(modus, fg, bg, 4.5);
       prov(modus, '--control-focus', bg, 3);
     }
     prov(modus, '--draft', '--draft-bg', 4.5);
@@ -184,6 +166,8 @@ export function brudd(verdier: Record<Modus, Record<string, string>>): string[] 
       for (const fg of BLEKK) prov(modus, fg, bg, 4.5);
       prov(modus, '--control-focus', bg, 3);
     }
+    // Gult er kjennetegn på dyp grønn, ikke tekst på lys flate (profilguiden, «Gult som kjennetegn»).
+    prov(modus, '--gul', '--symbol', 3);
   }
   return funn;
 }
@@ -196,18 +180,18 @@ describe('fargetokenene i src/', () => {
     expect(udefinerteTokens(tekster)).toEqual({});
   });
 
-  it('blekknivåene, fokusmarkeringen og statusfargene i theme.css holder WCAG AA i lys og mørk modus og i Varden', () => {
+  it('fargeparene i termino.css holder WCAG AA i lyst og mørkt tema', () => {
     expect(brudd(tokenverdier(readFileSync(TEMA, 'utf8')))).toEqual([]);
   });
 
   it('--ink-ghost er pynt og har en annen verdi enn --ink-4 i begge modi', () => {
     const verdier = tokenverdier(readFileSync(TEMA, 'utf8'));
-    for (const modus of ['lys', 'mørk', 'varden', 'varden-mørk'] as const)
+    for (const modus of ['lys', 'mørk'] as const)
       expect(verdier[modus]['--ink-ghost'], modus).not.toBe(verdier[modus]['--ink-4']);
   });
 });
 
-/** De ti lysverdiene for Varden i skoggrønt. */
+/** De ti lysverdiene i skoggrønt. */
 const SKOG_LYS = {
   '--brand': '#174d44',
   '--canvas': '#e9efec',
@@ -221,28 +205,39 @@ const SKOG_LYS = {
   '--rule-strong-color': '#b6c8c0',
 };
 
-describe('Varden-tokenene i theme.css i skoggrønt', () => {
+describe('Termino-tokenene i termino.css', () => {
   const css = readFileSync(TEMA, 'utf8');
   const blokker = temablokker(css);
   const verdier = tokenverdier(css);
 
-  it('lys modus bruker de ti verdiene for skoggrønt', () => {
-    expect(verdier.varden).toMatchObject(SKOG_LYS);
+  it('lyst tema bruker de ti verdiene for skoggrønt', () => {
+    expect(verdier.lys).toMatchObject(SKOG_LYS);
   });
 
-  it.each(['varden', 'varden-mørk'] as const)('%s har egen fokusfarge', (modus) => {
+  it('lyst tema har hver profilfarge med verdien i farger.json (#3048)', () => {
+    const profil: Record<string, string> = JSON.parse(readFileSync(PROFILFARGER, 'utf8'));
+    for (const [navn, verdi] of Object.entries(profil)) {
+      expect(farge(verdier.lys, `--${navn}`), navn).toEqual(farge({ x: verdi }, 'x'));
+    }
+  });
+
+  it('ingen fil i src/ bruker det gule kjennetegnet som tekstfarge (profilguiden)', () => {
+    const brukere = kildefiler(SRC).filter((f) =>
+      /(?<![\w-])color\s*:\s*var\(\s*--gul\b/.test(utenKodekommentarer(readFileSync(f, 'utf8')))
+    );
+    expect(brukere).toEqual([]);
+  });
+
+  it.each(['lys', 'mørk'] as const)('%s har egen fokusfarge', (modus) => {
     expect(farge(verdier[modus], '--control-focus')).not.toEqual(farge(verdier[modus], '--brand'));
   });
 
-  it.each(['varden', 'varden-mørk'] as const)(
-    '%s skiller aktivt spor fra hover i panelet',
-    (modus) => {
-      const palett = verdier[modus];
-      expect(farge(palett, '--sidebar-active')).not.toEqual(farge(palett, '--sidebar-hover'));
-    }
-  );
+  it.each(['lys', 'mørk'] as const)('%s skiller aktivt spor fra hover i panelet', (modus) => {
+    const palett = verdier[modus];
+    expect(farge(palett, '--sidebar-active')).not.toEqual(farge(palett, '--sidebar-hover'));
+  });
 
-  it.each(['varden', 'varden-mørk'] as const)(
+  it.each(['lys', 'mørk'] as const)(
     '%s skiller knappens normaltilstand, hover og trykk (#2575)',
     (modus) => {
       const palett = verdier[modus];
@@ -255,7 +250,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
   );
 
   // system.md, «Radius betyr noe», og #2178 punkt 6.
-  it.each(['varden', 'varden-mørk'] as const)('%s bruker vedtatt bredde og radius', (modus) => {
+  it.each(['lys', 'mørk'] as const)('%s bruker vedtatt bredde og radius', (modus) => {
     expect(verdier[modus]).toMatchObject({
       '--varden-ark': '760px',
       '--varden-stoette': '360px',
@@ -267,7 +262,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
   });
 
   it('flaten for gjeldende brev settes i Varden selv i lys og mørk modus og skiller seg fra den nøytrale raden, og haken synes på begge (#2560)', () => {
-    for (const modus of ['varden', 'varden-mørk'] as const) {
+    for (const modus of ['lys', 'mørk'] as const) {
       for (const token of BREVFLATER) expect(blokker[modus], modus).toHaveProperty(token);
       for (const bakgrunn of ['--surface', '--flate-gjeldende']) {
         expect(
@@ -279,7 +274,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   });
 
-  it.each(['varden', 'varden-mørk'] as const)(
+  it.each(['lys', 'mørk'] as const)(
     '%s skiller brev med en synlig linje mot begge naboflatene',
     (modus) => {
       const palett = verdier[modus];
@@ -290,7 +285,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  it.each(['varden', 'varden-mørk'] as const)(
+  it.each(['lys', 'mørk'] as const)(
     '%s skiller gjeldende brev fra valgt flate, hover og innfelte flater (#2912)',
     (modus) => {
       const palett = verdier[modus];
@@ -306,7 +301,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  it.each(['varden', 'varden-mørk'] as const)(
+  it.each(['lys', 'mørk'] as const)(
     '%s har en kant på sekundærknappen som holder 3:1 mot flaten (WCAG 1.4.11, #2912)',
     (modus) => {
       const palett = verdier[modus];
@@ -316,7 +311,7 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  it.each(['varden', 'varden-mørk'] as const)(
+  it.each(['lys', 'mørk'] as const)(
     '%s skiller treffet i søket fra hvit og gjeldende rad, og blekket holder 4,5:1 på det (#2912)',
     (modus) => {
       const palett = verdier[modus];
@@ -328,52 +323,12 @@ describe('Varden-tokenene i theme.css i skoggrønt', () => {
     }
   );
 
-  it('Varden setter fargene den leser fra temaet, i både lys og mørk modus (#2575)', () => {
-    // Typografi og mål er felles for begge modi (system.md, «Typografi» og «Avstand, mål og radius»).
-    const felles = new Set([
-      '--font-sans',
-      '--font-brev',
-      '--font-brev-bh',
-      '--sperring-20',
-      '--sperring-24',
-      '--varden-ark',
-      '--varden-stoette',
-      '--varden-skjemapanel',
-      '--varden-arbeid',
-      '--varden-ramme',
-      '--varden-sporrom',
-      '--varden-panelbredde',
-      '--varden-sportittel',
-      '--varden-seksjonshode',
-      '--r-knapp',
-      '--r-kort',
-      '--r-merke',
-      '--r-felt',
-      '--r-innfelt',
-    ]);
-    // Mappa inkluderer Vardenskall og Saksliste.
-    const brukte = new Set(
-      kildefiler(join(SRC, 'lib', 'components', 'varden')).flatMap((fil) =>
-        lesteTokens(utenKodekommentarer(readFileSync(fil, 'utf8')))
-      )
-    );
-    // Følg også referanser i temaet, for eksempel valgtflatens kobling til --brand-bg.
-    for (const token of brukte)
-      for (const modus of ['varden', 'varden-mørk'] as const)
-        for (const referanse of lesteTokens(blokker[modus][token] ?? '')) brukte.add(referanse);
-
-    const globale = { ...blokker.lys, ...blokker.mørk };
-    const påkrevde = new Set([
-      ...[...brukte].filter((token) => Object.hasOwn(globale, token) && !felles.has(token)),
-      '--danger',
-      '--danger-bg',
-      '--danger-border',
-      '--rule-subtle-color',
-    ]);
-    for (const modus of ['varden', 'varden-mørk'] as const) {
-      const mangler = [...påkrevde].filter((token) => !Object.hasOwn(blokker[modus], token));
-      expect(mangler.sort(), modus).toEqual([]);
-    }
+  it('hver farge i lyst tema har en egen verdi i mørkt tema (#2575, #3048)', () => {
+    const farger = Object.entries(blokker.lys)
+      .filter(([, verdi]) => /#|rgba?\(|color-mix\(/.test(verdi))
+      .map(([token]) => token);
+    const mangler = farger.filter((token) => !Object.hasOwn(blokker.mørk, token));
+    expect(mangler.sort()).toEqual([]);
   });
 
   it('ingen fil i varden/ eller om-varden/ nevner font-mono, så tallene står i Inter (oppdragsgiver 07.11, system.md «Typografi»)', () => {
@@ -416,22 +371,21 @@ describe('kontrollene i vaktene', () => {
     expect(kontrast([119, 119, 119, 1], [255, 255, 255, 1])).toBeCloseTo(4.48, 2);
   });
 
-  it('et par under kravet meldes med modus og forholdstall, og mørk modus og Varden arver det de ikke setter selv', () => {
+  it('et par under kravet meldes med tema og forholdstall, og mørkt tema arver det det ikke setter selv', () => {
     const verdier = tokenverdier(
       [
         ':root {\n  --ink: #000000; --ink-2: #000000; --ink-3: #000000; --ink-4: #777777;',
         '  --control-focus: var(--ink);',
         ...FLATER.map((f) => `  ${f}: #ffffff;`),
-        '  --overlay-1: #ffffff;',
-        ...STATUS.map((s) => `  ${s}: #000000; ${s}-bg: rgba(0, 0, 0, 0.1);`),
-        '}',
-        ':root.dark {\n  --ink-4: #ffffff;\n  --canvas: #000000;\n}',
-        '.tema-varden {\n  --draft: #999999; --draft-bg: #ffffff; --control-border-color: #eeeeee;',
+        '  --overlay-1: #ffffff; --gul: #ffbf30; --symbol: #092f2a;',
+        '  --danger: #000000; --danger-bg: rgba(0, 0, 0, 0.1);',
+        '  --draft: #999999; --draft-bg: #ffffff; --control-border-color: #eeeeee;',
         '  --sidebar-bg: #000000; --sidebar-active: #000000; --sidebar-hover: #111111; --sidebar-text: #ffffff;',
         '  --sidebar-muted: #444444; --sidebar-focus: #ffffff;',
         '  --brand: #000000; --brand-hover: #ffffff; --brand-active: #eeeeee; --on-brand: #ffffff;',
         '  --flate-gjeldende: #ffffff;\n}',
-        ':root.dark .tema-varden {\n  --on-brand: #111111; --flate-gjeldende: #000000;\n}',
+        ':root.dark {\n  --ink-4: #ffffff;\n  --canvas: #000000;',
+        '  --on-brand: #111111; --flate-gjeldende: #000000;\n}',
       ].join('\n')
     );
     expect(verdier.mørk['--ink-2']).toBe('#000000');
@@ -439,18 +393,15 @@ describe('kontrollene i vaktene', () => {
     expect(funn).toContain('lys: --ink-4 på --surface (4.48)');
     expect(funn).toContain('mørk: --ink-4 på --surface (1.00)');
     expect(funn).toContain('mørk: --ink på --canvas (1.00)');
-    expect(funn).toContain('varden: --ink-4 på --surface (4.48)');
-    expect(funn).toContain('varden: --draft på --draft-bg (2.85)');
-    expect(funn).toContain('varden: --control-border-color på --surface-inset (1.16)');
-    expect(funn).toContain('varden: --sidebar-muted på --sidebar-bg (2.16)');
-    expect(funn).toContain('varden: --sidebar-muted på --sidebar-hover (1.94)');
-    expect(funn).toContain('varden: --on-brand på --brand-hover (1.00)');
-    expect(funn).toContain('varden: --on-brand på --brand-active (1.16)');
-    expect(funn).toContain('varden-mørk: --brand på --canvas (1.00)');
-    expect(funn).toContain('varden-mørk: --brand på --flate-gjeldende (1.00)');
-    expect(funn).toContain('varden-mørk: --on-brand på --brand (1.11)');
-    expect(funn).toContain('varden-mørk: --ink på --canvas (1.00)');
-    expect(verdier.varden['--on-brand']).toBe('#ffffff');
-    expect(funn.filter((f) => f.includes('--success'))).toEqual([]);
+    expect(funn).toContain('lys: --draft på --draft-bg (2.85)');
+    expect(funn).toContain('lys: --control-border-color på --surface-inset (1.16)');
+    expect(funn).toContain('lys: --sidebar-muted på --sidebar-bg (2.16)');
+    expect(funn).toContain('lys: --sidebar-muted på --sidebar-hover (1.94)');
+    expect(funn).toContain('lys: --on-brand på --brand-hover (1.00)');
+    expect(funn).toContain('lys: --on-brand på --brand-active (1.16)');
+    expect(funn).toContain('mørk: --brand på --canvas (1.00)');
+    expect(funn).toContain('mørk: --brand på --flate-gjeldende (1.00)');
+    expect(funn).toContain('mørk: --on-brand på --brand (1.11)');
+    expect(verdier.lys['--on-brand']).toBe('#ffffff');
   });
 });

@@ -52,15 +52,9 @@
   --color-score-low-bg: var(--koe-score-low-bg);
 }
 
-/* ── Light theme (default) ── */
-/*
- * Fargene eies av `#lib/components/kontraktsbord/theme.css`, som lastes globalt
- * i `+layout.svelte`. Blokkene under binder bare det eldre --koe-*-vokabularet
- * til de tokenene, slik at råverdiene står ett sted. Den grønne paletten har
- * erstattet det tidligere stålblå systemet i sin helhet.
- *
- * `vekt-dim` og `vekt-bg-strong` finnes ikke som egne toner i temaet og
- * avledes derfor fra aksenten i stedet for å settes for hånd.
+/* ── Det eldre --koe-*-vokabularet ──
+ * Fargene står i `#lib/termino.css`, som lastes globalt i `+layout.svelte`. Blokken binder
+ * bare --koe-* til de tokenene, så verdiene står ett sted og følger mørkt tema derfra.
  */
 :root {
   --koe-canvas: var(--canvas);
@@ -76,27 +70,18 @@
 
   --koe-wire: var(--rule-color);
   --koe-wire-strong: var(--rule-strong-color);
-  --koe-wire-focus: var(--brand-contrast);
+  --koe-wire-focus: var(--control-focus);
 
-  --koe-vekt: var(--brand-contrast);
-  --koe-vekt-dim: color-mix(in srgb, var(--brand-contrast) 85%, #000);
+  --koe-vekt: var(--brand);
+  --koe-vekt-dim: var(--brand-hover);
   --koe-vekt-bg: var(--brand-bg);
-  --koe-vekt-bg-strong: color-mix(in srgb, var(--brand-contrast) 12%, transparent);
+  --koe-vekt-bg-strong: color-mix(in srgb, var(--brand) 12%, transparent);
 
-  --koe-score-high: var(--success);
+  --koe-score-high: var(--enighetsmerke);
   --koe-score-high-bg: var(--success-bg);
   --koe-score-mid: var(--ink-4);
   --koe-score-low: var(--danger);
   --koe-score-low-bg: var(--danger-bg);
-}
-
-/* ── Mørkt tema ──
- * theme.css bytter selv tokenene på :root.dark, så bindingene over gjelder
- * begge modi. Bare `vekt-dim` trenger en egen verdi: i mørk modus er --brand
- * den dempede tonen og --brand-contrast den lyse (motsatt av lys modus).
- */
-.dark {
-  --koe-vekt-dim: var(--brand);
 }
 
 /* ── Reset ── */
