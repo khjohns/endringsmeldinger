@@ -99,7 +99,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - `--danger` er feil.
 - **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
   Rett under svaret som gjør svarene under subsidiære, står setningen «Svarene under er
-  subsidiære.», med kravposten eller fristen når innsigelsen bare rammer én. Over hvert
+  subsidiære.», med kravposten når innsigelsen bare rammer én av flere kravposter i lista. Over hvert
   spørsmål som følger, står ordet «Subsidiært» som dempet tekst, i samme familie som «Valgfri» og
   henvisningen, uten flate, ramme eller merke. Skjemaet skiller ikke lagene: ett ord også ved
   flere lag (#3024). Ordet åpner lista «Gjelder hvis» med én linje per innsigelse spørsmålet

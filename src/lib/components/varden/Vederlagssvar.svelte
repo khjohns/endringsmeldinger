@@ -1179,11 +1179,9 @@
             feil={feil(`${uid}-saerskilt-begrenset`)}
           />
         {/if}
-        <!-- Innsigelsen etter punkt 34.1.3 rammer bare den særskilte posten (VS-U119, VS-U120). -->
-        <Subsidiaersetning
-          vis={s.varsletITide === false && innsigelsenRammer('34.1.3')}
-          gjelder={SKJEMA.denSaerskiltePosten}
-        />
+        <!-- Innsigelsen etter punkt 34.1.3 rammer bare den særskilte posten (VS-U119, VS-U120), som er
+           det siste punktet, så setningen nevner den ikke. -->
+        <Subsidiaersetning vis={s.varsletITide === false && innsigelsenRammer('34.1.3')} />
         <Gjelderhvis
           id={`${uid}-saerskilt-form-forutsetninger`}
           liste={formforutsetningeneISaerskilt}
@@ -1201,7 +1199,6 @@
         )}
         <Subsidiaersetning
           vis={avviserFormen(s) && formenRammer((x) => x.saerskilt === SAERSKILT)}
-          gjelder={SKJEMA.denSaerskiltePosten}
         />
         <!-- Har beløpet samme vilkår som oppgjørsformen, står de én gang, og beløpet viser til dem,
            som for kravpostene (KA-U72, #3016). -->

@@ -58,6 +58,7 @@
     color: var(--ink-3);
   }
   .ordet {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-1);
@@ -69,12 +70,22 @@
     color: inherit;
     cursor: pointer;
   }
+  /* Treffflaten er 40 px høy og når ikke spørsmålet under (`.betinget` har 8 px mellomrom). */
+  .ordet::after {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
   .ordet:hover {
     color: var(--ink);
   }
+  .ordet:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
+  }
   .pil {
     display: inline-flex;
-    transition: transform 0.12s ease;
+    transition: transform 0.12s ease-out;
   }
   .aapen .pil {
     transform: rotate(90deg);
@@ -88,9 +99,6 @@
     padding: var(--spacing-1) 0 var(--spacing-1) var(--spacing-3);
     border-left: 1px solid var(--rule-strong-color);
     color: var(--ink-2);
-  }
-  .forutsetninger[hidden] {
-    display: none;
   }
   .forutsetninger p {
     font-weight: 600;

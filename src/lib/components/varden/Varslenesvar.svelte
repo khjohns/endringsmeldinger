@@ -352,7 +352,7 @@
         <Subsidiaersetning
           vis={varseletKomForSent(v.varsletITide, foerI(p)) &&
             varseletRammer([justeringenGjelderHvis], p.hjemmel)}
-          gjelder={p.post.betegnelse}
+          gjelder={varslene.poster.length > 1 ? p.post.betegnelse : null}
         />
       {/snippet}
       <Spoersmaal
