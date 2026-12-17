@@ -1,7 +1,9 @@
 import { haerdet } from './format';
 /** Skjemaet for byggherrens svar på forholdet (`Forholdssvar.svelte`). */
 export const FORHOLDSSVAR = haerdet({
-  varselTittel: 'Varselet etter punkt 32.2',
+  // Oppdragsgiver 17.12 i #3067: skjemaet og panelet kaller punktet etter punkt 32.2 «Varselet om
+  // endring», med henvisningen dempet. Brevet har kjernens overskrift.
+  varselTittel: 'Varselet om endring (punkt 32.2)',
   forholdTittel: 'Forholdet',
   // Radene ved varselet når varselet har en egen rettet dato (`SKJEMA.datorader`).
   paaberopelsenSendt: 'Påberopelsen sendt',

@@ -62,6 +62,7 @@
     kravbrevetI,
     kravetSendt,
     manglene,
+    medHenvisningen,
     rettedeDatoer,
     stilt,
     ugyldig,
@@ -153,6 +154,7 @@
         : []),
     ];
   });
+  const varseltittelen = medHenvisningen(FORHOLDSSVAR.varselTittel);
   const hjemmelen = $derived(
     f.risiko
       ? (forholdIKatalogen(kategori(krav).underkategori)?.hjemmel ?? undefined)
@@ -299,6 +301,7 @@
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
         return {
           ...p,
+          ...(varsel ? { navn: FORHOLDSSVAR.varselTittel } : {}),
           aktiv: foersteSporsmaal === (varsel ? 'grunnlag_varslet_i_tide' : 'resultat'),
           anker: `${uid}-sp-${varsel ? 'varsel' : 'forhold'}`,
           linjer: fraBrevet.length
@@ -379,7 +382,8 @@
       <Spoersmaal
         id={`${uid}-sp-varsel`}
         aktiv={foersteSporsmaal === 'grunnlag_varslet_i_tide'}
-        tittel={overskrift('32.2') ?? FORHOLDSSVAR.varselTittel}
+        tittel={varseltittelen.tittel}
+        hjemmel={varseltittelen.hjemmel}
       >
         {#if datoene.length}<Datorader rader={datoene} />{/if}
         <!-- VS-U119: et svar lagt til kan la være å si noe om varselet (`Kortsvar`). -->

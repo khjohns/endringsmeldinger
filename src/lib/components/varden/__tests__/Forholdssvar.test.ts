@@ -119,8 +119,10 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 
   it('irregulær endring har punktet om varselet med datoene, og ingenting er forhåndsvalgt (U-2, U-3)', async () => {
     await svarskjemaet(medGrunnlag);
+    // Oppdragsgiver 17.12 i #3067: «Varselet om endring», med henvisningen dempet ved siden av.
+    expect(screen.getByRole('heading', { name: 'Varselet om endring' })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /Varselet etter punkt\u00a032\.2/ })
+      screen.getByRole('region', { name: /^Varselet om endring pkt\.\s32\.2$/ })
     ).toBeInTheDocument();
     // #3067: datoene står som rader med navn, dato og kilde, som i vederlagssvaret.
     const rad = document.querySelector('.datorader .rad')!;
@@ -159,7 +161,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(overskrift.closest('header')).not.toHaveTextContent(
       /Vår ref\.|Datoen settes ved sending/
     );
-    const varselet = screen.getByRole('heading', { name: /Varselet etter punkt\u00a032\.2/ });
+    const varselet = screen.getByRole('heading', { name: 'Varselet om endring' });
     const varselpunktet = within(varselet.closest('section')!);
     const forholdet = screen.getByRole('heading', { name: 'Forholdet' });
     const forholdspunktet = within(forholdet.closest('section')!);
@@ -185,10 +187,10 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 
   it('kontrollsak: «Ja, varselet kom for sent» står i brevet, og punktet får begrunnelse før forholdet er besvart (VS-U108, #2190, #2736)', async () => {
     await svarskjemaet(medGrunnlag);
-    const varselet = screen.getByRole('heading', { name: /Varselet etter punkt\u00a032\.2/ });
+    const varselet = screen.getByRole('heading', { name: 'Varselet om endring' });
     const varselpunktet = within(varselet.closest('section')!);
     await radio('Ja, varselet kom for sent');
-    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet etter punkt 32\.2/ });
+    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet etter punkt\s32\.2/ });
     await fireEvent.input(grunn, { target: { value: 'Varselet kom tre uker etter pålegget.' } });
     await radio('Enig i at pålegget innebærer en endring');
     expect(screen.getByRole('textbox', { name: /Varselet etter punkt\s32\.2/ })).toHaveValue(
@@ -360,9 +362,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
 
   it('forholdet ved grunnen har ikke punktet om varselet, og valgene sier om byggherren har risikoen (F-5, U-4, LV-U41)', async () => {
     const sendt = await svarskjemaet(vedGrunnen);
-    expect(
-      screen.queryByRole('heading', { name: /Varselet etter punkt\u00a032\.2/ })
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Varselet om endring' })).not.toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'Frafaller pålegget' })).not.toBeInTheDocument();
     await radio('Byggherren har ikke risikoen');
     await seBrevet();
@@ -418,5 +418,8 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
     expect(within(punktene).getByText('Du frafaller pålegget')).toBeInTheDocument();
     expect(punktene.textContent).not.toMatch(/\(punkt/);
+    // Punktet om varselet heter «Varselet om endring» også i panelet (oppdragsgiver 17.12 i #3067).
+    expect(within(punktene).getByText('Varselet om endring')).toBeInTheDocument();
+    expect(punktene.textContent).not.toMatch(/Varselet etter punkt/);
   });
 });
