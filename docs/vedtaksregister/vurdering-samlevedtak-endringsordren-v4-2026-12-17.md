@@ -161,4 +161,4 @@ Alternativene og utkastet er prøvd én gang mot vedtakene av en subagent 17.12,
 
 - Om en registrert enighet teller i datoen når endringsordren har en post som avviker fra enigheten
   uten å være 0 (punkt 25), sier ingen post. EO-U41 gjelder en gjengivelse og EO-U46 en post på 0.
-  Det er et eget spørsmål og føres i #2999.
+  Det er et eget spørsmål, ført i [#2999](https://github.com/khjohns/endringsmeldinger/issues/2999#issuecomment-7808067947).
