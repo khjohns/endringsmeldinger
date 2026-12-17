@@ -547,13 +547,15 @@ describe('begrunnelsen under punktet i svarskjemaet (#2359, WCAG 2.4.6 og 2.5.3)
   });
 });
 
-describe('saken i tittelen på utkastet brytes ikke (#2359 punkt 4)', () => {
-  it('«sak KOE-17» står samlet i et eget spenn, og navnet på overskriften er uendret', async () => {
+describe('tittelen på utkastet (#3020 punkt 2)', () => {
+  it('har ikke saksnummeret', async () => {
     await svarskjemaet(medVarsel('34.3.3'));
-    const tittel = screen.getByRole('heading', {
-      name: 'Svar på varsel om justering av enhetsprisene i sak KOE-17',
-    });
-    expect(tittel.querySelector('.saksnummer')?.textContent).toBe('sak KOE-17');
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Svar på varsel om justering av enhetsprisene',
+      })
+    ).toBeInTheDocument();
   });
 });
 
@@ -691,7 +693,9 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
       screen.getByText(/Du sender et nytt svar på kravet hvis du vil endre dem\./)
     ).toBeInTheDocument();
     await fireEvent.click(lenke);
-    expect(await screen.findByText(/^Det forrige svaret er brev \d/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Se brevet før sending' })
+    ).toBeInTheDocument();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
   });
 });

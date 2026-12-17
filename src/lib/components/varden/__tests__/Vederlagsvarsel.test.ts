@@ -384,9 +384,7 @@ describe('utkastet til kravet og brevkontrollen etter varslene (/code-review)', 
     await screen.findByText('Brevet er sendt til byggherren.');
     await fireEvent.click(knapp('Tilbake til saken'));
     await fireEvent.click(knapp('Fortsett utkastet'));
-    expect(
-      await screen.findByRole('heading', { name: 'Krav om vederlagsjustering i sak KOE-17' })
-    ).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Krav om vederlagsjustering' })).toBeTruthy();
     expect(screen.getAllByText(/Graving ved kum 4/).length).toBeGreaterThan(0);
   });
 

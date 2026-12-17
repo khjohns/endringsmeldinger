@@ -26,7 +26,7 @@
   import { brevetVedSiden } from './medie.svelte';
   import { brevene, datoerISporet, brevinnholdene, sendtBrevhode, type Brevet } from './lesing';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HOVEDLINJER, KRAVSKJEMA, NYVERSJON, brevtittel, dato } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON, brevtittel, dato } from './tekster';
 
   let {
     kjernesak,
@@ -51,7 +51,6 @@
   const hode = $derived(
     utkastetsHode(
       u,
-      kjernesak.sak?.merking,
       lagBrevtittel({ krav: [kravet], svar: [], utsagn: [] }) ?? 'Påberopelse av forholdet'
     )
   );
@@ -110,16 +109,9 @@
 <Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
     {#if side.smal}<Skjemasteg />{/if}
-    <Utkastkort
-      id={id('emne')}
-      {...hode}
-      avsender="TE"
-      visMerke={side.smal}
-      novalidate
-      onsubmit={tilForhaandsvisningen}
-    >
-      {#snippet referanse()}
-        {#if kravbrev}<span>{KRAVSKJEMA.folgerOppPaaberopelsen(kravbrev, svarbrevet)}</span>{/if}
+    <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
+      {#snippet gjelder()}
+        {#if kravbrev}{@const l = HODET.erstatter(kravbrev)}{l.foer}{l.lenke}{l.etter}{/if}
       {/snippet}
       <div class="begrunnelse">
         <Tekstomraade
@@ -142,6 +134,10 @@
     <div class="stoette kolonnegruppe">
       <Panelramme stegene>
         <div class="handling">
+          <!-- MM-U34 punkt 2: virkningen av å sende står ved knappen (oppdragsgiver 17.12 i #3064). -->
+          {#if kravbrev && svarbrevet}
+            <p class="dempet">{KRAVSKJEMA.svaretPaaPaaberopelsen(svarbrevet)}</p>
+          {/if}
           <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
         </div>
       </Panelramme>
@@ -215,6 +211,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
+  }
+  .dempet {
+    color: var(--ink-3);
+    font-size: 14px;
   }
   /* Et langt brev ruller i rammen. */
   .stoette {

@@ -204,7 +204,7 @@ describe('svaret lagt til med en tidligere dato (D-7, OV-U98)', () => {
       '2026-10-03'
     );
     expect(omVarselet()).toHaveLength(0);
-    expect(screen.getByText(/Svarer på brev 3/)).toBeInTheDocument();
+    expect(document.querySelector('.gjelder')).toHaveTextContent(/^i brev 3 av /);
     await radio(/^Enhetspriser, krevd/);
     await radio('Godtar justeringen');
     await leggTil();
