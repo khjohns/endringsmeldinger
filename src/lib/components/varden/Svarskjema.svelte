@@ -36,6 +36,7 @@
   import {
     begrunnelsespunktene,
     kravbrevetI,
+    medHenvisningen,
     panelpunktene,
     punktoverskriftene,
     utenNumrene,
@@ -267,7 +268,7 @@
       return {
         id: anker ?? `${uid}-punkt-${p.punkt}`,
         lenke: anker !== undefined,
-        tittel: p.navn,
+        ...medHenvisningen(p.navn),
         status: [],
         linjer: p.linjer ?? [],
         venter: !!p.aktiv,
