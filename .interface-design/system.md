@@ -50,8 +50,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     er 26 px høyt og 24 px under 601 px, og bredden følger høyden. Det står først i topplinja og
     øverst på «Om Termino», som én lenke til forsiden med det tilgjengelige navnet «Termino»
     (`role="img"`). Det har minst en halv flishøyde fri rundt seg (profilguiden).
-  - **Innloggingen** har ordmerket alene, fordi symbolet står på steinen i landskapet
-    (#2965). Kortet er delt fra 721 px og stablet under. Ordmerket
+  - **Innloggingen** har ordmerket alene ved landskapet (#2965). Kortet er delt fra 721 px og stablet under. Ordmerket
     er 42 px og 32 px, utenfor skalaen fordi det er en logo. Himmelen og landskapet har egne
     farger, og i mørkt tema går landskapet over i `--surface`.
   - **Favikonet** er symbolet fra `ikon/` i pakken, i SVG, ICO og 180 px for Apple.

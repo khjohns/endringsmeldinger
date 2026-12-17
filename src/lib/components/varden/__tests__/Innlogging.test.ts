@@ -5,7 +5,6 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
-import { SOLFARSYMBOL } from '../solfarsymbol';
 
 const gaaTilInnlogging = vi.hoisted(() => vi.fn());
 const adresse = vi.hoisted(() => ({ url: new URL('http://localhost/login') }));
@@ -106,13 +105,11 @@ describe('innloggingen', () => {
     expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute('href', '/om-termino');
   });
 
-  it('#2688: siden har ordmerket alene, og symbolet på steinen i det dekorative landskapet har samme geometri som merket', () => {
+  it('#3048: siden har ordmerket «Termino», og landskapet er dekorativt uten det tidligere symbolet på steinen', () => {
     const { container } = aapne('/login');
     expect(screen.getByText('Termino')).toBeInTheDocument();
     const landskap = container.querySelector('svg[viewBox="0 0 400 310"]')!;
     expect(landskap).toHaveAttribute('aria-hidden', 'true');
-    const steinen = landskap.querySelector('g[transform="translate(86 142.2) scale(2.18)"]')!;
-    expect(steinen.querySelector('path')).toHaveAttribute('d', SOLFARSYMBOL.bue);
-    expect(steinen.querySelector('circle')).toHaveAttribute('r', String(SOLFARSYMBOL.sol.r));
+    expect(landskap.querySelector('g[transform="translate(86 142.2) scale(2.18)"]')).toBeNull();
   });
 });
