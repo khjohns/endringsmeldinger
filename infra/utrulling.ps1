@@ -1,5 +1,6 @@
-﻿# Bygger nginx-bildet og TS-serveren i registeret med `az acr build`, med taggen
-# BILDETAG. Kalles av azd før og etter provisjoneringen (azure.yaml) på Windows.
+﻿# Hookene til `azd provision` på Windows (azure.yaml, #52, #2683). Migrerer basen og
+# bygger nginx-bildet og TS-serveren i registeret med `az acr build`, med taggen
+# BILDETAG. Fasene og tilkoblingsstrengen er beskrevet i infra/utrulling.sh.
 param(
   [Parameter(Mandatory = $true)]
   [ValidateSet('foer', 'etter')]
@@ -22,21 +23,17 @@ if ($tag -eq 'start') {
 }
 
 if (-not $register) {
-  Write-Host 'Registeret finnes ikke ennå. Kjør først med BILDETAG=start, eller bygg etter provisjoneringen.'
-  exit 0
+  Write-Error 'Registeret finnes ikke i azd-miljøet. Kjør først med BILDETAG=start, eller hent utdataene med «azd env refresh».'
+  exit 1
 }
 
-$script:kontrollert = $false
 function Kontroller-Arbeidstre {
-  if ($script:kontrollert) {
-    return
-  }
   $headSha = (git rev-parse HEAD).Trim()
   if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
   }
   if ($tag -ne $headSha) {
-    Write-Error "BILDETAG ($tag) er ikke lik HEAD ($headSha). Sjekk ut riktig commit før bygging."
+    Write-Error "BILDETAG ($tag) er ikke lik HEAD ($headSha). Sjekk ut riktig commit før utrullingen."
     exit 1
   }
   $endringer = git status --porcelain
@@ -44,10 +41,25 @@ function Kontroller-Arbeidstre {
     exit $LASTEXITCODE
   }
   if ($endringer) {
-    Write-Error 'Arbeidstreet har ucommitterte endringer. Commit eller rydd før bygging, så bildet svarer til BILDETAG.'
+    Write-Error 'Arbeidstreet har ucommitterte endringer. Commit eller rydd før utrullingen, så basen og bildene svarer til BILDETAG.'
     exit 1
   }
-  $script:kontrollert = $true
+}
+
+function Migrer-Basen {
+  if (-not $env:KOE_MIGRERING_TILKOBLING) {
+    if (-not $env:SQL_SERVER_FQDN -or -not $env:SQL_DATABASE) {
+      Write-Error 'SQL_SERVER_FQDN og SQL_DATABASE mangler i azd-miljøet, og KOE_MIGRERING_TILKOBLING er ikke satt. Kjør først med BILDETAG=start, eller hent utdataene med «azd env refresh».'
+      exit 1
+    }
+    $env:KOE_MIGRERING_TILKOBLING = "Server=tcp:$($env:SQL_SERVER_FQDN),1433;Database=$($env:SQL_DATABASE);Authentication=Active Directory Integrated;Encrypt=true"
+  }
+  Write-Host "Anvender migrasjonene fra $tag."
+  npm run --silent migrer
+  if ($LASTEXITCODE -ne 0) {
+    Write-Error 'Migreringen feilet. Utrullingen stopper før bildene bygges og taggen endres.'
+    exit 1
+  }
 }
 
 function Bygg-Bilde([string]$Navn, [string]$Fil) {
@@ -56,7 +68,6 @@ function Bygg-Bilde([string]$Navn, [string]$Fil) {
     Write-Host "${Navn}:${tag} finnes."
     return
   }
-  Kontroller-Arbeidstre
   Write-Host "Bygger ${Navn}:${tag}."
   # `--no-logs` unngår at Azure CLI på Windows (`python.exe -I` + cp1252) krasjer med
   # UnicodeEncodeError når Vite skriver ut `✓` i loggstrømmen; kommandoen venter fortsatt på bygget.
@@ -66,5 +77,9 @@ function Bygg-Bilde([string]$Navn, [string]$Fil) {
   }
 }
 
+Kontroller-Arbeidstre
+if ($Fase -eq 'foer') {
+  Migrer-Basen
+}
 Bygg-Bilde 'koe-web' 'Dockerfile'
 Bygg-Bilde 'koe-server' 'Dockerfile.ts-serveren'

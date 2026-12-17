@@ -45,14 +45,15 @@ Deretter gjøres disse tre stegene før første ordentlige utrulling:
    legger dem inn, trenger rollen «Key Vault Secrets Officer». Registrer også
    tilbakekallsadressen (`<APP_URL>/api/auth/catenda/callback`, og ev.
    `<APP_URL>/api/auth/entra/callback`) og sett `CATENDA_CLIENT_ID` i `azd env`.
-2. **Migrasjonene** anvendes med `server/migrer.ts` (`npm run migrer`, #2683), som `dbo`
-   (A8 og A9 i #78):
+2. **Migrasjonene** anvendes av hooken ved første utrulling med en commit-SHA (se
+   «Utrulling og skalering»). Identiteten som kjører `azd provision`, må være `dbo` i basen,
+   altså medlem av `SQL_ADMIN_GRUPPE` (A8 og A9 i #78). Serveren starter ikke mot en base
+   som ikke er migrert. Migreringen kan også kjøres for hånd med `server/migrer.ts`:
 
    ```sh
    KOE_MIGRERING_TILKOBLING="Server=tcp:<SQL_SERVER_FQDN>,1433;Database=koe;Authentication=Active Directory Integrated;Encrypt=true" npm run migrer
    ```
 
-   Serveren starter ikke mot en base som ikke er migrert.
 3. **Brukeren til identiteten** i basen, som medlem av Entra-administratorgruppen
    (`MANAGED_IDENTITY_NAME` fra utdataene til `azd provision`):
 
@@ -73,20 +74,100 @@ azd env set BILDETAG "$(git rev-parse HEAD)"
 azd provision
 ```
 
-Hooken før provisjoneringen kontrollerer at `BILDETAG` er lik `HEAD` og at arbeidstreet er
-rent før den bygger bildene i ACR med den nye taggen, og Bicep ruller ut en ny revisjon av
-Container App-en. `azd deploy` brukes ikke, fordi bildene og taggen står i `main.bicep`.
-`azd provision --preview` viser hva som endres.
+Hooken før provisjoneringen (`infra/utrulling.sh`, på Windows `infra/utrulling.ps1`)
+gjør tre ting i denne rekkefølgen, og stopper utrullingen når ett av dem feiler:
 
-På Windows kjøres `infra/bygg-bilder.ps1` automatisk via `pwsh` (PowerShell 7). Skriptet
+1. Kontrollerer at `BILDETAG` er lik `HEAD` og at arbeidstreet er rent, så basen og bildene
+   svarer til samme commit. Det gjelder også en ny provisjonering der bildene finnes.
+2. Anvender migrasjonene med `npm run migrer` (krever `npm ci` og Node 22.19 eller nyere).
+   Tilkoblingsstrengen lages av `SQL_SERVER_FQDN` og `SQL_DATABASE` i `azd env`, med
+   `Authentication=Active Directory Integrated`, så `mssql` logger inn som identiteten som
+   kjører (`DefaultAzureCredential`). Den inneholder ingen hemmelighet og skrives ikke ut. En
+   annen streng kan settes med `azd env set KOE_MIGRERING_TILKOBLING ...`.
+3. Bygger bildene som mangler i ACR med den nye taggen.
+
+Deretter ruller Bicep ut en ny revisjon av Container App-en. Basen migreres altså før den
+nye koden tar over, og migrasjonene må tåle at den gamle revisjonen kjører en stund.
+`azd deploy` brukes ikke, fordi bildene og taggen står i `main.bicep`.
+`azd provision --preview` viser hva som endres, og kjører også hooken.
+
+Maskinen som migrerer, må nå Azure SQL. Brannmurregelen `TillatAzureTjenester`
+(`tillatAzureTjenester`) slipper inn trafikk fra Azure, også GitHub-kjørerne. Lokalt trengs
+en regel for egen adresse.
+
+På Windows kjøres `infra/utrulling.ps1` automatisk via `pwsh` (PowerShell 7). Skriptet
 bruker `az acr build --no-logs` fordi Azure CLI på Windows (`cp1252`) ellers krasjer når
 Vite skriver ut Unicode-tegn i loggstrømmen; kommandoen venter fortsatt til bygget er ferdig.
-Uten `pwsh` kan bildene bygges manuelt med `az acr build` før `azd provision`:
+Uten `pwsh` kan migreringen kjøres og bildene bygges manuelt før `azd provision`:
 
 ```powershell
+$env:KOE_MIGRERING_TILKOBLING = "Server=tcp:<SQL_SERVER_FQDN>,1433;Database=koe;Authentication=Active Directory Integrated;Encrypt=true"
+npm run migrer
 az acr build --registry <ACR_NAVN> --image "koe-web:<TAG>" --file Dockerfile --no-logs .
 az acr build --registry <ACR_NAVN> --image "koe-server:<TAG>" --file Dockerfile.ts-serveren --no-logs .
 ```
+
+## Utrulling fra GitHub
+
+Arbeidsflyten «Utrulling til Azure» (`.github/workflows/utrulling.yml`) kjører de samme
+stegene som `azd provision` lokalt, med `BILDETAG` lik commiten på `main`. Den startes bare
+for hånd, under Actions, og aldri ved push, merge eller PR. Den logger inn i Azure med en
+føderert identitet (OIDC), så ingen hemmelighet er lagret i GitHub, og går i GitHub-miljøet
+med samme navn som azd-miljøet (`test`). azd-miljøet lages på nytt i hver kjøring fra
+variablene i GitHub-miljøet, og utdataene fra forrige provisjonering hentes med
+`azd env refresh`. Første gang, med `BILDETAG=start`, kjøres derfor lokalt.
+
+Oppsettet gjøres én gang per miljø, av noen med rettigheter i Entra, i abonnementet og i
+repoet:
+
+1. **Appregistreringen.** Lag en appregistrering for utrullingen, for eksempel
+   `koe-utrulling-test`, og noter klient-ID-en og tenant-ID-en. Den trenger ingen
+   klienthemmelighet.
+2. **Den fødererte legitimasjonen.** Under «Certificates & secrets», «Federated
+   credentials», legg til «GitHub Actions deploying Azure resources» med organisasjonen
+   `khjohns`, repoet `endringsmeldinger`, entiteten «Environment» og miljøet `test`.
+   Subjektet blir `repo:khjohns/endringsmeldinger:environment:test`, så bare en jobb i det
+   miljøet kan logge inn.
+
+   ```sh
+   az ad app federated-credential create --id <klient-ID> --parameters '{
+     "name": "github-endringsmeldinger-test",
+     "issuer": "https://token.actions.githubusercontent.com",
+     "subject": "repo:khjohns/endringsmeldinger:environment:test",
+     "audiences": ["api://AzureADTokenExchange"]
+   }'
+   ```
+
+3. **Rollene i Azure** for tjenesteprinsipalen til appregistreringen, på ressursgruppen:
+   «Contributor» (ressursene og `az acr build`) og «Role Based Access Control
+   Administrator» (rolletildelingene i `main.bicep`). Begrens gjerne den siste til rollene
+   `AcrPull` og «Key Vault Secrets User».
+
+   ```sh
+   az ad sp create --id <klient-ID>
+   az role assignment create --assignee <klient-ID> --role Contributor --scope <ressursgruppens ID>
+   az role assignment create --assignee <klient-ID> --role "Role Based Access Control Administrator" --scope <ressursgruppens ID>
+   ```
+
+4. **Basen.** Legg tjenesteprinsipalen inn i `SQL_ADMIN_GRUPPE`, så migreringen kjører
+   som `dbo` (A8 og A9 i #78).
+5. **GitHub-miljøet.** Under Settings, Environments, lag miljøet `test`. Sett «Required
+   reviewers» til deg selv, og «Deployment branches and tags» til bare `main`. Legg inn
+   disse variablene i miljøet (ingen av dem er hemmeligheter):
+
+   | Variabel | Verdi |
+   | --- | --- |
+   | `AZURE_CLIENT_ID` | Klient-ID-en til appregistreringen |
+   | `AZURE_TENANT_ID` | Tenant-ID-en |
+   | `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` | Som i `azd env` |
+   | `SQL_ADMIN_GRUPPE`, `SQL_ADMIN_GRUPPE_ID` | Som i `azd env` |
+   | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `CATENDA_CLIENT_ID`, `CATENDA_NETTADRESSE`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Valgfrie, som i `azd env`. En tom variabel gir standardverdien |
+
+   Verdiene i `azd env` lokalt står i `.azure/test/.env`.
+
+Kjør så «Utrulling til Azure» fra Actions med «Run workflow» på `main`. Et nytt miljø får
+et nytt valg i `options` i arbeidsflyten og sitt eget GitHub-miljø og sin egen fødererte
+legitimasjon.
 
 ## Verifisert i testmiljøet og det som gjenstår
 
@@ -94,7 +175,7 @@ Følgende er verifisert live mot `Endringsmeldinger_group` (`norwayeast`, med Az
 `swedencentral`):
 
 - Full `azd provision` med `BILDETAG=start` og påfølgende utrulling med ekte commit-SHA via
-  `infra/bygg-bilder.ps1` på Windows.
+  bildebyggingen i hooken på Windows.
 - `server/migrer.ts` med `Authentication=Active Directory Integrated` mot Azure SQL (både
   førstegangs- og inkrementell migrering).
 - `AZURE_CLIENT_ID` + `mssql` (`Authentication=Active Directory Integrated`) fra Container
@@ -105,6 +186,7 @@ Følgende er verifisert live mot `Endringsmeldinger_group` (`norwayeast`, med Az
 
 Gjenstår å verifisere:
 
+- Migreringen i hooken og arbeidsflyten «Utrulling til Azure» (#2683).
 - Om 10-sekunderspollingen i `server/jobber.ts` holder en `minReplicas: 1`-instans i
   *idle*- eller *active*-takst i praksis (kostnadsoppfølging).
 - Komplett Catenda OAuth-innlogging i nettleser og prosjektregistrering med
