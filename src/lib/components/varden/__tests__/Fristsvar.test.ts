@@ -654,13 +654,19 @@ describe('standpunktet om at begrunnelsen ikke er et svar etter punkt 33.6.2 (VS
     expect(v).not.toHaveProperty('begrunnelse_ikke_svar');
   });
 
-  it('står ikke når kravet svarer på forespørselen (VS-U95)', async () => {
+  it('står ikke når kravet svarer på forespørselen, og de to svarene står som knapperad (VS-U95, #3067)', async () => {
     await svarskjemaet(medSvarPaaForesporsel);
     expect(screen.getByRole('radio', { name: 'Svarte i tide' })).toBeInTheDocument();
     expect(ikkeSvar()).toBeNull();
-    expect(
-      screen.getByRole('group', { name: /Kom svaret på forespørselen om dagene i tide/ })
-    ).toBeInTheDocument();
+    const gruppe = screen.getByRole('group', {
+      name: /Kom svaret på forespørselen om dagene i tide/,
+    });
+    expect(gruppe.querySelector('.spor')).not.toBeNull();
+  });
+
+  it('kontrollsak: med «Begrunnelsen er ikke et svar» står de tre svarene under hverandre (#3067)', async () => {
+    await svarskjemaet(medKravEtterBegrunnelsen);
+    expect(ikkeSvar()!.closest('.spor')).toBeNull();
   });
 
   it('står ikke i svaret på en senere kravversjon etter begrunnelsen (VS-U88 punkt 9)', async () => {

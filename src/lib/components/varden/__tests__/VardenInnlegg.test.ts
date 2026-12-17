@@ -68,6 +68,21 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
     expect(screen.getAllByRole('option').length).toBe(4);
   });
 
+  it('hodet har gjelderlinja med sporet til brevet innlegget viser til, uten lenke (#3020, G-7, #3067)', async () => {
+    await aapneSaken('TE');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Send innlegg' }));
+    const linja = document.querySelector('.gjelder')!;
+    expect(linja).toHaveTextContent(/^om vederlagsjusteringen$/);
+    expect(within(linja as HTMLElement).queryByRole('button')).toBeNull();
+    // Innlegget hører til sporet til brevet det viser til, ikke til siden det er åpnet fra (G-7).
+    const valg = screen.getByRole('combobox', { name: 'Brevet innlegget viser til' });
+    const paaberopelsen = [...(valg as HTMLSelectElement).options].find((o) =>
+      /^Brev 1 · /.test(o.textContent ?? '')
+    )!;
+    await fireEvent.change(valg, { target: { value: paaberopelsen.value } });
+    expect(document.querySelector('.gjelder')).toHaveTextContent(/^om forholdet$/);
+  });
+
   it('MM-U32: uten tittel og tekst står det som mangler, og brevkontrollen åpnes ikke', async () => {
     await aapneSaken('TE');
     await fireEvent.click(await screen.findByRole('button', { name: 'Send innlegg' }));

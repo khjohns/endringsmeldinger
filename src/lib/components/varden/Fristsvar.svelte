@@ -765,32 +765,49 @@
             liste={foresporselslagene}
             punkt={forutsetning}
           />
-          <Valg
-            navn={`${uid}-foresporsel`}
-            spoersmaal={ikkeSvarKanVelges
-              ? FRISTSVAR.begrunnelseSpoersmaal
-              : FRISTSVAR.foresporselSpoersmaal}
-            beskrevetAv={foresporselslagene.length
-              ? `${uid}-foresporsel-forutsetninger`
-              : undefined}
-            valg={[
-              { verdi: true, tekst: FRISTSVAR.foresporselITide },
-              { verdi: false, tekst: FRISTSVAR.foresporselForSent },
-              ...(ikkeSvarKanVelges
-                ? [
-                    {
-                      verdi: 'ikke_svar' as const,
-                      tekst: FRISTSVAR.begrunnelseIkkeSvar,
-                      forklaring: FRISTSVAR.begrunnelseIkkeSvarForklaring(begrunnelsesbrevet),
-                    },
-                  ]
-                : []),
-              ...tausValget(LEGG_TIL.tausOmForesporselen),
-            ]}
-            bind:verdi={foresporselsvalget, velgForesporselen}
-            feil={feil(`${uid}-foresporsel`)}
-            stablet={!!lagtTil}
-          />
+          {@const foresporselBeskrevetAv = foresporselslagene.length
+            ? `${uid}-foresporsel-forutsetninger`
+            : undefined}
+          <!-- Med «Ikke et svar» eller valget om ikke å si noe er ett svar langt, og svarene står
+               under hverandre (`Kortsvar`). -->
+          {#if ikkeSvarKanVelges || lagtTil}
+            <Valg
+              navn={`${uid}-foresporsel`}
+              spoersmaal={ikkeSvarKanVelges
+                ? FRISTSVAR.begrunnelseSpoersmaal
+                : FRISTSVAR.foresporselSpoersmaal}
+              beskrevetAv={foresporselBeskrevetAv}
+              valg={[
+                { verdi: true, tekst: FRISTSVAR.foresporselITide },
+                { verdi: false, tekst: FRISTSVAR.foresporselForSent },
+                ...(ikkeSvarKanVelges
+                  ? [
+                      {
+                        verdi: 'ikke_svar' as const,
+                        tekst: FRISTSVAR.begrunnelseIkkeSvar,
+                        forklaring: FRISTSVAR.begrunnelseIkkeSvarForklaring(begrunnelsesbrevet),
+                      },
+                    ]
+                  : []),
+                ...tausValget(LEGG_TIL.tausOmForesporselen),
+              ]}
+              bind:verdi={foresporselsvalget, velgForesporselen}
+              feil={feil(`${uid}-foresporsel`)}
+              stablet
+            />
+          {:else}
+            <Knapperad
+              navn={`${uid}-foresporsel`}
+              spoersmaal={FRISTSVAR.foresporselSpoersmaal}
+              beskrevetAv={foresporselBeskrevetAv}
+              valg={[
+                { verdi: true, tekst: FRISTSVAR.foresporselITide },
+                { verdi: false, tekst: FRISTSVAR.foresporselForSent },
+              ]}
+              bind:verdi={() => valg.foresporselITide, velgForesporselen}
+              feil={feil(`${uid}-foresporsel`)}
+            />
+          {/if}
           <Subsidiaersetning
             vis={(valg.foresporselITide === false || valg.taus.foresporsel) &&
               svareneUnderErSubsidiaere('33.6.2')}
