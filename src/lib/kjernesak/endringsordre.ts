@@ -6,7 +6,7 @@
  * endringsordren bare gjennom denne fila.
  */
 
-import { brevmerking, sakensKode } from '#kjerne/format/brevet.ts';
+import { sakensKode } from '#kjerne/format/brevet.ts';
 import { lesJournal, sakstittelen } from '#kjerne/format/leser.ts';
 import { utstedelse, type LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import { endringsordretittel } from '#kjerne/frosset/brevtekst.ts';
@@ -79,11 +79,8 @@ export function endringsordreMotNySak(
 /** Sakens kode, som «KOE-17» (LV-U44). */
 export { sakensKode };
 
-/** Tittelen og merkingen på brev 1 i EO-saken før sendingen (LV-U46). */
+/** Tittelen og nummeret på brev 1 i EO-saken før sendingen (LV-U46). */
 export const endringsordrensHode = (merking: Saksmerking) => ({
   tittel: endringsordretittel(merking.sakskode),
   nummer: 1,
-  merking: merking.kontraktsforkortelse
-    ? brevmerking(merking.kontraktsforkortelse, merking.sakskode, 1)
-    : null,
 });

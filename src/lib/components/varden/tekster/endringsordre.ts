@@ -38,9 +38,7 @@ export const ENDRINGSORDREN = haerdet({
   ikkeBeskrevet: 'Ikke beskrevet',
   ingenKonsekvenser: 'Ingen',
   ubesvart: 'Ikke besvart',
-  sendesTil: 'Endringsordren sendes til totalentreprenøren når du sender.',
   seBrevet: 'Se brevet før sending',
-  avbryt: 'Avbryt',
   forkastTittel: 'Forkaste endringsordren?',
   forkastTekst:
     'Endringsordren sendes ikke, og EO-saken opprettes ikke. Det du har skrevet, slettes. Det kan ikke gjøres om.',

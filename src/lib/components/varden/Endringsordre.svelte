@@ -16,16 +16,17 @@
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevkontroll, { detSomKontrolleres, kontrollbrev } from './Brevkontroll.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Manglene from './Manglene.svelte';
   import Panelramme from './Panelramme.svelte';
+  import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import Valg from './Valg.svelte';
   import { fokuser } from './mangler';
   import { SMAL, medietreff } from './medie.svelte';
   import type { Kontrollbrev } from './nysak';
@@ -98,9 +99,7 @@
     kandidater.filter((k) => !sakene.some((s) => s.sakId === k.sakId) && !henter.includes(k.sakId))
   );
   const hode = $derived(
-    merking
-      ? endringsordrensHode(merking)
-      : { tittel: ENDRINGSORDREN.tittel, nummer: 1, merking: null }
+    merking ? endringsordrensHode(merking) : { tittel: ENDRINGSORDREN.tittel, nummer: 1 }
   );
   $effect(() => onpanel?.({ tittel: u.tittel }));
 
@@ -109,6 +108,7 @@
     {
       id: id('endringen'),
       tittel: ENDRINGSORDREN.endringen,
+      hjemmel: ['31.3'],
       status: u.beskrivelse.trim() ? ENDRINGSORDREN.beskrevet : ENDRINGSORDREN.ikkeBeskrevet,
     },
     {
@@ -261,13 +261,12 @@
 {:else}
   <Arbeidsflate>
     {#snippet hoved()}
-      {#if smal.treff}<Skjemasteg />{/if}
+      {#if smal.treff}<Skjemasteg onkontroll={seBrevet} />{/if}
       <Utkastkort
         id={id('utkast')}
         {...hode}
         avsender="BH"
         nivaa={1}
-        visMerke={smal.treff}
         novalidate
         onsubmit={seBrevet}
       >
@@ -382,24 +381,22 @@
             tittel={ENDRINGSORDREN.konsekvenser}
             anker={id('konsekvensene')}
           >
-            <div id={id('konsekvenser')} tabindex="-1">
-              <Valg
-                navn={id('har-konsekvenser')}
-                spoersmaal={ENDRINGSORDREN.harKonsekvenser}
-                valg={[
-                  { verdi: true, tekst: ENDRINGSORDREN.ja },
-                  { verdi: false, tekst: ENDRINGSORDREN.nei },
-                ]}
-                bind:verdi={
-                  () => u.harKonsekvenser,
-                  (v) => {
-                    u.harKonsekvenser = v;
-                    delete feil.konsekvenser;
-                  }
+            <Knapperad
+              navn={id('konsekvenser')}
+              spoersmaal={ENDRINGSORDREN.harKonsekvenser}
+              valg={[
+                { verdi: true, tekst: ENDRINGSORDREN.ja },
+                { verdi: false, tekst: ENDRINGSORDREN.nei },
+              ]}
+              bind:verdi={
+                () => u.harKonsekvenser,
+                (v) => {
+                  u.harKonsekvenser = v;
+                  delete feil.konsekvenser;
                 }
-                feil={feil.konsekvenser ?? null}
-              />
-            </div>
+              }
+              feil={feil.konsekvenser ?? null}
+            />
             {#if u.harKonsekvenser}
               <fieldset class="gruppe" id={id('hvilke')} tabindex="-1">
                 <legend>{ENDRINGSORDREN.hvilke}</legend>
@@ -429,29 +426,26 @@
           </Spoersmaal>
 
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
-          <div class="handlinger">
-            <Forkastutkast
-              knapp={ENDRINGSORDREN.avbryt}
-              tittel={ENDRINGSORDREN.forkastTittel}
-              tekst={ENDRINGSORDREN.forkastTekst}
-              onforkast={onavbrutt}
-            />
-          </div>
         </div>
+        <Skjemafot>
+          {#snippet knapp()}
+            <Knapp variant="primaer" onclick={seBrevet}>{ENDRINGSORDREN.seBrevet}</Knapp>
+          {/snippet}
+          <Forkastutkast
+            tittel={ENDRINGSORDREN.forkastTittel}
+            tekst={ENDRINGSORDREN.forkastTekst}
+            onforkast={onavbrutt}
+          />
+        </Skjemafot>
       </Utkastkort>
     {/snippet}
     {#snippet hoeyre()}
-      <Panelramme fast stegene>
-        <Kravpunkter tittel={ENDRINGSORDREN.panel} punkter={punktene} handling={sendeknapp} />
+      <Panelramme fast stegene onkontroll={seBrevet}>
+        <Kravpunkter tittel={ENDRINGSORDREN.panel} punkter={punktene} />
       </Panelramme>
     {/snippet}
   </Arbeidsflate>
 {/if}
-
-{#snippet sendeknapp()}
-  <Knapp variant="primaer" onclick={seBrevet}>{ENDRINGSORDREN.seBrevet}</Knapp>
-  <p class="sendes-til">{ENDRINGSORDREN.sendesTil}</p>
-{/snippet}
 
 <style>
   .skjema {
@@ -592,17 +586,5 @@
     color: var(--danger);
     font-size: 14px;
     font-weight: 500;
-  }
-  .sendes-til {
-    margin: 0;
-    color: var(--ink-3);
-    font-size: 14px;
-  }
-  .handlinger {
-    padding-top: var(--spacing-6);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-3);
-    align-items: center;
   }
 </style>
