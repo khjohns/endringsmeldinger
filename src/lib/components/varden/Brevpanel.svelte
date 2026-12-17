@@ -46,9 +46,10 @@
   const hode = $derived(sendtBrevhode(brev, journal));
   const plass = $derived(
     indeks < 0
-      ? brev.nummer === null
-        ? TRAADEN.brevet
-        : TRAADEN.nummer(brev.nummer)
+      ? {
+          nummer: brev.nummer === null ? TRAADEN.brevet : TRAADEN.nummer(brev.nummer),
+          teller: '',
+        }
       : REGISTRERT.plass(brev, indeks + 1, lesbare.length)
   );
   const navn = $derived(
@@ -102,7 +103,9 @@
     {#if !iRaden}
       <div class="hode">
         <div class="plass">
-          <h2 aria-live="polite">{plass}</h2>
+          <h2 aria-live="polite">
+            {plass.nummer}{#if plass.teller}{' '}<span class="teller">{plass.teller}</span>{/if}
+          </h2>
           {#if brev.avsnitt}<Sendtstempel sendt={brev.registrert} dempet />{/if}
         </div>
         <button
@@ -212,6 +215,16 @@
   }
   .hode {
     margin: calc(-1 * var(--spacing-2)) 0 var(--spacing-2);
+  }
+  /* Over 1180 px står bare brevnummeret synlig, og telleren for skjermleseren (#3088). */
+  @media (min-width: 1181px) {
+    .teller {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+    }
   }
   /* Stempelet står ved plassen i tråden, og knappene til høyre (LV-U102). */
   .plass {

@@ -1,4 +1,5 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
+import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
@@ -175,6 +176,25 @@ const hva = (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' |
     ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)
     : (b.traadtittel ?? b.brevtittel ?? 'Brev');
 
+/**
+ * Tittelen i tråden. En ny kravversjon i vederlaget eller fristen heter «Oppdatert krav om …»,
+ * etter mønsteret «Oppdatert påberopelse» i språkfila (#3088). Brevet selv beholder tittelen det
+ * ble sendt med (MM-U50), og et brev med en annen tittel, som partens egen, står som det er.
+ */
+const traadtittel = (
+  b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel' | 'spor'>,
+  nye: ReadonlySet<Spor> | undefined
+) => {
+  const [s] = b.spor;
+  return b.art === 'krav' &&
+    s &&
+    b.spor.length === 1 &&
+    nye?.has(s) &&
+    b.traadtittel === KRAVTITTEL[s]
+    ? `Oppdatert ${KRAVTITTEL[s].charAt(0).toLowerCase()}${KRAVTITTEL[s].slice(1)}`
+    : hva(b);
+};
+
 export const TRAADEN = {
   ...TEKSTENE,
   /**
@@ -196,6 +216,7 @@ export const TRAADEN = {
     til ? [{ tekst: 'innlegg, viser til ' }, { brev: til }] : [{ tekst: 'innlegg' }],
 
   hva,
+  traadtittel,
 
   /**
    * Henvisningen til et brev i datolinja. Korrespondanse uten nummer står med typen og dagen den
@@ -325,8 +346,14 @@ export const REGISTRERT = haerdet({
   erstattet: (r: Rettingen) => `Erstattet av registreringen fra ${kortDatoMedAar(r.registrert)}`,
 
   // Høyre kolonne.
-  plass: (b: Pick<Brevet, 'nummer'>, n: number, antall: number) =>
-    `${b.nummer === null ? 'Lagt til korrespondanse' : `Brev ${b.nummer}`} · ${n} av ${antall}`,
+  /**
+   * Arkhodet: brevnummeret, og telleren, som over 1180 px bare står for skjermleseren
+   * (oppdragsgiver 13.12 og 15.12 i #2971, endret i #3088).
+   */
+  plass: (b: Pick<Brevet, 'nummer'>, n: number, antall: number) => ({
+    nummer: b.nummer === null ? 'Lagt til korrespondanse' : `Brev ${b.nummer}`,
+    teller: `· ${n} av ${antall}`,
+  }),
   forrige: 'Forrige oppføring',
   neste: 'Neste oppføring',
   arket: (tittel: string) => `Registreringene av ${tittel}`,

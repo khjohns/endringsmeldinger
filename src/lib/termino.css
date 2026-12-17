@@ -116,7 +116,8 @@
   /* Brevtråden (system.md, «Farge som betyr noe»): den aktive tonen, Fjord,
      for det som gjelder (#2560, #2912, #3085). */
   --flate-gjeldende: #dbe7e4;
-  --brevskille: #c4d7cd;
+  /* Forbindelsesstreken mellom symbolene i brevtråden (#3088), fra skissen. */
+  --traadstrek: #a4bbb1;
   --soeketreff: #bfd9cc;
   /* Symbolet på brevet ringen eller henvisningen viser til (#3086): --fjord, gjennomskinnelig. */
   --parfremheving: rgba(73, 136, 118, 0.26);
@@ -193,7 +194,7 @@
   --danger-border: #7a3d37;
   --success-bg: #17271e;
   --flate-gjeldende: #2b4040;
-  --brevskille: #52645e;
+  --traadstrek: #52645e;
   --soeketreff: #3b5a52;
   --parfremheving: rgba(133, 177, 151, 0.4);
   --knappekant-sekundaer: #a0b7b1;

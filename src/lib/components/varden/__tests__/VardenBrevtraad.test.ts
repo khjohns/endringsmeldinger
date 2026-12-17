@@ -65,7 +65,7 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
   render(Vardensak, { kjernesak, spor: 'vederlag' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByText(/^Brev 2 (av|·)/)).toBeVisible();
+  expect(within(brev).getByRole('heading', { level: 2, name: /^Brev 2 ·/ })).toBeVisible();
   const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   expect(within(raden).getByText(/\bbrev 2$/)).toBeVisible();
   expect(within(brev).getByRole('button', { name: 'Neste oppføring' })).toHaveAttribute(
@@ -116,7 +116,7 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
   render(Vardensak, { kjernesak, spor: 'frist' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByText(/^Brev 4 (av|·)/)).toBeVisible();
+  expect(within(brev).getByRole('heading', { level: 2, name: /^Brev 4 ·/ })).toBeVisible();
   const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
   expect(within(raden).getByText(/\bbrev 4$/)).toBeVisible();
 });
@@ -250,14 +250,14 @@ it('BF-04 har kort påberopelse i tråden, full tittel i brevet og piler som fø
   const panel = within(await screen.findByRole('region', { name: 'Brevet' }));
   const rad = screen.getByText('Totalentreprenørens påberopelse').closest('li')!;
   expect(within(rad).queryByText('Beskrivelse av forholdet')).toBeNull();
-  expect(panel.getByText('Brev 2 · 2 av 2')).toBeVisible();
+  expect(panel.getByRole('heading', { level: 2, name: 'Brev 2 · 2 av 2' })).toBeVisible();
   await fireEvent.click(panel.getByRole('button', { name: 'Forrige oppføring' }));
   expect(rad).toHaveAttribute('aria-current', 'true');
-  expect(panel.getByText('Brev 1 · 1 av 2')).toBeVisible();
+  expect(panel.getByRole('heading', { level: 2, name: 'Brev 1 · 1 av 2' })).toBeVisible();
   expect(panel.getByRole('article')).toHaveAccessibleName(/^Påberopelse av manglende/);
   await fireEvent.click(panel.getByRole('button', { name: 'Neste oppføring' }));
   expect(rad).not.toHaveAttribute('aria-current');
-  expect(panel.getByText('Brev 2 · 2 av 2')).toBeVisible();
+  expect(panel.getByRole('heading', { level: 2, name: 'Brev 2 · 2 av 2' })).toBeVisible();
   const varslene = screen
     .getByRole('region', { name: 'Varsler og datoer' })
     .querySelector('details')!;

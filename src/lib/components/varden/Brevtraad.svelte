@@ -23,6 +23,7 @@
   import {
     enighetsparet,
     flaten,
+    nyeKravversjoner,
     registreringene,
     type Brevet,
     type Brevref,
@@ -147,11 +148,18 @@
       ? new Set([paaberopelse, svarPaaForholdet])
       : new Set<string>()
   );
-  /** Skilletegnet i datolinja, med et ombrudd foran og fast mellomrom etter, så det følger leddet. */
-  const SKILLE = ' ·\u00a0';
+  /**
+   * Skilletegnet foran et ledd i datolinja, som skjules når leddet begynner en ny linje (#3088).
+   * Mellomrommene gir teksten form når den leses uten stil, og faller bort i visningen.
+   */
+  const SKILLE = ' · ';
+  /** Skilletegnet i linja under tittelen, med fast mellomrom etter, så det følger leddet. */
+  const SKILLE_I_TEKST = ' ·\u00a0';
   /** Linja kan brytes foran antall vedlegg, og skilletegnet følger antallet. */
   const MELLOMROM = ' ';
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
+  const nyeKrav = $derived(nyeKravversjoner(deler));
+  const tittelen = (b: Brevet) => TRAADEN.traadtittel(b, nyeKrav.get(b.id));
   let soekAapent = $state(false);
   let soek = $state('');
   let treffIndeks = $state(0);
@@ -170,7 +178,8 @@
   const treff = $derived(
     finnBrev(
       nyestFoerst.map(({ b }) => b),
-      soek
+      soek,
+      tittelen
     )
   );
   const treffIdene = $derived([...treff.keys()]);
@@ -348,13 +357,15 @@
       b.art === 'krav' &&
       b.spor.length === 1 &&
       !i?.gjelderPaalegg}
-    {@const hva = kortTittel ? TRAADEN.paaberopelsen : TRAADEN.hva(b)}
+    {@const hva = kortTittel ? TRAADEN.paaberopelsen : tittelen(b)}
     {@const valgt = vist === b.id}
     {@const tilHoeyre = valgt && !smal}
     <!-- Filnavnene står aldri i raden for korrespondanse lagt til, så treffet i et filnavn står der
          også når den er valgt (U-16 i BF-49). -->
     {@const funnet = treff.get(b.id)}
-    {@const utdrag = !valgt || (b.art === 'registrert' && funnet?.vedlegg) ? funnet : null}
+    {@const utdrag =
+      !valgt || (b.art === 'registrert' && funnet?.utdrag?.vedlegg) ? funnet?.utdrag : null}
+    {@const titteltreff = kortTittel ? undefined : funnet?.tittel}
     {@const brevbetjening = b.avsnitt && !tilHoeyre ? (valgt ? TRAADEN.lukk : TRAADEN.les) : null}
     {@const aapen = valgt}
     {@const sammenlign = !aapen && !!i && !utdrag && sammenlignes.has(b.id)}
@@ -428,21 +439,22 @@
             onclick={() => {
               forrigeId = null;
               if (!tilHoeyre) onles(b.id, !smal);
-            }}>{hva}</button
+            }}
+            >{#if titteltreff}{titteltreff.foer}<mark>{titteltreff.ord}</mark
+              >{titteltreff.etter}{:else}{hva}{/if}</button
           ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
             >{TRAADEN.fra(b.avsender)}{paret ? TRAADEN.enighet(paret.ord) : ''}</span
           >
         </h4>
-        <!-- Datoen og relasjonene flyter som tekst i kolonnen etter nummeret, og skilletegnet
-             følger leddet etter seg, så det ikke blir stående alene ved et linjeskift. -->
+        <!-- Linja brytes mellom hele ledd, og skilletegnet foran et ledd som begynner en ny linje,
+             er skjult (#3088). -->
         <p class="dato">
           <span class="nr">{b.nummer === null ? TRAADEN.lagtTil : TRAADEN.nummer(b.nummer)}</span>
           <span class="linja"
-            >{registrert
-              ? REGISTRERT.dagene(regs)
-              : kortDatoMedAar(b.registrert)}{#each ledd as linje, j (j)}
+            ><span>{registrert ? REGISTRERT.dagene(regs) : kortDatoMedAar(b.registrert)}</span
+            >{#each ledd as linje, j (j)}
               <span class="rel"
-                ><span aria-hidden="true">{SKILLE}</span
+                ><span class="skille" aria-hidden="true">{SKILLE}</span
                 >{#each linje as l, k (k)}{#if 'brev' in l}{#if l.brev.id !== vist}<button
                         type="button"
                         class="brevlenke"
@@ -461,8 +473,8 @@
                         >{TRAADEN.kortref(l.brev, brev)}</span
                       >{/if}{:else if l.sterk}<span class="gjelder">{l.tekst}</span
                     >{:else}{l.tekst}{/if}{/each}</span
-              >{/each}{#if uleste.has(b.id)}<span class="ulest"
-                ><span aria-hidden="true">{SKILLE}</span>{TRAADEN.ulest}</span
+              >{/each}{#if uleste.has(b.id)}<span class="rel ulest"
+                ><span class="skille" aria-hidden="true">{SKILLE}</span>{TRAADEN.ulest}</span
               >{/if}</span
           >
         </p>
@@ -493,7 +505,7 @@
                 >{dokumentasjon.includes(b.id)
                   ? TRAADEN.dokumentasjon
                   : LEGG_TIL.merke[b.kategori ?? 'dokumentasjon']}</b
-              ><span aria-hidden="true">{SKILLE}</span>{REGISTRERT.typen(b)}{sendt.felles
+              ><span aria-hidden="true">{SKILLE_I_TEKST}</span>{REGISTRERT.typen(b)}{sendt.felles
                 ? `, ${sendt.felles}`
                 : ''}{#if vedleggene.length}{MELLOMROM}<span class="vedleggstall"
                   ><span aria-hidden="true">·&nbsp;</span><File
@@ -713,7 +725,7 @@
     outline: 2px solid var(--control-focus);
     outline-offset: 1px;
   }
-  .ulest {
+  .rel.ulest {
     color: var(--ink);
     font-weight: 600;
   }
@@ -732,7 +744,8 @@
     color: var(--ink-2);
     font-size: 14px;
   }
-  .soekeutdrag mark {
+  .soekeutdrag mark,
+  .tittel mark {
     color: var(--ink);
     background: var(--soeketreff);
     font-weight: 600;
@@ -746,12 +759,35 @@
     margin: var(--spacing-2) 0 0;
     padding: 0 0 var(--spacing-2);
   }
+  /* Alle radene har samme luft over symbolet og tittelen, så raden ikke flytter seg når brevet
+     åpnes (#3088, notatet «Utgangspunkt for visuell sammenligning»). */
   .brevrad {
+    --symbol-venstre: var(--spacing-5);
+    --symbol-topp: var(--spacing-4);
     position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
-    padding: var(--spacing-3) var(--spacing-5);
+    padding: var(--symbol-topp) var(--spacing-5);
+  }
+  /* Forbindelsesstreken mellom symbolene binder oppføringene sammen i rekkefølgen (#3088). Hver rad
+     tegner sin del, så flaten i neste rad ikke dekker den, og streken holder 5 px fra symbolet, så
+     den ikke rører den doble ringen. */
+  .brevrad:not(:first-child)::before,
+  .brevrad:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(var(--symbol-venstre) + 15.5px);
+    width: 1px;
+    background: var(--traadstrek);
+  }
+  .brevrad:not(:first-child)::before {
+    top: 0;
+    height: calc(var(--symbol-topp) - 5px);
+  }
+  .brevrad:not(:last-child)::after {
+    top: calc(var(--symbol-topp) + 37px);
+    bottom: 0;
   }
   .brevrad:first-child {
     border-start-start-radius: var(--r-felt);
@@ -760,9 +796,6 @@
   .brevrad:last-child {
     border-end-start-radius: var(--r-felt);
     border-end-end-radius: var(--r-felt);
-  }
-  .brevrad + .brevrad {
-    border-top: var(--rule-subtle);
   }
   /* Brevet som vises til høyre, har en strek i primærfargen og `aria-current` (U-16). */
   .brevrad.valgt {
@@ -775,8 +808,8 @@
   }
   .part {
     position: absolute;
-    left: var(--spacing-5);
-    top: var(--spacing-3);
+    left: var(--symbol-venstre);
+    top: var(--symbol-topp);
     display: grid;
     place-items: center;
     width: 32px;
@@ -831,9 +864,25 @@
     line-height: 20px;
     font-variant-numeric: tabular-nums;
   }
+  /* Skilletegnet står i luften foran leddet, og linja klipper det bort når leddet begynner en ny
+     linje. Luften rundt holder plass til fokusrammen på en henvisning. */
   .linja {
     flex: 1;
     min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 12px;
+    overflow: hidden;
+    padding: 4px;
+    margin: -4px;
+  }
+  .rel {
+    position: relative;
+    max-width: 100%;
+  }
+  .skille {
+    position: absolute;
+    left: -8px;
   }
   .nr {
     flex: none;
@@ -847,7 +896,7 @@
   .rel {
     color: var(--ink-2);
   }
-  .rel > span[aria-hidden] {
+  .skille {
     color: var(--ink-3);
   }
   .gjelder {
@@ -887,10 +936,6 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .brevrad + .brevrad.gjeldende,
-  .brevrad.gjeldende + .brevrad {
-    border-top: 1px solid var(--brevskille);
-  }
   /* Den doble ringen og flaten sier hvor brevet står, og datolinja sier det samme i tekst
      (system.md, «Farge som betyr noe», WCAG 1.4.1). Den åpne ringen for TE får flaten den står på. */
   .part.enig {
@@ -925,14 +970,6 @@
   }
   .brevrad.gjeldende .part.begge {
     --ringflate: var(--flate-gjeldende);
-  }
-  .lukket {
-    gap: var(--spacing-1);
-    padding-top: 10px;
-    padding-bottom: 10px;
-  }
-  .lukket .part {
-    top: 10px;
   }
   h4 {
     grid-column: 1;
@@ -981,6 +1018,15 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
+  }
+  /* Bare forbindelsesstreken og streken ved åpent brev står loddrett i tråden (#3088). Sitatet har
+     anførselstegn og etikett, og meldingen sin flate. En feil beholder kanten og ikonet. */
+  .brevrad :global(.sitat) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .brevrad :global(.melding:not([data-art='feil'])) {
+    border-left: 0;
   }
   .oeverst {
     display: contents;
@@ -1102,6 +1148,7 @@
   }
   @media (max-width: 560px) {
     .brevrad {
+      --symbol-venstre: var(--spacing-3);
       padding-left: var(--spacing-4);
       padding-right: var(--spacing-4);
     }
@@ -1113,9 +1160,6 @@
     .handling,
     .tom p {
       margin-left: 40px;
-    }
-    .part {
-      left: var(--spacing-3);
     }
     /* På smal skjerm går brevet ut til kantene av kortet (U-16). */
     .brevplass {
@@ -1138,12 +1182,6 @@
     :global(.sporlesing) .traadhode h3 {
       font-size: 18px;
       font-weight: 700;
-    }
-    :global(.sporlesing) .brevrad:not(.lukket) {
-      padding-block: var(--spacing-5);
-    }
-    :global(.sporlesing) .brevrad:not(.lukket) .part {
-      top: var(--spacing-5);
     }
     :global(.sporlesing) .handling :global(.knapp) {
       font-size: 14px;

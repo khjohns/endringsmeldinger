@@ -797,3 +797,82 @@ describe('den doble ringen og paret (#3086)', () => {
     expect([k, s].some((id) => symbol(id).classList.contains('enig'))).toBe(false);
   });
 });
+
+/**
+ * Form og lesing i brevtråden (#3088). Forventningene er de forventede resultatene i issuet, med
+ * skissen `brevtraaden-v4.html` som referanse.
+ */
+describe('form og lesing (#3088)', () => {
+  async function toKravversjoner() {
+    const u = await utledning([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      { ...FRISTKRAVET, frister: [{ frist_id: 1, dager: 12 }], navn: 'K-f2' },
+    ]);
+    const [k1, k2] = u.spor.frist.krav.map((k) => k.dokument) as [string, string];
+    const props = {
+      brev: brevene(u),
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    };
+    return { k1, k2, props, u };
+  }
+  const tittel = (id: string) =>
+    document.querySelector(`[data-brev-id="${id}"] button.tittel`)!.textContent;
+
+  it.each(['frist', 'forhold'] as const)(
+    'en ny kravversjon heter «Oppdatert krav om fristforlengelse» i tråden på siden for %s, og det første kravet og brevet beholder tittelen',
+    async (spor) => {
+      const { k1, k2, props, u } = await toKravversjoner();
+      render(Brevtraad, { ...props, spor });
+      expect(tittel(k2)).toBe('Oppdatert krav om fristforlengelse');
+      expect(tittel(k1)).toBe('Krav om fristforlengelse');
+      expect(brevene(u).find((b) => b.id === k2)!.brevtittel).toMatch(
+        /^Krav om fristforlengelse i sak/
+      );
+    }
+  );
+
+  it('kontrollsak: et krav uten eldre versjon i sporet beholder tittelen', async () => {
+    const u = await utledning([PAABEROPELSE, FRISTKRAVET]);
+    const [k1] = u.spor.frist.krav.map((k) => k.dokument) as [string];
+    render(Brevtraad, {
+      brev: brevene(u),
+      spor: 'frist',
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      onles: () => {},
+    });
+    expect(tittel(k1)).toBe('Krav om fristforlengelse');
+  });
+
+  it('et søketreff i tittelen markeres i tittelen, uten utdragslinje, og søket finner den nye tittelen', async () => {
+    const { k1, k2, props } = await toKravversjoner();
+    render(Brevtraad, { ...props, spor: 'frist' });
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    await fireEvent.input(screen.getByRole('searchbox', { name: 'Finn i brevene' }), {
+      target: { value: 'oppdatert' },
+    });
+    expect(screen.getByRole('status')).toHaveTextContent('1 av 1');
+    const rad = document.querySelector<HTMLLIElement>(`[data-brev-id="${k2}"]`)!;
+    expect(rad.querySelector('button.tittel mark')).toHaveTextContent('Oppdatert');
+    expect(rad.querySelector('.soekeutdrag')).toBeNull();
+    // Søket filtrerer ikke: raden uten treff står, så streken binder hele historikken.
+    expect(document.querySelector(`[data-brev-id="${k1}"]`)).not.toBeNull();
+  });
+
+  it('hvert ledd i datolinja er ett element med skilletegnet foran seg, så linja brytes mellom hele ledd', async () => {
+    const { k1, props } = await toKravversjoner();
+    render(Brevtraad, { ...props, spor: 'frist' });
+    const linja = document.querySelector(`[data-brev-id="${k1}"] .linja`)!;
+    const ledd = [...linja.children];
+    expect(ledd[0]!.querySelector('.skille')).toBeNull();
+    expect(ledd.slice(1).map((l) => l.firstElementChild?.className)).toEqual([
+      expect.stringContaining('skille'),
+    ]);
+    expect(ledd[1]!.textContent?.trim()).toMatch(/^· oppdatert i brev \d+$/);
+  });
+});

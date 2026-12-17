@@ -280,12 +280,12 @@ describe('Termino-tokenene i termino.css', () => {
   });
 
   it.each(['lys', 'mørk'] as const)(
-    '%s skiller brev med en synlig linje mot begge naboflatene',
+    '%s har en forbindelsesstrek i brevtråden som synes mot hvit og gjeldende rad (#3088)',
     (modus) => {
       const palett = verdier[modus];
-      const skille = farge(palett, '--brevskille');
+      const strek = farge(palett, '--traadstrek');
       for (const flate of [...BREVFLATER, '--surface']) {
-        expect(kontrast(skille, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
+        expect(kontrast(strek, farge(palett, flate)), flate).toBeGreaterThanOrEqual(1.15);
       }
     }
   );
