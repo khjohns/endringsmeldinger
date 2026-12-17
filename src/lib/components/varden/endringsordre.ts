@@ -7,19 +7,12 @@
 
 import type { LestKoeSak, Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
-import { sakensKode } from '#kjerne/format/brevet.ts';
-import type { Journalrad, Konsekvenser, Sakskode } from '#kjerne/typer.ts';
+import type { Konsekvenser } from '#kjerne/typer.ts';
+import { sakensKode, type SakIProsjektet } from '#lib/kjernesak/endringsordre.ts';
 import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
 
 /** En KOE-sak byggherren har lagt til, med journalen og versjonen skjemaet leste. */
-export interface KoeISkjemaet {
-  sakId: string;
-  tittel: string | null;
-  /** Koden saken har fått, eller `null` før sakens første brev fra løsningen (LV-U47). */
-  sakskode: Sakskode | null;
-  versjon: number;
-  journal: Journalrad[];
-}
+export type KoeISkjemaet = SakIProsjektet;
 
 export interface EoUtfylling {
   tittel: string;

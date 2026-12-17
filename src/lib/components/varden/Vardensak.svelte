@@ -16,9 +16,6 @@
     /** Skjemaet er endringsordren, som ikke har spor (BF-06, #3000). */
     endringsordre?: boolean;
   };
-
-  /** En annen sak i prosjektet, slik panelet viser den under «Knyttet til». */
-  export type Sakskortet = { sakId: string; kode: string | null; tittel: string | null };
 </script>
 
 <script lang="ts">
@@ -54,6 +51,7 @@
   import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
   import Brevkontroll, { type Brevrelasjon, type TilBrevkontrollen } from './Brevkontroll.svelte';
+  import type { Sakskortet } from '#lib/kjernesak/endringsordre.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
@@ -545,14 +543,16 @@
   const endringsordensKode = $derived(
     endringsordre ?? (erEndringsordre ? undefined : (knyttet[0]?.kode ?? undefined))
   );
+  // Nøkkelen er stabil når utledningen regnes på nytt med de samme sakene, så de hentes ikke igjen.
+  const knyttedeNoekkel = $derived(knyttedeIder.join(','));
   $effect(() => {
-    const ider = knyttedeIder;
+    const ider = knyttedeNoekkel ? knyttedeNoekkel.split(',') : [];
     if (!oppslag || !ider.length) {
       knyttet = [];
       return;
     }
     let gjeldende = true;
-    void Promise.all(ider.map((i) => oppslag(i).catch(() => null))).then((rader) => {
+    void Promise.all(ider.map(oppslag)).then((rader) => {
       if (gjeldende) knyttet = rader.filter((r): r is Sakskortet => r !== null);
     });
     return () => (gjeldende = false);
@@ -1795,25 +1795,24 @@
   rader: readonly Sakskortet[],
   overskrift: string,
   tom: string | null,
-  relasjon: string | null,
-  iArbeidet = false
+  relasjon: string | null
 )}
-  <section class="knyttet" class:iArbeidet aria-labelledby="knyttet-overskrift">
+  <section class="knyttet" aria-labelledby="knyttet-overskrift">
     <h2 class="knyttet-overskrift" id="knyttet-overskrift">{overskrift}</h2>
     {#if rader.length}
       <ul>
         {#each rader as r (r.sakId)}
           <li>
-            {#if sakslenke}
-              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
-              <a href={sakslenke(r.sakId)}>
-                {#if r.kode}<span class="kode">{r.kode}</span>{/if}
-                <span class="knyttet-tittel">{r.tittel ?? SAKSLISTE.utenTittel}</span>
-                {#if relasjon}<span class="knyttet-relasjon">{relasjon}</span>{/if}
-              </a>
-            {:else}
+            {#snippet kortet()}
               {#if r.kode}<span class="kode">{r.kode}</span>{/if}
               <span class="knyttet-tittel">{r.tittel ?? SAKSLISTE.utenTittel}</span>
+              {#if relasjon}<span class="knyttet-relasjon">{relasjon}</span>{/if}
+            {/snippet}
+            {#if sakslenke}
+              <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+              <a href={sakslenke(r.sakId)}>{@render kortet()}</a>
+            {:else}
+              {@render kortet()}
             {/if}
           </li>
         {/each}
@@ -2025,8 +2024,7 @@
               knyttet,
               ENDRINGSORDREN.sakene,
               knyttedeIder.length ? null : ENDRINGSORDREN.ingenSaker,
-              null,
-              true
+              null
             )}
           {/snippet}
           {#snippet hoeyre()}
@@ -2061,8 +2059,7 @@
             knyttet,
             ENDRINGSORDREN.knyttetTil,
             null,
-            ENDRINGSORDREN.omfatterDenne,
-            true
+            ENDRINGSORDREN.omfatterDenne
           )}
         {/if}
         {#key valgt}
@@ -2213,14 +2210,7 @@
   /* Partene står nederst, over avsenderen, og ledig høyde står mellom sporene og partene. På en
      lav skjerm følger de sporene, og panelet ruller (#2994). */
   .knyttet {
-    margin: 0 var(--spacing-5);
-    padding: var(--spacing-4) 0;
-    border-bottom: var(--rule-subtle);
-  }
-  .knyttet.iArbeidet {
-    margin: 0 0 var(--spacing-5);
-    padding: 0;
-    border-bottom: 0;
+    margin-bottom: var(--spacing-5);
   }
   .knyttet-overskrift {
     margin: 0 0 var(--spacing-2);

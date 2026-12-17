@@ -8,7 +8,7 @@
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
   import { ENDRINGSORDREN, NYSAK } from '#lib/components/varden/tekster/index.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { sakskortet } from '#lib/kjernesak/andresaker.ts';
+  import { sakskortet } from '#lib/kjernesak/endringsordre.ts';
   import type { Spor } from '#kjerne/typer.ts';
 
   const prosjektId = $derived(page.params.prosjektId ?? '');

@@ -1,4 +1,4 @@
-import { haerdet } from './format';
+import { haerdet, oppramset } from './format';
 
 /**
  * Skjemaet for endringsordren (BF-06, skissen `endringsordre-v12.html`, #3000): byggherrens del
@@ -56,8 +56,8 @@ export const ENDRINGSORDREN = haerdet({
   kontrollert: 'Jeg har kontrollert brevet og sakene som lukkes',
   tilbakeTil: 'skjemaet',
   /** EO-U39 punkt 8 og 12: sakene endringsordren omfatter, lukkes når den er sendt. */
-  lukkes: (sakene: string) => `${sakene} lukkes. Krav, svar og trekk i den avvises etter det.`,
-  lukkesFlere: (sakene: string) => `${sakene} lukkes. Krav, svar og trekk i dem avvises etter det.`,
+  lukkes: (sakene: string[]) =>
+    `${oppramset(sakene)} lukkes. Krav, svar og trekk i ${sakene.length > 1 ? 'dem' : 'den'} avvises etter det.`,
   sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak. Ingen saker lukkes.',
   usikkert: {
     tittel: 'Vi vet ikke om endringsordren ble sendt',

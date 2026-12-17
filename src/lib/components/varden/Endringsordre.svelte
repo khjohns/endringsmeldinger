@@ -6,11 +6,8 @@
   kommer med del 2 av #2999 og #818, så brevet sendes direkte.
 -->
 <script lang="ts">
-  import { KJERNE } from '#kjerne/versjon.ts';
-  import { brevmerking } from '#kjerne/format/brevet.ts';
-  import { endringsordretittel } from '#kjerne/frosset/brevtekst.ts';
-  import { opplistet } from '#kjerne/frosset/ordlyd.ts';
-  import { endringsordreMotNySak, type Saksmerking } from '#lib/kjernesak/brevtekst.ts';
+  import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
+  import { endringsordreMotNySak, endringsordrensHode } from '#lib/kjernesak/endringsordre.ts';
   import {
     erKvittertBrevMangler,
     PROGRAMFEIL,
@@ -104,14 +101,11 @@
   const ledige = $derived(
     kandidater.filter((k) => !sakene.some((s) => s.sakId === k.sakId) && !henter.includes(k.sakId))
   );
-  const hode = $derived({
-    tittel: merking ? endringsordretittel(merking.sakskode) : ENDRINGSORDREN.tittel,
-    nummer: 1,
-    merking:
-      merking?.kontraktsforkortelse && merking.sakskode
-        ? brevmerking(merking.kontraktsforkortelse, merking.sakskode, 1)
-        : null,
-  });
+  const hode = $derived(
+    merking
+      ? endringsordrensHode(merking)
+      : { tittel: ENDRINGSORDREN.tittel, nummer: 1, merking: null }
+  );
   $effect(() => onpanel?.({ tittel: u.tittel }));
 
   // Panelet viser punktene i brevet i brevets rekkefølge (U-23 i BF-06).
@@ -168,13 +162,7 @@
       return null;
     }
     try {
-      return endringsordreMotNySak(
-        { ...kommandoen(u, sakene) },
-        sakId,
-        merking,
-        omfattet(sakene),
-        KJERNE
-      );
+      return endringsordreMotNySak(kommandoen(u, sakene), sakId, merking, omfattet(sakene));
     } catch (e) {
       console.error(e);
       return { programfeil: PROGRAMFEIL };
@@ -283,11 +271,7 @@
 
   // U-28 i BF-06: bare sakene som lukkes, står i den røde flaten (EO-U39 punkt 8 og 12).
   const virkninger = $derived(
-    sakene.length === 0
-      ? [ENDRINGSORDREN.sendes]
-      : sakene.length === 1
-        ? [ENDRINGSORDREN.lukkes(sakensNavn(sakene[0]))]
-        : [ENDRINGSORDREN.lukkesFlere(opplistet(sakene.map(sakensNavn)))]
+    sakene.length ? [ENDRINGSORDREN.lukkes(sakene.map(sakensNavn))] : [ENDRINGSORDREN.sendes]
   );
 
   const FELTENE = ['sakene', 'tittel', 'beskrivelse', 'konsekvenser', 'hvilke', 'kjernen'];

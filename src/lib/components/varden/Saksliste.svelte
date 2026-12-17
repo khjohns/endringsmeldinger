@@ -11,7 +11,7 @@
   import type { Sakslinje } from '#kjerne/utledning/visning.ts';
   import { ArrowRight, ChevronRight, Plus } from 'lucide-svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
-  import { sakensKode } from '#kjerne/format/brevet.ts';
+  import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
@@ -19,6 +19,7 @@
   import {
     FANENE,
     fanen,
+    sakskodeI,
     forholdet,
     iUtvalg,
     krevd,
@@ -84,6 +85,8 @@
   const FANENAVN: Record<Fane, string> = { koe: SAKSLISTE.koe, eo: SAKSLISTE.eo };
 
   let fane = $state<Fane>('koe');
+  // Kravkolonnene og utvalget gjelder KOE-sakene. EO-saken har ingen poster før del 2 av #2999.
+  const erKoe = $derived(fane === 'koe');
   const antall = $derived(
     Object.fromEntries(FANENE.map((f) => [f, saker.filter((s) => fanen(s) === f).length]))
   );
@@ -107,8 +110,7 @@
   const sortert = $derived(sorter(iFanen, sortering));
   const synlige = $derived(
     sortert.filter(
-      (s) =>
-        (fane !== 'koe' || iUtvalg(s, utvalg, endringsordrer)) && treff(s, soek, endringsordrer)
+      (s) => (!erKoe || iUtvalg(s, utvalg, endringsordrer)) && treff(s, soek, endringsordrer)
     )
   );
   // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
@@ -253,7 +255,7 @@
               bind:value={soek}
             />
           </label>
-          {#if fane === 'koe'}
+          {#if erKoe}
             <label class="velg">
               {SAKSLISTE.vis}
               <select bind:value={utvalg}>
@@ -286,7 +288,7 @@
             {#if ingenTreff}
               {soek.trim()
                 ? SAKSLISTE.ingenTreffSoek(soek.trim())
-                : SAKSLISTE.ingenTreff[fane === 'koe' ? utvalg : 'alle']}
+                : SAKSLISTE.ingenTreff[erKoe ? utvalg : 'alle']}
             {/if}
           </p>
           {#if ingenTreff}
@@ -295,11 +297,11 @@
         </div>
 
         {#if synlige.length > 0}
-          <div class="rad radhode" class:eo={fane === 'eo'} aria-hidden="true">
+          <div class="rad radhode" class:eo={!erKoe} aria-hidden="true">
             <span>{SAKSLISTE.sak}</span>
             <!-- Postene om vederlag og frist i endringsordren kommer med del 2 av #2999. -->
-            <span>{fane === 'koe' ? KOLONNE.vederlag : ''}</span>
-            <span>{fane === 'koe' ? KOLONNE.frist : ''}</span>
+            <span>{erKoe ? KOLONNE.vederlag : ''}</span>
+            <span>{erKoe ? KOLONNE.frist : ''}</span>
             <span>{SAKSLISTE.sisteBrev}</span>
           </div>
           <ul class="rader" aria-labelledby="liste-tittel">
@@ -307,16 +309,15 @@
               {@const f = forholdet(s)}
               {@const merke = saksmerke(s)}
               {@const eo = endringsordrer[s.sak_id]}
-              <li class="rad" class:eo={fane === 'eo'}>
+              {@const kode = fane === 'eo' ? sakskodeI(s) : null}
+              <li class="rad" class:eo={!erKoe}>
                 <div class="saken">
                   <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
                   <a class="tittel" href={sakslenke(s.sak_id)}
                     >{s.sakstittel ?? SAKSLISTE.utenTittel}</a
                   >
-                  {#if fane === 'eo' && s.kode && s.loepenummer !== null}
-                    <span class="forhold"
-                      >{sakensKode({ kode: s.kode, loepenummer: s.loepenummer })}</span
-                    >
+                  {#if kode}
+                    <span class="forhold">{sakensKode(kode)}</span>
                   {:else if f}<span class="forhold">{f}</span>{/if}
                   {#if merke || eo}
                     <span class="merker">
@@ -326,7 +327,7 @@
                   {/if}
                 </div>
                 {#each ['vederlag', 'frist'] as const as spor (spor)}
-                  {@const k = fane === 'koe' ? krevd(s, spor, Boolean(eo)) : null}
+                  {@const k = erKoe ? krevd(s, spor, Boolean(eo)) : null}
                   <div class="krevd" class:tall={k?.tall} class:dempet={k?.dempet}>
                     {#if k}
                       <span class="kolonnenavn">{KOLONNE[spor]}</span>

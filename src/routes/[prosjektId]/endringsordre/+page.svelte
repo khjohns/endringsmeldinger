@@ -9,10 +9,10 @@
   import { resolve } from '$app/paths';
   import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
-  import { fanen } from '#lib/components/varden/saksliste.ts';
+  import { fanen, sakskodeI } from '#lib/components/varden/saksliste.ts';
   import { hentSaksmerkingForNySak, nyKommandoId, utstedEndringsordre } from '#lib/api/kjerne.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { lesSakIProsjektet } from '#lib/kjernesak/andresaker.ts';
+  import { lesSakIProsjektet } from '#lib/kjernesak/endringsordre.ts';
   import { createCaseListQuery } from '#lib/queries/caseList.ts';
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
@@ -32,10 +32,7 @@
       .map((s) => ({
         sakId: s.sak_id,
         tittel: s.sakstittel,
-        sakskode:
-          s.kode !== null && s.loepenummer !== null
-            ? { kode: s.kode, loepenummer: s.loepenummer }
-            : null,
+        sakskode: sakskodeI(s),
       }))
   );
   const kjernesak = $derived(lagKjernesak({ sakId, prosjektId, part: 'BH' }));
