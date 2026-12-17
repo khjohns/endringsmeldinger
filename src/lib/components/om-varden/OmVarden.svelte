@@ -103,6 +103,7 @@
     align-items: center;
     column-gap: var(--spacing-4);
     border-bottom: 1px solid var(--rule-color);
+    min-height: 60px;
     background: var(--surface);
     padding: 0 var(--spacing-6);
   }
@@ -177,6 +178,14 @@
   a:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
+  }
+  @media (max-width: 600px) {
+    .topp {
+      min-height: 58px;
+    }
+    .merkenavn {
+      --terminomerke-hoyde: 24px;
+    }
   }
   @media (max-width: 640px) {
     .ark {
