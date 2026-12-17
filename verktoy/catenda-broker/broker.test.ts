@@ -559,9 +559,8 @@ describe('boardene og typene og statusene for oppsettet av boardet (#3050)', () 
     expect(ut()).toEqual([]);
   });
 
-  it.each(['types', 'statuses'])('sender GET på extensions/%s på det faste testboardet og avviser et annet board', async (del) => {
+  it.each(['types', 'statuses'])('sender GET på extensions/%s på det faste testboardet uten oppslag', async (del) => {
     expect((await behandle(medNokkel('GET', `${BOARDENE}/${BOARD}/extensions/${del}`), miljoe)).status).toBe(200);
-    expect((await behandle(medNokkel('GET', `${BOARDENE}/${ANNET}/extensions/${del}`), miljoe)).status).toBe(403);
     expect(hentet()).toEqual([['GET', `${BOARDENE}/${BOARD}/extensions/${del}`]]);
   });
 
@@ -596,6 +595,37 @@ describe('boardene og typene og statusene for oppsettet av boardet (#3050)', () 
     const s = await behandle(medKropp('POST', `${BOARDENE}/${ANNET}/extensions/types`, { name: 'Krav' }), miljoe);
     expect(s.status).toBe(403);
     expect(hentet()).toEqual([['GET', `${BOARDENE}/${ANNET}`]]);
+  });
+
+  it.each(['', '/extensions/types', '/extensions/statuses'])(
+    'slår opp boardet og sender GET på «%s» på et board med prefikset i testprosjektet',
+    async (del) => {
+      catendasvar = svarMed(livetestboard);
+      const s = await behandle(medNokkel('GET', `${BOARDENE}/${ANNET}${del}`), miljoe);
+      expect(s.status).toBe(200);
+      expect(hentet()).toEqual([
+        ['GET', `${BOARDENE}/${ANNET}`],
+        ['GET', `${BOARDENE}/${ANNET}${del}`],
+      ]);
+    }
+  );
+
+  it.each([
+    ['boardet uten prefiks', '', { name: 'Topics', bimsync_project_id: PROSJEKT }],
+    ['typene på et board uten prefiks', '/extensions/types', { name: 'Topics', bimsync_project_id: PROSJEKT }],
+    ['statusene på et board i et annet prosjekt', '/extensions/statuses', { name: `${P}board`, bimsync_project_id: ANNET }],
+  ])('slår opp og gir 403 uten lesing av %s', async (_navn, del, board) => {
+    catendasvar = svarMed(board);
+    const s = await behandle(medNokkel('GET', `${BOARDENE}/${ANNET}${del}`), miljoe);
+    expect(s.status).toBe(403);
+    expect(hentet()).toEqual([['GET', `${BOARDENE}/${ANNET}`]]);
+  });
+
+  it('gir 403 uten kall for lesing av typene på et board med prefikset med query', async () => {
+    catendasvar = svarMed(livetestboard);
+    const s = await behandle(medNokkel('GET', `${BOARDENE}/${ANNET}/extensions/types?x=1`), miljoe);
+    expect(s.status).toBe(403);
+    expect(ut()).toEqual([]);
   });
 
   it('gir Catendas svar og ingen skriving når oppslaget av boardet ikke gir 200', async () => {

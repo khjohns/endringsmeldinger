@@ -7,7 +7,8 @@
  * Testprosjektet deles med andre. Steg B lager bare topics og dokumenter med navn som
  * begynner med `koe-livetest-`, laster opp bare i `CATENDA_FOLDER_ID`, sletter bare
  * ID-er det har fått i svar i samme kjøring og bruker aldri PUT. Brokeren sletter bare
- * slike ressurser (README i `verktoy/catenda-broker/`).
+ * slike ressurser (README i `verktoy/catenda-broker/`). Steg D setter opp typene og statusene
+ * på et eget board med prefikset, aldri på testboardet (#3050).
  */
 
 import { randomUUID } from 'node:crypto';
@@ -39,7 +40,9 @@ import {
   sammenlignbarDokumentId,
   TOPICTYPE,
   UsikkertCatendautfall,
+  type Boardstatus,
 } from '../catenda.ts';
+import { BOARDETS_OPPSETT, settOppBoard } from '../registrering.ts';
 
 const LIVE = process.env.KOE_CATENDA_LIVE === '1';
 
@@ -160,6 +163,12 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
 
   it('A5: boardet hører til testprosjektet', async () => {
     expect(await oauth.boardetsProsjekt(board, token)).toBe(catendaId(prosjekt));
+  });
+
+  it('A5b: typene og statusene i testboardet kan leses (#3050)', async () => {
+    const { typer, statuser } = await oauth.boardetsTyperOgStatuser(board, token);
+    expect(typer).toContain(TOPICTYPE);
+    expect(statuser.some((s) => s.type === 'open')).toBe(true);
   });
 
   it('A7: et navn som ikke finnes i biblioteket, gir null', async () => {
@@ -687,6 +696,50 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         expect(forsoek.at(-1)).toEqual({ utfall: 'utfoert', tilstand: 'utfoert' });
         expect(await kjoer()).toBe(false);
       }, 120_000);
+    });
+  });
+  // Testboardet er delt og endres ikke. Oppsettet prøves på et eget board med prefikset, som
+  // gjenbrukes fordi Catenda-API-et ikke kan slette et board (README i verktoy/catenda-broker/).
+  describe('D: oppsettet av boardet (#3050)', () => {
+    const NAVN = `${PREFIKS}board`;
+    const finnBoard = async () => {
+      const id = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
+        (b) => b.navn === NAVN
+      )?.id;
+      return id ? uuidMedBindestreker(id)! : undefined;
+    };
+
+    it('D1: et board med prefikset finnes eller opprettes i testprosjektet', async () => {
+      const id =
+        (await finnBoard()) ??
+        uuidMedBindestreker(await oauth.opprettBoard(prosjekt, NAVN, token))!;
+      expect(await oauth.boardetsProsjekt(id, token)).toBe(prosjekt);
+    });
+
+    it('D2: oppsettet gir typene og statusene i oppskriften, og en ny kjøring endrer ingenting', async () => {
+      const id = (await finnBoard())!;
+      // En type og en status som ikke står i oppskriften, skal slettes.
+      const { typer, statuser } = await oauth.boardetsTyperOgStatuser(id, token);
+      if (!typer.includes(`${PREFIKS}type`))
+        await oauth.opprettType(id, { navn: `${PREFIKS}type` }, token);
+      if (!statuser.some((s) => s.navn === `${PREFIKS}status`))
+        await oauth.opprettStatus(id, { navn: `${PREFIKS}status`, type: 'open' }, token);
+      const linjer = await settOppBoard(oauth, token, id);
+      expect(linjer).toContain(`Typen «${PREFIKS}type» er slettet.`);
+      expect(linjer).toContain(`Statusen «${PREFIKS}status» er slettet.`);
+      const etter = await oauth.boardetsTyperOgStatuser(id, token);
+      expect(etter.typer).toEqual(BOARDETS_OPPSETT.typer.map((t) => t.navn));
+      const ordnet = (liste: readonly Boardstatus[]) =>
+        liste
+          .map((x) => ({ ...x, farge: x.farge?.toLowerCase() }))
+          .sort((a, b) => a.navn.localeCompare(b.navn));
+      expect(ordnet(etter.statuser)).toEqual(ordnet(BOARDETS_OPPSETT.statuser));
+      expect(await settOppBoard(oauth, token, id)).toEqual([]);
+    });
+
+    it('D3: Catenda avviser slettingen av den siste typen med en status klienten leser som «i bruk»', async () => {
+      const id = (await finnBoard())!;
+      expect(await oauth.slettType(id, TOPICTYPE, token)).toBe(false);
     });
   });
 });

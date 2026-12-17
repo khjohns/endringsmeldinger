@@ -70,6 +70,20 @@ const UNNTAK: Record<string, { grunn: string; avvist: string[]; tillatt?: string
       'Brokeren er avgrenset til ett Catenda-prosjekt.',
     avvist: ['GET /v2/projects (sidevis)'],
   },
+  'C18 POST og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types': {
+    grunn:
+      'Det delte testboardet endres ikke: brokeren slipper skrivingen på typene og statusene bare gjennom på et ' +
+      'annet board med prefikset i testprosjektet (`livetestboard` i broker.ts). Live-testene skriver på et eget board, ' +
+      '`koe-livetest-board`.',
+    avvist: ['POST og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types'],
+  },
+  'C18 POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses': {
+    grunn:
+      'Det delte testboardet endres ikke: brokeren slipper skrivingen på typene og statusene bare gjennom på et ' +
+      'annet board med prefikset i testprosjektet (`livetestboard` i broker.ts). Live-testene skriver på et eget board, ' +
+      '`koe-livetest-board`.',
+    avvist: ['POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses'],
+  },
 };
 
 type Steg = { flyt: string; endepunkt: string; kode: string[] };
