@@ -6,11 +6,15 @@
  * endringsordren bare gjennom denne fila.
  */
 
-import { sakensKode } from '#kjerne/format/brevet.ts';
-import { lesJournal, sakstittelen } from '#kjerne/format/leser.ts';
-import { utstedelse, type LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
-import { endringsordretittel } from '#kjerne/frosset/brevtekst.ts';
-import { KJERNE } from '#kjerne/versjon.ts';
+import {
+  endringsordretittel,
+  KJERNE,
+  lesJournal,
+  sakensKode,
+  sakstittelen,
+  utstedelse,
+} from '#kjerne/innganger/endringsordre.ts';
+import type { LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import { hentKjernesak } from '#lib/api/kjerne.ts';
 import { brevFraRad, stemplet, type Brev, type Saksmerking } from './brevtekst';
 import type { Journalrad, Sakskode } from '#kjerne/typer.ts';
