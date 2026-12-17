@@ -74,6 +74,14 @@ afterEach(() => {
 });
 
 describe('prosjektvelgeren', () => {
+  it('#3048: banneret er fjordutsnittet fra pakken og er dekorativt', async () => {
+    const { container } = await aapne(SJU);
+    const banner = container.querySelector('img.banner')!;
+    expect(banner).toHaveAttribute('alt', '');
+    expect(banner.getAttribute('srcset')).toMatch(/fjord-1100.*1100w.*fjord-2172.*2172w/);
+    expect(screen.getByRole('heading', { level: 1, name: 'Velg prosjekt' })).toBeInTheDocument();
+  });
+
   it('#2966: uten prosjekter står tom liste uten søk', async () => {
     await aapne([]);
     expect(screen.getByRole('heading', { name: 'Ingen prosjekter ennå' })).toBeInTheDocument();
@@ -170,7 +178,7 @@ describe('prosjektvelgeren', () => {
   });
 
   it('#2966 valg 4: sist åpnet står først med merket, også når prosjektet er avsluttet', async () => {
-    localStorage.setItem('solfar:sist-aapnet:bruker-a', 'p-vestli');
+    localStorage.setItem('termino:sist-aapnet:bruker-a', 'p-vestli');
     await aapne(SJU);
     const [aktive] = screen.getAllByRole('list');
     expect(radnavn(aktive)[0]).toBe('Vestli sykehjem');
@@ -180,7 +188,7 @@ describe('prosjektvelgeren', () => {
   });
 
   it('#2966 valg 4: en lagret ID som ikke er i listen fra serveren, legger ikke til et prosjekt', async () => {
-    localStorage.setItem('solfar:sist-aapnet:bruker-a', 'p-uten-tilgang');
+    localStorage.setItem('termino:sist-aapnet:bruker-a', 'p-uten-tilgang');
     await aapne(SJU);
     expect(screen.queryByText('Sist åpnet')).toBeNull();
     expect(
@@ -190,7 +198,7 @@ describe('prosjektvelgeren', () => {
   });
 
   it('#2966 valg 4: etter bytte av konto vises ikke forrige brukers sist åpnet', async () => {
-    localStorage.setItem('solfar:sist-aapnet:bruker-a', 'p-okern');
+    localStorage.setItem('termino:sist-aapnet:bruker-a', 'p-okern');
     await aapne(SJU, ANDRE);
     expect(screen.queryByText('Sist åpnet')).toBeNull();
     expect(radnavn(screen.getAllByRole('list')[0])[0]).toBe('Aker brygge');
@@ -255,8 +263,8 @@ describe('sist åpnet fra prosjektet', () => {
 
   it('#2966 valg 4: et prosjekt som vises, lagres under brukerens ID', () => {
     vis(INGRID, SJU[0]);
-    expect(localStorage.getItem('solfar:sist-aapnet:bruker-a')).toBe('p-fjord');
-    expect(localStorage.getItem('solfar:sist-aapnet:bruker-b')).toBeNull();
+    expect(localStorage.getItem('termino:sist-aapnet:bruker-a')).toBe('p-fjord');
+    expect(localStorage.getItem('termino:sist-aapnet:bruker-b')).toBeNull();
   });
 
   it('#2966 valg 4: uten innlogget bruker lagres ingenting', () => {
