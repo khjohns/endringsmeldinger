@@ -6,7 +6,7 @@ Oppskrift for drift: slik får et prosjekt boardet for KOE-sakene i Catenda. Boa
 
 Driftsskriptet [`server/registrering.ts`](../server/registrering.ts) oppretter boardet og setter
 opp typene og statusene gjennom Catendas API. Tilgangsstyringen finnes ikke i API-et og settes
-i Catenda.
+i Catenda. Varslene settes av hver bruker.
 
 ## Forutsetninger
 
@@ -66,6 +66,21 @@ Bare administratorene og eieren av boardet kan lukke en topic. At en topic lukke
 ingenting i saken, men kan leses av den andre parten som at kravet er trukket eller avgjort.
 
 Har prosjektet flere team på en side, får hvert av dem samme rad som teamet for den siden.
+
+## 3. Varslene
+
+Varslingsinnstillingene i Catenda («Varslinger», «Innstillinger for varsel») gjelder hver bruker,
+i alle sakslister og kanaler (Catenda Hub og e-post). Verken driftsskriptet eller boardet kan
+sette dem. Det som avgjør hvem som får vite om en sak, er:
+
+- **En ny topic.** «En ny sak er opprettet» er av som standard. Byggherrens representant får
+  derfor ikke varsel fra Catenda om et nytt krav før vedkommende slår den på.
+- **En kommentar fra løsningen.** Løsningen tildeler ikke topicen (#3050). Varselet om en ny
+  kommentar går derfor til den topicen er «etterspurt av», altså den som opprettet den, og til dem
+  som følger topicen.
+- **Brevene og vedleggene.** Løsningen laster dem opp i biblioteket. Den som har tilgang til
+  mappen og har på «Et dokument eller en mappe er opprettet», som er på som standard, får varsel
+  om hver opplasting.
 
 ## Det API-et ikke kan
 
