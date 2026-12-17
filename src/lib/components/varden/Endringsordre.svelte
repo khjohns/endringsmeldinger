@@ -289,14 +289,17 @@
               {#if sakene.length || henter.length}
                 <ul class="sakene">
                   {#each sakene as s (s.sakId)}
-                    <li>
-                      <span class="kode"
-                        >{s.sakskode ? sakensNavn(s) : ENDRINGSORDREN.utenKode}</span
-                      >
-                      <span class="sakstittel">{s.tittel ?? SAKSLISTE.utenTittel}</span>
+                    <li class="linje">
+                      <p class="navn">
+                        <span class="betegnelse"
+                          >{s.sakskode ? sakensNavn(s) : ENDRINGSORDREN.utenKode}</span
+                        >
+                        <span class="beskrivelse">{s.tittel ?? SAKSLISTE.utenTittel}</span>
+                      </p>
                       <Knapp
                         variant="lenke"
                         kompakt
+                        dempet
                         aria-label={ENDRINGSORDREN.fjernSak(sakensNavn(s))}
                         onclick={() => fjern(s.sakId)}>{ENDRINGSORDREN.fjern}</Knapp
                       >
@@ -339,11 +342,11 @@
                   >
                 </div>
               {:else}
-                <span id={id('leggtil')}>
+                <div class="leggtil" id={id('leggtil')}>
                   <Knapp variant="lenke" iFlukt onclick={() => velger(true)}
                     ><Plus size={16} aria-hidden="true" />{ENDRINGSORDREN.leggTilSak}</Knapp
                   >
-                </span>
+                </div>
               {/if}
             </div>
             <Linjefelt
@@ -469,17 +472,42 @@
     padding: 0;
     border-top: var(--rule);
   }
+  /* Leselinja og «Legg til» som for kravpostene i `Vederlagskrav` (svar 17.12 i #3059). */
   .sakene li {
-    display: grid;
-    grid-template-columns: 7ch 1fr auto;
-    gap: var(--spacing-3);
-    align-items: center;
-    min-height: 44px;
     border-bottom: var(--rule);
   }
-  .sakene li.henter {
+  .linje {
     display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    padding: var(--spacing-4) 0;
+  }
+  .navn {
+    display: flex;
+    gap: var(--spacing-3);
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .betegnelse {
+    flex: none;
+    color: var(--brand);
+    font-variant-numeric: tabular-nums;
+  }
+  .sakene li.henter {
+    padding: var(--spacing-4) 0;
     color: var(--ink-3);
+    font-size: 14px;
+  }
+  .leggtil :global(.knapp:not(:hover)) {
+    text-decoration: none;
+  }
+  .leggtil :global(svg) {
+    flex: none;
   }
   .kode {
     font-variant-numeric: tabular-nums;
