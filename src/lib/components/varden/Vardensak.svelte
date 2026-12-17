@@ -500,10 +500,17 @@
 
   const u = $derived(kjernesak.utledning);
   const levering = $derived(leveringene(kjernesak.sak?.leveringsoppdrag ?? []));
+  const erEndringsordre = $derived(
+    !!u?.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE)
+  );
+  // Kvitteringen etter sendingen har leveringen til Catenda (LV-U16): påberopelsen i en ny KOE-sak,
+  // og endringsordren i en ny EO-sak (#3000).
   const kvittertBrev = $derived(
     kvittert ??
       (visNySakKvittering && u
-        ? (brevene(u).find((b) => b.art === 'krav' && b.spor.includes('forhold')) ?? null)
+        ? ((erEndringsordre
+            ? brevene(u)[0]
+            : brevene(u).find((b) => b.art === 'krav' && b.spor.includes('forhold'))) ?? null)
         : null)
   );
   const uid = $props.id();
@@ -527,9 +534,6 @@
   );
 
   // EO-saken og KOE-sakene den omfatter (EO-U39 punkt 5 og 66, #3000). EO-saken har ingen spor.
-  const erEndringsordre = $derived(
-    !!u?.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE)
-  );
   const knyttedeIder = $derived.by((): string[] => {
     if (!u) return [];
     if (!erEndringsordre) return u.inngaarIEndringsordre ? [u.inngaarIEndringsordre.sak] : [];
@@ -2053,8 +2057,9 @@
       {:else if aktivtSkjema}
         {@render aktivtSkjema(u)}
       {:else}
-        <!-- Resultat 4 i #3000: siden for forholdet viser endringsordren som omfatter saken. -->
-        {#if valgt === 'forhold' && knyttet.length}
+        <!-- Resultat 4 i #3000 og U-10 i BF-06: sidene i KOE-saken viser endringsordren som
+             omfatter saken, også sidene for vederlaget og fristen. -->
+        {#if knyttet.length}
           {@render knytninger(
             knyttet,
             ENDRINGSORDREN.knyttetTil,

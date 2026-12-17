@@ -33,6 +33,7 @@
         sakId: s.sak_id,
         tittel: s.sakstittel,
         sakskode: sakskodeI(s),
+        kravUtenSvar: (['vederlag', 'frist'] as const).filter((spor) => s[spor].kravet_staar),
       }))
   );
   const kjernesak = $derived(lagKjernesak({ sakId, prosjektId, part: 'BH' }));

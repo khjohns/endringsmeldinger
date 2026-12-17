@@ -207,9 +207,16 @@ export function iUtvalg(linje: Sakslinje, utvalg: Utvalg, eo: Endringsordrer): b
   return true;
 }
 
-/** Søket leser tittelen, forholdet og koden for endringsordren. */
+/** Søket leser tittelen, forholdet og koden for endringsordren, også EO-sakens egen kode. */
 export function treff(linje: Sakslinje, soek: string, eo: Endringsordrer): boolean {
-  return soekeTreff(soek, [linje.sakstittel, forholdet(linje), eo[linje.sak_id]]);
+  // EO-saken finnes også på sin egen kode, som raden i EO-fanen viser (#3000).
+  const egen = linje.kode === 'eo' ? sakskodeI(linje) : null;
+  return soekeTreff(soek, [
+    linje.sakstittel,
+    forholdet(linje),
+    eo[linje.sak_id],
+    egen && sakensKode(egen),
+  ]);
 }
 
 /** Søket i TEs utkast leser tittelen og forholdet, som for en sak (#1508). */

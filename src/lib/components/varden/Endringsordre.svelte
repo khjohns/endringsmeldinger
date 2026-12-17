@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
+  import type { Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
   import { endringsordreMotNySak, endringsordrensHode } from '#lib/kjernesak/endringsordre.ts';
   import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
   import { Nysaksending } from './nysaksending.svelte';
@@ -35,11 +36,12 @@
     sakensNavn,
     versjonene,
     type EoUtfylling,
+    type Kandidat,
     type KoeISkjemaet,
     type SendEndringsordre,
     type Utstedelsesforsoek,
   } from './endringsordre';
-  import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
+  import { ENDRINGSORDREN, SAKSLISTE, kravnavn } from './tekster';
 
   let {
     sakId,
@@ -57,7 +59,7 @@
     /** Nummeret EO-saken vil få og kontraktsforkortelsen (LV-U46). */
     hentMerking: () => Promise<Saksmerking>;
     /** KOE-sakene i prosjektet byggherren kan legge til, i rekkefølgen i sakslisten. */
-    kandidater: readonly Pick<KoeISkjemaet, 'sakId' | 'tittel' | 'sakskode'>[];
+    kandidater: readonly Kandidat[];
     /** Saken med journalen og versjonen, lest når byggherren legger den til. */
     hentSak: (sakId: string) => Promise<KoeISkjemaet>;
     onsendt: (sakId: string) => void;
@@ -126,7 +128,7 @@
       ?.focus();
   }
 
-  async function leggTil(k: Pick<KoeISkjemaet, 'sakId' | 'tittel' | 'sakskode'>) {
+  async function leggTil(k: Kandidat) {
     void velger(false);
     hentefeil = null;
     henter = [...henter, k.sakId];
@@ -147,8 +149,14 @@
     delete feil.sakene;
   }
 
+  /**
+   * Kommandoen og sakene slik skjemaet var da byggherren ba om brevet. Brevkontrollen viser brevet
+   * av dem, og sendingen sender dem, også om skjemaet endres mens nummeret hentes (MM-U32, MM-U58).
+   */
+  let grunnlaget = $state.raw<{ kommando: Utstedelse; sakene: KoeISkjemaet[] } | null>(null);
+
   /** Brevet med nummeret EO-saken vil få nå (LV-U46), eller en feil ved feltet. */
-  async function brevet() {
+  async function brevet(g: { kommando: Utstedelse; sakene: KoeISkjemaet[] }) {
     try {
       merking = await hentMerking();
     } catch (e) {
@@ -156,7 +164,7 @@
       return null;
     }
     try {
-      return endringsordreMotNySak(kommandoen(u, sakene), sakId, merking, omfattet(sakene));
+      return endringsordreMotNySak(g.kommando, sakId, merking, omfattet(g.sakene));
     } catch (e) {
       console.error(e);
       return { programfeil: PROGRAMFEIL };
@@ -172,7 +180,11 @@
       ny.hvilke = ENDRINGSORDREN.velgKonsekvens;
     if (henter.length) ny.sakene = ENDRINGSORDREN.ventPaaSakene;
     if (!Object.keys(ny).length) {
-      const brev = await brevet();
+      const g = {
+        kommando: kommandoen($state.snapshot(u), $state.snapshot(sakene)),
+        sakene: $state.snapshot(sakene),
+      };
+      const brev = await brevet(g);
       const lest = kontrollbrev(brev);
       if (!brev) ny.kjernen = ENDRINGSORDREN.ingenMerking;
       else if ('programfeil' in brev) ny.kjernen = brev.programfeil;
@@ -180,7 +192,8 @@
       else if ('avvisning' in brev) ny.sakene = brev.avvisning.melding;
       else if (lest) {
         feil = {};
-        kontroll = { ...lest, kommando: { ...kommandoen(u, sakene) } };
+        grunnlaget = g;
+        kontroll = { ...lest, kommando: { ...g.kommando } };
         return;
       }
     }
@@ -190,9 +203,9 @@
 
   /** Brevet med nummeret EO-saken får nå. Byggherren kontrollerer det på nytt når det er endret (LV-U46). */
   async function nyttBrev(): Promise<boolean> {
-    if (!kontroll) return false;
+    if (!kontroll || !grunnlaget) return false;
     const foer = kontroll.merking;
-    const lest = kontrollbrev(await brevet());
+    const lest = kontrollbrev(await brevet(grunnlaget));
     if (!lest || detSomKontrolleres(lest) === detSomKontrolleres(kontroll)) return false;
     kontroll = { ...kontroll, ...lest };
     return lest.merking !== foer;
@@ -203,16 +216,26 @@
     'BH',
     () => u.tittel.trim(),
     (brev) =>
-      sendingen.forsoek({
-        sakId,
-        kommando: { ...kommandoen(u, sakene), ...brev },
-        versjoner: versjonene(sakene),
-      })
+      grunnlaget
+        ? sendingen.forsoek({
+            sakId,
+            kommando: { ...grunnlaget.kommando, ...brev },
+            versjoner: versjonene(grunnlaget.sakene),
+          })
+        : Promise.resolve(false)
   );
 
   // U-28 i BF-06: bare sakene som lukkes, står i den røde flaten (EO-U39 punkt 8 og 12).
   const virkninger = $derived(
-    sakene.length ? [ENDRINGSORDREN.lukkes(sakene.map(sakensNavn))] : [ENDRINGSORDREN.sendes]
+    sakene.length
+      ? [
+          ENDRINGSORDREN.lukkes(sakene.map(sakensNavn)),
+          ...sakene.flatMap((s) => {
+            const krav = kandidater.find((k) => k.sakId === s.sakId)?.kravUtenSvar ?? [];
+            return krav.length ? [ENDRINGSORDREN.ubesvartKrav(sakensNavn(s), kravnavn(krav))] : [];
+          }),
+        ]
+      : [ENDRINGSORDREN.sendes]
   );
 
   const FELTENE = ['sakene', 'tittel', 'beskrivelse', 'konsekvenser', 'hvilke', 'kjernen'];

@@ -41,14 +41,16 @@ function koeSak(
   };
 }
 
-function aapne(saken: KoeISkjemaet) {
+function aapne(saken: KoeISkjemaet, kravUtenSvar: ('vederlag' | 'frist')[] = []) {
   const send = vi.fn<SendEndringsordre>(async () => ({ sakId: EO_SAK }));
   const onsendt = vi.fn();
   render(Endringsordre, {
     sakId: EO_SAK,
     send,
     hentMerking: async () => MERKING,
-    kandidater: [{ sakId: saken.sakId, tittel: saken.tittel, sakskode: saken.sakskode }],
+    kandidater: [
+      { sakId: saken.sakId, tittel: saken.tittel, sakskode: saken.sakskode, kravUtenSvar },
+    ],
     hentSak: async () => saken,
     onsendt,
     onavbrutt: vi.fn(),
@@ -86,9 +88,10 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
   // Kilde: EO-U39 punkt 1, 5, 8 og 19 (brevet omfatter saken, er enig i forholdet som ikke er
   // besvart, og saken lukkes), MM-U58 (brevet byggherren så, er det som sendes) og EO-U25
   // (versjonen skjemaet leste).
-  it('EO-U39 punkt 5, 8 og 19: brevet omfatter KOE-saken og sier at byggherren er enig i forholdet, brevkontrollen sier at saken lukkes, og sendingen har brevet og versjonen', async () => {
+  it('EO-U39 punkt 5, 8, 9 og 19: brevet omfatter KOE-saken og sier at byggherren er enig i forholdet, brevkontrollen sier at saken lukkes og hvilket krav endringsordren ikke svarer på, og sendingen har brevet og versjonen', async () => {
     const saken = koeSak('koe-a');
-    const { send, onsendt } = aapne(saken);
+    // Linja i sakslisten sier at et vederlagskrav står i saken (`kravet_staar`).
+    const { send, onsendt } = aapne(saken, ['vederlag']);
     await fyllUt();
     await seBrevet();
     await screen.findByRole('checkbox', {
@@ -96,6 +99,12 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     });
     expect(screen.getByText(/Byggherren er enig i forholdet i sak KOE-18/)).toBeTruthy();
     expect(screen.getByText(/KOE-18 lukkes\./)).toBeTruthy();
+    // U-28 i BF-06 og EO-U39 punkt 9: kravet endringsordren ikke svarer på, står før sendingen.
+    expect(
+      screen.getByText(
+        'Endringsordren svarer ikke på kravet om vederlagsjustering i KOE-18. Saken lukkes likevel.'
+      )
+    ).toBeTruthy();
     await fireEvent.click(
       screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet og sakene som lukkes' })
     );

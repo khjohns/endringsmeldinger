@@ -116,6 +116,11 @@ describe('Sakslisten i Varden', () => {
     expect(within(eo).getByText('EO-3')).toBeTruthy();
     expect(within(eo).queryByText('Ikke krevd')).toBeNull();
     expect(screen.queryByRole('combobox', { name: /Vis/ })).toBeNull();
+    // Søket finner EO-saken på koden raden viser.
+    await fireEvent.input(screen.getByRole('searchbox', { name: 'Søk i sakene' }), {
+      target: { value: 'EO-3' },
+    });
+    expect(screen.getByRole('link', { name: 'Flytting av teknisk rom' })).toBeTruthy();
   });
 
   it('lista har en lastetilstand, en feiltilstand med «Prøv igjen» og en tom tilstand (#1450, punkt 3)', async () => {

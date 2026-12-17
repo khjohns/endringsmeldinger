@@ -14,6 +14,14 @@ import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
 /** En KOE-sak byggherren har lagt til, med journalen og versjonen skjemaet leste. */
 export type KoeISkjemaet = SakIProsjektet;
 
+/**
+ * En KOE-sak i velgeren, med sporene der et krav står (`kravet_staar` i linja i sakslisten).
+ * Endringsordren har ingen poster ennå (del 2 av #2999), så den svarer ikke på dem.
+ */
+export type Kandidat = Pick<SakIProsjektet, 'sakId' | 'tittel' | 'sakskode'> & {
+  kravUtenSvar: ('vederlag' | 'frist')[];
+};
+
 export interface EoUtfylling {
   tittel: string;
   beskrivelse: string;

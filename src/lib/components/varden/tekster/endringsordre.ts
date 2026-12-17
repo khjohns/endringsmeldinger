@@ -1,3 +1,4 @@
+import { KRAVET } from './felles';
 import { haerdet, oppramset } from './format';
 
 /**
@@ -58,6 +59,9 @@ export const ENDRINGSORDREN = haerdet({
   /** EO-U39 punkt 8 og 12: sakene endringsordren omfatter, lukkes når den er sendt. */
   lukkes: (sakene: string[]) =>
     `${oppramset(sakene)} lukkes. Krav, svar og trekk i ${sakene.length > 1 ? 'dem' : 'den'} avvises etter det.`,
+  /** U-28 i BF-06 og EO-U39 punkt 9: kravet står uten svar, og saken lukkes likevel. */
+  ubesvartKrav: (sak: string, krav: string[]) =>
+    `Endringsordren svarer ikke på kravet om ${oppramset(krav)} i ${sak}. Saken lukkes likevel.`,
   sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak. Ingen saker lukkes.',
   usikkert: {
     tittel: 'Vi vet ikke om endringsordren ble sendt',
@@ -69,3 +73,6 @@ export const ENDRINGSORDREN = haerdet({
   knyttetTil: 'Knyttet til',
   omfatterDenne: 'Endringsordren omfatter denne saken',
 });
+
+/** Kravene i saken endringsordren ikke svarer på, med ordene i teksten over. */
+export const kravnavn = (spor: readonly ('vederlag' | 'frist')[]) => spor.map((s) => KRAVET[s]);
