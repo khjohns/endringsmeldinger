@@ -345,8 +345,8 @@ describe('demoruta for brukerforløpet BF-46', () => {
     expect(linjer.join(' ')).not.toMatch(/beløpet|Akseptfristen i byggherrens svar/);
   });
 
-  // NS 8407 punkt 33.6.2 gjelder svaret på byggherrens forespørsel, ikke et varsel (som
-  // `heleKravetTapt` i tekster/svaret.ts). Funnet fra /code-review i PR #2382.
+  // NS 8407 punkt 33.6.2 gjelder svaret på byggherrens forespørsel, ikke et varsel. Funnet fra
+  // /code-review i PR #2382.
   it('innsigelsen mot svaret på forespørselen etter punkt 33.6.2 omtales ikke som et varsel', () => {
     expect(STILLING.omfatter('33.6.2', 'frist')).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at svaret på forespørselen etter punkt\u00a033.6.2 kom for sent, ikke bare de subsidiære dagene.'

@@ -193,14 +193,20 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
     });
   });
 
-  it('med innsigelsen mot varselet står justeringen subsidiært, med «Gjelder hvis» (VS-U4, VS-U77 punkt 30)', async () => {
+  it('med innsigelsen mot varselet står justeringen subsidiært, med ordet «Subsidiært» og setningen under innsigelsen (VS-U4, VS-U77 punkt 30, #3024)', async () => {
     const sendt = await svarskjemaet(medVarsel('34.3.3'));
-    // Som i utfyllingen for kravposten regnes et ubesvart varsel som innsigelse (`lagIVederlaget`).
-    expect(screen.getByText('Gjelder hvis')).toBeInTheDocument();
+    const ordet = () => screen.queryByRole('button', { name: 'Subsidiært' });
+    const setningen = () => screen.queryByText('Svarene under er subsidiære.');
+    // Som i utfyllingen for kravposten regnes et ubesvart varsel som innsigelse (`lagIVederlaget`),
+    // men setningen står bare under et svar som er gitt.
+    expect(ordet()).toBeInTheDocument();
+    expect(setningen()).toBeNull();
     await radio('Ja');
-    expect(screen.queryByText('Gjelder hvis')).toBeNull();
+    expect(ordet()).toBeNull();
+    expect(setningen()).toBeNull();
     await radio('Nei, justeringen begrenses');
-    expect(screen.getByText('Gjelder hvis')).toBeInTheDocument();
+    expect(setningen()).toBeInTheDocument();
+    await fireEvent.click(ordet()!);
     expect(
       screen.getByRole('link', {
         name: /^innsigelsen om at varselet etter punkt.34\.3\.3 kom for sent$/,
@@ -444,6 +450,7 @@ describe('lenken i «Gjelder hvis» når innsigelsen står (Codex-reviewet)', ()
         ],
       })
     );
+    await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
     const lenken = screen.getByRole('link', { name: /^innsigelsen om at varselet etter punkt/ });
     const maal = document.getElementById(lenken.getAttribute('href')!.slice(1));
     expect(maal?.textContent).toMatch(/Svaret gjentar innsigelsen\./);

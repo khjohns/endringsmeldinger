@@ -69,7 +69,7 @@ describe('opprettelsen av en KOE-sak (#664)', () => {
     expect(!utfall.godtatt && utfall.avvisning.regel).toBe('TEKST_KAN_IKKE_LAGRES');
   });
 
-  it.each(['endringsordre', 'standard', 'forsering'])(
+  it.each(['standard', 'forsering'])(
     'en `sak_opprettet` med sakstypen %s, som kjernen ikke kan, leses ikke som saken (MM-U2, #2996)',
     (sakstype) => {
       const rad: Journalrad = {

@@ -94,6 +94,8 @@ HANDLINGER = {
 MAALMODELL_HANDLINGER = {
     "krav", "brev", "revisjon", "aksept", "trekk", "varsel", "regelendring", "rad", "henvisning",
     "registrert_brev", "ikke_i_saken", "korrigering", "innlegg", "retting",
+    # #2999: byggherrens utstedelse av en endringsordre som omfatter saken, bare prøvd i en kontroll.
+    "utstedelse",
 }
 # Kilder en kontroll i målmodellen kan ha utenom regler.json: akseptkriteriet i issuet.
 MAALMODELL_KILDER = {"#304"}

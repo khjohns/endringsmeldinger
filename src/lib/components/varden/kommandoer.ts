@@ -555,7 +555,8 @@ export const utfyltVarselsvalg = (v: Varselsvalg, hjemmel: SvarbarVarselhjemmel)
 export const varseletISvaret = (v: Varselsvalg, varselet: VarseletAlene): boolean | null =>
   standpunktetIValget(v.varsletITide, varselet.foer?.iTide === false, varselet.hjemmel === '34.4');
 
-const hovedvarseletISvaret = (
+/** Standpunktet til hovedvarselet etter § 34.1.2 i svaret, regnet som for varselet (`varseletISvaret`). */
+export const hovedvarseletISvaret = (
   v: { hovedvarseletITide?: boolean | null },
   foer: VarseletAlene['hovedvarseletFoer']
 ): boolean | undefined =>
