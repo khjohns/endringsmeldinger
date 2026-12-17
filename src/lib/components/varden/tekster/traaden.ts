@@ -116,7 +116,8 @@ const TEKSTENE = haerdet({
  * tilstanden kjernen gir (`brevtraaden`), og hvordan brevet henger sammen med de andre. Ved
  * sammenfall sier linja hva svaret gjør, også etter at enigheten har mistet virkningen, fordi
  * brevet betyr det det sa da (MM-U50). Ved en aksept sier den «godtar svaret i» og «godtatt i»
- * (KA-U1, #2582).
+ * (KA-U1, #2582). «Venter på svar» står når kjernen sier at kravet venter på svar etter sporets
+ * betegnelse (MM-U30, #3084).
  */
 function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined): Ledd[][] {
   const til = (id: string | null): Ledd[] => {
@@ -136,7 +137,11 @@ function relasjonene(d: BrevetISporet, ref: (id: string) => Brevref | undefined)
     if (d.tilstand === 'gjeldende_krav')
       ut.push([
         { tekst: gjeldende, sterk: true },
-        ...(hva.length ? [{ tekst: ', ' }, ...hva] : [{ tekst: ', venter på svar' }]),
+        ...(hva.length
+          ? [{ tekst: ', ' }, ...hva]
+          : d.venterPaaSvar
+            ? [{ tekst: ', venter på svar' }]
+            : []),
       ]);
     else if (hva.length) ut.push(hva);
   } else if (d.art === 'svar') {

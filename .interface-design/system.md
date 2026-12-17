@@ -928,7 +928,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     står alene: uten krav og ikke trukket. Etter en virksom aksept er kravet hvitt: aksepten gjelder
     hele svaret (KA-U1), og ingenting i kravet står åpent ved siden av enigheten (#2582). Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
     venter på svar», «gjeldende svar på brev 5» og «gjeldende varsel», og for forholdet
-    «gjeldende påberopelse, besvart i brev 2» (#2566). Hvit betyr bare at brevet
+    «gjeldende påberopelse, besvart i brev 2» (#2566). «Venter på svar» står bare når sporets
+    betegnelse er «Svar ikke registrert» ([MM-U30](#mm-u30)). I en sak som inngår i en
+    endringsordre, sier linja bare «gjeldende krav» (#3084). Hvit betyr bare at brevet
     ikke står åpent lenger. Et varsel som er fulgt av et krav, har fortsatt virkning.
   - **Et brev som gjelder flere spor** ([MM-U10](../docs/plans/vedtak.md#mm-u10)): på siden for et
     spor får raden flaten for sporets del av brevet. I tråden for hele saken får raden den aktive

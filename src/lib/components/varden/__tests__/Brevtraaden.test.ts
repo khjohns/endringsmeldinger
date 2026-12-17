@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { minnebane } from '#kjerne/tester/bane.ts';
+import { inngaarIEndringsordre, sakMedKrav } from '#kjerne/tester/brevsak.ts';
 import { finn, kjoerBrukerforloep } from '#kjerne/tester/brukerforloep.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -179,6 +180,25 @@ describe('datolinja og flaten (#2560)', () => {
     ]);
   });
 
+  it('«venter på svar» står ved det gjeldende kravet i hvert spor bare mens sporets betegnelse sier det, og ikke i en sak som inngår i en endringsordre (MM-U30, EO-U49 punkt 8, #3084)', () => {
+    const s = sakMedKrav();
+    const linjene = (u: Utledning) =>
+      (['forhold', 'vederlag', 'frist'] as const).map((spor) =>
+        datolinja(u, u.spor[spor].gjeldendeKrav!.dokument, spor)
+      );
+    expect(linjene(s.u()), 'kontrollsak: før endringsordren').toEqual([
+      ['gjeldende påberopelse, venter på svar'],
+      ['gjeldende krav, venter på svar'],
+      ['gjeldende krav, venter på svar'],
+    ]);
+    inngaarIEndringsordre(s);
+    expect(linjene(s.u())).toEqual([
+      ['gjeldende påberopelse'],
+      ['gjeldende krav'],
+      ['gjeldende krav'],
+    ]);
+  });
+
   it('grønt i tråden for hele saken bare når alt i brevet som har en tilstand, faller sammen', () => {
     const del = (spor: Spor, tilstand: 'enige' | 'gjeldende_svar' | null) => ({
       spor,
@@ -189,6 +209,7 @@ describe('datolinja og flaten (#2560)', () => {
       oppdatertI: null,
       godtar: null,
       godtattI: null,
+      venterPaaSvar: false,
       sammenfall: false,
     });
     expect(flaten([del('forhold', 'enige'), del('frist', 'enige')], 'forhold')).toBe('enige');

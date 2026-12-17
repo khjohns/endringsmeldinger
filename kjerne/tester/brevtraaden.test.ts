@@ -12,12 +12,12 @@ import { describe, expect, it } from 'vitest';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { SOM_BREV } from './brevet.ts';
-import { sakMedKrav, svar, VEDERLAG_DELVIS } from './brevsak.ts';
+import { inngaarIEndringsordre, sakMedKrav, svar, VEDERLAG_DELVIS } from './brevsak.ts';
 import { finn, kjoerBrukerforloep } from './brukerforloep.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { brevtraaden, type BrevetISporet } from '../utledning/visning.ts';
+import { betegnelse, brevtraaden, type BrevetISporet } from '../utledning/visning.ts';
 
 async function utledningen(steg: Handling[]): Promise<Utledning> {
   const forloep: Forloep = { id: 'brevtraaden', rader: [], start: null, steg, kontroller: [] };
@@ -301,5 +301,38 @@ describe('brevtråden: tilstanden og relasjonene per spor (#2560)', () => {
       godtar: svaret.dokument,
     });
     expect(del(u, svaret.dokument, 'vederlag').godtattI).toBe(te.event_id);
+  });
+});
+
+/**
+ * Datolinja sier «venter på svar» ved kravet bare når sporets betegnelse sier det samme (MM-U30,
+ * #3084). Saken som inngår i en endringsordre, er lukket, og kravene venter ikke lenger på svar
+ * (EO-U49 punkt 8), men de er fortsatt gjeldende krav.
+ */
+describe('brevtråden: kravet som venter på svar, følger sporets betegnelse (#3084)', () => {
+  const venter = (u: Utledning) =>
+    (['forhold', 'vederlag', 'frist'] as const).map((spor) => {
+      const d = brevtraaden(u)
+        .get(u.spor[spor].gjeldendeKrav!.dokument)!
+        .find((x) => x.spor === spor)!;
+      return [spor, betegnelse(u, spor), d.tilstand, d.venterPaaSvar];
+    });
+
+  it('kontrollsak: et gjeldende krav uten svar venter på svar i alle tre sporene, som betegnelsen', () => {
+    expect(venter(sakMedKrav().u())).toEqual([
+      ['forhold', 'venter_paa_svar', 'gjeldende_krav', true],
+      ['vederlag', 'venter_paa_svar', 'gjeldende_krav', true],
+      ['frist', 'venter_paa_svar', 'gjeldende_krav', true],
+    ]);
+  });
+
+  it('EO-U49 punkt 8: i en sak som inngår i en endringsordre, er kravet gjeldende, men venter ikke på svar i noe spor', () => {
+    const s = sakMedKrav();
+    inngaarIEndringsordre(s);
+    expect(venter(s.u())).toEqual([
+      ['forhold', null, 'gjeldende_krav', false],
+      ['vederlag', null, 'gjeldende_krav', false],
+      ['frist', null, 'gjeldende_krav', false],
+    ]);
   });
 });

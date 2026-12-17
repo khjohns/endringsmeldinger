@@ -8,6 +8,7 @@ import { AssertionError } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
 import { brevmerking } from '../format/brevet.ts';
+import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -358,6 +359,28 @@ export function sakMedKrav() {
   s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
   s.send('TE', FRISTKRAV);
   return s;
+}
+
+export const EO_SAK = '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20';
+export const EO_BREV = '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c7d';
+
+/** Henvisningsraden EO-saken skriver i KOE-saken når endringsordren sendes (#2998). */
+export function inngaarIEndringsordre(s: ReturnType<typeof sak>, fraSak = EO_SAK): Journalrad {
+  const rad = henvisningsrad(
+    {
+      sakId: SAK,
+      versjon: s.journal.at(-1)!.versjon,
+      eventId: randomUUID(),
+      tidspunkt: new Date('2026-10-20T10:00:00Z'),
+      aktoerId: 'bh',
+      part: 'BH',
+      teamId: null,
+    },
+    { art: 'inngaar_i_endringsordre', fraSak, fraHendelse: EO_BREV },
+    KJERNE
+  );
+  s.journal.push(rad);
+  return rad;
 }
 
 export const BEGRUNNELSE = 'Byggherrens begrunnelse.';
