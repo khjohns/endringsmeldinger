@@ -1,7 +1,7 @@
 /**
  * Skjemaet for endringsordren (BF-06, #3000): utfyllingen, kommandoen kjernen tar
  * (`utstede_endringsordre`, #2999) og KOE-sakene slik skjemaet har lest dem. Byggherren legger
- * til hele KOE-saker (EO-U39 punkt 5), og serveren prøver dem igjen med versjonene skjemaet leste
+ * til hele KOE-saker (EO-U49 punkt 5), og serveren prøver dem igjen med versjonene skjemaet leste
  * (EO-U25).
  */
 

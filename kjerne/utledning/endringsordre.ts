@@ -1,6 +1,6 @@
 /**
  * Utledningen av en EO-sak (#2999, del 1). Saken har `sak_opprettet` med sakstypen
- * `endringsordre` og brevet med endringsordren fra byggherren (EO-U39 punkt 1 og 20). Postene,
+ * `endringsordre` og brevet med endringsordren fra byggherren (EO-U49 punkt 1 og 20). Postene,
  * totalentreprenørens svar og innleggene kommer i senere deler, så en annen hendelse gjør saken
  * ikke forstått (MM-U2). KOE-sporene er tomme, og ingen regel for en KOE-sak leser dem
  * (`forutsetninger` i `kommandoer/forutsetninger.ts`).

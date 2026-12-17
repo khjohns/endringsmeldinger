@@ -601,7 +601,7 @@ function versjonene(v: unknown): { sakId: string; forventet: number }[] | null {
 
 /**
  * Meldingen når skranken `sakrelasjon_hoeyst_en_endringsordre` avviste henvisningen, fordi en
- * annen endringsordre med en av sakene ble sendt samtidig (EO-U39 punkt 7). Saken og
+ * annen endringsordre med en av sakene ble sendt samtidig (EO-U49 punkt 7). Saken og
  * endringsordren leses etter at transaksjonen er rullet tilbake.
  */
 async function sakenSomAltInngaar(
@@ -625,7 +625,7 @@ async function sakenSomAltInngaar(
 }
 
 /**
- * Byggherren utsteder en endringsordre i en ny EO-sak (EO-U39 punkt 1, 5–8 og 20, #2999 del 1).
+ * Byggherren utsteder en endringsordre i en ny EO-sak (EO-U49 punkt 1, 5–8 og 20, #2999 del 1).
  * `ny_sak_id` er klientens ID for EO-saken, som brevet har saksnummeret til. `kommando` er
  * kjernens `utstede_endringsordre`, og `kommando.omfatter` er KOE-sakene, som
  * tilgangskontrollen krever i prosjektet før behandleren kalles (RV-07). `versjoner` har
@@ -765,7 +765,7 @@ async function visSakskode(f: Forespoersel, avh: Required<Avhengigheter>): Promi
 
 /**
  * For en ny sak: en ID uten kode, så svaret er det neste nummeret for koden. Totalentreprenøren
- * oppretter en KOE-sak (KT-U10), og byggherren en EO-sak med endringsordren (EO-U39 punkt 1).
+ * oppretter en KOE-sak (KT-U10), og byggherren en EO-sak med endringsordren (EO-U49 punkt 1).
  */
 async function visSakskodeForNySak(
   f: Opprettelsesforespoersel,
@@ -846,7 +846,7 @@ export const UTSTEDELSE: Opprettelsesrute = {
     prosjektrolle: 'member',
     kontraktsrolle: 'kreves',
     nySak:
-      'Utstedelsen av en endringsordre: EO-saken finnes ikke før kommandoen er lagret, så stien har ingen sak. Prosjektet er det i `X-Project-ID`, KOE-sakene i `kommando.omfatter` og `versjoner` må være i prosjektet, og bare BH utsteder (EO-U39 punkt 1).',
+      'Utstedelsen av en endringsordre: EO-saken finnes ikke før kommandoen er lagret, så stien har ingen sak. Prosjektet er det i `X-Project-ID`, KOE-sakene i `kommando.omfatter` og `versjoner` må være i prosjektet, og bare BH utsteder (EO-U49 punkt 1).',
   },
   kroppsfelt: UTSTEDELSESKROPP,
   behandle: utstedEndringsordren,

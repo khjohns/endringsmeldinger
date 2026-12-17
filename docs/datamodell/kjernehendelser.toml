@@ -27,9 +27,9 @@ Saken er opprettet. Første rad i saken, i versjon 1, før grunnlagskravet.
 `format` og `data`, og så `opprettSak` i `server/kommandoer.ts`, som skriver
 raden og også avviser en annen side enn TE (#370, #696). En EO-sak, med sakstypen
 `endringsordre`, opprettes av byggherren sammen med endringsordren i
-`utstedelse` i `kjerne/kommandoer/endringsordre.ts` (EO-U39 punkt 1, #2999)."""
+`utstedelse` i `kjerne/kommandoer/endringsordre.ts` (EO-U49 punkt 1, #2999)."""
 felt = ["sakstittel", "sakstype"]
-grunnlag = "B-17, LV-U2, DL-U6, EO-U39 punkt 1. Andre sakstyper enn `krav_om_endringsordre` og `endringsordre` hører til #309"
+grunnlag = "B-17, LV-U2, DL-U6, EO-U49 punkt 1. Andre sakstyper enn `krav_om_endringsordre` og `endringsordre` hører til #309"
 
 [[hendelse]]
 navn = "dokument_registrert"
@@ -98,10 +98,10 @@ levering. Arten (`art`) leses fra saken raden står i, mot `fra_sak`;
 `inngaar_i_endringsordre` er at saken inngår i endringsordren i `fra_sak`. Kjernen
 bygger raden med `henvisningsrad` i `kjerne/kommandoer/henvisning.ts`, og
 `koe_api.skriv_hendelse` skriver den og relasjonen i `koe.sakrelasjon`. I KOE-saken
-gjør `inngaar_i_endringsordre` saken lukket (EO-U39 punkt 9 og 12), og en andre slik
-rad gjør den ikke forstått (EO-U39 punkt 7)."""
+gjør `inngaar_i_endringsordre` saken lukket (EO-U49 punkt 9 og 12), og en andre slik
+rad gjør den ikke forstått (EO-U49 punkt 7)."""
 felt = ["art", "fra_sak", "fra_hendelse"]
-grunnlag = "Punkt 2 og 3 i anbefalingen 12.12 og arbeidsvalget 15.12 i #1423, B-01 (a), EO-U39 punkt 6 og 7. Navnene er godkjent av oppdragsgiver 16.12 i #2998"
+grunnlag = "Punkt 2 og 3 i anbefalingen 12.12 og arbeidsvalget 15.12 i #1423, B-01 (a), EO-U49 punkt 6 og 7. Navnene er godkjent av oppdragsgiver 16.12 i #2998"
 
 # ---------------------------------------------------------------------------
 # Elementene i dokumentet. Hvert har en `id` (UUID) satt av serveren.
@@ -377,7 +377,7 @@ for nye svar og for det første varselet løsningen kjenner. Et svar byggherren 
 med virkningen det hadde. Godtas også i en lukket sak og i en sak en endringsordre omfatter, og
 endrer ikke utfallet. En retting sendt utenfor løsningen står som dokumentasjon."""
 felt = ["id", "art", "gjelder", "dato"]
-grunnlag = "MM-U59 punkt 8 og 18, MM-U63, VS-U58, VS-U86, OV-U123 punkt 17, EO-U39 punkt 68"
+grunnlag = "MM-U59 punkt 8 og 18, MM-U63, VS-U58, VS-U86, OV-U123 punkt 17, EO-U49 punkt 68"
 
 [[utsagn]]
 art = "innlegg"
@@ -429,7 +429,7 @@ sier om endringen har konsekvenser for SHA, kvalitet eller annet (`sha`, `kvalit
 KOE-sak, eller i et registrert brev, gjør den saken ikke forstått. Postene om vederlag og
 frist kommer i del 2 av #2999."""
 felt = ["id", "art", "omfatter", "beskrivelse", "konsekvenser"]
-grunnlag = "EO-U39 punkt 1, 5, 6, 17, 19 og 20, LV-U53, B-17"
+grunnlag = "EO-U49 punkt 1, 5, 6, 17, 19 og 20, LV-U53, B-17"
 
 # ---------------------------------------------------------------------------
 # Delene i svaret og dokumentet.

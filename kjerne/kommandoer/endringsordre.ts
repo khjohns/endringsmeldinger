@@ -1,5 +1,5 @@
 /**
- * Byggherrens utstedelse av en endringsordre i en ny EO-sak (EO-U39 punkt 1, 5–8 og 20, #2999
+ * Byggherrens utstedelse av en endringsordre i en ny EO-sak (EO-U49 punkt 1, 5–8 og 20, #2999
  * del 1). Kommandoen står utenfor `Kommando`, som opprettelsen av en KOE-sak, fordi EO-saken ikke
  * finnes før den er skrevet. Den gir `sak_opprettet` og brevet med endringsordren, og sakene den
  * omfatter, som serveren skriver en henvisningsrad i med arten `inngaar_i_endringsordre`
@@ -51,9 +51,9 @@ export interface Utstedelse {
   type: 'utstede_endringsordre';
   /** Tittelen på EO-saken, som `sak_opprettet` lagrer. */
   sakstittel: string;
-  /** KOE-sakene endringsordren omfatter, som `sak_id`-er (EO-U39 punkt 5). */
+  /** KOE-sakene endringsordren omfatter, som `sak_id`-er (EO-U49 punkt 5). */
   omfatter: string[];
-  /** Byggherrens pålegg, som beskriver hele endringen (EO-U39 punkt 20). */
+  /** Byggherrens pålegg, som beskriver hele endringen (EO-U49 punkt 20). */
   beskrivelse: string;
   konsekvenser?: Konsekvenser;
 }
@@ -102,7 +102,7 @@ const regelbrudd = (avvisning: Avvisning): Utstedelsesutfall => ({
 });
 
 /**
- * Det i KOE-saken som hindrer at endringsordren omfatter den (EO-U39 punkt 7, 8 og 19, MM-U2), med
+ * Det i KOE-saken som hindrer at endringsordren omfatter den (EO-U49 punkt 7, 8 og 19, MM-U2), med
  * saken omtalt med kode og tittel. `inngaarI` er koden til EO-saken den alt inngår i.
  */
 function hindrer(
@@ -217,7 +217,7 @@ export function utstedelse(
   // #801: sakstittelen og beskrivelsen står i brevet, og PDF-en må kunne vise dem.
   const tegn = kommandoenHarTegnSomIkkeKanVises(innholdet);
   if (tegn) return ugyldig(tegn);
-  // EO-U39 punkt 1: bare byggherren utsteder en endringsordre.
+  // EO-U49 punkt 1: bare byggherren utsteder en endringsordre.
   if (kontekst.part !== 'BH')
     return regelbrudd(avvis('FEIL_PART', 'Bare byggherren kan utstede en endringsordre.'));
 

@@ -31,8 +31,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     'endringsordre',
     ['spor/forhold/utledning.ts:trekkAvPaaberopelsenErSperret'],
   ],
-  // EO-U39 punkt 9 og 12, #2999: saken inngår i en sendt endringsordre, lest av henvisningsraden.
-  // Sperren og lukkingen leser den, ikke merket (beslutningsdelen i EO-U39, EO-U13).. Nøkkeltallene
+  // EO-U49 punkt 9 og 12, #2999: saken inngår i en sendt endringsordre, lest av henvisningsraden.
+  // Sperren og lukkingen leser den, ikke merket (beslutningsdelen i EO-U49, EO-U13).. Nøkkeltallene
   // teller ikke saken (MM-U38).
   [
     'Utledning',
@@ -45,7 +45,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/registreringen.ts:lukket',
     ],
   ],
-  // EO-U39 punkt 7: saken i begrensningen når saken har to henvisninger til en endringsordre.
+  // EO-U49 punkt 7: saken i begrensningen når saken har to henvisninger til en endringsordre.
   ['InngaarIEndringsordre', 'relasjon', 'sak', ['utledning/utled.ts']],
   // Hvorfor saken ikke er forstått, i meldingen når kjernen ikke forstår det den skriver.
   [
@@ -557,7 +557,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/utled.ts', 'predikat', 'ikkeForstaatt', ['utledning/endringsordre.ts']],
   ['Domenehendelse', 'utsagn', 'sakstype', ['utledning/endringsordre.ts:grunnen']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['utledning/endringsordre.ts']],
-  // EO-U39 punkt 19, EO-U22 og OV-U127 punkt 4: forholdet er en endring etter kategorien i påberopelsen.
+  // EO-U49 punkt 19, EO-U22 og OV-U127 punkt 4: forholdet er en endring etter kategorien i påberopelsen.
   [
     'spor/forhold/format.ts',
     'utsagn',

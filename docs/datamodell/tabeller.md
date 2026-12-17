@@ -337,7 +337,7 @@ Registeret for sakstypene og koden hver gir: `krav_om_endringsordre` gir `koe` o
 
 ### `koe.relasjonsart`
 
-Artene en relasjon mellom to saker kan ha (#2998). `inngaar_i_endringsordre` er at saken inngår i endringsordren i den andre saken (EO-U39 punkt 6 og 7). Arten leses fra saken henvisningsraden står i. En ny art er en rad i en fil som bare legger til (DL-U16). En trigger avviser endring og sletting, og fremmednøkkelen fra `koe.sakrelasjon` stopper TRUNCATE. Kjøretiden har ingen rett på tabellen.
+Artene en relasjon mellom to saker kan ha (#2998). `inngaar_i_endringsordre` er at saken inngår i endringsordren i den andre saken (EO-U49 punkt 6 og 7). Arten leses fra saken henvisningsraden står i. En ny art er en rad i en fil som bare legger til (DL-U16). En trigger avviser endring og sletting, og fremmednøkkelen fra `koe.sakrelasjon` stopper TRUNCATE. Kjøretiden har ingen rett på tabellen.
 
 | Felt | Innhold |
 | --- | --- |
@@ -354,7 +354,7 @@ Artene en relasjon mellom to saker kan ha (#2998). `inngaar_i_endringsordre` er 
 
 ### `koe.sakrelasjon`
 
-Relasjonsprojeksjonen etter B-01 (a) (#2998): én rad per henvisningsrad (`henvisning_fra_sak`) i journalen, med saken raden står i (`sak_id`), arten og saken handlingen ble gjort i (`fra_sak_id`). Fremmednøklene holder begge sakene i prosjektet. Den unike indeksen `sakrelasjon_hoeyst_en_endringsordre` holder EO-U39 punkt 7: en sak inngår i høyst én endringsordre. `koe.sakrelasjon_fra_journalen` er den samme projeksjonen lest av journalen, og en trigger godtar bare en rad som er det henvisningsraden i samme transaksjon og skriving gir. En trigger avviser endring og sletting, og `koe.toemmingsvern` stopper TRUNCATE. Filterpredikatet er `koe_sikkerhet.sak_synlig`, og kjøretiden leser den med `lesRelasjoner` i `server/lager.ts`.
+Relasjonsprojeksjonen etter B-01 (a) (#2998): én rad per henvisningsrad (`henvisning_fra_sak`) i journalen, med saken raden står i (`sak_id`), arten og saken handlingen ble gjort i (`fra_sak_id`). Fremmednøklene holder begge sakene i prosjektet. Den unike indeksen `sakrelasjon_hoeyst_en_endringsordre` holder EO-U49 punkt 7: en sak inngår i høyst én endringsordre. `koe.sakrelasjon_fra_journalen` er den samme projeksjonen lest av journalen, og en trigger godtar bare en rad som er det henvisningsraden i samme transaksjon og skriving gir. En trigger avviser endring og sletting, og `koe.toemmingsvern` stopper TRUNCATE. Filterpredikatet er `koe_sikkerhet.sak_synlig`, og kjøretiden leser den med `lesRelasjoner` i `server/lager.ts`.
 
 | Felt | Innhold |
 | --- | --- |

@@ -574,7 +574,7 @@ export const BREVTEKSTENS_ORDLYD = {
 /** Konsekvensene endringen kan ha, i rekkefølgen i skjemaet (BF-06). */
 const KONSEKVENSENE = { sha: 'SHA', kvalitet: 'kvalitet', annet: 'annet' } as const;
 
-/** EO-U39 punkt 17, 19 og 20, og EO-U22. */
+/** EO-U49 punkt 17, 19 og 20, og EO-U22. */
 export const ENDRINGSORDRENS_ORD = {
   tittel: (sakensKode: string) => `Endringsordre ${sakensKode}`,
   endringen: {
@@ -590,7 +590,7 @@ export const ENDRINGSORDRENS_ORD = {
     /** Én setning per sak, med brevet med påberopelsen (LV-U44, LV-U53). */
     omfatter: (sak: string, paaberopelsen: string) =>
       `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.`,
-    /** EO-U39 punkt 19. */
+    /** EO-U49 punkt 19. */
     enigIForholdet: (sak: string) =>
       `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,
   },

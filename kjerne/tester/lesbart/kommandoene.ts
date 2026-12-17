@@ -1430,7 +1430,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['format/format.ts', 'kommandoer/kommando.ts', 'spor/vederlag/format.ts'],
   ],
   ['Kjerne', 'kontekst', 'regler format leserformat'],
-  // EO-U39 punkt 1, 5–8 og 20, #2999 del 1b: utstedelsen av endringsordren i en ny EO-sak.
+  // EO-U49 punkt 1, 5–8 og 20, #2999 del 1b: utstedelsen av endringsordren i en ny EO-sak.
   [
     'Utstedelse',
     'kommando',
@@ -1480,7 +1480,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/endringsordre.ts:utstedelse'],
   ],
   ['Avsnitt', 'brevtekst', 'laast overskrift', ['kommandoer/endringsordre.ts:utstedelse']],
-  // EO-U39 punkt 7, 8 og 19, MM-U2: det i KOE-saken som hindrer, lest av utledningen.
+  // EO-U49 punkt 7, 8 og 19, MM-U2: det i KOE-saken som hindrer, lest av utledningen.
   [
     'spor/forhold/utledning.ts',
     'predikat',
@@ -1497,7 +1497,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts:hindrer']],
   ['Journalrad', 'rad', 'data', ['kommandoer/endringsordre.ts:utstedelse']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE KRAV_OM_ENDRINGSORDRE', ['kommandoer/endringsordre.ts']],
-  // EO-U39 punkt 1: handlingene i en KOE-sak avvises i en EO-sak.
+  // EO-U49 punkt 1: handlingene i en KOE-sak avvises i en EO-sak.
   ['Utledning', 'relasjon', 'journal', ['kommandoer/forutsetninger.ts:forutsetninger']],
   ['Domenehendelse', 'utsagn', 'sakstype', ['kommandoer/forutsetninger.ts:forutsetninger']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['kommandoer/forutsetninger.ts']],

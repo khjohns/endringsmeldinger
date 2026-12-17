@@ -4,8 +4,8 @@
  * her står det handlingen selv avgjør.
  *
  * Kildene: EO-saken, brevet, henvisningsradene og relasjonen skrives samlet eller ikke i det hele
- * tatt (EO-U39 punkt 1, 5 og 6, punkt 3 i forventede resultater i #2999); en KOE-sak inngår i
- * høyst én endringsordre, også ved samtidige sendinger (EO-U39 punkt 7); en sak i et annet
+ * tatt (EO-U49 punkt 1, 5 og 6, punkt 3 i forventede resultater i #2999); en KOE-sak inngår i
+ * høyst én endringsordre, også ved samtidige sendinger (EO-U49 punkt 7); en sak i et annet
  * prosjekt avvises (sikkerhetsinvariantene, RV-07); en sak endret etter versjonen klienten leste,
  * avvises (EO-U25); saken, sakslisten og brevet for EO-saken svarer (K1 AK5, MM-U2).
  */
@@ -168,7 +168,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect((await lagret([eo, a, b])).hendelser).toHaveLength(hendelser.length);
   });
 
-  it('A2: totalentreprenøren avvises med FEIL_PART, og ingenting skrives (EO-U39 punkt 1)', async () => {
+  it('A2: totalentreprenøren avvises med FEIL_PART, og ingenting skrives (EO-U49 punkt 1)', async () => {
     const k = await kropp([]);
     const svar = await send(k, o.te);
     expect(svar.status).toBe(400);

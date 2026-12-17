@@ -62,7 +62,7 @@ export const sakskortet =
   };
 
 /**
- * Brevet med endringsordren i en ny EO-sak (EO-U39 punkt 1 og 20, #3000), laget av kjernen med
+ * Brevet med endringsordren i en ny EO-sak (EO-U49 punkt 1 og 20, #3000), laget av kjernen med
  * `utstedelse` slik serveren lager det, mot KOE-sakene slik skjemaet har lest dem. Avvisningen
  * står ved skjemaet før brevkontrollen. Serveren prøver sakene igjen med versjonene skjemaet
  * leste, og brevet må stemme med det byggherren så (MM-U58).

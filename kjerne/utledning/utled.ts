@@ -302,7 +302,7 @@ function utledSporene(
         ).push(s);
     }
     for (const u of d.utsagn) {
-      // EO-U39 punkt 1: endringsordren utstedes i en EO-sak, og en KOE-sak med den er ikke forstått
+      // EO-U49 punkt 1: endringsordren utstedes i en EO-sak, og en KOE-sak med den er ikke forstått
       // (MM-U2).
       if (u.art === 'endringsordre')
         begrensninger.push({ hendelse: h.id, grunn: 'endringsordren står bare i en EO-sak' });
@@ -322,7 +322,7 @@ function utledSporene(
       begrensninger.push({ hendelse: h.id, grunn: h.grunn });
       continue;
     }
-    // EO-U39 punkt 7: saken inngår i høyst én endringsordre, og en andre henvisning er en sak
+    // EO-U49 punkt 7: saken inngår i høyst én endringsordre, og en andre henvisning er en sak
     // kjernen ikke forstår (MM-U2). Basen avviser den med `sakrelasjon_hoeyst_en_endringsordre`.
     if (h.art === 'henvisning') {
       // MM-U2: en relasjonsart kjernen ikke har en virkning for, gjør saken ikke forstått.
