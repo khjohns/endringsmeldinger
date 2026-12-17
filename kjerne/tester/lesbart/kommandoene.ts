@@ -1457,6 +1457,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/endringsordre.ts'],
   ],
   ['format/format.ts', 'rad', 'FORMAT SAK_OPPRETTET', ['kommandoer/endringsordre.ts:utstedelse']],
+  ['format/format.ts', 'skjema', 'KONSEKVENSER', ['kommandoer/endringsordre.ts']],
   ['format/leser.ts', 'rad', 'lesJournal', ['kommandoer/endringsordre.ts']],
   ['format/brevet.ts', 'brevtekst', 'sakensKode', ['kommandoer/endringsordre.ts']],
   ['kommandoer/kommando.ts', 'skjema', 'BREVFELT BREVFELTENE', ['kommandoer/endringsordre.ts']],
@@ -1490,9 +1491,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ['InngaarIEndringsordre', 'relasjon', 'sak', ['kommandoer/endringsordre.ts:hindrer']],
   ['Utledning', 'predikat', 'begrensninger', ['kommandoer/endringsordre.ts:utstedelse']],
   ['Utledning.begrensninger', 'predikat', 'grunn', ['kommandoer/endringsordre.ts:utstedelse']],
-  ['Domenehendelse', 'utsagn', 'sakstype tittel', ['kommandoer/endringsordre.ts:hindrer']],
   // LV-U47: en KOE-sak uten kode omtales med tittelen i avvisningen.
-  ['Domenehendelse', 'utsagn', 'tittel', ['kommandoer/endringsordre.ts:utstedelse']],
+  ['Domenehendelse', 'utsagn', 'sakstype tittel', ['kommandoer/endringsordre.ts:hindrer']],
   ['Krav', 'relasjon', 'dokument', ['kommandoer/endringsordre.ts:hindrer']],
   ['Dokument', 'relasjon', 'id', ['kommandoer/endringsordre.ts:hindrer']],
   ['Journalrad', 'rad', 'data', ['kommandoer/endringsordre.ts:utstedelse']],
