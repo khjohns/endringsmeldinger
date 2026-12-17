@@ -105,8 +105,9 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     aldri ser ut som et sendt brev. Når utkastet vises til på oversikten, kan kortet ha
     `--draft-bg` i hodet (oppdragsgiver 17.11, #2163). Ellers er bare kjennetegnet `--gul`
     gult, og det står aldri som tekst eller eneste markør på en lys flate (profilguiden).
-  - `--symbol`, `--fjord`, `--salvie`, `--gul` og `--krem` er profilfargene uten fast rolle i
-    visningen. En rolle avtales før de tas i bruk.
+  - `--symbol`, `--salvie`, `--gul` og `--krem` er profilfargene uten fast rolle i
+    visningen. En rolle avtales før de tas i bruk. `--fjord` gir tonen for gjeldende brev i
+    brevtråden (se «Farge som betyr noe», #3085).
   - `--control-focus` er fokus og ingenting annet.
   - `--danger` er feil.
 - **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
@@ -329,11 +330,15 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11). Raden er hvit: grønt er
   handling og det som gjelder, og det partene er enige om, trer tilbake (oppdragsgiver 12.12,
   #2910, i stedet for den grønne flaten fra 30.11).
-- **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
+- **En lys Fjord-tone er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
   Brevnummeret står i fet skrift i primærfargen. Gjeldende brev har en egen tone
   (`--flate-gjeldende`) som skiller seg fra valgt flate, hover og innfelte flater med minst 1,15,
-  i lys og mørk modus (oppdragsgiver 13.12, #2912). Skillet på 1,15 måles også mellom linjen
+  i lys og mørk modus (oppdragsgiver 13.12, #2912). Tonen er Fjord: 20 % av `--fjord` mot hvit
+  i lys modus, og i mørk modus en like kjølig tone med samme lyshet som den grønne tonen hadde
+  (oppdragsgiver 17.12, #3085). Den er kjøligere enn grønnfargen ved omtrent samme kontrast, fordi flaten også ligger
+  på et avslag og ikke skal antyde et godt utfall
+  ([notatet](../docs/design/prototyper/brevtraaden-v4.md#hvorfor-fjord-ble-valgt)). Skillet på 1,15 måles også mellom linjen
   (`--brevskille`) og flatene på begge sider av den. Tekst og fokus prøves fortsatt
   mot selve brevflaten. Streken til venstre viser hvilket brev som er åpnet.
 
@@ -922,8 +927,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     aksept sier den «godtatt i brev 5» ved svaret og «godtar svaret i brev 4» ved aksepten.
     Brevnummeret er en lenke til brevet.
   - **Haken og flaten sier hvor brevet står** (se «Farge som betyr noe»): hake for en virksom enighet, det
-    vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys tone av
-    primærfargen for det som gjelder, og hvit for resten. Det som gjelder, er gjeldende kravversjon
+    vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys Fjord-tone
+    for det som gjelder, og hvit for resten. Det som gjelder, er gjeldende kravversjon
     og gjeldende svar ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som
     står alene: uten krav og ikke trukket. Etter en virksom aksept er kravet hvitt: aksepten gjelder
     hele svaret (KA-U1), og ingenting i kravet står åpent ved siden av enigheten (#2582). Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
