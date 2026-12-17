@@ -749,7 +749,9 @@
             feil={feil(`${uid}-varsel`)}
           />
         {/if}
-        <Subsidiaersetning vis={varselITide === false && svareneUnderErSubsidiaere('33.4')} />
+        <Subsidiaersetning
+          vis={(varselITide === false || valg.taus.varsel) && svareneUnderErSubsidiaere('33.4')}
+        />
         {@render begrunnelse('33.4')}
       </Spoersmaal>
     {/snippet}
@@ -794,7 +796,8 @@
             stablet={!!lagtTil}
           />
           <Subsidiaersetning
-            vis={valg.foresporselITide === false && svareneUnderErSubsidiaere('33.6.2')}
+            vis={(valg.foresporselITide === false || valg.taus.foresporsel) &&
+              svareneUnderErSubsidiaere('33.6.2')}
           />
           {@render begrunnelse('33.6.2')}
         </Spoersmaal>
@@ -855,7 +858,8 @@
             feil={feil(`${uid}-spesifisert`)}
           />
           <Subsidiaersetning
-            vis={valg.spesifisertITide === false && svareneUnderErSubsidiaere('33.6.1')}
+            vis={(valg.spesifisertITide === false || valg.taus.spesifisering) &&
+              svareneUnderErSubsidiaere('33.6.1')}
           />
           {@render begrunnelse('spesifisering')}
         </Spoersmaal>

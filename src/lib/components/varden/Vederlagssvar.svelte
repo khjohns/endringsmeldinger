@@ -953,7 +953,7 @@
         {/snippet}
         {#snippet etterVarselet()}
           <Subsidiaersetning
-            vis={varseletIValgene(u, p, v, sendt, innsigelsene) === false &&
+            vis={(varseletIValgene(u, p, v, sendt, innsigelsene) === false || !!v.tausOmVarselet) &&
               innsigelsenRammer('34.3.3', iKravposten(p))}
             gjelder={navnet(p)}
           />
@@ -1041,7 +1041,10 @@
             feil={feil(`${uid}-itide`)}
           />
         {/if}
-        <Subsidiaersetning vis={hovedvarseletITide === false && innsigelsenRammer('34.1.2')} />
+        <Subsidiaersetning
+          vis={(hovedvarseletITide === false || !!valg.tausOmHovedvarselet) &&
+            innsigelsenRammer('34.1.2')}
+        />
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
@@ -1180,7 +1183,9 @@
         {/if}
         <!-- Innsigelsen etter punkt 34.1.3 rammer bare den særskilte posten (VS-U119, VS-U120), som er
            det siste punktet, så setningen nevner den ikke. -->
-        <Subsidiaersetning vis={s.varsletITide === false && innsigelsenRammer('34.1.3')} />
+        <Subsidiaersetning
+          vis={(s.varsletITide === false || !!s.tausOmVarselet) && innsigelsenRammer('34.1.3')}
+        />
         <Gjelderhvis
           id={`${uid}-saerskilt-form-forutsetninger`}
           liste={formforutsetningeneISaerskilt}
