@@ -44,6 +44,14 @@ erDiagram
         nvarchar_100 prosjekt_id FK
         uniqueidentifier forsoek_id "uten fremmednøkkel"
     }
+    koe_brevkommentar {
+        uniqueidentifier leveringsoppdrag_id PK, FK
+        nvarchar_100 kommentar_id UK
+    }
+    koe_brevkommentar_forsoek {
+        bigint id PK
+        uniqueidentifier leveringsoppdrag_id FK
+    }
     koe_brevlesing {
         nvarchar_100 prosjekt_id PK, FK
         nvarchar_36 sak_id PK, FK
@@ -254,6 +262,8 @@ erDiagram
         bigint tilgangslogg_id FK
         nvarchar_40 sakstype_sakstype FK
         nvarchar_36 sakrelasjon_event_id FK
+        bigint brevkommentar_forsoek_id FK
+        uniqueidentifier brevkommentar_id FK
     }
     koe_topic_kommentar {
         bigint innkommende_hendelse_id PK, FK
@@ -330,6 +340,10 @@ erDiagram
     koe_innkommende_hendelse ||--o| koe_innkommende_behandling : "innkommende_hendelse_id"
     koe_sak_metadata |o--o{ koe_innkommende_behandling : "(sak_id, prosjekt_id)"
     koe_innkommende_hendelse ||--o{ koe_innkommende_forsoek : "innkommende_hendelse_id"
+    koe_leveringsoppdrag ||--o{ koe_brevkommentar_forsoek : "leveringsoppdrag_id"
+    koe_leveringsoppdrag ||--o| koe_brevkommentar : "leveringsoppdrag_id"
+    koe_brevkommentar_forsoek |o--o{ koe_toemmingsvern : "brevkommentar_forsoek_id"
+    koe_brevkommentar |o--o{ koe_toemmingsvern : "brevkommentar_id"
     koe_innkommende_behandling ||--o| koe_topic_kommentar : "innkommende_hendelse_id"
     koe_projects ||--o| koe_prosjekt_med_saker : "prosjekt_id"
     koe_sak_metadata ||--o| koe_kjernebuffer : "(sak_id, prosjekt_id)"
@@ -432,6 +446,10 @@ erDiagram
 | `koe.innkommende_behandling.innkommende_hendelse_id` | `koe.innkommende_hendelse.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Hendelsen i innboksen utfallet gjelder (W-1b.1, #819). Nøkkelen er primærnøkkelen, så hver hendelse har høyst ett utfall, og en hendelse uten rad er ikke behandlet. | — | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`. K 19.10: katalogen. |
 | `koe.innkommende_behandling.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Saken hendelsen ga, bare med utfallet `sak_opprettet` (KT-U6). Med et annet utfall er `sak_id` tom, så nøkkelen gjelder ikke, og `prosjekt_id` er prosjektet koblingen ga, eller tom når prosjektet er ukjent. | — | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`. K 19.10: katalogen. |
 | `koe.innkommende_forsoek.innkommende_hendelse_id` | `koe.innkommende_hendelse.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Hendelsen i innboksen forsøket gjelder (W-1b.2, #819). En hendelse kan ha mange forsøk, for behandlingen og for kommentaren. | — | L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen. |
+| `koe.brevkommentar_forsoek.leveringsoppdrag_id` | `koe.leveringsoppdrag.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Brevet forsøket på kommentaren gjelder (#1444). Et brev kan ha mange forsøk. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
+| `koe.brevkommentar.leveringsoppdrag_id` | `koe.leveringsoppdrag.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Brevet kommentaren hører til (#1444). Nøkkelen er primærnøkkelen, så hvert brev har høyst én kvittering. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
+| `koe.toemmingsvern.brevkommentar_forsoek_id` | `koe.brevkommentar_forsoek.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
+| `koe.toemmingsvern.brevkommentar_id` | `koe.brevkommentar.leveringsoppdrag_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
 | `koe.topic_kommentar.innkommende_hendelse_id` | `koe.innkommende_behandling.innkommende_hendelse_id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Utfallet kommentaren hører til (W-1b.2, #819). Nøkkelen er primærnøkkelen, så hvert utfall har høyst én kvittering. | — | L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen. |
 | `koe.prosjekt_med_saker.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet som har saker. `prosjekt_id` er primærnøkkelen, så hvert prosjekt står høyst én gang (F-1, #820). | — | K 18.10: katalogen. |
 | `koe.kjernebuffer.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Saken bufferen er regnet for. `sak_id` er primærnøkkel, så én buffer per sak. Sammensatt med `prosjekt_id`. | — | K 16.10: katalogen. |
@@ -494,6 +512,7 @@ Kolonner som ser ut som en nøkkel eller en personreferanse, men som ikke viser 
 | `koe.innkommende_hendelse.hendelse_id` | `event.id` fra Catenda, unik per kilde. Ingen tabell har Catendas hendelser. |
 | `koe.innkommende_behandling.catenda_topic_id` | Topicen hendelsen gjelder, i Catenda, normalisert som i `koe.sak_catenda_topic`. Står også når hendelsen ikke ga noen sak, så den har ingen fremmednøkkel dit. |
 | `koe.innkommende_behandling.catenda_board_id` | Boardet topicen ble slått opp på, i Catenda. Kommentaren skrives på det boardet (W-1b.2). Står også når hendelsen ikke ga noen sak, så den har ingen fremmednøkkel. |
+| `koe.brevkommentar.kommentar_id` | ID-en til kommentaren i Catenda. Ingen tabell har Catendas kommentarer. |
 | `koe.topic_kommentar.kommentar_id` | ID-en til kommentaren i Catenda. Ingen tabell har Catendas kommentarer. |
 | `koe.sak_catenda_topic.catenda_board_id` | Boardet topicen står i, i Catenda. Fryses i leveringsoppdraget (F0b-7, #661). |
 | `koe.sak_catenda_topic.catenda_topic_id` | ID-en til sakens topic i Catenda. Fryses i leveringsoppdraget (F0b-7, #661). |
@@ -540,6 +559,8 @@ flowchart LR
         t_koe_app_membership_sync["koe.app_membership_sync"]
         t_koe_app_project_memberships["koe.app_project_memberships"]
         t_koe_app_users["koe.app_users"]
+        t_koe_brevkommentar["koe.brevkommentar"]
+        t_koe_brevkommentar_forsoek["koe.brevkommentar_forsoek"]
         t_koe_hendelse["koe.hendelse"]
         t_koe_innkommende_behandling["koe.innkommende_behandling"]
         t_koe_innkommende_forsoek["koe.innkommende_forsoek"]
@@ -567,6 +588,10 @@ flowchart LR
     c_kommentar -->|"C23.2 CatendaOAuth"| t_appen
     c_kommentar -->|"C23.4 kvitterKommentar"| t_koe_topic_kommentar
     c_kommentar -->|"C23.5 registrerForsoek"| t_koe_innkommende_forsoek
+    c_bruker -->|"C27.1 CatendaOAuth"| t_appen
+    c_kommentar -->|"C27.2 CatendaOAuth"| t_appen
+    c_kommentar -->|"C27.4 kvitterBrevkommentar"| t_koe_brevkommentar
+    c_kommentar -->|"C27.5 registrerBrevkommentarForsoek"| t_koe_brevkommentar_forsoek
     c_topic -->|"C24.2 kjoerEnJobb"| t_koe_sak_catenda_topic
     c_dokument -->|"C25.1 CatendaOAuth"| t_appen
     c_dokumentreferanse -->|"C25.5 CatendaOAuth"| t_appen
@@ -606,6 +631,7 @@ flowchart LR
         t_koe_vedlegg["koe.vedlegg"]
     end
     t_koe_innkommende_behandling -->|"C23.3 CatendaOAuth"| c_kommentar
+    t_koe_leveringsoppdrag -->|"C27.3 CatendaOAuth"| c_kommentar
     t_koe_jobb -->|"C24.1 CatendaOAuth"| c_topic
     t_koe_leveringsoppdrag -->|"C25.2 CatendaOAuth"| c_dokument
     t_koe_brevdokument -->|"C25.3 CatendaOAuth"| c_dokument
@@ -659,7 +685,7 @@ flowchart LR
 | `koe.brevlesing` | — | — | — |
 | `koe.jobb` | — | C24 | — |
 | `koe.jobbforsoek` | — | — | — |
-| `koe.leveringsoppdrag` | — | C25 | — |
+| `koe.leveringsoppdrag` | — | C27, C25 | — |
 | `koe.kvittering` | — | — | — |
 | `koe.brevdokument` | — | C25 | — |
 | `koe.vedlegg` | — | C25 | — |
@@ -679,6 +705,8 @@ flowchart LR
 | `koe.innkommende_behandling` | C22 | C23 | — |
 | `koe.innkommende_forsoek` | C22, C23 | — | — |
 | `koe.topic_kommentar` | C23 | — | — |
+| `koe.brevkommentar_forsoek` | C27 | — | — |
+| `koe.brevkommentar` | C27 | — | — |
 | `koe.prosjekt_med_saker` | — | — | — |
 | `koe.skrivetidspunkt` | — | — | — |
 | `koe.toemmingsvern` | — | — | — |
@@ -749,7 +777,7 @@ Bare en ny topic gir en sak, og en endret topic når en tidligere hendelse for t
 
 **Retning:** ut. **Utløses av:** Løkka i jobbkjøreren, etter behandlingen av innboksen: `skrivEnKommentar` i `server/jobber.ts` tar det eldste utfallet i `koe.innkommende_behandling` som skal ha en kommentar, ikke har en kvittering og ikke venter etter et forsøk (W-1b.2, #819).
 
-Utfallet `sak_opprettet` gir en kommentar med lenke til saken og saksnummeret (KT-U6). `topic_fra_bh` (KT-U7) og `sakstype_ikke_stoettet` (arbeidsvalget under OV-U1 i #819) gir en kommentar om hvorfor ingen sak er opprettet. `tittel_kan_ikke_vises` gir en kommentar med tegnene som må endres, men ikke når topicen har fått en sak (#1138). Kommentarene på topicen leses først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny; da gir et nytt forsøk etter et tapt svar én kommentar. Forfatteren må være integrasjonens e-post, så en annen kan ikke hindre kommentaren ved å skrive teksten først. Uten e-post kvitteres ingen kommentar, og kommentaren skrives på nytt (#972). Kommentaren skrives på boardet topicen ble slått opp på, med integrasjonens token. Kvitteringen står i `koe.topic_kommentar`. Feiler et steg, lagres forsøket i `koe.innkommende_forsoek`, og utfallet venter før neste forsøk.
+Utfallet `sak_opprettet` gir en kommentar om at saken er opprettet, med lenke til saken (KT-U12). `topic_fra_bh` (KT-U7) og `sakstype_ikke_stoettet` (arbeidsvalget under OV-U1 i #819) gir en kommentar om hvorfor ingen sak er opprettet. `tittel_kan_ikke_vises` gir en kommentar med tegnene som må endres, men ikke når topicen har fått en sak (#1138). Kommentarene på topicen leses først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny; da gir et nytt forsøk etter et tapt svar én kommentar. Forfatteren må være integrasjonens e-post, så en annen kan ikke hindre kommentaren ved å skrive teksten først. Uten e-post kvitteres ingen kommentar, og kommentaren skrives på nytt (#972). Kommentaren skrives på boardet topicen ble slått opp på, med integrasjonens token. Kvitteringen står i `koe.topic_kommentar`. Feiler et steg, lagres forsøket i `koe.innkommende_forsoek`, og utfallet venter før neste forsøk.
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
@@ -760,6 +788,22 @@ Utfallet `sak_opprettet` gir en kommentar med lenke til saken og saksnummeret (K
 | C23.5 | Catenda: kommentarer | koe.innkommende_forsoek | Svaret fra Catenda, eller at det mangler | [`skrivEnKommentar`](../../server/jobber.ts) → [`registrerForsoek`](../../server/hendelser.ts) | Steget `kommentar` og feilklassen med meldingen, når Catenda eller basen ikke svarte. |
 
 **Funn:** —. **Belegg:** L 19.10: `server/jobber.ts`, `server/hendelser.ts`, `server/catenda.ts` og `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. L 22.10: `database/migrasjoner/20261022180000_tittel_kan_ikke_vises.sql`.
+
+### C27 Kommentaren på sakens topic for et brev, fra jobbkjøreren i TS-serveren
+
+**Retning:** ut. **Utløses av:** Løkka i jobbkjøreren, etter kommentarene fra innboksen: `skrivEnBrevkommentar` i `server/jobber.ts` tar det eldste leveringsoppdraget med `koe_api.neste_brevkommentar`: saken har en topic, leveringen er utført eller brevet har ingen levering, brevet har ingen kvittering og venter ikke etter et forsøk (#1444, #1175).
+
+Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når. Tittelen er en lenke til dokumentet i biblioteket, og omtalen av saken en lenke til saken (K1 i #1444). Den lages av leveringsoppdraget og dokumentet i `koe.leveringskvittering`. Kommentarene på topicen leses først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Kvitteringen står i `koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og brevet venter før neste forsøk.
+
+| Pil | Fra | Til | Endepunkt | Kode | Data |
+| --- | --- | --- | --- | --- | --- |
+| C27.1 | Catenda: innlogget bruker | Appen, lagres ikke | GET /v2/user | [`skrivEnBrevkommentar`](../../server/jobber.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Integrasjonens e-post (`email`), som er `author` på kommentarene integrasjonen skrev (#972). Lagres ikke. |
+| C27.2 | Catenda: kommentarer | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/comments | [`skrivEnBrevkommentar`](../../server/jobber.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Kommentarene på topicen, med ID, tekst og forfatter (`author`). Har integrasjonens e-post skrevet samme tekst der, brukes den kommentarens ID. Lagres ikke. |
+| C27.3 | koe.leveringsoppdrag | Catenda: kommentarer | POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics/{catenda_topic_id}/comments | [`skrivEnBrevkommentar`](../../server/jobber.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Kommentaren for brevet (`comment`), bare når integrasjonen ikke har skrevet samme tekst på topicen. |
+| C27.4 | Catenda: kommentarer | koe.brevkommentar | Svaret fra Catenda | [`skrivEnBrevkommentar`](../../server/jobber.ts) → [`kvitterBrevkommentar`](../../server/brevkommentar.ts) | ID-en til kommentaren i Catenda, funnet eller skrevet. |
+| C27.5 | Catenda: kommentarer | koe.brevkommentar_forsoek | Svaret fra Catenda, eller at det mangler | [`skrivEnBrevkommentar`](../../server/jobber.ts) → [`registrerBrevkommentarForsoek`](../../server/brevkommentar.ts) | Feilklassen med meldingen, når Catenda eller basen ikke svarte. |
+
+**Funn:** —. **Belegg:** L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`.
 
 ### C24 Topicen for en sak fra appen, fra jobbkjøreren i TS-serveren
 

@@ -39,7 +39,8 @@
  *   og tidsavbruddet ved inaktivitet (`sesjonsvarighet` i `sesjon.ts`, #1806). En ugyldig
  *   verdi stopper oppstarten.
  * - `CATENDA_NETTADRESSE` er verten for lenken fra saken til topicen i Catenda
- *   (`sakslenkeFraMiljoe` i `catenda.ts`). Uten den har saken ingen lenke.
+ *   og for lenken fra kommentaren til brevet i biblioteket (`sakslenkeFraMiljoe` og
+ *   `dokumentlenkeFraMiljoe` i `catenda.ts`). Uten den har saken og brevet ingen lenke.
  */
 
 import { createServer } from 'node:http';
@@ -55,6 +56,8 @@ import {
   dokumentleverandoer,
   innboksintegrasjon,
   sakslenkeFraMiljoe,
+  dokumentlenkeFraMiljoe,
+  type Dokumentlenke,
   topicoppretter,
   type Sakslenke,
 } from './catenda.ts';
@@ -158,12 +161,14 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
   } catch (feil) {
     loggFeil('HR-synkroniseringen er ikke satt opp', feil, 'warn');
   }
-  // Uten verten har saken ingen lenke til Catenda (U-15 i BF-44).
+  // Uten verten har saken og brevet ingen lenke til Catenda (U-15 i BF-44, K1 i #1444).
   let sakslenke: Sakslenke | null = null;
+  let dokumentlenke: Dokumentlenke | null = null;
   try {
     sakslenke = sakslenkeFraMiljoe();
+    dokumentlenke = dokumentlenkeFraMiljoe();
   } catch (feil) {
-    loggFeil('Lenken til saken i Catenda er ikke satt opp', feil, 'warn');
+    loggFeil('Lenkene til Catenda er ikke satt opp', feil, 'warn');
   }
   let jobber: Jobbkjoerer | null = null;
   const server = createServer(
@@ -193,6 +198,7 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
       dokumenter: dokumentleverandoer(klient),
       innboks: innboksintegrasjon(klient),
       hr: hr ?? undefined,
+      dokumentlenke: dokumentlenke ?? undefined,
       saksadresse: (prosjektId, sakId) =>
         `${frontend}/${encodeURIComponent(prosjektId)}/${encodeURIComponent(sakId)}`,
     });
