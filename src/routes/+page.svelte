@@ -74,7 +74,7 @@
   }
 </script>
 
-<svelte:head><title>Velg prosjekt – Solfar</title></svelte:head>
+<svelte:head><title>Velg prosjekt – Termino</title></svelte:head>
 
 {#snippet rad({ prosjekt, underlinje, sistAapnet }: Prosjektrad)}
   <li>
@@ -183,7 +183,7 @@
             <Knapp variant="lenke" iFlukt onclick={provIgjen}>Prøv igjen</Knapp>
           {:else if prosjekter.length === 0}
             <h2>Ingen prosjekter ennå</h2>
-            <p>Du har foreløpig ingen prosjekter i Solfar med denne kontoen.</p>
+            <p>Du har foreløpig ingen prosjekter i Termino med denne kontoen.</p>
           {:else if grupper.treff === 0}
             <h2>Ingen treff</h2>
             <p>Prøv et annet prosjektnavn eller en kontraktskode.</p>

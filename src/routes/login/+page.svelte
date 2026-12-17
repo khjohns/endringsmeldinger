@@ -8,15 +8,15 @@
   import { resolve } from '$app/paths';
   import { gaaTilInnlogging } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
-  import { OM_SOLFAR_STI } from '#lib/components/om-varden/sti.ts';
+  import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
   import Landskap from './Landskap.svelte';
 
   const retursti = $derived(page.url.searchParams.get('return_to') || '/');
 
-  const omSolfar = $derived(
+  const omTermino = $derived(
     retursti === '/'
-      ? resolve(OM_SOLFAR_STI)
-      : `${resolve(OM_SOLFAR_STI)}?return_to=${encodeURIComponent(retursti)}`
+      ? resolve(OM_TERMINO_STI)
+      : `${resolve(OM_TERMINO_STI)}?return_to=${encodeURIComponent(retursti)}`
   );
 
   let aapner = $state(false);
@@ -41,12 +41,12 @@
   });
 </script>
 
-<svelte:head><title>Logg inn – Solfar</title></svelte:head>
+<svelte:head><title>Logg inn – Termino</title></svelte:head>
 
 <div class="tema-varden side">
   <main class="kort">
     <div class="landskap">
-      <p class="ordmerke">Solfar</p>
+      <p class="ordmerke">Termino</p>
       <p class="undertittel">Krav og endringer i totalentrepriser</p>
       <Landskap />
     </div>
@@ -83,7 +83,7 @@
       <p class="visually-hidden" aria-live="polite">{aapner ? 'Åpner Catenda …' : ''}</p>
       <footer>
         <Knapp variant="lenke" iFlukt onclick={() => hjelp?.showModal()}>Trenger du hjelp?</Knapp>
-        <Knapp variant="lenke" iFlukt href={omSolfar}>Om Solfar</Knapp>
+        <Knapp variant="lenke" iFlukt href={omTermino}>Om Termino</Knapp>
       </footer>
     </section>
   </main>
@@ -135,7 +135,7 @@
   .landskap :global(svg) {
     margin-top: auto;
   }
-  /* Ordmerket er en logo utenfor skalaen (system.md, «Merket er Solfar»). */
+  /* Ordmerket er en logo utenfor skalaen (system.md, «Merket er Termino»). */
   .ordmerke {
     margin-left: var(--spacing-10);
     font-size: 42px;

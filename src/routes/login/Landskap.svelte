@@ -1,10 +1,7 @@
 <!--
-  Landskapet med varden i innloggingen, fra `docs/design/prototyper/solfar/landskap.svg` (#2965).
-  Symbolet på steinen har geometrien fra `solfarsymbol.ts` (#2688). Illustrasjonen er dekorativ.
+  Landskapet med varden i innloggingen, fra `docs/design/prototyper/solfar/landskap.svg` (#2965),
+  uten det tidligere symbolet på steinen (#3048). Illustrasjonen er dekorativ.
 -->
-<script lang="ts">
-  import { SOLFARSYMBOL } from '#lib/components/varden/solfarsymbol.ts';
-</script>
 
 <svg viewBox="0 0 400 310" aria-hidden="true" focusable="false">
   <circle cx="291" cy="85" r="42" fill="#ffda92" />
@@ -720,16 +717,7 @@
       d="M137 212L143 202 156 201 165 211 155 214Z"
     />
   </g>
-  <g transform="translate(86 142.2) scale(2.18)" color="#082f29">
-    <path
-      d={SOLFARSYMBOL.bue}
-      fill="none"
-      stroke="currentColor"
-      stroke-width={SOLFARSYMBOL.strek}
-      stroke-linecap="round"
-    />
-    <circle {...SOLFARSYMBOL.sol} fill="currentColor" />
-  </g>
+
   <defs>
     <linearGradient id="landskap-overgang" x1="0" y1="0" x2="0" y2="1">
       <stop style="stop-color: var(--surface)" stop-opacity="0" />

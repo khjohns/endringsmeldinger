@@ -215,7 +215,7 @@ describe('prosjektvelgeren', () => {
     await fireEvent.click(knapp);
     expect(knapp).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Logget inn med Catenda')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Om Solfar' })).toHaveAttribute('href', '/om-solfar');
+    expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute('href', '/om-termino');
     await fireEvent.click(screen.getByRole('button', { name: 'Logg ut' }));
     expect(logout).toHaveBeenCalledOnce();
 
