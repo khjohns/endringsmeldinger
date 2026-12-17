@@ -873,6 +873,32 @@ describe('form og lesing (#3088)', () => {
     expect(document.querySelector(`[data-brev-id="${k1}"]`)).not.toBeNull();
   });
 
+  it('påberopelsen med kort tittel viser utdraget fra teksten når søket treffer et ord fra den fulle tittelen, og markerer «Påberopelse» i tittelen raden viser (funn fra reviewet i #3097)', async () => {
+    const u = await utledning([PAABEROPELSE, FRISTKRAVET]);
+    const [p, ...resten] = brevene(u);
+    const ord = p!.traadtittel!.split(' ').at(-1)!;
+    const props = {
+      brev: [
+        { ...p!, avsnitt: [{ gjelder: 'forhold', laast: `Teksten nevner ${ord} her.` }] },
+        ...resten,
+      ],
+      spor: 'forhold' as const,
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      venterPaaSvar: false,
+      paaberopelse: p!.id,
+      onles: () => {},
+    };
+    render(Brevtraad, props);
+    const rad = document.querySelector<HTMLLIElement>(`[data-brev-id="${p!.id}"]`)!;
+    await fireEvent.click(screen.getByRole('button', { name: 'Finn i brevene' }));
+    const felt = screen.getByRole('searchbox', { name: 'Finn i brevene' });
+    await fireEvent.input(felt, { target: { value: ord } });
+    expect(rad.querySelector('.soekeutdrag mark')).toHaveTextContent(ord);
+    await fireEvent.input(felt, { target: { value: 'påberopelse' } });
+    expect(rad.querySelector('button.tittel mark')).toHaveTextContent(/^påberopelse$/i);
+  });
+
   it('hvert ledd i datolinja er ett element med skilletegnet foran seg, så linja brytes mellom hele ledd', async () => {
     const { k1, props } = await toKravversjoner();
     render(Brevtraad, { ...props, spor: 'frist' });

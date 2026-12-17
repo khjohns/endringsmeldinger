@@ -1021,7 +1021,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     en strek på 1 px i `--traadstrek` mellom symbolene binder oppføringene sammen, 5 px fra
     symbolet, så den ikke rører den doble ringen. Det er ingen vannrette linjer mellom brevene.
     Bare to streker står loddrett i tråden: forbindelsesstreken og streken ved åpent brev. Sitatet og
-    en melding i raden har ingen venstrekant, bare en feil har det. Søket filtrerer ikke tråden, så
+    informasjonen under tittelen har ingen venstrekant. Feil og kvittering beholder den. Søket filtrerer ikke tråden, så
     streken binder alltid hele historikken.
   - **Rytmen:** alle radene har 16 px over og under, åpne og lukkede, så raden ikke flytter seg når
     brevet åpnes. Datolinja står tett mot tittelen, nærmere enn neste brev.

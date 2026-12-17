@@ -67,6 +67,11 @@ export function finnBrev(
       treff.set(b.id, { utdrag: { ...delt(iFil.navn, iFil.funnet), vedlegg: true } });
       continue;
     }
+    // Et treff som går over to tekstdeler, teller, men har ikke noe utdrag fra én del.
+    if (moenster.test(delene.join(' '))) {
+      treff.set(b.id, {});
+      continue;
+    }
     const feltene = [
       b.brevtittel ?? '',
       b.nummer === null ? '' : TRAADEN.nummer(b.nummer),

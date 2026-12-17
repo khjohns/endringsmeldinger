@@ -159,11 +159,21 @@
   const MELLOMROM = ' ';
   const brevMedId = $derived(new Map(brev.map((b) => [b.id, b])));
   const nyeKrav = $derived(nyeKravversjoner(deler));
+  /** Den gjeldende påberopelsen har kort tittel når overskriften navngir forholdet (system.md, versjon 2). */
+  const erKort = (b: Brevet) =>
+    b.id === paaberopelse &&
+    b.avsender === 'TE' &&
+    b.art === 'krav' &&
+    b.spor.length === 1 &&
+    !innhold.get(b.id)?.gjelderPaalegg;
+  /** Tittelen raden viser, som søket også leser (#3088). */
   const tittelen = (b: Brevet) =>
-    TRAADEN.traadtittel(
-      b,
-      (nyeKrav.get(b.id) ?? []).map((id) => brevMedId.get(id))
-    );
+    erKort(b)
+      ? TRAADEN.paaberopelsen
+      : TRAADEN.traadtittel(
+          b,
+          (nyeKrav.get(b.id) ?? []).map((id) => brevMedId.get(id))
+        );
   let soekAapent = $state(false);
   let soek = $state('');
   let treffIndeks = $state(0);
@@ -355,13 +365,8 @@
     {@const begge = new Set(regs.map((r) => r.lagtTilAv)).size > 1}
     {@const side = registrert ? b.lagtTilAv : b.avsender}
     {@const sendt = REGISTRERT.sendt(regs)}
-    {@const kortTittel =
-      b.id === paaberopelse &&
-      b.avsender === 'TE' &&
-      b.art === 'krav' &&
-      b.spor.length === 1 &&
-      !i?.gjelderPaalegg}
-    {@const hva = kortTittel ? TRAADEN.paaberopelsen : tittelen(b)}
+    {@const kortTittel = erKort(b)}
+    {@const hva = tittelen(b)}
     {@const valgt = vist === b.id}
     {@const tilHoeyre = valgt && !smal}
     <!-- Filnavnene står aldri i raden for korrespondanse lagt til, så treffet i et filnavn står der
@@ -369,7 +374,7 @@
     {@const funnet = treff.get(b.id)}
     {@const utdrag =
       !valgt || (b.art === 'registrert' && funnet?.utdrag?.vedlegg) ? funnet?.utdrag : null}
-    {@const titteltreff = kortTittel ? undefined : funnet?.tittel}
+    {@const titteltreff = funnet?.tittel}
     {@const brevbetjening = b.avsnitt && !tilHoeyre ? (valgt ? TRAADEN.lukk : TRAADEN.les) : null}
     {@const aapen = valgt}
     {@const sammenlign = !aapen && !!i && !utdrag && sammenlignes.has(b.id)}
@@ -875,7 +880,7 @@
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    column-gap: 12px;
+    column-gap: 1em;
     overflow: hidden;
     padding: 4px;
     margin: -4px;
@@ -886,7 +891,7 @@
   }
   .skille {
     position: absolute;
-    left: -8px;
+    left: -0.67em;
   }
   .nr {
     flex: none;
@@ -1023,13 +1028,14 @@
     flex-direction: column;
     gap: var(--spacing-2);
   }
-  /* Bare forbindelsesstreken og streken ved åpent brev står loddrett i tråden (#3088). Sitatet har
-     anførselstegn og etikett, og meldingen sin flate. En feil beholder kanten og ikonet. */
-  .brevrad :global(.sitat) {
+  /* Bare forbindelsesstreken og streken ved åpent brev står loddrett i tråden (#3088). Sitatet under
+     tittelen har anførselstegn og etikett, og informasjonen sin flate. Feil og kvittering beholder
+     kanten. */
+  .innhold > :global(.sitat) {
     padding-left: 0;
     border-left: 0;
   }
-  .brevrad :global(.melding:not([data-art='feil'])) {
+  .innhold > :global(.melding[data-art='info']) {
     border-left: 0;
   }
   .oeverst {

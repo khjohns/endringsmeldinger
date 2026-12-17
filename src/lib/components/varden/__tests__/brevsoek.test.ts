@@ -49,6 +49,13 @@ describe('finnBrev (#3088)', () => {
     });
   });
 
+  it('et treff over to tekstdeler teller uten utdrag, så brevet ikke faller ut av treffene', () => {
+    const b = brevet({
+      avsnitt: [{ gjelder: 'frist', overskrift: 'Varsel om', laast: 'endring etter punkt 32.2' }],
+    });
+    expect(finnBrev([b], 'om endring').get('b1')).toEqual({});
+  });
+
   it('kontrollsak: uten treff står brevet ikke i treffene', () => {
     expect(finnBrev([brevet({})], 'peling').has('b1')).toBe(false);
   });
