@@ -498,6 +498,129 @@ describe('endringen av en topic', () => {
   });
 });
 
+describe('boardene og typene og statusene for oppsettet av boardet (#3050)', () => {
+  const P = LIVETESTPREFIKS;
+  const C = 'https://api.catenda.com';
+  const BOARDENE = '/opencde/bcf/3.0/projects';
+  const hentet = () => ut().map((k) => [k.init.method, k.adresse.replace(C, '')]);
+  const medKropp = (metode: string, sti: string, kropp: unknown, hoder: Record<string, string> = {}) =>
+    medNokkel(metode, sti, { 'Content-Type': 'application/json', ...hoder }, typeof kropp === 'string' ? kropp : JSON.stringify(kropp));
+
+  it('sender listen over boardene i testprosjektet med query-en uendret', async () => {
+    const s = await behandle(medNokkel('GET', `${BOARDENE}?bimsync_project_id=${PROSJEKT}`), miljoe);
+    expect(s.status).toBe(200);
+    expect(hentet()).toEqual([['GET', `${BOARDENE}?bimsync_project_id=${PROSJEKT}`]]);
+  });
+
+  it.each([
+    ['et annet prosjekt', `?bimsync_project_id=${ANNET}`, {}],
+    ['ingen query', '', {}],
+    ['en query til', `?bimsync_project_id=${PROSJEKT}&x=1`, {}],
+    ['nøkkelen to ganger', `?bimsync_project_id=${PROSJEKT}&bimsync_project_id=${ANNET}`, {}],
+    ['en annen nøkkel', `?project_id=${PROSJEKT}`, {}],
+    ['prosentkodet verdi', `?bimsync_project_id=%30${PROSJEKT.slice(1)}`, {}],
+    ['Bimsync-Params', `?bimsync_project_id=${PROSJEKT}`, { 'Bimsync-Params': '{}' }],
+  ])('gir 403 uten kall for listen over boardene med %s', async (_navn, soek, hoder) => {
+    const s = await behandle(medNokkel('GET', `${BOARDENE}${soek}`, hoder), miljoe);
+    expect(s.status).toBe(403);
+    expect(await s.json()).toEqual({ feil: 'broker_avviste' });
+    expect(ut()).toEqual([]);
+  });
+
+  it('oppretter et board med prefikset i testprosjektet og sender kroppen i kanonisk form', async () => {
+    const s = await behandle(medKropp('POST', BOARDENE, `{ "name" : "${P}board", "bimsync_project_id": "${PROSJEKT}" }`), miljoe);
+    expect(s.status).toBe(200);
+    expect(hentet()).toEqual([['POST', BOARDENE]]);
+    expect(ut()[0].init.body).toBe(JSON.stringify({ name: `${P}board`, bimsync_project_id: PROSJEKT }));
+    expect(new Headers(ut()[0].init.headers).get('content-type')).toBe('application/json');
+  });
+
+  it.each([
+    ['et navn uten prefiks', { name: 'Topics', bimsync_project_id: PROSJEKT }],
+    ['prefikset inni navnet', { name: `x${P}board`, bimsync_project_id: PROSJEKT }],
+    ['et annet prosjekt', { name: `${P}board`, bimsync_project_id: ANNET }],
+    ['prosjektet som urn', { name: `${P}board`, bimsync_project_id: `urn:uuid:${PROSJEKT}` }],
+    ['uten prosjekt', { name: `${P}board` }],
+    ['et felt til', { name: `${P}board`, bimsync_project_id: PROSJEKT, description: 'x' }],
+    ['en liste', [{ name: `${P}board`, bimsync_project_id: PROSJEKT }]],
+    ['noe som ikke er JSON', 'name=koe-livetest-board'],
+  ])('gir 403 uten kall når et nytt board har %s', async (_navn, kropp) => {
+    const s = await behandle(medKropp('POST', BOARDENE, kropp), miljoe);
+    expect(s.status).toBe(403);
+    expect(ut()).toEqual([]);
+  });
+
+  it('gir 403 uten kall for et nytt board med query', async () => {
+    const s = await behandle(
+      medKropp('POST', `${BOARDENE}?bimsync_project_id=${PROSJEKT}`, { name: `${P}board`, bimsync_project_id: PROSJEKT }),
+      miljoe
+    );
+    expect(s.status).toBe(403);
+    expect(ut()).toEqual([]);
+  });
+
+  it.each(['types', 'statuses'])('sender GET på extensions/%s på det faste testboardet og avviser et annet board', async (del) => {
+    expect((await behandle(medNokkel('GET', `${BOARDENE}/${BOARD}/extensions/${del}`), miljoe)).status).toBe(200);
+    expect((await behandle(medNokkel('GET', `${BOARDENE}/${ANNET}/extensions/${del}`), miljoe)).status).toBe(403);
+    expect(hentet()).toEqual([['GET', `${BOARDENE}/${BOARD}/extensions/${del}`]]);
+  });
+
+  const livetestboard = { name: `${P}board`, bimsync_project_id: PROSJEKT };
+  const svarMed = (board: unknown, status = 200) => (init: RequestInit) =>
+    init.method === 'GET' ? Response.json(board, { status }) : new Response(null, { status: 201 });
+
+  it.each([
+    ['POST', 'types', { name: 'Krav', color: '#123456' }],
+    ['DELETE', 'types', { name: 'Krav' }],
+    ['POST', 'statuses', { name: 'Åpen', color: '#123456', type: 'open' }],
+    ['PUT', 'statuses', { existingName: 'Åpen', type: 'closed' }],
+    ['DELETE', 'statuses', { name: 'Åpen' }],
+  ])('slår opp boardet og sender %s på extensions/%s med kroppen på et board med prefikset i testprosjektet', async (metode, del, kropp) => {
+    catendasvar = svarMed(livetestboard);
+    const sti = `${BOARDENE}/${ANNET}/extensions/${del}`;
+    const s = await behandle(medKropp(metode, sti, kropp), miljoe);
+    expect(s.status).toBe(201);
+    expect(hentet()).toEqual([
+      ['GET', `${BOARDENE}/${ANNET}`],
+      [metode, sti],
+    ]);
+    expect(new TextDecoder().decode(ut()[1].init.body as ArrayBuffer)).toBe(JSON.stringify(kropp));
+  });
+
+  it.each([
+    ['et navn uten prefiks', { name: 'Topics', bimsync_project_id: PROSJEKT }],
+    ['et annet prosjekt', { name: `${P}board`, bimsync_project_id: ANNET }],
+    ['uten prosjekt', { name: `${P}board` }],
+  ])('slår opp og gir 403 uten skriving når boardet har %s', async (_navn, board) => {
+    catendasvar = svarMed(board);
+    const s = await behandle(medKropp('POST', `${BOARDENE}/${ANNET}/extensions/types`, { name: 'Krav' }), miljoe);
+    expect(s.status).toBe(403);
+    expect(hentet()).toEqual([['GET', `${BOARDENE}/${ANNET}`]]);
+  });
+
+  it('gir Catendas svar og ingen skriving når oppslaget av boardet ikke gir 200', async () => {
+    catendasvar = svarMed({}, 404);
+    const s = await behandle(medKropp('DELETE', `${BOARDENE}/${ANNET}/extensions/statuses`, { name: 'Åpen' }), miljoe);
+    expect(s.status).toBe(404);
+    expect(hentet()).toEqual([['GET', `${BOARDENE}/${ANNET}`]]);
+  });
+
+  it.each([
+    ['POST på det faste testboardet', 'POST', `${BOARDENE}/${BOARD}/extensions/types`],
+    ['DELETE på det faste testboardet', 'DELETE', `${BOARDENE}/${BOARD}/extensions/statuses`],
+    ['PUT på det faste testboardet', 'PUT', `${BOARDENE}/${BOARD}/extensions/statuses`],
+    ['det faste testboardet med streker og store bokstaver', 'POST', `${BOARDENE}/FEDCBA98-7654-3210-FEDC-BA9876543210/extensions/types`],
+    ['PUT på typene', 'PUT', `${BOARDENE}/${ANNET}/extensions/types`],
+    ['en query', 'POST', `${BOARDENE}/${ANNET}/extensions/types?x=1`],
+    ['en board-ID som ikke er kanonisk', 'POST', `${BOARDENE}/koe-livetest-board/extensions/types`],
+  ])('gir 403 uten kall for skriving med %s', async (_navn, metode, sti) => {
+    catendasvar = svarMed(livetestboard);
+    const s = await behandle(medKropp(metode, sti, { name: 'Krav' }), miljoe);
+    expect(s.status).toBe(403);
+    expect(ut()).toEqual([]);
+  });
+});
+
 describe('avvisningen', () => {
   it.each([
     ['uten Authorization', {}],
