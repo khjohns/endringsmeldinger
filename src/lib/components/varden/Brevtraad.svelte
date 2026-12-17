@@ -159,8 +159,13 @@
   let felt = $state<HTMLInputElement>();
   let forrigeId = $state<string | null>(null);
   let fokusertRad = $state<string | null>(null);
-  /** Brevene der symbolet fremheves, mens pekeren eller fokus står på ringen eller en henvisning (#3086). */
-  let pekerPaa = $state<readonly string[]>([]);
+  /**
+   * Brevene der symbolet fremheves mens pekeren eller fokus står på ringen, tittelen eller en
+   * henvisning (#3086). Pekeren og fokus har hver sin, så den ene ikke slukker den andre.
+   */
+  let underPekeren = $state<readonly string[]>([]);
+  let underFokus = $state<readonly string[]>([]);
+  const pekerPaa = $derived(new Set([...underPekeren, ...underFokus]));
   const forrigeBrev = $derived(forrigeId ? brevMedId.get(forrigeId) : undefined);
   const treff = $derived(
     finnBrev(
@@ -335,6 +340,7 @@
     {@const fulgt = fulgtOpp.get(b.id)}
     {@const regs = registrert ? registreringene(b) : []}
     {@const begge = new Set(regs.map((r) => r.lagtTilAv)).size > 1}
+    {@const side = registrert ? b.lagtTilAv : b.avsender}
     {@const sendt = REGISTRERT.sendt(regs)}
     {@const kortTittel =
       b.id === paaberopelse &&
@@ -394,22 +400,18 @@
       <!-- Partene skilles med form: BH har fylt ring, TE åpen (oppdragsgiver 06.11, #1646). -->
       <!-- Ringen viser hvem som la oppføringen inn i saken, og er delt når begge sider la den til
            (system.md, «Brevtråden, versjon 3»). Datolinja sier det samme i tekst. -->
-      {#if begge}
-        <span class="part begge" aria-hidden="true"></span>
-      {:else}
-        {@const side = registrert ? b.lagtTilAv : b.avsender}
-        <!-- Dobbel ring ved virksom enighet, på begge brevene i paret (#3086). Pekeren på ringen
-             fremhever symbolet på brevet den hører sammen med. -->
-        <span
-          class="part"
-          class:bh={side === 'BH'}
-          class:enig={!!paret}
-          class:peker={pekerPaa.includes(b.id)}
-          aria-hidden="true"
-          onmouseenter={paret ? () => (pekerPaa = paret.med) : undefined}
-          onmouseleave={paret ? () => (pekerPaa = []) : undefined}>{side}</span
-        >
-      {/if}
+      <!-- Dobbel ring ved virksom enighet, på begge brevene i paret (#3086). Pekeren på ringen
+           fremhever symbolet på brevet den hører sammen med. -->
+      <span
+        class="part"
+        class:begge
+        class:bh={!begge && side === 'BH'}
+        class:enig={!!paret}
+        class:peker={pekerPaa.has(b.id)}
+        aria-hidden="true"
+        onmouseenter={paret ? () => (underPekeren = paret.med) : undefined}
+        onmouseleave={paret ? () => (underPekeren = []) : undefined}>{begge ? '' : side}</span
+      >
       <div class="rad">
         <h4 id={`${uid}-${b.id}`}>
           <button
@@ -421,8 +423,8 @@
             aria-expanded={smal ? valgt : undefined}
             data-les={!tilHoeyre ? b.id : undefined}
             onkeydown={(e) => radTast(e, radnummer)}
-            onfocus={paret ? () => (pekerPaa = paret.med) : undefined}
-            onblur={paret ? () => (pekerPaa = []) : undefined}
+            onfocus={paret ? () => (underFokus = paret.med) : undefined}
+            onblur={paret ? () => (underFokus = []) : undefined}
             onclick={() => {
               forrigeId = null;
               if (!tilHoeyre) onles(b.id, !smal);
@@ -445,14 +447,19 @@
                         type="button"
                         class="brevlenke"
                         tabindex={fokusertRad === b.id ? 0 : -1}
-                        onmouseenter={() => (pekerPaa = [l.brev.id])}
-                        onmouseleave={() => (pekerPaa = [])}
-                        onfocus={() => (pekerPaa = [l.brev.id])}
-                        onblur={() => (pekerPaa = [])}
+                        onmouseenter={() => (underPekeren = [l.brev.id])}
+                        onmouseleave={() => (underPekeren = [])}
+                        onfocus={() => (underFokus = [l.brev.id])}
+                        onblur={() => (underFokus = [])}
                         onclick={() => hoppTilBrev(l.brev.id)}
                         >{TRAADEN.kortref(l.brev, brev)}</button
-                      >{:else}{TRAADEN.kortref(l.brev, brev)}{/if}{:else if l.sterk}<span
-                      class="gjelder">{l.tekst}</span
+                      >{:else}<span
+                        class="vist-henvisning"
+                        role="presentation"
+                        onmouseenter={() => (underPekeren = [l.brev.id])}
+                        onmouseleave={() => (underPekeren = [])}
+                        >{TRAADEN.kortref(l.brev, brev)}</span
+                      >{/if}{:else if l.sterk}<span class="gjelder">{l.tekst}</span
                     >{:else}{l.tekst}{/if}{/each}</span
               >{/each}{#if uleste.has(b.id)}<span class="ulest"
                 ><span aria-hidden="true">{SKILLE}</span>{TRAADEN.ulest}</span

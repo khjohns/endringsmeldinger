@@ -726,6 +726,39 @@ describe('den doble ringen og paret (#3086)', () => {
     expect(fremhevet()).toEqual([]);
   });
 
+  it('fokus på tittelen holder fremhevingen når pekeren går over en annen ring og ut igjen', async () => {
+    const { k } = await kjoerBrukerforloep(finn('BF-01'), { til: 'te-har-godtatt-svaret' });
+    const u = await k.utledning();
+    const [svar, aksept] = [
+      u.spor.vederlag.gjeldendeSvar!.dokument,
+      u.spor.vederlag.enighet!.holder,
+    ];
+    const { rad, symbol, fremhevet } = await vis(u, 'vederlag');
+    rad(aksept).querySelector<HTMLButtonElement>('button.tittel')!.focus();
+    await waitFor(() => expect(fremhevet()).toEqual([svar]));
+    await fireEvent.mouseEnter(symbol(svar));
+    expect(new Set(fremhevet())).toEqual(new Set([svar, aksept]));
+    await fireEvent.mouseLeave(symbol(svar));
+    expect(fremhevet()).toEqual([svar]);
+  });
+
+  it('henvisningen til brevet som står åpent, er ikke en lenke, men pekeren på den fremhever likevel symbolet', async () => {
+    const { k } = await kjoerBrukerforloep(finn('BF-01'), { til: 'te-har-godtatt-svaret' });
+    const u = await k.utledning();
+    const [svar, aksept] = [
+      u.spor.vederlag.gjeldendeSvar!.dokument,
+      u.spor.vederlag.enighet!.holder,
+    ];
+    expect(brevene(u).at(-1)!.id).toBe(aksept);
+    const { rad, fremhevet } = await vis(u, 'vederlag');
+    const henvisning = rad(svar).querySelector<HTMLElement>('.vist-henvisning')!;
+    expect(henvisning.textContent).toBe(`brev ${nummer(u, aksept)}`);
+    await fireEvent.mouseEnter(henvisning);
+    expect(fremhevet()).toEqual([aksept]);
+    await fireEvent.mouseLeave(henvisning);
+    expect(fremhevet()).toEqual([]);
+  });
+
   it('to samtidige par i tråden for hele saken: hver ring fremhever bare brevet i sitt eget par, og ordet følger sporet', async () => {
     const u = await utledning([
       PAABEROPELSE,
