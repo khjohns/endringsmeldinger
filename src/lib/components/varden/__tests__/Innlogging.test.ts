@@ -1,6 +1,6 @@
 /**
- * Innloggingen med Catenda (#2965), med landskapet og ordmerket fra Termino (#2688). Kildene er
- * issuet og prototypen `docs/design/prototyper/solfar/innlogging.html`.
+ * Innloggingen med Catenda (#2965), med merket og illustrasjonen fra Termino (#3048). Kildene er
+ * issuene og eksempelet `docs/design/termino/eksempler/Innlogging.png`.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -105,11 +105,22 @@ describe('innloggingen', () => {
     expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute('href', '/om-termino');
   });
 
-  it('#3048: siden har ordmerket «Termino», og landskapet er dekorativt uten det tidligere symbolet på steinen', () => {
+  it('#3048: merket står i skjemaet på brede flater og på himmelen med undertittelen når kortet er stablet', () => {
     const { container } = aapne('/login');
-    expect(screen.getByText('Termino')).toBeInTheDocument();
-    const landskap = container.querySelector('svg[viewBox="0 0 400 310"]')!;
-    expect(landskap).toHaveAttribute('aria-hidden', 'true');
-    expect(landskap.querySelector('g[transform="translate(86 142.2) scale(2.18)"]')).toBeNull();
+    const [paaHimmelen, iSkjemaet] = screen.getAllByRole('img', { name: 'Termino' });
+    expect(paaHimmelen.closest('.illustrasjon .hode')).toHaveTextContent(
+      'Krav og endringer i totalentrepriser'
+    );
+    expect(iSkjemaet.closest('section .merke')).not.toBeNull();
+    // Illustrasjonen står først, så rekkefølgen er den samme for skjermleseren som i det stablede kortet.
+    const illustrasjon = container.querySelector('.illustrasjon')!;
+    expect(illustrasjon.nextElementSibling?.tagName).toBe('SECTION');
+  });
+
+  it('#3048: illustrasjonen fra pakken er dekorativ og har to bredder', () => {
+    const { container } = aapne('/login');
+    const bilde = container.querySelector('.illustrasjon img')!;
+    expect(bilde).toHaveAttribute('alt', '');
+    expect(bilde.getAttribute('srcset')).toMatch(/innlogging-480.*480w.*innlogging-960.*960w/);
   });
 });
