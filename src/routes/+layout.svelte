@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Tooltip } from 'bits-ui';
-  import '#lib/components/kontraktsbord/theme.css';
+  import '#lib/termino.css';
   import '../app.css';
   import '#lib/components/varden/skjemaelementer.css';
   import { logout } from '#lib/api/auth.ts';
