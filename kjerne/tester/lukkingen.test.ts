@@ -91,7 +91,7 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
     expect(u.forholdAvvist).toBe(false);
     expect(sporetErLukket(u)).toBe(false);
     expect(saksbetegnelse(u)).toBeNull();
-    // MM-U62 E5, HF-U37: EO-U39 punkt 8 sperrer ikke.
+    // MM-U62 E5, HF-U37: EO-U49 punkt 8 sperrer ikke.
     expect(kanInngaaIEo(u)).toBe(true);
     // Det som kan endre utfallet, avvises ikke som i en lukket sak (HF-U35 punkt 9).
     expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toBeNull();

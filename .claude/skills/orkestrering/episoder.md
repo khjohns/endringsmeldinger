@@ -46,7 +46,7 @@ I runde C 14.11 sendte orkestratoren kjerneøktas spørsmål om forlengelsene vi
 en subagent hadde prøvd alternativene mot vedtakene («Prøv hvert alternativ» i
 vedtaksskillen). To premisser var feil: at byggherren som godkjenner hele kravet, trenger
 totalentreprenørens svar (GR-U7), og at totalentreprenøren godtar en endringsordre
-(EO-U39). Oppdragsgiver måtte rette dem, og spørsmålene ble stilt tre ganger.
+(EO-U49). Oppdragsgiver måtte rette dem, og spørsmålene ble stilt tre ganger.
 
 ## Hvorfor reglene i orkestreringsskillen er som de er
 

@@ -516,7 +516,7 @@
         {
           "rolle": "mal",
           "kilde": [
-            "EO-U39",
+            "EO-U49",
             "MM-U63"
           ],
           "forventet": {
@@ -532,7 +532,7 @@
         {
           "tekst": "TE retter varseldatoen og ser i brevkontrollen og kvitteringen at saken inngår i EO-03 og at utfallet står.",
           "kilde": [
-            "EO-U39",
+            "EO-U49",
             "MM-U63"
           ]
         }
@@ -733,7 +733,7 @@
           "rolle": "mal",
           "kilde": [
             "MM-U59",
-            "EO-U39",
+            "EO-U49",
             "GR-U27"
           ],
           "forventet": {
@@ -747,7 +747,7 @@
           "tekst": "TE ser at rettingen godtas i en lukket sak, og at utfallet ikke endres.",
           "kilde": [
             "MM-U59",
-            "EO-U39"
+            "EO-U49"
           ]
         }
       ]

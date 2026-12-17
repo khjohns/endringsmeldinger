@@ -17,7 +17,7 @@ describe('sakstypen i journalen velger reglene (#2997)', () => {
     expect(s.avvist('TE', PAABEROPELSE)).toBeNull();
   });
 
-  it('en sak med sakstypen endringsordre utledes med reglene for EO-saken, og påberopelsen avvises med FEIL_SAKSTYPE (EO-U39 punkt 1, #2999)', () => {
+  it('en sak med sakstypen endringsordre utledes med reglene for EO-saken, og påberopelsen avvises med FEIL_SAKSTYPE (EO-U49 punkt 1, #2999)', () => {
     const s = sak();
     s.journal[0]!.data = { ...s.journal[0]!.data, sakstype: 'endringsordre' };
     expect(s.u().forstaatt).toBe(true);

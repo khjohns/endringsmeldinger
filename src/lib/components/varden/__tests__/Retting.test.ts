@@ -466,7 +466,7 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
     }
   );
 
-  it('brevkontrollen og kvitteringen viser endringsordren som omfatter saken (U-4, EO-U39 punkt 68)', async () => {
+  it('brevkontrollen og kvitteringen viser endringsordren som omfatter saken (U-4, EO-U49 punkt 68)', async () => {
     aapne('saken-inngaar-i-en-endringsordre', 'TE');
     await tilFristen();
     await fireEvent.click(

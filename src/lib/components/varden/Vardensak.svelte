@@ -173,7 +173,7 @@
     endringsordre,
   }: {
     kjernesak: Kjernesakkontekst;
-    /** Koden til endringsordren som omfatter saken (EO-U39 punkt 68). */
+    /** Koden til endringsordren som omfatter saken (EO-U49 punkt 68). */
     endringsordre?: string;
     /** Sporet saken åpner i. Uten det står saken i vederlaget, eller i forholdet etter opprettelsen. */
     spor?: Spor;

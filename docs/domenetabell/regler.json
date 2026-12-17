@@ -212,11 +212,11 @@
       "radetikett": "EO-U38: Spørsmål 1: Samlevedtaket for endringsordren, versjon 2, gjelder med E1–E9"
     },
     {
-      "id": "EO-U39",
+      "id": "EO-U49",
       "type": "vedtak",
       "dato": "2026-11-05",
       "ref": "../plans/vedtak.md#eo-u39",
-      "radetikett": "EO-U39: Spørsmål 1: Når byggherrens tidligere svar er en endringsordre registrert som svar"
+      "radetikett": "EO-U49: Spørsmål 1: Når byggherrens tidligere svar er en endringsordre registrert som svar"
     },
     {
       "id": "MM-U45",
@@ -2517,7 +2517,7 @@
         "NS-32.3-1c",
         "EO-U34",
         "EO-U38",
-        "EO-U39"
+        "EO-U49"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -2877,7 +2877,7 @@
       "kilder": [
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "V-B02-3",
         "V-EO-KOE",
         "AV-1791"
@@ -2993,7 +2993,7 @@
       "kilder": [
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "V-TFR02",
         "AV-1791"
       ],
@@ -3042,7 +3042,7 @@
         "V-TFR02",
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "AV-1791"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -3059,7 +3059,7 @@
       "kilder": [
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "AV-1791"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -3076,7 +3076,7 @@
       "kilder": [
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "AV-1791"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -3093,7 +3093,7 @@
       "kilder": [
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "AV-1791"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -3111,7 +3111,7 @@
         "V-EO-KOE",
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "AV-1791"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -3128,7 +3128,7 @@
       "kilder": [
         "EO-U34",
         "EO-U38",
-        "EO-U39",
+        "EO-U49",
         "AV-1791"
       ],
       "tolkningsstatus": "arbeidshypotese",
@@ -3168,11 +3168,11 @@
       "tilfelle": "Byggherren har sendt en endringsordre i en EO-sak som omfatter KOE-saken, og saken har henvisningsraden fra EO-saken. Totalentreprenøren sender et krav, en aksept eller et trekk, eller byggherren et svar.",
       "forventet": "Kravet, svaret, aksepten og trekket avvises med `INNGAAR_I_ENDRINGSORDRE`. Innlegg, registrering som dokumentasjon og retting av datoen tas imot. Saken kan ikke tas med i en ny endringsordre. Kravene og varslene i saken teller ikke i nøkkeltallene (MM-U38, samlet i MM-U45).",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Saken er lukket i løsningen (EO-U39 punkt 9 og 12). Lukkingen sier ikke at noe er rettslig avgjort (EO-U39 punkt 66). Sperren leser at endringsordren er sendt og omfatter saken, ikke merket (beslutningsdelen i EO-U39).",
+      "rettslig_virkning": "Saken er lukket i løsningen (EO-U49 punkt 9 og 12). Lukkingen sier ikke at noe er rettslig avgjort (EO-U49 punkt 66). Sperren leser at endringsordren er sendt og omfatter saken, ikke merket (beslutningsdelen i EO-U49).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "EO-U39",
+        "EO-U49",
         "MM-U45"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -3191,11 +3191,11 @@
       "tilfelle": "Byggherren utsteder en endringsordre i en ny EO-sak med én beskrivelse og ingen, én eller flere hele KOE-saker i prosjektet. En av sakene inngår alt i en sendt endringsordre, eller to utstedelser med samme sak sendes samtidig.",
       "forventet": "EO-saken opprettes med `sak_opprettet` og brevet med endringsordren, og hver KOE-sak får henvisningsraden, samlet. En sak som alt inngår i en endringsordre, avvises med `INNGAAR_ALLEREDE_I_ENDRINGSORDRE`, og meldingen nevner endringsordren. Ved samtidige utstedelser skrives bare den ene. En sak som er lukket, ikke er forstått, ikke har påberopelsen eller gjelder et forhold som ikke er en endring, avvises.",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Sakene inngår i endringsordren fra den er sendt, og en sak inngår i høyst én (EO-U39 punkt 5–8). Forholdet som ikke er besvart eller er avslått, omtales med at byggherren er enig i det slik endringsordren beskriver og omfatter det (EO-U39 punkt 19).",
+      "rettslig_virkning": "Sakene inngår i endringsordren fra den er sendt, og en sak inngår i høyst én (EO-U49 punkt 5–8). Forholdet som ikke er besvart eller er avslått, omtales med at byggherren er enig i det slik endringsordren beskriver og omfatter det (EO-U49 punkt 19).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "EO-U39"
+        "EO-U49"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -3426,7 +3426,7 @@
         "VS-U86",
         "OV-U98",
         "OV-U123",
-        "EO-U39",
+        "EO-U49",
         "GR-U27",
         "MM-U50",
         "KA-U16"
@@ -4286,6 +4286,6 @@
     "SAERSKILT_VARSEL_GITT_I_KRAVET": "Kontrollen av handlingen: har et krav krevd posten etter punkt 34.1.3 annet ledd, er kravet det særskilte varselet, og et nytt fra løsningen avvises (OV-U135). Ingen rad sier avvisningen; den prøves i `kjerne/tester/saerskilt.test.ts` og `kjerne/tester/kunnskapsdatoen.test.ts`.",
     "INGEN_KORRESPONDANSE": "Kontrollen av kommandoen: henvisningen til samme korrespondanse må gjelde en registrering motparten har lagt til i saken, ikke et brev sendt fra løsningen (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
     "ULIK_AVSENDER": "Kontrollen av kommandoen: to registreringer som oppgir ulik avsender, er ikke samme korrespondanse (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
-    "FEIL_SAKSTYPE": "Kontrollen av kommandoen: handlingene i en KOE-sak gjøres ikke i en EO-sak, og en endringsordre omfatter bare KOE-saker (EO-U39 punkt 1 og 5). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts` og `kjerne/tester/sakstyperegisteret.test.ts`."
+    "FEIL_SAKSTYPE": "Kontrollen av kommandoen: handlingene i en KOE-sak gjøres ikke i en EO-sak, og en endringsordre omfatter bare KOE-saker (EO-U49 punkt 1 og 5). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts` og `kjerne/tester/sakstyperegisteret.test.ts`."
   }
 }

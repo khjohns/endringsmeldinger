@@ -56,7 +56,7 @@ function lagtTil(u: Utledning): ReadonlySet<string> {
 /**
  * Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): rettingen viser til et varsel
  * eller et krav TE har lagt til. Den godtas også i en sak lukket etter GR-U27 og i en KOE-sak en
- * endringsordre omfatter (punkt 24, EO-U39 punkt 68, D-8 i BF-50), så ingen av dem sperrer.
+ * endringsordre omfatter (punkt 24, EO-U49 punkt 68, D-8 i BF-50), så ingen av dem sperrer.
  */
 export function rettingen(gjelder: string, u: Utledning): Avvisning | null {
   return detSomRettes(u, gjelder)

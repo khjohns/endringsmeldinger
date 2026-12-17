@@ -325,7 +325,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     'gjelder',
     'dato',
   ]),
-  // EO-U39 punkt 5 og 20: ingen, én eller flere KOE-saker, og én beskrivelse.
+  // EO-U49 punkt 5 og 20: ingen, én eller flere KOE-saker, og én beskrivelse.
   endringsordre: objekt(
     {
       ...artfelt('endringsordre'),

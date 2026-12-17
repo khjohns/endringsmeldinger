@@ -2,7 +2,7 @@
  * Virkning på tvers av saker (#2998): handlingen i én sak skriver en henvisningsrad i saken
  * den rammer, i samme transaksjon, og relasjonsprojeksjonen `koe.sakrelasjon` bygges fra
  * journalen. Kildene er punkt 2–4 i anbefalingen 12.12 i #1423 og arbeidsvalget 15.12 der,
- * B-01 (a), tillegget 11.11 om låsingen, kravet 12.11 om prosjektgrensen (RV-07), EO-U39
+ * B-01 (a), tillegget 11.11 om låsingen, kravet 12.11 om prosjektgrensen (RV-07), EO-U49
  * punkt 7 og sikkerhetsinvariantene i CLAUDE.md. Kjørt som kjøretiden, gjennom
  * `skrivHendelse` i `server/kommandoer.ts`, i en base bygget fra `database/migrasjoner/`.
  * Kjernens lesing av raden står i `kjerne/tester/henvisning.test.ts`.
@@ -415,7 +415,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
       expect(tabellen).toEqual(journalen);
     });
 
-    it('den unike skranken avviser at en sak inngår i en endringsordre nummer to, også når versjonen stemmer (EO-U39 punkt 7)', async () => {
+    it('den unike skranken avviser at en sak inngår i en endringsordre nummer to, også når versjonen stemmer (EO-U49 punkt 7)', async () => {
       const [eo1, eo2, koe] = [await nySak(), await nySak(), await nySak()];
       await handling(eo1, 2, [{ sakId: koe, forventet: 2 }]);
       const feil = await handling(eo2, 2, [{ sakId: koe, forventet: 3 }]).catch((e: unknown) => e);

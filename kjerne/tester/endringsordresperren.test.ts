@@ -1,8 +1,8 @@
 /**
  * KOE-saken som inngår i en endringsordre byggherren har sendt i en EO-sak (#2999, del 1a).
  * Kjernen leser henvisningsraden fra EO-saken (#2998) og lukker saken: krav, svar, aksept og
- * trekk avvises, og innlegg og dokumentasjon tas imot (EO-U39 punkt 9 og 12). Sperren leser
- * henvisningen, ikke merket (beslutningsdelen i EO-U39, EO-U13). Kravene teller ikke i
+ * trekk avvises, og innlegg og dokumentasjon tas imot (EO-U49 punkt 9 og 12). Sperren leser
+ * henvisningen, ikke merket (beslutningsdelen i EO-U49, EO-U13). Kravene teller ikke i
  * nøkkeltallene (MM-U38). Forlengelsene fra endringsordren (EO-U41) kommer med postene i del 2.
  */
 
@@ -101,7 +101,7 @@ const handlingene = (s: Sak): [string, 'TE' | 'BH', Data][] => {
   ];
 };
 
-describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, #2999)', () => {
+describe('KOE-saken som inngår i en sendt endringsordre (EO-U49 punkt 9 og 12, #2999)', () => {
   it('leser henvisningsraden: saken er forstått, inngår i endringsordren og er lukket', () => {
     const s = besvartSak();
     const rad = inngaarIEndringsordre(s);
@@ -113,7 +113,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
       henvisning: rad.event_id,
     });
     expect(sporetErLukket(u)).toBe(true);
-    // EO-U39 punkt 9: det er byggherrens endringsordre som lukker, ikke totalentreprenøren.
+    // EO-U49 punkt 9: det er byggherrens endringsordre som lukker, ikke totalentreprenøren.
     expect(avsluttetAvTe(u)).toBe(false);
   });
 
@@ -133,14 +133,14 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
     expect(kravetStaar(s.u(), 'frist')).toBe(false);
   });
 
-  it('EO-U39 punkt 7 og 8: saken kan ikke tas med i en ny endringsordre, og forholdet venter ikke lenger på svar', () => {
+  it('EO-U49 punkt 7 og 8: saken kan ikke tas med i en ny endringsordre, og forholdet venter ikke lenger på svar', () => {
     const s = besvartSak();
     inngaarIEndringsordre(s);
     expect(kanInngaaIEo(s.u())).toBe(false);
     expect(venterPaaSvar(s.u(), 'forhold')).toBe(false);
   });
 
-  it('EO-U39 punkt 12: krav, svar, aksept og trekk avvises med INNGAAR_I_ENDRINGSORDRE', () => {
+  it('EO-U49 punkt 12: krav, svar, aksept og trekk avvises med INNGAAR_I_ENDRINGSORDRE', () => {
     const s = besvartSak();
     const handlinger = handlingene(s);
     for (const [hva, part, kommando] of handlinger)
@@ -153,7 +153,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
       expect(s.avvisning(part, kommando)?.regel, hva).toBe('INNGAAR_I_ENDRINGSORDRE');
   });
 
-  it('EO-U39 punkt 12: innlegg fra begge parter og registrering som dokumentasjon tas imot etter endringsordren', () => {
+  it('EO-U49 punkt 12: innlegg fra begge parter og registrering som dokumentasjon tas imot etter endringsordren', () => {
     const s = besvartSak();
     const brev = s.journal.at(-1)!.event_id;
     inngaarIEndringsordre(s);
@@ -169,7 +169,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
     expect(sporetErLukket(s.u())).toBe(true);
   });
 
-  it('EO-U39 punkt 12: en aksept lagt til etter endringsordren står uten virkning, og saken er forstått (MM-U43 punkt 9)', () => {
+  it('EO-U49 punkt 12: en aksept lagt til etter endringsordren står uten virkning, og saken er forstått (MM-U43 punkt 9)', () => {
     const s = besvartSak();
     const svaret = s.u().spor.vederlag.gjeldendeSvar!.id;
     const aksept = () => ({
@@ -185,7 +185,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
     expect(u.forstaatt).toBe(true);
     expect(u.spor.vederlag.enighet).toBeNull();
     expect(u.utenVirkning.map((x) => x.grunn)).toEqual([
-      'aksept etter at saken inngår i en endringsordre byggherren har sendt (EO-U39 punkt 12)',
+      'aksept etter at saken inngår i en endringsordre byggherren har sendt (EO-U49 punkt 12)',
     ]);
   });
 
@@ -202,7 +202,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
     expect(s.u().spor.vederlag.enighet).not.toBeNull();
   });
 
-  it('EO-U39 punkt 7: en andre henvisning til en endringsordre gjør saken ikke forstått (MM-U2)', () => {
+  it('EO-U49 punkt 7: en andre henvisning til en endringsordre gjør saken ikke forstått (MM-U2)', () => {
     const s = besvartSak();
     inngaarIEndringsordre(s);
     const andre = inngaarIEndringsordre(s, ANNEN_EO_SAK);
@@ -214,7 +214,7 @@ describe('KOE-saken som inngår i en sendt endringsordre (EO-U39 punkt 9 og 12, 
     });
   });
 
-  it('EO-U39 punkt 10: godkjenningen av grunnlaget som er en endringsordre etter punkt 32.3 første ledd a, lukker ikke saken', () => {
+  it('EO-U49 punkt 10: godkjenningen av grunnlaget som er en endringsordre etter punkt 32.3 første ledd a, lukker ikke saken', () => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [utregnet(s, 'forhold', GODKJENT)] });
     const u = s.u();
