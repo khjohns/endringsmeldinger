@@ -1,0 +1,105 @@
+# Utrullingen til Azure fra GitHub (#2683). Startes bare for hånd av
+# oppdragsgiver (arbeidsvalget 17.12 i #2683), aldri ved push, merge eller PR, og
+# kjører de samme stegene som `azd provision` lokalt: hooken i infra/utrulling.sh
+# migrerer basen og bygger bildene før Bicep endrer taggen. Oppsettet i Azure og
+# GitHub står i infra/README.md.
+
+name: Utrulling til Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      miljo:
+        description: GitHub-miljøet og azd-miljøet det rulles ut til
+        type: choice
+        options:
+          - test
+        default: test
+
+permissions: {}
+
+concurrency:
+  group: utrulling-${{ inputs.miljo }}
+  cancel-in-progress: false
+
+jobs:
+  utrulling:
+    name: Migrering og utrulling (${{ inputs.miljo }})
+    # En fork har ikke miljøet eller den fødererte legitimasjonen, og bare main rulles ut.
+    if: github.repository == 'khjohns/endringsmeldinger' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.miljo }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      # Migreringen kjører server/migrer.ts med mssql og @azure/identity.
+      - run: npm ci --ignore-scripts
+
+      # OIDC: GitHub utsteder et token for miljøet, og Azure veksler det mot et token
+      # for appregistreringen. Ingen hemmelighet er lagret i GitHub.
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: Azure/setup-azd@v2
+
+      # azd bruker innloggingen til az. Migreringen logger inn med
+      # DefaultAzureCredential, som også finner den.
+      - name: Opprett azd-miljøet fra variablene i GitHub-miljøet
+        env:
+          AZD_MILJO: ${{ inputs.miljo }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'norwayeast' }}
+          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
+          SQL_ADMIN_GRUPPE: ${{ vars.SQL_ADMIN_GRUPPE }}
+          SQL_ADMIN_GRUPPE_ID: ${{ vars.SQL_ADMIN_GRUPPE_ID }}
+          SQL_SKU: ${{ vars.SQL_SKU }}
+          SQL_LOCATION: ${{ vars.SQL_LOCATION }}
+          MIN_REPLICAS: ${{ vars.MIN_REPLICAS }}
+          MAX_REPLICAS: ${{ vars.MAX_REPLICAS }}
+          OFFENTLIG_ADRESSE: ${{ vars.OFFENTLIG_ADRESSE }}
+          CATENDA_CLIENT_ID: ${{ vars.CATENDA_CLIENT_ID }}
+          CATENDA_NETTADRESSE: ${{ vars.CATENDA_NETTADRESSE }}
+          ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
+          ENTRA_AUTHORITY: ${{ vars.ENTRA_AUTHORITY }}
+          HR_TENANT_ID: ${{ vars.HR_TENANT_ID }}
+          EIER: ${{ vars.EIER }}
+        run: |
+          set -eu
+          # Uten disse ville provisjoneringen fjerne grunnoppsettet eller innloggingen.
+          for navn in AZURE_RESOURCE_GROUP SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID CATENDA_CLIENT_ID; do
+            if [ -z "$(printenv "$navn" || true)" ]; then
+              echo "::error::Variabelen $navn mangler i GitHub-miljøet $AZD_MILJO (infra/README.md)."
+              exit 1
+            fi
+          done
+          azd config set auth.useAzCliAuth true
+          azd env new "$AZD_MILJO" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
+          # En tom variabel settes ikke, så standardverdien i main.parameters.json gjelder.
+          for navn in AZURE_RESOURCE_GROUP SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID SQL_SKU \
+            SQL_LOCATION MIN_REPLICAS MAX_REPLICAS OFFENTLIG_ADRESSE CATENDA_CLIENT_ID \
+            CATENDA_NETTADRESSE ENTRA_CLIENT_ID ENTRA_AUTHORITY HR_TENANT_ID EIER; do
+            verdi="$(printenv "$navn" || true)"
+            if [ -n "$verdi" ]; then
+              azd env set "$navn" "$verdi"
+            fi
+          done
+          # Henter utdataene fra forrige provisjonering: registeret og SQL-serveren
+          # som hooken trenger.
+          azd env refresh --no-prompt
+          azd env set BILDETAG "$GITHUB_SHA"
+
+      - name: Provisjoner med migrering og bygging i hooken
+        run: azd provision --no-prompt

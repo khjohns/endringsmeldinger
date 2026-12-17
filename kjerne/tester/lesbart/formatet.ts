@@ -33,7 +33,7 @@ export const FORMATET: Lesbar[] = [
     'format/format.ts',
     'rad',
     'FORMAT_MED_BREVOPPBYGNING FORMAT_MED_BREVHODE FORMAT_MED_RAMMETEKST',
-    ['format/leser.ts', 'kommandoer/skriving.ts:skriv'],
+    ['format/leser.ts', 'kommandoer/skriving.ts:frysBrevdelene'],
   ],
   // LV-U103: opplysningene om avsenderen fryses med hodet fra format 4.
   [
