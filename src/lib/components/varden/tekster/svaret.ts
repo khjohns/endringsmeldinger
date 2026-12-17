@@ -14,7 +14,7 @@ import type {
 } from '#kjerne/typer.ts';
 import type { Regel } from '../kommandoer';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref, brevrefStor, metodenavn } from './felles';
+import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
 import { dato, kl, haerdet } from './format';
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
@@ -127,9 +127,9 @@ export const SKJEMA = haerdet({
   kravposten: 'kravposten',
   delerKnapp: 'Deler',
   // Svaret på oppgjørsformen, for fast sum og for en beregningsregel (#1756, prototype v3 `#svar`).
-  godkjenner: (m: Oppgjoersform) => `${m === 'tilbud' ? 'Godkjenner' : 'Godtar'} ${metodenavn(m)}`,
-  menerForm: (m: Regel) => `Mener ${metodenavn(m)}`,
-  godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${metodenavn(m)}`,
+  godkjenner: (m: Oppgjoersform) => `${m === 'tilbud' ? 'Godkjenner' : 'Godtar'} ${formnavn(m)}`,
+  menerForm: (m: Regel) => `Mener ${formnavn(m)}`,
+  godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${formnavn(m)}`,
   kreverTilbudKort: 'krever spesifisert tilbud',
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
