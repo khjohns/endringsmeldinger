@@ -240,7 +240,7 @@
   .skjemafot {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--spacing-3) var(--spacing-4);
     padding: var(--spacing-6) 0 var(--spacing-4);
   }

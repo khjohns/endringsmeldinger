@@ -46,8 +46,14 @@
     justify-content: flex-end;
     padding: var(--spacing-2) var(--spacing-5);
   }
+  /* Brytes stempelet under stegene, står det med samme luft under som stegene har over. */
   .stempel {
-    padding-inline: var(--spacing-5);
+    padding: 0 var(--spacing-5) var(--spacing-3);
+  }
+  @media (min-width: 641px) {
+    .stempel {
+      padding-bottom: 0;
+    }
   }
   .uten-stegene .stempel {
     padding: 0;
