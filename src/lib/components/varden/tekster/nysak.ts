@@ -50,9 +50,7 @@ export const NYSAK = haerdet({
   varslerEtter322: 'Brevet varsler etter punkt 32.2',
   linjeVedlegg: 'Vedlegg',
   ingenVedlegg: 'Ingen vedlegg',
-  sendesTil: 'Saken opprettes og brevet sendes til byggherren når du sender.',
   seBrevet: 'Se brevet før sending',
-  avbryt: 'Avbryt',
   forkastTittel: 'Forkaste den nye saken?',
   forkastTekst:
     'Saken opprettes ikke, og brevet sendes ikke. Det du har skrevet, slettes. Det kan ikke gjøres om.',
@@ -83,7 +81,6 @@ export const NYSAK = haerdet({
   /** Den første påberopelsen i en sak som finnes, som en sak fra en topic (#2680). */
   iSaken: {
     tittel: 'Påberopelse av forholdet',
-    sendesTil: 'Brevet sendes til byggherren når du sender.',
     forkastTittel: 'Forkaste påberopelsen?',
     forkastTekst: 'Brevet sendes ikke. Det du har skrevet, slettes. Det kan ikke gjøres om.',
     virkning: 'Forholdet står fast når brevet sendes.',
