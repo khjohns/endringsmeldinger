@@ -156,3 +156,10 @@ def test_etter_bygger_uten_aa_migrere(repo):
     assert svar.returncode == 0, svar.stderr
     assert _migreringer(kall) == []
     assert len(_bygg(kall)) == 2
+
+
+def test_forhaandsvisning_hopper_over_migreringen_og_byggingen(repo):
+    sti, sha = repo
+    svar, kall = _kjor(sti, "foer", BILDETAG=sha, FORHAANDSVISNING="1")
+    assert svar.returncode == 0, svar.stderr
+    assert kall == []

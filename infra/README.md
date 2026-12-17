@@ -89,7 +89,10 @@ gjør tre ting i denne rekkefølgen, og stopper utrullingen når ett av dem feil
 Deretter ruller Bicep ut en ny revisjon av Container App-en. Basen migreres altså før den
 nye koden tar over, og migrasjonene må tåle at den gamle revisjonen kjører en stund.
 `azd deploy` brukes ikke, fordi bildene og taggen står i `main.bicep`.
-`azd provision --preview` viser hva som endres, og kjører også hooken.
+`azd provision --preview` viser hva som endres. Kjør den med `FORHAANDSVISNING=1`
+(`FORHAANDSVISNING=1 azd provision --preview`, i PowerShell `$env:FORHAANDSVISNING = '1'`
+først og fjernet etterpå), så hooken hopper over migreringen hvis azd kjører den også ved
+forhåndsvisning. Sett den aldri med `azd env set`.
 
 Maskinen som migrerer, må nå Azure SQL. Brannmurregelen `TillatAzureTjenester`
 (`tillatAzureTjenester`) slipper inn trafikk fra Azure, også GitHub-kjørerne. Lokalt trengs

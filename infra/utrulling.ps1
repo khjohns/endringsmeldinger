@@ -22,6 +22,11 @@ if ($tag -eq 'start') {
   exit 0
 }
 
+if ($env:FORHAANDSVISNING -eq '1') {
+  Write-Host 'FORHAANDSVISNING=1. Hopper over migreringen og byggingen, så forhåndsvisningen ikke endrer basen.'
+  exit 0
+}
+
 if (-not $register) {
   Write-Error 'Registeret finnes ikke i azd-miljøet. Kjør først med BILDETAG=start, eller hent utdataene med «azd env refresh».'
   exit 1

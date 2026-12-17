@@ -11,6 +11,8 @@
 # Tilkoblingsstrengen til migreringen er KOE_MIGRERING_TILKOBLING når den er satt,
 # ellers lages den av SQL_SERVER_FQDN og SQL_DATABASE fra utdataene, med Entra-
 # innlogging som identiteten som kjører. Den skrives ikke ut.
+#
+# FORHAANDSVISNING=1 hopper over begge fasene, for `azd provision --preview`.
 set -eu
 
 fase="${1:?foer eller etter}"
@@ -32,6 +34,11 @@ fi
 
 if [ "$tag" = start ]; then
   echo "BILDETAG=start (førstegangsoppsett). Sett BILDETAG til en commit-SHA når hemmelighetene er lagt i Key Vault."
+  exit 0
+fi
+
+if [ "${FORHAANDSVISNING:-}" = 1 ]; then
+  echo "FORHAANDSVISNING=1. Hopper over migreringen og byggingen, så forhåndsvisningen ikke endrer basen."
   exit 0
 fi
 
