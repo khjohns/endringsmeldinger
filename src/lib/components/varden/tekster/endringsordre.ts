@@ -54,10 +54,10 @@ export const ENDRINGSORDREN = haerdet({
   /** U-29 i BF-06: byggherren bekrefter brevet og sakene som lukkes. */
   kontrollert: 'Jeg har kontrollert brevet og sakene som lukkes',
   tilbakeTil: 'skjemaet',
-  /** EO-U39 punkt 8 og 12: sakene endringsordren omfatter, lukkes når den er sendt. */
+  /** EO-U49 punkt 8 og 12: sakene endringsordren omfatter, lukkes når den er sendt. */
   lukkes: (sakene: string[]) =>
     `${oppramset(sakene)} lukkes. Krav, svar og trekk i ${sakene.length > 1 ? 'dem' : 'den'} avvises etter det.`,
-  /** U-28 i BF-06 og EO-U39 punkt 9: kravet står uten svar, og saken lukkes likevel. */
+  /** U-28 i BF-06 og EO-U49 punkt 9: kravet står uten svar, og saken lukkes likevel. */
   ubesvartKrav: (sak: string, krav: string[]) =>
     `Endringsordren svarer ikke på kravet om ${oppramset(krav)} i ${sak}. Saken lukkes likevel.`,
   sendes: 'Endringsordren sendes til totalentreprenøren og står i en ny sak. Ingen saker lukkes.',

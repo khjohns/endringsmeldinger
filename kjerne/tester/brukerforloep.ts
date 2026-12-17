@@ -49,7 +49,7 @@ export type Kontrollpunkt = {
   id: string;
   etter: number;
   beskrivelse: string;
-  /** Koden til endringsordren som omfatter demosaken (EO-U39 punkt 68). */
+  /** Koden til endringsordren som omfatter demosaken (EO-U49 punkt 68). */
   endringsordre?: string;
   /** Siden demoruta åpner kontrollpunktet som. */
   part?: Part;

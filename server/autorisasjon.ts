@@ -162,7 +162,7 @@ export interface Prosjekttilgang {
 
 const ENKELTREFERANSER = new Set(['sak_id', 'sakId', 'koe_sak_id', 'relatert_sak_id']);
 const FLERREFERANSER = new Set([
-  // EO-U39 punkt 5: KOE-sakene endringsordren omfatter (`utstede_endringsordre`).
+  // EO-U49 punkt 5: KOE-sakene endringsordren omfatter (`utstede_endringsordre`).
   'omfatter',
   'koe_sak_ids',
   'avslatte_sak_ids',

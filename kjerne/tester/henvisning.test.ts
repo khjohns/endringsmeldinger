@@ -77,7 +77,7 @@ describe('henvisningsraden i kjernen (#2998)', () => {
     expect(utledJournal(medPaaberopelse().journal, KJERNE).forstaatt).toBe(true);
   });
 
-  it('leses av KOE-saken, som er forstått og inngår i endringsordren (EO-U39 punkt 12, #2999)', () => {
+  it('leses av KOE-saken, som er forstått og inngår i endringsordren (EO-U49 punkt 12, #2999)', () => {
     const { journal } = medPaaberopelse();
     const rad = radFor(journal);
     const u = utledJournal([...journal, rad], KJERNE);

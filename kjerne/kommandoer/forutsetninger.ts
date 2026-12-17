@@ -122,7 +122,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenP
           : u.spor.vederlag.krav.some((k) => k.id === h.gjelder)
             ? hindrerSvaretBarePaaVarselet
             : hindrerSvaretPaaVarselet;
-      // HF-U35 punkt 9 og EO-U39 punkt 12, som for svaret på kravet.
+      // HF-U35 punkt 9 og EO-U49 punkt 12, som for svaret på kravet.
       return lukket(u) ?? hindrer(p, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
     }
     case 'svare_paa_foresporsel': {
@@ -157,7 +157,7 @@ const INNGAAR_I_ENDRINGSORDRE =
 
 /**
  * Avvisningen i en lukket sak: TEs aksept av et svar som avslår forholdet (HF-U35 punkt 9, HF-U37),
- * eller en sendt endringsordre som omfatter saken (EO-U39 punkt 12; sperren leser henvisningsraden,
+ * eller en sendt endringsordre som omfatter saken (EO-U49 punkt 12; sperren leser henvisningsraden,
  * ikke merket, etter beslutningsdelen).
  */
 function lukket(u: Utledning): Avvisning | null {
@@ -191,7 +191,7 @@ export interface Foresporselsforutsetninger {
   /**
    * Det som hindrer TEs begrunnelse på forespørselen `f`. `avslaget` er avvisningen når saken er
    * lukket: TE har godtatt avslaget på grunnlaget (GR-U27), eller saken inngår i en sendt
-   * endringsordre (EO-U39 punkt 12).
+   * endringsordre (EO-U49 punkt 12).
    */
   svare(u: Utledning, f: ForesporselOgSvar, avslaget: Avvisning | null): Avvisning | null;
 }
@@ -225,7 +225,7 @@ export function forutsetninger(
   p: SakenPaaDagen
 ): Avvisning | null {
   const { saken: u, dag: sendt } = p;
-  // EO-U39 punkt 1: handlingene i en KOE-sak gjøres ikke i en EO-sak. Innleggene og
+  // EO-U49 punkt 1: handlingene i en KOE-sak gjøres ikke i en EO-sak. Innleggene og
   // dokumentasjonen i EO-saken kommer i en senere del av #2999.
   if (u.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE))
     return avvis('FEIL_SAKSTYPE', 'Saken er en endringsordre, og handlingen hører til en KOE-sak.');

@@ -262,7 +262,7 @@ export interface Utledning {
    */
   forholdAvvist: boolean;
   /**
-   * EO-U39 punkt 9 og 12: saken inngår i en endringsordre byggherren har sendt i en EO-sak, etter
+   * EO-U49 punkt 9 og 12: saken inngår i en endringsordre byggherren har sendt i en EO-sak, etter
    * henvisningsraden i saken (#2998). Saken er lukket. Merket i visningen leses av denne, og ingen
    * regel leser merket (EO-U13).
    */

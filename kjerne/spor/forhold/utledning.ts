@@ -231,7 +231,7 @@ export const forholdetErAvvistVedEnighet = (u: Utledning): boolean =>
  * etter HF-U35 punkt 9, fordi TE har godtatt et svar som avslår forholdet (HF-U37), eller
  * har trukket forholdet. En godtatt preklusjon hindrer ikke (HF-U35 punkt 10).
  * Et frafall etter § 32.3 c hindrer ikke (GR-U28). En sak som alt inngår i en sendt
- * endringsordre, kan ikke tas med (EO-U39 punkt 7 og 8).
+ * endringsordre, kan ikke tas med (EO-U49 punkt 7 og 8).
  */
 export function kanInngaaIEo(u: Utledning): boolean {
   return (
@@ -243,7 +243,7 @@ export function kanInngaaIEo(u: Utledning): boolean {
 }
 
 /**
- * EO-U39 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da
+ * EO-U49 punkt 19: forholdet i saken er ikke besvart, eller det gjeldende svaret avslår det. Da
  * sier endringsordren uttrykkelig at byggherren er enig i forholdet. Et frafall er et svar, også
  * mens en ny versjon av påberopelsen venter på svar (GR-U41 punkt 3, svar A 16.12 i #2999).
  */
@@ -254,7 +254,7 @@ export function forholdetErIkkeBesvartEllerAvslaatt(u: Utledning): boolean {
 }
 
 /**
- * EO-U39 punkt 19, EO-U22: forholdet totalentreprenøren påberoper, er en endring. En sak om svikt
+ * EO-U49 punkt 19, EO-U22: forholdet totalentreprenøren påberoper, er en endring. En sak om svikt
  * eller et annet forhold som ikke er en endring, får den faste teksten i EO-U22, som nevner
  * sporene endringsordren har poster for (OV-U127 punkt 4).
  */

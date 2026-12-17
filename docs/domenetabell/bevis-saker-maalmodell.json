@@ -1897,7 +1897,7 @@
       "id": "F-EO-27",
       "rader": ["EO-27", "EO-28"],
       "start": "godkjent_forhold",
-      "forslag": "EO-U39 punkt 9 og 12: KOE-saken er lukket når en sendt endringsordre i en EO-sak omfatter den (#2999)",
+      "forslag": "EO-U49 punkt 9 og 12: KOE-saken er lukket når en sendt endringsordre i en EO-sak omfatter den (#2999)",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {"handling": "krav", "spor": "vederlag", "belop": 100000, "navn": "K-v1"},
@@ -1910,7 +1910,7 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["EO-U39"],
+          "kilde": ["EO-U49"],
           "forventet": {
             "inngaar_i_endringsordre": false,
             "kan_inngaa_i_eo": true
@@ -1919,7 +1919,7 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["EO-U39"],
+          "kilde": ["EO-U49"],
           "prov": {"handling": "utstedelse"},
           "forventet": {
             "avvist": false
@@ -1928,7 +1928,7 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["EO-U39"],
+          "kilde": ["EO-U49"],
           "prov": {"handling": "utstedelse"},
           "forventet": {
             "avvist": true,
@@ -1947,7 +1947,7 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["EO-U39"],
+          "kilde": ["EO-U49"],
           "forventet": {
             "avvist": false,
             "forstaatt": true,
@@ -1960,7 +1960,7 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["EO-U39"],
+          "kilde": ["EO-U49"],
           "prov": {"handling": "trekk", "spor": "vederlag"},
           "forventet": {
             "avvist": true,
@@ -1970,7 +1970,7 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["EO-U39"],
+          "kilde": ["EO-U49"],
           "prov": {"handling": "krav", "spor": "vederlag", "belop": 90000},
           "forventet": {
             "avvist": true,
@@ -1980,7 +1980,7 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["EO-U39"],
+          "kilde": ["EO-U49"],
           "prov": {"handling": "aksept", "spor": "frist"},
           "forventet": {
             "avvist": true,
@@ -1990,7 +1990,7 @@
         {
           "etter": 5,
           "rolle": "mal",
-          "kilde": ["EO-U39", "MM-U47"],
+          "kilde": ["EO-U49", "MM-U47"],
           "forventet": {
             "avvist": false,
             "forstaatt": true,

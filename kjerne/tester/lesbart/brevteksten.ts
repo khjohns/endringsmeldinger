@@ -1099,7 +1099,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'art utsagn',
     ['spor/vederlag/tekst.ts:annetVarsel'],
   ],
-  // EO-U39 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
+  // EO-U49 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
   ['Utsagn', 'utsagn', 'beskrivelse konsekvenser', ['frosset/brevtekst.ts:endringsordretekst']],
   [
     'Konsekvenser',

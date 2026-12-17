@@ -12,7 +12,7 @@ export type Part = 'TE' | 'BH';
 
 /** Sakstypen for en KOE-sak (KT-U12, arbeidsvalget 15.12 i #2996). */
 export const KRAV_OM_ENDRINGSORDRE = 'krav_om_endringsordre' as const;
-/** Sakstypen for en EO-sak, der byggherren utsteder endringsordren (EO-U39 punkt 1). */
+/** Sakstypen for en EO-sak, der byggherren utsteder endringsordren (EO-U49 punkt 1). */
 export const ENDRINGSORDRE = 'endringsordre' as const;
 /** Sakstypene kjernen har regler for, hver med sin modul i `sakstyper/register.ts` (#2997). */
 export const SAKSTYPENE = [KRAV_OM_ENDRINGSORDRE, ENDRINGSORDRE] as const;
@@ -21,7 +21,7 @@ export type Sakstype = (typeof SAKSTYPENE)[number];
 /**
  * Artene av relasjon en henvisningsrad kan ha (#2998). Arten leses fra saken raden står i, mot
  * saken handlingen ble gjort i: `inngaar_i_endringsordre` er at saken inngår i endringsordren i
- * den andre saken (EO-U39 punkt 6 og 7). Basen har samme liste i `koe.relasjonsart`.
+ * den andre saken (EO-U49 punkt 6 og 7). Basen har samme liste i `koe.relasjonsart`.
  */
 export const RELASJONSARTER = ['inngaar_i_endringsordre'] as const;
 export type Relasjonsart = (typeof RELASJONSARTER)[number];
@@ -312,7 +312,7 @@ export type Utsagn =
    */
   | ({ id: string; art: 'henvisning_til_svar'; gjelder: string } & Dokumentet)
   /**
-   * Endringsordren etter punkt 31.3 i en EO-sak (EO-U39 punkt 1, 5 og 20). `omfatter` er KOE-sakene
+   * Endringsordren etter punkt 31.3 i en EO-sak (EO-U49 punkt 1, 5 og 20). `omfatter` er KOE-sakene
    * den omfatter, som `sak_id`-er, og `beskrivelse` er byggherrens pålegg. Bare i en EO-sak.
    */
   | {

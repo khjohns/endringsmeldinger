@@ -2,7 +2,7 @@
  * Totalentreprenørens retting av datoen for et varsel eller et krav sendt utenfor løsningen og lagt
  * til som korrespondanse (BF-50, #1309 punkt 8 og 18). Kildene er punkt 8 og 18–24 i samlevedtaket
  * for retting av sendt brev (MM-U59), MM-U63 (rettingen gjelder straks, også til en
- * tidligere dato), VS-U58, VS-U86 og EO-U39 punkt 68. Avvisningene når
+ * tidligere dato), VS-U58, VS-U86 og EO-U49 punkt 68. Avvisningene når
  * datoen er etter brevets dato, og når kravdatoen er før datoen i påberopelsen, er arbeidsvalgene i
  * D-7 i BF-50. Brevet med rettingen er U-3 og D-9 i BF-50, og varselsetningen i kravet LV-U83,
  * endret av MM-U63.
@@ -389,7 +389,7 @@ describe('avvisningene (D-7 i BF-50)', () => {
   });
 });
 
-describe('lukket sak (MM-U59 punkt 24, EO-U39 punkt 68, D-8 i BF-50)', () => {
+describe('lukket sak (MM-U59 punkt 24, EO-U49 punkt 68, D-8 i BF-50)', () => {
   it('variant E: rettingen godtas i en sak lukket etter GR-U27', () => {
     const s = sakMedKrav();
     const u = s.u();

@@ -11071,7 +11071,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2998a',
     feilklasse:
-      'utledningen hopper over en henvisning fra en annen sak, så KOE-saken leses uten virkningen (EO-U39 punkt 12, #2998)',
+      'utledningen hopper over en henvisning fra en annen sak, så KOE-saken leses uten virkningen (EO-U49 punkt 12, #2998)',
     fil: 'kjerne/utledning/utled.ts',
     endringer: [
       [
@@ -11091,7 +11091,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999a',
     feilklasse:
-      'sperren i KOE-saken leser ikke at saken inngår i en sendt endringsordre, så krav, svar, aksept og trekk tas imot (EO-U39 punkt 12, #2999)',
+      'sperren i KOE-saken leser ikke at saken inngår i en sendt endringsordre, så krav, svar, aksept og trekk tas imot (EO-U49 punkt 12, #2999)',
     fil: 'kjerne/kommandoer/forutsetninger.ts',
     endringer: [
       [
@@ -11100,14 +11100,14 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: [
-      'EO-U39 punkt 12: krav, svar, aksept og trekk avvises med INNGAAR_I_ENDRINGSORDRE',
+      'EO-U49 punkt 12: krav, svar, aksept og trekk avvises med INNGAAR_I_ENDRINGSORDRE',
       'F-EO-27',
     ],
   },
   {
     id: 'F2999b',
     feilklasse:
-      'lukkingen regner bare godtatt avslag, så forholdet venter på svar i en sak som inngår i en sendt endringsordre (EO-U39 punkt 9, #2999)',
+      'lukkingen regner bare godtatt avslag, så forholdet venter på svar i en sak som inngår i en sendt endringsordre (EO-U49 punkt 9, #2999)',
     fil: 'kjerne/utledning/predikater.ts',
     endringer: [
       ['  u.forholdAvvist || u.inngaarIEndringsordre !== null;', '  u.forholdAvvist || false;'],
@@ -11117,7 +11117,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999c',
     feilklasse:
-      'en sak som alt inngår i en sendt endringsordre, kan tas med i en ny (EO-U39 punkt 7 og 8, #2999)',
+      'en sak som alt inngår i en sendt endringsordre, kan tas med i en ny (EO-U49 punkt 7 og 8, #2999)',
     fil: 'kjerne/spor/forhold/utledning.ts',
     endringer: [['    u.inngaarIEndringsordre === null\n', '    true\n']],
     mal: ['saken kan ikke tas med i en ny endringsordre', 'F-EO-27'],
@@ -11125,7 +11125,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999d',
     feilklasse:
-      'en andre henvisning til en endringsordre gir ingen begrensning, så saken inngår i to (EO-U39 punkt 7, MM-U2, #2999)',
+      'en andre henvisning til en endringsordre gir ingen begrensning, så saken inngår i to (EO-U49 punkt 7, MM-U2, #2999)',
     fil: 'kjerne/utledning/utled.ts',
     endringer: [['      else if (inngaarIEndringsordre)\n', '      else if (false)\n']],
     mal: ['en andre henvisning til en endringsordre gjør saken ikke forstått'],
@@ -11146,7 +11146,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999f',
     feilklasse:
-      'en aksept lagt til etter endringsordren får virkning i den lukkede saken (EO-U39 punkt 12, MM-U43 punkt 9, #2999)',
+      'en aksept lagt til etter endringsordren får virkning i den lukkede saken (EO-U49 punkt 12, MM-U43 punkt 9, #2999)',
     fil: 'kjerne/utledning/registreringen.ts',
     endringer: [['    : u.inngaarIEndringsordre\n', '    : false && u.inngaarIEndringsordre\n']],
     mal: ['en aksept lagt til etter endringsordren står uten virkning'],
@@ -11154,7 +11154,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999g',
     feilklasse:
-      'en endringsordre kan omfatte en KOE-sak som alt inngår i en sendt endringsordre (EO-U39 punkt 7 og 8, #2999)',
+      'en endringsordre kan omfatte en KOE-sak som alt inngår i en sendt endringsordre (EO-U49 punkt 7 og 8, #2999)',
     fil: 'kjerne/kommandoer/endringsordre.ts',
     // Kontrollen etter `kanInngaaIEo` ville stoppet saken med en vanlig feil, så den fjernes også.
     endringer: [
@@ -11162,13 +11162,13 @@ const MUTASJONER: Mutasjon[] = [
       ['  if (!kanInngaaIEo(u)) throw', '  if (false && !kanInngaaIEo(u)) throw'],
     ],
     mal: [
-      'EO-U39 punkt 7 og 8: en sak som alt inngår i en endringsordre, avvises og nevner den',
+      'EO-U49 punkt 7 og 8: en sak som alt inngår i en endringsordre, avvises og nevner den',
       'F-EO-27',
     ],
   },
   {
     id: 'F2999h',
-    feilklasse: 'handlingene i en KOE-sak godtas i en EO-sak (EO-U39 punkt 1, #2999)',
+    feilklasse: 'handlingene i en KOE-sak godtas i en EO-sak (EO-U49 punkt 1, #2999)',
     fil: 'kjerne/kommandoer/forutsetninger.ts',
     endringer: [
       [

@@ -1,6 +1,6 @@
 /**
  * Byggherrens utstedelse av en endringsordre i en EO-sak (#2999, del 1b): saken, brevet og
- * sakene endringsordren omfatter (EO-U39 punkt 1, 5–8, 19 og 20), og at kjernen forstår EO-saken
+ * sakene endringsordren omfatter (EO-U49 punkt 1, 5–8, 19 og 20), og at kjernen forstår EO-saken
  * og avviser handlingene i en KOE-sak der. Lukkingen av KOE-saken står i
  * `endringsordresperren.test.ts`, og skrivingen mot SQL Server i `server/tester/`.
  */
@@ -77,7 +77,7 @@ function paaberopt(innhold: Data = {}, sakskode?: Sakskode): Sak {
   return s;
 }
 
-describe('EO-U39 punkt 1, 5 og 20: byggherren utsteder endringsordren i en ny EO-sak', () => {
+describe('EO-U49 punkt 1, 5 og 20: byggherren utsteder endringsordren i en ny EO-sak', () => {
   it('gir sak_opprettet med sakstypen endringsordre og brevet med koden EO og nummer 1', () => {
     const koe = paaberopt();
     const omfattet = lest(['koe-17', koe, { kode: 'koe', loepenummer: 17 }]);
@@ -168,7 +168,7 @@ describe('EO-U39 punkt 1, 5 og 20: byggherren utsteder endringsordren i en ny EO
 });
 
 describe('A2 og A5: det som hindrer utstedelsen', () => {
-  it('EO-U39 punkt 1: totalentreprenøren kan ikke utstede en endringsordre', () => {
+  it('EO-U49 punkt 1: totalentreprenøren kan ikke utstede en endringsordre', () => {
     const u = utstedelse(kommando([]), kontekst('TE'), new Map(), KJERNE, { sendes: false });
     expect(u).toMatchObject({ godtatt: false, avvisning: { regel: 'FEIL_PART' } });
   });
@@ -185,7 +185,7 @@ describe('A2 og A5: det som hindrer utstedelsen', () => {
     ).toMatchObject({ godtatt: false, feil: 'UGYLDIG_FORM' });
   });
 
-  it('EO-U39 punkt 7 og 8: en sak som alt inngår i en endringsordre, avvises og nevner den', () => {
+  it('EO-U49 punkt 7 og 8: en sak som alt inngår i en endringsordre, avvises og nevner den', () => {
     const koe = paaberopt();
     koe.journal.push(
       henvisningsrad(
@@ -216,7 +216,7 @@ describe('A2 og A5: det som hindrer utstedelsen', () => {
     });
   });
 
-  it('EO-U39 punkt 8, GR-U27: en sak der totalentreprenøren har trukket forholdet, avvises', () => {
+  it('EO-U49 punkt 8, GR-U27: en sak der totalentreprenøren har trukket forholdet, avvises', () => {
     const koe = paaberopt();
     koe.send('TE', { type: 'trekk', spor: 'forhold' });
     const omfattet = lest(['koe-17', koe, { kode: 'koe', loepenummer: 17 }]);
@@ -259,7 +259,7 @@ describe('A2 og A5: det som hindrer utstedelsen', () => {
   });
 });
 
-describe('A6, EO-U39 punkt 19: byggherren er enig i forholdet som ikke er besvart eller er avslått', () => {
+describe('A6, EO-U49 punkt 19: byggherren er enig i forholdet som ikke er besvart eller er avslått', () => {
   const enig = (s: Sak) => {
     const omfattet = lest(['koe-17', s, { kode: 'koe', loepenummer: 17 }]);
     const u = utstedelse(sett(kommando(['koe-17']), omfattet), kontekst(), omfattet, KJERNE);
@@ -300,7 +300,7 @@ describe('EO-saken i kjernen', () => {
     return [u.opprettet, u.brev];
   }
 
-  it('avviser handlingene i en KOE-sak i en EO-sak med FEIL_SAKSTYPE (EO-U39 punkt 1)', () => {
+  it('avviser handlingene i en KOE-sak i en EO-sak med FEIL_SAKSTYPE (EO-U49 punkt 1)', () => {
     const journal = eoSak();
     const k = { ...kontekst('TE'), sakskode: EO_3 };
     for (const kommandoen of [

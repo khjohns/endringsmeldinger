@@ -113,7 +113,7 @@ export class SakIdBrukt extends Error {}
 export class LoepenummerTatt extends Error {}
 
 /**
- * Saken inngår alt i en endringsordre (EO-U39 punkt 7). Den unike skranken
+ * Saken inngår alt i en endringsordre (EO-U49 punkt 7). Den unike skranken
  * `sakrelasjon_hoeyst_en_endringsordre` avviste henvisningen (#2998).
  */
 export class InngaarAlleredeIEndringsordre extends Error {}
@@ -815,14 +815,14 @@ export interface Utstedelsesgrunnlag extends Brevgrunnlag {
 }
 
 /**
- * Byggherren utsteder en endringsordre i en ny EO-sak (EO-U39 punkt 1, 5–8 og 20, #2999 del 1):
+ * Byggherren utsteder en endringsordre i en ny EO-sak (EO-U49 punkt 1, 5–8 og 20, #2999 del 1):
  * `sak_opprettet` med ID-en fra klienten, brevet med endringsordren som versjon 2 og en
  * henvisningsrad i hver KOE-sak den omfatter, i én transaksjon. KOE-sakene låses i stigende
  * `sak_id`, og versjonen prøves i hver, som med `berorte` i `skrivHendelse`. En sak utenfor
  * prosjektet finnes ikke (RV-07). `lag` får journalene og basens klokke og avgjør radene før noe
  * skrives; avviser kjernen, rulles transaksjonen tilbake. Kvitteringen gjelder brevet. Inngår en
  * av sakene alt i en endringsordre som ble sendt samtidig, avviser skranken
- * `sakrelasjon_hoeyst_en_endringsordre` henvisningen, og ingenting er skrevet (EO-U39 punkt 7).
+ * `sakrelasjon_hoeyst_en_endringsordre` henvisningen, og ingenting er skrevet (EO-U49 punkt 7).
  *
  * @throws InngaarAlleredeIEndringsordre, Versjonskonflikt, SakFinnesIkke, SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */

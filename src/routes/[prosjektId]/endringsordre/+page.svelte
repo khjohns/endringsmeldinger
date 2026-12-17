@@ -1,6 +1,6 @@
 <!--
   Skjemaet for endringsordren i Varden (BF-06, #3000). Byggherren utsteder endringsordren i en ny
-  EO-sak (EO-U39 punkt 1), og kommer etter sendingen til EO-saken med kvitteringen. «Avbryt» fører
+  EO-sak (EO-U49 punkt 1), og kommer etter sendingen til EO-saken med kvitteringen. «Avbryt» fører
   til sakslisten. Serveren avgjør siden med kontraktsteamet og avviser totalentreprenøren.
 -->
 <script lang="ts">
@@ -21,7 +21,7 @@
   const sakId = crypto.randomUUID();
   const kommandoId = nyKommandoId();
   const query = createCaseListQuery(() => prosjektId);
-  // KOE-sakene byggherren kan legge til. Kjernen prøver hver sak når brevet lages (EO-U39 punkt 7
+  // KOE-sakene byggherren kan legge til. Kjernen prøver hver sak når brevet lages (EO-U49 punkt 7
   // og 8), så lista tar bare bort det den vet: sakene TE har avsluttet, og sakene som alt inngår
   // i en endringsordre.
   const kandidater = $derived(

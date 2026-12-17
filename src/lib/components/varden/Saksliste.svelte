@@ -167,7 +167,7 @@
   <main class="arbeid">
     <div class="hode">
       <h1 id="liste-tittel">{SAKSLISTE.saker}</h1>
-      <!-- Bare TE kan kreve endringsordre (KT-U10), og bare BH utsteder en (EO-U39 punkt 1). -->
+      <!-- Bare TE kan kreve endringsordre (KT-U10), og bare BH utsteder en (EO-U49 punkt 1). -->
       {#if part === 'TE' && fane === 'koe'}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
         <a class="ny" href={nyttKrav} aria-label={SAKSLISTE.nyKoe}
