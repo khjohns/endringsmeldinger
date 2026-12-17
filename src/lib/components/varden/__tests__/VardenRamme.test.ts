@@ -86,6 +86,8 @@ describe('Varden med brukerforløpet BF-01', () => {
     );
     expect(screen.getByRole('button', { name: 'Lukk brevet' })).toBeInTheDocument();
     expect(omslaget()).toBeInTheDocument();
+    // Funn fra Codex i #3064: brevet står i stedet for panelet, så stempelet står over arket.
+    expect(screen.getByText('Utkast · ikke sendt')).toBeInTheDocument();
     // #3020 punkt 9, WCAG 2.4.3: «Lukk brevet» forsvinner med brevet, og fokus går tilbake til
     // brevnummeret som åpnet det.
     const brevnummeret = within(document.querySelector('.gjelder') as HTMLElement).getByRole(

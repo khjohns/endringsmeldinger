@@ -109,7 +109,10 @@
   );
   const sendesHerfra = $derived(sendes && !lagtTil);
   const merke = $derived(sendesHerfra ? undefined : LEGG_TIL.utkast);
-  const tilKontroll = () => knapp?.onclick();
+  // Steget gjør det samme som knappen, også ventingen mens et vedlegg lastes opp (`Knapp`, `opptatt`).
+  const tilKontroll = () => {
+    if (knapp && !knapp.opptatt) knapp.onclick();
+  };
   let panelet = $state<HTMLElement | null>(null);
   const plass = faarPlass(() => [panelet]);
 </script>
@@ -148,8 +151,9 @@
 <div class="brevskjema">
   <Arbeidsflate leser={side.vedSiden}>
     {#snippet hoved()}
-      <!-- #2696: under 1181 px står stegviseren og stempelet over arket. -->
-      {#if side.smal}
+      <!-- #2696: under 1181 px, og når et brev står ved siden av i stedet for panelet, står
+        stegviseren og stempelet over arket. -->
+      {#if side.smal || side.vedSiden}
         <Skjemasteg
           stegene={sendesHerfra}
           {merke}
