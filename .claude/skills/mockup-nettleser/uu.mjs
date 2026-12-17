@@ -186,6 +186,19 @@ const VARDEN = [
     ),
   },
   {
+    // Svaret på varselet etter punkt 33.4 som står alene, med knapperaden (#3022).
+    navn: 'Varden: svaret på varselet om fristforlengelse (BF-50, #3022)',
+    vei: iVarden(
+      'varseldatoen-er-rettet-to-ganger',
+      async (page) => {
+        await page.getByRole('button', { name: 'Fristforlengelse' }).first().click();
+        await page.getByRole('button', { name: 'Svar på varselet om fristforlengelse' }).click();
+        await page.getByRole('radio', { name: 'Nei, kravet er tapt' }).check();
+      },
+      'BF-50'
+    ),
+  },
+  {
     navn: 'Varden: akseptbrevet før sending',
     vei: iVarden('te-har-mottatt-svaret', (page) =>
       page.getByRole('button', { name: /^Godta svaret/ }).click()

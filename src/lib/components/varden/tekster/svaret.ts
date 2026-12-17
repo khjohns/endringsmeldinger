@@ -22,6 +22,31 @@ export const innsigelsenOmVarselet = haerdet(
   (hjemmel: string) => `innsigelsen om at varselet etter punkt ${hjemmel} kom for sent`
 );
 
+// Spørsmålet om varselet og nei-svaret med virkningen, per bestemmelse, i svaret på kravet og på
+// varselet som står alene (#3016, #3018, #3022).
+const UTEN_OPPHOLD = 'Ble det varslet uten ugrunnet opphold?';
+const MANGLER_UTEN_OPPHOLD = 'Velg om varselet ble gitt uten ugrunnet opphold.';
+const utenOpphold = (nei: string) => ({
+  spoersmaal: UTEN_OPPHOLD,
+  nei,
+  mangler: MANGLER_UTEN_OPPHOLD,
+});
+const VARSELVALGET: Record<
+  SvarbarVarselhjemmel,
+  { spoersmaal: string; nei: string; mangler: string }
+> = {
+  '33.4': utenOpphold('Nei, kravet er tapt'),
+  '34.1.2': utenOpphold('Nei, kravet er tapt'),
+  '34.1.3': utenOpphold('Nei, påløpte utgifter er tapt'),
+  '34.3.3': utenOpphold('Nei, justeringen begrenses'),
+  '34.4': {
+    spoersmaal: 'Ble det varslet før regningsarbeidet ble satt i gang?',
+    nei: 'Nei, kostnadene begrenses',
+    // Normalsvaret er en setning med en lenke, ikke et spørsmål (system.md).
+    mangler: 'Ta stilling til varselet.',
+  },
+};
+
 const FORMKNAPP: Record<Oppgjoersform, string> = {
   tilbud: 'Fast sum',
   enhetspriser: 'Enhetspriser',
@@ -53,8 +78,7 @@ export const SKJEMA = haerdet({
   lesBrevetHer: 'Les brevet',
   lukkBrevet: 'Lukk brevet',
   varselPunktTittel: 'Varselet om vederlagsjustering',
-  // #2443: også i svaret på fristen og på varselet som står alene.
-  varselSpoersmaal: 'Kom varselet i tide?',
+  // Standpunktet til varselet i leselinja og panelet før brevet kan lages (#3021).
   komITide: 'Kom i tide',
   komForSent: 'Kom for sent',
   klarOver: (d: string, b: Brevref) =>
@@ -69,12 +93,13 @@ export const SKJEMA = haerdet({
     `${dager} kalenderdager fra datoen totalentreprenøren oppgir til kravet ble sendt.`,
   // Varselet etter punkt 34.1.2 og 34.1.3 annet ledd i svaret på vederlagskravet, og etter punkt
   // 33.4 i svaret på fristkravet: vilkåret i spørsmålet og virkningen i svaret (#3016, #3018).
-  varsletUtenOpphold: 'Ble det varslet uten ugrunnet opphold?',
+  varsletUtenOpphold: UTEN_OPPHOLD,
   ja: 'Ja',
   nei: 'Nei',
-  neiKravetTapt: 'Nei, kravet er tapt',
-  neiUtgifteneTapt: 'Nei, påløpte utgifter er tapt',
-  manglerUtenOpphold: 'Velg om varselet ble gitt uten ugrunnet opphold.',
+  neiKravetTapt: VARSELVALGET['34.1.2'].nei,
+  neiUtgifteneTapt: VARSELVALGET['34.1.3'].nei,
+  varselvalget: (h: SvarbarVarselhjemmel) => VARSELVALGET[h],
+  manglerUtenOpphold: MANGLER_UTEN_OPPHOLD,
   // Datoene ved varselet som rader med navn, dato og kilde (#3016).
   datorader: {
     klarOverForholdet: 'Klar over forholdet',
@@ -106,7 +131,6 @@ export const SKJEMA = haerdet({
   menerForm: (m: Regel) => `Mener ${metodenavn(m)}`,
   godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${metodenavn(m)}`,
   kreverTilbudKort: 'krever spesifisert tilbud',
-  varselJusteringSpoersmaal: 'Varselet om justering av enhetsprisene (punkt 34.3.3)',
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
   ingenInnsigelse: 'Ingen innsigelse.',
@@ -208,7 +232,6 @@ export const SKJEMA = haerdet({
   forbeholdHjelp: 'Skriv forbehold som ikke står andre steder i skjemaet.',
   mangler: 'Dette mangler før brevet kan lages:',
   lagfeil: 'Vi kunne ikke beregne vilkårene for svaret. Prøv å laste saken på nytt.',
-  manglerITide: 'Velg om varselet kom i tide.',
   manglerForm: 'Velg oppgjørsformen.',
   manglerJustering: 'Velg om du godtar justeringen av enhetsprisene.',
   manglerBeloep: 'Velg hvor mye av beløpet du godkjenner.',
@@ -244,9 +267,6 @@ export const innsigelsesordene = (hjemmel: SvarbarVarselhjemmel, ikkeGitt = true
 export const VARSELSVARET = haerdet({
   punktet: (h: SvarbarVarselhjemmel) => `${stor(VARSELNAVNET[h])} (punkt ${h})`,
   ogsaa3412: 'Varselet gjelder også som varsel om vederlagsjustering etter punkt 34.1.2.',
-  spoersmaal3412: 'Kom varselet etter punkt 34.1.2 i tide?',
-  iTide3412: 'Kom i tide etter punkt 34.1.2',
-  forSent3412: 'Kom for sent etter punkt 34.1.2',
   // #2359: ordene brevet bruker (`TEMAENE_I_SVARET_PAA_VARSELET` i `kjerne/frosset/brevtekst.ts`).
   justeringen: 'Justering av enhetsprisene (punkt 34.3.2)',
   // VS-U77 punkt 31: uten innsigelse trenger byggherren ikke svare.

@@ -60,6 +60,48 @@
     return () => cancelAnimationFrame(bilde);
   });
 
+  // #3041: får ikke svarene plass ved siden av hverandre, også med 200 % tekst, står de under
+  // hverandre. Bredden måles i em, så raden prøves vannrett igjen først når den har blitt bredere.
+  let spor: HTMLDivElement | undefined;
+  let stablet = $state(false);
+  let stabletVed = 0;
+  function maal() {
+    if (!gruppe || !spor) return;
+    const em = parseFloat(getComputedStyle(gruppe).fontSize) || 16;
+    const bredde = gruppe.clientWidth / em;
+    if (stablet) {
+      if (bredde > stabletVed + 0.5) stablet = false;
+      return;
+    }
+    // Teksten går inn i luften til sidene før den går utenfor knappen, så den måles mot innholdet.
+    const innhold = (l: HTMLElement) => {
+      const s = getComputedStyle(l);
+      return l.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+    };
+    const flyter =
+      spor.scrollWidth > spor.clientWidth + 1 ||
+      [...spor.querySelectorAll('label')].some((l) =>
+        [...l.querySelectorAll('span, small')].some(
+          (t) => t.getBoundingClientRect().width > innhold(l) + 0.5
+        )
+      );
+    if (flyter) {
+      stablet = true;
+      stabletVed = bredde;
+    }
+  }
+  $effect(() => {
+    if (!gruppe || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => maal());
+    observer.observe(gruppe);
+    return () => observer.disconnect();
+  });
+  $effect(() => {
+    void stablet;
+    void valg;
+    maal();
+  });
+
   async function fjern() {
     const valgt = gruppe?.querySelector<HTMLElement>('input:checked');
     verdi = null;
@@ -86,6 +128,8 @@
   {#if hjelp}<p class="hjelp" id={`${uid}-hjelp`}>{hjelp}</p>{/if}
   <div
     class="spor"
+    bind:this={spor}
+    class:stablet
     class:har-valg={plass >= 0}
     class:glir
     style:--antall={valg.length}
@@ -280,17 +324,41 @@
       transition: none;
     }
   }
-  /* På smal skjerm fyller raden bredden, og kolonnene deler den likt. */
+  /* På smal skjerm fyller raden bredden, og kolonnene deler den likt. Et ord deles ikke; får det
+     ikke plass, står svarene under hverandre (#3041). */
   @media (max-width: 480px) {
     .spor {
       display: grid;
     }
     label {
       min-width: 0;
-      padding: 4px 0;
+      padding: 4px 8px;
       font-size: 14px;
-      /* Ordet brytes bare når det ellers går utenfor knappen, som under 390 px. */
-      overflow-wrap: anywhere;
     }
+  }
+  .spor.stablet {
+    display: grid;
+    grid-auto-flow: row;
+    grid-auto-rows: 1fr;
+    grid-auto-columns: auto;
+  }
+  .stablet .brikke {
+    right: 3px;
+    bottom: auto;
+    width: auto;
+    height: calc((100% - 6px) / var(--antall));
+    translate: 0 calc(var(--plass) * 100%);
+  }
+  .stablet label {
+    min-width: 0;
+    padding: 6px 12px;
+  }
+  .stablet label + label::before {
+    left: 12px;
+    right: 12px;
+    top: -2px;
+    bottom: auto;
+    width: auto;
+    height: 1px;
   }
 </style>

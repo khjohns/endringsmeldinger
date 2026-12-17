@@ -932,7 +932,6 @@
         {/snippet}
         <Varseldatoer {u} gjelder={varseletForPosten(p)} svaretSendt={sendt} rader />
         <Varselstandpunkt
-          knapperad
           varselId={`${uid}-varsel-${p.betegnelse}`}
           justeringId={`${uid}-justering-${p.betegnelse}`}
           hjemmel={regel === 'regningsarbeid' ? '34.4' : '34.3.3'}
