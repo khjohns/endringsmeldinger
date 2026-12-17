@@ -83,15 +83,16 @@
         <Knapp variant="lenke" iFlukt href={omTermino}>Om Termino</Knapp>
       </footer>
     </section>
-    <img
-      class="illustrasjon"
-      src={illustrasjon960}
-      srcset="{illustrasjon480} 480w, {illustrasjon960} 960w"
-      sizes="(max-width: 720px) 440px, 448px"
-      width="960"
-      height="960"
-      alt=""
-    />
+    <div class="illustrasjon">
+      <img
+        src={illustrasjon960}
+        srcset="{illustrasjon480} 480w, {illustrasjon960} 960w"
+        sizes="(max-width: 720px) 440px, 448px"
+        width="960"
+        height="960"
+        alt=""
+      />
+    </div>
   </main>
 
   <dialog bind:this={hjelp} aria-labelledby="hjelp-tittel">
@@ -127,13 +128,17 @@
       0 1px 3px rgb(22 61 48 / 10%);
     overflow: hidden;
   }
-  /* Hele motivet skal synes (eksempelet i pakken), så flaten er kvadratisk. */
+  /* Hele motivet skal synes (eksempelet i pakken), så bildet beskjæres ikke. Blir skjemaet
+     høyere enn bildet, fyller himmelfargen fra bildets øvre kant flaten over. */
   .illustrasjon {
+    display: flex;
+    align-items: flex-end;
+    background: #fee3a7;
+  }
+  .illustrasjon img {
     display: block;
     width: 100%;
-    height: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
+    height: auto;
   }
   .merke {
     margin-bottom: var(--spacing-10);
@@ -215,9 +220,6 @@
     .kort {
       display: block;
       max-width: 440px;
-    }
-    .illustrasjon {
-      height: auto;
     }
     .merke {
       margin-bottom: var(--spacing-8);

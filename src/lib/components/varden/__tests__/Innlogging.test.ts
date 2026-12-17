@@ -108,7 +108,7 @@ describe('innloggingen', () => {
   it('#3048: siden har kombinasjonsmerket «Termino» og illustrasjonen fra pakken med tom alt-tekst', () => {
     const { container } = aapne('/login');
     expect(screen.getByRole('img', { name: 'Termino' })).toBeInTheDocument();
-    const illustrasjon = container.querySelector('img.illustrasjon')!;
+    const illustrasjon = container.querySelector('.illustrasjon img')!;
     expect(illustrasjon).toHaveAttribute('alt', '');
     expect(illustrasjon.getAttribute('srcset')).toMatch(
       /innlogging-480.*480w.*innlogging-960.*960w/
