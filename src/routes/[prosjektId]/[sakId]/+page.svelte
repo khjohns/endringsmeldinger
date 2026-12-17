@@ -6,8 +6,9 @@
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import Vardensak from '#lib/components/varden/Vardensak.svelte';
-  import { NYSAK } from '#lib/components/varden/tekster/index.ts';
+  import { ENDRINGSORDREN, NYSAK } from '#lib/components/varden/tekster/index.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sakskortet } from '#lib/kjernesak/andresaker.ts';
   import type { Spor } from '#kjerne/typer.ts';
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
@@ -39,11 +40,16 @@
   <Vardensak
     {kjernesak}
     {spor}
-    kvittering={page.state.nySakSendt ? NYSAK.kvittering : undefined}
+    kvittering={page.state.nySakSendt
+      ? NYSAK.kvittering
+      : page.state.endringsordreSendt
+        ? ENDRINGSORDREN.sendt
+        : undefined}
     saksliste={resolve('/[prosjektId]', { prosjektId })}
     prosjekter={page.data.flereProsjekter ? resolve('/') : null}
     nySakLenke={resolve('/[prosjektId]/ny', { prosjektId })}
     sakslenke={(annen) => resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: annen })}
     bruker={page.data.user}
+    oppslag={sakskortet(prosjektId)}
   />
 {/key}

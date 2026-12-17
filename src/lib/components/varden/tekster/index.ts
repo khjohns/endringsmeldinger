@@ -58,3 +58,4 @@ export * from './tomtspor';
 export * from './varslene';
 export * from './innlegget';
 export * from './tidligeresvar';
+export * from './endringsordre';

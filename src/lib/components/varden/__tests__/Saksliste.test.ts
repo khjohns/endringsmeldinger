@@ -74,7 +74,7 @@ describe('Sakslisten i Varden', () => {
     expect(screen.queryByText(/ingen av fanene viser/)).toBeNull();
   });
 
-  it('valget av EO avgrenser lista og viser den tomme tilstanden til EO-saken er bygget (#1423)', async () => {
+  it('valget av EO avgrenser lista og viser den tomme tilstanden når prosjektet ikke har noen endringsordre (#1423)', async () => {
     vis();
     await fireEvent.click(within(fanene()).getByRole('button', { name: /Endringsordrer/ }));
     expect(
@@ -83,9 +83,39 @@ describe('Sakslisten i Varden', () => {
         .getAttribute('aria-pressed')
     ).toBe('true');
     expect(screen.getByText('Ingen endringsordrer ennå.')).toBeTruthy();
-    // Knappen for KOE hører til KOE-fanen, og «Ny endringsordre» venter på #1423 (KT-U10).
+    // Knappen for KOE hører til KOE-fanen (KT-U10), og TE utsteder ikke en endringsordre
+    // (EO-U39 punkt 1).
     expect(screen.queryByRole('link', { name: 'Nytt krav om endringsordre' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ny endringsordre' })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Endring i grunnarbeider' })).toBeNull();
+  });
+
+  // Kilde: EO-U39 punkt 1 (byggherren utsteder endringsordren) og #3000 (fanen for
+  // endringsordrene). Postene om vederlag og frist kommer med del 2 av #2999, så raden har ingen tall.
+  it('byggherren har «Ny endringsordre» i EO-fanen, og EO-raden viser koden og ikke kravkolonnene (EO-U39 punkt 1, #3000)', async () => {
+    vis({
+      part: 'BH',
+      nyEndringsordre: '/p1/endringsordre',
+      saker: [
+        lagSakslinje(),
+        lagSakslinje({
+          sak_id: 'eo-1',
+          sakstype: 'endringsordre',
+          sakstittel: 'Flytting av teknisk rom',
+          kode: 'eo',
+          loepenummer: 3,
+        }),
+      ],
+    });
+    expect(screen.queryByRole('link', { name: 'Ny endringsordre' })).toBeNull();
+    await fireEvent.click(within(fanene()).getByRole('button', { name: /Endringsordrer/ }));
+    expect(screen.getByRole('link', { name: 'Ny endringsordre' }).getAttribute('href')).toBe(
+      '/p1/endringsordre'
+    );
+    const eo = rad('Flytting av teknisk rom');
+    expect(within(eo).getByText('EO-3')).toBeTruthy();
+    expect(within(eo).queryByText('Ikke krevd')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: /Vis/ })).toBeNull();
   });
 
   it('lista har en lastetilstand, en feiltilstand med «Prøv igjen» og en tom tilstand (#1450, punkt 3)', async () => {

@@ -15,6 +15,7 @@ import {
   type Utfall,
 } from '../kjerne/kommandoer/skriving.ts';
 import {
+  ENDRINGSORDRE,
   KRAV_OM_ENDRINGSORDRE,
   type Avvisning,
   type Journalrad,
@@ -762,16 +763,18 @@ async function visSakskode(f: Forespoersel, avh: Required<Avhengigheter>): Promi
   }
 }
 
-/** For en ny sak: en ID uten kode, så svaret er det neste nummeret for koden. */
+/**
+ * For en ny sak: en ID uten kode, så svaret er det neste nummeret for koden. Totalentreprenøren
+ * oppretter en KOE-sak (KT-U10), og byggherren en EO-sak med endringsordren (EO-U39 punkt 1).
+ */
 async function visSakskodeForNySak(
   f: Opprettelsesforespoersel,
   avh: Required<Avhengigheter>
 ): Promise<Svar> {
   const kontekst = sesjonskontekst(f.bruker.id, f.prosjekt.prosjektId, f.side);
+  const sakstype = f.side.rolle === 'BH' ? ENDRINGSORDRE : KRAV_OM_ENDRINGSORDRE;
   try {
-    return sakskodesvar(
-      await lesNesteSakskode(avh.datalag, kontekst, avh.nyId(), KRAV_OM_ENDRINGSORDRE)
-    );
+    return sakskodesvar(await lesNesteSakskode(avh.datalag, kontekst, avh.nyId(), sakstype));
   } catch (feil) {
     return skriveavvisning(feil);
   }
@@ -831,9 +834,8 @@ export const SAKSKODE_FOR_NY_SAK: Opprettelsesrute = {
     prosjektrolle: 'member',
     kontraktsrolle: 'kreves',
     nySak:
-      'Brevkontrollen for en ny sak viser nummeret saken vil få (LV-U46), før saken finnes, så stien har ingen sak. Prosjektet er det i `X-Project-ID`.',
+      'Brevkontrollen for en ny sak viser nummeret saken vil få (LV-U46), før saken finnes, så stien har ingen sak. Prosjektet er det i `X-Project-ID`. Siden avgjør koden: KOE for totalentreprenøren og EO for byggherren.',
   },
-  bareTE: 'Du er på byggherrens side. En ny sak opprettes av totalentreprenøren.',
   behandle: visSakskodeForNySak,
 };
 

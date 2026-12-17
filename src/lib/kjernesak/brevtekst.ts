@@ -7,6 +7,7 @@ import {
 } from '#kjerne/kommandoer/skriving.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
+import { utstedelse, type LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
 import { brevhodeI, brevtekstI, rammetekstI } from '#kjerne/format/leser.ts';
@@ -137,6 +138,17 @@ const stemplet = (sakId: string, part: Part, merking: Saksmerking): Kontekst => 
   kontraktsfrister: merking.kontraktsfrister ?? [],
 });
 
+/** Brevet slik kjernen frøs det i raden. */
+const brevFraRad = (rad: Journalrad): Extract<Brev, { avsnitt: unknown }> => ({
+  avsnitt: brevtekstI(rad),
+  brevhode: brevhodeI(rad) ?? undefined,
+  brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
+  brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
+  merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
+  deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
+  rammetekst: rammetekstI(rad) ?? undefined,
+});
+
 export function brevFor(
   kommando: Record<string, unknown>,
   sakId: string,
@@ -152,15 +164,7 @@ export function brevFor(
   if (!vist.godtatt) return { avvisning: vist.avvisning };
   // Brevet er den siste raden; et dokument fra kravskjemaet står som varsel foran (VS-U53).
   const rad = vist.hendelser.at(-1)!;
-  const brev = {
-    avsnitt: brevtekstI(rad),
-    brevhode: brevhodeI(rad) ?? undefined,
-    brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
-    brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
-    merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
-    deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
-    rammetekst: rammetekstI(rad) ?? undefined,
-  };
+  const brev = brevFraRad(rad);
   if (!sendes) return brev;
   const medBrev = harTekst(brev) ? { ...kommando, ...brevfeltene(brev) } : kommando;
   const vurdert = vurder(medBrev, kontekst, journal, kjerne, vedlegg ?? new Map());
@@ -183,6 +187,26 @@ export function utledetMed(
 ): Utledning | null {
   const vist = forhaandsvis(kommando, stemplet(sakId, part, merking), journal, kjerne, vedlegg);
   return vist.godtatt ? utledJournal([...journal, ...vist.hendelser], kjerne) : null;
+}
+
+/**
+ * Brevet med endringsordren i en ny EO-sak (EO-U39 punkt 1 og 20, #3000), laget av kjernen med
+ * `utstedelse` slik serveren lager det, mot KOE-sakene slik skjemaet har lest dem. Avvisningen
+ * står ved skjemaet før brevkontrollen. Serveren prøver sakene igjen med versjonene skjemaet
+ * leste, og brevet må stemme med det byggherren så (MM-U58).
+ */
+export function endringsordreMotNySak(
+  kommando: Record<string, unknown>,
+  sakId: string,
+  merking: Saksmerking,
+  omfattet: ReadonlyMap<string, LestKoeSak>,
+  kjerne: Kjerne
+): Brev {
+  const utfall = utstedelse(kommando, stemplet(sakId, 'BH', merking), omfattet, kjerne, {
+    sendes: false,
+  });
+  if (!utfall.godtatt) return { avvisning: utfall.avvisning };
+  return brevFraRad(utfall.brev);
 }
 
 /**

@@ -11,6 +11,7 @@
   import type { Sakslinje } from '#kjerne/utledning/visning.ts';
   import { ArrowRight, ChevronRight, Plus } from 'lucide-svelte';
   import { kroner } from '#kjerne/frosset/tekst.ts';
+  import { sakensKode } from '#kjerne/format/brevet.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
@@ -41,6 +42,7 @@
     prosjektNavn,
     sakslenke,
     nyttKrav,
+    nyEndringsordre = null,
     prosjekter,
     bruker = null,
     endringsordrer = {},
@@ -56,6 +58,8 @@
     sakslenke: (sakId: string) => string;
     /** Lenken til skjemaet for ny sak (#1481). */
     nyttKrav: string;
+    /** Lenken til skjemaet for endringsordren, for byggherren (BF-06, #3000). */
+    nyEndringsordre?: string | null;
     /**
      * Lenken til prosjektvelgeren, fra prosjektnavnet i topplinja (#2967 valg 2). Uten den, når
      * brukeren har ett prosjekt, står navnet uten pil (#2987 valg 2).
@@ -102,7 +106,10 @@
   let soek = $state('');
   const sortert = $derived(sorter(iFanen, sortering));
   const synlige = $derived(
-    sortert.filter((s) => iUtvalg(s, utvalg, endringsordrer) && treff(s, soek, endringsordrer))
+    sortert.filter(
+      (s) =>
+        (fane !== 'koe' || iUtvalg(s, utvalg, endringsordrer)) && treff(s, soek, endringsordrer)
+    )
   );
   // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
   // Utkastet er TEs, som knappen for et nytt krav (KT-U10).
@@ -158,12 +165,19 @@
   <main class="arbeid">
     <div class="hode">
       <h1 id="liste-tittel">{SAKSLISTE.saker}</h1>
-      <!-- Bare TE kan kreve endringsordre, og «Ny endringsordre» venter på EO-saken (KT-U10, #1423). -->
+      <!-- Bare TE kan kreve endringsordre (KT-U10), og bare BH utsteder en (EO-U39 punkt 1). -->
       {#if part === 'TE' && fane === 'koe'}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
         <a class="ny" href={nyttKrav} aria-label={SAKSLISTE.nyKoe}
           ><Plus size={17} aria-hidden="true" /><span class="langtekst">{SAKSLISTE.nyKoe}</span
           ><span class="korttekst">{SAKSLISTE.nyttKravKort}</span></a
+        >
+      {:else if part === 'BH' && fane === 'eo' && nyEndringsordre}
+        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+        <a class="ny" href={nyEndringsordre} aria-label={SAKSLISTE.nyEo}
+          ><Plus size={17} aria-hidden="true" /><span class="langtekst">{SAKSLISTE.nyEo}</span><span
+            class="korttekst">{SAKSLISTE.nyEoKort}</span
+          ></a
         >
       {/if}
     </div>
@@ -214,7 +228,7 @@
         <div class="tilstand">
           {#if fane === 'eo'}
             <p class="tomtittel">{SAKSLISTE.tomEo}</p>
-            <p>{SAKSLISTE.tomEoForklaring}</p>
+            {#if part !== 'BH'}<p>{SAKSLISTE.tomEoForklaring}</p>{/if}
           {:else}
             <p class="tomtittel">{part === 'TE' ? SAKSLISTE.tomKoeTe : SAKSLISTE.tomKoe}</p>
           {/if}
@@ -239,12 +253,14 @@
               bind:value={soek}
             />
           </label>
-          <label class="velg">
-            {SAKSLISTE.vis}
-            <select bind:value={utvalg}>
-              {#each UTVALGENE as [u, navn] (u)}<option value={u}>{navn}</option>{/each}
-            </select>
-          </label>
+          {#if fane === 'koe'}
+            <label class="velg">
+              {SAKSLISTE.vis}
+              <select bind:value={utvalg}>
+                {#each UTVALGENE as [u, navn] (u)}<option value={u}>{navn}</option>{/each}
+              </select>
+            </label>
+          {/if}
           <label class="velg">
             {SAKSLISTE.sorterEtter}
             <select bind:value={sortering}>
@@ -268,7 +284,9 @@
         <div class="ingen-treff" class:aapen={ingenTreff}>
           <p role="status">
             {#if ingenTreff}
-              {soek.trim() ? SAKSLISTE.ingenTreffSoek(soek.trim()) : SAKSLISTE.ingenTreff[utvalg]}
+              {soek.trim()
+                ? SAKSLISTE.ingenTreffSoek(soek.trim())
+                : SAKSLISTE.ingenTreff[fane === 'koe' ? utvalg : 'alle']}
             {/if}
           </p>
           {#if ingenTreff}
@@ -279,8 +297,9 @@
         {#if synlige.length > 0}
           <div class="rad radhode" aria-hidden="true">
             <span>{SAKSLISTE.sak}</span>
-            <span>{KOLONNE.vederlag}</span>
-            <span>{KOLONNE.frist}</span>
+            <!-- Postene om vederlag og frist i endringsordren kommer med del 2 av #2999. -->
+            <span>{fane === 'koe' ? KOLONNE.vederlag : ''}</span>
+            <span>{fane === 'koe' ? KOLONNE.frist : ''}</span>
             <span>{SAKSLISTE.sisteBrev}</span>
           </div>
           <ul class="rader" aria-labelledby="liste-tittel">
@@ -294,7 +313,11 @@
                   <a class="tittel" href={sakslenke(s.sak_id)}
                     >{s.sakstittel ?? SAKSLISTE.utenTittel}</a
                   >
-                  {#if f}<span class="forhold">{f}</span>{/if}
+                  {#if fane === 'eo' && s.kode && s.loepenummer !== null}
+                    <span class="forhold"
+                      >{sakensKode({ kode: s.kode, loepenummer: s.loepenummer })}</span
+                    >
+                  {:else if f}<span class="forhold">{f}</span>{/if}
                   {#if merke || eo}
                     <span class="merker">
                       {#if eo}<span class="merke">{SAKSLISTE.inngaarIEo(eo)}</span>{/if}
@@ -303,7 +326,7 @@
                   {/if}
                 </div>
                 {#each ['vederlag', 'frist'] as const as spor (spor)}
-                  {@const k = krevd(s, spor, Boolean(eo))}
+                  {@const k = fane === 'koe' ? krevd(s, spor, Boolean(eo)) : null}
                   <div class="krevd" class:tall={k?.tall} class:dempet={k?.dempet}>
                     {#if k}
                       <span class="kolonnenavn">{KOLONNE[spor]}</span>
