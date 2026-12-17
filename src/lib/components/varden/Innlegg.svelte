@@ -20,7 +20,7 @@
   import type { Mangel } from './mangler';
   import { vedleggsgrense, vedleggskart } from './nysak';
   import { sendeflyt } from './sendeflyt.svelte';
-  import { INNLEGGET } from './tekster';
+  import { HODET, INNLEGGET } from './tekster';
 
   let {
     kjernesak,
@@ -100,6 +100,7 @@
   {kjernesak}
   {u}
   avsender={part}
+  oppfolging={{ linje: HODET.sporet(spor), brev: null }}
   {flyt}
   {mangler}
   manglerTittel={INNLEGGET.mangler}

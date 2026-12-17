@@ -122,13 +122,15 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(
       screen.getByRole('heading', { name: /Varselet etter punkt\u00a032\.2/ })
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/Totalentreprenøren oppgir at pålegget ble mottatt 1\. okt/)
-    ).toBeInTheDocument();
+    // #3067: datoene står som rader med navn, dato og kilde, som i vederlagssvaret.
+    const rad = document.querySelector('.datorader .rad')!;
+    expect(rad).toHaveTextContent(/^Pålegget mottatt/);
+    expect(rad).toHaveTextContent(/1\. oktober.*oppgitt av totalentreprenøren i brev/);
+    expect(screen.getByText('Tid brukt')).toBeInTheDocument();
     expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
   });
 
-  it('valgene om varselet står under hverandre med «Ja» først (#2183)', async () => {
+  it('valgene om varselet står som knapperad med «Ja» først (#2183, #3067)', async () => {
     await svarskjemaet(medGrunnlag);
     const varselet = screen.getByRole('group', {
       name: 'Gjør du gjeldende at varselet kom for sent?',
@@ -136,7 +138,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     const valg = within(varselet).getAllByRole('radio');
     expect(valg[0]).toHaveAccessibleName('Ja, varselet kom for sent');
     expect(valg[1]).toHaveAccessibleName('Nei');
-    expect(valg[0]?.closest('.kort')).toHaveClass('stablet');
+    expect(valg[0]?.closest('.spor')).not.toBeNull();
   });
 
   it('begrunnelsen vises under hvert punkt når det er besvart (#2190)', async () => {
@@ -407,5 +409,14 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
       ],
     ]);
     expect(punktene.textContent).not.toMatch(/Prinsipalt|Subsidiært/);
+  });
+
+  it('standpunktet om forholdet i panelet har ikke henvisningen i parentes, som vederlag og frist (#3061)', async () => {
+    await svarskjemaet(medGrunnlag);
+    await radio('Nei');
+    await radio('Frafaller pålegget');
+    const punktene = screen.getByRole('region', { name: 'Punktene i brevet' });
+    expect(within(punktene).getByText('Du frafaller pålegget')).toBeInTheDocument();
+    expect(punktene.textContent).not.toMatch(/\(punkt/);
   });
 });

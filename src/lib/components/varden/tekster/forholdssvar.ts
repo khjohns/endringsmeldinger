@@ -3,11 +3,9 @@ import { haerdet } from './format';
 export const FORHOLDSSVAR = haerdet({
   varselTittel: 'Varselet etter punkt 32.2',
   forholdTittel: 'Forholdet',
-  datoOppgitt: (gjelder: string, dato: string, brev: string) =>
-    `Totalentreprenøren oppgir at ${gjelder} ${dato} (${brev}).`,
-  paaberopelsenSendt: (dato: string) => `Påberopelsen ble sendt ${dato}.`,
-  avstand: (dager: number) =>
-    `${dager} kalenderdager fra datoen totalentreprenøren oppgir til påberopelsen ble sendt.`,
+  // Radene ved varselet når varselet har en egen rettet dato (`SKJEMA.datorader`).
+  paaberopelsenSendt: 'Påberopelsen sendt',
+  tidTilPaaberopelsen: 'Tid til påberopelsen',
   varselSpoersmaal: 'Gjør du gjeldende at varselet kom for sent?',
   varselNei: 'Nei',
   varselJa: 'Ja, varselet kom for sent',
@@ -35,12 +33,12 @@ export const FORHOLDSSVAR = haerdet({
   manglerBegrunnelse: 'Skriv en begrunnelse for svaret på forholdet.',
   linjeVarselForSent: 'Du gjør gjeldende at varselet etter punkt 32.2 kom for sent',
   linjeVarselIkkeForSent: 'Du gjør ikke gjeldende at varselet etter punkt 32.2 kom for sent',
-  linjeEndringsordre: 'Du er enig, og svaret er en endringsordre (punkt 32.3 første ledd a)',
+  linjeEndringsordre: 'Du er enig, og svaret er en endringsordre',
   linjeEnigIEndring: 'Du er enig i at pålegget innebærer en endring',
-  linjeEnig313: 'Du er enig i at forholdet er en endringsordre (punkt 31.3)',
-  linjeAvslag: 'Du avslår kravet på endringsordre (punkt 32.3 første ledd b)',
+  linjeEnig313: 'Du er enig i at forholdet er en endringsordre',
+  linjeAvslag: 'Du avslår kravet på endringsordre',
   linjeAvslaarForholdet: 'Du avslår forholdet',
-  linjeFrafall: 'Du frafaller pålegget (punkt 32.3 første ledd c)',
+  linjeFrafall: 'Du frafaller pålegget',
   // U-7 og D-5: hva svaret gjør, lest av kjernens utledning av utkastet.
   virkningEndringsordre: 'Svaret er en endringsordre. Den går gjennom fullmakten før den sendes.',
   virkningEnighet:

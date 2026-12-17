@@ -28,6 +28,7 @@
     brevet,
     brevene,
     datoerISporet,
+    forholdetISaken,
     sisteKunnskapsdatoen,
     kunnskapsdatoTilbudt,
   } from './lesing';
@@ -39,6 +40,7 @@
     dagensDato,
     dato,
     hjemmelsmerke,
+    HODET,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
     OPPGITT,
@@ -86,6 +88,10 @@
   const registreres = $derived(valg.utenfor !== null);
   const tilbudt = $derived(tilbudteHjemler(kjernesak.handlinger, registreres));
   const alleBrev = $derived(brevene(u));
+  const paaberopelsen = $derived(
+    alleBrev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument) ?? null
+  );
+  const forholdet = $derived(forholdetISaken(u));
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes('vederlag')));
   // U-3, D-2: varslene som alt er gitt i saken, med brevet.
   const gitte = $derived(varsleneISporet(u, 'vederlag'));
@@ -341,6 +347,9 @@
   {u}
   avsender="TE"
   sendes={!registreres}
+  oppfolging={paaberopelsen
+    ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
+    : null}
   part={kjernesak.part}
   {flyt}
   {mangler}

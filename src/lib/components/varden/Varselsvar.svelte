@@ -27,6 +27,7 @@
   import Stoettekort from './Stoettekort.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
+  import Varseldatoer from './Varseldatoer.svelte';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
     kravetIKortform,
@@ -38,14 +39,20 @@
     varseletISvaret,
     type Varselsvalg,
   } from './kommandoer';
-  import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
+  import { brevMedUtsagn, brevene, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, valgfri, varseletRammer } from './svarskjema';
+  import {
+    manglene,
+    medHenvisningen,
+    stilt,
+    ubesvart,
+    valgfri,
+    varseletRammer,
+  } from './svarskjema';
   import {
     grunntekst,
     HANDLINGENE,
     leselinjene,
-    RETTING,
     SKJEMA,
     SVARSKJEMA,
     VARSELSVARET,
@@ -87,7 +94,6 @@
   const hjemmel = $derived(varselet.hjemmel);
   const spor = $derived(VARSELSPOR[hjemmel]);
   // U-6 i BF-50: datoen som gjelder for varselet etter en retting, med brevet den kommer fra.
-  const rettet = $derived(rettetDato(u, varselet.id));
   // Brevet svaret gjelder: kravversjonen når kravet selv er varselet (VS-U96 punkt 38).
   const varselbrevet = $derived(brevMedUtsagn(u, varselet.kravversjon ?? varselet.id));
   const foer = $derived(
@@ -373,7 +379,6 @@
       {/if}
     {/snippet}
     {#snippet foranVarselet()}
-      {#if rettet}<p class="rettet">{RETTING.iSvaret(rettet, 'varselet')}</p>{/if}
       <Gjelderhvis
         id={`${uid}-varsel-forutsetninger`}
         liste={varseletGjelderHvis}
@@ -423,10 +428,8 @@
     <!-- Punktene i brevet, med samme nummer, og blekkstreken ved punktet som venter på svar
        (`system.md`, «Utkastet er brevet mens det skrives»). -->
     {#if varselet.hovedvarseletFoer !== undefined}
-      <Spoersmaal
-        id={`${uid}-sp-hovedvarsel`}
-        tittel={overskrift('34.1.2') ?? VARSELSVARET.punktet('34.1.2')}
-      >
+      {@const h = medHenvisningen(overskrift('34.1.2') ?? VARSELSVARET.punktet('34.1.2'))}
+      <Spoersmaal id={`${uid}-sp-hovedvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
         <Varselstandpunkt
           varselId={`${uid}-hovedvarsel`}
           justeringId={`${uid}-hovedvarsel-justering`}
@@ -450,21 +453,26 @@
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
+    {@const h = medHenvisningen(overskrift(hjemmel) ?? varselpunktet)}
     <Spoersmaal
       id={`${uid}-sp-varselet`}
       aktiv={hjemmel !== '34.3.3' && varselUbesvart}
-      tittel={overskrift(hjemmel) ?? varselpunktet}
+      tittel={h.tittel}
+      hjemmel={h.hjemmel}
     >
       {#if varselet.arbeid}<p class="dempet">
           {VARSELSVARET.arbeidet(hjemmel, varselet.arbeid)}
         </p>{/if}
+      <Varseldatoer {u} gjelder={varselet.id} />
       {@render standpunktet('varselet')}
     </Spoersmaal>
     {#if hjemmel === '34.3.3'}
+      {@const h = medHenvisningen(overskrift('justering') ?? VARSELSVARET.justeringen)}
       <Spoersmaal
         id={`${uid}-sp-justeringen`}
         aktiv={justeringUbesvart}
-        tittel={overskrift('justering') ?? VARSELSVARET.justeringen}
+        tittel={h.tittel}
+        hjemmel={h.hjemmel}
       >
         {@render standpunktet('justeringen')}
       </Spoersmaal>
@@ -473,10 +481,6 @@
 </Svarskjema>
 
 <style>
-  .rettet {
-    font-size: 14px;
-    color: var(--ink-2);
-  }
   .dempet {
     color: var(--ink-3);
     font-size: 14px;
