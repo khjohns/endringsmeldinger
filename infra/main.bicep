@@ -37,8 +37,14 @@ param sqlAdminGruppeId string
 @description('Slipper tjenester i Azure gjennom brannmuren til basen (A13 i #78). Gjelder alle tenanter.')
 param tillatAzureTjenester bool = true
 
-@description('Adressen brukerne åpner. Tom gir standardadressen til Container App-en.')
+@description('Adressen brukerne åpner (https://...). Tom gir standardadressen til Container App-en. Styrer AUTH_FRONTEND_URL og tilbakekallsadressen i Catenda.')
 param offentligAdresse string = ''
+
+@description('Egendefinert vertsnavn bundet til Container App-en (uten https://), for eksempel test.oslo.termino.no eller oslo.termino.no. Kan settes før offentligAdresse byttes, så appen svarer på begge adressene i overgangen.')
+param egendefinertDomene string = ''
+
+@description('Navn på administrert sertifikat i Container Apps-miljøet, eller full ressurs-ID for et eksisterende sertifikat. Tom gir bindingType Disabled før sertifikatet er opprettet.')
+param egendefinertSertifikat string = ''
 
 param catendaClientId string = ''
 param catendaNettadresse string = ''
@@ -193,7 +199,33 @@ resource miljoe 'Microsoft.App/managedEnvironments@2024-03-01' = {
 }
 
 var hemmelighet = 'https://${hvelv.name}${environment().suffixes.keyvaultDns}/secrets'
-var adresse = empty(offentligAdresse) ? 'https://${containerAppNavn}.${miljoe.properties.defaultDomain}' : offentligAdresse
+var renOffentligAdresse = endsWith(offentligAdresse, '/')
+  ? take(offentligAdresse, length(offentligAdresse) - 1)
+  : offentligAdresse
+var adresse = empty(renOffentligAdresse)
+  ? 'https://${containerAppNavn}.${miljoe.properties.defaultDomain}'
+  : renOffentligAdresse
+var egendefinertSertifikatId = empty(egendefinertSertifikat)
+  ? ''
+  : startsWith(egendefinertSertifikat, '/')
+    ? egendefinertSertifikat
+    : resourceId('Microsoft.App/managedEnvironments/managedCertificates', miljoe.name, egendefinertSertifikat)
+var egendefinerteDomener = empty(egendefinertDomene)
+  ? []
+  : empty(egendefinertSertifikatId)
+    ? [
+        {
+          name: egendefinertDomene
+          bindingType: 'Disabled'
+        }
+      ]
+    : [
+        {
+          name: egendefinertDomene
+          bindingType: 'SniEnabled'
+          certificateId: egendefinertSertifikatId
+        }
+      ]
 
 var appHemmeligheter = concat(
   [
@@ -348,6 +380,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
         targetPort: erStart ? 80 : 8080
         transport: 'auto'
         allowInsecure: false
+        customDomains: egendefinerteDomener
       }
       registries: erStart
         ? []
@@ -385,6 +418,9 @@ output AZURE_CONTAINER_REGISTRY_NAME string = register.name
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = register.properties.loginServer
 output AZURE_KEY_VAULT_NAME string = hvelv.name
 output CONTAINER_APP_NAME string = containerApp.name
+output CONTAINER_APP_ENVIRONMENT_NAME string = miljoe.name
+output CONTAINER_APP_FQDN string = containerApp.properties.configuration.ingress.fqdn
+output CUSTOM_DOMAIN_VERIFICATION_ID string = containerApp.properties.customDomainVerificationId
 output APP_URL string = adresse
 output MANAGED_IDENTITY_NAME string = identitet.name
 output MANAGED_IDENTITY_CLIENT_ID string = identitet.properties.clientId

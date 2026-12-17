@@ -12,6 +12,8 @@
     "sqlAdminGruppe": { "value": "${SQL_ADMIN_GRUPPE}" },
     "sqlAdminGruppeId": { "value": "${SQL_ADMIN_GRUPPE_ID}" },
     "offentligAdresse": { "value": "${OFFENTLIG_ADRESSE=}" },
+    "egendefinertDomene": { "value": "${EGENDEFINERT_DOMENE=}" },
+    "egendefinertSertifikat": { "value": "${EGENDEFINERT_SERTIFIKAT=}" },
     "catendaClientId": { "value": "${CATENDA_CLIENT_ID=}" },
     "catendaNettadresse": { "value": "${CATENDA_NETTADRESSE=}" },
     "entraClientId": { "value": "${ENTRA_CLIENT_ID=}" },

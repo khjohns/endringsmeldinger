@@ -70,6 +70,8 @@ jobs:
           MIN_REPLICAS: ${{ vars.MIN_REPLICAS }}
           MAX_REPLICAS: ${{ vars.MAX_REPLICAS }}
           OFFENTLIG_ADRESSE: ${{ vars.OFFENTLIG_ADRESSE }}
+          EGENDEFINERT_DOMENE: ${{ vars.EGENDEFINERT_DOMENE }}
+          EGENDEFINERT_SERTIFIKAT: ${{ vars.EGENDEFINERT_SERTIFIKAT }}
           CATENDA_CLIENT_ID: ${{ vars.CATENDA_CLIENT_ID }}
           CATENDA_NETTADRESSE: ${{ vars.CATENDA_NETTADRESSE }}
           ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
@@ -89,8 +91,9 @@ jobs:
           azd env new "$AZD_MILJO" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
           # En tom variabel settes ikke, så standardverdien i main.parameters.json gjelder.
           for navn in AZURE_RESOURCE_GROUP SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID SQL_SKU \
-            SQL_LOCATION MIN_REPLICAS MAX_REPLICAS OFFENTLIG_ADRESSE CATENDA_CLIENT_ID \
-            CATENDA_NETTADRESSE ENTRA_CLIENT_ID ENTRA_AUTHORITY HR_TENANT_ID EIER; do
+            SQL_LOCATION MIN_REPLICAS MAX_REPLICAS OFFENTLIG_ADRESSE EGENDEFINERT_DOMENE \
+            EGENDEFINERT_SERTIFIKAT CATENDA_CLIENT_ID CATENDA_NETTADRESSE ENTRA_CLIENT_ID \
+            ENTRA_AUTHORITY HR_TENANT_ID EIER; do
             verdi="$(printenv "$navn" || true)"
             if [ -n "$verdi" ]; then
               azd env set "$navn" "$verdi"
