@@ -310,16 +310,22 @@ id = "V3"
 navn = "Endringsordre som egen sak"
 part = "BH"
 spor = []
-kilde = ["punkt 31.3", "OV-U127", "OV-U99"]
+kilde = ["punkt 31.3", "OV-U127", "OV-U99", "OV-U140", "EO-U39"]
 finnes = "Ja."
 form = "Egen sak. Endringsordren som svar i KOE-saken er en form av G4 og U6."
-naar = "Senere."
-tilstander = "Ingen nå."
+naar = "Senere. Bygges i rekkefølgen i OV-U127 punkt 5 (#2999)."
+tilstander = "KOE-saken den omfatter, er lukket (EO-U39 punkt 9 og 12)."
 status = "venter"
 noekler = []
 kommandoer = []
 skjema = []
-mangler = "Ingen nå."
+mangler = """
+Kjernen og serveren har utstedelsen (`utstede_endringsordre` i
+`kjerne/kommandoer/endringsordre.ts`, `POST /api/kjerne/endringsordrer`), uten postene,
+fullmakten og registreringen (del 2 og 3 av #2999, #818). Kommandoen står utenfor `Kommando`,
+som opprettelsen, og kjernen tilbyr den ikke som en handling i en sak, så den står ikke i
+`noekler`, `kommandoer` eller `[[avvik]]`. Skjemaet og visningen er #3000. Statusen blir naa
+når EO-saken er bygget (OV-U140)."""
 
 [[handling]]
 id = "V4"

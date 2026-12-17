@@ -568,3 +568,37 @@ export const BREVTEKSTENS_ORDLYD = {
       `${stor(PARTEN[part])} opplyser at ${opplysningen}.`,
   },
 };
+
+// ---------- Endringsordren i en EO-sak (`endringsordretekst` i `brevtekst.ts`) ----------
+
+/** Konsekvensene endringen kan ha, i rekkefølgen i skjemaet (BF-06). */
+const KONSEKVENSENE = { sha: 'SHA', kvalitet: 'kvalitet', annet: 'annet' } as const;
+
+/** EO-U39 punkt 17, 19 og 20, og EO-U22. */
+export const ENDRINGSORDRENS_ORD = {
+  tittel: (sakensKode: string) => `Endringsordre ${sakensKode}`,
+  endringen: {
+    overskrift: 'Endringen',
+    ledetekst: 'Beskrivelse av endringen',
+    paalegg:
+      'Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.',
+  },
+  sakene: {
+    overskrift: 'Sakene endringsordren omfatter',
+    /** En KOE-sak uten kode, fordi den ikke har brev fra løsningen (LV-U47). */
+    utenKode: (tittel: string) => `saken «${tittel}»`,
+    /** Én setning per sak, med brevet med påberopelsen (LV-U44, LV-U53). */
+    omfatter: (sak: string, paaberopelsen: string) =>
+      `Endringsordren omfatter ${sak}, påberopt i ${paaberopelsen}.`,
+    /** EO-U39 punkt 19. */
+    enigIForholdet: (sak: string) =>
+      `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,
+  },
+  konsekvenser: {
+    overskrift: 'Konsekvenser',
+    ledetekst: 'Beskrivelse',
+    har: (hva: (keyof typeof KONSEKVENSENE)[]) =>
+      `Endringen har konsekvenser for ${liste(hva.map((k) => KONSEKVENSENE[k]))}.`,
+    ingen: 'Endringen har ingen konsekvenser for SHA, kvalitet eller annet.',
+  },
+};

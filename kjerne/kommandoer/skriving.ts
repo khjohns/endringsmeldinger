@@ -99,6 +99,7 @@ import {
   type Sakskode,
   type Spor,
   type Svar,
+  type Tittelopplysninger,
   type Vedlegg,
   SPOR,
   VARSELSPOR,
@@ -942,44 +943,16 @@ function skriv(
         null
       );
     if (tegn) return ugyldigForm(tegn);
-    if (kjerne.format >= FORMAT_MED_RAMMETEKST) {
-      data.brevtekst = brevtekst.map(medLedeteksten);
-      Object.assign(data, titler);
-    } else if (kjerne.format >= FORMAT_MED_BREVOPPBYGNING) {
-      data.brevtekst = brevtekst;
-      Object.assign(data, titler);
-    } else {
-      data.brevtekst = brevtekst.map((a) => {
-        const avsnitt = { ...a };
-        delete avsnitt.oppbygning;
-        return avsnitt;
-      });
-      if (titler.brevtittel) data.brevtittel = titler.brevtittel;
-    }
-    const brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);
-    if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = brevhode;
-    // LV-U44: nummeret etter det høyeste i saken.
-    const brevnummer = nesteBrevnummer(lest);
-    data.brevnummer = brevnummer;
-    // LV-U44: merkingen fryses i brevet, så en senere henvisning viser til den som
-    // står på det, også om kontraktsforkortelsen endres (oppdragsgiver 04.11 i #1570). Uten
-    // forkortelsen merkes brevet ikke, og leveringen avviser sendingen (S2 A i #1497).
-    const merking = kontekst.kontraktsforkortelse
-      ? brevmerking(kontekst.kontraktsforkortelse, kontekst.sakskode, brevnummer)
-      : null;
-    if (merking) {
-      data.merking = merking;
-      // LV-U23, LV-U27, A-3 A i #1497: Deres ref. fryses med hodet, slik journalen står nå.
-      if (deresRef.length) data.deres_ref = deresRef;
-    }
-    if (kjerne.format >= FORMAT_MED_RAMMETEKST)
-      data.rammetekst = rammetekst(
-        brevhode,
-        kontekst.part,
-        merking,
-        merking ? deresRef : [],
-        norskDato(tidspunkt.toISOString())
-      );
+    frysBrevdelene(
+      data,
+      brevtekst,
+      titler,
+      deresRef,
+      kontekst,
+      kjerne,
+      nesteBrevnummer(lest),
+      tidspunkt
+    );
   }
   if (sendes) {
     const avvik = tekstavvik(k, forhaandsvistBrev(rad));
@@ -1007,6 +980,61 @@ function skriv(
       avvisning: avvis('IKKE_GJELDENDE_PAA_SENDEDATOEN', UTEN_VIRKNING_MELDING(uten.grunn)),
     };
   return { godtatt: true, hendelser: [rad] };
+}
+
+/**
+ * Fryser brevteksten, titlene, hodet, nummeret, merkingen, Deres ref. og ordene rundt teksten i
+ * `data` (LV-U44, LV-U88, LV-U100). `brevnummer` er nummeret etter det høyeste i saken (LV-U45).
+ */
+export function frysBrevdelene(
+  data: Data,
+  brevtekst: Avsnitt[],
+  titler: Partial<Record<'brevtittel' | 'traadtittel', string>> & {
+    tittelopplysninger?: Tittelopplysninger;
+  },
+  deresRef: string[],
+  kontekst: Pick<Kontekst, 'brevhode' | 'part' | 'kontraktsforkortelse' | 'sakskode'>,
+  kjerne: Kjerne,
+  brevnummer: number,
+  tidspunkt: Date
+): void {
+  if (kjerne.format >= FORMAT_MED_RAMMETEKST) {
+    data.brevtekst = brevtekst.map(medLedeteksten);
+    Object.assign(data, titler);
+  } else if (kjerne.format >= FORMAT_MED_BREVOPPBYGNING) {
+    data.brevtekst = brevtekst;
+    Object.assign(data, titler);
+  } else {
+    data.brevtekst = brevtekst.map((a) => {
+      const avsnitt = { ...a };
+      delete avsnitt.oppbygning;
+      return avsnitt;
+    });
+    if (titler.brevtittel) data.brevtittel = titler.brevtittel;
+  }
+  const brevhode = frysBrevhode(kontekst.brevhode, kjerne.format);
+  if (kjerne.format >= FORMAT_MED_BREVHODE) data.brevhode = brevhode;
+  // LV-U44: nummeret etter det høyeste i saken.
+  data.brevnummer = brevnummer;
+  // LV-U44: merkingen fryses i brevet, så en senere henvisning viser til den som
+  // står på det, også om kontraktsforkortelsen endres (oppdragsgiver 04.11 i #1570). Uten
+  // forkortelsen merkes brevet ikke, og leveringen avviser sendingen (S2 A i #1497).
+  const merking = kontekst.kontraktsforkortelse
+    ? brevmerking(kontekst.kontraktsforkortelse, kontekst.sakskode, brevnummer)
+    : null;
+  if (merking) {
+    data.merking = merking;
+    // LV-U23, LV-U27, A-3 A i #1497: Deres ref. fryses med hodet, slik journalen står nå.
+    if (deresRef.length) data.deres_ref = deresRef;
+  }
+  if (kjerne.format >= FORMAT_MED_RAMMETEKST)
+    data.rammetekst = rammetekst(
+      brevhode,
+      kontekst.part,
+      merking,
+      merking ? deresRef : [],
+      norskDato(tidspunkt.toISOString())
+    );
 }
 
 /** LV-U45: et nummer kan stå to ganger i saken, så det neste regnes fra det høyeste. */
@@ -1064,7 +1092,7 @@ function frysBrevhode(hode: Brevhode | undefined, format: number): Brevhode {
 }
 
 /** MM-U58: sammenlikner det avsenderen har sett med det kjernen fryser. */
-function tekstavvik(
+export function tekstavvik(
   vist: Partial<ForhaandsvistBrev>,
   laget: ForhaandsvistBrev | null
 ): Avvisning | null {

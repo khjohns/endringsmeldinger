@@ -12,8 +12,10 @@ export type Part = 'TE' | 'BH';
 
 /** Sakstypen for en KOE-sak (KT-U12, arbeidsvalget 15.12 i #2996). */
 export const KRAV_OM_ENDRINGSORDRE = 'krav_om_endringsordre' as const;
+/** Sakstypen for en EO-sak, der byggherren utsteder endringsordren (EO-U39 punkt 1). */
+export const ENDRINGSORDRE = 'endringsordre' as const;
 /** Sakstypene kjernen har regler for, hver med sin modul i `sakstyper/register.ts` (#2997). */
-export const SAKSTYPENE = [KRAV_OM_ENDRINGSORDRE] as const;
+export const SAKSTYPENE = [KRAV_OM_ENDRINGSORDRE, ENDRINGSORDRE] as const;
 export type Sakstype = (typeof SAKSTYPENE)[number];
 
 /**
@@ -308,7 +310,29 @@ export type Utsagn =
    * GR-U34 punkt 6–7 (OV-U45): henvisningen til svaret på forholdet gitt utenfor løsningen.
    * `gjelder` er versjonen av påberopelsen.
    */
-  | ({ id: string; art: 'henvisning_til_svar'; gjelder: string } & Dokumentet);
+  | ({ id: string; art: 'henvisning_til_svar'; gjelder: string } & Dokumentet)
+  /**
+   * Endringsordren etter punkt 31.3 i en EO-sak (EO-U39 punkt 1, 5 og 20). `omfatter` er KOE-sakene
+   * den omfatter, som `sak_id`-er, og `beskrivelse` er byggherrens pålegg. Bare i en EO-sak.
+   */
+  | {
+      id: string;
+      art: 'endringsordre';
+      omfatter: string[];
+      beskrivelse: string;
+      konsekvenser?: Konsekvenser;
+    };
+
+/**
+ * Om endringen har konsekvenser for SHA, kvalitet eller annet, med én beskrivelse (BF-06, malen).
+ * Uten feltet er spørsmålet ikke besvart.
+ */
+export interface Konsekvenser {
+  sha: boolean;
+  kvalitet: boolean;
+  annet: boolean;
+  beskrivelse?: string;
+}
 
 /** Dokumentet byggherren viser til i henvisningen etter GR-U34 punkt 6. */
 export type Dokumentet =
