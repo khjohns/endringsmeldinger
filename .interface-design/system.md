@@ -440,8 +440,10 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
 - **Henvisningen til NS 8407 står dempet ved overskriften** til et punkt i svaret på
   vederlagskravet og fristkravet (#3018), til høyre på linja som «pkt. 34.1.2», og ikke i overskriften, i
   spørsmålet om oppgjørsformen eller i svarene (`Hjemmel` i `Spoersmaal`, oppdragsgiver
-  16.12, #3016). Skjermleseren leser den med overskriften. Brevet og panelet «Punktene i
-  brevet» har henvisningen i overskriften som før.
+  16.12, #3016). Skjermleseren leser den med overskriften. Panelet «Punktene i brevet» har
+  henvisningen dempet ved navnet på punktet på samme måte, også på smal skjerm, og svarene i
+  panelet og leselinjene har den ikke i parentes («Mener regningsarbeid»). Verbene står
+  (#3021). Brevet har henvisningen i overskriften som før.
 - **Datoene ved varselet står som rader** i svaret på vederlagskravet og fristkravet, og i
   kravskjemaene for vederlag og frist: navnet, datoen og kilden, og til slutt tiden brukt i
   kalenderdager (`varden/Datorader.svelte`, oppdragsgiver 16.12, #3016, #3017, #3018, #3019).
