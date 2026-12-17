@@ -6,40 +6,196 @@
 Valgene øverst tilhører skissen. Bytt én innstilling om gangen med samme brev åpent.
 Start med B, Fjord, dobbel ring og venstrestrek.
 
-## Hva må leseren kunne gjøre?
+## Hvorfor vi gjør dette
 
-Leseren skal finne riktig brev, se sammenhengen med de andre brevene og oppdage hva som
-krever oppfølging. «Kravet og svaret» gir oversikten over partenes standpunkter. Brevet
-gir ordlyden. Beløp, oppgjørsformer, begrunnelser og faste utdrag fra krav eller svar kan
-gi et ufullstendig bilde av et sammensatt standpunkt og er derfor utelatt fra raden.
-Søket viser et kort utdrag ved treff i teksten.
+Tenk deg at du kommer tilbake til saken etter noen dager. Det siste brevet er et varsel.
+Du har en akseptfrist på et tidligere svar, og det mangler en dato i kravet som svaret
+gjelder. Du skal kunne oppdage begge deler mens du leser varselet. Når du velger svaret,
+skal du se hvilket krav det gjelder og kunne lese hele begrunnelsen før du bestemmer deg.
+Dette er situasjonen vi prøver i BF-52.
 
-## Retningen vi ønsker å prøve
+Vi vil redusere hvor mange opplysninger leseren må vurdere på nytt for hver rad.
+En opplysning som virker nyttig i én rad, blir fort krevende når den gjentas gjennom
+ti brev, flere versjoner av et krav og svar med ulike forutsetninger. Leseren må da
+avklare om hvert beløp fortsatt gjelder, om et svar er ubetinget, og om en manglende
+sum betyr at noe mangler. Denne vurderingen stjeler oppmerksomhet fra oppgaven med å
+finne riktig brev. Kontraktsarbeidet krever allerede betydelig konsentrasjon.
 
-- **Datolinja** samler brevnummer, dato og relasjon. Henvisninger til brev i tråden kan
-  åpnes direkte. Behold kilden til datoen når registreringsdato og sendedato avviker.
-  Gjeldende brev har uthevet nummer og tekst om hva som gjelder.
-- **Tittelen** identifiserer varselet uten punktnummer eller ekstra linje. I BF-37 gjelder
-  brev 3 både regningsarbeid og justering av enhetspriser. Brev 2 beholder den generelle
-  tittelen. Vurder regelen for sammensatte varsler opp mot #2500 før bygging.
-- **Rytmen** bygger på en tynn forbindelsesstrek mellom avsenderne og 16 px luft over
-  og under hver rad. Horisontale skiller mellom brev er fjernet. Unngå flere venstrerammer
-  inne i en oppføring. Den mørke 3 px streken i venstre marg følger hele det åpne brevet.
-- **Avsender og sammenfall** deler plass. TE er åpen, BH fylt og felles registrering
-  halvfylt. Den ytre ringen er 2 px med 3 px luft rundt symbolet. Den erstatter haken
-  til høyre på de oppføringene som viser virksom enighet. Kjernen avgjør hvilke brev det
-  gjelder. Rekkefølge og naboskap alene sier ingenting om sammenfall. Relasjonen må også
-  være forståelig i tekst. Enighet kan opphøre.
-- **Fjord** markerer gjeldende brev, også ved avslag. Fargen er 20 % av profilens
-  #498876 mot hvitt, avrundet til #DBE7E4. Skillet mot valgt flate #EFF6F2 er omtrent
-  1,155:1. Den lyse varianten #EFF3F2 ligger under prosjektets grense på 1,15:1
-  (#2912). Sammenlign med opprinnelig #D6E8DF. Behold dyp grønn til avsender og handling.
-- **Handlinger** følger oppgaven. B beholder «Oppdater kravet», «Godta svaret» og
-  «Oppdater påberopelse» ved brevet i tråden. Datolenken står i verktøylinjen ved det
-  åpne brevet. Ingen egen boks gjentar opplysningen fra brevet. Akseptfrist og beskjed
-  om manglende dato står synlig selv når et annet brev er åpent. «Rett datoen» for
-  registrert korrespondanse finnes allerede i høyrepanelet. «Korriger datoen» og
-  «Oppgi datoen» gjelder andre opplysninger og må beholde hver sine vilkår.
+Referansene til Apple og GNOME handler om hvor mye leseren må forholde seg til i
+normalvisningen. Vi ønsker få, gjenkjennelige valg og en forutsigbar plass å finne
+detaljene. Den viktigste innvendingen mot forenkling er at en ryddig skjerm kan skjule
+en oppgave. Derfor er det like viktig å prøve skissen med «feil» brev åpent som å se
+på den når alle relevante handlinger allerede er synlige.
+
+**Det vi ber om innspill på** er om denne fordelingen hjelper begge parter å orientere
+seg, også når de tolker saken ulikt. Vi har valgt en retning for skissen. Om brukerne
+forstår den, må fortsatt undersøkes. Størrelser, ordlyd, plassering og visuell vekt i
+skissen er forslag. Gjeldende vedtak og reglene i kjernen står ved lag.
+
+## Hvor går grensen for hva vi viser?
+
+| Når leseren spør | Hvor svaret bør finnes | Hva det betyr for utformingen |
+| --- | --- | --- |
+| Hvem skrev hva, i hvilken rekkefølge, og hva krever oppfølging? | Brevtråden | Stabil plassering av part, brevnummer, dato, tittel, relasjon og eventuelle frister. |
+| Hva krever partene og hvor er de enige eller uenige? | «Kravet og svaret» under tråden | Beløp, oppgjørsform, poster og forbehold må kunne leses i sammenheng. Denne oversikten er utenfor skissen. |
+| Hva ble faktisk skrevet, og hva fulgte med? | Brevet eller registreringen i høyrepanelet | Ordlyd, begrunnelse, filnavn, dokumentasjon og kilden til registrerte opplysninger. |
+| Hva kan jeg gjøre med opplysningene i dette brevet? | Verktøylinjen til det åpne brevet | En presis lenke uten å gjenta brevteksten. Hold handlingen visuelt utenfor selve dokumentet. |
+
+Vurder en ny linje ved å spørre om den ville fått leseren til å velge et annet brev,
+oppdage en frist eller handle annerledes før brevet åpnes. Hvis svaret er nei, undersøk
+først om opplysningen allerede finnes i høyrepanelet eller i «Kravet og svaret».
+Hvis svaret er ja, prøv om en bedre tittel eller en kort relasjon er tilstrekkelig.
+
+### Hvorfor vi gikk bort fra faste utdrag
+
+Den første ideen var å la leseren skumme utviklingen ved hjelp av beløp, antall dager
+og korte utdrag. BF-04 viser faren. Et subsidiært beløp på 60 000 kroner kan leses som
+en ubetinget godkjenning dersom avslaget og innsigelsen som står foran beløpet, forsvinner.
+Et krav om regningsarbeid kan være meningsfullt uten fast sum. En fast plass for beløp
+vil da enten stå tom eller kreve enda en forklaring. Vi ville samtidig ha laget en
+parallell versjon av oversikten som allerede står under tråden.
+
+BF-37 viser den motsatte feilen. To brev fra samme part på samme dato med tittelen
+«Varsel om vederlagsjustering» tvinger leseren til å åpne begge. Her kan vi skille
+brevene ved å navngi det varslede arbeidet i tittelen. «Varsel om regningsarbeid»
+forteller hvilket dokument jeg skal åpne. At en bestemt kravpost gjøres opp som
+regningsarbeid, hører hjemme i den faglige oversikten. Dette skillet forklarer hvorfor
+samme ord kan høre hjemme i en varseltittel og likevel være overflødig i en kravrad.
+For flere varsler i ett brev prøver vi én felles tittel uten punktnumre (se #2500). En lang liste
+over arbeider vil motvirke hensikten. Prøv også en sak der to varsler gjelder samme type arbeid.
+
+## Hvordan de visuelle valgene henger sammen
+
+### Fire spørsmål som må kunne få ulike svar
+
+| Spørsmål | Signal | Hva som skal skje når jeg åpner et annet brev |
+| --- | --- | --- |
+| Hvor i historikken er jeg? | Rekkefølge, nummer, datolinje og tynn strek mellom partene | Rekkefølgen består. Streken følger historikken også mellom brev som ikke svarer på hverandre. |
+| Hva leser jeg nå? | Mørk venstrestrek langs hele den åpne raden | Bare denne markeringen flytter seg med leseren. |
+| Hva gjelder fortsatt? | Fjord-flate, fremhevet nummer og tekst på datolinja | Markeringen blir stående på de relevante brevene selv om et nyere brev åpnes. |
+| Hvilke to brev viser virksom enighet? | Dobbel ring rundt begge partssymbolene og konkret relasjon i tekst | Begge ringene blir stående så lenge enigheten virker. |
+
+Vi fjernet tidligere forbindelsesstreken fordi flere parallelle venstrerammer i radene
+gjorde tråden urolig. Nå prøver vi motsatt prioritering. Den gjennomgående streken gjør
+det lettere å følge skiftet mellom partene når oppføringene har ulik høyde. Vi fjerner
+rammer rundt innhold og horisontale skiller mellom brevene. Vi beholder én kraftigere
+strek i ytterkanten ved åpent brev. Prikken vi prøvde, kunne leses som «ulest».
+En ramme rundt hele raden ville også gitt en ny avgrensning inne i Fjord-flaten.
+
+**Forseglingen** oppstod da vi spurte om den grønne haken til høyre kunne uttrykke
+forholdet mellom to brev tydeligere. En hake kan bety ferdig, godkjent eller kontrollert.
+En ytre ring rundt både TE og BH gir de to oppføringene et felles kjennetegn, samtidig
+som hver part beholder sitt eget symbol. Blikket kan følge én kolonne. Vi prøvde først
+ringen som lesemarkør. Den er nå forbeholdt enighet, også når begge brev er lukket.
+Forsegling er en visuell idé. Den innebærer ingen signering, låsing eller avslutning av saken.
+
+Vurder symbolene mot disse tilfellene fra [designsystemet](../../../.interface-design/system.md)
+og #2582 og #2910.
+
+- Ved sammenfall mellom krav og svar er det disse to brevene som får markeringen.
+- Når TE godtar et svar, er paret svaret og aksepten. I BF-01 gjelder det brev 4 og 5.
+  Kravet i brev 3 får ingen ring. Tre brev på rad kan derfor handle om samme krav og ha
+  ulike markeringer.
+- En betinget enighet får ingen forsegling. De gjeldende brevene beholder den aktive
+  flaten. Ved virksom enighet står paret på hvit flate. Når virkningen opphører, må
+  historikken fortsatt kunne fortelle hva som ble godtatt.
+- Hvis to par er synlige samtidig, kan fire like ringer alene ikke vise hvilke brev
+  som hører sammen. Nummererte henvisninger er derfor avgjørende.
+
+**En konkret svakhet i skissen** er at det fiktive paret i brev 3 og 4 bare sier
+«besvart i» og «svar på». Det beskriver en relasjon, men forteller ikke om sammenfall.
+Ved bygging må teksten for eksempel si «godkjent i brev 4» og «godkjenner kravet i brev 3»
+når det er dette kjernen viser. Prøv om betydningen fortsatt er klar uten farge og symboler.
+Det er en viktigere prøve enn om den rene ringen ser penere ut enn haken.
+
+### Hvorfor Fjord ble valgt
+
+I BF-37 kan nesten hele tråden være gjeldende. I BF-52 kan det nyeste brevet stå på
+hvit flate mens et eldre krav og svar fortsatt gjelder. Den første prototypen lysnet
+bakgrunnen så mye at skillet mot andre flater nesten forsvant. Det viste at vi måtte
+vurdere metning og lyshet hver for seg. Fjord gir et kjøligere preg enn den opprinnelige
+grønnfargen ved omtrent samme lyshetskontrast. Det passer en arbeidsflate som også
+skal kunne fremheve et avslag uten å antyde et positivt utfall.
+
+Profilguidens dype grønn gir tyngde til handlinger og avsender, og blekk gir lesbar tekst.
+Vi vurderte Salvie og en gul detalj i forseglingen. Gult trekker oppmerksomheten mot
+et punkt der partene allerede er enige. I denne sammenhengen bør en frist som krever
+handling være lettere å oppdage. Fjord-tonen er vårt forslag utledet fra profilen.
+Grensen 1,15 gjelder skillet mellom bestemte flater i prosjektet. Tekst, knappekanter,
+søk og tastaturfokus må kontrolleres separat mot bakgrunnen der de faktisk vises.
+
+## Fire områder som trenger en ny vurdering
+
+### 1. Datolinja skal forklare sammenhengen
+
+Tittelen har størst visuell vekt. Linja over gir et stabilt holdepunkt for nummer, dato
+og relasjon. «Brev 4  1. okt. 2026 · svar på brev 3 · godtatt i brev 5» lar leseren
+følge begge retninger gjennom historikken. Prøv hva som skjer når linja brytes.
+Hvilke ord kan kortes ned før det blir uklart hvem som gjorde hva? Behold henvisningene
+som gjør det mulig å hoppe direkte til kilden. Vurder også om man enkelt finner tilbake.
+
+For korrespondanse sendt utenfor løsningen kan registreringsdato og sendedato ha ulik
+betydning. «Lagt til» må være synlig. En som har registrert motpartens brev, er ikke
+nødvendigvis den som sendte det. En halvfylt sirkel betyr at begge registrerte dokumentet.
+Den sier ingenting om hvorvidt de er enige om innholdet, datoen eller hvordan det ble sendt.
+
+### 2. Handlingene må være synlige på riktig tidspunkt
+
+| Variant | Hva vi vinner | Hva vi risikerer |
+| --- | --- | --- |
+| A · I tråden | Alle lenker kan oppdages før leseren åpner et brev. | Gjentatte korreksjonslenker konkurrerer med oppgaven som fører saken videre. |
+| B · Delt | Frist og svarvalg er tilgjengelige fra historikken. Opplysninger kan rettes ved kilden. | En skjult datolenke kan bli vanskelig å finne. En kort beskjed i raden må være tilstrekkelig til at leseren åpner riktig brev. |
+| C · Ved brevet | Den roligste listen og ett sted å lete etter handlinger for valgt brev. | Leseren må vite hvilket brev som skal åpnes for å oppdage hva som er mulig. |
+
+**Hvorfor B foreløpig er valgt.** I BF-52 gjelder fristen svaret i brev 4. Når brev 5
+er åpent, må leseren fortsatt kunne oppdage «Godta svaret» og «Oppdater kravet».
+I brev 3 mangler en dato. Raden gir beskjed om mangelen, mens «Oppgi datoen» vises
+ved det åpne brevet. I BF-37 kan «Oppdater påberopelse» føre saken videre.
+«Korriger datoen» gjelder en konkret opplysning i den tidligere påberopelsen.
+
+I første utgave av B gjentok et hvitt kort over dokumentet når TE ble klar over
+forholdet. Kortet skjøv brevet ned og ga en enkelt opplysning nesten like stor visuell
+vekt som dokumentet. Vi beholdt lenken og fjernet gjentakelsen. Nå står brevnummer og
+sendetid til venstre, datolenken ved siden av blaingen, og selve arket under. Dette
+skiller handlingene i løsningen fra partens ordlyd i et allerede sendt brev.
+
+Det gjenstår å avgjøre om plasseringen tett på sendetiden gjør datoen tvetydig.
+Be en leser forklare hva som kommer til å bli endret før vedkommende klikker.
+Sjekk også om primærknappen «Oppdater kravet» fremstår som en faglig anbefaling.
+Når begge veier er reelle, kan lik visuell vekt være riktigere. En visuell flytting
+skal verken utvide hvem som kan korrigere noe eller endre hvordan en retting dokumenteres.
+
+### 3. Avvikende oppføringer må tåle samme struktur
+
+- Ved et innlegg er henvisningen til kilden viktigere enn en ny statusbrikke.
+- Ved retting må leseren kunne finne gjeldende dato og opphavet til endringen.
+  Ved ulike opplysninger fra partene må begge kildene bevares. Se BF-49 og BF-50.
+- Vis antall vedlegg i oversikten og navn ved dokumentet. Et søketreff i filnavnet
+  kan gjøre selve navnet nødvendig i raden. Stanset levering kan endre hva brukeren
+  gjør og må vurderes særskilt.
+- Søkeutdrag skal forklare et treff mens leseren søker. Når søket lukkes, skal tråden
+  igjen være kompakt. Kontroller at forbindelsesstreken ikke får et filtrert utvalg
+  til å se ut som en komplett historikk.
+- «Svar ikke registrert» er en opplysning om fravær. Den stiplede markøren må ikke
+  få leseren til å tro at BH har sendt et nytt brev eller er forpliktet til å svare.
+
+### 4. Luft skal vise hva som hører sammen
+
+Uten vannrette skiller må avstanden fra datolinja til tittelen være mindre enn avstanden
+til neste brev. Frist og knapper skal leses som en del av riktig oppføring også når to
+naborader har samme bakgrunn. Sammenlign tre korte varsler med tråden som har vedlegg,
+innlegg og rettet dato. Se om øyet finner neste brev uten at den lengste raden gjør
+resten unødig luftig. Åpne et brev midt i tråden og legg merke til om raden flytter seg.
+
+## Utgangspunkt for visuell sammenligning
+
+| Egenskap | Verdi prøvd i skissen |
+| --- | --- |
+| Forbindelse og åpent brev | 1 px mellom symbolene, 3 px i venstre marg ved åpent brev |
+| Avsender og ring | 32 px symbol, 3 px luft og 2 px ytre ring ved virksom enighet |
+| Vertikal avstand | 16 px over og under innholdet, mindre mellom linjene i samme rad |
+| Fjord | 20 % av #498876 mot hvitt, avrundet til #DBE7E4. Omtrent 1,155:1 mot #EFF6F2 |
+| Sammenligning | Opprinnelig #D6E8DF og lys #EFF3F2. Den lyse ligger under prosjektets grense på 1,15:1 i #2912 |
 
 ## Oppgaver for den som vurderer
 
@@ -54,7 +210,7 @@ Søket viser et kort utdrag ved treff i teksten.
 3. **Korrespondanse** – Åpne brev 4 og deretter brev 2. Forklar hvilke brev som hører
    sammen, hvem som har registrert referatet, og hvilken dato som ble rettet.
    Sammenlign ren ring, integrert hake og hake til høyre. Bytt mellom prikk og
-   venstrestrek. Kan prikken forveksles med ulest? Søk etter «fundament» og følg
+   venstrestrek. Kan prikken forveksles med ulest? Søk etter «fundament», lukk søket og følg
    henvisningen i innlegget. Vurder luft, treffutdrag og lesbarhet på lange rader.
 4. **Utenfor skissen** – Prøv også flere samtidige sammenfall, brutt enighet,
    ulike datoer oppgitt av partene, stanset levering og lange titler i demoruta.
