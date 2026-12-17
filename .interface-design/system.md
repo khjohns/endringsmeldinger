@@ -50,9 +50,18 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     er 26 px høyt og 24 px under 601 px, og bredden følger høyden. Det står først i topplinja og
     øverst på «Om Termino», som én lenke til forsiden med det tilgjengelige navnet «Termino»
     (`role="img"`). Det har minst en halv flishøyde fri rundt seg (profilguiden).
-  - **Innloggingen** har ordmerket alene ved landskapet (#2965). Kortet er delt fra 721 px og stablet under. Ordmerket
-    er 42 px og 32 px, utenfor skalaen fordi det er en logo. Himmelen og landskapet har egne
-    farger, og i mørkt tema går landskapet over i `--surface`.
+  - **Innloggingen** har illustrasjonen fra pakken (#2965, #3048). Fra 721 px er kortet delt i to
+    like kolonner, med kombinasjonsmerket på 32 px over «Logg inn» og illustrasjonen til høyre.
+    Under 721 px er kortet stablet med illustrasjonen først, og merket på 28 px og undertittelen
+    står på himmelen i den mørkegrønne fargen fra pakken i begge temaene (oppdragsgiver 17.12).
+    I mørkt tema går illustrasjonen over i `--surface`. Illustrasjonen beskjæres ikke, så hele
+    motivet synes, og blir skjemaet høyere, fyller himmelfargen fra bildet flaten over. Den er
+    dekorativ og har tom alt-tekst.
+  - **Prosjektvelgeren** har banneret fra pakken øverst i kortet, med utsnittet fra
+    klassen for banneret i `profil/termino.css`: 5 : 1, og 3 : 1 under 601 px (#3048). Overskriften står under banneret på
+    `--surface`.
+  - **Bildene** ligger i `src/lib/assets/termino/` som WebP i to bredder, skalert ned fra
+    originalene i pakken.
   - **Favikonet** er symbolet fra `ikon/` i pakken, i SVG, ICO og 180 px for Apple.
   - **Topplinja er lik på alle sidene med innlogging** (`toppen/Topplinje.svelte`): prosjektvelgeren,
     sakslisten, saken, «Ny sak» og skjemaene. Den har kombinasjonsmerket, en loddrett skillelinje og

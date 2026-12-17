@@ -1,6 +1,6 @@
 <!--
-  Innloggingen med Catenda, etter variant 3 i `docs/design/prototyper/solfar/innlogging.html`
-  (#2965). Ordmerket står alene, fordi symbolet står på steinen i landskapet (#2688).
+  Innloggingen med Catenda (#2965), med merket og illustrasjonen fra
+  `docs/design/termino/eksempler/Innlogging.png` (#3048). Illustrasjonen er dekorativ.
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
@@ -9,7 +9,9 @@
   import { gaaTilInnlogging } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
-  import Landskap from './Landskap.svelte';
+  import Terminomerke from '#lib/components/varden/Terminomerke.svelte';
+  import illustrasjon480 from '#lib/assets/termino/innlogging-480.webp';
+  import illustrasjon960 from '#lib/assets/termino/innlogging-960.webp';
 
   const retursti = $derived(page.url.searchParams.get('return_to') || '/');
 
@@ -45,13 +47,23 @@
 
 <div class="tema-varden side">
   <main class="kort">
-    <div class="landskap">
-      <p class="ordmerke">Termino</p>
-      <p class="undertittel">Krav og endringer i totalentrepriser</p>
-      <Landskap />
+    <!-- Merket og undertittelen står på himmelen bare når kortet er stablet (oppdragsgiver 17.12). -->
+    <div class="illustrasjon">
+      <div class="hode">
+        <Terminomerke />
+        <p>Krav og endringer i totalentrepriser</p>
+      </div>
+      <img
+        src={illustrasjon960}
+        srcset="{illustrasjon480} 480w, {illustrasjon960} 960w"
+        sizes="(max-width: 720px) 440px, 448px"
+        width="960"
+        height="960"
+        alt=""
+      />
     </div>
-
     <section aria-labelledby="logg-inn-tittel">
+      <div class="merke"><Terminomerke /></div>
       <h1 id="logg-inn-tittel">Logg inn</h1>
       <p class="ingress">
         {retursti === '/'
@@ -102,7 +114,6 @@
 
 <style>
   .side {
-    --himmel: #174d44;
     min-height: 100dvh;
     display: grid;
     place-items: center;
@@ -111,13 +122,10 @@
     color: var(--ink);
     font-family: var(--font-sans);
   }
-  :global(:root.dark) .side {
-    --himmel: #143f39;
-  }
   .kort {
     width: min(896px, 100%);
     display: grid;
-    grid-template-columns: 44% 56%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     background: var(--surface);
     border-radius: var(--r-kort);
     box-shadow:
@@ -125,30 +133,41 @@
       0 1px 3px rgb(22 61 48 / 10%);
     overflow: hidden;
   }
-  .landskap {
+  /* Hele motivet skal synes (eksempelet i pakken), så bildet beskjæres ikke. Blir skjemaet
+     høyere enn bildet, fyller himmelfargen fra bildets øvre kant flaten over. */
+  .illustrasjon {
+    --himmel: #fee3a7;
+    position: relative;
     display: flex;
     flex-direction: column;
-    padding-top: var(--spacing-10);
+    justify-content: flex-end;
+    grid-area: 1 / 2;
     background: var(--himmel);
-    color: #fff;
   }
-  .landskap :global(svg) {
-    margin-top: auto;
+  section {
+    grid-area: 1 / 1;
   }
-  /* Ordmerket er en logo utenfor skalaen (system.md, «Merket er Termino»). */
-  .ordmerke {
-    margin-left: var(--spacing-10);
-    font-size: 42px;
-    font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
+  /* Teksten står på den lyse himmelen i begge temaene, så fargen følger ikke temaet. */
+  .hode {
+    display: none;
+    padding: var(--spacing-6) var(--spacing-6) 0;
+    color: #174d44;
+    --terminomerke-hoyde: 28px;
   }
-  .undertittel {
-    margin: var(--spacing-2) 0 0 var(--spacing-10);
-    max-width: 240px;
-    font-size: 16px;
+  .hode p {
+    margin-top: var(--spacing-2);
+    font-size: 14px;
     line-height: 1.5;
-    color: #d6ebe2;
+  }
+  .illustrasjon img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .merke {
+    margin-bottom: var(--spacing-10);
+    color: var(--brand);
+    --terminomerke-hoyde: 32px;
   }
   section {
     align-self: center;
@@ -226,23 +245,22 @@
       display: block;
       max-width: 440px;
     }
-    .landskap {
-      padding-top: var(--spacing-6);
+    .hode {
+      display: block;
     }
-    .landskap :global(svg) {
-      margin-top: -48px;
-    }
-    .ordmerke {
-      margin-left: var(--spacing-6);
-      font-size: 32px;
-    }
-    .undertittel {
-      max-width: 160px;
-      margin: var(--spacing-1) 0 0 var(--spacing-6);
-      font-size: 14px;
+    .merke {
+      display: none;
     }
     section {
-      padding: var(--spacing-8) var(--spacing-6) var(--spacing-5);
+      padding: var(--spacing-6) var(--spacing-6) var(--spacing-5);
+    }
+    /* I mørkt tema går illustrasjonen over i kortet, som landskapet gjorde (#2965). */
+    :global(:root.dark) .illustrasjon::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 64px;
+      background: linear-gradient(transparent, var(--surface));
     }
     footer {
       margin-top: var(--spacing-6);
