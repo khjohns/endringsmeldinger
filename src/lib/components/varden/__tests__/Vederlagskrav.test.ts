@@ -704,7 +704,9 @@ describe('totalentreprenørens standpunkt til svaret står i forbeholdet sist (L
     const hodet = screen
       .getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
       .closest('header')!;
-    expect(hodet).toHaveTextContent(/Gjeldende svar på kravet er brev \d+\./);
+    // #3020: en ny versjon erstatter kravet, og hodet nevner ikke svaret.
+    expect(hodet).toHaveTextContent(/erstatter brev \d+ av /);
+    expect(hodet).not.toHaveTextContent(/Gjeldende svar/);
     await fireEvent.input(feltet, { target: { value: ` ${STANDPUNKTET} ` } });
 
     await fireEvent.click(knapp('Se brevet før sending'));

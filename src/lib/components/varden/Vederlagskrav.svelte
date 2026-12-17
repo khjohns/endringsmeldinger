@@ -80,6 +80,7 @@
     type Brevref,
   } from './lesing';
   import {
+    HODET,
     dagensDato,
     dato,
     kalenderdager,
@@ -178,8 +179,6 @@
   const svarbrevet = $derived(eldre ? null : brevMed(u.spor.vederlag.gjeldendeSvar?.dokument));
   const paaberopelsen = $derived(brevMed(u.spor.forhold.gjeldendeKrav?.dokument));
   const forholdet = $derived(forholdetISaken(u));
-  // Brevet TE leser ved siden av: svaret på forrige krav, ellers påberopelsen.
-  const lesbart = $derived(svarbrevet ?? kravbrevet ?? paaberopelsen);
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes('vederlag')));
 
   const med = $derived(postene(v));
@@ -1025,14 +1024,15 @@
   {u}
   avsender="TE"
   oppfolging={eldre
-    ? { tekst: KRAVSKJEMA.eldre(kravbrevet, lagtTil!.dato), brev: kravbrevet }
+    ? {
+        linje: paaberopelsen ? HODET.forholdet(forholdet?.navn ?? null, paaberopelsen) : null,
+        brev: paaberopelsen,
+        merknader: [KRAVSKJEMA.eldre(kravbrevet, lagtTil!.dato)],
+      }
     : kravbrevet
-      ? { tekst: KRAVSKJEMA.folgerOpp(kravbrevet, svarbrevet), brev: lesbart }
-      : forholdet && paaberopelsen
-        ? {
-            tekst: KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen),
-            brev: lesbart,
-          }
+      ? { linje: HODET.erstatter(kravbrevet), brev: kravbrevet }
+      : paaberopelsen
+        ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
         : null}
   {lagtTil}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
@@ -1049,10 +1049,9 @@
     tekst: lagtTil ? LEGG_TIL.leggTilKravet : KRAVSKJEMA.seBrevet,
     onclick: seBrevet,
     opptatt: !!lagtTil && kjernesak.sender,
-    bred: true,
   }}
 >
-  {#snippet panel(sendeknapp)}
+  {#snippet panel()}
     <Kravpunkter
       {punkter}
       onpunkt={visPunkt}
@@ -1060,7 +1059,6 @@
       hjelp={KRAVSKJEMA.punkteneHjelp}
       aktiv={aktivt.punkt}
       venter={ventendePunkt}
-      handling={sendeknapp!}
     >
       {#snippet etterPunktene()}
         <Kravsummer

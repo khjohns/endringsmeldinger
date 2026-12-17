@@ -357,7 +357,9 @@ describe('funnene fra /code-review av #2488', () => {
       onforkast: () => {},
     });
     const nummer = brevene(u).find((b) => b.id === krav.dokument)!.nummer;
-    expect(screen.getByText(new RegExp(`^Svarer på brev ${nummer} `))).toBeInTheDocument();
+    expect(document.querySelector('.gjelder')).toHaveTextContent(
+      new RegExp(`^i brev ${nummer} av `)
+    );
   });
 
   it('brevtråden og tidslinja kaller et brev med svar bare på varslene i både vederlaget og fristen etter varslene (#2481)', () => {

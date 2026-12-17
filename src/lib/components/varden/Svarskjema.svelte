@@ -27,7 +27,6 @@
   import Kravpunkter from './Kravpunkter.svelte';
   import { punktetISyne } from './punktetisyne.svelte';
   import Melding from './Melding.svelte';
-  import Knapp from './Knapp.svelte';
   import { fraLista, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Tidslinje from './Tidslinje.svelte';
@@ -45,7 +44,7 @@
     type Postvelger,
     type Skjemapunkt,
   } from './svarskjema';
-  import { HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR } from './tekster';
+  import { HODET, HOVEDLINJER, LEGG_TIL, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR } from './tekster';
   import { lagtTil as kommandoenLagtTil, type Korrespondansevalg } from './korrespondansen';
   import Forbehold from './Forbehold.svelte';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
@@ -181,6 +180,14 @@
   // og et svar lagt til oppgir brevet selv (`svarerPaa`), og står uten «gjeldende».
   const svarPaaGjeldendeKrav = $derived(
     !svarerPaa && u.spor[spor].gjeldendeKrav?.dokument === kravbrevet.id
+  );
+  // «gjeldende» står bare når kravet eller påberopelsen har flere versjoner (#3020).
+  const gjeldende = $derived(
+    svarPaaGjeldendeKrav && u.spor[spor].krav.length > 1
+      ? spor === 'forhold'
+        ? 'påberopelse'
+        : 'krav'
+      : null
   );
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
   const datoer = $derived(datoerISporet(u, spor));
@@ -331,9 +338,7 @@
     const foersteValg = gruppe.querySelector('label') ?? gruppe;
     const avstand =
       foersteValg.getBoundingClientRect().bottom - seksjon.getBoundingClientRect().top;
-    // Linja med sendeknappen ligger fast nederst på smal skjerm og dekker det som står under den.
-    const linja = document.querySelector('.kompakt')?.getBoundingClientRect().height ?? 0;
-    if (avstand < document.documentElement.clientHeight - linja) {
+    if (avstand < document.documentElement.clientHeight) {
       seksjon.scrollIntoView({ block: 'start' });
     }
   }
@@ -391,14 +396,8 @@
     tekst: lagtTil ? LEGG_TIL.leggTilSvaret : HOVEDLINJER.seBrevet,
     onclick: seBrevet,
     opptatt: !!lagtTil && kjernesak.sender,
-    bred: true,
   });
 </script>
-
-{#snippet kompaktLinje(knappen: Snippet, tilPanelet: () => void)}
-  {@render knappen()}
-  <Knapp onclick={tilPanelet}>{HOVEDLINJER.seHovedlinjene}</Knapp>
-{/snippet}
 
 {#snippet begrunnelsesfelt(p: Begrunnelsespunkt, vedPunktet: boolean)}
   {@const id = begrunnelseId(p.punkt)}
@@ -437,9 +436,9 @@
   {u}
   avsender="BH"
   oppfolging={{
-    tekst: SKJEMA.svarerPaa(kravbrevet, svarPaaGjeldendeKrav ? spor : undefined),
+    linje: HODET.svar(kravbrevet, gjeldende),
     brev: kravbrevet,
-    forrige: forrigeSvar ? SKJEMA.forrigeSvar(forrigeSvar, forrigeMedEndringsordre) : undefined,
+    merknader: forrigeSvar ? [SKJEMA.forrigeSvar(forrigeSvar, forrigeMedEndringsordre)] : [],
   }}
   {onvedsiden}
   {lagtTil}
@@ -454,10 +453,9 @@
   forkastTekst={SVARSKJEMA.forkastTekst}
   {onforkast}
   knapp={stopp === null ? knapp : null}
-  kompakt={{ etikett: SVARSKJEMA.kompaktLinje, innhold: kompaktLinje }}
   {stoettekort}
 >
-  {#snippet panel(sendeknapp)}
+  {#snippet panel()}
     <Kravpunkter
       punkter={panelet}
       merknad={!panelet.length
@@ -467,7 +465,6 @@
           : undefined}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
-      handling={sendeknapp}
       levende
     />
   {/snippet}

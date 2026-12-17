@@ -80,7 +80,10 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(skallet()).toHaveClass('toArk');
     expect(omslaget()).toBeInTheDocument();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Les brevet ved siden av' }));
+    // #3020: brevnummeret i linja under tittelen åpner brevet ved siden av.
+    await fireEvent.click(
+      within(document.querySelector('.gjelder') as HTMLElement).getByRole('button')
+    );
     expect(screen.getByRole('button', { name: 'Lukk brevet' })).toBeInTheDocument();
     expect(omslaget()).toBeInTheDocument();
     expect(skallet()).not.toHaveClass('innfelt');

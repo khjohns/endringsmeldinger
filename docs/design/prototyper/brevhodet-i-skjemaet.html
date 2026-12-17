@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hodet i brevskjemaene</title>
+<!--
+  Skisse av hodet i brevskjemaene (#3020), versjon 1: dagens hode og forslaget i samme ramme, og
+  forslaget i de andre tilfellene. Hodet leses som én setning på tre nivåer: brevnummeret, tittelen
+  og brevet utkastet gjelder. Stempelet «Utkast» står bare i panelet. Teksten er prototypetekst.
+  Fargene og målene er .tema-varden i src/lib/components/kontraktsbord/theme.css. Bare lyst tema.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#174d44;--brand-bg:#eff6f2;--canvas:#e9efec;--surface:#fff;--surface-inset:#f2f6f4;
+  --ink:#162925;--ink-2:#314840;--ink-3:#496057;--ink-4:#54665f;
+  --rule-color:#d8e1dc;--control-focus:#2656b8;
+  --draft:#5f4a00;--draft-bg:#fff1c8;--draft-border:#9e7f12;
+  --r-kort:6px;--font-sans:'Oslo Sans','Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}html,body{margin:0}h1,h2,h3,p{margin:0}
+body{background:var(--canvas);color:var(--ink);font:16px/1.5 var(--font-sans);padding:24px 16px;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}a:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+.ark{max-width:1320px;margin:0 auto;display:grid;gap:24px}
+.ark > header h1{font-size:22px;font-weight:600}
+.ark > header p{color:var(--ink-3);font-size:14px;margin-top:4px;max-width:75ch}
+.merke{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);margin-bottom:8px}
+
+/* Rammen: sidehodet, skjemaet til venstre og panelet til høyre. */
+.vindu{background:var(--surface);border:1px solid var(--rule-color);border-radius:var(--r-kort);overflow:hidden}
+.sidehode{display:flex;gap:16px;align-items:baseline;padding:14px 32px 0;font-size:15px}
+.sidehode .kode{color:var(--ink-3)}.sidehode strong{font-weight:600}
+.faner{display:flex;gap:32px;padding:10px 32px 0;border-bottom:1px solid var(--rule-color);font-size:14px;color:var(--ink-3)}
+.faner span{padding-bottom:10px}.faner .aktiv{color:var(--brand);font-weight:600;border-bottom:2px solid var(--brand)}
+.kropp{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.skjema{padding:28px 32px 8px;min-width:0}
+.hoyre{background:var(--canvas);padding:28px 24px}
+.panel{background:var(--surface);border:1px dashed var(--draft-border);padding:16px 18px;font-size:14px}
+.stempel{display:inline-block;font-size:12px;font-weight:600;color:var(--draft);background:var(--draft-bg);border:1px dashed var(--draft-border);padding:1px 8px}
+.panel h3{font-size:17px;font-weight:600;margin-top:10px}
+.panel p{color:var(--ink-3);margin-top:6px}
+.tilbake{display:inline-block;font-size:15px;color:var(--ink-2);text-decoration:none;margin-bottom:20px}
+.punkt{margin-top:28px;padding:20px 0 24px 12px;border-top:1px solid var(--rule-color);border-left:3px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+.punkt{gap:16px}.punkt h2{font-size:19px;font-weight:600}.punkt span{font-size:13px;color:var(--ink-4);white-space:nowrap}
+@media (max-width:860px){.kropp{grid-template-columns:1fr}.hoyre{order:-1;padding:12px 16px}.panel h3,.panel p{display:none}.skjema{padding:20px 16px 8px}.sidehode,.faner{padding-left:16px;padding-right:16px}}
+
+/* I dag. */
+.idag h1{font-size:28px;font-weight:600;line-height:1.25}
+.idag .svarer{font-size:14px;color:var(--ink-3);margin-top:6px}
+.idag .svarer a{margin-left:12px;font-weight:500}
+.idag .brevlinje{font-size:14px;color:var(--brand);margin-top:14px}
+
+/* Forslaget: nummeret, tittelen og brevet utkastet gjelder, lest som én setning. */
+.hode .nr{font-size:14px;font-weight:500;color:var(--ink-3);margin-bottom:2px}
+.hode h1{font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
+.hode .gjelder{font-size:17px;color:var(--ink-2);margin-top:4px}
+.hode .gjelder a{font-weight:500;text-underline-offset:3px}
+
+/* De andre tilfellene, uten rammen. */
+.tilfeller{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.tilfeller{grid-template-columns:1fr}}
+.tilfelle{background:var(--surface);border:1px solid var(--rule-color);border-radius:var(--r-kort);padding:18px 24px 22px}
+.tilfelle .naar{font-size:13px;color:var(--ink-4);margin-bottom:14px}
+</style>
+</head>
+<body>
+<div class="ark">
+  <header>
+    <h1>Hodet i brevskjemaene</h1>
+    <p>Versjon 1, til #3020. Hodet i byggherrens svar på vederlagskravet i dag og i forslaget, og forslaget i de andre tilfellene. Lenkene går ingen steder.</p>
+  </header>
+
+  <section>
+    <p class="merke">I dag</p>
+    <div class="vindu">
+      <div class="sidehode"><span>← Saker</span><span><span class="kode">KOE-17</span> <strong>Omprosjektering av peler</strong></span></div>
+      <div class="faner"><span>Forholdet</span><span class="aktiv">Vederlagsjustering</span><span>Fristforlengelse</span></div>
+      <div class="kropp">
+        <div class="skjema idag">
+          <a class="tilbake" href="#">← Tilbake til vederlagsjusteringen</a>
+          <h1>Svar på krav om vederlagsjustering i sak KOE-17</h1>
+          <p class="svarer">Svarer på gjeldende krav i brev 3 fra totalentreprenøren, 1. oktober 2026 <a href="#">Les brevet ved siden av</a></p>
+          <p class="brevlinje">› Brev 4 til totalentreprenøren</p>
+          <div class="punkt"><h2>Varselet om vederlagsjustering (punkt 34.1.2)</h2></div>
+        </div>
+        <div class="hoyre"><div class="panel"><span class="stempel">Utkast · ikke sendt</span><h3>Punktene i brevet</h3><p>Varselet om vederlagsjustering (punkt 34.1.2)<br>Ikke besvart</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="merke">Forslag</p>
+    <div class="vindu">
+      <div class="sidehode"><span>← Saker</span><span><span class="kode">KOE-17</span> <strong>Omprosjektering av peler</strong></span></div>
+      <div class="faner"><span>Forholdet</span><span class="aktiv">Vederlagsjustering</span><span>Fristforlengelse</span></div>
+      <div class="kropp">
+        <div class="skjema">
+          <a class="tilbake" href="#">← Tilbake til vederlagsjusteringen</a>
+          <div class="hode">
+            <p class="nr">Brev 4</p>
+            <h1>Svar på krav om vederlagsjustering</h1>
+            <p class="gjelder">i <a href="#">brev 3</a> av 1. oktober 2026</p>
+          </div>
+          <div class="punkt"><h2>Varselet om vederlagsjustering</h2><span>pkt. 34.1.2</span></div>
+        </div>
+        <div class="hoyre"><div class="panel"><span class="stempel">Utkast · ikke sendt</span><h3>Punktene i brevet</h3><p>Varselet om vederlagsjustering<br>Ikke besvart</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="merke">Forslaget i de andre tilfellene</p>
+    <div class="tilfeller">
+      <div class="tilfelle hode"><p class="naar">Kravet er lagt til som korrespondanse</p>
+        <p class="nr">Brev 13</p><h1>Svar på krav om vederlagsjustering</h1>
+        <p class="gjelder">i <a href="#">totalentreprenørens e-post</a> av 24. oktober 2026</p></div>
+      <div class="tilfelle hode"><p class="naar">Kravet har flere versjoner</p>
+        <p class="nr">Brev 6</p><h1>Svar på krav om vederlagsjustering</h1>
+        <p class="gjelder">i gjeldende krav, <a href="#">brev 5</a> av 3. november 2026</p></div>
+      <div class="tilfelle hode"><p class="naar">Totalentreprenørens krav, som ikke svarer på et brev</p>
+        <p class="nr">Brev 3</p><h1>Krav om vederlagsjustering</h1>
+        <p class="gjelder">for svikt i byggherrens prosjektering, påberopt i <a href="#">brev 1</a></p></div>
+      <div class="tilfelle hode"><p class="naar">Fristsvaret, og utkastet har ikke fått nummer</p>
+        <h1>Svar på krav om fristforlengelse</h1>
+        <p class="gjelder">i <a href="#">brev 3</a> av 1. oktober 2026</p></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -79,16 +79,18 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     // stempelet i panelet med sendeknappen, ikke i arket (system.md, `Panelramme`, #2946).
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByRole('heading', { name: /^Påberopelse av / })).toBeTruthy();
-    expect(skjema.getByText('Brev 3 til byggherren')).toBeTruthy();
+    expect(skjema.getByText('Brev 3')).toBeTruthy();
     expect(skjema.queryByText('Utkast · ikke sendt')).toBeNull();
     expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/synlig for teamet/i);
     // Brevet oppdaterer påberopelsen, ikke et krav, og byggherrens svar er ikke et tilbud
     // (språkfila, «Brev, ikke versjon»; påminnelsen om tilbudet i MM-U34 punkt 1 gjelder kravene).
     // Svaret kan ikke godtas her når den nye påberopelsen er sendt (MM-U34 punkt 2).
+    // #3020: linja under tittelen sier hvilket brev den nye påberopelsen erstatter.
+    expect(document.querySelector('.gjelder')).toHaveTextContent(/^erstatter brev 1 av /);
     expect(
       skjema.getByText(
-        /^Oppdaterer påberopelsen i brev 1\. Gjeldende svar på påberopelsen er brev 2\. Du kan ikke godta det svaret her etter at du har sendt brevet\.$/
+        /^Gjeldende svar på påberopelsen er brev 2\. Du kan ikke godta det svaret her etter at du har sendt brevet\.$/
       )
     ).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Oppdaterer kravet|tilbud/);

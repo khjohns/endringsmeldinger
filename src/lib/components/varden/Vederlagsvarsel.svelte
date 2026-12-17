@@ -353,15 +353,12 @@
     tekst: registreres ? VEDERLAGSVARSEL.registrer : KRAVSKJEMA.seBrevet,
     onclick: seBrevet,
     opptatt: registreres && kjernesak.sender,
-    bred: true,
   }}
-  kompakt={{ etikett: VEDERLAGSVARSEL.panel }}
 >
-  {#snippet panel(sendeknapp)}
-    <!-- U-5: ved registrering sier panelet at løsningen ikke lager brevtekst, over knappen. -->
+  {#snippet panel()}
+    <!-- U-5: ved registrering sier panelet at løsningen ikke lager brevtekst. -->
     {#snippet handling()}
-      {#if registreres}<p class="panelmerknad">{VEDERLAGSVARSEL.ingenBrevtekst}</p>{/if}
-      {@render sendeknapp?.()}
+      <p class="panelmerknad">{VEDERLAGSVARSEL.ingenBrevtekst}</p>
     {/snippet}
     <Kravpunkter
       {punkter}
@@ -370,7 +367,7 @@
       hjelp={punkter.length ? undefined : VEDERLAGSVARSEL.tomt}
       onpunkt={visRaden}
       aktiv={aapen ? id(`rad-${aapen}`) : null}
-      {handling}
+      handling={registreres ? handling : undefined}
     />
   {/snippet}
   {#snippet tidslinje()}

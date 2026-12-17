@@ -785,8 +785,8 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     const hode = screen
       .getByRole('heading', { name: /^Krav om fristforlengelse/ })
       .closest('header')!;
-    expect(hode).toHaveTextContent(/Svarer på brev/);
-    expect(hode).toHaveTextContent(/Vår ref\. K201-KOE-017-/);
+    expect(hode.querySelector('.gjelder')).toHaveTextContent(/^i brev \d+ av /);
+    expect(hode).not.toHaveTextContent(/Vår ref\./);
     // #3019 punkt 6: hodet sier ikke at kravet er det første.
     expect(hode).not.toHaveTextContent('Dette er det første kravet');
     await fireEvent.click(

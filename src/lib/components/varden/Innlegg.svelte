@@ -107,11 +107,9 @@
   bind:oppsummering
   forkastTekst={INNLEGGET.forkastTekst}
   {onforkast}
-  knapp={{ tekst: INNLEGGET.seBrevet, onclick: seBrevet, opptatt: laster, bred: true }}
+  knapp={{ tekst: INNLEGGET.seBrevet, onclick: seBrevet, opptatt: laster }}
 >
-  {#snippet panel(sendeknapp)}
-    <div class="panelkort">{@render sendeknapp?.()}</div>
-  {/snippet}
+  {#snippet panel()}{/snippet}
   {#snippet tidslinje()}
     <Tidslinje brev={sporbrev} datoer={datoerISporet(u, spor)} aapen={false} />
   {/snippet}
@@ -167,12 +165,6 @@
     border-bottom: var(--rule);
   }
   /* Panelrammen har kanten og luften (`Panelramme`). */
-  .panelkort {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-    background: var(--surface);
-  }
   .velger {
     display: flex;
     border: var(--control-border);

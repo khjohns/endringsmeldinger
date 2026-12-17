@@ -26,7 +26,7 @@
   import { brevetVedSiden } from './medie.svelte';
   import { brevene, datoerISporet, brevinnholdene, sendtBrevhode, type Brevet } from './lesing';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HOVEDLINJER, KRAVSKJEMA, NYVERSJON, brevtittel, dato } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON, brevtittel, dato } from './tekster';
 
   let {
     kjernesak,
@@ -51,7 +51,6 @@
   const hode = $derived(
     utkastetsHode(
       u,
-      kjernesak.sak?.merking,
       lagBrevtittel({ krav: [kravet], svar: [], utsagn: [] }) ?? 'Påberopelse av forholdet'
     )
   );
@@ -110,17 +109,13 @@
 <Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
     {#if side.smal}<Skjemasteg />{/if}
-    <Utkastkort
-      id={id('emne')}
-      {...hode}
-      avsender="TE"
-      visMerke={side.smal}
-      novalidate
-      onsubmit={tilForhaandsvisningen}
-    >
-      {#snippet referanse()}
-        {#if kravbrev}<span>{KRAVSKJEMA.folgerOppPaaberopelsen(kravbrev, svarbrevet)}</span>{/if}
+    <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
+      {#snippet gjelder()}
+        {#if kravbrev}{@const l = HODET.erstatter(kravbrev)}{l.foer}{l.lenke}{l.etter}{/if}
       {/snippet}
+      {#if kravbrev && svarbrevet}
+        <p class="merknad">{KRAVSKJEMA.svaretPaaPaaberopelsen(svarbrevet)}</p>
+      {/if}
       <div class="begrunnelse">
         <Tekstomraade
           id={id('tekst')}
@@ -204,6 +199,11 @@
 </Arbeidsflate>
 
 <style>
+  .merknad {
+    padding-bottom: var(--spacing-4);
+    color: var(--ink-3);
+    font-size: 14px;
+  }
   /* Som seksjonene og foten i `Brevskjema`. */
   .begrunnelse {
     padding: var(--spacing-6) 0;

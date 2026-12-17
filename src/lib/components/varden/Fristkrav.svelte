@@ -72,6 +72,7 @@
     klarOverForholdet,
   } from './lesing';
   import {
+    HODET,
     FRISTKRAV,
     HOVEDLINJER,
     LEGG_TIL,
@@ -821,22 +822,17 @@
   avsender="TE"
   sendes={!registreres}
   oppfolging={foresporselsbrev
-    ? {
-        tekst: SKJEMA.svarerPaa(foresporselsbrev),
-        brev: foresporselsbrev,
-      }
+    ? { linje: HODET.svar(foresporselsbrev), brev: foresporselsbrev }
     : eldre
-      ? { tekst: FRISTKRAV.eldre(forrige, lagtTil!.dato), brev: forrige }
+      ? {
+          linje: paaberopelsen ? HODET.forholdet(forholdet?.navn ?? null, paaberopelsen) : null,
+          brev: paaberopelsen,
+          merknader: [FRISTKRAV.eldre(forrige, lagtTil!.dato)],
+        }
       : forrige
-        ? { tekst: KRAVSKJEMA.folgerOpp(forrige, svaret), brev: svaret ?? forrige }
+        ? { linje: HODET.erstatter(forrige), brev: forrige }
         : paaberopelsen
-          ? {
-              // Linja om forholdet har navnet på forholdet når det er kjent (#2696).
-              tekst: forholdet
-                ? KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen)
-                : KRAVSKJEMA.paaberoptI(paaberopelsen),
-              brev: paaberopelsen,
-            }
+          ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
           : null}
   {lagtTil}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
@@ -857,18 +853,15 @@
         : HOVEDLINJER.seBrevet,
     onclick: seBrevet,
     opptatt: (registreres || !!lagtTil) && kjernesak.sender,
-    bred: true,
   }}
-  kompakt={{ etikett: FRISTKRAV.punktene }}
 >
-  {#snippet panel(sendeknapp)}
+  {#snippet panel()}
     <Kravpunkter
       punkter={panelet}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
       onpunkt={visPunkt}
       onpost={visPost}
-      handling={sendeknapp}
       levende
     />
   {/snippet}

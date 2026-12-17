@@ -57,7 +57,7 @@
   const idag = dagensDato();
 
   const kommando = $derived(rettingen(valg, gjelder));
-  const hode = $derived(utkastetsHode(u, kjernesak.sak?.merking, RETTINGSTITTEL[r.det.art]));
+  const hode = $derived(utkastetsHode(u, RETTINGSTITTEL[r.det.art]));
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (U-9). Kjernen avviser det samme med
   // `DATOEN_ER_UENDRET` og `DATO_ETTER_BREVET`, og en dato før påberopelsen med sin egen melding.
@@ -114,7 +114,6 @@
 <Datobrev
   id={uid}
   {hode}
-  underskrift={kjernesak.sak?.merking?.brevhode?.avsender.navn ?? null}
   onsubmit={seBrevet}
   rader={[
     { dt: RETTING.detRad(r.det), dd: RETTING.brevet(r.brev) },
