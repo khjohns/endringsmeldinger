@@ -48,8 +48,9 @@
 
 <style>
   /* Subsidiært har ingen farge og ingen flate: dempet tekst som «Valgfri» og henvisningen (#197,
-     #3024). */
+     #3024). Ordet står nærmere spørsmålet under enn det som står over (U-8). */
   .subsidiaert {
+    margin-bottom: calc(-1 * var(--spacing-1));
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -62,7 +63,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-1);
-    min-height: 24px;
+    min-height: 28px;
     padding: 0;
     border: 0;
     background: none;
@@ -70,11 +71,11 @@
     color: inherit;
     cursor: pointer;
   }
-  /* Treffflaten er 40 px høy og når ikke spørsmålet under (`.betinget` har 8 px mellomrom). */
+  /* Treffflaten er 40 px høy og når ikke spørsmålet under (`.betinget` har 4 px mellomrom). */
   .ordet::after {
     content: '';
     position: absolute;
-    inset: -8px -4px;
+    inset: -8px -4px -4px;
   }
   .ordet:hover {
     color: var(--ink);
