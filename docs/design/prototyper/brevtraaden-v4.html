@@ -1,0 +1,2227 @@
+<!doctype html>
+<html lang="nb">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Termino · Brevtråden</title>
+  <style>
+    @font-face {
+      font-family: Oslo;
+      font-weight: 400;
+      src: url(../../../public/fonts/OsloSans-Regular.woff2);
+    }
+    @font-face {
+      font-family: Oslo;
+      font-weight: 500;
+      src: url(../../../public/fonts/OsloSans-Medium.woff2);
+    }
+    @font-face {
+      font-family: Oslo;
+      font-weight: 700;
+      src: url(../../../public/fonts/OsloSans-Bold.woff2);
+    }
+    @font-face {
+      font-family: Plex;
+      font-weight: 400;
+      src: url(../../../src/lib/skrift/IBMPlexSans-Regular.woff2);
+    }
+    @font-face {
+      font-family: Plex;
+      font-weight: 700;
+      src: url(../../../src/lib/skrift/IBMPlexSans-Bold.woff2);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #162925;
+      font:
+        14px/1.5 Oslo,
+        Arial,
+        sans-serif;
+      --g: #174d44;
+    }
+    button,
+    select {
+      font: inherit;
+      color: var(--g);
+      cursor: pointer;
+      background: white;
+      border: 1px solid #537b75;
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    button:hover {
+      filter: brightness(0.95);
+    }
+    button:focus-visible {
+      outline: 3px solid #ad6815;
+      outline-offset: 2px;
+    }
+    nav,
+    .tools,
+    .bar,
+    .actions,
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    nav {
+      background: #092f2a;
+      color: white;
+      padding: 14px 3vw;
+      justify-content: space-between;
+    }
+    nav b {
+      font-size: 18px;
+    }
+    nav button {
+      color: white;
+      background: transparent;
+      border-color: #73958b;
+    }
+    nav button[aria-pressed='true'] {
+      background: #fff;
+      color: #092f2a;
+    }
+    nav select {
+      max-width: 100%;
+    }
+    main {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 1620px;
+      margin: auto;
+    }
+    section {
+      padding: 38px 3.4vw;
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 1.25;
+      margin: 0 0 6px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 32px 0 14px;
+    }
+    .muted,
+    small {
+      color: #496057;
+    }
+    small {
+      font-size: 12px;
+    }
+    aside {
+      min-width: 0;
+      background: #e9efec;
+      height: calc(100dvh - 74px);
+      position: sticky;
+      top: 0;
+      padding: 18px 3vw 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .bar {
+      padding-bottom: 12px;
+    }
+    .bar b {
+      margin-right: auto;
+    }
+    .bar button {
+      padding: 0 8px;
+      background: none;
+      border: 0;
+      font-size: 22px;
+    }
+    .bar button:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+    #paper {
+      overflow: auto;
+      padding: 0 2px 30px;
+    }
+    article {
+      background: white;
+      box-shadow: 0 1px 4px #1232;
+      border-radius: 4px;
+      overflow-wrap: anywhere;
+    }
+    article img {
+      width: 85px;
+    }
+    article [style*='grid-template-columns: 1'] {
+      grid-template-columns: repeat(3, 1fr) !important;
+    }
+    .row {
+      padding: 15px 18px 15px 68px;
+      position: relative;
+      min-height: 66px;
+    }
+    .live {
+      background: #dbe7e4;
+    }
+    .open {
+      box-shadow: inset 3px 0 var(--g);
+    }
+    .person {
+      position: absolute;
+      left: 20px;
+      top: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--g);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .person.bh,
+    .primary {
+      background: var(--g);
+      color: white;
+    }
+    .row:not(:last-child):after {
+      content: '';
+      position: absolute;
+      left: 36px;
+      top: 53px;
+      bottom: -11px;
+      width: 1px;
+      background: #a4bbb1;
+    }
+    .choose {
+      display: block;
+      text-align: left;
+      background: transparent;
+      padding: 0;
+      border: 0;
+      color: inherit;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .choose:after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+    .choose:hover {
+      text-decoration: underline;
+    }
+    .actions {
+      margin-top: 12px;
+      position: relative;
+      width: fit-content;
+    }
+    .link {
+      padding: 0;
+      border: none;
+      background: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .live small b {
+      color: var(--g);
+    }
+    .note {
+      margin-top: 9px;
+    }
+    .deadline {
+      font-weight: 500;
+      margin-top: 12px;
+    }
+    #dock:not(:empty) {
+      background: #fff;
+      padding: 15px 18px;
+      margin-bottom: 14px;
+      border-radius: 6px;
+    }
+    #dock .actions:first-child {
+      margin: 0;
+    }
+    #dock .note {
+      margin: 0;
+    }
+    .tip {
+      border-top: 1px solid #d8e1dc;
+      margin-top: 32px;
+      padding-top: 16px;
+      font-size: 13px;
+      color: #496057;
+    }
+    dialog {
+      border: 0;
+      border-radius: 12px;
+      max-width: min(450px, 90vw);
+      padding: 26px;
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #092f2a66;
+    }
+    dialog h2 {
+      margin-top: 0;
+    }
+    @media (max-width: 950px) {
+      main {
+        display: block;
+      }
+      aside {
+        height: 88dvh;
+      }
+      section {
+        padding: 24px 4vw;
+      }
+      .row {
+        padding-right: 8px;
+      }
+      nav button {
+        padding: 7px;
+        font-size: 13px;
+      }
+      article {
+        padding: 22px !important;
+      }
+      .tools {
+        gap: 5px;
+      }
+      .tip {
+        margin-top: 15px;
+      }
+    }
+    article table {
+      width: 100%;
+      table-layout: fixed;
+    }
+    article th,
+    article td {
+      white-space: normal !important;
+      padding: 5px !important;
+      font-size: 13px !important;
+    }
+    article [style*='nowrap'] {
+      white-space: normal !important;
+    }
+    nav {
+      background: white;
+      color: var(--g);
+      border-top: 4px solid var(--g);
+      border-bottom: 1px solid #d8e1dc;
+      padding: 13px 3.4vw;
+    }
+    nav b {
+      letter-spacing: -0.5px;
+      font-size: 21px;
+    }
+    nav select {
+      font-size: 13px;
+      border-color: #b6c8c0;
+      padding: 7px 10px;
+    }
+    nav span {
+      font-size: 13px;
+      color: #496057;
+    }
+    aside {
+      height: calc(100dvh - 69px);
+      padding-top: 0;
+    }
+    .bar {
+      min-height: 74px;
+      padding: 12px 0;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .bar .info {
+      margin-right: auto;
+    }
+    .info small {
+      display: block;
+      margin-top: 2px;
+    }
+    .bar .link {
+      font-size: 13px;
+      padding: 8px;
+      text-align: right;
+      line-height: 1.4;
+    }
+    .bar button {
+      min-width: 32px;
+    }
+    .head {
+      margin: 30px 0 12px;
+      justify-content: space-between;
+    }
+    .head h2 {
+      margin: 0;
+    }
+    .head button {
+      border: none;
+      padding: 6px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    section {
+      padding-top: 32px;
+    }
+    .row {
+      padding: 16px 18px 16px 70px;
+      min-height: 68px;
+    }
+    .person {
+      top: 19px;
+    }
+    .row:not(:last-child):after {
+      top: 56px;
+      bottom: -14px;
+    }
+    .person.both {
+      background: linear-gradient(90deg, white 50%, var(--g) 50%);
+    }
+    .seal {
+      outline: 2px solid var(--g);
+      outline-offset: 3px;
+    }
+    .choose {
+      line-height: 1.38;
+      margin-top: 3px;
+    }
+    .meta {
+      display: flex;
+      gap: 4px 10px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #496057;
+    }
+    .meta strong {
+      color: var(--g);
+    }
+    .rel {
+      color: #314840;
+    }
+    .rel:before {
+      content: '·';
+      margin-right: 9px;
+    }
+    .meta .ref {
+      position: relative;
+      z-index: 1;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      border: 0;
+      background: none;
+      padding: 0;
+    }
+    .note {
+      font-size: 13px;
+      margin-top: 5px;
+      color: #314840;
+    }
+    .deadline {
+      margin: 10px 0 0;
+      font-size: 14px;
+    }
+    .actions {
+      margin-top: 9px;
+      gap: 8px;
+    }
+    .actions button {
+      padding: 7px 13px;
+      font-size: 14px;
+    }
+    .actions .link {
+      padding: 0;
+    }
+    .actions .link:hover,
+    .bar .link:hover {
+      text-decoration-thickness: 2px;
+    }
+    #searchbox {
+      padding: 5px 0 16px;
+    }
+    input {
+      width: 100%;
+      font: inherit;
+      border: 1px solid #537b75;
+      border-radius: 6px;
+      padding: 9px 12px;
+    }
+    mark {
+      background: #bfd9cc;
+      font-weight: bold;
+    }
+    .extract {
+      margin: 8px 0 0;
+      font-size: 13px;
+    }
+    .demo {
+      background: white;
+      padding: 34px 36px;
+      border-radius: 5px;
+    }
+    .demo h2 {
+      margin: 12px 0;
+    }
+    .demo p {
+      font-size: 15px;
+    }
+    .demo small {
+      display: block;
+    }
+    .demo footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid #d8e1dc;
+    }
+    .wait {
+      padding-top: 25px;
+    }
+    .wait .person {
+      border-style: dashed;
+    }
+    @media (max-width: 950px) {
+      aside {
+        height: 90dvh;
+        position: static;
+      }
+      .row {
+        padding-left: 64px;
+        padding-right: 12px;
+      }
+      .bar {
+        flex-wrap: wrap;
+      }
+      nav span {
+        display: none;
+      }
+      .bar .link {
+        max-width: 150px;
+      }
+      .bar .info {
+        flex-basis: 125px;
+      }
+      .row .actions button {
+        padding: 7px;
+      }
+      .row .actions .link {
+        padding: 0;
+      }
+      .demo {
+        padding: 20px;
+      }
+    }
+
+    article {
+      padding: clamp(20px, 3vw, 48px);
+      font:
+        15px/1.6 Plex,
+        sans-serif;
+    }
+    article.bh {
+      font-family: Oslo, sans-serif;
+    }
+    article .topp,
+    article footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    article .avsender {
+      font-size: 24px;
+      margin: 0;
+    }
+    article dl {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      font-size: 13px;
+    }
+    article dd {
+      margin: 0;
+    }
+    article dt {
+      color: #496057;
+    }
+    article header {
+      border-bottom: 1px solid #d8e1dc;
+    }
+    article footer {
+      margin-top: 36px;
+      padding-top: 14px;
+      border-top: 1px solid #d8e1dc;
+      font-size: 12px;
+    }
+    article h3 {
+      font-size: 16px;
+    }
+    article table {
+      border-collapse: collapse;
+      text-align: left;
+    }
+    article td,
+    article th {
+      border-bottom: 1px solid #d8e1dc;
+    }
+    nav label {
+      font-size: 12px;
+      display: grid;
+      gap: 3px;
+    }
+    nav select {
+      font-size: 12px;
+    }
+    nav {
+      gap: 10px;
+    }
+    aside {
+      height: calc(100dvh - 90px);
+    }
+    body[data-segl='hake'] .seal:after,
+    body[data-segl='side'] .seal:after {
+      content: '✓';
+      color: white;
+      background: var(--g);
+      position: absolute;
+      border: 2px solid white;
+      border-radius: 50%;
+      width: 16px;
+      text-align: center;
+      line-height: 16px;
+      bottom: -8px;
+      right: -8px;
+    }
+    body[data-segl='side'] .seal {
+      outline: none;
+      position: static;
+      flex: none;
+      margin-right: 18px;
+    }
+    body[data-segl='side'] .row:has(.seal) {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      padding-left: 20px;
+      column-gap: 18px;
+      padding-right: 42px;
+    }
+    body[data-segl='side'] .seal {
+      grid-row: 1/3;
+      margin-top: 3px;
+    }
+    body[data-segl='side'] .seal:after {
+      bottom: 22px;
+      right: 14px;
+      background: #386640;
+    }
+    body[data-les='prikk'] .open {
+      box-shadow: none;
+    }
+    body[data-les='prikk'] .open:before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 32px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--g);
+    }
+    .live {
+      background: var(--flate, #dbe7e4);
+    }
+    #dock:not(:empty) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #valg {
+      padding: 6px 3.4vw;
+      border-bottom: 1px solid #b6c8c0;
+      color: var(--g);
+      font-size: 13px;
+    }
+    #valg summary {
+      cursor: pointer;
+      width: fit-content;
+    }
+    #valg label {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      margin: 8px 18px 6px 0;
+    }
+    #valg input {
+      width: auto;
+    }
+    aside {
+      height: calc(100dvh - 122px);
+    }
+    .actions button,
+    .bar button,
+    .head button,
+    #dock button {
+      min-height: 40px;
+    }
+    .row .person.seal {
+      z-index: 1;
+    }
+
+    .row.peker .person {
+      box-shadow: 0 0 0 9px #49887642;
+    }
+
+    button.missing {
+      position: relative;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: var(--g);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-align: left;
+      min-height: 32px;
+    }
+    .bar .link:focus {
+      outline: 2px solid var(--g);
+    }
+    .meta {
+      overflow: hidden;
+      column-gap: 12px;
+      padding: 4px;
+      margin: -4px;
+    }
+    .meta .rel {
+      position: relative;
+      max-width: 100%;
+    }
+    .meta .rel:before {
+      position: absolute;
+      left: -8px;
+    }
+    .meta .ref {
+      white-space: nowrap;
+    }
+    .meta .ref:focus-visible {
+      outline: 2px solid var(--g);
+      outline-offset: 0;
+      border-radius: 2px;
+    }
+    .dark {
+      color-scheme: dark;
+      --g: #d0eee4;
+      color: #efedf3;
+      background: #191b21;
+    }
+    .dark aside {
+      background: #111217;
+    }
+    .dark
+      :is(
+        nav,
+        article,
+        .demo,
+        select,
+        input,
+        dialog,
+        #dock,
+        button:not(.choose, .ref, .missing, .link, .primary)
+      ) {
+      background: #191b21;
+      color: #efedf3;
+      border-color: #a0b7b1;
+    }
+    .dark .live {
+      background: #2b4040;
+    }
+    .dark .person.bh,
+    .dark .primary {
+      color: #19191f;
+    }
+    .dark .person.both {
+      background: linear-gradient(90deg, #191b21 50%, var(--g) 50%);
+    }
+    .dark :is(.note, .rel, .meta, small, dt, .muted, .tip) {
+      color: #d1d1da;
+    }
+    .dark mark {
+      background: #3b5a52;
+      color: white;
+    }
+    .dark .row:not(:last-child):after {
+      background: #708880;
+    }
+    .dark button:focus-visible {
+      outline-color: #ffbf30;
+    }
+    .dark .bar button:disabled {
+      opacity: 0.55;
+    }
+    .dark .row.peker .person {
+      box-shadow: 0 0 0 9px #85b19766;
+    }
+    @media (max-width: 950px) {
+      nav {
+        padding: 10px 4vw;
+      }
+      nav b {
+        font-size: 16px;
+      }
+      nav .tools {
+        display: grid;
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      nav label {
+        min-width: 0;
+      }
+      nav select {
+        width: 100%;
+      }
+      aside {
+        height: 90dvh;
+      }
+      .bar .link {
+        max-width: none;
+        order: 3;
+        padding: 4px 0;
+        text-align: left;
+      }
+      .row .actions button {
+        font-size: 13px;
+      }
+      .meta {
+        row-gap: 2px;
+      }
+    }
+    @media (max-width: 950px) {
+      .bar .info {
+        flex: 1 1 200px;
+      }
+      .bar .link {
+        flex-basis: 100%;
+        padding: 0;
+        min-height: 36px;
+      }
+      .bar {
+        gap: 3px;
+      }
+      .deadline {
+        font-size: 13px;
+      }
+    }
+    .meta .ref:focus-visible {
+      outline-color: #955400;
+    }
+    .dark .meta .ref:focus-visible {
+      outline-color: #ffbf30;
+    }
+    @media (min-width: 1181px) {
+      .counter {
+        display: none;
+      }
+    }
+    .row .actions {
+      margin-top: 7px;
+    }
+    .row .actions .link:only-child {
+      margin-block: -5px;
+    }
+    .row .choose mark {
+      color: inherit;
+    }
+    .row.utkastrad:after {
+      content: none;
+    }
+    .utkastrad .person {
+      border-style: dashed;
+    }
+    .utkastrad .tittel {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .stempel {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #5f4a00;
+      background: #fff1c8;
+      border: 1px dashed #9e7f12;
+      border-radius: 3px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+    .actions .stempel {
+      margin-right: 8px;
+    }
+    .utkastkort {
+      border: 1px dashed #9e7f12;
+      background: #fff1c8;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .utkastlinje {
+      font-size: 14px;
+      padding: 2px 0 12px;
+    }
+    .utkastlinje summary {
+      cursor: pointer;
+      width: fit-content;
+    }
+    .utkastlinje ul {
+      margin: 6px 0 0;
+      padding: 0 0 0 22px;
+      list-style: none;
+    }
+    .utkastlinje li {
+      padding: 3px 0;
+    }
+    .utkastlinje .link,
+    .utkastlinje summary {
+      min-height: 40px;
+    }
+    .utkastlinje svg {
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    #hodelenker svg {
+      color: #5f4a00;
+    }
+    .dark #hodelenker svg {
+      color: #f3d675;
+    }
+    #hodelenker {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px 6px;
+    }
+    #utvalg select {
+      width: auto;
+      padding: 2px 6px;
+      font-size: 13px;
+    }
+    .dark .stempel,
+    .dark .utkastkort {
+      color: #f3d675;
+      background: #2f2810;
+      border-color: #a88a2a;
+    }
+  </style>
+  <nav>
+    <b>Termino · Skisse</b>
+    <div class="tools">
+      <label
+        >Eksempel<select aria-label="Velg eksempel" onchange="change(this.value)">
+          <option value="37">Påberopelse · BF-37</option>
+          <option value="52">Vederlag · BF-52</option>
+          <option value="01">Aksept · BF-01</option>
+          <option value="ex">Korrespondanse · eksempel</option>
+          <option value="ut">Utkast og første krav · eksempel</option>
+        </select></label
+      >
+      <label
+        >Handlinger<select id="mode" onchange="draw(true)">
+          <option value="A">A · I tråden</option>
+          <option value="B" selected>B · Delt</option>
+          <option value="C">C · Ved brevet</option>
+        </select></label
+      >
+      <label
+        >Gjeldende<select
+          id="tone"
+          onchange="document.body.style.setProperty('--flate', this.value)"
+        >
+          <option value="#dbe7e4">Fjord</option>
+          <option value="#d6e8df">Opprinnelig</option>
+          <option value="#eff3f2">Lys</option>
+        </select></label
+      >
+      <label
+        >Sammenfall<select onchange="document.body.dataset.segl = this.value">
+          <option value="ring">Dobbel ring</option>
+          <option value="hake">Ring med hake</option>
+          <option value="side">Hake til høyre</option>
+        </select></label
+      >
+      <label
+        >Åpent brev<select onchange="document.body.dataset.les = this.value">
+          <option value="strek">Venstrestrek</option>
+          <option value="prikk">Prikk</option>
+        </select></label
+      >
+      <label
+        >Tema<select id="tema" onchange="tema()">
+          <option>Lyst</option>
+          <option>Mørkt</option>
+        </select></label
+      >
+    </div>
+  </nav>
+  <details id="valg">
+    <summary>Visningsvalg</summary>
+    <label><input type="checkbox" id="tid" /> Klokkeslett ved lik dato</label>
+    <label><input type="checkbox" id="vent" /> Egen rad for ubesvart påberopelse</label>
+    <label><input type="checkbox" id="vekt" /> Fremhev «Oppdater kravet»</label>
+    <span id="utvalg" hidden>
+      <label
+        >Situasjon<select id="sit" onchange="settSituasjon()">
+          <option value="f0">Første krav · ikke påbegynt</option>
+          <option value="f1">Første krav · påbegynt</option>
+          <option value="f2">Byggherren har bedt om antall dager</option>
+          <option value="svar">Svarutkast ved et brev langt nede</option>
+          <option value="mange">Flere utkast samtidig</option>
+        </select></label
+      >
+      <label
+        >Jeg er<select id="rolle">
+          <option value="TE">Totalentreprenøren</option>
+          <option value="BH">Byggherren</option>
+        </select></label
+      >
+      <label
+        >Utkast vises<select id="utkastvis">
+          <option value="linje">Ved handlingen, med linje over tråden</option>
+          <option value="sted">Bare ved handlingen</option>
+          <option value="kort">Kort over tråden, som i dag</option>
+        </select></label
+      >
+    </span>
+  </details>
+  <main>
+    <section>
+      <small id="context"></small>
+      <h1 id="heading"></h1>
+      <div class="head">
+        <h2>Brevene</h2>
+        <div id="hodelenker"></div>
+        <button onclick="toggle()" id="search" aria-expanded="false">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+          >
+            <circle cx="8" cy="8" r="6" />
+            <path d="M12 12L18 18" /></svg
+          >Søk
+        </button>
+      </div>
+      <div id="searchbox" hidden>
+        <input
+          type="search"
+          aria-label="Søk i brevene"
+          placeholder="Søk i brevene"
+          oninput="draw(true)"
+        />
+      </div>
+      <div id="list"></div>
+    </section>
+    <aside>
+      <div id="bar" class="bar"></div>
+      <div id="dock"></div>
+      <div id="paper" tabindex="0"></div>
+    </aside>
+  </main>
+  <dialog>
+    <h2 id="act"></h2>
+    <p id="detail"></p>
+    <p class="muted">Prototypen stopper før skjemaet. Ingenting blir sendt eller endret.</p>
+    <button class="primary" onclick="this.closest('dialog').close()">Tilbake</button>
+  </dialog>
+  <template id="brev370"
+    ><article class="brev innfelt rullende" aria-label="Brev">
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd></dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-03</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Brev</h2>
+      <div class="tekst">
+        <h3>1. Varsel før regningsarbeidet settes i gang (punkt&nbsp;34.4)</h3>
+        <p>
+          Totalentreprenøren varsler etter NS 8407 punkt&nbsp;34.4 at totalentreprenøren vil kreve
+          oppgjør som regningsarbeid for arbeidet «Ekstra graving i grøften ved kum 4» som følge av
+          forholdet i sak KOE-17 («TE sender flere varsler i ett brev, med arbeidet hvert varsel
+          gjelder»). Dette er også et varsel om vederlagsjustering etter NS 8407 punkt&nbsp;34.1.2.
+        </p>
+        <h3>2. Varsel før regningsarbeidet settes i gang (punkt&nbsp;34.4)</h3>
+        <p>
+          Totalentreprenøren varsler etter NS 8407 punkt&nbsp;34.4 at totalentreprenøren vil kreve
+          oppgjør som regningsarbeid for arbeidet «Omlegging av fjernvarmerør langs fasade nord» som
+          følge av forholdet i sak KOE-17 («TE sender flere varsler i ett brev, med arbeidet hvert
+          varsel gjelder»). Dette er også et varsel om vederlagsjustering etter NS 8407
+          punkt&nbsp;34.1.2.
+        </p>
+        <h3>3. Varsel om justering av enhetsprisene (punkt&nbsp;34.3.3)</h3>
+        <p>
+          Totalentreprenøren varsler etter NS 8407 punkt&nbsp;34.3.3 første ledd at
+          totalentreprenøren vil kreve justering av enhetsprisene («Økte mengder sprengstein i
+          byggegropen, post 03.21») som følge av forholdet i sak KOE-17 («TE sender flere varsler i
+          ett brev, med arbeidet hvert varsel gjelder»). Dette er også et varsel om
+          vederlagsjustering etter NS 8407 punkt&nbsp;34.1.2.
+        </p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-03</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev371"
+    ><article class="brev innfelt rullende" aria-label="Brev">
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd></dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-02</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Brev</h2>
+      <div class="tekst">
+        <p>
+          Totalentreprenøren varsler etter NS 8407 punkt&nbsp;34.1.2 at totalentreprenøren vil kreve
+          justering av vederlaget som følge av forholdet i sak KOE-17 («TE sender flere varsler i
+          ett brev, med arbeidet hvert varsel gjelder»).
+        </p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-02</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev372"
+    ><article
+      class="brev innfelt rullende"
+      aria-label="Påberopelse av svikt i byggherrens prosjektering i sak KOE-17"
+    >
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd></dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-01</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Påberopelse av svikt i byggherrens prosjektering i sak KOE-17</h2>
+      <div class="tekst">
+        <p>
+          Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («TE sender
+          flere varsler i ett brev, med arbeidet hvert varsel gjelder») etter NS 8407
+          punkt&nbsp;24.1, jf. punkt&nbsp;33.1 b og 34.1.2. Totalentreprenøren ble klar over
+          forholdet 15. september 2026.
+        </p>
+        <p class="utdypning">
+          Tegningene for grøftene viser en trasé som krysser eksisterende kum og fjernvarmerør.
+        </p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-01</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev520"
+    ><article class="brev innfelt rullende" aria-label="Brev">
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd></dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-05</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Brev</h2>
+      <div class="tekst">
+        <p>
+          Totalentreprenøren varsler etter NS 8407 punkt&nbsp;34.3.3 første ledd at
+          totalentreprenøren vil kreve justering av enhetsprisene («Peling i akse C–F») som følge av
+          forholdet i sak KOE-17 («Varslene og datoene i saken»). Dette er også et varsel om
+          vederlagsjustering etter NS 8407 punkt&nbsp;34.1.2.
+        </p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-05</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev521"
+    ><article
+      class="brev innfelt rullende bh"
+      aria-label="Svar på krav om vederlagsjustering i sak KOE-17"
+    >
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Byggherren</b></p>
+          <div class="merker">Oslo kommune</div>
+        </div>
+        <p class="mottaker"><span class="part">Totalentreprenøren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd>K201-KOE-017-02<br />K201-KOE-017-03</dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-04</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Svar på krav om vederlagsjustering i sak KOE-17</h2>
+      <div class="tekst">
+        <p>
+          Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev
+          K201-KOE-017-03 av 1. oktober 2026. Beløpene i brevet er eks. mva.
+        </p>
+        <h3>1. Varselet om vederlagsjustering (punkt&nbsp;34.1.2)</h3>
+        <p>
+          Byggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 1.
+          oktober 2026 kom for sent (NS 8407 punkt&nbsp;34.1.2), og at kravet på vederlagsjustering
+          derfor er tapt. Byggherrens standpunkter nedenfor er derfor subsidiære.
+        </p>
+        <h3>2. P1 Kravposten i bevis-saken (punkt&nbsp;34.1.2)</h3>
+        <p>
+          Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår
+          av svaret i dette brevet.
+        </p>
+        <h3>3. Særskilt vederlagsjustering (punkt&nbsp;34.1.3 annet ledd)</h3>
+        <p>
+          Byggherren gjør videre gjeldende at varselet om særskilt justering for nedsatt
+          produktivitet eller forstyrrelser i kravet kom for sent (punkt&nbsp;34.1.3 tredje ledd),
+          og at totalentreprenøren derfor uansett har tapt retten til å påberope seg påløpte
+          utgifter som grunnlag for krav på vederlagsjustering. Byggherrens standpunkter til den
+          særskilte vederlagsjusteringen nedenfor er derfor videre subsidiære.
+        </p>
+        <p>
+          Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår
+          av svaret i dette brevet.
+        </p>
+        <h3>4. Beløpene</h3>
+        <div class="tabell" role="region" tabindex="0" aria-label="Beløpene">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Post</th>
+                <th scope="col">Krevd</th>
+                <th scope="col">Godkjent subsidiært</th>
+                <th scope="col">Godkjent videre subsidiært</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">P1 Kravposten i bevis-saken</th>
+                <td>150&nbsp;000&nbsp;kr</td>
+                <td>100&nbsp;000&nbsp;kr</td>
+                <td>100&nbsp;000&nbsp;kr</td>
+              </tr>
+              <tr>
+                <th scope="row">Særskilt vederlagsjustering</th>
+                <td>40&nbsp;000&nbsp;kr</td>
+                <td>10&nbsp;000&nbsp;kr</td>
+                <td>30&nbsp;000&nbsp;kr</td>
+              </tr>
+              <tr class="sum">
+                <th scope="row">Sum</th>
+                <td>190&nbsp;000&nbsp;kr</td>
+                <td>110&nbsp;000&nbsp;kr</td>
+                <td>130&nbsp;000&nbsp;kr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Akseptfrist: 15. oktober 2026.</p>
+        <h3>5. Forbehold</h3>
+        <p>
+          Byggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens
+          prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder
+          under forutsetning av at forholdet gir grunnlag for kravet.
+        </p>
+        <div class="partstekst">
+          <p class="utdypning">
+            Varselet etter punkt 34.1.2 kom for sent. Subsidiært kom også varselet etter punkt
+            34.1.3 for sent for den særskilte vederlagsjusteringen. Kalkylen for pelingen er
+            gjennomgått, og 100 000 kr er dokumentert.
+          </p>
+        </div>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Byggherren</b><span class="part">Oslo kommune</span></p>
+        <p></p>
+        <p>K201-KOE-017-04</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev522"
+    ><article class="brev innfelt rullende" aria-label="Krav om vederlagsjustering i sak KOE-17">
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd></dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-03</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Krav om vederlagsjustering i sak KOE-17</h2>
+      <div class="tekst">
+        <p>
+          Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Varslene og datoene i
+          saken»). Beløpene i brevet er eks. mva. Kravet erstatter totalentreprenørens krav i brev
+          K201-KOE-017-02 av 1. oktober 2026.
+        </p>
+        <h3>1. Varselet om vederlagsjustering</h3>
+        <p>
+          Varsel om vederlagsjustering etter NS 8407 punkt&nbsp;34.1.2 ble gitt i brev
+          K201-KOE-017-02 av 1. oktober 2026.
+        </p>
+        <h3>2. Varselet om særskilt vederlagsjustering</h3>
+        <p>Totalentreprenøren varsler særskilt etter punkt&nbsp;34.1.3 tredje ledd.</p>
+        <h3>3. Vederlagsjustering</h3>
+        <div class="tabell" role="region" tabindex="0" aria-label="Vederlagsjustering">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Post</th>
+                <th scope="col">Krevd</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">P1 Kravposten i bevis-saken</th>
+                <td>150&nbsp;000&nbsp;kr</td>
+              </tr>
+              <tr>
+                <th scope="row">Særskilt vederlagsjustering</th>
+                <td>40&nbsp;000&nbsp;kr</td>
+              </tr>
+              <tr class="sum">
+                <th scope="row">Sum</th>
+                <td>190&nbsp;000&nbsp;kr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Kravet for P1 og den særskilte vederlagsjusteringen er et tilbud etter punkt&nbsp;34.2.1.
+        </p>
+        <h3>4. Særskilt vederlagsjustering</h3>
+        <p>
+          Totalentreprenøren krever i tillegg særskilt justering av vederlaget etter
+          punkt&nbsp;34.1.3 annet ledd for økte utgifter på grunn av nedsatt produktivitet eller
+          forstyrrelser på annet arbeid.
+        </p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-03</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev523"
+    ><article class="brev innfelt rullende" aria-label="Krav om vederlagsjustering i sak KOE-17">
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd></dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-02</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Krav om vederlagsjustering i sak KOE-17</h2>
+      <div class="tekst">
+        <p>
+          Totalentreprenøren krever justering av vederlaget i sak KOE-17 («Varslene og datoene i
+          saken»). Beløpene i brevet er eks. mva.
+        </p>
+        <h3>1. Varselet om vederlagsjustering</h3>
+        <p>
+          Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407
+          punkt&nbsp;34.1.2.
+        </p>
+        <h3>2. Vederlagsjustering</h3>
+        <div class="tabell" role="region" tabindex="0" aria-label="Vederlagsjustering">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Post</th>
+                <th scope="col">Krevd</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">P1 Kravposten i bevis-saken</th>
+                <td>125&nbsp;000&nbsp;kr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Kravet for P1 er et tilbud etter punkt&nbsp;34.2.1.</p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-02</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev010"
+    ><article class="brev innfelt rullende" aria-label="Aksept av svaret i sak KOE-17">
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd>K201-KOE-017-04</dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-05</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Aksept av svaret i sak KOE-17</h2>
+      <div class="tekst">
+        <p>
+          Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev
+          K201-KOE-017-04 av 1. oktober 2026.
+        </p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-05</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev011"
+    ><article
+      class="brev innfelt rullende bh"
+      aria-label="Svar på krav om vederlagsjustering i sak KOE-17"
+    >
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Byggherren</b></p>
+          <div class="merker">Oslo kommune</div>
+        </div>
+        <p class="mottaker"><span class="part">Totalentreprenøren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd>K201-KOE-017-03</dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-04</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Svar på krav om vederlagsjustering i sak KOE-17</h2>
+      <div class="tekst">
+        <p>
+          Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev
+          K201-KOE-017-03 av 1. oktober 2026. Beløpene i brevet er eks. mva.
+        </p>
+        <h3>1. Varselet om vederlagsjustering (punkt&nbsp;34.1.2)</h3>
+        <p>
+          Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (NS 8407
+          punkt&nbsp;34.1.2), og at kravet på vederlagsjustering derfor er tapt. Byggherrens
+          standpunkter nedenfor er derfor subsidiære.
+        </p>
+        <h3>2. P1 Kravposten i bevis-saken (punkt&nbsp;34.1.2)</h3>
+        <p>
+          Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår
+          av svaret i dette brevet.
+        </p>
+        <h3>3. Beløpene</h3>
+        <div class="tabell" role="region" tabindex="0" aria-label="Beløpene">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Post</th>
+                <th scope="col">Krevd</th>
+                <th scope="col">Godkjent subsidiært</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">P1 Kravposten i bevis-saken</th>
+                <td>100&nbsp;000&nbsp;kr</td>
+                <td>60&nbsp;000&nbsp;kr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>4. Forbehold</h3>
+        <div class="partstekst">
+          <p class="utdypning">
+            Varselet etter punkt 34.1.2 kom for sent. Subsidiært godtas 60 000 kr for merarbeidet.
+          </p>
+        </div>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Byggherren</b><span class="part">Oslo kommune</span></p>
+        <p></p>
+        <p>K201-KOE-017-04</p>
+      </footer>
+    </article></template
+  >
+  <template id="brev012"
+    ><article class="brev innfelt rullende" aria-label="Krav om vederlagsjustering i sak KOE-17">
+      <header class="hode">
+        <div class="topp">
+          <p class="avsender"><b>Totalentreprenøren</b></p>
+        </div>
+        <p class="mottaker"><span class="part">Byggherren</span></p>
+        <dl class="ref">
+          <div class="deres">
+            <dt>Deres ref.:</dt>
+            <dd></dd>
+          </div>
+          <div class="vaar">
+            <dt>Vår ref.:</dt>
+            <dd>K201-KOE-017-03</dd>
+          </div>
+          <div class="dato">
+            <dt>Dato:</dt>
+            <dd>1. oktober 2026</dd>
+          </div>
+        </dl>
+      </header>
+      <h2>Krav om vederlagsjustering i sak KOE-17</h2>
+      <div class="tekst">
+        <p>
+          Totalentreprenøren krever justering av vederlaget i sak KOE-17 («BH påberoper at
+          vederlagsvarselet kom for sent, og TE godtar svaret»). Beløpene i brevet er eks. mva.
+        </p>
+        <h3>1. Varselet om vederlagsjustering</h3>
+        <p>
+          Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407
+          punkt&nbsp;34.1.2.
+        </p>
+        <h3>2. Vederlagsjustering</h3>
+        <div class="tabell" role="region" tabindex="0" aria-label="Vederlagsjustering">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Post</th>
+                <th scope="col">Krevd</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">P1 Kravposten i bevis-saken</th>
+                <td>100&nbsp;000&nbsp;kr</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Kravet for P1 er et tilbud etter punkt&nbsp;34.2.1.</p>
+      </div>
+      <footer class="bunntekst">
+        <p><b>Totalentreprenøren</b></p>
+        <p></p>
+        <p>K201-KOE-017-03</p>
+      </footer>
+    </article></template
+  >
+  <script>
+    const $ = (id) => document.getElementById(id),
+      q = document.querySelector('#searchbox input[type=search]');
+    const data = {
+      '01': [
+        {
+          title: 'Brev 5 · 3 av 3\nSendt 1. oktober 2026 kl. 10.05',
+          rows: [
+            'TE\nAksept av svaret\nfra totalentreprenøren\n\nBrev 5\n1. okt. 2026 · godtar svaret i brev 4',
+            'BH\nSvar på krav om vederlagsjustering\nfra byggherren\n\nBrev 4\n1. okt. 2026 · svar på brev 3 · godtatt i brev 5',
+            'TE\nKrav om vederlagsjustering\nfra totalentreprenøren\n\nBrev 3\n1. okt. 2026 · besvart i brev 4\n\nOppdater kravet',
+          ],
+        },
+        { title: 'Brev 4 · 2 av 3\nSendt 1. oktober 2026 kl. 10.04' },
+        { title: 'Brev 3 · 1 av 3\nSendt 1. oktober 2026 kl. 10.03' },
+      ],
+      37: [
+        {
+          title: 'Brev 3 · 3 av 3\nSendt 1. oktober 2026 kl. 10.03',
+          rows: [
+            'BH\n\nSvar ikke registrert.',
+            'TE\nVarsel om vederlagsjustering\nfra totalentreprenøren\n\nBrev 3\n1. okt. 2026 · gjeldende varsel',
+            'TE\nVarsel om vederlagsjustering\nfra totalentreprenøren\n\nBrev 2\n1. okt. 2026 · gjeldende varsel',
+            'TE\nTotalentreprenørens påberopelse\nfra totalentreprenøren\n\nBrev 1\n1. okt. 2026 · gjeldende påberopelse, venter på svar\n\nKorriger datoen\nOppdater påberopelse',
+          ],
+        },
+        { title: 'Brev 2 · 2 av 3\nSendt 1. oktober 2026 kl. 10.02' },
+        { title: 'Brev 1 · 1 av 3\nSendt 1. oktober 2026 kl. 10.01' },
+      ],
+      52: [
+        {
+          title: 'Brev 5 · 4 av 4\nSendt 1. oktober 2026 kl. 10.06',
+          rows: [
+            'TE\nVarsel om justering av enhetsprisene\nfra totalentreprenøren\n\nBrev 5\n1. okt. 2026\n\nTotalentreprenøren ble klar over forholdet 15. september 2026 ifølge brev 1. Varselet i dette brevet kom 16 kalenderdager etter.',
+            'BH\nSvar på krav om vederlagsjustering\nfra byggherren\n\nBrev 4\n1. okt. 2026 · gjeldende svar på brev 3\n\nAkseptfrist 15. oktober 2026\n\nOppdater kravet\nGodta svaret',
+            'TE\nKrav om vederlagsjustering\nfra totalentreprenøren\n\nBrev 3\n1. okt. 2026 · gjeldende krav, besvart i brev 4\n\nTotalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.\n\nOppgi datoen',
+            'TE\nKrav om vederlagsjustering\nfra totalentreprenøren\n\nBrev 2\n1. okt. 2026 · oppdatert i brev 3',
+          ],
+        },
+        { title: 'Brev 4 · 3 av 4\nSendt 1. oktober 2026 kl. 10.04' },
+        { title: 'Brev 3 · 2 av 4\nSendt 1. oktober 2026 kl. 10.03' },
+        { title: 'Brev 2 · 1 av 4\nSendt 1. oktober 2026 kl. 10.02' },
+      ],
+    };
+    for (const [id, letters] of Object.entries(data))
+      letters.forEach((x, j) => (x.letter = $('brev' + id + j).innerHTML));
+
+    const ex = [
+      [
+        'Begge',
+        'Møtereferat fra byggemøte 12',
+        'Lagt til 12. okt. 2026',
+        'Begge parter',
+        'Referat · 1 vedlegg',
+        'Partene gjennomgikk endringen ved fundamentet og avtalte en ny befaring.',
+        'Registrert av begge parter',
+        'Byggemøte 12.pdf',
+      ],
+      [
+        'TE',
+        'Avklaring om fundamentering',
+        '11. okt. 2026',
+        'innlegg til brev 3',
+        '',
+        'Gjelder svaret også fundamentet ved akse C?',
+        'Innlegg fra totalentreprenøren',
+      ],
+      [
+        'BH',
+        'Svar på krav om vederlagsjustering',
+        '10. okt. 2026',
+        'godkjenner kravet i brev 3',
+        '',
+        'Byggherren godtar kravet om vederlagsjustering for endret fundamentering.',
+        'Brev 4',
+      ],
+      [
+        'TE',
+        'Krav om vederlagsjustering',
+        '8. okt. 2026',
+        'godkjent i brev 4',
+        '',
+        'Totalentreprenøren krever vederlagsjustering for endret fundamentering ved akse C.',
+        'Brev 3',
+      ],
+      [
+        'TE',
+        'Varsel om endret fundamentering',
+        'Lagt til 7. okt. 2026',
+        '',
+        'E-post · 1 vedlegg',
+        'Totalentreprenøren varsler at prosjekteringen av fundamentet må endres.',
+        'Registrert av totalentreprenøren',
+        'Varsel om fundamentering.eml',
+      ],
+      [
+        'TE',
+        'Krav om vederlagsjustering',
+        '3. okt. 2026',
+        'oppdatert i brev 3',
+        '',
+        'Kravet gjelder omprosjektering av fundamentet.',
+        'Brev 2',
+      ],
+    ];
+    data.ex = ex.map(([who, title, date, rel, note, body, label, file], i) => ({
+      title: label + '\n' + date,
+      letter:
+        '<div class=demo><h2>' +
+        title +
+        '</h2><p>' +
+        body +
+        '</p>' +
+        (file ? '<footer>' + file + '</footer>' : '') +
+        (i === 4
+          ? '<p>Sendt 28. september 2026</p><small>Rettet fra 30. september 2026</small>'
+          : '') +
+        '</div>',
+    }));
+    const stempel = (tekst = 'Utkast · ikke sendt') => '<span class=stempel>' + tekst + '</span>';
+    const fristtraad = [
+      ['BH', 'Brev 3', '6. okt. 2026', '', 'Forespørsel om krav om fristforlengelse', 'Byggherren ber totalentreprenøren angi antall dager fristforlengelse som kreves.'],
+      ['TE', 'Brev 2', '2. okt. 2026', 'gjeldende varsel', 'Varsel om fristforlengelse', 'Totalentreprenøren varsler krav om fristforlengelse som følge av endret fundamentering.'],
+    ];
+    const langtraad = [
+      ['TE', 'Brev 10', '20. okt. 2026', '', 'Varsel om justering av enhetsprisene', 'Totalentreprenøren varsler krav om justering av enhetsprisene for peling.'],
+      ['BH', 'Brev 9', '16. okt. 2026', 'gjeldende svar på brev 8', 'Svar på krav om vederlagsjustering', 'Byggherren godkjenner deler av kravet og avslår resten.'],
+      ['TE', 'Brev 8', '12. okt. 2026', 'gjeldende krav, besvart i brev 9', 'Oppdatert krav om vederlagsjustering', 'Totalentreprenøren oppdaterer kravet etter byggherrens svar.'],
+      ['TE', '', '11. okt. 2026', 'innlegg til brev 6', 'Avklaring om fundamentering', 'Gjelder svaret også fundamentet ved akse C?'],
+      ['Begge', '', 'Lagt til 10. okt. 2026', 'Begge parter', 'Møtereferat fra byggemøte 12', 'Partene gjennomgikk endringen ved fundamentet.', 'Referat · 1 vedlegg'],
+      ['BH', 'Brev 6', '8. okt. 2026', 'svar på brev 5', 'Svar på krav om vederlagsjustering', 'Byggherren avslår kravet og ber om dokumentasjon.'],
+      ['TE', 'Brev 5', '6. okt. 2026', 'besvart i brev 6 · oppdatert i brev 8', 'Krav om vederlagsjustering', 'Totalentreprenøren krever vederlagsjustering for endret fundamentering.'],
+      ['TE', 'Brev 4', '5. okt. 2026', '', 'Varsel om regningsarbeid', 'Totalentreprenøren varsler at arbeidet med grøften gjøres opp som regningsarbeid.'],
+      ['TE', '', 'Lagt til 4. okt. 2026', '', 'Varsel om endret fundamentering', 'Totalentreprenøren varsler at prosjekteringen av fundamentet må endres.', 'E-post · 1 vedlegg'],
+      ['TE', 'Brev 3', '3. okt. 2026', '', 'Varsel om vederlagsjustering', 'Totalentreprenøren varsler krav om vederlagsjustering.'],
+    ];
+    const utRader = () => {
+      const sit = $('sit').value;
+      return sit.length > 2 ? langtraad : sit === 'f2' ? fristtraad : fristtraad.slice(1);
+    };
+    Object.defineProperty(data, 'ut', {
+      get: () =>
+        utRader().map(([who, nr, date, , title, body]) => ({
+          title: (nr || (who === 'Begge' ? 'Registrert av begge parter' : 'Uten brevnummer')) + '\n' + date,
+          letter: '<div class=demo><h2>' + title + '</h2><p>' + body + '</p></div>',
+        })),
+    });
+    function settSituasjon() {
+      $('rolle').value = $('sit').value === 'svar' ? 'BH' : 'TE';
+      change('ut');
+    }
+    // Utkastene og handlingene i eksemplet «Utkast og første krav», etter situasjon og hvem som ser.
+    function utTraad() {
+      const sit = $('sit').value,
+        te = $('rolle').value === 'TE',
+        vis = $('utkastvis').value,
+        vedHandlingen = vis !== 'kort',
+        frist = sit.length === 2,
+        knapp = (navn, j, cl = '') =>
+          '<button class="' + cl + '" onclick="actOn(this,' + j + ')">' + navn + '</button>';
+      // Hvert utkast: navnet i oversikten og raden det hører til. -1 er hodet til tråden, -2 plassen øverst.
+      const utkast =
+        sit === 'f1' && te
+          ? [['Krav om fristforlengelse', -2]]
+          : sit === 'svar' && !te
+            ? [['Svar på varselet i brev 4', 7]]
+            : sit === 'mange' && te
+              ? [
+                  ['Oppdatert krav om vederlagsjustering, etter brev 9', 1],
+                  ['Innlegg', -1],
+                  ['Registrert korrespondanse', -1],
+                ]
+              : [];
+      const har = (j) => utkast.some((u) => u[1] === j);
+      const controls = (j) => {
+        if (frist) return te && sit === 'f2' && j === 0 ? knapp('Svar på forespørselen', j) : '';
+        if (te && j === 1)
+          return (
+            (har(1) && vedHandlingen
+              ? stempel() + knapp('Fortsett utkastet', j)
+              : knapp('Oppdater kravet', j)) + knapp('Godta svaret', j)
+          );
+        if (!te && j === 7)
+          return har(7) && vedHandlingen
+            ? stempel() + knapp('Fortsett utkastet', j)
+            : knapp('Svar på varselet', j);
+        return '';
+      };
+      let top = '';
+      if (vis === 'kort')
+        top += utkast
+          .map(
+            ([navn]) =>
+              '<div class=utkastkort><b>' +
+              navn +
+              '</b>' +
+              knapp('Fortsett utkastet', -1, 'primary') +
+              '</div>'
+          )
+          .join('');
+      // Linja teller ikke utkastet i plassen øverst: det står rett under.
+      const iLinja = vis === 'linje' ? utkast.filter((u) => u[1] !== -2) : [];
+      const penn =
+        '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8-4 1z"/></svg>';
+      if (iLinja.length === 1)
+        top +=
+          '<div class=utkastlinje>' +
+          penn +
+          'Du har et utkast · ' +
+          knapp(iLinja[0][0], iLinja[0][1], 'link') +
+          '</div>';
+      else if (iLinja.length)
+        top +=
+          '<details class=utkastlinje><summary>' +
+          penn +
+          'Du har ' +
+          iLinja.length +
+          ' utkast</summary><ul>' +
+          iLinja.map(([navn, j]) => '<li>' + knapp(navn, j, 'link') + '</li>').join('') +
+          '</ul></details>';
+      if (frist && te && sit !== 'f2')
+        top +=
+          '<div class="row utkastrad"><span class=person aria-hidden=true>TE</span>' +
+          (sit === 'f1' && vedHandlingen
+            ? '<div class=meta>' +
+              stempel() +
+              '</div><div class=tittel>Krav om fristforlengelse</div><div class=actions>' +
+              knapp('Fortsett utkastet', -1) +
+              '</div>'
+            : '<div class=actions>' + knapp('Send krav om fristforlengelse', -1) + '</div>') +
+          '</div>';
+      const hode = (navn, fortsett) =>
+        har(-1) && vedHandlingen ? knapp(penn + fortsett, -1) : knapp(navn, -1);
+      return {
+        heading: frist ? 'Fristforlengelse' : 'Vederlagsjustering',
+        rows: utRader().map(([who, nr, date, rel, title, , note = '']) => ({
+          who,
+          nr,
+          date,
+          rel,
+          title,
+          note:
+            sit === 'f2' && nr === 'Brev 3'
+              ? 'Byggherren ba om dagene 6. oktober 2026, for 3 dager siden.'
+              : note,
+        })),
+        controls,
+        deadline: (j) =>
+          !frist && te && j === 1
+            ? '<div class=deadline>Akseptfrist 30. oktober 2026, <span style="white-space:nowrap">om 10 dager</span></div>'
+            : '',
+        top,
+        head:
+          hode('Send innlegg', 'Fortsett innlegget') +
+          hode('Legg til korrespondanse', 'Fortsett registreringen'),
+      };
+    }
+    let s, idx;
+    function change(value) {
+      s = value;
+      idx = s === '37' ? 2 : s === '52' ? 1 : 0;
+      q.value = '';
+      $('searchbox').hidden = true;
+      $('search').setAttribute('aria-expanded', 'false');
+      draw();
+    }
+    function toggle() {
+      const box = $('searchbox');
+      box.hidden = !box.hidden;
+      $('search').setAttribute('aria-expanded', !box.hidden);
+      q.value = '';
+      draw(true);
+      if (!box.hidden) q.focus();
+    }
+    function pick(j) {
+      if (q.value) {
+        q.value = '';
+        $('searchbox').hidden = true;
+        $('search').setAttribute('aria-expanded', 'false');
+      }
+      idx = j;
+      draw();
+      document.querySelector('.open .choose')?.focus({ preventScroll: true });
+      if (innerWidth <= 950) document.querySelector('aside').scrollIntoView();
+    }
+    function actOn(b, j) {
+      $('act').textContent = b.innerText;
+      $('detail').textContent = data[s][j]?.title.split('\n')[0] ?? 'Utkast';
+      document.querySelector('dialog').showModal();
+    }
+    function escapeText(t) {
+      let e = document.createElement('span');
+      e.textContent = t;
+      return e.innerHTML;
+    }
+    function draw(keep = false) {
+      const a = data[s],
+        cur = a[idx],
+        pos = $('paper').scrollTop,
+        utx = s === 'ut' ? utTraad() : null,
+        isEx = s === 'ex',
+        synthetic = isEx || !!utx,
+        term = q.value.trim().toLowerCase();
+      $('heading').textContent =
+        s === '37'
+          ? 'Svikt i byggherrens prosjektering'
+          : utx
+            ? utx.heading
+            : !synthetic
+              ? 'Vederlagsjustering'
+              : 'Endret fundamentering';
+      $('utvalg').hidden = !utx;
+      $('hodelenker').innerHTML = utx ? utx.head : '';
+      $('context').textContent = synthetic
+        ? utx
+          ? 'Fiktiv sak · Eksempel på utkast og første krav'
+          : 'Fiktiv sak · Eksempel på ulike oppføringer'
+        : 'KOE-17';
+      let links = {},
+        rows = a.map((x, j) => {
+          let who,
+            title,
+            date,
+            rel,
+            note = '',
+            nr = '',
+            n = Number(x.title.match(/^Brev (\d+)/)?.[1]);
+          if (utx) ({ who, title, date, rel, note, nr } = utx.rows[j]);
+          else if (synthetic) {
+            [who, title, date, rel, note] = ex[j];
+            if ([2, 3, 5].includes(j)) nr = ex[j][6];
+            if (j === 4) note += ' · Sendingsdato rettet til 28. sep. 2026';
+          } else {
+            let meta;
+            [who, title, , nr, meta] = a[0].rows[j + (s === '37' ? 1 : 0)].split(/\n+/);
+            const [day, ...parts] = meta.split(/ ·\s*/);
+            date = day;
+            rel = parts.join(' · ');
+            if (
+              $('tid').checked &&
+              [j - 1, j + 1].some(
+                (k) =>
+                  a[k]?.title.split(' kl.')[0].split('\n')[1] ===
+                  x.title.split(' kl.')[0].split('\n')[1]
+              )
+            )
+              date += ' kl. ' + x.title.split('kl.').pop().trim();
+            if (s === '52' && n === 3) title = 'Oppdatert krav om vederlagsjustering';
+            if (s === '37' && j === 0)
+              title = 'Varsel om regningsarbeid og justering av enhetsprisene';
+          }
+          if (nr) links[nr.toLowerCase()] = j;
+          return { who, title, nr, date, rel, note, n };
+        });
+      let mode = $('mode').value;
+      $('dock').innerHTML = '';
+      function datolenke(j) {
+        return s === '37' && j === 2
+          ? 'Korriger når forholdet ble kjent'
+          : s === '52' && j === 2
+            ? 'Oppgi når utgiftene ble kjent'
+            : isEx && j === 4
+              ? 'Rett datoen'
+              : '';
+      }
+      let html = rows
+        .map(({ who, title, nr, date, rel, note, n }, j) => {
+          let extra = '',
+            live = rel.startsWith('gjeldende'),
+            pair = s === '01' ? [1, 0][j] : isEx ? { 2: 3, 3: 2 }[j] : undefined,
+            seal = pair !== undefined;
+          const btn = (name, cl = '') =>
+            '<button class="' + cl + '" onclick="actOn(this,' + j + ')">' + name + '</button>';
+          let controls = '';
+          if (s === '52' && n === 4) {
+            extra =
+              '<div class=deadline>Akseptfrist 15. oktober 2026, <span style="white-space:nowrap">om 14 dager</span></div>';
+            controls =
+              btn('Oppdater kravet', $('vekt').checked ? 'primary' : '') + btn('Godta svaret');
+          }
+          if (s === '52' && n === 3) note = 'Dato for når utgiftene ble kjent, mangler.';
+          if (s === '01' && n === 3) controls = btn('Oppdater kravet');
+          if (s === '37' && n === 1) controls = btn('Oppdater påberopelse');
+          if (utx) {
+            extra = utx.deadline(j);
+            controls = utx.controls(j);
+          }
+          if (mode === 'C') {
+            if (j === idx) $('dock').innerHTML = controls;
+          } else {
+            if (mode === 'A' && datolenke(j)) controls = btn(datolenke(j), 'link') + controls;
+            if (controls) extra += '<div class=actions>' + controls + '</div>';
+          }
+          if (term) {
+            const el = document.createElement('div');
+            el.innerHTML = a[j].letter;
+            const blocks = [...el.querySelectorAll('p,h3,td,th,dd,dt,small,footer,h2')];
+            const t =
+              blocks
+                .map((block) => block.textContent.replace(/\s+/g, ' ').trim())
+                .find((text) => text !== title && text.toLowerCase().includes(term)) ?? '';
+            const k = t.toLowerCase().indexOf(term);
+            if (k < 0 && ![title, nr, note, rel, date].join(' ').toLowerCase().includes(term))
+              return '';
+            const titleHit = title.toLowerCase().indexOf(term);
+            if (titleHit >= 0)
+              title =
+                escapeText(title.slice(0, titleHit)) +
+                '<mark>' +
+                escapeText(title.slice(titleHit, titleHit + term.length)) +
+                '</mark>' +
+                escapeText(title.slice(titleHit + term.length));
+            else if (k >= 0)
+              extra +=
+                '<p class=extract>' +
+                (k > 40 ? '…' : '') +
+                escapeText(t.slice(Math.max(0, k - 40), k)) +
+                '<mark>' +
+                escapeText(t.slice(k, k + term.length)) +
+                '</mark>' +
+                escapeText(t.slice(k + term.length, k + term.length + 65)) +
+                (t.length > k + term.length + 65 ? '…' : '') +
+                '</p>';
+          }
+          rel = rel.replace(/brev \d+/gi, (m) =>
+            links[m.toLowerCase()] === undefined
+              ? m
+              : '<button class=ref data-to="' +
+                links[m.toLowerCase()] +
+                '" onclick="pick(' +
+                links[m.toLowerCase()] +
+                ')">' +
+                m +
+                '</button>'
+          );
+          return (
+            '<div id="rad' +
+            j +
+            '" class="row ' +
+            (live ? 'live ' : '') +
+            (idx === j ? 'open' : '') +
+            '"><span role="img" aria-label="' +
+            who +
+            (seal ? (s === '01' ? ', godtatt' : ', godkjent') : '') +
+            '" class="person ' +
+            (who === 'Begge' ? 'both' : who === 'BH' ? 'bh' : '') +
+            (seal ? ' seal" data-to="' + pair : '') +
+            '">' +
+            (who === 'Begge' ? '' : who) +
+            '</span><div class=meta>' +
+            (nr ? (live ? '<strong>' + nr + '</strong>' : '<b>' + nr + '</b>') : '') +
+            '<span>' +
+            date +
+            '</span>' +
+            rel
+              .split(' · ')
+              .filter(Boolean)
+              .map((part) => '<span class=rel>' + part + '</span>')
+              .join('') +
+            '</div><button class=choose aria-current="' +
+            (idx === j) +
+            '" onclick="pick(' +
+            j +
+            ')">' +
+            title +
+            '</button>' +
+            (s === '52' && n === 3 && mode !== 'A'
+              ? '<button class="note missing" onclick="pick(' +
+                j +
+                ");document.querySelector('#bar .link').focus()\">" +
+                note.slice(0, -1) +
+                '</button>.'
+              : note
+                ? '<div class=note>' + note + '</div>'
+                : '') +
+            extra +
+            '</div>'
+          );
+        })
+        .join('');
+      $('list').innerHTML =
+        (s === '37' && $('vent').checked && !term
+          ? '<div class="row wait muted"><span class=person>BH</span>Svar ikke registrert.</div>'
+          : '') +
+        (utx && !term ? utx.top : '') +
+        (html || '<p>Ingen treff i brevene.</p>');
+      let [number, date] = cur.title.split('\n'),
+        link = mode === 'A' ? '' : datolenke(idx);
+      $('bar').innerHTML =
+        '<div class=info><b>' +
+        number.replace(/ · (\d+ av \d+)$/, '<span class="counter"> · $1</span>') +
+        '</b><small>' +
+        date +
+        '</small></div>' +
+        (link ? '<button class=link onclick="actOn(this,idx)">' + link + '</button>' : '') +
+        '<button aria-label="Eldre brev" onclick="pick(idx+1)" ' +
+        (idx === a.length - 1 ? 'disabled' : '') +
+        '>‹</button><button aria-label="Nyere brev" onclick="pick(idx-1)" ' +
+        (!idx ? 'disabled' : '') +
+        '>›</button>';
+      for (const ref of document.querySelectorAll('[data-to]')) {
+        const target = $('rad' + ref.dataset.to);
+        if (!target) continue;
+        if (ref.classList.contains('seal')) {
+          const title = ref.closest('.row').querySelector('.choose');
+          title.addEventListener('focus', () => target.classList.add('peker'));
+          title.addEventListener('blur', () => target.classList.remove('peker'));
+        }
+        for (const event of ['mouseenter', 'mouseleave', 'focus', 'blur'])
+          ref.addEventListener(event, () =>
+            target.classList.toggle('peker', ref.matches(':hover,:focus'))
+          );
+      }
+      $('paper').innerHTML = cur.letter;
+      $('paper').scrollTop = keep ? pos : 0;
+    }
+    function tema() {
+      const dark = $('tema').selectedIndex === 1;
+      document.body.classList.toggle('dark', dark);
+      $('tone').disabled = dark;
+      if (dark) $('tone').selectedIndex = 0;
+      document.body.style.setProperty('--flate', $('tone').value);
+    }
+    $('valg').onchange = () => draw(true);
+    const anchor = location.hash.slice(1);
+    const example =
+      {
+        aksept: '01',
+        fokus: '01',
+        knapper: '52',
+        vederlag: '52',
+        moerk: '52',
+        dato: '52',
+        tid: '52',
+        sok: 'ex',
+        par: 'ex',
+        brev5: '52',
+        forstekrav: 'ut',
+        kravutkast: 'ut',
+        foresporsel: 'ut',
+        svarutkast: 'ut',
+        flereutkast: 'ut',
+        utkastkort: 'ut',
+        motpart: 'ut',
+      }[anchor] || '37';
+    const utvalg = {
+      forstekrav: ['f0', 'TE', 'linje'],
+      kravutkast: ['f1', 'TE', 'linje'],
+      foresporsel: ['f2', 'TE', 'linje'],
+      svarutkast: ['svar', 'BH', 'linje'],
+      flereutkast: ['mange', 'TE', 'linje'],
+      utkastkort: ['mange', 'TE', 'kort'],
+      motpart: ['mange', 'BH', 'linje'],
+    }[anchor];
+    if (utvalg) [$('sit').value, $('rolle').value, $('utkastvis').value] = utvalg;
+    if (example === 'ut') $('valg').open = true;
+    document.querySelector('nav select').value = example;
+    $('tid').checked = anchor === 'tid';
+    $('tema').selectedIndex = Number(anchor === 'moerk');
+    tema();
+    change(example);
+    if (anchor === 'knapper') {
+      $('vekt').checked = true;
+      draw();
+    }
+    if (anchor === 'svar') {
+      $('vent').checked = true;
+      draw();
+    }
+    if (anchor === 'sok') {
+      toggle();
+      q.value = 'fundament';
+      draw();
+    }
+    if (anchor === 'dato' || anchor === 'brev5') {
+      idx = anchor === 'dato' ? 2 : 0;
+      draw();
+    }
+    if (anchor === 'dato') document.querySelector('#bar .link').focus({ preventScroll: true });
+    if (anchor === 'fokus') document.querySelector('#rad1 .rel:last-child .ref')?.focus();
+    if (anchor === 'par') document.querySelector('#rad2 .ref').focus();
+  </script>
+</html>
