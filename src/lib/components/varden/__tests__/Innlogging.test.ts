@@ -105,13 +105,22 @@ describe('innloggingen', () => {
     expect(screen.getByRole('link', { name: 'Om Termino' })).toHaveAttribute('href', '/om-termino');
   });
 
-  it('#3048: siden har kombinasjonsmerket «Termino» og illustrasjonen fra pakken med tom alt-tekst', () => {
+  it('#3048: merket står i skjemaet på brede flater og på himmelen med undertittelen når kortet er stablet', () => {
     const { container } = aapne('/login');
-    expect(screen.getByRole('img', { name: 'Termino' })).toBeInTheDocument();
-    const illustrasjon = container.querySelector('.illustrasjon img')!;
-    expect(illustrasjon).toHaveAttribute('alt', '');
-    expect(illustrasjon.getAttribute('srcset')).toMatch(
-      /innlogging-480.*480w.*innlogging-960.*960w/
+    const [paaHimmelen, iSkjemaet] = screen.getAllByRole('img', { name: 'Termino' });
+    expect(paaHimmelen.closest('.illustrasjon .hode')).toHaveTextContent(
+      'Krav og endringer i totalentrepriser'
     );
+    expect(iSkjemaet.closest('section .merke')).not.toBeNull();
+    // Illustrasjonen står først, så rekkefølgen er den samme for skjermleseren som i det stablede kortet.
+    const illustrasjon = container.querySelector('.illustrasjon')!;
+    expect(illustrasjon.nextElementSibling?.tagName).toBe('SECTION');
+  });
+
+  it('#3048: illustrasjonen fra pakken er dekorativ og har to bredder', () => {
+    const { container } = aapne('/login');
+    const bilde = container.querySelector('.illustrasjon img')!;
+    expect(bilde).toHaveAttribute('alt', '');
+    expect(bilde.getAttribute('srcset')).toMatch(/innlogging-480.*480w.*innlogging-960.*960w/);
   });
 });

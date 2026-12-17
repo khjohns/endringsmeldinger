@@ -47,6 +47,21 @@
 
 <div class="tema-varden side">
   <main class="kort">
+    <!-- Merket og undertittelen står på himmelen bare når kortet er stablet (oppdragsgiver 17.12). -->
+    <div class="illustrasjon">
+      <div class="hode">
+        <Terminomerke />
+        <p>Krav og endringer i totalentrepriser</p>
+      </div>
+      <img
+        src={illustrasjon960}
+        srcset="{illustrasjon480} 480w, {illustrasjon960} 960w"
+        sizes="(max-width: 720px) 440px, 448px"
+        width="960"
+        height="960"
+        alt=""
+      />
+    </div>
     <section aria-labelledby="logg-inn-tittel">
       <div class="merke"><Terminomerke /></div>
       <h1 id="logg-inn-tittel">Logg inn</h1>
@@ -83,16 +98,6 @@
         <Knapp variant="lenke" iFlukt href={omTermino}>Om Termino</Knapp>
       </footer>
     </section>
-    <div class="illustrasjon">
-      <img
-        src={illustrasjon960}
-        srcset="{illustrasjon480} 480w, {illustrasjon960} 960w"
-        sizes="(max-width: 720px) 440px, 448px"
-        width="960"
-        height="960"
-        alt=""
-      />
-    </div>
   </main>
 
   <dialog bind:this={hjelp} aria-labelledby="hjelp-tittel">
@@ -131,9 +136,28 @@
   /* Hele motivet skal synes (eksempelet i pakken), så bildet beskjæres ikke. Blir skjemaet
      høyere enn bildet, fyller himmelfargen fra bildets øvre kant flaten over. */
   .illustrasjon {
+    --himmel: #fee3a7;
+    position: relative;
     display: flex;
-    align-items: flex-end;
-    background: #fee3a7;
+    flex-direction: column;
+    justify-content: flex-end;
+    grid-area: 1 / 2;
+    background: var(--himmel);
+  }
+  section {
+    grid-area: 1 / 1;
+  }
+  /* Teksten står på den lyse himmelen i begge temaene, så fargen følger ikke temaet. */
+  .hode {
+    display: none;
+    padding: var(--spacing-6) var(--spacing-6) 0;
+    color: #174d44;
+    --terminomerke-hoyde: 28px;
+  }
+  .hode p {
+    margin-top: var(--spacing-2);
+    font-size: 14px;
+    line-height: 1.5;
   }
   .illustrasjon img {
     display: block;
@@ -221,12 +245,22 @@
       display: block;
       max-width: 440px;
     }
+    .hode {
+      display: block;
+    }
     .merke {
-      margin-bottom: var(--spacing-8);
-      --terminomerke-hoyde: 28px;
+      display: none;
     }
     section {
-      padding: var(--spacing-8) var(--spacing-6) var(--spacing-5);
+      padding: var(--spacing-6) var(--spacing-6) var(--spacing-5);
+    }
+    /* I mørkt tema går illustrasjonen over i kortet, som landskapet gjorde (#2965). */
+    :global(:root.dark) .illustrasjon::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 64px;
+      background: linear-gradient(transparent, var(--surface));
     }
     footer {
       margin-top: var(--spacing-6);
