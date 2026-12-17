@@ -372,6 +372,31 @@ export class CatendaOAuth {
   }
 
   /**
+   * Navnene på typene og statusene boardet har (`extensions/types` og `extensions/statuses`),
+   * for kontrollen i registreringen (#3050). Listene er usidete i BCF 3.0.
+   */
+  async boardetsTyperOgStatuser(
+    boardId: string,
+    token: string
+  ): Promise<{ typer: string[]; statuser: string[] }> {
+    const board = boardsti(boardId);
+    return {
+      typer: await this.#navneliste(`${board}/extensions/types`, token),
+      statuser: await this.#navneliste(`${board}/extensions/statuses`, token),
+    };
+  }
+
+  async #navneliste(sti: string, token: string): Promise<string[]> {
+    const rader = await forespoersel(this.#oppsett, 'GET', sti, { token });
+    if (
+      !Array.isArray(rader) ||
+      !rader.every((rad) => erObjekt(rad) && typeof rad.name === 'string')
+    )
+      throw new CatendaUtilgjengelig('Ugyldig liste over typer eller statuser');
+    return rader.map((rad) => (rad as { name: string }).name);
+  }
+
+  /**
    * Topicen slik Catenda har den på boardet, for behandlingen av innboksen (#819). Forfatteren
    * er `bimsync_creation_author.user.ref` i `catendaId()`-formen, som i Python, og en tittel
    * eller type som mangler, er tom. Gir null når Catenda ikke finner topicen på boardet (404).

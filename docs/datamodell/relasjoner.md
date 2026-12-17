@@ -655,6 +655,8 @@ flowchart LR
     t_appen(["Appen, lagres ikke"])
     c_team -->|"C18.1 registrer"| t_koe_catenda_contract_teams
     c_board -->|"C18.2 CatendaOAuth"| t_appen
+    c_board -->|"C18.3 CatendaOAuth"| t_appen
+    c_board -->|"C18.4 CatendaOAuth"| t_appen
     c_team -->|"C19.1 settKontraktsteam"| t_koe_catenda_contract_teams
 ```
 
@@ -727,6 +729,8 @@ Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `
 | --- | --- | --- | --- | --- | --- |
 | C18.1 | Catenda: team og teammedlemmer | koe.catenda_contract_teams | GET /v2/projects/{catenda_project_id}/teams | [`kjoer`](../../server/registrering.ts) → [`catendaTeam`](../../server/registrering.ts) → [`registrer`](../../server/registrering.ts) | Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. ID-ene kommer fra drift. |
 | C18.2 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id} | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | `bimsync_project_id` for boardet drift oppgir, kontrollert mot Catenda-prosjektet (#836). |
+| C18.3 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnene på typene i boardet. Registreringen sier fra om en type i `BOARDETS_OPPSETT` som mangler, og oppretter den ikke (#3050). Lagres ikke. |
+| C18.4 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnene på statusene i boardet. Registreringen sier fra om en status i `BOARDETS_OPPSETT` som mangler, og oppretter den ikke (#3050). Lagres ikke. |
 
 **Funn:** —. **Belegg:** L 20.10: teamene gjennom `kjoer` og `registrer` i `server/registrering.ts` (#1072).
 

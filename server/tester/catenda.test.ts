@@ -404,6 +404,42 @@ describe('Catenda-prosjektet til et board (#836 punkt 2)', () => {
   });
 });
 
+describe('typene og statusene i et board (#3050)', () => {
+  it('leser navnene i extensions/types og extensions/statuses', async () => {
+    const board = uuid(7);
+    svar = (m) => ({
+      json: m.sti.endsWith('/types')
+        ? [{ id: 'a', name: 'Krav om endringsordre', color: '#fff' }]
+        : [{ id: 'b', name: 'Åpen', type: 'open' }],
+    });
+    expect(await new CatendaOAuth(oppsett()).boardetsTyperOgStatuser(board, 't')).toEqual({
+      typer: ['Krav om endringsordre'],
+      statuser: ['Åpen'],
+    });
+    expect(mottatt.map((m) => m.sti)).toEqual([
+      `/opencde/bcf/3.0/projects/${board}/extensions/types`,
+      `/opencde/bcf/3.0/projects/${board}/extensions/statuses`,
+    ]);
+  });
+
+  it.each([
+    ['som ikke er en liste', { name: 'Åpen' }],
+    ['med en rad uten navn', [{ id: 'a' }]],
+  ])('et svar %s avvises', async (_, json) => {
+    svar = () => ({ json });
+    await expect(
+      new CatendaOAuth(oppsett()).boardetsTyperOgStatuser(uuid(7), 't')
+    ).rejects.toBeInstanceOf(CatendaUtilgjengelig);
+  });
+
+  it('en board-ID som ikke er en UUID, når ikke Catenda', async () => {
+    await expect(
+      new CatendaOAuth(oppsett()).boardetsTyperOgStatuser('x/../y', 't')
+    ).rejects.toBeInstanceOf(RangeError);
+    expect(mottatt).toHaveLength(0);
+  });
+});
+
 function jwt(exp: number): string {
   const del = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
   return `${del({ alg: 'none' })}.${del({ exp })}.signatur`;

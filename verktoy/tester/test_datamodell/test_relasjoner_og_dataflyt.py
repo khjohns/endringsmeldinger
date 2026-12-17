@@ -279,7 +279,7 @@ def test_vakta_finner_kallene_bak_hvert_forespoersel_i_klienten():
     kall, feil = df.catendakall()
     assert feil == []
     steder = {hvor for _, _, hvor in kall}
-    assert len(steder) == len(re.findall(r"(?<!function )forespoersel\(", CATENDA_TS)) == 12
+    assert len(steder) == len(re.findall(r"(?<!function )forespoersel\(", CATENDA_TS)) == 13
     stier = {(metode, sti) for metode, sti, _ in kall}
     assert {
         ("POST", "/oauth2/token"),

@@ -162,6 +162,10 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
     expect(await oauth.boardetsProsjekt(board, token)).toBe(catendaId(prosjekt));
   });
 
+  it('A5b: boardet har typen for KOE-saker (#3050)', async () => {
+    expect((await oauth.boardetsTyperOgStatuser(board, token)).typer).toContain(TOPICTYPE);
+  });
+
   it('A7: et navn som ikke finnes i biblioteket, gir null', async () => {
     const navn = `finnes-ikke-${randomUUID()}.pdf`;
     expect(await oauth.finnDokument(dokumentmaal(), navn, token)).toBeNull();

@@ -9,11 +9,12 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
-import type { CatendaOAuth } from '../catenda.ts';
+import { TOPICTYPE, type CatendaOAuth } from '../catenda.ts';
 import { feilnummer, type Pool } from '../datalag.ts';
 import {
+  BOARDETS_OPPSETT,
   kjoer,
   kontraktsteamFra,
   lesFristtabell,
@@ -120,6 +121,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   const boardProsjekt = new Map<string, string>();
   let catendaKall: number;
   const linjer: string[] = [];
+  let boardetsOppsett: { typer: string[]; statuser: string[] };
+  beforeEach(() => {
+    boardetsOppsett = {
+      typer: [...BOARDETS_OPPSETT.typer],
+      statuser: [...BOARDETS_OPPSETT.statuser],
+    };
+  });
 
   beforeAll(async () => {
     o = await lagOppsett();
@@ -142,6 +150,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
           boardetsProsjekt: async (board: string) => {
             catendaKall++;
             return boardProsjekt.get(catendaId(board)!) ?? null;
+          },
+          boardetsTyperOgStatuser: async () => {
+            catendaKall++;
+            return boardetsOppsett;
           },
         } as unknown as CatendaOAuth,
         token: async () => 'token',
@@ -480,6 +492,49 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     );
     expect(feil).toMatch(/Boardet finnes ikke i Catenda-prosjektet/);
     expect(await prosjektrad(prosjekt)).toBeUndefined();
+  });
+
+  /** Registrerer et nytt prosjekt med et board i Catenda-prosjektet. */
+  async function registrerMedBoard() {
+    const prosjekt = `p-reg-${randomUUID().slice(0, 8)}`;
+    const catendaProsjekt = randomUUID();
+    const board = randomUUID();
+    boardProsjekt.set(catendaId(board)!, catendaId(catendaProsjekt)!);
+    linjer.length = 0;
+    await skript(
+      'registrer',
+      '--prosjekt',
+      prosjekt,
+      '--navn',
+      'Med board',
+      '--organisasjon',
+      'org-1',
+      '--catenda-prosjekt',
+      catendaProsjekt,
+      '--bibliotek',
+      randomUUID(),
+      '--board',
+      board
+    );
+    return { prosjekt, catendaProsjekt, board };
+  }
+
+  it('et board uten typen for KOE-saker registreres, og registreringen sier fra om typen (#3050, B1)', async () => {
+    boardetsOppsett.typer = ['Annen type'];
+    const r = await registrerMedBoard();
+    expect(await kobling(r.prosjekt)).toEqual({
+      catenda: r.catendaProsjekt,
+      mappe: null,
+      board: r.board,
+    });
+    expect(linjer).toContain(
+      `Boardet mangler typen «${TOPICTYPE}». Sett det opp etter oppskriften i docs/catenda-board.md.`
+    );
+  });
+
+  it('et board med typene og statusene i oppskriften gir ingen melding om oppsettet (#3050, B1)', async () => {
+    await registrerMedBoard();
+    expect(linjer.join('\n')).not.toMatch(/Boardet mangler/);
   });
 
   it('uten saker erstatter listen kontraktsteamene, også når et team bytter side', async () => {

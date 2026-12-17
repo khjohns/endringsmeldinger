@@ -54,7 +54,7 @@
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catendaId, uuidMedBindestreker } from './autorisasjon.ts';
-import { catendaFraMiljoe, type CatendaOAuth } from './catenda.ts';
+import { catendaFraMiljoe, TOPICTYPE, type CatendaOAuth } from './catenda.ts';
 import { opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
 import { erKalenderdato } from '../kjerne/format/skjema.ts';
 import type { Part } from '../kjerne/typer.ts';
@@ -67,6 +67,15 @@ import {
   type Radsett,
   type Satsopplysninger,
 } from './kontraktsfrister.ts';
+
+/**
+ * Typene og statusene boardet skal ha, med navnene slik Catenda viser dem. Oppskriften for
+ * oppsettet står i `docs/catenda-board.md` (#3050).
+ */
+export const BOARDETS_OPPSETT: { typer: readonly string[]; statuser: readonly string[] } = {
+  typer: [TOPICTYPE],
+  statuser: [],
+};
 
 export interface Kontraktsteam {
   team_id: string;
@@ -517,12 +526,22 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       a.skriv(`  ${t.contract_role}: ${iCatendaTeam.get(t.team_id)} (${t.team_id})`);
   }
 
-  /** Boardet må høre til Catenda-prosjektet, som teamene (#836 punkt 2). */
-  async function kontrollerBoard(catendaProsjekt: string, board: string): Promise<void> {
+  /**
+   * Boardet må høre til Catenda-prosjektet, som teamene (#836 punkt 2). Gir typene og
+   * statusene i `BOARDETS_OPPSETT` som boardet mangler; registreringen oppretter dem ikke (#3050).
+   */
+  async function kontrollerBoard(catendaProsjekt: string, board: string): Promise<string[]> {
     const { oauth, token } = await iCatenda();
     const prosjekt = await oauth.boardetsProsjekt(board, token);
     if (prosjekt !== catendaId(catendaProsjekt))
       throw new Registreringsfeil(`Boardet finnes ikke i Catenda-prosjektet: ${board}`);
+    const { typer, statuser } = await oauth.boardetsTyperOgStatuser(board, token);
+    return [
+      ...BOARDETS_OPPSETT.typer.filter((t) => !typer.includes(t)).map((t) => `typen «${t}»`),
+      ...BOARDETS_OPPSETT.statuser
+        .filter((s) => !statuser.includes(s))
+        .map((s) => `statusen «${s}»`),
+    ];
   }
 
   const avvisFlagg = (flagg: Valg[], kommando: string) => {
@@ -566,7 +585,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     // Basen avviser bytte med 52066 uansett; her avvises det før Catenda-kallet (#868 punkt 2).
     await kontrollerBytte(pool, r);
     if (r.team) await kontrollerTeam(r.catendaProsjekt, r.team);
-    if (r.board) await kontrollerBoard(r.catendaProsjekt, r.board);
+    const manglerIBoardet = r.board ? await kontrollerBoard(r.catendaProsjekt, r.board) : [];
     const utfall = await registrer(pool, r);
     a.skriv(`Prosjektet ${r.prosjekt} er registrert${r.team ? ' med kontraktsteamene' : ''}.`);
     if (!utfall.nytt && utfall.organisasjon_id !== r.organisasjon)
@@ -578,6 +597,10 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     if (!utfall.board)
       a.skriv(
         'Prosjektet har ikke noe board: nye saker avvises (51412) til det registreres med --board.'
+      );
+    if (manglerIBoardet.length)
+      a.skriv(
+        `Boardet mangler ${manglerIBoardet.join(', ')}. Sett det opp etter oppskriften i docs/catenda-board.md.`
       );
     return;
   }
