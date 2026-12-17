@@ -10,8 +10,8 @@
 
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { catendaId } from '../autorisasjon.ts';
-import { TOPICTYPE, type CatendaOAuth } from '../catenda.ts';
+import { catendaId, uuidMedBindestreker } from '../autorisasjon.ts';
+import { CatendaAvvisning, TOPICTYPE, type Boardstatus, type CatendaOAuth } from '../catenda.ts';
 import { feilnummer, type Pool } from '../datalag.ts';
 import {
   BOARDETS_OPPSETT,
@@ -121,13 +121,30 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   const boardProsjekt = new Map<string, string>();
   let catendaKall: number;
   const linjer: string[] = [];
-  let boardetsOppsett: { typer: string[]; statuser: string[] };
+  /** Typene og statusene i boardet, og navnene på dem som er i bruk på en topic. */
+  let boardet: { typer: string[]; statuser: Boardstatus[]; iBruk: Set<string> };
+  /** Boardene i Catenda-prosjektet og de som er opprettet, med navnet. */
+  let boardene: { id: string; navn: string }[];
   beforeEach(() => {
-    boardetsOppsett = {
+    boardet = {
       typer: [...BOARDETS_OPPSETT.typer],
-      statuser: [...BOARDETS_OPPSETT.statuser],
+      statuser: BOARDETS_OPPSETT.statuser.map((s) => ({ ...s })),
+      iBruk: new Set(),
     };
+    boardene = [];
+    avvisEndring = null;
   });
+  /** Statusen Catenda avviser endringene i boardet med, når den er satt. */
+  let avvisEndring: number | null;
+  const endre = (endring: () => void) => {
+    if (avvisEndring) throw new CatendaAvvisning(avvisEndring);
+    endring();
+  };
+  const slett = (liste: { navn: string }[] | string[], navn: string) => {
+    if (boardet.iBruk.has(navn)) throw new CatendaAvvisning(400);
+    const i = liste.findIndex((x) => (typeof x === 'string' ? x : x.navn) === navn);
+    liste.splice(i, 1);
+  };
 
   beforeAll(async () => {
     o = await lagOppsett();
@@ -153,8 +170,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
           },
           boardetsTyperOgStatuser: async () => {
             catendaKall++;
-            return boardetsOppsett;
+            return { typer: [...boardet.typer], statuser: boardet.statuser.map((x) => ({ ...x })) };
           },
+          boardeneIProsjektet: async () => boardene,
+          opprettBoard: async (prosjekt: string, navn: string) => {
+            const id = catendaId(randomUUID())!;
+            boardene.push({ id, navn });
+            boardProsjekt.set(id, catendaId(prosjekt)!);
+            return id;
+          },
+          opprettType: async (_: string, navn: string) =>
+            endre(() => void boardet.typer.push(navn)),
+          slettType: async (_: string, navn: string) => endre(() => slett(boardet.typer, navn)),
+          opprettStatus: async (_: string, status: Boardstatus) =>
+            endre(() => void boardet.statuser.push({ ...status })),
+          endreStatustype: async (_: string, status: Boardstatus) => {
+            boardet.statuser.find((x) => x.navn === status.navn)!.type = status.type;
+          },
+          slettStatus: async (_: string, navn: string) =>
+            endre(() => slett(boardet.statuser, navn)),
         } as unknown as CatendaOAuth,
         token: async () => 'token',
       }),
@@ -494,14 +528,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     expect(await prosjektrad(prosjekt)).toBeUndefined();
   });
 
-  /** Registrerer et nytt prosjekt med et board i Catenda-prosjektet. */
-  async function registrerMedBoard() {
+  /** Registrerer et nytt prosjekt med boardet fra `--board` eller `--opprett-board`. */
+  async function registrerMedBoard(...boardvalg: string[]) {
     const prosjekt = `p-reg-${randomUUID().slice(0, 8)}`;
     const catendaProsjekt = randomUUID();
     const board = randomUUID();
     boardProsjekt.set(catendaId(board)!, catendaId(catendaProsjekt)!);
     linjer.length = 0;
-    await skript(
+    const kall = skript(
       'registrer',
       '--prosjekt',
       prosjekt,
@@ -513,28 +547,107 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       catendaProsjekt,
       '--bibliotek',
       randomUUID(),
-      '--board',
-      board
+      ...(boardvalg.length ? boardvalg : ['--board', board])
     );
-    return { prosjekt, catendaProsjekt, board };
+    return { prosjekt, catendaProsjekt, board, kall };
   }
 
-  it('et board uten typen for KOE-saker registreres, og registreringen sier fra om typen (#3050, B1)', async () => {
-    boardetsOppsett.typer = ['Annen type'];
+  const STANDARD = {
+    typer: ['Clash', 'Warning', 'RFI', 'Info'],
+    statuser: [
+      { navn: 'Active', type: 'open' },
+      { navn: 'In-progress', type: 'open' },
+      { navn: 'Resolved', type: 'open' },
+      { navn: 'Approved', type: 'closed' },
+      { navn: 'Rejected', type: 'closed' },
+    ] satisfies Boardstatus[],
+  };
+
+  it('et board med standardoppsettet i Catenda får typen og statusene i oppskriften, og resten slettes (#3050, svarene 17.12)', async () => {
+    boardet.typer = [...STANDARD.typer];
+    boardet.statuser = STANDARD.statuser.map((x) => ({ ...x }));
     const r = await registrerMedBoard();
+    await r.kall;
+    expect(boardet.typer).toEqual([TOPICTYPE]);
+    expect(boardet.statuser).toEqual([
+      { navn: 'Åpen', type: 'open' },
+      { navn: 'Lukket', type: 'closed' },
+    ]);
     expect(await kobling(r.prosjekt)).toEqual({
       catenda: r.catendaProsjekt,
       mappe: null,
       board: r.board,
     });
-    expect(linjer).toContain(
-      `Boardet mangler typen «${TOPICTYPE}». Sett det opp etter oppskriften i docs/catenda-board.md.`
-    );
+    expect(linjer).toContain(`Boardet har fått typen «${TOPICTYPE}».`);
+    expect(linjer).toContain('Typen «Clash» er slettet.');
+    expect(linjer).toContain('Statusen «Active» er slettet.');
+    expect(linjer.at(-1)).toMatch(/Tilgangsstyringen og varslene i boardet settes i Catenda/);
   });
 
-  it('et board med typene og statusene i oppskriften gir ingen melding om oppsettet (#3050, B1)', async () => {
-    await registrerMedBoard();
-    expect(linjer.join('\n')).not.toMatch(/Boardet mangler/);
+  it('en type og en status som er i bruk, står igjen og nevnes, og registreringen fullføres (#3050)', async () => {
+    boardet.typer = [TOPICTYPE, 'Clash'];
+    boardet.statuser.push({ navn: 'Active', type: 'open' });
+    boardet.iBruk = new Set(['Clash', 'Active']);
+    const r = await registrerMedBoard();
+    await r.kall;
+    expect(boardet.typer).toEqual([TOPICTYPE, 'Clash']);
+    expect(linjer).toContain('Typen «Clash» er i bruk og står igjen.');
+    expect(linjer).toContain('Statusen «Active» er i bruk og står igjen.');
+    expect((await kobling(r.prosjekt))?.board).toBe(r.board);
+  });
+
+  it('en status med riktig navn og feil type blir åpen eller lukket som i oppskriften (#3050)', async () => {
+    boardet.statuser = [
+      { navn: 'Åpen', type: 'open' },
+      { navn: 'Lukket', type: 'open' },
+    ];
+    await (
+      await registrerMedBoard()
+    ).kall;
+    expect(boardet.statuser).toContainEqual({ navn: 'Lukket', type: 'closed' });
+    expect(linjer).toContain('Statusen «Lukket» er gjort lukket.');
+  });
+
+  it('et board som er satt opp, endres ikke ved en ny registrering (#3050)', async () => {
+    await (
+      await registrerMedBoard()
+    ).kall;
+    expect(linjer.join('\n')).not.toMatch(/har fått|slettet|er gjort/);
+  });
+
+  it('--opprett-board oppretter boardet, setter det opp og registrerer prosjektet med det (#3050, svarene 17.12)', async () => {
+    boardet.typer = [...STANDARD.typer];
+    const r = await registrerMedBoard('--opprett-board', 'Endringsmeldinger');
+    await r.kall;
+    expect(boardene).toHaveLength(1);
+    expect((await kobling(r.prosjekt))?.board).toBe(uuidMedBindestreker(boardene[0].id));
+    expect(linjer).toContain(
+      `Boardet «Endringsmeldinger» er opprettet: ${uuidMedBindestreker(boardene[0].id)}.`
+    );
+    expect(boardet.typer).toEqual([TOPICTYPE]);
+  });
+
+  it('--opprett-board avvises før noe skrives når prosjektet har et board med samme navn (#3050)', async () => {
+    boardene = [{ id: catendaId(randomUUID())!, navn: 'Endringsmeldinger' }];
+    const r = await registrerMedBoard('--opprett-board', 'Endringsmeldinger');
+    expect(await avvisning(r.kall)).toMatch(/har allerede et board som heter «Endringsmeldinger»/);
+    expect(boardene).toHaveLength(1);
+    expect(await prosjektrad(r.prosjekt)).toBeUndefined();
+  });
+
+  it('--board og --opprett-board sammen avvises (#3050)', async () => {
+    const board = randomUUID();
+    const r = await registrerMedBoard('--board', board, '--opprett-board', 'Endringsmeldinger');
+    expect(await avvisning(r.kall)).toMatch(/ikke begge/);
+    expect(boardene).toHaveLength(0);
+  });
+
+  it('uten full tilgang til boardet avvises registreringen med en forklaring (#3050)', async () => {
+    boardet.typer = ['Clash'];
+    avvisEndring = 403;
+    const r = await registrerMedBoard();
+    expect(await avvisning(r.kall)).toMatch(/ikke full tilgang til boardet/);
+    expect(await prosjektrad(r.prosjekt)).toBeUndefined();
   });
 
   it('uten saker erstatter listen kontraktsteamene, også når et team bytter side', async () => {

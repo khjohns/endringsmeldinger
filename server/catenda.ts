@@ -166,7 +166,7 @@ function kravId(verdi: string): string {
 
 async function forespoersel(
   oppsett: CatendaOppsett,
-  metode: 'GET' | 'POST',
+  metode: 'GET' | 'POST' | 'PUT' | 'DELETE',
   sti: string,
   valg: {
     token?: string;
@@ -213,6 +213,7 @@ async function forespoersel(
       throw new UsikkertCatendautfall('Catenda svarte ikke');
     throw new CatendaUtilgjengelig('Catenda svarte ikke');
   }
+  if (endring && svar.status === 204) return null;
   if (svar.status !== 200 && !(endring && svar.status === 201)) {
     await forkastKropp(svar);
     const melding = `Catenda svarte med status ${svar.status}`;
@@ -372,28 +373,106 @@ export class CatendaOAuth {
   }
 
   /**
-   * Navnene på typene og statusene boardet har (`extensions/types` og `extensions/statuses`),
-   * for kontrollen i registreringen (#3050). Listene er usidete i BCF 3.0.
+   * Boardene integrasjonen har tilgang til i Catenda-prosjektet, med ID-en i `catendaId()`-formen
+   * og navnet, for oppsettet i registreringen (#3050).
+   */
+  async boardeneIProsjektet(
+    catendaProsjektId: string,
+    token: string
+  ): Promise<{ id: string; navn: string }[]> {
+    const rader = await forespoersel(this.#oppsett, 'GET', '/opencde/bcf/3.0/projects', {
+      token,
+      parametre: { bimsync_project_id: uuidMedBindestreker(kravId(catendaProsjektId))! },
+    });
+    if (!Array.isArray(rader)) throw new CatendaUtilgjengelig('Ugyldig liste over boardene');
+    return rader.map((rad) => {
+      const id = erObjekt(rad) ? catendaId(rad.project_id) : null;
+      if (!id || !erObjekt(rad) || typeof rad.name !== 'string')
+        throw new CatendaUtilgjengelig('Ugyldig liste over boardene');
+      return { id, navn: rad.name };
+    });
+  }
+
+  /** Oppretter boardet i Catenda-prosjektet og gir ID-en i `catendaId()`-formen (#3050). */
+  async opprettBoard(catendaProsjektId: string, navn: string, token: string): Promise<string> {
+    const prosjekt = uuidMedBindestreker(kravId(catendaProsjektId))!;
+    const svar = await forespoersel(this.#oppsett, 'POST', '/opencde/bcf/3.0/projects', {
+      token,
+      json: { name: navn, bimsync_project_id: prosjekt },
+    });
+    const id = erObjekt(svar) ? catendaId(svar.project_id) : null;
+    if (!id) throw new UsikkertCatendautfall('Catenda svarte uten ID for boardet');
+    return id;
+  }
+
+  /**
+   * Typene og statusene boardet har (`extensions/types` og `extensions/statuses`), for
+   * oppsettet i registreringen (#3050). Listene er usidete i BCF 3.0.
    */
   async boardetsTyperOgStatuser(
     boardId: string,
     token: string
-  ): Promise<{ typer: string[]; statuser: string[] }> {
+  ): Promise<{ typer: string[]; statuser: Boardstatus[] }> {
     const board = boardsti(boardId);
+    const typer = await this.#utvidelse(`${board}/extensions/types`, token);
+    const statuser = await this.#utvidelse(`${board}/extensions/statuses`, token);
+    if (
+      !Array.isArray(typer) ||
+      !typer.every((rad) => erObjekt(rad) && typeof rad.name === 'string') ||
+      !Array.isArray(statuser) ||
+      !statuser.every(
+        (rad) => erObjekt(rad) && typeof rad.name === 'string' && erStatustype(rad.type)
+      )
+    )
+      throw new CatendaUtilgjengelig('Ugyldig liste over typer eller statuser');
     return {
-      typer: await this.#navneliste(`${board}/extensions/types`, token),
-      statuser: await this.#navneliste(`${board}/extensions/statuses`, token),
+      typer: typer.map((rad) => (rad as { name: string }).name),
+      statuser: statuser.map((rad) => {
+        const { name, type } = rad as { name: string; type: Boardstatus['type'] };
+        return { navn: name, type };
+      }),
     };
   }
 
-  async #navneliste(sti: string, token: string): Promise<string[]> {
-    const rader = await forespoersel(this.#oppsett, 'GET', sti, { token });
-    if (
-      !Array.isArray(rader) ||
-      !rader.every((rad) => erObjekt(rad) && typeof rad.name === 'string')
-    )
-      throw new CatendaUtilgjengelig('Ugyldig liste over typer eller statuser');
-    return rader.map((rad) => (rad as { name: string }).name);
+  async #utvidelse(sti: string, token: string): Promise<unknown> {
+    return forespoersel(this.#oppsett, 'GET', sti, { token });
+  }
+
+  async opprettType(boardId: string, navn: string, token: string): Promise<void> {
+    await forespoersel(this.#oppsett, 'POST', `${boardsti(boardId)}/extensions/types`, {
+      token,
+      json: { name: navn },
+    });
+  }
+
+  /** Catenda avviser en type som er i bruk, og den siste typen (`CatendaAvvisning`). */
+  async slettType(boardId: string, navn: string, token: string): Promise<void> {
+    await forespoersel(this.#oppsett, 'DELETE', `${boardsti(boardId)}/extensions/types`, {
+      token,
+      json: { name: navn },
+    });
+  }
+
+  async opprettStatus(boardId: string, status: Boardstatus, token: string): Promise<void> {
+    await forespoersel(this.#oppsett, 'POST', `${boardsti(boardId)}/extensions/statuses`, {
+      token,
+      json: { name: status.navn, type: status.type },
+    });
+  }
+
+  async endreStatustype(boardId: string, status: Boardstatus, token: string): Promise<void> {
+    await forespoersel(this.#oppsett, 'PUT', `${boardsti(boardId)}/extensions/statuses`, {
+      token,
+      json: { existingName: status.navn, type: status.type },
+    });
+  }
+
+  /** Catenda avviser en status som er i bruk, og den siste åpne (`CatendaAvvisning`). */
+  async slettStatus(boardId: string, navn: string, token: string): Promise<void> {
+    await forespoersel(this.#oppsett, 'DELETE', `${boardsti(boardId)}/extensions/statuses`, {
+      token,
+      json: { name: navn },
+    });
   }
 
   /**
@@ -677,6 +756,15 @@ function topicsti(boardId: string, topicId: string): string {
 function referansesti(boardId: string, topicId: string): string {
   return `${topicsti(boardId, topicId)}/document_references`;
 }
+
+/** En status i boardet. `candidate` er Catendas tredje type, ved siden av åpen og lukket. */
+export interface Boardstatus {
+  navn: string;
+  type: 'open' | 'closed' | 'candidate';
+}
+
+const erStatustype = (verdi: unknown): verdi is Boardstatus['type'] =>
+  verdi === 'open' || verdi === 'closed' || verdi === 'candidate';
 
 /** En topic lest fra Catenda. `forfatter` og `nummer` er null når topicen ikke har dem. */
 export interface Topic {

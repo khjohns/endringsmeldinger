@@ -83,7 +83,9 @@ Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet
 `server/registrering.ts registrer` registrerer prosjektet mot
 `koe_drift.registrer_prosjekt` i SQL Server (F-1, #820). Det henter ikke navnet
 fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836).
-Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer`
+Med `--opprett-board` oppretter det boardet i Catenda-prosjektet. Begge setter opp
+typene og statusene i `BOARDETS_OPPSETT` og sletter de andre som ikke er i bruk
+(#3050). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer`
 avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte
 av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`."""
 funn = []
@@ -110,20 +112,53 @@ data = "`bimsync_project_id` for boardet drift oppgir, kontrollert mot Catenda-p
 [[flyt.steg]]
 fra = "catenda:board"
 til = ["appen"]
-endepunkt = "GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types"
+endepunkt = "GET /opencde/bcf/3.0/projects?bimsync_project_id={catenda_project_id}"
 kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
 data = """
-Navnene på typene i boardet. Registreringen sier fra om en type i `BOARDETS_OPPSETT` som
-mangler, og oppretter den ikke (#3050). Lagres ikke."""
+Boardene integrasjonen ser i Catenda-prosjektet, med ID og navn. Med `--opprett-board`
+avvises et navn som finnes fra før (#3050). Lagres ikke."""
+
+[[flyt.steg]]
+fra = "appen"
+til = ["catenda:board"]
+endepunkt = "POST /opencde/bcf/3.0/projects"
+kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+data = """
+Navnet drift oppgir med `--opprett-board` og Catenda-prosjektet (`name`,
+`bimsync_project_id`). Boardets ID lagres som boardet i registreringen (#3050)."""
+
+[[flyt.steg]]
+fra = "catenda:board"
+til = ["appen"]
+endepunkt = "GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types"
+kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+data = "Navnene på typene i boardet, for oppsettet (#3050). Lagres ikke."
 
 [[flyt.steg]]
 fra = "catenda:board"
 til = ["appen"]
 endepunkt = "GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses"
 kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+data = "Navnet og typen (åpen eller lukket) på statusene i boardet, for oppsettet (#3050). Lagres ikke."
+
+[[flyt.steg]]
+fra = "appen"
+til = ["catenda:board"]
+endepunkt = "POST og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types"
+kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
 data = """
-Navnene på statusene i boardet. Registreringen sier fra om en status i `BOARDETS_OPPSETT`
-som mangler, og oppretter den ikke (#3050). Lagres ikke."""
+Typene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`), og de andre slettes (`name`).
+Catenda avviser slettingen av en type som er i bruk; den står igjen (#3050)."""
+
+[[flyt.steg]]
+fra = "appen"
+til = ["catenda:board"]
+endepunkt = "POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses"
+kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+data = """
+Statusene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `type`), en med feil type
+endres (`existingName`, `type`), og de andre slettes (`name`). Catenda avviser slettingen
+av en status som er i bruk; den står igjen (#3050)."""
 
 [[flyt]]
 id = "C19"
