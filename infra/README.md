@@ -125,14 +125,16 @@ variablene i GitHub-miljøet, og utdataene fra forrige provisjonering hentes med
 Oppsettet gjøres én gang per miljø, av noen med rettigheter i Entra, i abonnementet og i
 repoet:
 
-1. **Appregistreringen.** Lag en appregistrering for utrullingen, for eksempel
-   `koe-utrulling-test`, og noter klient-ID-en og tenant-ID-en. Den trenger ingen
-   klienthemmelighet.
-2. **Den fødererte legitimasjonen.** Under «Certificates & secrets», «Federated
-   credentials», legg til «GitHub Actions deploying Azure resources» med organisasjonen
-   `khjohns`, repoet `endringsmeldinger`, entiteten «Environment» og miljøet `test`.
-   Subjektet blir `repo:khjohns/endringsmeldinger:environment:test`, så bare en jobb i det
-   miljøet kan logge inn.
+1. **Identiteten.** Lag enten en appregistrering i Entra (for eksempel `koe-utrulling-test`,
+   uten klienthemmelighet), eller — dersom `allowedToCreateApps` er avslått i tenanten — en
+   brukertilordnet Managed Identity i ressursgruppen (`az identity create -n id-koe-utrulling-test -g <ressursgruppe>`).
+   Noter klient-ID-en, objekt-ID-en (principal ID) og tenant-ID-en.
+2. **Den fødererte legitimasjonen.** Knytt en føderert legitimasjon til identiteten med
+   utsteder `https://token.actions.githubusercontent.com`, subjektet
+   `repo:khjohns/endringsmeldinger:environment:test` og mottaker `api://AzureADTokenExchange`,
+   så bare en jobb i det miljøet kan logge inn.
+
+   For en appregistrering:
 
    ```sh
    az ad app federated-credential create --id <klient-ID> --parameters '{
@@ -143,39 +145,104 @@ repoet:
    }'
    ```
 
-3. **Rollene i Azure** for tjenesteprinsipalen til appregistreringen, på ressursgruppen:
-   «Contributor» (ressursene og `az acr build`) og «Role Based Access Control
-   Administrator» (rolletildelingene i `main.bicep`). Begrens gjerne den siste til rollene
-   `AcrPull` og «Key Vault Secrets User».
+   For en brukertilordnet Managed Identity:
 
    ```sh
-   az ad sp create --id <klient-ID>
-   az role assignment create --assignee <klient-ID> --role Contributor --scope <ressursgruppens ID>
-   az role assignment create --assignee <klient-ID> --role "Role Based Access Control Administrator" --scope <ressursgruppens ID>
+   az identity federated-credential create \
+     --name github-endringsmeldinger-test \
+     --identity-name id-koe-utrulling-test \
+     --resource-group <ressursgruppe> \
+     --issuer https://token.actions.githubusercontent.com \
+     --subject repo:khjohns/endringsmeldinger:environment:test \
+     --audiences api://AzureADTokenExchange
    ```
 
-4. **Basen.** Legg tjenesteprinsipalen inn i `SQL_ADMIN_GRUPPE`, så migreringen kjører
-   som `dbo` (A8 og A9 i #78).
+3. **Rollene i Azure** for tjenesteprinsipalen til identiteten, på ressursgruppen:
+   «Contributor» (ressursene og `az acr build`) og «Role Based Access Control
+   Administrator» (rolletildelingene i `main.bicep`). Begrens gjerne den siste til rollene
+   `AcrPull` og «Key Vault Secrets User». *(For en appregistrering må `az ad sp create --id <klient-ID>`
+   kjøres først; en Managed Identity har allerede tjenesteprinsipal.)*
+
+   ```sh
+   az role assignment create --assignee-object-id <objekt-ID> --assignee-principal-type ServicePrincipal --role Contributor --scope <ressursgruppens ID>
+   az role assignment create --assignee-object-id <objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID>
+   ```
+
+4. **Basen.** Legg tjenesteprinsipalen (objekt-ID-en) inn i `SQL_ADMIN_GRUPPE`, så migreringen
+   kjører som `dbo` (A8 og A9 i #78).
 5. **GitHub-miljøet.** Under Settings, Environments, lag miljøet `test`. Sett «Required
    reviewers» til deg selv, og «Deployment branches and tags» til bare `main`. Legg inn
    disse variablene i miljøet (ingen av dem er hemmeligheter):
 
    | Variabel | Verdi |
    | --- | --- |
-   | `AZURE_CLIENT_ID` | Klient-ID-en til appregistreringen |
+   | `AZURE_CLIENT_ID` | Klient-ID-en til identiteten |
    | `AZURE_TENANT_ID` | Tenant-ID-en |
    | `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` | Som i `azd env` |
    | `SQL_ADMIN_GRUPPE`, `SQL_ADMIN_GRUPPE_ID`, `CATENDA_CLIENT_ID` | Som i `azd env`. Arbeidsflyten stopper når en av dem mangler |
-   | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `CATENDA_NETTADRESSE`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Som i `azd env` |
+   | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `EGENDEFINERT_DOMENE`, `EGENDEFINERT_SERTIFIKAT`, `CATENDA_NETTADRESSE`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Som i `azd env` |
 
    Legg inn hver verdi som står i `.azure/test/.env` lokalt. azd-miljøet i arbeidsflyten
    lages bare av disse variablene, så en variabel som mangler, får standardverdien i
    `main.parameters.json` og kan fjerne en innstilling fra appen som kjører, for eksempel
-   Entra-innloggingen.
+   egendefinert domene eller Entra-innloggingen.
 
 Kjør så «Utrulling til Azure» fra Actions med «Run workflow» på `main`. Et nytt miljø får
 et nytt valg i `options` i arbeidsflyten og sitt eget GitHub-miljø og sin egen fødererte
 legitimasjon.
+
+## Eget domene og sertifikat (#2684)
+
+Container App-en kan knyttes til et egendefinert underdomene (for eksempel `test.oslo.termino.no`
+i test og `oslo.termino.no` i produksjon) med et gratis, automatisk fornyet administrert
+TLS-sertifikat (*Managed Certificate*) i Azure Container Apps.
+
+1. **Opprett to DNS-oppføringer** hos DNS-leverandøren med verdiene fra `azd env get-values`
+   (`CONTAINER_APP_FQDN` og `CUSTOM_DOMAIN_VERIFICATION_ID`):
+
+   | Type | Navn | Verdi |
+   | --- | --- | --- |
+   | `CNAME` | `<subdomene>` (f.eks. `test.oslo` eller `oslo`) | `<CONTAINER_APP_FQDN>` |
+   | `TXT` | `asuid.<subdomene>` (f.eks. `asuid.test.oslo`) | `<CUSTOM_DOMAIN_VERIFICATION_ID>` |
+
+2. **Legg til vertsnavnet og opprett sertifikatet én gang** når DNS er synlig:
+
+   ```powershell
+   az containerapp hostname add -n <CONTAINER_APP_NAME> -g <AZURE_RESOURCE_GROUP> --hostname <domene>
+   az containerapp hostname bind -n <CONTAINER_APP_NAME> -g <AZURE_RESOURCE_GROUP> --hostname <domene> --environment <CONTAINER_APP_ENVIRONMENT_NAME> --validation-method CNAME
+   ```
+
+   Les ut navnet på det opprettede sertifikatet (feltet `certificateId`, siste segment etter `/`):
+
+   ```powershell
+   az containerapp hostname list -n <CONTAINER_APP_NAME> -g <AZURE_RESOURCE_GROUP> -o table
+   ```
+
+3. **Lagre domenet og sertifikatet i `azd env`** (og i tilsvarende GitHub-miljø hvis
+   «Utrulling fra GitHub» brukes) så fremtidige `azd provision`-kjøringer bevarer domene- og
+   TLS-bindingen i `infra/main.bicep` (bruker man et eget sertifikat opplastet av IKT i stedet
+   for Managed Certificate, kan full ressurs-ID som begynner med `/` oppgis):
+
+   ```powershell
+   azd env set EGENDEFINERT_DOMENE <domene>
+   azd env set EGENDEFINERT_SERTIFIKAT <sertifikatnavn>
+   ```
+
+   Så lenge `OFFENTLIG_ADRESSE` står tom, svarer appen på **både** `<domene>` og standardadressen
+   `*.azurecontainerapps.io`, mens innloggingen fortsetter på standardadressen. Det gjør at HTTPS
+   og ev. brannmur-/webfilteråpning kan verifiseres før overgangen.
+
+4. **Bytt offentlig adresse og oppdater Catenda samtidig** (sesjonskapselen `__Host-koe_session`
+   er bundet til verten, B18-01):
+
+   ```powershell
+   azd env set OFFENTLIG_ADRESSE https://<domene>
+   azd provision
+   ```
+
+   Oppdater samtidig i Catenda:
+   - Tilbakekallsadressen i Catenda-applikasjonen: `https://<domene>/api/auth/catenda/callback`
+   - Webhook-adressen på prosjektet: `https://<domene>/webhook/catenda/<webhook-secret-path>`
 
 ## Verifisert i testmiljøet og det som gjenstår
 
@@ -191,13 +258,20 @@ Følgende er verifisert live mot `Endringsmeldinger_group` (`norwayeast`, med Az
 - Key Vault-referanser (`catenda-client-secret`, `webhook-secret-path`), to-container-poden
   (`nginx` → `127.0.0.1:8090`), `/health` (`200`), `/` (`200`), `/api/auth/session` (`401`)
   og bakgrunnsjobbløkka i `server/jobber.ts`.
+- Komplett Catenda OAuth-innlogging i nettleser og Catenda-webhook ende-til-ende
+  (`POST /webhook/catenda/...` → `200`, `utfall: "sak_opprettet"`, kommentar med lenke skrevet
+  tilbake på topicen i Catenda).
+- Eget underdomene `test.oslo.termino.no` bundet til `ca-koe-test-pjngq7` med administrert
+  TLS-sertifikat (`SniEnabled`, `/health` `200`, `/` `200`, `/api/auth/session` `401`).
+- Vaktene i `infra/utrulling.ps1` på Windows (`BILDETAG=start`, `FORHAANDSVISNING=1` og
+  `BILDETAG` ulik `HEAD`) og at `azd provision --preview` (azd 1.40.1) ikke kjører hookene.
 
 Gjenstår å verifisere:
 
-- Migreringen i hooken og arbeidsflyten «Utrulling til Azure» (#2683).
+- Bytte av `OFFENTLIG_ADRESSE`, tilbakekallsadresse og webhook i Catenda til eget domene når
+  `*.termino.no` er åpnet i Microsoft Defender SmartScreen (#2684).
+- Ende-til-ende-kjøring av arbeidsflyten «Utrulling til Azure» og migreringen i hooken når
+  `id-koe-utrulling-test` er lagt inn i `SQL_ADMIN_GRUPPE` (#2683).
 - Om 10-sekunderspollingen i `server/jobber.ts` holder en `minReplicas: 1`-instans i
   *idle*- eller *active*-takst i praksis (kostnadsoppfølging).
-- Komplett Catenda OAuth-innlogging i nettleser og prosjektregistrering med
-  `server/registrering.ts` mot testbasen.
-- Eget domene og sertifikat (`OFFENTLIG_ADRESSE`, #2684) og eventuell nettverksisolering
-  (privat endepunkt / VNet, #78 C7 og #1008) før produksjon.
+- Eventuell nettverksisolering (privat endepunkt / VNet, #78 C7 og #1008) før produksjon.
