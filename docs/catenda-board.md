@@ -35,11 +35,14 @@ ID-en, så en ny kjøring ikke lager et board til.
 
 Skriptet gir boardet typene og statusene i `BOARDETS_OPPSETT`:
 
-| | Navn | Type i Catenda |
-| --- | --- | --- |
-| Type | Krav om endringsordre | |
-| Status | Åpen | Åpen (`open`) |
-| Status | Lukket | Lukket (`closed`) |
+| | Navn | Type i Catenda | Farge |
+| --- | --- | --- | --- |
+| Type | Krav om endringsordre | | Blå (`#2563eb`) |
+| Status | Åpen | Åpen (`open`) | Grønn (`#1f8a3b`) |
+| Status | Lukket | Lukket (`closed`) | Grå (`#8a8f98`) |
+
+En status med feil type eller farge rettes. En type får fargen når skriptet oppretter den; en
+type som fantes fra før, beholder fargen sin og kan få ny farge i innstillingene i Catenda.
 
 De andre typene og statusene slettes, også standardoppsettet Catenda gir et nytt board (Clash,
 Warning, RFI og Info, og Active, In-progress, Resolved, Approved og Rejected). Catenda avviser

@@ -127,7 +127,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   let boardene: { id: string; navn: string }[];
   beforeEach(() => {
     boardet = {
-      typer: [...BOARDETS_OPPSETT.typer],
+      typer: BOARDETS_OPPSETT.typer.map((t) => t.navn),
       statuser: BOARDETS_OPPSETT.statuser.map((s) => ({ ...s })),
       iBruk: new Set(),
     };
@@ -180,13 +180,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
             boardProsjekt.set(id, catendaId(prosjekt)!);
             return id;
           },
-          opprettType: async (_: string, navn: string) =>
+          opprettType: async (_: string, { navn }: { navn: string }) =>
             endre(() => void boardet.typer.push(navn)),
           slettType: async (_: string, navn: string) => endre(() => slett(boardet.typer, navn)),
           opprettStatus: async (_: string, status: Boardstatus) =>
             endre(() => void boardet.statuser.push({ ...status })),
-          endreStatustype: async (_: string, status: Boardstatus) => {
-            boardet.statuser.find((x) => x.navn === status.navn)!.type = status.type;
+          endreStatus: async (_: string, status: Boardstatus) => {
+            Object.assign(boardet.statuser.find((x) => x.navn === status.navn)!, status);
           },
           slettStatus: async (_: string, navn: string) =>
             endre(() => slett(boardet.statuser, navn)),
@@ -571,8 +571,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     await r.kall;
     expect(boardet.typer).toEqual([TOPICTYPE]);
     expect(boardet.statuser).toEqual([
-      { navn: 'Åpen', type: 'open' },
-      { navn: 'Lukket', type: 'closed' },
+      { navn: 'Åpen', type: 'open', farge: '#1f8a3b' },
+      { navn: 'Lukket', type: 'closed', farge: '#8a8f98' },
     ]);
     expect(await kobling(r.prosjekt)).toEqual({
       catenda: r.catendaProsjekt,
@@ -597,23 +597,38 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     expect((await kobling(r.prosjekt))?.board).toBe(r.board);
   });
 
-  it('en status med riktig navn og feil type blir åpen eller lukket som i oppskriften (#3050)', async () => {
+  it('en status med riktig navn og feil type eller farge får typen og fargen i oppskriften (#3050, oppdragsgiver 17.12)', async () => {
     boardet.statuser = [
-      { navn: 'Åpen', type: 'open' },
-      { navn: 'Lukket', type: 'open' },
+      { navn: 'Åpen', type: 'open', farge: '#000000' },
+      { navn: 'Lukket', type: 'open', farge: '#8a8f98' },
     ];
     await (
       await registrerMedBoard()
     ).kall;
-    expect(boardet.statuser).toContainEqual({ navn: 'Lukket', type: 'closed' });
-    expect(linjer).toContain('Statusen «Lukket» er gjort lukket.');
+    expect(boardet.statuser).toEqual([
+      { navn: 'Åpen', type: 'open', farge: '#1f8a3b' },
+      { navn: 'Lukket', type: 'closed', farge: '#8a8f98' },
+    ]);
+    expect(linjer).toContain('Statusen «Åpen» har fått typen og fargen i oppskriften.');
+    expect(linjer).toContain('Statusen «Lukket» har fått typen og fargen i oppskriften.');
+  });
+
+  it('en farge med store bokstaver regnes som samme farge (#3050)', async () => {
+    boardet.statuser = BOARDETS_OPPSETT.statuser.map((x) => ({
+      ...x,
+      farge: x.farge!.toUpperCase(),
+    }));
+    await (
+      await registrerMedBoard()
+    ).kall;
+    expect(linjer.join('\n')).not.toMatch(/har fått typen og fargen/);
   });
 
   it('et board som er satt opp, endres ikke ved en ny registrering (#3050)', async () => {
     await (
       await registrerMedBoard()
     ).kall;
-    expect(linjer.join('\n')).not.toMatch(/har fått|slettet|er gjort/);
+    expect(linjer.join('\n')).not.toMatch(/har fått|slettet/);
   });
 
   it('--opprett-board oppretter boardet, setter det opp og registrerer prosjektet med det (#3050, svarene 17.12)', async () => {

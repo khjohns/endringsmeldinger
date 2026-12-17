@@ -40,6 +40,7 @@ import {
   sammenlignbarDokumentId,
   TOPICTYPE,
   UsikkertCatendautfall,
+  type Boardstatus,
 } from '../catenda.ts';
 import { BOARDETS_OPPSETT, settOppBoard } from '../registrering.ts';
 
@@ -719,17 +720,20 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       const id = (await finnBoard())!;
       // En type og en status som ikke står i oppskriften, skal slettes.
       const { typer, statuser } = await oauth.boardetsTyperOgStatuser(id, token);
-      if (!typer.includes(`${PREFIKS}type`)) await oauth.opprettType(id, `${PREFIKS}type`, token);
+      if (!typer.includes(`${PREFIKS}type`))
+        await oauth.opprettType(id, { navn: `${PREFIKS}type` }, token);
       if (!statuser.some((s) => s.navn === `${PREFIKS}status`))
         await oauth.opprettStatus(id, { navn: `${PREFIKS}status`, type: 'open' }, token);
       const linjer = await settOppBoard(oauth, token, id);
       expect(linjer).toContain(`Typen «${PREFIKS}type» er slettet.`);
       expect(linjer).toContain(`Statusen «${PREFIKS}status» er slettet.`);
       const etter = await oauth.boardetsTyperOgStatuser(id, token);
-      expect(etter.typer).toEqual([...BOARDETS_OPPSETT.typer]);
-      expect([...etter.statuser].sort((a, b) => a.navn.localeCompare(b.navn))).toEqual(
-        [...BOARDETS_OPPSETT.statuser].sort((a, b) => a.navn.localeCompare(b.navn))
-      );
+      expect(etter.typer).toEqual(BOARDETS_OPPSETT.typer.map((t) => t.navn));
+      const ordnet = (liste: readonly Boardstatus[]) =>
+        liste
+          .map((x) => ({ ...x, farge: x.farge?.toLowerCase() }))
+          .sort((a, b) => a.navn.localeCompare(b.navn));
+      expect(ordnet(etter.statuser)).toEqual(ordnet(BOARDETS_OPPSETT.statuser));
       expect(await settOppBoard(oauth, token, id)).toEqual([]);
     });
 

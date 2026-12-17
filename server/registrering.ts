@@ -61,6 +61,7 @@ import {
   catendaFraMiljoe,
   TOPICTYPE,
   type Boardstatus,
+  type Boardtype,
   type CatendaOAuth,
 } from './catenda.ts';
 import { opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
@@ -78,14 +79,14 @@ import {
 
 /**
  * Typene og statusene boardet skal ha, med navnene slik Catenda viser dem (arbeidsvalget 17.12
- * i #3050). Registreringen setter dem opp og sletter de andre som ikke er i bruk. Det API-et ikke
+ * i #3050). En type får fargen når den opprettes. En type som finnes, beholder fargen sin. Registreringen setter dem opp og sletter de andre som ikke er i bruk. Det API-et ikke
  * rekker, står i oppskriften i `docs/catenda-board.md`.
  */
-export const BOARDETS_OPPSETT: { typer: readonly string[]; statuser: readonly Boardstatus[] } = {
-  typer: [TOPICTYPE],
+export const BOARDETS_OPPSETT: { typer: readonly Boardtype[]; statuser: readonly Boardstatus[] } = {
+  typer: [{ navn: TOPICTYPE, farge: '#2563eb' }],
   statuser: [
-    { navn: 'Åpen', type: 'open' },
-    { navn: 'Lukket', type: 'closed' },
+    { navn: 'Åpen', type: 'open', farge: '#1f8a3b' },
+    { navn: 'Lukket', type: 'closed', farge: '#8a8f98' },
   ],
 };
 
@@ -101,25 +102,24 @@ export async function settOppBoard(
 ): Promise<string[]> {
   const { typer, statuser } = await oauth.boardetsTyperOgStatuser(board, token);
   const linjer: string[] = [];
-  for (const type of BOARDETS_OPPSETT.typer.filter((t) => !typer.includes(t))) {
+  for (const type of BOARDETS_OPPSETT.typer.filter((t) => !typer.includes(t.navn))) {
     await oauth.opprettType(board, type, token);
-    linjer.push(`Boardet har fått typen «${type}».`);
+    linjer.push(`Boardet har fått typen «${type.navn}».`);
   }
   for (const status of BOARDETS_OPPSETT.statuser) {
     const naa = statuser.find((s) => s.navn === status.navn);
     if (!naa) {
       await oauth.opprettStatus(board, status, token);
       linjer.push(`Boardet har fått statusen «${status.navn}».`);
-    } else if (naa.type !== status.type) {
-      await oauth.endreStatustype(board, status, token);
-      linjer.push(
-        `Statusen «${status.navn}» er gjort ${status.type === 'open' ? 'åpen' : 'lukket'}.`
-      );
+    } else if (naa.type !== status.type || naa.farge?.toLowerCase() !== status.farge) {
+      await oauth.endreStatus(board, status, token);
+      linjer.push(`Statusen «${status.navn}» har fått typen og fargen i oppskriften.`);
     }
   }
   const utfall = (hva: string, slettet: boolean) =>
     slettet ? `${hva} er slettet.` : `${hva} er i bruk og står igjen.`;
-  for (const type of typer.filter((t) => !BOARDETS_OPPSETT.typer.includes(t)))
+  const skalHaTyper = BOARDETS_OPPSETT.typer.map((t) => t.navn);
+  for (const type of typer.filter((t) => !skalHaTyper.includes(t)))
     linjer.push(utfall(`Typen «${type}»`, await oauth.slettType(board, type, token)));
   const skalHa = BOARDETS_OPPSETT.statuser.map((s) => s.navn);
   for (const { navn } of statuser.filter((s) => !skalHa.includes(s.navn)))

@@ -410,11 +410,11 @@ describe('typene og statusene i et board (#3050)', () => {
     svar = (m) => ({
       json: m.sti.endsWith('/types')
         ? [{ id: 'a', name: 'Krav om endringsordre', color: '#fff' }]
-        : [{ id: 'b', name: 'Åpen', type: 'open' }],
+        : [{ id: 'b', name: 'Åpen', type: 'open', color: '#1F8A3B' }],
     });
     expect(await new CatendaOAuth(oppsett()).boardetsTyperOgStatuser(board, 't')).toEqual({
       typer: ['Krav om endringsordre'],
-      statuser: [{ navn: 'Åpen', type: 'open' }],
+      statuser: [{ navn: 'Åpen', type: 'open', farge: '#1F8A3B' }],
     });
     expect(mottatt.map((m) => m.sti)).toEqual([
       `/opencde/bcf/3.0/projects/${board}/extensions/types`,
@@ -444,17 +444,17 @@ describe('typene og statusene i et board (#3050)', () => {
     const board = uuid(7);
     const oauth = new CatendaOAuth(oppsett());
     svar = (m) => (m.metode === 'DELETE' ? { status: 204, tekst: '' } : { json: {} });
-    await oauth.opprettType(board, 'Krav om endringsordre', 't');
+    await oauth.opprettType(board, { navn: 'Krav om endringsordre', farge: '#2563eb' }, 't');
     await oauth.slettType(board, 'Clash', 't');
-    await oauth.opprettStatus(board, { navn: 'Åpen', type: 'open' }, 't');
-    await oauth.endreStatustype(board, { navn: 'Lukket', type: 'closed' }, 't');
+    await oauth.opprettStatus(board, { navn: 'Åpen', type: 'open', farge: '#1f8a3b' }, 't');
+    await oauth.endreStatus(board, { navn: 'Lukket', type: 'closed', farge: '#8a8f98' }, 't');
     await oauth.slettStatus(board, 'Active', 't');
     const sti = `/opencde/bcf/3.0/projects/${board}/extensions`;
     expect(mottatt.map((m) => [m.metode, m.sti, JSON.parse(m.raa)])).toEqual([
-      ['POST', `${sti}/types`, { name: 'Krav om endringsordre' }],
+      ['POST', `${sti}/types`, { name: 'Krav om endringsordre', color: '#2563eb' }],
       ['DELETE', `${sti}/types`, { name: 'Clash' }],
-      ['POST', `${sti}/statuses`, { name: 'Åpen', type: 'open' }],
-      ['PUT', `${sti}/statuses`, { existingName: 'Lukket', type: 'closed' }],
+      ['POST', `${sti}/statuses`, { name: 'Åpen', type: 'open', color: '#1f8a3b' }],
+      ['PUT', `${sti}/statuses`, { existingName: 'Lukket', type: 'closed', color: '#8a8f98' }],
       ['DELETE', `${sti}/statuses`, { name: 'Active' }],
     ]);
   });

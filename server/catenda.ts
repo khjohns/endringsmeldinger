@@ -425,7 +425,11 @@ export class CatendaOAuth {
       statuser: statuser.map((rad) => {
         if (!erObjekt(rad) || typeof rad.name !== 'string' || !erStatustype(rad.type))
           throw ugyldig();
-        return { navn: rad.name, type: rad.type };
+        return {
+          navn: rad.name,
+          type: rad.type,
+          ...(typeof rad.color === 'string' ? { farge: rad.color } : {}),
+        };
       }),
     };
   }
@@ -434,10 +438,10 @@ export class CatendaOAuth {
     return forespoersel(this.#oppsett, 'GET', sti, { token });
   }
 
-  async opprettType(boardId: string, navn: string, token: string): Promise<void> {
+  async opprettType(boardId: string, type: Boardtype, token: string): Promise<void> {
     await forespoersel(this.#oppsett, 'POST', `${boardsti(boardId)}/extensions/types`, {
       token,
-      json: { name: navn },
+      json: { name: type.navn, color: type.farge },
     });
   }
 
@@ -457,14 +461,14 @@ export class CatendaOAuth {
   async opprettStatus(boardId: string, status: Boardstatus, token: string): Promise<void> {
     await forespoersel(this.#oppsett, 'POST', `${boardsti(boardId)}/extensions/statuses`, {
       token,
-      json: { name: status.navn, type: status.type },
+      json: { name: status.navn, type: status.type, color: status.farge },
     });
   }
 
-  async endreStatustype(boardId: string, status: Boardstatus, token: string): Promise<void> {
+  async endreStatus(boardId: string, status: Boardstatus, token: string): Promise<void> {
     await forespoersel(this.#oppsett, 'PUT', `${boardsti(boardId)}/extensions/statuses`, {
       token,
-      json: { existingName: status.navn, type: status.type },
+      json: { existingName: status.navn, type: status.type, color: status.farge },
     });
   }
 
@@ -763,10 +767,19 @@ function referansesti(boardId: string, topicId: string): string {
   return `${topicsti(boardId, topicId)}/document_references`;
 }
 
-/** En status i boardet. `candidate` er Catendas tredje type, ved siden av åpen og lukket. */
+/**
+ * En status i boardet. `candidate` er Catendas tredje type, ved siden av åpen og lukket.
+ * Fargen er en RGB-farge i heksadesimal form (`#1f8a3b`).
+ */
 export interface Boardstatus {
   navn: string;
   type: 'open' | 'closed' | 'candidate';
+  farge?: string;
+}
+
+export interface Boardtype {
+  navn: string;
+  farge?: string;
 }
 
 const erStatustype = (verdi: unknown): verdi is Boardstatus['type'] =>
