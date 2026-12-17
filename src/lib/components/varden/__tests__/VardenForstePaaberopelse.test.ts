@@ -3,7 +3,7 @@
  * er arbeidsvalget og de forventede resultatene i #2680.
  */
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/svelte';
+import { fireEvent, render, screen, within } from '@testing-library/svelte';
 import type { Part, Spor } from '#kjerne/typer.ts';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -64,10 +64,12 @@ describe('den første påberopelsen i en sak uten påberopelse (#2680)', () => {
     expect(skjemaet()).toBeNull();
   });
 
-  it('«Avbryt» fører til oversikten, og skjemaet åpnes ikke igjen av seg selv', async () => {
+  it('«Forkast utkast» fører til oversikten, og skjemaet åpnes ikke igjen av seg selv', async () => {
     await vis('start', 'TE');
-    await fireEvent.click(screen.getByRole('button', { name: 'Avbryt' }));
-    await fireEvent.click(screen.getByRole('button', { name: /^Forkast/ }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
+    await fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Forkast utkast' })
+    );
     await screen.findByText(/forkastet/i);
     expect(skjemaet()).toBeNull();
   });

@@ -76,29 +76,32 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
 
     // #2178 og skissen «Utkastet som brev»: brevets tittel står i arket. På bred skjerm står
-    // stempelet i panelet med sendeknappen, ikke i arket (system.md, `Panelramme`, #2946).
+    // stempelet i panelet med stegviseren, ikke i arket (system.md, `Panelramme`, #2946).
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByRole('heading', { name: /^Påberopelse av / })).toBeTruthy();
-    expect(skjema.getByText('Brev 3 til byggherren')).toBeTruthy();
+    expect(skjema.getByText('Brev 3')).toBeTruthy();
     expect(skjema.queryByText('Utkast · ikke sendt')).toBeNull();
     expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/synlig for teamet/i);
     // Brevet oppdaterer påberopelsen, ikke et krav, og byggherrens svar er ikke et tilbud
     // (språkfila, «Brev, ikke versjon»; påminnelsen om tilbudet i MM-U34 punkt 1 gjelder kravene).
     // Svaret kan ikke godtas her når den nye påberopelsen er sendt (MM-U34 punkt 2).
-    expect(
-      skjema.getByText(
-        /^Oppdaterer påberopelsen i brev 1\. Gjeldende svar på påberopelsen er brev 2\. Du kan ikke godta det svaret her etter at du har sendt brevet\.$/
-      )
-    ).toBeTruthy();
+    // #3020: linja under tittelen sier hvilket brev den nye påberopelsen erstatter.
+    expect(document.querySelector('.gjelder')).toHaveTextContent(/^erstatter brev 1 av /);
+    // Påminnelsen står ved knappen, ikke i hodet (oppdragsgiver 17.12 i #3064), og knappen står
+    // nederst i arket (#3065).
+    const paaminnelsen = skjema.getByText(
+      /^Gjeldende svar på påberopelsen er brev 2\. Du kan ikke godta det svaret her etter at du har sendt brevet\.$/
+    );
+    const knappen = skjema.getByRole('button', { name: 'Se brevet før sending' });
+    expect(paaminnelsen.parentElement).toContainElement(knappen);
+    expect(screen.getAllByRole('button', { name: 'Se brevet før sending' })).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/Oppdaterer kravet|tilbud/);
-    expect(skjema.queryByRole('button', { name: 'Se brevet før sending' })).toBeNull();
     // S-3 B: teksten står slik den sist ble sendt, i ett felt, uten hjelpetekst.
     expect((teksten() as HTMLTextAreaElement).value).not.toBe('');
     expect(teksten().getAttribute('aria-describedby')).toBeNull();
 
     // Til høyre: brevene om forholdet med svaret åpent, og tidslinja.
-    expect(screen.getByRole('button', { name: 'Se brevet før sending' })).toBeTruthy();
     const brevene = within(screen.getByRole('region', { name: 'Tidligere brev om forholdet' }));
     const svaret = brevene.getByRole('button', { name: /^Brev 2 · Byggherrens svar/ });
     expect(svaret.getAttribute('aria-current')).toBe('true');

@@ -5,7 +5,7 @@ Beslutningene for Varden, og hvorfor de er tatt. Fila gjelder bare Varden
 [interface-design-skillen](../.claude/skills/interface-design/SKILL.md).
 
 **Verdiene står ikke her** (#1080). Farger, flater, kanter og skrifter er definert i
-[`theme.css`](../src/lib/components/kontraktsbord/theme.css), avstand og radius i
+[`termino.css`](../src/lib/termino.css), avstand og radius i
 `@theme` i [`app.css`](../src/app.css). Fila nevner bare tokennavnene, og
 [`designsystem.test.ts`](../src/lib/designsystem.test.ts) feiler når et token
 som nevnes her, ikke finnes der. Det som betyr noe juridisk, står i
@@ -27,6 +27,8 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 
 **Skoggrønt** erstatter Lyng (#2575) i Varden og på demoruta. Se
 [formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Oslo Sans.
+Fargene følger profilen til Termino (#3048, `docs/design/termino/profil/`). De står på `:root`
+og `:root.dark`, så de gjelder også det som står utenfor en side, som utloggingen nederst.
 Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 
 - **Arbeidsflaten og brevet.** I lys modus ligger arbeidet på hvitt og brevet på en
@@ -101,7 +103,10 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - `--draft` er utkast: det som ikke er sendt. Utkastet har
     stiplet kant rundt arket eller oppsummeringen i vederlagskravet og stempelet «Utkast · ikke sendt» med `--draft-bg`, så det
     aldri ser ut som et sendt brev. Når utkastet vises til på oversikten, kan kortet ha
-    `--draft-bg` i hodet (oppdragsgiver 17.11, #2163). Ingenting annet er gult.
+    `--draft-bg` i hodet (oppdragsgiver 17.11, #2163). Ellers er bare kjennetegnet `--gul`
+    gult, og det står aldri som tekst eller eneste markør på en lys flate (profilguiden).
+  - `--symbol`, `--fjord`, `--salvie`, `--gul` og `--krem` er profilfargene uten fast rolle i
+    visningen. En rolle avtales før de tas i bruk.
   - `--control-focus` er fokus og ingenting annet.
   - `--danger` er feil.
 - **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
@@ -211,7 +216,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   sted (oppdragsgiver 12.12, #2910). Brevet som leses ved siden av skjemaet, beholder
   arkbredden i skjemaet. Skriften i selve brevet følger fortsatt avsenderen.
 
-Verdiene står i `.tema-varden` i `theme.css`, som Varden, showcasen og demoruta bruker.
+Verdiene står på `:root` og `:root.dark` i `termino.css`. Klassen `.termino` står på
+rotcontaineren i hver side og gir den Oslo Sans.
 [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) prøver dem, også utkastfargen og
 feltkanten fra #1258.
 
@@ -286,7 +292,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
 
 - **4 px-rutenett** (`--spacing-1` til `--spacing-12`). Tett i sporoversikten og
   skjemaene, mer luft rundt brevteksten.
-- **Faste mål har navn i `theme.css`**: hodet over hver seksjon på sporsiden
+- **Faste mål har navn i `termino.css`**: hodet over hver seksjon på sporsiden
   (`--varden-seksjonshode`). Kolonnebreddene i postlinja i vederlagskravet står
   utenfor rutenettet, fordi de er tilpasset innholdet: oppgjørsformen, PNS og beløpet (#2913).
 - **Smal skjerm:** støttekolonnen legges under arbeidet under 1180 px, og panelet over
@@ -300,7 +306,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
   har rette hjørner og en svak skygge. Merker og stempler, som «Registrert»,
   «Inngår i EO-012» og «Sendt …», har 2 px (`--r-merke`), så de leses som merker på et
   dokument og ikke som knapper. Felt, valg og vedlegg har 4 px (`--r-felt`), og bokser
-  inne i et kort 6 px (`--r-innfelt`). Tokenene står i `theme.css`.
+  inne i et kort 6 px (`--r-innfelt`). Tokenene står i `termino.css`.
 - **Høyst tre nivåer av flater** (#1663): seksjonen har nummer og
   overskrift uten ramme, elementet er en rad med hårlinje, og feltet har bare sin egen kant.
   Ingen kort i kort. Hjemmelen står som dempet tekst til høyre på linja med overskriften i et
@@ -684,11 +690,15 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   løsningen ikke avgjør, som «Om varselet kom i tide, avgjør partene», står ikke i appen i det
   hele tatt (#1663: «slik informasjon kan
   fjernes. Høres generelt ikke hjemme i appen»).
-- **Én primærhandling per skjerm** (`Knapp` med `variant="primaer"`). I svaret er det
-  «Se brevet før sending», bare i panelet med hovedlinjene og fast i bunnen av
-  lesingen. Linjen nederst i vinduet vises bare når panelet er ute av syne. «Se hovedlinjene» i
-  linja ruller panelet inn og flytter fokus til overskriften i panelet, fordi linja og knappen
-  forsvinner når panelet er i syne (#2959).
+- **Én primærhandling per skjerm** (`Knapp` med `variant="primaer"`). I skrivesteget i skjemaene
+  i `Brevskjema` er det «Se brevet før sending», nederst i skjemaet etter forbeholdet, med
+  «Forkast utkast» ved siden av. Panelet har ikke knappen, og det er ingen linje nederst i
+  vinduet. Ny sak, den nye påberopelsen og brevene med én dato har knappen på samme sted (#3065).
+  Foten (`Skjemafot`) har en tynn linje over seg som skiller skjemaet fra knappen, og punktet
+  rett over foten har ingen egen linje (oppdragsgiver 17.12 i #3075). Steget
+  «Kontroller og send» i stegviseren gjør det samme som knappen, så den som har rettet ett punkt
+  øverst, slipper å rulle, men er ikke en primærknapp. I kontrollsteget står avkrysningen og
+  sendeknappen i panelet (oppdragsgiver 16.12, #3020).
 - **Høyre kolonne i et skjema har panelet med hovedlinjene og tidslinja under.** Svarskjemaet og
   kravskjemaene for vederlaget og fristen får rammen fra skallet `Brevskjema` (#2119). Skjemaene
   for forholdet, ny sak og den nye versjonen av påberopelsen, har eget livsløp og går ikke gjennom
@@ -736,17 +746,20 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   sammen med gruppen når begge får plass (#2183).
 - **«Forkast utkast»** er en lenkeknapp nederst i skjemaet, adskilt fra primærhandlingen.
   Den spør i en dialog (`Forkastutkast`) med «Behold utkastet» og en rød «Forkast utkast»
-  (`Knapp` med `variant="fare"`) ved siden av hverandre, i alle skjemaene som blir et brev. Skjemaet
-  for ny sak har «Avbryt» på lenken (S2 i #1414), en egen tittel og tekst og de samme knappene
-  (designvalget 17.11 i #2119). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
+  (`Knapp` med `variant="fare"`) ved siden av hverandre, i alle skjemaene som blir et brev, også
+  ny sak (oppdragsgiver 17.12 i #3075). Skjemaet for ny sak har en egen tittel og tekst i
+  dialogen og de samme knappene (designvalget 17.11 i #2119). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
   (PR 1650, #1925, #2119).
 - **Utkastet er brevet mens det skrives** (oppdragsgiver 17.11, #2163, prototypen
   [utkastet-som-brev.html](../docs/design/prototyper/utkastet-som-brev.html)). Det gule er
-  krympet til stempelet «Utkast · ikke sendt» oppe til høyre i brevhodet, og arket har stiplet
-  kant. Det sendte brevet har «Sendt …» utenfor arket
-  ([LV-U102](../docs/plans/vedtak.md#lv-u102)). I skjemaet står brevhodet foldet sammen til
-  tittelen i avsenderens brevskrift og én linje med referansene, og hele brevhodet står i
-  brevkontrollen. Seksjonene er punktene i brevet, med samme nummer, og et punkt uten arbeid
+  krympet til stempelet «Utkast · ikke sendt» i panelet, og arket har stiplet
+  kant. Under 1181 px står stempelet ved stegviseren over arket. Det sendte brevet har «Sendt …»
+  utenfor arket ([LV-U102](../docs/plans/vedtak.md#lv-u102)). I skjemaet har hodet tre linjer:
+  brevnummeret («Brev 4», bare når utkastet har et nummer), tittelen uten saksnummeret, og en
+  linje som fortsetter tittelen og sier hvilket brev utkastet gjelder («i brev 3 av 1. oktober
+  2026», der brevnummeret åpner brevet ved siden av). Mottakeren står bare for skjermleseren, og
+  referansen og datoen står i brevkontrollen, med hele brevhodet (oppdragsgiver 16.12, #3020,
+  skissen [brevhodet-i-skjemaet.html](../docs/design/prototyper/brevhodet-i-skjemaet.html)). Seksjonene er punktene i brevet, med samme nummer, og et punkt uten arbeid
   står som én dempet linje. Unntaket er kravskjemaene for vederlaget og fristen, der skjemaet har
   en annen rekkefølge enn brevet, og svarskjemaene: der har seksjonene og panelet ikke numrene, og
   numrene står i brevet og brevkontrollen (svar 2 A i
@@ -757,15 +770,16 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post har flaten
   `--surface-inset` uten egen strek, i alle skjemaene (oppdragsgiver 14.12 i #2949). Flaten, foten
   med «Ferdig» og «Legg til» som lenke står én gang, i `Brevskjema` (klassene
-  `aapen-post`, `postfot` og `leggtil`), og hvert skjema har sin egen markup for posten (#2945). Skjemaet slutter med «Med vennlig hilsen» og navnet brevet har på plassen til underskriften, som brevet og PDF-en, eller med ingenting når brevhodet ikke har et navn (LV-U90, svar A i [#2701](https://github.com/khjohns/endringsmeldinger/issues/2701), LV-U25, svar A 11.12 i [#2857](https://github.com/khjohns/endringsmeldinger/issues/2857#issuecomment-7625639884)). Hilsenen er `HILSENEN` i `kjerne/frosset/brevhode.ts`. «Tilbake» står over arket, på samme sted i
+  `aapen-post`, `postfot` og `leggtil`), og hvert skjema har sin egen markup for posten (#2945). Skjemaet har ikke hilsenen og navnet. Brevkontrollen, brevet og PDF-en har dem (LV-U25, LV-U90, oppdragsgiver 16.12, #3020). «Tilbake» står over arket, på samme sted i
   skjemaet og brevkontrollen, og stegviseren («Skriv brevet», «Kontroller og send») øverst i
   panelet. Panelet med hovedlinjene heter «Punktene i brevet», og tidslinja står under det som
   før, selv om prototypen ikke viser den. Det erstatter det gule hodet på utkastkortet og arbeidsraden (`Utkastrad`) når det
   bygges.
 - **Krav om vederlagsjustering.** På stor skjerm
   står skjemaet på hvit flate. «Punktene i brevet» med stegene og utkaststempelet har stiplet
-  kant på den grågrønne flaten. Under 1181 px står stempelet ved tittelen og oppsummeringen
-  etter feltene. Stempelet følger også tittelen når et tidligere brev står ved siden av.
+  kant på den grågrønne flaten. Under 1181 px står stempelet og stegviseren over arket, og
+  oppsummeringen etter feltene. Det gjør de også når et tidligere brev står ved siden av i
+  stedet for panelet (#3020).
   Kravskjemaet for fristen og de seks svarskjemaene har samme ramme, tittel, panel og seksjoner,
   og panelrammen (`Panelramme`) (#2942, #2945, #2946). Skjemaene for forholdet har den samme, og
   panelet i ny sak er `Hovedlinjer`. Varslene i ett brev, innlegget og brevene med én dato har
@@ -774,10 +788,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   #2943), og én post alene i et svar uten «Ferdig» (#2948). Panelet i
   varslene er `Kravpunkter` med tittelen «Varslene» (U-9 i BF-37), med ett punkt per varsel, og et
   punkt i panelet åpner raden. `Hovedlinjer` er panelet med linjene brevet får, i ny sak og brevene
-  med én dato. Brevene med én dato slutter med hilsenen og har «Forkast utkast» under
-  sendeknappen på smal skjerm, som skjemaene i `Brevskjema`.
+  med én dato. Brevene med én dato har «Forkast utkast» under sendeknappen på smal skjerm.
   «Legg til korrespondanse» har panelrammen med «Legg til» og «Avbryt», uten
-  stegviseren og hilsenen, og stempelet sier «Utkast · ikke lagt til», fordi registrering ikke
+  stegviseren, og stempelet sier «Utkast · ikke lagt til», fordi registrering ikke
   er sending. Tittelen
   i ny sak er en overskrift på nivå 1 når saken ikke finnes. Svarskjemaene har ikke numrene i
   seksjonene, svaret på flere varsler i ett brev har nummeret per varsel, og én post alene i et
@@ -814,8 +827,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   knappen (oppdragsgiver 17.11, #2163). Merket «Utkast» i panelet til venstre, og i sporraden der panelet er felt inn,
   vises bare når et annet spor er valgt, så statusen aldri står to steder samtidig. I fanene står
   det usynlig i den valgte fanen, så bredden ikke endres (#2992).
-- **Lesing ved siden av** er én lenkeknapp som veksler mellom «Les brevet ved siden av»
-  og «Lukk brevet». Rammen følger brevet og er høyst like høy som vinduet, så et
+- **Lesing ved siden av** åpnes med brevnummeret i linja under tittelen, og «Lukk brevet» under
+  brevet lukker det (#3020). Rammen følger brevet og er høyst like høy som vinduet, så et
   lengre brev ruller i den. Brevet står i det høyre arket i stedet for kortet. Kolonnene og
   panelet til venstre står der de sto. På smal skjerm står brevet i skjemaet.
 - **Handlingen står ved brevet den svarer på** på siden for forholdet, og på sidene for kravene

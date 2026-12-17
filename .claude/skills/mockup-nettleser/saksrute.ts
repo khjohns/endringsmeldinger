@@ -1214,25 +1214,25 @@ try {
     await te.getByLabel('Tittel på saken').waitFor({ timeout: 30_000 });
     if ((await te.getByLabel('Tittel på saken').inputValue()) !== 'Påbegynt påberopelse')
       throw new Error('Skjemaet for ny sak åpnes ikke fra utkastet');
-    await te.getByRole('button', { name: 'Avbryt', exact: true }).click();
+    await te.getByRole('button', { name: 'Forkast utkast', exact: true }).click();
     await te.getByRole('dialog').getByRole('button', { name: 'Forkast utkast', exact: true }).click();
     await te.waitForURL(new RegExp(`/${katalog.prosjekt}$`), { timeout: 30_000 });
     await te.waitForLoadState('networkidle');
     if (await te.getByText('Utkast · ikke sendt').count()) throw new Error('Det forkastede utkastet står i sakslisten');
     console.log('TE  utkastet til påberopelsen: i sakslisten, åpnet igjen og forkastet (#1508)');
 
-    // S2 i #1414: «Avbryt» fører til sakslisten uten melding, og ingen sak opprettes. Dialogen har
+    // S2 i #1414: «Forkast utkast» fører til sakslisten uten melding, og ingen sak opprettes. Dialogen har
     // de samme knappene som de andre dialogene (designvalget 17.11 i #2119).
     await te.goto(`${FRONTEND}/${katalog.prosjekt}/ny`);
     await te.getByRole('heading', { name: 'Nytt krav om endringsordre', level: 1 }).waitFor({ timeout: 30_000 });
     await te.getByLabel('Tittel på saken').fill('Avbrytes');
-    await te.getByRole('button', { name: 'Avbryt', exact: true }).click();
+    await te.getByRole('button', { name: 'Forkast utkast', exact: true }).click();
     await te.getByRole('dialog').getByRole('button', { name: 'Forkast utkast', exact: true }).click();
     await te.waitForURL(new RegExp(`/${katalog.prosjekt}$`), { timeout: 30_000 });
     await te.waitForLoadState('networkidle');
     if (await te.getByText('Avbrytes').count()) throw new Error('Sakslisten viser saken som ble avbrutt');
     await te.screenshot({ path: join(UT, 'ny-sak-avbrutt.png'), fullPage: true });
-    console.log('TE  «Avbryt» i /{p}/ny: til sakslisten');
+    console.log('TE  «Forkast utkast» i /{p}/ny: til sakslisten');
   }
   console.log(`Skjermbilder i ${UT}. Saksruta: ${FRONTEND}${saksrute}`);
   if (ukjenteKall.length) throw new Error(`Ukjente kall til falsk Catenda:\n${ukjenteKall.join('\n')}`);

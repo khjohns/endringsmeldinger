@@ -255,7 +255,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(skjema.getByRole('heading', { level: 2 }).textContent).toMatch(/^Korrigering av datoen/);
     // Stempelet står i panelet på stor skjerm og ved tittelen på smal (#2947).
     expect(screen.getByText('Utkast · ikke sendt')).toBeTruthy();
-    expect(skjema.getByText(/^Brev \d+ til byggherren$/)).toBeTruthy();
+    expect(skjema.getByText(/^Brev \d+$/)).toBeTruthy();
     expect(
       skjema.getByText('15. september 2026, oppgitt som datoen pålegget ble mottatt')
     ).toBeTruthy();
@@ -266,13 +266,30 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(screen.queryByRole('article')).toBeNull();
   });
 
-  it('korrigeringen slutter med hilsenen, som de andre brevene som sendes herfra (LV-U90, #2947)', async () => {
+  it('korrigeringen har ikke hilsenen, som de andre skjemaene (#3020 punkt 5)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
     await fireEvent.click(
       (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
     );
-    expect(within(screen.getByRole('form')).getByText('Med vennlig hilsen')).toBeInTheDocument();
+    expect(within(screen.getByRole('form')).queryByText('Med vennlig hilsen')).toBeNull();
+  });
+
+  it('«Se brevet før sending» står nederst i skjemaet og ikke i panelet, og steget «Kontroller og send» gjør det samme (#3065)', async () => {
+    aapne('BF-02A', 'te-har-mottatt-svaret');
+    await tilForholdet();
+    await fireEvent.click(
+      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
+    );
+    expect(screen.getAllByRole('button', { name: 'Se brevet før sending' })).toHaveLength(1);
+    expect(
+      within(screen.getByRole('form')).getByRole('button', { name: 'Se brevet før sending' })
+    ).toBeTruthy();
+    // Steget med et tomt datofelt stopper i skjemaet, som knappen (U-3).
+    await fireEvent.click(screen.getByRole('button', { name: /Kontroller og send/ }));
+    expect(
+      screen.getByLabelText('Ny dato for når pålegget ble mottatt')
+    ).toHaveAccessibleDescription(/Skriv datoen pålegget ble mottatt\./);
   });
 
   it('«Korriger datoen» står ved datoen, ikke i en liste med handlinger (U-1, #1615)', async () => {

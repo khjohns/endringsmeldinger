@@ -41,6 +41,43 @@ async function neiUtenfor(side: Side) {
 }
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'knappen-nederst': {
+    tittel: 'Flytting av ventilasjonssjakten i plan 3',
+    formaal:
+      '#3065: knappen til brevkontrollen nederst i den nye påberopelsen, med påminnelsen etter MM-U34 punkt 2, og i korrigeringen av datoen, etter byggherrens svar.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      /** TE åpner skjemaet fra forholdet og ser knappen nederst. */
+      async function skjemaet(knapp: string | RegExp, fil: string) {
+        for (const bredde of [1440, 390]) {
+          await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+          await te.goto(saksrute);
+          await te.getByRole('button', { name: knapp }).first().click({ timeout: 30_000 });
+          const se = te.getByRole('button', { name: 'Se brevet før sending' });
+          await se.waitFor({ timeout: 30_000 });
+          await se.scrollIntoViewIfNeeded();
+          await te.screenshot({ path: `${ut}/${fil}${bredde < 500 ? '-390' : ''}.png` });
+        }
+        await te.setViewportSize({ width: 1440, height: 900 });
+      }
+      await skjemaet('Oppdater påberopelse', 'ny-paaberopelse-te');
+      await skjemaet(/^Korriger datoen/, 'korrigering-te');
+    },
+  },
   'fristen-faar-nytt-navn': {
     tittel: 'Forsinket stålleveranse til hall B',
     formaal:

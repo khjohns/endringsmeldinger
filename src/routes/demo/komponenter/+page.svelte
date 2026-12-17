@@ -3,7 +3,7 @@
    * Showcase for Varden (#1371): komponentene i `src/lib/components/varden/` i tilstandene de
    * kan ha, med saken fra startjournalen for BF-01 og `lagKjernesak`, som i `Varden.test.ts`.
    */
-  import '#lib/components/kontraktsbord/theme.css';
+  import '#lib/termino.css';
   import { resolve } from '$app/paths';
   import type { Part } from '#kjerne/typer.ts';
   import Brev from '#lib/components/varden/Brev.svelte';
@@ -78,7 +78,7 @@
 
 <svelte:head><title>Varden — komponentene</title></svelte:head>
 
-<div class="tema-varden bakgrunn">
+<div class="termino bakgrunn">
   <main class="showcase">
     <header>
       <p class="merke">Prototype</p>

@@ -655,6 +655,12 @@ flowchart LR
     t_appen(["Appen, lagres ikke"])
     c_team -->|"C18.1 registrer"| t_koe_catenda_contract_teams
     c_board -->|"C18.2 CatendaOAuth"| t_appen
+    c_board -->|"C18.3 CatendaOAuth"| t_appen
+    t_appen -->|"C18.4 CatendaOAuth"| c_board
+    c_board -->|"C18.5 CatendaOAuth"| t_appen
+    c_board -->|"C18.6 CatendaOAuth"| t_appen
+    t_appen -->|"C18.7 CatendaOAuth"| c_board
+    t_appen -->|"C18.8 CatendaOAuth"| c_board
     c_team -->|"C19.1 settKontraktsteam"| t_koe_catenda_contract_teams
 ```
 
@@ -721,12 +727,18 @@ flowchart LR
 
 **Retning:** inn. **Utløses av:** `server/registrering.ts registrer`; teamene med `--bh`, `--te` og `--en-totalentreprenoer`.
 
-Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `server/registrering.ts registrer` registrerer prosjektet mot `koe_drift.registrer_prosjekt` i SQL Server (F-1, #820). Det henter ikke navnet fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer` avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`.
+Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `server/registrering.ts registrer` registrerer prosjektet mot `koe_drift.registrer_prosjekt` i SQL Server (F-1, #820). Det henter ikke navnet fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836). Med `--opprett-board` oppretter det boardet i Catenda-prosjektet. Begge setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre som ikke er i bruk (#3050). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer` avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`.
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
 | C18.1 | Catenda: team og teammedlemmer | koe.catenda_contract_teams | GET /v2/projects/{catenda_project_id}/teams | [`kjoer`](../../server/registrering.ts) → [`catendaTeam`](../../server/registrering.ts) → [`registrer`](../../server/registrering.ts) | Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. ID-ene kommer fra drift. |
 | C18.2 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id} | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | `bimsync_project_id` for boardet drift oppgir, kontrollert mot Catenda-prosjektet (#836). |
+| C18.3 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects?bimsync_project_id={catenda_project_id} | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Boardene integrasjonen ser i Catenda-prosjektet, med ID og navn. Med `--opprett-board` avvises et navn som finnes fra før (#3050). Lagres ikke. |
+| C18.4 | Appen, lagres ikke | Catenda: topic board | POST /opencde/bcf/3.0/projects | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnet drift oppgir med `--opprett-board` og Catenda-prosjektet (`name`, `bimsync_project_id`). Boardets ID lagres som boardet i registreringen (#3050). |
+| C18.5 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnene på typene i boardet, for oppsettet (#3050). Lagres ikke. |
+| C18.6 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnet, typen (åpen eller lukket) og fargen på statusene i boardet, for oppsettet (#3050). Lagres ikke. |
+| C18.7 | Appen, lagres ikke | Catenda: topic board | POST og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Typene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `color`), og de andre slettes (`name`). Catenda avviser slettingen av en type som er i bruk; den står igjen (#3050). |
+| C18.8 | Appen, lagres ikke | Catenda: topic board | POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Statusene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `type`, `color`), en med feil type eller farge endres (`existingName`, `type`, `color`), og de andre slettes (`name`). Catenda avviser slettingen av en status som er i bruk; den står igjen (#3050). |
 
 **Funn:** —. **Belegg:** L 20.10: teamene gjennom `kjoer` og `registrer` i `server/registrering.ts` (#1072).
 

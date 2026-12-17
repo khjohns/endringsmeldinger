@@ -1,8 +1,8 @@
 <!--
   TEs nye versjon av påberopelsen (BF-10): «Oppdater påberopelse», før og etter byggherrens svar.
   Brevet TE skriver står i det venstre arket, med teksten fra versjonen som erstattes (S-3 B),
-  og brevene TE bygger på står i det høyre sammen med «Se brevet før sending» (U-16 i BF-44,
-  endringsloggen i BF-10). Byggherrens svar er åpent fra start, og ett brev om forholdet leses om
+  og brevene TE bygger på står i det høyre (U-16 i BF-44, endringsloggen i BF-10). «Se brevet før
+  sending» står nederst i arket (#3065). Byggherrens svar er åpent fra start, og ett brev om forholdet leses om
   gangen. Tidslinja står lagt sammen under. Datoen og korrigeringen av den står på oversikten. Brevet sendes fra brevkontrollen,
   som de andre brevene (S-4b). Kjernen lager brevet og avviser det den ikke godtar.
 -->
@@ -19,6 +19,7 @@
   import { utkastetsHode } from './utkastetsHode';
   import Forkastutkast from './Forkastutkast.svelte';
   import Panelramme from './Panelramme.svelte';
+  import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Tidslinje from './Tidslinje.svelte';
@@ -26,7 +27,7 @@
   import { brevetVedSiden } from './medie.svelte';
   import { brevene, datoerISporet, brevinnholdene, sendtBrevhode, type Brevet } from './lesing';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HOVEDLINJER, KRAVSKJEMA, NYVERSJON, brevtittel, dato } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON, brevtittel, dato } from './tekster';
 
   let {
     kjernesak,
@@ -51,7 +52,6 @@
   const hode = $derived(
     utkastetsHode(
       u,
-      kjernesak.sak?.merking,
       lagBrevtittel({ krav: [kravet], svar: [], utsagn: [] }) ?? 'Påberopelse av forholdet'
     )
   );
@@ -107,19 +107,17 @@
   let felt = $state<HTMLTextAreaElement | null>(null);
 </script>
 
+<!-- MM-U34 punkt 2: virkningen av å sende står ved knappen (oppdragsgiver 17.12 i #3064). -->
+{#snippet paaminnelsen()}
+  <p class="dempet">{KRAVSKJEMA.svaretPaaPaaberopelsen(svarbrevet!)}</p>
+{/snippet}
+
 <Arbeidsflate leser={side.vedSiden}>
   {#snippet hoved()}
-    {#if side.smal}<Skjemasteg />{/if}
-    <Utkastkort
-      id={id('emne')}
-      {...hode}
-      avsender="TE"
-      visMerke={side.smal}
-      novalidate
-      onsubmit={tilForhaandsvisningen}
-    >
-      {#snippet referanse()}
-        {#if kravbrev}<span>{KRAVSKJEMA.folgerOppPaaberopelsen(kravbrev, svarbrevet)}</span>{/if}
+    {#if side.smal}<Skjemasteg onkontroll={tilForhaandsvisningen} />{/if}
+    <Utkastkort id={id('emne')} {...hode} avsender="TE" novalidate onsubmit={tilForhaandsvisningen}>
+      {#snippet gjelder()}
+        {#if kravbrev}{@const l = HODET.erstatter(kravbrev)}{l.foer}{l.lenke}{l.etter}{/if}
       {/snippet}
       <div class="begrunnelse">
         <Tekstomraade
@@ -132,19 +130,19 @@
           bind:felt
         />
       </div>
-      <div class="bunn">
+      <Skjemafot foer={kravbrev && svarbrevet ? paaminnelsen : undefined}>
+        {#snippet knapp()}
+          <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
+        {/snippet}
         <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
-      </div>
+      </Skjemafot>
     </Utkastkort>
   {/snippet}
 
   {#snippet hoeyre()}
     <div class="stoette kolonnegruppe">
-      <Panelramme stegene>
-        <div class="handling">
-          <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
-        </div>
-      </Panelramme>
+      <!-- Panelet har bare stegviseren og stempelet, som står over arket under 1181 px. -->
+      {#if !side.smal}<Panelramme stegene onkontroll={tilForhaandsvisningen} />{/if}
       {#if valgt}
         <section class="tidligere" aria-labelledby={id('tidligere')}>
           <h2 id={id('tidligere')}>{NYVERSJON.tidligere}</h2>
@@ -208,13 +206,10 @@
   .begrunnelse {
     padding: var(--spacing-6) 0;
   }
-  .bunn {
-    padding: var(--spacing-3) 0 var(--spacing-4);
-  }
-  .handling {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
+  .dempet {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 14px;
   }
   /* Et langt brev ruller i rammen. */
   .stoette {

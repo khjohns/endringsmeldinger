@@ -8,7 +8,8 @@
  *
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts registrer \
  *     --prosjekt oslobygg --navn "Oslobygg" --organisasjon org-1 \
- *     --catenda-prosjekt <uuid> --bibliotek <uuid> [--mappe <uuid>] [--board <uuid>] \
+ *     --catenda-prosjekt <uuid> --bibliotek <uuid> [--mappe <uuid>] \
+ *     [--board <uuid> | --opprett-board "Endringsmeldinger"] \
  *     [--beskrivelse …] [--bh <team> … --te <team> … --en-totalentreprenoer]
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsteam oslobygg \
  *     [--bh … --te … --en-totalentreprenoer]
@@ -29,7 +30,8 @@
  * `KOE_DRIFT_TILKOBLING` er tilkoblingsstrengen for en bruker med
  * `koe_driftsrolle`. Med `--bh` og `--te` kontrolleres teamene mot Catenda-
  * prosjektet med integrasjonens token (`catendaFraMiljoe`), som i Python, og med
- * `--board` boardet (#836).
+ * `--board` boardet (#836). `--opprett-board` oppretter boardet i Catenda-prosjektet, og
+ * begge setter opp typene og statusene i boardet (`BOARDETS_OPPSETT`, #3050).
  * Uten dem viser `kontraktsteam` teamene som står. Som i Python kan én `--bh` eller
  * `--te` ha flere team (`--bh a b`). Med `--en-totalentreprenoer` bekrefter drift at
  * alle TE-teamene hører til samme totalentreprenør, og uten den avvises teamene (DL-U14).
@@ -54,7 +56,14 @@
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catendaId, uuidMedBindestreker } from './autorisasjon.ts';
-import { catendaFraMiljoe, type CatendaOAuth } from './catenda.ts';
+import {
+  CatendaAvvisning,
+  catendaFraMiljoe,
+  TOPICTYPE,
+  type Boardstatus,
+  type Boardtype,
+  type CatendaOAuth,
+} from './catenda.ts';
 import { opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
 import { erKalenderdato } from '../kjerne/format/skjema.ts';
 import type { Part } from '../kjerne/typer.ts';
@@ -67,6 +76,56 @@ import {
   type Radsett,
   type Satsopplysninger,
 } from './kontraktsfrister.ts';
+
+/**
+ * Typene og statusene boardet skal ha, med navnene slik Catenda viser dem (arbeidsvalget 17.12
+ * i #3050). En type får fargen når den opprettes. En type som finnes, beholder fargen sin. Registreringen setter dem opp og sletter de andre som ikke er i bruk. Det API-et ikke
+ * rekker, står i oppskriften i `docs/catenda-board.md`.
+ */
+export const BOARDETS_OPPSETT: { typer: readonly Boardtype[]; statuser: readonly Boardstatus[] } = {
+  typer: [{ navn: TOPICTYPE, farge: '#2563eb' }],
+  statuser: [
+    { navn: 'Åpen', type: 'open', farge: '#1f8a3b' },
+    { navn: 'Lukket', type: 'closed', farge: '#8a8f98' },
+  ],
+};
+
+/**
+ * Setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre. En type eller status
+ * Catenda nekter å slette fordi den er i bruk, står igjen og nevnes. Det som mangler,
+ * opprettes før noe slettes, fordi boardet alltid må ha en type og en åpen status (#3050).
+ */
+export async function settOppBoard(
+  oauth: CatendaOAuth,
+  token: string,
+  board: string
+): Promise<string[]> {
+  const { typer, statuser } = await oauth.boardetsTyperOgStatuser(board, token);
+  const linjer: string[] = [];
+  for (const type of BOARDETS_OPPSETT.typer.filter((t) => !typer.includes(t.navn))) {
+    await oauth.opprettType(board, type, token);
+    linjer.push(`Boardet har fått typen «${type.navn}».`);
+  }
+  for (const status of BOARDETS_OPPSETT.statuser) {
+    const naa = statuser.find((s) => s.navn === status.navn);
+    if (!naa) {
+      await oauth.opprettStatus(board, status, token);
+      linjer.push(`Boardet har fått statusen «${status.navn}».`);
+    } else if (naa.type !== status.type || naa.farge?.toLowerCase() !== status.farge) {
+      await oauth.endreStatus(board, status, token);
+      linjer.push(`Statusen «${status.navn}» har fått typen og fargen i oppskriften.`);
+    }
+  }
+  const utfall = (hva: string, slettet: boolean) =>
+    slettet ? `${hva} er slettet.` : `${hva} er i bruk og står igjen.`;
+  const skalHaTyper = BOARDETS_OPPSETT.typer.map((t) => t.navn);
+  for (const type of typer.filter((t) => !skalHaTyper.includes(t)))
+    linjer.push(utfall(`Typen «${type}»`, await oauth.slettType(board, type, token)));
+  const skalHa = BOARDETS_OPPSETT.statuser.map((s) => s.navn);
+  for (const { navn } of statuser.filter((s) => !skalHa.includes(s.navn)))
+    linjer.push(utfall(`Statusen «${navn}»`, await oauth.slettStatus(board, navn, token)));
+  return linjer;
+}
 
 export interface Kontraktsteam {
   team_id: string;
@@ -386,6 +445,7 @@ const VALG = {
   bibliotek: { type: 'string' },
   mappe: { type: 'string' },
   board: { type: 'string' },
+  'opprett-board': { type: 'string' },
   bh: { type: 'string', multiple: true },
   te: { type: 'string', multiple: true },
   'en-totalentreprenoer': { type: 'boolean' },
@@ -525,6 +585,22 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       throw new Registreringsfeil(`Boardet finnes ikke i Catenda-prosjektet: ${board}`);
   }
 
+  /**
+   * Oppretter boardet i Catenda-prosjektet. Et board med samme navn avvises, så en ny kjøring
+   * etter en feil ikke lager et board til (#3050).
+   */
+  async function opprettBoard(catendaProsjekt: string, navn: string): Promise<string> {
+    const { oauth, token } = await iCatenda();
+    const finnes = (await oauth.boardeneIProsjektet(catendaProsjekt, token)).find(
+      (b) => b.navn === navn
+    );
+    if (finnes)
+      throw new Registreringsfeil(
+        `Catenda-prosjektet har allerede et board som heter «${navn}»: ${finnes.id}. Bruk --board.`
+      );
+    return oauth.opprettBoard(catendaProsjekt, navn, token);
+  }
+
   const avvisFlagg = (flagg: Valg[], kommando: string) => {
     const oppgitt = flagg.filter((navn) => v[navn] !== undefined);
     if (oppgitt.length)
@@ -562,11 +638,32 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       board: v.board === undefined ? null : uuid(v.board, 'Boardet'),
       team: oppgittTeam,
     };
+    const nyttBoard = v['opprett-board']?.trim();
+    if (v['opprett-board'] !== undefined && !nyttBoard)
+      throw new Registreringsfeil('--opprett-board må ha et navn.');
+    if (nyttBoard && r.board)
+      throw new Registreringsfeil('Oppgi --board eller --opprett-board, ikke begge.');
     const pool = await a.pool();
     // Basen avviser bytte med 52066 uansett; her avvises det før Catenda-kallet (#868 punkt 2).
     await kontrollerBytte(pool, r);
     if (r.team) await kontrollerTeam(r.catendaProsjekt, r.team);
     if (r.board) await kontrollerBoard(r.catendaProsjekt, r.board);
+    if (nyttBoard) {
+      r.board = uuid(await opprettBoard(r.catendaProsjekt, nyttBoard), 'Boardet');
+      a.skriv(`Boardet «${nyttBoard}» er opprettet: ${r.board}.`);
+    }
+    if (r.board) {
+      try {
+        const { oauth, token } = await iCatenda();
+        for (const linje of await settOppBoard(oauth, token, r.board)) a.skriv(linje);
+      } catch (feil) {
+        if (feil instanceof CatendaAvvisning && feil.status === 403)
+          throw new Registreringsfeil(
+            `Integrasjonen har ikke full tilgang til boardet ${r.board} og kan ikke sette opp typene og statusene.`
+          );
+        throw feil;
+      }
+    }
     const utfall = await registrer(pool, r);
     a.skriv(`Prosjektet ${r.prosjekt} er registrert${r.team ? ' med kontraktsteamene' : ''}.`);
     if (!utfall.nytt && utfall.organisasjon_id !== r.organisasjon)
@@ -578,6 +675,10 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     if (!utfall.board)
       a.skriv(
         'Prosjektet har ikke noe board: nye saker avvises (51412) til det registreres med --board.'
+      );
+    if (r.board)
+      a.skriv(
+        'Tilgangsstyringen i boardet settes i Catenda etter oppskriften i docs/catenda-board.md.'
       );
     return;
   }

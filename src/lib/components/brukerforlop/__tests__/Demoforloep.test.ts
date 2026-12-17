@@ -360,7 +360,9 @@ describe('demoruta for brukerforløpet BF-46', () => {
     await screen.findByRole('heading', { name: BF46.tittel });
     await somPart('BH');
     await fireEvent.click(await screen.findByRole('button', { name: 'Send nytt svar' }));
-    expect(await screen.findByText(/^Det forrige svaret er brev 4/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Se brevet før sending' })
+    ).toBeInTheDocument();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
     // Svaret i brev 4: varselet og spesifiseringen kom for sent, og fremdriften er hindret. Dagene
     // prøves i `fristsvaret.test.ts`. Innsigelsen mot varselet står og gjentas (VS-U96 punkt 34).

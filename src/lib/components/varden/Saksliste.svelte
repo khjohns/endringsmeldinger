@@ -161,7 +161,7 @@
   </section>
 {/snippet}
 
-<div class="tema-varden side">
+<div class="termino side">
   <Topplinje {bruker} prosjekt={{ navn: prosjektNavn, href: prosjekter }} />
 
   <main class="arbeid">

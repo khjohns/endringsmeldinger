@@ -34,6 +34,7 @@ export {
   type IkkeGitt,
 } from './standpunkt';
 export * from './svaret';
+export * from './hodet';
 export * from './handlingene';
 export * from './tidslinjen';
 export * from './forholdet';

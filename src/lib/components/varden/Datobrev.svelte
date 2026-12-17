@@ -2,7 +2,8 @@
   Skjemaet for et eget brev der TE oppgir én dato: korrigeringen av datoen i påberopelsen (BF-02A),
   datoen etter punkt 34.1.3 (BF-48) og rettingen av datoen for et varsel eller et krav lagt til
   (BF-50). Utkastkortet har opplysningen brevet gjelder, hva brevet gjør med saken, datofeltet og
-  forklaringen, og panelet til høyre har hovedlinjene og «Se brevet før sending» over tidslinja. Kalleren lager kommandoen, kontrollerer datoen og sender.
+  forklaringen, med knappen til brevkontrollen og «Forkast utkast» nederst (#3065). Panelet til
+  høyre har hovedlinjene over tidslinja. Kalleren lager kommandoen, kontrollerer datoen og sender.
 -->
 <script lang="ts">
   import { FileText } from 'lucide-svelte';
@@ -13,8 +14,8 @@
   import Hovedlinjer from './Hovedlinjer.svelte';
   import { SMAL, medietreff } from './medie.svelte';
   import Panelramme from './Panelramme.svelte';
+  import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
-  import Underskrift from './Underskrift.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import type { utkastetsHode } from './utkastetsHode';
@@ -34,7 +35,6 @@
     tidslinje,
     forkastTekst,
     onforkast,
-    underskrift,
   }: {
     /** Prefikset for ID-ene; datofeltet har `${id}-dato`. */
     id: string;
@@ -54,21 +54,14 @@
     tidslinje: Snippet;
     forkastTekst: string;
     onforkast: () => void;
-    /** Navnet brevet har på plassen til underskriften (LV-U90), eller `null`. */
-    underskrift: string | null;
   } = $props();
   const smal = medietreff(SMAL);
 </script>
 
-{#snippet handlingen()}
-  {@render sendeknapp()}
-  {#if smal.treff}<div><Forkastutkast tekst={forkastTekst} {onforkast} /></div>{/if}
-{/snippet}
-
 <Arbeidsflate>
   {#snippet hoved()}
-    {#if smal.treff}<Skjemasteg />{/if}
-    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" visMerke={smal.treff} {onsubmit}>
+    {#if smal.treff}<Skjemasteg onkontroll={onsubmit} />{/if}
+    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" {onsubmit}>
       <div class="gjelder">
         <FileText size={16} aria-hidden="true" />
         <dl>
@@ -106,25 +99,19 @@
         />
       </div>
 
-      <Underskrift navn={underskrift} avsender="TE" />
-
-      <!-- Under 1181 px står «Forkast utkast» under sendeknappen, som i `Brevskjema` (#2696). -->
-      {#if !smal.treff}
-        <div class="skjemafot">
-          <Forkastutkast tekst={forkastTekst} {onforkast} />
-        </div>
-      {/if}
+      <Skjemafot knapp={sendeknapp}>
+        <Forkastutkast tekst={forkastTekst} {onforkast} />
+      </Skjemafot>
     </Utkastkort>
   {/snippet}
 
   {#snippet hoeyre()}
-    <Panelramme fast stegene>
+    <Panelramme fast stegene onkontroll={onsubmit}>
       <Hovedlinjer
         tittel={panel.tittel}
         tom={panel.tom}
         linjer={panel.linjer}
         alternativer={false}
-        handling={handlingen}
       />
     </Panelramme>
     {@render tidslinje()}
@@ -165,15 +152,11 @@
     display: grid;
     gap: var(--spacing-6);
     padding: var(--spacing-6) 0;
-    border-bottom: var(--rule);
   }
   .virkning {
     display: grid;
     gap: var(--spacing-2);
     color: var(--ink-2);
-  }
-  .skjemafot {
-    padding: var(--spacing-3) 0 var(--spacing-4);
   }
   @media (max-width: 560px) {
     .gjelder dl > div {

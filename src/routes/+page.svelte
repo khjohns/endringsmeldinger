@@ -122,7 +122,7 @@
   </li>
 {/snippet}
 
-<div class="tema-varden side">
+<div class="termino side">
   <Topplinje bruker={data.user} />
 
   <main>
