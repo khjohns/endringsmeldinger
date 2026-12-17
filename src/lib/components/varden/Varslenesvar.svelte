@@ -19,6 +19,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
+  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
@@ -35,7 +36,14 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, valgfri } from './svarskjema';
+  import {
+    manglene,
+    stilt,
+    ubesvart,
+    valgfri,
+    varseletKomForSent,
+    varseletRammer,
+  } from './svarskjema';
   import {
     grunntekst,
     SKJEMA,
@@ -296,6 +304,16 @@
           vis="varselet"
           ogsaa3412
         />
+        <Subsidiaersetning
+          vis={varseletKomForSent(valg.hovedvarseletITide, hovedvarseletFoer) &&
+            varseletRammer(
+              varslene.poster.flatMap((p) => [
+                gjelderHvis(p, 'rettidighet'),
+                gjelderHvis(p, 'justering'),
+              ]),
+              '34.1.2'
+            )}
+        />
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
@@ -330,6 +348,13 @@
         />
       {/snippet}
       {#snippet etterJusteringen()}{@render begrunnelse(p.post.betegnelse)}{/snippet}
+      {#snippet subsidiaersetningen()}
+        <Subsidiaersetning
+          vis={varseletKomForSent(v.varsletITide, foerI(p)) &&
+            varseletRammer([justeringenGjelderHvis], p.hjemmel)}
+          gjelder={p.post.betegnelse}
+        />
+      {/snippet}
       <Spoersmaal
         id={`${id}-sp`}
         aktiv={!besvart(p)}
@@ -363,7 +388,7 @@
           beskrevetAvJusteringen={justeringenGjelderHvis.length
             ? `${id}-justering-forutsetninger`
             : undefined}
-          etterVarselet={p.hjemmel === '34.4' ? etterJusteringen : undefined}
+          etterVarselet={p.hjemmel === '34.4' ? etterJusteringen : subsidiaersetningen}
           etterJusteringen={p.hjemmel === '34.4' ? undefined : etterJusteringen}
         />
       </Spoersmaal>

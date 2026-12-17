@@ -38,6 +38,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datoer from './Datoer.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
+  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
   import Sitat from './Sitat.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -413,6 +414,10 @@
           }
           feil={feil(`${uid}-varsel`)}
           stablet
+        />
+        <!-- Den eneste forutsetningen i forholdet er innsigelsen etter punkt 32.2 (`ForutsetningIForholdet`). -->
+        <Subsidiaersetning
+          vis={forutsetninger.length > 0 && (valg.forSent === true || !!valg.tausOmVarselet)}
         />
         {@render begrunnelse('32.2')}
       </Spoersmaal>

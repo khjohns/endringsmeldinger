@@ -98,9 +98,14 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - `--control-focus` er fokus og ingenting annet.
   - `--danger` er feil.
 - **Subsidiært får ingen farge.** Det skilles med tekst og form (#197).
-  Over et subsidiært spørsmål står «Gjelder hvis» med én linje per innsigelse det bygger på,
-  med en kantlinje til venstre, og spørsmålet selv står kort (#1391).
-  Hver linje lenker til feltet sitt. Lagene skal komme fra kjernen (#1400).
+  Rett under svaret som gjør svarene under subsidiære, står setningen «Svarene under er
+  subsidiære.», med kravposten eller fristen når innsigelsen bare rammer én. Over hvert
+  spørsmål som følger, står ordet «Subsidiært» som dempet tekst, i samme familie som «Valgfri» og
+  henvisningen, uten flate, ramme eller merke. Skjemaet skiller ikke lagene: ett ord også ved
+  flere lag (#3024). Ordet åpner lista «Gjelder hvis» med én linje per innsigelse spørsmålet
+  bygger på, med en kantlinje til venstre, og spørsmålet selv står kort (#1391). Hver linje
+  lenker til feltet sitt, og skjermleseren får lista med spørsmålet også når den er lukket.
+  Lagene skal komme fra kjernen (#1400).
 - **Demomerket** «Solfar · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og

@@ -225,19 +225,25 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await svarskjemaet();
     await aapne('P2');
     await fireEvent.click(radio('Regningsarbeid'));
+    // Innsigelsen rammer bare P2, og setningen sier det (#3024).
+    const setningen = 'Svarene under om P2 er subsidiære.';
+    expect(screen.getAllByText(setningen)).toHaveLength(1);
     const varselet = 'Ble det varslet uten ugrunnet opphold?, Valgfri';
     const justeringen = 'Justeringen av enhetsprisene (punkt\u00a034.3.2), Valgfri';
     expect(forutsetningene(varselet)).toBe(
       'Gjelder hvis standpunktet ditt til oppgjørsformen ikke fører frem'
     );
+    const foran = screen.getByRole('group', { name: varselet })
+      .previousElementSibling as HTMLElement;
+    // Lista ligger bak ordet «Subsidiært» (#3024).
+    await fireEvent.click(within(foran).getByRole('button', { name: 'Subsidiært' }));
     expect(
-      within(
-        screen.getByRole('group', { name: varselet }).previousElementSibling as HTMLElement
-      ).getByRole('link', {
+      within(foran).getByRole('link', {
         name: 'standpunktet ditt til oppgjørsformen',
       })
     ).toHaveAttribute('href', expect.stringMatching(/-form-P2$/));
     await fireEvent.click(kravpostvarselet('Nei, justeringen begrenses')!);
+    expect(screen.getAllByText(setningen)).toHaveLength(2);
     const liste = document.getElementById(
       screen.getByRole('group', { name: justeringen }).getAttribute('aria-describedby')!
     )!;
@@ -245,6 +251,9 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
       'standpunktet ditt til oppgjørsformen ikke fører frem',
       'innsigelsen om at varselet etter punkt\u00a034.3.3 kom for sent ikke fører frem',
     ]);
+    // Justeringen står i et lag lenger ned enn varselet, men ordet er det samme (#3024).
+    expect(liste.parentElement!.querySelector('button')!.textContent?.trim()).toBe('Subsidiært');
+    expect(screen.getByRole('form').textContent).not.toMatch(/[Vv]idere subsidiært/);
   });
 
   it('et valgfritt svar på varselet etter punkt 34.3.3 kan fjernes med «Fjern svaret», og fokus går til valget som var gjort (oppdragsgiver 17.11 i #2137, U-19 i BF-14)', async () => {

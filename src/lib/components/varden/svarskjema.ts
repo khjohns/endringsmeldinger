@@ -73,6 +73,36 @@ export const valgfri = <S extends string>(
   lag?.valgfri?.some((x) => x.spoersmaal === spoersmaal && x.gjelder === gjelder) ?? false;
 
 /**
+ * Om et svar i utkastet er forutsetning for et standpunkt i et senere lag (`forutsetninger` i
+ * `Utkastlag`), så svarene under er subsidiære (#3024). `blant` avgrenser til standpunktene om én
+ * kravpost. `false` uten lag.
+ */
+export const rammerSvarUnder = <S extends { forutsetninger: readonly unknown[] }>(
+  lag: { standpunkter: readonly S[] } | null,
+  er: (f: S['forutsetninger'][number]) => boolean,
+  blant: (s: S) => boolean = () => true
+): boolean => lag?.standpunkter.some((s) => blant(s) && s.forutsetninger.some(er)) ?? false;
+
+/**
+ * Om svaret om varselet er innsigelsen: «nei», eller ubesvart eller uten noe om varselet når
+ * innsigelsen står fra et tidligere svar (VS-U77 punkt 9, U-7 i BF-49). Et ubesvart spørsmål
+ * fyller kjernen ut som innsigelse i lagene, men setningen står under et svar som er gitt (#3024).
+ */
+export const varseletKomForSent = (
+  iTide: boolean | null | undefined,
+  foer: { iTide: boolean } | null | undefined
+): boolean => iTide === false || (foer?.iTide === false && iTide !== true);
+
+/**
+ * Om innsigelsen mot varselet etter `hjemmel` står i en av listene over spørsmålene under, så
+ * svarene under er subsidiære (#3024). Listene er det `Gjelderhvis.svelte` viser.
+ */
+export const varseletRammer = (
+  lister: readonly (readonly Innsigelsen[])[],
+  hjemmel: string
+): boolean => lister.some((l) => l.some((i) => i.art === 'varsel' && i.hjemmel === hjemmel));
+
+/**
  * Om standpunktet om rettidighet etter `hjemmel` i utkastet ikke står i brevet (`iBrevet` i
  * `Utkastlag`, VS-U108). Punktet har da ikke noe felt for begrunnelsen (#2736). `false` uten lag.
  */

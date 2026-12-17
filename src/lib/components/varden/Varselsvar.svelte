@@ -22,6 +22,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
+  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
   import Stoettekort from './Stoettekort.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -38,7 +39,14 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, valgfri } from './svarskjema';
+  import {
+    manglene,
+    stilt,
+    ubesvart,
+    valgfri,
+    varseletKomForSent,
+    varseletRammer,
+  } from './svarskjema';
   import {
     grunntekst,
     HANDLINGENE,
@@ -385,7 +393,13 @@
         punkt={vilkaaret}
       />
     {/snippet}
-    {#snippet etterVarselet()}{@render begrunnelse(hjemmel)}{/snippet}
+    {#snippet etterVarselet()}
+      <Subsidiaersetning
+        vis={varseletKomForSent(valg.varsletITide, foer) &&
+          varseletRammer([justeringenGjelderHvis], hjemmel)}
+      />
+      {@render begrunnelse(hjemmel)}
+    {/snippet}
     {#snippet etterJusteringen()}{@render begrunnelse('justering')}{/snippet}
     {#snippet standpunktet(vis: 'varselet' | 'justeringen')}
       <Varselstandpunkt
@@ -435,6 +449,10 @@
           justeringValgfri={true}
           vis="varselet"
           ogsaa3412
+        />
+        <Subsidiaersetning
+          vis={varseletKomForSent(valg.hovedvarseletITide, hovedvarseletFoer) &&
+            varseletRammer([varseletGjelderHvis, justeringenGjelderHvis], '34.1.2')}
         />
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>

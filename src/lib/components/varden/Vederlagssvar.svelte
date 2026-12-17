@@ -41,6 +41,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
+  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
   import Kortsvar from './Kortsvar.svelte';
@@ -87,6 +88,8 @@
     SVAR_OM_VARSELET,
     temanavn,
     manglene,
+    rammerSvarUnder,
+    varseletKomForSent,
     stilt,
     ubesvart,
     ugyldig,
@@ -323,6 +326,15 @@
   );
   const forutsetningene = (p: Kravpost, art: 'oppgjoersform' | 'rettidighet' | 'justering') =>
     iPosten(iLaget(p, art), p);
+  type Lagstandpunkt = NonNullable<typeof lagene>['standpunkter'][number];
+  const innsigelsenRammer = (
+    innsigelse: '34.1.2' | '34.1.3' | '34.3.3',
+    blant?: (s: Lagstandpunkt) => boolean
+  ) => rammerSvarUnder(lagene, (f) => 'innsigelse' in f && f.innsigelse === innsigelse, blant);
+  const iKravposten = (p: Kravpost) => (s: Lagstandpunkt) => !s.saerskilt && s.gjelder === p.id;
+  const formenRammer = (blant: (s: Lagstandpunkt) => boolean) =>
+    rammerSvarUnder(lagene, (f) => 'oppgjoersform' in f, blant);
+  const avviserFormen = (v: { form: Formvalg | null }) => v.form !== null && v.form !== 'godtar';
   const grunnlagsbrev = $derived.by(() => {
     const g = u.spor.forhold.gjeldendeSvar;
     return g ? brevet(u, g.dokument) : null;
@@ -796,6 +808,10 @@
             v,
             forms.length ? `${uid}-form-${p.betegnelse}-forutsetninger` : undefined
           )}
+          <Subsidiaersetning
+            vis={avviserFormen(v) && formenRammer(iKravposten(p))}
+            gjelder={navnet(p)}
+          />
         {/if}
       {/if}
     {/snippet}
@@ -910,6 +926,10 @@
           ? { navn: `${uid}-tilbud-${p.betegnelse}`, posten: navnet(p) ?? SKJEMA.kravposten }
           : null
       )}
+      <Subsidiaersetning
+        vis={avviserFormen(v) && formenRammer(iKravposten(p))}
+        gjelder={navnet(p)}
+      />
       {#if stilt(lagene, 'varslet_i_tide', p.id)}
         {@const foer = varseletFoer(u, p)}
         {@const varselet = forutsetningene(p, 'rettidighet')}
@@ -928,6 +948,13 @@
             id={`${uid}-justering-${p.betegnelse}-forutsetninger`}
             liste={justeringen}
             punkt={forutsetning}
+          />
+        {/snippet}
+        {#snippet etterVarselet()}
+          <Subsidiaersetning
+            vis={varseletKomForSent(v.varsletITide, foer) &&
+              innsigelsenRammer('34.3.3', iKravposten(p))}
+            gjelder={navnet(p)}
           />
         {/snippet}
         <Varseldatoer {u} gjelder={varseletForPosten(p)} svaretSendt={sendt} rader />
@@ -950,6 +977,7 @@
           justeringFeil={feil(`${uid}-justering-${p.betegnelse}`)}
           {foranVarselet}
           {foranJusteringen}
+          {etterVarselet}
           beskrevetAvVarselet={varselet.length
             ? `${uid}-varsel-${p.betegnelse}-forutsetninger`
             : undefined}
@@ -1012,6 +1040,9 @@
             feil={feil(`${uid}-itide`)}
           />
         {/if}
+        <Subsidiaersetning
+          vis={varseletKomForSent(valg.iTide, hovedvarseletFoer) && innsigelsenRammer('34.1.2')}
+        />
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
@@ -1148,6 +1179,11 @@
             feil={feil(`${uid}-saerskilt-begrenset`)}
           />
         {/if}
+        <!-- Innsigelsen etter punkt 34.1.3 rammer bare den særskilte posten (VS-U119, VS-U120). -->
+        <Subsidiaersetning
+          vis={s.varsletITide === false && innsigelsenRammer('34.1.3')}
+          gjelder={SKJEMA.denSaerskiltePosten}
+        />
         <Gjelderhvis
           id={`${uid}-saerskilt-form-forutsetninger`}
           liste={formforutsetningeneISaerskilt}
@@ -1163,6 +1199,10 @@
             ? { navn: `${uid}-saerskilt-tilbud`, posten: SKJEMA.denSaerskiltePosten }
             : null
         )}
+        <Subsidiaersetning
+          vis={avviserFormen(s) && formenRammer((x) => x.saerskilt === SAERSKILT)}
+          gjelder={SKJEMA.denSaerskiltePosten}
+        />
         <!-- Har beløpet samme vilkår som oppgjørsformen, står de én gang, og beløpet viser til dem,
            som for kravpostene (KA-U72, #3016). -->
         {#if !sammeVilkaarISaerskilt}
