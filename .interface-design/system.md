@@ -330,7 +330,7 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   den aktive tonen, og vilkåret står i brevet (oppdragsgiver 30.11). Raden er hvit: grønt er
   handling og det som gjelder, og det partene er enige om, trer tilbake (oppdragsgiver 12.12,
   #2910, i stedet for den grønne flaten fra 30.11).
-- **En lys tone av primærfargen er det som gjelder**, bare i brevtråden: gjeldende krav eller
+- **En lys Fjord-tone er det som gjelder**, bare i brevtråden: gjeldende krav eller
   påberopelse, gjeldende svar og et varsel som står alene. Datolinja sier «gjeldende …».
   Brevnummeret står i fet skrift i primærfargen. Gjeldende brev har en egen tone
   (`--flate-gjeldende`) som skiller seg fra valgt flate, hover og innfelte flater med minst 1,15,
@@ -927,8 +927,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     aksept sier den «godtatt i brev 5» ved svaret og «godtar svaret i brev 4» ved aksepten.
     Brevnummeret er en lenke til brevet.
   - **Haken og flaten sier hvor brevet står** (se «Farge som betyr noe»): hake for en virksom enighet, det
-    vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys tone av
-    primærfargen for det som gjelder, og hvit for resten. Det som gjelder, er gjeldende kravversjon
+    vil si et krav og et svar som faller sammen, eller et svar og aksepten av det, en lys Fjord-tone
+    for det som gjelder, og hvit for resten. Det som gjelder, er gjeldende kravversjon
     og gjeldende svar ([domenetabellen](../docs/domenetabell/README.md#begreper)), og et varsel som
     står alene: uten krav og ikke trukket. Etter en virksom aksept er kravet hvitt: aksepten gjelder
     hele svaret (KA-U1), og ingenting i kravet står åpent ved siden av enigheten (#2582). Datolinja sier «gjeldende krav, besvart i brev 6», «gjeldende krav,
