@@ -78,6 +78,13 @@ jobs:
           EIER: ${{ vars.EIER }}
         run: |
           set -eu
+          # Uten disse ville provisjoneringen fjerne grunnoppsettet eller innloggingen.
+          for navn in AZURE_RESOURCE_GROUP SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID CATENDA_CLIENT_ID; do
+            if [ -z "$(printenv "$navn" || true)" ]; then
+              echo "::error::Variabelen $navn mangler i GitHub-miljøet $AZD_MILJO (infra/README.md)."
+              exit 1
+            fi
+          done
           azd config set auth.useAzCliAuth true
           azd env new "$AZD_MILJO" --subscription "$AZURE_SUBSCRIPTION_ID" --location "$AZURE_LOCATION" --no-prompt
           # En tom variabel settes ikke, så standardverdien i main.parameters.json gjelder.

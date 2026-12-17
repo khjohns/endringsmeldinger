@@ -45,14 +45,16 @@ Deretter gjøres disse tre stegene før første ordentlige utrulling:
    legger dem inn, trenger rollen «Key Vault Secrets Officer». Registrer også
    tilbakekallsadressen (`<APP_URL>/api/auth/catenda/callback`, og ev.
    `<APP_URL>/api/auth/entra/callback`) og sett `CATENDA_CLIENT_ID` i `azd env`.
-2. **Migrasjonene** anvendes av hooken ved første utrulling med en commit-SHA (se
-   «Utrulling og skalering»). Identiteten som kjører `azd provision`, må være `dbo` i basen,
-   altså medlem av `SQL_ADMIN_GRUPPE` (A8 og A9 i #78). Serveren starter ikke mot en base
-   som ikke er migrert. Migreringen kan også kjøres for hånd med `server/migrer.ts`:
+2. **Migrasjonene** anvendes for hånd denne første gangen, med `server/migrer.ts`, fordi
+   brukeren i steg 3 trenger rollen `koe_runtime` som migrasjonene lager. Identiteten som
+   migrerer, må være `dbo` i basen, altså medlem av `SQL_ADMIN_GRUPPE` (A8 og A9 i #78):
 
    ```sh
    KOE_MIGRERING_TILKOBLING="Server=tcp:<SQL_SERVER_FQDN>,1433;Database=koe;Authentication=Active Directory Integrated;Encrypt=true" npm run migrer
    ```
+
+   Ved senere utrullinger anvender hooken de nye migrasjonene (se «Utrulling og skalering»).
+   Serveren starter ikke mot en base som ikke er migrert.
 
 3. **Brukeren til identiteten** i basen, som medlem av Entra-administratorgruppen
    (`MANAGED_IDENTITY_NAME` fra utdataene til `azd provision`):
@@ -163,10 +165,13 @@ repoet:
    | `AZURE_CLIENT_ID` | Klient-ID-en til appregistreringen |
    | `AZURE_TENANT_ID` | Tenant-ID-en |
    | `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` | Som i `azd env` |
-   | `SQL_ADMIN_GRUPPE`, `SQL_ADMIN_GRUPPE_ID` | Som i `azd env` |
-   | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `CATENDA_CLIENT_ID`, `CATENDA_NETTADRESSE`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Valgfrie, som i `azd env`. En tom variabel gir standardverdien |
+   | `SQL_ADMIN_GRUPPE`, `SQL_ADMIN_GRUPPE_ID`, `CATENDA_CLIENT_ID` | Som i `azd env`. Arbeidsflyten stopper når en av dem mangler |
+   | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `CATENDA_NETTADRESSE`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Som i `azd env` |
 
-   Verdiene i `azd env` lokalt står i `.azure/test/.env`.
+   Legg inn hver verdi som står i `.azure/test/.env` lokalt. azd-miljøet i arbeidsflyten
+   lages bare av disse variablene, så en variabel som mangler, får standardverdien i
+   `main.parameters.json` og kan fjerne en innstilling fra appen som kjører, for eksempel
+   Entra-innloggingen.
 
 Kjør så «Utrulling til Azure» fra Actions med «Run workflow» på `main`. Et nytt miljø får
 et nytt valg i `options` i arbeidsflyten og sitt eget GitHub-miljø og sin egen fødererte

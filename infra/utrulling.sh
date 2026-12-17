@@ -53,7 +53,8 @@ kontroller_arbeidstre() {
     echo "BILDETAG ($tag) er ikke lik HEAD ($head_sha). Sjekk ut riktig commit før utrullingen." >&2
     exit 1
   fi
-  if [ -n "$(git status --porcelain)" ]; then
+  endringer="$(git status --porcelain)"
+  if [ -n "$endringer" ]; then
     echo "Arbeidstreet har ucommitterte endringer. Commit eller rydd før utrullingen, så basen og bildene svarer til BILDETAG." >&2
     exit 1
   fi
