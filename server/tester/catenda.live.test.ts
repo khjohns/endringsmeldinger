@@ -701,19 +701,22 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
   // gjenbrukes fordi Catenda-API-et ikke kan slette et board (README i verktoy/catenda-broker/).
   describe('D: oppsettet av boardet (#3050)', () => {
     const NAVN = `${PREFIKS}board`;
+    const finnBoard = async () => {
+      const id = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
+        (b) => b.navn === NAVN
+      )?.id;
+      return id ? uuidMedBindestreker(id)! : undefined;
+    };
 
     it('D1: et board med prefikset finnes eller opprettes i testprosjektet', async () => {
-      const finnes = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
-        (b) => b.navn === NAVN
-      );
-      const id = finnes?.id ?? (await oauth.opprettBoard(prosjekt, NAVN, token));
+      const id =
+        (await finnBoard()) ??
+        uuidMedBindestreker(await oauth.opprettBoard(prosjekt, NAVN, token))!;
       expect(await oauth.boardetsProsjekt(id, token)).toBe(prosjekt);
     });
 
     it('D2: oppsettet gir typene og statusene i oppskriften, og en ny kjøring endrer ingenting', async () => {
-      const id = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
-        (b) => b.navn === NAVN
-      )!.id;
+      const id = (await finnBoard())!;
       // En type og en status som ikke står i oppskriften, skal slettes.
       const { typer, statuser } = await oauth.boardetsTyperOgStatuser(id, token);
       if (!typer.includes(`${PREFIKS}type`)) await oauth.opprettType(id, `${PREFIKS}type`, token);
@@ -731,9 +734,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
     });
 
     it('D3: Catenda avviser slettingen av den siste typen med en status klienten leser som «i bruk»', async () => {
-      const id = (await oauth.boardeneIProsjektet(prosjekt, token)).find(
-        (b) => b.navn === NAVN
-      )!.id;
+      const id = (await finnBoard())!;
       expect(await oauth.slettType(id, TOPICTYPE, token)).toBe(false);
     });
   });
