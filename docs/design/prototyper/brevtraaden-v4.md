@@ -6,6 +6,35 @@
 Valgene øverst tilhører skissen. Bytt én innstilling om gangen med samme brev åpent.
 Start med B, Fjord, dobbel ring og venstrestrek.
 
+## Runde 4 · Utkast og første krav
+
+Etter [kartleggingen av «Mitt neste brev»](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7817454737)
+og sparringen om den prøver vi dette prinsippet: Handlingen har sin faste plass. Når arbeidet er
+påbegynt, står utkastet på samme sted. En linje over tråden hjelper brukeren å finne tilbake.
+
+Velg eksemplet «Utkast og første krav». Under «Visningsvalg» velger du situasjon, hvem du er, og
+hvordan utkast vises. Eksemplet er fiktivt. Ankerne kan åpnes direkte eller med
+`node docs/design/prototyper/lag-bilder.mjs brevtraaden-v4.html --ankre forstekrav,kravutkast,foresporsel,svarutkast,flereutkast,utkastkort,motpart`.
+
+| Prøv | Hva vi undersøker |
+| --- | --- |
+| [Første krav](brevtraaden-v4.html#forstekrav) og [påbegynt krav](brevtraaden-v4.html#kravutkast) | Plassen øverst med stiplet ring går fra «Send krav om fristforlengelse» til utkastet. Linja over tråden teller ikke dette utkastet, fordi det står rett under. |
+| [Byggherren har bedt om antall dager](brevtraaden-v4.html#foresporsel) | Plassen øverst faller bort, og «Svar på forespørselen» står ved forespørselen, slik unntaket i `Sporlesing.svelte` virker i dag. |
+| [Svarutkast langt nede](brevtraaden-v4.html#svarutkast) | Byggherren har et utkast til svar på varselet i brev 4, i en tråd med ti oppføringer. Finner du det fra toppen? Sammenlign med «Bare ved handlingen». |
+| [Flere utkast](brevtraaden-v4.html#flereutkast) og [dagens kort](brevtraaden-v4.html#utkastkort) | Tre utkast: oppdatert krav ved svaret, innlegg og registrert korrespondanse ved lenkene i hodet. Tre kort skyver tråden ned. Linja holder den på plass. |
+| [Motparten](brevtraaden-v4.html#motpart) | Bytt «Jeg er». Den andre siden ser ingen av utkastene, plassen øverst eller linja. |
+
+Det skissen ikke avgjør:
+
+- **Utkast lagres ikke i Varden i dag.** De lever i nettleserøkta. Linja forutsetter ikke lagring, men
+  «Du har 3 utkast» er bare sant i én økt til det er bygget.
+- **Registrert korrespondanse har ikke stiplet ring.** Den dokumenterer noe som har skjedd.
+  Utkastet står ved «Legg til korrespondanse» i hodet.
+- **«Fortsett utkastet» sier ikke hvilken handling utkastet gjelder** når det står ved siden av
+  «Godta svaret». Vurder «Fortsett utkastet til kravet».
+- **Intern godkjenning** er holdt utenfor. Den finnes ikke i Varden.
+- **Nedtoningen av andre primærknapper** mens et utkast finnes, er ikke vist.
+
 ## Runde 3 · Handlingshierarki og lesing
 
 Etter [designgjennomgangen](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7816538827)

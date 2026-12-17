@@ -840,6 +840,92 @@
     .row .choose mark {
       color: inherit;
     }
+    .row.utkastrad:after {
+      content: none;
+    }
+    .utkastrad .person {
+      border-style: dashed;
+    }
+    .utkastrad .tittel {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .stempel {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #5f4a00;
+      background: #fff1c8;
+      border: 1px dashed #9e7f12;
+      border-radius: 3px;
+      padding: 1px 6px;
+      white-space: nowrap;
+    }
+    .actions .stempel {
+      margin-right: 8px;
+    }
+    .utkastkort {
+      border: 1px dashed #9e7f12;
+      background: #fff1c8;
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .utkastlinje {
+      font-size: 14px;
+      padding: 2px 0 12px;
+    }
+    .utkastlinje summary {
+      cursor: pointer;
+      width: fit-content;
+    }
+    .utkastlinje ul {
+      margin: 6px 0 0;
+      padding: 0 0 0 22px;
+      list-style: none;
+    }
+    .utkastlinje li {
+      padding: 3px 0;
+    }
+    .utkastlinje .link,
+    .utkastlinje summary {
+      min-height: 40px;
+    }
+    .utkastlinje svg {
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    #hodelenker svg {
+      color: #5f4a00;
+    }
+    .dark #hodelenker svg {
+      color: #f3d675;
+    }
+    #hodelenker {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px 6px;
+    }
+    #utvalg select {
+      width: auto;
+      padding: 2px 6px;
+      font-size: 13px;
+    }
+    .dark .stempel,
+    .dark .utkastkort {
+      color: #f3d675;
+      background: #2f2810;
+      border-color: #a88a2a;
+    }
   </style>
   <nav>
     <b>Termino · Skisse</b>
@@ -850,6 +936,7 @@
           <option value="52">Vederlag · BF-52</option>
           <option value="01">Aksept · BF-01</option>
           <option value="ex">Korrespondanse · eksempel</option>
+          <option value="ut">Utkast og første krav · eksempel</option>
         </select></label
       >
       <label
@@ -895,6 +982,30 @@
     <label><input type="checkbox" id="tid" /> Klokkeslett ved lik dato</label>
     <label><input type="checkbox" id="vent" /> Egen rad for ubesvart påberopelse</label>
     <label><input type="checkbox" id="vekt" /> Fremhev «Oppdater kravet»</label>
+    <span id="utvalg" hidden>
+      <label
+        >Situasjon<select id="sit" onchange="settSituasjon()">
+          <option value="f0">Første krav · ikke påbegynt</option>
+          <option value="f1">Første krav · påbegynt</option>
+          <option value="f2">Byggherren har bedt om antall dager</option>
+          <option value="svar">Svarutkast ved et brev langt nede</option>
+          <option value="mange">Flere utkast samtidig</option>
+        </select></label
+      >
+      <label
+        >Jeg er<select id="rolle">
+          <option value="TE">Totalentreprenøren</option>
+          <option value="BH">Byggherren</option>
+        </select></label
+      >
+      <label
+        >Utkast vises<select id="utkastvis">
+          <option value="linje">Ved handlingen, med linje over tråden</option>
+          <option value="sted">Bare ved handlingen</option>
+          <option value="kort">Kort over tråden, som i dag</option>
+        </select></label
+      >
+    </span>
   </details>
   <main>
     <section>
@@ -902,6 +1013,7 @@
       <h1 id="heading"></h1>
       <div class="head">
         <h2>Brevene</h2>
+        <div id="hodelenker"></div>
         <button onclick="toggle()" id="search" aria-expanded="false">
           <svg
             width="17"
@@ -1649,6 +1761,144 @@
           : '') +
         '</div>',
     }));
+    const stempel = (tekst = 'Utkast · ikke sendt') => '<span class=stempel>' + tekst + '</span>';
+    const fristtraad = [
+      ['BH', 'Brev 3', '6. okt. 2026', '', 'Forespørsel om krav om fristforlengelse', 'Byggherren ber totalentreprenøren angi antall dager fristforlengelse som kreves.'],
+      ['TE', 'Brev 2', '2. okt. 2026', 'gjeldende varsel', 'Varsel om fristforlengelse', 'Totalentreprenøren varsler krav om fristforlengelse som følge av endret fundamentering.'],
+    ];
+    const langtraad = [
+      ['TE', 'Brev 10', '20. okt. 2026', '', 'Varsel om justering av enhetsprisene', 'Totalentreprenøren varsler krav om justering av enhetsprisene for peling.'],
+      ['BH', 'Brev 9', '16. okt. 2026', 'gjeldende svar på brev 8', 'Svar på krav om vederlagsjustering', 'Byggherren godkjenner deler av kravet og avslår resten.'],
+      ['TE', 'Brev 8', '12. okt. 2026', 'gjeldende krav, besvart i brev 9', 'Oppdatert krav om vederlagsjustering', 'Totalentreprenøren oppdaterer kravet etter byggherrens svar.'],
+      ['TE', '', '11. okt. 2026', 'innlegg til brev 6', 'Avklaring om fundamentering', 'Gjelder svaret også fundamentet ved akse C?'],
+      ['Begge', '', 'Lagt til 10. okt. 2026', 'Begge parter', 'Møtereferat fra byggemøte 12', 'Partene gjennomgikk endringen ved fundamentet.', 'Referat · 1 vedlegg'],
+      ['BH', 'Brev 6', '8. okt. 2026', 'svar på brev 5', 'Svar på krav om vederlagsjustering', 'Byggherren avslår kravet og ber om dokumentasjon.'],
+      ['TE', 'Brev 5', '6. okt. 2026', 'besvart i brev 6 · oppdatert i brev 8', 'Krav om vederlagsjustering', 'Totalentreprenøren krever vederlagsjustering for endret fundamentering.'],
+      ['TE', 'Brev 4', '5. okt. 2026', '', 'Varsel om regningsarbeid', 'Totalentreprenøren varsler at arbeidet med grøften gjøres opp som regningsarbeid.'],
+      ['TE', '', 'Lagt til 4. okt. 2026', '', 'Varsel om endret fundamentering', 'Totalentreprenøren varsler at prosjekteringen av fundamentet må endres.', 'E-post · 1 vedlegg'],
+      ['TE', 'Brev 3', '3. okt. 2026', '', 'Varsel om vederlagsjustering', 'Totalentreprenøren varsler krav om vederlagsjustering.'],
+    ];
+    const utRader = () => {
+      const sit = $('sit').value;
+      return sit.length > 2 ? langtraad : sit === 'f2' ? fristtraad : fristtraad.slice(1);
+    };
+    Object.defineProperty(data, 'ut', {
+      get: () =>
+        utRader().map(([who, nr, date, , title, body]) => ({
+          title: (nr || (who === 'Begge' ? 'Registrert av begge parter' : 'Uten brevnummer')) + '\n' + date,
+          letter: '<div class=demo><h2>' + title + '</h2><p>' + body + '</p></div>',
+        })),
+    });
+    function settSituasjon() {
+      $('rolle').value = $('sit').value === 'svar' ? 'BH' : 'TE';
+      change('ut');
+    }
+    // Utkastene og handlingene i eksemplet «Utkast og første krav», etter situasjon og hvem som ser.
+    function utTraad() {
+      const sit = $('sit').value,
+        te = $('rolle').value === 'TE',
+        vis = $('utkastvis').value,
+        vedHandlingen = vis !== 'kort',
+        frist = sit.length === 2,
+        knapp = (navn, j, cl = '') =>
+          '<button class="' + cl + '" onclick="actOn(this,' + j + ')">' + navn + '</button>';
+      // Hvert utkast: navnet i oversikten og raden det hører til. -1 er hodet til tråden, -2 plassen øverst.
+      const utkast =
+        sit === 'f1' && te
+          ? [['Krav om fristforlengelse', -2]]
+          : sit === 'svar' && !te
+            ? [['Svar på varselet i brev 4', 7]]
+            : sit === 'mange' && te
+              ? [
+                  ['Oppdatert krav om vederlagsjustering, etter brev 9', 1],
+                  ['Innlegg', -1],
+                  ['Registrert korrespondanse', -1],
+                ]
+              : [];
+      const har = (j) => utkast.some((u) => u[1] === j);
+      const controls = (j) => {
+        if (frist) return te && sit === 'f2' && j === 0 ? knapp('Svar på forespørselen', j) : '';
+        if (te && j === 1)
+          return (
+            (har(1) && vedHandlingen
+              ? stempel() + knapp('Fortsett utkastet', j)
+              : knapp('Oppdater kravet', j)) + knapp('Godta svaret', j)
+          );
+        if (!te && j === 7)
+          return har(7) && vedHandlingen
+            ? stempel() + knapp('Fortsett utkastet', j)
+            : knapp('Svar på varselet', j);
+        return '';
+      };
+      let top = '';
+      if (vis === 'kort')
+        top += utkast
+          .map(
+            ([navn]) =>
+              '<div class=utkastkort><b>' +
+              navn +
+              '</b>' +
+              knapp('Fortsett utkastet', -1, 'primary') +
+              '</div>'
+          )
+          .join('');
+      // Linja teller ikke utkastet i plassen øverst: det står rett under.
+      const iLinja = vis === 'linje' ? utkast.filter((u) => u[1] !== -2) : [];
+      const penn =
+        '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 14l1-4 8-8 3 3-8 8-4 1z"/></svg>';
+      if (iLinja.length === 1)
+        top +=
+          '<div class=utkastlinje>' +
+          penn +
+          'Du har et utkast · ' +
+          knapp(iLinja[0][0], iLinja[0][1], 'link') +
+          '</div>';
+      else if (iLinja.length)
+        top +=
+          '<details class=utkastlinje><summary>' +
+          penn +
+          'Du har ' +
+          iLinja.length +
+          ' utkast</summary><ul>' +
+          iLinja.map(([navn, j]) => '<li>' + knapp(navn, j, 'link') + '</li>').join('') +
+          '</ul></details>';
+      if (frist && te && sit !== 'f2')
+        top +=
+          '<div class="row utkastrad"><span class=person aria-hidden=true>TE</span>' +
+          (sit === 'f1' && vedHandlingen
+            ? '<div class=meta>' +
+              stempel() +
+              '</div><div class=tittel>Krav om fristforlengelse</div><div class=actions>' +
+              knapp('Fortsett utkastet', -1) +
+              '</div>'
+            : '<div class=actions>' + knapp('Send krav om fristforlengelse', -1) + '</div>') +
+          '</div>';
+      const hode = (navn, fortsett) =>
+        har(-1) && vedHandlingen ? knapp(penn + fortsett, -1) : knapp(navn, -1);
+      return {
+        heading: frist ? 'Fristforlengelse' : 'Vederlagsjustering',
+        rows: utRader().map(([who, nr, date, rel, title, , note = '']) => ({
+          who,
+          nr,
+          date,
+          rel,
+          title,
+          note:
+            sit === 'f2' && nr === 'Brev 3'
+              ? 'Byggherren ba om dagene 6. oktober 2026, for 3 dager siden.'
+              : note,
+        })),
+        controls,
+        deadline: (j) =>
+          !frist && te && j === 1
+            ? '<div class=deadline>Akseptfrist 30. oktober 2026, <span style="white-space:nowrap">om 10 dager</span></div>'
+            : '',
+        top,
+        head:
+          hode('Send innlegg', 'Fortsett innlegget') +
+          hode('Legg til korrespondanse', 'Fortsett registreringen'),
+      };
+    }
     let s, idx;
     function change(value) {
       s = value;
@@ -1679,7 +1929,7 @@
     }
     function actOn(b, j) {
       $('act').textContent = b.innerText;
-      $('detail').textContent = data[s][j].title.split('\n')[0];
+      $('detail').textContent = data[s][j]?.title.split('\n')[0] ?? 'Utkast';
       document.querySelector('dialog').showModal();
     }
     function escapeText(t) {
@@ -1691,16 +1941,24 @@
       const a = data[s],
         cur = a[idx],
         pos = $('paper').scrollTop,
-        synthetic = s === 'ex',
+        utx = s === 'ut' ? utTraad() : null,
+        isEx = s === 'ex',
+        synthetic = isEx || !!utx,
         term = q.value.trim().toLowerCase();
       $('heading').textContent =
         s === '37'
           ? 'Svikt i byggherrens prosjektering'
-          : !synthetic
-            ? 'Vederlagsjustering'
-            : 'Endret fundamentering';
+          : utx
+            ? utx.heading
+            : !synthetic
+              ? 'Vederlagsjustering'
+              : 'Endret fundamentering';
+      $('utvalg').hidden = !utx;
+      $('hodelenker').innerHTML = utx ? utx.head : '';
       $('context').textContent = synthetic
-        ? 'Fiktiv sak · Eksempel på ulike oppføringer'
+        ? utx
+          ? 'Fiktiv sak · Eksempel på utkast og første krav'
+          : 'Fiktiv sak · Eksempel på ulike oppføringer'
         : 'KOE-17';
       let links = {},
         rows = a.map((x, j) => {
@@ -1711,7 +1969,8 @@
             note = '',
             nr = '',
             n = Number(x.title.match(/^Brev (\d+)/)?.[1]);
-          if (synthetic) {
+          if (utx) ({ who, title, date, rel, note, nr } = utx.rows[j]);
+          else if (synthetic) {
             [who, title, date, rel, note] = ex[j];
             if ([2, 3, 5].includes(j)) nr = ex[j][6];
             if (j === 4) note += ' · Sendingsdato rettet til 28. sep. 2026';
@@ -1744,7 +2003,7 @@
           ? 'Korriger når forholdet ble kjent'
           : s === '52' && j === 2
             ? 'Oppgi når utgiftene ble kjent'
-            : synthetic && j === 4
+            : isEx && j === 4
               ? 'Rett datoen'
               : '';
       }
@@ -1752,7 +2011,7 @@
         .map(({ who, title, nr, date, rel, note, n }, j) => {
           let extra = '',
             live = rel.startsWith('gjeldende'),
-            pair = s === '01' ? [1, 0][j] : synthetic ? { 2: 3, 3: 2 }[j] : undefined,
+            pair = s === '01' ? [1, 0][j] : isEx ? { 2: 3, 3: 2 }[j] : undefined,
             seal = pair !== undefined;
           const btn = (name, cl = '') =>
             '<button class="' + cl + '" onclick="actOn(this,' + j + ')">' + name + '</button>';
@@ -1766,6 +2025,10 @@
           if (s === '52' && n === 3) note = 'Dato for når utgiftene ble kjent, mangler.';
           if (s === '01' && n === 3) controls = btn('Oppdater kravet');
           if (s === '37' && n === 1) controls = btn('Oppdater påberopelse');
+          if (utx) {
+            extra = utx.deadline(j);
+            controls = utx.controls(j);
+          }
           if (mode === 'C') {
             if (j === idx) $('dock').innerHTML = controls;
           } else {
@@ -1862,7 +2125,9 @@
       $('list').innerHTML =
         (s === '37' && $('vent').checked && !term
           ? '<div class="row wait muted"><span class=person>BH</span>Svar ikke registrert.</div>'
-          : '') + (html || '<p>Ingen treff i brevene.</p>');
+          : '') +
+        (utx && !term ? utx.top : '') +
+        (html || '<p>Ingen treff i brevene.</p>');
       let [number, date] = cur.title.split('\n'),
         link = mode === 'A' ? '' : datolenke(idx);
       $('bar').innerHTML =
@@ -1914,7 +2179,25 @@
         sok: 'ex',
         par: 'ex',
         brev5: '52',
+        forstekrav: 'ut',
+        kravutkast: 'ut',
+        foresporsel: 'ut',
+        svarutkast: 'ut',
+        flereutkast: 'ut',
+        utkastkort: 'ut',
+        motpart: 'ut',
       }[anchor] || '37';
+    const utvalg = {
+      forstekrav: ['f0', 'TE', 'linje'],
+      kravutkast: ['f1', 'TE', 'linje'],
+      foresporsel: ['f2', 'TE', 'linje'],
+      svarutkast: ['svar', 'BH', 'linje'],
+      flereutkast: ['mange', 'TE', 'linje'],
+      utkastkort: ['mange', 'TE', 'kort'],
+      motpart: ['mange', 'BH', 'linje'],
+    }[anchor];
+    if (utvalg) [$('sit').value, $('rolle').value, $('utkastvis').value] = utvalg;
+    if (example === 'ut') $('valg').open = true;
     document.querySelector('nav select').value = example;
     $('tid').checked = anchor === 'tid';
     $('tema').selectedIndex = Number(anchor === 'moerk');
