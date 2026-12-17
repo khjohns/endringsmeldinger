@@ -59,6 +59,8 @@ ALTER TABLE koe.toemmingsvern ADD
     FOREIGN KEY (brevkommentar_id) REFERENCES koe.brevkommentar (leveringsoppdrag_id);
 GO
 
+-- To brev kan få samme tekst, som to registreringer samme dag. Kommentarene som er kvittert for
+-- andre brev i saken, følger med, så gjenfinningen ikke kvitterer en av dem for dette brevet.
 -- Det eldste brevet som skal ha en kommentar og ikke har en kvittering, og som ikke venter etter
 -- et forsøk, med topicen, innholdet i oppdraget og dokumentet brevet er lastet opp som. `@naa` er basens klokke når den mangler;
 -- testene flytter den fram.
@@ -75,7 +77,11 @@ BEGIN
   SELECT TOP (1) LOWER(CONVERT(nvarchar(36), o.id)) AS id, o.prosjekt_id, o.sak_id, o.innhold,
          t.catenda_board_id, t.catenda_topic_id, d.catenda_id AS dokument_id,
          JSON_VALUE(o.innhold, '$.maal.catenda_project_id') AS catenda_project_id,
-         JSON_VALUE(o.innhold, '$.maal.library_id') AS library_id
+         JSON_VALUE(o.innhold, '$.maal.library_id') AS library_id,
+         (SELECT k.kommentar_id FROM koe.brevkommentar k
+            JOIN koe.leveringsoppdrag l ON l.id = k.leveringsoppdrag_id
+           WHERE l.sak_id = o.sak_id AND l.prosjekt_id = o.prosjekt_id
+             FOR JSON PATH) AS kvitterte_kommentarer
     FROM koe.leveringsoppdrag o
     JOIN koe.sak_catenda_topic t ON t.sak_id = o.sak_id AND t.prosjekt_id = o.prosjekt_id
     LEFT JOIN koe.leveringskvittering d ON d.leveringsoppdrag_id = o.id AND d.operasjon = N'dokument'

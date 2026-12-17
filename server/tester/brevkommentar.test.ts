@@ -18,6 +18,8 @@ import { brevkommentartekst } from '../brevkommentar.ts';
 import type { Loggmottaker } from '../logg.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
+  kall,
+  lastOppVedlegg,
   type KjorendeServer,
   lagOppsett,
   opprettKjernesak,
@@ -177,6 +179,58 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
 
     await skrivAlle(avh({ klokke: senere }));
     expect(kommentarerPaa(topic)).toHaveLength(1);
+  });
+
+  /** Et varsel sendt utenfor løsningen, lagt til med brevet som vedlegg. */
+  async function registrerVarsel(sakId: string, versjon: number, hjemmel: string) {
+    const vedlegg = await lastOppVedlegg(server.url, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold: new TextEncoder().encode(`%PDF-1.4 varselet ${hjemmel}`),
+      filnavn: `varsel-${hjemmel}.pdf`,
+    });
+    if (vedlegg.status !== 201) throw new Error(`Vedlegget ble avvist: ${vedlegg.status}`);
+    const vedleggId = (vedlegg.kropp as { vedlegg: { vedlegg_id: string } }).vedlegg.vedlegg_id;
+    const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      kropp: {
+        expected_version: versjon,
+        kommando_id: randomUUID(),
+        kommando: {
+          type: 'varsel',
+          varsler: [{ hjemmel }],
+          sendt: '2026-10-01',
+          korrespondansetype: 'brev' as const,
+          sendemaate: 'post' as const,
+          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
+          dokumentasjon: [vedleggId],
+        },
+      },
+    });
+    if (svar.status !== 200 && svar.status !== 201)
+      throw new Error(`${svar.status}: ${JSON.stringify(svar)}`);
+  }
+
+  it('to registreringer samme dag med samme tekst får hver sin kommentar (Codex-reviewet av #3053)', async () => {
+    const { sakId, topic } = await sakMedBrev();
+    await registrerVarsel(sakId, 2, '33.4');
+    await registrerVarsel(sakId, 3, '34.1.2');
+    while (await kjoerEnJobb(avh()));
+    await skrivAlle();
+    // Brevet fra løsningen og de to registreringene.
+    const kommentarene = kommentarerPaa(topic).filter((k) => k.tekst.startsWith('**Lagt til'));
+    expect(kommentarene).toHaveLength(2);
+    expect(kommentarene[0].tekst).toBe(kommentarene[1].tekst);
+    expect(kommentarerPaa(topic)).toHaveLength(3);
+    expect(kommentarene[0].tekst).toMatch(/^\*\*Lagt til korrespondanse\*\*\n/);
+    const kvitterte = (await kvitteringene(sakId)).map((k) => k.kommentar_id).sort();
+    expect(kvitterte).toEqual(
+      kommentarerPaa(topic)
+        .map((k) => k.id)
+        .sort()
+    );
   });
 
   it('et tapt svar etter at kommentaren er skrevet, gir ingen kommentar til ved neste forsøk', async () => {

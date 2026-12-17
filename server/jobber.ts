@@ -510,12 +510,19 @@ export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean>
 
 /**
  * ID-en til kommentaren med teksten på topicen: den integrasjonen alt har skrevet der, eller en
- * ny (#972). Da gir et nytt forsøk etter et tapt svar én kommentar.
+ * ny (#972). Da gir et nytt forsøk etter et tapt svar én kommentar. En kommentar i `kvitterte`
+ * hører til et annet brev med samme tekst og brukes ikke.
  */
-async function skrivEnGang(innboks: Innboksoppslag, board: string, topic: string, tekst: string) {
+async function skrivEnGang(
+  innboks: Innboksoppslag,
+  board: string,
+  topic: string,
+  tekst: string,
+  kvitterte: ReadonlySet<string> = new Set()
+) {
   const epost = await innboks.integrasjonensEpost();
-  const funnet = (await innboks.kommentarer(board, topic)).find((k) =>
-    appensKommentar(k, tekst, epost)
+  const funnet = (await innboks.kommentarer(board, topic)).find(
+    (k) => !kvitterte.has(k.id) && appensKommentar(k, tekst, epost)
   );
   return funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
 }
@@ -564,7 +571,13 @@ async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad
       avh.saksadresse(rad.prosjekt_id, rad.sak_id),
       dokument
     );
-    const id = await skrivEnGang(avh.innboks!, rad.catenda_board_id, rad.catenda_topic_id, tekst);
+    const id = await skrivEnGang(
+      avh.innboks!,
+      rad.catenda_board_id,
+      rad.catenda_topic_id,
+      tekst,
+      rad.kvitterte
+    );
     await kvitterBrevkommentar(avh.datalag, rad.id, id);
     loggInfo('Kommentaren for brevet er skrevet', undefined);
   } catch (feil) {

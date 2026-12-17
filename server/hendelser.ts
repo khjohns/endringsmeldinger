@@ -267,7 +267,7 @@ export function kommentartekst(
       // KT-U12 punkt 4.
       return (
         `**${lenke(`Saken i ${PRODUKTNAVN}`, saksadresse(rad.prosjekt_id, rad.sak_id))} er opprettet**\n` +
-        `Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i ${PRODUKTNAVN}.`
+        `Denne saken i Catenda er ikke et varsel eller krav i ${PRODUKTNAVN}. Varsler og krav sendes fra saken i ${PRODUKTNAVN}.`
       );
     case 'topic_fra_bh':
       // KT-U12.

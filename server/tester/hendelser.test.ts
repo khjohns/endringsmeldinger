@@ -843,7 +843,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     expect(flere).toEqual([]);
     expect(kommentar.tekst).toBe(
       `**[Saken i Termino](https://app.example.no/${o.prosjekt.id}/${sak_id}/kjerne) er opprettet**\n` +
-        'Denne saken i Catenda er ikke et varsel eller krav. Varsler og krav sendes fra saken i Termino.'
+        'Denne saken i Catenda er ikke et varsel eller krav i Termino. Varsler og krav sendes fra saken i Termino.'
     );
     expect(await kvitteringFor(id)).toEqual([{ kommentar_id: kommentar.id }]);
     await skrivKommentarene(senere(1));

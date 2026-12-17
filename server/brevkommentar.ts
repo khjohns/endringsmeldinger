@@ -26,6 +26,8 @@ export interface Brevkommentarrad {
   /** Dokumentet brevet er lastet opp som, eller `null` for et brev uten dokument. */
   dokument_id: string | null;
   innhold: Record<string, unknown>;
+  /** Kommentarene som er kvittert for andre brev i saken. */
+  kvitterte: Set<string>;
 }
 
 export async function nesteBrevkommentar(
@@ -34,11 +36,21 @@ export async function nesteBrevkommentar(
 ): Promise<Brevkommentarrad | null> {
   const svar = await utenKontekst(datalag)
     .input('naa', sql.DateTime2(3), naa ?? null)
-    .execute<Omit<Brevkommentarrad, 'innhold'> & { innhold: string }>(
-      'koe_api.neste_brevkommentar'
-    );
+    .execute<
+      Omit<Brevkommentarrad, 'innhold' | 'kvitterte'> & {
+        innhold: string;
+        kvitterte_kommentarer: string | null;
+      }
+    >('koe_api.neste_brevkommentar');
   const rad = svar.recordset[0];
-  return rad ? { ...rad, innhold: JSON.parse(rad.innhold) as Record<string, unknown> } : null;
+  if (!rad) return null;
+  const { kvitterte_kommentarer, ...resten } = rad;
+  const kvitterte = JSON.parse(kvitterte_kommentarer ?? '[]') as { kommentar_id: string }[];
+  return {
+    ...resten,
+    innhold: JSON.parse(rad.innhold) as Record<string, unknown>,
+    kvitterte: new Set(kvitterte.map((k) => k.kommentar_id)),
+  };
 }
 
 export async function kvitterBrevkommentar(
