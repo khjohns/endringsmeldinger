@@ -675,16 +675,11 @@
     .row .person.seal {
       z-index: 1;
     }
-    .row.peker .choose {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
+
     .row.peker .person {
       box-shadow: 0 0 0 9px #49887642;
     }
-    .row.peker {
-      background-image: linear-gradient(#49887619, #49887619);
-    }
+
     button.missing {
       position: relative;
       border: none;
@@ -830,6 +825,20 @@
     }
     .dark .meta .ref:focus-visible {
       outline-color: #ffbf30;
+    }
+    @media (min-width: 1181px) {
+      .counter {
+        display: none;
+      }
+    }
+    .row .actions {
+      margin-top: 7px;
+    }
+    .row .actions .link:only-child {
+      margin-block: -5px;
+    }
+    .row .choose mark {
+      color: inherit;
     }
   </style>
   <nav>
@@ -1523,7 +1532,7 @@
   >
   <script>
     const $ = (id) => document.getElementById(id),
-      q = document.querySelector('input');
+      q = document.querySelector('#searchbox input[type=search]');
     const data = {
       '01': [
         {
@@ -1721,6 +1730,7 @@
               )
             )
               date += ' kl. ' + x.title.split('kl.').pop().trim();
+            if (s === '52' && n === 3) title = 'Oppdatert krav om vederlagsjustering';
             if (s === '37' && j === 0)
               title = 'Varsel om regningsarbeid og justering av enhetsprisene';
           }
@@ -1733,7 +1743,7 @@
         return s === '37' && j === 2
           ? 'Korriger når forholdet ble kjent'
           : s === '52' && j === 2
-            ? 'Oppgi datoen'
+            ? 'Oppgi når utgiftene ble kjent'
             : synthetic && j === 4
               ? 'Rett datoen'
               : '';
@@ -1754,8 +1764,8 @@
               btn('Oppdater kravet', $('vekt').checked ? 'primary' : '') + btn('Godta svaret');
           }
           if (s === '52' && n === 3) note = 'Dato for når utgiftene ble kjent, mangler.';
-          if (s === '01' && n === 3) controls = btn('Oppdater kravet', 'link');
-          if (s === '37' && n === 1) controls = btn('Oppdater påberopelse', 'link');
+          if (s === '01' && n === 3) controls = btn('Oppdater kravet');
+          if (s === '37' && n === 1) controls = btn('Oppdater påberopelse');
           if (mode === 'C') {
             if (j === idx) $('dock').innerHTML = controls;
           } else {
@@ -1769,11 +1779,19 @@
             const t =
               blocks
                 .map((block) => block.textContent.replace(/\s+/g, ' ').trim())
-                .find((text) => text.toLowerCase().includes(term)) ?? '';
+                .find((text) => text !== title && text.toLowerCase().includes(term)) ?? '';
             const k = t.toLowerCase().indexOf(term);
             if (k < 0 && ![title, nr, note, rel, date].join(' ').toLowerCase().includes(term))
               return '';
-            if (k >= 0)
+            const titleHit = title.toLowerCase().indexOf(term);
+            if (titleHit >= 0)
+              title =
+                escapeText(title.slice(0, titleHit)) +
+                '<mark>' +
+                escapeText(title.slice(titleHit, titleHit + term.length)) +
+                '</mark>' +
+                escapeText(title.slice(titleHit + term.length));
+            else if (k >= 0)
               extra +=
                 '<p class=extract>' +
                 (k > 40 ? '…' : '') +
@@ -1831,8 +1849,8 @@
               ? '<button class="note missing" onclick="pick(' +
                 j +
                 ");document.querySelector('#bar .link').focus()\">" +
-                note +
-                '</button>'
+                note.slice(0, -1) +
+                '</button>.'
               : note
                 ? '<div class=note>' + note + '</div>'
                 : '') +
@@ -1849,7 +1867,7 @@
         link = mode === 'A' ? '' : datolenke(idx);
       $('bar').innerHTML =
         '<div class=info><b>' +
-        number +
+        number.replace(/ · (\d+ av \d+)$/, '<span class="counter"> · $1</span>') +
         '</b><small>' +
         date +
         '</small></div>' +
@@ -1919,6 +1937,7 @@
       idx = anchor === 'dato' ? 2 : 0;
       draw();
     }
+    if (anchor === 'dato') document.querySelector('#bar .link').focus({ preventScroll: true });
     if (anchor === 'fokus') document.querySelector('#rad1 .rel:last-child .ref')?.focus();
     if (anchor === 'par') document.querySelector('#rad2 .ref').focus();
   </script>

@@ -6,6 +6,57 @@
 Valgene øverst tilhører skissen. Bytt én innstilling om gangen med samme brev åpent.
 Start med B, Fjord, dobbel ring og venstrestrek.
 
+## Runde 3 · Handlingshierarki og lesing
+
+Etter [designgjennomgangen](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7816538827)
+og [forenklingene](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7816539535)
+prøver vi følgende regel i B. Finn først brevet handlingen gjelder. En knapp der fører
+saken videre. En lenke ved det åpne brevet gjelder en bestemt opplysning. En henvisning i
+tråden hjelper leseren å finne kilden. Et nyere brev om et annet spørsmål flytter ingen handlinger.
+
+| Situasjon | Plassering i skissen | Begrunnelse |
+| --- | --- | --- |
+| [BF-52 med brev 5 åpent](brevtraaden-v4.html#brev5) | «Oppdater kravet» og «Godta svaret» ved svar 4 | Det er svaret som stiller parten overfor valget. Varslet i brev 5 gjelder noe annet. Begge knappene har lik vekt. |
+| [BF-01 etter aksept](brevtraaden-v4.html#aksept) | «Oppdater kravet» ved krav 3 | Etter aksept er det ingen ny aksept å velge. Svaret og aksepten i brev 4 og 5 bærer enigheten. En ny kravversjon tar utgangspunkt i kravet. |
+| [BF-37 uten svar](brevtraaden-v4.html#varsel) | «Oppdater påberopelse» ved påberopelsen i brev 1 | Verken de senere varslene eller den valgfrie plassholderen for et svar er kilden til handlingen. |
+| [BF-52 med manglende dato](brevtraaden-v4.html#dato) | Meldingen ved krav 3 åpner brevet og setter fokus på «Oppgi når utgiftene ble kjent» | Ordlyden skiller utgiftene fra tidspunktet brevet ble sendt. |
+
+**Avklaring om BF-01.** [BF-01 D-7](../../domenetabell/brukerforlop/BF-01.md) sier at TE
+kan sende en ny kravversjon etter aksepten frem til byggherren har sendt en endringsordre
+som omfatter saken. Enigheten bevares. Eksemplet gjelder tiden før en slik endringsordre.
+Ved bygging må tilgjengelighet følge kjernen og koblingen til brev i
+[Sporlesing.svelte](../../../src/lib/components/varden/Sporlesing.svelte). Skissen
+illustrerer konkrete situasjoner. Den avgjør ingen nye vilkår for når en handling er tillatt.
+
+**Hva som ble roligere.** Ved peker og tastaturfokus får bare det tilhørende symbolet
+en lys kant. Radflaten er forbeholdt gjeldende brev og venstrestreken åpent brev.
+BF-52 skiller «Oppdatert krav om vederlagsjustering» fra det første kravet.
+[Søk](brevtraaden-v4.html#sok) viser søkeordet og markerer titteltreff direkte.
+På bredder over 1180 px står bare brevnummeret i arkhodet. På smalere skjermer beholdes
+posisjonen i utvalget. Årstall står fast, og klokkeslett er fortsatt et alternativ
+under «Visningsvalg». Sjekk særlig om de like knappene oppleves som likeverdige
+og om fremhevingen alene er lett nok å finne mellom lange rader.
+
+## Til neste økt · Mitt neste brev
+
+Fortsett i utkast-PR [#3083](https://github.com/khjohns/endringsmeldinger/pull/3083)
+på grenen `codex/brevtraad-design`. Les særlig
+[Fables kartlegging av den stiplede ringen](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7816539147)
+og de to kommentarene lenket over. Denne runden endrer ingenting ved utkast, godkjenning
+eller adgangen til første krav.
+
+1. Skill «Svar ikke registrert» fra forslaget til første krav. Kontroller at «venter på svar»
+   eller tilsvarende informasjon faktisk er synlig i alle relevante tilstander og spor
+   før svarraden fjernes. Skissen kan vise begge variantene i BF-37.
+2. Bevar inngangen til første krav etter varsel i vederlag og frist. Prøv også unntaket
+   der byggherren har bedt om antall dager. Les BF-37 U-10, BF-45 U-9 og U-15, #2610 og #2626.
+3. Sammenlign dagens utkastkort med forslaget om en egen plass øverst for neste brev.
+   Prøv forslag, utkast og intern godkjenning mot faktisk støttede tilstander.
+   Avklar hvordan et svar hører sammen med brevet lenger ned. Vis begge parters perspektiv.
+   Intern aktivitet må holdes adskilt fra sendt historikk og skjermes i datagrunnlaget.
+4. Avklar om ett sted kan erstatte dagens kort uten tap av funksjoner. Dette er et åpent
+   designspørsmål. Lag egne mobilutsnitt og behold utkaststatusen på PR-en.
+
 ## Runde 2 etter gjennomgangen i PR #3083
 
 Se [vurderingen](https://github.com/khjohns/endringsmeldinger/pull/3083#issuecomment-7814777013)
@@ -17,7 +68,7 @@ Sammenlign én endring om gangen under «Visningsvalg». Ankerne under kan åpne
 | --- | --- |
 | [Aksept](brevtraaden-v4.html#aksept), [fokus](brevtraaden-v4.html#fokus) og [godkjenning](brevtraaden-v4.html#par) | Pek på ringen eller henvisningen, eller flytt tastaturfokus til en forseglet tittel eller en henvisning. Den tilhørende raden fremheves uten at det åpne brevet skifter. Sammenlign aksept av svaret i BF-01 med godkjenning av kravet i eksemplet. |
 | [Påberopelse](brevtraaden-v4.html#varsel) og [egen rad](brevtraaden-v4.html#svar) | I BF-37 står «venter på svar» i datolinja. Vi prøver derfor å utelate den stiplede raden. Behold den som alternativ til vi har avklart avviket fra systemfila. Dette gir ingen ny regel om utkast. |
-| [Manglende dato](brevtraaden-v4.html#dato) | Velg meldingen i brev 3 fra et annet brev. I B og C åpnes brevet og fokus flyttes til «Oppgi datoen». I A står selve handlingen i raden. I BF-37 er «Korriger når forholdet ble kjent» mer presist enn «Korriger datoen» ved sendetiden. |
+| [Manglende dato](brevtraaden-v4.html#dato) | Velg meldingen i brev 3 fra et annet brev. I B og C åpnes brevet og fokus flyttes til «Oppgi når utgiftene ble kjent». I A står selve handlingen i raden. I BF-37 er «Korriger når forholdet ble kjent» mer presist enn «Korriger datoen» ved sendetiden. |
 | [Like knapper](brevtraaden-v4.html#vederlag), [primærknapp](brevtraaden-v4.html#knapper) og [nyeste brev](brevtraaden-v4.html#brev5) | Vi endrer vekt, men beholder rekkefølgen for å isolere virkningen. Lik vekt utfordrer #1649. Fristen står ved svaret slik BF-44 D-5 og U-16 beskriver. BF-46 tillater aksept etter fristen. Vi unngår å få knappen til å se tidsbegrenset ut. «Om 14 dager» regnes fra den faste eksempeldatoen 1. oktober 2026. |
 | [Lik dato](brevtraaden-v4.html#tid) | Klokkeslett ved sammenfallende nabodatoer prøves som alternativ. Sammenlign med brevnummer alene, særlig ved 390 px. Vi utleder ingen ny status for brev 5 i BF-52. |
 | [Søk](brevtraaden-v4.html#sok) | Datolinja brytes mellom ledd uten innledende skilletegn. Utdrag hentes fra én tekstdel om gangen. Kontroller at filnavn ikke blir en del av en setning. |
@@ -167,7 +218,7 @@ Den sier ingenting om hvorvidt de er enige om innholdet, datoen eller hvordan de
 
 **Hvorfor B foreløpig er valgt.** I BF-52 gjelder fristen svaret i brev 4. Når brev 5
 er åpent, må leseren fortsatt kunne oppdage «Godta svaret» og «Oppdater kravet».
-I brev 3 mangler en dato. Raden gir beskjed om mangelen, mens «Oppgi datoen» vises
+I brev 3 mangler en dato. Raden gir beskjed om mangelen, mens «Oppgi når utgiftene ble kjent» vises
 ved det åpne brevet. I BF-37 kan «Oppdater påberopelse» føre saken videre.
 «Korriger når forholdet ble kjent» gjelder en konkret opplysning i den tidligere påberopelsen.
 
