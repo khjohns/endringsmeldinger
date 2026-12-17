@@ -404,6 +404,107 @@ describe('Catenda-prosjektet til et board (#836 punkt 2)', () => {
   });
 });
 
+describe('typene og statusene i et board (#3050)', () => {
+  it('leser navnene på typene og navnet og typen på statusene', async () => {
+    const board = uuid(7);
+    svar = (m) => ({
+      json: m.sti.endsWith('/types')
+        ? [{ id: 'a', name: 'Krav om endringsordre', color: '#fff' }]
+        : [{ id: 'b', name: 'Åpen', type: 'open', color: '#1F8A3B' }],
+    });
+    expect(await new CatendaOAuth(oppsett()).boardetsTyperOgStatuser(board, 't')).toEqual({
+      typer: ['Krav om endringsordre'],
+      statuser: [{ navn: 'Åpen', type: 'open', farge: '#1F8A3B' }],
+    });
+    expect(mottatt.map((m) => m.sti)).toEqual([
+      `/opencde/bcf/3.0/projects/${board}/extensions/types`,
+      `/opencde/bcf/3.0/projects/${board}/extensions/statuses`,
+    ]);
+  });
+
+  it.each([
+    ['som ikke er en liste', { name: 'Åpen' }],
+    ['med en rad uten navn', [{ id: 'a', type: 'open' }]],
+    ['med en status uten gyldig type', [{ name: 'Åpen', type: 'ukjent' }]],
+  ])('et svar %s avvises', async (_, json) => {
+    svar = () => ({ json });
+    await expect(
+      new CatendaOAuth(oppsett()).boardetsTyperOgStatuser(uuid(7), 't')
+    ).rejects.toBeInstanceOf(CatendaUtilgjengelig);
+  });
+
+  it('en board-ID som ikke er en UUID, når ikke Catenda', async () => {
+    await expect(
+      new CatendaOAuth(oppsett()).boardetsTyperOgStatuser('x/../y', 't')
+    ).rejects.toBeInstanceOf(RangeError);
+    expect(mottatt).toHaveLength(0);
+  });
+
+  it('oppretter, endrer og sletter med navnet i kroppen, og et svar uten innhold (204) er godtatt', async () => {
+    const board = uuid(7);
+    const oauth = new CatendaOAuth(oppsett());
+    svar = (m) => (m.metode === 'DELETE' ? { status: 204, tekst: '' } : { json: {} });
+    await oauth.opprettType(board, { navn: 'Krav om endringsordre', farge: '#2563eb' }, 't');
+    await oauth.slettType(board, 'Clash', 't');
+    await oauth.opprettStatus(board, { navn: 'Åpen', type: 'open', farge: '#1f8a3b' }, 't');
+    await oauth.endreStatus(board, { navn: 'Lukket', type: 'closed', farge: '#8a8f98' }, 't');
+    await oauth.slettStatus(board, 'Active', 't');
+    const sti = `/opencde/bcf/3.0/projects/${board}/extensions`;
+    expect(mottatt.map((m) => [m.metode, m.sti, JSON.parse(m.raa)])).toEqual([
+      ['POST', `${sti}/types`, { name: 'Krav om endringsordre', color: '#2563eb' }],
+      ['DELETE', `${sti}/types`, { name: 'Clash' }],
+      ['POST', `${sti}/statuses`, { name: 'Åpen', type: 'open', color: '#1f8a3b' }],
+      ['PUT', `${sti}/statuses`, { existingName: 'Lukket', type: 'closed', color: '#8a8f98' }],
+      ['DELETE', `${sti}/statuses`, { name: 'Active' }],
+    ]);
+  });
+
+  it.each([400, 409])(
+    'en sletting Catenda avviser med %i (i bruk eller den siste), gir false',
+    async (status) => {
+      svar = () => ({ status });
+      expect(await new CatendaOAuth(oppsett()).slettType(uuid(7), 'Clash', 't')).toBe(false);
+    }
+  );
+
+  it('en sletting Catenda avviser med 403, kaster', async () => {
+    svar = () => ({ status: 403 });
+    await expect(
+      new CatendaOAuth(oppsett()).slettStatus(uuid(7), 'Active', 't')
+    ).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+describe('boardene i et Catenda-prosjekt (#3050)', () => {
+  it('lister boardene med prosjektet i query, og gir ID og navn', async () => {
+    svar = () => ({ json: [{ project_id: uuid(7), name: 'Endringsmeldinger' }] });
+    expect(await new CatendaOAuth(oppsett()).boardeneIProsjektet(PROSJEKT, 't')).toEqual([
+      { id: hex(uuid(7)), navn: 'Endringsmeldinger' },
+    ]);
+    expect(mottatt[0].sti).toBe('/opencde/bcf/3.0/projects');
+    expect(mottatt[0].parametre.get('bimsync_project_id')).toBe(PROSJEKT.toLowerCase());
+  });
+
+  it('oppretter boardet med bare navnet og prosjektet, og gir ID-en', async () => {
+    svar = () => ({ json: { project_id: uuid(8), name: 'Endringsmeldinger' } });
+    expect(await new CatendaOAuth(oppsett()).opprettBoard(PROSJEKT, 'Endringsmeldinger', 't')).toBe(
+      hex(uuid(8))
+    );
+    expect(mottatt[0].metode).toBe('POST');
+    expect(JSON.parse(mottatt[0].raa)).toEqual({
+      name: 'Endringsmeldinger',
+      bimsync_project_id: PROSJEKT.toLowerCase(),
+    });
+  });
+
+  it('et opprettet board uten ID i svaret gir et usikkert utfall', async () => {
+    svar = () => ({ json: { name: 'Endringsmeldinger' } });
+    await expect(
+      new CatendaOAuth(oppsett()).opprettBoard(PROSJEKT, 'Endringsmeldinger', 't')
+    ).rejects.toBeInstanceOf(UsikkertCatendautfall);
+  });
+});
+
 function jwt(exp: number): string {
   const del = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
   return `${del({ alg: 'none' })}.${del({ exp })}.signatur`;

@@ -44,6 +44,7 @@ utgangspunkt, og må leses mot gjeldende vedtak og referanser.
 | [Handlingene og tilstandene](datamodell/handlinger.md) | Hver handling og betegnelse med part, spor, kilde og status, etter OV-U97. Kilde: [handlinger.toml](datamodell/handlinger.toml) |
 | [Språkfila](sprak.md) · [designsystemet](../.interface-design/system.md) | Ord, brevtekst, tokens og mønstre i Varden |
 | [Beslutningslogg](adr/README.md) | Juridiske drøftelser: [varsling og kontraktsforhold](adr/001-varsling-og-kontraktsforhold.md) og [særskilt krav og varsel etter § 34.1.2](adr/002-saerskilt-krav-og-varsel-etter-34-1-2.md). Vedtakene står i vedtaksfila |
+| [Boardet i Catenda](catenda-board.md) | Oppskrift for drift: boardet for et prosjekt, typene, statusene og tilgangsstyringen |
 | [Catendas API-spesifikasjoner](tredjepart-api/) | Uendrede kopier av tredjepartens OpenAPI-spesifikasjoner |
 | [CLAUDE.md](../CLAUDE.md) · [reglene](../.claude/rules/) | Stabile arbeidsregler; egne regler for [database](../.claude/rules/database.md), [tester](../.claude/rules/tester.md), [tilgang](../.claude/rules/tilgang.md), [kjerne](../.claude/rules/kjerne.md) og [dokumentasjon](../.claude/rules/dokumentasjon.md) |
 
