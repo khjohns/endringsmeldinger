@@ -20192,7 +20192,7 @@ drift. (Svar 1 A.)
     punkt 69, inngår det i én post, og posten svarer da på det. Posten gjelder da kravet, som om
     byggherren hadde lagt det til i posten (KA-U67), og brevet viser kravposten under posten. Et
     fristkrav kan bare inngå i en post om fristen, og en kravpost om vederlag bare i en post om
-    vederlag. (EO-U48; E29) Et fradrag uten beløp gjelder ingen kravpost. Ingen kravpost kan
+    vederlag. (EO-U48 s2–s4; E29) Et fradrag uten beløp gjelder ingen kravpost. Ingen kravpost kan
     inngå i det. (GFK-U38; E30)
 24. Et overslag ved regningsarbeid er en opplysning, ikke et tilbud, og det kan ikke
     godtas. (EO-U34 punkt 24)
@@ -20364,7 +20364,7 @@ drift. (Svar 1 A.)
     kravposten inngår i en post, eller om byggherren avslår det. Kravet inngår i én post
     byggherren velger, og posten svarer da på det (punkt 23). Brevet sier for hvert krav og hver
     kravpost hvilken post det inngår i, eller at byggherren avslår det. Uten et valg for hvert
-    krav stopper sendingen og sier hvilke krav som mangler. (EO-U48 s1–s6; E29)
+    krav stopper sendingen og sier hvilke krav som mangler. (EO-U48 s1–s2, s5–s6; E29)
 70. Avslaget er byggherrens standpunkt til kravet, ikke et tilbud. Løsningen avgjør ikke om
     avslaget kom i tide, om det står mot et tidligere svar eller en registrert enighet, eller om
     kravet er oppgjort. (EO-U48; E29) Punkt 69 gjelder også et krav partene er enige om.
@@ -20415,7 +20415,7 @@ som gjelder flere saker samlet, verdsettes én gang, og verdien dekker kravene i
 gjelder. (EO-U17; EO-U25; EO-U15) (EO-U34, beslutningsdelen) Fullmakten regner et utsagn etter
 punkt 22 som ikke svarer på et krav, med verdien det har, i tillegg til utsagnene som svarer på
 krav. (EO-U42; E21) For en endringsordre sendt fra løsningen teller et avslått krav 0, og et
-krav som inngår i en post, er dekket av postens verdi og anslag. (EO-U48; E29) For en registrert
+krav som inngår i en post, er dekket av postens verdi og anslag. (EO-U48; GFK-U35; E29) For en registrert
 endringsordre gjelder kravet der endringsordren ikke svarer på et krav som er sendt, og et krav
 som er sendt, men ikke er tallfestet, krever ubegrenset fullmakt. (EO-U34, beslutningsdelen;
 EO-U42; EO-U48; GFK-U34 E2; E19; E21; E29) Byggherren oppgir et anslag over 0 kr for hvert
@@ -20576,12 +20576,12 @@ ubegrenset fullmakt etter GFK-U34 E2. Punkt 3 står etter GFK-U34 E4. GFK-U34 er
 samlevedtak, og versjon 4 skriver det ikke om.
 
 **E20 MM-U63 (punkt 68; designdelen).** Rettingen gjelder straks som totalentreprenørens siste
-opplysning og endrer ikke utfallet. Setningen om at byggherren ikke kan godta rettingen, er tatt
+opplysning og endrer ikke utfallet. Leddet om at byggherren ikke kan godta rettingen, er tatt
 ut, og en retting av datoen i en lukket sak vises ikke som et tilbud. Forhold: MM-U63 endrer
 EO-U39 og står med sine forhold.
 
 **E21 EO-U42 (punkt 22, 23, 35 og 54; «Fullmakt og verdi»).** Byggherren kan gi et utsagn uten
-krav, også når endringsordren omfatter KOE-saker. Leddet «og ikke tilbud i et spor uten krav» i
+krav, også når endringsordren omfatter KOE-saker. Leddet «og ikke tilbud i et spor uten krav» og ordet «bare» i
 punkt 22 er tatt ut. Andre setning i punkt 54 er uten innhold. Forhold: EO-U42 endrer punkt 22 og
 presiserer punkt 23 og 35 i EO-U39 og «Fullmakt og verdi».
 
@@ -20602,13 +20602,13 @@ presiserer «Fullmakt og verdi» i EO-U39.
 endringsordre teller de godkjente dagene, og et avslag av fristkravet gir 0 dager. Forhold: EO-U45
 presiserer EO-U40.
 
-**E27 EO-U46 (punkt 21, 23 og 39; «Fullmakt og verdi»).** En post på 0 dager eller 0 kr.
+**E27 EO-U46 (punkt 21 og 39; «Fullmakt og verdi»).** En post på 0 dager eller 0 kr.
 Forhold: EO-U46 presiserer EO-U39.
 
 **E28 EO-U47 (punkt 19).** En sak om svikt eller et annet forhold som ikke er en endring, kan
 inngå uten post, og saken lukkes. Forhold: EO-U47 presiserer EO-U39.
 
-**E29 EO-U48 (punkt 21, 22, 23, 35–40 og 69–71; designdelen; «Fullmakt og verdi»).** Valget for
+**E29 EO-U48 (punkt 21, 22, 23, 35, 39 og 69–71; designdelen; «Fullmakt og verdi»).** Valget for
 hvert krav og hver kravpost uten post, avslaget som en tredje art utsagn, og grensen for en
 registrert endringsordre. Forhold: EO-U48 endrer, utvider og presiserer EO-U39.
 
