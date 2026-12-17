@@ -1,6 +1,7 @@
 /**
- * Byggherrens nye svar i Varden (#2014, HF-U29, U-13 og T-2–T-4 i BF-08). Skjemaet åpner med det
- * forrige svaret utfylt og sier hvilket brev det er, og at det står som det ble sendt.
+ * Byggherrens nye svar i Varden (#2014, HF-U29, T-2–T-4 i BF-08). Skjemaet åpner med det forrige
+ * svaret utfylt. Linja om at det forrige svaret står som det ble sendt (U-13), er tatt bort fra
+ * hodet (oppdragsgiver 17.12 i #3064).
  */
 import { describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
@@ -30,14 +31,15 @@ async function aapneSaken(forloep: string, punkt: string, part: Part, spor: Spor
 }
 
 describe('byggherrens nye svar på forholdet (#2014)', () => {
-  it('«Send nytt svar» åpner skjemaet med det forrige svaret utfylt og sier at brev 2 står som det ble sendt (U-13 og T-2 i BF-08, HF-U29 punkt 1–2)', async () => {
+  it('«Send nytt svar» åpner skjemaet med det forrige svaret utfylt, uten linja om at brev 2 står (T-2 i BF-08, HF-U29 punkt 1–2, oppdragsgiver 17.12 i #3064)', async () => {
     const { kjernesak } = await aapneSaken('BF-04', 'forholdet-er-avslaatt', 'BH', 'forhold');
     expect(kjernesak.handlinger).toContain('revidere:forhold');
     await fireEvent.click(screen.getByRole('button', { name: /^Send nytt svar/ }));
     expect(
-      await screen.findByText('Det forrige svaret er brev 2, og det står som det ble sendt.')
+      await screen.findByRole('button', { name: 'Se brevet før sending' })
     ).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Byggherren har ikke risikoen' })).toBeChecked();
+    expect(screen.queryByText(/^Det forrige svaret/)).toBeNull();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
 
     // Byggherren snur standpunktet (F-8), og svaret sendes som et nytt svar på brev 2.
@@ -62,7 +64,7 @@ describe('byggherrens nye svar på forholdet (#2014)', () => {
       'forhold'
     );
     await fireEvent.click(screen.getByRole('button', { name: /^Send nytt svar/ }));
-    await screen.findByText(/^Det forrige svaret er brev 2/);
+    await screen.findByRole('button', { name: 'Se brevet før sending' });
     // Totalentreprenøren oppdaterer påberopelsen før byggherren sender. Svaret i brev 2 gjelder da
     // ikke lenger det gjeldende kravet.
     demosak.part = 'TE';
@@ -97,12 +99,12 @@ describe('byggherrens nye svar på forholdet (#2014)', () => {
     expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
   });
 
-  it('i fristen åpner «Send nytt svar» skjemaet med det forrige svaret og sier at det står som det ble sendt (U-13 i BF-08, G-8 i BF-46)', async () => {
+  it('i fristen åpner «Send nytt svar» skjemaet med det forrige svaret (G-8 i BF-46)', async () => {
     const { kjernesak } = await aapneSaken('BF-46', 'bh-har-mottatt-aksepten', 'BH', 'frist');
     expect(kjernesak.handlinger).toContain('revidere:frist');
     await fireEvent.click(screen.getByRole('button', { name: /^Send nytt svar/ }));
     expect(
-      await screen.findByText(/^Det forrige svaret er brev \d+, og det står som det ble sendt\.$/)
+      await screen.findByRole('button', { name: 'Se brevet før sending' })
     ).toBeInTheDocument();
   });
 });
@@ -115,7 +117,7 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
   async function nyttFristsvar(dager: string) {
     const saken = await aapneSaken('BF-46', 'bh-har-mottatt-aksepten', 'BH', 'frist');
     await fireEvent.click(screen.getByRole('button', { name: /^Send nytt svar/ }));
-    await screen.findByText(/^Det forrige svaret er brev \d+/);
+    await screen.findByRole('button', { name: 'Se brevet før sending' });
     await fireEvent.click(
       screen.getByRole('button', { name: /^(Endre svaret|Svar) på 2 Overtakelse$/ })
     );

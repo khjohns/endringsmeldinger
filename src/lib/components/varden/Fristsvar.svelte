@@ -217,9 +217,6 @@
   );
   // Revisjonen av det gjeldende svaret når skjemaet er et nytt svar (HF-U29, G-8 i BF-46).
   const utkast = $derived(somNyttSvar(brevutkast, valg.erstatter));
-  const forrigeSvar = $derived(
-    utkast.type === 'revisjon' ? brevMedElement(u, utkast.erstatter) : null
-  );
   // Et svar lagt til forhåndsvises med datoen, så kjernen regner det mot saken slik den var da.
   const etter = $derived(forhaandsvistSvar(kjernesak, utkast, lagtTil));
   // OV-U33: lagene står også før spørsmålene er besvart (`lagIFristen`).
@@ -604,7 +601,6 @@
   {u}
   spor="frist"
   {utkast}
-  {forrigeSvar}
   medTekstene={(punktene) =>
     somNyttSvar(
       fristsvaret({ ...valg, varselITide }, u, kjernesak.regler, punktene, sendt)!,

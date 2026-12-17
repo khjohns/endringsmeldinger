@@ -4,7 +4,7 @@ import { KORRESPONDANSETYPEN, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor } from './felles';
-import { dato, kortDato, punkt, haerdet } from './format';
+import { dato, punkt, haerdet } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
 import { SKJEMA } from './svaret';
@@ -35,15 +35,9 @@ const UBRUKT_VARSEL: Record<string, { spoersmaal: string; i: string; ett: string
   };
 
 export const KRAVSKJEMA = haerdet({
-  forholdet: (navn: string, b: Brevref) =>
-    `Forholdet: ${navn} · påberopt i ${brevref(b)} · ${kortDato(b.registrert)}`,
-  paaberoptI: (b: Brevref) => `Forholdet er påberopt i ${brevref(b)}`,
-  /** Svaret er byggherrens gjeldende svar på kravet (system.md, «Det samme utenfor tråden»). */
-  folgerOpp: (krav: Brevref, svar: Brevref | null) =>
-    `Oppdaterer kravet i ${brevref(krav)}.${svar ? ` Gjeldende svar på kravet er ${brevref(svar)}.` : ''}`,
   /** Den nye påberopelsen: påminnelsen om tilbudet gjelder kravene (MM-U34 punkt 1). */
-  folgerOppPaaberopelsen: (paaberopelse: Brevref, svar: Brevref | null) =>
-    `Oppdaterer påberopelsen i ${brevref(paaberopelse)}.${svar ? ` Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet.` : ''}`,
+  svaretPaaPaaberopelsen: (svar: Brevref) =>
+    `Gjeldende svar på påberopelsen er ${brevref(svar)}. Du kan ikke godta det svaret her etter at du har sendt brevet.`,
   // 1. Vederlagsjusteringen.
   postene: 'Vederlagsjustering',
   posteneHjemmel: ['34.1.1', '34.1.2'],

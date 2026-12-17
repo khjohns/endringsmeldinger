@@ -466,7 +466,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     expect(kjernesak.handlinger).toContain('revidere:vederlag');
     await fireEvent.click(await screen.findByRole('button', { name: /^Send nytt svar/ }));
     expect(
-      await screen.findByText(/^Det forrige svaret er brev 3, og det står som det ble sendt\./)
+      await screen.findByRole('button', { name: 'Se brevet før sending' })
     ).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /^Fast sum/ })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Deler' })).toBeChecked();
@@ -496,7 +496,7 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
     await fireEvent.click(await screen.findByRole('button', { name: /^Send nytt svar/ }));
-    await screen.findByText(/^Det forrige svaret er brev 3/);
+    await screen.findByRole('button', { name: 'Se brevet før sending' });
     await fireEvent.input(screen.getByLabelText('Beløpet du godkjenner'), {
       target: { value: beloep },
     });
