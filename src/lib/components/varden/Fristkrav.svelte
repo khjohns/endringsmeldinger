@@ -72,6 +72,7 @@
     klarOverForholdet,
   } from './lesing';
   import {
+    HODET,
     FRISTKRAV,
     HOVEDLINJER,
     LEGG_TIL,
@@ -821,22 +822,16 @@
   avsender="TE"
   sendes={!registreres}
   oppfolging={foresporselsbrev
-    ? {
-        tekst: SKJEMA.svarerPaa(foresporselsbrev),
-        brev: foresporselsbrev,
-      }
+    ? { linje: HODET.svar(foresporselsbrev), brev: foresporselsbrev }
     : eldre
-      ? { tekst: FRISTKRAV.eldre(forrige, lagtTil!.dato), brev: forrige }
+      ? {
+          linje: paaberopelsen ? HODET.forholdet(forholdet?.navn ?? null, paaberopelsen) : null,
+          brev: paaberopelsen,
+        }
       : forrige
-        ? { tekst: KRAVSKJEMA.folgerOpp(forrige, svaret), brev: svaret ?? forrige }
+        ? { linje: HODET.erstatter(forrige), brev: forrige }
         : paaberopelsen
-          ? {
-              // Linja om forholdet har navnet på forholdet når det er kjent (#2696).
-              tekst: forholdet
-                ? KRAVSKJEMA.forholdet(forholdet.navn, paaberopelsen)
-                : KRAVSKJEMA.paaberoptI(paaberopelsen),
-              brev: paaberopelsen,
-            }
+          ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
           : null}
   {lagtTil}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
@@ -857,18 +852,15 @@
         : HOVEDLINJER.seBrevet,
     onclick: seBrevet,
     opptatt: (registreres || !!lagtTil) && kjernesak.sender,
-    bred: true,
   }}
-  kompakt={{ etikett: FRISTKRAV.punktene }}
 >
-  {#snippet panel(sendeknapp)}
+  {#snippet panel()}
     <Kravpunkter
       punkter={panelet}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
       onpunkt={visPunkt}
       onpost={visPost}
-      handling={sendeknapp}
       levende
     />
   {/snippet}
@@ -913,6 +905,8 @@
         <Melding art="feil" levende={false}>{FRISTKRAV.ingenFristtabell}</Melding>
       {/if}
       {#if forrige}<p class="dempet">{FRISTKRAV.trekkHjelp}</p>{/if}
+      <!-- Ved fristene, ikke i hodet: trekket gjelder dem (oppdragsgiver 17.12 i #3064). -->
+      {#if eldre}<p class="dempet">{FRISTKRAV.eldre(forrige, lagtTil!.dato)}</p>{/if}
       <div class="tabell">
         {#if v.frister.some((p) => p.noekkel !== aapen || p.trukket)}
           <div class="kolonner" aria-hidden="true">

@@ -134,7 +134,7 @@ describe('demoruta for brukerforløpet BF-01', () => {
     expect(within(overskrift.closest('header')!).queryByText('Utkast · ikke sendt')).toBeNull();
     expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
     // «Ny sak» har topplinja fra sakslisten, uten stien (#2987, resultat 1).
-    expect(screen.getByRole('navigation', { name: 'Solfar' })).toBeTruthy();
+    expect(screen.getByRole('navigation', { name: 'Termino' })).toBeTruthy();
     expect(screen.queryByRole('navigation', { name: 'Du er her' })).toBeNull();
     expect(screen.queryByRole('radiogroup', { name: 'Du handler som' })).toBeNull();
     expect(screen.queryByText('Du handler som')).toBeNull();
@@ -360,7 +360,9 @@ describe('demoruta for brukerforløpet BF-46', () => {
     await screen.findByRole('heading', { name: BF46.tittel });
     await somPart('BH');
     await fireEvent.click(await screen.findByRole('button', { name: 'Send nytt svar' }));
-    expect(await screen.findByText(/^Det forrige svaret er brev 4/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Se brevet før sending' })
+    ).toBeInTheDocument();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
     // Svaret i brev 4: varselet og spesifiseringen kom for sent, og fremdriften er hindret. Dagene
     // prøves i `fristsvaret.test.ts`. Innsigelsen mot varselet står og gjentas (VS-U96 punkt 34).

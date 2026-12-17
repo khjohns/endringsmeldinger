@@ -4,7 +4,7 @@
  * bruker den bare når prosjektet står i listen serveren ga (`grupperProsjekter`).
  */
 
-const NOEKKEL = 'solfar:sist-aapnet:';
+const NOEKKEL = 'termino:sist-aapnet:';
 
 export function lesSistAapnet(brukerId: string | undefined): string | null {
   if (!brukerId) return null;

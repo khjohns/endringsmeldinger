@@ -144,12 +144,8 @@
   const valgt = $derived(forhold ? forholdet(forhold) : null);
   const hode = $derived(
     saken
-      ? utkastetsHode(
-          saken.u,
-          saken.kjernesak.sak?.merking,
-          valgt ? paaberopelsenAv(valgt.navn) : NYSAK.iSaken.tittel
-        )
-      : utkastetsHode(null, merking, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.tittel, true)
+      ? utkastetsHode(saken.u, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.iSaken.tittel)
+      : utkastetsHode(null, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.tittel, true)
   );
   const vedleggsgrensen = $derived(
     saken ? vedleggsgrense((fil) => saken.kjernesak.lastOppVedlegg(fil)) : vedleggForNySak!
@@ -437,7 +433,6 @@
         {...hode}
         avsender="TE"
         nivaa={saken ? 2 : 1}
-        visMerke={smal.treff}
         novalidate
         onsubmit={seBrevet}
       >

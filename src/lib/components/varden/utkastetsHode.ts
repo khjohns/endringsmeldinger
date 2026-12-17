@@ -1,25 +1,15 @@
-import { medSakskode } from '#kjerne/frosset/brevtittel.ts';
-import { brevmerking, sakensKode } from '#kjerne/format/brevet.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import { brevene } from './lesing';
 
-/** Brevhodet før kommandoen kan forhåndsvises. Kjernen fastsetter og fryser hodet ved sending. */
+/**
+ * Hodet på utkastet: tittelen uten saksnummeret og nummeret brevet får (#3020). Kjernen fastsetter
+ * og fryser brevhodet ved sending, og brevkontrollen viser det.
+ */
 export function utkastetsHode(
   u: Utledning | null,
-  sak: Saksmerking | null | undefined,
   tittel: string,
   foerste = false
-): { tittel: string; saken: string | null; nummer: number | null; merking: string | null } {
+): { tittel: string; nummer: number | null } {
   const nummer = foerste ? 1 : u ? Math.max(0, ...brevene(u).map((b) => b.nummer ?? 0)) + 1 : null;
-  return {
-    tittel: sak?.sakskode ? medSakskode(tittel, sak.sakskode) : tittel,
-    // Slutten av tittelen `medSakskode` legger til, som «sak KOE-17».
-    saken: sak?.sakskode ? `sak ${sakensKode(sak.sakskode)}` : null,
-    nummer,
-    merking:
-      nummer !== null && sak?.sakskode && sak.kontraktsforkortelse
-        ? brevmerking(sak.kontraktsforkortelse, sak.sakskode, nummer)
-        : null,
-  };
+  return { tittel, nummer };
 }

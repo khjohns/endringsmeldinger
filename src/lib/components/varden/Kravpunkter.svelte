@@ -9,6 +9,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { KRAVSKJEMA } from './tekster';
+  import Hjemmel from './Hjemmel.svelte';
   import Standpunktlinje from './Standpunktlinje.svelte';
   import type { Skjemalinje } from './svarskjema';
 
@@ -28,6 +29,8 @@
     punkter: {
       id: string;
       tittel: string;
+      /** Bestemmelsen i NS 8407, dempet ved tittelen og ikke i den (#3021). */
+      hjemmel?: readonly string[];
       /** Én linje, eller en linje per frist. */
       status: string | readonly string[];
       /** Standpunktene i svaret, med laget, i stedet for statusen. */
@@ -89,6 +92,7 @@
               aria-current={aktiv === p.id ? 'location' : undefined}>{p.tittel}</a
             >
           {/if}
+          {#if p.hjemmel}<span class="hjemmel"><Hjemmel numre={p.hjemmel} /></span>{/if}
           {#if p.linjer}
             {#each p.linjer as l, i (i)}
               <span class="status"><Standpunktlinje linje={l} forrige={p.linjer[i - 1]} /></span>
@@ -199,6 +203,11 @@
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+  .hjemmel {
+    display: flex;
+    grid-column: -2;
+    padding-block: var(--spacing-1);
+  }
   /* Vilkåret står på sin egen linje over standpunktet (system.md, «Leselinja for et svar med lag»). */
   .status {
     display: flex;
@@ -283,6 +292,10 @@
   @media (max-width: 520px) {
     .innhold {
       grid-template-columns: minmax(0, 1fr);
+    }
+    /* Henvisningen står på linja med tittelen, som overskriften i skjemaet. */
+    .innhold.setninger {
+      grid-template-columns: minmax(0, 1fr) auto;
     }
     .status {
       text-align: left;

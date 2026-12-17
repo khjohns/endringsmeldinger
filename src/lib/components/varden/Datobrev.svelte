@@ -14,7 +14,6 @@
   import { SMAL, medietreff } from './medie.svelte';
   import Panelramme from './Panelramme.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
-  import Underskrift from './Underskrift.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import type { utkastetsHode } from './utkastetsHode';
@@ -34,7 +33,6 @@
     tidslinje,
     forkastTekst,
     onforkast,
-    underskrift,
   }: {
     /** Prefikset for ID-ene; datofeltet har `${id}-dato`. */
     id: string;
@@ -54,8 +52,6 @@
     tidslinje: Snippet;
     forkastTekst: string;
     onforkast: () => void;
-    /** Navnet brevet har på plassen til underskriften (LV-U90), eller `null`. */
-    underskrift: string | null;
   } = $props();
   const smal = medietreff(SMAL);
 </script>
@@ -68,7 +64,7 @@
 <Arbeidsflate>
   {#snippet hoved()}
     {#if smal.treff}<Skjemasteg />{/if}
-    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" visMerke={smal.treff} {onsubmit}>
+    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" {onsubmit}>
       <div class="gjelder">
         <FileText size={16} aria-hidden="true" />
         <dl>
@@ -105,8 +101,6 @@
           bind:verdi={forklaringen}
         />
       </div>
-
-      <Underskrift navn={underskrift} avsender="TE" />
 
       <!-- Under 1181 px står «Forkast utkast» under sendeknappen, som i `Brevskjema` (#2696). -->
       {#if !smal.treff}

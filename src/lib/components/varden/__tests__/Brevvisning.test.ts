@@ -8,9 +8,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import Brev from '#lib/components/varden/Brev.svelte';
-import { SKJEMA, brevrefFra } from '#lib/components/varden/tekster/index.ts';
+import {
+  HODET,
+  SKJEMA,
+  brevrefFra,
+  type Gjelderlinje,
+} from '#lib/components/varden/tekster/index.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
 import { SVAR_MED_TABELL } from '../../../../routes/demo/komponenter/svarmedtabell';
+
+const linja = (l: Gjelderlinje) => `${l.foer}${l.lenke ?? ''}${l.etter}`;
 
 afterEach(cleanup);
 
@@ -223,16 +230,16 @@ describe('Henvisningen til kravbrevet i svarskjemaet', () => {
   };
 
   it('viser til brevet i kortform med nummeret i saken, ikke med merkingen brevteksten bruker (oppdragsgiver 05.11 i #1631)', () => {
-    expect(SKJEMA.svarerPaa(kravbrev)).toBe(
-      'Svarer på brev 2 fra totalentreprenøren, 2. oktober 2026'
-    );
-    // Svarskjemaet sier at det svarer på gjeldende krav (system.md, «Det samme utenfor tråden»),
-    // og på gjeldende påberopelse for forholdet (#2566).
-    expect(SKJEMA.svarerPaa(kravbrev, 'vederlag')).toBe(
-      'Svarer på gjeldende krav i brev 2 fra totalentreprenøren, 2. oktober 2026'
-    );
-    expect(SKJEMA.svarerPaa(kravbrev, 'forhold')).toBe(
-      'Svarer på gjeldende påberopelse i brev 2 fra totalentreprenøren, 2. oktober 2026'
+    // Linja under tittelen fortsetter den, og brevnummeret er lenken (#3020).
+    expect(HODET.svar(kravbrev)).toEqual({
+      foer: 'i ',
+      lenke: 'brev 2',
+      etter: ' av 2. oktober 2026',
+    });
+    // «gjeldende» står når kravet eller påberopelsen har flere versjoner (#3020, #2566).
+    expect(linja(HODET.svar(kravbrev, 'krav'))).toBe('i gjeldende krav, brev 2 av 2. oktober 2026');
+    expect(linja(HODET.svar(kravbrev, 'påberopelse'))).toBe(
+      'i gjeldende påberopelse, brev 2 av 2. oktober 2026'
     );
     expect(SKJEMA.kravSendt(kravbrev.registrert, kravbrev)).toBe(
       'Kravet om vederlagsjustering ble sendt 2. oktober 2026 (brev 2).'
@@ -240,7 +247,11 @@ describe('Henvisningen til kravbrevet i svarskjemaet', () => {
   });
 
   it('registrert korrespondanse nevner parten og datoen TE oppgir én gang, som avstanden regnes til (LV-U45, #1596)', () => {
-    expect(SKJEMA.svarerPaa(epost)).toBe('Svarer på totalentreprenørens e-post av 1. oktober 2026');
+    expect(HODET.svar(epost)).toEqual({
+      foer: 'i ',
+      lenke: 'totalentreprenørens e-post av 1. oktober 2026',
+      etter: '',
+    });
     expect(SKJEMA.kravSendt(epost.registrert, epost)).toBe(
       'Kravet om vederlagsjustering står i totalentreprenørens e-post av 1. oktober 2026.'
     );
@@ -249,9 +260,7 @@ describe('Henvisningen til kravbrevet i svarskjemaet', () => {
   });
 
   it('et brev uten omtale får nummeret, parten og datoen', () => {
-    expect(SKJEMA.svarerPaa({ ...kravbrev, omtale: null })).toMatch(
-      /^Svarer på brev 2 fra totalentreprenøren, /
-    );
+    expect(linja(HODET.svar({ ...kravbrev, omtale: null }))).toMatch(/^i brev 2 av /);
   });
 });
 

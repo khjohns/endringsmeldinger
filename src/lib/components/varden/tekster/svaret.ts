@@ -8,13 +8,12 @@ import type {
   Kravpostvarselhjemmel,
   Oppgjoersform,
   Part,
-  Spor,
   Svar,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import type { Regel } from '../kommandoer';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref, brevrefStor, metodenavn } from './felles';
+import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
 import { dato, kl, haerdet } from './format';
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
@@ -54,27 +53,7 @@ const FORMKNAPP: Record<Oppgjoersform, string> = {
 };
 
 export const SKJEMA = haerdet({
-  /** Brevdataene i hodet på utkastet (system.md, #2178). */
-  brevTil: (nummer: number | null, mottaker: string) =>
-    `${nummer === null ? 'Brev' : `Brev ${nummer}`} til ${mottaker}`,
-  vaarRef: (merking: string) => `Vår ref. ${merking}`,
-  datoVedSending: 'Datoen settes ved sending',
   overskrift: 'Svar på kravet',
-  // Omtalen av registrert korrespondanse har datoen i seg (LV-U45).
-  /**
-   * Brevet svaret gjelder, og sporet når det er gjeldende krav eller påberopelse: «Svarer på
-   * gjeldende krav i brev 5 …» (system.md, «Det samme utenfor tråden»).
-   */
-  svarerPaa: (b: Brevref & { avsender: Part; sendt: string | null }, gjeldendeI?: Spor) =>
-    `Svarer på ${gjeldendeI ? `gjeldende ${gjeldendeI === 'forhold' ? 'påberopelse' : 'krav'} i ` : ''}` +
-    (b.nummer === null && b.omtale
-      ? b.omtale
-      : `${brevref(b)} fra ${PARTEN[b.avsender]}, ${dato(b.sendt ?? b.registrert)}`),
-  // U-13, T-2 og T-4 i BF-08.
-  forrigeSvar: (b: Brevref, endringsordre = false) =>
-    `Det forrige svaret er ${brevref(b)}, og det står som det ble sendt${endringsordre ? ', også endringsordren i det' : ''}.`,
-  // På smal skjerm åpnes brevet i skjemaet, ikke ved siden av.
-  lesBrevet: 'Les brevet ved siden av',
   lesBrevetHer: 'Les brevet',
   lukkBrevet: 'Lukk brevet',
   varselPunktTittel: 'Varselet om vederlagsjustering',
@@ -127,9 +106,9 @@ export const SKJEMA = haerdet({
   kravposten: 'kravposten',
   delerKnapp: 'Deler',
   // Svaret på oppgjørsformen, for fast sum og for en beregningsregel (#1756, prototype v3 `#svar`).
-  godkjenner: (m: Oppgjoersform) => `${m === 'tilbud' ? 'Godkjenner' : 'Godtar'} ${metodenavn(m)}`,
-  menerForm: (m: Regel) => `Mener ${metodenavn(m)}`,
-  godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${metodenavn(m)}`,
+  godkjenner: (m: Oppgjoersform) => `${m === 'tilbud' ? 'Godkjenner' : 'Godtar'} ${formnavn(m)}`,
+  menerForm: (m: Regel) => `Mener ${formnavn(m)}`,
+  godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${formnavn(m)}`,
   kreverTilbudKort: 'krever spesifisert tilbud',
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
@@ -414,7 +393,6 @@ export const HOVEDLINJER = haerdet({
   alternativer: 'Beløpene er alternativer, ikke tillegg.',
   krevd: (b: number) => `${kroner(b)} krevd`,
   seBrevet: 'Se brevet før sending',
-  seHovedlinjene: 'Se hovedlinjene',
   kanIkkeLages: 'Brevet kan ikke lages ennå.',
   beloepUtenfor: (krevd: number) =>
     `Beløpet du godkjenner må være mer enn 0 kr og mindre enn ${kroner(krevd)}.`,
@@ -487,7 +465,6 @@ export const SVARSKJEMA = haerdet({
   svaret: 'Svaret',
   forkastTekst:
     'Valgene og begrunnelsene du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
-  kompaktLinje: 'Hovedlinjene og brevkontrollen',
 } as const);
 
 /**

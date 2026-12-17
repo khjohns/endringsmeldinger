@@ -184,7 +184,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
   });
 });
 
-describe('underskriften i skjemaet (LV-U90, #2701)', () => {
+describe('hilsenen står ikke i skjemaet (#3020 punkt 5)', () => {
   async function aapneSvaret(brevhode: Brevhode | undefined) {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const hent: typeof demosak.hent = async (...a) => {
@@ -204,24 +204,13 @@ describe('underskriften i skjemaet (LV-U90, #2701)', () => {
     return within(screen.getByRole('form'));
   }
 
-  it('slutter med hilsenen og navnet brevet har på plassen til underskriften, uten organisasjon (LV-U25, #2857)', async () => {
+  it('skjemaet har verken hilsenen eller navnet, også når brevhodet har et navn', async () => {
     const skjemaet = await aapneSvaret({
       ...frossetHode,
       avsender: { organisasjon: 'Byggherre KF', navn: 'Kari Lund' },
     });
-    expect(skjemaet.getByText('Kari Lund')).toBeInTheDocument();
-    expect(skjemaet.getByText('Med vennlig hilsen')).toBeInTheDocument();
-    expect(skjemaet.queryByText('Dagens byggherre')).toBeNull();
-  });
-
-  it('har ingen underskrift når brevhodet ikke har et navn, som brevet', async () => {
-    const skjemaet = await aapneSvaret({
-      ...frossetHode,
-      avsender: { organisasjon: 'Byggherre KF', navn: null },
-    });
     expect(skjemaet.queryByText('Med vennlig hilsen')).toBeNull();
-    expect(skjemaet.queryByText('Dagens byggherre')).toBeNull();
-    expect(skjemaet.queryByText('Byggherren')).toBeNull();
+    expect(skjemaet.queryByText('Kari Lund')).toBeNull();
   });
 });
 

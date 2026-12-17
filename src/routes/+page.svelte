@@ -1,6 +1,6 @@
 <!--
   Prosjektvelgeren (#2966), etter prototypen `docs/design/prototyper/solfar/index.html#prosjekter`
-  og designvalgene 15.12 i issuet. Listen er den serveren gir. Sist åpnet ligger bare i
+  og designvalgene 15.12 i issuet, med banneret fra `docs/design/termino/` (#3048). Listen er den serveren gir. Sist åpnet ligger bare i
   nettleseren og endrer bare rekkefølgen.
 -->
 <script lang="ts">
@@ -12,7 +12,8 @@
   import { listProjects } from '#lib/api/projects.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
-  import Landskapsbaand from '#lib/components/prosjektvelger/Landskapsbaand.svelte';
+  import fjord1100 from '#lib/assets/termino/fjord-1100.webp';
+  import fjord2172 from '#lib/assets/termino/fjord-2172.webp';
   import {
     SOK_FRA,
     antallTekst,
@@ -74,7 +75,7 @@
   }
 </script>
 
-<svelte:head><title>Velg prosjekt – Solfar</title></svelte:head>
+<svelte:head><title>Velg prosjekt – Termino</title></svelte:head>
 
 {#snippet rad({ prosjekt, underlinje, sistAapnet }: Prosjektrad)}
   <li>
@@ -127,7 +128,15 @@
   <main>
     <article>
       <header>
-        <Landskapsbaand />
+        <img
+          class="banner"
+          src={fjord1100}
+          srcset="{fjord1100} 1100w, {fjord2172} 2172w"
+          sizes="(max-width: 800px) 100vw, 760px"
+          width="2172"
+          height="724"
+          alt=""
+        />
         <h1 bind:this={overskrift} tabindex="-1">Velg prosjekt</h1>
         <p aria-live="polite">
           {tilstand === 'klar' ? antallTekst(grupper.treff, prosjekter.length, grupper.soker) : ''}
@@ -183,7 +192,7 @@
             <Knapp variant="lenke" iFlukt onclick={provIgjen}>Prøv igjen</Knapp>
           {:else if prosjekter.length === 0}
             <h2>Ingen prosjekter ennå</h2>
-            <p>Du har foreløpig ingen prosjekter i Solfar med denne kontoen.</p>
+            <p>Du har foreløpig ingen prosjekter i Termino med denne kontoen.</p>
           {:else if grupper.treff === 0}
             <h2>Ingen treff</h2>
             <p>Prøv et annet prosjektnavn eller en kontraktskode.</p>
@@ -213,7 +222,6 @@
 
 <style>
   .side {
-    --himmel: #174d44;
     display: flow-root;
     min-height: 100dvh;
     background: var(--canvas);
@@ -222,10 +230,6 @@
     font-size: 15px;
     line-height: 1.5;
   }
-  :global(:root.dark) .side {
-    --himmel: #143f39;
-  }
-
   main {
     width: min(760px, calc(100% - 40px));
     margin: clamp(28px, 5vh, 64px) auto;
@@ -239,17 +243,24 @@
       0 1px 3px rgb(24 59 48 / 10%);
   }
   header {
-    position: relative;
-    display: grid;
-    align-content: center;
-    min-height: 130px;
-    padding: 25px 32px;
-    overflow: hidden;
-    background: var(--himmel);
-    color: #fff;
+    --kant: 30px;
+    padding-bottom: 4px;
+  }
+  /* Utsnittet følger `.termino-banner` i pakken: 5 : 1 på brede flater og 3 : 1 på mobil. */
+  .banner {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 24px;
+    aspect-ratio: 5 / 1;
+    object-fit: cover;
+    object-position: center 62%;
+  }
+  header h1,
+  header p {
+    padding-inline: var(--kant);
   }
   h1 {
-    position: relative;
     outline: none;
     font-size: 30px;
     font-weight: 700;
@@ -258,9 +269,8 @@
     overflow-wrap: anywhere;
   }
   header p {
-    position: relative;
     margin-top: 6px;
-    color: #d5e8df;
+    color: var(--ink-3);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
@@ -422,8 +432,11 @@
       margin: 20px auto;
     }
     header {
-      min-height: 106px;
-      padding: 18px;
+      --kant: 15px;
+    }
+    .banner {
+      margin-bottom: 16px;
+      aspect-ratio: 3 / 1;
     }
     h1 {
       font-size: 23px;

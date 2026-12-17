@@ -1,12 +1,11 @@
 <!--
   Rammen om panelet i høyre kolonne i et skjema som blir et brev: stegviseren og utkaststempelet
   i hodet, og stiplet kant (system.md, «Utkastet er brevet mens det skrives», og «Krav om
-  vederlagsjustering»). Kortet i panelet står uten egen ramme. Under 1181 px står stegviseren over
-  arket og stempelet ved tittelen, så panelet har ikke hodet.
+  vederlagsjustering»). Kortet i panelet står uten egen ramme. Under 1181 px står stegviseren og
+  stempelet over arket (`Skjemasteg`), så panelet har ikke hodet.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { fokuser } from './mangler';
   import { SMAL, medietreff } from './medie.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
@@ -16,6 +15,7 @@
     fast = false,
     stegene,
     merke,
+    onkontroll,
     children,
   }: {
     element?: HTMLElement | null;
@@ -25,25 +25,18 @@
     stegene: boolean;
     /** Stempelet når brevet ikke sendes herfra (`Utkaststempel`). */
     merke?: string;
+    /** Steget «Kontroller og send» i stegviseren gjør det samme som knappen i skjemaet (#3020). */
+    onkontroll?: () => void;
     children: Snippet;
   } = $props();
   const smal = medietreff(SMAL);
-
-  /**
-   * Ruller panelet inn og flytter fokus til overskriften i det, når knappen som ruller, forsvinner
-   * med linja nederst (#2959, WCAG 2.4.3). Overskriften har `tabindex="-1"`.
-   */
-  export function vis() {
-    element?.scrollIntoView({ block: 'start' });
-    return fokuser(() => element?.querySelector<HTMLElement>('h2[tabindex="-1"]'));
-  }
 </script>
 
 <div class="feste" class:fast bind:this={element}>
   {#if !smal.treff}
     <div class="panelhode">
       <Utkaststempel tekst={merke} />
-      {#if stegene}<Skjemasteg iHodet />{/if}
+      {#if stegene}<Skjemasteg iHodet {onkontroll} />{/if}
     </div>
   {/if}
   {@render children()}

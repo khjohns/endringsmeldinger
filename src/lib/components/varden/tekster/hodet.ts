@@ -1,0 +1,49 @@
+import type { Spor } from '#kjerne/typer.ts';
+import type { Brevref } from '../lesing';
+import { brevref } from './felles';
+import { dato, haerdet } from './format';
+import { liten } from './fristkrav';
+
+/**
+ * Linja under tittelen i hodet på et skjema som blir et brev: teksten før lenken, lenken til
+ * brevet og teksten etter, lest som fortsettelsen av tittelen (#3020, skissen
+ * `brevhodet-i-skjemaet.html`). Uten `lenke` står linja uten lenke.
+ */
+export interface Gjelderlinje {
+  foer: string;
+  lenke: string | null;
+  etter: string;
+}
+
+type Brevmeddato = Brevref & { sendt?: string | null };
+
+// Omtalen av registrert korrespondanse har datoen i seg (LV-U45).
+const brevetMedDato = (b: Brevmeddato) =>
+  b.nummer === null && b.omtale
+    ? { lenke: b.omtale, etter: '' }
+    : { lenke: brevref(b), etter: ` av ${dato(b.sendt ?? b.registrert)}` };
+
+const SPORET: Record<Spor, string> = {
+  forhold: 'forholdet',
+  vederlag: 'vederlagsjusteringen',
+  frist: 'fristforlengelsen',
+};
+
+export const HODET = haerdet({
+  brevnummer: (nummer: number) => `Brev ${nummer}`,
+  /** For skjermleseren, som ikke ser at brevet går til den andre parten (#3020 punkt 9). */
+  tilMottaker: (mottaker: string) => `til ${mottaker}`,
+  /** «i brev 3 av 1. oktober 2026». `gjeldende` står bare når kravet har flere versjoner. */
+  svar: (b: Brevmeddato, gjeldende: 'krav' | 'påberopelse' | null = null): Gjelderlinje => ({
+    foer: gjeldende ? `i gjeldende ${gjeldende}, ` : 'i ',
+    ...brevetMedDato(b),
+  }),
+  erstatter: (b: Brevmeddato): Gjelderlinje => ({ foer: 'erstatter ', ...brevetMedDato(b) }),
+  /** «for svikt i byggherrens prosjektering, påberopt i brev 1». */
+  forholdet: (navn: string | null, b: Brevref): Gjelderlinje => ({
+    foer: `for ${navn ? liten(navn) : 'forholdet'}, påberopt i `,
+    lenke: brevref(b),
+    etter: '',
+  }),
+  sporet: (spor: Spor): Gjelderlinje => ({ foer: `om ${SPORET[spor]}`, lenke: null, etter: '' }),
+});

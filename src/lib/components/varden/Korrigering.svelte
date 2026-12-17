@@ -51,9 +51,7 @@
   const idag = dagensDato();
 
   const kommando = $derived(korrigeringen(valg, opplysningen));
-  const hode = $derived(
-    utkastetsHode(u, kjernesak.sak?.merking, korrigeringstittel(opplysningen.hva))
-  );
+  const hode = $derived(utkastetsHode(u, korrigeringstittel(opplysningen.hva)));
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (U-3, MM-U32). Kjernen avviser det
   // samme med `DATOEN_ER_UENDRET` og datosperren.
@@ -104,7 +102,6 @@
 <Datobrev
   id={uid}
   {hode}
-  underskrift={kjernesak.sak?.merking?.brevhode?.avsender.navn ?? null}
   onsubmit={seBrevet}
   rader={[
     { dt: KORRIGERING.duKorrigerer, dd: KORRIGERING.opplysningen(opplysningen) },

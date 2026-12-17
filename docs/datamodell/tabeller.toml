@@ -933,8 +933,8 @@ type = ["teknisk"]
 status = "i bruk"
 beskrivelse = """
 Kvitteringen for kommentaren løkka skrev tilbake på topicen i Catenda (W-1b.2,
-#819), én rad per utfall. Utfallet `sak_opprettet` gir en kommentar med lenke og
-saksnummer (KT-U6), `topic_fra_bh` (KT-U7) og `sakstype_ikke_stoettet`
+#819), én rad per utfall. Utfallet `sak_opprettet` gir en kommentar med lenke til
+saken (KT-U12), `topic_fra_bh` (KT-U7) og `sakstype_ikke_stoettet`
 (arbeidsvalget under OV-U1 i #819) og `tittel_kan_ikke_vises` (arbeidsvalgene 22.10
 i #1138) en kommentar om hvorfor ingen sak er opprettet.
 Kommentarene på topicen leses først, og står teksten der alt, kvitteres den, så
@@ -947,6 +947,46 @@ personopplysninger = "Nei."
 skrivere = ["database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.kvitter_kommentar`, kalt fra `server/jobber.ts`)"]
 funn = []
 belegg = "L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`."
+
+[[tabell]]
+navn = "koe.brevkommentar_forsoek"
+lagring = "SQL Server"
+type = ["teknisk"]
+status = "i bruk"
+beskrivelse = """
+Forsøkene uten utfall på kommentaren på sakens topic for et brev (#1444, #1175). Et
+forsøk lagres når Catenda eller basen ikke svarte. Brevet venter da før neste forsøk,
+lenger for hvert forsøk (30 s, dobbelt for hvert, høyst en time), og
+`koe_api.neste_brevkommentar` hopper over det så lenge. Kjøretiden har ingen rett på
+tabellen og skriver med `koe_api.registrer_brevkommentar_forsoek`. Raden kan ikke endres
+eller slettes."""
+lagres_fra = "`koe_api.registrer_brevkommentar_forsoek`, kalt av `skrivEnBrevkommentar` i `server/jobber.ts`."
+fra_catenda = "Delvis. `melding` kan være feilmeldingen fra Catenda."
+kan_gjenoppbygges = "nei"
+personopplysninger = "Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata."
+skrivere = ["database/migrasjoner/20261217100000_brevkommentar.sql (`koe_api.registrer_brevkommentar_forsoek`, kalt fra `server/jobber.ts`)"]
+funn = []
+belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`."
+
+[[tabell]]
+navn = "koe.brevkommentar"
+lagring = "SQL Server"
+type = ["teknisk"]
+status = "i bruk"
+beskrivelse = """
+Kvitteringen for kommentaren løkka skrev på sakens topic i Catenda for et brev (#1444,
+#1175), én rad per leveringsoppdrag. Kommentaren skrives når leveringen er utført, eller
+når brevet ikke har noe å levere, og saken har en topic. Brev skrevet før migrasjonen ble
+anvendt, får ingen. Kommentarene på topicen leses først, og står teksten der alt,
+kvitteres den, så samme tekst skrives én gang. Kjøretiden har ingen rett på tabellen og
+skriver med `koe_api.kvitter_brevkommentar`. Raden kan ikke endres eller slettes."""
+lagres_fra = "`koe_api.kvitter_brevkommentar`, kalt av `skrivEnBrevkommentar` i `server/jobber.ts` etter at kommentaren er funnet eller skrevet i Catenda."
+fra_catenda = "Ja, ID-en til kommentaren er Catendas."
+kan_gjenoppbygges = "nei"
+personopplysninger = "Nei."
+skrivere = ["database/migrasjoner/20261217100000_brevkommentar.sql (`koe_api.kvitter_brevkommentar`, kalt fra `server/jobber.ts`)"]
+funn = []
+belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`."
 
 [[tabell]]
 navn = "koe.prosjekt_med_saker"

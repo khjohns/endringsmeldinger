@@ -145,14 +145,18 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     // ikke i hodet (system.md, `Panelramme`, #2945).
     const overskrift = screen.getByRole('heading', {
       level: 2,
-      name: 'Svar på forholdet i sak KOE-17',
+      name: 'Svar på forholdet',
     });
     const hode = within(overskrift.closest('header')!);
     expect(hode.queryByText('Utkast · ikke sendt')).toBeNull();
     expect(screen.getAllByText('Utkast · ikke sendt')).toHaveLength(1);
-    expect(hode.getByText('Brev 2 til totalentreprenøren')).toBeInTheDocument();
-    expect(hode.getByText('Vår ref. K201-KOE-017-02')).toBeInTheDocument();
-    expect(hode.getByText('Datoen settes ved sending')).toBeInTheDocument();
+    // #3020: nummeret over tittelen, mottakeren bare for skjermleseren, og referansen og datoen
+    // står i brevkontrollen.
+    expect(hode.getByText('Brev 2')).toBeInTheDocument();
+    expect(overskrift.closest('header')).toHaveTextContent(/Brev 2 til totalentreprenøren/);
+    expect(overskrift.closest('header')).not.toHaveTextContent(
+      /Vår ref\.|Datoen settes ved sending/
+    );
     const varselet = screen.getByRole('heading', { name: /Varselet etter punkt\u00a032\.2/ });
     const varselpunktet = within(varselet.closest('section')!);
     const forholdet = screen.getByRole('heading', { name: 'Forholdet' });
@@ -168,7 +172,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.queryByRole('textbox')).toBeNull();
     await radio('Enig. Svaret er en endringsordre');
-    expect(overskrift).toHaveTextContent(/^Svar på forholdet i sak KOE-17$/);
+    expect(overskrift).toHaveTextContent(/^Svar på forholdet$/);
     expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.getByRole('textbox', { name: /Forholdet/ })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
