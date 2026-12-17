@@ -236,13 +236,7 @@ async function catendaLenke(
 }
 
 /** Sakens kode til kjernen, som setter den i tittelen (LV-U27, LV-U44). */
-const tilKjernen = ({
-  kode,
-  loepenummer,
-}: Pick<Sakskode, 'kode' | 'loepenummer'>): Kjernesakskode => ({
-  kode,
-  loepenummer,
-});
+const tilKjernen = ({ kode, loepenummer }: Sakskode): Kjernesakskode => ({ kode, loepenummer });
 
 const KOMMANDOKROPP = new Set(['expected_version', 'kommando', 'kommando_id']);
 const OPPRETTELSESKROPP = new Set(['kommando', 'kommando_id']);
@@ -691,19 +685,9 @@ async function utstedEndringsordren(
             brevhode,
             kontraktsfrister: [],
           },
-          new Map(
-            [...omfattet].map(([sak, o]) => [
-              sak,
-              { journal: o.journal, sakskode: o.sakskode && tilKjernen(o.sakskode) },
-            ])
-          ),
+          omfattet,
           avh.kjerne,
-          {
-            inngaarI: (eo) => {
-              const kode = inngaarI.get(eo);
-              return kode ? tilKjernen(kode) : null;
-            },
-          }
+          { inngaarI: (eo) => inngaarI.get(eo) ?? null }
         );
         if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
         const { opprettet, brev } = vurdert;

@@ -26,6 +26,7 @@ import type { Registrertfrist } from '../kjerne/spor/frist/format.ts';
 import { lesKontraktsfrister } from './kontraktsfrister.ts';
 import type { Vedleggsoppslag } from '../kjerne/kommandoer/skriving.ts';
 import { henvisningsrad } from '../kjerne/kommandoer/henvisning.ts';
+import type { LestKoeSak } from '../kjerne/kommandoer/endringsordre.ts';
 import { KJERNE } from '../kjerne/versjon.ts';
 import { utledJournal } from '../kjerne/sakstyper/register.ts';
 import {
@@ -33,6 +34,7 @@ import {
   KRAV_OM_ENDRINGSORDRE,
   type Journalrad,
   type Relasjonsart,
+  type Sakskode as Kjernesakskode,
   type Sakstype,
   type Vedlegg,
 } from '../kjerne/typer.ts';
@@ -641,16 +643,7 @@ export async function skrivHendelse<A>(
         utfall = neste({ tidspunkt: tid, journal: [...skrevet], sakskode: kode });
       }
     });
-  try {
-    try {
-      return await forsoek();
-    } catch (feil) {
-      if (feilnummer(feil) !== FOR_GAMMELT) throw feil;
-      return await forsoek();
-    }
-  } catch (feil) {
-    throw oversett(feil, forventet);
-  }
+  return medNyttForsoek(forsoek, forventet);
 }
 
 /** En rad kjernen har godtatt, med oppdraget når målet er lest. */
@@ -738,23 +731,7 @@ export async function opprettSakMedPaaberopelse<A>(
         kontrollerRad(opprettet, null, kontekst, sakId, 0, tidspunkt);
         if (opprettet.event_type !== 'sak_opprettet')
           throw new Error('Den første raden er ikke sak_opprettet.');
-        await foresp()
-          .input('format', sql.Int, opprettet.format)
-          .input('data', sql.NVarChar(sql.MAX), JSON.stringify(opprettet.data))
-          .input('kommando_id', sql.NVarChar(4000), kommando.id)
-          .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
-          .input('catenda_board_id', sql.NVarChar(100), null)
-          .input('catenda_topic_id', sql.NVarChar(100), null)
-          .input('catenda_topic_nummer', sql.Int, null)
-          .input(
-            'kontraktsteam',
-            sql.NVarChar(sql.MAX),
-            kontraktsteamSomJson(kontekst.kontraktsteam)
-          )
-          .output('sak_id', sql.NVarChar(36), sakId)
-          .output('event_id', sql.NVarChar(36), opprettet.event_id)
-          .output('tidsstempel', sql.DateTime2(3))
-          .execute('koe_api.opprett_sak');
+        await skrivSakOpprettet(foresp, kontekst, sakId, kommando, opprettet);
         if (vedleggider.length)
           await foresp()
             .input('sak_id', sql.NVarChar(36), sakId)
@@ -783,6 +760,34 @@ export async function opprettSakMedPaaberopelse<A>(
         return { skriv: true, rad };
       }
     );
+  return medNyttForsoek(forsoek, null);
+}
+
+/** `sak_opprettet` i en sak uten topic, med ID-en fra klienten (`koe_api.opprett_sak`). */
+async function skrivSakOpprettet(
+  foresp: Foresp,
+  kontekst: Opprettelseskontekst,
+  sakId: string,
+  kommando: Kommando,
+  opprettet: Journalrad
+): Promise<void> {
+  await foresp()
+    .input('format', sql.Int, opprettet.format)
+    .input('data', sql.NVarChar(sql.MAX), JSON.stringify(opprettet.data))
+    .input('kommando_id', sql.NVarChar(4000), kommando.id)
+    .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
+    .input('catenda_board_id', sql.NVarChar(100), null)
+    .input('catenda_topic_id', sql.NVarChar(100), null)
+    .input('catenda_topic_nummer', sql.Int, null)
+    .input('kontraktsteam', sql.NVarChar(sql.MAX), kontraktsteamSomJson(kontekst.kontraktsteam))
+    .output('sak_id', sql.NVarChar(36), sakId)
+    .output('event_id', sql.NVarChar(36), opprettet.event_id)
+    .output('tidsstempel', sql.DateTime2(3))
+    .execute('koe_api.opprett_sak');
+}
+
+/** Ett nytt forsøk når transaksjonen var for gammel, og feilen oversatt (`oversett`). */
+async function medNyttForsoek<T>(forsoek: () => Promise<T>, forventet: number | null): Promise<T> {
   try {
     try {
       return await forsoek();
@@ -791,7 +796,7 @@ export async function opprettSakMedPaaberopelse<A>(
       return await forsoek();
     }
   } catch (feil) {
-    throw oversett(feil, null);
+    throw oversett(feil, forventet);
   }
 }
 
@@ -804,9 +809,9 @@ export interface Utstedelsesgrunnlag extends Brevgrunnlag {
    * Journalen og den tildelte koden til hver KOE-sak endringsordren omfatter, lest etter at sakene
    * er låst. Koden er `null` når saken ikke har fått en (LV-U47).
    */
-  omfattet: ReadonlyMap<string, { journal: Journalrad[]; sakskode: TildeltSakskode | null }>;
+  omfattet: ReadonlyMap<string, LestKoeSak>;
   /** Koden til EO-sakene en av KOE-sakene alt inngår i, til meldingen i avvisningen. */
-  inngaarI: ReadonlyMap<string, TildeltSakskode>;
+  inngaarI: ReadonlyMap<string, Kjernesakskode>;
 }
 
 /**
@@ -857,11 +862,8 @@ export async function utstedEndringsordre<A>(
         }
         // Bare koden saken har fått. `lesSakskode` ville gitt det neste nummeret for en sak uten
         // kode, og låst løpenumrene etter sakene (LV-U47, vranglås mot `skrivHendelse`).
-        const omfattet = new Map<
-          string,
-          { journal: Journalrad[]; sakskode: TildeltSakskode | null }
-        >();
-        const inngaarI = new Map<string, TildeltSakskode>();
+        const omfattet = new Map<string, LestKoeSak>();
+        const inngaarI = new Map<string, Kjernesakskode>();
         for (const [id, journal] of journaler) {
           omfattet.set(id, { journal, sakskode: await lesTildeltSakskode(foresp, id) });
           const eo = utledJournal(journal, KJERNE).inngaarIEndringsordre?.sak;
@@ -884,49 +886,21 @@ export async function utstedEndringsordre<A>(
           henvisninger.some((h) => !journaler.has(h.sakId))
         )
           throw new Error('Henvisningene gjelder ikke de berørte sakene.');
-        await foresp()
-          .input('format', sql.Int, opprettet.format)
-          .input('data', sql.NVarChar(sql.MAX), JSON.stringify(opprettet.data))
-          .input('kommando_id', sql.NVarChar(4000), kommando.id)
-          .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
-          .input('catenda_board_id', sql.NVarChar(100), null)
-          .input('catenda_topic_id', sql.NVarChar(100), null)
-          .input('catenda_topic_nummer', sql.Int, null)
-          .input(
-            'kontraktsteam',
-            sql.NVarChar(sql.MAX),
-            kontraktsteamSomJson(kontekst.kontraktsteam)
-          )
-          .output('sak_id', sql.NVarChar(36), sakId)
-          .output('event_id', sql.NVarChar(36), opprettet.event_id)
-          .output('tidsstempel', sql.DateTime2(3))
-          .execute('koe_api.opprett_sak');
+        await skrivSakOpprettet(foresp, kontekst, sakId, kommando, opprettet);
         const maal = await lesLeveringsmaal(foresp, sakId);
         await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode);
         await skrivHenvisningene(foresp, kontekst, kommando, rad, henvisninger, journaler);
         return { skriv: true, rad };
       }
     );
-  try {
-    try {
-      return await forsoek();
-    } catch (feil) {
-      if (feilnummer(feil) !== FOR_GAMMELT) throw feil;
-      return await forsoek();
-    }
-  } catch (feil) {
-    throw oversett(feil, null);
-  }
+  return medNyttForsoek(forsoek, null);
 }
 
-/** Koden og løpenummeret saken har fått (LV-U44). */
-export type TildeltSakskode = Pick<Sakskode, 'kode' | 'loepenummer'>;
-
 /** Den tildelte koden, uten lås, eller `null` når saken ikke har fått en (LV-U47, #2210). */
-async function lesTildeltSakskode(foresp: Foresp, sakId: string): Promise<TildeltSakskode | null> {
+async function lesTildeltSakskode(foresp: Foresp, sakId: string): Promise<Kjernesakskode | null> {
   const svar = await foresp()
     .input('sak_id', sql.NVarChar(36), sakId)
-    .execute<TildeltSakskode>('koe_api.les_tildelt_sakskode');
+    .execute<Kjernesakskode>('koe_api.les_tildelt_sakskode');
   const [rad] = svar.recordset;
   return rad ? { kode: rad.kode, loepenummer: rad.loepenummer } : null;
 }

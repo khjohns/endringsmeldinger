@@ -6,7 +6,7 @@
  * (`henvisningsrad`). Postene om vederlag og frist kommer i del 2.
  */
 
-import { SAK_OPPRETTET } from '../format/format.ts';
+import { KONSEKVENSER, SAK_OPPRETTET } from '../format/format.ts';
 import { lesJournal } from '../format/leser.ts';
 import {
   erObjekt,
@@ -83,15 +83,7 @@ const SKJEMA = objekt(
     sakstittel: TEKST,
     omfatter: { type: 'array', items: TEKST },
     beskrivelse: TEKST,
-    konsekvenser: objekt(
-      {
-        sha: { type: 'boolean' },
-        kvalitet: { type: 'boolean' },
-        annet: { type: 'boolean' },
-        beskrivelse: TEKST,
-      },
-      ['sha', 'kvalitet', 'annet']
-    ),
+    konsekvenser: KONSEKVENSER,
     ...BREVFELT,
   },
   ['type', 'sakstittel', 'omfatter', 'beskrivelse']
@@ -114,14 +106,18 @@ const regelbrudd = (avvisning: Avvisning): Utstedelsesutfall => ({
  * saken omtalt med kode og tittel. `inngaarI` er koden til EO-saken den alt inngår i.
  */
 function hindrer(
+  id: string,
   journal: Journalrad[],
-  omtalt: string,
+  sakskode: Sakskode | null,
   kjerne: Kjerne,
   inngaarI: (sakId: string) => Sakskode | null
-): { avvisning: Avvisning } | { sak: Omit<OmfattetSak, 'sakskode'> } {
+): { avvisning: Avvisning } | { sak: OmfattetSak } {
   const lest = lesJournal(journal, kjerne.leserformat);
   const u = utled(lest, kjerne.regler);
   const sak = lest.find((h) => h.art === 'sak');
+  const omtalt = sakskode
+    ? `Sak ${sakensKode(sakskode)}`
+    : `Saken «${sak?.art === 'sak' ? sak.tittel : id}»`;
   if (!u.forstaatt)
     return {
       avvisning: avvis(
@@ -179,6 +175,7 @@ function hindrer(
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
   return {
     sak: {
+      sakskode,
       tittel: sak.tittel,
       paaberopelsen: dokumentene.find((d) => d.id === krav.dokument) as Dokument,
       dokumentene,
@@ -228,13 +225,9 @@ export function utstedelse(
   for (const id of k.omfatter) {
     const lest = omfattet.get(id);
     if (!lest) throw new Error(`Serveren har ikke lest saken ${id} endringsordren omfatter.`);
-    const sak = lesJournal(lest.journal, kjerne.leserformat).find((h) => h.art === 'sak');
-    const omtalt = lest.sakskode
-      ? `Sak ${sakensKode(lest.sakskode)}`
-      : `Saken «${sak?.art === 'sak' ? sak.tittel : id}»`;
-    const funnet = hindrer(lest.journal, omtalt, kjerne, inngaarI);
+    const funnet = hindrer(id, lest.journal, lest.sakskode, kjerne, inngaarI);
     if ('avvisning' in funnet) return regelbrudd(funnet.avvisning);
-    sakene.push({ ...funnet.sak, sakskode: lest.sakskode });
+    sakene.push(funnet.sak);
   }
 
   const tidspunkt = kontekst.tidspunkt();
