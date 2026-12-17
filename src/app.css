@@ -75,7 +75,7 @@
   --koe-vekt: var(--brand);
   --koe-vekt-dim: var(--brand-hover);
   --koe-vekt-bg: var(--brand-bg);
-  --koe-vekt-bg-strong: color-mix(in srgb, var(--brand) 12%, transparent);
+  --koe-vekt-bg-strong: var(--surface-selected);
 
   --koe-score-high: var(--enighetsmerke);
   --koe-score-high-bg: var(--success-bg);
