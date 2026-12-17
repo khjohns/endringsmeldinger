@@ -89,6 +89,8 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
       name: /^Har du allerede svart utenfor løsningen på påberopelsen i brev 1 av/,
     });
     expect(spoersmaal).toBeVisible();
+    // To korte svar står som knapperad (#3067).
+    expect(spoersmaal.querySelector('.spor')).not.toBeNull();
     expect(screen.getByRole('radio', { name: 'Nei, ikke på brev 1' })).not.toBeChecked();
     expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).not.toBeChecked();
     await godkjennHele();

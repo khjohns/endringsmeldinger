@@ -40,7 +40,14 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, valgfri, varseletRammer } from './svarskjema';
+  import {
+    manglene,
+    medHenvisningen,
+    stilt,
+    ubesvart,
+    valgfri,
+    varseletRammer,
+  } from './svarskjema';
   import {
     grunntekst,
     HANDLINGENE,
@@ -423,10 +430,8 @@
     <!-- Punktene i brevet, med samme nummer, og blekkstreken ved punktet som venter på svar
        (`system.md`, «Utkastet er brevet mens det skrives»). -->
     {#if varselet.hovedvarseletFoer !== undefined}
-      <Spoersmaal
-        id={`${uid}-sp-hovedvarsel`}
-        tittel={overskrift('34.1.2') ?? VARSELSVARET.punktet('34.1.2')}
-      >
+      {@const h = medHenvisningen(overskrift('34.1.2') ?? VARSELSVARET.punktet('34.1.2'))}
+      <Spoersmaal id={`${uid}-sp-hovedvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
         <Varselstandpunkt
           varselId={`${uid}-hovedvarsel`}
           justeringId={`${uid}-hovedvarsel-justering`}
@@ -450,10 +455,12 @@
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
+    {@const h = medHenvisningen(overskrift(hjemmel) ?? varselpunktet)}
     <Spoersmaal
       id={`${uid}-sp-varselet`}
       aktiv={hjemmel !== '34.3.3' && varselUbesvart}
-      tittel={overskrift(hjemmel) ?? varselpunktet}
+      tittel={h.tittel}
+      hjemmel={h.hjemmel}
     >
       {#if varselet.arbeid}<p class="dempet">
           {VARSELSVARET.arbeidet(hjemmel, varselet.arbeid)}
@@ -461,10 +468,12 @@
       {@render standpunktet('varselet')}
     </Spoersmaal>
     {#if hjemmel === '34.3.3'}
+      {@const h = medHenvisningen(overskrift('justering') ?? VARSELSVARET.justeringen)}
       <Spoersmaal
         id={`${uid}-sp-justeringen`}
         aktiv={justeringUbesvart}
-        tittel={overskrift('justering') ?? VARSELSVARET.justeringen}
+        tittel={h.tittel}
+        hjemmel={h.hjemmel}
       >
         {@render standpunktet('justeringen')}
       </Spoersmaal>

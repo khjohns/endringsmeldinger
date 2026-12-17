@@ -36,6 +36,7 @@
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
+    medHenvisningen,
     stilt,
     ubesvart,
     valgfri,
@@ -428,11 +429,8 @@
           VARSELSVARET.justeringen
         )}{/snippet}
       <!-- U-8 i BF-37: én rad per varsel, med nummeret i brevet og arbeidet under navnet. -->
-      <Spoersmaal
-        id={`${id}-sp`}
-        aktiv={!besvart(v)}
-        tittel={`${v.nr}. ${VARSELSVARET.punktet(v.hjemmel)}`}
-      >
+      {@const h = medHenvisningen(`${v.nr}. ${VARSELSVARET.punktet(v.hjemmel)}`)}
+      <Spoersmaal id={`${id}-sp`} aktiv={!besvart(v)} tittel={h.tittel} hjemmel={h.hjemmel}>
         {#if v.arbeid}<p class="dempet">{VARSELSVARET.arbeidet(v.hjemmel, v.arbeid)}</p>{/if}
         <Varseldatoer {u} gjelder={v.id} />
         {#if v.hovedvarseletFoer !== undefined}

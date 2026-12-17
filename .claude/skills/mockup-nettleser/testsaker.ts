@@ -2402,6 +2402,126 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilde('henvisning-sendt');
     },
   },
+  'brevskjemaene-3067': {
+    tittel: 'Omlegging av overvann ved port 2',
+    formaal:
+      '#3067: skjemaene med knapperad, datorader, dempet henvisning og gjelderlinje, åpnet uten å sendes. Påberopelsen er ikke besvart, byggherren har bedt om dagene, og varslene lagt til har rettede datoer.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren påla omlegging av overvannsledningen ved port 2.',
+      },
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+      { handling: 'foresporsel', navn: 'F-f1' },
+      { handling: 'krav', spor: 'frist', dager: 10, navn: 'K-f1' },
+      { handling: 'krav', spor: 'vederlag', belop: 120000, navn: 'K-v1' },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Graving for ny overvannsledning',
+        sendt: '2026-09-16',
+        navn: 'V-a',
+      },
+      { handling: 'retting', gjelder: 'V-a#varsel', dato: '2026-09-14' },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        varsler: [
+          { hjemmel: '34.4', arbeid: 'Fjerning av gammel kum' },
+          { hjemmel: '34.3.3', arbeid: 'Økte mengder pukk i grøften' },
+        ],
+        sendt: '2026-09-17',
+        navn: 'V-b',
+      },
+      { handling: 'retting', gjelder: 'V-b#varsel1', dato: '2026-09-15' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const feil: string[] = [];
+      const skjema = async (navn: string, aapne: () => Promise<unknown>) => {
+        try {
+          await aapne();
+        } catch (e) {
+          feil.push(`${navn}: ${(e as Error).message.split('\n')[0]}`);
+        }
+      };
+      /** Det skjermbildet skal vise, rullet inn ved 1440 og 390 px, og hele siden ved 1440. */
+      const bilde = async (side: Side, navn: string, vis: () => unknown) => {
+        for (const [bredde, hoeyde] of [
+          [1440, 900],
+          [390, 844],
+        ]) {
+          await side.setViewportSize({ width: bredde, height: hoeyde });
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await (vis() as any).first().evaluate((e: any) => e.scrollIntoView({ block: 'center' }));
+          await side.screenshot({ path: `${ut}/${navn}-${bredde}.png` });
+        }
+        await side.setViewportSize({ width: 1440, height: 900 });
+        await side.screenshot({ path: `${ut}/${navn}-hele.png`, fullPage: true });
+      };
+      const til = async (side: Side, spor: string) => {
+        await side.goto(`${saksrute.split('?')[0]}?spor=${spor}`);
+        await side.getByRole('heading', { level: 1 }).waitFor({ timeout: 30_000 });
+      };
+
+      await skjema('forholdssvar', async () => {
+        await til(bh, 'forhold');
+        await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
+        const sp = () => bh.getByText('Gjør du gjeldende at varselet kom for sent?');
+        await sp().first().waitFor({ timeout: 30_000 });
+        await bilde(bh, 'forholdssvar', sp);
+      });
+      await skjema('vederlagssvar-utenfor', async () => {
+        await til(bh, 'vederlag');
+        await bh.getByRole('button', { name: 'Svar på kravet' }).first().click({ timeout: 30_000 });
+        const sp = () => bh.getByText(/^Har du allerede svart utenfor løsningen/);
+        await sp().first().waitFor({ timeout: 30_000 });
+        await bilde(bh, 'vederlagssvar-utenfor', sp);
+      });
+      await skjema('fristsvar-foresporsel', async () => {
+        await til(bh, 'frist');
+        await bh.getByRole('button', { name: 'Svar på kravet' }).first().click({ timeout: 30_000 });
+        const sp = () => bh.getByText('Kom svaret på forespørselen om dagene i tide?');
+        await sp().first().waitFor({ timeout: 30_000 });
+        await bilde(bh, 'fristsvar-foresporsel', sp);
+        await bilde(bh, 'fristsvar-utenfor', () => bh.getByText(/^Har du allerede svart utenfor løsningen/));
+      });
+      await skjema('varselsvar', async () => {
+        await til(bh, 'vederlag');
+        await bh.getByRole('button', { name: /^Svar på varselet om regningsarbeid/ }).first().click({ timeout: 30_000 });
+        const rad = () => bh.getByText(/rettet i brev/);
+        await rad().first().waitFor({ timeout: 30_000 });
+        await bilde(bh, 'varselsvar', rad);
+      });
+      await skjema('varselbrevsvar', async () => {
+        await til(bh, 'vederlag');
+        await bh.getByRole('button', { name: 'Svar på varslene', exact: true }).first().click({ timeout: 30_000 });
+        const rad = () => bh.getByText(/rettet i brev/);
+        await rad().first().waitFor({ timeout: 30_000 });
+        await bilde(bh, 'varselbrevsvar', rad);
+      });
+      await skjema('vederlagsvarsel', async () => {
+        await til(te, 'vederlag');
+        await te.getByRole('button', { name: /^Send varsel/ }).first().click({ timeout: 30_000 });
+        const linja = () => te.locator('.gjelder');
+        await linja().first().waitFor({ timeout: 30_000 });
+        await bilde(te, 'vederlagsvarsel', linja);
+      });
+      await skjema('innlegg-te', async () => {
+        await til(te, 'vederlag');
+        await te.getByRole('button', { name: 'Send innlegg' }).first().click({ timeout: 30_000 });
+        const linja = () => te.locator('.gjelder');
+        await linja().first().waitFor({ timeout: 30_000 });
+        await bilde(te, 'innlegg-te', linja);
+      });
+      if (feil.length) throw new Error(`Skjemaene som ikke åpnet:\n${feil.join('\n')}`);
+    },
+  },
 };
 /** BH åpner «Send nytt svar», endrer svaret med `endre`, ser brevkontrollen og sender svaret. */
 async function nyttSvar(

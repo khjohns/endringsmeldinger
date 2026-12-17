@@ -853,9 +853,10 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     expect(
       screen.getByRole('heading', { name: /^Svar på varsel om fristforlengelse/ })
     ).toBeInTheDocument();
+    // Henvisningen står dempet ved overskriften, ikke i parentes i den (#3067).
     expect(
-      screen.getAllByText(/Varselet om fristforlengelse \(punkt\s33\.4\)/).length
-    ).toBeGreaterThan(0);
+      screen.getByRole('region', { name: /^Varselet om fristforlengelse pkt\.\s33\.4$/ })
+    ).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: 'Godtar justeringen' })).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(0);

@@ -9,6 +9,7 @@
   import { DOKUMENTTYPER } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Datofelt from './Datofelt.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Valg from './Valg.svelte';
   import { brevene, type Brevet } from './lesing';
@@ -62,14 +63,13 @@
   <p class="ikke-besvart" id={`${uid}-ikke-besvart`}>
     {gjeldende ? SVARET_UTENFOR.ikkeBesvart(gjeldende) : SVARET_UTENFOR.ikkeBesvartUten}
   </p>
-  <Valg
+  <Knapperad
     navn={id.svart}
     spoersmaal={gjeldende ? SVARET_UTENFOR.spoersmaal(gjeldende) : SVARET_UTENFOR.spoersmaalUten}
     hjelp={gjeldende && eldre ? SVARET_UTENFOR.hjelpEldre(gjeldende, eldre) : SVARET_UTENFOR.hjelp}
     valg={svarvalg}
     bind:verdi={svaret.svart}
     feil={feil(id.svart)}
-    stablet
   />
   {#if svaret.svart}
     <div class="dokumentet">
