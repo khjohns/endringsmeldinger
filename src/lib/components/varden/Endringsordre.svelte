@@ -8,14 +8,8 @@
 <script lang="ts">
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import { endringsordreMotNySak, endringsordrensHode } from '#lib/kjernesak/endringsordre.ts';
-  import {
-    erKvittertBrevMangler,
-    PROGRAMFEIL,
-    sendeavvisningFra,
-    tekstenKanVaereUtdatert,
-    type Sendeavvisning,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { sendForsoek } from '#lib/kjernesak/forsoek.ts';
+  import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { Nysaksending } from './nysaksending.svelte';
   import { tick, untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
@@ -33,7 +27,7 @@
   import Valg from './Valg.svelte';
   import { fokuser } from './mangler';
   import { SMAL, medietreff } from './medie.svelte';
-  import type { Brevsending, Kontrollbrev } from './nysak';
+  import type { Kontrollbrev } from './nysak';
   import {
     kommandoen,
     konsekvenstekst,
@@ -194,80 +188,27 @@
     await fokuser(() => oppsummering);
   }
 
-  let sender = $state(false);
-  let sendefeil = $state<string | null>(null);
-  let sendeavvisning = $state<Sendeavvisning | null>(null);
-  let nummerEndret = $state(false);
-  let ventende = $state<Utstedelsesforsoek | null>(null);
-
-  async function sendForsok(forsok: Utstedelsesforsoek): Promise<boolean> {
-    sender = true;
-    sendefeil = null;
-    sendeavvisning = null;
-    nummerEndret = false;
-    try {
-      const utfall = await sendForsoek(forsok, send);
-      if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
-        ventende = null;
-        return true;
-      }
-      ventende = utfall.ventende;
-      const e = utfall.feil;
-      sendeavvisning = sendeavvisningFra(e);
-      sendefeil = e instanceof Error ? e.message : String(e);
-      if (tekstenKanVaereUtdatert(e) && kontroll) {
-        // Byggherren ser brevet med det nye nummeret og kontrollerer det på nytt (LV-U46).
-        const foer = kontroll.merking;
-        const lest = kontrollbrev(await brevet());
-        if (lest && detSomKontrolleres(lest) !== detSomKontrolleres(kontroll)) {
-          kontroll = { ...kontroll, ...lest };
-          nummerEndret = lest.merking !== foer;
-        }
-      }
-      return false;
-    } finally {
-      sender = false;
-    }
+  /** Brevet med nummeret EO-saken får nå. Byggherren kontrollerer det på nytt når det er endret (LV-U46). */
+  async function nyttBrev(): Promise<boolean> {
+    if (!kontroll) return false;
+    const foer = kontroll.merking;
+    const lest = kontrollbrev(await brevet());
+    if (!lest || detSomKontrolleres(lest) === detSomKontrolleres(kontroll)) return false;
+    kontroll = { ...kontroll, ...lest };
+    return lest.merking !== foer;
   }
 
-  const sending: Brevsending = {
-    part: 'BH',
-    get saksbilde() {
-      return { tittel: u.tittel.trim() };
-    },
-    get sender() {
-      return sender;
-    },
-    get feil() {
-      return sendefeil;
-    },
-    get sendeavvisning() {
-      return sendeavvisning;
-    },
-    get nummerEndret() {
-      return nummerEndret;
-    },
-    get usikkertUtfall() {
-      return ventende !== null;
-    },
-    venterPaa: () => ventende !== null,
-    send(_kommando, brev) {
-      if (!brev) return Promise.resolve(false);
-      return sendForsok({
+  const sendingen = new Nysaksending<Utstedelsesforsoek>((f) => send(f), nyttBrev);
+  const sending = sendingen.brevsending(
+    'BH',
+    () => u.tittel.trim(),
+    (brev) =>
+      sendingen.forsoek({
         sakId,
         kommando: { ...kommandoen(u, sakene), ...brev },
         versjoner: versjonene(sakene),
-      });
-    },
-    async provIgjen() {
-      return ventende && !sender ? sendForsok($state.snapshot(ventende)) : false;
-    },
-    fjernFeil() {
-      sendefeil = null;
-      sendeavvisning = null;
-      nummerEndret = false;
-    },
-  };
+      })
+  );
 
   // U-28 i BF-06: bare sakene som lukkes, står i den røde flaten (EO-U39 punkt 8 og 12).
   const virkninger = $derived(
