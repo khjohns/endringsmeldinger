@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -86,6 +86,14 @@ describe('Varden med brukerforløpet BF-01', () => {
     );
     expect(screen.getByRole('button', { name: 'Lukk brevet' })).toBeInTheDocument();
     expect(omslaget()).toBeInTheDocument();
+    // #3020 punkt 9, WCAG 2.4.3: «Lukk brevet» forsvinner med brevet, og fokus går tilbake til
+    // brevnummeret som åpnet det.
+    const brevnummeret = within(document.querySelector('.gjelder') as HTMLElement).getByRole(
+      'button'
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Lukk brevet' }));
+    await waitFor(() => expect(brevnummeret).toHaveFocus());
+    await fireEvent.click(brevnummeret);
     expect(skallet()).not.toHaveClass('innfelt');
     // Sporene står ett sted om gangen, i panelet (system.md, «Panelet står fra 1900 px»).
     expect(

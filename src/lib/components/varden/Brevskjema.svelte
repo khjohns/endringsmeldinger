@@ -14,7 +14,7 @@
   import type { Korrespondansevalg } from './korrespondansen';
   import { sendtBrevhode, type Brevet } from './lesing';
   import { faarPlass } from './fastlinje.svelte';
-  import type { Mangel } from './mangler';
+  import { fokuser, type Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';
   import { brevetVedSiden } from './medie.svelte';
   import { utkastetsHode } from './utkastetsHode';
@@ -103,6 +103,12 @@
   const hode = $derived(utkastetsHode(u, tittel));
   const lesebrev = $derived(oppfolging?.brev ?? null);
   const leseId = `${uid}-lesebrev`;
+  const lenkeId = `${uid}-brevlenke`;
+  // Knappen forsvinner med brevet, så fokus går tilbake til brevnummeret som åpnet det (WCAG 2.4.3).
+  function lukkBrevet() {
+    leser = false;
+    void fokuser(() => document.getElementById(lenkeId));
+  }
   let leser = $state(false);
   const side = brevetVedSiden(
     () => leser && lesebrev !== null,
@@ -130,7 +136,7 @@
 {/snippet}
 
 {#snippet lukk()}
-  <Knapp variant="lenke" kompakt onclick={() => (leser = false)}>{SKJEMA.lukkBrevet}</Knapp>
+  <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
 {/snippet}
 
 {#snippet gjelder()}
@@ -139,6 +145,7 @@
       variant="lenke"
       kompakt
       iFlukt
+      id={lenkeId}
       onclick={() => (leser = !leser)}
       aria-expanded={leser}
       aria-controls={leser ? leseId : undefined}>{l.lenke}</Knapp
