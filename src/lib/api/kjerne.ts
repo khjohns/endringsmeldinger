@@ -176,7 +176,7 @@ const kontraktsfristerI = (prosjektId: string): Promise<Fristtabellsvar | null> 
     headers: prosjekthode(prosjektId),
   }).catch(() => null);
 
-/** Merkingen for en ny sak: det neste nummeret for koden (LV-U46). Bare TE. */
+/** Merkingen for en ny sak: det neste nummeret for koden, KOE for TE og EO for BH (LV-U46). */
 export const hentSaksmerkingForNySak = (prosjektId: string) =>
   apiFetch<Sakskodesvar>('/api/kjerne/sakskode', { headers: prosjekthode(prosjektId) }).then(
     somMerking
@@ -282,6 +282,29 @@ export const nySakKropp = (nySak: NySakTilServeren, kommandoId: string) => ({
   ...('brev' in nySak ? nySak.brev : { brevtekst: nySak.tekst }),
   ...(nySak.varsel ? { varsel: nySak.varsel } : {}),
 });
+
+/**
+ * Byggherren utsteder endringsordren i en ny EO-sak (`POST /api/kjerne/endringsordrer`, #2999).
+ * `kommando` er kjernens `utstede_endringsordre` med brevet byggherren så (MM-U58), og
+ * `versjoner` versjonen skjemaet leste av hver KOE-sak, så en sak endret etterpå avvises (EO-U25).
+ */
+export const utstedEndringsordre =
+  (prosjektId: string, kommandoId: string) =>
+  (eo: {
+    sakId: string;
+    kommando: object;
+    versjoner: readonly { sak_id: string; versjon: number }[];
+  }): Promise<{ sakId: string }> =>
+    apiFetch<{ sak_id: string; event_id: string }>('/api/kjerne/endringsordrer', {
+      method: 'POST',
+      headers: prosjekthode(prosjektId),
+      body: JSON.stringify({
+        kommando_id: kommandoId,
+        ny_sak_id: eo.sakId,
+        kommando: eo.kommando,
+        versjoner: eo.versjoner,
+      }),
+    }).then((s) => ({ sakId: s.sak_id }));
 
 /** Kommandoen sendes med versjonen skjemaet så. Aktøren og tidspunktet settes av serveren. */
 export const sendKommando = (

@@ -11,7 +11,8 @@ import {
 } from '#kjerne/format/koder.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
-import { KRAV_OM_ENDRINGSORDRE } from '#kjerne/typer.ts';
+import { KRAV_OM_ENDRINGSORDRE, type Sakskode } from '#kjerne/typer.ts';
+import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import { beloep, NULL_OERE, tilTall } from '#kjerne/regler/beloep.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';
@@ -28,8 +29,36 @@ const SAKSTYPE: Record<string, Fane> = { [KRAV_OM_ENDRINGSORDRE]: 'koe', endring
 
 export const fanen = (linje: Sakslinje): Fane | null => SAKSTYPE[linje.sakstype] ?? null;
 
+/** Sakens kode fra linja, eller `null` før sakens første brev fra løsningen (LV-U47). */
+export const sakskodeI = (linje: Pick<Sakslinje, 'kode' | 'loepenummer'>): Sakskode | null =>
+  linje.kode !== null && linje.loepenummer !== null
+    ? { kode: linje.kode, loepenummer: linje.loepenummer }
+    : null;
+
 /** Dokumentkoden til endringsordren som omfatter saken, etter KOE-sakens ID (EO-U13, EO-U14). */
 export type Endringsordrer = Record<string, string>;
+
+/**
+ * Koden til EO-saken hver KOE-sak inngår i, slått opp i EO-linja i samme liste. Linja fra serveren
+ * har EO-sakens ID (`inngaar_i_endringsordre`). En EO-sak lista ikke har, eller som ikke har kode
+ * ennå, gir ikke noe merke.
+ */
+export function endringsordrerI(
+  saker: readonly (Sakslinje & { inngaar_i_endringsordre: string | null })[]
+): Endringsordrer {
+  const koder = new Map(
+    saker.flatMap((s) => {
+      const kode = sakskodeI(s);
+      return kode?.kode === 'eo' ? [[s.sak_id, sakensKode(kode)] as const] : [];
+    })
+  );
+  return Object.fromEntries(
+    saker.flatMap((s) => {
+      const kode = s.inngaar_i_endringsordre && koder.get(s.inngaar_i_endringsordre);
+      return kode ? [[s.sak_id, kode]] : [];
+    })
+  );
+}
 
 /** Merket under tittelen når TE har avsluttet saken. */
 export function saksmerke(linje: Sakslinje): string | null {
@@ -178,9 +207,16 @@ export function iUtvalg(linje: Sakslinje, utvalg: Utvalg, eo: Endringsordrer): b
   return true;
 }
 
-/** Søket leser tittelen, forholdet og koden for endringsordren. */
+/** Søket leser tittelen, forholdet og koden for endringsordren, også EO-sakens egen kode. */
 export function treff(linje: Sakslinje, soek: string, eo: Endringsordrer): boolean {
-  return soekeTreff(soek, [linje.sakstittel, forholdet(linje), eo[linje.sak_id]]);
+  // EO-saken finnes også på sin egen kode, som raden i EO-fanen viser (#3000).
+  const egen = linje.kode === 'eo' ? sakskodeI(linje) : null;
+  return soekeTreff(soek, [
+    linje.sakstittel,
+    forholdet(linje),
+    eo[linje.sak_id],
+    egen && sakensKode(egen),
+  ]);
 }
 
 /** Søket i TEs utkast leser tittelen og forholdet, som for en sak (#1508). */

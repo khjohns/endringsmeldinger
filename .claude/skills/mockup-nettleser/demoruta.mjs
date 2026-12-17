@@ -138,7 +138,7 @@ try {
   await demopanel(true);
   await knapp('Start på nytt').click();
   await demopanel(false);
-  await knapp('Avbryt').click();
+  await knapp('Forkast utkast').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Forkast utkast', exact: true }).click();
   await page.getByText('Brevet er ikke sendt, og ingen sak er opprettet.').waitFor();
   await steg('avbrutt', true);

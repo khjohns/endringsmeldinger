@@ -4,6 +4,7 @@
   import { createCaseListQuery } from '#lib/queries/caseList.ts';
   import Saksliste from '#lib/components/varden/Saksliste.svelte';
   import { lesUtkast } from '#lib/components/varden/utkastet.ts';
+  import { endringsordrerI } from '#lib/components/varden/saksliste.ts';
   import { projectToMeta } from '#lib/constants/projectMeta.ts';
   import { projectStore } from '#lib/stores/project.svelte.ts';
 
@@ -28,7 +29,9 @@
   prosjektNavn={projectMeta.name}
   sakslenke={(sakId) => resolve('/[prosjektId]/[sakId]', { prosjektId, sakId })}
   nyttKrav={resolve('/[prosjektId]/ny', { prosjektId })}
+  nyEndringsordre={resolve('/[prosjektId]/endringsordre', { prosjektId })}
   prosjekter={page.data.flereProsjekter ? resolve('/') : null}
   bruker={page.data.user}
   utkast={utkast?.utfylling ?? null}
+  endringsordrer={endringsordrerI(query.data?.saker ?? [])}
 />

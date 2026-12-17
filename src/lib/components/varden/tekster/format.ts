@@ -1,4 +1,7 @@
-import { liste } from '#kjerne/frosset/brevdeler.ts';
+import { liste, opplistet } from '#kjerne/frosset/brevdeler.ts';
+
+/** Leddene med «og» før det siste, med kjernens ordlyd: «KOE-17, KOE-18 og KOE-21». */
+export const oppramset = (ledd: string[]): string => opplistet(ledd) ?? '';
 import { medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
 
 /**

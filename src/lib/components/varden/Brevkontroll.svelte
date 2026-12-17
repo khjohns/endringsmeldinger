@@ -99,6 +99,7 @@
     innleggene = null,
     kanIkkeGjoeresOm = false,
     sendTekst,
+    bekreftelse = BREVKONTROLL.kontrollert,
     tilbakeTil,
     visTilbake = true,
     gjenopptar = false,
@@ -125,6 +126,8 @@
      */
     kanIkkeGjoeresOm?: boolean;
     sendTekst: string;
+    /** Det avsenderen bekrefter før sending, som brevet og sakene som lukkes (U-29 i BF-06). */
+    bekreftelse?: string;
     tilbakeTil: string;
     visTilbake?: boolean;
     gjenopptar?: boolean;
@@ -317,7 +320,7 @@
             : undefined}
           aria-invalid={manglerKontroll && !kontrollert ? 'true' : undefined}
         />
-        <span>{BREVKONTROLL.kontrollert}</span>
+        <span>{bekreftelse}</span>
       </label>
       {#if manglerKontroll && !kontrollert}<p id={`${uid}-hvorfor-ikke-send`} class="feilmelding">
           {BREVKONTROLL.hvorforIkke}

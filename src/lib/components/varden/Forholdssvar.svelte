@@ -6,12 +6,7 @@
   og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import {
-    DATOEN_GJELDER,
-    innholdIForholdet,
-    kategori,
-    oppgittDato,
-  } from '#kjerne/spor/forhold/format.ts';
+  import { innholdIForholdet, kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
@@ -35,10 +30,11 @@
   import { somNyttSvar } from './kommandoer';
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
-  import Datoer from './Datoer.svelte';
+  import Datorader, { type Datorad } from './Datorader.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
+  import Kortsvar from './Kortsvar.svelte';
   import Sitat from './Sitat.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
@@ -61,12 +57,13 @@
     kravbrevetI,
     kravetSendt,
     manglene,
+    medHenvisningen,
     rettedeDatoer,
     stilt,
     ugyldig,
     utenforBrevet,
   } from './svarskjema';
-  import { brevref, dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, RETTING, SKJEMA } from './tekster';
+  import { brevref, dato, FORHOLDSSVAR, kalenderdager, LEGG_TIL, OPPGITT, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -117,7 +114,8 @@
   const kravbrevet = $derived(
     brevene(u).find((b) => b.id === krav.dokument) ?? kravbrevetI(u, 'forhold')
   );
-  const datoene = $derived.by(() => {
+  const R = SKJEMA.datorader;
+  const datoene = $derived.by((): Datorad[] => {
     const { hovedkategori, underkategori } = kategori(krav);
     const felt = oppgittDato(hovedkategori, underkategori);
     const oppgitt = felt ? innholdIForholdet(krav).datoer[felt] : null;
@@ -126,27 +124,32 @@
     const sendt = rettetKrav?.dato ?? kravetSendt(kravbrevet);
     return [
       ...(felt && oppgitt
+        ? [{ navn: OPPGITT[felt], verdi: dato(oppgitt), kilde: R.oppgittI(kravbrevet) }]
+        : []),
+      ...(rettetVarsel
+        ? [{ navn: R.varslet, verdi: dato(rettetVarsel.dato), kilde: R.rettetI(rettetVarsel.brev) }]
+        : []),
+      ...(sendt
         ? [
             {
-              tekst: FORHOLDSSVAR.datoOppgitt(
-                DATOEN_GJELDER[felt],
-                dato(oppgitt),
-                brevref(kravbrevet)
-              ),
+              navn: rettetVarsel ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet,
+              verdi: dato(sendt),
+              kilde: rettetKrav ? R.rettetI(rettetKrav.brev) : brevref(kravbrevet),
             },
           ]
         : []),
-      ...(rettetVarsel ? [{ tekst: RETTING.iSvaret(rettetVarsel, 'varselet') }] : []),
-      ...(rettetKrav
-        ? [{ tekst: RETTING.iSvaret(rettetKrav, 'påberopelsen') }]
-        : sendt
-          ? [{ tekst: FORHOLDSSVAR.paaberopelsenSendt(dato(sendt)) }]
-          : []),
       ...(oppgitt && sendt
-        ? [{ tekst: FORHOLDSSVAR.avstand(kalenderdager(oppgitt, sendt)), art: 'avstand' as const }]
+        ? [
+            {
+              navn: rettetVarsel ? FORHOLDSSVAR.tidTilPaaberopelsen : R.tidBrukt,
+              verdi: R.kalenderdager(kalenderdager(oppgitt, sendt)),
+              sum: true,
+            },
+          ]
         : []),
     ];
   });
+  const varseltittelen = medHenvisningen(FORHOLDSSVAR.varselTittel);
   const hjemmelen = $derived(
     f.risiko
       ? (forholdIKatalogen(kategori(krav).underkategori)?.hjemmel ?? undefined)
@@ -293,6 +296,7 @@
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
         return {
           ...p,
+          ...(varsel ? { navn: FORHOLDSSVAR.varselTittel } : {}),
           aktiv: foersteSporsmaal === (varsel ? 'grunnlag_varslet_i_tide' : 'resultat'),
           anker: `${uid}-sp-${varsel ? 'varsel' : 'forhold'}`,
           linjer: fraBrevet.length
@@ -373,27 +377,23 @@
       <Spoersmaal
         id={`${uid}-sp-varsel`}
         aktiv={foersteSporsmaal === 'grunnlag_varslet_i_tide'}
-        tittel={overskrift('32.2') ?? FORHOLDSSVAR.varselTittel}
+        tittel={varseltittelen.tittel}
+        hjemmel={varseltittelen.hjemmel}
       >
-        <Datoer linjer={datoene} />
-        <Valg
+        {#if datoene.length}<Datorader rader={datoene} />{/if}
+        <!-- VS-U119: et svar lagt til kan la være å si noe om varselet (`Kortsvar`). -->
+        <Kortsvar
           navn={`${uid}-varsel`}
           spoersmaal={FORHOLDSSVAR.varselSpoersmaal}
           valg={[
             { verdi: true, tekst: FORHOLDSSVAR.varselJa },
             { verdi: false, tekst: FORHOLDSSVAR.varselNei },
-            // VS-U119: et svar lagt til kan la være å si noe om varselet.
-            ...(lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.tausOmVarselet }] : []),
           ]}
-          bind:verdi={
-            () => (valg.tausOmVarselet ? 'taus' : valg.forSent),
-            (x) => {
-              valg.tausOmVarselet = x === 'taus';
-              velgForSent(x === 'taus' ? null : x);
-            }
-          }
+          bind:verdi={() => valg.forSent, velgForSent}
+          bind:taus={() => !!valg.tausOmVarselet, (x) => (valg.tausOmVarselet = x)}
+          lagtTil={!!lagtTil}
+          tausTekst={LEGG_TIL.tausOmVarselet}
           feil={feil(`${uid}-varsel`)}
-          stablet
         />
         <!-- Den eneste forutsetningen i forholdet er innsigelsen etter punkt 32.2 (`ForutsetningIForholdet`). -->
         <Subsidiaersetning

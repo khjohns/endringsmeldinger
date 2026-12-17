@@ -127,6 +127,10 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     expect(screen.getByRole('heading', { name: /^Svar på varslene i brev/ })).toBeInTheDocument();
     expect(raden(1).getByText(`Arbeidet varselet gjelder: ${GRAVING}`)).toBeInTheDocument();
     expect(raden(2).getByText(`Arbeidet varselet gjelder: ${FJERNVARME}`)).toBeInTheDocument();
+    // Henvisningen står dempet ved overskriften, ikke i parentes i den (#3067).
+    const overskrift = screen.getByRole('heading', { name: /^1\. Varselet/ });
+    expect(overskrift).not.toHaveTextContent('(punkt');
+    expect(overskrift.closest('section')).toHaveAccessibleName(/^1\. Varselet .+ pkt\.\s34\.4$/);
   });
 
   it('uten standpunkt til noe varsel er det ikke noe å sende (prototypen `#svar`)', async () => {

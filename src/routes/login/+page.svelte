@@ -45,7 +45,7 @@
 
 <svelte:head><title>Logg inn – Termino</title></svelte:head>
 
-<div class="tema-varden side">
+<div class="termino side">
   <main class="kort">
     <!-- Merket og undertittelen står på himmelen bare når kortet er stablet (oppdragsgiver 17.12). -->
     <div class="illustrasjon">

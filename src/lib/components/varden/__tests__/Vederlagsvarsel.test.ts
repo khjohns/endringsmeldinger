@@ -107,6 +107,14 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     expect(screen.queryByRole('group', { name: 'Hva sender du?' })).toBeNull();
   });
 
+  it('hodet har gjelderlinja med forholdet og lenken til påberopelsen, som kravskjemaet (#3020, #3067)', async () => {
+    await aapneSom('te-skal-varsle');
+    await bareVarsle();
+    const linja = document.querySelector('.gjelder') as HTMLElement;
+    expect(linja.textContent!.replace(/\s+/g, ' ').trim()).toMatch(/^for .+, påberopt i brev 1$/);
+    expect(within(linja).getByRole('button', { name: 'brev 1' })).toBeInTheDocument();
+  });
+
   it('en rad i panelet «Varslene» åpner raden og flytter fokus inn i den, som «Endre» (arbeidsvalget 14.12 i #2949)', async () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();

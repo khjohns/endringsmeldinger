@@ -399,7 +399,8 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
       'byggherren-kan-svare-paa-forholdet',
       /^Irregulær endring/,
       'Svar på det nye brevet',
-      [/Datoen for påberopelsen er 23\. oktober 2026, rettet i brev \d+\./],
+      // Datoene i svaret på forholdet står som rader, som i vederlagssvaret (#3067).
+      [datorad(/^Varslet\s*23\. oktober 2026\s*rettet i brev \d+$/)],
     ],
     [
       'byggherren-kan-svare-paa-varslene-i-brevet',

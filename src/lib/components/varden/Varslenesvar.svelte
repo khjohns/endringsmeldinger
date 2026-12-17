@@ -37,7 +37,14 @@
   } from './kommandoer';
   import { brevMedUtsagn, brevet, standpunktene } from './lesing';
   import type { Innsigelsen } from './svarlagene';
-  import { manglene, stilt, ubesvart, valgfri, varseletRammer } from './svarskjema';
+  import {
+    manglene,
+    medHenvisningen,
+    stilt,
+    ubesvart,
+    valgfri,
+    varseletRammer,
+  } from './svarskjema';
   import {
     grunntekst,
     SKJEMA,
@@ -281,7 +288,8 @@
       {/if}
     </div>
     {#if hovedvarselet}
-      <Spoersmaal id={`${uid}-sp-hovedvarsel`} tittel={overskrift('34.1.2') ?? hovedvarselet.navn}>
+      {@const h = medHenvisningen(overskrift('34.1.2') ?? hovedvarselet.navn)}
+      <Spoersmaal id={`${uid}-sp-hovedvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
         <Varselstandpunkt
           varselId={`${uid}-hovedvarsel`}
           justeringId={`${uid}-hovedvarsel-justering`}
@@ -349,11 +357,10 @@
           gjelder={varslene.poster.length > 1 ? p.post.betegnelse : null}
         />
       {/snippet}
-      <Spoersmaal
-        id={`${id}-sp`}
-        aktiv={!besvart(p)}
-        tittel={overskrift(p.post.betegnelse) ?? `${p.post.betegnelse} ${p.post.beskrivelse}`}
-      >
+      {@const h = medHenvisningen(
+        overskrift(p.post.betegnelse) ?? `${p.post.betegnelse} ${p.post.beskrivelse}`
+      )}
+      <Spoersmaal id={`${id}-sp`} aktiv={!besvart(p)} tittel={h.tittel} hjemmel={h.hjemmel}>
         <p class="dempet">{kravetIKortform(p.post)}</p>
         <Varseldatoer {u} gjelder={varslene.kravversjon} />
         <Varselstandpunkt
