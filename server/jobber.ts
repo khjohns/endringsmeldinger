@@ -26,6 +26,7 @@ import {
   sammenlignbarDokumentId,
   UsikkertCatendautfall,
   VarigCatendaavvik,
+  type Dokumentlenke,
   type Dokumentleverandoer,
   type Dokumentmaal,
   type Innboksoppslag,
@@ -56,6 +57,14 @@ import {
   TopicenFinnesIkke,
   type Behandling,
 } from './hendelser.ts';
+import { PRODUKTNAVN } from './catendatekst.ts';
+import {
+  brevkommentartekst,
+  kvitterBrevkommentar,
+  nesteBrevkommentar,
+  registrerBrevkommentarForsoek,
+  type Brevkommentarrad,
+} from './brevkommentar.ts';
 import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
@@ -113,6 +122,8 @@ export interface Jobbavhengigheter {
   innboks?: Innboksoppslag;
   /** Kilden for HR-kopien (S-1c del 2, #831). Uten den synkroniseres den ikke. */
   hr?: HrKilde;
+  /** Lenken til et brev i biblioteket i Catenda, for kommentaren (K1 i #1444). Uten den lenker ikke tittelen. */
+  dokumentlenke?: Dokumentlenke;
   /** Adressen til saken i appen, for beskrivelsen i topicen (#741 punkt 15). */
   saksadresse: (prosjektId: string, sakId: string) => string;
   /** Tiden ventetiden i innboksen regnes fra; basens klokke når den mangler. */
@@ -290,7 +301,7 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
       const topic = await medEndringsflagg(flagg, () =>
         avh.catenda.opprettTopic(jobb.catenda_board_id!, {
           tittel: jobb.tittel!,
-          beskrivelse: `Saken i endringsappen: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
+          beskrivelse: `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
         })
       );
       // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
@@ -497,25 +508,81 @@ export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean>
   );
 }
 
+/**
+ * ID-en til kommentaren med teksten på topicen: den integrasjonen alt har skrevet der, eller en
+ * ny (#972). Da gir et nytt forsøk etter et tapt svar én kommentar. En kommentar i `kvitterte`
+ * hører til et annet brev med samme tekst og brukes ikke.
+ */
+async function skrivEnGang(
+  innboks: Innboksoppslag,
+  board: string,
+  topic: string,
+  tekst: string,
+  kvitterte: ReadonlySet<string> = new Set()
+) {
+  const epost = await innboks.integrasjonensEpost();
+  const funnet = (await innboks.kommentarer(board, topic)).find(
+    (k) => !kvitterte.has(k.id) && appensKommentar(k, tekst, epost)
+  );
+  return funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+}
+
 async function utfoerKommentar(
   avh: Jobbavhengigheter,
   rad: NonNullable<Awaited<ReturnType<typeof nesteKommentar>>>
 ): Promise<boolean> {
-  const innboks = avh.innboks!;
   const tekst = kommentartekst(rad, avh.saksadresse);
   try {
     if (!tekst) throw new Error(`Utfallet ${rad.utfall} har ingen kommentar`);
-    const { catenda_board_id: board, catenda_topic_id: topic } = rad;
-    const epost = await innboks.integrasjonensEpost();
-    const funnet = (await innboks.kommentarer(board, topic)).find((k) =>
-      appensKommentar(k, tekst, epost)
-    );
-    const id = funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+    const id = await skrivEnGang(avh.innboks!, rad.catenda_board_id, rad.catenda_topic_id, tekst);
     await kvitterKommentar(avh.datalag, rad.id, id);
     loggInfo('Kommentaren for hendelsen i innboksen er skrevet', undefined);
   } catch (feil) {
     loggFeil('Kommentaren for hendelsen i innboksen prøves igjen senere', feil, 'warn');
     await registrerForsoek(avh.datalag, rad.id, 'kommentar', feilmelding(feil), false);
+  }
+  return true;
+}
+
+/**
+ * Skriver kommentaren for det eldste brevet som skal ha en, og kvitterer den (#1444, #1175), som
+ * `skrivEnKommentar`: kommentarene på topicen leses først, og har integrasjonen skrevet teksten
+ * der alt, kvitteres den kommentaren. Uten oppslagene for innboksen skrives ingen.
+ */
+export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<boolean> {
+  if (!avh.innboks) return false;
+  const rad = await nesteBrevkommentar(avh.datalag, avh.klokke?.());
+  if (!rad) return false;
+  return medLoggkontekst(
+    () => utfoerBrevkommentar(avh, rad),
+    { prosjekt_id: rad.prosjekt_id },
+    avh.logg
+  );
+}
+
+async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad) {
+  try {
+    const dokument =
+      rad.dokument_id && avh.dokumentlenke
+        ? avh.dokumentlenke({ ...rad, dokument_id: rad.dokument_id })
+        : null;
+    const tekst = brevkommentartekst(
+      rad.innhold,
+      avh.saksadresse(rad.prosjekt_id, rad.sak_id),
+      dokument
+    );
+    const id = await skrivEnGang(
+      avh.innboks!,
+      rad.catenda_board_id,
+      rad.catenda_topic_id,
+      tekst,
+      rad.kvitterte
+    );
+    await kvitterBrevkommentar(avh.datalag, rad.id, id);
+    loggInfo('Kommentaren for brevet er skrevet', undefined);
+  } catch (feil) {
+    loggFeil('Kommentaren for brevet prøves igjen senere', feil, 'warn');
+    await registrerBrevkommentarForsoek(avh.datalag, rad.id, feilmelding(feil));
   }
   return true;
 }
@@ -668,6 +735,7 @@ export function startJobbkjoerer(
           while (!stoppet && (await kjoerEnJobb(avh)));
           while (!stoppet && (await behandleEnHendelse(avh)));
           while (!stoppet && (await skrivEnKommentar(avh)));
+          while (!stoppet && (await skrivEnBrevkommentar(avh)));
         } catch (feil) {
           loggFeil('Jobbkjøreren feilet', feil, 'error');
         }

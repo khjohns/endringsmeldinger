@@ -856,14 +856,45 @@ export type Sakslenke = (maal: Topicmaal) => string | null;
  * lesingen ingen lenke. En verdi som ikke er en https-origin, kastes.
  */
 export function sakslenkeFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): Sakslenke | null {
-  const verdi = miljoe.CATENDA_NETTADRESSE;
-  if (!verdi) return null;
-  const origin = originFra(verdi, false);
-  if (!origin) throw new Error('CATENDA_NETTADRESSE er ikke en https-origin');
+  const origin = nettadresseFraMiljoe(miljoe);
+  if (!origin) return null;
   return ({ catenda_project_id, topic_nummer }) => {
     const prosjekt = catendaId(catenda_project_id);
     if (!prosjekt || !topic_nummer) return null;
     return `${origin}/project/${prosjekt}/issues/${topic_nummer}`;
+  };
+}
+
+/** Verten i `CATENDA_NETTADRESSE`, eller `null` uten. En verdi som ikke er en https-origin, kastes. */
+function nettadresseFraMiljoe(miljoe: NodeJS.ProcessEnv): string | null {
+  const verdi = miljoe.CATENDA_NETTADRESSE;
+  if (!verdi) return null;
+  const origin = originFra(verdi, false);
+  if (!origin) throw new Error('CATENDA_NETTADRESSE er ikke en https-origin');
+  return origin;
+}
+
+/** Lenken til dokumentet i biblioteket i Catenda, eller `null` når en del mangler. */
+export type Dokumentlenke = (
+  maal: Pick<Dokumentmaal, 'catenda_project_id' | 'library_id'> & { dokument_id: string }
+) => string | null;
+
+/**
+ * Lenken til et dokument i biblioteket i Catenda (K1 i #1444):
+ * `<CATENDA_NETTADRESSE>/project/<prosjekt>/libraries/<bibliotek>/items/<dokument>`, med
+ * ID-ene i `catendaId()`-formen. Verten er den samme som for `sakslenkeFraMiljoe`.
+ */
+export function dokumentlenkeFraMiljoe(
+  miljoe: NodeJS.ProcessEnv = process.env
+): Dokumentlenke | null {
+  const origin = nettadresseFraMiljoe(miljoe);
+  if (!origin) return null;
+  return ({ catenda_project_id, library_id, dokument_id }) => {
+    const [prosjekt, bibliotek, dokument] = [catenda_project_id, library_id, dokument_id].map(
+      catendaId
+    );
+    if (!prosjekt || !bibliotek || !dokument) return null;
+    return `${origin}/project/${prosjekt}/libraries/${bibliotek}/items/${dokument}`;
   };
 }
 

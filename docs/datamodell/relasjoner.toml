@@ -519,6 +519,44 @@ funn = []
 belegg = "L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen."
 
 [[relasjon]]
+fra = "koe.brevkommentar_forsoek.leveringsoppdrag_id"
+til = "koe.leveringsoppdrag.id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Brevet forsøket på kommentaren gjelder (#1444). Et brev kan ha mange forsøk."
+funn = []
+belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen."
+
+[[relasjon]]
+fra = "koe.brevkommentar.leveringsoppdrag_id"
+til = "koe.leveringsoppdrag.id"
+art = "fremmednøkkel"
+antall = "én til én"
+beskrivelse = """
+Brevet kommentaren hører til (#1444). Nøkkelen er primærnøkkelen, så hvert brev har høyst
+én kvittering."""
+funn = []
+belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen."
+
+[[relasjon]]
+fra = "koe.toemmingsvern.brevkommentar_forsoek_id"
+til = "koe.brevkommentar_forsoek.id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad."
+funn = []
+belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen."
+
+[[relasjon]]
+fra = "koe.toemmingsvern.brevkommentar_id"
+til = "koe.brevkommentar.leveringsoppdrag_id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad."
+funn = []
+belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen."
+
+[[relasjon]]
 fra = "koe.topic_kommentar.innkommende_hendelse_id"
 til = "koe.innkommende_behandling.innkommende_hendelse_id"
 art = "fremmednøkkel"
@@ -947,6 +985,10 @@ kolonne = "koe.innkommende_behandling.catenda_board_id"
 begrunnelse = """
 Boardet topicen ble slått opp på, i Catenda. Kommentaren skrives på det boardet
 (W-1b.2). Står også når hendelsen ikke ga noen sak, så den har ingen fremmednøkkel."""
+
+[[uten_relasjon]]
+kolonne = "koe.brevkommentar.kommentar_id"
+begrunnelse = "ID-en til kommentaren i Catenda. Ingen tabell har Catendas kommentarer."
 
 [[uten_relasjon]]
 kolonne = "koe.topic_kommentar.kommentar_id"
