@@ -52,8 +52,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
     (`role="img"`). Det har minst en halv flishøyde fri rundt seg (profilguiden).
   - **Innloggingen** har kombinasjonsmerket over «Logg inn», 32 px og 28 px under 721 px, og
     illustrasjonen fra pakken til høyre (#2965, #3048). Kortet er delt i to like kolonner fra
-    721 px og stablet under, med skjemaet først. Illustrasjonen er kvadratisk, så hele motivet
-    synes. Den er dekorativ og har tom alt-tekst.
+    721 px og stablet under, med skjemaet først. Illustrasjonen beskjæres ikke, så hele motivet
+    synes, og blir skjemaet høyere, fyller himmelfargen fra bildet flaten over. Den er dekorativ og har tom alt-tekst.
   - **Prosjektvelgeren** har banneret fra pakken øverst i kortet, med utsnittet fra
     `.termino-banner`: 5 : 1, og 3 : 1 under 601 px (#3048). Overskriften står under banneret på
     `--surface`.
