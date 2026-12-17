@@ -20,7 +20,7 @@ import {
   fristvarseletSvaretGjelder,
   hindrerSvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
-import { avvis, erKravpostvarselhjemmel, SPOR, erKravspor } from '../typer.ts';
+import { avvis, ENDRINGSORDRE, erKravpostvarselhjemmel, SPOR, erKravspor } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
   FORUTSETNINGER_I_VEDERLAGET,
@@ -225,6 +225,10 @@ export function forutsetninger(
   p: SakenPaaDagen
 ): Avvisning | null {
   const { saken: u, dag: sendt } = p;
+  // EO-U39 punkt 1: handlingene i en KOE-sak gjøres ikke i en EO-sak. Innleggene og
+  // dokumentasjonen i EO-saken kommer i en senere del av #2999.
+  if (u.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE))
+    return avvis('FEIL_SAKSTYPE', 'Saken er en endringsordre, og handlingen hører til en KOE-sak.');
   // OV-U4: hver side registrerer sine egne brev som dokumentasjon, uten virkning, også når
   // saken ikke er forstått, etter godtatt avslag og etter trekk.
   if (h.type === 'registrere_brev') return null;

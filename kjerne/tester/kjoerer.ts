@@ -42,6 +42,7 @@ import {
 } from './klient.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
 import { SPOR, type Journalrad, type Relasjonsart } from '../typer.ts';
+import { utstedelse } from '../kommandoer/endringsordre.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { varsleneOgKraveneI } from '../kommandoer/rettingen.ts';
 
@@ -175,7 +176,35 @@ export class Kjoering {
    * feilet.
    */
   async prov(h: Handling, endre?: (kommando: Record<string, unknown>) => void): Promise<Utfall> {
+    if (h.handling === 'utstedelse') return this.utsted(h);
     return (await this.vurder(h, endre)).utfall;
+  }
+
+  /**
+   * #2999: byggherrens utstedelse av en endringsordre i en ny EO-sak som omfatter saken, prøvd
+   * uten å lagre. EO-saken finnes bare i minnet; henvisningsraden i saken er steget `henvisning`.
+   */
+  private async utsted(h: Handling): Promise<Utfall> {
+    const journal = await this.bane.journal();
+    const kontekst = this.kontekst(h, 'BH');
+    const u = utstedelse(
+      {
+        type: 'utstede_endringsordre',
+        sakstittel: 'Endringsordren',
+        omfatter: [this.bane.sakId],
+        beskrivelse: 'Endringen byggherren pålegger.',
+      },
+      {
+        ...kontekst,
+        sakId: this.navn.nyId(),
+        sakskode: { kode: 'eo', loepenummer: 1 },
+        tidspunkt: () => this.klokke.naa(),
+      },
+      new Map([[this.bane.sakId, { journal, sakskode: kontekst.sakskode }]]),
+      this.kjerne,
+      { sendes: false }
+    );
+    return u.godtatt ? { godtatt: true, hendelser: [u.opprettet, u.brev] } : u;
   }
 
   /** Som `prov`, med kommandoen klienten sender. */
