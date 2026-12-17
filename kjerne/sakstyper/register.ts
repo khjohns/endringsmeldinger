@@ -8,6 +8,7 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { lesJournal } from '../format/leser.ts';
 import type { Domenehendelse, Journalrad, Sakstype } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
+import { utledEndringsordre } from '../utledning/endringsordre.ts';
 import { ikkeForstaatt, utledKravOmEndringsordre } from '../utledning/utled.ts';
 import type { Kjerne } from '../versjon.ts';
 
@@ -18,6 +19,7 @@ export interface Sakstypemodul {
 
 const SAKSTYPER: Record<Sakstype, Sakstypemodul> = {
   krav_om_endringsordre: { utled: utledKravOmEndringsordre },
+  endringsordre: { utled: utledEndringsordre },
 };
 
 /**

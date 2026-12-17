@@ -43,7 +43,7 @@ import { lesFil, VEDLEGG_FOER_SAKEN, VEDLEGGSRUTER } from './vedlegg.ts';
 import { BREVRUTER } from './brev.ts';
 import { GODKJENNERRUTER, VENTENDE_PAKKER } from './godkjenner.ts';
 import { WEBHOOKRUTER } from './webhook.ts';
-import { KJERNERUTER, OPPRETTELSE, SAKSKODE_FOR_NY_SAK } from './saker.ts';
+import { KJERNERUTER, OPPRETTELSE, SAKSKODE_FOR_NY_SAK, UTSTEDELSE } from './saker.ts';
 import {
   erAapen,
   erGodkjenner,
@@ -122,6 +122,7 @@ export const RUTER: readonly Rute[] = [
   ...BREVRUTER,
   OPPRETTELSE,
   SAKSKODE_FOR_NY_SAK,
+  UTSTEDELSE,
   ...VEDLEGG_FOER_SAKEN,
   ...INNLOGGINGSRUTER,
   ...PROSJEKTRUTER,

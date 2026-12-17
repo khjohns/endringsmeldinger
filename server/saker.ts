@@ -6,6 +6,8 @@
 
 import { loggFeil } from './logg.ts';
 import { opprettelse } from '../kjerne/kommandoer/opprettelse.ts';
+import { utstedelse } from '../kjerne/kommandoer/endringsordre.ts';
+import { sakensKode } from '../kjerne/format/brevet.ts';
 import {
   utledJournal,
   vurder,
@@ -27,6 +29,7 @@ import { lesSaken, lesSakensMaal, type Brevgrunnlag, type Leveringsmaal } from '
 import type { Sakslenke } from './catenda.ts';
 import {
   IngenTopicBoard,
+  InngaarAlleredeIEndringsordre,
   KommandoIdBrukt,
   kommandosum,
   KvittertBrevMangler,
@@ -40,6 +43,7 @@ import {
   SkrivingAvvist,
   skrivHendelse,
   UgyldigKommando,
+  utstedEndringsordre,
   Versjonskonflikt,
   type Sakskode,
   type Skriveutfall,
@@ -574,6 +578,165 @@ async function opprettNySak(
   );
 }
 
+const UTSTEDELSESKROPP = new Set(['kommando', 'kommando_id', 'ny_sak_id', 'versjoner']);
+
+/** Versjonene klienten har lest av KOE-sakene, når formen er `[{ sak_id, versjon }]`. */
+function versjonene(v: unknown): { sakId: string; forventet: number }[] | null {
+  if (!Array.isArray(v)) return null;
+  const lest = v.map((x: unknown) =>
+    typeof x === 'object' &&
+    x !== null &&
+    Object.keys(x).length === 2 &&
+    typeof (x as Record<string, unknown>).sak_id === 'string' &&
+    erHeltall((x as Record<string, unknown>).versjon)
+      ? {
+          sakId: (x as { sak_id: string }).sak_id,
+          forventet: (x as { versjon: number }).versjon,
+        }
+      : null
+  );
+  return lest.every((x) => x !== null) ? (lest as { sakId: string; forventet: number }[]) : null;
+}
+
+/**
+ * Meldingen når skranken `sakrelasjon_hoeyst_en_endringsordre` avviste henvisningen, fordi en
+ * annen endringsordre med en av sakene ble sendt samtidig (EO-U39 punkt 7). Saken og
+ * endringsordren leses etter at transaksjonen er rullet tilbake.
+ */
+async function sakenSomAltInngaar(
+  avh: Required<Avhengigheter>,
+  kontekst: Kontekst,
+  berorte: readonly { sakId: string }[]
+): Promise<string> {
+  try {
+    for (const { sakId } of berorte) {
+      const saken = await lesSaken(avh.datalag, kontekst, sakId, { merking: true });
+      const eo = utledJournal(saken.journal, avh.kjerne).inngaarIEndringsordre?.sak;
+      if (!eo) continue;
+      const { sakskode } = await lesSaken(avh.datalag, kontekst, eo, { merking: true });
+      if (!saken.sakskode || !sakskode) break;
+      return `Sak ${sakensKode(saken.sakskode)} inngår alt i endringsordre ${sakensKode(sakskode)}, som ble sendt samtidig.`;
+    }
+  } catch (feil) {
+    loggFeil('Endringsordren saken alt inngår i, ble ikke lest', feil, 'warn');
+  }
+  return 'En av sakene inngår alt i en endringsordre som ble sendt samtidig.';
+}
+
+/**
+ * Byggherren utsteder en endringsordre i en ny EO-sak (EO-U39 punkt 1, 5–8 og 20, #2999 del 1).
+ * `ny_sak_id` er klientens ID for EO-saken, som brevet har saksnummeret til. `kommando` er
+ * kjernens `utstede_endringsordre`, og `kommando.omfatter` er KOE-sakene, som
+ * tilgangskontrollen krever i prosjektet før behandleren kalles (RV-07). `versjoner` har
+ * versjonen klienten har lest av hver av dem, så en sak endret etterpå avvises (EO-U25).
+ */
+async function utstedEndringsordren(
+  { bruker, prosjekt, side, kropp }: Opprettelsesforespoersel,
+  avh: Required<Avhengigheter>
+): Promise<Svar> {
+  const id = kommandoId(kropp);
+  if (id === null) return ugyldig('kommando_id mangler eller er ikke en UUID med små bokstaver.');
+  const sakId = kropp.ny_sak_id;
+  if (typeof sakId !== 'string' || !UUID.test(sakId))
+    return ugyldig('ny_sak_id mangler eller er ikke en UUID med små bokstaver.');
+  const k = kropp.kommando as Record<string, unknown> | undefined;
+  const omfatter = k?.omfatter;
+  const berorte = versjonene(kropp.versjoner);
+  if (
+    !berorte ||
+    !Array.isArray(omfatter) ||
+    berorte.length !== omfatter.length ||
+    berorte.some((b) => !omfatter.includes(b.sakId))
+  )
+    return ugyldig('versjoner må ha sak_id og versjon for hver sak i kommando.omfatter.');
+  const kommando = {
+    id,
+    sha256: kommandosum({
+      rute: 'endringsordre',
+      ny_sak_id: sakId,
+      kommando: kropp.kommando,
+      versjoner: kropp.versjoner,
+    }),
+  };
+  const kontekst = {
+    ...sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
+    kontraktsteam: side.kontraktsteam,
+  };
+  let utfall;
+  try {
+    utfall = await utstedEndringsordre(
+      avh.datalag,
+      kontekst,
+      sakId,
+      kommando,
+      berorte,
+      ({ tidspunkt, sakskode, omfattet, inngaarI, kontraktsforkortelse, brevhode }) => {
+        const vurdert = utstedelse(
+          kropp.kommando,
+          {
+            sakId,
+            aktoerId: kontekst.aktor,
+            part: kontekst.side,
+            teamId: kontekst.team ?? null,
+            tidspunkt: () => tidspunkt,
+            nyId: avh.nyId,
+            sakskode: tilKjernen(sakskode),
+            kontraktsforkortelse,
+            brevhode,
+            kontraktsfrister: [],
+          },
+          omfattet,
+          avh.kjerne,
+          { inngaarI: (eo) => inngaarI.get(eo) ?? null }
+        );
+        if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
+        const { opprettet, brev } = vurdert;
+        const status = sakenSomVises([opprettet, brev], avh.kjerne).visning.status;
+        return {
+          skriv: true,
+          opprettet,
+          rad: brev,
+          oppdrag: (maal) => lagOppdrag(brev, maal, status, avh.kjerne, avh.nyId),
+          henvisninger: vurdert.omfatter.map((sak) => ({
+            sakId: sak,
+            art: 'inngaar_i_endringsordre' as const,
+          })),
+        };
+      }
+    );
+  } catch (feil) {
+    if (feil instanceof InngaarAlleredeIEndringsordre)
+      return feilsvar(
+        409,
+        'INNGAAR_ALLEREDE_I_ENDRINGSORDRE',
+        `${await sakenSomAltInngaar(avh, kontekst, berorte)} Endringsordren er ikke sendt.`
+      );
+    if (feil instanceof Versjonskonflikt)
+      return feilsvar(409, 'VERSJONSKONFLIKT', 'En av sakene er endret. Last den inn på nytt.');
+    if (feil instanceof SakFinnesIkke) return finnesIkke();
+    if (feil instanceof IngenTopicBoard)
+      return feilsvar(
+        409,
+        'INGEN_TOPIC_BOARD',
+        'Prosjektet har ikke noe topic-board i Catenda for nye saker. Endringsordren er ikke sendt.'
+      );
+    if (feil instanceof SakIdBrukt)
+      return feilsvar(409, 'SAK_ID_BRUKT', 'Saks-ID-en er brukt. Endringsordren er ikke sendt.');
+    return skriveavvisning(feil);
+  }
+  if ('avvisning' in utfall) return regelavvisning(utfall.avvisning);
+  try {
+    avh.vekkJobbkjoereren();
+  } catch (feil) {
+    // Saken er lagret; et nytt forsøk får kvitteringen og vekker igjen.
+    return usikkert(feil);
+  }
+  return lagret(
+    [201, { success: true, sak_id: utfall.rad.sak_id, event_id: utfall.rad.event_id }],
+    utfallUsikkert
+  );
+}
+
 /**
  * Koden og løpenummeret brevkontrollen viser (LV-U46), i formen kjernen tar, og
  * kontraktsforkortelsen henvisningene i brevteksten bruker (LV-U44), og tidspunktet i basen
@@ -672,4 +835,17 @@ export const SAKSKODE_FOR_NY_SAK: Opprettelsesrute = {
   },
   bareTE: 'Du er på byggherrens side. En ny sak opprettes av totalentreprenøren.',
   behandle: visSakskodeForNySak,
+};
+
+export const UTSTEDELSE: Opprettelsesrute = {
+  metode: 'POST',
+  ...fast('/api/kjerne/endringsordrer'),
+  tilgang: {
+    prosjektrolle: 'member',
+    kontraktsrolle: 'kreves',
+    nySak:
+      'Utstedelsen av en endringsordre: EO-saken finnes ikke før kommandoen er lagret, så stien har ingen sak. Prosjektet er det i `X-Project-ID`, KOE-sakene i `kommando.omfatter` og `versjoner` må være i prosjektet, og bare BH utsteder (EO-U39 punkt 1).',
+  },
+  kroppsfelt: UTSTEDELSESKROPP,
+  behandle: utstedEndringsordren,
 };

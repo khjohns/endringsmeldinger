@@ -19,6 +19,9 @@ export const VARSELPUNKTET = 'varsel';
 /** U-3 i BF-47: punktet med forespørselen etter punkt 33.6.2. Forbeholdet står i `FORBEHOLDET`. */
 export const FORESPOERSELEN = 'foresporsel';
 
+/** EO-U39 punkt 20: punktene i brevet med endringsordren, i rekkefølgen i brevet. */
+export const ENDRINGSORDREPUNKTENE = ['endringen', 'sakene', 'konsekvenser'] as const;
+
 export const tekstenIDelen = (del: Avsnittsdel): string =>
   del.art === 'tekst'
     ? del.tekst
@@ -123,7 +126,8 @@ export function avvikITittelen(
         harUtsagnstittel(x.art) ||
         x.art === 'korrigering' ||
         x.art === 'retting' ||
-        x.art === 'innlegg'
+        x.art === 'innlegg' ||
+        x.art === 'endringsordre'
     )
   )
     return 'brevet har en tittel, men har verken krav, svar eller et utsagn med tittel (MM-U50)';
