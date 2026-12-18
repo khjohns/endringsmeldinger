@@ -185,7 +185,7 @@
     {/key}
     <!-- I raden står «Sendt herfra» under arket. Ved siden av tråden står stempelet i verktøylinja. -->
     {#if brev.avsnitt}
-      {#if iRaden}
+      {#if iRaden && !onlukk}
         <footer>
           {MOTTATT.sendt(brev.registrert)}{#if hentPdf}{@render nedlasting()}{/if}
         </footer>
