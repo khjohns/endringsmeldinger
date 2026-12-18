@@ -27,7 +27,13 @@ import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Lagttilmerknader from '#lib/components/varden/Lagttilmerknader.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { FORHOLDET, HOVEDLINJER, LEGG_TIL, SAKEN } from '#lib/components/varden/tekster/index.ts';
+import {
+  FORHOLDET,
+  HOVEDLINJER,
+  LEGG_TIL,
+  SAKEN,
+  VEDERLAGSVARSEL,
+} from '#lib/components/varden/tekster/index.ts';
 import {
   brevene,
   klarOverForholdet,
@@ -833,13 +839,25 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
     expect(tilServeren[0]).not.toHaveProperty('avsender');
   });
 
-  it('varselet om vederlagsjustering og om fristforlengelse legges til i én kommando for samme brev (#2455, VS-U87, U-5)', async () => {
+  /** Legger til en rad, velger bestemmelsen og lukker raden med «Ferdig» (U-5 i BF-49, #3137). */
+  async function leggTilVarsel(navn: RegExp, arbeid?: string) {
+    await fireEvent.click(screen.getByRole('button', { name: VEDERLAGSVARSEL.leggTil }));
+    await radio(navn);
+    if (arbeid !== undefined)
+      await skriv(
+        screen.getByLabelText(new RegExp(`^${VEDERLAGSVARSEL.beskrivelse['34.4'].etikett}`)),
+        arbeid
+      );
+    await fireEvent.click(screen.getByRole('button', { name: VEDERLAGSVARSEL.ferdig }));
+  }
+
+  it('varselet om vederlagsjustering og om fristforlengelse legges til i én kommando for samme brev, etter bestemmelsen (#2455, VS-U87, U-5)', async () => {
     const { tilServeren, lagtTil } = await skjemaet(medGrunnlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
     await radio(LEGG_TIL.merke.varsel);
     expect(screen.getByText(LEGG_TIL.varsleneHjelp)).toBeInTheDocument();
-    await fireEvent.click(screen.getByRole('checkbox', { name: /^Varsel om fristforlengelse/ }));
-    await fireEvent.click(screen.getByRole('checkbox', { name: /^Varsel om vederlagsjustering/ }));
+    await leggTilVarsel(/^Varsel om vederlagsjustering/);
+    await leggTilVarsel(/^Varsel om fristforlengelse/);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([
       {
@@ -851,24 +869,59 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
     await vi.waitFor(() => expect(lagtTil).toEqual(['varsel']));
   });
 
+  it('to varsler etter punkt 34.4 med hvert sitt arbeid legges til i én kommando, og kjernen godtar den (U-5 i BF-49, D-2 i BF-37, #3137)', async () => {
+    const { tilServeren, lagtTil } = await skjemaet(medGrunnlag, 'TE', 'vederlag');
+    await fyllUt('2026-10-16');
+    await radio(LEGG_TIL.merke.varsel);
+    await leggTilVarsel(/^Varsel før regningsarbeidet/, 'Graving ved kum 4');
+    await leggTilVarsel(/^Varsel før regningsarbeidet/, 'Omlegging av fjernvarmerør');
+    await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
+    expect(tilServeren).toEqual([
+      {
+        type: 'varsel',
+        varsler: [
+          { hjemmel: '34.4', arbeid: 'Graving ved kum 4' },
+          { hjemmel: '34.4', arbeid: 'Omlegging av fjernvarmerør' },
+        ],
+        ...KORRESPONDANSEN,
+      },
+    ]);
+    expect(() =>
+      skrevet(medGrunnlag, 'TE', tilServeren[0], new Map([['v-1', BREVET]]))
+    ).not.toThrow();
+    await vi.waitFor(() => expect(lagtTil).toEqual(['varsel']));
+  });
+
+  it('kontrollsak: en ny rad tilbyr ikke varselet om vederlagsjustering når en annen rad har det, men varselet etter punkt 34.4 igjen (varselfeil i kjernen, SK-12)', async () => {
+    await skjemaet(medGrunnlag, 'TE', 'vederlag');
+    await fyllUt('2026-10-16');
+    await radio(LEGG_TIL.merke.varsel);
+    await leggTilVarsel(/^Varsel om vederlagsjustering/);
+    await leggTilVarsel(/^Varsel før regningsarbeidet/, 'Graving ved kum 4');
+    await fireEvent.click(screen.getByRole('button', { name: VEDERLAGSVARSEL.leggTil }));
+    const alternativene = screen.getByRole('group', {
+      name: VEDERLAGSVARSEL.hvaVarsler,
+    }).textContent!;
+    expect(alternativene).not.toMatch(/Varsel om vederlagsjustering/);
+    expect(alternativene).toMatch(/Varsel før regningsarbeidet/);
+  });
+
   it('datoen etter punkt 34.1.3 etter datoen korrespondansen ble sendt, stoppes ved feltet med en melding om det, og kontrollsaken samme dag legges til (U-6 i BF-48, VS-U83)', async () => {
     const { tilServeren } = await skjemaet(medGrunnlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
     await radio(LEGG_TIL.merke.varsel);
-    await fireEvent.click(
-      screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
-    );
+    await fireEvent.click(screen.getByRole('button', { name: VEDERLAGSVARSEL.leggTil }));
+    await radio(/^Varsel om særskilt vederlagsjustering/);
     const felt = screen.getByLabelText(
       /^Når ble totalentreprenøren klar over at utgiftene ville påløpe\?/
     );
     await skriv(felt, '2026-10-17');
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([]);
+    const melding =
+      'Datoen 17. oktober 2026 er etter datoen korrespondansen ble sendt, 16. oktober 2026. Skriv en dato fram til den.';
     expect(
-      screen.getByText(
-        'Datoen 17. oktober 2026 er etter datoen korrespondansen ble sendt, 16. oktober 2026. Skriv en dato fram til den.',
-        { selector: 'a' }
-      )
+      screen.getByText(`${LEGG_TIL.varselnavn['34.1.3']}: ${melding}`, { selector: 'a' })
     ).toBeInTheDocument();
     await skriv(felt, '2026-10-16');
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
@@ -878,13 +931,16 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
     });
   });
 
-  it('uten et valgt varsel legges ingenting til (U-5)', async () => {
+  it('uten et varsel legges ingenting til, og meldingen viser til knappen for å legge til et varsel (U-5)', async () => {
     const { tilServeren } = await skjemaet(medGrunnlag, 'TE', 'frist');
     await fyllUt('2026-10-16');
     await radio(LEGG_TIL.merke.varsel);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([]);
-    expect(screen.getByText(LEGG_TIL.varsleneMangler, { selector: 'a' })).toBeInTheDocument();
+    const lenken = screen.getByText(VEDERLAGSVARSEL.ingenVarsler, { selector: 'a' });
+    expect(lenken.getAttribute('href')).toBe(
+      `#${screen.getByRole('button', { name: VEDERLAGSVARSEL.leggTil }).id}`
+    );
   });
 
   it('dokumentasjonen lagt til på nytt har henvisningen til den første (D-13, U-12)', async () => {
@@ -914,14 +970,17 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
         kategori: 'varsel',
         spor: ['vederlag'],
         svar: null,
-        varsler: [{ hjemmel: '33.4', arbeid: '', klarOver: '' }],
+        varsler: {
+          rader: [{ noekkel: 'varsel-1', hjemmel: '33.4', arbeid: '', klarOver: '' }],
+          nye: 1,
+        },
       },
       onneste: () => {},
       onlagttil: () => {},
       onavbryt: () => {},
     });
     expect(screen.getByRole('heading', { name: LEGG_TIL.tittelPaaNytt })).toBeInTheDocument();
-    expect(screen.getByRole('checkbox', { name: /^Varsel om fristforlengelse/ })).toBeChecked();
+    expect(screen.getByRole('heading', { name: /Varsel om fristforlengelse/ })).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren[0]).toMatchObject({ type: 'varsel', retter: registreringen });
   });

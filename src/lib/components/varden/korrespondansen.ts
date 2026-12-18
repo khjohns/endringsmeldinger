@@ -5,14 +5,12 @@
  * kravet, svaret og aksepten som legges til (OV-U98), bruker det.
  */
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
-import type { Varselposten } from '#kjerne/kommandoer/kommando.ts';
 import type {
   IkkeFyltUt,
   Korrespondansetype,
   Part,
   Sendemaate,
   Spor,
-  Kravpostvarselhjemmel,
   Varselhjemmel,
 } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -22,12 +20,11 @@ import {
   svaretGjaldt,
   type Kjernesakkontekst,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { definert } from './kommandoer';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
 import { svareneISporet, type Brevet } from './lesing';
+import { varselposten, type Varselradene } from './varselrader';
 import {
   KORRESPONDANSEN,
-  KUNNSKAPSDATO,
   LEGG_TIL,
   type Korrespondansehva,
   type Korrespondansekategori,
@@ -189,15 +186,6 @@ export const forhaandsvistSvar = (
 ) =>
   kjernesak.forhaandsvist(v ? lagtTil(utkast, v) : utkast, v ? vedleggskart(v.vedlegg) : undefined);
 
-/** Et varsel parten har valgt i skjemaet, med feltene for bestemmelsen (U-5 i BF-49). */
-export interface Varselvalg {
-  hjemmel: Varselhjemmel;
-  /** VS-U87 punkt 27: arbeidet varselet etter § 34.3.3 eller § 34.4 gjelder. */
-  arbeid: string;
-  /** VS-U86 punkt 12: datoen varselet etter § 34.1.3 oppga. */
-  klarOver: string;
-}
-
 /** Det parten har fylt ut i skjemaet for korrespondanse lagt til (OV-U79, OV-U80). */
 export interface Lagttilvalg {
   korrespondanse: Korrespondansevalg;
@@ -208,8 +196,8 @@ export interface Lagttilvalg {
   spor: Spor[];
   /** Svaret aksepten gjelder. */
   svar: string | null;
-  /** Varslene i korrespondansen, i flere spor (#2455, VS-U87). */
-  varsler: Varselvalg[];
+  /** Varslene i korrespondansen, én per rad, i flere spor (#2455, U-5 i BF-49, #3137). */
+  varsler: Varselradene;
 }
 
 export const tomtLagtTil = (spor: Spor): Lagttilvalg => ({
@@ -218,7 +206,7 @@ export const tomtLagtTil = (spor: Spor): Lagttilvalg => ({
   kategori: null,
   spor: [spor],
   svar: null,
-  varsler: [],
+  varsler: { rader: [], nye: 0 },
 });
 
 /**
@@ -252,23 +240,8 @@ export const fyllesUtISkjemaet = (
 export const svareneSomGjaldt = (u: Utledning, spor: Spor, dag: string) =>
   svareneISporet(u, spor).filter((s) => !dag || svaretGjaldt(u, s, dag));
 
-/** VS-U96 punkt 27: varselet etter § 34.3.3 og § 34.4 har en beskrivelse (VS-U105). */
-export const harArbeid = (h: Varselhjemmel): h is Kravpostvarselhjemmel =>
-  h === '34.3.3' || h === '34.4';
-
-/**
- * Varselet slik kommandoen bærer det: arbeidet bare etter § 34.3.3 og § 34.4, og datoen bare
- * etter § 34.1.3 (`varselfeil` i kjernen).
- */
-export const varselposten = (r: Pick<Varselvalg, 'hjemmel' | 'arbeid' | 'klarOver'>) =>
-  definert({
-    hjemmel: r.hjemmel,
-    arbeid: harArbeid(r.hjemmel) ? r.arbeid.trim() || undefined : undefined,
-    klar_over_utgiftene: r.hjemmel === '34.1.3' ? r.klarOver || undefined : undefined,
-  }) as Varselposten;
-
 /** Rekkefølgen varslene står i, som i prototypen (U-5 i BF-49). */
-const VARSELREKKEFOELGEN: readonly Varselhjemmel[] = [
+export const VARSELREKKEFOELGEN: readonly Varselhjemmel[] = [
   '32.2',
   '33.4',
   '34.1.2',
@@ -308,24 +281,18 @@ export function kategoriene(
   ];
 }
 
-/** Det som mangler i skjemaet, felt for felt, med meldingen ved feltet. */
+/**
+ * Det som mangler i skjemaet, felt for felt, med meldingen ved feltet. Det som mangler i
+ * varslene, står i radene (`manglerIRadene`).
+ */
 export function lagttilmangler(
   v: Lagttilvalg
-): Partial<
-  Record<Korrespondansefelt | 'avsender' | 'kategori' | 'svar' | 'varsler' | 'klarOver', string>
-> {
-  const klarOver = v.varsler.find((x) => x.hjemmel === '34.1.3')?.klarOver;
-  const dato = v.korrespondanse.dato;
+): Partial<Record<Korrespondansefelt | 'avsender' | 'kategori' | 'svar', string>> {
   return {
     ...korrespondansemangler(v.korrespondanse, { hva: 'korrespondanse' }),
     ...(v.avsender === null ? { avsender: LEGG_TIL.avsenderMangler } : {}),
     ...(v.kategori === null ? { kategori: LEGG_TIL.kategorienMangler } : {}),
     ...(v.kategori === 'aksept' && v.svar === null ? { svar: LEGG_TIL.svaretMangler } : {}),
-    ...(v.kategori === 'varsel' && !v.varsler.length ? { varsler: LEGG_TIL.varsleneMangler } : {}),
-    // U-6 i BF-48, VS-U83: datoen i varselet er ikke etter datoen korrespondansen ble sendt.
-    ...(v.kategori === 'varsel' && klarOver && dato && klarOver > dato
-      ? { klarOver: KUNNSKAPSDATO.etterSendt(klarOver, dato) }
-      : {}),
   };
 }
 
@@ -354,17 +321,17 @@ export const utenSkjemaet = (v: Korrespondansevalg, spor: Spor, hva: IkkeFyltUt)
 });
 
 /**
- * Varslene i korrespondansen i én kommando, også i flere spor (#2455, beslutningsdelen i VS-U87).
- * Kjernen avviser det den ikke godtar.
+ * Varslene i korrespondansen i én kommando, også i flere spor (#2455, beslutningsdelen i VS-U87),
+ * og flere etter § 34.3.3 og § 34.4 (#3137). Radene står etter bestemmelsen, og rader med samme
+ * bestemmelse i rekkefølgen parten la dem til. Kjernen avviser det den ikke godtar.
  */
 export function varselet(v: Lagttilvalg) {
   const r = registreringen(v.korrespondanse);
   return {
     type: 'varsel' as const,
-    varsler: VARSELREKKEFOELGEN.flatMap((h) => {
-      const x = v.varsler.find((y) => y.hjemmel === h);
-      return x ? [varselposten(x)] : [];
-    }),
+    varsler: VARSELREKKEFOELGEN.flatMap((h) =>
+      v.varsler.rader.filter((x) => x.hjemmel === h).map(varselposten)
+    ),
     ...r,
     korrespondansetype: r.korrespondansetype!,
   };

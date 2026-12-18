@@ -12,8 +12,6 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
-  import Datofelt from './Datofelt.svelte';
-  import Tekstomraade from './Tekstomraade.svelte';
   import Knapp from './Knapp.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Manglene from './Manglene.svelte';
@@ -30,17 +28,19 @@
   import {
     dokumentasjonen,
     fyllesUtISkjemaet,
-    harArbeid,
     kategoriene,
     lagtTil,
     lagttilmangler,
     svareneSomGjaldt,
     tilbudteVarsler,
     tomtLagtTil,
+    VARSELREKKEFOELGEN,
     varselet,
     type Lagttilvalg,
   } from './korrespondansen';
   import Lagttilmerknader from './Lagttilmerknader.svelte';
+  import Varselrader from './Varselrader.svelte';
+  import { manglerIRadene, type Varselrad } from './varselrader';
   import { brevet, sisteKunnskapsdatoen } from './lesing';
   import { fraLista, type Mangel } from './mangler';
   import { vedleggsgrense, vedleggskart } from './nysak';
@@ -97,8 +97,6 @@
   const varslene = $derived(tilbudteVarsler(tilbudte));
   // U-11 i BF-48: datoen etter punkt 34.1.3 parten sist oppga, ved feltet.
   const sisteKunnskapsdato = $derived(sisteKunnskapsdatoen(u));
-  // Et varsel kjernen ikke lenger tilbyr, er ikke valgt.
-  const valgteVarsler = $derived(valg.varsler.filter((x) => varslene.includes(x.hjemmel)));
   // Et valg som ikke lenger står, er ikke valgt.
   const kategori = $derived(
     valg.kategori !== null && kategorier.includes(valg.kategori) ? valg.kategori : null
@@ -120,7 +118,7 @@
     kategori === 'dokumentasjon'
       ? dokumentasjonen(valg, kjernesak.part)
       : kategori === 'varsel'
-        ? varselet({ ...valg, varsler: valgteVarsler })
+        ? varselet(valg)
         : kategori === 'aksept' && svaret
           ? lagtTil(aksepten(spor, svaret, kjernesak.regelversjon), valg.korrespondanse)
           : kategori === 'krav' && spor === 'forhold'
@@ -132,27 +130,46 @@
     (kategori === 'aksept' || kategori === 'krav') && kommando ? kommando : null
   );
 
-  const feltene = $derived(
-    lagttilmangler({ ...valg, kategori, svar: svaret, varsler: valgteVarsler })
+  const feltene = $derived(lagttilmangler({ ...valg, kategori, svar: svaret }));
+  // U-5 i BF-49, #3137: varslene som rader, med kjernens predikat for datoen etter § 34.1.3 (VS-U83).
+  const varselmangler = $derived(
+    kategori === 'varsel'
+      ? manglerIRadene(
+          { ...valg.varsler, utenfor: valg.korrespondanse },
+          {
+            prefiks: uid,
+            navnet: (r: Varselrad) => LEGG_TIL.varselnavn[r.hjemmel],
+            sendes: valg.korrespondanse.dato || null,
+            tilbudt: varslene,
+            etterBrevet: kjernesak.kunnskapsdatoEtterBrevet,
+            tekstene: {
+              ingen: VEDERLAGSVARSEL.ingenVarsler,
+              kanIkke: VEDERLAGSVARSEL.kanIkkeRegistreres,
+              arbeidMangler: (h) => VEDERLAGSVARSEL.beskrivelse[h].mangler,
+              etterBrevet: KUNNSKAPSDATO.etterSendt,
+            },
+          }
+        )
+      : []
   );
-  const mangler = $derived(
-    Object.entries(feltene).map(
+  const mangler = $derived([
+    ...Object.entries(feltene).map(
       ([felt, tekst]): Mangel => ({ felt: id(felt), post: null, tekst: tekst! })
-    )
-  );
+    ),
+    ...varselmangler,
+  ]);
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
   const feil = (felt: string): string | null =>
-    flyt.forsoekt ? ((feltene as Record<string, string | undefined>)[felt] ?? null) : null;
+    flyt.forsoekt
+      ? ((feltene as Record<string, string | undefined>)[felt] ??
+        flyt.feil(varselmangler.find((m) => m.felt === id(felt))))
+      : null;
+  let aapenRad = $state<string | null>(null);
+  let radene = $state<Varselrader<(typeof varslene)[number]> | null>(null);
   let oppsummering = $state<HTMLElement | null>(null);
 
   const viderekategori = (k: Korrespondansekategori | null): k is 'krav' | 'svar' =>
     fyllesUtISkjemaet(k, spor);
-
-  function velgVarsel(h: (typeof varslene)[number], valgt: boolean) {
-    valg.varsler = valgt
-      ? [...valg.varsler, { hjemmel: h, arbeid: '', klarOver: '' }]
-      : valg.varsler.filter((x) => x.hjemmel !== h);
-  }
 
   async function send() {
     if (!flyt.kontroller(mangler.length ? () => oppsummering : null)) return;
@@ -164,13 +181,18 @@
 
   const smal = medietreff(SMAL);
 
-  function gaaTil(m: Mangel, e: MouseEvent) {
+  async function gaaTil(m: Mangel, e: MouseEvent) {
+    if (await radene?.gaaTil(m, e)) return;
     e.preventDefault();
     const felt = document.getElementById(m.felt);
     if (felt instanceof HTMLFieldSetElement) fraLista(felt);
     felt?.focus();
   }
 </script>
+
+{#snippet fastDato()}
+  <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
+{/snippet}
 
 <!-- Registrering er ikke sending: ingen stegviser og ingen hilsen, og stempelet sier at
      korrespondansen ikke er lagt til (#2947). -->
@@ -247,58 +269,26 @@
             {:else if kategori === 'varsel'}
               <fieldset
                 class="gruppe"
-                id={id('varsler')}
-                tabindex="-1"
-                aria-describedby={[
-                  id('varsler-hjelp'),
-                  id('kapittel-b'),
-                  ...(feil('varsler') ? [id('varsler-feil')] : []),
-                ].join(' ')}
+                aria-describedby={`${id('varsler-hjelp')} ${id('kapittel-b')}`}
               >
                 <legend>{LEGG_TIL.varslene}</legend>
                 <p class="dempet" id={id('varsler-hjelp')}>{LEGG_TIL.varsleneHjelp}</p>
                 <!-- U-5: opplysningen om kapittel B, som ved varselet etter punkt 32.2 (VS-U77 punkt 29). -->
                 <p class="dempet" id={id('kapittel-b')}>{KORRESPONDANSEN.kapittelB}</p>
-                {#each varslene as h (h)}
-                  {@const x = valgteVarsler.find((y) => y.hjemmel === h)}
-                  <label class:valgt={!!x}>
-                    <input
-                      type="checkbox"
-                      checked={!!x}
-                      onchange={(e) => velgVarsel(h, e.currentTarget.checked)}
-                    />
-                    {LEGG_TIL.varselvalg(LEGG_TIL.varselnavn[h], h)}
-                  </label>
-                  {#if x && h === '34.1.3'}
-                    <div class="under">
-                      <Datofelt
-                        id={id('klarOver')}
-                        etikett={KUNNSKAPSDATO.etikett}
-                        hjelp={LEGG_TIL.klarOverHjelp}
-                        maks={valg.korrespondanse.dato || iDag}
-                        bind:verdi={x.klarOver}
-                        feil={feil('klarOver')}
-                        valgfri
-                      />
-                      {#if sisteKunnskapsdato}
-                        <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
-                      {/if}
-                    </div>
-                  {:else if x && harArbeid(h)}
-                    <div class="under">
-                      <Tekstomraade
-                        id={id(`arbeid-${h}`)}
-                        etikett={VEDERLAGSVARSEL.beskrivelse[h].etikett}
-                        hjelp={VEDERLAGSVARSEL.beskrivelse[h].hjelpRegistrert}
-                        bind:verdi={x.arbeid}
-                        rader={2}
-                      />
-                    </div>
-                  {/if}
-                {/each}
-                {#if feil('varsler')}<p class="feilmelding" id={id('varsler-feil')}>
-                    {feil('varsler')}
-                  </p>{/if}
+                <Varselrader
+                  bind:this={radene}
+                  {id}
+                  bind:valg={valg.varsler}
+                  bind:aapen={aapenRad}
+                  tilbudt={varslene}
+                  rekkefoelge={VARSELREKKEFOELGEN}
+                  registreres
+                  sendes={valg.korrespondanse.dato || null}
+                  sisteKunnskapsdato={!!sisteKunnskapsdato}
+                  {fastDato}
+                  klarOverHjelp={LEGG_TIL.klarOverHjelp}
+                  {feil}
+                />
               </fieldset>
             {:else if kategori === 'aksept'}
               <Valg
@@ -401,14 +391,6 @@
   }
   .gruppe label.valgt {
     background: var(--surface-selected);
-  }
-  .under {
-    padding-left: var(--spacing-8);
-  }
-  .feilmelding {
-    color: var(--danger);
-    font-size: 14px;
-    font-weight: 500;
   }
   .dempet {
     color: var(--ink-3);

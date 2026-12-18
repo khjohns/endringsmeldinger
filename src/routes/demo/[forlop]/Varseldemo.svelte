@@ -9,7 +9,7 @@
   import { dagensDato, NYSAK } from '#lib/components/varden/tekster/index.ts';
   import { kategoriFor, vedleggskart, type Forholdsvalg } from '#lib/components/varden/nysak.ts';
   import { VARSELNAVN } from '#lib/components/varden/tekster/felles.ts';
-  import { varselposten } from '#lib/components/varden/korrespondansen.ts';
+  import { varselposten } from '#lib/components/varden/varselrader.ts';
   import { kreverVederlagsvarsel, visVarslerINySak } from '#lib/kjernesak/demosak.ts';
 
   let props: ComponentProps<typeof NySak> = $props();

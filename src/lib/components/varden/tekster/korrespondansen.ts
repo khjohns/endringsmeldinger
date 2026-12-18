@@ -1,6 +1,6 @@
 import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
-import type { Korrespondansetype, Part, Sendemaate, Spor, Varselhjemmel } from '#kjerne/typer.ts';
+import type { Korrespondansetype, Part, Sendemaate, Spor } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, Rettingen } from '../lesing';
 import { GRENSEN_FOR_VEDLEGG, SPORNAVN, VARSELNAVN, brevref, brevrefStor } from './felles';
 import type { Korrespondansehva, Korrespondansekategori } from './typer';
@@ -135,10 +135,9 @@ export const LEGG_TIL = haerdet({
   // OV-U80: skjemaet åpnes i samme forløp og viser til korrespondansen.
   // U-5 i BF-49 og #2455: varslene i ett brev, også i flere spor.
   varslene: 'Hvilke varsler?',
-  varsleneHjelp: 'Velg ett eller flere. Varslene er gitt den dagen dokumentet ble sendt.',
-  varsleneMangler: 'Velg minst ett varsel.',
+  varsleneHjelp:
+    'Ett varsel per rad, slik dokumentet varslet dem. Varslene er gitt den dagen dokumentet ble sendt.',
   varselnavn: VARSELNAVN,
-  varselvalg: (navn: string, h: Varselhjemmel) => `${navn} (punkt ${h})`,
   klarOverHjelp: 'Datoen dokumentet oppgir, hvis det oppgir en.',
   neste: {
     krav: 'Kravskjemaet åpnes når du går videre. Det viser til korrespondansen, og du fyller det ut slik kravet står i dokumentet, uten begrunnelsen.',

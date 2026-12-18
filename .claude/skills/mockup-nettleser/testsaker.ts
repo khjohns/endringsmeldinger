@@ -727,8 +727,12 @@ export const TESTSAKER: Record<string, Testsak> = {
       await paaNytt.click();
       await te.getByRole('heading', { name: 'Legg til korrespondansen på nytt' }).waitFor();
       await te.getByRole('radio', { name: 'Varsel', exact: true }).check();
-      await te.getByRole('checkbox', { name: /^Varsel om fristforlengelse/ }).check();
-      await te.getByRole('checkbox', { name: /^Varsel om vederlagsjustering/ }).check();
+      // #3137: varslene står som rader, én per varsel.
+      for (const varselet of [/^Varsel om fristforlengelse/, /^Varsel om vederlagsjustering/]) {
+        await te.getByRole('button', { name: 'Legg til et varsel' }).click();
+        await te.getByRole('radio', { name: varselet }).check();
+        await te.getByRole('button', { name: 'Ferdig', exact: true }).click();
+      }
       await te.screenshot({ path: `${ut}/paa-nytt-skjema-te.png`, fullPage: true });
       await te.setViewportSize({ width: 390, height: 844 });
       await te.screenshot({ path: `${ut}/paa-nytt-skjema-te-390.png`, fullPage: true });
