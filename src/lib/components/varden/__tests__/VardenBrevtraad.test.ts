@@ -73,6 +73,8 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
     'true'
   );
   expect(within(brev).getByRole('button', { name: 'Last ned brevet som PDF' })).toBeDisabled();
+  // «Lukk brevet» står i verktøylinja bare ved siden av et skjema (#3066).
+  expect(within(brev).queryByRole('button', { name: 'Lukk brevet' })).toBeNull();
   // LV-U102: «Sendt …» står i verktøylinja ved plassen i tråden, ikke på arket, og bare én gang.
   expect(within(brev).getByRole('article')).not.toHaveTextContent('Sendt');
   const stempel = within(brev).getByTestId('stempel');

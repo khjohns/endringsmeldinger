@@ -12,9 +12,9 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | Komponent | Importører | Hva den er |
 | --- | ---: | --- |
 | [`Arbeidsflate`](../src/lib/components/varden/Arbeidsflate.svelte) | 8 | Arbeidet i sporet (Varden, prinsipp 8): hovedkolonnen med det brukeren gjør nå, og høyre kolonne med det som støtter arbeidet. |
-| [`Brev`](../src/lib/components/varden/Brev.svelte) | 5 | Brevet som lesespalte (Varden, skjerm C og D). |
+| [`Brev`](../src/lib/components/varden/Brev.svelte) | 3 | Brevet som lesespalte (Varden, skjerm C og D). |
 | [`Brevkontroll`](../src/lib/components/varden/Brevkontroll.svelte) | 21 | Brevet før sending (Varden, skjerm C): den låste teksten kjernen lager for kommandoen som lesespalte, og sendepanelet med virkningen av brevet. |
-| [`Brevpanel`](../src/lib/components/varden/Brevpanel.svelte) | 2 | Oppføringen som er valgt i brevtråden, ved siden av tråden (U-16 i BF-44 og BF-49): brevet slik det ble sendt, eller registreringene av korrespondanse lagt til. |
+| [`Brevpanel`](../src/lib/components/varden/Brevpanel.svelte) | 5 | Oppføringen som er valgt i brevtråden, ved siden av tråden (U-16 i BF-44 og BF-49): brevet slik det ble sendt, eller registreringene av korrespondanse lagt til. |
 | [`Brevskjema`](../src/lib/components/varden/Brevskjema.svelte) | 5 | Skallet for et skjema som blir et brev (#2119): utkastkortet med linja for korrespondanse lagt til, oppsummeringen av det som mangler, spørsmålene, knappen til brevkontrollen og «Forkast utkast» nederst (#3020), og høyre kolonne med panelet og tidslinja, eller brevet ved siden av. |
 | [`Brevsteg`](../src/lib/components/varden/Brevsteg.svelte) | 2 | Stegviseren for skjemaet og brevkontrollen (#2190). |
 | [`Brevtraad`](../src/lib/components/varden/Brevtraad.svelte) | 3 | Brevtråden, felles for sidene for forholdet, vederlaget og fristen (#1898, system.md «Brevene»): brevene nyest først, med parten i ringen, datoen, hva brevet er og brevnummeret, i én radform for alle oppføringene (U-5 og U-8 i BF-44, system.md «Brevtråden, versjon 3»). |
@@ -36,7 +36,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Gjelderhvis`](../src/lib/components/varden/Gjelderhvis.svelte) | 6 | «Subsidiært» over et spørsmål i svaret, som dempet tekst (#3024). |
 | [`Hjemmel`](../src/lib/components/varden/Hjemmel.svelte) | 3 | Bestemmelsen i NS 8407 til høyre på linja med overskriften i et skjema og med punktet i panelet (#3021), som dempet tekst og ikke som et merke (OV-U75, system.md, «Høyst tre nivåer av flater», #1925). |
 | [`Hovedlinjer`](../src/lib/components/varden/Hovedlinjer.svelte) | 2 | Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen forhåndsviser brevet, i brevets rekkefølge og med laget. |
-| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 37 | Knappen i Varden: 6 px radius, minst 44 px høy. |
+| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 39 | Knappen i Varden: 6 px radius, minst 44 px høy. |
 | [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 10 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
 | [`Korrespondansen`](../src/lib/components/varden/Korrespondansen.svelte) | 4 | Korrespondansen sendt utenfor løsningen: varselet i skjemaet for ny sak, fristkravet og vederlagskravet, og kravet, svaret eller aksepten som legges til (OV-U98). |
 | [`Kortsvar`](../src/lib/components/varden/Kortsvar.svelte) | 4 | To korte svar på et spørsmål med virkning, som knapperad (#3016, #3018). |

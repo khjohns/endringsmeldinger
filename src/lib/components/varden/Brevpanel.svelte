@@ -2,16 +2,17 @@
   Oppføringen som er valgt i brevtråden, ved siden av tråden (U-16 i BF-44 og BF-49): brevet slik
   det ble sendt, eller registreringene av korrespondanse lagt til. I høyre kolonne står arket fast
   og ruller i vinduet, med plassen blant oppføringene i tråden, pilene, PDF-nedlastingen og
-  fullskjerm over. Under 1181 px står det samme i raden.
+  fullskjerm over. Under 1181 px står det samme i raden. Ved siden av et skjema har verktøylinja
+  «Lukk brevet» ytterst til høyre (#3066).
 -->
 <script lang="ts">
-  import { ChevronLeft, ChevronRight, Download, Maximize, Minimize } from 'lucide-svelte';
+  import { ChevronLeft, ChevronRight, Download, Maximize, Minimize, X } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
   import Brev from './Brev.svelte';
   import Sendtstempel from './Sendtstempel.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
   import { sendtBrevhode, type Brevet } from './lesing';
-  import { MOTTATT, REGISTRERT, TRAADEN, brevtittel, dato } from './tekster';
+  import { MOTTATT, REGISTRERT, SKJEMA, TRAADEN, brevtittel, dato } from './tekster';
 
   let {
     brev,
@@ -22,6 +23,8 @@
     hentPdf,
     registreringene,
     verktoy,
+    id,
+    onlukk,
   }: {
     brev: Brevet;
     journal: Journalrad[];
@@ -34,6 +37,10 @@
     verktoy?: Snippet<[Brevet]>;
     onles?: (id: string) => void;
     hentPdf?: (id: string) => Promise<Blob>;
+    /** ID-en lenken som åpnet brevet, viser til med `aria-controls`. */
+    id?: string;
+    /** Ved siden av et skjema: «Lukk brevet» i verktøylinja (#3066). */
+    onlukk?: () => void;
   } = $props();
 
   let panel = $state<HTMLElement>();
@@ -54,6 +61,11 @@
           teller: '',
         }
       : REGISTRERT.plass(brev, indeks + 1, lesbare.length)
+  );
+  // Ved siden av et skjema har panelet ikke registreringene, og et brev uten tekst sier det (#3066).
+  const utenTekst = $derived(!brev.avsnitt && !registreringene);
+  const harVedlegg = $derived(
+    brev.vedlegg.length > 0 || brev.ogsaaLagtTil.some((o) => o.vedlegg.length)
   );
   const navn = $derived(
     brev.avsnitt ? TRAADEN.brevetSomSendt(brev) : REGISTRERT.arket(TRAADEN.hva(brev))
@@ -96,14 +108,17 @@
 
 <svelte:document onfullscreenchange={() => (full = document.fullscreenElement === panel)} />
 
-{#if brev.avsnitt || registreringene}
+{#if brev.avsnitt || registreringene || onlukk}
   <section
     bind:this={panel}
+    {id}
     class="brevpanel"
     class:iRaden
     aria-label={iRaden ? navn : brev.avsnitt ? TRAADEN.brevet : REGISTRERT.kolonnen}
   >
-    {#if !iRaden}
+    <!-- Ved siden av et skjema har også raden verktøylinja, så pilene og «Lukk brevet» står i alle
+      bredder (#3066). -->
+    {#if !iRaden || onlukk}
       <div class="hode">
         <div class="plass">
           <h2 aria-live="polite">
@@ -132,6 +147,9 @@
         <button type="button" aria-label={visning} title={visning} onclick={fullskjerm}>
           {#if full}<Minimize />{:else}<Maximize />{/if}
         </button>
+        {#if onlukk}
+          <button type="button" class="lukk" onclick={onlukk}><X />{SKJEMA.lukkBrevet}</button>
+        {/if}
       </div>
     {:else if verktoy}
       <div class="verktoy">{@render verktoy(brev)}</div>
@@ -146,7 +164,9 @@
         tabindex={iRaden ? undefined : 0}
         data-brevpanel={brev.id}
       >
-        {#if !brev.avsnitt}
+        {#if utenTekst}
+          <p class="utenTekst">{harVedlegg ? REGISTRERT.utenTekst : SKJEMA.utenTekst}</p>
+        {:else if !brev.avsnitt}
           {@render registreringene?.(brev, iRaden)}
         {:else}
           <Brev
@@ -165,12 +185,12 @@
     {/key}
     <!-- I raden står «Sendt herfra» under arket. Ved siden av tråden står stempelet i verktøylinja. -->
     {#if brev.avsnitt}
-      {#if iRaden}
+      {#if iRaden && !onlukk}
         <footer>
           {MOTTATT.sendt(brev.registrert)}{#if hentPdf}{@render nedlasting()}{/if}
         </footer>
       {/if}
-    {:else if brev.vedlegg.length || brev.ogsaaLagtTil.some((o) => o.vedlegg.length)}
+    {:else if !utenTekst && harVedlegg}
       <footer>{REGISTRERT.utenTekst}</footer>
     {/if}
     {#if feil}<p role="alert">{feil}</p>{/if}
@@ -279,6 +299,29 @@
   button:hover:enabled:not([aria-disabled='true']) {
     background: var(--surface);
     color: var(--brand);
+  }
+  .hode button {
+    flex: none;
+  }
+  .utenTekst {
+    margin: 0;
+    padding: var(--spacing-6);
+    background: var(--surface);
+    font-size: 14px;
+  }
+  .lukk {
+    white-space: nowrap;
+    display: inline-flex;
+    gap: var(--spacing-1);
+    width: auto;
+    margin-left: var(--spacing-2);
+    padding: 0 var(--spacing-3);
+    border: var(--rule);
+    background: var(--surface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
   }
   button:disabled,
   button[aria-disabled='true'] {

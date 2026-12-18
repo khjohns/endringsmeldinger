@@ -3,34 +3,35 @@
   til, oppsummeringen av det som mangler, spørsmålene, knappen til brevkontrollen og «Forkast
   utkast» nederst (#3020), og høyre kolonne med panelet og tidslinja, eller brevet ved siden av. Mønstrene står i `system.md`:
   `Utkastkort`, «Høyre kolonne i et skjema», «Lesing ved siden av», «En knapp er aldri sperret»
-  og «Forkast utkast». Svarskjemaet og kravskjemaene for vederlaget og fristen bruker det, og
+  og «Forkast utkast». Ved siden av blar pilene i brevene i tråden på siden for sporet, som på
+  sporsiden (`Brevpanel`, #3066). Svarskjemaet og kravskjemaene for vederlaget og fristen bruker det, og
   sendeflyten kommer fra `sendeflyt.svelte.ts`.
 -->
 <script lang="ts">
   import type { ComponentProps, Snippet } from 'svelte';
-  import type { Part } from '#kjerne/typer.ts';
+  import type { Part, Spor } from '#kjerne/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Korrespondansevalg } from './korrespondansen';
-  import { sendtBrevhode, type Brevet } from './lesing';
+  import type { Brevet } from './lesing';
+  import { lesbareVedSkjemaet } from './lesbare';
   import { faarPlass } from './fastlinje.svelte';
   import { fokuser, type Mangel } from './mangler';
   import type { sendeflyt } from './sendeflyt.svelte';
   import { brevetVedSiden } from './medie.svelte';
   import { utkastetsHode } from './utkastetsHode';
   import Arbeidsflate from './Arbeidsflate.svelte';
-  import Brev from './Brev.svelte';
+  import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Lagttillinje from './Lagttillinje.svelte';
-  import Leseramme from './Leseramme.svelte';
   import Manglene from './Manglene.svelte';
   import Panelramme from './Panelramme.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import { LEGG_TIL, SKJEMA, brevtittel, dato, type Gjelderlinje } from './tekster';
+  import { LEGG_TIL, type Gjelderlinje } from './tekster';
 
   let {
     id,
@@ -39,6 +40,7 @@
     u,
     avsender,
     oppfolging = null,
+    spor,
     onvedsiden,
     sendes = true,
     lagtTil = null,
@@ -66,6 +68,8 @@
     avsender: Part;
     /** Linja under tittelen, med lenken som åpner `brev` ved siden av (#3020). */
     oppfolging?: { linje: Gjelderlinje | null; brev: Brevet | null } | null;
+    /** Sporene brevet gjelder. Pilene ved brevet blar i brevene i tråden på siden for dem. */
+    spor: readonly Spor[];
     onvedsiden?: (vedSiden: boolean) => void;
     sendes?: boolean;
     /** Korrespondansen kravet eller svaret legges til fra (OV-U80), eller `null`. */
@@ -98,14 +102,18 @@
   const lesebrev = $derived(oppfolging?.brev ?? null);
   const leseId = `${uid}-lesebrev`;
   const lenkeId = `${uid}-brevlenke`;
+  const lesbare = $derived(lesbareVedSkjemaet(u, spor, [lesebrev]));
+  /** Brevet som står ved siden av, eller `null` når panelet står der. */
+  let valgtId = $state<string | null>(null);
+  const valgt = $derived(lesbare.find((b) => b.id === valgtId) ?? null);
+  const leser = $derived(valgt !== null);
   // Knappen forsvinner med brevet, så fokus går tilbake til brevnummeret som åpnet det (WCAG 2.4.3).
   function lukkBrevet() {
-    leser = false;
+    valgtId = null;
     void fokuser(() => document.getElementById(lenkeId));
   }
-  let leser = $state(false);
   const side = brevetVedSiden(
-    () => leser && lesebrev !== null,
+    () => leser,
     () => onvedsiden
   );
   const sendesHerfra = $derived(sendes && !lagtTil);
@@ -118,26 +126,8 @@
   const plass = faarPlass(() => [panelet]);
 </script>
 
-{#snippet brevet(b: Brevet, ramme: 'kant' | 'innfelt')}
-  <Brev
-    avsender={b.avsender}
-    brevhode={sendtBrevhode(b, kjernesak.journal)}
-    rammetekst={b.rammetekst}
-    merking={b.merking}
-    deresRef={b.deresRef}
-    dato={dato(b.registrert)}
-    tittel={brevtittel(b)}
-    avsnitt={b.avsnitt ?? []}
-    {ramme}
-  />
-{/snippet}
-
 {#snippet sendeknapp()}
   <Sendeknapp {flyt} onclick={knapp!.onclick} opptatt={knapp!.opptatt}>{knapp!.tekst}</Sendeknapp>
-{/snippet}
-
-{#snippet lukk()}
-  <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
 {/snippet}
 
 {#snippet gjelder()}
@@ -147,7 +137,7 @@
       kompakt
       iFlukt
       id={lenkeId}
-      onclick={() => (leser = !leser)}
+      onclick={() => (valgtId = valgt?.id === lesebrev.id ? null : lesebrev.id)}
       aria-expanded={leser}
       aria-controls={leser ? leseId : undefined}>{l.lenke}</Knapp
     >{:else}{l.lenke ?? ''}{/if}{l.etter}
@@ -173,10 +163,17 @@
         sendes={sendesHerfra}
         gjelder={oppfolging?.linje ? gjelder : undefined}
       >
-        {#if lesebrev && leser && side.smal}
+        {#if valgt && side.smal}
           <div class="innebrev" id={leseId}>
-            {@render brevet(lesebrev, 'kant')}
-            {@render lukk()}
+            <Brevpanel
+              brev={valgt}
+              journal={kjernesak.journal}
+              {lesbare}
+              iRaden
+              onles={(id) => (valgtId = id)}
+              hentPdf={kjernesak.hentPdf}
+              onlukk={lukkBrevet}
+            />
           </div>
         {/if}
         {#if lagtTil && part}
@@ -197,10 +194,16 @@
       </Utkastkort>
     {/snippet}
     {#snippet hoeyre()}
-      {#if lesebrev && side.vedSiden}
-        <Leseramme id={leseId} brev={lesebrev} bunn={lukk}>
-          {@render brevet(lesebrev, 'innfelt')}
-        </Leseramme>
+      {#if valgt && side.vedSiden}
+        <Brevpanel
+          id={leseId}
+          brev={valgt}
+          journal={kjernesak.journal}
+          {lesbare}
+          onles={(id) => (valgtId = id)}
+          hentPdf={kjernesak.hentPdf}
+          onlukk={lukkBrevet}
+        />
       {:else}
         <Panelramme
           bind:element={panelet}

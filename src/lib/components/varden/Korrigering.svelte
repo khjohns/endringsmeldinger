@@ -100,12 +100,18 @@
 {/snippet}
 
 <Datobrev
+  {kjernesak}
+  {u}
   id={uid}
   {hode}
   onsubmit={seBrevet}
   rader={[
     { dt: KORRIGERING.duKorrigerer, dd: KORRIGERING.opplysningen(opplysningen) },
-    { dt: KORRIGERING.oppgittI, dd: KORRIGERING.brevet(opplysningen.brev) },
+    {
+      dt: KORRIGERING.oppgittI,
+      dd: KORRIGERING.brevet(opplysningen.brev),
+      brev: opplysningen.brev,
+    },
   ]}
   virkninger={[KORRIGERING.straks, ...(lukket ? [KORRIGERING.lukket] : [])]}
   dato={{

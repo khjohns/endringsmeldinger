@@ -56,6 +56,8 @@ export const SKJEMA = haerdet({
   overskrift: 'Svar på kravet',
   lesBrevetHer: 'Les brevet',
   lukkBrevet: 'Lukk brevet',
+  /** Brevet ved siden av skjemaet er lagt til uten tekst og uten vedlegg (#3066). */
+  utenTekst: 'Løsningen har ikke teksten i dette brevet.',
   varselPunktTittel: 'Varselet om vederlagsjustering',
   // Standpunktet til varselet i leselinja og panelet før brevet kan lages (#3021).
   komITide: 'Kom i tide',
