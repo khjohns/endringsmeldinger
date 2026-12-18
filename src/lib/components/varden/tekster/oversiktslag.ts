@@ -17,7 +17,7 @@ interface Standpunktrad {
 }
 
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
-export function lagoverskrift({ vilkaar, heller }: Svarlaget): string {
+export function lagoverskrift({ vilkaar, heller }: Pick<Svarlaget, 'vilkaar' | 'heller'>): string {
   if (!vilkaar.length) return 'Byggherrens standpunkt';
   if (vilkaar.some((i) => i.art === 'beregningsregel'))
     return VEDERLAGET.lagetVilkaar(vilkaar, heller);

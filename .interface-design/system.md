@@ -170,14 +170,14 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten.
   Arbeidet i sporet begynner rett under.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
-  av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
-  er det felt inn: under topplinja står en rad med lenken «Saker», saksnummeret og sakens tittel,
+  av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 861 til 1899 px
+  er det felt inn (#3132): under topplinja står en rad med lenken «Saker», saksnummeret og sakens tittel,
   med Catenda til høyre, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). De to radene er én flate i
   `--surface` uten strek mellom seg, og streken under den valgte fanen ligger på skillelinja under
   dem (#2992). Saksnummeret står 24 px etter «Saker» i 14 px medium i `--ink-3`, og tittelen 8 px
   etter det i 16 px halvfet. En lang tittel brytes før Catenda. Med én tittellinje er topplinja,
-  raden for saken og fanene 60 + 48 + 44 px. Under 860 px står panelet over
+  raden for saken og fanene 60 + 48 + 44 px. Under 861 px står panelet over
   arbeidet, med «Saker», saksnummeret og Catenda til høyre på én linje og tittelen under, og sporene står som tre
   like faner uten rulling, med bare navnet, prikken for uleste og pennen for utkast.
 - **Fanene som står vannrett** (der panelet er felt inn, og under 861 px) har navnet, prikken for
@@ -938,16 +938,20 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Overskriften er «Brevene i saken» for forholdet og «Brevene» for et krav.
   Skjermlesere får også rekkefølgen «nyeste først».
   - Når overskriften allerede navngir forholdet, heter den gjeldende påberopelsen
-    «Totalentreprenørens påberopelse». Sitatet trenger da ingen egen etikett.
+    «Totalentreprenørens påberopelse».
     Pålegg og brev med flere spor beholder den fulle tittelen. Brevet har alltid sin egen tittel.
   - **Kompakte rader.** Bare brevet som vises til høyre, er åpent, og når siden lastes, er det
     brevet som venter på parten. En lukket rad har datolinja, tittelen, antall vedlegg (versjon 3
     under) og akseptfristen med handlingene, som alltid står ved brevet de gjelder. Datoopplysningen med «ifølge …» står bare i det åpne brevet.
-  - **Sammenligning av forholdet.** Når påberopelsen og svaret begge finnes, viser tråden
-    standpunkt og utdrag fra begge mens ett av dem er åpent. På smal skjerm vises
-    utdragene også før et brev åpnes. Ved søketreff i et lukket brev får søkeutdraget
-    plassen. Eldre brev og andre spor beholder kompakte rader. Bare det åpne brevet
-    får markeringen for valgt brev.
+  - **Påberopelsen og svaret står i et kort under tråden**, ikke i raden: «Påberopelsen og
+    svaret» på siden for forholdet, med samme form som «Kravet og svaret». Kortet har byggherrens
+    standpunkter i svaret på den gjeldende påberopelsen som hele setninger, per lag med
+    overskriften fra «Kravet og svaret», og «Det tidligere svaret» nederst. Det har ingen linje for
+    totalentreprenøren, og begrunnelsen og beskrivelsen står bare i brevet. Gjelder svaret en eldre
+    påberopelse, sier kortet at byggherren ikke har svart (oppdragsgiver 18.12 i
+    [#3107](https://github.com/khjohns/endringsmeldinger/issues/3107#issuecomment-7839757461),
+    skissen [paaberopelsen-og-svaret.html](../docs/design/prototyper/paaberopelsen-og-svaret.html)).
+    Raden har ingen standpunkter eller utdrag, heller ikke på smal skjerm før et brev åpnes.
   - **Datolinja** begynner med brevnummeret i fast bredde, så numrene står under hverandre.
     Korrespondanse uten nummer begynner med «Lagt til». Hvert brev har kort dato med årstall,
     som «12. des. 2026». Det er ingen egne månedsrader. Linja sier hvordan
@@ -1006,11 +1010,14 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Versjon 2 står der punktene under ikke sier noe annet.
   - **Raden svarer på hvem og når, hva, og hvor brevet står:** ringen og datolinja, tittelen, og
     relasjonen i datolinja med den doble ringen og flaten. Innholdet står i brevet i høyre kolonne. Beløp og
-    standpunkter står ikke i raden, fordi et tall uten lagene kan leses feil. «Sammenligning av
-    forholdet» står som før.
+    standpunkter står ikke i raden, fordi et tall uten lagene kan leses feil, heller ikke på siden
+    for forholdet (oppdragsgiver 18.12 i #3107).
   - **Tre ting står likevel i raden:** en handling parten kan gjøre nå, noe som avviker
     (akseptfristen med dagene som er igjen, «ulest», stanset levering, ulikt oppgitte datoer, en
-    retting) og et søketreff. En knapp ved brevet handlingen gjelder, fører saken videre, og et
+    retting) og et søketreff. Leveringen står likt i alle tre sporene: et brev som ikke er bekreftet
+    levert til Catenda, sier det også i lukket rad, og det åpne svaret med akseptfristen sier når det
+    ble levert (oppdragsgiver 18.12 i
+    [#3104](https://github.com/khjohns/endringsmeldinger/issues/3104#issuecomment-7839757729)). En knapp ved brevet handlingen gjelder, fører saken videre, og et
     nyere brev om noe annet flytter den ikke. En handling for en dato i brevet står i verktøylinja
     over brevet, og raden har en melding når datoen mangler (oppdragsgiver 18.12 i #3087). En dato
     parten har oppgitt, står i raden bare når den er korrigert, endret eller mangler. Ellers står den
