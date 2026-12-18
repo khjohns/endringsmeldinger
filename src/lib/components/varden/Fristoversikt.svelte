@@ -1,6 +1,6 @@
 <!--
   Siden for fristforlengelsen i oppsett B (BF-45, U-1 og U-14, som BF-44 U-16): hodet med overskriften
-  og hjemmelen dempet etter, brevtråden med dagene for hver frist ved brevet med kravet (U-12),
+  og hjemmelen dempet etter, brevtråden med
   varselet med avstanden fra datoen TE oppgir (U-8), veiledningen under byggherrens forespørsel
   (U-9), merknaden når TE hadde krevd dager før forespørselen (U-8 i BF-47) og akseptfristen over handlingene ved byggherrens svar (U-11). Under tråden står tidslinja
   «Varsler og datoer» og blokken «Varsler du kan sende», som på siden for vederlaget (U-8 i BF-52),
@@ -20,7 +20,6 @@
     brevITraaden,
     brevMedUtsagn,
     brevene,
-    eldreKravISporet,
     klarOverForholdet,
     oppfoelgingene,
     type Brevet,
@@ -34,7 +33,6 @@
   let {
     u,
     sporvisning = null,
-    betegnelser,
     fristtabell = { datoer: [] },
     vist = null,
     smal = false,
@@ -60,7 +58,6 @@
   const traad = $derived(brevITraaden(alle, 'frist'));
   const k = $derived(kravetOgSvaretIFristen(u, alle));
   const dagene = $derived(kravdagene(u));
-  const eldreKrav = $derived(eldreKravISporet(u, 'frist', alle));
   const akseptfrist = $derived(akseptfristen(u, 'frist'));
   const varsel = $derived(u.spor.frist.varsler['33.4'] ?? null);
   const klar = $derived(klarOverForholdet(u));
@@ -85,13 +82,12 @@
   });
 </script>
 
-<!-- Dagene for hver frist ved brevet med kravet (U-12), og varselet uten dager (U-8). -->
+<!-- Dagene for hver frist øverst i registreringene i høyre kolonne (U-12). Tråden viser dem ikke
+     (#3106). -->
 {#snippet oeverst(b: Brevet)}
   {@const frister = dagene.get(b.id)}
   {#if frister}
     <p class="kravtall">{FRISTEN.kravdagene(frister)}</p>
-  {:else if varsel?.dokument === b.id && b.art !== 'registrert'}
-    <p class="kravtall">{FRISTEN.varselUtenDager}</p>
   {/if}
 {/snippet}
 
@@ -130,11 +126,8 @@
     {vedleggslevering}
     deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
-    {eldreKrav}
     dokumentasjon={u.ikkeVurderteBrev}
-    venterPaaSvar={betegnelser.frist === 'venter_paa_svar'}
     {forslag}
-    {oeverst}
     {nederst}
     {vist}
     {smal}

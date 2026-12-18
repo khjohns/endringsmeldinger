@@ -248,7 +248,6 @@ describe('raden i tråden (#2560)', () => {
       spor: 'frist' as Spor,
       deler: brevtraaden(u),
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
       vist: vist(u, alle),
       ...(vedleggslevering ? { vedleggslevering } : {}),
@@ -258,8 +257,8 @@ describe('raden i tråden (#2560)', () => {
 
   // Kilde: U-5 i BF-44 og prototypen `vederlagsoversikt.html` v3, brev 6: et vedlegg som ikke er
   // levert, sier det ved filen; et levert vedlegg har ingen tekst. LV-U16 for stansen, og ordet
-  // «Catenda» etter språkfila.
-  it('et vedlegg som ikke er levert til Catenda, sier det ved filen, og et stanset vedlegg sier at leveringen er stanset (#2028)', async () => {
+  // «Catenda» etter språkfila. Filnavnene ellers står i brevet, ikke i raden (#3106).
+  it('et vedlegg som ikke er levert til Catenda, står med navnet i det åpne brevet, og et levert vedlegg står bare i antallet (#2028, #3106)', async () => {
     const traad = await traaden(
       (u) => u.spor.frist.gjeldendeKrav!.dokument,
       new Map([
@@ -268,29 +267,29 @@ describe('raden i tråden (#2560)', () => {
         ['c', { levert: null, stanset: true }],
       ])
     );
-    const filer = traad.getByRole('list', { name: /^Vedlegg til brev/ });
+    expect(traad.getByText('4 vedlegg')).toBeVisible();
+    const filer = traad.getByRole('list', { name: TRAADEN.vedleggIkkeLevert });
     expect(
       within(filer)
         .getAllByRole('listitem')
         .map((li) => li.textContent?.replace(/\s+/g, ' ').trim())
     ).toEqual([
-      'a.pdf',
       'b.pdf Ikke bekreftet levert til Catenda ennå.',
       'c.pdf Leveringen til Catenda er stanset.',
-      'd.pdf',
     ]);
+    expect(traad.queryByText(/[ad]\.pdf/)).toBeNull();
   });
 
-  // Kilde: system.md, «Brevtråden, versjon 3», som erstatter resultat 6 i #2560 («inntil to vedlegg»).
-  it('en lukket rad viser antall vedlegg og ikke filnavnene, og det åpne brevet viser alle (#2932)', async () => {
+  it('en rad viser antall vedlegg og ikke filnavnene, også når brevet er åpent (#2932, #3106)', async () => {
     const lukket = await traaden(() => null);
     expect(lukket.queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
     expect(lukket.getByText('4 vedlegg')).toBeVisible();
     expect(lukket.queryByText(/\.pdf/)).toBeNull();
     cleanup();
     const aapen = await traaden((u) => u.spor.frist.gjeldendeKrav!.dokument);
-    const alle = aapen.getByRole('list', { name: /^Vedlegg til brev/ });
-    expect(within(alle).getAllByRole('listitem')).toHaveLength(4);
+    expect(aapen.queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
+    expect(aapen.getByText('4 vedlegg')).toBeVisible();
+    expect(aapen.queryByText(/\.pdf/)).toBeNull();
   });
 
   // Kilde: system.md, «Brevtråden, versjon 3»: stanset levering er et avvik som står i raden, og
@@ -332,7 +331,6 @@ describe('raden i tråden (#2560)', () => {
         spor: 'frist' as Spor,
         deler: brevtraaden(u),
         dokumentasjon: [],
-        venterPaaSvar: false,
         onles: () => {},
         vist,
         smal: true,
@@ -386,7 +384,6 @@ describe('søk og navigasjon i brevtråden (#2561)', () => {
       spor: 'forhold' as const,
       deler: brevtraaden(u),
       dokumentasjon: [],
-      venterPaaSvar: false,
       vist: svar!.id,
     };
     const visning = render(Brevtraad, {
@@ -534,7 +531,6 @@ describe('én radform for alle oppføringene (#2932)', () => {
       brev,
       spor: 'vederlag' as Spor,
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
   const datolinja = (id: string) =>
@@ -608,7 +604,7 @@ describe('én radform for alle oppføringene (#2932)', () => {
   // Kilde: oppdragsgiver 13.12 i #2932 (#issuecomment-7680272403), alternativ A.
   it('«Lukk brevet» står ved tittelen når brevet står åpent i raden under 1181 px, og ikke ellers', () => {
     const brev = [rad('b1', 1, 'krav'), rad('b2', 2, 'svar')];
-    const props = { brev, spor: 'vederlag' as Spor, dokumentasjon: [], venterPaaSvar: false };
+    const props = { brev, spor: 'vederlag' as Spor, dokumentasjon: [] };
     const synlig = () => [...document.querySelectorAll('.meta')].map((e) => e.textContent?.trim());
     render(Brevtraad, { ...props, onles: () => {}, vist: 'b1', smal: true });
     expect(synlig()).toEqual(['Lukk brevet']);
@@ -656,7 +652,6 @@ describe('den doble ringen og paret (#3086)', () => {
       spor,
       deler: brevtraaden(u),
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: (id: string) => lest.push(id),
       vist: alle.at(-1)!.id,
     });
@@ -814,7 +809,6 @@ describe('form og lesing (#3088)', () => {
       brev: brevene(u),
       deler: brevtraaden(u),
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     };
     return { k1, k2, props, u };
@@ -843,7 +837,6 @@ describe('form og lesing (#3088)', () => {
       spor: 'frist',
       deler: brevtraaden(u),
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
     expect(tittel(k1)).toBe('Krav om fristforlengelse');
@@ -885,7 +878,6 @@ describe('form og lesing (#3088)', () => {
       spor: 'forhold' as const,
       deler: brevtraaden(u),
       dokumentasjon: [],
-      venterPaaSvar: false,
       paaberopelse: p!.id,
       onles: () => {},
     };

@@ -52,11 +52,9 @@ export const FRISTEN = haerdet({
     f.nummer ? `Frist ${f.nummer} ${f.navn}` : f.navn,
   /** Dagene og den nye fristen ved dagene (U-5): «20 dager · ny frist 15. september 2027». */
   nyFrist: (d: string) => `ny frist ${dato(d)}`,
-  /** Dagene i kravet ved brevet i tråden, i rekkefølgen i brevet (U-12). */
+  /** Dagene i kravet i registreringene i høyre kolonne, i rekkefølgen i brevet (U-12). */
   kravdagene: (frister: { nummer: string | null; navn: string; dager: number }[]) =>
     frister.map((f) => `${f.nummer ? `Frist ${f.nummer}` : f.navn}: ${dager(f.dager)}.`).join(' '),
-  /** Varselet etter punkt 33.4 uten dager ved brevet i tråden (U-8). */
-  varselUtenDager: 'Varsel etter punkt 33.4. Antall dager er ikke oppgitt.',
   kalenderdager: 'Dagene er kalenderdager. Ny frist er regnet fra fristen slik den er før kravet.',
   /** Gjeldende frist uten forlengelser i andre saker (U-5). */
   somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,

@@ -18,7 +18,14 @@ import {
 } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
-import type { Krav, Kravpost, Oppgjoersform, Standpunkt, Svar } from '#kjerne/typer.ts';
+import type {
+  Krav,
+  Kravpost,
+  Oppgjoersform,
+  Standpunkt,
+  Svar,
+  Vederlagsvarselhjemmel,
+} from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
@@ -216,8 +223,11 @@ export function kravbeloepene(u: Utledning): Map<string, number> {
  * punktet for varselet, som det får der varslingsplikten gjelder (VS-U3, OV-U15). Et brev uten
  * punktet sier ikke at det varsler, og står uten hjemmelen.
  */
-export function varsleneIKravene(u: Utledning, alle: Brevet[]): Map<string, string[]> {
-  const ut = new Map<string, string[]>();
+export function varsleneIKravene(
+  u: Utledning,
+  alle: Brevet[]
+): Map<string, Vederlagsvarselhjemmel[]> {
+  const ut = new Map<string, Vederlagsvarselhjemmel[]>();
   for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
     const id = varseletFoerKravet(u, hjemmel);
     const brev = alle.find((b) => b.id === id);
@@ -244,5 +254,23 @@ export function varseletIEldreKrav(u: Utledning): Map<string, string[]> {
     if (betegnelse && !ut.get(v.dokument)?.includes(betegnelse))
       ut.set(v.dokument, [...(ut.get(v.dokument) ?? []), betegnelse]);
   }
+  return ut;
+}
+
+/**
+ * Varslene datolinja nevner ved et brev med krav om vederlagsjustering (#3109): hjemlene kravet også
+ * er varselet etter (`varsleneIKravene`), og hjemlene for kravpostene et eldre krav er varselet for
+ * (`varseleneIEldreKrav`, OV-U120).
+ */
+export function varsleneIBrevene(
+  u: Utledning,
+  alle: Brevet[]
+): Map<string, Vederlagsvarselhjemmel[]> {
+  const ut = new Map<string, Vederlagsvarselhjemmel[]>();
+  const legg = (id: string, h: Vederlagsvarselhjemmel) => {
+    if (!ut.get(id)?.includes(h)) ut.set(id, [...(ut.get(id) ?? []), h]);
+  };
+  for (const [id, hjemler] of varsleneIKravene(u, alle)) for (const h of hjemler) legg(id, h);
+  for (const v of varseleneIEldreKrav(sakenNaa(u))) legg(v.dokument, v.hjemmel);
   return ut;
 }

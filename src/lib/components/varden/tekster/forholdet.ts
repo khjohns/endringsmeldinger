@@ -16,7 +16,6 @@ export const FORHOLDET = haerdet({
   utenNavn: 'Forholdet',
   registrertTittel: (part: Part) => `Korrespondanse fra ${PARTEN[part]}`,
   tilbake: 'Tilbake til forholdet',
-  svarIkkeRegistrert: 'Svar ikke registrert.',
   trukket: (b: Brevref | null) =>
     b ? `Påberopelsen er trukket i ${brevref(b)}.` : 'Påberopelsen er trukket.',
   tilknyttede: 'Tilknyttede krav',
