@@ -122,6 +122,8 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(brevet.getByRole('button', { name: 'Lukk brevet' }));
     expect(screen.queryByRole('region', { name: 'Brevet' })).toBeNull();
     expect(screen.getByRole('region', { name: /Tidslinje/ })).toBeTruthy();
+    // Kolonnene går tilbake til skjemaets oppsett når brevet er lukket (/code-review i #3135).
+    expect(screen.getByRole('form').closest('.flate')).not.toHaveClass('leser');
     await fireEvent.click(lenken);
     expect(
       within(screen.getByRole('region', { name: 'Brevet' })).getByRole('region', {

@@ -31,7 +31,7 @@
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import { LEGG_TIL, SKJEMA, type Gjelderlinje } from './tekster';
+  import { LEGG_TIL, type Gjelderlinje } from './tekster';
 
   let {
     id,
@@ -102,7 +102,7 @@
   const lesebrev = $derived(oppfolging?.brev ?? null);
   const leseId = `${uid}-lesebrev`;
   const lenkeId = `${uid}-brevlenke`;
-  const lesbare = $derived(lesbareVedSkjemaet(u, spor, lesebrev));
+  const lesbare = $derived(lesbareVedSkjemaet(u, spor, [lesebrev]));
   /** Brevet som står ved siden av, eller `null` når panelet står der. */
   let valgtId = $state<string | null>(null);
   const valgt = $derived(lesbare.find((b) => b.id === valgtId) ?? null);
@@ -128,10 +128,6 @@
 
 {#snippet sendeknapp()}
   <Sendeknapp {flyt} onclick={knapp!.onclick} opptatt={knapp!.opptatt}>{knapp!.tekst}</Sendeknapp>
-{/snippet}
-
-{#snippet lukk()}
-  <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
 {/snippet}
 
 {#snippet gjelder()}
@@ -172,10 +168,12 @@
             <Brevpanel
               brev={valgt}
               journal={kjernesak.journal}
+              {lesbare}
               iRaden
+              onles={(id) => (valgtId = id)}
               hentPdf={kjernesak.hentPdf}
+              onlukk={lukkBrevet}
             />
-            {@render lukk()}
           </div>
         {/if}
         {#if lagtTil && part}

@@ -30,7 +30,7 @@
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON, SKJEMA } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON } from './tekster';
 
   let {
     kjernesak,
@@ -63,7 +63,7 @@
   const enig = $derived(!!u.spor.forhold.enighet && !!svarbrevet);
 
   const sporbrev = $derived(brev.filter((b) => b.spor.includes('forhold')));
-  const lesbare = $derived(lesbareVedSkjemaet(u, ['forhold'], kravbrev));
+  const lesbare = $derived(lesbareVedSkjemaet(u, ['forhold'], [kravbrev, svarbrevet]));
 
   // Teksten står slik den sist ble sendt (S-3 B i BF-10).
   $effect.pre(() => {
@@ -92,7 +92,7 @@
 
   // Brevene står ved siden av utkastet, og på smal skjerm under det, der høyre kolonne står
   // under arbeidet (mønsteret i vederlagssvaret, oppdragsgiver 29.10, #1391).
-  const side = brevetVedSiden();
+  const side = brevetVedSiden(() => valgt !== null);
 
   // Byggherrens svar står åpent fra start, ellers det nyeste brevet. `null` når brevet er lukket.
   let valgtId = $state<string | null | undefined>(undefined);
@@ -154,7 +154,7 @@
 
   {#snippet hoeyre()}
     {#if valgt}
-      <!-- Under 1181 px står brevet i raden og lukkes med lenken under, som i `Brevskjema`. -->
+      <!-- Under 1181 px står brevet i raden, som i `Brevskjema`. -->
       <Brevpanel
         id={id('brevet')}
         brev={valgt}
@@ -165,9 +165,6 @@
         hentPdf={kjernesak.hentPdf}
         onlukk={lukkBrevet}
       />
-      {#if side.smal}
-        <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
-      {/if}
     {:else}
       <div class="stoette kolonnegruppe">
         <!-- Panelet har bare stegviseren og stempelet, som står over arket under 1181 px. -->

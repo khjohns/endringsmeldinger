@@ -64,6 +64,9 @@
   );
   // Ved siden av et skjema har panelet ikke registreringene, og et brev uten tekst sier det (#3066).
   const utenTekst = $derived(!brev.avsnitt && !registreringene);
+  const harVedlegg = $derived(
+    brev.vedlegg.length > 0 || brev.ogsaaLagtTil.some((o) => o.vedlegg.length)
+  );
   const navn = $derived(
     brev.avsnitt ? TRAADEN.brevetSomSendt(brev) : REGISTRERT.arket(TRAADEN.hva(brev))
   );
@@ -113,7 +116,9 @@
     class:iRaden
     aria-label={iRaden ? navn : brev.avsnitt ? TRAADEN.brevet : REGISTRERT.kolonnen}
   >
-    {#if !iRaden}
+    <!-- Ved siden av et skjema har også raden verktøylinja, så pilene og «Lukk brevet» står i alle
+      bredder (#3066). -->
+    {#if !iRaden || onlukk}
       <div class="hode">
         <div class="plass">
           <h2 aria-live="polite">
@@ -160,7 +165,7 @@
         data-brevpanel={brev.id}
       >
         {#if utenTekst}
-          <p class="utenTekst">{REGISTRERT.utenTekst}</p>
+          <p class="utenTekst">{harVedlegg ? REGISTRERT.utenTekst : SKJEMA.utenTekst}</p>
         {:else if !brev.avsnitt}
           {@render registreringene?.(brev, iRaden)}
         {:else}
@@ -185,7 +190,7 @@
           {MOTTATT.sendt(brev.registrert)}{#if hentPdf}{@render nedlasting()}{/if}
         </footer>
       {/if}
-    {:else if !utenTekst && (brev.vedlegg.length || brev.ogsaaLagtTil.some((o) => o.vedlegg.length))}
+    {:else if !utenTekst && harVedlegg}
       <footer>{REGISTRERT.utenTekst}</footer>
     {/if}
     {#if feil}<p role="alert">{feil}</p>{/if}

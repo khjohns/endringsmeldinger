@@ -17,7 +17,6 @@
   import { brevene } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
-  import { SKJEMA } from './tekster';
   import Datofelt from './Datofelt.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Hovedlinjer from './Hovedlinjer.svelte';
@@ -71,7 +70,7 @@
   const smal = medietreff(SMAL);
   const radbrev = $derived(rader.find((r) => r.brev)?.brev ?? null);
   const aapnes = $derived(brevene(u).find((b) => b.id === radbrev?.id) ?? null);
-  const lesbare = $derived(aapnes ? lesbareVedSkjemaet(u, aapnes.spor, aapnes) : []);
+  const lesbare = $derived(aapnes ? lesbareVedSkjemaet(u, aapnes.spor, [aapnes]) : []);
   /** Brevet som står ved siden av, eller `null` når panelet står der. */
   let valgtId = $state<string | null>(null);
   const valgt = $derived(lesbare.find((b) => b.id === valgtId) ?? null);
@@ -125,7 +124,6 @@
       {#if valgt && smal.treff}
         <div class="innebrev">
           {@render lesepanel(true)}
-          <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
         </div>
       {/if}
 
