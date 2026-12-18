@@ -69,9 +69,8 @@
   }
 
   .btn:focus-visible {
-    outline: none;
-    border-color: var(--color-wire-focus);
-    box-shadow: 0 0 0 2px var(--color-vekt-bg);
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
 
   .btn:disabled {
