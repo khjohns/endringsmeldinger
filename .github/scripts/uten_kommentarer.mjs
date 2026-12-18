@@ -18,12 +18,17 @@ const { diagnostics } = api.transpileModule(kilde, { fileName: fil, reportDiagno
 if (diagnostics?.length) process.exit(3);
 
 const kildefil = api.createSourceFile(fil, kilde).sourceFile;
+// En setning i en setningsliste slutter alltid med `;` i utskriften, så en grense ASI setter
+// (`return` og `x` på hver sin linje) ikke ser ut som `return x`.
+const iSetningsliste = (n) => n.parent?.statements?.includes(n) === true;
 const tokener = (n, ut = []) => {
   if (SyntaxKind[n.kind]?.startsWith('JSDoc')) return ut;
   const barn = getChildren(n, kildefil);
   if (barn.length === 0) {
-    if (n.kind !== SyntaxKind.EndOfFile) ut.push(n.getText(kildefil));
+    const tekst = n.getText(kildefil);
+    if (n.kind !== SyntaxKind.EndOfFile && tekst !== '') ut.push(tekst);
   } else for (const b of barn) tokener(b, ut);
+  if (iSetningsliste(n) && ut.at(-1) !== ';') ut.push(';');
   return ut;
 };
 // Én linje per setning på toppnivå, med semikolonet inntil, som `SETNING` i flytting.py leser.
