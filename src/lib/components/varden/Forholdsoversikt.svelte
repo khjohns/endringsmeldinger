@@ -52,7 +52,6 @@
   const innhold = $derived(brevinnholdene(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
   const forholdet = $derived(forholdetISaken(u));
-  const merke = $derived(betegnelser.forhold);
 </script>
 
 <Sporside tittel={forholdet?.navn ?? FORHOLDET.utenNavn} siste={traad.at(-1)}>
@@ -69,7 +68,6 @@
     svarPaaForholdet={u.spor.forhold.gjeldendeSvar?.dokument}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
-    venterPaaSvar={merke === 'venter_paa_svar'}
     {vist}
     {smal}
     {uleste}

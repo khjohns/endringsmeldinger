@@ -370,7 +370,6 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
         spor,
         datoene: datolinjene(u, []),
         dokumentasjon: [],
-        venterPaaSvar: false,
         onles: () => {},
       });
       const rad = await raden('e-post fra totalentreprenøren, sendt 14. oktober 2026');

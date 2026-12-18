@@ -128,7 +128,6 @@
     deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
     dokumentasjon={u.ikkeVurderteBrev}
-    venterPaaSvar={betegnelser.frist === 'venter_paa_svar'}
     {forslag}
     {nederst}
     {vist}

@@ -145,7 +145,6 @@
     {fulgtOpp}
     {varsleneIBrevet}
     dokumentasjon={u.ikkeVurderteBrev}
-    venterPaaSvar={betegnelser.vederlag === 'venter_paa_svar'}
     {forslag}
     nederst={fristen}
     {levering}
