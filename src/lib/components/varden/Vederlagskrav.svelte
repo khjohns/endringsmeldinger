@@ -1022,6 +1022,7 @@
   {kjernesak}
   {u}
   avsender="TE"
+  spor={['vederlag']}
   oppfolging={eldre
     ? {
         linje: paaberopelsen ? HODET.forholdet(forholdet?.navn ?? null, paaberopelsen) : null,

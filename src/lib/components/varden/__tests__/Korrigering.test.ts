@@ -7,7 +7,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { finnForloep, type Demosak, type Startjournal } from '#lib/kjernesak/demosak.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import {
@@ -265,6 +265,22 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     ).toBeTruthy();
     // Brevet står ikke ved siden av mens TE skriver (S-4b A).
     expect(screen.queryByRole('article')).toBeNull();
+  });
+
+  it('brevet datoen er oppgitt i, åpnes ved siden av med verktøylinja fra sporsiden, og «Lukk brevet» gir panelet tilbake (oppdragsgiver 18.12 i #3066)', async () => {
+    aapne('BF-02A', 'te-har-mottatt-svaret');
+    await tilForholdet();
+    await fireEvent.click(await korrigeringslenken());
+    const lenken = within(document.querySelector('.gjelder') as HTMLElement).getByRole('button');
+    expect(lenken.getAttribute('aria-expanded')).toBe('false');
+    await fireEvent.click(lenken);
+    const brevet = within(screen.getByRole('region', { name: 'Brevet' }));
+    expect(brevet.getByRole('article')).toBeTruthy();
+    expect(brevet.getByRole('button', { name: 'Neste oppføring' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: /Tidslinje/ })).toBeNull();
+    await fireEvent.click(brevet.getByRole('button', { name: 'Lukk brevet' }));
+    expect(screen.queryByRole('region', { name: 'Brevet' })).toBeNull();
+    await waitFor(() => expect(lenken).toHaveFocus());
   });
 
   it('korrigeringen har ikke hilsenen, som de andre skjemaene (#3020 punkt 5)', async () => {

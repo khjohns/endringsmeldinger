@@ -3,12 +3,21 @@
   datoen etter punkt 34.1.3 (BF-48) og rettingen av datoen for et varsel eller et krav lagt til
   (BF-50). Utkastkortet har opplysningen brevet gjelder, hva brevet gjør med saken, datofeltet og
   forklaringen, med knappen til brevkontrollen og «Forkast utkast» nederst (#3065). Panelet til
-  høyre har hovedlinjene over tidslinja. Kalleren lager kommandoen, kontrollerer datoen og sender.
+  høyre har hovedlinjene over tidslinja. Brevet en rad viser til, åpnes ved siden av, med pilene fra
+  sporsiden (`Brevpanel`, #3066). Kalleren lager kommandoen, kontrollerer datoen og sender.
 -->
 <script lang="ts">
   import { FileText } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
+  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
+  import Brevpanel from './Brevpanel.svelte';
+  import Knapp from './Knapp.svelte';
+  import { brevene } from './lesing';
+  import { lesbareVedSkjemaet } from './lesbare';
+  import { fokuser } from './mangler';
+  import { SKJEMA } from './tekster';
   import Datofelt from './Datofelt.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Hovedlinjer from './Hovedlinjer.svelte';
@@ -22,6 +31,8 @@
 
   let {
     id,
+    kjernesak,
+    u,
     hode,
     onsubmit,
     rader,
@@ -38,10 +49,12 @@
   }: {
     /** Prefikset for ID-ene; datofeltet har `${id}-dato`. */
     id: string;
+    kjernesak: Kjernesakkontekst;
+    u: Utledning;
     hode: ReturnType<typeof utkastetsHode>;
     onsubmit: () => void;
-    /** Opplysningen brevet gjelder, som rader med etikett og verdi. */
-    rader: { dt: string; dd: string }[];
+    /** Opplysningen brevet gjelder, som rader med etikett og verdi. `brev` gjør verdien til en lenke. */
+    rader: { dt: string; dd: string; brev?: { id: string } }[];
     /** Hva brevet gjør med saken, ett avsnitt per linje. */
     virkninger: string[];
     dato: { etikett: string; hjelp: string; maks: string; feil: string | null };
@@ -56,9 +69,35 @@
     onforkast: () => void;
   } = $props();
   const smal = medietreff(SMAL);
+  const radbrev = $derived(rader.find((r) => r.brev)?.brev ?? null);
+  const aapnes = $derived(brevene(u).find((b) => b.id === radbrev?.id) ?? null);
+  const lesbare = $derived(aapnes ? lesbareVedSkjemaet(u, aapnes.spor, aapnes) : []);
+  /** Brevet som står ved siden av, eller `null` når panelet står der. */
+  let valgtId = $state<string | null>(null);
+  const valgt = $derived(lesbare.find((b) => b.id === valgtId) ?? null);
+  const leseId = $derived(`${id}-lesebrev`);
+  const lenkeId = $derived(`${id}-brevlenke`);
+  // Knappen forsvinner med brevet, så fokus går tilbake til lenken som åpnet det (WCAG 2.4.3).
+  function lukkBrevet() {
+    valgtId = null;
+    void fokuser(() => document.getElementById(lenkeId));
+  }
 </script>
 
-<Arbeidsflate>
+{#snippet lesepanel(iRaden: boolean)}
+  <Brevpanel
+    id={leseId}
+    brev={valgt!}
+    journal={kjernesak.journal}
+    {lesbare}
+    {iRaden}
+    onles={(b) => (valgtId = b)}
+    hentPdf={kjernesak.hentPdf}
+    onlukk={lukkBrevet}
+  />
+{/snippet}
+
+<Arbeidsflate leser={!!valgt && !smal.treff}>
   {#snippet hoved()}
     {#if smal.treff}<Skjemasteg onkontroll={onsubmit} />{/if}
     <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" {onsubmit}>
@@ -68,11 +107,27 @@
           {#each rader as r (r.dt)}
             <div>
               <dt>{r.dt}</dt>
-              <dd>{r.dd}</dd>
+              <dd>
+                {#if r.brev && aapnes}<Knapp
+                    variant="lenke"
+                    kompakt
+                    iFlukt
+                    id={lenkeId}
+                    onclick={() => (valgtId = valgt ? null : aapnes.id)}
+                    aria-expanded={!!valgt}
+                    aria-controls={valgt ? leseId : undefined}>{r.dd}</Knapp
+                  >{:else}{r.dd}{/if}
+              </dd>
             </div>
           {/each}
         </dl>
       </div>
+      {#if valgt && smal.treff}
+        <div class="innebrev">
+          {@render lesepanel(true)}
+          <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
+        </div>
+      {/if}
 
       <div class="innhold">
         <div class="virkning">
@@ -106,19 +161,28 @@
   {/snippet}
 
   {#snippet hoeyre()}
-    <Panelramme fast stegene onkontroll={onsubmit}>
-      <Hovedlinjer
-        tittel={panel.tittel}
-        tom={panel.tom}
-        linjer={panel.linjer}
-        alternativer={false}
-      />
-    </Panelramme>
-    {@render tidslinje()}
+    {#if valgt && !smal.treff}
+      {@render lesepanel(false)}
+    {:else}
+      <Panelramme fast stegene onkontroll={onsubmit}>
+        <Hovedlinjer
+          tittel={panel.tittel}
+          tom={panel.tom}
+          linjer={panel.linjer}
+          alternativer={false}
+        />
+      </Panelramme>
+      {@render tidslinje()}
+    {/if}
   {/snippet}
 </Arbeidsflate>
 
 <style>
+  .innebrev {
+    display: grid;
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-4);
+  }
   .gjelder {
     display: flex;
     gap: var(--spacing-3);

@@ -103,6 +103,24 @@ describe('Varden med brukerforløpet BF-01', () => {
     ).toHaveLength(1);
   });
 
+  it('brevet ved siden av skjemaet har verktøylinja fra sporsiden, med pilene i brevene i sporet og «Lukk brevet» i verktøylinja (oppdragsgiver 18.12 i #3066)', async () => {
+    aapne('bh-har-mottatt-vederlagskravet');
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    const lenken = within(document.querySelector('.gjelder') as HTMLElement).getByRole('button');
+    await fireEvent.click(lenken);
+    const brevet = within(screen.getByRole('region', { name: 'Brevet' }));
+    const nummer = lenken.textContent!.replace(/^b/, 'B');
+    expect(brevet.getByRole('heading', { name: new RegExp(`^${nummer}`) })).toBeTruthy();
+    expect(brevet.getByRole('button', { name: 'Forrige oppføring' })).toBeTruthy();
+    expect(brevet.getByRole('button', { name: 'Neste oppføring' })).toBeTruthy();
+    expect(brevet.getByRole('button', { name: 'Lukk brevet' })).toBeTruthy();
+    // Panelet med punktene og tidslinja står ikke der mens brevet er åpent.
+    expect(screen.queryByRole('region', { name: /Tidslinje/ })).toBeNull();
+    await fireEvent.click(brevet.getByRole('button', { name: 'Lukk brevet' }));
+    expect(screen.queryByRole('region', { name: 'Brevet' })).toBeNull();
+    expect(screen.getByRole('region', { name: /Tidslinje/ })).toBeTruthy();
+  });
+
   it('#2994: omslaget har saken øverst, så sporene, så partene og avsenderen nederst, og prosjektet står ikke i avsenderen når topplinja har det', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const kjernesak = lagKjernesak({

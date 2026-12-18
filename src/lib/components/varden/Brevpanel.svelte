@@ -2,16 +2,17 @@
   Oppføringen som er valgt i brevtråden, ved siden av tråden (U-16 i BF-44 og BF-49): brevet slik
   det ble sendt, eller registreringene av korrespondanse lagt til. I høyre kolonne står arket fast
   og ruller i vinduet, med plassen blant oppføringene i tråden, pilene, PDF-nedlastingen og
-  fullskjerm over. Under 1181 px står det samme i raden.
+  fullskjerm over. Under 1181 px står det samme i raden. Ved siden av et skjema har verktøylinja
+  «Lukk brevet» ytterst til høyre (#3066).
 -->
 <script lang="ts">
-  import { ChevronLeft, ChevronRight, Download, Maximize, Minimize } from 'lucide-svelte';
+  import { ChevronLeft, ChevronRight, Download, Maximize, Minimize, X } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
   import Brev from './Brev.svelte';
   import Sendtstempel from './Sendtstempel.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
   import { sendtBrevhode, type Brevet } from './lesing';
-  import { MOTTATT, REGISTRERT, TRAADEN, brevtittel, dato } from './tekster';
+  import { MOTTATT, REGISTRERT, SKJEMA, TRAADEN, brevtittel, dato } from './tekster';
 
   let {
     brev,
@@ -22,6 +23,8 @@
     hentPdf,
     registreringene,
     verktoy,
+    id,
+    onlukk,
   }: {
     brev: Brevet;
     journal: Journalrad[];
@@ -34,6 +37,10 @@
     verktoy?: Snippet<[Brevet]>;
     onles?: (id: string) => void;
     hentPdf?: (id: string) => Promise<Blob>;
+    /** ID-en lenken som åpnet brevet, viser til med `aria-controls`. */
+    id?: string;
+    /** Ved siden av et skjema: «Lukk brevet» i verktøylinja (#3066). */
+    onlukk?: () => void;
   } = $props();
 
   let panel = $state<HTMLElement>();
@@ -99,6 +106,7 @@
 {#if brev.avsnitt || registreringene}
   <section
     bind:this={panel}
+    {id}
     class="brevpanel"
     class:iRaden
     aria-label={iRaden ? navn : brev.avsnitt ? TRAADEN.brevet : REGISTRERT.kolonnen}
@@ -132,6 +140,9 @@
         <button type="button" aria-label={visning} title={visning} onclick={fullskjerm}>
           {#if full}<Minimize />{:else}<Maximize />{/if}
         </button>
+        {#if onlukk}
+          <button type="button" class="lukk" onclick={onlukk}><X />{SKJEMA.lukkBrevet}</button>
+        {/if}
       </div>
     {:else if verktoy}
       <div class="verktoy">{@render verktoy(brev)}</div>
@@ -279,6 +290,19 @@
   button:hover:enabled:not([aria-disabled='true']) {
     background: var(--surface);
     color: var(--brand);
+  }
+  .lukk {
+    display: inline-flex;
+    gap: var(--spacing-1);
+    width: auto;
+    margin-left: var(--spacing-2);
+    padding: 0 var(--spacing-3);
+    border: var(--rule);
+    background: var(--surface);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
   }
   button:disabled,
   button[aria-disabled='true'] {

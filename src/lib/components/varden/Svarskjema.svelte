@@ -429,6 +429,7 @@
   {kjernesak}
   {u}
   avsender="BH"
+  spor={[spor]}
   oppfolging={{
     linje: HODET.svar(kravbrevet, gjeldende),
     brev: kravbrevet,
