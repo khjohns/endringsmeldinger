@@ -1086,6 +1086,14 @@
   .handling:has(> :global(.lenker:first-child)) {
     padding-top: 0;
   }
+  /* Knappen rett under tittelen står like tett på den som en melding (#3087). */
+  .innhold:not(:has(*)) {
+    display: none;
+  }
+  .rad + .handling,
+  .rad + .innhold:not(:has(*)) + .handling {
+    padding-top: 0;
+  }
   .tom .part {
     border-style: dashed;
     color: var(--ink-3);

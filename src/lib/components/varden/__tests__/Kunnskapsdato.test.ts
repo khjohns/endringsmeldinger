@@ -236,6 +236,13 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     aapne('bh-har-mottatt-kravet');
     await fireEvent.click(demopanel().getByRole('radio', { name: 'BH' }));
     await tilVederlaget();
+    // Byggherren ser meldingen som tekst, uten lenken i verktøylinja (#3087).
+    const varselet = await innlegget(3);
+    expect(varselet.tekst).toContain(
+      'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.'
+    );
+    expect(varselet.li.queryByRole('button', { name: /har ikke oppgitt/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /utgiftene ble kjent/ })).toBeNull();
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     const kortet = within(screen.getByText('Varselet etter punkt 34.1.3').closest('section')!);
     expect(

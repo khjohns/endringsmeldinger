@@ -243,8 +243,9 @@
   .verktoy:empty {
     display: none;
   }
+  /* I raden står lenken med samme innrykk som linja under arket. */
   div.verktoy {
-    margin-bottom: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-4);
   }
   .plass {
     display: flex;
