@@ -113,7 +113,7 @@ const VARDEN = [
         await fane(page, /^Forholdet/, /^Forholdet/).click();
         await page.getByRole('button', { name: 'Svar på påberopelsen', exact: true }).click();
         await page.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
-        await page.getByRole('radio', { name: 'Avslår kravet på endringsordre' }).check();
+        await page.getByRole('radio', { name: 'Avslår' }).check();
         await page.getByRole('button', { name: 'Se brevet før sending' }).first().click();
         await page.getByRole('group', { name: 'Dette mangler før brevet kan lages:' }).waitFor();
       },
