@@ -1,8 +1,9 @@
 # Vurdering: hva en rad i brevtråden viser, og hva som skal stå igjen
 
 Kartlegging og forslag for [#3091](https://github.com/khjohns/endringsmeldinger/issues/3091).
-Kontrollert commit: `aa5fc34` på `main`, 18.12.2026. Forslaget er ikke vedtatt. Det legges fram
-for oppdragsgiver før noe bygges, og delene som fjernes, blir egne byggeissues.
+Kontrollert commit: `aa5fc34` på `main`, 18.12.2026. Oppdragsgiver valgte de anbefalte
+alternativene 18.12 (se «Svarene» under). Valgene er arbeidsvalg i #3091, ikke vedtak, og delene
+som fjernes, bygges i egne issues.
 
 **Kildegrunnlag:** [`Brevtraad.svelte`](../../src/lib/components/varden/Brevtraad.svelte) og
 det sidene legger inn i raden: `oeverst`, `nederst` og `fristen` i
@@ -112,7 +113,7 @@ om det som følger med, og det versjon 3 lar stå. Det siste står slik:
 | Et søketreff | I tittelen eller som utdrag (R-2, R-5) |
 
 Delene som fjernes eller flyttes, er R-6, R-7, R-8, R-9, R-10, R-11 uten korrigering, R-15, R-16
-uten endring og R-25. Hver av dem blir et byggeissue når forslaget er bekreftet.
+uten endring og R-25. Byggeissuene står under «Svarene».
 
 ## Spørsmål til oppdragsgiver
 
@@ -132,6 +133,18 @@ uten endring og R-25. Hver av dem blir et byggeissue når forslaget er bekreftet
    - A (anbefalt): Si det i tittelen eller datolinja (#3092 og #3084), og fjern linja.
    - B: Behold linjene i den åpne raden.
 
+## Svarene
+
+Oppdragsgiver svarte 18.12, i økta bak PR #3105. Svarene står ordrett i
+[#3091](https://github.com/khjohns/endringsmeldinger/issues/3091).
+
+| Spørsmål | Svar | Byggeissue |
+| --- | --- | --- |
+| 1. Sammenligningen av forholdet | A | [#3107](https://github.com/khjohns/endringsmeldinger/issues/3107) |
+| 2. Datoene partene har oppgitt | A. Om handlingen da skal stå i høyre kolonne ved brevet, avgjøres i #3087 | [#3108](https://github.com/khjohns/endringsmeldinger/issues/3108) |
+| 3. Det som sier hva brevet er | A | [#3109](https://github.com/khjohns/endringsmeldinger/issues/3109) |
+| Beløpet, dagene og filnavnene (R-6, R-7, R-25) | Forslaget | [#3106](https://github.com/khjohns/endringsmeldinger/issues/3106) |
+
 ## Funn utenfor issuet
 
 - **F-1. Leveringen av brevet vises bare på siden for vederlaget.** Linjene i R-19 og R-20
@@ -147,5 +160,5 @@ uten endring og R-25. Hver av dem blir et byggeissue når forslaget er bekreftet
 - **Ikke kontrollert:** hvordan radene ser ut i demoruta, hvor lange de blir i de virkelige
   forløpene, og om «Varsler og datoer» viser avstanden til varselet slik R-15 gjør. Det siste må
   kontrolleres i byggeissuet før R-15 fjernes.
-- Forslaget endrer ingen vedtak. Det endrer «Sammenligning av forholdet» i versjon 3 hvis svaret på
-  spørsmål 1 er A eller B. Da føres endringen i systemfila i byggeissuet.
+- Forslaget endrer ingen vedtak. Svaret på spørsmål 1 endrer «Sammenligning av
+  forholdet» i versjon 3. Endringen føres i systemfila i #3107.
