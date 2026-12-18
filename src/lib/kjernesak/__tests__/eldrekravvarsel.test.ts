@@ -20,6 +20,8 @@ import {
   varsleneKravetKanViseTil,
 } from '#lib/kjernesak/vederlagskrav.ts';
 import { SOM_BREV } from '#kjerne/tester/brevet.ts';
+import { brevene } from '#lib/components/varden/lesing.ts';
+import { varsleneIBrevene } from '#lib/components/varden/vederlagsoversikt.ts';
 import { KLAR_OVER, PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
 
 it.each(['34.1.3', '34.3.3', '34.4'] as const)(
@@ -180,5 +182,18 @@ describe('VS-U114: varslene skjemaet tilbyr for et krav lagt til', () => {
     const { u, v } = medVarselet();
     expect(varsleneKravetKanViseTil(u, '2026-09-28').map((x) => x.id)).toEqual([v]);
     expect(varsleneKravetKanViseTil(u).map((x) => x.id)).toEqual([v]);
+  });
+});
+
+describe('datolinja ved brevet med det eldre kravet (#3109)', () => {
+  it('nevner varselet om regningsarbeid som det eldre kravet gir for posten (OV-U120)', async () => {
+    const u = await saken([medP1('regningsarbeid')], true);
+    const eldre = u.spor.vederlag.kravUtenforRekken[0]!.dokument;
+    expect(varsleneIBrevene(u, brevene(u)).get(eldre)).toEqual(['34.4']);
+  });
+
+  it('kontrollsak: uten det eldre kravet har ingen brev varselet etter punkt 34.4 i datolinja', async () => {
+    const u = await saken([medP1('regningsarbeid')], false);
+    expect([...varsleneIBrevene(u, brevene(u)).values()].flat()).not.toContain('34.4');
   });
 });

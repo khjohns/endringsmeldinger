@@ -468,15 +468,6 @@ export function oppfoelgingene(u: Utledning, alle: Brevet[]): Map<string, Brevre
   return ut;
 }
 
-/**
- * Brevene med et krav et senere krav i sporet følger opp, også når brevet har et krav som
- * gjelder i et annet spor og derfor ikke er fulgt opp som helhet (`oppfoelgingene`, U-5 i BF-44).
- */
-export function eldreKravISporet(u: Utledning, spor: Spor, alle: Brevet[]): Set<string> {
-  const brev = new Map(alle.map((b) => [b.id, b]));
-  return new Set(oppfoelgingeneISporet(u, spor, brev).map((o) => o.dokument));
-}
-
 /** Det en tekst trenger for å vise til et brev, med eller uten nummer. */
 export type Brevref = Pick<Brevet, 'id' | 'nummer' | 'registrert' | 'omtale' | 'art'>;
 

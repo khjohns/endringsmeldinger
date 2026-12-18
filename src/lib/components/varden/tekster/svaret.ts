@@ -1,5 +1,5 @@
 import { opplistet, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
-import { medBeskrivelsen } from '#kjerne/frosset/ordlyd.ts';
+import { medBeskrivelsen, VARSELTITTEL_I_TRAADEN } from '#kjerne/frosset/ordlyd.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { SVARTITTEL_PAA_VARSELET, svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -499,3 +499,6 @@ export const SVARET_UTENFOR = haerdet({
   manglerDatoen: 'Oppgi datoen svaret ble sendt.',
   manglerIdentifikasjon: 'Oppgi en kort beskrivelse av dokumentet.',
 } as const);
+
+/** Titlene i tråden på et brev med ett varsel om vederlagsjustering (#3092), for datolinja (#3109). */
+export const VARSELTITLENE_I_TRAADEN = VARSELTITTEL_I_TRAADEN;

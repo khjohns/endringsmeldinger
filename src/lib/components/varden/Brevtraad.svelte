@@ -13,7 +13,7 @@
   import { ChevronDown, ChevronUp, File, Search, X } from 'lucide-svelte';
   import { tick, type Snippet } from 'svelte';
   import { finnBrev } from './brevsoek';
-  import type { Part, Spor } from '#kjerne/typer.ts';
+  import type { Part, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
   import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
@@ -41,7 +41,7 @@
     paaberopelse,
     svarPaaForholdet,
     fulgtOpp = new Map(),
-    eldreKrav = new Set(),
+    varsleneIBrevet = new Map(),
     dokumentasjon,
     venterPaaSvar,
     forslag,
@@ -59,7 +59,6 @@
     handlingerVed = [],
     handling,
     brevet,
-    oeverst,
     nederst,
     levering = new Map(),
     vedleggslevering = new Map(),
@@ -82,11 +81,10 @@
     /** Brevet som følger opp et eldre krav, etter brevet med det eldre (`oppfoelgingene`). */
     fulgtOpp?: Map<string, Brevref>;
     /**
-     * Brevene med et krav et senere krav i sporet følger opp (`eldreKravISporet`). Tallet i
-     * kravet øverst står dempet, også når tittelen ikke er det fordi brevet har et krav som
-     * gjelder i et annet spor (U-5 i BF-44).
+     * Varslene et brev med krav om vederlagsjustering også gir, som datolinja nevner
+     * (`varsleneIBrevene`, #3109).
      */
-    eldreKrav?: ReadonlySet<string>;
+    varsleneIBrevet?: ReadonlyMap<string, readonly Vederlagsvarselhjemmel[]>;
     /** De registrerte brevene kjernen ikke vurderer innholdet i (OV-U19). */
     dokumentasjon: string[];
     /** Sporets betegnelse er «Svar ikke registrert» (MM-U30). */
@@ -117,11 +115,6 @@
     handling?: Snippet<[string]>;
     /** Brevet slik det ble sendt, i raden. */
     brevet?: Snippet<[Brevet]>;
-    /**
-     * Det siden viser først under hodet på brevet, som beløpet i et krav (U-12 i BF-44). Tallet i
-     * kravet har klassen `kravtall`.
-     */
-    oeverst?: Snippet<[Brevet]>;
     /**
      * Det siden viser sist under brevet, over handlingen, som akseptfristen (U-11 i BF-44). Det
      * andre argumentet sier om brevet er åpent; en lukket rad viser bare akseptfristen og det som
@@ -369,11 +362,10 @@
     {@const hva = tittelen(b)}
     {@const valgt = vist === b.id}
     {@const tilHoeyre = valgt && !smal}
-    <!-- Filnavnene står aldri i raden for korrespondanse lagt til, så treffet i et filnavn står der
-         også når den er valgt (U-16 i BF-49). -->
+    <!-- Filnavnene står ikke i raden, så treffet i et filnavn står der også når brevet er valgt
+         (U-16 i BF-49, #3106). -->
     {@const funnet = treff.get(b.id)}
-    {@const utdrag =
-      !valgt || (b.art === 'registrert' && funnet?.utdrag?.vedlegg) ? funnet?.utdrag : null}
+    {@const utdrag = !valgt || funnet?.utdrag?.vedlegg ? funnet?.utdrag : null}
     {@const titteltreff = funnet?.tittel}
     {@const brevbetjening = b.avsnitt && !tilHoeyre ? (valgt ? TRAADEN.lukk : TRAADEN.les) : null}
     {@const aapen = valgt}
@@ -394,6 +386,7 @@
         : []),
       ...(registrert ? [[{ tekst: REGISTRERT.lagtTilAv(regs) }]] : []),
       ...TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id)),
+      ...TRAADEN.medVarsel(varsleneIBrevet.get(b.id) ?? []),
     ]}
     {@const vedleggene = registrert ? regs.flatMap((r) => r.vedlegg) : b.vedlegg}
     {@const ikkeLevert = vedleggene.flatMap((v) => {
@@ -495,17 +488,14 @@
           </span>
         {/if}
       </div>
-      {#if utdrag && !(utdrag.vedlegg && aapen && !registrert)}
+      {#if utdrag}
         <p class="soekeutdrag">
           {utdrag.vedlegg ? TRAADEN.vedleggstreff : ''}{utdrag.foer}<mark>{utdrag.ord}</mark
           >{utdrag.etter}
         </p>
       {/if}
-      {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || oeverst || nederst}
+      {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || nederst}
         <div class="innhold">
-          {#if oeverst && aapen && !registrert}
-            <div class="oeverst" class:eldre-krav={eldreKrav.has(b.id)}>{@render oeverst(b)}</div>
-          {/if}
           {#if registrert}
             <!-- U-16 i BF-49: kategorien, typen, avsenderen, sendedatoen og antall vedlegg i én linje,
                  og under den bare det som avviker. Resten står i høyre kolonne. -->
@@ -609,32 +599,36 @@
               >
             </div>
           {/if}
-          {#if vedleggene.length && (!aapen || registrert)}
+          <!-- Antallet, ikke filnavnene: de står i brevet (#3106). Et vedlegg som ikke er levert, står
+               med navnet i det åpne brevet, fordi brevet ikke viser leveringen (U-5 i BF-44). -->
+          {#if vedleggene.length}
             {#if !registrert}
               <p class="om vedleggstall">
                 <File size={14} aria-hidden="true" />{TRAADEN.antallVedlegg(vedleggene.length)}
               </p>
             {/if}
-            {#if stansede}
-              <p class="om">{TRAADEN.vedleggStanset(stansede, vedleggene.length)}</p>
+            {#if aapen && !registrert && ikkeLevert.length}
+              <ul class="filer" aria-label={TRAADEN.vedleggIkkeLevert}>
+                {#each b.vedlegg as fil, k (k)}
+                  {@const l = vedleggslevering.get(fil.vedlegg_id)}
+                  {#if l?.levert === null}
+                    <li class="fil venter">
+                      <File size={14} aria-hidden="true" /><span class="navn">{fil.filnavn}</span>
+                      <span class="levering">{TRAADEN.vedleggetIkkeLevert(l.stanset)}</span>
+                    </li>
+                  {/if}
+                {/each}
+              </ul>
+            {:else}
+              {#if stansede}
+                <p class="om">{TRAADEN.vedleggStanset(stansede, vedleggene.length)}</p>
+              {/if}
+              {#if ikkeLevert.length > stansede}
+                <p class="om">
+                  {TRAADEN.vedleggIkkeBekreftet(ikkeLevert.length - stansede, vedleggene.length)}
+                </p>
+              {/if}
             {/if}
-            {#if ikkeLevert.length > stansede}
-              <p class="om">
-                {TRAADEN.vedleggIkkeBekreftet(ikkeLevert.length - stansede, vedleggene.length)}
-              </p>
-            {/if}
-          {:else if b.vedlegg.length}
-            <ul class="filer" aria-label={TRAADEN.vedlegg(b)}>
-              {#each b.vedlegg as fil, k (k)}
-                {@const l = vedleggslevering.get(fil.vedlegg_id)}
-                {@const venter = l?.levert === null}
-                <li class="fil" class:venter>
-                  <File size={14} aria-hidden="true" /><span class="navn">{fil.filnavn}</span>
-                  {#if venter}<span class="levering">{TRAADEN.vedleggetIkkeLevert(l.stanset)}</span
-                    >{/if}
-                </li>
-              {/each}
-            </ul>
           {/if}
           {@render nederst?.(b, aapen)}
         </div>
@@ -1037,20 +1031,6 @@
   }
   .innhold > :global(.melding[data-art='info']) {
     border-left: 0;
-  }
-  .oeverst {
-    display: contents;
-  }
-  /* Beløpet eller dagene i kravet (U-12 i BF-44), dempet i et eldre krav som tittelen (U-5). */
-  .oeverst :global(.kravtall) {
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--ink);
-    font-variant-numeric: tabular-nums;
-  }
-  .oeverst.eldre-krav :global(.kravtall) {
-    font-weight: 400;
-    color: var(--ink-2);
   }
   .datolinje {
     font-size: 14px;

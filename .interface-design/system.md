@@ -998,8 +998,14 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - **Kategorien står først i linja under tittelen**, i halvfet `--ink`: «Krav · e-post fra
     totalentreprenøren, sendt 28. september 2026». Høyre side av tittelraden er plassen
     for «Lukk brevet» under 1181 px. Fet skrift i `--brand` er fortsatt bare nummeret på brevet som gjelder.
-  - **En lukket rad viser antall vedlegg**, med et lite filikon, ikke filnavnene. Navnene står i høyre kolonne, og et søketreff i et
-    filnavn gir linja med navnet.
+  - **En rad viser antall vedlegg**, med et lite filikon, ikke filnavnene, også når brevet er åpent.
+    Navnene står i høyre kolonne, og et søketreff i et filnavn gir linja med navnet. Et vedlegg som
+    ikke er levert til Catenda, står med navnet i det åpne brevet, fordi brevet ikke viser
+    leveringen. Beløpet og dagene i et krav står heller ikke i den åpne raden (oppdragsgiver 18.12
+    i #3091, #3106).
+  - **Et krav som også varsler**, sier det i datolinja med navnet fra titlene i tråden: «med varsel
+    om vederlagsjustering», og ved et eldre krav som er varselet for en post, «med varsel om
+    regningsarbeid» (oppdragsgiver 18.12 i #3091, #3109).
   - **Registrert korrespondanse er en lukket rad som de andre**, og tittelen åpner registreringene
     i høyre kolonne. Datolinja sier hvem som la den til. Arket har ikke brevhode og står i
     `--font-sans`, med merket «Registrert» der et brev har «Sendt …», så det ikke ligner et sendt

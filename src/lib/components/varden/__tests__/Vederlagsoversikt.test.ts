@@ -29,7 +29,7 @@ import {
   vedleggsleveringene,
   type Brevet,
 } from '#lib/components/varden/lesing.ts';
-import { FRISTEN, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
+import { FRISTEN, TRAADEN, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 const kravetOgSvaretI = (u: Utledning) => kravetOgSvaret(u, brevene(u));
@@ -239,28 +239,30 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
   });
 
-  it('beløpet i hvert krav står ved brevet, og det eldre kravet er fulgt opp (U-5, U-12)', async () => {
-    // Beløpet står i brevet som er åpent (#2560), så hvert krav åpnes for seg.
+  it('den åpne raden har ikke beløpet, og datolinja sier hvilket varsel kravet også gir (U-12, #3106, #3109)', async () => {
     const aapnet = async (krav: (u: Utledning) => string) => {
       cleanup();
       await vis(BF44.steg, krav);
       return document.querySelector<HTMLElement>('[aria-current="true"]')!;
     };
-    // Leselinja i prototypen `vederlagsoversikt.html` v3: kravet som også er varselet, sier
-    // hjemmelen ved beløpet (U-12). Brev 2 er det første kravet og varsler etter punkt 34.1.2, og
-    // brev 3 har den særskilte posten og varsler etter punkt 34.1.3 (OV-U5).
+    // Brev 2 er det første kravet og varsler etter punkt 34.1.2, og brev 3 har den særskilte
+    // posten og varsler etter punkt 34.1.3 (OV-U5, U-12). Navnene er titlene i tråden (#3092).
     const nyest = await aapnet((u) => u.spor.vederlag.krav.at(-1)!.dokument);
-    expect(nyest.querySelector('.kravtall')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      '190 000 kr, med varsel etter punkt 34.1.3.'
+    expect(nyest.textContent).not.toMatch(/190\s000\skr/);
+    expect(nyest.querySelector('.dato')?.textContent).toContain(
+      'med varsel om særskilt vederlagsjustering'
     );
-    expect(nyest.querySelector('.oeverst')?.classList.contains('eldre-krav')).toBe(false);
     const eldst = await aapnet((u) => u.spor.vederlag.krav[0]!.dokument);
-    expect(eldst.querySelector('.kravtall')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      '125 000 kr, med varsel etter punkt 34.1.2.'
-    );
-    // Datolinja sier at kravet er oppdatert (#2560), og beløpet står dempet, som tittelen (U-5).
+    expect(eldst.textContent).not.toMatch(/125\s000\skr/);
     expect(eldst.querySelector('.dato')?.textContent).toContain('oppdatert i brev 3');
-    expect(eldst.querySelector('.oeverst')?.classList.contains('eldre-krav')).toBe(true);
+    expect(eldst.querySelector('.dato')?.textContent).toContain('med varsel om vederlagsjustering');
+  });
+
+  it('datolinja nevner hvert varsel én gang, med navnene fra titlene i tråden (#3109)', () => {
+    expect(TRAADEN.medVarsel([])).toEqual([]);
+    expect(TRAADEN.medVarsel(['34.1.2', '34.4', '34.4'])).toEqual([
+      [{ tekst: 'med varsel om vederlagsjustering og varsel om regningsarbeid' }],
+    ]);
   });
 
   it('navngir innsigelsen og brevet om varselet i begge lesekortene (#2210, BF-44 U-2)', async () => {

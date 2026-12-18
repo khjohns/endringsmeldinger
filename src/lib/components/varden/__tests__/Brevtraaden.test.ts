@@ -258,8 +258,8 @@ describe('raden i tråden (#2560)', () => {
 
   // Kilde: U-5 i BF-44 og prototypen `vederlagsoversikt.html` v3, brev 6: et vedlegg som ikke er
   // levert, sier det ved filen; et levert vedlegg har ingen tekst. LV-U16 for stansen, og ordet
-  // «Catenda» etter språkfila.
-  it('et vedlegg som ikke er levert til Catenda, sier det ved filen, og et stanset vedlegg sier at leveringen er stanset (#2028)', async () => {
+  // «Catenda» etter språkfila. Filnavnene ellers står i brevet, ikke i raden (#3106).
+  it('et vedlegg som ikke er levert til Catenda, står med navnet i det åpne brevet, og et levert vedlegg står bare i antallet (#2028, #3106)', async () => {
     const traad = await traaden(
       (u) => u.spor.frist.gjeldendeKrav!.dokument,
       new Map([
@@ -268,29 +268,29 @@ describe('raden i tråden (#2560)', () => {
         ['c', { levert: null, stanset: true }],
       ])
     );
-    const filer = traad.getByRole('list', { name: /^Vedlegg til brev/ });
+    expect(traad.getByText('4 vedlegg')).toBeVisible();
+    const filer = traad.getByRole('list', { name: TRAADEN.vedleggIkkeLevert });
     expect(
       within(filer)
         .getAllByRole('listitem')
         .map((li) => li.textContent?.replace(/\s+/g, ' ').trim())
     ).toEqual([
-      'a.pdf',
       'b.pdf Ikke bekreftet levert til Catenda ennå.',
       'c.pdf Leveringen til Catenda er stanset.',
-      'd.pdf',
     ]);
+    expect(traad.queryByText(/[ad]\.pdf/)).toBeNull();
   });
 
-  // Kilde: system.md, «Brevtråden, versjon 3», som erstatter resultat 6 i #2560 («inntil to vedlegg»).
-  it('en lukket rad viser antall vedlegg og ikke filnavnene, og det åpne brevet viser alle (#2932)', async () => {
+  it('en rad viser antall vedlegg og ikke filnavnene, også når brevet er åpent (#2932, #3106)', async () => {
     const lukket = await traaden(() => null);
     expect(lukket.queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
     expect(lukket.getByText('4 vedlegg')).toBeVisible();
     expect(lukket.queryByText(/\.pdf/)).toBeNull();
     cleanup();
     const aapen = await traaden((u) => u.spor.frist.gjeldendeKrav!.dokument);
-    const alle = aapen.getByRole('list', { name: /^Vedlegg til brev/ });
-    expect(within(alle).getAllByRole('listitem')).toHaveLength(4);
+    expect(aapen.queryByRole('list', { name: /^Vedlegg/ })).toBeNull();
+    expect(aapen.getByText('4 vedlegg')).toBeVisible();
+    expect(aapen.queryByText(/\.pdf/)).toBeNull();
   });
 
   // Kilde: system.md, «Brevtråden, versjon 3»: stanset levering er et avvik som står i raden, og
