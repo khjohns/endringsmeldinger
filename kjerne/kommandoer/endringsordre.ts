@@ -166,7 +166,7 @@ function hindrer(
   if (!kanInngaaIEo(u)) throw new Error(`kanInngaaIEo avviser ${omtalt} uten en grunn over`);
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
   const brevet = dokumentene.find((d) => d.id === krav.dokument) as Dokument;
-  // LV-U53: brevet viser til påberopelsen med merkingen og datoen (#3060).
+  // LV-U44, LV-U53: brevet viser til påberopelsen med merkingen og datoen (#3060).
   const paaberopelsen = omtalen(brevet, rettedeSendedatoer(dokumentene).get(brevet.id));
   if (paaberopelsen === null)
     return {
