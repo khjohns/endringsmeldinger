@@ -250,14 +250,14 @@ describe('fristen etter forlengelsene (GFK-U19)', () => {
 });
 
 describe('A11: KOE-saken i en sendt endringsordre og dagene i postene (EO-U41, EO-U50, #2999)', () => {
-  const HENVISNINGEN: Handling = {
+  const henvisningen: Handling = {
     handling: 'henvisning',
     art: 'inngaar_i_endringsordre',
     fra_sak: '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20',
     fra_hendelse: '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c7d',
     navn: 'H1',
   };
-  const ENIG = [PAABEROPELSE, FRISTKRAVET, brevet(forholdet('godkjent'), fristen())];
+  const enig = [PAABEROPELSE, FRISTKRAVET, brevet(forholdet('godkjent'), fristen())];
 
   async function utledningen(steg: Handling[]) {
     const forloep: Forloep = { id: 'forlengelser', rader: [], start: null, steg, kontroller: [] };
@@ -265,7 +265,7 @@ describe('A11: KOE-saken i en sendt endringsordre og dagene i postene (EO-U41, E
   }
 
   it('enigheten teller i datoen, men saken er tatt ut for fullmakten, når endringsordren ikke gjengir den (EO-U50, punkt 70)', async () => {
-    const u = await utledningen([...ENIG, HENVISNINGEN]);
+    const u = await utledningen([...enig, henvisningen]);
     expect(forlengelseneISaken(u, new Set())).toEqual({
       tattMed: [
         { fristId: 1, dager: 10, grunnlag: 'avtalt', ikkeForFullmakten: true },
@@ -276,7 +276,7 @@ describe('A11: KOE-saken i en sendt endringsordre og dagene i postene (EO-U41, E
   });
 
   it('saken er tatt helt ut når endringsordren gjengir enigheten (EO-U41)', async () => {
-    const u = await utledningen([...ENIG, HENVISNINGEN]);
+    const u = await utledningen([...enig, henvisningen]);
     expect(forlengelseneISaken(u, new Set([u.spor.frist.enighet!.holder]))).toEqual({
       tattMed: [],
       ikkeTattMed: [],
@@ -288,7 +288,7 @@ describe('A11: KOE-saken i en sendt endringsordre og dagene i postene (EO-U41, E
       PAABEROPELSE,
       FRISTKRAVET,
       brevet(forholdet('godkjent'), fristen({ dager: 3 })),
-      HENVISNINGEN,
+      henvisningen,
     ]);
     expect(forlengelseneISaken(u, new Set())).toEqual({ tattMed: [], ikkeTattMed: [] });
   });
