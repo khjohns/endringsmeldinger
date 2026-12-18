@@ -163,12 +163,12 @@ describe('Siden for forholdet', () => {
     expect(container.textContent).not.toMatch(/grunnlag/i);
   });
 
-  it('ubesvart påberopelse: raden har parten, datoen, hva brevet er og brevnummeret, og «Svar ikke registrert» står øverst i tråden, nyest først (#1898 punkt 3, U-5 i BF-44, MM-U30)', async () => {
+  it('ubesvart påberopelse: raden har parten, datoen, hva brevet er og brevnummeret, og datolinja sier at den venter på svar uten en egen rad for svaret (#1898 punkt 3, U-5 i BF-44, MM-U30, #3089)', async () => {
     await vis([PAABEROPELSE]);
     const brev = traad().getAllByRole('listitem');
-    expect(brev).toHaveLength(2);
-    expect(brev[0].textContent).toContain('Svar ikke registrert.');
-    const rad = brev[1];
+    expect(brev).toHaveLength(1);
+    expect(traad().queryByText(/Svar ikke registrert/)).toBeNull();
+    const rad = brev[0];
     expect(rad.querySelector('.part')?.textContent).toBe('TE');
     // Datolinja: brevnummeret, datoen uten årstall og at påberopelsen gjelder (system.md,
     // «Brevtråden, versjon 2»; resultat 1 i #2560). Påberopelsen er ikke et krav (#2566).
@@ -219,7 +219,7 @@ describe('Siden for forholdet', () => {
 
   it('påberopelsen viser beskrivelsen av pålegget, som står som utdypningen under kravet, og datoen TE oppgir (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', async () => {
     await vis([PAABEROPELSE], (u) => ({ vist: u.spor.forhold.gjeldendeKrav!.dokument }));
-    const brev = traad().getAllByRole('listitem')[1];
+    const brev = traad().getAllByRole('listitem')[0];
     expect(brev.querySelector('.sitat')?.textContent).toMatch(
       /Beskrivelse av pålegget\s*«Pålegg om tegl på østfasaden\.»\s*Pålegget mottatt \d+\. \p{L}+ 2026 ifølge totalentreprenøren\./u
     );
@@ -500,7 +500,7 @@ describe('Siden for forholdet', () => {
     expect(kortet.getByText('brev 3 fra TE')).toBeTruthy();
     // Et trukket krav har ikke noe vilkår.
     expect(kortet.queryByText(/^Gjelder hvis|^Et svar blir subsidiært/)).toBeNull();
-    expect(traad().queryByText('Svar ikke registrert.')).toBeNull();
+    expect(traad().queryByText(/Svar ikke registrert/)).toBeNull();
   });
 
   it('tidslinja har den registrerte korrespondansen på datoen avsenderen oppgir, med datoen den ble lagt til i kilden (OV-U85, #1596)', async () => {
@@ -541,7 +541,6 @@ describe('Brevtråden er felles for sidene, og sporet styrer brevene (#1898 punk
         brev: brevITraaden(brevene(u), spor),
         spor,
         dokumentasjon: [],
-        venterPaaSvar: false,
         onles: () => {},
       });
       expect(screen.getByRole('list', { name: tittel })).toBeTruthy();
@@ -586,7 +585,6 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
       spor: 'forhold',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
@@ -614,7 +612,6 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
       spor: 'forhold',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
@@ -696,7 +693,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       spor: 'forhold',
       innhold,
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
       vist: k.id,
     });
@@ -713,7 +709,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       brev: [r2, { ...brev('i3', 3, 'innlegg', ['vederlag']), viserTil: 'r1' }],
       spor: 'vederlag',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
     // Relasjonen står i datolinja, ikke på egen linje (system.md, «Brevtråden, versjon 3»).
@@ -742,7 +737,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       brev: [r],
       spor: 'forhold',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -764,7 +758,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       brev: [r],
       spor: 'forhold',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -788,7 +781,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       brev: [r],
       spor: 'forhold',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -813,7 +805,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
         brev: [b],
         spor: 'forhold',
         dokumentasjon: [],
-        venterPaaSvar: false,
         onles: () => {},
       });
     vis(med('pdf_e_post'));
@@ -849,7 +840,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       brev: [r],
       spor: 'forhold',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
       vedleggslevering: new Map([['b', { levert: null, stanset: true }]]),
     });
@@ -870,7 +860,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       brev: [r],
       spor: 'forhold',
       dokumentasjon: [],
-      venterPaaSvar: false,
       onles: () => {},
       vist: 'r1',
     });

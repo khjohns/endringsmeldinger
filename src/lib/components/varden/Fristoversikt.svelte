@@ -33,7 +33,6 @@
   let {
     u,
     sporvisning = null,
-    betegnelser,
     fristtabell = { datoer: [] },
     vist = null,
     smal = false,
@@ -128,7 +127,6 @@
     deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
     dokumentasjon={u.ikkeVurderteBrev}
-    venterPaaSvar={betegnelser.frist === 'venter_paa_svar'}
     {forslag}
     {nederst}
     {vist}

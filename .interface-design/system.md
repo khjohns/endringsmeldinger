@@ -905,8 +905,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   [brevtraaden.html](../docs/design/prototyper/brevtraaden.html); U-16 i BF-44 endres med dette).
   Under 1181 px åpnes brevet i raden, og knappen heter «Lukk brevet» (U-16 i BF-44). Rammen i
   høyre kolonne kan få fokus med tastaturet, fordi brevet ruller i den. Brevet i raden er ikke et
-  eget tabstopp. Raden for et svar som ikke er registrert, har stiplet ring, fordi
-  den ikke er et brev. Det løsningen sier om saken under et brev, som at svaret står
+  eget tabstopp. Tråden har ingen rad for et svar som ikke er registrert: datolinja ved kravet
+  sier «venter på svar», og byggherren svarer med knappen ved kravbrevet (oppdragsgiver 18.12,
+  #3089). Det løsningen sier om saken under et brev, som at svaret står
   som det ble sendt, har formen for en melding om
   prøven (`Melding`), ikke formen for metadata. Form og tekst prøves før en ny farge
   (#1646).

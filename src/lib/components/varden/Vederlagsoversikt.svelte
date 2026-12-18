@@ -37,7 +37,6 @@
     u,
     regler,
     sporvisning = null,
-    betegnelser,
     vist = null,
     smal = false,
     uleste,
@@ -145,7 +144,6 @@
     {fulgtOpp}
     {varsleneIBrevet}
     dokumentasjon={u.ikkeVurderteBrev}
-    venterPaaSvar={betegnelser.vederlag === 'venter_paa_svar'}
     {forslag}
     nederst={fristen}
     {levering}

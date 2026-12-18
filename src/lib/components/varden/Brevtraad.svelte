@@ -43,7 +43,6 @@
     fulgtOpp = new Map(),
     varsleneIBrevet = new Map(),
     dokumentasjon,
-    venterPaaSvar,
     forslag,
     korrigerbare = [],
     datoene = new Map(),
@@ -87,8 +86,6 @@
     varsleneIBrevet?: ReadonlyMap<string, readonly Vederlagsvarselhjemmel[]>;
     /** De registrerte brevene kjernen ikke vurderer innholdet i (OV-U19). */
     dokumentasjon: string[];
-    /** Sporets betegnelse er «Svar ikke registrert» (MM-U30). */
-    venterPaaSvar: boolean;
     /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610, #2626). */
     forslag?: Snippet;
     /** Opplysningene om datoen kjernen tilbyr å korrigere (`korrigere:<id>`, MM-U59 punkt 10). */
@@ -342,12 +339,6 @@
     <li class="brevrad tom">
       <span class="part" aria-hidden="true">TE</span>
       <div class="handling">{@render forslag()}</div>
-    </li>
-  {/if}
-  {#if venterPaaSvar}
-    <li class="brevrad tom">
-      <span class="part" aria-hidden="true">BH</span>
-      <p>{FORHOLDET.svarIkkeRegistrert}</p>
     </li>
   {/if}
   {#each nyestFoerst as { b, n }, radnummer (b.id)}
@@ -839,8 +830,7 @@
   .soekeutdrag,
   .stanset,
   .brevplass,
-  .handling,
-  .tom p {
+  .handling {
     margin-left: 48px;
   }
   .rad {
@@ -1122,11 +1112,6 @@
   .handling:has(> :global(.lenker:first-child)) {
     padding-top: 0;
   }
-  .tom p {
-    font-size: 14px;
-    color: var(--ink-3);
-    line-height: 32px;
-  }
   .tom .part {
     border-style: dashed;
     color: var(--ink-3);
@@ -1147,8 +1132,7 @@
     .soekeutdrag,
     .stanset,
     .brevplass,
-    .handling,
-    .tom p {
+    .handling {
       margin-left: 40px;
     }
     /* På smal skjerm går brevet ut til kantene av kortet (U-16). */
