@@ -322,7 +322,7 @@ export type Utsagn =
       beskrivelse: string;
       konsekvenser?: Konsekvenser;
     }
-  | Post
+  | Endringsordrepost
   /**
    * EO-U49 punkt 69 og 70: byggherren avslår kravet eller kravposten `gjelder` i en sak
    * endringsordren omfatter. Med `saerskilt` er `gjelder` vederlagskravet, og avslaget gjelder
@@ -345,7 +345,7 @@ export interface Postfrist {
  * fristen, også et krav som inngår etter punkt 69. Tom er den en post uten krav (punkt 22), og da
  * sier `omtale` hva den gjelder. Bare i brevet med endringsordren.
  */
-export type Post =
+export type Endringsordrepost =
   | {
       id: string;
       art: 'post';

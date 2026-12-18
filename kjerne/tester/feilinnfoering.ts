@@ -11226,6 +11226,57 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['    return hjemler.length === typene.length', '    return true']],
     mal: ['to varsler av samme type nevner typen i flertall'],
   },
+  {
+    id: 'F2999i',
+    feilklasse:
+      'endringsordren sendes med krav uten post og uten avslag (EO-U49 punkt 69, #2999 del 2)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['  if (mangler.length)\n', '  if (mangler.length && false)\n']],
+    mal: ['stopper uten et valg for hvert krav', 'F-EO-29'],
+  },
+  {
+    id: 'F2999j',
+    feilklasse: 'et krav inngår i to poster, eller både i en post og et avslag (EO-U49 punkt 23)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['    if (foer)\n', '    if (foer && false)\n']],
+    mal: ['både inngår i en post og avslås'],
+  },
+  {
+    id: 'F2999k',
+    feilklasse: 'et fristkrav inngår i en post om vederlag (EO-U49 punkt 23)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['    if (spor !== funnet.kravet.spor)\n', '    if (false)\n']],
+    mal: ['et fristkrav i en post om vederlag'],
+  },
+  {
+    id: 'F2999l',
+    feilklasse:
+      'en samlet post for flere saker gjengir enigheten i den første (S1 A 18.12 i #2999, EO-U49 punkt 25)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['  if (gjelder.length !== 1) return null;\n', '']],
+    mal: ['en samlet post for to saker med enighet gjengir ingen av dem'],
+  },
+  {
+    id: 'F2999m',
+    feilklasse:
+      'KOE-saken i en sendt endringsordre tas ikke ut for fullmakten (EO-U50, EO-U49 beslutningsdelen)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['  if (u.inngaarIEndringsordre) {\n', '  if (false) {\n']],
+    mal: ['dager byggherren bare har godkjent, er tatt ut', 'saken er tatt ut for fullmakten'],
+  },
+  {
+    id: 'F2999n',
+    feilklasse:
+      'enigheten i KOE-saken teller i tillegg til posten som gjengir den (EO-U49 beslutningsdelen, EO-U41)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [
+      [
+        '    if (!s.enighet || gjengitt.has(s.enighet.holder)) return { tattMed, ikkeTattMed };',
+        '    if (!s.enighet) return { tattMed, ikkeTattMed };',
+      ],
+    ],
+    mal: ['saken er tatt helt ut når endringsordren gjengir enigheten'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

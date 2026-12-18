@@ -347,36 +347,41 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     ['id', 'art', 'omfatter', 'beskrivelse']
   ),
   // EO-U49 punkt 21–24, EO-U43, GFK-U37 og GFK-U38: posten om vederlaget eller fristen.
-  post: {
-    anyOf: [
-      objekt(
-        {
-          ...artfelt('post'),
-          spor: { const: 'vederlag' },
-          gjelder: { type: 'array', items: ID },
-          saerskilt: { const: 'produktivitet' },
-          omtale: TEKST,
-          oppgjoersform: { enum: ['tilbud', 'enhetspriser', 'regningsarbeid'] },
-          justert: { const: true },
-          beloep: { type: 'number' },
-          fradrag: { const: true },
-          overslag: { type: 'number', exclusiveMinimum: 0 },
-        },
-        ['id', 'art', 'spor', 'gjelder', 'oppgjoersform']
-      ),
-      objekt(
-        {
-          ...artfelt('post'),
+  post: objekt(
+    {
+      ...artfelt('post'),
+      spor: { enum: ['vederlag', 'frist'] },
+      gjelder: { type: 'array', items: ID },
+      omtale: TEKST,
+      saerskilt: { const: 'produktivitet' },
+      oppgjoersform: { enum: ['tilbud', 'enhetspriser', 'regningsarbeid'] },
+      justert: { const: true },
+      beloep: { type: 'number' },
+      fradrag: { const: true },
+      overslag: { type: 'number', exclusiveMinimum: 0 },
+      frister: { type: 'array', minItems: 1, items: POSTFRIST },
+      gjengir: ID,
+    },
+    ['id', 'art', 'spor', 'gjelder'],
+    [
+      {
+        required: ['oppgjoersform'],
+        properties: { spor: { const: 'vederlag' }, frister: { enum: [] }, gjengir: { enum: [] } },
+      },
+      {
+        required: ['frister'],
+        properties: {
           spor: { const: 'frist' },
-          gjelder: { type: 'array', items: ID },
-          omtale: TEKST,
-          frister: { type: 'array', minItems: 1, items: POSTFRIST },
-          gjengir: ID,
+          ...Object.fromEntries(
+            ['saerskilt', 'oppgjoersform', 'justert', 'beloep', 'fradrag', 'overslag'].map((f) => [
+              f,
+              { enum: [] },
+            ])
+          ),
         },
-        ['id', 'art', 'spor', 'gjelder', 'frister']
-      ),
-    ],
-  },
+      },
+    ]
+  ),
   // EO-U49 punkt 69 og 70: avslaget på et krav eller en kravpost uten post.
   avslag: objekt({ ...artfelt('avslag'), gjelder: ID, saerskilt: { const: 'produktivitet' } }, [
     'id',

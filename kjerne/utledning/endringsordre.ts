@@ -7,7 +7,7 @@
  */
 
 import type { Regelsett } from '../regler/regelsett.ts';
-import { ENDRINGSORDRE, type Domenehendelse } from '../typer.ts';
+import { ENDRINGSORDRE, type Domenehendelse, type Endringsordrepost } from '../typer.ts';
 import type { Utledning } from './typer.ts';
 import { ikkeForstaatt } from './utled.ts';
 
@@ -39,4 +39,14 @@ export function utledEndringsordre(journal: Domenehendelse[], regler: Regelsett)
     begrensninger.push({ hendelse: '', grunn: 'journalen har ingen sak_opprettet' });
   const u = ikkeForstaatt(journal, regler, begrensninger);
   return begrensninger.length ? u : { ...u, forstaatt: true };
+}
+
+/** Postene i brevet med endringsordren i en EO-sak kjernen forstår (EO-U49 punkt 21). */
+export function posteneIEndringsordren(u: Utledning): Endringsordrepost[] {
+  if (!u.forstaatt) return [];
+  return u.journal.flatMap((h) =>
+    h.art === 'dokument'
+      ? h.dokument.utsagn.filter((x): x is Endringsordrepost => x.art === 'post')
+      : []
+  );
 }

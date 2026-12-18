@@ -3215,6 +3215,26 @@
       ]
     },
     {
+      "id": "EO-29",
+      "tilfelle": "Byggherren utsteder en endringsordre som omfatter en KOE-sak med krav om vederlag og frist, uten en post eller et avslag for hvert krav og hver kravpost, eller med et avslag for hvert.",
+      "forventet": "Uten et valg for hvert krav stopper sendingen med `KRAV_UTEN_VALG` og sier hvilke krav som mangler. Avslår byggherren hvert krav, godtas endringsordren, og brevet sier at byggherren avslår kravet.",
+      "bh_standpunkt": "Byggherren lar hvert krav og hver kravpost uten egen post inngå i en post, eller avslår det.",
+      "rettslig_virkning": "Avslaget er byggherrens standpunkt, ikke et tilbud. Løsningen avgjør ikke om avslaget kom i tide eller står mot en registrert enighet (EO-U49 punkt 69 og 70).",
+      "rettidighet": "—",
+      "tidsakse": "registrering",
+      "kilder": [
+        "EO-U49"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/kommandoer/poster.ts#postene",
+        "kjerne/kommandoer/poster.ts#kraveneISaken"
+      ],
+      "regelkoder": [
+        "KRAV_UTEN_VALG"
+      ]
+    },
+    {
       "id": "GR-30",
       "tilfelle": "Byggherren har svart på grunnlaget og vederlaget. TE sender en ny grunnlagsversjon, og et svar på den forrige grunnlagsversjonen lagres etter den.",
       "forventet": "Svaret på vederlaget viser til grunnlagsversjonen det ble regnet mot. Mens den nye grunnlagsversjonen venter på svar, er vederlaget subsidiært etter grunnlagssvaret som sist gjaldt: gjeldende svar på den seneste besvarte versjonen i kravkjeden, fra og med versjonen svaret ble regnet mot, også når det svaret er revidert eller lagret sent. Er grunnlaget besvart igjen etter den versjonen, går subsidiariteten ikke tilbake til et eldre grunnlagssvar når TE sender enda en versjon. Rekkefølgen i journalen avgjør ikke hvilket grunnlagssvar som gjelder. Svarer byggherren på den nye grunnlagsversjonen, gjelder det svaret.",
@@ -4294,6 +4314,10 @@
     "INGEN_KORRESPONDANSE": "Kontrollen av kommandoen: henvisningen til samme korrespondanse må gjelde en registrering motparten har lagt til i saken, ikke et brev sendt fra løsningen (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
     "ULIK_AVSENDER": "Kontrollen av kommandoen: to registreringer som oppgir ulik avsender, er ikke samme korrespondanse (OV-U131). Ingen rad sier avvisningen; den prøves i `kjerne/tester/sammekorrespondanse.test.ts`.",
     "PAABEROPELSEN_KAN_IKKE_OMTALES": "Kontrollen av kommandoen: endringsordren viser til brevet med påberopelsen med merkingen og datoen (LV-U53), og et brev uten merking kan den ikke vise til (#3060). Serveren sender ikke et brev uten merking, så avvisningen gjelder bare en journal fra før det. Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts`.",
+    "KRAVET_ER_IKKE_I_SAKENE": "Kontrollen av kommandoen: en post eller et avslag i endringsordren gjelder et gjeldende krav i sakene endringsordren omfatter (EO-U49 punkt 23 og 69). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
+    "FEIL_SPOR_FOR_POSTEN": "Kontrollen av kommandoen: et fristkrav inngår bare i en post om fristen, og en kravpost om vederlag bare i en post om vederlag (EO-U49 punkt 23). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
+    "INNGAAR_I_FLERE_POSTER": "Kontrollen av kommandoen: et krav inngår i én post eller avslås (EO-U49 punkt 23 og 69). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
+    "FRADRAG_MED_KRAV": "Kontrollen av kommandoen: et fradrag uten beløp gjelder ingen kravpost (GFK-U38). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "FEIL_SAKSTYPE": "Kontrollen av kommandoen: handlingene i en KOE-sak gjøres ikke i en EO-sak, og en endringsordre omfatter bare KOE-saker (EO-U49 punkt 1 og 5). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts` og `kjerne/tester/sakstyperegisteret.test.ts`."
   }
 }

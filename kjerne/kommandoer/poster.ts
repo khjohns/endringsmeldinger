@@ -11,7 +11,7 @@ import {
   avvis,
   type Avvisning,
   type Oppgjoersform,
-  type Post,
+  type Endringsordrepost,
   type Postfrist,
   type Utsagn,
 } from '../typer.ts';
@@ -20,8 +20,8 @@ import type { Kontekst } from './skriving.ts';
 
 /** En post slik klienten sender den: uten ID, og uten `gjengir`, som kjernen avgjør. */
 export type PostIKommandoen =
-  | Omit<Extract<Post, { spor: 'vederlag' }>, 'id' | 'art'>
-  | (Omit<Extract<Post, { spor: 'frist' }>, 'id' | 'art' | 'gjengir' | 'frister'> & {
+  | Omit<Extract<Endringsordrepost, { spor: 'vederlag' }>, 'id' | 'art'>
+  | (Omit<Extract<Endringsordrepost, { spor: 'frist' }>, 'id' | 'art' | 'gjengir' | 'frister'> & {
       frister: (Omit<Postfrist, 'navn'> & { navn?: string })[];
     });
 
@@ -77,17 +77,14 @@ export interface SakenForPostene {
 }
 
 export type Postene =
-  | { poster: Post[]; avslag: Extract<Utsagn, { art: 'avslag' }>[] }
+  | { poster: Endringsordrepost[]; avslag: Extract<Utsagn, { art: 'avslag' }>[] }
   | { feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 
 const formfeil = (melding: string): Postene => ({
   feil: 'UGYLDIG_FORM',
   avvisning: avvis('UGYLDIG_FORM', melding),
 });
-const brudd = (regel: string, melding: string): Postene => ({
-  feil: 'REGELBRUDD',
-  avvisning: avvis(regel, melding),
-});
+const brudd = (avvisning: Avvisning): Postene => ({ feil: 'REGELBRUDD', avvisning });
 
 const OPPGJOERSFORMENE: Record<Oppgjoersform, string> = {
   tilbud: 'fast sum',
@@ -144,8 +141,10 @@ export function postene(
       if (feil) return formfeil(feil);
       if (p.fradrag && p.gjelder.length)
         return brudd(
-          'FRADRAG_MED_KRAV',
-          'Et fradrag uten beløp gjelder ingen kravpost (GFK-U38). Gi kravposten en egen post.'
+          avvis(
+            'FRADRAG_MED_KRAV',
+            'Et fradrag uten beløp gjelder ingen kravpost (GFK-U38). Gi kravposten en egen post.'
+          )
         );
     } else {
       const sett = new Set(p.frister.map(fristnoekkel));
@@ -158,8 +157,10 @@ export function postene(
       );
       if (ukjent)
         return brudd(
-          'FRIST_IKKE_REGISTRERT',
-          `Fristen ${ukjent.frist_id} er ikke registrert for prosjektet. Angi nummeret og navnet kontrakten gir den i stedet.`
+          avvis(
+            'FRIST_IKKE_REGISTRERT',
+            `Fristen ${ukjent.frist_id} er ikke registrert for prosjektet. Angi nummeret og navnet kontrakten gir den i stedet.`
+          )
         );
       if (p.frister.some((f) => f.frist_id === undefined && !f.navn?.trim()))
         return formfeil(`${n}.frister: en frist som ikke er registrert, har et navn`);
@@ -178,19 +179,25 @@ export function postene(
     const funnet = kravene.get(k);
     if (!funnet)
       return brudd(
-        'KRAVET_ER_IKKE_I_SAKENE',
-        `${hvor} gjelder ${saerskilt ? 'en produktivitetspost' : 'et krav'} som ikke er et gjeldende krav i sakene endringsordren omfatter.`
+        avvis(
+          'KRAVET_ER_IKKE_I_SAKENE',
+          `${hvor} gjelder ${saerskilt ? 'en produktivitetspost' : 'et krav'} som ikke er et gjeldende krav i sakene endringsordren omfatter.`
+        )
       );
     if (spor !== funnet.kravet.spor)
       return brudd(
-        'FEIL_SPOR_FOR_POSTEN',
-        `${hvor} gjelder ${funnet.kravet.spor === 'frist' ? 'fristkravet' : 'en kravpost om vederlag'} i ${funnet.sak.omtalt}. Et fristkrav inngår bare i en post om fristen, og en kravpost om vederlag bare i en post om vederlag.`
+        avvis(
+          'FEIL_SPOR_FOR_POSTEN',
+          `${hvor} gjelder ${funnet.kravet.spor === 'frist' ? 'fristkravet' : 'en kravpost om vederlag'} i ${funnet.sak.omtalt}. Et fristkrav inngår bare i en post om fristen, og en kravpost om vederlag bare i en post om vederlag.`
+        )
       );
     const foer = valgt.get(k);
     if (foer)
       return brudd(
-        'INNGAAR_I_FLERE_POSTER',
-        `${hvor} gjelder et krav i ${funnet.sak.omtalt} som alt står i ${foer}. Et krav inngår i én post eller avslås.`
+        avvis(
+          'INNGAAR_I_FLERE_POSTER',
+          `${hvor} gjelder et krav i ${funnet.sak.omtalt} som alt står i ${foer}. Et krav inngår i én post eller avslås.`
+        )
       );
     valgt.set(k, hvor);
     return null;
@@ -201,7 +208,7 @@ export function postene(
         g,
         p.spor === 'vederlag' ? p.saerskilt : undefined,
         p.spor,
-        `Post ${i + 1}`
+        `Endringsordrepost ${i + 1}`
       );
       if (feil) return feil;
     }
@@ -213,19 +220,21 @@ export function postene(
   const mangler = [...kravene].filter(([k]) => !valgt.has(k));
   if (mangler.length)
     return brudd(
-      'KRAV_UTEN_VALG',
-      `Velg en post eller avslå for hvert krav uten post: ${mangler
-        .map(([, { kravet, sak }]) =>
-          kravet.spor === 'frist'
-            ? `fristkravet i ${sak.omtalt}`
-            : kravet.saerskilt
-              ? `den særskilte vederlagsjusteringen i ${sak.omtalt}`
-              : `kravposten «${kravet.betegnelse}» i ${sak.omtalt}`
-        )
-        .join(', ')}.`
+      avvis(
+        'KRAV_UTEN_VALG',
+        `Velg en post eller avslå for hvert krav uten post: ${mangler
+          .map(([, { kravet, sak }]) =>
+            kravet.spor === 'frist'
+              ? `fristkravet i ${sak.omtalt}`
+              : kravet.saerskilt
+                ? `den særskilte vederlagsjusteringen i ${sak.omtalt}`
+                : `kravposten «${kravet.betegnelse}» i ${sak.omtalt}`
+          )
+          .join(', ')}.`
+      )
     );
 
-  const lagret: Post[] = poster.map((p) => {
+  const lagret: Endringsordrepost[] = poster.map((p) => {
     const id = kontekst.nyId();
     if (p.spor === 'vederlag') return { id, art: 'post', ...p, gjelder: [...p.gjelder] };
     const frister: Postfrist[] = p.frister.map((f) => {

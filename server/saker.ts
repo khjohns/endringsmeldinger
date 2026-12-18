@@ -671,7 +671,15 @@ async function utstedEndringsordren(
       sakId,
       kommando,
       berorte,
-      ({ tidspunkt, sakskode, omfattet, inngaarI, kontraktsforkortelse, brevhode }) => {
+      ({
+        tidspunkt,
+        sakskode,
+        omfattet,
+        inngaarI,
+        kontraktsforkortelse,
+        brevhode,
+        kontraktsfrister,
+      }) => {
         const vurdert = utstedelse(
           kropp.kommando,
           {
@@ -684,7 +692,7 @@ async function utstedEndringsordren(
             sakskode: tilKjernen(sakskode),
             kontraktsforkortelse,
             brevhode,
-            kontraktsfrister: [],
+            kontraktsfrister,
           },
           omfattet,
           avh.kjerne,

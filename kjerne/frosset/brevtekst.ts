@@ -106,7 +106,7 @@ import type {
   Standpunkt,
   Svar,
   Utsagn,
-  Post,
+  Endringsordrepost,
   Kravvarselhjemmel,
   Varselhjemmel,
 } from '../typer.ts';
@@ -1753,7 +1753,7 @@ export const endringsordretittel = (sakskode: Sakskode): string =>
 export function endringsordretekst(
   e: Extract<Utsagn, { art: 'endringsordre' }>,
   sakene: readonly OmfattetSak[],
-  poster: readonly Post[] = [],
+  poster: readonly Endringsordrepost[] = [],
   avslag: readonly Extract<Utsagn, { art: 'avslag' }>[] = []
 ): Avsnitt[] {
   const [endringen, sakpunktet, konsekvensene, vederlagspunktet, fristpunktet] =
@@ -1849,7 +1849,7 @@ export function endringsordretekst(
         foerst.push(
           p.frist(
             navn,
-            x.frister.map((f) => ({ dager: f.dager, frist: betegnelsen(f) }))
+            x.frister.map((f): [number, string] => [f.dager, betegnelsen(f)])
           )
         );
       if (x.omtale) foerst.push(p.omtale(x.omtale));

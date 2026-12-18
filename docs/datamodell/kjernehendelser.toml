@@ -425,11 +425,43 @@ omfatter, som `sak_id`-er, ingen, én eller flere. `beskrivelse` er byggherrens 
 beskriver hele endringen og står i punktet «Endringen» i brevet. `konsekvenser` er valgfri og
 sier om endringen har konsekvenser for SHA, kvalitet eller annet (`sha`, `kvalitet`,
 `annet`), med én `beskrivelse`. Hver KOE-sak den omfatter, får en henvisningsrad med arten
-`inngaar_i_endringsordre` i samme transaksjon. Står alene i et brev fra løsningen. I en
-KOE-sak, eller i et registrert brev, gjør den saken ikke forstått. Postene om vederlag og
-frist kommer i del 2 av #2999."""
+`inngaar_i_endringsordre` i samme transaksjon. Står først i et brev fra løsningen, bare med
+postene (`post`) og avslagene (`avslag`). I en KOE-sak, eller i et registrert brev, gjør den
+saken ikke forstått."""
 felt = ["id", "art", "omfatter", "beskrivelse", "konsekvenser"]
 grunnlag = "EO-U49 punkt 1, 5, 6, 17, 19 og 20, LV-U53, B-17"
+
+[[utsagn]]
+art = "post"
+avsender = "BH"
+beskrivelse = """
+En post i endringsordren om vederlaget eller fristen (`spor`), etter utsagnet
+`endringsordre` i samme brev (EO-U49 punkt 21–24, #2999 del 2). `gjelder` er kravpostene
+posten svarer på i vederlaget, eller fristkravene i fristen, også krav som inngår i posten
+etter punkt 69. Tom er det en post uten krav (EO-U42), og da sier `omtale` hva den gjelder.
+Med `saerskilt` (`produktivitet`) er `gjelder` vederlagskravene, og posten gjelder
+produktivitetsposten i dem. Vederlaget har `oppgjoersform` (`tilbud`, `enhetspriser` eller
+`regningsarbeid`), og eventuelt `justert` (EO-U43), `beloep` i kroner (under 0 er et
+fradrag, GFK-U37), `fradrag` uten beløp (GFK-U38) og `overslag` (punkt 24). Fristen har
+`frister`: dagene per frist i kontrakten, med `frist_id`, `nummer` og `navn` som i
+fristkravet, og 0 dager er lov. `gjengir` er hendelsen som holder enigheten posten gjengir,
+avgjort av kjernen ved utstedelsen og frosset med brevet; uten den er posten byggherrens
+tilbud. Dagene i postene telles fra endringsordren i forlengelsene (EO-U50). I en KOE-sak
+gjør den saken ikke forstått."""
+felt = ["id", "art", "spor", "gjelder", "saerskilt", "omtale", "oppgjoersform", "justert", "beloep", "fradrag", "overslag", "frister", "gjengir"]
+grunnlag = "EO-U49 punkt 21–25 og beslutningsdelen, EO-U50, arbeidsvalgene 18.12 i #2999, B-17"
+
+[[utsagn]]
+art = "avslag"
+avsender = "BH"
+beskrivelse = """
+Byggherrens avslag på et krav eller en kravpost uten post i en sak endringsordren omfatter,
+etter utsagnet `endringsordre` i samme brev (EO-U49 punkt 69 og 70). `gjelder` er
+fristkravet eller kravposten; med `saerskilt` (`produktivitet`) er det vederlagskravet, og
+avslaget gjelder produktivitetsposten. Avslaget er byggherrens standpunkt, ikke et tilbud.
+I en KOE-sak gjør det saken ikke forstått."""
+felt = ["id", "art", "gjelder", "saerskilt"]
+grunnlag = "EO-U49 punkt 69 og 70, B-17"
 
 # ---------------------------------------------------------------------------
 # Delene i svaret og dokumentet.

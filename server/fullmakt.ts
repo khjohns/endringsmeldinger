@@ -243,11 +243,13 @@ export function fullmaktsverdi(
 export function fristgrunnlaget(
   tabell: Fristtabell,
   {
-    tattMed,
+    tattMed: alleTattMed,
     ikkeTattMed,
   }: { tattMed: readonly SakensForlengelse[]; ikkeTattMed: readonly SakensForlengelse[] },
   ikkeForstaatt: readonly string[]
 ): Fristgrunnlaget {
+  // EO-U50: en KOE-sak i en endringsordre er tatt ut for fullmakten.
+  const tattMed = alleTattMed.filter((f) => !f.ikkeForFullmakten);
   const forFristen = (fristId: number, l: readonly SakensForlengelse[]) =>
     l.filter((x) => x.fristId === fristId);
   return {

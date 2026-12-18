@@ -1035,6 +1035,11 @@ FEILINNFOERINGER = [
      "          if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);\n        }\n        // Bare koden",
      "          void v;\n        }\n        // Bare koden",
      "A5: en sak endret etter versjonen"),
+    ("S2999c", "dagene i postene i en endringsordre leses ikke i forlengelsene (EO-U50, #2999 del 2)",
+     "server/forlengelser.ts",
+     "    for (const f of iPostene.tattMed) lest.tattMed.push({ ...f, sakId });\n",
+     "",
+     "A11, EO-U50: dagene i en post om fristen"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

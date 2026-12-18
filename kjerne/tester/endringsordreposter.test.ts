@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { utstedelse, type LestKoeSak } from '../kommandoer/endringsordre.ts';
 import type { Kontekst } from '../kommandoer/skriving.ts';
-import type { Journalrad, Post, Sakskode, Utsagn } from '../typer.ts';
+import type { Journalrad, Endringsordrepost, Sakskode, Utsagn } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { medKravpostIder } from './klient.ts';
 import {
@@ -39,9 +39,7 @@ const kontekst = (): Kontekst => ({
   teamId: null,
   sakskode: { kode: 'eo', loepenummer: 3 },
   kontraktsforkortelse: 'K201',
-  kontraktsfrister: [
-    { fristId: 4, nummer: 'F4', navn: 'Ferdigstillelse', dato: '2027-06-01', dagmulktbelagt: true },
-  ],
+  kontraktsfrister: [{ fristId: 4, nummer: 'F4', navn: 'Ferdigstillelse' }],
   tidspunkt: () => new Date('2026-10-20T10:00:00Z'),
   nyId: randomUUID,
 });
@@ -72,7 +70,7 @@ function godtatt(u: ReturnType<typeof utsted>) {
     .map((a) => a.laast)
     .join('\n\n');
   return {
-    poster: utsagn.filter((x): x is Post => x.art === 'post'),
+    poster: utsagn.filter((x): x is Endringsordrepost => x.art === 'post'),
     avslag: utsagn.filter((x) => x.art === 'avslag'),
     tekst,
   };
@@ -315,7 +313,8 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
           ['koe-18', b, KOE_18],
         ],
         {
-          poster: [fristpost([fristkravet(a), fristkravet(b)], 40)],
+          // Dagene er de samme som i enigheten i KOE-17, men posten gjelder to saker.
+          poster: [fristpost([fristkravet(a), fristkravet(b)], 20)],
           avslag: [{ gjelder: p1(a) }, { gjelder: p1(b) }],
         }
       )

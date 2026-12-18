@@ -1146,4 +1146,50 @@ export const BREVTEKSTEN: Lesbar[] = [
     'ENDRINGSORDREPUNKTENE',
     ['frosset/brevtekst.ts:endringsordretekst', 'frosset/tekst.ts:ledeteksten', 'format/leser.ts'],
   ],
+  // EO-U49 punkt 19 og 21–24, 69–70 (#2999 del 2): postene og avslagene i brevet med endringsordren.
+  ['ENDRINGSORDRENS_ORD', 'brevtekst', 'poster', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'ENDRINGSORDRENS_ORD.poster',
+    'brevtekst',
+    'avslag beloep fradrag frist gjengir navn omtale oppgjoer overskrift overslag svarerPaa tilbud tilbudUtenomGjengivelsen utenBeloep',
+  ],
+  [
+    'ENDRINGSORDRENS_ORD.poster.oppgjoer',
+    'brevtekst',
+    'enhetspriser justert regningsarbeid tilbud',
+  ],
+  ['ENDRINGSORDRENS_ORD.poster.overskrift', 'brevtekst', 'frist vederlag'],
+  [
+    'Endringsordrepost',
+    'utsagn',
+    'beloep fradrag frister gjelder gjengir justert omtale oppgjoersform overslag saerskilt spor',
+    ['frosset/brevtekst.ts:endringsordretekst'],
+  ],
+  ['Postfrist', 'utsagn', 'dager', ['frosset/brevtekst.ts:endringsordretekst']],
+  ['Utsagn', 'utsagn', 'saerskilt', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'OmfattetSak',
+    'relasjon',
+    'enigheten kravene',
+    ['frosset/brevtekst.ts:endringsordretekst', 'frosset/brevtekst.ts:endringsordretekst.kravet'],
+  ],
+  ['OmfattetSak.enigheten', 'relasjon', 'brevet', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'OmfattetSak.kravene',
+    'relasjon',
+    'betegnelse gjelder saerskilt spor',
+    [
+      'frosset/brevtekst.ts:endringsordretekst',
+      'frosset/brevtekst.ts:endringsordretekst.kravet',
+      'frosset/brevtekst.ts:endringsordretekst.linjen',
+    ],
+  ],
+  [
+    'frosset/brevtekst.ts:endringsordretekst.kravet',
+    'relasjon',
+    'enigheten k sak',
+    ['frosset/brevtekst.ts:endringsordretekst', 'frosset/brevtekst.ts:endringsordretekst.linjen'],
+  ],
+  ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
+  ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/brevtekst.ts:endringsordretekst']],
 ];

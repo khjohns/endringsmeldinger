@@ -812,6 +812,8 @@ export interface Utstedelsesgrunnlag extends Brevgrunnlag {
   omfattet: ReadonlyMap<string, LestKoeSak>;
   /** Koden til EO-sakene en av KOE-sakene alt inngår i, til meldingen i avvisningen. */
   inngaarI: ReadonlyMap<string, Kjernesakskode>;
+  /** Fristene i fristtabellen, for postene om fristen (EO-U49 punkt 21, KA-U79). */
+  kontraktsfrister: Registrertfrist[];
 }
 
 /**
@@ -872,7 +874,15 @@ export async function utstedEndringsordre<A>(
         }
         const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
         const tidspunkt = await skrivetidspunkt(foresp);
-        const utfall = lag({ tidspunkt, sakskode, omfattet, inngaarI, ...brevgrunnlag });
+        const kontraktsfrister = await registrerteFrister(foresp);
+        const utfall = lag({
+          tidspunkt,
+          sakskode,
+          omfattet,
+          inngaarI,
+          kontraktsfrister,
+          ...brevgrunnlag,
+        });
         if (!utfall.skriv) return new Tilbakerulling(utfall);
         // Kjernens avvisning går foran avslaget her, som i `opprettSak`.
         if (kontekst.side !== 'BH')

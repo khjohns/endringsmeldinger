@@ -647,8 +647,9 @@ export const ENDRINGSORDRENS_ORD = {
     /** Punkt 24. */
     overslag: (beloep: string) =>
       `Overslaget er ${beloep}. Overslaget er en opplysning og ikke et tilbud.`,
-    frist: (navn: string, frister: { dager: number; frist: string }[]) =>
-      `${navn}: ${liste(frister.map((f) => `${f.dager} ${f.dager === 1 ? 'dag' : 'dager'} for ${f.frist}`))}.`,
+    /** Dagene og fristen for hver frist i posten. Dagene summeres ikke (punkt 26). */
+    frist: (navn: string, frister: [number, string][]) =>
+      `${navn}: ${liste(frister.map(([dager, frist]) => `${dager} ${dager === 1 ? 'dag' : 'dager'} for ${frist}`))}.`,
     omtale: (omtale: string) => `Posten gjelder: ${omtale}`,
     svarerPaa: {
       kravpost: (betegnelse: string, sak: string) =>

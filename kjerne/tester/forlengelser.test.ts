@@ -11,7 +11,12 @@ import { describe, expect, it } from 'vitest';
 import { minnebane } from './bane.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
-import { forlengelseneISaken, fristenEtterForlengelsene } from '../spor/frist/utledning.ts';
+import {
+  forlengelseneIPostene,
+  forlengelseneISaken,
+  fristenEtterForlengelsene,
+} from '../spor/frist/utledning.ts';
+import type { Endringsordrepost } from '../typer.ts';
 
 async function lesingen(steg: Handling[]) {
   const forloep: Forloep = { id: 'forlengelser', rader: [], start: null, steg, kontroller: [] };
@@ -241,5 +246,72 @@ describe('fristen etter forlengelsene (GFK-U19)', () => {
         { fristId: 1, dager: 30, grunnlag: 'godkjent' },
       ])
     ).toBe('2026-12-23');
+  });
+});
+
+describe('A11: KOE-saken i en sendt endringsordre og dagene i postene (EO-U41, EO-U50, #2999)', () => {
+  const HENVISNINGEN: Handling = {
+    handling: 'henvisning',
+    art: 'inngaar_i_endringsordre',
+    fra_sak: '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20',
+    fra_hendelse: '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c7d',
+    navn: 'H1',
+  };
+  const ENIG = [PAABEROPELSE, FRISTKRAVET, brevet(forholdet('godkjent'), fristen())];
+
+  async function utledningen(steg: Handling[]) {
+    const forloep: Forloep = { id: 'forlengelser', rader: [], start: null, steg, kontroller: [] };
+    return (await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }))).utledning();
+  }
+
+  it('enigheten teller i datoen, men saken er tatt ut for fullmakten, når endringsordren ikke gjengir den (EO-U50, punkt 70)', async () => {
+    const u = await utledningen([...ENIG, HENVISNINGEN]);
+    expect(forlengelseneISaken(u)).toEqual({
+      tattMed: [
+        { fristId: 1, dager: 10, grunnlag: 'avtalt', ikkeForFullmakten: true },
+        { fristId: 2, dager: 6, grunnlag: 'avtalt', ikkeForFullmakten: true },
+      ],
+      ikkeTattMed: [],
+    });
+  });
+
+  it('saken er tatt helt ut når endringsordren gjengir enigheten (EO-U41)', async () => {
+    const u = await utledningen([...ENIG, HENVISNINGEN]);
+    expect(forlengelseneISaken(u, new Set([u.spor.frist.enighet!.holder]))).toEqual({
+      tattMed: [],
+      ikkeTattMed: [],
+    });
+  });
+
+  it('dager byggherren bare har godkjent, er tatt ut (EO-U50)', async () => {
+    const u = await utledningen([
+      PAABEROPELSE,
+      FRISTKRAVET,
+      brevet(forholdet('godkjent'), fristen({ dager: 3 })),
+      HENVISNINGEN,
+    ]);
+    expect(forlengelseneISaken(u)).toEqual({ tattMed: [], ikkeTattMed: [] });
+  });
+
+  it('dagene i postene telles fra endringsordren: avtalt når posten gjengir enigheten, ellers godkjent', () => {
+    const post = (dager: number, gjengir?: string): Endringsordrepost => ({
+      id: `p${dager}`,
+      art: 'post',
+      spor: 'frist',
+      gjelder: [],
+      omtale: 'x',
+      frister: [
+        { frist_id: 1, navn: 'Overtakelse', dager },
+        { navn: 'Rekkverket', dager: 4 },
+      ],
+      ...(gjengir ? { gjengir } : {}),
+    });
+    expect(forlengelseneIPostene([post(10, 'aksepten'), post(0), post(7)])).toEqual({
+      tattMed: [
+        { fristId: 1, dager: 10, grunnlag: 'avtalt' },
+        { fristId: 1, dager: 7, grunnlag: 'godkjent' },
+      ],
+      gjengitt: new Set(['aksepten']),
+    });
   });
 });
