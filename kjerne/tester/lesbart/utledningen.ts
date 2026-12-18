@@ -557,7 +557,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/utled.ts', 'predikat', 'ikkeForstaatt', ['utledning/endringsordre.ts']],
   ['Domenehendelse', 'utsagn', 'sakstype', ['utledning/endringsordre.ts:grunnen']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['utledning/endringsordre.ts']],
-  // EO-U49 punkt 19, EO-U22 og OV-U127 punkt 4: forholdet er en endring etter kategorien i påberopelsen.
+  // EO-U49 punkt 19 og EO-U22: forholdet er en endring etter kategorien i påberopelsen.
   [
     'spor/forhold/format.ts',
     'utsagn',
