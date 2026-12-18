@@ -22,6 +22,7 @@
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Valg from './Valg.svelte';
   import { sendeflyt } from './sendeflyt.svelte';
   import Valgfri from './Valgfri.svelte';
@@ -201,14 +202,12 @@
       <div class="innhold">
         <Korrespondansen {id} bind:valg={valg.korrespondanse} {feil} {grense} hva="korrespondanse">
           {#snippet etterTypen()}
-            <Valg
+            <Knapperad
               navn={id('avsender')}
               spoersmaal={LEGG_TIL.avsenderen}
               valg={LEGG_TIL.avsendere}
               bind:verdi={() => valg.avsender, (p: Part | null) => (valg.avsender = p)}
               feil={feil('avsender')}
-              stablet
-              lett
             />
             <Sammekorrespondanse
               navn={id('samme')}
@@ -222,7 +221,11 @@
             <Valg
               navn={id('kategori')}
               spoersmaal={LEGG_TIL.kategorien}
-              valg={kategorier.map((k) => ({ verdi: k, tekst: LEGG_TIL.kategorier[k] }))}
+              valg={kategorier.map((k) => ({
+                verdi: k,
+                tekst: LEGG_TIL.merke[k],
+                ...(k === 'dokumentasjon' ? { forklaring: LEGG_TIL.dokumentasjonForklaring } : {}),
+              }))}
               bind:verdi={() => kategori, (k) => (valg.kategori = k)}
               feil={feil('kategori')}
               hjelp={motparten ? LEGG_TIL.motparten : undefined}

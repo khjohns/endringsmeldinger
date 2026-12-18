@@ -1033,7 +1033,6 @@
               () => valg.tausOmHovedvarselet ?? false, (x) => (valg.tausOmHovedvarselet = x)
             }
             lagtTil={!!lagtTil}
-            tausTekst={LEGG_TIL.tausOmVarselet}
             feil={feil(`${uid}-itide`)}
           />
         {/if}
@@ -1161,9 +1160,7 @@
           bind:verdi={s.varsletITide}
           bind:taus={() => s.tausOmVarselet ?? false, (x) => (s.tausOmVarselet = x)}
           lagtTil={!!lagtTil}
-          tausTekst={LEGG_TIL.tausOmVarselet}
           feil={feil(`${uid}-saerskilt-itide`)}
-          lett
         />
         {#if fastSumISaerskilt && s.varsletITide === false}
           <Linjefelt

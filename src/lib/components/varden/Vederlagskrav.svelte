@@ -710,12 +710,11 @@
       )}
     {:else if p.form === 'enhetspriser'}
       {#if post}
-        <Valg
+        <Knapperad
           navn={id(felt('justert'))}
           spoersmaal={KRAVSKJEMA.justert}
+          hjemmel={['34.3.2']}
           valg={KRAVSKJEMA.justeringer}
-          stablet
-          lett
           bind:verdi={post.justert}
           feil={feil(felt('justert'))}
         />

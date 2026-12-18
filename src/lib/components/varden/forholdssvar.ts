@@ -155,8 +155,8 @@ export const blirEndringsordren = (
     lagtTil
   );
 
-/** Teksten i valget for hvert tilfelle kjernen setter ordene for forholdet etter (U-4, D-2). */
-const VALGTEKSTEN: Record<Forholdstilfelle, string> = {
+/** Teksten i panelet for hvert tilfelle kjernen setter ordene for forholdet etter (D-2). */
+const SVARTEKSTEN: Record<Forholdstilfelle, string> = {
   frafall: FORHOLDSSVAR.frafaller,
   endringsordre: FORHOLDSSVAR.enigEndringsordre,
   enig_i_endring: FORHOLDSSVAR.enigIEndring,
@@ -167,24 +167,47 @@ const VALGTEKSTEN: Record<Forholdstilfelle, string> = {
   avslag: FORHOLDSSVAR.avslaarForholdet,
 };
 
+/** Tilfellet i kjernen for svaret på forholdet (`forholdstilfellet`). */
+export const tilfellet = (r: Forholdsresultat, f: Forholdet, endringsordre: boolean) =>
+  forholdstilfellet(r, { endringsordre, varslingsplikt: f.varslingsplikt, risiko: f.risiko });
+
 /**
- * Teksten i valget for forholdet, med kontraktens ord (U-4, D-2), etter tilfellet i kjernen
+ * Svaret på forholdet i panelet, med kontraktens ord (D-2), etter tilfellet i kjernen
  * (`forholdstilfellet`). `endringsordre` er om godkjenningen blir en endringsordre
  * (`blirEndringsordren`).
  */
-export function valgteksten(r: Forholdsresultat, f: Forholdet, endringsordre: boolean): string {
-  return VALGTEKSTEN[
-    forholdstilfellet(r, { endringsordre, varslingsplikt: f.varslingsplikt, risiko: f.risiko })
-  ];
+export function svarteksten(r: Forholdsresultat, f: Forholdet, endringsordre: boolean): string {
+  return SVARTEKSTEN[tilfellet(r, f, endringsordre)];
 }
+
+/**
+ * Svaret på forholdet i knapperaden (U-4, #3082): «Enig», «Avslår» eller «Frafaller pålegget».
+ * Gjør «Enig» svaret til en endringsordre, står det dempet under teksten.
+ */
+export function svarknappen(r: Forholdsresultat, f: Forholdet, endringsordre: boolean) {
+  return { verdi: r, ...SVARKNAPPEN[tilfellet(r, f, endringsordre)] };
+}
+
+const ENIG = { tekst: FORHOLDSSVAR.enig };
+const AVSLAAR = { tekst: FORHOLDSSVAR.avslaar };
+const SVARKNAPPEN: Record<Forholdstilfelle, { tekst: string; merke?: string; lest?: string }> = {
+  frafall: { tekst: FORHOLDSSVAR.frafaller },
+  endringsordre: {
+    tekst: FORHOLDSSVAR.enig,
+    merke: FORHOLDSSVAR.endringsordreMerke,
+    lest: FORHOLDSSVAR.enigEndringsordre,
+  },
+  enig_i_endring: ENIG,
+  har_risikoen: ENIG,
+  enig_31_3: ENIG,
+  avslag_endringsordre: AVSLAAR,
+  har_ikke_risikoen: AVSLAAR,
+  avslag: AVSLAAR,
+};
 
 /** Linjen i hovedlinjene for standpunktet til forholdet, i du-form (U-7). */
 export function forholdslinjen(r: Forholdsresultat, f: Forholdet, endringsordre: boolean): string {
-  const t = forholdstilfellet(r, {
-    endringsordre,
-    varslingsplikt: f.varslingsplikt,
-    risiko: f.risiko,
-  });
+  const t = tilfellet(r, f, endringsordre);
   return {
     frafall: FORHOLDSSVAR.linjeFrafall,
     endringsordre: FORHOLDSSVAR.linjeEndringsordre,

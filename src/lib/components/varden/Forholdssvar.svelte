@@ -34,6 +34,7 @@
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Kortsvar from './Kortsvar.svelte';
   import Sitat from './Sitat.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -47,7 +48,9 @@
     forholdslinjen,
     forholdssvaret,
     tomtForholdssvar,
-    valgteksten,
+    svarknappen,
+    svarteksten,
+    tilfellet,
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
@@ -163,9 +166,10 @@
   const eo = (resultat: Forholdsresultat, forSent: boolean | null) =>
     blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler, innsigelsenFoer, !!lagtTil);
   function velgForSent(x: boolean | null) {
-    // U-4, D-3 og D-4: får valget et annet navn, gjelder det noe annet, og byggherren velger på nytt.
+    // D-3, D-4 og forventet resultat 2 i #3082: endrer svaret om varselet om «Enig» blir en
+    // endringsordre, gjelder svaret noe annet, og byggherren velger på nytt.
     const r = valg.resultat;
-    if (r && valgteksten(r, f, eo(r, x)) !== valgteksten(r, f, eo(r, valg.forSent)))
+    if (r && tilfellet(r, f, eo(r, x)) !== tilfellet(r, f, eo(r, valg.forSent)))
       valg.resultat = null;
     valg.forSent = x;
     if (valg.resultat === 'paalegg_frafalt' && !kanFrafalleMedValget()) valg.resultat = null;
@@ -173,7 +177,7 @@
   const valgene = $derived(
     f.resultater
       .filter((r) => r !== 'paalegg_frafalt' || frafallMulig)
-      .map((r) => ({ verdi: r, tekst: valgteksten(r, f, eo(r, valg.forSent)) }))
+      .map((r) => svarknappen(r, f, eo(r, valg.forSent)))
   );
   const frafallMangler = $derived.by(() => {
     if (!f.varslingsplikt) return null;
@@ -292,7 +296,7 @@
                 : FORHOLDSSVAR.varselNei
           : valg.resultat === null
             ? null
-            : valgteksten(valg.resultat, f, eo(valg.resultat, valg.forSent));
+            : svarteksten(valg.resultat, f, eo(valg.resultat, valg.forSent));
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
         return {
           ...p,
@@ -392,7 +396,6 @@
           bind:verdi={() => valg.forSent, velgForSent}
           bind:taus={() => !!valg.tausOmVarselet, (x) => (valg.tausOmVarselet = x)}
           lagtTil={!!lagtTil}
-          tausTekst={LEGG_TIL.tausOmVarselet}
           feil={feil(`${uid}-varsel`)}
         />
         <!-- Den eneste forutsetningen i forholdet er innsigelsen etter punkt 32.2 (`ForutsetningIForholdet`). -->
@@ -414,14 +417,13 @@
         liste={forutsetninger}
         punkt={innsigelsen}
       />
-      <Valg
+      <Knapperad
         navn={`${uid}-forhold`}
         spoersmaal={FORHOLDSSVAR.forholdSpoersmaal}
         valg={valgene}
         bind:verdi={valg.resultat}
         beskrevetAv={forutsetninger.length ? `${uid}-forhold-forutsetninger` : undefined}
         feil={feil(`${uid}-forhold`)}
-        stablet
       />
       {#if frafallMangler}<p class="dempet">{frafallMangler}</p>{/if}
       {#if kanVaereEndringsordre}

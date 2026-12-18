@@ -34,12 +34,12 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Forkastutkast`](../src/lib/components/varden/Forkastutkast.svelte) | 6 | «Forkast utkast» nederst i utkastet, med en dialog som spør først (oppdragsgiver 06.11 og 07.11, PR 1650). |
 | [`Gjeldendefrist`](../src/lib/components/varden/Gjeldendefrist.svelte) | 2 | Gjeldende frist for én frist i fristtabellen (D-9, KA-U77): datoen i kontrakten med forlengelsene partene er enige om i andre saker, med lenker til sakene, eller hvorfor den ikke kan regnes (MM-U2, KA-U79). |
 | [`Gjelderhvis`](../src/lib/components/varden/Gjelderhvis.svelte) | 6 | «Subsidiært» over et spørsmål i svaret, som dempet tekst (#3024). |
-| [`Hjemmel`](../src/lib/components/varden/Hjemmel.svelte) | 2 | Bestemmelsen i NS 8407 til høyre på linja med overskriften i et skjema og med punktet i panelet (#3021), som dempet tekst og ikke som et merke (OV-U75, system.md, «Høyst tre nivåer av flater», #1925). |
+| [`Hjemmel`](../src/lib/components/varden/Hjemmel.svelte) | 3 | Bestemmelsen i NS 8407 til høyre på linja med overskriften i et skjema og med punktet i panelet (#3021), som dempet tekst og ikke som et merke (OV-U75, system.md, «Høyst tre nivåer av flater», #1925). |
 | [`Hovedlinjer`](../src/lib/components/varden/Hovedlinjer.svelte) | 2 | Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen forhåndsviser brevet, i brevets rekkefølge og med laget. |
-| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 36 | Knappen i Varden: 6 px radius, minst 44 px høy. |
-| [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 7 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
+| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 37 | Knappen i Varden: 6 px radius, minst 44 px høy. |
+| [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 10 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
 | [`Korrespondansen`](../src/lib/components/varden/Korrespondansen.svelte) | 4 | Korrespondansen sendt utenfor løsningen: varselet i skjemaet for ny sak, fristkravet og vederlagskravet, og kravet, svaret eller aksepten som legges til (OV-U98). |
-| [`Kortsvar`](../src/lib/components/varden/Kortsvar.svelte) | 3 | To korte svar på et spørsmål med virkning, som knapperad (#3016, #3018). |
+| [`Kortsvar`](../src/lib/components/varden/Kortsvar.svelte) | 4 | To korte svar på et spørsmål med virkning, som knapperad (#3016, #3018). |
 | [`Kravkort`](../src/lib/components/varden/Kravkort.svelte) | 4 | Kortet under tråden på siden for et krav: overskriften, brevene kortet leser av, og innholdet (U-2 i BF-44 og BF-45). |
 | [`Kravpunkter`](../src/lib/components/varden/Kravpunkter.svelte) | 5 | Panelet «Punktene i brevet» til høyre i TEs krav om vederlagsjustering (U-5, U-15 og U-16 i BF-14) og fristforlengelse (#2696), og i byggherrens svar (#2709): ett punkt per avsnitt i skjemaet med status, og kravpostene under punktet. |
 | [`Lagttilmerknader`](../src/lib/components/varden/Lagttilmerknader.svelte) | 4 | Det kjernen sier om et krav, et svar eller en aksept lagt til, før det legges til: kravet eller svaret blir ikke gjeldende fordi det er sendt før det siste (OV-U102, OV-U103), og brevene det er sendt samme dag som (OV-U104). |
@@ -74,9 +74,10 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Trekkmerknad`](../src/lib/components/varden/Trekkmerknad.svelte) | 3 | Merknaden i sporhodet når sporet er trukket, med brevet trekket står i (#2642). |
 | [`Utkastkort`](../src/lib/components/varden/Utkastkort.svelte) | 5 | Arket mens brevet skrives. |
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 5 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |
-| [`Valg`](../src/lib/components/varden/Valg.svelte) | 11 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
+| [`Valg`](../src/lib/components/varden/Valg.svelte) | 9 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
 | [`Valgfri`](../src/lib/components/varden/Valgfri.svelte) | 5 | Teksten i en label eller et spørsmål over et valgfritt felt, med «Valgfri» til høyre på linja (system.md, «Et valgfritt felt har «Valgfri» til høyre», oppdragsgiver 16.11). |
 | [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 5 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
 | [`Varseldatoer`](../src/lib/components/varden/Varseldatoer.svelte) | 4 | Datoene ved spørsmålet om varselet i svarskjemaet: når TE ble klar over forholdet, når kravet ble sendt og avstanden mellom dem. |
+| [`Varselmaaten`](../src/lib/components/varden/Varselmaaten.svelte) | 2 | Varselet sendes i brevet som normalsvar, og lenken «Legg til et varsel du har sendt før» åpner feltene for korrespondansen. |
 | [`Varselstandpunkt`](../src/lib/components/varden/Varselstandpunkt.svelte) | 5 | Byggherrens standpunkt til et varsel etter punkt 34.3.3 eller 34.4, og til justeringen etter punkt 34.3.3, i svaret på kravposten og i svaret på et varsel som står alene (designdelen i VS-U77: samme svarskjema). |
 | [`VarslerOgDatoer`](../src/lib/components/varden/VarslerOgDatoer.svelte) | 3 | Tidslinja «Varsler og datoer» under tråden på sidene for sporene (BF-52): varslene som er gitt, datoene partene har oppgitt og akseptfristene, uten brevene. |

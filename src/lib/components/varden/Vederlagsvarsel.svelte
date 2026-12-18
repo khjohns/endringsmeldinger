@@ -18,6 +18,7 @@
   import Brevskjema from './Brevskjema.svelte';
   import Datofelt from './Datofelt.svelte';
   import Knapp from './Knapp.svelte';
+  import Varselmaaten from './Varselmaaten.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
   import Linjefelt from './Linjefelt.svelte';
@@ -161,7 +162,7 @@
     aapen = m.post;
     await fokuser(() => document.getElementById(m.felt));
   }
-  function velgMaate(x: 'send' | 'registrer' | null) {
+  function velgMaate(x: 'send' | 'registrer') {
     valg.utenfor = x === 'registrer' ? (valg.utenfor ?? tomKorrespondanse()) : null;
     if (datoenStaarFast) for (const r of valg.rader) r.klarOver = '';
   }
@@ -315,16 +316,10 @@
 
 {#snippet maaten()}
   {#if kanSende && kanRegistrere}
-    <Valg
-      navn={id('maate')}
-      spoersmaal={VEDERLAGSVARSEL.hvordan}
-      valg={[
-        { verdi: 'send' as const, tekst: VEDERLAGSVARSEL.maate.send },
-        { verdi: 'registrer' as const, tekst: VEDERLAGSVARSEL.maate.registrer },
-      ]}
-      bind:verdi={() => (registreres ? 'registrer' : 'send'), velgMaate}
-      lett
-      stablet
+    <Varselmaaten
+      sendtFoer={registreres}
+      normalsvar={VEDERLAGSVARSEL.gisIBrevet}
+      onbytt={() => velgMaate(registreres ? 'send' : 'registrer')}
     />
   {/if}
   {#if valg.utenfor}

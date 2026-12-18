@@ -1,6 +1,6 @@
 /**
  * Svaret lagt til på vederlaget der byggherrens innsigelse mot varselet etter § 34.1.3 står:
- * valget «Svaret sier ikke noe om varselet» og vilkåret for beløpet for den særskilte posten
+ * valget «Ikke omtalt» og vilkåret for beløpet for den særskilte posten
  * (VS-U119, VS-U120, #2825).
  */
 
@@ -57,14 +57,14 @@ const varselet = () =>
 afterEach(cleanup);
 
 describe('svaret lagt til der innsigelsen mot varselet etter § 34.1.3 står (VS-U120, #2825)', () => {
-  it('varselet etter § 34.1.3 har valget «Svaret sier ikke noe om varselet»', async () => {
+  it('varselet etter § 34.1.3 har valget «Ikke omtalt»', async () => {
     await skjemaet(true);
-    expect(varselet().getByRole('radio', { name: LEGG_TIL.tausOmVarselet })).toBeInTheDocument();
+    expect(varselet().getByRole('radio', { name: LEGG_TIL.ikkeOmtalt })).toBeInTheDocument();
   });
 
   it('med valget står ikke feltet for beløpet etter begrensningen, og beløpet for posten gjelder hvis innsigelsen ikke fører frem', async () => {
     await skjemaet(true);
-    await fireEvent.click(varselet().getByRole('radio', { name: LEGG_TIL.tausOmVarselet }));
+    await fireEvent.click(varselet().getByRole('radio', { name: LEGG_TIL.ikkeOmtalt }));
     expect(document.querySelector('[id$="saerskilt-begrenset"]')).toBeNull();
     const id = document
       .querySelector('fieldset[id$="saerskilt-beloep"]')
@@ -74,7 +74,7 @@ describe('svaret lagt til der innsigelsen mot varselet etter § 34.1.3 står (VS
 
   it('kontrollsak: uten innsigelse før har valget ingen forutsetning for beløpet', async () => {
     await skjemaet(false);
-    await fireEvent.click(varselet().getByRole('radio', { name: LEGG_TIL.tausOmVarselet }));
+    await fireEvent.click(varselet().getByRole('radio', { name: LEGG_TIL.ikkeOmtalt }));
     const beloepet = document.querySelector('fieldset[id$="saerskilt-beloep"]');
     expect(beloepet, 'forutsetning: beløpet for posten spørres om').not.toBeNull();
     expect(beloepet!.getAttribute('aria-describedby')).toBeFalsy();
