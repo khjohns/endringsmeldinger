@@ -67,16 +67,16 @@
   .lag + .lag {
     margin-top: var(--spacing-5);
   }
+  /* Som laget i «Kravet og svaret» (`Standpunktliste`). */
   h3 {
-    padding-bottom: var(--spacing-2);
-    border-bottom: var(--rule-subtle);
+    margin-bottom: var(--spacing-2);
     font-size: 14px;
     font-weight: 600;
     color: var(--ink-3);
   }
   li {
     padding-block: var(--spacing-2);
-    border-bottom: var(--rule-subtle);
+    border-top: var(--rule-subtle);
     font-size: 14px;
     color: var(--ink);
     text-wrap: pretty;
