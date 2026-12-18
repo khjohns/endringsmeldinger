@@ -316,8 +316,9 @@
   .knapperad:disabled input {
     cursor: default;
   }
+  /* Et langt merke, som brevet en innsigelse sto i, brytes mellom ordene (WCAG 1.4.10). */
   small {
-    white-space: nowrap;
+    text-wrap: balance;
     font-size: 12px;
     color: var(--ink-4);
   }

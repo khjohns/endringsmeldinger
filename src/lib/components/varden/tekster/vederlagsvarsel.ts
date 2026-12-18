@@ -55,6 +55,7 @@ export const VEDERLAGSVARSEL = haerdet({
   // U-5: hvordan varselet gis. Lenkene har samme ordlyd som i fristkravet (#3082).
   hvordan: 'Hvordan varsler du?',
   maate: FRISTKRAV.varselmaate,
+  gisIBrevet: 'Varslene gis i dette brevet.',
   ingenBrevtekst:
     'Det lages ingen brevtekst for et registrert dokument. Dokumentet er det du meddelte.',
   // Panelet (U-9).
