@@ -11191,6 +11191,19 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['EO-U49 punkt 8: i en sak som inngår i en endringsordre, er kravet gjeldende'],
   },
+  {
+    id: 'F3092a',
+    feilklasse:
+      'brevet med ett varsel etter punkt 34.4 får det lange navnet som tittel i tråden (oppdragsgiver 18.12 i #3092)',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [
+      [
+        '    return VARSELTITTEL_I_TRAADEN[foerste];',
+        "    return foerste === '34.4' ? 'Varsel før regningsarbeidet settes i gang' : VARSELTITTEL_I_TRAADEN[foerste];",
+      ],
+    ],
+    mal: ['brevet med ett varsel etter punkt 34.4 heter «Varsel om regningsarbeid» i tråden'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
