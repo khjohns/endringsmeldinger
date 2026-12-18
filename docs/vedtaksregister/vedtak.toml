@@ -23324,7 +23324,7 @@ svar = '''
 Oppdragsgiver 18.12, ordrett: «3A, 2: Alt om forsering utelater vi. Det tas når forsering bygges.» Svaret på spørsmål 3 er A.'''
 forhold = [{ art = "presiserer", vedtak = "eo-u49" }]
 folge = '''
-Presiseringen gjelder punkt 43–46 i EO-U49. I tråd med OV-U123 punkt 16. Avgrenser oppdragsgivers merknad 05.11 i #1638 til et svar som viser til endringsordren.'''
+Presiseringen gjelder punkt 46 i EO-U49 for en endringsordre fra før påberopelsen. I tråd med OV-U123 punkt 16 og EO-U49 punkt 45 og 46. Avgrenser oppdragsgivers merknad 05.11 i #1638 til et svar som viser til endringsordren.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
