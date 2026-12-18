@@ -217,38 +217,43 @@ describe('Siden for forholdet', () => {
     expect(u.spor.forhold.gjeldendeSvar).not.toBeNull();
   });
 
-  it('påberopelsen viser beskrivelsen av pålegget, som står som utdypningen under kravet, uten datoen TE oppgir når den ikke er korrigert (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11, #3108)', async () => {
+  it('den åpne påberopelsen står i raden uten beskrivelsen og uten datoen TE oppgir når den ikke er korrigert (#3107, #3108)', async () => {
     await vis([PAABEROPELSE], (u) => ({ vist: u.spor.forhold.gjeldendeKrav!.dokument }));
     const brev = traad().getAllByRole('listitem')[0];
-    expect(brev.querySelector('.sitat')?.textContent).toMatch(
-      /Beskrivelse av pålegget\s*«Pålegg om tegl på østfasaden\.»/u
+    expect(brev).toHaveAttribute('aria-current', 'true');
+    expect(brev.textContent).not.toMatch(
+      /Pålegg om tegl på østfasaden|Beskrivelse av|Pålegget mottatt|ifølge totalentreprenøren/
     );
-    expect(brev.textContent).not.toMatch(/Pålegget mottatt|ifølge totalentreprenøren/);
   });
 
-  it('svaret med en påberopelse av sen varsling viser lagene slik brevet ga dem: prinsipalt varselet, subsidiært avslaget, og begrunnelsen (OV-U32, MM-U13)', async () => {
+  it('kortet «Påberopelsen og svaret» viser lagene slik brevet ga dem, prinsipalt varselet og subsidiært avslaget, og verken kortet eller raden har begrunnelsen (OV-U32, MM-U13, #3107)', async () => {
     const forSent: Handling = {
       ...AVSLAG,
       svar: [{ ...(AVSLAG as unknown as { svar: object[] }).svar[0], varslet_i_tide: false }],
     } as Handling;
     await vis([PAABEROPELSE, forSent], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
-    const lagene = screen.getByRole('list', { name: 'Standpunktene i svaret' });
+    const kortet = screen.getByRole('region', { name: 'Påberopelsen og svaret' });
+    expect(kortet).toHaveTextContent('Påberopelsen i brev 1 og svaret i brev 2');
     expect(
-      within(lagene)
-        .getAllByRole('listitem')
-        .map((li) =>
-          [...li.children]
-            .map((e) => e.textContent)
-            .join(' ')
-            .replace(/\s+/g, ' ')
-            .trim()
-        )
+      [...kortet.querySelectorAll('section')].map((lag) => [
+        lag.querySelector('h3')?.textContent?.replace(/\s+/g, ' ').trim(),
+        ...[...lag.querySelectorAll('li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim()),
+      ])
     ).toEqual([
-      'Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.',
-      'Hvis innsigelsen om at varselet etter punkt 32.2 kom for sent ikke fører frem Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).',
+      [
+        'Byggherrens standpunkt',
+        'Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.',
+      ],
+      [
+        'Hvis innsigelsen om at varselet etter punkt 32.2 kom for sent ikke fører frem',
+        'Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).',
+      ],
     ]);
-    expect(screen.getByText('«Ingen endring.»')).toBeTruthy();
-    expect(screen.getByText('Begrunnelsen')).toBeTruthy();
+    expect(traad().getAllByRole('listitem')[0].textContent).not.toMatch(
+      /Byggherren gjør gjeldende/
+    );
+    expect(screen.queryByText(/Ingen endring\./)).toBeNull();
+    expect(screen.queryByText('Begrunnelsen')).toBeNull();
     const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
     expect(tittel.nextElementSibling?.textContent).toMatch(
       /^Byggherren sendte siste brev \d+\. \p{L}+ 2026\.$/u
@@ -276,26 +281,15 @@ describe('Siden for forholdet', () => {
       ],
     ],
   ])(
-    'et «i tide» står i tråden sammen med en senere påberopelse av at varselet kom for sent %s, uten noe om hvem som er bundet (MM-U34 punkt 6, HF-U4)',
+    'kortet viser den senere påberopelsen av at varselet kom for sent %s, ikke det tidligere «i tide», og ingenting om hvem som er bundet (MM-U34 punkt 6, HF-U4, #3107)',
     async (_tilfelle, senere) => {
       const steg = [PAABEROPELSE, { handling: 'brev', navn: 'D2', svar: [I_TIDE_SVAR] }, ...senere];
-      // Bare brevet som vises, står med innholdet, så hvert svar åpnes for seg (#2560).
-      const aapnet = async (svar: (u: Utledning) => string) => {
-        cleanup();
-        await vis(steg, (u) => ({ vist: svar(u) }));
-        const rader = traad().getAllByRole('listitem');
-        const plass = rader.findIndex((li) => li.getAttribute('aria-current') === 'true');
-        return { plass, tekst: rader[plass]?.textContent?.replace(/\s+/g, ' ') ?? '' };
-      };
-      const forSent = await aapnet((u) => u.spor.forhold.svar.at(-1)!.dokument);
-      expect(forSent.tekst).toContain(
+      await vis(steg, (u) => ({ vist: u.spor.forhold.svar[0]!.dokument }));
+      const kortet = screen.getByRole('region', { name: 'Påberopelsen og svaret' });
+      expect(kortet).toHaveTextContent(
         'Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.'
       );
-      const iTide = await aapnet((u) => u.spor.forhold.svar[0]!.dokument);
-      expect(iTide.tekst).toContain(
-        'Byggherren godkjenner at varselet etter punkt 32.2 i brev 1 kom i tide.'
-      );
-      expect(iTide.plass).toBeGreaterThan(forSent.plass);
+      expect(kortet).not.toHaveTextContent(/kom i tide/);
       const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
       expect(tittel.nextElementSibling?.textContent).toMatch(
         /^Byggherren sendte siste brev \d+\. \p{L}+ 2026\.$/u
@@ -335,19 +329,43 @@ describe('Siden for forholdet', () => {
     expect(kravet).not.toHaveAttribute('aria-current');
   });
 
-  it('viser begge forklaringene uten å åpne påberopelsen eller gjenta datoen', async () => {
+  it('raden har ingen standpunkter eller utdrag fra påberopelsen og svaret mens svaret er åpent (#3107)', async () => {
     await vis([PAABEROPELSE, AVSLAG], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
     const [svar, krav] = traad().getAllByRole('listitem');
-    expect(svar).toHaveTextContent('«Ingen endring.»');
-    expect(krav).toHaveTextContent('«Pålegg om tegl på østfasaden.»');
-    expect(krav).not.toHaveTextContent('Pålegget mottatt');
-    expect(krav).not.toHaveAttribute('aria-current');
+    expect(svar).toHaveAttribute('aria-current', 'true');
+    expect(svar.textContent).not.toMatch(/Ingen endring|Byggherren avslår/);
+    expect(krav.textContent).not.toMatch(/Pålegg om tegl|Pålegget mottatt/);
   });
 
-  it('viser forklaringene før brev åpnes på smal skjerm', async () => {
+  it('et brev som ikke er levert ennå, sier det i raden også på siden for forholdet, som ikke har akseptfrist (#3104, HF-U23 punkt 4)', async () => {
+    await vis([PAABEROPELSE, AVSLAG], (u) => ({
+      vist: u.spor.forhold.gjeldendeSvar!.dokument,
+      levering: new Map([
+        [u.spor.forhold.gjeldendeKrav!.dokument, { levert: null, stanset: false }],
+        [
+          u.spor.forhold.gjeldendeSvar!.dokument,
+          { levert: new Date().toISOString(), stanset: false },
+        ],
+      ]),
+    }));
+    const [svar, krav] = traad().getAllByRole('listitem');
+    expect(krav.querySelector('.levering')?.textContent).toMatch(
+      /^Sendt kl\.\u00a0\d{2}\.\d{2}\. Ikke bekreftet levert til Catenda ennå\.$/
+    );
+    expect(svar.querySelector('.levering')).toBeNull();
+  });
+
+  it('raden har ingen utdrag før et brev åpnes på smal skjerm (#3107)', async () => {
     await vis([PAABEROPELSE, AVSLAG], { smal: true });
-    expect(traad().getByText('«Ingen endring.»')).toBeTruthy();
-    expect(traad().getByText('«Pålegg om tegl på østfasaden.»')).toBeTruthy();
+    expect(traad().queryByText(/Ingen endring\.|Pålegg om tegl på østfasaden\./)).toBeNull();
+  });
+
+  it('kortet sier at byggherren ikke har svart når svaret gjelder en eldre påberopelse, som «Kravet og svaret» (#3107)', async () => {
+    await vis([PAABEROPELSE, AVSLAG, { ...PAABEROPELSE, navn: 'K-g2' } as Handling]);
+    const kortet = screen.getByRole('region', { name: 'Påberopelsen og svaret' });
+    expect(kortet).toHaveTextContent('Byggherren har ikke svart på denne påberopelsen.');
+    expect(kortet).toHaveTextContent(/^Påberopelsen og svaret Påberopelsen i brev 3 Byggherren/);
+    expect(kortet).not.toHaveTextContent(/Byggherren avslår/);
   });
 
   it('holder forholdet kompakt mens en leser vederlagskravet', async () => {

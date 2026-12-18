@@ -2,7 +2,8 @@
   Siden for forholdet (#1449, prototypen `grunnlagsoversikt-v2.html` for det som er særskilt for
   forholdet): sporhodet har forholdet som tittel (OV-U78) og sier under den hvor saken står (BF-05
   U-10, oppdragsgiver 06.11, PR 1650), trekket (GR-U30), brevtråden med alle brevene i saken
-  (#1898), tidslinja «Varsler og datoer» for hele saken (U-9 i BF-52) og «Tilknyttede krav».
+  (#1898), tidslinja «Varsler og datoer» for hele saken (U-9 i BF-52), kortet «Påberopelsen og
+  svaret» (#3107) og «Tilknyttede krav».
   Brevtråden og tidslinja er de samme som på sidene for kravene. Siden har ingen blokk med varsler:
   et varsel sendes fra siden for kravet det gjelder.
 -->
@@ -12,7 +13,7 @@
   import Knapp from './Knapp.svelte';
   import Sporside from './Sporside.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
-  import Tidligeresvar from './Tidligeresvar.svelte';
+  import PaaberopelsenOgSvaret from './PaaberopelsenOgSvaret.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
   import {
@@ -55,6 +56,15 @@
   const innhold = $derived(brevinnholdene(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
   const forholdet = $derived(forholdetISaken(u));
+  const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
+  const paaberopelse = $derived(brev(u.spor.forhold.gjeldendeKrav?.dokument));
+  const gjeldendeSvar = $derived(brev(u.spor.forhold.gjeldendeSvar?.dokument));
+  // Svaret står i kortet bare når det gjelder den gjeldende påberopelsen, som i «Kravet og svaret».
+  const svar = $derived(
+    u.spor.forhold.gjeldendeSvar?.gjelder === u.spor.forhold.gjeldendeKrav?.id
+      ? gjeldendeSvar
+      : null
+  );
   $effect(() => {
     onverktoy?.(verktoy);
     return () => onverktoy?.(undefined);
@@ -82,8 +92,7 @@
     {vedleggslevering}
     deler={brevtraaden(u)}
     {innhold}
-    paaberopelse={u.spor.forhold.gjeldendeKrav?.dokument}
-    svarPaaForholdet={u.spor.forhold.gjeldendeSvar?.dokument}
+    paaberopelse={paaberopelse?.id}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
     {vist}
@@ -104,11 +113,12 @@
 
 <VarslerOgDatoer {u} {alle} spor="forhold" {regler} {onles} />
 
-<Tidligeresvar
-  {u}
-  spor="forhold"
-  {sporvisning}
-  svarbrev={alle.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument) ?? null}
-  kort
-/>
+{#if paaberopelse}<PaaberopelsenOgSvaret
+    {u}
+    {paaberopelse}
+    {svar}
+    standpunkter={svar ? (innhold.get(svar.id)?.standpunkter ?? []) : []}
+    {gjeldendeSvar}
+    {sporvisning}
+  />{/if}
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />
