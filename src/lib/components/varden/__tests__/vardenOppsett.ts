@@ -78,6 +78,23 @@ export async function sendBrevet(knapp: string) {
   await fireEvent.click(screen.getByRole('button', { name: knapp }));
 }
 
+/**
+ * Lar `matchMedia` svare som i et vindu med bredden, for uttrykk med `min-width` og `max-width` i
+ * px. Et annet uttrykk kaster, så testen ikke stille svarer usant på det.
+ */
+export function vindusbredde(bredde: number) {
+  vi.stubGlobal('matchMedia', (q: string) => ({
+    matches: q.split(' and ').every((del) => {
+      const m = /^\((min|max)-width: (\d+)px\)$/.exec(del.trim());
+      if (!m) throw new Error(`vindusbredde kjenner ikke medieuttrykket ${q}`);
+      return m[1] === 'min' ? bredde >= Number(m[2]) : bredde <= Number(m[2]);
+    }),
+    media: q,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
 export function registrerOppsett() {
   beforeEach(() => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Ingen nettverk.'))));
   afterEach(() => {

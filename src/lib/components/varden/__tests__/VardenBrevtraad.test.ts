@@ -10,7 +10,7 @@ import { brevene } from '#lib/components/varden/lesing.ts';
 import { TRAADEN } from '#lib/components/varden/tekster/traaden.ts';
 import Brevpanel from '#lib/components/varden/Brevpanel.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
-import { registrerOppsett } from './vardenOppsett.ts';
+import { registrerOppsett, vindusbredde } from './vardenOppsett.ts';
 
 registrerOppsett();
 
@@ -167,12 +167,7 @@ it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panel
 });
 
 it('der panelet er felt inn, har fanen med uleste prikken og «1 ulest» for skjermleseren, og alle fanene holder av plassen til prikken (#2992)', async () => {
-  vi.stubGlobal('matchMedia', (q: string) => ({
-    matches: q === '(min-width: 1181px) and (max-width: 1899px)',
-    media: q,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+  vindusbredde(1280);
   const kjernesak = lagKjernesak({
     sakId: 'prove',
     prosjektId: 'prosjekt',

@@ -9,8 +9,9 @@ import { korrelasjonsId, tilgangsfelter } from './logg.ts';
  * som `Exclusive`. Innloggingen tar først `koe.innlogging:<bruker>` og deretter
  * låsen som `Shared` for hvert aktive prosjekt som ikke er i brukerens liste.
  *
- * Tidskilden er basens klokke (B-04 punkt 1): kalleren leser `basensKlokke()` før
- * den henter listen fra Catenda, og oppgir tidspunktet som `hentet`. Catenda-ID-en
+ * Tidskilden er basens klokke (B-04 punkt 1): kalleren tar `hentemerke()` før den
+ * henter listen fra Catenda, og oppgir tidspunktet som `hentet`. Listene ordnes etter
+ * merkene før og etter hentingen, ikke etter klokka (DL-U17 punkt 7, #1129). Catenda-ID-en
  * til prosjektet hentes fra koblingen med `synkroniserProsjekt()`, eller med
  * `prosjektkobling()` før `synkroniserKobling()`, aldri fra forespørselen (#638).
  * Tilgangskontrollen og innloggingen kaller modulen (F0b-5b).
@@ -26,7 +27,7 @@ export interface Medlem {
   rolle: 'admin' | 'member';
 }
 
-/** Basen avviste listen: ugyldig form, et subjekt som ikke er normalisert, eller et tidspunkt fram i tid. */
+/** Basen avviste listen: ugyldig form, et subjekt som ikke er normalisert, et tidspunkt fram i tid eller hentemerker i feil rekkefølge. */
 export class UgyldigMedlemsliste extends Error {}
 
 /** Basen avviste innloggingen: ugyldig prosjektliste, et subjekt som ikke er normalisert, eller et tidspunkt fram i tid. */
@@ -37,6 +38,9 @@ export class UgyldigProsjekt extends Error {}
 
 /** Prosjektet er ikke koblet til Catenda-prosjektet listen kom fra, eller koblingen er ikke aktiv. */
 export class FeilCatendaProsjekt extends Error {}
+
+/** Rekkefølgen mot den lagrede listen var fortsatt uavklart etter `FORSOEK_VED_UAVKLART` hentinger (#1129). */
+export class UavklartRekkefoelge extends Error {}
 
 /** Applåsen for medlemskapet i et prosjekt eller for innloggingen til brukeren ble ikke tatt innen 10 s. Forbigående; kallet kan gjentas. */
 export class MedlemskapetLaast extends Error {}
@@ -77,14 +81,38 @@ export function oversett(
 }
 
 /**
- * Basens klokke nå, i millisekunder som `datetime2(3)`. Leses før hentingen fra
- * Catenda begynner, og brukes som `hentet` for listen hentingen gir.
+ * Basens klokke nå, i millisekunder som `datetime2(3)`. Leses før brukerens
+ * prosjekter hentes fra Catenda ved innloggingen, og brukes som `hentet` for den.
  */
 export async function basensKlokke(pool: Pool): Promise<Date> {
   const svar = await utenKontekst(pool).query<{
     naa: Date;
   }>('SELECT CAST(DATETRUNC(millisecond, SYSUTCDATETIME()) AS datetime2(3)) AS naa');
   return svar.recordset[0].naa;
+}
+
+/** Basens klokke og et nytt merke fra sekvensen `koe.hentemerke`, som stiger strengt (#1129). */
+export interface Hentemerke {
+  hentet: Date;
+  merke: number;
+}
+
+/**
+ * Tas før og etter at en medlemsliste hentes fra Catenda. `hentet` fra merket før
+ * hentingen er listens tidspunkt, og de to merkene ordner listen mot den lagrede.
+ */
+export async function hentemerke(pool: Pool): Promise<Hentemerke> {
+  const svar = await utenKontekst(pool).execute<{ hentet: Date; merke: string | number }>(
+    'koe_api.hentemerke'
+  );
+  const rad = svar.recordset[0];
+  return { hentet: rad.hentet, merke: Number(rad.merke) };
+}
+
+/** Merkene fra `hentemerke()` før og etter hentingen. */
+export interface Hentemerker {
+  foer: number;
+  etter: number;
 }
 
 /**
@@ -102,7 +130,7 @@ export async function prosjektkobling(pool: Pool, prosjekt: string): Promise<str
 /**
  * Utfallet av en synkronisering: om listen ble skrevet, hvor mange den hadde, hvor
  * mange medlemskap den gjorde inaktive (0 når den ikke ble skrevet), og `hentet`,
- * basens klokke før hentingen.
+ * basens klokke før den siste hentingen.
  */
 export interface Synkronisering {
   skrevet: boolean;
@@ -129,25 +157,37 @@ export async function synkroniserProsjekt(
   return synkroniserKobling(pool, { prosjekt, catendaProsjekt }, hentMedlemmer);
 }
 
+/** Så mange hentinger gjøres før en uavklart rekkefølge gir `UavklartRekkefoelge`. */
+export const FORSOEK_VED_UAVKLART = 3;
+
 /**
  * Som `synkroniserProsjekt()`, for en kaller som alt har lest koblingen med
  * `prosjektkobling()` og skal bruke samme Catenda-prosjekt videre (#726 punkt 2).
- * Er koblingen endret siden, avviser basen listen.
+ * Er koblingen endret siden, avviser basen listen. Overlappet hentingen med
+ * hentingen av den lagrede listen, hentes listen på nytt (#1129).
  *
- * @throws som `synkroniserMedlemskap()`
+ * @throws UavklartRekkefoelge, ellers som `synkroniserMedlemskap()`
  */
 export async function synkroniserKobling(
   pool: Pool,
   kobling: { prosjekt: string; catendaProsjekt: string },
   hentMedlemmer: (catendaProsjekt: string) => Promise<Medlem[]>
 ): Promise<Synkronisering> {
-  const hentet = await basensKlokke(pool);
-  const medlemmer = await hentMedlemmer(kobling.catendaProsjekt);
-  return {
-    ...(await synkroniserMedlemskap(pool, { ...kobling, hentet, medlemmer })),
-    medlemmer: medlemmer.length,
-    hentet,
-  };
+  for (let forsoek = 1; forsoek <= FORSOEK_VED_UAVKLART; forsoek++) {
+    const foer = await hentemerke(pool);
+    const medlemmer = await hentMedlemmer(kobling.catendaProsjekt);
+    const etter = await hentemerke(pool);
+    const { uavklart, ...utfall } = await synkroniserMedlemskap(pool, {
+      ...kobling,
+      hentet: foer.hentet,
+      merker: { foer: foer.merke, etter: etter.merke },
+      medlemmer,
+    });
+    if (!uavklart) return { ...utfall, medlemmer: medlemmer.length, hentet: foer.hentet };
+  }
+  throw new UavklartRekkefoelge(
+    'Medlemslisten ble hentet samtidig med en annen liste hver gang, og rekkefølgen er uavklart'
+  );
 }
 
 /**
@@ -174,18 +214,27 @@ export async function kobledeProsjekter(
 /**
  * Skriver en fullstendig medlemsliste for prosjektet. Medlemmer som ikke står i
  * listen, blir inaktive. Returnerer om listen ble skrevet, og hvor mange
- * medlemskap den gjorde inaktive. Er en liste hentet samtidig eller senere alt
- * skrevet, endres ingenting, og svaret er `skrevet: false` og 0 (DL-U7). En bruker uten medlemskap, som
- * en innlogging med en liste hentet samtidig eller senere viste ikke er med i
- * prosjektet, får ikke noe medlemskap (DL-U9). `catendaProsjekt` kommer fra
- * koblingen, og `hentet` fra `basensKlokke()`.
+ * medlemskap den gjorde inaktive. Listen skrives bare når hentingen begynte etter
+ * at den lagrede listen var hentet (DL-U17 punkt 7). Ble den lagrede listen
+ * hentet senere, endres ingenting. Overlappet hentingene, endres heller ingenting,
+ * og `uavklart` er `true`: da må listen hentes på nytt (#1129). Svaret er ellers
+ * `skrevet: false` og 0. En bruker uten medlemskap, som en innlogging med en liste
+ * hentet samtidig eller senere viste ikke er med i prosjektet, får ikke noe
+ * medlemskap (DL-U9). `catendaProsjekt` kommer fra koblingen, og `hentet` og
+ * `merker` fra `hentemerke()` før og etter hentingen.
  *
  * @throws UgyldigMedlemsliste, UgyldigProsjekt, FeilCatendaProsjekt, MedlemskapetLaast
  */
 export async function synkroniserMedlemskap(
   pool: Pool,
-  liste: { prosjekt: string; catendaProsjekt: string; hentet: Date; medlemmer: Medlem[] }
-): Promise<{ skrevet: boolean; deaktivert: number }> {
+  liste: {
+    prosjekt: string;
+    catendaProsjekt: string;
+    hentet: Date;
+    merker: Hentemerker;
+    medlemmer: Medlem[];
+  }
+): Promise<{ skrevet: boolean; uavklart: boolean; deaktivert: number }> {
   const medlemmer = liste.medlemmer.map((m) => ({
     subject: m.subjekt,
     email: m.epost,
@@ -198,12 +247,19 @@ export async function synkroniserMedlemskap(
       .input('catenda_prosjekt', sql.UniqueIdentifier, liste.catendaProsjekt)
       .input('medlemmer', sql.NVarChar(sql.MAX), JSON.stringify(medlemmer))
       .input('hentet', sql.DateTime2(3), liste.hentet)
+      .input('hentemerke_foer', sql.BigInt, liste.merker.foer)
+      .input('hentemerke_etter', sql.BigInt, liste.merker.etter)
       .input('korrelasjon', sql.UniqueIdentifier, korrelasjonsId() ?? null)
       .input('aktor', sql.UniqueIdentifier, tilgangsfelter().aktor_id ?? null)
       .output('skrevet', sql.Bit)
+      .output('uavklart', sql.Bit)
       .output('deaktivert', sql.Int)
       .execute('koe_api.synkroniser_medlemskap');
-    return { skrevet: svar.output.skrevet === true, deaktivert: svar.output.deaktivert ?? 0 };
+    return {
+      skrevet: svar.output.skrevet === true,
+      uavklart: svar.output.uavklart === true,
+      deaktivert: svar.output.deaktivert ?? 0,
+    };
   } catch (feil) {
     throw oversett(feil, UgyldigMedlemsliste);
   }

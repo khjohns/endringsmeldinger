@@ -169,20 +169,21 @@ const hva = (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' |
 
 /**
  * Tittelen i tråden. En ny kravversjon med samme tittel som kravet den følger opp, heter
- * «Oppdatert krav om …», etter mønsteret «Oppdatert påberopelse» i språkfila (#3088). Brevet selv
+ * «Oppdatert krav om …» (#3088), og en ny påberopelse «Oppdatert påberopelse» (#3096). Brevet selv
  * beholder tittelen det ble sendt med (MM-U50).
  */
 const traadtittel = (
-  b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>,
+  b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel' | 'forhold'>,
   eldre: readonly (
     | Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>
     | undefined
   )[] = []
 ) => {
   const tittel = hva(b);
-  return b.art === 'krav' && eldre.some((e) => e && hva(e) === tittel)
+  if (b.art !== 'krav' || !eldre.some((e) => e && hva(e) === tittel)) return tittel;
+  return b.forhold === null
     ? `Oppdatert ${tittel.charAt(0).toLowerCase()}${tittel.slice(1)}`
-    : tittel;
+    : 'Oppdatert påberopelse';
 };
 
 export const TRAADEN = {

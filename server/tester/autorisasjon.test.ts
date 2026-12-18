@@ -36,7 +36,7 @@ import {
   type Kontraktstilgang,
   type Catenda,
 } from '../autorisasjon.ts';
-import type { Medlem as Medlemsrad } from '../medlemskap.ts';
+import { FORSOEK_VED_UAVKLART, type Medlem as Medlemsrad } from '../medlemskap.ts';
 import {
   catendaBruker,
   iTransaksjon,
@@ -612,15 +612,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
     it('skriver ikke synkroniseringen fordi listen er markert nyere, og listen er fortsatt ikke fersk, gir det 503 (#707 kommentar a)', async () => {
       const p = await prosjekt({ liste: 'gammel' });
       const m = await medlem(p);
-      // Det triggeren på koblingen etterlater når koblingen endres under hentingen:
-      // en markør uten Catenda-prosjekt, satt etter `hentet`.
+      // Det triggeren på koblingen etterlater når koblingen endres under hver henting:
+      // en markør uten Catenda-prosjekt, med et hentemerke mellom merkene før og etter
+      // hentingen, så rekkefølgen er uavklart hver gang (#1129).
       const { catenda, kall } = catendaMed({}, async () => {
         await r()
           .input('prosjekt', sql.NVarChar(100), p.id)
           .query(
             `UPDATE koe.app_membership_sync
                     SET catenda_project_id = NULL,
-                    synced_at = DATEADD(second, 1, SYSUTCDATETIME())
+                    synced_at = DATEADD(second, 1, SYSUTCDATETIME()),
+                    hentemerke_foer = NEXT VALUE FOR koe.hentemerke,
+                    hentemerke_etter = NEXT VALUE FOR koe.hentemerke
               WHERE project_id = @prosjekt`
           );
         return [{ subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' }];
@@ -629,7 +632,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
         status: 503,
         error: 'ACCESS_UNAVAILABLE',
       });
-      expect(kall).toEqual([p.catenda]);
+      expect(kall).toEqual(Array.from({ length: FORSOEK_VED_UAVKLART }, () => p.catenda));
     });
 
     it('ferskeProsjekter henter listene for gamle prosjekter samtidig, og ikke for et ferskt (#724 punkt 5)', async () => {

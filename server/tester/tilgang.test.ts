@@ -738,6 +738,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.godkjenner_i_pakken',
         'GRANT EXECUTE koe_api.godkjenningskjede',
         'GRANT EXECUTE koe_api.hent_jobb',
+        'GRANT EXECUTE koe_api.hentemerke',
         'GRANT EXECUTE koe_api.innboksens_sak',
         'GRANT EXECUTE koe_api.koblede_prosjekter',
         'GRANT EXECUTE koe_api.kontraktsfrister',
