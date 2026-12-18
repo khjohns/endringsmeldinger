@@ -1035,9 +1035,9 @@ FEILINNFOERINGER = [
      "          if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);\n        }\n        // Bare koden",
      "          void v;\n        }\n        // Bare koden",
      "A5: en sak endret etter versjonen"),
-    ("S2999c", "dagene i postene i en endringsordre leses ikke i forlengelsene (EO-U50, #2999 del 2)",
+    ("S2999c", "forlengelsene kjernen leser i sakene, tas ikke med i fristtabellen og fullmakten (EO-U50, #2999 del 2)",
      "server/forlengelser.ts",
-     "    for (const f of iPostene.tattMed) lest.tattMed.push({ ...f, sakId });\n",
+     "  lest.tattMed.push(...sakene.tattMed);\n",
      "",
      "A11, EO-U50: dagene i en post om fristen"),
 ]

@@ -6,7 +6,12 @@
  * (`henvisningsrad`). Postene og avslagene prøves i `poster.ts` (#2999 del 2).
  */
 
-import { KONSEKVENSER, SAK_OPPRETTET } from '../format/format.ts';
+import {
+  KONSEKVENSER,
+  POSTFRIST_I_KOMMANDOEN,
+  SAK_OPPRETTET,
+  VEDERLAG_I_POSTEN,
+} from '../format/format.ts';
 import { lesJournal } from '../format/leser.ts';
 import {
   erObjekt,
@@ -90,46 +95,22 @@ export type Utstedelsesutfall =
   | { godtatt: false; feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 
 /** En post i kommandoen, uten ID og uten `gjengir`, som kjernen setter (`postene`). */
+/** Kravene posten gjelder. Tom er det en post uten krav (EO-U42). */
+const KRAVENE = { type: 'array', items: TEKST };
+
 const POST_I_KOMMANDOEN = {
   anyOf: [
-    objekt(
-      {
-        spor: { const: 'vederlag' },
-        gjelder: { type: 'array', items: TEKST },
-        saerskilt: { const: 'produktivitet' },
-        omtale: TEKST,
-        oppgjoersform: { enum: ['tilbud', 'enhetspriser', 'regningsarbeid'] },
-        justert: { const: true },
-        beloep: { type: 'number' },
-        fradrag: { const: true },
-        overslag: { type: 'number', exclusiveMinimum: 0 },
-      },
-      ['spor', 'gjelder', 'oppgjoersform']
-    ),
+    objekt({ spor: { const: 'vederlag' }, gjelder: KRAVENE, omtale: TEKST, ...VEDERLAG_I_POSTEN }, [
+      'spor',
+      'gjelder',
+      'oppgjoersform',
+    ]),
     objekt(
       {
         spor: { const: 'frist' },
-        gjelder: { type: 'array', items: TEKST },
+        gjelder: KRAVENE,
         omtale: TEKST,
-        frister: {
-          type: 'array',
-          minItems: 1,
-          items: {
-            anyOf: [
-              objekt(
-                {
-                  frist_id: { type: 'integer', minimum: 1 },
-                  dager: { type: 'integer', minimum: 0 },
-                },
-                ['frist_id', 'dager']
-              ),
-              objekt({ nummer: TEKST, navn: TEKST, dager: { type: 'integer', minimum: 0 } }, [
-                'navn',
-                'dager',
-              ]),
-            ],
-          },
-        },
+        frister: { type: 'array', minItems: 1, items: POSTFRIST_I_KOMMANDOEN },
       },
       ['spor', 'gjelder', 'frister']
     ),
@@ -175,7 +156,7 @@ function hindrer(
   sakskode: Sakskode | null,
   kjerne: Kjerne,
   inngaarI: (sakId: string) => Sakskode | null
-): { avvisning: Avvisning } | ({ sak: OmfattetSak } & SakenForPostene) {
+): { avvisning: Avvisning } | { sak: OmfattetSak; forPostene: SakenForPostene } {
   const lest = lesJournal(journal, kjerne.leserformat);
   const u = utled(lest, kjerne.regler);
   const sak = lest.find((h) => h.art === 'sak');
@@ -229,9 +210,10 @@ function hindrer(
     };
   if (!kanInngaaIEo(u)) throw new Error(`kanInngaaIEo avviser ${omtalt} uten en grunn over`);
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
+  const rettet = rettedeSendedatoer(dokumentene);
   const brevet = dokumentene.find((d) => d.id === krav.dokument) as Dokument;
   // LV-U44, LV-U53: brevet viser til påberopelsen med merkingen og datoen (#3060).
-  const paaberopelsen = omtalen(brevet, rettedeSendedatoer(dokumentene).get(brevet.id));
+  const paaberopelsen = omtalen(brevet, rettet.get(brevet.id));
   if (paaberopelsen === null)
     return {
       avvisning: avvis(
@@ -252,13 +234,9 @@ function hindrer(
           d.utsagn.some((x) => x.id === enighet.holder)
       )
     : undefined;
-  const enighetsomtale = enighetsbrev
-    ? omtalen(enighetsbrev, rettedeSendedatoer(dokumentene).get(enighetsbrev.id))
-    : null;
+  const enighetsomtale = enighetsbrev ? omtalen(enighetsbrev, rettet.get(enighetsbrev.id)) : null;
   return {
-    u,
-    omtalt: iSetningen,
-    kravene,
+    forPostene: { omtalt: iSetningen, kravene, enighet },
     sak: {
       sakskode,
       tittel: sak.tittel,
@@ -318,7 +296,7 @@ export function utstedelse(
     const funnet = hindrer(id, lest.journal, lest.sakskode, kjerne, inngaarI);
     if ('avvisning' in funnet) return regelbrudd(funnet.avvisning);
     sakene.push(funnet.sak);
-    forPostene.push(funnet);
+    forPostene.push(funnet.forPostene);
   }
   const provd = postene(k.poster ?? [], k.avslag ?? [], forPostene, kontekst);
   if ('feil' in provd) return { godtatt: false, ...provd };

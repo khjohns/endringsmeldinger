@@ -39,6 +39,8 @@ import {
   erInnlegg,
   FORBEHOLDET,
   ENDRINGSORDREPUNKTENE,
+  etterEndringsordren,
+  iEndringsordren,
   FORESPOERSELEN,
   laastMedOppbygning,
   OVERSIKTEN,
@@ -748,12 +750,10 @@ function kontrollerUtsagnene(dokument: Dokument): void {
   // EO-U49 punkt 1, 20, 21 og 69: endringsordren står først i et brev fra løsningen, bare med
   // postene og avslagene, og de står bare med den. Registreringen av en endringsordre sendt utenfor
   // løsningen er del 3 av #2999.
-  const iEndringsordren = (u: Utsagn) =>
-    u.art === 'endringsordre' || u.art === 'post' || u.art === 'avslag';
   if (
-    dokument.utsagn.some(iEndringsordren) &&
+    dokument.utsagn.some((u) => iEndringsordren(u.art)) &&
     (dokument.utsagn[0].art !== 'endringsordre' ||
-      !dokument.utsagn.slice(1).every((u) => u.art === 'post' || u.art === 'avslag') ||
+      !dokument.utsagn.slice(1).every((u) => etterEndringsordren(u.art)) ||
       dokument.krav.length ||
       dokument.svar.length ||
       erRegistrert(dokument.opplysninger))

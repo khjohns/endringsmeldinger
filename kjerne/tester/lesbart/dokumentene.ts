@@ -298,5 +298,23 @@ export const DOKUMENTENE: Lesbar[] = [
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', [FORLENGELSENE]],
   ['Forlengelse', 'frosset svar', 'grunnlag', [FORLENGELSENE]],
   ['spor/frist/utledning.ts:forlengelseneISaken', 'predikat', 'tattMed', [FORLENGELSENE]],
-  ['Utledning', 'relasjon', 'journal', ['utledning/endringsordre.ts:posteneIEndringsordren']],
+  ['Utledning', 'relasjon', 'journal', ['spor/frist/utledning.ts:forlengelseneISakene']],
+  [
+    'spor/frist/utledning.ts:forlengelseneISakene',
+    'relasjon',
+    'sakId u',
+    ['spor/frist/utledning.ts:forlengelseneISakene'],
+  ],
+  [
+    'spor/frist/utledning.ts:forlengelseneIPostene',
+    'predikat',
+    'tattMed gjengitt',
+    ['spor/frist/utledning.ts:forlengelseneISakene'],
+  ],
+  [
+    'spor/frist/utledning.ts:forlengelseneISaken',
+    'predikat',
+    'tattMed ikkeTattMed',
+    ['spor/frist/utledning.ts:forlengelseneISakene'],
+  ],
 ];

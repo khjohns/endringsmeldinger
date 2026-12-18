@@ -21,7 +21,7 @@ import type { Endringsordrepost } from '../typer.ts';
 async function lesingen(steg: Handling[]) {
   const forloep: Forloep = { id: 'forlengelser', rader: [], start: null, steg, kontroller: [] };
   const k = await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }));
-  return forlengelseneISaken(await k.utledning());
+  return forlengelseneISaken(await k.utledning(), new Set());
 }
 
 /** Dagene som forlenger fristen; de som ikke tas med, må være ingen. */
@@ -266,7 +266,7 @@ describe('A11: KOE-saken i en sendt endringsordre og dagene i postene (EO-U41, E
 
   it('enigheten teller i datoen, men saken er tatt ut for fullmakten, når endringsordren ikke gjengir den (EO-U50, punkt 70)', async () => {
     const u = await utledningen([...ENIG, HENVISNINGEN]);
-    expect(forlengelseneISaken(u)).toEqual({
+    expect(forlengelseneISaken(u, new Set())).toEqual({
       tattMed: [
         { fristId: 1, dager: 10, grunnlag: 'avtalt', ikkeForFullmakten: true },
         { fristId: 2, dager: 6, grunnlag: 'avtalt', ikkeForFullmakten: true },
@@ -290,7 +290,7 @@ describe('A11: KOE-saken i en sendt endringsordre og dagene i postene (EO-U41, E
       brevet(forholdet('godkjent'), fristen({ dager: 3 })),
       HENVISNINGEN,
     ]);
-    expect(forlengelseneISaken(u)).toEqual({ tattMed: [], ikkeTattMed: [] });
+    expect(forlengelseneISaken(u, new Set())).toEqual({ tattMed: [], ikkeTattMed: [] });
   });
 
   it('dagene i postene telles fra endringsordren: avtalt når posten gjengir enigheten, ellers godkjent', () => {

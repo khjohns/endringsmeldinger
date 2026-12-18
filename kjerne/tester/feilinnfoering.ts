@@ -5163,9 +5163,12 @@ const MUTASJONER: Mutasjon[] = [
       'et krav om en frist som ikke står i fristtabellen for prosjektet, godtas (GFK-U23, KA-U79)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
-      ['      !kontekst.kontraktsfrister.some((f) => f.fristId === p.frist_id)', '      false'],
+      [
+        '    if (p.frist_id !== undefined && !registrertFrist(p.frist_id, kontraktsfrister))',
+        '    if (false)',
+      ],
     ],
-    mal: ['F-MM-GFK-U23'],
+    mal: ['F-MM-GFK-U23', 'en frist som ikke er registrert for prosjektet, avvises'],
   },
   {
     id: 'F584',
@@ -11245,7 +11248,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2999k',
     feilklasse: 'et fristkrav inngår i en post om vederlag (EO-U49 punkt 23)',
     fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['    if (spor !== funnet.kravet.spor)\n', '    if (false)\n']],
+    endringer: [['    if (spor && spor !== funnet.kravet.spor)\n', '    if (false)\n']],
     mal: ['et fristkrav i en post om vederlag'],
   },
   {

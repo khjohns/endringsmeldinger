@@ -208,11 +208,11 @@ export interface Forlengelse {
  * på gjeldende krav, så et nytt krav avslutter forlengelsen (HF-U5). Et trukket krav og en enighet
  * uten virkning gir ingen (GR-U7, KA-U6). En frist som ikke er registrert, kobles ikke til
  * fristtabellen (KA-U79). `gjengitt` er enighetene postene i endringsordrene gjengir
- * (`forlengelseneIPostene`).
+ * (`forlengelseneIPostene`), og sakene leses samlet med `forlengelseneISakene`.
  */
 export function forlengelseneISaken(
   u: Utledning,
-  gjengitt: ReadonlySet<string> = new Set()
+  gjengitt: ReadonlySet<string>
 ): {
   tattMed: Forlengelse[];
   ikkeTattMed: Forlengelse[];
@@ -225,7 +225,7 @@ export function forlengelseneISaken(
   // fullmakten, og helt når endringsordren gjengir enigheten. Ellers teller enigheten i datoen.
   if (u.inngaarIEndringsordre) {
     if (!s.enighet || gjengitt.has(s.enighet.holder)) return { tattMed, ikkeTattMed };
-    for (const f of forlengelseneISaken({ ...u, inngaarIEndringsordre: null }).tattMed)
+    for (const f of forlengelseneISaken({ ...u, inngaarIEndringsordre: null }, gjengitt).tattMed)
       if (f.grunnlag === 'avtalt') tattMed.push({ ...f, ikkeForFullmakten: true });
     return { tattMed, ikkeTattMed };
   }
@@ -304,6 +304,36 @@ export function forlengelseneIPostene(poster: readonly Endringsordrepost[]): {
         });
   }
   return { tattMed, gjengitt };
+}
+
+/**
+ * Forlengelsene i sakene i prosjektet som kjernen forstår, med saken de står i: dagene i postene
+ * i endringsordrene, og dagene i hver sak, der enighetene postene gjengir, er tatt ut (EO-U49
+ * beslutningsdelen, EO-U50).
+ */
+export function forlengelseneISakene(saker: readonly { sakId: string; u: Utledning }[]): {
+  tattMed: (Forlengelse & { sakId: string })[];
+  ikkeTattMed: (Forlengelse & { sakId: string })[];
+} {
+  const tattMed: (Forlengelse & { sakId: string })[] = [];
+  const ikkeTattMed: (Forlengelse & { sakId: string })[] = [];
+  const gjengitt = new Set<string>();
+  for (const { sakId, u } of saker) {
+    const poster = u.journal.flatMap((h) =>
+      h.art === 'dokument'
+        ? h.dokument.utsagn.filter((x): x is Endringsordrepost => x.art === 'post')
+        : []
+    );
+    const iPostene = forlengelseneIPostene(poster);
+    for (const f of iPostene.tattMed) tattMed.push({ ...f, sakId });
+    for (const h of iPostene.gjengitt) gjengitt.add(h);
+  }
+  for (const { sakId, u } of saker) {
+    const i = forlengelseneISaken(u, gjengitt);
+    for (const f of i.tattMed) tattMed.push({ ...f, sakId });
+    for (const f of i.ikkeTattMed) ikkeTattMed.push({ ...f, sakId });
+  }
+  return { tattMed, ikkeTattMed };
 }
 
 /** Fristen `dato` etter dagene i `forlengelser` som gjelder fristen `fristId` (GFK-U19). */

@@ -331,6 +331,16 @@ export type Utsagn =
    */
   | { id: string; art: 'avslag'; gjelder: string; saerskilt?: 'produktivitet' };
 
+/** Et krav eller en kravpost byggherren tar stilling til i en sak endringsordren omfatter (EO-U49 punkt 69). */
+export interface Kravet {
+  spor: 'vederlag' | 'frist';
+  /** Kravposten i vederlaget, eller kravet i fristen og for produktivitetsposten. */
+  gjelder: string;
+  saerskilt?: 'produktivitet';
+  /** Kravpostens betegnelse i vederlaget. */
+  betegnelse?: string;
+}
+
 /** En frist i kontrakten i en post om fristen, med dagene, i samme form som i fristkravet (VS-U88). */
 export interface Postfrist {
   frist_id?: number;

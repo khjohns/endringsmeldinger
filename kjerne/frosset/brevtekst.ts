@@ -107,6 +107,7 @@ import type {
   Svar,
   Utsagn,
   Endringsordrepost,
+  Kravet,
   Kravvarselhjemmel,
   Varselhjemmel,
 } from '../typer.ts';
@@ -1732,12 +1733,7 @@ export interface OmfattetSak {
    */
   ikkeEnEndring: Krav | null;
   /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
-  kravene: readonly {
-    spor: 'vederlag' | 'frist';
-    gjelder: string;
-    saerskilt?: 'produktivitet';
-    betegnelse?: string;
-  }[];
+  kravene: readonly Kravet[];
   /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25). */
   enigheten: { holder: string; brevet: string } | null;
 }
@@ -1753,8 +1749,8 @@ export const endringsordretittel = (sakskode: Sakskode): string =>
 export function endringsordretekst(
   e: Extract<Utsagn, { art: 'endringsordre' }>,
   sakene: readonly OmfattetSak[],
-  poster: readonly Endringsordrepost[] = [],
-  avslag: readonly Extract<Utsagn, { art: 'avslag' }>[] = []
+  poster: readonly Endringsordrepost[],
+  avslag: readonly Extract<Utsagn, { art: 'avslag' }>[]
 ): Avsnitt[] {
   const [endringen, sakpunktet, konsekvensene, vederlagspunktet, fristpunktet] =
     ENDRINGSORDREPUNKTENE;
@@ -1801,12 +1797,19 @@ export function endringsordretekst(
     );
   }
   // Kravet eller kravposten med saken det står i, for linjene under postene og avslagene.
+  const kravene = new Map(
+    sakene.flatMap((s, i) =>
+      s.kravene.map((k) => [
+        `${k.gjelder}#${k.saerskilt ?? ''}`,
+        { k, sak: omtalt[i], enigheten: s.enigheten },
+      ])
+    )
+  );
   const kravet = (gjelder: string, saerskilt?: 'produktivitet') => {
-    for (const [i, s] of sakene.entries()) {
-      const k = s.kravene.find((x) => x.gjelder === gjelder && x.saerskilt === saerskilt);
-      if (k) return { k, sak: omtalt[i], enigheten: s.enigheten };
-    }
-    throw new KanIkkeUttrykkes(`${gjelder} er ikke et krav i sakene endringsordren omfatter`);
+    const funnet = kravene.get(`${gjelder}#${saerskilt ?? ''}`);
+    if (!funnet)
+      throw new KanIkkeUttrykkes(`${gjelder} er ikke et krav i sakene endringsordren omfatter`);
+    return funnet;
   };
   const linjen = (
     ordene: Record<'kravpost' | 'produktivitet' | 'frist', (...x: string[]) => string>,

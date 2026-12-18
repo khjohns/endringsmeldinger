@@ -5,13 +5,15 @@
  */
 
 import { beloep, UgyldigBeloep } from '../regler/beloep.ts';
-import { enighetenOmDagene, fristnoekkel } from '../spor/frist/utledning.ts';
+import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
+import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import {
   avvis,
   type Avvisning,
   type Oppgjoersform,
   type Endringsordrepost,
+  type Kravet,
   type Postfrist,
   type Utsagn,
 } from '../typer.ts';
@@ -27,21 +29,9 @@ export type PostIKommandoen =
 
 export type AvslagIKommandoen = Omit<Extract<Utsagn, { art: 'avslag' }>, 'id' | 'art'>;
 
-/** Et krav eller en kravpost byggherren må ta stilling til i en sak (punkt 69). */
-export interface Kravet {
-  spor: 'vederlag' | 'frist';
-  /** Kravposten i vederlaget, eller kravet i fristen og for produktivitetsposten. */
-  gjelder: string;
-  saerskilt?: 'produktivitet';
-  /** Kravpostens betegnelse i vederlaget. */
-  betegnelse?: string;
-}
-
-const noekkel = (gjelder: string, saerskilt?: 'produktivitet') =>
+/** Nøkkelen til kravet eller kravposten, også for produktivitetsposten i vederlagskravet. */
+export const kravetsNoekkel = (gjelder: string, saerskilt?: 'produktivitet'): string =>
   saerskilt ? `${gjelder}#${saerskilt}` : gjelder;
-
-export const kravetsNoekkel = (k: Pick<Kravet, 'gjelder' | 'saerskilt'>): string =>
-  noekkel(k.gjelder, k.saerskilt);
 
 /**
  * Kravene og kravpostene i saken byggherren må ta stilling til (punkt 69): fristkravet, og
@@ -71,9 +61,10 @@ export function kraveneISaken(u: Utledning, omtalt: string): Kravet[] | Avvisnin
 
 /** En sak endringsordren omfatter, med det postene prøves mot. */
 export interface SakenForPostene {
-  u: Utledning;
   omtalt: string;
   kravene: Kravet[];
+  /** Enigheten om dagene i saken, som en post kan gjengi (`enighetenOmDagene`). */
+  enighet: ReturnType<typeof enighetenOmDagene>;
 }
 
 export type Postene =
@@ -130,7 +121,8 @@ export function postene(
 ): Postene {
   const kravene = new Map<string, { kravet: Kravet; sak: SakenForPostene }>();
   for (const sak of sakene)
-    for (const kravet of sak.kravene) kravene.set(kravetsNoekkel(kravet), { kravet, sak });
+    for (const kravet of sak.kravene)
+      kravene.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), { kravet, sak });
 
   for (const [i, p] of poster.entries()) {
     const n = `$.poster[${i}]`;
@@ -150,18 +142,8 @@ export function postene(
       const sett = new Set(p.frister.map(fristnoekkel));
       if (sett.size !== p.frister.length)
         return formfeil(`${n}.frister: samme frist står to ganger`);
-      const ukjent = p.frister.find(
-        (f) =>
-          f.frist_id !== undefined &&
-          !kontekst.kontraktsfrister.some((x) => x.fristId === f.frist_id)
-      );
-      if (ukjent)
-        return brudd(
-          avvis(
-            'FRIST_IKKE_REGISTRERT',
-            `Fristen ${ukjent.frist_id} er ikke registrert for prosjektet. Angi nummeret og navnet kontrakten gir den i stedet.`
-          )
-        );
+      const ukjent = fristerIkkeRegistrert(p.frister, kontekst.kontraktsfrister);
+      if (ukjent) return brudd(ukjent);
       if (p.frister.some((f) => f.frist_id === undefined && !f.navn?.trim()))
         return formfeil(`${n}.frister: en frist som ikke er registrert, har et navn`);
     }
@@ -172,10 +154,10 @@ export function postene(
   const velg = (
     gjelder: string,
     saerskilt: 'produktivitet' | undefined,
-    spor: string,
-    hvor: string
+    hvor: string,
+    spor?: 'vederlag' | 'frist'
   ) => {
-    const k = noekkel(gjelder, saerskilt);
+    const k = kravetsNoekkel(gjelder, saerskilt);
     const funnet = kravene.get(k);
     if (!funnet)
       return brudd(
@@ -184,7 +166,7 @@ export function postene(
           `${hvor} gjelder ${saerskilt ? 'en produktivitetspost' : 'et krav'} som ikke er et gjeldende krav i sakene endringsordren omfatter.`
         )
       );
-    if (spor !== funnet.kravet.spor)
+    if (spor && spor !== funnet.kravet.spor)
       return brudd(
         avvis(
           'FEIL_SPOR_FOR_POSTEN',
@@ -207,14 +189,13 @@ export function postene(
       const feil = velg(
         g,
         p.spor === 'vederlag' ? p.saerskilt : undefined,
-        p.spor,
-        `Endringsordrepost ${i + 1}`
+        `Post ${i + 1}`,
+        p.spor
       );
       if (feil) return feil;
     }
   for (const [i, a] of avslag.entries()) {
-    const k = kravene.get(noekkel(a.gjelder, a.saerskilt));
-    const feil = velg(a.gjelder, a.saerskilt, k?.kravet.spor ?? '', `Avslag ${i + 1}`);
+    const feil = velg(a.gjelder, a.saerskilt, `Avslag ${i + 1}`);
     if (feil) return feil;
   }
   const mangler = [...kravene].filter(([k]) => !valgt.has(k));
@@ -237,17 +218,13 @@ export function postene(
   const lagret: Endringsordrepost[] = poster.map((p) => {
     const id = kontekst.nyId();
     if (p.spor === 'vederlag') return { id, art: 'post', ...p, gjelder: [...p.gjelder] };
-    const frister: Postfrist[] = p.frister.map((f) => {
-      const r = kontekst.kontraktsfrister.find((x) => x.fristId === f.frist_id);
-      return r
-        ? {
-            frist_id: r.fristId,
-            ...(r.nummer ? { nummer: r.nummer } : {}),
-            navn: r.navn,
-            dager: f.dager,
-          }
-        : { ...(f.nummer ? { nummer: f.nummer } : {}), navn: f.navn!.trim(), dager: f.dager };
-    });
+    const frister: Postfrist[] = p.frister.map((f) => ({
+      ...(registrertFrist(f.frist_id, kontekst.kontraktsfrister) ?? {
+        ...(f.nummer ? { nummer: f.nummer } : {}),
+        navn: f.navn!.trim(),
+      }),
+      dager: f.dager,
+    }));
     const gjengir = gjengirEnigheten(p.gjelder, frister, kravene);
     return {
       id,
@@ -276,8 +253,7 @@ function gjengirEnigheten(
   kravene: ReadonlyMap<string, { sak: SakenForPostene }>
 ): string | null {
   if (gjelder.length !== 1) return null;
-  const sak = kravene.get(gjelder[0])?.sak;
-  const enighet = sak ? enighetenOmDagene(sak.u) : null;
+  const enighet = kravene.get(gjelder[0])?.sak.enighet;
   if (!enighet) return null;
   const dager = new Map(frister.filter((f) => f.dager > 0).map((f) => [fristnoekkel(f), f.dager]));
   if (dager.size !== enighet.dager.size) return null;

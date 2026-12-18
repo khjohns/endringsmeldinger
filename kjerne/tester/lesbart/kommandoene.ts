@@ -1518,8 +1518,25 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Kravet', 'relasjon', 'betegnelse gjelder saerskilt spor', ['kommandoer/poster.ts']],
   ['PostIKommandoen', 'kommando', 'frister frister.navn', ['kommandoer/poster.ts']],
   ['Postfrist', 'kommando', 'dager frist_id nummer', ['kommandoer/poster.ts']],
-  ['Registrertfrist', 'kontekst', 'fristId nummer navn', ['kommandoer/poster.ts']],
-  ['SakenForPostene', 'relasjon', 'kravene omtalt u', ['kommandoer/poster.ts']],
+  ['SakenForPostene', 'relasjon', 'kravene omtalt enighet', ['kommandoer/poster.ts']],
+  [
+    'spor/frist/kommando.ts',
+    'kommando',
+    'fristerIkkeRegistrert registrertFrist',
+    ['kommandoer/poster.ts'],
+  ],
+  [
+    'format/format.ts',
+    'skjema',
+    'VEDERLAG_I_POSTEN POSTFRIST_I_KOMMANDOEN',
+    ['kommandoer/endringsordre.ts'],
+  ],
+  [
+    'kommandoer/endringsordre.ts:hindrer',
+    'relasjon',
+    'forPostene',
+    ['kommandoer/endringsordre.ts:utstedelse'],
+  ],
   ['Utsagn', 'kommando', 'saerskilt', ['kommandoer/poster.ts']],
   ['Vederlagsinnhold', 'utsagn', 'kravposter saerskilt', ['kommandoer/poster.ts:kraveneISaken']],
   [
