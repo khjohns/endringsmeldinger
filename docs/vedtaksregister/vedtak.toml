@@ -45799,6 +45799,38 @@ Et skjema i visningen for prosjektadministratoren, med ny serverinngang. Større
 forkastet = true
 
 [[gruppe.vedtak]]
+id = "LV-U106"
+dato = 2026-12-18
+hvem = "oppdragsgiver"
+kilde = ["#3027"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 18.12 i økta for #3027 som spørsmål 1, «Et prosjekt uten registrert mappe», med bakgrunnen, belegget, anbefalingen og det valget styrer. Spørsmålet står ordrett i [#3027](https://github.com/khjohns/endringsmeldinger/issues/3027#issuecomment-7834597566). Spørsmålet ordrett: «Hva gjør løsningen når prosjektets konfigurasjon ikke angir en mappe i biblioteket?» Bakgrunnen, prøvd live 18.12: en mappe løsningen lager under en registrert mappe, arver tilgangen fra den, og en mappe løsningen lager i roten av biblioteket, er lukket for partenes team. Anbefaling: A.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 18.12, ordrett: «1A, 2: Per nå er det kun mulig å legge til brev og dokumenter i en sak. BR vil dermed aldri kunne oppstå. […]» ([#3027](https://github.com/khjohns/endringsmeldinger/issues/3027#issuecomment-7834757311)). Om teksten, ordrett: «Men "brev og vedlegg" er kanskje for snevert - det er vel alle dokumenter i saken (f.eks registrerte dokumenter må også inn, tenker jeg)». Den rettede teksten, alternativ A, ble vist oppdragsgiver, som svarte ordrett: «kjør kontrollen av følgeteksten med Haiku og merge #3112.» ([#3027](https://github.com/khjohns/endringsmeldinger/issues/3027#issuecomment-7835056605)). Valgt: A.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u13" }]
+folge = '''
+Mappestrukturen under den registrerte mappen er et arbeidsvalg i #3027. Bygges i #3027.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A som stilt"
+anbefalt = true
+tekst = '''
+Et prosjekt kan bare registreres med en mappe i biblioteket. Løsningen legger brev og vedlegg i den mappen og aldri i roten av biblioteket. Kan løsningen ikke levere til mappen, er leveringen stanset, og LV-U94 gjelder. Hvem som leser brevene i Catenda, styres fortsatt av tilgangen prosjektet har satt på mappen. Presiserer LV-U13. Alternativet tar inn den siste setningen i det forkastede alternativet, «uten en slik mappe leveres ingenting», men ikke kravet om at bare kontraktspartene har tilgang til mappen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et prosjekt kan bare registreres med en mappe i biblioteket. Løsningen legger alle dokumentene i saken i den mappen, også brev og dokumenter som er registrert, og aldri i roten av biblioteket. Kan løsningen ikke levere til mappen, er leveringen stanset, og LV-U94 gjelder. Hvem som leser dokumentene i Catenda, styres fortsatt av tilgangen prosjektet har satt på mappen. Presiserer LV-U13. Tar inn den siste setningen i det forkastede alternativet i LV-U13, «uten en slik mappe leveres ingenting», men ikke kravet om at bare kontraktspartene har tilgang til mappen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Har prosjektet ingen registrert mappe, legger løsningen brev og vedlegg i roten av biblioteket. Der har bare administratorene og løsningen tilgang til mappene, til noen setter tilgangen i Catenda. Utvider LV-U13 med et unntak for prosjekter uten mappe.'''
+forkastet = true
+
+[[gruppe.vedtak]]
 id = "KA-U91"
 dato = 2026-12-15
 hvem = "oppdragsgiver"

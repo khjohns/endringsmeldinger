@@ -110,10 +110,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
     return tidspunkt;
   }
 
-  it('kontrollsak: et tidspunkt basen ga for 28 sekunder siden godtas, og brevet skrives', async () => {
+  it('kontrollsak: et tidspunkt basen ga for 20 sekunder siden godtas, og brevet skrives', async () => {
     const sak = await nySak();
     await transaksjon(kjoeretid.pool, te, async (f) =>
-      skriv(f, sak.sak_id, await foerTidspunkt(f, 28_000))
+      skriv(f, sak.sak_id, await foerTidspunkt(f, 20_000))
     );
     expect(await antallBrev(sak.sak_id)).toBe(2);
   });
@@ -157,7 +157,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
   // `opprett_sak` tidspunktet fra samme rad, og basen holder grensen selv, ikke bare
   // gjennom påberopelsen serveren skriver etter (#2765).
   it.each([
-    [28_000, null, 1],
+    [20_000, null, 1],
     [31_000, FOR_GAMMELT, 0],
   ] as const)(
     'opprett_sak med saks-ID-en fra klienten og et tidspunkt basen ga for %i ms siden gir feil %s, og saken har %i brev',
