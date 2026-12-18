@@ -18,7 +18,7 @@ import {
   tekstSomIkkeKanLagres,
 } from '../format/skjema.ts';
 import { sakensKode } from '../format/brevet.ts';
-import { KanIkkeUttrykkes } from '../frosset/brevdeler.ts';
+import { KanIkkeUttrykkes, omtalen, rettedeSendedatoer } from '../frosset/brevdeler.ts';
 import { endringsordretekst, endringsordretittel, type OmfattetSak } from '../frosset/brevtekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
@@ -173,12 +173,21 @@ function hindrer(
     };
   if (!kanInngaaIEo(u)) throw new Error(`kanInngaaIEo avviser ${omtalt} uten en grunn over`);
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
+  const brevet = dokumentene.find((d) => d.id === krav.dokument) as Dokument;
+  // LV-U53: brevet viser til påberopelsen med merkingen og datoen (#3060).
+  const paaberopelsen = omtalen(brevet, rettedeSendedatoer(dokumentene).get(brevet.id));
+  if (paaberopelsen === null)
+    return {
+      avvisning: avvis(
+        'PAABEROPELSEN_KAN_IKKE_OMTALES',
+        `Brevet med påberopelsen i ${omtalt} har ingen merking eller brevtype endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
+      ),
+    };
   return {
     sak: {
       sakskode,
       tittel: sak.tittel,
-      paaberopelsen: dokumentene.find((d) => d.id === krav.dokument) as Dokument,
-      dokumentene,
+      paaberopelsen,
       enigIForholdet: forholdetErIkkeBesvartEllerAvslaatt(u),
     },
   };

@@ -246,6 +246,19 @@ describe('A2 og A5: det som hindrer utstedelsen', () => {
     ).toMatchObject({ godtatt: false, avvisning: { regel: 'PAABEROPELSE_IKKE_SENDT' } });
   });
 
+  it('#3060: en påberopelse uten merking avvises med en kode, og brevet lages ikke (LV-U53)', () => {
+    const koe = sak(undefined, undefined, null);
+    koe.send('TE', PAABEROPELSE);
+    const omfattet = lest(['koe-17', koe, { kode: 'koe', loepenummer: 17 }]);
+    expect(
+      utstedelse(kommando(['koe-17']), kontekst(), omfattet, KJERNE, { sendes: false })
+    ).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: { regel: 'PAABEROPELSEN_KAN_IKKE_OMTALES' },
+    });
+  });
+
   it('A7, EO-U22: en sak om svikt avvises til postene finnes (OV-U127 punkt 4)', () => {
     const koe = sak();
     koe.send('TE', {

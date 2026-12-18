@@ -70,8 +70,6 @@ import {
   klarOverUtgiftene,
   kunnskapsdatoTekst,
   UtdypningUtenPunkt,
-  omtalen,
-  rettedeSendedatoer,
 } from './brevdeler.ts';
 import {
   BREVTEKSTEN_I_FORHOLDET,
@@ -1716,10 +1714,11 @@ export interface OmfattetSak {
   /** `null` når saken ikke har fått en kode, fordi den ikke har brev fra løsningen (LV-U47). */
   sakskode: Sakskode | null;
   tittel: string;
-  /** Brevet med den gjeldende påberopelsen, som brevet viser til (LV-U44, LV-U53). */
-  paaberopelsen: Dokument;
-  /** Dokumentene i saken, for datoen brevet med påberopelsen ble sendt (MM-U50, LV-U92). */
-  dokumentene: readonly Dokument[];
+  /**
+   * Brevet med den gjeldende påberopelsen, omtalt med merkingen og datoen etter `omtalen`, som
+   * brevet viser til (LV-U44, LV-U53, MM-U50, LV-U92).
+   */
+  paaberopelsen: string;
   /** EO-U49 punkt 19: forholdet er ikke besvart eller er avslått. */
   enigIForholdet: boolean;
 }
@@ -1730,8 +1729,7 @@ export const endringsordretittel = (sakskode: Sakskode): string =>
 
 /**
  * Brevteksten i endringsordren: pålegget med beskrivelsen, sakene som referanser og
- * konsekvensene (EO-U49 punkt 17, 19 og 20, BF-06). Kaster `KanIkkeUttrykkes` når brevet med
- * påberopelsen i en sak ikke kan omtales.
+ * konsekvensene (EO-U49 punkt 17, 19 og 20, BF-06).
  */
 export function endringsordretekst(
   e: Extract<Utsagn, { art: 'endringsordre' }>,
@@ -1753,17 +1751,7 @@ export function endringsordretekst(
     const omtalt = sakene.map((s) =>
       s.sakskode ? ORD.sak(sakensKode(s.sakskode), s.tittel) : ord.sakene.utenKode(s.tittel)
     );
-    const referanser = sakene.map((s, i) => {
-      const brevet = omtalen(
-        s.paaberopelsen,
-        rettedeSendedatoer(s.dokumentene).get(s.paaberopelsen.id)
-      );
-      if (brevet === null)
-        throw new KanIkkeUttrykkes(
-          `påberopelsen i ${omtalt[i]} har ingen merking, fordi prosjektet hadde ingen kontraktsforkortelse`
-        );
-      return ord.sakene.omfatter(omtalt[i], brevet);
-    });
+    const referanser = sakene.map((s, i) => ord.sakene.omfatter(omtalt[i], s.paaberopelsen));
     avsnitt.push(
       punkt(sakpunktet, ord.sakene.overskrift, [
         ...referanser,
