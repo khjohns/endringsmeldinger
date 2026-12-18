@@ -70,3 +70,5 @@ Oppdragsgiver 18.12, ordrett: «1: Denne forstår jeg ikke. Kunne du laget et en
 Oppdragsgiver 18.12, ordrett: «1: er det KOE-017 eller er det EO (som omfatter KOE) som forlenger fristen? Jeg tenker kanskje EO (partene kan være bundet av KOE, men det avgjør ikke løsningen, og ved EO så formaliseres det). Og i så fall blir løsningen A. Spørsmålet lar seg løse ut fra prinisppet om at det er EO som formaliserer.»
 
 Svaret er A.
+
+Meldingen fortsatte om forseringen, som ikke er ført her. Ordrett: «For forsering - som altså må vurderes senere - tenker jeg løsningen er enkel: Hvis løsningen registrer at EO gir mindre dager enn KOE så kan det være grunnlag for forsering.» Den står i #3063. I svaret før forklaringen sto også «3A, 2: Alt om forsering utelater vi. Det tas når forsering bygges.», som gjelder andre spørsmål.
