@@ -102,7 +102,7 @@
   {u}
   avsender={part}
   spor={sporene}
-  oppfolging={{ linje: HODET.sporet(sporene), brev: null }}
+  oppfolging={{ linje: HODET.sporet(sporene, viserTil), brev: viserTil }}
   {flyt}
   {mangler}
   manglerTittel={INNLEGGET.mangler}

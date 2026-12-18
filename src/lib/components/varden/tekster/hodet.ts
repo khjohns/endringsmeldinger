@@ -45,13 +45,17 @@ export const HODET = haerdet({
     lenke: brevref(b),
     etter: '',
   }),
-  /** «om vederlagsjusteringen og fristforlengelsen»: sporene brevet innlegget viser til, er i. */
-  sporet: (spor: readonly Spor[]): Gjelderlinje => ({
-    foer: `om ${(['forhold', 'vederlag', 'frist'] as const)
+  /**
+   * «om vederlagsjusteringen, viser til brev 4 av 1. oktober 2026»: sporene brevet innlegget viser
+   * til, er i, og brevet, som datolinja i tråden sier det (språkfila, #3066).
+   */
+  sporet: (spor: readonly Spor[], viserTil: Brevmeddato | null = null): Gjelderlinje => {
+    const om = `om ${(['forhold', 'vederlag', 'frist'] as const)
       .filter((s) => spor.includes(s))
       .map((s) => SPORET[s])
-      .join(' og ')}`,
-    lenke: null,
-    etter: '',
-  }),
+      .join(' og ')}`;
+    return viserTil
+      ? { foer: `${om}, viser til `, ...brevetMedDato(viserTil) }
+      : { foer: om, lenke: null, etter: '' };
+  },
 });
