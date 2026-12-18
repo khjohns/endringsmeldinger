@@ -225,25 +225,28 @@ function hindrer(
   const iSetningen = omtalt[0].toLowerCase() + omtalt.slice(1);
   const kravene = kraveneISaken(u, iSetningen);
   if (!Array.isArray(kravene)) return { avvisning: kravene };
-  // EO-U49 punkt 21 og 25: brevet med enigheten om dagene, som en post kan gjengi.
+  // EO-U49 punkt 21 og 25: brevet med enigheten om dagene, som en post kan gjengi. Holderen er
+  // hendelsen med aksepten, eller svaret ved sammenfall (`Enighet.holder`).
   const enighet = enighetenOmDagene(u);
   const enighetsbrev = enighet
-    ? dokumentene.find(
-        (d) =>
-          d.svar.some((x) => x.id === enighet.holder) ||
-          d.utsagn.some((x) => x.id === enighet.holder)
-      )
+    ? lest.find(
+        (h): h is Extract<typeof h, { art: 'dokument' }> =>
+          h.art === 'dokument' &&
+          (h.id === enighet.holder || h.dokument.svar.some((x) => x.id === enighet.holder))
+      )?.dokument
     : undefined;
   const enighetsomtale = enighetsbrev ? omtalen(enighetsbrev, rettet.get(enighetsbrev.id)) : null;
+  // En enighet brevet ikke kan vise til, kan ikke gjengis, og posten er da et tilbud.
+  const enigheten =
+    enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null;
   return {
-    forPostene: { omtalt: iSetningen, kravene, enighet },
+    forPostene: { omtalt: iSetningen, kravene, enighet: enigheten ? enighet : null },
     sak: {
       sakskode,
       tittel: sak.tittel,
       paaberopelsen,
       kravene,
-      enigheten:
-        enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null,
+      enigheten,
       // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.
       enigIForholdet: forholdetErEnEndring(u) && forholdetErIkkeBesvartEllerAvslaatt(u),
       ikkeEnEndring: forholdetErEnEndring(u) ? null : krav,

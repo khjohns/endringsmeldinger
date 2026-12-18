@@ -1865,13 +1865,10 @@ export function endringsordretekst(
           : [];
       return [...foerst, ...kravlinjer, ...gjengitt];
     });
-    const tilbud = iSporet.length
-      ? [
-          iSporet.some((x) => x.spor === 'frist' && x.gjengir)
-            ? p.tilbudUtenomGjengivelsen
-            : p.tilbud,
-        ]
-      : [];
+    // Punkt 21: en post som gjengir en enighet, er ikke et tilbud.
+    const gjengitt = iSporet.filter((x) => x.spor === 'frist' && x.gjengir).length;
+    const tilbud =
+      gjengitt === iSporet.length ? [] : [gjengitt ? p.tilbudUtenomGjengivelsen : p.tilbud];
     const avslagene = avslaatt.map((a) => linjen(p.avslag, a.gjelder, a.saerskilt));
     avsnitt.push(punkt(punktet, p.overskrift[spor], [...linjer, ...tilbud, ...avslagene]));
   }

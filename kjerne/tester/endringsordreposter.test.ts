@@ -287,10 +287,47 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
       })
     );
     expect(poster[1]).toMatchObject({ gjengir: s.u().spor.frist.enighet!.holder });
-    expect(tekst).toContain('Posten gjengir enigheten i');
-    expect(tekst).toContain(
-      'Postene er byggherrens tilbud, unntatt en post som gjengir en enighet.'
+    expect(tekst).toContain('Posten gjengir enigheten i brev K201-KOE-017-04 av 5. oktober 2026.');
+    // Punkt 21: den eneste posten om fristen gjengir enigheten, og punktet sier ikke at den er et tilbud.
+    expect(tekst.split('Fristforlengelse').at(-1)).not.toContain('tilbud');
+  });
+
+  it('en post som gjengir enigheten etter totalentreprenørens aksept, viser til brevet med aksepten (punkt 25)', () => {
+    const s = sakMedKrav();
+    const u = s.u();
+    const krav = u.spor.frist.gjeldendeKrav!;
+    const v = medKravpostIder({ ...FRIST_FULLT[0], dager: 12 }, krav);
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          krav.id,
+          v,
+          regnUtSvar(
+            'frist',
+            medFristen(v),
+            { krav, paaberopelse: u.spor.forhold.gjeldendeKrav },
+            KJERNE.regler
+          )
+        ),
+      ],
+    });
+    s.send('TE', {
+      type: 'aksept',
+      spor: 'frist',
+      svar: s.u().spor.frist.gjeldendeSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    const aksepten = s.journal.at(-1)!;
+    expect(s.u().spor.frist.enighet?.holder).toBe(aksepten.event_id);
+    const { poster, tekst } = godtatt(
+      utsted([['koe-17', s, KOE_17]], {
+        poster: [vederlagspost([p1(s)]), fristpost([fristkravet(s)], 12)],
+      })
     );
+    expect(poster[1]).toMatchObject({ gjengir: aksepten.event_id });
+    expect(tekst).toContain('Posten gjengir enigheten i brev K201-KOE-017-05 av 6. oktober 2026.');
   });
 
   it('kontrollsak: en post med andre dager enn enigheten er et tilbud (punkt 25)', () => {
