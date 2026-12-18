@@ -57,4 +57,10 @@
   .kropp {
     padding: var(--spacing-4) var(--spacing-5) var(--spacing-5);
   }
+  @media (min-width: 1181px) {
+    :global(.sporlesing) h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+  }
 </style>

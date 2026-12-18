@@ -125,8 +125,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og
   feiler for en størrelse utenfor den i `varden/`.
   Fra 1181 px har sporsiden 27 px overskrift med balansert linjedeling og høyst 535 px
-  linjebredde (`--varden-sportittel`). Overskriftene over brevtråden, «Varsler og datoer» og «Tilknyttede krav»
-  er 18 px. Alle har vekt 700. 12 px er etiketter og metadata, 14 px er
+  linjebredde (`--varden-sportittel`). Overskriftene over brevtråden, «Varsler og datoer», kortet med kravet og svaret og
+  «Tilknyttede krav» er 18 px. Alle har vekt 700 (oppdragsgiver 18.12 om kortet). 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
   spørsmålet over en gruppe valg 16 px, også i en tabellrad som er åpnet (oppdragsgiver 05.12,
   #2705). Vekt og farge gjør resten av
