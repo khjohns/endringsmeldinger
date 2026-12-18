@@ -30,7 +30,7 @@
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON, SKJEMA } from './tekster';
 
   let {
     kjernesak,
@@ -128,7 +128,7 @@
             iFlukt
             id={lenkeId}
             onclick={() => (valgtId = valgt?.id === kravbrev.id ? null : kravbrev.id)}
-            aria-expanded={valgt?.id === kravbrev.id}
+            aria-expanded={!!valgt}
             aria-controls={valgt ? id('brevet') : undefined}>{l.lenke}</Knapp
           >{l.etter}{/if}
       {/snippet}
@@ -154,15 +154,20 @@
 
   {#snippet hoeyre()}
     {#if valgt}
+      <!-- Under 1181 px står brevet i raden og lukkes med lenken under, som i `Brevskjema`. -->
       <Brevpanel
         id={id('brevet')}
         brev={valgt}
         journal={kjernesak.journal}
         {lesbare}
+        iRaden={side.smal}
         onles={(b) => (valgtId = b)}
         hentPdf={kjernesak.hentPdf}
         onlukk={lukkBrevet}
       />
+      {#if side.smal}
+        <Knapp variant="lenke" kompakt onclick={lukkBrevet}>{SKJEMA.lukkBrevet}</Knapp>
+      {/if}
     {:else}
       <div class="stoette kolonnegruppe">
         <!-- Panelet har bare stegviseren og stempelet, som står over arket under 1181 px. -->

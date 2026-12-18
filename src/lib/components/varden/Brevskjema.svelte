@@ -13,7 +13,7 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Korrespondansevalg } from './korrespondansen';
-  import { sendtBrevhode, type Brevet } from './lesing';
+  import type { Brevet } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { faarPlass } from './fastlinje.svelte';
   import { fokuser, type Mangel } from './mangler';
@@ -21,7 +21,6 @@
   import { brevetVedSiden } from './medie.svelte';
   import { utkastetsHode } from './utkastetsHode';
   import Arbeidsflate from './Arbeidsflate.svelte';
-  import Brev from './Brev.svelte';
   import Brevpanel from './Brevpanel.svelte';
   import Knapp from './Knapp.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
@@ -32,7 +31,7 @@
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import { LEGG_TIL, SKJEMA, brevtittel, dato, type Gjelderlinje } from './tekster';
+  import { LEGG_TIL, SKJEMA, type Gjelderlinje } from './tekster';
 
   let {
     id,
@@ -127,20 +126,6 @@
   const plass = faarPlass(() => [panelet]);
 </script>
 
-{#snippet brevet(b: Brevet, ramme: 'kant' | 'innfelt')}
-  <Brev
-    avsender={b.avsender}
-    brevhode={sendtBrevhode(b, kjernesak.journal)}
-    rammetekst={b.rammetekst}
-    merking={b.merking}
-    deresRef={b.deresRef}
-    dato={dato(b.registrert)}
-    tittel={brevtittel(b)}
-    avsnitt={b.avsnitt ?? []}
-    {ramme}
-  />
-{/snippet}
-
 {#snippet sendeknapp()}
   <Sendeknapp {flyt} onclick={knapp!.onclick} opptatt={knapp!.opptatt}>{knapp!.tekst}</Sendeknapp>
 {/snippet}
@@ -156,7 +141,7 @@
       kompakt
       iFlukt
       id={lenkeId}
-      onclick={() => (valgtId = leser ? null : lesebrev.id)}
+      onclick={() => (valgtId = valgt?.id === lesebrev.id ? null : lesebrev.id)}
       aria-expanded={leser}
       aria-controls={leser ? leseId : undefined}>{l.lenke}</Knapp
     >{:else}{l.lenke ?? ''}{/if}{l.etter}
@@ -184,7 +169,12 @@
       >
         {#if valgt && side.smal}
           <div class="innebrev" id={leseId}>
-            {@render brevet(valgt, 'kant')}
+            <Brevpanel
+              brev={valgt}
+              journal={kjernesak.journal}
+              iRaden
+              hentPdf={kjernesak.hentPdf}
+            />
             {@render lukk()}
           </div>
         {/if}

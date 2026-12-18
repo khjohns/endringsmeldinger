@@ -62,6 +62,8 @@
         }
       : REGISTRERT.plass(brev, indeks + 1, lesbare.length)
   );
+  // Ved siden av et skjema har panelet ikke registreringene, og et brev uten tekst sier det (#3066).
+  const utenTekst = $derived(!brev.avsnitt && !registreringene);
   const navn = $derived(
     brev.avsnitt ? TRAADEN.brevetSomSendt(brev) : REGISTRERT.arket(TRAADEN.hva(brev))
   );
@@ -103,7 +105,7 @@
 
 <svelte:document onfullscreenchange={() => (full = document.fullscreenElement === panel)} />
 
-{#if brev.avsnitt || registreringene}
+{#if brev.avsnitt || registreringene || onlukk}
   <section
     bind:this={panel}
     {id}
@@ -157,7 +159,9 @@
         tabindex={iRaden ? undefined : 0}
         data-brevpanel={brev.id}
       >
-        {#if !brev.avsnitt}
+        {#if utenTekst}
+          <p class="utenTekst">{REGISTRERT.utenTekst}</p>
+        {:else if !brev.avsnitt}
           {@render registreringene?.(brev, iRaden)}
         {:else}
           <Brev
@@ -181,7 +185,7 @@
           {MOTTATT.sendt(brev.registrert)}{#if hentPdf}{@render nedlasting()}{/if}
         </footer>
       {/if}
-    {:else if brev.vedlegg.length || brev.ogsaaLagtTil.some((o) => o.vedlegg.length)}
+    {:else if !utenTekst && (brev.vedlegg.length || brev.ogsaaLagtTil.some((o) => o.vedlegg.length))}
       <footer>{REGISTRERT.utenTekst}</footer>
     {/if}
     {#if feil}<p role="alert">{feil}</p>{/if}
@@ -291,7 +295,17 @@
     background: var(--surface);
     color: var(--brand);
   }
+  .hode button {
+    flex: none;
+  }
+  .utenTekst {
+    margin: 0;
+    padding: var(--spacing-6);
+    background: var(--surface);
+    font-size: 14px;
+  }
   .lukk {
+    white-space: nowrap;
     display: inline-flex;
     gap: var(--spacing-1);
     width: auto;

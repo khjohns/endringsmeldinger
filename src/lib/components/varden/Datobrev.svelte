@@ -113,7 +113,7 @@
                     kompakt
                     iFlukt
                     id={lenkeId}
-                    onclick={() => (valgtId = valgt ? null : aapnes.id)}
+                    onclick={() => (valgtId = valgt?.id === aapnes.id ? null : aapnes.id)}
                     aria-expanded={!!valgt}
                     aria-controls={valgt ? leseId : undefined}>{r.dd}</Knapp
                   >{:else}{r.dd}{/if}

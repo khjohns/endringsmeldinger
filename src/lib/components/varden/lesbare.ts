@@ -14,7 +14,5 @@ export function lesbareVedSkjemaet(
 ): Brevet[] {
   const alle = brevene(u);
   const iTraaden = new Set(spor.flatMap((s) => brevITraaden(alle, s)).map((b) => b.id));
-  return alle
-    .filter((b) => b.id === aapnes?.id || (b.avsnitt !== null && iTraaden.has(b.id)))
-    .map((b) => (b.avsnitt ? b : { ...b, avsnitt: [] }));
+  return alle.filter((b) => b.id === aapnes?.id || (b.avsnitt !== null && iTraaden.has(b.id)));
 }
