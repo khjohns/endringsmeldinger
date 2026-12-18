@@ -470,4 +470,37 @@ describe('svarene på påberopelsen står i knapperaden (#3082 punkt 1, U-4)', (
       ['Avslår', null],
     ]);
   });
+
+  it('ved varslingsplikten nullstilles «Enig» når svaret om varselet endrer om godkjenningen blir en endringsordre, og «Avslår» står (forventet resultat 2)', async () => {
+    await svarskjemaet(medGrunnlag);
+    await radio('Nei');
+    await radio('Enig. Svaret er en endringsordre');
+    await radio('Ja, varselet kom for sent');
+    expect(screen.getByRole('radio', { name: 'Enig' })).not.toBeChecked();
+    await radio('Enig');
+    await radio('Nei');
+    expect(
+      screen.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' })
+    ).not.toBeChecked();
+    await radio('Avslår');
+    await radio('Ja, varselet kom for sent');
+    expect(screen.getByRole('radio', { name: 'Avslår' })).toBeChecked();
+    await radio('Nei');
+    expect(screen.getByRole('radio', { name: 'Avslår' })).toBeChecked();
+  });
+
+  it.each([
+    ['forholdet ved grunnen', vedGrunnen],
+    ['endringsordren etter punkt 31.3', etterPunkt313],
+  ])(
+    '%s har ikke spørsmålet om varselet, så «Enig» står (forventet resultat 2)',
+    async (_navn, journal) => {
+      await svarskjemaet(journal);
+      expect(
+        screen.queryByRole('group', { name: 'Gjør du gjeldende at varselet kom for sent?' })
+      ).toBeNull();
+      await radio('Enig');
+      expect(screen.getByRole('radio', { name: 'Enig' })).toBeChecked();
+    }
+  );
 });

@@ -50,6 +50,7 @@
     tomtForholdssvar,
     svarknappen,
     svarteksten,
+    tilfellet,
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
@@ -165,9 +166,10 @@
   const eo = (resultat: Forholdsresultat, forSent: boolean | null) =>
     blirEndringsordren({ resultat, forSent }, krav, kjernesak.regler, innsigelsenFoer, !!lagtTil);
   function velgForSent(x: boolean | null) {
-    // U-4, D-3 og D-4: får valget et annet navn, gjelder det noe annet, og byggherren velger på nytt.
+    // D-3, D-4 og forventet resultat 2 i #3082: endrer svaret om varselet om «Enig» blir en
+    // endringsordre, gjelder svaret noe annet, og byggherren velger på nytt.
     const r = valg.resultat;
-    if (r && svarteksten(r, f, eo(r, x)) !== svarteksten(r, f, eo(r, valg.forSent)))
+    if (r && tilfellet(r, f, eo(r, x)) !== tilfellet(r, f, eo(r, valg.forSent)))
       valg.resultat = null;
     valg.forSent = x;
     if (valg.resultat === 'paalegg_frafalt' && !kanFrafalleMedValget()) valg.resultat = null;

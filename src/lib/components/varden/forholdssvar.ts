@@ -167,7 +167,8 @@ const SVARTEKSTEN: Record<Forholdstilfelle, string> = {
   avslag: FORHOLDSSVAR.avslaarForholdet,
 };
 
-const tilfellet = (r: Forholdsresultat, f: Forholdet, endringsordre: boolean) =>
+/** Tilfellet i kjernen for svaret på forholdet (`forholdstilfellet`). */
+export const tilfellet = (r: Forholdsresultat, f: Forholdet, endringsordre: boolean) =>
   forholdstilfellet(r, { endringsordre, varslingsplikt: f.varslingsplikt, risiko: f.risiko });
 
 /**
