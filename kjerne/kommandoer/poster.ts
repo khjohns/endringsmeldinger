@@ -4,7 +4,7 @@
  * omfatter, og kjernen avgjør om en post om fristen gjengir en enighet (EO-U49 punkt 21 og 25).
  */
 
-import { beloep, UgyldigBeloep } from '../regler/beloep.ts';
+import { heleOere, UgyldigBeloep } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
@@ -92,7 +92,8 @@ function feilIVederlaget(p: Extract<PostIKommandoen, { spor: 'vederlag' }>, n: s
   ] as const)
     if (verdi !== undefined)
       try {
-        beloep(verdi);
+        // OV-U58: brøkdeler av øre avvises og rundes ikke av.
+        heleOere(verdi);
       } catch (feil) {
         if (!(feil instanceof UgyldigBeloep)) throw feil;
         return `${n}.${felt}: ${feil.message}`;
@@ -255,7 +256,7 @@ function gjengirEnigheten(
   if (gjelder.length !== 1) return null;
   const enighet = kravene.get(gjelder[0])?.sak.enighet;
   if (!enighet) return null;
-  const dager = new Map(frister.filter((f) => f.dager > 0).map((f) => [fristnoekkel(f), f.dager]));
+  const dager = new Map(frister.map((f) => [fristnoekkel(f), f.dager]));
   if (dager.size !== enighet.dager.size) return null;
   for (const [k, d] of enighet.dager) if (dager.get(k) !== d) return null;
   return enighet.holder;

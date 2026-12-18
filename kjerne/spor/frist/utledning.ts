@@ -262,7 +262,7 @@ export function forlengelseneISaken(
 
 /**
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
- * `fristnoekkel`, uten frister med 0 dager. `null` uten en enighet med virkning, etter de samme
+ * `fristnoekkel`, også en frist med 0 dager. `null` uten en enighet med virkning, etter de samme
  * vilkårene som `forlengelseneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
 export function enighetenOmDagene(
@@ -275,7 +275,7 @@ export function enighetenOmDagene(
   const dager = new Map<string, number>();
   for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {
     const f = frister.get(gjelder);
-    if (f && d > 0) dager.set(fristnoekkel(f), d);
+    if (f) dager.set(fristnoekkel(f), d);
   }
   return { holder: s.enighet.holder, dager };
 }

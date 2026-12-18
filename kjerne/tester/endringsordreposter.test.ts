@@ -225,6 +225,22 @@ describe('EO-U49 punkt 21–24: formen på postene', () => {
     });
   });
 
+  it('OV-U58: et beløp eller overslag med brøkdeler av øre avvises og rundes ikke av', () => {
+    for (const mer of [
+      { beloep: 100000.005, omtale: 'Tillegg.' },
+      {
+        oppgjoersform: 'regningsarbeid',
+        beloep: undefined,
+        overslag: 40000.005,
+        omtale: 'Riving.',
+      },
+    ])
+      expect(utsted([], { poster: [vederlagspost([], mer)] })).toMatchObject({
+        godtatt: false,
+        feil: 'UGYLDIG_FORM',
+      });
+  });
+
   it('en post med fast sum uten beløp avvises', () => {
     expect(
       utsted([], { poster: [vederlagspost([], { beloep: undefined, omtale: 'Tillegg.' })] })
@@ -328,6 +344,45 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
     );
     expect(poster[1]).toMatchObject({ gjengir: aksepten.event_id });
     expect(tekst).toContain('Posten gjengir enigheten i brev K201-KOE-017-05 av 6. oktober 2026.');
+  });
+
+  it('EO-U52: en post på 0 dager for en annen frist enn enigheten om 0 dager gjengir den ikke', () => {
+    const s = sakMedKrav();
+    const u = s.u();
+    const krav = u.spor.frist.gjeldendeKrav!;
+    const v = medKravpostIder({ ...FRIST_FULLT[0], dager: 0 }, krav);
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          krav.id,
+          v,
+          regnUtSvar(
+            'frist',
+            medFristen(v),
+            { krav, paaberopelse: u.spor.forhold.gjeldendeKrav },
+            KJERNE.regler
+          )
+        ),
+      ],
+    });
+    s.send('TE', {
+      type: 'aksept',
+      spor: 'frist',
+      svar: s.u().spor.frist.gjeldendeSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    expect(s.u().spor.frist.enighet).not.toBeNull();
+    const utstedt = (frister: Data[]) =>
+      godtatt(
+        utsted([['koe-17', s, KOE_17]], {
+          poster: [vederlagspost([p1(s)]), fristpost([fristkravet(s)], 0, { frister })],
+        })
+      ).poster[1];
+    expect(utstedt([{ frist_id: 4, dager: 0 }])).not.toHaveProperty('gjengir');
+    // Kontrollsak: 0 dager for fristen enigheten gjelder, gjengir den.
+    expect(utstedt([{ navn: 'Sluttfristen', dager: 0 }])).toHaveProperty('gjengir');
   });
 
   it('kontrollsak: en post med andre dager enn enigheten er et tilbud (punkt 25)', () => {
