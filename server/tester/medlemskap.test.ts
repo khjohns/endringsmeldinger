@@ -345,7 +345,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
           'UPDATE koe.catenda_project_configs SET is_active = 0 WHERE internal_project_id = @p; UPDATE koe.catenda_project_configs SET is_active = 1 WHERE internal_project_id = @p;'
         );
       expect(
-        await synkMedMerker(p, [medlem()], sekunder(-1), { foer, etter: await merke() })
+        await synkMedMerker(p, [medlem()], await etterSynkraden(p.id), {
+          foer,
+          etter: await merke(),
+        })
       ).toEqual({
         skrevet: false,
         uavklart: true,
