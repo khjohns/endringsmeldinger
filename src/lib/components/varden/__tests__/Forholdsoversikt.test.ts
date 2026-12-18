@@ -245,7 +245,7 @@ describe('Siden for forholdet', () => {
         'Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.',
       ],
       [
-        'Hvis innsigelsen om at varselet etter punkt 32.2 kom for sent ikke fører frem',
+        'Hvis varselet etter punkt 32.2 kom i tide',
         'Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).',
       ],
     ]);
@@ -289,7 +289,7 @@ describe('Siden for forholdet', () => {
       expect(kortet).toHaveTextContent(
         'Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.'
       );
-      expect(kortet).not.toHaveTextContent(/kom i tide/);
+      expect(kortet).not.toHaveTextContent(/godkjenner at varselet/);
       const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
       expect(tittel.nextElementSibling?.textContent).toMatch(
         /^Byggherren sendte siste brev \d+\. \p{L}+ 2026\.$/u

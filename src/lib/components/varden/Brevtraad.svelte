@@ -514,10 +514,10 @@
             <Rettingslinjer linjene={datoene.get(b.id)!} {rettbare} {onrett} />
           {/if}
           <!-- Standpunktene og utdragene står i kortet «Påberopelsen og svaret» og i brevet, ikke i raden (#3107). -->
-          {#if i && aapen && i.oppgitt && (i.opplysning?.forrige || i.opplysning?.korrigertI)}
-            {@render oppgittDato(i, b.avsender)}
-          {/if}
           {#if i && aapen}
+            {#if i.oppgitt && (i.opplysning?.forrige || i.opplysning?.korrigertI)}
+              {@render oppgittDato(i, b.avsender)}
+            {/if}
             {#if i.sisteOpplysningVedSvaret}
               <Melding art="info" levende={false}
                 >{FORHOLDET.sisteOpplysningVedSvaret(i.sisteOpplysningVedSvaret)}</Melding

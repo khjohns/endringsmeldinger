@@ -56,15 +56,6 @@
   const innhold = $derived(brevinnholdene(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
   const forholdet = $derived(forholdetISaken(u));
-  const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
-  const paaberopelse = $derived(brev(u.spor.forhold.gjeldendeKrav?.dokument));
-  const gjeldendeSvar = $derived(brev(u.spor.forhold.gjeldendeSvar?.dokument));
-  // Svaret står i kortet bare når det gjelder den gjeldende påberopelsen, som i «Kravet og svaret».
-  const svar = $derived(
-    u.spor.forhold.gjeldendeSvar?.gjelder === u.spor.forhold.gjeldendeKrav?.id
-      ? gjeldendeSvar
-      : null
-  );
   $effect(() => {
     onverktoy?.(verktoy);
     return () => onverktoy?.(undefined);
@@ -92,7 +83,7 @@
     {vedleggslevering}
     deler={brevtraaden(u)}
     {innhold}
-    paaberopelse={paaberopelse?.id}
+    paaberopelse={u.spor.forhold.gjeldendeKrav?.dokument}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
     {vist}
@@ -113,12 +104,5 @@
 
 <VarslerOgDatoer {u} {alle} spor="forhold" {regler} {onles} />
 
-{#if paaberopelse}<PaaberopelsenOgSvaret
-    {u}
-    {paaberopelse}
-    {svar}
-    standpunkter={svar ? (innhold.get(svar.id)?.standpunkter ?? []) : []}
-    {gjeldendeSvar}
-    {sporvisning}
-  />{/if}
+<PaaberopelsenOgSvaret {u} {alle} {innhold} {sporvisning} />
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />

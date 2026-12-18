@@ -2,66 +2,72 @@
   Kortet «Påberopelsen og svaret» under tråden på siden for forholdet (#3107, skissen
   `paaberopelsen-og-svaret.html`): byggherrens standpunkter i svaret på den gjeldende påberopelsen,
   med lagene brevet ga dem (OV-U32), og det tidligere svaret nederst, som i «Kravet og svaret».
-  Begrunnelsen og beskrivelsen står bare i brevet.
+  Begrunnelsen og beskrivelsen står bare i brevet. Uten påberopelse vises ingenting.
 -->
 <script lang="ts">
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Kravkort from './Kravkort.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
-  import type { Brevet, Brevinnholdet, Sideprops } from './lesing';
-  import { FORHOLDET, VEDERLAGET } from './tekster';
+  import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
+  import { FORHOLDET } from './tekster';
+  import { lagoverskrift } from './tekster/oversiktslag';
 
   let {
     u,
-    paaberopelse,
-    svar,
-    standpunkter,
-    gjeldendeSvar,
+    alle,
+    innhold,
     sporvisning,
   }: {
     u: Utledning;
-    /** Brevet med den gjeldende påberopelsen. */
-    paaberopelse: Brevet;
-    /** Brevet med byggherrens svar på den, eller `null` når den ikke er besvart. */
-    svar: Brevet | null;
-    standpunkter: Brevinnholdet['standpunkter'];
-    /** Byggherrens gjeldende svar, også når det gjelder en eldre påberopelse (OV-U110). */
-    gjeldendeSvar: Brevet | null;
+    /** Brevene i saken (`brevene(u)`). */
+    alle: Brevet[];
+    /** Innholdet i brevene om forholdet (`brevinnholdene(u)`). */
+    innhold: Map<string, Brevinnholdet>;
     sporvisning: Sideprops['sporvisning'];
   } = $props();
 
-  /** Et nytt lag begynner der vilkåret skifter, som i brevet (OV-U32). */
-  const lagene = $derived(
-    standpunkter.reduce<{ overskrift: string; linjer: typeof standpunkter }[]>((ut, l, j) => {
-      const nytt = j > 0 && !!l.vilkaar?.length && l.vilkaar !== standpunkter[j - 1]?.vilkaar;
-      if (!ut.length || nytt)
-        ut.push({
-          overskrift: nytt ? VEDERLAGET.lagetVilkaar(l.vilkaar!, l.heller) : FORHOLDET.standpunktet,
-          linjer: [],
-        });
-      ut.at(-1)!.linjer.push(l);
-      return ut;
-    }, [])
-  );
+  const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
+  const paaberopelse = $derived(brev(u.spor.forhold.gjeldendeKrav?.dokument));
+  const svar = $derived(brev(svaretPaaGjeldende(u, 'forhold')?.dokument));
+  /** Lagene i svaret, i rekkefølgen i brevet (OV-U32). */
+  const lagene = $derived.by(() => {
+    const ut: Brevinnholdet['standpunkter'][] = [];
+    for (const l of (svar && innhold.get(svar.id)?.standpunkter) || []) {
+      if (ut.at(-1)?.[0]?.lag === l.lag) ut.at(-1)!.push(l);
+      else ut.push([l]);
+    }
+    return ut;
+  });
 </script>
 
-<Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
-  {#if svar}
-    {#each lagene as lag, i (i)}
-      <section class="lag" class:dempet={i > 0}>
-        <h3>{lag.overskrift}</h3>
-        <ul>
-          {#each lag.linjer as l (l.standpunkt.id)}
-            <li>{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</li>
-          {/each}
-        </ul>
-      </section>
-    {/each}
-  {:else}
-    <p class="ikke-svart">{FORHOLDET.ikkeBesvart}</p>
-  {/if}
-  <Tidligeresvar {u} spor="forhold" {sporvisning} svarbrev={gjeldendeSvar} />
-</Kravkort>
+{#if paaberopelse}
+  <Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
+    {#if svar}
+      {#each lagene as linjer, i (i)}
+        <section class="lag" class:dempet={i > 0}>
+          <h3>
+            {lagoverskrift({ vilkaar: linjer[0]!.vilkaar ?? [], heller: !!linjer[0]!.heller })}
+          </h3>
+          <ul>
+            {#each linjer as l (l.standpunkt.id)}
+              <li>{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
+    {:else}
+      <p class="ikke-svart">{FORHOLDET.ikkeBesvart}</p>
+    {/if}
+    <!-- Det tidligere svaret leses mot byggherrens gjeldende svar, også når det gjelder en eldre
+         påberopelse (OV-U110). -->
+    <Tidligeresvar
+      {u}
+      spor="forhold"
+      {sporvisning}
+      svarbrev={brev(u.spor.forhold.gjeldendeSvar?.dokument)}
+    />
+  </Kravkort>
+{/if}
 
 <style>
   .lag + .lag {
@@ -86,6 +92,6 @@
   }
   .ikke-svart {
     font-size: 14px;
-    color: var(--ink-3);
+    color: var(--ink-2);
   }
 </style>

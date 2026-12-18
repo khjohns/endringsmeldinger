@@ -100,7 +100,6 @@ export const FORHOLDET = haerdet({
     svar
       ? `Påberopelsen i ${brevref(paaberopelse)} og svaret i ${brevref(svar)}`
       : `Påberopelsen i ${brevref(paaberopelse)}`,
-  standpunktet: 'Byggherrens standpunkt',
   ikkeBesvart: 'Byggherren har ikke svart på denne påberopelsen.',
   /**
    * Byggherrens standpunkt i svaret på forholdet, som setning (språkfila: partene fullt ut), med
