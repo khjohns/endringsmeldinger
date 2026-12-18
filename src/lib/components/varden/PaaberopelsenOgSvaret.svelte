@@ -33,7 +33,8 @@
   const lagene = $derived.by(() => {
     const ut: Brevinnholdet['standpunkter'][] = [];
     for (const l of (svar && innhold.get(svar.id)?.standpunkter) || []) {
-      if (ut.at(-1)?.[0]?.lag === l.lag) ut.at(-1)!.push(l);
+      const forrige = ut.at(-1)?.[0];
+      if (forrige?.lag === l.lag && forrige.vilkaar === l.vilkaar) ut.at(-1)!.push(l);
       else ut.push([l]);
     }
     return ut;
@@ -44,7 +45,7 @@
   <Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
     {#if svar}
       {#each lagene as linjer, i (i)}
-        <section class="lag" class:dempet={i > 0}>
+        <section class="lag" class:dempet={linjer[0]!.lag !== lagene[0]![0]!.lag}>
           <h3>
             {lagoverskrift({ vilkaar: linjer[0]!.vilkaar ?? [], heller: !!linjer[0]!.heller })}
           </h3>
