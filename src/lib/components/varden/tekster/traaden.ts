@@ -175,6 +175,24 @@ const hva = (b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' |
     ? b.beskrivelse || FORHOLDET.registrertTittel(b.avsender)
     : (b.traadtittel ?? b.brevtittel ?? 'Brev');
 
+/**
+ * Tittelen i tråden. En ny kravversjon med samme tittel som kravet den følger opp, heter
+ * «Oppdatert krav om …», etter mønsteret «Oppdatert påberopelse» i språkfila (#3088). Brevet selv
+ * beholder tittelen det ble sendt med (MM-U50).
+ */
+const traadtittel = (
+  b: Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>,
+  eldre: readonly (
+    | Pick<Brevet, 'art' | 'avsender' | 'beskrivelse' | 'brevtittel' | 'traadtittel'>
+    | undefined
+  )[] = []
+) => {
+  const tittel = hva(b);
+  return b.art === 'krav' && eldre.some((e) => e && hva(e) === tittel)
+    ? `Oppdatert ${tittel.charAt(0).toLowerCase()}${tittel.slice(1)}`
+    : tittel;
+};
+
 export const TRAADEN = {
   ...TEKSTENE,
   /**
@@ -196,6 +214,7 @@ export const TRAADEN = {
     til ? [{ tekst: 'innlegg, viser til ' }, { brev: til }] : [{ tekst: 'innlegg' }],
 
   hva,
+  traadtittel,
 
   /**
    * Henvisningen til et brev i datolinja. Korrespondanse uten nummer står med typen og dagen den
@@ -325,8 +344,14 @@ export const REGISTRERT = haerdet({
   erstattet: (r: Rettingen) => `Erstattet av registreringen fra ${kortDatoMedAar(r.registrert)}`,
 
   // Høyre kolonne.
-  plass: (b: Pick<Brevet, 'nummer'>, n: number, antall: number) =>
-    `${b.nummer === null ? 'Lagt til korrespondanse' : `Brev ${b.nummer}`} · ${n} av ${antall}`,
+  /**
+   * Arkhodet: brevnummeret, og telleren, som over 1180 px bare står for skjermleseren
+   * (oppdragsgiver 13.12 og 15.12 i #2971, endret i #3088).
+   */
+  plass: (b: Pick<Brevet, 'nummer'>, n: number, antall: number) => ({
+    nummer: b.nummer === null ? 'Lagt til korrespondanse' : `Brev ${b.nummer}`,
+    teller: `· ${n} av ${antall}`,
+  }),
   forrige: 'Forrige oppføring',
   neste: 'Neste oppføring',
   arket: (tittel: string) => `Registreringene av ${tittel}`,

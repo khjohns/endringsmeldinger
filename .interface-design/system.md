@@ -346,9 +346,9 @@ sier, og står aldri alene. Før en ny farge prøves form og tekst (#1646).
   i lys modus, og i mørk modus en like kjølig tone med samme lyshet som den grønne tonen hadde
   (oppdragsgiver 17.12, #3085). Den er kjøligere enn grønnfargen ved omtrent samme kontrast, fordi flaten også ligger
   på et avslag og ikke skal antyde et godt utfall
-  ([notatet](../docs/design/prototyper/brevtraaden-v4.md#hvorfor-fjord-ble-valgt)). Skillet på 1,15 måles også mellom linjen
-  (`--brevskille`) og flatene på begge sider av den. Tekst og fokus prøves fortsatt
-  mot selve brevflaten. Streken til venstre viser hvilket brev som er åpnet.
+  ([notatet](../docs/design/prototyper/brevtraaden-v4.md#hvorfor-fjord-ble-valgt)). Det er ingen
+  linjer mellom brevene, og forbindelsesstreken (`--traadstrek`) skiller seg fra hvit og gjeldende
+  rad med minst 1,15 (#3088). Tekst og fokus prøves fortsatt mot selve brevflaten. Streken til venstre viser hvilket brev som er åpnet.
 
 - **Utkast og interne ting** har `--draft`, `--draft-bg` og `--draft-border`, med
   stiplet kant. Det som ikke er sendt, skal aldri se sendt ut.
@@ -911,8 +911,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   prøven (`Melding`), ikke formen for metadata. Form og tekst prøves før en ny farge
   (#1646).
 - **Brevtråden, versjon 2** (oppdragsgiver 30.11, skissen
-  [brevtraaden-v2.html](../docs/design/prototyper/brevtraaden-v2.html)). Formen over står med ringene uten
-  forbindelseslinje, brevets egen tittel i Oslo Sans, linjer mellom radene og streken ved brevet som vises.
+  [brevtraaden-v2.html](../docs/design/prototyper/brevtraaden-v2.html)). Formen over står med ringene, brevets
+  egen tittel i Oslo Sans og streken ved brevet som vises. Forbindelsesstreken kom tilbake og
+  linjene mellom radene gikk ut i #3088 (versjon 3 under).
   Overskriften er «Brevene i saken» for forholdet og «Brevene» for et krav.
   Skjermlesere får også rekkefølgen «nyeste først».
   - Når overskriften allerede navngir forholdet, heter den gjeldende påberopelsen
@@ -1014,7 +1015,22 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     (oppdragsgiver 13.12 i [#2932](https://github.com/khjohns/endringsmeldinger/issues/2932#issuecomment-7680034436)). Brevteksten omtaler den som før
     (LV-U42).
   - **Pilene over arket** går gjennom alle oppføringene i tråden som vises, og arkhodet teller
-    dem: «Brev 6 · 8 av 10» og «Lagt til korrespondanse · 7 av 10».
+    dem: «Brev 6 · 8 av 10» og «Lagt til korrespondanse · 7 av 10». Over 1180 px står bare
+    brevnummeret synlig, og telleren for skjermleseren (#3088).
+  - **Forbindelsesstreken** (#3088, [skissen](../docs/design/prototyper/brevtraaden-v4.html)):
+    en strek på 1 px i `--traadstrek` mellom symbolene binder oppføringene sammen, 5 px fra
+    symbolet, så den ikke rører den doble ringen. Det er ingen vannrette linjer mellom brevene.
+    Bare to streker står loddrett i tråden: forbindelsesstreken og streken ved åpent brev. Sitatet og
+    informasjonen under tittelen har ingen venstrekant. Feil og kvittering beholder den. Søket filtrerer ikke tråden, så
+    streken binder alltid hele historikken.
+  - **Rytmen:** alle radene har 16 px over og under, åpne og lukkede, så raden ikke flytter seg når
+    brevet åpnes. Datolinja står tett mot tittelen, nærmere enn neste brev.
+  - **Datolinja brytes mellom hele ledd**, og en ny linje begynner aldri med skilletegnet: det
+    skjules når leddet begynner en ny linje.
+  - **En ny kravversjon** i vederlaget og fristen heter «Oppdatert krav om vederlagsjustering» og
+    «Oppdatert krav om fristforlengelse» i tråden. Brevet selv har tittelen det ble sendt med.
+  - **Et søketreff i tittelen** markeres i tittelen, uten utdragslinje. Ellers hentes utdraget fra én
+    tekstdel om gangen, og et treff i et filnavn står med «Vedlegg:» og navnet alene.
 - **Panelet til venstre** har sakens kode over tittelen, og sporene i to grupper:
   «Kontraktsforhold» med forholdet og «Krav» med vederlagsjusteringen og fristforlengelsen.
   Under navnet står det løsningen vet om sporet: om et svar er registrert eller godtatt, og siste

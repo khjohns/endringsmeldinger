@@ -378,6 +378,21 @@ export function ulesteBrev(
 export type Flate = 'enige' | 'gjeldende' | null;
 
 /**
+ * Brevene med kravversjonen en ny kravversjon i vederlaget eller fristen følger opp, per brev med
+ * den nye (`oppdatertI` i kjernens `brevtraaden`).
+ */
+export function nyeKravversjoner(
+  deler: ReadonlyMap<string, readonly BrevetISporet[]>
+): Map<string, string[]> {
+  const ut = new Map<string, string[]>();
+  for (const [id, delene] of deler)
+    for (const d of delene)
+      if (d.art === 'krav' && d.oppdatertI && d.spor !== 'forhold')
+        ut.set(d.oppdatertI, [...(ut.get(d.oppdatertI) ?? []), id]);
+  return ut;
+}
+
+/**
  * Flaten for brevets rad (system.md, «Brevtråden, versjon 2»). På siden for vederlaget og fristen
  * får raden flaten for sporets del av brevet. Tråden på siden for forholdet er tråden for hele saken
  * (oppdragsgiver 30.11): den aktive tonen hvis noe i brevet gjelder, grønt bare hvis alt i brevet

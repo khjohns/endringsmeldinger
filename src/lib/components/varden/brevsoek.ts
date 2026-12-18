@@ -4,52 +4,80 @@ import { TRAADEN } from './tekster/traaden';
 /** `vedlegg` når treffet står i et filnavn, som en lukket rad ikke viser. */
 export type Utdrag = { foer: string; ord: string; etter: string; vedlegg?: true };
 
-/** Søker i frosne avsnitt (MM-U50) og i feltene som identifiserer brevet i tråden. */
-export function finnBrev(brev: readonly Brevet[], soek: string) {
+/**
+ * Treffet i ett brev. `tittel` er tittelen delt rundt ordet, og da står ingen utdragslinje.
+ * `utdrag` er linja under tittelen, fra én tekstdel eller ett filnavn (#3088).
+ */
+export type Treffet = { tittel?: Utdrag; utdrag?: Utdrag };
+
+const delt = (tekst: string, funnet: RegExpExecArray): Utdrag => ({
+  foer: tekst.slice(0, funnet.index),
+  ord: funnet[0],
+  etter: tekst.slice(funnet.index + funnet[0].length),
+});
+
+/**
+ * Søker i tittelen, i de frosne avsnittene (MM-U50), i filnavnene og i feltene som identifiserer
+ * brevet i tråden. Et treff i tittelen markeres der. Ellers hentes utdraget fra den første
+ * tekstdelen med treff, aldri fra to deler eller sammen med et filnavn (#3088).
+ */
+export function finnBrev(
+  brev: readonly Brevet[],
+  soek: string,
+  tittel: (b: Brevet) => string = TRAADEN.hva
+) {
   const ord = soek.trim();
-  if (!ord) return new Map<string, Utdrag | null>();
+  const treff = new Map<string, Treffet>();
+  if (!ord) return treff;
   const moenster = new RegExp(ord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'iu');
-  const treff = new Map<string, Utdrag | null>();
   for (const b of brev) {
-    const feltene = [
-      TRAADEN.hva(b),
-      b.brevtittel ?? '',
-      b.nummer === null ? '' : TRAADEN.nummer(b.nummer),
-      b.merking ?? '',
-    ];
-    const tekst = (b.avsnitt ?? [])
+    const t = tittel(b);
+    const iTittelen = moenster.exec(t);
+    if (iTittelen) {
+      treff.set(b.id, { tittel: delt(t, iTittelen) });
+      continue;
+    }
+    const delene = (b.avsnitt ?? [])
       .flatMap((a) => [a.overskrift, a.laast, a.utdypning])
-      .join(' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    const funnet = moenster.exec(tekst);
-    if (funnet) {
+      .map((x) => (x ?? '').replace(/\s+/g, ' ').trim())
+      .filter(Boolean);
+    const iTeksten = delene
+      .map((tekst) => ({ tekst, funnet: moenster.exec(tekst) }))
+      .find((x) => x.funnet);
+    if (iTeksten?.funnet) {
+      const { tekst, funnet } = iTeksten;
       const start = funnet.index;
       const slutt = start + funnet[0].length;
       const foer = Math.max(0, start - 30);
       const etter = Math.min(tekst.length, slutt + 40);
       treff.set(b.id, {
-        foer: (foer ? '… ' : '') + tekst.slice(foer, start),
-        ord: funnet[0],
-        etter: tekst.slice(slutt, etter) + (etter < tekst.length ? ' …' : ''),
+        utdrag: {
+          foer: (foer ? '… ' : '') + tekst.slice(foer, start),
+          ord: funnet[0],
+          etter: tekst.slice(slutt, etter) + (etter < tekst.length ? ' …' : ''),
+        },
       });
       continue;
     }
-    const fil = [b, ...b.ogsaaLagtTil]
+    const iFil = [b, ...b.ogsaaLagtTil]
       .flatMap((r) => r.vedlegg)
-      .map((v) => ({ navn: v.filnavn, funnet: moenster.exec(v.filnavn) }));
-    const iFil = fil.find((f) => f.funnet);
+      .map((v) => ({ navn: v.filnavn, funnet: moenster.exec(v.filnavn) }))
+      .find((f) => f.funnet);
     if (iFil?.funnet) {
-      const start = iFil.funnet.index;
-      treff.set(b.id, {
-        foer: iFil.navn.slice(0, start),
-        ord: iFil.funnet[0],
-        etter: iFil.navn.slice(start + iFil.funnet[0].length),
-        vedlegg: true,
-      });
-    } else if (feltene.some((felt) => moenster.test(felt))) {
-      treff.set(b.id, null);
+      treff.set(b.id, { utdrag: { ...delt(iFil.navn, iFil.funnet), vedlegg: true } });
+      continue;
     }
+    // Et treff som går over to tekstdeler, teller, men har ikke noe utdrag fra én del.
+    if (moenster.test(delene.join(' '))) {
+      treff.set(b.id, {});
+      continue;
+    }
+    const feltene = [
+      b.brevtittel ?? '',
+      b.nummer === null ? '' : TRAADEN.nummer(b.nummer),
+      b.merking ?? '',
+    ];
+    if (feltene.some((felt) => moenster.test(felt))) treff.set(b.id, {});
   }
   return treff;
 }
