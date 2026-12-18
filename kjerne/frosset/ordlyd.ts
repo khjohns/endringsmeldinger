@@ -618,9 +618,58 @@ export const ENDRINGSORDRENS_ORD = {
     /** EO-U49 punkt 19. */
     enigIForholdet: (sak: string) =>
       `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,
-    /** EO-U49 punkt 19 (EO-U47, EO-U22): den faste teksten for en sak uten post. */
-    ikkeEnEndring: (sak: string, forholdet: string) =>
-      `I ${sak} påberoper totalentreprenøren ${forholdet.toLowerCase()}. Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`,
+    /**
+     * EO-U49 punkt 19 (EO-U47, EO-U22): den faste teksten. Setningen om sporene nevner sporene med en
+     * post for saken, og står ikke uten.
+     */
+    ikkeEnEndring: (sak: string, forholdet: string, sporene: ('vederlag' | 'frist')[]) =>
+      `I ${sak} påberoper totalentreprenøren ${forholdet.toLowerCase()}.${
+        sporene.length
+          ? ` For dette forholdet gjelder endringsordren ${liste(sporene.map((s) => (s === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse')))}.`
+          : ''
+      } Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`,
+  },
+  /** EO-U49 punkt 21–24 og 69–70: postene og avslagene, med kravene under posten. */
+  poster: {
+    overskrift: { vederlag: 'Vederlagsjustering', frist: 'Fristforlengelse' },
+    navn: (spor: 'vederlag' | 'frist', n: number) => `${spor === 'vederlag' ? 'V' : 'F'}${n}`,
+    oppgjoer: {
+      tilbud: 'som fast sum etter NS 8407 punkt 34.2.1',
+      enhetspriser: 'etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1',
+      justert: 'etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2',
+      regningsarbeid: 'som regningsarbeid etter NS 8407 punkt 34.4',
+    },
+    beloep: (navn: string, beloep: string, oppgjoer: string) => `${navn}: ${beloep} ${oppgjoer}.`,
+    utenBeloep: (navn: string, oppgjoer: string) => `${navn}: Gjøres opp ${oppgjoer}.`,
+    /** GFK-U37 og GFK-U38: fradraget for det som går ut av kontraktsarbeidet. */
+    fradrag: (navn: string, beloep: string | null, oppgjoer: string) =>
+      `${navn}: Fradrag ${beloep ? `på ${beloep} ` : ''}for det som går ut av kontraktsarbeidet, ${oppgjoer}.`,
+    /** Punkt 24. */
+    overslag: (beloep: string) =>
+      `Overslaget er ${beloep}. Overslaget er en opplysning og ikke et tilbud.`,
+    frist: (navn: string, frister: { dager: number; frist: string }[]) =>
+      `${navn}: ${liste(frister.map((f) => `${f.dager} ${f.dager === 1 ? 'dag' : 'dager'} for ${f.frist}`))}.`,
+    omtale: (omtale: string) => `Posten gjelder: ${omtale}`,
+    svarerPaa: {
+      kravpost: (betegnelse: string, sak: string) =>
+        `Posten svarer på kravposten «${betegnelse}» i ${sak}.`,
+      produktivitet: (sak: string) =>
+        `Posten svarer på kravet om særskilt vederlagsjustering i ${sak}.`,
+      frist: (sak: string) => `Posten svarer på kravet om fristforlengelse i ${sak}.`,
+    },
+    /** Punkt 21 og 25: posten gjengir en registrert enighet og viser til brevet. */
+    gjengir: (brevet: string) => `Posten gjengir enigheten i ${brevet}.`,
+    tilbud: 'Postene er byggherrens tilbud.',
+    tilbudUtenomGjengivelsen:
+      'Postene er byggherrens tilbud, unntatt en post som gjengir en enighet.',
+    /** Punkt 69 og 70, «avslår» etter P5. */
+    avslag: {
+      kravpost: (betegnelse: string, sak: string) =>
+        `Byggherren avslår kravposten «${betegnelse}» i ${sak}.`,
+      produktivitet: (sak: string) =>
+        `Byggherren avslår kravet om særskilt vederlagsjustering i ${sak}.`,
+      frist: (sak: string) => `Byggherren avslår kravet om fristforlengelse i ${sak}.`,
+    },
   },
   konsekvenser: {
     overskrift: 'Konsekvenser',

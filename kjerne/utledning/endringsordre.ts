@@ -1,7 +1,7 @@
 /**
- * Utledningen av en EO-sak (#2999, del 1). Saken har `sak_opprettet` med sakstypen
- * `endringsordre` og brevet med endringsordren fra byggherren (EO-U49 punkt 1 og 20). Postene,
- * totalentreprenørens svar og innleggene kommer i senere deler, så en annen hendelse gjør saken
+ * Utledningen av en EO-sak (#2999). Saken har `sak_opprettet` med sakstypen `endringsordre` og
+ * brevet med endringsordren fra byggherren, med postene og avslagene (EO-U49 punkt 1, 20, 21 og
+ * 69). Totalentreprenørens svar og innleggene kommer i senere deler, så en annen hendelse gjør saken
  * ikke forstått (MM-U2). KOE-sporene er tomme, og ingen regel for en KOE-sak leser dem
  * (`forutsetninger` i `kommandoer/forutsetninger.ts`).
  */
@@ -22,8 +22,8 @@ function grunnen(h: Domenehendelse, i: number): string | null {
     return 'kjernen forstår bare endringsordren i en EO-sak, ennå ikke det som kommer etter';
   const d = h.dokument;
   return d.avsender === 'BH' &&
-    d.utsagn.length === 1 &&
-    d.utsagn[0].art === 'endringsordre' &&
+    d.utsagn[0]?.art === 'endringsordre' &&
+    d.utsagn.slice(1).every((u) => u.art === 'post' || u.art === 'avslag') &&
     !d.krav.length &&
     !d.svar.length
     ? null

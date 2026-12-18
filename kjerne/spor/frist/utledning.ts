@@ -244,6 +244,26 @@ export function forlengelseneISaken(u: Utledning): {
   return { tattMed, ikkeTattMed };
 }
 
+/**
+ * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
+ * `fristnoekkel`, uten frister med 0 dager. `null` uten en enighet med virkning, etter de samme
+ * vilkårene som `forlengelseneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ */
+export function enighetenOmDagene(
+  u: Utledning
+): { holder: string; dager: ReadonlyMap<string, number> } | null {
+  const s = u.spor.frist;
+  if (s.trukket || !s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
+  if (forholdetErAvvistVedEnighet(u)) return null;
+  const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
+  const dager = new Map<string, number>();
+  for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {
+    const f = frister.get(gjelder);
+    if (f && d > 0) dager.set(fristnoekkel(f), d);
+  }
+  return { holder: s.enighet.holder, dager };
+}
+
 /** Fristen `dato` etter dagene i `forlengelser` som gjelder fristen `fristId` (GFK-U19). */
 export const fristenEtterForlengelsene = <F extends Pick<Forlengelse, 'fristId' | 'dager'>>(
   dato: string,

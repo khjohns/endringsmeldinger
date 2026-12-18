@@ -3,7 +3,7 @@
  * del 1). Kommandoen står utenfor `Kommando`, som opprettelsen av en KOE-sak, fordi EO-saken ikke
  * finnes før den er skrevet. Den gir `sak_opprettet` og brevet med endringsordren, og sakene den
  * omfatter, som serveren skriver en henvisningsrad i med arten `inngaar_i_endringsordre`
- * (`henvisningsrad`). Postene om vederlag og frist kommer i del 2.
+ * (`henvisningsrad`). Postene og avslagene prøves i `poster.ts` (#2999 del 2).
  */
 
 import { KONSEKVENSER, SAK_OPPRETTET } from '../format/format.ts';
@@ -21,6 +21,14 @@ import { sakensKode } from '../format/brevet.ts';
 import { KanIkkeUttrykkes, omtalen, rettedeSendedatoer } from '../frosset/brevdeler.ts';
 import { endringsordretekst, endringsordretittel, type OmfattetSak } from '../frosset/brevtekst.ts';
 import { utled } from '../sakstyper/register.ts';
+import { enighetenOmDagene } from '../spor/frist/utledning.ts';
+import {
+  kraveneISaken,
+  postene,
+  type AvslagIKommandoen,
+  type PostIKommandoen,
+  type SakenForPostene,
+} from './poster.ts';
 import {
   forholdetErEnEndring,
   forholdetErIkkeBesvartEllerAvslaatt,
@@ -56,6 +64,10 @@ export interface Utstedelse {
   /** Byggherrens pålegg, som beskriver hele endringen (EO-U49 punkt 20). */
   beskrivelse: string;
   konsekvenser?: Konsekvenser;
+  /** Postene om vederlag og frist (EO-U49 punkt 21–24). */
+  poster?: PostIKommandoen[];
+  /** Kravene og kravpostene byggherren avslår (EO-U49 punkt 69 og 70). */
+  avslag?: AvslagIKommandoen[];
 }
 
 /** En KOE-sak kommandoen omfatter, lest av serveren etter at saken er låst. */
@@ -77,6 +89,53 @@ export type Utstedelsesutfall =
     }
   | { godtatt: false; feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 
+/** En post i kommandoen, uten ID og uten `gjengir`, som kjernen setter (`postene`). */
+const POST_I_KOMMANDOEN = {
+  anyOf: [
+    objekt(
+      {
+        spor: { const: 'vederlag' },
+        gjelder: { type: 'array', items: TEKST },
+        saerskilt: { const: 'produktivitet' },
+        omtale: TEKST,
+        oppgjoersform: { enum: ['tilbud', 'enhetspriser', 'regningsarbeid'] },
+        justert: { const: true },
+        beloep: { type: 'number' },
+        fradrag: { const: true },
+        overslag: { type: 'number', exclusiveMinimum: 0 },
+      },
+      ['spor', 'gjelder', 'oppgjoersform']
+    ),
+    objekt(
+      {
+        spor: { const: 'frist' },
+        gjelder: { type: 'array', items: TEKST },
+        omtale: TEKST,
+        frister: {
+          type: 'array',
+          minItems: 1,
+          items: {
+            anyOf: [
+              objekt(
+                {
+                  frist_id: { type: 'integer', minimum: 1 },
+                  dager: { type: 'integer', minimum: 0 },
+                },
+                ['frist_id', 'dager']
+              ),
+              objekt({ nummer: TEKST, navn: TEKST, dager: { type: 'integer', minimum: 0 } }, [
+                'navn',
+                'dager',
+              ]),
+            ],
+          },
+        },
+      },
+      ['spor', 'gjelder', 'frister']
+    ),
+  ],
+};
+
 const SKJEMA = objekt(
   {
     type: { const: 'utstede_endringsordre' },
@@ -84,6 +143,11 @@ const SKJEMA = objekt(
     omfatter: { type: 'array', items: TEKST },
     beskrivelse: TEKST,
     konsekvenser: KONSEKVENSER,
+    poster: { type: 'array', items: POST_I_KOMMANDOEN },
+    avslag: {
+      type: 'array',
+      items: objekt({ gjelder: TEKST, saerskilt: { const: 'produktivitet' } }, ['gjelder']),
+    },
     ...BREVFELT,
   },
   ['type', 'sakstittel', 'omfatter', 'beskrivelse']
@@ -111,7 +175,7 @@ function hindrer(
   sakskode: Sakskode | null,
   kjerne: Kjerne,
   inngaarI: (sakId: string) => Sakskode | null
-): { avvisning: Avvisning } | { sak: OmfattetSak } {
+): { avvisning: Avvisning } | ({ sak: OmfattetSak } & SakenForPostene) {
   const lest = lesJournal(journal, kjerne.leserformat);
   const u = utled(lest, kjerne.regler);
   const sak = lest.find((h) => h.art === 'sak');
@@ -175,11 +239,33 @@ function hindrer(
         `Brevet med påberopelsen i ${omtalt} har ingen merking eller brevtype endringsordren kan vise til det med. Det skjer når prosjektet ikke hadde en kontraktsforkortelse da brevet ble sendt.`
       ),
     };
+  // Saken omtalt inne i en setning, i avvisningene for postene.
+  const iSetningen = omtalt[0].toLowerCase() + omtalt.slice(1);
+  const kravene = kraveneISaken(u, iSetningen);
+  if (!Array.isArray(kravene)) return { avvisning: kravene };
+  // EO-U49 punkt 21 og 25: brevet med enigheten om dagene, som en post kan gjengi.
+  const enighet = enighetenOmDagene(u);
+  const enighetsbrev = enighet
+    ? dokumentene.find(
+        (d) =>
+          d.svar.some((x) => x.id === enighet.holder) ||
+          d.utsagn.some((x) => x.id === enighet.holder)
+      )
+    : undefined;
+  const enighetsomtale = enighetsbrev
+    ? omtalen(enighetsbrev, rettedeSendedatoer(dokumentene).get(enighetsbrev.id))
+    : null;
   return {
+    u,
+    omtalt: iSetningen,
+    kravene,
     sak: {
       sakskode,
       tittel: sak.tittel,
       paaberopelsen,
+      kravene,
+      enigheten:
+        enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null,
       // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.
       enigIForholdet: forholdetErEnEndring(u) && forholdetErIkkeBesvartEllerAvslaatt(u),
       ikkeEnEndring: forholdetErEnEndring(u) ? null : krav,
@@ -225,13 +311,17 @@ export function utstedelse(
     return regelbrudd(avvis('FEIL_PART', 'Bare byggherren kan utstede en endringsordre.'));
 
   const sakene: OmfattetSak[] = [];
+  const forPostene: SakenForPostene[] = [];
   for (const id of k.omfatter) {
     const lest = omfattet.get(id);
     if (!lest) throw new Error(`Serveren har ikke lest saken ${id} endringsordren omfatter.`);
     const funnet = hindrer(id, lest.journal, lest.sakskode, kjerne, inngaarI);
     if ('avvisning' in funnet) return regelbrudd(funnet.avvisning);
     sakene.push(funnet.sak);
+    forPostene.push(funnet);
   }
+  const provd = postene(k.poster ?? [], k.avslag ?? [], forPostene, kontekst);
+  if ('feil' in provd) return { godtatt: false, ...provd };
 
   const tidspunkt = kontekst.tidspunkt();
   const opprettet: Journalrad = {
@@ -262,7 +352,7 @@ export function utstedelse(
   };
   let brevtekst;
   try {
-    brevtekst = endringsordretekst(utsagnet, sakene);
+    brevtekst = endringsordretekst(utsagnet, sakene, provd.poster, provd.avslag);
   } catch (feil) {
     if (feil instanceof KanIkkeUttrykkes)
       throw new Skrivefeil(`Kjernen kan ikke lage brevteksten: ${feil.message}`);
@@ -276,7 +366,7 @@ export function utstedelse(
   );
   if (ikkeVist) return ugyldig(ikkeVist);
   const data: Record<string, unknown> = {
-    utsagn: [utsagnet],
+    utsagn: [utsagnet, ...provd.poster, ...provd.avslag],
   };
   const tittel = endringsordretittel(kontekst.sakskode);
   frysBrevdelene(

@@ -414,7 +414,8 @@ function utsagnetStrider(
   utenVirkning: (id: string | null) => boolean
 ): string | null {
   if (!ENDRER_UTFALLET.has(x.art)) return null;
-  const gjelder = 'gjelder' in x ? x.gjelder : null;
+  // `post` endrer ikke utfallet, så `gjelder` er ett element.
+  const gjelder = 'gjelder' in x && typeof x.gjelder === 'string' ? x.gjelder : null;
   /** Svaret en aksept gjelder, også et svar utenfor rekken (OV-U103). */
   const svaret = x.art === 'aksept' ? u.svar[x.gjelder]?.svar : undefined;
   const l = lukket(u);

@@ -321,6 +321,64 @@ export type Utsagn =
       omfatter: string[];
       beskrivelse: string;
       konsekvenser?: Konsekvenser;
+    }
+  | Post
+  /**
+   * EO-U49 punkt 69 og 70: byggherren avslår kravet eller kravposten `gjelder` i en sak
+   * endringsordren omfatter. Med `saerskilt` er `gjelder` vederlagskravet, og avslaget gjelder
+   * produktivitetsposten i det. Avslaget er byggherrens standpunkt, ikke et tilbud. Bare i brevet
+   * med endringsordren.
+   */
+  | { id: string; art: 'avslag'; gjelder: string; saerskilt?: 'produktivitet' };
+
+/** En frist i kontrakten i en post om fristen, med dagene, i samme form som i fristkravet (VS-U88). */
+export interface Postfrist {
+  frist_id?: number;
+  nummer?: string;
+  navn: string;
+  dager: number;
+}
+
+/**
+ * En post i endringsordren (EO-U49 punkt 21–23): byggherrens tilbud, eller en gjengivelse av en
+ * registrert enighet. `gjelder` er kravpostene posten svarer på i vederlaget, eller fristkravene i
+ * fristen, også et krav som inngår etter punkt 69. Tom er den en post uten krav (punkt 22), og da
+ * sier `omtale` hva den gjelder. Bare i brevet med endringsordren.
+ */
+export type Post =
+  | {
+      id: string;
+      art: 'post';
+      spor: 'vederlag';
+      /**
+       * Kravpostene, eller med `saerskilt` vederlagskravene der posten gjelder produktivitetsposten
+       * (punkt 23: vederlaget samles per post av de tre).
+       */
+      gjelder: string[];
+      saerskilt?: 'produktivitet';
+      omtale?: string;
+      oppgjoersform: Oppgjoersform;
+      /** Justerte enhetspriser etter § 34.3.2 (EO-U43). */
+      justert?: true;
+      /** Kroner. Under 0 er det et fradrag for det som går ut av kontraktsarbeidet (GFK-U37). */
+      beloep?: number;
+      /** Et fradrag etter enhetsprisene uten beløp (GFK-U38). */
+      fradrag?: true;
+      /** Overslaget ved regningsarbeid, en opplysning og ikke et tilbud (punkt 24). */
+      overslag?: number;
+    }
+  | {
+      id: string;
+      art: 'post';
+      spor: 'frist';
+      gjelder: string[];
+      omtale?: string;
+      frister: Postfrist[];
+      /**
+       * Hendelsen som holder enigheten posten gjengir (`Enighet.holder`), avgjort av kjernen ved
+       * utstedelsen og frosset med brevet (MM-U50, EO-U49 punkt 21). Uten den er posten et tilbud.
+       */
+      gjengir?: string;
     };
 
 /**

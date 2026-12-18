@@ -223,6 +223,17 @@ export const OPPLYSNINGSSLAG = [
   'endringsordre',
 ] as const satisfies readonly Opplysningsslag[];
 
+/** En frist i kontrakten med dagene i en post om fristen (`Postfrist`). 0 dager er lov (EO-U49 punkt 21). */
+export const POSTFRIST = objekt(
+  {
+    frist_id: { type: 'integer', minimum: 1 },
+    nummer: TEKST,
+    navn: TEKST,
+    dager: { type: 'integer', minimum: 0 },
+  },
+  ['navn', 'dager']
+);
+
 /** Konsekvensene av endringen i endringsordren (BF-06), i utsagnet og i kommandoen. */
 export const KONSEKVENSER = objekt(
   {
@@ -335,6 +346,43 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     },
     ['id', 'art', 'omfatter', 'beskrivelse']
   ),
+  // EO-U49 punkt 21–24, EO-U43, GFK-U37 og GFK-U38: posten om vederlaget eller fristen.
+  post: {
+    anyOf: [
+      objekt(
+        {
+          ...artfelt('post'),
+          spor: { const: 'vederlag' },
+          gjelder: { type: 'array', items: ID },
+          saerskilt: { const: 'produktivitet' },
+          omtale: TEKST,
+          oppgjoersform: { enum: ['tilbud', 'enhetspriser', 'regningsarbeid'] },
+          justert: { const: true },
+          beloep: { type: 'number' },
+          fradrag: { const: true },
+          overslag: { type: 'number', exclusiveMinimum: 0 },
+        },
+        ['id', 'art', 'spor', 'gjelder', 'oppgjoersform']
+      ),
+      objekt(
+        {
+          ...artfelt('post'),
+          spor: { const: 'frist' },
+          gjelder: { type: 'array', items: ID },
+          omtale: TEKST,
+          frister: { type: 'array', minItems: 1, items: POSTFRIST },
+          gjengir: ID,
+        },
+        ['id', 'art', 'spor', 'gjelder', 'frister']
+      ),
+    ],
+  },
+  // EO-U49 punkt 69 og 70: avslaget på et krav eller en kravpost uten post.
+  avslag: objekt({ ...artfelt('avslag'), gjelder: ID, saerskilt: { const: 'produktivitet' } }, [
+    'id',
+    'art',
+    'gjelder',
+  ]),
 };
 
 export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as Standpunktsart[];
