@@ -29,8 +29,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import {
+  isExportDeclaration,
+  isImportDeclaration,
+  isStringLiteral,
+  SyntaxKind,
+} from '@typescript/native/ast';
+import { importstier, kildefil } from '#kjerne/tester/kompilator.ts';
 import { PROJEKSJONSVERSJON } from '#kjerne/versjon.ts';
 
 const ROT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -68,8 +74,7 @@ const ALIASER: [string, string][] = [
 
 /** Importene i `kilde`: aliasene og relative stier løst til absolutte, pakkenavn som de står. */
 export function importer(fil: string, kilde: string): string[] {
-  const { importedFiles } = ts.preProcessFile(kode(fil, kilde), true, true);
-  return importedFiles.map(({ fileName: navn }) => losImport(fil, navn));
+  return importstier(kode(fil, kilde)).map((navn) => losImport(fil, navn));
 }
 
 /** `navn` importert fra `fil`: aliaset eller den relative stien løst til absolutt, et pakkenavn som det står. */
@@ -157,12 +162,14 @@ const UNNTAK = join(SRC, 'lib', 'kjernegrense.unntak.txt');
 
 /** Hvor mange ganger hver spesifikator står i `import type` eller `export type … from`. */
 function typeimporter(fil: string, kilde: string): Map<string, number> {
-  const kildefil = ts.createSourceFile(fil, kode(fil, kilde), ts.ScriptTarget.Latest);
+  const svelte = fil.endsWith('.svelte');
   const antall = new Map<string, number>();
-  for (const s of kildefil.statements) {
-    if (!ts.isImportDeclaration(s) && !ts.isExportDeclaration(s)) continue;
-    const erType = ts.isImportDeclaration(s) ? !!s.importClause?.isTypeOnly : s.isTypeOnly;
-    if (!erType || !s.moduleSpecifier || !ts.isStringLiteral(s.moduleSpecifier)) continue;
+  for (const s of kildefil(svelte ? `${fil}.ts` : fil, kode(fil, kilde)).statements) {
+    if (!isImportDeclaration(s) && !isExportDeclaration(s)) continue;
+    const erType = isImportDeclaration(s)
+      ? s.importClause?.phaseModifier === SyntaxKind.TypeKeyword
+      : s.isTypeOnly;
+    if (!erType || !s.moduleSpecifier || !isStringLiteral(s.moduleSpecifier)) continue;
     antall.set(s.moduleSpecifier.text, (antall.get(s.moduleSpecifier.text) ?? 0) + 1);
   }
   return antall;
@@ -178,14 +185,11 @@ export function kjerneimporter(kilder: Map<string, string>, les: Leser): string[
     .filter(([fil]) => !erTest(fil))
     .flatMap(([fil, kilde]) => {
       const typer = typeimporter(fil, kilde);
-      const verdier = ts
-        .preProcessFile(kode(fil, kilde), true, true)
-        .importedFiles.map((i) => i.fileName)
-        .filter((navn) => {
-          const igjen = typer.get(navn) ?? 0;
-          typer.set(navn, igjen - 1);
-          return igjen <= 0;
-        });
+      const verdier = importstier(kode(fil, kilde)).filter((navn) => {
+        const igjen = typer.get(navn) ?? 0;
+        typer.set(navn, igjen - 1);
+        return igjen <= 0;
+      });
       return verdier
         .map((navn) => losImport(fil, navn))
         .filter((i) => iKjernen(i) && !iTestene(i))

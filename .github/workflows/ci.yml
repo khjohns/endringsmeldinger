@@ -135,6 +135,13 @@ jobs:
 
       - run: npm ci
 
+      # #2969: `typescript` er `@typescript/typescript6` for typescript-eslint, med kommandoen
+      # `tsc6`. Typesjekken og vaktene bruker TypeScript 7.1 fra `@typescript/native`.
+      - name: Versjonen av tsc
+        run: |
+          npx tsc -v
+          npx tsc -v | grep -q '^Version 7\.1\.' || { echo '::error::npx tsc er ikke TypeScript 7.1 (#2969)'; exit 1; }
+
       # --threshold error: de 9 advarslene gater ikke.
       - name: Typesjekk
         run: npm run check:error

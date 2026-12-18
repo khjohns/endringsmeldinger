@@ -33,9 +33,78 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+import {
+  SyntaxKind,
+  isArrayLiteralExpression,
+  isArrowFunction,
+  isAsExpression,
+  isBinaryExpression,
+  isCallExpression,
+  isClassDeclaration,
+  isElementAccessExpression,
+  isExportDeclaration,
+  isExportSpecifier,
+  isExternalModuleReference,
+  isForInStatement,
+  isForOfStatement,
+  isFunctionDeclaration,
+  isFunctionExpression,
+  isFunctionLike,
+  isIdentifier,
+  isImportClause,
+  isImportDeclaration,
+  isImportEqualsDeclaration,
+  isImportSpecifier,
+  isImportTypeNode,
+  isInterfaceDeclaration,
+  isMethodDeclaration,
+  isNamespaceImport,
+  isNonNullExpression,
+  isObjectBindingPattern,
+  isObjectLiteralExpression,
+  isParenthesizedExpression,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isSatisfiesExpression,
+  isShorthandPropertyAssignment,
+  isSpreadAssignment,
+  isSpreadElement,
+  isStringLiteral,
+  isThrowStatement,
+  isTypeAliasDeclaration,
+  isVariableDeclaration,
+  isVariableStatement,
+  type BinaryExpression,
+  type Declaration,
+  type ElementAccessExpression,
+  type ExportDeclaration,
+  type Expression,
+  type Identifier,
+  type ImportClause,
+  type Node,
+  type ObjectBindingPattern,
+  type ObjectLiteralElementLike,
+  type ObjectLiteralExpression,
+  type SourceFile,
+} from '@typescript/native/ast';
+import {
+  IndexKind,
+  SymbolFlags,
+  TypeFlags,
+  type StringLiteralType,
+  type Symbol as Symbolet,
+  type Type,
+} from '@typescript/native/sync';
 import { describe, expect, it } from 'vitest';
 import { SPOR } from '../typer.ts';
+import {
+  erEgenskapssignatur,
+  importstier,
+  kildefil,
+  medEndringer,
+  prosjekt,
+  type Prosjekt,
+} from './kompilator.ts';
 import { DOKUMENTENE } from './lesbart/dokumentene.ts';
 import { UTLEDNINGEN } from './lesbart/utledningen.ts';
 import { UTREGNINGEN } from './lesbart/utregningen.ts';
@@ -93,14 +162,13 @@ const VISNING = [
   ...rollefilene('visning'),
 ];
 /** Pakker og filer utenfor kjernen testene kan bruke. */
-const TESTPAKKER = new Set(['vitest', 'typescript']);
+const TESTPAKKER = new Set(['vitest', '@typescript/native/ast', '@typescript/native/sync']);
 const TESTFILER = join(ROT, 'docs', 'domenetabell') + sep;
 
 /** Det `fil` importerer: relative stier løst til absolutte uten endelse, og pakkenavn som de står. */
 export function importer(fil: string, kilde: string): string[] {
-  const { importedFiles } = ts.preProcessFile(kilde, true, true);
-  return importedFiles.map((i) =>
-    i.fileName.startsWith('.') ? utenEndelse(resolve(dirname(fil), i.fileName)) : i.fileName
+  return importstier(kilde).map((i) =>
+    i.startsWith('.') ? utenEndelse(resolve(dirname(fil), i)) : i
   );
 }
 
@@ -304,43 +372,40 @@ const ORDLYD = new Set(
 );
 
 function bruddIOrdlyden(fil: string, kilde: string): string[] {
-  const kildefil = ts.createSourceFile(fil, kilde, ts.ScriptTarget.Latest, true);
+  const kilden = kildefil(fil, kilde);
   const brudd: string[] = [];
-  function kontrollerImport(node: ts.Node, sti: ts.Node, bareType: boolean): void {
+  function kontrollerImport(node: Node, sti: Node, bareType: boolean): void {
     const maal =
-      ts.isStringLiteral(sti) && sti.text.startsWith('.')
+      isStringLiteral(sti) && sti.text.startsWith('.')
         ? utenEndelse(resolve(dirname(fil), sti.text))
         : '';
     if (
       !ORDLYD.has(maal) &&
       !(bareType && maal.startsWith(KJERNE + sep) && mappenTil(maal) !== 'regler')
     )
-      brudd.push(node.getText(kildefil));
+      brudd.push(node.getText(kilden));
   }
-  function besoek(node: ts.Node): void {
+  function besoek(node: Node): void {
     // Bare `import type` og `export type`: `import { type X }` står igjen som en tom import med
     // `verbatimModuleSyntax`, så modulen lastes ved kjøring (Gemini i #2570).
-    if (ts.isImportDeclaration(node)) {
-      kontrollerImport(node, node.moduleSpecifier, node.importClause?.isTypeOnly === true);
-    } else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
+    if (isImportDeclaration(node)) {
+      kontrollerImport(node, node.moduleSpecifier, erTypeimport(node.importClause));
+    } else if (isExportDeclaration(node) && node.moduleSpecifier) {
       kontrollerImport(node, node.moduleSpecifier, node.isTypeOnly);
-    } else if (
-      ts.isImportEqualsDeclaration(node) &&
-      ts.isExternalModuleReference(node.moduleReference)
-    ) {
+    } else if (isImportEqualsDeclaration(node) && isExternalModuleReference(node.moduleReference)) {
       kontrollerImport(node, node.moduleReference.expression, node.isTypeOnly);
     } else if (
-      ts.isThrowStatement(node) ||
-      ts.isImportTypeNode(node) ||
-      (ts.isCallExpression(node) &&
-        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-          (ts.isIdentifier(node.expression) && node.expression.text === 'require')))
+      isThrowStatement(node) ||
+      isImportTypeNode(node) ||
+      (isCallExpression(node) &&
+        (node.expression.kind === SyntaxKind.ImportKeyword ||
+          (isIdentifier(node.expression) && node.expression.text === 'require')))
     ) {
-      brudd.push(node.getText(kildefil));
+      brudd.push(node.getText(kilden));
     }
-    ts.forEachChild(node, besoek);
+    node.forEachChild(besoek);
   }
-  besoek(kildefil);
+  besoek(kilden);
   return brudd;
 }
 
@@ -585,75 +650,51 @@ export interface Lesing {
   noekkel: string;
 }
 
-const OPSJONER = ts.parseJsonConfigFileContent(
-  ts.readConfigFile(join(KJERNE, 'tsconfig.json'), ts.sys.readFile).config,
-  ts.sys,
-  KJERNE
-).options;
+/** `import type` og `import type x`, ikke `import { type x }`. */
+const erTypeimport = (i: ImportClause | undefined) => i?.phaseModifier === SyntaxKind.TypeKeyword;
 
-/**
- * Et TypeScript-program over `filer`, med kildeteksten i `erstatt` der den er oppgitt.
- * En fil som ikke erstattes, hentes fra `forrige`, så programmet gjenbruker den i
- * stedet for å parse og binde kjernen og `lib` på nytt (#392). `forrige` må derfor
- * være bygd uten `erstatt`.
- */
-export function program(
-  filer: string[],
-  erstatt = new Map<string, string>(),
-  forrige?: ts.Program
-): ts.Program {
-  const vert = ts.createCompilerHost(OPSJONER, true);
-  const hent = vert.getSourceFile;
-  vert.getSourceFile = (fil, spraak, ...resten) => {
-    const kilde = erstatt.get(fil);
-    if (kilde !== undefined) return ts.createSourceFile(fil, kilde, spraak, true);
-    return forrige?.getSourceFile(fil) ?? hent(fil, spraak, ...resten);
-  };
-  return ts.createProgram(filer, OPSJONER, vert, forrige);
-}
+/** Navnet på et felt i et objekt; en spredning (`...x`) har ikke navn. */
+const navnet = (e: ObjectLiteralElementLike) => (isSpreadAssignment(e) ? undefined : e.name);
 
 const modulnavn = (fil: string) => relative(KJERNE, fil).split(sep).join('/');
 const iKjernen = (fil: string) => fil.startsWith(KJERNE + sep) && !fil.startsWith(TESTER + sep);
 
 /** `n` står i funksjonen `f`, også i en funksjon inne i den. */
-const iFunksjonen = (n: ts.Node | undefined, f: ts.Node): boolean =>
+const iFunksjonen = (n: Node | undefined, f: Node): boolean =>
   n !== undefined && (n === f || iFunksjonen(n.parent, f));
 
 /**
  * Modulen og de navngitte funksjonene `n` er eller står i, ytterst først, som
  * `format/leser.ts:standpunkterISvaret` eller `utledning/utled.ts:utled.plasser`.
  */
-function funksjon(n: ts.Node): string {
+function funksjon(n: Node): string {
   const navn: string[] = [];
-  for (let p: ts.Node | undefined = n; p; p = p.parent) {
-    if ((ts.isFunctionDeclaration(p) || ts.isMethodDeclaration(p)) && p.name)
+  for (let p: Node | undefined = n; p; p = p.parent) {
+    if ((isFunctionDeclaration(p) || isMethodDeclaration(p)) && p.name)
       navn.unshift(p.name.getText());
     else if (
-      ts.isVariableDeclaration(p) &&
-      ts.isIdentifier(p.name) &&
+      isVariableDeclaration(p) &&
+      isIdentifier(p.name) &&
       p.initializer &&
-      (ts.isArrowFunction(p.initializer) || ts.isFunctionExpression(p.initializer))
+      (isArrowFunction(p.initializer) || isFunctionExpression(p.initializer))
     )
       navn.unshift(p.name.text);
   }
   return `${modulnavn(n.getSourceFile().fileName)}:${navn.join('.') || '?'}`;
 }
 
-const toppnivaa = (d: ts.Node) =>
-  (ts.isFunctionDeclaration(d) || ts.isClassDeclaration(d) ? d.parent : d.parent?.parent?.parent)
-    ?.kind === ts.SyntaxKind.SourceFile;
+const toppnivaa = (d: Node) =>
+  (isFunctionDeclaration(d) || isClassDeclaration(d) ? d.parent : d.parent?.parent?.parent)
+    ?.kind === SyntaxKind.SourceFile;
 
 /** Navnene på typene og konstantene som er deklarert på toppnivå i modulen. */
-function toppnivaanavn(sf: ts.SourceFile): string[] {
+function toppnivaanavn(sf: SourceFile): string[] {
   return sf.statements.flatMap((s) => {
-    if (
-      (ts.isInterfaceDeclaration(s) || ts.isTypeAliasDeclaration(s) || ts.isClassDeclaration(s)) &&
-      s.name
-    )
+    if ((isInterfaceDeclaration(s) || isTypeAliasDeclaration(s) || isClassDeclaration(s)) && s.name)
       return [s.name.text];
-    if (ts.isVariableStatement(s))
+    if (isVariableStatement(s))
       return s.declarationList.declarations.flatMap((d) =>
-        ts.isIdentifier(d.name) ? [d.name.text] : []
+        isIdentifier(d.name) ? [d.name.text] : []
       );
     return [];
   });
@@ -664,10 +705,11 @@ function toppnivaanavn(sf: ts.SourceFile): string[] {
  * `typer.ts` slås de opp med modulen foran navnet, som `regler/forhold.ts:Standpunkt`, så to
  * med samme navn ikke deler radene i `LESBART` (#1711, #1713). Navnet i `typer.ts` beholdes.
  */
-function kolliderendeNavn(p: ts.Program): Set<string> {
+function kolliderendeNavn({ program }: Prosjekt): Set<string> {
   const moduler = new Map<string, Set<string>>();
-  for (const sf of p.getSourceFiles()) {
-    if (!iKjernen(sf.fileName)) continue;
+  for (const navn of program.getSourceFileNames()) {
+    const sf = iKjernen(navn) ? program.getSourceFile(navn) : undefined;
+    if (!sf) continue;
     for (const navn of toppnivaanavn(sf))
       moduler.set(navn, (moduler.get(navn) ?? new Set()).add(sf.fileName));
   }
@@ -675,7 +717,7 @@ function kolliderendeNavn(p: ts.Program): Set<string> {
 }
 
 /** Navnet på typen eller konstanten `n`, med modulen foran når navnet kolliderer. */
-function kvalifisert(n: ts.Node, navn: string, kolliderende: Set<string>): string {
+function kvalifisert(n: Node, navn: string, kolliderende: Set<string>): string {
   const modul = modulnavn(n.getSourceFile().fileName);
   return kolliderende.has(navn) && modul !== 'typer.ts' ? `${modul}:${navn}` : navn;
 }
@@ -687,43 +729,42 @@ function kvalifisert(n: ts.Node, navn: string, kolliderende: Set<string>): strin
  * er et felt i et objekt som bygges i funksjonen det leses i. En type eller konstant utenfor
  * `typer.ts` med samme navn som en i en annen modul får modulen foran navnet (`kolliderende`).
  */
-function eier(d: ts.Declaration, lesested: ts.Node, kolliderende: Set<string>): string | null {
+function eier(d: Declaration, lesested: Node, kolliderende: Set<string>): string | null {
   if (
-    (ts.isFunctionDeclaration(d) || ts.isVariableDeclaration(d) || ts.isClassDeclaration(d)) &&
+    (isFunctionDeclaration(d) || isVariableDeclaration(d) || isClassDeclaration(d)) &&
     toppnivaa(d)
   )
     return modulnavn(d.getSourceFile().fileName);
   const sti: string[] = [];
   let bygget = false;
-  for (let n: ts.Node | undefined = d.parent; n; n = n.parent) {
-    if (ts.isPropertySignature(n) || ts.isPropertyAssignment(n))
-      sti.unshift(ts.isIdentifier(n.name) || ts.isStringLiteral(n.name) ? n.name.text : '?');
-    else if (ts.isObjectLiteralExpression(n)) bygget = true;
-    else if (
-      ts.isInterfaceDeclaration(n) ||
-      ts.isTypeAliasDeclaration(n) ||
-      ts.isClassDeclaration(n)
-    ) {
+  for (let n: Node | undefined = d.parent; n; n = n.parent) {
+    if (erEgenskapssignatur(n) || isPropertyAssignment(n))
+      sti.unshift(isIdentifier(n.name) || isStringLiteral(n.name) ? n.name.text : '?');
+    else if (isObjectLiteralExpression(n)) bygget = true;
+    else if (isInterfaceDeclaration(n) || isTypeAliasDeclaration(n) || isClassDeclaration(n)) {
       return [kvalifisert(n, n.name?.text ?? '?', kolliderende), ...sti].join('.');
-    } else if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && toppnivaa(n))
+    } else if (isVariableDeclaration(n) && isIdentifier(n.name) && toppnivaa(n))
       return [kvalifisert(n, n.name.text, kolliderende), ...sti].join('.');
-    else if (ts.isFunctionLike(n))
+    else if (isFunctionLike(n))
       return bygget && iFunksjonen(lesested, n) ? null : [funksjon(n), ...sti].join('.');
   }
   return '?';
 }
 
-const utenType = (t: ts.Type) => (t.flags & (ts.TypeFlags.Unknown | ts.TypeFlags.Any)) !== 0;
+const utenType = (t: Type) => (t.flags & (TypeFlags.Unknown | TypeFlags.Any)) !== 0;
 
 /** Lesingene i `moduler`, med nøkkelen hver slås opp med i `LESBART`. */
-export function lesinger(p: ts.Program, moduler: string[]): Lesing[] {
-  const tc = p.getTypeChecker();
+export function lesinger(p: Prosjekt, moduler: string[]): Lesing[] {
+  const tc = p.checker;
+  /** Deklarasjonene til `s`, som noder i programmet. */
+  const deklarasjonene = (s: Symbolet | undefined): Declaration[] =>
+    s?.declarations.flatMap((h) => h.resolve(p.prosjekt) ?? []) ?? [];
   const kolliderende = kolliderendeNavn(p);
   const ut: Lesing[] = [];
   for (const fil of moduler) {
-    const sf = p.getSourceFile(fil);
+    const sf = p.program.getSourceFile(fil);
     if (!sf) throw new Error(`${fil} er ikke i programmet`);
-    const legg = (n: ts.Node, noekkel: string | null) => {
+    const legg = (n: Node, noekkel: string | null) => {
       if (noekkel !== null)
         ut.push({
           modul: modulnavn(fil),
@@ -733,48 +774,51 @@ export function lesinger(p: ts.Program, moduler: string[]): Lesing[] {
         });
     };
     /** `e` er en konstant med et objekt som bygges i en funksjon `lesested` står i. */
-    const lokaltObjekt = (e: ts.Expression, lesested: ts.Node): boolean => {
-      const d = ts.isIdentifier(e) ? tc.getSymbolAtLocation(e)?.valueDeclaration : undefined;
-      if (!d || !ts.isVariableDeclaration(d) || !d.initializer) return false;
-      if (!ts.isObjectLiteralExpression(d.initializer)) return false;
-      for (let f: ts.Node | undefined = d.parent; f; f = f.parent)
-        if (ts.isFunctionLike(f)) return iFunksjonen(lesested, f);
+    const lokaltObjekt = (e: Expression, lesested: Node): boolean => {
+      const d = isIdentifier(e)
+        ? tc.getSymbolAtLocation(e)?.valueDeclaration?.resolve(p.prosjekt)
+        : undefined;
+      if (!d || !isVariableDeclaration(d) || !d.initializer) return false;
+      if (!isObjectLiteralExpression(d.initializer)) return false;
+      for (let f: Node | undefined = d.parent; f; f = f.parent)
+        if (isFunctionLike(f)) return iFunksjonen(lesested, f);
       return false;
     };
     /** Eieren til en verdi uten type: feltet den er lest fra, eller funksjonen og navnet. */
-    const opphav = (e: ts.Expression): string => {
+    const opphav = (e: Expression): string => {
       for (;;) {
         if (
-          ts.isParenthesizedExpression(e) ||
-          ts.isAsExpression(e) ||
-          ts.isNonNullExpression(e) ||
-          ts.isSatisfiesExpression(e)
+          isParenthesizedExpression(e) ||
+          isAsExpression(e) ||
+          isNonNullExpression(e) ||
+          isSatisfiesExpression(e)
         )
           e = e.expression;
         else if (
-          ts.isBinaryExpression(e) &&
-          (e.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
-            e.operatorToken.kind === ts.SyntaxKind.BarBarToken)
+          isBinaryExpression(e) &&
+          (e.operatorToken.kind === SyntaxKind.QuestionQuestionToken ||
+            e.operatorToken.kind === SyntaxKind.BarBarToken)
         )
           e = e.left;
         else break;
       }
-      if (ts.isPropertyAccessExpression(e))
+      if (isPropertyAccessExpression(e))
         return felt(e, e.name.text, tc.getSymbolAtLocation(e.name), e.expression) ?? '?';
-      if (ts.isElementAccessExpression(e)) return elementer(e)[0] ?? '?';
-      if (ts.isIdentifier(e)) {
+      if (isElementAccessExpression(e)) return elementer(e)[0] ?? '?';
+      if (isIdentifier(e)) {
         const s = tc.getSymbolAtLocation(e);
-        const d = (s && s.flags & ts.SymbolFlags.Alias ? tc.getAliasedSymbol(s) : s)
-          ?.valueDeclaration;
+        const d = (
+          s && s.flags & SymbolFlags.Alias ? tc.getAliasedSymbol(s) : s
+        )?.valueDeclaration?.resolve(p.prosjekt);
         if (
           d &&
-          ts.isVariableDeclaration(d) &&
+          isVariableDeclaration(d) &&
           d.initializer &&
-          !ts.isObjectLiteralExpression(d.initializer) &&
-          !ts.isCallExpression(d.initializer)
+          !isObjectLiteralExpression(d.initializer) &&
+          !isCallExpression(d.initializer)
         )
           return opphav(d.initializer);
-        if (d && ts.isVariableDeclaration(d) && toppnivaa(d))
+        if (d && isVariableDeclaration(d) && toppnivaa(d))
           return `${modulnavn(d.getSourceFile().fileName)}.${e.text}`;
         if (d) return `${funksjon(d)}(${e.text})`;
       }
@@ -786,12 +830,12 @@ export function lesinger(p: ts.Program, moduler: string[]): Lesing[] {
      * verdien leses fra.
      */
     const felt = (
-      n: ts.Node,
+      n: Node,
       navn: string,
-      symbol: ts.Symbol | undefined,
-      kilde: ts.Expression | null
+      symbol: Symbolet | undefined,
+      kilde: Expression | null
     ): string | null => {
-      const deklarasjoner = symbol?.declarations ?? [];
+      const deklarasjoner = deklarasjonene(symbol);
       const d = deklarasjoner.find((x) => iKjernen(x.getSourceFile().fileName));
       if (d) {
         const e = eier(d, n, kolliderende);
@@ -803,48 +847,50 @@ export function lesinger(p: ts.Program, moduler: string[]): Lesing[] {
       // Bare et oppslag med navn i et objekt er en lesing av et felt, ikke et
       // element i en liste eller et tegn i en streng.
       const t = kilde && tc.getNonNullableType(tc.getTypeAtLocation(kilde));
-      if (t && !utenType(t) && !tc.getIndexInfoOfType(t, ts.IndexKind.String)) return null;
+      if (t && !utenType(t) && !tc.getIndexInfoOfType(t, IndexKind.String)) return null;
       if (kilde && lokaltObjekt(kilde, n)) return null;
       return `${kilde ? opphav(kilde) : `${funksjon(n)}(?)`}.${navn}`;
     };
     /** Nøklene til `a[k]`: navnet når nøkkelen er en streng eller en union av strenger, ellers `*`. */
-    const elementer = (n: ts.ElementAccessExpression): (string | null)[] => {
+    const elementer = (n: ElementAccessExpression): (string | null)[] => {
       const t = tc.getTypeAtLocation(n.argumentExpression);
-      const navn = (t.isUnion() ? t.types : [t]).map((x) => (x.isStringLiteral() ? x.value : null));
+      const navn = (t.isUnionType() ? t.getTypes() : [t]).map((x) =>
+        x.isStringLiteralType() ? (x as StringLiteralType).value : null
+      );
       return (navn.every((x) => x !== null) ? navn : ['*']).map((x) =>
         felt(n, x, tc.getTypeAtLocation(n.expression).getProperty(x), n.expression)
       );
     };
     /** Feltene `mønster` leser fra `kilde`, i `const { a } = kilde` og `({ a } = kilde)`. */
     const destrukturering = (
-      moenster: ts.ObjectBindingPattern | ts.ObjectLiteralExpression,
-      kilde: ts.Expression | null
+      moenster: ObjectBindingPattern | ObjectLiteralExpression,
+      kilde: Expression | null
     ) => {
       const type = kilde ? tc.getTypeAtLocation(kilde) : tc.getTypeAtLocation(moenster);
-      const elementer = ts.isObjectBindingPattern(moenster)
+      const elementer = isObjectBindingPattern(moenster)
         ? moenster.elements.map((e) => [e, e.propertyName ?? e.name] as const)
-        : moenster.properties.map((e) => [e, e.name] as const);
+        : moenster.properties.map((e) => [e, navnet(e)] as const);
       for (const [e, navnenode] of elementer) {
-        if (!navnenode || !(ts.isIdentifier(navnenode) || ts.isStringLiteral(navnenode))) continue;
+        if (!navnenode || !(isIdentifier(navnenode) || isStringLiteral(navnenode))) continue;
         const navn = navnenode.text;
         legg(e, felt(e, navn, type.getProperty(navn), kilde));
       }
     };
-    const skrives = (n: ts.Node) =>
-      ts.isBinaryExpression(n.parent) &&
+    const skrives = (n: Node) =>
+      isBinaryExpression(n.parent) &&
       n.parent.left === n &&
-      n.parent.operatorToken.kind === ts.SyntaxKind.EqualsToken;
+      n.parent.operatorToken.kind === SyntaxKind.EqualsToken;
     /** `n` er et mønster inne i et annet mønster i en tilordning, eller i `for (… of …)`. */
-    const indreMoenster = (n: ts.Node): boolean => {
+    const indreMoenster = (n: Node): boolean => {
       let c = n;
       for (;;) {
         const p = c.parent;
-        if (ts.isPropertyAssignment(p) && p.initializer === c) c = p.parent;
+        if (isPropertyAssignment(p) && p.initializer === c) c = p.parent;
         else if (
-          ts.isArrayLiteralExpression(p) ||
-          ts.isSpreadElement(p) ||
-          ts.isSpreadAssignment(p) ||
-          ts.isParenthesizedExpression(p)
+          isArrayLiteralExpression(p) ||
+          isSpreadElement(p) ||
+          isSpreadAssignment(p) ||
+          isParenthesizedExpression(p)
         )
           c = p;
         else break;
@@ -852,7 +898,7 @@ export function lesinger(p: ts.Program, moduler: string[]): Lesing[] {
       const l = c.parent;
       return (
         (c !== n && skrives(c)) ||
-        ((ts.isForOfStatement(l) || ts.isForInStatement(l)) && l.initializer === c)
+        ((isForOfStatement(l) || isForInStatement(l)) && l.initializer === c)
       );
     };
     /**
@@ -860,55 +906,59 @@ export function lesinger(p: ts.Program, moduler: string[]): Lesing[] {
      * `n` ikke er en slik bruk. Importen selv, en typeimport og en kortform i et
      * objekt (`{ x }`) skilles ut.
      */
-    const importertVerdi = (n: ts.Identifier): string | null => {
+    const importertVerdi = (n: Identifier): string | null => {
       const p = n.parent;
-      if (ts.isImportSpecifier(p) || ts.isImportClause(p) || ts.isNamespaceImport(p)) return null;
+      if (isImportSpecifier(p) || isImportClause(p) || isNamespaceImport(p)) return null;
       // En lokal videreeksport (`export { x }`) er en bruk av importen.
       const lokalEksport =
-        ts.isExportSpecifier(p) &&
-        !p.parent.parent.moduleSpecifier &&
+        isExportSpecifier(p) &&
+        !(p.parent.parent as ExportDeclaration).moduleSpecifier &&
         (p.propertyName ?? p.name) === n;
-      if (ts.isExportSpecifier(p) && !lokalEksport) return null;
-      const s = ts.isShorthandPropertyAssignment(p)
+      if (isExportSpecifier(p) && !lokalEksport) return null;
+      const s = isShorthandPropertyAssignment(p)
         ? tc.getShorthandAssignmentValueSymbol(p)
         : lokalEksport
           ? tc.getExportSpecifierLocalTargetSymbol(p)
           : tc.getSymbolAtLocation(n);
-      if (!s || !(s.flags & ts.SymbolFlags.Alias)) return null;
-      const imp = s.declarations?.[0];
+      if (!s || !(s.flags & SymbolFlags.Alias)) return null;
+      const imp = deklarasjonene(s)[0];
       if (!imp) return null;
       let navn: string;
-      if (ts.isImportSpecifier(imp) && !imp.isTypeOnly && !imp.parent.parent.isTypeOnly)
+      if (
+        isImportSpecifier(imp) &&
+        !imp.isTypeOnly &&
+        !erTypeimport(imp.parent.parent as ImportClause)
+      )
         navn = (imp.propertyName ?? imp.name).getText();
-      else if (ts.isImportClause(imp) && !imp.isTypeOnly) navn = 'default';
+      else if (isImportClause(imp) && !erTypeimport(imp)) navn = 'default';
       else return null;
-      const d = tc.getAliasedSymbol(s).declarations?.[0];
+      const d = deklarasjonene(tc.getAliasedSymbol(s))[0];
       if (!d || !iKjernen(d.getSourceFile().fileName)) return null;
       return `${modulnavn(d.getSourceFile().fileName)}.${navn}`;
     };
-    const besoek = (n: ts.Node) => {
-      if (ts.isPropertyAccessExpression(n) && !skrives(n))
+    const besoek = (n: Node) => {
+      if (isPropertyAccessExpression(n) && !skrives(n))
         legg(n, felt(n, n.name.text, tc.getSymbolAtLocation(n.name), n.expression));
-      else if (ts.isElementAccessExpression(n) && !skrives(n))
+      else if (isElementAccessExpression(n) && !skrives(n))
         for (const k of elementer(n)) legg(n, k);
-      else if (ts.isObjectBindingPattern(n))
+      else if (isObjectBindingPattern(n))
         destrukturering(
           n,
-          ts.isVariableDeclaration(n.parent) && n.parent.initializer ? n.parent.initializer : null
+          isVariableDeclaration(n.parent) && n.parent.initializer ? n.parent.initializer : null
         );
-      else if (ts.isObjectLiteralExpression(n) && skrives(n))
-        destrukturering(n, (n.parent as ts.BinaryExpression).right);
+      else if (isObjectLiteralExpression(n) && skrives(n))
+        destrukturering(n, (n.parent as BinaryExpression).right);
       // Typen til et indre mønster i en tilordning løses ikke, så hvert felt
       // får en eier uten oppføring i LESBART.
-      else if (ts.isObjectLiteralExpression(n) && indreMoenster(n))
-        for (const e of n.properties) legg(e, `${funksjon(e)}(?).${e.name?.getText() ?? '?'}`);
-      else if (ts.isIdentifier(n)) {
+      else if (isObjectLiteralExpression(n) && indreMoenster(n))
+        for (const e of n.properties) legg(e, `${funksjon(e)}(?).${navnet(e)?.getText() ?? '?'}`);
+      else if (isIdentifier(n)) {
         // En importert verdi registreres der den brukes, så den kan avgrenses til
         // funksjonen som bruker den (#344), ikke bare til modulen med importen.
         const noekkel = importertVerdi(n);
         if (noekkel !== null) legg(n, noekkel);
       }
-      ts.forEachChild(n, besoek);
+      n.forEachChild(besoek);
     };
     besoek(sf);
   }
@@ -939,8 +989,7 @@ export function ikkeTillatt(l: Lesing[]): Lesing[] {
 }
 
 const vis = (l: Lesing[]) => l.map((x) => `${x.modul}:${x.linje} ${x.noekkel}`);
-const kjernefiler = filer.filter((f) => !f.startsWith(TESTER + sep));
-const kjerneprogram = program(kjernefiler);
+const kjerneprogram = prosjekt(join(KJERNE, 'tsconfig.json'));
 const alleLesinger = lesinger(kjerneprogram, regler);
 
 describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
@@ -1040,8 +1089,7 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
     const erstatt = new Map<string, string>();
     for (const [fil, kode] of tillegg)
       erstatt.set(fil, `${erstatt.get(fil) ?? readFileSync(fil, 'utf8')}\n${kode}\n`);
-    const p = program(kjernefiler, erstatt, kjerneprogram);
-    return vis(ikkeTillatt(lesinger(p, [modul])));
+    return medEndringer(kjerneprogram, erstatt, (p) => vis(ikkeTillatt(lesinger(p, [modul]))));
   };
   const ferdig: Tillegg = [utledningstyper, 'export interface Utledning {\n  ferdig: boolean;\n}'];
   const regel = (kode: string): Tillegg => [

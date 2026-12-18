@@ -406,6 +406,11 @@ UTLED = (
             "kjerne/regler/frist.ts", UTLED, UTLED.replace("'avslått'", "'godkjent'"), 1, id="en endret streng i regelsettet",
         ),
         pytest.param("kjerne/utled.ts", UTLED + "const = ;\n// a\n", UTLED + "const = ;\n// b\n", 1, id="en fil som ikke kan parses"),
+        pytest.param(
+            "kjerne/utled.ts", UTLED + "export function f(s: string) {\n  return s;\n}\n",
+            UTLED + "export function f(s: string) {\n  return\n  s;\n}\n", 1,
+            id="et linjeskift som gir en annen setning (#2969)",
+        ),
     ],
 )
 def test_en_endring_bare_i_kommentarene_krever_ingen_ny_versjon(kjerne, sti_, for_, etter, ventet):

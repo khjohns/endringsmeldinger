@@ -30,7 +30,12 @@ ruff check verktoy/tester/           # porten, skal være 0
 ```
 
 `svelte-check` ser ikke `kjerne/`, `sprakprove/` og `server/`, så de har hver sin
-`tsc -p`-kommando. Med `KOE_SQLSERVER_TILKOBLING` kjører `npm test` også testene mot
+`tsc -p`-kommando. `npx tsc` og `svelte-check --tsgo` er TypeScript 7.1 fra `@typescript/native`;
+pakken `typescript` er `@typescript/typescript6`, TypeScript 6 med kommandoen `tsc6`, som
+typescript-eslint krever (#2969). Vaktene bruker
+API-et i 7.1 gjennom `kjerne/tester/kompilator.ts`, ikke `import ts from 'typescript'`. Etter
+`npm install` må `npx svelte-kit sync` lage `$app/tsconfig` på nytt; ellers feiler `tsc -p` for
+`sprakprove/skrivesti`. Med `KOE_SQLSERVER_TILKOBLING` kjører `npm test` også testene mot
 SQL Server i `server/` og kjernens lagringstester i `sprakprove/kjernelagring/`.
 
 **Formatering.** `npm run lint` håndhever prettier for omfanget i `.prettierignore` og

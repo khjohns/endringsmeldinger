@@ -71,7 +71,8 @@ import {
 import { createRequire } from 'node:module';
 import { availableParallelism, constants, tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
-import ts from 'typescript';
+import { flattenDiagnosticMessage } from '@typescript/native/sync';
+import { medEndringer, prosjektForFil, type Prosjekt } from './kompilator.ts';
 import { treffer } from './maltreff.ts';
 import {
   kontrollfeil,
@@ -11408,57 +11409,22 @@ const NAVNEFEIL = new Set([2304, 2552]);
 /**
  * #1360: feilene med kode 2304 og 2552 hver mutasjon gir i fila si, utover dem fila har fra
  * før. Et navn som ikke er i omfang, gir `ReferenceError` og ikke feilen mutasjonen skal
- * innføre. Fila leses av én språktjeneste per fil, med den muterte teksten i minnet.
+ * innføre. Fila leses i programmet den hører til, med den muterte teksten i minnet.
  */
 function navnefeil(muterte: { m: Mutasjon; tekst: string }[]): Map<string, string[]> {
   const feil = new Map<string, string[]>();
-  // Tjenestene deler de umuterte filene, så hver fil og hver typedefinisjon leses én gang.
-  const register = ts.createDocumentRegistry();
   for (const fil of new Set(muterte.map(({ m }) => m.fil))) {
     if (fil.endsWith('.svelte')) continue;
     const sti = join(ROT, fil);
-    const konfig = ts.findConfigFile(dirname(sti), ts.sys.fileExists);
-    const valg = konfig
-      ? ts.getParsedCommandLineOfConfigFile(
-          konfig,
-          {},
-          {
-            ...ts.sys,
-            onUnRecoverableConfigFileDiagnostic: () => {},
-          }
-        )?.options
-      : undefined;
-    let tekst = readFileSync(sti, 'utf8');
-    let versjon = 0;
-    const tjeneste = ts.createLanguageService(
-      {
-        getCompilationSettings: () => valg ?? {},
-        getScriptFileNames: () => [sti],
-        getScriptVersion: (f) => (f === sti ? String(versjon) : '0'),
-        getScriptSnapshot: (f) => {
-          const t = f === sti ? tekst : ts.sys.readFile(f);
-          return t === undefined ? undefined : ts.ScriptSnapshot.fromString(t);
-        },
-        getCurrentDirectory: () => ROT,
-        getDefaultLibFileName: ts.getDefaultLibFilePath,
-        fileExists: ts.sys.fileExists,
-        readFile: ts.sys.readFile,
-        readDirectory: ts.sys.readDirectory,
-        directoryExists: ts.sys.directoryExists,
-        getDirectories: ts.sys.getDirectories,
-      },
-      register
-    );
-    const navn = () =>
-      tjeneste
+    const navn = ({ program }: Prosjekt) =>
+      program
         .getSemanticDiagnostics(sti)
         .filter((d) => NAVNEFEIL.has(d.code))
-        .map((d) => ts.flattenDiagnosticMessageText(d.messageText, ' '));
-    const forhold = navn();
-    for (const { m, tekst: mutert } of muterte.filter((u) => u.m.fil === fil)) {
-      tekst = mutert;
-      versjon++;
-      const nye = navn();
+        .map((d) => flattenDiagnosticMessage(d, ' '));
+    const umutert = prosjektForFil(sti);
+    const forhold = navn(umutert);
+    for (const { m, tekst } of muterte.filter((u) => u.m.fil === fil)) {
+      const nye = medEndringer(umutert, new Map([[sti, tekst]]), navn);
       for (const n of forhold) {
         const i = nye.indexOf(n);
         if (i >= 0) nye.splice(i, 1);

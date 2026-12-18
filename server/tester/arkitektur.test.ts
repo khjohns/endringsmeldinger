@@ -55,8 +55,53 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+import {
+  getNameOfDeclaration,
+  isBinaryExpression,
+  isBindingElement,
+  isCallExpression,
+  isClassDeclaration,
+  isComputedPropertyName,
+  isConstructorDeclaration,
+  isElementAccessExpression,
+  isForInStatement,
+  isForOfStatement,
+  isFunctionDeclaration,
+  isIdentifier,
+  isImportClause,
+  isImportSpecifier,
+  isInterfaceDeclaration,
+  isNewExpression,
+  isNumericLiteral,
+  isObjectBindingPattern,
+  isObjectLiteralExpression,
+  isPropertyAccessExpression,
+  isPropertyAssignment,
+  isShorthandPropertyAssignment,
+  isSourceFile,
+  isStringLiteral,
+  SyntaxKind,
+  type Declaration,
+  type Expression,
+  type Node,
+  type ObjectLiteralExpression,
+  type PropertyName,
+} from '@typescript/native/ast';
+import {
+  SymbolFlags,
+  type LiteralType,
+  type Symbol as Symbolet,
+  type Type,
+} from '@typescript/native/sync';
 import { describe, expect, it } from 'vitest';
+import {
+  erStrenglitteral,
+  importstier,
+  kildefil,
+  medEndringer,
+  prosjekt,
+  type Prosjekt,
+} from '../../kjerne/tester/kompilator.ts';
 
 const SERVER = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROT = resolve(SERVER, '..');
@@ -65,7 +110,7 @@ const KJERNE = join(ROT, 'kjerne');
 const KONTROLL = join(ROT, 'src', 'lib', 'kontroll');
 const TESTER = join(SERVER, 'tester');
 const PAKKER = new Set<string>();
-const TESTPAKKER = new Set(['vitest', 'typescript']);
+const TESTPAKKER = new Set(['vitest', '@typescript/native/ast', '@typescript/native/sync']);
 const PDF = new Set(['pdf-lib', '@pdf-lib/fontkit']);
 /** JWKS og JWT for innloggingen med Entra ID, bare i `entra.ts` og testen av den (#831). */
 const OIDC = new Set(['jose']);
@@ -87,7 +132,7 @@ function datalaget(fil: string): boolean {
 /** Importene i `kilde` som ikke er tillatt for `fil`. */
 export function forbudteImporter(fil: string, kilde: string): string[] {
   const test = fil.startsWith(TESTER + sep);
-  return ts.preProcessFile(kilde, true, true).importedFiles.flatMap(({ fileName: i }) => {
+  return importstier(kilde).flatMap((i) => {
     if (!i.startsWith('.'))
       return i.startsWith('node:') ||
         PAKKER.has(i) ||
@@ -117,23 +162,19 @@ const FORESPOERSELSNAVN = new Set(['request', 'Request']);
 
 /** Stedene i `kilde` som bruker `request` eller `Request` som verdi (#542). */
 export function forespoersler(kilde: string): string[] {
-  const fil = ts.createSourceFile('kilde.ts', kilde, ts.ScriptTarget.Latest, true);
+  const fil = kildefil('kilde.ts', kilde);
   const funn: string[] = [];
-  const besok = (node: ts.Node) => {
-    const navn = ts.isPropertyAccessExpression(node)
+  const besok = (node: Node) => {
+    const navn = isPropertyAccessExpression(node)
       ? node.name
-      : ts.isBindingElement(node)
+      : isBindingElement(node)
         ? (node.propertyName ?? node.name)
-        : ts.isElementAccessExpression(node)
+        : isElementAccessExpression(node)
           ? node.argumentExpression
           : undefined;
-    if (
-      navn &&
-      (ts.isIdentifier(navn) || ts.isStringLiteralLike(navn)) &&
-      FORESPOERSELSNAVN.has(navn.text)
-    )
+    if (navn && (isIdentifier(navn) || erStrenglitteral(navn)) && FORESPOERSELSNAVN.has(navn.text))
       funn.push(node.getText(fil));
-    ts.forEachChild(node, besok);
+    node.forEachChild(besok);
   };
   besok(fil);
   return funn;
@@ -162,8 +203,7 @@ const MSSQL_METODER = new Set([
   'begin',
 ]);
 
-let kompilatorvalg: ts.CompilerOptions | undefined;
-const kildefiler = new Map<string, ts.SourceFile | undefined>();
+let serveren: Prosjekt | undefined;
 
 /**
  * Stedene i filene i `sjekk` som lager en pool, en transaksjon, en forberedt
@@ -175,122 +215,110 @@ const kildefiler = new Map<string, ts.SourceFile | undefined>();
  * `kilder` erstatter teksten i filene det gjelder.
  */
 export function mssqlKall(sjekk: string[], kilder = new Map<string, string>()): string[] {
-  const valg = (kompilatorvalg ??= ts.parseJsonConfigFileContent(
-    ts.readConfigFile(join(SERVER, 'tsconfig.json'), ts.sys.readFile).config,
-    ts.sys,
-    SERVER
-  ).options);
-  const vert = ts.createCompilerHost(valg);
-  const les = vert.getSourceFile.bind(vert);
-  // Typedeklarasjonene i `node_modules` leses én gang per testfil, ikke én gang per
-  // program (#1714). Filene i repoet leses på nytt hver gang.
-  vert.getSourceFile = (navn, spraakversjon, ...resten) => {
-    if (kilder.has(navn))
-      return ts.createSourceFile(navn, kilder.get(navn)!, ts.ScriptTarget.Latest, true);
-    if (!navn.includes('/node_modules/')) return les(navn, spraakversjon, ...resten);
-    const { languageVersion, impliedNodeFormat } =
-      typeof spraakversjon === 'object'
-        ? spraakversjon
-        : { languageVersion: spraakversjon, impliedNodeFormat: undefined };
-    const noekkel = `${navn}\0${languageVersion}\0${impliedNodeFormat}`;
-    if (!kildefiler.has(noekkel)) kildefiler.set(noekkel, les(navn, spraakversjon, ...resten));
-    return kildefiler.get(noekkel);
-  };
-  const program = ts.createProgram(sjekk, valg, vert);
-  const kontroll = program.getTypeChecker();
-  const iMssql = (d: ts.Node) => d.getSourceFile().fileName.includes('/mssql/');
-  const klassen = (d: ts.Node) =>
-    (ts.isClassDeclaration(d.parent) || ts.isInterfaceDeclaration(d.parent)) && d.parent.name
+  serveren ??= prosjekt(join(SERVER, 'tsconfig.json'));
+  return medEndringer(serveren, kilder, (p) => mssqlKallI(p, sjekk));
+}
+
+function mssqlKallI(
+  { prosjekt: prosjektet, program, checker: kontroll }: Prosjekt,
+  sjekk: string[]
+) {
+  const iMssql = (d: Node) => d.getSourceFile().fileName.includes('/mssql/');
+  const klassen = (d: Node) =>
+    (isClassDeclaration(d.parent) || isInterfaceDeclaration(d.parent)) && d.parent.name
       ? d.parent.name.text
       : undefined;
-  const forbudt = (d: ts.Declaration) => {
+  const forbudt = (d: Declaration) => {
     if (!iMssql(d)) return false;
-    if (ts.isFunctionDeclaration(d))
-      return !!d.name && MSSQL_MODULFUNKSJONER.has(d.name.text) && ts.isSourceFile(d.parent);
-    if (ts.isConstructorDeclaration(d)) return MSSQL_TYPER.has(klassen(d) ?? '');
-    const navn = ts.getNameOfDeclaration(d);
+    if (isFunctionDeclaration(d))
+      return !!d.name && MSSQL_MODULFUNKSJONER.has(d.name.text) && isSourceFile(d.parent);
+    if (isConstructorDeclaration(d)) return MSSQL_TYPER.has(klassen(d) ?? '');
+    const navn = getNameOfDeclaration(d);
     return (
       !!navn &&
-      ts.isIdentifier(navn) &&
+      isIdentifier(navn) &&
       MSSQL_METODER.has(navn.text) &&
       MSSQL_MOTTAKERE.has(klassen(d) ?? '')
     );
   };
   // Et alias er en import eller en eksport. Et medlem i et snitt eller en union har
   // deklarasjonene fra hver del.
-  const deklarasjoner = (symbol: ts.Symbol | undefined): ts.Declaration[] => {
+  const deklarasjoner = (symbol: Symbolet | undefined): Declaration[] => {
     if (!symbol) return [];
-    const ekte = symbol.flags & ts.SymbolFlags.Alias ? kontroll.getAliasedSymbol(symbol) : symbol;
-    return ekte.declarations ?? [];
+    const ekte = symbol.flags & SymbolFlags.Alias ? kontroll.getAliasedSymbol(symbol) : symbol;
+    return ekte.declarations.flatMap((h) => h.resolve(prosjektet) ?? []);
   };
   // Et navn i et mønster er navnet. En nøkkel i hakeparentes eller i en beregnet
   // egenskap gir navnene i den bokstavelige typen sin, også fra en konstant eller en
   // union av strenger.
-  const navnene = (noekkel: ts.PropertyName | ts.Expression): string[] => {
+  const navnene = (noekkel: PropertyName | Expression): string[] => {
     if (
-      (ts.isIdentifier(noekkel) || ts.isStringLiteral(noekkel) || ts.isNumericLiteral(noekkel)) &&
-      !ts.isElementAccessExpression(noekkel.parent)
+      (isIdentifier(noekkel) || isStringLiteral(noekkel) || isNumericLiteral(noekkel)) &&
+      !isElementAccessExpression(noekkel.parent)
     )
       return [noekkel.text];
-    const uttrykk = ts.isComputedPropertyName(noekkel) ? noekkel.expression : noekkel;
+    const uttrykk = isComputedPropertyName(noekkel) ? noekkel.expression : noekkel;
     const type = kontroll.getTypeAtLocation(uttrykk);
-    return (type.isUnion() ? type.types : [type]).flatMap((t) =>
-      t.isStringLiteral() || t.isNumberLiteral() ? [String(t.value)] : []
+    return (type.isUnionType() ? type.getTypes() : [type]).flatMap((t) =>
+      t.isStringLiteralType() || t.isNumberLiteralType() ? [String((t as LiteralType).value)] : []
     );
   };
   // Typen løses uten `undefined`, som `p?.['query']`.
-  const forbudtEgenskap = (type: ts.Type, noekkel: ts.PropertyName | ts.Expression) =>
+  const forbudtEgenskap = (type: Type, noekkel: PropertyName | Expression) =>
     navnene(noekkel).some((navn) =>
       deklarasjoner(kontroll.getPropertyOfType(kontroll.getNonNullableType(type), navn)).some(
-        (d) => !ts.isConstructorDeclaration(d) && forbudt(d)
+        (d) => !isConstructorDeclaration(d) && forbudt(d)
       )
     );
   // Et objekt som tilordnes til med destrukturering, også inne i et annet mønster.
-  const moenster = (o: ts.ObjectLiteralExpression): boolean => {
+  const moenster = (o: ObjectLiteralExpression): boolean => {
     const opp = o.parent;
-    if (ts.isBinaryExpression(opp))
-      return opp.left === o && opp.operatorToken.kind === ts.SyntaxKind.EqualsToken;
-    if (ts.isForOfStatement(opp) || ts.isForInStatement(opp)) return opp.initializer === o;
-    if (ts.isPropertyAssignment(opp) && ts.isObjectLiteralExpression(opp.parent))
+    if (isBinaryExpression(opp))
+      return opp.left === o && opp.operatorToken.kind === SyntaxKind.EqualsToken;
+    if (isForOfStatement(opp) || isForInStatement(opp)) return opp.initializer === o;
+    if (isPropertyAssignment(opp) && isObjectLiteralExpression(opp.parent))
       return opp.initializer === o && moenster(opp.parent);
     return false;
   };
   const funn: string[] = [];
   for (const navn of sjekk) {
-    const fil = program.getSourceFile(navn)!;
-    const meld = (node: ts.Node) => funn.push(`${relative(SERVER, navn)}: ${node.getText(fil)}`);
-    const besok = (node: ts.Node) => {
+    const fil = program.getSourceFile(navn);
+    if (!fil) throw new Error(`${relative(SERVER, navn)} er ikke i programmet for serveren`);
+    const meld = (node: Node) => funn.push(`${relative(SERVER, navn)}: ${node.getText(fil)}`);
+    const besok = (node: Node) => {
       if (
-        ts.isNewExpression(node) ||
-        (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.SuperKeyword)
+        isNewExpression(node) ||
+        (isCallExpression(node) && node.expression.kind === SyntaxKind.SuperKeyword)
       ) {
-        const d = kontroll.getResolvedSignature(node)?.getDeclaration();
-        if (d && ts.isConstructorDeclaration(d) && forbudt(d)) meld(node);
-      } else if (ts.isElementAccessExpression(node)) {
+        const d = kontroll.getResolvedSignature(node)?.declaration?.resolve(prosjektet);
+        if (d && isConstructorDeclaration(d) && forbudt(d)) meld(node);
+      } else if (isElementAccessExpression(node)) {
         if (forbudtEgenskap(kontroll.getTypeAtLocation(node.expression), node.argumentExpression))
           meld(node);
-      } else if (ts.isBindingElement(node) && ts.isObjectBindingPattern(node.parent)) {
-        const noekkel = node.propertyName ?? (ts.isIdentifier(node.name) ? node.name : undefined);
+      } else if (isBindingElement(node) && isObjectBindingPattern(node.parent)) {
+        const noekkel =
+          node.propertyName ?? (node.name && isIdentifier(node.name) ? node.name : undefined);
         if (noekkel && forbudtEgenskap(kontroll.getTypeAtLocation(node.parent), noekkel))
           meld(node);
       } else if (
-        (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) &&
-        ts.isObjectLiteralExpression(node.parent) &&
+        (isPropertyAssignment(node) || isShorthandPropertyAssignment(node)) &&
+        isObjectLiteralExpression(node.parent) &&
         moenster(node.parent)
       ) {
-        if (forbudtEgenskap(kontroll.getTypeOfAssignmentPattern(node.parent), node.name))
-          meld(node);
+        const type = kontroll.getTypeOfAssignmentPattern(node.parent);
+        if (!type) throw new Error(`Fant ikke typen til mønsteret ${node.parent.getText(fil)}`);
+        if (forbudtEgenskap(type, node.name)) meld(node);
       } else if (
-        ts.isIdentifier(node) &&
-        !ts.isImportSpecifier(node.parent) &&
-        !ts.isImportClause(node.parent) &&
-        !(ts.isBindingElement(node.parent) && node.parent.propertyName === node) &&
+        isIdentifier(node) &&
+        !isImportSpecifier(node.parent) &&
+        !isImportClause(node.parent) &&
+        !(isBindingElement(node.parent) && node.parent.propertyName === node) &&
         deklarasjoner(kontroll.getSymbolAtLocation(node)).some(
-          (d) => !ts.isConstructorDeclaration(d) && forbudt(d)
+          (d) => !isConstructorDeclaration(d) && forbudt(d)
         )
       )
-        meld(ts.isPropertyAccessExpression(node.parent) ? node.parent : node);
-      ts.forEachChild(node, besok);
+        meld(isPropertyAccessExpression(node.parent) ? node.parent : node);
+      node.forEachChild(besok);
     };
     besok(fil);
   }
@@ -304,12 +332,12 @@ const ALDERSNAVN = new Set(['medlemslistensAlder', 'ferskeMedlemmer']);
 
 /** Om `kilde` viser til alderen på medlemslisten, som navn eller som prosedyre. */
 export function viserTilAlderen(kilde: string): boolean {
-  const fil = ts.createSourceFile('kilde.ts', kilde, ts.ScriptTarget.Latest);
+  const fil = kildefil('kilde.ts', kilde);
   let funnet = false;
-  const besok = (node: ts.Node) => {
-    if (ts.isIdentifier(node) && ALDERSNAVN.has(node.text)) funnet = true;
-    if (ts.isStringLiteralLike(node) && node.text.includes('medlemsliste_alder')) funnet = true;
-    ts.forEachChild(node, besok);
+  const besok = (node: Node) => {
+    if (isIdentifier(node) && ALDERSNAVN.has(node.text)) funnet = true;
+    if (erStrenglitteral(node) && node.text.includes('medlemsliste_alder')) funnet = true;
+    node.forEachChild(besok);
   };
   besok(fil);
   return funnet;
@@ -322,35 +350,29 @@ const PG_MODUL = /^(pg|pg-pool|pg-native|postgres)(\/|$)/;
 
 /** Stedene i `kilde` som importerer en klient for PostgreSQL eller leser `KOE_TESTBASE_URL` (#932). */
 export function postgresql(kilde: string): string[] {
-  const funn = ts
-    .preProcessFile(kilde, true, true)
-    .importedFiles.map((f) => f.fileName)
-    .filter((i) => PG_MODUL.test(i));
-  const fil = ts.createSourceFile('kilde.ts', kilde, ts.ScriptTarget.Latest, true);
-  const besok = (node: ts.Node) => {
-    if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && node.text === TESTBASE_URL)
-      funn.push((ts.isElementAccessExpression(node.parent) ? node.parent : node).getText(fil));
-    ts.forEachChild(node, besok);
+  const funn = importstier(kilde).filter((i) => PG_MODUL.test(i));
+  const fil = kildefil('kilde.ts', kilde);
+  const besok = (node: Node) => {
+    if ((isIdentifier(node) || erStrenglitteral(node)) && node.text === TESTBASE_URL)
+      funn.push((isElementAccessExpression(node.parent) ? node.parent : node).getText(fil));
+    node.forEachChild(besok);
   };
   besok(fil);
   return funn;
 }
 
 function direkteKonsoll(kilde: string): string[] {
-  const funn: string[] = ts
-    .preProcessFile(kilde, true, true)
-    .importedFiles.map((i) => i.fileName)
-    .filter((i) => i === 'console' || i === 'node:console');
-  const fil = ts.createSourceFile('kilde.ts', kilde, ts.ScriptTarget.Latest, true);
-  const besok = (node: ts.Node) => {
-    if (ts.isIdentifier(node) && node.text === 'console') funn.push(node.getText(fil));
+  const funn: string[] = importstier(kilde).filter((i) => i === 'console' || i === 'node:console');
+  const fil = kildefil('kilde.ts', kilde);
+  const besok = (node: Node) => {
+    if (isIdentifier(node) && node.text === 'console') funn.push(node.getText(fil));
     if (
-      ts.isStringLiteralLike(node) &&
+      erStrenglitteral(node) &&
       node.text === 'console' &&
-      (ts.isElementAccessExpression(node.parent) || ts.isBindingElement(node.parent))
+      (isElementAccessExpression(node.parent) || isBindingElement(node.parent))
     )
       funn.push(node.parent.getText(fil));
-    ts.forEachChild(node, besok);
+    node.forEachChild(besok);
   };
   besok(fil);
   return funn;
