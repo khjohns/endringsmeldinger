@@ -68,9 +68,6 @@ export const FORHOLDET = haerdet({
     `Totalentreprenøren har trukket påberopelsen, så svaret kan ikke ${lagtTil ? 'legges til' : 'sendes'}. Utkastet står til du forkaster det.`,
   forkastSvaret: 'Det du har fylt ut i svaret, slettes. Det kan ikke gjøres om.',
   handlinger: 'Det du kan gjøre nå',
-  beskrivelse: (paalegg: boolean) => `Beskrivelse av ${paalegg ? 'pålegget' : 'forholdet'}`,
-  begrunnelsen: 'Begrunnelsen',
-  forklaringen: 'Forklaringen',
   oppgitt: (hva: 'paalegg_mottatt' | 'klar_over_forholdet', d: string, part: Part) =>
     `${hva === 'paalegg_mottatt' ? 'Pålegget mottatt' : 'Klar over forholdet'} ${dato(d)} ifølge ${PARTEN[part]}.`,
   // Korrigeringen av datoen (BF-02A, MM-U59 punkt 10 og designdelen).
@@ -97,7 +94,13 @@ export const FORHOLDET = haerdet({
       : svar
         ? `Svaret i ${brevref(svar)} står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.`
         : null,
-  lagene: 'Standpunktene i svaret',
+  /** Kortet under tråden på siden for forholdet, som «Kravet og svaret» i kravsporene (#3107). */
+  kortet: 'Påberopelsen og svaret',
+  kilde: (paaberopelse: Brevref, svar: Brevref | null) =>
+    svar
+      ? `Påberopelsen i ${brevref(paaberopelse)} og svaret i ${brevref(svar)}`
+      : `Påberopelsen i ${brevref(paaberopelse)}`,
+  ikkeBesvart: 'Byggherren har ikke svart på denne påberopelsen.',
   /**
    * Byggherrens standpunkt i svaret på forholdet, som setning (språkfila: partene fullt ut), med
    * kontraktens ord etter forholdet.

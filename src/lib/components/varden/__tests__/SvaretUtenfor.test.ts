@@ -6,7 +6,7 @@
 
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
@@ -124,6 +124,14 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
       'Oppgi en kort beskrivelse av dokumentet.',
     ])
       expect(screen.getByRole('link', { name: mangel })).toBeVisible();
+    // #3082 punkt 6: typen dokument står i knapperaden.
+    const typen = screen.getByRole('group', { name: 'Typen dokument' });
+    expect(typen).toHaveClass('knapperad');
+    expect(
+      within(typen)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')!.textContent!.trim())
+    ).toEqual(['Brev', 'E-post', 'Annet dokument']);
     await radio('E-post');
     await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
     await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Svar fra prosjektleder');

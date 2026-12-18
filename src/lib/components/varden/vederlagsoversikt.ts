@@ -29,7 +29,7 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
-import { underOverskriften, type Brevet } from './lesing';
+import { svaretPaaGjeldende, underOverskriften, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 
 /** Et lag i byggherrens svar, med beløpet byggherren godkjenner (U-2). */
@@ -127,7 +127,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   const kravbrev = brev(krav.dokument);
   if (!kravbrev) return null;
   const samlet = krevdSamlet(krav);
-  const svar = s.gjeldendeSvar?.gjelder === krav.id ? s.gjeldendeSvar : null;
+  const svar = svaretPaaGjeldende(u, 'vederlag');
   const svarbrev = svar ? brev(svar.dokument) : null;
   const ut: KravetOgSvaret = {
     kravbrev,

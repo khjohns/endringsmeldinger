@@ -32,7 +32,7 @@
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
-  import Kortsvar from './Kortsvar.svelte';
+  import Kortsvar, { IKKE_OMTALT } from './Kortsvar.svelte';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
@@ -150,7 +150,11 @@
     [valg.foresporselITide, valg.taus.foresporsel] = utenTaus(v === 'ikke_svar' ? null : v);
   }
   // VS-U119: et svar lagt til kan la være å si noe om varselet, forespørselen og spesifiseringen.
-  const tausValget = (tekst: string) => (lagtTil ? [{ verdi: 'taus' as const, tekst }] : []);
+  const tausValget = $derived(lagtTil ? [IKKE_OMTALT] : []);
+  const foresporselsvarene = [
+    { verdi: true, tekst: FRISTSVAR.foresporselITide },
+    { verdi: false, tekst: FRISTSVAR.foresporselForSent },
+  ];
   // Vilkåret i spørsmålet og virkningen i nei-svaret (#3018).
   const svarOmHindringen = [
     { verdi: true, tekst: SKJEMA.ja },
@@ -741,7 +745,6 @@
             bind:verdi={valg.varselITide}
             bind:taus={valg.taus.varsel}
             lagtTil={!!lagtTil}
-            tausTekst={LEGG_TIL.tausOmVarselet}
             feil={feil(`${uid}-varsel`)}
           />
         {/if}
@@ -768,28 +771,20 @@
           {@const foresporselBeskrevetAv = foresporselslagene.length
             ? `${uid}-foresporsel-forutsetninger`
             : undefined}
-          <!-- Med «Ikke et svar» eller valget om ikke å si noe er ett svar langt, og svarene står
-               under hverandre (`Kortsvar`). -->
-          {#if ikkeSvarKanVelges || lagtTil}
+          <!-- Med «Ikke et svar» er det fire svar, og ett er langt, så de står under hverandre. -->
+          {#if ikkeSvarKanVelges}
             <Valg
               navn={`${uid}-foresporsel`}
-              spoersmaal={ikkeSvarKanVelges
-                ? FRISTSVAR.begrunnelseSpoersmaal
-                : FRISTSVAR.foresporselSpoersmaal}
+              spoersmaal={FRISTSVAR.begrunnelseSpoersmaal}
               beskrevetAv={foresporselBeskrevetAv}
               valg={[
-                { verdi: true, tekst: FRISTSVAR.foresporselITide },
-                { verdi: false, tekst: FRISTSVAR.foresporselForSent },
-                ...(ikkeSvarKanVelges
-                  ? [
-                      {
-                        verdi: 'ikke_svar' as const,
-                        tekst: FRISTSVAR.begrunnelseIkkeSvar,
-                        forklaring: FRISTSVAR.begrunnelseIkkeSvarForklaring(begrunnelsesbrevet),
-                      },
-                    ]
-                  : []),
-                ...tausValget(LEGG_TIL.tausOmForesporselen),
+                ...foresporselsvarene,
+                {
+                  verdi: 'ikke_svar' as const,
+                  tekst: FRISTSVAR.begrunnelseIkkeSvar,
+                  forklaring: FRISTSVAR.begrunnelseIkkeSvarForklaring(begrunnelsesbrevet),
+                },
+                ...tausValget,
               ]}
               bind:verdi={foresporselsvalget, velgForesporselen}
               feil={feil(`${uid}-foresporsel`)}
@@ -800,11 +795,8 @@
               navn={`${uid}-foresporsel`}
               spoersmaal={FRISTSVAR.foresporselSpoersmaal}
               beskrevetAv={foresporselBeskrevetAv}
-              valg={[
-                { verdi: true, tekst: FRISTSVAR.foresporselITide },
-                { verdi: false, tekst: FRISTSVAR.foresporselForSent },
-              ]}
-              bind:verdi={() => valg.foresporselITide, velgForesporselen}
+              valg={[...foresporselsvarene, ...tausValget]}
+              bind:verdi={foresporselsvalget, velgForesporselen}
               feil={feil(`${uid}-foresporsel`)}
             />
           {/if}
@@ -867,7 +859,6 @@
             bind:verdi={valg.spesifisertITide}
             bind:taus={valg.taus.spesifisering}
             lagtTil={!!lagtTil}
-            tausTekst={LEGG_TIL.tausOmSpesifiseringen}
             feil={feil(`${uid}-spesifisert`)}
           />
           <Subsidiaersetning

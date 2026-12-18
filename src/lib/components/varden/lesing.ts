@@ -224,6 +224,17 @@ function artAv(d: Dokument): Brevet['art'] {
 const brevenePerUtledning = new WeakMap<Utledning, Brevet[]>();
 
 /**
+ * Byggherrens gjeldende svar når det gjelder det gjeldende kravet eller den gjeldende
+ * påberopelsen i sporet, ellers `null`. Kortene under tråden viser bare et slikt svar (#3107).
+ */
+export function svaretPaaGjeldende(u: Utledning, spor: Spor): Svar | null {
+  const s = u.spor[spor];
+  return s.gjeldendeSvar && s.gjeldendeSvar.gjelder === s.gjeldendeKrav?.id
+    ? s.gjeldendeSvar
+    : null;
+}
+
+/**
  * Brevene i saken i rekkefølgen i journalen, lest én gang per utledning og delt av alle
  * kallerne (#2000).
  */
@@ -378,7 +389,7 @@ export function ulesteBrev(
 export type Flate = 'enige' | 'gjeldende' | null;
 
 /**
- * Brevene med kravversjonen en ny kravversjon i vederlaget eller fristen følger opp, per brev med
+ * Brevene med kravversjonen en ny kravversjon følger opp, per brev med
  * den nye (`oppdatertI` i kjernens `brevtraaden`).
  */
 export function nyeKravversjoner(
@@ -387,7 +398,7 @@ export function nyeKravversjoner(
   const ut = new Map<string, string[]>();
   for (const [id, delene] of deler)
     for (const d of delene)
-      if (d.art === 'krav' && d.oppdatertI && d.spor !== 'forhold')
+      if (d.art === 'krav' && d.oppdatertI)
         ut.set(d.oppdatertI, [...(ut.get(d.oppdatertI) ?? []), id]);
   return ut;
 }

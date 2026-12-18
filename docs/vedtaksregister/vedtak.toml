@@ -23278,6 +23278,99 @@ tekst = '''
 versjon 4 opphever postene den tar hele innholdet fra (OV-U92 (a), «henvisningene gjelder samlevedtaket»).'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "EO-U50"
+dato = 2026-12-18
+hvem = "oppdragsgiver"
+kilde = ["#2999"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 18.12 til oppdragsgiver som spørsmål 1 i [spørsmålsfila](../vedlegg/endringsordren-post-avvik-2026-12-18/sporsmal.md), med bakgrunnen, belegget, anbefalingen og det valget styrer der. Hullet sto i kommentaren 7808067947 i #2999. Oppdragsgiver ba om en forklaring, og forklaringen med flytdiagrammet står i samme fil.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 18.12, ordrett: «1: er det KOE-017 eller er det EO (som omfatter KOE) som forlenger fristen? Jeg tenker kanskje EO (partene kan være bundet av KOE, men det avgjør ikke løsningen, og ved EO så formaliseres det). Og i så fall blir løsningen A. Spørsmålet lar seg løse ut fra prinisppet om at det er EO som formaliserer.» Svaret er A.'''
+forhold = [{ art = "utvider", vedtak = "eo-u49" }]
+folge = '''
+Utvidelsen gjelder setningen fra EO-U46 i «Fullmakt og verdi» i EO-U49. I tråd med EO-U40, VS-U88 punkt 15 og EO-U49 punkt 70. Bygges i #2999.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Dagene i en post om fristen teller som godkjent av byggherren for fullmakten, og saken tas ut for fullmakten. Det gjelder også når posten avviker fra en registrert enighet eller fra dager byggherren har godkjent. Enigheten teller fortsatt i datoen i skjemaet (EO-U49 punkt 70).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Er partene enige om dagene i saken, tas saken ikke ut, og enigheten teller for fullmakten. Dagene i posten teller bare i verdien av endringsordren. Uten enighet gjelder A. Endrer setningen fra EO-U40 i EO-U49 for en sak med registrert enighet.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Dagene i posten teller som avtalt, og forlengelsen telles fra endringsordren. KOE-saken tas ut, både for fullmakten og i datoen i skjemaet. Endrer setningen fra EO-U40 og VS-U88 punkt 15.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U51"
+dato = 2026-12-18
+hvem = "oppdragsgiver"
+kilde = ["#1638"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 18.12 til oppdragsgiver som spørsmål 3 i [spørsmålsfila](../vedlegg/endringsordren-foer-paaberopelsen-2026-12-18/sporsmal.md), med bakgrunnen, belegget, anbefalingen og merknaden fra 05.11 der.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 18.12, ordrett: «3A, 2: Alt om forsering utelater vi. Det tas når forsering bygges.» Svaret på spørsmål 3 er A.'''
+forhold = [{ art = "presiserer", vedtak = "eo-u49" }]
+folge = '''
+Presiseringen gjelder punkt 46 i EO-U49 for en endringsordre fra før påberopelsen. I tråd med OV-U123 punkt 16 og EO-U49 punkt 45 og 46. Avgrenser oppdragsgivers merknad 05.11 i #1638 til et svar som viser til endringsordren.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+En endringsordre fra før påberopelsen registreres ikke som svar etter OV-U6. Vil byggherren godkjenne forholdet, svarer byggherren fra løsningen med «godkjent» og viser til endringsordren eller legger den ved. Svaret har datoen det sendes. Brevet sier at godkjenningen gjelder forholdet slik totalentreprenøren har påberopt det. Mener byggherren at en del ikke er en endring, kan byggherren bare avslå hele forholdet, med de virkningene et avslag har.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En endringsordre fra før påberopelsen kan registreres som svar. Svaret får datoen registreringen sendes. Det godkjenner grunnlaget for hele forholdet, også delen totalentreprenøren mener ligger utenfor endringsordren, og løsningen sier det ved registreringen. Endrer OV-U123 punkt 16 for dette tilfellet og presiserer EO-U49 punkt 45.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+En endringsordre fra før påberopelsen kan registreres som svar, men godkjenner bare det endringsordren omfatter. Endrer EO-U49 punkt 45. Krever en ny handling, et delvis svar på forholdet, som må prøves etter OV-U97.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U52"
+dato = 2026-12-18
+hvem = "oppdragsgiver"
+kilde = ["#2999"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 18.12 til oppdragsgiver som S1 i [spørsmålsfila](../vedlegg/endringsordren-del2-navn-2026-12-18/sporsmal.md), med bakgrunnen, belegget og anbefalingen der. Spørsmålet kom fra byggeøkta for del 2 i kommentaren 7840663049 i #2999.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 18.12, ordrett: «S1 A, resten OK» Svaret på S1 er A.'''
+forhold = [{ art = "presiserer", vedtak = "eo-u49" }, { art = "presiserer", vedtak = "vs-u88" }]
+folge = '''
+Presiseringen gjelder setningen fra EO-U41 i «Fullmakt og verdi» i EO-U49 og punkt 15 i VS-U88. I tråd med EO-U49 punkt 25 og 26. Bygges i #2999.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+En post gjengir en enighet bare når den gjelder fristkravet i én sak med registrert enighet, og gir de samme dagene for hver frist. En samlet post for flere saker er byggherrens tilbud. Dagene teller da for fullmakten, og enighetene teller fortsatt i datoen i skjemaet.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En samlet post for flere saker gjengir enighetene når dagene er summen av enighetene. De telles da fra endringsordren som avtalt, og KOE-sakene tas ut. Snevrer inn EO-U49 punkt 26.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
 etter = '''

@@ -21,7 +21,6 @@ export const FRISTKRAV = haerdet({
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
   kravetErVarselet: 'Gis i dette brevet.',
-  hvordanVarsler: 'Hvordan varsler du?',
   varselmaate: {
     send: 'Send varselet nå',
     registrer: 'Legg til et varsel du har sendt før',
@@ -39,10 +38,12 @@ export const FRISTKRAV = haerdet({
   // lagt til (designdelen i VS-U97). Løsningen sier ikke når brevet kom fram (LV-U86 punkt 1).
   foresporsel: (b: Brevref, sendt: string, dagerSiden: number, lagtTil: string | null) =>
     `Byggherren ber deg angi og begrunne antall dager (${brevref(b)}, sendt ${dato(sendt)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}${lagtTil ? `, lagt til ${dato(lagtTil)}` : ''}). Svarer du ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,
-  hvordanSvarer: 'Hvordan svarer du?',
+  // #3082: «Ja» angir og begrunner dagene (annet ledd a), «Nei, ikke ennå» begrunner hvorfor
+  // de ikke kan beregnes (annet ledd b).
+  kanBeregne: 'Kan du beregne dagene nå?',
   bokstavValg: [
-    { verdi: 'a' as const, tekst: 'Angi og begrunne dagene (bokstav a)' },
-    { verdi: 'b' as const, tekst: 'Begrunne hvorfor du ennå ikke kan beregne dagene (bokstav b)' },
+    { verdi: 'a' as const, tekst: 'Ja' },
+    { verdi: 'b' as const, tekst: 'Nei, ikke ennå' },
   ],
   grunnBTittel: 'Hvorfor du ennå ikke kan beregne dagene',
   grunnBHjelp:

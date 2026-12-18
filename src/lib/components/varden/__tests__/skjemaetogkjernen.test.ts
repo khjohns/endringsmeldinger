@@ -44,7 +44,7 @@ import {
 import { brevet, kunnskapsdatoenSvaretLesesMed, sisteKunnskapsdatoen } from '../lesing';
 import { sakenNaa } from '#kjerne/utledning/rettingen.ts';
 import { FORHOLDSSVAR, FRISTKRAV } from '../tekster';
-import { blirEndringsordren, forholdet, valgteksten } from '../forholdssvar';
+import { blirEndringsordren, forholdet, svarknappen } from '../forholdssvar';
 import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -504,7 +504,7 @@ describe('#2763, samme regel: teksten i valget for forholdet følger endringsord
     };
     return {
       innsigelserFoer: foer.length,
-      valget: valgteksten('godkjent', forholdet(krav, KJERNE.regler), eo),
+      valget: svarknappen('godkjent', forholdet(krav, KJERNE.regler), eo).merke ?? null,
       kjernen: s.avvist('BH', svaret),
     };
   }
@@ -512,7 +512,7 @@ describe('#2763, samme regel: teksten i valget for forholdet følger endringsord
   it('et svar lagt til som godkjenner og ikke sier noe om varselet mens innsigelsen står: valget er ikke en endringsordre, og kjernen avviser endringsordren (VS-U96 punkt 9, OV-U6)', () => {
     expect(prov(medInnsigelsen(), {}, null)).toEqual({
       innsigelserFoer: 1,
-      valget: FORHOLDSSVAR.enigIEndring,
+      valget: null,
       kjernen: 'UGYLDIG_VURDERING',
     });
   });
@@ -520,7 +520,7 @@ describe('#2763, samme regel: teksten i valget for forholdet følger endringsord
   it('kontrollsak: svaret sier at varselet kom i tide, så valget er en endringsordre, og kjernen godtar den', () => {
     expect(prov(medInnsigelsen(), { grunnlag_varslet_i_tide: true }, false)).toEqual({
       innsigelserFoer: 1,
-      valget: FORHOLDSSVAR.enigEndringsordre,
+      valget: FORHOLDSSVAR.endringsordreMerke,
       kjernen: null,
     });
   });

@@ -2,7 +2,8 @@
   Siden for forholdet (#1449, prototypen `grunnlagsoversikt-v2.html` for det som er særskilt for
   forholdet): sporhodet har forholdet som tittel (OV-U78) og sier under den hvor saken står (BF-05
   U-10, oppdragsgiver 06.11, PR 1650), trekket (GR-U30), brevtråden med alle brevene i saken
-  (#1898), tidslinja «Varsler og datoer» for hele saken (U-9 i BF-52) og «Tilknyttede krav».
+  (#1898), tidslinja «Varsler og datoer» for hele saken (U-9 i BF-52), kortet «Påberopelsen og
+  svaret» (#3107) og «Tilknyttede krav».
   Brevtråden og tidslinja er de samme som på sidene for kravene. Siden har ingen blokk med varsler:
   et varsel sendes fra siden for kravet det gjelder.
 -->
@@ -12,7 +13,7 @@
   import Knapp from './Knapp.svelte';
   import Sporside from './Sporside.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
-  import Tidligeresvar from './Tidligeresvar.svelte';
+  import PaaberopelsenOgSvaret from './PaaberopelsenOgSvaret.svelte';
   import TilknyttedeKrav from './TilknyttedeKrav.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
   import {
@@ -83,7 +84,6 @@
     deler={brevtraaden(u)}
     {innhold}
     paaberopelse={u.spor.forhold.gjeldendeKrav?.dokument}
-    svarPaaForholdet={u.spor.forhold.gjeldendeSvar?.dokument}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
     {vist}
@@ -104,11 +104,5 @@
 
 <VarslerOgDatoer {u} {alle} spor="forhold" {regler} {onles} />
 
-<Tidligeresvar
-  {u}
-  spor="forhold"
-  {sporvisning}
-  svarbrev={alle.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument) ?? null}
-  kort
-/>
+<PaaberopelsenOgSvaret {u} {alle} {innhold} {sporvisning} />
 <TilknyttedeKrav {u} {betegnelser} brev={alle} {onspor} />

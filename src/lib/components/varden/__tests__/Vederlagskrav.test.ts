@@ -294,7 +294,15 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await fireEvent.click(knapp('Legg til kravpost'));
     await skriv('Beskrivelse av posten', 'Tetting av gjennomføringer');
     await fireEvent.click(screen.getByRole('radio', { name: /^Enhetspriser/ }));
-    await fireEvent.click(screen.getByRole('radio', { name: /^Justerte enhetspriser/ }));
+    // #3082 punkt 5: «Kontraktens» og «Justerte» i knapperaden, med henvisningen ved etiketten.
+    const prisene = screen.getByRole('group', { name: /^Enhetsprisene/ });
+    expect(prisene.querySelector('legend')).toHaveTextContent('Enhetsprisene, pkt. 34.3.2');
+    expect(
+      within(prisene)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')!.textContent!.trim())
+    ).toEqual(['Kontraktens', 'Justerte']);
+    await fireEvent.click(within(prisene).getByRole('radio', { name: 'Justerte' }));
     await fireEvent.click(knapp('Ferdig'));
     await fireEvent.click(knapp('Endre varselet for P2'));
     await fireEvent.click(

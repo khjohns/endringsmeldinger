@@ -5,9 +5,8 @@
   eller registreringene av korrespondanse lagt til (U-16 i BF-49). Kalleren velger brevene
   med `brevITraaden`.
   «Les brevet» viser brevet slik det ble sendt i høyre kolonne, og under 1181 px i raden (U-16).
-  Handlingen står ved brevet den svarer på. Under hodet på et brev om forholdet står TEs
-  beskrivelse og datoen TE oppgir, eller byggherrens standpunkter med lagene brevet ga dem (OV-U32)
-  og begrunnelsen.
+  Handlingen står ved brevet den svarer på. Leveringen står i raden i alle sporene (#3104), og
+  standpunktene og utdragene bare i brevet og i kortet under tråden (#3107).
 -->
 <script lang="ts">
   import { ChevronDown, ChevronUp, File, Search, X } from 'lucide-svelte';
@@ -17,7 +16,6 @@
   import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import Melding from './Melding.svelte';
   import Rettingslinjer from './Rettingslinjer.svelte';
-  import Sitat from './Sitat.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
   import {
     enighetsparet,
@@ -30,7 +28,7 @@
     type Datolinjene,
     type Leveringen,
   } from './lesing';
-  import { FORHOLDET, LEGG_TIL, REGISTRERT, TRAADEN, VEDERLAGET, kortDatoMedAar } from './tekster';
+  import { FORHOLDET, LEGG_TIL, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
 
   let {
     brev,
@@ -38,7 +36,7 @@
     deler = new Map(),
     innhold = new Map(),
     paaberopelse,
-    svarPaaForholdet,
+    brevMedAkseptfrist = null,
     fulgtOpp = new Map(),
     varsleneIBrevet = new Map(),
     dokumentasjon,
@@ -72,9 +70,10 @@
     deler?: ReadonlyMap<string, readonly BrevetISporet[]>;
     /** Innholdet i brevene med krav eller svar om forholdet (`brevinnholdene`). */
     innhold?: Map<string, Brevinnholdet>;
-    /** Brevparet som kan sammenlignes på siden for forholdet. */
+    /** Den gjeldende påberopelsen, som får kort tittel på siden for forholdet. */
     paaberopelse?: string;
-    svarPaaForholdet?: string;
+    /** Brevet med akseptfristen, der raden sier når brevet ble levert (`akseptfristen`). */
+    brevMedAkseptfrist?: string | null;
     /** Brevet som følger opp et eldre krav, etter brevet med det eldre (`oppfoelgingene`). */
     fulgtOpp?: Map<string, Brevref>;
     /**
@@ -127,14 +126,6 @@
   const uid = $props.id();
 
   const nyestFoerst = $derived(brev.map((b, n) => ({ b, n })).reverse());
-  /** Påberopelsen og svaret viser forklaringene side om side mens ett av dem leses. */
-  const sammenlignes = $derived(
-    paaberopelse &&
-      svarPaaForholdet &&
-      (vist === paaberopelse || vist === svarPaaForholdet || (smal && !vist))
-      ? new Set([paaberopelse, svarPaaForholdet])
-      : new Set<string>()
-  );
   /**
    * Skilletegnet foran et ledd i datolinja, som skjules når leddet begynner en ny linje (#3088).
    * Mellomrommene gir teksten form når den leses uten stil, og faller bort i visningen.
@@ -346,7 +337,6 @@
     {@const begge = new Set(regs.map((r) => r.lagtTilAv)).size > 1}
     {@const side = registrert ? b.lagtTilAv : b.avsender}
     {@const sendt = REGISTRERT.sendt(regs)}
-    {@const kortTittel = erKort(b)}
     {@const hva = tittelen(b)}
     {@const valgt = vist === b.id}
     {@const tilHoeyre = valgt && !smal}
@@ -357,7 +347,16 @@
     {@const titteltreff = funnet?.tittel}
     {@const brevbetjening = b.avsnitt && !tilHoeyre ? (valgt ? TRAADEN.lukk : TRAADEN.les) : null}
     {@const aapen = valgt}
-    {@const sammenlign = !aapen && !!i && !utdrag && sammenlignes.has(b.id)}
+    <!-- Et brev som ikke er levert ennå, sier det også når raden er lukket, og et stanset brev sier
+         det under (LV-U94). Leveringen står ved svaret med akseptfristen (G-5 og U-11 i BF-44,
+         HF-U23 punkt 4). -->
+    {@const levert = levering.get(b.id)}
+    {@const leveringen =
+      levert?.levert === null && !levert.stanset
+        ? TRAADEN.levering(b.registrert, null)
+        : aapen && levert?.levert && brevMedAkseptfrist === b.id
+          ? TRAADEN.levering(b.registrert, levert.levert)
+          : null}
     {@const delene = deler.get(b.id) ?? []}
     {@const flate = flaten(delene, spor)}
     {@const paret = enighetsparet(delene, spor)}
@@ -384,7 +383,7 @@
     {@const stansede = ikkeLevert.filter((l) => l.stanset).length}
     <li
       class="brevrad"
-      class:lukket={!aapen && !sammenlign}
+      class:lukket={!aapen}
       class:eldre={!!fulgt}
       class:valgt
       class:treff={treff.has(b.id)}
@@ -482,7 +481,7 @@
           >{utdrag.etter}
         </p>
       {/if}
-      {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || nederst}
+      {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || leveringen || nederst}
         <div class="innhold">
           {#if registrert}
             <!-- U-16 i BF-49: kategorien, typen, avsenderen, sendedatoen og antall vedlegg i én linje,
@@ -514,51 +513,11 @@
           {:else if datoene.has(b.id)}
             <Rettingslinjer linjene={datoene.get(b.id)!} {rettbare} {onrett} />
           {/if}
-          {#if i && (aapen || sammenlign)}
-            {#if i.standpunkter.some((l) => l.lag)}
-              <ul class="lagene" aria-label={FORHOLDET.lagene}>
-                {#each i.standpunkter as l, j (l.standpunkt.id)}
-                  <li class:under={j > 0 && l.lag !== i.standpunkter[0]?.lag}>
-                    {#if l.vilkaar?.length && l.vilkaar !== i.standpunkter[j - 1]?.vilkaar}<b
-                        >{VEDERLAGET.lagetVilkaar(l.vilkaar, l.heller)}</b
-                      >{/if}
-                    <span>{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</span>
-                  </li>
-                {/each}
-              </ul>
-            {:else}
-              {#each i.standpunkter as l (l.standpunkt.id)}
-                <p class="standpunkt">{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</p>
-              {/each}
-            {/if}
-            {@const avvik =
-              aapen && i.oppgitt && (i.opplysning?.forrige || i.opplysning?.korrigertI)}
-            {#if kortTittel && i.utdypning && !i.opplysning?.korrigering && !avvik}
-              <p class="utdrag">«{i.utdypning}»</p>
-            {:else if i.utdypning || avvik}
-              <Sitat
-                etikett={i.utdypning
-                  ? b.art === 'svar'
-                    ? FORHOLDET.begrunnelsen
-                    : i.opplysning?.korrigering
-                      ? FORHOLDET.forklaringen
-                      : kortTittel
-                        ? null
-                        : FORHOLDET.beskrivelse(i.gjelderPaalegg)
-                  : null}
-              >
-                {#if i.utdypning}
-                  <!-- Teksten kan være flere sider, så tråden viser de første tre linjene; hele står i brevet
-                     (oppdragsgiver 06.11, #1646). -->
-                  <p class="utdrag">«{i.utdypning}»</p>
-                {/if}
-                {#if avvik}
-                  {@render oppgittDato(i, b.avsender)}
-                {/if}
-              </Sitat>
-            {/if}
-          {/if}
+          <!-- Standpunktene og utdragene står i kortet «Påberopelsen og svaret» og i brevet, ikke i raden (#3107). -->
           {#if i && aapen}
+            {#if i.oppgitt && (i.opplysning?.forrige || i.opplysning?.korrigertI)}
+              {@render oppgittDato(i, b.avsender)}
+            {/if}
             {#if i.sisteOpplysningVedSvaret}
               <Melding art="info" levende={false}
                 >{FORHOLDET.sisteOpplysningVedSvaret(i.sisteOpplysningVedSvaret)}</Melding
@@ -608,6 +567,7 @@
               {/if}
             {/if}
           {/if}
+          {#if leveringen}<p class="levering">{leveringen}</p>{/if}
           {@render nederst?.(b, aapen)}
         </div>
       {/if}
@@ -990,51 +950,15 @@
     flex-direction: column;
     gap: var(--spacing-2);
   }
-  /* Bare forbindelsesstreken og streken ved åpent brev står loddrett i tråden (#3088). Sitatet under
-     tittelen har anførselstegn og etikett, og informasjonen sin flate. Feil og kvittering beholder
-     kanten. */
-  .innhold > :global(.sitat) {
-    padding-left: 0;
-    border-left: 0;
-  }
+  /* Bare forbindelsesstreken og streken ved åpent brev står loddrett i tråden (#3088).
+     Informasjonen har sin flate. Feil og kvittering beholder kanten. */
   .innhold > :global(.melding[data-art='info']) {
     border-left: 0;
   }
+  .innhold > .levering,
   .datolinje {
     font-size: 14px;
     color: var(--ink-2);
-  }
-  .standpunkt {
-    font-size: 14px;
-    color: var(--ink);
-  }
-  .lagene {
-    display: grid;
-    gap: var(--spacing-2);
-    font-size: 14px;
-  }
-  .lagene li {
-    display: grid;
-    gap: var(--spacing-1);
-  }
-  .lagene b {
-    font-weight: 600;
-  }
-  .lagene .under {
-    color: var(--ink-3);
-  }
-  .lagene .under b {
-    font-weight: 500;
-  }
-  .utdrag {
-    font-family: var(--font-sans);
-    font-size: 14px;
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    overflow: hidden;
   }
   .filer {
     display: flex;
@@ -1097,11 +1021,6 @@
   .tom .part {
     border-style: dashed;
     color: var(--ink-3);
-  }
-  @media (max-width: 720px) {
-    .lagene li {
-      grid-template-columns: 1fr;
-    }
   }
   @media (max-width: 560px) {
     .brevrad {

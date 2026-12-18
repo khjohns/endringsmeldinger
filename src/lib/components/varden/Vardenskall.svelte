@@ -48,7 +48,7 @@
     /** Prosjektet og partene i demoruta. Ellers leses de av prosjektet (#1398). */
     kontrakt?: Kontrakt;
     visKontrakten?: boolean;
-    /** Panelet står fra 1900 px, og er felt inn fra 1181 px og opp til det (U-16 i BF-44). */
+    /** Panelet står fra 1900 px, og er felt inn fra 861 px og opp til det (U-16 i BF-44, #3132). */
     bred?: boolean;
     /**
      * Siden har rammen med to ark og mellomrommet, og topplinja følger kantene til den
@@ -78,9 +78,9 @@
       'entreprenoer',
     ])
   );
-  // Panelet felles inn fra 1181 px opp til 1900 px på en side med `bred` (U-16 i BF-44). Sporene og
-  // sakens nummer står da i topplinja.
-  const mellombred = medietreff('(min-width: 1181px) and (max-width: 1899px)', () => bred);
+  // Panelet felles inn fra 861 px opp til 1900 px på en side med `bred` (U-16 i BF-44, #3132). Sporene
+  // og sakens nummer står da i topplinja. Under 861 px står panelet over arbeidet.
+  const mellombred = medietreff('(min-width: 861px) and (max-width: 1899px)', () => bred);
   const panelInne = $derived(bred && mellombred.treff);
 
   // Avsenderen nederst har kontraktsformen når kontrakten ikke står over (panel B). Prosjektet står

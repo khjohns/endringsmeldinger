@@ -121,6 +121,7 @@
     {traadlenkene}
     spor="frist"
     {levering}
+    brevMedAkseptfrist={akseptfrist?.brev}
     {vedleggslevering}
     deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}

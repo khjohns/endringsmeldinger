@@ -59,8 +59,8 @@ export const KRAVSKJEMA = haerdet({
   beloepHjelp: 'Beløpet er et tilbud byggherren kan godkjenne.',
   justert: 'Enhetsprisene',
   justeringer: [
-    { verdi: false, tekst: 'Kontraktens enhetspriser' },
-    { verdi: true, tekst: 'Justerte enhetspriser (punkt 34.3.2)' },
+    { verdi: false, tekst: 'Kontraktens' },
+    { verdi: true, tekst: 'Justerte' },
   ],
   anslag: 'Anslag',
   anslagHjelp: 'En opplysning, ikke et tilbud.',

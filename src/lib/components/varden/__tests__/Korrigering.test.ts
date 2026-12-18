@@ -195,7 +195,9 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     expect(screen.queryByRole('button', { name: /^Korriger når/ })).toBeNull();
     // MM-U50: påberopelsen står, og visningen sier ikke at varselet nå kom i tide.
     expect(
-      (await innlegget(2)).getByText(/varselet etter punkt 32\.2 i brev 1 kom for sent/)
+      within(screen.getByRole('region', { name: 'Påberopelsen og svaret' })).getByText(
+        /varselet etter punkt 32\.2 i brev 1 kom for sent/
+      )
     ).toBeTruthy();
     expect(document.querySelector('main')!.textContent).not.toMatch(
       /nå kom i tide|likevel i tide|varslet i tide|godkjenner at varselet/
