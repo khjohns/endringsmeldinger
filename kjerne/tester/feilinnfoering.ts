@@ -11199,8 +11199,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
       [
-        '  const { VARSLET } = TITLENES_ORDLYD;',
-        "  const VARSLET = { ...TITLENES_ORDLYD.VARSLET, '34.4': 'regningsarbeid før det settes i gang' };",
+        '  const varslet = TITLENES_ORDLYD.VARSLET;',
+        "  const varslet = { ...TITLENES_ORDLYD.VARSLET, '34.4': 'regningsarbeid før det settes i gang' };",
       ],
     ],
     mal: ['brevet med ett varsel etter punkt 34.4 heter «Varsel om regningsarbeid» i tråden'],

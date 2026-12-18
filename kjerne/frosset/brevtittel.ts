@@ -149,12 +149,12 @@ function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
   const typene = [...new Set(hjemler)];
   const [foerste] = typene;
   if (foerste === undefined) return TITLENES_ORDLYD.utenTittel;
-  const { VARSLET } = TITLENES_ORDLYD;
+  const varslet = TITLENES_ORDLYD.VARSLET;
   if (typene.length === 1)
     return hjemler.length === 1
-      ? TITLENES_ORDLYD.varsler([VARSLET[foerste]])
-      : TITLENES_ORDLYD.flereVarsler([VARSLET[foerste]]);
-  if (hjemler.length === 2) return TITLENES_ORDLYD.varsler(typene.map((h) => VARSLET[h]));
+      ? TITLENES_ORDLYD.varsler([varslet[foerste]])
+      : TITLENES_ORDLYD.flereVarsler([varslet[foerste]]);
+  if (hjemler.length === 2) return TITLENES_ORDLYD.varsler(typene.map((h) => varslet[h]));
   const spor = new Set(hjemler.map((h) => VARSELSPOR[h]));
   return TITLENES_ORDLYD.flereVarsler(
     SPOR.filter((s) => spor.has(s)).map((s) => TITLENES_ORDLYD.VARSLET_I_SPORET[s])
