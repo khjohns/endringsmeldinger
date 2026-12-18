@@ -11223,7 +11223,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet med flere varsler av samme type har tittelen for ett varsel (oppdragsgiver 18.12 i #3092)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['    return hjemler.length === 1', '    return hjemler.length >= 1']],
+    endringer: [['    return hjemler.length === typene.length', '    return true']],
     mal: ['to varsler av samme type nevner typen i flertall'],
   },
 ];

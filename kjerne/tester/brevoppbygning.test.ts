@@ -205,9 +205,9 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       'Varsler om justering av enhetsprisene',
     ],
     [
-      'tre varsler av to typer har samlebetegnelsen',
+      'tre varsler av to typer nevner begge typene i flertall',
       [arbeid('34.4', 1), arbeid('34.4', 2), arbeid('34.3.3', 3)],
-      'Varsler om vederlagsjustering',
+      'Varsler om regningsarbeid og justering av enhetsprisene',
     ],
     [
       'tre varsler av tre typer har samlebetegnelsen',

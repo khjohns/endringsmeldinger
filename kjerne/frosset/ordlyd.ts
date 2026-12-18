@@ -331,7 +331,7 @@ export const TITLENES_ORDLYD = {
   } satisfies Record<Spor, string>,
   VARSLET,
   varsler: (varslet: string[]) => `Varsel om ${varslet.join(' og ')}`,
-  /** Brevet med flere varsler av samme type, eller tre eller flere av ulike typer (#3092). */
+  /** Brevet med flere varsler av samme type, eller varsler av tre eller flere typer (#3092, #3120). */
   flereVarsler: (varslet: string[]) => `Varsler om ${varslet.join(' og ')}`,
 };
 
