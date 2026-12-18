@@ -18,7 +18,7 @@
   }: {
     navn: string;
     spoersmaal: string;
-    valg: { verdi: boolean; tekst: string; merke?: string; lest?: string }[];
+    valg: { verdi: boolean; tekst: string }[];
     verdi: boolean | null;
     /** Svaret lagt til sier ikke noe om spørsmålet. */
     taus?: boolean;
