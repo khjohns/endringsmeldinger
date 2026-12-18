@@ -38,13 +38,13 @@ describe('byggherrens nye svar på forholdet (#2014)', () => {
     expect(
       await screen.findByRole('button', { name: 'Se brevet før sending' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Byggherren har ikke risikoen' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Avslår' })).toBeChecked();
     expect(screen.queryByText(/^Det forrige svaret/)).toBeNull();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
 
     // Byggherren snur standpunktet (F-8), og svaret sendes som et nytt svar på brev 2.
     const forrige = kjernesak.utledning!.spor.forhold.gjeldendeSvar!.id;
-    await fireEvent.click(screen.getByRole('radio', { name: 'Byggherren har risikoen' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Enig' }));
     await svarNeiUtenfor();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     await sendBrevet('Send til totalentreprenøren');

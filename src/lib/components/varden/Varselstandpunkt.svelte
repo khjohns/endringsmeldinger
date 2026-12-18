@@ -14,7 +14,7 @@
   import type { SvarbarVarselhjemmel } from '#kjerne/typer.ts';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
-  import Valg from './Valg.svelte';
+  import { IKKE_OMTALT } from './Kortsvar.svelte';
   import type { Brevref } from './lesing';
   import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
 
@@ -109,8 +109,8 @@
 {/snippet}
 
 {#snippet tauseValget()}
-  <!-- U-7 i BF-49: tre valg uten forhåndsvalg, og brevet innsigelsen sto i ved nei-svaret. -->
-  <Valg
+  <!-- U-7 i BF-49: tre valg uten forhåndsvalg, og brevet innsigelsen sto i under nei-svaret (#3082). -->
+  <Knapperad
     navn={varselId}
     spoersmaal={varselvalget.spoersmaal}
     feil={varselFeil}
@@ -121,11 +121,10 @@
       {
         verdi: 'for_sent',
         tekst: varselvalget.nei,
-        ...(foer?.brev ? { forklaring: LEGG_TIL.somI(foer.brev) } : {}),
+        ...(foer?.brev ? { merke: LEGG_TIL.somI(foer.brev) } : {}),
       },
-      { verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet },
+      IKKE_OMTALT,
     ]}
-    stablet
     bind:verdi={
       () => (taus ? 'taus' : varsletITide === null ? null : varsletITide ? 'i_tide' : 'for_sent'),
       (x) => {
@@ -133,7 +132,6 @@
         varsletITide = x === 'i_tide' ? true : x === 'for_sent' ? false : null;
       }
     }
-    lett
   />
 {/snippet}
 

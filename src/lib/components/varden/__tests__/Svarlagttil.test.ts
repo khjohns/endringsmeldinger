@@ -78,7 +78,7 @@ const leggTil = () =>
 const omVarselet = () =>
   screen
     .queryAllByRole('group', { name: /^Ble det varslet/ })
-    .filter((g) => within(g).queryByRole('radio', { name: LEGG_TIL.tausOmVarselet }));
+    .filter((g) => within(g).queryByRole('radio', { name: LEGG_TIL.ikkeOmtalt }));
 
 /**
  * Godtar oppgjørsformen og justeringen i hver kravpost og åpner P2, der byggherrens innsigelse mot
@@ -107,14 +107,14 @@ async function eposteneSomSvar() {
   await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
     target: { value: 'Svar på kravet' },
   });
-  await radio(LEGG_TIL.kategorier.svar);
+  await radio(LEGG_TIL.merke.svar);
   await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.gaaVidere }));
 }
 
 afterEach(cleanup);
 
 describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-8, VS-U80)', () => {
-  it('kravposten med innsigelsen har tre valg uten forhåndsvalg, og brevet innsigelsen sto i', async () => {
+  it('kravposten med innsigelsen har tre valg i knapperaden uten forhåndsvalg, og brevet innsigelsen sto i under nei-svaret (#3082)', async () => {
     await vederlagssvaret('bh-svarer-med-innsigelsen-som-staar', '2026-10-10');
     // P1 har ingen innsigelse og har de vanlige valgene.
     expect(omVarselet()).toHaveLength(0);
@@ -125,7 +125,7 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     expect(valg.map((r) => r.closest('label')!.textContent)).toEqual([
       expect.stringMatching(/^\s*Ja\s*$/),
       expect.stringMatching(/Nei, justeringen begrenses\s*Som i brev 4/),
-      expect.stringContaining(LEGG_TIL.tausOmVarselet),
+      expect.stringContaining(LEGG_TIL.ikkeOmtalt),
     ]);
     expect(valg.some((r) => (r as HTMLInputElement).checked)).toBe(false);
   });
@@ -140,13 +140,13 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     );
   });
 
-  it('«Svaret sier ikke noe om varselet» sender kravposten uten standpunkt til varselet, og kjernen legger svaret til (D-8)', async () => {
+  it('«Ikke omtalt» om varselet sender kravposten uten standpunkt til varselet, og kjernen legger svaret til (D-8)', async () => {
     const { sendt, lagtTil } = await vederlagssvaret(
       'bh-svarer-med-innsigelsen-som-staar',
       '2026-10-10'
     );
     await svarPaaPostene();
-    await radio(LEGG_TIL.tausOmVarselet);
+    await radio(LEGG_TIL.ikkeOmtalt);
     // U-7: panelet sier at varselet kom for sent, som gjort gjeldende i brev 4.
     expect(
       screen.getByText('Byggherren har gjort gjeldende at varselet for P2 kom for sent (brev 4).')
@@ -162,11 +162,11 @@ describe('svaret lagt til der byggherrens innsigelse mot varselet står (U-7, D-
     expect(k.svar[0]!.vurderinger.kravposter.every((p) => !('varslet_i_tide' in p))).toBe(true);
   });
 
-  it('«Svaret sier ikke noe om varselet» gir setningen om at svarene under er subsidiære, som innsigelsen som står (VS-U119, #3024)', async () => {
+  it('«Ikke omtalt» om varselet gir setningen om at svarene under er subsidiære, som innsigelsen som står (VS-U119, #3024)', async () => {
     await vederlagssvaret('bh-svarer-med-innsigelsen-som-staar', '2026-10-10');
     await svarPaaPostene();
     expect(screen.queryByText('Svarene under om P2 er subsidiære.')).toBeNull();
-    await radio(LEGG_TIL.tausOmVarselet);
+    await radio(LEGG_TIL.ikkeOmtalt);
     expect(screen.getByText('Svarene under om P2 er subsidiære.')).toBeInTheDocument();
   });
 
@@ -335,7 +335,7 @@ describe('aksepten lagt til gjelder svaret som gjaldt på dagen (D-9, G-7)', () 
     await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
       target: { value: '2026-10-11' },
     });
-    await radio(LEGG_TIL.kategorier.aksept);
+    await radio(LEGG_TIL.merke.aksept);
     const svarene = within(screen.getByRole('group', { name: LEGG_TIL.svaret })).getAllByRole(
       'radio'
     );
@@ -363,28 +363,28 @@ describe('byggherrens egen endringsordre lagt til som svar på forholdet (U-13, 
     return { sendt, lagtTil: () => lagtTil };
   }
 
-  it('«Svaret sier ikke noe om varselet» sender svaret uten standpunkt til varselet etter punkt 32.2, og kjernen legger det til (VS-U119)', async () => {
+  it('«Ikke omtalt» om varselet sender svaret uten standpunkt til varselet etter punkt 32.2, og kjernen legger det til (VS-U119)', async () => {
     const { sendt, lagtTil } = await forholdssvaret();
-    await radio(LEGG_TIL.tausOmVarselet);
-    await radio(FORHOLDSSVAR.avslaarEndringsordre);
+    await radio(LEGG_TIL.ikkeOmtalt);
+    await radio(FORHOLDSSVAR.avslaar);
     await leggTil();
     await vi.waitFor(() => expect(lagtTil()).toBe(true));
     const svaret = (sendt[0] as { svar: { vurderinger: Record<string, unknown> } }).svar;
     expect(svaret.vurderinger).not.toHaveProperty('grunnlag_varslet_i_tide');
   });
 
-  it('punktet om varselet i oversikten over svaret er besvart med valget «Svaret sier ikke noe om varselet» (VS-U119, U-7 i BF-49)', async () => {
+  it('punktet om varselet i oversikten over svaret er besvart med valget «Ikke omtalt» (VS-U119, U-7 i BF-49)', async () => {
     await forholdssvaret();
     const ubesvart = () => screen.queryAllByText(SKJEMA.ikkeBesvart).length;
     const foer = ubesvart();
-    await radio(LEGG_TIL.tausOmVarselet);
+    await radio(LEGG_TIL.ikkeOmtalt);
     expect(ubesvart()).toBe(foer - 1);
   });
 
   it('valget står bare med standpunktet «godkjent», og sendes som et nytt svar med endringsordren', async () => {
     const { sendt, lagtTil } = await forholdssvaret();
     await radio(FORHOLDSSVAR.varselNei);
-    await radio(FORHOLDSSVAR.avslaarEndringsordre);
+    await radio(FORHOLDSSVAR.avslaar);
     expect(screen.queryByText(FORHOLDSSVAR.egenEndringsordre)).toBeNull();
     await radio(FORHOLDSSVAR.enigEndringsordre);
     expect(screen.getByText(FORHOLDSSVAR.egenEndringsordreHjelp)).toBeInTheDocument();
@@ -422,7 +422,7 @@ describe('kravet om forholdet lagt til (D-5, G-8)', () => {
     await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
       target: { value: '2026-10-12' },
     });
-    await radio(LEGG_TIL.kategorier.krav);
+    await radio(LEGG_TIL.merke.krav);
     expect(screen.getByRole('button', { name: LEGG_TIL.leggTil })).toBeInTheDocument();
     expect(screen.queryByText(SAKEN.kontraktsforhold)).toBeNull();
   });
