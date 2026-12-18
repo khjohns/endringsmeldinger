@@ -415,13 +415,18 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   (oppdragsgiver 17.11, #2163). I svaret på vederlagskravet og fristkravet, og i svaret på et
   varsel som står alene, står to eller tre korte svar i en knapperad (under), også tre svar
   (oppdragsgiver 16.12, #3016, #3018, #3022). Det gjør også oppgjørsformen i totalentreprenørens
-  vederlagskrav (#3017). I et svar lagt til står valget om varselet som kort
-  under hverandre, fordi det tredje svaret er langt (`varden/Kortsvar.svelte`).
+  vederlagskrav (#3017), og svaret på påberopelsen, svaret på forespørselen etter punkt 33.6.2 i
+  fristkravet, enhetsprisene i en kravpost, typen dokument og hvem som sendte korrespondansen
+  (#3082). I et svar lagt til står valget om varselet, spesifiseringen og forespørselen også i
+  knapperaden, med det tredje svaret «Ikke omtalt» (`varden/Kortsvar.svelte`, #3082). Med et
+  fjerde svar, som «Begrunnelsen er ikke et svar», står svarene som kort under hverandre.
 - **Knapperaden** (`varden/Knapperad.svelte`, variant A i skissen
   [vederlagssvar-knapper.html](../docs/design/prototyper/vederlagssvar-knapper.html),
   oppdragsgiver 16.12, #3016) er for to eller tre korte svar som utelukker hverandre, uten
-  forklaring per svar: «Ja» og «Nei, kravet er tapt», «Fast sum», «Enhetspriser» og
-  «Regningsarbeid», «Hele», «Deler» og «Ingenting», og «Alle», «Noen» og «Ingen». Et svar med mer enn en kort
+  forklaring per svar: «Ja» og «Nei, kravet er tapt», «Ja», «Nei» og «Ikke omtalt», «Fast sum»,
+  «Enhetspriser» og «Regningsarbeid», «Hele», «Deler» og «Ingenting», «Alle», «Noen» og «Ingen»,
+  og «Enig», «Avslår» og «Frafaller pålegget» (#3082). Svarene er korte, og spørsmålet sier hva de
+  gjelder: «Kan du beregne dagene nå?» har «Ja» og «Nei, ikke ennå». Et svar med mer enn en kort
   tilføyelse, et svar med komma inne i en lang setning eller en forklaring per svar
   står som kort under hverandre. Raden er et spor i `--knapperad-spor` med kant i
   `--control-border-color`, og det valgte svaret er en brikke i `--surface` med kant i
@@ -429,7 +434,10 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   inn ved første valg og glir til et nytt svar; med redusert bevegelse står den på plass.
   Valgene er radioknapper, så piltastene og skjermleseren virker som for en radiogruppe, og
   hver knapp er minst 44 px høy. En opplysning om svaret, som beløpet totalentreprenøren
-  tilbyr, står dempet under teksten i knappen, og navnet skjermleseren leser sier hva den er.
+  tilbyr, eller «Svaret er en endringsordre» under «Enig», står dempet under teksten i knappen, og
+  navnet skjermleseren leser sier hva den er. Henvisningen til NS 8407 står dempet til høyre på
+  linja med spørsmålet når raden ikke har en overskrift over seg, som «pkt. 34.3.2» ved
+  «Enhetsprisene» (`hjemmel`, #3082).
   Mangler svaret, står feilmeldingen under raden, og raden står nøytral. På smal skjerm
   fyller raden bredden, og knappene har luft til sidene. Et ord deles ikke: får svarene ikke plass
   ved siden av hverandre, også med 200 % tekst, står de under hverandre i sporet, og brikken glir
@@ -443,7 +451,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   - Finnes det et normalsvar, er valget en setning med en lenke til unntaket (se «Normalsvaret
     er en setning, unntaket en lenke»).
   - Én bekreftelse er en avkrysning, som «Jeg har kontrollert brevet».
-  - Et valg som åpner et felt, er radioknapper med feltet under det valgte svaret.
+  - Et valg som åpner et felt, er radioknapper med feltet under det valgte svaret. Har valget et
+    normalsvar, er det en lenke i stedet (se «Normalsvaret er en setning, unntaket en lenke»).
   - Mange alternativer får en velger med søk og grupper, som forholdene.
 - **Et valgfritt felt har «Valgfri» til høyre på linja med labelen**, som dempet tekst i 14 px
   (`varden/Valgfri.svelte`, som `Feltetikett` og `Valg` bruker, oppdragsgiver 16.11). Ordet
@@ -480,7 +489,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   «Varsles», så virkningen. Svaret på et varsel som står alene har datoene som setninger til det
   er gjennomgått.
 - **To vekter på et valg** (#1663). Kortet med ramme står for et
-  standpunkt på seksjonsnivå, som valget om forholdet. Inne i et åpent element er
+  standpunkt på seksjonsnivå med svar som ikke får plass i knapperaden, som svaret på
+  forespørselen med «Begrunnelsen er ikke et svar». Inne i et åpent element er
   valget radio og tekst, og bare det valgte svaret får flaten `--surface-selected`. Et valg med
   én forklaring per alternativ står som kort under hverandre. Korte svar i svaret på
   vederlagskravet og fristkravet, og på et varsel, står i knapperaden, også i en åpen kravpost
@@ -492,7 +502,10 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   34.4 for en kravpost: «Gis i dette brevet.», med lenken «Varselet for P2 er gitt før». Ordene
   står i [språkfila](../docs/sprak.md#ordene-i-brevene-og-skjemaene), «Varselet i kravet»
   ([VS-U49](../docs/plans/vedtak.md#vs-u49) og [VS-U50](../docs/plans/vedtak.md#vs-u50)
-  sier hva TE kan oppgi, ikke hvordan spørsmålet stilles).
+  sier hva TE kan oppgi, ikke hvordan spørsmålet stilles). Varselet om fristforlengelse og
+  varselet om vederlagsjustering som står alene, sendes som normalsvar, og lenken «Legg til et
+  varsel du har sendt før» åpner feltene for korrespondansen. Lenken «Send varselet nå» tømmer
+  dem igjen (#3082).
 - **Leselinja for et svar med lag** (#1663) viser standpunktet i det første
   laget som gjelder elementet, uten etiketten «Prinsipalt». Lagene under står som dempede linjer
   som begynner med vilkåret i klarspråk. Hvert standpunkt står på sin egen linje.

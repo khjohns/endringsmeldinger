@@ -85,13 +85,12 @@
         />
       {/if}
       {#if ikkeLagtTil}
-        <Valg
+        <Knapperad
           navn={id.dokumenttype}
           spoersmaal={SVARET_UTENFOR.typen}
           valg={typevalg}
           bind:verdi={svaret.dokumenttype}
           feil={feil(id.dokumenttype)}
-          stablet
         />
         <Datofelt
           id={id.dato}

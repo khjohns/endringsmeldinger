@@ -29,10 +29,12 @@
   import Melding from './Melding.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
+  import Varselmaaten from './Varselmaaten.svelte';
   import Varselveien from './Varselveien.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import {
@@ -882,13 +884,12 @@
           foresporselsbrev.sendt ? foresporselsbrev.registrert : null
         )}
       </p>
-      <Valg
+      <Knapperad
         navn={id('bokstav')}
-        spoersmaal={FRISTKRAV.hvordanSvarer}
+        spoersmaal={FRISTKRAV.kanBeregne}
+        hjemmel={['33.6.2 annet ledd']}
         valg={FRISTKRAV.bokstavValg}
         bind:verdi={() => v.bokstav, (x) => (v.bokstav = x ?? 'a')}
-        lett
-        stablet
       />
     </Spoersmaal>
   {/if}
@@ -944,19 +945,9 @@
       {#if varsel}
         {#if !registreres}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
         {#if kanSende && kanRegistrere}
-          <Valg
-            navn={id('maate')}
-            spoersmaal={FRISTKRAV.hvordanVarsler}
-            valg={[
-              { verdi: 'send', tekst: FRISTKRAV.varselmaate.send },
-              { verdi: 'registrer', tekst: FRISTKRAV.varselmaate.registrer },
-            ]}
-            bind:verdi={
-              () => (v.utenfor ? 'registrer' : 'send'),
-              (x) => (v.utenfor = x === 'registrer' ? (v.utenfor ?? tomKorrespondanse()) : null)
-            }
-            lett
-            stablet
+          <Varselmaaten
+            sendtFoer={!!utenfor}
+            onbytt={() => (v.utenfor = v.utenfor ? null : tomKorrespondanse())}
           />
         {/if}
         {#if utenfor}{@render varselUtenfor()}{/if}
