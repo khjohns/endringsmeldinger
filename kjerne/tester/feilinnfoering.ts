@@ -11195,15 +11195,36 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3092a',
     feilklasse:
-      'brevet med ett varsel etter punkt 34.4 får det lange navnet som tittel i tråden (oppdragsgiver 18.12 i #3092)',
+      'brevet med ett varsel etter punkt 34.4 får et annet navn enn «regningsarbeid» i tittelen i tråden (oppdragsgiver 18.12 i #3092)',
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
       [
-        '    return VARSELTITTEL_I_TRAADEN[foerste];',
-        "    return foerste === '34.4' ? 'Varsel før regningsarbeidet settes i gang' : VARSELTITTEL_I_TRAADEN[foerste];",
+        '  const varslet = TITLENES_ORDLYD.VARSLET;',
+        "  const varslet = { ...TITLENES_ORDLYD.VARSLET, '34.4': 'regningsarbeid før det settes i gang' };",
       ],
     ],
     mal: ['brevet med ett varsel etter punkt 34.4 heter «Varsel om regningsarbeid» i tråden'],
+  },
+  {
+    id: 'F3092b',
+    feilklasse:
+      'varselet etter punkt 34.1.2 står i tittelen i tråden sammen med et annet varsel (oppdragsgiver 18.12 i #3092)',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [
+      [
+        "  const hjemler = alle.some((h) => h !== '34.1.2') ? alle.filter((h) => h !== '34.1.2') : alle;",
+        '  const hjemler = alle;',
+      ],
+    ],
+    mal: ['varselet etter punkt 34.1.2 står ikke i tittelen sammen med et annet varsel'],
+  },
+  {
+    id: 'F3092c',
+    feilklasse:
+      'brevet med flere varsler av samme type har tittelen for ett varsel (oppdragsgiver 18.12 i #3092)',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [['    return hjemler.length === typene.length', '    return true']],
+    mal: ['to varsler av samme type nevner typen i flertall'],
   },
 ];
 /** En kopi av arbeidstreet. */

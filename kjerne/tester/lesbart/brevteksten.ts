@@ -983,7 +983,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'TITLENES_ORDLYD SVARET_GJELDER VARSLENE_I_VEDERLAGSKRAVET UTSAGNSTITTEL RETTINGSTITTEL VARSELTITTEL_I_TRAADEN KRAVTITTEL',
+    'TITLENES_ORDLYD SVARET_GJELDER VARSLENE_I_VEDERLAGSKRAVET UTSAGNSTITTEL RETTINGSTITTEL KRAVTITTEL',
     ['frosset/brevtittel.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'LINJENS_ORDLYD', ['frosset/linje.ts']],
@@ -1070,7 +1070,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'TITLENES_ORDLYD',
     'brevtekst',
-    'medSakskode svar korrigering svarene paaberopelsen utenTittel varsler VARSLET_I_SPORET',
+    'medSakskode svar korrigering svarene paaberopelsen utenTittel varsler flereVarsler VARSLET VARSLET_I_SPORET',
     ['frosset/brevtittel.ts'],
   ],
   [
