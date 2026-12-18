@@ -17,7 +17,7 @@ export const KUNNSKAPSDATO = haerdet({
   // Tråden (U-7, U-8).
   oppgitt: (d: string) =>
     `Klar over utgiftene ved produktivitetstap ${dato(d)}, ifølge totalentreprenøren.`,
-  /** Over «Oppgi datoen»: hvilke utgifter datoen gjelder, med ordene i kravet (U-7 i BF-52). */
+  /** Hvilke utgifter datoen gjelder, med ordene i kravet (U-7 i BF-52). Meldingen åpner brevet (#3087). */
   ikkeOppgitt:
     'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.',
   endrer: (forrige: Opplysningen | null) =>
@@ -25,13 +25,9 @@ export const KUNNSKAPSDATO = haerdet({
       ? `Endrer datoen i ${brevref(forrige.brev)}, som var ${dato(forrige.dato)}.`
       : 'Datoen var ikke oppgitt før.',
   endretI: (b: Brevref) => `Endret i ${brevref(b)}.`,
-  /** Ved varselet uten datoen, når TE har oppgitt den i et eget brev senere (U-7). */
-  oppgittSenere: (o: Opplysningen) =>
-    `Brevet oppgir ikke når utgiftene ble kjent. Totalentreprenørens siste opplysning er ${dato(o.dato)}, i ${brevref(o.brev)}.`,
-  oppgi: 'Oppgi datoen',
-  endre: 'Endre datoen',
-  handlingNavn: (oppgitt: boolean) =>
-    `${oppgitt ? 'Endre' : 'Oppgi'} datoen totalentreprenøren ble klar over at utgiftene ville påløpe`,
+  /** Lenken i verktøylinja over brevet sier hvilken dato den gjelder (#3087). */
+  oppgi: 'Oppgi når utgiftene ble kjent',
+  endre: 'Endre når utgiftene ble kjent',
   /** Hva brevet gjør med saken (D-4 og D-6 i BF-48), og `null` når byggherren ikke har svart. */
   staar: (lukket: boolean, svar: Brevref | null): string | null =>
     lukket

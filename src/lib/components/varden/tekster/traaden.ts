@@ -90,14 +90,6 @@ const TEKSTENE = haerdet({
     (levert === null
       ? LEVERINGEN.ikkeBekreftet
       : `Levert til Catenda ${dato(levert) === dato(sendt) ? '' : `${dato(levert)} `}${kl(levert)}.`),
-  /** Datoen TE oppgir, og avstanden til varselet, uten vurdering av fristen (U-8, MM-U50). */
-  klarOver: (d: string, brev: Brevref, dager: number) =>
-    `Totalentreprenøren ble klar over forholdet ${dato(d)} ifølge ${brevref(brev)}.` +
-    (dager < 0
-      ? ''
-      : dager === 0
-        ? ' Varselet i dette brevet kom samme dag.'
-        : ` Varselet i dette brevet kom ${dager} ${dager === 1 ? 'kalenderdag' : 'kalenderdager'} etter.`),
   knappenavn: (tekst: string, b: Pick<Brevet, 'nummer'>, hva: string) =>
     `${tekst}: ${b.nummer === null ? hva : `brev ${b.nummer}, ${hva}`}`,
   dokumentasjon: 'Dokumentasjon',

@@ -20,7 +20,6 @@
     brevITraaden,
     brevMedUtsagn,
     brevene,
-    klarOverForholdet,
     oppfoelgingene,
     type Brevet,
     type Sideprops,
@@ -60,7 +59,6 @@
   const dagene = $derived(kravdagene(u));
   const akseptfrist = $derived(akseptfristen(u, 'frist'));
   const varsel = $derived(u.spor.frist.varsler['33.4'] ?? null);
-  const klar = $derived(klarOverForholdet(u));
   // Forespørselen etter punkt 33.6.2 som ikke er besvart, med brevet den står i (U-9, D-10, OV-U109).
   const foresporsel = $derived.by(() => {
     const f = u.spor.frist.foresporsler.findLast(erUbesvart);
@@ -93,7 +91,7 @@
 
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
-{#snippet nederst(b: Brevet, aapen: boolean)}
+{#snippet nederst(b: Brevet)}
   {#if kravFoer.has(b.id)}
     <Melding art="info" levende={false}>
       {FRISTEN.kravFoerForesporselen(kravFoer.get(b.id) ?? null)}
@@ -108,7 +106,7 @@
       )}
     </Melding>
   {/if}
-  <Datolinjer {b} {klar} varselbrev={varsel?.dokument ?? null} {akseptfrist} {aapen} />
+  <Datolinjer {b} {akseptfrist} />
 {/snippet}
 
 <!-- Trekket står i sporhodet, som på siden for forholdet (#2642). -->

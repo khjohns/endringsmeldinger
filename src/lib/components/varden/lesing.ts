@@ -724,6 +724,18 @@ export function kunnskapsdatoene(u: Utledning): Kunnskapsdatoen[] {
 
 const kunnskapsdatoenePerUtledning = new WeakMap<Utledning, Kunnskapsdatoen[]>();
 
+/**
+ * Brevet handlingen for kunnskapsdatoen står ved: TEs siste opplysning, eller varselet når datoen
+ * ikke er oppgitt (U-4 i BF-48). Handlingen står i verktøylinja over brevet (#3087).
+ */
+export function kunnskapsdatobrevet(
+  opplysningene: readonly Kunnskapsdatoen[],
+  varselbrev: string | null
+): string | null {
+  const siste = opplysningene.find((o) => o.siste);
+  return siste ? siste.brev.id : varselbrev;
+}
+
 /** TEs siste opplysning om kunnskapsdatoen, eller `null` når datoen ikke er oppgitt (VS-U85). */
 export const sisteKunnskapsdatoen = (u: Utledning): Kunnskapsdatoen | null =>
   kunnskapsdatoene(u).find((o) => o.siste) ?? null;
@@ -1042,6 +1054,13 @@ export interface Sideprops {
    * korrespondanse lagt til (U-16 i BF-49).
    */
   onoeverst?: (oeverst: Snippet<[Brevet]> | undefined) => void;
+  /**
+   * Siden gir fra seg datohandlingen ved et brev, som står som lenke i verktøylinja over brevet
+   * (#3087). Lenken har `data-datohandling` med brevets ID, så meldingen i raden kan sette fokus på den.
+   */
+  onverktoy?: (verktoy: Snippet<[Brevet]> | undefined) => void;
+  /** Meldingen i raden åpner brevet og setter fokus på datohandlingen i verktøylinja (#3087). */
+  ondatohandling?: (brev: string) => void;
   /** Betegnelsen i MM-U30 for hvert spor, fra saksbildet (`betegnelsene`). */
   betegnelser: Record<Spor, Betegnelse | null>;
   /** Fristtabellen, til siden for fristen. */

@@ -414,13 +414,10 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(raden(eldst!.id).textContent).toContain('Ikke bekreftet levert til Catenda ennå');
   });
 
-  it('datoen TE oppgir og avstanden i kalenderdager står under brevet med varselet etter punkt 34.1.2 (U-8, G-6)', async () => {
+  it('datoen TE oppgir og avstanden i kalenderdager står ikke under brevet med varselet etter punkt 34.1.2 (oppdragsgiver 18.12 i #3108)', async () => {
     await vis(BF44.steg, (u) => brevene(u).find((b) => b.nummer === 2)!.id);
-    const linja = screen.getByText(/^Totalentreprenøren ble klar over forholdet/);
-    expect(linja.textContent).toBe(
-      'Totalentreprenøren ble klar over forholdet 15. september 2026 ifølge brev 1. Varselet i dette brevet kom 16 kalenderdager etter.'
-    );
-    expect(linja.closest('li')?.textContent).toContain('brev 2');
+    expect(document.querySelector('[aria-current="true"]')?.textContent).toContain('brev 2');
+    expect(screen.queryByText(/ble klar over forholdet|kalenderdager etter/)).toBeNull();
   });
 
   it('akseptfristen står ved byggherrens svar (U-11, HF-U23 punkt 4)', async () => {

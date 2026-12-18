@@ -217,12 +217,13 @@ describe('Siden for forholdet', () => {
     expect(u.spor.forhold.gjeldendeSvar).not.toBeNull();
   });
 
-  it('påberopelsen viser beskrivelsen av pålegget, som står som utdypningen under kravet, og datoen TE oppgir (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11)', async () => {
+  it('påberopelsen viser beskrivelsen av pålegget, som står som utdypningen under kravet, uten datoen TE oppgir når den ikke er korrigert (prototypen grunnlagsoversikt.html, oppdragsgiver 06.11, #3108)', async () => {
     await vis([PAABEROPELSE], (u) => ({ vist: u.spor.forhold.gjeldendeKrav!.dokument }));
     const brev = traad().getAllByRole('listitem')[0];
     expect(brev.querySelector('.sitat')?.textContent).toMatch(
-      /Beskrivelse av pålegget\s*«Pålegg om tegl på østfasaden\.»\s*Pålegget mottatt \d+\. \p{L}+ 2026 ifølge totalentreprenøren\./u
+      /Beskrivelse av pålegget\s*«Pålegg om tegl på østfasaden\.»/u
     );
+    expect(brev.textContent).not.toMatch(/Pålegget mottatt|ifølge totalentreprenøren/);
   });
 
   it('svaret med en påberopelse av sen varsling viser lagene slik brevet ga dem: prinsipalt varselet, subsidiært avslaget, og begrunnelsen (OV-U32, MM-U13)', async () => {

@@ -236,7 +236,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     expect(teksten().getAttribute('aria-invalid')).toBeNull();
   });
 
-  it('#1647: brevet med den nye versjonen viser datoen i brevtråden, selv om den gjentar TEs siste opplysning (MM-U59 punkt 10)', async () => {
+  it('brevet med den nye versjonen står uten datoen i brevtråden når den gjentar TEs siste opplysning (MM-U59 punkt 10, oppdragsgiver 18.12 i #3108)', async () => {
     aapne('BF-02C', 'te-vil-sende-ny-versjon');
     await tilForholdet();
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
@@ -255,7 +255,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
       .getAllByRole('heading', { name: /^Påberopelse av irregulær endring/ })
       .at(0)!
       .closest('li')!;
-    expect(nyVersjon.textContent).toMatch(/Pålegget mottatt 15\. september 2026/);
+    expect(nyVersjon.textContent).not.toMatch(/Pålegget mottatt/);
   });
 
   it('BF-02C steg 2C: datoen står ikke i arbeidsflaten; TE korrigerer den fra oversikten, teksten står når TE kommer tilbake, og den nye versjonen har den korrigerte datoen (BF-02A U-7, #1617)', async () => {
@@ -267,13 +267,19 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     expect(skjema.queryByText(/15\. september 2026/)).toBeNull();
     expect(skjema.queryByRole('button', { name: /Korriger datoen/ })).toBeNull();
     await fireEvent.input(teksten(), { target: { value: 'Utkastet mitt.' } });
-    // TE går tilbake til oversikten og korrigerer datoen ved datoen i brevtråden.
+    // TE går tilbake til oversikten, åpner påberopelsen og korrigerer datoen fra verktøylinja over
+    // brevet (oppdragsgiver 18.12 i #3087).
     await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til forholdet' }));
+    const paaberopelsen = within(
+      await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' })
+    )
+      .getAllByRole('heading', { name: /^Påberopelse av irregulær endring/ })
+      .at(-1)!
+      .closest('li')!;
+    const les = paaberopelsen.querySelector<HTMLElement>('[data-les]')!;
+    if (!les.closest('[aria-current="true"]')) await fireEvent.click(les);
     await fireEvent.click(
-      within(await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' })).getByRole(
-        'button',
-        { name: 'Korriger datoen pålegget ble mottatt' }
-      )
+      screen.getByRole('button', { name: 'Korriger når pålegget ble mottatt' })
     );
     await fireEvent.input(screen.getByLabelText('Ny dato for når pålegget ble mottatt'), {
       target: { value: '2026-09-20' },
