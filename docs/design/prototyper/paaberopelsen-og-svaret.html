@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Påberopelsen og svaret – skisse for #3107</title>
+<!--
+  Skisse for #3107, versjon 1 (18.12): kortet for forholdet under tråden, med byggherrens
+  standpunkter og lagene, og «Det tidligere svaret» inne i kortet. Raden i tråden har ingen
+  standpunkter eller utdrag. Tokenene er de lyse fra src/lib/termino.css (Varden). Teksten er
+  prototypetekst, men setningene om standpunktene er de tråden bruker i dag
+  (FORHOLDET.standpunkt, TIDLIGERE_SVAR). Tilstandene: #lagene, #ett-lag, #ikke-svart,
+  #tidligere-svar. Ingenting sendes.
+-->
+<style>
+:root {
+  --font-sans: 'Oslo Sans', 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --r-kort: 6px; --r-knapp: 6px;
+  --brand: #174d44; --canvas: #e9efec; --surface: #fff; --surface-inset: #f2f6f4;
+  --ink: #162925; --ink-2: #314840; --ink-3: #496057;
+  --rule-color: #d8e1dc; --rule-subtle-color: #e5ebe8;
+  --rule: 1px solid var(--rule-color); --rule-subtle: 1px solid var(--rule-subtle-color);
+  --flate-gjeldende: #dbe7e4; --traadstrek: #a4bbb1; --knappekant-sekundaer: #537b75;
+  --control-focus: #2656b8;
+  --spacing-1: 4px; --spacing-2: 8px; --spacing-3: 12px; --spacing-4: 16px; --spacing-5: 20px; --spacing-6: 24px;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--font-sans); color: var(--ink); background: var(--surface); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--control-focus); outline-offset: 2px; }
+
+.skisse { padding: 12px 16px; background: var(--canvas); border-bottom: var(--rule); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
+.skisse strong { font-weight: 600; }
+.skisse nav { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.skisse nav a { text-underline-offset: 3px; }
+.skisse label { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+
+.side { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 0 50px; padding: 0 0 0 50px; min-height: 100vh; }
+.venstre { padding-block: 32px 64px; }
+.hoeyre { background: var(--canvas); padding: 36px 50px; color: var(--ink-3); }
+.hoeyre .ark { background: var(--surface); border: var(--rule); padding: 32px 44px; min-height: 420px; }
+.hoeyre .ark p { margin-top: 12px; }
+
+h1 { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.under-h1 { margin-top: 4px; color: var(--ink-2); }
+
+.seksjon { margin-top: 40px; }
+.seksjon > header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+h2 { font-size: 18px; font-weight: 600; }
+.lenker { display: flex; gap: 20px; color: var(--brand); }
+
+/* Tråden: bare datolinja, tittelen og handlingene (#3107). */
+.traad { list-style: none; padding: 8px 0; background: var(--flate-gjeldende); border-radius: var(--r-kort); }
+.rad { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0 16px; padding: 10px 20px; position: relative; }
+.rad.valgt { box-shadow: inset 3px 0 0 var(--brand); }
+.ring { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; border: 1.5px solid var(--ink); background: var(--surface); }
+.ring.bh { background: var(--brand); color: #fff; border-color: var(--brand); }
+.datolinje { font-size: 12px; color: var(--ink-3); }
+.datolinje b { color: var(--ink); font-weight: 600; }
+.tittel { font-size: 16px; font-weight: 600; }
+.knapper { display: flex; gap: 12px; margin-top: 10px; }
+.knapp { font: inherit; font-weight: 500; padding: 9px 20px; border-radius: var(--r-knapp); background: var(--surface); border: 1px solid var(--knappekant-sekundaer); color: var(--brand); }
+
+.rammelinje { border-top: var(--rule); padding-block: 22px; display: flex; justify-content: space-between; align-items: baseline; }
+.rammelinje span { font-size: 12px; color: var(--ink-3); }
+
+/* Kortet (Kravkort i Varden). */
+.kort { margin-top: 24px; background: var(--surface); border-top: var(--rule); }
+.kort .hode { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; padding-top: 18px; }
+.kort h2 { font-size: 16px; }
+.kilde { font-size: 12px; color: var(--ink-3); }
+.kropp { padding-block: 16px 24px; }
+.lag + .lag { margin-top: 20px; }
+.lag h3 { font-size: 14px; font-weight: 600; color: var(--ink-3); padding-bottom: 8px; border-bottom: var(--rule-subtle); }
+.lag ul { list-style: none; padding: 0; }
+.lag li { padding-block: 8px; border-bottom: var(--rule-subtle); color: var(--ink); text-wrap: pretty; }
+.lag.dempet li { color: var(--ink-2); }
+.ikke-svart { color: var(--ink-3); }
+.tidligere { margin-top: 20px; }
+.tidligere h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.melding { padding: 12px 16px; border-left: 3px solid var(--ink); background: var(--surface-inset); }
+.melding p + p { margin-top: 8px; }
+
+/* Tilstandene som ankre. */
+.tilstand { display: none; }
+.tilstand:target, body:not(:has(.tilstand:target)) #lagene { display: block; }
+
+/* «Vis sporbarhet». */
+body.spor [data-spor] { outline: 1px dashed #b06b00; outline-offset: 2px; position: relative; }
+body.spor [data-spor]::after { content: attr(data-spor); position: absolute; top: -9px; right: 0; font-size: 10px; background: #fff1c8; color: #5f4a00; padding: 0 4px; }
+
+@media (max-width: 1180px) {
+  .side { grid-template-columns: minmax(0, 1fr); padding: 0 16px; }
+  .hoeyre { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="skisse">
+  <strong>Skisse #3107, v1</strong>
+  <nav aria-label="Tilstandene">
+    <a href="#lagene">Svar med lag</a>
+    <a href="#ett-lag">Svar med ett standpunkt</a>
+    <a href="#ikke-svart">Ikke svart</a>
+    <a href="#tidligere-svar">Det tidligere svaret</a>
+  </nav>
+  <label><input type="checkbox" onchange="document.body.classList.toggle('spor', this.checked)"> Vis sporbarhet</label>
+</div>
+
+<!-- ============ Svar med lag ============ -->
+<section class="tilstand" id="lagene" aria-label="Svar med lag">
+<div class="side">
+  <main class="venstre">
+    <h1>Manglende medvirkning eller leveranser fra byggherren</h1>
+    <p class="under-h1">Byggherren sendte siste brev 3. oktober 2026.</p>
+
+    <section class="seksjon" aria-labelledby="t1">
+      <header><h2 id="t1">Brevene i saken</h2><span class="lenker"><span>Send innlegg</span><span>Legg til korrespondanse</span></span></header>
+      <ol class="traad" data-spor="#3107: ingen standpunkter eller utdrag i raden">
+        <li class="rad valgt">
+          <span class="ring bh">BH</span>
+          <div>
+            <p class="datolinje"><b>Brev 2</b> 3. okt. 2026 · <b>gjeldende svar</b> på brev 1</p>
+            <p class="tittel">Svar på forholdet</p>
+            <div class="knapper"><button class="knapp">Oppdater påberopelse</button><button class="knapp">Godta svaret</button></div>
+          </div>
+        </li>
+        <li class="rad">
+          <span class="ring">TE</span>
+          <div>
+            <p class="datolinje"><b>Brev 1</b> 1. okt. 2026 · <b>gjeldende påberopelse</b>, besvart i brev 2</p>
+            <p class="tittel">Totalentreprenørens påberopelse</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <div class="rammelinje seksjon"><h2>Varsler og datoer</h2><span>2 oppføringer ›</span></div>
+
+    <section class="kort" aria-labelledby="k1" data-spor="#3107: kortet under tråden">
+      <div class="hode"><h2 id="k1">Påberopelsen og svaret</h2><span class="kilde">Påberopelsen i brev 1 og svaret i brev 2</span></div>
+      <div class="kropp">
+        <section class="lag" aria-labelledby="k1-l1" data-spor="OV-U32: lagene slik brevet ga dem">
+          <h3 id="k1-l1">Byggherrens standpunkt</h3>
+          <ul><li>Byggherren gjør gjeldende at varselet etter punkt 32.2 i brev 1 kom for sent.</li></ul>
+        </section>
+        <section class="lag dempet" aria-labelledby="k1-l2">
+          <h3 id="k1-l2">Hvis varselet etter punkt 32.2 kom i tide</h3>
+          <ul><li>Byggherren har ikke risikoen for forholdet.</li></ul>
+        </section>
+      </div>
+    </section>
+
+    <div class="rammelinje"><h2>Tilknyttede krav</h2><span>1 spor med varsel eller krav ›</span></div>
+    <div class="rammelinje"><h2>Trekk saken</h2><span>›</span></div>
+  </main>
+  <aside class="hoeyre" aria-label="Brevet">
+    <p><b>Brev 2</b> Sendt 3. oktober 2026 kl. 10.02</p>
+    <div class="ark"><p><b>Svar på forholdet i sak KOE-17</b></p><p>Brevet med begrunnelsen står her, slik det ble sendt.</p></div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ Svar med ett standpunkt ============ -->
+<section class="tilstand" id="ett-lag" aria-label="Svar med ett standpunkt">
+<div class="side">
+  <main class="venstre">
+    <h1>Manglende medvirkning eller leveranser fra byggherren</h1>
+    <p class="under-h1">Byggherren sendte siste brev 1. oktober 2026.</p>
+    <section class="seksjon" aria-labelledby="t2">
+      <header><h2 id="t2">Brevene i saken</h2><span class="lenker"><span>Send innlegg</span><span>Legg til korrespondanse</span></span></header>
+      <ol class="traad">
+        <li class="rad"><span class="ring bh">BH</span><div><p class="datolinje"><b>Brev 4</b> 1. okt. 2026 · <b>gjeldende svar</b> på brev 3</p><p class="tittel">Svar på krav om vederlagsjustering</p></div></li>
+        <li class="rad"><span class="ring">TE</span><div><p class="datolinje"><b>Brev 3</b> 1. okt. 2026 · <b>gjeldende krav</b>, besvart i brev 4</p><p class="tittel">Krav om vederlagsjustering</p></div></li>
+        <li class="rad valgt"><span class="ring bh">BH</span><div><p class="datolinje"><b>Brev 2</b> 1. okt. 2026 · <b>gjeldende svar</b> på brev 1</p><p class="tittel">Svar på forholdet</p><div class="knapper"><button class="knapp">Oppdater påberopelse</button><button class="knapp">Godta avslaget</button></div></div></li>
+        <li class="rad"><span class="ring">TE</span><div><p class="datolinje"><b>Brev 1</b> 1. okt. 2026 · <b>gjeldende påberopelse</b>, besvart i brev 2</p><p class="tittel">Totalentreprenørens påberopelse</p></div></li>
+      </ol>
+    </section>
+    <div class="rammelinje seksjon"><h2>Varsler og datoer</h2><span>2 oppføringer ›</span></div>
+    <section class="kort" aria-labelledby="k2">
+      <div class="hode"><h2 id="k2">Påberopelsen og svaret</h2><span class="kilde">Påberopelsen i brev 1 og svaret i brev 2</span></div>
+      <div class="kropp">
+        <section class="lag" aria-labelledby="k2-l1">
+          <h3 id="k2-l1">Byggherrens standpunkt</h3>
+          <ul><li>Byggherren har ikke risikoen for forholdet.</li></ul>
+        </section>
+      </div>
+    </section>
+    <div class="rammelinje"><h2>Tilknyttede krav</h2><span>1 spor med varsel eller krav ›</span></div>
+    <div class="rammelinje"><h2>Trekk saken</h2><span>›</span></div>
+  </main>
+  <aside class="hoeyre" aria-label="Brevet">
+    <p><b>Brev 2</b> Sendt 1. oktober 2026 kl. 10.02</p>
+    <div class="ark"><p><b>Svar på forholdet i sak KOE-17</b></p><p>Byggherren har ikke risikoen for forholdet (NS 8407 punkt 22).</p><p><b>Begrunnelse</b><br>Begrunnelsen står bare her, ikke i tråden og ikke i kortet.</p></div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ Ikke svart ============ -->
+<section class="tilstand" id="ikke-svart" aria-label="Ikke svart">
+<div class="side">
+  <main class="venstre">
+    <h1>Manglende medvirkning eller leveranser fra byggherren</h1>
+    <p class="under-h1">Totalentreprenøren sendte siste brev 5. oktober 2026.</p>
+    <section class="seksjon" aria-labelledby="t3">
+      <header><h2 id="t3">Brevene i saken</h2><span class="lenker"><span>Send innlegg</span><span>Legg til korrespondanse</span></span></header>
+      <ol class="traad">
+        <li class="rad valgt"><span class="ring">TE</span><div><p class="datolinje"><b>Brev 3</b> 5. okt. 2026 · <b>gjeldende påberopelse</b></p><p class="tittel">Totalentreprenørens påberopelse</p></div></li>
+        <li class="rad"><span class="ring bh">BH</span><div><p class="datolinje"><b>Brev 2</b> 3. okt. 2026 · svar på brev 1</p><p class="tittel">Svar på forholdet</p></div></li>
+        <li class="rad"><span class="ring">TE</span><div><p class="datolinje"><b>Brev 1</b> 1. okt. 2026 · besvart i brev 2, oppdatert i brev 3</p><p class="tittel">Påberopelse av manglende medvirkning eller leveranser fra byggherren</p></div></li>
+      </ol>
+    </section>
+    <div class="rammelinje seksjon"><h2>Varsler og datoer</h2><span>2 oppføringer ›</span></div>
+    <section class="kort" aria-labelledby="k3" data-spor="Som «Kravet og svaret»: svaret står bare når det gjelder den gjeldende påberopelsen">
+      <div class="hode"><h2 id="k3">Påberopelsen og svaret</h2><span class="kilde">Påberopelsen i brev 3</span></div>
+      <div class="kropp"><p class="ikke-svart">Byggherren har ikke svart på denne påberopelsen.</p></div>
+    </section>
+    <div class="rammelinje"><h2>Tilknyttede krav</h2><span>Ingen ›</span></div>
+    <div class="rammelinje"><h2>Trekk saken</h2><span>›</span></div>
+  </main>
+  <aside class="hoeyre" aria-label="Brevet">
+    <p><b>Brev 3</b> Sendt 5. oktober 2026 kl. 09.14</p>
+    <div class="ark"><p><b>Påberopelse av manglende medvirkning eller leveranser fra byggherren</b></p><p>Beskrivelsen står bare her.</p></div>
+  </aside>
+</div>
+</section>
+
+<!-- ============ Det tidligere svaret ============ -->
+<section class="tilstand" id="tidligere-svar" aria-label="Det tidligere svaret">
+<div class="side">
+  <main class="venstre">
+    <h1>Manglende medvirkning eller leveranser fra byggherren</h1>
+    <p class="under-h1">Byggherren sendte siste brev 8. oktober 2026.</p>
+    <section class="seksjon" aria-labelledby="t4">
+      <header><h2 id="t4">Brevene i saken</h2><span class="lenker"><span>Send innlegg</span><span>Legg til korrespondanse</span></span></header>
+      <ol class="traad">
+        <li class="rad valgt"><span class="ring bh">BH</span><div><p class="datolinje"><b>Brev 4</b> 8. okt. 2026 · <b>gjeldende svar</b> på brev 1</p><p class="tittel">Svar på forholdet</p><div class="knapper"><button class="knapp">Oppdater påberopelse</button><button class="knapp">Godta avslaget</button></div></div></li>
+        <li class="rad"><span class="ring">TE</span><div><p class="datolinje"><b>Brev 3</b> 4. okt. 2026 · godtar svaret i brev 2</p><p class="tittel">Aksept av svaret</p></div></li>
+        <li class="rad"><span class="ring bh">BH</span><div><p class="datolinje"><b>Brev 2</b> 3. okt. 2026 · svar på brev 1, godtatt i brev 3</p><p class="tittel">Svar på forholdet</p></div></li>
+        <li class="rad"><span class="ring">TE</span><div><p class="datolinje"><b>Brev 1</b> 1. okt. 2026 · <b>gjeldende påberopelse</b>, besvart i brev 2 og 4</p><p class="tittel">Totalentreprenørens påberopelse</p></div></li>
+      </ol>
+    </section>
+    <div class="rammelinje seksjon"><h2>Varsler og datoer</h2><span>2 oppføringer ›</span></div>
+    <section class="kort" aria-labelledby="k4">
+      <div class="hode"><h2 id="k4">Påberopelsen og svaret</h2><span class="kilde">Påberopelsen i brev 1 og svaret i brev 4</span></div>
+      <div class="kropp">
+        <section class="lag" aria-labelledby="k4-l1">
+          <h3 id="k4-l1">Byggherrens standpunkt</h3>
+          <ul><li>Byggherren har ikke risikoen for forholdet.</li></ul>
+        </section>
+        <section class="tidligere" aria-labelledby="k4-t" data-spor="Tidligeresvar uten kortform: inne i kortet, som i «Kravet og svaret» (S-2 i #2014, OV-U110)">
+          <h3 id="k4-t">Det tidligere svaret</h3>
+          <div class="melding"><p>Partene er enige om svaret i brev 2. Totalentreprenøren godtok det i brev 3. Brev 4 avviker fra denne enigheten.</p></div>
+        </section>
+      </div>
+    </section>
+    <div class="rammelinje"><h2>Tilknyttede krav</h2><span>1 spor med varsel eller krav ›</span></div>
+    <div class="rammelinje"><h2>Trekk saken</h2><span>›</span></div>
+  </main>
+  <aside class="hoeyre" aria-label="Brevet">
+    <p><b>Brev 4</b> Sendt 8. oktober 2026 kl. 13.40</p>
+    <div class="ark"><p><b>Svar på forholdet i sak KOE-17</b></p><p>Brevet står her.</p></div>
+  </aside>
+</div>
+</section>
+</body>
+</html>

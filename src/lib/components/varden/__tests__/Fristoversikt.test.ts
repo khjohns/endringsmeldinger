@@ -304,6 +304,29 @@ describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
 });
 
 describe('Siden for fristforlengelsen', () => {
+  it('leveringen til Catenda står ved svaret med akseptfristen, og ved et brev som ikke er levert ennå, som i vederlaget (G-5, U-11 i BF-44, HF-U23 punkt 4, #3104)', async () => {
+    const u = await utledning(BF45.steg);
+    const svaret = u.spor.frist.gjeldendeSvar!.dokument;
+    const kravet = u.spor.frist.gjeldendeKrav!.dokument;
+    render(Fristoversikt, {
+      u,
+      betegnelser: { forhold: null, vederlag: null, frist: null },
+      fristtabell: TABELLEN,
+      onles: () => {},
+      vist: svaret,
+      levering: new Map([
+        [svaret, { levert: new Date().toISOString(), stanset: false }],
+        [kravet, { levert: null, stanset: false }],
+      ]),
+    });
+    const [vedSvaret, ikkeLevert, ...flere] = [...document.querySelectorAll('.levering')];
+    expect(flere).toEqual([]);
+    expect(vedSvaret!.closest('li')?.textContent).toContain('Akseptfrist');
+    expect(vedSvaret!.textContent).toMatch(/^Sendt kl\.\u00a0\d{2}\.\d{2}\. Levert til Catenda /u);
+    expect(ikkeLevert!.closest('li')?.getAttribute('data-brev-id')).toBe(kravet);
+    expect(ikkeLevert!.textContent).toMatch(/Ikke bekreftet levert til Catenda ennå\.$/);
+  });
+
   it('den åpne raden har ikke dagene i kravet, og varselet uten dager sier det i tittelen; akseptfristen står ved svaret (U-1, U-8, U-11, #3106, #3109)', async () => {
     await vis(BF45.steg, (u) => u.spor.frist.gjeldendeKrav!.dokument);
     expect(screen.getByRole('heading', { name: 'Fristforlengelse', level: 2 })).toBeTruthy();

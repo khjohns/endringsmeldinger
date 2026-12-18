@@ -23,7 +23,7 @@
     type Sideprops,
   } from './lesing';
   import Knapp from './Knapp.svelte';
-  import { KUNNSKAPSDATO, LEGG_TIL, TRAADEN, VEDERLAGET } from './tekster';
+  import { KUNNSKAPSDATO, LEGG_TIL, VEDERLAGET } from './tekster';
   import { foersteVarsel3413 } from '#lib/kjernesak/vederlagskrav.ts';
   import {
     kravbeloepene,
@@ -49,7 +49,7 @@
     handlingerVed = [],
     handling,
     brevet,
-    levering = new Map(),
+    levering,
     vedleggslevering,
     traadlenkene,
     onoeverst,
@@ -116,18 +116,9 @@
   {#if poster}<p class="kravtall">{LEGG_TIL.varseletGittMedKravet(poster)}</p>{/if}
 {/snippet}
 
-<!-- Leveringen til Catenda ved svaret med akseptfristen og ved et brev som ikke er levert ennå
-     (G-5 og U-11, HF-U23 punkt 4). Datoen etter punkt 34.1.3 og handlingen står under datoen for
-     forholdet, og akseptfristen sist over handlingene ved svaret (U-4 i BF-48). -->
-{#snippet fristen(b: Brevet, aapen: boolean)}
-  {@const l = levering.get(b.id)}
-  <!-- Et brev som ikke er levert ennå, sier det også når raden er lukket. Et stanset brev sier det i
-       tråden (LV-U94). -->
-  {#if l?.levert === null && !l.stanset}
-    <p class="levering">{TRAADEN.levering(b.registrert, null)}</p>
-  {:else if aapen && l?.levert && akseptfrist?.brev === b.id}
-    <p class="levering">{TRAADEN.levering(b.registrert, l.levert)}</p>
-  {/if}
+<!-- Datoen etter punkt 34.1.3 og handlingen står under datoen for forholdet, og akseptfristen sist
+     over handlingene ved svaret (U-4 i BF-48). Leveringen står i tråden (#3104). -->
+{#snippet fristen(b: Brevet)}
   <Datolinjer {b} {akseptfrist}>
     {#snippet foerFristen()}
       <Kunnskapsdatolinje
@@ -162,6 +153,7 @@
     {forslag}
     nederst={fristen}
     {levering}
+    brevMedAkseptfrist={akseptfrist?.brev}
     {vedleggslevering}
     {vist}
     {smal}
@@ -186,10 +178,3 @@
     {sporvisning}
     onforholdet={onspor && (() => onspor('forhold'))}
   />{/if}
-
-<style>
-  .levering {
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-</style>

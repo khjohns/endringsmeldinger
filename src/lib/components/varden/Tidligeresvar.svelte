@@ -1,13 +1,11 @@
 <!--
-  Det tidligere svaret i kortet «Kravet og svaret», under byggherrens standpunkt, og som eget kort
-  på siden for forholdet, som ikke har det kortet (`kort`): det byggherrens
+  Det tidligere svaret nederst i kortet «Kravet og svaret» og «Påberopelsen og svaret» (#3107): det byggherrens
   gjeldende svar senker (S-1 i #2014, HF-U29 punkt 8, HF-U33), og enighetene om eldre svar med om
   det gjeldende svaret stemmer med dem (S-2 i #2014, OV-U110). Står ingenting, vises ingenting.
 -->
 <script lang="ts">
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import Kravkort from './Kravkort.svelte';
   import Melding from './Melding.svelte';
   import type { Brevet, Sideprops } from './lesing';
   import { brevrefStor, TIDLIGERE_SVAR } from './tekster';
@@ -18,14 +16,12 @@
     spor,
     sporvisning,
     svarbrev,
-    kort = false,
   }: {
     u: Utledning;
     spor: Spor;
     sporvisning: Sideprops['sporvisning'];
     /** Brevet med byggherrens gjeldende svar. */
     svarbrev: Brevet | null;
-    kort?: boolean;
   } = $props();
   const uid = $props.id();
 
@@ -38,19 +34,13 @@
   );
 </script>
 
-{#snippet merknaden()}
-  <Melding art="info" levende={false}>
-    {#each senkning as linje, i (i)}<p>{linje}</p>{/each}
-    {#each enigheter as linjer, i (i)}<p>{linjer.join(' ')}</p>{/each}
-  </Melding>
-{/snippet}
-
-{#if (senkning.length || enigheter.length) && kort}
-  <Kravkort tittel={TIDLIGERE_SVAR.tittel}>{@render merknaden()}</Kravkort>
-{:else if senkning.length || enigheter.length}
+{#if senkning.length || enigheter.length}
   <section class="tidligere" aria-labelledby={`${uid}-tittel`}>
     <h3 id={`${uid}-tittel`}>{TIDLIGERE_SVAR.tittel}</h3>
-    {@render merknaden()}
+    <Melding art="info" levende={false}>
+      {#each senkning as linje, i (i)}<p>{linje}</p>{/each}
+      {#each enigheter as linjer, i (i)}<p>{linjer.join(' ')}</p>{/each}
+    </Melding>
   </section>
 {/if}
 

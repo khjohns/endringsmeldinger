@@ -224,6 +224,17 @@ function artAv(d: Dokument): Brevet['art'] {
 const brevenePerUtledning = new WeakMap<Utledning, Brevet[]>();
 
 /**
+ * Byggherrens gjeldende svar når det gjelder det gjeldende kravet eller den gjeldende
+ * påberopelsen i sporet, ellers `null`. Kortene under tråden viser bare et slikt svar (#3107).
+ */
+export function svaretPaaGjeldende(u: Utledning, spor: Spor): Svar | null {
+  const s = u.spor[spor];
+  return s.gjeldendeSvar && s.gjeldendeSvar.gjelder === s.gjeldendeKrav?.id
+    ? s.gjeldendeSvar
+    : null;
+}
+
+/**
  * Brevene i saken i rekkefølgen i journalen, lest én gang per utledning og delt av alle
  * kallerne (#2000).
  */
