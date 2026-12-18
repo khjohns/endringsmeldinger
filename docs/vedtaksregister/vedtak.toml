@@ -23278,6 +23278,39 @@ tekst = '''
 versjon 4 opphever postene den tar hele innholdet fra (OV-U92 (a), «henvisningene gjelder samlevedtaket»).'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "EO-U50"
+dato = 2026-12-18
+hvem = "oppdragsgiver"
+kilde = ["#2999"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 18.12 til oppdragsgiver som spørsmål 1 i [spørsmålsfila](../vedlegg/endringsordren-post-avvik-2026-12-18/sporsmal.md), med bakgrunnen, belegget, anbefalingen og det valget styrer der. Hullet sto i kommentaren 7808067947 i #2999. Oppdragsgiver ba om en forklaring, og forklaringen med flytdiagrammet står i samme fil.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 18.12, ordrett: «1: er det KOE-017 eller er det EO (som omfatter KOE) som forlenger fristen? Jeg tenker kanskje EO (partene kan være bundet av KOE, men det avgjør ikke løsningen, og ved EO så formaliseres det). Og i så fall blir løsningen A. Spørsmålet lar seg løse ut fra prinisppet om at det er EO som formaliserer.» Svaret er A.'''
+forhold = [{ art = "utvider", vedtak = "eo-u49" }]
+folge = '''
+Utvidelsen gjelder setningen fra EO-U46 i «Fullmakt og verdi» i EO-U49. I tråd med EO-U40, VS-U88 punkt 15 og EO-U49 punkt 70. Bygges i #2999.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Dagene i en post om fristen teller som godkjent av byggherren for fullmakten, og saken tas ut for fullmakten. Det gjelder også når posten avviker fra en registrert enighet eller fra dager byggherren har godkjent. Enigheten teller fortsatt i datoen i skjemaet (EO-U49 punkt 70).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Er partene enige om dagene i saken, tas saken ikke ut, og enigheten teller for fullmakten. Dagene i posten teller bare i verdien av endringsordren. Uten enighet gjelder A. Endrer setningen fra EO-U40 i EO-U49 for en sak med registrert enighet.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Dagene i posten teller som avtalt, og forlengelsen telles fra endringsordren. KOE-saken tas ut, både for fullmakten og i datoen i skjemaet. Endrer setningen fra EO-U40 og VS-U88 punkt 15.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Sendte brev, regelendring og saker kjernen ikke forstår"
 etter = '''
