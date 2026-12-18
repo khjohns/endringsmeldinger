@@ -6,7 +6,7 @@
   datoen etter punkt 34.1.3 (U-1 i BF-48). Kjernen tilbyr bestemmelsene og avviser det den ikke
   godtar.
 -->
-<script lang="ts" generics="H extends Varselhjemmel">
+<script lang="ts" generics="H extends Varselhjemmel | null">
   import type { Snippet } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import type { Varselhjemmel } from '#kjerne/typer.ts';
@@ -38,6 +38,8 @@
     fastDato,
     klarOverHjelp,
     feil,
+    ikkeValgt,
+    overskrift = 'h4',
   }: {
     /** ID-en for et felt, som `manglerIRadene` bygger med samme prefiks. */
     id: (felt: string) => string;
@@ -60,15 +62,25 @@
     fastDato?: Snippet;
     klarOverHjelp: string;
     feil: (felt: string) => string | null;
+    /**
+     * Navnet på en ny rad uten bestemmelse. Med det har en ny rad ingen bestemmelse før parten
+     * velger den (#3137); uten det får den den første kjernen tilbyr.
+     */
+    ikkeValgt?: string;
+    /** Nivået på overskriften i raden, under overskriften i skjemaet. */
+    overskrift?: 'h3' | 'h4';
   } = $props();
 
   const iDag = dagensDato();
-  const navnet = (r: Varselrad<H>) => VARSELNAVN[r.hjemmel];
+  const navnet = (r: Varselrad<H>) =>
+    r.hjemmel === null ? (ikkeValgt ?? '') : VARSELNAVN[r.hjemmel as Varselhjemmel];
+  const hjemlene = (r: Varselrad<H>) =>
+    hjemlerForRaden(valg, r, tilbudt, rekkefoelge).filter((h): h is NonNullable<H> => h !== null);
   const nummeret = (r: Varselrad<H>) => valg.rader.indexOf(r) + 1;
   const ledige = $derived(hjemlerForRaden(valg, null, tilbudt, rekkefoelge));
 
   async function leggTil() {
-    const r = nyVarselrad(valg, ledige[0]!);
+    const r = nyVarselrad(valg, ikkeValgt === undefined ? ledige[0]! : (null as H));
     valg.rader.push(r);
     await endre(r.noekkel);
   }
@@ -105,10 +117,10 @@
   {@const linje = underlinjen(r, registreres)}
   <div class="linje">
     <span class="nr" aria-hidden="true">{nummeret(r)}</span>
-    <h4 class="navn">
+    <svelte:element this={overskrift} class="navn">
       <span class="visually-hidden">{nummeret(r)}.</span>{navnet(r)}
-      <span class="merke">{hjemmelsmerke(r.hjemmel)}</span>
-    </h4>
+      {#if r.hjemmel !== null}<span class="merke">{hjemmelsmerke(r.hjemmel)}</span>{/if}
+    </svelte:element>
     {#if aapen !== n}
       <span class="handlinger">
         <Knapp
@@ -132,12 +144,12 @@
     <div class="aapen">
       <Valg
         navn={id(`hjemmel-${n}`)}
-        spoersmaal={VEDERLAGSVARSEL.hvaVarsler}
+        spoersmaal={registreres ? VEDERLAGSVARSEL.hvaVarslet : VEDERLAGSVARSEL.hvaVarsler}
         stablet
         lett
-        valg={hjemlerForRaden(valg, r, tilbudt, rekkefoelge).map((h) => ({
+        valg={hjemlene(r).map((h) => ({
           verdi: h,
-          tekst: `${VARSELNAVN[h]} (${hjemmelsmerke(h)})`,
+          tekst: `${VARSELNAVN[h as Varselhjemmel]} (${hjemmelsmerke(h as Varselhjemmel)})`,
         }))}
         bind:verdi={
           () => r.hjemmel,
@@ -191,7 +203,7 @@
 {/snippet}
 
 {#if valg.rader.length}
-  <ol class="rader">
+  <ol class="rader innfelte-poster">
     {#each valg.rader as r (r.noekkel)}
       <li class="rad" id={id(`rad-${r.noekkel}`)} class:aapen-post={aapen === r.noekkel}>
         {@render raden(r)}
@@ -201,14 +213,18 @@
 {/if}
 <div class="leggtil">
   {#if ledige.length}
-    <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
-      ><Plus size={16} aria-hidden="true" />{VEDERLAGSVARSEL.leggTil}</Knapp
+    <Knapp
+      variant="lenke"
+      iFlukt
+      id={id('legg-til')}
+      aria-describedby={feil('legg-til') ? id('legg-til-feil') : undefined}
+      onclick={leggTil}><Plus size={16} aria-hidden="true" />{VEDERLAGSVARSEL.leggTil}</Knapp
     >
   {:else}
     <p class="dempet" id={id('legg-til')} tabindex="-1">{VEDERLAGSVARSEL.ingenFlere}</p>
   {/if}
 </div>
-{#if feil('legg-til')}<p class="feilmelding">{feil('legg-til')}</p>{/if}
+{#if feil('legg-til')}<p class="feilmelding" id={id('legg-til-feil')}>{feil('legg-til')}</p>{/if}
 
 <style>
   .dempet {
@@ -278,19 +294,12 @@
     gap: var(--spacing-4);
     padding: 0 0 var(--spacing-4) calc(2ch + var(--spacing-3));
   }
-  /* I brevskjemaet har flaten for den åpne raden luften (`Brevskjema`). */
-  :global(.brevskjema) .aapen-post .linje {
+  /* Flaten for den åpne raden har luften (`skjemaelementer.css`). */
+  .aapen-post .linje {
     padding-top: 0;
   }
-  :global(.brevskjema) .aapen-post .aapen {
+  .aapen-post .aapen {
     padding-bottom: 0;
-  }
-  .postfot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
   }
   .leggtil {
     display: flex;

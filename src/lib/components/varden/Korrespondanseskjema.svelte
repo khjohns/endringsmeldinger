@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Part, Spor } from '#kjerne/typer.ts';
+  import type { Part, Spor, Varselhjemmel } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
@@ -138,12 +138,14 @@
           { ...valg.varsler, utenfor: valg.korrespondanse },
           {
             prefiks: uid,
-            navnet: (r: Varselrad) => LEGG_TIL.varselnavn[r.hjemmel],
+            navnet: (r: Varselrad<Varselhjemmel | null>) =>
+              r.hjemmel === null ? LEGG_TIL.varselIkkeValgt : LEGG_TIL.varselnavn[r.hjemmel],
             sendes: valg.korrespondanse.dato || null,
             tilbudt: varslene,
             etterBrevet: kjernesak.kunnskapsdatoEtterBrevet,
             tekstene: {
               ingen: VEDERLAGSVARSEL.ingenVarsler,
+              velg: LEGG_TIL.velgVarselet,
               kanIkke: VEDERLAGSVARSEL.kanIkkeRegistreres,
               arbeidMangler: (h) => VEDERLAGSVARSEL.beskrivelse[h].mangler,
               etterBrevet: KUNNSKAPSDATO.etterSendt,
@@ -165,7 +167,7 @@
         flyt.feil(varselmangler.find((m) => m.felt === id(felt))))
       : null;
   let aapenRad = $state<string | null>(null);
-  let radene = $state<Varselrader<(typeof varslene)[number]> | null>(null);
+  let radene = $state<Varselrader<Varselhjemmel | null> | null>(null);
   let oppsummering = $state<HTMLElement | null>(null);
 
   const viderekategori = (k: Korrespondansekategori | null): k is 'krav' | 'svar' =>
@@ -287,6 +289,8 @@
                   sisteKunnskapsdato={!!sisteKunnskapsdato}
                   {fastDato}
                   klarOverHjelp={LEGG_TIL.klarOverHjelp}
+                  ikkeValgt={LEGG_TIL.varselIkkeValgt}
+                  overskrift="h3"
                   {feil}
                 />
               </fieldset>

@@ -17,6 +17,8 @@ export const VEDERLAGSVARSEL = haerdet({
   radhjelp: 'Ett varsel per rad. Hvert varsel står som et eget avsnitt i brevet.',
   radhjelpRegistrert: 'Ett varsel per rad, slik dokumentet varslet dem.',
   hvaVarsler: 'Hva varsler du?',
+  /** Et varsel sendt utenfor løsningen: dokumentet varslet, ikke brukeren nå (#3137). */
+  hvaVarslet: 'Hva varslet dokumentet?',
   /** Beskrivelsen i varselet etter § 34.3.3 og § 34.4 (VS-U96 punkt 27, VS-U105). Ordene er design. */
   beskrivelse: {
     '34.3.3': {

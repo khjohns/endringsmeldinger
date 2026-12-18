@@ -1069,7 +1069,7 @@
   .frist {
     border-bottom: var(--rule);
   }
-  /* Flaten for den åpne fristen står i `Brevskjema` (#2945). */
+  /* Flaten for den åpne fristen står i `skjemaelementer.css` (#2945, #3137). */
   .frist.aapen-post {
     display: flex;
     flex-direction: column;

@@ -132,6 +132,7 @@ export function manglerIVarslingen(
     etterBrevet,
     tekstene: {
       ingen: VEDERLAGSVARSEL.ingenVarsler,
+      velg: VEDERLAGSVARSEL.ingenVarsler,
       kanIkke: v.utenfor ? VEDERLAGSVARSEL.kanIkkeRegistreres : VEDERLAGSVARSEL.kanIkkeSendes,
       arbeidMangler: (h) => VEDERLAGSVARSEL.beskrivelse[h].mangler,
       etterBrevet: KUNNSKAPSDATO.etterBrevet,

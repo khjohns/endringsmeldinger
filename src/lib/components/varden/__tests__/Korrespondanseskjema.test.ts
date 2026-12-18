@@ -892,6 +892,23 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
     await vi.waitFor(() => expect(lagtTil).toEqual(['varsel']));
   });
 
+  it('en ny rad har ingen bestemmelse før parten velger den, og uten valg legges ingenting til (/code-review, #3137)', async () => {
+    const { tilServeren } = await skjemaet(medGrunnlag, 'TE', 'vederlag');
+    await fyllUt('2026-10-16');
+    await radio(LEGG_TIL.merke.varsel);
+    await fireEvent.click(screen.getByRole('button', { name: VEDERLAGSVARSEL.leggTil }));
+    const alternativene = within(screen.getByRole('group', { name: VEDERLAGSVARSEL.hvaVarslet }));
+    expect(
+      alternativene.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)
+    ).toEqual([]);
+    await fireEvent.click(screen.getByRole('button', { name: VEDERLAGSVARSEL.ferdig }));
+    await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
+    expect(tilServeren).toEqual([]);
+    expect(
+      screen.getByText(`${LEGG_TIL.varselIkkeValgt}: ${LEGG_TIL.velgVarselet}`, { selector: 'a' })
+    ).toBeInTheDocument();
+  });
+
   it('kontrollsak: en ny rad tilbyr ikke varselet om vederlagsjustering når en annen rad har det, men varselet etter punkt 34.4 igjen (varselfeil i kjernen, SK-12)', async () => {
     await skjemaet(medGrunnlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
@@ -900,7 +917,7 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
     await leggTilVarsel(/^Varsel før regningsarbeidet/, 'Graving ved kum 4');
     await fireEvent.click(screen.getByRole('button', { name: VEDERLAGSVARSEL.leggTil }));
     const alternativene = screen.getByRole('group', {
-      name: VEDERLAGSVARSEL.hvaVarsler,
+      name: VEDERLAGSVARSEL.hvaVarslet,
     }).textContent!;
     expect(alternativene).not.toMatch(/Varsel om vederlagsjustering/);
     expect(alternativene).toMatch(/Varsel før regningsarbeidet/);

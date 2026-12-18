@@ -138,6 +138,9 @@ export const LEGG_TIL = haerdet({
   varsleneHjelp:
     'Ett varsel per rad, slik dokumentet varslet dem. Varslene er gitt den dagen dokumentet ble sendt.',
   varselnavn: VARSELNAVN,
+  /** #3137: en ny rad har ingen bestemmelse før parten velger den. */
+  varselIkkeValgt: 'Nytt varsel',
+  velgVarselet: 'Velg hva dokumentet varslet.',
   klarOverHjelp: 'Datoen dokumentet oppgir, hvis det oppgir en.',
   neste: {
     krav: 'Kravskjemaet åpnes når du går videre. Det viser til korrespondansen, og du fyller det ut slik kravet står i dokumentet, uten begrunnelsen.',

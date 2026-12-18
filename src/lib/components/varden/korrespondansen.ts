@@ -197,7 +197,7 @@ export interface Lagttilvalg {
   /** Svaret aksepten gjelder. */
   svar: string | null;
   /** Varslene i korrespondansen, én per rad, i flere spor (#2455, U-5 i BF-49, #3137). */
-  varsler: Varselradene;
+  varsler: Varselradene<Varselhjemmel | null>;
 }
 
 export const tomtLagtTil = (spor: Spor): Lagttilvalg => ({
@@ -330,7 +330,7 @@ export function varselet(v: Lagttilvalg) {
   return {
     type: 'varsel' as const,
     varsler: VARSELREKKEFOELGEN.flatMap((h) =>
-      v.varsler.rader.filter((x) => x.hjemmel === h).map(varselposten)
+      v.varsler.rader.flatMap((x) => (x.hjemmel === h ? [varselposten({ ...x, hjemmel: h })] : []))
     ),
     ...r,
     korrespondansetype: r.korrespondansetype!,
