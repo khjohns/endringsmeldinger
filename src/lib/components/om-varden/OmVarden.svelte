@@ -143,7 +143,7 @@
   }
   h1 {
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: var(--sperring-24);
   }
   .ingress {
@@ -158,7 +158,7 @@
   }
   h2 {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: var(--sperring-20);
   }
   p {

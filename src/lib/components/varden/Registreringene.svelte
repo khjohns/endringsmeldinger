@@ -181,7 +181,7 @@
   h3 {
     margin-top: 2px;
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: -0.01em;
   }
   .lagt-til,

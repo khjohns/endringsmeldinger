@@ -48,7 +48,7 @@
   }
   h2 {
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     letter-spacing: var(--sperring-24);
     color: var(--ink);

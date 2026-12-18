@@ -125,8 +125,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og
   feiler for en størrelse utenfor den i `varden/`.
   Fra 1181 px har sporsiden 27 px overskrift med balansert linjedeling og høyst 535 px
-  linjebredde (`--varden-sportittel`). Overskriftene over brevtråden, «Varsler og datoer», kortet med kravet og svaret og
-  «Tilknyttede krav» er 18 px. Alle har vekt 700 (oppdragsgiver 18.12 om kortet). 12 px er etiketter og metadata, 14 px er
+  linjebredde (`--varden-sportittel`). Overskriftene over brevtråden, «Varsler og datoer», «Varsler du kan sende», kortet med kravet og
+  svaret og «Tilknyttede krav» er 18 px. Alle har vekt 700 (oppdragsgiver 18.12 om kortet). 12 px er etiketter og metadata, 14 px er
   brødtekst og hjelpetekst, og 20 px er overskriftene. I skjemaene er labelen over et felt og
   spørsmålet over en gruppe valg 16 px, også i en tabellrad som er åpnet (oppdragsgiver 05.12,
   #2705). Vekt og farge gjør resten av
@@ -244,7 +244,11 @@ Geist i grensesnittet 18.12, etter en sammenligning med Oslo Sans, Figtree og In
 - `--font-sans` (Geist) for grensesnittet, 14 px med linjehøyde 1,5
   som grunnlag. Inter er reserveskrift. Grensesnittet har da en annen skrift enn begge partenes
   brev. Fila er sjekket inn med lisensen i `src/lib/skrift/`. Overskriftene på 20 og
-  24 px har i tillegg `--sperring-20` og `--sperring-24`, og vekten 600.
+  24 px har i tillegg `--sperring-20` og `--sperring-24`.
+- **Vektene** (oppdragsgiver 18.12): overskrifter fra 18 px har 700. Titler, etiketter og
+  spørsmål på 12–16 px, valgt fane og beløpet som fremheves, har 600. Knapper, lenker tilbake og
+  saksnummer har 500, og brødtekst og metadata 400. Geist har ekte halvfet, så 600 og 700 er to
+  trinn.
 - **Tall i Geist med `tabular-nums`**, som `.termino` setter: beløp, dager, datoer og ID-er i grensesnittet står
   under hverandre og flytter seg ikke. I brevet står de i brevskriften, også med
   `tabular-nums`. Varden bruker ikke en egen tallskrift.

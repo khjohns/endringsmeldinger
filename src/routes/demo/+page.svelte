@@ -59,7 +59,7 @@
   }
   h1 {
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: var(--sperring-24);
     margin-bottom: var(--spacing-2);
   }
