@@ -449,7 +449,7 @@ avgjort av kjernen ved utstedelsen og frosset med brevet; uten den er posten byg
 tilbud. Dagene i postene telles fra endringsordren i forlengelsene (EO-U50). I en KOE-sak
 gjør den saken ikke forstått."""
 felt = ["id", "art", "spor", "gjelder", "saerskilt", "omtale", "oppgjoersform", "justert", "beloep", "fradrag", "overslag", "frister", "gjengir"]
-grunnlag = "EO-U49 punkt 21–25 og beslutningsdelen, EO-U50, arbeidsvalgene 18.12 i #2999, B-17"
+grunnlag = "EO-U49 punkt 21–25 og beslutningsdelen, EO-U50, EO-U52, arbeidsvalgene 18.12 i #2999, B-17"
 
 [[utsagn]]
 art = "avslag"

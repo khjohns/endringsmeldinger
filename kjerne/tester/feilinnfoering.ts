@@ -11251,7 +11251,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999l',
     feilklasse:
-      'en samlet post for flere saker gjengir enigheten i den første (S1 A 18.12 i #2999, EO-U49 punkt 25)',
+      'en samlet post for flere saker gjengir enigheten i den første (EO-U52, EO-U49 punkt 25)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [['  if (gjelder.length !== 1) return null;\n', '']],
     mal: ['en samlet post for to saker med enighet gjengir ingen av dem'],

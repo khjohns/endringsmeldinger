@@ -120,7 +120,7 @@ function feilIVederlaget(p: Extract<PostIKommandoen, { spor: 'vederlag' }>, n: s
 /**
  * Prøver postene og avslagene i kommandoen mot kravene i sakene (punkt 23 og 69), gir dem ID og
  * fyller inn fristene fra fristtabellen. En post om fristen for kravet i én sak med de samme dagene
- * som enigheten i saken gjengir enigheten (EO-U49 punkt 21 og 25, S1 A 18.12 i #2999).
+ * som enigheten i saken gjengir enigheten (EO-U49 punkt 21 og 25, EO-U52).
  */
 export function postene(
   poster: readonly PostIKommandoen[],
@@ -267,7 +267,7 @@ export function postene(
 
 /**
  * Hendelsen som holder enigheten posten gjengir, eller `null`: posten gjelder fristkravet i én
- * sak, og dagene per frist er de samme som i enigheten (S1 A 18.12 i #2999). En samlet post for
+ * sak, og dagene per frist er de samme som i enigheten (EO-U52). En samlet post for
  * flere saker er et tilbud.
  */
 function gjengirEnigheten(

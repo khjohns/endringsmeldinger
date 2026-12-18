@@ -1532,7 +1532,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['kommandoer/poster.ts:postene', 'relasjon', 'kravet sak', ['kommandoer/poster.ts']],
   ['regler/beloep.ts', 'regelsett', 'UgyldigBeloep', ['kommandoer/poster.ts']],
   ['spor/vederlag/format.ts', 'utsagn', 'innholdIVederlaget', ['kommandoer/poster.ts']],
-  // EO-U49 punkt 21 og 25, S1 A 18.12 i #2999: kjernen avgjør om posten gjengir enigheten.
+  // EO-U49 punkt 21 og 25, EO-U52: kjernen avgjør om posten gjengir enigheten.
   [
     'spor/frist/utledning.ts',
     'predikat',

@@ -2,7 +2,7 @@
  * Postene og avslagene i endringsordren (#2999 del 2): hvert krav i sakene inngår i én post eller
  * avslås (EO-U49 punkt 23, 69 og 70), formen på postene (punkt 21–24, EO-U43, GFK-U37, GFK-U38),
  * og at kjernen avgjør ved utstedelsen om en post om fristen gjengir en enighet (punkt 21 og 25,
- * S1 A 18.12 i #2999). Lesingen av forlengelsene står i `forlengelser.test.ts`.
+ * EO-U52). Lesingen av forlengelsene står i `forlengelser.test.ts`.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -303,7 +303,7 @@ describe('EO-U49 punkt 21 og 25: kjernen avgjør om posten gjengir enigheten', (
     expect(poster[1]).not.toHaveProperty('gjengir');
   });
 
-  it('S1 A: en samlet post for to saker med enighet gjengir ingen av dem', () => {
+  it('EO-U52: en samlet post for to saker med enighet gjengir ingen av dem', () => {
     const a = enigOmFristen(sakMedKrav());
     const b = enigOmFristen(sakMedKrav());
     const { poster } = godtatt(

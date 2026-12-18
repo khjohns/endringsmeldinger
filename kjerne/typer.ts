@@ -376,7 +376,7 @@ export type Endringsordrepost =
       frister: Postfrist[];
       /**
        * Hendelsen som holder enigheten posten gjengir (`Enighet.holder`), avgjort av kjernen ved
-       * utstedelsen og frosset med brevet (MM-U50, EO-U49 punkt 21). Uten den er posten et tilbud.
+       * utstedelsen og frosset med brevet (MM-U50, EO-U52). Uten den er posten et tilbud.
        */
       gjengir?: string;
     };
