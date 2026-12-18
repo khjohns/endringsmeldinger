@@ -101,27 +101,35 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     expect((teksten() as HTMLTextAreaElement).value).not.toBe('');
     expect(teksten().getAttribute('aria-describedby')).toBeNull();
 
-    // Til høyre: brevene om forholdet med svaret åpent, og tidslinja.
-    const brevene = within(screen.getByRole('region', { name: 'Tidligere brev om forholdet' }));
-    const svaret = brevene.getByRole('button', { name: /^Brev 2 · Byggherrens svar/ });
-    expect(svaret.getAttribute('aria-current')).toBe('true');
-    expect(
-      within(brevene.getByRole('region', { name: 'Brev 2 · Byggherrens svar' })).getByRole(
-        'article'
-      )
-    ).toBeTruthy();
+    // Til høyre: svaret åpent i verktøylinja og arket fra sporsiden, og panelet og tidslinja står
+    // ikke der mens brevet er åpent (oppdragsgiver 18.12 i #3066).
+    const brevet = within(screen.getByRole('region', { name: 'Brevet' }));
+    expect(brevet.getByRole('heading', { name: /^Brev 2/ })).toBeTruthy();
+    expect(brevet.getByRole('region', { name: 'Brev 2 slik det ble sendt' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: /Tidslinje/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /Les svaret/ })).toBeNull();
     expect(screen.queryByRole('heading', { name: /Hovedlinjene/ })).toBeNull();
-    expect(screen.getByRole('region', { name: /Tidslinje/ })).toBeTruthy();
 
-    // Brevvalget åpner påberopelsen på samme plass.
-    await fireEvent.click(
-      brevene.getByRole('button', { name: /^Brev 1 · Totalentreprenørens påberopelse/ })
-    );
+    // Pilen blar til påberopelsen, og lenken under tittelen åpner den også.
+    await fireEvent.click(brevet.getByRole('button', { name: 'Forrige oppføring' }));
+    expect(brevet.getByRole('region', { name: 'Brev 1 slik det ble sendt' })).toBeTruthy();
+    const lenken = within(document.querySelector('.gjelder') as HTMLElement).getByRole('button', {
+      name: 'brev 1',
+    });
+    expect(lenken.getAttribute('aria-expanded')).toBe('true');
+
+    // «Lukk brevet» i verktøylinja gir panelet og tidslinja tilbake, og fokus går til lenken.
+    await fireEvent.click(brevet.getByRole('button', { name: 'Lukk brevet' }));
+    expect(screen.queryByRole('region', { name: 'Brevet' })).toBeNull();
+    expect(screen.getByRole('region', { name: /Tidslinje/ })).toBeTruthy();
+    // Kolonnene går tilbake til skjemaets oppsett når brevet er lukket (/code-review i #3135).
+    expect(screen.getByRole('form').closest('.flate')).not.toHaveClass('leser');
+    await fireEvent.click(lenken);
     expect(
-      brevene.getByRole('region', { name: 'Brev 1 · Totalentreprenørens påberopelse' })
+      within(screen.getByRole('region', { name: 'Brevet' })).getByRole('region', {
+        name: 'Brev 1 slik det ble sendt',
+      })
     ).toBeTruthy();
-    expect(svaret.getAttribute('aria-current')).toBeNull();
 
     await fireEvent.input(teksten(), {
       target: { value: 'Vi fastholder at pålegget er en endring.' },
@@ -326,11 +334,12 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     expect(
       within(screen.getByRole('form')).getByRole('heading', { name: /^Påberopelse av / })
     ).toBeTruthy();
-    const brevene = within(screen.getByRole('region', { name: 'Tidligere brev om forholdet' }));
-    expect(
-      brevene.getByRole('button', { name: /^Brev 1 · Totalentreprenørens påberopelse/ })
-    ).toBeTruthy();
-    expect(brevene.queryByRole('button', { name: /Byggherrens svar/ })).toBeNull();
+    const brevet = within(screen.getByRole('region', { name: 'Brevet' }));
+    expect(brevet.getByRole('region', { name: 'Brev 1 slik det ble sendt' })).toBeTruthy();
+    expect(brevet.getByRole('button', { name: 'Neste oppføring' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
     expect(screen.getByRole('button', { name: 'Se brevet før sending' })).toBeTruthy();
     expect(screen.queryByText(/Si hva du mener om svaret/)).toBeNull();
   });

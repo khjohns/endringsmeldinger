@@ -68,19 +68,24 @@ describe('innlegget fra totalentreprenøren (BF-03 steg 1–5)', () => {
     expect(screen.getAllByRole('option').length).toBe(4);
   });
 
-  it('hodet har gjelderlinja med sporet til brevet innlegget viser til, uten lenke (#3020, G-7, #3067)', async () => {
+  it('hodet har gjelderlinja med sporet og brevet innlegget viser til, og brevnummeret åpner brevet ved siden av med pilene (#3020, G-7, oppdragsgiver 18.12 i #3066)', async () => {
     await aapneSaken('TE');
     await fireEvent.click(await screen.findByRole('button', { name: 'Send innlegg' }));
-    const linja = document.querySelector('.gjelder')!;
-    expect(linja).toHaveTextContent(/^om vederlagsjusteringen$/);
-    expect(within(linja as HTMLElement).queryByRole('button')).toBeNull();
+    const linja = () => document.querySelector('.gjelder') as HTMLElement;
+    expect(linja()).toHaveTextContent(/^om vederlagsjusteringen, viser til brev 4 av \d/);
+    await fireEvent.click(within(linja()).getByRole('button', { name: 'brev 4' }));
+    const brevet = within(screen.getByRole('region', { name: 'Brevet' }));
+    expect(brevet.getByRole('region', { name: 'Brev 4 slik det ble sendt' })).toBeTruthy();
+    expect(brevet.getByRole('button', { name: 'Forrige oppføring' })).toBeTruthy();
+    expect(brevet.getByRole('button', { name: 'Lukk brevet' })).toBeTruthy();
+    await fireEvent.click(brevet.getByRole('button', { name: 'Lukk brevet' }));
     // Innlegget hører til sporet til brevet det viser til, ikke til siden det er åpnet fra (G-7).
     const valg = screen.getByRole('combobox', { name: 'Brevet innlegget viser til' });
     const paaberopelsen = [...(valg as HTMLSelectElement).options].find((o) =>
       /^Brev 1 · /.test(o.textContent ?? '')
     )!;
     await fireEvent.change(valg, { target: { value: paaberopelsen.value } });
-    expect(document.querySelector('.gjelder')).toHaveTextContent(/^om forholdet$/);
+    expect(linja()).toHaveTextContent(/^om forholdet, viser til brev 1 av \d/);
   });
 
   it('MM-U32: uten tittel og tekst står det som mangler, og brevkontrollen åpnes ikke', async () => {

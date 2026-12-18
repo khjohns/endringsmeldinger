@@ -113,11 +113,17 @@
 {/snippet}
 
 <Datobrev
+  {kjernesak}
+  {u}
   id={uid}
   {hode}
   onsubmit={seBrevet}
   rader={[
-    { dt: KUNNSKAPSDATO.gjelder, dd: KUNNSKAPSDATO.varselet(varselbrevet) },
+    {
+      dt: KUNNSKAPSDATO.gjelder,
+      dd: KUNNSKAPSDATO.varselet(varselbrevet),
+      brev: varselbrevet,
+    },
     { dt: KUNNSKAPSDATO.sisteOpplysning, dd: KUNNSKAPSDATO.opplysningen(siste) },
   ]}
   virkninger={[KUNNSKAPSDATO.straks, ...(lukket ? [KUNNSKAPSDATO.lukket] : [])]}

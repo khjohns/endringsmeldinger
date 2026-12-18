@@ -222,6 +222,24 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     expect(nyeRader(demosak(), versjonVed(punkt))).toHaveLength(0);
   });
 
+  it('varselet lagt til åpnes ved siden av rettingen uten brevtekst, med teksten om vedleggene og uten PDF (design-reviewet i #3135)', async () => {
+    aapne('te-har-lagt-til-varselet-og-kravet', 'TE');
+    await tilFristen();
+    await fireEvent.click(
+      (await registrert(VARSELET)).li.getByRole('button', { name: /^Rett datoen/ })
+    );
+    await fireEvent.click(
+      within(document.querySelector('.gjelder') as HTMLElement).getByRole('button')
+    );
+    const panelet = within(document.querySelector('.brevpanel') as HTMLElement);
+    expect(
+      panelet.getByText('Løsningen har ikke teksten i korrespondansen. Den står i vedleggene.')
+    ).toBeTruthy();
+    expect(panelet.queryByRole('article')).toBeNull();
+    expect(panelet.queryByRole('button', { name: 'Last ned brevet som PDF' })).toBeNull();
+    expect(panelet.getByRole('button', { name: 'Lukk brevet' })).toBeTruthy();
+  });
+
   it('svarskjemaet viser datoen som gjelder for varselet, med brevet den kommer fra (U-6)', async () => {
     aapne('kravdatoen-er-rettet', 'BH');
     await tilFristen();

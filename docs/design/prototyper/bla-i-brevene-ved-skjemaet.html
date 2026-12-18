@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bla i brevene ved skjemaet</title>
+<!--
+  Skisse av lesingen ved siden av et brevskjema (#3066), versjon 1. Brevnummeret i linja under
+  tittelen åpner brevet, og pilene over arket blar i de relevante brevene, som på sporsiden
+  (`Brevpanel`). Tilstandene er ankre: #panelet, #brevet og #blad. Punktene i bestillingen står i
+  kommentaren i #3066 og vises med «Vis sporbarhet». Teksten er prototypetekst. Fargene og målene
+  er .tema-varden i src/lib/components/kontraktsbord/theme.css. Bare lyst tema. Ingenting sendes.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#174d44;--brand-bg:#eff6f2;--canvas:#e9efec;--surface:#fff;--surface-inset:#f2f6f4;
+  --ink:#162925;--ink-2:#314840;--ink-3:#496057;--ink-4:#54665f;
+  --rule-color:#d8e1dc;--control-focus:#2656b8;
+  --draft:#5f4a00;--draft-bg:#fff1c8;--draft-border:#9e7f12;
+  --r-kort:6px;--font-sans:'Oslo Sans','Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box}html,body{margin:0}h1,h2,h3,p{margin:0}
+body{background:var(--canvas);color:var(--ink);font:16px/1.5 var(--font-sans);padding:24px 16px;-webkit-font-smoothing:antialiased}
+a,button.lenke{color:var(--brand)}
+:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+.side{max-width:1320px;margin:0 auto;display:grid;gap:20px}
+.side > header{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline}
+.side > header h1{font-size:22px;font-weight:600}
+.side > header p{color:var(--ink-3);font-size:14px;margin-top:4px;max-width:75ch}
+.tilstander{display:flex;gap:16px;font-size:14px;flex-wrap:wrap}
+
+.vindu{background:var(--surface);border:1px solid var(--rule-color);border-radius:var(--r-kort);overflow:hidden}
+.sidehode{display:flex;gap:16px;align-items:baseline;padding:14px 32px 0;font-size:15px}
+.sidehode .kode{color:var(--ink-3)}.sidehode strong{font-weight:600}
+.faner{display:flex;gap:32px;padding:10px 32px 0;border-bottom:1px solid var(--rule-color);font-size:14px;color:var(--ink-3)}
+.faner span{padding-bottom:10px}.faner .aktiv{color:var(--brand);font-weight:600;border-bottom:2px solid var(--brand)}
+.kropp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,500px);gap:48px;padding:28px 32px 32px}
+.skjema{min-width:0}
+.tilbake{display:inline-block;font-size:15px;color:var(--ink-2);text-decoration:none;margin-bottom:20px}
+.hode .nr{font-size:14px;font-weight:500;color:var(--ink-3);margin-bottom:2px}
+.hode h1{font-size:28px;font-weight:600;line-height:1.2;letter-spacing:-.005em}
+.hode .gjelder{font-size:17px;color:var(--ink-2);margin-top:4px}
+.hode .gjelder a{font-weight:500;text-underline-offset:3px}
+.punkt{margin-top:28px;padding:20px 0 24px;border-top:1px solid var(--rule-color)}
+.punkt h2{font-size:19px;font-weight:600}
+.punkt p{color:var(--ink-3);font-size:15px;margin-top:6px}
+.felt{margin-top:12px;height:88px;border:1px solid var(--rule-color);border-radius:4px;background:var(--surface-inset)}
+
+/* Høyre kolonne: panelet, eller brevet med pilene. */
+.panel{background:var(--surface);border:1px dashed var(--draft-border);padding:16px 18px;font-size:14px}
+.stempel{display:inline-block;font-size:12px;font-weight:600;color:var(--draft);background:var(--draft-bg);border:1px dashed var(--draft-border);padding:1px 8px}
+.panel h3{font-size:17px;font-weight:600;margin-top:10px}
+.panel p{color:var(--ink-3);margin-top:6px}
+.tidslinje{margin-top:16px;font-size:14px;color:var(--ink-3)}
+
+.lesing{display:none}
+.verktoy{display:flex;align-items:center;gap:8px;padding:0 0 8px}
+.verktoy h2{font-size:15px;font-weight:600;flex:1}
+.verktoy h2 .teller{font-weight:400;color:var(--ink-3)}
+.verktoy .gjelderMerke{font-size:13px;color:var(--ink-3);font-weight:400}
+.pil{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--rule-color);border-radius:4px;background:var(--surface);color:var(--ink-2);text-decoration:none;font-size:18px;line-height:1}
+.pil[aria-disabled="true"]{color:var(--ink-4);opacity:.45;pointer-events:none}
+.ramme{border:1px solid var(--rule-color);border-radius:var(--r-kort);background:var(--surface-inset);max-height:560px;overflow:auto;padding:24px}
+.brev{background:var(--surface);padding:32px 36px;font-size:15px;box-shadow:0 0 0 1px rgba(0,0,0,.06),0 2px 4px rgba(0,0,0,.04)}
+.brev .brevhode{font-size:13px;color:var(--ink-3);display:flex;justify-content:space-between}
+.brev h3{font-size:19px;font-weight:600;margin:20px 0 12px}
+.brev p{margin-top:10px;color:var(--ink-2)}
+.brev .avsender{font-weight:600;color:var(--ink)}
+.lesebunn{padding-top:10px}
+button.lenke{background:none;border:0;font:inherit;font-size:14px;font-weight:500;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Tilstandene. */
+#brevet:target ~ .vindu .panelet,#blad:target ~ .vindu .panelet{display:none}
+#brevet:target ~ .vindu .lesing.b3,#blad:target ~ .vindu .lesing.b2{display:block}
+
+@media (max-width:1180px){
+  .kropp{grid-template-columns:1fr;gap:24px}
+  .hoyre{order:-1}
+  .panel h3,.panel p,.tidslinje{display:none}
+  #brevet:target ~ .vindu .hoyre .lesing,#blad:target ~ .vindu .hoyre .lesing{display:none}
+  #brevet:target ~ .vindu .hoyre .panelet,#blad:target ~ .vindu .hoyre .panelet{display:block}
+  #brevet:target ~ .vindu .smal.b3,#blad:target ~ .vindu .smal.b2{display:block;margin-top:20px}
+}
+@media (min-width:1181px){.smal{display:none!important}}
+@media (max-width:640px){.kropp,.sidehode,.faner{padding-left:16px;padding-right:16px}.brev{padding:20px}}
+
+/* Sporbarheten. */
+.spor [data-spor]{outline:1px dashed #8a4fd1;outline-offset:2px;position:relative}
+.spor [data-spor]::after{content:attr(data-spor);position:absolute;top:-10px;right:-4px;font:600 11px/1 var(--font-sans);background:#8a4fd1;color:#fff;padding:2px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="side">
+  <header>
+    <div>
+      <h1>Bla i brevene ved skjemaet</h1>
+      <p>Versjon 1, til #3066. Byggherrens svar på kravet om vederlagsjustering. Brevnummeret under tittelen åpner kravet ved siden av, og pilene blar i brevene om vederlaget og påberopelsen.</p>
+    </div>
+    <nav class="tilstander" aria-label="Tilstandene">
+      <a href="#panelet">Panelet</a><a href="#brevet">Brevet åpnet</a><a href="#blad">Bladd tilbake</a>
+      <label><input type="checkbox" onchange="document.body.classList.toggle('spor',this.checked)"> Vis sporbarhet</label>
+    </nav>
+  </header>
+
+  <span id="panelet"></span><span id="brevet"></span><span id="blad"></span>
+
+  <div class="vindu">
+    <div class="sidehode"><span>← Saker</span><span><span class="kode">KOE-17</span> <strong>Omprosjektering av peler</strong></span></div>
+    <div class="faner"><span>Forholdet</span><span class="aktiv">Vederlagsjustering</span><span>Fristforlengelse</span></div>
+    <div class="kropp">
+      <div class="skjema">
+        <a class="tilbake" href="#panelet">← Tilbake til vederlagsjusteringen</a>
+        <div class="hode">
+          <p class="nr">Brev 6</p>
+          <h1>Svar på krav om vederlagsjustering</h1>
+          <p class="gjelder" data-spor="U-1">i gjeldende krav, <a href="#brevet" aria-controls="lesing">brev 5</a> av 3. november 2026</p>
+        </div>
+
+        <div class="lesing smal b3">
+          <div class="verktoy"><h2>Brev 5 <span class="teller">· 4 av 4</span></h2><a class="pil" href="#blad" aria-label="Forrige brev">‹</a><span class="pil" aria-disabled="true" aria-label="Neste brev">›</span></div>
+          <div class="brev"><div class="brevhode"><span class="avsender">Totalentreprenøren</span><span>3. november 2026</span></div><h3>Krav om vederlagsjustering</h3><p>Vi viser til påberopelsen i brev 1 …</p></div>
+          <div class="lesebunn"><a class="lenke" href="#panelet">Lukk brevet</a></div>
+        </div>
+        <div class="lesing smal b2">
+          <div class="verktoy"><h2>Brev 4 <span class="teller">· 3 av 4</span></h2><a class="pil" href="#panelet" aria-label="Forrige brev">‹</a><a class="pil" href="#brevet" aria-label="Neste brev">›</a></div>
+          <div class="brev"><div class="brevhode"><span class="avsender">Byggherren</span><span>20. oktober 2026</span></div><h3>Svar på krav om vederlagsjustering</h3><p>Kravet i brev 3 avvises fordi …</p></div>
+          <div class="lesebunn"><a class="lenke" href="#panelet">Lukk brevet</a></div>
+        </div>
+
+        <section class="punkt"><h2>Beløpet</h2><p>Totalentreprenøren krever 412 000 kroner eks. mva.</p><div class="felt"></div></section>
+        <section class="punkt"><h2>Begrunnelsen</h2><div class="felt"></div></section>
+      </div>
+
+      <div class="hoyre">
+        <div class="panelet">
+          <div class="panel"><span class="stempel">Utkast · ikke sendt</span><h3>Punktene i brevet</h3><p>Beløpet · ikke besvart<br>Begrunnelsen</p></div>
+          <p class="tidslinje">Tidslinja står under panelet.</p>
+        </div>
+
+        <div class="lesing b3" id="lesing">
+          <div class="verktoy" data-spor="U-2">
+            <h2 aria-live="polite">Brev 5 <span class="teller">· 4 av 4</span></h2>
+            <a class="pil" href="#blad" aria-label="Forrige brev" title="Forrige brev">‹</a>
+            <span class="pil" aria-disabled="true" aria-label="Neste brev" title="Neste brev">›</span>
+          </div>
+          <div class="ramme" tabindex="0" role="region" aria-label="Brev 5, krav om vederlagsjustering">
+            <div class="brev"><div class="brevhode"><span class="avsender">Totalentreprenøren</span><span>3. november 2026</span></div>
+              <h3>Krav om vederlagsjustering</h3>
+              <p>Vi viser til påberopelsen i brev 1 og byggherrens svar i brev 4, og sender et nytt krav.</p>
+              <p><strong>1. Beløpet.</strong> Vi krever 412 000 kroner eks. mva. for omprosjekteringen.</p>
+              <p><strong>2. Beregningen.</strong> Timene er dokumentert i vedlegg 1 …</p>
+            </div>
+          </div>
+          <div class="lesebunn" data-spor="U-4"><a class="lenke" href="#panelet">Lukk brevet</a></div>
+        </div>
+
+        <div class="lesing b2">
+          <div class="verktoy" data-spor="U-3">
+            <h2 aria-live="polite">Brev 4 <span class="teller">· 3 av 4</span></h2>
+            <a class="pil" href="#panelet" aria-label="Forrige brev" title="Forrige brev">‹</a>
+            <a class="pil" href="#brevet" aria-label="Neste brev" title="Neste brev">›</a>
+          </div>
+          <div class="ramme" tabindex="0" role="region" aria-label="Brev 4, svar på krav om vederlagsjustering">
+            <div class="brev"><div class="brevhode"><span class="avsender">Byggherren</span><span>20. oktober 2026</span></div>
+              <h3>Svar på krav om vederlagsjustering</h3>
+              <p>Vi viser til kravet i brev 3.</p>
+              <p><strong>1. Beløpet.</strong> Kravet avvises fordi beregningen ikke er dokumentert …</p>
+            </div>
+          </div>
+          <div class="lesebunn"><a class="lenke" href="#panelet">Lukk brevet</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

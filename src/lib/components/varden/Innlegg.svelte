@@ -51,6 +51,7 @@
   // Nyeste først, som i tråden (U-2).
   const valgene = $derived([...alle].reverse());
   const viserTil = $derived(alle.find((b) => b.id === valg.gjelder) ?? null);
+  const sporene = $derived(viserTil?.spor.length ? viserTil.spor : [spor]);
   const sporbrev = $derived(alle.filter((b) => b.spor.includes(spor)));
 
   const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
@@ -100,7 +101,8 @@
   {kjernesak}
   {u}
   avsender={part}
-  oppfolging={{ linje: HODET.sporet(viserTil?.spor.length ? viserTil.spor : [spor]), brev: null }}
+  spor={sporene}
+  oppfolging={{ linje: HODET.sporet(sporene, viserTil), brev: viserTil }}
   {flyt}
   {mangler}
   manglerTittel={INNLEGGET.mangler}

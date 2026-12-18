@@ -112,11 +112,13 @@
 {/snippet}
 
 <Datobrev
+  {kjernesak}
+  {u}
   id={uid}
   {hode}
   onsubmit={seBrevet}
   rader={[
-    { dt: RETTING.detRad(r.det), dd: RETTING.brevet(r.brev) },
+    { dt: RETTING.detRad(r.det), dd: RETTING.brevet(r.brev), brev: r.brev },
     { dt: RETTING.sendtRad, dd: RETTING.sendtVerdi(gjeldende) },
   ]}
   {virkninger}

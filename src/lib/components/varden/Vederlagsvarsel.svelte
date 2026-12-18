@@ -342,6 +342,7 @@
   {u}
   avsender="TE"
   sendes={!registreres}
+  spor={['vederlag']}
   oppfolging={paaberopelsen
     ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
     : null}

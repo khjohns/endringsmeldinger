@@ -1,8 +1,6 @@
 import { haerdet } from './format';
-import { PARTENS, stor } from '#kjerne/frosset/brevdeler.ts';
-import type { Part } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
-import { brevref, brevrefStor } from './felles';
+import { brevref } from './felles';
 
 /**
  * Skjemaet for TEs nye versjon av påberopelsen (BF-10).
@@ -11,17 +9,6 @@ export const NYVERSJON = haerdet({
   tekst: 'Begrunnelse',
   /** Begrunnelsen kreves (oppdragsgiver 07.11, PR 1650). Knappen er aktiv (MM-U32). */
   manglerTekst: 'Skriv en begrunnelse for å gå videre.',
-  /** Brevene TE bygger på, til høyre for utkastet. Ett er åpent om gangen. */
-  tidligere: 'Tidligere brev om forholdet',
-  brevrad: (b: Brevref & { avsender: Part }) =>
-    `${brevrefStor(b)} · ${
-      b.art === 'svar'
-        ? `${stor(PARTENS[b.avsender])} svar`
-        : b.art === 'krav'
-          ? `${stor(PARTENS[b.avsender])} påberopelse`
-          : stor(brevref(b))
-    }`,
-  utenTekst: 'Teksten i dette brevet vises ikke. Åpne det fra oversikten.',
   /**
    * Brevrelasjonene i brevkontrollen: rekkefølgen og henvisningen, ikke hva brevene sier i forhold
    * til hverandre, og uten eier på TEs eget brev (oppdragsgiver 07.11, PR 1650; språkfila).

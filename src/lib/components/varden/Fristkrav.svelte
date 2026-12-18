@@ -823,6 +823,7 @@
   {u}
   avsender="TE"
   sendes={!registreres}
+  spor={['frist']}
   oppfolging={foresporselsbrev
     ? { linje: HODET.svar(foresporselsbrev), brev: foresporselsbrev }
     : eldre
