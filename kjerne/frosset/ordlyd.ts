@@ -290,6 +290,15 @@ export const VEDERLAGSVARSLENES_NAVN: Record<Vederlagsvarselhjemmel, string> = {
   '34.4': 'Varsel før regningsarbeidet settes i gang',
 };
 
+/**
+ * Tittelen i tråden på et brev med ett varsel om vederlagsjustering. Varselet etter punkt 34.4 har
+ * en kort tittel der; navnet ellers står uendret (oppdragsgiver 18.12 i #3092).
+ */
+export const VARSELTITTEL_I_TRAADEN: Record<Vederlagsvarselhjemmel, string> = {
+  ...VEDERLAGSVARSLENES_NAVN,
+  '34.4': 'Varsel om regningsarbeid',
+};
+
 export const TITLENES_ORDLYD = {
   /** «Svar på» det svaret eller svarene gjelder (LV-U80, LV-U34). */
   svar: (gjelder: string) => `Svar på ${gjelder}`,

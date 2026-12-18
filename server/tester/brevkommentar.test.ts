@@ -344,6 +344,17 @@ describe('teksten i kommentaren ved levering (#1444)', () => {
     );
   });
 
+  it('et brev med ett varsel etter punkt 34.4 heter som i tråden (oppdragsgiver 18.12 i #3092)', () => {
+    const tekst = brevkommentartekst(
+      oppdrag({
+        brevtekst: [],
+        dokument: { brevnummer: 3, brevtittel: null, traadtittel: 'Varsel om regningsarbeid' },
+      }),
+      'https://s.example/x'
+    );
+    expect(tekst.split('\n')[0]).toBe('**Brev 3 · Varsel om regningsarbeid**');
+  });
+
   it('tittelen er en lenke til dokumentet, og parentesene i en adresse kodes', () => {
     const tekst = brevkommentartekst(
       oppdrag({ brevtekst: [], dokument: { brevnummer: 3, brevtittel: 'Svar' } }),

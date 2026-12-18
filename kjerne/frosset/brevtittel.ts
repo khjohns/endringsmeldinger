@@ -24,8 +24,8 @@ import {
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
+  VARSELTITTEL_I_TRAADEN,
   VARSLENE_I_VEDERLAGSKRAVET,
-  VEDERLAGSVARSLENES_NAVN,
 } from './ordlyd.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
@@ -144,7 +144,7 @@ function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
   const [foerste] = hjemler;
   if (foerste === undefined) return TITLENES_ORDLYD.utenTittel;
   if (hjemler.length === 1 && erVederlagsvarselhjemmel(foerste))
-    return VEDERLAGSVARSLENES_NAVN[foerste];
+    return VARSELTITTEL_I_TRAADEN[foerste];
   const spor = new Set(hjemler.map((h) => VARSELSPOR[h]));
   return TITLENES_ORDLYD.varsler(
     SPOR.filter((s) => spor.has(s)).map((s) => TITLENES_ORDLYD.VARSLET_I_SPORET[s])
