@@ -306,7 +306,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
 
   it('med ett varsel om justering av enhetsprisene uten kravpost er det forhåndsvalgt (U-7, D-5)', async () => {
     await aapneSom('te-har-varslet');
-    await kravpost(/^Enhetspriser/, 'Justerte');
+    await kravpost(/^Enhetspriser/, /^Justerte$/);
     const valget = within(
       screen.getByRole('group', {
         name: 'Hvilket varsel om justering av enhetsprisene gjelder P1?',
