@@ -499,14 +499,14 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
           catenda: {
             opprettTopic: async (boardId, topic) => {
               const tittel = `${PREFIKS}${topic.tittel}`;
-              const guid = await lag(`topic ${tittel}`, () =>
+              const ny = await lag(`topic ${tittel}`, () =>
                 topics.opprettTopic(boardId, { ...topic, tittel })
               );
               laget.push({
                 hva: `topic ${tittel}`,
-                sti: `/opencde/bcf/3.0/projects/${boardId}/topics/${guid}`,
+                sti: `/opencde/bcf/3.0/projects/${boardId}/topics/${ny.guid}`,
               });
-              return guid;
+              return ny;
             },
           },
           dokumenter: {
