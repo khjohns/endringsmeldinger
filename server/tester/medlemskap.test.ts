@@ -224,8 +224,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
   });
 
   describe('to hentinger som overlapper (#1129)', () => {
-    it('med samme `hentet` skrives ikke den som skriver sist, og rekkefølgen er uavklart, i begge rekkefølger', async () => {
-      for (const forst of ['A', 'B'] as const) {
+    it('med samme eller et senere `hentet` skrives ikke den som skriver sist, og rekkefølgen er uavklart, i begge rekkefølger', async () => {
+      for (const [forst, senere] of [
+        ['A', 0],
+        ['B', 0],
+        ['A', 1],
+        ['B', 1],
+      ] as const) {
         const p = await prosjekt();
         const [fast, fjernet] = [medlem(), medlem()];
         const hentet = sekunder(-5);
@@ -242,7 +247,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         expect((await synkMedMerker(p, foerste.medlemmer, hentet, foerste.merker)).skrevet).toBe(
           true
         );
-        expect(await synkMedMerker(p, andre.medlemmer, hentet, andre.merker)).toEqual({
+        const andreHentet = new Date(hentet.getTime() + senere);
+        expect(await synkMedMerker(p, andre.medlemmer, andreHentet, andre.merker)).toEqual({
           skrevet: false,
           uavklart: true,
           deaktivert: 0,
