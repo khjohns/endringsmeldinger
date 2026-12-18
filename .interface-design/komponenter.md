@@ -12,7 +12,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | Komponent | Importører | Hva den er |
 | --- | ---: | --- |
 | [`Arbeidsflate`](../src/lib/components/varden/Arbeidsflate.svelte) | 8 | Arbeidet i sporet (Varden, prinsipp 8): hovedkolonnen med det brukeren gjør nå, og høyre kolonne med det som støtter arbeidet. |
-| [`Brev`](../src/lib/components/varden/Brev.svelte) | 4 | Brevet som lesespalte (Varden, skjerm C og D). |
+| [`Brev`](../src/lib/components/varden/Brev.svelte) | 3 | Brevet som lesespalte (Varden, skjerm C og D). |
 | [`Brevkontroll`](../src/lib/components/varden/Brevkontroll.svelte) | 21 | Brevet før sending (Varden, skjerm C): den låste teksten kjernen lager for kommandoen som lesespalte, og sendepanelet med virkningen av brevet. |
 | [`Brevpanel`](../src/lib/components/varden/Brevpanel.svelte) | 5 | Oppføringen som er valgt i brevtråden, ved siden av tråden (U-16 i BF-44 og BF-49): brevet slik det ble sendt, eller registreringene av korrespondanse lagt til. |
 | [`Brevskjema`](../src/lib/components/varden/Brevskjema.svelte) | 5 | Skallet for et skjema som blir et brev (#2119): utkastkortet med linja for korrespondanse lagt til, oppsummeringen av det som mangler, spørsmålene, knappen til brevkontrollen og «Forkast utkast» nederst (#3020), og høyre kolonne med panelet og tidslinja, eller brevet ved siden av. |
