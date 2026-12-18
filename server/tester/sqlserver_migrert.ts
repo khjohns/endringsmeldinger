@@ -6,6 +6,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { hentemerke, type Hentemerker } from '../medlemskap.ts';
 import { lesMigrasjoner, migrer } from '../migrering.ts';
 import {
   AZURE_INNSTILLINGER,
@@ -432,8 +433,7 @@ export async function iTransaksjon<T>(
 
 /**
  * Basens klokke når den har passert `tid`. En medlemsliste hentet i samme
- * millisekund som en rad basen førte, er ikke nyere (`synced_at >= @hentet`,
- * `observed_at >= @hentet`).
+ * millisekund som innloggingen førte en rad, er ikke nyere (`observed_at >= @hentet`).
  */
 export async function basensKlokkeEtter(pool: Pool, tid: Date): Promise<Date> {
   const frist = Date.now() + 2_000;
@@ -446,4 +446,14 @@ export async function basensKlokkeEtter(pool: Pool, tid: Date): Promise<Date> {
     await new Promise((r) => setTimeout(r, 1));
   }
   throw new Error(`Basens klokke har ikke passert ${tid.toISOString()}.`);
+}
+
+/**
+ * Merkene for en henting som begynner og slutter nå, etter hver liste som er skrevet,
+ * så listen er nyere enn den lagrede (DL-U17 punkt 7, #1129).
+ */
+export async function nyeHentemerker(pool: Pool): Promise<Hentemerker> {
+  const foer = await hentemerke(pool);
+  const etter = await hentemerke(pool);
+  return { foer: foer.merke, etter: etter.merke };
 }

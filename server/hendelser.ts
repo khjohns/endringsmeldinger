@@ -45,7 +45,7 @@ import {
   TopicHarSak,
   UgyldigKommando,
 } from './kommandoer.ts';
-import { basensKlokke } from './medlemskap.ts';
+import { hentemerke } from './medlemskap.ts';
 import { sha256 } from './sjekksum.ts';
 
 export type Behandlingsutfall =
@@ -401,8 +401,9 @@ export async function behandle(
     return ut('laget_av_integrasjonen');
   if (topic.type !== TOPICTYPE) return ut('sakstype_ikke_stoettet');
   if (!topic.forfatter) return ut('ukjent_forfatter');
-  const hentet = await basensKlokke(avh.datalag);
+  const foer = await hentemerke(avh.datalag);
   const medlemmer = await avh.catenda.medlemmer(catendaProsjekt);
+  const etter = await hentemerke(avh.datalag);
   const medlem = medlemmer.find((m) => m.subjekt === topic.forfatter);
   if (!medlem) return ut('ukjent_side');
 
@@ -413,7 +414,8 @@ export async function behandle(
   if (kvittert) return { ...ut('sak_opprettet'), sakId: kvittert };
   const side = await kontraktssideUtenSesjon(avh.datalag, avh.catenda, prosjektId, aktor, {
     catendaProsjekt,
-    hentet,
+    hentet: foer.hentet,
+    merker: { foer: foer.merke, etter: etter.merke },
     medlemmer,
   });
   if (!side) return ut('ukjent_side');

@@ -44,6 +44,8 @@ import {
   type Innkommende,
 } from '../hendelser.ts';
 import { lesJournal } from '../lager.ts';
+import { FORSOEK_VED_UAVKLART, hentemerke, synkroniserMedlemskap } from '../medlemskap.ts';
+import { nyeHentemerker } from './sqlserver_migrert.ts';
 import { mottaHendelse } from '../webhook.ts';
 import { catendaFra, lagOppsett, rydd, somJobbkjoerer, type Oppsett } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
@@ -686,6 +688,69 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     expect(await behandleEnHendelse(medNye)).toBe(true);
     expect(await utfallFor(kontroll)).toEqual([expect.objectContaining({ utfall: 'ukjent_side' })]);
     expect(await harMedlemskap(utenTeam)).toBe(true);
+  });
+
+  it('#1129: skrev en annen synkronisering mens behandlingen hentet listen, hentes listen på nytt, og den nye TE-forfatteren får saken', async () => {
+    const iTeamet = randomUUID().replaceAll('-', '');
+    const { teller, avh: medNye } = medNyeMedlemmer([iTeamet], [iTeamet]);
+    const hentMedNye = medNye.innboks.medlemmer;
+    const samtidig = {
+      ...medNye,
+      innboks: {
+        ...medNye.innboks,
+        medlemmer: async (c: string) => {
+          if (teller.hentinger === 0)
+            // Listen fra før forfatteren ble lagt til, skrevet mens behandlingen henter.
+            expect(
+              (
+                await synkroniserMedlemskap(avh.datalag, {
+                  prosjekt: o.prosjekt.id,
+                  catendaProsjekt: c,
+                  hentet: (await hentemerke(avh.datalag)).hentet,
+                  merker: await nyeHentemerker(avh.datalag),
+                  medlemmer: await innboks.medlemmer(c),
+                })
+              ).skrevet
+            ).toBe(true);
+          return hentMedNye(c);
+        },
+      },
+    };
+    const id = await motta(kropp(randomUUID(), { forfatter: iTeamet }));
+    expect(await behandleEnHendelse(samtidig)).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+    expect(teller.hentinger).toBe(2);
+    expect(await harMedlemskap(iTeamet)).toBe(true);
+  });
+
+  it('#1129: overlapper hver henting med en annen synkronisering, lagres ikke noe utfall, og et senere forsøk gir saken', async () => {
+    const iTeamet = randomUUID().replaceAll('-', '');
+    const { teller, avh: medNye } = medNyeMedlemmer([iTeamet], [iTeamet]);
+    const hentMedNye = medNye.innboks.medlemmer;
+    const alltidSamtidig = {
+      ...medNye,
+      innboks: {
+        ...medNye.innboks,
+        medlemmer: async (c: string) => {
+          await synkroniserMedlemskap(avh.datalag, {
+            prosjekt: o.prosjekt.id,
+            catendaProsjekt: c,
+            hentet: (await hentemerke(avh.datalag)).hentet,
+            merker: await nyeHentemerker(avh.datalag),
+            medlemmer: await innboks.medlemmer(c),
+          });
+          return hentMedNye(c);
+        },
+      },
+    };
+    const topic = randomUUID();
+    const id = await motta(kropp(topic, { forfatter: iTeamet }));
+    expect(await behandleEnHendelse(alltidSamtidig)).toBe(true);
+    expect(teller.hentinger).toBe(1 + FORSOEK_VED_UAVKLART);
+    expect(await utfallFor(id)).toEqual([]);
+    expect(await sakerForTopic(topic)).toEqual([]);
+    expect(await behandleEnHendelse(senere(1, medNye))).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
   });
 
   it('#963: når den lagrede listen er for gammel, skrives listen behandlingen alt har hentet, og Catenda kalles én gang', async () => {

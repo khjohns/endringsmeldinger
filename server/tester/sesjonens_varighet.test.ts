@@ -12,7 +12,7 @@ import { sha256 } from '../sjekksum.ts';
 import { synkroniserHr } from '../hrdata.ts';
 import { synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
 import { opprettSesjon } from '../sesjon.ts';
-import { basensKlokkeEtter, catendaBruker, settInn } from './sqlserver_migrert.ts';
+import { basensKlokkeEtter, catendaBruker, nyeHentemerker, settInn } from './sqlserver_migrert.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
   lagOppsett,
@@ -97,6 +97,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling 
       prosjekt: o.prosjekt.id,
       catendaProsjekt: o.prosjekt.catendaProsjekt,
       hentet: await basensKlokkeEtter(eier(), new Date()),
+      merker: await nyeHentemerker(kjoeretid()),
       medlemmer: [o.te, o.bh, o.utenTeam].map(som),
     });
     expect(skrevet).toBe(true);
@@ -128,6 +129,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling 
       prosjekt: o.prosjekt.id,
       catendaProsjekt: o.prosjekt.catendaProsjekt,
       hentet: await basensKlokkeEtter(eier(), new Date()),
+      merker: await nyeHentemerker(kjoeretid()),
       medlemmer: [o.te, o.bh].map(som),
     });
     expect(await sesjonen(o.utenTeam.token)).toBe(401);
