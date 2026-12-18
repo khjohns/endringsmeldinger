@@ -449,7 +449,8 @@ FEILINNFOERINGER = [
      "eller har en begrunnelse for at den ikke krever kontraktsrolle (#1922)"),
     ("S118", "en sak kjernen ikke forstår, leses som en forstått sak (MM-U2, #1928)",
      "server/forlengelser.ts",
-     "    if (!u.forstaatt) {", "    if (false) {",
+     "    if (!u.forstaatt) lest.ikkeForstaatt.push(sak.sakId);",
+     "    if (false) lest.ikkeForstaatt.push(sak.sakId);",
      "MM-U2: en sak kjernen ikke har skrevet, gjør datoen ukjent og nevnes"),
     ("S119", "linjene for fullmakten tas fra det prinsipale laget når det subsidiære gir verdien (presiseringen 24.09)",
      "server/fullmakt.ts",
@@ -1075,6 +1076,11 @@ FEILINNFOERINGER = [
      "          if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);\n        }\n        // Bare koden",
      "          void v;\n        }\n        // Bare koden",
      "A5: en sak endret etter versjonen"),
+    ("S2999c", "forlengelsene kjernen leser i sakene, tas ikke med i fristtabellen og fullmakten (EO-U50, #2999 del 2)",
+     "server/forlengelser.ts",
+     "  lest.tattMed.push(...sakene.tattMed);\n",
+     "",
+     "A11, EO-U50: dagene i en post om fristen"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

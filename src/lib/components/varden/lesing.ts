@@ -285,7 +285,9 @@ function lesBrevene(u: Utledning): Brevet[] {
       ...d.svar.map((s) => s.spor),
       // Et varsel har sporet selv, som et varsel for en kravpost (VS-U53).
       ...d.utsagn.flatMap((x) => {
-        const s = ('gjelder' in x ? spor.get(x.gjelder) : undefined) ?? spor.get(x.id);
+        const s =
+          ('gjelder' in x && typeof x.gjelder === 'string' ? spor.get(x.gjelder) : undefined) ??
+          spor.get(x.id);
         return s ? [s] : [];
       }),
       ...((innlegg && brevetsSpor.get(innlegg.gjelder)) ?? []),

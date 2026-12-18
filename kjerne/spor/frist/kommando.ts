@@ -537,39 +537,54 @@ function fristeneSomLagres(
   const { eier } = fristeneISporet(u.spor.frist.krav, u.spor.frist.kravUtenforRekken);
   const frister = (innhold.frister as Record<string, unknown>[]).map((p) => {
     const id = (p.id as string | undefined) ?? eier.get(fristnoekkel(p)) ?? kontekst.nyId();
-    const f = kontekst.kontraktsfrister.find((x) => x.fristId === p.frist_id);
+    const f = registrertFrist(p.frist_id, kontekst.kontraktsfrister);
     // `fristIkkeRegistrert` har avvist en frist som ikke står i fristtabellen. Uten den står
     // fristen uten navn, og kjernen forstår ikke kravet den skriver (MM-U2).
-    if (p.frist_id === undefined || !f) return { ...p, id };
-    return {
-      id,
-      frist_id: f.fristId,
-      ...(f.nummer === null ? {} : { nummer: f.nummer }),
-      navn: f.navn,
-      dager: p.dager,
-    };
+    return f ? { id, ...f, dager: p.dager } : { ...p, id };
   });
   return { ...innhold, frister };
 }
 
 /**
- * KA-U79, GFK-U23: en registrert frist i kravet står i fristtabellen for prosjektet saken
- * hører til. Prosjektgrensen holdes av fristtabellen i konteksten.
+ * Den registrerte fristen `fristId` med nummeret og navnet fra fristtabellen for prosjektet, slik
+ * den lagres (KA-U79, GFK-U23, MM-U50), eller `null`.
  */
-function fristIkkeRegistrert(
-  k: Extract<Kommando, { type: 'krav' }>,
-  kontekst: Pick<Kontekst, 'kontraktsfrister'>
+export function registrertFrist(
+  fristId: unknown,
+  kontraktsfrister: Kontekst['kontraktsfrister']
+): { frist_id: number; nummer?: string; navn: string } | null {
+  const f = fristId === undefined ? undefined : kontraktsfrister.find((x) => x.fristId === fristId);
+  return f
+    ? { frist_id: f.fristId, ...(f.nummer === null ? {} : { nummer: f.nummer }), navn: f.navn }
+    : null;
+}
+
+/**
+ * KA-U79, GFK-U23: en registrert frist står i fristtabellen for prosjektet. Prosjektgrensen
+ * holdes av fristtabellen i konteksten. Brukes for kravet og for postene i endringsordren.
+ */
+export function fristerIkkeRegistrert(
+  frister: readonly { frist_id?: unknown }[],
+  kontraktsfrister: Kontekst['kontraktsfrister']
 ): Avvisning | null {
-  for (const p of (k.innhold.frister ?? []) as Record<string, unknown>[])
-    if (
-      p.frist_id !== undefined &&
-      !kontekst.kontraktsfrister.some((f) => f.fristId === p.frist_id)
-    )
+  for (const p of frister)
+    if (p.frist_id !== undefined && !registrertFrist(p.frist_id, kontraktsfrister))
       return avvis(
         'FRIST_IKKE_REGISTRERT',
         `Fristen ${String(p.frist_id)} er ikke registrert for prosjektet. Angi nummeret og navnet kontrakten gir den i stedet.`
       );
   return null;
+}
+
+/** KA-U79, GFK-U23: en registrert frist i kravet står i fristtabellen for prosjektet saken hører til. */
+function fristIkkeRegistrert(
+  k: Extract<Kommando, { type: 'krav' }>,
+  kontekst: Pick<Kontekst, 'kontraktsfrister'>
+): Avvisning | null {
+  return fristerIkkeRegistrert(
+    (k.innhold.frister ?? []) as Record<string, unknown>[],
+    kontekst.kontraktsfrister
+  );
 }
 
 /**

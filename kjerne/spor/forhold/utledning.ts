@@ -255,8 +255,8 @@ export function forholdetErIkkeBesvartEllerAvslaatt(u: Utledning): boolean {
 
 /**
  * EO-U49 punkt 19, EO-U22: forholdet totalentreprenøren påberoper, er en endring. En sak om svikt
- * eller et annet forhold som ikke er en endring, får den faste teksten i EO-U22, som nevner
- * sporene endringsordren har poster for (OV-U127 punkt 4).
+ * eller et annet forhold som ikke er en endring, får den faste teksten (EO-U47), som nevner
+ * sporene endringsordren har poster for.
  */
 export function forholdetErEnEndring(u: Utledning): boolean {
   const krav = u.spor.forhold.gjeldendeKrav;

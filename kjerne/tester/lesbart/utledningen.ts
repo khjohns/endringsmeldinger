@@ -146,7 +146,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Fristinndata', 'kommando', 'id frist_id nummer navn', ['spor/frist/utledning.ts']],
   ['spor/frist/kommando.ts:fristeneSomLagres(innhold)', 'kommando', 'frister'],
   ['spor/frist/kommando.ts:fristeneSomLagres(p)', 'kommando', 'id frist_id dager'],
-  ['spor/frist/kommando.ts:fristIkkeRegistrert(p)', 'kommando', 'frist_id'],
+  ['spor/frist/kommando.ts:fristerIkkeRegistrert', 'kommando', 'frist_id'],
   // VS-U20, OV-U5, HF-U1, VS-U86 punkt 6: varselet en påberopelse i et nytt svar gjelder, og
   // sperren for svaret på grunnlaget med et registrert varsel etter § 32.2 (#496, #766, #1600).
   [
@@ -557,7 +557,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/utled.ts', 'predikat', 'ikkeForstaatt', ['utledning/endringsordre.ts']],
   ['Domenehendelse', 'utsagn', 'sakstype', ['utledning/endringsordre.ts:grunnen']],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['utledning/endringsordre.ts']],
-  // EO-U49 punkt 19, EO-U22 og OV-U127 punkt 4: forholdet er en endring etter kategorien i påberopelsen.
+  // EO-U49 punkt 19 og EO-U22: forholdet er en endring etter kategorien i påberopelsen.
   [
     'spor/forhold/format.ts',
     'utsagn',

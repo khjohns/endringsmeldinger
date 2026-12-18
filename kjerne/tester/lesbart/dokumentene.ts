@@ -273,4 +273,48 @@ export const DOKUMENTENE: Lesbar[] = [
   // GR-U32, LV-U41: ordene for standpunktet til forholdet, lest av det frosne svaret og påberopelsen.
   ['Forholdsordene', 'frosset', 'endringsordre varslingsplikt risiko', ['spor/forhold/tekst.ts']],
   ['Standpunktsvirkning', 'frosset', 'standpunkt art virkning'],
+  // EO-U49 beslutningsdelen (EO-U41) og EO-U50: dagene i postene, og KOE-saken i endringsordren.
+  [
+    'Endringsordrepost',
+    'utsagn',
+    'spor frister gjengir',
+    ['spor/frist/utledning.ts:forlengelseneIPostene'],
+  ],
+  ['Postfrist', 'utsagn', 'frist_id dager', ['spor/frist/utledning.ts:forlengelseneIPostene']],
+  ['Enighet', 'relasjon', 'holder', [FORLENGELSENE, 'spor/frist/utledning.ts:enighetenOmDagene']],
+  ['Enighetsgrunnlag', 'frosset svar', 'utfall', ['spor/frist/utledning.ts:enighetenOmDagene']],
+  [
+    'Utfall',
+    'frosset svar',
+    'frister frister.gjelder frister.dager',
+    ['spor/frist/utledning.ts:enighetenOmDagene'],
+  ],
+  [
+    'spor/forhold/utledning.ts',
+    'predikat',
+    'forholdetErAvvistVedEnighet',
+    ['spor/frist/utledning.ts:enighetenOmDagene'],
+  ],
+  ['Utledning', 'relasjon', 'inngaarIEndringsordre', [FORLENGELSENE]],
+  ['Forlengelse', 'frosset svar', 'grunnlag', [FORLENGELSENE]],
+  ['spor/frist/utledning.ts:forlengelseneISaken', 'predikat', 'tattMed', [FORLENGELSENE]],
+  ['Utledning', 'relasjon', 'journal', ['spor/frist/utledning.ts:forlengelseneISakene']],
+  [
+    'spor/frist/utledning.ts:forlengelseneISakene',
+    'relasjon',
+    'sakId u',
+    ['spor/frist/utledning.ts:forlengelseneISakene'],
+  ],
+  [
+    'spor/frist/utledning.ts:forlengelseneIPostene',
+    'predikat',
+    'tattMed gjengitt',
+    ['spor/frist/utledning.ts:forlengelseneISakene'],
+  ],
+  [
+    'spor/frist/utledning.ts:forlengelseneISaken',
+    'predikat',
+    'tattMed ikkeTattMed',
+    ['spor/frist/utledning.ts:forlengelseneISakene'],
+  ],
 ];

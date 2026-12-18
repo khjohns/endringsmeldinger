@@ -246,16 +246,34 @@ describe('A2 og A5: det som hindrer utstedelsen', () => {
     ).toMatchObject({ godtatt: false, avvisning: { regel: 'PAABEROPELSE_IKKE_SENDT' } });
   });
 
-  it('A7, EO-U22: en sak om svikt avvises til postene finnes (OV-U127 punkt 4)', () => {
+  it('#3060: en påberopelse uten merking avvises med en kode, og brevet lages ikke (LV-U53)', () => {
+    const koe = sak(undefined, undefined, null);
+    koe.send('TE', PAABEROPELSE);
+    const omfattet = lest(['koe-17', koe, { kode: 'koe', loepenummer: 17 }]);
+    expect(
+      utstedelse(kommando(['koe-17']), kontekst(), omfattet, KJERNE, { sendes: false })
+    ).toMatchObject({
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: { regel: 'PAABEROPELSEN_KAN_IKKE_OMTALES' },
+    });
+  });
+
+  it('EO-U49 punkt 19 (EO-U47): en sak om svikt uten krav tas med, med den faste teksten og uten setningen om sporene', () => {
     const koe = sak();
     koe.send('TE', {
       ...PAABEROPELSE,
       innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
     });
     const omfattet = lest(['koe-17', koe, { kode: 'koe', loepenummer: 17 }]);
-    expect(
-      utstedelse(kommando(['koe-17']), kontekst(), omfattet, KJERNE, { sendes: false })
-    ).toMatchObject({ godtatt: false, avvisning: { regel: 'IKKE_I_FOERSTE_VERSJON' } });
+    const u = utstedelse(kommando(['koe-17']), kontekst(), omfattet, KJERNE, { sendes: false });
+    if (!u.godtatt) throw new Error(u.avvisning.melding);
+    const tekst = JSON.stringify(u.brev.data);
+    expect(tekst).toContain(
+      'Endringsordren innebærer ikke at byggherren mener forholdet er en endring.'
+    );
+    expect(tekst).not.toContain('For dette forholdet gjelder endringsordren');
+    expect(tekst).not.toContain('Byggherren er enig i forholdet');
   });
 });
 

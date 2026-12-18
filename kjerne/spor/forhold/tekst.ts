@@ -212,7 +212,7 @@ function risikohjemmel(krav: Krav): string {
   return f.hjemmel;
 }
 
-function navnetPaaForholdet(paaberopelse: Krav): string {
+export function navnetPaaForholdet(paaberopelse: Krav): string {
   const f = forholdet(innholdIForholdet(paaberopelse).underkategori);
   if (!f) throw new KanIkkeUttrykkes('forholdet i påberopelsen har ikke noe navn');
   return f.navn;

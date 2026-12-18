@@ -1110,13 +1110,14 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'OmfattetSak',
     'relasjon',
-    'sakskode tittel paaberopelsen dokumentene enigIForholdet',
+    'sakskode tittel paaberopelsen enigIForholdet ikkeEnEndring',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
+  // EO-U49 punkt 19 (EO-U47): den faste teksten for en sak om svikt nevner forholdet.
   [
-    'frosset/brevdeler.ts',
+    'spor/forhold/tekst.ts',
     'brevtekst',
-    'omtalen rettedeSendedatoer',
+    'navnetPaaForholdet',
     ['frosset/brevtekst.ts:endringsordretekst'],
   ],
   [
@@ -1132,7 +1133,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts', 'frosset/tekst.ts:ledeteksten'],
   ],
   ['ENDRINGSORDRENS_ORD.endringen', 'brevtekst', 'overskrift paalegg ledetekst'],
-  ['ENDRINGSORDRENS_ORD.sakene', 'brevtekst', 'overskrift omfatter enigIForholdet utenKode'],
+  [
+    'ENDRINGSORDRENS_ORD.sakene',
+    'brevtekst',
+    'overskrift omfatter enigIForholdet ikkeEnEndring utenKode',
+  ],
   ['ENDRINGSORDRENS_ORD.konsekvenser', 'brevtekst', 'overskrift har ingen ledetekst'],
   ['KONSEKVENSENE', 'brevtekst', 'sha kvalitet annet', ['frosset/ordlyd.ts']],
   [
@@ -1141,4 +1146,41 @@ export const BREVTEKSTEN: Lesbar[] = [
     'ENDRINGSORDREPUNKTENE',
     ['frosset/brevtekst.ts:endringsordretekst', 'frosset/tekst.ts:ledeteksten', 'format/leser.ts'],
   ],
+  // EO-U49 punkt 19 og 21–24, 69–70 (#2999 del 2): postene og avslagene i brevet med endringsordren.
+  ['ENDRINGSORDRENS_ORD', 'brevtekst', 'poster', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'ENDRINGSORDRENS_ORD.poster',
+    'brevtekst',
+    'avslag beloep fradrag frist gjengir navn omtale oppgjoer overskrift overslag svarerPaa tilbud tilbudUtenomGjengivelsen utenBeloep',
+  ],
+  [
+    'ENDRINGSORDRENS_ORD.poster.oppgjoer',
+    'brevtekst',
+    'enhetspriser justert regningsarbeid tilbud',
+  ],
+  ['ENDRINGSORDRENS_ORD.poster.overskrift', 'brevtekst', 'frist vederlag'],
+  [
+    'Endringsordrepost',
+    'utsagn',
+    'beloep fradrag frister gjelder gjengir justert omtale oppgjoersform overslag saerskilt spor',
+    ['frosset/brevtekst.ts:endringsordretekst'],
+  ],
+  ['Postfrist', 'utsagn', 'dager', ['frosset/brevtekst.ts:endringsordretekst']],
+  ['Utsagn', 'utsagn', 'saerskilt', ['frosset/brevtekst.ts:endringsordretekst']],
+  ['OmfattetSak', 'relasjon', 'enigheten kravene', ['frosset/brevtekst.ts:endringsordretekst']],
+  ['OmfattetSak.enigheten', 'relasjon', 'brevet', ['frosset/brevtekst.ts:endringsordretekst']],
+  [
+    'Kravet',
+    'relasjon',
+    'betegnelse gjelder saerskilt spor',
+    ['frosset/brevtekst.ts:endringsordretekst', 'frosset/brevtekst.ts:endringsordretekst.linjen'],
+  ],
+  [
+    'frosset/brevtekst.ts:endringsordretekst',
+    'relasjon',
+    'enigheten k sak',
+    ['frosset/brevtekst.ts:endringsordretekst', 'frosset/brevtekst.ts:endringsordretekst.linjen'],
+  ],
+  ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
+  ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/brevtekst.ts:endringsordretekst']],
 ];

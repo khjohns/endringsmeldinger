@@ -20,7 +20,7 @@ import { catendaId } from '../autorisasjon.ts';
 import { lesNesteSakskode } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
-import { iTransaksjon } from './sqlserver_migrert.ts';
+import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
   kall,
   type KjorendeServer,
@@ -64,7 +64,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
   }
 
   /** Kroppen med brevet byggherren har sett, regnet av kjernen som i nettleseren (MM-U58). */
-  async function kropp(sakene: string[], sakId = randomUUID()) {
+  async function kropp(
+    sakene: string[],
+    sakId = randomUUID(),
+    mer: Record<string, unknown> = {},
+    kontraktsfrister: { fristId: number; nummer: string | null; navn: string }[] = []
+  ) {
     const omfattet = new Map();
     const versjoner = [];
     for (const id of sakene) {
@@ -84,6 +89,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
       sakstittel: 'Flytting av teknisk rom',
       omfatter: sakene,
       beskrivelse: BESKRIVELSE,
+      ...mer,
     };
     const vist = utstedelse(
       kommando,
@@ -95,7 +101,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
         sakskode: { kode: neste.kode, loepenummer: neste.loepenummer },
         kontraktsforkortelse: neste.kontraktsforkortelse,
         brevhode: neste.brevhode,
-        kontraktsfrister: [],
+        kontraktsfrister,
         tidspunkt: () => new Date(),
         nyId: randomUUID,
       },
@@ -265,6 +271,49 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     expect(linja(omfattet)?.inngaar_i_endringsordre).toBe(k.ny_sak_id);
     expect(linja(utenfor)?.inngaar_i_endringsordre).toBeNull();
     expect(linja(k.ny_sak_id)).toMatchObject({ kode: 'eo', inngaar_i_endringsordre: null });
+  });
+
+  it('A11, EO-U50: dagene i en post om fristen står i fristtabellen som godkjent i EO-saken, og datoen endres ikke', async () => {
+    await iTransaksjon(o.datalag.base.pool, null, (r) =>
+      settInn(r, 'kontraktsfrist', {
+        prosjekt_id: o.prosjekt.id,
+        frist_id: 7,
+        navn: 'Tett bygg',
+        dato: '2027-03-01',
+        dagmulktbelagt: false,
+      })
+    );
+    const k = await kropp(
+      [],
+      undefined,
+      {
+        poster: [
+          {
+            spor: 'frist',
+            gjelder: [],
+            omtale: 'Tillegg i taket.',
+            frister: [{ frist_id: 7, dager: 5 }],
+          },
+        ],
+      },
+      [{ fristId: 7, nummer: null, navn: 'Tett bygg' }]
+    );
+    const svar = await send(k);
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+    const tabell = await kall(server.url, `/api/projects/${o.prosjekt.id}/kontraktsfrister`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+    });
+    expect(tabell.status, JSON.stringify(tabell.kropp)).toBe(200);
+    const frist = (
+      tabell.kropp as {
+        frister: { frist_id: number; dato_etter_forlengelsene: string; ikke_tatt_med: unknown[] }[];
+      }
+    ).frister.find((f) => f.frist_id === 7)!;
+    expect(frist.dato_etter_forlengelsene).toBe('2027-03-01');
+    expect(frist.ikke_tatt_med).toEqual([
+      expect.objectContaining({ sak_id: k.ny_sak_id, dager: 5, grunnlag: 'godkjent' }),
+    ]);
   });
 
   it('A12: saken, sakslisten og brevet som PDF for EO-saken svarer', async () => {

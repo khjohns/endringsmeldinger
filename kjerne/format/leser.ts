@@ -39,6 +39,8 @@ import {
   erInnlegg,
   FORBEHOLDET,
   ENDRINGSORDREPUNKTENE,
+  etterEndringsordren,
+  iEndringsordren,
   FORESPOERSELEN,
   laastMedOppbygning,
   OVERSIKTEN,
@@ -441,8 +443,10 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   // MM-U47 punkt 1, MM-U56: begge parter sender innlegg.
   innlegg: null,
   henvisning_til_svar: 'BH',
-  // EO-U49 punkt 1: byggherren utsteder endringsordren.
+  // EO-U49 punkt 1: byggherren utsteder endringsordren, med postene og avslagene.
   endringsordre: 'BH',
+  post: 'BH',
+  avslag: 'BH',
 };
 
 /**
@@ -743,11 +747,13 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     throw new Uforstaatt(
       'henvisningen til et svar utenfor løsningen står ikke alene i et brev fra løsningen med svar på vederlag eller frist'
     );
-  // EO-U49 punkt 1 og 20: endringsordren står alene i et brev fra løsningen. Registreringen av en
-  // endringsordre sendt utenfor løsningen er del 3 av #2999.
+  // EO-U49 punkt 1, 20, 21 og 69: endringsordren står først i et brev fra løsningen, bare med
+  // postene og avslagene, og de står bare med den. Registreringen av en endringsordre sendt utenfor
+  // løsningen er del 3 av #2999.
   if (
-    dokument.utsagn.some((u) => u.art === 'endringsordre') &&
-    (dokument.utsagn.length > 1 ||
+    dokument.utsagn.some((u) => iEndringsordren(u.art)) &&
+    (dokument.utsagn[0].art !== 'endringsordre' ||
+      !dokument.utsagn.slice(1).every((u) => etterEndringsordren(u.art)) ||
       dokument.krav.length ||
       dokument.svar.length ||
       erRegistrert(dokument.opplysninger))

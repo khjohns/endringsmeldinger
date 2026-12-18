@@ -14,7 +14,8 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
-import { partensTekst, type Partstekst } from './tekst.ts';
+import { kroner, partensTekst, type Partstekst } from './tekst.ts';
+import { betegnelsen } from '../spor/frist/format.ts';
 import {
   ENDRINGSORDREPUNKTENE,
   FORBEHOLDET,
@@ -70,12 +71,11 @@ import {
   klarOverUtgiftene,
   kunnskapsdatoTekst,
   UtdypningUtenPunkt,
-  omtalen,
-  rettedeSendedatoer,
 } from './brevdeler.ts';
 import {
   BREVTEKSTEN_I_FORHOLDET,
   harRisikoen,
+  navnetPaaForholdet,
   paaberopelsenAvForholdet,
   STANDPUNKTENE_I_FORHOLDET,
 } from '../spor/forhold/tekst.ts';
@@ -106,6 +106,8 @@ import type {
   Standpunkt,
   Svar,
   Utsagn,
+  Endringsordrepost,
+  Kravet,
   Kravvarselhjemmel,
   Varselhjemmel,
 } from '../typer.ts';
@@ -1494,6 +1496,8 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       return ORD.retting.oppgitt(omtale, j.brevet(dokument), norskDato(sendt), riktig);
     }
     case 'endringsordre':
+    case 'post':
+    case 'avslag':
       // EO-U49 punkt 20: brevet med endringsordren har sin egen tekst (`endringsordretekst`).
       throw new KanIkkeUttrykkes('endringsordren står i sitt eget brev i EO-saken');
     case 'innlegg':
@@ -1566,7 +1570,7 @@ export function lagDeresRef(
       s.bareVarselet ? varseleneISvaret(s, saken).map((v) => v.krav) : []
     ),
     ...nytt.utsagn.flatMap((x) =>
-      SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder] : []
+      SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder].flat() : []
     ),
     ...nytt.krav.flatMap((k) => (k.erstatter ? sisteSvarPaa(k.erstatter, j) : [])),
     // LV-U49: kravet som svarer på forespørselen etter § 33.6.2, svarer på byggherrens brev.
@@ -1716,12 +1720,22 @@ export interface OmfattetSak {
   /** `null` når saken ikke har fått en kode, fordi den ikke har brev fra løsningen (LV-U47). */
   sakskode: Sakskode | null;
   tittel: string;
-  /** Brevet med den gjeldende påberopelsen, som brevet viser til (LV-U44, LV-U53). */
-  paaberopelsen: Dokument;
-  /** Dokumentene i saken, for datoen brevet med påberopelsen ble sendt (MM-U50, LV-U92). */
-  dokumentene: readonly Dokument[];
+  /**
+   * Brevet med den gjeldende påberopelsen, omtalt med merkingen og datoen etter `omtalen`, som
+   * brevet viser til (LV-U44, LV-U53, MM-U50, LV-U92).
+   */
+  paaberopelsen: string;
   /** EO-U49 punkt 19: forholdet er ikke besvart eller er avslått. */
   enigIForholdet: boolean;
+  /**
+   * EO-U49 punkt 19 (EO-U47): påberopelsen når saken gjelder svikt eller et annet forhold som ikke
+   * er en endring, og ellers `null`.
+   */
+  ikkeEnEndring: Krav | null;
+  /** Kravene og kravpostene byggherren tar stilling til i saken (punkt 69), med betegnelsen. */
+  kravene: readonly Kravet[];
+  /** Brevet med enigheten om dagene i saken, omtalt, som en post kan gjengi (punkt 25). */
+  enigheten: { holder: string; brevet: string } | null;
 }
 
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
@@ -1730,14 +1744,16 @@ export const endringsordretittel = (sakskode: Sakskode): string =>
 
 /**
  * Brevteksten i endringsordren: pålegget med beskrivelsen, sakene som referanser og
- * konsekvensene (EO-U49 punkt 17, 19 og 20, BF-06). Kaster `KanIkkeUttrykkes` når brevet med
- * påberopelsen i en sak ikke kan omtales.
+ * konsekvensene (EO-U49 punkt 17, 19 og 20, BF-06).
  */
 export function endringsordretekst(
   e: Extract<Utsagn, { art: 'endringsordre' }>,
-  sakene: readonly OmfattetSak[]
+  sakene: readonly OmfattetSak[],
+  poster: readonly Endringsordrepost[],
+  avslag: readonly Extract<Utsagn, { art: 'avslag' }>[]
 ): Avsnitt[] {
-  const [endringen, sakpunktet, konsekvensene] = ENDRINGSORDREPUNKTENE;
+  const [endringen, sakpunktet, konsekvensene, vederlagspunktet, fristpunktet] =
+    ENDRINGSORDREPUNKTENE;
   const ord = ENDRINGSORDRENS_ORD;
   const punkt = (p: string, overskrift: string, tekst: string[], utdypning?: string): Avsnitt => ({
     gjelder: e.id,
@@ -1749,29 +1765,112 @@ export function endringsordretekst(
   const avsnitt = [
     punkt(endringen, ord.endringen.overskrift, [ord.endringen.paalegg], e.beskrivelse),
   ];
+  const omtalt = sakene.map((s) =>
+    s.sakskode ? ORD.sak(sakensKode(s.sakskode), s.tittel) : ord.sakene.utenKode(s.tittel)
+  );
   if (sakene.length) {
-    const omtalt = sakene.map((s) =>
-      s.sakskode ? ORD.sak(sakensKode(s.sakskode), s.tittel) : ord.sakene.utenKode(s.tittel)
-    );
-    const referanser = sakene.map((s, i) => {
-      const brevet = omtalen(
-        s.paaberopelsen,
-        rettedeSendedatoer(s.dokumentene).get(s.paaberopelsen.id)
-      );
-      if (brevet === null)
-        throw new KanIkkeUttrykkes(
-          `påberopelsen i ${omtalt[i]} har ingen merking, fordi prosjektet hadde ingen kontraktsforkortelse`
-        );
-      return ord.sakene.omfatter(omtalt[i], brevet);
-    });
+    const referanser = sakene.map((s, i) => ord.sakene.omfatter(omtalt[i], s.paaberopelsen));
     avsnitt.push(
       punkt(sakpunktet, ord.sakene.overskrift, [
         ...referanser,
         ...sakene.flatMap((s, i) =>
           s.enigIForholdet ? [ord.sakene.enigIForholdet(omtalt[i])] : []
         ),
+        ...sakene.flatMap((s, i) =>
+          s.ikkeEnEndring
+            ? [
+                ord.sakene.ikkeEnEndring(
+                  omtalt[i],
+                  navnetPaaForholdet(s.ikkeEnEndring),
+                  (['vederlag', 'frist'] as const).filter((spor) =>
+                    poster.some(
+                      (p) =>
+                        p.spor === spor &&
+                        s.kravene.some((k) => k.spor === spor && p.gjelder.includes(k.gjelder))
+                    )
+                  )
+                ),
+              ]
+            : []
+        ),
       ])
     );
+  }
+  // Kravet eller kravposten med saken det står i, for linjene under postene og avslagene.
+  const kravene = new Map(
+    sakene.flatMap((s, i) =>
+      s.kravene.map((k) => [
+        `${k.gjelder}#${k.saerskilt ?? ''}`,
+        { k, sak: omtalt[i], enigheten: s.enigheten },
+      ])
+    )
+  );
+  const kravet = (gjelder: string, saerskilt?: 'produktivitet') => {
+    const funnet = kravene.get(`${gjelder}#${saerskilt ?? ''}`);
+    if (!funnet)
+      throw new KanIkkeUttrykkes(`${gjelder} er ikke et krav i sakene endringsordren omfatter`);
+    return funnet;
+  };
+  const linjen = (
+    ordene: Record<'kravpost' | 'produktivitet' | 'frist', (...x: string[]) => string>,
+    gjelder: string,
+    saerskilt?: 'produktivitet'
+  ) => {
+    const { k, sak } = kravet(gjelder, saerskilt);
+    return k.spor === 'frist'
+      ? ordene.frist(sak)
+      : k.saerskilt
+        ? ordene.produktivitet(sak)
+        : ordene.kravpost(k.betegnelse ?? '', sak);
+  };
+  const p = ord.poster;
+  for (const [spor, punktet] of [
+    ['vederlag', vederlagspunktet],
+    ['frist', fristpunktet],
+  ] as const) {
+    const iSporet = poster.filter((x) => x.spor === spor);
+    const avslaatt = avslag.filter((a) => kravet(a.gjelder, a.saerskilt).k.spor === spor);
+    if (!iSporet.length && !avslaatt.length) continue;
+    const linjer = iSporet.flatMap((x, n) => {
+      const navn = p.navn(spor, n + 1);
+      const foerst: string[] = [];
+      if (x.spor === 'vederlag') {
+        const oppgjoer =
+          x.oppgjoersform === 'enhetspriser' && x.justert
+            ? p.oppgjoer.justert
+            : p.oppgjoer[x.oppgjoersform];
+        const b = x.beloep;
+        foerst.push(
+          x.fradrag || (b !== undefined && b < 0)
+            ? p.fradrag(navn, b === undefined ? null : kroner(-b), oppgjoer)
+            : b !== undefined
+              ? p.beloep(navn, kroner(b), oppgjoer)
+              : p.utenBeloep(navn, oppgjoer)
+        );
+        if (x.overslag !== undefined) foerst.push(p.overslag(kroner(x.overslag)));
+      } else
+        foerst.push(
+          p.frist(
+            navn,
+            x.frister.map((f): [number, string] => [f.dager, betegnelsen(f)])
+          )
+        );
+      if (x.omtale) foerst.push(p.omtale(x.omtale));
+      const kravlinjer = x.gjelder.map((g) =>
+        linjen(p.svarerPaa, g, x.spor === 'vederlag' ? x.saerskilt : undefined)
+      );
+      const gjengitt =
+        x.spor === 'frist' && x.gjengir
+          ? [p.gjengir(kravet(x.gjelder[0]).enigheten?.brevet ?? '')]
+          : [];
+      return [...foerst, ...kravlinjer, ...gjengitt];
+    });
+    // Punkt 21: en post som gjengir en enighet, er ikke et tilbud.
+    const gjengitt = iSporet.filter((x) => x.spor === 'frist' && x.gjengir).length;
+    const tilbud =
+      gjengitt === iSporet.length ? [] : [gjengitt ? p.tilbudUtenomGjengivelsen : p.tilbud];
+    const avslagene = avslaatt.map((a) => linjen(p.avslag, a.gjelder, a.saerskilt));
+    avsnitt.push(punkt(punktet, p.overskrift[spor], [...linjer, ...tilbud, ...avslagene]));
   }
   const k = e.konsekvenser;
   if (k) {

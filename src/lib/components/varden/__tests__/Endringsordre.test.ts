@@ -141,16 +141,16 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(prøvd.godtatt, JSON.stringify(prøvd)).toBe(true);
   });
 
-  // Kilde: OV-U127 punkt 4 (endringsordren for svikt kommer med postene) og EO-U49 punkt 8.
-  it('OV-U127 punkt 4: en KOE-sak om svikt gir kjernens avvisning ved sakene, og brevkontrollen åpnes ikke', async () => {
-    const { send } = aapne(
-      koeSak('koe-b', { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER })
-    );
+  // Kilde: EO-U49 punkt 19 (EO-U47): en sak om svikt kan tas med uten post, med den faste teksten.
+  it('EO-U49 punkt 19: en KOE-sak om svikt uten krav tas med, brevet har den faste teksten, og brevkontrollen åpnes', async () => {
+    aapne(koeSak('koe-b', { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER }));
     await fyllUt();
     await seBrevet();
-    const liste = await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' });
-    expect(within(liste).getByText(/gjelder svikt eller et annet forhold/)).toBeTruthy();
-    expect(screen.queryByRole('checkbox', { name: /kontrollert brevet/ })).toBeNull();
-    expect(send).not.toHaveBeenCalled();
+    await screen.findByRole('checkbox', { name: /kontrollert brevet/ });
+    expect(
+      screen.getByText(
+        /Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
+      )
+    ).toBeTruthy();
   });
 });

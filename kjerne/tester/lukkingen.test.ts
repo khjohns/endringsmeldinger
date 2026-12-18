@@ -101,7 +101,7 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
     const u = godtattSvar(PREKLUSJON_OG_GODKJENT).u();
     expect(enighetensVirkning(u, 'vederlag')).toBe('uten_virkning');
     expect(enighetensVirkning(u, 'frist')).toBe('uten_virkning');
-    expect(forlengelseneISaken(u)).toEqual({ tattMed: [], ikkeTattMed: [] });
+    expect(forlengelseneISaken(u, new Set())).toEqual({ tattMed: [], ikkeTattMed: [] });
   });
 
   it('HF-U37: med forholdet avslått subsidiært er aksepten også en aksept av avslaget, og saken lukkes', () => {

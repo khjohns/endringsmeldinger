@@ -509,4 +509,11 @@ export const FORMATET: Lesbar[] = [
   ['regler/typer.ts', 'regelsett', 'FRISTRESULTATER', ['spor/frist/format.ts']],
   ['regler/typer.ts', 'regelsett', 'FORHOLDSRESULTATER', ['spor/forhold/format.ts']],
   ['regler/typer.ts', 'regelsett', 'VEDERLAGSRESULTATER SAERSKILTE', ['spor/vederlag/format.ts']],
+  // EO-U49 punkt 1, 20, 21 og 69: utsagnene som bare står i brevet med endringsordren.
+  [
+    'format/brevet.ts',
+    'skjema',
+    'iEndringsordren etterEndringsordren',
+    ['format/leser.ts', 'utledning/utled.ts', 'utledning/endringsordre.ts'],
+  ],
 ];

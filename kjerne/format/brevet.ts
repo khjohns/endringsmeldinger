@@ -20,7 +20,20 @@ export const VARSELPUNKTET = 'varsel';
 export const FORESPOERSELEN = 'foresporsel';
 
 /** EO-U49 punkt 20: punktene i brevet med endringsordren, i rekkefølgen i brevet. */
-export const ENDRINGSORDREPUNKTENE = ['endringen', 'sakene', 'konsekvenser'] as const;
+export const ENDRINGSORDREPUNKTENE = [
+  'endringen',
+  'sakene',
+  'konsekvenser',
+  'vederlag',
+  'frist',
+] as const;
+
+/** Postene og avslagene, som står etter endringsordren i brevet med den (EO-U49 punkt 21 og 69). */
+export const etterEndringsordren = (art: string): boolean => art === 'post' || art === 'avslag';
+
+/** Et utsagn som bare står i brevet med endringsordren i en EO-sak (EO-U49 punkt 1, 20, 21 og 69). */
+export const iEndringsordren = (art: string): boolean =>
+  art === 'endringsordre' || etterEndringsordren(art);
 
 export const tekstenIDelen = (del: Avsnittsdel): string =>
   del.art === 'tekst'

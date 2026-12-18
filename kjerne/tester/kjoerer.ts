@@ -43,6 +43,7 @@ import {
 import type { Kommando } from '../kommandoer/kommando.ts';
 import { SPOR, type Journalrad, type Relasjonsart } from '../typer.ts';
 import { utstedelse } from '../kommandoer/endringsordre.ts';
+import { kraveneISaken } from '../kommandoer/poster.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { varsleneOgKraveneI } from '../kommandoer/rettingen.ts';
 
@@ -183,16 +184,24 @@ export class Kjoering {
   /**
    * #2999: byggherrens utstedelse av en endringsordre i en ny EO-sak som omfatter saken, prøvd
    * uten å lagre. EO-saken finnes bare i minnet; henvisningsraden i saken er steget `henvisning`.
+   * Med `avslag: 'alle'` avslår byggherren hvert krav i saken (EO-U49 punkt 69).
    */
   private async utsted(h: Handling): Promise<Utfall> {
     const journal = await this.bane.journal();
     const kontekst = this.kontekst(h, 'BH');
+    const kravene =
+      h.avslag === 'alle' ? kraveneISaken(utledJournal(journal, this.kjerne), 'saken') : [];
+    if (!Array.isArray(kravene)) return { godtatt: false, feil: 'REGELBRUDD', avvisning: kravene };
     const u = utstedelse(
       {
         type: 'utstede_endringsordre',
         sakstittel: 'Endringsordren',
         omfatter: [this.bane.sakId],
         beskrivelse: 'Endringen byggherren pålegger.',
+        avslag: kravene.map(({ gjelder, saerskilt }) => ({
+          gjelder,
+          ...(saerskilt ? { saerskilt } : {}),
+        })),
       },
       {
         ...kontekst,

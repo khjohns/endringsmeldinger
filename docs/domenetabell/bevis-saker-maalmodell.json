@@ -1920,7 +1920,7 @@
           "etter": 3,
           "rolle": "mal",
           "kilde": ["EO-U49"],
-          "prov": {"handling": "utstedelse"},
+          "prov": {"handling": "utstedelse", "avslag": "alle"},
           "forventet": {
             "avvist": false
           }
@@ -1929,7 +1929,7 @@
           "etter": 4,
           "rolle": "mal",
           "kilde": ["EO-U49"],
-          "prov": {"handling": "utstedelse"},
+          "prov": {"handling": "utstedelse", "avslag": "alle"},
           "forventet": {
             "avvist": true,
             "regel": "INNGAAR_ALLEREDE_I_ENDRINGSORDRE"
@@ -1996,6 +1996,33 @@
             "forstaatt": true,
             "inngaar_i_endringsordre": true
           }
+        }
+      ]
+    },
+    {
+      "id": "F-EO-29",
+      "rader": ["EO-29"],
+      "start": "godkjent_forhold",
+      "forslag": "EO-U49 punkt 69: hvert krav i saken inngår i en post eller avslås før endringsordren sendes (#2999 del 2)",
+      "forventningsgrunnlag": "avklart_tolkning",
+      "steg": [
+        {"handling": "krav", "spor": "vederlag", "belop": 100000, "navn": "K-v1"},
+        {"handling": "krav", "spor": "frist", "dager": 20, "navn": "K-f1"}
+      ],
+      "kontroller": [
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": ["EO-U49"],
+          "prov": {"handling": "utstedelse"},
+          "forventet": {"avvist": true, "regel": "KRAV_UTEN_VALG"}
+        },
+        {
+          "etter": 2,
+          "rolle": "kontroll",
+          "kilde": ["EO-U49"],
+          "prov": {"handling": "utstedelse", "avslag": "alle"},
+          "forventet": {"avvist": false}
         }
       ]
     },

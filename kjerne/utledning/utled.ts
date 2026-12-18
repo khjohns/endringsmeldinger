@@ -18,6 +18,7 @@
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
+import { iEndringsordren } from '../format/brevet.ts';
 import { erRegistrert, foerDagen, kalenderdag, oppgittDagSendt } from '../format/leser.ts';
 import {
   kontrollerKunnskapsdatoene,
@@ -266,6 +267,8 @@ function utledSporene(
         return henvisningerTilSvar.push(u);
       // Gjør saken ikke forstått i `lesDokumentet`.
       case 'endringsordre':
+      case 'post':
+      case 'avslag':
         return;
       default:
         return henvisninger.push(u);
@@ -304,7 +307,7 @@ function utledSporene(
     for (const u of d.utsagn) {
       // EO-U49 punkt 1: endringsordren utstedes i en EO-sak, og en KOE-sak med den er ikke forstått
       // (MM-U2).
-      if (u.art === 'endringsordre')
+      if (iEndringsordren(u.art))
         begrensninger.push({ hendelse: h.id, grunn: 'endringsordren står bare i en EO-sak' });
       plasser(u.id, h);
       registrer(u.id, h, d.avsender, u.art);
