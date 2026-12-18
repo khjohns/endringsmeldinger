@@ -6,7 +6,9 @@
 -- lagrede var hentet, og eldre når den var hentet før den lagrede begynte. Ellers
 -- overlapper hentingene, rekkefølgen er uavklart, og listen skrives ikke:
 -- `@uavklart` er 1, og kalleren henter på nytt. `hentet` er fortsatt basens klokke
--- før hentingen, og gjelder alderen og innloggingen (DL-U17 punkt 7 og 9).
+-- før hentingen, og gjelder alderen og innloggingen (DL-U17 punkt 7 og 9). Har klokka
+-- ikke passert `synced_at`, er rekkefølgen også uavklart: da ville listen sett fersk
+-- ut uten å gjøre et medlem som ble inaktivt ved `synced_at`, aktivt igjen.
 --
 -- Når koblingen endres, får raden ett nytt merke som både før- og ettermerke, så en
 -- henting som begynte før endringen, ikke skrives (DL-U10). Rader som finnes, og en
@@ -139,14 +141,20 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM koe.catenda_project_configs WITH (HOLDLOCK)
                   WHERE internal_project_id = @prosjekt AND catenda_project_id = @catenda_prosjekt AND is_active = 1)
     THROW 52040, N'Prosjektet er ikke koblet til dette Catenda-prosjektet', 1;
-  DECLARE @lagret_foer bigint, @lagret_etter bigint;
-  SELECT @lagret_foer = hentemerke_foer, @lagret_etter = hentemerke_etter
+  DECLARE @lagret_foer bigint, @lagret_etter bigint, @lagret_hentet datetime2(3);
+  SELECT @lagret_foer = hentemerke_foer, @lagret_etter = hentemerke_etter, @lagret_hentet = synced_at
     FROM koe.app_membership_sync WHERE project_id = @prosjekt;
   IF @lagret_etter IS NOT NULL AND @hentemerke_foer <= @lagret_etter
   BEGIN
     IF @hentemerke_etter >= @lagret_foer
        AND NOT (@hentemerke_foer = @lagret_foer AND @hentemerke_etter = @lagret_etter)
       SET @uavklart = 1;
+    COMMIT;
+    RETURN;
+  END
+  IF @lagret_hentet >= @hentet
+  BEGIN
+    SET @uavklart = 1;
     COMMIT;
     RETURN;
   END

@@ -38,6 +38,7 @@ import {
   deaktiverVedInnlogging,
   kobledeProsjekter,
   synkroniserProsjekt,
+  UavklartRekkefoelge,
 } from './medlemskap.ts';
 import {
   brukInnloggingsforsoek,
@@ -278,7 +279,13 @@ async function medlemskapVedInnlogging(
   const hentet = await basensKlokke(pool);
   const catendaProsjekter = [...(await oauth.prosjekter(token))];
   for (const prosjekt of await kobledeProsjekter(pool, catendaProsjekter))
-    await synkroniserProsjekt(pool, prosjekt, (c) => oauth.medlemmer(c, token));
+    try {
+      await synkroniserProsjekt(pool, prosjekt, (c) => oauth.medlemmer(c, token));
+    } catch (feil) {
+      // Den lagrede listen ble hentet samtidig, så den beholdes (DL-U17 punkt 8, #1129).
+      if (!(feil instanceof UavklartRekkefoelge)) throw feil;
+      loggFeil('Medlemslisten ble ikke skrevet ved innloggingen', feil, 'warn');
+    }
   await deaktiverVedInnlogging(pool, {
     subjekt: catendaBruker.subjekt,
     catendaProsjekter,

@@ -30,7 +30,7 @@ import {
   tryggRetursti,
   type Innloggingsleverandoer,
 } from '../innlogging.ts';
-import { synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
+import { FORSOEK_VED_UAVKLART, synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
 import { opprettInnloggingsforsoek, opprettSesjon } from '../sesjon.ts';
 import { basensKlokkeEtter, nyeHentemerker, settInn } from './sqlserver_migrert.ts';
 import { lagOppsett, rydd, startServer, type KjorendeServer, type Oppsett } from './testbase.ts';
@@ -184,7 +184,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
   let utenOppsett: KjorendeServer;
   let catenda: CatendaBruker | Error;
   let catendaProsjekter: Set<string> | Error;
-  let medlemslister: Record<string, Medlem[] | Error>;
+  let medlemslister: Record<string, Medlem[] | Error | (() => Promise<Medlem[]>)>;
   const oauth: Innloggingsleverandoer = {
     autorisasjonsadresse: (state) => `https://catenda.test/oauth2/authorize?state=${state}`,
     async byttKode(kode) {
@@ -206,7 +206,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       const liste = medlemslister[catendaId(catendaProsjekt)!];
       if (!liste) throw new Error('Ingen medlemsliste i testen');
       if (liste instanceof Error) throw liste;
-      return liste;
+      return typeof liste === 'function' ? liste() : liste;
     },
   };
 
@@ -515,6 +515,36 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       expect(svar.kapsler.has(SESJON)).toBe(true);
       expect(await aktive(med.id)).toEqual([bruker.subjekt]);
       expect(await aktive(utenListe.id)).toEqual([]);
+    });
+
+    it('#1129: overlapper hver henting med en annen synkronisering, gir innloggingen likevel sesjon og beholder den lagrede listen (DL-U17 punkt 8)', async () => {
+      const p = await koblet();
+      const bruker = catenda as CatendaBruker;
+      const annen: Medlem = {
+        subjekt: randomBytes(16).toString('hex'),
+        epost: '',
+        navn: '',
+        rolle: 'member',
+      };
+      catendaProsjekter = new Set([p.catendaId]);
+      let hentinger = 0;
+      medlemslister = {
+        [p.catendaId]: async () => {
+          hentinger++;
+          await synkroniserMedlemskap(eier(), {
+            prosjekt: p.id,
+            catendaProsjekt: p.catenda,
+            hentet: await basensKlokkeEtter(eier(), new Date(0)),
+            merker: await nyeHentemerker(eier()),
+            medlemmer: [annen],
+          });
+          return [som(bruker)];
+        },
+      };
+      const svar = await loggInn();
+      expect(svar.kapsler.has(SESJON)).toBe(true);
+      expect(hentinger).toBe(FORSOEK_VED_UAVKLART);
+      expect(await aktive(p.id)).toEqual([annen.subjekt]);
     });
 
     // Arbeidsvalget 08.12 i #2765: et prosjekt med aktiv kobling, men `koe.projects.is_active = 0`,

@@ -251,13 +251,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
       }
     });
 
-    it('en liste hentet etter den lagrede, med samme `hentet`, skrives (kontroll)', async () => {
+    it('en liste hentet etter den lagrede, med et senere `hentet`, skrives (kontroll)', async () => {
       const p = await prosjekt();
       const [fast, fjernet] = [medlem(), medlem()];
       const hentet = sekunder(-5);
       expect(await synk(p, [fast, fjernet], hentet)).toBe(true);
-      expect(await synk(p, [fast], hentet)).toBe(true);
+      expect(await synk(p, [fast], new Date(hentet.getTime() + 1))).toBe(true);
       expect(await aktive(p.id)).toEqual([fast.subjekt]);
+    });
+
+    it('en liste med nyere merker, men et `hentet` som ikke har passert den lagrede, er uavklart og gjør ikke den lagrede fersk uten å gjøre medlemmet aktivt', async () => {
+      const p = await prosjekt();
+      const [fast, tilbake] = [medlem(), medlem()];
+      const hentet = sekunder(-5);
+      expect(await synk(p, [fast, tilbake], sekunder(-6))).toBe(true);
+      expect(await synk(p, [fast], hentet)).toBe(true);
+      for (const senere of [hentet, sekunder(-7)])
+        expect(
+          await synkMedMerker(p, [fast, tilbake], senere, await nyeHentemerker(kjoeretid.pool))
+        ).toEqual({ skrevet: false, uavklart: true, deaktivert: 0 });
+      expect((await synkrad(p.id)).synced_at.getTime()).toBe(hentet.getTime());
+      expect(await synk(p, [fast, tilbake], new Date(hentet.getTime() + 1))).toBe(true);
+      expect(await aktive(p.id)).toEqual([fast.subjekt, tilbake.subjekt].sort());
     });
 
     it('synkroniseringen henter på nytt når en annen liste ble skrevet mens den hentet, så et medlem fjernet i Catenda blir inaktivt', async () => {
@@ -330,7 +345,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         uavklart: true,
         deaktivert: 0,
       });
-      expect(await synk(p, [medlem()], sekunder(-1))).toBe(true);
+      expect(await synk(p, [medlem()], await etterSynkraden(p.id))).toBe(true);
     });
 
     it('en rad satt inn uten merker får samme nye merke før og etter', async () => {
@@ -1197,7 +1212,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
       });
       // En liste hentet før den lagrede skrives ikke, og teller 0 (DL-U17 punkt 7).
       const eldreMerker = await nyeHentemerker(kjoeretid.pool);
-      expect(await synk(p, [a], sekunder(-1))).toBe(true);
+      expect(await synk(p, [a], await etterSynkraden(p.id))).toBe(true);
       expect(await synkMedMerker(p, [], sekunder(-1), eldreMerker)).toEqual({
         skrevet: false,
         uavklart: false,

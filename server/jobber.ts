@@ -68,7 +68,7 @@ import {
 import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
-import { MedlemskapetLaast } from './medlemskap.ts';
+import { MedlemskapetLaast, UavklartRekkefoelge } from './medlemskap.ts';
 import { brevdokument, dokumentnavn, UgjengivbartBrev, vedleggsnavn } from './levering.ts';
 import { sha256 } from './sjekksum.ts';
 
@@ -453,7 +453,8 @@ async function utfoerHendelse(
       feil instanceof UsikkertUtfall ||
       feil instanceof LaasIkkeGitt ||
       feil instanceof LaasFeilet ||
-      feil instanceof MedlemskapetLaast
+      feil instanceof MedlemskapetLaast ||
+      feil instanceof UavklartRekkefoelge
     ) {
       loggFeil('Hendelsen i innboksen prøves igjen senere', feil, 'warn');
       await registrerForsoek(
