@@ -11,7 +11,8 @@
  * samme tidspunkt, er arbeidsvalg i #53 som følger av DL-U7 og DL-U8. DL-U10:
  * medlemskapene blir inaktive straks koblingen oppheves eller endres, og ingen kan
  * handle før en ny liste er hentet fra det koblede Catenda-prosjektet. #638: listen
- * hentes fra Catenda-prosjektet i koblingen.
+ * hentes fra Catenda-prosjektet i koblingen. DL-U17 punkt 7 og #1129: listene ordnes
+ * etter hentemerkene før og etter hentingen, ikke etter `hentet`.
  * Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
@@ -20,19 +21,24 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   basensKlokke,
   deaktiverVedInnlogging,
+  hentemerke,
   erLaast,
   FeilCatendaProsjekt,
+  FORSOEK_VED_UAVKLART,
   MedlemskapetLaast,
+  synkroniserKobling,
   synkroniserMedlemskap,
+  UavklartRekkefoelge,
   UgyldigInnlogging,
   UgyldigMedlemsliste,
   UgyldigProsjekt,
   kobledeProsjekter,
   synkroniserProsjekt,
+  type Hentemerker,
   type Medlem,
 } from '../medlemskap.ts';
 import { catendaId, medlemslistensAlder } from '../autorisasjon.ts';
-import { basensKlokkeEtter, opprettMigrertTestbase } from './sqlserver_migrert.ts';
+import { basensKlokkeEtter, nyeHentemerker, opprettMigrertTestbase } from './sqlserver_migrert.ts';
 import {
   feilnummer,
   opprettKjoeretid,
@@ -108,15 +114,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
     hentet: Date,
     pool: Pool = kjoeretid.pool
   ) {
-    return (
-      await synkroniserMedlemskap(pool, {
-        prosjekt: p.id,
-        catendaProsjekt: p.catenda,
-        hentet,
-        medlemmer,
-      })
-    ).skrevet;
+    return (await synkMedMerker(p, medlemmer, hentet, await nyeHentemerker(pool), pool)).skrevet;
   }
+
+  /** Som `synk()`, med merkene for en henting som har skjedd. */
+  function synkMedMerker(
+    p: { id: string; catenda: string },
+    medlemmer: Medlem[],
+    hentet: Date,
+    merker: Hentemerker,
+    pool: Pool = kjoeretid.pool
+  ) {
+    return synkroniserMedlemskap(pool, {
+      prosjekt: p.id,
+      catendaProsjekt: p.catenda,
+      hentet,
+      merker,
+      medlemmer,
+    });
+  }
+
+  const merke = async () => (await hentemerke(kjoeretid.pool)).merke;
 
   async function medlemskap(prosjektId: string): Promise<Medlemsrad[]> {
     const svar = await base.pool.request().input('p', sql.NVarChar(100), prosjektId)
@@ -181,28 +199,189 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
     expect(await aktive(p.id)).toEqual([a.subjekt, b.subjekt].sort());
   });
 
-  it('en eldre liste, eller en med samme tidspunkt, skriver ikke over en nyere og gjør ikke et fjernet medlem aktivt (DL-U7)', async () => {
+  it('en liste hentet før den lagrede begynte å hentes, skriver ikke over den og gjør ikke et fjernet medlem aktivt, heller ikke på nytt med de samme merkene (DL-U17 punkt 7)', async () => {
     const p = await prosjekt();
     const [a, b] = [medlem(), medlem()];
+    const eldreMerker = await nyeHentemerker(kjoeretid.pool);
     const nyest = sekunder(-10);
-    await synk(p, [a], nyest);
+    const nyestMerker = await nyeHentemerker(kjoeretid.pool);
+    expect((await synkMedMerker(p, [a], nyest, nyestMerker)).skrevet).toBe(true);
     const eldre = medlem(a.subjekt, 'admin');
-    expect(await synk(p, [eldre, b], sekunder(-20))).toBe(false);
-    expect(await synk(p, [eldre, b], nyest)).toBe(false);
+    expect(await synkMedMerker(p, [eldre, b], nyest, eldreMerker)).toEqual({
+      skrevet: false,
+      uavklart: false,
+      deaktivert: 0,
+    });
+    expect(await synkMedMerker(p, [eldre, b], nyest, nyestMerker)).toEqual({
+      skrevet: false,
+      uavklart: false,
+      deaktivert: 0,
+    });
     expect((await medlemskap(p.id)).map((m) => [m.catenda_subject, m.role])).toEqual([
       [a.subjekt, 'member'],
     ]);
     expect((await synkrad(p.id)).synced_at.getTime()).toBe(nyest.getTime());
   });
 
+  describe('to hentinger som overlapper (#1129)', () => {
+    it('med samme `hentet` skrives ikke den som skriver sist, og rekkefølgen er uavklart, i begge rekkefølger', async () => {
+      for (const forst of ['A', 'B'] as const) {
+        const p = await prosjekt();
+        const [fast, fjernet] = [medlem(), medlem()];
+        const hentet = sekunder(-5);
+        // A begynner og slutter før B, men hentingene overlapper.
+        const [aFoer, bFoer, aEtter, bEtter] = [
+          await merke(),
+          await merke(),
+          await merke(),
+          await merke(),
+        ];
+        const a = { medlemmer: [fast, fjernet], merker: { foer: aFoer, etter: aEtter } };
+        const b = { medlemmer: [fast], merker: { foer: bFoer, etter: bEtter } };
+        const [foerste, andre] = forst === 'A' ? [a, b] : [b, a];
+        expect((await synkMedMerker(p, foerste.medlemmer, hentet, foerste.merker)).skrevet).toBe(
+          true
+        );
+        expect(await synkMedMerker(p, andre.medlemmer, hentet, andre.merker)).toEqual({
+          skrevet: false,
+          uavklart: true,
+          deaktivert: 0,
+        });
+        expect(await aktive(p.id)).toEqual(foerste.medlemmer.map((m) => m.subjekt).sort());
+      }
+    });
+
+    it('en liste hentet etter den lagrede, med samme `hentet`, skrives (kontroll)', async () => {
+      const p = await prosjekt();
+      const [fast, fjernet] = [medlem(), medlem()];
+      const hentet = sekunder(-5);
+      expect(await synk(p, [fast, fjernet], hentet)).toBe(true);
+      expect(await synk(p, [fast], hentet)).toBe(true);
+      expect(await aktive(p.id)).toEqual([fast.subjekt]);
+    });
+
+    it('synkroniseringen henter på nytt når en annen liste ble skrevet mens den hentet, så et medlem fjernet i Catenda blir inaktivt', async () => {
+      const p = await prosjekt();
+      const [fast, fjernet] = [medlem(), medlem()];
+      await synk(p, [fast, fjernet], sekunder(-60));
+      // A hentet før medlemmet ble fjernet og skriver mens B henter; B hentet etter.
+      let hentinger = 0;
+      const utfall = await synkroniserKobling(
+        kjoeretid.pool,
+        { prosjekt: p.id, catendaProsjekt: p.catenda },
+        async () => {
+          if (hentinger++ === 0) {
+            const aFoer = await merke();
+            expect(
+              (
+                await synkMedMerker(p, [fast, fjernet], sekunder(-1), {
+                  foer: aFoer,
+                  etter: await merke(),
+                })
+              ).skrevet
+            ).toBe(true);
+          }
+          return [fast];
+        }
+      );
+      expect(hentinger).toBe(2);
+      expect(utfall).toEqual({
+        skrevet: true,
+        medlemmer: 1,
+        deaktivert: 1,
+        hentet: expect.any(Date),
+      });
+      expect(await aktive(p.id)).toEqual([fast.subjekt]);
+    });
+
+    it(`synkroniseringen gir UavklartRekkefoelge etter ${FORSOEK_VED_UAVKLART} overlappende hentinger og skriver ikke sin liste`, async () => {
+      const p = await prosjekt();
+      const [fast, fjernet] = [medlem(), medlem()];
+      let hentinger = 0;
+      await expect(
+        synkroniserKobling(
+          kjoeretid.pool,
+          { prosjekt: p.id, catendaProsjekt: p.catenda },
+          async () => {
+            hentinger++;
+            expect(await synk(p, [fast, fjernet], sekunder(-1))).toBe(true);
+            return [fast];
+          }
+        )
+      ).rejects.toBeInstanceOf(UavklartRekkefoelge);
+      expect(hentinger).toBe(FORSOEK_VED_UAVKLART);
+      expect(await aktive(p.id)).toEqual([fast.subjekt, fjernet.subjekt].sort());
+    });
+
+    it('en henting som begynte før koblingen ble endret, og sluttet etter, er uavklart (DL-U10)', async () => {
+      const p = await prosjekt();
+      await synk(p, [medlem()], sekunder(-10));
+      const foer = await merke();
+      await base.pool
+        .request()
+        .input('p', sql.NVarChar(100), p.id)
+        .query(
+          'UPDATE koe.catenda_project_configs SET is_active = 0 WHERE internal_project_id = @p; UPDATE koe.catenda_project_configs SET is_active = 1 WHERE internal_project_id = @p;'
+        );
+      expect(
+        await synkMedMerker(p, [medlem()], sekunder(-1), { foer, etter: await merke() })
+      ).toEqual({
+        skrevet: false,
+        uavklart: true,
+        deaktivert: 0,
+      });
+      expect(await synk(p, [medlem()], sekunder(-1))).toBe(true);
+    });
+
+    it('en rad satt inn uten merker får samme nye merke før og etter', async () => {
+      const p = await prosjekt();
+      const foer = await merke();
+      const svar = await base.pool.request().input('p', sql.NVarChar(100), p.id).query<{
+        foer: string;
+        etter: string;
+      }>(`INSERT koe.app_membership_sync (project_id, catenda_project_id, synced_at)
+          OUTPUT inserted.hentemerke_foer AS foer, inserted.hentemerke_etter AS etter
+          VALUES (@p, NULL, SYSUTCDATETIME())`);
+      const rad = svar.recordset[0];
+      expect(Number(rad.foer)).toBeGreaterThan(foer);
+      expect(rad.etter).toBe(rad.foer);
+    });
+
+    it.each<[string, () => Promise<Hentemerker>]>([
+      [
+        'like merker',
+        async () => {
+          const m = await merke();
+          return { foer: m, etter: m };
+        },
+      ],
+      [
+        'merket før etter merket etter',
+        async () => {
+          const m = await merke();
+          return { foer: m + 1, etter: m };
+        },
+      ],
+    ])('%s avvises (52042)', async (_, merker) => {
+      const p = await prosjekt();
+      await expect(
+        synkMedMerker(p, [medlem()], sekunder(-1), await merker())
+      ).rejects.toBeInstanceOf(UgyldigMedlemsliste);
+      expect(await synkrad(p.id)).toBeUndefined();
+    });
+  });
+
   it('samtidige synkroniseringer ender med listen som ble hentet sist, og hvert subjekt får én bruker', async () => {
     const p = await prosjekt();
     const felles = medlem();
-    const lister = Array.from({ length: 8 }, (_, i) => ({
-      medlemmer: [felles, medlem()],
-      hentet: sekunder(-100 + i),
-    }));
     await synk(p, [felles], sekunder(-200));
+    const lister = [];
+    for (let i = 0; i < 8; i++)
+      lister.push({
+        medlemmer: [felles, medlem()],
+        hentet: sekunder(-100 + i),
+        merker: await nyeHentemerker(kjoeretid.pool),
+      });
     // Eieren holder medlemsradene låst, så alle kallene er i gang før det første kan skrive.
     const laas = new sql.Transaction(base.pool);
     await laas.begin();
@@ -212,7 +391,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
       .query(
         'SELECT COUNT(*) AS n FROM koe.app_project_memberships WITH (UPDLOCK, HOLDLOCK) WHERE project_id = @p'
       );
-    const kall = [...lister].reverse().map((l) => synk(p, l.medlemmer, l.hentet));
+    const kall = [...lister]
+      .reverse()
+      .map(async (l) => (await synkMedMerker(p, l.medlemmer, l.hentet, l.merker)).skrevet);
     await new Promise((ferdig) => setTimeout(ferdig, 1500));
     await laas.commit();
     const svar = await Promise.all(kall);
@@ -235,11 +416,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
   it.each<[string, (p: { id: string; catenda: string }) => Promise<unknown>]>([
     [
       'et annet Catenda-prosjekt',
-      (p) =>
+      async (p) =>
         synkroniserMedlemskap(kjoeretid.pool, {
           prosjekt: p.id,
           catendaProsjekt: randomUUID(),
           hentet: sekunder(-1),
+          merker: await nyeHentemerker(kjoeretid.pool),
           medlemmer: [medlem()],
         }),
     ],
@@ -251,6 +433,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
           prosjekt: p.id,
           catendaProsjekt: annet.catenda,
           hentet: sekunder(-1),
+          merker: await nyeHentemerker(kjoeretid.pool),
           medlemmer: [medlem()],
         });
       },
@@ -316,13 +499,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
             : art === 'tall'
               ? '[1]'
               : JSON.stringify({ subject: a.subjekt, role: 'member' });
+    const merker = await nyeHentemerker(base.pool);
     const feil = await base.pool
       .request()
       .input('prosjekt', sql.NVarChar(100), p.id)
       .input('catenda_prosjekt', sql.UniqueIdentifier, p.catenda)
       .input('medlemmer', sql.NVarChar(sql.MAX), json)
       .input('hentet', sql.DateTime2(3), sekunder(-1))
+      .input('hentemerke_foer', sql.BigInt, merker.foer)
+      .input('hentemerke_etter', sql.BigInt, merker.etter)
       .output('skrevet', sql.Bit)
+      .output('uavklart', sql.Bit)
       .execute('koe_api.synkroniser_medlemskap')
       .then(() => null, feilnummer);
     expect(feil).toBe(52041);
@@ -346,6 +533,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         prosjekt: `${p.id} `,
         catendaProsjekt: p.catenda,
         hentet: sekunder(-1),
+        merker: await nyeHentemerker(kjoeretid.pool),
         medlemmer: [medlem()],
       })
     ).rejects.toBeInstanceOf(UgyldigProsjekt);
@@ -365,6 +553,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         prosjekt: `${p.id}y`,
         catendaProsjekt: p.catenda,
         hentet: sekunder(-1),
+        merker: await nyeHentemerker(kjoeretid.pool),
         medlemmer: [medlem()],
       })
     ).rejects.toBeInstanceOf(UgyldigProsjekt);
@@ -408,8 +597,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
     ],
     [
       'app_membership_sync.project_id',
-      `INSERT koe.app_membership_sync (project_id, catenda_project_id, synced_at)
-       VALUES (@p, NEWID(), SYSUTCDATETIME())`,
+      `INSERT koe.app_membership_sync (project_id, catenda_project_id, synced_at, hentemerke_foer, hentemerke_etter)
+       VALUES (@p, NEWID(), SYSUTCDATETIME(), 1, 1)`,
     ],
   ])('%s avviser mellomrom til slutt, også fra eieren (547)', async (kolonne, setning) => {
     const p = await prosjekt('ingen');
@@ -896,11 +1085,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
       const a = medlem();
       const b = medlem();
       await synk(p, [a], sekunder(-10));
+      const foerEndringen = await nyeHentemerker(kjoeretid.pool);
       const ny = await endreKobling(
         p.id,
         'UPDATE koe.catenda_project_configs SET catenda_project_id = @c WHERE internal_project_id = @p'
       );
-      expect(await synk(ny, [a, b], sekunder(-2))).toBe(false);
+      expect((await synkMedMerker(ny, [a, b], sekunder(-2), foerEndringen)).skrevet).toBe(false);
       expect(await aktive(p.id)).toEqual([]);
       expect(await synk(ny, [a, b], await etterSynkraden(p.id))).toBe(true);
       expect(await aktive(p.id)).toEqual([a.subjekt, b.subjekt].sort());
@@ -911,6 +1101,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
       const p = await prosjekt();
       const a = medlem();
       await synk(p, [a], sekunder(-10));
+      const foerEndringen = await nyeHentemerker(kjoeretid.pool);
       await endreKobling(
         p.id,
         'UPDATE koe.catenda_project_configs SET is_active = 0 WHERE internal_project_id = @p'
@@ -921,7 +1112,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
       );
       expect(await aktive(p.id)).toEqual([]);
       expect(await medlemslistensAlder(kjoeretid.pool, p.id)).toBeNull();
-      expect(await synk(p, [a], sekunder(-5))).toBe(false);
+      expect((await synkMedMerker(p, [a], sekunder(-5), foerEndringen)).skrevet).toBe(false);
       expect(await synk(p, [a], await etterSynkraden(p.id))).toBe(true);
       expect(await aktive(p.id)).toEqual([a.subjekt]);
     });
@@ -1004,20 +1195,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
         deaktivert: 1,
         hentet: expect.any(Date),
       });
-      // En liste hentet etter at denne hentingen begynte, skrives først (DL-U7).
-      let hentet: Date | undefined;
-      const senere = await synkroniserProsjekt(kjoeretid.pool, p.id, async () => {
-        hentet = await etterSynkraden(p.id);
-        expect(await synk(p, [a], hentet)).toBe(true);
-        return [];
-      });
-      expect(senere).toEqual({
+      // En liste hentet før den lagrede skrives ikke, og teller 0 (DL-U17 punkt 7).
+      const eldreMerker = await nyeHentemerker(kjoeretid.pool);
+      expect(await synk(p, [a], sekunder(-1))).toBe(true);
+      expect(await synkMedMerker(p, [], sekunder(-1), eldreMerker)).toEqual({
         skrevet: false,
-        medlemmer: 0,
+        uavklart: false,
         deaktivert: 0,
-        hentet: expect.any(Date),
       });
-      expect((await synkrad(p.id)).synced_at).toEqual(hentet);
       expect(await aktive(p.id)).toEqual([a.subjekt]);
     });
 

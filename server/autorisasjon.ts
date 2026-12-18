@@ -35,6 +35,7 @@ import {
   prosjektkobling,
   synkroniserKobling,
   synkroniserMedlemskap,
+  type Hentemerker,
   type Medlem,
   type Synkronisering,
 } from './medlemskap.ts';
@@ -568,10 +569,11 @@ export async function krevLesing(
   return krevKontraktsrolle(db, catenda, tilgang);
 }
 
-/** Medlemslisten fra Catenda slik kalleren alt har hentet den, med `hentet` fra `basensKlokke()` lest før hentingen. */
+/** Medlemslisten fra Catenda slik kalleren alt har hentet den, med `hentet` og `merker` fra `hentemerke()` før og etter hentingen. */
 export interface HentetMedlemsliste {
   catendaProsjekt: string;
   hentet: Date;
+  merker: Hentemerker;
   medlemmer: Medlem[];
 }
 
@@ -583,7 +585,8 @@ export interface HentetMedlemsliste {
  *
  * `liste` skrives når den lagrede listen mangler eller er for gammel, og når aktøren
  * ikke har medlemskap etter den lagrede listen, så et medlem som er lagt til i Catenda
- * etter siste synkronisering, får siden sin (#963). Catenda kalles ikke her for listen.
+ * etter siste synkronisering, får siden sin (#963). Catenda kalles her for listen bare
+ * når hentingen overlappet hentingen av den lagrede listen, så rekkefølgen er uavklart (#1129).
  */
 export async function kontraktssideUtenSesjon(
   db: Pool,
@@ -598,8 +601,12 @@ export async function kontraktssideUtenSesjon(
   const fersk = sist !== null && sist.alderSekunder < medlemskapsalder();
   let medlemskap = fersk ? await prosjektmedlemskap(db, aktor, prosjektId) : undefined;
   if (!medlemskap) {
-    const { catendaProsjekt, hentet, medlemmer } = liste;
-    await synkroniserMedlemskap(db, { prosjekt: prosjektId, catendaProsjekt, hentet, medlemmer });
+    const { catendaProsjekt } = liste;
+    const { uavklart } = await synkroniserMedlemskap(db, { ...liste, prosjekt: prosjektId });
+    if (uavklart)
+      await synkroniserKobling(db, { prosjekt: prosjektId, catendaProsjekt }, (c) =>
+        catenda.medlemmer(c)
+      );
     medlemskap = await prosjektmedlemskap(db, aktor, prosjektId);
   }
   if (!medlemskap) return null;

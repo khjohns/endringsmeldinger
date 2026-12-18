@@ -53,7 +53,9 @@
      ["project_id", "nvarchar(100)", "NOT NULL"],
      ["catenda_project_id", "uniqueidentifier", "NULL"],
      ["synced_at", "datetime2(3)", "NOT NULL"],
-     ["updated_at", "datetime2(3)", "NOT NULL"]
+     ["updated_at", "datetime2(3)", "NOT NULL"],
+     ["hentemerke_foer", "bigint", "NOT NULL"],
+     ["hentemerke_etter", "bigint", "NOT NULL"]
     ],
     "primærnøkkel": ["project_id"],
     "unike": [],

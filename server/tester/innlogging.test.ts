@@ -32,7 +32,7 @@ import {
 } from '../innlogging.ts';
 import { synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
 import { opprettInnloggingsforsoek, opprettSesjon } from '../sesjon.ts';
-import { basensKlokkeEtter, settInn } from './sqlserver_migrert.ts';
+import { basensKlokkeEtter, nyeHentemerker, settInn } from './sqlserver_migrert.ts';
 import { lagOppsett, rydd, startServer, type KjorendeServer, type Oppsett } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
@@ -543,6 +543,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
         prosjekt: p.id,
         catendaProsjekt: p.catenda,
         hentet: new Date(innlogget.getTime() - 5_000),
+        merker: await nyeHentemerker(eier()),
         medlemmer: [som(bruker)],
       });
       expect(await aktive(p.id)).toEqual([]);
@@ -551,6 +552,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
         prosjekt: p.id,
         catendaProsjekt: p.catenda,
         hentet: await basensKlokkeEtter(eier(), innlogget),
+        merker: await nyeHentemerker(eier()),
         medlemmer: [som(bruker)],
       });
       expect(await aktive(p.id)).toEqual([bruker.subjekt]);
