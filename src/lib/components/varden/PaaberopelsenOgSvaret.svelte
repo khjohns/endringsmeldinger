@@ -1,0 +1,98 @@
+<!--
+  Kortet «Påberopelsen og svaret» under tråden på siden for forholdet (#3107, skissen
+  `paaberopelsen-og-svaret.html`): byggherrens standpunkter i svaret på den gjeldende påberopelsen,
+  med lagene brevet ga dem (OV-U32), og det tidligere svaret nederst, som i «Kravet og svaret».
+  Begrunnelsen og beskrivelsen står bare i brevet. Uten påberopelse vises ingenting.
+-->
+<script lang="ts">
+  import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import Kravkort from './Kravkort.svelte';
+  import Tidligeresvar from './Tidligeresvar.svelte';
+  import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
+  import { FORHOLDET } from './tekster';
+  import { lagoverskrift } from './tekster/oversiktslag';
+
+  let {
+    u,
+    alle,
+    innhold,
+    sporvisning,
+  }: {
+    u: Utledning;
+    /** Brevene i saken (`brevene(u)`). */
+    alle: Brevet[];
+    /** Innholdet i brevene om forholdet (`brevinnholdene(u)`). */
+    innhold: Map<string, Brevinnholdet>;
+    sporvisning: Sideprops['sporvisning'];
+  } = $props();
+
+  const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
+  const paaberopelse = $derived(brev(u.spor.forhold.gjeldendeKrav?.dokument));
+  const svar = $derived(brev(svaretPaaGjeldende(u, 'forhold')?.dokument));
+  /** Lagene i svaret, i rekkefølgen i brevet (OV-U32). */
+  const lagene = $derived.by(() => {
+    const ut: Brevinnholdet['standpunkter'][] = [];
+    for (const l of (svar && innhold.get(svar.id)?.standpunkter) || []) {
+      const forrige = ut.at(-1)?.[0];
+      if (forrige?.lag === l.lag && forrige.vilkaar === l.vilkaar) ut.at(-1)!.push(l);
+      else ut.push([l]);
+    }
+    return ut;
+  });
+</script>
+
+{#if paaberopelse}
+  <Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
+    {#if svar}
+      {#each lagene as linjer, i (i)}
+        <section class="lag" class:dempet={linjer[0]!.lag !== lagene[0]![0]!.lag}>
+          <h3>
+            {lagoverskrift({ vilkaar: linjer[0]!.vilkaar ?? [], heller: !!linjer[0]!.heller })}
+          </h3>
+          <ul>
+            {#each linjer as l (l.standpunkt.id)}
+              <li>{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
+    {:else}
+      <p class="ikke-svart">{FORHOLDET.ikkeBesvart}</p>
+    {/if}
+    <!-- Det tidligere svaret leses mot byggherrens gjeldende svar, også når det gjelder en eldre
+         påberopelse (OV-U110). -->
+    <Tidligeresvar
+      {u}
+      spor="forhold"
+      {sporvisning}
+      svarbrev={brev(u.spor.forhold.gjeldendeSvar?.dokument)}
+    />
+  </Kravkort>
+{/if}
+
+<style>
+  .lag + .lag {
+    margin-top: var(--spacing-5);
+  }
+  /* Som laget i «Kravet og svaret» (`Standpunktliste`). */
+  h3 {
+    margin-bottom: var(--spacing-2);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+  li {
+    padding-block: var(--spacing-2);
+    border-top: var(--rule-subtle);
+    font-size: 14px;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .dempet li {
+    color: var(--ink-2);
+  }
+  .ikke-svart {
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+</style>

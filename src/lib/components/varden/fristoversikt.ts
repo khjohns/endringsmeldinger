@@ -19,7 +19,7 @@ import {
 import type { Standpunkt } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
-import type { Brevet, Fristtabellen } from './lesing';
+import { svaretPaaGjeldende, type Brevet, type Fristtabellen } from './lesing';
 import { lageneISvaret, medForbehold, utenLag, type Svarlaget } from './svarlagene';
 
 /** Dagene i et lag for én frist. */
@@ -94,7 +94,7 @@ export function kravetOgSvaretIFristen(
   const brev = (id: string) => alle.find((b) => b.id === id) ?? null;
   const kravbrev = brev(krav.dokument);
   if (!kravbrev) return null;
-  const svar = s.gjeldendeSvar?.gjelder === krav.id ? s.gjeldendeSvar : null;
+  const svar = svaretPaaGjeldende(u, 'frist');
   const svarbrev = svar ? brev(svar.dokument) : null;
   const frister: Fristen[] = innholdIFristen(krav).frister.map((f) => ({
     id: f.id,
