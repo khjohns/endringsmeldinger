@@ -163,14 +163,6 @@ function hindrer(
         `Totalentreprenøren har ikke påberopt forholdet i ${omtalt}.`
       ),
     };
-  // OV-U127 punkt 4: EO-U22 nevner sporene endringsordren har poster for, og postene er del 2.
-  if (!forholdetErEnEndring(u))
-    return {
-      avvisning: avvis(
-        'IKKE_I_FOERSTE_VERSJON',
-        `${omtalt} gjelder svikt eller et annet forhold som ikke er en endring. En endringsordre for et slikt forhold kommer med postene om vederlag og frist.`
-      ),
-    };
   if (!kanInngaaIEo(u)) throw new Error(`kanInngaaIEo avviser ${omtalt} uten en grunn over`);
   const dokumentene = lest.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : []));
   const brevet = dokumentene.find((d) => d.id === krav.dokument) as Dokument;
@@ -188,7 +180,9 @@ function hindrer(
       sakskode,
       tittel: sak.tittel,
       paaberopelsen,
-      enigIForholdet: forholdetErIkkeBesvartEllerAvslaatt(u),
+      // EO-U49 punkt 19: en sak om svikt får den faste teksten i stedet for setningen om enighet.
+      enigIForholdet: forholdetErEnEndring(u) && forholdetErIkkeBesvartEllerAvslaatt(u),
+      ikkeEnEndring: forholdetErEnEndring(u) ? null : krav,
     },
   };
 }

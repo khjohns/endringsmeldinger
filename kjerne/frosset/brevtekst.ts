@@ -74,6 +74,7 @@ import {
 import {
   BREVTEKSTEN_I_FORHOLDET,
   harRisikoen,
+  navnetPaaForholdet,
   paaberopelsenAvForholdet,
   STANDPUNKTENE_I_FORHOLDET,
 } from '../spor/forhold/tekst.ts';
@@ -1721,6 +1722,11 @@ export interface OmfattetSak {
   paaberopelsen: string;
   /** EO-U49 punkt 19: forholdet er ikke besvart eller er avslått. */
   enigIForholdet: boolean;
+  /**
+   * EO-U49 punkt 19 (EO-U47): påberopelsen når saken gjelder svikt eller et annet forhold som ikke
+   * er en endring, og ellers `null`.
+   */
+  ikkeEnEndring: Krav | null;
 }
 
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
@@ -1757,6 +1763,11 @@ export function endringsordretekst(
         ...referanser,
         ...sakene.flatMap((s, i) =>
           s.enigIForholdet ? [ord.sakene.enigIForholdet(omtalt[i])] : []
+        ),
+        ...sakene.flatMap((s, i) =>
+          s.ikkeEnEndring
+            ? [ord.sakene.ikkeEnEndring(omtalt[i], navnetPaaForholdet(s.ikkeEnEndring))]
+            : []
         ),
       ])
     );

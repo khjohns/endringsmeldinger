@@ -618,6 +618,9 @@ export const ENDRINGSORDRENS_ORD = {
     /** EO-U49 punkt 19. */
     enigIForholdet: (sak: string) =>
       `Byggherren er enig i forholdet i ${sak}, slik endringsordren beskriver og omfatter det.`,
+    /** EO-U49 punkt 19 (EO-U47, EO-U22): den faste teksten for en sak uten post. */
+    ikkeEnEndring: (sak: string, forholdet: string) =>
+      `I ${sak} påberoper totalentreprenøren ${forholdet.toLowerCase()}. Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`,
   },
   konsekvenser: {
     overskrift: 'Konsekvenser',
