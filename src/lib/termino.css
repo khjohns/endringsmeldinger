@@ -74,6 +74,10 @@
   /* Sifrene i Geist er ikke like brede uten dette. */
   font-variant-numeric: tabular-nums;
 }
+/* Fremhevet tekst i grensesnittet er halvfet (system.md, «Vektene»). Brevet har egne vekter. */
+.termino :where(strong, b):not(:where(article *)) {
+  font-weight: 600;
+}
 
 /* ══════════════════════════════════════════════════
    Lyst tema

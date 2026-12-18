@@ -247,8 +247,9 @@ Geist i grensesnittet 18.12, etter en sammenligning med Oslo Sans, Figtree og In
   24 px har i tillegg `--sperring-20` og `--sperring-24`.
 - **Vektene** (oppdragsgiver 18.12): overskrifter fra 18 px har 700. Titler, etiketter og
   spørsmål på 12–16 px, valgt fane og beløpet som fremheves, har 600. Knapper, lenker tilbake og
-  saksnummer har 500, og brødtekst og metadata 400. Geist har ekte halvfet, så 600 og 700 er to
-  trinn.
+  saksnummer har 500, og brødtekst og metadata 400. Fremhevet tekst i en setning har 600. Geist har ekte
+  halvfet, så 600 og 700 er to trinn. Initialene i brukermenyen er det eneste unntaket, med 700
+  på 13 px.
 - **Tall i Geist med `tabular-nums`**, som `.termino` setter: beløp, dager, datoer og ID-er i grensesnittet står
   under hverandre og flytter seg ikke. I brevet står de i brevskriften, også med
   `tabular-nums`. Varden bruker ikke en egen tallskrift.
