@@ -1,7 +1,8 @@
 <!--
   Varselet sendes i brevet som normalsvar, og lenken «Legg til et varsel du har sendt før» åpner
   feltene for korrespondansen. «Send varselet nå» lukker dem igjen (`system.md`, «Normalsvaret er
-  en setning, unntaket en lenke», #3082). Brukes i fristkravet og varselet om vederlagsjustering.
+  en setning, unntaket en lenke», #3082). Lenken står over feltene, så Tab går fra lenken inn i
+  dem (WCAG 2.4.3). Brukes i fristkravet og varselet om vederlagsjustering.
 -->
 <script lang="ts">
   import Knapp from './Knapp.svelte';

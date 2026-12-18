@@ -182,6 +182,12 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     await fireEvent.click(
       screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
+    // Lenken står før feltene, så Tab går fra lenken inn i dem (WCAG 2.4.3).
+    expect(
+      screen
+        .getByRole('button', { name: 'Send varselet nå' })
+        .compareDocumentPosition(felt('Datoen det ble sendt'))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await skriv('Datoen det ble sendt', '2026-09-30');
     await fireEvent.click(screen.getByRole('button', { name: 'Send varselet nå' }));
     expect(screen.queryByLabelText('Datoen det ble sendt', { exact: true })).toBeNull();

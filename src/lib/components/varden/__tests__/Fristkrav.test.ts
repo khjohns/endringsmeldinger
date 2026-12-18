@@ -551,6 +551,12 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await fireEvent.click(
       screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
+    // Lenken står før feltene, så Tab går fra lenken inn i dem (WCAG 2.4.3).
+    expect(
+      screen
+        .getByRole('button', { name: 'Send varselet nå' })
+        .compareDocumentPosition(screen.getByLabelText('Datoen det ble sendt'))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
     await fireEvent.click(screen.getByRole('button', { name: 'Send varselet nå' }));
     expect(screen.queryByLabelText('Datoen det ble sendt')).toBeNull();

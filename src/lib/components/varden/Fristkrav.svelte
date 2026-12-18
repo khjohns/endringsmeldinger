@@ -944,13 +944,13 @@
       {#if varsel || varselbrev}{@render datoene()}{/if}
       {#if varsel}
         {#if !registreres}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
-        {#if utenfor}{@render varselUtenfor()}{/if}
         {#if kanSende && kanRegistrere}
           <Varselmaaten
             sendtFoer={!!utenfor}
             onbytt={() => (v.utenfor = v.utenfor ? null : tomKorrespondanse())}
           />
         {/if}
+        {#if utenfor}{@render varselUtenfor()}{/if}
       {:else if varselbrev}
         {#if kanRette && varselId}
           <Knapp variant="lenke" iFlukt onclick={() => onrett?.(varselId)}

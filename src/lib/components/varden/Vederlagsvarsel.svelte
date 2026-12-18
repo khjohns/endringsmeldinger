@@ -315,6 +315,13 @@
 {/snippet}
 
 {#snippet maaten()}
+  {#if kanSende && kanRegistrere}
+    <Varselmaaten
+      sendtFoer={registreres}
+      normalsvar={VEDERLAGSVARSEL.gisIBrevet}
+      onbytt={() => velgMaate(registreres ? 'send' : 'registrer')}
+    />
+  {/if}
   {#if valg.utenfor}
     <div class="innrykk">
       <Korrespondansen
@@ -325,13 +332,6 @@
         kapittelB
       />
     </div>
-  {/if}
-  {#if kanSende && kanRegistrere}
-    <Varselmaaten
-      sendtFoer={registreres}
-      normalsvar={VEDERLAGSVARSEL.gisIBrevet}
-      onbytt={() => velgMaate(registreres ? 'send' : 'registrer')}
-    />
   {/if}
 {/snippet}
 
