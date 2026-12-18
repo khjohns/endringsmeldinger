@@ -170,14 +170,14 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   for byggherren. Forkortelsene står bare i ringene. Topplinja står over arbeidsflaten.
   Arbeidet i sporet begynner rett under.
 - **Panelet står fra 1900 px** på sidene for saken, også i skjemaene og når brevet leses ved siden
-  av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 1181 til 1899 px
-  er det felt inn: under topplinja står en rad med lenken «Saker», saksnummeret og sakens tittel,
+  av, så det ikke hopper når parten bytter mellom oversikten og et skjema. Fra 861 til 1899 px
+  er det felt inn (#3132): under topplinja står en rad med lenken «Saker», saksnummeret og sakens tittel,
   med Catenda til høyre, og sporene i en rad under den, med merket «Utkast» (U-16 i
   [BF-44](../docs/domenetabell/brukerforlop/BF-44.md#u-16), #1899). De to radene er én flate i
   `--surface` uten strek mellom seg, og streken under den valgte fanen ligger på skillelinja under
   dem (#2992). Saksnummeret står 24 px etter «Saker» i 14 px medium i `--ink-3`, og tittelen 8 px
   etter det i 16 px halvfet. En lang tittel brytes før Catenda. Med én tittellinje er topplinja,
-  raden for saken og fanene 60 + 48 + 44 px. Under 860 px står panelet over
+  raden for saken og fanene 60 + 48 + 44 px. Under 861 px står panelet over
   arbeidet, med «Saker», saksnummeret og Catenda til høyre på én linje og tittelen under, og sporene står som tre
   like faner uten rulling, med bare navnet, prikken for uleste og pennen for utkast.
 - **Fanene som står vannrett** (der panelet er felt inn, og under 861 px) har navnet, prikken for
