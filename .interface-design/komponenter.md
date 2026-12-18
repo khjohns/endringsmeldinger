@@ -22,7 +22,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Datobrev`](../src/lib/components/varden/Datobrev.svelte) | 3 | Skjemaet for et eget brev der TE oppgir én dato: korrigeringen av datoen i påberopelsen (BF-02A), datoen etter punkt 34.1.3 (BF-48) og rettingen av datoen for et varsel eller et krav lagt til (BF-50). |
 | [`Datoer`](../src/lib/components/varden/Datoer.svelte) | 2 | Boksen med datoene ved spørsmålet om varselet i svarskjemaene: datoen totalentreprenøren oppgir, når kravet ble sendt og dagene mellom. |
 | [`Datofelt`](../src/lib/components/varden/Datofelt.svelte) | 8 | Et datofelt i skjemaene, i rammen `Felt` (system.md, «Feltene står under hverandre», #2119). |
-| [`Datolinjer`](../src/lib/components/varden/Datolinjer.svelte) | 2 | Datoene under et brev i tråden på siden for et krav: datoen TE oppgir og avstanden til varselet under brevet med varselet (U-8 i BF-44 og BF-45, uten vurdering av fristen, MM-U50), og akseptfristen over handlingene ved byggherrens svar (U-11, HF-U23 punkt 4). |
+| [`Datolinjer`](../src/lib/components/varden/Datolinjer.svelte) | 2 | Datoene under et brev i tråden på siden for et krav: linjene fra siden, som datoen etter § 34.1.3, og akseptfristen over handlingene ved byggherrens svar (U-11, HF-U23 punkt 4). |
 | [`Datorader`](../src/lib/components/varden/Datorader.svelte) | 5 | Datoene ved spørsmålet om varselet i svarskjemaene, som rader med navn, dato og kilde, og summen i kalenderdager (`system.md`, «Datoene ved varselet står som rader», #3016, #3018). |
 | [`Felt`](../src/lib/components/varden/Felt.svelte) | 4 | Rammen rundt et felt i skjemaene: labelen over, hjelpeteksten under labelen, feltet og feilmeldingen under (system.md, «Feltene står under hverandre», #2119). |
 | [`Feltetikett`](../src/lib/components/varden/Feltetikett.svelte) | 2 | Labelen over et felt i skjemaene, med «Valgfri» til høyre på linja (system.md, «Feltene står under hverandre» og «Høyst tre nivåer av flater», #2059). |
@@ -36,7 +36,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Gjelderhvis`](../src/lib/components/varden/Gjelderhvis.svelte) | 6 | «Subsidiært» over et spørsmål i svaret, som dempet tekst (#3024). |
 | [`Hjemmel`](../src/lib/components/varden/Hjemmel.svelte) | 2 | Bestemmelsen i NS 8407 til høyre på linja med overskriften i et skjema og med punktet i panelet (#3021), som dempet tekst og ikke som et merke (OV-U75, system.md, «Høyst tre nivåer av flater», #1925). |
 | [`Hovedlinjer`](../src/lib/components/varden/Hovedlinjer.svelte) | 2 | Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen forhåndsviser brevet, i brevets rekkefølge og med laget. |
-| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 35 | Knappen i Varden: 6 px radius, minst 44 px høy. |
+| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 36 | Knappen i Varden: 6 px radius, minst 44 px høy. |
 | [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 7 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
 | [`Korrespondansen`](../src/lib/components/varden/Korrespondansen.svelte) | 4 | Korrespondansen sendt utenfor løsningen: varselet i skjemaet for ny sak, fristkravet og vederlagskravet, og kravet, svaret eller aksepten som legges til (OV-U98). |
 | [`Kortsvar`](../src/lib/components/varden/Kortsvar.svelte) | 3 | To korte svar på et spørsmål med virkning, som knapperad (#3016, #3018). |

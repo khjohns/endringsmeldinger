@@ -63,17 +63,19 @@ finner ut at pålegget ble mottatt 20.09.2026.
 
 | Steg | Hvem | Hva brukeren gjør | Hva brukeren ser |
 | --- | --- | --- | --- |
-| 1 | TE | Åpner saken etter svaret | Datoen TE oppga i grunnlagskravet, med handlingen «Korriger datoen» ved den (U-1). `#saken` |
-| 2 | TE | Velger «Korriger datoen» | Utkastet: den gjeldende opplysningen og brevet den står i, ett datofelt og forklaringen (U-2). En uendret dato stoppes når TE går videre. `#korrigering`, `#uendret` |
+| 1 | TE | Åpner saken etter svaret og åpner grunnlagskravet | «Korriger når pålegget ble mottatt» i verktøylinja over brevet med datoen (U-1). `#saken` |
+| 2 | TE | Velger «Korriger når pålegget ble mottatt» | Utkastet: den gjeldende opplysningen og brevet den står i, ett datofelt og forklaringen (U-2). En uendret dato stoppes når TE går videre. `#korrigering`, `#uendret` |
 | 3 | TE | Skriver den nye datoen, velger «Se brevet før sending» og sender fra brevkontrollen | Brevet ordrett i brevkontrollen, som for de andre brevene (U-3), og deretter kvittering med brevet og at svaret står (U-4). `#sendt` |
 | 4 | BH | Åpner saken | Brevet med korrigeringen ved grunnlagskravet, den nye og den tidligere datoen, og at saken ikke venter på BH (U-5, U-6). `#bh` |
 | 2C | TE | Begynner på en ny versjon av grunnlagskravet | Datoen står låst som TEs siste opplysning, med lenken «Korriger datoen i et eget brev» (U-7). Etter korrigeringen gjengir versjonen datoen med henvisning til brevet. `#ny-versjon`, `#ny-versjon-etter` |
-| 2D | TE | Åpner saken etter at TE har godtatt svaret | «Korriger datoen» står ved datoen, med at korrigeringen ikke endrer utfallet og at BH kan ta stilling i et innlegg (U-1, U-6). Kvitteringen og BHs side sier at saken står lukket og at utfallet ikke endres. `#lukket`, `#korrigering`, `#sendt`, `#bh` |
+| 2D | TE | Åpner saken etter at TE har godtatt svaret | Korrigeringen står i verktøylinja over brevet med datoen, med at korrigeringen ikke endrer utfallet og at BH kan ta stilling i et innlegg (U-1, U-6). Kvitteringen og BHs side sier at saken står lukket og at utfallet ikke endres. `#lukket`, `#korrigering`, `#sendt`, `#bh` |
 
 ## Det brukeren skal finne og forstå
 
-- <a id="u-1"></a>**U-1** TE finner handlingen ved datoen i grunnlagskravet, ikke bare i
-  handlingsmenyen. Etter en korrigering står handlingen ved den siste opplysningen.
+- <a id="u-1"></a>**U-1** TE finner handlingen i verktøylinja over brevet med datoen, ikke i
+  handlingsmenyen og ikke i raden. Navnet sier hvilken dato: «Korriger når pålegget ble mottatt»
+  eller «Korriger når forholdet ble kjent» (oppdragsgiver 18.12 i [#3087](https://github.com/khjohns/endringsmeldinger/issues/3087)). Etter en
+  korrigering står handlingen over brevet med den siste opplysningen.
 - <a id="u-2"></a>**U-2** Skjemaet sier hvilken opplysning som korrigeres, med brevet og
   datoen, og at den nye datoen står i saken etter at korrigeringen er sendt. At påberopelsen og
   svaret står som de ble sendt, sies ikke (oppdragsgiver 01.12, [språkfila](../../sprak.md#klarspråk)).
@@ -123,7 +125,7 @@ finner ut at pålegget ble mottatt 20.09.2026.
 - **G-1** Kjernen har kommandoen, utledningen av den siste og de tidligere opplysningene
   (`datoopplysninger`, `datoopplysning` per svar), datosperren og teksten etter LV-U56.
   Kontrollene i de tre forløpene kjøres i minnet.
-- **G-2** Varden viser «Korriger datoen» ved datoen i brevtråden for forholdet, og skjemaet
+- **G-2** Varden viser korrigeringen i verktøylinja over brevet med datoen på siden for forholdet ([#3087](https://github.com/khjohns/endringsmeldinger/issues/3087)), og skjemaet
   (`Korrigering.svelte`) sender kommandoen gjennom brevkontrollen (#1615). Skjemaet for en ny
   grunnlagsversjon, med det låste datofeltet (U-7), er ikke bygget i Varden. Det er «Oppdater
   påberopelse» i BF-10. Skissen viser det.
@@ -168,3 +170,4 @@ Spørsmålene står ordrett i [BF-02A-sporsmal.md](BF-02A-sporsmal.md), med svar
 | 06.11.2026 | oppdragsgiver 06.11, i #1646 | M-4 og U-5: visningen sier ikke hvilken opplysning svaret gjaldt. Linja «Svaret gjaldt …» så ut som om løsningen tolket svaret |
 | 06.11.2026 | oppdragsgiver 06.11, tekstene i #1646 | U-2, U-6 og M-5 sier at påberopelsen og svaret står som de ble sendt, ikke at brevet ikke er en ny kravversjon eller at saken ikke venter på BH. Forståelsen i BF-02A og BF-02C er rettet likt |
 | 16.11.2026 | designdelen i MM-U59, oppdragsgiver 16.11 i #2093 («A: linje etter korrigering») | U-5: har TE korrigert datoen etter svaret, står TEs siste opplysning da svaret ble sendt ved svaret. Linja sier tidspunktet, ikke hva svaret mente, og erstatter «Svaret gjaldt …» fra 06.11 |
+| 18.12.2026 | Oppdragsgiver 18.12 i [#3087](https://github.com/khjohns/endringsmeldinger/issues/3087) og [#3108](https://github.com/khjohns/endringsmeldinger/issues/3108) | U-1, steg 1, 2 og 2D: handlingen står i verktøylinja over brevet med navnet på datoen, ikke ved datoen i raden. Datoen står i raden bare når den er korrigert |
