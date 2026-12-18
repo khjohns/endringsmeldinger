@@ -137,14 +137,28 @@ holder løsningen unna en slik vurdering ([EO-U11](plans/vedtak.md#eo-u11), OV-U
 Anbefalingen er A nå og C når rapporteringen bygges. En sum over en gruppe opplyser at krav i
 flere saker kan gjelde samme kostnad (OV-U61).
 
+## Svar fra oppdragsgiver 18.12
+
+Oppdragsgiver svarte 18.12 på fem spørsmål om første versjon. Svarene står ordrett i #3098 og
+#3102, og er ikke ført som vedtak. Fabric vurderes ikke nå.
+
+| Spørsmål | Svar | Følges i |
+| --- | --- | --- |
+| Hvem leser rapporten | Begge parter, med samme tall og bare sendte brev | #3099 |
+| Hvor lenge et krav har stått ubesvart | Vises som datoer og antall dager, uten vurdering av frister eller preklusjon | #3098, #3100 |
+| Stand per dato | Venter. Første versjon viser standen nå | #3102 |
+| Egne rapporttabeller | Venter. Rapporten utleder sakene fra journalen ved hvert kall, som sakslisten | #554 |
+| Rapportside eller Excel | Begge, med Excel-eksporten først | #3099, #3100, #3101 |
+
+Svaret om rapporttabellene går foran anbefalingen i «Egne tabeller for rapporteringen». Skissen
+der står som underlag for #554. PR #1124 er lukket uten merge.
+
 ## Åpne spørsmål
 
-1. Skal valget av egne, gjenoppbyggbare rapporttabeller føres som en beslutning?
-2. Hvem leser prosjektrapporten: byggherrens prosjektleder alene, eller begge parter med samme
-   tall?
-3. Bor rapporten først i appen eller i Fabric?
-4. Gruppering på tvers av saker: A, B eller C?
-5. Tidsmålene for varsling fra PR #1124: egne mål for det første varselet løsningen kjenner og
+1. Skal svarene om hvem som leser rapporten, og om dagene et krav har stått ubesvart, føres som
+   vedtak? Avklares før bygging (#3098).
+2. Gruppering på tvers av saker: A, B eller C?
+3. Tidsmålene for varsling fra PR #1124: egne mål for det første varselet løsningen kjenner og
    for et varsel partene oppgir.
 
 ## Verifikasjon og grenser
