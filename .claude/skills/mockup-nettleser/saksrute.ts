@@ -189,6 +189,13 @@ const BRUKERE = {
 };
 type Brukernavn = keyof typeof BRUKERE;
 const INTEGRASJONEN = 'integrasjon-saksrute';
+/** Integrasjonens egen bruker har ikke `username` (#972), og serveren leser den med `egenBruker`. */
+const INTEGRASJONENS_BRUKER = {
+  id: randomUUID(),
+  type: 'user',
+  email: 'integrasjon@saksrute.example',
+  name: 'Integrasjonen',
+};
 
 // --- Den falske Catenda ----------------------------------------------------------
 
@@ -234,8 +241,8 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   }
   const hvem = tokenFra(req);
   if (!hvem) return svarJson(res, { feil: 'ukjent token' }, 401);
-  if (req.method === 'GET' && sti === '/v2/user' && hvem !== 'integrasjon')
-    return svarJson(res, BRUKERE[hvem]);
+  if (req.method === 'GET' && sti === '/v2/user')
+    return svarJson(res, hvem === 'integrasjon' ? INTEGRASJONENS_BRUKER : BRUKERE[hvem]);
   if (req.method === 'GET' && sti === '/v2/projects')
     return svarJson(res, side(url, [{ id: katalog.catendaProsjekt }]));
   const prosjektsti = `/v2/projects/${hex(katalog.catendaProsjekt)}`;
