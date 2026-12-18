@@ -18,6 +18,7 @@
   import Brevskjema from './Brevskjema.svelte';
   import Datofelt from './Datofelt.svelte';
   import Knapp from './Knapp.svelte';
+  import Varselmaaten from './Varselmaaten.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
   import Linjefelt from './Linjefelt.svelte';
@@ -161,7 +162,7 @@
     aapen = m.post;
     await fokuser(() => document.getElementById(m.felt));
   }
-  function velgMaate(x: 'send' | 'registrer' | null) {
+  function velgMaate(x: 'send' | 'registrer') {
     valg.utenfor = x === 'registrer' ? (valg.utenfor ?? tomKorrespondanse()) : null;
     if (datoenStaarFast) for (const r of valg.rader) r.klarOver = '';
   }
@@ -325,15 +326,12 @@
       />
     </div>
   {/if}
-  <!-- #3082: sendingen er normalsvaret, og et varsel sendt før er unntaket (system.md,
-       «Normalsvaret er en setning, unntaket en lenke»). -->
   {#if kanSende && kanRegistrere}
-    {#if !registreres}<p class="status">{VEDERLAGSVARSEL.gisIBrevet}</p>{/if}
-    <div>
-      <Knapp variant="lenke" iFlukt onclick={() => velgMaate(registreres ? 'send' : 'registrer')}
-        >{registreres ? VEDERLAGSVARSEL.maate.send : VEDERLAGSVARSEL.maate.registrer}</Knapp
-      >
-    </div>
+    <Varselmaaten
+      sendtFoer={registreres}
+      normalsvar={VEDERLAGSVARSEL.gisIBrevet}
+      onbytt={() => velgMaate(registreres ? 'send' : 'registrer')}
+    />
   {/if}
 {/snippet}
 
@@ -428,13 +426,6 @@
 </Brevskjema>
 
 <style>
-  /* Som «Gis i dette brevet.» i fristkravet. */
-  .status {
-    margin: 0;
-    padding: var(--spacing-3) var(--spacing-4);
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
-  }
   .intro,
   .dempet,
   .gitte {

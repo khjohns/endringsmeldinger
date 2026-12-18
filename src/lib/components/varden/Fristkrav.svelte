@@ -29,6 +29,7 @@
   import Melding from './Melding.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
+  import Varselmaaten from './Varselmaaten.svelte';
   import Varselveien from './Varselveien.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
   import Tidslinje from './Tidslinje.svelte';
@@ -944,17 +945,11 @@
       {#if varsel}
         {#if !registreres}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
         {#if utenfor}{@render varselUtenfor()}{/if}
-        <!-- #3082: sendingen er normalsvaret, og et varsel sendt før er unntaket (system.md,
-             «Normalsvaret er en setning, unntaket en lenke»). -->
         {#if kanSende && kanRegistrere}
-          <div>
-            <Knapp
-              variant="lenke"
-              iFlukt
-              onclick={() => (v.utenfor = v.utenfor ? null : tomKorrespondanse())}
-              >{utenfor ? FRISTKRAV.varselmaate.send : FRISTKRAV.varselmaate.registrer}</Knapp
-            >
-          </div>
+          <Varselmaaten
+            sendtFoer={!!utenfor}
+            onbytt={() => (v.utenfor = v.utenfor ? null : tomKorrespondanse())}
+          />
         {/if}
       {:else if varselbrev}
         {#if kanRette && varselId}

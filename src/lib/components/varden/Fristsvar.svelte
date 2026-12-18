@@ -32,7 +32,7 @@
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
-  import Kortsvar from './Kortsvar.svelte';
+  import Kortsvar, { IKKE_OMTALT } from './Kortsvar.svelte';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
@@ -150,9 +150,7 @@
     [valg.foresporselITide, valg.taus.foresporsel] = utenTaus(v === 'ikke_svar' ? null : v);
   }
   // VS-U119: et svar lagt til kan la være å si noe om varselet, forespørselen og spesifiseringen.
-  const tausValget = $derived(
-    lagtTil ? [{ verdi: 'taus' as const, tekst: LEGG_TIL.ikkeOmtalt }] : []
-  );
+  const tausValget = $derived(lagtTil ? [IKKE_OMTALT] : []);
   const foresporselsvarene = [
     { verdi: true, tekst: FRISTSVAR.foresporselITide },
     { verdi: false, tekst: FRISTSVAR.foresporselForSent },

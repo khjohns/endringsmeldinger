@@ -2,7 +2,7 @@ import type { Kravpostvarselhjemmel } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
 import { haerdet } from './format';
-import { FRISTKRAV, liten } from './fristkrav';
+import { liten } from './fristkrav';
 import { KRAVSKJEMA } from './kravskjema';
 
 /**
@@ -54,7 +54,6 @@ export const VEDERLAGSVARSEL = haerdet({
   ingenFlere: 'Saken kan ikke ha flere varsler etter disse bestemmelsene nå.',
   // U-5: hvordan varselet gis. Lenkene har samme ordlyd som i fristkravet (#3082).
   hvordan: 'Hvordan varsler du?',
-  maate: FRISTKRAV.varselmaate,
   gisIBrevet: 'Varslene gis i dette brevet.',
   ingenBrevtekst:
     'Det lages ingen brevtekst for et registrert dokument. Dokumentet er det du meddelte.',

@@ -14,6 +14,7 @@
   import type { SvarbarVarselhjemmel } from '#kjerne/typer.ts';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
+  import { IKKE_OMTALT } from './Kortsvar.svelte';
   import type { Brevref } from './lesing';
   import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
 
@@ -122,7 +123,7 @@
         tekst: varselvalget.nei,
         ...(foer?.brev ? { merke: LEGG_TIL.somI(foer.brev) } : {}),
       },
-      { verdi: 'taus', tekst: LEGG_TIL.ikkeOmtalt },
+      IKKE_OMTALT,
     ]}
     bind:verdi={
       () => (taus ? 'taus' : varsletITide === null ? null : varsletITide ? 'i_tide' : 'for_sent'),

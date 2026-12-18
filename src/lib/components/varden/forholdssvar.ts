@@ -184,22 +184,26 @@ export function svarteksten(r: Forholdsresultat, f: Forholdet, endringsordre: bo
  * Svaret på forholdet i knapperaden (U-4, #3082): «Enig», «Avslår» eller «Frafaller pålegget».
  * Gjør «Enig» svaret til en endringsordre, står det dempet under teksten.
  */
-export function svarknappen(
-  r: Forholdsresultat,
-  f: Forholdet,
-  endringsordre: boolean
-): { verdi: Forholdsresultat; tekst: string; merke?: string; lest?: string } {
-  if (r === 'paalegg_frafalt') return { verdi: r, tekst: FORHOLDSSVAR.frafaller };
-  if (r === 'avslaatt') return { verdi: r, tekst: FORHOLDSSVAR.avslaar };
-  return tilfellet(r, f, endringsordre) === 'endringsordre'
-    ? {
-        verdi: r,
-        tekst: FORHOLDSSVAR.enig,
-        merke: FORHOLDSSVAR.endringsordreMerke,
-        lest: FORHOLDSSVAR.enigEndringsordre,
-      }
-    : { verdi: r, tekst: FORHOLDSSVAR.enig };
+export function svarknappen(r: Forholdsresultat, f: Forholdet, endringsordre: boolean) {
+  return { verdi: r, ...SVARKNAPPEN[tilfellet(r, f, endringsordre)] };
 }
+
+const ENIG = { tekst: FORHOLDSSVAR.enig };
+const AVSLAAR = { tekst: FORHOLDSSVAR.avslaar };
+const SVARKNAPPEN: Record<Forholdstilfelle, { tekst: string; merke?: string; lest?: string }> = {
+  frafall: { tekst: FORHOLDSSVAR.frafaller },
+  endringsordre: {
+    tekst: FORHOLDSSVAR.enig,
+    merke: FORHOLDSSVAR.endringsordreMerke,
+    lest: FORHOLDSSVAR.enigEndringsordre,
+  },
+  enig_i_endring: ENIG,
+  har_risikoen: ENIG,
+  enig_31_3: ENIG,
+  avslag_endringsordre: AVSLAAR,
+  har_ikke_risikoen: AVSLAAR,
+  avslag: AVSLAAR,
+};
 
 /** Linjen i hovedlinjene for standpunktet til forholdet, i du-form (U-7). */
 export function forholdslinjen(r: Forholdsresultat, f: Forholdet, endringsordre: boolean): string {
