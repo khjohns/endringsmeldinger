@@ -14,8 +14,8 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-		"check:error": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --threshold error",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo",
+		"check:error": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --tsgo --threshold error",
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"lint": "prettier --check . && eslint .",
@@ -30,6 +30,7 @@
 	"devDependencies": {
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/kit": "^3.5.3",
+		"@sveltejs/ts-content-mapper": "^0.2.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.3",
 		"@testing-library/jest-dom": "^6.9.1",

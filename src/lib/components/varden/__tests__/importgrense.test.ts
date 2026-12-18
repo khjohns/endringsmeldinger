@@ -9,8 +9,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { importstier } from '#kjerne/tester/kompilator.ts';
 
 const VARDEN = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROT = resolve(VARDEN, '..', '..', '..', '..');
@@ -72,7 +72,7 @@ function importer(fil: string, kilde: string): string[] {
   const kode = fil.endsWith('.svelte')
     ? [...kilde.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n')
     : kilde;
-  return ts.preProcessFile(kode, true, true).importedFiles.map(({ fileName: navn }) => {
+  return importstier(kode).map((navn) => {
     if (navn === '#lib' || navn.startsWith('#lib/')) return join(LIB, navn.slice(4));
     if (navn === '#kjerne' || navn.startsWith('#kjerne/')) return join(KJERNE, navn.slice(7));
     if (navn.startsWith('/')) return join(ROT, navn);

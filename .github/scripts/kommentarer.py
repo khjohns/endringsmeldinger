@@ -1,7 +1,7 @@
 """Koden i en TypeScript- eller JavaScript-fil uten kommentarer, for flytting.py (#1549).
 
 En fil er uendret når koden uten kommentarer er lik før og etter. TypeScript og
-JavaScript skrives ut av TypeScript-printeren uten kommentarer og JSDoc
+JavaScript skrives ut av kompilatoren i TypeScript 7.1 som tokener uten kommentarer og JSDoc
 (`uten_kommentarer.mjs`). Formateringen ses det dermed også bort fra. Språk som
 ikke er TypeScript eller JavaScript, og filer som ikke kan leses eller parses,
 gir None.
