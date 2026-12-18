@@ -16,14 +16,15 @@
     brevITraaden,
     brevMedUtsagn,
     brevene,
-    klarOverForholdet,
+    kunnskapsdatobrevet,
     kunnskapsdatoene,
     oppfoelgingene,
     type Brevet,
     type Sideprops,
   } from './lesing';
-  import { LEGG_TIL, TRAADEN, VEDERLAGET } from './tekster';
-  import { foersteVarsel3413, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
+  import Knapp from './Knapp.svelte';
+  import { KUNNSKAPSDATO, LEGG_TIL, TRAADEN, VEDERLAGET } from './tekster';
+  import { foersteVarsel3413 } from '#lib/kjernesak/vederlagskrav.ts';
   import {
     kravbeloepene,
     kravetOgSvaret,
@@ -55,6 +56,8 @@
     merknad,
     kunnskapsdatoVarselet = null,
     onkunnskapsdato,
+    onverktoy,
+    ondatohandling,
     varselblokk,
     forslag,
   }: Sideprops = $props();
@@ -68,10 +71,6 @@
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
   const varsleneIBrevet = $derived(varsleneIBrevene(u, alle));
   const akseptfrist = $derived(akseptfristen(u, 'vederlag'));
-  // Datoen TE oppgir for når TE ble klar over forholdet, under brevet med varselet etter punkt
-  // 34.1.2, med avstanden i kalenderdager (U-8, G-6).
-  const varselbrevet = $derived(varseletFoerKravet(u, '34.1.2'));
-  const klar = $derived(klarOverForholdet(u));
   // Datoen TE ble klar over at utgiftene etter punkt 34.1.3 ville påløpe, ved varselet og brevene
   // med den (U-7 i BF-48).
   const kunnskapsdatoer = $derived(kunnskapsdatoene(u));
@@ -87,7 +86,24 @@
     onoeverst?.(oeverst);
     return () => onoeverst?.(undefined);
   });
+  $effect(() => {
+    onverktoy?.(verktoy);
+    return () => onverktoy?.(undefined);
+  });
+  const datohandlingVed = $derived(kunnskapsdatobrevet(kunnskapsdatoer, saerskiltvarselet));
 </script>
+
+<!-- «Oppgi» eller «Endre når utgiftene ble kjent» i verktøylinja over brevet med TEs siste
+     opplysning, eller over varselet når datoen ikke er oppgitt (U-4 i BF-48, #3087). -->
+{#snippet verktoy(b: Brevet)}
+  {#if kunnskapsdatoVarselet && onkunnskapsdato && datohandlingVed === b.id}<Knapp
+      variant="lenke"
+      kompakt
+      data-datohandling={b.id}
+      onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
+      >{kunnskapsdatoer.some((o) => o.siste) ? KUNNSKAPSDATO.endre : KUNNSKAPSDATO.oppgi}</Knapp
+    >{/if}
+{/snippet}
 
 <!-- Beløpet i kravet, med hjemlene kravet også varsler etter (U-12), øverst i registreringene i
      høyre kolonne. Tråden viser det ikke (#3106). -->
@@ -112,8 +128,8 @@
   {:else if aapen && l?.levert && akseptfrist?.brev === b.id}
     <p class="levering">{TRAADEN.levering(b.registrert, l.levert)}</p>
   {/if}
-  <Datolinjer {b} {klar} varselbrev={varselbrevet} {akseptfrist} {aapen}>
-    {#snippet etterKlar()}
+  <Datolinjer {b} {akseptfrist}>
+    {#snippet foerFristen()}
       <Kunnskapsdatolinje
         {b}
         {traad}
@@ -121,9 +137,8 @@
         varselbrev={saerskiltvarselet}
         vedSvaret={svaretI.get(b.id)}
         lukketVed={(id) => avsluttetAvTeFoer(u, id, regler)}
-        onkunnskapsdato={kunnskapsdatoVarselet && onkunnskapsdato
-          ? () => onkunnskapsdato(kunnskapsdatoVarselet)
-          : undefined}
+        kanOppgis={!!kunnskapsdatoVarselet && !!onkunnskapsdato}
+        {ondatohandling}
       />
     {/snippet}
   </Datolinjer>

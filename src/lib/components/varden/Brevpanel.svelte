@@ -21,6 +21,7 @@
     onles,
     hentPdf,
     registreringene,
+    verktoy,
   }: {
     brev: Brevet;
     journal: Journalrad[];
@@ -29,6 +30,8 @@
     lesbare?: readonly Brevet[];
     /** Registreringene av korrespondanse lagt til, som ikke har brevtekst. */
     registreringene?: Snippet<[Brevet, boolean]>;
+    /** Datohandlingen ved brevet, som lenke i verktøylinja over arket (#3087). */
+    verktoy?: Snippet<[Brevet]>;
     onles?: (id: string) => void;
     hentPdf?: (id: string) => Promise<Blob>;
   } = $props();
@@ -110,6 +113,7 @@
           </h2>
           {#if brev.avsnitt}<Sendtstempel sendt={brev.registrert} dempet />{/if}
         </div>
+        {#if verktoy}<span class="verktoy">{@render verktoy(brev)}</span>{/if}
         <button
           type="button"
           aria-label={REGISTRERT.forrige}
@@ -129,6 +133,8 @@
           {#if full}<Minimize />{:else}<Maximize />{/if}
         </button>
       </div>
+    {:else if verktoy}
+      <div class="verktoy">{@render verktoy(brev)}</div>
     {/if}
     {#key brev.id}
       <!-- Arket ruller, så det kan få fokus med tastaturet og har et navn (WCAG 2.1.1, 4.1.2). -->
@@ -229,6 +235,18 @@
     }
   }
   /* Stempelet står ved plassen i tråden, og knappene til høyre (LV-U102). */
+  .verktoy {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+  }
+  .verktoy:empty {
+    display: none;
+  }
+  /* I raden står lenken med samme innrykk som linja under arket. */
+  div.verktoy {
+    padding: var(--spacing-2) var(--spacing-4);
+  }
   .plass {
     display: flex;
     flex-wrap: wrap;

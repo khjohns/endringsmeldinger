@@ -9,6 +9,7 @@
 <script lang="ts">
   import { avsluttetAvTe, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
+  import Knapp from './Knapp.svelte';
   import Sporside from './Sporside.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
@@ -20,6 +21,7 @@
     forholdetISaken,
     brevinnholdene,
     oppfoelgingene,
+    type Brevet,
     type Sideprops,
   } from './lesing';
   import { FORHOLDET } from './tekster';
@@ -45,6 +47,7 @@
     sporvisning = null,
     levering,
     vedleggslevering,
+    onverktoy,
   }: Sideprops = $props();
 
   const alle = $derived(brevene(u));
@@ -52,7 +55,22 @@
   const innhold = $derived(brevinnholdene(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
   const forholdet = $derived(forholdetISaken(u));
+  $effect(() => {
+    onverktoy?.(verktoy);
+    return () => onverktoy?.(undefined);
+  });
 </script>
+
+<!-- Korrigeringen står i verktøylinja over brevet med datoen, ikke i raden (U-1 i BF-02A, #3087). -->
+{#snippet verktoy(b: Brevet)}
+  {@const o = innhold.get(b.id)?.opplysning}
+  {#if o && onkorriger && korrigerbare.includes(o.id)}<Knapp
+      variant="lenke"
+      kompakt
+      data-datohandling={b.id}
+      onclick={() => onkorriger(o.id)}>{FORHOLDET.korrigerNaar(o.hva)}</Knapp
+    >{/if}
+{/snippet}
 
 <Sporside tittel={forholdet?.navn ?? FORHOLDET.utenNavn} siste={traad.at(-1)}>
   {#snippet merknad()}<Trekkmerknad {u} spor="forhold" brev={alle} />{/snippet}
@@ -76,7 +94,6 @@
     {rettbare}
     {onrett}
     {korrigerbare}
-    {onkorriger}
     lukketNaa={avsluttetAvTe(u)}
     lukketVed={(id) => avsluttetAvTeFoer(u, id, regler)}
     {handlingerVed}

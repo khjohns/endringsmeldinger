@@ -319,7 +319,8 @@ describe('Siden for fristforlengelsen', () => {
     const varsel = document.querySelector('[aria-current="true"]')!;
     expect(varsel.querySelector('h4')?.textContent).toContain('Varsel om fristforlengelse');
     expect(varsel.textContent).not.toContain('Antall dager er ikke oppgitt');
-    expect(varsel.textContent).toContain('Totalentreprenøren ble klar over forholdet');
+    // Datoen TE ble klar over forholdet står ikke i tråden (oppdragsgiver 18.12 i #3108).
+    expect(varsel.textContent).not.toContain('ble klar over forholdet');
   });
 
   it('et registrert brev står med datoen det kom i saken, og sendedatoen i linja under (svar 1 A i #1999, OV-U85)', async () => {
@@ -444,8 +445,9 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     const raden = revider.closest('li')!;
     expect(raden.textContent).toContain('Svar på krav om fristforlengelse');
     const vedSvaret = within(raden as HTMLElement);
-    // Én primærknapp, aksepten som sekundær knapp og resten som lenker (A, #2591).
-    expect(revider.className).toContain('primaer');
+    // «Oppdater kravet» og aksepten har lik vekt, og resten står som lenker (#2591, oppdragsgiver
+    // 18.12 i #3087).
+    expect(revider.className).toContain('sekundaer');
     expect(vedSvaret.getByRole('button', { name: /^Godta/ }).className).toContain('sekundaer');
     expect(
       vedSvaret.getByRole('button', { name: 'Anse avslaget som pålegg om forsering' }).className

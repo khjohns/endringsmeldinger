@@ -172,6 +172,7 @@
   const visesBrev = $derived(valgtBrev);
   const sammeDag = $derived(sendtSammeDag(u));
   let oeverst = $state.raw<Snippet<[Brevet]>>();
+  let verktoy = $state.raw<Snippet<[Brevet]>>();
   const uleste = $derived(
     new Set(ulesteBrev(alleBrev, part, kjernesak.lesteBrev).map((b) => b.id))
   );
@@ -531,6 +532,12 @@
     );
   }
 
+  /** Meldingen i raden åpner brevet og setter fokus på datohandlingen over det (#3087). */
+  async function tilDatohandlingen(id: string) {
+    lest = id;
+    await fokuser(() => document.querySelector<HTMLElement>(`[data-datohandling="${id}"]`));
+  }
+
   const flyt = sendeflyt(() => kjernesak, `${uid}-hindring`);
 
   const akseptkommando = $derived(
@@ -719,8 +726,9 @@
 {#snippet primaerknapp(p: string)}
   {@const tekst =
     innsigelsestekst(p) ?? BREVTYPER.find((b) => b.type === handlingen(p)!.type)!.tekst}
+  <!-- «Oppdater kravet» og «Godta svaret» har lik vekt ved svaret (oppdragsgiver 18.12, #3087). -->
   <Knapp
-    variant={utkast ? 'sekundaer' : 'primaer'}
+    variant={utkast || (godtaVedBrevet && p === `krav:${spor}`) ? 'sekundaer' : 'primaer'}
     onclick={() => (primaerBygget ? velg(p) : (primaerIkkeBygget = true))}>{tekst}</Knapp
   >
 {/snippet}
@@ -851,6 +859,7 @@
     journal={kjernesak.journal}
     hentPdf={kjernesak.hentPdf}
     {registreringene}
+    {verktoy}
     iRaden
   />
 {/snippet}
@@ -933,6 +942,10 @@
       onoeverst={(s) => {
         oeverst = s;
       }}
+      onverktoy={(s) => {
+        verktoy = s;
+      }}
+      ondatohandling={tilDatohandlingen}
       merknad={tomt ? tomtHode : undefined}
       varselblokk={iBlokken.length || bareLeggeTil ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}
@@ -959,6 +972,7 @@
         onles={(id) => lesBrevet(id, true)}
         hentPdf={kjernesak.hentPdf}
         {registreringene}
+        {verktoy}
       />
     {/if}
   {/snippet}

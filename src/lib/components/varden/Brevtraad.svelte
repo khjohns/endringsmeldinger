@@ -15,7 +15,6 @@
   import { finnBrev } from './brevsoek';
   import type { Part, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
   import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
-  import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import Rettingslinjer from './Rettingslinjer.svelte';
   import Sitat from './Sitat.svelte';
@@ -54,7 +53,6 @@
     smal = false,
     uleste = new Set(),
     onles,
-    onkorriger,
     handlingerVed = [],
     handling,
     brevet,
@@ -95,7 +93,7 @@
     /** Varslene og kravene kjernen tilbyr TE å rette datoen for (`rette_datoen:<id>`, BF-50). */
     rettbare?: readonly string[];
     onrett?: (gjelder: string) => void;
-    /** Saken er lukket nå, når handlingen «Korriger datoen» tilbys (MM-U51). */
+    /** Saken er lukket nå, når korrigeringen av datoen tilbys (MM-U51). */
     lukketNaa?: boolean;
     /** Saken var lukket da brevet ble sendt (MM-U50, GR-U27). */
     lukketVed?: (brev: string) => boolean;
@@ -105,7 +103,6 @@
     smal?: boolean;
     uleste?: ReadonlySet<string>;
     onles: (id: string, beholdFokus?: boolean) => void;
-    onkorriger?: (opplysning: string) => void;
     /** Brevene som har en handling ved seg, den brevet svarer på (U-16). */
     handlingerVed?: readonly string[];
     /** Handlingene ved brevet med ID-en. */
@@ -534,9 +531,11 @@
                 <p class="standpunkt">{FORHOLDET.standpunkt(l.standpunkt, l.brev, l.ordene)}</p>
               {/each}
             {/if}
-            {#if kortTittel && i.utdypning && !i.opplysning?.korrigering && !(aapen && i.oppgitt)}
+            {@const avvik =
+              aapen && i.oppgitt && (i.opplysning?.forrige || i.opplysning?.korrigertI)}
+            {#if kortTittel && i.utdypning && !i.opplysning?.korrigering && !avvik}
               <p class="utdrag">«{i.utdypning}»</p>
-            {:else if i.utdypning || (aapen && i.oppgitt)}
+            {:else if i.utdypning || avvik}
               <Sitat
                 etikett={i.utdypning
                   ? b.art === 'svar'
@@ -553,7 +552,7 @@
                      (oppdragsgiver 06.11, #1646). -->
                   <p class="utdrag">«{i.utdypning}»</p>
                 {/if}
-                {#if aapen && i.oppgitt}
+                {#if avvik}
                   {@render oppgittDato(i, b.avsender)}
                 {/if}
               </Sitat>
@@ -565,7 +564,7 @@
                 >{FORHOLDET.sisteOpplysningVedSvaret(i.sisteOpplysningVedSvaret)}</Melding
               >
             {/if}
-            {#if i.opplysning && !i.opplysning.korrigering && lukketNaa && onkorriger && korrigerbare.includes(i.opplysning.id)}
+            {#if i.opplysning && !i.opplysning.korrigering && lukketNaa && korrigerbare.includes(i.opplysning.id)}
               <!-- Under brevet, ikke i det parten skrev (oppdragsgiver 06.11, #1646). -->
               <Melding art="info" levende={false}>{FORHOLDET.korrigerILukket}</Melding>
             {/if}
@@ -577,18 +576,6 @@
               )}
               {#if staar}<Melding art="info" levende={false}>{staar}</Melding>{/if}
             {/if}
-          {:else if i?.opplysning && onkorriger && korrigerbare.includes(i.opplysning.id)}
-            <!-- Handlingen står ved brevet også når det er lukket, uten linja med «ifølge …»
-                 (system.md, «Kompakte rader»). -->
-            {@const o = i.opplysning}
-            <div class="datolinje">
-              <Knapp
-                variant="lenke"
-                kompakt
-                aria-label={FORHOLDET.korrigerNavn(o.hva)}
-                onclick={() => onkorriger(o.id)}>{FORHOLDET.korriger}</Knapp
-              >
-            </div>
           {/if}
           <!-- Antallet, ikke filnavnene: de står i brevet (#3106). Et vedlegg som ikke er levert, står
                med navnet i det åpne brevet, fordi brevet ikke viser leveringen (U-5 i BF-44). -->
@@ -635,24 +622,15 @@
   {/each}
 </ol>
 
+<!-- Datoen står bare når den korrigerer eller er korrigert (#3108). Handlingen står i verktøylinja
+     over brevet (#3087). -->
 {#snippet oppgittDato(i: Brevinnholdet, avsender: Part)}
   {@const o = i.opplysning}
-  <!-- Handlingen står ved datoen, og etter en korrigering ved den siste (U-1 i BF-02A). -->
-  <div class="datolinje">
-    <p>
-      {FORHOLDET.oppgitt(i.oppgitt!.hva, i.oppgitt!.dato, avsender)}
-      {#if o?.forrige}{FORHOLDET.korrigerer(o.forrige)}{/if}
-      {#if o?.korrigertI}{FORHOLDET.korrigertI(o.korrigertI)}{/if}
-    </p>
-    {#if o && onkorriger && korrigerbare.includes(o.id)}
-      <Knapp
-        variant="lenke"
-        kompakt
-        aria-label={FORHOLDET.korrigerNavn(o.hva)}
-        onclick={() => onkorriger(o.id)}>{FORHOLDET.korriger}</Knapp
-      >
-    {/if}
-  </div>
+  <p class="datolinje">
+    {FORHOLDET.oppgitt(i.oppgitt!.hva, i.oppgitt!.dato, avsender)}
+    {#if o?.forrige}{FORHOLDET.korrigerer(o.forrige)}{/if}
+    {#if o?.korrigertI}{FORHOLDET.korrigertI(o.korrigertI)}{/if}
+  </p>
 {/snippet}
 
 <style>
@@ -1025,10 +1003,6 @@
   .datolinje {
     font-size: 14px;
     color: var(--ink-2);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: var(--spacing-3);
   }
   .standpunkt {
     font-size: 14px;
@@ -1112,6 +1086,14 @@
   .handling:has(> :global(.lenker:first-child)) {
     padding-top: 0;
   }
+  /* Knappen rett under tittelen står like tett på den som en melding (#3087). */
+  .innhold:not(:has(*)) {
+    display: none;
+  }
+  .rad + .handling,
+  .rad + .innhold:not(:has(*)) + .handling {
+    padding-top: 0;
+  }
   .tom .part {
     border-style: dashed;
     color: var(--ink-3);
@@ -1144,10 +1126,6 @@
     .valgt > .brevplass {
       margin-left: calc(3px - var(--spacing-4));
     }
-  }
-  /* Lenkene ved datoen og ved brevet står tett, så treffflatene deles der de møtes (#2591). */
-  .datolinje :global(.knapp.kompakt::after) {
-    inset: -2px -4px;
   }
   @media (min-width: 1181px) {
     :global(.sporlesing) .traadhode {

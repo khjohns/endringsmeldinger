@@ -873,8 +873,10 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   fristen, til sidene for kravene får oppsett B (#1906, #1900). Alle handlingene står synlige,
   uten panel (#1631). Det har høyst én primærhandling, med en linje om hva
   den gjør. Primærhandlingen er svaret på motpartens siste brev når det ikke er besvart. Etter
-  byggherrens svar er den TEs nye versjon («Oppdater påberopelse» i forholdet, «Oppdater kravet»
-  ellers). Ellers har kortet ingen primærhandling, også når TE har korrigert datoen (#1649). Demoruta og den ekte saksruta har samme primærhandling. Er den ikke bygget i
+  byggherrens svar står TEs nye versjon («Oppdater påberopelse» i forholdet, «Oppdater kravet»
+  ellers) og «Godta svaret» ved svaret med lik vekt, som sekundærknapper (oppdragsgiver 18.12 i
+  #3087; før det var den nye versjonen primærhandlingen, #1649). Ellers har kortet ingen
+  primærhandling, også når TE har korrigert datoen. Demoruta og den ekte saksruta har samme primærhandling. Er den ikke bygget i
   Varden, sier den at den ikke er bygget (#1636). «Trekk saken» står sist. «Godta svaret» går rett til brevkontrollen, der virkningen av aksepten står før sendingen.
   Innsigelsen om at et brev kom for sent står ikke i kortet: den hører hjemme i svaret på
   brevet eller i et innlegg, som ikke er bygget (PR 1650).
@@ -885,8 +887,13 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   (GR-U5, KA-U22) og at forsering sendes som egen sak (OV-U2), som står under knappene ved
   byggherrens svar. Ellers står virkningen i skjemaet og i
   «Når du sender», også at svaret ikke kan godtas her når et nytt krav er sendt (MM-U34 punkt 1;
-  D3 A 24.11, #2186). Korrigeringen av datoen står ved datoen i brevtråden, ikke i lista, som i skissen for
-  BF-02A (#1615). En brevtype som ikke er bygget i Varden, har samme form og pil som de andre
+  D3 A 24.11, #2186). Handlingene for en dato i et brev, korrigeringen og kunnskapsdatoen, står som
+  lenker i verktøylinja over brevet når det er åpent, ikke i raden og ikke i lista. Navnet sier
+  hvilken dato: «Korriger når forholdet ble kjent», «Korriger når pålegget ble mottatt», «Oppgi når
+  utgiftene ble kjent» og «Endre når utgiftene ble kjent». Mangler datoen, sier en melding i raden
+  det, og meldingen åpner brevet og setter fokus på lenken (oppdragsgiver 18.12 i #3087; før det
+  sto handlingen ved datoen i raden, #1615, #2186). «Rett datoen» står ved registreringen i høyre
+  kolonne (U-5 i BF-50). En brevtype som ikke er bygget i Varden, har samme form og pil som de andre
   (#1646).
 - **Brevene** står i en tråd, og tråden er den samme på sidene for forholdet, vederlaget og
   fristen. Sidene viser ulike brev: siden for forholdet viser alle brevene i saken, og siden for et
@@ -989,7 +996,12 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     standpunkter står ikke i raden, fordi et tall uten lagene kan leses feil. «Sammenligning av
     forholdet» står som før.
   - **Tre ting står likevel i raden:** en handling parten kan gjøre nå, noe som avviker
-    (akseptfristen, «ulest», stanset levering, ulikt oppgitte datoer, en retting) og et søketreff.
+    (akseptfristen med dagene som er igjen, «ulest», stanset levering, ulikt oppgitte datoer, en
+    retting) og et søketreff. En knapp ved brevet handlingen gjelder, fører saken videre, og et
+    nyere brev om noe annet flytter den ikke. En handling for en dato i brevet står i verktøylinja
+    over brevet, og raden har en melding når datoen mangler (oppdragsgiver 18.12 i #3087). En dato
+    parten har oppgitt, står i raden bare når den er korrigert, endret eller mangler. Ellers står den
+    i brevet og i «Varsler og datoer» (oppdragsgiver 18.12 i #3108).
     En annen linje hører hjemme i høyre kolonne hvis leseren ikke ville valgt en annen rad eller
     handlet annerledes på grunn av den.
   - **Alle oppføringene har samme radform:** ring, datolinje, tittel i samme størrelse, og høyst

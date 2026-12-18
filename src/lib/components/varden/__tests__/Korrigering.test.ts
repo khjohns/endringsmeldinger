@@ -1,6 +1,6 @@
 /**
  * TEs korrigering av datoen i Varden (#1615), med brukerforløpene BF-02A, BF-02C og BF-02D og
- * kjernen i minnet. TE velger «Korriger datoen» ved datoen i brevtråden, skriver den nye datoen,
+ * kjernen i minnet. TE velger «Korriger når pålegget ble mottatt» over brevet med datoen, skriver den nye datoen,
  * kontrollerer brevet i brevkontrollen og sender det. Kontrollene ved kontrollpunktene er
  * forløpets, med kilde (`kontrollerEtter`). Forventningene i visningen viser til U-punktene i
  * bestillingen `docs/domenetabell/brukerforlop/BF-02A.md`.
@@ -62,6 +62,16 @@ const innlegget = async (n: number) => {
   return within(await raden(n));
 };
 
+/**
+ * Lenken i verktøylinja over brevet med nummeret `n`, som åpnes først. Tråden har ikke lenken
+ * (oppdragsgiver 18.12 i #3087).
+ */
+async function korrigeringslenken(n = 1) {
+  await innlegget(n);
+  expect((await traaden()).queryByRole('button', { name: /^Korriger (når|datoen)/ })).toBeNull();
+  return screen.getByRole('button', { name: 'Korriger når pålegget ble mottatt' });
+}
+
 async function tilForholdet() {
   await fireEvent.click(await screen.findByRole('button', { name: /^Irregulær endring/ }));
 }
@@ -75,9 +85,7 @@ async function skrivDatoen(dato: string) {
 /** TE går fra datoen i brevtråden til brevkontrollen. Gir avsnittene i brevet. */
 async function teKorrigerer(dato: string, forklaring?: string): Promise<string[]> {
   await tilForholdet();
-  await fireEvent.click(
-    (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
-  );
+  await fireEvent.click(await korrigeringslenken());
   await skrivDatoen(dato);
   if (forklaring)
     await fireEvent.input(screen.getByRole('textbox', { name: 'Forklaring, Valgfri' }), {
@@ -146,12 +154,11 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     // U-1: handlingen står ved den siste opplysningen, ikke ved den første.
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
     const foerste = await innlegget(1);
-    expect(foerste.queryByRole('button', { name: /Korriger datoen/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Korriger når/ })).toBeNull();
     expect(
       foerste.getByText(/15\. september 2026 ifølge totalentreprenøren\. Korrigert i brev 3\./)
     ).toBeTruthy();
-    const korrigeringen = await innlegget(3);
-    expect(korrigeringen.getByRole('button', { name: /Korriger datoen/ })).toBeTruthy();
+    expect(await korrigeringslenken(3)).toHaveAttribute('data-datohandling');
     // U-5: ved svaret står TEs siste opplysning da svaret ble sendt, uten å si hva svaret mente
     // (designdelen i MM-U59; oppdragsgiver 16.11 i #2093: «A: linje etter korrigering»).
     const svaret = (await innlegget(2)).getByRole('heading').closest('li')!.textContent!;
@@ -185,7 +192,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
       )
     ).toBeTruthy();
     expect(korrigeringen.queryByText(/venter/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /Korriger datoen/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Korriger når/ })).toBeNull();
     // MM-U50: påberopelsen står, og visningen sier ikke at varselet nå kom i tide.
     expect(
       (await innlegget(2)).getByText(/varselet etter punkt 32\.2 i brev 1 kom for sent/)
@@ -204,9 +211,7 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
   it('en uendret dato, en dato etter dagens dato og et tomt felt stoppes i skjemaet med det som hindrer, og brevet vises ikke (U-3, D-4)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
-    await fireEvent.click(
-      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
-    );
+    await fireEvent.click(await korrigeringslenken());
     const se = () => fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const felt = () => screen.getByLabelText('Ny dato for når pålegget ble mottatt');
 
@@ -239,18 +244,14 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     ).toBeTruthy();
     await fireEvent.click(dialogen.getByRole('button', { name: 'Forkast utkast' }));
     await vi.waitFor(() => expect(kvitteringen()).toMatch(/Utkastet er forkastet/));
-    await fireEvent.click(
-      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
-    );
+    await fireEvent.click(await korrigeringslenken());
     expect(screen.getByLabelText('Ny dato for når pålegget ble mottatt')).toHaveValue('');
   });
 
   it('skjemaet har utkastkortet og sier hvilken opplysning som korrigeres, og at den nye datoen står i saken etter sendingen (U-2, svaret på S-4b i BF-10; oppdragsgiver 01.12)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
-    await fireEvent.click(
-      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
-    );
+    await fireEvent.click(await korrigeringslenken());
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByRole('heading', { level: 2 }).textContent).toMatch(/^Korrigering av datoen/);
     // Stempelet står i panelet på stor skjerm og ved tittelen på smal (#2947).
@@ -269,18 +270,14 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
   it('korrigeringen har ikke hilsenen, som de andre skjemaene (#3020 punkt 5)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
-    await fireEvent.click(
-      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
-    );
+    await fireEvent.click(await korrigeringslenken());
     expect(within(screen.getByRole('form')).queryByText('Med vennlig hilsen')).toBeNull();
   });
 
   it('«Se brevet før sending» står nederst i skjemaet og ikke i panelet, og steget «Kontroller og send» gjør det samme (#3065)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
-    await fireEvent.click(
-      (await traaden()).getByRole('button', { name: 'Korriger datoen pålegget ble mottatt' })
-    );
+    await fireEvent.click(await korrigeringslenken());
     expect(screen.getAllByRole('button', { name: 'Se brevet før sending' })).toHaveLength(1);
     expect(
       within(screen.getByRole('form')).getByRole('button', { name: 'Se brevet før sending' })
@@ -292,13 +289,13 @@ describe('TE korrigerer datoen i Varden (BF-02A, BF-02C, BF-02D)', () => {
     ).toHaveAccessibleDescription(/Skriv datoen pålegget ble mottatt\./);
   });
 
-  it('«Korriger datoen» står ved datoen, ikke i en liste med handlinger (U-1, #1615)', async () => {
+  it('korrigeringen står i verktøylinja over brevet, ikke i en liste med handlinger (U-1, #1615, #3087)', async () => {
     aapne('BF-02A', 'te-har-mottatt-svaret');
     await tilForholdet();
     await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' });
     const rader = [...document.querySelectorAll('[data-handling]')].map((r) => r.textContent);
     expect(rader.length).toBeGreaterThan(0);
-    expect(rader.filter((t) => /Korriger datoen|Handlingen korrigere/.test(t ?? ''))).toEqual([]);
+    expect(rader.filter((t) => /Korriger|Handlingen korrigere/.test(t ?? ''))).toEqual([]);
   });
 
   it('BF-02C: TE korrigerer i stedet for å sende en ny versjon, og kontrollene etter korrigeringen holder (MM-U59, LV-U54)', async () => {

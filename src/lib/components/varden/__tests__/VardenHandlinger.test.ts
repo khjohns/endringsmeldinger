@@ -90,7 +90,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.queryByRole('button', { name: /Ta stilling/ })).toBeNull();
   });
 
-  it('etter svaret på vederlagskravet er primærhandlingen for TE «Oppdater kravet», uten å si at tilbudet avslås (oppdragsgiver 06.11, #1631, U-6 og D-6 i BF-44, MM-U34 punkt 1)', async () => {
+  it('etter svaret på vederlagskravet har TE «Oppdater kravet» og «Godta svaret» med lik vekt, uten å si at tilbudet avslås (#1631, U-6 og D-6 i BF-44, MM-U34 punkt 1, oppdragsgiver 18.12 i #3087)', async () => {
     const demosak = lagDemosak(finnForloep('BF-04')!, 'te-har-mottatt-svaret', 'TE');
     const kjernesak = lagKjernesak({
       sakId: demosak.sakId,
@@ -104,7 +104,11 @@ describe('Varden med brukerforløpet BF-01', () => {
     await screen.findByRole('list', { name: 'Brevene, nyeste først' });
     const kortet = within(screen.getByRole('main'));
     const primaer = kortet.getByRole('button', { name: 'Oppdater kravet' });
-    expect(primaer.className).toContain('knapp-primaer');
+    // «Oppdater kravet» og «Godta svaret» har lik vekt (oppdragsgiver 18.12 i #3087).
+    expect(primaer.className).toContain('knapp-sekundaer');
+    expect(kortet.getByRole('button', { name: /^Godta svaret/ }).className).toContain(
+      'knapp-sekundaer'
+    );
     expect(primaer).not.toHaveAttribute('aria-describedby');
     expect(kortet.getByRole('button', { name: /^Godta svaret/ })).toBeTruthy();
     await fireEvent.click(primaer);

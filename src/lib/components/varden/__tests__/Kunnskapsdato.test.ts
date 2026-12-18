@@ -55,6 +55,16 @@ const traaden = async () => within(await screen.findByRole('list', { name: /^Bre
  * Teksten i raden for brevet med nummeret `n` i tråden, med mellomrommene samlet. Brevet åpnes
  * først, fordi bare det åpne brevet viser datoopplysningen (system.md, «Brevtråden, versjon 2»).
  */
+/**
+ * Handlingen `navn` i verktøylinja over brevet med nummeret `n`, som åpnes først. Raden har ikke
+ * handlingen (oppdragsgiver 18.12 i #3087).
+ */
+async function datolenken(n: number, navn: string) {
+  const brevet = await innlegget(n);
+  expect(brevet.li.queryByRole('button', { name: navn })).toBeNull();
+  return screen.getByRole('button', { name: navn });
+}
+
 const innlegget = async (n: number) => {
   const raden = async () =>
     [...(await traaden()).getAllByRole('listitem')].find(
@@ -100,17 +110,17 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     bane.journal = async () => demosak().journal();
     await tilVederlaget();
 
-    // U-4: handlingen står ved varselet når datoen ikke er oppgitt, og linja over sier hvilke
-    // utgifter datoen gjelder (U-7 i BF-52).
+    // U-4: meldingen ved varselet sier hvilke utgifter datoen gjelder (U-7 i BF-52). Den åpner
+    // brevet og setter fokus på handlingen i verktøylinja over det (oppdragsgiver 18.12 i #3087).
     const varselet = await innlegget(3);
-    expect(varselet.tekst).toContain(
-      'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.'
-    );
-    await fireEvent.click(
-      varselet.li.getByRole('button', {
-        name: 'Oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
-      })
-    );
+    const meldingen = varselet.li.getByRole('button', {
+      name: 'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.',
+    });
+    expect(varselet.li.queryByRole('button', { name: 'Oppgi når utgiftene ble kjent' })).toBeNull();
+    await fireEvent.click(meldingen);
+    const lenken = screen.getByRole('button', { name: 'Oppgi når utgiftene ble kjent' });
+    await vi.waitFor(() => expect(document.activeElement).toBe(lenken));
+    await fireEvent.click(lenken);
     // U-5: skjemaet sier hvilket varsel opplysningen gjelder, og at datoen ikke er oppgitt.
     const skjema = within(screen.getByRole('form'));
     expect(
@@ -157,12 +167,11 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect(brevet.tekst).toContain(
       'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren.'
     );
-    expect(brevet.li.getByRole('button', { name: /^Endre datoen/ })).toBeTruthy();
+    expect(await datolenken(5, 'Endre når utgiftene ble kjent')).toBeTruthy();
+    // #3108: varselet har ingen linje om datoen når den ikke er endret.
     const varselNaa = await innlegget(3);
-    expect(varselNaa.li.queryByRole('button', { name: /datoen/ })).toBeNull();
-    expect(varselNaa.tekst).toContain(
-      'Brevet oppgir ikke når utgiftene ble kjent. Totalentreprenørens siste opplysning er 28. september 2026, i brev 5.'
-    );
+    expect(screen.queryByRole('button', { name: /utgiftene ble kjent/ })).toBeNull();
+    expect(varselNaa.tekst).not.toMatch(/Klar over utgiftene|Brevet oppgir ikke/);
     // U-8: ved svaret står at datoen ikke var oppgitt da svaret ble sendt.
     expect((await innlegget(4)).tekst).toContain(
       'Da byggherren sendte svaret, hadde totalentreprenøren ikke oppgitt når utgiftene ble kjent. Totalentreprenøren oppga datoen i brev 5.'
@@ -183,10 +192,8 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect((await innlegget(5)).tekst).toContain(
       'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren. Datoen var ikke oppgitt før. Endret i brev 6.'
     );
-    expect((await innlegget(3)).tekst).toContain(
-      'Totalentreprenørens siste opplysning er 25. september 2026, i brev 6.'
-    );
-    expect(screen.queryByRole('button', { name: /datoen/ })).toBeNull();
+    expect((await innlegget(3)).tekst).not.toMatch(/Klar over utgiftene|siste opplysning/);
+    expect(screen.queryByRole('button', { name: /datoen|utgiftene ble kjent/ })).toBeNull();
     expect(document.querySelector('main')!.textContent).not.toMatch(
       /nå kom i tide|likevel i tide|venter på/
     );
@@ -195,11 +202,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
   it('en uendret dato, en dato etter dagens dato og et tomt felt stoppes i skjemaet med det som hindrer, og brevet vises ikke (U-6, D-6)', async () => {
     aapne('datoen-er-oppgitt');
     await tilVederlaget();
-    await fireEvent.click(
-      (await innlegget(5)).li.getByRole('button', {
-        name: 'Endre datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
-      })
-    );
+    await fireEvent.click(await datolenken(5, 'Endre når utgiftene ble kjent'));
     const se = () => fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const felt = () => screen.getByLabelText(FELTET);
     await se();
@@ -218,19 +221,28 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect(screen.queryByRole('article')).toBeNull();
   });
 
-  it('«Oppgi datoen» står ved varselet, ikke i en liste med handlinger (U-4)', async () => {
+  it('handlingen for datoen står i verktøylinja over varselet, ikke i en liste med handlinger (U-4, #3087)', async () => {
     aapne('te-har-mottatt-svaret');
     await tilVederlaget();
     await screen.findByRole('list', { name: 'Brevene, nyeste først' });
     const rader = [...document.querySelectorAll('[data-handling]')].map((r) => r.textContent);
     expect(rader.length).toBeGreaterThan(0);
-    expect(rader.filter((t) => /datoen|oppgi_kunnskapsdato/.test(t ?? ''))).toEqual([]);
+    expect(
+      rader.filter((t) => /datoen|utgiftene ble kjent|oppgi_kunnskapsdato/.test(t ?? ''))
+    ).toEqual([]);
   });
 
   it('svarskjemaet sier at datoen ikke er oppgitt, når kravet har den særskilte posten (U-9)', async () => {
     aapne('bh-har-mottatt-kravet');
     await fireEvent.click(demopanel().getByRole('radio', { name: 'BH' }));
     await tilVederlaget();
+    // Byggherren ser meldingen som tekst, uten lenken i verktøylinja (#3087).
+    const varselet = await innlegget(3);
+    expect(varselet.tekst).toContain(
+      'Totalentreprenøren har ikke oppgitt når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent.'
+    );
+    expect(varselet.li.queryByRole('button', { name: /har ikke oppgitt/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /utgiftene ble kjent/ })).toBeNull();
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
     const kortet = within(screen.getByText('Varselet etter punkt 34.1.3').closest('section')!);
     expect(
@@ -355,14 +367,13 @@ describe('varselet lagt til som korrespondanse (BF-48 variant C, BF-48C)', () =>
     k.registrer(BF.steg![2], [rad]);
     await kontrollerEtter(somForloep(BF), 3, k, paastand);
 
-    // U-4, U-7: datoen står ved varselet i tråden, med handlingen for det egne brevet. Over det
-    // står forslaget til kravet (U-10 i BF-37).
+    // U-4, U-7: handlingen for det egne brevet står i verktøylinja over varselet. Datoen står
+    // ikke i raden, fordi den ikke er endret (#3108). Over raden står forslaget til kravet (U-10 i BF-37).
     const raden = (await traaden()).getAllByRole('listitem').find((li) => !li.matches('.tom'))!;
-    const varselet = within(raden);
-    expect(tekst(raden)).toContain(
-      'Klar over utgiftene ved produktivitetstap 28. september 2026, ifølge totalentreprenøren.'
-    );
-    expect(varselet.getByRole('button', { name: /^Endre datoen/ })).toBeTruthy();
+    expect(tekst(raden)).not.toContain('Klar over utgiftene');
+    const les = raden.querySelector<HTMLElement>('[data-les]');
+    if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
+    expect(screen.getByRole('button', { name: 'Endre når utgiftene ble kjent' })).toBeTruthy();
   });
 });
 
@@ -374,11 +385,7 @@ describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
     const demosak = aapne(punkt.id, finnForloep('BF-48E')!);
     bane.journal = async () => demosak().journal();
     await tilVederlaget();
-    await fireEvent.click(
-      (await innlegget(2)).li.getByRole('button', {
-        name: 'Oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
-      })
-    );
+    await fireEvent.click(await datolenken(2, 'Oppgi når utgiftene ble kjent'));
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByText('Saken står lukket. Brevet endrer ikke utfallet.')).toBeTruthy();
     await skriv(FELTET, '2026-09-28');
@@ -429,11 +436,7 @@ describe('det egne brevet etter at påberopelsen er trukket (BF-48E med trekket,
     } as typeof BF);
     const demosak = aapne('paaberopelsen-er-trukket', sj);
     await tilVederlaget();
-    await fireEvent.click(
-      (await innlegget(2)).li.getByRole('button', {
-        name: 'Oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe',
-      })
-    );
+    await fireEvent.click(await datolenken(2, 'Oppgi når utgiftene ble kjent'));
     const skjema = within(screen.getByRole('form'));
     expect(skjema.getByText('Saken står lukket. Brevet endrer ikke utfallet.')).toBeTruthy();
     await skriv(FELTET, '2026-09-28');
