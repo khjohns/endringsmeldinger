@@ -163,6 +163,30 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     expect(brev.data).not.toHaveProperty('tittelopplysninger');
   });
 
+  it.each([
+    ['33.4', 'Varsel om fristforlengelse'],
+    ['34.1.2', 'Varsel om vederlagsjustering'],
+    ['34.1.3', 'Varsel om særskilt vederlagsjustering'],
+    ['34.3.3', 'Varsel om justering av enhetsprisene'],
+    ['34.4', 'Varsel om regningsarbeid'],
+  ] as const)(
+    'brevet med ett varsel etter punkt %s heter «%s» i tråden, uten punktnummer (#3092)',
+    (hjemmel, tittel) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const brev = s.send('TE', {
+        type: 'send_varsel',
+        varsler: [
+          {
+            hjemmel,
+            ...(hjemmel === '34.3.3' || hjemmel === '34.4' ? { arbeid: 'Graving ved kum 4' } : {}),
+          },
+        ],
+      });
+      expect(les(brev)).toMatchObject({ dokument: { brevtittel: null, traadtittel: tittel } });
+    }
+  );
+
   it('sammenlikner saken i merkingen med sakskoden i tittelopplysningene (LV-U27, LV-U48)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);

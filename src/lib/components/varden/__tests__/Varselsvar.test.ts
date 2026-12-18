@@ -459,12 +459,30 @@ describe('lenken i «Gjelder hvis» når innsigelsen står (Codex-reviewet)', ()
 
 describe('brevet med varselet etter punkt 34.3.3 og 34.4 heter som varselet (#2360, prototype v4)', () => {
   it.each([
-    ['34.3.3', 'Varsel om justering av enhetsprisene'],
-    ['34.4', 'Varsel før regningsarbeidet settes i gang'],
-  ] as const)('varselet etter punkt %s heter «%s» i tidslinja og brevtråden', (hjemmel, navn) => {
-    const brevet = brevene(utledJournal(medVarsel(hjemmel), KJERNE)).at(-1)!;
-    expect(TIDSLINJE.hva(brevet)).toBe(navn);
-    expect(TRAADEN.hva(brevet)).toBe(navn);
+    ['34.3.3', 'Varsel om justering av enhetsprisene', 'Varsel om justering av enhetsprisene'],
+    ['34.4', 'Varsel før regningsarbeidet settes i gang', 'Varsel om regningsarbeid'],
+  ] as const)(
+    'varselet etter punkt %s heter «%s» i tidslinja og «%s» i brevtråden (oppdragsgiver 18.12 i #3092)',
+    (hjemmel, iTidslinja, iTraaden) => {
+      const brevet = brevene(utledJournal(medVarsel(hjemmel), KJERNE)).at(-1)!;
+      expect(TIDSLINJE.hva(brevet)).toBe(iTidslinja);
+      expect(TRAADEN.hva(brevet)).toBe(iTraaden);
+    }
+  );
+
+  it('to varsler fra totalentreprenøren samme dag har hver sin tittel i brevtråden (#3092)', async () => {
+    const journal = skrevet(medVarsel('34.3.3'), 'TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Graving ved kum 4' }],
+    });
+    const kjernesak = kjernesakFor(journal);
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const traaden = (await screen.findAllByRole('list')).find((l) =>
+      l.classList.contains('traad')
+    )!;
+    const titler = [...traaden.querySelectorAll('.tittel')].map((t) => t.textContent?.trim());
+    expect(titler).toEqual(['Varsel om regningsarbeid', 'Varsel om justering av enhetsprisene']);
   });
 
   it('varselet etter punkt 34.1.3 heter «Varsel om særskilt vederlagsjustering»', () => {
@@ -510,7 +528,7 @@ describe('handlingen står ved hvert varsel som står alene (#2360 punkt 1, U-16
       )
     ).toBeInTheDocument();
     expect(
-      await ved('Varsel før regningsarbeidet settes i gang', 'Svar på varselet om regningsarbeid')
+      await ved('Varsel om regningsarbeid', 'Svar på varselet om regningsarbeid')
     ).toBeInTheDocument();
     expect(
       screen.getAllByRole('button', { name: 'Svar på varselet om regningsarbeid' })
