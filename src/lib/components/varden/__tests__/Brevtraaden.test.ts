@@ -903,3 +903,54 @@ describe('form og lesing (#3088)', () => {
     expect(ledd[1]!.textContent?.trim()).toMatch(/^· oppdatert i brev \d+$/);
   });
 });
+
+describe('en ny påberopelse i tråden (#3096)', () => {
+  async function trePaaberopelser() {
+    const u = await utledning([
+      PAABEROPELSE,
+      { ...PAABEROPELSE, navn: 'K-g2' },
+      { ...PAABEROPELSE, navn: 'K-g3' },
+    ]);
+    const ider = u.spor.forhold.krav.map((k) => k.dokument) as [string, string, string];
+    return { u, ider };
+  }
+  const tittel = (id: string) =>
+    document.querySelector(`[data-brev-id="${id}"] button.tittel`)!.textContent;
+
+  it.each(['vederlag', 'frist'] as const)(
+    'heter «Oppdatert påberopelse» på siden for %s, og den første og brevet beholder tittelen',
+    async (spor) => {
+      const { u, ider } = await trePaaberopelser();
+      const [p1, p2, p3] = ider;
+      render(Brevtraad, {
+        brev: brevene(u),
+        deler: brevtraaden(u),
+        dokumentasjon: [],
+        onles: () => {},
+        spor,
+      });
+      expect(tittel(p1)).toBe('Påberopelse av irregulær endring');
+      expect(tittel(p2)).toBe('Oppdatert påberopelse');
+      expect(tittel(p3)).toBe('Oppdatert påberopelse');
+      expect(brevene(u).find((b) => b.id === p2)!.brevtittel).toMatch(
+        /^Påberopelse av irregulær endring i sak/
+      );
+    }
+  );
+
+  it('på siden for forholdet har den gjeldende den korte tittelen, og den eldre nye heter «Oppdatert påberopelse»', async () => {
+    const { u, ider } = await trePaaberopelser();
+    const [p1, p2, p3] = ider;
+    render(Brevtraad, {
+      brev: brevene(u),
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      onles: () => {},
+      paaberopelse: u.spor.forhold.gjeldendeKrav?.dokument,
+      spor: 'forhold',
+    });
+    expect(tittel(p1)).toBe('Påberopelse av irregulær endring');
+    expect(tittel(p2)).toBe('Oppdatert påberopelse');
+    expect(tittel(p3)).toBe('Totalentreprenørens påberopelse');
+  });
+});

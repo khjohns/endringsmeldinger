@@ -389,7 +389,7 @@ export function ulesteBrev(
 export type Flate = 'enige' | 'gjeldende' | null;
 
 /**
- * Brevene med kravversjonen en ny kravversjon i vederlaget eller fristen følger opp, per brev med
+ * Brevene med kravversjonen en ny kravversjon følger opp, per brev med
  * den nye (`oppdatertI` i kjernens `brevtraaden`).
  */
 export function nyeKravversjoner(
@@ -398,7 +398,7 @@ export function nyeKravversjoner(
   const ut = new Map<string, string[]>();
   for (const [id, delene] of deler)
     for (const d of delene)
-      if (d.art === 'krav' && d.oppdatertI && d.spor !== 'forhold')
+      if (d.art === 'krav' && d.oppdatertI)
         ut.set(d.oppdatertI, [...(ut.get(d.oppdatertI) ?? []), id]);
   return ut;
 }
