@@ -6,7 +6,8 @@ import { lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { projectStore } from '#lib/stores/project.svelte.ts';
-import { registrerOppsett, BF, START, aapne } from './vardenOppsett.ts';
+import { registrerOppsett, BF, START, aapne, vindusbredde } from './vardenOppsett.ts';
+import Vardenskall from '#lib/components/varden/Vardenskall.svelte';
 
 registrerOppsett();
 
@@ -236,13 +237,8 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.queryByRole('link', { name: /Catenda/ })).toBeNull();
   });
 
-  it('#2994: der panelet er felt inn (1181–1899 px), står Catenda én gang, til høyre i raden med sakens nummer og tittel, og ikke i topplinja', async () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({
-      matches: q === '(min-width: 1181px) and (max-width: 1899px)',
-      media: q,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
+  it('#2994: der panelet er felt inn (861–1899 px), står Catenda én gang, til høyre i raden med sakens nummer og tittel, og ikke i topplinja', async () => {
+    vindusbredde(1280);
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'TE');
     const medLenke: typeof demosak.hent = async (...a) => ({
       ...(await demosak.hent(...a)),
@@ -398,4 +394,82 @@ describe('Varden med brukerforløpet BF-01', () => {
     const tittel = screen.getByRole('heading', { level: 1 });
     expect(saker.compareDocumentPosition(tittel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+});
+
+// Oppdragsgiver 18.12 i #3132: panelet skal ikke dukke opp igjen ved siden av saken når vinduet
+// gjøres smalere enn 1181 px. Det står fra 1900 px (U-16 i BF-44), er felt inn under det, og står
+// over arbeidet under 861 px.
+describe('#3132: panelet i saken etter bredden på vinduet', () => {
+  const aapneSomTe = async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'TE');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: demosak.hent,
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, saksliste: '/demo' });
+    await screen.findAllByRole('heading', { level: 1, name: BF.tittel });
+  };
+  const panelet = () => document.querySelector<HTMLElement>('.panelkolonne')!;
+  const sporene = () => screen.getAllByRole('navigation', { name: 'Forholdet og kravene i saken' });
+
+  it.each([1920, 1900])(
+    'ved %i px står panelet ved siden av saken, med sporene',
+    async (bredde) => {
+      vindusbredde(bredde);
+      await aapneSomTe();
+      expect(panelet().hidden).toBe(false);
+      expect(document.querySelector('.varden')).not.toHaveClass('innfelt');
+      expect(document.querySelector('.saksrader')).toBeNull();
+      expect(sporene()).toHaveLength(1);
+      expect(panelet()).toContainElement(sporene()[0]);
+    }
+  );
+
+  it.each([1899, 1280, 1181, 1180, 1000, 861])(
+    'ved %i px er panelet felt inn, og sakens kode, tittel og sporene står under topplinja',
+    async (bredde) => {
+      vindusbredde(bredde);
+      await aapneSomTe();
+      expect(panelet().hidden).toBe(true);
+      expect(document.querySelector('.varden')).toHaveClass('innfelt');
+      const rader = document.querySelector<HTMLElement>('.saksrader')!;
+      expect(within(rader).getByRole('heading', { level: 1, name: BF.tittel })).toBeInTheDocument();
+      expect(within(rader).getByText(/^KOE-\d+$/)).toBeInTheDocument();
+      expect(
+        within(rader).getByRole('link', { name: 'Saker, til sakslisten i prosjektet' })
+      ).toBeInTheDocument();
+      expect(rader.querySelector('.sporrad nav')).not.toBeNull();
+    }
+  );
+
+  it.each([860, 390])(
+    'ved %i px står panelet med sporene, og ikke under topplinja',
+    async (bredde) => {
+      vindusbredde(bredde);
+      await aapneSomTe();
+      expect(panelet().hidden).toBe(false);
+      expect(document.querySelector('.saksrader')).toBeNull();
+      expect(sporene()).toHaveLength(1);
+      expect(panelet()).toContainElement(sporene()[0]);
+    }
+  );
+
+  it.each([1899, 1280, 1180, 1000, 861, 860])(
+    'uten `bred` står panelet ved %i px, og felles ikke inn',
+    async (bredde) => {
+      vindusbredde(bredde);
+      render(Vardenskall, {
+        panelnavn: 'Panelet',
+        panel: createRawSnippet(() => ({ render: () => '<p>Innholdet i panelet</p>' })),
+        children: createRawSnippet(() => ({ render: () => '<main>Arbeidet</main>' })),
+      });
+      expect(screen.getByRole('complementary', { name: 'Panelet' }).hidden).toBe(false);
+      expect(screen.getByText('Innholdet i panelet')).toBeInTheDocument();
+      expect(document.querySelector('.varden')).not.toHaveClass('innfelt');
+    }
+  );
 });
