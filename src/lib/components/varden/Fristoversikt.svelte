@@ -33,7 +33,6 @@
   let {
     u,
     sporvisning = null,
-    betegnelser,
     fristtabell = { datoer: [] },
     vist = null,
     smal = false,

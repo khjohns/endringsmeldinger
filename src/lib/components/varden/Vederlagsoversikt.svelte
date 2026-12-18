@@ -37,7 +37,6 @@
     u,
     regler,
     sporvisning = null,
-    betegnelser,
     vist = null,
     smal = false,
     uleste,
