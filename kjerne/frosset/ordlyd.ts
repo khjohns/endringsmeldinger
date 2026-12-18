@@ -14,6 +14,7 @@ import type {
   Part,
   Spor,
   SvarbarVarselhjemmel,
+  Varselhjemmel,
   Vederlagsvarselhjemmel,
 } from '../typer.ts';
 
@@ -290,14 +291,26 @@ export const VEDERLAGSVARSLENES_NAVN: Record<Vederlagsvarselhjemmel, string> = {
   '34.4': 'Varsel før regningsarbeidet settes i gang',
 };
 
+/** Det varselet gjelder, i tittelen i tråden: «Varsel om regningsarbeid» (oppdragsgiver 18.12 i #3092). */
+const VARSLET: Record<Varselhjemmel, string> = {
+  '32.2': 'forholdet',
+  '33.4': 'fristforlengelse',
+  '34.1.2': 'vederlagsjustering',
+  '34.1.3': 'særskilt vederlagsjustering',
+  '34.3.3': 'justering av enhetsprisene',
+  '34.4': 'regningsarbeid',
+};
+
 /**
  * Tittelen i tråden på et brev med ett varsel om vederlagsjustering. Varselet etter punkt 34.4 har
  * en kort tittel der; navnet ellers står uendret (oppdragsgiver 18.12 i #3092).
  */
-export const VARSELTITTEL_I_TRAADEN: Record<Vederlagsvarselhjemmel, string> = {
-  ...VEDERLAGSVARSLENES_NAVN,
-  '34.4': 'Varsel om regningsarbeid',
-};
+export const VARSELTITTEL_I_TRAADEN = {
+  '34.1.2': `Varsel om ${VARSLET['34.1.2']}`,
+  '34.1.3': `Varsel om ${VARSLET['34.1.3']}`,
+  '34.3.3': `Varsel om ${VARSLET['34.3.3']}`,
+  '34.4': `Varsel om ${VARSLET['34.4']}`,
+} satisfies Record<Vederlagsvarselhjemmel, string>;
 
 export const TITLENES_ORDLYD = {
   /** «Svar på» det svaret eller svarene gjelder (LV-U80, LV-U34). */
@@ -316,7 +329,10 @@ export const TITLENES_ORDLYD = {
     vederlag: 'vederlagsjustering',
     frist: 'fristforlengelse',
   } satisfies Record<Spor, string>,
+  VARSLET,
   varsler: (varslet: string[]) => `Varsel om ${varslet.join(' og ')}`,
+  /** Brevet med flere varsler av samme type, eller tre eller flere av ulike typer (#3092). */
+  flereVarsler: (varslet: string[]) => `Varsler om ${varslet.join(' og ')}`,
 };
 
 // ---------- Brevteksten (`brevtekst.ts`) ----------

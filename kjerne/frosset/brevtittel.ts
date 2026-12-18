@@ -24,7 +24,6 @@ import {
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
-  VARSELTITTEL_I_TRAADEN,
   VARSLENE_I_VEDERLAGSKRAVET,
 } from './ordlyd.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
@@ -139,14 +138,25 @@ export function lagBrevetsTitler(
   };
 }
 
+/**
+ * Tittelen i tråden på et brev med bare varsler (oppdragsgiver 18.12 i #3092): det ene varselet,
+ * flere av samme type i flertall, to av ulike typer med begge, og ellers sporene i flertall.
+ * Varselet etter punkt 34.1.2 står i brevet, men ikke i tittelen, når et annet varsel følger med.
+ */
 function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {
-  const hjemler = utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : []));
-  const [foerste] = hjemler;
+  const alle = utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : []));
+  const hjemler = alle.some((h) => h !== '34.1.2') ? alle.filter((h) => h !== '34.1.2') : alle;
+  const typene = [...new Set(hjemler)];
+  const [foerste] = typene;
   if (foerste === undefined) return TITLENES_ORDLYD.utenTittel;
-  if (hjemler.length === 1 && erVederlagsvarselhjemmel(foerste))
-    return VARSELTITTEL_I_TRAADEN[foerste];
+  const { VARSLET } = TITLENES_ORDLYD;
+  if (typene.length === 1)
+    return hjemler.length === 1
+      ? TITLENES_ORDLYD.varsler([VARSLET[foerste]])
+      : TITLENES_ORDLYD.flereVarsler([VARSLET[foerste]]);
+  if (hjemler.length === 2) return TITLENES_ORDLYD.varsler(typene.map((h) => VARSLET[h]));
   const spor = new Set(hjemler.map((h) => VARSELSPOR[h]));
-  return TITLENES_ORDLYD.varsler(
+  return TITLENES_ORDLYD.flereVarsler(
     SPOR.filter((s) => spor.has(s)).map((s) => TITLENES_ORDLYD.VARSLET_I_SPORET[s])
   );
 }

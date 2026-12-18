@@ -187,6 +187,53 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     }
   );
 
+  const arbeid = (hjemmel: '34.3.3' | '34.4', n: number) => ({ hjemmel, arbeid: `Arbeid ${n}` });
+  it.each([
+    [
+      'to varsler av ulike typer nevner begge',
+      [arbeid('34.4', 1), arbeid('34.3.3', 2)],
+      'Varsel om regningsarbeid og justering av enhetsprisene',
+    ],
+    [
+      'to varsler av samme type nevner typen i flertall',
+      [arbeid('34.4', 1), arbeid('34.4', 2)],
+      'Varsler om regningsarbeid',
+    ],
+    [
+      'tre varsler av samme type nevner typen i flertall',
+      [arbeid('34.3.3', 1), arbeid('34.3.3', 2), arbeid('34.3.3', 3)],
+      'Varsler om justering av enhetsprisene',
+    ],
+    [
+      'tre varsler av to typer har samlebetegnelsen',
+      [arbeid('34.4', 1), arbeid('34.4', 2), arbeid('34.3.3', 3)],
+      'Varsler om vederlagsjustering',
+    ],
+    [
+      'tre varsler av tre typer har samlebetegnelsen',
+      [{ hjemmel: '34.1.3' }, arbeid('34.4', 1), arbeid('34.3.3', 2)],
+      'Varsler om vederlagsjustering',
+    ],
+    [
+      'varselet etter punkt 34.1.2 står ikke i tittelen sammen med et annet varsel',
+      [{ hjemmel: '34.1.2' }, arbeid('34.4', 1)],
+      'Varsel om regningsarbeid',
+    ],
+    [
+      'varselet etter punkt 34.1.2 teller ikke med i antallet for samlebetegnelsen',
+      [{ hjemmel: '34.1.2' }, arbeid('34.4', 1), arbeid('34.3.3', 2)],
+      'Varsel om regningsarbeid og justering av enhetsprisene',
+    ],
+  ] as const)(
+    'i brevet med flere varsler: %s (oppdragsgiver 18.12 i #3092)',
+    (_, varsler, tittel) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const brev = s.send('TE', { type: 'send_varsel', varsler });
+      expect(les(brev)).toMatchObject({ dokument: { brevtittel: null, traadtittel: tittel } });
+    }
+  );
+
   it('sammenlikner saken i merkingen med sakskoden i tittelopplysningene (LV-U27, LV-U48)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
