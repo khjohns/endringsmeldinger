@@ -544,6 +544,23 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
   });
 
+  it('«Hvordan varsler du?» er ikke et valg: lenken åpner feltene for korrespondansen, og «Send varselet nå» tømmer dem (#3082 punkt 3)', async () => {
+    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
+    expect(screen.queryByRole('group', { name: 'Hvordan varsler du?' })).toBeNull();
+    expect(screen.queryByLabelText('Datoen det ble sendt')).toBeNull();
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
+    );
+    await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-05');
+    await fireEvent.click(screen.getByRole('button', { name: 'Send varselet nå' }));
+    expect(screen.queryByLabelText('Datoen det ble sendt')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Se brevet før sending' })).toBeInTheDocument();
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
+    );
+    expect(screen.getByLabelText<HTMLInputElement>('Datoen det ble sendt').value).toBe('');
+  });
+
   it('et varsel sendt utenfor løsningen registreres med typen, sendemåten, datoen, dokumentet og beskrivelsen, uten brevkontroll (U-13, VS-U16, LV-U45, OV-U79)', async () => {
     const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
     await fireEvent.click(
@@ -789,11 +806,17 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(hode).not.toHaveTextContent(/Vår ref\./);
     // #3019 punkt 6: hodet sier ikke at kravet er det første.
     expect(hode).not.toHaveTextContent('Dette er det første kravet');
-    await fireEvent.click(
-      screen.getByRole('radio', {
-        name: 'Nei, ikke ennå',
-      })
+    // #3082 punkt 2: spørsmålet med «Ja» og «Nei, ikke ennå», og henvisningen uten «bokstav».
+    const beregne = screen.getByRole('group', { name: /^Kan du beregne dagene nå\?/ });
+    expect(beregne.querySelector('legend')).toHaveTextContent(
+      'Kan du beregne dagene nå?, pkt. 33.6.2 annet ledd'
     );
+    expect(
+      within(beregne)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')!.textContent!.trim())
+    ).toEqual(['Ja', 'Nei, ikke ennå']);
+    await fireEvent.click(within(beregne).getByRole('radio', { name: 'Nei, ikke ennå' }));
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();
     await seBrevet();
     expect(sendt).toHaveLength(0);

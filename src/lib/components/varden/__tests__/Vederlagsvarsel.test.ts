@@ -174,6 +174,23 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     ]);
   });
 
+  it('«Hvordan varsler du?» er ikke et valg: lenken åpner feltene for korrespondansen, og «Send varselet nå» tømmer dem (#3082 punkt 3)', async () => {
+    await aapneSom('te-skal-varsle');
+    await bareVarsle();
+    expect(screen.queryByRole('group', { name: 'Hvordan varsler du?' })).toBeNull();
+    expect(screen.queryByLabelText('Datoen det ble sendt', { exact: true })).toBeNull();
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
+    );
+    await skriv('Datoen det ble sendt', '2026-09-30');
+    await fireEvent.click(screen.getByRole('button', { name: 'Send varselet nå' }));
+    expect(screen.queryByLabelText('Datoen det ble sendt', { exact: true })).toBeNull();
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
+    );
+    expect(felt('Datoen det ble sendt').value).toBe('');
+  });
+
   it('TE registrerer et varsel sendt utenfor løsningen uten arbeidet, med «Registrer varslene» (U-3, U-5, D-4)', async () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();

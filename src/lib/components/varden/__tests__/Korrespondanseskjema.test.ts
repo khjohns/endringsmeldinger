@@ -798,6 +798,14 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
   it('uten avsenderen legges ingenting til, og feilmeldingen står i lista (U-2)', async () => {
     const { tilServeren } = await skjemaet(medVederlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16', null);
+    // #3082 punkt 7: avsenderen står i knapperaden.
+    const avsenderen = screen.getByRole('group', { name: LEGG_TIL.avsenderen });
+    expect(avsenderen).toHaveClass('knapperad');
+    expect(
+      within(avsenderen)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')!.textContent!.trim())
+    ).toEqual(['Totalentreprenøren', 'Byggherren']);
     await radio(dokumentasjonen);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([]);

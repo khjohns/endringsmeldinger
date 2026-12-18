@@ -29,6 +29,17 @@ const vedGrunnen = skrevet(medGrunnlag.slice(0, 1), 'TE', {
   utdypning: 'Fjell høyere enn antatt.',
 });
 
+const etterPunkt313 = skrevet(medGrunnlag.slice(0, 1), 'TE', {
+  type: 'krav',
+  spor: 'forhold',
+  innhold: {
+    hovedkategori: 'endring',
+    underkategori: 'endringsordre',
+    endringsordre: 'EO-7',
+  },
+  utdypning: 'Byggherren ga en endringsordre om ny peling.',
+});
+
 async function svarskjemaet(journal: Journalrad[], onleggtil?: () => void) {
   const kjernesak = lagKjernesak({
     sakId: SAK,
@@ -423,5 +434,40 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     // Punktet om varselet heter «Varselet om endring» også i panelet (oppdragsgiver 17.12 i #3067).
     expect(within(punktene).getByText('Varselet om endring')).toBeInTheDocument();
     expect(punktene.textContent).not.toMatch(/Varselet etter punkt/);
+  });
+});
+
+describe('svarene på påberopelsen står i knapperaden (#3082 punkt 1, U-4)', () => {
+  const svarene = () =>
+    within(screen.getByRole('group', { name: 'Hva svarer du på påberopelsen?' }))
+      .getAllByRole('radio')
+      .map((r) => [
+        r.closest('label')!.textContent!.replace(/\s+/g, ' ').trim(),
+        r.getAttribute('aria-label'),
+      ]);
+
+  it('ved varslingsplikten står «Enig», «Avslår» og «Frafaller pålegget», og «Svaret er en endringsordre» under «Enig» så lenge godkjenningen blir en endringsordre (D-3)', async () => {
+    await svarskjemaet(medGrunnlag);
+    expect(svarene()).toEqual([
+      ['Enig Svaret er en endringsordre', 'Enig. Svaret er en endringsordre'],
+      ['Avslår', null],
+      ['Frafaller pålegget', null],
+    ]);
+    await radio('Ja, varselet kom for sent');
+    expect(svarene()).toEqual([
+      ['Enig', null],
+      ['Avslår', null],
+    ]);
+  });
+
+  it.each([
+    ['forholdet ved grunnen (LV-U41)', vedGrunnen],
+    ['endringsordren etter punkt 31.3', etterPunkt313],
+  ])('%s har «Enig» og «Avslår»', async (_navn, journal) => {
+    await svarskjemaet(journal);
+    expect(svarene()).toEqual([
+      ['Enig', null],
+      ['Avslår', null],
+    ]);
   });
 });
