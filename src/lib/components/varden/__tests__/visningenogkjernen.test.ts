@@ -16,7 +16,7 @@ import type { Handling } from '#kjerne/tester/klient.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
 import { brevtraaden } from '#kjerne/utledning/visning.ts';
-import { brevene, eldreKravISporet, oppfoelgingene } from '../lesing';
+import { brevene, oppfoelgingene } from '../lesing';
 import { lageneISvaret } from '../svarlagene';
 import { kravetOgSvaret } from '../vederlagsoversikt';
 
@@ -213,7 +213,6 @@ describe('#2763 7: «Fulgt opp av senere krav» i tråden (U-5 i BF-44, OV-U132)
     const alle = brevene(u);
     expect(oppfoelgingene(u, alle).get(vist)?.id).toBe(k3);
     expect(oppfoelgingene(u, alle).has(k2)).toBe(false);
-    expect(eldreKravISporet(u, 'vederlag', alle).has(vist)).toBe(true);
   });
 
   it('#2763 7, kontrollsak: kravet fra løsningen før K2 står ved sitt eget brev, fulgt opp av registreringen tråden viser', () => {

@@ -1,12 +1,12 @@
-import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
+import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
-import type { Part, Sendemaate, Spor } from '#kjerne/typer.ts';
+import type { Part, Sendemaate, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
 import type { Brevet, Brevref, Registreringen, Rettingen } from '../lesing';
 import { FORHOLDET } from './forholdet';
 import { KORRESPONDANSEN, LEGG_TIL } from './korrespondansen';
 import { brevref } from './felles';
-import { SKJEMA } from './svaret';
+import { SKJEMA, VARSELTITLENE_I_TRAADEN } from './svaret';
 import type { BrevetISporet } from '#kjerne/utledning/visning.ts';
 import { dagerIgjen, dato, kl, kortDato, kortDatoMedAar, haerdet } from './format';
 
@@ -101,8 +101,8 @@ const TEKSTENE = haerdet({
   knappenavn: (tekst: string, b: Pick<Brevet, 'nummer'>, hva: string) =>
     `${tekst}: ${b.nummer === null ? hva : `brev ${b.nummer}, ${hva}`}`,
   dokumentasjon: 'Dokumentasjon',
-  vedlegg: (b: Pick<Brevet, 'nummer'>) =>
-    b.nummer === null ? 'Vedlegg' : `Vedlegg til brev ${b.nummer}`,
+  /** Navnet på lista over vedleggene som ikke er levert, i det åpne brevet (U-5 i BF-44). */
+  vedleggIkkeLevert: 'Vedlegg som ikke er levert til Catenda',
   /** Brevet slik det ble sendt, i høyre kolonne og i raden under 1181 px (U-16). */
   brevet: 'Brevet',
   paaberopelsen: 'Totalentreprenørens påberopelse',
@@ -208,6 +208,27 @@ export const TRAADEN = {
     (spor === 'forhold' ? deler : deler.filter((d) => d.spor === spor)).flatMap((d) =>
       relasjonene(d, ref)
     ),
+
+  /**
+   * Leddet for varslene et brev med krav også gir, med navnene fra titlene i tråden: «med varsel om
+   * regningsarbeid» (#3109).
+   */
+  medVarsel: (hjemler: readonly Vederlagsvarselhjemmel[]): Ledd[][] =>
+    hjemler.length
+      ? [
+          [
+            {
+              tekst: `med ${liste(
+                [...new Set(hjemler)].map(
+                  (h) =>
+                    VARSELTITLENE_I_TRAADEN[h].charAt(0).toLowerCase() +
+                    VARSELTITLENE_I_TRAADEN[h].slice(1)
+                )
+              )}`,
+            },
+          ],
+        ]
+      : [],
 
   /** Leddet for et innlegg, med brevet det viser til (MM-U47 punkt 2). */
   innlegget: (til: Brevref | undefined): Ledd[] =>

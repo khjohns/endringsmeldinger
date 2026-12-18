@@ -32,7 +32,7 @@ export const VEDERLAGET = haerdet({
   krever: 'Totalentreprenøren krever',
   godkjenner: 'Byggherren godkjenner',
   ikkeSvart: 'Byggherren har ikke svart på dette kravet.',
-  /** Beløpet i et krav ved brevet i tråden, med hjemlene kravet også varsler etter (U-12). */
+  /** Beløpet i et krav i registreringene i høyre kolonne, med hjemlene kravet også varsler etter (U-12). */
   kravbeloep: (beloep: number, varsler: readonly string[] = []) =>
     varsler.length
       ? `${kroner(beloep)}, med varsel etter ${punkt(...varsler)}.`

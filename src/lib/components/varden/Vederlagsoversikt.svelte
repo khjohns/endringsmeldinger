@@ -1,7 +1,7 @@
 <!--
   Siden for vederlaget i oppsett B (BF-44, U-16): hodet med overskriften og hjemmelen dempet etter,
-  brevtråden med beløpet i hvert krav ved brevet (U-12) og akseptfristen over handlingene ved
-  byggherrens svar (U-11), og under den kortet «Kravet og svaret» (U-2–U-4). Brevtråden er den
+  brevtråden med varslene et krav også gir i datolinja (#3109) og akseptfristen over handlingene
+  ved byggherrens svar (U-11), og under den kortet «Kravet og svaret» (U-2–U-4). Brevtråden er den
   samme som på siden for forholdet (#1898).
 -->
 <script lang="ts">
@@ -16,7 +16,6 @@
     brevITraaden,
     brevMedUtsagn,
     brevene,
-    eldreKravISporet,
     klarOverForholdet,
     kunnskapsdatoene,
     oppfoelgingene,
@@ -29,6 +28,7 @@
     kravbeloepene,
     kravetOgSvaret,
     varseletIEldreKrav,
+    varsleneIBrevene,
     varsleneIKravene,
   } from './vederlagsoversikt';
   import { akseptfristen, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -67,7 +67,7 @@
   const varslene = $derived(varsleneIKravene(u, alle));
   const iEldreKrav = $derived(varseletIEldreKrav(u));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
-  const eldreKrav = $derived(eldreKravISporet(u, 'vederlag', alle));
+  const varsleneIBrevet = $derived(varsleneIBrevene(u, alle));
   const akseptfrist = $derived(akseptfristen(u, 'vederlag'));
   // Datoen TE oppgir for når TE ble klar over forholdet, under brevet med varselet etter punkt
   // 34.1.2, med avstanden i kalenderdager (U-8, G-6).
@@ -90,30 +90,28 @@
   });
 </script>
 
-<!-- Beløpet i kravet ved brevet med kravet, med hjemlene kravet også varsler etter (U-12), og
-     leveringen til Catenda ved svaret med akseptfristen og ved et brev som ikke er levert ennå
-     (G-5 og U-11, HF-U23 punkt 4). -->
+<!-- Beløpet i kravet, med hjemlene kravet også varsler etter (U-12), øverst i registreringene i
+     høyre kolonne. Tråden viser det ikke (#3106). -->
 {#snippet oeverst(b: Brevet)}
   {@const n = beloepene.get(b.id)}
-  {@const levert = levering.get(b.id)?.levert}
   {@const poster = iEldreKrav.get(b.id)}
   {#if n !== undefined}<p class="kravtall">
       {VEDERLAGET.kravbeloep(n, varslene.get(b.id))}
     </p>{/if}
   {#if poster}<p class="kravtall">{LEGG_TIL.varseletGittMedKravet(poster)}</p>{/if}
-  {#if levert && akseptfrist?.brev === b.id}
-    <p class="levering">{TRAADEN.levering(b.registrert, levert)}</p>
-  {/if}
 {/snippet}
 
-<!-- Datoen etter punkt 34.1.3 og handlingen står under datoen for forholdet, og akseptfristen
-     sist over handlingene ved svaret (U-4 i BF-48). -->
+<!-- Leveringen til Catenda ved svaret med akseptfristen og ved et brev som ikke er levert ennå
+     (G-5 og U-11, HF-U23 punkt 4). Datoen etter punkt 34.1.3 og handlingen står under datoen for
+     forholdet, og akseptfristen sist over handlingene ved svaret (U-4 i BF-48). -->
 {#snippet fristen(b: Brevet, aapen: boolean)}
   {@const l = levering.get(b.id)}
   <!-- Et brev som ikke er levert ennå, sier det også når raden er lukket. Et stanset brev sier det i
        tråden (LV-U94). -->
   {#if l?.levert === null && !l.stanset}
     <p class="levering">{TRAADEN.levering(b.registrert, null)}</p>
+  {:else if aapen && l?.levert && akseptfrist?.brev === b.id}
+    <p class="levering">{TRAADEN.levering(b.registrert, l.levert)}</p>
   {/if}
   <Datolinjer {b} {klar} varselbrev={varselbrevet} {akseptfrist} {aapen}>
     {#snippet etterKlar()}
@@ -145,11 +143,10 @@
     spor="vederlag"
     deler={brevtraaden(u)}
     {fulgtOpp}
-    {eldreKrav}
+    {varsleneIBrevet}
     dokumentasjon={u.ikkeVurderteBrev}
     venterPaaSvar={betegnelser.vederlag === 'venter_paa_svar'}
     {forslag}
-    {oeverst}
     nederst={fristen}
     {levering}
     {vedleggslevering}

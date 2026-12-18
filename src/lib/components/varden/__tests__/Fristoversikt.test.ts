@@ -304,43 +304,22 @@ describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
 });
 
 describe('Siden for fristforlengelsen', () => {
-  it('tråden har dagene for hver frist ved kravet, varselet uten dager og akseptfristen ved svaret (U-1, U-8, U-11, U-12)', async () => {
+  it('den åpne raden har ikke dagene i kravet, og varselet uten dager sier det i tittelen; akseptfristen står ved svaret (U-1, U-8, U-11, #3106, #3109)', async () => {
     await vis(BF45.steg, (u) => u.spor.frist.gjeldendeKrav!.dokument);
     expect(screen.getByRole('heading', { name: 'Fristforlengelse', level: 2 })).toBeTruthy();
-    const krav = screen.getByText('Frist 3: 25 dager. Frist 2: 20 dager. Frist 8: 20 dager.');
-    expect(krav.closest('li')?.textContent).toContain('Krav om fristforlengelse');
+    const krav = document.querySelector('[aria-current="true"]')!;
+    expect(krav.textContent).toContain('Krav om fristforlengelse');
+    expect(krav.textContent).not.toMatch(/Frist \d+: \d+ dager/);
     // Akseptfristen står ved svaret også når raden er lukket (system.md, «Kompakte rader»).
     expect(
       screen.getByText(/^Akseptfrist \d+\. \p{L}+ 2026/u).closest('li')?.textContent
     ).toContain('Svar på krav om fristforlengelse');
     cleanup();
     await vis(BF45.steg, (u) => u.spor.frist.varsler['33.4']!.dokument);
-    const varsel = screen.getByText(utenHardeMellomrom(FRISTEN.varselUtenDager)).closest('li')!;
-    expect(varsel.textContent).toContain('Varsel om fristforlengelse');
+    const varsel = document.querySelector('[aria-current="true"]')!;
+    expect(varsel.querySelector('h4')?.textContent).toContain('Varsel om fristforlengelse');
+    expect(varsel.textContent).not.toContain('Antall dager er ikke oppgitt');
     expect(varsel.textContent).toContain('Totalentreprenøren ble klar over forholdet');
-  });
-
-  it('dagene i et krav et senere krav i fristen følger opp, står dempet, som på siden for vederlaget (U-5 i BF-44, #2032)', async () => {
-    const nyttKrav = {
-      handling: 'krav',
-      spor: 'frist',
-      frister: [
-        { frist_id: 2, dager: 30 },
-        { frist_id: 1, dager: 20 },
-        { nummer: '8', navn: 'Overtakelse av utomhusarbeider', dager: 20 },
-      ],
-      navn: 'K-f2',
-    } as Handling;
-    // Dagene står i brevet som er åpent (#2560), så hvert krav åpnes for seg.
-    const dempet = async (krav: (u: Utledning) => string) => {
-      cleanup();
-      await vis([...BF45.steg.slice(0, 3), nyttKrav], krav);
-      return document
-        .querySelector('[aria-current="true"] .oeverst')
-        ?.classList.contains('eldre-krav');
-    };
-    expect(await dempet((u) => u.spor.frist.krav.at(-1)!.dokument)).toBe(false);
-    expect(await dempet((u) => u.spor.frist.krav[0]!.dokument)).toBe(true);
   });
 
   it('et registrert brev står med datoen det kom i saken, og sendedatoen i linja under (svar 1 A i #1999, OV-U85)', async () => {
