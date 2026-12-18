@@ -747,13 +747,11 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     «Begrunnelse», som kreves og vokser med teksten, og «Forkast utkast» nederst
     (`Forkastutkast`). Mangler begrunnelsen, står beskjeden rett under feltet, uten lista øverst,
     siden feltet er alene (PR 1650).
-  - Brevene TE bygger på, står til høyre (om lag 40 prosent) og begynner på samme høyde som
-    utkastet: «Tidligere brev om forholdet» som kompakt brevvalg med parten i en ring og ett brev
-    åpent om gangen (svaret fra start), med brevhodet og tittelen ett hakk ned. Et langt brev
-    ruller i rammen, og tidslinja står lagt sammen under. Over brevene står panelrammen med
-    stempelet, stegviseren og «Se brevet før sending» (`Panelramme`, #2946). Fordi panelet står
-    også når brevet står ved siden av, står stempelet i panelet og ikke ved tittelen på stor
-    skjerm.
+  - Brevene TE bygger på, står til høyre, i verktøylinja og arket fra sporsiden (`Brevpanel`),
+    som i «Lesing ved siden av». Byggherrens svar er åpent fra start, og «erstatter brev N» under
+    tittelen åpner kravet. Når brevet er lukket, står panelrammen med stempelet og stegviseren
+    (`Panelramme`, #2946) og tidslinja lagt sammen under. Mens brevet er åpent, står stegviseren
+    og stempelet over arket (oppdragsgiver 18.12 i #3066).
   - Brevkontrollen heter «Kontroller og send» og har bare mottakeren, siden avsenderen er TE selv.
   - Mønsteret er oversikt › arbeidsflate › bekreft, og hvert område har bare det som trengs for
     formålet sitt: å velge handling, å skrive og å kontrollere brevet før sending. Det som står
@@ -853,10 +851,13 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   knappen (oppdragsgiver 17.11, #2163). Merket «Utkast» i panelet til venstre, og i sporraden der panelet er felt inn,
   vises bare når et annet spor er valgt, så statusen aldri står to steder samtidig. I fanene står
   det usynlig i den valgte fanen, så bredden ikke endres (#2992).
-- **Lesing ved siden av** åpnes med brevnummeret i linja under tittelen, og «Lukk brevet» under
-  brevet lukker det (#3020). Rammen følger brevet og er høyst like høy som vinduet, så et
-  lengre brev ruller i den. Brevet står i det høyre arket i stedet for kortet. Kolonnene og
-  panelet til venstre står der de sto. På smal skjerm står brevet i skjemaet.
+- **Lesing ved siden av** åpnes med brevnummeret i linja under tittelen, eller med brevet i
+  raden i brevene med én dato. Brevet står i verktøylinja og arket fra sporsiden (`Brevpanel`):
+  brevnummeret, «Sendt …», pilene, PDF og fullskjerm. Pilene blar i brevene i tråden på siden for
+  sporet, og brevet lenken åpner, er med selv om det hører til et annet spor. Skjemaene har i
+  tillegg «Lukk brevet» ytterst i verktøylinja. Sporsiden har ikke knappen (oppdragsgiver 18.12 i
+  #3066). Mens brevet er åpent, står ikke panelet med punktene og tidslinja der, og stegviseren og
+  stempelet står over arket. Under 1181 px står brevet i skjemaet, med den samme verktøylinja.
 - **Handlingen står ved brevet den svarer på** på siden for forholdet, og på sidene for kravene
   når de bygges i oppsett B (U-16 i BF-44, #1898, #1906). Den står ved kravet når parten kan svare,
   og ved svaret når parten kan godta det eller sende en ny versjon. Hovedhandlingen er primærknappen,
