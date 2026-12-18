@@ -178,7 +178,7 @@ describe('TE varsler uten krav i vederlaget (BF-37)', () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();
     await fireEvent.click(
-      screen.getByRole('radio', { name: 'Registrer et varsel sendt på annen måte' })
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
     expect(screen.getByText(/Det lages ingen brevtekst/)).toBeTruthy();
     expect(knapp('Registrer varslene')).toBeTruthy();
@@ -289,7 +289,7 @@ describe('varslene med arbeidet etter brevet med tre varsler (kravene fra #2437 
 
   it('med ett varsel om justering av enhetsprisene uten kravpost er det forhåndsvalgt (U-7, D-5)', async () => {
     await aapneSom('te-har-varslet');
-    await kravpost(/^Enhetspriser/, /^Justerte enhetspriser/);
+    await kravpost(/^Enhetspriser/, 'Justerte');
     const valget = within(
       screen.getByRole('group', {
         name: 'Hvilket varsel om justering av enhetsprisene gjelder P1?',
@@ -362,7 +362,7 @@ describe('varselet sendt utenfor løsningen lagt til som korrespondanse (G-8 i B
     await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
       target: { value: 'Brevet om gravingen' },
     });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Et varsel' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
     await fireEvent.click(
       screen.getByRole('checkbox', { name: /^Varsel før regningsarbeidet settes i gang/ })
     );
@@ -425,15 +425,13 @@ describe('valgene i varselutkastet står (Codex-reviewet)', () => {
     await aapneSom('te-skal-varsle');
     await bareVarsle();
     await fireEvent.click(
-      screen.getByRole('radio', { name: 'Registrer et varsel sendt på annen måte' })
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
     await skriv('Datoen det ble sendt', '2026-09-30');
     await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
     await fireEvent.click(await screen.findByRole('button', { name: 'Fortsett utkastet' }));
     await screen.findByRole('heading', { name: 'Varslene i brevet' });
-    expect(
-      screen.getByRole('radio', { name: 'Registrer et varsel sendt på annen måte' })
-    ).toHaveProperty('checked', true);
+    expect(screen.getByRole('button', { name: 'Send varselet nå' })).toBeInTheDocument();
     expect(felt('Datoen det ble sendt').value).toBe('2026-09-30');
   });
 
@@ -454,7 +452,7 @@ describe('valgene i varselutkastet står (Codex-reviewet)', () => {
     await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
       target: { value: 'Kravet om graving' },
     });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Et krav' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Krav' }));
     await fireEvent.click(knapp('Gå videre'));
     expect(await screen.findByLabelText('Beskrivelse av posten')).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Varslene i brevet' })).toBeNull();
@@ -469,7 +467,7 @@ describe('datoen etter punkt 34.1.3 i et varsel som registreres (U-11 og D-1 i B
     await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
     await fireEvent.click(screen.getByRole('radio', { name: 'Per post' }));
     await skriv('Datoen det ble sendt', '2026-10-20');
-    await fireEvent.click(screen.getByRole('radio', { name: 'Et varsel' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
     await fireEvent.click(
       screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
     );

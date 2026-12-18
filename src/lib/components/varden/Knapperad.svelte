@@ -7,6 +7,7 @@
 -->
 <script lang="ts" generics="T extends string | boolean">
   import type { Snippet } from 'svelte';
+  import Hjemmel from './Hjemmel.svelte';
   import Knapp from './Knapp.svelte';
   import Valgfri from './Valgfri.svelte';
   import { fokuser } from './mangler';
@@ -22,6 +23,7 @@
     valgfri = false,
     inaktiv = false,
     hjelp,
+    hjemmel,
     children,
   }: {
     navn: string;
@@ -39,6 +41,8 @@
     valgfri?: boolean;
     inaktiv?: boolean;
     hjelp?: string;
+    /** Bestemmelsen dempet til høyre på linja med spørsmålet, uten «pkt.» (`Hjemmel`). */
+    hjemmel?: readonly string[];
     /** Det som hører til spørsmålet og står rett under raden, som kravet om spesifisert tilbud. */
     children?: Snippet;
   } = $props();
@@ -122,8 +126,11 @@
   aria-describedby={beskrivelse}
   bind:this={gruppe}
 >
+  <!-- prettier-ignore -->
   <legend
-    >{#if valgfri}<Valgfri>{spoersmaal}</Valgfri>{:else}{spoersmaal}{/if}</legend
+    >{#if valgfri}<Valgfri>{spoersmaal}</Valgfri>{:else if hjemmel}<span class="linje"
+        >{spoersmaal}<span class="visually-hidden">,</span>&#32;<Hjemmel numre={hjemmel} /></span
+      >{:else}{spoersmaal}{/if}</legend
   >
   {#if hjelp}<p class="hjelp" id={`${uid}-hjelp`}>{hjelp}</p>{/if}
   <div
@@ -185,6 +192,12 @@
     margin-bottom: var(--spacing-2);
     font-weight: 600;
     color: var(--ink);
+  }
+  .linje {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--spacing-3);
   }
   .hjelp {
     margin: 0 0 var(--spacing-3);

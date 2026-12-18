@@ -345,7 +345,7 @@ describe('varselet lagt til som korrespondanse (BF-48 variant C, BF-48C)', () =>
     await fireEvent.change(document.querySelector('input[type=file]')!, {
       target: { files: [fil] },
     });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Et varsel' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
     await fireEvent.click(
       screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
     );

@@ -1,11 +1,10 @@
 <!--
   To korte svar på et spørsmål med virkning, som knapperad (#3016, #3018). I et svar lagt til står
-  de som kort under hverandre med et tredje svar om at svaret ikke sier noe om spørsmålet
-  (`taus`, VS-U119), fordi det tredje svaret er langt.
+  et tredje svar, «Ikke omtalt», om at svaret ikke sier noe om spørsmålet (`taus`, VS-U119, #3082).
 -->
 <script lang="ts">
   import Knapperad from './Knapperad.svelte';
-  import Valg from './Valg.svelte';
+  import { LEGG_TIL } from './tekster';
 
   let {
     navn,
@@ -14,32 +13,27 @@
     verdi = $bindable(null),
     taus = $bindable(false),
     lagtTil,
-    tausTekst,
     feil = null,
     beskrevetAv,
-    lett = false,
   }: {
     navn: string;
     spoersmaal: string;
-    valg: { verdi: boolean; tekst: string }[];
+    valg: { verdi: boolean; tekst: string; merke?: string; lest?: string }[];
     verdi: boolean | null;
     /** Svaret lagt til sier ikke noe om spørsmålet. */
     taus?: boolean;
     lagtTil: boolean;
-    tausTekst: string;
     feil?: string | null;
     beskrevetAv?: string;
-    /** Kortene uten ramme, i et åpent element (`Valg`). */
-    lett?: boolean;
   } = $props();
 </script>
 
 {#if lagtTil}
-  <Valg
+  <Knapperad
     {navn}
     {spoersmaal}
     {beskrevetAv}
-    valg={[...valg, { verdi: 'taus' as const, tekst: tausTekst }]}
+    valg={[...valg, { verdi: 'taus' as const, tekst: LEGG_TIL.ikkeOmtalt }]}
     bind:verdi={
       () => (taus ? 'taus' : verdi),
       (x) => {
@@ -48,8 +42,6 @@
       }
     }
     {feil}
-    stablet
-    {lett}
   />
 {:else}
   <Knapperad {navn} {spoersmaal} {beskrevetAv} {valg} bind:verdi {feil} />

@@ -108,7 +108,12 @@ async function skjemaet(journal: Journalrad[], part: Part, spor: Spor) {
   return { tilServeren, neste, lagtTil };
 }
 
-const radio = (navn: string) => fireEvent.click(screen.getByRole('radio', { name: navn }));
+const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
+/** Dokumentasjonen har forklaringen i navnet (#3082). */
+const dokumentasjonen = new RegExp(`^${LEGG_TIL.merke.dokumentasjon}`);
+/** Teksten i valget, uten forklaringen. */
+const valgteksten = (r: Element) =>
+  r.parentElement!.querySelector('span:not(.tekster):not(.forklaring)')!.textContent!.trim();
 const skriv = (felt: HTMLElement, verdi: string) =>
   fireEvent.input(felt, { target: { value: verdi } });
 
@@ -145,19 +150,19 @@ afterEach(cleanup);
 describe('korrespondanse lagt til i saken (OV-U79, OV-U80)', () => {
   it('totalentreprenøren kan legge til dokumentasjon, et varsel, et krav og en aksept i vederlaget, men ikke et svar (OV-U80, G-8 i BF-37)', async () => {
     await skjemaet(medDelvisSvar, 'TE', 'vederlag');
-    const tekster = [...valgene()].map((r) => r.parentElement!.textContent!.trim());
+    const tekster = [...valgene()].map(valgteksten);
     expect(tekster).toEqual([
-      LEGG_TIL.kategorier.dokumentasjon,
-      LEGG_TIL.kategorier.varsel,
-      LEGG_TIL.kategorier.krav,
-      LEGG_TIL.kategorier.aksept,
+      LEGG_TIL.merke.dokumentasjon,
+      LEGG_TIL.merke.varsel,
+      LEGG_TIL.merke.krav,
+      LEGG_TIL.merke.aksept,
     ]);
   });
 
   it('byggherren kan legge til dokumentasjon og et svar på forholdet, men ikke et krav eller en aksept (OV-U80)', async () => {
     await skjemaet(medGrunnlag, 'BH', 'forhold');
-    const tekster = [...valgene()].map((r) => r.parentElement!.textContent!.trim());
-    expect(tekster).toEqual([LEGG_TIL.kategorier.dokumentasjon, LEGG_TIL.kategorier.svar]);
+    const tekster = [...valgene()].map(valgteksten);
+    expect(tekster).toEqual([LEGG_TIL.merke.dokumentasjon, LEGG_TIL.merke.svar]);
   });
 
   it('uten kategorien legges ingenting til, og det som mangler står øverst', async () => {
@@ -189,7 +194,7 @@ describe('korrespondanse lagt til i saken (OV-U79, OV-U80)', () => {
   it('dokumentasjonen sendes som et registrert brev ved sporet, med typen, sendemåten, datoen, beskrivelsen og dokumentet (OV-U4, OV-U79)', async () => {
     const { tilServeren, lagtTil } = await skjemaet(medVederlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
-    await radio(LEGG_TIL.kategorier.dokumentasjon);
+    await radio(dokumentasjonen);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([
       { type: 'registrert_brev', spor: ['vederlag'], ...KORRESPONDANSEN },
@@ -200,16 +205,16 @@ describe('korrespondanse lagt til i saken (OV-U79, OV-U80)', () => {
   it('velger totalentreprenøren kravet, sier skjemaet at et brev som både varsler og krever, legges til som krav (VS-U74)', async () => {
     await skjemaet(medGrunnlag, 'TE', 'frist');
     expect(screen.queryByText(LEGG_TIL.kravetErVarselet)).toBeNull();
-    await radio(LEGG_TIL.kategorier.krav);
+    await radio(LEGG_TIL.merke.krav);
     expect(screen.getByText(LEGG_TIL.kravetErVarselet)).toBeInTheDocument();
-    await radio(LEGG_TIL.kategorier.dokumentasjon);
+    await radio(dokumentasjonen);
     expect(screen.queryByText(LEGG_TIL.kravetErVarselet)).toBeNull();
   });
 
   it('kravet går videre til kravskjemaet i stedet for å legges til her (OV-U80)', async () => {
     const { tilServeren, neste } = await skjemaet(medVederlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
-    await radio(LEGG_TIL.kategorier.krav);
+    await radio(LEGG_TIL.merke.krav);
     expect(screen.getByText(LEGG_TIL.neste.krav)).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.gaaVidere }));
     expect(neste).toEqual(['krav']);
@@ -219,7 +224,7 @@ describe('korrespondanse lagt til i saken (OV-U79, OV-U80)', () => {
   it('aksepten sendt samme dag som svaret legges til og gjelder svaret, og skjemaet sier at rekkefølgen ikke er kjent (OV-U98, OV-U104)', async () => {
     const { tilServeren, lagtTil } = await skjemaet(medDelvisSvar, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
-    await radio(LEGG_TIL.kategorier.aksept);
+    await radio(LEGG_TIL.merke.aksept);
     const svaret = screen.getAllByRole('radio').at(-1)!;
     await fireEvent.click(svaret);
     // Kjernen sammenlikner aksepten med svaret og kravet det svarte på, begge sendt 16. oktober.
@@ -233,9 +238,9 @@ describe('korrespondanse lagt til i saken (OV-U79, OV-U80)', () => {
   it('en aksept sendt før byggherren svarte, tilbys ikke, og kontrollsaken samme dag som svaret tilbys (D-9 og U-4 i BF-49)', async () => {
     await skjemaet(medDelvisSvar, 'TE', 'vederlag');
     await fyllUt('2026-10-15');
-    expect(screen.queryByRole('radio', { name: LEGG_TIL.kategorier.aksept })).toBeNull();
+    expect(screen.queryByRole('radio', { name: LEGG_TIL.merke.aksept })).toBeNull();
     await skriv(screen.getByLabelText('Datoen det ble sendt'), '2026-10-16');
-    expect(screen.getByRole('radio', { name: LEGG_TIL.kategorier.aksept })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: LEGG_TIL.merke.aksept })).toBeInTheDocument();
   });
 });
 
@@ -539,7 +544,7 @@ describe('svaret lagt til i saken (code-review i #807)', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: 'Legg til et svar du har gitt før' })
     );
-    expect(screen.getByRole('radio', { name: LEGG_TIL.kategorier.svar })).toBeChecked();
+    expect(screen.getByRole('radio', { name: LEGG_TIL.merke.svar })).toBeChecked();
     await fyllUt(
       new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' }).format(new Date()),
       null
@@ -793,7 +798,7 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
   it('uten avsenderen legges ingenting til, og feilmeldingen står i lista (U-2)', async () => {
     const { tilServeren } = await skjemaet(medVederlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16', null);
-    await radio(LEGG_TIL.kategorier.dokumentasjon);
+    await radio(dokumentasjonen);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([]);
     expect(screen.getByText(LEGG_TIL.avsenderMangler, { selector: 'a' })).toBeInTheDocument();
@@ -802,10 +807,10 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
   it('korrespondanse fra motparten er bare dokumentasjon, med hjelpeteksten, og sendes med avsenderen (D-1, U-3)', async () => {
     const { tilServeren } = await skjemaet(medDelvisSvar, 'TE', 'vederlag');
     await fyllUt('2026-10-16', 'Byggherren');
-    const tekster = [...valgene()].map((r) => r.parentElement!.textContent!.trim());
-    expect(tekster).toEqual([LEGG_TIL.kategorier.dokumentasjon]);
+    const tekster = [...valgene()].map(valgteksten);
+    expect(tekster).toEqual([LEGG_TIL.merke.dokumentasjon]);
     expect(screen.getByText(LEGG_TIL.motparten)).toBeInTheDocument();
-    await radio(LEGG_TIL.kategorier.dokumentasjon);
+    await radio(dokumentasjonen);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([
       { type: 'registrert_brev', spor: ['vederlag'], ...KORRESPONDANSEN, avsender: 'BH' },
@@ -815,7 +820,7 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
   it('kontrollsak: korrespondanse fra parten selv har ikke avsenderen i kommandoen (AK 4 i avsenderen.test.ts)', async () => {
     const { tilServeren } = await skjemaet(medVederlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
-    await radio(LEGG_TIL.kategorier.dokumentasjon);
+    await radio(dokumentasjonen);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren[0]).not.toHaveProperty('avsender');
   });
@@ -823,7 +828,7 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
   it('varselet om vederlagsjustering og om fristforlengelse legges til i én kommando for samme brev (#2455, VS-U87, U-5)', async () => {
     const { tilServeren, lagtTil } = await skjemaet(medGrunnlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
-    await radio(LEGG_TIL.kategorier.varsel);
+    await radio(LEGG_TIL.merke.varsel);
     expect(screen.getByText(LEGG_TIL.varsleneHjelp)).toBeInTheDocument();
     await fireEvent.click(screen.getByRole('checkbox', { name: /^Varsel om fristforlengelse/ }));
     await fireEvent.click(screen.getByRole('checkbox', { name: /^Varsel om vederlagsjustering/ }));
@@ -841,7 +846,7 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
   it('datoen etter punkt 34.1.3 etter datoen korrespondansen ble sendt, stoppes ved feltet med en melding om det, og kontrollsaken samme dag legges til (U-6 i BF-48, VS-U83)', async () => {
     const { tilServeren } = await skjemaet(medGrunnlag, 'TE', 'vederlag');
     await fyllUt('2026-10-16');
-    await radio(LEGG_TIL.kategorier.varsel);
+    await radio(LEGG_TIL.merke.varsel);
     await fireEvent.click(
       screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
@@ -868,7 +873,7 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
   it('uten et valgt varsel legges ingenting til (U-5)', async () => {
     const { tilServeren } = await skjemaet(medGrunnlag, 'TE', 'frist');
     await fyllUt('2026-10-16');
-    await radio(LEGG_TIL.kategorier.varsel);
+    await radio(LEGG_TIL.merke.varsel);
     await fireEvent.click(screen.getByRole('button', { name: LEGG_TIL.leggTil }));
     expect(tilServeren).toEqual([]);
     expect(screen.getByText(LEGG_TIL.varsleneMangler, { selector: 'a' })).toBeInTheDocument();

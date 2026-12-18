@@ -314,19 +314,6 @@
 {/snippet}
 
 {#snippet maaten()}
-  {#if kanSende && kanRegistrere}
-    <Valg
-      navn={id('maate')}
-      spoersmaal={VEDERLAGSVARSEL.hvordan}
-      valg={[
-        { verdi: 'send' as const, tekst: VEDERLAGSVARSEL.maate.send },
-        { verdi: 'registrer' as const, tekst: VEDERLAGSVARSEL.maate.registrer },
-      ]}
-      bind:verdi={() => (registreres ? 'registrer' : 'send'), velgMaate}
-      lett
-      stablet
-    />
-  {/if}
   {#if valg.utenfor}
     <div class="innrykk">
       <Korrespondansen
@@ -336,6 +323,15 @@
         {grense}
         kapittelB
       />
+    </div>
+  {/if}
+  <!-- #3082: sendingen er normalsvaret, og et varsel sendt før er unntaket (system.md,
+       «Normalsvaret er en setning, unntaket en lenke»). -->
+  {#if kanSende && kanRegistrere}
+    <div>
+      <Knapp variant="lenke" iFlukt onclick={() => velgMaate(registreres ? 'send' : 'registrer')}
+        >{registreres ? VEDERLAGSVARSEL.maate.send : VEDERLAGSVARSEL.maate.registrer}</Knapp
+      >
     </div>
   {/if}
 {/snippet}

@@ -294,7 +294,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await fireEvent.click(knapp('Legg til kravpost'));
     await skriv('Beskrivelse av posten', 'Tetting av gjennomføringer');
     await fireEvent.click(screen.getByRole('radio', { name: /^Enhetspriser/ }));
-    await fireEvent.click(screen.getByRole('radio', { name: /^Justerte enhetspriser/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Justerte' }));
     await fireEvent.click(knapp('Ferdig'));
     await fireEvent.click(knapp('Endre varselet for P2'));
     await fireEvent.click(

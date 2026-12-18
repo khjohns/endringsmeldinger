@@ -128,13 +128,8 @@ export const LEGG_TIL = haerdet({
   gjelder: 'Gjelder',
   gjelderHjelp: 'Velger du ingen, står det ved saken.',
   kategorien: 'Hva er det etter kontrakten?',
-  kategorier: {
-    dokumentasjon: 'Dokumentasjon, for eksempel en avklaring',
-    varsel: 'Et varsel',
-    krav: 'Et krav',
-    svar: 'Et svar',
-    aksept: 'En aksept av byggherrens svar',
-  } satisfies Record<Korrespondansekategori, string>,
+  // #3082: svarene er kategorien i tråden (`merke`), og dokumentasjonen har en forklaring.
+  dokumentasjonForklaring: 'For eksempel en avklaring',
   kategorienMangler: 'Velg hva det er etter kontrakten.',
   // OV-U80: løsningen utleder ikke noe av dokumentasjonen.
   // OV-U80: skjemaet åpnes i samme forløp og viser til korrespondansen.
@@ -206,6 +201,8 @@ export const LEGG_TIL = haerdet({
   /** U-7 i BF-49: svaret lagt til der byggherrens innsigelse mot varselet står. */
   somI: (b: Brevref) => `Som i ${brevref(b)}`,
   tausOmVarselet: 'Svaret sier ikke noe om varselet',
+  /** #3082: det tredje svaret i knapperaden i et svar lagt til (`Kortsvar`). */
+  ikkeOmtalt: 'Ikke omtalt',
   /** VS-U119: svaret lagt til sier ikke noe om spesifiseringen eller svaret på forespørselen. */
   tausOmSpesifiseringen: 'Svaret sier ikke noe om spesifiseringen',
   tausOmForesporselen: 'Svaret sier ikke noe om forespørselen',

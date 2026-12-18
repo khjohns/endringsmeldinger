@@ -144,7 +144,7 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     await vis('sporene-er-tomme', 'TE', 'frist');
     await fireEvent.click(screen.getByRole('button', { name: 'Send varsel om fristforlengelse' }));
     await fireEvent.click(
-      await screen.findByRole('radio', { name: 'Legg til et varsel du har sendt før' })
+      await screen.findByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
     expect(screen.getByLabelText('Datoen det ble sendt')).toBeTruthy();
     await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));

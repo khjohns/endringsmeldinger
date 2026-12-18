@@ -33,6 +33,7 @@
   import Datorader, { type Datorad } from './Datorader.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
   import {
@@ -882,13 +883,12 @@
           foresporselsbrev.sendt ? foresporselsbrev.registrert : null
         )}
       </p>
-      <Valg
+      <Knapperad
         navn={id('bokstav')}
-        spoersmaal={FRISTKRAV.hvordanSvarer}
+        spoersmaal={FRISTKRAV.kanBeregne}
+        hjemmel={['33.6.2 annet ledd']}
         valg={FRISTKRAV.bokstavValg}
         bind:verdi={() => v.bokstav, (x) => (v.bokstav = x ?? 'a')}
-        lett
-        stablet
       />
     </Spoersmaal>
   {/if}
@@ -943,23 +943,19 @@
       {#if varsel || varselbrev}{@render datoene()}{/if}
       {#if varsel}
         {#if !registreres}<p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>{/if}
-        {#if kanSende && kanRegistrere}
-          <Valg
-            navn={id('maate')}
-            spoersmaal={FRISTKRAV.hvordanVarsler}
-            valg={[
-              { verdi: 'send', tekst: FRISTKRAV.varselmaate.send },
-              { verdi: 'registrer', tekst: FRISTKRAV.varselmaate.registrer },
-            ]}
-            bind:verdi={
-              () => (v.utenfor ? 'registrer' : 'send'),
-              (x) => (v.utenfor = x === 'registrer' ? (v.utenfor ?? tomKorrespondanse()) : null)
-            }
-            lett
-            stablet
-          />
-        {/if}
         {#if utenfor}{@render varselUtenfor()}{/if}
+        <!-- #3082: sendingen er normalsvaret, og et varsel sendt før er unntaket (system.md,
+             «Normalsvaret er en setning, unntaket en lenke»). -->
+        {#if kanSende && kanRegistrere}
+          <div>
+            <Knapp
+              variant="lenke"
+              iFlukt
+              onclick={() => (v.utenfor = v.utenfor ? null : tomKorrespondanse())}
+              >{utenfor ? FRISTKRAV.varselmaate.send : FRISTKRAV.varselmaate.registrer}</Knapp
+            >
+          </div>
+        {/if}
       {:else if varselbrev}
         {#if kanRette && varselId}
           <Knapp variant="lenke" iFlukt onclick={() => onrett?.(varselId)}

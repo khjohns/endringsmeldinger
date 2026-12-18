@@ -529,7 +529,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(within(varselet).getByText('Kravet tapes hvis varselet kommer for sent.')).toBeVisible();
     expect(varselet).not.toHaveTextContent(/punkt\s33\.6\.1|angi og begrunne/);
     await fireEvent.click(
-      screen.getByRole('radio', { name: 'Legg til et varsel du har sendt før' })
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
     expect(within(varselet).queryByText('Kravet tapes hvis varselet kommer for sent.')).toBeNull();
   });
@@ -538,7 +538,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
     expect(screen.getByText('Utkast · ikke sendt')).toBeInTheDocument();
     await fireEvent.click(
-      screen.getByRole('radio', { name: 'Legg til et varsel du har sendt før' })
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
     expect(screen.getAllByText('Utkast · ikke lagt til')).toHaveLength(1);
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
@@ -547,7 +547,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
   it('et varsel sendt utenfor løsningen registreres med typen, sendemåten, datoen, dokumentet og beskrivelsen, uten brevkontroll (U-13, VS-U16, LV-U45, OV-U79)', async () => {
     const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'varsel');
     await fireEvent.click(
-      screen.getByRole('radio', { name: 'Legg til et varsel du har sendt før' })
+      screen.getByRole('button', { name: 'Legg til et varsel du har sendt før' })
     );
     const registrer = () =>
       fireEvent.click(screen.getByRole('button', { name: 'Registrer varselet' }));
@@ -791,7 +791,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(hode).not.toHaveTextContent('Dette er det første kravet');
     await fireEvent.click(
       screen.getByRole('radio', {
-        name: 'Begrunne hvorfor du ennå ikke kan beregne dagene (bokstav b)',
+        name: 'Nei, ikke ennå',
       })
     );
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();

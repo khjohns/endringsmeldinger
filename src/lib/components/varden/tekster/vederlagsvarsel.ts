@@ -52,12 +52,9 @@ export const VEDERLAGSVARSEL = haerdet({
   gitt: (navn: string, b: Brevref | null, arbeid: string | undefined) =>
     `${navn} er gitt${b ? ` i ${brevref(b)}` : ''}${arbeid ? `: ${arbeid}` : ''}.`,
   ingenFlere: 'Saken kan ikke ha flere varsler etter disse bestemmelsene nå.',
-  // U-5: hvordan varselet gis.
-  hvordan: FRISTKRAV.hvordanVarsler,
-  maate: {
-    send: 'Send brevet nå',
-    registrer: 'Registrer et varsel sendt på annen måte',
-  },
+  // U-5: hvordan varselet gis. Lenkene har samme ordlyd som i fristkravet (#3082).
+  hvordan: 'Hvordan varsler du?',
+  maate: FRISTKRAV.varselmaate,
   ingenBrevtekst:
     'Det lages ingen brevtekst for et registrert dokument. Dokumentet er det du meddelte.',
   // Panelet (U-9).
