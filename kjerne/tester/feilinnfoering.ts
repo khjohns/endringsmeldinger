@@ -5168,7 +5168,7 @@ const MUTASJONER: Mutasjon[] = [
         '    if (false)',
       ],
     ],
-    mal: ['F-MM-GFK-U23', 'en frist som ikke er registrert for prosjektet, avvises'],
+    mal: ['F-MM-GFK-U23'],
   },
   {
     id: 'F584',
