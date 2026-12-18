@@ -135,8 +135,8 @@ jobs:
 
       - run: npm ci
 
-      # #2969: `typescript` er TypeScript 6 for typescript-eslint. Typesjekken og vaktene bruker
-      # TypeScript 7.1 fra `@typescript/native`, og `npx tsc` må lenke til den.
+      # #2969: `typescript` er `@typescript/typescript6` for typescript-eslint, med kommandoen
+      # `tsc6`. Typesjekken og vaktene bruker TypeScript 7.1 fra `@typescript/native`.
       - name: Versjonen av tsc
         run: |
           npx tsc -v

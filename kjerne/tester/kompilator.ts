@@ -56,6 +56,15 @@ export const erEgenskapssignatur = (n: Node): n is PropertySignatureDeclaration 
  * `readImportFiles` og `detectJavaScriptImports`.
  */
 export function importstier(kilde: string): string[] {
+  let stier = importene.get(kilde);
+  if (!stier) importene.set(kilde, (stier = lesImportstier(kilde)));
+  return [...stier];
+}
+
+/** Importstiene per kildetekst. Vaktene leser samme fil mange ganger (#2969). */
+const importene = new Map<string, string[]>();
+
+function lesImportstier(kilde: string): string[] {
   const fil = kompilator().createSourceFile(`${ROT}/importstier.ts`, kilde);
   const stier: string[] = [];
   const besoek = (n: Node): void => {
