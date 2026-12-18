@@ -89,12 +89,9 @@
 </script>
 
 <div class="varden termino" class:innfelt={panelInne} class:toArk>
-  <!-- Streken løper over panelet og topplinja, også der panelet er felt inn (system.md, «Skallet»). -->
-  <div class="toppstrek" aria-hidden="true"></div>
-
   <!-- Topplinja og arbeidet deler kanten (system.md, «Én venstreakse i arbeidet»). -->
   <header class="topp">
-    <Topplinje {bruker} {prosjekt} toppkant={false} />
+    <Topplinje {bruker} {prosjekt} />
     {#if panelInne && (sakstittel || saksliste || catenda || sporrad)}
       <div class="saksrader">
         {#if sakstittel || saksliste || catenda}
@@ -158,9 +155,8 @@
   .varden {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
     grid-template-areas:
-      'strek strek'
       'panel topp'
       'panel flate';
     min-height: 100dvh;
@@ -171,14 +167,6 @@
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
   }
-  .toppstrek {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    grid-area: strek;
-    height: 3px;
-    background: var(--brand);
-  }
   .panelkolonne {
     grid-area: panel;
     background: var(--sidebar-bg);
@@ -187,10 +175,10 @@
   }
   .panel {
     position: sticky;
-    top: 3px;
+    top: 0;
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 3px);
+    height: 100dvh;
     overflow-y: auto;
   }
   .innhold {
@@ -365,7 +353,6 @@
   .varden.innfelt {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      'strek'
       'topp'
       'flate';
   }
@@ -457,9 +444,8 @@
   @media (max-width: 860px) {
     .varden {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto auto 1fr;
+      grid-template-rows: auto auto 1fr;
       grid-template-areas:
-        'strek'
         'topp'
         'panel'
         'flate';

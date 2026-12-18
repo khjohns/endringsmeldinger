@@ -26,7 +26,7 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 **Varden er visningen** (#1338, runde 6).
 
 **Skoggrønt** erstatter Lyng (#2575) i Varden og på demoruta. Se
-[formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Oslo Sans.
+[formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Geist (oppdragsgiver 18.12).
 Fargene følger profilen til Termino (#3048, `docs/design/termino/profil/`). De står på `:root`
 og `:root.dark`, så de gjelder også det som står utenfor en side, som utloggingen nederst.
 Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
@@ -47,15 +47,16 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
 - **Merket er Termino** (#3048). Navnet står i [språkfila](../docs/sprak.md#hva-løsningen-kalles),
   og [designpakken](../docs/design/termino/README.md) med profilguiden er referansen.
   - **Kombinasjonsmerket** er `varden/Terminomerke.svelte`: symbolet og navnet som bokstavkonturer
-    fra `logo/topplinje.svg` i pakken, og `Terminomerke.test.ts` feiler når de skilles. Flisen har
-    pakkens faste farger, og navnet følger `--brand`, som gir pakkens lyse og mørke variant. Merket
+    fra `logo/topplinje.svg` i pakken, og `Terminomerke.test.ts` feiler når de skilles. Flisen
+    følger `--symbol` og navnet `--ink`, som gir pakkens lyse og mørke variant. Stolpen er den
+    eneste fargen i merket (oppdragsgiver 18.12). Merket
     er 26 px høyt og 24 px under 601 px, og bredden følger høyden. Det står først i topplinja og
     øverst på «Om Termino», som én lenke til forsiden med det tilgjengelige navnet «Termino»
     (`role="img"`). Det har minst en halv flishøyde fri rundt seg (profilguiden).
   - **Innloggingen** har illustrasjonen fra pakken (#2965, #3048). Fra 721 px er kortet delt i to
     like kolonner, med kombinasjonsmerket på 32 px over «Logg inn» og illustrasjonen til høyre.
     Under 721 px er kortet stablet med illustrasjonen først, og merket på 28 px og undertittelen
-    står på himmelen i den mørkegrønne fargen fra pakken i begge temaene (oppdragsgiver 17.12).
+    står på himmelen i den lyse variantens farge i begge temaene (oppdragsgiver 17.12).
     I mørkt tema går illustrasjonen over i `--surface`. Illustrasjonen beskjæres ikke, så hele
     motivet synes, og blir skjemaet høyere, fyller himmelfargen fra bildet flaten over. Den er
     dekorativ og har tom alt-tekst.
@@ -68,8 +69,8 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   - **Topplinja er lik på alle sidene med innlogging** (`toppen/Topplinje.svelte`): prosjektvelgeren,
     sakslisten, saken, «Ny sak» og skjemaene. Den har kombinasjonsmerket, en loddrett skillelinje og
     prosjektnavnet med `ArrowLeftRight` som går til prosjektvelgeren, og brukermenyen til høyre
-    (#2966, #2967 valg 2, #2987, #2992). Den er 60 px høy, med en grønn kant på 3 px over og en
-    nedre kant på 1 px. I saken løper den grønne kanten også over panelet. Prosjektvelgeren
+    (#2966, #2967 valg 2, #2987, #2992). Den er 60 px høy, med en nedre kant på 1 px og ingen kant over
+    (oppdragsgiver 18.12). Prosjektvelgeren
     har ikke prosjektnavn. Har brukeren ett prosjekt, står navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
   - **Lenken «Saker»** med `ArrowLeft` står foran sakstittelen i saken og i «Ny sak», og går
@@ -120,7 +121,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   lenker til feltet sitt, og skjermleseren får lista med spørsmålet også når den er lukket.
   Lagene skal komme fra kjernen (#1400).
 - **Demomerket** «Termino · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
-- **Skriften er Oslo Sans** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
+- **Skriften er Geist** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
   (oppdragsgiver 13.12, #2913). Vakten i `designsystem.test.ts` leser skalaen fra setningen og
   feiler for en størrelse utenfor den i `varden/`.
   Fra 1181 px har sporsiden 27 px overskrift med balansert linjedeling og høyst 535 px
@@ -131,8 +132,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   #2705). Vekt og farge gjør resten av
   hierarkiet (#198). Brevene har egne skrifter, under «Typografi».
 - **Skallet** har et lyst panel til venstre (`--sidebar-bg`, 280 px) over hele høyden, med en
-  kantlinje mot arbeidsflaten. En strek på 3 px i `--brand` løper ubrutt øverst over panelet og
-  topplinja, også der panelet er felt inn. En strek i primærfargen viser aktivt spor
+  kantlinje mot arbeidsflaten. En strek i primærfargen viser aktivt spor
   (oppdragsgiver 02.12: «Lyst panel er fint!», #2575, i stedet for det mørke panelet). Panelet er
   et saksomslag: saken øverst, sporene rett under, og partene og avsenderen samlet nederst
   (panel B i `vederlagsoversikt.html`, oppdragsgiver 13.11: «Ja, panel B», [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-6861711203);
@@ -218,7 +218,7 @@ Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
   arkbredden i skjemaet. Skriften i selve brevet følger fortsatt avsenderen.
 
 Verdiene står på `:root` og `:root.dark` i `termino.css`. Klassen `.termino` står på
-rotcontaineren i hver side og gir den Oslo Sans.
+rotcontaineren i hver side og gir den Geist med like brede sifre.
 [`fargetokens.test.ts`](../src/lib/fargetokens.test.ts) prøver dem, også utkastfargen og
 feltkanten fra #1258.
 
@@ -238,18 +238,20 @@ feltkanten fra #1258.
 
 ## Typografi
 
-Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevskrifter.
+Brevskriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevskrifter, og
+Geist i grensesnittet 18.12, etter en sammenligning med Oslo Sans, Figtree og Inter i løsningen.
 
-- `--font-sans` (Oslo Sans) for Oslo kommunes grensesnitt, 14 px med linjehøyde 1,5
-  som grunnlag. Inter er reserveskrift. Overskriftene på 20 og
+- `--font-sans` (Geist) for grensesnittet, 14 px med linjehøyde 1,5
+  som grunnlag. Inter er reserveskrift. Grensesnittet har da en annen skrift enn begge partenes
+  brev. Fila er sjekket inn med lisensen i `src/lib/skrift/`. Overskriftene på 20 og
   24 px har i tillegg `--sperring-20` og `--sperring-24`, og vekten 600.
-- **Tall i Oslo Sans med `tabular-nums`**: beløp, dager, datoer og ID-er i grensesnittet står
+- **Tall i Geist med `tabular-nums`**, som `.termino` setter: beløp, dager, datoer og ID-er i grensesnittet står
   under hverandre og flytter seg ikke. I brevet står de i brevskriften, også med
   `tabular-nums`. Varden bruker ikke en egen tallskrift.
 - **Brevskriften følger avsenderen.**
   Hele brevet står i avsenderens skrift: avsender, mottaker, referanser, tittel og tekst, med
   samme oppsett og vekter for begge parter. Stempelet «Sendt …» og linja under brevet er appens,
-  står i Oslo Sans og står utenfor arket ([LV-U26](../docs/plans/vedtak.md#lv-u26),
+  står i skriften til grensesnittet og står utenfor arket ([LV-U26](../docs/plans/vedtak.md#lv-u26),
   [LV-U59](../docs/plans/vedtak.md#lv-u59), [LV-U101](../docs/plans/vedtak.md#lv-u101) og
   [LV-U102](../docs/plans/vedtak.md#lv-u102)).
   - Byggherrens brev står i Oslo Sans (`--font-brev-bh`) i 11 pt. Det er
@@ -266,7 +268,7 @@ Skriftene ble valgt 07.11 (oppdragsgiver), etter en sammenligning av fire brevsk
     ([LV-U26](../docs/plans/vedtak.md#lv-u26)).
   - Tittelen i brevet er 20 px for begge parter. Den dempede tittelen, når brevet leses ved
     siden av et utkast, har brødtekstens størrelse og vekt 600 (#1659).
-  - Utdrag i brevtråden står i Oslo Sans 14 px. Andre sitater fra et brev står i
+  - Utdrag i brevtråden står i skriften til grensesnittet, 14 px. Andre sitater fra et brev står i
     avsenderens brevskrift og størrelse (#1659).
   - Begge brevskriftene har linjehøyde 1,6.
   - Brevskriftene står utenfor skalaen for grensesnittet: 11 pt hos byggherren og 11,5 pt hos

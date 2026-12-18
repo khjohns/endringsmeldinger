@@ -18,7 +18,6 @@
   let {
     bruker = null,
     prosjekt = null,
-    toppkant = true,
   }: {
     bruker?: { name?: string; email?: string } | null;
     /**
@@ -26,8 +25,6 @@
      * ett prosjekt, står navnet uten pil (#2987 valg 2).
      */
     prosjekt?: { navn: string; href?: string | null } | null;
-    /** Den grønne kanten øverst. Skallet i saken har sin egen, over panelet og topplinja. */
-    toppkant?: boolean;
   } = $props();
 
   $effect(() => {
@@ -77,7 +74,6 @@
 
 <svelte:document onclick={klikkUtenfor} onkeydown={escapeTast} />
 
-{#if toppkant}<div class="toppkant" aria-hidden="true"></div>{/if}
 <nav aria-label={TOPPLINJA.merkenavn} onfocusout={fokusUt}>
   <div class="rad">
     <a class="merkenavn" href={resolve('/')}><Terminomerke /></a>
@@ -122,10 +118,6 @@
 </nav>
 
 <style>
-  .toppkant {
-    height: 3px;
-    background: var(--brand);
-  }
   nav {
     position: relative;
     z-index: 2;
@@ -150,7 +142,7 @@
     align-items: center;
     min-height: 44px;
     margin-right: auto;
-    color: var(--brand);
+    color: var(--ink);
   }
   /* Prosjektet står etter en loddrett skillelinje, ikke «/» (#2967 valg 2). */
   .merkenavn:has(+ .prosjekt) {

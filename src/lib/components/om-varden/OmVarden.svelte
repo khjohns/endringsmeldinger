@@ -108,7 +108,7 @@
     padding: 0 var(--spacing-6);
   }
   .merkenavn {
-    color: var(--brand);
+    color: var(--ink);
   }
   .innlogging {
     font-size: 14px;
