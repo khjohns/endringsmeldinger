@@ -166,7 +166,7 @@ export function brudd(verdier: Record<Modus, Record<string, string>>): string[] 
       for (const fg of BLEKK) prov(modus, fg, bg, 4.5);
       prov(modus, '--control-focus', bg, 3);
     }
-    // Gult er kjennetegn på dyp grønn, ikke tekst på lys flate (profilguiden, «Gult som kjennetegn»).
+    // Gult er kjennetegn på flisen, ikke tekst på lys flate (profilguiden, «Gult som kjennetegn»).
     prov(modus, '--gul', '--symbol', 3);
   }
   return funn;

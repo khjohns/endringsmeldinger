@@ -105,4 +105,10 @@
     color: var(--ink-3);
     font-size: 14px;
   }
+  @media (min-width: 1181px) {
+    :global(.sporlesing) h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+  }
 </style>

@@ -1,7 +1,7 @@
 <!--
   Kombinasjonsmerket i Termino (#3048, «Merket er Termino» i `.interface-design/system.md`).
-  Navnet følger --brand, så det har fargen fra pakken i både lyst og mørkt tema. Høyden settes av
-  kalleren, og bredden følger høyden.
+  Navnet følger fargen til kalleren og flisen `--symbol`, så merket har fargene fra pakken i begge
+  temaene. Høyden settes av kalleren, og bredden følger høyden.
 -->
 <script lang="ts">
   import { TERMINOMERKE } from './terminomerke';
@@ -31,5 +31,8 @@
     flex: none;
     width: auto;
     height: var(--terminomerke-hoyde, 26px);
+  }
+  rect {
+    fill: var(--symbol);
   }
 </style>

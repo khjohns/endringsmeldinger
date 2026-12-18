@@ -151,7 +151,8 @@
   .hode {
     display: none;
     padding: var(--spacing-6) var(--spacing-6) 0;
-    color: #174d44;
+    color: #162925;
+    --symbol: #162925;
     --terminomerke-hoyde: 28px;
   }
   .hode p {
@@ -166,7 +167,7 @@
   }
   .merke {
     margin-bottom: var(--spacing-10);
-    color: var(--brand);
+    color: var(--ink);
     --terminomerke-hoyde: 32px;
   }
   section {

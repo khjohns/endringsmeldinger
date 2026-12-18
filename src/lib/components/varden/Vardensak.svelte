@@ -2153,7 +2153,7 @@
 <style>
   h1 {
     font-size: 24px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
     letter-spacing: var(--sperring-24);
     text-wrap: balance;
@@ -2546,7 +2546,7 @@
   }
   .lastefeil h1 {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
   }
   .lastefeil p {
     max-width: 56ch;

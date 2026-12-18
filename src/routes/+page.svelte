@@ -418,7 +418,7 @@
   }
   dialog h2 {
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: var(--sperring-20);
   }
   dialog p {

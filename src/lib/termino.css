@@ -2,8 +2,14 @@
    Termino: skriften, målene og fargene (#3048, docs/design/termino/profil/)
    ══════════════════════════════════════════════════════════════ */
 
-/* Oslo Sans fra Punkt brukes i Oslo kommunes grensesnitt og i byggherrens brev.
-   Totalentreprenørens brev bruker IBM Plex Sans (LV-U101). */
+/* Grensesnittet står i Geist. Byggherrens brev bruker Oslo Sans fra Punkt, og
+   totalentreprenørens IBM Plex Sans (LV-U101). */
+@font-face {
+  font-family: 'Geist';
+  src: url('./skrift/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
 @font-face {
   font-family: 'IBM Plex Sans';
   src: url('./skrift/IBMPlexSans-Regular.woff2') format('woff2');
@@ -64,7 +70,13 @@
 
 /* Klassen termino står på rotcontaineren i hver side (docs/design/termino/README.md). */
 .termino {
-  --font-sans: 'Oslo Sans', 'Inter', sans-serif;
+  --font-sans: 'Geist', 'Inter', sans-serif;
+  /* Sifrene i Geist er ikke like brede uten dette. */
+  font-variant-numeric: tabular-nums;
+}
+/* Fremhevet tekst i grensesnittet er halvfet (system.md, «Vektene»). Brevet har egne vekter. */
+.termino :where(strong, b):not(:where(article *)) {
+  font-weight: 600;
 }
 
 /* ══════════════════════════════════════════════════
@@ -145,7 +157,7 @@
 
   /* Profilfargene uten egen rolle over (profilguiden, «Grønt og gull»). Gult er kjennetegn
      og brukes ikke som tekst eller eneste markør på en lys flate. */
-  --symbol: #092f2a;
+  --symbol: #162925;
   --fjord: #498876;
   --salvie: #85b197;
   --gul: #ffbf30;
@@ -219,7 +231,7 @@
   --sidebar-border: var(--rule-color);
   --sidebar-focus: var(--control-focus);
 
-  --symbol: #092f2a;
+  --symbol: #2b3a36;
   --fjord: #85b197;
   --salvie: #85b197;
   --gul: #ffbf30;

@@ -1,6 +1,6 @@
 :root {
   --termino-brand: #174D44;
-  --termino-symbol: #092F2A;
+  --termino-symbol: #162925;
   --termino-ink: #162925;
   --termino-fjord: #498876;
   --termino-salvie: #85B197;
@@ -9,10 +9,11 @@
   --termino-surface: #FFFFFF;
   --termino-gul: #FFBF30;
   --termino-krem: #FFF0D2;
-  --termino-skrift: "Oslo Sans", sans-serif;
+  --termino-skrift: "Geist", sans-serif;
   --termino-brev: "IBM Plex Sans", sans-serif;
+  --termino-brev-bh: "Oslo Sans", sans-serif;
 }
-.termino { font-family: var(--termino-skrift); }
+.termino { font-family: var(--termino-skrift); font-variant-numeric: tabular-nums; }
 .termino :where(button, select, textarea, input) { font-family: inherit; }
 .termino .te-brev { font-family: var(--termino-brev); }
 .termino-banner { width: 100%; aspect-ratio: 5/1; object-fit: cover; object-position: center 62%; display: block; }

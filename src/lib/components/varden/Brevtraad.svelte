@@ -893,7 +893,7 @@
   }
   .gjeldende .nr {
     color: var(--brand);
-    font-weight: 700;
+    font-weight: 600;
   }
   .brevrad.gjeldende,
   .brevrad.gjeldende .part:not(.bh, .begge) {
