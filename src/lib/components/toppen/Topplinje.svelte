@@ -7,6 +7,7 @@
 -->
 <script lang="ts">
   import { ArrowLeftRight, ChevronDown } from 'lucide-svelte';
+  import Temavelger from './Temavelger.svelte';
   import { resolve } from '$app/paths';
   import { logout } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
@@ -105,6 +106,7 @@
       <div bind:this={meny} id="brukermeny" class="meny" hidden={!menyAapen}>
         <p class="menynavn">{brukernavn}</p>
         <p class="kilde">{TOPPLINJA.kilde}</p>
+        <Temavelger />
         <div class="menyvalg">
           <Knapp variant="lenke" iFlukt href={resolve(OM_TERMINO_STI)}>{TOPPLINJA.omTermino}</Knapp>
           <Knapp variant="lenke" iFlukt opptatt={loggerUt} onclick={loggUt}
@@ -207,7 +209,10 @@
     position: absolute;
     top: calc(100% - 4px);
     right: clamp(20px, 4vw, 72px);
-    min-width: 220px;
+    width: min(264px, 100vw - 32px);
+    max-height: calc(100dvh - 80px);
+    overflow: auto;
+    overflow-wrap: anywhere;
     padding: var(--spacing-4);
     background: var(--surface);
     border: var(--rule);
