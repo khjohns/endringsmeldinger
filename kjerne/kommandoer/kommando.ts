@@ -354,7 +354,7 @@ const SVARUTKAST = objekt(
   ['spor', 'gjelder', 'regelversjon', 'vurderinger', 'resultat']
 );
 
-/** GR-U34 punkt 6: nei, eller dokumentet byggherren viser til. */
+/** GR-U34 punkt 6: dokumentet byggherren viser til. */
 const SVART_UTENFOR_LOESNINGEN: Skjema = {
   anyOf: [
     objekt({ korrespondanse: ID }, ['korrespondanse']),

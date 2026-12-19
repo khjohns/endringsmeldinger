@@ -16,7 +16,7 @@
   import Valg from './Valg.svelte';
   import { brevene, type Brevet } from './lesing';
   import { feltene, type SvaretUtenfor } from './svaretutenfor';
-  import { LEGG_TIL, SVARET_UTENFOR } from './tekster';
+  import { LEGG_TIL, SVARET_UTENFOR, VEDERLAGET } from './tekster';
 
   let {
     u,
@@ -74,8 +74,7 @@
         onclick={() => (svaret.aapen = !svaret.aapen)}>{SVARET_UTENFOR.visTil}</Knapp
       >
       {#if onforholdet}
-        <Knapp variant="lenke" kompakt iFlukt onclick={onforholdet}
-          >{SVARET_UTENFOR.tilForholdet}</Knapp
+        <Knapp variant="lenke" kompakt iFlukt onclick={onforholdet}>{VEDERLAGET.tilForholdet}</Knapp
         >
       {/if}
     </p>

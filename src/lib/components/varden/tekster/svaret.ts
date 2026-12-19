@@ -477,7 +477,6 @@ export const SVARET_UTENFOR = haerdet({
   ikkeRegistrert: 'Det er ikke registrert svar på påberopelsen.',
   forbeholdet: 'Brevet får et forbehold om at forholdet gir grunnlag for kravet.',
   visTil: 'Vis til et tidligere svar',
-  tilForholdet: 'Gå til forholdet',
   // U-9 i BF-08: feltene nevner brevet for gjeldende versjon. LV-U42: omtalen av registrert
   // korrespondanse har alt datoen den ble sendt.
   henvisningen: (b: Brevref & { sendt: string | null }) =>

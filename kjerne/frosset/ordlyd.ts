@@ -369,6 +369,11 @@ const vilKreve = (hjemmel: Kravvarselhjemmel): string =>
     '34.4': 'oppgjør som regningsarbeid',
   })[hjemmel];
 
+/** GR-U34 punkt 3 med GR-U33 og GR-U43: forbeholdet, som henvisningen i punkt 6 også har. */
+const FORBEHOLDET_FOR_FORHOLDET = [
+  'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
+] as const;
+
 /** Ordene i brevteksten og byggherrens svar (LV-U4, LV-U34, LV-U41 og vedtakene ved hver nøkkel). */
 export const BREVTEKSTENS_ORDLYD = {
   /** Saken med kode og tittel, slik brevene nevner den (LV-U44, KA-U22). */
@@ -506,14 +511,12 @@ export const BREVTEKSTENS_ORDLYD = {
   },
 
   /** GR-U34 punkt 3–5 med GR-U33 og GR-U43: forbeholdet når forholdet er ubesvart. */
-  forbeholdetForForholdet: [
-    'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
-  ],
+  forbeholdetForForholdet: FORBEHOLDET_FOR_FORHOLDET,
 
   /** GR-U34 punkt 6 med GR-U33: henvisningen til svaret på forholdet gitt utenfor løsningen. */
   henvisningTilSvaret: (paaberopelsen: string, brevet: string, dokumentet: string) => [
     `For byggherrens standpunkt til totalentreprenørens ${paaberopelsen} i ${brevet} vises det til ${dokumentet}.`,
-    'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
+    ...FORBEHOLDET_FOR_FORHOLDET,
     'Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.',
   ],
 
