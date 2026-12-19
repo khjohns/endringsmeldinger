@@ -118,9 +118,9 @@
     "VS-U97"
   ],
   "venter_paa": [
-    "#3100",
     "#3098",
-    "#3099"
+    "#3099",
+    "#3101"
   ],
   "bevis_saker": [],
   "visninger": [],
@@ -129,6 +129,11 @@
       "dato": "2026-12-19",
       "forhold": "#3100",
       "hva": "Forløpet er registrert som planlagt, med bestillingen og skissen versjon 1 og spørsmålene S-1–S-5."
+    },
+    {
+      "dato": "2026-12-19",
+      "forhold": "#3100",
+      "hva": "Svarene på S-1–S-5 fra oppdragsgiver 19.12 er ført i bestillingen. Skissen versjon 1 viser dem."
     }
   ]
 }
