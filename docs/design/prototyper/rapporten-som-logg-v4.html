@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapporten som logg, versjon 4 – alternativ skisse for BF-53</title>
+<!--
+  Alternativ skisse for BF-53 (#3100), versjon 4. Versjon 1–3 er rapporten-som-logg.html og
+  -v2 og -v3, og skissen i
+  PR #3140 er rapporten-for-prosjektet.html. Summene og sakene er én tabell: hvert forhold er en
+  gruppe med delsummen i kolonnen den summerer, og hver sak har én rad.
+  Nytt i versjon 4: et nøkkeltall og et søk eller filter utelukker hverandre, og delsummene står
+  ikke under søk og filter. Kontrollene står på én linje, med tre filterbrikker. Gruppene kan
+  lukkes under et utvalg. Nøkkeltallene deler grunnlinje. Lista på smal skjerm har én linje per
+  sak, med resten bak «Svar og enighet». Prosjektet har 26 saker; sakene utover BF-53 er lagt til
+  for å prøve skissen med realistiske størrelser.
+  Fra versjon 3: sortering på «Sak» og «Krevd», søket «Finn sak» og filteret «Vis». BF-53 holder
+  fri filtrering og sortering utenfor, så dette utvider bestillingen.
+  Fra versjon 2: et nøkkeltall viser bare sakene som inngår, med regnestykket som en setning.
+  Gruppering og filter er to kontroller. Kolonnene velges («Samlet», «Vederlag», «Fristforlengelse»,
+  og «Alle kolonner» fra 1260 px), så tabellen står ned til 800 px. Gruppene er lukket først.
+  Stolpen står bare ved kravene som teller i summen. Sakslisten har det krevde per sak, uten
+  nøkkeltallene; det krever en endring av MM-U45 og svaret på S-2. Fanene «Saker» og «Rapport»
+  avviker fra svaret A på S-1. «Med 60 saker» i prøvelinja legger til syntetiske saker.
+  Tokenene er de lyse fra src/lib/termino.css. Teksten er prototypetekst, og sakene, beløpene og
+  datoene er eksempeldata fra BF-53. Summene regnes av radene i skriptet. Ingenting sendes.
+  Tilstandene: #saksliste, #rapport, #saken og #tomt.
+-->
+<style>
+:root {
+  --font-sans: 'Geist', 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --r-kort: 6px; --r-knapp: 6px; --r-merke: 2px; --r-felt: 4px;
+  --brand: #174d44; --brand-hover: #1d6054; --surface-selected: #eff6f2;
+  --canvas: #e9efec; --surface: #fff; --surface-warm: #f8faf9; --surface-inset: #f2f6f4;
+  --ink: #162925; --ink-2: #314840; --ink-3: #496057; --ink-4: #54665f;
+  --rule-color: #d8e1dc; --rule-subtle-color: #e5ebe8; --rule-strong-color: #b6c8c0;
+  --rule: 1px solid var(--rule-color); --rule-subtle: 1px solid var(--rule-subtle-color);
+  --control-border-color: #7b918a; --knappekant-sekundaer: #537b75; --symbol: #162925;
+  --control-focus: #2656b8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); color: var(--ink); background: var(--surface); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--control-focus); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.prove { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 8px 16px; background: var(--surface-inset); border-bottom: var(--rule); font-size: 12px; color: var(--ink-2); }
+.prove ul { display: flex; gap: 12px; list-style: none; flex-wrap: wrap; }
+
+.tilstand { display: none; }
+.tilstand:target, body:not(:has(.tilstand:target)) #rapport { display: block; }
+
+/* Topplinja og fanene for prosjektet */
+.topp { height: 60px; border-bottom: var(--rule); display: flex; align-items: center; gap: 16px; padding: 0 24px; }
+.merke { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 16px; text-decoration: none; }
+.merke i { width: 22px; height: 22px; border-radius: 4px; background: var(--symbol); }
+.topp .skille { width: 1px; height: 24px; background: var(--rule-color); }
+.topp .prosjekt { color: var(--ink-2); }
+.topp .bruker { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
+.topp .bruker b { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-selected); color: var(--brand); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.faner { display: flex; gap: 24px; padding: 0 24px; border-bottom: var(--rule); }
+.faner a { display: inline-flex; align-items: center; height: 44px; text-decoration: none; font-weight: 500; color: var(--ink-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.faner a:hover { color: var(--ink); }
+.faner a[aria-current] { color: var(--ink); font-weight: 600; border-bottom-color: var(--brand); }
+
+.arbeid { max-width: 1288px; margin: 0 auto; padding: 0 24px 64px; }
+.hode { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 28px 0 20px; }
+h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+.hode .meta { color: var(--ink-3); margin-top: 4px; }
+h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.knapp { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-knapp); font-weight: 500; text-decoration: none; }
+.knapp.sekundaer { color: var(--brand); border: 1px solid var(--knappekant-sekundaer); }
+.knapp.sekundaer:hover { background: var(--surface-warm); }
+.knapp.primaer { background: var(--brand); color: #fff; }
+.knapp.primaer:hover { background: var(--brand-hover); }
+.knapp svg { width: 16px; height: 16px; }
+
+/* Nøkkeltallene: det eneste stedet på siden med stor skrift */
+/* Hver flis deler radene med de andre, så tallene står på samme grunnlinje også når en etikett brytes. */
+.noekkel { display: grid; grid-template-columns: 1.25fr 1.25fr 1fr 1fr; border-top: var(--rule); border-bottom: var(--rule); }
+.tall { padding: 16px 20px 14px; border-left: var(--rule-subtle); display: grid; grid-row: span 4; grid-template-rows: subgrid; justify-items: start; align-items: end; }
+.tall:first-child { border-left: 0; padding-left: 0; }
+.tall.ny-gruppe { border-left: var(--rule); }
+.tall .navn { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.tall .verdi { font-size: 27px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; margin-top: 4px; white-space: nowrap; }
+.tall.frist .verdi { font-size: 20px; line-height: 1.5; }
+.tall .under { font-size: 12px; color: var(--ink-3); min-height: 18px; align-self: start; margin-top: 2px; }
+.tall .vis { margin-top: 8px; text-align: left; font-size: 12px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-strong-color); text-underline-offset: 3px; min-height: 24px; }
+.tall .vis:hover { color: var(--ink); text-decoration-color: var(--ink); }
+.tall:has(.vis[aria-pressed=true]) { background: var(--surface-selected); box-shadow: inset 0 -2px 0 var(--ink); }
+.tall:has(.vis[aria-pressed=true]):first-child { padding-left: 20px; margin-left: -20px; }
+#regnestykke { display: flex; gap: 8px 24px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; background: var(--surface-inset); border-radius: var(--r-kort); color: var(--ink-2); text-wrap: pretty; }
+#regnestykke b { font-weight: 600; color: var(--ink); }
+#regnestykke:empty { display: none; }
+#regnestykke .lenkeknapp { white-space: nowrap; }
+.forbehold { margin-top: 12px; font-size: 12px; color: var(--ink-3); }
+.forklaring summary { display: inline-block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--ink-2); cursor: pointer; min-height: 24px; text-decoration: underline; text-decoration-color: var(--rule-strong-color); text-underline-offset: 3px; }
+.forklaring dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px 32px; margin-top: 12px; padding: 16px 0; border-top: var(--rule-subtle); }
+.forklaring dt { font-weight: 600; }
+.forklaring dd { color: var(--ink-2); text-wrap: pretty; }
+
+/* Loggen */
+.linje { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin: 40px 0 12px; }
+.linje .hoyre { margin-left: auto; }
+.visning { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-inset); border: 1px solid var(--control-border-color); border-radius: 8px; }
+.visning button { padding: 0 12px; min-height: 36px; border-radius: 5px; border: 1px solid transparent; font-weight: 500; color: var(--ink-2); }
+.visning button:hover { color: var(--ink); }
+.visning button[aria-pressed=true] { background: var(--surface); border-color: var(--ink); color: var(--ink); }
+.lenkeknapp { font-size: 12px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-strong-color); text-underline-offset: 3px; min-height: 24px; }
+.lenkeknapp:hover { color: var(--ink); }
+.kryss { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink-2); cursor: pointer; }
+.kryss input { appearance: none; width: 20px; height: 20px; flex: none; border: 1px solid var(--ink-3); border-radius: var(--r-merke); background: var(--surface); cursor: pointer; display: grid; place-items: center; }
+.kryss input:checked { background: var(--ink); border-color: var(--ink); }
+.kryss input:checked::after { content: ""; width: 10px; height: 5px; border: solid var(--surface); border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg); }
+.teller { font-size: 12px; color: var(--ink-2); margin-left: auto; }
+.verktoy { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; }
+.felt { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 500; }
+.felt input, .felt select { min-height: 36px; padding: 0 10px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control-border-color); border-radius: var(--r-felt); }
+.felt input { width: 200px; }
+.felt.smal, .lenkeknapp.smal { display: none; }
+.sokefelt { position: relative; display: inline-flex; align-items: center; }
+.sokefelt svg { position: absolute; left: 10px; width: 16px; height: 16px; color: var(--ink-3); pointer-events: none; }
+.sokefelt input { width: 220px; min-height: 36px; padding: 0 10px 0 34px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control-border-color); border-radius: var(--r-felt); }
+.sokefelt input::placeholder { color: var(--ink-3); opacity: 1; }
+.valg { display: contents; }
+.brikker { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.brikker button { min-height: 36px; padding: 0 12px; border: 1px solid var(--rule-strong-color); border-radius: 18px; color: var(--ink-2); font-weight: 500; }
+.brikker button:hover { border-color: var(--ink-3); color: var(--ink); }
+.brikker button[aria-pressed=true] { background: var(--surface-selected); border-color: var(--ink); color: var(--ink); }
+.brikker small { font-size: 12px; color: var(--ink-3); margin-left: 4px; }
+.sorter { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: inherit; min-height: 24px; }
+.sorter svg { width: 12px; height: 12px; opacity: 0; }
+.sorter:hover svg, .sorter:focus-visible svg { opacity: 0.5; }
+th[aria-sort] .sorter { color: var(--ink); }
+th[aria-sort] .sorter svg { opacity: 1; }
+th[aria-sort=ascending] .sorter svg { transform: rotate(180deg); }
+.teller:empty { display: none; }
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.kol-samlet col[class^=k-] { width: 15%; }
+.kol-vederlag col.k-vk, .kol-frist col.k-fk { width: 15%; } .kol-vederlag col.k-vs, .kol-frist col.k-fs { width: 20%; } .kol-vederlag col.k-ve, .kol-frist col.k-fe { width: 14%; } .kol-vederlag col.k-veo, .kol-frist col.k-feo { width: 14%; }
+.kol-alle col.k-vk { width: 128px; } .kol-alle col.k-vs { width: 164px; } .kol-alle col.k-ve { width: 116px; } .kol-alle col.k-veo { width: 112px; } .kol-alle col.k-fk { width: 96px; } .kol-alle col.k-fs { width: 140px; } .kol-alle col.k-fe { width: 92px; } .kol-alle col.k-feo { width: 84px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; }
+.n { text-align: right; }
+thead { position: sticky; top: 0; z-index: 2; background: var(--surface); }
+thead th { font-size: 12px; font-weight: 600; color: var(--ink-3); border-bottom: var(--rule); padding-top: 6px; padding-bottom: 6px; vertical-align: bottom; }
+thead tr.grupper th { border-bottom: 0; padding-bottom: 0; color: var(--ink); font-size: 14px; }
+abbr { text-decoration: none; }
+.ikke, .stempel { white-space: nowrap; }
+.stempel.bryt { white-space: normal; }
+tr.sum th, tr.sum td { border-top: 2px solid var(--ink); padding-top: 12px; padding-bottom: 12px; font-weight: 600; }
+tr.sum td small { font-weight: 400; color: var(--ink-2); }
+.lsum.hele { margin: 0; padding: 12px 0; border-top: 2px solid var(--ink); }
+.lsum.hele dt:first-child { grid-column: 1 / -1; font-weight: 600; font-size: 14px; color: var(--ink); }
+thead tr.grupper th small { font-weight: 400; color: var(--ink-3); font-size: 12px; margin-left: 4px; }
+.g-start { border-left: var(--rule-subtle); }
+
+tr.gruppe th, tr.gruppe td { background: var(--surface-warm); border-top: var(--rule); border-bottom: var(--rule-subtle); padding-top: 12px; padding-bottom: 12px; }
+tr.gruppe td small { font-weight: 400; color: var(--ink-2); }
+tr.gruppe button:disabled { cursor: default; color: inherit; }
+tr.gruppe .viser, .lgruppe .viser { display: block; margin: 2px 0 0 24px; font-size: 12px; color: var(--ink-2); font-weight: 500; }
+tr.gruppe th { font-weight: 400; }
+tr.gruppe button { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; text-align: left; min-height: 24px; }
+tr.gruppe button svg { width: 16px; height: 16px; flex: none; transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1); }
+tr.gruppe button[aria-expanded=true] svg { transform: rotate(90deg); }
+tr.gruppe .antall { display: block; margin-left: 24px; font-size: 12px; color: var(--ink-3); }
+tr.gruppe td { font-weight: 600; }
+tr.gruppe td.notat { font-weight: 400; font-size: 12px; color: var(--ink-2); text-align: left; padding-top: 12px; }
+tr.underhode th { font-size: 12px; font-weight: 600; color: var(--ink-3); padding-top: 24px; border-bottom: var(--rule); }
+
+tr.sak { border-bottom: var(--rule-subtle); }
+tr.sak:hover th, tr.sak:hover td { background: var(--surface-warm); }
+tr.sak th { font-weight: 400; }
+tr.sak.barn th { padding-left: 36px; }
+.kode { font-weight: 600; text-decoration: underline; text-decoration-color: var(--rule-strong-color); text-underline-offset: 3px; white-space: nowrap; margin-right: 8px; scroll-margin-top: 120px; }
+.kode:hover { text-decoration-color: var(--ink); }
+.info { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; text-wrap: pretty; }
+.info b { font-weight: 500; color: var(--ink-2); }
+td small { display: block; font-size: 12px; color: var(--ink-3); line-height: 1.4; margin-top: 1px; }
+td.svar, td.enig { color: var(--ink-2); }
+td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: block; }
+.ikke { color: var(--ink-3); }
+.utenfor { color: var(--ink-4); }
+.stempel { display: inline-block; padding: 0 4px; border: 1px solid var(--rule-strong-color); border-radius: var(--r-merke); font-size: 12px; font-weight: 500; color: var(--ink-2); line-height: 1.4; white-space: nowrap; }
+.stolpe { display: block; height: 4px; margin: 3px 0 2px auto; background: var(--ink-2); border-radius: 1px; max-width: 100%; }
+.merket { background: var(--surface-selected) !important; box-shadow: inset 2px 0 0 var(--ink); }
+.tomme { margin-top: 16px; font-size: 12px; color: var(--ink-3); }
+.tom { margin-top: 16px; padding: 24px; border: var(--rule); border-radius: var(--r-kort); color: var(--ink-2); }
+
+/* Lista under 800 px: samme data, to linjer per sak */
+#liste { display: none; max-width: 720px; }
+.lhode, .lrad { display: grid; grid-template-columns: 72px minmax(88px, auto) 1fr; gap: 0 12px; }
+.lhode { position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 8px 0; border-bottom: var(--rule); font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.lhode span:nth-child(2), .lrad .lk { text-align: right; }
+.lgruppe > header { background: var(--surface-warm); border-bottom: var(--rule-subtle); border-top: var(--rule); margin: 0 -16px; padding: 4px 16px 10px; }
+.lgruppe > header button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; font-weight: 600; text-align: left; }
+.lgruppe > header button svg { width: 16px; height: 16px; flex: none; }
+.lgruppe > header button[aria-expanded=true] svg { transform: rotate(90deg); }
+.lsum { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-left: 24px; font-size: 12px; color: var(--ink-2); }
+.lsum dd { text-align: right; font-weight: 600; color: var(--ink); font-size: 14px; }
+.lsum dd small { font-weight: 400; color: var(--ink-3); font-size: 12px; display: block; }
+.lsak { list-style: none; padding: 12px 0; border-bottom: var(--rule-subtle); }
+.lsak.barn { padding-left: 16px; }
+.lsak .kode { display: inline-block; min-height: 24px; }
+.lfakta { display: flex; flex-wrap: wrap; gap: 2px 20px; margin-top: 4px; }
+.lfakta > span { padding: 2px 0; }
+.lfakta .merket { padding: 2px 8px; margin: 0 -8px; }
+.lfakta .lnavn { font-size: 12px; color: var(--ink-3); margin-right: 6px; }
+.lfakta .stolpe { display: none; }
+.lfakta small { display: inline; margin-left: 6px; font-size: 12px; color: var(--ink-3); }
+.lmer summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; font-weight: 500; color: var(--ink-2); cursor: pointer; text-decoration: underline; text-decoration-color: var(--rule-strong-color); text-underline-offset: 3px; }
+.lmer dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; padding-bottom: 4px; font-size: 12px; color: var(--ink-3); }
+.lmer dd { color: var(--ink-2); font-size: 14px; }
+.lmer dd small { display: block; font-size: 12px; color: var(--ink-3); }
+.lmer .info { margin: 0 0 8px; }
+.lrad { padding: 3px 0; margin-top: 4px; }
+.lrad.merket { margin-left: -8px; padding-left: 8px; }
+.lrad .lnavn { font-size: 12px; color: var(--ink-3); line-height: 1.75; }
+.lrad .ls { color: var(--ink-2); }
+.lrad small { display: block; font-size: 12px; color: var(--ink-3); }
+.lunderhode { font-size: 12px; font-weight: 600; color: var(--ink-3); padding: 24px 0 8px; border-bottom: var(--rule); }
+
+/* Sakslisten uten nøkkeltall */
+.sok { display: block; margin: 4px 0 16px; }
+.sok span { display: block; font-weight: 600; margin-bottom: 4px; }
+.sok input { width: min(100%, 420px); min-height: 44px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--control-border-color); border-radius: var(--r-felt); }
+.rader { list-style: none; border-top: var(--rule); }
+.rader a { display: grid; grid-template-columns: 88px 1fr 132px 108px 16px; gap: 4px 16px; align-items: center; min-height: 56px; padding: 10px 8px; border-bottom: var(--rule-subtle); text-decoration: none; }
+.rader a:hover { background: var(--surface-warm); }
+.rader .k { font-weight: 600; }
+.rader small { display: block; font-size: 12px; color: var(--ink-3); }
+.rader .s { text-align: right; white-space: nowrap; }
+.rader .e { display: none; font-size: 12px; color: var(--ink-3); }
+.radhode { display: grid; grid-template-columns: 88px 1fr 132px 108px 16px; gap: 16px; padding: 0 8px 6px; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+.radhode span:nth-child(n+3) { text-align: right; }
+.rader svg { width: 16px; height: 16px; color: var(--ink-3); }
+.stubb { padding: 32px 0; color: var(--ink-2); }
+
+@media (max-width: 1259px) {
+  .visning .bred { display: none; }
+  .arbeid { padding: 0 16px 48px; }
+  .topp, .faner { padding: 0 16px; }
+  th, td { padding-left: 8px; padding-right: 8px; }
+}
+@media (max-width: 799px) {
+  .arbeid { padding: 0 16px 48px; }
+  .topp, .faner { padding: 0 16px; }
+  .topp .bruker span { display: none; }
+  #tabell { display: none; }
+  #liste { display: block; }
+  .noekkel { grid-template-columns: 1fr 1fr; }
+  .tall { padding: 12px 12px 10px; }
+  .tall:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .tall.ny-gruppe, .tall:nth-child(4) { border-top: var(--rule-subtle); }
+  .tall.ny-gruppe { border-left: 0; }
+  .tall .verdi { font-size: 20px; }
+  .tall.frist .verdi { font-size: 16px; }
+  .tall .vis { min-height: 44px; margin-top: 0; }
+  .tall:has(.vis[aria-pressed=true]):first-child { padding-left: 12px; margin-left: -12px; }
+  .linje { margin-top: 32px; }
+  .linje .hoyre { margin-left: 0; }
+  .visning { display: none; }
+  .kryss { min-height: 44px; width: 100%; }
+  .felt { width: 100%; }
+  .felt.smal, .lenkeknapp.smal { display: inline-flex; align-items: center; }
+  .sokefelt { flex: 1; }
+  .sokefelt input { width: 100%; min-height: 44px; }
+  .valg { display: none; width: 100%; flex-direction: column; gap: 4px; }
+  .verktoy:has(#mer[aria-expanded=true]) .valg { display: flex; }
+  .brikker button { min-height: 44px; }
+  .verktoy { gap: 8px 16px; }
+  .felt span { width: 64px; flex: none; }
+  .felt input, .felt select { flex: 1; min-width: 0; min-height: 44px; }
+  .teller { margin-left: 0; }
+  .lenkeknapp { min-height: 44px; }
+  .rader a { grid-template-columns: 1fr 16px; }
+  .rader .s { text-align: left; grid-column: 1; }
+  .rader .e { display: inline; }
+  .radhode { display: none; }
+  .rader svg { grid-row: 1 / span 3; grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="prove" role="region" aria-label="Prøven">
+  <strong>Rapporten som logg, versjon 4</strong>
+  <ul>
+    <li><a href="#saksliste">Sakslisten</a></li>
+    <li><a href="rapporten-som-logg-v4.html#rapport">Rapporten</a></li>
+    <li><a href="rapporten-som-logg-v4.html?stress#rapport">Med 60 saker</a></li>
+    <li><a href="#tomt">Prosjekt uten saker</a></li>
+  </ul>
+</div>
+
+<!-- ───────────── Sakslisten uten nøkkeltall ───────────── -->
+<section class="tilstand" id="saksliste" aria-label="Sakslisten">
+  <div data-topp="saker"></div>
+  <main class="arbeid">
+    <div class="hode">
+      <h1>Saker</h1>
+      <a class="knapp primaer" href="#saksliste">Nytt krav om endringsordre</a>
+    </div>
+    <label class="sok"><span>Finn sak</span><input id="sok" type="search" autocomplete="off"></label>
+    <p class="skjult" role="status" id="soktreff"></p>
+    <div class="radhode" aria-hidden="true"><span>Sak</span><span></span><span>Krevd vederlag</span><span>Krevd frist</span><span></span></div>
+    <ul class="rader" id="rader" aria-label="Sakene"></ul>
+  </main>
+</section>
+
+<!-- ───────────── Rapporten ───────────── -->
+<section class="tilstand" id="rapport" aria-label="Rapporten">
+  <div data-topp="rapport"></div>
+  <main class="arbeid">
+    <div class="hode">
+      <div>
+        <h1>Rapport</h1>
+        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser samme rapport.</p>
+      </div>
+      <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
+    </div>
+
+    <h2 class="skjult" id="noekkel-t">Summene for prosjektet</h2>
+    <div class="noekkel" id="noekkel" role="group" aria-labelledby="noekkel-t"></div>
+    <div id="regnestykke" role="status"></div>
+    <p class="forbehold">Beløpene er eks. mva. Summene viser ikke hva partene har avtalt. Krav uten beløp og varsler er ikke med i kronebeløpene.</p>
+    <details class="forklaring">
+      <summary>Slik leses summene</summary>
+      <dl>
+        <div><dt>Krevd utenfor EO</dt><dd>Det totalentreprenøren krever nå, i sakene som ingen endringsordre omfatter. Et krav som er erstattet av et nytt, telles bare med det nye beløpet. Kravet telles også når byggherren har svart.</dd></div>
+        <div><dt>I endringsordrer</dt><dd>Vederlaget i alle endringsordrene byggherren har sendt eller registrert i prosjektet, også dem uten krav om endringsordre. Fradrag er trukket fra.</dd></div>
+        <div><dt>Uten beløp og varslet</dt><dd>Et krav etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, har ikke et beløp ennå. Det telles for seg. Et ukjent beløp er ikke 0.</dd></div>
+        <div><dt>Fristforlengelse</dt><dd>Antall krav og antall endringsordrer. Dagene legges ikke sammen. Dagene står ved hver sak.</dd></div>
+        <div><dt>Byggherrens svar og registrert enighet</dt><dd>Står ved hver sak og legges ikke sammen. Et svar kan være subsidiært, og samme beløp kan stå både i et svar og i en enighet.</dd></div>
+        <div><dt>Ikke med i summene</dt><dd>Krav i saker som inngår i en endringsordre, fordi de står i endringsordren. De står under endringsordren, i lysere skrift. Trukne krav er heller ikke med.</dd></div>
+        <div><dt>Svar ikke registrert</dt><dd>Datoen totalentreprenøren sendte kravet eller påberopelsen som byggherren ikke har et registrert svar på, og antall dager fra den datoen til i dag. Rapporten sier ikke om en frist er oversittet. Fristene står ved kravet i saken.</dd></div>
+        <div><dt>Stolpen under et krevd beløp</dt><dd>Viser beløpet mot det største kravet som teller i summen. Krav uten beløp, trukne krav og krav som inngår i en endringsordre, har ingen stolpe.</dd></div>
+      </dl>
+    </details>
+
+    <div class="linje">
+      <h2 id="logg-t" tabindex="-1">Sakene</h2>
+      <div class="visning" role="group" aria-label="Kolonner">
+        <button data-kol="samlet" aria-pressed="true">Samlet</button>
+        <button data-kol="vederlag" aria-pressed="false">Vederlag</button>
+        <button data-kol="frist" aria-pressed="false">Fristforlengelse</button>
+        <button data-kol="alle" class="bred" aria-pressed="false">Alle kolonner</button>
+      </div>
+      <button class="lenkeknapp hoyre" id="fold" type="button">Åpne alle gruppene</button>
+    </div>
+    <div class="verktoy">
+      <label class="sokefelt"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="skjult">Finn sak</span><input id="finn" type="search" autocomplete="off" placeholder="Finn sak"></label>
+      <button class="lenkeknapp smal" id="mer" type="button" aria-expanded="false" aria-controls="valg">Filter og visning</button>
+      <div class="valg" id="valg">
+        <div class="brikker" id="brikker" role="group" aria-label="Vis bare"></div>
+        <label class="felt smal"><span>Sorter</span><select id="sorter-m">
+          <option value="kode">Saksnummer</option><option value="vk">Krevd vederlag, størst først</option><option value="fk">Krevd frist, flest dager først</option></select></label>
+        <label class="kryss"><input type="checkbox" id="grupper" checked> Grupper etter forhold</label>
+      </div>
+      <span class="teller" id="teller" role="status"></span>
+    </div>
+    <div id="tabell"></div>
+    <div id="liste"></div>
+    <p class="tomme" id="tomme"></p>
+  </main>
+</section>
+
+<!-- ───────────── Saken (utenfor skissen) ───────────── -->
+<section class="tilstand" id="saken" aria-label="Saken">
+  <div data-topp=""></div>
+  <main class="arbeid">
+    <div class="hode"><h1 id="valgt-sak">Saken</h1></div>
+    <p class="stubb">Saken åpnes her, som fra sakslisten. Den er ikke en del av skissen. <a href="#rapport">Tilbake til rapporten</a></p>
+  </main>
+</section>
+
+<!-- ───────────── Prosjekt uten saker ───────────── -->
+<section class="tilstand" id="tomt" aria-label="Prosjekt uten saker">
+  <div data-topp="rapport"></div>
+  <main class="arbeid">
+    <div class="hode">
+      <div>
+        <h1>Rapport</h1>
+        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser samme rapport.</p>
+      </div>
+      <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
+    </div>
+    <div class="noekkel" role="group" aria-label="Summene for prosjektet">
+      <div class="tall"><span class="navn">Vederlag krevd utenfor EO</span><span class="verdi">0 kr</span><span class="under">0 krav</span></div>
+      <div class="tall"><span class="navn">Vederlag i endringsordrer</span><span class="verdi">0 kr</span><span class="under">0 endringsordrer</span></div>
+      <div class="tall frist ny-gruppe"><span class="navn">Fristforlengelse krevd utenfor EO</span><span class="verdi">0 krav</span><span class="under"></span></div>
+      <div class="tall frist"><span class="navn">Endringsordrer med fristforlengelse</span><span class="verdi">0 endringsordrer</span><span class="under"></span></div>
+    </div>
+    <p class="tom">Ingen krav om endringsordre eller endringsordrer ennå.</p>
+  </main>
+</section>
+
+<script>
+const PIL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>';
+for (const el of document.querySelectorAll('[data-topp]')) {
+  const her = el.dataset.topp;
+  el.innerHTML = `<header class="topp"><a class="merke" href="#saksliste"><i aria-hidden="true"></i>Termino</a><span class="skille" aria-hidden="true"></span><span class="prosjekt">Eksempelprosjekt</span><span class="bruker"><b aria-hidden="true">KN</b><span>Kari Nilsen</span></span></header>
+  <nav class="faner" aria-label="Prosjektet"><a href="#saksliste"${her === 'saker' ? ' aria-current="page"' : ''}>Saker</a><a href="#rapport"${her === 'rapport' ? ' aria-current="page"' : ''}>Rapport</a></nav>`;
+}
+
+const GRUPPER = [
+  ['endringer', 'Endringer'],
+  ['svikt', 'Forsinkelse eller svikt ved byggherrens ytelser'],
+  ['andre', 'Andre forhold byggherren har risikoen for'],
+  ['fm', 'Force majeure'],
+  ['flere', 'Endringsordrer for flere forhold'],
+  ['uten', 'Endringsordrer uten krav om endringsordre'],
+];
+const ub = (dato, iso, dager) => ({ dato, iso, dager });
+const kr = n => n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0') + '\u00a0kr';
+const flertall = (n, en, flere) => n + '\u00a0' + (n === 1 ? en : flere);
+const SAKER = [
+  { kode: 'KOE-001', tittel: 'Endret fundamentering ved akse C', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent', eo: 'EO-002',
+    v: { krevd: '350 000 kr', belop: 350000, svar: '300 000 kr', enig: '300 000 kr' }, f: { krevd: '10 dager', svar: '8 dager' } },
+  { kode: 'KOE-002', tittel: 'Tilleggsisolering i taket', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent', eo: 'EO-002',
+    v: { krevd: '180 000 kr', belop: 180000, svar: '180 000 kr', enig: '180 000 kr' }, f: {} },
+  { kode: 'KOE-003', tittel: 'Uenighet om vederlaget i EO-002', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
+    v: { krevd: '120 000 kr', belop: 120000, teller: true, ubesvart: ub('12. nov. 2026', '2026-11-12', 37) }, f: {} },
+  { kode: 'KOE-004', tittel: 'Uforutsett fjell i byggegropen', gruppe: 'svikt', under: 'Uforutsette forhold ved grunnen', forhold: 'avslått',
+    v: { krevd: 'Regningsarbeid', utenBelop: true, ubesvart: ub('2. des. 2026', '2026-12-02', 17) }, f: { krevd: '15 dager', teller: true, svar: 'Avslått', sub: 'Subsidiært 10 dager' } },
+  { kode: 'KOE-005', tittel: 'Tegningene for ventilasjonen kom for sent', gruppe: 'svikt', under: 'Manglende medvirkning eller leveranser fra byggherren', forhold: 'godkjent',
+    v: { krevd: '640 000 kr', belop: 640000, teller: true, svar: 'Avslått', sub: 'Subsidiært 420 000 kr' }, f: { krevd: '20 dager', teller: true, svar: '12 dager', enig: '12 dager' } },
+  { kode: 'KOE-006', tittel: 'Økte gebyrer for byggesaken', gruppe: 'andre', under: 'Endrede offentlige gebyrer og avgifter', forhold: 'godkjent',
+    v: { krevd: '45 000 kr', belop: 45000, trukket: true }, f: {} },
+  { kode: 'KOE-007', tittel: 'Skade på stillaset ved inngangen', gruppe: 'andre', under: 'Skade forårsaket av byggherren eller byggherrens kontraktsmedhjelpere', forholdUbesvart: ub('15. des. 2026', '2026-12-15', 4),
+    v: { krevd: 'Varslet', varslet: true }, f: { krevd: 'Varslet', varslet: true, teller: true } },
+  { kode: 'KOE-008', tittel: 'Endret trasé for fjernvarmen', uforstaatt: true },
+  { kode: 'KOE-009', tittel: 'Endret plassering av teknisk rom i plan 2', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent',
+    v: { krevd: '1 240 000 kr', belop: 1240000, teller: true, svar: 'Avslått', sub: 'Subsidiært 860 000 kr' }, f: { krevd: '12 dager', teller: true, svar: 'Avslått', sub: 'Subsidiært 6 dager' } },
+  { kode: 'KOE-010', tittel: 'Ekstra brannisolering av stålbjelker', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent',
+    v: { krevd: '385 000 kr', belop: 385000, teller: true, svar: '385 000 kr', enig: '385 000 kr' }, f: {} },
+  { kode: 'KOE-011', tittel: 'Ny føringsvei for sprinkler i kjeller', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent', eo: 'EO-009',
+    v: { krevd: '210 000 kr', belop: 210000, svar: '190 000 kr', enig: '190 000 kr' }, f: {} },
+  { kode: 'KOE-012', tittel: 'Flytting av sjakt ved trapp B', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'avslått',
+    v: { krevd: '2 750 000 kr', belop: 2750000, teller: true, ubesvart: ub('20. nov. 2026', '2026-11-20', 29) }, f: { krevd: '25 dager', teller: true, ubesvart: ub('20. nov. 2026', '2026-11-20', 29) } },
+  { kode: 'KOE-013', tittel: 'Forsinkede arbeidstegninger for fasaden', gruppe: 'svikt', under: 'Forsinkede tegninger eller beskrivelser', forhold: 'godkjent',
+    v: { krevd: 'Regningsarbeid', utenBelop: true }, f: { krevd: '18 dager', teller: true, svar: '10 dager' } },
+  { kode: 'KOE-014', tittel: 'Mangelfull koordinering fra sideentreprenøren for elektro', gruppe: 'svikt', under: 'Svikt ved byggherrens sideentreprenør', forholdUbesvart: ub('8. des. 2026', '2026-12-08', 11),
+    v: { krevd: 'Varslet', varslet: true }, f: { krevd: 'Varslet', varslet: true, teller: true } },
+  { kode: 'KOE-015', tittel: 'Forurenset masse i byggegropen', gruppe: 'svikt', under: 'Uforutsette forhold ved grunnen', forhold: 'godkjent',
+    v: { krevd: '4 800 000 kr', belop: 4800000, teller: true, svar: '3 100 000 kr' }, f: { krevd: '30 dager', teller: true, svar: '14 dager' } },
+  { kode: 'KOE-016', tittel: 'Feil i byggherrens innmåling av tomtegrensen', gruppe: 'svikt', under: 'Feil ved byggherrens prosjektering', forhold: 'godkjent', eo: 'EO-009',
+    v: { krevd: '95 000 kr', belop: 95000, svar: '95 000 kr', enig: '95 000 kr' }, f: {} },
+  { kode: 'KOE-017', tittel: 'Nye krav til universell utforming etter kontraktsinngåelsen', gruppe: 'andre', under: 'Endrede lover eller forskrifter', forhold: 'godkjent',
+    v: { krevd: '520 000 kr', belop: 520000, teller: true, svar: '520 000 kr' }, f: {} },
+  { kode: 'KOE-018', tittel: 'Streik hos leverandøren av heiser', gruppe: 'fm', under: 'Force majeure', forhold: 'godkjent',
+    v: {}, f: { krevd: '21 dager', teller: true, svar: '21 dager', enig: '21 dager' } },
+  { kode: 'KOE-019', tittel: 'Ekstraordinært snøfall i januar', gruppe: 'fm', under: 'Force majeure', forhold: 'avslått',
+    v: {}, f: { krevd: '6 dager', teller: true, svar: 'Avslått' } },
+  { kode: 'KOE-020', tittel: 'Endret overflate på gulv i fellesareal', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent',
+    v: { krevd: '68 000 kr', belop: 68000, teller: true, ubesvart: ub('9. des. 2026', '2026-12-09', 10) }, f: {} },
+  { kode: 'KOE-021', tittel: 'Tilleggsbestilling av sykkelparkering', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
+    v: { krevd: 'Enhetspriser', utenBelop: true }, f: {} },
+  { kode: 'KOE-022', tittel: 'Skade på ferdig membran fra byggherrens leverandør', gruppe: 'andre', under: 'Skade forårsaket av byggherren eller byggherrens kontraktsmedhjelpere', forhold: 'godkjent',
+    v: { krevd: '145 000 kr', belop: 145000, teller: true, svar: 'Avslått' }, f: { krevd: '4 dager', teller: true, svar: 'Avslått' } },
+  { kode: 'EO-002', erEo: true, tittel: 'Fundamentering og isolering', gruppe: 'endringer', omfatter: ['KOE-001', 'KOE-002'], bestridt: 'KOE-003',
+    v: { eo: '480 000 kr', belop: 480000 }, f: { eo: '8 dager', harFrist: true } },
+  { kode: 'EO-005', erEo: true, tittel: 'Flytting av porten mot gata', gruppe: 'uten', omfatter: [],
+    v: { eo: '75 000 kr', belop: 75000 }, f: { eo: 'Ingen' } },
+  { kode: 'EO-009', erEo: true, tittel: 'Sprinkler i kjeller og innmåling av tomtegrensen', gruppe: 'flere', omfatter: ['KOE-011', 'KOE-016'],
+    v: { eo: '285 000 kr', belop: 285000 }, f: { eo: 'Ingen' } },
+  { kode: 'EO-012', erEo: true, tittel: 'Ekstra ladepunkter for elbil i garasjen', gruppe: 'uten', omfatter: [],
+    v: { eo: '340 000 kr', belop: 340000 }, f: { eo: '5 dager', harFrist: true } },
+];
+
+/* «Med 60 saker» i prøvelinja: syntetiske saker med store beløp og lange titler, for å prøve skaleringen. */
+if (new URLSearchParams(location.search).has('stress')) {
+  const titler = ['Omprosjektering av bæresystemet i plan U2 etter revidert geoteknisk rapport og nye krav fra brannrådgiveren', 'Endret himling i korridor', 'Ekstra sprinkling i teknisk rom', 'Forsinket leveranse av fasadeelementer fra byggherrens sideentreprenør', 'Nytt adgangskontrollanlegg', 'Flytting av overvannsledning'];
+  const grupper = ['endringer', 'endringer', 'svikt', 'andre', 'fm'];
+  const under = { endringer: 'Irregulær endring', svikt: 'Forsinket leveranse fra byggherren', andre: 'Uforutsette forhold ved grunnen', fm: 'Force majeure' };
+  for (let i = 23; i <= 58; i++) {
+    const g = grupper[i % 5], belop = [14120000, 86500, 128640500, 2350000, 415000, 9800][i % 6], dager = (i * 7) % 61 + 2;
+    const s = { kode: 'KOE-0' + i, tittel: titler[i % 6], gruppe: g, under: under[g], forhold: i % 4 ? 'godkjent' : 'avslått', v: {}, f: {} };
+    if (g !== 'fm') s.v = i % 9 === 0 ? { krevd: 'Enhetspriser', utenBelop: true } : { krevd: kr(belop), belop, teller: true };
+    if (g !== 'fm' && i % 3 === 0) s.v.ubesvart = ub('3. nov. 2026', '2026-11-' + String(i % 28 + 1).padStart(2, '0'), dager);
+    else if (g !== 'fm' && i % 9) { s.v.svar = i % 2 ? kr(Math.round(belop * 0.6 / 1000) * 1000) : 'Avslått'; if (i % 2 === 0) s.v.sub = 'Subsidiært ' + kr(Math.round(belop * 0.4 / 1000) * 1000); }
+    if (i % 2) s.f = { krevd: dager + ' dager', teller: true, svar: i % 4 === 1 ? 'Avslått' : Math.ceil(dager / 2) + ' dager' };
+    SAKER.splice(SAKER.findIndex(x => x.erEo), 0, s);
+  }
+  SAKER.push({ kode: 'EO-031', erEo: true, tittel: 'Ny adkomst og omlegging av riggområdet', gruppe: 'flere', omfatter: [], v: { eo: '87 555 000 kr', belop: 87555000 }, f: { eo: '45 dager', harFrist: true } });
+}
+
+const STORST = Math.max(...SAKER.filter(s => s.v?.teller).map(s => s.v.belop));
+const eldsteUbesvart = s => [s.forholdUbesvart, s.v?.ubesvart, s.f?.ubesvart].filter(Boolean).sort((a, b) => a.iso.localeCompare(b.iso))[0];
+
+/* Summene regnes av radene, så en delsum alltid er summen av kravene som teller i gruppen. */
+function summer(saker) {
+  const krav = saker.filter(s => !s.erEo && !s.uforstaatt), eo = saker.filter(s => s.erEo);
+  const medBelop = krav.filter(s => s.v.teller);
+  return {
+    vk: medBelop, vkSum: medBelop.reduce((a, s) => a + s.v.belop, 0),
+    vu: krav.filter(s => s.v.utenBelop), vv: krav.filter(s => s.v.varslet),
+    ve: eo, veSum: eo.reduce((a, s) => a + s.v.belop, 0),
+    fk: krav.filter(s => s.f.teller), fv: krav.filter(s => s.f.varslet),
+    fe: eo.filter(s => s.f.harFrist), antKrav: krav.length, antEo: eo.length,
+  };
+}
+const HELE = summer(SAKER);
+const vNotat = (s, medBelop = 'krav') => [s.vk.length && flertall(s.vk.length, medBelop, medBelop), s.vu.length && s.vu.length + ' uten beløp', s.vv.length && s.vv.length + ' varslet'].filter(Boolean).join(' · ');
+
+/* ── Nøkkeltallene ── */
+const noekkel = (klasse, navn, verdi, under, merk, knapp) => `<div class="tall ${klasse}"><span class="navn">${navn}</span><span class="verdi">${verdi}</span><span class="under">${under}</span><button class="vis" data-merk="${merk}" aria-pressed="false">${knapp}</button></div>`;
+document.querySelector('#noekkel').innerHTML =
+  noekkel('', 'Vederlag krevd utenfor EO', kr(HELE.vkSum), vNotat(HELE, 'krav med beløp'), 'vk', 'Vis kravene') +
+  noekkel('', 'Vederlag i endringsordrer', kr(HELE.veSum), flertall(HELE.ve.length, 'endringsordre', 'endringsordrer'), 've', 'Vis endringsordrene') +
+  noekkel('frist ny-gruppe', 'Fristforlengelse krevd utenfor EO', HELE.fk.length + ' krav', `${HELE.fk.length - HELE.fv.length} med dager · ${HELE.fv.length} varslet`, 'fk', 'Vis kravene') +
+  noekkel('frist', 'Endringsordrer med fristforlengelse', flertall(HELE.fe.length, 'endringsordre', 'endringsordrer'), '', 'fe', 'Vis endringsordrene');
+
+/* ── Tilstanden ── */
+let kolonner = 'samlet', gruppert = true, vis = 'alle', finn = '', sorter = 'kode', synkende = false, utvalg = '';
+const FILTRE = {
+  alle: ['Alle saker', () => true],
+  ubesvart: ['Uten registrert svar', s => !!eldsteUbesvart(s)],
+  utenBelop: ['Uten beløp', s => !s.erEo && !s.uforstaatt && (!!s.v.utenBelop || !!s.v.varslet)],
+  utenfor: ['Ikke med i summene', s => !s.erEo && !s.uforstaatt && (!!s.eo || !!s.v.trukket)],
+};
+/* Krav uten tall å sortere på, som «Regningsarbeid» og «Ikke krevd», står alltid sist. */
+const sorteringsverdi = s => { const n = sorter === 'vk' ? s.v?.belop : sorter === 'fk' ? parseInt(s.f?.krevd) : NaN; return Number.isFinite(n) ? n : null; };
+function sortert(saker) {
+  if (sorter === 'kode') return synkende ? [...saker].reverse() : saker;
+  // Kravene som teller i summen, står først, så de dempede ikke leder lista.
+  const utenfor = s => sorter === 'vk' && !s.v?.teller || sorter === 'fk' && !s.f?.teller;
+  return [...saker].sort((a, b) => { if (utenfor(a) !== utenfor(b)) return utenfor(a) ? 1 : -1; const x = sorteringsverdi(a), y = sorteringsverdi(b); return x === null ? (y === null ? 0 : 1) : y === null ? -1 : synkende ? y - x : x - y; });
+}
+const aapne = new Set();
+/* Et utvalg, et søk eller et filter åpner gruppene. Leseren kan lukke dem, og det som sto åpent før, kommer tilbake etterpå. */
+let lagret = null;
+function aapneForUtvalg() { if (!lagret) lagret = new Set(aapne); for (const [id] of GRUPPER) aapne.add(id); }
+function gjenopprett() { if (lagret) { aapne.clear(); for (const id of lagret) aapne.add(id); lagret = null; } }
+const DELSUM_FOR = { vk: 'vk', ve: 'veo', fk: 'fk', fe: 'feo' };
+const KOLONNER = { samlet: ['vk', 'veo', 'fk', 'feo'], vederlag: ['vk', 'vs', 've', 'veo'], frist: ['fk', 'fs', 'fe', 'feo'], alle: ['vk', 'vs', 've', 'veo', 'fk', 'fs', 'fe', 'feo'] };
+const HODER = { vk: 'Krevd', vs: 'Byggherrens svar', ve: 'Registrert enighet', veo: '<abbr title="I endringsordre">I EO</abbr>', fk: 'Krevd', fs: 'Byggherrens svar', fe: 'Registrert enighet', feo: '<abbr title="I endringsordre">I EO</abbr>' };
+const iUtvalget = { vk: s => !s.erEo && (s.v?.teller || s.v?.utenBelop || s.v?.varslet), ve: s => s.erEo, fk: s => !s.erEo && s.f?.teller, fe: s => s.erEo && s.f.harFrist };
+const sak = kode => SAKER.find(s => s.kode === kode);
+function vises(s) {
+  if (!FILTRE[vis][1](s)) return false;
+  if (finn && !(s.kode + ' ' + s.tittel + ' ' + (s.under || '')).toLowerCase().includes(finn)) return false;
+  if (!utvalg) return true;
+  if (s.uforstaatt) return false;
+  // Kravene som inngår i en endringsordre, følger endringsordren inn i utvalget.
+  return !!iUtvalget[utvalg](s) || (!!s.eo && utvalg[1] === 'e' && !!iUtvalget[utvalg](sak(s.eo)));
+}
+
+/* ── Cellene ── */
+const mangler = (u, kort) => `<span class="mangler">Svar ikke registrert</span>${kort ? '' : `<small>Sendt ${u.dato}</small>`}<small>${u.dager} dager</small>`;
+const svar = d => d.ubesvart ? mangler(d.ubesvart) : (d.svar || '') + (d.sub ? `<small>${d.sub}</small>` : '');
+function krevdV(s, medSvar) {
+  const v = s.v;
+  if (!v.krevd) return '<span class="ikke">Ikke krevd</span>';
+  if (v.trukket) return `<span class="utenfor">${v.krevd}</span><small><span class="stempel">Trukket</span></small>`;
+  // Stolpen står bare ved kravene som teller i summen, så den aldri sammenligner noe som ikke summeres.
+  const stolpe = v.teller ? `<span class="stolpe" style="width:${Math.max(3, Math.round(v.belop / STORST * 100))}%" aria-hidden="true"></span>` : '';
+  return `<span class="${s.eo ? 'utenfor' : ''}">${v.krevd}</span>${stolpe}${medSvar && v.ubesvart ? `<small>Svar ikke registrert</small><small>${v.ubesvart.dager} dager</small>` : ''}`;
+}
+const krevdF = (s, medSvar) => s.f.krevd ? `<span class="${s.eo ? 'utenfor' : ''}">${s.f.krevd}</span>${medSvar && s.f.ubesvart ? `<small>Svar ikke registrert</small><small>${s.f.ubesvart.dager} dager</small>` : ''}` : '<span class="ikke">Ikke krevd</span>';
+function celle(s, k) {
+  const start = k === 'fk' || (k === 'vk') ? ' g-start' : '';
+  if (s.erEo) {
+    const verdi = k === 'veo' ? s.v.eo + (s.bestridt ? `<small><span class="stempel bryt">Bestridt i ${s.bestridt}</span></small>` : '') : k === 'feo' ? s.f.eo : '';
+    const m = k === 'veo' ? 've' : k === 'feo' && s.f.harFrist ? 'fe' : '';
+    return `<td class="n${start}" data-m="${m}">${verdi}</td>`;
+  }
+  const samlet = kolonner === 'samlet';
+  const innhold = { vk: () => krevdV(s, samlet), vs: () => svar(s.v), ve: () => s.v.enig || '', veo: () => '', fk: () => krevdF(s, samlet), fs: () => svar(s.f), fe: () => s.f.enig || '', feo: () => '' }[k]();
+  const m = k === 'vk' && iUtvalget.vk(s) ? 'vk' : k === 'fk' && s.f.teller ? 'fk' : '';
+  return `<td class="n${start}${k[1] === 's' ? ' svar' : k[1] === 'e' && k.length === 2 ? ' enig' : ''}" data-m="${m}">${innhold}</td>`;
+}
+function sakscelle(s, medStempel, forstavelse) {
+  const lenke = `<a class="kode" href="#saken" id="${forstavelse}${s.kode}" data-tittel="${s.tittel}">${s.kode}</a>`;
+  if (s.uforstaatt) return lenke + s.tittel;
+  let info;
+  if (s.erEo) info = [s.omfatter.length ? 'Omfatter ' + s.omfatter.join(' og ') : 'Uten krav om endringsordre', s.merknad].filter(Boolean).join(' · ');
+  else {
+    const f = s.forholdUbesvart ? `<b>Svar ikke registrert på påberopelsen</b>, sendt ${s.forholdUbesvart.dato} · ${s.forholdUbesvart.dager} dager` : `byggherren har ${s.forhold} forholdet`;
+    info = [s.under, f, medStempel && s.eo && `<span class="stempel">Inngår i ${s.eo}</span>`].filter(Boolean).join(' · ');
+  }
+  return `${lenke}${s.tittel}<span class="info">${info}</span>`;
+}
+const rad = (s, barn) => s.uforstaatt
+  ? `<tr class="sak"><th scope="row">${sakscelle(s, false, 'r-')}</th><td colspan="${KOLONNER[kolonner].length}"></td></tr>`
+  : `<tr class="sak${barn ? ' barn' : ''}"><th scope="row">${barn ? `<span class="skjult">Inngår i ${s.eo}: </span>` : ''}${sakscelle(s, !barn, 'r-')}</th>${KOLONNER[kolonner].map(k => celle(s, k)).join('')}</tr>`;
+const SORTERPIL = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2v8m0 0 3-3m-3 3L3 7"/></svg>';
+const kolonnehode = (noekkel, navn, klasse) => `<th scope="col" class="${klasse}"${sorter === noekkel ? ` aria-sort="${synkende ? 'descending' : 'ascending'}"` : ''}><button class="sorter" data-sorter="${noekkel}">${navn}${SORTERPIL}</button></th>`;
+function hode() {
+  const k = KOLONNER[kolonner], v = k.filter(x => x[0] === 'v').length, f = k.length - v;
+  return `<colgroup><col>${k.map(x => `<col class="k-${x}">`).join('')}</colgroup><thead><tr class="grupper"><td></td>
+    ${v ? `<th colspan="${v}" scope="colgroup" class="g-start">Vederlag <small>kr eks. mva.</small></th>` : ''}${f ? `<th colspan="${f}" scope="colgroup" class="g-start">Fristforlengelse</th>` : ''}</tr>
+    <tr>${kolonnehode('kode', 'Sak', '')}${k.map(x => x === 'vk' || x === 'fk' ? kolonnehode(x, HODER[x], 'n g-start') : `<th scope="col" class="n">${HODER[x]}</th>`).join('')}</tr></thead>`;
+}
+/* Delsummene i gruppehodet står i kolonnen de summerer, med antallet under beløpet. */
+function delsum(s, k) {
+  const med = (verdi, notat) => (verdi || '') + (notat ? `<small>${notat}</small>` : '');
+  if (k === 'vk') return med(s.vk.length ? kr(s.vkSum) : '', vNotat(s));
+  if (k === 'veo') return s.ve.length ? med(kr(s.veSum), flertall(s.ve.length, 'endringsordre', 'endringsordrer')) : '';
+  if (k === 'fk') return s.fk.length ? med(flertall(s.fk.length, 'krav', 'krav'), s.fv.length ? s.fv.length + ' varslet' : '') : '';
+  if (k === 'feo') return s.fe.length ? med(s.fe.length + '\u00a0<abbr title="endringsordre med fristforlengelse">EO</abbr>') : '';
+  return '';
+}
+
+/* ── Listeformen (smal skjerm) ── */
+function lsak(s, barn) {
+  const lenke = `<a class="kode" href="#saken" id="l-${s.kode}" data-tittel="${s.tittel}">${s.kode}</a>${s.tittel}`;
+  if (s.uforstaatt) return `<li class="lsak">${lenke}</li>`;
+  if (s.erEo) return `<li class="lsak">${lenke}<div class="lfakta"><span data-m="ve"><span class="lnavn">Vederlag i endringsordren</span>${s.v.eo}</span><span data-m="${s.f.harFrist ? 'fe' : ''}"><span class="lnavn">Frist</span>${s.f.eo}</span></div>
+    <span class="info">${s.omfatter.length ? 'Omfatter ' + s.omfatter.join(' og ') : 'Uten krav om endringsordre'}${s.bestridt ? ` · <span class="stempel">Bestridt i ${s.bestridt}</span>` : ''}</span></li>`;
+  const uten = [s.forholdUbesvart && ['påberopelsen', s.forholdUbesvart], s.v.ubesvart && ['vederlagskravet', s.v.ubesvart], s.f.ubesvart && ['fristkravet', s.f.ubesvart]].filter(Boolean);
+  const linje = (navn, d) => d.svar || d.enig ? `<dt>${navn}</dt><dd>${d.svar || ''}${d.sub ? `<small>${d.sub}</small>` : ''}${d.enig ? `<small>Registrert enighet ${d.enig}</small>` : ''}</dd>` : '';
+  const f = s.forholdUbesvart ? '' : ` · byggherren har ${s.forhold} forholdet`;
+  return `<li class="lsak${barn ? ' barn' : ''}">${lenke}
+    <div class="lfakta"><span data-m="${iUtvalget.vk(s) ? 'vk' : ''}"><span class="lnavn">Vederlag</span>${krevdV(s)}</span><span data-m="${s.f.teller ? 'fk' : ''}"><span class="lnavn">Frist</span>${krevdF(s)}</span>${s.eo ? `<span><span class="stempel">Inngår i ${s.eo}</span></span>` : ''}</div>
+    ${uten.map(([hva, u]) => `<span class="info"><b>Svar ikke registrert på ${hva}</b>, sendt ${u.dato} · ${u.dager} dager</span>`).join('')}
+    <details class="lmer"><summary>Svar og enighet</summary><p class="info">${s.under}${f}${s.eo ? ` · <span class="stempel">Inngår i ${s.eo}</span>` : ''}</p><dl>${linje('Vederlag', s.v) + linje('Frist', s.f) || '<dt>Byggherrens svar</dt><dd>Ikke registrert</dd>'}</dl></details></li>`;
+}
+const LHODE = '';
+
+/* ── Loggen ── */
+function ordnet(medlemmer) {
+  // Krav som inngår i en endringsordre, står under den når endringsordren vises.
+  const koder = new Set(medlemmer.map(s => s.kode)), ut = [];
+  // Sortert etter et beløp står kravene flatt, så rekkefølgen er den leseren ba om.
+  if (sorter !== 'kode') return [...sortert(medlemmer.filter(s => !s.erEo)), ...medlemmer.filter(s => s.erEo)].map(s => [s, false]);
+  for (const s of sortert(medlemmer.filter(s => !s.erEo && !(s.eo && koder.has(s.eo))))) ut.push([s, false]);
+  for (const eo of medlemmer.filter(s => s.erEo)) {
+    ut.push([eo, false]);
+    for (const s of medlemmer.filter(s => s.eo === eo.kode)) ut.push([s, true]);
+  }
+  return ut;
+}
+function tegn() {
+  const soker = vis !== 'alle' || !!finn, filtrert = soker || !!utvalg, k = KOLONNER[kolonner];
+  // Under søk og filter står ingen delsum, fordi radene ikke er det den summerer. Under et utvalg står bare summen utvalget forklarer.
+  const sum = (s, x) => soker || (utvalg && DELSUM_FOR[utvalg] !== x) ? '' : delsum(s, x);
+  let t = `<table class="kol-${kolonner}" aria-labelledby="logg-t">${hode()}`, l = LHODE, vist = 0;
+  const tomme = [];
+  if (gruppert) {
+    for (const [id, navn] of GRUPPER) {
+      const alle = SAKER.filter(s => s.gruppe === id), medlemmer = alle.filter(vises);
+      if (!alle.length) { tomme.push(navn); continue; }
+      if (!medlemmer.length) continue;
+      vist += medlemmer.length;
+      const s = summer(alle), aapen = aapne.has(id);
+      const antall = [s.antKrav && flertall(s.antKrav, 'krav om endringsordre', 'krav om endringsordre'), s.antEo && flertall(s.antEo, 'endringsordre', 'endringsordrer')].filter(Boolean).join(' · ');
+      const viser = medlemmer.length < alle.length ? `<span class="antall viser">${medlemmer.length} av ${alle.length} saker vises</span>` : '';
+      const knapp = `<button aria-expanded="${aapen}" data-gruppe="${id}">${PIL}<span>${navn}</span></button>`;
+      const rader = ordnet(medlemmer);
+      t += `<tbody><tr class="gruppe"><th scope="row">${knapp}<span class="antall">${antall}</span>${viser}</th>${k.map(x => `<td class="n${x === 'vk' || x === 'fk' ? ' g-start' : ''}">${sum(s, x)}</td>`).join('')}</tr></tbody>
+        <tbody${aapen ? '' : ' hidden'}>${rader.map(([x, barn]) => rad(x, barn)).join('')}</tbody>`;
+      const linjer = [['Vederlag krevd utenfor EO', 'vk'], ['Vederlag i endringsordrer', 'veo'], ['Fristforlengelse krevd utenfor EO', 'fk'], ['Endringsordrer med fristforlengelse', 'feo']].map(([navn, x]) => sum(s, x) && `<dt>${navn}</dt><dd>${sum(s, x)}</dd>`).join('');
+      l += `<section class="lgruppe"><header><h3>${knapp}</h3>${viser}<dl class="lsum">${linjer}</dl></header><ul${aapen ? '' : ' hidden'}>${rader.map(([x, barn]) => lsak(x, barn)).join('')}</ul></section>`;
+    }
+    const uten = SAKER.filter(s => s.uforstaatt && vises(s));
+    vist += uten.length;
+    t += `<tbody>${uten.map(s => rad(s)).join('')}</tbody>`;
+    l += `<ul>${uten.map(s => lsak(s)).join('')}</ul>`;
+  } else {
+    const krav = sortert(SAKER.filter(s => !s.erEo && vises(s))), eo = SAKER.filter(s => s.erEo && vises(s));
+    vist = krav.length + eo.length;
+    t += `<tbody>${krav.map(s => rad(s)).join('')}</tbody>`;
+    l += `<ul>${krav.map(s => lsak(s)).join('')}</ul>`;
+    if (eo.length) {
+      t += `<tbody><tr class="underhode"><th colspan="${k.length + 1}" scope="rowgroup">Endringsordrer</th></tr>${eo.map(s => rad(s)).join('')}</tbody>`;
+      l += `<p class="lunderhode">Endringsordrer</p><ul>${eo.map(s => lsak(s)).join('')}</ul>`;
+    }
+  }
+  // Sumraden står i kolonnene delsummene står i, så leseren ser at de går opp i nøkkeltallene.
+  if (vist && !soker) {
+    t += `<tbody><tr class="sum"><th scope="row">Hele prosjektet</th>${k.map(x => `<td class="n${x === 'vk' || x === 'fk' ? ' g-start' : ''}">${sum(HELE, x)}</td>`).join('')}</tr></tbody>`;
+    l += `<dl class="lsum hele"><dt>Hele prosjektet</dt>${[['Vederlag krevd utenfor EO', 'vk'], ['Vederlag i endringsordrer', 'veo'], ['Fristforlengelse krevd utenfor EO', 'fk'], ['Endringsordrer med fristforlengelse', 'feo']].map(([navn, x]) => sum(HELE, x) && `<dt>${navn}</dt><dd>${sum(HELE, x)}</dd>`).join('')}</dl>`;
+  }
+  document.querySelector('#tabell').innerHTML = t + '</table>';
+  document.querySelector('#liste').innerHTML = l;
+  document.querySelector('#tomme').textContent = !vist ? 'Ingen saker i utvalget.' : gruppert && !filtrert && tomme.length ? 'Ingen saker: ' + tomme.join(', ') + '.' : '';
+  document.querySelector('#teller').textContent = filtrert ? `Viser ${vist} av ${SAKER.length} saker` : '';
+  const fold = document.querySelector('#fold');
+  fold.hidden = !gruppert;
+  fold.textContent = aapne.size ? 'Lukk alle gruppene' : 'Åpne alle gruppene';
+  for (const b of document.querySelectorAll('.visning button')) b.setAttribute('aria-pressed', b.dataset.kol === kolonner);
+  for (const c of document.querySelectorAll('[data-m]')) c.classList.toggle('merket', !!utvalg && c.dataset.m === utvalg);
+  for (const b of document.querySelectorAll('.vis')) b.setAttribute('aria-pressed', b.dataset.merk === utvalg);
+  document.querySelector('#sorter-m').value = sorter;
+  for (const b of document.querySelectorAll('#brikker button')) b.setAttribute('aria-pressed', b.dataset.vis === vis);
+  document.querySelector('#mer').textContent = 'Filter og visning' + (vis !== 'alle' ? ' (1)' : '');
+  document.querySelector('#regnestykke').innerHTML = utvalg ? `<span>${regnestykke()}</span><button class="lenkeknapp" id="fjern" type="button">Fjern utvalget</button>` : '';
+}
+
+/* ── Utvalget fra et nøkkeltall: regnestykket som en setning, og bare sakene som inngår ── */
+const lenke = s => `<a href="#rapport" data-til="${s.kode}">${s.kode}</a>`;
+const ramse = d => d.length < 2 ? d.join('') : d.slice(0, -1).join(', ') + ' og ' + d.at(-1);
+const liste = (saker, verdi) => saker.length <= 6 ? ': ' + ramse(saker.map(s => `${lenke(s)} (${verdi(s)})`)) : '';
+function regnestykke() {
+  const h = HELE;
+  if (utvalg === 'vk') {
+    const utenom = [...h.vu, ...h.vv];
+    return `<b>${kr(h.vkSum)}</b> er summen av ${flertall(h.vk.length, 'krav', 'krav')}${liste(h.vk, s => s.v.krevd)}.` +
+      (utenom.length ? ` ${flertall(h.vu.length, 'krav uten beløp', 'krav uten beløp')} og ${flertall(h.vv.length, 'varsel', 'varsler')} vises også, men er ikke med i beløpet${liste(utenom, s => s.v.krevd.toLowerCase())}.` : '');
+  }
+  if (utvalg === 've') return `<b>${kr(h.veSum)}</b> er summen av ${flertall(h.ve.length, 'endringsordre', 'endringsordrer')}${liste(h.ve, s => s.v.eo)}. Kravene som inngår i en endringsordre, står under den og er ikke med i noen sum.`;
+  if (utvalg === 'fk') return `<b>${h.fk.length} krav</b> om fristforlengelse${liste(h.fk, s => s.f.krevd.toLowerCase())}. Dagene legges ikke sammen.`;
+  return `<b>${flertall(h.fe.length, 'endringsordre', 'endringsordrer')}</b> har fristforlengelse${liste(h.fe, s => s.f.eo)}.`;
+}
+document.querySelector('#noekkel').addEventListener('click', h => {
+  const b = h.target.closest('.vis');
+  if (!b) return;
+  utvalg = utvalg === b.dataset.merk ? '' : b.dataset.merk;
+  // Å undersøke en sum nullstiller søket og filteret, så hele grunnlaget vises.
+  if (utvalg) { vis = 'alle'; finn = ''; document.querySelector('#finn').value = ''; aapneForUtvalg(); } else gjenopprett();
+  // Kolonnene følger utvalget, så det markerte feltet alltid er synlig.
+  if (utvalg && kolonner !== 'alle' && kolonner !== 'samlet') kolonner = utvalg[0] === 'v' ? 'vederlag' : 'frist';
+  tegn();
+});
+document.querySelector('#regnestykke').addEventListener('click', h => {
+  if (h.target.id === 'fjern') { const forrige = utvalg; utvalg = ''; gjenopprett(); tegn(); document.querySelector(`[data-merk="${forrige}"]`).focus(); return; }
+  const til = h.target.dataset?.til;
+  if (!til) return;
+  h.preventDefault();
+  const maal = [...document.querySelectorAll(`[id$="-${til}"]`)].find(e => e.offsetWidth);
+  maal?.focus({ preventScroll: true });
+  maal?.scrollIntoView({ block: 'center' });
+});
+document.querySelector('.visning').addEventListener('click', h => {
+  const b = h.target.closest('button');
+  if (b) { kolonner = b.dataset.kol; tegn(); }
+});
+document.querySelector('#grupper').onchange = h => { gruppert = h.target.checked; tegn(); };
+/* Å undersøke saker avslutter utvalget fra et nøkkeltall. */
+function soekEllerFilter() { utvalg = ''; vis !== 'alle' || finn ? aapneForUtvalg() : gjenopprett(); tegn(); }
+document.querySelector('#brikker').innerHTML = Object.entries(FILTRE).filter(([id]) => id !== 'alle').map(([id, [navn, med]]) => `<button type="button" data-vis="${id}" aria-pressed="false">${navn}<small>${SAKER.filter(med).length}</small></button>`).join('');
+document.querySelector('#brikker').addEventListener('click', h => { const b = h.target.closest('button'); if (!b) return; vis = vis === b.dataset.vis ? 'alle' : b.dataset.vis; soekEllerFilter(); });
+document.querySelector('#finn').oninput = h => { finn = h.target.value.trim().toLowerCase(); soekEllerFilter(); };
+document.querySelector('#mer').onclick = h => h.target.setAttribute('aria-expanded', h.target.getAttribute('aria-expanded') !== 'true');
+document.querySelector('#sorter-m').onchange = h => { sorter = h.target.value; synkende = sorter !== 'kode'; tegn(); };
+document.querySelector('#fold').onclick = () => {
+  if (aapne.size) aapne.clear(); else for (const [id] of GRUPPER) aapne.add(id);
+  tegn();
+};
+let sistBesokt;
+for (const flate of ['#tabell', '#liste']) document.querySelector(flate).addEventListener('click', h => {
+  const hode = h.target.closest('[data-sorter]');
+  if (hode) {
+    // Et beløp sorteres størst først ved første klikk, saksnummeret lavest først.
+    const ny = hode.dataset.sorter;
+    synkende = sorter === ny ? !synkende : ny !== 'kode';
+    sorter = ny;
+    tegn();
+    document.querySelector(`#tabell [data-sorter="${ny}"]`).focus();
+    return;
+  }
+  const b = h.target.closest('[data-gruppe]');
+  if (b) {
+    const id = b.dataset.gruppe;
+    aapne.has(id) ? aapne.delete(id) : aapne.add(id);
+    tegn();
+    [...document.querySelectorAll(`[data-gruppe="${id}"]`)].find(e => e.offsetWidth)?.focus();
+    return;
+  }
+  const a = h.target.closest('.kode');
+  if (a) { sistBesokt = a.id; document.querySelector('#valgt-sak').textContent = a.textContent + ' · ' + a.dataset.tittel; }
+});
+window.addEventListener('hashchange', h => {
+  if (new URL(h.oldURL).hash === '#saken' && location.hash === '#rapport' && sistBesokt) {
+    const maal = document.getElementById(sistBesokt);
+    maal?.focus({ preventScroll: true });
+    maal?.scrollIntoView({ block: 'center' });
+  }
+});
+// «Alle kolonner» trenger 1260 px. Smalere vinduer faller tilbake til «Samlet».
+matchMedia('(max-width: 1259px)').addEventListener('change', m => { if (m.matches && kolonner === 'alle') { kolonner = 'samlet'; tegn(); } });
+tegn();
+
+/* ── Sakslisten: finn riktig sak. Det krevde står per sak, summene i rapporten. ── */
+function tegnSaksliste(ord = '') {
+  const treff = [...SAKER].reverse().filter(s => (s.kode + ' ' + s.tittel + ' ' + (s.under || '')).toLowerCase().includes(ord.toLowerCase()));
+  const krevd = (d, navn) => `<span class="s"><span class="e">${navn} </span>${d?.krevd || (d && !d.eo ? '<span class="ikke">Ikke krevd</span>' : '')}</span>`;
+  document.querySelector('#rader').innerHTML = treff.map(s => `<li><a href="#saken"><span class="k">${s.kode}</span><span>${s.tittel}<small>${s.erEo ? 'Endringsordre' : s.under || ''}</small></span>${krevd(s.uforstaatt ? null : s.v, 'Krevd vederlag')}${krevd(s.uforstaatt ? null : s.f, 'Krevd frist')}${PIL}</a></li>`).join('');
+  document.querySelector('#soktreff').textContent = ord ? flertall(treff.length, 'sak', 'saker') : '';
+}
+document.querySelector('#sok').addEventListener('input', h => tegnSaksliste(h.target.value));
+tegnSaksliste();
+</script>
+</body>
+</html>
