@@ -102,16 +102,14 @@ export const ENDRINGSORDREN = haerdet({
   fjernPosten: 'Fjern posten',
   avslaaKravet: 'Avslå kravet',
   /** EO-U49 punkt 69: kravet uten post (#post-uten-krav i skissen). */
-  utenValgTittel: (krav: string) => `${krav[0].toUpperCase()}${krav.slice(1)} har ingen post`,
   utenValgTekst:
     'Velg om kravet inngår i en post, eller om byggherren avslår det. Uten et valg kan endringsordren ikke sendes.',
-  egenPost: 'Gi kravet en post',
+  egenPost: 'Gi kravet en egen post',
+  svaretPaaKravet: 'Hvordan svarer endringsordren på kravet?',
+  teKrever: (hva: string) => `Totalentreprenøren krever ${hva}.`,
   inngaarIPost: (nr: string) => `Inngår i ${nr}`,
   /** EO-U49 punkt 70: avslaget er byggherrens standpunkt, ikke et tilbud. */
-  avslaattTittel: (krav: string) => `Byggherren avslår ${krav}`,
   avslaattTekst: 'Avslaget er byggherrens standpunkt til kravet, ikke et tilbud.',
-  angreAvslaget: 'Angre avslaget',
-  lukkValget: 'Lukk',
   sumFasteBeloep: 'Sum faste beløp',
   // Hva som mangler før brevet kan lages.
   velgForm: (nr: string) => `Velg oppgjørsformen i ${nr}.`,

@@ -2,34 +2,37 @@
   Postene i ett spor i skjemaet for endringsordren (BF-06, skissen `endringsordre-v12.html`,
   `#utkast` til `#post-uten-krav`): én leselinje per post, med kravene en samlet post svarer på
   under, og hvert krav uten post eller med avslag for seg. Én post eller ett krav står åpent om
-  gangen. Hvert krav inngår i én post eller avslås (EO-U49 punkt 23, 69 og 70), og kjernen prøver
-  det samme når brevet lages.
+  gangen, med flaten og foten fra kravskjemaene (`skjemaelementer.css`). Hvert krav inngår i én
+  post eller avslås (EO-U49 punkt 23, 69 og 70), og kjernen prøver det samme når brevet lages.
+  Lista har egne rader og ikke `Postliste`, fordi en samlet post har kravene under seg, og et krav
+  uten post er en annen rad enn en post.
 -->
 <script lang="ts">
-  import { tick } from 'svelte';
   import { dager, kroner, type KravISkjemaet } from '#lib/kjernesak/endringsordre.ts';
+  import Avkrysninger from './Avkrysninger.svelte';
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Oppgjoersfelt from './Oppgjoersfelt.svelte';
+  import Valg from './Valg.svelte';
+  import { fokuser } from './mangler';
   import {
     alleKravene,
     avslaatt,
     dagene,
     egenPost,
     fristeneI,
+    idFor,
     inngaarI,
     kanInngaaI,
     kraveneI,
     kravnavn,
-    kravomtale,
+    kravverdi,
     postenMed,
     postfeil,
     postnummer,
     postverdi,
-    kravverdi,
     sumFasteBeloep,
     tattUt,
-    idFor,
     type KoeISkjemaet,
     type Postutkast,
     type Postvalg,
@@ -58,19 +61,26 @@
   const kravene = $derived(alleKravene(sakene).filter((k) => k.spor === spor));
   const poster = $derived(valg.poster.filter((p) => p.spor === spor));
   const utenPost = $derived(kravene.filter((k) => !postenMed(valg, k.noekkel)));
-  /** Kravene byggherren har tatt ut av den åpne posten, med teksten om følgen (#opplosning). */
+  const sum = $derived(spor === 'vederlag' ? sumFasteBeloep(valg) : null);
+  /** Kravene byggherren har tatt ut av den åpne posten (#opplosning i skissen). */
   let tattUtAv = $state<Record<string, string[]>>({});
   let feilIPosten = $state<Record<string, { felt: string; tekst: string }>>({});
+  /** Svaret byggherren har valgt for et krav uten post, før «Ferdig» (punkt 69). */
+  let svaret = $state<Record<string, string | null>>({});
 
   function sett(ny: Postvalg) {
     valg = ny;
     onendret?.();
   }
 
+  const endret = (p: Postutkast) => {
+    delete feilIPosten[p.id];
+    onendret?.();
+  };
+
   async function aapne(hva: string | null, fokus?: string) {
     aapen = hva;
-    await tick();
-    if (fokus) document.getElementById(fokus)?.focus();
+    if (fokus) await fokuser(() => document.getElementById(fokus));
   }
 
   function aapnePost(p: Postutkast) {
@@ -78,16 +88,29 @@
     void aapne(`post:${p.id}`, id(`post-${p.id}-tittel`));
   }
 
+  function aapneKrav(k: KravISkjemaet) {
+    svaret = { [k.noekkel]: valg.avslag.includes(k.noekkel) ? 'avslag' : null };
+    void aapne(`krav:${k.noekkel}`, id(`krav-${idFor(k.noekkel)}-tittel`));
+  }
+
+  /**
+   * Som `Postliste`: posten kontrolleres, og neste post som ikke er fylt ut, åpnes. Ellers går
+   * fokus til «Endre» (#2862).
+   */
   async function ferdig(p: Postutkast) {
     const feil = postfeil(p, sakene, postnummer(valg, p));
     if (feil) {
       feilIPosten = { ...feilIPosten, [p.id]: feil };
-      document.getElementById(id(`${p.id}-${idFor(feil.felt)}`))?.focus();
+      await fokuser(() => document.getElementById(id(`${p.id}-${idFor(feil.felt)}`)));
       return;
     }
-    delete feilIPosten[p.id];
     tattUtAv = {};
-    await aapne(null, id(`endre-${p.id}`));
+    const i = poster.findIndex((x) => x.id === p.id);
+    const neste = [...poster.slice(i + 1), ...poster.slice(0, i)].find(
+      (x) => postfeil(x, sakene, postnummer(valg, x)) !== null
+    );
+    if (neste) aapnePost(neste);
+    else await aapne(null, id(`endre-${p.id}`));
   }
 
   async function fjernPost(p: Postutkast) {
@@ -97,52 +120,45 @@
   }
 
   function velgKrav(p: Postutkast, k: KravISkjemaet, med: boolean) {
+    const foer = tattUtAv[p.id] ?? [];
     if (med) {
       sett(inngaarI(valg, p.id, k.noekkel));
-      tattUtAv = {
-        ...tattUtAv,
-        [p.id]: (tattUtAv[p.id] ?? []).filter((n) => n !== k.noekkel),
-      };
+      tattUtAv = { ...tattUtAv, [p.id]: foer.filter((n) => n !== k.noekkel) };
     } else {
       sett(tattUt(valg, p.id, k.noekkel));
-      tattUtAv = { ...tattUtAv, [p.id]: [...(tattUtAv[p.id] ?? []), k.noekkel] };
+      tattUtAv = { ...tattUtAv, [p.id]: [...foer, k.noekkel] };
     }
   }
 
-  async function svarMedEgenPost(k: KravISkjemaet) {
-    const ny = crypto.randomUUID();
-    sett(egenPost(valg, k, ny));
-    await aapne(`post:${ny}`, id(`post-${ny}-tittel`));
+  /** Svaret på kravet uten post gjelder når byggherren trykker «Ferdig» (punkt 69). */
+  async function svarPaa(k: KravISkjemaet) {
+    const valgt = svaret[k.noekkel];
+    if (valgt === 'egen') {
+      const ny = crypto.randomUUID();
+      sett(egenPost(valg, k, ny));
+      tattUtAv = {};
+      await aapne(`post:${ny}`, id(`post-${ny}-tittel`));
+      return;
+    }
+    if (valgt === 'avslag') sett(avslaatt(valg, k.noekkel));
+    else if (valgt?.startsWith('post:')) sett(inngaarI(valg, valgt.slice(5), k.noekkel));
+    const posten = postenMed(valg, k.noekkel);
+    await aapne(null, posten ? id(`endre-${posten.id}`) : id(`svar-${idFor(k.noekkel)}`));
   }
 
-  async function svarMedPost(k: KravISkjemaet, p: Postutkast) {
-    sett(inngaarI(valg, p.id, k.noekkel));
-    await aapne(null, id(`endre-${p.id}`));
-  }
-
-  async function avslaa(k: KravISkjemaet) {
-    sett(avslaatt(valg, k.noekkel));
-    await aapne(null, id(`svar-${idFor(k.noekkel)}`));
-  }
-
-  async function angre(k: KravISkjemaet) {
-    sett({ ...valg, avslag: valg.avslag.filter((n) => n !== k.noekkel) });
-    await aapne(`krav:${k.noekkel}`, id(`krav-${idFor(k.noekkel)}-tittel`));
-  }
-
-  const krevd = kravverdi;
-  const gir = (p: Postutkast) => postverdi(p, sakene);
   const krevdKort = (k: KravISkjemaet) =>
-    krevd(k)
+    kravverdi(k)
       .map(([a]) => a)
       .join(', ');
 
-  /** Om kravet etter avkrysningen i den åpne posten: det kravet krever, og hvor det står. */
+  /** Om kravet i avkrysningen i den åpne posten: det kravet krever, og hvor det står. */
   function om(p: Postutkast, k: KravISkjemaet): string {
     const annen = postenMed(valg, k.noekkel);
     const hvor =
       annen && annen.id !== p.id
-        ? ENDRINGSORDREN.harPosten(postnummer(valg, annen))
+        ? annen.kravene.length === 1
+          ? `${ENDRINGSORDREN.harPosten(postnummer(valg, annen))}. ${ENDRINGSORDREN.fjernesVedSamling(postnummer(valg, annen))}`
+          : ENDRINGSORDREN.harPosten(postnummer(valg, annen))
         : valg.avslag.includes(k.noekkel)
           ? ENDRINGSORDREN.avslaatt
           : !annen
@@ -150,12 +166,11 @@
             : null;
     return [ENDRINGSORDREN.krevd(krevdKort(k)), hvor].filter(Boolean).join(' · ');
   }
-
-  const sum = $derived(spor === 'vederlag' ? sumFasteBeloep(valg) : null);
 </script>
 
-{#snippet celler(linjer: [string, string | null][], klasse: string)}
+{#snippet celler(linjer: [string, string | null][], klasse: string, etikett: string)}
   <div class={klasse}>
+    <span class="visually-hidden">{etikett}:</span>
     {#each linjer as [hoved, under], i (i)}
       <span class="verdi">{hoved}</span>
       {#if under}<small>{under}</small>{/if}
@@ -165,259 +180,284 @@
 
 {#snippet kravcelle(k: KravISkjemaet)}
   <p class="hva">
+    <span class="visually-hidden">{ENDRINGSORDREN.gjelderKolonne}:</span>
     <b>{kravnavn(k, sakene)}</b>
     {#if k.spor === 'vederlag' && k.beskrivelse}<span class="beskrivelse">{k.beskrivelse}</span
       >{/if}
   </p>
 {/snippet}
 
+{#snippet posthode(nr: string | null, tittel: string, krever: string | null, hode: string)}
+  <div class="posthode">
+    <h4 id={hode} tabindex="-1">
+      {#if nr}<span class="betegnelse">{nr}</span>{/if}
+      {tittel}
+    </h4>
+    {#if krever}<p class="dempet">{ENDRINGSORDREN.teKrever(krever)}</p>{/if}
+  </div>
+{/snippet}
+
 {#snippet aapenPost(p: Postutkast)}
   {@const nr = postnummer(valg, p)}
   {@const iPosten = kraveneI(p, sakene)}
   {@const feil = feilIPosten[p.id]}
-  <div class="aapen" role="group" aria-labelledby={id(`post-${p.id}-tittel`)}>
-    <h3 id={id(`post-${p.id}-tittel`)} tabindex="-1">
-      <span class="nr">{nr}</span>
-      {iPosten.length === 1 ? kravnavn(iPosten[0], sakene) : ENDRINGSORDREN.samlet(iPosten.length)}
-    </h3>
-    <fieldset class="kravvalg" aria-describedby={id(`${p.id}-kravhjelp`)}>
-      <legend>{ENDRINGSORDREN.kraveneIPosten}</legend>
-      <p class="hjelp" id={id(`${p.id}-kravhjelp`)}>{ENDRINGSORDREN.kraveneIPostenHjelp(spor)}</p>
-      {#each kravene.filter((k) => kanInngaaI(p, k, sakene)) as k (k.noekkel)}
-        {@const med = p.kravene.includes(k.noekkel)}
-        {@const annen = postenMed(valg, k.noekkel)}
-        <label class="krav">
-          <input
-            type="checkbox"
-            checked={med}
-            disabled={med && p.kravene.length === 1}
-            onchange={(e) => velgKrav(p, k, e.currentTarget.checked)}
-          />
-          <span
-            >{kravnavn(k, sakene)} <span class="om">· {om(p, k)}</span>
-            {#if !med && annen && annen.kravene.length === 1}
-              <span class="foelge">{ENDRINGSORDREN.fjernesVedSamling(postnummer(valg, annen))}</span
-              >
-            {/if}
-          </span>
-        </label>
-        {#if !med && tattUtAv[p.id]?.includes(k.noekkel)}
-          <p class="foelge" role="status">
+  {@const kandidater = kravene.filter((k) => kanInngaaI(p, k, sakene))}
+  {@const ute = kandidater.filter((k) => tattUtAv[p.id]?.includes(k.noekkel))}
+  {@render posthode(
+    nr,
+    iPosten.length === 1 ? kravnavn(iPosten[0], sakene) : ENDRINGSORDREN.samlet(iPosten.length),
+    iPosten.length === 1 ? krevdKort(iPosten[0]) : null,
+    id(`post-${p.id}-tittel`)
+  )}
+  {#if kandidater.length > 1}
+    <Avkrysninger
+      id={id(`${p.id}-kravene`)}
+      spoersmaal={ENDRINGSORDREN.kraveneIPosten}
+      hjelp={ENDRINGSORDREN.kraveneIPostenHjelp(spor)}
+      stablet
+      valg={kandidater.map((k) => ({
+        verdi: k.noekkel,
+        tekst: kravnavn(k, sakene),
+        forklaring: om(p, k),
+        laast: p.kravene.length === 1 && p.kravene[0] === k.noekkel,
+      }))}
+      erValgt={(n) => p.kravene.includes(n)}
+      onendre={(n, med) => {
+        const k = kandidater.find((x) => x.noekkel === n);
+        if (k) velgKrav(p, k, med);
+      }}
+    />
+    {#if ute.length}
+      <div role="status">
+        {#each ute as k (k.noekkel)}
+          <p class="dempet">
             {(spor === 'frist' ? ENDRINGSORDREN.tattUtFristen : ENDRINGSORDREN.tattUt)(
               kravnavn(k, sakene),
               nr
             )}
           </p>
-        {/if}
-      {/each}
-    </fieldset>
+        {/each}
+      </div>
+    {/if}
+  {/if}
 
-    {#if p.spor === 'vederlag'}
-      {@const krevdOverslag =
-        iPosten.length === 1 && iPosten[0].spor === 'vederlag' ? iPosten[0].overslag : null}
-      <Oppgjoersfelt
-        valg={p}
-        id={(felt) => id(`${p.id}-${felt}`)}
-        feil={(felt) => (feil?.felt === felt ? feil.tekst : null)}
-        justering
-        tekster={ENDRINGSORDREN.oppgjoersfeltene}
-        oninput={() => {
-          delete feilIPosten[p.id];
-          onendret?.();
-        }}
+  {#if p.spor === 'vederlag'}
+    {@const krevdOverslag =
+      iPosten.length === 1 && iPosten[0].spor === 'vederlag' ? iPosten[0].overslag : null}
+    <Oppgjoersfelt
+      valg={p}
+      id={(felt) => id(`${p.id}-${felt}`)}
+      feil={(felt) => (feil?.felt === felt ? feil.tekst : null)}
+      justering
+      tekster={ENDRINGSORDREN.oppgjoersfeltene}
+      oninput={() => endret(p)}
+    />
+    <!-- Skissen versjon 12, `#regningsarbeid`: overslaget totalentreprenøren oppga, kan brukes. -->
+    {#if p.form === 'regningsarbeid' && krevdOverslag !== null}
+      <p class="dempet">
+        {ENDRINGSORDREN.overslagetTilTe(kroner(krevdOverslag))}
+        <Knapp
+          variant="lenke"
+          iFlukt
+          onclick={() => {
+            p.overslag = String(krevdOverslag);
+            endret(p);
+          }}>{ENDRINGSORDREN.brukOverslaget}</Knapp
+        >
+      </p>
+    {/if}
+  {:else}
+    {@const frister = fristeneI(p, sakene)}
+    {@const enighet =
+      iPosten.length === 1 && iPosten[0].spor === 'frist' ? iPosten[0].enighet : null}
+    {#each frister as f (f.noekkel)}
+      {@const avtalt = enighet?.[f.noekkel]}
+      {@const skrevet = dagene(p.dager[f.noekkel] ?? '')}
+      {@const felt = id(`${p.id}-${idFor(`dager-${f.noekkel}`)}`)}
+      {@const avviker = avtalt !== undefined && skrevet !== undefined && skrevet !== avtalt}
+      <Linjefelt
+        id={felt}
+        etikett={frister.length > 1
+          ? f.betegnelse
+          : iPosten.length > 1
+            ? ENDRINGSORDREN.antallDagerSamlet
+            : ENDRINGSORDREN.antallDager}
+        hjelp={avtalt !== undefined ? ENDRINGSORDREN.enigeOm(dager(avtalt), f.betegnelse) : null}
+        enhet="dager"
+        bredde="tall"
+        inputmode="numeric"
+        paakrevd
+        etter={avviker ? [`${felt}-avvik`] : []}
+        bind:verdi={() => p.dager[f.noekkel] ?? '', (t) => (p.dager[f.noekkel] = t)}
+        feil={feil?.felt === `dager-${f.noekkel}` ? feil.tekst : null}
+        oninput={() => endret(p)}
       />
-      {#if p.form === 'regningsarbeid' && krevdOverslag !== null}
-        <p class="under-felt">
-          {ENDRINGSORDREN.overslagetTilTe(kroner(krevdOverslag))}
+      <!-- Skissen versjon 12, `#enighet`: avviket fra enigheten, og veien tilbake til den. -->
+      {#if avviker && avtalt !== undefined}
+        <p class="dempet" id={`${felt}-avvik`}>
+          {ENDRINGSORDREN.avvikerFraEnigheten}
           <Knapp
             variant="lenke"
-            kompakt
+            iFlukt
             onclick={() => {
-              p.overslag = String(krevdOverslag);
-              onendret?.();
-            }}>{ENDRINGSORDREN.brukOverslaget}</Knapp
+              p.dager[f.noekkel] = String(avtalt);
+              endret(p);
+            }}>{ENDRINGSORDREN.brukDagene(dager(avtalt))}</Knapp
           >
         </p>
       {/if}
-    {:else}
-      {@const frister = fristeneI(p, sakene)}
-      {@const enighet =
-        iPosten.length === 1 && iPosten[0].spor === 'frist' ? iPosten[0].enighet : null}
-      {#each frister as f (f.noekkel)}
-        {@const avtalt = enighet?.[f.noekkel]}
-        {@const skrevet = dagene(p.dager[f.noekkel] ?? '')}
-        <Linjefelt
-          id={id(`${p.id}-${idFor(`dager-${f.noekkel}`)}`)}
-          etikett={frister.length > 1
-            ? f.betegnelse
-            : iPosten.length > 1
-              ? ENDRINGSORDREN.antallDagerSamlet
-              : ENDRINGSORDREN.antallDager}
-          hjelp={avtalt !== undefined ? ENDRINGSORDREN.enigeOm(dager(avtalt), f.betegnelse) : null}
-          enhet="dager"
-          bredde="tall"
-          inputmode="numeric"
-          paakrevd
-          bind:verdi={p.dager[f.noekkel]}
-          feil={feil?.felt === `dager-${f.noekkel}` ? feil.tekst : null}
-          oninput={() => {
-            delete feilIPosten[p.id];
-            onendret?.();
-          }}
-        >
-          {#if avtalt !== undefined && skrevet !== undefined && skrevet !== avtalt}
-            <p class="under-felt">
-              {ENDRINGSORDREN.avvikerFraEnigheten}
-              <Knapp
-                variant="lenke"
-                kompakt
-                onclick={() => {
-                  p.dager[f.noekkel] = String(avtalt);
-                  onendret?.();
-                }}>{ENDRINGSORDREN.brukDagene(dager(avtalt))}</Knapp
-              >
-            </p>
-          {/if}
-        </Linjefelt>
-      {/each}
-    {/if}
+    {/each}
+  {/if}
 
-    <div class="postfot">
-      <Knapp variant="primaer" onclick={() => ferdig(p)}>{ENDRINGSORDREN.ferdig}</Knapp>
-      <Knapp variant="lenke" dempet onclick={() => fjernPost(p)}>{ENDRINGSORDREN.fjernPosten}</Knapp
-      >
-    </div>
+  <div class="postfot">
+    <Knapp variant="primaer" onclick={() => ferdig(p)}>{ENDRINGSORDREN.ferdig}</Knapp>
+    <Knapp variant="lenke" iFlukt onclick={() => fjernPost(p)}>{ENDRINGSORDREN.fjernPosten}</Knapp>
   </div>
 {/snippet}
 
 {#snippet aapentKrav(k: KravISkjemaet)}
-  {@const avslatt = valg.avslag.includes(k.noekkel)}
-  {@const omtale = kravomtale(k, sakene)}
-  <div class="valget" role="group" aria-labelledby={id(`krav-${idFor(k.noekkel)}-tittel`)}>
-    <h3 id={id(`krav-${idFor(k.noekkel)}-tittel`)} tabindex="-1">
-      {avslatt ? ENDRINGSORDREN.avslaattTittel(omtale) : ENDRINGSORDREN.utenValgTittel(omtale)}
-    </h3>
-    <p>
-      {avslatt ? ENDRINGSORDREN.avslaattTekst : ENDRINGSORDREN.utenValgTekst}
-    </p>
-    <div class="handlingene">
-      <Knapp onclick={() => svarMedEgenPost(k)}>{ENDRINGSORDREN.egenPost}</Knapp>
-      {#each poster.filter((p) => kanInngaaI(p, k, sakene)) as p (p.id)}
-        <Knapp variant="lenke" onclick={() => svarMedPost(k, p)}
-          >{ENDRINGSORDREN.inngaarIPost(postnummer(valg, p))}</Knapp
-        >
-      {/each}
-      {#if avslatt}
-        <Knapp variant="lenke" onclick={() => angre(k)}>{ENDRINGSORDREN.angreAvslaget}</Knapp>
-      {:else}
-        <Knapp variant="lenke" onclick={() => avslaa(k)}>{ENDRINGSORDREN.avslaaKravet}</Knapp>
-      {/if}
-      <Knapp variant="lenke" dempet onclick={() => aapne(null, id(`svar-${idFor(k.noekkel)}`))}
-        >{ENDRINGSORDREN.lukkValget}</Knapp
-      >
-    </div>
+  {@const andre = poster.filter((p) => kanInngaaI(p, k, sakene))}
+  {@render posthode(null, kravnavn(k, sakene), krevdKort(k), id(`krav-${idFor(k.noekkel)}-tittel`))}
+  <Valg
+    navn={id(`krav-${idFor(k.noekkel)}-svaret`)}
+    spoersmaal={ENDRINGSORDREN.svaretPaaKravet}
+    hjelp={ENDRINGSORDREN.utenValgTekst}
+    lett
+    stablet
+    valg={[
+      { verdi: 'egen', tekst: ENDRINGSORDREN.egenPost },
+      ...andre.map((p) => {
+        const iPosten = kraveneI(p, sakene);
+        return {
+          verdi: `post:${p.id}`,
+          tekst: ENDRINGSORDREN.inngaarIPost(postnummer(valg, p)),
+          forklaring:
+            iPosten.length === 1
+              ? kravnavn(iPosten[0], sakene)
+              : ENDRINGSORDREN.samlet(iPosten.length),
+        };
+      }),
+      {
+        verdi: 'avslag',
+        tekst: ENDRINGSORDREN.avslaaKravet,
+        forklaring: ENDRINGSORDREN.avslaattTekst,
+      },
+    ]}
+    bind:verdi={() => svaret[k.noekkel] ?? null, (v) => (svaret[k.noekkel] = v)}
+  />
+  <div class="postfot">
+    <Knapp variant="primaer" onclick={() => svarPaa(k)}>{ENDRINGSORDREN.ferdig}</Knapp>
   </div>
 {/snippet}
 
-{#if !kravene.length && !poster.length}
-  <p class="dempet">{ENDRINGSORDREN.ingenKrav(spor)}</p>
-{:else}
-  <!-- Overskriftene over leselinjene; hver celle sier det samme for skjermleseren. -->
-  <div class="rad kolonner" aria-hidden="true">
-    <span>{ENDRINGSORDREN.postkolonne}</span>
-    <span>{ENDRINGSORDREN.gjelderKolonne}</span>
-    <span class="hoeyre">{ENDRINGSORDREN.krevdKolonne}</span>
-    <span class="hoeyre">{ENDRINGSORDREN.endringsordrenKolonne}</span>
-  </div>
-  <ul class="poster">
-    {#each poster as p (p.id)}
-      {@const nr = postnummer(valg, p)}
-      {@const iPosten = kraveneI(p, sakene)}
-      <li>
-        {#if aapen === `post:${p.id}`}
-          {@render aapenPost(p)}
-        {:else}
-          <div class="rad" class:hode={iPosten.length > 1}>
-            <span class="nr">{nr}</span>
-            {#if iPosten.length === 1}
-              {@render kravcelle(iPosten[0])}
-              {@render celler(krevd(iPosten[0]), 'tall')}
-            {:else}
-              <p class="hva"><b>{ENDRINGSORDREN.samlet(iPosten.length)}</b></p>
-              <div class="tall"></div>
-            {/if}
-            {@render celler(gir(p), 'tall gir')}
-            <Knapp
-              variant="lenke"
-              kompakt
-              dempet
-              id={id(`endre-${p.id}`)}
-              aria-label={ENDRINGSORDREN.endrePost(nr)}
-              onclick={() => aapnePost(p)}>{ENDRINGSORDREN.endre}</Knapp
-            >
-          </div>
-          {#if iPosten.length > 1}
-            <ul class="delene">
-              {#each iPosten as k (k.noekkel)}
-                <li class="rad del">
-                  <span class="nr"></span>
-                  {@render kravcelle(k)}
-                  {@render celler(krevd(k), 'tall')}
-                </li>
-              {/each}
-            </ul>
-          {/if}
-        {/if}
-      </li>
-    {/each}
-    {#each utenPost as k (k.noekkel)}
-      {@const avslatt = valg.avslag.includes(k.noekkel)}
-      <li>
-        <div class="rad">
-          <span class="nr"></span>
-          {@render kravcelle(k)}
-          {@render celler(krevd(k), 'tall')}
-          <div class="tall gir">
-            <span class={avslatt ? 'verdi' : 'ingen'}
-              >{avslatt ? ENDRINGSORDREN.avslaas : ENDRINGSORDREN.ingenPost}</span
-            >
-          </div>
-          <Knapp
-            variant="lenke"
-            kompakt
-            dempet={avslatt}
-            id={id(`svar-${idFor(k.noekkel)}`)}
-            aria-label={avslatt
-              ? ENDRINGSORDREN.endreValget(kravnavn(k, sakene))
-              : ENDRINGSORDREN.svarPaa(kravnavn(k, sakene))}
-            aria-expanded={aapen === `krav:${k.noekkel}`}
-            onclick={() =>
-              aapne(
-                aapen === `krav:${k.noekkel}` ? null : `krav:${k.noekkel}`,
-                id(`krav-${idFor(k.noekkel)}-tittel`)
-              )}>{avslatt ? ENDRINGSORDREN.endre : ENDRINGSORDREN.svar}</Knapp
-          >
-        </div>
-        {#if aapen === `krav:${k.noekkel}`}{@render aapentKrav(k)}{/if}
-      </li>
-    {/each}
-  </ul>
-  {#if sum !== null}
-    <div class="rad sum">
-      <span class="nr"></span>
-      <p class="hva">{ENDRINGSORDREN.sumFasteBeloep}</p>
-      <div class="tall"></div>
-      <div class="tall gir"><span class="verdi">{kroner(sum)}</span></div>
+<div class="innfelte-poster">
+  {#if !kravene.length && !poster.length}
+    <p class="dempet">{ENDRINGSORDREN.ingenKrav(spor)}</p>
+  {:else}
+    <!-- Overskriftene over leselinjene; hver celle sier det samme for skjermleseren. -->
+    <div class="rad kolonner" aria-hidden="true">
+      <span>{ENDRINGSORDREN.postkolonne}</span>
+      <span>{ENDRINGSORDREN.gjelderKolonne}</span>
+      <span class="hoeyre">{ENDRINGSORDREN.krevdKolonne}</span>
+      <span class="hoeyre">{ENDRINGSORDREN.endringsordrenKolonne}</span>
     </div>
+    <ul class="poster">
+      {#each poster as p (p.id)}
+        {@const nr = postnummer(valg, p)}
+        {@const iPosten = kraveneI(p, sakene)}
+        {@const erAapen = aapen === `post:${p.id}`}
+        <li class="post" class:aapen-post={erAapen}>
+          {#if erAapen}
+            {@render aapenPost(p)}
+          {:else}
+            <div class="rad" class:hode={iPosten.length > 1}>
+              <span class="nr betegnelse"
+                ><span class="visually-hidden">{ENDRINGSORDREN.postkolonne}</span> {nr}</span
+              >
+              {#if iPosten.length === 1}
+                {@render kravcelle(iPosten[0])}
+                {@render celler(kravverdi(iPosten[0]), 'tall', ENDRINGSORDREN.krevdKolonne)}
+              {:else}
+                <p class="hva"><b>{ENDRINGSORDREN.samlet(iPosten.length)}</b></p>
+                <div class="tall"></div>
+              {/if}
+              {@render celler(
+                postverdi(p, sakene),
+                'tall gir',
+                ENDRINGSORDREN.endringsordrenKolonne
+              )}
+              <Knapp
+                variant="lenke"
+                kompakt
+                dempet
+                id={id(`endre-${p.id}`)}
+                aria-label={ENDRINGSORDREN.endrePost(nr)}
+                onclick={() => aapnePost(p)}>{ENDRINGSORDREN.endre}</Knapp
+              >
+            </div>
+            {#if iPosten.length > 1}
+              <ul class="delene">
+                {#each iPosten as k (k.noekkel)}
+                  <li class="rad del">
+                    <span class="nr"></span>
+                    {@render kravcelle(k)}
+                    {@render celler(kravverdi(k), 'tall', ENDRINGSORDREN.krevdKolonne)}
+                  </li>
+                {/each}
+              </ul>
+            {/if}
+          {/if}
+        </li>
+      {/each}
+      {#each utenPost as k (k.noekkel)}
+        {@const avslatt = valg.avslag.includes(k.noekkel)}
+        {@const erAapen = aapen === `krav:${k.noekkel}`}
+        <li class="post" class:aapen-post={erAapen}>
+          {#if erAapen}
+            {@render aapentKrav(k)}
+          {:else}
+            <div class="rad">
+              <span class="nr"></span>
+              {@render kravcelle(k)}
+              {@render celler(kravverdi(k), 'tall', ENDRINGSORDREN.krevdKolonne)}
+              <div class="tall gir">
+                <span class="visually-hidden">{ENDRINGSORDREN.endringsordrenKolonne}:</span>
+                <span class={avslatt ? 'verdi' : 'ingen'}
+                  >{avslatt ? ENDRINGSORDREN.avslaas : ENDRINGSORDREN.ingenPost}</span
+                >
+              </div>
+              <Knapp
+                variant="lenke"
+                kompakt
+                dempet={avslatt}
+                id={id(`svar-${idFor(k.noekkel)}`)}
+                aria-label={avslatt
+                  ? ENDRINGSORDREN.endreValget(kravnavn(k, sakene))
+                  : ENDRINGSORDREN.svarPaa(kravnavn(k, sakene))}
+                onclick={() => aapneKrav(k)}
+                >{avslatt ? ENDRINGSORDREN.endre : ENDRINGSORDREN.svar}</Knapp
+              >
+            </div>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+    <!-- Sumraden som i kravskjemaet (`Vederlagskrav`, «Sum faste beløp i kravpostene»). -->
+    {#if sum !== null}
+      <p class="rad sum">
+        <span>{ENDRINGSORDREN.sumFasteBeloep}</span>
+        <span class="num">{kroner(sum)}</span>
+      </p>
+    {/if}
   {/if}
-{/if}
+</div>
 
 <style>
   /* Leselinjene i kolonner (skissen versjon 12, `.poster`): nummeret, kravet, det krevde, det
      endringsordren gir og handlingen. */
   .rad {
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) 150px 170px 64px;
+    grid-template-columns: 34px minmax(0, 1fr) 150px 170px 56px;
     column-gap: var(--spacing-3);
     align-items: baseline;
     padding: var(--spacing-3) 0;
@@ -437,7 +477,12 @@
     margin: 0;
     padding: 0;
   }
-  .poster > li {
+  .post {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+  .post:not(:global(.aapen-post)) {
     border-bottom: var(--rule);
   }
   .rad.hode {
@@ -452,7 +497,9 @@
   }
   .nr {
     font-weight: 600;
-    color: var(--ink);
+  }
+  .betegnelse {
+    color: var(--brand);
     font-variant-numeric: tabular-nums;
   }
   .hva {
@@ -487,12 +534,18 @@
   .ingen {
     color: var(--ink-3);
   }
+  /* Som `.sum` i `Vederlagskrav`. */
   .sum {
-    border-bottom: 0;
-  }
-  .sum .hva {
+    margin: 0;
+    font-size: 14px;
     font-weight: 600;
-    color: var(--ink);
+  }
+  .sum > :first-child {
+    grid-column: 1 / 4;
+  }
+  .sum > .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
   .hoeyre {
     text-align: right;
@@ -502,100 +555,23 @@
     color: var(--ink-3);
     font-size: 14px;
   }
-  /* Den åpne posten erstatter leselinja (skissen, `.aapen-post`). */
-  .aapen,
-  .valget {
-    display: grid;
-    gap: var(--spacing-4);
-    justify-items: start;
-    margin: var(--spacing-2) 0 var(--spacing-3);
-    padding: var(--spacing-5);
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
+  /* Overskriften i den åpne posten, som `posthode` i `Postliste` og `postnavn` i `Vederlagskrav`. */
+  .posthode {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
   }
-  .aapen > :global(*) {
-    max-width: 100%;
-  }
-  h3 {
+  h4 {
+    display: flex;
+    gap: var(--spacing-3);
     margin: 0;
     font-size: 16px;
     font-weight: 600;
     color: var(--ink);
+    overflow-wrap: anywhere;
   }
-  h3:focus {
+  h4:focus {
     outline: none;
-  }
-  h3 .nr {
-    margin-right: var(--spacing-2);
-  }
-  .valget p {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 14px;
-  }
-  .kravvalg {
-    display: grid;
-    gap: var(--spacing-2);
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .kravvalg legend {
-    padding: 0;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .hjelp {
-    margin: 0 0 var(--spacing-1);
-    color: var(--ink-3);
-    font-size: 14px;
-  }
-  .krav {
-    display: flex;
-    gap: var(--spacing-3);
-    align-items: baseline;
-    min-height: 32px;
-    color: var(--ink);
-    font-size: 14px;
-    cursor: pointer;
-  }
-  .krav input {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    accent-color: var(--ink);
-  }
-  .krav input:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
-  }
-  .om {
-    color: var(--ink-3);
-  }
-  .foelge {
-    display: block;
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 14px;
-  }
-  p.foelge {
-    padding-left: calc(18px + var(--spacing-3));
-  }
-  .under-felt {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 14px;
-  }
-  .postfot,
-  .handlingene {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-4);
-  }
-  .postfot {
-    width: 100%;
-    justify-content: space-between;
   }
   /* Smalt står kravet over tallene, og overskriftene faller bort. */
   @media (max-width: 640px) {
@@ -614,6 +590,9 @@
     .rad > :global(button) {
       grid-column: 3;
       grid-row: 1;
+    }
+    .sum > :first-child {
+      grid-column: 1 / 3;
     }
   }
 </style>

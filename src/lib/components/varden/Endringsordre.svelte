@@ -21,6 +21,7 @@
   import { tick, untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
+  import Avkrysninger from './Avkrysninger.svelte';
   import Endringsordreposter from './Endringsordreposter.svelte';
   import Brevkontroll, { detSomKontrolleres, kontrollbrev } from './Brevkontroll.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
@@ -557,27 +558,20 @@
               feil={feil.konsekvenser ?? null}
             />
             {#if u.harKonsekvenser}
-              <fieldset
-                class="gruppe"
+              <Avkrysninger
                 id={id('hvilke')}
-                tabindex="-1"
-                aria-describedby={feil.hvilke ? id('hvilke-feil') : undefined}
-              >
-                <legend>{ENDRINGSORDREN.hvilke}</legend>
-                {#if feil.hvilke}<p class="feil" id={id('hvilke-feil')}>{feil.hvilke}</p>{/if}
-                <div class="avkrysningene">
-                  {#each ['sha', 'kvalitet', 'annet'] as const as k (k)}
-                    <label class:valgt={u[k]}>
-                      <input
-                        type="checkbox"
-                        bind:checked={u[k]}
-                        onchange={() => delete feil.hvilke}
-                      />
-                      {ENDRINGSORDREN[k]}
-                    </label>
-                  {/each}
-                </div>
-              </fieldset>
+                spoersmaal={ENDRINGSORDREN.hvilke}
+                valg={(['sha', 'kvalitet', 'annet'] as const).map((k) => ({
+                  verdi: k,
+                  tekst: ENDRINGSORDREN[k],
+                }))}
+                erValgt={(k) => u[k]}
+                onendre={(k, valgt) => {
+                  u[k] = valgt;
+                  delete feil.hvilke;
+                }}
+                feil={feil.hvilke ?? null}
+              />
               <Tekstomraade
                 id={id('konsekvensbeskrivelse')}
                 etikett={ENDRINGSORDREN.konsekvensbeskrivelse}
@@ -754,53 +748,6 @@
     background: var(--surface);
   }
   .kandidat:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
-  }
-  .gruppe {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-    border: 0;
-    padding: 0;
-    margin: 0;
-  }
-  .gruppe:focus {
-    outline: none;
-  }
-  .gruppe legend {
-    font-weight: 600;
-    color: var(--ink);
-    margin-bottom: var(--spacing-1);
-  }
-  /* Kortene på én rad, som «Ja» og «Nei» over (`Valg`, prototypen). */
-  .avkrysningene {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-2);
-  }
-  /* Samme høyde og flate som valgkortene i `Valg`, så målet er stort nok (WCAG 2.5.5). */
-  .gruppe label {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-3);
-    min-height: 48px;
-    padding: 0 var(--spacing-4);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-felt);
-    background: var(--surface);
-    color: var(--ink);
-    font-weight: 500;
-    cursor: pointer;
-  }
-  .gruppe label:hover {
-    background: var(--surface-inset);
-  }
-  .gruppe label.valgt {
-    background: var(--surface-selected);
-    border-color: var(--ink);
-  }
-  .gruppe label:has(input:focus-visible) {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
   }

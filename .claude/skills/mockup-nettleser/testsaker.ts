@@ -2658,7 +2658,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/eo-poster-mangler-bh.png`, fullPage: true });
       await bh.getByRole('button', { name: /^Svar på .* Fristforlengelse/ }).click();
       await bh.screenshot({ path: `${ut}/eo-poster-uten-post-bh.png`, fullPage: true });
-      await bh.getByRole('button', { name: 'Avslå kravet' }).click();
+      await bh.getByRole('radio', { name: /^Avslå kravet/ }).check();
+      await bh.getByRole('button', { name: 'Ferdig' }).click();
       await bh.screenshot({ path: `${ut}/eo-poster-avslag-bh.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/eo-poster-avslag-bh-390.png`, fullPage: true });

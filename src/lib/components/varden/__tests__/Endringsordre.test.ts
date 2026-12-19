@@ -187,7 +187,8 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(screen.queryByRole('checkbox', { name: /kontrollert brevet/ })).toBeNull();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Svar på KOE-18 Fristforlengelse' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Avslå kravet' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Avslå kravet/ }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     await seBrevet();
     await screen.findByRole('checkbox', { name: /kontrollert brevet/ });
     expect(
