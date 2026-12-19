@@ -452,7 +452,8 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(document.activeElement).toBe(seksjonen.getByRole('group', { name: 'Oppgjørsform' }));
     await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
     expect(seksjonen.queryByRole('group', { name: 'Oppgjørsform' })).toBeNull();
-    expect(document.activeElement).toBe(knapp('Endre særskilt vederlagsjustering'));
+    // #3143: oppgjørsformen er ikke valgt, så posten har «Fyll ut».
+    expect(document.activeElement).toBe(knapp('Fyll ut særskilt vederlagsjustering'));
 
     // MM-U32: en oppgjørsform som ikke er valgt, står i oppsummeringen, og lenken åpner valget.
     await fireEvent.click(knapp('Se brevet før sending'));
@@ -586,7 +587,8 @@ describe('en post i panelet «Punktene i brevet» åpner posten og flytter fokus
     expect(await fireEvent.click(lenken)).toBe(false);
     await vi.waitFor(() => expect(felt('Beskrivelse av posten')).toHaveFocus());
     expect(felt('Beskrivelse av posten').value).toBe('Tetting av gjennomføringer');
-    expect(screen.getByRole('button', { name: 'Endre P1' })).toBeInTheDocument();
+    // #3143: P1 har ingen oppgjørsform, så posten har «Fyll ut».
+    expect(screen.getByRole('button', { name: 'Fyll ut P1' })).toBeInTheDocument();
   });
 
   it('en trukket post åpnes ikke, og fokus står på «Angre» for posten', async () => {
