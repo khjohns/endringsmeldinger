@@ -39,7 +39,6 @@
     type Kravpostvarsel,
     type Varselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
-  import Knapperad from './Knapperad.svelte';
   import Datorader from './Datorader.svelte';
   import { kravetOgSvaret } from './vederlagsoversikt';
   import Brevskjema from './Brevskjema.svelte';
@@ -55,6 +54,7 @@
   import { sendeflyt } from './sendeflyt.svelte';
   import { punktetISyne } from './punktetisyne.svelte';
   import Linjefelt from './Linjefelt.svelte';
+  import Oppgjoersfelt from './Oppgjoersfelt.svelte';
   import Tidslinje from './Tidslinje.svelte';
   import Valg from './Valg.svelte';
   import { beloepet } from './kommandoer';
@@ -153,7 +153,6 @@
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
-  type Beloepsfelt = 'beloep' | 'anslag' | 'overslag';
 
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'vederlag', lagtTil?.dato));
@@ -661,82 +660,20 @@
   }
 </script>
 
-{#snippet beloepsfelt(
-  felt: string,
-  etikett: string,
-  hjelp: string,
-  eier: Partial<Record<Beloepsfelt, string>>,
-  noekkel: Beloepsfelt,
-  paakrevd: boolean
-)}
-  {@const f = feil(felt)}
-  <Linjefelt
-    id={id(felt)}
-    {etikett}
-    {hjelp}
-    enhet="kr"
-    bredde="tall"
-    inputmode="decimal"
-    bind:verdi={() => eier[noekkel] ?? '', (t) => (eier[noekkel] = t)}
-    feil={f}
-    {paakrevd}
-    valgfri={!paakrevd}
-  />
-{/snippet}
-
 <!-- Oppgjørsformen med feltet den tar, i en kravpost og i den særskilte posten (OV-U106).
-     `post` gir valget av enhetsprisene, som bare kravposten har ennå. -->
+     `post` gir valget av enhetsprisene og PNS, som bare kravposten har ennå. -->
 {#snippet oppgjoersfelt(
   p: Oppgjoersvalg,
   felt: (navn: string) => string,
   post: Kravpostvalg | null
 )}
-  <Knapperad
-    navn={id(felt('form'))}
-    spoersmaal={KRAVSKJEMA.form}
-    valg={KRAVSKJEMA.former}
-    bind:verdi={p.form}
-    feil={feil(felt('form'))}
-  />
-  <div class="belop-og-pns">
-    {#if p.form === 'tilbud'}
-      {@render beloepsfelt(
-        felt('beloep'),
-        KRAVSKJEMA.beloep,
-        KRAVSKJEMA.beloepHjelp,
-        p,
-        'beloep',
-        true
-      )}
-    {:else if p.form === 'enhetspriser'}
-      {#if post}
-        <Knapperad
-          navn={id(felt('justert'))}
-          spoersmaal={KRAVSKJEMA.justert}
-          hjemmel={['34.3.2']}
-          valg={KRAVSKJEMA.justeringer}
-          bind:verdi={post.justert}
-          feil={feil(felt('justert'))}
-        />
-      {/if}
-      {@render beloepsfelt(
-        felt('anslag'),
-        KRAVSKJEMA.anslag,
-        KRAVSKJEMA.anslagHjelp,
-        p,
-        'anslag',
-        false
-      )}
-    {:else if p.form === 'regningsarbeid'}
-      {@render beloepsfelt(
-        felt('overslag'),
-        KRAVSKJEMA.overslag,
-        KRAVSKJEMA.overslagHjelp,
-        p,
-        'overslag',
-        false
-      )}
-    {/if}
+  <Oppgjoersfelt
+    valg={p}
+    id={(f) => id(felt(f))}
+    feil={(f) => feil(felt(f))}
+    justering={post !== null}
+    tekster={KRAVSKJEMA}
+  >
     {#if post}
       <Linjefelt
         id={id(felt('pns'))}
@@ -747,7 +684,7 @@
         bind:verdi={post.pns}
       />
     {/if}
-  </div>
+  </Oppgjoersfelt>
   <!-- Den særskilte posten har ikke varselet etter punkt 34.4 i skjemaet ennå (OV-U106). -->
   {#if !post && p.form === 'regningsarbeid'}
     <p class="varsellinje">{KRAVSKJEMA.regningsarbeidVarsles}</p>
@@ -1549,28 +1486,6 @@
   }
   .kompakt :global(svg) {
     flex: none;
-  }
-  .belop-og-pns {
-    display: grid;
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-    gap: var(--spacing-4);
-  }
-  .belop-og-pns :global(.felt) {
-    min-width: 0;
-  }
-  .belop-og-pns :global(.felt > .dempet) {
-    order: 1;
-  }
-  .belop-og-pns :global(.inndata) {
-    width: 100%;
-  }
-  .belop-og-pns :global(fieldset) {
-    grid-column: 1/-1;
-  }
-  @media (max-width: 700px) {
-    .belop-og-pns {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
   .seksjon.fold {
     padding-block: 0;
