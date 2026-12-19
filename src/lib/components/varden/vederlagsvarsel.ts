@@ -6,76 +6,42 @@
  * det den ikke godtar.
  */
 
-import type { Kommando } from '#kjerne/kommandoer/kommando.ts';
 import type { Kravvarselhjemmel } from '#kjerne/typer.ts';
 import {
-  harArbeid,
   korrespondansefeilene,
   registreringen,
   tomKorrespondanse,
-  varselposten,
   type Korrespondansevalg,
 } from './korrespondansen';
 import type { Mangel } from './mangler';
 import { vedleggskart } from './nysak';
-
-export { harArbeid };
+import {
+  hjemlerForRaden as hjemlerForRadenI,
+  manglerIRadene,
+  nyVarselrad as nyRad,
+  varselposten,
+  type KunnskapsdatoEtterBrevet,
+  type Varselrad as Rad,
+  type Varselradene,
+} from './varselrader';
 import { KUNNSKAPSDATO, VEDERLAGSVARSEL } from './tekster';
-
-type KunnskapsdatoEtterBrevet = (k: Kommando, brevetsDato: string) => boolean;
-
-/**
- * Om kunnskapsdatoen i raden `r` er etter datoen brevet sendes eller ble sendt, med
- * kjernens predikat (`kunnskapsdatoEtterBrevet` i lesepunktet, VS-U83) og datoen visningen
- * oppgir. `etterBrevet` er `null` før saken er lastet. Samme dag går; dagen etter avvises,
- * som ved sendingen.
- */
-export function kunnskapsdatoEtterBrevetIRaden(
-  r: Varselrad,
-  v: Varslingsvalg,
-  sendes: string | null,
-  etterBrevet: KunnskapsdatoEtterBrevet | null
-): boolean {
-  if (r.hjemmel !== '34.1.3' || !r.klarOver || !sendes || !etterBrevet) return false;
-  const kommando = (
-    v.utenfor
-      ? {
-          type: 'varsel',
-          varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }],
-          sendt: sendes,
-        }
-      : {
-          type: 'send_varsel',
-          varsler: [{ hjemmel: '34.1.3' as const, klar_over_utgiftene: r.klarOver }],
-        }
-  ) as Kommando;
-  return etterBrevet(kommando, sendes);
-}
 
 /**
  * Bestemmelsene et varsel i vederlaget kan gjelde, i rekkefølgen skjemaet tilbyr dem, som i
  * prototypen: de som kan gis flere ganger, først.
  */
-const VARSELHJEMLENE = ['34.4', '34.3.3', '34.1.2', '34.1.3'] as const;
+export const VARSELHJEMLENE = ['34.4', '34.3.3', '34.1.2', '34.1.3'] as const;
 export type Vederlagsvarselhjemmel = (typeof VARSELHJEMLENE)[number] & Kravvarselhjemmel;
 
-/** Ett varsel i brevet. `klarOver` er datoen etter § 34.1.3 annet ledd (U-1 i BF-48, VS-U86). */
-export interface Varselrad {
-  noekkel: string;
-  hjemmel: Vederlagsvarselhjemmel;
-  arbeid: string;
-  klarOver: string;
-}
+/** Ett varsel i brevet, med en bestemmelse i vederlaget. */
+export type Varselrad = Rad<Vederlagsvarselhjemmel>;
 
 /**
  * Varslene i brevet, og `utenfor` når TE registrerer et varsel sendt utenfor løsningen (U-5). Typen,
  * datoen og dokumentet gjelder alle varslene (D-4).
  */
-export interface Varslingsvalg {
-  rader: Varselrad[];
+export interface Varslingsvalg extends Varselradene<Vederlagsvarselhjemmel> {
   utenfor: Korrespondansevalg | null;
-  /** Teller for nøklene til nye rader. */
-  nye: number;
 }
 
 /** Nøkkelen i handlingene for varselet: varselet etter § 34.1.2 er varselet i sporet (OV-U5). */
@@ -112,10 +78,8 @@ export function foersteVarsel(
 }
 
 /** En ny rad med bestemmelsen. */
-export function nyVarselrad(v: Varslingsvalg, hjemmel: Vederlagsvarselhjemmel): Varselrad {
-  v.nye += 1;
-  return { noekkel: `varsel-${v.nye}`, hjemmel, arbeid: '', klarOver: '' };
-}
+export const nyVarselrad = (v: Varslingsvalg, hjemmel: Vederlagsvarselhjemmel): Varselrad =>
+  nyRad(v, hjemmel);
 
 /** Skjemaet med én rad for `hjemmel`, og som registrering når `registrer`. */
 export function startvarsling(
@@ -129,22 +93,12 @@ export function startvarsling(
   return v;
 }
 
-/**
- * Bestemmelsene raden kan få: de kjernen tilbyr, uten et varsel etter § 34.1.2 eller § 34.1.3 som
- * en annen rad alt har (SK-12). Bestemmelsen raden har, står alltid.
- */
-export function hjemlerForRaden(
+/** Bestemmelsene raden kan få (`hjemlerForRaden` i radene), i rekkefølgen skjemaet tilbyr dem. */
+export const hjemlerForRaden = (
   v: Varslingsvalg,
   rad: Varselrad | null,
   tilbudt: readonly Vederlagsvarselhjemmel[]
-): Vederlagsvarselhjemmel[] {
-  const valgbare = tilbudt.filter(
-    (h) => h === rad?.hjemmel || harArbeid(h) || !v.rader.some((r) => r !== rad && r.hjemmel === h)
-  );
-  return rad && !valgbare.includes(rad.hjemmel)
-    ? VARSELHJEMLENE.filter((h) => h === rad.hjemmel || valgbare.includes(h))
-    : valgbare;
-}
+): Vederlagsvarselhjemmel[] => hjemlerForRadenI(v, rad, tilbudt, VARSELHJEMLENE);
 
 /** Kommandoen TE sender: `send_varsel` fra løsningen, eller `varsel` med registreringen. */
 export function varslingen(v: Varslingsvalg): Record<string, unknown> {
@@ -158,10 +112,9 @@ export function varslingen(v: Varslingsvalg): Record<string, unknown> {
 export const vedleggIVarslingen = (v: Varslingsvalg) => vedleggskart(v.utenfor?.vedlegg ?? []);
 
 /**
- * Det som mangler før brevet kan lages, med feltet (MM-U32): minst ett varsel, arbeidet etter
- * § 34.3.3 og § 34.4 i et brev fra løsningen (VS-U87 punkt 27), en dato etter § 34.1.3 som ikke er
- * senere enn brevet (U-6 i BF-48, VS-U83), og feltene i registreringen. `sendes` er datoen brevet
- * sendes, eller ble sendt for en registrering.
+ * Det som mangler før brevet kan lages, med feltet (MM-U32): det som mangler i radene
+ * (`manglerIRadene`) og feltene i registreringen. `sendes` er datoen brevet sendes, eller ble
+ * sendt for en registrering.
  */
 export function manglerIVarslingen(
   v: Varslingsvalg,
@@ -171,33 +124,20 @@ export function manglerIVarslingen(
   tilbudt: readonly Vederlagsvarselhjemmel[],
   etterBrevet: KunnskapsdatoEtterBrevet
 ): Mangel[] {
-  const ut: Mangel[] = [];
-  if (!v.rader.length)
-    ut.push({
-      felt: `${prefiks}-legg-til`,
-      post: null,
-      tekst: VEDERLAGSVARSEL.ingenVarsler,
-      ved: VEDERLAGSVARSEL.ingenVarsler,
-    });
-  for (const r of v.rader) {
-    const legg = (felt: string, t: string) =>
-      ut.push({
-        felt: `${prefiks}-${felt}-${r.noekkel}`,
-        post: r.noekkel,
-        tekst: `${navnet(r)}: ${t}`,
-        ved: t,
-      });
-    // Kjernen tilbyr ikke varselet slik det gis nå, for eksempel fra løsningen etter kravet (D-2).
-    if (!tilbudt.includes(r.hjemmel))
-      legg(
-        'hjemmel',
-        v.utenfor ? VEDERLAGSVARSEL.kanIkkeRegistreres : VEDERLAGSVARSEL.kanIkkeSendes
-      );
-    if (!v.utenfor && harArbeid(r.hjemmel) && !r.arbeid.trim())
-      legg('arbeid', VEDERLAGSVARSEL.beskrivelse[r.hjemmel].mangler);
-    if (kunnskapsdatoEtterBrevetIRaden(r, v, sendes, etterBrevet) && r.klarOver && sendes)
-      legg('klar-over', KUNNSKAPSDATO.etterBrevet(r.klarOver, sendes));
-  }
+  const ut = manglerIRadene(v, {
+    prefiks,
+    navnet,
+    sendes,
+    tilbudt,
+    etterBrevet,
+    tekstene: {
+      ingen: VEDERLAGSVARSEL.ingenVarsler,
+      velg: VEDERLAGSVARSEL.ingenVarsler,
+      kanIkke: v.utenfor ? VEDERLAGSVARSEL.kanIkkeRegistreres : VEDERLAGSVARSEL.kanIkkeSendes,
+      arbeidMangler: (h) => VEDERLAGSVARSEL.beskrivelse[h].mangler,
+      etterBrevet: KUNNSKAPSDATO.etterBrevet,
+    },
+  });
   if (v.utenfor)
     for (const [felt, t] of korrespondansefeilene(v.utenfor, 'utenfor'))
       ut.push({ felt: `${prefiks}-${felt}`, post: null, tekst: t });

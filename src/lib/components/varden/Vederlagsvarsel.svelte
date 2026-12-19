@@ -9,22 +9,19 @@
   bestemmelsene, lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { Plus } from 'lucide-svelte';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { varsleneISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import { arbeidetI } from '#lib/kjernesak/vederlagskrav.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Datofelt from './Datofelt.svelte';
   import Knapp from './Knapp.svelte';
   import Varselmaaten from './Varselmaaten.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
-  import Linjefelt from './Linjefelt.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Tidslinje from './Tidslinje.svelte';
-  import Valg from './Valg.svelte';
+  import Varselrader from './Varselrader.svelte';
   import {
     brevet,
     brevene,
@@ -33,30 +30,28 @@
     sisteKunnskapsdatoen,
     kunnskapsdatoTilbudt,
   } from './lesing';
-  import { fokuser, type Mangel } from './mangler';
+  import type { Mangel } from './mangler';
   import { vedleggsgrense } from './nysak';
   import { sendeflyt } from './sendeflyt.svelte';
   import { korrespondansenoekkel, tomKorrespondanse } from './korrespondansen';
   import {
     dagensDato,
-    dato,
-    hjemmelsmerke,
     HODET,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
     OPPGITT,
     VEDERLAGSVARSEL,
   } from './tekster';
+  import { underlinjen } from './varselrader';
   import {
-    harArbeid,
-    hjemlerForRaden,
     kanVarsle,
     manglerIVarslingen,
-    nyVarselrad,
     tilbudteHjemler,
+    VARSELHJEMLENE,
     varslingen,
     vedleggIVarslingen,
     type Varselrad,
+    type Vederlagsvarselhjemmel,
     type Varslingsvalg,
   } from './vederlagsvarsel';
 
@@ -107,21 +102,6 @@
   let aapen = $state<string | null>(null);
 
   const navnet = (r: Varselrad) => KRAVSKJEMA.varselnavn[r.hjemmel]!;
-  const nummeret = (r: Varselrad) => valg.rader.indexOf(r) + 1;
-  /** U-9: det som står under navnet, i raden og i oppsummeringen. */
-  function under(r: Varselrad): string {
-    if (harArbeid(r.hjemmel))
-      return (
-        r.arbeid.trim() ||
-        VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'ikkeOppgitt' : 'oppgi']
-      );
-    if (r.hjemmel === '34.1.3')
-      return r.klarOver
-        ? `${OPPGITT.klar_over_utgiftene} ${dato(r.klarOver)}`
-        : VEDERLAGSVARSEL.gjelderSaerskilt;
-    return VEDERLAGSVARSEL.gjelderHele;
-  }
-
   const sendes = $derived(registreres ? valg.utenfor!.dato || null : iDag);
   const mangler: Mangel[] = $derived(
     manglerIVarslingen(valg, uid, navnet, sendes, tilbudt, kjernesak.kunnskapsdatoEtterBrevet)
@@ -133,34 +113,10 @@
   let oppsummering = $state<HTMLElement | null>(null);
   const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
 
-  const ledige = $derived(hjemlerForRaden(valg, null, tilbudt));
+  let radene = $state<Varselrader<Vederlagsvarselhjemmel> | null>(null);
 
-  async function leggTil() {
-    const r = nyVarselrad(valg, ledige[0]!);
-    valg.rader.push(r);
-    await endre(r);
-  }
-  async function fjern(r: Varselrad) {
-    valg.rader = valg.rader.filter((x) => x !== r);
-    if (aapen === r.noekkel) aapen = null;
-    await fokuser(() => document.getElementById(id('legg-til')));
-  }
-  async function endre(r: Varselrad) {
-    aapen = r.noekkel;
-    await fokuser(() =>
-      document.querySelector<HTMLElement>(`#${CSS.escape(id(`rad-${r.noekkel}`))} input`)
-    );
-  }
-  // Fokus går tilbake til «Endre» på raden, som i kravskjemaene.
-  async function lukk(r: Varselrad) {
-    aapen = null;
-    await fokuser(() => document.getElementById(id(`endre-${r.noekkel}`)));
-  }
   async function gaaTil(m: Mangel, e: Event) {
-    if (m.post === null || aapen === m.post) return;
-    e.preventDefault();
-    aapen = m.post;
-    await fokuser(() => document.getElementById(m.felt));
+    if (aapen !== m.post) await radene?.gaaTil(m, e);
   }
   function velgMaate(x: 'send' | 'registrer') {
     valg.utenfor = x === 'registrer' ? (valg.utenfor ?? tomKorrespondanse()) : null;
@@ -173,13 +129,13 @@
       tittel: `${i + 1}. ${navnet(r)}`,
       // Det som står under navnet, er en setning, så den står under tittelen som i svarene.
       status: [],
-      linjer: [{ tekst: under(r), lag: null }],
+      linjer: [{ tekst: underlinjen(r, registreres) ?? '', lag: null }],
     }))
   );
   // En rad i panelet åpner raden og flytter fokus dit, som «Endre» (#2944).
   function visRaden(radId: string) {
     const r = valg.rader.find((x) => id(`rad-${x.noekkel}`) === radId);
-    if (r) void endre(r);
+    if (r) void radene?.endre(r.noekkel);
   }
   // Datoene TE fyller ut, i tidslinja (U-2 i BF-48).
   const utfylt = $derived([
@@ -221,95 +177,6 @@
       <Knapp variant="lenke" onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
         >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
       >
-    </div>
-  {/if}
-{/snippet}
-
-{#snippet raden(r: Varselrad)}
-  {@const n = r.noekkel}
-  <div class="linje">
-    <span class="nr" aria-hidden="true">{nummeret(r)}</span>
-    <h4 class="navn">
-      <span class="visually-hidden">{nummeret(r)}.</span>{navnet(r)}
-      <span class="merke">{hjemmelsmerke(r.hjemmel)}</span>
-    </h4>
-    {#if aapen !== n}
-      <span class="handlinger">
-        <Knapp
-          variant="lenke"
-          kompakt
-          dempet
-          id={id(`endre-${n}`)}
-          aria-label={VEDERLAGSVARSEL.endreRaden(navnet(r))}
-          onclick={() => endre(r)}>{VEDERLAGSVARSEL.endre}</Knapp
-        >
-      </span>
-    {/if}
-    {#if aapen !== n}<p
-        class="under"
-        class:mangler={!!(feil(`arbeid-${n}`) || feil(`hjemmel-${n}`) || feil(`klar-over-${n}`))}
-      >
-        {under(r)}
-      </p>{/if}
-  </div>
-  {#if aapen === n}
-    <div class="aapen">
-      <Valg
-        navn={id(`hjemmel-${n}`)}
-        spoersmaal={VEDERLAGSVARSEL.hvaVarsler}
-        stablet
-        lett
-        valg={hjemlerForRaden(valg, r, tilbudt).map((h) => ({
-          verdi: h,
-          tekst: `${KRAVSKJEMA.varselnavn[h]} (${hjemmelsmerke(h)})`,
-        }))}
-        bind:verdi={
-          () => r.hjemmel,
-          (x) => {
-            if (x === null) return;
-            r.hjemmel = x;
-            if (!harArbeid(x)) r.arbeid = '';
-            if (x !== '34.1.3') r.klarOver = '';
-          }
-        }
-        feil={feil(`hjemmel-${n}`)}
-      />
-      {#if harArbeid(r.hjemmel)}
-        <Linjefelt
-          id={id(`arbeid-${n}`)}
-          etikett={VEDERLAGSVARSEL.beskrivelse[r.hjemmel].etikett}
-          hjelp={VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'hjelpRegistrert' : 'hjelp']}
-          bredde="tekst"
-          paakrevd={!registreres}
-          valgfri={registreres}
-          bind:verdi={r.arbeid}
-          feil={feil(`arbeid-${n}`)}
-        />
-      {:else if r.hjemmel === '34.1.3'}
-        {#if datoenStaarFast}
-          {@render fastDato()}
-        {:else}
-          <Datofelt
-            id={id(`klar-over-${n}`)}
-            etikett={KUNNSKAPSDATO.etikett}
-            hjelp={KUNNSKAPSDATO.hjelp}
-            maks={sendes ?? iDag}
-            valgfri
-            bind:verdi={r.klarOver}
-            feil={feil(`klar-over-${n}`)}
-          />
-          {#if sisteKunnskapsdato}{@render fastDato()}{/if}
-        {/if}
-      {/if}
-      <div class="postfot">
-        <Knapp variant="primaer" onclick={() => lukk(r)}>{VEDERLAGSVARSEL.ferdig}</Knapp>
-        <Knapp
-          variant="lenke"
-          iFlukt
-          aria-label={VEDERLAGSVARSEL.fjernRaden(navnet(r))}
-          onclick={() => fjern(r)}>{VEDERLAGSVARSEL.fjern}</Knapp
-        >
-      </div>
     </div>
   {/if}
 {/snippet}
@@ -383,25 +250,21 @@
     <p class="intro">
       {registreres ? VEDERLAGSVARSEL.radhjelpRegistrert : VEDERLAGSVARSEL.radhjelp}
     </p>
-    {#if valg.rader.length}
-      <ol class="rader">
-        {#each valg.rader as r (r.noekkel)}
-          <li class="rad" id={id(`rad-${r.noekkel}`)} class:aapen-post={aapen === r.noekkel}>
-            {@render raden(r)}
-          </li>
-        {/each}
-      </ol>
-    {/if}
-    <div class="leggtil">
-      {#if ledige.length}
-        <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
-          ><Plus size={16} aria-hidden="true" />{VEDERLAGSVARSEL.leggTil}</Knapp
-        >
-      {:else}
-        <p class="dempet" id={id('legg-til')} tabindex="-1">{VEDERLAGSVARSEL.ingenFlere}</p>
-      {/if}
-    </div>
-    {#if feil('legg-til')}<p class="feilmelding">{feil('legg-til')}</p>{/if}
+    <Varselrader
+      bind:this={radene}
+      {id}
+      bind:valg
+      bind:aapen
+      {tilbudt}
+      rekkefoelge={VARSELHJEMLENE}
+      {registreres}
+      {sendes}
+      {datoenStaarFast}
+      sisteKunnskapsdato={!!sisteKunnskapsdato}
+      {fastDato}
+      klarOverHjelp={KUNNSKAPSDATO.hjelp}
+      {feil}
+    />
     {#if gitte.length}
       <ul class="gitte">
         {#each gitte as g (g.id)}
@@ -433,79 +296,6 @@
     font-size: 14px;
     color: var(--ink-2);
   }
-  .rader {
-    display: flex;
-    flex-direction: column;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: var(--rule-subtle);
-  }
-  .rad {
-    border-bottom: var(--rule-subtle);
-  }
-  .linje {
-    display: grid;
-    grid-template-columns: 2ch 1fr auto;
-    column-gap: var(--spacing-3);
-    row-gap: var(--spacing-1);
-    align-items: baseline;
-    padding: var(--spacing-3) 0;
-  }
-  .nr {
-    color: var(--ink-3);
-    font-variant-numeric: tabular-nums;
-  }
-  .navn {
-    font-size: 16px;
-    font-weight: 600;
-  }
-  .merke {
-    margin-left: var(--spacing-2);
-    font-size: 14px;
-    font-weight: 400;
-    color: var(--ink-3);
-    white-space: nowrap;
-  }
-  .handlinger {
-    display: flex;
-    gap: var(--spacing-3);
-  }
-  /* På smal skjerm står «Endre» og «Fjern» under arbeidet, så navnet får bredden. */
-  @media (max-width: 480px) {
-    .linje {
-      grid-template-columns: 2ch 1fr;
-    }
-    .handlinger {
-      grid-column: 2;
-      order: 1;
-    }
-  }
-  .under {
-    grid-column: 2 / -1;
-    font-size: 14px;
-    color: var(--ink-2);
-  }
-  .under.mangler {
-    color: var(--danger);
-    font-weight: 500;
-  }
-  .aapen {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-    padding: 0 0 var(--spacing-4) calc(2ch + var(--spacing-3));
-  }
-  /* Flaten har luften (`Brevskjema`). */
-  .aapen-post .linje {
-    padding-top: 0;
-  }
-  .aapen-post .aapen {
-    padding-bottom: 0;
-  }
-  .leggtil {
-    display: flex;
-  }
   .gitte {
     display: grid;
     margin-top: var(--spacing-2);
@@ -523,9 +313,5 @@
     margin-bottom: var(--spacing-3);
     font-size: 14px;
     color: var(--ink-2);
-  }
-  .feilmelding {
-    font-size: 14px;
-    color: var(--danger);
   }
 </style>

@@ -386,8 +386,10 @@ describe('varselet sendt utenfor løsningen lagt til som korrespondanse (G-8 i B
       target: { value: 'Brevet om gravingen' },
     });
     await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
+    // #3137: varslene i korrespondansen står som rader.
+    await fireEvent.click(knapp('Legg til et varsel'));
     await fireEvent.click(
-      screen.getByRole('checkbox', { name: /^Varsel før regningsarbeidet settes i gang/ })
+      screen.getByRole('radio', { name: /^Varsel før regningsarbeidet settes i gang/ })
     );
     await fireEvent.click(knapp('Legg til'));
     await screen.findByText('Varselet er lagt til.');
@@ -491,8 +493,10 @@ describe('datoen etter punkt 34.1.3 i et varsel som registreres (U-11 og D-1 i B
     await fireEvent.click(screen.getByRole('radio', { name: 'Per post' }));
     await skriv('Datoen det ble sendt', '2026-10-20');
     await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
+    // #3137: varslene i korrespondansen står som rader.
+    await fireEvent.click(knapp('Legg til et varsel'));
     await fireEvent.click(
-      screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
+      screen.getByRole('radio', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
     expect(
       screen.getByLabelText(

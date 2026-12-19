@@ -25,6 +25,7 @@ export {
   OPPGITT,
   SPORNAVN,
   VALG,
+  VARSELNAVN,
 } from './felles';
 export {
   grunntekst,

@@ -232,28 +232,5 @@
   .brevskjema :global(*:has(+ .skjemafot)) {
     border-bottom: 0;
   }
-  /* Den åpne posten, foten med «Ferdig» og «Legg til» er like i kravskjemaene og svarskjemaene
-     (#2949, #2945). Hvert skjema har sin egen markup og sitt eget innhold i posten. */
-  .brevskjema :global(.aapen-post) {
-    margin-block: var(--spacing-2);
-    padding: var(--spacing-4);
-    border-bottom: 0;
-    background: var(--surface-inset);
-    border-radius: var(--r-innfelt);
-  }
-  @media (min-width: 701px) {
-    .brevskjema :global(.aapen-post) {
-      padding: var(--spacing-6);
-    }
-  }
-  .brevskjema :global(.postfot) {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-3);
-  }
-  .brevskjema :global(.postfot .knapp-primaer) {
-    min-height: 44px;
-  }
+  /* Den åpne posten og foten med «Ferdig» står i `skjemaelementer.css` (#3137). */
 </style>

@@ -346,8 +346,10 @@ describe('varselet lagt til som korrespondanse (BF-48 variant C, BF-48C)', () =>
       target: { files: [fil] },
     });
     await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
+    // #3137: varslene i korrespondansen står som rader.
+    await fireEvent.click(screen.getByRole('button', { name: 'Legg til et varsel' }));
     await fireEvent.click(
-      screen.getByRole('checkbox', { name: /^Varsel om særskilt vederlagsjustering/ })
+      screen.getByRole('radio', { name: /^Varsel om særskilt vederlagsjustering/ })
     );
     await skriv('Kort beskrivelse av korrespondansen', 'E-post med særskilt varsel');
     // U-6, VS-U83: en dato etter datoen e-posten ble sendt, stoppes ved feltet.
