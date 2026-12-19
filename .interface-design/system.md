@@ -394,7 +394,9 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   på en fast plass til høyre i en rad eller ved en overskrift og begynner med et verb, som
   «Send innlegg», «Send varsel» og «Endre» ved en kravpost. «Fjern posten» og «Trekk …» står fast
   til høyre i foten til den åpne posten, og «Godkjenn alle dagene» til høyre for overskriften
-  «Fristforlengelse» i fristsvaret, med hjemmelen på linja under (#3142). «Legg til» har pluss
+  «Fristforlengelse» i fristsvaret, med hjemmelen på linja under (#3142). «Registrer tidligere
+  svar» står høyrestilt ved tittelen i svaret på forholdet og åpner registreringen av
+  korrespondansen (`handling` i `Utkastkort`, #3141). «Legg til» har pluss
   foran og står også uten understrek til pekeren kommer. Den har primærfargen uten
   understrek og vanlig vekt, og får understreken ved pekeren og fokus. En lenke i løpende
   tekst, en lenke til en annen side og en handling under innholdet den gjelder, som «Korriger

@@ -83,6 +83,7 @@
     onvedsiden,
     spoersmaal,
     stoettekort,
+    handling,
     lagtTil = null,
     onavbrudd,
     svarerPaa = null,
@@ -140,6 +141,8 @@
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
     stoettekort?: Snippet;
+    /** En dempet lenkeknapp ved tittelen, som «Registrer tidligere svar» (#3141). */
+    handling?: Snippet;
     /**
      * Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null` for et svar sendt fra
      * løsningen. Svaret har da ingen begrunnelse og ikke noe forbehold (OV-U80), og løsningen lager
@@ -458,6 +461,7 @@
   {onforkast}
   knapp={stopp === null ? knapp : null}
   {stoettekort}
+  {handling}
 >
   {#snippet panel()}
     <Kravpunkter

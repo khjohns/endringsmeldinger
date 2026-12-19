@@ -547,9 +547,7 @@ describe('svaret lagt til i saken (code-review i #807)', () => {
     await fireEvent.click(
       await screen.findByRole('button', { name: /^Svar på påberopelsen|^Svar/ })
     );
-    await fireEvent.click(
-      await screen.findByRole('button', { name: 'Legg til et svar du har gitt før' })
-    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Registrer tidligere svar' }));
     expect(screen.getByRole('radio', { name: LEGG_TIL.merke.svar })).toBeChecked();
     await fyllUt(
       new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' }).format(new Date()),
@@ -626,9 +624,7 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     };
   }
   async function leggTil() {
-    await fireEvent.click(
-      await screen.findByRole('button', { name: 'Legg til et svar du har gitt før' })
-    );
+    await fireEvent.click(await screen.findByRole('button', { name: 'Registrer tidligere svar' }));
     await fyllUt(
       new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Oslo' }).format(new Date()),
       null

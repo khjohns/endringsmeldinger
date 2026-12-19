@@ -59,6 +59,7 @@
     tidslinje,
     children,
     stoettekort,
+    handling,
   }: {
     /** ID-en til overskriften i utkastkortet; resten av ID-ene i skallet bygges av den. */
     id: string;
@@ -95,6 +96,8 @@
     children: Snippet;
     /** Et kort i høyre kolonne under panelet, som svarene fra forrige brev (VS-U65). */
     stoettekort?: Snippet;
+    /** En dempet lenkeknapp ved tittelen (`Utkastkort`). */
+    handling?: Snippet;
   } = $props();
 
   const uid = $props.id();
@@ -162,6 +165,7 @@
         {avsender}
         sendes={sendesHerfra}
         gjelder={oppfolging?.linje ? gjelder : undefined}
+        {handling}
       >
         {#if valgt && side.smal}
           <div class="innebrev" id={leseId}>
