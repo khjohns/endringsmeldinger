@@ -10688,6 +10688,73 @@ navn = "6 A"
 tekst = '''
 Utkastet til D3 gjelder som samlevedtaket for forholdet godkjent som endringsordre, med punkt 1–4, designdelen og «Endret innhold» E1–E5, slik det står i vurderingsfila under «Utkastet til D3».'''
 
+[[gruppe.vedtak]]
+id = "GR-U43"
+dato = 2026-12-19
+hvem = "oppdragsgiver"
+kilde = ["#3141"]
+klasse = "vedtak"
+designdel = "at spørsmålet om byggherren alt har svart, fjernes"
+sporsmal = '''
+Stilt 19.12 til oppdragsgiver av byggeøkt D gjennom orkestratoren, som spørsmål 1 i [kommentaren 7864326468](https://github.com/khjohns/endringsmeldinger/issues/3141#issuecomment-7864326468) på #3141, med bakgrunnen der, ordrett: «Kan brevet få forbeholdet uten at byggherren uttrykkelig har tatt stilling til om byggherren alt har svart?» «Valget styrer: om ja/nei-valget fjernes, og budskapet i forbeholdet.»'''
+valgt = "Ja, men brevteksten må samtidig endres"
+svar = '''
+Oppdragsgiver 19.12, ordrett, gjengitt i [kommentaren 7864400513](https://github.com/khjohns/endringsmeldinger/issues/3141#issuecomment-7864400513) på #3141: «### 2. Kan brevet få forbeholdet uten at byggherren har svart «nei»? **Ja, men brevteksten må samtidig endres.** Dagens vedtak sier at brevet skal inneholde: > Byggherren har ennå ikke svart på totalentreprenørens påberopelse av […] Det kan løsningen ikke vite dersom spørsmålet fjernes. Byggherren kan ha svart utenfor løsningen. Jeg ville derfor beholdt den materielle delen av forbeholdet: > Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet. Den uttrykkelige påstanden om at byggherren ennå ikke har svart, kan utgå.» Om utformingen i skjemaet, ordrett: «Ingen obligatoriske valg.» Orkestratoren leste svaret i samme kommentar slik: «ja/nei-valget fjernes, setningen om at byggherren ennå ikke har svart utgår, og bare den materielle setningen står igjen.» Oppdragsgiver 11.12, ordrett, i VS-U121: «Merk at ordlyd alltid er design; vedtak er kun buskapet».'''
+forhold = [{ art = "endrer", vedtak = "gr-u34" }]
+folge = '''
+Endrer budskapet i punkt 3 (E1) og designdelen i [samlevedtaket for svar mens forholdet er ubesvart](#samlevedtak-ubesvart-grunnlag). Orkestratoren leste svaret som en variant av C, der påstanden om at byggherren ennå ikke har svart, utgår. Ordlyden er design. Utformingen i skjemaet står i BF-08 U-9, D-10 og U-14. Bygges i #3141.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja, men brevteksten må samtidig endres"
+tekst = '''
+Ja, men brevteksten må samtidig endres. Dagens vedtak sier at brevet skal inneholde: «Byggherren har ennå ikke svart på totalentreprenørens påberopelse av […]» Det kan løsningen ikke vite dersom spørsmålet fjernes. Byggherren kan ha svart utenfor løsningen. Jeg ville derfor beholdt den materielle delen av forbeholdet: «Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.» Den uttrykkelige påstanden om at byggherren ennå ikke har svart, kan utgå.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja, med budskapet i punkt 3 slik det står («har ennå ikke svart»). Spørsmålet fjernes, og brevet får forbeholdet når byggherren ikke svarer på forholdet i samme brev, eller ved 2A ikke viser til svaret. Endrer designdelen i GR-U34 og BF-08 D-10 og U-9. Kostnaden er at brevet kan si «har ennå ikke svart» uten at byggherren har sagt det, og teksten er frosset. Har byggherren svart på e-post uten å se lenken, kan totalentreprenøren bruke setningen mot e-posten, for eksempel med påstanden om at byggherren ikke svarte uten ugrunnet opphold etter punkt 32.3. En registrering senere retter ikke brevet. VS-U121 valgte en ordlyd uten påstand om fravær for varselet etter punkt 34.4.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Byggherren tar fortsatt uttrykkelig stilling, men valget står i informasjonsflaten med kortere tekst. Det presiserer designdelen i GR-U34. Ingen motstrid.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+anbefalt = true
+tekst = '''
+Ja, men forbeholdet får budskapet at byggherren ikke tar stilling til påberopelsen i dette brevet, i stedet for at byggherren ikke har svart. Det er samme budskap som VS-U121 valgte for varselet etter punkt 34.4. Forslag til ordlyd (ordlyden er design): <Byggherren tar ikke stilling i dette brevet til totalentreprenørens påberopelse av <forholdet> i brev <merking> av <dato>. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.> Spørsmålet fjernes. Endrer GR-U34 punkt 3 (E1) og designdelen i GR-U34, BF-08 U-9 og D-10. Endret tekst gjelder bare nye brev (GR-U34 punkt 15). Grunn: setningen er sann enten byggherren har svart eller ikke. Byggherren har derfor lite å tape på å ikke se lenken, bare henvisningen og setningen etter GR-U36 i senere brev. Skjemaet blir som #3141 vil ha det.'''
+
+[[gruppe.vedtak]]
+id = "GR-U44"
+dato = 2026-12-19
+hvem = "oppdragsgiver"
+kilde = ["#3141"]
+klasse = "design"
+bindende_i = ["gr-u34", "gr-u36"]
+sporsmal = '''
+Stilt 19.12 til oppdragsgiver av byggeøkt D gjennom orkestratoren, som spørsmål 2 i [kommentaren 7864326468](https://github.com/khjohns/endringsmeldinger/issues/3141#issuecomment-7864326468) på #3141, med bakgrunnen der, ordrett: «Skal byggherren fortsatt kunne vise til et svar gitt utenfor løsningen, i stedet for forbeholdet?» «Valget styrer: om feltene for henvisningen blir i svaret på vederlag og frist.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 19.12, ordrett, gjengitt i [kommentaren 7864400513](https://github.com/khjohns/endringsmeldinger/issues/3141#issuecomment-7864400513) på #3141: «### 1. Skal byggherren fortsatt kunne vise til et tidligere svar uten å registrere det? **Ja.** Det er en nyttig mulighet som bør beholdes. Jeg ville gjort den til et tilgjengelig unntak i informasjonsflaten.» Orkestratoren leste svaret i samme kommentar som alternativ A: «Svar 1 er alternativ 2 A, altså at henvisningen står.»'''
+forhold = [{ art = "endrer", vedtak = "gr-u34" }]
+folge = '''
+Endrer designdelen i [samlevedtaket for svar mens forholdet er ubesvart](#samlevedtak-ubesvart-grunnlag). Punkt 6 og 7 der og [GR-U36](#gr-u36) står. Utformingen i skjemaet står i BF-08 U-9 og D-10, med lenkene understreket, slik oppdragsgiver skrev om informasjonsflaten. Bygges i #3141.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Ja. Henvisningen er et valg i informasjonsflaten, en dempet lenke som åpner valget av korrespondanse eller feltene for dokumentet. En henvisning som bare er halvt utfylt, gir en mangel, og gir ikke forbeholdet uten at det sies. Punkt 6–7 og GR-U36 står. Endrer designdelen i GR-U34 og BF-08 D-10 og U-9 (plasseringen).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Den eneste veien er å registrere svaret under Forholdet, eller å svare på forholdet i samme brev. Må oppheve eller endre GR-U34 punkt 1 («eller henvisningen i punkt 6»), punkt 6–7, punkt 9, slutten av andre setning («også når byggherren har vist til et svar utenfor løsningen»), og E2, GR-U36, setningene om nytt svar etter en henvisning i OV-U46, siste setning i OV-U123 punkt 7 og den bygde henvisningen fra #2662.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Varsler, frister og innsigelser"
 etter = '''

@@ -65,10 +65,11 @@
   .utkast {
     background: var(--surface);
   }
+  /* Med seksjonens 24 px over overskriften står den første 32 px under hodet (#3142). */
   .utkasthode {
     display: flex;
     flex-direction: column;
-    padding: 0 0 var(--spacing-4);
+    padding: 0 0 var(--spacing-2);
   }
   .nummer {
     margin: 0 0 2px;

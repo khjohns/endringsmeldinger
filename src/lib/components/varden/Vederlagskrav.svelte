@@ -743,9 +743,11 @@
     <div class="postfot">
       <Knapp variant="primaer" onclick={() => lukk(p)}>{KRAVSKJEMA.ferdig}</Knapp>
       {#if p.id && forrigePoster.has(p.id)}
-        <Knapp variant="lenke" iFlukt onclick={() => trekk(p)}>{KRAVSKJEMA.trekk(navnet(p))}</Knapp>
+        <Knapp variant="lenke" iFlukt dempet onclick={() => trekk(p)}
+          >{KRAVSKJEMA.trekk(navnet(p))}</Knapp
+        >
       {:else}
-        <Knapp variant="lenke" iFlukt onclick={() => fjernNy(p)}>{KRAVSKJEMA.fjernNy}</Knapp>
+        <Knapp variant="lenke" iFlukt dempet onclick={() => fjernNy(p)}>{KRAVSKJEMA.fjernNy}</Knapp>
       {/if}
     </div>
   </div>
@@ -1051,7 +1053,7 @@
       {/if}
     {/if}
     <div class="leggtil">
-      <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
+      <Knapp variant="lenke" kompakt id={id('legg-til')} onclick={leggTil}
         ><Plus size={16} aria-hidden="true" />{KRAVSKJEMA.leggTil}</Knapp
       >
       {#each trukne as q (q.id)}
@@ -1109,11 +1111,15 @@
            den eneste posten, avviser kjernen trekket, og kravet trekkes i stedet. -->
       {#if !forrige || !harProduktivitetspost(forrige)}
         <div class="saerskilt-fjern">
-          <Knapp variant="lenke" iFlukt onclick={fjernSaerskilt}>{KRAVSKJEMA.fjernSaerskilt}</Knapp>
+          <Knapp variant="lenke" iFlukt dempet onclick={fjernSaerskilt}
+            >{KRAVSKJEMA.fjernSaerskilt}</Knapp
+          >
         </div>
       {:else if med.length}
         <div class="saerskilt-fjern">
-          <Knapp variant="lenke" iFlukt onclick={trekkSaerskilt}>{KRAVSKJEMA.trekkSaerskilt}</Knapp>
+          <Knapp variant="lenke" iFlukt dempet onclick={trekkSaerskilt}
+            >{KRAVSKJEMA.trekkSaerskilt}</Knapp
+          >
         </div>
       {:else}
         <p class="intro">{KRAVSKJEMA.saerskiltEneste}</p>
@@ -1130,8 +1136,8 @@
     </section>
   {:else}
     <section class="seksjon kompakt">
-      <div>
-        <Knapp variant="lenke" iFlukt id={id('legg-til-saerskilt')} onclick={leggTilSaerskilt}
+      <div class="leggtil">
+        <Knapp variant="lenke" kompakt id={id('legg-til-saerskilt')} onclick={leggTilSaerskilt}
           ><Plus size={16} aria-hidden="true" />{KRAVSKJEMA.leggTilSaerskilt}</Knapp
         >
       </div>
@@ -1481,7 +1487,11 @@
     flex: none;
   }
 
-  .kompakt :global(.knapp:has(svg):not(:hover)) {
+  /* Mellom kravpostene og varslene, med en linje på 24 px (#3142). */
+  .seksjon.kompakt {
+    padding-block: var(--spacing-3);
+  }
+  .kompakt :global(.knapp:has(svg):not(:hover, :focus-visible)) {
     text-decoration: none;
   }
   .kompakt :global(svg) {

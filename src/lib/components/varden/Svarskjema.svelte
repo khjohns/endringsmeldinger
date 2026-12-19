@@ -91,6 +91,7 @@
     tittel = SVARTITTEL[spor],
     forbeholdene,
     egnePunkter = false,
+    forbeholdFoldet = false,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -165,6 +166,8 @@
      * svar med samme punkt (#2451).
      */
     egnePunkter?: boolean;
+    /** Et tomt forbehold er lagt sammen, som i kravskjemaene (#3142). */
+    forbeholdFoldet?: boolean;
   } = $props();
   const uid = $props.id();
 
@@ -229,6 +232,10 @@
   const overskriftene = $derived(utenNumrene(overskrifteneIBrevet));
   const overskrift = (punkt: string) => overskriftene.get(punkt);
   const brevetsOverskrift = (punkt: string) => overskrifteneIBrevet.get(punkt);
+  // Uten egen tekst kan brevet likevel ha punktet, med forbeholdet om forholdet (GR-U34).
+  const forbeholdUtenTekst = $derived(
+    overskriftene.get(FORBEHOLDET) ? SKJEMA.staarIBrevet : SKJEMA.ikkeSkrevet
+  );
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
@@ -240,11 +247,7 @@
               navn: SKJEMA.forbehold,
               linjer: [
                 {
-                  tekst: tekster.forbehold.trim()
-                    ? SKJEMA.skrevet
-                    : overskriftene.get(FORBEHOLDET)
-                      ? SKJEMA.staarIBrevet
-                      : SKJEMA.ikkeSkrevet,
+                  tekst: tekster.forbehold.trim() ? SKJEMA.skrevet : forbeholdUtenTekst,
                   lag: null,
                 },
               ],
@@ -276,6 +279,11 @@
       };
     })
   );
+  // Åpent når teksten finnes, og når panelet eller en feil viser til det. Teksten står når det lukkes.
+  let forbeholdAapent = $state(untrack(() => !!tekster.forbehold.trim()));
+  const visPunkt = (id: string) => {
+    if (id === forbeholdetId) forbeholdAapent = true;
+  };
   const aktivt = punktetISyne(() => panelet.filter((p) => p.lenke).map((p) => p.id));
   const feltene = $derived(
     brevMedTekst ? punktene : begrunnelserISkjemaet.filter((punkt) => punkt.besvart)
@@ -314,6 +322,8 @@
 
   async function gaaTil(m: Mangel, e: MouseEvent) {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (document.getElementById(forbeholdetId)?.contains(document.getElementById(m.felt)))
+      forbeholdAapent = true;
     if (m.post !== null && postliste && !postliste.erAapen(m.post)) {
       e.preventDefault();
       await postliste.aapne(m.post, m.felt);
@@ -459,6 +469,7 @@
           : undefined}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
+      onpunkt={visPunkt}
       levende
     />
   {/snippet}
@@ -514,6 +525,10 @@
           id={forbeholdetId}
           tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
           hjelp={SKJEMA.forbeholdHjelp}
+          foldet={forbeholdFoldet}
+          skrevet={SKJEMA.skrevet}
+          ikkeSkrevet={forbeholdUtenTekst}
+          bind:aapen={forbeholdAapent}
           bind:verdi={tekster.forbehold}
         />
       {/if}

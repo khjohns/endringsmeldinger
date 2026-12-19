@@ -142,6 +142,7 @@ export const PART: Record<string, Part> = {
   foresporselssvar: 'TE',
   brev: 'BH',
   revisjon: 'BH',
+  utstede_endringsordre: 'BH',
 };
 
 function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null): Svarvurdering {

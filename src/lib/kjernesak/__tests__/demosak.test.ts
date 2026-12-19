@@ -4,12 +4,15 @@ import { FRISTTABELLEN } from '#kjerne/tester/kjoerer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { brevFor, brevfeltene, harTekst } from '../brevtekst.ts';
+import { finn, kjoerBrukerforloep } from '#kjerne/tester/brukerforloep.ts';
 import {
   DEMOMERKING,
+  DEMOPROSJEKT,
   finnForloep,
   FORLOEP,
   lagDemosak,
   medGjeldendeRegelversjon,
+  sakenFinnesVedPunktet,
 } from '../demosak.ts';
 
 /** Hver verdi med feltet `regelversjon` i `data`, i alle nivåer. */
@@ -82,6 +85,81 @@ describe('fristtabellen i demoruta (#2691)', () => {
     expect(DEMOMERKING.kontraktsfrister).toEqual(FRISTTABELLEN);
     expect(DEMOMERKING.fristdatoer.map((d) => d.fristId)).toEqual(
       FRISTTABELLEN.map((f) => f.fristId)
+    );
+  });
+});
+
+describe('et forløp med flere saker i demoruta (#3057)', () => {
+  const BF06B = finnForloep('BF-06B')!;
+  const kode = (k: string) => BF06B.saker!.find((s) => s.kode === k)!;
+
+  it('hver sak ved hvert kontrollpunkt har journalen kjøreren skriver dit', async () => {
+    for (const p of BF06B.kontrollpunkter) {
+      const { k } = await kjoerBrukerforloep(finn('BF-06B'), { til: p.id });
+      for (const [koden, bane] of k.saker) {
+        const sak = koden === 'KOE-17' ? undefined : kode(koden).sakId;
+        const journal = medGjeldendeRegelversjon(await bane.journal());
+        expect(lagDemosak(BF06B, p.id, 'TE', sak).journal(), `${p.id} ${koden}`).toEqual(journal);
+      }
+    }
+  });
+
+  it('saken som åpnes, har sin egen kode i merkingen', async () => {
+    const eo = lagDemosak(BF06B, 'te-har-mottatt-endringsordren', 'TE', kode('EO-14').sakId);
+    const sak = await eo.hent(eo.sakId, DEMOPROSJEKT);
+    expect([sak.sakskode, sak.merking?.sakskode]).toEqual([
+      { kode: 'eo', loepenummer: 14 },
+      { kode: 'eo', loepenummer: 14 },
+    ]);
+    expect(eo.versjonVedPunktet).toBe(2);
+  });
+
+  it('«Knyttet til» finner sakene som finnes ved kontrollpunktet, og ikke EO-saken før den er sendt', async () => {
+    const foer = lagDemosak(BF06B, 'bh-skal-sende-endringsordren', 'BH');
+    expect(await foer.oppslag(kode('EO-14').sakId)).toBeNull();
+    expect(await foer.oppslag(kode('KOE-18').sakId)).toEqual({
+      sakId: kode('KOE-18').sakId,
+      kode: 'KOE-18',
+      tittel: 'Flytting av sjakt for heis B',
+    });
+    const etter = lagDemosak(BF06B, 'te-har-mottatt-endringsordren', 'TE');
+    expect((await etter.oppslag(kode('EO-14').sakId))?.kode).toBe('EO-14');
+    expect(await etter.oppslag('en-annen-sak')).toBeNull();
+  });
+
+  it('klokka i en sak går fra den siste raden i alle sakene', () => {
+    const koe18 = lagDemosak(BF06B, 'te-har-mottatt-endringsordren', 'TE', kode('KOE-18').sakId);
+    const siste = [BF06B.journal, ...BF06B.saker!.map((s) => s.journal)]
+      .flat()
+      .map((r) => r.tidsstempel)
+      .sort()
+      .at(-1);
+    expect(koe18.klokke()).toBe(siste);
+  });
+
+  it('demoruta åpner en sak bare når den finnes ved kontrollpunktet', () => {
+    const eo = kode('EO-14').sakId;
+    expect(sakenFinnesVedPunktet(BF06B, 'bh-skal-sende-endringsordren', eo)).toBe(false);
+    expect(sakenFinnesVedPunktet(BF06B, 'te-har-mottatt-endringsordren', eo)).toBe(true);
+    expect(
+      sakenFinnesVedPunktet(BF06B, 'bh-skal-sende-endringsordren', BF06B.journal[0].sak_id)
+    ).toBe(true);
+    expect(sakenFinnesVedPunktet(BF06B, 'bh-skal-sende-endringsordren', 'demo-annen-sak')).toBe(
+      false
+    );
+  });
+
+  it('eksempelforlengelsen i en sak utenfor forløpet står ikke i merkingen', async () => {
+    const d = lagDemosak(BF06B, 'te-har-mottatt-endringsordren', 'TE');
+    const { merking } = await d.hent(d.sakId, DEMOPROSJEKT);
+    const fristdatoer = merking?.fristdatoer ?? [];
+    expect(fristdatoer.length).toBe(DEMOMERKING.fristdatoer.length);
+    expect(fristdatoer.flatMap((f) => f.forlengelser)).toEqual([]);
+  });
+
+  it('en sak forløpet ikke har, gir en feil', () => {
+    expect(() => lagDemosak(BF06B, 'bh-skal-sende-endringsordren', 'BH', 'ukjent')).toThrow(
+      /har ikke saken/
     );
   });
 });

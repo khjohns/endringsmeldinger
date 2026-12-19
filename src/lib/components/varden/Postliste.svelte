@@ -33,6 +33,7 @@
     valgt?: string | null;
     /** Navnet posten står med, som betegnelsen på kravposten eller fristen. */
     navn: (p: P) => string;
+    /** Overskriften i den åpne posten, som punktet i brevet. Raden har navnet. */
     brevoverskrift?: (p: P) => string | undefined;
     /** Det TE kalte posten, etter navnet. Med én post står den alene. */
     beskrivelse?: (p: P) => string;
@@ -97,19 +98,16 @@
   }
 </script>
 
-{#snippet tittel(p: P, alene: boolean)}
+<!-- Nummeret og navnet står én gang (#3142): den åpne posten har overskriften fra brevet, og den
+  lukkede raden navnet under kolonneoverskriften. -->
+{#snippet tittel(p: P, alene: boolean, overskrift?: string)}
   {@const b = beskrivelse?.(p)}
-  {@const overskrift = brevoverskrift?.(p)}
   <h4>
     {#if overskrift}{overskrift}{:else}
       {#if !alene || !b}<span class="navn">{navn(p)}</span>{/if}
       {b}
     {/if}
   </h4>
-  {#if overskrift}<p class="dempet">
-      {navn(p)}{#if b}
-        {b}{/if}
-    </p>{/if}
 {/snippet}
 
 {#if flere}
@@ -125,7 +123,7 @@
     <li class="post" id={`${prefiks}-post-${p.id}`} class:aapen-post={flere && aapen === p.id}>
       {#if aapen === p.id}
         <div class="posthode">
-          {@render tittel(p, !flere)}
+          {@render tittel(p, !flere, brevoverskrift?.(p))}
           {#if krever(p)}<p class="dempet">{krever(p)}</p>{/if}
         </div>
         {@render valgene(p)}
@@ -137,7 +135,6 @@
       {:else}
         {@const lest = leselinje(p)}
         <div class="postlinje">
-          <!-- Navnet og brevoverskriften er én celle i rutenettet. -->
           <div>{@render tittel(p, false)}</div>
           <p class="krav">
             <span class="visually-hidden">{SVARSKJEMA.kravetKolonne}:</span>
@@ -211,7 +208,7 @@
   .postlinje {
     display: grid;
     /* Handlingen har fast bredde, så kolonnene står likt i overskriften og hver rad. */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.2fr) 5rem;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1.2fr) 4rem;
     column-gap: var(--spacing-4);
     align-items: baseline;
   }

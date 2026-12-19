@@ -31,8 +31,10 @@ import type {
   Journalrad,
   Part,
   Partsopplysninger,
+  Sakskode,
   Vedlegg,
 } from '#kjerne/typer.ts';
+import { sakensKode, type Sakskortet } from './endringsordre';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { brevFor, harTekst, opprettelsesrad, type Saksmerking } from './brevtekst';
 import type { Varselposten } from '#kjerne/kommandoer/kommando.ts';
@@ -79,8 +81,12 @@ export interface Startjournal {
     neste: { part: Part; handling: string } | null;
     /** Tidspunktet klokka står på når et steg før kontrollpunktet har latt tid gå (BF-46 G-1). */
     klokke?: string;
+    /** Versjonen til hver av de andre sakene ved kontrollpunktet, etter koden (#3057). */
+    saker?: Record<string, number>;
   }[];
   journal: Journalrad[];
+  /** De andre sakene i prosjektet forløpet bruker, med hele journalen (#3057). */
+  saker?: { kode: string; sakskode: Sakskode; sakId: string; journal: Journalrad[] }[];
 }
 
 /** `data` med gjeldende regelversjon der startjournalene har en (`FAST_REGELVERSJON`, #2294). */
@@ -213,22 +219,86 @@ export function visVarslerINySak(
   return tekster;
 }
 
-export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
+/**
+ * Sakene i forløpet slik de er ved kontrollpunktet, med forløpets egen sak først (#3057). En sak
+ * uten rader finnes ikke ennå, som EO-saken før endringsordren er sendt.
+ */
+function sakeneVedPunktet(forloep: Startjournal, punkt: Startjournal['kontrollpunkter'][number]) {
+  return [
+    {
+      sakId: forloep.journal[0].sak_id,
+      sakskode: DEMOMERKING.sakskode as Sakskode,
+      hele: forloep.journal,
+      versjon: punkt.versjon,
+    },
+    ...(forloep.saker ?? []).map((s) => ({
+      sakId: s.sakId,
+      sakskode: s.sakskode,
+      hele: s.journal,
+      versjon: punkt.saker?.[s.kode] ?? 0,
+    })),
+  ].map((s) => ({ ...s, rader: s.hele.filter((r) => r.versjon <= s.versjon) }));
+}
+
+/**
+ * Om saken i forløpet finnes ved kontrollpunktet, så demoruta kan åpne den (#3057). EO-saken finnes
+ * ikke før endringsordren er sendt.
+ */
+export function sakenFinnesVedPunktet(forloep: Startjournal, punktId: string, sakId: string) {
+  const punkt = forloep.kontrollpunkter.find((p) => p.id === punktId);
+  if (!punkt) return false;
+  if (sakId === forloep.journal[0]?.sak_id) return true;
+  const sak = forloep.saker?.find((s) => s.sakId === sakId);
+  return !!sak && (punkt.saker?.[sak.kode] ?? 0) > 0;
+}
+
+/**
+ * Demosaken ved kontrollpunktet, for saken `aapneSak` i forløpet, ellers forløpets egen sak. Sakene
+ * er hver for seg i minnet: det brukeren sender i én sak, står ikke i en annen når den åpnes.
+ */
+export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, aapneSak?: string) {
   const punkt = forloep.kontrollpunkter.find((p) => p.id === punktId);
   if (!punkt) throw new Error(`${forloep.id} har ikke kontrollpunktet ${punktId}`);
-  const rader: Journalrad[] = structuredClone(
-    forloep.journal.filter((r) => r.versjon <= punkt.versjon)
-  );
+  const sakene = sakeneVedPunktet(forloep, punkt);
+  const saken = aapneSak ? sakene.find((s) => s.sakId === aapneSak) : sakene[0];
+  if (!saken) throw new Error(`${forloep.id} har ikke saken ${aapneSak}`);
+  const rader: Journalrad[] = structuredClone(saken.rader);
   // Et forløp som oppretter saken (BF-05), starter uten rader; saken får ID-en og
   // tidspunktet fra startjournalen.
-  const sakId = forloep.journal[0].sak_id;
+  const sakId = saken.sakId;
+  // Et forløp med flere saker har de andre sakene selv, så eksempelforlengelsen i en sak utenfor
+  // forløpet tas bort: lenken til den ville ikke føre til noen sak (#3057).
+  const merkingen = (p: Part) => ({
+    ...demomerking(p),
+    sakskode: saken.sakskode,
+    ...(forloep.saker?.length
+      ? {
+          fristdatoer: DEMOMERKING.fristdatoer.map((f) => ({ ...f, forlengelser: [] })),
+        }
+      : {}),
+  });
   let nummer = 0;
+  // Klokka går fra den siste raden i alle sakene, så et brev i en annen sak ikke er eldre.
+  const sisteRad = Math.max(
+    ...sakene.flatMap((s) => s.rader.map((r) => Date.parse(r.tidsstempel)))
+  );
   let klokke = Math.max(
-    rader.length
-      ? Date.parse(rader.at(-1)!.tidsstempel)
-      : Date.parse(forloep.journal[0].tidsstempel) - 60_000,
+    sisteRad > -Infinity ? sisteRad : Date.parse(forloep.journal[0].tidsstempel) - 60_000,
     punkt.klokke ? Date.parse(punkt.klokke) : -Infinity
   );
+
+  /** Kortet for en sak i forløpet til «Knyttet til», eller `null` når den ikke finnes ennå. */
+  const oppslag = async (id: string): Promise<Sakskortet | null> => {
+    const s = sakene.find((x) => x.sakId === id);
+    const opprettet = s?.rader.find((r) => r.event_type === 'sak_opprettet');
+    if (!s || !opprettet) return null;
+    const tittel = opprettet.data.sakstittel;
+    return {
+      sakId: id,
+      kode: sakensKode(s.sakskode),
+      tittel: typeof tittel === 'string' ? tittel : null,
+    };
+  };
   const nyId = () =>
     `${forloep.idhode}-0000-4000-8000-${(++nummer).toString(16).padStart(12, '0')}`;
 
@@ -258,7 +328,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
     return {
       versjon: rader.at(-1)!.versjon,
       part: demosak.part,
-      sakskode: DEMOMERKING.sakskode,
+      sakskode: saken.sakskode,
       kontraktsforkortelse: DEMOMERKING.kontraktsforkortelse,
       kan_foreslaa_sakskode: false,
       visning: {} as Awaited<ReturnType<typeof hentKjernesakMedMerking>>['visning'],
@@ -267,7 +337,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
       catenda_lenke: null,
       // Brevkontrollen lager teksten med demoens klokke, som sendingen, ikke nettleserens (U-5 i BF-46).
       merking: {
-        ...demomerking(demosak.part),
+        ...merkingen(demosak.part),
         klokka: { iBasen: new Date(klokke).toISOString(), iNettleserenVedLastingen: Date.now() },
       },
     };
@@ -289,7 +359,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
         teamId: aktor_team_id,
         tidspunkt: () => new Date((klokke += 60_000)),
         nyId,
-        ...demomerking(demosak.part),
+        ...merkingen(demosak.part),
       },
       rader,
       KJERNE,
@@ -388,6 +458,9 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part) {
     sakId,
     forloep,
     punkt,
+    /** Versjonen saken har ved kontrollpunktet, som kan være en annen sak enn forløpets egen. */
+    versjonVedPunktet: saken.versjon,
+    oppslag,
     /** Siden brukeren handler som. Visningen lages på nytt når den byttes. */
     part,
     hent,

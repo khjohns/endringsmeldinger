@@ -757,6 +757,7 @@
 {/snippet}
 
 <Svarskjema
+  forbeholdFoldet
   lagfeil={!stoppet && lagene === null}
   {kjernesak}
   {u}

@@ -339,7 +339,7 @@ export const FRISTSVAR = haerdet({
   spesifisertForSent: 'Spesifisert for sent',
   dagerTittel: 'Fristforlengelse',
   ettSvarPerFrist: 'Ett svar per frist. Åpne en frist for å svare på den.',
-  godkjennAlle: 'Godkjenn dagene som krevd for alle fristene',
+  godkjennAlle: 'Godkjenn alle dagene',
   teKrever: (n: number) => `Totalentreprenøren krever ${dager(n)}`,
   maatteForstaaEtikett: 'Dagene du måtte forstå at totalentreprenøren hadde krav på',
   maatteForstaaHjelp: (grense: number | undefined) =>
