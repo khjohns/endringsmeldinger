@@ -275,6 +275,7 @@
     if (sak) valg = utenSaken(valg, sak);
     sakene = sakene.filter((s) => s.sakId !== sakIdSomFjernes);
     delete feil.sakene;
+    postene();
   }
 
   /**

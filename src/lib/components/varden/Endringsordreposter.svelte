@@ -132,9 +132,13 @@
     }
   }
 
+  /** Valget i det åpne kravet, også når panelet åpner det: et avslått krav står som avslått. */
+  const svaretPaa = (k: KravISkjemaet) =>
+    svaret[k.noekkel] ?? (valg.avslag.includes(k.noekkel) ? 'avslag' : null);
+
   /** Svaret på kravet uten post gjelder når byggherren trykker «Ferdig» (punkt 69). */
   async function svarPaa(k: KravISkjemaet) {
-    const valgt = svaret[k.noekkel];
+    const valgt = svaretPaa(k);
     if (valgt === 'egen') {
       const ny = crypto.randomUUID();
       sett(egenPost(valg, k, ny));
@@ -357,7 +361,7 @@
         forklaring: ENDRINGSORDREN.avslaattTekst,
       },
     ]}
-    bind:verdi={() => svaret[k.noekkel] ?? null, (v) => (svaret[k.noekkel] = v)}
+    bind:verdi={() => svaretPaa(k), (v) => (svaret[k.noekkel] = v)}
   />
   <div class="postfot">
     <Knapp variant="primaer" onclick={() => svarPaa(k)}>{ENDRINGSORDREN.ferdig}</Knapp>

@@ -247,6 +247,41 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(screen.queryByRole('heading', { level: 4, name: /KOE-18/ })).toBeNull();
   });
 
+  // Kilde: EO-U49 punkt 69 (avslaget er byggherrens svar på kravet) og system.md («En post i
+  // panelet åpner posten … som «Endre»»).
+  it('et avslått krav som åpnes fra panelet, står med «Avslå kravet» valgt', async () => {
+    aapne(koeSak('koe-a', { frist: true }), koeSak('koe-b', { sakskode: KOE_19, frist: true }));
+    await fyllUt('KOE-18', 'KOE-19');
+    for (let i = 0; i < 2; i++) {
+      await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
+    }
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på KOE-18 Fristforlengelse' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Avslå kravet/ }));
+    // «Ferdig» åpner KOE-19, så valget i skjemaet gjelder nå det kravet.
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await screen.findByRole('heading', { level: 4, name: /KOE-19 Fristforlengelse/ });
+
+    await fireEvent.click(screen.getByRole('link', { name: /KOE-18 Fristforlengelse/ }));
+    await vi.waitFor(() =>
+      expect(
+        (screen.getByRole('radio', { name: /^Avslå kravet/ }) as HTMLInputElement).checked
+      ).toBe(true)
+    );
+  });
+
+  // Kilde: MM-U32 (det som mangler, med lenke til feltet).
+  it('når saken fjernes, forsvinner det som manglet i postene dens fra oppsummeringen', async () => {
+    aapne(koeSak('koe-a', { vederlag: true }));
+    await fyllUt();
+    await seBrevet();
+    const liste = await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' });
+    expect(within(liste).getByText(/V1/)).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Fjern KOE-18' }));
+    expect(screen.queryByText(/V1/)).toBeNull();
+  });
+
   // Kilde: EO-U49 punkt 23 (et utsagn kan gjelde kravene i flere saker, og et krav inngår i én
   // post) og `#samling` i skissen versjon 12 (posten kravet sto i, fjernes).
   it('EO-U49 punkt 23: fristkravene i to saker samles i F1, F2 fjernes, og kommandoen har én post om fristen for begge kravene', async () => {
