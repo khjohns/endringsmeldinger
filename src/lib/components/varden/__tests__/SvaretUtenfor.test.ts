@@ -112,6 +112,17 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
     );
   });
 
+  it('det sammenfoldede forbeholdet sier «Står i brevet» som panelet når brevet får forbeholdet om forholdet uten egen tekst (GR-U34 punkt 3, #3142)', async () => {
+    await svarskjemaet(medVederlag);
+    await radio('Nei, ikke på brev 1');
+    await godkjennHele();
+    const hodet = screen.getByRole('button', { name: /^Forbehold/ });
+    expect(hodet).toHaveAttribute('aria-expanded', 'false');
+    expect(hodet).toHaveAccessibleDescription('Står i brevet');
+    const panelet = screen.getByRole('heading', { name: 'Punktene i brevet' }).closest('section')!;
+    expect(panelet).toHaveTextContent(/Forbehold\s*Står i brevet/);
+  });
+
   it('«ja» med et dokument som ikke er lagt til krever typen, datoen og beskrivelsen, og brevet har henvisningen (GR-U34 punkt 6)', async () => {
     const sendt = await svarskjemaet(medVederlag);
     await radio('Ja, på brev 1');

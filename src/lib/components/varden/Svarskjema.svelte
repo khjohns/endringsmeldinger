@@ -232,6 +232,10 @@
   const overskriftene = $derived(utenNumrene(overskrifteneIBrevet));
   const overskrift = (punkt: string) => overskriftene.get(punkt);
   const brevetsOverskrift = (punkt: string) => overskrifteneIBrevet.get(punkt);
+  // Uten egen tekst kan brevet likevel ha punktet, med forbeholdet om forholdet (GR-U34).
+  const forbeholdUtenTekst = $derived(
+    overskriftene.get(FORBEHOLDET) ? SKJEMA.staarIBrevet : SKJEMA.ikkeSkrevet
+  );
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
@@ -243,11 +247,7 @@
               navn: SKJEMA.forbehold,
               linjer: [
                 {
-                  tekst: tekster.forbehold.trim()
-                    ? SKJEMA.skrevet
-                    : overskriftene.get(FORBEHOLDET)
-                      ? SKJEMA.staarIBrevet
-                      : SKJEMA.ikkeSkrevet,
+                  tekst: tekster.forbehold.trim() ? SKJEMA.skrevet : forbeholdUtenTekst,
                   lag: null,
                 },
               ],
@@ -527,7 +527,7 @@
           hjelp={SKJEMA.forbeholdHjelp}
           foldet={forbeholdFoldet}
           skrevet={SKJEMA.skrevet}
-          ikkeSkrevet={SKJEMA.ikkeSkrevet}
+          ikkeSkrevet={forbeholdUtenTekst}
           bind:aapen={forbeholdAapent}
           bind:verdi={tekster.forbehold}
         />
