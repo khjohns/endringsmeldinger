@@ -27,7 +27,6 @@ import { finnForloep } from '#lib/kjernesak/demosak.ts';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { tomPost, tomtSvar, vederlagssvaret } from '#lib/components/varden/kommandoer.ts';
-import { svarNeiUtenfor } from './vardenOppsett';
 
 const svikt = skrevet(
   skrevet([opprettet], 'TE', {
@@ -112,7 +111,6 @@ const godkjennHele = async () => {
   await radio('Hele');
 };
 const seBrevet = async () => {
-  await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
 // Varselet etter punkt 34.1.2, ikke det særskilte etter punkt 34.1.3, som har samme spørsmål (#2443).
@@ -500,7 +498,6 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
     await fireEvent.input(screen.getByLabelText('Beløpet du godkjenner'), {
       target: { value: beloep },
     });
-    await svarNeiUtenfor();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     const kontrollen = await screen.findByRole('region', { name: 'Sending' });
     return kontrollen.textContent!.replace(/\u00a0/g, ' ');

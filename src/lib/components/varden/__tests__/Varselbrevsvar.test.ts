@@ -23,7 +23,6 @@ import {
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Varselbrevsvar from '#lib/components/varden/Varselbrevsvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
-import { svarNeiUtenfor } from './vardenOppsett';
 
 const GRAVING = 'Graving ved kum 4';
 const FJERNVARME = 'Omlegging av fjernvarmerør';
@@ -70,7 +69,6 @@ async function svarskjemaet(journal: Journalrad[]) {
 }
 
 const seBrevet = async () => {
-  await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
 const kommandoen = (k: TilBrevkontrollen) =>

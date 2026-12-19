@@ -601,6 +601,7 @@
 
 <Svarskjema
   forbeholdFoldet
+  {onforholdet}
   lagfeil={lagene === null}
   {kjernesak}
   {u}

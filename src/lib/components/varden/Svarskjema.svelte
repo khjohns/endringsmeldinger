@@ -5,8 +5,9 @@
   Spørsmålene er sporets egne. Svarskjemaet har brevet svaret gjelder, begrunnelsene, forbeholdet og
   veien til brevkontrollen, og skallet resten av rammen.
 
-  Mens påberopelsen av forholdet ikke er besvart, spør skjemaet om byggherren alt har svart
-  utenfor løsningen (`SvaretUtenforLoesningen`, OV-U45), og svaret står i kommandoen.
+  Mens påberopelsen av forholdet ikke er besvart, sier en informasjonsflate at brevet får
+  forbeholdet, og byggherren kan vise til et svar gitt utenfor løsningen
+  (`SvaretUtenforLoesningen`, GR-U43, GR-U44). Henvisningen står i kommandoen.
 
   Handlingene (oppdragsgiver 29.10, #1391): «Se brevet før sending» står bare i panelet og er
   alltid aktiv. Mangler et svar, vises ikke brevet, og det som mangler, står ved feltet og øverst
@@ -55,7 +56,7 @@
   import {
     dokumentene,
     manglerI,
-    stillesFor,
+    flatenVisesFor,
     tomtSvar,
     verdien,
     type SvaretUtenfor,
@@ -93,6 +94,7 @@
     forbeholdene,
     egnePunkter = false,
     forbeholdFoldet = false,
+    onforholdet,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -105,7 +107,7 @@
     tekster: {
       begrunnelser: Record<string, string>;
       forbehold: string;
-      /** OV-U45: svaret på spørsmålet om svaret utenfor løsningen, som står med utkastet. */
+      /** GR-U44: henvisningen til svaret utenfor løsningen, som står med utkastet. */
       svaretUtenfor?: SvaretUtenfor;
     };
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
@@ -171,6 +173,8 @@
     egnePunkter?: boolean;
     /** Et tomt forbehold er lagt sammen, som i kravskjemaene (#3142). */
     forbeholdFoldet?: boolean;
+    /** Åpner forholdet fra informasjonsflaten uten å forkaste utkastet (U-9 i BF-08). */
+    onforholdet?: () => void;
   } = $props();
   const uid = $props.id();
 
@@ -194,8 +198,8 @@
 
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i
   // brevet kjernen lager uten tekstene.
-  // OV-U45: svaret på spørsmålet om svaret utenfor løsningen står i kommandoen, også i forhåndsvisningen.
-  // Svaret står i utkastet, som tekstene, når BH går til brevkontrollen og tilbake.
+  // GR-U44: henvisningen står i kommandoen, også i forhåndsvisningen, og i utkastet, som
+  // tekstene, når BH går til brevkontrollen og tilbake.
   // Et svar på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08).
   const paaberopelsen = $derived(u.spor.forhold.gjeldendeKrav?.id ?? null);
   const lagret = untrack(() => tekster.svaretUtenfor);
@@ -210,14 +214,10 @@
     svaretUtenfor = tomtSvar(paaberopelsen);
     untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
   });
-  const spoersmaaletStilles = $derived(!lagtTil && stillesFor(u, utkast));
+  const flatenVises = $derived(!lagtTil && flatenVisesFor(u, utkast));
   const dokumenter = $derived(dokumentene(u));
-  const verdiUtenfor = $derived(
-    spoersmaaletStilles ? verdien(svaretUtenfor, dokumenter) : undefined
-  );
-  const manglerUtenfor = $derived(
-    spoersmaaletStilles ? manglerI(svaretUtenfor, uid, dokumenter) : []
-  );
+  const verdiUtenfor = $derived(flatenVises ? verdien(svaretUtenfor, dokumenter) : undefined);
+  const manglerUtenfor = $derived(flatenVises ? manglerI(svaretUtenfor, uid, dokumenter) : []);
   const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> =>
     verdiUtenfor === undefined ? k : { ...k, svart_utenfor_loesningen: verdiUtenfor };
   const idag = dagensDato();
@@ -491,8 +491,16 @@
         {#each tidligereForhold.linjer ?? [] as l, i (i)}<span>{l.tekst}</span>{/each}
       </p>
     {/if}
-    {#if spoersmaaletStilles}
-      <SvaretUtenforLoesningen {u} {uid} {dokumenter} bind:svaret={svaretUtenfor} {feil} {idag} />
+    {#if flatenVises}
+      <SvaretUtenforLoesningen
+        {u}
+        {uid}
+        {dokumenter}
+        bind:svaret={svaretUtenfor}
+        {feil}
+        {idag}
+        {onforholdet}
+      />
     {/if}
     {@render spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
 

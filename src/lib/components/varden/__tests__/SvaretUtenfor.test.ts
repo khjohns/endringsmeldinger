@@ -1,11 +1,11 @@
 /**
- * Spørsmålet om svaret utenfor løsningen i byggherrens svar på vederlaget mens påberopelsen av
- * forholdet ikke er besvart (OV-U45, GR-U34 punkt 1 og 6, U-9 og D-10 i BF-08), med kjernen i
- * minnet.
+ * Informasjonsflaten og henvisningen til svaret utenfor løsningen i byggherrens svar på vederlag og
+ * frist mens påberopelsen av forholdet ikke er besvart (GR-U34 punkt 1, 3 og 6, GR-U43, GR-U44,
+ * U-9 og D-10 i BF-08), med kjernen i minnet.
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -20,12 +20,15 @@ import {
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
+import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { tomtSvar as tomtVederlagssvar } from '#lib/components/varden/kommandoer.ts';
+import { tomtFristsvar } from '#lib/components/varden/fristsvar.ts';
+import { reaktiv } from './reaktiv.svelte.ts';
 
-async function svarskjemaet(journal: Journalrad[], valg?: Record<string, unknown>) {
-  const kjernesak = lagKjernesak({
+function kjernesaken(journal: Journalrad[]) {
+  return lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
     part: 'BH',
@@ -42,6 +45,14 @@ async function svarskjemaet(journal: Journalrad[], valg?: Record<string, unknown
       merking: MERKING,
     }),
   });
+}
+
+async function svarskjemaet(
+  journal: Journalrad[],
+  valg?: Record<string, unknown>,
+  onforholdet?: () => void
+) {
+  const kjernesak = kjernesaken(journal);
   await kjernesak.last();
   const sendt: TilBrevkontrollen[] = [];
   render(Vederlagssvar, {
@@ -50,6 +61,7 @@ async function svarskjemaet(journal: Journalrad[], valg?: Record<string, unknown
     ...(valg ? { valg: valg as never } : {}),
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
+    ...(onforholdet ? { onforholdet } : {}),
   });
   return sendt;
 }
@@ -80,41 +92,39 @@ const medEposten = skrevet(
   new Map([['v-1', { vedlegg_id: 'v-1', filnavn: 'svar.pdf', innhold_sha256: '0'.repeat(64) }]])
 );
 
+const visTil = () => screen.getByRole('button', { name: 'Vis til et tidligere svar' });
+
 afterEach(cleanup);
 
-describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08)', () => {
-  it('står uten forhåndsvalg med brevet for påberopelsen, og brevet lages ikke uten svar', async () => {
+describe('informasjonsflaten om forbeholdet (GR-U43, U-9 og D-10 i BF-08)', () => {
+  it('sier at det ikke er registrert svar og at brevet får forbeholdet, uten valg som må besvares', async () => {
     const sendt = await svarskjemaet(medVederlag);
-    const spoersmaal = screen.getByRole('group', {
-      name: /^Har du allerede svart utenfor løsningen på påberopelsen i brev 1 av/,
+    const flaten = screen.getByRole('region', {
+      name: 'Det er ikke registrert svar på påberopelsen.',
     });
-    expect(spoersmaal).toBeVisible();
-    // To korte svar står som knapperad (#3067).
-    expect(spoersmaal.querySelector('.spor')).not.toBeNull();
-    expect(screen.getByRole('radio', { name: 'Nei, ikke på brev 1' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).not.toBeChecked();
+    expect(flaten).toHaveTextContent(
+      'Brevet får et forbehold om at forholdet gir grunnlag for kravet.'
+    );
+    expect(within(flaten).queryAllByRole('radio')).toEqual([]);
+    expect(visTil()).toHaveAttribute('aria-expanded', 'false');
     await godkjennHele();
     await seBrevet();
-    expect(sendt).toHaveLength(0);
-    expect(
-      screen.getByRole('link', { name: 'Svar på om du allerede har svart utenfor løsningen.' })
-    ).toBeVisible();
+    expect(sendt).toHaveLength(1);
+    expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
   });
 
-  it('«nei» står i kommandoen, og brevet har forbeholdet (GR-U34 punkt 3)', async () => {
+  it('brevet uten henvisning har forbeholdet uten setningen om at byggherren ennå ikke har svart (GR-U43)', async () => {
     const sendt = await svarskjemaet(medVederlag);
-    await radio('Nei, ikke på brev 1');
     await godkjennHele();
     await seBrevet();
-    expect(kommandoen(sendt).svart_utenfor_loesningen).toBe(false);
     expect(brevteksten(sendt)).toMatch(
-      /Byggherren har ennå ikke svart på totalentreprenørens påberopelse/
+      /Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet\./
     );
+    expect(brevteksten(sendt)).not.toMatch(/ennå ikke svart/);
   });
 
   it('det sammenfoldede forbeholdet sier «Står i brevet» som panelet når brevet får forbeholdet om forholdet uten egen tekst (GR-U34 punkt 3, #3142)', async () => {
     await svarskjemaet(medVederlag);
-    await radio('Nei, ikke på brev 1');
     await godkjennHele();
     const hodet = screen.getByRole('button', { name: /^Forbehold/ });
     expect(hodet).toHaveAttribute('aria-expanded', 'false');
@@ -123,106 +133,14 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
     expect(panelet).toHaveTextContent(/Forbehold\s*Står i brevet/);
   });
 
-  it('«ja» med et dokument som ikke er lagt til krever typen, datoen og beskrivelsen, og brevet har henvisningen (GR-U34 punkt 6)', async () => {
-    const sendt = await svarskjemaet(medVederlag);
-    await radio('Ja, på brev 1');
-    await godkjennHele();
-    await seBrevet();
-    expect(sendt).toHaveLength(0);
-    for (const mangel of [
-      'Velg typen dokument.',
-      'Oppgi datoen svaret ble sendt.',
-      'Oppgi en kort beskrivelse av dokumentet.',
-    ])
-      expect(screen.getByRole('link', { name: mangel })).toBeVisible();
-    // #3082 punkt 6: typen dokument står i knapperaden.
-    const typen = screen.getByRole('group', { name: 'Typen dokument' });
-    expect(typen).toHaveClass('knapperad');
-    expect(
-      within(typen)
-        .getAllByRole('radio')
-        .map((r) => r.closest('label')!.textContent!.trim())
-    ).toEqual(['Brev', 'E-post', 'Annet dokument']);
-    await radio('E-post');
-    await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
-    await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Svar fra prosjektleder');
-    await seBrevet();
-    expect(kommandoen(sendt).svart_utenfor_loesningen).toEqual({
-      dokumenttype: 'e_post',
-      dato: '2026-10-05',
-      identifikasjon: 'Svar fra prosjektleder',
-    });
-    expect(brevteksten(sendt)).toMatch(
-      /For byggherrens standpunkt til totalentreprenørens påberopelse av irregulær endring i brev .* vises det til byggherrens e-post av 5\. oktober 2026\./
-    );
+  it('«Gå til forholdet» åpner forholdet (U-9 og U-14 i BF-08)', async () => {
+    const tilForholdet = vi.fn();
+    await svarskjemaet(medVederlag, undefined, tilForholdet);
+    await fireEvent.click(screen.getByRole('button', { name: 'Gå til forholdet' }));
+    expect(tilForholdet).toHaveBeenCalledOnce();
   });
 
-  it('korrespondanse fra byggherren i saken kan velges, og kommandoen viser til den (GR-U34 punkt 6)', async () => {
-    const sendt = await svarskjemaet(medEposten);
-    await radio('Ja, på brev 1');
-    await radio(/^Svar om pelingen/);
-    expect(screen.queryByRole('group', { name: 'Typen dokument' })).toBeNull();
-    await godkjennHele();
-    await seBrevet();
-    expect(kommandoen(sendt).svart_utenfor_loesningen).toEqual({
-      korrespondanse: medEposten.at(-1)!.event_id,
-    });
-    expect(brevteksten(sendt)).toMatch(/vises det til byggherrens e-post av 5\. oktober 2026\./);
-  });
-
-  it('svaret og dokumentet står når byggherren går tilbake fra brevkontrollen', async () => {
-    const kjernesak = lagKjernesak({
-      sakId: SAK,
-      prosjektId: 'p-1',
-      part: 'BH',
-      hent: async () => ({
-        versjon: medVederlag.at(-1)!.versjon,
-        part: 'BH',
-        visning: null as never,
-        journal: medVederlag.map(linje),
-        leveringsoppdrag: [],
-        catenda_lenke: null,
-        sakskode: null,
-        kontraktsforkortelse: null,
-        kan_foreslaa_sakskode: false,
-        merking: MERKING,
-      }),
-    });
-    await kjernesak.last();
-    render(Vardensak, { kjernesak, spor: 'vederlag' });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    await radio('Ja, på brev 1');
-    await radio('Brev');
-    await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
-    await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Brev fra prosjektleder');
-    await godkjennHele();
-    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
-    await fireEvent.click(await screen.findByRole('link', { name: 'Tilbake til utkastet' }));
-    expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Brev' })).toBeChecked();
-    expect(screen.getByLabelText('Datoen svaret ble sendt')).toHaveValue('2026-10-05');
-  });
-
-  it('et svar fra utkastet på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08)', async () => {
-    const svaret = {
-      paaberopelse: 'en-tidligere-versjon',
-      svart: true,
-      dokument: '',
-      dokumenttype: 'e_post',
-      dato: '2026-10-05',
-      identifikasjon: 'Svar på brev 1',
-    };
-    const sendt = await svarskjemaet(medVederlag, {
-      ...tomtVederlagssvar(),
-      svaretUtenfor: svaret,
-    });
-    expect(screen.getByRole('radio', { name: 'Ja, på brev 1' })).not.toBeChecked();
-    await godkjennHele();
-    await seBrevet();
-    expect(sendt).toHaveLength(0);
-  });
-
-  it('kontrollsak: med forholdet besvart stilles ikke spørsmålet, og kommandoen har ikke feltet', async () => {
+  it('kontrollsak: med forholdet besvart vises ikke flaten, og kommandoen har ikke feltet', async () => {
     const besvart = skrevet(medGrunnlag, 'BH', {
       type: 'brev',
       svar: [
@@ -244,9 +162,197 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, U-9 og D-10 i BF-08
         },
       })
     );
-    expect(screen.queryByRole('radio', { name: /^Nei, ikke på brev/ })).toBeNull();
+    expect(screen.queryByText('Det er ikke registrert svar på påberopelsen.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Vis til et tidligere svar' })).toBeNull();
     await godkjennHele();
     await seBrevet();
     expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
+  });
+});
+
+describe('henvisningen til et tidligere svar (GR-U44, GR-U34 punkt 6, U-9 i BF-08)', () => {
+  it('«Vis til et tidligere svar» åpner feltene med brevet for påberopelsen, og uten utfylling har brevet forbeholdet', async () => {
+    const sendt = await svarskjemaet(medVederlag);
+    await fireEvent.click(visTil());
+    expect(visTil()).toHaveAttribute('aria-expanded', 'true');
+    expect(
+      screen.getByText(/^Vis til svaret du har gitt på påberopelsen i brev 1 av/)
+    ).toBeVisible();
+    // #3082 punkt 6: typen dokument står i knapperaden.
+    const typen = screen.getByRole('group', { name: 'Typen dokument' });
+    expect(typen).toHaveClass('knapperad');
+    expect(
+      within(typen)
+        .getAllByRole('radio')
+        .map((r) => r.closest('label')!.textContent!.trim())
+    ).toEqual(['Brev', 'E-post', 'Annet dokument']);
+    await godkjennHele();
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
+  });
+
+  it('en henvisning som bare er halvt utfylt, gir en mangel og ikke forbeholdet i stillhet (GR-U44)', async () => {
+    const sendt = await svarskjemaet(medVederlag);
+    await fireEvent.click(visTil());
+    await radio('E-post');
+    await godkjennHele();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.queryByRole('link', { name: 'Velg typen dokument.' })).toBeNull();
+    for (const mangel of [
+      'Oppgi datoen svaret ble sendt.',
+      'Oppgi en kort beskrivelse av dokumentet.',
+    ])
+      expect(screen.getByRole('link', { name: mangel })).toBeVisible();
+  });
+
+  it('en lukket henvisning gir ingen mangel, og brevet har forbeholdet', async () => {
+    const sendt = await svarskjemaet(medVederlag);
+    await fireEvent.click(visTil());
+    await radio('E-post');
+    await fireEvent.click(visTil());
+    expect(screen.queryByRole('group', { name: 'Typen dokument' })).toBeNull();
+    await godkjennHele();
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
+  });
+
+  it('typen, datoen og beskrivelsen av et dokument som ikke er lagt til, gir henvisningen i brevet (GR-U34 punkt 6)', async () => {
+    const sendt = await svarskjemaet(medVederlag);
+    await fireEvent.click(visTil());
+    await radio('E-post');
+    await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
+    await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Svar fra prosjektleder');
+    await godkjennHele();
+    await seBrevet();
+    expect(kommandoen(sendt).svart_utenfor_loesningen).toEqual({
+      dokumenttype: 'e_post',
+      dato: '2026-10-05',
+      identifikasjon: 'Svar fra prosjektleder',
+    });
+    expect(brevteksten(sendt)).toMatch(
+      /For byggherrens standpunkt til totalentreprenørens påberopelse av irregulær endring i brev .* vises det til byggherrens e-post av 5\. oktober 2026\./
+    );
+  });
+
+  it('korrespondanse fra byggherren i saken kan velges, og kommandoen viser til den (GR-U34 punkt 6)', async () => {
+    const sendt = await svarskjemaet(medEposten);
+    await fireEvent.click(visTil());
+    await radio(/^Svar om pelingen/);
+    expect(screen.queryByRole('group', { name: 'Typen dokument' })).toBeNull();
+    await godkjennHele();
+    await seBrevet();
+    expect(kommandoen(sendt).svart_utenfor_loesningen).toEqual({
+      korrespondanse: medEposten.at(-1)!.event_id,
+    });
+    expect(brevteksten(sendt)).toMatch(/vises det til byggherrens e-post av 5\. oktober 2026\./);
+  });
+
+  it('henvisningen og dokumentet står når byggherren går tilbake fra brevkontrollen', async () => {
+    const kjernesak = kjernesaken(medVederlag);
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    await fireEvent.click(visTil());
+    await radio('Brev');
+    await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
+    await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Brev fra prosjektleder');
+    await godkjennHele();
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
+    await fireEvent.click(await screen.findByRole('link', { name: 'Tilbake til utkastet' }));
+    expect(visTil()).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('radio', { name: 'Brev' })).toBeChecked();
+    expect(screen.getByLabelText('Datoen svaret ble sendt')).toHaveValue('2026-10-05');
+  });
+
+  it('en henvisning fra utkastet på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08)', async () => {
+    const svaret = {
+      paaberopelse: 'en-tidligere-versjon',
+      aapen: true,
+      dokument: '',
+      dokumenttype: 'e_post',
+      dato: '2026-10-05',
+      identifikasjon: 'Svar på brev 1',
+    };
+    const sendt = await svarskjemaet(
+      medVederlag,
+      reaktiv({ ...tomtVederlagssvar(), svaretUtenfor: svaret })
+    );
+    expect(visTil()).toHaveAttribute('aria-expanded', 'false');
+    await godkjennHele();
+    await seBrevet();
+    expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
+  });
+});
+
+describe('flaten i svaret på fristkravet (GR-U43, GR-U44, U-9 i BF-08)', () => {
+  const medFristkrav = skrevet(medGrunnlag, 'TE', {
+    type: 'krav',
+    spor: 'frist',
+    innhold: {
+      frister: [
+        { nummer: '5', navn: 'Mekanisk ferdigstillelse', dager: 25 },
+        { navn: 'Sluttfristen', dager: 10 },
+      ],
+    },
+    utdypning: 'Pelingen tar fire uker lenger.',
+  });
+
+  async function fristskjemaet(onforholdet?: () => void) {
+    const kjernesak = kjernesaken(medFristkrav);
+    await kjernesak.last();
+    const sendt: TilBrevkontrollen[] = [];
+    render(Fristsvar, {
+      kjernesak,
+      u: kjernesak.utledning!,
+      valg: reaktiv(tomtFristsvar()),
+      onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
+      onforkast: () => {},
+      ...(onforholdet ? { onforholdet } : {}),
+    });
+    return sendt;
+  }
+  const ja = (spoersmaal: string) =>
+    fireEvent.click(
+      within(screen.getByRole('group', { name: spoersmaal })).getByRole('radio', { name: 'Ja' })
+    );
+  const svarPaaFristen = async () => {
+    await ja('Ble det varslet uten ugrunnet opphold?');
+    await ja('Er fremdriften hindret av forholdet?');
+    await ja('Ble kravet spesifisert uten ugrunnet opphold?');
+    await fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+  };
+
+  it('brevet uten henvisning har forbeholdet, og «Gå til forholdet» åpner forholdet', async () => {
+    const tilForholdet = vi.fn();
+    const sendt = await fristskjemaet(tilForholdet);
+    expect(screen.getByText('Det er ikke registrert svar på påberopelsen.')).toBeVisible();
+    await svarPaaFristen();
+    await seBrevet();
+    expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
+    expect(brevteksten(sendt)).toMatch(
+      /Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet\./
+    );
+    expect(brevteksten(sendt)).not.toMatch(/ennå ikke svart/);
+    await fireEvent.click(screen.getByRole('button', { name: 'Gå til forholdet' }));
+    expect(tilForholdet).toHaveBeenCalledOnce();
+  });
+
+  it('henvisningen gir henvisningssetningen i brevet', async () => {
+    const sendt = await fristskjemaet();
+    await fireEvent.click(visTil());
+    await radio('Brev');
+    await skriv(screen.getByLabelText('Datoen svaret ble sendt'), '2026-10-05');
+    await skriv(screen.getByLabelText(/^Kort beskrivelse av dokumentet/), 'Brev fra prosjektleder');
+    await svarPaaFristen();
+    await seBrevet();
+    expect(kommandoen(sendt).svart_utenfor_loesningen).toEqual({
+      dokumenttype: 'brev',
+      dato: '2026-10-05',
+      identifikasjon: 'Brev fra prosjektleder',
+    });
+    expect(brevteksten(sendt)).toMatch(/vises det til byggherrens brev av 5\. oktober 2026\./);
   });
 });

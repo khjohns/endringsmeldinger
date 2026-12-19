@@ -30,7 +30,6 @@ import { TIDSLINJE, TRAADEN } from '#lib/components/varden/tekster/index.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
-import { svarNeiUtenfor } from './vardenOppsett';
 
 const medVarsel = (hjemmel: '34.3.3' | '34.4') =>
   skrevet(medGrunnlag, 'TE', {
@@ -92,7 +91,6 @@ async function svarskjemaet(journal: Journalrad[]) {
 
 const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
 const seBrevet = async () => {
-  await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
 const svaret = (k: TilBrevkontrollen) =>
