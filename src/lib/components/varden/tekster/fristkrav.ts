@@ -94,6 +94,8 @@ export const FRISTKRAV = haerdet({
   dagmulktMerke: stor(DAGMULKT),
   endre: 'Endre',
   endreFrist: (navn: string) => `Endre ${navn}`,
+  fyllUt: 'Fyll ut',
+  fyllUtFrist: (navn: string) => `Fyll ut ${navn}`,
   ferdig: 'Ferdig',
   dagerMangler: 'Ikke oppgitt',
   /** Etter forlengelsene i andre saker ved gjeldende frist (U-2, D-9, prototypen). */

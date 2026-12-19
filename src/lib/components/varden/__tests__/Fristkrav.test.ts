@@ -456,6 +456,19 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     ).toBeInTheDocument();
   });
 
+  // Kilde: oppdragsgiver 19.12 i #3143 («Fyll ut» på poster som ikke er fylt ut).
+  it('en frist uten dager har «Fyll ut», og en utfylt frist har «Endre»', async () => {
+    await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'krav', (u) => ({
+      ...startvalg(u),
+      frister: [
+        { ...nyFristpost(), frist: 1, dager: '5' },
+        { ...nyFristpost(), frist: 2, dager: '' },
+      ],
+    }));
+    expect(screen.getAllByRole('button', { name: /^Endre / })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Fyll ut / })).toHaveLength(1);
+  });
+
   it('#2700: et utkast med samme frist i to poster viser fristen som valgt i posten, og sendes ikke før den ene er fjernet', async () => {
     const sendt = await kravskjemaet(medGrunnlag, [], [], FRISTTABELLEN, 'krav', (u) => ({
       ...startvalg(u),

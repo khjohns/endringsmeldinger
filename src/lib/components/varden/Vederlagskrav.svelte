@@ -352,6 +352,8 @@
   const iVarselseksjonen = (m: Mangel) =>
     /-(varsel|type|dato|dokument)-/.test(m.felt) || m.felt === id('klar-over');
   const iSaerskilt = (m: Mangel) => m.post === SAERSKILT;
+  /** En lukket post med noe som mangler, har «Fyll ut» i stedet for «Endre» (#3143). */
+  const fylt = (post: string) => !mangler.some((m) => m.post === post && !iVarselseksjonen(m));
   const ventendePunkt = $derived.by(() => {
     if (mangler.some((m) => !iSaerskilt(m) && !iVarselseksjonen(m))) return id('postene');
     if (mangler.some(iSaerskilt)) return id('saerskilt-seksjon');
@@ -806,10 +808,10 @@
       <Knapp
         variant="lenke"
         kompakt
-        dempet
+        dempet={fylt(p.noekkel)}
         id={id(`endre-${p.noekkel}`)}
-        aria-label={KRAVSKJEMA.endrePost(navnet(p))}
-        onclick={() => aapne(p)}>{KRAVSKJEMA.endre}</Knapp
+        aria-label={(fylt(p.noekkel) ? KRAVSKJEMA.endrePost : KRAVSKJEMA.fyllUtPost)(navnet(p))}
+        onclick={() => aapne(p)}>{fylt(p.noekkel) ? KRAVSKJEMA.endre : KRAVSKJEMA.fyllUt}</Knapp
       >
     {/if}
     <div class="under">
@@ -1095,10 +1097,12 @@
           <Knapp
             variant="lenke"
             kompakt
-            dempet
+            dempet={fylt(SAERSKILT)}
             id={id('endre-saerskilt')}
-            aria-label={KRAVSKJEMA.endrePost(KRAVSKJEMA.saerskilt.toLowerCase())}
-            onclick={aapneSaerskilt}>{KRAVSKJEMA.endre}</Knapp
+            aria-label={(fylt(SAERSKILT) ? KRAVSKJEMA.endrePost : KRAVSKJEMA.fyllUtPost)(
+              KRAVSKJEMA.saerskilt.toLowerCase()
+            )}
+            onclick={aapneSaerskilt}>{fylt(SAERSKILT) ? KRAVSKJEMA.endre : KRAVSKJEMA.fyllUt}</Knapp
           >
           {#if saerskiltEndret}<div class="under"><p>{saerskiltEndret}</p></div>{/if}
         </div>

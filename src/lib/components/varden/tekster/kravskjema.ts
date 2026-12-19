@@ -87,6 +87,8 @@ export const KRAVSKJEMA = haerdet({
   ferdig: 'Ferdig',
   endre: 'Endre',
   endrePost: (post: string) => `Endre ${post}`,
+  fyllUt: 'Fyll ut',
+  fyllUtPost: (post: string) => `Fyll ut ${post}`,
   fjernNy: 'Fjern posten',
   trekk: (post: string) => `Trekk ${post}`,
   trekkes: 'Trekkes',

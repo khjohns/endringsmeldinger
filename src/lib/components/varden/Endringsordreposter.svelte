@@ -226,18 +226,17 @@
       {tittel}
     </h4>
     {#if krever}<p class="dempet">{ENDRINGSORDREN.teKrever(krever)}</p>{/if}
-    <!-- Kravet og svaret i saken (oppdragsgiver 19.12 i #3143). -->
+    <!-- Kravet i saken, med det byggherren har svart (oppdragsgiver 19.12 i #3143). -->
     {#if sakslenke}
       {#each saksIdene as sakId (sakId)}
         {@const sak = sakene.find((s) => s.sakId === sakId)}
         <p class="dempet saken">
           <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
           <a href={sakslenke(sakId, spor)} target="_blank" rel="noopener"
-            >{ENDRINGSORDREN.kravetOgSvaret(
-              sak ? sakensNavn(sak) : SAKSLISTE.utenTittel
-            )}<ArrowRight size={16} aria-hidden="true" /><span class="visually-hidden"
-              >{FORHOLDET.nyFane}</span
-            ></a
+            >{ENDRINGSORDREN.kravetISaken(sak ? sakensNavn(sak) : SAKSLISTE.utenTittel)}<ArrowRight
+              size={16}
+              aria-hidden="true"
+            /><span class="visually-hidden">{` ${FORHOLDET.nyFane}`}</span></a
           >
         </p>
       {/each}
@@ -633,6 +632,10 @@
   }
   .saken a:hover {
     text-decoration-thickness: 2px;
+  }
+  .saken a:focus-visible {
+    outline: 2px solid var(--control-focus);
+    outline-offset: 2px;
   }
   /* Overskriften i den åpne posten, som `posthode` i `Postliste` og `postnavn` i `Vederlagskrav`. */
   .posthode {

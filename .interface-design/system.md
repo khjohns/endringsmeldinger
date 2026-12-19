@@ -843,7 +843,10 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   setninger, mens verdiene i kravskjemaene står til høyre. «Ferdig» i en åpen post er primærknapp, og «Legg til» er en lenke med pluss,
   i begge kravskjemaene (oppdragsgiver 14.12 i #2942). «Ferdig» er primærknapp også i svarene,
   fordi en åpen post ser lik ut i alle skjemaene (#2949, #2945). «Endre» på en besvart post i
-  et svar er dempet, som i kravskjemaene, og «Svar» på en ubesvart post er en vanlig lenke. I
+  et svar er dempet, som i kravskjemaene, og «Svar» på en ubesvart post er en vanlig lenke. På
+  samme måte har en lukket post som ikke er fylt ut, «Fyll ut» som vanlig lenke i kravskjemaene og
+  endringsordren, og en utfylt post har dempet «Endre» (oppdragsgiver 19.12 i #3143). En frist som
+  står to ganger, er fylt ut. I
   fristsvaret står nummeret og navnet på fristen én gang per post: den åpne posten har
   overskriften fra brevet, og raden har navnet under «Frist» (#3142). Fristene står som poster i panelet, med
   nummeret, navnet og dagene, som kravpostene i vederlagskravet. En post i panelet åpner posten og

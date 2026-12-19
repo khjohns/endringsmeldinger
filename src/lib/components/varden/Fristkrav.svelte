@@ -273,6 +273,12 @@
   const medForbehold = $derived(!varsel && !bokstavB && !lagtTil);
   const vedlegg = $derived(vedleggIFristkravet(gjeldende));
   const foersteMangel = $derived(mangler[0]);
+  /**
+   * En lukket frist uten frist, navn eller dager har «Fyll ut» i stedet for «Endre» (#3143). En
+   * frist som står to ganger, er fylt ut og har «Endre».
+   */
+  const fylt = (p: Fristpostvalg) =>
+    p.frist !== null && (p.frist !== 'annen' || p.navn.trim() !== '') && !!heleDager(p.dager);
   const ventendePunkt = $derived(
     !foersteMangel
       ? undefined
@@ -796,11 +802,13 @@
         <Knapp
           variant="lenke"
           kompakt
-          dempet
+          dempet={p.trukket || fylt(p)}
           id={id(`endre-${p.noekkel}`)}
-          aria-label={p.trukket ? FRISTKRAV.angreTrekk(navnet(p)) : FRISTKRAV.endreFrist(navnet(p))}
+          aria-label={p.trukket
+            ? FRISTKRAV.angreTrekk(navnet(p))
+            : (fylt(p) ? FRISTKRAV.endreFrist : FRISTKRAV.fyllUtFrist)(navnet(p))}
           onclick={() => (p.trukket ? trekk(p) : aapne(p))}
-          >{p.trukket ? FRISTKRAV.angre : FRISTKRAV.endre}</Knapp
+          >{p.trukket ? FRISTKRAV.angre : fylt(p) ? FRISTKRAV.endre : FRISTKRAV.fyllUt}</Knapp
         >
         {#if g?.art === 'kjent' && g.forlengelser.length && !p.trukket}<p class="under">
             {FRISTKRAV.forlengetI(

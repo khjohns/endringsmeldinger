@@ -433,6 +433,14 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.setViewportSize({ width: 1440, height: 900 });
       await posten.getByRole('button', { name: 'Ferdig' }).click();
       await te.screenshot({ path: `${ut}/saerskilt-skjema-te.png`, fullPage: true });
+      // #3143: en kravpost som lukkes uten å være fylt ut, har «Fyll ut», og så fjernes den.
+      await te.getByRole('button', { name: 'Legg til kravpost' }).click();
+      await te.getByRole('button', { name: 'Ferdig' }).first().click();
+      const fyllUt = te.getByRole('button', { name: /^Fyll ut P2/ });
+      await fyllUt.scrollIntoViewIfNeeded();
+      await te.screenshot({ path: `${ut}/fyll-ut-te.png` });
+      await fyllUt.click();
+      await te.getByRole('button', { name: 'Fjern posten' }).click();
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await te.screenshot({ path: `${ut}/saerskilt-brev-te.png`, fullPage: true });

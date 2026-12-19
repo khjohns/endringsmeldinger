@@ -284,13 +284,14 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
   });
 
   // Kilde: oppdragsgiver 19.12 i #3143 (punkt 3 og 4 i svaret på skjermbildene).
-  it('en post som ikke er fylt ut, har «Fyll ut», den åpne posten lenker til kravet og svaret i saken, og en utfylt post har «Endre»', async () => {
+  it('en post som ikke er fylt ut, har «Fyll ut», den åpne posten lenker til kravet i saken, og en utfylt post har «Endre»', async () => {
     aapne(koeSak('koe-a', { vederlag: true }));
     await fyllUt();
     expect(screen.queryByRole('button', { name: 'Endre V1' })).toBeNull();
 
     await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut V1' }));
-    const lenken = screen.getByRole('link', { name: /^Kravet og svaret i KOE-18/ });
+    const lenken = screen.getByRole('link', { name: /^Kravet i KOE-18/ });
+    expect(lenken.textContent).toBe('Kravet i KOE-18 (åpnes i ny fane)');
     expect(lenken.getAttribute('href')).toBe('/p/koe-a?spor=vederlag');
     expect(lenken.getAttribute('target')).toBe('_blank');
     await fireEvent.input(screen.getByLabelText(/^Beløp/), { target: { value: '100000' } });

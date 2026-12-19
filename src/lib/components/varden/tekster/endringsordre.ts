@@ -50,7 +50,7 @@ export const ENDRINGSORDREN = haerdet({
   endrePost: (nr: string) => `Endre ${nr}`,
   fyllUt: 'Fyll ut',
   fyllUtPost: (nr: string) => `Fyll ut ${nr}`,
-  kravetOgSvaret: (sak: string) => `Kravet og svaret i ${sak}`,
+  kravetISaken: (sak: string) => `Kravet i ${sak}`,
   svar: 'Svar',
   svarPaa: (krav: string) => `Svar på ${krav}`,
   endreValget: (krav: string) => `Endre svaret på ${krav}`,
