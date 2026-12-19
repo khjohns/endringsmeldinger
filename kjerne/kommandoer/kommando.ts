@@ -124,11 +124,11 @@ export interface Endringsordren {
 }
 
 /**
- * OV-U45, GR-U34 punkt 1 og 6: `false` gir forbeholdet, og dokumentet gir utsagnet
- * `henvisning_til_svar`.
+ * OV-U45, GR-U34 punkt 1 og 6: dokumentet gir utsagnet `henvisning_til_svar`. Uten feltet har
+ * brevet forbeholdet (GR-U43).
  */
 export interface SvaretUtenforLoesningen {
-  svart_utenfor_loesningen?: false | Dokumentet;
+  svart_utenfor_loesningen?: Dokumentet;
 }
 
 /** Kravet, svaret eller aksepten er lagt til med datoen det ble sendt (OV-U98). */
@@ -357,7 +357,6 @@ const SVARUTKAST = objekt(
 /** GR-U34 punkt 6: nei, eller dokumentet byggherren viser til. */
 const SVART_UTENFOR_LOESNINGEN: Skjema = {
   anyOf: [
-    { const: false },
     objekt({ korrespondanse: ID }, ['korrespondanse']),
     objekt(
       { dokumenttype: { enum: [...DOKUMENTTYPER] }, dato: KALENDERDAG, identifikasjon: TEKST },

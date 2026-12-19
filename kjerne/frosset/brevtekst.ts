@@ -1094,7 +1094,7 @@ export function forbeholdetBestrider(
 }
 
 /**
- * GR-U34 punkt 3–5 med GR-U33: forbeholdet når byggherren svarer på vederlaget uten å ha svart
+ * GR-U34 punkt 3–5 med GR-U33 og GR-U43: forbeholdet når byggherren svarer på vederlaget uten å ha svart
  * på gjeldende versjon av forholdet, i brevet eller før det, og forholdet ikke er avklart ved
  * frafall (GR-U23). Det står under «Forbehold» sist i svaret og er ikke et lag.
  */
@@ -1106,9 +1106,9 @@ function forbeholdetForForholdet(s: Svar, { j, saken, nytt }: Tekst): string[] {
     return [];
   }
   if (!s.paaberopelse) throw new KanIkkeUttrykkes(`${s.id} viser ikke til påberopelsen`);
+  if (!henvisning) return [...ORD.forbeholdetForForholdet];
   const paaberopelse = j.krav(s.paaberopelse);
   const omtalt = [paaberopelsenAvForholdet(paaberopelse), j.brevet(paaberopelse.dokument)] as const;
-  if (!henvisning) return ORD.forbeholdetForForholdet(...omtalt);
   // GR-U34 punkt 6–7: henvisningen gjelder versjonen svaret gjelder.
   if (henvisning.gjelder !== paaberopelse.id)
     throw new KanIkkeUttrykkes('henvisningen gjelder en annen versjon av påberopelsen enn svaret');

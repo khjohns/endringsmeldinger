@@ -104,7 +104,7 @@ export const SVAR_MED_TABELL: Avsnitt[] = [
     punkt: FORBEHOLDET,
     overskrift: '5. Forbehold',
     laast:
-      '5. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av uforutsette forhold ved grunnen i brev K201-KOE-017-01 av 2. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
+      '5. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
     utdypning:
       'Byggherren tar forbehold om å justere mengden peler i punkt 2 når sluttoppmålingen foreligger.',
   },

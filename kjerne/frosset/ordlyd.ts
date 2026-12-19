@@ -505,9 +505,8 @@ export const BREVTEKSTENS_ORDLYD = {
       `Forespørselen sendes for det tilfellet at ${flere ? 'innsigelsene' : 'innsigelsen'} ikke fører frem.`,
   },
 
-  /** GR-U34 punkt 3–5 med GR-U33: forbeholdet når forholdet er ubesvart. */
-  forbeholdetForForholdet: (paaberopelsen: string, brevet: string) => [
-    `Byggherren har ennå ikke svart på totalentreprenørens ${paaberopelsen} i ${brevet}.`,
+  /** GR-U34 punkt 3–5 med GR-U33 og GR-U43: forbeholdet når forholdet er ubesvart. */
+  forbeholdetForForholdet: [
     'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
   ],
 
