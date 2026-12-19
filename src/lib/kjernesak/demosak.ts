@@ -241,6 +241,18 @@ function sakeneVedPunktet(forloep: Startjournal, punkt: Startjournal['kontrollpu
 }
 
 /**
+ * Om saken i forløpet finnes ved kontrollpunktet, så demoruta kan åpne den (#3057). EO-saken finnes
+ * ikke før endringsordren er sendt.
+ */
+export function sakenFinnesVedPunktet(forloep: Startjournal, punktId: string, sakId: string) {
+  const punkt = forloep.kontrollpunkter.find((p) => p.id === punktId);
+  if (!punkt) return false;
+  if (sakId === forloep.journal[0]?.sak_id) return true;
+  const sak = forloep.saker?.find((s) => s.sakId === sakId);
+  return !!sak && (punkt.saker?.[sak.kode] ?? 0) > 0;
+}
+
+/**
  * Demosaken ved kontrollpunktet, for saken `aapneSak` i forløpet, ellers forløpets egen sak. Sakene
  * er hver for seg i minnet: det brukeren sender i én sak, står ikke i en annen når den åpnes.
  */
@@ -254,7 +266,17 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
   // Et forløp som oppretter saken (BF-05), starter uten rader; saken får ID-en og
   // tidspunktet fra startjournalen.
   const sakId = saken.sakId;
-  const merkingen = (p: Part) => ({ ...demomerking(p), sakskode: saken.sakskode });
+  // Et forløp med flere saker har de andre sakene selv, så eksempelforlengelsen i en sak utenfor
+  // forløpet tas bort: lenken til den ville ikke føre til noen sak (#3057).
+  const merkingen = (p: Part) => ({
+    ...demomerking(p),
+    sakskode: saken.sakskode,
+    ...(forloep.saker?.length
+      ? {
+          fristdatoer: DEMOMERKING.fristdatoer.map((f) => ({ ...f, forlengelser: [] })),
+        }
+      : {}),
+  });
   let nummer = 0;
   // Klokka går fra den siste raden i alle sakene, så et brev i en annen sak ikke er eldre.
   const sisteRad = Math.max(

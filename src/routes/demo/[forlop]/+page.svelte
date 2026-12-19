@@ -8,7 +8,7 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import Demoforloep from '#lib/components/brukerforlop/Demoforloep.svelte';
-  import { finnForloep } from '#lib/kjernesak/demosak.ts';
+  import { finnForloep, sakenFinnesVedPunktet } from '#lib/kjernesak/demosak.ts';
 
   const forloep = $derived(finnForloep(page.params.forlop ?? ''));
   // `?brukertest` viser saken uten demopanelet; tilstanden settes med lenken.
@@ -20,19 +20,18 @@
 
   // En annen sak i forløpet, fra «Knyttet til» (#3057), ved samme kontrollpunkt.
   const sak = $derived(page.url.searchParams.get('sak') ?? undefined);
-  const sakFinnes = $derived(
-    !sak ||
-      (!!forloep &&
-        [forloep.journal[0]?.sak_id, ...(forloep.saker ?? []).map((s) => s.sakId)].includes(sak))
-  );
+  // Lenken beholder `brukertest`, så panelet holdes skjult i en brukertest.
   const sakslenke = (id: string, punkt: string) => (sakId: string) =>
-    `${resolve('/demo/[forlop]', { forlop: id })}?punkt=${encodeURIComponent(punkt)}&sak=${encodeURIComponent(sakId)}`;
+    `${resolve('/demo/[forlop]', { forlop: id })}?punkt=${encodeURIComponent(punkt)}&sak=${encodeURIComponent(sakId)}${brukertest ? '&brukertest' : ''}`;
 
   const punkt = $derived.by(() => {
     const valgt = page.url.searchParams.get('punkt');
     const punkter = forloep?.kontrollpunkter ?? [];
     return punkter.find((p) => p.id === valgt)?.id ?? (valgt ? null : (punkter[0]?.id ?? null));
   });
+  const sakFinnes = $derived(
+    !sak || (!!forloep && !!punkt && sakenFinnesVedPunktet(forloep, punkt, sak))
+  );
 </script>
 
 {#if forloep && punkt && sakFinnes}

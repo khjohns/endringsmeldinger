@@ -12,6 +12,7 @@ import {
   FORLOEP,
   lagDemosak,
   medGjeldendeRegelversjon,
+  sakenFinnesVedPunktet,
 } from '../demosak.ts';
 
 /** Hver verdi med feltet `regelversjon` i `data`, i alle nivåer. */
@@ -106,7 +107,7 @@ describe('et forløp med flere saker i demoruta (#3057)', () => {
   it('saken som åpnes, har sin egen kode i merkingen', async () => {
     const eo = lagDemosak(BF06B, 'te-har-mottatt-endringsordren', 'TE', kode('EO-14').sakId);
     const sak = await eo.hent(eo.sakId, DEMOPROSJEKT);
-    expect([sak.sakskode, sak.merking.sakskode]).toEqual([
+    expect([sak.sakskode, sak.merking?.sakskode]).toEqual([
       { kode: 'eo', loepenummer: 14 },
       { kode: 'eo', loepenummer: 14 },
     ]);
@@ -134,6 +135,26 @@ describe('et forløp med flere saker i demoruta (#3057)', () => {
       .sort()
       .at(-1);
     expect(koe18.klokke()).toBe(siste);
+  });
+
+  it('demoruta åpner en sak bare når den finnes ved kontrollpunktet', () => {
+    const eo = kode('EO-14').sakId;
+    expect(sakenFinnesVedPunktet(BF06B, 'bh-skal-sende-endringsordren', eo)).toBe(false);
+    expect(sakenFinnesVedPunktet(BF06B, 'te-har-mottatt-endringsordren', eo)).toBe(true);
+    expect(
+      sakenFinnesVedPunktet(BF06B, 'bh-skal-sende-endringsordren', BF06B.journal[0].sak_id)
+    ).toBe(true);
+    expect(sakenFinnesVedPunktet(BF06B, 'bh-skal-sende-endringsordren', 'demo-annen-sak')).toBe(
+      false
+    );
+  });
+
+  it('eksempelforlengelsen i en sak utenfor forløpet står ikke i merkingen', async () => {
+    const d = lagDemosak(BF06B, 'te-har-mottatt-endringsordren', 'TE');
+    const { merking } = await d.hent(d.sakId, DEMOPROSJEKT);
+    const fristdatoer = merking?.fristdatoer ?? [];
+    expect(fristdatoer.length).toBe(DEMOMERKING.fristdatoer.length);
+    expect(fristdatoer.flatMap((f) => f.forlengelser)).toEqual([]);
   });
 
   it('en sak forløpet ikke har, gir en feil', () => {
