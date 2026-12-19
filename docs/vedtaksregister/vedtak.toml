@@ -46043,3 +46043,33 @@ navn = "B"
 tekst = '''
 OV-U127 står som den er. EO-saken bygges, men tas ikke i bruk i første versjon.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "MM-U72"
+dato = 2026-12-19
+hvem = "oppdragsgiver"
+kilde = ["#3100", "#3150"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 19.12 til oppdragsgiver i designrunden for rapporten for prosjektet (#3150), etter at S-2 i [BF-53](../domenetabell/brukerforlop/BF-53.md#s-2) var besvart med A samme dag. S-2 står ordrett i bestillingen, og alternativene A og B under er alternativene derfra. Spørsmålet i designrunden, ordrett: «Sakslisten uten nøkkeltallene, med krevd vederlag og frist per rad? Det endrer svaret på S-2 og MM-U45.»'''
+valgt = "C"
+svar = '''
+Oppdragsgiver 19.12, ordrett: «Ja til alle tre beslutningene.» Om dette spørsmålet, ordrett: «Nøkkeltallene flyttes ut av sakslisten. Krevd vederlag og frist beholdes per rad. S-2 og MM-U45 oppdateres tilsvarende.» Svaret er C, oppdragsgivers egne ord.'''
+forhold = [{ art = "endrer", vedtak = "mm-u45" }]
+folge = '''
+Slik svaret er lest da posten ble ført: I MM-U45 faller plasseringen over sakslisten og kortene i punkt 4 første setning, første ledd i setningen om kortene i designdelen («I hvert kort står kravene og endringsordrene side om side og med samme vekt»), «over den» i innledningen og kortene i E2. Det punkt 4 andre setning og punkt 5–11 sier om hva nøkkeltallene dekker, gjelder nøkkeltallene i rapporten for prosjektet (U-2 og D-2 i [BF-53](../domenetabell/brukerforlop/BF-53.md)). Punkt 12 står. Svaret A på S-2 i BF-53 gjelder ikke lenger. Bygges i #3101.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nøkkeltallene står over sakslisten som før. Rapporten har de samme tallene, med de samme ordene, i raden for hele prosjektet øverst i summene. Tallene regnes ett sted i kjernen, og både nøkkeltallene og rapporten leser dem derfra.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nøkkeltallene tas bort fra sakslisten, og summene står bare i rapporten. Det endrer MM-U45 punkt 4 og designdelen (kortene over sakslisten), og punkt 5–11 og MM-U46 gjelder da summene i rapporten.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Nøkkeltallene flyttes ut av sakslisten. Krevd vederlag og frist beholdes per rad.'''
