@@ -358,7 +358,7 @@ const brev = (gjelder: string, vurderinger: Data, resultat: Data = {}) => ({
 });
 
 const FORBEHOLDET_I_PUNKT = (n: number) =>
-  `${n}. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.`;
+  `${n}. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.`;
 
 describe('innsigelsen i svaret på varselet og et svar på en eldre kravversjon (VS-U77 punkt 34, OV-U103)', () => {
   it.each([

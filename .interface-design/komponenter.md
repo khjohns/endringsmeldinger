@@ -36,7 +36,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Gjelderhvis`](../src/lib/components/varden/Gjelderhvis.svelte) | 6 | «Subsidiært» over et spørsmål i svaret, som dempet tekst (#3024). |
 | [`Hjemmel`](../src/lib/components/varden/Hjemmel.svelte) | 3 | Bestemmelsen i NS 8407 til høyre på linja med overskriften i et skjema og med punktet i panelet (#3021), som dempet tekst og ikke som et merke (OV-U75, system.md, «Høyst tre nivåer av flater», #1925). |
 | [`Hovedlinjer`](../src/lib/components/varden/Hovedlinjer.svelte) | 2 | Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen forhåndsviser brevet, i brevets rekkefølge og med laget. |
-| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 40 | Knappen i Varden: 6 px radius, minst 44 px høy. |
+| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 41 | Knappen i Varden: 6 px radius, minst 44 px høy. |
 | [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 10 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
 | [`Korrespondansen`](../src/lib/components/varden/Korrespondansen.svelte) | 4 | Korrespondansen sendt utenfor løsningen: varselet i skjemaet for ny sak, fristkravet og vederlagskravet, og kravet, svaret eller aksepten som legges til (OV-U98). |
 | [`Kortsvar`](../src/lib/components/varden/Kortsvar.svelte) | 4 | To korte svar på et spørsmål med virkning, som knapperad (#3016, #3018). |
@@ -46,7 +46,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Linjefelt`](../src/lib/components/varden/Linjefelt.svelte) | 10 | Et felt i skjemaene med labelen over, hjelpeteksten under labelen, feltet med enheten og feilmeldingen under (system.md, «Feltene står under hverandre», #1925). |
 | [`Maalrad`](../src/lib/components/varden/Maalrad.svelte) | 2 | Én rad på målestokken i kortet «Kravet og svaret» (BF-44 og BF-45, U-2): navnet og verdien, og målet under, åpent for kravet og fylt for et lag i svaret. |
 | [`Manglene`](../src/lib/components/varden/Manglene.svelte) | 4 | Oppsummeringen øverst i et krav- eller svarskjema av det som mangler før brevet kan lages, med en lenke til hvert felt (MM-U32). |
-| [`Melding`](../src/lib/components/varden/Melding.svelte) | 17 | Feil, kvittering eller informasjon på nøytral flate (system.md, «En feil har én form»). |
+| [`Melding`](../src/lib/components/varden/Melding.svelte) | 18 | Feil, kvittering eller informasjon på nøytral flate (system.md, «En feil har én form»). |
 | [`NySak`](../src/lib/components/varden/NySak.svelte) | 4 | Skjemaet for ny sak (BF-05, #1481): TE velger forholdet, skriver tittelen og beskrivelsen, oppgir datoen og kontrollerer brevet før det sendes. |
 | [`Panelramme`](../src/lib/components/varden/Panelramme.svelte) | 6 | Rammen om panelet i høyre kolonne i et skjema som blir et brev: stegviseren og utkaststempelet i hodet, og stiplet kant (system.md, «Utkastet er brevet mens det skrives», og «Krav om vederlagsjustering»). |
 | [`Postliste`](../src/lib/components/varden/Postliste.svelte) | 2 | Postene i et svar med én åpen post om gangen; de andre står som en leselinje med svaret slik det står i brevet (#1739, system.md). |

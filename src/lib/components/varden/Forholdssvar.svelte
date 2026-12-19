@@ -349,7 +349,13 @@
   <a href={`#${uid}-varsel`}>{innsigelsenOmVarselet('32.2')}</a>
 {/snippet}
 
+{#snippet tidligereSvar()}
+  <Knapp variant="lenke" kompakt dempet onclick={onleggtil}>{FORHOLDSSVAR.leggTilSvar}</Knapp>
+{/snippet}
+
 <Svarskjema
+  forbeholdFoldet
+  handling={!lagtTil && onleggtil ? tidligereSvar : undefined}
   lagfeil={lagene === null}
   {kjernesak}
   {u}
@@ -371,12 +377,6 @@
   {onforkast}
 >
   {#snippet spoersmaal(feil, begrunnelse, overskrift)}
-    {#if !lagtTil && onleggtil}
-      <div class="utenfor">
-        <Knapp variant="lenke" kompakt iFlukt onclick={onleggtil}>{FORHOLDSSVAR.leggTilSvar}</Knapp>
-      </div>
-    {/if}
-
     {#if varseletStilt}
       <Spoersmaal
         id={`${uid}-sp-varsel`}
@@ -453,9 +453,6 @@
 </Svarskjema>
 
 <style>
-  .utenfor {
-    margin: var(--spacing-5) 0 0;
-  }
   /* Setningen i byggherrens brevskrift. */
   blockquote {
     white-space: pre-line;

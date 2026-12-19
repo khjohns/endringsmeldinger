@@ -134,10 +134,11 @@
     font-size: 14px;
     text-wrap: pretty;
   }
+  /* 8 px fra spørsmålet til svarvalgene, som i `Knapperad` (#3142). */
   legend {
     width: 100%;
     padding: 0;
-    margin-bottom: var(--spacing-3);
+    margin-bottom: var(--spacing-2);
     font-weight: 600;
     color: var(--ink);
   }

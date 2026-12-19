@@ -9763,15 +9763,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1306a',
     feilklasse:
-      'svaret på vederlaget mens forholdet er ubesvart godtas uten svar på spørsmålet om svaret utenfor løsningen (OV-U45)',
+      'svaret på vederlaget mens forholdet er ubesvart avvises uten henvisning til et svar utenfor løsningen (GR-U43)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (svaret === undefined && !svaretKreves) return null;',
         '  if (svaret === undefined) return null;',
+        "  if (svaret === undefined) return avvis('UGYLDIG_FORM', 'mangler');",
       ],
     ],
-    mal: ['svaret på vederlaget mens forholdet er ubesvart avvises uten svar på spørsmålet'],
+    mal: [
+      'svaret på vederlaget mens forholdet er ubesvart godtas uten henvisning, med forbeholdet i forhåndsvisningen',
+    ],
   },
   {
     id: 'F1306b',
@@ -9779,8 +9781,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
       [
-        '  if (!henvisning) return ORD.forbeholdetForForholdet(...omtalt);',
-        '  if (henvisning || !henvisning) return ORD.forbeholdetForForholdet(...omtalt);',
+        '  if (!henvisning) return [...ORD.forbeholdetForForholdet];',
+        '  if (henvisning || !henvisning) return [...ORD.forbeholdetForForholdet];',
       ],
     ],
     mal: ['dokumenttypen, datoen og identifikasjonen gir henvisningssetningen'],
@@ -9788,7 +9790,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1306c',
     feilklasse:
-      'spørsmålet om svaret utenfor løsningen stilles også når forholdet er besvart (GR-U34 punkt 1)',
+      'henvisningen til svaret utenfor løsningen godtas også når forholdet er besvart (GR-U34 punkt 1)',
     fil: `${K}/regler/forhold.ts`,
     endringer: [['    !forholdetBesvart &&\n', '    (!forholdetBesvart || true) &&\n']],
     mal: ['svaret avvises når forholdet er besvart i et tidligere brev'],

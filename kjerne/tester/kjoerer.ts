@@ -12,7 +12,7 @@ import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
 import { erRegistrert } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
-import { brevmerking } from '../format/brevet.ts';
+import { brevmerking, sakensKode } from '../format/brevet.ts';
 import {
   forhaandsvis,
   frysBrev,
@@ -41,8 +41,8 @@ import {
   type Handling,
 } from './klient.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
-import { SPOR, type Journalrad, type Relasjonsart } from '../typer.ts';
-import { utstedelse } from '../kommandoer/endringsordre.ts';
+import { SPOR, type Journalrad, type Relasjonsart, type Sakskode } from '../typer.ts';
+import { utstedelse, type LestKoeSak } from '../kommandoer/endringsordre.ts';
 import { kraveneISaken } from '../kommandoer/poster.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { varsleneOgKraveneI } from '../kommandoer/rettingen.ts';
@@ -53,6 +53,8 @@ export type Kontroll = {
   kilde: string[];
   forventet: Record<string, unknown>;
   prov?: Handling;
+  /** Koden til saken kontrollen gjelder, når det ikke er forløpets egen sak (#3057). */
+  sak?: string;
 };
 
 export type Forloep = {
@@ -89,6 +91,9 @@ export function likeVerdier(a: unknown, b: unknown): boolean {
     )
   );
 }
+
+/** Koden kjøreren skriver med når banen ikke har fått en av serveren. */
+export const SAKSKODEN: Sakskode = { kode: 'koe', loepenummer: 17 };
 
 /** Fristtabellen for prosjektet i bevis-sakene (GFK-U18, KA-U79). */
 export const FRISTTABELLEN = [
@@ -132,7 +137,10 @@ export class Kjoering {
   readonly skrevet: string[] = [];
   private readonly klokke: Klokke;
 
-  readonly bane: Bane;
+  /** Sakene i kjøringen etter koden, med forløpets egen sak først (#3057). */
+  readonly saker = new Map<string, Bane>();
+  /** Saken steget eller kontrollen gjelder: forløpets egen sak, ellers saken i `sak`. */
+  private aktiv: Bane;
 
   /** `nyId` og `klokke` gir ID-ene og tidspunktene kjøringen lager (#1330). */
   constructor(
@@ -143,10 +151,41 @@ export class Kjoering {
       klokke = testklokke('2026-09-20T08:00:00.000Z'),
     }: { nyId?: NyId; klokke?: Klokke } = {}
   ) {
-    this.bane = bane;
+    this.aktiv = bane;
+    this.leggTilSak(bane);
     this.kjerne = kjerne;
     this.navn = new Navn(nyId);
     this.klokke = klokke;
+  }
+
+  get bane(): Bane {
+    return this.aktiv;
+  }
+
+  /** En sak til i kjøringen, som et steg eller en kontroll kan gjelde med `sak` (#3057). */
+  leggTilSak(bane: Bane): void {
+    const kode = sakensKode(bane.sakskode ?? SAKSKODEN);
+    if (this.saker.has(kode)) throw new Forutsetning(`Kjøringen har alt saken ${kode}`);
+    this.saker.set(kode, bane);
+  }
+
+  /** Saken med koden, som «KOE-18». */
+  sak(kode: unknown): Bane {
+    const bane = typeof kode === 'string' ? this.saker.get(kode) : undefined;
+    if (!bane) throw new Forutsetning(`Kjøringen har ikke saken ${JSON.stringify(kode)}`);
+    return bane;
+  }
+
+  /** `arbeid` i saken med koden `sak`, eller i saken som er aktiv når `sak` mangler. */
+  async iSak<T>(sak: unknown, arbeid: () => Promise<T>): Promise<T> {
+    if (sak === undefined) return arbeid();
+    const foer = this.aktiv;
+    this.aktiv = this.sak(sak);
+    try {
+      return await arbeid();
+    } finally {
+      this.aktiv = foer;
+    }
   }
 
   kontekst(h: Handling, part = partFor(h)): Kontekst {
@@ -155,7 +194,7 @@ export class Kjoering {
       aktoerId: this.bane.aktor(part),
       part,
       teamId: `team-${part.toLowerCase()}`,
-      sakskode: this.bane.sakskode ?? { kode: 'koe' as const, loepenummer: 17 },
+      sakskode: this.bane.sakskode ?? SAKSKODEN,
       kontraktsforkortelse: 'K201',
       kontraktsfrister: FRISTTABELLEN,
       ...(this.bane.brevhode?.[part] ? { brevhode: this.bane.brevhode[part] } : {}),
@@ -177,8 +216,10 @@ export class Kjoering {
    * feilet.
    */
   async prov(h: Handling, endre?: (kommando: Record<string, unknown>) => void): Promise<Utfall> {
-    if (h.handling === 'utstedelse') return this.utsted(h);
-    return (await this.vurder(h, endre)).utfall;
+    return this.iSak(h.sak, async () => {
+      if (h.handling === 'utstedelse') return this.utsted(h);
+      return (await this.vurder(h, endre)).utfall;
+    });
   }
 
   /**
@@ -216,6 +257,101 @@ export class Kjoering {
     return u.godtatt ? { godtatt: true, hendelser: [u.opprettet, u.brev] } : u;
   }
 
+  /**
+   * #3057: byggherren sender en endringsordre i EO-saken steget gjelder (`sak`), som omfatter
+   * sakene med kodene i `omfatter`, slik serveren skriver den (`utstedEndringsordre` i
+   * `server/saker.ts`): `sak_opprettet` og brevet i EO-saken, og en henvisningsrad i hver sak den
+   * omfatter. Brevet sendes med teksten forhåndsvisningen ga (MM-U58). `gjelder` i postene og
+   * avslagene er etikettene til kravene og kravpostene.
+   */
+  private async utstedEndringsordre(h: Handling): Promise<Utfall> {
+    const eo = this.bane;
+    if (eo.kommando) throw new Forutsetning('Kjøreren skriver endringsordren bare i minnet');
+    if ((await eo.journal()).length)
+      throw new Forutsetning('Endringsordren utstedes i en EO-sak uten rader');
+    if (!Array.isArray(h.omfatter)) throw new Forutsetning('Steget mangler `omfatter`');
+    const omfattet = new Map<string, LestKoeSak>();
+    const koder = new Map<string, Sakskode>();
+    for (const bane of this.saker.values()) koder.set(bane.sakId, bane.sakskode ?? SAKSKODEN);
+    for (const kode of h.omfatter) {
+      const bane = this.sak(kode);
+      omfattet.set(bane.sakId, {
+        journal: await bane.journal(),
+        sakskode: bane.sakskode ?? SAKSKODEN,
+      });
+    }
+    const medId = (liste: unknown) =>
+      ((liste ?? []) as Record<string, unknown>[]).map((x) => ({
+        ...x,
+        gjelder: Array.isArray(x.gjelder)
+          ? x.gjelder.map((g: string) => this.navn.id(g))
+          : this.navn.id(x.gjelder as string),
+      }));
+    const kommando: Record<string, unknown> = {
+      type: 'utstede_endringsordre',
+      sakstittel: h.sakstittel,
+      omfatter: [...omfattet.keys()],
+      beskrivelse: h.beskrivelse,
+      ...(h.konsekvenser ? { konsekvenser: h.konsekvenser } : {}),
+      ...(h.poster ? { poster: medId(h.poster) } : {}),
+      ...(h.avslag ? { avslag: medId(h.avslag) } : {}),
+    };
+    const kontekst = this.kontekst(h, 'BH');
+    const inngaarI = (eoSak: string) => koder.get(eoSak) ?? null;
+    const vist = utstedelse(
+      structuredClone(kommando),
+      { ...kontekst, tidspunkt: () => this.klokke.naa() },
+      omfattet,
+      this.kjerne,
+      { sendes: false, inngaarI }
+    );
+    if (!vist.godtatt) {
+      this.sist = { utfall: vist, nye: 0 };
+      return vist;
+    }
+    Object.assign(kommando, forhaandsvistBrev(vist.brev));
+    const u = utstedelse(kommando, kontekst, omfattet, this.kjerne, { inngaarI });
+    if (!u.godtatt) {
+      this.sist = { utfall: u, nye: 0 };
+      return u;
+    }
+    await eo.skriv([u.opprettet, u.brev], 0);
+    const skrevet = [u.opprettet, u.brev];
+    for (const sakId of u.omfatter) {
+      const bane = [...this.saker.values()].find((b) => b.sakId === sakId)!;
+      const versjon = (await bane.journal()).at(-1)!.versjon;
+      const { aktoerId, teamId } = this.kontekst(h, 'BH');
+      const rad = henvisningsrad(
+        {
+          sakId,
+          versjon,
+          eventId: this.navn.nyId(),
+          tidspunkt: this.klokke.neste(),
+          aktoerId,
+          part: 'BH',
+          teamId,
+        },
+        { art: 'inngaar_i_endringsordre', fraSak: eo.sakId, fraHendelse: u.brev.event_id },
+        this.kjerne
+      );
+      await bane.skriv([rad], versjon);
+      skrevet.push(rad);
+    }
+    this.skrevet.push(...skrevet.map((r) => r.event_id));
+    this.navn.sett(h.navn, u.brev.event_id);
+    if (typeof h.navn === 'string') {
+      const utsagn = (u.brev.data.utsagn ?? []) as { id: string; art: string }[];
+      for (const x of utsagn) {
+        const like = utsagn.filter((y) => y.art === x.art);
+        const nr = like.length > 1 ? like.indexOf(x) + 1 : '';
+        this.navn.sett(`${h.navn}#${x.art}${nr}`, x.id);
+      }
+    }
+    const utfall: Utfall = { godtatt: true, hendelser: skrevet };
+    this.sist = { utfall, nye: skrevet.length };
+    return utfall;
+  }
+
   /** Som `prov`, med kommandoen klienten sender. */
   private async vurder(
     h: Handling,
@@ -251,8 +387,16 @@ export class Kjoering {
     }
   }
 
-  /** Utfør steget. En godtatt kommando lagres, og etikettene får ID-ene. */
+  /**
+   * Utfør steget, i saken med koden i `sak` når steget har den. En godtatt kommando lagres, og
+   * etikettene får ID-ene.
+   */
   async send(h: Handling): Promise<Utfall | null> {
+    return this.iSak(h.sak, () => this.utfoer(h));
+  }
+
+  private async utfoer(h: Handling): Promise<Utfall | null> {
+    if (h.handling === 'utstede_endringsordre') return this.utstedEndringsordre(h);
     if (h.handling === 'regelendring') {
       this.kjerne = medRegler(REGELSETT[h.regelsett as string], this.kjerne);
       this.sist = { utfall: null, nye: 0 };
@@ -649,30 +793,39 @@ export async function kontrollerEtter(
   k: Kjoering,
   paastand: Paastand = kastVedBrudd
 ): Promise<void> {
-  for (const kontroll of forloep.kontroller.filter((x) => x.etter === etter)) {
-    const hvor = `${forloep.id} etter steg ${etter} [${kontroll.kilde.join(', ')}]`;
-    if (kontroll.prov) {
-      const journalFor = JSON.stringify(await k.bane.journal());
-      const u = await k.prov(kontroll.prov);
-      if (JSON.stringify(await k.bane.journal()) !== journalFor)
-        throw new Forutsetning(`${hvor}: prøven skrev til journalen`);
-      const holder =
-        u.godtatt === !kontroll.forventet.avvist &&
-        (kontroll.forventet.regel === undefined ||
-          (!u.godtatt && u.avvisning.regel === kontroll.forventet.regel));
-      const melding = `${hvor}: ${kontroll.prov.handling} ga ${u.godtatt ? 'godtatt' : `${u.avvisning.regel}: ${u.avvisning.melding}`}, ventet ${JSON.stringify(kontroll.forventet)}`;
-      if (kontroll.rolle === 'mal') paastand(holder, melding);
-      else if (!holder) throw new Forutsetning(`kontrollsak ${melding}`);
-      continue;
-    }
-    const u = await k.utledning();
-    for (const [sti, forventet] of Object.entries(kontroll.forventet)) {
-      const faktisk = k.navn.navngi(les(sti, u, k));
-      const holder = stemmer(sti, faktisk, forventet);
-      const melding = `${hvor}: ${sti} er ${JSON.stringify(faktisk)}, ventet ${JSON.stringify(forventet)}`;
-      if (kontroll.rolle === 'mal') paastand(holder, melding);
-      else if (!holder) throw new Forutsetning(`forutsetning ${melding}`);
-    }
+  for (const kontroll of forloep.kontroller.filter((x) => x.etter === etter))
+    await k.iSak(kontroll.sak, () => kontroller(forloep, etter, kontroll, k, paastand));
+}
+
+async function kontroller(
+  forloep: Forloep,
+  etter: number,
+  kontroll: Kontroll,
+  k: Kjoering,
+  paastand: Paastand
+): Promise<void> {
+  const hvor = `${forloep.id} etter steg ${etter}${kontroll.sak ? ` i ${String(kontroll.sak)}` : ''} [${kontroll.kilde.join(', ')}]`;
+  if (kontroll.prov) {
+    const journalFor = JSON.stringify(await k.bane.journal());
+    const u = await k.prov(kontroll.prov);
+    if (JSON.stringify(await k.bane.journal()) !== journalFor)
+      throw new Forutsetning(`${hvor}: prøven skrev til journalen`);
+    const holder =
+      u.godtatt === !kontroll.forventet.avvist &&
+      (kontroll.forventet.regel === undefined ||
+        (!u.godtatt && u.avvisning.regel === kontroll.forventet.regel));
+    const melding = `${hvor}: ${kontroll.prov.handling} ga ${u.godtatt ? 'godtatt' : `${u.avvisning.regel}: ${u.avvisning.melding}`}, ventet ${JSON.stringify(kontroll.forventet)}`;
+    if (kontroll.rolle === 'mal') paastand(holder, melding);
+    else if (!holder) throw new Forutsetning(`kontrollsak ${melding}`);
+    return;
+  }
+  const u = await k.utledning();
+  for (const [sti, forventet] of Object.entries(kontroll.forventet)) {
+    const faktisk = k.navn.navngi(les(sti, u, k));
+    const holder = stemmer(sti, faktisk, forventet);
+    const melding = `${hvor}: ${sti} er ${JSON.stringify(faktisk)}, ventet ${JSON.stringify(forventet)}`;
+    if (kontroll.rolle === 'mal') paastand(holder, melding);
+    else if (!holder) throw new Forutsetning(`forutsetning ${melding}`);
   }
 }
 
@@ -689,14 +842,18 @@ export async function kjoer(
     kjerne = KJERNE,
     til = forloep.steg.length,
     valg,
+    saker = [],
   }: {
     paastand?: Paastand;
     kjerne?: Kjerne;
     til?: number;
     valg?: ConstructorParameters<typeof Kjoering>[2];
+    /** De andre sakene i prosjektet, som et steg eller en kontroll kan gjelde med `sak` (#3057). */
+    saker?: Bane[];
   } = {}
 ): Promise<Kjoering> {
   const k = new Kjoering(bane, kjerne, valg);
+  for (const sak of saker) k.leggTilSak(sak);
   for (const h of forloep.start ? MAALMODELL.prefikser[forloep.start] : []) {
     const u = await k.send(h);
     if (u && !u.godtatt)

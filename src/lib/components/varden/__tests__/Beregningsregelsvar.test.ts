@@ -13,7 +13,6 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { MERKING, SAK, linje, opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
-import { svarNeiUtenfor } from './vardenOppsett';
 
 // Svikt, så varselet etter punkt 34.1.2 er et spørsmål i svaret (OV-U15).
 const grunnforhold = skrevet([opprettet], 'TE', {
@@ -89,7 +88,6 @@ const aapne = (post: string) =>
   fireEvent.click(screen.getByRole('button', { name: `Svar på ${post}` }));
 const ferdig = () => fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
 const seBrevet = async () => {
-  await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
 const forutsetningene = (gruppe: string) => {

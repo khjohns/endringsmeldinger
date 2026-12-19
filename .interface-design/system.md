@@ -300,6 +300,13 @@ Geist i grensesnittet 18.12, etter en sammenligning med Oslo Sans, Figtree og In
 
 - **4 px-rutenett** (`--spacing-1` til `--spacing-12`). Tett i sporoversikten og
   skjemaene, mer luft rundt brevteksten.
+- **Rytmen i brevskjemaet** (#3142). Den første seksjonsoverskriften står 32 px under siste
+  linje i hodet når ingenting står mellom, seksjonene har 24 px på hver side av hårlinja, og
+  svarvalgene står 8 px under spørsmålet (`Utkastkort`, `Spoersmaal`, `Knapperad` og `Valg`).
+  «Legg til kravpost» og «Legg til frist» er kompakte lenkeknapper (`kompakt` i `Knapp`) 12–16 px
+  under posten, fordi den siste åpne posten ikke har luft under seg (`skjemaelementer.css`). «Legg til særskilt vederlagsjustering» er en
+  egen seksjon med 12 px over og under linja, så ny post og særskilt justering holdes adskilt
+  uten tomrom.
 - **Faste mål har navn i `termino.css`**: hodet over hver seksjon på sporsiden
   (`--varden-seksjonshode`). Kolonnebreddene i postlinja i vederlagskravet står
   utenfor rutenettet, fordi de er tilpasset innholdet: oppgjørsformen, PNS og beløpet (#2913).
@@ -385,10 +392,17 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
 
 - **En lenkeknapp som åpenbart er en handling, er dempet** (`dempet` i `Knapp`): den står alene
   på en fast plass til høyre i en rad eller ved en overskrift og begynner med et verb, som
-  «Send innlegg», «Send varsel» og «Endre» ved en kravpost. Den har primærfargen uten
+  «Send innlegg», «Send varsel» og «Endre» ved en kravpost. «Fjern posten» og «Trekk …» står fast
+  til høyre i foten til den åpne posten, og «Godkjenn alle dagene» til høyre for overskriften
+  «Fristforlengelse» i fristsvaret, med hjemmelen på linja under (#3142). «Registrer tidligere
+  svar» står høyrestilt ved tittelen i svaret på forholdet og åpner registreringen av
+  korrespondansen (`handling` i `Utkastkort`, #3141). «Legg til» har pluss
+  foran og står også uten understrek til pekeren kommer. Den har primærfargen uten
   understrek og vanlig vekt, og får understreken ved pekeren og fokus. En lenke i løpende
   tekst, en lenke til en annen side og en handling under innholdet den gjelder, som «Korriger
-  datoen», beholder understreken (oppdragsgiver 12.12, #2910).
+  datoen», beholder understreken (oppdragsgiver 12.12, #2910). Det gjør også lenkene i en
+  informasjonsflate, som «Vis til et tidligere svar» og «Gå til forholdet» i svaret på vederlag og
+  frist mens påberopelsen ikke er besvart (`SvaretUtenforLoesningen`, oppdragsgiver 19.12, #3141).
 
 - **Knappene i en gruppe står vannrett ved siden av hverandre**, venstrestilt, i
   rekkefølgen primær, sekundær, tertiær, også i dialoger. Er det ikke plass, for eksempel
@@ -829,7 +843,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   setninger, mens verdiene i kravskjemaene står til høyre. «Ferdig» i en åpen post er primærknapp, og «Legg til» er en lenke med pluss,
   i begge kravskjemaene (oppdragsgiver 14.12 i #2942). «Ferdig» er primærknapp også i svarene,
   fordi en åpen post ser lik ut i alle skjemaene (#2949, #2945). «Endre» på en besvart post i
-  et svar er dempet, som i kravskjemaene, og «Svar» på en ubesvart post er en vanlig lenke. Fristene står som poster i panelet, med
+  et svar er dempet, som i kravskjemaene, og «Svar» på en ubesvart post er en vanlig lenke. I
+  fristsvaret står nummeret og navnet på fristen én gang per post: den åpne posten har
+  overskriften fra brevet, og raden har navnet under «Frist» (#3142). Fristene står som poster i panelet, med
   nummeret, navnet og dagene, som kravpostene i vederlagskravet. En post i panelet åpner posten og
   flytter fokus til første felt, som «Endre». En trukket post åpnes ikke, og fokus går til «Angre».
   Hvert skjema åpner sine egne poster (oppdragsgiver 14.12 i #2949 og #2944).
@@ -839,7 +855,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - I oppsummeringen følger virkningen rett under den summen den gjelder. Beløpene er
     høyrestilt.
   - «Varslene» åpnes blant annet ved første krav og når det er varsler til en post.
-    Et tomt forbehold er lagt sammen, i begge kravskjemaene (oppdragsgiver 14.12 i #2944). Lenker
+    Et tomt forbehold er lagt sammen, i begge kravskjemaene (oppdragsgiver 14.12 i #2944) og i
+    svarene på forholdet, vederlaget og fristen (#3142). Det åpnes fra panelet, og teksten står
+    når det lukkes. Lenker
     til seksjonene åpner dem.
 - **Brevkontrollen er lik for alle brevene** (oppdragsgiver 17.11, #2163, versjon 4 av prototypen).
   - Brevet står til venstre, med brevhodet og stempelet på samme sted som i skjemaet.

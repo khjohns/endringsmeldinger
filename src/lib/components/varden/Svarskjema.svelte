@@ -5,8 +5,9 @@
   Spørsmålene er sporets egne. Svarskjemaet har brevet svaret gjelder, begrunnelsene, forbeholdet og
   veien til brevkontrollen, og skallet resten av rammen.
 
-  Mens påberopelsen av forholdet ikke er besvart, spør skjemaet om byggherren alt har svart
-  utenfor løsningen (`SvaretUtenforLoesningen`, OV-U45), og svaret står i kommandoen.
+  Mens påberopelsen av forholdet ikke er besvart, sier en informasjonsflate at brevet får
+  forbeholdet, og byggherren kan vise til et svar gitt utenfor løsningen
+  (`SvaretUtenforLoesningen`, GR-U43, GR-U44). Henvisningen står i kommandoen.
 
   Handlingene (oppdragsgiver 29.10, #1391): «Se brevet før sending» står bare i panelet og er
   alltid aktiv. Mangler et svar, vises ikke brevet, og det som mangler, står ved feltet og øverst
@@ -55,7 +56,7 @@
   import {
     dokumentene,
     manglerI,
-    stillesFor,
+    flatenVisesFor,
     tomtSvar,
     verdien,
     type SvaretUtenfor,
@@ -83,6 +84,7 @@
     onvedsiden,
     spoersmaal,
     stoettekort,
+    handling,
     lagtTil = null,
     onavbrudd,
     svarerPaa = null,
@@ -91,6 +93,8 @@
     tittel = SVARTITTEL[spor],
     forbeholdene,
     egnePunkter = false,
+    forbeholdFoldet = false,
+    onforholdet,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -103,7 +107,7 @@
     tekster: {
       begrunnelser: Record<string, string>;
       forbehold: string;
-      /** OV-U45: svaret på spørsmålet om svaret utenfor løsningen, som står med utkastet. */
+      /** GR-U44: henvisningen til svaret utenfor løsningen, som står med utkastet. */
       svaretUtenfor?: SvaretUtenfor;
     };
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
@@ -139,6 +143,8 @@
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
     stoettekort?: Snippet;
+    /** En dempet lenkeknapp ved tittelen, som «Registrer tidligere svar» (#3141). */
+    handling?: Snippet;
     /**
      * Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null` for et svar sendt fra
      * løsningen. Svaret har da ingen begrunnelse og ikke noe forbehold (OV-U80), og løsningen lager
@@ -165,6 +171,10 @@
      * svar med samme punkt (#2451).
      */
     egnePunkter?: boolean;
+    /** Et tomt forbehold er lagt sammen, som i kravskjemaene (#3142). */
+    forbeholdFoldet?: boolean;
+    /** Åpner forholdet fra informasjonsflaten uten å forkaste utkastet (U-9 i BF-08). */
+    onforholdet?: () => void;
   } = $props();
   const uid = $props.id();
 
@@ -188,8 +198,8 @@
 
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i
   // brevet kjernen lager uten tekstene.
-  // OV-U45: svaret på spørsmålet om svaret utenfor løsningen står i kommandoen, også i forhåndsvisningen.
-  // Svaret står i utkastet, som tekstene, når BH går til brevkontrollen og tilbake.
+  // GR-U44: henvisningen står i kommandoen, også i forhåndsvisningen, og i utkastet, som
+  // tekstene, når BH går til brevkontrollen og tilbake.
   // Et svar på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08).
   const paaberopelsen = $derived(u.spor.forhold.gjeldendeKrav?.id ?? null);
   const lagret = untrack(() => tekster.svaretUtenfor);
@@ -204,14 +214,10 @@
     svaretUtenfor = tomtSvar(paaberopelsen);
     untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
   });
-  const spoersmaaletStilles = $derived(!lagtTil && stillesFor(u, utkast));
+  const flatenVises = $derived(!lagtTil && flatenVisesFor(u, utkast));
   const dokumenter = $derived(dokumentene(u));
-  const verdiUtenfor = $derived(
-    spoersmaaletStilles ? verdien(svaretUtenfor, dokumenter) : undefined
-  );
-  const manglerUtenfor = $derived(
-    spoersmaaletStilles ? manglerI(svaretUtenfor, uid, dokumenter) : []
-  );
+  const verdiUtenfor = $derived(flatenVises ? verdien(svaretUtenfor, dokumenter) : undefined);
+  const manglerUtenfor = $derived(flatenVises ? manglerI(svaretUtenfor, uid, dokumenter) : []);
   const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> =>
     verdiUtenfor === undefined ? k : { ...k, svart_utenfor_loesningen: verdiUtenfor };
   const idag = dagensDato();
@@ -229,6 +235,10 @@
   const overskriftene = $derived(utenNumrene(overskrifteneIBrevet));
   const overskrift = (punkt: string) => overskriftene.get(punkt);
   const brevetsOverskrift = (punkt: string) => overskrifteneIBrevet.get(punkt);
+  // Uten egen tekst kan brevet likevel ha punktet, med forbeholdet om forholdet (GR-U34).
+  const forbeholdUtenTekst = $derived(
+    overskriftene.get(FORBEHOLDET) ? SKJEMA.staarIBrevet : SKJEMA.ikkeSkrevet
+  );
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
@@ -240,11 +250,7 @@
               navn: SKJEMA.forbehold,
               linjer: [
                 {
-                  tekst: tekster.forbehold.trim()
-                    ? SKJEMA.skrevet
-                    : overskriftene.get(FORBEHOLDET)
-                      ? SKJEMA.staarIBrevet
-                      : SKJEMA.ikkeSkrevet,
+                  tekst: tekster.forbehold.trim() ? SKJEMA.skrevet : forbeholdUtenTekst,
                   lag: null,
                 },
               ],
@@ -276,6 +282,11 @@
       };
     })
   );
+  // Åpent når teksten finnes, og når panelet eller en feil viser til det. Teksten står når det lukkes.
+  let forbeholdAapent = $state(untrack(() => !!tekster.forbehold.trim()));
+  const visPunkt = (id: string) => {
+    if (id === forbeholdetId) forbeholdAapent = true;
+  };
   const aktivt = punktetISyne(() => panelet.filter((p) => p.lenke).map((p) => p.id));
   const feltene = $derived(
     brevMedTekst ? punktene : begrunnelserISkjemaet.filter((punkt) => punkt.besvart)
@@ -314,6 +325,8 @@
 
   async function gaaTil(m: Mangel, e: MouseEvent) {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (document.getElementById(forbeholdetId)?.contains(document.getElementById(m.felt)))
+      forbeholdAapent = true;
     if (m.post !== null && postliste && !postliste.erAapen(m.post)) {
       e.preventDefault();
       await postliste.aapne(m.post, m.felt);
@@ -448,6 +461,7 @@
   {onforkast}
   knapp={stopp === null ? knapp : null}
   {stoettekort}
+  {handling}
 >
   {#snippet panel()}
     <Kravpunkter
@@ -459,6 +473,7 @@
           : undefined}
       aktiv={aktivt.punkt}
       venter={panelet.find((p) => p.venter)?.id ?? null}
+      onpunkt={visPunkt}
       levende
     />
   {/snippet}
@@ -476,8 +491,16 @@
         {#each tidligereForhold.linjer ?? [] as l, i (i)}<span>{l.tekst}</span>{/each}
       </p>
     {/if}
-    {#if spoersmaaletStilles}
-      <SvaretUtenforLoesningen {u} {uid} {dokumenter} bind:svaret={svaretUtenfor} {feil} {idag} />
+    {#if flatenVises}
+      <SvaretUtenforLoesningen
+        {u}
+        {uid}
+        {dokumenter}
+        bind:svaret={svaretUtenfor}
+        {feil}
+        {idag}
+        {onforholdet}
+      />
     {/if}
     {@render spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
 
@@ -514,6 +537,10 @@
           id={forbeholdetId}
           tittel={overskrift(FORBEHOLDET) ?? SKJEMA.forbehold}
           hjelp={SKJEMA.forbeholdHjelp}
+          foldet={forbeholdFoldet}
+          skrevet={SKJEMA.skrevet}
+          ikkeSkrevet={forbeholdUtenTekst}
+          bind:aapen={forbeholdAapent}
           bind:verdi={tekster.forbehold}
         />
       {/if}

@@ -266,6 +266,7 @@
 
 <Svarskjema
   {kjernesak}
+  {onforholdet}
   {u}
   spor="vederlag"
   {tittel}

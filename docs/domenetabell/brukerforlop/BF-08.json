@@ -322,13 +322,15 @@
           ]
         },
         {
-          "tekst": "BH finner lenken til skjemaet for korrespondansen, der et svar gitt før legges til med kategorien svar og gjelder fra datoen BH oppgir at det ble sendt. Bekreftelsen er opphevet, og byggherrens egen endringsordre sendt utenfor løsningen er ikke med (U-14, avgrensningen).",
+          "tekst": "BH finner «Registrer tidligere svar» ved tittelen i svaret på forholdet. Lenken åpner skjemaet for korrespondansen, der et svar gitt før legges til med kategorien svar og gjelder fra datoen BH oppgir at det ble sendt. Svaret på vederlag eller frist viser veien dit med «Gå til forholdet». Byggherrens egen endringsordre sendt utenfor løsningen er ikke med (U-9, U-14, avgrensningen).",
           "kilde": [
             "OV-U101",
             "OV-U98",
             "OV-U46",
             "GR-U35",
-            "OV-U6"
+            "OV-U6",
+            "GR-U43",
+            "GR-U44"
           ]
         },
         {
@@ -336,7 +338,9 @@
           "kilde": [
             "GR-U34",
             "GR-U36",
-            "OV-U46"
+            "OV-U46",
+            "GR-U43",
+            "GR-U44"
           ]
         }
       ]
@@ -525,6 +529,11 @@
       "dato": "2026-12-17",
       "forhold": "#3020, oppdragsgiver 17.12 i #3064",
       "hva": "Hodet i det nye svaret sier ikke lenger at det forrige svaret står som det ble sendt (U-13)."
+    },
+    {
+      "dato": "2026-12-19",
+      "forhold": "GR-U43, GR-U44, #3141",
+      "hva": "Forståelsen ved «bh-har-mottatt-paaberopelsen» har «Registrer tidligere svar» ved tittelen og «Gå til forholdet» fra svaret på vederlag eller frist (U-9, U-14)."
     }
   ]
 }

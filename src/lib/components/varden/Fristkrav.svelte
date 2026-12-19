@@ -750,9 +750,11 @@
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
         {#if p.id !== null}
-          <Knapp variant="lenke" iFlukt onclick={() => trekk(p)}>{FRISTKRAV.trekkTekst}</Knapp>
+          <Knapp variant="lenke" iFlukt dempet onclick={() => trekk(p)}
+            >{FRISTKRAV.trekkTekst}</Knapp
+          >
         {:else if v.frister.length > 1}
-          <Knapp variant="lenke" iFlukt onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp>
+          <Knapp variant="lenke" iFlukt dempet onclick={() => fjern(p)}>{FRISTKRAV.fjern}</Knapp>
         {/if}
       </div>
     {:else}
@@ -928,7 +930,7 @@
         </div>
       {/if}
       <div class="leggtil">
-        <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
+        <Knapp variant="lenke" kompakt id={id('legg-til')} onclick={leggTil}
           ><Plus size={16} aria-hidden="true" />{FRISTKRAV.leggTil}</Knapp
         >
       </div>
