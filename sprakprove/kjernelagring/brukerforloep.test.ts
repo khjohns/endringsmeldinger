@@ -21,7 +21,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brukerforløpene gjennom testbasen', () 
     if (o) await rydd(o);
   });
 
-  it.each(kjoerbare().map((b) => [b.id, b] as const))('%s', async (_id, b) => {
+  // Et forløp med flere saker kjøres bare i minnet (#3057).
+  it.each(
+    kjoerbare()
+      .filter((b) => !b.saker?.length)
+      .map((b) => [b.id, b] as const)
+  )('%s', async (_id, b) => {
     const { k, bane } = await kjoerBrukerforloep(b, {
       // Saken opprettes når klokka i forløpet starter, som i minnet og i startjournalene.
       bane: await basebane(o, START),
