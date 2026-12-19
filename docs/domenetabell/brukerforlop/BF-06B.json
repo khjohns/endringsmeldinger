@@ -1,0 +1,194 @@
+{
+  "id": "BF-06B",
+  "tittel": "BH sender én endringsordre for tre KOE-saker",
+  "brukerhistorie": "TE har påberopt et forhold og krevd fristforlengelse i tre KOE-saker i samme prosjekt. BH har godkjent forholdet i to av sakene, og har ikke svart på det i den tredje. BH sender én endringsordre i en ny EO-sak som omfatter de tre sakene, og samler fristen i én post fordi forholdene virker samtidig. TE ser endringsordren i EO-saken, og merket og «Knyttet til» i hver KOE-sak.",
+  "status": "kjørbar",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Byggherrens del av F-3 i bestillingen BF-06.md, med demosaken G-6 krever. KOE-17 er forløpets egen sak. KOE-18 og KOE-21 er de to andre KOE-sakene i prosjektet, og EO-14 er EO-saken endringsordren sendes i. Skjemaet for endringsordren i Varden har ennå ikke postene (#3000), så postene står i steget."
+  },
+  "saker": [
+    { "kode": "KOE-18", "tittel": "Flytting av sjakt for heis B" },
+    { "kode": "KOE-21", "tittel": "Ny trasé for overvann langs tunnelportalen" },
+    { "kode": "EO-14", "tittel": "Endret tunnelportal og tilstøtende arbeider" }
+  ],
+  "steg": [
+    {
+      "handling": "krav",
+      "sak": "KOE-18",
+      "spor": "forhold",
+      "underkategori": "irregulaer_endring",
+      "navn": "K18-g",
+      "utdypning": "BH påla på byggemøtet at sjakten for heis B flyttes to akser mot øst."
+    },
+    {
+      "handling": "brev",
+      "sak": "KOE-18",
+      "navn": "D18",
+      "svar": [
+        {
+          "spor": "forhold",
+          "navn": "S18-g",
+          "resultat": "godkjent",
+          "varslet_i_tide": true,
+          "utdypning": "Byggherren er enig i at pålegget er en endring."
+        }
+      ]
+    },
+    {
+      "handling": "krav",
+      "sak": "KOE-18",
+      "spor": "frist",
+      "frister": [{ "frist_id": 1, "dager": 10 }],
+      "navn": "K18-f",
+      "utdypning": "Flyttingen av sjakten ligger på kritisk linje."
+    },
+    {
+      "handling": "krav",
+      "sak": "KOE-21",
+      "spor": "forhold",
+      "underkategori": "irregulaer_endring",
+      "navn": "K21-g",
+      "utdypning": "BH påla at overvannet føres langs tunnelportalen i stedet for under portalbygget."
+    },
+    {
+      "handling": "brev",
+      "sak": "KOE-21",
+      "navn": "D21",
+      "svar": [
+        {
+          "spor": "forhold",
+          "navn": "S21-g",
+          "resultat": "godkjent",
+          "varslet_i_tide": true,
+          "utdypning": "Byggherren er enig i at pålegget er en endring."
+        }
+      ]
+    },
+    {
+      "handling": "krav",
+      "sak": "KOE-21",
+      "spor": "frist",
+      "frister": [{ "frist_id": 1, "dager": 10 }],
+      "navn": "K21-f",
+      "utdypning": "Den nye traseen må graves før portalen støpes."
+    },
+    {
+      "handling": "krav",
+      "spor": "forhold",
+      "underkategori": "irregulaer_endring",
+      "navn": "K17-g",
+      "utdypning": "BH påla at tunnelportalen forlenges med fire meter."
+    },
+    {
+      "handling": "krav",
+      "spor": "frist",
+      "frister": [{ "frist_id": 1, "dager": 12 }],
+      "navn": "K17-f",
+      "utdypning": "Forlengelsen av portalen ligger på kritisk linje."
+    },
+    {
+      "handling": "utstede_endringsordre",
+      "sak": "EO-14",
+      "sakstittel": "Endret tunnelportal og tilstøtende arbeider",
+      "omfatter": ["KOE-17", "KOE-18", "KOE-21"],
+      "beskrivelse": "Tunnelportalen forlenges med fire meter. Sjakten for heis B flyttes to akser mot øst, og overvannet føres langs tunnelportalen.",
+      "poster": [
+        {
+          "spor": "frist",
+          "gjelder": ["K17-f", "K18-f", "K21-f"],
+          "omtale": "Forholdene virker samtidig på kritisk linje.",
+          "frister": [{ "frist_id": 1, "dager": 25 }]
+        }
+      ],
+      "navn": "EO"
+    }
+  ],
+  "kontrollpunkter": [
+    {
+      "id": "bh-skal-sende-endringsordren",
+      "etter": 8,
+      "part": "BH",
+      "beskrivelse": "TE har krevd fristforlengelse i KOE-17, KOE-18 og KOE-21, og BH har godkjent forholdet i KOE-18 og KOE-21. Ingen av sakene inngår i en endringsordre.",
+      "kontroller": [
+        {
+          "rolle": "forutsetning",
+          "kilde": ["EO-U49"],
+          "forventet": { "kan_inngaa_i_eo": true, "inngaar_i_endringsordre": false }
+        },
+        {
+          "rolle": "forutsetning",
+          "sak": "KOE-18",
+          "kilde": ["EO-U49"],
+          "forventet": { "gjeldende_svar.forhold": "S18-g", "inngaar_i_endringsordre": false }
+        },
+        {
+          "rolle": "forutsetning",
+          "sak": "KOE-21",
+          "kilde": ["EO-U49"],
+          "forventet": { "gjeldende_svar.forhold": "S21-g", "inngaar_i_endringsordre": false }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "BH ser i KOE-17 at saken ikke inngår i en endringsordre.",
+          "kilde": ["EO-U49"]
+        }
+      ]
+    },
+    {
+      "id": "te-har-mottatt-endringsordren",
+      "etter": 9,
+      "part": "TE",
+      "beskrivelse": "BH har sendt endringsordren i EO-14. Den omfatter KOE-17, KOE-18 og KOE-21, og fristen er samlet i én post på 25 dager.",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": ["EO-U49"],
+          "forventet": { "inngaar_i_endringsordre": true }
+        },
+        {
+          "rolle": "mal",
+          "sak": "KOE-18",
+          "kilde": ["EO-U49"],
+          "forventet": { "inngaar_i_endringsordre": true }
+        },
+        {
+          "rolle": "mal",
+          "sak": "KOE-21",
+          "kilde": ["EO-U49"],
+          "forventet": { "inngaar_i_endringsordre": true }
+        },
+        {
+          "rolle": "mal",
+          "sak": "EO-14",
+          "kilde": ["EO-U49"],
+          "forventet": { "forstaatt": true }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "TE ser i hver KOE-sak at den inngår i EO-14, og at merket ikke betyr at noe er rettslig avgjort.",
+          "kilde": ["EO-U49"]
+        },
+        {
+          "tekst": "TE går fra KOE-saken til EO-saken under «Knyttet til», og fra EO-saken til hver av KOE-sakene.",
+          "kilde": ["EO-U49"]
+        },
+        {
+          "tekst": "TE ser i EO-saken at fristen er gitt samlet for de tre sakene, som byggherrens tilbud og ikke som en gjengitt enighet.",
+          "kilde": ["EO-U52"]
+        }
+      ]
+    }
+  ],
+  "bevis_saker": [],
+  "visninger": ["demoruta"],
+  "endringer": [
+    {
+      "dato": "2026-12-19",
+      "forhold": "#3057",
+      "hva": "Forløpet lagt til, med de andre sakene i prosjektet og utstedelsen av endringsordren som et steg i kjøreren."
+    }
+  ]
+}

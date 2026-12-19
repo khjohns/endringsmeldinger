@@ -36,11 +36,16 @@ const paastand = (holder: boolean, melding: string) => expect(holder, melding).t
 
 describe('brukerforløpene i minnet', () => {
   it.each(kjoerbare().map((b) => [b.id, b] as const))('%s', async (_id, b) => {
-    const { k, bane } = await kjoerBrukerforloep(b, { paastand });
-    // 7.1.2 og LV-U3, som for bevis-sakene i forloep.test.ts.
-    const skrevet = (await bane.journal()).filter((r) => k.skrevet.includes(r.event_id));
+    const { k } = await kjoerBrukerforloep(b, { paastand });
+    // 7.1.2 og LV-U3, som for bevis-sakene i forloep.test.ts, i hver sak forløpet bruker (#3057).
+    const journalene = await Promise.all([...k.saker.values()].map((x) => x.journal()));
+    const skrevet = journalene.flat().filter((r) => k.skrevet.includes(r.event_id));
     expect(skrevet.flatMap(avvikFraFormatet)).toEqual([]);
-    expect(skrevet.flatMap(utenAvsnitt)).toEqual([]);
+    // #3139: brevet med endringsordren har postene i punktene til endringsordren.
+    const eo = new Set(
+      [...k.saker].filter(([kode]) => kode.startsWith('EO-')).map(([, x]) => x.sakId)
+    );
+    expect(skrevet.filter((r) => !eo.has(r.sak_id)).flatMap(utenAvsnitt)).toEqual([]);
   });
 
   it('en omstart gir samme journal, med samme ID-er og tidsstempler', async () => {

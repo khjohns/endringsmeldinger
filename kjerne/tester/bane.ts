@@ -36,35 +36,47 @@ export class Versjonskonflikt extends Error {
 
 /**
  * En sak i minnet med `sak_opprettet`. Saks-ID-en og ID-en til opprettelsen tas fra
- * `nyId`, i den rekkefølgen, og opprettelsen har tidsstempelet `opprettet`.
+ * `nyId`, i den rekkefølgen, og opprettelsen har tidsstempelet `opprettet`. Med `tom` har saken
+ * ingen rader, som en EO-sak før utstedelsen skriver `sak_opprettet` (EO-U49 punkt 1).
  */
 export function minnebane({
   nyId = tilfeldigeIder,
   opprettet = '2026-10-09T08:00:00.000Z',
   sakstittel = 'Målmodellen',
-}: { nyId?: NyId; opprettet?: string; sakstittel?: string } = {}): Bane {
+  sakskode,
+  tom = false,
+}: {
+  nyId?: NyId;
+  opprettet?: string;
+  sakstittel?: string;
+  sakskode?: Sakskode;
+  tom?: boolean;
+} = {}): Bane {
   const sakId = nyId();
-  const rader: Journalrad[] = [
-    {
-      event_id: nyId(),
-      sak_id: sakId,
-      event_type: 'sak_opprettet',
-      versjon: 1,
-      tidsstempel: opprettet,
-      aktor_id: 'te',
-      aktor_rolle: 'TE',
-      aktor_team_id: null,
-      refererer_til_event_id: null,
-      format: 1,
-      data: { sakstittel, sakstype: 'krav_om_endringsordre' },
-    },
-  ];
+  const rader: Journalrad[] = tom
+    ? []
+    : [
+        {
+          event_id: nyId(),
+          sak_id: sakId,
+          event_type: 'sak_opprettet',
+          versjon: 1,
+          tidsstempel: opprettet,
+          aktor_id: 'te',
+          aktor_rolle: 'TE',
+          aktor_team_id: null,
+          refererer_til_event_id: null,
+          format: 1,
+          data: { sakstittel, sakstype: 'krav_om_endringsordre' },
+        },
+      ];
   return {
     sakId,
+    ...(sakskode ? { sakskode } : {}),
     aktor: (part) => part.toLowerCase(),
     journal: async () => structuredClone(rader),
     async skriv(hendelser, forventet) {
-      const naa = rader.at(-1)!.versjon;
+      const naa = rader.at(-1)?.versjon ?? 0;
       if (naa !== forventet) throw new Versjonskonflikt(forventet, naa);
       hendelser.forEach((h, i) =>
         rader.push(structuredClone({ ...h, versjon: forventet + i + 1 }))
