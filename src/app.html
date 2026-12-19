@@ -18,7 +18,12 @@
   <body data-sveltekit-preload-data="hover">
     <script>
       (function () {
-        var t = localStorage.getItem('koe-theme');
+        var t;
+        try {
+          t = localStorage.getItem('koe-theme');
+        } catch {
+          t = null;
+        }
         var d =
           t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         if (d) document.documentElement.classList.add('dark');

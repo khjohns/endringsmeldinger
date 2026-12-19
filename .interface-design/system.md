@@ -603,6 +603,10 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   brukermenyen, ikke en bryter eller et ikon alene, fordi valget har tre tilstander (oppdragsgiver
   17.11, #2163, #1451). Valget lagres i `koe-theme`, som `app.html` leser. «Som systemet» følger
   `prefers-color-scheme`, også når innstillingen endres mens siden er åpen.
+  `toppen/Temavelger.svelte` viser «Utseende» i 14 px og det aktive valget under i 12 px i
+  `--ink-3`. Til høyre står `Sun`, `Moon` og `SunMoon` fra Lucide i 16 px, med navnet på
+  hvert valg på radioknappen. Sporet og brikken følger knapperaden. På berøringsskjerm
+  er hver trefflate 44 × 44 px.
 - **En feil har én form** (oppdragsgiver 17.11, #2163, skissen
   [feilmeldingene.html](../docs/design/prototyper/feilmeldingene.html)). Det gjelder lista over det
   som mangler og en sending som feiler:
