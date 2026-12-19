@@ -173,7 +173,7 @@
   <div class={klasse}>
     <span class="visually-hidden">{etikett}:</span>
     {#each linjer as [hoved, under], i (i)}
-      <span class="verdi">{hoved}</span>
+      <span class={hoved === ENDRINGSORDREN.ikkeUtfylt ? 'ingen' : 'verdi'}>{hoved}</span>
       {#if under}<small>{under}</small>{/if}
     {/each}
   </div>
@@ -312,7 +312,9 @@
 
   <div class="postfot">
     <Knapp variant="primaer" onclick={() => ferdig(p)}>{ENDRINGSORDREN.ferdig}</Knapp>
-    <Knapp variant="lenke" iFlukt onclick={() => fjernPost(p)}>{ENDRINGSORDREN.fjernPosten}</Knapp>
+    <Knapp variant="lenke" iFlukt dempet onclick={() => fjernPost(p)}
+      >{ENDRINGSORDREN.fjernPosten}</Knapp
+    >
   </div>
 {/snippet}
 
@@ -485,6 +487,10 @@
   }
   .post:not(:global(.aapen-post)) {
     border-bottom: var(--rule);
+  }
+  /* Like langt fra kolonneoverskriftene til den åpne posten som i `Postliste`. */
+  .post:first-child:global(.aapen-post) {
+    margin-top: var(--spacing-5);
   }
   .rad.hode {
     padding-bottom: var(--spacing-1);

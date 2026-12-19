@@ -498,7 +498,7 @@
                 </div>
               {:else}
                 <div class="leggtil" id={id('leggtil')}>
-                  <Knapp variant="lenke" iFlukt onclick={() => velger(true)}
+                  <Knapp variant="lenke" kompakt onclick={() => velger(true)}
                     ><Plus size={16} aria-hidden="true" />{ENDRINGSORDREN.leggTilSak}</Knapp
                   >
                 </div>
