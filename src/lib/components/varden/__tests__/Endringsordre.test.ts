@@ -244,6 +244,38 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(prøvd.godtatt, JSON.stringify(prøvd)).toBe(true);
   });
 
+  // Kilde: EO-U43 (en post kan gjøres opp etter justerte enhetspriser etter punkt 34.3.2), med
+  // valgene i kravskjemaet (`Oppgjoersfelt`).
+  it('EO-U43: en post med justerte enhetspriser krever valget av enhetsprisene, og kommandoen har oppgjørsformen og justeringen', async () => {
+    const saken = koeSak('koe-a', { vederlag: true });
+    const { send: sendt, onsendt } = aapne(saken);
+    await fyllUt();
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre V1' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Enhetspriser' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    expect(
+      screen.getByText('Velg om enhetsprisene i V1 er kontraktens eller justerte.')
+    ).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Justerte' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+
+    await seBrevet();
+    await screen.findByRole('checkbox', { name: /kontrollert brevet/ });
+    await send();
+    await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith(EO_SAK));
+    const kommando = sendt.mock.calls[0][0].kommando;
+    expect(kommando.poster).toEqual([
+      {
+        spor: 'vederlag',
+        gjelder: [expect.any(String)],
+        oppgjoersform: 'enhetspriser',
+        justert: true,
+      },
+    ]);
+    const prøvd = provdAvKjernen(kommando, saken);
+    expect(prøvd.godtatt, JSON.stringify(prøvd)).toBe(true);
+  });
+
   // Kilde: EO-U49 punkt 19 (EO-U47): en sak om svikt kan tas med uten post, med den faste teksten.
   it('EO-U49 punkt 19: en KOE-sak om svikt uten krav tas med, brevet har den faste teksten, og brevkontrollen åpnes', async () => {
     aapne(

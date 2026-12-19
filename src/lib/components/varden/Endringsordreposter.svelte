@@ -10,7 +10,7 @@
   import { dager, kroner, type KravISkjemaet } from '#lib/kjernesak/endringsordre.ts';
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
-  import Valg from './Valg.svelte';
+  import Oppgjoersfelt from './Oppgjoersfelt.svelte';
   import {
     alleKravene,
     avslaatt,
@@ -30,7 +30,6 @@
     sumFasteBeloep,
     tattUt,
     idFor,
-    type Formvalg,
     type KoeISkjemaet,
     type Postutkast,
     type Postvalg,
@@ -214,67 +213,31 @@
     </fieldset>
 
     {#if p.spor === 'vederlag'}
-      <Valg
-        navn={id(`${p.id}-form`)}
-        spoersmaal={ENDRINGSORDREN.form}
-        valg={ENDRINGSORDREN.former}
-        stablet
-        bind:verdi={
-          () => p.form,
-          (v: Formvalg | null) => {
-            p.form = v;
-            onendret?.();
-          }
-        }
-        feil={feil?.felt === 'form' ? feil.tekst : null}
+      {@const krevdOverslag =
+        iPosten.length === 1 && iPosten[0].spor === 'vederlag' ? iPosten[0].overslag : null}
+      <Oppgjoersfelt
+        valg={p}
+        id={(felt) => id(`${p.id}-${felt}`)}
+        feil={(felt) => (feil?.felt === felt ? feil.tekst : null)}
+        justering
+        tekster={ENDRINGSORDREN.oppgjoersfeltene}
+        oninput={() => {
+          delete feilIPosten[p.id];
+          onendret?.();
+        }}
       />
-      {#if p.form === 'tilbud'}
-        <Linjefelt
-          id={id(`${p.id}-beloep`)}
-          etikett={ENDRINGSORDREN.beloep}
-          enhet="kr"
-          bredde="tall"
-          inputmode="numeric"
-          paakrevd
-          bind:verdi={p.beloep}
-          feil={feil?.felt === 'beloep' ? feil.tekst : null}
-          oninput={() => {
-            delete feilIPosten[p.id];
-            onendret?.();
-          }}
-        />
-      {:else if p.form === 'regningsarbeid'}
-        {@const krevdOverslag =
-          iPosten.length === 1 && iPosten[0].spor === 'vederlag' ? iPosten[0].overslag : null}
-        <Linjefelt
-          id={id(`${p.id}-overslag`)}
-          etikett={ENDRINGSORDREN.overslag}
-          hjelp={ENDRINGSORDREN.overslagHjelp}
-          enhet="kr"
-          bredde="tall"
-          inputmode="numeric"
-          valgfri
-          bind:verdi={p.overslag}
-          feil={feil?.felt === 'overslag' ? feil.tekst : null}
-          oninput={() => {
-            delete feilIPosten[p.id];
-            onendret?.();
-          }}
-        >
-          {#if krevdOverslag !== null}
-            <p class="under-felt">
-              {ENDRINGSORDREN.overslagetTilTe(kroner(krevdOverslag))}
-              <Knapp
-                variant="lenke"
-                kompakt
-                onclick={() => {
-                  p.overslag = String(krevdOverslag);
-                  onendret?.();
-                }}>{ENDRINGSORDREN.brukOverslaget}</Knapp
-              >
-            </p>
-          {/if}
-        </Linjefelt>
+      {#if p.form === 'regningsarbeid' && krevdOverslag !== null}
+        <p class="under-felt">
+          {ENDRINGSORDREN.overslagetTilTe(kroner(krevdOverslag))}
+          <Knapp
+            variant="lenke"
+            kompakt
+            onclick={() => {
+              p.overslag = String(krevdOverslag);
+              onendret?.();
+            }}>{ENDRINGSORDREN.brukOverslaget}</Knapp
+          >
+        </p>
       {/if}
     {:else}
       {@const frister = fristeneI(p, sakene)}

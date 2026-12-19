@@ -8,7 +8,7 @@
 import type { LestKoeSak, Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import type { AvslagIKommandoen, PostIKommandoen } from '#kjerne/kommandoer/poster.ts';
-import type { Konsekvenser } from '#kjerne/typer.ts';
+import type { Konsekvenser, Oppgjoersform } from '#kjerne/typer.ts';
 import {
   dager,
   kroner,
@@ -29,9 +29,6 @@ export type KoeISkjemaet = SakIProsjektet & { kravene: KravISkjemaet[] };
 /** En KOE-sak i velgeren. */
 export type Kandidat = Pick<SakIProsjektet, 'sakId' | 'tittel' | 'sakskode'>;
 
-/** Oppgjørsformen i en post om vederlaget, med de justerte enhetsprisene for seg (EO-U43). */
-export type Formvalg = 'tilbud' | 'enhetspriser' | 'justerte' | 'regningsarbeid';
-
 /**
  * En post i utfyllingen (EO-U49 punkt 21–23). `kravene` er nøklene til kravene posten svarer på,
  * i samme spor, og for vederlaget enten kravposter eller produktivitetsposter (`saerskilt`).
@@ -41,7 +38,9 @@ export type Postutkast =
       id: string;
       spor: 'vederlag';
       kravene: string[];
-      form: Formvalg | null;
+      form: Oppgjoersform | null;
+      /** Justerte enhetspriser etter punkt 34.3.2 (EO-U43), for enhetspriser. */
+      justert: boolean | null;
       beloep: string;
       overslag: string;
     }
@@ -79,7 +78,8 @@ const tomPost = (k: KravISkjemaet, id: string): Postutkast =>
         id,
         spor: 'vederlag',
         kravene: [k.noekkel],
-        form: k.justert ? 'justerte' : k.oppgjoersform,
+        form: k.oppgjoersform,
+        justert: k.oppgjoersform === 'enhetspriser' ? k.justert : null,
         beloep: '',
         overslag: '',
       }
@@ -189,6 +189,8 @@ export function postfeil(
 ): { felt: string; tekst: string } | null {
   if (post.spor === 'vederlag') {
     if (post.form === null) return { felt: 'form', tekst: ENDRINGSORDREN.velgForm(nummer) };
+    if (post.form === 'enhetspriser' && post.justert === null)
+      return { felt: 'justert', tekst: ENDRINGSORDREN.velgEnhetsprisene(nummer) };
     if (post.form === 'tilbud' && beloepet(post.beloep) === undefined)
       return {
         felt: 'beloep',
@@ -239,7 +241,8 @@ export function postverdi(
     });
   }
   if (p.form === null) return [[ENDRINGSORDREN.ikkeUtfylt, null]];
-  const form = ENDRINGSORDREN.formnavn[p.form];
+  const form =
+    ENDRINGSORDREN.formnavn[p.form === 'enhetspriser' && p.justert ? 'justerte' : p.form];
   if (p.form === 'tilbud') {
     const b = beloepet(p.beloep);
     return [[b === undefined ? ENDRINGSORDREN.ikkeUtfylt : kroner(b), form]];
@@ -289,8 +292,8 @@ export function postkommandoene(
       spor: 'vederlag',
       gjelder,
       ...(saerskilt ? { saerskilt } : {}),
-      oppgjoersform: form === 'justerte' ? 'enhetspriser' : form,
-      ...(form === 'justerte' ? { justert: true as const } : {}),
+      oppgjoersform: form,
+      ...(form === 'enhetspriser' && p.justert ? { justert: true as const } : {}),
       ...(beloep !== undefined ? { beloep } : {}),
       ...(overslag !== undefined ? { overslag } : {}),
     };

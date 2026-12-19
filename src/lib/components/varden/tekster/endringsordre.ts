@@ -77,38 +77,19 @@ export const ENDRINGSORDREN = haerdet({
     `${krav} står uten post når det tas ut av ${nr}. Kontroller dagene i ${nr}.`,
   /** #samling i skissen: posten kravet sto i, fjernes når den står uten krav. */
   fjernesVedSamling: (nr: string) => `${nr} fjernes hvis kravet samles her.`,
-  form: 'Oppgjørsform',
-  former: [
-    {
-      verdi: 'tilbud' as const,
-      tekst: 'Fast sum',
-      forklaring: 'Ett fast beløp for arbeidet (punkt 34.2.1).',
-    },
-    {
-      verdi: 'enhetspriser' as const,
-      tekst: 'Kontraktens enhetspriser',
-      forklaring: 'Arbeidet gjøres opp etter enhetsprisene i kontrakten (punkt 34.3.1).',
-    },
-    {
-      verdi: 'justerte' as const,
-      tekst: 'Justerte enhetspriser',
-      forklaring: 'Enhetsprisene i kontrakten justeres for avviket (punkt 34.3.2).',
-    },
-    {
-      verdi: 'regningsarbeid' as const,
-      tekst: 'Regningsarbeid',
-      forklaring: 'Arbeidet gjøres opp etter kostnadene, med påslag (punkt 34.4).',
-    },
-  ],
   formnavn: {
     tilbud: 'Fast sum',
     enhetspriser: 'Kontraktens enhetspriser',
     justerte: 'Justerte enhetspriser',
     regningsarbeid: 'Regningsarbeid',
   },
-  beloep: 'Beløp',
-  overslag: 'Overslag',
-  overslagHjelp: 'Overslaget står i brevet. Det er en opplysning, ikke et tilbud.',
+  /** Etikettene i oppgjørsfeltene (`Oppgjoersfelt`), som i kravskjemaet. */
+  oppgjoersfeltene: {
+    beloep: 'Beløp',
+    beloepHjelp: 'Beløpet er byggherrens tilbud.',
+    overslag: 'Overslag',
+    overslagHjelp: 'Overslaget står i brevet. Det er en opplysning, ikke et tilbud.',
+  },
   overslagKort: (beloep: string) => `Overslag ${beloep}`,
   overslagetTilTe: (beloep: string) => `Totalentreprenøren har oppgitt et overslag på ${beloep}.`,
   brukOverslaget: 'Bruk overslaget',
@@ -134,6 +115,7 @@ export const ENDRINGSORDREN = haerdet({
   sumFasteBeloep: 'Sum faste beløp',
   // Hva som mangler før brevet kan lages.
   velgForm: (nr: string) => `Velg oppgjørsformen i ${nr}.`,
+  velgEnhetsprisene: (nr: string) => `Velg om enhetsprisene i ${nr} er kontraktens eller justerte.`,
   skrivBeloepet: (nr: string) => `Skriv beløpet i ${nr}.`,
   beloepetKanIkkeLeses: (nr: string) =>
     `Beløpet i ${nr} kan ikke leses. Skriv et beløp i hele kroner.`,
