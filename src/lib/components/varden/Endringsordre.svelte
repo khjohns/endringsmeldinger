@@ -76,6 +76,7 @@
     onsendt,
     onavbrutt,
     onpanel,
+    sakslenke,
   }: {
     /** ID-en EO-saken får, bestemt før sendingen, fordi brevet har saksnummeret (LV-U4). */
     sakId: string;
@@ -90,6 +91,8 @@
     onavbrutt: () => void;
     /** Tittelen, til panelet til venstre. */
     onpanel?: (p: { tittel: string }) => void;
+    /** Lenken til en KOE-sak med sporet åpent (`sakslenke` i `Endringsordreposter`). */
+    sakslenke?: (sakId: string, spor: 'vederlag' | 'frist') => string;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -599,6 +602,7 @@
                 bind:valg
                 bind:aapen={aapenVederlag}
                 onendret={postene}
+                {sakslenke}
               />
             </Spoersmaal>
             <Spoersmaal
@@ -615,6 +619,7 @@
                 bind:valg
                 bind:aapen={aapenFrist}
                 onendret={postene}
+                {sakslenke}
               />
             </Spoersmaal>
           {/if}

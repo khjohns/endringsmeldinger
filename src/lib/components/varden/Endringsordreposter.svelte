@@ -8,6 +8,7 @@
   uten post er en annen rad enn en post.
 -->
 <script lang="ts">
+  import { ArrowRight } from 'lucide-svelte';
   import { dager, kroner, type KravISkjemaet } from '#lib/kjernesak/endringsordre.ts';
   import Avkrysninger from './Avkrysninger.svelte';
   import Knapp from './Knapp.svelte';
@@ -37,8 +38,10 @@
     type Postutkast,
     type Postvalg,
     foersteFeltUnder,
+    kravtittel,
+    sakensNavn,
   } from './endringsordre';
-  import { ENDRINGSORDREN } from './tekster';
+  import { ENDRINGSORDREN, FORHOLDET, SAKSLISTE } from './tekster';
 
   let {
     spor,
@@ -47,6 +50,7 @@
     valg = $bindable(),
     aapen = $bindable(null),
     onendret,
+    sakslenke,
   }: {
     spor: 'vederlag' | 'frist';
     /** Starten på ID-ene, så oppsummeringen over feilene kan lenke til postene og kravene. */
@@ -56,6 +60,8 @@
     /** Posten eller kravet som står åpent: `post:<id>` eller `krav:<nøkkel>`. */
     aapen?: string | null;
     onendret?: () => void;
+    /** Lenken til saken med sporet åpent, så byggherren ser kravet og svaret der. */
+    sakslenke?: (sakId: string, spor: 'vederlag' | 'frist') => string;
   } = $props();
 
   const id = (felt: string) => `${prefiks}-${felt}`;
@@ -168,19 +174,22 @@
       .join(', ');
 
   /** Om kravet i avkrysningen i den åpne posten: det kravet krever, og hvor det står. */
-  function om(p: Postutkast, k: KravISkjemaet): string {
+  function om(p: Postutkast, k: KravISkjemaet): string[] {
     const annen = postenMed(valg, k.noekkel);
     const hvor =
       annen && annen.id !== p.id
         ? annen.kravene.length === 1
-          ? `${ENDRINGSORDREN.harPosten(postnummer(valg, annen))} ${ENDRINGSORDREN.fjernesVedSamling(postnummer(valg, annen))}`
+          ? ENDRINGSORDREN.fjernesVedSamling(postnummer(valg, annen))
           : ENDRINGSORDREN.harPosten(postnummer(valg, annen))
         : valg.avslag.includes(k.noekkel)
           ? ENDRINGSORDREN.avslaatt
           : !annen
             ? ENDRINGSORDREN.utenPost
             : null;
-    return [ENDRINGSORDREN.teKrever(krevdKort(k)), hvor].filter(Boolean).join(' ');
+    const krevd = kravverdi(k)
+      .map(([a]) => a)
+      .join(', ');
+    return hvor ? [krevd, hvor] : [krevd];
   }
 </script>
 
@@ -203,13 +212,36 @@
   </p>
 {/snippet}
 
-{#snippet posthode(nr: string | null, tittel: string, krever: string | null, hode: string)}
+{#snippet posthode(
+  nr: string | null,
+  tittel: string,
+  krever: string | null,
+  hode: string,
+  iSakene: readonly KravISkjemaet[]
+)}
+  {@const saksIdene = [...new Set(iSakene.map((k) => k.sakId))]}
   <div class="posthode">
     <h4 id={hode} tabindex="-1">
       {#if nr}<span class="betegnelse">{nr}</span>{/if}
       {tittel}
     </h4>
     {#if krever}<p class="dempet">{ENDRINGSORDREN.teKrever(krever)}</p>{/if}
+    <!-- Kravet og svaret i saken (oppdragsgiver 19.12 i #3143). -->
+    {#if sakslenke}
+      {#each saksIdene as sakId (sakId)}
+        {@const sak = sakene.find((s) => s.sakId === sakId)}
+        <p class="dempet saken">
+          <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
+          <a href={sakslenke(sakId, spor)} target="_blank" rel="noopener"
+            >{ENDRINGSORDREN.kravetOgSvaret(
+              sak ? sakensNavn(sak) : SAKSLISTE.utenTittel
+            )}<ArrowRight size={16} aria-hidden="true" /><span class="visually-hidden"
+              >{FORHOLDET.nyFane}</span
+            ></a
+          >
+        </p>
+      {/each}
+    {/if}
   </div>
 {/snippet}
 
@@ -221,9 +253,10 @@
   {@const ute = kandidater.filter((k) => tattUtAv[p.id]?.includes(k.noekkel))}
   {@render posthode(
     nr,
-    iPosten.length === 1 ? kravnavn(iPosten[0], sakene) : ENDRINGSORDREN.samlet(iPosten.length),
+    iPosten.length === 1 ? kravtittel(iPosten[0], sakene) : ENDRINGSORDREN.samlet(iPosten.length),
     iPosten.length === 1 ? krevdKort(iPosten[0]) : null,
-    id(`post-${p.id}-tittel`)
+    id(`post-${p.id}-tittel`),
+    iPosten
   )}
   {#if kandidater.length > 1}
     <Avkrysninger
@@ -233,7 +266,7 @@
       stablet
       valg={kandidater.map((k) => ({
         verdi: k.noekkel,
-        tekst: kravnavn(k, sakene),
+        tekst: kravtittel(k, sakene),
         forklaring: om(p, k),
         laast: p.kravene.length === 1 && p.kravene[0] === k.noekkel,
       }))}
@@ -335,7 +368,13 @@
 
 {#snippet aapentKrav(k: KravISkjemaet)}
   {@const andre = poster.filter((p) => kanInngaaI(p, k, sakene))}
-  {@render posthode(null, kravnavn(k, sakene), krevdKort(k), id(`krav-${idFor(k.noekkel)}-tittel`))}
+  {@render posthode(
+    null,
+    kravtittel(k, sakene),
+    krevdKort(k),
+    id(`krav-${idFor(k.noekkel)}-tittel`),
+    [k]
+  )}
   <Valg
     navn={id(`krav-${idFor(k.noekkel)}-svaret`)}
     spoersmaal={ENDRINGSORDREN.svaretPaaKravet}
@@ -384,6 +423,7 @@
         {@const nr = postnummer(valg, p)}
         {@const iPosten = kraveneI(p, sakene)}
         {@const erAapen = aapen === `post:${p.id}`}
+        {@const fylt = postfeil(p, sakene, nr) === null}
         <li class="post" class:aapen-post={erAapen}>
           {#if erAapen}
             {@render aapenPost(p)}
@@ -404,13 +444,15 @@
                 'tall gir',
                 ENDRINGSORDREN.endringsordrenKolonne
               )}
+              <!-- «Fyll ut» som «Svar» på en ubesvart post (oppdragsgiver 19.12 i #3143). -->
               <Knapp
                 variant="lenke"
                 kompakt
-                dempet
+                dempet={fylt}
                 id={id(`endre-${p.id}`)}
-                aria-label={ENDRINGSORDREN.endrePost(nr)}
-                onclick={() => aapnePost(p)}>{ENDRINGSORDREN.endre}</Knapp
+                aria-label={fylt ? ENDRINGSORDREN.endrePost(nr) : ENDRINGSORDREN.fyllUtPost(nr)}
+                onclick={() => aapnePost(p)}
+                >{fylt ? ENDRINGSORDREN.endre : ENDRINGSORDREN.fyllUt}</Knapp
               >
             </div>
             {#if iPosten.length > 1}
@@ -578,6 +620,19 @@
     margin: 0;
     color: var(--ink-3);
     font-size: 14px;
+  }
+  /* Lenken til saken som lenken til en annen sak i `Sporlesing` (`.annen a`). */
+  .saken a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .saken a:hover {
+    text-decoration-thickness: 2px;
   }
   /* Overskriften i den åpne posten, som `posthode` i `Postliste` og `postnavn` i `Vederlagskrav`. */
   .posthode {

@@ -341,6 +341,12 @@ export function kravnavn(k: KravISkjemaet, sakene: readonly KoeISkjemaet[]): str
   return `${sak} ${k.saerskilt ? ENDRINGSORDREN.produktivitet : k.betegnelse}`;
 }
 
+/** Kravet med beskrivelsen av kravposten, som i den lukkede raden: «KOE-18 P1 · Riving». */
+export function kravtittel(k: KravISkjemaet, sakene: readonly KoeISkjemaet[]): string {
+  const navn = kravnavn(k, sakene);
+  return k.spor === 'vederlag' && k.beskrivelse ? `${navn} · ${k.beskrivelse}` : navn;
+}
+
 /** Kravet inne i en setning: «kravposten P1 i KOE-18». */
 export function kravomtale(k: KravISkjemaet, sakene: readonly KoeISkjemaet[]): string {
   const sak = saken(k, sakene);

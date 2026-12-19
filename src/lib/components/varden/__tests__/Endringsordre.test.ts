@@ -72,6 +72,7 @@ function aapne(...sakene: SakIProsjektet[]) {
     hentSak: async (id: string) => sakene.find((s) => s.sakId === id)!,
     onsendt,
     onavbrutt: vi.fn(),
+    sakslenke: (sakId: string, spor: string) => `/p/${sakId}?spor=${spor}`,
   });
   return { send, onsendt };
 }
@@ -173,13 +174,13 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     const { send: sendt, onsendt } = aapne(saken);
     await fyllUt();
     // U-19: én post for kravposten og én for fristen når saken legges til.
-    expect(screen.getByRole('button', { name: 'Endre V1' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Endre F1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Fyll ut V1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Fyll ut F1' })).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Endre V1' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut V1' }));
     await fireEvent.input(screen.getByLabelText(/^Beløp/), { target: { value: '100000' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut F1' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
 
     await seBrevet();
@@ -226,7 +227,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     aapne(a, b);
     await fyllUt('KOE-18', 'KOE-19');
     for (let i = 0; i < 2; i++) {
-      await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut F1' }));
       await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
     }
 
@@ -253,7 +254,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     aapne(koeSak('koe-a', { frist: true }), koeSak('koe-b', { sakskode: KOE_19, frist: true }));
     await fyllUt('KOE-18', 'KOE-19');
     for (let i = 0; i < 2; i++) {
-      await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut F1' }));
       await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
     }
     await fireEvent.click(screen.getByRole('button', { name: 'Svar på KOE-18 Fristforlengelse' }));
@@ -282,6 +283,23 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(screen.queryByText(/V1/)).toBeNull();
   });
 
+  // Kilde: oppdragsgiver 19.12 i #3143 (punkt 3 og 4 i svaret på skjermbildene).
+  it('en post som ikke er fylt ut, har «Fyll ut», den åpne posten lenker til kravet og svaret i saken, og en utfylt post har «Endre»', async () => {
+    aapne(koeSak('koe-a', { vederlag: true }));
+    await fyllUt();
+    expect(screen.queryByRole('button', { name: 'Endre V1' })).toBeNull();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut V1' }));
+    const lenken = screen.getByRole('link', { name: /^Kravet og svaret i KOE-18/ });
+    expect(lenken.getAttribute('href')).toBe('/p/koe-a?spor=vederlag');
+    expect(lenken.getAttribute('target')).toBe('_blank');
+    await fireEvent.input(screen.getByLabelText(/^Beløp/), { target: { value: '100000' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+
+    expect(screen.getByRole('button', { name: 'Endre V1' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fyll ut V1' })).toBeNull();
+  });
+
   // Kilde: EO-U49 punkt 23 (et utsagn kan gjelde kravene i flere saker, og et krav inngår i én
   // post) og `#samling` i skissen versjon 12 (posten kravet sto i, fjernes).
   it('EO-U49 punkt 23: fristkravene i to saker samles i F1, F2 fjernes, og kommandoen har én post om fristen for begge kravene', async () => {
@@ -289,14 +307,14 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     const b = koeSak('koe-b', { sakskode: KOE_19, frist: true });
     const { send: sendt, onsendt } = aapne(a, b);
     await fyllUt('KOE-18', 'KOE-19');
-    expect(screen.getByRole('button', { name: 'Endre F2' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Fyll ut F2' })).toBeTruthy();
 
-    await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut F1' }));
     await fireEvent.click(screen.getByRole('checkbox', { name: /^KOE-19 Fristforlengelse/ }));
     expect(screen.getByLabelText(/Antall dager fristen forlenges for kravene samlet/)).toBeTruthy();
     await fireEvent.input(screen.getByLabelText(/Antall dager/), { target: { value: '12' } });
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    expect(screen.queryByRole('button', { name: 'Endre F2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Fyll ut F2' })).toBeNull();
 
     await seBrevet();
     await screen.findByRole('checkbox', { name: /kontrollert brevet/ });
@@ -320,7 +338,7 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     const saken = koeSak('koe-a', { vederlag: true });
     const { send: sendt, onsendt } = aapne(saken);
     await fyllUt();
-    await fireEvent.click(screen.getByRole('button', { name: 'Endre V1' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Fyll ut V1' }));
     await fireEvent.click(screen.getByRole('radio', { name: 'Enhetspriser' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
     expect(

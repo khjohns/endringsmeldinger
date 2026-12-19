@@ -2630,9 +2630,15 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('radio', { name: 'Nei' }).check();
       await bh.screenshot({ path: `${ut}/eo-poster-utkast-bh.png`, fullPage: true });
       // V1 med fast sum (#vederlagspost i skissen).
-      await bh.getByRole('button', { name: 'Endre V1' }).click();
+      await bh.getByRole('button', { name: 'Fyll ut V1' }).click();
       await bh.getByRole('textbox', { name: /^Beløp/ }).fill('150000');
-      await bh.getByRole('button', { name: 'Ferdig' }).scrollIntoViewIfNeeded();
+      // Overskriften øverst, så kravene i posten og lenken til saken står i bildet (#3143).
+      await bh
+        .getByRole('heading', { level: 4, name: /V1/ })
+        .evaluate((e) => {
+          e.scrollIntoView({ block: 'start' });
+          window.scrollBy(0, -24);
+        });
       await bh.screenshot({ path: `${ut}/eo-poster-v1-aapen-bh.png` });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/eo-poster-v1-aapen-bh-390.png` });
@@ -2643,7 +2649,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('checkbox', { name: /P2/ }).check();
       await bh.getByRole('button', { name: 'Ferdig' }).click();
       // F1 fjernes, og fristkravet står uten post (#post-uten-krav, EO-U49 punkt 69).
-      await bh.getByRole('button', { name: 'Endre F1' }).click();
+      await bh.getByRole('button', { name: 'Fyll ut F1' }).click();
       await bh.getByRole('button', { name: 'Fjern posten' }).click();
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByText(/Velg en post for kravet om fristforlengelse/).first().waitFor({ timeout: 30_000 });

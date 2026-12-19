@@ -19,7 +19,13 @@
     spoersmaal: string;
     hjelp?: string;
     /** `forklaring` står dempet etter teksten. Et `laast` valg kan ikke krysses av eller ut. */
-    valg: readonly { verdi: T; tekst: string; forklaring?: string; laast?: boolean }[];
+    valg: readonly {
+      verdi: T;
+      tekst: string;
+      /** Hver linje står for seg. */
+      forklaring?: string | readonly string[];
+      laast?: boolean;
+    }[];
     erValgt: (verdi: T) => boolean;
     onendre: (verdi: T, valgt: boolean) => void;
     feil?: string | null;
@@ -31,6 +37,8 @@
       .filter(Boolean)
       .join(' ') || undefined
   );
+  const linjene = (f: string | readonly string[] | undefined): readonly string[] =>
+    typeof f === 'string' ? [f] : (f ?? []);
 </script>
 
 <fieldset class="gruppe" {id} tabindex="-1" aria-describedby={beskrivelse}>
@@ -47,8 +55,8 @@
           onchange={(e) => onendre(v.verdi, e.currentTarget.checked)}
         />
         <span
-          >{v.tekst}{#if v.forklaring}
-            <span class="forklaring">{v.forklaring}</span>{/if}</span
+          >{v.tekst}{#each linjene(v.forklaring) as linje, i (i)}
+            <span class="forklaring">{linje}</span>{/each}</span
         >
       </label>
     {/each}

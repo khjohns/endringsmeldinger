@@ -58,6 +58,8 @@
             state: { endringsordreSendt: true },
           })}
         onavbrutt={() => goto(resolve('/[prosjektId]', { prosjektId }))}
+        sakslenke={(koe, spor) =>
+          `${resolve('/[prosjektId]/[sakId]', { prosjektId, sakId: koe })}?spor=${spor}`}
       />
     {/snippet}
   </Vardensak>
