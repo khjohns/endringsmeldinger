@@ -2597,6 +2597,88 @@ export const TESTSAKER: Record<string, Testsak> = {
       if (feil.length) throw new Error(`Skjemaene som ikke åpnet:\n${feil.join('\n')}`);
     },
   },
+  'endringsordre-poster': {
+    tittel: 'Omlegging av ventilasjon',
+    formaal:
+      '#3000 (PR #3143): byggherren gir postene og avslår et krav i skjemaet for endringsordren (EO-U49 punkt 21–23, 69 og 70), med en KOE-sak med to kravposter og et fristkrav.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for ventilasjonen tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ belop: 180000 }, { oppgjoersform: 'regningsarbeid', varsel: 'kravet' }],
+      },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        frister: [{ nummer: '7', navn: 'Sluttfristen', dager: 20 }],
+        navn: 'K-f1',
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const skjemaet = saksrute.split('?')[0].replace(/\/[^/]+$/, '/endringsordre');
+      await bh.goto(skjemaet);
+      await bh.getByRole('heading', { name: /Endringsordre|Ny endringsordre/, level: 1 }).first().waitFor({ timeout: 30_000 });
+      await bh.getByRole('button', { name: 'Legg til sak' }).click();
+      await bh.getByRole('button', { name: /Omlegging av ventilasjon/ }).click();
+      await bh.getByRole('button', { name: /^Fjern / }).waitFor({ timeout: 30_000 });
+      await bh.getByRole('textbox', { name: 'Tittel' }).fill('Omlegging av ventilasjon i akse C–F');
+      await bh
+        .getByRole('textbox', { name: 'Beskrivelse av endringen' })
+        .fill('Ventilasjonen legges om i akse C–F etter tegning V-301 rev. C.');
+      await bh.getByRole('radio', { name: 'Nei' }).check();
+      await bh.screenshot({ path: `${ut}/eo-poster-utkast-bh.png`, fullPage: true });
+      // V1 med fast sum (#vederlagspost i skissen).
+      await bh.getByRole('button', { name: 'Endre V1' }).click();
+      await bh.getByRole('textbox', { name: /^Beløp/ }).fill('150000');
+      await bh.getByRole('button', { name: 'Ferdig' }).scrollIntoViewIfNeeded();
+      await bh.screenshot({ path: `${ut}/eo-poster-v1-aapen-bh.png` });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/eo-poster-v1-aapen-bh-390.png` });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('button', { name: 'Ferdig' }).click();
+      // P2 samles i V1, og V2 fjernes (#samling).
+      await bh.getByRole('button', { name: 'Endre V1' }).click();
+      await bh.getByRole('checkbox', { name: /P2/ }).check();
+      await bh.getByRole('button', { name: 'Ferdig' }).click();
+      // F1 fjernes, og fristkravet står uten post (#post-uten-krav, EO-U49 punkt 69).
+      await bh.getByRole('button', { name: 'Endre F1' }).click();
+      await bh.getByRole('button', { name: 'Fjern posten' }).click();
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByText(/Velg en post for kravet om fristforlengelse/).first().waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/eo-poster-mangler-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: /^Svar på .* Fristforlengelse/ }).click();
+      await bh.screenshot({ path: `${ut}/eo-poster-uten-post-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Avslå kravet' }).click();
+      await bh.screenshot({ path: `${ut}/eo-poster-avslag-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/eo-poster-avslag-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: /kontrollert brevet/ }).check({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/eo-poster-brev-bh.png`, fullPage: true });
+      const [svar] = await Promise.all([
+        bh.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.url().includes('/endringsordrer') && r.request().method() === 'POST'
+        ),
+        bh.getByRole('button', { name: /Send til totalentreprenøren/ }).click(),
+      ]);
+      console.log(`BH  POST endringsordrer (postene og avslaget): ${svar.status()}`);
+      if (svar.status() !== 201) throw new Error(`Endringsordren ble ikke sendt: ${await svar.text()}`);
+      await bh.getByText('Endringsordren er sendt til totalentreprenøren.').waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/eo-poster-sendt-bh.png`, fullPage: true });
+    },
+  },
 };
 /** BH åpner «Send nytt svar», endrer svaret med `endre`, ser brevkontrollen og sender svaret. */
 async function nyttSvar(

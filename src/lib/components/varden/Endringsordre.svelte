@@ -313,6 +313,9 @@
         const f = postfeil(p, sakene, postnummer(valg, p));
         if (f) ny[`${spor}-endre-${p.id}`] = f.tekst;
       }
+      // Lenken i oppsummeringen går til leselinja, så posten som står åpen, lukkes.
+      if (spor === 'vederlag') aapenVederlag = null;
+      else aapenFrist = null;
       for (const k of utenValg(sakene, valg).filter((x) => x.spor === spor))
         ny[`${spor}-svar-${idFor(k.noekkel)}`] = ENDRINGSORDREN.velgForKravet(
           kravomtale(k, sakene)
