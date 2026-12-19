@@ -1,23 +1,27 @@
 /**
  * Skjemaet for endringsordren (BF-06, #3000): byggherren legger til KOE-saker, beskriver
- * endringen, kontrollerer brevet kjernen lager og sender det. Serveren prøver det samme
- * (`server/tester/`), og kjernens regler for utstedelsen står i `kjerne/tester/endringsordre.test.ts`.
+ * endringen, gir postene og velger for hvert krav uten post om det inngår i en post eller avslås,
+ * kontrollerer brevet kjernen lager og sender det. Serveren prøver det samme (`server/tester/`),
+ * og kjernens regler for utstedelsen og postene står i `kjerne/tester/endringsordre.test.ts` og
+ * `kjerne/tester/endringsordreposter.test.ts`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
-import type { KoeISkjemaet, SendEndringsordre } from '#lib/components/varden/endringsordre.ts';
+import type { SendEndringsordre } from '#lib/components/varden/endringsordre.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
+import type { SakIProsjektet } from '#lib/kjernesak/endringsordre.ts';
 import { utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Sakskode } from '#kjerne/typer.ts';
-import { KLAR_OVER, PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
+import { FRISTKRAV, KLAR_OVER, PAABEROPELSE, sak, tilbud } from '#kjerne/tester/brevsak.ts';
 
 afterEach(cleanup);
 
 const EO_SAK = '6f0c1b7e-2d4a-4c1e-9b8a-3e5f7a9c1d20';
 const EO_3: Sakskode = { kode: 'eo', loepenummer: 3 };
 const KOE_18: Sakskode = { kode: 'koe', loepenummer: 18 };
+const KOE_19: Sakskode = { kode: 'koe', loepenummer: 19 };
 const MERKING: Saksmerking = {
   sakskode: EO_3,
   kontraktsforkortelse: 'K201',
@@ -25,43 +29,56 @@ const MERKING: Saksmerking = {
 };
 const BESKRIVELSE = 'Teknisk rom flyttes fra plan U1 til plan 2 i akse C–F.';
 
-/** En KOE-sak med påberopelsen av en endring, som byggherren ikke har svart på. */
+/**
+ * En KOE-sak med påberopelsen av en endring, som byggherren ikke har svart på, og eventuelt et
+ * vederlagskrav med kravposten P1 på 125 000 kr med fast sum og et krav om 20 dagers
+ * fristforlengelse for sluttfristen.
+ */
 function koeSak(
   sakId: string,
-  innhold: Record<string, unknown> = PAABEROPELSE.innhold
-): KoeISkjemaet {
-  const s = sak(undefined, KOE_18);
+  {
+    sakskode = KOE_18,
+    innhold = PAABEROPELSE.innhold,
+    vederlag = false,
+    frist = false,
+  }: { sakskode?: Sakskode; innhold?: object; vederlag?: boolean; frist?: boolean } = {}
+): SakIProsjektet {
+  const s = sak(undefined, sakskode);
   s.send('TE', { ...PAABEROPELSE, innhold });
+  if (vederlag) s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
+  if (frist) s.send('TE', FRISTKRAV);
   return {
     sakId,
     tittel: 'Endret fundamentering',
-    sakskode: KOE_18,
+    sakskode,
     versjon: s.journal.length,
     journal: s.journal.map((r) => ({ ...r, sak_id: sakId })),
   };
 }
 
-function aapne(saken: KoeISkjemaet, kravUtenSvar: ('vederlag' | 'frist')[] = []) {
+function aapne(...sakene: SakIProsjektet[]) {
   const send = vi.fn<SendEndringsordre>(async () => ({ sakId: EO_SAK }));
   const onsendt = vi.fn();
   render(Endringsordre, {
     sakId: EO_SAK,
     send,
     hentMerking: async () => MERKING,
-    kandidater: [
-      { sakId: saken.sakId, tittel: saken.tittel, sakskode: saken.sakskode, kravUtenSvar },
-    ],
-    hentSak: async () => saken,
+    kandidater: sakene.map((s) => ({ sakId: s.sakId, tittel: s.tittel, sakskode: s.sakskode })),
+    hentSak: async (id: string) => sakene.find((s) => s.sakId === id)!,
     onsendt,
     onavbrutt: vi.fn(),
   });
   return { send, onsendt };
 }
 
-async function fyllUt() {
+async function leggTil(kode: string) {
   await fireEvent.click(screen.getByRole('button', { name: 'Legg til sak' }));
-  await fireEvent.click(screen.getByRole('button', { name: /KOE-18/ }));
-  await screen.findByRole('button', { name: 'Fjern KOE-18' });
+  await fireEvent.click(screen.getByRole('button', { name: new RegExp(kode) }));
+  await screen.findByRole('button', { name: `Fjern ${kode}` });
+}
+
+async function fyllUt(...koder: string[]) {
+  for (const kode of koder.length ? koder : ['KOE-18']) await leggTil(kode);
   await fireEvent.input(screen.getByLabelText('Tittel'), {
     target: { value: 'Flytting av teknisk rom' },
   });
@@ -73,6 +90,33 @@ async function fyllUt() {
 
 const seBrevet = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+
+/** Kjernen godtar kommandoen med brevet slik serveren prøver den (MM-U58). */
+function provdAvKjernen(kommando: object, ...sakene: SakIProsjektet[]) {
+  return utstedelse(
+    kommando,
+    {
+      sakId: EO_SAK,
+      aktoerId: 'bh',
+      part: 'BH',
+      teamId: null,
+      sakskode: EO_3,
+      kontraktsforkortelse: 'K201',
+      kontraktsfrister: [],
+      tidspunkt: () => new Date(MERKING.klokka!.iBasen),
+      nyId: () => crypto.randomUUID(),
+    },
+    new Map(sakene.map((s) => [s.sakId, { journal: s.journal, sakskode: s.sakskode }])),
+    KJERNE
+  );
+}
+
+const send = async () => {
+  await fireEvent.click(
+    screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet og sakene som lukkes' })
+  );
+  await fireEvent.click(screen.getByRole('button', { name: /Send til totalentreprenøren/ }));
+};
 
 describe('skjemaet for endringsordren (BF-06, #3000)', () => {
   it('U-29 og MM-U32: uten tittel, beskrivelse og svar om konsekvensene står det som mangler, og ingenting sendes', async () => {
@@ -88,10 +132,9 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
   // Kilde: EO-U49 punkt 1, 5, 8 og 19 (brevet omfatter saken, er enig i forholdet som ikke er
   // besvart, og saken lukkes), MM-U58 (brevet byggherren så, er det som sendes) og EO-U25
   // (versjonen skjemaet leste).
-  it('EO-U49 punkt 5, 8, 9 og 19: brevet omfatter KOE-saken og sier at byggherren er enig i forholdet, brevkontrollen sier at saken lukkes og hvilket krav endringsordren ikke svarer på, og sendingen har brevet og versjonen', async () => {
+  it('EO-U49 punkt 5, 8 og 19: brevet omfatter KOE-saken uten krav og sier at byggherren er enig i forholdet, brevkontrollen sier at saken lukkes, og sendingen har brevet og versjonen', async () => {
     const saken = koeSak('koe-a');
-    // Linja i sakslisten sier at et vederlagskrav står i saken (`kravet_staar`).
-    const { send, onsendt } = aapne(saken, ['vederlag']);
+    const { send: sendt, onsendt } = aapne(saken);
     await fyllUt();
     await seBrevet();
     await screen.findByRole('checkbox', {
@@ -99,19 +142,10 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     });
     expect(screen.getByText(/Byggherren er enig i forholdet i sak KOE-18/)).toBeTruthy();
     expect(screen.getByText(/KOE-18 lukkes\./)).toBeTruthy();
-    // U-28 i BF-06 og EO-U49 punkt 9: kravet endringsordren ikke svarer på, står før sendingen.
-    expect(
-      screen.getByText(
-        'Endringsordren svarer ikke på kravet om vederlagsjustering i KOE-18. Saken lukkes likevel.'
-      )
-    ).toBeTruthy();
-    await fireEvent.click(
-      screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet og sakene som lukkes' })
-    );
-    await fireEvent.click(screen.getByRole('button', { name: /Send til totalentreprenøren/ }));
+    await send();
     await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith(EO_SAK));
 
-    const forsoek = send.mock.calls[0][0];
+    const forsoek = sendt.mock.calls[0][0];
     expect(forsoek.sakId).toBe(EO_SAK);
     expect(forsoek.versjoner).toEqual([{ sak_id: 'koe-a', versjon: saken.versjon }]);
     expect(forsoek.kommando).toMatchObject({
@@ -121,29 +155,102 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
       beskrivelse: BESKRIVELSE,
       konsekvenser: { sha: false, kvalitet: false, annet: false },
     });
-    // Kjernen godtar kommandoen med brevet slik serveren prøver den (MM-U58).
-    const prøvd = utstedelse(
-      forsoek.kommando,
+    expect(forsoek.kommando).not.toHaveProperty('poster');
+    const prøvd = provdAvKjernen(forsoek.kommando, saken);
+    expect(prøvd.godtatt, JSON.stringify(prøvd)).toBe(true);
+  });
+
+  // Kilde: EO-U49 punkt 69 (hvert krav inngår i en post eller avslås, og uten et valg stopper
+  // sendingen og sier hvilke krav som mangler), punkt 70 og designdelen («avslår», ikke
+  // «avvises»), og U-19 i BF-06 (én post per kravpost og per sak for fristen).
+  it('EO-U49 punkt 69 og 70: et krav uten post stopper brevet og står i det som mangler; avslått står det i brevkontrollen, og kommandoen har posten og avslaget', async () => {
+    const saken = koeSak('koe-a', { vederlag: true, frist: true });
+    const { send: sendt, onsendt } = aapne(saken);
+    await fyllUt();
+    // U-19: én post for kravposten og én for fristen når saken legges til.
+    expect(screen.getByRole('button', { name: 'Endre V1' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Endre F1' })).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre V1' }));
+    await fireEvent.input(screen.getByLabelText(/^Beløp/), { target: { value: '100000' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
+
+    await seBrevet();
+    const liste = await screen.findByRole('group', { name: 'Dette mangler før brevet kan lages:' });
+    expect(
+      within(liste).getByText(
+        'Velg en post for kravet om fristforlengelse i KOE-18, eller avslå det.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /kontrollert brevet/ })).toBeNull();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på KOE-18 Fristforlengelse' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Avslå kravet' }));
+    await seBrevet();
+    await screen.findByRole('checkbox', { name: /kontrollert brevet/ });
+    expect(
+      screen.getByText('Endringsordren avslår kravet om fristforlengelse i KOE-18.')
+    ).toBeTruthy();
+    // Punkt 69 og 70: et krav står ikke uten svar etter sendingen.
+    expect(screen.queryByText(/Saken lukkes likevel/)).toBeNull();
+    await send();
+    await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith(EO_SAK));
+
+    const kommando = sendt.mock.calls[0][0].kommando;
+    expect(kommando.poster).toEqual([
       {
-        sakId: EO_SAK,
-        aktoerId: 'bh',
-        part: 'BH',
-        teamId: null,
-        sakskode: EO_3,
-        kontraktsforkortelse: 'K201',
-        kontraktsfrister: [],
-        tidspunkt: () => new Date(MERKING.klokka!.iBasen),
-        nyId: () => crypto.randomUUID(),
+        spor: 'vederlag',
+        gjelder: [expect.any(String)],
+        oppgjoersform: 'tilbud',
+        beloep: 100000,
       },
-      new Map([['koe-a', { journal: saken.journal, sakskode: KOE_18 }]]),
-      KJERNE
-    );
+    ]);
+    expect(kommando.avslag).toEqual([{ gjelder: expect.any(String) }]);
+    const prøvd = provdAvKjernen(kommando, saken);
+    expect(prøvd.godtatt, JSON.stringify(prøvd)).toBe(true);
+  });
+
+  // Kilde: EO-U49 punkt 23 (et utsagn kan gjelde kravene i flere saker, og et krav inngår i én
+  // post) og `#samling` i skissen versjon 12 (posten kravet sto i, fjernes).
+  it('EO-U49 punkt 23: fristkravene i to saker samles i F1, F2 fjernes, og kommandoen har én post om fristen for begge kravene', async () => {
+    const a = koeSak('koe-a', { frist: true });
+    const b = koeSak('koe-b', { sakskode: KOE_19, frist: true });
+    const { send: sendt, onsendt } = aapne(a, b);
+    await fyllUt('KOE-18', 'KOE-19');
+    expect(screen.getByRole('button', { name: 'Endre F2' })).toBeTruthy();
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+    await fireEvent.click(screen.getByRole('checkbox', { name: /^KOE-19 Fristforlengelse/ }));
+    expect(screen.getByLabelText(/Antall dager fristen forlenges for kravene samlet/)).toBeTruthy();
+    await fireEvent.input(screen.getByLabelText(/Antall dager/), { target: { value: '12' } });
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    expect(screen.queryByRole('button', { name: 'Endre F2' })).toBeNull();
+
+    await seBrevet();
+    await screen.findByRole('checkbox', { name: /kontrollert brevet/ });
+    await send();
+    await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith(EO_SAK));
+    const kommando = sendt.mock.calls[0][0].kommando;
+    expect(kommando.poster).toEqual([
+      {
+        spor: 'frist',
+        gjelder: [expect.any(String), expect.any(String)],
+        frister: [{ navn: 'Sluttfristen', dager: 12 }],
+      },
+    ]);
+    const prøvd = provdAvKjernen(kommando, a, b);
     expect(prøvd.godtatt, JSON.stringify(prøvd)).toBe(true);
   });
 
   // Kilde: EO-U49 punkt 19 (EO-U47): en sak om svikt kan tas med uten post, med den faste teksten.
   it('EO-U49 punkt 19: en KOE-sak om svikt uten krav tas med, brevet har den faste teksten, og brevkontrollen åpnes', async () => {
-    aapne(koeSak('koe-b', { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER }));
+    aapne(
+      koeSak('koe-b', {
+        innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+      })
+    );
     await fyllUt();
     await seBrevet();
     await screen.findByRole('checkbox', { name: /kontrollert brevet/ });

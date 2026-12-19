@@ -2,18 +2,26 @@
   Skjemaet for endringsordren (BF-06, skissen `endringsordre-v12.html`, #3000): byggherren legger
   til hele KOE-saker (EO-U49 punkt 5), beskriver endringen (punkt 20) og svarer på om den har
   konsekvenser, og kontrollerer brevet før det sendes. EO-saken finnes først når endringsordren er
-  sendt, så skjemaet sender gjennom grensen `send`. Postene om vederlag og frist og godkjenningen
-  kommer med del 2 av #2999 og #818, så brevet sendes direkte.
+  sendt, så skjemaet sender gjennom grensen `send`. Byggherren gir postene om vederlag og frist og
+  velger for hvert krav uten post om det inngår i en post eller avslås (EO-U49 punkt 21–23, 69 og
+  70). Godkjenningen kommer med #818, så brevet sendes direkte.
 -->
 <script lang="ts">
   import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
   import type { Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
-  import { endringsordreMotNySak, endringsordrensHode } from '#lib/kjernesak/endringsordre.ts';
+  import {
+    endringsordreMotNySak,
+    endringsordrensHode,
+    kraveneIKoeSaken,
+    kroner,
+    type SakIProsjektet,
+  } from '#lib/kjernesak/endringsordre.ts';
   import { PROGRAMFEIL } from '#lib/kjernesak/kontekst.svelte.ts';
   import { Nysaksending } from './nysaksending.svelte';
   import { tick, untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import Arbeidsflate from './Arbeidsflate.svelte';
+  import Endringsordreposter from './Endringsordreposter.svelte';
   import Brevkontroll, { detSomKontrolleres, kontrollbrev } from './Brevkontroll.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Knapperad from './Knapperad.svelte';
@@ -31,18 +39,31 @@
   import { SMAL, medietreff } from './medie.svelte';
   import type { Kontrollbrev } from './nysak';
   import {
+    alleKravene,
     kommandoen,
     konsekvenstekst,
+    kravnavn,
+    kravomtale,
+    medSaken,
     omfattet,
+    postfeil,
+    postnummer,
+    postverdi,
     sakensNavn,
+    sumFasteBeloep,
+    utenSaken,
+    utenValg,
+    idFor,
     versjonene,
+    kraveneI,
     type EoUtfylling,
     type Kandidat,
     type KoeISkjemaet,
+    type Postvalg,
     type SendEndringsordre,
     type Utstedelsesforsoek,
   } from './endringsordre';
-  import { ENDRINGSORDREN, SAKSLISTE, kravnavn } from './tekster';
+  import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
 
   let {
     sakId,
@@ -62,7 +83,7 @@
     /** KOE-sakene i prosjektet byggherren kan legge til, i rekkefølgen i sakslisten. */
     kandidater: readonly Kandidat[];
     /** Saken med journalen og versjonen, lest når byggherren legger den til. */
-    hentSak: (sakId: string) => Promise<KoeISkjemaet>;
+    hentSak: (sakId: string) => Promise<SakIProsjektet>;
     onsendt: (sakId: string) => void;
     onavbrutt: () => void;
     /** Tittelen, til panelet til venstre. */
@@ -81,6 +102,9 @@
     konsekvensbeskrivelse: '',
   });
   let sakene = $state<KoeISkjemaet[]>([]);
+  let valg = $state<Postvalg>({ poster: [], avslag: [] });
+  let aapenVederlag = $state<string | null>(null);
+  let aapenFrist = $state<string | null>(null);
   let henter = $state<string[]>([]);
   let hentefeil = $state<string | null>(null);
   let velgerAapen = $state(false);
@@ -103,6 +127,11 @@
   );
   $effect(() => onpanel?.({ tittel: u.tittel }));
 
+  /** Sporet trenger et svar: et krav uten valg, eller en post som ikke er fylt ut (punkt 69). */
+  const trengerSvar = (spor: 'vederlag' | 'frist') =>
+    utenValg(sakene, valg).some((k) => k.spor === spor) ||
+    valg.poster.some((p) => p.spor === spor && postfeil(p, sakene, postnummer(valg, p)) !== null);
+
   // Streken står ved det første punktet som trenger et svar, i skjemaet og i panelet (system.md).
   const venter = $derived(
     !u.tittel.trim()
@@ -111,8 +140,46 @@
         ? 'endringen'
         : u.harKonsekvenser === null || (u.harKonsekvenser && !u.sha && !u.kvalitet && !u.annet)
           ? 'konsekvensene'
-          : null
+          : trengerSvar('vederlag')
+            ? 'vederlaget'
+            : trengerSvar('frist')
+              ? 'fristen'
+              : null
   );
+
+  /** Linjene for sporet i panelet: hver post og hvert krav uten post eller med avslag. */
+  function panellinjer(spor: 'vederlag' | 'frist') {
+    const poster = valg.poster
+      .filter((p) => p.spor === spor)
+      .map((p) => {
+        const kravene = kraveneI(p, sakene);
+        return {
+          noekkel: `post:${p.id}`,
+          anker: id(`${spor}-endre-${p.id}`),
+          betegnelse: postnummer(valg, p),
+          beskrivelse:
+            kravene.length === 1
+              ? kravnavn(kravene[0], sakene)
+              : ENDRINGSORDREN.samlet(kravene.length),
+          verdi: postverdi(p, sakene)
+            .map(([v]) => v)
+            .join(', '),
+          trukket: false,
+        };
+      });
+    const resten = alleKravene(sakene)
+      .filter((k) => k.spor === spor && !valg.poster.some((p) => p.kravene.includes(k.noekkel)))
+      .map((k) => ({
+        noekkel: `krav:${k.noekkel}`,
+        anker: id(`${spor}-svar-${idFor(k.noekkel)}`),
+        betegnelse: '',
+        beskrivelse: kravnavn(k, sakene),
+        verdi: valg.avslag.includes(k.noekkel) ? ENDRINGSORDREN.avslaas : ENDRINGSORDREN.ingenPost,
+        trukket: false,
+      }));
+    return [...poster, ...resten];
+  }
+  const sum = $derived(sumFasteBeloep(valg));
 
   // Panelet viser punktene i brevet i brevets rekkefølge (U-23 i BF-06).
   const punktene = $derived([
@@ -127,7 +194,47 @@
       tittel: ENDRINGSORDREN.konsekvenser,
       status: konsekvenstekst(u),
     },
+    ...(sakene.length
+      ? [
+          {
+            id: id('vederlaget'),
+            tittel: ENDRINGSORDREN.vederlaget,
+            hjemmel: ['34'],
+            status: sum === null ? [] : [`${ENDRINGSORDREN.sumFasteBeloep} ${kroner(sum)}`],
+            poster: panellinjer('vederlag'),
+          },
+          {
+            id: id('fristen'),
+            tittel: ENDRINGSORDREN.fristen,
+            hjemmel: ['33'],
+            status: [],
+            poster: panellinjer('frist'),
+          },
+        ]
+      : []),
   ]);
+
+  /** Panelet åpner posten eller kravet i skjemaet (`onpost` i `Kravpunkter`). */
+  function aapneFraPanelet(noekkel: string, e: MouseEvent) {
+    e.preventDefault();
+    const [hva, ref] = [
+      noekkel.slice(0, noekkel.indexOf(':')),
+      noekkel.slice(noekkel.indexOf(':') + 1),
+    ];
+    const spor =
+      hva === 'post'
+        ? valg.poster.find((p) => p.id === ref)?.spor
+        : alleKravene(sakene).find((k) => k.noekkel === ref)?.spor;
+    if (spor === 'vederlag') aapenVederlag = noekkel;
+    if (spor === 'frist') aapenFrist = noekkel;
+    void tick().then(() =>
+      document
+        .getElementById(
+          id(`${spor}-${hva === 'post' ? `post-${ref}` : `krav-${idFor(ref)}`}-tittel`)
+        )
+        ?.focus()
+    );
+  }
 
   // Fokus står på velgeren når den åpnes, og på «Legg til sak» når den lukkes (uu-sjekk).
   async function velger(aapen: boolean) {
@@ -144,8 +251,16 @@
     hentefeil = null;
     henter = [...henter, k.sakId];
     try {
-      const sak = await hentSak(k.sakId);
+      const lest = await hentSak(k.sakId);
+      // Saken omtalt inne i en setning, som kjernen gjør det i avvisningene.
+      const kravene = kraveneIKoeSaken(lest.sakId, lest.journal, `sak ${sakensNavn(lest)}`);
+      if (!Array.isArray(kravene)) {
+        hentefeil = kravene.melding;
+        return;
+      }
+      const sak = { ...lest, kravene };
       sakene = [...sakene, sak];
+      valg = medSaken(valg, sak, () => crypto.randomUUID());
       delete feil.sakene;
     } catch (e) {
       console.error(e);
@@ -156,6 +271,8 @@
   }
 
   function fjern(sakIdSomFjernes: string) {
+    const sak = sakene.find((s) => s.sakId === sakIdSomFjernes);
+    if (sak) valg = utenSaken(valg, sak);
     sakene = sakene.filter((s) => s.sakId !== sakIdSomFjernes);
     delete feil.sakene;
   }
@@ -190,9 +307,20 @@
     else if (u.harKonsekvenser && !u.sha && !u.kvalitet && !u.annet)
       ny.hvilke = ENDRINGSORDREN.velgKonsekvens;
     if (henter.length) ny.sakene = ENDRINGSORDREN.ventPaaSakene;
+    // EO-U49 punkt 69: hvert krav inngår i en post eller avslås, og postene er fylt ut.
+    for (const spor of ['vederlag', 'frist'] as const) {
+      for (const p of valg.poster.filter((x) => x.spor === spor)) {
+        const f = postfeil(p, sakene, postnummer(valg, p));
+        if (f) ny[`${spor}-endre-${p.id}`] = f.tekst;
+      }
+      for (const k of utenValg(sakene, valg).filter((x) => x.spor === spor))
+        ny[`${spor}-svar-${idFor(k.noekkel)}`] = ENDRINGSORDREN.velgForKravet(
+          kravomtale(k, sakene)
+        );
+    }
     if (!Object.keys(ny).length) {
       const g = {
-        kommando: kommandoen($state.snapshot(u), $state.snapshot(sakene)),
+        kommando: kommandoen($state.snapshot(u), $state.snapshot(sakene), $state.snapshot(valg)),
         sakene: $state.snapshot(sakene),
       };
       const brev = await brevet(g);
@@ -236,23 +364,27 @@
         : Promise.resolve(false)
   );
 
-  // U-28 i BF-06: bare sakene som lukkes, står i den røde flaten (EO-U49 punkt 8 og 12).
-  const virkninger = $derived(
-    sakene.length
-      ? [
-          ENDRINGSORDREN.lukkes(sakene.map(sakensNavn)),
-          ...sakene.flatMap((s) => {
-            const krav = kandidater.find((k) => k.sakId === s.sakId)?.kravUtenSvar ?? [];
-            return krav.length ? [ENDRINGSORDREN.ubesvartKrav(sakensNavn(s), kravnavn(krav))] : [];
-          }),
-        ]
-      : [ENDRINGSORDREN.sendes]
-  );
+  // U-28 i BF-06: sakene som lukkes, og kravene byggherren avslår (EO-U49 punkt 8, 12, 69 og 70).
+  const virkninger = $derived.by(() => {
+    if (!sakene.length) return [ENDRINGSORDREN.sendes];
+    const avslag = alleKravene(sakene).filter((k) => valg.avslag.includes(k.noekkel));
+    return [
+      ENDRINGSORDREN.lukkes(sakene.map(sakensNavn)),
+      ...(avslag.length ? [ENDRINGSORDREN.avslaar(avslag.map((k) => kravomtale(k, sakene)))] : []),
+    ];
+  });
 
-  const FELTENE = ['sakene', 'tittel', 'beskrivelse', 'konsekvenser', 'hvilke', 'kjernen'];
-  const synligeFeil = $derived(
-    FELTENE.filter((f) => feil[f] && (f !== 'hvilke' || u.harKonsekvenser === true))
-  );
+  const FELTENE = ['sakene', 'tittel', 'beskrivelse', 'konsekvenser', 'hvilke'];
+  const synligeFeil = $derived([
+    ...FELTENE.filter((f) => feil[f] && (f !== 'hvilke' || u.harKonsekvenser === true)),
+    ...Object.keys(feil).filter((f) => f.startsWith('vederlag-') || f.startsWith('frist-')),
+    ...(feil.kjernen ? ['kjernen'] : []),
+  ]);
+  /** En feil i postene forsvinner når byggherren endrer dem; brevet prøver dem på nytt. */
+  function postene() {
+    for (const f of Object.keys(feil))
+      if (f.startsWith('vederlag-') || f.startsWith('frist-')) delete feil[f];
+  }
 </script>
 
 {#if kontroll}
@@ -454,6 +586,42 @@
             {/if}
           </Spoersmaal>
 
+          {#if sakene.length}
+            <Spoersmaal
+              id={id('vederlaget-tittel')}
+              tittel={ENDRINGSORDREN.vederlaget}
+              hjemmel={['34']}
+              anker={id('vederlaget')}
+              aktiv={venter === 'vederlaget'}
+            >
+              <p class="dempet">{ENDRINGSORDREN.beloepeneEksMva}</p>
+              <Endringsordreposter
+                spor="vederlag"
+                prefiks={id('vederlag')}
+                {sakene}
+                bind:valg
+                bind:aapen={aapenVederlag}
+                onendret={postene}
+              />
+            </Spoersmaal>
+            <Spoersmaal
+              id={id('fristen-tittel')}
+              tittel={ENDRINGSORDREN.fristen}
+              hjemmel={['33']}
+              anker={id('fristen')}
+              aktiv={venter === 'fristen'}
+            >
+              <Endringsordreposter
+                spor="frist"
+                prefiks={id('frist')}
+                {sakene}
+                bind:valg
+                bind:aapen={aapenFrist}
+                onendret={postene}
+              />
+            </Spoersmaal>
+          {/if}
+
           {#if feil.kjernen}<p class="feil" id={id('kjernen')}>{feil.kjernen}</p>{/if}
         </div>
         <Skjemafot>
@@ -474,6 +642,7 @@
           tittel={ENDRINGSORDREN.panel}
           punkter={punktene}
           venter={venter && venter !== 'sakene' ? id(venter) : null}
+          onpost={aapneFraPanelet}
         />
       </Panelramme>
     {/snippet}

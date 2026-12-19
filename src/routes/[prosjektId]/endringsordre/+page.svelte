@@ -29,12 +29,7 @@
       .filter(
         (s) => fanen(s) === 'koe' && s.forstaatt && !s.avsluttet_av_te && !s.inngaar_i_endringsordre
       )
-      .map((s) => ({
-        sakId: s.sak_id,
-        tittel: s.sakstittel,
-        sakskode: sakskodeI(s),
-        kravUtenSvar: (['vederlag', 'frist'] as const).filter((spor) => s[spor].kravet_staar),
-      }))
+      .map((s) => ({ sakId: s.sak_id, tittel: s.sakstittel, sakskode: sakskodeI(s) }))
   );
   const kjernesak = $derived(lagKjernesak({ sakId, prosjektId, part: 'BH' }));
 </script>

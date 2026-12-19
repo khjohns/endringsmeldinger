@@ -7,17 +7,27 @@
  */
 
 import {
+  betegnelsen,
+  dager,
   endringsordretittel,
+  enighetenOmDagene,
+  fristnoekkel,
+  innholdIFristen,
+  innholdIVederlaget,
   KJERNE,
+  kraveneISaken,
+  kravetsNoekkel,
+  kroner,
   lesJournal,
   sakensKode,
   sakstittelen,
+  utled,
   utstedelse,
 } from '#kjerne/innganger/endringsordre.ts';
 import type { LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import { hentKjernesak } from '#lib/api/kjerne.ts';
 import { brevFraRad, stemplet, type Brev, type Saksmerking } from './brevtekst';
-import type { Journalrad, Sakskode } from '#kjerne/typer.ts';
+import type { Avvisning, Journalrad, Oppgjoersform, Sakskode } from '#kjerne/typer.ts';
 import { somJournal } from './journal';
 
 /** Saken med journalen, den tildelte koden og versjonen som ble lest (EO-U25, LV-U47). */
@@ -80,8 +90,105 @@ export function endringsordreMotNySak(
   return brevFraRad(utfall.brev);
 }
 
-/** Sakens kode, som «KOE-17» (LV-U44). */
-export { sakensKode };
+/** Sakens kode, som «KOE-17» (LV-U44). Beløpet i kroner og dagene, som i brevet. */
+export { sakensKode, kroner, dager };
+
+/** En frist i fristkravet, med nøkkelen postene og enigheten kjenner den på (`fristnoekkel`). */
+export interface KravfristISkjemaet {
+  noekkel: string;
+  frist_id?: number;
+  nummer?: string;
+  navn: string;
+  /** Fristen slik kontrakten betegner den (U-1). */
+  betegnelse: string;
+  krevd: number;
+}
+
+/**
+ * Et krav eller en kravpost byggherren tar stilling til i skjemaet (EO-U49 punkt 69), lest av
+ * kjernen med `kraveneISaken`, med det totalentreprenøren krevde.
+ */
+export type KravISkjemaet = {
+  /** Nøkkelen kjernen kjenner kravet på i sakene (`kravetsNoekkel`). */
+  noekkel: string;
+  sakId: string;
+  gjelder: string;
+} & (
+  | {
+      spor: 'vederlag';
+      saerskilt?: 'produktivitet';
+      /** Kravpostens betegnelse og beskrivelse, eller `null` for produktivitetsposten. */
+      betegnelse: string | null;
+      beskrivelse: string | null;
+      oppgjoersform: Oppgjoersform;
+      justert: boolean;
+      /** Det krevde beløpet med fast sum, eller kostnadsoverslaget ved regningsarbeid. */
+      beloep: number | null;
+      overslag: number | null;
+    }
+  | {
+      spor: 'frist';
+      frister: KravfristISkjemaet[];
+      /** Dagene per frist partene er enige om, som en post kan gjengi (EO-U49 punkt 25, EO-U52). */
+      enighet: Readonly<Record<string, number>> | null;
+    }
+);
+
+/**
+ * Kravene i KOE-saken byggherren tar stilling til i skjemaet, eller avvisningen kjernen gir for
+ * saken (et krav om rigg og drift). En sak kjernen ikke forstår, har ingen krav her; utstedelsen
+ * avviser den når brevet lages.
+ */
+export function kraveneIKoeSaken(
+  sakId: string,
+  journal: Journalrad[],
+  omtalt: string
+): KravISkjemaet[] | Avvisning {
+  const u = utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler);
+  if (!u.forstaatt) return [];
+  const kravene = kraveneISaken(u, omtalt);
+  if (!Array.isArray(kravene)) return kravene;
+  const vederlaget = u.spor.vederlag.gjeldendeKrav
+    ? innholdIVederlaget(u.spor.vederlag.gjeldendeKrav)
+    : null;
+  const enighet = enighetenOmDagene(u);
+  return kravene.map((k): KravISkjemaet => {
+    const felles = { noekkel: kravetsNoekkel(k.gjelder, k.saerskilt), sakId, gjelder: k.gjelder };
+    if (k.spor === 'frist') {
+      const frister = u.spor.frist.gjeldendeKrav
+        ? innholdIFristen(u.spor.frist.gjeldendeKrav).frister
+        : [];
+      return {
+        ...felles,
+        spor: 'frist',
+        frister: frister.map((f) => ({
+          noekkel: fristnoekkel(f),
+          ...(f.frist_id !== undefined ? { frist_id: f.frist_id } : {}),
+          ...(f.nummer ? { nummer: f.nummer } : {}),
+          navn: f.navn,
+          betegnelse: betegnelsen(f),
+          krevd: f.dager,
+        })),
+        enighet: enighet ? Object.fromEntries(enighet.dager) : null,
+      };
+    }
+    const kravpost = k.saerskilt
+      ? undefined
+      : vederlaget?.kravposter.find((p) => p.id === k.gjelder);
+    const post = k.saerskilt ? vederlaget?.saerskilt.produktivitet : kravpost;
+    return {
+      ...felles,
+      spor: 'vederlag',
+      ...(k.saerskilt ? { saerskilt: k.saerskilt } : {}),
+      betegnelse: kravpost?.betegnelse ?? null,
+      beskrivelse: kravpost?.beskrivelse ?? null,
+      oppgjoersform: post?.oppgjoersform ?? 'tilbud',
+      justert: kravpost?.justert === true,
+      beloep: post?.beloep ?? null,
+      overslag: post?.kostnadsoverslag ?? null,
+    };
+  });
+}
 
 /** Tittelen og nummeret på brev 1 i EO-saken før sendingen (LV-U46). */
 export const endringsordrensHode = (merking: Saksmerking) => ({
