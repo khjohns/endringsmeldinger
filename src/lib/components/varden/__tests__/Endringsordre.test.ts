@@ -8,7 +8,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import Endringsordre from '#lib/components/varden/Endringsordre.svelte';
-import type { SendEndringsordre } from '#lib/components/varden/endringsordre.ts';
+import {
+  postfeil,
+  postkommandoene,
+  type KoeISkjemaet,
+  type SendEndringsordre,
+} from '#lib/components/varden/endringsordre.ts';
 import type { Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import type { SakIProsjektet } from '#lib/kjernesak/endringsordre.ts';
 import { utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
@@ -292,5 +297,70 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
         /Endringsordren innebærer ikke at byggherren mener forholdet er en endring\./
       )
     ).toBeTruthy();
+  });
+});
+
+describe('postene i kommandoen fra skjemaet for endringsordren (#3000)', () => {
+  const fristsak = (frist: Record<string, unknown>): KoeISkjemaet => ({
+    sakId: 'koe-a',
+    tittel: 'Endret fundamentering',
+    sakskode: KOE_18,
+    versjon: 3,
+    journal: [],
+    kravene: [
+      {
+        noekkel: 'fristkravet',
+        sakId: 'koe-a',
+        gjelder: 'fristkravet',
+        spor: 'frist',
+        frister: [
+          {
+            noekkel: 'f',
+            betegnelse: 'F4 Ferdigstillelse',
+            krevd: 10,
+            navn: 'Ferdigstillelse',
+            ...frist,
+          },
+        ],
+        enighet: null,
+      },
+    ],
+  });
+
+  // Kilde: `POSTFRIST_I_KOMMANDOEN` i kjernen: en registrert frist har bare ID-en og dagene, og
+  // kjernen fyller inn nummeret og navnet fra fristtabellen (EO-U49 punkt 21, KA-U79).
+  it('EO-U49 punkt 21: en registrert frist står med ID-en og dagene, og en frist som ikke er registrert, med nummeret og navnet', () => {
+    const post = { id: 'p', spor: 'frist' as const, kravene: ['fristkravet'], dager: { f: '8' } };
+    const registrert = postkommandoene({ poster: [post], avslag: [] }, [
+      fristsak({ frist_id: 4, nummer: 'F4' }),
+    ]);
+    expect(registrert.poster[0]).toEqual({
+      spor: 'frist',
+      gjelder: ['fristkravet'],
+      frister: [{ frist_id: 4, dager: 8 }],
+    });
+    const angitt = postkommandoene({ poster: [post], avslag: [] }, [fristsak({ nummer: '7' })]);
+    expect(angitt.poster[0]).toMatchObject({
+      frister: [{ nummer: '7', navn: 'Ferdigstillelse', dager: 8 }],
+    });
+  });
+
+  // Kilde: `VEDERLAG_I_POSTEN.overslag` i kjernen godtar bare et overslag over 0 kr (punkt 24).
+  it('punkt 24: et overslag på 0 kr står i det som mangler i posten, og et tomt overslag gjør det ikke', () => {
+    const post = (overslag: string) => ({
+      id: 'p',
+      spor: 'vederlag' as const,
+      kravene: [],
+      form: 'regningsarbeid' as const,
+      justert: null,
+      beloep: '',
+      overslag,
+    });
+    expect(postfeil(post('0'), [], 'V1')).toEqual({
+      felt: 'overslag',
+      tekst: 'Overslaget i V1 må være over 0 kr. La feltet stå tomt uten overslag.',
+    });
+    expect(postfeil(post(''), [], 'V1')).toBeNull();
+    expect(postfeil(post('120 000'), [], 'V1')).toBeNull();
   });
 });

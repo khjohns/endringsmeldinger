@@ -46,7 +46,9 @@ describe('saken med merkingen (review av #2202)', () => {
     vi.mocked(apiFetch)
       .mockResolvedValueOnce({ ...SAKEN, sakskode, brevhode, kontraktsforkortelse: 'K201' })
       .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce({ ...sakskode, brevhode, kontraktsforkortelse: 'K201' });
+      .mockResolvedValueOnce({ ...sakskode, brevhode, kontraktsforkortelse: 'K201' })
+      // Fristtabellen til den nye saken (#3000).
+      .mockResolvedValueOnce(null);
     expect((await hentKjernesakMedMerking('s-1', 'p-1')).merking?.brevhode).toEqual(brevhode);
     expect((await hentSaksmerkingForNySak('p-1')).brevhode).toEqual(brevhode);
   });

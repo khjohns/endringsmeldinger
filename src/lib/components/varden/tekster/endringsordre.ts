@@ -119,6 +119,8 @@ export const ENDRINGSORDREN = haerdet({
     `Beløpet i ${nr} kan ikke leses. Skriv et beløp i hele kroner.`,
   overslagetKanIkkeLeses: (nr: string) =>
     `Overslaget i ${nr} kan ikke leses. Skriv et beløp i hele kroner.`,
+  overslagetOver0: (nr: string) =>
+    `Overslaget i ${nr} må være over 0 kr. La feltet stå tomt uten overslag.`,
   skrivDagene: (nr: string) => `Skriv dagene i ${nr} som et helt tall.`,
   velgForKravet: (krav: string) => `Velg en post for ${krav}, eller avslå det.`,
   // Panelet til høyre, med punktene i brevet (skissen versjon 12).

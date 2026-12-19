@@ -198,12 +198,13 @@ export function postfeil(
           ? ENDRINGSORDREN.beloepetKanIkkeLeses(nummer)
           : ENDRINGSORDREN.skrivBeloepet(nummer),
       };
-    if (
-      post.form === 'regningsarbeid' &&
-      post.overslag.trim() &&
-      beloepet(post.overslag) === undefined
-    )
-      return { felt: 'overslag', tekst: ENDRINGSORDREN.overslagetKanIkkeLeses(nummer) };
+    if (post.form === 'regningsarbeid' && post.overslag.trim()) {
+      const overslag = beloepet(post.overslag);
+      if (overslag === undefined)
+        return { felt: 'overslag', tekst: ENDRINGSORDREN.overslagetKanIkkeLeses(nummer) };
+      // Kjernen godtar bare et overslag over 0 kr (`VEDERLAG_I_POSTEN`).
+      if (overslag <= 0) return { felt: 'overslag', tekst: ENDRINGSORDREN.overslagetOver0(nummer) };
+    }
     return null;
   }
   const mangler = fristeneI(post, sakene).find(
@@ -276,12 +277,14 @@ export function postkommandoene(
       return {
         spor: 'frist',
         gjelder,
-        frister: fristeneI(p, sakene).map((f) => ({
-          ...(f.frist_id !== undefined ? { frist_id: f.frist_id } : {}),
-          ...(f.nummer ? { nummer: f.nummer } : {}),
-          navn: f.navn,
-          dager: dagene(p.dager[f.noekkel] ?? '') ?? 0,
-        })),
+        // En registrert frist har bare ID-en, og kjernen fyller inn nummeret og navnet
+        // (`POSTFRIST_I_KOMMANDOEN`).
+        frister: fristeneI(p, sakene).map((f) => {
+          const d = dagene(p.dager[f.noekkel] ?? '') ?? 0;
+          return f.frist_id !== undefined
+            ? { frist_id: f.frist_id, dager: d }
+            : { ...(f.nummer ? { nummer: f.nummer } : {}), navn: f.navn, dager: d };
+        }),
       };
     const foerste = kravene[0];
     const saerskilt = foerste?.spor === 'vederlag' ? foerste.saerskilt : undefined;

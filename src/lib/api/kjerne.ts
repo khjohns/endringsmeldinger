@@ -176,11 +176,15 @@ const kontraktsfristerI = (prosjektId: string): Promise<Fristtabellsvar | null> 
     headers: prosjekthode(prosjektId),
   }).catch(() => null);
 
-/** Merkingen for en ny sak: det neste nummeret for koden, KOE for TE og EO for BH (LV-U46). */
+/**
+ * Merkingen for en ny sak: det neste nummeret for koden, KOE for TE og EO for BH (LV-U46), med
+ * fristtabellen, så forhåndsvisningen kjenner fristene en post om fristen viser til (EO-U49
+ * punkt 21).
+ */
 export const hentSaksmerkingForNySak = (prosjektId: string) =>
-  apiFetch<Sakskodesvar>('/api/kjerne/sakskode', { headers: prosjekthode(prosjektId) }).then(
-    somMerking
-  );
+  apiFetch<Sakskodesvar>('/api/kjerne/sakskode', { headers: prosjekthode(prosjektId) })
+    .then(somMerking)
+    .then((merking) => medFristtabell(merking, prosjektId));
 
 export const registrerLestBrev = (sakId: string, brevId: string, prosjektId: string) =>
   apiFetch<{ success: true }>(`${sti(sakId)}/brev/${encodeURIComponent(brevId)}/lest`, {
