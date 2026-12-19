@@ -343,6 +343,7 @@
 
 <Svarskjema
   {kjernesak}
+  {onforholdet}
   {u}
   {spor}
   {tittel}

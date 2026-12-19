@@ -741,7 +741,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ['Særskilt vederlagsjustering', kr('40 000'), kr('10 000'), kr('30 000')],
         ['Sum', kr('190 000'), kr('110 000'), kr('130 000')]
       ),
-      `5. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av uforutsette forhold ved grunnen i brev K201-KOE-017-01 av 2. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.`,
+      `5. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.`,
     ]);
     // OV-U32: standpunktene i samme lag står under én etikett, også i linjen.
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(

@@ -1,20 +1,22 @@
 <!--
-  Spørsmålet om byggherren alt har svart utenfor løsningen, i svaret på vederlag eller frist mens
-  påberopelsen av forholdet ikke er besvart (OV-U45, U-9 og D-10 i BF-08, prototypen
-  `forholdssvar.html`, `#henvisning`). «Nei» gir forbeholdet, og «Ja» gir henvisningen til
-  dokumentet: korrespondanse fra byggherren i saken, eller typen, datoen og en kort beskrivelse.
-  Ingenting er forhåndsvalgt.
+  Informasjonsflaten i svaret på vederlag eller frist mens påberopelsen av forholdet ikke er
+  besvart (GR-U43, GR-U44, U-9 og D-10 i BF-08). Flaten sier at brevet får forbeholdet, og har
+  ingen obligatoriske valg. «Vis til et tidligere svar» åpner henvisningen til et svar byggherren
+  har gitt utenfor løsningen: korrespondanse fra byggherren i saken, eller typen, datoen og en kort
+  beskrivelse. «Gå til forholdet» åpner forholdet, der svaret kan registreres (U-14).
 -->
 <script lang="ts">
   import { DOKUMENTTYPER } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Datofelt from './Datofelt.svelte';
+  import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
   import Linjefelt from './Linjefelt.svelte';
+  import Melding from './Melding.svelte';
   import Valg from './Valg.svelte';
   import { brevene, type Brevet } from './lesing';
-  import { feltene, type SvaretUtenfor } from './svaretutenfor';
-  import { LEGG_TIL, SVARET_UTENFOR } from './tekster';
+  import { feltene, tomtSvar, type SvaretUtenfor } from './svaretutenfor';
+  import { LEGG_TIL, SVARET_UTENFOR, VEDERLAGET } from './tekster';
 
   let {
     u,
@@ -23,6 +25,7 @@
     svaret = $bindable(),
     feil,
     idag,
+    onforholdet,
   }: {
     u: Utledning;
     /** Starten på ID-ene, den samme som skjemaet gir manglene (`manglerI`). */
@@ -33,6 +36,8 @@
     feil: (id: string) => string | null;
     /** Den seneste datoen som kan velges, som `YYYY-MM-DD`. */
     idag: string;
+    /** Åpner forholdet uten å forkaste utkastet (U-9 og U-14 i BF-08). */
+    onforholdet?: () => void;
   } = $props();
 
   const id = $derived(feltene(uid));
@@ -44,10 +49,6 @@
   );
   const eldre = $derived(alle.find((b) => b.id === eldreKrav?.dokument));
   const ikkeLagtTil = $derived(!dokumenter.length || svaret.dokument === '');
-  const svarvalg = $derived([
-    { verdi: true, tekst: SVARET_UTENFOR.ja(gjeldende) },
-    { verdi: false, tekst: SVARET_UTENFOR.nei(gjeldende) },
-  ]);
   const dokumentvalg = $derived([
     ...dokumenter.map((b) => ({
       verdi: b.id,
@@ -56,23 +57,40 @@
     })),
     { verdi: '', tekst: SVARET_UTENFOR.ikkeLagtTil },
   ]);
+  // «Fjern henvisningen» tar henvisningen ut av brevet og tømmer feltene (oppdragsgiver 19.12).
+  function fjern() {
+    Object.assign(svaret, tomtSvar(svaret.paaberopelse));
+  }
   const typevalg = DOKUMENTTYPER.map((t) => ({ verdi: t, tekst: SVARET_UTENFOR.typene[t] }));
 </script>
 
-<section class="svaret-utenfor" aria-labelledby={`${uid}-ikke-besvart`}>
-  <p class="ikke-besvart" id={`${uid}-ikke-besvart`}>
-    {gjeldende ? SVARET_UTENFOR.ikkeBesvart(gjeldende) : SVARET_UTENFOR.ikkeBesvartUten}
-  </p>
-  <Knapperad
-    navn={id.svart}
-    spoersmaal={gjeldende ? SVARET_UTENFOR.spoersmaal(gjeldende) : SVARET_UTENFOR.spoersmaalUten}
-    hjelp={gjeldende && eldre ? SVARET_UTENFOR.hjelpEldre(gjeldende, eldre) : SVARET_UTENFOR.hjelp}
-    valg={svarvalg}
-    bind:verdi={svaret.svart}
-    feil={feil(id.svart)}
-  />
-  {#if svaret.svart}
-    <div class="dokumentet">
+<section class="svaret-utenfor" aria-labelledby={`${uid}-ikke-registrert`}>
+  <Melding art="info" levende={false}>
+    <p class="tittel" id={`${uid}-ikke-registrert`}>{SVARET_UTENFOR.ikkeRegistrert}</p>
+    <p>{SVARET_UTENFOR.forbeholdet}</p>
+    <p class="lenkene">
+      <!-- Én knapp som bytter navn, så fokuset blir stående (WCAG 2.4.3). -->
+      <Knapp
+        variant="lenke"
+        kompakt
+        iFlukt
+        aria-expanded={svaret.aapen}
+        aria-controls={svaret.aapen ? id.henvisningen : undefined}
+        onclick={() => (svaret.aapen ? fjern() : (svaret.aapen = true))}
+        >{svaret.aapen ? SVARET_UTENFOR.fjern : SVARET_UTENFOR.visTil}</Knapp
+      >
+      {#if onforholdet}
+        <Knapp variant="lenke" kompakt iFlukt onclick={onforholdet}>{VEDERLAGET.tilForholdet}</Knapp
+        >
+      {/if}
+    </p>
+  </Melding>
+  {#if svaret.aapen}
+    <div class="henvisningen" id={id.henvisningen}>
+      <p>{gjeldende ? SVARET_UTENFOR.henvisningen(gjeldende) : SVARET_UTENFOR.henvisningenUten}</p>
+      {#if gjeldende && eldre}
+        <p class="dempet">{SVARET_UTENFOR.hjelpEldre(gjeldende, eldre)}</p>
+      {/if}
       {#if dokumenter.length}
         <Valg
           navn={id.dokument}
@@ -118,15 +136,27 @@
     border-bottom: var(--rule);
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-3);
+    gap: var(--spacing-5);
   }
-  /* Grunnen til spørsmålet, dempet under spørsmålet i vekt (system.md, «To vekter på et valg»). */
-  .ikke-besvart {
-    color: var(--ink-2);
+  .svaret-utenfor p {
+    margin: 0;
   }
-  .dokumentet {
+  .tittel {
+    font-weight: 600;
+  }
+  .svaret-utenfor .lenkene {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-5);
+    row-gap: var(--spacing-2);
+    margin-top: var(--spacing-2);
+  }
+  .henvisningen {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-3);
+  }
+  .dempet {
+    color: var(--ink-2);
   }
 </style>

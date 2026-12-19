@@ -19,6 +19,7 @@
     sendes = true,
     onsubmit,
     gjelder,
+    handling,
     children,
   }: {
     id: string;
@@ -32,6 +33,8 @@
     onsubmit?: () => void;
     /** Linja under tittelen, som fortsetter den: «i brev 3 av 1. oktober 2026». */
     gjelder?: Snippet;
+    /** En dempet lenkeknapp høyrestilt ved tittelen (#3141). */
+    handling?: Snippet;
     children: Snippet;
   } = $props();
   const mottaker = $derived(PARTEN[avsender === 'TE' ? 'BH' : 'TE']);
@@ -57,6 +60,7 @@
     {/if}
     <svelte:element this={`h${nivaa}`} class="tittel" {id} tabindex="-1">{tittel}</svelte:element>
     {#if gjelder}<p class="gjelder">{@render gjelder()}</p>{/if}
+    {#if handling}<p class="handling">{@render handling()}</p>{/if}
   </header>
   {@render children()}
 </form>
@@ -86,6 +90,28 @@
   @media (min-width: 1181px) {
     .tittel {
       font-size: 27px;
+    }
+  }
+  /* Handlingen står til høyre for tittelen, og på smal skjerm under linjene i hodet. */
+  .utkasthode:has(.handling) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row dense;
+    column-gap: var(--spacing-3);
+    align-items: baseline;
+  }
+  .utkasthode:has(.handling) > :not(.tittel, .handling) {
+    grid-column: 1 / -1;
+  }
+  /* Tettpakkingen legger handlingen i den ledige cellen ved tittelen. */
+  .handling {
+    grid-column: 2;
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .handling {
+      grid-column: 1 / -1;
+      margin-top: var(--spacing-2);
     }
   }
   .tittel:focus-visible {

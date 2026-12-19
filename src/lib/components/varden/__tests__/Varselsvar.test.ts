@@ -5,7 +5,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
@@ -30,7 +30,6 @@ import { TIDSLINJE, TRAADEN } from '#lib/components/varden/tekster/index.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
-import { svarNeiUtenfor } from './vardenOppsett';
 
 const medVarsel = (hjemmel: '34.3.3' | '34.4') =>
   skrevet(medGrunnlag, 'TE', {
@@ -75,7 +74,7 @@ const kjernesakFor = (journal: Journalrad[]) =>
     }),
   });
 
-async function svarskjemaet(journal: Journalrad[]) {
+async function svarskjemaet(journal: Journalrad[], onforholdet?: () => void) {
   const kjernesak = kjernesakFor(journal);
   await kjernesak.last();
   const u = kjernesak.utledning!;
@@ -86,13 +85,13 @@ async function svarskjemaet(journal: Journalrad[]) {
     varselet: varseletSvaretPaa(u, varselI(journal))!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
+    ...(onforholdet ? { onforholdet } : {}),
   });
   return sendt;
 }
 
 const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
 const seBrevet = async () => {
-  await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
 const svaret = (k: TilBrevkontrollen) =>
@@ -162,6 +161,16 @@ it('VS-U110: et nytt svar med «Kom i tide» sendes når innsigelsen etter punkt
   expect(svaret(sendt[0]!)).toMatchObject({
     type: 'revisjon',
     svar: { vurderinger: { hovedkrav_varslet_i_tide: false, varslet_i_tide: true } },
+  });
+});
+
+describe('informasjonsflaten i svaret på varselet mens forholdet er ubesvart (GR-U44, U-9 i BF-08)', () => {
+  it('«Gå til forholdet» i flaten åpner forholdet (Gemini-reviewet)', async () => {
+    const tilForholdet = vi.fn();
+    await svarskjemaet(medVarsel('34.3.3'), tilForholdet);
+    expect(screen.getByText('Det er ikke registrert svar på påberopelsen.')).toBeVisible();
+    await fireEvent.click(screen.getByRole('button', { name: 'Gå til forholdet' }));
+    expect(tilForholdet).toHaveBeenCalledOnce();
   });
 });
 

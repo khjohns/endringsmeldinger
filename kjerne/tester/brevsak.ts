@@ -25,7 +25,7 @@ import {
   utledJournal,
   vurder,
 } from '../kommandoer/skriving.ts';
-import { P1, medKravpostIder, medSvaretUtenforLoesningen, mellomlager } from './klient.ts';
+import { P1, medKravpostIder, mellomlager } from './klient.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Opplysning, Part, Sakskode } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -145,7 +145,7 @@ export function sak(
     return structuredClone({ ...kommando, innhold: { ...innhold, kravposter } });
   };
   const prov = (part: Part, kommando: Data, kjerne = KJERNE): Utfall => {
-    const k = medSvaretUtenforLoesningen(medIder(kommando), utledJournal(journal, kjerne));
+    const k = medIder(kommando);
     try {
       const vedlegg = mellomlager(k);
       const vist = forhaandsvis(structuredClone(k), kontekst(part), journal, kjerne, vedlegg);
@@ -169,7 +169,7 @@ export function sak(
   const visRad = (part: Part, kommando: Data, kjerne = KJERNE): Journalrad | null => {
     try {
       const vist = forhaandsvis(
-        medSvaretUtenforLoesningen(medIder(kommando), utledJournal(journal, kjerne)),
+        medIder(kommando),
         kontekst(part),
         journal,
         kjerne,
@@ -392,9 +392,9 @@ export const METODE_JA =
 /** LV-U34 og LV-U41: innledningen i svaret på vederlagskravet i brev 2. */
 export const INNLEDNING_VEDERLAG =
   'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.';
-/** GR-U34 og GR-U33: forbeholdet i punktet «Forbehold» når forholdet i brev 1 ikke er besvart. */
+/** GR-U34 og GR-U43: forbeholdet i punktet «Forbehold» når forholdet i brev 1 ikke er besvart. */
 export const FORBEHOLDET =
-  'Byggherren har ennå ikke svart på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.';
+  'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.';
 /** LV-U80: overskriften på svaret på hvert krav, når brevet svarer på flere krav. */
 export const DELEN = {
   forhold: 'Svar på forholdet',
