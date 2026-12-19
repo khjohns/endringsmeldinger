@@ -179,8 +179,10 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.queryByRole('textbox')).toBeNull();
     // Forbeholdet står også før brevet kan lages, så teksten ikke blir borte, med ordet brevet
-    // bruker (#2359).
-    expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
+    // bruker (#2359). Tomt er det foldet sammen (#3142).
+    expect(
+      screen.getByRole('textbox', { name: 'Forbehold, Valgfri', hidden: true })
+    ).toBeInTheDocument();
     // VS-U108: «i tide» uten påberopelse før står ikke i brevet, så punktet har ikke noe felt,
     // heller ikke før brevet kan lages (#2736).
     await radio('Nei');
@@ -190,7 +192,9 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(overskrift).toHaveTextContent(/^Svar på forholdet$/);
     expect(varselpunktet.queryByRole('textbox')).toBeNull();
     expect(forholdspunktet.getByRole('textbox', { name: /Forholdet/ })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('textbox', { name: 'Forbehold, Valgfri', hidden: true })
+    ).toBeInTheDocument();
     // Hjemmelen står til høyre på linja med overskriften, som tekst og ikke som merke («Høyst tre
     // nivåer» i `system.md`, oppdragsgiver 16.11).
     expect(forholdet.parentElement).toHaveTextContent(/pkt\. 32\.3$/);
@@ -389,6 +393,28 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(screen.queryByText(/Legg svaret til i saken som korrespondanse/)).toBeNull();
     await fireEvent.click(lenken);
     expect(onleggtil).toHaveBeenCalledOnce();
+  });
+  it('et tomt forbehold er foldet sammen, åpnes fra panelet og beholder teksten når det lukkes (#3142)', async () => {
+    await svarskjemaet(medGrunnlag);
+    const hodet = screen.getByRole('button', { name: /^Forbehold/ });
+    expect(hodet).toHaveAttribute('aria-expanded', 'false');
+    expect(hodet).toHaveAccessibleDescription('Ikke skrevet');
+    expect(screen.queryByRole('textbox', { name: 'Forbehold, Valgfri' })).toBeNull();
+
+    const panelet = within(
+      screen.getByRole('heading', { name: 'Punktene i brevet' }).closest('section')!
+    );
+    await fireEvent.click(panelet.getByRole('link', { name: 'Forbehold' }));
+    const feltet = screen.getByRole('textbox', { name: 'Forbehold, Valgfri' });
+    await fireEvent.input(feltet, { target: { value: 'Med forbehold om grunnforholdene.' } });
+
+    await fireEvent.click(hodet);
+    expect(hodet).toHaveAttribute('aria-expanded', 'false');
+    expect(hodet).toHaveAccessibleDescription('Skrevet');
+    await fireEvent.click(hodet);
+    expect(screen.getByRole('textbox', { name: 'Forbehold, Valgfri' })).toHaveValue(
+      'Med forbehold om grunnforholdene.'
+    );
   });
 });
 
