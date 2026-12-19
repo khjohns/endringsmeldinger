@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rapporten for prosjektet – skisse for #3100</title>
+<!--
+  Skisse for #3100, versjon 1 (19.12): rapportsiden for prosjektet, med summene fordelt på
+  forholdet øverst, forklaringen under og sakene per spor nederst. Punktene i data-spor står i
+  bestillingen i BF-53. Navigasjonen følger alternativ A i S-1, nøkkeltallene A i S-2,
+  endringsordrene B i S-3 «Uten registrert svar» A i S-4 og saken som ikke forstås A i S-5; alle venter på svar. Tokenene er de lyse
+  fra src/lib/termino.css. Teksten er prototypetekst, og sakene, beløpene og datoene er
+  eksempeldata. Tilstandene: #saksliste, #rapport, #saken og #tomt. Ingenting sendes.
+-->
+<style>
+:root {
+  --font-sans: 'Geist', 'Inter', -apple-system, 'Segoe UI', sans-serif;
+  --r-kort: 6px; --r-knapp: 6px; --r-merke: 2px;
+  --brand: #174d44; --brand-hover: #1d6054; --brand-bg: #eff6f2;
+  --canvas: #e9efec; --surface: #fff; --surface-warm: #f8faf9; --surface-inset: #f2f6f4;
+  --ink: #162925; --ink-2: #314840; --ink-3: #496057; --ink-4: #54665f;
+  --rule-color: #d8e1dc; --rule-subtle-color: #e5ebe8; --rule-strong-color: #b6c8c0;
+  --rule: 1px solid var(--rule-color); --rule-subtle: 1px solid var(--rule-subtle-color);
+  --rule-strong: 1px solid var(--rule-strong-color);
+  --knappekant-sekundaer: #537b75; --symbol: #162925;
+  --control-focus: #2656b8;
+  --spacing-1: 4px; --spacing-2: 8px; --spacing-3: 12px; --spacing-4: 16px; --spacing-5: 20px;
+  --spacing-6: 24px; --spacing-8: 32px; --spacing-10: 40px; --spacing-12: 48px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); color: var(--ink); background: var(--surface); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--control-focus); outline-offset: 2px; }
+.skjult { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Prøven */
+.prove { display: flex; gap: var(--spacing-4); align-items: center; flex-wrap: wrap; padding: var(--spacing-2) var(--spacing-4); background: var(--surface-inset); border-bottom: var(--rule); font-size: 12px; color: var(--ink-2); }
+.prove ul { display: flex; gap: var(--spacing-3); list-style: none; flex-wrap: wrap; }
+.prove label { margin-left: auto; display: flex; gap: var(--spacing-1); align-items: center; }
+body.vis-spor [data-spor] { outline: 1px dashed var(--control-focus); outline-offset: 2px; position: relative; }
+body.vis-spor [data-spor]::after { content: attr(data-spor); position: absolute; top: -10px; right: 4px; font: 500 11px/1.4 ui-monospace, monospace; background: var(--control-focus); color: #fff; padding: 0 5px; border-radius: 4px; z-index: 2; }
+
+/* Tilstandene */
+.tilstand { display: none; }
+.tilstand:target, body:not(:has(.tilstand:target)) #rapport { display: block; }
+
+/* Topplinja */
+.topp { height: 60px; border-bottom: var(--rule); display: flex; align-items: center; gap: var(--spacing-4); padding: 0 var(--spacing-6); }
+.merke { display: flex; align-items: center; gap: var(--spacing-2); font-weight: 600; font-size: 16px; text-decoration: none; }
+.merke i { width: 22px; height: 22px; border-radius: 4px; background: var(--symbol); display: inline-block; }
+.topp .skille { width: 1px; height: 24px; background: var(--rule-color); }
+.topp .prosjekt { color: var(--ink-2); }
+.topp .bruker { margin-left: auto; display: flex; align-items: center; gap: var(--spacing-2); color: var(--ink-2); }
+.topp .bruker b { width: 28px; height: 28px; border-radius: 50%; background: var(--brand-bg); color: var(--brand); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+
+.arbeid { max-width: 1240px; margin: 0 auto; padding: 0 var(--spacing-6) var(--spacing-12); }
+.tilbake { display: inline-flex; align-items: center; gap: var(--spacing-1); height: 48px; color: var(--ink-2); text-decoration: none; font-weight: 500; }
+.tilbake:hover { color: var(--ink); text-decoration: underline; }
+
+/* Hodet */
+.hode { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--spacing-4); flex-wrap: wrap; padding-bottom: var(--spacing-6); border-bottom: var(--rule); }
+h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.hode .meta { color: var(--ink-3); font-size: 13px; margin-top: var(--spacing-1); }
+.knapp { display: inline-flex; align-items: center; gap: var(--spacing-2); min-height: 40px; padding: 0 var(--spacing-4); border-radius: var(--r-knapp); font: inherit; font-weight: 500; cursor: pointer; text-decoration: none; }
+.knapp.sekundaer { background: var(--surface); color: var(--brand); border: 1px solid var(--knappekant-sekundaer); }
+.knapp.sekundaer:hover { background: var(--brand-bg); }
+.knapp svg { width: 16px; height: 16px; }
+
+h2 { font-size: 16px; font-weight: 600; margin: var(--spacing-8) 0 var(--spacing-3); }
+h2 small { font-weight: 400; color: var(--ink-3); font-size: 13px; margin-left: var(--spacing-2); }
+
+/* Tabellene */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: var(--spacing-2) var(--spacing-3); }
+thead th { font-size: 12px; font-weight: 600; color: var(--ink-3); background: var(--surface-warm); border-bottom: var(--rule); }
+thead tr.gruppe th { background: var(--surface); border-bottom: none; padding-bottom: 0; font-weight: 500; }
+thead tr.gruppe th span { display: block; border-bottom: 2px solid var(--rule-strong-color); padding-bottom: var(--spacing-1); }
+thead tr.gruppe th.teller span { border-bottom-color: var(--brand); color: var(--brand); }
+.tall { text-align: right; white-space: nowrap; }
+td.tall small { display: block; color: var(--ink-3); font-size: 12px; }
+
+/* Summene */
+.summer tbody th { font-weight: 500; }
+.summer tbody tr { border-bottom: var(--rule-subtle); }
+.summer tbody tr.hele { border-bottom: var(--rule-strong); }
+.summer tbody tr.hele th, .summer tbody tr.hele td { padding-top: var(--spacing-3); padding-bottom: var(--spacing-3); }
+.summer tbody tr.hele th { font-weight: 600; }
+.summer tbody tr.hele td { font-size: 18px; font-weight: 600; }
+.summer tbody tr.hele td small { font-size: 12px; font-weight: 400; }
+.summer tbody tr.utenfor th { color: var(--ink-2); font-weight: 400; }
+.ingen { color: var(--ink-4); }
+
+/* Forklaringen */
+.forklaring { margin-top: var(--spacing-6); padding: var(--spacing-5) var(--spacing-6); background: var(--surface-inset); border-radius: var(--r-kort); }
+.forklaring h3 { font-size: 14px; font-weight: 600; margin-bottom: var(--spacing-3); }
+.forklaring dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--spacing-4) var(--spacing-8); }
+.forklaring dt { font-weight: 600; font-size: 13px; }
+.forklaring dd { color: var(--ink-2); font-size: 13px; text-wrap: pretty; }
+.forklaring .sist { margin-top: var(--spacing-4); padding-top: var(--spacing-3); border-top: var(--rule); font-size: 13px; color: var(--ink-2); }
+
+/* Sakene */
+.saker tbody.sak { border-bottom: var(--rule); }
+.saker tbody.sak:last-child { border-bottom: none; }
+.saker tbody th[scope="rowgroup"] { width: 260px; font-weight: 400; }
+.saker .kode { font-weight: 600; }
+.saker .kode a { text-decoration: underline; text-underline-offset: 2px; }
+.saker .tittel { display: block; color: var(--ink); }
+.saker .forhold { display: block; color: var(--ink-3); font-size: 12px; margin-top: var(--spacing-1); }
+.saker td.spor { color: var(--ink-2); white-space: nowrap; }
+.saker td small { display: block; color: var(--ink-3); font-size: 12px; }
+.saker tr.dempet td.tall > span:first-child { color: var(--ink-4); }
+.saker .ubesvart { white-space: nowrap; }
+.saker .ubesvart b { font-weight: 600; }
+.merket { display: inline-block; margin-top: var(--spacing-1); padding: 0 var(--spacing-1); border: var(--rule-strong); border-radius: var(--r-merke); font-size: 11px; font-weight: 500; color: var(--ink-2); white-space: nowrap; }
+td.tall .merket { display: block; width: fit-content; margin-left: auto; }
+.gruppehode th { font-size: 12px; font-weight: 600; color: var(--ink-3); padding-top: var(--spacing-6); border-bottom: var(--rule); }
+.uleselig td { color: var(--ink-2); }
+.tom { padding: var(--spacing-6); border: var(--rule); border-radius: var(--r-kort); color: var(--ink-2); }
+
+/* Sakslisten (utsnitt) */
+.listehode { display: flex; align-items: baseline; gap: var(--spacing-4); padding: var(--spacing-6) 0 var(--spacing-4); }
+.listehode a { color: var(--brand); font-weight: 500; }
+.noekkeltall { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-4); }
+.noekkeltall section { border: var(--rule); border-radius: var(--r-kort); padding: var(--spacing-4); }
+.noekkeltall h3 { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: var(--spacing-2); }
+.noekkeltall .par { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-4); }
+.noekkeltall .verdi { font-size: 20px; font-weight: 600; }
+.noekkeltall .etikett { font-size: 12px; color: var(--ink-2); }
+.noekkeltall .etikett small { display: block; color: var(--ink-3); }
+.til-rapporten { display: inline-block; margin-top: var(--spacing-3); color: var(--brand); font-weight: 500; }
+.rader { list-style: none; margin-top: var(--spacing-6); border-top: var(--rule); }
+.rader li { padding: var(--spacing-3) 0; border-bottom: var(--rule-subtle); color: var(--ink-2); }
+.stubb { padding: var(--spacing-8) 0; color: var(--ink-2); }
+
+@media (max-width: 720px) {
+  .arbeid { padding: 0 var(--spacing-4) var(--spacing-10); }
+  .topp { padding: 0 var(--spacing-4); }
+  .topp .bruker span { display: none; }
+  .noekkeltall, .noekkeltall .par { grid-template-columns: 1fr; }
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .summer tbody tr { padding: var(--spacing-3) 0; }
+  .summer tbody th { padding: 0 0 var(--spacing-1); }
+  td[data-etikett] { display: grid; grid-template-columns: 1fr auto; gap: var(--spacing-3); padding: var(--spacing-1) 0; text-align: right; }
+  td[data-etikett]:empty { display: none; }
+  td[data-etikett]::before { content: attr(data-etikett); text-align: left; color: var(--ink-3); font-size: 12px; font-weight: 500; }
+  .saker tbody th[scope="rowgroup"] { width: auto; padding: var(--spacing-4) 0 var(--spacing-2); }
+  .saker tbody tr { padding: var(--spacing-2) 0; border-top: var(--rule-subtle); }
+  .saker td.spor { padding: 0; font-weight: 600; color: var(--ink); }
+  .gruppehode th { padding: var(--spacing-6) 0 var(--spacing-2); }
+}
+</style>
+</head>
+<body>
+<div class="prove" role="region" aria-label="Prøven">
+  <strong>Versjon 1</strong>
+  <ul>
+    <li><a href="#saksliste">Sakslisten</a></li>
+    <li><a href="#rapport">Rapporten</a></li>
+    <li><a href="#tomt">Prosjekt uten saker</a></li>
+  </ul>
+  <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
+</div>
+
+<!-- ───────────── Sakslisten, utsnitt ───────────── -->
+<section class="tilstand" id="saksliste" aria-label="Sakslisten">
+  <header class="topp"><a class="merke" href="#saksliste"><i aria-hidden="true"></i>Termino</a><span class="skille" aria-hidden="true"></span><span class="prosjekt">Eksempelprosjekt</span><span class="bruker"><b aria-hidden="true">KN</b><span>Kari Nilsen</span></span></header>
+  <main class="arbeid">
+    <div class="listehode" data-spor="S-1">
+      <h1>Saker</h1>
+      <a href="#rapport" aria-label="Rapport, summene og sakene i prosjektet">Rapport</a>
+    </div>
+    <div class="noekkeltall" data-spor="S-2">
+      <section aria-labelledby="nt-v">
+        <h3 id="nt-v">Vederlag</h3>
+        <div class="par">
+          <div><p class="verdi">760 000 kr</p><p class="etikett">Krevd utenfor EO <small>2 krav eks. mva. · 1 uten beløp · 1 varslet</small></p></div>
+          <div><p class="verdi">555 000 kr</p><p class="etikett">I endringsordrer <small>2 endringsordrer eks. mva.</small></p></div>
+        </div>
+      </section>
+      <section aria-labelledby="nt-f">
+        <h3 id="nt-f">Fristforlengelse</h3>
+        <div class="par">
+          <div><p class="verdi">3 krav</p><p class="etikett">Krevd utenfor EO <small>2 med dager · 1 varslet</small></p></div>
+          <div><p class="verdi">1 endringsordre</p><p class="etikett">Med fristforlengelse</p></div>
+        </div>
+      </section>
+    </div>
+    <a class="til-rapporten" href="#rapport">Se summene i rapporten</a>
+    <ul class="rader" aria-label="Sakene (utsnitt)">
+      <li>KOE-008 · Endret trasé for fjernvarmen</li>
+      <li>KOE-007 · Skade på stillaset ved inngangen</li>
+      <li>KOE-006 · Økte gebyrer for byggesaken</li>
+    </ul>
+  </main>
+</section>
+
+<!-- ───────────── Rapporten ───────────── -->
+<section class="tilstand" id="rapport" aria-label="Rapporten">
+  <header class="topp"><a class="merke" href="#saksliste"><i aria-hidden="true"></i>Termino</a><span class="skille" aria-hidden="true"></span><span class="prosjekt">Eksempelprosjekt</span><span class="bruker"><b aria-hidden="true">KN</b><span>Kari Nilsen</span></span></header>
+  <main class="arbeid">
+    <a class="tilbake" href="#saksliste" aria-label="Saker, til sakslisten i prosjektet" data-spor="S-1"><span aria-hidden="true">←</span> Saker</a>
+    <div class="hode" data-spor="U-1 · D-1 · D-9">
+      <div>
+        <h1>Rapport</h1>
+        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser de samme tallene.</p>
+      </div>
+      <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
+    </div>
+
+    <h2 id="summer-t">Summene for prosjektet <small>eks. mva.</small></h2>
+    <table class="summer" aria-labelledby="summer-t" data-spor="U-2 · U-3 · S-2 · S-3 · D-2 · D-3 · D-4">
+      <thead>
+        <tr class="gruppe"><td></td><th colspan="2" scope="colgroup" class="teller"><span>Vederlag</span></th><th colspan="2" scope="colgroup" class="teller"><span>Fristforlengelse</span></th></tr>
+        <tr><th scope="col">Forholdet</th><th scope="col" class="tall">Krevd utenfor EO</th><th scope="col" class="tall">I endringsordrer</th><th scope="col" class="tall">Krav utenfor EO</th><th scope="col" class="tall">Endringsordrer</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hele"><th scope="row">Hele prosjektet</th>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO">760 000 kr<small>2 krav · 1 uten beløp · 1 varslet</small></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">555 000 kr<small>2 endringsordrer</small></td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO">3 krav<small>1 varslet</small></td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">1 endringsordre</td></tr>
+        <tr><th scope="row">Endringer</th>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO">120 000 kr<small>1 krav</small></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">480 000 kr<small>1 endringsordre</small></td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO">0 krav</td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">1 endringsordre</td></tr>
+        <tr><th scope="row">Forsinkelse eller svikt ved byggherrens ytelser</th>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO">640 000 kr<small>1 krav · 1 uten beløp</small></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">0 kr</td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO">2 krav</td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
+        <tr><th scope="row">Andre forhold byggherren har risikoen for</th>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO">0 kr<small>1 varslet</small></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">0 kr</td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO">1 krav<small>1 varslet</small></td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
+        <tr><th scope="row">Force majeure</th>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO">0 kr</td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">0 kr</td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO">0 krav</td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
+        <tr class="utenfor"><th scope="row">Flere forhold</th>
+          <td class="tall ingen" data-etikett="Vederlag krevd utenfor EO"><span aria-hidden="true">–</span><span class="skjult">Ingen krav</span></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">0 kr</td>
+          <td class="tall ingen" data-etikett="Fristkrav utenfor EO"><span aria-hidden="true">–</span><span class="skjult">Ingen krav</span></td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
+        <tr class="utenfor"><th scope="row">Uten krav om endringsordre</th>
+          <td class="tall ingen" data-etikett="Vederlag krevd utenfor EO"><span aria-hidden="true">–</span><span class="skjult">Ingen krav</span></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">75 000 kr<small>1 endringsordre</small></td>
+          <td class="tall ingen" data-etikett="Fristkrav utenfor EO"><span aria-hidden="true">–</span><span class="skjult">Ingen krav</span></td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
+      </tbody>
+    </table>
+
+    <section class="forklaring" aria-labelledby="forklaring-t" data-spor="U-4 · D-5 · D-6 · D-7">
+      <h3 id="forklaring-t">Slik leses summene</h3>
+      <dl>
+        <div><dt>Krevd utenfor EO</dt><dd>Det totalentreprenøren krever nå, i sakene som ingen endringsordre omfatter. Et krav som er erstattet av et nytt, telles bare med det nye beløpet. Kravet telles også når byggherren har svart.</dd></div>
+        <div><dt>I endringsordrer</dt><dd>Vederlaget i alle endringsordrene byggherren har sendt eller registrert i prosjektet, også dem uten krav om endringsordre. Fradrag er trukket fra.</dd></div>
+        <div><dt>Uten beløp og varslet</dt><dd>Et krav etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, har ikke et beløp ennå. Det telles for seg. Et ukjent beløp er ikke 0.</dd></div>
+        <div><dt>Fristforlengelse</dt><dd>Antall krav og antall endringsordrer. Dagene legges ikke sammen. Dagene står ved hver sak.</dd></div>
+        <div><dt>Byggherrens svar og registrert enighet</dt><dd>Står ved hver sak og legges ikke sammen. Et svar kan være subsidiært, og samme beløp kan stå både i et svar og i en enighet.</dd></div>
+        <div><dt>Ikke med i summene</dt><dd>Krav i saker som inngår i en endringsordre, fordi de står i endringsordren. Trukne krav, og saker der totalentreprenøren har trukket påberopelsen eller godtatt avslaget. Beløp i dokumenter som bare er lagt til som dokumentasjon, og kompensasjonen for rigg og drift i uendret byggetid.</dd></div>
+        <div><dt>Uten registrert svar</dt><dd>Datoen totalentreprenøren sendte kravet eller påberopelsen som byggherren ikke har et registrert svar på, og antall dager fra den datoen til i dag. Rapporten sier ikke om en frist er oversittet. Fristene står ved kravet i saken.</dd></div>
+      </dl>
+      <p class="sist">Summene er beregninger. De sier ikke hva partene har avtalt. At en sak inngår i en endringsordre, betyr ikke at kravet er oppgjort. Krav i flere saker kan gjelde samme kostnad, og rapporten kontrollerer ikke det.</p>
+    </section>
+
+    <h2 id="saker-t">Sakene <small>eks. mva.</small></h2>
+    <table class="saker" aria-labelledby="saker-t" data-spor="U-5 · U-6 · U-12 · D-8">
+      <thead>
+        <tr class="gruppe"><td colspan="2"></td><th colspan="2" scope="colgroup" class="teller"><span>Teller i summene</span></th><th colspan="2" scope="colgroup"><span>Står bare per sak</span></th><td></td></tr>
+        <tr><th scope="col">Sak</th><th scope="col">Spor</th><th scope="col" class="tall">Krevd</th><th scope="col" class="tall">I endringsordre</th><th scope="col" class="tall">Byggherrens svar</th><th scope="col" class="tall">Registrert enighet</th><th scope="col">Uten registrert svar</th></tr>
+      </thead>
+      <tbody><tr class="gruppehode"><th colspan="7" scope="colgroup">Krav om endringsordre</th></tr></tbody>
+
+      <tbody class="sak" data-spor="U-8">
+        <tr><th scope="rowgroup" rowspan="3"><span class="kode"><a href="#saken">KOE-001</a></span><span class="tittel">Endret fundamentering ved akse C</span><span class="forhold">Irregulær endring</span><span class="merket">Inngår i EO-002</span></th>
+          <td class="spor">Forholdet</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Godkjent</td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr class="dempet"><td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd"><span>350 000 kr</span></td><td class="tall" data-etikett="I endringsordre"><span>300 000 kr</span><span class="merket">Bestridt i KOE-003</span></td><td class="tall" data-etikett="Byggherrens svar">300 000 kr</td><td class="tall" data-etikett="Registrert enighet">300 000 kr</td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr class="dempet"><td class="spor">Frist</td><td class="tall" data-etikett="Krevd"><span>10 dager</span></td><td class="tall" data-etikett="I endringsordre"><span>8 dager</span></td><td class="tall" data-etikett="Byggherrens svar">8 dager</td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak">
+        <tr><th scope="rowgroup" rowspan="3"><span class="kode"><a href="#saken">KOE-002</a></span><span class="tittel">Tilleggsisolering i taket</span><span class="forhold">Irregulær endring</span><span class="merket">Inngår i EO-002</span></th>
+          <td class="spor">Forholdet</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Godkjent</td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr class="dempet"><td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd"><span>180 000 kr</span></td><td class="tall" data-etikett="I endringsordre"><span>180 000 kr</span></td><td class="tall" data-etikett="Byggherrens svar">180 000 kr</td><td class="tall" data-etikett="Registrert enighet">180 000 kr</td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr class="dempet"><td class="spor">Frist</td><td class="tall" data-etikett="Krevd"><span>Ikke krevd</span></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak" data-spor="U-9 · S-4">
+        <tr><th scope="rowgroup" rowspan="3"><span class="kode"><a href="#saken">KOE-003</a></span><span class="tittel">Uenighet om vederlaget i EO-002</span><span class="forhold">Endringsordre</span></th>
+          <td class="spor">Forholdet</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Godkjent</td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd">120 000 kr</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td class="ubesvart" data-etikett="Uten registrert svar">Sendt 12. nov. 2026 · <b>37 dager</b></td></tr>
+        <tr><td class="spor">Frist</td><td class="tall" data-etikett="Krevd">Ikke krevd</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak" data-spor="U-7">
+        <tr><th scope="rowgroup" rowspan="3"><span class="kode"><a href="#saken">KOE-004</a></span><span class="tittel">Uforutsett fjell i byggegropen</span><span class="forhold">Uforutsette forhold ved grunnen</span></th>
+          <td class="spor">Forholdet</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Avslått</td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd">Regningsarbeid</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td class="ubesvart" data-etikett="Uten registrert svar">Sendt 2. des. 2026 · <b>17 dager</b></td></tr>
+        <tr><td class="spor">Frist</td><td class="tall" data-etikett="Krevd">15 dager</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Avslått<small>Subsidiært 10 dager</small></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak">
+        <tr><th scope="rowgroup" rowspan="3"><span class="kode"><a href="#saken">KOE-005</a></span><span class="tittel">Tegningene for ventilasjonen kom for sent</span><span class="forhold">Manglende medvirkning eller leveranser fra byggherren</span></th>
+          <td class="spor">Forholdet</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Godkjent</td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd">640 000 kr</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Avslått<small>Subsidiært 420 000 kr</small></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Frist</td><td class="tall" data-etikett="Krevd">20 dager</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">12 dager</td><td class="tall" data-etikett="Registrert enighet">12 dager</td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak">
+        <tr><th scope="rowgroup" rowspan="3"><span class="kode"><a href="#saken">KOE-006</a></span><span class="tittel">Økte gebyrer for byggesaken</span><span class="forhold">Endrede offentlige gebyrer og avgifter</span></th>
+          <td class="spor">Forholdet</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar">Godkjent</td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr class="dempet"><td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd"><span>45 000 kr</span><span class="merket">Trukket</span></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Frist</td><td class="tall" data-etikett="Krevd">Ikke krevd</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak">
+        <tr><th scope="rowgroup" rowspan="3"><span class="kode"><a href="#saken">KOE-007</a></span><span class="tittel">Skade på stillaset ved inngangen</span><span class="forhold">Skade forårsaket av byggherren eller byggherrens kontraktsmedhjelpere</span></th>
+          <td class="spor">Forholdet</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td class="ubesvart" data-etikett="Uten registrert svar">Sendt 15. des. 2026 · <b>4 dager</b></td></tr>
+        <tr><td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd">Varslet</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Frist</td><td class="tall" data-etikett="Krevd">Varslet</td><td class="tall" data-etikett="I endringsordre"></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak uleselig" data-spor="U-10 · S-5">
+        <tr><th scope="rowgroup"><span class="kode"><a href="#saken">KOE-008</a></span><span class="tittel">Endret trasé for fjernvarmen</span></th>
+          <td colspan="6"></td></tr>
+      </tbody>
+
+      <tbody><tr class="gruppehode"><th colspan="7" scope="colgroup">Endringsordrer</th></tr></tbody>
+
+      <tbody class="sak">
+        <tr><th scope="rowgroup" rowspan="2"><span class="kode"><a href="#saken">EO-002</a></span><span class="tittel">Fundamentering og isolering</span><span class="forhold">Omfatter KOE-001 og KOE-002</span></th>
+          <td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre">480 000 kr<span class="merket">1 utsagn bestridt i KOE-003</span></td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Frist</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre">8 dager</td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+
+      <tbody class="sak">
+        <tr><th scope="rowgroup" rowspan="2"><span class="kode"><a href="#saken">EO-005</a></span><span class="tittel">Flytting av porten mot gata</span><span class="forhold">Uten krav om endringsordre</span></th>
+          <td class="spor">Vederlag</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre">75 000 kr</td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+        <tr><td class="spor">Frist</td><td class="tall" data-etikett="Krevd"></td><td class="tall" data-etikett="I endringsordre">Ingen</td><td class="tall" data-etikett="Byggherrens svar"></td><td class="tall" data-etikett="Registrert enighet"></td><td data-etikett="Uten registrert svar"></td></tr>
+      </tbody>
+    </table>
+  </main>
+</section>
+
+<!-- ───────────── Saken (utenfor skissen) ───────────── -->
+<section class="tilstand" id="saken" aria-label="Saken">
+  <header class="topp"><a class="merke" href="#saksliste"><i aria-hidden="true"></i>Termino</a><span class="skille" aria-hidden="true"></span><span class="prosjekt">Eksempelprosjekt</span><span class="bruker"><b aria-hidden="true">KN</b><span>Kari Nilsen</span></span></header>
+  <main class="arbeid">
+    <a class="tilbake" href="#saksliste" aria-label="Saker, til sakslisten i prosjektet"><span aria-hidden="true">←</span> Saker</a>
+    <h1>Saken</h1>
+    <p class="stubb">Saken åpnes her, som fra sakslisten. Den er ikke en del av skissen. <a href="#rapport">Tilbake til rapporten</a></p>
+  </main>
+</section>
+
+<!-- ───────────── Prosjekt uten saker ───────────── -->
+<section class="tilstand" id="tomt" aria-label="Prosjekt uten saker">
+  <header class="topp"><a class="merke" href="#saksliste"><i aria-hidden="true"></i>Termino</a><span class="skille" aria-hidden="true"></span><span class="prosjekt">Eksempelprosjekt</span><span class="bruker"><b aria-hidden="true">KN</b><span>Kari Nilsen</span></span></header>
+  <main class="arbeid">
+    <a class="tilbake" href="#saksliste" aria-label="Saker, til sakslisten i prosjektet"><span aria-hidden="true">←</span> Saker</a>
+    <div class="hode">
+      <div>
+        <h1>Rapport</h1>
+        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser de samme tallene.</p>
+      </div>
+      <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
+    </div>
+    <h2 id="tomt-summer-t">Summene for prosjektet <small>eks. mva.</small></h2>
+    <table class="summer" aria-labelledby="tomt-summer-t" data-spor="U-11">
+      <thead>
+        <tr class="gruppe"><td></td><th colspan="2" scope="colgroup" class="teller"><span>Vederlag</span></th><th colspan="2" scope="colgroup" class="teller"><span>Fristforlengelse</span></th></tr>
+        <tr><th scope="col">Forholdet</th><th scope="col" class="tall">Krevd utenfor EO</th><th scope="col" class="tall">I endringsordrer</th><th scope="col" class="tall">Krav utenfor EO</th><th scope="col" class="tall">Endringsordrer</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hele"><th scope="row">Hele prosjektet</th>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO">0 kr</td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer">0 kr</td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO">0 krav</td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
+      </tbody>
+    </table>
+    <h2>Sakene</h2>
+    <p class="tom">Ingen krav om endringsordre eller endringsordrer ennå.</p>
+  </main>
+</section>
+
+<script>
+  const boks = document.getElementById('vis-spor');
+  boks.addEventListener('change', () => document.body.classList.toggle('vis-spor', boks.checked));
+</script>
+</body>
+</html>
