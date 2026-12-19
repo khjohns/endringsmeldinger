@@ -133,6 +133,11 @@ thead th { font-size: 12px; font-weight: 600; color: var(--ink-3); border-bottom
 thead tr.grupper th { border-bottom: 0; padding-bottom: 0; color: var(--ink); font-size: 14px; }
 abbr { text-decoration: none; }
 .ikke, .stempel { white-space: nowrap; }
+.stempel.bryt { white-space: normal; }
+tr.sum th, tr.sum td { border-top: 2px solid var(--ink); padding-top: 12px; padding-bottom: 12px; font-weight: 600; }
+tr.sum td small { font-weight: 400; color: var(--ink-2); }
+.lsum.hele { margin: 0; padding: 12px 0; border-top: 2px solid var(--ink); }
+.lsum.hele dt:first-child { grid-column: 1 / -1; font-weight: 600; font-size: 14px; color: var(--ink); }
 thead tr.grupper th small { font-weight: 400; color: var(--ink-3); font-size: 12px; margin-left: 4px; }
 .g-start { border-left: var(--rule-subtle); }
 
@@ -279,7 +284,7 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
     <div class="hode">
       <div>
         <h1>Rapport</h1>
-        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42.</p>
+        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser samme rapport.</p>
       </div>
       <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
     </div>
@@ -342,7 +347,7 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
     <div class="hode">
       <div>
         <h1>Rapport</h1>
-        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42.</p>
+        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser samme rapport.</p>
       </div>
       <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
     </div>
@@ -391,7 +396,7 @@ const SAKER = [
   { kode: 'KOE-007', tittel: 'Skade på stillaset ved inngangen', gruppe: 'andre', under: 'Skade forårsaket av byggherren eller byggherrens kontraktsmedhjelpere', forholdUbesvart: ub('15. des. 2026', '2026-12-15', 4),
     v: { krevd: 'Varslet', varslet: true }, f: { krevd: 'Varslet', varslet: true, teller: true } },
   { kode: 'KOE-008', tittel: 'Endret trasé for fjernvarmen', uforstaatt: true },
-  { kode: 'EO-002', erEo: true, tittel: 'Fundamentering og isolering', gruppe: 'endringer', omfatter: ['KOE-001', 'KOE-002'], merknad: 'Vederlaget for KOE-001 er bestridt i KOE-003',
+  { kode: 'EO-002', erEo: true, tittel: 'Fundamentering og isolering', gruppe: 'endringer', omfatter: ['KOE-001', 'KOE-002'], bestridt: 'KOE-003',
     v: { eo: '480 000 kr', belop: 480000 }, f: { eo: '8 dager', harFrist: true } },
   { kode: 'EO-005', erEo: true, tittel: 'Flytting av porten mot gata', gruppe: 'uten', omfatter: [],
     v: { eo: '75 000 kr', belop: 75000 }, f: { eo: 'Ingen' } },
@@ -486,7 +491,7 @@ const krevdF = (s, medSvar) => s.f.krevd ? `<span class="${s.eo ? 'utenfor' : ''
 function celle(s, k) {
   const start = k === 'fk' || (k === 'vk') ? ' g-start' : '';
   if (s.erEo) {
-    const verdi = k === 'veo' ? s.v.eo : k === 'feo' ? s.f.eo : '';
+    const verdi = k === 'veo' ? s.v.eo + (s.bestridt ? `<small><span class="stempel bryt">Bestridt i ${s.bestridt}</span></small>` : '') : k === 'feo' ? s.f.eo : '';
     const m = k === 'veo' ? 've' : k === 'feo' && s.f.harFrist ? 'fe' : '';
     return `<td class="n${start}" data-m="${m}">${verdi}</td>`;
   }
@@ -531,7 +536,7 @@ function delsum(s, k) {
 function lsak(s, barn) {
   if (s.uforstaatt) return `<li class="lsak">${sakscelle(s, false, 'l-')}</li>`;
   const hode = sakscelle(s, true, 'l-');
-  if (s.erEo) return `<li class="lsak">${hode}<div class="lrad" data-m="ve"><span class="lnavn">Vederlag</span><span class="lk">${s.v.eo}</span><span class="ls"><small>i endringsordren</small></span></div><div class="lrad" data-m="${s.f.harFrist ? 'fe' : ''}"><span class="lnavn">Frist</span><span class="lk">${s.f.eo}</span><span class="ls"><small>i endringsordren</small></span></div></li>`;
+  if (s.erEo) return `<li class="lsak">${hode}<div class="lrad" data-m="ve"><span class="lnavn">Vederlag</span><span class="lk">${s.v.eo}</span><span class="ls"><small>i endringsordren</small>${s.bestridt ? `<small><span class="stempel">Bestridt i ${s.bestridt}</span></small>` : ''}</span></div><div class="lrad" data-m="${s.f.harFrist ? 'fe' : ''}"><span class="lnavn">Frist</span><span class="lk">${s.f.eo}</span><span class="ls"><small>i endringsordren</small></span></div></li>`;
   const enig = d => d.enig ? `<small>Registrert enighet ${d.enig}</small>` : '';
   return `<li class="lsak${barn ? ' barn' : ''}">${hode}
     <div class="lrad" data-m="${iUtvalget.vk(s) ? 'vk' : ''}"><span class="lnavn">Vederlag</span><span class="lk">${krevdV(s)}</span><span class="ls">${svar(s.v)}${enig(s.v)}</span></div>
@@ -585,6 +590,11 @@ function tegn() {
       t += `<tbody><tr class="underhode"><th colspan="${k.length + 1}" scope="rowgroup">Endringsordrer</th></tr>${eo.map(s => rad(s)).join('')}</tbody>`;
       l += `<p class="lunderhode">Endringsordrer</p><ul>${eo.map(s => lsak(s)).join('')}</ul>`;
     }
+  }
+  // Sumraden står i kolonnene delsummene står i, så leseren ser at de går opp i nøkkeltallene.
+  if (vist) {
+    t += `<tbody><tr class="sum"><th scope="row">Hele prosjektet</th>${k.map(x => `<td class="n${x === 'vk' || x === 'fk' ? ' g-start' : ''}">${delsum(HELE, x)}</td>`).join('')}</tr></tbody>`;
+    l += `<dl class="lsum hele"><dt>Hele prosjektet</dt>${[['Vederlag krevd utenfor EO', 'vk'], ['Vederlag i endringsordrer', 'veo'], ['Fristforlengelse krevd utenfor EO', 'fk'], ['Endringsordrer med fristforlengelse', 'feo']].map(([navn, x]) => `<dt>${navn}</dt><dd>${delsum(HELE, x) || '0'}</dd>`).join('')}</dl>`;
   }
   document.querySelector('#tabell').innerHTML = t + '</table>';
   document.querySelector('#liste').innerHTML = l;
