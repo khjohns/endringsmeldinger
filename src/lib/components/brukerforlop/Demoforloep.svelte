@@ -4,7 +4,8 @@
    * Panelet velger kontrollpunkt og side, og starter forløpet på nytt. Visningen lages på
    * nytt når siden byttes, som når en annen bruker åpner saken. Med `panel` lik `false`
    * vises saken uten panelet, til en brukertest. Sporet saken åpner i og datoen i panelet:
-   * G-12 og G-11 i BF-46.
+   * G-12 og G-11 i BF-46. Et forløp med flere saker (#3057) åpner saken i `sak`, og «Knyttet til»
+   * lenker til de andre sakene i forløpet med `sakslenke`.
    */
   import { ChevronRight } from 'lucide-svelte';
   import NySak from '#lib/components/varden/NySak.svelte';
@@ -33,9 +34,15 @@
     onpunkt,
     onstart,
     nySakLenke,
+    sak,
+    sakslenke,
   }: {
     forloep: Startjournal;
     punkt: string;
+    /** Saken i forløpet som åpnes, ellers forløpets egen sak (#3057). */
+    sak?: string;
+    /** Lenken til en annen sak i forløpet, fra «Knyttet til» (#3057). */
+    sakslenke?: (sakId: string) => string;
     Skjema?: typeof NySak;
     panel?: boolean;
     onpunkt: (punkt: string) => void;
@@ -52,6 +59,7 @@
     aksept: 'godtar svaret',
     trekk: 'trekker kravet',
     korrigering: 'korrigerer datoen',
+    utstede_endringsordre: 'sender endringsordren',
   };
 
   const kontrollpunkt = $derived(forloep.kontrollpunkter.find((p) => p.id === punkt)!);
@@ -97,7 +105,7 @@
   let kvittering = $state<string | undefined>(undefined);
 
   function aapne() {
-    const demosak = lagDemosak(forloep, punkt, startside());
+    const demosak = lagDemosak(forloep, punkt, startside(), sak);
     utenSak = demosak.journal().length === 0;
     kvittering = undefined;
     const aapnet = med(demosak);
@@ -108,7 +116,7 @@
   let aapen = $state.raw(aapne());
   // Neste steg og forståelsen gjelder bare saken slik den er ved kontrollpunktet.
   const versjon = $derived(utenSak ? 0 : aapen.kjernesak.versjon);
-  const vedPunktet = $derived(versjon === kontrollpunkt.versjon);
+  const vedPunktet = $derived(versjon === aapen.demosak.versjonVedPunktet);
   let omstarter = $state(0);
 
   // Klokka i demoen, som brevkontrollen lager teksten med (U-9 og G-11 i BF-46).
@@ -164,6 +172,8 @@
       endringsordre={kontrollpunkt.endringsordre}
       saksliste="/demo"
       {nySakLenke}
+      oppslag={forloep.saker?.length ? aapen.demosak.oppslag : undefined}
+      {sakslenke}
     />
   {/if}
 {/key}

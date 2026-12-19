@@ -14,7 +14,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Journalrad, Part } from '../typer.ts';
+import type { Journalrad, Part, Sakskode } from '../typer.ts';
 import { minnebane, type Bane } from './bane.ts';
 import { partFor, type Handling } from './klient.ts';
 import {
@@ -72,6 +72,12 @@ export type Brukerforloep = {
    * er før opprettelsen og får versjon 0 i startjournalen. Kjøringen har saken fra start.
    */
   utgangspunkt: { start: string | null; beskrivelse: string; opprettes?: boolean };
+  /**
+   * De andre sakene i prosjektet forløpet bruker, etter koden (#3057). Et steg eller en kontroll
+   * med `sak` gjelder saken med koden. En KOE-sak har `sak_opprettet` fra start, og en EO-sak
+   * får det når endringsordren utstedes. Forløpets egen sak er KOE-17 (`SAKSKODEN`).
+   */
+  saker?: { kode: string; tittel: string }[];
   steg?: Handling[];
   kontrollpunkter?: Kontrollpunkt[];
   /** Vedtakene et planlagt forløp bygger på. */
@@ -211,6 +217,27 @@ function isolertBane(b: Brukerforloep, valg: { nyId: NyId; klokke: Klokke }): Ba
   });
 }
 
+/** Koden «KOE-18» eller «EO-14» som `Sakskode`. */
+export function sakskodeFra(kode: string): Sakskode {
+  const funnet = /^(KOE|EO)-([1-9]\d*)$/.exec(kode);
+  if (!funnet) throw new Error(`${kode} er ikke en sakskode som «KOE-18» eller «EO-14»`);
+  return { kode: funnet[1].toLowerCase() as Sakskode['kode'], loepenummer: Number(funnet[2]) };
+}
+
+/** De andre sakene i forløpet, i minnet, etter forløpets egen sak og med samme ID-er og klokke. */
+function andreSaker(b: Brukerforloep, valg: { nyId: NyId; klokke: Klokke }): Bane[] {
+  return (b.saker ?? []).map(({ kode, tittel }) => {
+    const sakskode = sakskodeFra(kode);
+    return minnebane({
+      nyId: valg.nyId,
+      opprettet: valg.klokke.naa().toISOString(),
+      sakstittel: tittel,
+      sakskode,
+      tom: sakskode.kode === 'eo',
+    });
+  });
+}
+
 /**
  * Kjør forløpet i `bane`, til og med kontrollene i kontrollpunktet `til` når det er
  * oppgitt. Uten `bane` kjøres det isolert i minnet.
@@ -229,11 +256,14 @@ export async function kjoerBrukerforloep(
     valg?: { nyId: NyId; klokke: Klokke };
   } = {}
 ): Promise<{ k: Kjoering; bane: Bane }> {
+  if (bane && b.saker?.length)
+    throw new Error(`${b.id} har flere saker og kjøres bare i minnet (#3057)`);
   const b2 = bane ?? isolertBane(b, valg);
   const k = await kjoer(somForloep(b), b2, {
     paastand,
     til: til === undefined ? undefined : kontrollpunkt(b, til).etter,
     valg,
+    saker: andreSaker(b, valg),
   });
   return { k, bane: b2 };
 }
@@ -267,24 +297,30 @@ export type Startjournal = {
      * (`tiden_gaar`, BF-46 G-1). Demoruta fortsetter klokka derfra.
      */
     klokke?: string;
+    /** Versjonen til hver av de andre sakene ved kontrollpunktet, etter koden, eller 0 (#3057). */
+    saker?: Record<string, number>;
   }[];
   journal: Journalrad[];
+  /** De andre sakene i forløpet, med hele journalen (#3057). */
+  saker?: { kode: string; sakskode: Sakskode; sakId: string; journal: Journalrad[] }[];
 };
 
 export async function startjournal(b: Brukerforloep): Promise<Startjournal> {
   const steg = b.steg ?? [];
   const versjoner: number[] = [];
   const klokker: (string | undefined)[] = [];
+  const andre: Record<string, number>[] = [];
   for (const p of b.kontrollpunkter ?? []) {
     const valg = isolert(b);
-    const { bane } = await kjoerBrukerforloep(b, { til: p.id, valg });
+    const { k, bane } = await kjoerBrukerforloep(b, { til: p.id, valg });
     versjoner.push(
       b.utgangspunkt.opprettes && p.etter === 0 ? 0 : (await bane.journal()).at(-1)!.versjon
     );
+    andre.push(await versjonene(b, k));
     const tidGaar = steg.slice(0, p.etter).some((h) => h.handling === 'tiden_gaar');
     klokker.push(tidGaar ? valg.klokke.naa().toISOString() : undefined);
   }
-  const { bane } = await kjoerBrukerforloep(b);
+  const { k, bane } = await kjoerBrukerforloep(b);
   return {
     id: b.id,
     tittel: b.tittel,
@@ -306,9 +342,30 @@ export async function startjournal(b: Brukerforloep): Promise<Startjournal> {
       ...(p.part ? { part: p.part } : {}),
       ...(p.endringsordre ? { endringsordre: p.endringsordre } : {}),
       ...(klokker[i] ? { klokke: klokker[i] } : {}),
+      ...(b.saker?.length ? { saker: andre[i] } : {}),
     })),
     journal: await bane.journal(),
+    ...(b.saker?.length
+      ? {
+          saker: await Promise.all(
+            b.saker.map(async ({ kode }) => ({
+              kode,
+              sakskode: sakskodeFra(kode),
+              sakId: k.sak(kode).sakId,
+              journal: await k.sak(kode).journal(),
+            }))
+          ),
+        }
+      : {}),
   };
+}
+
+/** Versjonen til hver av de andre sakene i kjøringen, etter koden. */
+async function versjonene(b: Brukerforloep, k: Kjoering): Promise<Record<string, number>> {
+  const ut: Record<string, number> = {};
+  for (const { kode } of b.saker ?? [])
+    ut[kode] = (await k.sak(kode).journal()).at(-1)?.versjon ?? 0;
+  return ut;
 }
 
 /**
@@ -330,8 +387,11 @@ export async function startjournaler(): Promise<{
   };
 }
 
+/** Et forløp med flere saker kjøres ikke gjennom testbasen (#3057). */
 const PROEVD_I = (b: Brukerforloep): string[] =>
-  b.status === 'kjørbar' ? ['kjernen i minnet', 'testbasen', ...b.visninger] : [];
+  b.status === 'kjørbar'
+    ? ['kjernen i minnet', ...(b.saker?.length ? [] : ['testbasen']), ...b.visninger]
+    : [];
 
 const celle = (t: string) => t.replaceAll('|', '\\|').replaceAll('\n', ' ');
 
