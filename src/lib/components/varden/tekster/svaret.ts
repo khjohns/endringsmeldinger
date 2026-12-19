@@ -381,12 +381,13 @@ export const FRISTSVAR = haerdet({
         : `${n} av ${dager(krevd)} godkjent`,
 });
 
-// Arbeidsvalget 26.10 i #1303, GR-U7, GR-U23, GR-U26 og OV-U45.
+// Arbeidsvalget 26.10 i #1303, GR-U7, GR-U23, GR-U26 og OV-U45. GR-U43: løsningen vet bare hva
+// som er registrert (oppdragsgiver 19.12 i #3147).
 export const VIRKNING = haerdet({
   sammenfall: (kravet: 'fristforlengelse' | 'vederlagsjustering') =>
     `Svaret samsvarer med totalentreprenørens krav om ${kravet}. Partene er enige uten at totalentreprenøren må godta svaret.`,
   forbehold:
-    'Byggherren har ikke svart på påberopelsen. Byggherren har heller ikke avklart forholdet ved å frafalle pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Enigheten om kravet får ingen virkning hvis totalentreprenøren godtar et avslag på forholdet.',
+    'Det er ikke registrert svar på påberopelsen. Det er heller ikke registrert at byggherren har frafalt pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Enigheten om kravet får ingen virkning hvis totalentreprenøren godtar et avslag på forholdet.',
 });
 
 export const HOVEDLINJER = haerdet({
@@ -477,6 +478,7 @@ export const SVARET_UTENFOR = haerdet({
   ikkeRegistrert: 'Det er ikke registrert svar på påberopelsen.',
   forbeholdet: 'Brevet får et forbehold om at forholdet gir grunnlag for kravet.',
   visTil: 'Vis til et tidligere svar',
+  fjern: 'Fjern henvisningen',
   // U-9 i BF-08: feltene nevner brevet for gjeldende versjon. LV-U42: omtalen av registrert
   // korrespondanse har alt datoen den ble sendt.
   henvisningen: (b: Brevref & { sendt: string | null }) =>

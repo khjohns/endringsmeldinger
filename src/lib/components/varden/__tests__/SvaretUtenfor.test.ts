@@ -93,6 +93,7 @@ const medEposten = skrevet(
 );
 
 const visTil = () => screen.getByRole('button', { name: 'Vis til et tidligere svar' });
+const fjern = () => screen.getByRole('button', { name: 'Fjern henvisningen' });
 
 afterEach(cleanup);
 
@@ -106,7 +107,6 @@ describe('informasjonsflaten om forbeholdet (GR-U43, U-9 og D-10 i BF-08)', () =
       'Brevet får et forbehold om at forholdet gir grunnlag for kravet.'
     );
     expect(within(flaten).queryAllByRole('radio')).toEqual([]);
-    expect(visTil()).toHaveAttribute('aria-expanded', 'false');
     await godkjennHele();
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -121,6 +121,17 @@ describe('informasjonsflaten om forbeholdet (GR-U43, U-9 og D-10 i BF-08)', () =
       /Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet\./
     );
     expect(brevteksten(sendt)).not.toMatch(/ennå ikke svart/);
+  });
+
+  it('«Når du sender» sier at det ikke er registrert svar, også med henvisningen, og ikke at byggherren ikke har svart (GR-U43, oppdragsgiver 19.12)', async () => {
+    const sendt = await svarskjemaet(medEposten);
+    await fireEvent.click(visTil());
+    await radio(/^Svar om pelingen/);
+    await godkjennHele();
+    await seBrevet();
+    const virkningene = sendt[0]!.virkninger.join(' ');
+    expect(virkningene).toMatch(/Det er ikke registrert svar på påberopelsen\./);
+    expect(virkningene).not.toMatch(/har ikke svart/);
   });
 
   it('det sammenfoldede forbeholdet sier «Står i brevet» som panelet når brevet får forbeholdet om forholdet uten egen tekst (GR-U34 punkt 3, #3142)', async () => {
@@ -174,7 +185,7 @@ describe('henvisningen til et tidligere svar (GR-U44, GR-U34 punkt 6, U-9 i BF-0
   it('«Vis til et tidligere svar» åpner feltene med brevet for påberopelsen, og uten utfylling har brevet forbeholdet', async () => {
     const sendt = await svarskjemaet(medVederlag);
     await fireEvent.click(visTil());
-    expect(visTil()).toHaveAttribute('aria-expanded', 'true');
+    expect(fjern()).toBeVisible();
     expect(
       screen.getByText(/^Vis til svaret du har gitt på påberopelsen i brev 1 av/)
     ).toBeVisible();
@@ -207,12 +218,15 @@ describe('henvisningen til et tidligere svar (GR-U44, GR-U34 punkt 6, U-9 i BF-0
       expect(screen.getByRole('link', { name: mangel })).toBeVisible();
   });
 
-  it('en lukket henvisning gir ingen mangel, og brevet har forbeholdet', async () => {
+  it('«Fjern henvisningen» tar henvisningen ut av brevet og tømmer feltene, og brevet har forbeholdet (oppdragsgiver 19.12)', async () => {
     const sendt = await svarskjemaet(medVederlag);
     await fireEvent.click(visTil());
     await radio('E-post');
-    await fireEvent.click(visTil());
+    await fireEvent.click(fjern());
     expect(screen.queryByRole('group', { name: 'Typen dokument' })).toBeNull();
+    await fireEvent.click(visTil());
+    expect(screen.getByRole('radio', { name: 'E-post' })).not.toBeChecked();
+    await fireEvent.click(fjern());
     await godkjennHele();
     await seBrevet();
     expect(sendt).toHaveLength(1);
@@ -262,7 +276,7 @@ describe('henvisningen til et tidligere svar (GR-U44, GR-U34 punkt 6, U-9 i BF-0
     await godkjennHele();
     await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
     await fireEvent.click(await screen.findByRole('link', { name: 'Tilbake til utkastet' }));
-    expect(visTil()).toHaveAttribute('aria-expanded', 'true');
+    expect(fjern()).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Brev' })).toBeChecked();
     expect(screen.getByLabelText('Datoen svaret ble sendt')).toHaveValue('2026-10-05');
   });
@@ -280,7 +294,7 @@ describe('henvisningen til et tidligere svar (GR-U44, GR-U34 punkt 6, U-9 i BF-0
       medVederlag,
       reaktiv({ ...tomtVederlagssvar(), svaretUtenfor: svaret })
     );
-    expect(visTil()).toHaveAttribute('aria-expanded', 'false');
+    expect(visTil()).toBeVisible();
     await godkjennHele();
     await seBrevet();
     expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
@@ -336,6 +350,8 @@ describe('flaten i svaret på fristkravet (GR-U43, GR-U44, U-9 i BF-08)', () => 
       /Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet\./
     );
     expect(brevteksten(sendt)).not.toMatch(/ennå ikke svart/);
+    expect(sendt[0]!.virkninger.join(' ')).toMatch(/Det er ikke registrert svar på påberopelsen\./);
+    expect(sendt[0]!.virkninger.join(' ')).not.toMatch(/har ikke svart/);
     await fireEvent.click(screen.getByRole('button', { name: 'Gå til forholdet' }));
     expect(tilForholdet).toHaveBeenCalledOnce();
   });

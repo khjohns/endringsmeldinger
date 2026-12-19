@@ -15,7 +15,7 @@
   import Melding from './Melding.svelte';
   import Valg from './Valg.svelte';
   import { brevene, type Brevet } from './lesing';
-  import { feltene, type SvaretUtenfor } from './svaretutenfor';
+  import { feltene, tomtSvar, type SvaretUtenfor } from './svaretutenfor';
   import { LEGG_TIL, SVARET_UTENFOR, VEDERLAGET } from './tekster';
 
   let {
@@ -57,6 +57,10 @@
     })),
     { verdi: '', tekst: SVARET_UTENFOR.ikkeLagtTil },
   ]);
+  // «Fjern henvisningen» tar henvisningen ut av brevet og tømmer feltene (oppdragsgiver 19.12).
+  function fjern() {
+    Object.assign(svaret, tomtSvar(svaret.paaberopelse));
+  }
   const typevalg = DOKUMENTTYPER.map((t) => ({ verdi: t, tekst: SVARET_UTENFOR.typene[t] }));
 </script>
 
@@ -65,14 +69,13 @@
     <p class="tittel" id={`${uid}-ikke-registrert`}>{SVARET_UTENFOR.ikkeRegistrert}</p>
     <p>{SVARET_UTENFOR.forbeholdet}</p>
     <p class="lenkene">
-      <Knapp
-        variant="lenke"
-        kompakt
-        iFlukt
-        aria-expanded={svaret.aapen}
-        aria-controls={svaret.aapen ? id.henvisningen : undefined}
-        onclick={() => (svaret.aapen = !svaret.aapen)}>{SVARET_UTENFOR.visTil}</Knapp
-      >
+      {#if svaret.aapen}
+        <Knapp variant="lenke" kompakt iFlukt onclick={fjern}>{SVARET_UTENFOR.fjern}</Knapp>
+      {:else}
+        <Knapp variant="lenke" kompakt iFlukt onclick={() => (svaret.aapen = true)}
+          >{SVARET_UTENFOR.visTil}</Knapp
+        >
+      {/if}
       {#if onforholdet}
         <Knapp variant="lenke" kompakt iFlukt onclick={onforholdet}>{VEDERLAGET.tilForholdet}</Knapp
         >
