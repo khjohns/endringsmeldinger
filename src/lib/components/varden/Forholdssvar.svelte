@@ -350,6 +350,7 @@
 {/snippet}
 
 <Svarskjema
+  forbeholdFoldet
   lagfeil={lagene === null}
   {kjernesak}
   {u}

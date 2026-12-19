@@ -14,6 +14,7 @@
     hjemmel,
     aktiv = false,
     anker,
+    handling,
     children,
   }: (
     | {
@@ -29,6 +30,8 @@
     hjemmel?: readonly string[];
     aktiv?: boolean;
     anker?: string;
+    /** En dempet lenkeknapp til høyre for overskriften. Hjemmelen står da på linja under (#3142). */
+    handling?: Snippet;
     children: Snippet;
   } = $props();
 </script>
@@ -44,7 +47,11 @@
       <h3 {id}>
         {#if tillegg}{`${tittel} · `}<span class="num">{tillegg}</span>{:else}{tittel}{/if}
       </h3>
-      {#if hjemmel}<Hjemmel id={`${id}-hjemmel`} numre={hjemmel} />{/if}
+      {#if handling}<span class="handling">{@render handling()}</span>
+      {:else if hjemmel}<Hjemmel id={`${id}-hjemmel`} numre={hjemmel} />{/if}
+      {#if handling && hjemmel}<span class="under-hodet"
+          ><Hjemmel id={`${id}-hjemmel`} numre={hjemmel} /></span
+        >{/if}
     </div>
   {/if}
   {@render children()}
@@ -70,7 +77,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--spacing-3);
+    gap: var(--spacing-1) var(--spacing-3);
+  }
+  .handling {
+    margin-left: auto;
+  }
+  /* Hjemmelen på en egen linje rett under overskriften, i flukt med den til venstre. */
+  .under-hodet {
+    flex-basis: 100%;
   }
   h3 {
     font-size: 20px;

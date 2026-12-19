@@ -600,6 +600,7 @@
 {/snippet}
 
 <Svarskjema
+  forbeholdFoldet
   lagfeil={lagene === null}
   {kjernesak}
   {u}
@@ -886,18 +887,17 @@
       {/each}
     </div>
 
+    {#snippet alleFristene()}
+      <Knapp variant="lenke" kompakt dempet onclick={godkjennAlle}>{FRISTSVAR.godkjennAlle}</Knapp>
+    {/snippet}
     <Spoersmaal
       id={`${uid}-sp-dager`}
       aktiv={foersteSporsmaal === 'dager' || foersteSporsmaal === 'dager_maatte_forstaa'}
       tittel={FRISTSVAR.dagerTittel}
       hjemmel={['33.5', '33.7']}
+      handling={flere ? alleFristene : undefined}
     >
-      {#if flere}
-        <p class="dempet">{FRISTSVAR.ettSvarPerFrist}</p>
-        <div class="snarveier">
-          <Knapp variant="lenke" iFlukt onclick={godkjennAlle}>{FRISTSVAR.godkjennAlle}</Knapp>
-        </div>
-      {/if}
+      {#if flere}<p class="dempet">{FRISTSVAR.ettSvarPerFrist}</p>{/if}
       <Postliste
         bind:this={postliste}
         bind:valgt={valgtFrist}
@@ -932,10 +932,5 @@
     flex-direction: column;
     gap: var(--spacing-2);
     margin-top: var(--spacing-2);
-  }
-  .snarveier {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-2) var(--spacing-5);
   }
 </style>
