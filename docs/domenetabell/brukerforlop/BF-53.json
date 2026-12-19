@@ -1,7 +1,7 @@
 {
   "id": "BF-53",
   "tittel": "Prosjektlederen leser rapporten for prosjektet og tar den ut til Excel",
-  "brukerhistorie": "BH eller TE åpner rapporten fra sakslisten. Øverst står summene for prosjektet, de samme som nøkkeltallene, fordelt på forholdet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene med én rad per spor: det som er krevd, det som står i en endringsordre, byggherrens svar og den registrerte enigheten, og datoen og antall dager for et krav uten registrert svar. Leseren åpner en sak fra raden og laster ned de samme tallene som Excel. Begge parter ser de samme tallene.",
+  "brukerhistorie": "BH eller TE åpner rapporten fra sakslisten. Øverst står summene for prosjektet, de samme som nøkkeltallene, fordelt på forholdet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene med én rad per spor: det som er krevd, det som står i en endringsordre, byggherrens svar og den registrerte enigheten, og datoen og antall dager for et krav uten registrert svar. Leseren velger et tall, kontrollerer de markerte feltene og åpner en sak. Tilbake i rapporten er utvalget bevart. Excel omfatter hele prosjektet. Begge parter ser de samme tallene.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
@@ -101,6 +101,54 @@
             "staar": "0 kr"
           }
         ]
+      },
+      {
+        "id": "grunnlag",
+        "start": "rapport",
+        "dekker": [
+          "2",
+          "3"
+        ],
+        "handlinger": [
+          {
+            "trykk": "640 000 kr"
+          },
+          {
+            "staar": "Viser 1 av 10 saker"
+          },
+          {
+            "klikk": "KOE-005",
+            "tilstand": "saken"
+          },
+          {
+            "klikk": "Tilbake til rapporten",
+            "tilstand": "rapport"
+          },
+          {
+            "staar": "Viser 1 av 10 saker"
+          },
+          {
+            "trykk": "Til summene"
+          },
+          {
+            "trykk": "Hele prosjektet · Vederlag krevd utenfor EO · 1 uten beløp"
+          },
+          {
+            "staar": "Regningsarbeid"
+          },
+          {
+            "trykk": "Uten registrert svar (3)"
+          },
+          {
+            "staar": "Viser 3 av 10 saker"
+          },
+          {
+            "trykk": "Alle (10)"
+          },
+          {
+            "staar": "KOE-008"
+          }
+        ]
       }
     ]
   },
@@ -134,6 +182,11 @@
       "dato": "2026-12-19",
       "forhold": "#3100",
       "hva": "Svarene på S-1–S-5 fra oppdragsgiver 19.12 er ført i bestillingen. Skissen versjon 1 viser dem."
+    },
+    {
+      "dato": "2026-12-19",
+      "forhold": "#3100",
+      "hva": "Versjon 2 viser sakene bak tallene og bevarer utvalget når leseren kommer tilbake fra en sak."
     }
   ]
 }

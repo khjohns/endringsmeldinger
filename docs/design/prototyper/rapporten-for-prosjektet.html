@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rapporten for prosjektet – skisse for #3100</title>
 <!--
-  Skisse for #3100, versjon 1 (19.12): rapportsiden for prosjektet, med summene fordelt på
+  Skisse for #3100, versjon 2 (19.12): rapportsiden for prosjektet, med summene fordelt på
   forholdet øverst, forklaringen under og sakene per spor nederst. Punktene i data-spor står i
   bestillingen i BF-53. Navigasjonen følger alternativ A i S-1, nøkkeltallene A i S-2,
   endringsordrene B i S-3 «Uten registrert svar» A i S-4 og saken som ikke forstås A i S-5, som oppdragsgiver svarte 19.12. Tokenene er de lyse
@@ -92,8 +92,7 @@ td.tall small { display: block; color: var(--ink-3); font-size: 12px; }
 
 /* Forklaringen */
 .forklaring { margin-top: var(--spacing-6); padding: var(--spacing-5) var(--spacing-6); background: var(--surface-inset); border-radius: var(--r-kort); }
-.forklaring h3 { font-size: 14px; font-weight: 600; margin-bottom: var(--spacing-3); }
-.forklaring dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--spacing-4) var(--spacing-8); }
+.forklaring dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: var(--spacing-4) var(--spacing-8); }
 .forklaring dt { font-weight: 600; font-size: 13px; }
 .forklaring dd { color: var(--ink-2); font-size: 13px; text-wrap: pretty; }
 .forklaring .sist { margin-top: var(--spacing-4); padding-top: var(--spacing-3); border-top: var(--rule); font-size: 13px; color: var(--ink-2); }
@@ -132,7 +131,7 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
 .rader li { padding: var(--spacing-3) 0; border-bottom: var(--rule-subtle); color: var(--ink-2); }
 .stubb { padding: var(--spacing-8) 0; color: var(--ink-2); }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .arbeid { padding: 0 var(--spacing-4) var(--spacing-10); }
   .topp { padding: 0 var(--spacing-4); }
   .topp .bruker span { display: none; }
@@ -149,11 +148,83 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
   .saker td.spor { padding: 0; font-weight: 600; color: var(--ink); }
   .gruppehode th { padding: var(--spacing-6) 0 var(--spacing-2); }
 }
+
+/* Fra sum til sak */
+[hidden] { display: none !important; }
+button, summary { cursor: pointer; color: var(--brand); font: inherit; }
+button { border: 0; background: transparent; }
+h1 { font-size: 28px; letter-spacing: -.03em; }
+.listehode a, .til-rapporten, .tilbake { color: var(--brand); text-decoration: none; }
+.listehode a::after, .til-rapporten::after { content: " →" / ""; }
+.listehode a:hover, .til-rapporten:hover, #opp:hover { text-decoration: underline; }
+.linje { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin: 28px 0 10px; }
+.linje h2 { margin: 0; scroll-margin-top: 32px; font-size: 18px; letter-spacing: -.02em; }
+.linje > span, .forbehold { font-size: 13px; color: var(--ink-3); }
+.linje > span, #opp { margin-left: auto; }
+.summer td:not(:has(button)) { color: var(--ink-3); }
+.summer .hele { background: var(--brand-bg); }
+.summer tbody tr.hele td { font-size: clamp(18px,1.7vw,24px); letter-spacing: -.025em; }
+.summer tbody tr.hele td small { letter-spacing: normal; margin-top: 3px; }
+.summer tbody tr.hele th { vertical-align: middle; }
+.grunnlag { text-decoration: underline; text-underline-offset: .24em; text-decoration-color: var(--knappekant-sekundaer); text-decoration-thickness: 1px; font-weight: 600; }
+.grunnlag:hover, .grunnlag[aria-pressed=true] { background: var(--brand); color: white; border-radius: 3px; box-shadow: 0 0 0 3px var(--brand); }
+small .grunnlag { font-weight: 500; }
+#fordeling { display: none; }
+.forbehold { margin-top: 14px; }
+.forklaring { background: none; padding: 0; margin-top: 4px; border-bottom: var(--rule); border-radius: 0; }
+.forklaring summary { font-weight: 600; font-size: 13px; padding: 8px 0 14px; }
+.forklaring dl, .forklaring .sist { background: var(--surface-warm); padding: 16px; margin: 0; }
+.valg { display: flex; background: var(--surface-inset); border-radius: 7px; padding: 3px; }
+.valg button, #opp { font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 5px; }
+.valg button:hover, #opp:hover { background: var(--canvas); }
+.valg [aria-pressed=true] { background: white; box-shadow: 0 1px 3px #16292526; color: var(--ink); }
+#utvalg:not(:empty) { background: var(--brand-bg); border-left: 3px solid var(--brand); padding: 12px 16px; margin: 12px 0; }
+.saker tbody.sak:hover, .gruppehode th { background: var(--surface-warm); }
+.gruppehode th { padding: 8px 12px; color: var(--ink-2); }
+.saker .kode a { color: var(--brand); }
+.saker .treff { background: var(--brand-bg); font-weight: 600; color: var(--brand); }
+.saker .ubesvart { white-space: normal; }
+@media (min-width: 961px) {
+  .summer tbody td { width: 17%; }
+  .summer thead tr.gruppe th { text-align: right; }
+  .summer tbody tr:not(.hele):hover { background: var(--surface-warm); }
+  .saker thead { position: sticky; top: 0; background: white; z-index: 1; }
+  .saker tbody.sak { scroll-margin-top: 120px; }
+  .saker .kode a { scroll-margin-top: 120px; }
+  .saker tbody.sak td { padding-block: 5px; }
+  .saker .ubesvart b { white-space: nowrap; }
+}
+@media (max-width: 1120px) and (min-width: 961px) {
+  th, td { padding-inline: 6px; }
+  .saker tbody th[scope=rowgroup] { width: 20%; }
+  .saker .tall, .summer .tall { white-space: normal; }
+}
+@media (max-width: 960px) {
+  .linje { margin-top: 20px; gap: 8px; }
+  .linje > span { margin-left: 0; width: 100%; }
+  .summer tbody tr.hele { padding: 12px; border-radius: 6px; }
+  .summer tbody tr.hele th { padding-top: 0; padding-bottom: 4px; }
+  .summer tbody tr.hele td, .summer td[data-etikett] { grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; padding: 7px 0; white-space: normal; }
+  .summer td small { grid-column: 1/-1; }
+  .summer tbody tr.hele td:last-child { font-size: 16px; }
+  #fordeling { display: block; font-weight: 600; min-height: 44px; width: 100%; border-bottom: var(--rule); }
+  #fordeling[aria-expanded=false]::after { content: " ＋" / ""; }
+  #fordeling[aria-expanded=true]::after { content: " −" / ""; }
+  .arbeid:has(#fordeling[aria-expanded=false]) #forhold { display: none; }
+  .valg { order: 3; width: 100%; }
+  .valg button { flex: auto; min-height: 36px; }
+  .saker .sak { padding: 0 8px 10px; }
+  .saker td[data-etikett] { white-space: normal; grid-template-columns: 42% 1fr; gap: 4px; }
+  .saker td[data-etikett] > * { grid-column: 2; }
+  .saker td[data-etikett]:has(>span:first-child)::before { grid-row: 1; }
+  .saker .merket { white-space: normal; }
+  .topp { gap: 8px; }
+}
 </style>
 </head>
 <body>
 <div class="prove" role="region" aria-label="Prøven">
-  <strong>Versjon 1</strong>
+  <strong>Versjon 2</strong>
   <ul>
     <li><a href="#saksliste">Sakslisten</a></li>
     <li><a href="#rapport">Rapporten</a></li>
@@ -203,12 +274,15 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
     <div class="hode" data-spor="U-1 · D-1 · D-9">
       <div>
         <h1>Rapport</h1>
-        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser de samme tallene.</p>
+        <p class="meta">Status nå · Beregnet 19. desember 2026 kl. 10.42. Begge parter ser samme rapport.</p>
       </div>
       <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
     </div>
 
-    <h2 id="summer-t">Summene for prosjektet <small>eks. mva.</small></h2>
+    <div class="linje">
+      <h2 id="summer-t" tabindex="-1">Summene for prosjektet <small>eks. mva.</small></h2>
+      <span>Velg et understreket tall for å se sakene bak.</span>
+    </div>
     <table class="summer" aria-labelledby="summer-t" data-spor="U-2 · U-3 · S-2 · S-3 · D-2 · D-3 · D-4">
       <thead>
         <tr class="gruppe"><td></td><th colspan="2" scope="colgroup" class="teller"><span>Vederlag</span></th><th colspan="2" scope="colgroup" class="teller"><span>Fristforlengelse</span></th></tr>
@@ -216,24 +290,26 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
       </thead>
       <tbody>
         <tr class="hele"><th scope="row">Hele prosjektet</th>
-          <td class="tall" data-etikett="Vederlag krevd utenfor EO">760 000 kr<small>2 krav · 1 uten beløp · 1 varslet</small></td>
-          <td class="tall" data-etikett="Vederlag i endringsordrer">555 000 kr<small>2 endringsordrer</small></td>
-          <td class="tall" data-etikett="Fristkrav utenfor EO">3 krav<small>1 varslet</small></td>
-          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">1 endringsordre</td></tr>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO"><button class="grunnlag" data-saker="KOE-003 KOE-005">760 000 kr</button><small>2 krav · <button class="grunnlag" data-saker="KOE-004">1 uten beløp</button> · <button class="grunnlag" data-saker="KOE-007">1 varslet</button></small></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer"><button class="grunnlag" data-saker="EO-002 EO-005">555 000 kr</button><small>2 endringsordrer</small></td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO"><button class="grunnlag" data-saker="KOE-004 KOE-005 KOE-007">3 krav</button><small><button class="grunnlag" data-saker="KOE-007">1 varslet</button></small></td>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse"><button class="grunnlag" data-saker="EO-002">1 endringsordre</button></td></tr>
+      </tbody>
+      <tbody id="forhold">
         <tr><th scope="row">Endringer</th>
-          <td class="tall" data-etikett="Vederlag krevd utenfor EO">120 000 kr<small>1 krav</small></td>
-          <td class="tall" data-etikett="Vederlag i endringsordrer">480 000 kr<small>1 endringsordre</small></td>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO"><button class="grunnlag" data-saker="KOE-003">120 000 kr</button><small>1 krav</small></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer"><button class="grunnlag" data-saker="EO-002">480 000 kr</button><small>1 endringsordre</small></td>
           <td class="tall" data-etikett="Fristkrav utenfor EO">0 krav</td>
-          <td class="tall" data-etikett="Endringsordrer med fristforlengelse">1 endringsordre</td></tr>
+          <td class="tall" data-etikett="Endringsordrer med fristforlengelse"><button class="grunnlag" data-saker="EO-002">1 endringsordre</button></td></tr>
         <tr><th scope="row">Forsinkelse eller svikt ved byggherrens ytelser</th>
-          <td class="tall" data-etikett="Vederlag krevd utenfor EO">640 000 kr<small>1 krav · 1 uten beløp</small></td>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO"><button class="grunnlag" data-saker="KOE-005">640 000 kr</button><small>1 krav · <button class="grunnlag" data-saker="KOE-004">1 uten beløp</button></small></td>
           <td class="tall" data-etikett="Vederlag i endringsordrer">0 kr</td>
-          <td class="tall" data-etikett="Fristkrav utenfor EO">2 krav</td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO"><button class="grunnlag" data-saker="KOE-004 KOE-005">2 krav</button></td>
           <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
         <tr><th scope="row">Andre forhold byggherren har risikoen for</th>
-          <td class="tall" data-etikett="Vederlag krevd utenfor EO">0 kr<small>1 varslet</small></td>
+          <td class="tall" data-etikett="Vederlag krevd utenfor EO">0 kr<small><button class="grunnlag" data-saker="KOE-007">1 varslet</button></small></td>
           <td class="tall" data-etikett="Vederlag i endringsordrer">0 kr</td>
-          <td class="tall" data-etikett="Fristkrav utenfor EO">1 krav<small>1 varslet</small></td>
+          <td class="tall" data-etikett="Fristkrav utenfor EO"><button class="grunnlag" data-saker="KOE-007">1 krav</button><small><button class="grunnlag" data-saker="KOE-007">1 varslet</button></small></td>
           <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
         <tr><th scope="row">Force majeure</th>
           <td class="tall" data-etikett="Vederlag krevd utenfor EO">0 kr</td>
@@ -247,14 +323,16 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
           <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
         <tr class="utenfor"><th scope="row">Uten krav om endringsordre</th>
           <td class="tall ingen" data-etikett="Vederlag krevd utenfor EO"><span aria-hidden="true">–</span><span class="skjult">Ingen krav</span></td>
-          <td class="tall" data-etikett="Vederlag i endringsordrer">75 000 kr<small>1 endringsordre</small></td>
+          <td class="tall" data-etikett="Vederlag i endringsordrer"><button class="grunnlag" data-saker="EO-005">75 000 kr</button><small>1 endringsordre</small></td>
           <td class="tall ingen" data-etikett="Fristkrav utenfor EO"><span aria-hidden="true">–</span><span class="skjult">Ingen krav</span></td>
           <td class="tall" data-etikett="Endringsordrer med fristforlengelse">0 endringsordrer</td></tr>
       </tbody>
     </table>
 
-    <section class="forklaring" aria-labelledby="forklaring-t" data-spor="U-4 · D-5 · D-6 · D-7">
-      <h3 id="forklaring-t">Slik leses summene</h3>
+    <button id="fordeling" aria-expanded="false" aria-controls="forhold">Vis fordeling på forhold</button>
+    <p class="forbehold">Summene viser ikke hva partene har avtalt. Krav uten beløp og varsler inngår ikke i kronebeløpene.</p>
+    <details class="forklaring" aria-labelledby="forklaring-t" data-spor="U-4 · D-5 · D-6 · D-7">
+      <summary id="forklaring-t">Slik leses summene</summary>
       <dl>
         <div><dt>Krevd utenfor EO</dt><dd>Det totalentreprenøren krever nå, i sakene som ingen endringsordre omfatter. Et krav som er erstattet av et nytt, telles bare med det nye beløpet. Kravet telles også når byggherren har svart.</dd></div>
         <div><dt>I endringsordrer</dt><dd>Vederlaget i alle endringsordrene byggherren har sendt eller registrert i prosjektet, også dem uten krav om endringsordre. Fradrag er trukket fra.</dd></div>
@@ -265,9 +343,17 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
         <div><dt>Uten registrert svar</dt><dd>Datoen totalentreprenøren sendte kravet eller påberopelsen som byggherren ikke har et registrert svar på, og antall dager fra den datoen til i dag. Rapporten sier ikke om en frist er oversittet. Fristene står ved kravet i saken.</dd></div>
       </dl>
       <p class="sist">Summene er beregninger. De sier ikke hva partene har avtalt. At en sak inngår i en endringsordre, betyr ikke at kravet er oppgjort. Krav i flere saker kan gjelde samme kostnad, og rapporten kontrollerer ikke det.</p>
-    </section>
+    </details>
 
-    <h2 id="saker-t">Sakene <small>eks. mva.</small></h2>
+    <div class="linje">
+      <h2 id="saker-t" tabindex="-1">Sakene <small>eks. mva.</small></h2>
+      <div class="valg">
+        <button id="alle" aria-pressed="true">Alle (10)</button>
+        <button id="ubesvart" aria-pressed="false">Uten registrert svar (3)</button>
+      </div>
+      <button id="opp">↑ Til summene</button>
+    </div>
+    <p id="utvalg" role="status"></p>
     <table class="saker" aria-labelledby="saker-t" data-spor="U-5 · U-6 · U-12 · D-8">
       <thead>
         <tr class="gruppe"><td colspan="2"></td><th colspan="2" scope="colgroup" class="teller"><span>Teller i summene</span></th><th colspan="2" scope="colgroup"><span>Står bare per sak</span></th><td></td></tr>
@@ -351,7 +437,7 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
   <header class="topp"><a class="merke" href="#saksliste"><i aria-hidden="true"></i>Termino</a><span class="skille" aria-hidden="true"></span><span class="prosjekt">Eksempelprosjekt</span><span class="bruker"><b aria-hidden="true">KN</b><span>Kari Nilsen</span></span></header>
   <main class="arbeid">
     <a class="tilbake" href="#saksliste" aria-label="Saker, til sakslisten i prosjektet"><span aria-hidden="true">←</span> Saker</a>
-    <h1>Saken</h1>
+    <h1 id="valgt-sak">Saken</h1>
     <p class="stubb">Saken åpnes her, som fra sakslisten. Den er ikke en del av skissen. <a href="#rapport">Tilbake til rapporten</a></p>
   </main>
 </section>
@@ -364,7 +450,7 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
     <div class="hode">
       <div>
         <h1>Rapport</h1>
-        <p class="meta">Sakene slik de står nå. Regnet ut 19. desember 2026 kl. 10.42. Begge parter ser de samme tallene.</p>
+        <p class="meta">Status nå · Beregnet 19. desember 2026 kl. 10.42. Begge parter ser samme rapport.</p>
       </div>
       <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
     </div>
@@ -390,6 +476,84 @@ td.tall .merket { display: block; width: fit-content; margin-left: auto; }
 <script>
   const boks = document.getElementById('vis-spor');
   boks.addEventListener('change', () => document.body.classList.toggle('vis-spor', boks.checked));
+
+  const fordeling = document.querySelector('#fordeling');
+  fordeling.onclick = () => {
+    const vis = fordeling.getAttribute('aria-expanded') === 'false';
+    fordeling.setAttribute('aria-expanded', vis);
+    fordeling.textContent = vis ? 'Skjul fordeling på forhold' : 'Vis fordeling på forhold';
+  };
+
+  const alle = document.querySelector('#alle');
+  const ubesvart = document.querySelector('#ubesvart');
+  const saker = [...document.querySelectorAll('.saker .sak')];
+  const knapper = document.querySelectorAll('.grunnlag');
+  const overskrift = document.querySelector('#saker-t');
+  let valgt = alle;
+  let sistBesokt;
+
+  function visSaker(knapp, beskrivelse = '') {
+    valgt = knapp;
+    for (const valg of [alle, ubesvart, ...knapper]) {
+      valg.setAttribute('aria-pressed', valg === valgt);
+    }
+    const koder = knapp.dataset.saker?.split(' ');
+    const celle = knapp.closest('td');
+    const spor = celle?.cellIndex > 2 ? 'Frist' : 'Vederlag';
+    const felt = celle?.cellIndex % 2 === 0 ? 'I endringsordre' : 'Krevd';
+    let antall = 0;
+    for (const sak of saker) {
+      const kode = sak.querySelector('.kode').textContent;
+      sak.hidden = knapp === ubesvart ? !sak.querySelector('.ubesvart') : !!koder && !koder.includes(kode);
+      sak.querySelectorAll('.treff').forEach(td => td.classList.remove('treff'));
+      if (sak.hidden) continue;
+      antall++;
+      if (knapp === ubesvart) sak.querySelector('.ubesvart').classList.add('treff');
+      if (celle) {
+        const rad = [...sak.rows].find(rad => rad.querySelector('.spor')?.textContent === spor);
+        rad.querySelector('[data-etikett="' + felt + '"]').classList.add('treff');
+      }
+    }
+    for (const gruppe of document.querySelectorAll('.gruppehode')) {
+      let neste = gruppe.parentElement.nextElementSibling;
+      while (neste?.matches('.sak[hidden]')) neste = neste.nextElementSibling;
+      gruppe.parentElement.hidden = !neste?.matches('.sak');
+    }
+    document.querySelector('#utvalg').textContent = beskrivelse
+      ? beskrivelse + ' · Viser ' + antall + ' av ' + saker.length + ' saker' : '';
+    overskrift.focus({ preventScroll: true });
+    overskrift.scrollIntoView();
+  }
+
+  for (const knapp of knapper) {
+    const celle = knapp.closest('td');
+    const kategori = celle.closest('tr').querySelector('th').textContent;
+    const navn = [kategori, celle.dataset.etikett, knapp.textContent].join(' · ');
+    knapp.setAttribute('aria-label', navn);
+    knapp.setAttribute('aria-pressed', 'false');
+    knapp.onclick = () => visSaker(knapp, navn);
+  }
+  alle.onclick = () => visSaker(alle);
+  ubesvart.onclick = () => visSaker(ubesvart, 'Uten registrert svar');
+  document.querySelector('#opp').onclick = () => {
+    const maal = valgt.matches('.grunnlag') && valgt.offsetWidth ? valgt : document.querySelector('#summer-t');
+    maal.focus({ preventScroll: true });
+    maal.scrollIntoView({ block: 'center' });
+  };
+
+  for (const lenke of document.querySelectorAll('.kode a')) {
+    lenke.onclick = () => {
+      sistBesokt = lenke;
+      const tittel = lenke.closest('th').querySelector('.tittel').textContent;
+      document.querySelector('#valgt-sak').textContent = lenke.textContent + ' · ' + tittel;
+    };
+  }
+  window.addEventListener('hashchange', hendelse => {
+    if (new URL(hendelse.oldURL).hash === '#saken' && location.hash === '#rapport' && sistBesokt) {
+      sistBesokt.focus();
+      sistBesokt.scrollIntoView({ block: 'center' });
+    }
+  });
 </script>
 </body>
 </html>
