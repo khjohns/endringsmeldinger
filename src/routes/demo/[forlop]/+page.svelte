@@ -18,6 +18,16 @@
     void goto(href);
   }
 
+  // En annen sak i forløpet, fra «Knyttet til» (#3057), ved samme kontrollpunkt.
+  const sak = $derived(page.url.searchParams.get('sak') ?? undefined);
+  const sakFinnes = $derived(
+    !sak ||
+      (!!forloep &&
+        [forloep.journal[0]?.sak_id, ...(forloep.saker ?? []).map((s) => s.sakId)].includes(sak))
+  );
+  const sakslenke = (id: string, punkt: string) => (sakId: string) =>
+    `${resolve('/demo/[forlop]', { forlop: id })}?punkt=${encodeURIComponent(punkt)}&sak=${encodeURIComponent(sakId)}`;
+
   const punkt = $derived.by(() => {
     const valgt = page.url.searchParams.get('punkt');
     const punkter = forloep?.kontrollpunkter ?? [];
@@ -25,8 +35,8 @@
   });
 </script>
 
-{#if forloep && punkt}
-  {#key forloep.id + ':' + punkt}
+{#if forloep && punkt && sakFinnes}
+  {#key forloep.id + ':' + punkt + ':' + (sak ?? '')}
     <Demoforloep
       Skjema={forloep.id === 'BF-05' && page.url.searchParams.has('varsler')
         ? Varseldemo
@@ -36,12 +46,14 @@
       panel={!brukertest}
       onpunkt={(neste) => gaaTil(forloep.id, neste)}
       nySakLenke={resolve('/demo/[forlop]', { forlop: 'BF-05' })}
+      {sak}
+      sakslenke={forloep.saker?.length ? sakslenke(forloep.id, punkt) : undefined}
     />
   {/key}
 {:else}
   <main class="termino melding" role="alert">
     <h1>Fant ikke forløpet</h1>
-    <p>Forløpet eller kontrollpunktet finnes ikke.</p>
+    <p>Forløpet, kontrollpunktet eller saken finnes ikke.</p>
     <a href={resolve('/demo')}>Til brukerforløpene</a>
   </main>
 {/if}

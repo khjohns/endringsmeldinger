@@ -385,3 +385,61 @@ describe('demoruta for brukerforløpet BF-46', () => {
     expect(valgtSpor()).toBe('Manglende medvirkning eller leveranser fra byggherren');
   });
 });
+
+// #3057 og U-10 i BF-06: KOE-saken viser endringsordren under «Knyttet til», og EO-saken viser
+// sakene den omfatter, med lenker til de andre sakene i forløpet.
+describe('demoruta for brukerforløpet BF-06B, med flere saker', () => {
+  const BF06B = finnForloep('BF-06B')!;
+  const sakId = (kode: string) => BF06B.saker!.find((s) => s.kode === kode)!.sakId;
+  const lenke = (id: string) => `/demo/BF-06B?sak=${id}`;
+  // Brevet i EO-saken har et punkt med samme overskrift, så seksjonen i saksomslaget velges.
+  const knyttet = async (overskrift: string) =>
+    within(
+      (await screen.findAllByRole('heading', { name: overskrift }))
+        .map((h) => h.closest('section.knyttet'))
+        .find((x): x is HTMLElement => x instanceof HTMLElement)!
+    );
+
+  it('KOE-saken lenker til EO-saken under «Knyttet til» etter sendingen', async () => {
+    render(Demoforloep, {
+      forloep: BF06B,
+      punkt: 'te-har-mottatt-endringsordren',
+      onpunkt: () => {},
+      sakslenke: lenke,
+    });
+    const seksjon = await knyttet('Knyttet til');
+    const eo = await seksjon.findByRole('link', { name: /EO-14/ });
+    expect(eo).toHaveAttribute('href', lenke(sakId('EO-14')));
+    expect(eo).toHaveTextContent('Endringsordren omfatter denne saken');
+  });
+
+  it('før sendingen har KOE-saken ingen «Knyttet til»', async () => {
+    render(Demoforloep, {
+      forloep: BF06B,
+      punkt: 'bh-skal-sende-endringsordren',
+      onpunkt: () => {},
+      sakslenke: lenke,
+    });
+    expect(await screen.findByRole('heading', { name: BF06B.tittel })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Knyttet til' })).toBeNull();
+  });
+
+  it('EO-saken åpnes fra lenken og lenker til hver KOE-sak den omfatter', async () => {
+    render(Demoforloep, {
+      forloep: BF06B,
+      punkt: 'te-har-mottatt-endringsordren',
+      sak: sakId('EO-14'),
+      onpunkt: () => {},
+      sakslenke: lenke,
+    });
+    const seksjon = await knyttet('Sakene endringsordren omfatter');
+    await seksjon.findAllByRole('link');
+    const lenkene = seksjon.getAllByRole('link');
+    expect(lenkene.map((a) => a.textContent?.match(/KOE-\d+/)?.[0])).toEqual([
+      'KOE-17',
+      'KOE-18',
+      'KOE-21',
+    ]);
+    expect(lenkene[1]).toHaveAttribute('href', lenke(sakId('KOE-18')));
+  });
+});
