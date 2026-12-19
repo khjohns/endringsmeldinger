@@ -146,9 +146,10 @@
     await aapne(null, posten ? id(`endre-${posten.id}`) : id(`svar-${idFor(k.noekkel)}`));
   }
 
+  /** Det kravet krever, inne i en setning: «180 000 kr», «regningsarbeid». */
   const krevdKort = (k: KravISkjemaet) =>
     kravverdi(k)
-      .map(([a]) => a)
+      .map(([a]) => a.toLowerCase())
       .join(', ');
 
   /** Om kravet i avkrysningen i den åpne posten: det kravet krever, og hvor det står. */
