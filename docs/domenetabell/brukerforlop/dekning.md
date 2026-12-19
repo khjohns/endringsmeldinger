@@ -125,6 +125,8 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U38](../../plans/vedtak.md#gr-u38) | — | — | BF-20 |
 | [GR-U39](../../plans/vedtak.md#gr-u39) | — | — | BF-20 |
 | [GR-U42](../../plans/vedtak.md#gr-u42) | — | — | BF-06 |
+| [GR-U43](../../plans/vedtak.md#gr-u43) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
+| [GR-U44](../../plans/vedtak.md#gr-u44) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [HF-U1](../../plans/vedtak.md#hf-u1) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret | BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |
 | [HF-U2](../../plans/vedtak.md#hf-u2) | — | — | BF-01V |
 | [HF-U3](../../plans/vedtak.md#hf-u3) | — | BF-03 te-har-sendt-innlegg | — |
