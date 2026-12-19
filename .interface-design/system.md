@@ -303,8 +303,8 @@ Geist i grensesnittet 18.12, etter en sammenligning med Oslo Sans, Figtree og In
 - **Rytmen i brevskjemaet** (#3142). Den første seksjonsoverskriften står 32 px under siste
   linje i hodet når ingenting står mellom, seksjonene har 24 px på hver side av hårlinja, og
   svarvalgene står 8 px under spørsmålet (`Utkastkort`, `Spoersmaal`, `Knapperad` og `Valg`).
-  «Legg til kravpost» og «Legg til frist» står 12–16 px under posten, på en linje på 24 px med
-  treffflaten utover linja (`skjemaelementer.css`). «Legg til særskilt vederlagsjustering» er en
+  «Legg til kravpost» og «Legg til frist» er kompakte lenkeknapper (`kompakt` i `Knapp`) 12–16 px
+  under posten, fordi den siste åpne posten ikke har luft under seg (`skjemaelementer.css`). «Legg til særskilt vederlagsjustering» er en
   egen seksjon med 12 px over og under linja, så ny post og særskilt justering holdes adskilt
   uten tomrom.
 - **Faste mål har navn i `termino.css`**: hodet over hver seksjon på sporsiden

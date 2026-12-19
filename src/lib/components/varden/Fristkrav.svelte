@@ -930,7 +930,7 @@
         </div>
       {/if}
       <div class="leggtil">
-        <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
+        <Knapp variant="lenke" kompakt id={id('legg-til')} onclick={leggTil}
           ><Plus size={16} aria-hidden="true" />{FRISTKRAV.leggTil}</Knapp
         >
       </div>

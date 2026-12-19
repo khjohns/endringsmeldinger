@@ -49,10 +49,10 @@
       </h3>
       {#if handling}<span class="handling">{@render handling()}</span>
       {:else if hjemmel}<Hjemmel id={`${id}-hjemmel`} numre={hjemmel} />{/if}
+      {#if handling && hjemmel}<span class="under-hodet"
+          ><Hjemmel id={`${id}-hjemmel`} numre={hjemmel} /></span
+        >{/if}
     </div>
-    {#if handling && hjemmel}<p class="under-hodet">
-        <Hjemmel id={`${id}-hjemmel`} numre={hjemmel} />
-      </p>{/if}
   {/if}
   {@render children()}
 </section>
@@ -77,14 +77,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--spacing-3);
+    gap: var(--spacing-1) var(--spacing-3);
   }
   .handling {
     margin-left: auto;
   }
-  /* Hjemmelen rett under overskriften, i flukt med den til venstre. */
+  /* Hjemmelen på en egen linje rett under overskriften, i flukt med den til venstre. */
   .under-hodet {
-    margin-top: calc(-1 * var(--spacing-2));
+    flex-basis: 100%;
   }
   h3 {
     font-size: 20px;

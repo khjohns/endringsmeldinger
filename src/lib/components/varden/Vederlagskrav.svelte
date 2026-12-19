@@ -1116,7 +1116,7 @@
       {/if}
     {/if}
     <div class="leggtil">
-      <Knapp variant="lenke" iFlukt id={id('legg-til')} onclick={leggTil}
+      <Knapp variant="lenke" kompakt id={id('legg-til')} onclick={leggTil}
         ><Plus size={16} aria-hidden="true" />{KRAVSKJEMA.leggTil}</Knapp
       >
       {#each trukne as q (q.id)}
@@ -1200,7 +1200,7 @@
   {:else}
     <section class="seksjon kompakt">
       <div class="leggtil">
-        <Knapp variant="lenke" iFlukt id={id('legg-til-saerskilt')} onclick={leggTilSaerskilt}
+        <Knapp variant="lenke" kompakt id={id('legg-til-saerskilt')} onclick={leggTilSaerskilt}
           ><Plus size={16} aria-hidden="true" />{KRAVSKJEMA.leggTilSaerskilt}</Knapp
         >
       </div>
@@ -1554,7 +1554,7 @@
   .seksjon.kompakt {
     padding-block: var(--spacing-3);
   }
-  .kompakt :global(.knapp:has(svg):not(:hover)) {
+  .kompakt :global(.knapp:has(svg):not(:hover, :focus-visible)) {
     text-decoration: none;
   }
   .kompakt :global(svg) {

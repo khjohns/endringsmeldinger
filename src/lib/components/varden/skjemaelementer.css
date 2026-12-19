@@ -82,22 +82,8 @@
 }
 
 /* «Legg til» som lenke under en liste, i kravskjemaene og endringsordren (system.md). */
-.termino .leggtil .knapp:not(:hover) {
+.termino .leggtil .knapp:not(:hover, :focus-visible) {
   text-decoration: none;
-}
-/* I brevskjemaet står «Legg til» 12–16 px under posten, på en linje på 24 px med treffflaten
-   utover linja, som `kompakt` i `Knapp` (#3142). */
-.termino .brevskjema .leggtil:not(:first-child) {
-  margin-top: calc(var(--spacing-1) - var(--spacing-3));
-}
-.termino .brevskjema .leggtil .knapp-lenke {
-  position: relative;
-  min-height: 24px;
-}
-.termino .brevskjema .leggtil .knapp-lenke::after {
-  content: '';
-  position: absolute;
-  inset: -10px -4px;
 }
 .termino .leggtil svg {
   flex: none;
@@ -112,6 +98,10 @@
   border-bottom: 0;
   background: var(--surface-inset);
   border-radius: var(--r-innfelt);
+}
+/* Den siste posten har ikke luft under seg, så «Legg til» står 12–16 px under den (#3142). */
+.termino .brevskjema .aapen-post:last-child {
+  margin-bottom: 0;
 }
 @media (min-width: 701px) {
   .termino :is(.brevskjema, .innfelte-poster) .aapen-post {
