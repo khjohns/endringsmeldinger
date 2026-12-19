@@ -1,0 +1,259 @@
+{
+  "id": "BF-53",
+  "tittel": "Prosjektlederen leser rapporten for prosjektet og tar den ut til Excel",
+  "brukerhistorie": "BH eller TE åpner rapporten med fanen «Rapport» i sakslisten. Øverst står nøkkeltallene for prosjektet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene i én tabell, gruppert etter forholdet, med delsummen i gruppehodet og én rad per sak: det som er krevd, byggherrens svar, den registrerte enigheten og det som står i en endringsordre, og datoen og antall dager for et krav uten registrert svar. Leseren undersøker en sum ved å velge et nøkkeltall, lese regnestykket og følge en lenke til saken, eller undersøker saker med søk, filter og sortering. Tilbake fra en sak står leseren på samme rad. Excel omfatter hele prosjektet. Begge parter ser de samme tallene.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Prosjektet har 22 krav om endringsordre og fire endringsordrer, som i skissen. De ti første bærer tilfellene: én endringsordre omfatter to av sakene, én er sendt uten krav om endringsordre, én sak bestrider et utsagn i endringsordren, én har et krav etter regningsarbeid, én er trukket og én forstår ikke løsningen. De øvrige gir realistiske størrelser."
+  },
+  "bestilling": "BF-53.md",
+  "prototype": {
+    "fil": "../../design/prototyper/rapporten-for-prosjektet.html",
+    "klikkstier": [
+      {
+        "id": "apne",
+        "start": "saksliste",
+        "dekker": [
+          "1"
+        ],
+        "handlinger": [
+          {
+            "staar": "Krevd vederlag"
+          },
+          {
+            "staar": "Krevd frist"
+          },
+          {
+            "klikk": "Rapport, summene og sakene i prosjektet",
+            "tilstand": "rapport"
+          },
+          {
+            "staar": "Vederlag krevd utenfor EO"
+          }
+        ]
+      },
+      {
+        "id": "lese",
+        "start": "rapport",
+        "dekker": [
+          "2",
+          "5"
+        ],
+        "handlinger": [
+          {
+            "staar": "Vederlag krevd utenfor EO"
+          },
+          {
+            "staar": "Begge parter ser samme rapport"
+          },
+          {
+            "staar": "Hele prosjektet"
+          },
+          {
+            "staar": "Slik leses summene"
+          },
+          {
+            "trykk": "Åpne alle gruppene"
+          },
+          {
+            "staar": "Regningsarbeid"
+          },
+          {
+            "trykk": "Force majeure"
+          },
+          {
+            "staar": "Bestridt i KOE-003"
+          },
+          {
+            "staar": "Trukket"
+          },
+          {
+            "trykk": "Alle kolonner"
+          },
+          {
+            "staar": "Registrert enighet"
+          },
+          {
+            "staar": "Subsidiært 420 000 kr"
+          },
+          {
+            "trykk": "Last ned som Excel"
+          }
+        ]
+      },
+      {
+        "id": "sum",
+        "start": "rapport",
+        "dekker": [
+          "3"
+        ],
+        "handlinger": [
+          {
+            "trykk": "Vis endringsordrene med frist"
+          },
+          {
+            "staar": "har fristforlengelse"
+          },
+          {
+            "staar": "Viser 4 av 26 saker"
+          },
+          {
+            "trykk": "Lukk alle gruppene"
+          },
+          {
+            "klikk": "EO-002",
+            "tilstand": "rapport"
+          },
+          {
+            "staar": "Bestridt i KOE-003"
+          },
+          {
+            "klikk": "KOE-001",
+            "tilstand": "saken"
+          },
+          {
+            "klikk": "Tilbake til rapporten",
+            "tilstand": "rapport"
+          },
+          {
+            "staar": "har fristforlengelse"
+          },
+          {
+            "trykk": "Fjern utvalget"
+          },
+          {
+            "staar": "Hele prosjektet"
+          }
+        ]
+      },
+      {
+        "id": "saker",
+        "start": "rapport",
+        "dekker": [
+          "4"
+        ],
+        "handlinger": [
+          {
+            "fyll": "Finn sak",
+            "tekst": "fjell"
+          },
+          {
+            "staar": "Viser 1 av 26 saker"
+          },
+          {
+            "staar": "Uforutsett fjell i byggegropen"
+          },
+          {
+            "fyll": "Finn sak",
+            "tekst": ""
+          },
+          {
+            "trykk": "Uten registrert svar"
+          },
+          {
+            "staar": "Viser 6 av 26 saker"
+          },
+          {
+            "staar": "Svar ikke registrert"
+          },
+          {
+            "trykk": "Fristforlengelse"
+          },
+          {
+            "staar": "Registrert enighet"
+          },
+          {
+            "trykk": "Krevd"
+          },
+          {
+            "trykk": "Vis vederlagskravene"
+          },
+          {
+            "staar": "er summen av 9 krav"
+          },
+          {
+            "staar": "Viser 14 av 26 saker"
+          }
+        ]
+      },
+      {
+        "id": "tilbake",
+        "start": "rapport",
+        "dekker": [
+          "1",
+          "2"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Saker, til sakslisten i prosjektet",
+            "tilstand": "saksliste"
+          },
+          {
+            "klikk": "Rapport, summene og sakene i prosjektet",
+            "tilstand": "rapport"
+          }
+        ]
+      },
+      {
+        "id": "tomt",
+        "start": "tomt",
+        "dekker": [
+          "6"
+        ],
+        "handlinger": [
+          {
+            "staar": "Ingen krav om endringsordre eller endringsordrer ennå."
+          },
+          {
+            "staar": "0 kr"
+          }
+        ]
+      }
+    ]
+  },
+  "kilder": [
+    "B-10",
+    "B-20",
+    "DL-U17",
+    "EO-U49",
+    "MM-U24",
+    "MM-U40",
+    "MM-U43",
+    "MM-U45",
+    "MM-U46",
+    "MM-U72",
+    "RP-U1",
+    "VS-U96",
+    "VS-U97"
+  ],
+  "venter_paa": [
+    "#3098",
+    "#3099",
+    "#3101"
+  ],
+  "bevis_saker": [],
+  "visninger": [],
+  "endringer": [
+    {
+      "dato": "2026-12-19",
+      "forhold": "#3100",
+      "hva": "Forløpet er registrert som planlagt, med bestillingen og skissen versjon 1 og spørsmålene S-1–S-5."
+    },
+    {
+      "dato": "2026-12-19",
+      "forhold": "#3100",
+      "hva": "Svarene på S-1–S-5 fra oppdragsgiver 19.12 er ført i bestillingen. Skissen versjon 1 viser dem."
+    },
+    {
+      "dato": "2026-12-19",
+      "forhold": "#3100",
+      "hva": "Versjon 2 viser sakene bak tallene og bevarer utvalget når leseren kommer tilbake fra en sak."
+    },
+    {
+      "dato": "2026-12-19",
+      "forhold": "#3150",
+      "hva": "Versjon 3 erstatter versjon 2 etter oppdragsgivers valg 19.12: summene og sakene er én gruppert tabell med én rad per sak. Svarene på S-1 og S-2 er endret, og MM-U72 er ført."
+    }
+  ]
+}
