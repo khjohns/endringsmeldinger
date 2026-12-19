@@ -5295,7 +5295,7 @@
             "BH ser at frafall er et valg bare der pålegget er byggherrens eget, og ikke sammen med at varselet kom for sent. Frafallet avklarer forholdet, totalentreprenøren kan ikke godta det, og endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
             "BH ser at begrunnelsen kreves for punktet om forholdet når BH avslår eller gjør gjeldende at varselet kom for sent, og ellers er valgfri (U-6, D-7).",
             "BH ser hva svaret gjør før sending, og at teksten under «Forbehold» gjelder hele svaret og ikke tolkes. Skjemaet har ikke noe eget spørsmål om vilkår (U-7, D-8).",
-            "BH finner lenken til skjemaet for korrespondansen, der et svar gitt før legges til med kategorien svar og gjelder fra datoen BH oppgir at det ble sendt. Bekreftelsen er opphevet, og byggherrens egen endringsordre sendt utenfor løsningen er ikke med (U-14, avgrensningen).",
+            "BH finner «Registrer tidligere svar» ved tittelen i svaret på forholdet. Lenken åpner skjemaet for korrespondansen, der et svar gitt før legges til med kategorien svar og gjelder fra datoen BH oppgir at det ble sendt. Svaret på vederlag eller frist viser veien dit med «Gå til forholdet». Byggherrens egen endringsordre sendt utenfor løsningen er ikke med (U-9, U-14, avgrensningen).",
             "Har BH vist til et svar utenfor løsningen og gir i stedet et nytt svar på forholdet, sier skjemaet at BH kan være bundet av det tidligere svaret, og brevet sier hva BH tidligere viste til (D-15, G-5). Henvisningen bygges i #1306."
           ],
           "neste": {
@@ -6893,7 +6893,7 @@
                 "gjelder": "a46c0d44-0000-4000-8000-000000000020",
                 "punkt": "forbehold",
                 "overskrift": "5. Forbehold",
-                "laast": "5. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
+                "laast": "5. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
                 "utdypning": "Varselet etter punkt 34.1.2 kom for sent. Subsidiært kom også varselet etter punkt 34.1.3 for sent for den særskilte vederlagsjusteringen. Kalkylen for pelingen er gjennomgått, og 100 000 kr er dokumentert."
               }
             ],
@@ -7715,7 +7715,7 @@
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
                 "punkt": "forbehold",
                 "overskrift": "7. Forbehold",
-                "laast": "7. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet."
+                "laast": "7. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet."
               }
             ],
             "brevtittel": "Svar på krav om fristforlengelse i sak KOE-17",
@@ -8514,7 +8514,7 @@
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
                 "punkt": "forbehold",
                 "overskrift": "7. Forbehold",
-                "laast": "7. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet."
+                "laast": "7. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet."
               }
             ],
             "brevtittel": "Svar på krav om fristforlengelse i sak KOE-17",
@@ -9012,7 +9012,7 @@
                 "gjelder": "a76c11fd-0000-4000-8000-000000000010",
                 "punkt": "forbehold",
                 "overskrift": "2. Forbehold",
-                "laast": "2. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
+                "laast": "2. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
                 "utdypning": "Forholdet var kjent for totalentreprenøren i lang tid før varselet ble sendt."
               }
             ],
@@ -14536,7 +14536,7 @@
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
                 "punkt": "forbehold",
                 "overskrift": "5. Forbehold",
-                "laast": "5. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
+                "laast": "5. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
                 "utdypning": "Byggherren mener varselet kom for sent. Peling på kritisk linje gir subsidiært 12 dager."
               }
             ],
@@ -16990,7 +16990,7 @@
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000020",
                 "punkt": "forbehold",
                 "overskrift": "5. Forbehold",
-                "laast": "5. Forbehold\n\nByggherren har ennå ikke svart på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
+                "laast": "5. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
                 "utdypning": "Varselet etter punkt 34.1.2 kom for sent. Subsidiært kom også varselet etter punkt 34.1.3 for sent for den særskilte vederlagsjusteringen. Kalkylen for pelingen er gjennomgått, og 100 000 kr er dokumentert."
               }
             ],

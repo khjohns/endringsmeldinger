@@ -1058,9 +1058,9 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
  */
 describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
   type Sak = ReturnType<typeof sak>;
-  /** GR-U34 og GR-U33: forbeholdet i punktet «Forbehold» i svaret på vederlaget. */
-  const forbeholdet = (brev: string) =>
-    `Byggherren har ennå ikke svart på totalentreprenørens påberopelse av irregulær endring i ${brev}. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.`;
+  /** GR-U34 og GR-U43: forbeholdet i punktet «Forbehold» i svaret på vederlaget. */
+  const forbeholdet =
+    'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.';
   const innledning = (brev: string) =>
     `Byggherren svarer på totalentreprenørens krav om justering av vederlaget i ${brev}. Beløpene i brevet er eks. mva.`;
   /**
@@ -1083,7 +1083,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
     expect(laast(rad)).toEqual([
       INNLEDNING_VEDERLAG,
       ...punktene(1),
-      `3. Forbehold\n\n${forbeholdet('brev K201-KOE-017-01 av 2. oktober 2026')}`,
+      `3. Forbehold\n\n${forbeholdet}`,
     ]);
   });
 
@@ -1107,7 +1107,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
     expect(tekst).toEqual([
       `${innledning('brev K201-KOE-017-02 av 3. oktober 2026')} Dette er byggherrens nye svar. Byggherrens forrige svar står i brev K201-KOE-017-04 av 5. oktober 2026.`,
       ...punktene(1, '110 000'),
-      `3. Forbehold\n\n${forbeholdet('brev K201-KOE-017-05 av 6. oktober 2026')}`,
+      `3. Forbehold\n\n${forbeholdet}`,
     ]);
     expect(tekst.join('\n')).not.toMatch(/avsl/);
   });
@@ -1125,7 +1125,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
       HINDRET_FOERST(3),
       `4. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\n${SPESIFISERING_JA}`,
       '5. Dagene for frist Sluttfristen\n\nFor frist Sluttfristen godkjenner byggherren 20 dager.',
-      `6. Forbehold\n\n${forbeholdet('brev K201-KOE-017-01 av 2. oktober 2026')}\n\n${FORBEHOLD_FOR.vederlag}`,
+      `6. Forbehold\n\n${forbeholdet}\n\n${FORBEHOLD_FOR.vederlag}`,
       FORBEHOLD_FOR.frist,
     ]);
   });
@@ -1159,7 +1159,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
     expect(laast(rad)).toEqual([
       innledning('brev K201-KOE-017-06 av 7. oktober 2026'),
       ...punktene(1),
-      `3. Forbehold\n\n${forbeholdet('brev K201-KOE-017-05 av 6. oktober 2026')}`,
+      `3. Forbehold\n\n${forbeholdet}`,
     ]);
   });
 
@@ -1189,9 +1189,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
         ),
       ],
     });
-    expect(laast(rad).at(-1)).toBe(
-      `3. Forbehold\n\n${forbeholdet('brev K201-KOE-017-01 av 2. oktober 2026')}`
-    );
+    expect(laast(rad).at(-1)).toBe(`3. Forbehold\n\n${forbeholdet}`);
     const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
     expect(b.sammenfall, 'forbeholdet er ikke et vilkår etter HF-U7').toBe(true);
     expect(enighetensVirkning(s.u(), 'vederlag'), 'grunnlaget er ikke avklart (GR-U7)').toBe(

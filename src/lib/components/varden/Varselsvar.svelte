@@ -351,6 +351,7 @@
 
 <Svarskjema
   {kjernesak}
+  {onforholdet}
   {u}
   {spor}
   tittel={SVARTITTEL_PAA_VARSELET[hjemmel]}

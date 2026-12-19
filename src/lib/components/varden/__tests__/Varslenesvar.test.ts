@@ -30,7 +30,6 @@ import Varselsvar from '#lib/components/varden/Varselsvar.svelte';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { TIDSLINJE, TRAADEN } from '#lib/components/varden/tekster/index.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
-import { svarNeiUtenfor } from './vardenOppsett';
 
 afterEach(cleanup);
 
@@ -103,7 +102,6 @@ async function skjemaet(journal: Journalrad[]) {
 }
 
 const seBrevet = async () => {
-  await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
 

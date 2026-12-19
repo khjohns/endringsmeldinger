@@ -23,7 +23,6 @@ import { reaktiv } from './reaktiv.svelte.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
-import { svarNeiUtenfor } from './vardenOppsett';
 
 const medFristkrav = skrevet(medGrunnlag, 'TE', {
   type: 'krav',
@@ -119,7 +118,6 @@ const maatteForstaa = () =>
   });
 const ferdig = () => fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
 const seBrevet = async () => {
-  await svarNeiUtenfor();
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
 const vurderingen = (sendt: TilBrevkontrollen[]) =>

@@ -758,6 +758,7 @@
 
 <Svarskjema
   forbeholdFoldet
+  {onforholdet}
   lagfeil={!stoppet && lagene === null}
   {kjernesak}
   {u}

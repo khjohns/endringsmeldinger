@@ -765,37 +765,27 @@ export function korrespondansenFraByggherren(u: Utledning): Dokument[] {
 }
 
 /**
- * GR-U34 punkt 1 og 6, OV-U45: et brev fra løsningen som svarer på vederlag eller frist mens
- * forholdet er ubesvart, sier om byggherren alt har svart på påberopelsen utenfor løsningen. Et
- * registrert dokument er korrespondanse fra byggherren som ikke er rettet, og datoen er ikke etter
- * brevet. Om byggherren har svart, kontrolleres ikke (punkt 7).
+ * GR-U34 punkt 1 og 6, OV-U45, GR-U43: et brev fra løsningen som svarer på vederlag eller frist
+ * mens forholdet er ubesvart, kan vise til byggherrens svar på påberopelsen utenfor løsningen, og
+ * har ellers forbeholdet. Et registrert dokument er korrespondanse fra byggherren som ikke er
+ * rettet, og datoen er ikke etter brevet. Om byggherren har svart, kontrolleres ikke (punkt 7).
  */
 function svaretUtenforLoesningen(
   k: Extract<Kommando, { type: 'brev' | 'revisjon' }>,
   u: Utledning,
   sendt: string | null,
-  brevetsDato: string,
-  /** Usann i forhåndsvisningen, som viser forbeholdet til byggherren har svart. */
-  svaretKreves: boolean
+  brevetsDato: string
 ): Avvisning | null {
   const svaret = k.svart_utenfor_loesningen;
-  const spoersmaalet =
-    sendt === null &&
-    forbeholdetGjelder([k.svar].flat(), u.spor.forhold.gjeldendeSvar !== null, u.frafalt);
-  if (!spoersmaalet)
-    return svaret === undefined
-      ? null
-      : avvis(
-          'INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN',
-          'Forholdet er besvart eller avklart, eller brevet svarer på forholdet, så brevet viser ikke til et svar utenfor løsningen.'
-        );
-  if (svaret === undefined && !svaretKreves) return null;
-  if (svaret === undefined)
+  if (svaret === undefined) return null;
+  if (
+    sendt !== null ||
+    !forbeholdetGjelder([k.svar].flat(), u.spor.forhold.gjeldendeSvar !== null, u.frafalt)
+  )
     return avvis(
-      'MANGLER_SVAR_UTENFOR_LOESNINGEN',
-      'Oppgi om du alt har svart på påberopelsen av forholdet utenfor løsningen.'
+      'INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN',
+      'Forholdet er besvart eller avklart, eller brevet svarer på forholdet, så brevet viser ikke til et svar utenfor løsningen.'
     );
-  if (svaret === false) return null;
   if ('dato' in svaret && !svaret.identifikasjon.trim())
     return avvis('UGYLDIG_FORM', 'Identifikasjonen av dokumentet med svaret er tom.');
   if ('dato' in svaret)
@@ -870,7 +860,7 @@ export function nyttelastkontroll(
   brevetsDato: string,
   utdypningKreves = true
 ): Avvisning | null {
-  const felles = fellesHindre(k, part, p, regler, brevetsDato, utdypningKreves);
+  const felles = fellesHindre(k, part, p, regler, brevetsDato);
   if (felles) return felles;
   const u = p.saken;
   switch (k.type) {
@@ -921,8 +911,7 @@ function fellesHindre(
   part: Part,
   p: SakenPaaDagen,
   regler: Regelsett,
-  brevetsDato: string,
-  utdypningKreves: boolean
+  brevetsDato: string
 ): Avvisning | null {
   const { saken: u, dag: sendt } = p;
   // D-13 i BF-49, OV-U123 punkt 23: et krav, svar, aksept eller varsel lagt til retter
@@ -940,7 +929,7 @@ function fellesHindre(
     if (hinder) return hinder;
   }
   if (k.type === 'brev' || k.type === 'revisjon') {
-    const hinder = svaretUtenforLoesningen(k, u, sendt, brevetsDato, utdypningKreves);
+    const hinder = svaretUtenforLoesningen(k, u, sendt, brevetsDato);
     if (hinder) return hinder;
   }
   if ((k.type === 'brev' || k.type === 'revisjon') && k.endringsordre) {

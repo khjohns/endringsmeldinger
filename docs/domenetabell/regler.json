@@ -1708,6 +1708,13 @@
       "dato": "2026-11-05",
       "ref": "../plans/vedtak.md#gr-u34",
       "radetikett": "GR-U34: Samlevedtaket for svar på vederlag og frist mens forholdet er ubesvart"
+    },
+    {
+      "id": "GR-U43",
+      "type": "vedtak",
+      "dato": "2026-12-19",
+      "ref": "../plans/vedtak.md#gr-u43",
+      "radetikett": "GR-U43: Ja, men brevteksten må samtidig endres"
     }
   ],
   "rader": [
@@ -3474,18 +3481,18 @@
     {
       "id": "GR-39",
       "tilfelle": "Byggherren svarer på vederlag eller frist fra løsningen mens gjeldende versjon av påberopelsen ikke er besvart og forholdet ikke er avklart ved frafall.",
-      "forventet": "Kommandoen sier om byggherren alt har svart utenfor løsningen, og avvises uten svaret. «Nei» gir forbeholdet, og et dokument gir henvisningen, etter GR-U34 punkt 3 og 6. Kommandoen avvises med svaret når forholdet er besvart eller avklart, eller brevet svarer på forholdet. Det registrerte dokumentet er korrespondanse fra byggherren, og datoen er ikke etter brevet.",
+      "forventet": "Uten henvisning har brevet forbeholdet etter GR-U34 punkt 3, uten setningen om at byggherren ennå ikke har svart (GR-U43). Et dokument i kommandoen gir henvisningen etter punkt 6. Kommandoen avvises med henvisningen når forholdet er besvart eller avklart, eller brevet svarer på forholdet. Det registrerte dokumentet er korrespondanse fra byggherren, og datoen er ikke etter brevet.",
       "bh_standpunkt": "Byggherrens opplysning om svaret utenfor løsningen, som løsningen ikke kontrollerer.",
       "rettslig_virkning": "Henvisningen gir ikke noe svar på forholdet og følger ikke med en ny versjon av påberopelsen (GR-U34 punkt 7).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
         "OV-U45",
-        "GR-U34"
+        "GR-U34",
+        "GR-U43"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "regelkoder": [
-        "MANGLER_SVAR_UTENFOR_LOESNINGEN",
         "INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN",
         "UGYLDIG_DATO"
       ]

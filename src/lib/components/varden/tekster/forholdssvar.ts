@@ -56,7 +56,7 @@ export const FORHOLDSSVAR = haerdet({
   virkningSubsidiaertEnig:
     'Svarene på vederlag og frist gjelder subsidiært. Partene er enige om at varselet etter punkt 32.2 kom for sent hvis totalentreprenøren godtar svaret. Enigheten om vederlag og frist får da ingen virkning, og saken avsluttes ikke.',
   /** U-14 og OV-U101: et svar gitt utenfor løsningen legges til som korrespondanse. */
-  leggTilSvar: 'Legg til et svar du har gitt før',
+  leggTilSvar: 'Registrer tidligere svar',
   /** U-13 i BF-49, OV-U6: byggherrens egen endringsordre lagt til som svar. */
   egenEndringsordreSpoersmaal: 'Endringsordre',
   egenEndringsordre: 'Brevet er en endringsordre etter punkt 31.3',

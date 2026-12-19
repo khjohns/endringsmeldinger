@@ -28,13 +28,7 @@ import {
 import { fasteBeloepIKravet, fasteBeloepISvaret } from '../spor/vederlag/format.ts';
 import { SPOR, type Journalrad, type Part, type Spor } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import {
-  medKravpostIder,
-  medP1IkkeAkseptert,
-  medSvaretUtenforLoesningen,
-  mellomlager,
-  P1,
-} from './klient.ts';
+import { medKravpostIder, medP1IkkeAkseptert, mellomlager, P1 } from './klient.ts';
 import { SOM_BREV } from './brevet.ts';
 
 class Sak {
@@ -55,8 +49,7 @@ class Sak {
     },
   ];
 
-  send(part: Part, oppgitt: Record<string, unknown>): void {
-    const kommando = medSvaretUtenforLoesningen(oppgitt, utledJournal(this.journal, KJERNE));
+  send(part: Part, kommando: Record<string, unknown>): void {
     const naa = new Date((this.klokke += 86_400_000));
     const kontekst = {
       sakId: 'sak',

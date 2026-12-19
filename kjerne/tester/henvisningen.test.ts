@@ -1,8 +1,8 @@
 /**
  * Henvisningen til et svar på forholdet byggherren har gitt utenfor løsningen (GR-U34 punkt 1 og
- * 6–7, OV-U45, D-10 i BF-08, #1306). Svarer byggherren på vederlag eller frist mens gjeldende
- * versjon av påberopelsen er ubesvart, sier kommandoen om byggherren alt har svart. «Nei» gir
- * forbeholdet i punkt 3, og et dokument gir henvisningen i punkt 6.
+ * 6–7, OV-U45, GR-U43, D-10 i BF-08, #1306, #3141). Svarer byggherren på vederlag eller frist mens
+ * gjeldende versjon av påberopelsen er ubesvart, gir et dokument i kommandoen henvisningen i punkt
+ * 6. Uten dokumentet har brevet forbeholdet i punkt 3.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -28,10 +28,11 @@ const vederlag = (s: Sak) =>
   svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]);
 const forhold = (s: Sak, resultat: string) =>
   svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: true });
+/** `null` er et brev uten henvisningen. */
 const brev = (s: Sak, svart: unknown) => ({
   type: 'brev',
   svar: [vederlag(s)],
-  svart_utenfor_loesningen: svart,
+  ...(svart === null ? {} : { svart_utenfor_loesningen: svart }),
 });
 /** GR-U34 punkt 6 med GR-U33, med påberopelsen i brev 1 og dokumentet byggherren viser til. */
 const henvisningen = (
@@ -59,21 +60,21 @@ const korrespondanse = (s: Sak, part: 'BH' | 'TE') =>
     dokumentasjon: [randomUUID()],
   }).event_id;
 
-describe('spørsmålet om svaret utenfor løsningen (OV-U45, GR-U34 punkt 1)', () => {
-  it('svaret på vederlaget mens forholdet er ubesvart avvises uten svar på spørsmålet', () => {
+describe('forbeholdet og når henvisningen kan stå (GR-U34 punkt 1 og 3, GR-U43)', () => {
+  it('svaret på vederlaget mens forholdet er ubesvart godtas uten henvisning, med forbeholdet i forhåndsvisningen', () => {
     const s = sakMedKrav();
-    expect(s.avvist('BH', brev(s, null))).toBe('MANGLER_SVAR_UTENFOR_LOESNINGEN');
-    expect(s.avvist('BH', brev(s, false)), 'kontrollsak: «nei»').toBeNull();
-  });
-
-  it('forhåndsvisningen uten svar viser forbeholdet, til byggherren har svart', () => {
-    const s = sakMedKrav();
+    expect(s.avvist('BH', brev(s, null))).toBeNull();
     expect(s.vis('BH', brev(s, null))?.at(-1)).toBe(`3. Forbehold\n\n${FORBEHOLDET}`);
   });
 
-  it('«nei» gir forbeholdet i punkt 3 og lagrer ingen henvisning', () => {
+  it('«nei» er ikke lenger en verdi i kommandoen (GR-U43)', () => {
     const s = sakMedKrav();
-    const rad = s.send('BH', brev(s, false));
+    expect(s.avvist('BH', brev(s, false))).toBe('UGYLDIG_FORM');
+  });
+
+  it('uten henvisning har brevet forbeholdet i punkt 3 og lagrer ingen henvisning', () => {
+    const s = sakMedKrav();
+    const rad = s.send('BH', brev(s, null));
     expect(laast(rad)).toEqual([
       INNLEDNING_VEDERLAG,
       expect.any(String),
@@ -87,7 +88,7 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, GR-U34 punkt 1)', (
   it('svaret avvises når forholdet er besvart i et tidligere brev', () => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent')] });
-    expect(s.avvist('BH', brev(s, false))).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
+    expect(s.avvist('BH', brev(s, EPOSTEN))).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
     expect(s.avvist('BH', brev(s, null)), 'kontrollsak: uten feltet').toBeNull();
   });
 
@@ -106,14 +107,14 @@ describe('spørsmålet om svaret utenfor løsningen (OV-U45, GR-U34 punkt 1)', (
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [forhold(s, 'paalegg_frafalt')] });
     s.send('TE', PAABEROPELSE);
-    expect(s.avvist('BH', brev(s, false))).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
+    expect(s.avvist('BH', brev(s, EPOSTEN))).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
   });
 
-  it('et svar lagt til har ikke spørsmålet, fordi det ikke har noen brevtekst (OV-U80)', () => {
+  it('et svar lagt til har ikke henvisningen, fordi det ikke har noen brevtekst (OV-U80)', () => {
     const s = sakMedKrav();
     expect(
       s.avvisning('BH', {
-        ...brev(s, false),
+        ...brev(s, EPOSTEN),
         sendt: '2026-10-05',
         korrespondansetype: 'brev',
         dokumentasjon: [randomUUID()],
@@ -192,12 +193,12 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     expect(u.spor.forhold.svar).toEqual([]);
   });
 
-  it('henvisningen følger ikke med en ny versjon av påberopelsen: det neste svaret spør igjen (punkt 7)', () => {
+  it('henvisningen følger ikke med en ny versjon av påberopelsen: det neste svaret har forbeholdet uten den (punkt 7)', () => {
     const s = sakMedKrav();
     s.send('BH', brev(s, EPOSTEN));
     s.send('TE', PAABEROPELSE); // Brev 5: forholdet i versjon 2.
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
-    expect(s.avvist('BH', brev(s, null))).toBe('MANGLER_SVAR_UTENFOR_LOESNINGEN');
+    expect(s.vis('BH', brev(s, null))?.at(-1)).toBe(`3. Forbehold\n\n${FORBEHOLDET}`);
     const rad = s.send('BH', brev(s, EPOSTEN));
     expect(laast(rad).slice(-2)).toEqual([
       `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026', 'brev K201-KOE-017-05 av 6. oktober 2026')}`,
@@ -206,16 +207,16 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     expect(utsagnene(s)).toMatchObject([{ gjelder: s.krav('forhold') }]);
   });
 
-  it('en revisjon av vederlagssvaret mens forholdet er ubesvart har også spørsmålet', () => {
+  it('en revisjon av vederlagssvaret mens forholdet er ubesvart kan også ha henvisningen', () => {
     const s = sakMedKrav();
-    s.send('BH', brev(s, false));
+    s.send('BH', brev(s, null));
     const revisjon = (svart: unknown) => ({
       type: 'revisjon',
       erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
       svar: vederlag(s),
-      svart_utenfor_loesningen: svart,
+      ...(svart === null ? {} : { svart_utenfor_loesningen: svart }),
     });
-    expect(s.avvist('BH', revisjon(null))).toBe('MANGLER_SVAR_UTENFOR_LOESNINGEN');
+    expect(s.vis('BH', revisjon(null))?.at(-1)).toBe(`3. Forbehold\n\n${FORBEHOLDET}`);
     const rad = s.send('BH', revisjon(EPOSTEN));
     expect(laast(rad).slice(-2)).toEqual([
       `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
