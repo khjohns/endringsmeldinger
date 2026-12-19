@@ -115,8 +115,12 @@
     background: var(--surface-selected);
     border-color: var(--ink);
   }
+  /* Som et valg som ikke kan endres i `Valg`: dempet, med pekeren for det. */
   label.laast {
-    cursor: default;
+    border-color: var(--rule-strong-color);
+    background: var(--surface-inset);
+    color: var(--ink-3);
+    cursor: not-allowed;
   }
   label:has(input:focus-visible) {
     outline: 2px solid var(--control-focus);

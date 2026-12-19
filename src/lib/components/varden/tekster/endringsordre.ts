@@ -66,10 +66,9 @@ export const ENDRINGSORDREN = haerdet({
     spor === 'vederlag'
       ? 'Velg flere krav når beløpet ikke kan fordeles på kravene.'
       : 'Velg flere krav når dagene ikke kan fordeles på kravene.',
-  krevd: (hva: string) => `krevd ${hva}`,
-  harPosten: (nr: string) => `har posten ${nr}`,
-  utenPost: 'ingen post',
-  avslaatt: 'avslått',
+  harPosten: (nr: string) => `Kravet har posten ${nr}.`,
+  utenPost: 'Kravet har ingen post.',
+  avslaatt: 'Kravet avslås.',
   /** #opplosning i skissen: kravet som er tatt ut, står uten post. */
   tattUt: (krav: string, nr: string) =>
     `${krav} står uten post når det tas ut av ${nr}. Kontroller beløpet i ${nr}.`,

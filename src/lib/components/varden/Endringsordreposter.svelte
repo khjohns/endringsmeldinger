@@ -36,6 +36,7 @@
     type KoeISkjemaet,
     type Postutkast,
     type Postvalg,
+    foersteFeltUnder,
   } from './endringsordre';
   import { ENDRINGSORDREN } from './tekster';
 
@@ -78,19 +79,20 @@
     onendret?.();
   };
 
-  async function aapne(hva: string | null, fokus?: string) {
+  async function aapne(hva: string | null, fokus?: string, felt = false) {
     aapen = hva;
-    if (fokus) await fokuser(() => document.getElementById(fokus));
+    if (fokus)
+      await fokuser(() => (felt ? foersteFeltUnder(fokus) : document.getElementById(fokus)));
   }
 
   function aapnePost(p: Postutkast) {
     tattUtAv = {};
-    void aapne(`post:${p.id}`, id(`post-${p.id}-tittel`));
+    void aapne(`post:${p.id}`, id(`post-${p.id}-tittel`), true);
   }
 
   function aapneKrav(k: KravISkjemaet) {
     svaret = { [k.noekkel]: valg.avslag.includes(k.noekkel) ? 'avslag' : null };
-    void aapne(`krav:${k.noekkel}`, id(`krav-${idFor(k.noekkel)}-tittel`));
+    void aapne(`krav:${k.noekkel}`, id(`krav-${idFor(k.noekkel)}-tittel`), true);
   }
 
   /**
@@ -137,11 +139,20 @@
       const ny = crypto.randomUUID();
       sett(egenPost(valg, k, ny));
       tattUtAv = {};
-      await aapne(`post:${ny}`, id(`post-${ny}-tittel`));
+      await aapne(`post:${ny}`, id(`post-${ny}-tittel`), true);
       return;
     }
     if (valgt === 'avslag') sett(avslaatt(valg, k.noekkel));
     else if (valgt?.startsWith('post:')) sett(inngaarI(valg, valgt.slice(5), k.noekkel));
+    // Som «Ferdig» i en post: neste krav uten post og uten avslag åpnes (#2862).
+    const i = kravene.findIndex((x) => x.noekkel === k.noekkel);
+    const neste = [...kravene.slice(i + 1), ...kravene.slice(0, i)].find(
+      (x) => !postenMed(valg, x.noekkel) && !valg.avslag.includes(x.noekkel)
+    );
+    if (neste) {
+      aapneKrav(neste);
+      return;
+    }
     const posten = postenMed(valg, k.noekkel);
     await aapne(null, posten ? id(`endre-${posten.id}`) : id(`svar-${idFor(k.noekkel)}`));
   }
@@ -158,20 +169,20 @@
     const hvor =
       annen && annen.id !== p.id
         ? annen.kravene.length === 1
-          ? `${ENDRINGSORDREN.harPosten(postnummer(valg, annen))}. ${ENDRINGSORDREN.fjernesVedSamling(postnummer(valg, annen))}`
+          ? `${ENDRINGSORDREN.harPosten(postnummer(valg, annen))} ${ENDRINGSORDREN.fjernesVedSamling(postnummer(valg, annen))}`
           : ENDRINGSORDREN.harPosten(postnummer(valg, annen))
         : valg.avslag.includes(k.noekkel)
           ? ENDRINGSORDREN.avslaatt
           : !annen
             ? ENDRINGSORDREN.utenPost
             : null;
-    return [ENDRINGSORDREN.krevd(krevdKort(k)), hvor].filter(Boolean).join(' · ');
+    return [ENDRINGSORDREN.teKrever(krevdKort(k)), hvor].filter(Boolean).join(' ');
   }
 </script>
 
 {#snippet celler(linjer: [string, string | null][], klasse: string, etikett: string)}
   <div class={klasse}>
-    <span class="visually-hidden">{etikett}:</span>
+    <span class="visually-hidden kolonnenavn">{etikett}:</span>
     {#each linjer as [hoved, under], i (i)}
       <span class={hoved === ENDRINGSORDREN.ikkeUtfylt ? 'ingen' : 'verdi'}>{hoved}</span>
       {#if under}<small>{under}</small>{/if}
@@ -424,7 +435,9 @@
               {@render kravcelle(k)}
               {@render celler(kravverdi(k), 'tall', ENDRINGSORDREN.krevdKolonne)}
               <div class="tall gir">
-                <span class="visually-hidden">{ENDRINGSORDREN.endringsordrenKolonne}:</span>
+                <span class="visually-hidden kolonnenavn"
+                  >{ENDRINGSORDREN.endringsordrenKolonne}:</span
+                >
                 <span class={avslatt ? 'verdi' : 'ingen'}
                   >{avslatt ? ENDRINGSORDREN.avslaas : ENDRINGSORDREN.ingenPost}</span
                 >
@@ -584,6 +597,20 @@
   @media (max-width: 640px) {
     .kolonner {
       display: none;
+    }
+    /* Uten kolonneoverskriftene står navnet over det krevde og det endringsordren gir, og lista
+       har den kraftige linja selv, som i `Postliste`. */
+    .poster {
+      border-top: var(--rule-strong);
+    }
+    .tall .kolonnenavn {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+      color: var(--ink-3);
+      font-size: 12px;
     }
     .rad {
       grid-template-columns: 34px minmax(0, 1fr) auto;

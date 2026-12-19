@@ -218,6 +218,35 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
     expect(prøvd.godtatt, JSON.stringify(prøvd)).toBe(true);
   });
 
+  // Kilde: system.md, «En post i panelet åpner posten og flytter fokus til første felt», og
+  // «Ferdig» som åpner neste som ikke er fylt ut, som i `Postliste` (#2862).
+  it('«Svar» setter fokus på første svarvalg, og «Ferdig» åpner neste krav uten post og uten avslag', async () => {
+    const a = koeSak('koe-a', { frist: true });
+    const b = koeSak('koe-b', { sakskode: KOE_19, frist: true });
+    aapne(a, b);
+    await fyllUt('KOE-18', 'KOE-19');
+    for (let i = 0; i < 2; i++) {
+      await fireEvent.click(screen.getByRole('button', { name: 'Endre F1' }));
+      await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
+    }
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på KOE-18 Fristforlengelse' }));
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('radio', { name: /^Gi kravet en egen post/ })
+      )
+    );
+    await fireEvent.click(screen.getByRole('radio', { name: /^Avslå kravet/ }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+
+    await vi.waitFor(() =>
+      expect(
+        screen.getByRole('heading', { level: 4, name: /KOE-19 Fristforlengelse/ })
+      ).toBeTruthy()
+    );
+    expect(screen.queryByRole('heading', { level: 4, name: /KOE-18/ })).toBeNull();
+  });
+
   // Kilde: EO-U49 punkt 23 (et utsagn kan gjelde kravene i flere saker, og et krav inngår i én
   // post) og `#samling` i skissen versjon 12 (posten kravet sto i, fjernes).
   it('EO-U49 punkt 23: fristkravene i to saker samles i F1, F2 fjernes, og kommandoen har én post om fristen for begge kravene', async () => {

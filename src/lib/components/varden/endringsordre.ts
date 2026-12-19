@@ -409,3 +409,24 @@ export interface Utstedelsesforsoek {
 }
 
 export type SendEndringsordre = (f: Utstedelsesforsoek) => Promise<{ sakId: string }>;
+
+/**
+ * Første felt i posten eller kravet med overskriften `tittelId`, som «Endre» åpner (system.md,
+ * «En post i panelet åpner posten og flytter fokus til første felt»). Et valgt svar i en
+ * gruppe radioknapper får fokus foran det første. Uten felt får overskriften fokus.
+ */
+export function foersteFeltUnder(tittelId: string): HTMLElement | null {
+  const tittel = document.getElementById(tittelId);
+  const felt = tittel
+    ?.closest('li')
+    ?.querySelector<HTMLInputElement>(
+      'input:not(:disabled):not([tabindex="-1"]), textarea:not(:disabled), select:not(:disabled)'
+    );
+  if (felt?.type === 'radio' && felt.name) {
+    const valgt = felt
+      .closest('fieldset')
+      ?.querySelector<HTMLInputElement>(`input[name="${CSS.escape(felt.name)}"]:checked`);
+    return valgt ?? felt;
+  }
+  return felt ?? tittel;
+}

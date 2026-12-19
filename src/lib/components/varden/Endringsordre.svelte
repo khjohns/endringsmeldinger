@@ -63,6 +63,7 @@
     type Postvalg,
     type SendEndringsordre,
     type Utstedelsesforsoek,
+    foersteFeltUnder,
   } from './endringsordre';
   import { ENDRINGSORDREN, SAKSLISTE } from './tekster';
 
@@ -229,11 +230,9 @@
     if (spor === 'vederlag') aapenVederlag = noekkel;
     if (spor === 'frist') aapenFrist = noekkel;
     void tick().then(() =>
-      document
-        .getElementById(
-          id(`${spor}-${hva === 'post' ? `post-${ref}` : `krav-${idFor(ref)}`}-tittel`)
-        )
-        ?.focus()
+      foersteFeltUnder(
+        id(`${spor}-${hva === 'post' ? `post-${ref}` : `krav-${idFor(ref)}`}-tittel`)
+      )?.focus()
     );
   }
 
