@@ -184,8 +184,13 @@ describe('informasjonsflaten om forbeholdet (GR-U43, U-9 og D-10 i BF-08)', () =
 describe('henvisningen til et tidligere svar (GR-U44, GR-U34 punkt 6, U-9 i BF-08)', () => {
   it('«Vis til et tidligere svar» åpner feltene med brevet for påberopelsen, og uten utfylling har brevet forbeholdet', async () => {
     const sendt = await svarskjemaet(medVederlag);
-    await fireEvent.click(visTil());
-    expect(fjern()).toBeVisible();
+    const lenken = visTil();
+    lenken.focus();
+    await fireEvent.click(lenken);
+    // WCAG 2.4.3 og 4.1.2: samme knapp, med fokuset og tilstanden (design-review).
+    expect(fjern()).toBe(lenken);
+    expect(lenken).toHaveFocus();
+    expect(lenken).toHaveAttribute('aria-expanded', 'true');
     expect(
       screen.getByText(/^Vis til svaret du har gitt på påberopelsen i brev 1 av/)
     ).toBeVisible();

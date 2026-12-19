@@ -486,7 +486,7 @@ export const SVARET_UTENFOR = haerdet({
   henvisningenUten: 'Vis til svaret du har gitt på påberopelsen.',
   // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.
   hjelpEldre: (gjeldende: Brevref, eldre: Brevref) =>
-    `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} er ikke et svar på ${brevref(gjeldende)}. Vis ikke til et svar du bare har gitt på ${brevref(eldre)}. Brevet får forbeholdet, og du kan nevne svaret under «Forbehold».`,
+    `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} er ikke et svar på ${brevref(gjeldende)} i løsningen. Vis ikke til et svar du bare har gitt på ${brevref(eldre)}. Brevet får forbeholdet, og du kan nevne svaret under «Forbehold».`,
   dokumentet: 'Dokumentet med svaret',
   ikkeLagtTil: 'Et dokument som ikke er lagt til i saken',
   typen: 'Typen dokument',
