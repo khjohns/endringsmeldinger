@@ -46073,3 +46073,138 @@ Nøkkeltallene tas bort fra sakslisten, og summene står bare i rapporten. Det e
 navn = "C"
 tekst = '''
 Nøkkeltallene flyttes ut av sakslisten. Krevd vederlag og frist beholdes per rad.'''
+
+[[gruppe.vedtak]]
+id = "LV-U107"
+dato = 2026-12-20
+hvem = "oppdragsgiver"
+kilde = ["#3158"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 20.12 i skyøkta for brevblanketten (#3156), spørsmål 1 av 6: laget eller forutsetningen. LV-U85 punkt 2 sier at brevet sier hvilket lag hvert standpunkt står i, og hvilke innsigelser laget forutsetter ikke fører fram. Blanketten sier forutsetningen («Hvis varselet kom i tide», og én felles forutsetning for innsigelser som rammer hele kravet), ikke laget.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 20.12 svarte på de seks spørsmålene med én bokstav per spørsmål, i rekkefølgen spørsmålene ble stilt. Den første bokstaven, svaret på spørsmål 1, var «A». Hele svaret står ordrett i [#3158](https://github.com/khjohns/endringsmeldinger/issues/3158#issuecomment-7895353501).'''
+forhold = [{ art = "endrer", vedtak = "lv-u85" }, { art = "presiserer", vedtak = "lv-u98" }]
+folge = '''
+Bygges i #3161, #3162 og #3163. Oppstillingen står i [regelfila for brevblanketten](../design/prototyper/brevblankett.md), BL-3 og BL-4.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Brevet sier for hvert standpunkt som bare gjelder dersom en innsigelse ikke fører fram, hvilke innsigelser det er, med bestemmelsen når brevet har flere innsigelser. Brevet trenger ikke si hvilket lag standpunktet står i. Et standpunkt ingen innsigelse rammer, framgår som ubetinget. Forhold: endrer LV-U85 punkt 2 annen setning; presiserer LV-U85 punkt 1 og LV-U98 punkt 4; i tråd med LV-U85 punkt 5 og MM-U60 punkt 3.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Brevet sier både hvilket lag hvert standpunkt står i, og hvilke innsigelser laget forutsetter ikke fører fram (LV-U85 punkt 2).'''
+
+[[gruppe.vedtak]]
+id = "LV-U108"
+dato = 2026-12-20
+hvem = "oppdragsgiver"
+kilde = ["#3158"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 20.12 i skyøkta for brevblanketten (#3156), spørsmål 2 av 6: tall bare der parten har oppgitt dem. LV-U97 punkt 2 sier at tabellen viser hvert lag beløpet står i, og punkt 5 at det framgår av innsigelsen og følgen at byggherren ikke godkjenner noe beløp.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 20.12 svarte på de seks spørsmålene med én bokstav per spørsmål, i rekkefølgen spørsmålene ble stilt. Den andre bokstaven, svaret på spørsmål 2, var «A». Hele svaret står ordrett i [#3158](https://github.com/khjohns/endringsmeldinger/issues/3158#issuecomment-7895353501).'''
+forhold = [{ art = "endrer", vedtak = "lv-u97" }]
+folge = '''
+Bygges i #3162 og #3163. Oppstillingen står i [regelfila for brevblanketten](../design/prototyper/brevblankett.md), BL-5 og BL-6.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Brevet meddeler et beløp eller et antall dager bare der parten selv har oppgitt det. Gjør byggherren gjeldende at kravet eller kravposten er tapt, meddeler brevet følgen og ikke noe beløp. Har byggherren oppgitt to tall for samme kravpost eller frist, meddeler brevet begge, og hvilken innsigelse det andre forutsetter ikke fører fram. Hvert tall står ett sted som er en del av brevteksten. Forhold: endrer LV-U97 punkt 2; presiserer LV-U97 punkt 5; i tråd med MM-U60 punkt 7.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som LV-U97 punkt 2: tabellen viser for hver kravpost beløpet i hvert lag det står i.'''
+
+[[gruppe.vedtak]]
+id = "LV-U109"
+dato = 2026-12-20
+hvem = "oppdragsgiver"
+kilde = ["#3158"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 20.12 i skyøkta for brevblanketten (#3156), spørsmål 3 av 6: varselet før regningsarbeidet igangsettes (punkt 34.4). Punkt 34.4 første ledd fastsetter ingen følge av at varselet mangler. LV-U98 punkt 2 og LV-U99 lar brevet meddele en følge med henvisning til punkt 30.3.1 tredje ledd, som en analogi. OV-U115 punkt 11 sier at løsningen ikke avgjør hvilken virkning et manglende eller sent varsel har. KA-U43 og KA-U47 gjør byggherrens begrunnelse valgfri, unntatt ved avslag på forholdet. Oppdragsgiver 20.12 om ruten for regningsarbeid i prototypen, ordrett: «Jeg er for øvrig enig med deg slik du har tegnet ruten for regningsarbeid.»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 20.12 svarte på de seks spørsmålene med én bokstav per spørsmål, i rekkefølgen spørsmålene ble stilt. Den tredje bokstaven, svaret på spørsmål 3, var «B». Hele svaret står ordrett i [#3158](https://github.com/khjohns/endringsmeldinger/issues/3158#issuecomment-7895353501).'''
+forhold = [{ art = "endrer", vedtak = "lv-u99" }, { art = "endrer", vedtak = "lv-u98" }, { art = "endrer", vedtak = "ov-u115" }, { art = "endrer", vedtak = "vs-u121" }]
+folge = '''
+Alternativ B viser til alternativ A i spørsmålet, som lød: «Gjør byggherren gjeldende at byggherren ikke ble varslet før regningsarbeidet ble igangsatt (punkt 34.4 første ledd), meddeler brevet standpunktet uten noen følge. Byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende som følge, og begrunnelsen må stå før svaret sendes. Standpunktet gjør ikke byggherrens øvrige standpunkter til kravposten subsidiære, og gir ikke noe subsidiært beløp. Forhold: opphever LV-U99; endrer LV-U98 punkt 1 og 2 for punkt 34.4, OV-U115 punkt 8 annen setning og punkt 23 for punkt 34.4, KA-U43 og KA-U47 (nytt unntak) og VS-U121; i tråd med OV-U115 punkt 11.» Bygges i #3162.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Gjør byggherren gjeldende at byggherren ikke ble varslet før regningsarbeidet ble igangsatt (punkt 34.4 første ledd), meddeler brevet standpunktet uten noen følge. Byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende som følge, og begrunnelsen må stå før svaret sendes. Standpunktet gjør ikke byggherrens øvrige standpunkter til kravposten subsidiære, og gir ikke noe subsidiært beløp. Forhold: opphever LV-U99; endrer LV-U98 punkt 1 og 2 for punkt 34.4, OV-U115 punkt 8 annen setning og punkt 23 for punkt 34.4, KA-U43 og KA-U47 (nytt unntak) og VS-U121; i tråd med OV-U115 punkt 11.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som A, men begrunnelsen er valgfri, som ellers (KA-U43).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som i dag: brevet meddeler følgen med henvisning til punkt 30.3.1 tredje ledd, som en analogi (LV-U99).'''
+
+[[gruppe.vedtak]]
+id = "OV-U141"
+dato = 2026-12-20
+hvem = "oppdragsgiver"
+kilde = ["#3158"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 20.12 i skyøkta for brevblanketten (#3156), spørsmål 4 av 6: oppgavene over påløpte kostnader (punkt 30.3.1). punkt 30.3.1 tredje ledd fastsetter følgen når totalentreprenøren ikke leverer oppgavene etter første ledd eller oversitter fristen i annet ledd. OV-U115 punkt 12 sier at løsningen ikke avgjør virkningene i punkt 30.3.1 tredje ledd, og oppgavene sendes i dag utenfor løsningen. Om totalentreprenøren kan kreve det påløpte beløpet i løsningen, er ikke besvart (#1434, spørsmål 1).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 20.12 svarte på de seks spørsmålene med én bokstav per spørsmål, i rekkefølgen spørsmålene ble stilt. Den fjerde bokstaven, svaret på spørsmål 4, var «A». Hele svaret står ordrett i [#3158](https://github.com/khjohns/endringsmeldinger/issues/3158#issuecomment-7895353501).'''
+forhold = [{ art = "endrer", vedtak = "ov-u115" }]
+folge = '''
+Spørsmålet om kravet om påløpt beløp står i #1434.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Krever totalentreprenøren det påløpte beløpet for regningsarbeid i løsningen, kan byggherren i svaret gjøre gjeldende at oppgavene over påløpte kostnader ikke er levert etter punkt 30.3.1 første ledd, eller at fristen i annet ledd er oversittet. Brevet meddeler følgen i tredje ledd som byggherrens standpunkt, beløpet byggherren godkjenner etter begrensningen, og beløpet byggherren godkjenner dersom innsigelsen ikke fører fram. Løsningen avgjør ikke om følgen inntrer. Vedtaket gjelder fra kravet om påløpt beløp er vedtatt (#1434). Forhold: endrer OV-U115 punkt 12 første setning.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Spørsmålet avgjøres sammen med kravet om påløpt beløp i #1434. Til da står OV-U115 punkt 12.'''
+
+[[gruppe.vedtak]]
+id = "GR-U45"
+dato = 2026-12-20
+hvem = "oppdragsgiver"
+kilde = ["#3158"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst 20.12 i skyøkta for brevblanketten (#3156), spørsmål 6 av 6: hvor forbeholdet om ubesvart forhold står. GR-U34 punkt 3 sier at forbeholdet står i punktet «Forbehold», sist i brevet, viser til påberopelsen med merking og dato, og sier at standpunktene gjelder under forutsetning av at forholdet gir grunnlag for kravet. Blanketten har det i en egen rute øverst (BL-10). Ordlyden i prototypen rettes uansett til budskapet i GR-U34 punkt 3.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 20.12 svarte på de seks spørsmålene med én bokstav per spørsmål, i rekkefølgen spørsmålene ble stilt. Den sjette bokstaven, svaret på spørsmål 6, var «A». Hele svaret står ordrett i [#3158](https://github.com/khjohns/endringsmeldinger/issues/3158#issuecomment-7895353501).'''
+forhold = [{ art = "endrer", vedtak = "gr-u34" }]
+folge = '''
+Bygges i #3161.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Forbeholdet om at byggherren ikke har svart på forholdet, står først i svaret, før byggherrens standpunkter og tall. Innholdet er som i GR-U34 punkt 3. Forhold: endrer GR-U34 punkt 3 for plasseringen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som GR-U34 punkt 3: forbeholdet står i punktet «Forbehold», sist i brevet.'''
