@@ -1,7 +1,7 @@
 # Brevblanketten – reglene for formen
 
 Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 3. Åpne den lokalt fra
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 4. Åpne den lokalt fra
 grenen. «Vis sporbarhet» viser reglene under på elementene.
 
 Formen er valgt av oppdragsgiver i utforskingen 20.12 og er fasit for utformingen.
@@ -32,7 +32,7 @@ på, står under «Vedtakene».
 | BL-7 | **Følgen av en innsigelse står som en setning i feltet**, som avsenderens standpunkt. Tallet den gir, står til høyre på samme rad. Har raden ikke noe tall, går teksten helt ut. |
 | BL-8 | **Partens egne ord står i egne felt med ledetekst**, skilt fra det løsningen setter inn. Forbehold er en egen seksjon sist. |
 | BL-9 | **Blanketten har en nøytral profil**: svart, hvitt og grått, uten logo. Den bruker ikke Terminos profil. Kravet og svaret ser like ut fra begge parter. |
-| BL-10 | **Forbeholdet om ubesvart forhold står i en egen rute først** i svaret, før standpunktene og tallene, med innholdet i GR-U34 punkt 3 ([GR-U45](../../plans/vedtak.md#gr-u45)). |
+| BL-10 | **Forbeholdet om ubesvart forhold står i en egen rute først** i svaret, før standpunktene og tallene ([GR-U45](../../plans/vedtak.md#gr-u45)). Det sier at standpunktene gjelder under forutsetning av at forholdet gir grunnlag for kravet, og sier ikke at byggherren ikke har svart ([GR-U43](../../plans/vedtak.md#gr-u43)). |
 | BL-11 | **Et samlet brev har ruten «Svaret i korte trekk» øverst** og så én seksjon per spor. Avslaget på forholdet er den felles forutsetningen for vederlaget og fristen. |
 | BL-12 | **Ordlyden ligger tett på kontraktsteksten.** Ledetekstene og følgesetningene bruker ordene i NS 8407, og sier ikke mer enn bestemmelsen. |
 | BL-13 | **Blanketten sier bare følgen når kontrakten fastsetter den.** Varselet etter punkt 34.4 står uten følgesetning, «Hvis …»-rad og beløp, og byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende ([LV-U109](../../plans/vedtak.md#lv-u109)). Oppgavene etter punkt 30.3.1 har følgen i tredje ledd, beløpet etter begrensningen og en «Hvis …»-rad ([OV-U141](../../plans/vedtak.md#ov-u141)). |
@@ -85,8 +85,6 @@ ordrett i #3158.
 - **Kravet om påløpt beløp.** Raden i `#regningsarbeid` B gjelder først når #1434 er avgjort.
 - **Punkt 34.1.3 tredje ledd.** Blanketten sier ikke hvilke utgifter som er «påløpt».
   Byggherren begrunner grensen selv.
-- **Klassen for oppstillingspunktene** i LV-U97 punkt 1, 3 og 6 og LV-U85 punkt 10 er ikke
-  rettet til design i registeret ennå.
 - **Sidebrudd i PDF-en.** En innsigelse, følgen og begrunnelsen må holdes sammen.
 - **Smal skjerm.** Prototypen er tegnet for A4-bredde og er ikke prøvd på 390 px.
 
