@@ -1,7 +1,7 @@
 # Brevblanketten – reglene for formen
 
 Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 1. Åpne den lokalt fra
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 2. Åpne den lokalt fra
 grenen. «Vis sporbarhet» viser reglene under på elementene.
 
 Formen er valgt av oppdragsgiver i utforskingen 20.12 og er fasit for utformingen.
@@ -17,7 +17,7 @@ er prototypetekst. Vedtakene formen avviker fra, står under «Avvik fra gjelden
 | [`#vederlag-felles-innsigelse`](brevblankett.html#vederlag-felles-innsigelse) | Samme poster, avslått forhold og sent varsel etter punkt 34.1.2 |
 | [`#frist`](brevblankett.html#frist) | To frister, og kravet om antall dager kom for sent |
 | [`#samlet-svar`](brevblankett.html#samlet-svar) | Forholdet, vederlaget og fristen i ett svar (#3155) |
-| [`#regningsarbeid`](brevblankett.html#regningsarbeid) | Forslag, ikke avklart: punkt 34.4 uten følgesetning, og punkt 30.3.1 |
+| [`#regningsarbeid`](brevblankett.html#regningsarbeid) | Regningsarbeid: varselet etter punkt 34.4 uten følgesetning (A), og oppgavene etter punkt 30.3.1 (B) |
 
 ## Reglene
 
@@ -35,6 +35,7 @@ er prototypetekst. Vedtakene formen avviker fra, står under «Avvik fra gjelden
 | BL-10 | **Ubesvart forhold står i en egen rute øverst** i svaret, før noe tall. |
 | BL-11 | **Et samlet brev har ruten «Svaret i korte trekk» øverst** og så én seksjon per spor. Avslaget på forholdet er den felles forutsetningen for vederlaget og fristen. |
 | BL-12 | **Ordlyden ligger tett på kontraktsteksten.** Ledetekstene og følgesetningene bruker ordene i NS 8407, og sier ikke mer enn bestemmelsen. |
+| BL-13 | **Blanketten sier bare følgen når kontrakten fastsetter den.** Varselet etter punkt 34.4 står uten følgesetning, «Hvis …»-rad og beløp, og byggherrens begrunnelse er påkrevd. Oppgavene etter punkt 30.3.1 har følgen i tredje ledd, beløpet etter begrensningen og en «Hvis …»-rad. |
 
 ## Ordene som er lagt på kontraktsteksten
 
@@ -67,7 +68,10 @@ utforskingen og er ikke uttømmende.
   standpunkter som er subsidiære. BL-3 og BL-4 bruker «Hvis …»-rader og én felles
   forutsetning.
 - [LV-U99](../../plans/vedtak.md#lv-u99): følgen av et manglende varsel etter punkt 34.4
-  «som en analogi». Se «Uavklart».
+  «som en analogi». BL-13 har ingen følgesetning. Oppdragsgiver 20.12, ordrett: «Jeg er
+  for øvrig enig med deg slik du har tegnet ruten for regningsarbeid.»
+- [VS-U28](../../plans/vedtak.md#vs-u28): oppgavene etter punkt 30.3 går utenfor
+  løsningen. BL-13 gir byggherren en innsigelse etter punkt 30.3.1.
 - Setningen for fast sum som ble beholdt 11.12 i #2741. Blanketten sier «Tilbudet er ikke
   akseptert. Byggherren godkjenner fast sum med beløpet nedenfor».
 - Brevhodet etter Oslo-brevmalen ([LV-U23](../../plans/vedtak.md#lv-u23),
@@ -78,12 +82,8 @@ utforskingen og er ikke uttømmende.
 
 ## Uavklart
 
-- **Varselet etter punkt 34.4.** Kontrakten fastsetter ingen følge av at varselet mangler.
-  Forslaget i `#regningsarbeid` A har ingen følgesetning, og byggherren begrunner selv.
-  Tilstandene 2 og 3 viser følgen i LV-U99.
-- **Oppgavene etter punkt 30.3.1.** Forslaget i `#regningsarbeid` B forutsetter at
-  totalentreprenøren kan kreve det påløpte beløpet i løsningen (#1434), og endrer
-  [VS-U28](../../plans/vedtak.md#vs-u28).
+- **Oppgavene etter punkt 30.3.1.** Raden i `#regningsarbeid` B forutsetter at
+  totalentreprenøren kan kreve det påløpte beløpet i løsningen (#1434).
 - **Punkt 34.1.3 tredje ledd.** Blanketten sier ikke hvilke utgifter som er «påløpt».
   Byggherren begrunner grensen selv.
 - **Sidebrudd i PDF-en.** En innsigelse, følgen og begrunnelsen må holdes sammen.
