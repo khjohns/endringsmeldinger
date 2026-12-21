@@ -7,7 +7,8 @@
 import { ENDRINGSORDRENS_ORD, kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
 import { ENDRINGSORDREPUNKTENE, FORBEHOLDET, OVERSIKTEN, tekstenIDelen } from '../format/brevet.ts';
-import type { Avsnitt } from '../typer.ts';
+import { innsigelsesnoekkel, SAMMENDRAGET, tekstenILeddene } from '../format/blanketten.ts';
+import type { Avsnitt, Blankett } from '../typer.ts';
 
 export {
   dager,
@@ -101,7 +102,7 @@ export const UTEN_BEGRUNNELSE_I_SVARET: readonly string[] = [
 ];
 
 // Forbeholdet har sitt eget felt i svaret.
-const UTEN_BEGRUNNELSE = new Set([...UTEN_BEGRUNNELSE_I_SVARET, FORBEHOLDET]);
+const UTEN_BEGRUNNELSE = new Set([...UTEN_BEGRUNNELSE_I_SVARET, FORBEHOLDET, SAMMENDRAGET]);
 
 /** Et punkt i brevet som tar en begrunnelse (`punkteneMedBegrunnelse`). */
 export interface PunktMedBegrunnelse {
@@ -116,23 +117,87 @@ export interface PunktMedBegrunnelse {
   foerstIPunktet: string;
 }
 
+/**
+ * Stedene for partens begrunnelser i en del i blankettform, med nøklene de har i kommandoen: hver
+ * kravpost og frist, innsigelsen etter en bestemmelse når posten også har et tall som forutsetter at
+ * den ikke fører frem (P4 i eksempel 2), og ellers punktet selv (BL-1, BL-5).
+ */
+function stedeneIBlanketten(a: Avsnitt, { ruter }: Blankett): PunktMedBegrunnelse[] {
+  const rader = ruter.flatMap((r) =>
+    r.art === 'post' ? [r.rad] : r.art === 'tabell' && r.gjelder !== 'del' ? r.rader : []
+  );
+  if (!rader.length) {
+    // Begrunnelsen står etter det siste feltet, så feltet har navnet når punktet har flere.
+    const ledetekst = ruter
+      .flatMap((r) =>
+        r.art === 'felt' && r.ledetekst ? [[r.ledetekst, r.tillegg].filter(Boolean).join(' ')] : []
+      )
+      .at(-1);
+    const navn = ledetekst ?? a.overskrift;
+    return [
+      {
+        punkt: a.punkt!,
+        ...(ledetekst === undefined && a.overskrift ? { overskrift: a.overskrift } : {}),
+        foerstIPunktet: navn ?? a.laast.split('\n\n', 1)[0]!,
+      },
+    ];
+  }
+  return rader.flatMap((rad) => {
+    const [foerste, andre] = rad.celler.map((c) => tekstenILeddene(c.tekst));
+    const navn = foerste === rad.noekkel && andre ? `${foerste} ${andre}` : foerste!;
+    const iRaden = rad.ruter ?? [];
+    return [
+      ...iRaden.flatMap((r, i) => {
+        const hjemmel = r.art === 'felt' && r.tillegg?.match(/^punkt\s(\d+(?:\.\d+)*)/)?.[1];
+        return hjemmel && iRaden.slice(i).some((x) => x.art === 'tallrad' && x.vilkaar)
+          ? [
+              {
+                punkt: innsigelsesnoekkel(rad.noekkel, hjemmel),
+                foerstIPunktet: `${navn}: ${[r.ledetekst, r.tillegg].filter(Boolean).join(' ')}`,
+              },
+            ]
+          : [];
+      }),
+      { punkt: rad.noekkel, foerstIPunktet: navn },
+    ];
+  });
+}
+
+/** En post i tabellen kan også ha en egen rute. Ruten har stedene, og står da for posten. */
+function utenGjentatte(stedene: { gjelder: string; sted: PunktMedBegrunnelse }[]) {
+  const sett = new Set<string>();
+  return stedene
+    .reverse()
+    .filter(({ gjelder, sted }) => {
+      const noekkel = `${gjelder} ${sted.punkt}`;
+      return !sett.has(noekkel) && sett.add(noekkel);
+    })
+    .reverse()
+    .map(({ sted }) => sted);
+}
+
 const punkteneMed = (
   avsnitt: readonly Avsnitt[],
   uten: ReadonlySet<string>
 ): PunktMedBegrunnelse[] =>
-  avsnitt.flatMap((a) => {
-    if (a.punkt === undefined || uten.has(a.punkt)) return [];
-    const foerste = a.oppbygning?.art === 'avsnitt' ? a.oppbygning.deler?.[0] : undefined;
-    return [
-      {
-        punkt: a.punkt,
-        ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
-        ...(foerste?.art === 'kravpost' ? { kravpost: tekstenIDelen(foerste) } : {}),
-        foerstIPunktet:
-          a.overskrift ?? (foerste ? tekstenIDelen(foerste) : a.laast.split('\n\n', 1)[0]!),
-      },
-    ];
-  });
+  utenGjentatte(
+    avsnitt.flatMap((a) => punkteneI(a, uten).map((sted) => ({ gjelder: a.gjelder, sted })))
+  );
+
+const punkteneI = (a: Avsnitt, uten: ReadonlySet<string>): PunktMedBegrunnelse[] => {
+  if (a.punkt === undefined || uten.has(a.punkt)) return [];
+  if (a.oppbygning?.art === 'blankett') return stedeneIBlanketten(a, a.oppbygning);
+  const foerste = a.oppbygning?.art === 'avsnitt' ? a.oppbygning.deler?.[0] : undefined;
+  return [
+    {
+      punkt: a.punkt,
+      ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
+      ...(foerste?.art === 'kravpost' ? { kravpost: tekstenIDelen(foerste) } : {}),
+      foerstIPunktet:
+        a.overskrift ?? (foerste ? tekstenIDelen(foerste) : a.laast.split('\n\n', 1)[0]!),
+    },
+  ];
+};
 
 /**
  * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten står i

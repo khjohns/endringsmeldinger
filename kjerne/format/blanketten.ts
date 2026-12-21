@@ -139,6 +139,23 @@ function leddene(rute: Blankettrute): Blankettledd[] {
 const utdypningene = (ruter: readonly Blankettrute[]) =>
   ruter.flatMap(radruter).flatMap((r) => (r.art === 'utdypning' ? r.tekster : []));
 
+/** Partens egen tekst i et avsnitt. `noekkel` mangler for teksten for et element uten punkter. */
+export interface PartensTekst {
+  noekkel?: string;
+  tekst: string;
+}
+
+/**
+ * Partens egne tekster i avsnittet, i rekkefølgen i brevet: utdypningen under punktet, eller
+ * begrunnelsene i rutene i en blankett, med nøkkelen de har i kommandoen.
+ */
+export function partensTekster(a: Avsnitt): PartensTekst[] {
+  if (iBlankettform(a))
+    return utdypningene(a.oppbygning.ruter).map(({ noekkel, tekst }) => ({ noekkel, tekst }));
+  if (!a.utdypning) return [];
+  return [{ ...(a.punkt === undefined ? {} : { noekkel: a.punkt }), tekst: a.utdypning }];
+}
+
 /** Tallet slik det er skrevet, uten enheten og mellomrommene. */
 const tallet = (tekst: string) =>
   Number(

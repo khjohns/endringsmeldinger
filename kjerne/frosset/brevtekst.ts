@@ -45,8 +45,9 @@ import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
+import { lagBlankett, type Partsforbehold } from './blankett.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
-import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
+import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import {
   erDato,
   erSvarPaaVarselet,
@@ -56,6 +57,9 @@ import {
   KanIkkeUttrykkes,
   kravpostenI,
   norskDato,
+  forholdetErUbesvart,
+  svaretPaaForholdet,
+  utelates,
   type Kravsporsbrevtekst,
   type Saken,
   type Sporsbrevtekst,
@@ -76,8 +80,8 @@ import {
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
 import {
+  avslaget,
   BREVTEKSTEN_I_FORHOLDET,
-  harRisikoen,
   navnetPaaForholdet,
   paaberopelsenAvForholdet,
   STANDPUNKTENE_I_FORHOLDET,
@@ -89,7 +93,6 @@ import { FORHOLDET, INNLEDNINGEN, UTEN_BEGRUNNELSE_I_SVARET, AKSEPTFRISTEN } fro
 import {
   erKravpostvarselhjemmel,
   erSvarbarVarselhjemmel,
-  erVarselhjemmel,
   VARSELSPOR,
   erKravspor,
   type Sakskode,
@@ -140,6 +143,60 @@ export function lagBrevtekst(
     sak: ORD.sak(sakensKode(saken.sakskode), saken.tittel),
   };
 
+  const avsnitt = iBlankettform(t, regler, utdypninger) ?? ordinaertBrev(t, regler, utdypninger);
+  // A4: vedleggene står i teksten med filnavnet, så det som fryses, er teksten og
+  // vedleggene (LV-U2, arbeidsvalg 10 i #790).
+  if (nytt.dokumentasjon.length)
+    avsnitt.push({
+      gjelder: nytt.id,
+      laast: medHardeMellomrom(ORD.vedlegg(nytt.dokumentasjon.map((v) => v.filnavn))),
+    });
+  return avsnitt;
+}
+
+/** Partens forbehold til kravet svaret `s` gjelder, og tekstene for de andre punktene (LV-U81, KA-U87). */
+function forbeholdetISvaret({ utdypning, utdypninger, forbehold }: Utdypning = {}): {
+  tekst: string | undefined;
+  perPunkt: Record<string, string>;
+} {
+  const { [FORBEHOLDET]: iPunktet, ...perPunkt } = utdypninger ?? {};
+  if (utdypning && iPunktet)
+    throw new UtdypningUtenPunkt(
+      'Utdypningen for hele kravet og utdypningen for punktet «Forbehold» er to tekster for samme punkt.'
+    );
+  if (forbehold && (utdypning || iPunktet))
+    throw new UtdypningUtenPunkt(
+      'Forbeholdet og utdypningen for punktet «Forbehold» er to tekster for samme punkt.'
+    );
+  return { tekst: utdypning || iPunktet || forbehold, perPunkt };
+}
+
+/** Brevet i blankettform (#3161), eller `null` når et element i det har bare den ordinære formen. */
+function iBlankettform(t: Tekst, regler: Regelsett, utdypninger: Utdypninger): Avsnitt[] | null {
+  const { nytt, j } = t;
+  const forbeholdene: Partsforbehold[] = [];
+  const iPunktene = new Map(utdypninger);
+  for (const k of nytt.krav) {
+    const { forbehold, ...resten } = utdypninger.get(k.id) ?? {};
+    if (forbehold) forbeholdene.push({ gjelder: k.id, tekst: forbehold });
+    iPunktene.set(k.id, resten);
+  }
+  for (const s of iBrevetsRekkefoelge(nytt.svar)) {
+    const { tekst, perPunkt } = forbeholdetISvaret(utdypninger.get(s.id));
+    if (tekst)
+      forbeholdene.push({
+        gjelder: s.id,
+        tekst,
+        ...(nytt.svar.length > 1 ? { ledetekst: forbeholdetFor(s, j) } : {}),
+      });
+    iPunktene.set(s.id, { utdypninger: perPunkt });
+  }
+  return lagBlankett(t, regler, iPunktene, forbeholdene, (spor) => brevtekstI(spor).blankett);
+}
+
+/** Brevteksten i den ordinære formen, uten vedleggene. */
+function ordinaertBrev(t: Tekst, regler: Regelsett, utdypninger: Utdypninger): Avsnitt[] {
+  const { j, nytt } = t;
   const avsnitt: Avsnitt[] = [];
   const legg = (gjelder: string, laast: string) => {
     const { utdypning, utdypninger: perPunkt, forbehold } = utdypninger.get(gjelder) ?? {};
@@ -268,18 +325,7 @@ export function lagBrevtekst(
   const forbeholdene: Forbeholdet[] = [];
   let omForholdet: OmForholdet | null = null;
   for (const s of svarene) {
-    const { utdypning, utdypninger: oppgitt, forbehold } = utdypninger.get(s.id) ?? {};
-    const perPunkt: Record<string, string> = { ...oppgitt };
-    const iPunktet = perPunkt[FORBEHOLDET];
-    if (utdypning && iPunktet)
-      throw new UtdypningUtenPunkt(
-        'Utdypningen for hele kravet og utdypningen for punktet «Forbehold» er to tekster for samme punkt.'
-      );
-    if (forbehold && (utdypning || iPunktet))
-      throw new UtdypningUtenPunkt(
-        'Forbeholdet og utdypningen for punktet «Forbehold» er to tekster for samme punkt.'
-      );
-    const tekst = utdypning || iPunktet || forbehold;
+    const { tekst, perPunkt } = forbeholdetISvaret(utdypninger.get(s.id));
     if (tekst) forbeholdene.push({ s, tekst });
     const setninger = forbeholdetForForholdet(s, t).join(' ');
     if (setninger) {
@@ -297,11 +343,7 @@ export function lagBrevtekst(
         forholdssvaret ? nummerI.get(`${forholdssvaret.id} ${punkt}`) : undefined,
     });
     forholdetStaar ||= punktene.some((p) => p.punkt === FORHOLDET);
-    leggPunkter(s.id, punktene, undefined, UTEN_BEGRUNNELSE_I_SVARET, {
-      utdypninger: Object.fromEntries(
-        Object.entries(perPunkt).filter(([punkt]) => punkt !== FORBEHOLDET)
-      ),
-    });
+    leggPunkter(s.id, punktene, undefined, UTEN_BEGRUNNELSE_I_SVARET, { utdypninger: perPunkt });
   }
   // U-6 i BF-37: ett nummerert punkt per varsel når brevet har flere.
   const flereVarsler = bareVarsler(nytt) && nytt.utsagn.length > 1;
@@ -358,10 +400,6 @@ export function lagBrevtekst(
       });
     });
   }
-  // A4: vedleggene står i teksten med filnavnet, så det som fryses, er teksten og
-  // vedleggene (LV-U2, arbeidsvalg 10 i #790).
-  if (nytt.dokumentasjon.length)
-    legg(nytt.id, ORD.vedlegg(nytt.dokumentasjon.map((v) => v.filnavn)));
   return avsnitt;
 }
 
@@ -395,25 +433,6 @@ interface Forbeholdet {
 interface OmForholdet {
   s: Svar;
   setninger: string;
-}
-
-/** Svaret på forholdet i brevet, eller gjeldende svar før brevet (A2, OV-U32). */
-function svaretPaaForholdet({ j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>) {
-  return (
-    nytt.svar.find((x) => x.spor === 'forhold') ??
-    (saken.svarPaaPaaberopelsen ? j.svar(saken.svarPaaPaaberopelsen) : undefined)
-  );
-}
-
-/**
- * GR-U26 og GR-U34: byggherren svarer på vederlag eller frist uten å ha svart på gjeldende
- * versjon av forholdet, i brevet eller før det, og forholdet er ikke avklart ved frafall (GR-U23).
- */
-function forholdetErUbesvart(s: Svar, { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>): boolean {
-  return (
-    erKravspor(s.spor) &&
-    forbeholdetGjelder(nytt.svar, saken.svarPaaPaaberopelsen !== null, saken.avklartVedFrafall)
-  );
 }
 
 /** Punktet for utdypningen for hele svaret, under den faste teksten etter GR-U34 (KA-U87 punkt 1). */
@@ -1190,20 +1209,6 @@ function rettidighetstekst(
 }
 
 /**
- * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
- * påberopt at det kom for sent før. Svaret på forespørselen etter § 33.6.2 er ikke et varsel,
- * etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63). Det gjelder også svaret bare
- * på varselet (VS-U110).
- */
-function utelates(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  t: Pick<Tekst, 'saken' | 'nytt'>
-): boolean {
-  if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
-  return !innsigelsenFoer(p, t);
-}
-
-/**
  * VS-U108 for et svar som ikke er skrevet ennå: om standpunktet om rettidighet `p` i et svar i sporet
  * `spor` står i brevet, med innsigelsene fra svarene før (`Saken.innsigelseneFoer`, #2736). `utelates`
  * leser bare innsigelsene i saken og sporet til svaret med `p`.
@@ -1312,17 +1317,6 @@ function forbeholdetFor(s: Svar, j: Journalen): string {
     ? ORD.forbeholdFor(svaretGjelder(s).del, e.utsagn.hjemmel, e.utsagn.arbeid)
     : ORD.forbeholdFor(svaretGjelder(s).del, undefined, undefined);
 }
-
-/**
- * MM-U50, LV-U41: hva byggherren avslo i svaret på forholdet, slik svarene og forespørselen nevner
- * det med de samme ordene.
- */
-const avslaget = (g: Svar, j: Journalen): 'endringsordren' | 'risikoen' | 'forholdet' =>
-  g.beslutningsgrunnlag.varslingsplikt
-    ? 'endringsordren'
-    : harRisikoen(j.krav(g.gjelder))
-      ? 'risikoen'
-      : 'forholdet';
 
 /** Det svaret viser til, med brevet det står i (LV-U4 punkt 7). */
 function beskriv(id: string, j: Journalen): string {

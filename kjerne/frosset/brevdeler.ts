@@ -4,8 +4,9 @@
  * og teksten i sporene (`kjerne/spor/<spor>/tekst.ts`) bygger på dem.
  */
 
+import { partensTekster } from '../format/blanketten.ts';
 import { datoForDokumentet, erRegistrert, kalenderdag } from '../format/leser.ts';
-import type { Subsidiaergrunn } from '../regler/forhold.ts';
+import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
@@ -18,6 +19,7 @@ import {
   OMTALEN,
   VARSELET_GITT,
 } from './ordlyd.ts';
+import { erKravspor, erVarselhjemmel } from '../typer.ts';
 import type {
   Avsnittsdel,
   Dokument,
@@ -36,6 +38,7 @@ import type {
   Utsagn,
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
+import type { Sporsblankett } from './blankettdeler.ts';
 import type { InnsigelseFoer } from './standpunkt.ts';
 
 /**
@@ -248,13 +251,15 @@ export class Journalen {
   }
 
   /**
-   * Utdypningen under elementet i brevteksten i brevet det står i. Et element med punkter har
-   * ingen utdypning for hele elementet (LV-U70).
+   * Partens tekst for hele elementet i brevet det står i: utdypningen under elementet, som ikke har
+   * punkter (LV-U70), eller i en blankett teksten med nøkkelen `noekkel`.
    */
-  utdypning(element: string, dokument: string): string | undefined {
+  utdypning(element: string, dokument: string, noekkel: string): string | undefined {
     return this.brev
       .get(dokument)
-      ?.dokument.brevtekst?.find((a) => a.gjelder === element && a.punkt === undefined)?.utdypning;
+      ?.dokument.brevtekst?.filter((a) => a.gjelder === element)
+      .flatMap(partensTekster)
+      .find((t) => t.noekkel === undefined || t.noekkel === noekkel)?.tekst;
   }
 
   /** VS-U20, OV-U5: brevet varselet står i, som et registrert varsel eller det første fristkravet. */
@@ -357,6 +362,8 @@ export interface Sporsbrevtekst {
   kravetOm?: string;
   /** Innledningen i byggherrens svar, uten setningene om byggherrens forrige svar (LV-U34, LV-U41, LV-U73). */
   innledning(krav: Krav, t: Pick<Tekst, 'j'>): string;
+  /** Delene i blankettform (#3161). Uten dem får hele brevet den ordinære formen. */
+  blankett?: Sporsblankett;
   /** Punktene i byggherrens svar, i brevets rekkefølge (LV-U34, LV-U78). */
   temaer(krav: Krav, t: Tekst, regler: Regelsett): Tema[];
   /**
@@ -465,6 +472,42 @@ export function innsigelsenFoer(
   return saken.innsigelseneFoer[svaret.spor].find(
     (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel
   )?.dokument;
+}
+
+/**
+ * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
+ * påberopt at det kom for sent før. Svaret på forespørselen etter § 33.6.2 er ikke et varsel,
+ * etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63). Det gjelder også svaret bare
+ * på varselet (VS-U110).
+ */
+export function utelates(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  t: Pick<Tekst, 'saken' | 'nytt'>
+): boolean {
+  if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
+  return !innsigelsenFoer(p, t);
+}
+
+/** Svaret på forholdet i brevet, eller gjeldende svar før brevet (A2, OV-U32). */
+export function svaretPaaForholdet({ j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>) {
+  return (
+    nytt.svar.find((x) => x.spor === 'forhold') ??
+    (saken.svarPaaPaaberopelsen ? j.svar(saken.svarPaaPaaberopelsen) : undefined)
+  );
+}
+
+/**
+ * GR-U26 og GR-U34: byggherren svarer på vederlag eller frist uten å ha svart på gjeldende
+ * versjon av forholdet, i brevet eller før det, og forholdet er ikke avklart ved frafall (GR-U23).
+ */
+export function forholdetErUbesvart(
+  s: Svar,
+  { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
+): boolean {
+  return (
+    erKravspor(s.spor) &&
+    forbeholdetGjelder(nytt.svar, saken.svarPaaPaaberopelsen !== null, saken.avklartVedFrafall)
+  );
 }
 
 /** Et tema i byggherrens svar: punktet og overskriften (LV-U34). */

@@ -713,3 +713,96 @@ export const ENDRINGSORDRENS_ORD = {
     ingen: 'Endringen har ingen konsekvenser for SHA, kvalitet eller annet.',
   },
 };
+
+// ---------- Brevblanketten (`blankett.ts` og `blankettdeler.ts`, #3161) ----------
+
+/** Kravene i sporene, slik svaret på forholdet nevner dem (eksempel 3, 5 og 11). */
+export const kravenesOmtale = (om: readonly string[]) =>
+  `${om.length > 1 ? 'kravene' : 'kravet'} om ${liste([...om])}`;
+
+/**
+ * Ordene delene i blanketten har felles. En setning med en henvisning til et brev er delt i leddene,
+ * med henvisningen som `L`. Ordlyden er prototypens (`docs/design/prototyper/brevblankett.html`).
+ */
+export const BLANKETTENS_ORDLYD = {
+  /** BL-20: kortformen når brevnummeret er entydig i saken. */
+  brevet: (nummer: number, dato: string) => `brev ${nummer} av ${dato}`,
+  del: 'del',
+  gjelderBareDersom: ' gjelder bare dersom ',
+  hvis: (vilkaar: string) => `hvis ${vilkaar}`,
+  begrunnelsen: {
+    TE: 'Totalentreprenørens begrunnelse',
+    BH: 'Byggherrens begrunnelse',
+  } satisfies Record<Part, string>,
+  forbeholdet: {
+    TE: 'Totalentreprenørens forbehold',
+    BH: 'Byggherrens forbehold',
+  } satisfies Record<Part, string>,
+  forbehold: 'Forbehold',
+  akseptfrist: 'Akseptfrist',
+
+  forSent: <L>(om: readonly (string | L)[], foer: L | null, foelgen?: string): (string | L)[] => [
+    'Byggherren gjør gjeldende at ',
+    ...om,
+    ' kom for sent',
+    ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
+    `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
+  ],
+  girOpp: <L>(foer: L, om: readonly (string | L)[]): (string | L)[] => [
+    'Byggherren gir opp innsigelsen i ',
+    foer,
+    ' og gjør ikke gjeldende at ',
+    ...om,
+    ' kom for sent.',
+  ],
+  gjoerIkkeGjeldende: <L>(om: readonly (string | L)[]): (string | L)[] => [
+    'Byggherren gjør ikke gjeldende at ',
+    ...om,
+    ' kom for sent.',
+  ],
+  erstatter: <L>(brevet: L): (string | L)[] => [
+    'Kravet erstatter totalentreprenørens krav i ',
+    brevet,
+    '.',
+  ],
+  /** LV-U73. */
+  forrigeSvar: <L>(brevet: L): (string | L)[] => [
+    'Dette er byggherrens nye svar. Byggherrens forrige svar står i ',
+    brevet,
+    '.',
+  ],
+
+  sammendrag: {
+    overskrift: 'Sammendrag',
+    del: 'Del',
+    /** Kolonnene i svaret (BL-11) og i totalentreprenørens samlede brev (BL-25). */
+    kravISvaret: 'Totalentreprenørens krav',
+    krav: 'Totalentreprenørens påberopelse og krav',
+    svar: 'Byggherrens svar',
+  },
+
+  /** Eksempel 12: innsigelsene forespørselen fastholder (LV-U76, LV-U77), med kilden. */
+  fastholdt: {
+    sentVarsel: <L>(
+      svaret: L,
+      varselet: string,
+      varselbrevet: L,
+      hjemmel: string
+    ): (string | L)[] => [
+      'Byggherren fastholder innsigelsen i ',
+      svaret,
+      ` om at ${varselet} i `,
+      varselbrevet,
+      ` kom for sent (punkt ${hjemmel}).`,
+    ],
+    avslaget: <L>(svaret: L, hva: 'endringsordren' | 'risikoen' | 'forholdet'): (string | L)[] => [
+      `Byggherren fastholder ${hva === 'risikoen' ? 'standpunktet' : 'avslaget'} i `,
+      svaret,
+      {
+        endringsordren: ' av kravet på endringsordre.',
+        risikoen: ' om at byggherren ikke har risikoen for forholdet.',
+        forholdet: ' av forholdet.',
+      }[hva],
+    ],
+  },
+};

@@ -1,0 +1,269 @@
+/**
+ * Setter sammen et brev i blankettform (#3161): «Forholdet», delene fra hvert spor, forutsetningene
+ * mellom dem, sammendraget og «Forbehold». Sporene gir sine deler gjennom `Sporsblankett`, og
+ * byggeren i `blankettdeler.ts` gir dem numrene. Et brev er i blankettform bare når hvert element i
+ * det kan være det, så ingen brev får to former. Reglene for formen, BL-1 til BL-27, står i
+ * `docs/design/prototyper/brevblankett.md`.
+ */
+
+import { SAMMENDRAGET } from '../format/blanketten.ts';
+import { FORBEHOLDET } from '../format/brevet.ts';
+import type { Regelsett } from '../regler/regelsett.ts';
+import {
+  FORHOLDSPUNKTET,
+  forholdetFraByggherren,
+  forholdetFraTotalentreprenoeren,
+  forutsetningenEtterSvaret,
+  forutsetningeneFraForholdet,
+} from '../spor/forhold/tekst.ts';
+import {
+  erKravspor,
+  SPOR,
+  type Avsnitt,
+  type Blankettcelle,
+  type Blankettledd,
+  type Blankettrute,
+  type Krav,
+  type Spor,
+  type Svar,
+} from '../typer.ts';
+import {
+  Blankettbygger,
+  type Blankettdel,
+  type Delnavn,
+  felt,
+  ledd,
+  type Sporsblankett,
+} from './blankettdeler.ts';
+import {
+  KanIkkeUttrykkes,
+  norskDato,
+  svaretPaaForholdet,
+  type Tekst,
+  type Utdypninger,
+} from './brevdeler.ts';
+import { iBrevetsRekkefoelge } from './brevtittel.ts';
+import { BLANKETTENS_ORDLYD as ORD } from './ordlyd.ts';
+import { AKSEPTFRISTEN, FORHOLDET } from './tekst.ts';
+
+/** Blankettformen i sporet, eller `undefined` før sporet har den. */
+export type Blankettene = (spor: Spor) => Sporsblankett | undefined;
+
+/** Partens forbehold i et element, og ledeteksten når brevet har flere svar (LV-U81). */
+export interface Partsforbehold {
+  gjelder: string;
+  tekst: string;
+  ledetekst?: string;
+}
+
+/**
+ * Brevteksten i `t.nytt` i blankettform, uten vedleggene, eller `null` når et element i brevet ikke
+ * har blankettform. `utdypninger` er partens tekster uten forbeholdene, som står i `forbeholdene`.
+ */
+export function lagBlankett(
+  t: Tekst,
+  regler: Regelsett,
+  utdypninger: Utdypninger,
+  forbeholdene: readonly Partsforbehold[],
+  blankettene: Blankettene
+): Avsnitt[] | null {
+  const { nytt } = t;
+  if (nytt.opplysninger.length || (nytt.svar.length && nytt.krav.length)) return null;
+  const b = new Blankettbygger(t, regler, utdypninger);
+  const deler = nytt.svar.length ? svarene(b, blankettene) : kravene(b, blankettene);
+  if (!deler?.length) return null;
+  return b.avsnittene([...sammendraget(deler, b), ...deler, ...forbeholdsdelen(forbeholdene, b)]);
+}
+
+/** Totalentreprenørens krav og varsler, og forespørselen, med «Forholdet» først. */
+function kravene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | null {
+  const { nytt } = b.t;
+  const krav = [...nytt.krav].sort((x, y) => SPOR.indexOf(x.spor) - SPOR.indexOf(y.spor));
+  const deler: Blankettdel[] = [];
+  for (const k of krav) {
+    const iSporet = blankettene(k.spor)?.krav?.(k, b);
+    if (!iSporet) return null;
+    deler.push(...iSporet);
+  }
+  for (const u of nytt.utsagn) {
+    const iSporet = SPOR.map((spor) => blankettene(spor)?.utsagn?.(u, b)).find((d) => d);
+    if (!iSporet) return null;
+    deler.push(...iSporet);
+  }
+  const forholdet = forholdetForan(krav, b, blankettene);
+  return forholdet ? [forholdet, ...deler] : deler;
+}
+
+function forholdetForan(krav: readonly Krav[], b: Blankettbygger, blankettene: Blankettene) {
+  const { nytt } = b.t;
+  const foerste = krav[0];
+  if (!foerste) {
+    const varselet = nytt.utsagn.find((u) => u.art === 'varsel');
+    return varselet ? forholdetFraTotalentreprenoeren(varselet.id, 'varsel', b) : null;
+  }
+  if (krav.some((k) => k.spor === 'forhold' || blankettene(k.spor)?.utenForholdet?.(k, b)))
+    return null;
+  return forholdetFraTotalentreprenoeren(
+    foerste.id,
+    krav.every((k) => k.erstatter !== null) ? 'nyVersjon' : 'krav',
+    b
+  );
+}
+
+/** Byggherrens svar, forholdet først (LV-U34, BL-10, BL-11). */
+function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | null {
+  const { j, nytt } = b.t;
+  if (nytt.utsagn.some((u) => u.art !== 'henvisning_til_svar')) return null;
+  const svar = iBrevetsRekkefoelge(nytt.svar);
+  const paaKrav = svar.filter((s) => erKravspor(s.spor));
+  const iBrevet = svar.find((s) => s.spor === 'forhold');
+  const omForholdet = svaretPaaForholdet(b.t);
+  const forholdsdelen: Delnavn = iBrevet
+    ? { gjelder: iBrevet.id, punkt: FORHOLDSPUNKTET }
+    : { gjelder: svar[0]!.id, punkt: FORHOLDET };
+  if (omForholdet) b.forholdet.push(...forutsetningeneFraForholdet(omForholdet, forholdsdelen, j));
+
+  const iSporene: { s: Svar; deler: Blankettdel[] }[] = [];
+  for (const s of svar) {
+    const deler = blankettene(s.spor)?.svar?.(s, b);
+    if (!deler?.length) return null;
+    iSporene.push({ s, deler: s.erstatter ? medForrigeSvar(s.erstatter, deler, b) : deler });
+  }
+  const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
+  const felles = iBrevet !== undefined || paaKrav.length > 1;
+  const foran: Blankettdel[] = [];
+  if (!iBrevet) {
+    const forholdet = forholdetFraByggherren(paaKrav, neste, b);
+    if (forholdet)
+      foran.push(
+        felles && b.forholdet.length
+          ? {
+              ...forholdet,
+              ruter: [...forholdet.ruter, b.forutsetning(neste, b.forholdet)],
+            }
+          : forholdet
+      );
+  }
+  return [
+    ...foran,
+    ...iSporene.flatMap(({ s, deler }) => [
+      ...(s === iBrevet
+        ? medSist(deler, forutsetningenEtterSvaret(s, forholdsdelen, neste, b))
+        : medForutsetningen(deler, felles, b)),
+      ...akseptfristen(s),
+    ]),
+  ];
+}
+
+const medSist = (deler: readonly Blankettdel[], ruter: Blankettrute[]): Blankettdel[] =>
+  deler.map((d, i) => (i === deler.length - 1 ? { ...d, ruter: [...d.ruter, ...ruter] } : d));
+
+const medForrigeSvar = (
+  forrige: string,
+  [foerste, ...resten]: Blankettdel[],
+  b: Blankettbygger
+) => [
+  {
+    ...foerste!,
+    ruter: [
+      felt(ledd(...ORD.forrigeSvar<string | Blankettledd>(b.brevetMed(forrige)))),
+      ...foerste!.ruter,
+    ],
+  },
+  ...resten,
+];
+
+/**
+ * BL-4, BL-27, LV-U107: etter innsigelsene mot hele kravet står det hvilke forutsetninger de neste
+ * delene i svaret har, med innsigelsene i rekkefølgen. Er forutsetningen fra svaret på forholdet
+ * `felles` for flere svar, står den alene ved forholdet, og gjentas her bare sammen med en
+ * innsigelse i sporet.
+ */
+function medForutsetningen(
+  deler: readonly Blankettdel[],
+  felles: boolean,
+  b: Blankettbygger
+): readonly Blankettdel[] {
+  const innsigelser = deler.flatMap((d) => d.innsigelse ?? []);
+  const vilkaarene = [...b.forholdet, ...innsigelser];
+  const fra = deler.map((d) => d.innsigelse !== undefined).lastIndexOf(true) + 1;
+  const neste = deler.slice(fra);
+  if (!neste.length || !vilkaarene.length || (felles && !innsigelser.length)) return deler;
+  const forutsetningen = b.forutsetning(neste, vilkaarene);
+  return deler.map((d, i) => (i === fra ? { ...d, ruter: [forutsetningen, ...d.ruter] } : d));
+}
+
+/** HF-U23 punkt 2: akseptfristen, uten å si hva den betyr. */
+const akseptfristen = (s: Svar): Blankettdel[] =>
+  s.akseptfrist === null
+    ? []
+    : [
+        {
+          gjelder: s.id,
+          punkt: AKSEPTFRISTEN,
+          ruter: [felt(ledd(norskDato(s.akseptfrist)), ORD.akseptfrist)],
+        },
+      ];
+
+/** Sammendraget øverst i et samlet brev (BL-11, BL-25), med en rad for hver del som er i brevet. */
+function sammendraget(deler: readonly Blankettdel[], b: Blankettbygger): Blankettdel[] {
+  const { nytt } = b.t;
+  const elementer = [...nytt.krav, ...nytt.svar];
+  if (elementer.length < 2) return [];
+  const utenRad = elementer.find(
+    (e) => !deler.some((d) => d.gjelder === e.id && d.sammendrag && d.overskrift)
+  );
+  if (utenRad) throw new KanIkkeUttrykkes(`${utenRad.id} mangler i sammendraget av brevet`);
+  const svar = nytt.svar.length > 0;
+  const celle = (tekst: Blankettledd[]): Blankettcelle => ({ tekst });
+  return [
+    {
+      gjelder: nytt.id,
+      punkt: SAMMENDRAGET,
+      overskrift: ORD.sammendrag.overskrift,
+      ruter: [
+        {
+          art: 'tabell',
+          gjelder: 'del',
+          kolonner: [
+            { overskrift: ORD.sammendrag.del },
+            { overskrift: svar ? ORD.sammendrag.kravISvaret : ORD.sammendrag.krav },
+            ...(svar ? [{ overskrift: ORD.sammendrag.svar }] : []),
+          ],
+          rader: deler.flatMap((d) =>
+            d.sammendrag && d.overskrift
+              ? [
+                  {
+                    noekkel: `${d.gjelder}:${d.punkt}`,
+                    celler: [
+                      celle([b.delen(d), ...ledd(` ${d.overskrift}`)]),
+                      celle(d.sammendrag.krav),
+                      ...(svar ? [celle(d.sammendrag.svar ?? [])] : []),
+                    ],
+                  },
+                ]
+              : []
+          ),
+        },
+      ],
+    },
+  ];
+}
+
+/** «Forbehold» sist, med partens tekst for hvert element som har et (BL-8, KA-U82, LV-U81). */
+const forbeholdsdelen = (
+  forbeholdene: readonly Partsforbehold[],
+  b: Blankettbygger
+): Blankettdel[] =>
+  forbeholdene.map(({ gjelder, tekst, ledetekst }, i) => ({
+    gjelder,
+    punkt: FORBEHOLDET,
+    ...(i === 0 ? { overskrift: ORD.forbehold } : {}),
+    ruter: [
+      {
+        art: 'utdypning',
+        ledetekst: ledetekst ?? ORD.forbeholdet[b.t.nytt.avsender],
+        tekster: [{ noekkel: FORBEHOLDET, tekst }],
+      },
+    ],
+  }));
