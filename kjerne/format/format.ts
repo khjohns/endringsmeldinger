@@ -59,13 +59,15 @@ export const FORMAT_MED_BREVHODE = 2;
 export const FORMAT_MED_RAMMETEKST = 3;
 /** LV-U103: opplysningene om avsenderen fryses med brevhodet. */
 export const FORMAT_MED_PARTSOPPLYSNINGER = 4;
+/** #3160: deler i blankettform (`Blankett`) og ordene rundt dem (`Blankettramme`). */
+export const FORMAT_MED_BLANKETT = 5;
 
 /**
  * Det høyeste formatet kjernen leser. Et nytt format leses i én versjon av
  * kjernen før det skrives i den neste, så en tilbakerulling ett trinn ikke
  * stopper noen sak (B-10, #316). `FORMAT` er aldri høyere.
  */
-export const LESERFORMAT = 4;
+export const LESERFORMAT = 5;
 
 export const HENDELSESTYPER = [
   'sak_opprettet',
@@ -474,8 +476,135 @@ const AVSNITTSDEL: Skjema = {
   ],
 };
 
-const AVSNITTSOPPBYGNING: Skjema = {
+const STANDPUNKTLEDD = { standpunkt: { const: true } };
+const BLANKETTLEDD: Skjema = {
   anyOf: [
+    objekt({ art: { const: 'tekst' }, tekst: TEKST, ...STANDPUNKTLEDD }, ['art', 'tekst']),
+    objekt(
+      { art: { const: 'beloep' }, beloep: { type: 'number' }, tekst: TEKST, ...STANDPUNKTLEDD },
+      ['art', 'beloep', 'tekst']
+    ),
+    objekt(
+      {
+        art: { const: 'dager' },
+        dager: { type: 'integer', minimum: 0 },
+        tekst: TEKST,
+        ...STANDPUNKTLEDD,
+      },
+      ['art', 'dager', 'tekst']
+    ),
+    objekt(
+      {
+        art: { const: 'brevhenvisning' },
+        tekst: TEKST,
+        kilde: objekt({ dokument: ID, element: ID }, ['dokument']),
+        erklaering: { enum: ['fastholder', 'endrer'] },
+        ...STANDPUNKTLEDD,
+      },
+      ['art', 'tekst', 'kilde']
+    ),
+    objekt(
+      {
+        art: { const: 'delhenvisning' },
+        del: { type: 'integer', minimum: 1 },
+        ...STANDPUNKTLEDD,
+      },
+      ['art', 'del']
+    ),
+  ],
+};
+const BLANKETTEKST = liste(BLANKETTLEDD);
+/** Merket for en fotnote, som «*» og «**» (BL-3). */
+const FOTNOTEMERKE: Skjema = { type: 'string', pattern: '^[*]+$' };
+/** Skilletegnene i den låste teksten står ikke i en celle. */
+const CELLETEKST: Skjema = { type: 'string', pattern: '^[^\\t\\n\\r\\f\\v]+$' };
+const BLANKETTCELLE = objekt(
+  {
+    ledetekst: CELLETEKST,
+    tekst: { type: 'array', items: BLANKETTLEDD },
+    merke: FOTNOTEMERKE,
+    tillegg: CELLETEKST,
+  },
+  ['tekst']
+);
+const BLANKETTRADRUTER: Skjema[] = [
+  objekt(
+    {
+      art: { const: 'felt' },
+      ledetekst: TEKST,
+      tillegg: TEKST,
+      tekst: BLANKETTEKST,
+      verdi: BLANKETTEKST,
+    },
+    ['art', 'tekst']
+  ),
+  objekt({ art: { const: 'tallrad' }, ledetekst: TEKST, vilkaar: TEKST, verdi: BLANKETTEKST }, [
+    'art',
+    'ledetekst',
+    'verdi',
+  ]),
+  objekt(
+    {
+      art: { const: 'utdypning' },
+      ledetekst: TEKST,
+      tekster: liste(objekt({ noekkel: ID, navn: TEKST, tekst: TEKST }, ['noekkel', 'tekst'])),
+    },
+    ['art', 'ledetekst', 'tekster']
+  ),
+];
+const BLANKETTRAD = objekt(
+  { noekkel: ID, celler: liste(BLANKETTCELLE), ruter: liste({ anyOf: BLANKETTRADRUTER }) },
+  ['noekkel', 'celler']
+);
+const BLANKETTRUTE: Skjema = {
+  anyOf: [
+    ...BLANKETTRADRUTER,
+    objekt(
+      {
+        art: { const: 'forutsetning' },
+        tekst: BLANKETTEKST,
+        deler: liste({ type: 'integer', minimum: 1 }),
+      },
+      ['art', 'tekst', 'deler']
+    ),
+    objekt({ art: { const: 'post' }, gjelder: { enum: ['kravpost', 'frist'] }, rad: BLANKETTRAD }, [
+      'art',
+      'gjelder',
+      'rad',
+    ]),
+    objekt(
+      {
+        art: { const: 'tabell' },
+        gjelder: { enum: ['kravpost', 'frist', 'del'] },
+        kolonner: liste(
+          objekt(
+            {
+              overskrift: CELLETEKST,
+              merke: FOTNOTEMERKE,
+              vilkaar: { enum: ['overskriften', 'fotnoten'] },
+            },
+            ['overskrift']
+          )
+        ),
+        rader: liste(BLANKETTRAD),
+        sum: liste(BLANKETTCELLE),
+        fotnoter: liste(objekt({ merke: FOTNOTEMERKE, tekst: BLANKETTEKST }, ['merke', 'tekst'])),
+      },
+      ['art', 'gjelder', 'kolonner', 'rader']
+    ),
+  ],
+};
+
+export const AVSNITTSOPPBYGNING: Skjema = {
+  anyOf: [
+    objekt(
+      {
+        art: { const: 'blankett' },
+        del: { type: 'integer', minimum: 1 },
+        ruter: liste(BLANKETTRUTE),
+      },
+      ['art', 'ruter']
+    ),
     objekt({ art: { const: 'avsnitt' }, deler: liste(AVSNITTSDEL) }, ['art']),
     objekt(
       {
@@ -611,6 +740,37 @@ export const RAMMETEKST: Skjema = objekt(
   ['avsender', 'mottaker', 'deres', 'vaar', 'dato', 'prosjekt', 'hilsen', 'underskrift', 'kopi']
 );
 
+const TEKST_ELLER_NULL = { type: ['string', 'null'], minLength: 1 };
+const REFERANSEFELT_ELLER_NULL = { anyOf: [{ type: 'null' }, REFERANSEFELT] };
+
+/** Ordene rundt brevteksten i et brev i blankettform (#3160). Det brevet ikke har, er `null` eller tomt. */
+export const BLANKETTRAMME: Skjema = alleFelt({
+  prosjekt: TEKST_ELLER_NULL,
+  kontrakt: TEKST_ELLER_NULL,
+  merknad: TEKST_ELLER_NULL,
+  sak: REFERANSEFELT,
+  brev: REFERANSEFELT,
+  dato: REFERANSEFELT,
+  fra: REFERANSEFELT,
+  til: REFERANSEFELT,
+  viser_til: { type: 'array', items: alleFelt({ etikett: TEKST, linjer: liste(BLANKETTEKST) }) },
+  underskrift: alleFelt({
+    overskrift: TEKST,
+    navn: liste(
+      alleFelt({
+        etikett: TEKST_ELLER_NULL,
+        navn: TEKST,
+        stilling: TEKST_ELLER_NULL,
+        telefon: TEKST_ELLER_NULL,
+      })
+    ),
+    bekreftelse: TEKST_ELLER_NULL,
+  }),
+  vedlegg: REFERANSEFELT_ELLER_NULL,
+  kopi: REFERANSEFELT_ELLER_NULL,
+  bunntekst: { type: 'array', items: TEKST },
+});
+
 /**
  * `data` i `dokument_registrert`. Elementene kontrolleres hver for seg etter `spor` eller `art`.
  * `spor` hører til et brev registrert som dokumentasjon (OV-U4, OV-U16), som har beskrivelsen
@@ -635,6 +795,7 @@ export const DOKUMENT: Skjema = objekt(
     brevtittel: TEKST,
     brevhode: BREVHODE,
     rammetekst: RAMMETEKST,
+    blankettramme: BLANKETTRAMME,
     tittelopplysninger: TITTEL_OPPLYSNINGER,
     traadtittel: TEKST,
     brevnummer: { type: 'integer', minimum: 1 },

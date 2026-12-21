@@ -1,18 +1,20 @@
 import {
   forhaandsvis,
+  inndelingen,
   vurder,
   utledJournal,
   type Kontekst,
   type Vedleggsoppslag,
 } from '#kjerne/kommandoer/skriving.ts';
-import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import type { Avsnittsinndeling, ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { opprettelse as opprett } from '#kjerne/kommandoer/opprettelse.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
-import { brevhodeI, brevtekstI, rammetekstI } from '#kjerne/format/leser.ts';
+import { blankettrammeI, brevhodeI, brevtekstI, rammetekstI } from '#kjerne/format/leser.ts';
 import type {
   Avsnitt,
   Avvisning,
+  Blankettramme,
   Brevhode,
   Journalrad,
   Part,
@@ -42,6 +44,10 @@ export type Brev =
       deresRef: string[];
       /** Ordene rundt brevteksten slik kjernen fryser dem i format 3 (LV-U100). */
       rammetekst?: Rammetekst;
+      /** Ordene rundt et brev i blankettform (#3160). */
+      blankettramme?: Blankettramme;
+      /** Inndelingen av avsnittene slik kjernen laget dem, til serverkontrollen (#3164). */
+      inndeling: Avsnittsinndeling[];
     }
   | { avvisning: Avvisning };
 
@@ -56,7 +62,14 @@ export const harTekst = (b: Brev | { programfeil: string } | null | undefined): 
 export const brevfeltene = (
   brev: Pick<
     BrevMedTekst,
-    'avsnitt' | 'brevtittel' | 'brevhode' | 'merking' | 'deresRef' | 'rammetekst'
+    | 'avsnitt'
+    | 'brevtittel'
+    | 'brevhode'
+    | 'merking'
+    | 'deresRef'
+    | 'rammetekst'
+    | 'blankettramme'
+    | 'inndeling'
   >
 ): ForhaandsvistBrev => ({
   brevtittel: brev.brevtittel,
@@ -70,6 +83,8 @@ export const brevfeltene = (
         rammetekst: brev.rammetekst,
         ledetekster: brev.avsnitt.map((a) => a.ledetekst ?? null),
       }),
+  inndeling: brev.inndeling,
+  ...(brev.blankettramme === undefined ? {} : { blankettramme: brev.blankettramme }),
 });
 
 /**
@@ -141,12 +156,14 @@ export const stemplet = (sakId: string, part: Part, merking: Saksmerking): Konte
 /** Brevet slik kjernen frøs det i raden. */
 export const brevFraRad = (rad: Journalrad): Extract<Brev, { avsnitt: unknown }> => ({
   avsnitt: brevtekstI(rad),
+  inndeling: inndelingen(rad, brevtekstI(rad) ?? []),
   brevhode: brevhodeI(rad) ?? undefined,
   brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
   brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
   merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
   deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
   rammetekst: rammetekstI(rad) ?? undefined,
+  blankettramme: blankettrammeI(rad) ?? undefined,
 });
 
 export function brevFor(

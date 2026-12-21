@@ -6,6 +6,7 @@ import {
   type Kontekst,
 } from '../../kjerne/kommandoer/skriving.ts';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
+import type { ForhaandsvistBrev } from '../../kjerne/kommandoer/kommando.ts';
 import type { Journalrad } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { opprettSakMedPaaberopelse, skrivHendelse } from '../kommandoer.ts';
@@ -29,7 +30,30 @@ const PAABEROPELSE = {
   utdypning: 'Byggherren har pålagt en annen fundamentering.',
 };
 
-it('begge senderutene avviser merkingen når skriveren leser en ny kontraktsforkortelse (MM-U58)', async () => {
+it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
+  [
+    'merkingen når skriveren leser en ny kontraktsforkortelse (MM-U58)',
+    'K305',
+    'merkingen',
+    () => {},
+  ],
+  [
+    'oppbygningen når begrunnelsen hører til noe annet enn i forhåndsvisningen (#3164)',
+    'K201',
+    'Oppbygningen av brevet',
+    ({ inndeling }) => {
+      const med = inndeling.find((a) => a.utdypning !== undefined);
+      if (!med) expect.fail('Forutsetning: påberopelsen har en begrunnelse');
+      med.gjelder = 'brevet';
+    },
+  ],
+  [
+    'et brev der klienten bare sender ordene (#3164)',
+    'K201',
+    'Oppbygningen av brevet',
+    (brev) => delete (brev as Partial<ForhaandsvistBrev>).inndeling,
+  ],
+])('begge senderutene avviser %s', async (_hva, hosSkriveren, melding, endre) => {
   const sakId = randomUUID();
   const tittel = 'Endret fundamentering';
   const opprett = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, 'TE');
@@ -66,14 +90,16 @@ it('begge senderutene avviser merkingen når skriveren leser en ny kontraktsfork
   const brev = forhaandsvistBrev(vist.hendelser[0]);
   if (!brev?.brevhode) expect.fail('Forutsetning: påberopelsen har brevhode');
   expect(brev?.merking).toBe('K201-KOE-017-01');
+  const { brevhode } = brev;
+  endre(brev);
 
   const vedlegg = new Map();
   const grunnlag = {
     tidspunkt,
     vedlegg,
     sakskode: { ...kontekst.sakskode, tildelt: false },
-    kontraktsforkortelse: 'K305',
-    brevhode: brev.brevhode,
+    kontraktsforkortelse: hosSkriveren,
+    brevhode,
     kontraktsfrister: [],
     berorte: new Map(),
   };
@@ -148,7 +174,7 @@ it('begge senderutene avviser merkingen når skriveren leser en ny kontraktsfork
         success: false,
         error: 'REGELBRUDD',
         rule: 'ANNEN_BREVTEKST',
-        message: expect.stringContaining('merkingen'),
+        message: expect.stringContaining(melding),
       },
     ]);
   }

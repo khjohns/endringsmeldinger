@@ -319,6 +319,8 @@
         deresRef: $state.snapshot(kontroll.deresRef),
         tittel: kontroll.tittel,
         rammetekst: $state.snapshot(kontroll.rammetekst),
+        blankettramme: $state.snapshot(kontroll.blankettramme),
+        inndeling: $state.snapshot(kontroll.inndeling),
       };
       return sendingen.forsoek({
         sakId: sakId!,

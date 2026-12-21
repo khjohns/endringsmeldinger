@@ -17,6 +17,7 @@
 import type { Oere } from '../regler/beloep.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
 import { betegnelsen } from '../spor/frist/format.ts';
+import { deleneIBlanketten } from '../format/blanketten.ts';
 import {
   ENDRINGSORDREPUNKTENE,
   FORBEHOLDET,
@@ -1639,7 +1640,14 @@ export function deleneTilGjengivelse(brevtekst: Avsnitt[]): Gjengivelsesdel[] {
     return [
       ...(a.oppbygning?.art === 'tabell'
         ? [...(a.overskrift === undefined ? [] : [a.overskrift]), a.oppbygning.rader]
-        : [laastMedOppbygning(a) ?? a.laast]),
+        : a.oppbygning?.art === 'blankett'
+          ? [
+              ...(a.overskrift === undefined ? [] : [a.overskrift]),
+              ...deleneIBlanketten(a.oppbygning).map((d) =>
+                typeof d === 'string' || Array.isArray(d) ? d : { ...d, ledetekst: null }
+              ),
+            ]
+          : [laastMedOppbygning(a) ?? a.laast]),
       ...(parten ? [parten] : a.utdypning ? [a.utdypning] : []),
     ];
   });
@@ -1658,8 +1666,15 @@ export function gjengi(brevtekst: Avsnitt[]): string {
     .join('\n\n');
 }
 
+/** Teksten i avsnittene i leserekkefølgen. I en blankett står partens tekst mellom de låste ordene. */
 const deler = (brevtekst: Avsnitt[]) =>
-  brevtekst.flatMap((a) => (a.utdypning ? [a.laast, a.utdypning] : [a.laast]));
+  brevtekst.flatMap((a) =>
+    a.oppbygning?.art === 'blankett'
+      ? [gjengi([a])]
+      : a.utdypning
+        ? [a.laast, a.utdypning]
+        : [a.laast]
+  );
 
 const normalisert = (t: string) => t.replace(/\s+/g, ' ').trim();
 
