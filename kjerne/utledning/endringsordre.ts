@@ -22,6 +22,17 @@ export function endringsordrebrevet(journal: readonly Domenehendelse[]): Dokumen
 /** En post eller et avslag i endringsordren. */
 export type UtsagnIEndringsordren = Extract<Utsagn, { art: 'post' | 'avslag' }>;
 
+/**
+ * Et fradrag: en post om vederlag under 0 kr, eller uten beløp etter enhetsprisene (GFK-U37,
+ * GFK-U38). Et avslag har ikke spor og er aldri et fradrag.
+ */
+export const erFradrag = (
+  p: UtsagnIEndringsordren | { spor: string; fradrag?: boolean; beloep?: number }
+): boolean =>
+  'spor' in p &&
+  p.spor === 'vederlag' &&
+  (p.fradrag === true || (p.beloep !== undefined && p.beloep < 0));
+
 /** Postene og avslagene i brevet med endringsordren, etter ID. */
 export const utsagneneIEndringsordren = (d: Dokument): Map<string, UtsagnIEndringsordren> =>
   new Map(
@@ -31,7 +42,6 @@ export const utsagneneIEndringsordren = (d: Dokument): Map<string, UtsagnIEndrin
 /** En KOE som bestrider utsagn i endringsordren, etter henvisningsraden i EO-saken (EO-U54). */
 export interface BestridtI {
   sak: string;
-  hendelse: string;
   utsagn: string[];
 }
 
@@ -42,7 +52,6 @@ export const bestridelseneIEndringsordren = (journal: readonly Domenehendelse[])
       ? [
           {
             sak: h.henvisning.fraSak,
-            hendelse: h.henvisning.fraHendelse,
             utsagn: h.henvisning.utsagn ?? [],
           },
         ]
@@ -50,17 +59,19 @@ export const bestridelseneIEndringsordren = (journal: readonly Domenehendelse[])
   );
 
 /** Hvorfor kjernen ikke forstår hendelsen i en EO-sak, eller `null`. */
-function grunnen(h: Domenehendelse, i: number, journal: readonly Domenehendelse[]): string | null {
+function grunnen(
+  h: Domenehendelse,
+  i: number,
+  utsagnene: ReadonlyMap<string, UtsagnIEndringsordren>
+): string | null {
   if (i === 0)
     return h.art === 'sak' && h.sakstype === ENDRINGSORDRE
       ? null
       : 'EO-saken begynner ikke med sak_opprettet for en endringsordre';
   if (h.art === 'ukjent') return h.grunn;
   if (i > 1) {
-    const brevet = endringsordrebrevet(journal);
     if (h.art !== 'henvisning' || h.henvisning.art !== 'bestridt_i_krav_om_endringsordre')
       return 'kjernen forstår bare endringsordren og bestridelsene av den i en EO-sak, ennå ikke det andre som kommer etter';
-    const utsagnene = brevet ? utsagneneIEndringsordren(brevet) : new Map();
     return (h.henvisning.utsagn ?? []).every((id) => utsagnene.has(id))
       ? null
       : 'bestridelsen gjelder et utsagn som ikke er en post eller et avslag i endringsordren';
@@ -78,8 +89,10 @@ function grunnen(h: Domenehendelse, i: number, journal: readonly Domenehendelse[
 }
 
 export function utledEndringsordre(journal: Domenehendelse[], regler: Regelsett): Utledning {
+  const brevet = endringsordrebrevet(journal);
+  const utsagnene = brevet ? utsagneneIEndringsordren(brevet) : new Map();
   const begrensninger = journal.flatMap((h, i) => {
-    const grunn = grunnen(h, i, journal);
+    const grunn = grunnen(h, i, utsagnene);
     return grunn === null ? [] : [{ hendelse: h.id, grunn }];
   });
   if (!journal.length)

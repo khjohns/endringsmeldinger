@@ -272,7 +272,6 @@ function utledSporene(
         bestridelsen = {
           endringsordre: u.endringsordre,
           utsagn: u.utsagn,
-          dokument: plass.get(u.id)!.hendelse,
         };
         return;
       // Gjør saken ikke forstått i `lesDokumentet`.

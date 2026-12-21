@@ -16,6 +16,7 @@ import { ENDRINGSORDRE, type Bestridelsesgruppe, type Domenehendelse } from '../
 import { gruppen, virksommeBestridelser } from './bestridelsen.ts';
 import {
   endringsordrebrevet,
+  erFradrag,
   utsagneneIEndringsordren,
   type UtsagnIEndringsordren,
 } from './endringsordre.ts';
@@ -76,9 +77,6 @@ export interface Tellingen {
 
 const harBeloep = (p: PostIEndringsordren): p is Vederlagspost & { beloep: number } =>
   p.spor === 'vederlag' && p.beloep !== undefined;
-
-const erFradrag = (p: PostIEndringsordren): boolean =>
-  p.spor === 'vederlag' && (p.fradrag === true || (p.beloep !== undefined && p.beloep < 0));
 
 const oere = (p: { beloep?: number }): Oere => beloep(p.beloep)!;
 
@@ -141,9 +139,9 @@ const staar = (u: Utledning): boolean =>
 
 /** Telleregelen over sakene i prosjektet (EO-U59). */
 export function telling(saker: readonly SakITellingen[]): Tellingen {
-  const eoSaker = saker.filter(
-    (s) => s.u.forstaatt && s.lest.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE)
-  );
+  const erEoSak = (s: SakITellingen) =>
+    s.lest.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE);
+  const eoSaker = saker.filter((s) => s.u.forstaatt && erEoSak(s));
   // EO-U59 regel 1: hvert utsagn og det som erstatter det, i alle endringsordrene.
   const brevene = eoSaker.flatMap((s) => {
     const brevet = endringsordrebrevet(s.lest);
@@ -151,10 +149,16 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
   });
   const erstattetAv = new Map<string, string[]>();
   const alle = new Map<string, UtsagnIEndringsordren>();
+  const eoFor = new Map<string, string>();
   for (const b of brevene)
     for (const [id, x] of b.utsagn) {
       alle.set(id, x);
-      for (const e of x.erstatter ?? []) erstattetAv.set(e, [...(erstattetAv.get(e) ?? []), id]);
+      eoFor.set(id, b.sak);
+      for (const e of x.erstatter ?? []) {
+        const av = erstattetAv.get(e);
+        if (av) av.push(id);
+        else erstattetAv.set(e, [id]);
+      }
     }
   const erBlad = (id: string) => !erstattetAv.has(id);
 
@@ -192,7 +196,6 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
     };
   });
   const iSummen = new Set(endringsordrene.filter((e) => e.medISummen).map((e) => e.sak));
-  const eoFor = new Map(brevene.flatMap((b) => [...b.utsagn.keys()].map((id) => [id, b.sak])));
 
   let summenAvKravene = 0n;
   const kravUtenBeloep: string[] = [];
@@ -200,7 +203,7 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
   const bestridende: BestridendeKoe[] = [];
   for (const s of saker) {
     const u = s.u;
-    if (!staar(u) || s.lest.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE)) continue;
+    if (!staar(u) || erEoSak(s)) continue;
     const vederlag = u.spor.vederlag.gjeldendeKrav;
     const vederlagStaar = vederlag !== null && !u.spor.vederlag.trukket;
     const fristStaar = u.spor.frist.gjeldendeKrav !== null && !u.spor.frist.trukket;

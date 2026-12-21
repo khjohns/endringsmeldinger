@@ -580,7 +580,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'Endringsordrepost',
     'utsagn',
-    'beloep fradrag frister id justert oppgjoersform spor',
+    'beloep frister id justert oppgjoersform spor',
     ['utledning/telling.ts'],
   ],
   ['FasteBeloep', 'utsagn', 'sum', ['utledning/telling.ts']],
@@ -611,9 +611,10 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'utledning/endringsordre.ts',
     'predikat',
-    'endringsordrebrevet utsagneneIEndringsordren',
+    'endringsordrebrevet erFradrag utsagneneIEndringsordren',
     ['utledning/telling.ts'],
   ],
+  ['Endringsordrepost', 'utsagn', 'beloep fradrag spor', ['utledning/endringsordre.ts:erFradrag']],
   ['utledning/telling.ts:oere', 'utsagn', 'beloep', ['utledning/telling.ts']],
   ['utledning/telling.ts:telling', 'predikat', 'sak utsagn', ['utledning/telling.ts']],
   [

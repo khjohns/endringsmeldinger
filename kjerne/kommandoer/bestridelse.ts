@@ -27,13 +27,14 @@ import { gjortOpp, gruppen, ikkeOpphevet, opphevedeGrupper } from '../utledning/
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
+  erFradrag,
   utsagneneIEndringsordren,
   type UtsagnIEndringsordren,
 } from '../utledning/endringsordre.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kjerne } from '../versjon.ts';
 import { erRegistrering, type Kommando } from './kommando.ts';
-import { kraveneISaken } from './poster.ts';
+import { kraveneISaken, kravetsNoekkel } from './poster.ts';
 
 /** En annen sak kommandoen leser, med koden den har fått (LV-U47). */
 export interface LestAnnenSak {
@@ -66,12 +67,6 @@ export interface GodtattBestridelse {
   /** Merkingen på brevet med endringsordren, som er Deres ref. (LV-U88 punkt 9). */
   deresRef: string | null;
 }
-
-/** Et fradrag: en post om vederlag under 0 kr, eller uten beløp etter enhetsprisene (GFK-U37, GFK-U38). */
-export const erFradrag = (u: UtsagnIEndringsordren): boolean =>
-  u.art === 'post' &&
-  u.spor === 'vederlag' &&
-  (u.fradrag === true || (u.beloep !== undefined && u.beloep < 0));
 
 /** Navnet posten har i brevet med endringsordren: V1, F2 (EO-U49 punkt 21). */
 export function postensNavn(
@@ -202,13 +197,16 @@ export function bestridelsen(
       const kravene = kraveneISaken(s.u, s.omtalt);
       if (!Array.isArray(kravene)) return kravene;
       for (const kravet of kravene)
-        avslaatt.set(`${kravet.gjelder}#${kravet.saerskilt ?? ''}`, { k: kravet, sak: s.omtalt });
+        avslaatt.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), {
+          k: kravet,
+          sak: s.omtalt,
+        });
     }
   const bestridt: BestridtUtsagn[] = [];
   const omtaler: string[] = [];
   for (const x of valgt) {
     const kravet =
-      x.art === 'avslag' ? avslaatt.get(`${x.gjelder}#${x.saerskilt ?? ''}`) : undefined;
+      x.art === 'avslag' ? avslaatt.get(kravetsNoekkel(x.gjelder, x.saerskilt)) : undefined;
     if (x.art === 'avslag' && !kravet)
       throw new Error(`Avslaget ${x.id} gjelder ikke et krav i sakene endringsordren omfatter`);
     const spor = x.art === 'post' ? x.spor : kravet!.k.spor;

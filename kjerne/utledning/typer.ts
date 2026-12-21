@@ -216,7 +216,6 @@ export interface InngaarIEndringsordre {
 export interface Bestridelsen {
   endringsordre: string;
   utsagn: BestridtUtsagn[];
-  dokument: string;
 }
 
 export interface Utledning {

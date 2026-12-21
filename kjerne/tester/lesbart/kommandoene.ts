@@ -1592,7 +1592,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/bestridelse.ts'],
   ],
   ['ENDRINGSORDRENS_ORD.erstatter', 'brevtekst', 'avslag post', ['kommandoer/endringsordre.ts']],
-  ['Endringsordrepost', 'utsagn', 'beloep fradrag saerskilt spor', ['kommandoer/bestridelse.ts']],
+  ['Endringsordrepost', 'utsagn', 'saerskilt spor', ['kommandoer/bestridelse.ts']],
   ['Endringsordrepost', 'utsagn', 'erstatter', ['kommandoer/poster.ts']],
   [
     'GodtattBestridelse',
@@ -1690,9 +1690,11 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/endringsordre.ts',
     'predikat',
-    'bestridelseneIEndringsordren endringsordrebrevet utsagneneIEndringsordren',
+    'bestridelseneIEndringsordren endringsordrebrevet erFradrag utsagneneIEndringsordren',
     ['kommandoer/bestridelse.ts'],
   ],
+  ['utledning/endringsordre.ts', 'predikat', 'erFradrag', ['kommandoer/poster.ts']],
+  ['kommandoer/poster.ts', 'predikat', 'kravetsNoekkel', ['kommandoer/bestridelse.ts']],
   [
     'utledning/endringsordre.ts',
     'predikat',

@@ -4,13 +4,12 @@
  * omfatter, og kjernen avgjør om en post om fristen gjengir en enighet (EO-U49 punkt 21 og 25).
  */
 
-import { heleOere, UgyldigBeloep } from '../regler/beloep.ts';
+import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { tillegget } from '../utledning/telling.ts';
-import type { UtsagnIEndringsordren } from '../utledning/endringsordre.ts';
-import type { Oere } from '../regler/beloep.ts';
+import { erFradrag, type UtsagnIEndringsordren } from '../utledning/endringsordre.ts';
 import type { Erstattet } from '../frosset/brevtekst.ts';
 import {
   avvis,
@@ -292,12 +291,6 @@ export function postene(
   };
 }
 
-/** Et fradrag: under 0 kr, eller uten beløp etter enhetsprisene (GFK-U37, GFK-U38). */
-const erFradraget = (p: PostIKommandoen | UtsagnIEndringsordren): boolean =>
-  'spor' in p &&
-  p.spor === 'vederlag' &&
-  (p.fradrag === true || (p.beloep !== undefined && p.beloep < 0));
-
 /**
  * EO-U59 regel 7 (BM-6): fradraget erstatter et bestridt fradrag, og hver kravpost det gjelder, står
  * i en sak som bestrider et fradrag det erstatter.
@@ -308,7 +301,7 @@ function svarerPaaFradraget(
 ): boolean {
   const sakene = (p.erstatter ?? []).flatMap((id) => {
     const funnet = bestridt.get(id);
-    return funnet && erFradraget(funnet.x.utsagn) ? [funnet.sak] : [];
+    return funnet && erFradrag(funnet.x.utsagn) ? [funnet.sak] : [];
   });
   return (
     sakene.length > 0 &&
@@ -360,9 +353,9 @@ function erstatningen(
   // EO-U59 regel 7 (BM-6): når et fradrag erstatter det bestridte fradraget, svarer det på
   // kravpostene i KOE-en, og de får ingen egen post eller eget avslag.
   for (const [id, { x, sak }] of bestridt) {
-    if (!erFradraget(x.utsagn)) continue;
+    if (!erFradrag(x.utsagn)) continue;
     const erstattere = poster.filter((p) => p.erstatter?.includes(id));
-    if (!erstattere.some(erFradraget)) continue;
+    if (!erstattere.some(erFradrag)) continue;
     const utenfor = sak.kravene.find((k) => !erstattere.some((p) => p.gjelder.includes(k.gjelder)));
     if (utenfor)
       return avvis(
