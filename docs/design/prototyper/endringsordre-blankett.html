@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Endringsordren som blankett · versjon 1</title>
+<style>
+@font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+*{box-sizing:border-box}
+body{max-width:1668px;margin:0 auto;padding:28px;background:#e8e8e8;font:13px/1.45 system-ui,sans-serif;color:#111}
+h1{font-size:20px;margin:0 0 4px}
+.ing{margin:0 0 20px;color:#555;max-width:1000px;font-size:14px}
+.rad{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.kol>h2{font-size:15px;margin:0 0 8px}
+.kol{min-width:0}
+.ark{font:11pt/1.36 "IBM Plex Sans",sans-serif;overflow-wrap:anywhere;background:#fff;border:1px solid #ccc;padding:30px 32px}
+.topp{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.topp b{font-size:17pt;line-height:1.2}
+.topp span{flex:none;font-size:12px;color:#555}
+.bl{border:1.5px solid #111;margin-bottom:12px}
+.bl>*{border-bottom:1px solid #111}
+.bl>*:last-child{border-bottom:0}
+.tit{background:#111;color:#fff;font-weight:600;padding:4px 9px;font-size:10.5pt;letter-spacing:.01em}
+.celler{display:grid}
+.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1.65fr 1fr 1fr}.c13{grid-template-columns:1fr 2fr}
+.celler>div{padding:5px 9px 6px;border-left:1px solid #111}
+.celler>div:first-child{border-left:0}
+.et{display:block;font-size:9pt;color:#555;margin-bottom:1px}
+.felt{padding:5px 9px 6px}
+.fri{background:#f7f7f7}
+.post{display:grid;grid-template-columns:40px 1fr 150px 120px}
+.post>div{padding:5px 9px 6px;border-left:1px solid #111}
+.post>div:first-child{border-left:0;font-weight:600}
+.post.hode{background:#efefef;font-size:11px;color:#555}
+.post.hode>div:first-child{font-weight:400}
+.under{display:grid;grid-template-columns:40px 1fr}
+.under>div{padding:5px 9px 6px}
+.under>div+div{border-left:1px solid #111}
+.t{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum{font-weight:600;background:#efefef}
+.svarpost{border:1.5px solid #111;margin-bottom:12px}
+.svarpost>*{border-bottom:1px solid #111}
+.svarpost>*:last-child{border-bottom:0}
+.ph{display:grid;grid-template-columns:40px 1fr 150px 120px;background:#efefef}
+.ph>div{padding:5px 9px 6px;border-left:1px solid #111}
+.ph>div:first-child{border-left:0;font-weight:600}
+.sv{display:grid;grid-template-columns:150px 1fr 120px}
+.sv>div{padding:5px 9px 6px;border-left:1px solid #111}
+.sv>div:first-child{border-left:0;font-size:11px;color:#555;padding-top:7px}
+.ark .tallrad>div:first-child{grid-column:1/3;font-size:inherit;color:inherit;padding-top:5px}
+.ark .ph.dager>div:first-child{grid-column:1/4;align-self:center}
+.ark b{font-weight:600}
+.ark .et,.ark th,.ark .t:not(b){font-weight:500}
+.ark .sum .t{font-weight:600}
+.brevref{white-space:nowrap;font-weight:500}
+.nummer{display:inline-block;min-width:1.65em;font-variant-numeric:tabular-nums}
+.hvis{background:#f4f4f4}
+.gr{color:#555}
+.liten{font-size:9pt;color:#555;display:block}
+.note{font-size:11px;color:#555;margin:-4px 0 12px}
+.sammendrag :is(td,th):first-child{width:30%}
+table{border-collapse:collapse;width:100%}
+th,td{padding:5px 9px;border-bottom:1px solid #111;border-left:1px solid #111;text-align:left;vertical-align:top}
+th:first-child,td:first-child{border-left:0}
+.ark .fristtabell th[scope="row"]{background:white;color:inherit;font-size:inherit;font-weight:600}
+.fristgrunner dl,.fristgrunner dd{margin:0}
+.fristgrunner dt{font-weight:600}
+.fristgrunner dd+dt{margin-top:7px}
+tr:last-child :is(td,th){border-bottom:0}
+th{background:#efefef;font-size:11px;color:#555;font-weight:400}
+.valg{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:13.5px}
+.valg h2{font-size:15px;margin:0 0 6px}
+.valg li{margin-bottom:5px}
+.valg ol,.valg ul{margin:0;padding-left:20px}
+.rad{margin-bottom:34px}
+.sc{font-size:17px;margin:0 0 2px}
+.scp{color:#555;margin:0 0 12px;max-width:1000px;font-size:14px}
+.funn{font-size:13.5px;margin:10px 0 0}
+.funn b{color:#111}
+.frist{display:grid;grid-template-columns:1fr 110px}
+.frist>div{padding:5px 9px 6px}.frist>div+div{border-left:1px solid #111}
+.sv>div:empty{display:none}
+.sv>div:nth-child(2):has(+div:empty){grid-column:2/4}
+
+nav{position:sticky;top:0;background:#e8e8e8;padding:10px 0;margin-bottom:14px;border-bottom:1px solid #ccc;display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:13.5px;z-index:2}
+nav select{min-width:0;max-width:100%;padding:5px;font:inherit;background:white;color:#111;border:1px solid}
+@media screen{.rad+.rad{margin-top:20px}}
+nav button{font:inherit;padding:4px 10px;border:1px solid #111;background:#fff;cursor:pointer}
+section{margin-bottom:44px}section,.kol[id]{scroll-margin-top:60px}
+[data-spor]{position:relative}
+body.spor [data-spor]{outline:2px solid #b3261e;outline-offset:1px}
+body.spor [data-spor]::before{content:attr(data-spor);position:absolute;top:-9px;right:6px;background:#b3261e;color:#fff;font:600 10px/1 system-ui,sans-serif;padding:3px 5px;z-index:1}
+
+/* Felles hode og avslutning for begge parter */
+.prosjekt,footer{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:baseline}
+.prosjekt{margin-bottom:12px;border-bottom:2px solid;padding-bottom:6px}
+.prosjekt span{font-size:10pt}
+.stilling{display:none}
+.stillinger .stilling{display:block;color:#444;font-size:10pt}
+.underskrift{margin:18px 0 14px;border-top:2px solid;padding-top:8px}
+.underskrift .tit{background:white;color:inherit;padding:0;font-size:11pt}
+.ark .underskrift .felt,.ark .underskrift .celler>div{padding:7px 0 0;border:0}
+.underskrift .celler{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.bekreftet{font-size:9.5pt;font-style:italic}
+.fordeling .felt{padding:0 0 6px;display:grid;grid-template-columns:6em 1fr}
+footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font-size:8.5pt}
+nav label{display:flex;gap:4px;align-items:center;cursor:pointer}
+nav input{accent-color:#111}
+.rad.alene{display:block;max-width:794px}
+@media screen and (max-width:1420px){
+  body{padding:18px}
+  .rad{gap:14px}
+  .ark:not(.papir){
+    padding:22px;font-size:10pt;
+    .topp b{font-size:15pt}
+    .post,.ph{grid-template-columns:40px 1fr 132px 108px}
+    .sv{grid-template-columns:124px 1fr 108px}
+  }
+}
+@media screen and (max-width:1199px){
+  .rad{grid-template-columns:100%;gap:24px}
+  main{max-width:794px;margin:auto}
+  nav{position:static}
+  section,.kol[id]{scroll-margin-top:12px}
+}
+@media screen and (max-width:620px){
+  body{padding:10px}
+  .ark:not(.papir){
+    padding:14px 10px;
+    .topp{display:block}
+    .topp span{display:block;margin-top:4px}
+    .c3,.c13{grid-template-columns:1fr 1fr}
+    .c3>div:first-child,.c13>div{grid-column:1/-1}
+    .c3>div:first-child,.c13>div:first-child{border-bottom:1px solid}
+    .c3>div:nth-child(2),.c13>div+div{border-left:0}
+    .post,.ph{grid-template-columns:32px 1fr 29% 26%}
+    .sv{grid-template-columns:28% 1fr 26%}
+    .under{grid-template-columns:32px 1fr}
+    .post>div,.ph>div,.sv>div,.under>div,td,th{padding:5px}
+    .t{white-space:normal}
+    table{font-size:9pt}
+    table:not(.sammendrag) td.t:not(.gr){white-space:nowrap}
+    .posttabell :is(th,td):first-child{white-space:nowrap;width:1%}
+    .posttabell :is(th,td){padding-inline:4px}
+    .sammendrag :is(td,th):first-child{width:32%}
+    .fordeling .felt{grid-template-columns:5em 1fr}
+  }
+}
+/* Nettleseren kan fortsatt bruke skjermstilene under beforeprint. */
+@media screen{
+  .utskrift{position:absolute;left:-300mm;top:0;visibility:hidden}
+}
+.papir{display:flex;flex-direction:column;width:178mm;height:263mm;break-before:page;
+  border:none;padding:0;font-size:10.5pt;line-height:1.3}
+.papir>*{flex:none}
+.papir .avslutning footer,.papir [data-spor]::before{display:none}
+.papir>footer{margin-top:auto;flex-wrap:nowrap}
+.papir>footer span:last-child{min-width:6em;text-align:right}
+.papir :is(.bl,.svarpost){margin-bottom:9px}
+.papir :is(.celler>div,.felt,.post>div,.sv>div,.ph>div,.under>div,th,td){padding:4px 7px}
+@page{size:A4;margin:15mm 16mm 18mm}
+@media print{
+  body{padding:0;background:white;print-color-adjust:exact}
+  h1,.ing,nav,.sc,.scp,.kol>h2,body.spor [data-spor]::before{display:none}
+  body.spor [data-spor]{outline:none}
+  section,.rad{display:block;margin:0}
+  .ark{border:none;padding:0;break-before:page;font-size:10.5pt;line-height:1.3}
+  .bl,.svarpost{margin-bottom:9px}
+  .celler>div,.felt,.post>div,.sv>div,.ph>div,.under>div,th,td{padding:4px 7px}
+  .ark:has(+.utskrift){display:none}
+  .avslutning{break-before:avoid}
+  .bl,.svarpost,.avslutning,.felt,.under,.sv,tr{break-inside:avoid}
+  .tit,.ph,.hode,.hodefelt,.post:has(+.under){break-after:avoid}
+  .note{break-before:avoid}
+}
+
+/* Endringsordren */
+.ph.uten>div:nth-child(3){grid-column:3/5}
+.ph.enfrist>div:nth-child(2){grid-column:2/4}
+.ph.bare>div:nth-child(2){grid-column:2/5}
+.ark .ph .t b{font-weight:600}
+.sakstabell :is(th,td):first-child{width:42%}
+.ark .fristtabell td.verdi{font-weight:600}
+.ark .sv .t,.ark .fristtabell td.t:not(.verdi){font-weight:400}
+@media screen and (max-width:620px){.sakstabell td{overflow-wrap:break-word;hyphens:auto}.sakstabell :is(th,td):first-child{width:34%}.sakstabell .brevref{white-space:normal}}
+</style></head><body>
+<h1>Endringsordren som blankett · versjon 1</h1>
+<p class="ing">Byggherrens endringsordre i en EO-sak, i samme form som <a href="brevblankett.html">brevblanketten</a>. Reglene (EB-1 til EB-11), avvikene fra dagens brevtekst og spørsmålene står i <a href="endringsordre-blankett.md">endringsordre-blankett.md</a>. Eksemplene bruker oppdiktede opplysninger. Velg «Vis stillinger» for å se underskriftene med stilling. Prototypen sender og lagrer ingenting.</p>
+<nav><select aria-label="Gå til eksempel" onchange="location.hash=this.value;this.selectedIndex=0"><option disabled selected>Gå til eksempel</option><option value="uten-sak">1 Uten KOE-sak</option><option value="en-sak">2 Én KOE-sak</option><option value="flere-saker">3 Flere KOE-saker</option><option value="erstatter">4 Erstatter bestridte utsagn</option></select><button type="button" aria-pressed="false" onclick="const p=document.body.classList.toggle('spor');this.setAttribute('aria-pressed',p)">Vis sporbarhet</button><label><input type="checkbox" onchange="document.body.classList.toggle('stillinger',this.checked)"> Vis stillinger</label></nav>
+<main>
+<section id="uten-sak"><h2 class="sc">1 Endringsordre uten KOE-sak</h2><p class="scp">Byggherren pålegger en endring totalentreprenøren ikke har krevd noe for. Endringsordren står alene med én post om vederlaget og én om fristen (EO-U49 punkt 22). Posten på 0 dager er et uttrykkelig tilbud (punkt 21).</p>
+<div class="rad alene"><div class="kol"><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
+<div class="topp" data-spor="EB-1"><b>Endringsordre EO-12</b><span>Beløp eks. mva.</span></div>
+<div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>EO-12 Ekstra dør til teknisk rom, plan 1</div><div><span class="et">Brev</span>K201-EO-012-01</div><div><span class="et">Dato</span>2. november 2026</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div></div>
+<div class="bl"><div class="tit" data-del="endringen"><span class="nummer" data-spor="BL-17"></span> Endringen</div><div class="felt" data-spor="EB-3"><b>Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.</b></div><div class="felt fri" data-spor="BL-8"><span class="et">Beskrivelse av endringen</span>Totalentreprenøren skal levere og montere en ekstra dør mellom teknisk rom og korridor i plan 1, akse C/4. Døren skal ha brannklasse EI 30 og samme beslag som de øvrige dørene i korridoren. Plassering og mål følger tegning A-20-114 rev. C.</div></div>
+<div class="bl"><div class="tit" data-del="konsekvenser"><span class="nummer" data-spor="BL-17"></span> Konsekvenser</div><div class="felt"><b>Endringen har ingen konsekvenser for SHA, kvalitet eller annet.</b></div></div>
+<div class="bl delhode"><div class="tit" data-del="vederlag"><span class="nummer" data-spor="BL-17"></span> Vederlagsjustering</div><div class="felt" data-spor="EB-7">Postene er byggherrens tilbud.</div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph"><div>V1</div><div>Levering og montering av dør med karm og beslag</div><div>Fast sum<br><span class="gr">punkt 34.2.1</span></div><div class="t"><span class="et">Vederlag</span><b>42 000 kr</b></div></div></div>
+<div class="bl delhode"><div class="tit" data-del="frist"><span class="nummer" data-spor="BL-17"></span> Fristforlengelse</div><div class="felt" data-spor="EB-7">Postene er byggherrens tilbud.</div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph enfrist"><div>F1</div><div><b>Ferdigstillelse</b> · 1. mars 2027</div><div class="t"><span class="et">Frist&shy;forlengelse</span><b>0 dager</b></div></div></div>
+<div class="avslutning">
+<div class="underskrift" data-spor="EB-11">
+<div class="tit">For Byggherren KF</div>
+<div class="celler c2">
+<div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span><span class="liten">Tlf. 22 00 00 00</span></div>
+<div><span class="et">Godkjent av</span><b>Ola Berg</b><span class="stilling">Seksjonsleder</span></div>
+</div>
+<div class="felt bekreftet">Dokumentet er elektronisk godkjent.</div>
+</div>
+<div class="fordeling" data-spor="BL-16">
+<div class="felt"><span class="et">Vedlegg</span>1 Tegning A-20-114 rev. C</div>
+<div class="felt"><span class="et">Kopi</span>Liv Dahl, Byggherren KF</div>
+</div>
+<footer><span>Byggherren KF · Postboks 10, 0101 Oslo</span><span>Arkivsak 26/12345</span><b>K201-EO-012-01</b></footer>
+</div>
+</div></div></div>
+</section>
+
+<section id="en-sak"><h2 class="sc">2 Én KOE-sak med post, regningsarbeid og avslag</h2><p class="scp">Forholdet i KOE-21 er ikke besvart, så endringsordren sier at byggherren er enig i det (punkt 19). Hver kravpost inngår i en post eller avslås (punkt 69). Overslaget er en opplysning (punkt 24).</p>
+<div class="rad alene"><div class="kol"><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
+<div class="topp" data-spor="EB-1"><b>Endringsordre EO-14</b><span>Beløp eks. mva.</span></div>
+<div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>EO-14 Flytting av sluk, plan 2</div><div><span class="et">Brev</span>K201-EO-014-01</div><div><span class="et">Dato</span>6. november 2026</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt" data-spor="EB-1"><span class="et">Omfatter</span>KOE-21</div></div>
+<div class="bl"><div class="tit" data-del="endringen"><span class="nummer" data-spor="BL-17"></span> Endringen</div><div class="felt" data-spor="EB-3"><b>Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.</b></div><div class="felt fri" data-spor="BL-8"><span class="et">Beskrivelse av endringen</span>Fire sluk i våtrommene i plan 2 flyttes 60 cm mot yttervegg, og avløpsrørene legges om til ny plassering. Arbeidet omfatter kjerneboring av nye hull i dekket og gjenstøping av de gamle. Plasseringen følger tegning V-30-221 rev. B.</div></div>
+<div class="bl" data-spor="EB-4"><div class="tit" data-del="sakene"><span class="nummer" data-spor="BL-17"></span> Sakene endringsordren omfatter</div><table class="sakstabell"><tr><th>Sak</th><th>Forholdet</th><th>Påberopt i</th></tr><tr><td><b>KOE-21</b> Flytting av sluk, plan 2</td><td>Pålegg uten endringsordre (punkt 32.1)</td><td><span class="brevref">K201-KOE-021-01</span> av 20. oktober 2026</td></tr></table><div class="sv"><div>KOE-21</div><div><b>Byggherren er enig i forholdet i sak KOE-21</b>, slik endringsordren beskriver og omfatter det.</div><div class="t"></div></div></div>
+<div class="bl"><div class="tit" data-del="konsekvenser"><span class="nummer" data-spor="BL-17"></span> Konsekvenser</div><div class="felt"><b>Endringen har konsekvenser for kvalitet.</b></div><div class="felt fri" data-spor="BL-8"><span class="et">Beskrivelse</span>Membranen i de fire våtrommene må legges på nytt rundt slukene og kontrolleres før flislegging.</div></div>
+<div class="bl delhode"><div class="tit" data-del="vederlag"><span class="nummer" data-spor="BL-17"></span> Vederlagsjustering</div><div class="felt" data-spor="EB-7">Postene er byggherrens tilbud.</div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph"><div>V1</div><div>Flytting av fire sluk og omlegging av rør</div><div>Fast sum<br><span class="gr">punkt 34.2.1</span></div><div class="t"><span class="et">Vederlag</span><b>80 000 kr</b></div></div><div class="sv"><div>Svarer på</div><div>Kravposten «P1 Flytting av fire sluk og omlegging av rør» i sak KOE-21</div><div class="t krevd"><span class="et">Krevd</span>85 000 kr</div></div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph uten"><div>V2</div><div>Kjerneboring og gjenstøping i dekket</div><div>Regningsarbeid <span class="gr">(punkt 34.4)</span></div></div><div class="sv"><div>Overslag</div><div>Overslaget er en opplysning og ikke et tilbud.</div><div class="t">30 000 kr</div></div><div class="sv"><div>Svarer på</div><div>Kravposten «P2 Kjerneboring og gjenstøping» i sak KOE-21</div><div class="t krevd"><span class="et">Krevd</span><span class="gr">Regnings&shy;arbeid</span></div></div></div>
+<div class="bl" data-spor="EB-8"><div class="sv"><div>Avslag</div><div><b>Byggherren avslår kravposten «P3 Ekstra befaring med rørlegger»</b> i sak KOE-21.</div><div class="t krevd"><span class="et">Krevd</span>12 000 kr</div></div></div>
+<div class="bl delhode"><div class="tit" data-del="frist"><span class="nummer" data-spor="BL-17"></span> Fristforlengelse</div><div class="felt" data-spor="EB-7">Postene er byggherrens tilbud.</div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph enfrist"><div>F1</div><div><b>Ferdigstillelse</b> · 1. mars 2027</div><div class="t"><span class="et">Frist&shy;forlengelse</span><b>2 dager</b></div></div><div class="sv"><div>Svarer på</div><div>Kravet om fristforlengelse i sak KOE-21</div><div class="t krevd"><span class="et">Krevd</span>4 dager</div></div></div>
+<div class="avslutning">
+<div class="underskrift" data-spor="EB-11">
+<div class="tit">For Byggherren KF</div>
+<div class="celler c2">
+<div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span><span class="liten">Tlf. 22 00 00 00</span></div>
+<div><span class="et">Godkjent av</span><b>Ola Berg</b><span class="stilling">Seksjonsleder</span></div>
+</div>
+<div class="felt bekreftet">Dokumentet er elektronisk godkjent.</div>
+</div>
+<div class="fordeling" data-spor="BL-16">
+<div class="felt"><span class="et">Vedlegg</span>1 Tegning V-30-221 rev. B</div>
+<div class="felt"><span class="et">Kopi</span>Liv Dahl, Byggherren KF</div>
+</div>
+<footer><span>Byggherren KF · Postboks 10, 0101 Oslo</span><span>Arkivsak 26/12345</span><b>K201-EO-014-01</b></footer>
+</div>
+</div></div></div>
+</section>
+
+<section id="flere-saker"><h2 class="sc">3 Tre KOE-saker, samlet post, fradrag og en post som gjengir en enighet</h2><p class="scp">KOE-17 gjelder svikt og får den faste teksten (punkt 19). Forholdet i KOE-18 er godkjent før, og forholdet i KOE-22 er avslått. V1 svarer på kravposter i to saker med ulik krevd oppgjørsform (punkt 23). F1 gjelder to saker og to frister, og dagene summeres ikke (punkt 26). F2 gjengir enigheten om dagene i KOE-18 (EO-U52).</p>
+<div class="rad alene"><div class="kol"><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
+<div class="topp" data-spor="EB-1"><b>Endringsordre EO-15</b><span>Beløp eks. mva.</span></div>
+<div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>EO-15 Ny planløsning for teknisk rom, plan U1</div><div><span class="et">Brev</span>K201-EO-015-01</div><div><span class="et">Dato</span>18. november 2026</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt" data-spor="EB-1"><span class="et">Omfatter</span>KOE-17, KOE-18 og KOE-22</div></div>
+<div class="bl"><div class="tit" data-del="endringen"><span class="nummer" data-spor="BL-17"></span> Endringen</div><div class="felt" data-spor="EB-3"><b>Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.</b></div><div class="felt fri" data-spor="BL-8"><span class="et">Beskrivelse av endringen</span>Teknisk rom i plan U1 utvides med 12 m² mot akse 7. Fundamentene i akse 4–7 legges om, ventilasjonsaggregatet flyttes til ny plassering ved akse 6, og føringsveiene for kabel legges i ny trasé langs yttervegg. Himlingen i den tidligere korridoren utgår. Planløsningen følger tegning A-20-001 rev. F.</div></div>
+<div class="bl" data-spor="EB-4"><div class="tit" data-del="sakene"><span class="nummer" data-spor="BL-17"></span> Sakene endringsordren omfatter</div><table class="sakstabell"><tr><th>Sak</th><th>Forholdet</th><th>Påberopt i</th></tr><tr><td><b>KOE-17</b> Omlegging av fundamenter, akse 4–7</td><td>Svikt i byggherrens prosjektering (punkt 24.1)</td><td><span class="brevref">K201-KOE-017-01</span> av 24. september 2026</td></tr><tr><td><b>KOE-18</b> Flytting av ventilasjonsaggregat</td><td>Pålegg uten endringsordre (punkt 32.1)</td><td><span class="brevref">K201-KOE-018-01</span> av 28. september 2026</td></tr><tr><td><b>KOE-22</b> Nye føringsveier for kabel</td><td>Pålegg uten endringsordre (punkt 32.1)</td><td><span class="brevref">K201-KOE-022-01</span> av 21. oktober 2026</td></tr></table><div class="sv"><div>KOE-17</div><div>I sak KOE-17 påberoper totalentreprenøren svikt i byggherrens prosjektering. For dette forholdet gjelder endringsordren fristforlengelse. <b>Endringsordren innebærer ikke at byggherren mener forholdet er en endring.</b></div><div class="t"></div></div><div class="sv"><div>KOE-22</div><div><b>Byggherren er enig i forholdet i sak KOE-22</b>, slik endringsordren beskriver og omfatter det.</div><div class="t"></div></div></div>
+<div class="bl"><div class="tit" data-del="konsekvenser"><span class="nummer" data-spor="BL-17"></span> Konsekvenser</div><div class="felt"><b>Endringen har konsekvenser for SHA og annet.</b></div><div class="felt fri" data-spor="BL-8"><span class="et">Beskrivelse</span>Flyttingen av aggregatet krever nytt løft med mobilkran og oppdatert SHA-plan. Brannkonseptet må oppdateres for det utvidede rommet.</div></div>
+<div class="bl delhode"><div class="tit" data-del="vederlag"><span class="nummer" data-spor="BL-17"></span> Vederlagsjustering</div><div class="felt" data-spor="EB-7">Postene er byggherrens tilbud.</div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph"><div>V1</div><div>Flytting av aggregat og nye føringsveier</div><div>Fast sum<br><span class="gr">punkt 34.2.1</span></div><div class="t"><span class="et">Vederlag</span><b>400 000 kr</b></div></div><div class="sv"><div>Svarer på</div><div>Kravposten «P1 Flytting av aggregat» i sak KOE-18</div><div class="t krevd"><span class="et">Krevd</span>300 000 kr</div></div><div class="sv"><div>Svarer på</div><div>Kravposten «P1 Kabelbroer og fester» i sak KOE-22</div><div class="t krevd"><span class="et">Krevd</span>140 000 kr</div></div><div class="sv"><div>Svarer på</div><div>Kravposten «P2 Trekking av kabel i ny trasé» i sak KOE-22</div><div class="t krevd"><span class="et">Krevd</span><span class="gr">Regnings&shy;arbeid</span></div></div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph"><div>V2</div><div>Fradrag for det som går ut av kontraktsarbeidet: himling i korridor</div><div>Fast sum<br><span class="gr">punkt 34.2.1</span></div><div class="t"><span class="et">Fradrag</span><b>60 000 kr</b></div></div></div>
+<div class="bl" data-spor="EB-8"><div class="sv"><div>Avslag</div><div><b>Byggherren avslår kravet om særskilt vederlagsjustering</b> i sak KOE-22.</div><div class="t krevd"><span class="et">Krevd</span>35 000 kr</div></div></div>
+<div class="bl delhode"><div class="tit" data-del="frist"><span class="nummer" data-spor="BL-17"></span> Fristforlengelse</div><div class="felt" data-spor="EB-7">Postene er byggherrens tilbud, unntatt en post som gjengir en enighet.</div></div>
+<div class="svarpost" data-spor="EB-9"><div class="ph bare"><div>F1</div><div>Omlegging av fundamenter og nye føringsveier</div></div><table class="fristtabell" aria-label="Fristforlengelse i dager i post F1"><tr><th scope="col">Frist</th><th scope="col" class="t">Krevd i KOE-17</th><th scope="col" class="t">Krevd i KOE-22</th><th scope="col" class="t">Frist&shy;forlengelse</th></tr><tr><th scope="row">Ferdigstillelse · 1. mars 2027</th><td class="t">10 dager</td><td class="t">5 dager</td><td class="t verdi">8 dager</td></tr><tr><th scope="row">Delfrist D2 Tett bygg · 15. desember 2026</th><td class="t">6 dager</td><td class="t gr">Ikke krevd</td><td class="t verdi">0 dager</td></tr></table><div class="sv"><div>Svarer på</div><div>Kravet om fristforlengelse i sak KOE-17 og kravet om fristforlengelse i sak KOE-22</div><div class="t"></div></div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph enfrist"><div>F2</div><div><b>Ferdigstillelse</b> · 1. mars 2027</div><div class="t"><span class="et">Frist&shy;forlengelse</span><b>4 dager</b></div></div><div class="sv"><div>Svarer på</div><div>Kravet om fristforlengelse i sak KOE-18</div><div class="t krevd"><span class="et">Krevd</span>4 dager</div></div><div class="sv"><div>Enighet</div><div>Posten gjengir enigheten i <span class="brevref">K201-KOE-018-05</span> av 12. oktober 2026.</div><div class="t"></div></div></div>
+<div class="avslutning">
+<div class="underskrift" data-spor="EB-11">
+<div class="tit">For Byggherren KF</div>
+<div class="celler c2">
+<div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span><span class="liten">Tlf. 22 00 00 00</span></div>
+<div><span class="et">Godkjent av</span><b>Ola Berg</b><span class="stilling">Seksjonsleder</span></div>
+</div>
+<div class="felt bekreftet">Dokumentet er elektronisk godkjent.</div>
+</div>
+<div class="fordeling" data-spor="BL-16">
+<div class="felt"><span class="et">Vedlegg</span>1 Tegning A-20-001 rev. F</div>
+<div class="felt"><span class="et">Kopi</span>Liv Dahl, Byggherren KF</div>
+</div>
+<footer><span>Byggherren KF · Postboks 10, 0101 Oslo</span><span>Arkivsak 26/12345</span><b>K201-EO-015-01</b></footer>
+</div>
+</div></div></div>
+</section>
+
+<section id="erstatter"><h2 class="sc">4 Poster som erstatter bestridte utsagn</h2><p class="scp">Totalentreprenøren har bestridt V1 i EO-14 og fradraget V2 i EO-15 i hver sin KOE. Byggherren har godkjent forholdet i begge. V1 erstatter med et tillegg (EO-U57). Fradraget føres på nytt med samme beløp og står (EO-U63).</p>
+<div class="rad alene"><div class="kol"><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
+<div class="topp" data-spor="EB-1"><b>Endringsordre EO-19</b><span>Beløp eks. mva.</span></div>
+<div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>EO-19 Oppgjør etter endringsordre EO-14 og EO-15</div><div><span class="et">Brev</span>K201-EO-019-01</div><div><span class="et">Dato</span>14. desember 2026</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt" data-spor="EB-1"><span class="et">Omfatter</span>KOE-31 og KOE-32</div></div>
+<div class="bl"><div class="tit" data-del="endringen"><span class="nummer" data-spor="BL-17"></span> Endringen</div><div class="felt" data-spor="EB-3"><b>Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3.</b></div><div class="felt fri" data-spor="BL-8"><span class="et">Beskrivelse av endringen</span>Endringsordren gjelder flyttingen av slukene i plan 2 etter endringsordre EO-14 og himlingen som utgår i korridoren i plan U1 etter endringsordre EO-15. Arbeidene er uendret. Endringsordren gjør opp vederlaget for dem på nytt.</div></div>
+<div class="bl" data-spor="EB-4"><div class="tit" data-del="sakene"><span class="nummer" data-spor="BL-17"></span> Sakene endringsordren omfatter</div><table class="sakstabell"><tr><th>Sak</th><th>Forholdet</th><th>Påberopt i</th></tr><tr><td><b>KOE-31</b> Vederlag for flytting av sluk</td><td>Endringsordre</td><td><span class="brevref">K201-KOE-031-01</span> av 20. november 2026</td></tr><tr><td><b>KOE-32</b> Fradraget for himling i korridor</td><td>Endringsordre</td><td><span class="brevref">K201-KOE-032-01</span> av 27. november 2026</td></tr></table></div>
+<div class="bl delhode"><div class="tit" data-del="vederlag"><span class="nummer" data-spor="BL-17"></span> Vederlagsjustering</div><div class="felt" data-spor="EB-7">Postene er byggherrens tilbud.</div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph"><div>V1</div><div>Flytting av fire sluk og omlegging av rør</div><div>Fast sum<br><span class="gr">punkt 34.2.1</span></div><div class="t"><span class="et">Vederlag</span><b>130 000 kr</b></div></div><div class="sv"><div>Svarer på</div><div>Kravposten «P1 Flytting av fire sluk og omlegging av rør» i sak KOE-31</div><div class="t krevd"><span class="et">Krevd</span>150 000 kr</div></div><div class="sv" data-spor="EB-10"><div>Erstatter</div><div>Posten erstatter V1 i endringsordre EO-14, som totalentreprenøren bestrider i sak KOE-31.</div><div class="t"><span class="et">Tillegg</span>50 000 kr</div></div></div>
+<div class="svarpost" data-spor="EB-5"><div class="ph"><div>V2</div><div>Fradrag for det som går ut av kontraktsarbeidet: himling i korridor</div><div>Fast sum<br><span class="gr">punkt 34.2.1</span></div><div class="t"><span class="et">Fradrag</span><b>60 000 kr</b></div></div><div class="sv"><div>Svarer på</div><div>Kravposten «P1 For stort fradrag for himling» i sak KOE-32</div><div class="t krevd"><span class="et">Krevd</span>20 000 kr</div></div><div class="sv" data-spor="EB-10"><div>Erstatter</div><div>Posten erstatter V2 i endringsordre EO-15, som totalentreprenøren bestrider i sak KOE-32. <b>Fradraget i V2 i endringsordre EO-15 står. Dette er ikke et nytt fradrag.</b></div><div class="t"><span class="et">Tillegg</span>0 kr</div></div></div>
+<div class="avslutning">
+<div class="underskrift" data-spor="EB-11">
+<div class="tit">For Byggherren KF</div>
+<div class="celler c2">
+<div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span><span class="liten">Tlf. 22 00 00 00</span></div>
+<div><span class="et">Godkjent av</span><b>Ola Berg</b><span class="stilling">Seksjonsleder</span></div>
+</div>
+<div class="felt bekreftet">Dokumentet er elektronisk godkjent.</div>
+</div>
+<div class="fordeling" data-spor="BL-16">
+<div class="felt"><span class="et">Kopi</span>Liv Dahl, Byggherren KF</div>
+</div>
+<footer><span>Byggherren KF · Postboks 10, 0101 Oslo</span><span>Arkivsak 26/12345</span><b>K201-EO-019-01</b></footer>
+</div>
+</div></div></div>
+</section>
+
+</main>
+<script>
+// Nummerer innenfor hvert brev.
+const brev = document.querySelectorAll('.ark:has(.hodefelt)');
+for (const ark of brev) {
+  const nummer = new Map();
+  ark.querySelectorAll('[data-del]').forEach((tittel, i) => {
+    tittel.querySelector('.nummer').textContent = i + 1;
+    nummer.set(tittel.dataset.del, i + 1);
+  });
+  for (const ref of ark.querySelectorAll('[data-vis]')) {
+    ref.textContent = nummer.get(ref.dataset.vis);
+  }
+}
+
+// Mål hele ruter i utskriftsbredde. Behold fotnoter ved tabellen,
+// fristbegrunnelsene ved tabellen, delens overskrift ved første post og underskriften ved siste rute.
+function grupper(ark) {
+  const resultat = [];
+  for (const rute of ark.children) {
+    const forrige = rute.previousElementSibling;
+    if (rute.matches('.note,.fristgrunner,.avslutning') || forrige?.matches('.delhode')) {
+      resultat.at(-1).push(rute);
+    } else {
+      resultat.push([rute]);
+    }
+  }
+  return resultat;
+}
+
+window.addEventListener('beforeprint', () => {
+  for (const ark of brev) {
+    if (ark.nextElementSibling?.matches('.utskrift')) continue;
+    const sider = document.createElement('div');
+    sider.className = 'utskrift';
+    ark.after(sider);
+    function nySide() {
+      const side = document.createElement('div');
+      side.className = 'ark papir';
+      const fot = ark.querySelector('footer').cloneNode(true);
+      fot.append(document.createElement('span'));
+      side.append(fot);
+      sider.append(side);
+      return side;
+    }
+    let side = nySide();
+    for (const gruppe of grupper(ark)) {
+      const kopier = gruppe.map(rute => rute.cloneNode(true));
+      side.lastElementChild.before(...kopier);
+      if (side.scrollHeight > side.clientHeight && side.firstElementChild !== kopier[0]) {
+        side = nySide();
+        side.lastElementChild.before(...kopier);
+      }
+    }
+    const antall = sider.childElementCount;
+    sider.querySelectorAll('.papir > footer > :last-child').forEach((felt, i) => {
+      felt.textContent = `Side ${i + 1} av ${antall}`;
+    });
+  }
+});
+window.addEventListener('afterprint', () => {
+  document.querySelectorAll('.utskrift').forEach(sider => sider.remove());
+});
+</script>
+</body></html>

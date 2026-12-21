@@ -285,4 +285,5 @@ stillinger på A4. Begge utskriftene har 28 sider. Eksempel 7–12 er på side 1
   Endret oppstilling i BL-22–27 endrer ingen rettsvirkning. Se LV-U84, LV-U88,
   LV-U107, LV-U108 og VS-U88.
 
-Endringsordre og forsering vurderes separat etter avgrensningen i #3156.
+Endringsordre og forsering vurderes separat etter avgrensningen i #3156. Forslaget for
+endringsordren står i [endringsordre-blankett.md](endringsordre-blankett.md).
