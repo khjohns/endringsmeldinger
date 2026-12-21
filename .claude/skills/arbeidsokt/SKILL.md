@@ -51,9 +51,11 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
 - **Fortsett så lenge konteksten trengs.** Sikt på høyst om lag 400 000 tokens ved
   oppdeling av oppgaver. Passerer økta om lag 400 000 tokens, vurderer den om konteksten
   trengs til det som gjenstår — det lønner seg å overlevere når det gjenstår mer enn om lag
-  10–20 kall og konteksten mest er avsluttet arbeid. Ved om lag 800 000 tokens stopper økta
-  uansett før komprimering ([om lag 967 000](https://code.claude.com/docs/en/context-window#when-your-context-fills-up)):
-  den pusher, skriver tilstanden i PR-en og melder fra.
+  10–20 kall og konteksten mest er avsluttet arbeid. Ved om lag 500 000 tokens stopper økta
+  uansett: den pusher, skriver tilstanden i PR-en og melder fra. Overlevering er bedre enn
+  komprimering, som `.claude/settings.json` legger like under 600 000 for Opus 5.6
+  ([`autoCompactWindow`](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)).
+  Uten en egen linje for modellen kan vinduet være 400 000.
 - **Vekket etter over en time.** En økt som vekkes etter over en time uten
   kall, kan være komprimert av Claude Code (`idleCompaction`, standardverdien
   beholdes), og behandles da som komprimert: den leser vedtakene, issuet og
