@@ -72,6 +72,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     throw new Error('Ingen levering i testene av topicen');
   };
   const utenDokumenter = {
+    finnMappe: ingenLevering,
+    opprettMappe: ingenLevering,
     finnDokument: ingenLevering,
     lastOppDokument: ingenLevering,
     dokumentreferanser: ingenLevering,

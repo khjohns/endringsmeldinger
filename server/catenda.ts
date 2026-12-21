@@ -85,6 +85,14 @@ export function medEndringsflagg<T>(
   return endringsvakt.run(flagg, kall);
 }
 
+/**
+ * Kjører `kall` uten at endringene i det setter flagget: en endring som ikke leverer noe, og som
+ * neste forsøk finner igjen, som mappen for saken (#3027). Et avvist forsøk forblir avvist.
+ */
+export function utenomEndringsflagget<T>(kall: () => Promise<T>): Promise<T> {
+  return endringsvakt.run({ endringBedt: false }, kall);
+}
+
 export function merkEndring(): void {
   const flagg = endringsvakt.getStore();
   if (flagg) flagg.endringBedt = true;

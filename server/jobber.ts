@@ -23,6 +23,7 @@ import {
   CatendaOppsettfeil,
   CatendaUtilgjengelig,
   medEndringsflagg,
+  utenomEndringsflagget,
   sammenlignbarDokumentId,
   UsikkertCatendautfall,
   VarigCatendaavvik,
@@ -69,7 +70,13 @@ import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
 import { MedlemskapetLaast, UavklartRekkefoelge } from './medlemskap.ts';
-import { brevdokument, dokumentnavn, UgjengivbartBrev, vedleggsnavn } from './levering.ts';
+import {
+  brevdokument,
+  dokumentnavn,
+  type Saksmapper,
+  UgjengivbartBrev,
+  vedleggsnavn,
+} from './levering.ts';
 import { sha256 } from './sjekksum.ts';
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
@@ -111,6 +118,10 @@ interface Jobbrad {
   oppdrag: string | null;
   topic_board_id: string | null;
   topic_id: string | null;
+  /** Topicens nummer i Catenda, når Catenda ga det (#3027). */
+  topic_nummer: number | null;
+  /** Sakens kode fra et oppdrag i saken, når saken har fått kode (#3027). */
+  sakens_kode: string | null;
   dokument_id: string | null;
 }
 
@@ -617,33 +628,49 @@ interface Leveringslager {
 }
 
 /**
- * Målet med mappen for saken i stedet for mappen prosjektet er registrert med (#3027): hver
- * mappe i `navnene` under den forrige, funnet eller laget. Som dokumentene avstemmes hver mappe
- * mot navnet før den lages, og Catenda avviser et navn som er tatt, så et nytt forsøk eller to
- * leveringer samtidig gir én mappe. Uten registrert mappe leveres ingenting (LV-U106).
+ * Målet med mappen for saken i stedet for mappen prosjektet er registrert med (#3027): mappen for
+ * sakstypen, og under den mappen for saken. Hver mappe finnes eller lages som dokumentene:
+ * Catenda avviser et navn som er tatt, så et nytt forsøk eller to leveringer samtidig gir én
+ * mappe. Uten registrert mappe leveres ingenting (LV-U106).
+ *
+ * En mappe som lages, gjør ikke et avvist forsøk usikkert, fordi den ikke leverer noe og neste
+ * forsøk finner den igjen.
+ *
+ * Mappen for saken heter koden når saken har kode. Har den ikke kode ved første levering, heter
+ * den topicens nummer, og beholder det navnet (arbeidsvalget 21.12 i #3027), så en mappe med
+ * topicens nummer brukes før koden. `kode` er koden fra oppdraget eller fra et annet oppdrag i
+ * saken, fordi jobbene i en sak ikke leveres i rekkefølge. Et oppdrag uten mappene, fra før
+ * #3027, leveres til mappen prosjektet er registrert med.
  */
 async function saksmappen(
   catenda: Dokumentleverandoer,
   registrert: Dokumentmaal,
-  navnene: readonly string[],
+  mapper: Saksmapper | undefined,
+  sak: { kode: string | null; topicNummer: number | null },
   lager: Pick<Leveringslager, 'foerEndring'>
 ): Promise<Dokumentmaal> {
   if (registrert.folder_id === null)
     throw new UgjennomfoerbarJobb('Prosjektet har ingen mappe i biblioteket');
-  let maal = registrert;
-  for (const navn of navnene) {
+  if (!mapper) return registrert;
+  const mappe = async (forelder: Dokumentmaal, navn: string): Promise<Dokumentmaal> => {
     const lag = async () => {
       lager.foerEndring();
-      return catenda.opprettMappe(maal, navn);
+      return utenomEndringsflagget(() => catenda.opprettMappe(forelder, navn));
     };
     const id =
-      (await catenda.finnMappe(maal, navn)) ??
+      (await catenda.finnMappe(forelder, navn)) ??
       (await lag()) ??
-      (await catenda.finnMappe(maal, navn));
+      (await catenda.finnMappe(forelder, navn));
     if (!id) throw new CatendaUtilgjengelig('Mappen finnes, men ble ikke funnet');
-    maal = { ...maal, folder_id: id };
-  }
-  return maal;
+    return { ...forelder, folder_id: id };
+  };
+  const typemappe = await mappe(registrert, mapper.sakstype);
+  const reserve = sak.topicNummer === null ? null : `Topic ${sak.topicNummer}`;
+  const brukt = reserve && (await catenda.finnMappe(typemappe, reserve));
+  if (brukt) return { ...typemappe, folder_id: brukt };
+  const navn = mapper.sak ?? sak.kode ?? reserve;
+  if (!navn) throw new UgjennomfoerbarJobb('Saken har verken kode eller topic med nummer');
+  return mappe(typemappe, navn);
 }
 
 /**
@@ -660,7 +687,14 @@ async function saksmappen(
  */
 async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leveringslager) {
   const oppdrag = JSON.parse(jobb.oppdrag!) as Record<string, unknown>;
-  const maal = await saksmappen(catenda, oppdrag.maal as Dokumentmaal, SAKSMAPPE_TODO, lager);
+  const oppdragsmaal = oppdrag.maal as Dokumentmaal & { mapper?: Saksmapper };
+  const maal = await saksmappen(
+    catenda,
+    oppdragsmaal,
+    oppdragsmaal.mapper,
+    { kode: jobb.sakens_kode, topicNummer: jobb.topic_nummer },
+    lager
+  );
   const board = jobb.topic_board_id!;
   const topic = jobb.topic_id!;
   let referanser: Referanse[] | null = null;

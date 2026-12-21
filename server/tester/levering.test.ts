@@ -45,6 +45,7 @@ import {
   type KjorendeServer,
   lagOppsett,
   opprettKjernesak,
+  PAABEROPELSE,
   type Oppsett,
   rydd,
   sendKommando,
@@ -308,9 +309,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
       topic_id: topic,
     };
     await sendBrev(sakId);
-    const { oppdrag } = await lesSaken(o.datalag.kjoeretid.pool, leser, sakId);
+    const { oppdrag, journal } = await lesSaken(o.datalag.kjoeretid.pool, leser, sakId);
     expect(oppdrag).toHaveLength(1);
-    expect(oppdrag[0].innhold.maal).toEqual(forventet);
+    // Sakens første brev fra løsningen gir saken koden (LV-U88), og mappene fryses med den (#3027).
+    const kode = /-(KOE-\d{3})-\d{2}$/.exec(String(journal.at(-1)!.data.merking))![1];
+    expect(oppdrag[0].innhold.maal).toEqual({
+      ...forventet,
+      mapper: { sakstype: 'Krav om endringsordre', sak: kode },
+    });
   });
 
   it('L1: leveringen hentes ikke før saken har topic (LV-U9), og den teller ikke som forsøk', async () => {
@@ -1165,6 +1171,179 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     ).toBe(INGEN_RETT);
     expect(await kvitteringene(sakId)).toHaveLength(2);
   });
+  // --- Mappen for saken (#3027) ---------------------------------------------------------
+  // Kilde: LV-U106 (alle dokumentene i saken i mappen prosjektet er registrert med, aldri i
+  // roten), arbeidsvalget 18.12 i #3027 (‹registrert mappe› / Krav om endringsordre / KOE-001)
+  // og arbeidsvalget 21.12 (en sak uten kode ved første levering får mappen med topicens nummer
+  // og beholder den).
+  const leser = () => ({ aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const });
+  const registrertMappe = async (sakId: string) =>
+    (await lesSakensMaal(o.datalag.kjoeretid.pool, leser(), sakId))!.folder_id!;
+  /** Navnene på mappene fra den registrerte mappen til mappen med ID-en. */
+  const stien = (registrert: string, mappe: string | null): string[] => {
+    const navn: string[] = [];
+    for (let id = mappe; id !== registrert; ) {
+      const funnet = [...catenda.mapper].find(([, m]) => m === id);
+      if (!funnet) throw new Error(`Mappen ${id} ligger ikke under den registrerte mappen`);
+      const skille = funnet[0].indexOf('/');
+      navn.unshift(funnet[0].slice(skille + 1));
+      id = funnet[0].slice(0, skille);
+    }
+    return navn;
+  };
+  const sakensKode = async (sakId: string) => {
+    const { journal } = await lesSaken(o.datalag.kjoeretid.pool, leser(), sakId);
+    const merket = journal.find((r) => typeof r.data.merking === 'string');
+    return /-((?:KOE|EO)-\d{3})-\d{2}$/.exec(String(merket!.data.merking))![1];
+  };
+
+  /** Påberopelsen sendt utenfor løsningen og lagt til med datoen, så saken ikke får kode (LV-U88). */
+  async function registrerPaaberopelse(sakId: string, vedlegg: string[]) {
+    const { utdypning: _, ...krav } = PAABEROPELSE;
+    const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      kropp: {
+        expected_version: 1,
+        kommando_id: randomUUID(),
+        kommando: {
+          ...krav,
+          sendt: '2026-10-01',
+          korrespondansetype: 'brev' as const,
+          sendemaate: 'post' as const,
+          beskrivelse: 'Påberopelsen ble sendt utenfor løsningen.',
+          dokumentasjon: vedlegg,
+        },
+      },
+    });
+    if (svar.status !== 201)
+      throw new Error(`Påberopelsen ble avvist: ${svar.status} ${JSON.stringify(svar.kropp)}`);
+  }
+
+  /** Saken med topicen med nummeret og en registrert påberopelse med vedlegget, uten kode. */
+  async function sakUtenKode(nummer: number) {
+    const sakId = await opprettKjernesak(o);
+    expect(await kjoer({ guid: `topic-${randomUUID()}`, nummer })).toBe(true);
+    const vedleggId = await lastOppVedlegg(sakId, 'paaberopelse.pdf', VARSELET);
+    await registrerPaaberopelse(sakId, [vedleggId]);
+    return { sakId, vedleggId };
+  }
+
+  it('S1: brevet leveres i mappen for saken med koden, under mappen for sakstypen, og to saker får hver sin (#3027, LV-U106)', async () => {
+    const [a, b] = [await sakMedBrev(), await sakMedBrev()];
+    expect(await kjoer()).toBe(true);
+    expect(await kjoer()).toBe(true);
+    const registrert = await registrertMappe(a);
+    const stiene = [...catenda.bibliotek.values()].map((d) => stien(registrert, d.maal.folder_id));
+    expect(stiene.sort()).toEqual(
+      [
+        ['Krav om endringsordre', await sakensKode(a)],
+        ['Krav om endringsordre', await sakensKode(b)],
+      ].sort()
+    );
+    expect(catenda.nyeMapper, 'én mappe for sakstypen og én per sak').toBe(3);
+  });
+
+  it('S2: en senere levering i saken bruker mappen fra den første, og vedlegget finnes igjen i den (#3027)', async () => {
+    const { sakId, vedleggId } = await sakMedRegistrertVarsel();
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['utfoert', 'utfoert']);
+    const registrert = await registrertMappe(sakId);
+    const mappene = new Set([...catenda.bibliotek.values()].map((d) => d.maal.folder_id));
+    expect(mappene.size).toBe(1);
+    expect(stien(registrert, [...mappene][0])).toEqual([
+      'Krav om endringsordre',
+      await sakensKode(sakId),
+    ]);
+    expect(catenda.nyeMapper).toBe(2);
+    expect(catenda.bibliotek.has(`varsel-${vedleggId}.pdf`)).toBe(true);
+  });
+
+  it('S3: et tapt svar etter at mappen er laget, gir én mappe ved neste forsøk, og forsøket prøves igjen (#3027)', async () => {
+    const sakId = await sakMedBrev();
+    let tapt = false;
+    catenda.etter.opprettMappe = () => {
+      if (tapt) return;
+      tapt = true;
+      throw new UsikkertCatendautfall('svaret ble borte');
+    };
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['venter']);
+    await provIgjenNaa(sakId);
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['utfoert']);
+    expect(catenda.nyeMapper).toBe(2);
+    expect(catenda.opplastinger).toBe(1);
+  });
+
+  it('S4: en mappe en annen levering laget imens (409), brukes, og det blir ingen mappe til (#3027)', async () => {
+    const sakId = await sakMedBrev();
+    const registrert = await registrertMappe(sakId);
+    const kode = await sakensKode(sakId);
+    // Den andre leveringen lager mappen mellom søket og opprettingen.
+    catenda.foer.opprettMappe = () => {
+      catenda.foer.opprettMappe = undefined;
+      catenda.mapper.set(`${registrert}/Krav om endringsordre`, randomUUID());
+    };
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['utfoert']);
+    const [dokument] = [...catenda.bibliotek.values()];
+    expect(stien(registrert, dokument.maal.folder_id)).toEqual(['Krav om endringsordre', kode]);
+    expect(catenda.mapper.size).toBe(2);
+  });
+
+  it('S5: to mapper med samme navn parkerer leveringen uten å levere noe (#3027, #895-6)', async () => {
+    const sakId = await sakMedBrev();
+    catenda.finnMappe = async () => {
+      throw new VarigCatendaavvik('Flere mapper har samme navn');
+    };
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['parkert']);
+    expect(await forsoekene(sakId)).toEqual([['avvist', 'Flere mapper har samme navn']]);
+    expect(catenda.opplastinger).toBe(0);
+    expect(catenda.nyeReferanser).toBe(0);
+  });
+
+  it('S8: leveres brevet som ga saken koden, før det registrerte brevet fra før koden, havner begge i mappen med koden (#3027)', async () => {
+    const { sakId, vedleggId } = await sakUtenKode(727);
+    // Det registrerte brevet venter, som etter et forsøk som feilet.
+    await somKjoerer(
+      `UPDATE koe.jobb SET neste_forsoek = DATEADD(hour, 1, SYSUTCDATETIME())
+        WHERE sak_id = @sak AND jobbtype = N'levering'`,
+      { sak: sakId }
+    );
+    const svar = await sendKommando(server.url, o, sakId, { versjon: 2 });
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+    const kode = await sakensKode(sakId);
+    expect(await kjoer()).toBe(true);
+    await provIgjenNaa(sakId);
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['utfoert', 'utfoert']);
+    const registrert = await registrertMappe(sakId);
+    const vedlegget = catenda.bibliotek.get(`paaberopelse-${vedleggId}.pdf`)!;
+    expect(stien(registrert, vedlegget.maal.folder_id)).toEqual(['Krav om endringsordre', kode]);
+    expect(new Set([...catenda.bibliotek.values()].map((d) => d.maal.folder_id)).size).toBe(1);
+  });
+
+  it('S7: en sak uten kode får mappen med topicens nummer, og brevet etter at saken fikk kode, leveres i samme mappe (#3027, arbeidsvalget 21.12)', async () => {
+    const { sakId, vedleggId } = await sakUtenKode(726);
+    expect(await kjoer()).toBe(true);
+    const registrert = await registrertMappe(sakId);
+    const levert = catenda.bibliotek.get(`paaberopelse-${vedleggId}.pdf`)!;
+    expect(stien(registrert, levert.maal.folder_id)).toEqual([
+      'Krav om endringsordre',
+      'Topic 726',
+    ]);
+
+    const svar = await sendKommando(server.url, o, sakId, { versjon: 2 });
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+    expect(await sakensKode(sakId), 'brevet fra løsningen ga saken koden').toMatch(/^KOE-\d{3}$/);
+    expect(await kjoer()).toBe(true);
+    expect((await leveringen(sakId)).map((j) => j.tilstand)).toEqual(['utfoert', 'utfoert']);
+    const mappene = new Set([...catenda.bibliotek.values()].map((d) => d.maal.folder_id));
+    expect(mappene).toEqual(new Set([levert.maal.folder_id]));
+    expect(catenda.nyeMapper, 'mappen for sakstypen og «Topic 726»').toBe(2);
+  });
 });
 
 describe('kjøreren og en jobbtype den ikke kjenner (#778)', () => {
@@ -1207,6 +1386,8 @@ describe('kjøreren og en jobbtype den ikke kjenner (#778)', () => {
         datalag,
         catenda: { opprettTopic: ikkeKall },
         dokumenter: {
+          finnMappe: ikkeKall,
+          opprettMappe: ikkeKall,
           finnDokument: ikkeKall,
           lastOppDokument: ikkeKall,
           dokumentreferanser: ikkeKall,
@@ -1279,6 +1460,8 @@ describe('kjøreren og feil fra basen (#795)', () => {
       datalag,
       catenda: { opprettTopic: ikkeKall },
       dokumenter: {
+        finnMappe: ikkeKall,
+        opprettMappe: ikkeKall,
         finnDokument: ikkeKall,
         lastOppDokument: ikkeKall,
         dokumentreferanser: ikkeKall,
@@ -1372,6 +1555,8 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
           ...tillegg.catenda,
         },
         dokumenter: {
+          finnMappe: async () => null,
+          opprettMappe: async () => randomUUID(),
           finnDokument: async () => null,
           lastOppDokument: async () => null,
           dokumentreferanser: async () => [],
@@ -1386,6 +1571,31 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
 
   const prosedyrene = (base: ReturnType<typeof falskBase>) =>
     base.kall.map((k) => k.prosedyre.replace('koe_api.', ''));
+
+  // Kilde: LV-U106: uten en registrert mappe leveres ingenting, heller ikke i roten.
+  it('S6: et oppdrag uten registrert mappe parkeres som avvist, uten noe kall til Catenda (LV-U106, #3027)', async () => {
+    const ingenKall = async (): Promise<never> => {
+      throw new Error('Catenda skal ikke kalles');
+    };
+    const base = falskBase('levering', null, {
+      jobb: {
+        oppdrag: JSON.stringify({
+          maal: { folder_id: null, mapper: { sakstype: 'Krav om endringsordre', sak: 'KOE-001' } },
+          dokument: null,
+        }),
+      },
+      dokumenter: {
+        finnMappe: ingenKall,
+        opprettMappe: ingenKall,
+        finnDokument: ingenKall,
+        lastOppDokument: ingenKall,
+      },
+    });
+    await base.kjoer();
+    expect(base.registrert).toEqual([
+      { lease: 'l', utfall: 'avvist', melding: 'Prosjektet har ingen mappe i biblioteket' },
+    ]);
+  });
 
   // Kilde: #876 s3.
   it('hvert vedlegg kvitteres for seg, og parametrene i kvitteringen har typene i prosedyren', async () => {
@@ -1806,6 +2016,7 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
       folder_id: null,
       board_id: 'b',
       topic_id: 't',
+      mapper: { sakstype: 'Krav om endringsordre', sak: 'KOE-005' },
     };
     const medNummer = { ...frosset, topic_nummer: 726 };
     const { innhold } = lagOppdrag(rad({}), medNummer, 'sendt' as never, KJERNE, () => 'o1');
@@ -1816,7 +2027,7 @@ describe('oppdraget, brevteksten og brevprofilen (#926, #1177)', () => {
     const brevtekst = [{ gjelder: 'a', laast: 'Tekst.' }];
     const { innhold } = lag({ brevtekst, merking: 'K201-KOE-005-03' });
     expect(innhold.dokument).toEqual({ noekkel: 'e1', filnavn: 'K201-KOE-005-03.pdf' });
-    expect(innhold.oppdragsformat).toBe(10);
+    expect(innhold.oppdragsformat).toBe(11);
     expect((innhold.brev as { brevprofil: unknown }).brevprofil, 'LV-U26, #1177').toEqual(
       brevprofil('BH')
     );

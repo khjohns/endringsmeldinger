@@ -74,6 +74,7 @@ import {
   type Leveringsmaal,
   type Oppdragsrad,
 } from './lager.ts';
+import { saksmapper, type Oppdragsmaal } from './levering.ts';
 
 export { SakFinnesIkke, Versjonskonflikt };
 
@@ -502,7 +503,8 @@ export type Skriveutfall<A> =
   | {
       skriv: true;
       rad: Journalrad;
-      oppdrag: Oppdragsrad | null;
+      /** Oppdraget for raden, med målet og mappene for saken etter skrivingen (#3027). */
+      oppdrag: (maal: Oppdragsmaal) => Oppdragsrad | null;
       /** Henvisningsradene etter den siste raden, én per berørt sak (#2998). */
       henvisninger?: readonly Henvisningen[];
       neste?: (grunnlag: {
@@ -629,7 +631,7 @@ export async function skrivHendelse<A>(
           sakId,
           skrevet.at(-1)?.versjon ?? 0,
           tid,
-          { skriv: true, rad, oppdrag: () => oppdrag },
+          { skriv: true, rad, oppdrag },
           maal,
           { id, sha256: kommando.sha256 },
           kode
@@ -650,7 +652,7 @@ export async function skrivHendelse<A>(
 export type Godtatt = {
   skriv: true;
   rad: Journalrad;
-  oppdrag: (maal: Leveringsmaal) => Oppdragsrad | null;
+  oppdrag: (maal: Oppdragsmaal) => Oppdragsrad | null;
 };
 
 /**
@@ -1006,7 +1008,10 @@ async function skrivOgBind(
   sakskode: Sakskode
 ): Promise<void> {
   const { rad } = godtatt;
-  const oppdrag = godtatt.oppdrag(maal);
+  // Saken har koden etter skrivingen når den er tildelt, eller når raden er sakens første brev
+  // fra løsningen (LV-U88, beslutningsdelen).
+  const harKode = sakskode.tildelt || loepenummerFor(rad, sakskode) !== null;
+  const oppdrag = godtatt.oppdrag({ ...maal, mapper: saksmapper(sakskode, harKode) });
   kontrollerRad(rad, oppdrag, kontekst, sakId, forventet, tidspunkt);
   await foresp()
     .input('sak_id', sql.NVarChar(36), sakId)
