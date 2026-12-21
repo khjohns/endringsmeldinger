@@ -5,7 +5,7 @@ import { entraIssuer } from '../entra.ts';
 import { synkroniserHr } from '../hrdata.ts';
 import { medLoggkontekst } from '../logg.ts';
 import { medRundt } from './rundt.ts';
-import { avvisning, settInn } from './sqlserver_migrert.ts';
+import { avvisning, nyeHentemerker, settInn } from './sqlserver_migrert.ts';
 import { opprettKjoeretid, sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { lagOppsett, rydd, startServer, type Oppsett } from './testbase.ts';
 
@@ -426,13 +426,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
       subject: catendaId(bruker.subjekt),
       user_id: bruker.id,
     });
+    const merker = await nyeHentemerker(kjoeretid());
     const svar = await kjoeretid()
       .request()
       .input('subjekt', catendaId(bruker.subjekt))
       .input('catenda_prosjekter', '[]')
       .input('korrelasjon', sql.UniqueIdentifier, korrelasjon)
+      .input('foer', sql.BigInt, merker.foer)
+      .input('etter', sql.BigInt, merker.etter)
       .query(`DECLARE @naa datetime2(3) = DATETRUNC(millisecond, SYSUTCDATETIME());
-              EXEC koe_api.deaktiver_ved_innlogging @subjekt, @catenda_prosjekter, @naa, @korrelasjon;`);
+              EXEC koe_api.deaktiver_ved_innlogging @subjekt, @catenda_prosjekter, @naa, @foer, @etter, @korrelasjon;`);
     expect(svar.recordset).toContainEqual({ prosjekt: p.id });
     expect(
       (await raderFor(korrelasjon)).filter((rad) => rad.hendelse === 'medlem_deaktivert')
