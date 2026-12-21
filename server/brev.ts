@@ -75,7 +75,6 @@ export async function brevSomPdf(
     {
       'content-type': 'application/pdf',
       'content-disposition': innholdsdisposisjon(dokument.navn),
-      'x-content-type-options': 'nosniff',
     },
   ];
 }

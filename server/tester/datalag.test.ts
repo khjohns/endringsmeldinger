@@ -20,6 +20,7 @@ import {
   FristUtloept,
   KONTEKSTNOEKLER,
   opprettPool,
+  UkryptertForbindelse,
   sql,
   Tilbakerulling,
   transaksjon,
@@ -35,7 +36,7 @@ import {
   type Pool,
 } from '../datalag.ts';
 import { enGang, feilFraBasen, tidsavbrudd, vedNesteLaan, type Kall } from './forbindelse.ts';
-import { opprettTestbase, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
+import { opprettTestbase, SQLSERVER_TILKOBLING, type Testbase, UTVIKLING } from './sqlserver.ts';
 
 const KONTEKST: Kontekst = {
   aktor: randomUUID(),
@@ -109,7 +110,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('transaksjonshjelperen mot SQL Server (#4
       .batch('CREATE TABLE skriving (id uniqueidentifier NOT NULL PRIMARY KEY)');
     pool = await opprettPool(
       { ...sql.ConnectionPool.parseConnectionString(SQLSERVER_TILKOBLING), database: base.navn },
-      { maks: 1 }
+      { maks: 1, miljoe: UTVIKLING }
     );
   }, 240_000);
 
@@ -626,10 +627,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('transaksjonshjelperen mot SQL Server (#4
       await ny.close();
       return (ny as unknown as { config: sql.config }).config.pool?.max;
     };
-    expect(await fra(opprettPool({ ...konfig, pool: { max: 3 } }))).toBe(3);
-    expect(await fra(opprettPool({ ...konfig, pool: { max: 3 } }, { maks: 2 }))).toBe(2);
+    expect(await fra(opprettPool({ ...konfig, pool: { max: 3 } }, { miljoe: UTVIKLING }))).toBe(3);
+    expect(
+      await fra(opprettPool({ ...konfig, pool: { max: 3 } }, { maks: 2, miljoe: UTVIKLING }))
+    ).toBe(2);
     // Tilkoblingsstrengen kan ha en egen grense, så standarden prøves uten den (#544 punkt 2).
-    expect(await fra(opprettPool({ ...konfig, pool: undefined }))).toBe(10);
+    expect(await fra(opprettPool({ ...konfig, pool: undefined }, { miljoe: UTVIKLING }))).toBe(10);
   });
 
   // Kilde: «Ferdig når» i #50 (RK-05): en transaksjon som varer lenger enn grensen,
@@ -993,5 +996,41 @@ describe('datalaget uten SQL Server', () => {
   ])('opprettPool avviser grensene før den kobler til: %s', async (_navn, grenser, maks) => {
     const konfig: sql.config = { server: 'ingen.invalid', pool: grenser };
     await expect(opprettPool(konfig, { maks })).rejects.toBeInstanceOf(RangeError);
+  });
+
+  // Kilde: #1807, forventet resultat 3. Kontrollen skjer før tilkoblingen.
+  it.each<[string, string, string[]]>([
+    ['uten kryptering', 'Encrypt=false', ['Encrypt']],
+    ['med et ukontrollert sertifikat', 'TrustServerCertificate=true', ['TrustServerCertificate']],
+    [
+      'uten begge',
+      'Encrypt=false;TrustServerCertificate=true',
+      ['Encrypt', 'TrustServerCertificate'],
+    ],
+  ])('utenfor development avvises en forbindelse %s', async (_navn, tillegg, innstillinger) => {
+    const konfig = sql.ConnectionPool.parseConnectionString(
+      `Server=ingen.invalid;Database=koe;User Id=koe;Password=hemmelig;${tillegg}`
+    );
+    for (const miljoe of [{}, { APP_ENV: 'production' }, { APP_ENV: 'test' }]) {
+      const feil = await opprettPool(konfig, { miljoe }).catch((f: unknown) => f);
+      expect(feil).toBeInstanceOf(UkryptertForbindelse);
+      expect(feil).toMatchObject({ innstillinger });
+      expect((feil as Error).message).not.toContain('hemmelig');
+    }
+  });
+
+  it.each([
+    ['utenfor development med kryptering', 'Encrypt=true', { APP_ENV: 'production' }],
+    ['utenfor development uten innstillingene i strengen', '', { APP_ENV: 'production' }],
+    [
+      'i development uten kryptering',
+      'Encrypt=false;TrustServerCertificate=true',
+      { APP_ENV: 'development' },
+    ],
+  ])('opprettPool prøver å koble til %s', async (_navn, tillegg, miljoe) => {
+    const konfig = sql.ConnectionPool.parseConnectionString(
+      `Server=127.0.0.1,1;Database=koe;User Id=koe;Password=x;Connection Timeout=2;${tillegg}`
+    );
+    await expect(opprettPool(konfig, { miljoe })).rejects.toBeInstanceOf(sql.ConnectionError);
   });
 });

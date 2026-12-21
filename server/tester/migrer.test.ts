@@ -134,12 +134,29 @@ describe('kommandolinjeverktøyet uten SQL Server (#2683)', () => {
     const port = await stengtPort();
     const hemmelighet = 'HemmeligTokenEllerPassord42';
     const tilkobling = `Server=127.0.0.1,${port};Database=koe;User Id=migrering;Password=${hemmelighet};Encrypt=false;Connection Timeout=2`;
-    const p = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: tilkobling }));
+    const p = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: tilkobling })
+    );
     expect((await p.avsluttet).kode).toBe(1);
     const linje = logglinjer(p.utdata()).find((l) => l.sted === 'Migreringen feilet');
     expect(linje).toMatchObject({ nivaa: 'error', feilklasse: expect.any(String) });
     expect(p.utdata()).not.toContain(hemmelighet);
     expect(p.utdata()).not.toContain(tilkobling);
+  }, 30_000);
+
+  it('avviser en ukryptert forbindelse utenfor development uten å logge strengen (#1807)', async () => {
+    const m = lagMappe({ '20260101000000_a.sql': 'SELECT 1' });
+    const hemmelighet = 'HemmeligUkryptert55';
+    const tilkobling = `Server=127.0.0.1,1;Database=koe;User Id=migrering;Password=${hemmelighet};Encrypt=false`;
+    const p = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'production', KOE_MIGRERING_TILKOBLING: tilkobling })
+    );
+    expect((await p.avsluttet).kode).toBe(1);
+    const linje = logglinjer(p.utdata()).find((l) => l.nivaa === 'warn');
+    expect(linje).toMatchObject({ hindringer: ['Encrypt'] });
+    expect(p.utdata()).not.toContain(hemmelighet);
   }, 30_000);
 
   it('lekker ikke en ugyldig tilkoblingsstreng når den avvises av parseren', async () => {
@@ -176,7 +193,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
 
     const foerste = kjoer(
       [m],
-      rentMiljoe({ KOE_MIGRERING_TILKOBLING: adminTilkobling(base.navn) })
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: adminTilkobling(base.navn) })
     );
     expect((await foerste.avsluttet).kode).toBe(0);
     expect(logglinjer(foerste.stdout())).toContainEqual(
@@ -188,7 +205,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
       })
     );
 
-    const andre = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: adminTilkobling(base.navn) }));
+    const andre = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: adminTilkobling(base.navn) })
+    );
     expect((await andre.avsluttet).kode).toBe(0);
     expect(logglinjer(andre.stdout())).toContainEqual(
       expect.objectContaining({
@@ -200,7 +220,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
     );
 
     writeFileSync(join(m, B), 'CREATE TABLE dbo.cli_b (id int NOT NULL PRIMARY KEY);');
-    const tredje = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: adminTilkobling(base.navn) }));
+    const tredje = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: adminTilkobling(base.navn) })
+    );
     expect((await tredje.avsluttet).kode).toBe(0);
     expect(logglinjer(tredje.stdout())).toContainEqual(
       expect.objectContaining({
@@ -219,14 +242,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
     });
     const tilkobling = adminTilkobling(base.navn);
 
-    const foerste = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: tilkobling }));
+    const foerste = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: tilkobling })
+    );
     expect((await foerste.avsluttet).kode).toBe(0);
 
     writeFileSync(
       join(m, A),
       'CREATE TABLE dbo.cli_endret (id int NOT NULL PRIMARY KEY); -- endret'
     );
-    const andre = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: tilkobling }));
+    const andre = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: tilkobling })
+    );
     expect((await andre.avsluttet).kode).toBe(1);
     const linje = logglinjer(andre.utdata()).find((l) => l.sted === 'Migreringen ble avvist');
     expect(linje).toMatchObject({
@@ -245,7 +274,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
       [A]: 'CREATE TABLE dbo.cli_ikke_dbo (id int NOT NULL PRIMARY KEY);',
     });
 
-    const p = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: kjoeretid.tilkobling }));
+    const p = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: kjoeretid.tilkobling })
+    );
     expect((await p.avsluttet).kode).toBe(1);
     const linje = logglinjer(p.utdata()).find((l) => l.sted === 'Migreringen ble avvist');
     expect(linje).toMatchObject({
@@ -266,7 +298,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandolinjeverktøyet mot SQL Server (
     });
     const tilkobling = adminTilkobling(base.navn);
 
-    const p = kjoer([m], rentMiljoe({ KOE_MIGRERING_TILKOBLING: tilkobling }));
+    const p = kjoer(
+      [m],
+      rentMiljoe({ APP_ENV: 'development', KOE_MIGRERING_TILKOBLING: tilkobling })
+    );
     expect((await p.avsluttet).kode).toBe(1);
     const linje = logglinjer(p.utdata()).find((l) => l.sted === 'Migreringen feilet');
     expect(linje).toMatchObject({
