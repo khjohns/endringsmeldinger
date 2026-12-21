@@ -26,17 +26,6 @@
   );
   const fotnoten = (merke: string, boks: number) => `${uid}-note-${boks}-${merke.length}`;
   const spenn = (rad: Blankettrad) => rad.celler.length - (erPostnummer(rad.celler[0]) ? 1 : 0);
-  /** Raden over svarene: nummeret og tallet har faste bredder, og navnet får resten. */
-  const kolonnene = (rad: Blankettrad) =>
-    rad.celler
-      .map((_, i) => {
-        if (i === 0 && erPostnummer(rad.celler[0])) return 'var(--nr)';
-        if (i === rad.celler.length - 1) return 'var(--tall)';
-        return i <= 1 && (i === 0 || erPostnummer(rad.celler[0]))
-          ? 'minmax(0, 1fr)'
-          : 'var(--oppgjoer)';
-      })
-      .join(' ');
   type Tabell = Extract<Blankettrute, { art: 'tabell' }>;
 </script>
 
@@ -59,9 +48,9 @@
       >{:else}{@render leddet(l, deles)}{/if}{/each}{/snippet}
 
 {#snippet cellen(c: Blankettcelle)}{#if c.ledetekst}<span class="ledetekst">{c.ledetekst}</span
-    >{' '}{/if}{@render leddene(c.tekst, true)}{c.merke ?? ''}{#if c.tillegg}{' '}<span
-      class="tillegg">{@render teksten(c.tillegg, true)}</span
-    >{/if}{/snippet}
+    >{/if}
+  {@render leddene(c.tekst, true)}{c.merke ?? ''}
+  {#if c.tillegg}<span class="tillegg">{@render teksten(c.tillegg, true)}</span>{/if}{/snippet}
 
 {#snippet ruten(r: Blankettradrute)}
   {#if r.art === 'tallrad'}
@@ -110,11 +99,13 @@
 
 {#snippet posten(rad: Blankettrad, id: string)}
   {@const navn = erPostnummer(rad.celler[0]) ? 2 : 1}
-  <div class="postrad" style:grid-template-columns={kolonnene(rad)}>
+  {@const oppgjoer = rad.celler.length > navn + 1}
+  <div class="postrad" class:nummerert={navn === 2} class:med-oppgjoer={oppgjoer}>
     {#each rad.celler as c, i (i)}
       <p
         id={i < navn ? `${id}-${i}` : undefined}
         class:nummer={i === 0 && navn === 2}
+        class:oppgjoer={i >= navn && i < rad.celler.length - 1}
         class:tall={i === rad.celler.length - 1}
         class:uten-tall={i === rad.celler.length - 1 && !harTall(c.tekst)}
       >
@@ -195,7 +186,8 @@
       <div class="boks">
         {#if b === 0 && navnet}
           <h3 id={`${uid}-tittel`}>
-            {#if nummer !== undefined}<span class="delnummer">{nummer}</span>{/if}{' '}{navnet}
+            {#if nummer !== undefined}<span class="delnummer">{nummer}</span>{/if}
+            {navnet}
           </h3>
         {/if}
         {#each boks.ruter as r, i (i)}
@@ -327,7 +319,17 @@
   }
   .postrad {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--tall);
     background: var(--blankett-flate);
+  }
+  .postrad.nummerert {
+    grid-template-columns: var(--nr) minmax(0, 1fr) var(--tall);
+  }
+  .postrad.med-oppgjoer {
+    grid-template-columns: minmax(0, 1fr) var(--oppgjoer) var(--tall);
+  }
+  .postrad.nummerert.med-oppgjoer {
+    grid-template-columns: var(--nr) minmax(0, 1fr) var(--oppgjoer) var(--tall);
   }
   .postrad .nummer {
     font-weight: 600;
@@ -335,8 +337,6 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    /* Kolonnene får minst bredden til det lengste ordet, så et ord ikke deles midt i. */
-    overflow-wrap: break-word;
   }
   th,
   td {
@@ -351,7 +351,9 @@
   tbody tr {
     border-top: 1px solid var(--blankett-strek);
   }
+  /* Tallkolonnen får minst bredden til det lengste ordet, så verken tallet eller ordet deles. */
   :is(th, td).tall {
+    overflow-wrap: break-word;
     text-align: right;
   }
   thead th {
@@ -366,7 +368,7 @@
   td.tall {
     width: var(--tall);
   }
-  .nummerert :is(th, td):first-child {
+  table.nummerert :is(th, td):first-child {
     width: var(--nr);
     white-space: nowrap;
   }
@@ -397,13 +399,38 @@
       --cellerom: 5px;
     }
     table {
-      font-size: calc(9.5em / 11);
+      font-size: calc(9em / 11);
+    }
+    /* Oppgjørsformen står under navnet, så ordene i postraden ikke deles midt i. */
+    .postrad.med-oppgjoer {
+      grid-template-columns: minmax(0, 1fr) var(--tall);
+    }
+    .postrad.nummerert.med-oppgjoer {
+      grid-template-columns: var(--nr) minmax(0, 1fr) var(--tall);
+    }
+    .postrad.med-oppgjoer > :is(.nummer, .tall) {
+      grid-row: 1 / span 2;
+    }
+    .postrad.med-oppgjoer > .tall {
+      grid-column: -2;
+    }
+    .postrad.med-oppgjoer > .oppgjoer {
+      grid-row: 2;
+      grid-column: -3;
+      padding-top: 0;
     }
     .poster :is(th, td) {
       padding-inline: 4px;
     }
-    td.tall {
-      width: auto;
+    /* Navnene får bredden tallene ikke trenger. */
+    :is(th, td).tall {
+      width: 1%;
+    }
+  }
+  /* Ved 320 px (WCAG 1.4.10) er bare tallene i tallkolonnen samlet, så ingenting går ut av boksen. */
+  @container (max-width: 260px) {
+    :not(.tall) > .samlet {
+      white-space: normal;
     }
   }
 </style>

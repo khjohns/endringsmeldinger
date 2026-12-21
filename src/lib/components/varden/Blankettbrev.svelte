@@ -234,13 +234,11 @@
     grid-template-columns: 6em 1fr;
     padding-bottom: 6px;
   }
-  .fordeling ul {
-    display: flex;
-    flex-wrap: wrap;
+  .fordeling li {
+    display: inline;
   }
-  .fordeling li + li::before {
-    content: '·';
-    margin-inline: 0.4em;
+  .fordeling li:not(:last-child)::after {
+    content: ' · ';
   }
   footer {
     margin-top: 10px;
@@ -272,6 +270,15 @@
     }
     .hodefelt .brevet {
       border-left: 0;
+    }
+  }
+  @container (max-width: 260px) {
+    .hodefelt > :is(.brevet, .dato, .fra, .til) {
+      grid-column: 1 / -1;
+      border-left: 0;
+    }
+    .hodefelt > div + div {
+      border-top: 1px solid var(--blankett-strek);
     }
   }
 </style>

@@ -122,6 +122,8 @@ const DELBARE: readonly [RegExp, string][] = [
   [/årsaks(?=sammenheng)/gi, '$&\u00ad'],
   [/vederlags(?=justering)/gi, '$&\u00ad'],
   [/frist(?=forlengelse)/gi, '$&\u00ad'],
+  [/regnings(?=arbeid)/gi, '$&\u00ad'],
+  [/enhets(?=priser)/gi, '$&\u00ad'],
   [/total(?=entreprenør)/gi, '$&\u00ad'],
 ];
 
@@ -130,10 +132,10 @@ export const delbar = (tekst: string): string =>
   DELBARE.reduce((t, [ord, med]) => t.replace(ord, med), tekst);
 
 const SAMLET =
-  /(\b[A-Z][A-Z\d]*(?:-[A-Z\d]+)*-\d+\b|\b[Bb]rev \d+\b|\bP\d+\b|\b\d{1,3}(?:[ \u00a0]\d{3})*(?:,\d+)?[ \u00a0](?:kr|dager|dag)(?![a-zæøå]))/;
+  /(\b[A-Z][A-Z\d]*(?:-[A-Z\d]+)*-\d+\b|\b[Bb]rev \d+\b|\bP\d+\b|\bNS[ \u00a0]8407\b|\bpunkt[ \u00a0]\d+(?:\.\d+)*|\b\d{1,3}(?:[ \u00a0]\d{3})*(?:,\d+)?[ \u00a0](?:kr|dager|dag)(?![a-zæøå]))/;
 
 /**
- * Teksten delt så et beløp, et antall dager, et postnummer, et brevnummer eller en kode holdes
- * samlet ved linjeskift. Annenhver del, fra den andre, holdes samlet.
+ * Teksten delt så et beløp, et antall dager, et postnummer, et brevnummer, en
+ * bestemmelse eller en kode holdes samlet ved linjeskift. Annenhver del, fra den andre, holdes samlet.
  */
 export const holdtSammen = (tekst: string): string[] => tekst.split(SAMLET);

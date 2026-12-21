@@ -113,6 +113,7 @@ function cellen(e: Element): Blankettcelle {
   const tillegg = kopi.querySelector('br + .gr');
   ledetekst?.remove();
   tillegg?.remove();
+  for (const br of kopi.querySelectorAll('br')) br.replaceWith(' ');
   const [, tekst = '', merke] = /^(.*?)(\*+)?$/.exec(teksten(kopi))!;
   return {
     ...(ledetekst ? { ledetekst: teksten(ledetekst) } : {}),
@@ -155,7 +156,11 @@ class Arket {
   }
 
   private legg(rute: Blankettrute) {
-    if (!this.avsnitt.length) this.nyDel('utsnittet');
+    if (!this.avsnitt.length) {
+      const { rad } = this;
+      this.nyDel('utsnittet');
+      this.rad = rad;
+    }
     this.avsnitt.at(-1)!.oppbygning.ruter.push(rute);
   }
 
