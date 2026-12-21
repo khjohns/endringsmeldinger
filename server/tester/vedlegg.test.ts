@@ -561,7 +561,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
           sakId,
           2,
           { id: randomUUID(), sha256: 'b'.repeat(64) },
-          ({ journal: j, tidspunkt, maal, sakskode, kontraktsforkortelse }) => {
+          ({ journal: j, tidspunkt, sakskode, kontraktsforkortelse }) => {
             const vurdert = vurder(
               varsel([id]),
               {
@@ -585,7 +585,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
             return {
               skriv: true,
               rad: rad!,
-              oppdrag: lagOppdrag(rad!, maal, status, KJERNE, randomUUID),
+              oppdrag: (m) => lagOppdrag(rad!, m, status, KJERNE, randomUUID),
               neste: ({ journal: etter }) => {
                 expect(etter.length, 'neste får journalen med raden før').toBe(3);
                 return { skriv: false, avvisning: 'avvist' };
@@ -687,7 +687,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
             new Map([[falskt, { vedlegg_id: falskt, filnavn: 'falskt.pdf', innhold_sha256: SUM }]])
           );
           if (!vurdert.godtatt) throw new Error(vurdert.avvisning.melding);
-          return { skriv: true, rad: vurdert.hendelser[0], oppdrag: null };
+          return { skriv: true, rad: vurdert.hendelser[0], oppdrag: () => null };
         }
       ).catch((f: unknown) => f);
       expect(feil).toBeInstanceOf(UgyldigKommando);

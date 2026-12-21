@@ -671,7 +671,9 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
         `Virksomheten er uendret: ${utfall.organisasjon_id}. En ny registrering endrer den ikke (KR-01).`
       );
     if (!utfall.mappe)
-      a.skriv('Prosjektet har ingen mappe: dokumentene lastes opp i roten av biblioteket.');
+      a.skriv(
+        'Prosjektet har ingen mappe: ingenting leveres til Catenda før det registreres med --mappe (LV-U106).'
+      );
     if (!utfall.board)
       a.skriv(
         'Prosjektet har ikke noe board: nye saker avvises (51412) til det registreres med --board.'

@@ -38,6 +38,8 @@ const NETTADRESSE = 'https://hub.example.no';
 const bibliotek = (): Dokumentleverandoer => {
   const navn = new Map<string, string>();
   return {
+    finnMappe: async (m) => m.folder_id,
+    opprettMappe: async () => null,
     finnDokument: async (_m, n) => navn.get(n) ?? null,
     lastOppDokument: async (_m, d) => {
       const id = randomUUID().replaceAll('-', '');

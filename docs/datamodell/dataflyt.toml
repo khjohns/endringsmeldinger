@@ -539,8 +539,10 @@ utloses_av = """
 Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typen
 `levering` med `koe_api.hent_jobb`."""
 beskrivelse = """
-`lever` i `server/jobber.ts` leverer vedleggene først og så brevet, hvert som et
-dokument i biblioteket med en referanse på topicen (B-03, #371, V-3, #790). Hvert steg
+`lever` i `server/jobber.ts` finner eller lager først mappen for saken under mappen
+prosjektet er registrert med (#3027, LV-U106), og leverer så vedleggene og brevet dit,
+hvert som et dokument i biblioteket med en referanse på topicen (B-03, #371, V-3, #790).
+Uten registrert mappe leveres ingenting (LV-U106). Hvert steg
 avstemmes først, mot navnet i biblioteket og mot referansene på topicen, så et nytt
 forsøk ikke lager et dokument eller en referanse til. Hver operasjon kvitteres for
 seg, vedleggene i `koe.vedleggskvittering` og brevet i `koe.leveringskvittering`.
@@ -558,7 +560,19 @@ kode = [
     "server/catenda.ts:dokumentleverandoer",
     "server/catenda.ts:CatendaOAuth",
 ]
-data = "Dokumentene med navnet i mappen eller roten av biblioteket, før og etter opplastingen. Lagres ikke."
+data = "Dokumentene med navnet i mappen for saken, før og etter opplastingen, og mappene med navnet under mappen prosjektet er registrert med (`finnMappe`). Lagres ikke."
+
+[[flyt.steg]]
+fra = "koe.leveringsoppdrag"
+til = ["catenda:dokument"]
+endepunkt = "POST /v2/projects/{catenda_project_id}/libraries/{library_id}/items (mappe)"
+kode = [
+    "server/jobber.ts:kjoerEnJobb",
+    "server/jobber.ts:lever",
+    "server/catenda.ts:dokumentleverandoer",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Mappen for saken og mappen for sakstypen, med navnet, `document.type = folder` og mappen den lages i som `parentId` (`opprettMappe`, #3027). Catenda svarer 409 når navnet er tatt."
 
 [[flyt.steg]]
 fra = "koe.leveringsoppdrag"

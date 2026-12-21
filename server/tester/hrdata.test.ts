@@ -446,6 +446,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('rollene og HR-kopien fra Graph (S-1c del
         datalag: kjoeretid(),
         catenda: { opprettTopic: ikkeBrukt },
         dokumenter: {
+          finnMappe: ikkeBrukt,
+          opprettMappe: ikkeBrukt,
           finnDokument: ikkeBrukt,
           lastOppDokument: ikkeBrukt,
           dokumentreferanser: ikkeBrukt,

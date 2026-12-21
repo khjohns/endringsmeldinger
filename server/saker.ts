@@ -26,7 +26,7 @@ import { visning } from '../kjerne/utledning/visning.ts';
 import { sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
 import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
-import { lesSaken, lesSakensMaal, type Brevgrunnlag, type Leveringsmaal } from './lager.ts';
+import { lesSaken, lesSakensMaal, type Brevgrunnlag } from './lager.ts';
 import type { Sakslenke } from './catenda.ts';
 import {
   IngenTopicBoard,
@@ -49,7 +49,7 @@ import {
   type Sakskode,
   type Skriveutfall,
 } from './kommandoer.ts';
-import { filnavn, KontraktsforkortelseMangler, lagOppdrag } from './levering.ts';
+import { filnavn, KontraktsforkortelseMangler, lagOppdrag, type Oppdragsmaal } from './levering.ts';
 import { brevfeltINySak, feilINySak, vedleggIder } from '../src/lib/kontroll/nysak.ts';
 import {
   finnesIkke,
@@ -271,7 +271,6 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
       ({
         journal,
         tidspunkt,
-        maal,
         vedlegg,
         sakskode,
         kontraktsforkortelse,
@@ -301,7 +300,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
           return {
             skriv: true,
             rad,
-            oppdrag: lagOppdrag(rad, maal, etter.visning.status, avh.kjerne, avh.nyId),
+            oppdrag: (m) => lagOppdrag(rad, m, etter.visning.status, avh.kjerne, avh.nyId),
             ...(neste
               ? {
                   neste: ({ tidspunkt: t, journal: j, sakskode: kode }) =>
@@ -475,7 +474,7 @@ async function opprettMedPaaberopelse(
           return {
             skriv: true as const,
             rad: varselrad,
-            oppdrag: (maal: Leveringsmaal) =>
+            oppdrag: (maal: Oppdragsmaal) =>
               lagOppdrag(varselrad, maal, etter, avh.kjerne, avh.nyId),
           };
         };
