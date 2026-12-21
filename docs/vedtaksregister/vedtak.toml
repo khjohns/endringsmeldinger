@@ -46221,7 +46221,7 @@ sporsmal = '''
 Stilt i tekst 21.12 før byggingen av rapportradene (#3098), juridisk spørsmål J-1: «Viser raden byggherrens svar på en tidligere kravversjon?» Byggherren har svart på totalentreprenørens krav, og totalentreprenøren sender så en ny kravversjon som byggherren ikke har svart på. Spørsmålet med bakgrunnen, forløpet og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 valgt = "A"
 svar = '''
-Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Den første bokstaven, svaret på J-1, var «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+Oppdragsgivers svar 21.12 begynner med «Rapportkjernen:» og tre bokstaver, lest som svarene på J-1, J-2 og PD-1 i den rekkefølgen. Den første, lest som svaret på J-1, er «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 folge = '''
 I tråd med MM-U24, MM-U46 og MM-U50 punkt 8.'''
 
@@ -46247,7 +46247,7 @@ sporsmal = '''
 Stilt i tekst 21.12 før byggingen av rapportradene (#3098), juridisk spørsmål J-2: «Hva viser raden for et krav i en sak som inngår i en endringsordre?» Spørsmålet med bakgrunnen, forløpet og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 valgt = "A"
 svar = '''
-Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Den andre bokstaven, svaret på J-2, var «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+Oppdragsgivers svar 21.12 begynner med «Rapportkjernen:» og tre bokstaver, lest som svarene på J-1, J-2 og PD-1 i den rekkefølgen. Den andre, lest som svaret på J-2, er «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 folge = '''
 I tråd med EO-U49 punkt 21, 69, 70 og 71 og designdelen.'''
 
@@ -46269,10 +46269,10 @@ hvem = "oppdragsgiver"
 kilde = ["#3098"]
 klasse = "beslutning"
 sporsmal = '''
-Stilt i tekst 21.12 før byggingen av rapportradene (#3098), spørsmål om produkt PD-1: «Hvordan telles et krav om endringsordre som gjelder en endringsordre, før kjernen kjenner bestridelsen?» Kjernen har ikke relasjonen fra en KOE til utsagnet i endringsordren den bestrider (EO-U49 punkt 35 og 36, «Sum og kode»). Spørsmålet med bakgrunnen og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), spørsmål om produkt PD-1: «Hvordan telles et krav om endringsordre som gjelder en endringsordre, før kjernen kjenner bestridelsen?» Kjernen har ikke relasjonen fra en KOE til utsagnet i endringsordren den bestrider. Spørsmålet med bakgrunnen og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 valgt = "C"
 svar = '''
-Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Den tredje bokstaven, svaret på PD-1, var «C», og etter den spurte oppdragsgiver, ordrett: «vi kan vel bygge koblingen nå?» Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+Oppdragsgivers svar 21.12 begynner med «Rapportkjernen:» og tre bokstaver, lest som svarene på J-1, J-2 og PD-1 i den rekkefølgen. Den tredje, lest som svaret på PD-1, er «C», og etter den spurte oppdragsgiver, ordrett: «vi kan vel bygge koblingen nå?» Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -46300,7 +46300,7 @@ sporsmal = '''
 Stilt i tekst 21.12 før byggingen av rapportradene (#3098), spørsmål om produkt PD-2: «Når har en endringsordre et samlet beløp?» MM-U45 punkt 2 sier at endringsordrer uten samlet beløp telles for seg. Spørsmålet med bakgrunnen og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 valgt = "B"
 svar = '''
-Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Svaret på PD-2 var «PD-2 B», med en merknad om krav etter enhetspriser. Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+Oppdragsgiver 21.12 svarte på PD-2 med «PD-2 B», fulgt av en merknad om krav etter enhetspriser. Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
 folge = '''
 I tråd med MM-U45 punkt 2. Oppdragsgivers merknad om krav etter enhetspriser står i #1434.'''
 
