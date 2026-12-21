@@ -46209,3 +46209,113 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Som GR-U34 punkt 3: forbeholdet står i punktet «Forbehold», sist i brevet.'''
+
+[[gruppe.vedtak]]
+id = "MM-U73"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+bindende_i = ["mm-u50"]
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), juridisk spørsmål J-1: «Viser raden byggherrens svar på en tidligere kravversjon?» Byggherren har svart på totalentreprenørens krav, og totalentreprenøren sender så en ny kravversjon som byggherren ikke har svart på. Spørsmålet med bakgrunnen, forløpet og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Den første bokstaven, svaret på J-1, var «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+folge = '''
+I tråd med MM-U24, MM-U46 og MM-U50 punkt 8.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Rapporten viser byggherrens svar på den gjeldende kravversjonen og ikke et svar på en tidligere kravversjon. Har byggherren ikke svart på den gjeldende kravversjonen, viser rapporten at svaret ikke er registrert, med datoen for den gjeldende kravversjonen og antall dager siden. Svaret på en tidligere kravversjon står på siden for saken. Løsningen avgjør ikke om byggherren fortsatt er bundet av svaret på en tidligere kravversjon.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Rapporten viser byggherrens svar på den gjeldende kravversjonen. Har byggherren ikke svart på den, viser rapporten at svaret ikke er registrert, med datoen for den gjeldende kravversjonen og antall dager siden, og under det byggherrens svar på den siste tidligere kravversjonen byggherren har svart på, merket som et svar på et tidligere krav med datoen for det kravet og beløpet eller dagene i det, eller at beløpet er ukjent. Løsningen avgjør ikke om byggherren fortsatt er bundet av det svaret.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "MM-U74"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+bindende_i = ["eo-u49"]
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), juridisk spørsmål J-2: «Hva viser raden for et krav i en sak som inngår i en endringsordre?» Spørsmålet med bakgrunnen, forløpet og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Den andre bokstaven, svaret på J-2, var «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+folge = '''
+I tråd med EO-U49 punkt 21, 69, 70 og 71 og designdelen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+For et krav i en sak som inngår i en endringsordre, viser raden en henvisning til endringsordren der byggherrens svar står, og byggherrens tidligere svar i saken, merket som gitt før endringsordren. Hva endringsordren sier om kravet og hver kravpost, står i endringsordren. Registrerte enigheter står i raden, også en som endringsordren avviker fra. Løsningen avgjør ikke hvilken som gjelder.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+For et krav i en sak som inngår i en endringsordre, viser raden hva endringsordren sier om kravet og hver kravpost i det: at byggherren avslår kravposten i endringsordren, eller at kravposten inngår i eller er besvart av en post i endringsordren, uten postens beløp, fordi beløpet står i raden for endringsordren. Har endringsordren avslått noen kravposter og latt andre inngå i en post, viser raden at kravet delvis inngår i en post og delvis er avslått, og hvilke kravposter det gjelder. Svarer en registrert endringsordre ikke på kravet eller en kravpost, viser raden at endringsordren ikke svarer på det. Byggherrens tidligere svar i saken står under, merket som gitt før endringsordren. Registrerte enigheter står i raden, også en som endringsordren avviker fra. Løsningen avgjør ikke hvilken som gjelder.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "MM-U75"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), spørsmål om produkt PD-1: «Hvordan telles et krav om endringsordre som gjelder en endringsordre, før kjernen kjenner bestridelsen?» Kjernen har ikke relasjonen fra en KOE til utsagnet i endringsordren den bestrider (EO-U49 punkt 35 og 36, «Sum og kode»). Spørsmålet med bakgrunnen og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "C"
+svar = '''
+Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Den tredje bokstaven, svaret på PD-1, var «C», og etter den spurte oppdragsgiver, ordrett: «vi kan vel bygge koblingen nå?» Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Til løsningen kjenner hvilket utsagn et krav bestrider, telles et krav om endringsordre der forholdet er en endringsordre, for seg, med beløpet i kravet og grunnen: at en del av det kan være telt i en endringsordre. Det legges ikke til summen av kravene. Summen av endringsordrene teller hver sendt endringsordre med hele vederlaget, også når et utsagn i den erstatter et bestridt utsagn, og kan da telle samme beløp to ganger. Rapporten sier begge deler. Når relasjonen er bygget, gjelder reglene for et bestridende krav og et utsagn som erstatter det.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Til relasjonen er bygget, telles et slikt krav som andre krav, med hele beløpet, og summen av endringsordrene teller hver endringsordre med hele vederlaget. Regelen om at et bestridende krav bare telles med differansen, viker til da, og både summen av kravene og summen av endringsordrene kan telle samme beløp to ganger.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Rapporten bygges ikke før relasjonen er bygget.'''
+
+[[gruppe.vedtak]]
+id = "MM-U76"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), spørsmål om produkt PD-2: «Når har en endringsordre et samlet beløp?» MM-U45 punkt 2 sier at endringsordrer uten samlet beløp telles for seg. Spørsmålet med bakgrunnen og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 21.12 svarte på spørsmålene J-1, J-2, PD-1, PD-2 og PD-3 i én melding, med én bokstav per spørsmål i rekkefølgen de ble stilt. Svaret på PD-2 var «PD-2 B», med en merknad om krav etter enhetspriser. Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+folge = '''
+I tråd med MM-U45 punkt 2. Oppdragsgivers merknad om krav etter enhetspriser står i #1434.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+En endringsordre med minst én post om vederlag med beløp telles i summen med summen av postene med beløp, med fradrag trukket fra. Postene uten beløp, også et fradrag uten beløp, står som antall ved summen. En endringsordre uten noen post med beløp telles for seg. Summen kan da være for lav eller for høy.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En endringsordre der en post om vederlag er uten beløp, også et fradrag uten beløp, har ikke et samlet beløp og telles for seg. Bare en endringsordre der hver post om vederlag har beløp, er med i summen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+En endringsordre uten noen post om vederlag med beløp, og en endringsordre med et fradrag uten beløp, telles for seg. Ellers telles den med summen av postene med beløp, og postene etter regningsarbeid eller enhetspriser står som antall ved summen. Postene i én endringsordre gir da en sum som kan være for lav, men ikke for høy.'''
