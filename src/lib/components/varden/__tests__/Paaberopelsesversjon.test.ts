@@ -137,7 +137,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     // U-4, D-4 (LV-U56): brevet ordrett, med den låste delen og datoen.
     const vist = await laastTekst(/Påberopelse av irregulær endring/);
-    expect(vist.join(' ')).toMatch(/Pålegget ble mottatt 15\. september 2026\./);
+    expect(vist.join(' ')).toMatch(/Pålegget ble mottatt 15\. september 2026 /);
     expect(vist.join(' ')).not.toMatch(/erstatter/);
     // Teksten TE skrev står i avsnittene kjernen lager, slik brevet sendes (LV-U2, #1856).
     expect(

@@ -205,7 +205,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     const varselet = screen.getByRole('heading', { name: 'Varselet om endring' });
     const varselpunktet = within(varselet.closest('section')!);
     await radio('Ja, varselet kom for sent');
-    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet punkt\s32\.2/ });
+    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet etter punkt\s32\.2/ });
     await fireEvent.input(grunn, { target: { value: 'Varselet kom tre uker etter pålegget.' } });
     await radio('Enig');
     expect(screen.getByRole('textbox', { name: /Varselet punkt\s32\.2/ })).toHaveValue(
@@ -303,7 +303,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     // Ett av de to feltene holder, så ingen av dem er påkrevd alene, og begge viser til samme
     // forklaring (design-review i #2031).
     const felt = screen.getByLabelText(/Varselet punkt 32\.2$/, { selector: 'textarea' });
-    const forholdet = screen.getByLabelText(/Forholdet$/, { selector: 'textarea' });
+    const forholdet = screen.getByLabelText(/Byggherrens svar$/, { selector: 'textarea' });
     for (const f of [felt, forholdet]) {
       expect(f).not.toHaveAttribute('aria-required');
       const beskrevet = f.getAttribute('aria-describedby')!.split(' ');

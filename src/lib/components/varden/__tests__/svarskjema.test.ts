@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Avsnitt } from '#kjerne/typer.ts';
-import { medHenvisningen, panelpunktene, punktoverskriftene } from '../svarskjema';
+import { medHenvisningen, panelpunktene, punktoverskriftene, utenNumrene } from '../svarskjema';
 
 const avsnitt = (punkt: string, overskrift?: string): Avsnitt => ({
   gjelder: 'svar-1',
@@ -45,6 +45,30 @@ describe('punktene i panelet med flere kravposter (KA-U53)', () => {
     expect(overskriftene.get('P1')).toBe('4. Vederlagsjustering (punkt 34.1.2)');
     expect(overskriftene.get('P2')).toBeUndefined();
   });
+});
+
+// Overskriften i en blankett gjelder hele delen (BL-17), og numrene står i brevet, ikke i skjemaet
+// (svar A i #2719).
+it('punktene i en del av en blankett har skjemaets navn når delen har flere, og aldri nummeret', () => {
+  const iBlankett = (punkt: string, overskrift?: string): Avsnitt => ({
+    ...avsnitt(punkt, overskrift),
+    oppbygning: { art: 'blankett', ruter: [] },
+  });
+  const panelet = panelpunktene(
+    [
+      { punkt: '32.2', navn: 'Varselet om endring' },
+      { punkt: 'forhold', navn: 'Forholdet' },
+    ],
+    utenNumrene(
+      punktoverskriftene([
+        iBlankett('32.2', '1 Forholdet'),
+        iBlankett('forhold'),
+        iBlankett('forbeholdet', '2 Forbehold'),
+        iBlankett('forbeholdet'),
+      ])
+    )
+  );
+  expect(panelet.map((p) => p.navn)).toEqual(['Varselet om endring', 'Forholdet', 'Forbehold']);
 });
 
 describe('henvisningen ved punktet i panelet (#3021)', () => {
