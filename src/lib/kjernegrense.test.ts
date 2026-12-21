@@ -156,6 +156,7 @@ export function utenforNettleseren(start: string[], les: Leser): string[] {
 const INNGANGER = [
   'kjerne/utledning/visning.ts',
   'kjerne/typer.ts',
+  'kjerne/innganger/blankett.ts',
   'kjerne/innganger/endringsordre.ts',
 ].map((m) => join(ROT, m));
 const UNNTAK = join(SRC, 'lib', 'kjernegrense.unntak.txt');

@@ -18,6 +18,18 @@
 }
 @font-face {
   font-family: 'IBM Plex Sans';
+  src: url('./skrift/IBMPlexSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./skrift/IBMPlexSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
   src: url('./skrift/IBMPlexSans-Bold.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
@@ -121,6 +133,12 @@
   --rule-subtle: 1px solid var(--rule-subtle-color);
   --rule-strong: 1px solid var(--rule-strong-color);
 
+  /* Brevblanketten er svart, hvit og grå for begge parter (BL-9). */
+  --blankett-strek: #111;
+  --blankett-dempet: #555;
+  --blankett-flate: #efefef;
+  --blankett-felt: #f7f7f7;
+
   --danger: #a52a32;
   --danger-bg: #fceded;
   --danger-border: #e8b7b2;
@@ -200,6 +218,12 @@
   --rule: 1px solid var(--rule-color);
   --rule-subtle: 1px solid var(--rule-subtle-color);
   --rule-strong: 1px solid var(--rule-strong-color);
+
+  /* Brevblanketten er svart, hvit og grå for begge parter (BL-9). */
+  --blankett-strek: #d9d9de;
+  --blankett-dempet: #b9b9c0;
+  --blankett-flate: #2a2b31;
+  --blankett-felt: #202128;
 
   --danger: #f2a39b;
   --danger-bg: #2c1a19;
