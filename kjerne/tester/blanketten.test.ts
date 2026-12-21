@@ -58,6 +58,12 @@ function endret({ brev }: Blankettsak, endre: (r: Journalrad) => void): Journalr
   return medNyLaast(ny);
 }
 
+function uten<T extends object, F extends keyof T>(verdi: T, felt: F): Omit<T, F> {
+  const ny = { ...verdi };
+  delete ny[felt];
+  return ny;
+}
+
 const grunnen = (r: Journalrad) => {
   const h = lesJournal([r], KJERNE.leserformat)[0]!;
   return h.art === 'ukjent' ? h.grunn : null;
@@ -167,9 +173,9 @@ describe('et brev i blankettform leses som sendt (#3160)', () => {
 });
 
 describe('et brev i blankettform leseren ikke forstår, stopper saken (MM-U2)', () => {
-  it('i format 4', () => {
+  it('når den står i et brev i format 4 (B-10)', () => {
     const s = eksempel3();
-    const { blankettramme: _, ...data } = s.brev.data;
+    const data = uten(s.brev.data, 'blankettramme');
     expect(grunnen({ ...s.brev, format: 4 })).toContain('krever format 5 (B-10)');
     expect(brevtekstI({ ...s.brev, format: 4, data })).toBeNull();
     const u = utled(s, { ...s.brev, format: 4 });
@@ -392,7 +398,7 @@ describe('henvisningene til andre brev har en kilde i saken (BL-20, #3168)', () 
 describe('brevkontrollen oppdager et avvik i oppbygningen (#3164, MM-U58)', () => {
   const vist = (r: Journalrad) => structuredClone(forhaandsvistBrev(r)!);
   const avvik = (v: ForhaandsvistBrev, r: Journalrad) => tekstavvik(v, vist(r));
-  const OPPBYGNINGEN = {
+  const annenOppbygning = {
     regel: 'ANNEN_BREVTEKST',
     melding: expect.stringContaining('Oppbygningen av brevet'),
   };
@@ -421,7 +427,7 @@ describe('brevkontrollen oppdager et avvik i oppbygningen (#3164, MM-U58)', () =
     });
     expect(grunnen(byttet)).toBeNull();
     expect(vist(byttet).brevtekst).toEqual(vist(s.brev).brevtekst);
-    expect(avvik(vist(s.brev), byttet)).toMatchObject(OPPBYGNINGEN);
+    expect(avvik(vist(s.brev), byttet)).toMatchObject(annenOppbygning);
   });
 
   it.each<[string, () => Blankettsak, (r: Journalrad) => void]>([
@@ -467,7 +473,7 @@ describe('brevkontrollen oppdager et avvik i oppbygningen (#3164, MM-U58)', () =
     const annet = endret(s, endre);
     expect(grunnen(annet)).toBeNull();
     expect(vist(annet).brevtekst).toEqual(vist(s.brev).brevtekst);
-    expect(avvik(vist(s.brev), annet)).toMatchObject(OPPBYGNINGEN);
+    expect(avvik(vist(s.brev), annet)).toMatchObject(annenOppbygning);
   });
 
   it.each<[string, (ramme: Blankettramme) => void]>([
@@ -503,10 +509,12 @@ describe('brevkontrollen oppdager et avvik i oppbygningen (#3164, MM-U58)', () =
 
   it('bare den gamle tekstlisten er ikke nok', () => {
     const { brev } = eksempel3();
-    const { inndeling: _, ...uten } = vist(brev);
-    expect(avvik(uten as ForhaandsvistBrev, brev)).toMatchObject(OPPBYGNINGEN);
-    const { blankettramme: __, ...utenRamme } = vist(brev);
-    expect(avvik(utenRamme, brev)).toMatchObject({ regel: 'ANNEN_BREVTEKST' });
+    expect(avvik(uten(vist(brev), 'inndeling') as ForhaandsvistBrev, brev)).toMatchObject(
+      annenOppbygning
+    );
+    expect(avvik(uten(vist(brev), 'blankettramme'), brev)).toMatchObject({
+      regel: 'ANNEN_BREVTEKST',
+    });
   });
 
   it('et ordinært brev sendes som før, og avvises når begrunnelsen hører til et annet avsnitt', () => {
@@ -517,9 +525,9 @@ describe('brevkontrollen oppdager et avvik i oppbygningen (#3164, MM-U58)', () =
     const brev = vist(rad);
     const { inndeling } = brev;
     expect(inndeling.some((a) => a.utdypning !== undefined)).toBe(true);
-    const flyttet = inndeling.map(({ utdypning: _, ...a }) => a);
+    const flyttet = inndeling.map((a) => uten(a, 'utdypning'));
     expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, inndeling: flyttet })).toMatchObject(
-      OPPBYGNINGEN
+      annenOppbygning
     );
   });
 });

@@ -11530,7 +11530,7 @@ const MUTASJONER: Mutasjon[] = [
         "if ((format ?? 0) < 0)\n      return 'blanketten",
       ],
     ],
-    mal: ['stopper saken (MM-U2) > i format 4'],
+    mal: ['når den står i et brev i format 4 (B-10)'],
   },
   {
     id: 'F3160b',
