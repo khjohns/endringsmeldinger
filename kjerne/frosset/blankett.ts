@@ -36,6 +36,7 @@ import {
   type Sporsblankett,
 } from './blankettdeler.ts';
 import {
+  forholdetErUbesvart,
   KanIkkeUttrykkes,
   norskDato,
   svaretPaaForholdet,
@@ -89,9 +90,12 @@ export function lagBlankett(
   const b = new Blankettbygger(t, regler, utdypninger);
   const deler = nytt.svar.length ? svarene(b, blankettene) : kravene(b, blankettene);
   if (!deler?.length) return null;
+  // GR-U45, BL-10: forbeholdet om ubesvart forhold står foran tallene, også dem i sammendraget.
+  const foerst = nytt.svar.some((s) => forholdetErUbesvart(s, t)) ? deler.slice(0, 1) : [];
   return b.avsnittene([
+    ...foerst,
     ...sammendraget(deler, b),
-    ...deler,
+    ...deler.slice(foerst.length),
     ...fastholdelsen(fastholdt, b),
     ...forbeholdsdelen(forbeholdene, b),
   ]);
@@ -215,7 +219,7 @@ const akseptfristen = (s: Svar): Blankettdel[] =>
         },
       ];
 
-/** Sammendraget øverst i et samlet brev (BL-11, BL-25), med en rad for hver del som er i brevet. */
+/** Sammendraget i et samlet brev (BL-11, BL-25), med en rad for hver del som er i brevet. */
 function sammendraget(deler: readonly Blankettdel[], b: Blankettbygger): Blankettdel[] {
   const { nytt } = b.t;
   const elementer = [...nytt.krav, ...nytt.svar];

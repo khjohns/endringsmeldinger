@@ -295,13 +295,6 @@ function frysSvarene(
   }
 }
 
-/** Innsigelsene for et dokument uten svar. */
-const INGEN_INNSIGELSER: Record<Spor, readonly InnsigelseFoer[]> = {
-  forhold: [],
-  vederlag: [],
-  frist: [],
-};
-
 /**
  * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `foer` er innsigelsene før
  * brevet, som brevteksten får de samme av, og `lagtTil` et brev lagt til.
@@ -918,8 +911,7 @@ function skriv(
   const eventId = kontekst.nyId();
   const utdypninger: Utdypninger = new Map();
   // #2750: innsamlingen regnes én gang, og frysingen og brevteksten får den samme (VS-U81).
-  const innsigelser =
-    k.type === 'brev' || k.type === 'revisjon' ? innsigelseneISporene(paaDagen) : INGEN_INNSIGELSER;
+  const innsigelser = innsigelseneISporene(paaDagen);
   let data: Data;
   try {
     data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser);

@@ -6452,7 +6452,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '    foer,\n    kjerne,\n    lagtTil\n',
-        '    INGEN_INNSIGELSER,\n    kjerne,\n    lagtTil\n',
+        '    { forhold: [], vederlag: [], frist: [] },\n    kjerne,\n    lagtTil\n',
       ],
     ],
     mal: [
@@ -11701,6 +11701,37 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/tekst.ts`,
     endringer: [['        return hjemmel && iRaden', '        return !hjemmel && iRaden']],
     mal: ['skjemaet får ett sted per kravpost'],
+  },
+  {
+    id: 'F3161h',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    feilklasse:
+      'et svar lagt til uten standpunkt til varselet oppgis som kilde til innsigelsen (VS-U119, BL-20)',
+    endringer: [["h === 'prekludert' && !standpunktet(g, 'rettidighet')", 'false']],
+    mal: [
+      'innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust (BH)',
+    ],
+  },
+  {
+    id: 'F3161i',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    feilklasse: 'et svar bare på varselet gir et avslag av kravet (VS-U96 punkt 39)',
+    endringer: [['.filter((s) => !erSvarPaaVarselet(s, j))', '.filter(() => true)']],
+    mal: ['etter avslaget i et tidligere brev'],
+  },
+  {
+    id: 'F3161j',
+    fil: `${K}/frosset/blankett.ts`,
+    feilklasse: 'sammendraget står foran forbeholdet om ubesvart forhold (GR-U45)',
+    endringer: [
+      [
+        'forholdetErUbesvart(s, t)) ? deler.slice(0, 1)',
+        'forholdetErUbesvart(s, t)) ? deler.slice(0, 0)',
+      ],
+    ],
+    mal: [
+      'forbeholdet om ubesvart forhold står foran sammendraget, som har tallene (GR-U45, BL-10)',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */

@@ -44,6 +44,7 @@ import {
   svar,
   TITTEL,
   tilbud,
+  utenFelt,
   vederlagssvar,
 } from './brevsak.ts';
 
@@ -478,6 +479,93 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
       ].join('\n\n')
     );
     expect(forutsetningene(r)).toEqual([[2, 3]]);
+  });
+
+  it('forbeholdet om ubesvart forhold står foran sammendraget, som har tallene (GR-U45, BL-10)', () => {
+    const s = sak();
+    s.send('TE', SVIKT);
+    s.send('TE', VEDERLAGSKRAV);
+    s.send('TE', FRISTKRAV);
+    const r = s.send('BH', { type: 'brev', svar: [paaVederlaget(s), paaFristen(s)] });
+    expect(delene(r).flatMap((a) => a.overskrift ?? [])).toEqual([
+      '1 Forholdet',
+      'Sammendrag',
+      '2 Vederlagsjustering',
+      '3 Fristforlengelse',
+      '4 Forbehold',
+    ]);
+    expect(forutsetningene(r)).toEqual([[2, 3]]);
+  });
+
+  // VS-U119, BL-20: et svar lagt til som ikke sier noe om varselet, er ikke kilden til innsigelsen.
+  it.each(['TE', 'BH'] as const)(
+    'innsigelsen etter punkt 32.2 har brevet den sto i som kilde når svaret etter er taust (%s)',
+    (part) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const foerste = s.send('BH', {
+        type: 'brev',
+        svar: [paaForholdet(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false })],
+      });
+      const dagen = s.journal.at(-1)!.tidsstempel.slice(0, 10);
+      const tidligere = (foerste.data.svar as Data[])[0].id as string;
+      s.send('BH', {
+        type: 'revisjon',
+        erstatter: tidligere,
+        svar: paaForholdet(s, { resultat: 'avslaatt' }, null),
+        sendt: dagen,
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Svar på påberopelsen',
+        dokumentasjon: ['7f1c2d3e-0000-4000-8000-000000003168'],
+      });
+      const kravet = s.send('TE', VEDERLAGSKRAV);
+      const r =
+        part === 'TE' ? kravet : s.send('BH', { type: 'brev', svar: [paaVederlaget(s, null)] });
+      const innsigelsen = ((foerste.data.svar as Data[])[0].standpunkter as Data[]).find(
+        (p) => p.art === 'rettidighet'
+      )!;
+      expect(erBlankett(r)).toBe(true);
+      expect(brevet(r)).toContain(
+        'I brev 2 av 3. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I byggherrens e-post av'
+      );
+      expect(henvisningene(r).map((h) => h.kilde)).toContainEqual({
+        dokument: foerste.event_id,
+        element: innsigelsen.id,
+      });
+    }
+  );
+
+  // VS-U96 punkt 39, BL-23: et svar bare på varselet er ikke et svar på kravet.
+  describe('når byggherren bare svarer på varselet, avslår brevet ikke kravet (VS-U96 punkt 39)', () => {
+    const kravSomVarsel = utenFelt(FRISTKRAV, 'varsel');
+    const paaVarselet = (s: Sak) => ({
+      ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
+      bare_varselet: true,
+    });
+    it('i samme brev som avslaget av forholdet', () => {
+      const s = sak();
+      s.send('TE', SVIKT);
+      s.send('TE', kravSomVarsel);
+      const r = s.send('BH', {
+        type: 'brev',
+        svar: [paaForholdet(s, { resultat: 'avslaatt' }), paaVarselet(s)],
+      });
+      expect(erBlankett(r)).toBe(true);
+      expect(brevet(r)).toContain('Byggherren bestrider å ha risikoen for forholdet (');
+      expect(brevet(r)).not.toMatch(/avslår/);
+    });
+    it('etter avslaget i et tidligere brev', () => {
+      const s = sak();
+      s.send('TE', SVIKT);
+      s.send('BH', avslag(s));
+      s.send('TE', kravSomVarsel);
+      const r = s.send('BH', { type: 'brev', svar: [paaVarselet(s)] });
+      expect(erBlankett(r)).toBe(true);
+      expect(brevet(r)).toContain(
+        'I brev 2 av 3. oktober 2026 bestred byggherren å ha risikoen for forholdet.'
+      );
+      expect(brevet(r)).not.toMatch(/avslår/);
+    });
   });
 
   it('numrene følger delene i brevet når vederlaget ikke er med (BL-17)', () => {

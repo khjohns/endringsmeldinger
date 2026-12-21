@@ -28,6 +28,7 @@ import {
   type Sporsbrevtekst,
   type Standpunktstekster,
   helt,
+  erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
 } from '../../frosset/brevdeler.ts';
@@ -401,7 +402,8 @@ function standpunktetTilForholdet(
 function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j, nytt } = b.t;
   const krav = j.krav(s.gjelder);
-  const kravsporene = KRAVSPOR.filter((spor) => nytt.svar.some((x) => x.spor === spor));
+  const besvart = kravsporeneBesvartI(nytt.svar, j);
+  const kravsporene = KRAVSPOR.filter((spor) => besvart.includes(spor));
   const varselet = standpunktet(s, 'rettidighet');
   const { id, tilfellet } = standpunktetTilForholdet(s, krav);
   const omVarselet =
@@ -430,7 +432,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
         ...(forutsetterVarselet ? [felt(ledd(BLANKETT.forutsetterVarselet))] : []),
         felt(
           standpunktsledd(...standpunktssetningen(tilfellet, krav, b, kravsporene)),
-          omVarselet || kravsporene.length ? BLANKETT.svaret : undefined
+          omVarselet || nytt.svar.length > 1 ? BLANKETT.svaret : undefined
         ),
         ...b.begrunnelse(s.id, FORHOLDSPUNKTET),
       ],
@@ -505,9 +507,33 @@ function handlingeneI(g: Svar, j: Journalen): Tidligerehandling[] {
   ];
 }
 
-/** Setningene om det byggherren svarte i et tidligere brev, med svaret som kilde (BL-19, BL-20). */
+/**
+ * Setningene om det byggherren svarte i et tidligere brev, med kilden (BL-19, BL-20). Er svaret lagt
+ * til uten standpunkt til varselet etter punkt 32.2 (VS-U119), står innsigelsen i et svar før det.
+ */
 const tidligereSvaret = (g: Svar, b: Blankettbygger): Setning[] =>
-  handlingeneI(g, b.t.j).map((h) => BLANKETT.svarteTidligere(b.brevetMed(g.id), h));
+  handlingeneI(g, b.t.j).map((h) =>
+    BLANKETT.svarteTidligere(
+      h === 'prekludert' && !standpunktet(g, 'rettidighet')
+        ? innsigelsenFoerSvaret(g, b)
+        : b.brevetMed(g.id),
+      h
+    )
+  );
+
+function innsigelsenFoerSvaret(g: Svar, b: Blankettbygger): Blankettledd {
+  const innsigelsen = b.t.saken.innsigelseneFoer.forhold[0];
+  if (!innsigelsen)
+    throw new KanIkkeUttrykkes(`innsigelsen svaret ${g.id} er lest med, har ikke noen kilde`);
+  return b.innsigelsenI(innsigelsen.dokument, innsigelsen);
+}
+
+/** Sporene der svarene tar stilling til kravet, og ikke bare til varselet (VS-U96 punkt 39). */
+const kravsporeneBesvartI = (svarene: readonly Svar[], j: Journalen): Kravspor[] =>
+  svarene
+    .filter((s) => !erSvarPaaVarselet(s, j))
+    .map((s) => s.spor)
+    .filter(erKravspor);
 
 /** Setningene etter hverandre, med mellomrom mellom. */
 const etterHverandre = (setningene: readonly Setning[]): Blankettledd[] =>
@@ -557,8 +583,7 @@ export function forholdetFraByggherren(
 ): Blankettdel | null {
   const { nytt, j } = b.t;
   const s = svarene[0]!;
-  const kravene = svarene.map((x) => x.spor).filter(erKravspor);
-  const flere = kravene.length > 1;
+  const flere = svarene.length > 1;
   const del = { gjelder: s.id, punkt: FORHOLDET, overskrift: BLANKETT.overskrift };
   const henvisning = nytt.utsagn.find((u) => u.art === 'henvisning_til_svar');
   if (forholdetErUbesvart(s, b.t)) {
@@ -597,7 +622,8 @@ export function forholdetFraByggherren(
   const g = svaretPaaForholdet(b.t);
   if (!g) return null;
   const tidligere = etterHverandre(tidligereSvaret(g, b));
-  if (!grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt'))
+  const kravene = kravsporeneBesvartI(svarene, j);
+  if (!kravene.length || !grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt'))
     return { ...del, ruter: [felt(tidligere, BLANKETT.tidligereSvar)] };
   const omKravene = kravene.map((spor) => BLANKETT.kravetOm[spor]);
   // Følgen av avslaget for fristen følger eksempel 11, og for vederlaget eksempel 3 (LV-U98 punkt 3).
@@ -606,7 +632,7 @@ export function forholdetFraByggherren(
         ...standpunktsledd(BLANKETT.avslaar(omKravene)),
         ...ledd(' '),
         ...tidligere,
-        ...ledd(` ${BLANKETT.ikkeGrunnlag(flere)}`),
+        ...ledd(` ${BLANKETT.ikkeGrunnlag(kravene.length > 1)}`),
       ]
     : [...tidligere, ...ledd(' '), ...standpunktsledd(BLANKETT.avslaarDerfor(omKravene))];
   return { ...del, ruter: [felt(svaret, BLANKETT.svaret)] };

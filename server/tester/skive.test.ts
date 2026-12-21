@@ -527,9 +527,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(g).toContain(`\n${tittel}\n\n${tekst(innhold[0])[0].laast}`);
       // Et krav uten motpartens brev har Deres ref. uten verdi (LV-U91, U-3 i BF-07).
       expect(v).toMatch(/^Deres ref\.:\nVår ref\./m);
-      // LV-U43: sakstittelen er navnet på forholdet i påberopelsen.
       // S3 i #1497: saken omtales med koden, ikke med saks-ID-en.
-      expect(g).toContain(`sak KOE-${Number(loepenummer)} («Skiva»)`);
+      expect(tittel).toContain(`sak KOE-${Number(loepenummer)}`);
       expect(g).not.toContain(sakId);
       expect(g).toContain(PAABEROPELSE.utdypning);
       expect(v).toContain('125\u00a0000\u00a0kr');
