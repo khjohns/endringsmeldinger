@@ -1,5 +1,5 @@
 # Hendelsestypene TS-kjernen skriver i `hendelse` (#320, B-10, B-17).
-# Kjernen skriver format 4 og leser format 1–5 (B-10).
+# Kjernen skriver format 5 og leser format 1–5 (B-10).
 #
 # Rett her, ikke i kjernehendelser.md. Den lages av
 #   /tmp/venv/bin/python docs/verktoy/datamodell.py
@@ -12,7 +12,7 @@
 #
 # `grunnlag` viser til vedtak i hovedplanen (3.1) eller avsnitt i designnotatet.
 
-format = 4
+format = 5
 
 # ---------------------------------------------------------------------------
 # Typene. Kolonnen `format` er satt på hver rad TS-kjernen skriver.
@@ -546,8 +546,8 @@ rekkefølge. Avsnittet har da verken `utdypning`, `ledetekst` eller `poster`. Et
 dager står med verdien ved siden av teksten, så 0 skilles fra en celle uten tall, og et tall under
 vilkår har vilkåret i samme rute eller kolonne (`vilkaar`). En henvisning til et annet brev i saken
 har `kilde` med dokumentet og elementet i det (BL-20, #3168), og `erklaering` når parten uttrykkelig
-fastholder eller endrer standpunktet sitt (BL-19). Kjernen leser denne formen og skriver den ikke
-ennå (B-10)."""
+fastholder eller endrer standpunktet sitt (BL-19). Ingen brevtype skrives i denne formen
+ennå (#3161 til #3163)."""
 felt = ["gjelder", "punkt", "overskrift", "laast", "utdypning", "poster", "oppbygning", "ledetekst"]
 grunnlag = "LV-U2, LV-U3, LV-U4, B-13 om begrunnelsestekst, KA-U22, KA-U25, OV-U73, MM-U50"
 

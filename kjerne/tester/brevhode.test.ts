@@ -95,7 +95,7 @@ it('i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsend
 it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillingene rettes (LV-U103)', () => {
   const innstillinger = structuredClone(OPPLYSNINGER);
   const rad = sak(undefined, undefined, undefined, innstillinger).send('TE', PAABEROPELSE);
-  expect(rad.format).toBe(4);
+  expect(rad.format).toBe(5);
   const opplysninger = innstillinger.avsender.opplysninger!;
   opplysninger.postadresse!.adresse = 'Postboks 10';
   opplysninger.organisasjonsnummer = '123456789';
