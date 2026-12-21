@@ -117,6 +117,38 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
     });
   });
 
+  describe('fradraget som erstatter et bestridt fradrag (KF-5 A i #3175)', () => {
+    const FRADRAGET = MAALMODELL.forlop.find((f) => f.id === 'F-3175-4')!;
+    /** Linjene i brevet med EO-41 når fradraget som erstatter, har `beloep`. */
+    const eo41 = async (beloep: number) => {
+      const steg = FRADRAGET.steg.map((s, i) =>
+        i === 5 && s.handling === 'utstede_endringsordre'
+          ? {
+              ...s,
+              poster: (s.poster as Record<string, unknown>[]).map((p) => ({ ...p, beloep })),
+            }
+          : s
+      );
+      return avsnittene(
+        (await kjeden({ ...FRADRAGET, steg }, FRADRAGET.steg.length)).get('EO-41')!
+      ).flatMap((a) => a.split('\n'));
+    };
+
+    it('et fradrag med samme beløp som det bestridte, sier at fradraget står og ikke er et nytt fradrag', async () => {
+      const linjer = await eo41(-100000);
+      expect(linjer).toContain(
+        'Fradraget i V2 i endringsordre EO-40 står. Dette er ikke et nytt fradrag.'
+      );
+      expect(linjer).toContain('Tillegget mot det posten erstatter, er 0\u00a0kr.');
+    });
+
+    it('et fradrag med et annet beløp sier ikke at fradraget står', async () => {
+      const linjer = await eo41(-70000);
+      expect(linjer.join('\n')).not.toContain('står.');
+      expect(linjer).toContain('Tillegget mot det posten erstatter, er 30\u00a0000\u00a0kr.');
+    });
+  });
+
   it('EO-saken er ikke forstått når henvisningsraden bestrider et utsagn som ikke er en post eller et avslag i endringsordren (MM-U2)', async () => {
     const journal = (await kjeden()).get('EO-14')!;
     const forstaatt = (rader: Journalrad[]) =>

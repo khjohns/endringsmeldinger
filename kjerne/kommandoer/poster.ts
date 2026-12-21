@@ -10,7 +10,7 @@ import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { tilleggetForGruppen } from '../utledning/telling.ts';
 import { erFradrag, type UtsagnIEndringsordren } from '../utledning/endringsordre.ts';
-import type { Erstattet } from '../frosset/brevtekst.ts';
+import type { Erstattet, ErstattetUtsagn } from '../frosset/brevtekst.ts';
 import {
   avvis,
   type Avvisning,
@@ -319,7 +319,7 @@ function erstatningen(
   avslag: readonly AvslagIKommandoen[],
   kravene: ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>,
   bestridt: ReadonlyMap<string, { x: BestridtISaken; sak: SakenForPostene }>
-): ({ utsagn: string[]; saker: string[]; tillegg: Oere | null } | null)[] | Avvisning {
+): (ErstattetUtsagn | null)[] | Avvisning {
   const alle = [
     ...poster.map((p, i) => ({ hvor: `Post ${i + 1}`, p, spor: p.spor as Kravet['spor'] })),
     ...avslag.map((a, i) => ({
@@ -350,17 +350,27 @@ function erstatningen(
         'BESTRIDT_UTEN_ERSTATNING',
         `Totalentreprenøren bestrider ${x.omtale} i ${sak.omtalt}. Endringsordren har et utsagn som erstatter det.`
       );
-  // EO-U59 regel 7 (BM-6): når et fradrag erstatter det bestridte fradraget, svarer det på
-  // kravpostene i KOE-en, og de får ingen egen post eller eget avslag.
+  // EO-U59 regel 7 (BM-6) og KF-5 A (#3175): et bestridt fradrag erstattes av et fradrag, eller av
+  // en post på 0 kr eller mer. Det som erstatter, svarer på kravpostene i KOE-en, og de får ingen
+  // egen post eller eget avslag.
   for (const [id, { x, sak }] of bestridt) {
     if (!erFradrag(x.utsagn)) continue;
-    const fradragene = poster.filter((p) => p.erstatter?.includes(id) && erFradrag(p));
-    if (!fradragene.length) continue;
-    const utenfor = sak.kravene.find((k) => !fradragene.some((p) => p.gjelder.includes(k.gjelder)));
+    const erstatterne = poster.filter((p) => p.erstatter?.includes(id));
+    const fradragene = erstatterne.filter((p) => erFradrag(p));
+    const svarene = fradragene.length ? fradragene : erstatterne;
+    if (
+      !svarene.length ||
+      svarene.some((p) => !erFradrag(p) && (p.spor !== 'vederlag' || p.beloep === undefined))
+    )
+      return avvis(
+        'FRADRAGET_ERSTATTES_UTEN_FRADRAG',
+        `Totalentreprenøren bestrider ${x.omtale} i ${sak.omtalt}. Det erstattes av et fradrag, eller av en post med beløp når det nye beløpet er 0 kr eller mer, ikke av et avslag.`
+      );
+    const utenfor = sak.kravene.find((k) => !svarene.some((p) => p.gjelder.includes(k.gjelder)));
     if (utenfor)
       return avvis(
         'KRAV_UTENFOR_FRADRAGET',
-        `Fradraget som erstatter ${x.omtale}, svarer på kravene i ${sak.omtalt}, og de får ingen egen post eller eget avslag.`
+        `${fradragene.length ? 'Fradraget' : 'Posten'} som erstatter ${x.omtale}, svarer på kravene i ${sak.omtalt}, og de får ingen egen post eller eget avslag.`
       );
   }
   // EO-U61: postene og avslagene som erstatter, og det de erstatter, i grupper. Grupper som
@@ -399,10 +409,22 @@ function erstatningen(
   return alle.map(({ p }, i) => {
     if (!p.erstatter) return null;
     const erstattede = p.erstatter.map((id) => bestridt.get(id)!);
+    const [forrige] = erstattede.map((e) => e.x.utsagn);
+    // KF-5 A (#3175): fradraget står med samme beløp som det bestridte fradraget.
+    const fradragetStaar =
+      erstattede.length === 1 &&
+      'spor' in p &&
+      p.spor === 'vederlag' &&
+      erFradrag(p) &&
+      erFradrag(forrige) &&
+      p.beloep !== undefined &&
+      'beloep' in forrige &&
+      p.beloep === forrige.beloep;
     return {
       utsagn: erstattede.map((e) => e.x.omtale),
       saker: [...new Set(erstattede.map((e) => e.sak.omtalt))],
       ...(tilleggene.get(i) ?? { tillegg: null }),
+      ...(fradragetStaar ? { fradragetStaar } : {}),
     };
   });
 }

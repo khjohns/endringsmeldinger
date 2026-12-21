@@ -1189,11 +1189,16 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'ENDRINGSORDRENS_ORD.erstatter',
     'brevtekst',
-    'linje tillegg tilleggForGruppen',
+    'fradragetStaar linje tillegg tilleggForGruppen',
     ['frosset/brevtekst.ts'],
   ],
   ['Endringsordrepost', 'utsagn', 'id', ['frosset/brevtekst.ts']],
-  ['Erstattet', 'brevtekst', 'gruppen saker tillegg utsagn', ['frosset/brevtekst.ts']],
+  [
+    'ErstattetUtsagn',
+    'brevtekst',
+    'fradragetStaar gruppen saker tillegg utsagn',
+    ['frosset/brevtekst.ts'],
+  ],
   ['OmtaltBestridelse', 'brevtekst', 'brevet endringsordre utsagn', ['frosset/brevtekst.ts']],
   ['Saken', 'brevtekst', 'bestridelsen', ['frosset/brevtekst.ts']],
   ['Utsagn', 'utsagn', 'utsagn', ['frosset/brevtekst.ts']],

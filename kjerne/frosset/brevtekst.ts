@@ -1751,10 +1751,17 @@ export interface OmfattetSak {
  * Det en post eller et avslag erstatter, omtalt, med sakene som bestrider det, og tillegget i øre
  * når det regnes (EO-U57, EO-U60), etter ID-en til posten eller avslaget.
  */
-export type Erstattet = ReadonlyMap<
-  string,
-  { utsagn: string[]; saker: string[]; tillegg: Oere | null; gruppen?: string[] }
->;
+export type Erstattet = ReadonlyMap<string, ErstattetUtsagn>;
+
+/** Det én post eller ett avslag erstatter, i `Erstattet`. */
+export type ErstattetUtsagn = {
+  utsagn: string[];
+  saker: string[];
+  tillegg: Oere | null;
+  gruppen?: string[];
+  /** KF-5 A (#3175): fradraget som erstatter, har samme beløp som det bestridte fradraget. */
+  fradragetStaar?: true;
+};
 
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
 export const endringsordretittel = (sakskode: Sakskode): string =>
@@ -1856,6 +1863,7 @@ export function endringsordretekst(
               ? ord.erstatter.tilleggForGruppen(e.gruppen, kronerAvOere(e.tillegg))
               : ord.erstatter.tillegg(kronerAvOere(e.tillegg)),
           ]),
+      ...(e.fradragetStaar ? [ord.erstatter.fradragetStaar(e.utsagn)] : []),
     ];
   };
   for (const [spor, punktet] of [

@@ -4407,7 +4407,7 @@
     {
       "id": "EO-31",
       "tilfelle": "Byggherren sender en endringsordre som omfatter en KOE som bestrider utsagn i en tidligere endringsordre, med poster og avslag som erstatter dem.",
-      "forventet": "Hvert bestridt utsagn som virker i en KOE endringsordren omfatter, erstattes av én eller flere poster eller avslag i samme spor, og bare de. Ellers avvises endringsordren. Erstattes et bestridt fradrag av et fradrag, svarer fradraget på kravpostene i KOE-en, også et fradrag uten beløp, og de får ingen egen post eller eget avslag. Brevet sier hva posten eller avslaget erstatter. Tillegget regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Et avslag teller som 0 kr. Brevet oppgir tillegget ved den siste posten i gruppen.",
+      "forventet": "Hvert bestridt utsagn som virker i en KOE endringsordren omfatter, erstattes av én eller flere poster eller avslag i samme spor, og bare de. Ellers avvises endringsordren. Et bestridt fradrag erstattes av et fradrag, eller av en post med beløp når det nye beløpet er 0 kr eller mer, og ikke av et avslag (KF-5 A i #3175). Det som erstatter, svarer på kravpostene i KOE-en, også et fradrag uten beløp, og de får ingen egen post eller eget avslag. Har fradraget samme beløp som det bestridte, sier brevet at fradraget står. Brevet sier hva posten eller avslaget erstatter. Tillegget regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Et avslag teller som 0 kr. Brevet oppgir tillegget ved den siste posten i gruppen.",
       "bh_standpunkt": "Endringsordren er byggherrens tilbud.",
       "rettslig_virkning": "Løsningen avgjør ikke hva partene har avtalt. Tillegget er en opplysning i brevet og legges ikke til noen sum.",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4430,6 +4430,7 @@
         "ERSTATTER_IKKE_BESTRIDT",
         "FEIL_SPOR_FOR_ERSTATNINGEN",
         "BESTRIDT_UTEN_ERSTATNING",
+        "FRADRAGET_ERSTATTES_UTEN_FRADRAG",
         "KRAV_UTENFOR_FRADRAGET"
       ]
     },

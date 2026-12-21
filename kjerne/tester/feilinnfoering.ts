@@ -11449,7 +11449,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en annen post enn fradraget som erstatter, svarer på kravposten i KOE-en som bestrider fradraget (EO-U59 regel 7, BM-6)',
     fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['p.erstatter?.includes(id) && erFradrag(p)', 'p.erstatter?.includes(id)']],
+    endringer: [
+      [
+        'const svarene = fradragene.length ? fradragene : erstatterne;',
+        'const svarene = erstatterne;',
+      ],
+    ],
     mal: ['F-3175-4'],
   },
   {
@@ -11491,6 +11496,29 @@ const MUTASJONER: Mutasjon[] = [
       ["if (innhold.saerskilt.produktivitet && !bestrider('produktivitet'))", 'if (false)'],
     ],
     mal: ['F-3175-1'],
+  },
+  {
+    id: 'F3175v',
+    feilklasse:
+      'et avslag eller en post uten beløp erstatter et bestridt fradrag (EO-U59 regel 7, KF-5 A i #3175)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['      !svarene.length ||\n', '      false ||\n']],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175w',
+    feilklasse: 'en post uten beløp erstatter et bestridt fradrag (KF-5 A i #3175)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [["(p.spor !== 'vederlag' || p.beloep === undefined)", "p.spor !== 'vederlag'"]],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175x',
+    feilklasse:
+      'brevet sier ikke at fradraget står når fradraget som erstatter, har samme beløp (KF-5 A i #3175)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['      p.beloep === forrige.beloep;', '      p.beloep === forrige.beloep + 1;']],
+    mal: ['sier at fradraget står'],
   },
 ];
 /** En kopi av arbeidstreet. */
