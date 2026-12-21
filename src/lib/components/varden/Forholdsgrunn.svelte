@@ -29,6 +29,7 @@
     color: inherit;
     font: inherit;
     text-align: left;
+    vertical-align: top;
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
