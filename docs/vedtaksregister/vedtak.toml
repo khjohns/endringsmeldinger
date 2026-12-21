@@ -46603,9 +46603,9 @@ Telleregelen for kjeder av KOE og endringsordre. Orkestratoren la 21.12 fram det
 valgt = "B med linja for uenigheten"
 svar = '''
 Oppdragsgiver 21.12, ordrett: «Ja, B med linja for uenigheten og rettingene». Valget og reglene slik de gjelder etter valget står i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578).'''
-forhold = [{ art = "endrer", vedtak = "eo-u49" }, { art = "endrer", vedtak = "eo-u28" }, { art = "endrer", vedtak = "ka-u91" }, { art = "endrer", vedtak = "eo-u29" }, { art = "endrer", vedtak = "gfk-u38" }, { art = "snevrer inn", vedtak = "ov-u115" }, { art = "utvider", vedtak = "mm-u76" }, { art = "presiserer", vedtak = "mm-u45" }]
+forhold = [{ art = "endrer", vedtak = "eo-u49" }, { art = "endrer", vedtak = "eo-u28" }, { art = "endrer", vedtak = "ka-u91" }, { art = "endrer", vedtak = "eo-u29" }, { art = "endrer", vedtak = "gfk-u38" }, { art = "snevrer inn", vedtak = "ov-u115" }, { art = "utvider", vedtak = "mm-u76" }, { art = "presiserer", vedtak = "mm-u45" }, { art = "endrer", vedtak = "eo-u56" }]
 folge = '''
-Forholdene til EO-U49, EO-U28, KA-U91, GFK-U38, OV-U115 og MM-U76 står i regel 3, 6 og 7. Forholdene til EO-U29 og MM-U45 følger av BM-1: endrer EO-U29, EO-U28 tredje setning og «Sum og kode» etter BM-1 A, presiserer MM-U45 punkt 7 etter avgrensningen i BM-1 og presiserer MM-U76 etter BM-2 A ([7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285)). BM-1 A, BM-2 A, BM-6, BM-7, BM-8 og BM-9 gjelder slik reglene sier. BM-4 A og BM-5 A er erstattet, og spørsmålene K-PD1–K-PD5 og BM-3 er erstattet av reglene ([7912223578](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578)).'''
+Forholdene til EO-U49, EO-U28, KA-U91, GFK-U38, OV-U115 og MM-U76 står i regel 3, 6 og 7. Forholdene til EO-U29 og MM-U45 følger av BM-1: endrer EO-U29, EO-U28 tredje setning og «Sum og kode» etter BM-1 A, presiserer MM-U45 punkt 7 etter avgrensningen i BM-1 og presiserer MM-U76 etter BM-2 A ([7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285)). BM-1 A, BM-2 A, BM-6, BM-7, BM-8 og BM-9 gjelder slik reglene sier. BM-4 A og BM-5 A er erstattet, og spørsmålene K-PD1–K-PD5 og BM-3 er erstattet av reglene ([7912223578](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578)). Forholdet til EO-U56 følger av regel 6 og BM-7 ([7911802620](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7911802620)): bestridelsen virker og oppheves per vederlagsgruppe og for fristen, ikke per spor. Det ble lagt fram for oppdragsgiver som KF-2 ([7912840269](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912840269)), og oppdragsgiver hadde ingen innvendinger ([7913053845](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7913053845)).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B med linja for uenigheten"
@@ -46641,4 +46641,32 @@ forkastet = true
 navn = "B"
 tekst = '''
 Modell B i [7912092469](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912092469), uten linja for uenigheten. Regel 3 der, ordrett: «En KOE som bestrider utsagn i en endringsordre, legges aldri til summen av kravene, verken med hele beløpet eller med en differanse. Den står for seg, med kravet og de bestridte utsagnene ved siden av hverandre. Rapporten har en egen linje med antallet slike KOE-er og det de krever, og den legges ikke sammen med noe. Andre KOE-er telles som før (MM-U45). *Forhold:* endrer EO-U28 og KA-U91 i «Sum og kode».»'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U60"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175", "#3179"]
+klasse = "design"
+bindende_i = ["eo-u29", "eo-u57"]
+sporsmal = '''
+Stilt 21.12 som oppfølgingsspørsmål til vedtaks-PR #3179, ordrett: «KF-1 Tillegget i raden når den nye posten har en annen oppgjørsform eller mangler beløp». Regel 8 i EO-U59 og K-J4 A (EO-U57) sier ulike ting om når tillegget regnes. Spørsmålet med bakgrunnen, eksempelet og anbefalingen står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912840269).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «A.» ([#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7913053845)).'''
+forhold = [{ art = "presiserer", vedtak = "eo-u59" }]
+folge = '''
+Spørsmålet sier: «Summene endres ikke, fordi tillegget ikke legges til noen sum (regel 2), og brevet endres ikke.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Raden viser tillegget bare når det regnes etter EO-U29 og K-J4 A, altså når den nye posten og hver post den erstatter har samlet beløp, samme omfang og samme oppgjørsform. Ellers står «tillegget kan ikke regnes». Raden og brevet viser da det samme tillegget. Forhold: presiserer EO-U59 regel 8, med «tillegget» lest som tillegget etter K-J4 A.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Raden viser forskjellen i beløp når både den nye posten og hver post den erstatter har samlet beløp, også når omfanget eller oppgjørsformen er ulik. Da sier raden at forskjellen ikke er et tillegg, og at brevet ikke oppgir noe tillegg. Ellers står «tillegget kan ikke regnes». Brevet følger fortsatt K-J4 A. Ulempen er at forskjellen kan leses som et tillegg. Forhold: utvider EO-U59 regel 8.'''
 forkastet = true
