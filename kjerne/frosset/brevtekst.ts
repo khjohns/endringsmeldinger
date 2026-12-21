@@ -45,7 +45,7 @@ import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
-import { lagBlankett, type Partsforbehold } from './blankett.ts';
+import { type Fastholdelse, lagBlankett, type Partsforbehold } from './blankett.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
 import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import {
@@ -191,7 +191,15 @@ function iBlankettform(t: Tekst, regler: Regelsett, utdypninger: Utdypninger): A
       });
     iPunktene.set(s.id, { utdypninger: perPunkt });
   }
-  return lagBlankett(t, regler, iPunktene, forbeholdene, (spor) => brevtekstI(spor).blankett);
+  const fastholdt = nytt.utsagn.some((u) => u.art === 'foresporsel')
+    ? innsigelseneIForesporselen(t)
+    : [];
+  return lagBlankett(
+    t,
+    regler,
+    { utdypninger: iPunktene, forbeholdene, fastholdt },
+    (spor) => brevtekstI(spor).blankett
+  );
 }
 
 /** Brevteksten i den ordinære formen, uten vedleggene. */
@@ -1020,10 +1028,7 @@ function forholdetsLag(
 }
 
 /** En innsigelse forespørselen fastholder, og varslene den sier kom for sent (LV-U49). */
-interface Fastholdt {
-  hva: string;
-  varslene: string[];
-}
+type Fastholdt = Fastholdelse & { hva: string; varslene: string[] };
 
 /**
  * LV-U76 og LV-U77: innsigelsene byggherren fastholder i forespørselen etter § 33.6.2, i
@@ -1040,10 +1045,10 @@ interface Fastholdt {
  */
 function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
   const { j, nytt, saken } = t;
-  let preklusjonen: { gjelder: string; dokument: string } | null = null;
+  let preklusjonen: { gjelder: string; dokument: string; id: string } | null = null;
   // VS-U96 punkt 34: påberopelsen etter § 33.4 i svaret på varselet som står alene, med brevet den
   // først ble gjort gjeldende i (punkt 6).
-  let etter334: { gjelder: string; dokument: string } | null = null;
+  let etter334: { gjelder: string; dokument: string; id: string } | null = null;
   for (const d of j.dokumenter) {
     if (d.avsender !== nytt.avsender || d.id === nytt.id) continue;
     for (const svar of d.svar) {
@@ -1051,9 +1056,11 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
       for (const p of svar.standpunkter) {
         if (p.art !== 'rettidighet') continue;
         if (svar.spor === 'forhold' && p.hjemmel === '32.2')
-          preklusjonen = p.iTide ? null : { gjelder: p.gjelder, dokument: d.id };
+          preklusjonen = p.iTide ? null : { gjelder: p.gjelder, dokument: d.id, id: p.id };
         if (svar.spor === 'frist' && p.hjemmel === '33.4' && erSvarPaaVarselet(svar, j))
-          etter334 = p.iTide ? null : (etter334 ?? { gjelder: p.gjelder, dokument: d.id });
+          etter334 = p.iTide
+            ? null
+            : (etter334 ?? { gjelder: p.gjelder, dokument: d.id, id: p.id });
       }
     }
   }
@@ -1066,6 +1073,8 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
         j.brevet(preklusjonen.dokument)
       ),
       varslene: [preklusjonen.gjelder],
+      standpunkt: preklusjonen.id,
+      varsel: { id: preklusjonen.gjelder, hjemmel: '32.2' },
     });
 
   const g = svaretPaaForholdet(t);
@@ -1077,6 +1086,8 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
         j.brevet(g.dokument)
       ),
       varslene: [],
+      standpunkt: g.id,
+      avslaget: avslaget(g, j),
     });
   }
   if (etter334)
@@ -1087,6 +1098,8 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
         j.brevet(etter334.dokument)
       ),
       varslene: [etter334.gjelder],
+      standpunkt: etter334.id,
+      varsel: { id: etter334.gjelder, hjemmel: '33.4' },
     });
   return ut;
 }

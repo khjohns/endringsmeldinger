@@ -51,7 +51,7 @@ import {
   type OppgittDato,
 } from './format.ts';
 import { blirEndringsordre, grunnerFraForholdet } from './frysing.ts';
-import { erKravspor } from '../../typer.ts';
+import { erKravspor, KRAVSPOR } from '../../typer.ts';
 import type {
   Beslutningsgrunnlag,
   Blankettledd,
@@ -429,7 +429,7 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
 function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j, nytt } = b.t;
   const krav = j.krav(s.gjelder);
-  const kravsporene = nytt.svar.map((x) => x.spor).filter(erKravspor);
+  const kravsporene = KRAVSPOR.filter((spor) => nytt.svar.some((x) => x.spor === spor));
   const varselet = standpunktet(s, 'rettidighet');
   const forhold = standpunktet(s, 'forhold');
   if (!forhold) throw new KanIkkeUttrykkes('svaret på forholdet har ikke noe standpunkt');

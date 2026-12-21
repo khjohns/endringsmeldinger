@@ -19,7 +19,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   ['Avsnitt', 'brevtekst', 'gjelder', ['format/leser.ts', 'frosset/brevdeler.ts']],
-  ['Avsnitt', 'brevtekst', 'laast utdypning', ['frosset/brevtekst.ts', 'frosset/brevdeler.ts']],
+  ['Avsnitt', 'brevtekst', 'laast utdypning', ['frosset/brevtekst.ts']],
   // LV-U70: leseren prøver at hvert element har ett avsnitt, eller ett per punkt, og at
   // overskriften står først i den låste delen. Teksten lager punktene.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift poster', ['format/leser.ts']],
@@ -81,15 +81,13 @@ export const BREVTEKSTEN: Lesbar[] = [
   // LV-U71: utdypningen per punkt kopieres til teksten under punktet.
   ['Utdypning', 'brevtekst', 'utdypning utdypninger forbehold', ['frosset/brevtekst.ts']],
   [
-    'frosset/brevtekst.ts:lagBrevtekst.leggPunkter',
+    'frosset/brevtekst.ts:ordinaertBrev.leggPunkter',
     'brevtekst',
     'punkt overskrift',
     ['frosset/brevtekst.ts'],
   ],
   // Stedet i brevteksten en avvisning for tegnene viser til (`avsnittsnavn`).
   ['Avsnitt', 'brevtekst', 'gjelder punkt overskrift', ['kommandoer/skriving.ts:avsnittsnavn']],
-  // Et element med punkter har ingen utdypning for hele elementet (`Journalen.utdypning`).
-  ['Avsnitt', 'brevtekst', 'punkt', ['frosset/brevdeler.ts']],
   [
     'frosset/brevdeler.ts',
     'brevtekst',
@@ -423,7 +421,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts', 'frosset/linje.ts', 'frosset/brevtittel.ts'],
   ],
   // LV-U71, KA-U53.
-  ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneMed']],
+  ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneI']],
   // V4 og V11 i brevform C: partens tekst under et punkt, med ledeteksten, i visningen og PDF-en.
   // Ledeteksten fryses med punktet (LV-U100), og gjengivelsen leser den frosne.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift utdypning', ['frosset/tekst.ts:ledeteksten']],
@@ -610,7 +608,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'spor/forhold/tekst.ts',
     'brevtekst',
-    'BREVTEKSTEN_I_FORHOLDET STANDPUNKTENE_I_FORHOLDET paaberopelsenAvForholdet harRisikoen',
+    'BREVTEKSTEN_I_FORHOLDET STANDPUNKTENE_I_FORHOLDET paaberopelsenAvForholdet',
     ['frosset/brevtekst.ts'],
   ],
   ['spor/forhold/tekst.ts', 'brevtekst', 'LINJEN_I_FORHOLDET', ['frosset/linje.ts']],

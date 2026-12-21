@@ -57,14 +57,31 @@ export interface Partsforbehold {
 }
 
 /**
+ * En innsigelse forespørselen etter punkt 33.6.2 fastholder (LV-U76, LV-U77): `standpunkt` er
+ * standpunktet eller svaret den står i, med varselet den gjelder eller hva svaret avslo.
+ */
+export type Fastholdelse = { standpunkt: string } & (
+  | { varsel: { id: string; hjemmel: '32.2' | '33.4' }; avslaget?: undefined }
+  | { avslaget: 'endringsordren' | 'risikoen' | 'forholdet'; varsel?: undefined }
+);
+
+/** Det som står i brevet ved siden av elementene. */
+interface VedSidenAv {
+  /** Partens tekster uten forbeholdene. */
+  utdypninger: Utdypninger;
+  forbeholdene: readonly Partsforbehold[];
+  /** Innsigelsene forespørselen fastholder, i rekkefølgen etter OV-U32. */
+  fastholdt: readonly Fastholdelse[];
+}
+
+/**
  * Brevteksten i `t.nytt` i blankettform, uten vedleggene, eller `null` når et element i brevet ikke
  * har blankettform. `utdypninger` er partens tekster uten forbeholdene, som står i `forbeholdene`.
  */
 export function lagBlankett(
   t: Tekst,
   regler: Regelsett,
-  utdypninger: Utdypninger,
-  forbeholdene: readonly Partsforbehold[],
+  { utdypninger, forbeholdene, fastholdt }: VedSidenAv,
   blankettene: Blankettene
 ): Avsnitt[] | null {
   const { nytt } = t;
@@ -72,7 +89,12 @@ export function lagBlankett(
   const b = new Blankettbygger(t, regler, utdypninger);
   const deler = nytt.svar.length ? svarene(b, blankettene) : kravene(b, blankettene);
   if (!deler?.length) return null;
-  return b.avsnittene([...sammendraget(deler, b), ...deler, ...forbeholdsdelen(forbeholdene, b)]);
+  return b.avsnittene([
+    ...sammendraget(deler, b),
+    ...deler,
+    ...fastholdelsen(fastholdt, b),
+    ...forbeholdsdelen(forbeholdene, b),
+  ]);
 }
 
 /** Totalentreprenørens krav og varsler, og forespørselen, med «Forholdet» først. */
@@ -234,7 +256,7 @@ function sammendraget(deler: readonly Blankettdel[], b: Blankettbygger): Blanket
             d.sammendrag && d.overskrift
               ? [
                   {
-                    noekkel: `${d.gjelder}:${d.punkt}`,
+                    noekkel: d.punkt,
                     celler: [
                       celle([b.delen(d), ...ledd(` ${d.overskrift}`)]),
                       celle(d.sammendrag.krav),
@@ -267,3 +289,37 @@ const forbeholdsdelen = (
       },
     ],
   }));
+
+/**
+ * «Forbehold» i forespørselen: innsigelsene byggherren uttrykkelig fastholder, med standpunktet som
+ * kilde, og tilfellet forespørselen sendes for (eksempel 12, BL-19, BL-26).
+ */
+function fastholdelsen(fastholdt: readonly Fastholdelse[], b: Blankettbygger): Blankettdel[] {
+  const foresporselen = b.t.nytt.utsagn.find((u) => u.art === 'foresporsel');
+  if (!foresporselen || !fastholdt.length) return [];
+  return [
+    {
+      gjelder: foresporselen.id,
+      punkt: FORBEHOLDET,
+      overskrift: ORD.forbehold,
+      ruter: [
+        felt([
+          ...fastholdt.flatMap((f) => {
+            const svaret = b.brevetMed(f.standpunkt, { erklaering: 'fastholder' });
+            return ledd(
+              ...(f.varsel
+                ? ORD.fastholdt.sentVarsel<string | Blankettledd>(
+                    svaret,
+                    b.brevetMed(f.varsel.id),
+                    f.varsel.hjemmel
+                  )
+                : ORD.fastholdt.avslaget<string | Blankettledd>(svaret, f.avslaget)),
+              ' '
+            );
+          }),
+          ...ledd(ORD.fastholdt.sendesFor(fastholdt.length > 1)),
+        ]),
+      ],
+    },
+  ];
+}

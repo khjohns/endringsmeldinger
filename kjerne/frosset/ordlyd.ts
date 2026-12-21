@@ -783,18 +783,14 @@ export const BLANKETTENS_ORDLYD = {
 
   /** Eksempel 12: innsigelsene forespørselen fastholder (LV-U76, LV-U77), med kilden. */
   fastholdt: {
-    sentVarsel: <L>(
-      svaret: L,
-      varselet: string,
-      varselbrevet: L,
-      hjemmel: string
-    ): (string | L)[] => [
+    sentVarsel: <L>(svaret: L, varselbrevet: L, hjemmel: '32.2' | '33.4'): (string | L)[] => [
       'Byggherren fastholder innsigelsen i ',
       svaret,
-      ` om at ${varselet} i `,
+      ` om at ${hjemmel === '33.4' ? 'varselet om fristforlengelse' : 'varselet'} i `,
       varselbrevet,
       ` kom for sent (punkt ${hjemmel}).`,
     ],
+    sendesFor: BREVTEKSTENS_ORDLYD.foresporselen.sendesForTilfellet,
     avslaget: <L>(svaret: L, hva: 'endringsordren' | 'risikoen' | 'forholdet'): (string | L)[] => [
       `Byggherren fastholder ${hva === 'risikoen' ? 'standpunktet' : 'avslaget'} i `,
       svaret,

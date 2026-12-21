@@ -297,6 +297,10 @@ export const tilbud = (beloep?: number, rest: Data = {}): Data => ({
 export const MOTTATT = { paalegg_mottatt: '2026-09-25' };
 export const KLAR_OVER = { klar_over_forholdet: '2026-09-25' };
 export const MOTTATT_TEKST = 'Pålegget ble mottatt 25. september 2026.';
+/** Datoen i et felt i blanketten: ledeteksten og datoen, uten punktum. */
+export const MOTTATT_I_BLANKETTEN = 'Pålegget ble mottatt 25. september 2026';
+export const KLAR_OVER_I_BLANKETTEN =
+  'Totalentreprenøren ble klar over forholdet 25. september 2026';
 export const KLAR_OVER_TEKST = 'Totalentreprenøren ble klar over forholdet 25. september 2026.';
 
 export const PAABEROPELSE = {
