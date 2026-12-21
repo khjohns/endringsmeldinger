@@ -46440,3 +46440,233 @@ navn = "Enig"
 anbefalt = true
 tekst = '''
 Varsler, krav og svar utformes som byggherrens felles kontraktsblanketter. Blankettene har samme utforming for begge parter, uten logo og med IBM Plex Sans. Avsenderens identitet fremgår av organisasjonsnavnet, kontraktsrollen og underskriftsseksjonen. Ordinær korrespondanse følger fortsatt avsenderens brevprofil.'''
+
+[[gruppe.vedtak]]
+id = "EO-U54"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 i #3175, juridisk spørsmål, ordrett: «K-J1 Kan en ny KOE både bestride utsagn i endringsordren og gjelde noe nytt?» Spørsmålet med bakgrunnen, belegget, anbefalingen og forholdene står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7908904842).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Koblingen: A, A, K-J3: behandles vel likt som for andre KOEr? Det betyr også at BH kan utstede en ny EO som "lukker" KOE med bestridelse. I praksis vil vel neppe BH gjøre dette uten avklaring med TE, ellers vil TE måtte sende ny KOE. K-J4: Ber om en enkel tegning (f.eks ascii) og forklaring av dette. K-J5: A». Lest som K-J1 A, K-J2 A og K-J5 A, i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909593340).'''
+folge = '''
+I tråd med EO-U49 punkt 35 og 36, slik spørsmålet sier: «A er i tråd med EO-U49 punkt 35 og 36.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+En ny KOE om en endringsordre oppgir enten utsagnene i endringsordren den bestrider, eller at den gjelder noe nytt eller et krav endringsordren ikke svarte på. Den gjør ikke begge. En KOE som bestrider, har bare krav i et spor der den bestrider et utsagn; et krav i et annet spor gjelder noe nytt. Har totalentreprenøren begge deler, sender totalentreprenøren én KOE for hver.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En ny KOE kan både bestride utsagn og gjelde noe nytt eller et krav endringsordren ikke svarte på, også med krav i et spor der den ikke bestrider noe utsagn. Totalentreprenøren oppgir det for hvert spor. Kravet i et spor kan da gjelde mer enn utsagnene i sporet.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men totalentreprenøren oppgir for hver kravpost og hvert fristkrav om det gjelder et bestridt utsagn, og hvilket, eller noe nytt.'''
+
+[[gruppe.vedtak]]
+id = "EO-U55"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 i #3175, juridisk spørsmål, ordrett: «K-J2 Kan totalentreprenøren rette hvilke utsagn KOE-en bestrider?» Spørsmålet med bakgrunnen, belegget, anbefalingen og forholdene står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7908904842).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Koblingen: A, A, K-J3: behandles vel likt som for andre KOEr? Det betyr også at BH kan utstede en ny EO som "lukker" KOE med bestridelse. I praksis vil vel neppe BH gjøre dette uten avklaring med TE, ellers vil TE måtte sende ny KOE. K-J4: Ber om en enkel tegning (f.eks ascii) og forklaring av dette. K-J5: A». Lest som K-J1 A, K-J2 A og K-J5 A, i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909593340).'''
+forhold = [{ art = "snevrer inn", vedtak = "gr-u40" }, { art = "snevrer inn", vedtak = "lv-u84" }]
+folge = '''
+Spørsmålet sier: «A snevrer inn GR-U40 punkt 6 og 7 og LV-U84 punkt 6 for en ny versjon.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Totalentreprenøren oppgir hvilke utsagn KOE-en bestrider, i brevet med den første påberopelsen. En ny versjon av påberopelsen kan ikke legge til, endre eller ta bort en bestridelse. Vil totalentreprenøren bestride et annet utsagn, sender totalentreprenøren en ny KOE, eller trekker KOE-en og sender en ny. Hva som gjelder når endringsordren registreres etter at KOE-en er sendt, avgjøres med registreringen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Totalentreprenøren kan rette, legge til eller ta bort en bestridelse i en ny versjon av påberopelsen, så lenge ingen ny endringsordre omfatter KOE-en. Endringsordren påberopelsen gjelder, står (GR-U40 punkt 7). En ny versjon kan ikke ta bort den siste bestridelsen, og kan ikke legge en bestridelse til en KOE som gjelder noe nytt (K-J1 A). Tas en bestridelse bort, oppheves sperren for det utsagnet. Kravet får en ny versjon når utsagnene endres. Hva som gjelder når endringsordren registreres etter at KOE-en er sendt, avgjøres med registreringen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men en bestridelse kan bare legges til, ikke tas bort uten at KOE-en trekkes.'''
+
+[[gruppe.vedtak]]
+id = "EO-U56"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 i #3175, juridisk spørsmål, ordrett: «K-J3 Hva opphever bestridelsen, utover at KOE-en trekkes?» Spørsmålet med bakgrunnen, belegget, anbefalingen og forholdene står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7908904842).'''
+valgt = "C"
+svar = '''
+Oppdragsgiver 21.12 svarte først på K-J3, ordrett: «K-J3: behandles vel likt som for andre KOEr? Det betyr også at BH kan utstede en ny EO som "lukker" KOE med bestridelse. I praksis vil vel neppe BH gjøre dette uten avklaring med TE, ellers vil TE måtte sende ny KOE.» ([7909593340](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909593340)). Orkestratoren la fram lesingen, ordrett: «bestridelsen gjelder så lenge KOE-en er åpen, som for andre KOE-er. Den oppheves når KOE-en lukkes, ved trekk, ved aksept av avslaget på forholdet og ved «ingen krav» i sporet (bestridelsen av utsagnene i det sporet). En ny endringsordre som omfatter KOE-en, gjør den opp etter punkt 39.» Oppdragsgiver svarte, ordrett: «K-J3 stemmer». Orkestratoren førte svaret som alternativ C ([7909722859](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909722859)).'''
+forhold = [{ art = "endrer", vedtak = "eo-u49" }]
+folge = '''
+Spørsmålet sier: «A presiserer EO-U49 punkt 38 første setning og endrer annen setning («bare hvis … trekkes»).» og «C endrer punkt 38 som A, og i tillegg for trekket og «ingen krav» i et spor.» Regel 6 i [EO-U59](#eo-u59) sier: «En bestridelse virker per vederlagsgruppe og for fristen (BM-7).»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Bestridelsen oppheves også når totalentreprenørens aksept av byggherrens avslag på forholdet lukker KOE-en (HF-U35 punkt 9 og 11) før en ny endringsordre har gjort den opp. Totalentreprenøren kan da bestride utsagnet på nytt i en ny KOE. Løsningen avgjør ikke om bestridelsen er virksom etter avkallet (MM-U60 punkt 6). Et trekk av kravet i et spor, eller «ingen krav» i sporet, opphever ikke bestridelsen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Bare et trekk av påberopelsen opphever bestridelsen, etter ordlyden i annen setning. Er KOE-en lukket ved aksept, står utsagnet sperret, og det kan ikke bestrides igjen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som A, men trekker totalentreprenøren kravet i et spor, eller sier totalentreprenøren «ingen krav» i sporet, oppheves bestridelsen av utsagnene i det sporet.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "EO-U57"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 i #3175, juridisk spørsmål, ordrett: «K-J4 Når har utsagnet som erstatter, samme omfang som det bestridte?» Spørsmålet med bakgrunnen, belegget, anbefalingen og forholdene står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7908904842).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Hindre byggherren til saken har kode, K-J3 stemmer, K-J4 A.» Lest som K-J4 A, i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909722859). Spørsmålet var forklart på nytt for oppdragsgiver etter det første svaret ([#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909593340)).'''
+forhold = [{ art = "presiserer", vedtak = "eo-u29" }]
+folge = '''
+Spørsmålet sier: «A presiserer EO-U29.» EO-U29 er samlet i EO-U49 og endret av [EO-U59](#eo-u59) for summen av endringsordrene.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Utsagnet som erstatter et bestridt utsagn, har samme omfang som det når det bare gjelder kravpostene i KOE-en som bestrider. Tillegget regnes når det nye utsagnet og hvert utsagn det erstatter har samlet beløp og samme oppgjørsform, og brevet med utsagnet oppgir da det samlede beløpet og tillegget. Ellers oppgir brevet bare det samlede beløpet, og det nye utsagnet erstatter det gamle i summen uten tillegg.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Byggherren oppgir i endringsordren om utsagnet som erstatter, har samme omfang som det bestridte. Bare da regnes tillegget, og brevet oppgir det.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Utsagnet som erstatter et bestridt utsagn, gjelder bare kravpostene i KOE-en som bestrider, og har samme omfang som det. Tillegget regnes som i A.'''
+
+[[gruppe.vedtak]]
+id = "EO-U58"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 i #3175, juridisk spørsmål, ordrett: «K-J5 Hvordan bestrider totalentreprenøren et fradrag?» Spørsmålet med bakgrunnen, belegget, anbefalingen og forholdene står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7908904842).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Koblingen: A, A, K-J3: behandles vel likt som for andre KOEr? Det betyr også at BH kan utstede en ny EO som "lukker" KOE med bestridelse. I praksis vil vel neppe BH gjøre dette uten avklaring med TE, ellers vil TE måtte sende ny KOE. K-J4: Ber om en enkel tegning (f.eks ascii) og forklaring av dette. K-J5: A». Lest som K-J1 A, K-J2 A og K-J5 A, i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909593340).'''
+forhold = [{ art = "endrer", vedtak = "eo-u49" }]
+folge = '''
+Spørsmålet sier: «A endrer EO-U49 punkt 36 for et bestridt fradrag og snevrer inn punkt 40 for fradraget.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+En KOE som bestrider et fradrag, bestrider bare fradraget. Har fradraget et beløp, bestrider totalentreprenøren det med et krav om vederlag for det totalentreprenøren mener er trukket fra for mye, med et beløp over 0 kr. Kravet er ikke det samlede kravet for fradraget, men det totalentreprenøren krever i tillegg. Er fradraget uten beløp etter enhetsprisene, har kravet den vanlige formen uten samlet beløp, og det står for seg.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som A, men kravet i en KOE som bestrider et fradrag med beløp, er det samlede kravet etter punkt 36: det fradraget totalentreprenøren mener er riktig, under 0 kr. Mener totalentreprenøren at ingenting skal trekkes fra, er kravet 0 kr, og det godtas i dette tilfellet.'''
+
+[[gruppe.vedtak]]
+id = "EO-U59"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175"]
+klasse = "vedtak"
+beslutningsdel = "Regel 2–5: hva summen av endringsordrene, summen av kravene, linja for uenigheten og antallet endringsordrer som gir fristforlengelse, teller"
+designdel = "Regel 8: raden, med kolonnene «I brevet» og «Telles i summen»"
+sporsmal = '''
+Telleregelen for kjeder av KOE og endringsordre. Orkestratoren la 21.12 fram dette forslaget, etter kontrollene av modell B fra Gemini ([7912169210](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912169210)) og Codex ([7912143184](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912143184)), ordrett: «Hovedsummene følger B. En KOE som bestrider, legges ikke til summen av kravene, så hovedsummene kan ikke telle dobbelt. I tillegg viser rapporten en linje for uenigheten om endringsordrene. Linja har summen av differansene, «krever 300 000 kr mot 180 000 kr: 120 000 kr», for de KOE-ene der differansen kan regnes. Det er når alle de bestridte postene har beløp og kravpostene er fast sum. Antallet KOE-er der den ikke kan regnes, står ved siden av. Linja legges ikke til noen sum, og den sier ingenting om enighet. Rettinger som følger med: BM-5 endres fra A til B. Regel 7 viser tillegget bare når posten som erstattes, har beløp; ellers står «tillegget kan ikke regnes». Forholdene til BM-6 og BM-9 rettes.» Bladmodellen med spørsmålene BM-1–BM-5 står i [7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285), BM-6 og BM-7 i [7911802620](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7911802620), modell B med BM-8 og BM-9 i [7912092469](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912092469).'''
+valgt = "B med linja for uenigheten"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Ja, B med linja for uenigheten og rettingene». Valget og reglene slik de gjelder etter valget står i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578).'''
+forhold = [{ art = "endrer", vedtak = "eo-u49" }, { art = "endrer", vedtak = "eo-u28" }, { art = "endrer", vedtak = "ka-u91" }, { art = "endrer", vedtak = "eo-u29" }, { art = "endrer", vedtak = "gfk-u38" }, { art = "snevrer inn", vedtak = "ov-u115" }, { art = "utvider", vedtak = "mm-u76" }, { art = "presiserer", vedtak = "mm-u45" }, { art = "endrer", vedtak = "eo-u56" }]
+folge = '''
+Forholdene til EO-U49, EO-U28, KA-U91, GFK-U38, OV-U115 og MM-U76 står i regel 3, 6 og 7. Forholdene til EO-U29 og MM-U45 følger av BM-1: endrer EO-U29, EO-U28 tredje setning og «Sum og kode» etter BM-1 A, presiserer MM-U45 punkt 7 etter avgrensningen i BM-1 og presiserer MM-U76 etter BM-2 A ([7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285)). BM-1 A, BM-2 A, BM-6, BM-7, BM-8 og BM-9 gjelder slik reglene sier. BM-4 A og BM-5 A er erstattet, og spørsmålene K-PD1–K-PD5 og BM-3 er erstattet av reglene ([7912223578](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578)). Forholdet til EO-U56 følger av regel 6 og BM-7 ([7911802620](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7911802620)): bestridelsen virker og oppheves per vederlagsgruppe og for fristen, ikke per spor. Det ble lagt fram for oppdragsgiver som KF-2 ([7912840269](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912840269)), og oppdragsgiver hadde ingen innvendinger ([7913053845](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7913053845)).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B med linja for uenigheten"
+tekst = '''
+Dette er beregningsregler. De avgjør ikke hva partene rettslig har avtalt.
+1. **Kjeden.** Et utsagn i en endringsordre, altså en post eller et avslag, erstattes høyst én gang, av én eller flere poster eller avslag i samme senere endringsordre (BM-8). Bare et utsagn som ikke er erstattet (bladet), telles.
+2. **Summen av endringsordrene** teller hver post om vederlag som ikke er erstattet, med hele beløpet, i endringsordren den står i (BM-1 A). En endringsordre står for seg når en post om vederlag i den som ikke er erstattet, er uten samlet beløp, og den viser da bare postene som ikke er erstattet (BM-2 A). Anslag og kostnadsoverslag regnes ikke som beløp. Tillegget legges ikke til summen.
+3. **Summen av kravene.** En KOE som bestrider utsagn i en endringsordre, legges ikke til summen av kravene. Den står for seg, med kravet og de bestridte utsagnene ved siden av hverandre. Andre KOE-er telles som før (MM-U45). *Forhold:* endrer EO-U28 og KA-U91 i EO-U49 «Sum og kode».
+4. **Uenigheten om endringsordrene.** Rapporten har en egen linje.
+- For hver KOE som bestrider, og hver vederlagsgruppe i den, regnes differansen: kravet minus summen av de bestridte bladene. Det gjøres når hvert bestridt blad har beløp og står i en endringsordre som er med i summen av endringsordrene, og når kravpostene i gruppen har fast beløp.
+- Et avslag teller som 0 kr. Et krav mot et fradrag (K-J5 A) teller med hele beløpet.
+- Ellers telles KOE-en blant dem der differansen ikke kan regnes.
+- Linja viser summen av differansene og antallet KOE-er der den ikke kan regnes. En negativ differanse vises som den er. Linja legges ikke til noen sum og sier ingenting om enighet.
+5. **Fristen.** Antallet endringsordrer som gir fristforlengelse, teller en endringsordre med minst én post om fristen som ikke er erstattet og gir flere enn 0 dager. Et fristkrav i en KOE som bestrider, står for seg som i regel 3. Det erstatter BM-4 A. Dagene summeres ikke.
+6. **Sperren og kontrollen ved sendingen.**
+- En bestridelse virker per vederlagsgruppe og for fristen (BM-7). Den virker til KOE-en trekkes, til totalentreprenøren godtar avslaget på forholdet, eller til kravet i gruppen trekkes eller totalentreprenøren sier at det ikke er noe krav, så lenge ingen ny endringsordre har gjort den opp (K-J3 C). *Forhold:* endrer EO-U49 punkt 38 annen setning.
+- Et krav i en gruppe der bestridelsen er opphevet, kan ikke tas inn igjen i samme KOE (BM-9). *Forhold:* snevrer inn OV-U115 punkt 21 for en KOE som bestrider.
+- Kontrollen ved sendingen krever et utsagn som erstatter for hver bestridelse som virker i en KOE endringsordren omfatter, og bare for dem.
+7. **Fradrag.**
+- En KOE som bestrider et fradrag, bestrider bare fradraget (K-J5 A).
+- Når en endringsordre svarer på den, er fradraget som erstatter, svaret på kravposten, og kravposten får ingen egen post eller eget avslag (BM-6). *Forhold:* endrer EO-U49 punkt 23 og 69, og GFK-U38 for et fradrag uten beløp som erstatter et bestridt fradrag.
+- Erstattes et fradrag med beløp av et fradrag uten beløp, står både endringsordren med det nye fradraget og endringsordren med det erstattede fradraget for seg, så lenge det nye fradraget ikke er erstattet (BM-5 B). *Forhold:* utvider MM-U76.
+8. **Raden** har to kolonner, «I brevet» og «Telles i summen», og én linje som forklarer forskjellen. En post som er erstattet, viser til det som erstatter den. Det som erstatter, viser til det det erstatter. Har posten som erstattes beløp, står tillegget i linja, så fakturaene kan stemmes mot det. Ellers står «tillegget kan ikke regnes».'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Hele bladmodellen i [7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285), med differansen i summen av kravene. Regel 3 der, ordrett: «En KOE som bestrider, telles for hver vederlagsgruppe med kravet minus de bestridte postene over 0 kr som er med i summen av endringsordrene, uansett oppgjørsform. Står en slik post i summen, og har en kravpost i gruppen bare et anslag, et kostnadsoverslag eller ikke noe beløp, står hele gruppen for seg. Ellers telles kravpostene som andre krav, så et krav mot et avslag, et fradrag eller en post i en endringsordre som står for seg, telles helt.»'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Modell B i [7912092469](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912092469), uten linja for uenigheten. Regel 3 der, ordrett: «En KOE som bestrider utsagn i en endringsordre, legges aldri til summen av kravene, verken med hele beløpet eller med en differanse. Den står for seg, med kravet og de bestridte utsagnene ved siden av hverandre. Rapporten har en egen linje med antallet slike KOE-er og det de krever, og den legges ikke sammen med noe. Andre KOE-er telles som før (MM-U45). *Forhold:* endrer EO-U28 og KA-U91 i «Sum og kode».»'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U60"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175", "#3179"]
+klasse = "design"
+bindende_i = ["eo-u29", "eo-u57"]
+sporsmal = '''
+Stilt 21.12 som oppfølgingsspørsmål til vedtaks-PR #3179, ordrett: «KF-1 Tillegget i raden når den nye posten har en annen oppgjørsform eller mangler beløp». Regel 8 i EO-U59 og K-J4 A (EO-U57) sier ulike ting om når tillegget regnes. Spørsmålet med bakgrunnen, eksempelet og anbefalingen står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912840269).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «A.» ([#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7913053845)).'''
+forhold = [{ art = "presiserer", vedtak = "eo-u59" }]
+folge = '''
+Spørsmålet sier: «Summene endres ikke, fordi tillegget ikke legges til noen sum (regel 2), og brevet endres ikke.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Raden viser tillegget bare når det regnes etter EO-U29 og K-J4 A, altså når den nye posten og hver post den erstatter har samlet beløp, samme omfang og samme oppgjørsform. Ellers står «tillegget kan ikke regnes». Raden og brevet viser da det samme tillegget. Forhold: presiserer EO-U59 regel 8, med «tillegget» lest som tillegget etter K-J4 A.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Raden viser forskjellen i beløp når både den nye posten og hver post den erstatter har samlet beløp, også når omfanget eller oppgjørsformen er ulik. Da sier raden at forskjellen ikke er et tillegg, og at brevet ikke oppgir noe tillegg. Ellers står «tillegget kan ikke regnes». Brevet følger fortsatt K-J4 A. Ulempen er at forskjellen kan leses som et tillegg. Forhold: utvider EO-U59 regel 8.'''
+forkastet = true
