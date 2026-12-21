@@ -46386,3 +46386,34 @@ navn = "b"
 tekst = '''
 Byggherren kan legge det til, og saken får koden først når totalentreprenøren sender et brev fra løsningen, også et registreringsbrev.'''
 anbefalt = true
+
+[[gruppe.vedtak]]
+id = "EO-U53"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3172"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 i designrunden for endringsordren i BF-06 (#3172), runde 2, spørsmål A: «Skal EO-saken ta imot innlegg?» Endringsordren utstedes én gang og revideres ikke (EO-U49 punkt 41), men EO-U49 punkt 28, 42 og 58 lar partene sende innlegg i EO-saken. Spørsmålet med bakgrunnen, nytten og forløpene står ordrett i [#3172](https://github.com/khjohns/endringsmeldinger/issues/3172#issuecomment-7908965333).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12 svarte på de tre spørsmålene i runde 2 i én melding. Svaret begynner med tre bokstaver, lest som svarene på spørsmålene i den rekkefølgen; den første, lest som svaret på spørsmålet om innlegg i EO-saken, er «A». Hele svaret står ordrett, med lesningen, i [#3172](https://github.com/khjohns/endringsmeldinger/issues/3172#issuecomment-7909786410).'''
+forhold = [{ art = "presiserer", vedtak = "ov-u123" }]
+folge = '''
+I tråd med EO-U49 punkt 28, 42 og 58.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+EO-saken tar imot innlegg fra begge parter, og korrespondanse som dokumentasjon. Forhold: bekrefter EO-U49 punkt 28, 42 og 58, og presiserer OV-U123 punkt 1 for EO-saken.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+EO-saken er bare endringsordren. Innlegg om endringsordren sendes i KOE-saken posten gjelder, som tar imot innlegg etter punkt 12. Gjelder posten krav i flere saker, velger parten én av dem. Omfatter endringsordren ingen KOE-sak, sendes brevet utenfor løsningen og kan ikke registreres. Registreringen av en endringsordre sendt utenfor løsningen står. Forhold: endrer EO-U49 punkt 28, 42 og 58 og «Første versjon»; snevrer inn OV-U123 punkt 1; fjerner stedet for en innsigelse (VS-U89), en bestridelse (MM-U47 punkt 9) og et forbehold i et innlegg ved en endringsordre uten KOE-sak.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men en endringsordre som ikke omfatter noen KOE-sak, tar imot innlegg og korrespondanse i EO-saken. Forhold: endrer punkt 28, 42 og 58 for en endringsordre som omfatter KOE-saker. Regelen blir ulik etter hva endringsordren omfatter.'''
