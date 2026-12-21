@@ -1,12 +1,13 @@
 # Brevblanketten – reglene for formen
 
 Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 5. Åpne den lokalt fra
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 6. Åpne den lokalt fra
 grenen slik at nettleseren finner skriftfilene i `src/lib/skrift`.
 «Vis sporbarhet» viser reglene på elementene. «Vis stillinger» legger til
 eksempelstillinger under navnene. Utgangspunktet er bare navn.
-Ved A4-utskrift begynner hvert brev på en ny side. Sidetallene gjelder hele
-eksempelsamlingen. Tilstand 6 viser bare utsnitt.
+Ved A4-utskrift begynner hvert brev på en ny side. Hver side viser dokumentkoden
+og «Side x av y» for det enkelte brevet. Tilstand 6 viser bare utsnitt uten brevnummer
+og sidetall. Bruk JavaScript for automatisk nummerering og oppdeling i sider.
 
 Formen er valgt av oppdragsgiver i utforskingen 20.12 og er fasit for utformingen.
 **Ingenting er bygget.** Ordlyden i prototypen er prototypetekst. Vedtakene formen bygger
@@ -43,6 +44,7 @@ på, står under «Vedtakene».
 | BL-14 | **Prosjektnavn og kontrakt står over tittelen.** «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser hvilke brev svaret gjelder, med dokumentkode og dato. |
 | BL-15 | **Underskriften viser hvem som står bak brevet.** Byggherrens svar viser «Utarbeidet av» og «Godkjent av» under organisasjonsnavnet. Godkjenneren står som avsender. «Dokumentet er elektronisk godkjent» vises bare ved slik godkjenning. Totalentreprenøren kan ha én eller flere underskrivere. Stilling vises bare når den er oppgitt. |
 | BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
+| BL-17 | **Delene nummereres fortløpende i hvert brev.** Hvert nummer får fast plass foran overskriften. Interne henvisninger bruker «del» og henter nummeret fra overskriften, også i «Svaret i korte trekk». «Punkt» viser til kontrakten. Sammendrag, underskrift, vedlegg og kopi har ingen delnumre. |
 
 ## Ordene som er lagt på kontraktsteksten
 
@@ -83,7 +85,19 @@ ordrett i #3158.
   [vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md), «Ordlyden i visningen og
   brevene», og erstatter oppstillingen i brevform C (#2731) for brevtypene i omfanget.
 
-## Hode og underskrift i versjon 5
+## Typografi og utskrift i versjon 6
+
+Overskrifter og standpunkter står i IBM Plex Sans SemiBold (600), ledetekster og
+tallkolonner i Medium (500) og brødtekst i Regular (400). Skriftfilene følger
+[IBMs utgave](https://github.com/IBM/plex/tree/master/packages/plex-sans/fonts/complete/woff2)
+og [lisensen i prosjektet](../../../src/lib/skrift/IBMPlexSans-OFL.txt).
+En strek skiller underskriften fra innholdet. Navnet på organisasjonen står på hvit bunn.
+
+Prototypen fordeler rutene på A4-sider ved utskrift. Tabellen og fotnoten holdes
+sammen, og underskriften følger siste rute. En enkelt rute som er høyere enn
+en hel side, er ikke dekket av eksemplene.
+
+## Hode og underskrift i versjon 6
 
 Prototypen viser forslaget i #3156. [LV-U88](../../plans/vedtak.md#samlevedtak-brevhodet)
 ligger til grunn for opplysningene i hodet. På blanketten brukes «Brev» og «Svarer på»
@@ -102,7 +116,7 @@ brevet ved sending. Prototypen viser resultatet med oppdiktede data.
 - **Kravet om påløpt beløp.** Raden i `#regningsarbeid` B gjelder først når #1434 er avgjort.
 - **Punkt 34.1.3 tredje ledd.** Blanketten sier ikke hvilke utgifter som er «påløpt».
   Byggherren begrunner grensen selv.
-- **Sidebrudd i PDF-en.** En innsigelse, følgen og begrunnelsen må holdes sammen.
+- **Sidebrudd i appens PDF.** En innsigelse, følgen og begrunnelsen må holdes sammen.
 
 ## Ikke tegnet
 

@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brevblanketten · versjon 5</title>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Brevblanketten · versjon 6</title>
 <style>
 @font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-Regular.woff2") format("woff2");font-display:swap}
-@font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
 *{box-sizing:border-box}
 body{max-width:1668px;margin:0 auto;padding:28px;background:#e8e8e8;font:13px/1.45 system-ui,sans-serif;color:#111}
 h1{font-size:20px;margin:0 0 4px}
@@ -17,7 +18,7 @@ h1{font-size:20px;margin:0 0 4px}
 .bl{border:1.5px solid #111;margin-bottom:12px}
 .bl>*{border-bottom:1px solid #111}
 .bl>*:last-child{border-bottom:0}
-.tit{background:#111;color:#fff;font-weight:600;padding:4px 9px;font-size:12.5px;letter-spacing:.01em}
+.tit{background:#111;color:#fff;font-weight:600;padding:4px 9px;font-size:10.5pt;letter-spacing:.01em}
 .celler{display:grid}
 .c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1.65fr 1fr 1fr}.c13{grid-template-columns:1fr 2fr}
 .celler>div{padding:5px 9px 6px;border-left:1px solid #111}
@@ -27,24 +28,27 @@ h1{font-size:20px;margin:0 0 4px}
 .fri{background:#f7f7f7}
 .post{display:grid;grid-template-columns:40px 1fr 150px 120px}
 .post>div{padding:5px 9px 6px;border-left:1px solid #111}
-.post>div:first-child{border-left:0;font-weight:700}
+.post>div:first-child{border-left:0;font-weight:600}
 .post.hode{background:#efefef;font-size:11px;color:#555}
 .post.hode>div:first-child{font-weight:400}
 .under{display:grid;grid-template-columns:40px 1fr}
 .under>div{padding:5px 9px 6px}
 .under>div+div{border-left:1px solid #111}
 .t{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sum{font-weight:700;background:#efefef}
+.sum{font-weight:600;background:#efefef}
 .svarpost{border:1.5px solid #111;margin-bottom:12px}
 .svarpost>*{border-bottom:1px solid #111}
 .svarpost>*:last-child{border-bottom:0}
 .ph{display:grid;grid-template-columns:40px 1fr 150px 120px;background:#efefef}
 .ph>div{padding:5px 9px 6px;border-left:1px solid #111}
-.ph>div:first-child{border-left:0;font-weight:700}
+.ph>div:first-child{border-left:0;font-weight:600}
 .sv{display:grid;grid-template-columns:150px 1fr 120px}
 .sv>div{padding:5px 9px 6px;border-left:1px solid #111}
 .sv>div:first-child{border-left:0;font-size:11px;color:#555;padding-top:7px}
-.sv b{font-weight:700}
+.ark b{font-weight:600}
+.ark .et,.ark th,.ark .t:not(b){font-weight:500}
+.ark .sum .t{font-weight:600}
+.nummer{display:inline-block;min-width:1.65em;font-variant-numeric:tabular-nums}
 .hvis{background:#f4f4f4}
 .gr{color:#555}
 .liten{font-size:9pt;color:#555;display:block}
@@ -82,6 +86,10 @@ body.spor [data-spor]::before{content:attr(data-spor);position:absolute;top:-9px
 .prosjekt span{font-size:10pt}
 .stilling{display:none}
 .stillinger .stilling{display:block;color:#444;font-size:10pt}
+.underskrift{margin:18px 0 14px;border-top:2px solid;padding-top:8px}
+.underskrift .tit{background:white;color:inherit;padding:0;font-size:11pt}
+.ark .underskrift .felt,.ark .underskrift .celler>div{padding:7px 0 0;border:0}
+.underskrift .celler{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .bekreftet{font-size:9.5pt;font-style:italic}
 .fordeling .felt{padding:0 0 6px;display:grid;grid-template-columns:6em 1fr}
 footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font-size:8.5pt}
@@ -91,10 +99,12 @@ nav input{accent-color:#111}
 @media screen and (max-width:1420px){
   body{padding:18px}
   .rad{gap:14px}
-  .ark{padding:22px;font-size:10pt}
-  .topp b{font-size:15pt}
-  .post,.ph{grid-template-columns:40px 1fr 132px 108px}
-  .sv{grid-template-columns:124px 1fr 108px}
+  .ark:not(.papir){
+    padding:22px;font-size:10pt;
+    .topp b{font-size:15pt}
+    .post,.ph{grid-template-columns:40px 1fr 132px 108px}
+    .sv{grid-template-columns:124px 1fr 108px}
+  }
 }
 @media screen and (max-width:1199px){
   .rad{grid-template-columns:100%;gap:24px}
@@ -104,26 +114,36 @@ nav input{accent-color:#111}
 }
 @media screen and (max-width:620px){
   body{padding:10px}
-  .ark{padding:14px 10px}
-  .topp{display:block}
-  .topp span{display:block;margin-top:4px}
-  .c3,.c13{grid-template-columns:1fr 1fr}
-  .c3>div:first-child,.c13>div{grid-column:1/-1}
-  .c3>div:first-child,.c13>div:first-child{border-bottom:1px solid}
-  .c3>div:nth-child(2),.c13>div+div{border-left:0}
-  .post,.ph{grid-template-columns:32px 1fr 29% 26%}
-  .sv{grid-template-columns:28% 1fr 26%}
-  .under{grid-template-columns:32px 1fr}
-  .post>div,.ph>div,.sv>div,.under>div,td,th{padding:5px}
-  .t{white-space:normal}
-  table{font-size:9pt}
-  .fordeling .felt{grid-template-columns:5em 1fr}
+  .ark:not(.papir){
+    padding:14px 10px;
+    .topp{display:block}
+    .topp span{display:block;margin-top:4px}
+    .c3,.c13{grid-template-columns:1fr 1fr}
+    .c3>div:first-child,.c13>div{grid-column:1/-1}
+    .c3>div:first-child,.c13>div:first-child{border-bottom:1px solid}
+    .c3>div:nth-child(2),.c13>div+div{border-left:0}
+    .post,.ph{grid-template-columns:32px 1fr 29% 26%}
+    .sv{grid-template-columns:28% 1fr 26%}
+    .under{grid-template-columns:32px 1fr}
+    .post>div,.ph>div,.sv>div,.under>div,td,th{padding:5px}
+    .t{white-space:normal}
+    table{font-size:9pt}
+    .fordeling .felt{grid-template-columns:5em 1fr}
+  }
 }
-@page{
-  size:A4;margin:15mm 16mm 18mm;
-  @bottom-left{content:"Brevblanketten · Eksempler";font:9pt "IBM Plex Sans",sans-serif}
-  @bottom-right{content:"Side " counter(page) " av " counter(pages);font:9pt "IBM Plex Sans",sans-serif}
+/* Nettleseren kan fortsatt bruke skjermstilene under beforeprint. */
+@media screen{
+  .utskrift{position:absolute;left:-300mm;top:0;visibility:hidden}
 }
+.papir{display:flex;flex-direction:column;width:178mm;height:263mm;break-before:page;
+  border:none;padding:0;font-size:10.5pt;line-height:1.3}
+.papir>*{flex:none}
+.papir .avslutning footer,.papir [data-spor]::before{display:none}
+.papir>footer{margin-top:auto;flex-wrap:nowrap}
+.papir>footer span:last-child{min-width:6em;text-align:right}
+.papir :is(.bl,.svarpost){margin-bottom:9px}
+.papir :is(.celler>div,.felt,.post>div,.sv>div,.ph>div,.under>div,th,td){padding:4px 7px}
+@page{size:A4;margin:15mm 16mm 18mm}
 @media print{
   body{padding:0;background:white;print-color-adjust:exact}
   h1,.ing,nav,.sc,.scp,.kol>h2,body.spor [data-spor]::before{display:none}
@@ -132,6 +152,7 @@ nav input{accent-color:#111}
   .ark{border:none;padding:0;break-before:page;font-size:10.5pt;line-height:1.3}
   .bl,.svarpost{margin-bottom:9px}
   .celler>div,.felt,.post>div,.sv>div,.ph>div,.under>div,th,td{padding:4px 7px}
+  .ark:has(+.utskrift){display:none}
   .avslutning{break-before:avoid}
   .bl,.svarpost,.avslutning,.felt,.under,.sv,tr{break-inside:avoid}
   .tit,.ph,.hode,.hodefelt,.post:has(+.under){break-after:avoid}
@@ -143,8 +164,8 @@ nav input{accent-color:#111}
   #regningsarbeid :is(.sc,.scp,.kol>h2){display:block}
 }
 </style></head><body>
-<h1>Brevblanketten · versjon 5</h1>
-<p class="ing">Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst. Reglene (BL-1 til BL-16), vedtakene og det som er uavklart, står i <a href="brevblankett.md">brevblankett.md</a>. Navn, tall og ordlyd er oppdiktet. Begge parter bruker IBM Plex Sans uten logo. Velg «Vis stillinger» for å sammenligne underskriftene med og uten stilling. Ingenting sendes, og ingen data lagres.</p>
+<h1>Brevblanketten · versjon 6</h1>
+<p class="ing">Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst. Reglene (BL-1 til BL-17), vedtakene og det som er uavklart, står i <a href="brevblankett.md">brevblankett.md</a>. Navn, tall og ordlyd er oppdiktet. Begge parter bruker IBM Plex Sans uten logo. Velg «Vis stillinger» for å sammenligne underskriftene med og uten stilling. Ingenting sendes, og ingen data lagres.</p>
 <nav><a href="#enkelt-krav">1 Enkelt krav</a><a href="#vederlag-ubesvart">2 Vederlaget, ubesvart forhold</a><a href="#vederlag-felles-innsigelse">3 Vederlaget, felles innsigelser</a><a href="#frist">4 Fristen</a><a href="#samlet-svar">5 Samlet svar</a><a href="#regningsarbeid">6 Regningsarbeid</a><button type="button" aria-pressed="false" onclick="const p=document.body.classList.toggle('spor');this.setAttribute('aria-pressed',p)">Vis sporbarhet</button><label><input type="checkbox" onchange="document.body.classList.toggle('stillinger',this.checked)"> Vis stillinger</label></nav>
 <main>
 <section id="enkelt-krav"><h2 class="sc">1 Enkelt krav: én kravpost, akseptert tilbud</h2><p class="scp">Forholdet er godkjent tidligere. Ingen innsigelser.</p>
@@ -152,9 +173,9 @@ nav input{accent-color:#111}
 <div class="rad"><div class="kol"><h2>Totalentreprenørens krav</h2><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
 <div class="topp" data-spor="BL-9"><b>Krav om vederlagsjustering</b><span>Beløp eks. mva.</span></div>
 <div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>KOE-21 Flytting av sluk, plan 2</div><div><span class="et">Brev</span>K201-KOE-021-03</div><div><span class="et">Dato</span>3. november 2026</div></div>
-<div class="celler c2"><div><span class="et">Fra</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div><div><span class="et">Til</span>Byggherren KF (byggherren)<br>v/ Kari Lund</div></div></div><div class="bl"><div class="tit">1 Forholdet kravet bygger på</div><div class="celler c13"><div><span class="et">Påberopt i</span>K201-KOE-021-01 av 20. oktober 2026</div><div><span class="et">Forholdet</span>Pålegg uten endringsordre (NS 8407 punkt 32.1)</div></div><div class="felt"><span class="et">Byggherrens svar på forholdet</span>Godkjent i K201-KOE-021-02 av 27. oktober 2026</div></div><div class="bl"><div class="tit">2 Kravposten</div><div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div><div class="post"><div>P1</div><div>Flytting av fire sluk og omlegging av rør</div><div>Spesifisert tilbud<br><span class="gr">punkt 34.2.1</span></div><div class="t">85 000 kr</div></div><div class="under fri"><div></div><div><span class="et">Totalentreprenørens begrunnelse</span>Tilbudet bygger på rørleggerens pris i vedlegg 1.</div></div></div><div class="bl"><div class="felt"><span class="et">Vedlegg</span>1 Pris fra rørlegger</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div><div><span class="et">Til</span>Byggherren KF (byggherren)<br>v/ Kari Lund</div></div></div><div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet kravet bygger på</div><div class="celler c13"><div><span class="et">Påberopt i</span>K201-KOE-021-01 av 20. oktober 2026</div><div><span class="et">Forholdet</span>Pålegg uten endringsordre (NS 8407 punkt 32.1)</div></div><div class="felt"><span class="et">Byggherrens svar på forholdet</span>Godkjent i K201-KOE-021-02 av 27. oktober 2026</div></div><div class="bl"><div class="tit" data-del="poster"><span class="nummer" data-spor="BL-17">2</span> Kravposten</div><div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div><div class="post"><div>P1</div><div>Flytting av fire sluk og omlegging av rør</div><div>Spesifisert tilbud<br><span class="gr">punkt 34.2.1</span></div><div class="t">85 000 kr</div></div><div class="under fri"><div></div><div><span class="et">Totalentreprenørens begrunnelse</span>Tilbudet bygger på rørleggerens pris i vedlegg 1.</div></div></div><div class="bl"><div class="felt"><span class="et">Vedlegg</span>1 Pris fra rørlegger</div></div>
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Totalentreprenøren AS</div>
 <div class="felt"><b>Per Moen</b><span class="stilling">Prosjektleder</span></div>
 </div>
@@ -166,9 +187,9 @@ nav input{accent-color:#111}
 </div></div><div class="kol"><h2>Byggherrens svar</h2><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
 <div class="topp" data-spor="BL-9"><b>Svar på krav om vederlagsjustering</b><span>Beløp eks. mva.</span></div>
 <div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>KOE-21 Flytting av sluk, plan 2</div><div><span class="et">Brev</span>K201-KOE-021-04</div><div><span class="et">Dato</span>6. november 2026</div></div>
-<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt"><span class="et">Svarer på</span>Krav om vederlagsjustering i K201-KOE-021-03 av 3. november 2026</div></div><div class="bl"><div class="tit">1 Forholdet</div><div class="sv"><div>Byggherrens svar</div><div><b>Godkjent</b> i K201-KOE-021-02 av 27. oktober 2026.</div><div class="t"></div></div></div><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P1</div><div>Flytting av fire sluk og omlegging av rør</div><div>Spesifisert tilbud</div><div class="t">85 000 kr</div></div><div class="sv"><div>Oppgjør</div><div><b>Tilbudet er akseptert</b> (punkt 34.2.2 første ledd).</div><div class="t"></div></div><div class="sv"><div>Beløp</div><div><b>85 000 kr</b></div><div class="t"><b>85 000 kr</b></div></div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt"><span class="et">Svarer på</span>Krav om vederlagsjustering i K201-KOE-021-03 av 3. november 2026</div></div><div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet</div><div class="sv"><div>Byggherrens svar</div><div><b>Godkjent</b> i K201-KOE-021-02 av 27. oktober 2026.</div><div class="t"></div></div></div><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P1</div><div>Flytting av fire sluk og omlegging av rør</div><div>Spesifisert tilbud</div><div class="t">85 000 kr</div></div><div class="sv"><div>Oppgjør</div><div><b>Tilbudet er akseptert</b> (punkt 34.2.2 første ledd).</div><div class="t"></div></div><div class="sv"><div>Beløp</div><div><b>85 000 kr</b></div><div class="t"><b>85 000 kr</b></div></div></div>
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Byggherren KF</div>
 <div class="celler c2">
 <div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span></div>
@@ -197,17 +218,17 @@ nav input{accent-color:#111}
 <div class="celler c2"><div><span class="et">Fra</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div><div><span class="et">Til</span>Byggherren KF (byggherren)<br>v/ Kari Lund</div></div>
 </div>
 
-<div class="bl"><div class="tit">1 Forholdet kravet bygger på</div>
+<div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet kravet bygger på</div>
 <div class="celler c13"><div><span class="et">Påberopt i</span>K201-KOE-017-01 av 24. september 2026</div><div><span class="et">Forholdet</span>Pålegg uten endringsordre (NS 8407 punkt 32.1)</div></div>
 
 </div>
 
-<div class="bl"><div class="tit">2 Varsler i dette brevet</div>
+<div class="bl"><div class="tit" data-del="varsler"><span class="nummer" data-spor="BL-17">2</span> Varsler i dette brevet</div>
 <div class="felt">Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet (punkt 34.1.3 annet og tredje ledd).</div>
 <div class="felt">Totalentreprenøren varsler at P2 igangsettes som regningsarbeid (punkt 34.4).</div>
 </div>
 
-<div class="bl"><div class="tit">3 Kravpostene</div>
+<div class="bl"><div class="tit" data-del="poster"><span class="nummer" data-spor="BL-17">3</span> Kravpostene</div>
 <div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div>
 
 <div class="post"><div>P1</div><div>Omprosjektering av fundamenter</div><div>Spesifisert tilbud<br><span class="gr">punkt 34.2.1</span></div><div class="t">180 000 kr</div></div>
@@ -227,13 +248,13 @@ nav input{accent-color:#111}
 <div class="felt gr">P2 kommer i tillegg og gjøres opp etter regning.</div>
 </div>
 
-<div class="bl" data-spor="BL-8"><div class="tit">4 Forbehold</div>
+<div class="bl" data-spor="BL-8"><div class="tit" data-del="forbehold"><span class="nummer" data-spor="BL-17">4</span> Forbehold</div>
 <div class="felt fri"><span class="et">Totalentreprenørens forbehold</span>Kravet gjelder ikke følgekostnader for betongleveransen i akse 8–10, som ikke er kjent ennå.</div>
 </div>
 
 
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Totalentreprenøren AS</div>
 <div class="felt"><b>Per Moen</b><span class="stilling">Prosjektleder</span></div>
 </div>
@@ -258,11 +279,11 @@ nav input{accent-color:#111}
 <div class="felt"><span class="et">Svarer på</span>Krav om vederlagsjustering i K201-KOE-017-02 av 1. oktober 2026</div>
 </div>
 
-<div class="bl"><div class="tit">1 Forholdet</div>
+<div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet</div>
 <div class="felt"><b data-spor="BL-10">Forbehold om forholdet.</b> Standpunktene nedenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.</div>
 </div>
 
-<div class="bl"><div class="tit">2 Svaret i tall</div>
+<div class="bl"><div class="tit" data-del="tall"><span class="nummer" data-spor="BL-17">2</span> Svaret i tall</div>
 <table>
 <tr><th>Nr.</th><th>Kravpost</th><th class="t">Krevd</th><th class="t">Godkjent</th></tr>
 <tr><td><b>P1</b></td><td>Omprosjektering av fundamenter</td><td class="t">180 000 kr</td><td class="t">140 000 kr</td></tr>
@@ -303,13 +324,13 @@ nav input{accent-color:#111}
 <div class="felt fri hvis"><span class="et">Byggherrens begrunnelse</span>Bare to av de seks dagene skyldes omleggingen.</div>
 </div>
 
-<div class="bl" data-spor="BL-8"><div class="tit">3 Forbehold</div>
+<div class="bl" data-spor="BL-8"><div class="tit" data-del="forbehold"><span class="nummer" data-spor="BL-17">3</span> Forbehold</div>
 <div class="felt fri"><span class="et">Byggherrens forbehold</span>Svaret bygger på timelistene som fulgte kravet. Byggherren tar forbehold om å endre svaret dersom kontrollen av underlaget viser noe annet.</div>
 </div>
 
 
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Byggherren KF</div>
 <div class="celler c2">
 <div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span></div>
@@ -340,18 +361,18 @@ nav input{accent-color:#111}
 <div class="celler c2"><div><span class="et">Fra</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div><div><span class="et">Til</span>Byggherren KF (byggherren)<br>v/ Kari Lund</div></div>
 </div>
 
-<div class="bl"><div class="tit">1 Forholdet kravet bygger på</div>
+<div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet kravet bygger på</div>
 <div class="celler c13"><div><span class="et">Påberopt i</span>K201-KOE-017-01 av 24. september 2026</div><div><span class="et">Forholdet</span>Svikt ved byggherrens ytelser (NS 8407 punkt 24.1)</div></div>
 <div class="felt"><span class="et">Byggherrens svar på forholdet</span>Avslått i K201-KOE-017-02 av 29. september 2026</div>
 </div>
 
-<div class="bl"><div class="tit">2 Varsler i dette brevet</div>
+<div class="bl"><div class="tit" data-del="varsler"><span class="nummer" data-spor="BL-17">2</span> Varsler i dette brevet</div>
 <div class="felt">Totalentreprenøren varsler krav om justering av vederlaget (punkt 34.1.2 annet ledd).</div>
 <div class="felt">Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet (punkt 34.1.3 annet og tredje ledd).</div>
 <div class="felt">Totalentreprenøren varsler at P2 igangsettes som regningsarbeid (punkt 34.4).</div>
 </div>
 
-<div class="bl"><div class="tit">3 Kravpostene</div>
+<div class="bl"><div class="tit" data-del="poster"><span class="nummer" data-spor="BL-17">3</span> Kravpostene</div>
 <div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div>
 
 <div class="post"><div>P1</div><div>Omprosjektering av fundamenter</div><div>Spesifisert tilbud<br><span class="gr">punkt 34.2.1</span></div><div class="t">180 000 kr</div></div>
@@ -371,13 +392,13 @@ nav input{accent-color:#111}
 <div class="felt gr">P2 kommer i tillegg og gjøres opp etter regning.</div>
 </div>
 
-<div class="bl" data-spor="BL-8"><div class="tit">4 Forbehold</div>
+<div class="bl" data-spor="BL-8"><div class="tit" data-del="forbehold"><span class="nummer" data-spor="BL-17">4</span> Forbehold</div>
 <div class="felt fri"><span class="et">Totalentreprenørens forbehold</span>Kravet gjelder ikke følgekostnader for betongleveransen i akse 8–10, som ikke er kjent ennå.</div>
 </div>
 
 
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Totalentreprenøren AS</div>
 <div class="felt"><b>Per Moen</b><span class="stilling">Prosjektleder</span></div>
 </div>
@@ -402,17 +423,17 @@ nav input{accent-color:#111}
 <div class="felt"><span class="et">Svarer på</span>Krav om vederlagsjustering i K201-KOE-017-03 av 1. oktober 2026</div>
 </div>
 
-<div class="bl"><div class="tit">1 Forholdet</div>
+<div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet</div>
 <div class="sv"><div>Byggherrens svar</div><div><b>Avslått</b> i K201-KOE-017-02 av 29. september 2026. Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.</div><div></div></div>
 </div>
 
-<div class="bl"><div class="tit">2 Innsigelser som gjelder hele kravet</div><span data-spor="BL-4"></span>
+<div class="bl"><div class="tit" data-del="innsigelser"><span class="nummer" data-spor="BL-17">2</span> Innsigelser som gjelder hele kravet</div><span data-spor="BL-4"></span>
 <div class="sv"><div>Varselet<br>punkt 34.1.2 annet ledd</div><div><b>Varslet for sent.</b> Byggherren gjør gjeldende at kravet på vederlagsjustering derfor uansett er tapt.</div><div></div></div>
 <div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Totalentreprenøren fikk den reviderte grunnundersøkelsen 1. september. Varselet kom 1. oktober.</div>
 </div>
 
-<div class="bl"><div class="tit">3 Byggherrens subsidiære svar</div>
-<div class="felt hvis"><b>Punkt 3 og 4 gjelder bare dersom verken avslaget i punkt 1 eller innsigelsen i punkt 2 fører frem.</b></div>
+<div class="bl"><div class="tit" data-del="subsidiart"><span class="nummer" data-spor="BL-17">3</span> Byggherrens subsidiære svar</div>
+<div class="felt hvis"><b>Del <span data-vis="subsidiart">3</span> og <span data-vis="poster">4</span> gjelder bare dersom verken avslaget i del <span data-vis="forhold">1</span> eller innsigelsen i del <span data-vis="innsigelser">2</span> fører frem.</b></div>
 <table>
 <tr><th>Nr.</th><th>Kravpost</th><th class="t">Krevd</th><th class="t">Subsidiært*</th></tr>
 <tr><td><b>P1</b></td><td>Omprosjektering av fundamenter</td><td class="t">180 000 kr</td><td class="t">140 000 kr</td></tr>
@@ -422,9 +443,9 @@ nav input{accent-color:#111}
 <tr class="sum"><td></td><td>Sum med fast beløp</td><td class="t">315 000 kr</td><td class="t">140 000 kr</td></tr>
 </table>
 </div>
-<p class="note" data-spor="BL-5">* Hvis innsigelsene i punkt 1 og 2 ikke fører frem.<br>** 30 000 kr hvis også varselet etter punkt 34.1.3 kom i tide. Se P4 i punkt 4.</p>
+<p class="note" data-spor="BL-5">* Hvis innsigelsene i del <span data-vis="forhold">1</span> og <span data-vis="innsigelser">2</span> ikke fører frem.<br>** 30 000 kr hvis også varselet etter punkt 34.1.3 kom i tide. Se P4 i del <span data-vis="poster">4</span>.</p>
 
-<div class="bl"><div class="tit">4 Svar på kravpostene</div></div>
+<div class="bl"><div class="tit" data-del="poster"><span class="nummer" data-spor="BL-17">4</span> Svar på kravpostene</div></div>
 <div class="svarpost" data-spor="BL-1">
 <div class="ph"><div>P1</div><div>Omprosjektering av fundamenter</div><div>Spesifisert tilbud</div><div class="t">180 000 kr</div></div>
 <div class="sv"><div>Oppgjør</div><div><b>Fast sum godkjent</b> med beløpet og forbeholdene som fremgår av svaret.</div><div></div></div>
@@ -454,13 +475,13 @@ nav input{accent-color:#111}
 <div class="felt fri hvis"><span class="et">Byggherrens begrunnelse</span>Bare to av de seks dagene skyldes omleggingen.</div>
 </div>
 
-<div class="bl" data-spor="BL-8"><div class="tit">5 Forbehold</div>
+<div class="bl" data-spor="BL-8"><div class="tit" data-del="forbehold"><span class="nummer" data-spor="BL-17">5</span> Forbehold</div>
 <div class="felt fri"><span class="et">Byggherrens forbehold</span>Svaret bygger på timelistene som fulgte kravet. Byggherren tar forbehold om å endre svaret dersom kontrollen av underlaget viser noe annet.</div>
 </div>
 
 
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Byggherren KF</div>
 <div class="celler c2">
 <div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span></div>
@@ -483,9 +504,9 @@ nav input{accent-color:#111}
 <div class="rad"><div class="kol"><h2>Totalentreprenørens krav</h2><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
 <div class="topp" data-spor="BL-9"><b>Krav om fristforlengelse</b><span></span></div>
 <div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>KOE-17 Omlegging av fundamenter, akse 4–7</div><div><span class="et">Brev</span>K201-KOE-017-03</div><div><span class="et">Dato</span>15. oktober 2026</div></div>
-<div class="celler c2"><div><span class="et">Fra</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div><div><span class="et">Til</span>Byggherren KF (byggherren)<br>v/ Kari Lund</div></div></div><div class="bl"><div class="tit">1 Forholdet kravet bygger på</div><div class="celler c13"><div><span class="et">Påberopt i</span>K201-KOE-017-01 av 24. september 2026</div><div><span class="et">Forholdet</span>Svikt ved byggherrens ytelser (NS 8407 punkt 24.1)</div></div></div><div class="bl"><div class="tit">2 Varselet</div><div class="felt"><span class="et">Varsel om krav om fristforlengelse (punkt 33.4)</span>Gitt i K201-KOE-017-01 av 24. september 2026</div></div><div class="bl"><div class="tit">3 Kravet (punkt 33.6.1)</div><div class="frist hode post" style="display:grid;grid-template-columns:1fr 110px"><div style="font-weight:400">Frist</div><div class="t">Krevd</div></div><div class="frist"><div><b>Ferdigstillelse</b> · 1. mars 2027</div><div class="t">10 dager</div></div><div class="frist"><div><b>Delfrist D2 Tett bygg</b> · 15. desember 2026</div><div class="t">6 dager</div></div><div class="felt fri"><span class="et">Totalentreprenørens begrunnelse</span>Fundamentene i akse 4–7 ligger på kritisk linje for både tett bygg og ferdigstillelse. Arbeidet sto fra 22. september til 2. oktober. Vedlegg 1.</div></div><div class="bl"><div class="felt"><span class="et">Vedlegg</span>1 Revidert fremdriftsplan</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div><div><span class="et">Til</span>Byggherren KF (byggherren)<br>v/ Kari Lund</div></div></div><div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet kravet bygger på</div><div class="celler c13"><div><span class="et">Påberopt i</span>K201-KOE-017-01 av 24. september 2026</div><div><span class="et">Forholdet</span>Svikt ved byggherrens ytelser (NS 8407 punkt 24.1)</div></div></div><div class="bl"><div class="tit" data-del="varsel"><span class="nummer" data-spor="BL-17">2</span> Varselet</div><div class="felt"><span class="et">Varsel om krav om fristforlengelse (punkt 33.4)</span>Gitt i K201-KOE-017-01 av 24. september 2026</div></div><div class="bl"><div class="tit" data-del="krav"><span class="nummer" data-spor="BL-17">3</span> Kravet (punkt 33.6.1)</div><div class="frist hode post" style="display:grid;grid-template-columns:1fr 110px"><div style="font-weight:400">Frist</div><div class="t">Krevd</div></div><div class="frist"><div><b>Ferdigstillelse</b> · 1. mars 2027</div><div class="t">10 dager</div></div><div class="frist"><div><b>Delfrist D2 Tett bygg</b> · 15. desember 2026</div><div class="t">6 dager</div></div><div class="felt fri"><span class="et">Totalentreprenørens begrunnelse</span>Fundamentene i akse 4–7 ligger på kritisk linje for både tett bygg og ferdigstillelse. Arbeidet sto fra 22. september til 2. oktober. Vedlegg 1.</div></div><div class="bl"><div class="felt"><span class="et">Vedlegg</span>1 Revidert fremdriftsplan</div></div>
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Totalentreprenøren AS</div>
 <div class="felt"><b>Per Moen</b><span class="stilling">Prosjektleder</span></div>
 </div>
@@ -497,9 +518,9 @@ nav input{accent-color:#111}
 </div></div><div class="kol"><h2>Byggherrens svar</h2><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
 <div class="topp" data-spor="BL-9"><b>Svar på krav om fristforlengelse</b><span></span></div>
 <div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>KOE-17 Omlegging av fundamenter, akse 4–7</div><div><span class="et">Brev</span>K201-KOE-017-04</div><div><span class="et">Dato</span>20. oktober 2026</div></div>
-<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt"><span class="et">Svarer på</span>Krav om fristforlengelse i K201-KOE-017-03 av 15. oktober 2026</div></div><div class="bl"><div class="tit">1 Forholdet</div><div class="felt"><b data-spor="BL-10">Forbehold om forholdet.</b> Standpunktene nedenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.</div></div><div class="bl"><div class="tit">2 Vilkårene for fristforlengelse</div><div class="sv"><div>Årsakssammenheng<br>punkt 33.1</div><div><b>Lagt til grunn.</b> Byggherren legger til grunn at fremdriften er hindret som følge av forholdet.</div><div class="t"></div></div><div class="sv"><div>Kravet om antall dager<br>punkt 33.6.1</div><div><b>Fremsatt for sent.</b> Byggherren gjør gjeldende at totalentreprenøren ikke anga og begrunnet antallet dager uten ugrunnet opphold, og derfor bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.</div><div class="t"></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Arbeidet ble tatt opp igjen 2. oktober. Kravet kom 15. oktober.</div></div><div class="bl"><div class="tit">3 Svaret i dager</div><table><tr><th>Frist</th><th class="t">Krevd</th><th class="t">Godkjent*</th><th class="t">Hvis kravet kom i tide</th></tr><tr><td><b>Ferdigstillelse</b></td><td class="t">10 dager</td><td class="t">3 dager</td><td class="t">6 dager</td></tr><tr><td><b>Delfrist D2 Tett bygg</b></td><td class="t">6 dager</td><td class="t">0 dager</td><td class="t">6 dager</td></tr></table></div><p class="note" data-spor="BL-5">* Fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på (punkt 33.6.1).</p><div class="svarpost" data-spor="BL-1"><div class="ph" style="grid-template-columns:1fr 110px"><div>Ferdigstillelse</div><div class="t">10 dager</div></div><div class="sv"><div>Godkjent</div><div><b>3 av 10 dager.</b> Det er den fristforlengelsen byggherren måtte forstå.</div><div class="t"><b>3 dager</b></div></div><div class="sv hvis" data-spor="BL-3"><div>Hvis kravet kom i tide</div><div><b>6 av 10 dager</b></div><div class="t"><b>6 dager</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Fire av dagene falt i en periode der totalentreprenøren uansett ventet på armering.</div></div><div class="svarpost" data-spor="BL-1"><div class="ph" style="grid-template-columns:1fr 110px"><div>Delfrist D2 Tett bygg</div><div class="t">6 dager</div></div><div class="sv"><div>Godkjent</div><div><b>Ingen dager.</b> Byggherren måtte ikke forstå at kravet gjaldt delfristen.</div><div class="t"><b>0 dager</b></div></div><div class="sv hvis" data-spor="BL-3"><div>Hvis kravet kom i tide</div><div><b>6 av 6 dager</b></div><div class="t"><b>6 dager</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Varselet nevnte bare ferdigstillelsen.</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt"><span class="et">Svarer på</span>Krav om fristforlengelse i K201-KOE-017-03 av 15. oktober 2026</div></div><div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet</div><div class="felt"><b data-spor="BL-10">Forbehold om forholdet.</b> Standpunktene nedenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.</div></div><div class="bl"><div class="tit" data-del="vilkar"><span class="nummer" data-spor="BL-17">2</span> Vilkårene for fristforlengelse</div><div class="sv"><div>Årsakssammenheng<br>punkt 33.1</div><div><b>Lagt til grunn.</b> Byggherren legger til grunn at fremdriften er hindret som følge av forholdet.</div><div class="t"></div></div><div class="sv"><div>Kravet om antall dager<br>punkt 33.6.1</div><div><b>Fremsatt for sent.</b> Byggherren gjør gjeldende at totalentreprenøren ikke anga og begrunnet antallet dager uten ugrunnet opphold, og derfor bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.</div><div class="t"></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Arbeidet ble tatt opp igjen 2. oktober. Kravet kom 15. oktober.</div></div><div class="bl"><div class="tit" data-del="dager"><span class="nummer" data-spor="BL-17">3</span> Svaret i dager</div><table><tr><th>Frist</th><th class="t">Krevd</th><th class="t">Godkjent*</th><th class="t">Hvis kravet kom i tide</th></tr><tr><td><b>Ferdigstillelse</b></td><td class="t">10 dager</td><td class="t">3 dager</td><td class="t">6 dager</td></tr><tr><td><b>Delfrist D2 Tett bygg</b></td><td class="t">6 dager</td><td class="t">0 dager</td><td class="t">6 dager</td></tr></table></div><p class="note" data-spor="BL-5">* Fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på (punkt 33.6.1).</p><div class="svarpost" data-spor="BL-1"><div class="ph" style="grid-template-columns:1fr 110px"><div>Ferdigstillelse</div><div class="t">10 dager</div></div><div class="sv"><div>Godkjent</div><div><b>3 av 10 dager.</b> Det er den fristforlengelsen byggherren måtte forstå.</div><div class="t"><b>3 dager</b></div></div><div class="sv hvis" data-spor="BL-3"><div>Hvis kravet kom i tide</div><div><b>6 av 10 dager</b></div><div class="t"><b>6 dager</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Fire av dagene falt i en periode der totalentreprenøren uansett ventet på armering.</div></div><div class="svarpost" data-spor="BL-1"><div class="ph" style="grid-template-columns:1fr 110px"><div>Delfrist D2 Tett bygg</div><div class="t">6 dager</div></div><div class="sv"><div>Godkjent</div><div><b>Ingen dager.</b> Byggherren måtte ikke forstå at kravet gjaldt delfristen.</div><div class="t"><b>0 dager</b></div></div><div class="sv hvis" data-spor="BL-3"><div>Hvis kravet kom i tide</div><div><b>6 av 6 dager</b></div><div class="t"><b>6 dager</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Varselet nevnte bare ferdigstillelsen.</div></div>
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Byggherren KF</div>
 <div class="celler c2">
 <div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span></div>
@@ -520,9 +541,9 @@ nav input{accent-color:#111}
 <div class="rad alene"><div class="kol"><h2>Byggherrens svar</h2><div class="ark"><div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
 <div class="topp" data-spor="BL-9"><b>Svar på krav om endringsordre</b><span>Beløp eks. mva.</span></div>
 <div class="bl hodefelt"><div class="celler c3"><div><span class="et">Sak</span>KOE-17 Omlegging av fundamenter, akse 4–7</div><div><span class="et">Brev</span>K201-KOE-017-02</div><div><span class="et">Dato</span>8. oktober 2026</div></div>
-<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt"><span class="et">Svarer på</span>Påberopelse, krav om vederlagsjustering og krav om fristforlengelse i K201-KOE-017-01 av 1. oktober 2026</div></div><div class="bl" data-spor="BL-11"><div class="tit">Svaret i korte trekk</div><table><tr><th></th><th>Totalentreprenørens krav</th><th>Byggherrens svar</th></tr><tr><td><b>1 Forholdet</b></td><td>Svikt ved byggherrens ytelser (punkt 24.1)</td><td><b>Avslått</b></td></tr><tr><td><b>2 Vederlagsjustering</b></td><td>240 000 kr</td><td>Subsidiært* 140 000 kr</td></tr><tr><td><b>3 Fristforlengelse</b></td><td>Ferdigstillelse 10 dager</td><td>Subsidiært* 4 dager</td></tr></table></div><p class="note" data-spor="BL-5">* Hvis avslaget i punkt 1 ikke fører frem.</p><div class="bl"><div class="tit">1 Forholdet</div><div class="sv"><div>Byggherrens svar</div><div><b>Avslått.</b> Byggherren har ikke risikoen for forholdet (punkt 24.1). Byggherren mener derfor at det ikke er grunnlag for kravene om vederlagsjustering og fristforlengelse.</div><div class="t"></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Grunnundersøkelsen ble levert til avtalt tid, og avviket ligger innenfor det totalentreprenøren måtte regne med.</div><div class="felt hvis"><b>Punkt 2 og 3 gjelder bare dersom avslaget i punkt 1 ikke fører frem.</b></div></div><div class="bl"><div class="tit">2 Vederlagsjustering</div><table><tr><th>Nr.</th><th>Kravpost</th><th class="t">Krevd</th><th class="t">Subsidiært*</th></tr><tr><td><b>P1</b></td><td>Omprosjektering av fundamenter</td><td class="t">180 000 kr</td><td class="t">140 000 kr</td></tr><tr><td><b>P2</b></td><td>Ekstra armering og betong</td><td class="t">60 000 kr</td><td class="t gr">Enhetspriser</td></tr><tr class="sum"><td></td><td>Sum med fast beløp</td><td class="t">240 000 kr</td><td class="t">140 000 kr</td></tr></table></div><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P1</div><div>Omprosjektering av fundamenter</div><div>Spesifisert tilbud</div><div class="t">180 000 kr</div></div><div class="sv"><div>Oppgjør</div><div><b>Fast sum godkjent</b> med beløpet og forbeholdene som fremgår av svaret.</div><div class="t"></div></div><div class="sv"><div>Beløp</div><div><b>140 000 av 180 000 kr</b></div><div class="t"><b>140 000 kr</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>120 timer er tilstrekkelig.</div></div><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P2</div><div>Ekstra armering og betong</div><div>Spesifisert tilbud</div><div class="t">60 000 kr</div></div><div class="sv"><div>Oppgjør</div><div><b>Tilbudet er ikke akseptert</b> (punkt 34.2.2 første ledd). Byggherren mener kontraktens enhetspriser er anvendelige for P2 (punkt 34.3.1).</div><div class="t"><span class="gr">Enhetspriser</span></div></div></div><div class="bl"><div class="tit">3 Fristforlengelse</div><div class="sv"><div>Årsakssammenheng<br>punkt 33.1</div><div><b>Lagt til grunn.</b> Byggherren legger til grunn at fremdriften er hindret som følge av forholdet.</div><div class="t"></div></div><div class="ph" style="grid-template-columns:1fr 110px"><div>Ferdigstillelse</div><div class="t">10 dager</div></div><div class="sv"><div>Subsidiært*</div><div><b>4 av 10 dager</b></div><div class="t"><b>4 dager</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Arbeidet lå ikke på kritisk linje før 28. september.</div></div><div class="bl" data-spor="BL-8"><div class="tit">4 Forbehold</div><div class="felt fri"><span class="et">Byggherrens forbehold</span>Byggherren tar forbehold om å kreve dekket egne merkostnader som følge av forsinkelsen.</div></div>
+<div class="celler c2"><div><span class="et">Fra</span>Byggherren KF (byggherren)<br>v/ Ola Berg</div><div><span class="et">Til</span>Totalentreprenøren AS (totalentreprenøren)<br>v/ Per Moen</div></div><div class="felt"><span class="et">Svarer på</span>Påberopelse, krav om vederlagsjustering og krav om fristforlengelse i K201-KOE-017-01 av 1. oktober 2026</div></div><div class="bl" data-spor="BL-11"><div class="tit">Svaret i korte trekk</div><table><tr><th></th><th>Totalentreprenørens krav</th><th>Byggherrens svar</th></tr><tr><td><b><span data-vis="forhold">1</span> Forholdet</b></td><td>Svikt ved byggherrens ytelser (punkt 24.1)</td><td><b>Avslått</b></td></tr><tr><td><b><span data-vis="vederlag">2</span> Vederlagsjustering</b></td><td>240 000 kr</td><td>Subsidiært* 140 000 kr</td></tr><tr><td><b><span data-vis="frist">3</span> Fristforlengelse</b></td><td>Ferdigstillelse 10 dager</td><td>Subsidiært* 4 dager</td></tr></table></div><p class="note" data-spor="BL-5">* Hvis avslaget i del <span data-vis="forhold">1</span> ikke fører frem.</p><div class="bl"><div class="tit" data-del="forhold"><span class="nummer" data-spor="BL-17">1</span> Forholdet</div><div class="sv"><div>Byggherrens svar</div><div><b>Avslått.</b> Byggherren har ikke risikoen for forholdet (punkt 24.1). Byggherren mener derfor at det ikke er grunnlag for kravene om vederlagsjustering og fristforlengelse.</div><div class="t"></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Grunnundersøkelsen ble levert til avtalt tid, og avviket ligger innenfor det totalentreprenøren måtte regne med.</div><div class="felt hvis"><b>Del <span data-vis="vederlag">2</span> og <span data-vis="frist">3</span> gjelder bare dersom avslaget i del <span data-vis="forhold">1</span> ikke fører frem.</b></div></div><div class="bl"><div class="tit" data-del="vederlag"><span class="nummer" data-spor="BL-17">2</span> Vederlagsjustering</div><table><tr><th>Nr.</th><th>Kravpost</th><th class="t">Krevd</th><th class="t">Subsidiært*</th></tr><tr><td><b>P1</b></td><td>Omprosjektering av fundamenter</td><td class="t">180 000 kr</td><td class="t">140 000 kr</td></tr><tr><td><b>P2</b></td><td>Ekstra armering og betong</td><td class="t">60 000 kr</td><td class="t gr">Enhetspriser</td></tr><tr class="sum"><td></td><td>Sum med fast beløp</td><td class="t">240 000 kr</td><td class="t">140 000 kr</td></tr></table></div><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P1</div><div>Omprosjektering av fundamenter</div><div>Spesifisert tilbud</div><div class="t">180 000 kr</div></div><div class="sv"><div>Oppgjør</div><div><b>Fast sum godkjent</b> med beløpet og forbeholdene som fremgår av svaret.</div><div class="t"></div></div><div class="sv"><div>Beløp</div><div><b>140 000 av 180 000 kr</b></div><div class="t"><b>140 000 kr</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>120 timer er tilstrekkelig.</div></div><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P2</div><div>Ekstra armering og betong</div><div>Spesifisert tilbud</div><div class="t">60 000 kr</div></div><div class="sv"><div>Oppgjør</div><div><b>Tilbudet er ikke akseptert</b> (punkt 34.2.2 første ledd). Byggherren mener kontraktens enhetspriser er anvendelige for P2 (punkt 34.3.1).</div><div class="t"><span class="gr">Enhetspriser</span></div></div></div><div class="bl"><div class="tit" data-del="frist"><span class="nummer" data-spor="BL-17">3</span> Fristforlengelse</div><div class="sv"><div>Årsakssammenheng<br>punkt 33.1</div><div><b>Lagt til grunn.</b> Byggherren legger til grunn at fremdriften er hindret som følge av forholdet.</div><div class="t"></div></div><div class="ph" style="grid-template-columns:1fr 110px"><div>Ferdigstillelse</div><div class="t">10 dager</div></div><div class="sv"><div>Subsidiært*</div><div><b>4 av 10 dager</b></div><div class="t"><b>4 dager</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Arbeidet lå ikke på kritisk linje før 28. september.</div></div><div class="bl" data-spor="BL-8"><div class="tit" data-del="forbehold"><span class="nummer" data-spor="BL-17">4</span> Forbehold</div><div class="felt fri"><span class="et">Byggherrens forbehold</span>Byggherren tar forbehold om å kreve dekket egne merkostnader som følge av forsinkelsen.</div></div>
 <div class="avslutning">
-<div class="bl" data-spor="BL-15">
+<div class="underskrift" data-spor="BL-15">
 <div class="tit">For Byggherren KF</div>
 <div class="celler c2">
 <div><span class="et">Utarbeidet av</span><b>Kari Lund</b><span class="stilling">Prosjektleder</span></div>
@@ -540,9 +561,72 @@ nav input{accent-color:#111}
 
 <section id="regningsarbeid"><h2 class="sc">6 Regningsarbeid: punkt 34.4 og punkt 30.3.1</h2><p class="scp">Bare ruten for P2. A er valgt av oppdragsgiver 20.12 og er den samme ruten som i tilstand 2 og 3. B forutsetter at totalentreprenøren kan kreve det påløpte beløpet i løsningen (#1434).</p>
 <h3 class="sc" style="font-size:15px">A Kravet før arbeidet er utført: varselet etter punkt 34.4</h3><p class="scp">Blanketten sier at varselet ikke ble gitt før oppstart, og ikke noe mer. Kontrakten fastsetter ingen følge, så blanketten har ingen følgesetning, ingen «Hvis …»-rad og ikke noe beløp. Byggherren skriver selv hva byggherren gjør gjeldende.</p>
-<div class="rad"><div class="kol"><h2>Totalentreprenørens krav</h2><div class="ark"><div class="bl"><div class="tit">2 Varsler</div><div class="felt"><span class="et">Varsel før oppstart av regningsarbeid (punkt 34.4)</span>P2: gitt i dette brevet</div></div><div class="bl"><div class="tit">3 Kravpostene</div><div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div><div class="post"><div>P2</div><div>Utpumping og sikring av byggegrop</div><div>Regningsarbeid<br><span class="gr">punkt 34.4</span></div><div class="t gr">Etter regning</div></div><div class="under"><div></div><div><span class="et">Kostnadsoverslag</span>90 000 kr</div></div></div></div></div><div class="kol"><h2>Byggherrens svar</h2><div class="ark"><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P2</div><div>Utpumping og sikring av byggegrop</div><div>Regningsarbeid</div><div class="t gr">Etter regning</div></div><div class="sv"><div>Oppgjør</div><div><b>Regningsarbeid godtas.</b> Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.</div><div class="t"></div></div><div class="sv"><div>Varsel før oppstart<br>punkt 34.4</div><div><b>Ikke gitt før arbeidet ble igangsatt.</b></div><div class="t"></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Pumpingen startet 26. september. Byggherren fikk først varsel 1. oktober. Byggherren har derfor ikke kunnet be om tilbud eller følge arbeidet, og tar forbehold om å bestride kostnadene som påløp før varselet.</div></div></div></div></div>
+<div class="rad"><div class="kol"><h2>Totalentreprenørens krav</h2><div class="ark"><div class="bl"><div class="tit" data-del="varsler"><span class="nummer" data-spor="BL-17">2</span> Varsler</div><div class="felt"><span class="et">Varsel før oppstart av regningsarbeid (punkt 34.4)</span>P2: gitt i dette brevet</div></div><div class="bl"><div class="tit" data-del="poster"><span class="nummer" data-spor="BL-17">3</span> Kravpostene</div><div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div><div class="post"><div>P2</div><div>Utpumping og sikring av byggegrop</div><div>Regningsarbeid<br><span class="gr">punkt 34.4</span></div><div class="t gr">Etter regning</div></div><div class="under"><div></div><div><span class="et">Kostnadsoverslag</span>90 000 kr</div></div></div></div></div><div class="kol"><h2>Byggherrens svar</h2><div class="ark"><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P2</div><div>Utpumping og sikring av byggegrop</div><div>Regningsarbeid</div><div class="t gr">Etter regning</div></div><div class="sv"><div>Oppgjør</div><div><b>Regningsarbeid godtas.</b> Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.</div><div class="t"></div></div><div class="sv"><div>Varsel før oppstart<br>punkt 34.4</div><div><b>Ikke gitt før arbeidet ble igangsatt.</b></div><div class="t"></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Pumpingen startet 26. september. Byggherren fikk først varsel 1. oktober. Byggherren har derfor ikke kunnet be om tilbud eller følge arbeidet, og tar forbehold om å bestride kostnadene som påløp før varselet.</div></div></div></div></div>
 <h3 class="sc" style="font-size:15px">B Kravet om påløpt beløp: oppgavene etter punkt 30.3.1</h3><p class="scp">Forutsetter at totalentreprenøren kan kreve det påløpte beløpet i løsningen (#1434). Følgen står i kontrakten, så her har blanketten følgesetning, beløpet etter begrensningen og en «Hvis …»-rad, som ved punkt 34.1.3.</p>
-<div class="rad"><div class="kol"><h2>Totalentreprenørens krav</h2><div class="ark"><div class="bl"><div class="tit">3 Kravpostene</div><div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div><div class="post"><div>P2</div><div>Utpumping og sikring av byggegrop<br><span class="gr">Påløpt for utført arbeid 26. september–9. oktober</span></div><div>Regningsarbeid<br><span class="gr">punkt 34.4</span></div><div class="t">112 000 kr</div></div><div class="under"><div></div><div><span class="et">Oppgaver over påløpte kostnader (punkt 30.3.1)</span>Samleoppgave i vedlegg 1</div></div><div class="under fri"><div></div><div><span class="et">Totalentreprenørens begrunnelse</span>Timer, pumpeleie og påslag etter kontraktens satser.</div></div></div></div></div><div class="kol"><h2>Byggherrens svar</h2><div class="ark"><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P2</div><div>Utpumping og sikring av byggegrop<br><span class="gr" style="font-weight:400">Påløpt for utført arbeid 26. september–9. oktober</span></div><div>Regningsarbeid</div><div class="t">112 000 kr</div></div><div class="sv"><div>Oppgaver over påløpte kostnader<br>punkt 30.3.1</div><div><b>Ikke levert hver uke.</b> Byggherren gjør gjeldende at totalentreprenøren derfor bare har krav på dekning av de utgifter byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste (tredje ledd). Byggherren godkjenner etter dette:</div><div class="t"><b>70 000 kr</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Byggherren fikk én samleoppgave 12. oktober og ingen ukentlige oppgaver. Pumpeleien kunne byggherren se selv. Timene er ikke mulig å kontrollere i ettertid.</div><div class="sv hvis" data-spor="BL-3"><div>Hvis oppgavene ble levert i tide</div><div><b>95 000 av 112 000 kr</b></div><div class="t"><b>95 000 kr</b></div></div><div class="felt fri hvis"><span class="et">Byggherrens begrunnelse</span>17 timer gjelder ordinær lensing som inngår i kontrakten.</div></div></div></div></div>
+<div class="rad"><div class="kol"><h2>Totalentreprenørens krav</h2><div class="ark"><div class="bl"><div class="tit" data-del="poster"><span class="nummer" data-spor="BL-17">3</span> Kravpostene</div><div class="post hode"><div>Nr.</div><div>Kravpost</div><div>Oppgjør</div><div class="t">Krevd</div></div><div class="post"><div>P2</div><div>Utpumping og sikring av byggegrop<br><span class="gr">Påløpt for utført arbeid 26. september–9. oktober</span></div><div>Regningsarbeid<br><span class="gr">punkt 34.4</span></div><div class="t">112 000 kr</div></div><div class="under"><div></div><div><span class="et">Oppgaver over påløpte kostnader (punkt 30.3.1)</span>Samleoppgave i vedlegg 1</div></div><div class="under fri"><div></div><div><span class="et">Totalentreprenørens begrunnelse</span>Timer, pumpeleie og påslag etter kontraktens satser.</div></div></div></div></div><div class="kol"><h2>Byggherrens svar</h2><div class="ark"><div class="svarpost" data-spor="BL-1"><div class="ph"><div>P2</div><div>Utpumping og sikring av byggegrop<br><span class="gr" style="font-weight:400">Påløpt for utført arbeid 26. september–9. oktober</span></div><div>Regningsarbeid</div><div class="t">112 000 kr</div></div><div class="sv"><div>Oppgaver over påløpte kostnader<br>punkt 30.3.1</div><div><b>Ikke levert hver uke.</b> Byggherren gjør gjeldende at totalentreprenøren derfor bare har krav på dekning av de utgifter byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste (tredje ledd). Byggherren godkjenner etter dette:</div><div class="t"><b>70 000 kr</b></div></div><div class="felt fri"><span class="et">Byggherrens begrunnelse</span>Byggherren fikk én samleoppgave 12. oktober og ingen ukentlige oppgaver. Pumpeleien kunne byggherren se selv. Timene er ikke mulig å kontrollere i ettertid.</div><div class="sv hvis" data-spor="BL-3"><div>Hvis oppgavene ble levert i tide</div><div><b>95 000 av 112 000 kr</b></div><div class="t"><b>95 000 kr</b></div></div><div class="felt fri hvis"><span class="et">Byggherrens begrunnelse</span>17 timer gjelder ordinær lensing som inngår i kontrakten.</div></div></div></div></div>
 </section>
 </main>
+<script>
+// Nummerer innenfor hvert brev. Utsnittene i eksempel 6 beholder originalnumrene.
+const brev = document.querySelectorAll('.ark:has(.hodefelt)');
+for (const ark of brev) {
+  const nummer = new Map();
+  ark.querySelectorAll('[data-del]').forEach((tittel, i) => {
+    tittel.querySelector('.nummer').textContent = i + 1;
+    nummer.set(tittel.dataset.del, i + 1);
+  });
+  for (const ref of ark.querySelectorAll('[data-vis]')) {
+    ref.textContent = nummer.get(ref.dataset.vis);
+  }
+}
+
+// Mål hele ruter i utskriftsbredde. Behold fotnoter ved tabellen,
+// en løs overskrift ved første post og underskriften ved siste rute.
+function grupper(ark) {
+  const resultat = [];
+  for (const rute of ark.children) {
+    const forrige = rute.previousElementSibling;
+    if (rute.matches('.note,.avslutning') || forrige?.matches('.bl:has(>.tit:only-child)')) {
+      resultat.at(-1).push(rute);
+    } else {
+      resultat.push([rute]);
+    }
+  }
+  return resultat;
+}
+
+window.addEventListener('beforeprint', () => {
+  for (const ark of brev) {
+    if (ark.nextElementSibling?.matches('.utskrift')) continue;
+    const sider = document.createElement('div');
+    sider.className = 'utskrift';
+    ark.after(sider);
+    function nySide() {
+      const side = document.createElement('div');
+      side.className = 'ark papir';
+      const fot = ark.querySelector('footer').cloneNode(true);
+      fot.append(document.createElement('span'));
+      side.append(fot);
+      sider.append(side);
+      return side;
+    }
+    let side = nySide();
+    for (const gruppe of grupper(ark)) {
+      const kopier = gruppe.map(rute => rute.cloneNode(true));
+      side.lastElementChild.before(...kopier);
+      if (side.scrollHeight > side.clientHeight && side.firstElementChild !== kopier[0]) {
+        side = nySide();
+        side.lastElementChild.before(...kopier);
+      }
+    }
+    const antall = sider.childElementCount;
+    sider.querySelectorAll('.papir > footer > :last-child').forEach((felt, i) => {
+      felt.textContent = `Side ${i + 1} av ${antall}`;
+    });
+  }
+});
+window.addEventListener('afterprint', () => {
+  document.querySelectorAll('.utskrift').forEach(sider => sider.remove());
+});
+</script>
 </body></html>
