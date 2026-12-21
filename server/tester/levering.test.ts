@@ -1199,7 +1199,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
 
   /** Påberopelsen sendt utenfor løsningen og lagt til med datoen, så saken ikke får kode (LV-U88). */
   async function registrerPaaberopelse(sakId: string, vedlegg: string[]) {
-    const { utdypning: _, ...krav } = PAABEROPELSE;
+    const krav = Object.fromEntries(
+      Object.entries(PAABEROPELSE).filter(([felt]) => felt !== 'utdypning')
+    );
     const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
       bruker: o.te,
       prosjektId: o.prosjekt.id,
