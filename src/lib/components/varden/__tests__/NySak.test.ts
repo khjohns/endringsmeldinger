@@ -172,7 +172,9 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fireEvent.input(felt, { target: { value: '2199-01-01' } });
     await seBrevet();
     await waitFor(() => expect(felt).toHaveAttribute('aria-invalid', 'true'));
-    expect(felt).toHaveAccessibleDescription(/^Datoen 1\. januar 2199 er etter dagens dato, /);
+    expect(felt).toHaveAccessibleDescription(
+      /^Datoen 1\..januar.2199 er etter datoen brevet sendes\. Skriv en tidligere dato\.$/
+    );
     expect(screen.queryByText(/etter brevets dato/)).toBeNull();
     expect(send).not.toHaveBeenCalled();
 
@@ -180,6 +182,22 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(felt).not.toHaveAttribute('aria-invalid');
     await seBrevet();
     expect(await screen.findByRole('region', { name: 'Sending' })).toBeTruthy();
+  });
+
+  it('BF-46 U-5: går nettleserens klokke foran klokka i basen, avvises nettleserens dato i dag, og meldingen sier ikke at den er etter dagens dato', async () => {
+    aapne(undefined, {
+      hentMerking: async () => ({
+        ...DEMOMERKING,
+        klokka: { iBasen: '2026-09-14T10:00:00Z', iNettleserenVedLastingen: Date.now() },
+      }),
+    });
+    await fyllIrregulaerEndring();
+    await seBrevet();
+    const felt = screen.getByLabelText('Når mottok totalentreprenøren pålegget?');
+    await waitFor(() => expect(felt).toHaveAttribute('aria-invalid', 'true'));
+    expect(felt).toHaveAccessibleDescription(
+      /^Datoen 15\..september.2026 er etter datoen brevet sendes/
+    );
   });
 
   it('F-4: feilmeldingen for datoen navngir samme hendelse som ledeteksten, også i en endring som ikke er et pålegg (F-5, #2572)', async () => {

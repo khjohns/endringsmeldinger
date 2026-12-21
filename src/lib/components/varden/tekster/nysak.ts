@@ -1,5 +1,5 @@
-import { etterIdag, GRENSEN_FOR_VEDLEGG } from './felles';
-import { haerdet } from './format';
+import { GRENSEN_FOR_VEDLEGG } from './felles';
+import { dato, haerdet } from './format';
 
 /** Skjemaet for ny sak (BF-05, skissen versjon 3 med funnene F-1–F-8). */
 export const NYSAK = haerdet({
@@ -66,7 +66,9 @@ export const NYSAK = haerdet({
     paalegg
       ? 'Oppgi når totalentreprenøren mottok pålegget.'
       : 'Oppgi når totalentreprenøren ble klar over forholdet.',
-  etterIdag,
+  /** Uten datoen brevet får: klokka i basen avgjør den, og den kan avvike fra nettleserens (BF-46 U-5). */
+  etterBrevet: (d: string) =>
+    `Datoen ${dato(d)} er etter datoen brevet sendes. Skriv en tidligere dato.`,
   oppgiEndringsordren: 'Oppgi endringsordren.',
   virkning: 'Saken opprettes og forholdet står fast når brevet sendes.',
   sendTekst: 'Send til byggherren',
