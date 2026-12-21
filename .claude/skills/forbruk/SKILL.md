@@ -84,7 +84,7 @@ subagent gjøre analysen, med denne bestillingen:
   `python3 -c "print('x' * 15000)"`. Kommer svaret inline og ikke som fil med
   forhåndsvisning, virker ikke innstillingen fra prosjektoppsettet. Det er et funn.
 - Se om grensene i arbeidsøkt-skillen og «Følg øktene» og «Orkestratorens tid og kontekst» i orkestreringsskillen holder, som tegn som skal ses
-  nærmere på: en arbeidsøkt eller orkestrator som endte over om lag 800 000 tokens,
+  nærmere på: en arbeidsøkt eller orkestrator som endte over om lag 450 000 tokens,
   en som passerte om lag 400 000 og fortsatte med mye avsluttet arbeid i konteksten, eller
   en økt som ble vekket etter over en time uten kall; og, i de øktene som ble sett nærmere på,
   subagenter som vokste langt over grunnkonteksten eller brukte mange kall, fordi

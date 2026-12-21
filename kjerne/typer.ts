@@ -623,7 +623,10 @@ export interface Avsnitt {
   utdypning?: string;
   /** Nøkkelen til posten for hver rad i oversiktstabellen (OV-U73, svaret 16.11 i #1997). */
   poster?: string[];
-  /** Inndelingen av den låste teksten (MM-U57). */
+  /**
+   * Inndelingen av den låste teksten (MM-U57). I en blankett står også partens egen tekst her, i
+   * rutene med arten `utdypning`, og `laast` er alle de andre ordene i leserekkefølgen.
+   */
   oppbygning?: Avsnittsoppbygning;
   /** Ledeteksten over partens begrunnelse, frosset med punktet i format 3 (LV-U100). */
   ledetekst?: string;
@@ -636,7 +639,102 @@ export type Avsnittsdel =
 
 export type Avsnittsoppbygning =
   | { art: 'avsnitt'; deler?: Avsnittsdel[] }
-  | { art: 'tabell'; rader: string[][] };
+  | { art: 'tabell'; rader: string[][] }
+  | Blankett;
+
+/**
+ * En del av et brev i blankettform (#3160, BL-1–BL-27 i `docs/design/prototyper/brevblankett.md`),
+ * frosset i format 5. `del` er delnummeret, som også står først i overskriften. Sammendraget og en
+ * del som fortsetter under overskriften foran, har ikke noe nummer. Rutene står i leserekkefølgen
+ * (`deleneIBlanketten` i `format/blanketten.ts`).
+ */
+export interface Blankett {
+  art: 'blankett';
+  del?: number;
+  ruter: Blankettrute[];
+}
+
+/**
+ * Brevet et ledd viser til, i samme sak (BL-20, #3168): dokumentet, og kravet, svaret, utsagnet
+ * eller standpunktet i det når henvisningen gjelder ett av dem.
+ */
+export interface Kilde {
+  dokument: string;
+  element?: string;
+}
+
+/**
+ * Et ledd i en tekst i blanketten. Et tall står med verdien ved siden av teksten, så 0 skilles fra
+ * intet tall. En brevhenvisning har ordene slik de ble skrevet, og kilden. `erklaering` står når
+ * parten uttrykkelig fastholder eller endrer standpunktet i kilden, og ikke når brevet bare
+ * opplyser om det (BL-19). `standpunkt` er leddene som er partens standpunkt (BL-2).
+ */
+export type Blankettledd = { standpunkt?: true } & (
+  | { art: 'tekst'; tekst: string }
+  | { art: 'beloep'; beloep: number; tekst: string }
+  | { art: 'dager'; dager: number; tekst: string }
+  | { art: 'brevhenvisning'; tekst: string; kilde: Kilde; erklaering?: 'fastholder' | 'endrer' }
+  | { art: 'delhenvisning'; del: number }
+);
+
+/** Partens egen tekst i blanketten, med nøkkelen begrunnelsen har i kommandoen (`utdypninger`). */
+export interface Blankettutdypning {
+  noekkel: string;
+  /** Navnet på fristen teksten gjelder, når den står under en tabell med frister (BL-5). */
+  navn?: string;
+  tekst: string;
+}
+
+/** Rutene som kan stå under en kravpost eller en frist. */
+export type Blankettradrute =
+  | {
+      art: 'felt';
+      ledetekst?: string;
+      /** Linjen under ledeteksten, som bestemmelsen. */
+      tillegg?: string;
+      tekst: Blankettledd[];
+      verdi?: Blankettledd[];
+    }
+  /** Tallet i en svarrad, med vilkåret det gjelder under (BL-3, BL-22). */
+  | { art: 'tallrad'; ledetekst: string; vilkaar?: string; verdi: Blankettledd[] }
+  | { art: 'utdypning'; ledetekst: string; tekster: Blankettutdypning[] };
+
+export type Blankettrute =
+  | Blankettradrute
+  /** Forutsetningen for alt som står i `deler` (BL-4, BL-10, BL-11). */
+  | { art: 'forutsetning'; tekst: Blankettledd[]; deler: number[] }
+  /** Én kravpost eller én frist med rutene sine (BL-1). */
+  | { art: 'post'; gjelder: 'kravpost' | 'frist'; rad: Blankettrad }
+  | {
+      art: 'tabell';
+      gjelder: 'kravpost' | 'frist' | 'del';
+      kolonner: Blankettkolonne[];
+      rader: Blankettrad[];
+      sum?: Blankettcelle[];
+      fotnoter?: { merke: string; tekst: Blankettledd[] }[];
+    };
+
+/** `vilkaar` sier hvor vilkåret for tallene i kolonnen står. Uten det har kolonnen ikke noe eget vilkår. */
+export interface Blankettkolonne {
+  overskrift: string;
+  merke?: string;
+  vilkaar?: 'overskriften' | 'fotnoten';
+}
+
+/** `noekkel` er kravpostens betegnelse, fristens `id` eller punktet delen har i brevet. */
+export interface Blankettrad {
+  noekkel: string;
+  celler: Blankettcelle[];
+  ruter?: Blankettradrute[];
+}
+
+/** En celle uten ledd har ikke noe tall. */
+export interface Blankettcelle {
+  ledetekst?: string;
+  tekst: Blankettledd[];
+  merke?: string;
+  tillegg?: string;
+}
 
 /** Saken og forholdet den frosne brevtittelen nevner (MM-U57). */
 export interface Tittelopplysninger {
@@ -688,6 +786,36 @@ export interface Rammetekst {
   kopi: Referansefelt | null;
 }
 
+/**
+ * Ordene rundt brevteksten i et brev i blankettform (BL-14–BL-16), i stedet for `Rammetekst`.
+ * `viser_til` er «Svarer på» og «Gjelder», med kildene.
+ */
+export interface Blankettramme {
+  prosjekt: string | null;
+  kontrakt: string | null;
+  /** Linjen ved tittelen, som «Beløp eks. mva.». */
+  merknad: string | null;
+  sak: Referansefelt;
+  brev: Referansefelt;
+  dato: Referansefelt;
+  fra: Referansefelt;
+  til: Referansefelt;
+  viser_til: { etikett: string; linjer: Blankettledd[][] }[];
+  underskrift: {
+    overskrift: string;
+    navn: {
+      etikett: string | null;
+      navn: string;
+      stilling: string | null;
+      telefon: string | null;
+    }[];
+    bekreftelse: string | null;
+  };
+  vedlegg: Referansefelt | null;
+  kopi: Referansefelt | null;
+  bunntekst: string[];
+}
+
 /** En adresse i Enhetsregisterets form. Et felt som mangler, er `null` (LV-U103). */
 export interface Adresse {
   adresse: string | null;
@@ -735,6 +863,8 @@ export interface Dokument {
   brevhode: Brevhode | null;
   /** Ordene rundt brevteksten, frosset med brevet i format 3 (LV-U100). `null` ellers. */
   rammetekst: Rammetekst | null;
+  /** Ordene rundt brevteksten i et brev i blankettform, frosset i format 5 (#3160). */
+  blankettramme?: Blankettramme;
   /** Brevets frosne betegnelse i tråden (MM-U57). */
   traadtittel?: string;
   /**
