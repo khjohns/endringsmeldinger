@@ -25,7 +25,6 @@ import {
   type Oppsett,
 } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
-import { skriptsummer } from '../../scripts/skriptsummer.ts';
 import { sikkerhetshoder } from '../inngang.ts';
 
 const ROT = new URL('../../', import.meta.url);
@@ -56,7 +55,8 @@ function ledigPort(): Promise<number> {
 }
 
 /** Siden og en statisk fil, i mappa bildet serverer SPA-en fra. */
-const SIDEN = '<!doctype html><body class="contents"><script>\n  let a = "ø";\n</script></body>';
+const SIDEN = '<!doctype html><title>Siden</title>';
+const SKRIPTSUMMER = ["'sha256-a+b/c='", "'sha256-d='"];
 
 async function startRuter(
   tsServeren: string,
@@ -92,7 +92,7 @@ async function startRuter(
       '-e',
       `KOE_TS_SERVEREN=${tsServeren}`,
       '-e',
-      `KOE_SKRIPTSUMMER=${skriptsummer(SIDEN).join(' ')}`,
+      `KOE_SKRIPTSUMMER=${SKRIPTSUMMER.join(' ')}`,
       ...MILJOE.flatMap((m) => ['-e', m]),
       ...Object.entries(tillegg).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
       BILDE,
@@ -219,7 +219,7 @@ describe.skipIf(!DOCKER)('ruteren foran TS-serveren (#376)', () => {
       const direktiver = Object.fromEntries(
         csp!.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)])
       );
-      expect(direktiver['script-src']).toEqual(["'self'", ...skriptsummer(SIDEN)]);
+      expect(direktiver['script-src']).toEqual(["'self'", ...SKRIPTSUMMER]);
       expect(direktiver['frame-ancestors']).toEqual(["'none'"]);
       expect(direktiver['style-src']).not.toContain("'unsafe-inline'");
     }
