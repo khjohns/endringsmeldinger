@@ -4185,7 +4185,7 @@
     {
       "id": "KA-53",
       "tilfelle": "Byggherren har registrert et brev i feil sak, mens grunnlagskravet venter på svar. Byggherren registrerer en retting som sier at brevet ikke hører til saken.",
-      "forventet": "Før rettingen vises brevet ved kravet ([OV-U20](../plans/vedtak.md#ov-u20)), og saken har merknaden «Saken har brev sendt utenfor appen. Appen vurderer ikke innholdet.» ([OV-U19](../plans/vedtak.md#ov-u19)). Etter rettingen vises brevet ikke ved kravet, merknaden er borte, og registreringen står i historikken som rettet ([OV-U18](../plans/vedtak.md#ov-u18)).",
+      "forventet": "Før rettingen vises brevet ved kravet ([OV-U20](../plans/vedtak.md#ov-u20)), og saken har merknaden «Saken har dokumentasjon som er registrert, men ikke sendt herfra.» ([OV-U19](../plans/vedtak.md#ov-u19) og [OV-U86](../plans/vedtak.md#ov-u86)). Etter rettingen vises brevet ikke ved kravet, merknaden er borte, og registreringen står i historikken som rettet ([OV-U18](../plans/vedtak.md#ov-u18)).",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Appen vurderer ikke innholdet i brevet (OV-U4).",
       "rettidighet": "—",
