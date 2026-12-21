@@ -109,7 +109,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'Blankettbygger',
     'brevtekst',
-    'avsnittene begrunnelse begrunnelser brevet brevetMed del delen deler delhenvisninger forholdet forutsetning forutsetningMedOrdene forutsetninger gjelderBareDersom hele heleBegrunnelsen innsigelsen kontrollerBegrunnelsene ledd ledeteksten leggTil perPunkt regler rettidigheten rute ruteMedDeler t ta tekst',
+    'avsnittene begrunnelse begrunnelser brevet brevetMed del delen deler delhenvisninger forholdet forutsetning forutsetningMedOrdene forutsetninger gjelderBareDersom hele heleBegrunnelsen innsigelsen innsigelsenI kontrollerBegrunnelsene ledd ledeteksten leggTil perPunkt regler rettidigheten rute ruteMedDeler t ta tekst',
   ],
   ['Delnavn', 'brevtekst', 'gjelder punkt'],
   ['frosset/blankettdeler.ts', 'brevtekst', 'Blankettbygger felt ledd standpunktsledd'],
@@ -155,7 +155,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'frosset/brevdeler.ts',
     'brevtekst',
-    'KanIkkeUttrykkes norskDato svaretPaaForholdet',
+    'forholdetErUbesvart KanIkkeUttrykkes norskDato svaretPaaForholdet',
     ['frosset/blankett.ts'],
   ],
   ['frosset/brevtittel.ts', 'brevtekst', 'iBrevetsRekkefoelge', ['frosset/blankett.ts']],
@@ -276,6 +276,10 @@ export const BLANKETTENE: Lesbar[] = [
   ['Blankettradrute', 'brevtekst', 'ledetekst tekster', ['frosset/blankettdeler.ts']],
   ['Blankettutdypning', 'brevtekst', 'tekst', ['frosset/blankettdeler.ts']],
   ['Fastholdelse', 'brevtekst', 'varsel', ['frosset/brevtekst.ts']],
+  // BL-20: innsigelsen et svar er lest med, har brevet den sto i som kilde.
+  ['Saken', 'relasjon', 'innsigelseneFoer', ['spor/forhold/tekst.ts']],
+  ['InnsigelseFoer', 'relasjon', 'dokument', ['spor/forhold/tekst.ts']],
+  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet', ['spor/forhold/tekst.ts']],
   ['Fastholdelse.varsel', 'brevtekst', 'id', ['frosset/brevtekst.ts']],
   ['format/blanketten.ts', 'brevtekst', 'hjemmelenI medMellomrom', ['frosset/tekst.ts']],
   // Ordene i oppramsingen og bestemmelsen, som ordlyden og teksten i alle sporene kan bruke.
