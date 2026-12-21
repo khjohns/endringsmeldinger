@@ -1,8 +1,12 @@
 # Brevblanketten – reglene for formen
 
 Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 4. Åpne den lokalt fra
-grenen. «Vis sporbarhet» viser reglene under på elementene.
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 5. Åpne den lokalt fra
+grenen slik at nettleseren finner skriftfilene i `src/lib/skrift`.
+«Vis sporbarhet» viser reglene på elementene. «Vis stillinger» legger til
+eksempelstillinger under navnene. Utgangspunktet er bare navn.
+Ved A4-utskrift begynner hvert brev på en ny side. Sidetallene gjelder hele
+eksempelsamlingen. Tilstand 6 viser bare utsnitt.
 
 Formen er valgt av oppdragsgiver i utforskingen 20.12 og er fasit for utformingen.
 **Ingenting er bygget.** Ordlyden i prototypen er prototypetekst. Vedtakene formen bygger
@@ -31,11 +35,14 @@ på, står under «Vedtakene».
 | BL-6 | **Ingen beløp der følgen er at kravet er tapt.** Et beløp eller et antall dager står bare der avsenderen selv har oppgitt det (LV-U108). |
 | BL-7 | **Følgen av en innsigelse står som en setning i feltet**, som avsenderens standpunkt. Tallet den gir, står til høyre på samme rad. Har raden ikke noe tall, går teksten helt ut. |
 | BL-8 | **Partens egne ord står i egne felt med ledetekst**, skilt fra det løsningen setter inn. Forbehold er en egen seksjon sist. |
-| BL-9 | **Blanketten har en nøytral profil**: svart, hvitt og grått, uten logo. Den bruker ikke Terminos profil. Kravet og svaret ser like ut fra begge parter. |
+| BL-9 | **Begge parter bruker IBM Plex Sans** i svart, hvitt og grått uten logo. Dokumentene bruker samme oppsett for krav og svar. Avsenderen fremgår av «Fra» og underskriften. |
 | BL-10 | **Forbeholdet om ubesvart forhold står i en egen rute først** i svaret, før standpunktene og tallene ([GR-U45](../../plans/vedtak.md#gr-u45)). Det sier at standpunktene gjelder under forutsetning av at forholdet gir grunnlag for kravet, og sier ikke at byggherren ikke har svart ([GR-U43](../../plans/vedtak.md#gr-u43)). |
 | BL-11 | **Et samlet brev har ruten «Svaret i korte trekk» øverst** og så én seksjon per spor. Avslaget på forholdet er den felles forutsetningen for vederlaget og fristen. |
 | BL-12 | **Ordlyden ligger tett på kontraktsteksten.** Ledetekstene og følgesetningene bruker ordene i NS 8407, og sier ikke mer enn bestemmelsen. |
 | BL-13 | **Blanketten sier bare følgen når kontrakten fastsetter den.** Varselet etter punkt 34.4 står uten følgesetning, «Hvis …»-rad og beløp, og byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende ([LV-U109](../../plans/vedtak.md#lv-u109)). Oppgavene etter punkt 30.3.1 har følgen i tredje ledd, beløpet etter begrensningen og en «Hvis …»-rad ([OV-U141](../../plans/vedtak.md#ov-u141)). |
+| BL-14 | **Prosjektnavn og kontrakt står over tittelen.** «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser hvilke brev svaret gjelder, med dokumentkode og dato. |
+| BL-15 | **Underskriften viser hvem som står bak brevet.** Byggherrens svar viser «Utarbeidet av» og «Godkjent av» under organisasjonsnavnet. Godkjenneren står som avsender. «Dokumentet er elektronisk godkjent» vises bare ved slik godkjenning. Totalentreprenøren kan ha én eller flere underskrivere. Stilling vises bare når den er oppgitt. |
+| BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
 
 ## Ordene som er lagt på kontraktsteksten
 
@@ -76,17 +83,26 @@ ordrett i #3158.
   [vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md), «Ordlyden i visningen og
   brevene», og erstatter oppstillingen i brevform C (#2731) for brevtypene i omfanget.
 
+## Hode og underskrift i versjon 5
+
+Prototypen viser forslaget i #3156. [LV-U88](../../plans/vedtak.md#samlevedtak-brevhodet)
+ligger til grunn for opplysningene i hodet. På blanketten brukes «Brev» og «Svarer på»
+i stedet for «Vår ref.» og «Deres ref.». Arkivsaken står i bunnteksten.
+Felles skrift og fravær av logo gjelder blankettene. Ordinære brev beholder sin profil.
+Avvikene fra [LV-U26](../../plans/vedtak.md#lv-u26), LV-U88 og
+[LV-U102](../../plans/vedtak.md#lv-u102) må følges opp i vedtaksregisteret før bygging.
+
+Byggherrens to navn følger [GFK-U34](../../plans/vedtak.md#samlevedtak-godkjenningskjeden-2).
+Brukeren kan selv oppgi stillingen. Manglende stilling hindrer ikke sending
+([LV-U65](../../plans/vedtak.md#lv-u65)). Navn og eventuell stilling lagres med
+brevet ved sending. Prototypen viser resultatet med oppdiktede data.
+
 ## Uavklart
 
-- **Profilen.** BL-9 har et nøytralt hode uten logo og avviker fra Oslo-brevmalen
-  ([LV-U23](../../plans/vedtak.md#lv-u23), [LV-U27](../../plans/vedtak.md#lv-u27) og
-  [LV-U28](../../plans/vedtak.md#lv-u28)). Oppdragsgiver holdt spørsmålet utenfor
-  vedtaksrunden 20.12.
 - **Kravet om påløpt beløp.** Raden i `#regningsarbeid` B gjelder først når #1434 er avgjort.
 - **Punkt 34.1.3 tredje ledd.** Blanketten sier ikke hvilke utgifter som er «påløpt».
   Byggherren begrunner grensen selv.
 - **Sidebrudd i PDF-en.** En innsigelse, følgen og begrunnelsen må holdes sammen.
-- **Smal skjerm.** Prototypen er tegnet for A4-bredde og er ikke prøvd på 390 px.
 
 ## Ikke tegnet
 
