@@ -30,7 +30,12 @@ import {
   tryggRetursti,
   type Innloggingsleverandoer,
 } from '../innlogging.ts';
-import { FORSOEK_VED_UAVKLART, synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
+import {
+  FORSOEK_VED_UAVKLART,
+  synkroniserMedlemskap,
+  synkroniserProsjekt,
+  type Medlem,
+} from '../medlemskap.ts';
 import { opprettInnloggingsforsoek, opprettSesjon } from '../sesjon.ts';
 import { basensKlokkeEtter, nyeHentemerker, settInn } from './sqlserver_migrert.ts';
 import { lagOppsett, rydd, startServer, type KjorendeServer, type Oppsett } from './testbase.ts';
@@ -184,6 +189,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
   let utenOppsett: KjorendeServer;
   let catenda: CatendaBruker | Error;
   let catendaProsjekter: Set<string> | Error;
+  /** Kjøres mens innloggingen henter prosjektene. */
+  let underHentingen: (() => Promise<void>) | undefined;
   let medlemslister: Record<string, Medlem[] | Error | (() => Promise<Medlem[]>)>;
   const oauth: Innloggingsleverandoer = {
     autorisasjonsadresse: (state) => `https://catenda.test/oauth2/authorize?state=${state}`,
@@ -198,6 +205,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
     },
     async prosjekter(token) {
       expect(token).toBe('brukertoken');
+      await underHentingen?.();
       if (catendaProsjekter instanceof Error) throw catendaProsjekter;
       return catendaProsjekter;
     },
@@ -212,7 +220,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
 
   beforeAll(async () => {
     o = await lagOppsett();
-    server = await startServer(o, { innlogging: { frontend: FRONTEND, oauth } });
+    // Fila logger inn flere ganger i minuttet enn grensen tillater; grensen har egne tester.
+    server = await startServer(o, {
+      innlogging: { frontend: FRONTEND, oauth, grense: { tillat: () => true } },
+    });
     utenOppsett = await startServer(o);
   }, 240_000);
   afterAll(async () => {
@@ -223,6 +234,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
   beforeEach(() => {
     catenda = { subjekt: 'a'.repeat(32), epost: 'kari@test.example', navn: 'Kari' };
     catendaProsjekter = new Set();
+    underHentingen = undefined;
     medlemslister = {};
   });
 
@@ -565,6 +577,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       const p = await koblet();
       const bruker = catenda as CatendaBruker;
       catendaProsjekter = new Set();
+      const foer = await nyeHentemerker(eier());
       expect((await loggInn()).kapsler.has(SESJON)).toBe(true);
       // Tidspunktet innloggingen førte fraværet med, ikke basens klokke etter svaret:
       // det holder også om fraværet føres etter svaret (#739).
@@ -573,7 +586,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
         prosjekt: p.id,
         catendaProsjekt: p.catenda,
         hentet: new Date(innlogget.getTime() - 5_000),
-        merker: await nyeHentemerker(eier()),
+        merker: foer,
         medlemmer: [som(bruker)],
       });
       expect(await aktive(p.id)).toEqual([]);
@@ -596,6 +609,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       await loggInn();
       expect(await aktive(p.id)).toEqual([bruker.subjekt]);
       catendaProsjekter = new Set();
+      expect((await loggInn()).kapsler.has(SESJON)).toBe(true);
+      expect(await aktive(p.id)).toEqual([]);
+    });
+
+    // Kilde: arbeidsvalget 21.12 i #3124 (DL-U17 punkt 7).
+    it('en medlemsliste med brukeren, hentet og skrevet mens innloggingen henter prosjektene, holder ikke medlemskapet aktivt (#3124)', async () => {
+      const p = await koblet();
+      const bruker = catenda as CatendaBruker;
+      catendaProsjekter = new Set([p.catendaId]);
+      medlemslister = { [p.catendaId]: [som(bruker)] };
+      await loggInn();
+      expect(await aktive(p.id)).toEqual([bruker.subjekt]);
+      catendaProsjekter = new Set();
+      underHentingen = async () => {
+        const { skrevet } = await synkroniserProsjekt(eier(), p.id, async () => [som(bruker)]);
+        expect(skrevet).toBe(true);
+      };
       expect((await loggInn()).kapsler.has(SESJON)).toBe(true);
       expect(await aktive(p.id)).toEqual([]);
     });

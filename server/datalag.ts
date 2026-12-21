@@ -158,15 +158,36 @@ export interface Utlaan {
   release(forbindelse: Forbindelse): void;
 }
 
+/** Forbindelsen mangler kryptering eller kontroll av sertifikatet (#1807). Meldingen har ikke strengen. */
+export class UkryptertForbindelse extends Error {
+  readonly innstillinger: string[];
+  constructor(innstillinger: string[]) {
+    super(
+      `Forbindelsen til SQL Server må ha Encrypt=true og TrustServerCertificate=false utenfor APP_ENV=development (feil: ${innstillinger.join(', ')}).`
+    );
+    this.innstillinger = innstillinger;
+  }
+}
+
+function krevKryptert(options: NonNullable<sql.config['options']>): void {
+  const feil = [
+    ...(options.encrypt ? [] : ['Encrypt']),
+    ...(options.trustServerCertificate ? ['TrustServerCertificate'] : []),
+  ];
+  if (feil.length) throw new UkryptertForbindelse(feil);
+}
+
 /**
  * En pool der hver forbindelse har `xact_abort` på. `tedious` setter det ved
  * innloggingen og etter hver nullstilling. `maks` går foran `konfig.pool.max`,
  * og standarden er 10. Grensene kontrolleres før tilkoblingen: `min` er et heltall
  * fra 0, `max` et heltall fra 1, og `min` er ikke over `max`.
+ * Utenfor `APP_ENV=development` kaster den `UkryptertForbindelse` før tilkoblingen når
+ * forbindelsen er ukryptert eller godtar et hvilket som helst sertifikat.
  */
 export async function opprettPool(
   konfig: sql.config,
-  { maks }: { maks?: number } = {}
+  { maks, miljoe = process.env }: { maks?: number; miljoe?: NodeJS.ProcessEnv } = {}
 ): Promise<Pool> {
   const max = maks ?? konfig.pool?.max ?? 10;
   const min = konfig.pool?.min ?? 0;
@@ -175,9 +196,11 @@ export async function opprettPool(
   if (!Number.isInteger(min) || min < 0)
     throw new RangeError(`Poolen har min ${min}, som ikke er et heltall fra 0.`);
   if (min > max) throw new RangeError(`Poolen har min ${min}, som er over maks ${max}.`);
+  const options = { encrypt: true, ...konfig.options, abortTransactionOnError: true };
+  if (miljoe.APP_ENV !== 'development') krevKryptert(options);
   return new sql.ConnectionPool({
     ...konfig,
-    options: { encrypt: true, ...konfig.options, abortTransactionOnError: true },
+    options,
     pool: { ...konfig.pool, min, max },
   }).connect();
 }

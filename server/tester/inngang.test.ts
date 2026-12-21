@@ -6,7 +6,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fast, svarhoder } from '../inngang.ts';
+import { fast, sikkerhetshoder, svarhoder } from '../inngang.ts';
 import { loggFeil, medLoggkontekst } from '../logg.ts';
 
 describe('hodene ruteren skriver (#854 punkt 2)', () => {
@@ -17,6 +17,7 @@ describe('hodene ruteren skriver (#854 punkt 2)', () => {
         'Referrer-Policy': 'no-referrer',
       })
     ).toEqual({
+      ...sikkerhetshoder(),
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'private',
       'referrer-policy': 'no-referrer',
@@ -28,6 +29,7 @@ describe('hodene ruteren skriver (#854 punkt 2)', () => {
     ['med en fil', Buffer.from('pdf')],
   ])('et svar %s får ikke Content-Type fra ruteren', (_navn, kropp) => {
     expect(svarhoder([302, kropp, { Location: '/x' }], undefined)).toEqual({
+      ...sikkerhetshoder(),
       'cache-control': 'no-store',
       location: '/x',
     });
@@ -36,6 +38,30 @@ describe('hodene ruteren skriver (#854 punkt 2)', () => {
   it('hvert svar får Cache-Control: no-store uten at ruten setter det (#1059)', () => {
     expect(svarhoder([200, { sak: 'data' }], undefined)['cache-control']).toBe('no-store');
     expect(svarhoder([200, Buffer.from('pdf')], {})['cache-control']).toBe('no-store');
+  });
+});
+
+describe('sikkerhetshodene (#1807)', () => {
+  it('hvert svar får CSP, nosniff og Referrer-Policy, også en fil og en omdirigering', () => {
+    for (const svar of [
+      [200, { sak: 'data' }],
+      [200, Buffer.from('pdf'), { 'content-type': 'application/pdf' }],
+      [302, null, { Location: '/x' }],
+    ] as const)
+      expect(svarhoder([...svar], undefined)).toMatchObject({
+        'content-security-policy': expect.stringContaining("frame-ancestors 'none'"),
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'no-referrer',
+      });
+  });
+
+  it.each([
+    ['production', true],
+    ['test', true],
+    [undefined, true],
+    ['development', false],
+  ])('HSTS med APP_ENV=%s: %s', (APP_ENV, med) => {
+    expect('strict-transport-security' in sikkerhetshoder({ APP_ENV })).toBe(med);
   });
 });
 

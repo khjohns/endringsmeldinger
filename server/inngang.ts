@@ -33,8 +33,20 @@ export const fast = (sti: string) => ({
 });
 
 /**
- * Hodene ruteren skriver for svaret: `Cache-Control: no-store` for hvert svar, siden hvert
- * svar er bundet til sesjonen eller kallet (#1059), `Content-Type` for en JSON-kropp, og så
+ * Sikkerhetshodene for hvert svar fra serveren (#1807). Svarene er data og filer, så CSP-en
+ * tillater ingenting. nginx setter sine egne for SPA-en (`nginx.conf`).
+ */
+export const sikkerhetshoder = (miljoe: NodeJS.ProcessEnv = process.env) => ({
+  'content-security-policy':
+    "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  'x-content-type-options': 'nosniff',
+  'referrer-policy': 'no-referrer',
+  ...(miljoe.APP_ENV === 'development' ? {} : { 'strict-transport-security': 'max-age=31536000' }),
+});
+
+/**
+ * Hodene ruteren skriver for svaret: sikkerhetshodene, `Cache-Control: no-store` for hvert
+ * svar, siden hvert svar er bundet til sesjonen eller kallet (#1059), `Content-Type` for en JSON-kropp, og så
  * rutens hoder og svarets, som går foran uansett skrivemåte av navnet.
  */
 export function svarhoder(
@@ -43,6 +55,7 @@ export function svarhoder(
 ): OutgoingHttpHeaders {
   const json = kropp !== null && !Buffer.isBuffer(kropp);
   const samlet: OutgoingHttpHeaders = {
+    ...sikkerhetshoder(),
     'cache-control': 'no-store',
     ...(json ? { 'content-type': 'application/json; charset=utf-8' } : {}),
   };

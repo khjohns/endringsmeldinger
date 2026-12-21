@@ -413,12 +413,15 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   });
 
-  it('leser format 1, 2, 3 og 4, mens en eldre leser stopper ved et nyere format (B-10)', () => {
+  it('leser format 1 til 5, mens en eldre leser stopper ved et nyere format (B-10)', () => {
     const s = sak();
     const nyest = s.send('TE', PAABEROPELSE);
-    expect(nyest.format).toBe(4);
+    expect(nyest.format).toBe(5);
     expect(les(nyest)).toMatchObject({ art: 'dokument' });
-    expect(les(nyest, 3)).toMatchObject({ art: 'ukjent', grunn: 'format 4' });
+    expect(les(nyest, 4)).toMatchObject({ art: 'ukjent', grunn: 'format 5' });
+    const fire = { ...nyest, format: 4 };
+    expect(les(fire)).toMatchObject({ art: 'dokument' });
+    expect(les(fire, 3)).toMatchObject({ art: 'ukjent', grunn: 'format 4' });
     const tre = somFormat3(nyest);
     expect(les(tre)).toMatchObject({ art: 'dokument' });
     expect(les(tre, 2)).toMatchObject({ art: 'ukjent', grunn: 'format 3' });
