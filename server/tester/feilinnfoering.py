@@ -1081,6 +1081,21 @@ FEILINNFOERINGER = [
      "  lest.tattMed.push(...sakene.tattMed);\n",
      "",
      "A11, EO-U50: dagene i en post om fristen"),
+    ("S1807a", "en ukryptert forbindelse godtas utenfor development (#1807)", "server/datalag.ts",
+     "...(options.encrypt ? [] : ['Encrypt']),", "",
+     "utenfor development avvises en forbindelse"),
+    ("S1807b", "et ukontrollert sertifikat godtas utenfor development (#1807)", "server/datalag.ts",
+     "...(options.trustServerCertificate ? ['TrustServerCertificate'] : []),", "",
+     "utenfor development avvises en forbindelse"),
+    ("S1807c", "et miljø uten APP_ENV regnes som development for forbindelsen (#1807)", "server/datalag.ts",
+     "if (miljoe.APP_ENV !== 'development') krevKryptert", "if (miljoe.APP_ENV === 'production') krevKryptert",
+     "utenfor development avvises en forbindelse"),
+    ("S1807d", "svarene fra serveren mangler sikkerhetshodene (#1807)", "server/inngang.ts",
+     "    ...sikkerhetshoder(),\n", "",
+     "hvert svar får CSP"),
+    ("S1807e", "en statisk fil fra nginx mangler sikkerhetshodene (#1807)", "nginx.conf",
+     'set $mellomlager "public, immutable";', 'add_header Cache-Control "public, immutable";',
+     "nginx setter sikkerhetshodene på /app.js"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

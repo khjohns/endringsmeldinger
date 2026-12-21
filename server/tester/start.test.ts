@@ -205,6 +205,29 @@ describe('oppstarten med en ugyldig verdi for medlemslisten (#2262)', () => {
   }, 30_000);
 });
 
+describe('forbindelsen til basen (#1807)', () => {
+  it.each([
+    ['Encrypt=false', 'Encrypt'],
+    ['TrustServerCertificate=true', 'TrustServerCertificate'],
+  ])(
+    'utenfor development stopper oppstarten med %s, uten passordet i loggen',
+    async (tillegg, innstilling) => {
+      const p = start(
+        join(ROT, 'server', 'start.ts'),
+        rentMiljoe({
+          APP_ENV: 'production',
+          KOE_DATALAG_TILKOBLING: `Server=127.0.0.1,1;Database=koe;User Id=koe;Password=Hemmelig77;${tillegg}`,
+        })
+      );
+      expect((await p.avsluttet).kode).toBe(1);
+      expect(p.utdata()).toContain('Forbindelsen til SQL Server er ikke sikret');
+      expect(p.utdata()).toContain(`"hindringer":["${innstilling}"]`);
+      expect(p.utdata()).not.toContain('Hemmelig77');
+    },
+    30_000
+  );
+});
+
 describe.skipIf(!SQLSERVER_TILKOBLING)('stoppen (#813 punkt 3)', () => {
   let base: Testbase | undefined;
   let kjoeretid: Awaited<ReturnType<typeof opprettKjoeretid>> | undefined;
