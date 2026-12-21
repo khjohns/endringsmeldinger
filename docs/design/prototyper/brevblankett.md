@@ -1,6 +1,6 @@
 # Brevblanketten – reglene for formen
 
-Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
+Påberopelser, varsler, krav, forespørsler og svar mellom partene.
 Prototypen er [`brevblankett.html`](brevblankett.html), versjon 9. Åpne den lokalt fra
 grenen slik at nettleseren finner skriftfilene i `src/lib/skrift`.
 «Vis sporbarhet» viser reglene på elementene. «Vis stillinger» legger til
@@ -11,12 +11,13 @@ og sidetall. Bruk JavaScript for automatisk nummerering og oppdeling i sider.
 
 HTML-filen og denne regelfilen er sammen fasit for utformingen og ordlyden i de
 viste tilfellene i [#3156](https://github.com/khjohns/endringsmeldinger/issues/3156).
-Eksemplene er uavhengige. Samme brevnummer kan vise til ulike brev i ulike eksempler.
-Oppdater begge filer i samme PR når ordlyd, oppstilling eller regler endres. Prøv
+Eksemplene viser ulike forløp. Eksempel 8 bygger på første brev i eksempel 7.
+A og B i eksempel 8 og 12 er alternativer. Samme nummer kan derfor forekomme flere ganger.
+Oppdater begge filer i samme commit når ordlyd, oppstilling eller regler endres. Prøv
 hver endring på smal skjerm og i utskrift med og uten stillinger.
 
 Versjon 9 i [#3167](https://github.com/khjohns/endringsmeldinger/pull/3167) utvider
-BL-1–BL-13 med BL-14–BL-22. Byggeissuene #3160–#3166 viser delvis til eldre
+BL-1–BL-13 med BL-14–BL-27. Byggeissuene #3160–#3166 viser delvis til eldre
 versjoner og overskrifter. Bruk gjeldende regler og eksempler her. Formelle vedtak
 føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i appen.
 
@@ -30,6 +31,12 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 | [`#frist`](brevblankett.html#frist) | To frister, og kravet om antall dager kom for sent |
 | [`#samlet-svar`](brevblankett.html#samlet-svar) | Forholdet, vederlaget og fristen i ett svar (#3155) |
 | [`#regningsarbeid`](brevblankett.html#regningsarbeid) | Regningsarbeid: varselet etter punkt 34.4 uten følgesetning (A), og oppgavene etter punkt 30.3.1 (B) |
+| [7 Påberopelsen](brevblankett.html#forhold) og [svaret](brevblankett.html#svar-forhold) | Manglende medvirkning. Bare forholdet avgjøres. |
+| [8 Rene varsler](brevblankett.html#rene-varsler) | [A Vederlag](brevblankett.html#varsel-vederlag) eller [B Frist](brevblankett.html#varsel-frist), uten beløp eller dager. |
+| [9 Ny versjon](brevblankett.html#ny-versjon) | Kravet i brev 5 erstatter det i brev 3. Byggherrens svar i brev 4 står i hodet. |
+| [10 Samlet brev](brevblankett.html#samlet-krav) | Påberopelse, to varsler og to krav i første brev fra totalentreprenøren (#3155). |
+| [11 Tre nivåer av innsigelser](brevblankett.html#flere-innsigelser) | Risiko, varsel og spesifisering. To alternative svar per frist. |
+| [12 Forespørsel](brevblankett.html#foresporsel) | [A Krav med dager](brevblankett.html#svar-dager) eller [B Begrunnelse for manglende grunnlag](brevblankett.html#svar-grunnlag) etter punkt 33.6.2. |
 
 ## Reglene
 
@@ -45,11 +52,11 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 | BL-8 | **Partens egne ord står i egne felt med ledetekst**, skilt fra det løsningen setter inn. Forbehold er en egen seksjon sist. |
 | BL-9 | **Begge parter bruker IBM Plex Sans** i svart, hvitt og grått uten logo. Dokumentene bruker samme oppsett for krav og svar. Avsenderen fremgår av «Fra» og underskriften. |
 | BL-10 | **Forbeholdet om ubesvart forhold står i en egen rute først** i svaret, før standpunktene og tallene ([GR-U45](../../plans/vedtak.md#gr-u45)). Det sier at standpunktene gjelder under forutsetning av at forholdet gir grunnlag for kravet, og sier ikke at byggherren ikke har svart ([GR-U43](../../plans/vedtak.md#gr-u43)). |
-| BL-11 | **Et samlet brev har ruten «Sammendrag» øverst** og så én seksjon per spor. Avslaget på forholdet er den felles forutsetningen for vederlaget og fristen. |
+| BL-11 | **Et samlet brev har ruten «Sammendrag» øverst** og så én seksjon per spor. Når byggherren avslår forholdet, står den felles forutsetningen for de øvrige svarene ved avslaget. |
 | BL-12 | **Ordlyden ligger tett på kontraktsteksten.** Ledetekstene og følgesetningene bruker ordene i NS 8407, og sier ikke mer enn bestemmelsen. |
 | BL-13 | **Blanketten sier bare følgen når kontrakten fastsetter den.** Varselet etter punkt 34.4 står uten følgesetning, «Hvis …»-rad og beløp, og byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende ([LV-U109](../../plans/vedtak.md#lv-u109)). Oppgavene etter punkt 30.3.1 har følgen i tredje ledd, beløpet etter begrensningen og en «Hvis …»-rad ([OV-U141](../../plans/vedtak.md#ov-u141)). |
-| BL-14 | **Prosjektnavn og kontrakt står over tittelen.** «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser hvilke brev svaret gjelder, med dokumentkode og dato. |
-| BL-15 | **Underskriften viser hvem som står bak brevet.** Byggherrens svar viser «Utarbeidet av» og «Godkjent av» under organisasjonsnavnet. Godkjenneren står som avsender. «Dokumentet er elektronisk godkjent» vises bare ved slik godkjenning. Totalentreprenøren kan ha én eller flere underskrivere. Stilling vises bare når den er oppgitt. |
+| BL-14 | **Prosjektnavn og kontrakt står over tittelen.** Tittelen har sakens kode. «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser motpartens berørte brev i nummerrekkefølge med type, dokumentkode og dato. Et varsel som bestrides får egen linje hvis det står i et annet brev enn kravet. «Gjelder» brukes når en forespørsel fastholder en innsigelse mot et varsel. |
+| BL-15 | **Underskriften viser hvem som står bak brevet.** Svar med intern godkjenning viser «Utarbeidet av» og «Godkjent av» under organisasjonsnavnet. Godkjenneren står som avsender. «Dokumentet er elektronisk godkjent» vises bare ved slik godkjenning. Prototypen viser én underskriver for totalentreprenøren. Saksbehandlerens telefon står ved navnet når den finnes. Stilling vises bare når den er oppgitt. |
 | BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Kopimottakere står med navn og organisasjon. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
 | BL-17 | **Delene nummereres fortløpende i hvert brev.** Hvert nummer får fast plass foran overskriften. Interne henvisninger bruker «del» og henter nummeret fra overskriften, også i «Sammendrag». «Punkt» viser til kontrakten. Sammendrag, underskrift, vedlegg og kopi har ingen delnumre. |
 | BL-18 | **Overskriften navngir emnet.** Begge parter bruker «Forholdet», «Vederlagsjustering» og «Fristforlengelse». Bruk «Varsler» ved flere varsler, «Varsel om fristforlengelse» ved et slikt enkeltvarsel og «Vilkår for fristforlengelse» om vilkårene. «Innsigelser mot hele kravet» skilles fra «De enkelte kravpostene». Forutsetningene for svaret står fortsatt før tallene. |
@@ -57,6 +64,11 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 | BL-20 | **Kilden må gjelde samme spørsmål.** Skill mellom brevet det svares på og kilden til et tidligere standpunkt. Bruk «brev 2» og dato i teksten når nummeret er entydig i saken. Behold full dokumentkode og dato i «Svarer på». Bruk full referanse ved tvil og den registrerte referansen for brev uten nummer. For eksterne brev brukes avsenderens merking, ellers part, brevtype og dato. Mangler kilden, skal blanketten ikke påstå at parten har tatt standpunkt tidligere. |
 | BL-21 | **Godkjenning av fast sum gjelder beløpet og forbeholdene i svaret.** Brevet betegner ikke tilbudet som akseptert, heller ikke ved fullt beløp (KA-U87 punkt 8). Når byggherren ikke aksepterer tilbudet, angis oppgjørsformen byggherren mener gjelder. Det oppgis ikke noe godkjent beløp for posten (OV-U115 punkt 24). |
 | BL-22 | **Én verdi per svarrad.** Den grå kravlinjen viser «Krevd» og beløpet eller antall dager. Svarraden viser «Godkjent beløp» eller «Godkjent fristforlengelse», eventuell forutsetning og verdien én gang til høyre. Begrunnelsen står for seg. En uttrykkelig null beholdes. Oversikten sammenligner fortsatt verdiene etter BL-5. |
+| BL-23 | **Påberopelse, svar på forholdet og rene varsler kan stå alene.** Oppgi forholdet, hjemlene og de relevante datoene. Svar bare på det som er til behandling. Et rent varsel sier hvilket krav parten varsler, uten tall, tom kravtabell eller erklæring om et tallfestet krav. |
+| BL-24 | **Vis hva som erstattes.** En ny kravversjon identifiserer totalentreprenørens forrige krav i teksten. «Svarer på» viser byggherrens gjeldende svar på akkurat den versjonen ved sending, hvis det finnes. Behold nummeret på videreførte poster. Vis det nye kravet i sin helhet. |
+| BL-25 | **Samle brevet, behold delene.** Sammendraget viser bare de delene totalentreprenøren sender. Legg et samtidig varsel sammen med kravet det gjelder. Oppgi beregning og begrunnelse for beløp og dager hver for seg. |
+| BL-26 | **Forespørselen viser begge svarmåtene, svarfristen og følgen av manglende svar.** Gjengi eventuelle innsigelser som fastholdes i samme rekkefølge, med kilde og forbehold. Den som sender forespørselen, underskriver alene. Svaret viser til forespørselen og angir enten begrunnede dager per frist eller hvorfor grunnlaget mangler. |
+| BL-27 | **Flere innsigelser må kunne leses i rekkefølge.** Si hvilke forutsetninger som gjelder de neste delene. Ved flere tallkolonner forklarer hver fotnote hvilke innsigelser som må falle bort. Navngi den siste forutsetningen i «Hvis …»-raden ved hver frist. |
 
 ## Erklæringer i versjon 9
 
@@ -69,13 +81,13 @@ ikke at parten uttrykkelig endrer et tidligere standpunkt.
 | Situasjon | Eksempel på ordlyd |
 | --- | --- |
 | Nytt standpunkt | Byggherren aksepterer ikke tilbudet. |
-| Tidligere handling | I brev 2 av 27. oktober 2026 utstedte byggherren endringsordre for flyttingen av slukene. |
-| Uttrykkelig opprettholdelse | Byggherren fastholder innsigelsen i brev 3 av 8. oktober 2026. |
+| Tidligere handling | I brev 2 av 27. oktober 2026 ga byggherren endringsordre for flytting av slukene. |
+| Uttrykkelig opprettholdelse | Byggherren fastholder innsigelsen i brev 3 av 9. oktober 2026 … |
 | Uttrykkelig endring | Byggherren endrer standpunktet i brev 3 av 8. oktober 2026 og godtar nå regningsarbeid for P3. |
 
-De to siste formuleringene illustrerer regelen. De beskriver ikke hendelser i de seks eksemplene.
+Eksempel 12 viser uttrykkelig opprettholdelse. Den siste formuleringen illustrerer en mulig endring.
 
-- I eksempel 1 utstedte byggherren endringsordre i brev 2. I brev 4 godkjenner
+- I eksempel 1 ga byggherren endringsordre i brev 2. I brev 4 godkjenner
   byggherren oppgjør som fast sum med hele det krevde beløpet.
 - I eksempel 2 kommer tilbudet for P3 fra totalentreprenøren i brev 2. Byggherren
   tar stilling til oppgjørsformen i brev 3. Det er ingen tidligere avvisning å vise til.
@@ -84,10 +96,27 @@ De to siste formuleringene illustrerer regelen. De beskriver ikke hendelser i de
   I eksempel 4 skilles det tidligere varselet etter punkt 33.4 fra kravet om antall dager
   etter punkt 33.6.1.
 - I eksempel 3 og 5 bestrider byggherren å ha risikoen for forholdet. I eksempel 5
-  nevner tittelen begge kravene som besvares. Sammendraget og delene viser når
-  de subsidiære standpunktene gjelder.
+  nevner tittelen begge kravene som besvares. Ett vilkår er nok i sammendraget
+  og tallradene her, «hvis byggherren har risikoen».
 - I eksempel 6 A gjelder innsigelsen tidspunktet for varselet. I 6 B gjelder den
   hvor ofte oppgavene ble levert. Bare den siste ruten oppgir en kontraktsfestet følge.
+- I eksempel 7 påberoper totalentreprenøren seg manglende medvirkning. Byggherren
+  har risikoen. Det er ingen endringsordre. Eksempel 8 viser alternative varsler
+  etter samme påberopelse, før byggherren har svart.
+- I eksempel 9 kommer henvisningene fra koblingen mellom kravversjonene og svaret
+  på den erstattede versjonen. Et mellomliggende innlegg endrer ingen av dem.
+- I eksempel 10 står begge varsler sammen med hvert sitt krav. Sammendraget i
+  totalentreprenørens brev har ingen kolonne for byggherrens svar.
+- I eksempel 11 er risikoen bestridt i brev 2. Varselet i brev 3 og kravet i brev 4
+  besvares nå. Ved avslag på forholdet eller tap etter punkt 33.4 er det ingen godkjente dager
+  å vise. Hvis begge innsigelsene faller bort, begrenser punkt 33.6.1 svaret til
+  3 og 0 dager. Faller også den innsigelsen bort, godkjenner byggherren 6 dager
+  for hver frist. Byggherren har uttrykkelig oppgitt 0 dager for D2 i den første svarkolonnen.
+- I eksempel 12 er forespørselen ingen ny avgjørelse om varselet. Den går utenom
+  intern godkjenning. Bare alternativ A er et spesifisert krav. Der skal byggherren
+  svare etter punkt 33.7 og kan ikke innvende at fristen i punkt 33.6.1 er oversittet.
+  Ved B gjelder punkt 33.6.1 videre. Ikke utled av manglende svar alene at kravet
+  er tapt i løsningen. Se [BF-47 D-1–7](../../domenetabell/brukerforlop/BF-47.md).
 
 ## Ordene som er lagt på kontraktsteksten
 
@@ -100,6 +129,9 @@ De to siste formuleringene illustrerer regelen. De beskriver ikke hendelser i de
 | Regningsarbeid | «det ikke foreligger anvendelige enhetspriser», «totalentreprenøren ikke varslet før arbeidet ble igangsatt» | Punkt 34.4 |
 | Fristen | «Årsakssammenheng», «forholdet har hindret fremdriften» | Punkt 33.1 |
 | Kravet om antall dager | «Byggherren gjør gjeldende at kravet om antall dager kom for sent.» | Punkt 33.6.1 |
+| Påberopelse | «Totalentreprenøren påberoper …» med grunnlaget og begge følgehenvisningene | Punkt 22 eller 24.1, jf. punkt 33.1 b og 34.1.2 |
+| Fristvarsel | «Totalentreprenøren varsler krav om fristforlengelse» | Punkt 33.4 |
+| Forespørsel og svar | «uten ugrunnet opphold etter mottak» gjelder begge svarmåter | Punkt 33.6.2 |
 
 ## Omfanget
 
@@ -164,15 +196,25 @@ brevet ved sending. Prototypen viser resultatet med oppdiktede data.
   Byggherren begrunner grensen selv.
 - **Sidebrudd i appens PDF.** En innsigelse, følgen og begrunnelsen må holdes sammen.
 
-## Ikke tegnet
+## Utprøving av [#3159](https://github.com/khjohns/endringsmeldinger/issues/3159)
 
-[#3159](https://github.com/khjohns/endringsmeldinger/issues/3159) dekker følgende tilfeller.
+Versjon 9 har 12 eksempler, 19 hele brev og to par utsnitt i eksempel 6.
+Prøvd i Chromium fra 360 til 1540 px, inkludert 390 px, og med og uten
+stillinger på A4. Begge utskriftene har 29 sider. Eksempel 7–12 er på side 18–29.
 
-- Påberopelsen og svaret på forholdet alene.
-- Rent varsel uten krav, både for vederlag og frist.
-- Ny versjon av et krav.
-- Samlet brev fra totalentreprenøren (#3155).
-- Tre eller flere nivåer av innsigelser.
-- Byggherrens forespørsel etter punkt 33.6.2 og svaret på den.
+- På 390 px ble siste bokstav i «Vederlagsjustering» i sammendraget i eksempel 10
+  stående alene. Ordet kan nå deles etter «vederlags».
+  Beløp i begrunnelsen i eksempel 9 holdes samlet ved linjeskift. Velgeren øverst gir plass til
+  alle eksemplene. Brevene følger hverandre i én kolonne på smal skjerm.
+- På A4 skjøv avstanden før svarene i eksempel 12 første bunntekst over på en
+  egen side. Avstanden gjelder nå bare på skjerm. Forespørselen og hvert av
+  svarene fyller én side hver. Bokstavene A og B tilhører visningen utenfor brevet.
+- I eksempel 10 følger underskriften fristkravet på side 2. I eksempel 11 holdes
+  fristtabellen, fotnotene og første frist sammen på side 2. Sidetallene
+  begynner på nytt for hvert brev.
+- Kortformen i BL-20 gjelder bare entydige henvisninger i teksten. Eksempel 11
+  og 12 viser hvorfor tidligere varsler også kan trenge full merking i hodet.
+  Endret oppstilling i BL-22–27 endrer ingen rettsvirkning. Se LV-U84, LV-U88,
+  LV-U107, LV-U108 og VS-U88.
 
 Endringsordre og forsering vurderes separat etter avgrensningen i #3156.
