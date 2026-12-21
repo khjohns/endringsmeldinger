@@ -35,6 +35,47 @@ export type Testsak = {
 };
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'blankett-forholdet': {
+    tittel: 'Manglende rydding av østfløyen',
+    formaal:
+      '#3161: påberopelsen og svaret på forholdet i blankettform, med for sent varsel etter punkt 32.2, i brevkontrollen, kvitteringen, brevtråden og søket.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren ga pålegg om å rydde østfløyen før montasjen.',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+      await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
+      const varselet = bh.getByRole('textbox', { name: /Varselet punkt\s32\.2/ });
+      await varselet.fill('Varselet kom tre uker etter pålegget.');
+      await bh.getByRole('textbox', { name: /Byggherrens svar/ }).fill('Ryddingen er en del av kontrakten.');
+      await bh.screenshot({ path: `${ut}/blankett-skjema-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/blankett-kontroll-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/blankett-kontroll-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/blankett-kvittering-bh.png`, fullPage: true });
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Finn i brevene' }).click({ timeout: 30_000 });
+      // Ordene står bare i begrunnelsen byggherren skrev.
+      await te.getByRole('searchbox', { name: 'Finn i brevene' }).fill('tre uker etter');
+      await te.locator('mark').first().waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/blankett-soek-te.png` });
+    },
+  },
   'knappen-nederst': {
     tittel: 'Flytting av ventilasjonssjakten i plan 3',
     formaal:
