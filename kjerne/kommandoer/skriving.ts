@@ -6,6 +6,7 @@
  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
  */
 
+import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import { innsigelseneISporene } from '../utledning/innsigelser.ts';
@@ -135,6 +136,11 @@ export interface Kontekst {
    * prosjektet ikke har registrerte frister.
    */
   kontraktsfrister: readonly Registrertfrist[];
+  /**
+   * EO-U54, #3175: EO-saken påberopelsen bestrider utsagn i, med sakene den omfatter og KOE-sakene
+   * som har bestridt utsagn i den, lest i skrivetransaksjonen. Bare med `bestrider` i kommandoen.
+   */
+  endringsordren?: LestEndringsordre;
 }
 
 /**
@@ -848,6 +854,12 @@ function skriv(
         ? kravetErVarselet(k, lestSak, vedlegg)
         : null;
   if (sperre) return { godtatt: false, feil: 'REGELBRUDD', avvisning: sperre };
+  const bestridt =
+    k.type === 'krav' && k.bestrider
+      ? bestridelsen({ ...k, bestrider: k.bestrider }, u, kontekst.endringsordren, kjerne)
+      : null;
+  if (bestridt && 'regel' in bestridt)
+    return { godtatt: false, feil: 'REGELBRUDD', avvisning: bestridt };
   // LV-U14: brevet lagrer ID-en, filnavnet og summen fra mellomlageret.
   const bundne: Vedlegg[] = [];
   for (const id of [...vedleggI(k), ...vedKravet]) {
@@ -869,6 +881,16 @@ function skriv(
   let data: Data;
   try {
     data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser);
+    if (bestridt)
+      data.utsagn = [
+        ...((data.utsagn as unknown[] | undefined) ?? []),
+        {
+          id: kontekst.nyId(),
+          art: 'bestridelse_av_utsagn',
+          endringsordre: bestridt.endringsordre,
+          utsagn: bestridt.utsagn,
+        },
+      ];
   } catch (feil) {
     // Frysingen leser standpunktene kjernen nettopp skrev; kan den ikke det, er raden feil.
     if (feil instanceof Uforstaatt)
@@ -904,7 +926,7 @@ function skriv(
       kjerne,
       utdypninger,
       innsigelser,
-      kontekst,
+      { sakskode: kontekst.sakskode, bestridelsen: bestridt ?? undefined },
       k.type === 'innlegg' ? k.tittel.trim() : null
     );
   } catch (feil) {
@@ -1212,7 +1234,10 @@ function brevtekstFor(
   kjerne: Kjerne,
   utdypninger: Utdypninger,
   innsigelser: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
-  { sakskode }: Pick<Kontekst, 'sakskode'>,
+  {
+    sakskode,
+    bestridelsen: bestridt,
+  }: Pick<Kontekst, 'sakskode'> & { bestridelsen?: GodtattBestridelse },
   /** MM-U47, designdelen: tittelen parten skrev på innlegget. */
   partensTittel: string | null = null
 ): { tekst: Avsnitt[]; titler: ReturnType<typeof lagBrevetsTitler>; deresRef: string[] } | null {
@@ -1265,6 +1290,7 @@ function brevtekstFor(
       ),
       paaberopelse:
         ny.dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
+      ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
     const tekst = lagBrevtekst(ny.dokument, lest, saken, kjerne.regler, utdypninger);
     return {
@@ -1275,12 +1301,11 @@ function brevtekstFor(
         { rettes: (gjelder) => rettes(u, gjelder), trukket: (gjelder) => trukket(u, gjelder) },
         partensTittel
       ),
-      deresRef: lagDeresRef(
-        ny.dokument,
-        lest,
-        forbeholdetBestrider(ny.dokument, lest, saken),
-        saken
-      ),
+      // LV-U88 punkt 9: brevet som bestrider, har merkingen på brevet med endringsordren.
+      deresRef: [
+        ...lagDeresRef(ny.dokument, lest, forbeholdetBestrider(ny.dokument, lest, saken), saken),
+        ...(bestridt?.deresRef ? [bestridt.deresRef] : []),
+      ],
     };
   } catch (feil) {
     if (feil instanceof KanIkkeUttrykkes)

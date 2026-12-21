@@ -14,6 +14,7 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
+import type { Oere } from '../regler/beloep.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
 import { betegnelsen } from '../spor/frist/format.ts';
 import {
@@ -29,6 +30,7 @@ import {
 import {
   BREVTEKSTENS_ORDLYD as ORD,
   ENDRINGSORDRENS_ORD,
+  kronerAvOere,
   etikett,
   INNSIGELSEN_MOT,
   liste,
@@ -1495,6 +1497,13 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
         );
       return ORD.retting.oppgitt(omtale, j.brevet(dokument), norskDato(sendt), riktig);
     }
+    case 'bestridelse_av_utsagn': {
+      // EO-U54, EO-U55, LV-U84 punkt 1: brevet meddeler bestridelsen. Ordlyden er design.
+      const b = saken.bestridelsen;
+      if (!b || b.utsagn.length !== u.utsagn.length)
+        throw new KanIkkeUttrykkes('utsagnene bestridelsen gjelder, er ikke omtalt');
+      return ORD.bestridelse(b.utsagn, b.endringsordre, b.brevet);
+    }
     case 'endringsordre':
     case 'post':
     case 'avslag':
@@ -1738,6 +1747,15 @@ export interface OmfattetSak {
   enigheten: { holder: string; brevet: string } | null;
 }
 
+/**
+ * Det en post eller et avslag erstatter, omtalt, med sakene som bestrider det, og tillegget i øre
+ * når det regnes (EO-U57, EO-U60), etter ID-en til posten eller avslaget.
+ */
+export type Erstattet = ReadonlyMap<
+  string,
+  { utsagn: string[]; saker: string[]; tillegg: Oere | null }
+>;
+
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
 export const endringsordretittel = (sakskode: Sakskode): string =>
   ENDRINGSORDRENS_ORD.tittel(sakensKode(sakskode));
@@ -1750,7 +1768,8 @@ export function endringsordretekst(
   e: Extract<Utsagn, { art: 'endringsordre' }>,
   sakene: readonly OmfattetSak[],
   poster: readonly Endringsordrepost[],
-  avslag: readonly Extract<Utsagn, { art: 'avslag' }>[]
+  avslag: readonly Extract<Utsagn, { art: 'avslag' }>[],
+  erstattet: Erstattet = new Map()
 ): Avsnitt[] {
   const [endringen, sakpunktet, konsekvensene, vederlagspunktet, fristpunktet] =
     ENDRINGSORDREPUNKTENE;
@@ -1824,6 +1843,15 @@ export function endringsordretekst(
         : ordene.kravpost(k.betegnelse ?? '', sak);
   };
   const p = ord.poster;
+  // EO-U49 punkt 39 og 40, EO-U57: det utsagnet erstatter, og tillegget når det regnes.
+  const erstatterLinjer = (id: string, hva: 'Posten' | 'Avslaget'): string[] => {
+    const e = erstattet.get(id);
+    if (!e) return [];
+    return [
+      ord.erstatter.linje(hva, e.utsagn, e.saker),
+      ...(e.tillegg === null ? [] : [ord.erstatter.tillegg(kronerAvOere(e.tillegg))]),
+    ];
+  };
   for (const [spor, punktet] of [
     ['vederlag', vederlagspunktet],
     ['frist', fristpunktet],
@@ -1863,13 +1891,16 @@ export function endringsordretekst(
         x.spor === 'frist' && x.gjengir
           ? [p.gjengir(kravet(x.gjelder[0]).enigheten?.brevet ?? '')]
           : [];
-      return [...foerst, ...kravlinjer, ...gjengitt];
+      return [...foerst, ...kravlinjer, ...gjengitt, ...erstatterLinjer(x.id, 'Posten')];
     });
     // Punkt 21: en post som gjengir en enighet, er ikke et tilbud.
     const gjengitt = iSporet.filter((x) => x.spor === 'frist' && x.gjengir).length;
     const tilbud =
       gjengitt === iSporet.length ? [] : [gjengitt ? p.tilbudUtenomGjengivelsen : p.tilbud];
-    const avslagene = avslaatt.map((a) => linjen(p.avslag, a.gjelder, a.saerskilt));
+    const avslagene = avslaatt.flatMap((a) => [
+      linjen(p.avslag, a.gjelder, a.saerskilt),
+      ...erstatterLinjer(a.id, 'Avslaget'),
+    ]);
     avsnitt.push(punkt(punktet, p.overskrift[spor], [...linjer, ...tilbud, ...avslagene]));
   }
   const k = e.konsekvenser;

@@ -6,6 +6,11 @@
  * (`henvisningsrad`). Postene og avslagene prøves i `poster.ts` (#2999 del 2).
  */
 
+import { postensNavn, type LestAnnenSak } from './bestridelse.ts';
+import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
+import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
+import { endringsordrebrevet, utsagneneIEndringsordren } from '../utledning/endringsordre.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import {
   KONSEKVENSER,
   POSTFRIST_I_KOMMANDOEN,
@@ -31,6 +36,7 @@ import {
   kraveneISaken,
   postene,
   type AvslagIKommandoen,
+  type BestridtISaken,
   type PostIKommandoen,
   type SakenForPostene,
 } from './poster.ts';
@@ -75,12 +81,41 @@ export interface Utstedelse {
   avslag?: AvslagIKommandoen[];
 }
 
-/** En KOE-sak kommandoen omfatter, lest av serveren etter at saken er låst. */
-export interface LestKoeSak {
-  journal: Journalrad[];
-  /** Koden saken har fått, eller `null` når den ikke har brev fra løsningen ennå (LV-U47). */
-  sakskode: Sakskode | null;
+/**
+ * De bestridte utsagnene i saken som virker, med utsagnet i endringsordren, omtalen og saken
+ * (EO-U59 regel 6). Kalleren har lest EO-saken bestridelsen gjelder.
+ */
+function bestridteUtsagn(
+  u: Utledning,
+  endringsordrene: ReadonlyMap<string, LestAnnenSak>,
+  kjerne: Kjerne
+): BestridtISaken[] {
+  const virker = virksommeBestridelser(u);
+  if (!virker.length) return [];
+  const eoSak = u.bestridelsen!.endringsordre;
+  const lest = endringsordrene.get(eoSak);
+  if (!lest?.sakskode)
+    throw new Error(`Serveren har ikke lest EO-saken ${eoSak} saken bestrider utsagn i.`);
+  const brevet = endringsordrebrevet(lesJournal(lest.journal, kjerne.leserformat));
+  if (!brevet) throw new Error(`EO-saken ${eoSak} har ikke brevet med endringsordren`);
+  const utsagnene = utsagneneIEndringsordren(brevet);
+  const kode = sakensKode(lest.sakskode);
+  return virker.map((b) => {
+    const utsagnet = utsagnene.get(b.id);
+    if (!utsagnet) throw new Error(`${b.id} er ikke et utsagn i endringsordren i ${eoSak}`);
+    return {
+      b,
+      utsagn: utsagnet,
+      omtale:
+        utsagnet.art === 'post'
+          ? ENDRINGSORDRENS_ORD.erstatter.post(postensNavn(utsagnene.values(), utsagnet), kode)
+          : ENDRINGSORDRENS_ORD.erstatter.avslag(kode),
+    };
+  });
 }
+
+/** En KOE-sak kommandoen omfatter, lest av serveren etter at saken er låst. */
+export type LestKoeSak = LestAnnenSak;
 
 export type Utstedelsesutfall =
   | {
@@ -97,20 +132,28 @@ export type Utstedelsesutfall =
 /** En post i kommandoen, uten ID og uten `gjengir`, som kjernen setter (`postene`). */
 /** Kravene posten gjelder. Tom er det en post uten krav (EO-U42). */
 const KRAVENE = { type: 'array', items: TEKST };
+/** EO-U49 punkt 39 og 40: de bestridte utsagnene posten eller avslaget erstatter. */
+const ERSTATTER = { type: 'array', minItems: 1, items: TEKST };
 
 const POST_I_KOMMANDOEN = {
   anyOf: [
-    objekt({ spor: { const: 'vederlag' }, gjelder: KRAVENE, omtale: TEKST, ...VEDERLAG_I_POSTEN }, [
-      'spor',
-      'gjelder',
-      'oppgjoersform',
-    ]),
+    objekt(
+      {
+        spor: { const: 'vederlag' },
+        gjelder: KRAVENE,
+        omtale: TEKST,
+        ...VEDERLAG_I_POSTEN,
+        erstatter: ERSTATTER,
+      },
+      ['spor', 'gjelder', 'oppgjoersform']
+    ),
     objekt(
       {
         spor: { const: 'frist' },
         gjelder: KRAVENE,
         omtale: TEKST,
         frister: { type: 'array', minItems: 1, items: POSTFRIST_I_KOMMANDOEN },
+        erstatter: ERSTATTER,
       },
       ['spor', 'gjelder', 'frister']
     ),
@@ -127,7 +170,10 @@ const SKJEMA = objekt(
     poster: { type: 'array', items: POST_I_KOMMANDOEN },
     avslag: {
       type: 'array',
-      items: objekt({ gjelder: TEKST, saerskilt: { const: 'produktivitet' } }, ['gjelder']),
+      items: objekt(
+        { gjelder: TEKST, saerskilt: { const: 'produktivitet' }, erstatter: ERSTATTER },
+        ['gjelder']
+      ),
     },
     ...BREVFELT,
   },
@@ -155,7 +201,8 @@ function hindrer(
   journal: Journalrad[],
   sakskode: Sakskode | null,
   kjerne: Kjerne,
-  inngaarI: (sakId: string) => Sakskode | null
+  inngaarI: (sakId: string) => Sakskode | null,
+  endringsordrene: ReadonlyMap<string, LestAnnenSak>
 ): { avvisning: Avvisning } | { sak: OmfattetSak; forPostene: SakenForPostene } {
   const lest = lesJournal(journal, kjerne.leserformat);
   const u = utled(lest, kjerne.regler);
@@ -239,8 +286,15 @@ function hindrer(
   // En enighet brevet ikke kan vise til, kan ikke gjengis, og posten er da et tilbud.
   const enigheten =
     enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null;
+  // EO-U49 punkt 39, EO-U59 regel 6: de bestridte utsagnene som virker, med utsagnet i endringsordren.
+  const bestridt = bestridteUtsagn(u, endringsordrene, kjerne);
   return {
-    forPostene: { omtalt: iSetningen, kravene, enighet: enigheten ? enighet : null },
+    forPostene: {
+      omtalt: iSetningen,
+      kravene,
+      enighet: enigheten ? enighet : null,
+      bestridt,
+    },
     sak: {
       sakskode,
       tittel: sak.tittel,
@@ -268,7 +322,13 @@ export function utstedelse(
   {
     sendes = true,
     inngaarI = () => null,
-  }: { sendes?: boolean; inngaarI?: (sakId: string) => Sakskode | null } = {}
+    endringsordrene = new Map(),
+  }: {
+    sendes?: boolean;
+    inngaarI?: (sakId: string) => Sakskode | null;
+    /** EO-sakene med utsagnene sakene bestrider, etter `sak_id` (#3175). */
+    endringsordrene?: ReadonlyMap<string, LestAnnenSak>;
+  } = {}
 ): Utstedelsesutfall {
   const ulagringsbar = tekstSomIkkeKanLagres(kommando);
   if (ulagringsbar) return ugyldig(ulagringsbar);
@@ -296,7 +356,7 @@ export function utstedelse(
   for (const id of k.omfatter) {
     const lest = omfattet.get(id);
     if (!lest) throw new Error(`Serveren har ikke lest saken ${id} endringsordren omfatter.`);
-    const funnet = hindrer(id, lest.journal, lest.sakskode, kjerne, inngaarI);
+    const funnet = hindrer(id, lest.journal, lest.sakskode, kjerne, inngaarI, endringsordrene);
     if ('avvisning' in funnet) return regelbrudd(funnet.avvisning);
     sakene.push(funnet.sak);
     forPostene.push(funnet.forPostene);
@@ -333,7 +393,7 @@ export function utstedelse(
   };
   let brevtekst;
   try {
-    brevtekst = endringsordretekst(utsagnet, sakene, provd.poster, provd.avslag);
+    brevtekst = endringsordretekst(utsagnet, sakene, provd.poster, provd.avslag, provd.erstattet);
   } catch (feil) {
     if (feil instanceof KanIkkeUttrykkes)
       throw new Skrivefeil(`Kjernen kan ikke lage brevteksten: ${feil.message}`);

@@ -10,7 +10,9 @@ import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { t
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
-import { erRegistrert } from '../format/leser.ts';
+import { erRegistrert, lesJournal } from '../format/leser.ts';
+import { utled } from '../sakstyper/register.ts';
+import { telling, type SakITellingen, type Tellingen } from '../utledning/telling.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import { brevmerking, sakensKode } from '../format/brevet.ts';
 import {
@@ -45,6 +47,11 @@ import { SPOR, type Journalrad, type Relasjonsart, type Sakskode } from '../type
 import { utstedelse, type LestKoeSak } from '../kommandoer/endringsordre.ts';
 import { kraveneISaken } from '../kommandoer/poster.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
+import {
+  henvisningForBestridelsen,
+  type LestAnnenSak,
+  type LestEndringsordre,
+} from '../kommandoer/bestridelse.ts';
 import { varsleneOgKraveneI } from '../kommandoer/rettingen.ts';
 
 export type Kontroll = {
@@ -63,6 +70,11 @@ export type Forloep = {
   start: string | null;
   steg: Handling[];
   kontroller: Kontroll[];
+  /**
+   * De andre sakene i forløpet, med koden og tittelen (#3175). Et forløp med flere saker kjøres
+   * bare i minnet, som brukerforløpene med flere saker (#3057).
+   */
+  saker?: { kode: string; tittel: string }[];
 };
 
 export const MAALMODELL = bevis as unknown as {
@@ -169,6 +181,22 @@ export class Kjoering {
     this.saker.set(kode, bane);
   }
 
+  /** Telleregelen over alle sakene i kjøringen (EO-U59, #3175). */
+  async telling(): Promise<Tellingen> {
+    const saker: SakITellingen[] = [];
+    for (const bane of this.saker.values()) {
+      const lest = lesJournal(await bane.journal(), this.kjerne.leserformat);
+      if (lest.length) saker.push({ sakId: bane.sakId, lest, u: utled(lest, this.kjerne.regler) });
+    }
+    return telling(saker);
+  }
+
+  /** Koden til saken med ID-en, som «EO-14». */
+  kodeFor(sakId: string): string {
+    for (const [kode, bane] of this.saker) if (bane.sakId === sakId) return kode;
+    throw new Forutsetning(`Kjøringen har ikke saken ${sakId}`);
+  }
+
   /** Saken med koden, som «KOE-18». */
   sak(kode: unknown): Bane {
     const bane = typeof kode === 'string' ? this.saker.get(kode) : undefined;
@@ -218,6 +246,7 @@ export class Kjoering {
   async prov(h: Handling, endre?: (kommando: Record<string, unknown>) => void): Promise<Utfall> {
     return this.iSak(h.sak, async () => {
       if (h.handling === 'utstedelse') return this.utsted(h);
+      if (h.handling === 'utstede_endringsordre') return this.utstedEndringsordre(h, false);
       return (await this.vurder(h, endre)).utfall;
     });
   }
@@ -264,7 +293,7 @@ export class Kjoering {
    * omfatter. Brevet sendes med teksten forhåndsvisningen ga (MM-U58). `gjelder` i postene og
    * avslagene er etikettene til kravene og kravpostene.
    */
-  private async utstedEndringsordre(h: Handling): Promise<Utfall> {
+  private async utstedEndringsordre(h: Handling, skriv = true): Promise<Utfall> {
     const eo = this.bane;
     if (eo.kommando) throw new Forutsetning('Kjøreren skriver endringsordren bare i minnet');
     if ((await eo.journal()).length)
@@ -281,12 +310,23 @@ export class Kjoering {
       });
     }
     const medId = (liste: unknown) =>
-      ((liste ?? []) as Record<string, unknown>[]).map((x) => ({
+      ((liste ?? []) as Record<string, unknown>[]).map(({ navn: _navn, ...x }) => ({
         ...x,
         gjelder: Array.isArray(x.gjelder)
           ? x.gjelder.map((g: string) => this.navn.id(g))
           : this.navn.id(x.gjelder as string),
+        ...(Array.isArray(x.erstatter)
+          ? { erstatter: x.erstatter.map((g: string) => this.navn.id(g)) }
+          : {}),
       }));
+    // #3175: EO-sakene med utsagnene sakene bestrider, som serveren leser.
+    const endringsordrene = new Map<string, LestAnnenSak>();
+    for (const bane of this.saker.values())
+      if (bane !== eo)
+        endringsordrene.set(bane.sakId, {
+          journal: await bane.journal(),
+          sakskode: bane.sakskode ?? SAKSKODEN,
+        });
     const kommando: Record<string, unknown> = {
       type: 'utstede_endringsordre',
       sakstittel: h.sakstittel,
@@ -303,14 +343,18 @@ export class Kjoering {
       { ...kontekst, tidspunkt: () => this.klokke.naa() },
       omfattet,
       this.kjerne,
-      { sendes: false, inngaarI }
+      { sendes: false, inngaarI, endringsordrene }
     );
     if (!vist.godtatt) {
-      this.sist = { utfall: vist, nye: 0 };
+      if (skriv) this.sist = { utfall: vist, nye: 0 };
       return vist;
     }
+    if (!skriv) return { godtatt: true, hendelser: [vist.opprettet, vist.brev] };
     Object.assign(kommando, forhaandsvistBrev(vist.brev));
-    const u = utstedelse(kommando, kontekst, omfattet, this.kjerne, { inngaarI });
+    const u = utstedelse(kommando, kontekst, omfattet, this.kjerne, {
+      inngaarI,
+      endringsordrene,
+    });
     if (!u.godtatt) {
       this.sist = { utfall: u, nye: 0 };
       return u;
@@ -339,6 +383,12 @@ export class Kjoering {
     }
     this.skrevet.push(...skrevet.map((r) => r.event_id));
     this.navn.sett(h.navn, u.brev.event_id);
+    // #3175: en post eller et avslag med `navn` får ID-en det har i brevet.
+    const iBrevet = (u.brev.data.utsagn ?? []) as { id: string; art: string }[];
+    const poster = iBrevet.filter((x) => x.art === 'post');
+    const avslag = iBrevet.filter((x) => x.art === 'avslag');
+    ((h.poster ?? []) as Handling[]).forEach((p, i) => this.navn.sett(p.navn, poster[i].id));
+    ((h.avslag ?? []) as Handling[]).forEach((a, i) => this.navn.sett(a.navn, avslag[i].id));
     if (typeof h.navn === 'string') {
       const utsagn = (u.brev.data.utsagn ?? []) as { id: string; art: string }[];
       for (const x of utsagn) {
@@ -362,6 +412,13 @@ export class Kjoering {
       typeof h.klientregler === 'string' ? REGELSETT[h.klientregler] : this.kjerne.regler;
     const klient = utledJournal(journal, medRegler(klientregler, this.kjerne));
     const k = kommandoFor(h, klient, klientregler, this.navn);
+    const endringsordren = await this.endringsordren(h);
+    // #3175: utsagnene påberopelsen bestrider, med etikettene, i EO-saken med koden i `sak`.
+    if (endringsordren)
+      (k as Extract<Kommando, { type: 'krav' }>).bestrider = {
+        endringsordre: endringsordren.sakId,
+        utsagn: ((h.bestrider as { utsagn: string[] }).utsagn ?? []).map((x) => this.navn.id(x)),
+      };
     endre?.(k as unknown as Record<string, unknown>);
     const vedlegg = mellomlager(k, typeof h.filnavn === 'string' ? h.filnavn : undefined);
     // A1: klienten sender den låste teksten den viste, laget med sine regler. Avviser
@@ -369,7 +426,7 @@ export class Kjoering {
     try {
       const vist = forhaandsvis(
         structuredClone(k),
-        { ...this.kontekst(h), tidspunkt: () => this.klokke.naa() },
+        { ...this.kontekst(h), endringsordren, tidspunkt: () => this.klokke.naa() },
         journal,
         medRegler(klientregler, this.kjerne),
         vedlegg
@@ -378,7 +435,13 @@ export class Kjoering {
       const brev = vist.godtatt ? forhaandsvistBrev(vist.hendelser.at(-1)!) : null;
       if (brev && h.brevtekst !== false) Object.assign(k, brev);
       if (Array.isArray(h.brevtekst)) k.brevtekst = h.brevtekst as string[];
-      const utfall = vurder(structuredClone(k), this.kontekst(h), journal, this.kjerne, vedlegg);
+      const utfall = vurder(
+        structuredClone(k),
+        { ...this.kontekst(h), endringsordren },
+        journal,
+        this.kjerne,
+        vedlegg
+      );
       return { kommando: k, utfall };
     } catch (feil) {
       if (feil instanceof Skrivefeil)
@@ -498,9 +561,58 @@ export class Kjoering {
     if (utfall.godtatt) {
       this.skrevet.push(...utfall.hendelser.map((r) => r.event_id));
       this.navngi(h, utfall);
+      await this.skrivBestridelsen(h, utfall.hendelser.at(-1)!);
     }
     this.sist = { utfall, nye: utfall.godtatt ? utfall.hendelser.length : 0 };
     return utfall;
+  }
+
+  /**
+   * #3175: EO-saken med koden i `bestrider.sak`, med alle de andre sakene i kjøringen, slik
+   * serveren leser dem i skrivetransaksjonen (`Kontekst.endringsordren`).
+   */
+  private async endringsordren(h: Handling): Promise<LestEndringsordre | undefined> {
+    const b = h.bestrider as { sak?: string } | undefined;
+    if (!b) return undefined;
+    const eo = this.sak(b.sak);
+    const saker = new Map<string, LestAnnenSak>();
+    for (const bane of this.saker.values())
+      if (bane !== this.bane)
+        saker.set(bane.sakId, {
+          journal: await bane.journal(),
+          sakskode: bane.sakskode ?? SAKSKODEN,
+        });
+    return {
+      sakId: eo.sakId,
+      sakskode: eo.sakskode ?? SAKSKODEN,
+      journal: await eo.journal(),
+      saker,
+    };
+  }
+
+  /** #3175: henvisningsraden i EO-saken for bestridelsen i brevet, slik serveren skriver den. */
+  private async skrivBestridelsen(h: Handling, brevet: Journalrad): Promise<void> {
+    const funnet = henvisningForBestridelsen(brevet);
+    if (!funnet) return;
+    const eo = [...this.saker.values()].find((b) => b.sakId === funnet.sakId);
+    if (!eo) throw new Forutsetning(`Kjøringen har ikke EO-saken ${funnet.sakId}`);
+    const versjon = (await eo.journal()).at(-1)!.versjon;
+    const { aktoerId, teamId } = this.kontekst(h, 'TE');
+    const rad = henvisningsrad(
+      {
+        sakId: eo.sakId,
+        versjon,
+        eventId: this.navn.nyId(),
+        tidspunkt: this.klokke.neste(),
+        aktoerId,
+        part: 'TE',
+        teamId,
+      },
+      funnet.henvisning,
+      this.kjerne
+    );
+    await eo.skriv([rad], versjon);
+    this.skrevet.push(rad.event_id);
   }
 
   /** Radene et steg ga, skrevet utenfor kjøringen, som i demoruta: etikettene får ID-ene. */
@@ -529,6 +641,11 @@ export class Kjoering {
       this.navn.sett(h.dokument, rad.event_id);
     } else if (h.handling === 'krav') {
       this.navn.sett(h.navn, data.krav![0].id);
+      // #3175: kravpostene heter `<etikett>#<betegnelse>`, så en post i en endringsordre kan gjelde dem.
+      const kravposter = (data.krav![0] as { kravposter?: { id: string; betegnelse: string }[] })
+        .kravposter;
+      if (typeof h.navn === 'string')
+        for (const p of kravposter ?? []) this.navn.sett(`${h.navn}#${p.betegnelse}`, p.id);
     } else {
       this.navn.sett(h.navn, rad.event_id);
     }
@@ -559,6 +676,49 @@ export class Kjoering {
 }
 
 /** Verdien på stien i utledningen, visningen, handlingene eller siste utfall. */
+/**
+ * En verdi i telleregelen (#3175), med beløpene i kroner og sakene med koden: `telling.` og
+ * `summen_av_endringsordrene`, `summen_av_kravene`, `uenigheten`, `uenigheten_kan_ikke_regnes`,
+ * `fristkrav`, `endringsordrer_med_frist`, `for_seg` (endringsordrene som står for seg),
+ * `bestridende` (KOE-ene som står for seg), `krav_uten_beloep`, `telles.<EO-kode>` og
+ * `erstattet_av.<etikett>`.
+ */
+export function lesTellingen(sti: string, t: Tellingen, k: Kjoering): unknown {
+  const [, hode, ...hale] = sti.split('.');
+  const kroner = (oere: bigint) => Number(oere) / 100;
+  switch (hode) {
+    case 'summen_av_endringsordrene':
+      return kroner(t.summenAvEndringsordrene);
+    case 'summen_av_kravene':
+      return kroner(t.summenAvKravene);
+    case 'uenigheten':
+      return kroner(t.uenigheten.sum);
+    case 'uenigheten_kan_ikke_regnes':
+      return t.uenigheten.kanIkkeRegnes;
+    case 'fristkrav':
+      return t.fristen.krav;
+    case 'endringsordrer_med_frist':
+      return t.fristen.endringsordrer;
+    case 'for_seg':
+      return t.endringsordrene.filter((e) => !e.medISummen).map((e) => k.kodeFor(e.sak));
+    case 'bestridende':
+      return t.bestridende.map((b) => k.kodeFor(b.sak));
+    case 'krav_uten_beloep':
+      return t.kravUtenBeloep.map((s) => k.kodeFor(s));
+    case 'telles': {
+      const e = t.endringsordrene.find((x) => k.kodeFor(x.sak) === hale[0]);
+      if (!e) throw new Forutsetning(`${sti}: endringsordren ${hale[0]} finnes ikke`);
+      return kroner(e.telles);
+    }
+    case 'erstattet_av': {
+      const id = k.navn.id(hale[0]);
+      return t.endringsordrene.find((e) => id in e.erstattetAv)?.erstattetAv[id] ?? [];
+    }
+    default:
+      throw new Forutsetning(`${sti}: kjøreren kan ikke lese telleregelen der`);
+  }
+}
+
 export function les(sti: string, u: Utledning, k: Kjoering): unknown {
   const [hode, ...hale] = sti.split('.');
   const id = (navn: string) => k.navn.id(navn);
@@ -820,8 +980,11 @@ async function kontroller(
     return;
   }
   const u = await k.utledning();
+  const tellingen = Object.keys(kontroll.forventet).some((sti) => sti.startsWith('telling.'))
+    ? await k.telling()
+    : null;
   for (const [sti, forventet] of Object.entries(kontroll.forventet)) {
-    const faktisk = k.navn.navngi(les(sti, u, k));
+    const faktisk = k.navn.navngi(tellingen ? lesTellingen(sti, tellingen, k) : les(sti, u, k));
     const holder = stemmer(sti, faktisk, forventet);
     const melding = `${hvor}: ${sti} er ${JSON.stringify(faktisk)}, ventet ${JSON.stringify(forventet)}`;
     if (kontroll.rolle === 'mal') paastand(holder, melding);

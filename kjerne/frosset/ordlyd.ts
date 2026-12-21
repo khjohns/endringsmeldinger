@@ -535,6 +535,9 @@ export const BREVTEKSTENS_ORDLYD = {
   varsel: (hjemmel: Kravvarselhjemmel, arbeid: string | undefined, sak: string) =>
     `Totalentreprenøren varsler etter ${VARSLET_ETTER[hjemmel]} at totalentreprenøren vil kreve ${vilKreve(hjemmel)}${medBeskrivelsen(hjemmel, arbeid)} som følge av forholdet i ${sak}.`,
   ogsaaEtter3412: 'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2.',
+  /** EO-U54, EO-U55, LV-U84 punkt 1. Ordlyden er design. */
+  bestridelse: (utsagn: string[], endringsordre: string, brevet: string) =>
+    `Totalentreprenøren bestrider ${liste(utsagn)} i ${endringsordre}, sendt i ${brevet}.`,
   aksept: {
     godtar: (svaretGjelder: string, brevet: string) =>
       `Totalentreprenøren godtar byggherrens svar på ${svaretGjelder} i ${brevet}.`,
@@ -630,6 +633,28 @@ export const ENDRINGSORDRENS_ORD = {
           ? ` For dette forholdet gjelder endringsordren ${liste(sporene.map((s) => (s === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse')))}.`
           : ''
       } Endringsordren innebærer ikke at byggherren mener forholdet er en endring.`,
+  },
+  /** EO-U54: et utsagn i endringsordren omtalt i bestridelsen, og endringsordren. */
+  bestridt: {
+    endringsordre: (sakensKode: string) => `endringsordre ${sakensKode}`,
+    post: (navn: string) => `post ${navn}`,
+    avslag: {
+      kravpost: (betegnelse: string, sak: string) =>
+        `avslaget på kravposten «${betegnelse}» i ${sak}`,
+      produktivitet: (sak: string) => `avslaget på kravet om særskilt vederlagsjustering i ${sak}`,
+      frist: (sak: string) => `avslaget på kravet om fristforlengelse i ${sak}`,
+    },
+  },
+  /**
+   * EO-U49 punkt 39 og 40, EO-U57: det posten eller avslaget erstatter, med KOE-en som bestrider
+   * det, og tillegget når det regnes. Ordlyden er design.
+   */
+  erstatter: {
+    post: (navn: string, sakensKode: string) => `${navn} i endringsordre ${sakensKode}`,
+    avslag: (sakensKode: string) => `et avslag i endringsordre ${sakensKode}`,
+    linje: (hva: 'Posten' | 'Avslaget', utsagn: string[], saker: string[]) =>
+      `${hva} erstatter ${liste(utsagn)}, som totalentreprenøren bestrider i ${liste(saker)}.`,
+    tillegg: (beloep: string) => `Tillegget mot det posten erstatter, er ${beloep}.`,
   },
   /** EO-U49 punkt 21–24 og 69–70: postene og avslagene, med kravene under posten. */
   poster: {

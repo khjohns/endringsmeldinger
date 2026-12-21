@@ -5,6 +5,7 @@
  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
  */
 
+import { kravetIBestridelsen } from './bestridelse.ts';
 import { opplistet, PARTEN, PARTENS, stor } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
@@ -947,7 +948,8 @@ function kravetsNyttelast(
   utdypningKreves: boolean
 ): Avvisning | null {
   const { saken: u, dag: sendt } = p;
-  const sperre = nyttelastI(k.spor).kravsperre(k, p, sendt ?? brevetsDato);
+  const sperre =
+    kravetIBestridelsen(k, u) ?? nyttelastI(k.spor).kravsperre(k, p, sendt ?? brevetsDato);
   if (sperre) return sperre;
   const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;
   if (foerGrunnlaget) return foerGrunnlaget;

@@ -6,6 +6,7 @@
 import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import type {
+  BestridtUtsagn,
   Dokument,
   Domenehendelse,
   Enighetsgrunnlag,
@@ -208,6 +209,16 @@ export interface InngaarIEndringsordre {
   henvisning: string;
 }
 
+/**
+ * EO-U54, EO-U55: utsagnene i endringsordren i EO-saken `endringsordre` som KOE-en bestrider, fra
+ * brevet med den første påberopelsen. `dokument` er brevet.
+ */
+export interface Bestridelsen {
+  endringsordre: string;
+  utsagn: BestridtUtsagn[];
+  dokument: string;
+}
+
 export interface Utledning {
   versjon: number;
   regelversjon: number;
@@ -267,6 +278,8 @@ export interface Utledning {
    * regel leser merket (EO-U13).
    */
   inngaarIEndringsordre: InngaarIEndringsordre | null;
+  /** EO-U54: utsagnene i en endringsordre KOE-en bestrider, eller `null` når den ikke bestrider noe. */
+  bestridelsen: Bestridelsen | null;
   /**
    * HF-U35 punkt 10, MM-U13: TE har godtatt et svar på påberopelsen som prinsipalt påberoper
    * preklusjon etter § 32.2. Saken er ikke lukket når svaret godkjenner forholdet subsidiært.
