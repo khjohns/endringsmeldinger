@@ -2426,7 +2426,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
   const avgjortTekst =
     'Partene er enige om hvert krav som er sendt i løsningen, eller kravet er trukket';
 
-  it('OV-U19: når kravene er avgjort, står setningen i statusen og ikke som merknad (OV-U10)', async () => {
+  it('OV-U19: når kravene er avgjort, står setningen etter OV-U86 i statusen og ikke som merknad (OV-U10)', async () => {
     const bane = minnebane();
     await bygg(bane, [
       'godkjent_forhold',
@@ -2450,7 +2450,7 @@ describe('rettingen og visningen av et registrert brev (OV-U17, OV-U18, #1045)',
     godtatt(journal, registrering(), 'TE');
     const v = vist(journal);
     expect(v.status?.tekst).toBe(
-      `${avgjortTekst}. Saken har brev sendt utenfor appen. Appen vurderer ikke innholdet.`
+      `${avgjortTekst}. Saken har dokumentasjon som er registrert, men ikke sendt herfra.`
     );
     expect(v.merknader).not.toContain('brev_utenfor_appen');
   });
