@@ -22,6 +22,7 @@ import { inflateSync } from 'node:zlib';
 import fontkit from '@pdf-lib/fontkit';
 import {
   beginMarkedContent,
+  degrees,
   drawSvgPath,
   endMarkedContent,
   PDFArray,
@@ -36,6 +37,18 @@ import {
   rgb,
 } from 'pdf-lib';
 import type { Gjengivelsesdel } from '../kjerne/frosset/brevtekst.ts';
+import { deleneIBlanketten, tabelltekst } from '../kjerne/format/blanketten.ts';
+import {
+  type Blankettdel,
+  type Blanketthode,
+  blanketthodelinjene,
+  blankettsluttlinjene,
+  bunntekstraden,
+  type Lerret,
+  tegnBlanketten,
+  tegnBunnteksten,
+  type Tekststil,
+} from './blankettpdf.ts';
 import { sha256 } from './sjekksum.ts';
 
 const A4 = [595.28, 841.89] as const;
@@ -67,12 +80,15 @@ type Skriftfil = {
   tegnsett: ReturnType<typeof fontkit.create>;
 };
 
+/** Vektene en brevskrift kan ha ved siden av den vanlige. */
+type Skriftvekt = 'fet' | 'medium' | 'halvfet';
+
 type Skrift = Skriftfil & {
   /**
-   * Den fete varianten, som setter de samme kodepunktene med samme deling av glyfer
+   * De andre vektene, som setter de samme kodepunktene med samme deling av glyfer
    * (`brevskrift`). Reserveskriftene har ingen.
    */
-  fet?: Skriftfil;
+  vekter: Partial<Record<Skriftvekt, Skriftfil>>;
   /**
    * Kodepunktene skriften setter i et brev med tegnene `brukte`; resten går videre til neste
    * skrift. Uten `brukte` gjelder svaret et brev med alle tegnene.
@@ -88,7 +104,7 @@ const lokal = (fil: string) => new URL(`./skrift/${fil}`, import.meta.url);
 /**
  * Skriftene et brev kan settes i, med størrelsen i forhåndsvisningen i `Brev.svelte`
  * (`.interface-design/system.md`, «Typografi»), og den fete varianten til avsenderen og
- * mottakeren i hodet (LV-U102). Oslo Sans hentes fra `@oslokommune/punkt-assets`, med fast
+ * mottakeren i hodet (LV-U102). Medium og halvfet brukes i blanketten (LV-U112). Oslo Sans hentes fra `@oslokommune/punkt-assets`, med fast
  * versjon, og brukes bare i byggherrens brev, på grunn av lisensen (LV-U26). IBM Plex Sans
  * 2.0.0 ligger i `skrift/` med lisensen, ikke som pakke, fordi pakken sender telemetri til IBM
  * ved installasjonen (LV-U101). Plex står
@@ -108,13 +124,17 @@ const SKRIFTER = {
   plexSans: {
     fil: () => lokal('IBMPlexSans-Regular.woff'),
     fet: () => lokal('IBMPlexSans-Bold.woff'),
+    medium: () => lokal('IBMPlexSans-Medium.woff'),
+    halvfet: () => lokal('IBMPlexSans-SemiBold.woff'),
     stoerrelse: 11.5,
     delmengde: true,
   },
   sourceSerif4: { fil: () => lokal('SourceSerif4-Regular.ttf'), stoerrelse: 12, delmengde: true },
 } satisfies Record<
   string,
-  { fil: () => URL; fet?: () => URL; stoerrelse: number; delmengde: boolean }
+  { fil: () => URL; stoerrelse: number; delmengde: boolean } & Partial<
+    Record<Skriftvekt, () => URL>
+  >
 >;
 
 /** Navnet på en skrift i `SKRIFTER`. */
@@ -312,7 +332,7 @@ let lesteReserver: Skrift[] | undefined;
 function reserver(): Skrift[] {
   return (lesteReserver ??= RESERVEFILER.map((fil) => {
     const s = les(lokal(fil), true);
-    return { ...s, setter: (kode: number) => s.tegnsett.hasGlyphForCodePoint(kode) };
+    return { ...s, vekter: {}, setter: (kode: number) => s.tegnsett.hasGlyphForCodePoint(kode) };
   }));
 }
 
@@ -326,9 +346,14 @@ function reserver(): Skrift[] {
  * mellomrommene gjelder det laveste kodepunktet i skriften.
  */
 function brevskrift(navn: Skriftnavn): Skrift {
-  const oppgitt: { fil: () => URL; fet?: () => URL; delmengde: boolean } = SKRIFTER[navn];
+  const oppgitt: { fil: () => URL; delmengde: boolean } & Partial<Record<Skriftvekt, () => URL>> =
+    SKRIFTER[navn];
   const s = les(oppgitt.fil(), oppgitt.delmengde);
-  const fet = oppgitt.fet && les(oppgitt.fet(), oppgitt.delmengde);
+  const vekter: Skrift['vekter'] = {};
+  for (const vekt of ['fet', 'medium', 'halvfet'] as const) {
+    const fil = oppgitt[vekt];
+    if (fil) vekter[vekt] = les(fil(), oppgitt.delmengde);
+  }
   const tillatt = skriftenesKodepunkter();
   const glyfene = (skrift: Skriftfil) => {
     const medGlyf = new Map<number, number[]>();
@@ -340,19 +365,19 @@ function brevskrift(navn: Skriftnavn): Skrift {
     return medGlyf;
   };
   const medGlyf = glyfene(s);
-  // Valget av skrift per tegn gjøres med den vanlige varianten, så den fete må sette de samme
-  // tegnene og dele glyfer på samme måte; ellers gir lesingen tilbake et annet tegn.
-  if (
-    fet &&
-    !isDeepStrictEqual(
-      [...medGlyf.values()].map(String).sort(),
-      [...glyfene(fet).values()].map(String).sort()
+  // Valget av skrift per tegn gjøres med den vanlige varianten, så de andre vektene må sette de
+  // samme tegnene og dele glyfer på samme måte; ellers gir lesingen tilbake et annet tegn.
+  for (const vekt of Object.values(vekter))
+    if (
+      !isDeepStrictEqual(
+        [...medGlyf.values()].map(String).sort(),
+        [...glyfene(vekt).values()].map(String).sort()
+      )
     )
-  )
-    throw new Error(`den fete varianten av ${s.fil} setter ikke de samme tegnene`);
+      throw new Error(`${vekt.fil} setter ikke de samme tegnene som ${s.fil}`);
   return {
     ...s,
-    ...(fet ? { fet } : {}),
+    vekter,
     setter: (kode, brukte) => {
       if (!tillatt.has(kode) || !s.tegnsett.hasGlyphForCodePoint(kode)) return false;
       const alle = medGlyf.get(s.tegnsett.glyphForCodePoint(kode).id)!;
@@ -478,7 +503,7 @@ export function kontrollerSkrifter(): void {
       throw new Error('den første reserveskriften har ikke myk bindestrek');
     for (const navn of skriftnavn)
       for (const s of skrifter(navn))
-        for (const b of [s.bytes, ...(s.fet ? [s.fet.bytes] : [])]) fontkitMedBindestrek.create(b);
+        for (const { bytes } of [s, ...Object.values(s.vekter)]) fontkitMedBindestrek.create(bytes);
   } catch (feil) {
     throw new Error(`Skriftene til brev-PDF-en kan ikke brukes: ${(feil as Error).message}`);
   }
@@ -589,15 +614,18 @@ function linjer(
  * settingen fra `settingForProfil`.
  */
 export async function skrivBrevPdf(
-  innhold: string | Gjengivelsesdel[],
+  innhold: string | Brevdel[],
   tittel: string,
   tidspunkt: Date,
   avsender: Avsender,
-  hode?: BrevhodePdf,
+  hode?: BrevhodePdf | Blanketthode,
   setting?: Brevsetting
 ): Promise<Uint8Array> {
   return settBrevPdf(innhold, tittel, tidspunkt, setting ?? gjeldendeSetting(avsender), hode);
 }
+
+/** En del av brevet i PDF-en. En del i blankettform settes med rutene (#3166). */
+export type Brevdel = Gjengivelsesdel | Blankettdel;
 
 /** En linje i hodet. Dempet er en ledetekst eller en opplysning under hovedlinjen. */
 export interface Hodelinje {
@@ -661,7 +689,10 @@ const feltlinjer = (felt: Referansefelt | null): Hodelinje[] =>
  * Linjene i hodet i den rekkefølgen PDF-en setter og lesingen gir dem tilbake: venstre
  * referansefelt før høyre. Ren tekst og lesekontrollen bruker den samme rekkefølgen.
  */
-export const hodelinjene = (hode: BrevhodePdf): string[] =>
+export const hodelinjene = (hode: BrevhodePdf | Blanketthode): string[] =>
+  'ramme' in hode ? blanketthodelinjene(hode) : linjeneIHodet(hode);
+
+const linjeneIHodet = (hode: BrevhodePdf): string[] =>
   [
     ...hode.avsender,
     ...hode.mottaker,
@@ -674,11 +705,14 @@ export const hodelinjene = (hode: BrevhodePdf): string[] =>
  * Linjene etter brevteksten, i rekkefølgen PDF-en setter dem: hilsenen og underskriften, når
  * brevet har en, og kopilisten.
  */
-export const sluttlinjene = (hode: BrevhodePdf): string[] => [
-  ...(hode.hilsen ? [hode.hilsen] : []),
-  ...hode.underskrift.map((l) => l.tekst),
-  ...hode.kopi,
-];
+export const sluttlinjene = (hode: BrevhodePdf | Blanketthode): string[] =>
+  'ramme' in hode
+    ? blankettsluttlinjene(hode)
+    : [
+        ...(hode.hilsen ? [hode.hilsen] : []),
+        ...hode.underskrift.map((l) => l.tekst),
+        ...hode.kopi,
+      ];
 
 /**
  * Skriften og filene et brev fra avsenderen settes med: brevskriften, reserveskriftene og,
@@ -693,18 +727,33 @@ export interface Brevprofil {
   filer: Record<string, string>;
 }
 
-/** Hvordan et brev settes: skriften, om hodet har fet skrift, og om brevet har logoen. */
+/** Formen på brevet. Den følger brevtypen og avgjør profilen sammen med avsenderen (LV-U112). */
+export type Brevform = 'ordinaer' | 'blankett';
+
+/**
+ * Hvordan et brev settes: skriften, om hodet har fet skrift, om brevet har logoen, og om det er en
+ * blankett med vektene, margene og størrelsen den har.
+ */
 export interface Brevsetting {
   skrift: Skriftnavn;
   medFet: boolean;
   medLogo: boolean;
+  blankett?: boolean;
 }
 
-const profilen = ({ skrift, medFet, medLogo }: Brevsetting): Brevprofil => {
+/** Skriftfilene brevskriften bygges inn med i settingen, ved siden av den vanlige. */
+const vektene = (skrift: Skrift, { medFet, blankett }: Brevsetting): Skrift['vekter'] => {
+  const { fet, medium, halvfet } = skrift.vekter;
+  if (blankett) return { ...(medium ? { medium } : {}), ...(halvfet ? { halvfet } : {}) };
+  return medFet && fet ? { fet } : {};
+};
+
+const profilen = (setting: Brevsetting): Brevprofil => {
+  const { skrift, medLogo } = setting;
   const [brevets, ...resten] = skrifter(skrift);
   const filer = [
     brevets,
-    ...(medFet && brevets.fet ? [brevets.fet] : []),
+    ...Object.values(vektene(brevets, setting)),
     ...resten,
     ...(medLogo ? [logo()] : []),
   ];
@@ -718,22 +767,39 @@ const gjeldendeSetting = (avsender: Avsender): Brevsetting => {
   return { skrift, medFet: 'fet' in SKRIFTER[skrift], medLogo: MED_LOGO[avsender] };
 };
 
-const profiler = new Map<Avsender, Brevprofil>();
+/** Begge partenes blanketter har IBM Plex Sans og ingen logo (LV-U112, BL-9). */
+const BLANKETTSETTING: Brevsetting = {
+  skrift: 'plexSans',
+  medFet: false,
+  medLogo: false,
+  blankett: true,
+};
 
-/** Profilen et brev fra avsenderen fryses med nå. */
-export function brevprofil(avsender: Avsender): Brevprofil {
-  let profil = profiler.get(avsender);
-  if (!profil) profiler.set(avsender, (profil = profilen(gjeldendeSetting(avsender))));
+const profiler = new Map<Avsender | 'blankett', Brevprofil>();
+
+/** Profilen et brev fra avsenderen i formen fryses med nå. */
+export function brevprofil(avsender: Avsender, form: Brevform = 'ordinaer'): Brevprofil {
+  const setting = gjeldendeSetting(avsender);
+  const noekkel = form === 'blankett' ? form : avsender;
+  let profil = profiler.get(noekkel);
+  if (!profil)
+    profiler.set(noekkel, (profil = profilen(form === 'blankett' ? BLANKETTSETTING : setting)));
   return profil;
 }
 
 /**
  * Settingen til et brev frosset med `profil`, når serveren har de samme filene: den gjeldende,
  * eller en tidligere skrift for avsenderen, og hodet uten fet skrift når profilen er fra før den
- * (LV-U26, LV-U101). `null` når profilen ikke er en av dem.
+ * (LV-U26, LV-U101). En blankett har bare sin egen profil. `null` når profilen ikke er en av dem.
  */
-export function settingForProfil(profil: unknown, avsender: Avsender): Brevsetting | null {
+export function settingForProfil(
+  profil: unknown,
+  avsender: Avsender,
+  form: Brevform = 'ordinaer'
+): Brevsetting | null {
   const { medLogo } = gjeldendeSetting(avsender);
+  if (form === 'blankett')
+    return isDeepStrictEqual(profil, profilen(BLANKETTSETTING)) ? BLANKETTSETTING : null;
   for (const skrift of FROSNE_SKRIFTER[avsender])
     for (const medFet of 'fet' in SKRIFTER[skrift] ? [true, false] : [false]) {
       const setting = { skrift, medFet, medLogo };
@@ -742,18 +808,41 @@ export function settingForProfil(profil: unknown, avsender: Avsender): Brevsetti
   return null;
 }
 
+/** Margene og brødteksten i blanketten, fra prototypen: 15, 16 og 18 mm, og 10,5 pt. */
+const MM = 72 / 25.4;
+const BLANKETTMARG = { topp: 15 * MM, side: 16 * MM, bunn: 18 * MM };
+const BLANKETTSTOERRELSE = 10.5;
+/** Vinkelen på en skråstilt linje. Skriften har ingen kursiv i `skrift/`. */
+const SKRAA = degrees(12);
+
+const erBlankettdel = (del: Brevdel): del is Blankettdel =>
+  typeof del !== 'string' && 'ruter' in del;
+
+/** Ordene i delen, for valget av skrift per tegn. */
+const tekstenIDelen = (del: Blankettdel): string =>
+  [
+    del.overskrift ?? '',
+    ...deleneIBlanketten({ art: 'blankett', ruter: del.ruter }).map((d) =>
+      typeof d === 'string' ? d : Array.isArray(d) ? tabelltekst(d) : d.partstekst
+    ),
+  ].join('\n');
+
 /**
  * Brevet som PDF med settingen `setting`, som `skrivBrevPdf`. Tegntabellen prøver hver skrift.
  */
 export async function settBrevPdf(
-  innhold: string | Gjengivelsesdel[],
+  innhold: string | Brevdel[],
   tittel: string,
   tidspunkt: Date,
   setting: Brevsetting,
-  hode?: BrevhodePdf
+  hodet?: BrevhodePdf | Blanketthode
 ): Promise<Uint8Array> {
-  const { skrift: brevskrift, medFet, medLogo } = setting;
+  const { skrift: brevskrift, medLogo } = setting;
   const { stoerrelse } = SKRIFTER[brevskrift];
+  const blanketthode = hodet && 'ramme' in hodet ? hodet : undefined;
+  const hode = hodet && !('ramme' in hodet) ? hodet : undefined;
+  if (!blanketthode !== !setting.blankett)
+    throw new Error('blankettens hode og blankettens profil hører sammen');
   const pdf = await PDFDocument.create();
   pdf.setTitle(tittel);
   pdf.setProducer('Endringsmeldinger');
@@ -767,17 +856,25 @@ export async function settBrevPdf(
       ? normaliser(del)
       : Array.isArray(del)
         ? del.map((rad) => rad.map(normaliser))
-        : { ...del, partstekst: normaliser(del.partstekst) }
+        : erBlankettdel(del)
+          ? del
+          : { ...del, partstekst: normaliser(del.partstekst) }
   );
-  const bunn = hode ? bunntekstlinjene(hode, medLogo) : [];
-  const hodelinjer = hode ? [...hodelinjene(hode), ...sluttlinjene(hode)] : [];
+  const bunn = hode
+    ? bunntekstlinjene(hode, medLogo)
+    : blanketthode
+      ? [[...blanketthode.ramme.bunntekst, 'Side 0123456789 av']]
+      : [];
+  const hodelinjer = hodet ? [...hodelinjene(hodet), ...sluttlinjene(hodet)] : [];
   const tegn = [...hodelinjer.map(normaliser), ...bunn.flat().map(normaliser), ...deler]
     .map((del) =>
       typeof del === 'string'
         ? del
         : Array.isArray(del)
           ? del.map((rad) => rad.join(' ')).join('\n')
-          : `${del.ledetekst ?? ''}\n${del.partstekst}`
+          : erBlankettdel(del)
+            ? normaliser(tekstenIDelen(del))
+            : `${del.ledetekst ?? ''}\n${del.partstekst}`
     )
     .join('\n')
     .replace(/\n/g, '');
@@ -788,11 +885,15 @@ export async function settBrevPdf(
     pdf.embedFont(s.bytes, { subset: s.delmengde, features: UTEN_SUBSTITUSJON });
   const alle = skrifter(brevskrift);
   const innbygd = await Promise.all(alle.map((s, i) => (brukt.has(i) ? bygg(s) : null)));
-  // Den fete står bare i hodet og bunnteksten.
-  const fet = hode && medFet && alle[0].fet && brukt.has(0) ? await bygg(alle[0].fet) : null;
-  const settes = (t: string, str = stoerrelse, medFetSkrift = false) =>
+  // Den fete står i hodet, bunnteksten og rutene i et ordinært brev, og de andre i blanketten.
+  const harRuter = deler.some(erBlankettdel);
+  const tykke: Partial<Record<Skriftvekt, PDFFont>> = {};
+  if (brukt.has(0) && (hodet || harRuter))
+    for (const [vekt, fil] of Object.entries(vektene(alle[0], setting)))
+      tykke[vekt as Skriftvekt] = await bygg(fil);
+  const settes = (t: string, str = stoerrelse, vekt: Skriftvekt | null = null) =>
     loep(t, brevskrift, brukte).map((l) => {
-      const skrift = (l.skrift === 0 && medFetSkrift && fet) || innbygd[l.skrift]!;
+      const skrift = (l.skrift === 0 && vekt && tykke[vekt]) || innbygd[l.skrift]!;
       return { ...l, skrift, bredde: skrift.widthOfTextAtSize(l.tekst, str) };
     });
   const bredder = new Map<string, number>();
@@ -806,7 +907,7 @@ export async function settBrevPdf(
     (t: string) =>
       str === stoerrelse && !medFetSkrift
         ? maal(t)
-        : settes(t, str, medFetSkrift).reduce((sum, l) => sum + l.bredde, 0);
+        : settes(t, str, medFetSkrift ? 'fet' : null).reduce((sum, l) => sum + l.bredde, 0);
   const bredde = A4[0] - 2 * MARG;
   const linjehoeyde = stoerrelse * LINJEHOEYDE;
   // Bunnteksten står under en linje nederst på hver side, og teksten slutter en linje over den.
@@ -847,7 +948,7 @@ export async function settBrevPdf(
   type Stil = { str: number; dempet: boolean; fet: boolean };
   const BROED: Stil = { str: stoerrelse, dempet: false, fet: false };
   const tegnLoep = (t: string, x: number, stil = BROED) => {
-    for (const l of settes(t, stil.str, stil.fet)) {
+    for (const l of settes(t, stil.str, stil.fet ? 'fet' : null)) {
       side.drawText(l.tekst, {
         x,
         y,
@@ -962,7 +1063,104 @@ export async function settBrevPdf(
       tegnHodelinjer([{ tekst: hode.tittel }], str);
     }
   }
-  for (const [i, del] of deler.entries()) {
+  /** Siden som et lerret for rutene (`blankettpdf.ts`). */
+  const lerret = (
+    maalene: Pick<Lerret, 'venstre' | 'bredde' | 'topp' | 'bunn' | 'stoerrelse'>
+  ): Lerret => {
+    const bredden = new Map<string, number>();
+    const vekten = ({ vekt }: Tekststil): Skriftvekt | null =>
+      vekt === 'normal' ? null : vekt === 'halvfet' && !tykke.halvfet ? 'fet' : vekt;
+    let artefakt = false;
+    const merket = (merke: string, tegn: () => void) => {
+      side.pushOperators(beginMarkedContent(merke));
+      tegn();
+      side.pushOperators(endMarkedContent());
+    };
+    return {
+      ...maalene,
+      maal(tekst, stil) {
+        const noekkel = `${stil.str} ${stil.vekt} ${tekst}`;
+        let b = bredden.get(noekkel);
+        if (b === undefined)
+          bredden.set(
+            noekkel,
+            (b = settes(tekst, stil.str, vekten(stil)).reduce((sum, l) => sum + l.bredde, 0))
+          );
+        return b;
+      },
+      tekst(tekst, x, hoeyde, stil) {
+        for (const bit of settes(tekst, stil.str, vekten(stil))) {
+          side.drawText(bit.tekst, {
+            x,
+            y: hoeyde,
+            size: stil.str,
+            font: bit.skrift,
+            color: rgb(stil.graa, stil.graa, stil.graa),
+            ...(stil.kursiv ? { ySkew: SKRAA } : {}),
+          });
+          x += bit.bredde;
+        }
+      },
+      flate(x, bunnen, b, h, graa) {
+        side.drawRectangle({ x, y: bunnen, width: b, height: h, color: rgb(graa, graa, graa) });
+      },
+      strek([x0, y0], [x1, y1], tykkelse, graa) {
+        side.drawLine({
+          start: { x: x0, y: y0 },
+          end: { x: x1, y: y1 },
+          thickness: tykkelse,
+          color: rgb(graa, graa, graa),
+        });
+      },
+      skille() {
+        side.pushOperators(
+          PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
+        );
+      },
+      delt(tegn) {
+        if (artefakt) return tegn();
+        merket(DELT, tegn);
+      },
+      artefakt(tegn) {
+        artefakt = true;
+        merket(ARTEFAKT, tegn);
+        artefakt = false;
+      },
+      nySide() {
+        side = pdf.addPage([...A4]);
+      },
+    };
+  };
+  if (blanketthode) {
+    if (!deler.every(erBlankettdel)) throw new Error('blanketten har en del uten ruter');
+    const { ramme } = blanketthode;
+    const l = lerret({
+      venstre: BLANKETTMARG.side,
+      bredde: A4[0] - 2 * BLANKETTMARG.side,
+      topp: A4[1] - BLANKETTMARG.topp,
+      bunn: BLANKETTMARG.bunn,
+      stoerrelse: BLANKETTSTOERRELSE,
+    });
+    l.bunn += bunntekstraden(l, ramme, 'Side 99 av 99').hoeyde + BLANKETTSTOERRELSE;
+    tegnBlanketten(l, deler, l.topp, blanketthode);
+    const sider = pdf.getPages();
+    for (const [n, s] of sider.entries()) {
+      side = s;
+      const raden = bunntekstraden(l, ramme, `Side ${n + 1} av ${sider.length}`);
+      l.artefakt(() => tegnBunnteksten(l, raden, BLANKETTMARG.bunn + raden.hoeyde));
+    }
+  }
+  for (const [i, del] of blanketthode ? [] : deler.entries()) {
+    if (erBlankettdel(del)) {
+      // Rutene etter hverandre i et brev med det ordinære hodet settes under ett.
+      if (i > 0 && erBlankettdel(deler[i - 1])) continue;
+      if (i > 0 || hode) tegnLinje('');
+      const slutt = deler.findIndex((d, j) => j > i && !erBlankettdel(d));
+      const l = lerret({ venstre: MARG, bredde, topp: A4[1] - MARG, bunn: nederst, stoerrelse });
+      const rutene = deler.slice(i, slutt < 0 ? undefined : slutt).filter(erBlankettdel);
+      y = tegnBlanketten(l, rutene, Math.min(y + stoerrelse, l.topp)) - stoerrelse / 2;
+      continue;
+    }
     if (i > 0 || hode) tegnLinje('');
     if (typeof del === 'string') {
       for (const linje of del.split('\n')) tegnLinje(linje);
@@ -1016,7 +1214,10 @@ export async function settBrevPdf(
     }
   }
   await pdf.flush();
-  const hele = [...alle.map((s, i) => [s, innbygd[i]] as const), [alle[0].fet, fet] as const];
+  const hele = [
+    ...alle.map((s, i) => [s, innbygd[i]] as const),
+    ...Object.entries(tykke).map(([v, f]) => [alle[0].vekter[v as Skriftvekt], f] as const),
+  ];
   for (const [s, innbygget] of hele)
     if (s && innbygget && !s.delmengde && erOpenTypeMedCff(s.bytes))
       somOpenTypeMedCff(pdf, innbygget);

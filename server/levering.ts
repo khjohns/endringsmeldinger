@@ -38,11 +38,14 @@ import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
 import { brevmerking } from '../kjerne/format/brevet.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
-import { brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
+import { blankettrammeI, brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
 import { FORMAT_MED_BREVHODE, FORMAT_MED_RAMMETEKST } from '../kjerne/format/format.ts';
 import { postadresselinjer, rammetekst } from '../kjerne/frosset/brevhode.ts';
 import { medLedeteksten } from '../kjerne/frosset/tekst.ts';
+import type { Blanketthode } from './blankettpdf.ts';
 import {
+  type Brevdel,
+  type Brevform,
   type BrevhodePdf,
   hodelinjene,
   sluttlinjene,
@@ -158,7 +161,7 @@ export function lagOppdrag(
       dokument: rad.data,
       brevtekst,
       merking: merket,
-      brevprofil: merket ? brevprofil(rad.aktor_rolle) : null,
+      brevprofil: merket ? brevprofil(rad.aktor_rolle, brevformen(rad.data)) : null,
     },
     dokument: merket ? { noekkel: rad.event_id, filnavn: `${merket}.pdf` } : null,
     maal: {
@@ -203,9 +206,25 @@ export function gjengiOppdrag(innhold: Record<string, unknown>): string | null {
     .join('\n\n');
 }
 
+/** Et brev med ordene rundt en blankett er en blankett. Andre brev har den ordinære formen. */
+const brevformen = (dokument: Record<string, unknown> | undefined): Brevform =>
+  dokument?.blankettramme === undefined ? 'ordinaer' : 'blankett';
+
+/**
+ * Hodet og avslutningen i et brev i blankettform, slik de ble frosset (BL-14–BL-16).
+ *
+ * @throws UgjengivbartBrev når ordene ikke har formen i formatet
+ */
+function blanketthodet({ dokument, hendelsesformat }: Oppdragsbrev): Blanketthode {
+  const ramme = blankettrammeI({ data: dokument, format: hendelsesformat } as Journalrad);
+  if (!ramme) throw new UgjengivbartBrev('Ordene rundt blanketten har ikke formen i formatet');
+  return { tittel: dokument?.brevtittel ?? null, ramme };
+}
+
 /** LV-U88 og #1173, føringen 07.11. */
-function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | string {
+function gjengiBrevhodet(brev: Oppdragsbrev): BrevhodePdf | Blanketthode | string {
   if (!brev.merking) throw new UgjengivbartBrev('Oppdraget har brevtekst, men ingen merking');
+  if (brevformen(brev.dokument) === 'blankett') return blanketthodet(brev);
   const dokument = brev.dokument;
   const tittel = dokument?.brevtittel;
   const deresRef = dokument?.deres_ref ?? [];
@@ -296,11 +315,25 @@ const brevteksten = (brev: Oppdragsbrev & { brevtekst: Avsnitt[] }): Avsnitt[] =
     ? brev.brevtekst.map(medLedeteksten)
     : brev.brevtekst;
 
-function hodelinjer(hode: BrevhodePdf | string): string[] {
+/** Delene i PDF-en: rutene i en blankett, og ellers teksten, tabellene og partens tekst. */
+const deleneIPdf = (brevtekst: Avsnitt[]): Brevdel[] =>
+  brevtekst.flatMap((a): Brevdel[] => {
+    if (a.oppbygning?.art !== 'blankett') return deleneTilGjengivelse([a]);
+    const { del, ruter } = a.oppbygning;
+    return [
+      {
+        ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
+        ...(del === undefined ? {} : { nummer: del }),
+        ruter,
+      },
+    ];
+  });
+
+function hodelinjer(hode: BrevhodePdf | Blanketthode | string): string[] {
   return typeof hode === 'string' ? hode.split('\n') : hodelinjene(hode);
 }
 
-const sluttlinjer = (hode: BrevhodePdf | string) =>
+const sluttlinjer = (hode: BrevhodePdf | Blanketthode | string) =>
   typeof hode === 'string' ? [] : sluttlinjene(hode);
 
 interface Oppdragsbrev {
@@ -348,7 +381,7 @@ export async function brevdokument(
   const navn = dokumentnavn(innhold, dokumentnoekkel);
   const brev = innhold.brev as Oppdragsbrev;
   if (!brev.brevtekst) throw new UgjengivbartBrev('Oppdraget har et dokument, men ingen brevtekst');
-  const setting = settingForProfil(brev.brevprofil, brev.avsender.part);
+  const setting = settingForProfil(brev.brevprofil, brev.avsender.part, brevformen(brev.dokument));
   if (!setting)
     throw new UgjengivbartBrev(
       brev.brevprofil
@@ -358,7 +391,7 @@ export async function brevdokument(
   const tittel = `${grunnnavn(innhold)}.pdf`;
   const hode = gjengiBrevhodet(brev);
   const frosne = brevteksten({ ...brev, brevtekst: brev.brevtekst });
-  const deler = deleneTilGjengivelse(frosne);
+  const deler = deleneIPdf(frosne);
   let pdf: Uint8Array;
   try {
     pdf = await skrivBrevPdf(
@@ -393,6 +426,13 @@ export async function brevdokument(
     throw new UgjengivbartBrev('PDF-en gjengir ikke brevteksten tro');
   if (!gjengirLedetekstene(tekst.slice(start.length, tekst.length - slutt.length), frosne))
     throw new UgjengivbartBrev('PDF-en gjengir ikke ledetekstene over partens tekst tro');
+  // Et tall i feil celle og en fotnote for mye endrer det parten sier, så en blankett har
+  // nøyaktig de frosne ordene i leserekkefølgen.
+  if (
+    frosne.some((a) => a.oppbygning?.art === 'blankett') &&
+    tekst !== normaliser(gjengiOppdrag(innhold) ?? '')
+  )
+    throw new UgjengivbartBrev('PDF-en har andre ord enn blanketten, eller i en annen rekkefølge');
   return { navn, innhold: pdf };
 }
 
