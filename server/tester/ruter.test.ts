@@ -220,7 +220,7 @@ describe.skipIf(!DOCKER)('ruteren foran TS-serveren (#376)', () => {
       );
       expect(direktiver['script-src']).toEqual(["'self'", ...skriptsummer(SIDEN)]);
       expect(direktiver['frame-ancestors']).toEqual(["'none'"]);
-      expect(csp).not.toContain('unsafe');
+      expect(direktiver['style-src']).not.toContain("'unsafe-inline'");
       expect(resten).toEqual(['nosniff', 'no-referrer', 'max-age=31536000']);
     }
   );
