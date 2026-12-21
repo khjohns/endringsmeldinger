@@ -8,7 +8,16 @@ import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { KOE_17, PAABEROPELSE, VEDERLAG_DELVIS, sak, sakMedKrav, svar, tekst } from './brevsak.ts';
+import {
+  KOE_17,
+  PAABEROPELSE,
+  TREKKET,
+  VEDERLAG_DELVIS,
+  sak,
+  sakMedKrav,
+  svar,
+  tekst,
+} from './brevsak.ts';
 
 const tittelopplysninger: Tittelopplysninger = {
   sak: KOE_17,
@@ -66,9 +75,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       traadtittel: 'Påberopelse av irregulær endring',
       brevtittel: 'Påberopelse av irregulær endring i sak KOE-17',
     });
-    const endret = medFormat2(brev, {
-      brevtittel: 'Krav som følge av et irregulært pålegg · KOE-17',
-    });
+    const brevtittel = 'Krav som følge av et irregulært pålegg · KOE-17';
+    const endret = { ...brev, data: { ...brev.data, brevtittel } };
     const lesSaken = (rad: Journalrad) => utledJournal([...s.journal.slice(0, -1), rad], KJERNE);
     expect(s.u().forstaatt).toBe(true);
     const utledet = lesSaken(endret);
@@ -415,7 +423,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
 
   it('leser format 1 til 5, mens en eldre leser stopper ved et nyere format (B-10)', () => {
     const s = sak();
-    const nyest = s.send('TE', PAABEROPELSE);
+    s.send('TE', PAABEROPELSE);
+    const nyest = s.send('TE', TREKKET);
     expect(nyest.format).toBe(5);
     expect(les(nyest)).toMatchObject({ art: 'dokument' });
     expect(les(nyest, 4)).toMatchObject({ art: 'ukjent', grunn: 'format 5' });

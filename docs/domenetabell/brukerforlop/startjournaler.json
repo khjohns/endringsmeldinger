@@ -130,8 +130,45 @@
             "brevtekst": [
               {
                 "gjelder": "1975bfcf-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («BH påberoper at vederlagsvarselet kom for sent, og TE godtar svaret») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av manglende medvirkning eller leveranser fra byggherren i sak KOE-17",
@@ -244,16 +281,35 @@
             "brevtekst": [
               {
                 "gjelder": "1975bfcf-0000-4000-8000-00000000000c",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av manglende medvirkning eller leveranser fra byggherren i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "1975bfcf-0000-4000-8000-00000000000c",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Byggherren erkjenner at tegningene kom for sent.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren har risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren erkjenner at tegningene kom for sent."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -860,8 +916,45 @@
             "brevtekst": [
               {
                 "gjelder": "ca5f0a19-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE korrigerer datoen pålegget ble mottatt») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                "utdypning": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -985,49 +1078,91 @@
             "brevtekst": [
               {
                 "gjelder": "ca5f0a19-0000-4000-8000-00000000000e",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "ca5f0a19-0000-4000-8000-00000000000e",
                 "punkt": "32.2",
-                "overskrift": "1. Varselet etter punkt 32.2",
-                "laast": "1. Varselet etter punkt 32.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent.",
+                "overskrift": "1 Forholdet",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent."
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 32.2",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "ca5f0a19-0000-4000-8000-000000000005",
+                            "element": "ca5f0a19-0000-4000-8000-000000000006"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
                 "gjelder": "ca5f0a19-0000-4000-8000-00000000000e",
                 "punkt": "forhold",
-                "overskrift": "2. Forholdet",
-                "laast": "2. Forholdet\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem\n\nByggherren er enig i at pålegget innebærer en endring.",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem"
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem."
+                        }
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "Byggherren er enig i at pålegget innebærer en endring."
+                      "art": "felt",
+                      "ledetekst": "Byggherrens svar",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren er enig i at pålegget innebærer en endring.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring.",
-                "ledetekst": "Begrunnelse"
+                "laast": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem.\n\nByggherrens svar Byggherren er enig i at pålegget innebærer en endring.\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -1280,8 +1415,45 @@
             "brevtekst": [
               {
                 "gjelder": "c85f06f3-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE vil rette datoen i en ny versjon av påberopelsen og blir vist til korrigeringen») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                "utdypning": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -1405,49 +1577,91 @@
             "brevtekst": [
               {
                 "gjelder": "c85f06f3-0000-4000-8000-00000000000e",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "c85f06f3-0000-4000-8000-00000000000e",
                 "punkt": "32.2",
-                "overskrift": "1. Varselet etter punkt 32.2",
-                "laast": "1. Varselet etter punkt 32.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent.",
+                "overskrift": "1 Forholdet",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent."
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 32.2",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "c85f06f3-0000-4000-8000-000000000005",
+                            "element": "c85f06f3-0000-4000-8000-000000000006"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
                 "gjelder": "c85f06f3-0000-4000-8000-00000000000e",
                 "punkt": "forhold",
-                "overskrift": "2. Forholdet",
-                "laast": "2. Forholdet\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem\n\nByggherren er enig i at pålegget innebærer en endring.",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem"
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem."
+                        }
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "Byggherren er enig i at pålegget innebærer en endring."
+                      "art": "felt",
+                      "ledetekst": "Byggherrens svar",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren er enig i at pålegget innebærer en endring.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært godtas at forholdet er en endring.",
-                "ledetekst": "Begrunnelse"
+                "laast": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem.\n\nByggherrens svar Byggherren er enig i at pålegget innebærer en endring.\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -1698,8 +1912,45 @@
             "brevtekst": [
               {
                 "gjelder": "cd5f0ed2-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE korrigerer datoen pålegget ble mottatt i en lukket sak») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                "utdypning": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren ga pålegg om å flytte ventilasjonssjakten i plan 3."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -1823,49 +2074,91 @@
             "brevtekst": [
               {
                 "gjelder": "cd5f0ed2-0000-4000-8000-00000000000e",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "cd5f0ed2-0000-4000-8000-00000000000e",
                 "punkt": "32.2",
-                "overskrift": "1. Varselet etter punkt 32.2",
-                "laast": "1. Varselet etter punkt 32.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent.",
+                "overskrift": "1 Forholdet",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent."
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 32.2",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "cd5f0ed2-0000-4000-8000-000000000005",
+                            "element": "cd5f0ed2-0000-4000-8000-000000000006"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
                 "gjelder": "cd5f0ed2-0000-4000-8000-00000000000e",
                 "punkt": "forhold",
-                "overskrift": "2. Forholdet",
-                "laast": "2. Forholdet\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem\n\nByggherren avslår kravet på endringsordre (punkt 32.3 første ledd b).",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem"
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem."
+                        }
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "Byggherren avslår kravet på endringsordre (punkt 32.3 første ledd b)."
+                      "art": "felt",
+                      "ledetekst": "Byggherrens svar",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Varselet etter punkt 32.2 kom for sent. Subsidiært avslås kravet på endringsordre."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Varselet etter punkt 32.2 kom for sent. Subsidiært avslås kravet på endringsordre.",
-                "ledetekst": "Begrunnelse"
+                "laast": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem.\n\nByggherrens svar Byggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -2251,8 +2544,45 @@
             "brevtekst": [
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («TE er uenig i svaret og sender et innlegg, og byggherren svarer med et innlegg») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av manglende medvirkning eller leveranser fra byggherren i sak KOE-17",
@@ -2365,16 +2695,35 @@
             "brevtekst": [
               {
                 "gjelder": "1b75c2f5-0000-4000-8000-00000000000c",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av manglende medvirkning eller leveranser fra byggherren i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "1b75c2f5-0000-4000-8000-00000000000c",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Byggherren erkjenner at tegningene kom for sent.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren har risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren erkjenner at tegningene kom for sent."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -3296,8 +3645,45 @@
             "brevtekst": [
               {
                 "gjelder": "1475b7f0-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («BH avslår forholdet og påberoper at vederlagsvarselet kom for sent») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av manglende medvirkning eller leveranser fra byggherren i sak KOE-17",
@@ -3410,16 +3796,35 @@
             "brevtekst": [
               {
                 "gjelder": "1475b7f0-0000-4000-8000-00000000000c",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av manglende medvirkning eller leveranser fra byggherren i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "1475b7f0-0000-4000-8000-00000000000c",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren har ikke risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Tegningene ble levert til avtalt tid etter den reviderte fremdriftsplanen.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren bestrider å ha risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Tegningene ble levert til avtalt tid etter den reviderte fremdriftsplanen."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren bestrider å ha risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -3936,8 +4341,45 @@
             "brevtekst": [
               {
                 "gjelder": "1575b983-0000-4000-8000-000000000008",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («TE oppretter saken og påberoper forholdet») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                "utdypning": "Byggherren påla i byggemøtet 15. september 2026 at fasaden skal ha teglforblending i stedet for platekledning, som beskrevet i kontrakten."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren påla i byggemøtet 15. september 2026 at fasaden skal ha teglforblending i stedet for platekledning, som beskrevet i kontrakten."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -4104,8 +4546,45 @@
             "brevtekst": [
               {
                 "gjelder": "af55e53c-0000-4000-8000-00000000002f",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («BH sender én endringsordre for tre KOE-saker») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                "utdypning": "BH påla at tunnelportalen forlenges med fire meter."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "BH påla at tunnelportalen forlenges med fire meter."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -4360,8 +4839,45 @@
                 "brevtekst": [
                   {
                     "gjelder": "af55e53c-0000-4000-8000-00000000000b",
-                    "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-18 («Flytting av sjakt for heis B») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                    "utdypning": "BH påla på byggemøtet at sjakten for heis B flyttes to akser mot øst."
+                    "punkt": "forhold",
+                    "overskrift": "1 Forholdet",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 1,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                              "standpunkt": true
+                            }
+                          ]
+                        },
+                        {
+                          "art": "felt",
+                          "ledetekst": "Pålegget ble mottatt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "15. september 2026"
+                            }
+                          ]
+                        },
+                        {
+                          "art": "utdypning",
+                          "ledetekst": "Totalentreprenørens beskrivelse",
+                          "tekster": [
+                            {
+                              "noekkel": "forhold",
+                              "tekst": "BH påla på byggemøtet at sjakten for heis B flyttes to akser mot øst."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
                   }
                 ],
                 "brevtittel": "Påberopelse av irregulær endring i sak KOE-18",
@@ -4484,16 +5000,49 @@
                 "brevtekst": [
                   {
                     "gjelder": "af55e53c-0000-4000-8000-000000000013",
-                    "punkt": "innledning",
-                    "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-018-01 av 1. oktober 2026."
-                  },
-                  {
-                    "gjelder": "af55e53c-0000-4000-8000-000000000013",
                     "punkt": "forhold",
-                    "overskrift": "1. Forholdet",
-                    "laast": "1. Forholdet\n\nSvaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3: byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i brev K201-KOE-018-01 av 1. oktober 2026: «BH påla på byggemøtet at sjakten for heis B flyttes to akser mot øst.».",
-                    "utdypning": "Byggherren er enig i at pålegget er en endring.",
-                    "ledetekst": "Begrunnelse"
+                    "overskrift": "1 Forholdet",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 1,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i ",
+                              "standpunkt": true
+                            },
+                            {
+                              "art": "brevhenvisning",
+                              "tekst": "brev 1 av 1. oktober 2026",
+                              "kilde": {
+                                "dokument": "af55e53c-0000-4000-8000-00000000000a",
+                                "element": "af55e53c-0000-4000-8000-00000000000b"
+                              },
+                              "standpunkt": true
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ": «BH påla på byggemøtet at sjakten for heis B flyttes to akser mot øst.».",
+                              "standpunkt": true
+                            }
+                          ]
+                        },
+                        {
+                          "art": "utdypning",
+                          "ledetekst": "Byggherrens begrunnelse",
+                          "tekster": [
+                            {
+                              "noekkel": "forhold",
+                              "tekst": "Byggherren er enig i at pålegget er en endring."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "1 Forholdet\n\nSvaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i brev 1 av 1. oktober 2026: «BH påla på byggemøtet at sjakten for heis B flyttes to akser mot øst.».\n\nByggherrens begrunnelse"
                   }
                 ],
                 "brevtittel": "Svar på forholdet i sak KOE-18",
@@ -4752,8 +5301,45 @@
                 "brevtekst": [
                   {
                     "gjelder": "af55e53c-0000-4000-8000-00000000001d",
-                    "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-21 («Ny trasé for overvann langs tunnelportalen») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                    "utdypning": "BH påla at overvannet føres langs tunnelportalen i stedet for under portalbygget."
+                    "punkt": "forhold",
+                    "overskrift": "1 Forholdet",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 1,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                              "standpunkt": true
+                            }
+                          ]
+                        },
+                        {
+                          "art": "felt",
+                          "ledetekst": "Pålegget ble mottatt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "15. september 2026"
+                            }
+                          ]
+                        },
+                        {
+                          "art": "utdypning",
+                          "ledetekst": "Totalentreprenørens beskrivelse",
+                          "tekster": [
+                            {
+                              "noekkel": "forhold",
+                              "tekst": "BH påla at overvannet føres langs tunnelportalen i stedet for under portalbygget."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
                   }
                 ],
                 "brevtittel": "Påberopelse av irregulær endring i sak KOE-21",
@@ -4876,16 +5462,49 @@
                 "brevtekst": [
                   {
                     "gjelder": "af55e53c-0000-4000-8000-000000000025",
-                    "punkt": "innledning",
-                    "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-021-01 av 1. oktober 2026."
-                  },
-                  {
-                    "gjelder": "af55e53c-0000-4000-8000-000000000025",
                     "punkt": "forhold",
-                    "overskrift": "1. Forholdet",
-                    "laast": "1. Forholdet\n\nSvaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3: byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i brev K201-KOE-021-01 av 1. oktober 2026: «BH påla at overvannet føres langs tunnelportalen i stedet for under portalbygget.».",
-                    "utdypning": "Byggherren er enig i at pålegget er en endring.",
-                    "ledetekst": "Begrunnelse"
+                    "overskrift": "1 Forholdet",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 1,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i ",
+                              "standpunkt": true
+                            },
+                            {
+                              "art": "brevhenvisning",
+                              "tekst": "brev 1 av 1. oktober 2026",
+                              "kilde": {
+                                "dokument": "af55e53c-0000-4000-8000-00000000001c",
+                                "element": "af55e53c-0000-4000-8000-00000000001d"
+                              },
+                              "standpunkt": true
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ": «BH påla at overvannet føres langs tunnelportalen i stedet for under portalbygget.».",
+                              "standpunkt": true
+                            }
+                          ]
+                        },
+                        {
+                          "art": "utdypning",
+                          "ledetekst": "Byggherrens begrunnelse",
+                          "tekster": [
+                            {
+                              "noekkel": "forhold",
+                              "tekst": "Byggherren er enig i at pålegget er en endring."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "1 Forholdet\n\nSvaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i brev 1 av 1. oktober 2026: «BH påla at overvannet føres langs tunnelportalen i stedet for under portalbygget.».\n\nByggherrens begrunnelse"
                   }
                 ],
                 "brevtittel": "Svar på forholdet i sak KOE-21",
@@ -5370,8 +5989,45 @@
             "brevtekst": [
               {
                 "gjelder": "2075cad4-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («Byggherren svarer på påberopelsen av forholdet, og totalentreprenøren tar stilling til svaret») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                "utdypning": "Byggherren påla i byggemøtet 15. september 2026 at fasaden skal ha teglforblending i stedet for platekledning, som beskrevet i kontrakten."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren påla i byggemøtet 15. september 2026 at fasaden skal ha teglforblending i stedet for platekledning, som beskrevet i kontrakten."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -5629,49 +6285,91 @@
             "brevtekst": [
               {
                 "gjelder": "2075cad4-0000-4000-8000-000000000014",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "2075cad4-0000-4000-8000-000000000014",
                 "punkt": "32.2",
-                "overskrift": "1. Varselet etter punkt 32.2",
-                "laast": "1. Varselet etter punkt 32.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent.",
+                "overskrift": "1 Forholdet",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 i brev K201-KOE-017-01 av 1. oktober 2026 kom for sent."
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 32.2",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "2075cad4-0000-4000-8000-000000000005",
+                            "element": "2075cad4-0000-4000-8000-000000000006"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "1 Forholdet\n\nVarselet punkt 32.2 Byggherren gjør gjeldende at varselet i brev 1 av 1. oktober 2026 kom for sent."
               },
               {
                 "gjelder": "2075cad4-0000-4000-8000-000000000014",
                 "punkt": "forhold",
-                "overskrift": "2. Forholdet",
-                "laast": "2. Forholdet\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem\n\nByggherren er enig i at pålegget innebærer en endring.",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem"
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem."
+                        }
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "Byggherren er enig i at pålegget innebærer en endring."
+                      "art": "felt",
+                      "ledetekst": "Byggherrens svar",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren er enig i at pålegget innebærer en endring.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Varselet kom lenge etter pålegget i byggemøtet. Subsidiært er byggherren enig i at pålegget innebærer en endring."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Varselet kom lenge etter pålegget i byggemøtet. Subsidiært er byggherren enig i at pålegget innebærer en endring.",
-                "ledetekst": "Begrunnelse"
+                "laast": "Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 ikke fører frem.\n\nByggherrens svar Byggherren er enig i at pålegget innebærer en endring.\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -5933,8 +6631,45 @@
             "brevtekst": [
               {
                 "gjelder": "a77d5b1e-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («TE sender flere varsler i ett brev, med arbeidet hvert varsel gjelder») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Tegningene for grøftene viser en trasé som krysser eksisterende kum og fjernvarmerør."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Tegningene for grøftene viser en trasé som krysser eksisterende kum og fjernvarmerør."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -6303,8 +7038,45 @@
             "brevtekst": [
               {
                 "gjelder": "a46c0d44-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Partene ser stillingen i vederlaget») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -7120,8 +7892,45 @@
             "brevtekst": [
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Partene ser stillingen i fristforlengelsen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -7919,8 +8728,45 @@
             "brevtekst": [
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («TE godtar byggherrens svar etter akseptfristen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -8796,8 +9642,45 @@
             "brevtekst": [
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -9317,8 +10200,45 @@
             "brevtekst": [
               {
                 "gjelder": "986bfa60-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Totalentreprenøren oppgir når utgiftene etter punkt 34.1.3 ble kjent, og endrer datoen») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -9431,16 +10351,35 @@
             "brevtekst": [
               {
                 "gjelder": "986bfa60-0000-4000-8000-00000000000c",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "986bfa60-0000-4000-8000-00000000000c",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 24.1).",
-                "utdypning": "Byggherren er enig i at forholdet er en svikt i prosjekteringen.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren har risikoen for forholdet (NS 8407 punkt 24.1, jf. punkt 34.1.2).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren er enig i at forholdet er en svikt i prosjekteringen."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 24.1, jf. punkt 34.1.2).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -10251,8 +11190,45 @@
             "brevtekst": [
               {
                 "gjelder": "14fac519-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -10365,16 +11341,35 @@
             "brevtekst": [
               {
                 "gjelder": "14fac519-0000-4000-8000-00000000000c",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "14fac519-0000-4000-8000-00000000000c",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 24.1).",
-                "utdypning": "Byggherren er enig i at forholdet er en svikt i prosjekteringen.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren har risikoen for forholdet (NS 8407 punkt 24.1, jf. punkt 34.1.2).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren er enig i at forholdet er en svikt i prosjekteringen."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 24.1, jf. punkt 34.1.2).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -11135,8 +12130,45 @@
             "brevtekst": [
               {
                 "gjelder": "16fac83f-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",
@@ -11416,16 +12448,35 @@
             "brevtekst": [
               {
                 "gjelder": "16fac83f-0000-4000-8000-000000000012",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av svikt i byggherrens prosjektering i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "16fac83f-0000-4000-8000-000000000012",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren har ikke risikoen for forholdet (NS 8407 punkt 24.1).",
-                "utdypning": "Pelelengden følger av grunnundersøkelsen, som totalentreprenøren hadde før kontrakten.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren bestrider å ha risikoen for forholdet (NS 8407 punkt 24.1, jf. punkt 34.1.2).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Pelelengden følger av grunnundersøkelsen, som totalentreprenøren hadde før kontrakten."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren bestrider å ha risikoen for forholdet (NS 8407 punkt 24.1, jf. punkt 34.1.2).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -11916,8 +12967,45 @@
             "brevtekst": [
               {
                 "gjelder": "996bfbf3-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («Partene legger til korrespondanse sendt utenfor løsningen») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 15. september 2026.",
-                "utdypning": "Byggherren har pålagt en annen fundamentering i akse C–F."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren har pålagt en annen fundamentering i akse C–F."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -12040,16 +13128,35 @@
             "brevtekst": [
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000000e",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "996bfbf3-0000-4000-8000-00000000000e",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).",
-                "utdypning": "Fundamenteringen følger av kontrakten.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Fundamenteringen følger av kontrakten."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -13709,8 +14816,45 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper seg at pålegget i sak KOE-17 («Totalentreprenøren retter datoen for et varsel eller et krav sendt utenfor løsningen») innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter punkt 32.2. Pålegget ble mottatt 1. oktober 2026.",
-                "utdypning": "Byggherren påla oss å endre peleplanen i byggemøtet."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Pålegget ble mottatt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "1. oktober 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren påla oss å endre peleplanen i byggemøtet."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt 32.1. Brevet er varsel etter NS 8407 punkt 32.2.\n\nPålegget ble mottatt 1. oktober 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av irregulær endring i sak KOE-17",
@@ -15421,16 +16565,35 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-00000000007a",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i totalentreprenørens e-post av 23. oktober 2026."
-              },
-              {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000007a",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).",
-                "utdypning": "Endringen av peleplanen var avtalt i kontrakten.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Endringen av peleplanen var avtalt i kontrakten."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt 32.3 første ledd b).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -15779,8 +16942,45 @@
             "brevtekst": [
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren i sak KOE-17 («Vederlag og frist uten varsel eller krav fra totalentreprenøren») etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren leverte tegningene for fundamentene tre uker etter avtalt tid."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper manglende medvirkning eller leveranser fra byggherren etter NS 8407 punkt 22, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av manglende medvirkning eller leveranser fra byggherren i sak KOE-17",
@@ -15893,16 +17093,35 @@
             "brevtekst": [
               {
                 "gjelder": "a56e4d6e-0000-4000-8000-00000000000c",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens påberopelse av manglende medvirkning eller leveranser fra byggherren i brev K201-KOE-017-01 av 1. oktober 2026."
-              },
-              {
-                "gjelder": "a56e4d6e-0000-4000-8000-00000000000c",
                 "punkt": "forhold",
-                "overskrift": "1. Forholdet",
-                "laast": "1. Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22).",
-                "utdypning": "Byggherren erkjenner at tegningene kom for sent.",
-                "ledetekst": "Begrunnelse"
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren har risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Byggherren erkjenner at tegningene kom for sent."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherren har risikoen for forholdet (NS 8407 punkt 22, jf. punkt 34.1.2).\n\nByggherrens begrunnelse"
               }
             ],
             "brevtittel": "Svar på forholdet i sak KOE-17",
@@ -16400,8 +17619,45 @@
             "brevtekst": [
               {
                 "gjelder": "a46e4bdb-0000-4000-8000-000000000006",
-                "laast": "Totalentreprenøren påberoper svikt i byggherrens prosjektering i sak KOE-17 («Varslene og datoene i saken») etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2. Totalentreprenøren ble klar over forholdet 15. september 2026.",
-                "utdypning": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                "punkt": "forhold",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Totalentreprenøren ble klar over forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. september 2026"
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens beskrivelse",
+                      "tekster": [
+                        {
+                          "noekkel": "forhold",
+                          "tekst": "Peletegningene viser en pelelengde som ikke lar seg gjennomføre i grunnforholdene på tomta."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nTotalentreprenøren påberoper svikt i byggherrens prosjektering etter NS 8407 punkt 24.1, jf. punkt 33.1 b og 34.1.2.\n\nTotalentreprenøren ble klar over forholdet 15. september 2026\n\nTotalentreprenørens beskrivelse"
               }
             ],
             "brevtittel": "Påberopelse av svikt i byggherrens prosjektering i sak KOE-17",

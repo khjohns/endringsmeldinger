@@ -282,7 +282,7 @@ export const BLANKETTENE: Lesbar[] = [
     ['spor/forhold/tekst.ts'],
   ],
   ['frosset/byggeklosser.ts', 'frosset', 'laget', ['spor/forhold/tekst.ts']],
-  ['frosset/ordlyd.ts', 'brevtekst', 'OMTALEN', ['spor/forhold/tekst.ts']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'BREVTEKSTENS_ORDLYD OMTALEN', ['spor/forhold/tekst.ts']],
   ['frosset/tekst.ts', 'brevtekst', 'FORHOLDET', ['spor/forhold/tekst.ts']],
   ['spor/forhold/format.ts', 'skjema', 'oppgittDato', ['spor/forhold/tekst.ts']],
   ['spor/forhold/ordlyd.ts', 'brevtekst', 'FORHOLDET_I_BLANKETTEN', ['spor/forhold/tekst.ts']],

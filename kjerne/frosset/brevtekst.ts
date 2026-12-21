@@ -1505,13 +1505,8 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
         );
       return ORD.retting.oppgitt(omtale, j.brevet(dokument), norskDato(sendt), riktig);
     }
-    case 'bestridelse_av_utsagn': {
-      // EO-U54, EO-U55, LV-U84 punkt 1: brevet meddeler bestridelsen. Ordlyden er design.
-      const b = saken.bestridelsen;
-      if (!b || b.utsagn.length !== u.utsagn.length)
-        throw new KanIkkeUttrykkes('utsagnene bestridelsen gjelder, er ikke omtalt');
-      return ORD.bestridelse(b.utsagn, b.endringsordre, b.brevet);
-    }
+    case 'bestridelse_av_utsagn':
+      throw new KanIkkeUttrykkes('bestridelsen står bare i brevet med påberopelsen (EO-U54)');
     case 'endringsordre':
     case 'post':
     case 'avslag':

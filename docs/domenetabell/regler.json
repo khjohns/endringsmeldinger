@@ -3536,7 +3536,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/spor/forhold/kommando.ts#datosperre",
-        "kjerne/spor/forhold/tekst.ts#forholdstekst"
+        "kjerne/spor/forhold/tekst.ts#paaberopelsensDeler"
       ],
       "regelkoder": [
         "DATOEN_KAN_IKKE_ENDRES"

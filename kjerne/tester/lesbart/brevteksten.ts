@@ -821,7 +821,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'kommandoer/nyttelast.ts:fristvarseletVedKravet',
       'spor/vederlag/ordlyd.ts',
       'spor/frist/ordlyd.ts',
-      'spor/forhold/ordlyd.ts',
     ],
   ],
   // #2144: kravpostene avvisningen nevner.
@@ -918,13 +917,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'spor/forhold/ordlyd.ts',
     'brevtekst',
-    'FORHOLDSGRUPPENES_NAVN FORHOLDENES_NAVN PAABEROPELSENS_ORDLYD FORHOLDSSVARETS_ORDLYD FORHOLDSSTANDPUNKTETS_ORDLYD SVARET_PAA_PAABEROPELSEN endringsordrensOrdlyd risikoensOrdlyd',
-    ['spor/forhold/tekst.ts'],
-  ],
-  [
-    'PAABEROPELSENS_ORDLYD',
-    'brevtekst',
-    'sakstittel mottattEndringsordre oppdatertEndringsordre kreverEndringsordre kreverEndringsordreOgVarsler oppdatertEndring risiko oppdatertRisiko dato datoIBrevet tidligereDatoer',
+    'FORHOLDSGRUPPENES_NAVN FORHOLDENES_NAVN FORHOLDSSVARETS_ORDLYD FORHOLDSSTANDPUNKTETS_ORDLYD SVARET_PAA_PAABEROPELSEN endringsordrensOrdlyd risikoensOrdlyd',
     ['spor/forhold/tekst.ts'],
   ],
   [
@@ -1171,7 +1164,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
   ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/brevtekst.ts:endringsordretekst']],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
-  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'bestridelse', ['frosset/brevtekst.ts']],
+  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'bestridelse', ['spor/forhold/tekst.ts']],
   ['ENDRINGSORDRENS_ORD', 'brevtekst', 'erstatter', ['frosset/brevtekst.ts']],
   [
     'ENDRINGSORDRENS_ORD.erstatter',
@@ -1186,8 +1179,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     'fradragetStaar gruppen saker tillegg utsagn',
     ['frosset/brevtekst.ts'],
   ],
-  ['OmtaltBestridelse', 'brevtekst', 'brevet endringsordre utsagn', ['frosset/brevtekst.ts']],
-  ['Saken', 'brevtekst', 'bestridelsen', ['frosset/brevtekst.ts']],
-  ['Utsagn', 'utsagn', 'utsagn', ['frosset/brevtekst.ts']],
+  ['OmtaltBestridelse', 'brevtekst', 'brevet endringsordre utsagn', ['spor/forhold/tekst.ts']],
+  ['Saken', 'brevtekst', 'bestridelsen', ['spor/forhold/tekst.ts']],
+  ['Utsagn', 'utsagn', 'utsagn', ['spor/forhold/tekst.ts']],
   ['frosset/ordlyd.ts', 'brevtekst', 'kronerAvOere', ['frosset/brevtekst.ts']],
 ];

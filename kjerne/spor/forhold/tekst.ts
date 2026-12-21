@@ -16,7 +16,7 @@ import {
   type Forutsetning,
   type Setning,
 } from '../../frosset/blankettdeler.ts';
-import { INNSIGELSEN_MOT, OMTALEN, stor } from '../../frosset/ordlyd.ts';
+import { BREVTEKSTENS_ORDLYD, INNSIGELSEN_MOT, OMTALEN, stor } from '../../frosset/ordlyd.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
@@ -55,6 +55,7 @@ import type {
   Krav,
   Kravspor,
   Svar,
+  Utsagn,
 } from '../../typer.ts';
 import type { KATEGORIER, Hovedkategori, Underkategori } from '../../format/koder.ts';
 
@@ -214,7 +215,7 @@ export const paaberopelsenAvForholdet = (paaberopelse: Krav): string =>
 export const BREVTEKSTEN_I_FORHOLDET = {
   varseletISvaret: svarordlyd.varseletISvaret,
   svaretGjelder: (krav) => svarordlyd.svaretGjelder(navnetPaaForholdet(krav)),
-  blankett: { krav: paaberopelsensDeler, svar: svaretsDeler },
+  blankett: { krav: paaberopelsensDeler, svar: svaretsDeler, utsagn: bestridelsensDel },
   // Påberopelsen står alene i brevet (LV-U84 punkt 5), og har bare blankettform.
   krav: () => {
     throw new KanIkkeUttrykkes('påberopelsen har bare blankettform');
@@ -359,6 +360,22 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
       ...(nytt.krav.length > 1
         ? { sammendrag: { krav: ledd(BLANKETT.navnetISammendraget(f.navn, f.hjemmel)) } }
         : {}),
+    },
+  ];
+}
+
+/** EO-U54: utsagnene påberopelsen bestrider, med endringsordren de står i, i samme del som den. */
+function bestridelsensDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
+  if (u.art !== 'bestridelse_av_utsagn') return null;
+  const { bestridelsen } = b.t.saken;
+  if (!bestridelsen || bestridelsen.utsagn.length !== u.utsagn.length)
+    throw new KanIkkeUttrykkes('utsagnene bestridelsen gjelder, er ikke omtalt');
+  const { utsagn, endringsordre, brevet } = bestridelsen;
+  return [
+    {
+      gjelder: u.id,
+      punkt: 'bestridelsen',
+      ruter: [felt(ledd(BREVTEKSTENS_ORDLYD.bestridelse(utsagn, endringsordre, brevet)))],
     },
   ];
 }

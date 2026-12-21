@@ -5,7 +5,7 @@ import { FORMAT_MED_PARTSOPPLYSNINGER, FORMAT_MED_RAMMETEKST } from '../format/f
 import { postadresselinjer } from '../frosset/brevhode.ts';
 import type { Brevhode, Journalrad, Partsopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { PAABEROPELSE, sak } from './brevsak.ts';
+import { PAABEROPELSE, sak, TREKKET } from './brevsak.ts';
 
 const OPPLYSNINGER: Brevhode = {
   prosjektnavn: 'Skolegården',
@@ -46,6 +46,13 @@ function utenOpplysninger(rad: Journalrad, format: number): Journalrad {
   return { ...kopi, format };
 }
 
+/** Saken der det neste brevet er ordinært, så det kan skrives og leses i et eldre format. */
+function paaberoptSak(opplysninger: Brevhode) {
+  const s = sak(undefined, undefined, undefined, opplysninger);
+  s.send('TE', PAABEROPELSE);
+  return s;
+}
+
 function lestBrev(rad: Journalrad) {
   const [lest] = lesJournal([JSON.parse(JSON.stringify(rad))], KJERNE.leserformat);
   if (lest.art !== 'dokument') expect.fail('Forutsetning: journalen gir tilbake et dokument');
@@ -78,14 +85,12 @@ it('fryser manglende hodeopplysninger som null og en tom kopiliste (LV-U88)', ()
 // forhåndsvisning med dem godtas, og brevet har hodet uten dem.
 it('i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsenderen, og de fryses ikke (LV-U103, B-10)', () => {
   const kjerne = { ...KJERNE, format: 3 };
-  const s = sak(undefined, undefined, undefined, OPPLYSNINGER);
-  const vist = s.visRad('TE', PAABEROPELSE, kjerne);
+  const s = paaberoptSak(OPPLYSNINGER);
+  const vist = s.visRad('TE', TREKKET, kjerne);
   const brev = vist && forhaandsvistBrev(vist);
-  if (!brev) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
-  expect(
-    s.avvisning('TE', { ...PAABEROPELSE, ...brev, brevhode: OPPLYSNINGER }, kjerne)
-  ).toBeNull();
-  const rad = s.send('TE', PAABEROPELSE, false, kjerne);
+  if (!brev) expect.fail('Forutsetning: trekket kan forhåndsvises');
+  expect(s.avvisning('TE', { ...TREKKET, ...brev, brevhode: OPPLYSNINGER }, kjerne)).toBeNull();
+  const rad = s.send('TE', TREKKET, false, kjerne);
   expect(rad.format).toBe(3);
   expect(lestBrev(rad).brevhode?.avsender).toEqual({ navn: 'Ada Lund', organisasjon: 'Bygg AS' });
 });
@@ -95,7 +100,7 @@ it('i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsend
 it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillingene rettes (LV-U103)', () => {
   const innstillinger = structuredClone(OPPLYSNINGER);
   // Kjernen skriver nøyaktig formatet der opplysningene først fryses, så grensen prøves (F2937a).
-  const rad = sak(undefined, undefined, undefined, innstillinger).send('TE', PAABEROPELSE, false, {
+  const rad = paaberoptSak(innstillinger).send('TE', TREKKET, false, {
     ...KJERNE,
     format: FORMAT_MED_PARTSOPPLYSNINGER,
   });
@@ -129,7 +134,7 @@ it('fryser en opplysning konteksten ikke har, som null (LV-U103)', () => {
 });
 
 it('opplysningene om avsenderen i et eldre format, og et hode i format 4 uten dem, gjør saken ikke forstått (LV-U103, B-10, MM-U2)', () => {
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE);
+  const rad = paaberoptSak(OPPLYSNINGER).send('TE', TREKKET);
   expect(lesJournal([structuredClone(rad)], KJERNE.leserformat)).toMatchObject([
     { art: 'dokument' },
   ]);
@@ -228,7 +233,7 @@ it.each<[string, (hode: Brevhode) => void]>([
 
 it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det ble skrevet (LV-U100)', () => {
   // Kjernen skriver nøyaktig formatet der ordene først fryses, så grensen prøves (F2776a).
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE, false, {
+  const rad = paaberoptSak(OPPLYSNINGER).send('TE', TREKKET, false, {
     ...KJERNE,
     format: FORMAT_MED_RAMMETEKST,
   });
@@ -243,7 +248,7 @@ it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det b
     ],
     deres: { etikett: 'Deres ref. (saksnr.):', verdier: ['26/0042'] },
     vaar: { etikett: 'Vår ref.:', verdier: [rad.data.merking] },
-    dato: { etikett: 'Dato:', verdier: ['2. oktober 2026'] },
+    dato: { etikett: 'Dato:', verdier: ['3. oktober 2026'] },
     prosjekt: 'Prosjekt: Skolegården',
     hilsen: 'Med vennlig hilsen',
     underskrift: ['Ada Lund'],
@@ -255,7 +260,7 @@ it('fryser ordene rundt brevteksten med brevet, med ledetekstene og datoen det b
 
 it('et sendt brev i format 3 uten ordene rundt brevteksten gjør saken ikke forstått (LV-U100, MM-U2)', () => {
   // Nøyaktig formatet der ordene først fryses, så grensen prøves (F2776c).
-  const rad = sak(undefined, undefined, undefined, OPPLYSNINGER).send('TE', PAABEROPELSE, false, {
+  const rad = paaberoptSak(OPPLYSNINGER).send('TE', TREKKET, false, {
     ...KJERNE,
     format: FORMAT_MED_RAMMETEKST,
   });
