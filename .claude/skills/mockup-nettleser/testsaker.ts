@@ -72,7 +72,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Finn i brevene' }).click({ timeout: 30_000 });
       // Ordene står bare i begrunnelsen byggherren skrev.
       await te.getByRole('searchbox', { name: 'Finn i brevene' }).fill('tre uker etter');
-      await te.locator('mark').first().waitFor({ timeout: 30_000 });
+      await te.getByText('1 av 1', { exact: true }).waitFor({ timeout: 30_000 });
       await te.screenshot({ path: `${ut}/blankett-soek-te.png` });
     },
   },
