@@ -40,6 +40,7 @@ import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import type {
   Avsnitt,
+  Blankettramme,
   Brevhode,
   Rammetekst,
   Dokument,
@@ -73,6 +74,7 @@ import {
   sisteDatoopplysning,
   type Kjernesakkontekst,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';
 
@@ -106,6 +108,8 @@ export interface Brevet {
   brevhode?: Brevhode;
   /** Ordene rundt brevteksten, frosset med et brev i format 3 (LV-U100). */
   rammetekst?: Rammetekst;
+  /** Ordene rundt brevteksten i et brev i blankettform, frosset i format 5 (#3160). */
+  blankettramme?: Blankettramme;
   /**
    * Omtalen av brevet slik brevteksten gir den: «brev K201-KOE-017-03 av 2. oktober 2026», eller
    * «totalentreprenørens e-post av …» for registrert korrespondanse uten merking (LV-U45).
@@ -310,6 +314,7 @@ function lesBrevene(u: Utledning): Brevet[] {
         deresRef: d.deresRef,
         brevhode: d.brevhode ?? undefined,
         rammetekst: d.rammetekst ?? undefined,
+        blankettramme: d.blankettramme,
         omtale: omtalen(d),
         brevtittel: d.brevtittel,
         ...(d.traadtittel === undefined ? {} : { traadtittel: d.traadtittel }),
@@ -1209,7 +1214,8 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
   const utdypning = (dokument: string, gjelder: string) =>
     (brev.get(dokument)?.avsnitt ?? [])
       .filter((a) => a.gjelder === gjelder)
-      .flatMap((a) => a.utdypning?.trim() || [])
+      .flatMap(partstekstene)
+      .flatMap((t) => t.tekst.trim() || [])
       .join('\n\n') || null;
   const kravbrev = new Map(u.spor.forhold.krav.map((k) => [k.id, brev.get(k.dokument)]));
   const opplysningene = datoopplysningene(u);
@@ -1471,6 +1477,7 @@ export const erSumraden = (r: number, rader: number, poster: readonly string[] |
 export function underOverskriften(
   a: Pick<Avsnitt, 'laast' | 'overskrift' | 'oppbygning'>
 ): string[] {
+  if (a.oppbygning?.art === 'blankett') return standpunktstekstene(a.oppbygning);
   if (a.oppbygning?.art === 'avsnitt') return (a.oppbygning.deler ?? []).map(tekstenIDelen);
   return (
     a.laast === a.overskrift

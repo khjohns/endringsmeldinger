@@ -29,6 +29,7 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
+import { standpunktstekstene } from './blanketten';
 import { svaretPaaGjeldende, underOverskriften, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 
@@ -175,13 +176,20 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
       if (sp.art === 'oppgjoersform' && !sp.aksepterer && sp.oensket)
         avvist.add(postenIStandpunktet(sp));
     if (l.beloep === null || medPostbeloep.has(l) || !avvist.size) continue;
-    const punktene = ut.poster.flatMap((p) =>
+    const tekst = ut.poster
       // OV-U106: også for den særskilte posten.
-      avvist.has(p.kravpost?.id ?? p.post)
-        ? (svarbrev.avsnitt ?? []).filter((a) => a.punkt === p.post)
-        : []
-    );
-    const tekst = punktene.flatMap(underOverskriften).join(' ').replace(UTEN_HENVISNING, '');
+      .filter((p) => avvist.has(p.kravpost?.id ?? p.post))
+      .flatMap((p) =>
+        (svarbrev.avsnitt ?? []).flatMap((a) =>
+          a.oppbygning?.art === 'blankett'
+            ? standpunktstekstene(a.oppbygning, p.post)
+            : a.punkt === p.post
+              ? underOverskriften(a)
+              : []
+        )
+      )
+      .join(' ')
+      .replace(UTEN_HENVISNING, '');
     if (tekst) l.forklaring = tekst;
   }
   const oversikten = svarbrev.avsnitt?.find((a) => a.punkt === OVERSIKTEN);

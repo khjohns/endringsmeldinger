@@ -15,6 +15,7 @@
   import { SAKEN, SPORNAVN, brevtittel, dato } from '#lib/components/varden/tekster/index.ts';
   import Arbeid from './Arbeid.svelte';
   import { FORLOEPET, TILSTANDER, aapneSak } from './kjernesaker';
+  import { blankettbrevene } from './blankettbrevene';
   import { SVAR_MED_TABELL } from './svarmedtabell';
 
   const SIDER: Part[] = ['BH', 'TE'];
@@ -24,6 +25,8 @@
   let side = $state<Part>('BH');
   const ramme = () => `${resolve('/demo/komponenter/ramme')}?tilstand=${tilstand}&side=${side}`;
   const tilstandsnavn = $derived(TILSTANDER.find((t) => t.id === tilstand)!.navn);
+
+  const blankettene = blankettbrevene();
 
   const SPORET = [
     { navn: 'Tomt spor: fristen har ingen brev', punkt: 'te-har-mottatt-svaret', spor: 'frist' },
@@ -95,6 +98,7 @@
           <li><a href="#sporet">Sporlesing</a></li>
           <li><a href="#svaret">Vederlagssvar og Brevkontroll</a></li>
           <li><a href="#brevet">Brev</a></li>
+          <li><a href="#blankettene">Brevblanketten</a></li>
           <li><a href="#tidslinja">Tidslinje</a></li>
           <li><a href="#brevtypene">Brevtyper</a></li>
           <li><a href="#knappen">Knapp</a></li>
@@ -226,6 +230,29 @@
           {/each}
         </div>
       {/if}
+    </section>
+
+    <section id="blankettene" aria-labelledby="blankettene-tittel">
+      <h2 id="blankettene-tittel">Brevblanketten</h2>
+      <p class="forklaring">
+        Eksemplene i prototypen brevblankett.html, vist med komponentene i løsningen. 6 B er ikke
+        med.
+      </p>
+      <div class="brevene">
+        {#each blankettene as b (b.id)}
+          <div class="kort" data-eksempel={`blankett ${b.id}`}>
+            <p class="etikett">Eksempel {b.id}</p>
+            <Brev
+              avsender="BH"
+              merking={b.ramme?.brev.verdier[0] ?? null}
+              dato={b.ramme?.dato.verdier[0] ?? ''}
+              blankettramme={b.ramme ?? undefined}
+              tittel={b.tittel || 'Utsnitt'}
+              avsnitt={b.avsnitt}
+            />
+          </div>
+        {/each}
+      </div>
     </section>
 
     <section id="tidslinja" aria-labelledby="tidslinja-tittel">
