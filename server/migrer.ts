@@ -12,13 +12,14 @@
  *
  * Verktøyet skriver ut filene som ble anvendt som strukturert logg (også når
  * kjøringen stopper på en senere fil), og avslutter med kode 1 når oppsettet
- * mangler, en fil avvises eller tilkoblingen feiler. Tilkoblingsstrengen,
+ * mangler, en fil avvises, tilkoblingen feiler eller er ukryptert utenfor
+ * `APP_ENV=development` (#1807). Tilkoblingsstrengen,
  * passord og token skrives aldri til loggen.
  */
 
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { opprettPool, sql, type Pool } from './datalag.ts';
+import { opprettPool, sql, UkryptertForbindelse, type Pool } from './datalag.ts';
 import { loggAdvarsel, loggFeil, loggInfo } from './logg.ts';
 import { lesMigrasjoner, MIGRASJONSMAPPE, migrer, MigreringAvvist } from './migrering.ts';
 
@@ -97,14 +98,18 @@ export async function kjoerMigrering(
   const filnavnPerVersjon = new Map(filer.map((f) => [f.versjon, f.filnavn]));
   let pool: Pool | null = null;
   try {
-    pool = await opprettPool(konfig, { maks: 1 });
+    pool = await opprettPool(konfig, { maks: 1, miljoe });
     pool.on('error', (feil) => loggFeil('Forbindelsen til SQL Server ble brutt', feil));
     const versjoner = await migrer(pool, filer);
     const anvendt = versjoner.map((v) => filnavnPerVersjon.get(v) ?? v);
     loggInfo('Migreringen er fullført', { antall: anvendt.length, filer: anvendt });
     return 0;
   } catch (feil) {
-    if (feil instanceof MigreringAvvist) {
+    if (feil instanceof UkryptertForbindelse) {
+      loggAdvarsel('Forbindelsen til SQL Server er ikke sikret', {
+        hindringer: feil.innstillinger,
+      });
+    } else if (feil instanceof MigreringAvvist) {
       const felter = migreringsfelter(feil, filnavnPerVersjon);
       const ekstern = eksternAarsak(feil);
       if (ekstern === undefined) {

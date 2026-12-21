@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import * as brevpdf from '../brevpdf.ts';
 import {
   brevprofil,
+  type BrevhodePdf,
   fraWoff,
   lesBrevPdf,
   objekter,
@@ -165,15 +166,14 @@ describe('det frosne brevhodet (#1173)', () => {
       const skriv = brevpdf.skrivBrevPdf;
       const feil = vi
         .spyOn(brevpdf, 'skrivBrevPdf')
-        .mockImplementationOnce((innhold, tittel, tidspunkt, avsender, hode) =>
-          skriv(innhold, tittel, tidspunkt, avsender, {
-            ...hode!,
-            avsender:
-              avvik === 'utelatt'
-                ? hode!.avsender.slice(1)
-                : [hode!.avsender[1], hode!.avsender[0], ...hode!.avsender.slice(2)],
-          })
-        );
+        .mockImplementationOnce((innhold, tittel, tidspunkt, avsender, hode) => {
+          const ordinaert = hode as BrevhodePdf;
+          const [foerste, andre, ...resten] = ordinaert.avsender;
+          return skriv(innhold, tittel, tidspunkt, avsender, {
+            ...ordinaert,
+            avsender: avvik === 'utelatt' ? [andre, ...resten] : [andre, foerste, ...resten],
+          });
+        });
       try {
         const svar = brevdokument(o, 'n');
         await expect(svar).rejects.toBeInstanceOf(UgjengivbartBrev);

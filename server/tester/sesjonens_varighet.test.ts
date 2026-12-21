@@ -112,13 +112,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling 
   it('deaktiveringen ved innlogging sletter sesjonene når det siste medlemskapet går', async () => {
     const bruker = o.utenfor;
     expect(await sesjonen(bruker.token)).toBe(200);
+    const merker = await nyeHentemerker(kjoeretid());
     await kjoeretid()
       .request()
       .input('subjekt', catendaId(bruker.subjekt))
       .input('catenda_prosjekter', '[]')
       .input('korrelasjon', sql.UniqueIdentifier, randomUUID())
+      .input('foer', sql.BigInt, merker.foer)
+      .input('etter', sql.BigInt, merker.etter)
       .query(`DECLARE @naa datetime2(3) = DATETRUNC(millisecond, SYSUTCDATETIME());
-              EXEC koe_api.deaktiver_ved_innlogging @subjekt, @catenda_prosjekter, @naa, @korrelasjon;`);
+              EXEC koe_api.deaktiver_ved_innlogging @subjekt, @catenda_prosjekter, @naa, @foer, @etter, @korrelasjon;`);
     expect(await sesjonen(bruker.token)).toBe(401);
   });
 

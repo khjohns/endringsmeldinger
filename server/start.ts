@@ -19,6 +19,8 @@
  *   kjøretidsinnlogginger med den (`opprettKjoeretid` i `tester/sqlserver.ts`).
  * - Med `APP_ENV=development` heter sesjonskapselen
  *   `koe_session`, ellers `__Host-koe_session`, som krever HTTPS (B18-01).
+ *   Utenfor development sendes HSTS, og oppstarten nekter en forbindelse til basen med
+ *   `Encrypt=false` eller `TrustServerCertificate=true` (#1807).
  *   Vite-proxyen sender innloggingen, `/api/csrf-token`, prosjektene og
  *   `/api/kjerne` til port 8090.
  * - Innloggingen og Catenda leser `AUTH_FRONTEND_URL`, `CATENDA_CLIENT_ID`,
@@ -61,7 +63,7 @@ import {
   topicoppretter,
   type Sakslenke,
 } from './catenda.ts';
-import { opprettPool, sql } from './datalag.ts';
+import { opprettPool, sql, UkryptertForbindelse } from './datalag.ts';
 import { graphFraMiljoe, type Graph } from './hrdata.ts';
 import { innloggingFraMiljoe, type Innlogging } from './innlogging.ts';
 import { webhookFraMiljoe, type Webhook } from './webhook.ts';
@@ -110,7 +112,15 @@ async function start(): Promise<void> {
     return;
   }
 
-  const datalag = await opprettPool(sql.ConnectionPool.parseConnectionString(tilkobling));
+  let datalag: sql.ConnectionPool;
+  try {
+    datalag = await opprettPool(sql.ConnectionPool.parseConnectionString(tilkobling));
+  } catch (feil) {
+    if (!(feil instanceof UkryptertForbindelse)) throw feil;
+    loggAdvarsel('Forbindelsen til SQL Server er ikke sikret', { hindringer: feil.innstillinger });
+    process.exitCode = 1;
+    return;
+  }
   datalag.on('error', (feil) => loggFeil('Forbindelsen til SQL Server ble brutt', feil));
   try {
     await startMedDatalag(datalag);

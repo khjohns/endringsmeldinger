@@ -28,7 +28,8 @@
      ["project_id", "nvarchar(100)", "NOT NULL"],
      ["user_id", "uniqueidentifier", "NOT NULL"],
      ["observed_at", "datetime2(3)", "NOT NULL"],
-     ["updated_at", "datetime2(3)", "NOT NULL"]
+     ["updated_at", "datetime2(3)", "NOT NULL"],
+     ["hentemerke_etter", "bigint", "NOT NULL"]
     ],
     "primærnøkkel": ["project_id", "user_id"],
     "unike": [],
@@ -93,7 +94,8 @@
      ["active", "bit", "NOT NULL"],
      ["created_at", "datetime2(3)", "NOT NULL"],
      ["updated_at", "datetime2(3)", "NOT NULL"],
-     ["deactivated_at", "datetime2(3)", "NULL"]
+     ["deactivated_at", "datetime2(3)", "NULL"],
+     ["deaktivert_hentemerke", "bigint", "NULL"]
     ],
     "primærnøkkel": ["project_id", "user_id"],
     "unike": [

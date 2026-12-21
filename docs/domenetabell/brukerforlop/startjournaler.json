@@ -116,7 +116,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -213,7 +213,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -339,7 +339,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -479,7 +479,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -684,7 +684,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -846,7 +846,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -943,7 +943,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -1113,7 +1113,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -1266,7 +1266,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -1363,7 +1363,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -1533,7 +1533,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -1684,7 +1684,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -1781,7 +1781,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -1951,7 +1951,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -2050,7 +2050,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -2237,7 +2237,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -2334,7 +2334,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -2460,7 +2460,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -2600,7 +2600,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -2805,7 +2805,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -2904,7 +2904,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -3003,7 +3003,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -3102,7 +3102,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -3282,7 +3282,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -3379,7 +3379,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -3505,7 +3505,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -3645,7 +3645,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -3922,7 +3922,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -4090,7 +4090,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -4187,7 +4187,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -4303,7 +4303,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "art": "inngaar_i_endringsordre",
             "fra_sak": "af55e53c-0000-4000-8000-000000000007",
@@ -4346,7 +4346,7 @@
               "aktor_rolle": "TE",
               "aktor_team_id": "team-te",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "krav": [
                   {
@@ -4443,7 +4443,7 @@
               "aktor_rolle": "BH",
               "aktor_team_id": "team-bh",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "svar": [
                   {
@@ -4579,7 +4579,7 @@
               "aktor_rolle": "TE",
               "aktor_team_id": "team-te",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "krav": [
                   {
@@ -4695,7 +4695,7 @@
               "aktor_rolle": "BH",
               "aktor_team_id": "team-bh",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "art": "inngaar_i_endringsordre",
                 "fra_sak": "af55e53c-0000-4000-8000-000000000007",
@@ -4738,7 +4738,7 @@
               "aktor_rolle": "TE",
               "aktor_team_id": "team-te",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "krav": [
                   {
@@ -4835,7 +4835,7 @@
               "aktor_rolle": "BH",
               "aktor_team_id": "team-bh",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "svar": [
                   {
@@ -4971,7 +4971,7 @@
               "aktor_rolle": "TE",
               "aktor_team_id": "team-te",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "krav": [
                   {
@@ -5087,7 +5087,7 @@
               "aktor_rolle": "BH",
               "aktor_team_id": "team-bh",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "art": "inngaar_i_endringsordre",
                 "fra_sak": "af55e53c-0000-4000-8000-000000000007",
@@ -5114,7 +5114,7 @@
               "aktor_rolle": "BH",
               "aktor_team_id": "team-bh",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "sakstittel": "Endret tunnelportal og tilstøtende arbeider",
                 "sakstype": "endringsordre"
@@ -5130,7 +5130,7 @@
               "aktor_rolle": "BH",
               "aktor_team_id": "team-bh",
               "refererer_til_event_id": null,
-              "format": 4,
+              "format": 5,
               "data": {
                 "utsagn": [
                   {
@@ -5356,7 +5356,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -5453,7 +5453,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -5587,7 +5587,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -5757,7 +5757,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -5919,7 +5919,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -6016,7 +6016,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -6102,7 +6102,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -6289,7 +6289,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -6386,7 +6386,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -6526,7 +6526,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -6694,7 +6694,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -6982,7 +6982,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "beskrivelse": "Avklaring om mengdene i akse C–F",
             "spor": [
@@ -7106,7 +7106,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -7203,7 +7203,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -7289,7 +7289,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -7418,7 +7418,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -7803,7 +7803,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "beskrivelse": "Revidert fremdriftsplan, revisjon 4",
             "spor": [
@@ -7905,7 +7905,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -8002,7 +8002,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -8088,7 +8088,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -8217,7 +8217,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -8602,7 +8602,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -8782,7 +8782,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -8879,7 +8879,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -8965,7 +8965,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -9099,7 +9099,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -9303,7 +9303,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -9400,7 +9400,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -9526,7 +9526,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -9693,7 +9693,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -9954,7 +9954,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -10049,7 +10049,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -10237,7 +10237,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -10334,7 +10334,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -10460,7 +10460,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -10498,7 +10498,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -10630,7 +10630,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -10797,7 +10797,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -11121,7 +11121,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -11218,7 +11218,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -11385,7 +11385,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -11511,7 +11511,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -11610,7 +11610,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -11902,7 +11902,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -11999,7 +11999,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -12135,7 +12135,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -12275,7 +12275,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "beskrivelse": "Referat fra byggemøte 7",
             "spor": [
@@ -12309,7 +12309,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -12346,7 +12346,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -12539,7 +12539,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -12702,7 +12702,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -12847,7 +12847,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -12939,7 +12939,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "beskrivelse": "Krav om justerte enhetspriser for omleggingen",
             "spor": [
@@ -12974,7 +12974,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -13033,7 +13033,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -13106,7 +13106,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -13143,7 +13143,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -13188,7 +13188,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -13444,7 +13444,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "beskrivelse": "Referat fra byggemøte 7",
             "spor": [
@@ -13695,7 +13695,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -13792,7 +13792,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -13830,7 +13830,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -13876,7 +13876,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -13971,7 +13971,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -14065,7 +14065,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -14179,7 +14179,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -14273,7 +14273,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -14367,7 +14367,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -14623,7 +14623,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -14717,7 +14717,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -14757,7 +14757,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -14851,7 +14851,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -14895,7 +14895,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -14989,7 +14989,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -15083,7 +15083,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -15120,7 +15120,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -15214,7 +15214,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -15286,7 +15286,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -15380,7 +15380,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -15511,7 +15511,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -15610,7 +15610,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
@@ -15765,7 +15765,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -15862,7 +15862,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -15988,7 +15988,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -16128,7 +16128,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -16386,7 +16386,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -16483,7 +16483,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -16623,7 +16623,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "krav": [
               {
@@ -16791,7 +16791,7 @@
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "svar": [
               {
@@ -17079,7 +17079,7 @@
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
           "refererer_til_event_id": null,
-          "format": 4,
+          "format": 5,
           "data": {
             "utsagn": [
               {
