@@ -21,9 +21,14 @@ export type Sakstype = (typeof SAKSTYPENE)[number];
 /**
  * Artene av relasjon en henvisningsrad kan ha (#2998). Arten leses fra saken raden står i, mot
  * saken handlingen ble gjort i: `inngaar_i_endringsordre` er at saken inngår i endringsordren i
- * den andre saken (EO-U49 punkt 6 og 7). Basen har samme liste i `koe.relasjonsart`.
+ * den andre saken (EO-U49 punkt 6 og 7), og `bestridt_i_krav_om_endringsordre` at KOE-en i den
+ * andre saken bestrider utsagn i endringsordren i denne (EO-U54, EO-U55, #3175). Basen har samme
+ * liste i `koe.relasjonsart`.
  */
-export const RELASJONSARTER = ['inngaar_i_endringsordre'] as const;
+export const RELASJONSARTER = [
+  'inngaar_i_endringsordre',
+  'bestridt_i_krav_om_endringsordre',
+] as const;
 export type Relasjonsart = (typeof RELASJONSARTER)[number];
 
 /**
@@ -36,6 +41,27 @@ export interface Henvisning {
   fraSak: string;
   /** Raden i den saken som ga henvisningen. */
   fraHendelse: string;
+  /** Utsagnene i endringsordren i denne saken som KOE-en bestrider (`bestridt_i_krav_om_endringsordre`). */
+  utsagn?: string[];
+}
+
+/**
+ * Gruppen en bestridelse virker og oppheves i (EO-U59 regel 6, BM-7): de tre vederlagsgruppene i
+ * EO-U49 punkt 23 og fristen. Rigg og drift i forlenget byggetid er ikke i kravformatet ennå
+ * (#1724), så kjernen kjenner bare vederlagsjusteringen og produktiviteten av de tre.
+ */
+export type Bestridelsesgruppe = 'vederlagsjustering' | 'produktivitet' | 'frist';
+
+/**
+ * Et utsagn i endringsordren som KOE-en bestrider, med sporet og den særskilte posten utsagnet
+ * gjelder, avgjort av kjernen da bestridelsen ble sendt og frosset med brevet (DM-06).
+ */
+export interface BestridtUtsagn {
+  id: string;
+  spor: Kravspor;
+  saerskilt?: 'produktivitet';
+  /** EO-U58: utsagnet er et fradrag, med beløp eller uten beløp etter enhetsprisene. */
+  fradrag?: 'med_beloep' | 'uten_beloep';
 }
 
 /**
@@ -327,9 +353,25 @@ export type Utsagn =
    * EO-U49 punkt 69 og 70: byggherren avslår kravet eller kravposten `gjelder` i en sak
    * endringsordren omfatter. Med `saerskilt` er `gjelder` vederlagskravet, og avslaget gjelder
    * produktivitetsposten i det. Avslaget er byggherrens standpunkt, ikke et tilbud. Bare i brevet
-   * med endringsordren.
+   * med endringsordren. `erstatter` som for posten.
    */
-  | { id: string; art: 'avslag'; gjelder: string; saerskilt?: 'produktivitet' };
+  | {
+      id: string;
+      art: 'avslag';
+      gjelder: string;
+      saerskilt?: 'produktivitet';
+      erstatter?: string[];
+    }
+  /**
+   * EO-U54, EO-U55: utsagnene i endringsordren i EO-saken `endringsordre` som en ny KOE bestrider,
+   * i brevet med den første påberopelsen. Bare i en KOE-sak.
+   */
+  | {
+      id: string;
+      art: 'bestridelse_av_utsagn';
+      endringsordre: string;
+      utsagn: BestridtUtsagn[];
+    };
 
 /** Et krav eller en kravpost byggherren tar stilling til i en sak endringsordren omfatter (EO-U49 punkt 69). */
 export interface Kravet {
@@ -376,6 +418,11 @@ export type Endringsordrepost =
       fradrag?: true;
       /** Overslaget ved regningsarbeid, en opplysning og ikke et tilbud (punkt 24). */
       overslag?: number;
+      /**
+       * Utsagnene i en tidligere endringsordre som posten erstatter (EO-U49 punkt 39 og 40, EO-U59
+       * regel 1): bestridte utsagn i en KOE endringsordren omfatter.
+       */
+      erstatter?: string[];
     }
   | {
       id: string;
@@ -389,6 +436,7 @@ export type Endringsordrepost =
        * utstedelsen og frosset med brevet (MM-U50, EO-U52). Uten den er posten et tilbud.
        */
       gjengir?: string;
+      erstatter?: string[];
     };
 
 /**

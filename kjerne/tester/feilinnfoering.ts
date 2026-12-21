@@ -11282,6 +11282,244 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['saken er tatt helt ut når endringsordren gjengir enigheten'],
   },
+  {
+    id: 'F3175a',
+    feilklasse:
+      'et utsagn som en annen KOE bestrider, kan bestrides på nytt (sperren, EO-U49 punkt 38)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['  if (ikkeOpphevet(u).some((b) => b.id === id))\n', '  if (false)\n']],
+    mal: ['F-3175-1', 'F-3175-K1'],
+  },
+  {
+    id: 'F3175b',
+    feilklasse:
+      'bestridelsen av den særskilte vederlagsjusteringen oppheves ikke når kravet trekkes (EO-U56, EO-U59 regel 6)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [
+      [
+        '  if (naa && versjonene.some((i) => i.saerskilt.produktivitet) && !naa.saerskilt.produktivitet)\n',
+        '  if (false)\n',
+      ],
+    ],
+    mal: ['F-3175-K1'],
+  },
+  {
+    id: 'F3175c',
+    feilklasse:
+      'et krav i en gruppe der bestridelsen er opphevet, tas inn igjen i samme KOE (EO-U59 regel 6, BM-9)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      ["  if (iGruppen('produktivitet') && innhold.saerskilt.produktivitet)\n", '  if (false)\n'],
+    ],
+    mal: ['F-3175-K1'],
+  },
+  {
+    id: 'F3175d',
+    feilklasse:
+      'endringsordren sendes uten et utsagn som erstatter et bestridt utsagn som virker (EO-U49 punkt 39, EO-U59 regel 6)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['    if (!erstattetAv.has(id))\n', '    if (false)\n']],
+    mal: ['F-3175-4', 'F-3175-7', 'F-3175-K2'],
+  },
+  {
+    id: 'F3175e',
+    feilklasse:
+      'et fradrag uten beløp som erstatter et bestridt fradrag, kan ikke gjelde kravpostene i KOE-en som bestrider det (EO-U59 regel 7, BM-6)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [
+      [
+        '      if (p.fradrag && p.gjelder.length && !svarerPaaFradraget(p, bestridt))\n',
+        '      if (p.fradrag && p.gjelder.length)\n',
+      ],
+    ],
+    mal: ['F-3175-4b'],
+  },
+  {
+    id: 'F3175f',
+    feilklasse:
+      'en kravpost i KOE-en som bestrider fradraget, får en egen post ved siden av fradraget som erstatter (EO-U59 regel 7, BM-6)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['    if (utenfor)\n', '    if (false)\n']],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175g',
+    feilklasse:
+      'et utsagn som er erstattet, telles i summen av endringsordrene (EO-U59 regel 1 og 2)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '  const erBlad = (id: string) => !erstattetAv.has(id);',
+        '  const erBlad = (_id: string) => true;',
+      ],
+    ],
+    mal: ['F-3175-1', 'F-3175-2', 'F-3175-K3'],
+  },
+  {
+    id: 'F3175h',
+    feilklasse:
+      'en KOE som bestrider utsagn i en endringsordre, legges til summen av kravene (EO-U59 regel 3)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['    if (!u.bestridelsen) {\n', '    if (true) {\n']],
+    mal: ['F-3175-1', 'F-3175-2', 'F-3175-K5'],
+  },
+  {
+    id: 'F3175i',
+    feilklasse:
+      'et bestridt fradrag trekkes fra kravet i differansen, i stedet for at kravet teller med hele beløpet (EO-U59 regel 4, EO-U58)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '          else if (!erFradrag(x)) bestridt += oere(x);',
+        '          else bestridt += oere(x);',
+      ],
+    ],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175j',
+    feilklasse:
+      'endringsordren med et fradrag med beløp som er erstattet av et fradrag uten beløp, er med i summen (EO-U59 regel 7, BM-5 B)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '    const medISummen = vederlag.every(harBeloep) && !fradragUtenBeloep;',
+        '    const medISummen = vederlag.every(harBeloep);',
+      ],
+    ],
+    mal: ['F-3175-4b'],
+  },
+  {
+    id: 'F3175k',
+    feilklasse: 'en KOE som bestrider, har et krav i et spor uten bestridt utsagn (EO-U54, K-J1)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['  if (!b.utsagn.some((x) => x.spor === k.spor))\n', '  if (false)\n']],
+    mal: ['F-3175-3'],
+  },
+  {
+    id: 'F3175l',
+    feilklasse: 'en KOE bestrider et fradrag sammen med andre utsagn (EO-U58)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['  if (valgt.length > 1 && valgt.some(erFradrag))\n', '  if (false)\n']],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175m',
+    feilklasse:
+      'brevet med posten som erstatter, sier ikke tillegget når det regnes (EO-U57, EO-U61)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['      ...(e.tillegg === null\n', '      ...(e.tillegg === null || true\n']],
+    mal: ['sier hva den erstatter og tillegget mot det'],
+  },
+  {
+    id: 'F3175n',
+    feilklasse:
+      'EO-saken er forstått med en bestridelse av et utsagn som ikke er en post eller et avslag i endringsordren (MM-U2)',
+    fil: `${K}/utledning/endringsordre.ts`,
+    endringer: [
+      [
+        '    return (h.henvisning.utsagn ?? []).every((id) => utsagnene.has(id))',
+        '    return (h.henvisning.utsagn ?? []).every(() => true)',
+      ],
+    ],
+    mal: ['bestrider et utsagn som ikke er en post eller et avslag'],
+  },
+  {
+    id: 'F3175o',
+    feilklasse: 'et krav mot et fradrag med beløp har en kravpost uten fast beløp (EO-U58)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [["    b.utsagn.some((x) => x.fradrag === 'med_beloep') &&\n", '    false &&\n']],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175p',
+    feilklasse:
+      'bestridelsen fryser et fradrag med beløp som et fradrag uten beløp, så kravet mot det ikke prøves (EO-U58, DM-06)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      [
+        "          ? 'uten_beloep'\n          : 'med_beloep'\n",
+        "          ? 'uten_beloep'\n          : 'uten_beloep'\n",
+      ],
+    ],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175q',
+    feilklasse:
+      'en annen post enn fradraget som erstatter, svarer på kravposten i KOE-en som bestrider fradraget (EO-U59 regel 7, BM-6)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [
+      [
+        'const svarene = fradragene.length ? fradragene : erstatterne;',
+        'const svarene = erstatterne;',
+      ],
+    ],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175r',
+    feilklasse: 'en ny endringsordre erstatter et utsagn i en EO-sak kjernen ikke forstår (MM-U2)',
+    fil: `${K}/kommandoer/endringsordre.ts`,
+    endringer: [['  if (!utled(eoLest, kjerne.regler).forstaatt)\n', '  if (false)\n']],
+    mal: ['i en EO-sak kjernen ikke forstår, avvises'],
+  },
+  {
+    id: 'F3175s',
+    feilklasse:
+      'grupper av poster som erstatter, og som overlapper, slås ikke sammen, så tillegget regnes for hver del (EO-U61)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [
+      [
+        'grupper.filter((g) => ider.some((id) => g.erstattet.has(id)))',
+        'grupper.filter(() => false)',
+      ],
+    ],
+    mal: ['grupper som overlapper, slås sammen'],
+  },
+  {
+    id: 'F3175t',
+    feilklasse:
+      'en KOE som bare bestrider den særskilte vederlagsjusteringen, har kravposter om vederlagsjusteringen (EO-U54, EO-U62)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      ["if (innhold.kravposter.length && !bestrider('vederlagsjustering'))", 'if (false)'],
+    ],
+    mal: ['F-3175-K11'],
+  },
+  {
+    id: 'F3175u',
+    feilklasse:
+      'en KOE som bare bestrider vederlagsjusteringen, har krav om særskilt vederlagsjustering (EO-U54, EO-U62)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      ["if (innhold.saerskilt.produktivitet && !bestrider('produktivitet'))", 'if (false)'],
+    ],
+    mal: ['F-3175-1'],
+  },
+  {
+    id: 'F3175v',
+    feilklasse:
+      'et avslag eller en post uten beløp erstatter et bestridt fradrag (EO-U59 regel 7, EO-U63)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['      !svarene.length ||\n', '      false ||\n']],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175w',
+    feilklasse: 'en post uten beløp erstatter et bestridt fradrag (EO-U63)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [["(p.spor !== 'vederlag' || p.beloep === undefined)", "p.spor !== 'vederlag'"]],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175x',
+    feilklasse:
+      'brevet sier ikke at fradraget står når fradraget som erstatter, har samme beløp (EO-U63)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['      p.beloep === forrige.beloep;', '      p.beloep === forrige.beloep + 1;']],
+    mal: ['sier at fradraget står'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

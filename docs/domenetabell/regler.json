@@ -1715,6 +1715,104 @@
       "dato": "2026-12-19",
       "ref": "../plans/vedtak.md#gr-u43",
       "radetikett": "GR-U43: Ja, men brevteksten må samtidig endres"
+    },
+    {
+      "id": "EO-U54",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u54",
+      "radetikett": "EO-U54: En ny KOE om en endringsordre oppgir enten utsagnene i endringsordren den bestrider, eller at den gjelder noe nytt eller et krav endringsordren ikke"
+    },
+    {
+      "id": "EO-U55",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u55",
+      "radetikett": "EO-U55: Totalentreprenøren oppgir hvilke utsagn KOE-en bestrider, i brevet med den første påberopelsen"
+    },
+    {
+      "id": "EO-U56",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u56",
+      "radetikett": "EO-U56: Som A, men trekker totalentreprenøren kravet i et spor, eller sier totalentreprenøren «ingen krav» i sporet, oppheves bestridelsen av utsagnene i"
+    },
+    {
+      "id": "EO-U57",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u57",
+      "radetikett": "EO-U57: Utsagnet som erstatter et bestridt utsagn, har samme omfang som det når det bare gjelder kravpostene i KOE-en som bestrider"
+    },
+    {
+      "id": "EO-U58",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u58",
+      "radetikett": "EO-U58: En KOE som bestrider et fradrag, bestrider bare fradraget"
+    },
+    {
+      "id": "EO-U59",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u59",
+      "radetikett": "EO-U59: Dette er beregningsregler"
+    },
+    {
+      "id": "EO-U60",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u60",
+      "radetikett": "EO-U60: Raden viser tillegget bare når det regnes etter EO-U29 og K-J4 A, altså når den nye posten og hver post den erstatter har samlet beløp, samme omfang"
+    },
+    {
+      "id": "EO-U61",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u61",
+      "radetikett": "EO-U61: Som B, men tillegget for gruppen regnes bare når alle postene i gruppen har samlet beløp og samme oppgjørsform. Et avslag er unntatt fra vilkårene"
+    },
+    {
+      "id": "EO-U62",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u62",
+      "radetikett": "EO-U62: En KOE som bestrider, har bare krav i en vederlagsgruppe, eller i fristen, der den bestrider et utsagn."
+    },
+    {
+      "id": "EO-U63",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u63",
+      "radetikett": "EO-U63: Et bestridt fradrag erstattes av et fradrag."
+    },
+    {
+      "id": "GR-U40",
+      "type": "vedtak",
+      "dato": "2026-11-14",
+      "ref": "../plans/vedtak.md#gr-u40",
+      "radetikett": "GR-U40: Spørsmål 1: Samlevedtaket for påberopelsen av forholdet gjelder med E1–E7. GR-U1, GR-U19, GR-U22, HF-U21, OV-U57 og OV-U55 s1–s4 gjelder som «Samlet"
+    },
+    {
+      "id": "GFK-U38",
+      "type": "vedtak",
+      "dato": "2026-12-17",
+      "ref": "../plans/vedtak.md#gfk-u38",
+      "radetikett": "GFK-U38: Byggherren kan gi et fradrag for det som går ut av kontraktsarbeidet, etter kontraktens eller justerte enhetspriser, uten samlet beløp"
+    },
+    {
+      "id": "MM-U76",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#mm-u76",
+      "radetikett": "MM-U76: En endringsordre der en post om vederlag er uten beløp, også et fradrag uten beløp, har ikke et samlet beløp og telles for seg"
+    },
+    {
+      "id": "GFK-U37",
+      "type": "vedtak",
+      "dato": "2026-12-16",
+      "ref": "../plans/vedtak.md#gfk-u37",
+      "radetikett": "GFK-U37: Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien"
     }
   ],
   "rader": [
@@ -4278,6 +4376,97 @@
       ],
       "regelkoder": [
         "INGEN_BREV"
+      ]
+    },
+    {
+      "id": "EO-30",
+      "tilfelle": "Totalentreprenøren bestrider ett eller flere utsagn i en endringsordre, en post eller et avslag, i en ny KOE med forholdet endringsordre, i brevet med den første påberopelsen. Senere krever totalentreprenøren vederlag eller frist i KOE-en, trekker kravet i en gruppe eller tar det inn igjen.",
+      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, i et brev lagt til, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har erstattet. Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). Trekker totalentreprenøren kravet i en vederlagsgruppe eller fristen, eller påberopelsen, eller godtar avslaget på forholdet, er bestridelsen i gruppen opphevet, og kravet i gruppen kan ikke tas inn igjen i KOE-en.",
+      "bh_standpunkt": "Byggherren svarer med en ny endringsordre som omfatter KOE-en og erstatter de bestridte utsagnene.",
+      "rettslig_virkning": "Løsningen prøver ikke om KOE-en er uenig i utsagnet, og avgjør ikke om byggherren fortsatt er bundet av det (EO-U49 punkt 63).",
+      "rettidighet": "Ikke vurdert av løsningen.",
+      "tidsakse": "registrering",
+      "kilder": [
+        "EO-U54",
+        "EO-U55",
+        "EO-U56",
+        "EO-U58",
+        "EO-U59",
+        "EO-U49",
+        "GR-U40",
+        "EO-U62"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/kommandoer/bestridelse.ts#bestridelsen",
+        "kjerne/kommandoer/bestridelse.ts#kravetIBestridelsen",
+        "kjerne/utledning/bestridelsen.ts#opphevedeGrupper",
+        "kjerne/utledning/bestridelsen.ts#virksommeBestridelser",
+        "kjerne/utledning/endringsordre.ts#utledEndringsordre"
+      ],
+      "regelkoder": [
+        "BESTRIDELSE_UTEN_PAABEROPELSE",
+        "BESTRIDELSE_I_NY_VERSJON",
+        "BESTRIDELSE_UTEN_ENDRINGSORDRE",
+        "BESTRIDELSE_LAGT_TIL",
+        "ENDRINGSORDREN_FINNES_IKKE",
+        "UTSAGNET_FINNES_IKKE",
+        "FRADRAG_MED_ANDRE_UTSAGN",
+        "UTSAGNET_ER_BESTRIDT",
+        "UTSAGNET_ER_ERSTATTET",
+        "KRAV_UTENFOR_BESTRIDELSEN",
+        "KRAVET_ER_TRUKKET",
+        "KRAV_MOT_FRADRAGET_UTEN_BELOEP"
+      ]
+    },
+    {
+      "id": "EO-31",
+      "tilfelle": "Byggherren sender en endringsordre som omfatter en KOE som bestrider utsagn i en tidligere endringsordre, med poster og avslag som erstatter dem.",
+      "forventet": "Hvert bestridt utsagn som virker i en KOE endringsordren omfatter, erstattes av én eller flere poster eller avslag i samme spor, og bare de. Ellers avvises endringsordren. Et bestridt fradrag erstattes av et fradrag, eller av en post med beløp når det nye beløpet er 0 kr eller mer, og ikke av et avslag (EO-U63). Det som erstatter, svarer på kravpostene i KOE-en, også et fradrag uten beløp, og de får ingen egen post eller eget avslag. Har fradraget samme beløp som det bestridte, sier brevet at fradraget står. Brevet sier hva posten eller avslaget erstatter. Tillegget regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Et avslag teller som 0 kr. Brevet oppgir tillegget ved den siste posten i gruppen.",
+      "bh_standpunkt": "Endringsordren er byggherrens tilbud.",
+      "rettslig_virkning": "Løsningen avgjør ikke hva partene har avtalt. Tillegget er en opplysning i brevet og legges ikke til noen sum.",
+      "rettidighet": "Ikke vurdert av løsningen.",
+      "tidsakse": "registrering",
+      "kilder": [
+        "EO-U49",
+        "EO-U57",
+        "EO-U59",
+        "EO-U60",
+        "EO-U61",
+        "GFK-U38",
+        "EO-U63"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/kommandoer/poster.ts#postene",
+        "kjerne/utledning/telling.ts#tilleggetForGruppen",
+        "kjerne/frosset/brevtekst.ts#endringsordretekst"
+      ],
+      "regelkoder": [
+        "ERSTATTER_IKKE_BESTRIDT",
+        "FEIL_SPOR_FOR_ERSTATNINGEN",
+        "BESTRIDT_UTEN_ERSTATNING",
+        "FRADRAGET_ERSTATTES_UTEN_FRADRAG",
+        "KRAV_UTENFOR_FRADRAGET"
+      ]
+    },
+    {
+      "id": "EO-32",
+      "tilfelle": "Prosjektet har kjeder av KOE og endringsordre der utsagn er bestridt og erstattet.",
+      "forventet": "Summen av endringsordrene teller hver post om vederlag som ikke er erstattet, med hele beløpet, i endringsordren den står i. En endringsordre med en post om vederlag uten samlet beløp som ikke er erstattet, står for seg, og det gjør også endringsordren med et fradrag med beløp som er erstattet av et fradrag uten beløp som ikke er erstattet. En KOE som bestrider, legges ikke til summen av kravene. Linja for uenigheten har summen av differansene per vederlagsgruppe og antallet KOE-er der den ikke kan regnes. Antallet endringsordrer som gir fristforlengelse, teller en endringsordre med en post om fristen som ikke er erstattet og gir flere enn 0 dager.",
+      "bh_standpunkt": "Ikke relevant.",
+      "rettslig_virkning": "Summene er beregninger og avgjør ikke hva partene rettslig har avtalt (EO-U59).",
+      "rettidighet": "Ikke vurdert av løsningen.",
+      "tidsakse": "registrering",
+      "kilder": [
+        "EO-U59",
+        "EO-U60",
+        "MM-U45",
+        "MM-U76"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/utledning/telling.ts#telling"
       ]
     }
   ],

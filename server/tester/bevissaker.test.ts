@@ -305,7 +305,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
   }
 
   const utenfor = new Set(Object.values(BARE_I_MINNET).flatMap((g) => g.forloep));
-  const forloepene = MAALMODELL.forlop.filter((f) => !utenfor.has(f.id));
+  // Et forløp med flere saker kjøres bare i minnet (#3057, #3175).
+  const forloepene = MAALMODELL.forlop.filter((f) => !utenfor.has(f.id) && !f.saker?.length);
 
   it('lista over forløpene som bare prøves i minnet, er lukket', () => {
     const ider = MAALMODELL.forlop.map((f) => f.id);

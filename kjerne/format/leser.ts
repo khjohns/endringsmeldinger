@@ -30,7 +30,7 @@ import {
   SVAR,
   UTSAGN,
 } from './format.ts';
-import { LESING_I_FORHOLDET } from '../spor/forhold/format.ts';
+import { innholdIForholdet, LESING_I_FORHOLDET } from '../spor/forhold/format.ts';
 import { LESING_I_FRISTEN } from '../spor/frist/format.ts';
 import { LESING_I_VEDERLAGET } from '../spor/vederlag/format.ts';
 import {
@@ -447,6 +447,8 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   endringsordre: 'BH',
   post: 'BH',
   avslag: 'BH',
+  // EO-U54: totalentreprenøren bestrider utsagn i endringsordren i en ny KOE.
+  bestridelse_av_utsagn: 'TE',
 };
 
 /**
@@ -706,6 +708,25 @@ function lesUtsagnet(v: unknown, sti: string, id: string, lagtTilAv: Part): Utsa
 }
 
 function kontrollerUtsagnene(dokument: Dokument): void {
+  // EO-U54, EO-U55: bestridelsen står i brevet fra løsningen med den første påberopelsen, med
+  // forholdet endringsordre (EO-U49 punkt 35 og 36), og ett utsagn bestrides én gang.
+  const bestridelser = dokument.utsagn.filter((u) => u.art === 'bestridelse_av_utsagn');
+  if (bestridelser.length) {
+    const krav = dokument.krav.find((k) => k.spor === 'forhold');
+    if (
+      bestridelser.length > 1 ||
+      erRegistrert(dokument.opplysninger) ||
+      !krav ||
+      krav.erstatter !== null ||
+      innholdIForholdet(krav).underkategori !== 'endringsordre'
+    )
+      throw new Uforstaatt(
+        'bestridelsen står ikke alene i et brev fra løsningen med den første påberopelsen av forholdet endringsordre'
+      );
+    const ider = bestridelser[0].utsagn.map((x) => x.id);
+    if (new Set(ider).size !== ider.length)
+      throw new Uforstaatt('bestridelsen har samme utsagn to ganger');
+  }
   // VS-U23, VS-U27: en forespørsel eller begrunnelse etter § 33.6.2 utenfor appen er
   // dokumentasjon, og registreringen av den er ikke med ennå.
   if (
@@ -1095,6 +1116,7 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
             art: h.data.art as Relasjonsart,
             fraSak: h.data.fra_sak as string,
             fraHendelse: h.data.fra_hendelse as string,
+            ...(h.data.utsagn === undefined ? {} : { utsagn: h.data.utsagn as string[] }),
           },
         };
       }

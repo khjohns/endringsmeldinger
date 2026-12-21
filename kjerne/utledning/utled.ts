@@ -72,6 +72,7 @@ import type {
   GjaldtVedSvaret,
   Henvisning,
   InngaarIEndringsordre,
+  Bestridelsen,
   LestVarsel,
   Saksutsagn,
   Sporutledning,
@@ -149,6 +150,7 @@ export function ikkeForstaatt(
     forholdAvklart: false,
     forholdAvvist: false,
     inngaarIEndringsordre: null,
+    bestridelsen: null,
     preklusjonGodtatt: false,
     paaberopelserUtenVarsel3412: [],
     frafalt: false,
@@ -239,6 +241,7 @@ function utledSporene(
   const kravMedUten = new Map<string, Krav>();
   const dobbelt = new Set<string>();
   let inngaarIEndringsordre: InngaarIEndringsordre | null = null;
+  let bestridelsen: Bestridelsen | null = null;
   const plasser = (id: string, h: { id: string; versjon: number }) => {
     if (plass.has(id)) dobbelt.add(id);
     plass.set(id, { hendelse: h.id, versjon: h.versjon });
@@ -265,6 +268,12 @@ function utledSporene(
         return rettinger.push(u);
       case 'henvisning_til_svar':
         return henvisningerTilSvar.push(u);
+      case 'bestridelse_av_utsagn':
+        bestridelsen = {
+          endringsordre: u.endringsordre,
+          utsagn: u.utsagn,
+        };
+        return;
       // Gjør saken ikke forstått i `lesDokumentet`.
       case 'endringsordre':
       case 'post':
@@ -567,6 +576,7 @@ function utledSporene(
     spor,
     ...forholdssvaretsVirkning(spor, svar, dokumenter),
     inngaarIEndringsordre,
+    bestridelsen,
     paaberopelserUtenVarsel3412: spor.forhold.krav
       .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))
       .map((k) => k.id),

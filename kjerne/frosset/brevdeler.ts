@@ -89,6 +89,18 @@ export interface Saken {
    * utledningen, #2750). Skrivingen gir frysingen de samme.
    */
   innsigelseneFoer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>;
+  /**
+   * EO-U54: utsagnene en ny KOE bestrider, omtalt, med endringsordren og brevet den står i, når
+   * brevet har bestridelsen (`omtaleneIBestridelsen`).
+   */
+  bestridelsen?: OmtaltBestridelse;
+}
+
+/** Utsagnene i bestridelsen og endringsordren de står i, omtalt i brevet med bestridelsen. */
+export interface OmtaltBestridelse {
+  utsagn: string[];
+  endringsordre: string;
+  brevet: string;
 }
 
 /** Kravet en kommando om et kommende avsnitt ikke kan uttrykke. Brevet skrives ikke. */

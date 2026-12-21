@@ -29,7 +29,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     if (o) await rydd(o);
   });
 
-  it.each(MAALMODELL.forlop.map((f) => [f.id, f] as const))('%s', async (_id, forloep) => {
+  // Et forløp med flere saker kjøres bare i minnet (#3057, #3175).
+  const enSak = MAALMODELL.forlop.filter((f) => !f.saker?.length);
+  it.each(enSak.map((f) => [f.id, f] as const))('%s', async (_id, forloep) => {
     const bane = await basebane(o);
     const k = await kjoer(forloep, bane, {
       paastand: (holder, melding) => expect(holder, melding).toBe(true),

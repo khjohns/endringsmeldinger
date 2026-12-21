@@ -96,6 +96,8 @@ MAALMODELL_HANDLINGER = {
     "registrert_brev", "ikke_i_saken", "korrigering", "innlegg", "retting",
     # #2999: byggherrens utstedelse av en endringsordre som omfatter saken, bare prøvd i en kontroll.
     "utstedelse",
+    # #3175: endringsordren i en EO-sak i et forløp med flere saker, som et steg eller en kontroll.
+    "utstede_endringsordre",
 }
 # Kilder en kontroll i målmodellen kan ha utenom regler.json: akseptkriteriet i issuet.
 MAALMODELL_KILDER = {"#304"}

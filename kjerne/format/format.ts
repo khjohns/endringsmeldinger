@@ -254,6 +254,9 @@ export const POSTFRIST_I_KOMMANDOEN = {
   ],
 };
 
+/** EO-U49 punkt 39 og 40, EO-U59 regel 1: utsagnene i en tidligere endringsordre et utsagn erstatter. */
+const ERSTATTER = { type: 'array', minItems: 1, items: ID };
+
 /** Konsekvensene av endringen i endringsordren (BF-06), i utsagnet og i kommandoen. */
 export const KONSEKVENSER = objekt(
   {
@@ -376,6 +379,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       ...VEDERLAG_I_POSTEN,
       frister: { type: 'array', minItems: 1, items: POSTFRIST },
       gjengir: ID,
+      erstatter: ERSTATTER,
     },
     ['id', 'art', 'spor', 'gjelder'],
     [
@@ -393,11 +397,36 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     ]
   ),
   // EO-U49 punkt 69 og 70: avslaget på et krav eller en kravpost uten post.
-  avslag: objekt({ ...artfelt('avslag'), gjelder: ID, saerskilt: { const: 'produktivitet' } }, [
-    'id',
-    'art',
-    'gjelder',
-  ]),
+  avslag: objekt(
+    {
+      ...artfelt('avslag'),
+      gjelder: ID,
+      saerskilt: { const: 'produktivitet' },
+      erstatter: ERSTATTER,
+    },
+    ['id', 'art', 'gjelder']
+  ),
+  // EO-U54, EO-U55: utsagnene i endringsordren i EO-saken som KOE-en bestrider.
+  bestridelse_av_utsagn: objekt(
+    {
+      ...artfelt('bestridelse_av_utsagn'),
+      endringsordre: ID,
+      utsagn: {
+        type: 'array',
+        minItems: 1,
+        items: objekt(
+          {
+            id: ID,
+            spor: { enum: ['vederlag', 'frist'] },
+            saerskilt: { const: 'produktivitet' },
+            fradrag: { enum: ['med_beloep', 'uten_beloep'] },
+          },
+          ['id', 'spor']
+        ),
+      },
+    },
+    ['id', 'art', 'endringsordre', 'utsagn']
+  ),
 };
 
 export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as Standpunktsart[];
@@ -632,6 +661,15 @@ export const SAK_OPPRETTET: Skjema = objekt(
 
 /** Henvisningsraden (#2998): arten, saken handlingen ble gjort i og raden der. Ingen brevinnhold. */
 export const HENVISNING_FRA_SAK: Skjema = objekt(
-  { art: { enum: [...RELASJONSARTER] }, fra_sak: ID, fra_hendelse: ID },
-  ['art', 'fra_sak', 'fra_hendelse']
+  {
+    art: { enum: [...RELASJONSARTER] },
+    fra_sak: ID,
+    fra_hendelse: ID,
+    utsagn: { type: 'array', minItems: 1, items: ID },
+  },
+  ['art', 'fra_sak', 'fra_hendelse'],
+  [
+    { required: ['utsagn'], properties: { art: { const: 'bestridt_i_krav_om_endringsordre' } } },
+    { properties: { art: { const: 'inngaar_i_endringsordre' }, utsagn: { enum: [] } } },
+  ]
 );

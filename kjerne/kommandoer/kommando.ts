@@ -7,6 +7,7 @@
  * skrives.
  */
 
+import type { Bestrider } from './bestridelse.ts';
 import { KRAVFORM_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { BREVHODE, RAMMETEKST } from '../format/format.ts';
@@ -215,6 +216,8 @@ export type Kommando = (
       utdypninger?: Record<string, string>;
       /** Forbeholdet i kravet om fristforlengelse eller vederlagsjustering (KA-U82, LV-U74). */
       forbehold?: string;
+      /** EO-U54, EO-U55: utsagnene i en endringsordre den første påberopelsen bestrider. */
+      bestrider?: Bestrider;
     } & Registrering)
   | ({ type: 'brev'; svar: Svarutkast[] } & Registrering & Endringsordren & SvaretUtenforLoesningen)
   | ({ type: 'revisjon'; erstatter: string; svar: Svarutkast } & Registrering &
@@ -409,6 +412,10 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       utdypning: TEKST,
       utdypninger: UTDYPNINGER,
       forbehold: TEKST,
+      bestrider: objekt({ endringsordre: ID, utsagn: { type: 'array', minItems: 1, items: ID } }, [
+        'endringsordre',
+        'utsagn',
+      ]),
       ...BREVFELT,
       ...REGISTRERING,
     },

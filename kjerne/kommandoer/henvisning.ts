@@ -41,7 +41,12 @@ export function henvisningsrad(k: Henvisningskontekst, h: Henvisning, kjerne: Kj
     aktor_team_id: k.teamId,
     refererer_til_event_id: null,
     format: kjerne.format,
-    data: { art: h.art, fra_sak: h.fraSak, fra_hendelse: h.fraHendelse },
+    data: {
+      art: h.art,
+      fra_sak: h.fraSak,
+      fra_hendelse: h.fraHendelse,
+      ...(h.utsagn ? { utsagn: h.utsagn } : {}),
+    },
   };
   const [lest] = lesJournal([rad], kjerne.leserformat);
   if (lest.art !== 'henvisning')
