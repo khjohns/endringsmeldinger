@@ -1,7 +1,7 @@
 # Brevblanketten – reglene for formen
 
 Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 6. Åpne den lokalt fra
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 7. Åpne den lokalt fra
 grenen slik at nettleseren finner skriftfilene i `src/lib/skrift`.
 «Vis sporbarhet» viser reglene på elementene. «Vis stillinger» legger til
 eksempelstillinger under navnene. Utgangspunktet er bare navn.
@@ -38,25 +38,40 @@ på, står under «Vedtakene».
 | BL-8 | **Partens egne ord står i egne felt med ledetekst**, skilt fra det løsningen setter inn. Forbehold er en egen seksjon sist. |
 | BL-9 | **Begge parter bruker IBM Plex Sans** i svart, hvitt og grått uten logo. Dokumentene bruker samme oppsett for krav og svar. Avsenderen fremgår av «Fra» og underskriften. |
 | BL-10 | **Forbeholdet om ubesvart forhold står i en egen rute først** i svaret, før standpunktene og tallene ([GR-U45](../../plans/vedtak.md#gr-u45)). Det sier at standpunktene gjelder under forutsetning av at forholdet gir grunnlag for kravet, og sier ikke at byggherren ikke har svart ([GR-U43](../../plans/vedtak.md#gr-u43)). |
-| BL-11 | **Et samlet brev har ruten «Svaret i korte trekk» øverst** og så én seksjon per spor. Avslaget på forholdet er den felles forutsetningen for vederlaget og fristen. |
+| BL-11 | **Et samlet brev har ruten «Sammendrag» øverst** og så én seksjon per spor. Avslaget på forholdet er den felles forutsetningen for vederlaget og fristen. |
 | BL-12 | **Ordlyden ligger tett på kontraktsteksten.** Ledetekstene og følgesetningene bruker ordene i NS 8407, og sier ikke mer enn bestemmelsen. |
 | BL-13 | **Blanketten sier bare følgen når kontrakten fastsetter den.** Varselet etter punkt 34.4 står uten følgesetning, «Hvis …»-rad og beløp, og byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende ([LV-U109](../../plans/vedtak.md#lv-u109)). Oppgavene etter punkt 30.3.1 har følgen i tredje ledd, beløpet etter begrensningen og en «Hvis …»-rad ([OV-U141](../../plans/vedtak.md#ov-u141)). |
 | BL-14 | **Prosjektnavn og kontrakt står over tittelen.** «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser hvilke brev svaret gjelder, med dokumentkode og dato. |
 | BL-15 | **Underskriften viser hvem som står bak brevet.** Byggherrens svar viser «Utarbeidet av» og «Godkjent av» under organisasjonsnavnet. Godkjenneren står som avsender. «Dokumentet er elektronisk godkjent» vises bare ved slik godkjenning. Totalentreprenøren kan ha én eller flere underskrivere. Stilling vises bare når den er oppgitt. |
 | BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
-| BL-17 | **Delene nummereres fortløpende i hvert brev.** Hvert nummer får fast plass foran overskriften. Interne henvisninger bruker «del» og henter nummeret fra overskriften, også i «Svaret i korte trekk». «Punkt» viser til kontrakten. Sammendrag, underskrift, vedlegg og kopi har ingen delnumre. |
+| BL-17 | **Delene nummereres fortløpende i hvert brev.** Hvert nummer får fast plass foran overskriften. Interne henvisninger bruker «del» og henter nummeret fra overskriften, også i «Sammendrag». «Punkt» viser til kontrakten. Sammendrag, underskrift, vedlegg og kopi har ingen delnumre. |
+| BL-18 | **Overskriften navngir emnet.** Begge parter bruker «Forholdet», «Vederlagsjustering» og «Fristforlengelse». Bruk «Varsler» ved flere varsler, «Varsel om fristforlengelse» ved et slikt enkeltvarsel og «Vilkår for fristforlengelse» om vilkårene. «Innsigelser mot hele kravet» skilles fra «De enkelte kravpostene». Forutsetningene for svaret står fortsatt før tallene. |
+| BL-19 | **Det fremgår hvem som gjør hva og når.** Tidligere svar og varsler står i fortid med brevnummer og dato. Parten fremsetter nye krav, varsler og svar i nåtid. Innsigelser og omstridte følger uttrykker partens standpunkt. Tabellene kan bruke korte svar når det er tydelig hvem som svarer. |
+
+## Erklæringer i versjon 7
+
+- I eksempel 1 bekreftet byggherren tidligere at pålegget innebar en endring.
+  Nå aksepterer byggherren tilbudet. Det er to forskjellige handlinger.
+- I eksempel 2 og 4 gjelder svaret bare dersom forholdet gir grunnlag for kravet.
+  I eksempel 4 skilles det tidligere varselet etter punkt 33.4 fra kravet om antall dager
+  etter punkt 33.6.1.
+- I eksempel 3 og 5 bestrider byggherren å ha risikoen for forholdet. I eksempel 5
+  nevner tittelen begge kravene som besvares. Sammendraget og delene viser når
+  de subsidiære standpunktene gjelder.
+- I eksempel 6 A gjelder innsigelsen tidspunktet for varselet. I 6 B gjelder den
+  hvor ofte oppgavene ble levert. Bare den siste ruten oppgir en kontraktsfestet følge.
 
 ## Ordene som er lagt på kontraktsteksten
 
 | Sted | I blanketten | Kontrakten |
 | --- | --- | --- |
-| Varselet etter punkt 34.1.2 | «Varslet for sent. … kravet på vederlagsjustering er tapt» | Punkt 34.1.2 annet ledd |
+| Varselet etter punkt 34.1.2 | «Byggherren gjør gjeldende at varselet kom for sent …» | Punkt 34.1.2 annet ledd |
 | Særskilt varsel | «tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet» | Punkt 34.1.3 tredje ledd |
-| Tilbud | «Spesifisert tilbud». «Tilbudet er ikke akseptert» står bare når byggherren ikke tar stilling til beløpet (OV-U115 punkt 24) | Punkt 34.2.1 og 34.2.2 |
+| Tilbud | «Spesifisert tilbud». «Byggherren har ikke akseptert tilbudet» står bare når byggherren ikke tar stilling til beløpet (OV-U115 punkt 24) | Punkt 34.2.1 og 34.2.2 |
 | Enhetspriser | «kontraktens enhetspriser er anvendelige» | Punkt 34.3.1 |
-| Regningsarbeid | «det ikke foreligger anvendelige enhetspriser», «Ikke gitt før arbeidet ble igangsatt» | Punkt 34.4 |
-| Fristen | «Årsakssammenheng», «fremdriften er hindret som følge av forholdet» | Punkt 33.1 |
-| Kravet om antall dager | «Fremsatt for sent … ikke anga og begrunnet antallet dager uten ugrunnet opphold» | Punkt 33.6.1 |
+| Regningsarbeid | «det ikke foreligger anvendelige enhetspriser», «totalentreprenøren ikke varslet før arbeidet ble igangsatt» | Punkt 34.4 |
+| Fristen | «Årsakssammenheng», «forholdet har hindret fremdriften» | Punkt 33.1 |
+| Kravet om antall dager | «Byggherren gjør gjeldende at kravet om antall dager kom for sent.» | Punkt 33.6.1 |
 
 ## Omfanget
 
@@ -80,12 +95,12 @@ ordrett i #3158.
 - [GR-U45](../../plans/vedtak.md#gr-u45): forbeholdet om ubesvart forhold står først
   (BL-10).
 - Fast sum med et annet beløp enn tilbudet: budskapet i KA-U87 punkt 8 står. Blanketten
-  sier «Fast sum godkjent med beløpet og forbeholdene som fremgår av svaret».
+  sier «Byggherren godkjenner fast sum med beløpet og forbeholdene som fremgår av svaret».
 - Oppstillingen ellers (ruter, rader, tabell og fotnoter) er design etter
   [vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md), «Ordlyden i visningen og
   brevene», og erstatter oppstillingen i brevform C (#2731) for brevtypene i omfanget.
 
-## Typografi og utskrift i versjon 6
+## Typografi og utskrift i versjon 7
 
 Overskrifter og standpunkter står i IBM Plex Sans SemiBold (600), ledetekster og
 tallkolonner i Medium (500) og brødtekst i Regular (400). Skriftfilene følger
@@ -97,7 +112,7 @@ Prototypen fordeler rutene på A4-sider ved utskrift. Tabellen og fotnoten holde
 sammen, og underskriften følger siste rute. En enkelt rute som er høyere enn
 en hel side, er ikke dekket av eksemplene.
 
-## Hode og underskrift i versjon 6
+## Hode og underskrift i versjon 7
 
 Prototypen viser forslaget i #3156. [LV-U88](../../plans/vedtak.md#samlevedtak-brevhodet)
 ligger til grunn for opplysningene i hodet. På blanketten brukes «Brev» og «Svarer på»
