@@ -9,7 +9,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -25,6 +25,8 @@ import {
   type Oppsett,
 } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { skriptsummer } from '../../scripts/skriptsummer.ts';
+import { sikkerhetshoder } from '../inngang.ts';
 
 const ROT = new URL('../../', import.meta.url);
 const DOCKER = spawnSync('docker', ['info'], { stdio: 'ignore' }).status === 0;
@@ -53,7 +55,13 @@ function ledigPort(): Promise<number> {
   );
 }
 
-async function startRuter(tsServeren: string): Promise<Ruter> {
+/** Siden og en statisk fil, i mappa bildet serverer SPA-en fra. */
+const SIDEN = '<!doctype html><body class="contents"><script>\n  let a = "ø";\n</script></body>';
+
+async function startRuter(
+  tsServeren: string,
+  tillegg: Record<string, string> = {}
+): Promise<Ruter> {
   const port = await ledigPort();
   const mal = readFileSync(new URL('nginx.conf', ROT), 'utf8');
   expect(mal).toContain('listen 8080;');
@@ -62,6 +70,10 @@ async function startRuter(tsServeren: string): Promise<Ruter> {
     join(mappe, 'default.conf.template'),
     mal.replace('listen 8080;', `listen ${port};`)
   );
+  const siden = join(mappe, 'html');
+  mkdirSync(siden);
+  writeFileSync(join(siden, 'index.html'), SIDEN);
+  writeFileSync(join(siden, 'app.js'), 'export {};');
   const navn = `koe-ruter-${port}`;
   const start = spawnSync(
     'docker',
@@ -74,10 +86,15 @@ async function startRuter(tsServeren: string): Promise<Ruter> {
       '--network',
       'host',
       '-v',
-      `${mappe}:/etc/nginx/templates:ro`,
+      `${join(mappe, 'default.conf.template')}:/etc/nginx/templates/default.conf.template:ro`,
+      '-v',
+      `${siden}:/usr/share/nginx/html:ro`,
       '-e',
       `KOE_TS_SERVEREN=${tsServeren}`,
+      '-e',
+      `KOE_SKRIPTSUMMER=${skriptsummer(SIDEN).join(' ')}`,
       ...MILJOE.flatMap((m) => ['-e', m]),
+      ...Object.entries(tillegg).flatMap(([k, v]) => ['-e', `${k}=${v}`]),
       BILDE,
     ],
     { encoding: 'utf8' }
@@ -110,6 +127,8 @@ async function stedfortreder(navn: string): Promise<{ server: Server; adresse: s
     foresporsel.on('data', (del: Buffer) => (lengde += del.length));
     foresporsel.on('end', () => {
       svar.setHeader('Content-Type', 'application/json');
+      if (foresporsel.url?.includes('med-hoder'))
+        for (const [k, v] of Object.entries(sikkerhetshoder({}))) svar.setHeader(k, v);
       svar.end(
         JSON.stringify({
           tjener: navn,
@@ -180,6 +199,65 @@ describe.skipIf(!DOCKER)('ruteren foran TS-serveren (#376)', () => {
       });
     }
   );
+
+  const HODER = [
+    'content-security-policy',
+    'x-content-type-options',
+    'referrer-policy',
+    'strict-transport-security',
+  ] as const;
+  const hodene = async (sti: string, r = ruter) => {
+    const svar = await fetch(`${r.url}${sti}`);
+    return HODER.map((h) => svar.headers.get(h));
+  };
+
+  it.each(['/', '/p1/s1', '/app.js', '/health'])(
+    'nginx setter sikkerhetshodene på %s (#1807)',
+    async (sti) => {
+      const [csp, ...resten] = await hodene(sti);
+      const direktiver = Object.fromEntries(
+        csp!.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)])
+      );
+      expect(direktiver['script-src']).toEqual(["'self'", ...skriptsummer(SIDEN)]);
+      expect(direktiver['frame-ancestors']).toEqual(["'none'"]);
+      expect(csp).not.toContain('unsafe');
+      expect(resten).toEqual(['nosniff', 'no-referrer', 'max-age=31536000']);
+    }
+  );
+
+  it('hodene fra TS-serveren går uendret gjennom, én gang hver (#1807)', async () => {
+    expect(await hodene('/api/med-hoder')).toEqual(HODER.map((h) => sikkerhetshoder({})[h]));
+  });
+
+  it('et svar uten hodene får dem av nginx, også feilsvaret når TS-serveren er borte (#1807)', async () => {
+    expect((await hodene('/api/uten')).every(Boolean)).toBe(true);
+    const uten = await startRuter('127.0.0.1:1');
+    try {
+      expect((await fetch(`${uten.url}/api/x`)).status).toBe(502);
+      expect((await hodene('/api/x', uten)).every(Boolean)).toBe(true);
+    } finally {
+      uten.stopp();
+    }
+  });
+
+  it('HSTS utelates bare med APP_ENV=development (#1807)', async () => {
+    const utvikling = await startRuter(ts.adresse, { APP_ENV: 'development' });
+    try {
+      const [csp, , , hsts] = await hodene('/', utvikling);
+      expect(csp).toBeTruthy();
+      expect(hsts).toBeNull();
+    } finally {
+      utvikling.stopp();
+    }
+  });
+
+  it('bare de statiske filene mellomlagres (#1807)', async () => {
+    const mellomlager = async (sti: string) =>
+      (await fetch(`${ruter.url}${sti}`)).headers.get('cache-control');
+    expect(await mellomlager('/app.js')).toContain('immutable');
+    expect(await mellomlager('/')).toBeNull();
+    expect(await mellomlager('/api/logo.png')).toBeNull();
+  });
 
   it('et vedlegg på 15 MB slipper gjennom til TS-serveren (STOERSTE_VEDLEGG)', async () => {
     const kropp = new Uint8Array(15 * 1024 * 1024);
