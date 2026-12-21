@@ -273,10 +273,12 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
 /** Dokumentene i biblioteket, med navnet som nøkkel, og dokumentreferansene per topic. */
 const dokumenter = new Map<string, string>();
 const referanser = new Map<string, { guid: string; document_guid: string }[]>();
+/** Kommentarene per topic, som integrasjonen leser og skriver i innboksen (#3128). */
+const kommentarer = new Map<string, { guid: string; comment: string; author: string }[]>();
 
 /**
  * Kallene jobbkjøreren gjør når et brev leveres (#1221): biblioteket (`finnDokument`,
- * `lastOppDokument`) og dokumentreferansene på topicen. `true` når kallet er besvart.
+ * `lastOppDokument`), kommentarene og dokumentreferansene på topicen. `true` når kallet er besvart.
  */
 async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
   const sti = url.pathname;
@@ -310,6 +312,26 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
       }
       return true;
     }
+  }
+  const kommentarsti = new RegExp(
+    `^/opencde/bcf/3.0/projects/${katalog.board}/topics/([^/]+)/comments$`
+  ).exec(sti);
+  if (kommentarsti) {
+    const liste =
+      kommentarer.get(kommentarsti[1]) ?? kommentarer.set(kommentarsti[1], []).get(kommentarsti[1])!;
+    if (req.method === 'GET') {
+      svarJson(res, liste);
+      return true;
+    }
+    if (req.method !== 'POST') return false;
+    const guid = randomUUID();
+    liste.push({
+      guid,
+      comment: JSON.parse(await lesKropp(req)).comment,
+      author: INTEGRASJONENS_BRUKER.email,
+    });
+    svarJson(res, { guid });
+    return true;
   }
   const topic = new RegExp(
     `^/opencde/bcf/3.0/projects/${katalog.board}/topics/([^/]+)/document_references$`

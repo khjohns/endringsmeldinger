@@ -253,7 +253,7 @@ Geist i grensesnittet 18.12, etter en sammenligning med Oslo Sans, Figtree og In
 - **Tall i Geist med `tabular-nums`**, som `.termino` setter: beløp, dager, datoer og ID-er i grensesnittet står
   under hverandre og flytter seg ikke. I brevet står de i brevskriften, også med
   `tabular-nums`. Varden bruker ikke en egen tallskrift.
-- **Kontraktsblankettene i #3156** ([LV-U110](../docs/plans/vedtak.md#lv-u110)) har
+- **Kontraktsblankettene i #3156** ([LV-U112](../docs/plans/vedtak.md#lv-u112)) har
   felles profil uten logo, med IBM Plex Sans for begge parter. Organisasjon, kontraktsrolle
   og underskrifter identifiserer avsenderen. Eget brevhode viser prosjekt og kontrakt,
   «Brev» med full dokumentkode, dato og «Svarer på» når det finnes et brev å svare på.

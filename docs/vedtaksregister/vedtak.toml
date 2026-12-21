@@ -46211,7 +46211,215 @@ tekst = '''
 Som GR-U34 punkt 3: forbeholdet står i punktet «Forbehold», sist i brevet.'''
 
 [[gruppe.vedtak]]
+id = "MM-U73"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+bindende_i = ["mm-u50"]
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), juridisk spørsmål J-1: «Viser raden byggherrens svar på en tidligere kravversjon?» Byggherren har svart på totalentreprenørens krav, og totalentreprenøren sender så en ny kravversjon som byggherren ikke har svart på. Spørsmålet med bakgrunnen, forløpet og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "A"
+svar = '''
+Oppdragsgivers svar 21.12 begynner med «Rapportkjernen:» og tre bokstaver, lest som svarene på J-1, J-2 og PD-1 i den rekkefølgen. Den første, lest som svaret på J-1, er «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+folge = '''
+I tråd med MM-U24, MM-U46 og MM-U50 punkt 8.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Rapporten viser byggherrens svar på den gjeldende kravversjonen og ikke et svar på en tidligere kravversjon. Har byggherren ikke svart på den gjeldende kravversjonen, viser rapporten at svaret ikke er registrert, med datoen for den gjeldende kravversjonen og antall dager siden. Svaret på en tidligere kravversjon står på siden for saken. Løsningen avgjør ikke om byggherren fortsatt er bundet av svaret på en tidligere kravversjon.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Rapporten viser byggherrens svar på den gjeldende kravversjonen. Har byggherren ikke svart på den, viser rapporten at svaret ikke er registrert, med datoen for den gjeldende kravversjonen og antall dager siden, og under det byggherrens svar på den siste tidligere kravversjonen byggherren har svart på, merket som et svar på et tidligere krav med datoen for det kravet og beløpet eller dagene i det, eller at beløpet er ukjent. Løsningen avgjør ikke om byggherren fortsatt er bundet av det svaret.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "MM-U74"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+bindende_i = ["eo-u49"]
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), juridisk spørsmål J-2: «Hva viser raden for et krav i en sak som inngår i en endringsordre?» Spørsmålet med bakgrunnen, forløpet og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "A"
+svar = '''
+Oppdragsgivers svar 21.12 begynner med «Rapportkjernen:» og tre bokstaver, lest som svarene på J-1, J-2 og PD-1 i den rekkefølgen. Den andre, lest som svaret på J-2, er «A». Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+folge = '''
+I tråd med EO-U49 punkt 21, 69, 70 og 71 og designdelen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+For et krav i en sak som inngår i en endringsordre, viser raden en henvisning til endringsordren der byggherrens svar står, og byggherrens tidligere svar i saken, merket som gitt før endringsordren. Hva endringsordren sier om kravet og hver kravpost, står i endringsordren. Registrerte enigheter står i raden, også en som endringsordren avviker fra. Løsningen avgjør ikke hvilken som gjelder.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+For et krav i en sak som inngår i en endringsordre, viser raden hva endringsordren sier om kravet og hver kravpost i det: at byggherren avslår kravposten i endringsordren, eller at kravposten inngår i eller er besvart av en post i endringsordren, uten postens beløp, fordi beløpet står i raden for endringsordren. Har endringsordren avslått noen kravposter og latt andre inngå i en post, viser raden at kravet delvis inngår i en post og delvis er avslått, og hvilke kravposter det gjelder. Svarer en registrert endringsordre ikke på kravet eller en kravpost, viser raden at endringsordren ikke svarer på det. Byggherrens tidligere svar i saken står under, merket som gitt før endringsordren. Registrerte enigheter står i raden, også en som endringsordren avviker fra. Løsningen avgjør ikke hvilken som gjelder.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "MM-U75"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), spørsmål om produkt PD-1: «Hvordan telles et krav om endringsordre som gjelder en endringsordre, før kjernen kjenner bestridelsen?» Kjernen har ikke relasjonen fra en KOE til utsagnet i endringsordren den bestrider. Spørsmålet med bakgrunnen og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "C"
+svar = '''
+Oppdragsgivers svar 21.12 begynner med «Rapportkjernen:» og tre bokstaver, lest som svarene på J-1, J-2 og PD-1 i den rekkefølgen. Den tredje, lest som svaret på PD-1, er «C», og etter den spurte oppdragsgiver, ordrett: «vi kan vel bygge koblingen nå?» Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Til løsningen kjenner hvilket utsagn et krav bestrider, telles et krav om endringsordre der forholdet er en endringsordre, for seg, med beløpet i kravet og grunnen: at en del av det kan være telt i en endringsordre. Det legges ikke til summen av kravene. Summen av endringsordrene teller hver sendt endringsordre med hele vederlaget, også når et utsagn i den erstatter et bestridt utsagn, og kan da telle samme beløp to ganger. Rapporten sier begge deler. Når relasjonen er bygget, gjelder reglene for et bestridende krav og et utsagn som erstatter det.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Til relasjonen er bygget, telles et slikt krav som andre krav, med hele beløpet, og summen av endringsordrene teller hver endringsordre med hele vederlaget. Regelen om at et bestridende krav bare telles med differansen, viker til da, og både summen av kravene og summen av endringsordrene kan telle samme beløp to ganger.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Rapporten bygges ikke før relasjonen er bygget.'''
+
+[[gruppe.vedtak]]
+id = "MM-U76"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3098"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst 21.12 før byggingen av rapportradene (#3098), spørsmål om produkt PD-2: «Når har en endringsordre et samlet beløp?» MM-U45 punkt 2 sier at endringsordrer uten samlet beløp telles for seg. Spørsmålet med bakgrunnen og belegget står ordrett i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 21.12 svarte på PD-2 med «PD-2 B», fulgt av en merknad om krav etter enhetspriser. Hele svaret står ordrett, med lesningen, i [#3098](https://github.com/khjohns/endringsmeldinger/issues/3098#issuecomment-7908218323).'''
+folge = '''
+I tråd med MM-U45 punkt 2. Oppdragsgivers merknad om krav etter enhetspriser står i #1434.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+En endringsordre med minst én post om vederlag med beløp telles i summen med summen av postene med beløp, med fradrag trukket fra. Postene uten beløp, også et fradrag uten beløp, står som antall ved summen. En endringsordre uten noen post med beløp telles for seg. Summen kan da være for lav eller for høy.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En endringsordre der en post om vederlag er uten beløp, også et fradrag uten beløp, har ikke et samlet beløp og telles for seg. Bare en endringsordre der hver post om vederlag har beløp, er med i summen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+En endringsordre uten noen post om vederlag med beløp, og en endringsordre med et fradrag uten beløp, telles for seg. Ellers telles den med summen av postene med beløp, og postene etter regningsarbeid eller enhetspriser står som antall ved summen. Postene i én endringsordre gir da en sum som kan være for lav, men ikke for høy.'''
+
+[[gruppe.vedtak]]
 id = "LV-U110"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3171"]
+klasse = "vedtak"
+designdel = "Det er et enkelt brev i prosa, ikke i blankettform."
+sporsmal = '''
+Stilt 21.12 som oppfølgingsspørsmål om registreringsbrevet (#3171), etter at oppdragsgiver svarte på spørsmål 1 om saksmappen i en sak uten kode med et nytt alternativ, ordrett: «Saksmappen: 1: Denne må tenkes litt over. Enten så må 1) brukeren hindres fra å legge til første dokument som korrespondanse sendt utenfor løsningen eller 2) kan legge til, men et enkelt brev sendes samtidig. I så fall må løsningens løpenummer gjelde, og brevet sier dette. Er ikke 2 en grei løsning?» Avklaringene om hvem som sender brevet, hva brevet er og formen ble besvart, ordrett: «1. Det er TE. Det er kun TE som kan opprette ny sak. 2. Ja, med nøytral henvisning til det registrerte dokumentet. 3. Ikke relevant. 4. Nei, dette er et enkelt brev med prosa, ikke noe som sendes i blankettform.» Vedtaksteksten ble skrevet fra svarene, kontrollert og lagt fram for oppdragsgiver til godkjenning eller retting. Spørsmålet står ordrett i [#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7908345747).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12 svarte på oppfølgingspunktene og rettet ikke vedtaksteksten, som derfor er lest som godtatt slik den står. Vedtaksteksten er alternativ A, det eneste som ble lagt fram. Svaret, ordrett: «Registreringsbrev: 1: Jeg forstår ikke hvordan BH kan til korrespondanse før saken har kode - da er jo ikke saken opprettet? Og kun TE kan opprette saken. 2. Ja.»'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }, { art = "presiserer", vedtak = "lv-u45" }]
+folge = '''
+I tråd med EO-U49 («Sum og kode»). Sammen med OV-U142. Bygges i #3171.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Har en KOE-sak ingen kode når totalentreprenøren legger til korrespondanse sendt utenfor løsningen, sender totalentreprenøren samtidig et registreringsbrev fra løsningen til byggherren. Registreringsbrevet er det første brevet fra løsningen i saken, og saken får koden og løpenummeret fra det etter LV-U88, beslutningsdelen. Brevet meddeler at saken er registrert med koden og løpenummeret, og at løsningens løpenummer gjelder for saken. Det viser nøytralt til det registrerte dokumentet. Brevet er ikke et varsel, et krav eller et svar, og ingen frist regnes fra det. Det er et enkelt brev i prosa, ikke i blankettform. Har det registrerte dokumentet avsenderens egen merking, gjelder likevel løsningens kode og løpenummer for saken; merkingen står på dokumentet, og brevet omtaler dokumentet med den (LV-U45, LV-U53). Rettes eller trekkes registreringen senere, står registreringsbrevet og koden (MM-U50). Forhold: presiserer LV-U88, beslutningsdelen, og LV-U45; i tråd med EO-U49 («Sum og kode»): en registrert endringsordre får koden når registreringen er godkjent, og får ikke noe registreringsbrev.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U111"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3171"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 21.12 sammen med vedtaksteksten for registreringsbrevet (LV-U110), oppfølgingspunkt 2: brevnummeret til registreringsbrevet. Spørsmålet står ordrett i [#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7908345747).'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 21.12, ordrett om punkt 2: «2. Ja.»'''
+forhold = [{ art = "presiserer", vedtak = "lv-u45" }]
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+tekst = '''
+Registreringsbrevet er brev 01 i saken, også når det registrerte dokumentet har avsenderens egen merking med et nummer. Den egne merkingen er ikke sakens kode, fordi saken ikke har noen kode før registreringsbrevet (LV-U45 gjelder merking «med sakens kode»).'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "OV-U142"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3171"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 sammen med vedtaksteksten for registreringsbrevet (LV-U110), oppfølgingspunkt 1, og stilt på nytt etter at oppdragsgiver spurte hvordan byggherren kan legge til korrespondanse før saken har kode. En KOE-sak kan opprettes uten dokument når totalentreprenøren lager en topic av KOE-typen i Catenda, og byggherren kan da legge til korrespondanse i saken før den har kode. Registreringsbrevet sendes bare når totalentreprenøren legger til korrespondanse. Spørsmålet står ordrett i [#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7908345747).'''
+valgt = "a"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Hindre byggherren til saken har kode». Svaret er lest som alternativ a.'''
+forhold = [{ art = "snevrer inn", vedtak = "ov-u123" }]
+folge = '''
+Snevrer inn punkt 1 i OV-U123 («Begge parter kan legge til korrespondanse») for en KOE-sak uten kode. Bygges i #3171.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "a"
+tekst = '''
+Byggherren hindres fra å legge til korrespondanse til saken har kode.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "b"
+tekst = '''
+Byggherren kan legge det til, og saken får koden først når totalentreprenøren sender et brev fra løsningen, også et registreringsbrev.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "EO-U53"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3172"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 i designrunden for endringsordren i BF-06 (#3172), runde 2, spørsmål A: «Skal EO-saken ta imot innlegg?» Endringsordren utstedes én gang og revideres ikke (EO-U49 punkt 41), men EO-U49 punkt 28, 42 og 58 lar partene sende innlegg i EO-saken. Spørsmålet med bakgrunnen, nytten og forløpene står ordrett i [#3172](https://github.com/khjohns/endringsmeldinger/issues/3172#issuecomment-7908965333).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12 svarte på de tre spørsmålene i runde 2 i én melding. Svaret begynner med tre bokstaver, lest som svarene på spørsmålene i den rekkefølgen; den første, lest som svaret på spørsmålet om innlegg i EO-saken, er «A». Hele svaret står ordrett, med lesningen, i [#3172](https://github.com/khjohns/endringsmeldinger/issues/3172#issuecomment-7909786410).'''
+forhold = [{ art = "presiserer", vedtak = "ov-u123" }]
+folge = '''
+I tråd med EO-U49 punkt 28, 42 og 58.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+EO-saken tar imot innlegg fra begge parter, og korrespondanse som dokumentasjon. Forhold: bekrefter EO-U49 punkt 28, 42 og 58, og presiserer OV-U123 punkt 1 for EO-saken.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+EO-saken er bare endringsordren. Innlegg om endringsordren sendes i KOE-saken posten gjelder, som tar imot innlegg etter punkt 12. Gjelder posten krav i flere saker, velger parten én av dem. Omfatter endringsordren ingen KOE-sak, sendes brevet utenfor løsningen og kan ikke registreres. Registreringen av en endringsordre sendt utenfor løsningen står. Forhold: endrer EO-U49 punkt 28, 42 og 58 og «Første versjon»; snevrer inn OV-U123 punkt 1; fjerner stedet for en innsigelse (VS-U89), en bestridelse (MM-U47 punkt 9) og et forbehold i et innlegg ved en endringsordre uten KOE-sak.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men en endringsordre som ikke omfatter noen KOE-sak, tar imot innlegg og korrespondanse i EO-saken. Forhold: endrer punkt 28, 42 og 58 for en endringsordre som omfatter KOE-saker. Regelen blir ulik etter hva endringsordren omfatter.'''
+
+[[gruppe.vedtak]]
+id = "LV-U112"
 dato = 2026-12-21
 hvem = "oppdragsgiver"
 kilde = ["#3158", "#3156"]
