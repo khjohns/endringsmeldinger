@@ -1,4 +1,3 @@
-import { BREV_UTENFOR_APPEN } from '#kjerne/utledning/visning.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
 import { LEGG_TIL } from './korrespondansen';
@@ -55,7 +54,7 @@ export const SAKEN = haerdet({
   },
   saksoversikt: (kode: string) => `Saksoversikt ${kode}`,
   /** OV-U86. */
-  dokumentasjonIkkeSendt: BREV_UTENFOR_APPEN,
+  dokumentasjonIkkeSendt: 'Saken har dokumentasjon som er registrert, men ikke sendt herfra.',
   /** MM-U44, OV-U4. */
   ikkeForstaatt: `Saken har en hendelse som ikke kan leses. Kravene, svarene og fristene i saken vises derfor ikke. Brev kan ikke sendes herfra. Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «${LEGG_TIL.tittel}».`,
   /** Navnet på lenken til saken i Catenda, ved lenken «Saker» (#2994). */
