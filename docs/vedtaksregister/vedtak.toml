@@ -46512,10 +46512,10 @@ sporsmal = '''
 Stilt 21.12 i #3175, juridisk spørsmål, ordrett: «K-J3 Hva opphever bestridelsen, utover at KOE-en trekkes?» Spørsmålet med bakgrunnen, belegget, anbefalingen og forholdene står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7908904842).'''
 valgt = "C"
 svar = '''
-Oppdragsgiver 21.12 svarte på K-J3, ordrett: «K-J3 stemmer». Hele svaret og lesingen orkestratoren la fram, og som oppdragsgiver bekreftet, står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909722859): «bestridelsen gjelder så lenge KOE-en er åpen, som for andre KOE-er. Den oppheves når KOE-en lukkes, ved trekk, ved aksept av avslaget på forholdet og ved «ingen krav» i sporet (bestridelsen av utsagnene i det sporet). En ny endringsordre som omfatter KOE-en, gjør den opp etter punkt 39. Oppdragsgiver bekreftet at lesingen stemmer. Det er alternativ C.»'''
+Oppdragsgiver 21.12 svarte først på K-J3, ordrett: «K-J3: behandles vel likt som for andre KOEr? Det betyr også at BH kan utstede en ny EO som "lukker" KOE med bestridelse. I praksis vil vel neppe BH gjøre dette uten avklaring med TE, ellers vil TE måtte sende ny KOE.» ([7909593340](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909593340)). Orkestratoren la fram lesingen, ordrett: «bestridelsen gjelder så lenge KOE-en er åpen, som for andre KOE-er. Den oppheves når KOE-en lukkes, ved trekk, ved aksept av avslaget på forholdet og ved «ingen krav» i sporet (bestridelsen av utsagnene i det sporet). En ny endringsordre som omfatter KOE-en, gjør den opp etter punkt 39.» Oppdragsgiver svarte, ordrett: «K-J3 stemmer». Orkestratoren førte svaret som alternativ C ([7909722859](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7909722859)).'''
 forhold = [{ art = "endrer", vedtak = "eo-u49" }]
 folge = '''
-Spørsmålet sier: «A presiserer EO-U49 punkt 38 første setning og endrer annen setning («bare hvis … trekkes»).» og «C endrer punkt 38 som A, og i tillegg for trekket og «ingen krav» i et spor.» Per vederlagsgruppe etter BM-7 i [EO-U59](#eo-u59).'''
+Spørsmålet sier: «A presiserer EO-U49 punkt 38 første setning og endrer annen setning («bare hvis … trekkes»).» og «C endrer punkt 38 som A, og i tillegg for trekket og «ingen krav» i et spor.» Regel 6 i [EO-U59](#eo-u59) sier: «En bestridelse virker per vederlagsgruppe og for fristen (BM-7).»'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -46605,7 +46605,7 @@ svar = '''
 Oppdragsgiver 21.12, ordrett: «Ja, B med linja for uenigheten og rettingene». Valget og reglene slik de gjelder etter valget står i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578).'''
 forhold = [{ art = "endrer", vedtak = "eo-u49" }, { art = "endrer", vedtak = "eo-u28" }, { art = "endrer", vedtak = "ka-u91" }, { art = "endrer", vedtak = "eo-u29" }, { art = "endrer", vedtak = "gfk-u38" }, { art = "snevrer inn", vedtak = "ov-u115" }, { art = "utvider", vedtak = "mm-u76" }, { art = "presiserer", vedtak = "mm-u45" }]
 folge = '''
-Forholdene står i regel 3, 6 og 7. Endrer EO-U29, EO-U28 tredje setning og «Sum og kode» etter BM-1 A, presiserer MM-U45 punkt 7 etter avgrensningen i BM-1 og presiserer MM-U76 etter BM-2 A ([7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285)). BM-1 A, BM-2 A, BM-6, BM-7, BM-8 og BM-9 gjelder slik reglene sier. BM-4 A og BM-5 A er erstattet, og spørsmålene K-PD1–K-PD5 og BM-3 er erstattet av reglene ([7912223578](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578)).'''
+Forholdene til EO-U49, EO-U28, KA-U91, GFK-U38, OV-U115 og MM-U76 står i regel 3, 6 og 7. Forholdene til EO-U29 og MM-U45 følger av BM-1: endrer EO-U29, EO-U28 tredje setning og «Sum og kode» etter BM-1 A, presiserer MM-U45 punkt 7 etter avgrensningen i BM-1 og presiserer MM-U76 etter BM-2 A ([7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285)). BM-1 A, BM-2 A, BM-6, BM-7, BM-8 og BM-9 gjelder slik reglene sier. BM-4 A og BM-5 A er erstattet, og spørsmålene K-PD1–K-PD5 og BM-3 er erstattet av reglene ([7912223578](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578)).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B med linja for uenigheten"
