@@ -248,6 +248,7 @@
       else if ('avvisning' in brev) {
         if (brev.avvisning.regel === 'BESKRIVELSE_MANGLER')
           ny.beskrivelse = NYSAK.beskriv(felt.beskrivelse.endsWith('pålegget'));
+        else if (brev.avvisning.regel === 'DATO_ETTER_BREVET') ny.dato = NYSAK.etterBrevet(dato);
         else ny.kjernen = brev.avvisning.melding;
       } else if (!Object.keys(ny).length && lest) {
         feil = {};
