@@ -46605,7 +46605,7 @@ svar = '''
 Oppdragsgiver 21.12, ordrett: «Ja, B med linja for uenigheten og rettingene». Valget og reglene slik de gjelder etter valget står i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578).'''
 forhold = [{ art = "endrer", vedtak = "eo-u49" }, { art = "endrer", vedtak = "eo-u28" }, { art = "endrer", vedtak = "ka-u91" }, { art = "endrer", vedtak = "eo-u29" }, { art = "endrer", vedtak = "gfk-u38" }, { art = "snevrer inn", vedtak = "ov-u115" }, { art = "utvider", vedtak = "mm-u76" }, { art = "presiserer", vedtak = "mm-u45" }, { art = "endrer", vedtak = "eo-u56" }]
 folge = '''
-Forholdene til EO-U49, EO-U28, KA-U91, GFK-U38, OV-U115 og MM-U76 står i regel 3, 6 og 7. Forholdene til EO-U29 og MM-U45 følger av BM-1: endrer EO-U29, EO-U28 tredje setning og «Sum og kode» etter BM-1 A, presiserer MM-U45 punkt 7 etter avgrensningen i BM-1 og presiserer MM-U76 etter BM-2 A ([7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285)). BM-1 A, BM-2 A, BM-6, BM-7, BM-8 og BM-9 gjelder slik reglene sier. BM-4 A og BM-5 A er erstattet, og spørsmålene K-PD1–K-PD5 og BM-3 er erstattet av reglene ([7912223578](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578)). Forholdet til EO-U56 følger av regel 6 og BM-7 ([7911802620](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7911802620)): bestridelsen virker og oppheves per vederlagsgruppe og for fristen, ikke per spor. Det ble lagt fram for oppdragsgiver som KF-2 ([7912840269](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912840269)), og oppdragsgiver hadde ingen innvendinger ([7913053845](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7913053845)).'''
+Forholdene til EO-U49, EO-U28, KA-U91, GFK-U38, OV-U115 og MM-U76 står i regel 3, 6 og 7. Forholdene til EO-U29 og MM-U45 følger av BM-1: endrer EO-U29, EO-U28 tredje setning og «Sum og kode» etter BM-1 A, presiserer MM-U45 punkt 7 etter avgrensningen i BM-1 og presiserer MM-U76 etter BM-2 A ([7910958285](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7910958285)). Regel 1 lar et utsagn bli erstattet av flere poster eller avslag, mot valg E i EO-U29. Alternativ C i KF-3 sier: «C er i strid med EO-U59 regel 1: «erstattes høyst én gang, av én eller flere poster eller avslag i samme senere endringsordre (BM-8)», og opphever i praksis BM-8.» og «C er i tråd med EO-U29 valg E («Et utsagn har høyst én direkte etterfølger»).» ([7915498489](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7915498489)). BM-1 A, BM-2 A, BM-6, BM-7, BM-8 og BM-9 gjelder slik reglene sier. BM-4 A og BM-5 A er erstattet, og spørsmålene K-PD1–K-PD5 og BM-3 er erstattet av reglene ([7912223578](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912223578)). Forholdet til EO-U56 følger av regel 6 og BM-7 ([7911802620](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7911802620)): bestridelsen virker og oppheves per vederlagsgruppe og for fristen, ikke per spor. Det ble lagt fram for oppdragsgiver som KF-2 ([7912840269](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7912840269)), og oppdragsgiver hadde ingen innvendinger ([7913053845](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7913053845)).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B med linja for uenigheten"
@@ -46669,4 +46669,54 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Raden viser forskjellen i beløp når både den nye posten og hver post den erstatter har samlet beløp, også når omfanget eller oppgjørsformen er ulik. Da sier raden at forskjellen ikke er et tillegg, og at brevet ikke oppgir noe tillegg. Ellers står «tillegget kan ikke regnes». Brevet følger fortsatt K-J4 A. Ulempen er at forskjellen kan leses som et tillegg. Forhold: utvider EO-U59 regel 8.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U61"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3175", "#3180"]
+klasse = "vedtak"
+designdel = "Raden i rapporten som viser tillegget for gruppen"
+sporsmal = '''
+Stilt 21.12 i #3175 av byggeøkta for PR #3180, ordrett: «Spørsmålet KF-3 til oppdragsgiver, ordrett slik det stilles 21.12: tillegget når flere utsagn erstatter ett bestridt utsagn.» Spørsmålet med eksempelet, grunnlaget, alternativene og anbefalingen står ordrett i [#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7915498489).'''
+valgt = "B′"
+svar = '''
+Oppdragsgiver 21.12, etter at spørsmålet ble stilt, ordrett: «Jeg er usikker. Jeg vil at brukeren må kunne følge posten på et vis, i det minste ha kontroll over regnskapet.»
+
+Orkestratoren svarte, ordrett: «Det dere ønsker, peker mot B′. Jeg anbefaler den nå i stedet for A. **Det som gjelder uansett hvilket alternativ dere velger:** **Dere kan følge posten.** Etter regel 8 i telleregelen viser raden for posten på 180 000 kr til de to postene som erstatter den. De to nye postene viser tilbake til den. **Summene stemmer.** Bare de nye postene telles, med 230 000 kr, og posten på 180 000 kr telles ikke. Spørsmålet gjelder bare om endringen fra den gamle posten også vises som ett tall som kan stemmes mot fakturaen. **Med B′ ser raden omtrent slik ut:** Post 180 000 kr i endringsordre 1 er erstattet av 160 000 kr og 70 000 kr i endringsordre 2. Samlet tillegg: +50 000 kr. Har en av de nye postene ikke samlet beløp, eller er oppgjørsformen ulik, står «tillegget kan ikke regnes». Det er fordi tallet ikke kan regnes riktig. Henvisningene og summene står likevel. **Med A** står henvisningene, men raden viser ikke +50 000 kr. Da må brukeren regne ut endringen selv for å stemme den mot fakturaen. **Ordlyden** viser −20 000 og −110 000 kr. Det gir feil bilde av regnskapet. **Ny anbefaling: B′.** Tillegget regnes samlet for posten og de som erstatter den, og brevet med endringsordre 2 oppgir det samme tillegget. *Forhold:* endrer EO-U57 og EO-U60. Velger dere B′?»
+
+Oppdragsgiver svarte ordrett: «Ja». Lest som KF-3 B′, med teksten til B′ i spørsmålet. Forkastet: ordlyden, A, B og C ([#3175](https://github.com/khjohns/endringsmeldinger/issues/3175#issuecomment-7915794390)).'''
+forhold = [{ art = "endrer", vedtak = "eo-u57" }, { art = "endrer", vedtak = "eo-u60" }]
+folge = '''
+Spørsmålet sier: «Summene påvirkes ikke: bare de nye postene telles, og tillegget legges ikke til noen sum (EO-U59 regel 2).»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B′"
+tekst = '''
+Som B, men tillegget for gruppen regnes bare når alle postene i gruppen har samlet beløp og samme oppgjørsform. Et avslag er unntatt fra vilkårene og teller som 0 kr, som i EO-U59 regel 4. Grupper som overlapper, slås sammen til én. Ellers står «tillegget kan ikke regnes». B′ endrer EO-U57 og EO-U60 på samme måte som B, og brevet og raden viser tillegget for gruppen.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Tillegget regnes samlet for gruppen: summen av de nye utsagnene minus summen av dem de erstatter. I eksemplet +50 000 kr. B endrer EO-U57 og EO-U60, som regner tillegget per utsagn. Hullene: et avslag i gruppen, et utsagn uten samlet beløp, og grupper som overlapper (én post erstatter to bestridte poster, og en av dem erstattes også av en annen post).'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ordlyden"
+tekst = '''
+Tillegget regnes per post: brevet og raden viser −20 000 kr ved den første posten og −110 000 kr ved den andre. Ingen endring av vedtakene. Hva det koster: tilleggene sier til sammen −130 000 kr, mens endringen er +50 000 kr, fordi posten på 180 000 kr trekkes fra to ganger. Raden kan ikke stemmes mot fakturaen, som regel 8 i EO-U59 er laget for.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Tillegget regnes bare når ett utsagn alene erstatter, det vil si når ingen av utsagnene det erstatter, også erstattes av et annet utsagn. Ellers står «tillegget kan ikke regnes». A bygger på lesingen «alle kravpostene og ikke noe annet» og snevrer inn EO-U57 og EO-U60 for tilfellet. I eksemplet viser verken brevet eller raden et tillegg. Hva A koster: tillegget på +50 000 kr vises ikke, så raden kan ikke stemmes mot fakturaen for gruppen.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Et bestridt utsagn kan bare erstattes av ett utsagn. I eksemplet må endringsordre 2 ha én post på 230 000 kr for begge kravpostene, og tillegget er +50 000 kr. C er i strid med EO-U59 regel 1: «erstattes høyst én gang, av én eller flere poster eller avslag i samme senere endringsordre (BM-8)», og opphever i praksis BM-8. Hva C koster: den ene kravposten kan ikke få en post og den andre et avslag, så byggherren må gi samme svar på hele kravet. C er i tråd med EO-U29 valg E («Et utsagn har høyst én direkte etterfølger»).'''
 forkastet = true
