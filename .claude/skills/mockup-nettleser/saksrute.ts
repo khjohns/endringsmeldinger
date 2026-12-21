@@ -182,6 +182,7 @@ const katalog = {
   bhTeam: randomUUID(),
   board: randomUUID(),
   bibliotek: randomUUID(),
+  mappe: randomUUID(),
 };
 const BRUKERE = {
   te: { id: randomUUID(), type: 'user', email: 'te@saksrute.example', name: 'TE Testbruker' },
@@ -270,15 +271,21 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   svarJson(res, { feil: 'ukjent' }, 404);
 }
 
-/** Dokumentene i biblioteket, med navnet som nøkkel, og dokumentreferansene per topic. */
-const dokumenter = new Map<string, string>();
+/**
+ * Dokumentene og mappene i biblioteket, med `forelder/navn` som nøkkel, og
+ * dokumentreferansene per topic.
+ */
+const elementer = new Map<string, { id: string; type: 'file' | 'folder' }>();
 const referanser = new Map<string, { guid: string; document_guid: string }[]>();
+const noekkelFor = (forelder: unknown, navn: unknown) =>
+  `${typeof forelder === 'string' && forelder ? hex(forelder) : 'root'}/${navn}`;
 /** Kommentarene per topic, som integrasjonen leser og skriver i innboksen (#3128). */
 const kommentarer = new Map<string, { guid: string; comment: string; author: string }[]>();
 
 /**
  * Kallene jobbkjøreren gjør når et brev leveres (#1221): biblioteket (`finnDokument`,
- * `lastOppDokument`), kommentarene og dokumentreferansene på topicen. `true` når kallet er besvart.
+ * `lastOppDokument`, `finnMappe`, `opprettMappe`), kommentarene og dokumentreferansene på
+ * topicen. `true` når kallet er besvart.
  */
 async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
   const sti = url.pathname;
@@ -290,8 +297,23 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
   ) {
     if (req.method === 'GET') {
       const navn = url.searchParams.get('search') ?? '';
-      const treff = [...dokumenter].filter(([n]) => n === navn).map(([name, id]) => ({ id, name }));
+      const funnet = elementer.get(noekkelFor(url.searchParams.get('parentId'), navn));
+      const treff = funnet ? [{ id: funnet.id, name: navn, document: { type: funnet.type } }] : [];
       svarJson(res, side(url, treff));
+      return true;
+    }
+    // Et navn som er tatt i forelderen, gir 409, som i Catenda (#3027).
+    const lagre = (noekkel: string, type: 'file' | 'folder') => {
+      if (elementer.has(noekkel)) return null;
+      elementer.set(noekkel, { id: hex(randomUUID()), type });
+      return elementer.get(noekkel)!.id;
+    };
+    // Mappen for saken (#3027) sendes som JSON, dokumentet som fil med `Bimsync-Params`.
+    if (req.method === 'POST' && !req.headers['bimsync-params']) {
+      const { name, parentId } = JSON.parse(await lesKropp(req));
+      const id = lagre(noekkelFor(parentId, name), 'folder');
+      if (id) svarJson(res, { id, name, document: { type: 'folder' } });
+      else svarJson(res, { feil: 'finnes' }, 409);
       return true;
     }
     if (req.method === 'POST') {
@@ -302,13 +324,13 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
         svarJson(res, { feil: 'avvist i saksruta' }, 400);
         return true;
       }
-      const { name } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
-      if (dokumenter.has(name)) svarJson(res, { feil: 'finnes' }, 409);
+      const { name, parentId } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
+      const id = lagre(noekkelFor(parentId, name), 'file');
+      if (!id) svarJson(res, { feil: 'finnes' }, 409);
       else {
         // Brevet som PDF, slik jobbkjøreren leverer det, i mappa for skjermbildene (#2738).
         writeFileSync(`${UT}/levert-${basename(String(name))}`, Buffer.concat(deler));
-        dokumenter.set(name, hex(randomUUID()));
-        svarJson(res, [{ id: dokumenter.get(name), name }]);
+        svarJson(res, [{ id, name }]);
       }
       return true;
     }
@@ -502,6 +524,7 @@ try {
     internal_project_id: katalog.prosjekt,
     catenda_project_id: katalog.catendaProsjekt,
     library_id: katalog.bibliotek,
+    folder_id: katalog.mappe,
     topic_board_id: katalog.board,
     is_active: true,
   });

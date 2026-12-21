@@ -151,7 +151,8 @@ export async function lagOppsett(
         internal_project_id: prosjekt.id,
         catenda_project_id: prosjekt.catendaProsjekt,
         library_id: ekte?.bibliotek ?? randomUUID(),
-        ...(ekte ? { folder_id: ekte.mappe } : {}),
+        // Uten mappe leveres ingenting (LV-U106).
+        folder_id: ekte?.mappe ?? randomUUID(),
         topic_board_id: ekte?.board ?? randomUUID(),
         is_active: true,
       });

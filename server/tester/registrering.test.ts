@@ -420,7 +420,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       board: r.board,
     });
     expect(linjer).toContain(
-      'Prosjektet har ingen mappe: dokumentene lastes opp i roten av biblioteket.'
+      'Prosjektet har ingen mappe: ingenting leveres til Catenda før det registreres med --mappe (LV-U106).'
     );
   });
 

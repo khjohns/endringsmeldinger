@@ -36,6 +36,7 @@
 
 import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
+import { brevmerking } from '../kjerne/format/brevet.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
 import { FORMAT_MED_BREVHODE, FORMAT_MED_RAMMETEKST } from '../kjerne/format/format.ts';
@@ -53,13 +54,58 @@ import {
   TegnUtenforSkriften,
 } from './brevpdf.ts';
 import { sjekksum } from './sjekksum.ts';
-import type { Avsnitt, Brevhode, Journalrad, Rammetekst } from '../kjerne/typer.ts';
+import type { Avsnitt, Brevhode, Journalrad, Rammetekst, Sakskode } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Visning } from '../kjerne/utledning/visning.ts';
 import type { Leveringsmaal, Oppdragsrad } from './lager.ts';
 
 /** Formen på `leveringsoppdrag.innhold`. Økes når formen endres. */
-export const OPPDRAGSFORMAT = 10;
+export const OPPDRAGSFORMAT = 11;
+
+/**
+ * Navnene på mappen for sakstypen og mappen for saken i biblioteket, frosset i målet (#3027,
+ * arbeidsvalget 18.12). `sak` er sakens kode og løpenummer, eller `null` når saken ikke har kode
+ * ennå (LV-U88, beslutningsdelen); da velger leveringen mappen (arbeidsvalget 21.12).
+ */
+export interface Saksmapper {
+  sakstype: string;
+  sak: string | null;
+}
+
+/** Målet i oppdraget: målet for saken og mappene for den. */
+export type Oppdragsmaal = Leveringsmaal & { mapper: Saksmapper };
+
+/** Mappen for hver sakstype, etter koden (arbeidsvalget 18.12 i #3027). */
+const TYPEMAPPENE: Record<Sakskode['kode'], string> = {
+  koe: 'Krav om endringsordre',
+  eo: 'Endringsordre',
+};
+
+/**
+ * Mappene for saken: sakstypens mappe etter koden, og saken med koden og løpenummeret slik
+ * merkingen skriver dem (`KOE-005` i `K201-KOE-005-03`, LV-U88), når saken har kode.
+ */
+export function saksmapper(sakskode: Sakskode, harKode: boolean): Saksmapper {
+  return {
+    sakstype: TYPEMAPPENE[sakskode.kode],
+    sak: harKode ? brevmerking('K', sakskode, 1).split('-').slice(1, 3).join('-') : null,
+  };
+}
+
+/**
+ * Navnet på mappen for saken, og reservenavnet med topicens nummer. En sak uten kode ved første
+ * levering får mappen med topicens nummer og beholder den (arbeidsvalget 21.12 i #3027), så
+ * leveringen bruker reservemappen når den finnes. `kode` er koden fra et annet oppdrag i saken,
+ * fordi jobbene i en sak ikke leveres i rekkefølge.
+ */
+export function saksmappenavn(
+  mapper: Saksmapper,
+  kode: string | null,
+  topicNummer: number | null
+): { reserve: string | null; navn: string | null } {
+  const reserve = topicNummer === null ? null : `Topic ${topicNummer}`;
+  return { reserve, navn: mapper.sak ?? kode ?? reserve };
+}
 
 /** Prosjektet har ingen kontraktsforkortelse, så brevet kan ikke merkes (S2 A i #1497). */
 export class KontraktsforkortelseMangler extends Error {}
@@ -89,7 +135,7 @@ export const filnavn = (innhold: Record<string, unknown>): string | null =>
  */
 export function lagOppdrag(
   rad: Journalrad,
-  maal: Leveringsmaal,
+  maal: Oppdragsmaal,
   status: Visning['status'],
   kjerne: Kjerne,
   nyId: () => string
@@ -99,7 +145,7 @@ export function lagOppdrag(
     throw new UgjengivbartBrev('Brevteksten i hendelsen har ikke formen i formatet');
   const merket = brevtekst ? merkingI(rad) : null;
   // Bare feltene i `Leveringsmaal` (#1991).
-  const { catenda_project_id, library_id, folder_id, board_id, topic_id } = maal;
+  const { catenda_project_id, library_id, folder_id, board_id, topic_id, mapper } = maal;
   const innhold = {
     oppdragsformat: OPPDRAGSFORMAT,
     brev: {
@@ -115,7 +161,14 @@ export function lagOppdrag(
       brevprofil: merket ? brevprofil(rad.aktor_rolle) : null,
     },
     dokument: merket ? { noekkel: rad.event_id, filnavn: `${merket}.pdf` } : null,
-    maal: { catenda_project_id, library_id, folder_id, board_id, topic_id } satisfies Leveringsmaal,
+    maal: {
+      catenda_project_id,
+      library_id,
+      folder_id,
+      board_id,
+      topic_id,
+      mapper,
+    } satisfies Oppdragsmaal,
     status,
     kjerne: {
       projeksjonsversjon: kjerne.projeksjonsversjon,

@@ -209,7 +209,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
     (k: Kontekst = te, endring: Partial<Journalrad> = {}) =>
     (g: { journal: Journalrad[]; tidspunkt: Date }): Skriveutfall<never> => {
       const rad = brev(g, k, endring);
-      return { skriv: true, rad, oppdrag: oppdragFor(rad) };
+      return { skriv: true, rad, oppdrag: () => oppdragFor(rad) };
     };
 
   describe('opprett sak', () => {
@@ -534,9 +534,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       expect(oppdrag).toEqual([
         {
           event_id: utfall.rad.event_id,
-          dokumentnoekkel: utfall.oppdrag!.dokumentnoekkel,
-          innhold: JSON.stringify(utfall.oppdrag!.innhold),
-          innhold_sha256: utfall.oppdrag!.innhold_sha256,
+          dokumentnoekkel: oppdragFor(utfall.rad).dokumentnoekkel,
+          innhold: JSON.stringify(oppdragFor(utfall.rad).innhold),
+          innhold_sha256: oppdragFor(utfall.rad).innhold_sha256,
         },
       ]);
     });
@@ -710,7 +710,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         const lag = (g: { journal: Journalrad[]; tidspunkt: Date }): Skriveutfall<never> => {
           const rad = brev(g);
           const [r, o] = endre(rad, oppdragFor(rad));
-          return { skriv: true, rad: r, oppdrag: { ...o, event_id: r.event_id } };
+          return { skriv: true, rad: r, oppdrag: () => ({ ...o, event_id: r.event_id }) };
         };
         const feil = await skrivHendelse(kjoeretid.pool, te, sak.sak_id, 1, ny(), lag).catch(
           (e: unknown) => e
