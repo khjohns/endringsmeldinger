@@ -278,9 +278,9 @@ export function henvisningForBestridelsen(rad: Journalrad): {
 }
 
 /**
- * Det som hindrer et krav om vederlag eller frist i en KOE som bestrider: kravet er i et spor uten
- * et bestridt utsagn (EO-U54), eller det tar inn igjen et krav i en gruppe der bestridelsen er
- * opphevet (EO-U59 regel 6, BM-9).
+ * Det som hindrer et krav om vederlag eller frist i en KOE som bestrider: kravet er i en
+ * vederlagsgruppe, eller i fristen, uten et bestridt utsagn (EO-U54, KF-4 A i #3175), eller det
+ * tar inn igjen et krav i en gruppe der bestridelsen er opphevet (EO-U59 regel 6, BM-9).
  */
 export function kravetIBestridelsen(
   k: Extract<Kommando, { type: 'krav' }>,
@@ -296,8 +296,19 @@ export function kravetIBestridelsen(
   if (k.spor !== 'vederlag') return null;
   const opphevet = opphevedeGrupper(u);
   const innhold = innholdIVederlaget({ innhold: k.innhold });
-  const iGruppen = (g: 'vederlagsjustering' | 'produktivitet') =>
-    opphevet.has(g) && b.utsagn.some((x) => gruppen(x) === g);
+  const bestrider = (g: 'vederlagsjustering' | 'produktivitet') =>
+    b.utsagn.some((x) => gruppen(x) === g);
+  if (innhold.kravposter.length && !bestrider('vederlagsjustering'))
+    return avvis(
+      'KRAV_UTENFOR_BESTRIDELSEN',
+      'KOE-en bestrider ikke noe utsagn om vederlagsjusteringen, så kravpostene hører ikke til i den. Gjelder de en post i endringsordren, bestrides posten i en ny KOE, eller denne KOE-en trekkes og sendes på nytt med bestridelsen av begge. Gjelder de noe nytt, sendes de i en ny KOE.'
+    );
+  if (innhold.saerskilt.produktivitet && !bestrider('produktivitet'))
+    return avvis(
+      'KRAV_UTENFOR_BESTRIDELSEN',
+      'KOE-en bestrider ikke noe utsagn om særskilt vederlagsjustering, så kravet om den hører ikke til i den. Gjelder det en post eller et avslag i endringsordren, bestrides utsagnet i en ny KOE, eller denne KOE-en trekkes og sendes på nytt med bestridelsen av begge. Gjelder det noe nytt, sendes det i en ny KOE.'
+    );
+  const iGruppen = (g: 'vederlagsjustering' | 'produktivitet') => opphevet.has(g) && bestrider(g);
   if (iGruppen('vederlagsjustering') && innhold.kravposter.length)
     return avvis(
       'KRAVET_ER_TRUKKET',

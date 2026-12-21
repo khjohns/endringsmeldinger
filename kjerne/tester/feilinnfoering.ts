@@ -11472,6 +11472,26 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['grupper som overlapper, slås sammen'],
   },
+  {
+    id: 'F3175t',
+    feilklasse:
+      'en KOE som bare bestrider den særskilte vederlagsjusteringen, har kravposter om vederlagsjusteringen (EO-U54, KF-4 A i #3175)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      ["if (innhold.kravposter.length && !bestrider('vederlagsjustering'))", 'if (false)'],
+    ],
+    mal: ['F-3175-K11'],
+  },
+  {
+    id: 'F3175u',
+    feilklasse:
+      'en KOE som bare bestrider vederlagsjusteringen, har krav om særskilt vederlagsjustering (EO-U54, KF-4 A i #3175)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      ["if (innhold.saerskilt.produktivitet && !bestrider('produktivitet'))", 'if (false)'],
+    ],
+    mal: ['F-3175-1'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
