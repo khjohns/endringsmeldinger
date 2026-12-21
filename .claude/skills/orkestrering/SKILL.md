@@ -63,7 +63,7 @@ orkestratoren (#425), med overlevering i samleissuet etter
 [«Avslutt og overlever»](merge.md#5-avslutt-og-overlever). Vurderingen over om lag
 400 000 tokens gjelder resten av sporet: er resten større og konteksten mest avsluttede
 PR-er, overleverer orkestratoren (åpne PR-er går videre med øktene som eier dem). Ved om
-lag 800 000 tokens overleverer den uansett, og utsetter ikke overleveringen for å vente på
+lag 450 000 tokens overleverer den uansett, og utsetter ikke overleveringen for å vente på
 CI, et review eller oppdragsgiver.
 
 ## Faste referanser
