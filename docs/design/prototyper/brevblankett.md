@@ -221,18 +221,46 @@ brevet ved sending. Prototypen viser resultatet med oppdiktede data.
   Byggherren begrunner grensen selv.
 - **Sidebrudd i appens PDF.** En innsigelse, følgen og begrunnelsen må holdes sammen.
 
+## Hva som fryses ved sending
+
+Hele det godkjente brevet bevares. I en blankett er også plasseringen av en verdi
+i en bestemt rad og kolonne en del av det avsenderen sier. «6 dager» under
+«Hvis kravet kom i tide» må aldri leses som en ubetinget godkjenning.
+
+| Tidspunkt | Det som skal bevares eller kontrolleres |
+| --- | --- |
+| Brevkontroll | Sammenlign det avsenderen fikk se med brevet serveren lager, også fritekst, rekkefølge, kilder og koblingen mellom frist eller post, verdi, vilkår, fotnote og begrunnelse. Opplysninger som først fastsettes ved sending, som faktisk sendingsdato, følger egne regler. |
+| Sending | Frys tekst og meningsbærende oppbygning sammen. Ta med faste ord, hode, referanser, dato slik den skrives, delnumre, sammendrag, tabeller, forbehold, underskrifter, kopi, vedleggsoversikt og bunntekst der de finnes. Bevar det som skal leveres, med vedlegg og brevprofil, i leveringsoppdraget i samme transaksjon som hendelsen. |
+| Levering | Lag dokumentet av det frosne oppdraget. Bevar leveringsfilen fra første generering for levering. Nye forsøk bruker samme fil. Forsøk, feil og kvitteringer dokumenteres separat. |
+
+Den låste teksten og oppbygningen skal stemme overens. Partens egen tekst bevares
+ordrett og atskilt fra den faste teksten. Løsningens vurdering ved sending bevares
+for seg. Den er ikke en erklæring fra parten. Et sendt brev skal kunne leses uten
+dagens maltekster, prosjektopplysninger eller senere standpunkter i saken.
+
+Linjeskift på mobil og avstand mellom ruter kan følge visningen. De må ikke endre
+leserekkefølge eller tilhørighet. Ved nedlasting før leveringsfilen finnes, lages
+PDF-en av det frosne oppdraget. Når den finnes, returneres den lagrede filen
+([#2785](https://github.com/khjohns/endringsmeldinger/pull/2785)).
+
+Grunnlaget er [LV-U87 punkt 3–8](../../plans/vedtak.md#samlevedtak-brevet),
+[LV-U88](../../plans/vedtak.md#samlevedtak-brevhodet),
+[LV-U100](../../plans/vedtak.md#lv-u100), [MM-U58](../../plans/vedtak.md#mm-u58)
+og [MM-U60](../../plans/vedtak.md#samlevedtak-sendte-brev-2), inkludert MM-U57.
+
 ## Kontroller ved bygging
 
 - **#3160, #3164 og #3168.** Prøv at forhåndsvisning og sendt brev bevarer
   samme kobling mellom frist, antall dager, vilkår, kilde og begrunnelse. Bytt
   begrunnelsene mellom to frister i en negativ test. Et slikt avvik skal oppdages
-  selv om tallene er like. Hva som fryses og kontrolleres, avklares i #3160.
+  selv om tallene er like. #3160 fastlegger formatet og kontrollerer samsvaret.
 - **#3163 og #3165.** Prøv både én og flere frister. Siste frist er aldri en sumrad.
   Prøv også at søk i brevtråden finner fristnavn, fotnoter og begrunnelser.
   Bruk alle tolv eksemplene her når en eldre beskrivelse viser til de første seks.
 - **#3166.** Les den genererte PDF-en tilbake og kontroller radrekkefølgen og
   vilkårene. Prøv en begrunnelse som går over et sideskift. Fristnavnet må
-  følge teksten. Nettleserutskriften her dekker bare de viste tekstlengdene.
+  følge teksten. Prøv nedlasting både før og etter første levering og et nytt
+  leveringsforsøk. Nettleserutskriften her dekker bare de viste tekstlengdene.
 
 ## Utprøving av [#3159](https://github.com/khjohns/endringsmeldinger/issues/3159)
 
