@@ -11,7 +11,8 @@ import { korrelasjonsId, tilgangsfelter } from './logg.ts';
  *
  * Tidskilden er basens klokke (B-04 punkt 1): kalleren tar `hentemerke()` før den
  * henter listen fra Catenda, og oppgir tidspunktet som `hentet`. Listene ordnes etter
- * merkene før og etter hentingen, ikke etter klokka (DL-U17 punkt 7, #1129). Catenda-ID-en
+ * merkene før og etter hentingen, ikke etter klokka (DL-U17 punkt 7, #1129), og innloggingen
+ * ordnes mot listene på samme måte (#3124). Catenda-ID-en
  * til prosjektet hentes fra koblingen med `synkroniserProsjekt()`, eller med
  * `prosjektkobling()` før `synkroniserKobling()`, aldri fra forespørselen (#638).
  * Tilgangskontrollen og innloggingen kaller modulen (F0b-5b).
@@ -80,17 +81,6 @@ export function oversett(
   }
 }
 
-/**
- * Basens klokke nå, i millisekunder som `datetime2(3)`. Leses før brukerens
- * prosjekter hentes fra Catenda ved innloggingen, og brukes som `hentet` for den.
- */
-export async function basensKlokke(pool: Pool): Promise<Date> {
-  const svar = await utenKontekst(pool).query<{
-    naa: Date;
-  }>('SELECT CAST(DATETRUNC(millisecond, SYSUTCDATETIME()) AS datetime2(3)) AS naa');
-  return svar.recordset[0].naa;
-}
-
 /** Basens klokke og et nytt merke fra sekvensen `koe.hentemerke`, som stiger strengt (#1129). */
 export interface Hentemerke {
   hentet: Date;
@@ -98,8 +88,9 @@ export interface Hentemerke {
 }
 
 /**
- * Tas før og etter at en medlemsliste hentes fra Catenda. `hentet` fra merket før
- * hentingen er listens tidspunkt, og de to merkene ordner listen mot den lagrede.
+ * Tas før og etter at en medlemsliste, eller brukerens prosjekter ved innloggingen, hentes fra
+ * Catenda. `hentet` fra merket før hentingen er hentingens tidspunkt, og de to merkene ordner
+ * den mot de andre hentingene.
  */
 export async function hentemerke(pool: Pool): Promise<Hentemerke> {
   const svar = await utenKontekst(pool).execute<{ hentet: Date; merke: string | number }>(
@@ -269,11 +260,12 @@ export async function synkroniserMedlemskap(
  * Gjør brukerens medlemskap inaktivt i hvert prosjekt med aktiv kobling til et
  * Catenda-prosjekt som ikke står i `catendaProsjekter` (DL-U8). Hver ID har
  * `catendaId()`-formen, som `subjekt`; en annen form avvises (#637). Listen må være
- * hele listen over brukerens Catenda-prosjekter, hentet etter `hentet` fra
- * `basensKlokke()`; er den ufullstendig, kalles funksjonen ikke, og innloggingen
- * feiler (B-04 punkt 4). Et prosjekt med en medlemsliste hentet etter `hentet`
- * endres ikke (DL-U7). Har brukeren ikke noe medlemskap i prosjektet, føres det
- * at innloggingen viste at brukeren ikke er med, så en liste hentet før `hentet`
+ * hele listen over brukerens Catenda-prosjekter, med `hentet` og `merker` fra
+ * `hentemerke()` før og etter hentingen; er den ufullstendig, kalles funksjonen ikke, og
+ * innloggingen feiler (B-04 punkt 4). Et prosjekt med en medlemsliste som begynte å hentes
+ * etter at innloggingens liste var hentet, endres ikke (DL-U17 punkt 7). Overlapper hentingene,
+ * gjelder innloggingen (#3124). Har brukeren ikke noe medlemskap i prosjektet, føres det at
+ * innloggingen viste at brukeren ikke er med, så en liste som ikke er nyere enn innloggingen,
  * ikke gir brukeren et nytt medlemskap (DL-U9). Returnerer prosjektene der
  * medlemskapet ble endret, sortert.
  *
@@ -281,7 +273,7 @@ export async function synkroniserMedlemskap(
  */
 export async function deaktiverVedInnlogging(
   pool: Pool,
-  innlogging: { subjekt: string; catendaProsjekter: string[]; hentet: Date }
+  innlogging: { subjekt: string; catendaProsjekter: string[]; hentet: Date; merker: Hentemerker }
 ): Promise<string[]> {
   try {
     const svar = await utenKontekst(pool)
@@ -292,6 +284,8 @@ export async function deaktiverVedInnlogging(
         JSON.stringify(innlogging.catendaProsjekter)
       )
       .input('hentet', sql.DateTime2(3), innlogging.hentet)
+      .input('hentemerke_foer', sql.BigInt, innlogging.merker.foer)
+      .input('hentemerke_etter', sql.BigInt, innlogging.merker.etter)
       .input('korrelasjon', sql.UniqueIdentifier, korrelasjonsId() ?? null)
       .execute<{ prosjekt: string }>('koe_api.deaktiver_ved_innlogging');
     return svar.recordset.map((r) => r.prosjekt);

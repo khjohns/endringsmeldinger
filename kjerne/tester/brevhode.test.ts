@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
-import { FORMAT_MED_RAMMETEKST } from '../format/format.ts';
+import { FORMAT_MED_PARTSOPPLYSNINGER, FORMAT_MED_RAMMETEKST } from '../format/format.ts';
 import { postadresselinjer } from '../frosset/brevhode.ts';
 import type { Brevhode, Journalrad, Partsopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -94,8 +94,12 @@ it('i format 3 sendes brevet når forhåndsvisningen har opplysningene om avsend
 // viser det samme etter en retting i innstillingene, og løsningen dikter ikke opp verdier.
 it('et sendt brev beholder opplysningene om avsenderen når prosjektinnstillingene rettes (LV-U103)', () => {
   const innstillinger = structuredClone(OPPLYSNINGER);
-  const rad = sak(undefined, undefined, undefined, innstillinger).send('TE', PAABEROPELSE);
-  expect(rad.format).toBe(4);
+  // Kjernen skriver nøyaktig formatet der opplysningene først fryses, så grensen prøves (F2937a).
+  const rad = sak(undefined, undefined, undefined, innstillinger).send('TE', PAABEROPELSE, false, {
+    ...KJERNE,
+    format: FORMAT_MED_PARTSOPPLYSNINGER,
+  });
+  expect(rad.format).toBe(FORMAT_MED_PARTSOPPLYSNINGER);
   const opplysninger = innstillinger.avsender.opplysninger!;
   opplysninger.postadresse!.adresse = 'Postboks 10';
   opplysninger.organisasjonsnummer = '123456789';

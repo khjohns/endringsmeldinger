@@ -529,7 +529,9 @@ describe('brevkontrollen oppdager et avvik i oppbygningen (#3164, MM-U58)', () =
   it('et ordinært brev sendes som før, og avvises når begrunnelsen hører til et annet avsnitt', () => {
     const s = sak();
     const rad = s.visRad('TE', PAABEROPELSE)!;
-    expect(rad.format).toBeLessThan(FORMAT_MED_BLANKETT);
+    expect(rad.format).toBe(FORMAT_MED_BLANKETT);
+    expect(avsnittene(rad).some((a) => a.oppbygning?.art === 'blankett')).toBe(false);
+    expect(rad.data.blankettramme).toBeUndefined();
     expect(s.avvist('TE', PAABEROPELSE)).toBeNull();
     const brev = vist(rad);
     const { inndeling } = brev;

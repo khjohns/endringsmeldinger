@@ -292,7 +292,6 @@ export async function vedleggsfil(
     {
       'content-type': 'application/octet-stream',
       'content-disposition': innholdsdisposisjon(rad.filnavn),
-      'x-content-type-options': 'nosniff',
     },
   ];
 }

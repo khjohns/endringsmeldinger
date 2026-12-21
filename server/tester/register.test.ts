@@ -955,6 +955,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
   it('godtar ikke Node rutens hoder, skrives reservesvaret uten dem, så klienten får et svar (#877 #893-5)', async () => {
     const ekte = ServerResponse.prototype.writeHead;
     const skrevet: unknown[][] = [];
+    // Et hode bare ruten har, for `Referrer-Policy` står også på svar uten rutens hoder (#1807).
+    const rute = RUTER.find((r) => r.sti.test('/api/auth/catenda/login'))!;
+    const hoder = rute.hoder!;
+    hoder['X-Rute'] = 'innlogging';
     const spion = vi.spyOn(ServerResponse.prototype, 'writeHead').mockImplementation(function (
       this: ServerResponse,
       ...argumenter: unknown[]
@@ -970,10 +974,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
       expect(((await svar.json()) as { error: string }).error).toBe('INTERNAL_ERROR');
     } finally {
       spion.mockRestore();
+      delete hoder['X-Rute'];
     }
     expect(skrevet).toHaveLength(3);
-    expect(skrevet[1].at(-1)).toHaveProperty('referrer-policy');
-    expect(skrevet[2].at(-1)).not.toHaveProperty('referrer-policy');
+    expect(skrevet[1].at(-1)).toHaveProperty('x-rute');
+    expect(skrevet[2].at(-1)).not.toHaveProperty('x-rute');
   });
 
   it('en sti new URL ikke kan lese, gir 404 og tar ikke ned serveren (#754)', async () => {
