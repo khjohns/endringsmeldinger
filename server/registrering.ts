@@ -4,7 +4,7 @@
  * Registreringen er ingen inngang i appen; skriptet kjører prosedyrene i
  * `koe_drift`, som bare `koe_driftsrolle` kan kjøre
  * (`database/migrasjoner/20261019140000_registrering.sql`; `registrer_prosjekt` er
- * sist definert i `20261020122000_registrering_bibliotek.sql`).
+ * sist definert i `20261221110000_registrering_mappe.sql`).
  *
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts registrer \
  *     --prosjekt oslobygg --navn "Oslobygg" --organisasjon org-1 \
@@ -27,6 +27,7 @@
  *     [--ikke-dagmulktbelagt | --dagmulktbelagt [--standardsats | \
  *       --promille 1 --minstebeloep 3000 [--delens-verdi <kroner>] | --beloep-per-dag <kroner>]]
  *
+ * `--mappe` kan bare utelates når prosjektet alt har en mappe i det samme biblioteket (LV-U106).
  * `KOE_DRIFT_TILKOBLING` er tilkoblingsstrengen for en bruker med
  * `koe_driftsrolle`. Med `--bh` og `--te` kontrolleres teamene mot Catenda-
  * prosjektet med integrasjonens token (`catendaFraMiljoe`), som i Python, og med
@@ -193,7 +194,6 @@ async function catendaTeam(
 interface Registrert {
   nytt: boolean;
   organisasjon_id: string;
-  mappe: string | null;
   board: string | null;
 }
 
@@ -225,6 +225,19 @@ async function kontrollerBytte(pool: Pool, r: Registrering): Promise<void> {
       .input('bibliotek', sql.UniqueIdentifier, r.bibliotek)
       .execute('koe_drift.kontroller_bytte'),
     [52066]
+  );
+}
+
+/** Avviser en registrering som gir et prosjekt uten mappe, med `koe_drift.kontroller_mappe` (LV-U106). */
+async function kontrollerMappe(pool: Pool, r: Registrering): Promise<void> {
+  await iDriften(
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), r.prosjekt)
+      .input('catenda_prosjekt', sql.UniqueIdentifier, r.catendaProsjekt)
+      .input('bibliotek', sql.UniqueIdentifier, r.bibliotek)
+      .input('mappe', sql.UniqueIdentifier, r.mappe)
+      .execute('koe_drift.kontroller_mappe'),
+    [52086]
   );
 }
 
@@ -646,6 +659,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     const pool = await a.pool();
     // Basen avviser bytte med 52066 uansett; her avvises det før Catenda-kallet (#868 punkt 2).
     await kontrollerBytte(pool, r);
+    await kontrollerMappe(pool, r);
     if (r.team) await kontrollerTeam(r.catendaProsjekt, r.team);
     if (r.board) await kontrollerBoard(r.catendaProsjekt, r.board);
     if (nyttBoard) {
@@ -669,10 +683,6 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     if (!utfall.nytt && utfall.organisasjon_id !== r.organisasjon)
       a.skriv(
         `Virksomheten er uendret: ${utfall.organisasjon_id}. En ny registrering endrer den ikke (KR-01).`
-      );
-    if (!utfall.mappe)
-      a.skriv(
-        'Prosjektet har ingen mappe: ingenting leveres til Catenda før det registreres med --mappe (LV-U106).'
       );
     if (!utfall.board)
       a.skriv(
