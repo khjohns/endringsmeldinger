@@ -46319,3 +46319,70 @@ anbefalt = true
 navn = "C"
 tekst = '''
 En endringsordre uten noen post om vederlag med beløp, og en endringsordre med et fradrag uten beløp, telles for seg. Ellers telles den med summen av postene med beløp, og postene etter regningsarbeid eller enhetspriser står som antall ved summen. Postene i én endringsordre gir da en sum som kan være for lav, men ikke for høy.'''
+
+[[gruppe.vedtak]]
+id = "LV-U110"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3171"]
+klasse = "vedtak"
+designdel = "Det er et enkelt brev i prosa, ikke i blankettform."
+sporsmal = '''
+Stilt 21.12 som oppfølgingsspørsmål om registreringsbrevet (#3171), etter at oppdragsgiver svarte på spørsmål 1 om saksmappen i en sak uten kode med et nytt alternativ, ordrett: «Saksmappen: 1: Denne må tenkes litt over. Enten så må 1) brukeren hindres fra å legge til første dokument som korrespondanse sendt utenfor løsningen eller 2) kan legge til, men et enkelt brev sendes samtidig. I så fall må løsningens løpenummer gjelde, og brevet sier dette. Er ikke 2 en grei løsning?» Avklaringene om hvem som sender brevet, hva brevet er og formen ble besvart, ordrett: «1. Det er TE. Det er kun TE som kan opprette ny sak. 2. Ja, med nøytral henvisning til det registrerte dokumentet. 3. Ikke relevant. 4. Nei, dette er et enkelt brev med prosa, ikke noe som sendes i blankettform.» Vedtaksteksten ble skrevet fra svarene, kontrollert og lagt fram for oppdragsgiver til godkjenning eller retting. Spørsmålet står ordrett i [#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7908345747).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 21.12 svarte på oppfølgingspunktene og rettet ikke vedtaksteksten, som derfor er lest som godtatt slik den står. Vedtaksteksten er alternativ A, det eneste som ble lagt fram. Svaret, ordrett: «Registreringsbrev: 1: Jeg forstår ikke hvordan BH kan til korrespondanse før saken har kode - da er jo ikke saken opprettet? Og kun TE kan opprette saken. 2. Ja.»'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }, { art = "presiserer", vedtak = "lv-u45" }]
+folge = '''
+I tråd med EO-U49 («Sum og kode»). Sammen med OV-U142. Bygges i #3171.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Har en KOE-sak ingen kode når totalentreprenøren legger til korrespondanse sendt utenfor løsningen, sender totalentreprenøren samtidig et registreringsbrev fra løsningen til byggherren. Registreringsbrevet er det første brevet fra løsningen i saken, og saken får koden og løpenummeret fra det etter LV-U88, beslutningsdelen. Brevet meddeler at saken er registrert med koden og løpenummeret, og at løsningens løpenummer gjelder for saken. Det viser nøytralt til det registrerte dokumentet. Brevet er ikke et varsel, et krav eller et svar, og ingen frist regnes fra det. Det er et enkelt brev i prosa, ikke i blankettform. Har det registrerte dokumentet avsenderens egen merking, gjelder likevel løsningens kode og løpenummer for saken; merkingen står på dokumentet, og brevet omtaler dokumentet med den (LV-U45, LV-U53). Rettes eller trekkes registreringen senere, står registreringsbrevet og koden (MM-U50). Forhold: presiserer LV-U88, beslutningsdelen, og LV-U45; i tråd med EO-U49 («Sum og kode»): en registrert endringsordre får koden når registreringen er godkjent, og får ikke noe registreringsbrev.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U111"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3171"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 21.12 sammen med vedtaksteksten for registreringsbrevet (LV-U110), oppfølgingspunkt 2: brevnummeret til registreringsbrevet. Spørsmålet står ordrett i [#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7908345747).'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 21.12, ordrett om punkt 2: «2. Ja.»'''
+forhold = [{ art = "presiserer", vedtak = "lv-u45" }]
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+tekst = '''
+Registreringsbrevet er brev 01 i saken, også når det registrerte dokumentet har avsenderens egen merking med et nummer. Den egne merkingen er ikke sakens kode, fordi saken ikke har noen kode før registreringsbrevet (LV-U45 gjelder merking «med sakens kode»).'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "OV-U142"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3171"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt 21.12 sammen med vedtaksteksten for registreringsbrevet (LV-U110), oppfølgingspunkt 1, og stilt på nytt etter at oppdragsgiver spurte hvordan byggherren kan legge til korrespondanse før saken har kode. En KOE-sak kan opprettes uten dokument når totalentreprenøren lager en topic av KOE-typen i Catenda, og byggherren kan da legge til korrespondanse i saken før den har kode. Registreringsbrevet sendes bare når totalentreprenøren legger til korrespondanse. Spørsmålet står ordrett i [#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7908345747).'''
+valgt = "a"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Hindre byggherren til saken har kode». Svaret er lest som alternativ a.'''
+forhold = [{ art = "snevrer inn", vedtak = "ov-u123" }]
+folge = '''
+Snevrer inn punkt 1 i OV-U123 («Begge parter kan legge til korrespondanse») for en KOE-sak uten kode. Bygges i #3171.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "a"
+tekst = '''
+Byggherren hindres fra å legge til korrespondanse til saken har kode.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "b"
+tekst = '''
+Byggherren kan legge det til, og saken får koden først når totalentreprenøren sender et brev fra løsningen, også et registreringsbrev.'''
+anbefalt = true
