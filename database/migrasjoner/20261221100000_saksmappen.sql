@@ -1,8 +1,10 @@
--- Kjøreren får topicens nummer og sakens kode, så leveringen finner mappen for saken (#3027).
+-- Kjøreren får topicens nummer og sakens kode, så leveringen finner mappen for saken (#3027), og
+-- leveringene i en sak hentes én om gangen.
 -- Kjøreren leser ikke `koe.sak_kode`; koden leses fra mappene som er frosset i et oppdrag i saken
 -- (`$.maal.mapper.sak`), fordi jobbene i en sak ikke leveres i rekkefølge.
 
--- Som i `20261211100000_topicboardet.sql`, med `topic_nummer` og `sakens_kode` i svaret.
+-- Som i `20261211100000_topicboardet.sql`, med `topic_nummer` og `sakens_kode` i svaret, og uten
+-- en levering i en sak der en annen levering har lease.
 CREATE OR ALTER PROCEDURE koe_api.hent_jobb
   @leasetid_sekunder int
 WITH EXECUTE AS N'koe_jobbkjoerer'
@@ -17,6 +19,11 @@ BEGIN
   DECLARE @jobb uniqueidentifier, @lease uniqueidentifier;
 
   BEGIN TRANSACTION;
+  -- Én kjører velger om gangen, så vilkåret om én levering i saken leser leasen en annen kjører
+  -- nettopp har gitt. Velger en annen kjører nå, får denne ingen jobb og venter ikke (READPAST).
+  DECLARE @laas int;
+  EXEC @laas = sp_getapplock @Resource = N'koe.jobb:valg', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 0;
+  IF @laas < 0 GOTO ferdig;
   INSERT @utloept (jobb_id, lease, startet)
   SELECT jobb_id, lease, lease_startet
     FROM koe.jobb WITH (UPDLOCK, READPAST, ROWLOCK)
@@ -37,6 +44,11 @@ BEGIN
       FROM koe.jobb j WITH (UPDLOCK, READPAST, ROWLOCK)
      WHERE j.tilstand = N'venter' AND j.lease IS NULL AND j.neste_forsoek <= @naa
        AND (j.jobbtype <> N'levering' OR EXISTS (SELECT 1 FROM koe.sak_catenda_topic t WHERE t.sak_id = j.sak_id))
+       -- Én levering om gangen i en sak, så to kjørere ikke velger hver sin mappe for saken.
+       AND (j.jobbtype <> N'levering' OR NOT EXISTS (
+             SELECT 1 FROM koe.jobb x
+              WHERE x.sak_id = j.sak_id AND x.jobbtype = N'levering' AND x.lease IS NOT NULL
+                AND x.jobb_id <> j.jobb_id))
      ORDER BY j.neste_forsoek, j.jobb_id;
     IF @jobb IS NULL BREAK;
     SET @lease = NEWID();
@@ -65,6 +77,7 @@ BEGIN
             N'Koblingen, boardet, biblioteket eller Catenda-prosjektet er endret etter at jobben ble lagt inn.');
     UPDATE koe.jobb SET tilstand = N'parkert', siste_forsoek = @lease WHERE jobb_id = @jobb;
   END
+  ferdig:
   COMMIT;
 
   SELECT j.jobb_id, j.jobbtype, j.lease, j.sak_id, j.prosjekt_id,

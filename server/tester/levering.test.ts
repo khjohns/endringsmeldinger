@@ -1327,6 +1327,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     expect(new Set([...catenda.bibliotek.values()].map((d) => d.maal.folder_id)).size).toBe(1);
   });
 
+  it('S9: en levering i saken hentes ikke mens en annen levering i saken har lease, så to kjørere ikke velger hver sin mappe (#3027)', async () => {
+    const { sakId } = await sakUtenKode(728);
+    const svar = await sendKommando(server.url, o, sakId, { versjon: 2 });
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+    // Den første kjøreren har leasen på den ene leveringen.
+    await hentLease();
+    expect(await kjoer(), 'den andre leveringen i saken hentes ikke').toBe(false);
+    const tilstandene = await somKjoerer<{ lease: string | null }>(
+      `SELECT LOWER(CONVERT(nvarchar(36), lease)) AS lease FROM koe.jobb
+        WHERE sak_id = @sak AND jobbtype = N'levering'`,
+      { sak: sakId }
+    );
+    expect(tilstandene.recordset.filter((j) => j.lease !== null)).toHaveLength(1);
+  });
+
   it('S7: en sak uten kode får mappen med topicens nummer, og brevet etter at saken fikk kode, leveres i samme mappe (#3027, arbeidsvalget 21.12)', async () => {
     const { sakId, vedleggId } = await sakUtenKode(726);
     expect(await kjoer()).toBe(true);
