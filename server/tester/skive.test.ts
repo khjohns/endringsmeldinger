@@ -236,6 +236,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           rule: 'ANNEN_BREVTEKST',
           message: expect.stringContaining('Opplysningene om avsenderen'),
         });
+        // #3164: ordene er de samme, men avsnittene gjelder ikke det de gjaldt i forhåndsvisningen.
+        const flyttet = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
+        const { kommando } = flyttet as unknown as { kommando: { inndeling: object[] } };
+        kommando.inndeling = kommando.inndeling.map((a) => ({ ...a, gjelder: 'brevet' }));
+        const avvistForInndelingen = await sendSom(sakId, flyttet);
+        expect(avvistForInndelingen.status).toBe(400);
+        expect(avvistForInndelingen.kropp).toMatchObject({
+          rule: 'ANNEN_BREVTEKST',
+          message: expect.stringContaining('Oppbygningen av brevet'),
+        });
         const naa = await hent(saksti);
         expect(naa.kropp.brevhode).toMatchObject({
           avsender: {
@@ -277,6 +287,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
           sakId
         );
+        expect(oppdrag).toHaveLength(1);
         const [brev] = oppdrag;
         const pdf = await brevdokument(brev.innhold, brev.dokumentnoekkel);
         const tekst = lesBrevPdf(pdf.innhold);

@@ -7,7 +7,7 @@
 
 import { KRAV_STRUKTUR_NS8407 } from '#lib/constants/categories.ts';
 import { getKontraktsregel, type Kontraktsregel } from '#lib/constants/kontraktsregler.ts';
-import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import type { Avsnittsinndeling, ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import { kravMotNySak, type Brev, type Saksmerking } from '#lib/kjernesak/brevtekst.ts';
 import {
   PROGRAMFEIL,
@@ -23,7 +23,7 @@ import {
 } from '#kjerne/format/koder.ts';
 import type { Kjerne } from '#kjerne/versjon.ts';
 import { NYSAK } from './tekster/nysak';
-import type { Avsnitt, Brevhode, Part, Rammetekst, Vedlegg } from '#kjerne/typer.ts';
+import type { Avsnitt, Blankettramme, Brevhode, Part, Rammetekst, Vedlegg } from '#kjerne/typer.ts';
 
 /** Brevet avsenderen kontrollerer i brevkontrollen. */
 export type Kontrollbrev = {
@@ -33,6 +33,8 @@ export type Kontrollbrev = {
   deresRef: string[];
   tittel: string | null;
   rammetekst?: Rammetekst;
+  blankettramme?: Blankettramme;
+  inndeling: Avsnittsinndeling[];
 };
 
 /** Opprettelsen og påberopelsen, med brevteksten kjernen laget i brevkontrollen. */

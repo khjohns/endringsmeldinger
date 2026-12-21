@@ -1,0 +1,300 @@
+/**
+ * Delene i et brev i blankettform (#3160): leserekkefølgen den låste teksten og gjengivelsen lages
+ * av, det leseren prøver i dem (MM-U2), og kildene de viser til (#3168). Reglene for formen, BL-1
+ * til BL-27, står i `docs/design/prototyper/brevblankett.md`.
+ */
+
+import type {
+  Avsnitt,
+  Blankett,
+  Blankettcelle,
+  Blankettkolonne,
+  Blankettledd,
+  Blankettrad,
+  Blankettradrute,
+  Blankettramme,
+  Blankettrute,
+  Dokument,
+  Kilde,
+} from '../typer.ts';
+
+/** Punktet med sammendraget, først i et samlet brev. Det gjelder brevet, ikke ett element (BL-11). */
+export const SAMMENDRAGET = 'sammendrag';
+
+type Blankettavsnitt = Avsnitt & { oppbygning: Blankett };
+type Tabellen = Extract<Blankettrute, { art: 'tabell' }>;
+
+const iBlankettform = (a: Avsnitt): a is Blankettavsnitt => a.oppbygning?.art === 'blankett';
+
+/** Teksten i leddene, som én sammenhengende tekst. */
+export const tekstenILeddene = (ledd: readonly Blankettledd[]): string =>
+  ledd.map((l) => (l.art === 'delhenvisning' ? String(l.del) : l.tekst)).join('');
+
+/** En del av blanketten i leserekkefølgen: løsningens ord, rader i en tabell eller partens egen tekst. */
+export type Blankettdel = string | string[][] | { ledetekst: null; partstekst: string };
+
+/** Radene i en tabell som tekst, slik den låste teksten har dem. */
+export const tabelltekst = (rader: readonly string[][]): string =>
+  rader.map((rad) => rad.join('\t')).join('\n');
+
+const medMellomrom = (...tekster: (string | undefined)[]) =>
+  tekster.filter((t) => t !== undefined && t !== '').join(' ');
+
+const kolonnen = (k: Blankettkolonne) => k.overskrift + (k.merke ?? '');
+const cellen = (c: Blankettcelle) =>
+  medMellomrom(c.ledetekst, tekstenILeddene(c.tekst) + (c.merke ?? ''), c.tillegg);
+const raden = (r: Blankettrad) => r.celler.map(cellen);
+
+function deleneITabellen(t: Tabellen): Blankettdel[] {
+  const deler: Blankettdel[] = [];
+  let rader = [t.kolonner.map(kolonnen)];
+  for (const rad of t.rader) {
+    rader.push(raden(rad));
+    if (!rad.ruter) continue;
+    deler.push(rader, ...rad.ruter.flatMap(deleneIRuten));
+    rader = [];
+  }
+  if (t.sum) rader.push(t.sum.map(cellen));
+  if (rader.length) deler.push(rader);
+  return [
+    ...deler,
+    ...(t.fotnoter ?? []).map((f) => medMellomrom(f.merke, tekstenILeddene(f.tekst))),
+  ];
+}
+
+function deleneIRuten(rute: Blankettrute): Blankettdel[] {
+  switch (rute.art) {
+    case 'felt':
+      return [
+        medMellomrom(
+          rute.ledetekst,
+          rute.tillegg,
+          tekstenILeddene(rute.tekst),
+          rute.verdi && tekstenILeddene(rute.verdi)
+        ),
+      ];
+    case 'tallrad':
+      return [medMellomrom(rute.ledetekst, rute.vilkaar, tekstenILeddene(rute.verdi))];
+    case 'forutsetning':
+      return [tekstenILeddene(rute.tekst)];
+    case 'utdypning':
+      return [
+        rute.ledetekst,
+        ...rute.tekster.flatMap((t): Blankettdel[] => [
+          ...(t.navn === undefined ? [] : [t.navn]),
+          { ledetekst: null, partstekst: t.tekst },
+        ]),
+      ];
+    case 'post':
+      return [[raden(rute.rad)], ...(rute.rad.ruter ?? []).flatMap(deleneIRuten)];
+    case 'tabell':
+      return deleneITabellen(rute);
+  }
+}
+
+/** Delene i leserekkefølgen. Den låste teksten er alle delene utenom partens egen tekst. */
+export const deleneIBlanketten = (b: Blankett): Blankettdel[] => b.ruter.flatMap(deleneIRuten);
+
+/** De låste ordene i leserekkefølgen, med radene i en tabell adskilt som i oversiktstabellen. */
+export const laastIBlanketten = (b: Blankett): string[] =>
+  deleneIBlanketten(b).flatMap((d) =>
+    typeof d === 'string' ? [d] : Array.isArray(d) ? [tabelltekst(d)] : []
+  );
+
+// ---------- Det leseren prøver ----------
+
+const cellene = (t: Tabellen): Blankettcelle[] => [
+  ...t.rader.flatMap((r) => r.celler),
+  ...(t.sum ?? []),
+];
+
+const radruter = (rute: Blankettrute): Blankettradrute[] => {
+  if (rute.art === 'post') return rute.rad.ruter ?? [];
+  if (rute.art === 'tabell') return rute.rader.flatMap((r) => r.ruter ?? []);
+  return rute.art === 'forutsetning' ? [] : [rute];
+};
+
+/** Alle leddene i ruten, også i cellene, fotnotene og rutene under en rad. */
+function leddene(rute: Blankettrute): Blankettledd[] {
+  switch (rute.art) {
+    case 'felt':
+      return [...rute.tekst, ...(rute.verdi ?? [])];
+    case 'tallrad':
+      return rute.verdi;
+    case 'forutsetning':
+      return rute.tekst;
+    case 'utdypning':
+      return [];
+    case 'post':
+      return [...rute.rad.celler.flatMap((c) => c.tekst), ...radruter(rute).flatMap(leddene)];
+    case 'tabell':
+      return [
+        ...cellene(rute).flatMap((c) => c.tekst),
+        ...(rute.fotnoter ?? []).flatMap((f) => f.tekst),
+        ...radruter(rute).flatMap(leddene),
+      ];
+  }
+}
+
+const utdypningene = (ruter: readonly Blankettrute[]) =>
+  ruter.flatMap(radruter).flatMap((r) => (r.art === 'utdypning' ? r.tekster : []));
+
+/** Tallet slik det er skrevet, uten enheten og mellomrommene. */
+const tallet = (tekst: string) =>
+  Number(
+    tekst
+      .replace(/[^\d,\-−]/g, '')
+      .replace('−', '-')
+      .replace(',', '.')
+  );
+
+function avvikILeddet(l: Blankettledd): string | null {
+  if (l.art !== 'beloep' && l.art !== 'dager') return null;
+  const verdi = l.art === 'beloep' ? l.beloep : l.dager;
+  return /\d/.test(l.tekst) && tallet(l.tekst) === verdi
+    ? null
+    : `tallet ${verdi} i blanketten er skrevet «${l.tekst}»`;
+}
+
+const erTall = (l: Blankettledd) => l.art === 'beloep' || l.art === 'dager';
+
+/** Nøkkelen til begrunnelsen for `innsigelse` (hjemmelen) under kravposten eller fristen `rad`. */
+export const innsigelsesnoekkel = (rad: string, innsigelse: string): string =>
+  `${rad}:${innsigelse}`;
+
+/** En kravpost eller en frist har begrunnelser under sin egen nøkkel (BL-1). */
+function avvikIRaden(r: Blankettrad): string | null {
+  const fremmed = utdypningene(r.ruter ?? []).find(
+    (t) => t.noekkel !== r.noekkel && !t.noekkel.startsWith(innsigelsesnoekkel(r.noekkel, ''))
+  );
+  return fremmed ? `begrunnelsen «${fremmed.noekkel}» står under ${r.noekkel} i blanketten` : null;
+}
+
+function avvikITabellen(t: Tabellen): string | null {
+  const rader = [...t.rader.map((r) => r.celler), ...(t.sum ? [t.sum] : [])];
+  if (rader.some((celler) => celler.length !== t.kolonner.length))
+    return 'radene i tabellen i blanketten har ulikt antall kolonner';
+  if (new Set(t.rader.map((r) => r.noekkel)).size !== t.rader.length)
+    return 'to rader i tabellen i blanketten har samme nøkkel';
+  // KA-U74: dagene for ulike frister summeres ikke.
+  if (t.sum && t.gjelder !== 'kravpost')
+    return 'bare en tabell med kravposter har en sum i blanketten (KA-U74)';
+  if (t.kolonner.some((k) => k.vilkaar === 'fotnoten' && k.merke === undefined))
+    return 'en kolonne i blanketten viser til et vilkår i en fotnote, men har ikke noe merke';
+  const merker = (t.fotnoter ?? []).map((f) => f.merke);
+  const brukte = new Set(
+    [...t.kolonner, ...cellene(t)].flatMap((x) => (x.merke === undefined ? [] : [x.merke]))
+  );
+  if (new Set(merker).size !== merker.length) return 'to fotnoter i blanketten har samme merke';
+  if (merker.length !== brukte.size || merker.some((m) => !brukte.has(m)))
+    return 'merkene og fotnotene i tabellen i blanketten svarer ikke til hverandre';
+  return t.rader.map(avvikIRaden).find((x) => x !== null) ?? null;
+}
+
+function avvikIRuten(rute: Blankettrute): string | null {
+  const avvik = leddene(rute)
+    .map(avvikILeddet)
+    .find((x) => x !== null);
+  if (avvik) return avvik;
+  if (radruter(rute).some((r) => r.art === 'tallrad' && !r.verdi.some(erTall)))
+    return 'en tallrad i blanketten har ikke noe tall';
+  if (rute.art === 'post') {
+    // Et merke viser til en fotnote, som bare en tabell har.
+    if (rute.rad.celler.some((c) => c.merke !== undefined))
+      return 'en kravpost eller frist i blanketten har et merke uten fotnote';
+    return avvikIRaden(rute.rad);
+  }
+  return rute.art === 'tabell' ? avvikITabellen(rute) : null;
+}
+
+/**
+ * En begrunnelse med navn står i samme del som tabellen med frister, og navnet er fristens i raden
+ * med samme nøkkel (BL-5).
+ */
+function avvikINavnene(b: Blankett): string | null {
+  const frister = new Map(
+    b.ruter.flatMap((r) =>
+      r.art === 'tabell' && r.gjelder === 'frist'
+        ? r.rader.map((rad) => [rad.noekkel, tekstenILeddene(rad.celler[0]!.tekst)] as const)
+        : []
+    )
+  );
+  const avvik = utdypningene(b.ruter).find(
+    (t) => (t.navn !== undefined || frister.has(t.noekkel)) && frister.get(t.noekkel) !== t.navn
+  );
+  return avvik
+    ? `begrunnelsen «${avvik.noekkel}» i blanketten har ikke navnet på fristen den gjelder`
+    : null;
+}
+
+/** Hvorfor leseren ikke forstår delen `a` i blankettform for seg, eller `null`. */
+export function avvikIBlankettdelen(a: Avsnitt): string | null {
+  if (!iBlankettform(a)) return null;
+  if (a.punkt === undefined) return 'en del av blanketten har ikke noe punkt';
+  if (a.utdypning !== undefined || a.ledetekst !== undefined || a.poster !== undefined)
+    return 'partens tekst og postene i blanketten står utenfor rutene';
+  const { del, ruter } = a.oppbygning;
+  if (del !== undefined && !a.overskrift?.startsWith(`${del} `))
+    return 'overskriften i blanketten begynner ikke med delnummeret (BL-17)';
+  return ruter.map(avvikIRuten).find((x) => x !== null) ?? avvikINavnene(a.oppbygning);
+}
+
+/** Hvorfor leseren ikke forstår sammenhengen mellom delene i brevet, eller `null`. */
+export function avvikMellomDelene(brevtekst: readonly Avsnitt[]): string | null {
+  const blanketter = brevtekst.filter(iBlankettform);
+  const numre = blanketter.flatMap((a) => a.oppbygning.del ?? []);
+  if (numre.some((n, i) => n !== i + 1)) return 'delene i blanketten er ikke nummerert fortløpende';
+  const noekler = new Set<string>();
+  for (const a of blanketter) {
+    for (const rute of a.oppbygning.ruter) {
+      const deler = [
+        ...leddene(rute).flatMap((l) => (l.art === 'delhenvisning' ? [l.del] : [])),
+        ...(rute.art === 'forutsetning' ? rute.deler : []),
+      ];
+      const ukjent = deler.find((n) => n > numre.length);
+      if (ukjent !== undefined) return `blanketten viser til del ${ukjent}, som ikke finnes`;
+    }
+    for (const { noekkel } of utdypningene(a.oppbygning.ruter)) {
+      const hele = `${a.gjelder}\u0000${noekkel}`;
+      if (noekler.has(hele)) return `to begrunnelser i blanketten har nøkkelen «${noekkel}»`;
+      noekler.add(hele);
+    }
+  }
+  return null;
+}
+
+// ---------- Kildene (BL-20, #3168) ----------
+
+type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
+
+const henvisningene = (brevtekst: readonly Avsnitt[], ramme?: Blankettramme): Brevhenvisning[] =>
+  [
+    ...brevtekst.filter(iBlankettform).flatMap((a) => a.oppbygning.ruter.flatMap(leddene)),
+    ...(ramme?.viser_til ?? []).flatMap((f) => f.linjer.flat()),
+  ].filter((l) => l.art === 'brevhenvisning');
+
+const harElementet = (d: Dokument, id: string): boolean =>
+  [...d.krav, ...d.utsagn, ...d.svar, ...d.svar.flatMap((s) => s.standpunkter)].some(
+    (e) => e.id === id
+  );
+
+/**
+ * Hvorfor en henvisning i brevet `d` ikke har en kilde, eller `null`. `tidligere` gir dokumentet
+ * med ID-en når det står før `d` i saken. Den som fastholder eller endrer et standpunkt, viser til
+ * sitt eget standpunkt (BL-19).
+ */
+export function avvikIKildene(
+  d: Dokument,
+  tidligere: (id: Kilde['dokument']) => Dokument | undefined
+): string | null {
+  for (const h of henvisningene(d.brevtekst ?? [], d.blankettramme)) {
+    const kilden = tidligere(h.kilde.dokument);
+    if (!kilden) return `henvisningen «${h.tekst}» viser ikke til et tidligere brev i saken`;
+    const { element } = h.kilde;
+    if (element !== undefined && !harElementet(kilden, element))
+      return `henvisningen «${h.tekst}» viser til noe som ikke står i brevet`;
+    if (h.erklaering !== undefined && (element === undefined || kilden.avsender !== d.avsender))
+      return `henvisningen «${h.tekst}» viser ikke til et standpunkt fra parten selv`;
+  }
+  return null;
+}

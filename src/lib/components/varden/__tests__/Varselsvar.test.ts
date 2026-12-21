@@ -303,6 +303,38 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
     await radio('Ja');
     expect(vilkaaret('justering')).toMatch(/avslaget av forholdet i brev.2/);
   });
+
+  it('innsigelsen etter punkt 32.2 fra svaret på forholdet åpner siden for forholdet (U-16 i BF-20, #1412)', async () => {
+    const g = utledJournal(medGrunnlag, KJERNE).spor.forhold.gjeldendeKrav!.id;
+    const forSent = skrevet(medGrunnlag, 'BH', {
+      type: 'brev',
+      svar: [
+        {
+          spor: 'forhold',
+          gjelder: g,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger: { resultat: 'godkjent', grunnlag_varslet_i_tide: false },
+          resultat: {},
+          utdypning: 'Svaret på forholdet.',
+        },
+      ],
+    });
+    const onforholdet = vi.fn();
+    await svarskjemaet(
+      skrevet(forSent, 'TE', {
+        type: 'send_varsel',
+        varsler: [{ hjemmel: '34.3.3', arbeid: 'Graving ved kum 4' }],
+      }),
+      onforholdet
+    );
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Subsidiært' })[0]!);
+    await fireEvent.click(
+      screen.getAllByRole('button', {
+        name: /^innsigelsen om at varselet etter punkt.32\.2 kom for sent \(brev.2\)$/,
+      })[0]!
+    );
+    expect(onforholdet).toHaveBeenCalledOnce();
+  });
 });
 
 describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31)', () => {
