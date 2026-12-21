@@ -52,6 +52,7 @@ describe('klienten mot TS-serveren', () => {
         merking: 'K201-KOE-017-01',
         deres_ref: [],
         brevtekst: ['brev'],
+        inndeling: [{ gjelder: '#1' }],
       },
     };
     const send = sendNySak('prosjekt-2', ID);
@@ -94,6 +95,7 @@ describe('klienten mot TS-serveren', () => {
         merking: 'K201-KOE-017-01',
         deres_ref: [],
         brevtekst: ['brev'],
+        inndeling: [{ gjelder: '#1' }],
       },
       varsel,
     });

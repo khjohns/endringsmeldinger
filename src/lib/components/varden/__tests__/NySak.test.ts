@@ -503,6 +503,9 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(sendt.paaberopelse.dokumentasjon).toEqual(ider);
     // Brevet kjernen lager, oppgir vedleggene (LV-U14).
     expect(sendt.brev.brevtekst.join('\n')).toContain('tegning.pdf');
+    // #3164: serveren får også inndelingen avsenderen kontrollerte, ett ledd per avsnitt.
+    expect(sendt.brev.inndeling).toHaveLength(sendt.brev.brevtekst.length);
+    expect(sendt.brev.inndeling[0].gjelder).toBe('#1');
     expect(sendt.utkast.vedlegg.map((v) => v.filnavn)).toEqual(['tegning.pdf', 'referat.pdf']);
   });
 

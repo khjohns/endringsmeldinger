@@ -39,17 +39,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'kommandoer/skriving.ts:frysBrevdelene',
     ],
   ],
-  [
-    'Avsnittsoppbygning',
-    'brevtekst',
-    'art',
-    [
-      'format/leser.ts',
-      'format/brevet.ts',
-      'frosset/tekst.ts',
-      'frosset/brevtekst.ts:deleneTilGjengivelse',
-    ],
-  ],
+  ['Avsnittsoppbygning', 'brevtekst', 'art', ['format/brevet.ts']],
   [
     'Avsnittsoppbygning',
     'brevtekst',

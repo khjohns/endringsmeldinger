@@ -10847,8 +10847,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/format/leser.ts',
     endringer: [
       [
-        'if ((h.format ?? 0) >= FORMAT_MED_RAMMETEKST && h.data.rammetekst === undefined)',
-        'if ((h.format ?? 0) > FORMAT_MED_RAMMETEKST && h.data.rammetekst === undefined)',
+        'if ((h.format ?? 0) >= FORMAT_MED_RAMMETEKST && ramme === undefined)',
+        'if ((h.format ?? 0) > FORMAT_MED_RAMMETEKST && ramme === undefined)',
       ],
     ],
     mal: ['uten ordene rundt brevteksten gjør saken ikke forstått'],
@@ -11519,6 +11519,112 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [['      p.beloep === forrige.beloep;', '      p.beloep === forrige.beloep + 1;']],
     mal: ['sier at fradraget står'],
+  },
+  {
+    id: 'F3160a',
+    feilklasse: 'leseren godtar en blankett i et format som ikke har den (B-10, #3160)',
+    fil: 'kjerne/format/leser.ts',
+    endringer: [
+      [
+        "if ((format ?? 0) < FORMAT_MED_BLANKETT)\n      return 'blanketten",
+        "if ((format ?? 0) < 0)\n      return 'blanketten",
+      ],
+    ],
+    mal: ['når den står i et brev i format 4 (B-10)'],
+  },
+  {
+    id: 'F3160b',
+    feilklasse: 'et tall i blanketten kan være skrevet som et annet tall (#3160)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [['tallet(l.tekst) === verdi', 'true']],
+    mal: ['når et tall er skrevet som et annet tall'],
+  },
+  {
+    id: 'F3160c',
+    feilklasse: 'partens egen tekst står som løsningens ord i den låste teksten (#3160)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [['? [tabelltekst(d)] : []', '? [tabelltekst(d)] : [d.partstekst]']],
+    mal: ['partens egen tekst står ikke i den låste teksten'],
+  },
+  {
+    id: 'F3160d',
+    feilklasse: 'et tall under et vilkår står uten vilkåret i brevet (BL-3, #3160)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [
+      ['rute.ledetekst, rute.vilkaar, tekstenILeddene', 'rute.ledetekst, tekstenILeddene'],
+    ],
+    mal: ['eksempel 3 er forstått'],
+  },
+  {
+    id: 'F3160e',
+    feilklasse: 'to begrunnelser i samme krav eller svar kan ha samme nøkkel (BL-1, #3160)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [['if (noekler.has(hele))', 'if (false)']],
+    mal: ['to begrunnelser for samme post har hver sin nøkkel'],
+  },
+  {
+    id: 'F3160f',
+    feilklasse: 'dagene for to frister kan summeres i blanketten (KA-U74, #3160)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [["if (t.sum && t.gjelder !== 'kravpost')", 'if (false)']],
+    mal: ['når dagene for to frister er summert'],
+  },
+  {
+    id: 'F3160g',
+    feilklasse: 'et tall kan ha et merke uten fotnoten med vilkåret (#3160)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [
+      ['if (merker.length !== brukte.size || merker.some((m) => !brukte.has(m)))', 'if (false)'],
+    ],
+    mal: ['når et merke mangler fotnoten'],
+  },
+  {
+    id: 'F3168a',
+    feilklasse: 'en henvisning kan vise til brevet selv eller et senere brev (BL-20, #3168)',
+    fil: 'kjerne/utledning/utled.ts',
+    endringer: [
+      ['bakover(id, kilde) ? dokumenter.get(kilde) : undefined', 'dokumenter.get(kilde)'],
+    ],
+    mal: ['en henvisning til brevet selv er ikke en henvisning til et tidligere brev'],
+  },
+  {
+    id: 'F3168b',
+    feilklasse: 'en henvisning kan vise til noe som ikke står i brevet den navngir (BL-20, #3168)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [['if (element !== undefined && !harElementet(kilden, element))', 'if (false)']],
+    mal: ['en henvisning til et element i et annet brev'],
+  },
+  {
+    id: 'F3168c',
+    feilklasse: 'en part kan fastholde motpartens standpunkt (BL-19, #3168)',
+    fil: 'kjerne/format/blanketten.ts',
+    endringer: [
+      ['element === undefined || kilden.avsender !== d.avsender', 'element === undefined'],
+    ],
+    mal: ['parten fastholder og endrer bare sitt eget standpunkt'],
+  },
+  {
+    id: 'F3164a',
+    feilklasse: 'brevkontrollen godtar en annen oppbygning når ordene er like (MM-U58, #3164)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [['if (!like(vist.inndeling, laget.inndeling))', 'if (false)']],
+    mal: ['ombyttede begrunnelser for to frister avvises'],
+  },
+  {
+    id: 'F3164b',
+    feilklasse: 'brevkontrollen sammenlikner ikke hvor partens begrunnelse står (#3164)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [['    ...(utdypning === undefined ? {} : { utdypning }),\n', '']],
+    mal: ['et ordinært brev sendes som før, og avvises når begrunnelsen'],
+  },
+  {
+    id: 'F3164c',
+    feilklasse: 'brevkontrollen godtar andre ord rundt blanketten (MM-U58, #3164)',
+    fil: 'kjerne/kommandoer/skriving.ts',
+    endringer: [
+      ['if (!like(utenDato(vist.blankettramme), utenDato(laget.blankettramme)))', 'if (false)'],
+    ],
+    mal: ['kopilisten er en del av det avsenderen kontrollerte'],
   },
 ];
 /** En kopi av arbeidstreet. */
