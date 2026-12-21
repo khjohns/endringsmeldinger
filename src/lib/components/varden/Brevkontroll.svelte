@@ -259,6 +259,7 @@
         {brevhode}
         {merking}
         {deresRef}
+        {blankettramme}
         dato={BREVKONTROLL.datoSettes}
         tittel={tittel ?? ''}
         {avsnitt}

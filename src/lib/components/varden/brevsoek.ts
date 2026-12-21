@@ -1,3 +1,4 @@
+import { soekbareDeler } from './blanketten';
 import type { Brevet } from './lesing';
 import { TRAADEN } from './tekster/traaden';
 
@@ -38,7 +39,7 @@ export function finnBrev(
       continue;
     }
     const delene = (b.avsnitt ?? [])
-      .flatMap((a) => [a.overskrift, a.laast, a.utdypning])
+      .flatMap((a) => [a.overskrift, ...soekbareDeler(a)])
       .map((x) => (x ?? '').replace(/\s+/g, ' ').trim())
       .filter(Boolean);
     const iTeksten = delene

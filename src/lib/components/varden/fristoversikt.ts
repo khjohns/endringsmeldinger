@@ -19,6 +19,7 @@ import {
 import type { Standpunkt } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
+import { partstekstene } from './blanketten';
 import { svaretPaaGjeldende, type Brevet, type Fristtabellen } from './lesing';
 import { lageneISvaret, medForbehold, utenLag, type Svarlaget } from './svarlagene';
 
@@ -133,12 +134,13 @@ export function kravetOgSvaretIFristen(
   const perFrist = lagene
     .filter((l) => !gjelderAlle(l))
     .map((l) => ({ ...l, standpunkter: l.standpunkter.filter((s) => !forAlleFristene(s)) }));
-  // Byggherrens begrunnelse står per punkt i svaret, og punktet for dagene i en frist er fristen
+  // Byggherrens begrunnelse har punktet som nøkkel, og punktet for dagene i en frist er fristen
   // (KA-U46, `temaer` i `kjerne/spor/frist/tekst.ts`).
   const begrunnelse = (frist: string) =>
     (svarbrev.avsnitt ?? [])
-      .filter((a) => a.punkt === frist)
-      .flatMap((a) => a.utdypning?.trim() || [])
+      .flatMap(partstekstene)
+      .filter((t) => t.noekkel === frist)
+      .flatMap((t) => t.tekst.trim() || [])
       .join('\n\n') || null;
   const virkning = new Map(svar.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v]));
   const grunnlag = lagene.filter((l) => l.iSporet < 1).length;
