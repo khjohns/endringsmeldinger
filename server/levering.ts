@@ -36,6 +36,7 @@
 
 import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
+import { brevmerking } from '../kjerne/format/brevet.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
 import { FORMAT_MED_BREVHODE, FORMAT_MED_RAMMETEKST } from '../kjerne/format/format.ts';
@@ -81,15 +82,13 @@ const TYPEMAPPENE: Record<Sakskode['kode'], string> = {
 };
 
 /**
- * Mappene for saken: sakstypens mappe etter koden, og saken med koden og løpenummeret med tre
- * sifre, som i merkingen (LV-U88), når saken har kode.
+ * Mappene for saken: sakstypens mappe etter koden, og saken med koden og løpenummeret slik
+ * merkingen skriver dem (`KOE-005` i `K201-KOE-005-03`, LV-U88), når saken har kode.
  */
 export function saksmapper(sakskode: Sakskode, harKode: boolean): Saksmapper {
   return {
     sakstype: TYPEMAPPENE[sakskode.kode],
-    sak: harKode
-      ? `${sakskode.kode.toUpperCase()}-${String(sakskode.loepenummer).padStart(3, '0')}`
-      : null,
+    sak: harKode ? brevmerking('K', sakskode, 1).split('-').slice(1, 3).join('-') : null,
   };
 }
 
