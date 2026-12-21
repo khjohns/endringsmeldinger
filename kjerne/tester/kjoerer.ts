@@ -310,15 +310,17 @@ export class Kjoering {
       });
     }
     const medId = (liste: unknown) =>
-      ((liste ?? []) as Record<string, unknown>[]).map(({ navn: _navn, ...x }) => ({
-        ...x,
-        gjelder: Array.isArray(x.gjelder)
-          ? x.gjelder.map((g: string) => this.navn.id(g))
-          : this.navn.id(x.gjelder as string),
-        ...(Array.isArray(x.erstatter)
-          ? { erstatter: x.erstatter.map((g: string) => this.navn.id(g)) }
-          : {}),
-      }));
+      ((liste ?? []) as Record<string, unknown>[])
+        .map((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== 'navn')))
+        .map((x) => ({
+          ...x,
+          gjelder: Array.isArray(x.gjelder)
+            ? x.gjelder.map((g: string) => this.navn.id(g))
+            : this.navn.id(x.gjelder as string),
+          ...(Array.isArray(x.erstatter)
+            ? { erstatter: x.erstatter.map((g: string) => this.navn.id(g)) }
+            : {}),
+        }));
     // #3175: EO-sakene med utsagnene sakene bestrider, som serveren leser.
     const endringsordrene = new Map<string, LestAnnenSak>();
     for (const bane of this.saker.values())

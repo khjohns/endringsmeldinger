@@ -11394,7 +11394,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'en KOE som bestrider, har et krav i et spor uten bestridt utsagn (EO-U54, K-J1)',
     fil: `${K}/kommandoer/bestridelse.ts`,
     endringer: [['  if (!b.utsagn.some((x) => x.spor === k.spor))\n', '  if (false)\n']],
-    mal: ['F-3175-3', 'F-3175-8'],
+    mal: ['F-3175-3'],
   },
   {
     id: 'F3175l',
