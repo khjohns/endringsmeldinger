@@ -1,7 +1,7 @@
 # Brevblanketten – reglene for formen
 
 Påberopelser, varsler, krav, forespørsler og svar mellom partene.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 9. Åpne den lokalt fra
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 10. Åpne den lokalt fra
 grenen slik at nettleseren finner skriftfilene i `src/lib/skrift`.
 «Vis sporbarhet» viser reglene på elementene. «Vis stillinger» legger til
 eksempelstillinger under navnene. Utgangspunktet er bare navn.
@@ -16,7 +16,7 @@ A og B i eksempel 8 og 12 er alternativer. Samme nummer kan derfor forekomme fle
 Oppdater begge filer i samme commit når ordlyd, oppstilling eller regler endres. Prøv
 hver endring på smal skjerm og i utskrift med og uten stillinger.
 
-Versjon 9 i [#3167](https://github.com/khjohns/endringsmeldinger/pull/3167) utvider
+Versjon 10 i [#3167](https://github.com/khjohns/endringsmeldinger/pull/3167) utvider
 BL-1–BL-13 med BL-14–BL-27. Byggeissuene #3160–#3166 viser delvis til eldre
 versjoner og overskrifter. Bruk gjeldende regler og eksempler her. Formelle vedtak
 føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i appen.
@@ -28,7 +28,7 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 | [`#enkelt-krav`](brevblankett.html#enkelt-krav) | Én kravpost, hele beløpet godkjent som fast sum, ingen innsigelser |
 | [`#vederlag-ubesvart`](brevblankett.html#vederlag-ubesvart) | Tre kravposter og en særskilt post, forholdet er ubesvart, innsigelser mot to poster |
 | [`#vederlag-felles-innsigelse`](brevblankett.html#vederlag-felles-innsigelse) | Samme poster, avslått forhold og sent varsel etter punkt 34.1.2 |
-| [`#frist`](brevblankett.html#frist) | To frister, og kravet om antall dager kom for sent |
+| [`#frist`](brevblankett.html#frist) | To frister i én tabell med begrunnelse per frist. Kravet om antall dager kom for sent. |
 | [`#samlet-svar`](brevblankett.html#samlet-svar) | Forholdet, vederlaget og fristen i ett svar (#3155) |
 | [`#regningsarbeid`](brevblankett.html#regningsarbeid) | Regningsarbeid: varselet etter punkt 34.4 uten følgesetning (A), og oppgavene etter punkt 30.3.1 (B) |
 | [7 Påberopelsen](brevblankett.html#forhold) og [svaret](brevblankett.html#svar-forhold) | Manglende medvirkning. Bare forholdet avgjøres. |
@@ -42,13 +42,13 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 
 | ID | Regel |
 | --- | --- |
-| BL-1 | **Kravposten er enheten** i vederlaget, og fristen i fristforlengelsen. Hver har sin rute, og svaret gjentar linjen fra kravet øverst i ruten: nummer, navn, oppgjør og det krevde. |
+| BL-1 | **Hver kravpost og hver frist skal kunne identifiseres.** Bruk samme postnummer og navn eller fristbetegnelse som i kravet. En egen svarrute gjentar kravlinjen med det krevde og eventuell oppgjørsform. Se BL-5 om når tabellraden er nok. |
 | BL-2 | **Bare det som er valgt, står.** Blanketten har ingen avkrysningsruter og ingen tomme felt. Standpunktet står i halvfet først i feltet. |
-| BL-3 | **Et subsidiært standpunkt står som en «Hvis …»-rad** som sier hvilken innsigelse standpunktet forutsetter ikke fører frem, for eksempel «Hvis varselet etter punkt 34.1.3 kom i tide», under innsigelsen den hører til ([LV-U107](../../plans/vedtak.md#lv-u107)). «Subsidiært*» med fotnote brukes bare når flere innsigelser ligger bak. |
+| BL-3 | **Si hva det subsidiære svaret forutsetter.** Bruk en «Hvis …»-rad under innsigelsen eller en «Hvis …»-kolonne i tabellen. «Subsidiært*» med forklarende fotnote brukes bare når flere innsigelser ligger bak ([LV-U107](../../plans/vedtak.md#lv-u107)). |
 | BL-4 | **En innsigelse som rammer hele kravet, har en egen seksjon** før tallene. Én rute sier at resten bare gjelder dersom innsigelsene ikke fører frem. Hver post har da bare sine egne innsigelser. |
-| BL-5 | **Talltabellen har «Krevd» og én kolonne for svaret.** Den får en kolonne til når avsenderen har oppgitt et andre tall for flere rader, som i fristen. Gjelder det andre tallet én rad, står det i en fotnote. Tabellen går ut når den bare har én rad, og tallet står da i ruten ([LV-U108](../../plans/vedtak.md#lv-u108)). |
+| BL-5 | **Ved flere frister står dagene i én tabell.** Vis «Krevd» og svaret per frist. Sett byggherrens egne begrunnelser under tabellen og fotnotene, med samme fristnavn og rekkefølge. Unngå egne ruter som bare gjentar tall og vilkår. Behold ruter for selvstendige standpunkter om blant annet oppgjør og varsler i vederlaget. Ved én frist eller post står tallene i ruten alene. Se [tall og begrunnelser](#tall-og-begrunnelser) og [LV-U108](../../plans/vedtak.md#lv-u108). |
 | BL-6 | **Ingen beløp der følgen er at kravet er tapt.** Et beløp eller et antall dager står bare der avsenderen selv har oppgitt det (LV-U108). |
-| BL-7 | **Følgen av en innsigelse står som en setning i feltet**, som avsenderens standpunkt. Tallet den gir, står til høyre på samme rad. Har raden ikke noe tall, går teksten helt ut. |
+| BL-7 | **Følgen av en innsigelse står som en setning i feltet**, som avsenderens standpunkt. I en egen rute står et eventuelt tall til høyre. Ved flere frister viser tabellen hvilke dager følgen gir for hver frist. Har raden ikke noe tall, går teksten helt ut. |
 | BL-8 | **Partens egne ord står i egne felt med ledetekst**, skilt fra det løsningen setter inn. Forbehold er en egen seksjon sist. |
 | BL-9 | **Begge parter bruker IBM Plex Sans** i svart, hvitt og grått uten logo. Dokumentene bruker samme oppsett for krav og svar. Avsenderen fremgår av «Fra» og underskriften. |
 | BL-10 | **Forbeholdet om ubesvart forhold står i en egen rute først** i svaret, før standpunktene og tallene ([GR-U45](../../plans/vedtak.md#gr-u45)). Det sier at standpunktene gjelder under forutsetning av at forholdet gir grunnlag for kravet, og sier ikke at byggherren ikke har svart ([GR-U43](../../plans/vedtak.md#gr-u43)). |
@@ -63,14 +63,38 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 | BL-19 | **Det fremgår hvem som gjør hva og når.** Nye erklæringer står i presens, også når svaret er subsidiært. Tidligere handlinger står i preteritum med henvisning. «Fastholder» og «endrer» krever dekning både i et tidligere brev og i det parten uttrykkelig sier nå. Tabellene kan bruke korte svar når parten er tydelig. |
 | BL-20 | **Kilden må gjelde samme spørsmål.** Skill mellom brevet det svares på og kilden til et tidligere standpunkt. Bruk «brev 2» og dato i teksten når nummeret er entydig i saken. Behold full dokumentkode og dato i «Svarer på». Bruk full referanse ved tvil og den registrerte referansen for brev uten nummer. For eksterne brev brukes avsenderens merking, ellers part, brevtype og dato. Mangler kilden, skal blanketten ikke påstå at parten har tatt standpunkt tidligere. |
 | BL-21 | **Godkjenning av fast sum gjelder beløpet og forbeholdene i svaret.** Brevet betegner ikke tilbudet som akseptert, heller ikke ved fullt beløp (KA-U87 punkt 8). Når byggherren ikke aksepterer tilbudet, angis oppgjørsformen byggherren mener gjelder. Det oppgis ikke noe godkjent beløp for posten (OV-U115 punkt 24). |
-| BL-22 | **Én verdi per svarrad.** Den grå kravlinjen viser «Krevd» og beløpet eller antall dager. Svarraden viser «Godkjent beløp» eller «Godkjent fristforlengelse», eventuell forutsetning og verdien én gang til høyre. Begrunnelsen står for seg. En uttrykkelig null beholdes. Oversikten sammenligner fortsatt verdiene etter BL-5. |
+| BL-22 | **Én verdi per svarrad i en egen rute.** Den grå kravlinjen viser «Krevd» og beløpet eller antall dager. Svarraden viser «Godkjent beløp» eller «Godkjent fristforlengelse», eventuell forutsetning og verdien én gang til høyre. En uttrykkelig null beholdes. Ved flere frister gjelder BL-5. |
 | BL-23 | **Påberopelse, svar på forholdet og rene varsler kan stå alene.** Oppgi forholdet, hjemlene og de relevante datoene. Svar bare på det som er til behandling. Et rent varsel sier hvilket krav parten varsler, uten tall, tom kravtabell eller erklæring om et tallfestet krav. |
 | BL-24 | **Vis hva som erstattes.** En ny kravversjon identifiserer totalentreprenørens forrige krav i teksten. «Svarer på» viser byggherrens gjeldende svar på akkurat den versjonen ved sending, hvis det finnes. Behold nummeret på videreførte poster. Vis det nye kravet i sin helhet. |
 | BL-25 | **Samle brevet, behold delene.** Sammendraget viser bare de delene totalentreprenøren sender. Legg et samtidig varsel sammen med kravet det gjelder. Oppgi beregning og begrunnelse for beløp og dager hver for seg. |
 | BL-26 | **Forespørselen viser begge svarmåtene, svarfristen og følgen av manglende svar.** Gjengi eventuelle innsigelser som fastholdes i samme rekkefølge, med kilde og forbehold. Den som sender forespørselen, underskriver alene. Svaret viser til forespørselen og angir enten begrunnede dager per frist eller hvorfor grunnlaget mangler. |
-| BL-27 | **Flere innsigelser må kunne leses i rekkefølge.** Si hvilke forutsetninger som gjelder de neste delene. Ved flere tallkolonner forklarer hver fotnote hvilke innsigelser som må falle bort. Navngi den siste forutsetningen i «Hvis …»-raden ved hver frist. |
+| BL-27 | **Flere innsigelser må kunne leses i rekkefølge.** Si hvilke forutsetninger som gjelder de neste delene. Ved flere subsidiære tallkolonner forklarer hver fotnote hvilke innsigelser som må falle bort for at kolonnen skal gjelde. I en egen rute navngir «Hvis …»-raden den aktuelle forutsetningen. |
 
-## Erklæringer i versjon 9
+## Tall og begrunnelser
+
+BL-5 gjelder svaret. Når en tabell har flere rader, får den en ekstra svarkolonne
+hvis parten har oppgitt to tall for flere av radene. Gjelder det andre tallet bare
+én rad, settes det i en fotnote til den raden sammen med vilkåret. Alle vilkår
+må kunne leses av tabellen, fotnotene og eventuelle felles forutsetninger i brevet.
+
+- **Flere frister** (4 og 11). Knytt begrunnelsen til fristens ID og vis den under
+  fristens navn. Behold ordlyden, også om parten selv nevner dager i friteksten.
+  Utelat tomme begrunnelser og hele begrunnelsesfeltet når ingen er oppgitt.
+  En felles begrunnelse for en innsigelse står fortsatt ved innsigelsen. Dagene
+  for ulike frister summeres aldri ([KA-U74](../../plans/vedtak.md#ka-u74)).
+- **Én frist** (5). Behold den ene ruten med krav, svar og begrunnelse.
+  Sammendraget i et samlet brev følger BL-11.
+- **Vederlag** (2 og 3). Behold ruter med selvstendig innhold. Eksempelvis
+  viser P2 både standpunktet til regningsarbeid og innsigelsen mot varselet.
+  En ren gjentakelse av en tabellrad utgår også her.
+
+Ved bygging i #3163 erstatter «Fristforlengelse» den tidligere overskriften
+«Svaret i dager». Eksempel 4 og 11 erstatter beskrivelsen av én rute per frist.
+Ved kontroll og frysing i #3160 og gjengivelse i #3165 og #3166 må tabellraden,
+vilkårene og begrunnelsen fortsatt kunne knyttes til samme frist, også når bare
+én av to frister har en begrunnelse eller et alternativt tall.
+
+## Erklæringer i versjon 10
 
 [Kilde og erklæringsform i kjernen (#3168)](https://github.com/khjohns/endringsmeldinger/issues/3168)
 gjelder alle tre spor. Kontroller sak, versjon og spørsmål, herunder hvilken post,
@@ -162,7 +186,7 @@ ordrett i #3158.
   [vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md), «Ordlyden i visningen og
   brevene», og erstatter oppstillingen i brevform C (#2731) for brevtypene i omfanget.
 
-## Typografi og utskrift i versjon 9
+## Typografi og utskrift i versjon 10
 
 Overskrifter og standpunkter står i IBM Plex Sans SemiBold (600), ledetekster og
 tallkolonner i Medium (500) og brødtekst i Regular (400). Skriftfilene følger
@@ -170,11 +194,11 @@ tallkolonner i Medium (500) og brødtekst i Regular (400). Skriftfilene følger
 og [lisensen i prosjektet](../../../src/lib/skrift/IBMPlexSans-OFL.txt).
 En strek skiller underskriften fra innholdet. Navnet på organisasjonen står på hvit bunn.
 
-Prototypen fordeler rutene på A4-sider ved utskrift. Tabellen og fotnoten holdes
-sammen, og underskriften følger siste rute. En enkelt rute som er høyere enn
+Prototypen fordeler rutene på A4-sider ved utskrift. Tabellen og fotnotene holdes
+sammen med eventuelle fristbegrunnelser. Underskriften følger siste rute. En enkelt rute som er høyere enn
 en hel side, er ikke dekket av eksemplene.
 
-## Hode og underskrift i versjon 9
+## Hode og underskrift i versjon 10
 
 Prototypen viser forslaget i #3156. [LV-U88](../../plans/vedtak.md#samlevedtak-brevhodet)
 ligger til grunn for opplysningene i hodet. På blanketten brukes «Brev» og «Svarer på»
@@ -197,11 +221,24 @@ brevet ved sending. Prototypen viser resultatet med oppdiktede data.
   Byggherren begrunner grensen selv.
 - **Sidebrudd i appens PDF.** En innsigelse, følgen og begrunnelsen må holdes sammen.
 
+## Kontroller ved bygging
+
+- **#3160, #3164 og #3168.** Prøv at forhåndsvisning og sendt brev bevarer
+  samme kobling mellom frist, antall dager, vilkår, kilde og begrunnelse. Bytt
+  begrunnelsene mellom to frister i en negativ test. Et slikt avvik skal oppdages
+  selv om tallene er like. Hva som fryses og kontrolleres, avklares i #3160.
+- **#3163 og #3165.** Prøv både én og flere frister. Siste frist er aldri en sumrad.
+  Prøv også at søk i brevtråden finner fristnavn, fotnoter og begrunnelser.
+  Bruk alle tolv eksemplene her når en eldre beskrivelse viser til de første seks.
+- **#3166.** Les den genererte PDF-en tilbake og kontroller radrekkefølgen og
+  vilkårene. Prøv en begrunnelse som går over et sideskift. Fristnavnet må
+  følge teksten. Nettleserutskriften her dekker bare de viste tekstlengdene.
+
 ## Utprøving av [#3159](https://github.com/khjohns/endringsmeldinger/issues/3159)
 
-Versjon 9 har 12 eksempler, 19 hele brev og to par utsnitt i eksempel 6.
+Versjon 10 har 12 eksempler, 19 hele brev og to par utsnitt i eksempel 6.
 Prøvd i Chromium fra 360 til 1540 px, inkludert 390 px, og med og uten
-stillinger på A4. Begge utskriftene har 29 sider. Eksempel 7–12 er på side 18–29.
+stillinger på A4. Begge utskriftene har 28 sider. Eksempel 7–12 er på side 17–28.
 
 - På 390 px ble siste bokstav i «Vederlagsjustering» i sammendraget i eksempel 10
   stående alene. Ordet kan nå deles etter «vederlags».
@@ -211,8 +248,9 @@ stillinger på A4. Begge utskriftene har 29 sider. Eksempel 7–12 er på side 1
 - På A4 skjøv avstanden før svarene i eksempel 12 første bunntekst over på en
   egen side. Avstanden gjelder nå bare på skjerm. Forespørselen og hvert av
   svarene fyller én side hver. Bokstavene A og B tilhører visningen utenfor brevet.
+- I eksempel 4 står hele svaret på én side, også med stillinger.
 - I eksempel 10 følger underskriften fristkravet på side 2. I eksempel 11 holdes
-  fristtabellen, fotnotene og første frist sammen på side 2. Sidetallene
+  fristtabellen, begge fotnotene og begrunnelsene sammen på side 2. Sidetallene
   begynner på nytt for hvert brev.
 - Kortformen i BL-20 gjelder bare entydige henvisninger i teksten. Eksempel 11
   og 12 viser hvorfor tidligere varsler også kan trenge full merking i hodet.
