@@ -215,13 +215,13 @@ describe.skipIf(!DOCKER)('ruteren foran TS-serveren (#376)', () => {
     'nginx setter sikkerhetshodene på %s (#1807)',
     async (sti) => {
       const [csp, ...resten] = await hodene(sti);
+      expect(resten).toEqual(['nosniff', 'no-referrer', 'max-age=31536000']);
       const direktiver = Object.fromEntries(
         csp!.split('; ').map((d) => [d.split(' ')[0], d.split(' ').slice(1)])
       );
       expect(direktiver['script-src']).toEqual(["'self'", ...skriptsummer(SIDEN)]);
       expect(direktiver['frame-ancestors']).toEqual(["'none'"]);
       expect(direktiver['style-src']).not.toContain("'unsafe-inline'");
-      expect(resten).toEqual(['nosniff', 'no-referrer', 'max-age=31536000']);
     }
   );
 
