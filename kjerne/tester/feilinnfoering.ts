@@ -3812,10 +3812,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F451',
     feilklasse: 'brevet nevner ikke brevet med det første grunnlagskravet (VS-U86 designdelen)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      ['const dokumentet = j.dokumentetTil(gjelder);', 'const dokumentet = krav.dokument;'],
-    ],
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [['b.brevetMed(varselet.gjelder)', 'b.brevetMed(krav.id)']],
     mal: ['svaret på versjon 2 påberoper varselet i den første versjonen'],
   },
   {
