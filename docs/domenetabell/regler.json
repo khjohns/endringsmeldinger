@@ -1773,6 +1773,20 @@
       "radetikett": "EO-U61: Som B, men tillegget for gruppen regnes bare når alle postene i gruppen har samlet beløp og samme oppgjørsform. Et avslag er unntatt fra vilkårene"
     },
     {
+      "id": "EO-U62",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u62",
+      "radetikett": "EO-U62: En KOE som bestrider, har bare krav i en vederlagsgruppe, eller i fristen, der den bestrider et utsagn."
+    },
+    {
+      "id": "EO-U63",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u63",
+      "radetikett": "EO-U63: Et bestridt fradrag erstattes av et fradrag."
+    },
+    {
       "id": "GR-U40",
       "type": "vedtak",
       "dato": "2026-11-14",
