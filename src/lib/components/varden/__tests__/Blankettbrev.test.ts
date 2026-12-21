@@ -110,6 +110,37 @@ describe('hodet, underskriften og bunnteksten (BL-9, BL-14–BL-17)', () => {
   });
 });
 
+describe('dokumentkoden (BL-14)', () => {
+  it.each(['K201-KOE-017-04', 'BYGGETRINN2SKOLE2026-KOE-017-03'])(
+    '%s har delingsstedene etter bindestrekene, og teksten er den samme',
+    (kode) => {
+      const b = brevet('3 svar');
+      const ramme = structuredClone(b.ramme!);
+      ramme.brev.verdier = [kode];
+      vis(b, { blankettramme: ramme });
+      const felt = screen.getByText('Brev').nextElementSibling!;
+      expect(felt.textContent).toBe(kode);
+      const foerDelingen = [...felt.querySelectorAll('wbr')].map((w) => {
+        const foran = document.createRange();
+        foran.setStart(felt, 0);
+        foran.setEndBefore(w);
+        return foran.toString();
+      });
+      expect(foerDelingen).toEqual([...kode.matchAll(/-/g)].map((m) => kode.slice(0, m.index + 1)));
+    }
+  );
+
+  it('et beløp og en dato i teksten får ikke noe sted å deles', () => {
+    const b = brevet('3 svar');
+    vis(b);
+    const beloep = [...document.querySelectorAll('.samlet')].filter((x) =>
+      /kr$|oktober$/.test(x.textContent ?? '')
+    );
+    expect(beloep.length).toBeGreaterThan(0);
+    for (const x of beloep) expect(x.querySelector('wbr')).toBeNull();
+  });
+});
+
 describe('tallene, vilkårene og fotnotene (BL-3, BL-5, BL-22)', () => {
   it('fristene står i én tabell uten sumrad, og D2 er en vanlig rad (KA-U74)', () => {
     vis(brevet('11 svar'));

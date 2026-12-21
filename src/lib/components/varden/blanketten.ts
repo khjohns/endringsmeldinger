@@ -127,9 +127,11 @@ const DELBARE =
 /** Teksten med myke bindestreker, til ledetekstene og tabellcellene. */
 export const delbar = (tekst: string): string => tekst.replace(DELBARE, '$&\u00ad');
 
+const KODE = String.raw`\b[A-Z][A-Z\d]*(?:-[A-Z\d]+)*-\d+\b`;
+
 const SAMLET = new RegExp(
   `(${[
-    String.raw`\b[A-Z][A-Z\d]*(?:-[A-Z\d]+)*-\d+\b`,
+    KODE,
     String.raw`\b[Bb]rev \d+\b`,
     String.raw`\bP\d+\b`,
     String.raw`\bNS[ \u00a0]8407\b`,
@@ -144,3 +146,9 @@ const SAMLET = new RegExp(
  * dato, en bestemmelse eller en kode holdes samlet ved linjeskift. Annenhver del, fra den andre, holdes samlet.
  */
 export const holdtSammen = (tekst: string): string[] => tekst.split(SAMLET);
+
+const HELE_KODEN = new RegExp(`^${KODE}$`);
+
+/** Delene av en kode med bindestreken sist, eller `null` når teksten ikke er en kode. */
+export const kodedelene = (tekst: string): string[] | null =>
+  HELE_KODEN.test(tekst) ? tekst.split(/(?<=-)/) : null;
