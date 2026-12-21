@@ -11428,6 +11428,26 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['bestrider et utsagn som ikke er en post eller et avslag'],
   },
+  {
+    id: 'F3175o',
+    feilklasse: 'et krav mot et fradrag med beløp har en kravpost uten fast beløp (EO-U58)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [["    b.utsagn.some((x) => x.fradrag === 'med_beloep') &&\n", '    false &&\n']],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175p',
+    feilklasse:
+      'bestridelsen fryser et fradrag med beløp som et fradrag uten beløp, så kravet mot det ikke prøves (EO-U58, DM-06)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      [
+        "          ? 'uten_beloep'\n          : 'med_beloep'\n",
+        "          ? 'uten_beloep'\n          : 'uten_beloep'\n",
+      ],
+    ],
+    mal: ['F-3175-4'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

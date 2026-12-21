@@ -477,8 +477,8 @@ beskrivelse = """
 Totalentreprenørens bestridelse av utsagn i en endringsordre i en ny KOE (EO-U54, EO-U55),
 i brevet fra løsningen med den første påberopelsen, med forholdet endringsordre.
 `endringsordre` er EO-saken, og `utsagn` er postene og avslagene den bestrider, hvert med
-`id`, `spor` og eventuelt `saerskilt` (`produktivitet`), avgjort av kjernen da brevet ble
-sendt og frosset med det. En ny versjon av påberopelsen har den ikke. I en EO-sak, i et
+`id`, `spor`, eventuelt `saerskilt` (`produktivitet`) og eventuelt `fradrag` (`med_beloep` eller
+`uten_beloep`, EO-U58), avgjort av kjernen da brevet ble sendt og frosset med det. En ny versjon av påberopelsen har den ikke. I en EO-sak, i et
 registrert brev eller uten påberopelsen gjør den saken ikke forstått."""
 felt = ["id", "art", "endringsordre", "utsagn"]
 grunnlag = "EO-U54, EO-U55, EO-U59 regel 6, K-T1 og K-T2 i #3175, B-17. Navnet på arten er godkjent av oppdragsgiver 21.12; `endringsordre` og formen på `utsagn` er arbeidsvalg i #3175"

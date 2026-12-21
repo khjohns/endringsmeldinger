@@ -16,6 +16,7 @@ import { utled } from '../sakstyper/register.ts';
 import {
   avvis,
   ENDRINGSORDRE,
+  etterBeregningsregel,
   type Avvisning,
   type BestridtUtsagn,
   type Henvisning,
@@ -212,7 +213,18 @@ export function bestridelsen(
     const spor = x.art === 'post' ? x.spor : kravet!.k.spor;
     const saerskilt =
       x.art === 'post' ? (x.spor === 'vederlag' ? x.saerskilt : undefined) : kravet!.k.saerskilt;
-    bestridt.push({ id: x.id, spor, ...(saerskilt ? { saerskilt } : {}) });
+    const fradrag =
+      erFradrag(x) && x.art === 'post' && x.spor === 'vederlag'
+        ? x.beloep === undefined
+          ? 'uten_beloep'
+          : 'med_beloep'
+        : undefined;
+    bestridt.push({
+      id: x.id,
+      spor,
+      ...(saerskilt ? { saerskilt } : {}),
+      ...(fradrag ? { fradrag } : {}),
+    });
     omtaler.push(navn(x, kravet));
   }
 
@@ -295,6 +307,15 @@ export function kravetIBestridelsen(
     return avvis(
       'KRAVET_ER_TRUKKET',
       'Totalentreprenøren har trukket kravet om særskilt vederlagsjustering, og bestridelsen av postene om den er opphevet. Kravet kan ikke tas inn igjen i denne KOE-en.'
+    );
+  // EO-U58: kravet mot et fradrag med beløp har et beløp over 0 kr.
+  if (
+    b.utsagn.some((x) => x.fradrag === 'med_beloep') &&
+    innhold.kravposter.some(etterBeregningsregel)
+  )
+    return avvis(
+      'KRAV_MOT_FRADRAGET_UTEN_BELOEP',
+      'KOE-en bestrider et fradrag med beløp, og kravet mot det er det totalentreprenøren krever i tillegg, med et fast beløp. En kravpost etter enhetspriser eller regningsarbeid hører ikke til kravet.'
     );
   return null;
 }

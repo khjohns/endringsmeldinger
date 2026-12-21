@@ -4393,7 +4393,8 @@
         "UTSAGNET_ER_BESTRIDT",
         "UTSAGNET_ER_ERSTATTET",
         "KRAV_UTENFOR_BESTRIDELSEN",
-        "KRAVET_ER_TRUKKET"
+        "KRAVET_ER_TRUKKET",
+        "KRAV_MOT_FRADRAGET_UTEN_BELOEP"
       ]
     },
     {

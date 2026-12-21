@@ -572,6 +572,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | `KRAVPOSTVARSELET` | VS-08, VS-09 | — |
 | `KRAV_FOER_FORESPORSELEN` | — | Kontrollen av kommandoen: et svar på forespørselen etter § 33.6.2 avvises når totalentreprenøren hadde sendt et krav om dager før den, lagt til etterpå (OV-U109). Ingen rad sier avvisningen; den prøves i `kjerne/tester/foresporselen.test.ts`. |
 | `KRAV_FOER_GRUNNLAGSDATOEN` | — | Kontrollen av et krav i fristen eller vederlaget lagt til mot datoen i påberopelsen i `nyttelast.ts` (`kravetsDato`, VS-U122, #2764), i kommandoen, i tilbudet av kategorien (G-1 i BF-49), i rettingen av kravdatoen (D-7 i BF-50) og i korrigeringen av datoen i påberopelsen (`korrigeringEtterVarslene`, svaret 13.12 i #2764). Ingen rad sier avvisningen ennå; den prøves i `kjerne/tester/kravdatoen.test.ts` og `kjerne/tester/rettingen.test.ts`. |
+| `KRAV_MOT_FRADRAGET_UTEN_BELOEP` | EO-30 | — |
 | `KRAV_TRUKKET` | GR-09, GR-10, GR-11, GR-12, KA-39 | — |
 | `KRAV_UTENFOR_BESTRIDELSEN` | EO-30 | — |
 | `KRAV_UTENFOR_FRADRAGET` | EO-31 | — |

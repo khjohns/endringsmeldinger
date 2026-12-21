@@ -60,6 +60,8 @@ export interface BestridtUtsagn {
   id: string;
   spor: Kravspor;
   saerskilt?: 'produktivitet';
+  /** EO-U58: utsagnet er et fradrag, med beløp eller uten beløp etter enhetsprisene. */
+  fradrag?: 'med_beloep' | 'uten_beloep';
 }
 
 /**

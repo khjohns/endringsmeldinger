@@ -1572,7 +1572,13 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Bestrider', 'kommando', 'endringsordre utsagn', ['kommandoer/bestridelse.ts']],
   ['BestridtI', 'relasjon', 'sak utsagn', ['kommandoer/bestridelse.ts']],
   ['BestridtISaken', 'relasjon', 'b omtale utsagn', ['kommandoer/poster.ts']],
-  ['BestridtUtsagn', 'frosset', 'id spor', ['kommandoer/bestridelse.ts']],
+  ['BestridtUtsagn', 'frosset', 'fradrag id spor', ['kommandoer/bestridelse.ts']],
+  [
+    'typer.ts',
+    'predikat',
+    'etterBeregningsregel',
+    ['kommandoer/bestridelse.ts:kravetIBestridelsen'],
+  ],
   ['BestridtUtsagn', 'frosset', 'id', ['kommandoer/endringsordre.ts']],
   ['BestridtUtsagn', 'frosset', 'id spor', ['kommandoer/poster.ts']],
   ['Dokument', 'relasjon', 'merking', ['kommandoer/bestridelse.ts']],
@@ -1592,7 +1598,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/bestridelse.ts'],
   ],
   ['ENDRINGSORDRENS_ORD.erstatter', 'brevtekst', 'avslag post', ['kommandoer/endringsordre.ts']],
-  ['Endringsordrepost', 'utsagn', 'saerskilt spor', ['kommandoer/bestridelse.ts']],
+  ['Endringsordrepost', 'utsagn', 'beloep saerskilt spor', ['kommandoer/bestridelse.ts']],
   ['Endringsordrepost', 'utsagn', 'erstatter', ['kommandoer/poster.ts']],
   [
     'GodtattBestridelse',

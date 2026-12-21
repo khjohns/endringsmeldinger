@@ -419,6 +419,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
             id: ID,
             spor: { enum: ['vederlag', 'frist'] },
             saerskilt: { const: 'produktivitet' },
+            fradrag: { enum: ['med_beloep', 'uten_beloep'] },
           },
           ['id', 'spor']
         ),
