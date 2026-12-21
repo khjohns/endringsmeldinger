@@ -100,7 +100,7 @@ export function lagBlankett(
 /** Totalentreprenørens krav og varsler, og forespørselen, med «Forholdet» først. */
 function kravene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | null {
   const { nytt } = b.t;
-  const krav = [...nytt.krav].sort((x, y) => SPOR.indexOf(x.spor) - SPOR.indexOf(y.spor));
+  const krav = iBrevetsRekkefoelge(nytt.krav);
   const deler: Blankettdel[] = [];
   for (const k of krav) {
     const iSporet = blankettene(k.spor)?.krav?.(k, b);
@@ -153,19 +153,10 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
   }
   const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
   const felles = iBrevet !== undefined || paaKrav.length > 1;
-  const foran: Blankettdel[] = [];
-  if (!iBrevet) {
-    const forholdet = forholdetFraByggherren(paaKrav, neste, b);
-    if (forholdet)
-      foran.push(
-        felles && b.forholdet.length
-          ? {
-              ...forholdet,
-              ruter: [...forholdet.ruter, b.forutsetning(neste, b.forholdet)],
-            }
-          : forholdet
-      );
-  }
+  const forholdet = iBrevet ? null : forholdetFraByggherren(paaKrav, neste, b);
+  const foran = forholdet
+    ? medSist([forholdet], felles && b.forholdet.length ? [b.forutsetning(neste, b.forholdet)] : [])
+    : [];
   return [
     ...foran,
     ...iSporene.flatMap(({ s, deler }) => [
@@ -187,10 +178,7 @@ const medForrigeSvar = (
 ) => [
   {
     ...foerste!,
-    ruter: [
-      felt(ledd(...ORD.forrigeSvar<string | Blankettledd>(b.brevetMed(forrige)))),
-      ...foerste!.ruter,
-    ],
+    ruter: [felt(ledd(...ORD.forrigeSvar(b.brevetMed(forrige)))), ...foerste!.ruter],
   },
   ...resten,
 ];
@@ -308,12 +296,8 @@ function fastholdelsen(fastholdt: readonly Fastholdelse[], b: Blankettbygger): B
             const svaret = b.brevetMed(f.standpunkt, { erklaering: 'fastholder' });
             return ledd(
               ...(f.varsel
-                ? ORD.fastholdt.sentVarsel<string | Blankettledd>(
-                    svaret,
-                    b.brevetMed(f.varsel.id),
-                    f.varsel.hjemmel
-                  )
-                : ORD.fastholdt.avslaget<string | Blankettledd>(svaret, f.avslaget)),
+                ? ORD.fastholdt.sentVarsel(svaret, b.brevetMed(f.varsel.id), f.varsel.hjemmel)
+                : ORD.fastholdt.avslaget(svaret, f.avslaget)),
               ' '
             );
           }),

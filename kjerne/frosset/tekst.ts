@@ -7,7 +7,13 @@
 import { ENDRINGSORDRENS_ORD, kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
 import { ENDRINGSORDREPUNKTENE, FORBEHOLDET, OVERSIKTEN, tekstenIDelen } from '../format/brevet.ts';
-import { innsigelsesnoekkel, SAMMENDRAGET, tekstenILeddene } from '../format/blanketten.ts';
+import {
+  hjemmelenI,
+  innsigelsesnoekkel,
+  medMellomrom,
+  SAMMENDRAGET,
+  tekstenILeddene,
+} from '../format/blanketten.ts';
 import type { Avsnitt, Blankett } from '../typer.ts';
 
 export {
@@ -130,7 +136,7 @@ function stedeneIBlanketten(a: Avsnitt, { ruter }: Blankett): PunktMedBegrunnels
     // Begrunnelsen står etter det siste feltet, så feltet har navnet når punktet har flere.
     const ledetekst = ruter
       .flatMap((r) =>
-        r.art === 'felt' && r.ledetekst ? [[r.ledetekst, r.tillegg].filter(Boolean).join(' ')] : []
+        r.art === 'felt' && r.ledetekst ? [medMellomrom(r.ledetekst, r.tillegg)] : []
       )
       .at(-1);
     const navn = ledetekst ?? a.overskrift;
@@ -148,12 +154,12 @@ function stedeneIBlanketten(a: Avsnitt, { ruter }: Blankett): PunktMedBegrunnels
     const iRaden = rad.ruter ?? [];
     return [
       ...iRaden.flatMap((r, i) => {
-        const hjemmel = r.art === 'felt' && r.tillegg?.match(/^punkt\s(\d+(?:\.\d+)*)/)?.[1];
+        const hjemmel = r.art === 'felt' && hjemmelenI(r.tillegg);
         return hjemmel && iRaden.slice(i).some((x) => x.art === 'tallrad' && x.vilkaar)
           ? [
               {
                 punkt: innsigelsesnoekkel(rad.noekkel, hjemmel),
-                foerstIPunktet: `${navn}: ${[r.ledetekst, r.tillegg].filter(Boolean).join(' ')}`,
+                foerstIPunktet: `${navn}: ${medMellomrom(r.ledetekst, r.tillegg)}`,
               },
             ]
           : [];
@@ -165,15 +171,9 @@ function stedeneIBlanketten(a: Avsnitt, { ruter }: Blankett): PunktMedBegrunnels
 
 /** En post i tabellen kan også ha en egen rute. Ruten har stedene, og står da for posten. */
 function utenGjentatte(stedene: { gjelder: string; sted: PunktMedBegrunnelse }[]) {
-  const sett = new Set<string>();
-  return stedene
-    .reverse()
-    .filter(({ gjelder, sted }) => {
-      const noekkel = `${gjelder} ${sted.punkt}`;
-      return !sett.has(noekkel) && sett.add(noekkel);
-    })
-    .reverse()
-    .map(({ sted }) => sted);
+  const noekkelen = ({ gjelder, sted }: (typeof stedene)[number]) => `${gjelder} ${sted.punkt}`;
+  const siste = new Map(stedene.map((s, i) => [noekkelen(s), i]));
+  return stedene.filter((s, i) => siste.get(noekkelen(s)) === i).map(({ sted }) => sted);
 }
 
 const punkteneMed = (

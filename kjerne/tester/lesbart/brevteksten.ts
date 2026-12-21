@@ -947,7 +947,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'gjelder dokument',
     ['frosset/brevtekst.ts'],
   ],
-  ['Fastholdt', 'brevtekst', 'hva varslene', ['frosset/brevtekst.ts']],
+  ['Fastholdt', 'brevtekst', 'hva', ['frosset/brevtekst.ts']],
   // Teksten sier det brevet sier: § 32.2 for kravet og endringsordren etter GR-U12.
   ['spor/forhold/frysing.ts', 'brevtekst', 'blirEndringsordre', ['spor/forhold/tekst.ts']],
   ['frosset/byggeklosser.ts', 'brevtekst', 'gjelderVarslingsplikten', ['spor/forhold/tekst.ts']],

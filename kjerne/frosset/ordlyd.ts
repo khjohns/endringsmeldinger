@@ -7,6 +7,7 @@
 
 import { PRODUKTIVITET } from '../spor/vederlag/ordlyd.ts';
 import type {
+  Blankettledd,
   Dokumenttype,
   Hjemmel,
   Korrespondansetype,
@@ -17,6 +18,7 @@ import type {
   Varselhjemmel,
   Vederlagsvarselhjemmel,
 } from '../typer.ts';
+import type { Setning } from './blankettdeler.ts';
 
 // ---------- Ordene i alle tekstene ----------
 
@@ -31,6 +33,10 @@ export const opplistet = (a: string[]) =>
 export function liste(deler: string[]): string {
   return deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')} og ${deler.at(-1)}`;
 }
+
+/** Skillet foran ledd `i` av `antall` i en oppramsing, som i `liste`. */
+export const skillet = (i: number, antall: number): string =>
+  i === 0 ? '' : i === antall - 1 ? ' og ' : ', ';
 
 /** Teksten med stor forbokstav. */
 export const stor = (t: string) => `${t[0].toUpperCase()}${t.slice(1)}`;
@@ -741,32 +747,32 @@ export const BLANKETTENS_ORDLYD = {
   forbehold: 'Forbehold',
   akseptfrist: 'Akseptfrist',
 
-  forSent: <L>(om: readonly (string | L)[], foer: L | null, foelgen?: string): (string | L)[] => [
+  forSent: (om: Setning, foer: Blankettledd | null, foelgen?: string): Setning => [
     'Byggherren gjør gjeldende at ',
     ...om,
     ' kom for sent',
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],
-  girOpp: <L>(foer: L, om: readonly (string | L)[]): (string | L)[] => [
+  girOpp: (foer: Blankettledd, om: Setning): Setning => [
     'Byggherren gir opp innsigelsen i ',
     foer,
     ' og gjør ikke gjeldende at ',
     ...om,
     ' kom for sent.',
   ],
-  gjoerIkkeGjeldende: <L>(om: readonly (string | L)[]): (string | L)[] => [
+  gjoerIkkeGjeldende: (om: Setning): Setning => [
     'Byggherren gjør ikke gjeldende at ',
     ...om,
     ' kom for sent.',
   ],
-  erstatter: <L>(brevet: L): (string | L)[] => [
+  erstatter: (brevet: Blankettledd): Setning => [
     'Kravet erstatter totalentreprenørens krav i ',
     brevet,
     '.',
   ],
   /** LV-U73. */
-  forrigeSvar: <L>(brevet: L): (string | L)[] => [
+  forrigeSvar: (brevet: Blankettledd): Setning => [
     'Dette er byggherrens nye svar. Byggherrens forrige svar står i ',
     brevet,
     '.',
@@ -783,7 +789,11 @@ export const BLANKETTENS_ORDLYD = {
 
   /** Eksempel 12: innsigelsene forespørselen fastholder (LV-U76, LV-U77), med kilden. */
   fastholdt: {
-    sentVarsel: <L>(svaret: L, varselbrevet: L, hjemmel: '32.2' | '33.4'): (string | L)[] => [
+    sentVarsel: (
+      svaret: Blankettledd,
+      varselbrevet: Blankettledd,
+      hjemmel: '32.2' | '33.4'
+    ): Setning => [
       'Byggherren fastholder innsigelsen i ',
       svaret,
       ` om at ${hjemmel === '33.4' ? 'varselet om fristforlengelse' : 'varselet'} i `,
@@ -791,7 +801,7 @@ export const BLANKETTENS_ORDLYD = {
       ` kom for sent (punkt ${hjemmel}).`,
     ],
     sendesFor: BREVTEKSTENS_ORDLYD.foresporselen.sendesForTilfellet,
-    avslaget: <L>(svaret: L, hva: 'endringsordren' | 'risikoen' | 'forholdet'): (string | L)[] => [
+    avslaget: (svaret: Blankettledd, hva: 'endringsordren' | 'risikoen' | 'forholdet'): Setning => [
       `Byggherren fastholder ${hva === 'risikoen' ? 'standpunktet' : 'avslaget'} i `,
       svaret,
       {

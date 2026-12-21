@@ -260,7 +260,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'FORHOLDET_I_BLANKETTEN',
     'brevtekst',
-    'avslaar avslaarDerfor avslaarOgsaa avslagetFoererIkkeFrem beskrivelse endringsordre endringsordren erEndringsordre forbeholdet forholdet forutsetninger forutsetterVarselet henvisningen henvisningenEndrerIkke ikkeGrunnlag kravetOm kreverEndringsordre kreverEndringsordreOgVarsler mottattEndringsordre navnet navnetISammendraget nyVersjon nyVersjonEtterEndringsordre omVarselet overskrift paaberoptI risiko risikoen risikoenISammendraget svaret svarteTidligere tidligereDatoer tidligerePaaberopelse tidligereSvar varselet varseletISammendraget varseletsHjemmel',
+    'avslaar avslaarDerfor avslaarOgsaa avslagetFoererIkkeFrem beskrivelse endringsordre endringsordren erEndringsordre forbeholdet forholdet forutsetninger forutsetterVarselet henvisningen henvisningenEndrerIkke ikkeGrunnlag kravetOm kreverEndringsordre kreverEndringsordreOgVarsler mottattEndringsordre navnet navnetISammendraget nyVersjon nyVersjonEtterEndringsordre omVarselet overskrift paaberoptI risiko risikoen risikoenISammendraget svaret svarteTidligere tidligereDatoer tidligerePaaberopelse tidligereSvar varselet varseletISammendraget',
     ['spor/forhold/tekst.ts'],
   ],
   [
@@ -273,7 +273,20 @@ export const BLANKETTENE: Lesbar[] = [
   ['Journalen', 'brevtekst', 'krav svar', ['spor/forhold/tekst.ts']],
   ['OMTALEN', 'brevtekst', 'oppgitt', ['spor/forhold/tekst.ts']],
   ['Saken', 'relasjon', 'paaberopelse', ['spor/forhold/tekst.ts']],
-  ['Saken', 'brevtekst', 'svarPaaPaaberopelsen', ['spor/forhold/tekst.ts']],
+  ['Blankettradrute', 'brevtekst', 'ledetekst tekster', ['frosset/blankettdeler.ts']],
+  ['Blankettutdypning', 'brevtekst', 'tekst', ['frosset/blankettdeler.ts']],
+  ['Fastholdelse', 'brevtekst', 'varsel', ['frosset/brevtekst.ts']],
+  ['Fastholdelse.varsel', 'brevtekst', 'id', ['frosset/brevtekst.ts']],
+  ['format/blanketten.ts', 'brevtekst', 'hjemmelenI medMellomrom', ['frosset/tekst.ts']],
+  // Ordene i oppramsingen og bestemmelsen, som ordlyden og teksten i alle sporene kan bruke.
+  ['frosset/ordlyd.ts', 'brevtekst', 'skillet'],
+  ['format/blanketten.ts', 'brevtekst', 'bestemmelsen'],
+  [
+    'spor/forhold/tekst.ts:standpunktetTilForholdet',
+    'brevtekst',
+    'id tilfellet',
+    ['spor/forhold/tekst.ts'],
+  ],
   ['Tekst', 'brevtekst', 'nytt', ['spor/forhold/tekst.ts']],
   [
     'frosset/brevdeler.ts',

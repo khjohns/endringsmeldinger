@@ -1,6 +1,7 @@
 import type { Underkategori } from '../../format/koder.ts';
-import { kravenesOmtale } from '../../frosset/ordlyd.ts';
-import type { Kravspor, Standpunkt } from '../../typer.ts';
+import type { Setning } from '../../frosset/blankettdeler.ts';
+import { kravenesOmtale, skillet } from '../../frosset/ordlyd.ts';
+import type { Blankettledd, Kravspor, Standpunkt } from '../../typer.ts';
 import type { Forholdsgruppe, Forholdstilfelle } from './tekst.ts';
 
 /**
@@ -116,19 +117,17 @@ export const FORHOLDET_I_BLANKETTEN = {
     `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 ${henvisning}).`,
   nyVersjonEtterEndringsordre: (hjemmel: string) =>
     `Påberopelsen gjelder en endringsordre fra byggherren (NS 8407 punkt ${hjemmel}).`,
-  tidligereDatoer: <L>(datoene: readonly { dato: string; brevet: L }[]): (string | L)[] => [
+  tidligereDatoer: (datoene: readonly { dato: string; brevet: Blankettledd }[]): Setning => [
     '. Totalentreprenøren oppga tidligere ',
-    ...datoene.flatMap(({ dato, brevet }, i): (string | L)[] => [
-      `${i === 0 ? '' : i === datoene.length - 1 ? ' og ' : ', '}${dato} i `,
-      brevet,
-    ]),
+    ...datoene.flatMap(
+      ({ dato, brevet }, i): Setning => [`${skillet(i, datoene.length)}${dato} i `, brevet]
+    ),
     '.',
   ],
 
   varselet: 'Varselet',
-  varseletsHjemmel: 'punkt 32.2',
   /** Varselet i brevet det står i, etter «Byggherren gjør gjeldende at». */
-  omVarselet: <L>(brevet: L): (string | L)[] => ['varselet i ', brevet],
+  omVarselet: (brevet: Blankettledd): Setning => ['varselet i ', brevet],
   svaret: 'Byggherrens svar',
   /** LV-U107: svaret på forholdet når byggherren også gjør gjeldende at varselet kom for sent. */
   forutsetterVarselet:
@@ -144,7 +143,7 @@ export const FORHOLDET_I_BLANKETTEN = {
   /** Følgen av avslaget for kravene brevet også svarer på (eksempel 5). */
   avslaarOgsaa: (kravene: readonly string[], avslaarKravet: boolean) =>
     ` og ${avslaarKravet ? 'derfor også' : 'avslår derfor'} ${kravenesOmtale(kravene)}`,
-  endringsordre: <L>(brevet: L, beskrivelse: string | null): (string | L)[] => [
+  endringsordre: (brevet: Blankettledd, beskrivelse: string | null): Setning => [
     'Svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i ',
     brevet,
     beskrivelse === null ? '.' : `: «${beskrivelse}».`,
@@ -155,13 +154,13 @@ export const FORHOLDET_I_BLANKETTEN = {
   navnet: (navn: string, hjemmel: string) => `${navn} (NS 8407 punkt ${hjemmel})`,
   navnetISammendraget: (navn: string, hjemmel: string) => `${navn} (punkt ${hjemmel})`,
   tidligereSvar: 'Tidligere svar',
-  tidligerePaaberopelse: <L>(brevet: L, navn: string): (string | L)[] => [
+  tidligerePaaberopelse: (brevet: Blankettledd, navn: string): Setning => [
     'I ',
     brevet,
     ` påberopte totalentreprenøren ${navn.toLowerCase()}.`,
   ],
   /** Det byggherren sa om forholdet i et tidligere brev, i preteritum med kilden (BL-19, MM-U50). */
-  svarteTidligere: <L>(brevet: L, handling: Tidligerehandling): (string | L)[] => [
+  svarteTidligere: (brevet: Blankettledd, handling: Tidligerehandling): Setning => [
     'I ',
     brevet,
     ` ${TIDLIGEREHANDLINGENE[handling]}.`,
@@ -176,7 +175,11 @@ export const FORHOLDET_I_BLANKETTEN = {
   forbeholdet: (flere: boolean) =>
     `Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for ${flere ? 'kravene' : 'kravet'}.`,
   /** GR-U34 punkt 6. */
-  henvisningen: <L>(navn: string, kravbrevet: L, dokumentet: string | L): (string | L)[] => [
+  henvisningen: (
+    navn: string,
+    kravbrevet: Blankettledd,
+    dokumentet: string | Blankettledd
+  ): Setning => [
     `For byggherrens standpunkt til totalentreprenørens ${paaberopelsen(navn)} i `,
     kravbrevet,
     ' vises det til ',

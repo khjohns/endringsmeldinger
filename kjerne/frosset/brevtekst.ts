@@ -1027,8 +1027,8 @@ function forholdetsLag(
   return { forskyvning: grunner.length, ledd, vilkaar: new Map(), innledning: null };
 }
 
-/** En innsigelse forespørselen fastholder, og varslene den sier kom for sent (LV-U49). */
-type Fastholdt = Fastholdelse & { hva: string; varslene: string[] };
+/** En innsigelse forespørselen fastholder, med ordene i den ordinære formen. */
+type Fastholdt = Fastholdelse & { hva: string };
 
 /**
  * LV-U76 og LV-U77: innsigelsene byggherren fastholder i forespørselen etter § 33.6.2, i
@@ -1072,7 +1072,6 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
         j.brevet(j.dokumentetTil(preklusjonen.gjelder)),
         j.brevet(preklusjonen.dokument)
       ),
-      varslene: [preklusjonen.gjelder],
       standpunkt: preklusjonen.id,
       varsel: { id: preklusjonen.gjelder, hjemmel: '32.2' },
     });
@@ -1085,7 +1084,6 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
         ORD.foresporselen.avslaget[avslaget(g, j)],
         j.brevet(g.dokument)
       ),
-      varslene: [],
       standpunkt: g.id,
       avslaget: avslaget(g, j),
     });
@@ -1097,7 +1095,6 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
         j.brevet(j.dokumentetTil(etter334.gjelder)),
         j.brevet(etter334.dokument)
       ),
-      varslene: [etter334.gjelder],
       standpunkt: etter334.id,
       varsel: { id: etter334.gjelder, hjemmel: '33.4' },
     });
@@ -1125,7 +1122,7 @@ export function forbeholdetBestrider(
 ): string[] {
   if (!nytt.utsagn.some((u) => u.art === 'foresporsel')) return [];
   const t: Tekst = { j: new Journalen(foer, nytt), saken, nytt, sak: '' };
-  return innsigelseneIForesporselen(t).flatMap((i) => i.varslene);
+  return innsigelseneIForesporselen(t).flatMap((i) => (i.varsel ? [i.varsel.id] : []));
 }
 
 /**

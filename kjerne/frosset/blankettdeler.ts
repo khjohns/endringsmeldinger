@@ -14,7 +14,6 @@ import type {
   Blankettradrute,
   Blankettrute,
   Krav,
-  Standpunkt,
   Svar,
   Utsagn,
 } from '../typer.ts';
@@ -22,13 +21,14 @@ import {
   innsigelsenFoer,
   KanIkkeUttrykkes,
   norskDato,
+  type StandpunktIArt,
   type Tekst,
   utelates,
   type Utdypning,
   type Utdypninger,
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
-import { BLANKETTENS_ORDLYD as ORD, liste, medHardeMellomrom, stor } from './ordlyd.ts';
+import { BLANKETTENS_ORDLYD as ORD, liste, medHardeMellomrom, skillet, stor } from './ordlyd.ts';
 
 /** En setning der ordene står mellom leddene som ikke er ren tekst. */
 export type Setning = readonly (string | Blankettledd)[];
@@ -82,7 +82,10 @@ export interface Blankettdel extends Delnavn {
   ruter: Blankettrute[];
   /** Avsnittet er en innsigelse mot hele kravet: det som må være riktig for delene etter den. */
   innsigelse?: Forutsetning;
-  /** Raden for delen i sammendraget av et samlet brev (BL-11). `svar` står i byggherrens svar. */
+  /**
+   * Raden for delen i sammendraget (BL-11), i første del av hvert krav og svar. `blankett.ts` avgjør
+   * om brevet har sammendraget. `svar` står i byggherrens svar.
+   */
   sammendrag?: { krav: Blankettledd[]; svar?: Blankettledd[] };
 }
 
@@ -101,24 +104,30 @@ export interface Sporsblankett {
   utenForholdet?(k: Krav, b: Blankettbygger): boolean;
 }
 
-type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
+type Rettidighet = StandpunktIArt['rettidighet'];
 type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
 
 type Forutsetningsrute = Extract<Blankettrute, { art: 'forutsetning' }>;
 
 const noekkelen = ({ gjelder, punkt }: Delnavn) => `${gjelder} ${punkt}`;
 
+type Utdypningsrute = Extract<Blankettrute, { art: 'utdypning' }>;
+const erUtdypningen = (verdi: object): verdi is Utdypningsrute =>
+  'art' in verdi && verdi.art === 'utdypning';
+
 /** Løsningens ord med harde mellomrom. Partens egen tekst står som den er skrevet. */
 function medHarde<T>(verdi: T): T {
   if (typeof verdi === 'string') return medHardeMellomrom(verdi) as T;
   if (Array.isArray(verdi)) return verdi.map(medHarde) as T;
   if (verdi === null || typeof verdi !== 'object') return verdi;
-  const partens = 'noekkel' in verdi && 'tekst' in verdi;
+  if (erUtdypningen(verdi))
+    return {
+      ...verdi,
+      ledetekst: medHardeMellomrom(verdi.ledetekst),
+      tekster: verdi.tekster.map((t) => ({ ...medHarde(t), tekst: t.tekst })),
+    };
   return Object.fromEntries(
-    Object.entries(verdi).map(([felt, v]) => [
-      felt,
-      partens && felt === 'tekst' ? v : medHarde(v as unknown),
-    ])
+    Object.entries(verdi).map(([felt, v]) => [felt, medHarde(v as unknown)])
   ) as T;
 }
 
@@ -224,19 +233,13 @@ export class Blankettbygger {
   rettidigheten(p: Rettidighet, om: Setning, foelgen?: string): Blankettledd[] | null {
     if (utelates(p, this.t)) return null;
     const foer = this.innsigelsen(p);
-    if (!p.iTide) return standpunktsledd(...ORD.forSent<string | Blankettledd>(om, foer, foelgen));
-    return standpunktsledd(
-      ...(foer
-        ? ORD.girOpp<string | Blankettledd>(foer, om)
-        : ORD.gjoerIkkeGjeldende<string | Blankettledd>(om))
-    );
+    if (!p.iTide) return standpunktsledd(...ORD.forSent(om, foer, foelgen));
+    return standpunktsledd(...(foer ? ORD.girOpp(foer, om) : ORD.gjoerIkkeGjeldende(om)));
   }
 
   /** «Kravet erstatter totalentreprenørens krav i brev 3 av <dato>.» (BL-24), eller ingenting. */
   erstatter(k: Krav): Blankettledd[] {
-    return k.erstatter
-      ? ledd(...ORD.erstatter<string | Blankettledd>(this.brevetMed(k.erstatter)))
-      : [];
+    return k.erstatter ? ledd(...ORD.erstatter(this.brevetMed(k.erstatter))) : [];
   }
 
   private ta(gjelder: string, noekkel: string): string | undefined {
@@ -296,7 +299,7 @@ export class Blankettbygger {
       deler,
       vilkaarene.flatMap((v, i) =>
         ledd(
-          i === 0 ? '' : i === vilkaarene.length - 1 ? ' og ' : ', ',
+          skillet(i, vilkaarene.length),
           `${v.foer} (${ORD.del} `,
           this.delen(v.del),
           `)${v.etter ?? ''}`
@@ -311,10 +314,7 @@ export class Blankettbygger {
       ledd(
         `${stor(ORD.del)} `,
         ...numrene.flatMap(
-          (del, i): Setning => [
-            i === 0 ? '' : i === numrene.length - 1 ? ' og ' : ', ',
-            { art: 'delhenvisning', del },
-          ]
+          (del, i): Setning => [skillet(i, numrene.length), { art: 'delhenvisning', del }]
         ),
         ORD.gjelderBareDersom,
         ...vilkaaret,

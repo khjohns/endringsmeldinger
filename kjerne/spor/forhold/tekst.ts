@@ -16,6 +16,7 @@ import {
   type Forutsetning,
   type Setning,
 } from '../../frosset/blankettdeler.ts';
+import { bestemmelsen } from '../../format/blanketten.ts';
 import { BREVTEKSTENS_ORDLYD, INNSIGELSEN_MOT, OMTALEN, stor } from '../../frosset/ordlyd.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
@@ -199,11 +200,13 @@ export const avslaget = (g: Svar, j: Journalen): 'endringsordren' | 'risikoen' |
       ? 'risikoen'
       : 'forholdet';
 
-export function navnetPaaForholdet(paaberopelse: Krav): string {
+function detPaaberopte(paaberopelse: Krav): Forholdet {
   const f = forholdet(innholdIForholdet(paaberopelse).underkategori);
   if (!f) throw new KanIkkeUttrykkes('forholdet i påberopelsen har ikke noe navn');
-  return f.navn;
+  return f;
 }
+
+export const navnetPaaForholdet = (paaberopelse: Krav): string => detPaaberopte(paaberopelse).navn;
 
 /** Punktet for standpunktet til forholdet, og for påberopelsen i en blankett. */
 export const FORHOLDSPUNKTET = 'forhold';
@@ -303,7 +306,7 @@ export const LINJEN_I_FORHOLDET = {
 
 /** Påberopelsen i blankettform (eksempel 7, BL-23), og en ny versjon av den (LV-U56). */
 function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
-  const { saken, nytt } = b.t;
+  const { saken } = b.t;
   const { hovedkategori, underkategori, endringsordre, datoer } = innholdIForholdet(k);
   const f = forholdet(underkategori);
   // Force majeure kan ikke uttrykkes i formatet ennå (#367).
@@ -343,7 +346,7 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
                 ledd(
                   norskDato(dato),
                   ...(tidligere.length
-                    ? BLANKETT.tidligereDatoer<string | Blankettledd>(
+                    ? BLANKETT.tidligereDatoer(
                         tidligere.map((o) => ({
                           dato: norskDato(o.dato),
                           brevet: b.brevet(o.dokument),
@@ -357,9 +360,7 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           : []),
         ...b.heleBegrunnelsen(k.id, FORHOLDSPUNKTET, BLANKETT.beskrivelse),
       ],
-      ...(nytt.krav.length > 1
-        ? { sammendrag: { krav: ledd(BLANKETT.navnetISammendraget(f.navn, f.hjemmel)) } }
-        : {}),
+      sammendrag: { krav: ledd(BLANKETT.navnetISammendraget(f.navn, f.hjemmel)) },
     },
   ];
 }
@@ -380,6 +381,19 @@ function bestridelsensDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
   ];
 }
 
+/** Standpunktet til forholdet i `s`, som er svaret på `krav`, med tilfellet ordene velges etter. */
+function standpunktetTilForholdet(
+  s: Svar,
+  krav: Krav
+): { id: string; tilfellet: Forholdstilfelle } {
+  const forhold = standpunktet(s, 'forhold');
+  if (!forhold) throw new KanIkkeUttrykkes('svaret på forholdet har ikke noe standpunkt');
+  return {
+    id: forhold.id,
+    tilfellet: forholdstilfellet(forhold.resultat, forholdsordene(s.beslutningsgrunnlag, krav)),
+  };
+}
+
 /**
  * Svaret på forholdet i blankettform (eksempel 5 og 7). Standpunktet til varselet etter punkt 32.2
  * står først, og avslaget sier følgen for kravene brevet også svarer på.
@@ -389,22 +403,13 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const krav = j.krav(s.gjelder);
   const kravsporene = KRAVSPOR.filter((spor) => nytt.svar.some((x) => x.spor === spor));
   const varselet = standpunktet(s, 'rettidighet');
-  const forhold = standpunktet(s, 'forhold');
-  if (!forhold) throw new KanIkkeUttrykkes('svaret på forholdet har ikke noe standpunkt');
+  const { id, tilfellet } = standpunktetTilForholdet(s, krav);
   const omVarselet =
-    varselet &&
-    b.rettidigheten(
-      varselet,
-      BLANKETT.omVarselet<string | Blankettledd>(b.brevetMed(varselet.gjelder))
-    );
-  const tilfellet = forholdstilfellet(
-    forhold.resultat,
-    forholdsordene(s.beslutningsgrunnlag, krav)
-  );
+    varselet && b.rettidigheten(varselet, BLANKETT.omVarselet(b.brevetMed(varselet.gjelder)));
   const forutsetterVarselet =
     varselet !== undefined &&
     !varselet.iTide &&
-    (laget(virkningen(s.beslutningsgrunnlag.virkninger, forhold.id)) ?? 1) > 1;
+    (laget(virkningen(s.beslutningsgrunnlag.virkninger, id)) ?? 1) > 1;
   const deler: Omit<Blankettdel, 'overskrift'>[] = [
     ...(varselet && omVarselet
       ? [
@@ -412,7 +417,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
             gjelder: s.id,
             punkt: varselet.hjemmel,
             ruter: [
-              felt(omVarselet, BLANKETT.varselet, BLANKETT.varseletsHjemmel),
+              felt(omVarselet, BLANKETT.varselet, bestemmelsen(varselet.hjemmel)),
               ...b.begrunnelse(s.id, varselet.hjemmel),
             ],
           },
@@ -436,9 +441,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
       ? {
           ...d,
           overskrift: BLANKETT.overskrift,
-          ...(kravsporene.length
-            ? { sammendrag: sammendraget(krav, tilfellet, forutsetterVarselet, b) }
-            : {}),
+          sammendrag: sammendraget(krav, tilfellet, forutsetterVarselet, b),
         }
       : d
   );
@@ -458,10 +461,7 @@ function standpunktssetningen(
   kravsporene: readonly Kravspor[]
 ): Setning {
   if (tilfellet === 'endringsordre')
-    return BLANKETT.endringsordre<string | Blankettledd>(
-      b.brevetMed(krav.id),
-      beskrivelsenAvPaalegget(krav, b.t.j)
-    );
+    return BLANKETT.endringsordre(b.brevetMed(krav.id), beskrivelsenAvPaalegget(krav, b.t.j));
   const risikoen = tilfellet === 'har_risikoen' || tilfellet === 'har_ikke_risikoen';
   const setningen = risikoen
     ? `${BLANKETT.risikoen(tilfellet === 'har_risikoen', risikohjemmel(krav))}.`
@@ -482,8 +482,7 @@ function sammendraget(
   forutsetterVarselet: boolean,
   b: Blankettbygger
 ) {
-  const f = forholdet(innholdIForholdet(krav).underkategori);
-  if (!f) throw new KanIkkeUttrykkes('forholdet i påberopelsen har ikke noe navn');
+  const f = detPaaberopte(krav);
   const standpunktet =
     tilfellet === 'endringsordre'
       ? [BLANKETT.erEndringsordre]
@@ -498,21 +497,17 @@ function sammendraget(
 
 /** Handlingene i byggherrens svar `g` på forholdet, i rekkefølgen i svaret. */
 function handlingeneI(g: Svar, j: Journalen): Tidligerehandling[] {
-  const forhold = standpunktet(g, 'forhold');
-  if (!forhold) throw new KanIkkeUttrykkes('svaret på forholdet har ikke noe standpunkt');
   return [
     ...(grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('prekludert')
       ? (['prekludert'] as const)
       : []),
-    forholdstilfellet(forhold.resultat, forholdsordene(g.beslutningsgrunnlag, j.krav(g.gjelder))),
+    standpunktetTilForholdet(g, j.krav(g.gjelder)).tilfellet,
   ];
 }
 
 /** Setningene om det byggherren svarte i et tidligere brev, med svaret som kilde (BL-19, BL-20). */
 const tidligereSvaret = (g: Svar, b: Blankettbygger): Setning[] =>
-  handlingeneI(g, b.t.j).map((h) =>
-    BLANKETT.svarteTidligere<string | Blankettledd>(b.brevetMed(g.id), h)
-  );
+  handlingeneI(g, b.t.j).map((h) => BLANKETT.svarteTidligere(b.brevetMed(g.id), h));
 
 /** Setningene etter hverandre, med mellomrom mellom. */
 const etterHverandre = (setningene: readonly Setning[]): Blankettledd[] =>
@@ -527,26 +522,16 @@ export function forholdetFraTotalentreprenoeren(
   form: 'krav' | 'nyVersjon' | 'varsel',
   b: Blankettbygger
 ): Blankettdel | null {
-  const { j, saken } = b.t;
+  const { saken } = b.t;
   const paaberopelse = saken.paaberopelse;
   if (!paaberopelse) return null;
-  const f = forholdet(innholdIForholdet(paaberopelse).underkategori);
-  if (!f) throw new KanIkkeUttrykkes('forholdet i påberopelsen har ikke noe navn');
-  const svaret = saken.svarPaaPaaberopelsen ? j.svar(saken.svarPaaPaaberopelsen) : null;
+  const f = detPaaberopte(paaberopelse);
+  const svaret = svaretPaaForholdet(b.t);
   const del = { gjelder, punkt: FORHOLDET, overskrift: BLANKETT.overskrift };
   if (form === 'varsel')
     return {
       ...del,
-      ruter: [
-        felt(
-          ledd(
-            ...BLANKETT.tidligerePaaberopelse<string | Blankettledd>(
-              b.brevetMed(paaberopelse.id),
-              f.navn
-            )
-          )
-        ),
-      ],
+      ruter: [felt(ledd(...BLANKETT.tidligerePaaberopelse(b.brevetMed(paaberopelse.id), f.navn)))],
     };
   const tidligere = svaret && etterHverandre(tidligereSvaret(svaret, b));
   if (form === 'nyVersjon' && tidligere) return { ...del, ruter: [felt(tidligere)] };
@@ -592,7 +577,7 @@ export function forholdetFraByggherren(
       ruter: [
         felt(
           ledd(
-            ...BLANKETT.henvisningen<string | Blankettledd>(
+            ...BLANKETT.henvisningen(
               navnetPaaForholdet(paaberopelse),
               b.brevetMed(paaberopelse.id),
               'korrespondanse' in henvisning
