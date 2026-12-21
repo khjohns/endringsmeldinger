@@ -1,7 +1,7 @@
 # Brevblanketten – reglene for formen
 
 Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 8. Åpne den lokalt fra
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 9. Åpne den lokalt fra
 grenen slik at nettleseren finner skriftfilene i `src/lib/skrift`.
 «Vis sporbarhet» viser reglene på elementene. «Vis stillinger» legger til
 eksempelstillinger under navnene. Utgangspunktet er bare navn.
@@ -15,8 +15,8 @@ Eksemplene er uavhengige. Samme brevnummer kan vise til ulike brev i ulike eksem
 Oppdater begge filer i samme PR når ordlyd, oppstilling eller regler endres. Prøv
 hver endring på smal skjerm og i utskrift med og uten stillinger.
 
-Versjon 8 i [#3167](https://github.com/khjohns/endringsmeldinger/pull/3167) utvider
-BL-1–BL-13 med BL-14–BL-21. Byggeissuene #3160–#3166 viser delvis til eldre
+Versjon 9 i [#3167](https://github.com/khjohns/endringsmeldinger/pull/3167) utvider
+BL-1–BL-13 med BL-14–BL-22. Byggeissuene #3160–#3166 viser delvis til eldre
 versjoner og overskrifter. Bruk gjeldende regler og eksempler her. Formelle vedtak
 føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i appen.
 
@@ -50,14 +50,15 @@ føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i app
 | BL-13 | **Blanketten sier bare følgen når kontrakten fastsetter den.** Varselet etter punkt 34.4 står uten følgesetning, «Hvis …»-rad og beløp, og byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende ([LV-U109](../../plans/vedtak.md#lv-u109)). Oppgavene etter punkt 30.3.1 har følgen i tredje ledd, beløpet etter begrensningen og en «Hvis …»-rad ([OV-U141](../../plans/vedtak.md#ov-u141)). |
 | BL-14 | **Prosjektnavn og kontrakt står over tittelen.** «Sak» viser kode og emne. «Brev» viser brevets dokumentkode. Dato, «Fra» og «Til» står i samme rute. «Svarer på» viser hvilke brev svaret gjelder, med dokumentkode og dato. |
 | BL-15 | **Underskriften viser hvem som står bak brevet.** Byggherrens svar viser «Utarbeidet av» og «Godkjent av» under organisasjonsnavnet. Godkjenneren står som avsender. «Dokumentet er elektronisk godkjent» vises bare ved slik godkjenning. Totalentreprenøren kan ha én eller flere underskrivere. Stilling vises bare når den er oppgitt. |
-| BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
+| BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Kopimottakere står med navn og organisasjon. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
 | BL-17 | **Delene nummereres fortløpende i hvert brev.** Hvert nummer får fast plass foran overskriften. Interne henvisninger bruker «del» og henter nummeret fra overskriften, også i «Sammendrag». «Punkt» viser til kontrakten. Sammendrag, underskrift, vedlegg og kopi har ingen delnumre. |
 | BL-18 | **Overskriften navngir emnet.** Begge parter bruker «Forholdet», «Vederlagsjustering» og «Fristforlengelse». Bruk «Varsler» ved flere varsler, «Varsel om fristforlengelse» ved et slikt enkeltvarsel og «Vilkår for fristforlengelse» om vilkårene. «Innsigelser mot hele kravet» skilles fra «De enkelte kravpostene». Forutsetningene for svaret står fortsatt før tallene. |
 | BL-19 | **Det fremgår hvem som gjør hva og når.** Nye erklæringer står i presens, også når svaret er subsidiært. Tidligere handlinger står i preteritum med henvisning. «Fastholder» og «endrer» krever dekning både i et tidligere brev og i det parten uttrykkelig sier nå. Tabellene kan bruke korte svar når parten er tydelig. |
-| BL-20 | **Kilden må gjelde samme spørsmål.** Skill mellom brevet det svares på og kilden til et tidligere standpunkt. Bruk «brev 2» og dato i teksten når nummeret er entydig i saken. Behold full dokumentkode og dato i «Svarer på». Bruk full referanse ved tvil og den registrerte referansen for brev uten nummer. Mangler kilden, skal blanketten ikke påstå at parten har tatt standpunkt tidligere. |
+| BL-20 | **Kilden må gjelde samme spørsmål.** Skill mellom brevet det svares på og kilden til et tidligere standpunkt. Bruk «brev 2» og dato i teksten når nummeret er entydig i saken. Behold full dokumentkode og dato i «Svarer på». Bruk full referanse ved tvil og den registrerte referansen for brev uten nummer. For eksterne brev brukes avsenderens merking, ellers part, brevtype og dato. Mangler kilden, skal blanketten ikke påstå at parten har tatt standpunkt tidligere. |
 | BL-21 | **Godkjenning av fast sum gjelder beløpet og forbeholdene i svaret.** Brevet betegner ikke tilbudet som akseptert, heller ikke ved fullt beløp (KA-U87 punkt 8). Når byggherren ikke aksepterer tilbudet, angis oppgjørsformen byggherren mener gjelder. Det oppgis ikke noe godkjent beløp for posten (OV-U115 punkt 24). |
+| BL-22 | **Én verdi per svarrad.** Den grå kravlinjen viser «Krevd» og beløpet eller antall dager. Svarraden viser «Godkjent beløp» eller «Godkjent fristforlengelse», eventuell forutsetning og verdien én gang til høyre. Begrunnelsen står for seg. En uttrykkelig null beholdes. Oversikten sammenligner fortsatt verdiene etter BL-5. |
 
-## Erklæringer i versjon 8
+## Erklæringer i versjon 9
 
 [Kilde og erklæringsform i kjernen (#3168)](https://github.com/khjohns/endringsmeldinger/issues/3168)
 gjelder alle tre spor. Kontroller sak, versjon og spørsmål, herunder hvilken post,
@@ -68,13 +69,13 @@ ikke at parten uttrykkelig endrer et tidligere standpunkt.
 | Situasjon | Eksempel på ordlyd |
 | --- | --- |
 | Nytt standpunkt | Byggherren aksepterer ikke tilbudet. |
-| Tidligere handling | I brev 2 av 27. oktober 2026 bekreftet byggherren at pålegget innebar en endring. |
+| Tidligere handling | I brev 2 av 27. oktober 2026 utstedte byggherren endringsordre for flyttingen av slukene. |
 | Uttrykkelig opprettholdelse | Byggherren fastholder innsigelsen i brev 3 av 8. oktober 2026. |
 | Uttrykkelig endring | Byggherren endrer standpunktet i brev 3 av 8. oktober 2026 og godtar nå regningsarbeid for P3. |
 
 De to siste formuleringene illustrerer regelen. De beskriver ikke hendelser i de seks eksemplene.
 
-- I eksempel 1 bekreftet byggherren endringen i brev 2. I brev 4 godkjenner
+- I eksempel 1 utstedte byggherren endringsordre i brev 2. I brev 4 godkjenner
   byggherren oppgjør som fast sum med hele det krevde beløpet.
 - I eksempel 2 kommer tilbudet for P3 fra totalentreprenøren i brev 2. Byggherren
   tar stilling til oppgjørsformen i brev 3. Det er ingen tidligere avvisning å vise til.
@@ -128,7 +129,7 @@ ordrett i #3158.
   [vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md), «Ordlyden i visningen og
   brevene», og erstatter oppstillingen i brevform C (#2731) for brevtypene i omfanget.
 
-## Typografi og utskrift i versjon 8
+## Typografi og utskrift i versjon 9
 
 Overskrifter og standpunkter står i IBM Plex Sans SemiBold (600), ledetekster og
 tallkolonner i Medium (500) og brødtekst i Regular (400). Skriftfilene følger
@@ -140,14 +141,16 @@ Prototypen fordeler rutene på A4-sider ved utskrift. Tabellen og fotnoten holde
 sammen, og underskriften følger siste rute. En enkelt rute som er høyere enn
 en hel side, er ikke dekket av eksemplene.
 
-## Hode og underskrift i versjon 8
+## Hode og underskrift i versjon 9
 
 Prototypen viser forslaget i #3156. [LV-U88](../../plans/vedtak.md#samlevedtak-brevhodet)
 ligger til grunn for opplysningene i hodet. På blanketten brukes «Brev» og «Svarer på»
 i stedet for «Vår ref.» og «Deres ref.». Arkivsaken står i bunnteksten.
 Felles skrift og fravær av logo gjelder blankettene. Ordinære brev beholder sin profil.
-Avvikene fra [LV-U26](../../plans/vedtak.md#lv-u26), LV-U88 og
-[LV-U102](../../plans/vedtak.md#lv-u102) må følges opp i vedtaksregisteret før bygging.
+Se LV-U110 i [#3169](https://github.com/khjohns/endringsmeldinger/pull/3169).
+BL-20 avgrenser kortformen som et designunntak fra [LV-U53](../../plans/vedtak.md#lv-u53)
+inne i blankettens tekst. Full merking gjelder ellers. Endringene gjelder nye brev.
+Behold teksten og opplysningene som ble låst ved sending for eldre brev.
 
 Byggherrens to navn følger [GFK-U34](../../plans/vedtak.md#samlevedtak-godkjenningskjeden-2).
 Brukeren kan selv oppgi stillingen. Manglende stilling hindrer ikke sending
@@ -156,10 +159,6 @@ brevet ved sending. Prototypen viser resultatet med oppdiktede data.
 
 ## Uavklart
 
-- **Gjentatte tall på samme rad.** Versjon 8 beholder både teksten og den
-  høyrestilte verdien. Det gjelder både kroner og dager. En eventuell forenkling
-  må bevare skillet mellom krevd og godkjent, mellom hovedsvar og «Hvis …» og
-  mellom null og manglende beløp. BL-5 om kolonner i oversikten gjelder fortsatt.
 - **Kravet om påløpt beløp.** Raden i `#regningsarbeid` B gjelder først når #1434 er avgjort.
 - **Punkt 34.1.3 tredje ledd.** Blanketten sier ikke hvilke utgifter som er «påløpt».
   Byggherren begrunner grensen selv.
