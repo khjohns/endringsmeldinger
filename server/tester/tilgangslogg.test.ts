@@ -511,8 +511,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
     ]);
     const catenda = randomUUID();
     const bibliotek = randomUUID();
+    const mappe = randomUUID();
     const registrer = `EXEC koe_drift.registrer_prosjekt @p, N'Test', NULL, N'org',
-      @catenda, @bibliotek, NULL, NULL, @team;`;
+      @catenda, @bibliotek, @mappe, NULL, @team;`;
     const kommando = (tekst: string) =>
       drift.pool
         .request()
@@ -521,6 +522,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
         .input('team', team)
         .input('catenda', sql.UniqueIdentifier, catenda)
         .input('bibliotek', sql.UniqueIdentifier, bibliotek)
+        .input('mappe', sql.UniqueIdentifier, mappe)
         .query(tekst);
     const driftsnavn = (await drift.pool.request().query('SELECT ORIGINAL_LOGIN() AS navn'))
       .recordset[0].navn;

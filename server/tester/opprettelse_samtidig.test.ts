@@ -86,7 +86,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak og registreringen av prosjekte
       .input('organisasjon', 'org-test')
       .input('catenda_prosjekt', randomUUID())
       .input('bibliotek', randomUUID())
-      .input('mappe', null)
+      .input('mappe', randomUUID())
       .input('board', randomUUID())
       .input('team', team(randomUUID(), randomUUID()))
       .execute('koe_drift.registrer_prosjekt');

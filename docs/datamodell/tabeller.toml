@@ -165,7 +165,7 @@ men endrer ikke virksomheten; skriptet sier fra når `--organisasjon` er en anne
 fra_catenda = "Nei. Navnet oppgis av driften med `--navn` til `server/registrering.ts`."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261020122000_registrering_bibliotek.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
+skrivere = ["database/migrasjoner/20261221110000_registrering_mappe.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
 funn = []
 belegg = "L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`."
 
@@ -227,7 +227,7 @@ team (svaret 18.10 i #764). Byttes Catenda-prosjektet, må teamene oppgis på ny
 fra_catenda = "Delvis. Team-ID-en kommer fra Catenda; kontraktssiden settes av driften."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_kontraktsteam`, kalt fra `server/registrering.ts`)", "database/migrasjoner/20261020122000_registrering_bibliotek.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
+skrivere = ["database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_kontraktsteam`, kalt fra `server/registrering.ts`)", "database/migrasjoner/20261221110000_registrering_mappe.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
 funn = []
 belegg = "L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`."
 
@@ -257,13 +257,14 @@ Driften registrerer koblingen med skriptet `server/registrering.ts`, som kaller
 `koe_drift.registrer_prosjekt` (F-1, #820). En ny registrering skriver over
 Catenda-prosjektet og biblioteket og gjør koblingen aktiv. Mappen og boardet
 skrives over når de er oppgitt. Ellers står de hvis Catenda-prosjektet er det
-samme, og fjernes hvis det er byttet. Mappen fjernes også når biblioteket er
-byttet. Har prosjektet saker, avvises bytte av
+samme. Boardet fjernes hvis det er byttet. Et nytt prosjekt, et nytt bibliotek
+eller et nytt Catenda-prosjekt uten oppgitt mappe avvises med 52086 (LV-U106,
+#3174). Har prosjektet saker, avvises bytte av
 Catenda-prosjekt, og uten saker krever et bytte nye kontraktsteam (#836)."""
 fra_catenda = "Delvis. ID-ene til Catenda-prosjektet og boardet."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261020122000_registrering_bibliotek.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
+skrivere = ["database/migrasjoner/20261221110000_registrering_mappe.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
 funn = []
 belegg = "L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/jobber.test.ts` og `server/tester/registrering.test.ts`."
 
