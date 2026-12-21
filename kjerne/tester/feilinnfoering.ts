@@ -2216,7 +2216,8 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F310',
-    feilklasse: 'visningen sier ikke at saken har brev sendt utenfor appen (OV-U10, #493)',
+    feilklasse:
+      'visningen sier ikke at saken har dokumentasjon som ikke er sendt herfra (OV-U10, OV-U86, #493)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
