@@ -21,8 +21,8 @@ import {
 } from './endringsordre.ts';
 import type { Utledning } from './typer.ts';
 
-type Post = Extract<UtsagnIEndringsordren, { art: 'post' }>;
-type Vederlagspost = Extract<Post, { spor: 'vederlag' }>;
+type PostIEndringsordren = Extract<UtsagnIEndringsordren, { art: 'post' }>;
+type Vederlagspost = Extract<PostIEndringsordren, { spor: 'vederlag' }>;
 
 /** En sak i prosjektet, lest og utledet. */
 export interface SakITellingen {
@@ -74,10 +74,10 @@ export interface Tellingen {
   fristen: { krav: number; endringsordrer: number };
 }
 
-const harBeloep = (p: Post): p is Vederlagspost & { beloep: number } =>
+const harBeloep = (p: PostIEndringsordren): p is Vederlagspost & { beloep: number } =>
   p.spor === 'vederlag' && p.beloep !== undefined;
 
-const erFradrag = (p: Post): boolean =>
+const erFradrag = (p: PostIEndringsordren): boolean =>
   p.spor === 'vederlag' && (p.fradrag === true || (p.beloep !== undefined && p.beloep < 0));
 
 const oere = (p: { beloep?: number }): Oere => beloep(p.beloep)!;
@@ -160,7 +160,9 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
 
   const endringsordrene: EndringsordrenITellingen[] = brevene.map(({ sak, utsagn }) => {
     const blad = [...utsagn.keys()].filter(erBlad);
-    const bladposter = blad.map((id) => utsagn.get(id)!).filter((x): x is Post => x.art === 'post');
+    const bladposter = blad
+      .map((id) => utsagn.get(id)!)
+      .filter((x): x is PostIEndringsordren => x.art === 'post');
     const vederlag = bladposter.filter((p) => p.spor === 'vederlag');
     // EO-U59 regel 2 (BM-2 A, MM-U76): en post om vederlag uten samlet beløp gjør at endringsordren
     // står for seg. Regel 7 (BM-5 B): et fradrag med beløp som er erstattet av et fradrag uten beløp

@@ -1183,4 +1183,14 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
   ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/brevtekst.ts:endringsordretekst']],
+  // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
+  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'bestridelse', ['frosset/brevtekst.ts']],
+  ['ENDRINGSORDRENS_ORD', 'brevtekst', 'erstatter', ['frosset/brevtekst.ts']],
+  ['ENDRINGSORDRENS_ORD.erstatter', 'brevtekst', 'linje tillegg', ['frosset/brevtekst.ts']],
+  ['Endringsordrepost', 'utsagn', 'id', ['frosset/brevtekst.ts']],
+  ['Erstattet', 'brevtekst', 'saker tillegg utsagn', ['frosset/brevtekst.ts']],
+  ['OmtaltBestridelse', 'brevtekst', 'brevet endringsordre utsagn', ['frosset/brevtekst.ts']],
+  ['Saken', 'brevtekst', 'bestridelsen', ['frosset/brevtekst.ts']],
+  ['Utsagn', 'utsagn', 'utsagn', ['frosset/brevtekst.ts']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'kronerAvOere', ['frosset/brevtekst.ts']],
 ];

@@ -46,9 +46,9 @@ id = "G1"
 navn = "Påberopelse av forholdet, med ny sak og ny versjon"
 part = "TE"
 spor = ["forhold"]
-kilde = ["punkt 32.1", "punkt 32.2", "GR-U40", "OV-U97"]
+kilde = ["punkt 32.1", "punkt 32.2", "GR-U40", "OV-U97", "EO-U49", "EO-U54", "EO-U55"]
 finnes = "Ja. Varslingsfristen etter 32.2 og byggherrens svar etter 32.3 leser den."
-form = "Strukturert, egen. Ny versjon er en form av påberopelsen."
+form = "Strukturert, egen. Ny versjon er en form av påberopelsen. En ny KOE med forholdet endringsordre kan bestride utsagn i en endringsordre i brevet med den første påberopelsen (EO-U49 punkt 35, EO-U54, EO-U55)."
 naar = "Nå."
 tilstander = "Åpner «venter på svar»."
 status = "grunnsett"
@@ -337,8 +337,9 @@ kommandoer = []
 skjema = []
 mangler = """
 Kjernen og serveren har utstedelsen (`utstede_endringsordre` i
-`kjerne/kommandoer/endringsordre.ts`, `POST /api/kjerne/endringsordrer`), uten postene,
-fullmakten og registreringen (del 2 og 3 av #2999, #818). Kommandoen står utenfor `Kommando`,
+`kjerne/kommandoer/endringsordre.ts`, `POST /api/kjerne/endringsordrer`), uten fullmakten og
+registreringen (del 2 og 3 av #2999, #818). Kjernen har bestridelsen i en ny KOE og utsagnene
+som erstatter den (#3175), men ikke serveren og skjemaet. Kommandoen står utenfor `Kommando`,
 som opprettelsen, og kjernen tilbyr den ikke som en handling i en sak, så den står ikke i
 `noekler`, `kommandoer` eller `[[avvik]]`. Skjemaet og visningen er #3000. Statusen blir naa
 når EO-saken er bygget (OV-U140)."""

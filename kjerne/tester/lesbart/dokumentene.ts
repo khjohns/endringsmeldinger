@@ -317,4 +317,9 @@ export const DOKUMENTENE: Lesbar[] = [
     'tattMed ikkeTattMed',
     ['spor/frist/utledning.ts:forlengelseneISakene'],
   ],
+  // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
+  ['BestridtUtsagn', 'frosset', 'id', ['format/leser.ts']],
+  ['Journalrad.data', 'rad', 'utsagn', ['format/leser.ts']],
+  ['Utsagn', 'utsagn', 'utsagn', ['format/leser.ts']],
+  ['spor/forhold/format.ts', 'utsagn', 'innholdIForholdet', ['format/leser.ts']],
 ];

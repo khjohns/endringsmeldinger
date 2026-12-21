@@ -99,9 +99,14 @@ levering. Arten (`art`) leses fra saken raden står i, mot `fra_sak`;
 bygger raden med `henvisningsrad` i `kjerne/kommandoer/henvisning.ts`, og
 `koe_api.skriv_hendelse` skriver den og relasjonen i `koe.sakrelasjon`. I KOE-saken
 gjør `inngaar_i_endringsordre` saken lukket (EO-U49 punkt 9 og 12), og en andre slik
-rad gjør den ikke forstått (EO-U49 punkt 7)."""
-felt = ["art", "fra_sak", "fra_hendelse"]
-grunnlag = "Punkt 2 og 3 i anbefalingen 12.12 og arbeidsvalget 15.12 i #1423, B-01 (a), EO-U49 punkt 6 og 7. Navnene er godkjent av oppdragsgiver 16.12 i #2998"
+rad gjør den ikke forstått (EO-U49 punkt 7). I EO-saken er
+`bestridt_i_krav_om_endringsordre` at KOE-en i `fra_sak` bestrider utsagnene i `utsagn`,
+postene og avslagene i endringsordren (EO-U54). Raden skrives av totalentreprenøren i samme
+transaksjon som brevet med påberopelsen (`henvisningForBestridelsen` i
+`kjerne/kommandoer/bestridelse.ts`), og et utsagn som ikke står i endringsordren, gjør
+EO-saken ikke forstått. `utsagn` står bare med den arten."""
+felt = ["art", "fra_sak", "fra_hendelse", "utsagn"]
+grunnlag = "Punkt 2 og 3 i anbefalingen 12.12 og arbeidsvalget 15.12 i #1423, B-01 (a), EO-U49 punkt 6 og 7. Navnene er godkjent av oppdragsgiver 16.12 i #2998. `bestridt_i_krav_om_endringsordre` og `utsagn` er EO-U54 og K-T2 i #3175, godkjent av oppdragsgiver 21.12"
 
 # ---------------------------------------------------------------------------
 # Elementene i dokumentet. Hvert har en `id` (UUID) satt av serveren.
@@ -446,10 +451,12 @@ fradrag, GFK-U37), `fradrag` uten beløp (GFK-U38) og `overslag` (punkt 24). Fri
 `frister`: dagene per frist i kontrakten, med `frist_id`, `nummer` og `navn` som i
 fristkravet, og 0 dager er lov. `gjengir` er hendelsen som holder enigheten posten gjengir,
 avgjort av kjernen ved utstedelsen og frosset med brevet; uten den er posten byggherrens
-tilbud. Dagene i postene telles fra endringsordren i forlengelsene (EO-U50). I en KOE-sak
+tilbud. Dagene i postene telles fra endringsordren i forlengelsene (EO-U50). `erstatter` er
+de bestridte utsagnene i en tidligere endringsordre posten erstatter (EO-U49 punkt 39 og 40,
+EO-U59 regel 1), og hvert av dem er bestridt i en KOE endringsordren omfatter. I en KOE-sak
 gjør den saken ikke forstått."""
-felt = ["id", "art", "spor", "gjelder", "saerskilt", "omtale", "oppgjoersform", "justert", "beloep", "fradrag", "overslag", "frister", "gjengir"]
-grunnlag = "EO-U49 punkt 21–25 og beslutningsdelen, EO-U50, EO-U52, arbeidsvalgene 18.12 i #2999, B-17"
+felt = ["id", "art", "spor", "gjelder", "saerskilt", "omtale", "oppgjoersform", "justert", "beloep", "fradrag", "overslag", "frister", "gjengir", "erstatter"]
+grunnlag = "EO-U49 punkt 21–25 og beslutningsdelen, EO-U50, EO-U52, arbeidsvalgene 18.12 i #2999, B-17. `erstatter` er EO-U59 og K-T2 i #3175"
 
 [[utsagn]]
 art = "avslag"
@@ -459,9 +466,22 @@ Byggherrens avslag på et krav eller en kravpost uten post i en sak endringsordr
 etter utsagnet `endringsordre` i samme brev (EO-U49 punkt 69 og 70). `gjelder` er
 fristkravet eller kravposten; med `saerskilt` (`produktivitet`) er det vederlagskravet, og
 avslaget gjelder produktivitetsposten. Avslaget er byggherrens standpunkt, ikke et tilbud.
-I en KOE-sak gjør det saken ikke forstått."""
-felt = ["id", "art", "gjelder", "saerskilt"]
-grunnlag = "EO-U49 punkt 69 og 70, B-17"
+`erstatter` som i posten. I en KOE-sak gjør det saken ikke forstått."""
+felt = ["id", "art", "gjelder", "saerskilt", "erstatter"]
+grunnlag = "EO-U49 punkt 69 og 70, B-17. `erstatter` er EO-U59 og K-T2 i #3175"
+
+[[utsagn]]
+art = "bestridelse_av_utsagn"
+avsender = "TE"
+beskrivelse = """
+Totalentreprenørens bestridelse av utsagn i en endringsordre i en ny KOE (EO-U54, EO-U55),
+i brevet fra løsningen med den første påberopelsen, med forholdet endringsordre.
+`endringsordre` er EO-saken, og `utsagn` er postene og avslagene den bestrider, hvert med
+`id`, `spor` og eventuelt `saerskilt` (`produktivitet`), avgjort av kjernen da brevet ble
+sendt og frosset med det. En ny versjon av påberopelsen har den ikke. I en EO-sak, i et
+registrert brev eller uten påberopelsen gjør den saken ikke forstått."""
+felt = ["id", "art", "endringsordre", "utsagn"]
+grunnlag = "EO-U54, EO-U55, EO-U59 regel 6, K-T1 og K-T2 i #3175, B-17. Navnet på arten er godkjent av oppdragsgiver 21.12; `endringsordre` og formen på `utsagn` er arbeidsvalg i #3175"
 
 # ---------------------------------------------------------------------------
 # Delene i svaret og dokumentet.
