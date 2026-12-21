@@ -49,13 +49,15 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
   leser den med `get_session`, og en direkte økt som vil sjekke egen størrelse, finner
   kommandoen i [skyokta.md](../miljo/skyokta.md#orkestreringen-i-skyøkta).
 - **Fortsett så lenge konteksten trengs.** Sikt på høyst om lag 400 000 tokens ved
-  oppdeling av oppgaver. Passerer økta om lag 400 000 tokens, vurderer den om konteksten
-  trengs til det som gjenstår — det lønner seg å overlevere når det gjenstår mer enn om lag
-  10–20 kall og konteksten mest er avsluttet arbeid. Ved om lag 500 000 tokens stopper økta
-  uansett: den pusher, skriver tilstanden i PR-en og melder fra. Overlevering er bedre enn
-  komprimering, som `.claude/settings.json` legger like under 600 000 for Opus 5.6
-  ([`autoCompactWindow`](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)).
-  Uten en egen linje for modellen kan vinduet være 400 000.
+  oppdeling av oppgaver. En ny økt er ikke gratis: den starter på om lag 90 000 tokens og
+  leser raskt inn 50 000–100 000 til, som ikke ligger i hurtigbufferen (oppdragsgiver
+  21.12). Passerer økta om lag 400 000 tokens, vurderer den om konteksten trengs til det som
+  gjenstår — det lønner seg å overlevere når det gjenstår mer enn om lag 30 kall og
+  konteksten mest er avsluttet arbeid. Ved om lag 450 000 tokens stopper økta uansett: den
+  pusher, skriver tilstanden i PR-en og melder fra. Overlevering er bedre enn komprimering,
+  som kommer ved om lag 530 000 når vinduet er 600 000
+  ([`autoCompactWindow`](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)
+  i `.claude/settings.json`). Uten en egen linje for modellen kan vinduet være 400 000.
 - **Vekket etter over en time.** En økt som vekkes etter over en time uten
   kall, kan være komprimert av Claude Code (`idleCompaction`, standardverdien
   beholdes), og behandles da som komprimert: den leser vedtakene, issuet og
