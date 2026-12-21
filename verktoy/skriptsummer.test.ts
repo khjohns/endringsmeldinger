@@ -1,12 +1,12 @@
 /**
  * Summene av skriptene i `index.html` til CSP-en (#1807). Summen er eksempelet i
- * CSP Level 3, «The hash-source».
+ * CSP Level 3, og er kontrollert med `openssl dgst -sha256`.
  */
 
 import { expect, it } from 'vitest';
 import { skriptsummer } from '../scripts/skriptsummer.ts';
 
-const SUMMEN = "'sha256-qznLcsROx4GACP2dm0UCKCzCg+HiZ1guq6ZZDob/Tng='";
+const SUMMEN = "'sha256-qznLcsROx4GACP2dm0UCKCzCG+HiZ1guq6ZZDob/Tng='";
 const SKRIPT = "alert('Hello, world.');";
 
 it('gir summen av hvert skript i siden, også med attributter', () => {
