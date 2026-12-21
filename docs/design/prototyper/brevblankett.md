@@ -137,6 +137,7 @@ Eksempel 12 viser uttrykkelig opprettholdelse. Den siste formuleringen illustrer
 
 Oppdragsgiver 20.12: blankettformen gjelder krav, varsler og svar i alle tre spor, også
 samlet brev etter #3155. Innlegg og annen fri korrespondanse står som vanlige brev.
+Registreringsbrevet i #3171 følger den ordinære brevprofilen (LV-U110 og LV-U111).
 Endringsordren og forseringen vurderes for seg.
 
 ## Vedtakene
@@ -179,7 +180,7 @@ Prototypen viser forslaget i #3156. [LV-U88](../../plans/vedtak.md#samlevedtak-b
 ligger til grunn for opplysningene i hodet. På blanketten brukes «Brev» og «Svarer på»
 i stedet for «Vår ref.» og «Deres ref.». Arkivsaken står i bunnteksten.
 Felles skrift og fravær av logo gjelder blankettene. Ordinære brev beholder sin profil.
-Se LV-U110 i [#3169](https://github.com/khjohns/endringsmeldinger/pull/3169).
+Se LV-U112 i [#3169](https://github.com/khjohns/endringsmeldinger/pull/3169).
 BL-20 avgrenser kortformen som et designunntak fra [LV-U53](../../plans/vedtak.md#lv-u53)
 inne i blankettens tekst. Full merking gjelder ellers. Endringene gjelder nye brev.
 Behold teksten og opplysningene som ble låst ved sending for eldre brev.
