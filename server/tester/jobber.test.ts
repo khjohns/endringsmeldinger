@@ -72,6 +72,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     throw new Error('Ingen levering i testene av topicen');
   };
   const utenDokumenter = {
+    finnMappe: ingenLevering,
+    opprettMappe: ingenLevering,
     finnDokument: ingenLevering,
     lastOppDokument: ingenLevering,
     dokumentreferanser: ingenLevering,
@@ -537,6 +539,30 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
             .execute<{ sak_id: string }>('koe_api.hent_jobb')
         ).recordset
       ).toEqual([expect.objectContaining({ sak_id: sakId })]);
+      const start = Date.now();
+      expect((await hent()).recordset).toEqual([]);
+      expect(Date.now() - start).toBeLessThan(5000);
+    } finally {
+      await annen.rollback();
+    }
+    expect((await hent()).recordset).toEqual([expect.objectContaining({ sak_id: sakId })]);
+  });
+
+  // Valget går under applåsen i `hent_jobb` (#3027), så test 6 prøver den. READPAST trengs
+  // fortsatt for en jobb en annen transaksjon har skrevet i og ikke committet.
+  it('6b: en jobb en annen kjører har låst med en endring, hoppes over uten å vente (READPAST)', async () => {
+    const sakId = await opprettKjernesak(o);
+    const annen = o.datalag.base.pool.transaction();
+    await annen.begin();
+    try {
+      // Den andre kjøreren har gitt jobben lease og sluppet applåsen, men holder raden låst.
+      await annen
+        .request()
+        .input('leasetid_sekunder', sql.Int, LEASETID_S)
+        .execute('koe_api.hent_jobb');
+      await annen
+        .request()
+        .query(`EXEC sp_releaseapplock @Resource = N'koe.jobb:valg', @LockOwner = 'Transaction'`);
       const start = Date.now();
       expect((await hent()).recordset).toEqual([]);
       expect(Date.now() - start).toBeLessThan(5000);

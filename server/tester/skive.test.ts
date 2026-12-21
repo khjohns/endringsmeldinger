@@ -453,9 +453,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         expect(x.innhold.maal).toMatchObject({
           catenda_project_id: o.prosjekt.catendaProsjekt,
           library_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
-          folder_id: null,
+          // Prosjektet er registrert med en mappe (LV-U106), og mappene fryses i målet (#3027).
+          folder_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
           board_id: null,
           topic_id: null,
+          mapper: { sakstype: 'Krav om endringsordre', sak: expect.stringMatching(/^KOE-\d{3}$/) },
         });
         // Summen kan regnes på nytt av det basen gir tilbake.
         expect(x.innhold_sha256).toBe(sjekksum(x.innhold));

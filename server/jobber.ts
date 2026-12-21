@@ -23,6 +23,7 @@ import {
   CatendaOppsettfeil,
   CatendaUtilgjengelig,
   medEndringsflagg,
+  utenomEndringsflagget,
   sammenlignbarDokumentId,
   UsikkertCatendautfall,
   VarigCatendaavvik,
@@ -69,7 +70,14 @@ import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
 import { MedlemskapetLaast, UavklartRekkefoelge } from './medlemskap.ts';
-import { brevdokument, dokumentnavn, UgjengivbartBrev, vedleggsnavn } from './levering.ts';
+import {
+  brevdokument,
+  dokumentnavn,
+  type Oppdragsmaal,
+  saksmappenavn,
+  UgjengivbartBrev,
+  vedleggsnavn,
+} from './levering.ts';
 import { sha256 } from './sjekksum.ts';
 
 const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
@@ -111,6 +119,10 @@ interface Jobbrad {
   oppdrag: string | null;
   topic_board_id: string | null;
   topic_id: string | null;
+  /** Topicens nummer i Catenda, når Catenda ga det (#3027). */
+  topic_nummer: number | null;
+  /** Sakens kode fra et oppdrag i saken, når saken har fått kode (#3027). */
+  sakens_kode: string | null;
   dokument_id: string | null;
 }
 
@@ -617,6 +629,55 @@ interface Leveringslager {
 }
 
 /**
+ * Elementet `finn` gir, ellers det `lag` lager, ellers det `finn` gir etter et navn som var tatt.
+ * Hvert steg avstemmes mot navnet først, så et nytt forsøk etter en omstart eller et tapt svar
+ * ikke lager et til.
+ */
+async function finnEllerLag(
+  finn: () => Promise<string | null>,
+  lag: () => Promise<string | null>,
+  manglende: string
+): Promise<string> {
+  const id = (await finn()) ?? (await lag()) ?? (await finn());
+  if (!id) throw new CatendaUtilgjengelig(manglende);
+  return id;
+}
+
+/**
+ * Målet med mappen for saken i stedet for mappen prosjektet er registrert med (#3027): mappen for
+ * sakstypen, og under den mappen for saken, med navnene fra `saksmappenavn`. Catenda avviser et
+ * navn som er tatt, så et nytt forsøk eller to leveringer samtidig gir én mappe. En mappe som
+ * lages, gjør ikke et avvist forsøk usikkert, fordi den ikke leverer noe og neste forsøk finner
+ * den igjen. Et oppdrag uten mappene, fra før #3027, leveres til mappen prosjektet er registrert
+ * med.
+ */
+async function saksmappen(
+  catenda: Dokumentleverandoer,
+  registrert: Dokumentmaal & Partial<Pick<Oppdragsmaal, 'mapper'>>,
+  sak: { kode: string | null; topicNummer: number | null },
+  lager: Pick<Leveringslager, 'foerEndring'>
+): Promise<Dokumentmaal> {
+  if (!registrert.mapper) return registrert;
+  const mappe = async (forelder: Dokumentmaal, navn: string): Promise<Dokumentmaal> => ({
+    ...forelder,
+    folder_id: await finnEllerLag(
+      () => catenda.finnMappe(forelder, navn),
+      async () => {
+        lager.foerEndring();
+        return utenomEndringsflagget(() => catenda.opprettMappe(forelder, navn));
+      },
+      'Mappen finnes, men ble ikke funnet'
+    ),
+  });
+  const typemappe = await mappe(registrert, registrert.mapper.sakstype);
+  const { reserve, navn } = saksmappenavn(registrert.mapper, sak.kode, sak.topicNummer);
+  const brukt = reserve && (await catenda.finnMappe(typemappe, reserve));
+  if (brukt) return { ...typemappe, folder_id: brukt };
+  if (!navn) throw new UgjennomfoerbarJobb('Saken har verken kode eller topic med nummer');
+  return mappe(typemappe, navn);
+}
+
+/**
  * Leverer brevet (B-03, #371) og vedleggene det binder (V-3, #790): hvert dokument i
  * biblioteket, så referansen på topicen, hver operasjon kvittert for seg. Vedleggene
  * leveres først. Et vedlegg som alt står på topicen, leveres ikke igjen. Et registrert
@@ -630,7 +691,19 @@ interface Leveringslager {
  */
 async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leveringslager) {
   const oppdrag = JSON.parse(jobb.oppdrag!) as Record<string, unknown>;
-  const maal = oppdrag.maal as Dokumentmaal;
+  const oppdragsmaal = oppdrag.maal as Dokumentmaal & Partial<Pick<Oppdragsmaal, 'mapper'>>;
+  // Uten registrert mappe leveres ingenting (LV-U106). Mappen for saken slås opp først når et
+  // dokument skal finnes eller lastes opp.
+  if (oppdragsmaal.folder_id === null)
+    throw new UgjennomfoerbarJobb('Prosjektet har ingen mappe i biblioteket');
+  let maalet: Promise<Dokumentmaal> | null = null;
+  const maal = () =>
+    (maalet ??= saksmappen(
+      catenda,
+      oppdragsmaal,
+      { kode: jobb.sakens_kode, topicNummer: jobb.topic_nummer },
+      lager
+    ));
   const board = jobb.topic_board_id!;
   const topic = jobb.topic_id!;
   let referanser: Referanse[] | null = null;
@@ -643,17 +716,16 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
     return catenda.opprettDokumentreferanse(board, topic, dokumentId);
   };
   const dokument = async (navn: string, innhold: () => Promise<Uint8Array>) => {
-    // Innholdet leses med leasen, så basen gir 54001 når leasen er tapt etter kontrollen.
-    const lastOpp = async () => {
-      lager.foerEndring();
-      return catenda.lastOppDokument(maal, { navn, innhold: await innhold() });
-    };
-    const id =
-      (await catenda.finnDokument(maal, navn)) ??
-      (await lastOpp()) ??
-      (await catenda.finnDokument(maal, navn));
-    if (!id) throw new CatendaUtilgjengelig('Dokumentet finnes, men ble ikke funnet');
-    return id;
+    const iMappen = await maal();
+    return finnEllerLag(
+      () => catenda.finnDokument(iMappen, navn),
+      // Innholdet leses med leasen, så basen gir 54001 når leasen er tapt etter kontrollen.
+      async () => {
+        lager.foerEndring();
+        return catenda.lastOppDokument(iMappen, { navn, innhold: await innhold() });
+      },
+      'Dokumentet finnes, men ble ikke funnet'
+    );
   };
 
   for (const vedlegg of await lager.vedlegg()) {

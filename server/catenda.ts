@@ -85,6 +85,14 @@ export function medEndringsflagg<T>(
   return endringsvakt.run(flagg, kall);
 }
 
+/**
+ * Kjører `kall` uten at endringene i det setter flagget: en endring som ikke leverer noe, og som
+ * neste forsøk finner igjen, som mappen for saken (#3027). Et avvist forsøk forblir avvist.
+ */
+export function utenomEndringsflagget<T>(kall: () => Promise<T>): Promise<T> {
+  return endringsvakt.run({ endringBedt: false }, kall);
+}
+
 export function merkEndring(): void {
   const flagg = endringsvakt.getStore();
   if (flagg) flagg.endringBedt = true;
@@ -580,13 +588,8 @@ export class CatendaOAuth {
    * er eksakt, så navnet sammenlignes her (#783 punkt 1).
    */
   async finnDokument(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
-    const rader = await this.samling(dokumentsti(maal), token, {
-      scope: 'all',
-      parentId: maal.folder_id ?? 'root',
-      search: navn,
-    });
-    const treff = rader.filter((rad) => rad.name === navn);
     // Catenda gir de samme dokumentene ved neste forsøk, så jobben parkeres (#877, #895-6).
+    const treff = await this.#finnElement(maal, maal.folder_id ?? 'root', navn, token, () => true);
     if (treff.length > 1) throw new VarigCatendaavvik('Flere dokumenter har samme navn');
     return treff.length ? lestId(treff[0].id) : null;
   }
@@ -608,18 +611,82 @@ export class CatendaOAuth {
       failOnDocumentExists: true,
       ...(maal.folder_id ? { parentId: maal.folder_id } : {}),
     };
+    const rad = await this.#opprettElement(maal, token, {
+      fil: { innhold: dokument.innhold, hoder: { 'Bimsync-Params': asciiJson(parametre) } },
+    });
+    return rad === null ? null : idFraSvar(rad, 'id', 'Catenda svarte uten dokument');
+  }
+
+  /**
+   * Mappen med navnet rett under mappen i målet, eller `null`. Som `finnDokument`, men bare
+   * mapper (`document.type` er `folder`), og aldri i roten av biblioteket (LV-U106).
+   */
+  async finnMappe(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
+    const treff = await this.#finnElement(
+      maal,
+      foreldermappe(maal),
+      navn,
+      token,
+      (rad) => erObjekt(rad.document) && rad.document.type === 'folder'
+    );
+    if (treff.length > 1) throw new VarigCatendaavvik('Flere mapper har samme navn');
+    return treff.length ? mappeId(treff[0].id) : null;
+  }
+
+  /**
+   * Lager mappen rett under mappen i målet og gir ID-en. `null` når et element med navnet alt
+   * finnes der: Catenda svarer 409 på et navn som er tatt, også uten `failOnDocumentExists`
+   * (prøvd live 21.12, #3027), så et nytt forsøk eller to samtidige gir én mappe.
+   *
+   * @throws UsikkertCatendautfall når mappen kan være laget
+   */
+  async opprettMappe(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
+    const rad = await this.#opprettElement(maal, token, {
+      json: {
+        name: navn,
+        document: { type: 'folder' },
+        parentId: foreldermappe(maal),
+        failOnDocumentExists: true,
+      },
+    });
+    if (rad === null) return null;
+    if (!erObjekt(rad) || !erTekst(rad.id))
+      throw new UsikkertCatendautfall('Catenda svarte uten mappe');
+    return mappeId(rad.id);
+  }
+
+  /** Elementene med navnet rett under `forelder` som `passer`, sammenlignet her (#783 punkt 1). */
+  async #finnElement(
+    maal: Dokumentmaal,
+    forelder: string,
+    navn: string,
+    token: string,
+    passer: (rad: Rad) => boolean
+  ): Promise<Rad[]> {
+    const rader = await this.samling(dokumentsti(maal), token, {
+      scope: 'all',
+      parentId: forelder,
+      search: navn,
+    });
+    return rader.filter((rad) => rad.name === navn && passer(rad));
+  }
+
+  /** Elementet Catenda svarte med, eller `null` når navnet alt er tatt (409). */
+  async #opprettElement(
+    maal: Dokumentmaal,
+    token: string,
+    kropp:
+      | { json: Record<string, unknown> }
+      | { fil: { innhold: Uint8Array; hoder: Record<string, string> } }
+  ): Promise<unknown> {
     let svar: unknown;
     try {
-      svar = await forespoersel(this.#oppsett, 'POST', dokumentsti(maal), {
-        token,
-        fil: { innhold: dokument.innhold, hoder: { 'Bimsync-Params': asciiJson(parametre) } },
-      });
+      svar = await forespoersel(this.#oppsett, 'POST', dokumentsti(maal), { token, ...kropp });
     } catch (feil) {
       if (feil instanceof CatendaAvvisning && feil.status === 409) return null;
       throw feil;
     }
-    const rad = Array.isArray(svar) && svar.length === 1 ? svar[0] : svar;
-    return idFraSvar(rad, 'id', 'Catenda svarte uten dokument');
+    return Array.isArray(svar) && svar.length === 1 ? svar[0] : svar;
   }
 
   /**
@@ -741,6 +808,22 @@ function dokumentsti(maal: Dokumentmaal): string {
     throw new RangeError('Ugyldig leveringsmål');
   if (maal.folder_id !== null && !UUID.test(maal.folder_id)) throw new RangeError('Ugyldig mappe');
   return `/v2/projects/${maal.catenda_project_id}/libraries/${maal.library_id}/items`;
+}
+
+/**
+ * Mappens ID i formen leveringsmålet har, en UUID med bindestreker, som `dokumentsti` krever.
+ * Catenda gir samme ID ved neste forsøk, så en annen form er et varig avvik.
+ */
+function mappeId(id: unknown): string {
+  const uuid = uuidMedBindestreker(id);
+  if (!uuid) throw new VarigCatendaavvik('Mappen har en ID som ikke er en UUID');
+  return uuid;
+}
+
+/** Mappen en ny mappe lages i: aldri roten av biblioteket (LV-U106). */
+function foreldermappe(maal: Dokumentmaal): string {
+  if (maal.folder_id === null) throw new RangeError('Leveringsmålet har ingen mappe');
+  return maal.folder_id;
 }
 
 /**
@@ -1109,6 +1192,8 @@ export interface Topicoppretter {
 export interface Dokumentleverandoer {
   finnDokument(maal: Dokumentmaal, navn: string): Promise<string | null>;
   lastOppDokument(maal: Dokumentmaal, dokument: Brevdokument): Promise<string | null>;
+  finnMappe(maal: Dokumentmaal, navn: string): Promise<string | null>;
+  opprettMappe(maal: Dokumentmaal, navn: string): Promise<string | null>;
   dokumentreferanser(boardId: string, topicId: string): Promise<Referanse[]>;
   opprettDokumentreferanse(boardId: string, topicId: string, dokumentId: string): Promise<string>;
 }
@@ -1120,6 +1205,9 @@ export function dokumentleverandoer(catenda: Integrasjon): Dokumentleverandoer {
       medToken(catenda, (t) => catenda.oauth.finnDokument(maal, navn, t)),
     lastOppDokument: (maal, dokument) =>
       medToken(catenda, (t) => catenda.oauth.lastOppDokument(maal, dokument, t)),
+    finnMappe: (maal, navn) => medToken(catenda, (t) => catenda.oauth.finnMappe(maal, navn, t)),
+    opprettMappe: (maal, navn) =>
+      medToken(catenda, (t) => catenda.oauth.opprettMappe(maal, navn, t)),
     dokumentreferanser: (board, topic) =>
       medToken(catenda, (t) => catenda.oauth.dokumentreferanser(board, topic, t)),
     opprettDokumentreferanse: (board, topic, dokument) =>

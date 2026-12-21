@@ -294,7 +294,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
           format: 1,
           data: {},
         };
-        return { skriv: true, rad, oppdrag: null };
+        return { skriv: true, rad, oppdrag: () => null };
       }).catch((feil: unknown) => ({ feil }));
       return { utfall, tidspunkter, kall };
     } finally {

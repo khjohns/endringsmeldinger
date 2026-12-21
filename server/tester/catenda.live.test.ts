@@ -473,6 +473,30 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       expect(((await hent(`${itemsti(maal)}/${id}`)) as { name: string }).name).toBe(navn);
       expect(await oauth.finnDokument(maal, navn, token)).toBe(id);
     });
+    // document-api-openapi.yaml, `library-item-document-create` med `document.type = folder`.
+    // Catenda svarer 409 på et navn som er tatt, også uten `failOnDocumentExists` (prøvd 21.12,
+    // #3027), så `saksmappen` i `server/jobber.ts` gir én mappe ved et nytt forsøk.
+    it('B7: opprettMappe lager mappen under mappen i målet, samme navn igjen gir null (409), og finnMappe finner den', async () => {
+      const navn = `${PREFIKS}${randomUUID()}`;
+      const id = await lag(`mappe ${navn}`, () => oauth.opprettMappe(maal, navn, token));
+      if (id) laget.push({ hva: `mappe ${navn}`, sti: `${itemsti(maal)}/${catendaId(id)}` });
+      expect(sisteTil('POST', '/items')).toBe(200);
+      expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+      expect(
+        await lag(`kopi av mappe ${navn}`, () => oauth.opprettMappe(maal, navn, token))
+      ).toBeNull();
+      expect(sisteTil('POST', '/items')).toBe(409);
+      expect(await oauth.finnMappe(maal, navn, token)).toBe(id);
+      const lest = (await hent(`${itemsti(maal)}/${catendaId(id)}`)) as {
+        parentId: string;
+        document: { type: string };
+      };
+      expect({ mappe: catendaId(lest.parentId), type: lest.document.type }).toEqual({
+        mappe: catendaId(process.env.CATENDA_FOLDER_ID),
+        type: 'folder',
+      });
+    });
+
     // C: leveringen ende til ende (#371): `kjoerEnJobb` lager topicen og leverer brevet med
     // de ekte leverandørene, mot en migrert testbase i SQL Server og ekte Catenda.
     // Innpakningen setter bare `PREFIKS` foran topic-tittelen og dokumentnavnet, så
@@ -510,6 +534,11 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
             },
           },
           dokumenter: {
+            // Mappen for saken er den registrerte mappen her: brokeren sletter bare det som
+            // ligger rett under den (`foersjekk` `item`), så dokumentene i en undermappe kunne
+            // ikke ryddes. Opprettingen av mappen prøves i B7.
+            finnMappe: async (maal) => maal.folder_id,
+            opprettMappe: async () => expect.fail('C lager ingen mappe'),
             finnDokument: (maal, navn) => ekte.finnDokument(maal, `${PREFIKS}${navn}`),
             lastOppDokument: async (maal, dokument) => {
               const navn = `${PREFIKS}${dokument.navn}`;
