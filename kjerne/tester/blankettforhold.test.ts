@@ -39,6 +39,7 @@ import {
   type Data,
   FRISTKRAV,
   gjeldendeKrav,
+  INNLEGGET,
   PAABEROPELSE,
   sak,
   svar,
@@ -507,6 +508,7 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
         type: 'brev',
         svar: [paaForholdet(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false })],
       });
+      s.send('TE', { ...INNLEGGET, gjelder: foerste.event_id });
       const dagen = s.journal.at(-1)!.tidsstempel.slice(0, 10);
       const tidligere = (foerste.data.svar as Data[])[0].id as string;
       s.send('BH', {
@@ -517,6 +519,16 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
         korrespondansetype: 'e_post',
         beskrivelse: 'Svar på påberopelsen',
         dokumentasjon: ['7f1c2d3e-0000-4000-8000-000000003168'],
+      });
+      // Et svar lagt til etterpå, sendt før det tause, endrer ikke hva det tause ble lest med.
+      s.send('BH', {
+        type: 'revisjon',
+        erstatter: s.u().spor.forhold.gjeldendeSvar!.id,
+        svar: paaForholdet(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }, null),
+        sendt: foerste.tidsstempel.slice(0, 10),
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Svar på påberopelsen',
+        dokumentasjon: ['7f1c2d3e-0000-4000-8000-000000003169'],
       });
       const kravet = s.send('TE', VEDERLAGSKRAV);
       const r =

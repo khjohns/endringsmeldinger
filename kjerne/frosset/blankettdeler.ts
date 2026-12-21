@@ -211,17 +211,11 @@ export class Blankettbygger {
 
   /**
    * Brevet byggherren først gjorde gjeldende innsigelsen `p` gjentar eller gir opp, eller `null`.
+   * Kilden er innsigelsen når brevet har én mot det samme varselet, ellers bare brevet.
    */
   innsigelsen(p: Rettidighet): Brevhenvisning | null {
     const dokument = innsigelsenFoer(p, this.t);
-    return dokument ? this.innsigelsenI(dokument, p) : null;
-  }
-
-  /**
-   * Brevet `dokument` med innsigelsen mot varselet `p` gjelder. Kilden er innsigelsen når brevet har
-   * én mot det samme varselet, ellers bare brevet.
-   */
-  innsigelsenI(dokument: string, p: Pick<Rettidighet, 'hjemmel' | 'gjelder'>): Brevhenvisning {
+    if (!dokument) return null;
     const like = this.t.j
       .dokumentMed(dokument)!
       .svar.flatMap((s) => s.standpunkter)

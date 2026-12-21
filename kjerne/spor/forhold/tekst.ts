@@ -510,22 +510,34 @@ function handlingeneI(g: Svar, j: Journalen): Tidligerehandling[] {
 /**
  * Setningene om det byggherren svarte i et tidligere brev, med kilden (BL-19, BL-20). Er svaret lagt
  * til uten standpunkt til varselet etter punkt 32.2 (VS-U119), står innsigelsen i et svar før det.
+ * Finnes ikke kilden, står setningen ikke i brevet.
  */
 const tidligereSvaret = (g: Svar, b: Blankettbygger): Setning[] =>
-  handlingeneI(g, b.t.j).map((h) =>
-    BLANKETT.svarteTidligere(
+  handlingeneI(g, b.t.j).flatMap((h) => {
+    const kilden =
       h === 'prekludert' && !standpunktet(g, 'rettidighet')
         ? innsigelsenFoerSvaret(g, b)
-        : b.brevetMed(g.id),
-      h
-    )
-  );
+        : b.brevetMed(g.id);
+    return kilden ? [BLANKETT.svarteTidligere(kilden, h)] : [];
+  });
 
-function innsigelsenFoerSvaret(g: Svar, b: Blankettbygger): Blankettledd {
-  const innsigelsen = b.t.saken.innsigelseneFoer.forhold[0];
-  if (!innsigelsen)
-    throw new KanIkkeUttrykkes(`innsigelsen svaret ${g.id} er lest med, har ikke noen kilde`);
-  return b.innsigelsenI(innsigelsen.dokument, innsigelsen);
+/** Innsigelsen etter punkt 32.2 som sto da svaret `g` ble skrevet, med brevet den først sto i. */
+function innsigelsenFoerSvaret(g: Svar, b: Blankettbygger): Blankettledd | null {
+  const { j, saken } = b.t;
+  const dokumentene = j.dokumenter;
+  let kilden: string | null = null;
+  let staar = false;
+  for (const d of dokumentene.slice(
+    0,
+    dokumentene.findIndex((x) => x.id === g.dokument)
+  ))
+    for (const s of d.svar) {
+      const p = s.spor === 'forhold' && standpunktet(s, 'rettidighet');
+      if (!p || saken.utenVirkning.includes(s.id)) continue;
+      if (!p.iTide && !staar) kilden = p.id;
+      staar = !p.iTide;
+    }
+  return kilden === null ? null : b.brevetMed(kilden);
 }
 
 /** Sporene der svarene tar stilling til kravet, og ikke bare til varselet (VS-U96 punkt 39). */

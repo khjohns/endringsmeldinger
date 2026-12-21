@@ -6453,7 +6453,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '    foer,\n    kjerne,\n    lagtTil\n',
-        '    { forhold: [], vederlag: [], frist: [] },\n    kjerne,\n    lagtTil\n',
+        '    INGEN_INNSIGELSER,\n    kjerne,\n    lagtTil\n',
       ],
     ],
     mal: [
