@@ -1672,7 +1672,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'kommandoer/poster.ts:erstatningen',
     'predikat',
-    'hvor kravet p sak spor x',
+    'erstattet hvor kravet nye p sak spor x',
     ['kommandoer/poster.ts'],
   ],
   ['kommandoer/poster.ts:svarerPaaFradraget', 'predikat', 'sak x', ['kommandoer/poster.ts']],
@@ -1707,5 +1707,5 @@ export const KOMMANDOENE: Lesbar[] = [
     'endringsordrebrevet utsagneneIEndringsordren',
     ['kommandoer/endringsordre.ts'],
   ],
-  ['utledning/telling.ts', 'predikat', 'tillegget', ['kommandoer/poster.ts']],
+  ['utledning/telling.ts', 'predikat', 'tilleggetForGruppen', ['kommandoer/poster.ts']],
 ];

@@ -88,4 +88,32 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
     expect(ukjent).not.toEqual(journal);
     expect(forstaatt(ukjent)).toBe(false);
   });
+
+  it('en ny endringsordre som erstatter et utsagn i en EO-sak kjernen ikke forstår, avvises (MM-U2)', async () => {
+    const bane = minnebane();
+    const saker = (KJEDEN.saker ?? []).map(({ kode, tittel }) => {
+      const sakskode = sakskodeFra(kode);
+      return minnebane({ sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
+    });
+    const k = await kjoer({ ...KJEDEN, kontroller: [] }, bane, { saker, til: TIL_EO_20 - 1 });
+    const eo14 = k.saker.get('EO-14')!.sakId;
+    const eoBane = saker.find((s) => s.sakId === eo14)!;
+    const journal = await eoBane.journal();
+    const siste = journal.at(-1)!;
+    await eoBane.skriv(
+      [
+        {
+          ...siste,
+          event_id: '00000000-0000-4000-8000-000000000001',
+          event_type: 'hendelse_fra_en_nyere_versjon',
+          versjon: siste.versjon + 1,
+          data: {},
+        },
+      ],
+      siste.versjon
+    );
+    const utfall = await k.send(KJEDEN.steg[TIL_EO_20 - 1]);
+    expect(utfall?.godtatt).toBe(false);
+    expect(utfall && !utfall.godtatt && utfall.avvisning.regel).toBe('SAK_IKKE_FORSTAATT');
+  });
 });

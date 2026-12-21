@@ -655,6 +655,9 @@ export const ENDRINGSORDRENS_ORD = {
     linje: (hva: 'Posten' | 'Avslaget', utsagn: string[], saker: string[]) =>
       `${hva} erstatter ${liste(utsagn)}, som totalentreprenøren bestrider i ${liste(saker)}.`,
     tillegg: (beloep: string) => `Tillegget mot det posten erstatter, er ${beloep}.`,
+    /** EO-U61: tillegget for gruppen, når flere poster eller avslag erstatter. */
+    tilleggForGruppen: (utsagn: string[], beloep: string) =>
+      `Tillegget samlet for det som erstatter ${liste(utsagn)}, er ${beloep}.`,
   },
   /** EO-U49 punkt 21–24 og 69–70: postene og avslagene, med kravene under posten. */
   poster: {

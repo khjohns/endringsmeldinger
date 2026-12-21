@@ -11405,14 +11405,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3175m',
-    feilklasse: 'brevet med posten som erstatter, sier ikke tillegget når det regnes (EO-U57)',
+    feilklasse:
+      'brevet med posten som erstatter, sier ikke tillegget når det regnes (EO-U57, EO-U61)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '      ...(e.tillegg === null ? [] : [ord.erstatter.tillegg(kronerAvOere(e.tillegg))]),',
-        '      ...(e.tillegg === null || true ? [] : [ord.erstatter.tillegg(kronerAvOere(e.tillegg))]),',
-      ],
-    ],
+    endringer: [['      ...(e.tillegg === null\n', '      ...(e.tillegg === null || true\n']],
     mal: ['sier hva den erstatter og tillegget mot det'],
   },
   {
@@ -11447,6 +11443,21 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175q',
+    feilklasse:
+      'en annen post enn fradraget som erstatter, svarer på kravposten i KOE-en som bestrider fradraget (EO-U59 regel 7, BM-6)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['p.erstatter?.includes(id) && erFradrag(p)', 'p.erstatter?.includes(id)']],
+    mal: ['F-3175-4'],
+  },
+  {
+    id: 'F3175r',
+    feilklasse: 'en ny endringsordre erstatter et utsagn i en EO-sak kjernen ikke forstår (MM-U2)',
+    fil: `${K}/kommandoer/endringsordre.ts`,
+    endringer: [['  if (!utled(eoLest, kjerne.regler).forstaatt)\n', '  if (false)\n']],
+    mal: ['i en EO-sak kjernen ikke forstår, avvises'],
   },
 ];
 /** En kopi av arbeidstreet. */

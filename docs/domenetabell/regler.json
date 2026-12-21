@@ -1766,6 +1766,13 @@
       "radetikett": "EO-U60: Raden viser tillegget bare når det regnes etter EO-U29 og K-J4 A, altså når den nye posten og hver post den erstatter har samlet beløp, samme omfang"
     },
     {
+      "id": "EO-U61",
+      "type": "vedtak",
+      "dato": "2026-12-21",
+      "ref": "../plans/vedtak.md#eo-u61",
+      "radetikett": "EO-U61: Som B, men tillegget for gruppen regnes bare når alle postene i gruppen har samlet beløp og samme oppgjørsform. Et avslag er unntatt fra vilkårene"
+    },
+    {
       "id": "GR-U40",
       "type": "vedtak",
       "dato": "2026-11-14",
@@ -4400,7 +4407,7 @@
     {
       "id": "EO-31",
       "tilfelle": "Byggherren sender en endringsordre som omfatter en KOE som bestrider utsagn i en tidligere endringsordre, med poster og avslag som erstatter dem.",
-      "forventet": "Hvert bestridt utsagn som virker i en KOE endringsordren omfatter, erstattes av én eller flere poster eller avslag i samme spor, og bare de. Ellers avvises endringsordren. Erstattes et bestridt fradrag av et fradrag, svarer fradraget på kravpostene i KOE-en, også et fradrag uten beløp, og de får ingen egen post eller eget avslag. Brevet sier hva posten eller avslaget erstatter, og tillegget når den nye posten og hver post den erstatter har samlet beløp og samme oppgjørsform, og posten bare gjelder kravpostene i KOE-en.",
+      "forventet": "Hvert bestridt utsagn som virker i en KOE endringsordren omfatter, erstattes av én eller flere poster eller avslag i samme spor, og bare de. Ellers avvises endringsordren. Erstattes et bestridt fradrag av et fradrag, svarer fradraget på kravpostene i KOE-en, også et fradrag uten beløp, og de får ingen egen post eller eget avslag. Brevet sier hva posten eller avslaget erstatter. Tillegget regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Et avslag teller som 0 kr. Brevet oppgir tillegget ved den siste posten i gruppen.",
       "bh_standpunkt": "Endringsordren er byggherrens tilbud.",
       "rettslig_virkning": "Løsningen avgjør ikke hva partene har avtalt. Tillegget er en opplysning i brevet og legges ikke til noen sum.",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4410,12 +4417,13 @@
         "EO-U57",
         "EO-U59",
         "EO-U60",
+        "EO-U61",
         "GFK-U38"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/poster.ts#postene",
-        "kjerne/utledning/telling.ts#tillegget",
+        "kjerne/utledning/telling.ts#tilleggetForGruppen",
         "kjerne/frosset/brevtekst.ts#endringsordretekst"
       ],
       "regelkoder": [

@@ -83,23 +83,30 @@ export interface Utstedelse {
 
 /**
  * De bestridte utsagnene i saken som virker, med utsagnet i endringsordren, omtalen og saken
- * (EO-U59 regel 6). Kalleren har lest EO-saken bestridelsen gjelder.
+ * (EO-U59 regel 6), eller avvisningen når kjernen ikke forstår EO-saken (MM-U2). Kalleren har lest
+ * EO-saken bestridelsen gjelder.
  */
 function bestridteUtsagn(
   u: Utledning,
   endringsordrene: ReadonlyMap<string, LestAnnenSak>,
   kjerne: Kjerne
-): BestridtISaken[] {
+): BestridtISaken[] | Avvisning {
   const virker = virksommeBestridelser(u);
   if (!virker.length) return [];
   const eoSak = u.bestridelsen!.endringsordre;
   const lest = endringsordrene.get(eoSak);
   if (!lest?.sakskode)
     throw new Error(`Serveren har ikke lest EO-saken ${eoSak} saken bestrider utsagn i.`);
-  const brevet = endringsordrebrevet(lesJournal(lest.journal, kjerne.leserformat));
+  const eoLest = lesJournal(lest.journal, kjerne.leserformat);
+  const kode = sakensKode(lest.sakskode);
+  if (!utled(eoLest, kjerne.regler).forstaatt)
+    return avvis(
+      'SAK_IKKE_FORSTAATT',
+      `Endringsordre ${kode}, som totalentreprenøren bestrider utsagn i, har hendelser denne versjonen ikke kan tolke.`
+    );
+  const brevet = endringsordrebrevet(eoLest);
   if (!brevet) throw new Error(`EO-saken ${eoSak} har ikke brevet med endringsordren`);
   const utsagnene = utsagneneIEndringsordren(brevet);
-  const kode = sakensKode(lest.sakskode);
   return virker.map((b) => {
     const utsagnet = utsagnene.get(b.id);
     if (!utsagnet) throw new Error(`${b.id} er ikke et utsagn i endringsordren i ${eoSak}`);
@@ -288,6 +295,7 @@ function hindrer(
     enighet && enighetsomtale ? { holder: enighet.holder, brevet: enighetsomtale } : null;
   // EO-U49 punkt 39, EO-U59 regel 6: de bestridte utsagnene som virker, med utsagnet i endringsordren.
   const bestridt = bestridteUtsagn(u, endringsordrene, kjerne);
+  if (!Array.isArray(bestridt)) return { avvisning: bestridt };
   return {
     forPostene: {
       omtalt: iSetningen,

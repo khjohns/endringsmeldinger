@@ -1753,7 +1753,7 @@ export interface OmfattetSak {
  */
 export type Erstattet = ReadonlyMap<
   string,
-  { utsagn: string[]; saker: string[]; tillegg: Oere | null }
+  { utsagn: string[]; saker: string[]; tillegg: Oere | null; gruppen?: string[] }
 >;
 
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
@@ -1849,7 +1849,13 @@ export function endringsordretekst(
     if (!e) return [];
     return [
       ord.erstatter.linje(hva, e.utsagn, e.saker),
-      ...(e.tillegg === null ? [] : [ord.erstatter.tillegg(kronerAvOere(e.tillegg))]),
+      ...(e.tillegg === null
+        ? []
+        : [
+            e.gruppen
+              ? ord.erstatter.tilleggForGruppen(e.gruppen, kronerAvOere(e.tillegg))
+              : ord.erstatter.tillegg(kronerAvOere(e.tillegg)),
+          ]),
     ];
   };
   for (const [spor, punktet] of [

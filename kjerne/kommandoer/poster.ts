@@ -8,7 +8,7 @@ import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import { tillegget } from '../utledning/telling.ts';
+import { tilleggetForGruppen } from '../utledning/telling.ts';
 import { erFradrag, type UtsagnIEndringsordren } from '../utledning/endringsordre.ts';
 import type { Erstattet } from '../frosset/brevtekst.ts';
 import {
@@ -354,32 +354,55 @@ function erstatningen(
   // kravpostene i KOE-en, og de får ingen egen post eller eget avslag.
   for (const [id, { x, sak }] of bestridt) {
     if (!erFradrag(x.utsagn)) continue;
-    const erstattere = poster.filter((p) => p.erstatter?.includes(id));
-    if (!erstattere.some(erFradrag)) continue;
-    const utenfor = sak.kravene.find((k) => !erstattere.some((p) => p.gjelder.includes(k.gjelder)));
+    const fradragene = poster.filter((p) => p.erstatter?.includes(id) && erFradrag(p));
+    if (!fradragene.length) continue;
+    const utenfor = sak.kravene.find((k) => !fradragene.some((p) => p.gjelder.includes(k.gjelder)));
     if (utenfor)
       return avvis(
         'KRAV_UTENFOR_FRADRAGET',
         `Fradraget som erstatter ${x.omtale}, svarer på kravene i ${sak.omtalt}, og de får ingen egen post eller eget avslag.`
       );
   }
-  return alle.map(({ p }) => {
+  // EO-U61: postene og avslagene som erstatter, og det de erstatter, i grupper. Grupper som
+  // overlapper, slås sammen. Tillegget for gruppen står ved den siste posten i den.
+  const grupper: { nye: number[]; erstattet: Set<string> }[] = [];
+  alle.forEach(({ p }, i) => {
+    const ider = p.erstatter ?? [];
+    if (!ider.length) return;
+    const treff = grupper.filter((g) => ider.some((id) => g.erstattet.has(id)));
+    for (const g of treff) grupper.splice(grupper.indexOf(g), 1);
+    grupper.push({
+      nye: [...treff.flatMap((g) => g.nye), i].sort((a, b) => a - b),
+      erstattet: new Set([...treff.flatMap((g) => [...g.erstattet]), ...ider]),
+    });
+  });
+  const tilleggene = new Map<number, { tillegg: Oere | null; gruppen?: string[] }>();
+  for (const g of grupper) {
+    const erstattede = [...g.erstattet].map((id) => bestridt.get(id)!);
+    const nye = g.nye.map((i) => alle[i].p);
+    const baerer = g.nye.filter((i) => 'spor' in alle[i].p).at(-1);
+    if (baerer === undefined) continue;
+    const tillegg = tilleggetForGruppen(
+      nye.map((p) => ('spor' in p ? { ...p, art: 'post' as const } : { art: 'avslag' as const })),
+      erstattede.map((e) => e.x.utsagn),
+      nye.every(
+        (p) =>
+          !('spor' in p) ||
+          p.gjelder.every((k) => erstattede.some((e) => e.sak.kravene.some((x) => x.gjelder === k)))
+      )
+    );
+    tilleggene.set(baerer, {
+      tillegg,
+      ...(g.nye.length > 1 ? { gruppen: erstattede.map((e) => e.x.omtale) } : {}),
+    });
+  }
+  return alle.map(({ p }, i) => {
     if (!p.erstatter) return null;
     const erstattede = p.erstatter.map((id) => bestridt.get(id)!);
     return {
       utsagn: erstattede.map((e) => e.x.omtale),
       saker: [...new Set(erstattede.map((e) => e.sak.omtalt))],
-      tillegg:
-        'spor' in p
-          ? tillegget(
-              p,
-              erstattede.map((e) => e.x.utsagn),
-              p.gjelder.every((g) =>
-                erstattede.every((e) => e.sak.kravene.some((k) => k.gjelder === g))
-              ),
-              p.erstatter.every((id) => erstattetAv.get(id)!.length === 1)
-            )
-          : null,
+      ...(tilleggene.get(i) ?? { tillegg: null }),
     };
   });
 }

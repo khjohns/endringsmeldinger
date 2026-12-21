@@ -618,9 +618,9 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/telling.ts:oere', 'utsagn', 'beloep', ['utledning/telling.ts']],
   ['utledning/telling.ts:telling', 'predikat', 'sak utsagn', ['utledning/telling.ts']],
   [
-    'utledning/telling.ts:tillegget',
+    'IGruppenForTillegget',
     'utsagn',
-    'beloep gjelder justert oppgjoersform spor',
+    'art beloep justert oppgjoersform spor',
     ['utledning/telling.ts'],
   ],
 ];

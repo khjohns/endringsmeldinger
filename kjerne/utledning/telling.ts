@@ -80,38 +80,43 @@ const harBeloep = (p: PostIEndringsordren): p is Vederlagspost & { beloep: numbe
 
 const oere = (p: { beloep?: number }): Oere => beloep(p.beloep)!;
 
+/** En post eller et avslag i gruppen for tillegget: det som erstatter, eller det som er erstattet. */
+export type IGruppenForTillegget =
+  | { art: 'avslag' }
+  | {
+      art: 'post';
+      spor: 'vederlag' | 'frist';
+      oppgjoersform?: string;
+      justert?: true;
+      beloep?: number;
+    };
+
 /**
- * Tillegget i øre etter EO-U57 og EO-U60, eller `null` når det ikke regnes: den nye posten og hver
- * post den erstatter har samlet beløp og samme oppgjørsform, og den nye har samme omfang, fordi den
- * bare gjelder kravpostene i KOE-en som bestrider (`sammeOmfang`). `alene` er at ingen annen post
- * eller annet avslag erstatter det samme (spørsmålet om oppdelingen etter BM-8, #3175).
+ * Tillegget for gruppen i øre etter EO-U61, eller `null` når det ikke regnes. Gruppen er postene og
+ * avslagene som erstatter, og utsagnene de erstatter, med grupper som overlapper slått sammen. Hver
+ * post i gruppen er om vederlag og har samlet beløp og samme oppgjørsform, og et avslag teller som
+ * 0 kr. `sammeOmfang` er at postene som erstatter, bare gjelder kravpostene i KOE-ene som bestrider
+ * (EO-U57).
  */
-export function tillegget(
-  ny: {
-    spor: 'vederlag' | 'frist';
-    oppgjoersform?: string;
-    justert?: true;
-    beloep?: number;
-    gjelder: string[];
-  },
-  erstattede: readonly UtsagnIEndringsordren[],
-  sammeOmfang: boolean,
-  alene: boolean
+export function tilleggetForGruppen(
+  nye: readonly IGruppenForTillegget[],
+  erstattede: readonly IGruppenForTillegget[],
+  sammeOmfang: boolean
 ): Oere | null {
-  if (ny.spor !== 'vederlag' || ny.beloep === undefined || !ny.gjelder.length) return null;
-  if (!sammeOmfang || !alene || !erstattede.length) return null;
-  let sum = 0n;
-  for (const e of erstattede) {
+  if (!sammeOmfang || !erstattede.length || !nye.some((x) => x.art === 'post')) return null;
+  const poster = [...nye, ...erstattede].flatMap((x) => (x.art === 'post' ? [x] : []));
+  const [forste] = poster;
+  for (const p of poster)
     if (
-      e.art !== 'post' ||
-      !harBeloep(e) ||
-      e.oppgjoersform !== ny.oppgjoersform ||
-      Boolean(e.justert) !== Boolean(ny.justert)
+      p.spor !== 'vederlag' ||
+      p.beloep === undefined ||
+      p.oppgjoersform !== forste.oppgjoersform ||
+      Boolean(p.justert) !== Boolean(forste.justert)
     )
       return null;
-    sum += oere(e);
-  }
-  return oere(ny) - sum;
+  const sum = (xs: readonly IGruppenForTillegget[]) =>
+    xs.reduce((s, x) => s + (x.art === 'post' ? oere(x) : 0n), 0n);
+  return sum(nye) - sum(erstattede);
 }
 
 /** Postene om vederlag i hver gruppe, med fast beløp, eller `null` når en mangler det. */
