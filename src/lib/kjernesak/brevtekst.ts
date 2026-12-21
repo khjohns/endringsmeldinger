@@ -154,17 +154,20 @@ export const stemplet = (sakId: string, part: Part, merking: Saksmerking): Konte
 });
 
 /** Brevet slik kjernen frøs det i raden. */
-export const brevFraRad = (rad: Journalrad): Extract<Brev, { avsnitt: unknown }> => ({
-  avsnitt: brevtekstI(rad),
-  inndeling: inndelingen(rad, brevtekstI(rad) ?? []),
-  brevhode: brevhodeI(rad) ?? undefined,
-  brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
-  brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
-  merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
-  deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
-  rammetekst: rammetekstI(rad) ?? undefined,
-  blankettramme: blankettrammeI(rad) ?? undefined,
-});
+export const brevFraRad = (rad: Journalrad): Extract<Brev, { avsnitt: unknown }> => {
+  const avsnitt = brevtekstI(rad);
+  return {
+    avsnitt,
+    inndeling: inndelingen(rad, avsnitt ?? []),
+    brevhode: brevhodeI(rad) ?? undefined,
+    brevnummer: typeof rad.data.brevnummer === 'number' ? rad.data.brevnummer : null,
+    brevtittel: typeof rad.data.brevtittel === 'string' ? rad.data.brevtittel : null,
+    merking: typeof rad.data.merking === 'string' ? rad.data.merking : null,
+    deresRef: Array.isArray(rad.data.deres_ref) ? (rad.data.deres_ref as string[]) : [],
+    rammetekst: rammetekstI(rad) ?? undefined,
+    blankettramme: blankettrammeI(rad) ?? undefined,
+  };
+};
 
 export function brevFor(
   kommando: Record<string, unknown>,

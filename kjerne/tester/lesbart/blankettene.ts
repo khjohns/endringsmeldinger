@@ -55,6 +55,12 @@ export const BLANKETTENE: Lesbar[] = [
     'deleneIBlanketten',
     ['frosset/brevtekst.ts:deleneTilGjengivelse'],
   ],
+  [
+    'format/blanketten.ts',
+    'brevtekst',
+    'tabelltekst',
+    ['format/brevet.ts:laastMedOppbygning', 'frosset/brevtekst.ts:gjengi'],
+  ],
   // BL-20, #3168: henvisningene i brevet har en kilde i saken, ellers er saken ikke forstått.
   ['Blankettramme', 'brevtekst', 'viser_til', BLANKETTEN],
   ['Blankettramme.viser_til', 'brevtekst', 'linjer', BLANKETTEN],

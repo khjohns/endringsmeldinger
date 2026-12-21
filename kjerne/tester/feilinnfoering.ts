@@ -11536,7 +11536,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3160b',
     feilklasse: 'et tall i blanketten kan være skrevet som et annet tall (#3160)',
     fil: 'kjerne/format/blanketten.ts',
-    endringer: [['tallet(tekstenILeddene([l])) === verdi)', 'true)']],
+    endringer: [['tallet(l.tekst) === verdi', 'true']],
     mal: ['når et tall er skrevet som et annet tall'],
   },
   {
@@ -11544,10 +11544,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'partens egen tekst står som løsningens ord i den låste teksten (#3160)',
     fil: 'kjerne/format/blanketten.ts',
     endringer: [
-      [
-        "? [d.map((rad) => rad.join('\\t')).join('\\n')]\n        : []",
-        "? [d.map((rad) => rad.join('\\t')).join('\\n')]\n        : [d.partstekst]",
-      ],
+      ['? [tabelltekst(d)]\n        : []', '? [tabelltekst(d)]\n        : [d.partstekst]'],
     ],
     mal: ['partens egen tekst står ikke i den låste teksten'],
   },

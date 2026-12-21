@@ -31,7 +31,11 @@ export const tekstenILeddene = (ledd: readonly Blankettledd[]): string =>
   ledd.map((l) => (l.art === 'delhenvisning' ? String(l.del) : l.tekst)).join('');
 
 /** En del av blanketten i leserekkefølgen: løsningens ord, rader i en tabell eller partens egen tekst. */
-export type Blankettdel = string | string[][] | { partstekst: string };
+export type Blankettdel = string | string[][] | { ledetekst: null; partstekst: string };
+
+/** Radene i en tabell som tekst, slik den låste teksten har dem. */
+export const tabelltekst = (rader: readonly string[][]): string =>
+  rader.map((rad) => rad.join('\t')).join('\n');
 
 const medMellomrom = (...tekster: (string | undefined)[]) =>
   tekster.filter((t) => t !== undefined && t !== '').join(' ');
@@ -78,7 +82,7 @@ function deleneIRuten(rute: Blankettrute): Blankettdel[] {
         rute.ledetekst,
         ...rute.tekster.flatMap((t): Blankettdel[] => [
           ...(t.navn === undefined ? [] : [t.navn]),
-          { partstekst: t.tekst },
+          { ledetekst: null, partstekst: t.tekst },
         ]),
       ];
     case 'post':
@@ -94,11 +98,7 @@ export const deleneIBlanketten = (b: Blankett): Blankettdel[] => b.ruter.flatMap
 /** De låste ordene i leserekkefølgen, med radene i en tabell adskilt som i oversiktstabellen. */
 export const laastIBlanketten = (b: Blankett): string[] =>
   deleneIBlanketten(b).flatMap((d) =>
-    typeof d === 'string'
-      ? [d]
-      : Array.isArray(d)
-        ? [d.map((rad) => rad.join('\t')).join('\n')]
-        : []
+    typeof d === 'string' ? [d] : Array.isArray(d) ? [tabelltekst(d)] : []
   );
 
 // ---------- Det leseren prøver ----------
@@ -116,18 +116,24 @@ const radruter = (rute: Blankettrute): Blankettradrute[] => {
 
 /** Alle leddene i ruten, også i cellene, fotnotene og rutene under en rad. */
 function leddene(rute: Blankettrute): Blankettledd[] {
-  const under = radruter(rute).flatMap((r) =>
-    r.art === 'felt' ? [...r.tekst, ...(r.verdi ?? [])] : r.art === 'tallrad' ? r.verdi : []
-  );
-  if (rute.art === 'forutsetning') return rute.tekst;
-  if (rute.art === 'post') return [...rute.rad.celler.flatMap((c) => c.tekst), ...under];
-  if (rute.art === 'tabell')
-    return [
-      ...cellene(rute).flatMap((c) => c.tekst),
-      ...(rute.fotnoter ?? []).flatMap((f) => f.tekst),
-      ...under,
-    ];
-  return under;
+  switch (rute.art) {
+    case 'felt':
+      return [...rute.tekst, ...(rute.verdi ?? [])];
+    case 'tallrad':
+      return rute.verdi;
+    case 'forutsetning':
+      return rute.tekst;
+    case 'utdypning':
+      return [];
+    case 'post':
+      return [...rute.rad.celler.flatMap((c) => c.tekst), ...radruter(rute).flatMap(leddene)];
+    case 'tabell':
+      return [
+        ...cellene(rute).flatMap((c) => c.tekst),
+        ...(rute.fotnoter ?? []).flatMap((f) => f.tekst),
+        ...radruter(rute).flatMap(leddene),
+      ];
+  }
 }
 
 const utdypningene = (ruter: readonly Blankettrute[]) =>
@@ -143,11 +149,11 @@ const tallet = (tekst: string) =>
   );
 
 function avvikILeddet(l: Blankettledd): string | null {
-  const verdi = l.art === 'beloep' ? l.beloep : l.art === 'dager' ? l.dager : null;
-  return verdi === null ||
-    (/\d/.test(tekstenILeddene([l])) && tallet(tekstenILeddene([l])) === verdi)
+  if (l.art !== 'beloep' && l.art !== 'dager') return null;
+  const verdi = l.art === 'beloep' ? l.beloep : l.dager;
+  return /\d/.test(l.tekst) && tallet(l.tekst) === verdi
     ? null
-    : `tallet ${verdi} i blanketten er skrevet «${tekstenILeddene([l])}»`;
+    : `tallet ${verdi} i blanketten er skrevet «${l.tekst}»`;
 }
 
 const erTall = (l: Blankettledd) => l.art === 'beloep' || l.art === 'dager';

@@ -720,6 +720,7 @@ const REFERANSEFELT: Skjema = objekt({ etikett: TEKST, verdier: { type: 'array',
   'etikett',
   'verdier',
 ]);
+const VALGFRITT_REFERANSEFELT = { anyOf: [{ type: 'null' }, REFERANSEFELT] };
 
 /**
  * LV-U100: ordene rundt brevteksten i format 3, med tom liste og null der brevet ikke har dem,
@@ -732,22 +733,19 @@ export const RAMMETEKST: Skjema = objekt(
     deres: REFERANSEFELT,
     vaar: REFERANSEFELT,
     dato: REFERANSEFELT,
-    prosjekt: { type: ['string', 'null'], minLength: 1 },
-    hilsen: { type: ['string', 'null'], minLength: 1 },
+    prosjekt: HODETEKST,
+    hilsen: HODETEKST,
     underskrift: { type: 'array', items: TEKST },
-    kopi: { anyOf: [{ type: 'null' }, REFERANSEFELT] },
+    kopi: VALGFRITT_REFERANSEFELT,
   },
   ['avsender', 'mottaker', 'deres', 'vaar', 'dato', 'prosjekt', 'hilsen', 'underskrift', 'kopi']
 );
 
-const TEKST_ELLER_NULL = { type: ['string', 'null'], minLength: 1 };
-const REFERANSEFELT_ELLER_NULL = { anyOf: [{ type: 'null' }, REFERANSEFELT] };
-
 /** Ordene rundt brevteksten i et brev i blankettform (#3160). Det brevet ikke har, er `null` eller tomt. */
 export const BLANKETTRAMME: Skjema = alleFelt({
-  prosjekt: TEKST_ELLER_NULL,
-  kontrakt: TEKST_ELLER_NULL,
-  merknad: TEKST_ELLER_NULL,
+  prosjekt: HODETEKST,
+  kontrakt: HODETEKST,
+  merknad: HODETEKST,
   sak: REFERANSEFELT,
   brev: REFERANSEFELT,
   dato: REFERANSEFELT,
@@ -758,16 +756,16 @@ export const BLANKETTRAMME: Skjema = alleFelt({
     overskrift: TEKST,
     navn: liste(
       alleFelt({
-        etikett: TEKST_ELLER_NULL,
+        etikett: HODETEKST,
         navn: TEKST,
-        stilling: TEKST_ELLER_NULL,
-        telefon: TEKST_ELLER_NULL,
+        stilling: HODETEKST,
+        telefon: HODETEKST,
       })
     ),
-    bekreftelse: TEKST_ELLER_NULL,
+    bekreftelse: HODETEKST,
   }),
-  vedlegg: REFERANSEFELT_ELLER_NULL,
-  kopi: REFERANSEFELT_ELLER_NULL,
+  vedlegg: VALGFRITT_REFERANSEFELT,
+  kopi: VALGFRITT_REFERANSEFELT,
   bunntekst: { type: 'array', items: TEKST },
 });
 

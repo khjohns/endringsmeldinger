@@ -17,7 +17,7 @@
 import type { Oere } from '../regler/beloep.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
 import { betegnelsen } from '../spor/frist/format.ts';
-import { deleneIBlanketten } from '../format/blanketten.ts';
+import { deleneIBlanketten, tabelltekst } from '../format/blanketten.ts';
 import {
   ENDRINGSORDREPUNKTENE,
   FORBEHOLDET,
@@ -1643,9 +1643,7 @@ export function deleneTilGjengivelse(brevtekst: Avsnitt[]): Gjengivelsesdel[] {
         : a.oppbygning?.art === 'blankett'
           ? [
               ...(a.overskrift === undefined ? [] : [a.overskrift]),
-              ...deleneIBlanketten(a.oppbygning).map((d) =>
-                typeof d === 'string' || Array.isArray(d) ? d : { ...d, ledetekst: null }
-              ),
+              ...deleneIBlanketten(a.oppbygning),
             ]
           : [laastMedOppbygning(a) ?? a.laast]),
       ...(parten ? [parten] : a.utdypning ? [a.utdypning] : []),
@@ -1660,7 +1658,7 @@ export function gjengi(brevtekst: Avsnitt[]): string {
       typeof del === 'string'
         ? del.replace(/\t/g, ' ')
         : Array.isArray(del)
-          ? del.map((rad) => rad.join('\t')).join('\n')
+          ? tabelltekst(del)
           : [del.ledetekst, del.partstekst].filter((t) => t !== null).join('\n')
     )
     .join('\n\n');

@@ -5,7 +5,7 @@
  */
 
 import { paaberoptForholdskode } from '../spor/forhold/format.ts';
-import { laastIBlanketten } from './blanketten.ts';
+import { laastIBlanketten, tabelltekst } from './blanketten.ts';
 import type { Avsnitt, Avsnittsdel, Dokument, Sakskode, Tittelopplysninger } from '../typer.ts';
 
 /** Punktet med oversiktstabellen i svaret (OV-U73). Cellene står adskilt med tabulator. */
@@ -51,7 +51,7 @@ export function laastMedOppbygning(
     oppbygning.art === 'blankett'
       ? laastIBlanketten(oppbygning)
       : oppbygning.art === 'tabell'
-        ? [oppbygning.rader.map((rad) => rad.join('\t')).join('\n')]
+        ? [tabelltekst(oppbygning.rader)]
         : (oppbygning.deler ?? []).map(tekstenIDelen);
   return (a.overskrift === undefined ? deler : [a.overskrift, ...deler]).join('\n\n');
 }
