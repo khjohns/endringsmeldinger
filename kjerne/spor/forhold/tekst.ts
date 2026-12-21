@@ -18,7 +18,6 @@ import {
 } from '../../frosset/blankettdeler.ts';
 import { INNSIGELSEN_MOT, OMTALEN, stor } from '../../frosset/ordlyd.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
-import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
   BrevetAvvises,
@@ -27,8 +26,6 @@ import {
   type Journalen,
   type Sporsbrevtekst,
   type Standpunktstekster,
-  type Tekst,
-  utenOverskrift,
   helt,
   forholdetErUbesvart,
   svaretPaaForholdet,
@@ -41,14 +38,12 @@ import {
 } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
 
-import { sakensKode } from '../../format/brevet.ts';
 import {
   DATOEN_GJELDER,
   innholdIForholdet,
   innsigelsenIForholdet,
   oppgittDato,
   paaberoptForholdskode,
-  type OppgittDato,
 } from './format.ts';
 import { blirEndringsordre, grunnerFraForholdet } from './frysing.ts';
 import { erKravspor, KRAVSPOR } from '../../typer.ts';
@@ -66,7 +61,6 @@ import type { KATEGORIER, Hovedkategori, Underkategori } from '../../format/kode
 import {
   FORHOLDSGRUPPENES_NAVN,
   FORHOLDENES_NAVN,
-  PAABEROPELSENS_ORDLYD as kravordlyd,
   FORHOLDSSVARETS_ORDLYD as svarordlyd,
   FORHOLDSSTANDPUNKTETS_ORDLYD,
   SVARET_PAA_PAABEROPELSEN,
@@ -159,62 +153,6 @@ function risikohenvisning(hoved: string | null, f: Forholdet | null): string | n
 }
 
 /**
- * Påberopelsen av forholdet: LV-U41 og LV-U43 for det første brevet, LV-U56 for en ny versjon,
- * med partene skrevet fullt ut (`docs/sprak.md`) og henvisningen med «punkt» (LV-U39). Sakstittelen er
- * navnet på forholdet og står én gang. Datoen står som i LV-U57 og LV-U56.
- */
-function forholdstekst(k: Krav, { saken, j, sak }: Tekst, regler: Regelsett): string[] {
-  const navnet = kravordlyd.sakstittel(saken.tittel, sakensKode(saken.sakskode));
-  const innhold = innholdIForholdet(k);
-  const hoved = innhold.hovedkategori;
-  const f = forholdet(innhold.underkategori);
-  const nyVersjon = k.erstatter !== null;
-  const dato = (felt: OppgittDato) => {
-    const oppgitt = innhold.datoer[felt];
-    if (oppgitt === null) return [];
-    // LV-U56: hver tidligere opplysning med brevet den ble oppgitt i, den opprinnelige først.
-    const opplysninger = saken.datoopplysninger.filter((o) => o.felt === felt);
-    const tidligere = nyVersjon ? opplysninger.slice(0, -1) : [];
-    return [
-      kravordlyd.dato(stor(DATOEN_GJELDER[felt]), norskDato(oppgitt)),
-      ...(tidligere.length
-        ? [
-            kravordlyd.tidligereDatoer(
-              tidligere.map((o) => kravordlyd.datoIBrevet(norskDato(o.dato), j.brevet(o.dokument)))
-            ),
-          ]
-        : []),
-    ];
-  };
-  if (hoved === 'endring' && f?.kode === 'endringsordre')
-    return nyVersjon
-      ? [kravordlyd.oppdatertEndringsordre(navnet, innhold.endringsordre, f.hjemmel)]
-      : kravordlyd.mottattEndringsordre(navnet, innhold.endringsordre, f.hjemmel);
-  if (hoved === 'endring' && f)
-    return nyVersjon
-      ? [kravordlyd.oppdatertEndring(navnet, f.navn, f.hjemmel), ...dato('paalegg_mottatt')]
-      : [
-          (gjelderVarslingsplikten(k, regler)
-            ? kravordlyd.kreverEndringsordreOgVarsler
-            : kravordlyd.kreverEndringsordre)(sak, f.navn, f.hjemmel),
-          // VS-U86: etter setningen om punkt 32.2. Appen vurderer ikke rettidigheten.
-          ...dato('paalegg_mottatt'),
-        ];
-  const henvisning = risikohenvisning(hoved, f);
-  if (henvisning && f) {
-    return [
-      nyVersjon
-        ? kravordlyd.oppdatertRisiko(navnet, f.navn, henvisning)
-        : kravordlyd.risiko(sak, f.navn, henvisning),
-      // VS-U86: etter kategorisetningen.
-      ...dato('klar_over_forholdet'),
-    ];
-  }
-  // Force majeure kan ikke uttrykkes i formatet ennå (#367).
-  throw new KanIkkeUttrykkes(`kategorien ${hoved}/${innhold.underkategori} har ingen brevtekst`);
-}
-
-/**
  * GR-U14, GR-U15 og GR-U32: godkjenningen som er en endringsordre, med hjemmelen også når den
  * står i overskriften (LV-U36). Totalentreprenørens beskrivelse av pålegget står som
  * utdypningen under kravet i brevet kravet står i, og siteres; løsningen tolker den ikke
@@ -277,7 +215,10 @@ export const BREVTEKSTEN_I_FORHOLDET = {
   varseletISvaret: svarordlyd.varseletISvaret,
   svaretGjelder: (krav) => svarordlyd.svaretGjelder(navnetPaaForholdet(krav)),
   blankett: { krav: paaberopelsensDeler, svar: svaretsDeler },
-  krav: (k, t, regler) => [utenOverskrift(forholdstekst(k, t, regler))],
+  // Påberopelsen står alene i brevet (LV-U84 punkt 5), og har bare blankettform.
+  krav: () => {
+    throw new KanIkkeUttrykkes('påberopelsen har bare blankettform');
+  },
   innledning: (krav, { j }) =>
     svarordlyd.innledning(navnetPaaForholdet(krav), j.brevet(krav.dokument)),
   punktet: (p) => (p.art === 'forhold' ? FORHOLDSPUNKTET : undefined),

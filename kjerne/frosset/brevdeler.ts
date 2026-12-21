@@ -323,12 +323,6 @@ export interface Utdypning {
   forbehold?: string;
 }
 
-/** Setningene som ett avsnitt uten overskrift. */
-export const utenOverskrift = (setninger: string[]): Brevpunkt => ({
-  overskrift: null,
-  avsnitt: [setninger.join(' ')],
-});
-
 /** KA-U52 punkt 4, LV-U56: setningen om kravversjonen et krav erstatter. */
 export const kravetErstatter = (erstatter: string, j: Journalen): string =>
   kravetErstatterIBrevet(j.brevet(j.krav(erstatter).dokument));

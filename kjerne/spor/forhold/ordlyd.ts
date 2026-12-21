@@ -1,5 +1,5 @@
 import type { Underkategori } from '../../format/koder.ts';
-import { kravenesOmtale, opplistet } from '../../frosset/ordlyd.ts';
+import { kravenesOmtale } from '../../frosset/ordlyd.ts';
 import type { Kravspor, Standpunkt } from '../../typer.ts';
 import type { Forholdsgruppe, Forholdstilfelle } from './tekst.ts';
 
@@ -38,32 +38,6 @@ export const FORHOLDENES_NAVN: Record<Underkategori, string> = {
 export const paaberopelsenAv = (navn: string) => `Påberopelse av ${navn.toLowerCase()}`;
 
 const paaberopelsen = (navn: string) => paaberopelsenAv(navn).toLowerCase();
-
-/** Påberopelsen i første brev (LV-U41, LV-U43) og i et nytt brev (LV-U56). */
-export const PAABEROPELSENS_ORDLYD = {
-  sakstittel: (tittel: string, kode: string) => `«${tittel}» i sak ${kode}`,
-  mottattEndringsordre: (saken: string, endringsordre: string | null, hjemmel: string) => [
-    `Totalentreprenøren gjør gjeldende krav som følge av en endringsordre fra byggherren for ${saken} (NS 8407 punkt ${hjemmel}).`,
-    `Totalentreprenøren viser til endringsordren «${endringsordre}».`,
-  ],
-  oppdatertEndringsordre: (saken: string, endringsordre: string | null, hjemmel: string) =>
-    `Påberopelsen gjelder endringsordre «${endringsordre}» fra byggherren (NS 8407 punkt ${hjemmel}) for ${saken}.`,
-  kreverEndringsordre: (sak: string, navn: string, hjemmel: string) =>
-    `Totalentreprenøren krever endringsordre i ${sak} for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}.`,
-  /** Kravet og varselet etter punkt 32.2 sier det samme om pålegget, så de står sammen (#2857). */
-  kreverEndringsordreOgVarsler: (sak: string, navn: string, hjemmel: string) =>
-    `Totalentreprenøren påberoper seg at pålegget i ${sak} innebærer en endring, og krever endringsordre for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}. Brevet er varsel etter NS 8407 punkt 32.2.`,
-  oppdatertEndring: (saken: string, navn: string, hjemmel: string) =>
-    `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 punkt ${hjemmel}) for ${saken}.`,
-  risiko: (sak: string, navn: string, henvisning: string) =>
-    `Totalentreprenøren påberoper ${navn.toLowerCase()} i ${sak} etter NS 8407 ${henvisning}.`,
-  oppdatertRisiko: (saken: string, navn: string, henvisning: string) =>
-    `Påberopelsen gjelder ${navn.toLowerCase()} (NS 8407 ${henvisning}) for ${saken}.`,
-  dato: (gjelder: string, dato: string) => `${gjelder} ${dato}.`,
-  datoIBrevet: (dato: string, brev: string) => `${dato} i ${brev}`,
-  tidligereDatoer: (datoene: string[]) =>
-    `Totalentreprenøren oppga tidligere ${opplistet(datoene)}.`,
-};
 
 export const FORHOLDSSVARETS_ORDLYD = {
   varseletISvaret: { '32.2': 'totalentreprenørens varsel etter NS 8407 punkt 32.2' },

@@ -94,7 +94,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'UtdypningUtenPunkt',
     ['frosset/brevtekst.ts', 'kommandoer/skriving.ts:skriv'],
   ],
-  ['frosset/brevdeler.ts', 'brevtekst', 'utenOverskrift', ['spor/forhold/tekst.ts']],
   ['Journalrad.data', 'rad', 'sakstittel', ['format/leser.ts']],
   // #801, #1138: skriv kontrollerer tegnene i sakstittelen og filnavnene i brevet.
   [

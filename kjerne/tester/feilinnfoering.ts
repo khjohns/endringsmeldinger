@@ -985,9 +985,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'godkjenningen som er en endringsordre, sier ikke hva endringen går ut på (GR-U14, § 31.3)',
     fil: `${K}/spor/forhold/ordlyd.ts`,
-    endringer: [
-      ['    : `${innledning} ${kravet}: «${beskrivelse}».`;', '    : `${innledning} ${kravet}.`;'],
-    ],
+    endringer: [["    beskrivelse === null ? '.' : `: «${beskrivelse}».`,", "    '.',"]],
     mal: ['siterer TEs beskrivelse', 'kravversjonen svaret gjelder'],
   },
   {
@@ -1001,7 +999,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F125',
     feilklasse: 'vedleggene står ikke i brevteksten (A4, LV-U2)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  if (nytt.dokumentasjon.length)\n    legg(', '  if (false)\n    legg(']],
+    endringer: [
+      ['  if (nytt.dokumentasjon.length)\n    avsnitt.push(', '  if (false)\n    avsnitt.push('],
+    ],
     mal: ['et brev med vedlegg får et avsnitt'],
   },
   {
@@ -1876,8 +1876,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'brevet sier ikke datoen pålegget ble mottatt (VS-U26, #664)',
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
-      ["...dato('paalegg_mottatt')]", ']'],
-      ["rettidigheten.\n          ...dato('paalegg_mottatt'),", 'rettidigheten.'],
+      [
+        '  const dato = datofeltet && datoer[datofeltet];',
+        "  const dato = datofeltet === 'paalegg_mottatt' ? null : datofeltet && datoer[datofeltet];",
+      ],
     ],
     mal: [
       'en endring der § 32.2 gjelder, med varselet',
@@ -1888,7 +1890,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F254',
     feilklasse: 'brevet sier ikke datoen TE ble klar over forholdet (VS-U26, #664)',
     fil: `${K}/spor/forhold/tekst.ts`,
-    endringer: [["...dato('klar_over_forholdet'),", '']],
+    endringer: [
+      [
+        '  const dato = datofeltet && datoer[datofeltet];',
+        "  const dato = datofeltet === 'klar_over_forholdet' ? null : datofeltet && datoer[datofeltet];",
+      ],
+    ],
     mal: ['svikt viser til § 33.1 b og § 34.1.2', 'annet forhold etter § 33.1 c'],
   },
   {
@@ -3230,7 +3237,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F411',
     feilklasse: 'en revisjon mens forholdet ikke er besvart, mister forbeholdet (GR-U26, GR-08)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/brevdeler.ts`,
     endringer: [
       [
         '    erKravspor(s.spor) &&\n    forbeholdetGjelder(nytt.svar,',
@@ -4018,8 +4025,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
       [
-        '    const tidligere = nyVersjon ? opplysninger.slice(0, -1) : [];',
-        '    const tidligere = opplysninger.slice(0, 0);',
+        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, -1)',
+        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, 0)',
       ],
     ],
     mal: [
@@ -4034,8 +4041,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [
       [
-        '    const tidligere = nyVersjon ? opplysninger.slice(0, -1) : [];',
-        '    const tidligere = nyVersjon ? opplysninger.slice(0, -1).reverse() : [];',
+        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, -1)',
+        '    ? saken.datoopplysninger.filter((o) => o.felt === datofeltet).slice(0, -1).reverse()',
       ],
     ],
     mal: ['nevner hver tidligere dato, den opprinnelige først'],
@@ -5042,7 +5049,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F569',
     feilklasse:
       'svaret på forholdet ved svikt i et tidligere brev omtales som et avslag (LV-U41, MM-U50)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/spor/forhold/tekst.ts`,
     endringer: [['    : harRisikoen(j.krav(g.gjelder))', '    : false']],
     mal: ['står med ordene det hadde: byggherren har ikke risikoen'],
   },
@@ -9372,8 +9379,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/ordlyd.ts`,
     endringer: [
       [
-        'i ${sak} etter NS 8407 ${henvisning}.`',
-        "i ${sak} etter NS 8407 ${henvisning.replace(' og 34.1.2', '')}.`",
+        'påberoper ${navn.toLowerCase()} etter NS 8407 ${henvisning}.`',
+        "påberoper ${navn.toLowerCase()} etter NS 8407 ${henvisning.replace(' og 34.1.2', '')}.`",
       ],
     ],
     mal: ['svikt viser til § 33.1 b og § 34.1.2'],
@@ -9914,7 +9921,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2731a',
     feilklasse:
       'svaret på kravet meddeler at et varsel kom i tide uten påberopelse før (VS-U108, #2731)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/brevdeler.ts`,
     endringer: [['  return !innsigelsenFoer(p, t);\n}', '  return false;\n}']],
     mal: [
       'VS-U108: § 34.1.2 «ja» uten påberopelse før',
@@ -9934,11 +9941,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2731c',
     feilklasse:
       'svaret bare på varselet meddeler «i tide» uten påberopelse før når en annen kravpost har en innsigelse (VS-U108, VS-U110, #2733)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/brevdeler.ts`,
     endringer: [
       [
         "if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;",
-        "if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4' || erKravpostvarselhjemmel(p.hjemmel)) return false;",
+        "if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4' || p.hjemmel === '34.3.3') return false;",
       ],
     ],
     mal: ['VS-U110: med en innsigelse for én kravpost kan svaret sendes'],
@@ -9947,7 +9954,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2731d',
     feilklasse:
       'svaret på forespørselen etter § 33.6.2 behandles som et varsel og utelates (VS-U108, #2731)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/brevdeler.ts`,
     endringer: [['|| !erVarselhjemmel(p.hjemmel) ||', '||']],
     mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
   },
@@ -11625,6 +11632,75 @@ const MUTASJONER: Mutasjon[] = [
       ['if (!like(utenDato(vist.blankettramme), utenDato(laget.blankettramme)))', 'if (false)'],
     ],
     mal: ['kopilisten er en del av det avsenderen kontrollerte'],
+  },
+  {
+    id: 'F3161a',
+    feilklasse:
+      'svaret på en påberopelse i blankettform finner ikke beskrivelsen av pålegget, og avvises (GR-U14, #3161)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [
+      [
+        '      .find((t) => t.noekkel === undefined || t.noekkel === noekkel)?.tekst;',
+        '      .find((t) => t.noekkel === undefined)?.tekst;',
+      ],
+    ],
+    mal: ['endringsordren siterer beskrivelsen fra ruten'],
+  },
+  {
+    id: 'F3161c',
+    feilklasse: 'et samlet svar gjentar forutsetningen fra forholdet i hvert spor (BL-11)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [['(felles && !innsigelser.length)', 'false']],
+    mal: ['følgen ved avslaget og forutsetningen én gang'],
+  },
+  {
+    id: 'F3161d',
+    feilklasse: 'innsigelsen mot hele kravet mangler i forutsetningen for tallene (BL-4, LV-U107)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [
+      [
+        '  const vilkaarene = [...b.forholdet, ...innsigelser];',
+        '  const vilkaarene = [...b.forholdet];',
+      ],
+    ],
+    mal: ['et tidligere avslag og en innsigelse mot hele kravet'],
+  },
+  {
+    id: 'F3161e',
+    feilklasse:
+      'svaret på forholdet sier ikke at det forutsetter at innsigelsen mot varselet ikke fører frem (LV-U107)',
+    fil: `${K}/spor/forhold/tekst.ts`,
+    endringer: [['        ...(forutsetterVarselet ? [felt(', '        ...(false ? [felt(']],
+    mal: ['for sent varsel etter punkt 32.2 står først'],
+  },
+  {
+    id: 'F3168d',
+    feilklasse: 'to brev med samme nummer i saken nevnes med bare nummeret (BL-20)',
+    fil: `${K}/frosset/blankettdeler.ts`,
+    endringer: [['.length === 1;\n    const tekst', '.length >= 1;\n    const tekst']],
+    mal: ['to brev med samme nummer i saken'],
+  },
+  {
+    id: 'F3168f',
+    feilklasse: 'forespørselen fastholder innsigelsen uten å si det i kilden (BL-19)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [["{ erklaering: 'fastholder' }", '{}']],
+    mal: ['forespørselen fastholder innsigelsen'],
+  },
+  {
+    id: 'F3168g',
+    feilklasse: 'innsigelsen som gjentas, viser bare til brevet og ikke til innsigelsen (#3168)',
+    fil: `${K}/frosset/blankettdeler.ts`,
+    endringer: [['kilden.length === 1 ? kilden[0]!.id : undefined', 'undefined']],
+    mal: ['gir opp innsigelsen med det første brevet som kilde'],
+  },
+  {
+    id: 'F3161g',
+    feilklasse:
+      'begrunnelsen for en innsigelse med et alternativt tall har ikke noe felt i skjemaet (BL-8)',
+    fil: `${K}/frosset/tekst.ts`,
+    endringer: [['        return hjemmel && iRaden', '        return !hjemmel && iRaden']],
+    mal: ['skjemaet får ett sted per kravpost'],
   },
 ];
 /** En kopi av arbeidstreet. */
