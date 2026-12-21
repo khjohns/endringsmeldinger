@@ -267,7 +267,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const journal = await journalen(sakId);
         expect(journal).toHaveLength(2);
         const rad = journal[1];
-        expect(rad.format).toBe(4);
+        expect(rad.format).toBe(5);
         // LV-U103: journalen har opplysningene slik de var da brevet ble sendt.
         expect(brevhodeI(rad)).toEqual(hode);
         // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
@@ -403,9 +403,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 4],
-        [2, 'dokument_registrert', 4],
-        [3, 'dokument_registrert', 4],
+        [1, 'sak_opprettet', 5],
+        [2, 'dokument_registrert', 5],
+        [3, 'dokument_registrert', 5],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);

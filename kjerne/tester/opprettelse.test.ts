@@ -18,7 +18,7 @@ describe('opprettelsen av en KOE-sak (#664)', () => {
   it('TE får `sak_opprettet` i formatet, med tittelen uten mellomrom rundt og sakstypen krav_om_endringsordre', () => {
     expect(opprettelse({ type: 'opprett_sak', sakstittel: '  Ny peling ' }, 'TE')).toEqual({
       godtatt: true,
-      format: 4,
+      format: 5,
       data: { sakstittel: 'Ny peling', sakstype: 'krav_om_endringsordre' },
     });
   });

@@ -104,7 +104,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
       versjon: 1,
       aktor_rolle: 'TE',
       aktor_team_id: catendaId(o.prosjekt.teTeam),
-      format: 4,
+      format: 5,
       prosjekt_id: o.prosjekt.id,
       sakstype: 'krav_om_endringsordre',
     });
