@@ -20,9 +20,10 @@ BEGIN
 
   BEGIN TRANSACTION;
   -- Én kjører velger om gangen, så vilkåret om én levering i saken leser leasen en annen kjører
-  -- nettopp har gitt. Velger en annen kjører nå, får denne ingen jobb og venter ikke (READPAST).
+  -- nettopp har gitt. Valget tar millisekunder; holder en annen transaksjon låsen lenger, får denne
+  -- kjøreren ingen jobb etter 2 s, som når READPAST hopper over en låst jobb.
   DECLARE @laas int;
-  EXEC @laas = sp_getapplock @Resource = N'koe.jobb:valg', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 0;
+  EXEC @laas = sp_getapplock @Resource = N'koe.jobb:valg', @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 2000;
   IF @laas < 0 GOTO ferdig;
   INSERT @utloept (jobb_id, lease, startet)
   SELECT jobb_id, lease, lease_startet
