@@ -17,14 +17,17 @@ const KJEDEN = MAALMODELL.forlop.find((f) => f.id === 'F-3175-1')!;
 /** Steget der EO-20 sendes, og stegene før det. */
 const TIL_EO_20 = 6;
 
-/** Kjeden til og med EO-20, med journalene etter sakskoden. */
-async function kjeden(forloep: Forloep = KJEDEN): Promise<Map<string, Journalrad[]>> {
+/** Kjeden til og med steget `til`, med journalene etter sakskoden. */
+async function kjeden(
+  forloep: Forloep = KJEDEN,
+  til = TIL_EO_20
+): Promise<Map<string, Journalrad[]>> {
   const bane = minnebane();
   const saker = (forloep.saker ?? []).map(({ kode, tittel }) => {
     const sakskode = sakskodeFra(kode);
     return minnebane({ sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
   });
-  const k = await kjoer({ ...forloep, kontroller: [] }, bane, { saker, til: TIL_EO_20 });
+  const k = await kjoer({ ...forloep, kontroller: [] }, bane, { saker, til });
   const journalene = [await bane.journal(), ...(await Promise.all(saker.map((s) => s.journal())))];
   return new Map(
     [...k.saker].map(([kode, x]) => [
@@ -73,6 +76,45 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       'Posten erstatter V1 i endringsordre EO-14, som totalentreprenøren bestrider i sak KOE-20.'
     );
     expect(tekst).not.toContain('Tillegget');
+  });
+
+  describe('tillegget for gruppen når flere poster eller avslag erstatter (EO-U61)', () => {
+    /** Linjene i brevet med EO-2, siste steg i bevis-saken. */
+    const eo2 = async (id: string) => {
+      const forloep = MAALMODELL.forlop.find((f) => f.id === id)!;
+      return avsnittene((await kjeden(forloep, forloep.steg.length)).get('EO-2')!).flatMap((a) =>
+        a.split('\n')
+      );
+    };
+
+    it('to poster på 160 000 og 70 000 kr som erstatter V1 på 180 000 kr, gir ett tillegg på 50 000 kr for gruppen (F-3175-K3)', async () => {
+      const tekst = await eo2('F-3175-K3');
+      expect(tekst.filter((a) => a.startsWith('Tillegget'))).toEqual([
+        'Tillegget samlet for det som erstatter V1 i endringsordre EO-1, er 50\u00a0000\u00a0kr.',
+      ]);
+    });
+
+    it('et avslag i gruppen teller 0 kr: en post på 160 000 kr og et avslag mot V1 på 180 000 kr gir −20 000 kr (F-3175-K8)', async () => {
+      const tekst = await eo2('F-3175-K8');
+      expect(tekst.filter((a) => a.startsWith('Tillegget'))).toEqual([
+        'Tillegget samlet for det som erstatter V1 i endringsordre EO-1, er −20\u00a0000\u00a0kr.',
+      ]);
+    });
+
+    it('en post uten samlet beløp i gruppen gir ikke noe tillegg (F-3175-K9)', async () => {
+      const tekst = (await eo2('F-3175-K9')).join('\n');
+      expect(tekst).toContain(
+        'Posten erstatter V1 i endringsordre EO-1, som totalentreprenøren bestrider i sak KOE-2.'
+      );
+      expect(tekst).not.toContain('Tillegget');
+    });
+
+    it('grupper som overlapper, slås sammen: V7 erstatter V1 og V2, V8 erstatter V2, og tillegget er 210 000 mot 180 000 kr (F-3175-K10)', async () => {
+      const tekst = await eo2('F-3175-K10');
+      expect(tekst.filter((a) => a.startsWith('Tillegget'))).toEqual([
+        'Tillegget samlet for det som erstatter V1 i endringsordre EO-1 og V2 i endringsordre EO-1, er 30\u00a0000\u00a0kr.',
+      ]);
+    });
   });
 
   it('EO-saken er ikke forstått når henvisningsraden bestrider et utsagn som ikke er en post eller et avslag i endringsordren (MM-U2)', async () => {

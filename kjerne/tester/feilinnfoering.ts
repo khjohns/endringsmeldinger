@@ -11459,6 +11459,19 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['  if (!utled(eoLest, kjerne.regler).forstaatt)\n', '  if (false)\n']],
     mal: ['i en EO-sak kjernen ikke forstår, avvises'],
   },
+  {
+    id: 'F3175s',
+    feilklasse:
+      'grupper av poster som erstatter, og som overlapper, slås ikke sammen, så tillegget regnes for hver del (EO-U61)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [
+      [
+        'grupper.filter((g) => ider.some((id) => g.erstattet.has(id)))',
+        'grupper.filter(() => false)',
+      ],
+    ],
+    mal: ['grupper som overlapper, slås sammen'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
