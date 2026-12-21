@@ -696,7 +696,9 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fyllIrregulaerEndring();
     await sendBrevet();
     await screen.findByText(SENDEFEIL.nyttNummer);
-    expect(nySakKropp(send.mock.calls[0][0], 'id').brevtittel).toContain('KOE-17');
+    expect(nySakKropp(send.mock.calls[0][0], 'id')).toMatchObject({
+      brevtittel: expect.stringContaining('KOE-17'),
+    });
     const avkrysning = screen.getByRole('checkbox', {
       name: 'Jeg har kontrollert brevet',
     }) as HTMLInputElement;
@@ -708,7 +710,9 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fireEvent.click(avkrysning);
     await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
     await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
-    expect(nySakKropp(send.mock.calls[1][0], 'id').brevtittel).toContain('KOE-18');
+    expect(nySakKropp(send.mock.calls[1][0], 'id')).toMatchObject({
+      brevtittel: expect.stringContaining('KOE-18'),
+    });
   });
 
   it('MM-U58: endres bare kontraktsforkortelsen, står serverens melding om merkingen og ikke meldingen om nummeret, og brevet kontrolleres på nytt', async () => {
