@@ -93,6 +93,21 @@ export function saksmapper(sakskode: Sakskode, harKode: boolean): Saksmapper {
   };
 }
 
+/**
+ * Navnet på mappen for saken, og reservenavnet med topicens nummer. En sak uten kode ved første
+ * levering får mappen med topicens nummer og beholder den (arbeidsvalget 21.12 i #3027), så
+ * leveringen bruker reservemappen når den finnes. `kode` er koden fra et annet oppdrag i saken,
+ * fordi jobbene i en sak ikke leveres i rekkefølge.
+ */
+export function saksmappenavn(
+  mapper: Saksmapper,
+  kode: string | null,
+  topicNummer: number | null
+): { reserve: string | null; navn: string | null } {
+  const reserve = topicNummer === null ? null : `Topic ${topicNummer}`;
+  return { reserve, navn: mapper.sak ?? kode ?? reserve };
+}
+
 /** Prosjektet har ingen kontraktsforkortelse, så brevet kan ikke merkes (S2 A i #1497). */
 export class KontraktsforkortelseMangler extends Error {}
 

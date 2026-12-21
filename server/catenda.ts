@@ -588,13 +588,8 @@ export class CatendaOAuth {
    * er eksakt, så navnet sammenlignes her (#783 punkt 1).
    */
   async finnDokument(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
-    const rader = await this.samling(dokumentsti(maal), token, {
-      scope: 'all',
-      parentId: maal.folder_id ?? 'root',
-      search: navn,
-    });
-    const treff = rader.filter((rad) => rad.name === navn);
     // Catenda gir de samme dokumentene ved neste forsøk, så jobben parkeres (#877, #895-6).
+    const treff = await this.#finnElement(maal, maal.folder_id ?? 'root', navn, token, () => true);
     if (treff.length > 1) throw new VarigCatendaavvik('Flere dokumenter har samme navn');
     return treff.length ? lestId(treff[0].id) : null;
   }
@@ -616,18 +611,10 @@ export class CatendaOAuth {
       failOnDocumentExists: true,
       ...(maal.folder_id ? { parentId: maal.folder_id } : {}),
     };
-    let svar: unknown;
-    try {
-      svar = await forespoersel(this.#oppsett, 'POST', dokumentsti(maal), {
-        token,
-        fil: { innhold: dokument.innhold, hoder: { 'Bimsync-Params': asciiJson(parametre) } },
-      });
-    } catch (feil) {
-      if (feil instanceof CatendaAvvisning && feil.status === 409) return null;
-      throw feil;
-    }
-    const rad = Array.isArray(svar) && svar.length === 1 ? svar[0] : svar;
-    return idFraSvar(rad, 'id', 'Catenda svarte uten dokument');
+    const rad = await this.#opprettElement(maal, token, {
+      fil: { innhold: dokument.innhold, hoder: { 'Bimsync-Params': asciiJson(parametre) } },
+    });
+    return rad === null ? null : idFraSvar(rad, 'id', 'Catenda svarte uten dokument');
   }
 
   /**
@@ -635,13 +622,12 @@ export class CatendaOAuth {
    * mapper (`document.type` er `folder`), og aldri i roten av biblioteket (LV-U106).
    */
   async finnMappe(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
-    const rader = await this.samling(dokumentsti(maal), token, {
-      scope: 'all',
-      parentId: foreldermappe(maal),
-      search: navn,
-    });
-    const treff = rader.filter(
-      (rad) => rad.name === navn && erObjekt(rad.document) && rad.document.type === 'folder'
+    const treff = await this.#finnElement(
+      maal,
+      foreldermappe(maal),
+      navn,
+      token,
+      (rad) => erObjekt(rad.document) && rad.document.type === 'folder'
     );
     if (treff.length > 1) throw new VarigCatendaavvik('Flere mapper har samme navn');
     return treff.length ? mappeId(treff[0].id) : null;
@@ -655,25 +641,52 @@ export class CatendaOAuth {
    * @throws UsikkertCatendautfall når mappen kan være laget
    */
   async opprettMappe(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
+    const rad = await this.#opprettElement(maal, token, {
+      json: {
+        name: navn,
+        document: { type: 'folder' },
+        parentId: foreldermappe(maal),
+        failOnDocumentExists: true,
+      },
+    });
+    if (rad === null) return null;
+    if (!erObjekt(rad) || !erTekst(rad.id))
+      throw new UsikkertCatendautfall('Catenda svarte uten mappe');
+    return mappeId(rad.id);
+  }
+
+  /** Elementene med navnet rett under `forelder` som `passer`, sammenlignet her (#783 punkt 1). */
+  async #finnElement(
+    maal: Dokumentmaal,
+    forelder: string,
+    navn: string,
+    token: string,
+    passer: (rad: Rad) => boolean
+  ): Promise<Rad[]> {
+    const rader = await this.samling(dokumentsti(maal), token, {
+      scope: 'all',
+      parentId: forelder,
+      search: navn,
+    });
+    return rader.filter((rad) => rad.name === navn && passer(rad));
+  }
+
+  /** Elementet Catenda svarte med, eller `null` når navnet alt er tatt (409). */
+  async #opprettElement(
+    maal: Dokumentmaal,
+    token: string,
+    kropp:
+      | { json: Record<string, unknown> }
+      | { fil: { innhold: Uint8Array; hoder: Record<string, string> } }
+  ): Promise<unknown> {
     let svar: unknown;
     try {
-      svar = await forespoersel(this.#oppsett, 'POST', dokumentsti(maal), {
-        token,
-        json: {
-          name: navn,
-          document: { type: 'folder' },
-          parentId: foreldermappe(maal),
-          failOnDocumentExists: true,
-        },
-      });
+      svar = await forespoersel(this.#oppsett, 'POST', dokumentsti(maal), { token, ...kropp });
     } catch (feil) {
       if (feil instanceof CatendaAvvisning && feil.status === 409) return null;
       throw feil;
     }
-    const rad = Array.isArray(svar) && svar.length === 1 ? svar[0] : svar;
-    if (!erObjekt(rad) || !erTekst(rad.id))
-      throw new UsikkertCatendautfall('Catenda svarte uten mappe');
-    return mappeId(rad.id);
+    return Array.isArray(svar) && svar.length === 1 ? svar[0] : svar;
   }
 
   /**

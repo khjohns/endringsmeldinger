@@ -275,13 +275,15 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
  * Dokumentene og mappene i biblioteket, med `forelder/navn` som nøkkel, og
  * dokumentreferansene per topic.
  */
-const dokumenter = new Map<string, string>();
-const mapper = new Map<string, string>();
+const elementer = new Map<string, { id: string; type: 'file' | 'folder' }>();
 const referanser = new Map<string, { guid: string; document_guid: string }[]>();
+const noekkelFor = (forelder: unknown, navn: unknown) =>
+  `${typeof forelder === 'string' && forelder ? hex(forelder) : 'root'}/${navn}`;
 
 /**
  * Kallene jobbkjøreren gjør når et brev leveres (#1221): biblioteket (`finnDokument`,
- * `lastOppDokument`) og dokumentreferansene på topicen. `true` når kallet er besvart.
+ * `lastOppDokument`, `finnMappe`, `opprettMappe`) og dokumentreferansene på topicen.
+ * `true` når kallet er besvart.
  */
 async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
   const sti = url.pathname;
@@ -291,25 +293,25 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
     hex(bibliotek[1]) === hex(katalog.catendaProsjekt) &&
     hex(bibliotek[2]) === hex(katalog.bibliotek)
   ) {
-    const forelder = hex(url.searchParams.get('parentId') ?? 'root');
     if (req.method === 'GET') {
-      const noekkel = `${forelder}/${url.searchParams.get('search') ?? ''}`;
-      const treff = [
-        ...[...dokumenter].filter(([n]) => n === noekkel).map(([, id]) => ({ id, type: 'file' })),
-        ...[...mapper].filter(([n]) => n === noekkel).map(([, id]) => ({ id, type: 'folder' })),
-      ].map(({ id, type }) => ({ id, name: noekkel.split('/').pop(), document: { type } }));
+      const navn = url.searchParams.get('search') ?? '';
+      const funnet = elementer.get(noekkelFor(url.searchParams.get('parentId'), navn));
+      const treff = funnet ? [{ id: funnet.id, name: navn, document: { type: funnet.type } }] : [];
       svarJson(res, side(url, treff));
       return true;
     }
-    // Mappen for saken (#3027): et navn som er tatt i forelderen, gir 409, som i Catenda.
+    // Et navn som er tatt i forelderen, gir 409, som i Catenda (#3027).
+    const lagre = (noekkel: string, type: 'file' | 'folder') => {
+      if (elementer.has(noekkel)) return null;
+      elementer.set(noekkel, { id: hex(randomUUID()), type });
+      return elementer.get(noekkel)!.id;
+    };
+    // Mappen for saken (#3027) sendes som JSON, dokumentet som fil med `Bimsync-Params`.
     if (req.method === 'POST' && !req.headers['bimsync-params']) {
       const { name, parentId } = JSON.parse(await lesKropp(req));
-      const noekkel = `${hex(parentId)}/${name}`;
-      if (mapper.has(noekkel) || dokumenter.has(noekkel)) svarJson(res, { feil: 'finnes' }, 409);
-      else {
-        mapper.set(noekkel, hex(randomUUID()));
-        svarJson(res, { id: mapper.get(noekkel), name, document: { type: 'folder' } });
-      }
+      const id = lagre(noekkelFor(parentId, name), 'folder');
+      if (id) svarJson(res, { id, name, document: { type: 'folder' } });
+      else svarJson(res, { feil: 'finnes' }, 409);
       return true;
     }
     if (req.method === 'POST') {
@@ -321,13 +323,12 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
         return true;
       }
       const { name, parentId } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
-      const noekkel = `${parentId ? hex(parentId) : 'root'}/${name}`;
-      if (dokumenter.has(noekkel) || mapper.has(noekkel)) svarJson(res, { feil: 'finnes' }, 409);
+      const id = lagre(noekkelFor(parentId, name), 'file');
+      if (!id) svarJson(res, { feil: 'finnes' }, 409);
       else {
         // Brevet som PDF, slik jobbkjøreren leverer det, i mappa for skjermbildene (#2738).
         writeFileSync(`${UT}/levert-${basename(String(name))}`, Buffer.concat(deler));
-        dokumenter.set(noekkel, hex(randomUUID()));
-        svarJson(res, [{ id: dokumenter.get(noekkel), name }]);
+        svarJson(res, [{ id, name }]);
       }
       return true;
     }

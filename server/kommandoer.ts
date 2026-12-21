@@ -500,11 +500,7 @@ export type Avvist<A> = { skriv: false; avvisning: A };
  * med raden før (VS-U53).
  */
 export type Skriveutfall<A> =
-  | {
-      skriv: true;
-      rad: Journalrad;
-      /** Oppdraget for raden, med målet og mappene for saken etter skrivingen (#3027). */
-      oppdrag: (maal: Oppdragsmaal) => Oppdragsrad | null;
+  | (Godtatt & {
       /** Henvisningsradene etter den siste raden, én per berørt sak (#2998). */
       henvisninger?: readonly Henvisningen[];
       neste?: (grunnlag: {
@@ -512,7 +508,7 @@ export type Skriveutfall<A> =
         journal: Journalrad[];
         sakskode: Sakskode;
       }) => Skriveutfall<A>;
-    }
+    })
   | Avvist<A>;
 
 /** Kommandoen er skrevet før; brevet fra kvitteringen. */
@@ -648,7 +644,10 @@ export async function skrivHendelse<A>(
   return medNyttForsoek(forsoek, forventet);
 }
 
-/** En rad kjernen har godtatt, med oppdraget når målet er lest. */
+/**
+ * En rad kjernen har godtatt, med oppdraget når målet er lest. Målet har mappene for saken etter
+ * skrivingen (#3027).
+ */
 export type Godtatt = {
   skriv: true;
   rad: Journalrad;
