@@ -12,7 +12,9 @@
     Blankettradrute,
     Blankettrute,
   } from '#kjerne/typer.ts';
-  import { boksene, delbar, erPostnummer, harTall, holdtSammen, tallkolonnene } from './blanketten';
+  import { boksene, delbar, erPostnummer, harTall, tallkolonnene } from './blanketten';
+
+  import Samlettekst from './Samlettekst.svelte';
 
   let { avsnitt }: { avsnitt: Pick<Avsnitt, 'overskrift'> & { oppbygning: Blankett } } = $props();
   const uid = $props.id();
@@ -29,19 +31,12 @@
   type Tabell = Extract<Blankettrute, { art: 'tabell' }>;
 </script>
 
-{#snippet teksten(
-  tekst: string,
-  deles = false
-)}{#each holdtSammen(tekst) as d, i (i)}{#if i % 2}<span class="samlet">{d}</span>{:else}{deles
-        ? delbar(d)
-        : d}{/if}{/each}{/snippet}
-
 {#snippet leddet(
   l: Blankettledd,
   deles: boolean
 )}{#if l.art === 'delhenvisning'}{l.del}{:else if l.art === 'beloep' || l.art === 'dager'}<span
       class="samlet">{l.tekst}</span
-    >{:else}{@render teksten(l.tekst, deles)}{/if}{/snippet}
+    >{:else}<Samlettekst tekst={l.tekst} {deles} />{/if}{/snippet}
 
 {#snippet leddene(ledd: Blankettledd[], deles = false)}{#each ledd as l, i (i)}{#if l.standpunkt}<b
         >{@render leddet(l, deles)}</b
@@ -50,7 +45,7 @@
 {#snippet cellen(c: Blankettcelle)}{#if c.ledetekst}<span class="ledetekst">{c.ledetekst}</span
     >{/if}
   {@render leddene(c.tekst, true)}{c.merke ?? ''}
-  {#if c.tillegg}<span class="tillegg">{@render teksten(c.tillegg, true)}</span>{/if}{/snippet}
+  {#if c.tillegg}<span class="tillegg"><Samlettekst tekst={c.tillegg} deles /></span>{/if}{/snippet}
 
 {#snippet ruten(r: Blankettradrute)}
   {#if r.art === 'tallrad'}
@@ -65,19 +60,19 @@
         <dl>
           {#each r.tekster as t (t.noekkel)}
             <dt>{t.navn}</dt>
-            <dd data-testid="utdypning">{@render teksten(t.tekst)}</dd>
+            <dd data-testid="utdypning"><Samlettekst tekst={t.tekst} /></dd>
           {/each}
         </dl>
       {:else}
         {#each r.tekster as t (t.noekkel)}
-          <p class="utdypning" data-testid="utdypning">{@render teksten(t.tekst)}</p>
+          <p class="utdypning" data-testid="utdypning"><Samlettekst tekst={t.tekst} /></p>
         {/each}
       {/if}
     </div>
   {:else if r.tillegg !== undefined || r.verdi || (r.ledetekst && r.tekst.some((l) => l.standpunkt))}
     <div class="svarrad" class:med-verdi={r.verdi}>
       <p class="sporsmaal">
-        {#if r.ledetekst}<span>{@render teksten(r.ledetekst, true)}</span>{/if}
+        {#if r.ledetekst}<span><Samlettekst tekst={r.ledetekst} deles /></span>{/if}
         {#if r.tillegg}<span>{r.tillegg}</span>{/if}
       </p>
       <p>{@render leddene(r.tekst)}</p>
@@ -311,11 +306,8 @@
     color: var(--blankett-dempet);
     font-size: calc(9em / 11);
   }
-  .sporsmaal span {
+  .sporsmaal > span {
     display: block;
-  }
-  .sporsmaal .samlet {
-    display: inline;
   }
   .postrad {
     display: grid;
@@ -425,12 +417,6 @@
     /* Navnene får bredden tallene ikke trenger. */
     :is(th, td).tall {
       width: 1%;
-    }
-  }
-  /* Ved 320 px (WCAG 1.4.10) er bare tallene i tallkolonnen samlet, så ingenting går ut av boksen. */
-  @container (max-width: 260px) {
-    :not(.tall) > .samlet {
-      white-space: normal;
     }
   }
 </style>

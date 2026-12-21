@@ -30,7 +30,12 @@ const KOMPONENTER = join(ROT, 'src', 'lib', 'components');
 const FILTYPER = new Set(['.svelte', '.css', '.ts', '.js', '.json', '.md', '.html', '.py']);
 const VARDEN = join(KOMPONENTER, 'varden');
 /** Filene som setter brevet i avsenderens skrift (system.md, «Typografi»). */
-const BREVFILER = new Set(['Brev.svelte', 'Forholdssvar.svelte']);
+const BREVFILER = new Set([
+  'Blankettbrev.svelte',
+  'Blankettdel.svelte',
+  'Brev.svelte',
+  'Forholdssvar.svelte',
+]);
 
 /** Det en tekst nevner i backticks, sortert på art. */
 export function henvisninger(tekst: string): {

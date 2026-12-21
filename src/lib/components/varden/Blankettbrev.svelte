@@ -5,8 +5,8 @@
 <script lang="ts">
   import type { Avsnitt, Blankettramme, Referansefelt } from '#kjerne/typer.ts';
   import Blankettdel from './Blankettdel.svelte';
+  import Samlettekst from './Samlettekst.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
-  import { delbar, holdtSammen } from './blanketten';
 
   let {
     ramme,
@@ -28,14 +28,10 @@
   const navnene = $derived(ramme.underskrift.navn);
 </script>
 
-{#snippet teksten(tekst: string)}{#each holdtSammen(tekst) as d, i (i)}{#if i % 2}<span
-        class="samlet">{d}</span
-      >{:else}{delbar(d)}{/if}{/each}{/snippet}
-
 {#snippet feltet(f: Referansefelt, felt: string)}
   <div class={felt}>
     <dt>{f.etikett}</dt>
-    {#each f.verdier as v, i (i)}<dd>{@render teksten(v)}</dd>{/each}
+    {#each f.verdier as v, i (i)}<dd><Samlettekst tekst={v} deles /></dd>{/each}
   </div>
 {/snippet}
 
@@ -58,7 +54,7 @@
       </p>
     {/if}
     <div class="topp">
-      <h2>{@render teksten(tittel)}</h2>
+      <h2><Samlettekst tekst={tittel} deles /></h2>
       {#if ramme.merknad !== null}<p>{ramme.merknad}</p>{/if}
     </div>
     <dl class="hodefelt">
@@ -72,9 +68,10 @@
           <dt>{v.etikett}</dt>
           {#each v.linjer as linje, j (j)}
             <dd>
-              {#each linje as l, k (k)}{@render teksten(
-                  l.art === 'delhenvisning' ? String(l.del) : l.tekst
-                )}{/each}
+              {#each linje as l, k (k)}<Samlettekst
+                  tekst={l.art === 'delhenvisning' ? String(l.del) : l.tekst}
+                  deles
+                />{/each}
             </dd>
           {/each}
         </div>
@@ -98,7 +95,9 @@
           {#if n.etikett !== null}<span class="ledetekst">{n.etikett}</span>{/if}
           <b>{n.navn}</b>
           {#if n.stilling !== null}<span>{n.stilling}</span>{/if}
-          {#if n.telefon !== null}<span class="telefon">{@render teksten(n.telefon)}</span>{/if}
+          {#if n.telefon !== null}<span class="telefon"
+              ><Samlettekst tekst={n.telefon} deles /></span
+            >{/if}
         </p>
       {/each}
     </div>
@@ -203,9 +202,6 @@
   .uten-form {
     margin-bottom: var(--spacing-3);
     white-space: pre-line;
-  }
-  .samlet {
-    white-space: nowrap;
   }
   .underskrift {
     margin: 18px 0 14px;
