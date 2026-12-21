@@ -4,7 +4,6 @@
 -->
 <script lang="ts">
   import type {
-    Avsnitt,
     Blankett,
     Blankettcelle,
     Blankettledd,
@@ -16,15 +15,13 @@
 
   import Samlettekst from './Samlettekst.svelte';
 
-  let { avsnitt }: { avsnitt: Pick<Avsnitt, 'overskrift'> & { oppbygning: Blankett } } = $props();
+  let { overskrift, blankett }: { overskrift?: string; blankett: Blankett } = $props();
   const uid = $props.id();
 
-  const nummer = $derived(avsnitt.oppbygning.del);
+  const nummer = $derived(blankett.del);
   /** Overskriften uten delnummeret, som har sin egen plass foran (BL-17). */
   const navnet = $derived(
-    nummer === undefined
-      ? avsnitt.overskrift
-      : avsnitt.overskrift?.slice(String(nummer).length).trimStart()
+    nummer === undefined ? overskrift : overskrift?.slice(String(nummer).length).trimStart()
   );
   const fotnoten = (merke: string, boks: number) => `${uid}-note-${boks}-${merke.length}`;
   const spenn = (rad: Blankettrad) => rad.celler.length - (erPostnummer(rad.celler[0]) ? 1 : 0);
@@ -34,9 +31,11 @@
 {#snippet leddet(
   l: Blankettledd,
   deles: boolean
-)}{#if l.art === 'delhenvisning'}{l.del}{:else if l.art === 'beloep' || l.art === 'dager'}<span
-      class="samlet">{l.tekst}</span
-    >{:else}<Samlettekst tekst={l.tekst} {deles} />{/if}{/snippet}
+)}{#if l.art === 'delhenvisning'}{l.del}{:else}<Samlettekst
+      tekst={l.tekst}
+      {deles}
+      hel={harTall([l])}
+    />{/if}{/snippet}
 
 {#snippet leddene(ledd: Blankettledd[], deles = false)}{#each ledd as l, i (i)}{#if l.standpunkt}<b
         >{@render leddet(l, deles)}</b
@@ -51,7 +50,7 @@
   {#if r.art === 'tallrad'}
     <div class="svarrad tallrad" class:betinget={r.vilkaar !== undefined}>
       <p>{r.ledetekst}{r.vilkaar === undefined ? '' : ` ${r.vilkaar}`}</p>
-      <p class="tall"><b>{@render leddene(r.verdi)}</b></p>
+      <p class="tall"><b>{@render leddene(r.verdi, true)}</b></p>
     </div>
   {:else if r.art === 'utdypning'}
     <div class="felt partstekst">
@@ -78,8 +77,8 @@
       <p>{@render leddene(r.tekst)}</p>
       {#if r.verdi}
         <p class="tall">
-          {#if harTall(r.verdi)}<b>{@render leddene(r.verdi)}</b>{:else}<span class="uten-tall"
-              >{@render leddene(r.verdi)}</span
+          {#if harTall(r.verdi)}<b>{@render leddene(r.verdi, true)}</b>{:else}<span
+              class="uten-tall">{@render leddene(r.verdi, true)}</span
             >{/if}
         </p>
       {/if}
@@ -172,7 +171,7 @@
 {/snippet}
 
 <div class="del">
-  {#each boksene(avsnitt.oppbygning) as boks, b (b)}
+  {#each boksene(blankett) as boks, b (b)}
     {#if boks.art === 'kravpost'}
       <div class="boks" role="group" aria-labelledby={`${uid}-post-${b}-0 ${uid}-post-${b}-1`}>
         {@render posten(boks.rad, `${uid}-post-${b}`)}
@@ -213,10 +212,13 @@
   .del {
     --nr: 40px;
     --oppgjoer: 150px;
-    --tall: 120px;
+    --tallbredde: 120px;
+    /* Et langt beløp gjør kolonnen bredere, så det ikke går ut av boksen. */
+    --tall: minmax(var(--tallbredde), min-content);
     --cellerom: 5px 9px 6px;
     container-type: inline-size;
     margin-bottom: var(--spacing-3);
+    color: var(--blankett-strek);
     font-family: var(--font-brev);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
@@ -246,9 +248,6 @@
   }
   b {
     font-weight: 600;
-  }
-  .samlet {
-    white-space: nowrap;
   }
   .felt,
   .svarrad > p,
@@ -323,7 +322,8 @@
   .postrad.nummerert.med-oppgjoer {
     grid-template-columns: var(--nr) minmax(0, 1fr) var(--oppgjoer) var(--tall);
   }
-  .postrad .nummer {
+  .postrad .nummer,
+  .frist .postrad > :first-child {
     font-weight: 600;
   }
   table {
@@ -339,7 +339,6 @@
   :is(th, td) + :is(th, td) {
     border-left: 1px solid var(--blankett-strek);
   }
-  tr + tr,
   tbody tr {
     border-top: 1px solid var(--blankett-strek);
   }
@@ -358,7 +357,7 @@
     font-weight: 600;
   }
   td.tall {
-    width: var(--tall);
+    width: var(--tallbredde);
   }
   table.nummerert :is(th, td):first-child {
     width: var(--nr);
@@ -387,11 +386,26 @@
     .boks {
       --nr: 32px;
       --oppgjoer: 28%;
-      --tall: max(26%, 92px);
+      --tallbredde: max(26%, 92px);
+      --tall: minmax(var(--tallbredde), min-content);
       --cellerom: 5px;
     }
     table {
       font-size: calc(9em / 11);
+    }
+    /* Spørsmålet står over teksten når raden har en verdi, så ordene ikke deles midt i. */
+    .svarrad.med-verdi {
+      grid-template-columns: minmax(0, 1fr) var(--tall);
+    }
+    .svarrad.med-verdi > .sporsmaal {
+      padding-bottom: 0;
+    }
+    .svarrad.med-verdi > .tall {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+    .svarrad.med-verdi > .sporsmaal + p {
+      border-left: 0;
     }
     /* Oppgjørsformen står under navnet, så ordene i postraden ikke deles midt i. */
     .postrad.med-oppgjoer {

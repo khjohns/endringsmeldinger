@@ -1489,3 +1489,11 @@ export function underOverskriften(
     .split('\n\n')
     .filter((del) => del !== '');
 }
+
+/** Avsnittene i `a` om kravposten eller fristen `noekkel`, i en blankett og i den ordinære formen. */
+export const avsnitteneOm = (a: Avsnitt, noekkel: string): string[] =>
+  a.oppbygning?.art === 'blankett'
+    ? standpunktstekstene(a.oppbygning, noekkel)
+    : a.punkt === noekkel
+      ? underOverskriften(a)
+      : [];

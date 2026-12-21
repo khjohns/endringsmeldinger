@@ -173,7 +173,7 @@
       <div class="tekst" data-testid="laast-tekst">
         {#each punktene as a, i (i)}
           {#if a.oppbygning?.art === 'blankett'}
-            <Blankettdel avsnitt={{ overskrift: a.overskrift, oppbygning: a.oppbygning }} />
+            <Blankettdel overskrift={a.overskrift} blankett={a.oppbygning} />
           {:else if a.punkt !== undefined}
             {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
             {#if a.oppbygning?.art === 'tabell'}

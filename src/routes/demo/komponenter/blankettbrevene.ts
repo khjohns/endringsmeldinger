@@ -120,7 +120,11 @@ function cellen(e: Element): Blankettcelle {
   const [, tekst = '', merke] = /^(.*?)(\*+)?$/.exec(teksten(kopi))!;
   return {
     ...(ledetekst ? { ledetekst: teksten(ledetekst) } : {}),
-    tekst: kopi.querySelector('[data-vis]') ? leddene(kopi, false) : verdien(tekst),
+    tekst: kopi.querySelector('[data-vis]')
+      ? leddene(kopi, false)
+      : e.matches('.sammendrag td') && kopi.querySelector('b')
+        ? leddene(kopi)
+        : verdien(tekst),
     ...(merke ? { merke } : {}),
     ...(tillegg ? { tillegg: teksten(tillegg) } : {}),
   };

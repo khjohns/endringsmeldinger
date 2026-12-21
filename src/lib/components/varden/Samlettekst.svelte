@@ -1,16 +1,19 @@
 <!--
   Tekst i brevblanketten der beløp, dager, postnumre, bestemmelser og koder ikke deles ved
-  linjeskift (#3165). `deles` lar de lange faste ordene deles med bindestrek i smale kolonner.
+  linjeskift (#3165). `hel` holder hele teksten samlet. `deles` lar de lange faste ordene deles med bindestrek i smale kolonner.
 -->
 <script lang="ts">
   import { delbar, holdtSammen } from './blanketten';
 
-  let { tekst, deles = false }: { tekst: string; deles?: boolean } = $props();
+  let {
+    tekst,
+    deles = false,
+    hel = false,
+  }: { tekst: string; deles?: boolean; hel?: boolean } = $props();
 </script>
 
-{#each holdtSammen(tekst) as d, i (i)}{#if i % 2}<span class="samlet">{d}</span>{:else}{deles
-      ? delbar(d)
-      : d}{/if}{/each}
+{#each hel ? ['', tekst] : holdtSammen(tekst) as d, i (i)}{#if i % 2}<span class="samlet">{d}</span
+    >{:else}{deles ? delbar(d) : d}{/if}{/each}
 
 <style>
   .samlet {

@@ -25,7 +25,6 @@
 
   // Datoen settes ved sendingen, så utkastet viser ikke datoen brevkontrollen ble laget.
   const datofeltet = $derived(utkast ? { ...ramme.dato, verdier: [dato] } : ramme.dato);
-  const navnene = $derived(ramme.underskrift.navn);
 </script>
 
 {#snippet feltet(f: Referansefelt, felt: string)}
@@ -81,7 +80,7 @@
   <div data-testid="laast-tekst">
     {#each avsnitt as a, i (i)}
       {#if a.oppbygning?.art === 'blankett'}
-        <Blankettdel avsnitt={{ overskrift: a.overskrift, oppbygning: a.oppbygning }} />
+        <Blankettdel overskrift={a.overskrift} blankett={a.oppbygning} />
       {:else}
         <p class="uten-form">{a.laast}</p>
       {/if}
@@ -90,14 +89,12 @@
   <section class="underskrift">
     <h3>{ramme.underskrift.overskrift}</h3>
     <div class="navnene">
-      {#each navnene as n, i (i)}
+      {#each ramme.underskrift.navn as n, i (i)}
         <p>
           {#if n.etikett !== null}<span class="ledetekst">{n.etikett}</span>{/if}
           <b>{n.navn}</b>
           {#if n.stilling !== null}<span>{n.stilling}</span>{/if}
-          {#if n.telefon !== null}<span class="telefon"
-              ><Samlettekst tekst={n.telefon} deles /></span
-            >{/if}
+          {#if n.telefon !== null}<span><Samlettekst tekst={n.telefon} deles /></span>{/if}
         </p>
       {/each}
     </div>
@@ -117,6 +114,7 @@
 <style>
   .blankett {
     container-type: inline-size;
+    color: var(--blankett-strek);
     font-family: var(--font-brev);
     font-size: 11pt;
     line-height: 1.36;
@@ -244,7 +242,7 @@
     font-size: calc(8.5em / 11);
   }
   footer b {
-    color: var(--ink);
+    color: var(--blankett-strek);
   }
   @container (max-width: 560px) {
     .topp {
