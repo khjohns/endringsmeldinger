@@ -355,7 +355,7 @@ FEILINNFOERINGER = [
      "dokument?.blankettramme === undefined ? 'ordinaer' : 'blankett';", "'ordinaer';",
      "samme avsender får den ordinære profilen for et ordinært brev og blankettens for en blankett"),
     ("S3166b", "PDF-en av en blankett kan ha mer enn de frosne ordene (LV-U2, #3166)", "server/levering.ts",
-     "tekst !== normaliser(gjengiOppdrag(innhold) ?? '')", "false",
+     "tekst !== `${start}${normaliser(gjengi(frosne))}${slutt}`", "false",
      "avviser en del som står to ganger"),
     ("S3166c", "en blankett leveres selv om en av vektene er endret siden den ble sendt (LV-U26, #3166)",
      "server/brevpdf.ts",

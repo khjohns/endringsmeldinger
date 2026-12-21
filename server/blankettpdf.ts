@@ -120,46 +120,40 @@ interface Celle {
   linjer: Linje[];
 }
 
-interface Rad {
-  celler: Celle[];
-  hoeyde: number;
-  /** Rader med samme ramme står i samme rute. Uten ramme har raden ingen streker. */
-  ramme: number | null;
-  grunn: number | null;
+interface Radvalg {
+  /** Rader med samme ramme står i samme rute. Uten ramme har raden ingen streker rundt. */
+  ramme?: number;
+  grunn?: number;
   /** Avstanden over raden, når den ikke står øverst på siden. */
-  over: number;
+  over?: number;
   /** Raden står på samme side som raden over når de får plass. */
-  medForrige: boolean;
-  loddrett: boolean;
-  polstring: [loddrett: number, vannrett: number];
-  nedtil: boolean;
+  medForrige?: boolean;
+  /** Streker mellom cellene. */
+  loddrett?: boolean;
+  polstring?: [loddrett: number, vannrett: number];
+  /** Cellene står nederst i raden. */
+  nedtil?: boolean;
   /** En strek over eller under en rad uten ramme. */
   strekOver?: number;
   strekUnder?: number;
+}
+
+interface Rad extends Radvalg {
+  celler: Celle[];
+  hoeyde: number;
+  over: number;
+  polstring: [loddrett: number, vannrett: number];
   /** Raden med kolonnenavnene, som gjentas når tabellen fortsetter på en ny side. */
   kolonnenavn?: Rad;
 }
 
-interface Radvalg {
-  ramme?: number | null;
-  grunn?: number;
-  over?: number;
-  medForrige?: boolean;
-  loddrett?: boolean;
-  polstring?: [number, number];
-  nedtil?: boolean;
-  strekOver?: number;
-  strekUnder?: number;
-}
-
 const sum = (tall: readonly number[]) => tall.reduce((a, b) => a + b, 0);
 
-/** Teksten uten linjeskift og skilletegn PDF-en ikke setter, som `skrivBrevPdf` gjør. */
-const paaLinjer = (tekst: string) =>
-  tekst
-    .replace(/\r\n?/g, '\n')
-    .replace(/[\t\f\v]/g, ' ')
-    .split('\n');
+/** Teksten slik PDF-en setter den: CR som linjeskift, og tabulator, FF og VT som mellomrom. */
+export const normaliser = (tekst: string) =>
+  tekst.replace(/\r\n?/g, '\n').replace(/[\t\f\v]/g, ' ');
+
+const paaLinjer = (tekst: string) => normaliser(tekst).split('\n');
 
 const ord = (tekst: string) => paaLinjer(tekst).join(' ');
 
@@ -227,15 +221,19 @@ function bryt(l: Lerret, a: Avsnittet, bredde: number): Linje[] {
       linje.push({ tekst: ' ', stil: foran! });
       naa += luft;
     }
-    while (maal(rest) > bredde) {
+    if (b > bredde) {
       const tegnene = rest.flatMap((x) => [...x.tekst].map((tekst) => ({ tekst, stil: x.stil })));
-      let n = 0;
-      for (let w = 0; n < tegnene.length && (w += maal([tegnene[n]!])) <= bredde; ) n++;
-      n = Math.max(n, 1);
-      if (n === tegnene.length) break;
-      linje = tegnene.slice(0, n);
-      avslutt(true);
-      rest = tegnene.slice(n);
+      let fra = 0;
+      for (;;) {
+        let til = fra;
+        for (let w = 0; til < tegnene.length && (w += maal([tegnene[til]!])) <= bredde; ) til++;
+        til = Math.max(til, fra + 1);
+        if (til >= tegnene.length) break;
+        linje = tegnene.slice(fra, til);
+        avslutt(true);
+        fra = til;
+      }
+      rest = tegnene.slice(fra);
     }
     linje.push(...rest);
     naa += maal(rest);
@@ -262,6 +260,8 @@ const linjehoeyden = (linjer: readonly Linje[]) => sum(linjer.map((x) => x.hoeyd
 // ---------- Teksten i rutene ----------
 
 const erTallet = (x: Blankettledd) => x.art === 'beloep' || x.art === 'dager';
+/** Cellen har bare nummeret på kravposten, som «P1». */
+const erNummeret = (c: Blankettcelle, noekkel: string) => tekstenILeddene(c.tekst) === noekkel;
 const harTall = (ledd: readonly Blankettledd[]) => ledd.some(erTallet);
 
 /**
@@ -336,19 +336,8 @@ function radene(l: Lerret) {
         x += b[i]!;
         return celle;
       });
-      return {
-        celler: ut,
-        hoeyde: Math.max(...ut.map((c) => linjehoeyden(c.linjer))) + 2 * polstring[0],
-        ramme: valg.ramme ?? null,
-        grunn: valg.grunn ?? null,
-        over: valg.over ?? 0,
-        medForrige: valg.medForrige ?? false,
-        loddrett: valg.loddrett ?? true,
-        polstring,
-        nedtil: valg.nedtil ?? false,
-        ...(valg.strekOver ? { strekOver: valg.strekOver } : {}),
-        ...(valg.strekUnder ? { strekUnder: valg.strekUnder } : {}),
-      };
+      const hoeyde = Math.max(...ut.map((c) => linjehoeyden(c.linjer))) + 2 * polstring[0];
+      return { over: 0, ...valg, polstring, celler: ut, hoeyde };
     };
     const hel = lag(bredder, innhold);
     if (hel.hoeyde <= 0.8 * sidehoeyde || innhold.length === 1) return [hel];
@@ -433,9 +422,8 @@ function radene(l: Lerret) {
     // Et standpunkt har ledeteksten til venstre. En opplysning har den over teksten.
     const vedSiden =
       r.tillegg !== undefined || verdi.length > 0 || r.tekst.some((x) => x.standpunkt);
-    if (r.ledetekst === undefined && r.tillegg === undefined && !verdi.length)
-      return med([bredde], [[tekst]], {});
-    if (!vedSiden) return med([bredde], [[ledetekst(r.ledetekst!), tekst]], {});
+    if (!vedSiden)
+      return med([bredde], [[...(r.ledetekst ? [ledetekst(r.ledetekst)] : []), tekst]], {});
     const foran: Avsnittet[] = [r.ledetekst, r.tillegg]
       .filter((t) => t !== undefined)
       .map((t) => ({ biter: [{ tekst: t }], str: NOTE, graa: DEMPET }));
@@ -448,19 +436,15 @@ function radene(l: Lerret) {
     );
   }
 
-  const celletekst = (
-    c: Blankettcelle,
-    vekt: Vekt,
-    hoeyre: boolean,
-    graa?: number
-  ): Avsnittet[] => [
+  /** Teksten i en celle. En høyrestilt celle uten tall, som «Etter regning», er dempet. */
+  const celletekst = (c: Blankettcelle, vekt: Vekt, hoeyre: boolean): Avsnittet[] => [
     ...(c.ledetekst ? [ledetekst(c.ledetekst, hoeyre)] : []),
     ...(c.tekst.length || c.merke
       ? [
           {
             biter: [...biterI(c.tekst, vekt), ...(c.merke ? [{ tekst: c.merke, vekt }] : [])],
             hoeyre,
-            ...(graa === undefined ? {} : { graa }),
+            ...(hoeyre && !harTall(c.tekst) ? { graa: DEMPET } : {}),
           },
         ]
       : []),
@@ -468,18 +452,17 @@ function radene(l: Lerret) {
   ];
 
   /** Cellene i linjen for en kravpost eller en frist: nummeret, navnet, oppgjøret og det krevde. */
-  function postlinjen(r: Blankettrad, ramme: number, grunn: number | undefined): Rad[] {
+  function postlinjen(r: Blankettrad, ramme: number, grunn?: number): Rad[] {
     const siste = r.celler.length - 1;
-    const erNummeret = (c: Blankettcelle) => tekstenILeddene(c.tekst) === r.noekkel;
     const innhold = r.celler.map((c, i) =>
       i > 0 && i === siste
-        ? celletekst(c, 'medium', true, harTall(c.tekst) ? undefined : DEMPET)
-        : celletekst(c, erNummeret(c) || siste === 1 ? 'halvfet' : 'normal', false)
+        ? celletekst(c, 'medium', true)
+        : celletekst(c, erNummeret(c, r.noekkel) || siste === 1 ? 'halvfet' : 'normal', false)
     );
     const faste = innhold.map((a, i) =>
       i > 0 && i === siste
         ? tallbredde(a)
-        : i === 0 && siste > 1 && erNummeret(r.celler[0]!)
+        : i === 0 && siste > 1 && erNummeret(r.celler[0]!, r.noekkel)
           ? Math.min(Math.max(30 * s, naturlig(a)), l.bredde * 0.2)
           : i > 1
             ? 112.5 * s
@@ -489,7 +472,7 @@ function radene(l: Lerret) {
     return rad(
       faste.map((b) => b ?? fri),
       innhold,
-      { ramme, ...(grunn === undefined ? {} : { grunn }) }
+      { ramme, grunn }
     );
   }
 
@@ -524,14 +507,12 @@ function radene(l: Lerret) {
       celler.map((c, i) => {
         const hoeyre = tilHoeyre(c, i);
         const vekt: Vekt =
-          noekkel === null ||
-          (i === 0 && (t.gjelder !== 'kravpost' || tekstenILeddene(c.tekst) === noekkel))
+          noekkel === null || (i === 0 && (t.gjelder !== 'kravpost' || erNummeret(c, noekkel)))
             ? 'halvfet'
             : hoeyre
               ? 'medium'
               : 'normal';
-        const graa = hoeyre && !harTall(c.tekst) ? DEMPET : undefined;
-        return celletekst(c, vekt, hoeyre, graa);
+        return celletekst(c, vekt, hoeyre);
       });
     const innhold = [
       ...t.rader.map((r) => innholdet(r.celler, r.noekkel)),
@@ -540,7 +521,7 @@ function radene(l: Lerret) {
     const nummerkolonne =
       t.gjelder === 'kravpost' &&
       t.kolonner.length > 2 &&
-      t.rader.every((r) => tekstenILeddene(r.celler[0]?.tekst ?? []) === r.noekkel);
+      t.rader.every((r) => r.celler[0] && erNummeret(r.celler[0], r.noekkel));
 
     const maalt = t.kolonner.map((_, i) =>
       Math.max(naturlig(navnene[i]!), ...innhold.map((celler) => naturlig(celler[i] ?? [])))
@@ -587,42 +568,37 @@ function radene(l: Lerret) {
     ];
   }
 
+  /** En kravpost eller frist med egen svarrute. Har cellene ledetekster, står den i delens rute. */
+  const erEgenPost = (rute: Blankettrute) =>
+    rute.art === 'post' && rute.rad.celler[0]?.ledetekst === undefined;
+
   /** Radene i en del, delt i grupper. Hver kravpost og frist med egen svarrute er en gruppe. */
   function delen(del: Blankettdel): Rad[][] {
     const mellom = 6.75 * s;
     let ramme = nyRamme();
     const grupper: Rad[][] = [overskriften(del, ramme)];
-    let bareOverskriften = grupper[0]!.length > 0;
-    let forrige: 'aapen' | 'fotnoter' | 'post' = 'aapen';
-    for (const rute of del.ruter) {
-      const egenPost = rute.art === 'post' && rute.rad.celler[0]?.ledetekst === undefined;
-      const nyRute = egenPost || forrige !== 'aapen';
+    for (const [i, rute] of del.ruter.entries()) {
+      const forrige = i ? del.ruter[i - 1] : undefined;
+      const etterFotnoter = forrige?.art === 'tabell' && !!forrige.fotnoter?.length;
+      const nyRute = erEgenPost(rute) || etterFotnoter || (forrige && erEgenPost(forrige));
       if (nyRute) ramme = nyRamme();
-      const rader = raderI(rute, ramme, egenPost);
-      // Begrunnelsene for fristene følger tabellen (BL-5), og overskriften følger første rute.
-      const medForrige =
-        bareOverskriften || (forrige === 'fotnoter' && rute.art === 'utdypning') || !nyRute;
-      if (!medForrige) grupper.push([]);
+      const rader = raderI(rute, ramme);
       if (nyRute) rader[0] = { ...rader[0]!, over: mellom };
-      if (bareOverskriften) rader[0] = { ...rader[0]!, medForrige: true };
+      // Overskriften følger første rute, og begrunnelsene for fristene følger tabellen (BL-5).
+      if (i === 0) rader[0] = { ...rader[0]!, medForrige: true };
+      else if (nyRute && !(etterFotnoter && rute.art === 'utdypning')) grupper.push([]);
       grupper.at(-1)!.push(...rader);
-      bareOverskriften = false;
-      forrige = egenPost
-        ? 'post'
-        : rute.art === 'tabell' && rute.fotnoter?.length
-          ? 'fotnoter'
-          : 'aapen';
     }
     return grupper.filter((g) => g.length).map((g) => [{ ...g[0]!, over: mellom }, ...g.slice(1)]);
   }
 
-  function raderI(rute: Blankettrute, ramme: number, egenPost: boolean): Rad[] {
+  function raderI(rute: Blankettrute, ramme: number): Rad[] {
     if (rute.art === 'forutsetning')
       return hel([{ biter: biterI(rute.tekst, 'halvfet') }], { ramme, grunn: GRAA_VILKAAR });
     if (rute.art === 'tabell') return tabell(rute, ramme);
     if (rute.art !== 'post') return radrute(rute, ramme);
     return [
-      ...postlinjen(rute.rad, ramme, egenPost ? GRAA_HODE : undefined),
+      ...postlinjen(rute.rad, ramme, erEgenPost(rute) ? GRAA_HODE : undefined),
       ...foelger((rute.rad.ruter ?? []).flatMap((x) => radrute(x, ramme))),
     ];
   }
@@ -702,6 +678,7 @@ function radene(l: Lerret) {
     ];
   }
 
+  /** Bunnteksten, med dokumentkoden i halvfet og sidetallet til høyre (BL-16). */
   function bunnteksten({ bunntekst, brev }: Blankettramme, sidetall: string): Rad {
     const felt = [...bunntekst, sidetall].map((tekst, i, alle): Avsnittet[] => [
       {
@@ -757,6 +734,9 @@ export const blankettsluttlinjene = ({ ramme: r }: Blanketthode): string[] => [
 
 // ---------- Sidebruddene ----------
 
+const vannrett = (l: Lerret, y: number, tykkelse: number, graa = SVART) =>
+  l.strek([l.venstre, y], [l.venstre + l.bredde, y], tykkelse, graa);
+
 function tegnLinjene(l: Lerret, c: Celle, r: Rad, toppen: number) {
   let naa = toppen;
   for (const linje of c.linjer) {
@@ -775,12 +755,44 @@ function tegnLinjene(l: Lerret, c: Celle, r: Rad, toppen: number) {
   }
 }
 
-/** Bunnteksten på hver side, med dokumentkoden i halvfet og sidetallet til høyre (BL-16). */
-export const bunntekstraden = (l: Lerret, ramme: Blankettramme, sidetall: string): Rad =>
-  radene(l).bunnteksten(ramme, sidetall);
+/** Målene på innholdet i et brev i blankettform, fra prototypen: margene er 15, 16 og 18 mm. */
+const MM = 72 / 25.4;
+export const blankettmaal = ([bredde, hoeyde]: readonly [number, number]) => ({
+  venstre: 16 * MM,
+  bredde: bredde - 32 * MM,
+  topp: hoeyde - 15 * MM,
+  bunn: 18 * MM,
+  stoerrelse: GRUNNSTOERRELSE,
+});
 
-export function tegnBunnteksten(l: Lerret, r: Rad, topp: number): void {
-  l.strek([l.venstre, topp], [l.venstre + l.bredde, topp], SKILLE, 0.53);
+/** Ordene i bunnteksten, med alle sifrene i sidetallet. */
+export const ordeneIBunnteksten = ({ ramme }: Blanketthode): string[] => [
+  ...ramme.bunntekst,
+  'Side 0123456789 av',
+];
+
+/**
+ * Setter et helt brev i blankettform, med bunnteksten på hver side. `paaHverSide` kaller funksjonen
+ * den får, med nummeret på siden og antallet, når sidene er kjent.
+ */
+export function settBlanketten(
+  l: Lerret,
+  deler: Blankettdel[],
+  hode: Blanketthode,
+  paaHverSide: (tegn: (side: number, av: number) => void) => void
+): void {
+  const { bunn } = l;
+  const { bunnteksten } = radene(l);
+  l.bunn += bunnteksten(hode.ramme, 'Side 99 av 99').hoeyde + l.stoerrelse;
+  tegnBlanketten(l, deler, l.topp, hode);
+  paaHverSide((side, av) => {
+    const raden = bunnteksten(hode.ramme, `Side ${side} av ${av}`);
+    l.artefakt(() => tegnBunnteksten(l, raden, bunn + raden.hoeyde));
+  });
+}
+
+function tegnBunnteksten(l: Lerret, r: Rad, topp: number): void {
+  vannrett(l, topp, SKILLE, 0.53);
   for (const c of r.celler) {
     l.skille();
     tegnLinjene(l, c, r, topp - r.polstring[0]);
@@ -818,26 +830,10 @@ export function tegnBlanketten(
   let ramme: { id: number; topp: number } | null = null;
   const lukkRammen = () => {
     if (!ramme) return;
-    const [x0, x1] = [l.venstre, l.venstre + l.bredde];
-    for (const [fra, til] of [
-      [
-        [x0, ramme.topp],
-        [x1, ramme.topp],
-      ],
-      [
-        [x0, y],
-        [x1, y],
-      ],
-      [
-        [x0, ramme.topp],
-        [x0, y],
-      ],
-      [
-        [x1, ramme.topp],
-        [x1, y],
-      ],
-    ] as [[number, number], [number, number]][])
-      l.strek(fra, til, RAMME, SVART);
+    vannrett(l, ramme.topp, RAMME);
+    vannrett(l, y, RAMME);
+    for (const x of [l.venstre, l.venstre + l.bredde])
+      l.strek([x, ramme.topp], [x, y], RAMME, SVART);
     ramme = null;
   };
   const nySide = () => {
@@ -853,22 +849,22 @@ export function tegnBlanketten(
     if (paaSiden) y -= r.over;
     const topp = y;
     const bunn = y - r.hoeyde;
-    if (r.grunn !== null) l.flate(l.venstre, bunn, l.bredde, r.hoeyde, r.grunn);
-    if (r.strekOver) l.strek([l.venstre, topp], [l.venstre + l.bredde, topp], r.strekOver, SVART);
+    if (r.grunn !== undefined) l.flate(l.venstre, bunn, l.bredde, r.hoeyde, r.grunn);
+    if (r.strekOver) vannrett(l, topp, r.strekOver);
     for (const c of r.celler) {
       if (!c.linjer.length) continue;
       l.skille();
       const luft = r.nedtil ? r.hoeyde - 2 * r.polstring[0] - linjehoeyden(c.linjer) : 0;
       tegnLinjene(l, c, r, topp - r.polstring[0] - luft);
     }
-    if (r.ramme !== null) {
-      if (ramme) l.strek([l.venstre, topp], [l.venstre + l.bredde, topp], SKILLE, SVART);
+    if (r.ramme !== undefined) {
+      if (ramme) vannrett(l, topp, SKILLE);
       else ramme = { id: r.ramme, topp };
-      if (r.loddrett)
+      if (r.loddrett !== false)
         for (const c of r.celler.slice(1)) l.strek([c.x, topp], [c.x, bunn], SKILLE, SVART);
     }
     y = bunn;
-    if (r.strekUnder) l.strek([l.venstre, y], [l.venstre + l.bredde, y], r.strekUnder, SVART);
+    if (r.strekUnder) vannrett(l, y, r.strekUnder);
     paaSiden = true;
     tomSide = false;
   };

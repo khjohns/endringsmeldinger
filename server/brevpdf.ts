@@ -43,10 +43,12 @@ import {
   type Blanketthode,
   blanketthodelinjene,
   blankettsluttlinjene,
-  bunntekstraden,
+  blankettmaal,
   type Lerret,
+  normaliser,
+  ordeneIBunnteksten,
+  settBlanketten,
   tegnBlanketten,
-  tegnBunnteksten,
   type Tekststil,
 } from './blankettpdf.ts';
 import { sha256 } from './sjekksum.ts';
@@ -743,8 +745,8 @@ export interface Brevsetting {
 
 /** Skriftfilene brevskriften bygges inn med i settingen, ved siden av den vanlige. */
 const vektene = (skrift: Skrift, { medFet, blankett }: Brevsetting): Skrift['vekter'] => {
-  const { fet, medium, halvfet } = skrift.vekter;
-  if (blankett) return { ...(medium ? { medium } : {}), ...(halvfet ? { halvfet } : {}) };
+  const { fet, ...tilBlanketten } = skrift.vekter;
+  if (blankett) return tilBlanketten;
   return medFet && fet ? { fet } : {};
 };
 
@@ -808,10 +810,6 @@ export function settingForProfil(
   return null;
 }
 
-/** Margene og brødteksten i blanketten, fra prototypen: 15, 16 og 18 mm, og 10,5 pt. */
-const MM = 72 / 25.4;
-const BLANKETTMARG = { topp: 15 * MM, side: 16 * MM, bunn: 18 * MM };
-const BLANKETTSTOERRELSE = 10.5;
 /** Vinkelen på en skråstilt linje. Skriften har ingen kursiv i `skrift/`. */
 const SKRAA = degrees(12);
 
@@ -850,7 +848,6 @@ export async function settBrevPdf(
   pdf.setCreationDate(tidspunkt);
   pdf.setModificationDate(tidspunkt);
   pdf.registerFontkit(fontkitMedBindestrek);
-  const normaliser = (tekst: string) => tekst.replace(/\r\n?/g, '\n').replace(/[\t\f\v]/g, ' ');
   const deler = (typeof innhold === 'string' ? [innhold] : innhold).map((del) =>
     typeof del === 'string'
       ? normaliser(del)
@@ -863,7 +860,7 @@ export async function settBrevPdf(
   const bunn = hode
     ? bunntekstlinjene(hode, medLogo)
     : blanketthode
-      ? [[...blanketthode.ramme.bunntekst, 'Side 0123456789 av']]
+      ? [ordeneIBunnteksten(blanketthode)]
       : [];
   const hodelinjer = hodet ? [...hodelinjene(hodet), ...sluttlinjene(hodet)] : [];
   const tegn = [...hodelinjer.map(normaliser), ...bunn.flat().map(normaliser), ...deler]
@@ -939,6 +936,9 @@ export async function settBrevPdf(
     // Uten hodet, i et brev eldre enn det, står teksten under logoen.
     if (!hode) y -= logohoeyde() + 2 * linjehoeyde;
   }
+  /** Merket skiller to felt på samme høyde, så lesingen ikke slår dem sammen. */
+  const skillFelt = () =>
+    side.pushOperators(PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)]));
   const nyLinje = (antall = 1) => {
     if (y - (antall - 1) * linjehoeyde < nederst) {
       side = pdf.addPage([...A4]);
@@ -1006,10 +1006,7 @@ export async function settBrevPdf(
       // En lang kolonne kan fortsette på neste side. Da fortsetter neste kolonne under den.
       if (side === startside) y = topp;
       // Merket skiller kolonnene, så lesingen ikke slår sammen løp på samme høyde.
-      if (tegnet)
-        side.pushOperators(
-          PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
-        );
+      if (tegnet) skillFelt();
       tegnLinjer(linjene, MARG + i * (kb + mellomrom));
       tegnet = true;
       if (side === startside) bunn = Math.min(bunn, y);
@@ -1112,11 +1109,7 @@ export async function settBrevPdf(
           color: rgb(graa, graa, graa),
         });
       },
-      skille() {
-        side.pushOperators(
-          PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
-        );
-      },
+      skille: skillFelt,
       delt(tegn) {
         if (artefakt) return tegn();
         merket(DELT, tegn);
@@ -1133,22 +1126,13 @@ export async function settBrevPdf(
   };
   if (blanketthode) {
     if (!deler.every(erBlankettdel)) throw new Error('blanketten har en del uten ruter');
-    const { ramme } = blanketthode;
-    const l = lerret({
-      venstre: BLANKETTMARG.side,
-      bredde: A4[0] - 2 * BLANKETTMARG.side,
-      topp: A4[1] - BLANKETTMARG.topp,
-      bunn: BLANKETTMARG.bunn,
-      stoerrelse: BLANKETTSTOERRELSE,
+    settBlanketten(lerret(blankettmaal(A4)), deler, blanketthode, (tegn) => {
+      const sider = pdf.getPages();
+      for (const [n, s] of sider.entries()) {
+        side = s;
+        tegn(n + 1, sider.length);
+      }
     });
-    l.bunn += bunntekstraden(l, ramme, 'Side 99 av 99').hoeyde + BLANKETTSTOERRELSE;
-    tegnBlanketten(l, deler, l.topp, blanketthode);
-    const sider = pdf.getPages();
-    for (const [n, s] of sider.entries()) {
-      side = s;
-      const raden = bunntekstraden(l, ramme, `Side ${n + 1} av ${sider.length}`);
-      l.artefakt(() => tegnBunnteksten(l, raden, BLANKETTMARG.bunn + raden.hoeyde));
-    }
   }
   for (const [i, del] of blanketthode ? [] : deler.entries()) {
     if (erBlankettdel(del)) {
@@ -1200,10 +1184,7 @@ export async function settBrevPdf(
       tegnStrek(fotstrek);
       const kolonner = fotkolonner({ side: n + 1, av: sider.length });
       for (const [i, linjene] of kolonner.entries()) {
-        if (i > 0 && linjene.length)
-          side.pushOperators(
-            PDFOperator.of(PDFOperatorNames.MarkedContentPoint, [PDFName.of(HODEFELT)])
-          );
+        if (i > 0 && linjene.length) skillFelt();
         y = fotlinje;
         for (const linje of linjene) {
           if (linje.tekst) tegnLoep(linje.tekst, MARG + i * (fotbredde + mellomrom), linje.stil);

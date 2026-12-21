@@ -430,7 +430,7 @@ export async function brevdokument(
   // nøyaktig de frosne ordene i leserekkefølgen.
   if (
     frosne.some((a) => a.oppbygning?.art === 'blankett') &&
-    tekst !== normaliser(gjengiOppdrag(innhold) ?? '')
+    tekst !== `${start}${normaliser(gjengi(frosne))}${slutt}`
   )
     throw new UgjengivbartBrev('PDF-en har andre ord enn blanketten, eller i en annen rekkefølge');
   return { navn, innhold: pdf };
