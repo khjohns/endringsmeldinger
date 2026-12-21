@@ -798,6 +798,47 @@ describe('brevet som dokument med referansen på topicen (#371)', () => {
     );
   });
 
+  // Kilde: #3027 og LV-U106. Catenda svarer 409 på et navn som er tatt (prøvd live 21.12),
+  // og ID-en gis med bindestreker, som `dokumentsti` krever av mappen i målet.
+  it('lager mappen med navnet under mappen i målet og gir ID-en som UUID med bindestreker; et navn som er tatt (409), gir null (#3027)', async () => {
+    const id = '3d4e5f6a7b8c4d9e8f0a1b2c3d4e5f6a';
+    svar = () => ({ json: { id, name: 'KOE-001', document: { type: 'folder' } } });
+    const oauth = new CatendaOAuth(oppsett());
+    expect(await oauth.opprettMappe(maal, 'KOE-001', 'i')).toBe(
+      '3d4e5f6a-7b8c-4d9e-8f0a-1b2c3d4e5f6a'
+    );
+    expect([mottatt[0].metode, mottatt[0].sti]).toEqual(['POST', bibliotek]);
+    expect(JSON.parse(mottatt[0].raa)).toEqual({
+      name: 'KOE-001',
+      document: { type: 'folder' },
+      parentId: maal.folder_id,
+      failOnDocumentExists: true,
+    });
+    svar = () => ({ status: 409, json: { error: { code: 25 } } });
+    expect(await oauth.opprettMappe(maal, 'KOE-001', 'i')).toBeNull();
+  });
+
+  it('finner bare en mappe med navnet rett under mappen i målet, og to gir VarigCatendaavvik (#3027)', async () => {
+    const mappe = (id: string, type = 'folder') => ({ id, name: 'KOE-001', document: { type } });
+    svar = () => ({ json: [mappe(hex(BRUKER)), mappe('fil1', 'file')] });
+    const oauth = new CatendaOAuth(oppsett());
+    expect(await oauth.finnMappe(maal, 'KOE-001', 'i')).toBe(BRUKER.toLowerCase());
+    expect(mottatt[0].parametre.get('parentId')).toBe(maal.folder_id);
+    expect(mottatt[0].parametre.get('search')).toBe('KOE-001');
+    svar = () => ({ json: [mappe('fil1', 'file')] });
+    expect(await oauth.finnMappe(maal, 'KOE-001', 'i')).toBeNull();
+    svar = () => ({ json: [mappe(hex(BRUKER)), mappe(hex(BRUKER).replace(/^./, 'f'))] });
+    await expect(oauth.finnMappe(maal, 'KOE-001', 'i')).rejects.toBeInstanceOf(VarigCatendaavvik);
+  });
+
+  it('en mappe lages og letes aldri etter i roten av biblioteket, og Catenda kalles ikke (LV-U106)', async () => {
+    const oauth = new CatendaOAuth(oppsett());
+    const iRoten = { ...maal, folder_id: null };
+    await expect(oauth.opprettMappe(iRoten, 'KOE-001', 'i')).rejects.toBeInstanceOf(RangeError);
+    await expect(oauth.finnMappe(iRoten, 'KOE-001', 'i')).rejects.toBeInstanceOf(RangeError);
+    expect(mottatt).toHaveLength(0);
+  });
+
   it('leser referansene med dokument-ID-en normalisert som catendaId, ellers som den er, og setter en ny (#783 punkt 4, #876)', async () => {
     const sti = `/opencde/bcf/3.0/projects/${BOARD}/topics/topic-1/document_references`;
     svar = () => ({

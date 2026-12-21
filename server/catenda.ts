@@ -623,6 +623,52 @@ export class CatendaOAuth {
   }
 
   /**
+   * Mappen med navnet rett under mappen i målet, eller `null`. Som `finnDokument`, men bare
+   * mapper (`document.type` er `folder`), og aldri i roten av biblioteket (LV-U106).
+   */
+  async finnMappe(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
+    const rader = await this.samling(dokumentsti(maal), token, {
+      scope: 'all',
+      parentId: foreldermappe(maal),
+      search: navn,
+    });
+    const treff = rader.filter(
+      (rad) => rad.name === navn && erObjekt(rad.document) && rad.document.type === 'folder'
+    );
+    if (treff.length > 1) throw new VarigCatendaavvik('Flere mapper har samme navn');
+    return treff.length ? mappeId(treff[0].id) : null;
+  }
+
+  /**
+   * Lager mappen rett under mappen i målet og gir ID-en. `null` når et element med navnet alt
+   * finnes der: Catenda svarer 409 på et navn som er tatt, også uten `failOnDocumentExists`
+   * (prøvd live 21.12, #3027), så et nytt forsøk eller to samtidige gir én mappe.
+   *
+   * @throws UsikkertCatendautfall når mappen kan være laget
+   */
+  async opprettMappe(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
+    let svar: unknown;
+    try {
+      svar = await forespoersel(this.#oppsett, 'POST', dokumentsti(maal), {
+        token,
+        json: {
+          name: navn,
+          document: { type: 'folder' },
+          parentId: foreldermappe(maal),
+          failOnDocumentExists: true,
+        },
+      });
+    } catch (feil) {
+      if (feil instanceof CatendaAvvisning && feil.status === 409) return null;
+      throw feil;
+    }
+    const rad = Array.isArray(svar) && svar.length === 1 ? svar[0] : svar;
+    if (!erObjekt(rad) || !erTekst(rad.id))
+      throw new UsikkertCatendautfall('Catenda svarte uten mappe');
+    return mappeId(rad.id);
+  }
+
+  /**
    * Dokumentene topicen viser til, med `document_guid` som `sammenlignbarDokumentId`.
    * En lenke, med `url` og uten `document_guid`, er ikke et dokument og hoppes over
    * (oppdragsgiver 19.10, #877).
@@ -741,6 +787,22 @@ function dokumentsti(maal: Dokumentmaal): string {
     throw new RangeError('Ugyldig leveringsmål');
   if (maal.folder_id !== null && !UUID.test(maal.folder_id)) throw new RangeError('Ugyldig mappe');
   return `/v2/projects/${maal.catenda_project_id}/libraries/${maal.library_id}/items`;
+}
+
+/**
+ * Mappens ID i formen leveringsmålet har, en UUID med bindestreker, som `dokumentsti` krever.
+ * Catenda gir samme ID ved neste forsøk, så en annen form er et varig avvik.
+ */
+function mappeId(id: unknown): string {
+  const uuid = uuidMedBindestreker(id);
+  if (!uuid) throw new VarigCatendaavvik('Mappen har en ID som ikke er en UUID');
+  return uuid;
+}
+
+/** Mappen en ny mappe lages i: aldri roten av biblioteket (LV-U106). */
+function foreldermappe(maal: Dokumentmaal): string {
+  if (maal.folder_id === null) throw new RangeError('Leveringsmålet har ingen mappe');
+  return maal.folder_id;
 }
 
 /**
@@ -1109,6 +1171,8 @@ export interface Topicoppretter {
 export interface Dokumentleverandoer {
   finnDokument(maal: Dokumentmaal, navn: string): Promise<string | null>;
   lastOppDokument(maal: Dokumentmaal, dokument: Brevdokument): Promise<string | null>;
+  finnMappe(maal: Dokumentmaal, navn: string): Promise<string | null>;
+  opprettMappe(maal: Dokumentmaal, navn: string): Promise<string | null>;
   dokumentreferanser(boardId: string, topicId: string): Promise<Referanse[]>;
   opprettDokumentreferanse(boardId: string, topicId: string, dokumentId: string): Promise<string>;
 }
@@ -1120,6 +1184,9 @@ export function dokumentleverandoer(catenda: Integrasjon): Dokumentleverandoer {
       medToken(catenda, (t) => catenda.oauth.finnDokument(maal, navn, t)),
     lastOppDokument: (maal, dokument) =>
       medToken(catenda, (t) => catenda.oauth.lastOppDokument(maal, dokument, t)),
+    finnMappe: (maal, navn) => medToken(catenda, (t) => catenda.oauth.finnMappe(maal, navn, t)),
+    opprettMappe: (maal, navn) =>
+      medToken(catenda, (t) => catenda.oauth.opprettMappe(maal, navn, t)),
     dokumentreferanser: (board, topic) =>
       medToken(catenda, (t) => catenda.oauth.dokumentreferanser(board, topic, t)),
     opprettDokumentreferanse: (board, topic, dokument) =>

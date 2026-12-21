@@ -617,6 +617,36 @@ interface Leveringslager {
 }
 
 /**
+ * Målet med mappen for saken i stedet for mappen prosjektet er registrert med (#3027): hver
+ * mappe i `navnene` under den forrige, funnet eller laget. Som dokumentene avstemmes hver mappe
+ * mot navnet før den lages, og Catenda avviser et navn som er tatt, så et nytt forsøk eller to
+ * leveringer samtidig gir én mappe. Uten registrert mappe leveres ingenting (LV-U106).
+ */
+async function saksmappen(
+  catenda: Dokumentleverandoer,
+  registrert: Dokumentmaal,
+  navnene: readonly string[],
+  lager: Pick<Leveringslager, 'foerEndring'>
+): Promise<Dokumentmaal> {
+  if (registrert.folder_id === null)
+    throw new UgjennomfoerbarJobb('Prosjektet har ingen mappe i biblioteket');
+  let maal = registrert;
+  for (const navn of navnene) {
+    const lag = async () => {
+      lager.foerEndring();
+      return catenda.opprettMappe(maal, navn);
+    };
+    const id =
+      (await catenda.finnMappe(maal, navn)) ??
+      (await lag()) ??
+      (await catenda.finnMappe(maal, navn));
+    if (!id) throw new CatendaUtilgjengelig('Mappen finnes, men ble ikke funnet');
+    maal = { ...maal, folder_id: id };
+  }
+  return maal;
+}
+
+/**
  * Leverer brevet (B-03, #371) og vedleggene det binder (V-3, #790): hvert dokument i
  * biblioteket, så referansen på topicen, hver operasjon kvittert for seg. Vedleggene
  * leveres først. Et vedlegg som alt står på topicen, leveres ikke igjen. Et registrert
@@ -630,7 +660,7 @@ interface Leveringslager {
  */
 async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leveringslager) {
   const oppdrag = JSON.parse(jobb.oppdrag!) as Record<string, unknown>;
-  const maal = oppdrag.maal as Dokumentmaal;
+  const maal = await saksmappen(catenda, oppdrag.maal as Dokumentmaal, SAKSMAPPE_TODO, lager);
   const board = jobb.topic_board_id!;
   const topic = jobb.topic_id!;
   let referanser: Referanse[] | null = null;

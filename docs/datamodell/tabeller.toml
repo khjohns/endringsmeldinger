@@ -1138,12 +1138,13 @@ belegg = "L 08.11: `server/jobber.ts` og `server/catenda.ts`."
 navn = "Catenda: dokumentbiblioteket"
 lagring = "Catenda"
 beskrivelse = """
-Brev og vedlegg lastes opp til Catendas dokumentbibliotek og knyttes til
-topicen med en dokumentreferanse (P4). Appen har bare kvitteringene i
+Brev og vedlegg lastes opp til Catendas dokumentbibliotek, i en mappe per sak under
+en mappe per sakstype i mappen prosjektet er registrert med (#3027, LV-U106), og knyttes
+til topicen med en dokumentreferanse (P4). Appen har bare kvitteringene i
 `koe.leveringskvittering` og `koe.vedleggskvittering`."""
 lagres_fra = """
-Leveringen i jobbkjøreren i `server/jobber.ts` (`lever`), med `lastOppDokument`
-og `opprettDokumentreferanse` i `server/catenda.ts`."""
+Leveringen i jobbkjøreren i `server/jobber.ts` (`lever`), med `opprettMappe`,
+`lastOppDokument` og `opprettDokumentreferanse` i `server/catenda.ts`."""
 belegg = """
 L 08.11: `server/jobber.ts` og `server/catenda.ts`. Mappestrukturen og
 navngivingen er ikke kontrollert (B-03)."""

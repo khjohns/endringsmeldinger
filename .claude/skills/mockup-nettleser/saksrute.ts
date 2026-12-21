@@ -182,6 +182,7 @@ const katalog = {
   bhTeam: randomUUID(),
   board: randomUUID(),
   bibliotek: randomUUID(),
+  mappe: randomUUID(),
 };
 const BRUKERE = {
   te: { id: randomUUID(), type: 'user', email: 'te@saksrute.example', name: 'TE Testbruker' },
@@ -270,8 +271,12 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   svarJson(res, { feil: 'ukjent' }, 404);
 }
 
-/** Dokumentene i biblioteket, med navnet som nøkkel, og dokumentreferansene per topic. */
+/**
+ * Dokumentene og mappene i biblioteket, med `forelder/navn` som nøkkel, og
+ * dokumentreferansene per topic.
+ */
 const dokumenter = new Map<string, string>();
+const mapper = new Map<string, string>();
 const referanser = new Map<string, { guid: string; document_guid: string }[]>();
 
 /**
@@ -286,10 +291,25 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
     hex(bibliotek[1]) === hex(katalog.catendaProsjekt) &&
     hex(bibliotek[2]) === hex(katalog.bibliotek)
   ) {
+    const forelder = hex(url.searchParams.get('parentId') ?? 'root');
     if (req.method === 'GET') {
-      const navn = url.searchParams.get('search') ?? '';
-      const treff = [...dokumenter].filter(([n]) => n === navn).map(([name, id]) => ({ id, name }));
+      const noekkel = `${forelder}/${url.searchParams.get('search') ?? ''}`;
+      const treff = [
+        ...[...dokumenter].filter(([n]) => n === noekkel).map(([, id]) => ({ id, type: 'file' })),
+        ...[...mapper].filter(([n]) => n === noekkel).map(([, id]) => ({ id, type: 'folder' })),
+      ].map(({ id, type }) => ({ id, name: noekkel.split('/').pop(), document: { type } }));
       svarJson(res, side(url, treff));
+      return true;
+    }
+    // Mappen for saken (#3027): et navn som er tatt i forelderen, gir 409, som i Catenda.
+    if (req.method === 'POST' && !req.headers['bimsync-params']) {
+      const { name, parentId } = JSON.parse(await lesKropp(req));
+      const noekkel = `${hex(parentId)}/${name}`;
+      if (mapper.has(noekkel) || dokumenter.has(noekkel)) svarJson(res, { feil: 'finnes' }, 409);
+      else {
+        mapper.set(noekkel, hex(randomUUID()));
+        svarJson(res, { id: mapper.get(noekkel), name, document: { type: 'folder' } });
+      }
       return true;
     }
     if (req.method === 'POST') {
@@ -300,13 +320,14 @@ async function levering(req: IncomingMessage, res: ServerResponse, url: URL): Pr
         svarJson(res, { feil: 'avvist i saksruta' }, 400);
         return true;
       }
-      const { name } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
-      if (dokumenter.has(name)) svarJson(res, { feil: 'finnes' }, 409);
+      const { name, parentId } = JSON.parse(String(req.headers['bimsync-params'] ?? '{}'));
+      const noekkel = `${parentId ? hex(parentId) : 'root'}/${name}`;
+      if (dokumenter.has(noekkel) || mapper.has(noekkel)) svarJson(res, { feil: 'finnes' }, 409);
       else {
         // Brevet som PDF, slik jobbkjøreren leverer det, i mappa for skjermbildene (#2738).
         writeFileSync(`${UT}/levert-${basename(String(name))}`, Buffer.concat(deler));
-        dokumenter.set(name, hex(randomUUID()));
-        svarJson(res, [{ id: dokumenter.get(name), name }]);
+        dokumenter.set(noekkel, hex(randomUUID()));
+        svarJson(res, [{ id: dokumenter.get(noekkel), name }]);
       }
       return true;
     }
@@ -480,6 +501,7 @@ try {
     internal_project_id: katalog.prosjekt,
     catenda_project_id: katalog.catendaProsjekt,
     library_id: katalog.bibliotek,
+    folder_id: katalog.mappe,
     topic_board_id: katalog.board,
     is_active: true,
   });

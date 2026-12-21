@@ -77,9 +77,29 @@ class FalskCatenda implements Dokumentleverandoer {
   /** Kalles etter at endringen er gjort; kaster den, er svaret tapt. */
   etter: Partial<Record<keyof Dokumentleverandoer, () => void>> = {};
 
-  async finnDokument(_maal: Dokumentmaal, navn: string) {
+  /** Mappene som `forelder/navn` → ID, som Catenda lager dem rett under forelderen. */
+  mapper = new Map<string, string>();
+  nyeMapper = 0;
+
+  async finnDokument(maal: Dokumentmaal, navn: string) {
     this.foer.finnDokument?.();
-    return this.bibliotek.get(navn)?.id ?? null;
+    const dokument = this.bibliotek.get(navn);
+    return dokument?.maal.folder_id === maal.folder_id ? dokument.id : null;
+  }
+  async finnMappe(maal: Dokumentmaal, navn: string) {
+    this.foer.finnMappe?.();
+    return this.mapper.get(`${maal.folder_id}/${navn}`) ?? null;
+  }
+  /** Catenda svarer 409 på et navn som er tatt i forelderen (prøvd live 21.12, #3027). */
+  async opprettMappe(maal: Dokumentmaal, navn: string) {
+    const noekkel = `${maal.folder_id}/${navn}`;
+    const finnes = this.mapper.has(noekkel);
+    this.endring(this.foer.opprettMappe, finnes);
+    if (finnes) return null;
+    this.nyeMapper++;
+    this.mapper.set(noekkel, randomUUID());
+    this.etter.opprettMappe?.();
+    return this.mapper.get(noekkel)!;
   }
   /**
    * Som `forespoersel`: en endring Catenda avviser (`CatendaAvvisning`, også 409 for et navn
