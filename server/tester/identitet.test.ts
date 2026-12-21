@@ -108,26 +108,24 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
               definition AS definisjon
          FROM sys.sql_modules WHERE definition LIKE N'%N''catenda''%' ORDER BY navn`
     );
-    // Triggeren slipper bare gjennom slettingen `koble_catenda_identitet` gjør, og leser ingen
-    // issuer eller subjekt.
-    const BARE_SLETTINGEN = 'koe.app_identities_uforanderlig';
+    // Listen for driften tar ikke imot noe subjekt; issueren kontrolleres likevel.
+    const UTEN_SUBJEKT = 'koe_drift.ukoblede_identiteter';
     expect(svar.recordset.map((m) => m.navn)).toEqual([
-      BARE_SLETTINGEN,
       'koe_api.catenda_identitet',
       'koe_api.deaktiver_ved_innlogging',
       'koe_api.synkroniser_medlemskap',
       'koe_drift.koble_catenda_identitet',
+      UTEN_SUBJEKT,
     ]);
     const FORM =
       /(@?\w+) IS NULL OR DATALENGTH\(\1\) <> 64\s+OR \1 COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%\[\^0-9a-f\]%'/;
     for (const { navn, definisjon } of svar.recordset) {
-      if (navn === BARE_SLETTINGEN) continue;
       const issuere = [
-        ...definisjon.matchAll(/N'catenda'(?:,\s*|\s+AND\s+issuer\s*=\s*)N'([^']*)'/g),
+        ...definisjon.matchAll(/N'catenda'(?:,\s*|\s+AND\s+(?:i\.)?issuer\s*=\s*)N'([^']*)'/g),
       ].map((t) => t[1]);
       expect(issuere.length, navn).toBeGreaterThan(0);
       expect(new Set(issuere), navn).toEqual(new Set([CATENDA]));
-      expect(definisjon, navn).toMatch(FORM);
+      if (navn !== UTEN_SUBJEKT) expect(definisjon, navn).toMatch(FORM);
     }
   });
 

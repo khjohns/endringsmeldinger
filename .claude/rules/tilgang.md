@@ -88,6 +88,12 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   `koe.resolve_identity`. Entra-innloggingen (`koe_api.entra_identitet`) slår opp
   identiteten selv og oppretter aldri en bruker. `koe_api.synkroniser_hr` og
   prosedyrene i `koe_drift` skriver `koe.app_users` og `koe.app_identities` direkte.
+- **Samme person i Catenda og Entra** (#1767). Synkroniseringen og innloggingen kobler ikke
+  en Catenda-identitet og en Entra-identitet, så en person med begge får to brukerrader til driften
+  kobler dem med `koe_drift.koble_catenda_identitet` (#1002). `koe_drift.ukoblede_identiteter` viser
+  brukerne som ikke er koblet, med lik e-post som et hint. Koblingen beholder brukeren som er brukt,
+  sletter den andre og avvises (52029) når begge er brukt. Ingenting hindrer at begge blir brukt før
+  koblingen; da har journalen to `aktor_id` for personen, og de kan ikke slås sammen.
 
 ## Det TS-serveren mangler
 
