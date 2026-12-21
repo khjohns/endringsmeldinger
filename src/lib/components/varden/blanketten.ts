@@ -4,7 +4,7 @@
  * `docs/design/prototyper/brevblankett.md`.
  */
 
-import { deleneIBlanketten, tabelltekst, tekstenILeddene } from '#kjerne/format/blanketten.ts';
+import { deleneIBlanketten, tabelltekst, tekstenILeddene } from '#kjerne/innganger/blankett.ts';
 import type {
   Avsnitt,
   Blankett,

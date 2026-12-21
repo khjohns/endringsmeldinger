@@ -4,8 +4,11 @@
  * kravet om påløpt beløp venter på #1434.
  */
 import prototypen from '../../../../docs/design/prototyper/brevblankett.html?raw';
-import { SAMMENDRAGET, innsigelsesnoekkel } from '#kjerne/format/blanketten.ts';
-import { laastMedOppbygning } from '#kjerne/format/brevet.ts';
+import {
+  SAMMENDRAGET,
+  innsigelsesnoekkel,
+  laastMedOppbygning,
+} from '#kjerne/innganger/blankett.ts';
 import type {
   Avsnitt,
   Blankett,
