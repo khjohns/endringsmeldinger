@@ -5,7 +5,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { createRawSnippet } from 'svelte';
 import Topplinje from '../Topplinje.svelte';
 import { brukermenyen } from '../brukermenyen.svelte.ts';
@@ -70,4 +70,35 @@ describe('den faste utloggingen i rotlayouten (#2987 valg 4)', () => {
     render(Topplinje, { bruker: null });
     expect(brukermenyen.vises).toBe(false);
   });
+});
+
+it('følger systemet til brukeren velger et fast tema, også med lukket meny', async () => {
+  const system = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal('matchMedia', () => system);
+  try {
+    render(Rotlayout, {
+      data: { user: BRUKER },
+      children: createRawSnippet(() => ({ render: () => '<main></main>' })),
+    });
+    render(Topplinje, { bruker: BRUKER });
+    await fireEvent.click(screen.getByRole('button', { name: /Brukermeny/ }));
+    const valgt = (name: string) => screen.getByRole('radio', { name });
+    expect(valgt('Som systemet')).toBeChecked();
+    await fireEvent.click(valgt('Lys'));
+    expect(localStorage.getItem('koe-theme')).toBe('light');
+    system.matches = true;
+    system.dispatchEvent(new Event('change'));
+    expect(document.documentElement).not.toHaveClass('dark');
+    await fireEvent.click(valgt('Mørk'));
+    expect(document.documentElement).toHaveClass('dark');
+    expect(localStorage.getItem('koe-theme')).toBe('dark');
+    await fireEvent.click(valgt('Som systemet'));
+    await fireEvent.click(screen.getByRole('button', { name: /Brukermeny/ }));
+    system.matches = false;
+    system.dispatchEvent(new Event('change'));
+    expect(document.documentElement).not.toHaveClass('dark');
+  } finally {
+    vi.unstubAllGlobals();
+    localStorage.removeItem('koe-theme');
+  }
 });

@@ -5,10 +5,12 @@
   import '#lib/components/varden/skjemaelementer.css';
   import { logout } from '#lib/api/auth.ts';
   import { brukermenyen } from '#lib/components/toppen/brukermenyen.svelte.ts';
+  import { foelgTema } from '#lib/components/toppen/tema.svelte.ts';
   import { TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
   let { children, data } = $props();
   let logoutError = $state('');
   let loggingOut = $state(false);
+  $effect(foelgTema);
   async function signOut() {
     loggingOut = true;
     try {
