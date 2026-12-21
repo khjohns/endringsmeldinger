@@ -1081,6 +1081,21 @@ FEILINNFOERINGER = [
      "  lest.tattMed.push(...sakene.tattMed);\n",
      "",
      "A11, EO-U50: dagene i en post om fristen"),
+    ("S3174a", "basen registrerer et prosjekt uten mappe (LV-U106, #3174)",
+     "database/migrasjoner/20261221110000_registrering_mappe.sql",
+     "  EXEC koe_drift.kontroller_mappe @prosjekt, @catenda_prosjekt, @bibliotek, @mappe;\n",
+     "",
+     "prosedyren avviser et nytt prosjekt uten mappe med 52086"),
+    ("S3174b", "mappen fra et annet bibliotek regnes som prosjektets mappe (LV-U106, #3174)",
+     "database/migrasjoner/20261221110000_registrering_mappe.sql",
+     "                    AND library_id = @bibliotek AND folder_id IS NOT NULL)",
+     "                    AND folder_id IS NOT NULL)",
+     "en ny registrering med et nytt bibliotek avvises"),
+    ("S3174c", "skriptet kontrollerer ikke mappen før Catenda kalles (LV-U106, #3174)",
+     "server/registrering.ts",
+     "    await kontrollerMappe(pool, r);\n",
+     "",
+     "et nytt prosjekt uten --mappe avvises før Catenda kalles"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

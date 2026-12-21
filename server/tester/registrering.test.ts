@@ -218,6 +218,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       catendaProsjekt,
       '--bibliotek',
       randomUUID(),
+      '--mappe',
+      randomUUID(),
       ...teamArgumenter(t)
     );
     return { prosjekt, catendaProsjekt };
@@ -241,7 +243,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     throw new Error('Kallet ble ikke avvist');
   }
 
-  it('driftsrollen har bare EXECUTE på de seksten prosedyrene, og kjøretiden har ingen rett i koe_drift', async () => {
+  it('driftsrollen har bare EXECUTE på de sytten prosedyrene, og kjøretiden har ingen rett i koe_drift', async () => {
     const svar = await o.datalag.base.pool.request().query<{ rolle: string; rett: string }>(
       `SELECT USER_NAME(p.grantee_principal_id) AS rolle,
               CONCAT(p.permission_name, N' ', OBJECT_SCHEMA_NAME(p.major_id), N'.', OBJECT_NAME(p.major_id)) AS rett
@@ -259,6 +261,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.kontraktsparter',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsteam',
       'koe_driftsrolle EXECUTE koe_drift.kontroller_bytte',
+      'koe_driftsrolle EXECUTE koe_drift.kontroller_mappe',
       'koe_driftsrolle EXECUTE koe_drift.registrer_entra_identitet',
       'koe_driftsrolle EXECUTE koe_drift.registrer_prosjekt',
       'koe_driftsrolle EXECUTE koe_drift.sett_kontraktsfrist',
@@ -318,6 +321,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       '--catenda-prosjekt',
       catendaProsjekt,
       '--bibliotek',
+      randomUUID(),
+      '--mappe',
       randomUUID()
     );
     expect(await prosjektrad(prosjekt)).toMatchObject({
@@ -357,11 +362,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     return svar.recordset[0];
   }
 
-  /** Registrerer prosjektet med mappe og board, og så på nytt uten dem. */
+  /** Registrerer prosjektet med mappe og board, og så på nytt uten board og med `nyMappe`. */
   async function registrerPaaNytt(
     sammeProsjekt: boolean,
     nyeTeam: Kontraktsteam[] | null,
-    nyttBibliotek = false
+    { nyttBibliotek = false, nyMappe }: { nyttBibliotek?: boolean; nyMappe?: string } = {}
   ) {
     const t = naaFor();
     const { prosjekt, catendaProsjekt } = await nyttProsjekt(t);
@@ -394,6 +399,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       nyttCatenda,
       '--navn',
       'Uten board',
+      ...(nyMappe ? ['--mappe', nyMappe] : []),
       ...teamArgumenter(nyeTeam ?? [])
     );
     return { prosjekt, catendaProsjekt, nyttCatenda, mappe, board, gamleTeam: t, kall };
@@ -411,24 +417,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     expect(linjer.join('\n')).not.toMatch(/board/);
   });
 
-  it('et nytt bibliotek i samme Catenda-prosjekt fjerner mappen, beholder boardet og sier det (#836, svaret 18.10 i #764; mappen hører til biblioteket)', async () => {
-    const r = await registrerPaaNytt(true, null, true);
+  it('et nytt bibliotek i samme Catenda-prosjekt får den nye mappen og beholder boardet (#836, svaret 18.10 i #764; mappen hører til biblioteket)', async () => {
+    const nyMappe = randomUUID();
+    const r = await registrerPaaNytt(true, null, { nyttBibliotek: true, nyMappe });
     await r.kall;
     expect(await kobling(r.prosjekt)).toEqual({
       catenda: r.catendaProsjekt,
-      mappe: null,
+      mappe: nyMappe,
       board: r.board,
     });
-    expect(linjer).toContain(
-      'Prosjektet har ingen mappe: ingenting leveres til Catenda før det registreres med --mappe (LV-U106).'
-    );
   });
 
-  it('et nytt Catenda-prosjekt uten saker fjerner mappen og boardet, erstatter teamene og varsler om boardet (#836)', async () => {
+  it('et nytt Catenda-prosjekt uten saker får den nye mappen, mister boardet, erstatter teamene og varsler om boardet (#836)', async () => {
     const nye = naaFor();
-    const r = await registrerPaaNytt(false, nye);
+    const nyMappe = randomUUID();
+    const r = await registrerPaaNytt(false, nye, { nyMappe });
     await r.kall;
-    expect(await kobling(r.prosjekt)).toEqual({ catenda: r.nyttCatenda, mappe: null, board: null });
+    expect(await kobling(r.prosjekt)).toEqual({
+      catenda: r.nyttCatenda,
+      mappe: nyMappe,
+      board: null,
+    });
     expect((await lesKontraktsteam(drift.pool, r.prosjekt))?.team).toEqual(nye);
     expect(linjer).toContain(
       'Prosjektet har ikke noe board: nye saker avvises (51412) til det registreres med --board.'
@@ -436,7 +445,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   });
 
   it('et nytt Catenda-prosjekt uten --bh og --te avvises med 52067, og koblingen og teamene står (#836)', async () => {
-    const r = await registrerPaaNytt(false, null);
+    const r = await registrerPaaNytt(false, null, { nyMappe: randomUUID() });
     expect(await avvisning(r.kall)).toBe(52067);
     expect(await kobling(r.prosjekt)).toEqual({
       catenda: r.catendaProsjekt,
@@ -445,6 +454,103 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     });
     expect((await lesKontraktsteam(drift.pool, r.prosjekt))?.team).toEqual(r.gamleTeam);
     expect(await prosjektrad(r.prosjekt)).toMatchObject({ name: 'Med board' });
+  });
+
+  // Kilde: LV-U106 (et prosjekt kan bare registreres med en mappe i biblioteket).
+  describe('uten en mappe i biblioteket (LV-U106, #3174)', () => {
+    const UTEN_MAPPE =
+      'Prosjektet har ingen mappe i biblioteket: oppgi mappen med --mappe (52086).';
+
+    it('et nytt prosjekt uten --mappe avvises før Catenda kalles, og verken prosjektet eller boardet opprettes', async () => {
+      const prosjekt = `p-reg-${randomUUID().slice(0, 8)}`;
+      const t = naaFor();
+      iCatenda = new Map(t.map((x) => [x.team_id, 'Team']));
+      catendaKall = 0;
+      const kall = skript(
+        'registrer',
+        '--prosjekt',
+        prosjekt,
+        '--navn',
+        'Uten mappe',
+        '--organisasjon',
+        'org-1',
+        '--catenda-prosjekt',
+        randomUUID(),
+        '--bibliotek',
+        randomUUID(),
+        '--opprett-board',
+        'Endringsmeldinger',
+        ...teamArgumenter(t)
+      );
+      expect(await avvisning(kall)).toBe(UTEN_MAPPE);
+      expect(catendaKall).toBe(0);
+      expect(boardene).toHaveLength(0);
+      expect(await prosjektrad(prosjekt)).toBeUndefined();
+    });
+
+    it.each([
+      ['et nytt bibliotek', true, null],
+      ['et nytt Catenda-prosjekt', false, naaFor()],
+    ] as const)(
+      'en ny registrering med %s avvises, og koblingen og teamene står',
+      async (_, sammeProsjekt, nyeTeam) => {
+        const r = await registrerPaaNytt(sammeProsjekt, nyeTeam && [...nyeTeam], {
+          nyttBibliotek: sammeProsjekt,
+        });
+        expect(await avvisning(r.kall)).toBe(UTEN_MAPPE);
+        expect(await kobling(r.prosjekt)).toEqual({
+          catenda: r.catendaProsjekt,
+          mappe: r.mappe,
+          board: r.board,
+        });
+        expect((await lesKontraktsteam(drift.pool, r.prosjekt))?.team).toEqual(r.gamleTeam);
+        expect(await prosjektrad(r.prosjekt)).toMatchObject({ name: 'Med board' });
+      }
+    );
+
+    it('en ny registrering avvises når koblingen som står, ikke har noen mappe', async () => {
+      const r = await registrerPaaNytt(true, null);
+      await r.kall;
+      await o.datalag.base.pool
+        .request()
+        .input('p', r.prosjekt)
+        .query(
+          'UPDATE koe.catenda_project_configs SET folder_id = NULL WHERE internal_project_id = @p'
+        );
+      const igjen = skript(
+        'registrer',
+        '--prosjekt',
+        r.prosjekt,
+        '--navn',
+        'Igjen',
+        '--organisasjon',
+        'org-1',
+        '--catenda-prosjekt',
+        r.catendaProsjekt,
+        '--bibliotek',
+        (await bibliotek(r.prosjekt))!
+      );
+      expect(await avvisning(igjen)).toBe(UTEN_MAPPE);
+      expect(await prosjektrad(r.prosjekt)).toMatchObject({ name: 'Uten board' });
+    });
+
+    it('prosedyren avviser et nytt prosjekt uten mappe med 52086 også uten skriptets kontroll', async () => {
+      const prosjekt = `p-reg-${randomUUID().slice(0, 8)}`;
+      const kall = drift.pool
+        .request()
+        .input('prosjekt', prosjekt)
+        .input('navn', 'Uten mappe')
+        .input('beskrivelse', null)
+        .input('organisasjon', 'org-1')
+        .input('catenda_prosjekt', randomUUID())
+        .input('bibliotek', randomUUID())
+        .input('mappe', null)
+        .input('board', null)
+        .input('team', JSON.stringify(naaFor()))
+        .execute('koe_drift.registrer_prosjekt');
+      expect(await avvisning(kall)).toBe(52086);
+      expect(await prosjektrad(prosjekt)).toBeUndefined();
+    });
   });
 
   it('et prosjekt uten kobling regnes som et bytte og krever --bh og --te (52067), og ingenting skrives (#844)', async () => {
@@ -464,6 +570,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       '--catenda-prosjekt',
       randomUUID(),
       '--bibliotek',
+      randomUUID(),
+      '--mappe',
       randomUUID()
     );
     expect(await avvisning(kall)).toBe(52067);
@@ -486,6 +594,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         '--catenda-prosjekt',
         randomUUID(),
         '--bibliotek',
+        randomUUID(),
+        '--mappe',
         randomUUID(),
         '--bh',
         team(),
@@ -520,6 +630,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         catendaProsjekt,
         '--bibliotek',
         randomUUID(),
+        '--mappe',
+        randomUUID(),
         '--board',
         board,
         ...teamArgumenter(t)
@@ -533,7 +645,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   async function registrerMedBoard(...boardvalg: string[]) {
     const prosjekt = `p-reg-${randomUUID().slice(0, 8)}`;
     const catendaProsjekt = randomUUID();
-    const board = randomUUID();
+    const [board, mappe] = [randomUUID(), randomUUID()];
     boardProsjekt.set(catendaId(board)!, catendaId(catendaProsjekt)!);
     linjer.length = 0;
     const kall = skript(
@@ -548,9 +660,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       catendaProsjekt,
       '--bibliotek',
       randomUUID(),
+      '--mappe',
+      mappe,
       ...(boardvalg.length ? boardvalg : ['--board', board])
     );
-    return { prosjekt, catendaProsjekt, board, kall };
+    return { prosjekt, catendaProsjekt, board, mappe, kall };
   }
 
   const STANDARD = {
@@ -576,7 +690,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     ]);
     expect(await kobling(r.prosjekt)).toEqual({
       catenda: r.catendaProsjekt,
-      mappe: null,
+      mappe: r.mappe,
       board: r.board,
     });
     expect(linjer).toContain(`Boardet har fått typen «${TOPICTYPE}».`);
