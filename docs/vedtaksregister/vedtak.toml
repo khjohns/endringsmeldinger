@@ -46417,3 +46417,26 @@ EO-saken er bare endringsordren. Innlegg om endringsordren sendes i KOE-saken po
 navn = "C"
 tekst = '''
 Som B, men en endringsordre som ikke omfatter noen KOE-sak, tar imot innlegg og korrespondanse i EO-saken. Forhold: endrer punkt 28, 42 og 58 for en endringsordre som omfatter KOE-saker. Regelen blir ulik etter hva endringsordren omfatter.'''
+
+[[gruppe.vedtak]]
+id = "LV-U112"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3158", "#3156"]
+klasse = "beslutning"
+designdel = "eget brevhode bare for blankettene i #3156. Referansene etter LV-U88 punkt 9 består"
+bindende_i = ["lv-u88"]
+sporsmal = '''
+Oppdragsgiver spurte i gjennomgangen av #3156 om blanketten skulle være partsspesifikk med Oslo Sans og logo for byggherren, nøytral med Geist Sans eller nøytral med egen skrift. Oppsummert var anbefalingen i prototypen (#3167) felles blankett med IBM Plex Sans og fortsatt avsenderprofil for ordinære brev. Oppdragsgiver presiserte spørsmålet om stilling og ledeteksten «Brev» før tilslutningen nedenfor.'''
+valgt = "Enig"
+svar = '''
+Enig. Kan du oppdatere prototypen med dine anbefalinger.'''
+forhold = [{ art = "snevrer inn", vedtak = "lv-u25" }, { art = "snevrer inn", vedtak = "lv-u26" }, { art = "snevrer inn", vedtak = "lv-u59" }, { art = "snevrer inn", vedtak = "lv-u88" }, { art = "snevrer inn", vedtak = "lv-u90" }, { art = "snevrer inn", vedtak = "lv-u91" }, { art = "snevrer inn", vedtak = "lv-u102" }]
+folge = '''
+Unntaket gjelder profilen i beslutningsdelen i LV-U88 og oppsettet av brevhodet for blankettene i #3156. Skriften er den samme som for totalentreprenøren i LV-U101. Endringsordren og forseringen vurderes for seg. Bygges i #3165 og #3166.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Enig"
+anbefalt = true
+tekst = '''
+Varsler, krav og svar utformes som byggherrens felles kontraktsblanketter. Blankettene har samme utforming for begge parter, uten logo og med IBM Plex Sans. Avsenderens identitet fremgår av organisasjonsnavnet, kontraktsrollen og underskriftsseksjonen. Ordinær korrespondanse følger fortsatt avsenderens brevprofil.'''
