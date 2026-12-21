@@ -99,10 +99,10 @@ jobs:
               azd env set "$navn" "$verdi"
             fi
           done
+          azd env set BILDETAG "$GITHUB_SHA"
           # Henter utdataene fra forrige provisjonering: registeret og SQL-serveren
           # som hooken trenger.
           azd env refresh --no-prompt
-          azd env set BILDETAG "$GITHUB_SHA"
 
       - name: Provisjoner med migrering og bygging i hooken
         run: azd provision --no-prompt
