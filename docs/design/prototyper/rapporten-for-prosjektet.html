@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rapporten for prosjektet – skisse for #3100</title>
 <!--
-  Skisse for #3100, versjon 4 (21.12): rapporten for prosjektet som en endringslogg. Summene og
+  Skisse for #3100, versjon 5 (21.12): rapporten for prosjektet som en endringslogg. Summene og
   sakene er én tabell: hvert forhold er en gruppe med delsummen i kolonnen den summerer, og hver
-  sak har én rad. Punktene i data-spor står i bestillingen i BF-53. Versjon 4 følger EO-U59 med
-  tilleggene: et krav som bestrider en endringsordre, står for seg, uenigheten har en egen linje,
-  og endringsordren har «I brevet» og «Telles i summen». Versjon 3 står i historikken (PR #3150).
+  sak har én rad. Punktene i data-spor står i bestillingen i BF-53. Versjon 4 fulgte EO-U59 med
+  tilleggene. Versjon 5 stiller de tre tallene for vederlag opp sammen, viser kjeden mellom
+  kravene og endringsordrene i raden, og har siden «Slik regner rapporten».
   Tokenene er de lyse fra src/lib/termino.css. Teksten er prototypetekst, og sakene, beløpene og
   datoene er eksempeldata. Summene regnes av radene i skriptet. «Med 60 saker» i prøvelinja legger
-  til syntetiske saker. Ingenting sendes. Tilstandene: #saksliste, #rapport, #saken og #tomt.
+  til syntetiske saker. Ingenting sendes. Tilstandene: #saksliste, #rapport, #slik-regnes, #saken og #tomt.
 -->
 <style>
 :root {
@@ -82,13 +82,37 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .tall .vis:hover { color: var(--ink); text-decoration-color: var(--ink); }
 .tall:has(.vis[aria-pressed=true]) { background: var(--surface-selected); box-shadow: inset 0 -2px 0 var(--ink); }
 .tall:has(.vis[aria-pressed=true]):first-child { padding-left: 20px; margin-left: -20px; }
-.uenighet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; padding: 12px 0; border-bottom: var(--rule); }
-.uenighet .navn { font-size: 12px; font-weight: 600; color: var(--ink-3); }
-.uenighet .verdi { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
-.uenighet .under { font-size: 12px; color: var(--ink-3); flex: 1 1 320px; text-wrap: pretty; }
-.uenighet .vis { font-size: 12px; font-weight: 500; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--rule-strong-color); text-underline-offset: 3px; min-height: 24px; }
-.uenighet .vis:hover { color: var(--ink); text-decoration-color: var(--ink); }
-.uenighet:has(.vis[aria-pressed=true]) { background: var(--surface-selected); box-shadow: inset 0 -2px 0 var(--ink); margin: 0 -20px; padding: 12px 20px; }
+.noekkel.tre { grid-template-columns: 1fr 1fr 1fr; }
+.noekkel.to { grid-template-columns: 1fr 1fr; border-top: 0; }
+/* Kjeden mellom kravene og endringsordrene: hvert ledd på én linje, med ordet for relasjonen foran. */
+.kjede { list-style: none; display: grid; grid-template-columns: max-content max-content max-content 1fr; gap: 0 16px; width: fit-content; max-width: 100%; }
+.kjede li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: baseline; padding: 6px 0 6px 16px; border-left: 2px solid var(--rule-strong-color); }
+.kjede li.telles { border-left-color: var(--ink); }
+.kjede .rel { grid-column: 1 / -1; font-size: 12px; color: var(--ink-3); }
+.kjede .hvem { font-weight: 500; }
+.kjede .hva { color: var(--ink-2); }
+.kjede .belop { text-align: right; font-weight: 500; white-space: nowrap; }
+.kjede .merk { font-size: 12px; color: var(--ink-3); }
+.kjede li.telles .merk { color: var(--ink); font-weight: 500; }
+.regning { margin-top: 8px; color: var(--ink-2); }
+.regning b, .formel b { font-weight: 600; color: var(--ink); }
+tr.kjederad td { padding: 12px 12px 16px 36px; background: var(--surface-warm); border-bottom: var(--rule-subtle); text-align: left; }
+.lkjede { padding: 8px 0 12px; }
+/* Siden «Slik regner rapporten» */
+.les { max-width: 720px; padding-bottom: 32px; }
+.les .tilbake { display: inline-block; margin-top: 24px; font-size: 12px; font-weight: 500; color: var(--ink-2); text-underline-offset: 3px; }
+.les h1 { margin-top: 8px; }
+.les .ingress { margin-top: 8px; color: var(--ink-2); font-size: 16px; text-wrap: pretty; }
+.les h2 { margin: 40px 0 8px; font-size: 16px; }
+.les p { margin-top: 8px; color: var(--ink-2); text-wrap: pretty; }
+.les .sporsmaal { display: grid; gap: 0; margin-top: 12px; border-top: var(--rule); }
+.les .sporsmaal > div { padding: 16px 0; border-bottom: var(--rule-subtle); }
+.les .sporsmaal dt { font-weight: 600; }
+.les .sporsmaal dd { color: var(--ink-2); margin-top: 2px; text-wrap: pretty; }
+.formel { margin-top: 8px; padding: 10px 14px; background: var(--surface-inset); border-radius: var(--r-kort); color: var(--ink); font-variant-numeric: tabular-nums; }
+.formel + .formel { margin-top: 4px; }
+.formel .sum { font-size: 18px; line-height: 1; vertical-align: -1px; }
+.les .kjede { margin-top: 16px; }
 #regnestykke { display: flex; gap: 8px 24px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; padding: 12px 16px; background: var(--surface-inset); border-radius: var(--r-kort); color: var(--ink-2); text-wrap: pretty; }
 #regnestykke b { font-weight: 600; color: var(--ink); }
 #regnestykke:empty { display: none; }
@@ -250,7 +274,13 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
   .topp .bruker span { display: none; }
   #tabell { display: none; }
   #liste { display: block; }
-  .noekkel { grid-template-columns: 1fr 1fr; }
+  .noekkel, .noekkel.to { grid-template-columns: 1fr 1fr; }
+  .noekkel.tre { grid-template-columns: 1fr; }
+  .noekkel.tre .tall { border-left: 0; padding-left: 0; }
+  .noekkel.tre .tall + .tall { border-top: var(--rule-subtle); }
+  .kjede { grid-template-columns: max-content 1fr; }
+  .kjede .hva, .kjede .merk { grid-column: 1 / -1; }
+  .les h2 { margin-top: 32px; }
   .tall { padding: 12px 12px 10px; }
   .tall:nth-child(odd) { border-left: 0; padding-left: 0; }
   .tall.ny-gruppe, .tall:nth-child(4) { border-top: var(--rule-subtle); }
@@ -286,11 +316,12 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
 </head>
 <body>
 <div class="prove" role="region" aria-label="Prøven">
-  <strong>Versjon 4</strong>
+  <strong>Versjon 5</strong>
   <ul>
     <li><a href="#saksliste">Sakslisten</a></li>
     <li><a href="rapporten-for-prosjektet.html#rapport">Rapporten</a></li>
     <li><a href="rapporten-for-prosjektet.html?stress#rapport">Med 60 saker</a></li>
+    <li><a href="#slik-regnes">Siden om regnemåten</a></li>
     <li><a href="#tomt">Prosjekt uten saker</a></li>
   </ul>
   <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
@@ -324,15 +355,15 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
     </div>
 
     <h2 class="skjult" id="noekkel-t">Summene for prosjektet</h2>
-    <div class="noekkel" id="noekkel" role="group" aria-labelledby="noekkel-t" data-spor="U-2 · S-2 · D-2 · D-4"></div>
-    <div class="uenighet" id="uenighet" data-spor="U-15 · D-10"></div>
+    <div class="noekkel tre" id="noekkel" role="group" aria-labelledby="noekkel-t" data-spor="U-2 · S-2 · D-2 · D-4"></div>
+    <div class="noekkel to" id="noekkel-frist" role="group" aria-label="Fristforlengelse"></div>
     <div id="regnestykke" role="status"></div>
-    <p class="forbehold">Beløpene er eks. mva. Summene er beregninger og viser ikke hva partene har avtalt. Krav uten beløp og varsler er ikke med i kronebeløpene.</p>
+    <p class="forbehold">Beløpene er eks. mva. <span data-spor="S-9">De tre tallene for vederlag legges ikke sammen.</span> Summene er beregninger og viser ikke hva partene har avtalt. Krav uten beløp og varsler er ikke med i kronebeløpene.</p>
     <details class="forklaring" data-spor="U-4 · D-5 · D-6">
       <summary>Slik leses summene</summary>
       <dl>
         <div><dt>Hva er krevd?</dt><dd>«Vederlag krevd utenfor EO» er det totalentreprenøren krever nå i sakene som ingen endringsordre omfatter. Et krav som er erstattet av et nytt, telles bare med det nye beløpet. Kravet telles også når byggherren har svart.</dd></div>
-        <div><dt>Hva står i endringsordrene?</dt><dd>«Vederlag i endringsordrer» er postene i endringsordrene byggherren har sendt eller registrert, også i endringsordrer uten krav om endringsordre. Fradrag er trukket fra. En post som en senere endringsordre har erstattet, telles ikke. Kolonnen «I brevet» viser beløpet i endringsordren, og «Telles i summen» viser det som er med i summen.</dd></div>
+        <div><dt>Hva står i endringsordrene?</dt><dd>«Vederlag i endringsordrer» er postene i endringsordrene byggherren har sendt eller registrert, også i endringsordrer uten krav om endringsordre. Fradrag er trukket fra. En post som en senere endringsordre har erstattet, telles ikke. Kolonnen «I brevet» viser beløpet i endringsordren, og «Telles i summen» viser det som er med i summen. En faktura om vederlagsjustering må ha en endringsordre som underlag. Rapporten viser ikke hva som er fakturert.</dd></div>
         <div><dt>Hva er uenigheten om endringsordrene?</dt><dd>Totalentreprenøren kan bestride en post i en endringsordre med et nytt krav. Kravet legges ikke til summen av kravene, fordi posten alt står i summen av endringsordrene. Eksempel: KOE-003 krever 420 000 kr, og posten i EO-002 er på 300 000 kr. Differansen er 120 000 kr. Linja «Uenighet om endringsordrer» viser summen av differansene. Den legges ikke til noen sum og sier ikke hva partene er enige om.</dd></div>
         <div><dt>Hvorfor mangler noen beløp?</dt><dd>Et krav etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, har ikke et beløp ennå. Det telles for seg. Et ukjent beløp er ikke 0. En endringsordre der en post er uten beløp, har ikke et samlet beløp og er ikke med i summen. Beløpet i postene med beløp står ved antallet.</dd></div>
         <div><dt>Hvorfor er ikke svarene og enigheten lagt sammen?</dt><dd>Byggherrens svar og registrert enighet står ved hver sak. Et svar kan være subsidiært, og samme beløp kan stå både i et svar og i en enighet. Dagene med fristforlengelse legges heller ikke sammen. Rapporten teller antall krav og antall endringsordrer, og dagene står ved hver sak.</dd></div>
@@ -341,6 +372,7 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
         <div><dt>Hva sier rapporten ikke?</dt><dd>Rapporten viser brevene som er sendt eller registrert i løsningen. Den sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet. «Svar ikke registrert» viser datoen totalentreprenøren sendte kravet eller påberopelsen, og antall dager fra den datoen til i dag. Fristene står ved kravet i saken.</dd></div>
         <div><dt>Hva viser stolpen under et krevd beløp?</dt><dd>Beløpet mot det største kravet som teller i summen. Krav uten beløp, trukne krav, krav som bestrider en endringsordre, og krav som inngår i en endringsordre, har ingen stolpe.</dd></div>
       </dl>
+      <p class="forbehold"><a href="#slik-regnes">Slik regner rapporten</a> viser et eksempel med regnestykkene.</p>
     </details>
 
     <div class="linje">
@@ -357,7 +389,7 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
       <label class="sokefelt"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="skjult">Finn sak</span><input id="finn" type="text" autocomplete="off" placeholder="Finn sak"></label>
       <button class="lenkeknapp smal" id="mer" type="button" aria-expanded="false" aria-controls="valg">Filter og visning</button>
       <div class="valg" id="valg">
-        <div class="brikker" id="brikker" role="group" aria-label="Vis bare"></div>
+        <div class="brikker" id="brikker" role="group" aria-label="Vis bare" data-spor="U-18"></div>
         <label class="felt smal"><span>Sorter</span><select id="sorter-m">
           <option value="kode">Saksnummer</option><option value="vk">Krevd vederlag, størst først</option><option value="fk">Krevd frist, flest dager først</option></select></label>
         <label class="kryss"><input type="checkbox" id="grupper" checked> Grupper etter forhold</label>
@@ -367,6 +399,55 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
     <div id="tabell" data-spor="U-6 · U-13 · S-3 · D-3 · D-8"></div>
     <div id="liste" data-spor="U-12"></div>
     <p class="tomme" id="tomme"></p>
+  </main>
+</section>
+
+<!-- ───────────── Slik regner rapporten ───────────── -->
+<section class="tilstand" id="slik-regnes" aria-label="Slik regner rapporten">
+  <div data-topp="rapport"></div>
+  <main class="arbeid">
+    <article class="les" data-spor="U-19 · S-8">
+      <a class="tilbake" href="#rapport">Tilbake til rapporten</a>
+      <h1>Slik regner rapporten</h1>
+      <p class="ingress">Rapporten har tre tall for vederlag. De svarer på tre spørsmål, og hver krone står ett sted.</p>
+
+      <h2>Tre spørsmål, tre tall</h2>
+      <dl class="sporsmaal">
+        <div><dt>Hva er krevd uten endringsordre?</dt>
+          <dd>«Vederlag krevd utenfor EO» er det totalentreprenøren krever nå i sakene ingen endringsordre omfatter.</dd>
+          <dd class="formel"><b>Krevd utenfor EO</b> = <span class="sum" aria-hidden="true">Σ</span><span class="skjult">summen av</span> kravene i saker uten endringsordre</dd></div>
+        <div><dt>Hva står i en endringsordre?</dt>
+          <dd>«Vederlag i endringsordrer» er postene i byggherrens endringsordrer. En faktura om vederlagsjustering må ha en endringsordre som underlag. Rapporten viser ikke hva som er fakturert.</dd>
+          <dd class="formel"><b>I endringsordrer</b> = <span class="sum" aria-hidden="true">Σ</span><span class="skjult">summen av</span> postene som ikke er erstattet</dd></div>
+        <div><dt>Hva er partene uenige om i endringsordrene?</dt>
+          <dd>«Uenighet om endringsordrer» er det totalentreprenøren krever mer enn posten i endringsordren.</dd>
+          <dd class="formel"><b>Uenighet</b> = <span class="sum" aria-hidden="true">Σ</span><span class="skjult">summen av</span> (kravet − posten kravet bestrider)</dd></div>
+      </dl>
+      <p>De tre tallene legges ikke sammen. Summen ville vært det totalentreprenøren høyst krever, og rapporten sier ikke hva partene har avtalt.</p>
+
+      <h2>Hvorfor rapporten følger brevene</h2>
+      <p>Partene kan alltid sende et nytt krav eller en ny endringsordre. Derfor kan det samme arbeidet stå i flere brev. Eksempel:</p>
+      <ol class="kjede" aria-label="Eksempel på en kjede">
+        <li><span class="hvem">Krav</span><span class="hva">Totalentreprenøren krever</span><span class="belop">420 000 kr</span><span class="merk"></span></li>
+        <li><span class="rel">inngår i</span><span class="hvem">Endringsordre</span><span class="hva">Byggherren fører en post</span><span class="belop">300 000 kr</span><span class="merk">Erstattet</span></li>
+        <li><span class="rel">bestridt i</span><span class="hvem">Nytt krav</span><span class="hva">Totalentreprenøren krever fortsatt</span><span class="belop">420 000 kr</span><span class="merk"></span></li>
+        <li class="telles"><span class="rel">inngår i</span><span class="hvem">Ny endringsordre</span><span class="hva">Byggherren erstatter posten</span><span class="belop">380 000 kr</span><span class="merk">Telles i summen</span></li>
+      </ol>
+      <p class="formel"><b>Alle brevene lagt sammen:</b> 420 000 + 300 000 + 420 000 + 380 000 = 1 520 000 kr</p>
+      <p class="formel"><b>Det rapporten teller:</b> 380 000 kr i endringsordrer</p>
+      <p>Det nye kravet sier hvilken post det bestrider, og den nye endringsordren sier hvilken post den erstatter. Slik vet rapporten at de fire brevene gjelder det samme arbeidet. «Vis kjeden» ved en sak i rapporten viser brevene for den saken.</p>
+
+      <h2>Tillegget</h2>
+      <p>Når en ny post erstatter en post med beløp, viser rapporten tillegget ved endringsordren. Fakturaene kan stemmes mot det.</p>
+      <p class="formel"><b>Tillegget</b> = den nye posten − posten den erstatter = 380 000 − 300 000 = <b>80 000 kr</b></p>
+      <p>Tillegget legges ikke til summen, fordi den nye posten telles med hele beløpet.</p>
+
+      <h2>Når et beløp mangler</h2>
+      <p>Et krav etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, har ikke et beløp ennå. En endringsordre der en post er uten beløp, har ikke et samlet beløp. Rapporten teller dem for seg. Et ukjent beløp er ikke 0. Bestrider et krav en post uten beløp, kan differansen ikke regnes.</p>
+
+      <h2>Det rapporten ikke avgjør</h2>
+      <p>Tallene er beregninger av brevene som er sendt eller registrert i løsningen. Rapporten sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet.</p>
+    </article>
   </main>
 </section>
 
@@ -390,10 +471,13 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
       </div>
       <button class="knapp sekundaer" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2v8m0 0 3-3m-3 3L5 7M3 13h10"/></svg>Last ned som Excel</button>
     </div>
-    <div class="noekkel" role="group" aria-label="Summene for prosjektet">
+    <div class="noekkel tre" role="group" aria-label="Summene for prosjektet">
       <div class="tall"><span class="navn">Vederlag krevd utenfor EO</span><span class="verdi">0 kr</span><span class="under">0 krav</span></div>
       <div class="tall"><span class="navn">Vederlag i endringsordrer</span><span class="verdi">0 kr</span><span class="under">0 endringsordrer</span></div>
-      <div class="tall frist ny-gruppe"><span class="navn">Fristforlengelse krevd utenfor EO</span><span class="verdi">0 krav</span><span class="under"></span></div>
+      <div class="tall"><span class="navn">Uenighet om endringsordrer</span><span class="verdi">0 kr</span><span class="under">0 krav</span></div>
+    </div>
+    <div class="noekkel to" role="group" aria-label="Fristforlengelse">
+      <div class="tall frist"><span class="navn">Fristforlengelse krevd utenfor EO</span><span class="verdi">0 krav</span><span class="under"></span></div>
       <div class="tall frist"><span class="navn">Endringsordrer med fristforlengelse</span><span class="verdi">0 endringsordrer</span><span class="under"></span></div>
     </div>
     <p class="tom" data-spor="U-11">Ingen krav om endringsordre eller endringsordrer ennå.</p>
@@ -421,7 +505,7 @@ const kr = n => n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0') + '\u00a0kr';
 const flertall = (n, en, flere) => n + '\u00a0' + (n === 1 ? en : flere);
 const SAKER = [
   { kode: 'KOE-001', tittel: 'Endret fundamentering ved akse C', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent', eo: 'EO-002',
-    v: { krevd: '350 000 kr', belop: 350000, svar: '300 000 kr', enig: '300 000 kr' }, f: { krevd: '10 dager', svar: '8 dager' } },
+    v: { krevd: '420 000 kr', belop: 420000, svar: '300 000 kr' }, f: { krevd: '10 dager', svar: '8 dager' } },
   { kode: 'KOE-002', tittel: 'Tilleggsisolering i taket', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent', eo: 'EO-002',
     v: { krevd: '180 000 kr', belop: 180000, svar: '180 000 kr', enig: '180 000 kr' }, f: {} },
   { kode: 'KOE-003', tittel: 'Uenighet om vederlaget i EO-002', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
@@ -500,6 +584,22 @@ if (new URLSearchParams(location.search).has('stress')) {
 }
 
 const STORST = Math.max(...SAKER.filter(s => s.v?.teller).map(s => s.v.belop));
+/* Kjedene: brevene som gjelder det samme arbeidet, i den rekkefølgen de er sendt. «teller» er leddet summen teller. */
+const KJEDER = [
+  { ledd: [{ kode: 'KOE-001', hva: 'Krav', belop: '420 000 kr', merk: 'Inngår i EO-002' }, { rel: 'inngår i', kode: 'EO-002', hva: 'Post i endringsordren', belop: '300 000 kr', merk: 'Telles i summen', teller: true },
+      { rel: 'bestridt i', kode: 'KOE-003', hva: 'Krav', belop: '420 000 kr', merk: 'Står for seg' }],
+    regning: '<b>Uenighet:</b> 420 000 kr − 300 000 kr = <b>120 000 kr</b>' },
+  { ledd: [{ kode: 'EO-005', hva: 'Post i endringsordren', belop: '75 000 kr', merk: 'Erstattet' }, { rel: 'bestridt i', kode: 'KOE-023', hva: 'Krav', belop: '110 000 kr', merk: 'Inngår i EO-014' },
+      { rel: 'inngår i', kode: 'EO-014', hva: 'Post som erstatter posten i EO-005', belop: '95 000 kr', merk: 'Telles i summen', teller: true }],
+    regning: '<b>Tillegg:</b> 95 000 kr − 75 000 kr = <b>20 000 kr</b>' },
+  { ledd: [{ kode: 'EO-016', hva: 'Post i endringsordren', belop: 'Uten beløp', merk: 'Ikke med i summen' }, { rel: 'bestridt i', kode: 'KOE-024', hva: 'Krav', belop: '90 000 kr', merk: 'Står for seg' }],
+    regning: 'Differansen kan ikke regnes, fordi posten er uten beløp.' },
+];
+const kjedeFor = kode => KJEDER.find(k => k.ledd.some(l => l.kode === kode));
+const leddet = (l, her) => `<li${l.teller ? ' class="telles"' : ''}>${l.rel ? `<span class="rel">${l.rel}</span>` : ''}<span class="hvem">${l.kode ? (l.kode === her ? l.kode : `<a href="#rapport" data-til="${l.kode}">${l.kode}</a>`) : l.navn}</span><span class="hva">${l.hva}</span><span class="belop">${l.belop}</span><span class="merk">${l.merk}</span></li>`;
+const kjeden = (k, her) => `<ol class="kjede" aria-label="Kjeden mellom kravene og endringsordrene">${k.ledd.map(l => leddet(l, her)).join('')}</ol><p class="regning">${k.regning}</p><p class="forbehold"><a href="#slik-regnes">Slik regner rapporten</a></p>`;
+const aapneKjeder = new Set();
+const kjedeknapp = s => kjedeFor(s.kode) ? `<span class="info"><button class="lenkeknapp" type="button" data-kjede="${s.kode}" aria-expanded="${aapneKjeder.has(s.kode)}">${aapneKjeder.has(s.kode) ? 'Skjul kjeden' : 'Vis kjeden'}<span class="skjult"> for ${s.kode}</span></button></span>` : '';
 const aapenBestridelse = s => !!s.bestrider && !s.bestrider.gjortOpp && !s.v?.trukket;
 const eldsteUbesvart = s => [s.forholdUbesvart, s.v?.ubesvart, s.f?.ubesvart].filter(Boolean).sort((a, b) => a.iso.localeCompare(b.iso))[0];
 
@@ -524,20 +624,16 @@ const vNotat = (s, medBelop = 'krav') => [s.vk.length && flertall(s.vk.length, m
 const eNotat = (s, kort) => [flertall(s.ve.length, 'endringsordre', 'endringsordrer'), s.vf.length && `${s.vf.length} uten samlet beløp${kort ? '' : ` (${kr(s.vfKjent)} i poster med beløp)`}`].filter(Boolean).join(' · ');
 
 /* ── Nøkkeltallene ── */
-const noekkel = (klasse, navn, verdi, under, merk, knapp) => `<div class="tall ${klasse}"><span class="navn">${navn}</span><span class="verdi">${verdi}</span><span class="under">${under}</span><button class="vis" data-merk="${merk}" aria-pressed="false">${knapp}</button></div>`;
+const noekkel = (klasse, navn, verdi, under, merk, knapp, sporet = '') => `<div class="tall ${klasse}"${sporet && ` data-spor="${sporet}"`}><span class="navn">${navn}</span><span class="verdi">${verdi}</span><span class="under">${under}</span><button class="vis" data-merk="${merk}" aria-pressed="false">${knapp}</button></div>`;
+const uRegnet = HELE.vb.filter(s => s.bestrider.differanse != null).length, uIkke = HELE.vb.length - uRegnet;
 document.querySelector('#noekkel').innerHTML =
   noekkel('', 'Vederlag krevd utenfor EO', kr(HELE.vkSum), vNotat(HELE, 'krav med beløp'), 'vk', 'Vis vederlagskravene') +
   noekkel('', 'Vederlag i endringsordrer', kr(HELE.veSum), eNotat(HELE), 've', 'Vis endringsordrene med vederlag') +
-  noekkel('frist ny-gruppe', 'Fristforlengelse krevd utenfor EO', HELE.fk.length + ' krav', `${HELE.fk.length - HELE.fv.length} med dager · ${HELE.fv.length} varslet`, 'fk', 'Vis fristkravene') +
+  noekkel('', 'Uenighet om endringsordrer', kr(HELE.vbSum), `Differansen i ${flertall(uRegnet, 'krav', 'krav')} som bestrider en post${uIkke ? ` · ${uIkke} der differansen ikke kan regnes` : ''}`, 'vb', 'Vis kravene som bestrider', 'U-15 · D-10');
+document.querySelector('#noekkel-frist').innerHTML =
+  noekkel('frist', 'Fristforlengelse krevd utenfor EO', HELE.fk.length + ' krav', `${HELE.fk.length - HELE.fv.length} med dager · ${HELE.fv.length} varslet`, 'fk', 'Vis fristkravene') +
   noekkel('frist', 'Endringsordrer med fristforlengelse', flertall(HELE.fe.length, 'endringsordre', 'endringsordrer'), '', 'fe', 'Vis endringsordrene med frist');
 
-/* Linja for uenigheten står under nøkkeltallene og legges ikke til noen sum (EO-U59 regel 4). */
-{
-  const regnet = HELE.vb.filter(s => s.bestrider.differanse != null), ikke = HELE.vb.length - regnet.length;
-  document.querySelector('#uenighet').innerHTML = HELE.vb.length ? `<span class="navn">Uenighet om endringsordrer</span><span class="verdi">${kr(HELE.vbSum)}</span>
-    <span class="under">Differansen i ${flertall(regnet.length, 'krav', 'krav')} som bestrider en post i en endringsordre.${ikke ? ` I ${flertall(ikke, 'krav', 'krav')} til kan differansen ikke regnes.` : ''} Legges ikke til summene.</span>
-    <button class="vis" data-merk="vb" aria-pressed="false">Vis kravene som bestrider</button>` : '';
-}
 
 /* ── Tilstanden ── */
 let kolonner = 'samlet', gruppert = true, vis = 'alle', finn = '', sorter = 'kode', synkende = false, utvalg = '';
@@ -546,6 +642,7 @@ const FILTRE = {
   ubesvart: ['Uten registrert svar', s => !!eldsteUbesvart(s)],
   utenBelop: ['Uten beløp', s => !s.erEo && !s.uforstaatt && (!!s.v.utenBelop || !!s.v.varslet)],
   utenfor: ['Ikke med i summene', s => !s.erEo && !s.uforstaatt && (!!s.eo || !!s.v.trukket || aapenBestridelse(s))],
+  kjede: ['Bestridt eller erstattet', s => !!kjedeFor(s.kode)],
 };
 /* Krav uten tall å sortere på, som «Regningsarbeid» og «Ikke krevd», står alltid sist. */
 const sorteringsverdi = s => { const n = sorter === 'vk' ? s.v?.belop : sorter === 'fk' ? parseInt(s.f?.krevd) : NaN; return Number.isFinite(n) ? n : null; };
@@ -596,7 +693,7 @@ function celle(s, k) {
   const start = k === 'fk' || (k === 'vk') ? ' g-start' : '';
   if (s.erEo) {
     const todelt = KOLONNER[kolonner].includes('vbrev'), bestridt = s.bestridt ? `<small><span class="stempel bryt">Bestridt i ${s.bestridt}</span></small>` : '';
-    const telles = s.v.forSeg ? '<span class="ikke">Ikke med</span>' : kr(s.v.belop), ulik = s.v.forSeg || kr(s.v.belop) !== s.v.eo;
+    const telles = s.v.forSeg ? '<span class="ikke">Ikke med</span>' : kr(s.v.belop), ulik = s.v.forSeg || s.v.belop !== parseInt(s.v.eo.replace(/\D/g, ''));
     const verdi = k === 'vbrev' ? s.v.eo + bestridt
       : k === 'veo' ? (todelt ? telles : (s.v.forSeg ? s.v.eo : telles) + (ulik ? `<small>${s.v.forSeg ? kr(s.v.kjent) + ' i poster med beløp' : 'I brevet ' + s.v.eo}</small>` : '') + bestridt)
       : k === 'feo' ? s.f.eo : '';
@@ -617,13 +714,14 @@ function sakscelle(s, medStempel, forstavelse) {
     const f = s.forholdUbesvart ? `<b>Svar ikke registrert på påberopelsen</b>, sendt ${s.forholdUbesvart.dato} · ${s.forholdUbesvart.dager} dager` : `byggherren har ${s.forhold} forholdet`;
     info = [s.under, f, medStempel && s.eo && `<span class="stempel">Inngår i ${s.eo}</span>`].filter(Boolean).join(' · ');
   }
-  return `${lenke}${s.tittel}<span class="info">${info}</span>`;
+  return `${lenke}${s.tittel}<span class="info">${info}</span>${kjedeknapp(s)}`;
 }
 const SPOR = { 'KOE-004': 'U-7', 'EO-002': 'U-8', 'KOE-003': 'U-9 · S-4', 'KOE-008': 'U-10 · S-5 · D-7', 'EO-014': 'U-16 · D-11', 'EO-016': 'U-16' };
 const spor = s => SPOR[s.kode] ? ` data-spor="${SPOR[s.kode]}"` : '';
+const kjederad = s => aapneKjeder.has(s.kode) ? `<tr class="kjederad" ><td colspan="${KOLONNER[kolonner].length + 1}">${kjeden(kjedeFor(s.kode), s.kode)}</td></tr>` : '';
 const rad = (s, barn) => s.uforstaatt
   ? `<tr class="sak"${spor(s)}><th scope="row">${sakscelle(s, false, 'r-')}</th><td colspan="${KOLONNER[kolonner].length}"></td></tr>`
-  : `<tr class="sak${barn ? ' barn' : ''}"${spor(s)}><th scope="row">${barn ? `<span class="skjult">Inngår i ${s.eo}: </span>` : ''}${sakscelle(s, !barn, 'r-')}</th>${KOLONNER[kolonner].map(k => celle(s, k)).join('')}</tr>`;
+  : `<tr class="sak${barn ? ' barn' : ''}"${spor(s)}><th scope="row">${barn ? `<span class="skjult">Inngår i ${s.eo}: </span>` : ''}${sakscelle(s, !barn, 'r-')}</th>${KOLONNER[kolonner].map(k => celle(s, k)).join('')}</tr>${kjederad(s)}`;
 const SORTERPIL = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2v8m0 0 3-3m-3 3L3 7"/></svg>';
 const kolonnehode = (noekkel, navn, klasse) => `<th scope="col" class="${klasse}"${sorter === noekkel ? ` aria-sort="${synkende ? 'descending' : 'ascending'}"` : ''}><button class="sorter" data-sorter="${noekkel}">${navn}${SORTERPIL}</button></th>`;
 function hode() {
@@ -644,18 +742,19 @@ function delsum(s, k) {
 }
 
 /* ── Listeformen (smal skjerm) ── */
+const lkjede = s => aapneKjeder.has(s.kode) ? `<div class="lkjede">${kjeden(kjedeFor(s.kode), s.kode)}</div>` : '';
 function lsak(s, barn) {
   const lenke = `<a class="kode" href="#saken" id="l-${s.kode}" data-tittel="${s.tittel}">${s.kode}</a>${s.tittel}`;
   if (s.uforstaatt) return `<li class="lsak">${lenke}</li>`;
-  if (s.erEo) return `<li class="lsak">${lenke}<div class="lfakta"><span data-m="${s.v.forSeg ? '' : 've'}"><span class="lnavn">Vederlag i endringsordren</span>${s.v.eo}${!s.v.forSeg && kr(s.v.belop) !== s.v.eo ? `<small>Telles i summen ${kr(s.v.belop)}</small>` : ''}</span><span data-m="${s.f.harFrist ? 'fe' : ''}"><span class="lnavn">Frist</span>${s.f.eo}</span></div>
-    <span class="info">${[s.omfatter.length ? 'Omfatter ' + s.omfatter.join(' og ') : 'Uten krav om endringsordre', s.linje].filter(Boolean).join(' · ')}${s.bestridt ? ` · <span class="stempel">Bestridt i ${s.bestridt}</span>` : ''}</span></li>`;
+  if (s.erEo) return `<li class="lsak">${lenke}<div class="lfakta"><span data-m="${s.v.forSeg ? '' : 've'}"><span class="lnavn">Vederlag i endringsordren</span>${s.v.eo}${!s.v.forSeg && s.v.belop !== parseInt(s.v.eo.replace(/\D/g, '')) ? `<small>Telles i summen ${kr(s.v.belop)}</small>` : ''}</span><span data-m="${s.f.harFrist ? 'fe' : ''}"><span class="lnavn">Frist</span>${s.f.eo}</span></div>
+    <span class="info">${[s.omfatter.length ? 'Omfatter ' + s.omfatter.join(' og ') : 'Uten krav om endringsordre', s.linje].filter(Boolean).join(' · ')}${s.bestridt ? ` · <span class="stempel">Bestridt i ${s.bestridt}</span>` : ''}</span>${kjedeknapp(s)}${lkjede(s)}</li>`;
   const uten = [s.forholdUbesvart && ['påberopelsen', s.forholdUbesvart], s.v.ubesvart && ['vederlagskravet', s.v.ubesvart], s.f.ubesvart && ['fristkravet', s.f.ubesvart]].filter(Boolean);
   const linje = (navn, d) => d.svar || d.enig ? `<dt>${navn}</dt><dd>${d.svar || ''}${d.sub ? `<small>${d.sub}</small>` : ''}${d.enig ? `<small>Registrert enighet ${d.enig}</small>` : ''}</dd>` : '';
   const f = s.forholdUbesvart ? '' : ` · byggherren har ${s.forhold} forholdet`;
   return `<li class="lsak${barn ? ' barn' : ''}">${lenke}
     <div class="lfakta"><span data-m="${aapenBestridelse(s) ? 'vb' : iUtvalget.vk(s) ? 'vk' : ''}"><span class="lnavn">Vederlag</span>${krevdV(s)}</span><span data-m="${s.f.teller ? 'fk' : ''}"><span class="lnavn">Frist</span>${krevdF(s)}</span>${s.eo ? `<span><span class="stempel">Inngår i ${s.eo}</span></span>` : ''}</div>
     ${uten.map(([hva, u]) => `<span class="info"><b>Svar ikke registrert på ${hva}</b>, sendt ${u.dato} · ${u.dager} dager</span>`).join('')}
-    <details class="lmer"><summary>Svar og enighet</summary><p class="info">${s.under}${f}${s.eo ? ` · <span class="stempel">Inngår i ${s.eo}</span>` : ''}</p><dl>${linje('Vederlag', s.v) + linje('Frist', s.f) || '<dt>Byggherrens svar</dt><dd>Ikke registrert</dd>'}</dl></details></li>`;
+    <details class="lmer"><summary>Svar og enighet</summary><p class="info">${s.under}${f}${s.eo ? ` · <span class="stempel">Inngår i ${s.eo}</span>` : ''}</p><dl>${linje('Vederlag', s.v) + linje('Frist', s.f) || '<dt>Byggherrens svar</dt><dd>Ikke registrert</dd>'}</dl></details>${kjedeknapp(s)}${lkjede(s)}</li>`;
 }
 const LHODE = '';
 
@@ -749,7 +848,7 @@ function regnestykke() {
   if (utvalg === 'fk') return `<b>${h.fk.length} krav</b> om fristforlengelse${liste(h.fk, s => s.f.krevd.toLowerCase())}. Dagene legges ikke sammen.`;
   return `<b>${flertall(h.fe.length, 'endringsordre', 'endringsordrer')}</b> har fristforlengelse${liste(h.fe, s => s.f.eo)}.`;
 }
-for (const flate of ['#noekkel', '#uenighet']) document.querySelector(flate).addEventListener('click', h => {
+for (const flate of ['#noekkel', '#noekkel-frist']) document.querySelector(flate).addEventListener('click', h => {
   const b = h.target.closest('.vis');
   if (!b) return;
   utvalg = utvalg === b.dataset.merk ? '' : b.dataset.merk;
@@ -813,6 +912,14 @@ for (const flate of ['#tabell', '#liste']) document.querySelector(flate).addEven
     return;
   }
   if (h.target.dataset?.til) return gaaTil(h);
+  const kj = h.target.closest('[data-kjede]');
+  if (kj) {
+    const kode = kj.dataset.kjede;
+    aapneKjeder.has(kode) ? aapneKjeder.delete(kode) : aapneKjeder.add(kode);
+    tegn();
+    [...document.querySelectorAll(`[data-kjede="${kode}"]`)].find(e => e.offsetWidth)?.focus();
+    return;
+  }
   const a = h.target.closest('.kode');
   if (a) { sistBesokt = a.id; document.querySelector('#valgt-sak').textContent = a.textContent + ' · ' + a.dataset.tittel; }
 });

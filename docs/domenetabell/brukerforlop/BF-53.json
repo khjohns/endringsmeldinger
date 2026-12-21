@@ -1,7 +1,7 @@
 {
   "id": "BF-53",
   "tittel": "Prosjektlederen leser rapporten for prosjektet og tar den ut til Excel",
-  "brukerhistorie": "BH eller TE åpner rapporten med fanen «Rapport» i sakslisten. Øverst står nøkkeltallene for prosjektet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene i én tabell, gruppert etter forholdet, med delsummen i gruppehodet og én rad per sak: det som er krevd, byggherrens svar, den registrerte enigheten og det som står i en endringsordre, og datoen og antall dager for et krav uten registrert svar. Leseren undersøker en sum ved å velge et nøkkeltall, lese regnestykket og følge en lenke til saken, eller undersøker saker med søk, filter og sortering. Tilbake fra en sak står leseren på samme rad. Excel omfatter hele prosjektet. Begge parter ser de samme tallene.",
+  "brukerhistorie": "BH eller TE åpner rapporten med fanen «Rapport» i sakslisten. Øverst står nøkkeltallene for prosjektet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene i én tabell, gruppert etter forholdet, med delsummen i gruppehodet og én rad per sak: det som er krevd, byggherrens svar, den registrerte enigheten og det som står i en endringsordre, og datoen og antall dager for et krav uten registrert svar. Leseren undersøker en sum ved å velge et nøkkeltall, lese regnestykket og følge en lenke til saken, eller undersøker saker med søk, filter og sortering. En sak der en post er bestridt eller erstattet, viser kjeden av brevene som gjelder det samme arbeidet, og siden «Slik regner rapporten» forklarer regnestykkene. Tilbake fra en sak står leseren på samme rad. Excel omfatter hele prosjektet. Begge parter ser de samme tallene.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
@@ -176,6 +176,44 @@
         ]
       },
       {
+        "id": "kjeden",
+        "start": "rapport",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "trykk": "Bestridt eller erstattet"
+          },
+          {
+            "staar": "Viser 8 av 30 saker"
+          },
+          {
+            "trykk": "Vis kjeden for KOE-003"
+          },
+          {
+            "staar": "Står for seg"
+          },
+          {
+            "staar": "Uenighet:"
+          },
+          {
+            "klikk": "Slik regner rapporten",
+            "tilstand": "slik-regnes"
+          },
+          {
+            "staar": "Alle brevene lagt sammen"
+          },
+          {
+            "staar": "underlag"
+          },
+          {
+            "klikk": "Tilbake til rapporten",
+            "tilstand": "rapport"
+          }
+        ]
+      },
+      {
         "id": "saker",
         "start": "rapport",
         "dekker": [
@@ -311,6 +349,11 @@
       "dato": "2026-12-21",
       "forhold": "EO-U59",
       "hva": "Versjon 4 følger EO-U59 med tilleggene: et krav som bestrider en endringsordre, står for seg, uenigheten har en egen linje, og endringsordren har «I brevet» og «Telles i summen». Forklaringen er skrevet som spørsmål. S-6 og S-7 er stilt."
+    },
+    {
+      "dato": "2026-12-21",
+      "forhold": "Oppdragsgiver 21.12",
+      "hva": "Versjon 5 stiller de tre tallene for vederlag opp sammen, viser kjeden mellom kravene og endringsordrene ved saken, og har siden «Slik regner rapporten». S-8 og S-9 er besvart."
     }
   ]
 }
