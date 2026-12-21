@@ -1,6 +1,6 @@
 <!--
-  Grunnen fra svaret på forholdet i «Gjelder hvis» i svaret på et krav. Avslaget åpner siden for
-  forholdet uten å forkaste svarutkastet (U-16 i BF-20).
+  Grunnen fra svaret på forholdet i «Gjelder hvis» i svaret på et krav. Avslaget og innsigelsen
+  etter punkt 32.2 åpner siden for forholdet uten å forkaste svarutkastet (U-16 i BF-20, #1412).
 -->
 <script lang="ts">
   import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
@@ -14,7 +14,7 @@
   }: { grunn: Subsidiaergrunn; brev: Brevref; onforholdet?: () => void } = $props();
 </script>
 
-{#if grunn === 'avslaatt' && onforholdet}
+{#if onforholdet}
   <button type="button" onclick={onforholdet}>{SKJEMA.grunnen(grunn, brev)}</button>
 {:else}
   {SKJEMA.grunnen(grunn, brev)}

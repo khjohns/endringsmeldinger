@@ -5,7 +5,7 @@
  * påberopelsen er godtatt (KT-U11).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import NySak from '#lib/components/varden/NySak.svelte';
 import { DEMOMERKING, demomerking, finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import {
@@ -163,6 +163,23 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await fireEvent.input(screen.getByLabelText('Tittel på saken'), { target: { value: 'T' } });
     await seBrevet();
     expect(screen.getAllByText('Oppgi når totalentreprenøren mottok pålegget.').length).toBe(2);
+  });
+
+  it('D-4: en dato pålegget ble mottatt etter dagen brevet sendes, avvises av kjernen, og feilen står ved datofeltet og ikke som en generell melding (#1740)', async () => {
+    const { send } = aapne();
+    await fyllIrregulaerEndring();
+    const felt = screen.getByLabelText('Når mottok totalentreprenøren pålegget?');
+    await fireEvent.input(felt, { target: { value: '2199-01-01' } });
+    await seBrevet();
+    await waitFor(() => expect(felt).toHaveAttribute('aria-invalid', 'true'));
+    expect(felt).toHaveAccessibleDescription(/^Datoen 1\. januar 2199 er etter dagens dato, /);
+    expect(screen.queryByText(/etter brevets dato/)).toBeNull();
+    expect(send).not.toHaveBeenCalled();
+
+    await fireEvent.input(felt, { target: { value: '2026-09-15' } });
+    expect(felt).not.toHaveAttribute('aria-invalid');
+    await seBrevet();
+    expect(await screen.findByRole('region', { name: 'Sending' })).toBeTruthy();
   });
 
   it('F-4: feilmeldingen for datoen navngir samme hendelse som ledeteksten, også i en endring som ikke er et pålegg (F-5, #2572)', async () => {

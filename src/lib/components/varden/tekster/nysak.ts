@@ -1,4 +1,4 @@
-import { GRENSEN_FOR_VEDLEGG } from './felles';
+import { etterIdag, GRENSEN_FOR_VEDLEGG } from './felles';
 import { haerdet } from './format';
 
 /** Skjemaet for ny sak (BF-05, skissen versjon 3 med funnene F-1–F-8). */
@@ -66,6 +66,7 @@ export const NYSAK = haerdet({
     paalegg
       ? 'Oppgi når totalentreprenøren mottok pålegget.'
       : 'Oppgi når totalentreprenøren ble klar over forholdet.',
+  etterIdag,
   oppgiEndringsordren: 'Oppgi endringsordren.',
   virkning: 'Saken opprettes og forholdet står fast når brevet sendes.',
   sendTekst: 'Send til byggherren',

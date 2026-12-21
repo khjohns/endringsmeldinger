@@ -1,5 +1,5 @@
 import type { Brevref } from '../lesing';
-import { brevref } from './felles';
+import { brevref, etterIdag } from './felles';
 import { dato, haerdet } from './format';
 
 /**
@@ -76,8 +76,7 @@ export const KUNNSKAPSDATO = haerdet({
   skrivDatoen: 'Skriv datoen totalentreprenøren ble klar over at utgiftene ville påløpe.',
   uendret: (o: Opplysningen) =>
     `Datoen er den samme som i ${brevref(o.brev)}, ${dato(o.dato)}. Skriv en annen dato.`,
-  etterIdag: (valgt: string, idag: string) =>
-    `Datoen ${dato(valgt)} er etter dagens dato, ${dato(idag)}. Skriv en dato fram til i dag.`,
+  etterIdag,
   kanIkkeLages: 'Brevet kan ikke lages ennå.',
   forkastTekst:
     'Datoen og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',

@@ -1,7 +1,7 @@
 import { liste, stor } from '#kjerne/frosset/brevdeler.ts';
 import { medBeskrivelsen } from '#kjerne/frosset/ordlyd.ts';
 import type { Brevref, Datorettingene, Rettetdato } from '../lesing';
-import { brevref, KRAVET, VARSELNAVN } from './felles';
+import { brevref, etterIdag, KRAVET, VARSELNAVN } from './felles';
 import { dato, haerdet } from './format';
 
 /**
@@ -72,8 +72,7 @@ export const RETTING = haerdet({
   skrivDatoen: 'Skriv den nye datoen.',
   uendret: (det: Det, d: Rettetdato) =>
     `${stor(hva(det))} står allerede som sendt ${dato(d.dato)}. Skriv en annen dato.`,
-  etterIdag: (valgt: string, idag: string) =>
-    `Datoen ${dato(valgt)} er etter dagens dato, ${dato(idag)}. Skriv en dato fram til i dag.`,
+  etterIdag,
   kanIkkeLages: 'Brevet kan ikke lages ennå.',
   forkastTekst:
     'Datoen og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',

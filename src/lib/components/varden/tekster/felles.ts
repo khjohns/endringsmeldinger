@@ -33,6 +33,10 @@ export const VALG = {
 /** Grensen for et vedlegg, som serveren håndhever (`STOERSTE_VEDLEGG`). */
 export const GRENSEN_FOR_VEDLEGG = `${STOERSTE_VEDLEGG / (1024 * 1024)} MB`;
 
+/** Feilen ved et datofelt når datoen er etter dagen brevet sendes. */
+export const etterIdag = (valgt: string, idag: string) =>
+  `Datoen ${dato(valgt)} er etter dagens dato, ${dato(idag)}. Skriv en dato fram til i dag.`;
+
 export const SPORNAVN: Record<Spor, string> = haerdet({
   forhold: 'Forholdet',
   vederlag: 'Vederlagsjustering',
