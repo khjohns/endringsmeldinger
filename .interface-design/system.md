@@ -29,7 +29,7 @@ noe et vedtak sier, krever nytt vedtak ([vedtaksskillen](../.claude/skills/vedta
 [formstudiene](../docs/design/prototyper/varden-form/README.md). Grensesnittet står i Geist (oppdragsgiver 18.12).
 Fargene følger profilen til Termino (#3048, `docs/design/termino/profil/`). De står på `:root`
 og `:root.dark`, så de gjelder også det som står utenfor en side, som utloggingen nederst.
-Oslo-logoen og skrifttypene i de sendte brevene ligger fast.
+Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typografi.
 
 - **Arbeidsflaten og brevet.** I lys modus ligger arbeidet på hvitt og brevet på en
   grågrønn bakgrunn. I mørk modus beholdes de mørke flatene og lys grønn markerer
@@ -253,7 +253,13 @@ Geist i grensesnittet 18.12, etter en sammenligning med Oslo Sans, Figtree og In
 - **Tall i Geist med `tabular-nums`**, som `.termino` setter: beløp, dager, datoer og ID-er i grensesnittet står
   under hverandre og flytter seg ikke. I brevet står de i brevskriften, også med
   `tabular-nums`. Varden bruker ikke en egen tallskrift.
-- **Brevskriften følger avsenderen.**
+- **Kontraktsblankettene i #3156** ([LV-U110](../docs/plans/vedtak.md#lv-u110)) har
+  felles profil uten logo, med IBM Plex Sans for begge parter. Organisasjon, kontraktsrolle
+  og underskrifter identifiserer avsenderen. Eget brevhode viser prosjekt og kontrakt,
+  «Brev» med full dokumentkode, dato og «Svarer på» når det finnes et brev å svare på.
+  «Arkivsak» står i bunnteksten når den er oppgitt. Reglene for avsenderprofil, referansefelt
+  og logo nedenfor gjelder ordinære brev. Endringsordre og forsering vurderes separat.
+- **I ordinære brev følger brevskriften avsenderen.**
   Hele brevet står i avsenderens skrift: avsender, mottaker, referanser, tittel og tekst, med
   samme oppsett og vekter for begge parter. Stempelet «Sendt …» og linja under brevet er appens,
   står i skriften til grensesnittet og står utenfor arket ([LV-U26](../docs/plans/vedtak.md#lv-u26),
