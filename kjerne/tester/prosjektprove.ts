@@ -9,7 +9,7 @@
  * er skrevet etter EO-U59 av samme hånd som leser kjernen, og et samsvar er ikke bevis for at
  * regelen er riktig (`.claude/rules/tester.md`, «Domeneforventninger og metodeprøver»).
  *
- *   node kjerne/tester/prosjektprove.ts [--koe 300] [--froe 1] [--runder 2]
+ *   node kjerne/tester/prosjektprove.ts [--koe 300] [--froe 1] [--runder 2] [--flere 0.5] [--bestrides 0.15]
  */
 
 import { minnebane, type Bane } from './bane.ts';
@@ -33,7 +33,9 @@ const ANDELER = {
   postUtenBeloep: 0.05,
   avslagIEndringsordren: 0.05,
   endringsordreUtenKrav: 0.1,
-  bestrides: 0.15,
+  /** En endringsordre omfatter ett krav, eller to til fire med denne andelen. */
+  flereKravIEndringsordren: arg('flere', 0.5),
+  bestrides: arg('bestrides', 0.15),
   bestridelsenGjoeresOpp: 0.5,
 };
 
@@ -243,7 +245,7 @@ async function nyEndringsordre(omfatter: Krav[]): Promise<void> {
 /** Deler kravene i endringsordrer med ett til fire krav hver. */
 async function endringsordrerFor(kandidater: Krav[]): Promise<void> {
   for (let i = 0; i < kandidater.length; ) {
-    const antall = mellom(1, 4);
+    const antall = skjer(ANDELER.flereKravIEndringsordren) ? mellom(2, 4) : 1;
     await nyEndringsordre(kandidater.slice(i, i + antall));
     i += antall;
   }
@@ -326,6 +328,17 @@ const ulike = t.bestridende
 const kjentUtenfor = utsagn
   .filter((u) => !u.erstattet && !u.avslag && u.beloep !== null && forSeg.has(u.eo))
   .reduce((a, u) => a + u.beloep!, 0);
+/* Alternativet til MM-U76: hver post med beløp telles, uansett de andre postene i endringsordren. */
+const perPost = utsagn
+  .filter((u) => !u.erstattet && !u.avslag && u.beloep !== null)
+  .reduce((a, u) => a + u.beloep!, 0);
+const posterUtenBeloep = utsagn.filter(
+  (u) => !u.erstattet && !u.avslag && u.beloep === null
+).length;
+const regnesPerPost = aapneBestridelser.filter(
+  (x) => x.beloep !== null && (x.bestrider!.avslag || x.bestrider!.beloep !== null)
+);
+
 const arbeidene = [...new Set(krav.map((x) => x.arbeid))];
 const lengder = new Map<number, number>();
 for (const a of arbeidene) lengder.set(a.brev, (lengder.get(a.brev) ?? 0) + 1);
@@ -361,6 +374,12 @@ if (ulike.length)
 ut.push(
   '',
   `Endringsordrene som står for seg, har ${kroner(kjentUtenfor)} i poster med beløp. Det er ${((kjentUtenfor / (kjentUtenfor + ventetEo)) * 100).toFixed(0)} % av beløpene i postene som ikke er erstattet.`
+);
+ut.push(
+  '',
+  '## Om hver post ble talt for seg',
+  '',
+  `Summen av endringsordrene ville vært ${kroner(perPost)}, med ${posterUtenBeloep} poster uten beløp ved siden av. Differansen kunne regnes for ${regnesPerPost.length} av ${aapneBestridelser.length} krav som bestrider, mot ${regnes.length} i dag.`
 );
 ut.push('', `Alle brevene lagt sammen uten relasjonene: ${kroner(alleBrev)}.`, '');
 ut.push('## Kjedene', '', '| Brev om det samme arbeidet | Antall |', '| ---: | ---: |');
