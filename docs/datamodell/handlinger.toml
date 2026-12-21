@@ -11,7 +11,7 @@
 # flere rader, og en rad kan ha flere former.
 #
 # Feltene i en handling:
-#   id          G1–G5 er grunnsettet og U1–U9 det som er utover det, som i vurderingsfila.
+#   id          G1–G5 er grunnsettet og U1–U10 det som er utover det, som i vurderingsfila.
 #               I1–I5 sendes som innlegg, O1–O3 er opphevet og V1–V4 venter.
 #   part        TE, BH eller «TE og BH».
 #   spor        forhold, vederlag og frist, eller tom for saken.
@@ -178,7 +178,7 @@ id = "U5"
 navn = "Registrering som dokumentasjon"
 part = "TE og BH"
 spor = []
-kilde = ["OV-U79", "OV-U98", "OV-U99"]
+kilde = ["OV-U79", "OV-U98", "OV-U99", "OV-U142"]
 finnes = "Ikke et utsagn med virkning. Korrespondansen hører til saken."
 form = "Strukturert, med retting av registreringen og opplysningen om at korrespondansen er samme korrespondanse som en motparten har lagt til (`samme_korrespondanse`, OV-U131)."
 naar = "Nå."
@@ -187,7 +187,7 @@ status = "naa"
 noekler = ["registrere_brev"]
 kommandoer = ["registrert_brev", "ikke_i_saken"]
 skjema = ["registrere_brev"]
-mangler = "Varden sender ikke `ikke_i_saken` (OV-U18). Kjernen tar imot den. Bare retter er bygget (`leggTilPaaNytt` i `Vardensak.svelte`)."
+mangler = "Varden sender ikke `ikke_i_saken` (OV-U18). Kjernen tar imot den. Bare retter er bygget (`leggTilPaaNytt` i `Vardensak.svelte`). Byggherren hindres ikke fra å legge til korrespondanse i en KOE-sak uten kode (OV-U142, #3171)."
 
 [[handling]]
 id = "U6"
@@ -236,6 +236,22 @@ noekler = []
 kommandoer = []
 skjema = []
 mangler = "Ruten i serveren og skjemaet. Datalaget finnes (K5)."
+
+[[handling]]
+id = "U10"
+navn = "Registreringsbrevet"
+part = "TE"
+spor = []
+kilde = ["LV-U110", "LV-U111", "LV-U88", "OV-U97"]
+finnes = "Ja. Et vedtak begrunner et organisatorisk behov: saken får koden bare fra et brev fra løsningen (LV-U88, beslutningsdelen), og koden trengs for merkingen i dokumentnavnet (LV-U88 punkt 8)."
+form = "Strukturert, egen. Sendes samtidig med korrespondansen totalentreprenøren legger til i en KOE-sak uten kode. Prosa, ikke blankett. Brevet er ikke et varsel, et krav eller et svar."
+naar = "Nå. Uten brevet får saken ingen kode før et brev sendes, og løsningen har ingen annen vei til koden."
+tilstander = "Ingen. Ingen frist regnes fra brevet."
+status = "naa"
+noekler = []
+kommandoer = []
+skjema = []
+mangler = "Regelen i kjernen og brevmalen (#3171)."
 
 # ---------------------------------------------------------------------------
 # Venter (OV-U99 punkt 2 og 5)
