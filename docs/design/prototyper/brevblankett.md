@@ -1,7 +1,7 @@
 # Brevblanketten – reglene for formen
 
 Krav, varsler og svar mellom partene som blankett i stedet for løpende tekst.
-Prototypen er [`brevblankett.html`](brevblankett.html), versjon 7. Åpne den lokalt fra
+Prototypen er [`brevblankett.html`](brevblankett.html), versjon 8. Åpne den lokalt fra
 grenen slik at nettleseren finner skriftfilene i `src/lib/skrift`.
 «Vis sporbarhet» viser reglene på elementene. «Vis stillinger» legger til
 eksempelstillinger under navnene. Utgangspunktet er bare navn.
@@ -9,15 +9,22 @@ Ved A4-utskrift begynner hvert brev på en ny side. Hver side viser dokumentkode
 og «Side x av y» for det enkelte brevet. Tilstand 6 viser bare utsnitt uten brevnummer
 og sidetall. Bruk JavaScript for automatisk nummerering og oppdeling i sider.
 
-Formen er valgt av oppdragsgiver i utforskingen 20.12 og er fasit for utformingen.
-**Ingenting er bygget.** Ordlyden i prototypen er prototypetekst. Vedtakene formen bygger
-på, står under «Vedtakene».
+HTML-filen og denne regelfilen er sammen fasit for utformingen og ordlyden i de
+viste tilfellene i [#3156](https://github.com/khjohns/endringsmeldinger/issues/3156).
+Eksemplene er uavhengige. Samme brevnummer kan vise til ulike brev i ulike eksempler.
+Oppdater begge filer i samme PR når ordlyd, oppstilling eller regler endres. Prøv
+hver endring på smal skjerm og i utskrift med og uten stillinger.
+
+Versjon 8 i [#3167](https://github.com/khjohns/endringsmeldinger/pull/3167) utvider
+BL-1–BL-13 med BL-14–BL-21. Byggeissuene #3160–#3166 viser delvis til eldre
+versjoner og overskrifter. Bruk gjeldende regler og eksempler her. Formelle vedtak
+føres i vedtaksregisteret. Prototypen viser ikke hva som er ferdig bygget i appen.
 
 ## Tilstandene
 
 | Anker | Hva den viser |
 | --- | --- |
-| [`#enkelt-krav`](brevblankett.html#enkelt-krav) | Én kravpost, akseptert tilbud, ingen innsigelser |
+| [`#enkelt-krav`](brevblankett.html#enkelt-krav) | Én kravpost, hele beløpet godkjent som fast sum, ingen innsigelser |
 | [`#vederlag-ubesvart`](brevblankett.html#vederlag-ubesvart) | Tre kravposter og en særskilt post, forholdet er ubesvart, innsigelser mot to poster |
 | [`#vederlag-felles-innsigelse`](brevblankett.html#vederlag-felles-innsigelse) | Samme poster, avslått forhold og sent varsel etter punkt 34.1.2 |
 | [`#frist`](brevblankett.html#frist) | To frister, og kravet om antall dager kom for sent |
@@ -46,12 +53,32 @@ på, står under «Vedtakene».
 | BL-16 | **Vedlegg og kopi følger underskriften** når de finnes. Bunnteksten viser avsenderens organisasjon og postadresse, «Arkivsak» for byggherrens saksnummer i Websak og brevets dokumentkode. Sendetidspunktet hører til i løsningen utenfor arket. |
 | BL-17 | **Delene nummereres fortløpende i hvert brev.** Hvert nummer får fast plass foran overskriften. Interne henvisninger bruker «del» og henter nummeret fra overskriften, også i «Sammendrag». «Punkt» viser til kontrakten. Sammendrag, underskrift, vedlegg og kopi har ingen delnumre. |
 | BL-18 | **Overskriften navngir emnet.** Begge parter bruker «Forholdet», «Vederlagsjustering» og «Fristforlengelse». Bruk «Varsler» ved flere varsler, «Varsel om fristforlengelse» ved et slikt enkeltvarsel og «Vilkår for fristforlengelse» om vilkårene. «Innsigelser mot hele kravet» skilles fra «De enkelte kravpostene». Forutsetningene for svaret står fortsatt før tallene. |
-| BL-19 | **Det fremgår hvem som gjør hva og når.** Tidligere svar og varsler står i fortid med brevnummer og dato. Parten fremsetter nye krav, varsler og svar i nåtid. Innsigelser og omstridte følger uttrykker partens standpunkt. Tabellene kan bruke korte svar når det er tydelig hvem som svarer. |
+| BL-19 | **Det fremgår hvem som gjør hva og når.** Nye erklæringer står i presens, også når svaret er subsidiært. Tidligere handlinger står i preteritum med henvisning. «Fastholder» og «endrer» krever dekning både i et tidligere brev og i det parten uttrykkelig sier nå. Tabellene kan bruke korte svar når parten er tydelig. |
+| BL-20 | **Kilden må gjelde samme spørsmål.** Skill mellom brevet det svares på og kilden til et tidligere standpunkt. Bruk «brev 2» og dato i teksten når nummeret er entydig i saken. Behold full dokumentkode og dato i «Svarer på». Bruk full referanse ved tvil og den registrerte referansen for brev uten nummer. Mangler kilden, skal blanketten ikke påstå at parten har tatt standpunkt tidligere. |
+| BL-21 | **Godkjenning av fast sum gjelder beløpet og forbeholdene i svaret.** Brevet betegner ikke tilbudet som akseptert, heller ikke ved fullt beløp (KA-U87 punkt 8). Når byggherren ikke aksepterer tilbudet, angis oppgjørsformen byggherren mener gjelder. Det oppgis ikke noe godkjent beløp for posten (OV-U115 punkt 24). |
 
-## Erklæringer i versjon 7
+## Erklæringer i versjon 8
 
-- I eksempel 1 bekreftet byggherren tidligere at pålegget innebar en endring.
-  Nå aksepterer byggherren tilbudet. Det er to forskjellige handlinger.
+[Kilde og erklæringsform i kjernen (#3168)](https://github.com/khjohns/endringsmeldinger/issues/3168)
+gjelder alle tre spor. Kontroller sak, versjon og spørsmål, herunder hvilken post,
+frist eller hvilket varsel standpunktet gjelder. To like svar er ikke i seg selv
+en erklæring om at parten fastholder det første. Et endret tall alene viser heller
+ikke at parten uttrykkelig endrer et tidligere standpunkt.
+
+| Situasjon | Eksempel på ordlyd |
+| --- | --- |
+| Nytt standpunkt | Byggherren aksepterer ikke tilbudet. |
+| Tidligere handling | I brev 2 av 27. oktober 2026 bekreftet byggherren at pålegget innebar en endring. |
+| Uttrykkelig opprettholdelse | Byggherren fastholder innsigelsen i brev 3 av 8. oktober 2026. |
+| Uttrykkelig endring | Byggherren endrer standpunktet i brev 3 av 8. oktober 2026 og godtar nå regningsarbeid for P3. |
+
+De to siste formuleringene illustrerer regelen. De beskriver ikke hendelser i de seks eksemplene.
+
+- I eksempel 1 bekreftet byggherren endringen i brev 2. I brev 4 godkjenner
+  byggherren oppgjør som fast sum med hele det krevde beløpet.
+- I eksempel 2 kommer tilbudet for P3 fra totalentreprenøren i brev 2. Byggherren
+  tar stilling til oppgjørsformen i brev 3. Det er ingen tidligere avvisning å vise til.
+  Samme presens brukes i det subsidiære svaret på P3 i eksempel 3 og P2 i eksempel 5.
 - I eksempel 2 og 4 gjelder svaret bare dersom forholdet gir grunnlag for kravet.
   I eksempel 4 skilles det tidligere varselet etter punkt 33.4 fra kravet om antall dager
   etter punkt 33.6.1.
@@ -67,7 +94,7 @@ på, står under «Vedtakene».
 | --- | --- | --- |
 | Varselet etter punkt 34.1.2 | «Byggherren gjør gjeldende at varselet kom for sent …» | Punkt 34.1.2 annet ledd |
 | Særskilt varsel | «tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet» | Punkt 34.1.3 tredje ledd |
-| Tilbud | «Spesifisert tilbud». «Byggherren har ikke akseptert tilbudet» står bare når byggherren ikke tar stilling til beløpet (OV-U115 punkt 24) | Punkt 34.2.1 og 34.2.2 |
+| Tilbud | «Spesifisert tilbud». «Byggherren aksepterer ikke tilbudet» står bare når byggherren ikke tar stilling til beløpet (OV-U115 punkt 24) | Punkt 34.2.1 og 34.2.2 |
 | Enhetspriser | «kontraktens enhetspriser er anvendelige» | Punkt 34.3.1 |
 | Regningsarbeid | «det ikke foreligger anvendelige enhetspriser», «totalentreprenøren ikke varslet før arbeidet ble igangsatt» | Punkt 34.4 |
 | Fristen | «Årsakssammenheng», «forholdet har hindret fremdriften» | Punkt 33.1 |
@@ -94,13 +121,14 @@ ordrett i #3158.
   påløpt beløp er vedtatt (BL-13).
 - [GR-U45](../../plans/vedtak.md#gr-u45): forbeholdet om ubesvart forhold står først
   (BL-10).
-- Fast sum med et annet beløp enn tilbudet: budskapet i KA-U87 punkt 8 står. Blanketten
-  sier «Byggherren godkjenner fast sum med beløpet og forbeholdene som fremgår av svaret».
+- [KA-U87 punkt 8](../../plans/vedtak.md#ka-u87) gjelder både fullt og avvikende beløp.
+  Blanketten sier «Byggherren godkjenner oppgjør som fast sum med beløpet og
+  forbeholdene som fremgår av svaret.» Se også [OV-U115 punkt 24](../../plans/vedtak.md#ov-u115).
 - Oppstillingen ellers (ruter, rader, tabell og fotnoter) er design etter
   [vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md), «Ordlyden i visningen og
   brevene», og erstatter oppstillingen i brevform C (#2731) for brevtypene i omfanget.
 
-## Typografi og utskrift i versjon 7
+## Typografi og utskrift i versjon 8
 
 Overskrifter og standpunkter står i IBM Plex Sans SemiBold (600), ledetekster og
 tallkolonner i Medium (500) og brødtekst i Regular (400). Skriftfilene følger
@@ -112,7 +140,7 @@ Prototypen fordeler rutene på A4-sider ved utskrift. Tabellen og fotnoten holde
 sammen, og underskriften følger siste rute. En enkelt rute som er høyere enn
 en hel side, er ikke dekket av eksemplene.
 
-## Hode og underskrift i versjon 7
+## Hode og underskrift i versjon 8
 
 Prototypen viser forslaget i #3156. [LV-U88](../../plans/vedtak.md#samlevedtak-brevhodet)
 ligger til grunn for opplysningene i hodet. På blanketten brukes «Brev» og «Svarer på»
@@ -128,6 +156,10 @@ brevet ved sending. Prototypen viser resultatet med oppdiktede data.
 
 ## Uavklart
 
+- **Gjentatte tall på samme rad.** Versjon 8 beholder både teksten og den
+  høyrestilte verdien. Det gjelder både kroner og dager. En eventuell forenkling
+  må bevare skillet mellom krevd og godkjent, mellom hovedsvar og «Hvis …» og
+  mellom null og manglende beløp. BL-5 om kolonner i oversikten gjelder fortsatt.
 - **Kravet om påløpt beløp.** Raden i `#regningsarbeid` B gjelder først når #1434 er avgjort.
 - **Punkt 34.1.3 tredje ledd.** Blanketten sier ikke hvilke utgifter som er «påløpt».
   Byggherren begrunner grensen selv.
@@ -135,5 +167,13 @@ brevet ved sending. Prototypen viser resultatet med oppdiktede data.
 
 ## Ikke tegnet
 
-Påberopelsen og svaret på forholdet alene, et rent varsel uten krav, en ny versjon av et
-krav, det samlede brevet fra totalentreprenøren, og tre eller flere nivåer av innsigelser.
+[#3159](https://github.com/khjohns/endringsmeldinger/issues/3159) dekker følgende tilfeller.
+
+- Påberopelsen og svaret på forholdet alene.
+- Rent varsel uten krav, både for vederlag og frist.
+- Ny versjon av et krav.
+- Samlet brev fra totalentreprenøren (#3155).
+- Tre eller flere nivåer av innsigelser.
+- Byggherrens forespørsel etter punkt 33.6.2 og svaret på den.
+
+Endringsordre og forsering vurderes separat etter avgrensningen i #3156.
