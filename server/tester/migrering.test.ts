@@ -33,6 +33,7 @@ import {
   sql,
   SQLSERVER_TILKOBLING,
   type Testbase,
+  UTVIKLING,
 } from './sqlserver.ts';
 
 const mapper: string[] = [];
@@ -377,7 +378,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('runneren mot SQL Server', () => {
     const m = mappe({ [A]: 'CREATE TABLE dbo.prove_a (id int NOT NULL);' });
     // Poolen lagrer konfigurasjonen den ble opprettet med, men typene viser den ikke.
     const { config } = base.pool as unknown as { config: Parameters<typeof opprettPool>[0] };
-    const kort = await opprettPool({ ...config, requestTimeout: 1_000 }, { maks: 2 });
+    const kort = await opprettPool(
+      { ...config, requestTimeout: 1_000 },
+      { maks: 2, miljoe: UTVIKLING }
+    );
     const holder = base.pool.transaction();
     await holder.begin();
     try {

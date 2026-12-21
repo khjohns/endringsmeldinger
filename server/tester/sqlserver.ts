@@ -41,6 +41,9 @@ const SLETTEFRIST = 30_000;
 
 const vent = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
+/** Testserveren har et selvsignert sertifikat, som `opprettPool` bare godtar i utvikling (#1807). */
+export const UTVIKLING = { APP_ENV: 'development' };
+
 /** En pool med konfigurasjonen datalaget bruker (`opprettPool`), mot `database`. */
 export function koble(
   database: string,
@@ -57,7 +60,7 @@ export function koble(
       ...overstyr,
       pool: { ...config.pool, ...overstyr.pool },
     },
-    { maks }
+    { maks, miljoe: UTVIKLING }
   );
 }
 
@@ -215,7 +218,7 @@ export async function opprettKjoeretid(
         connectionTimeout: 5_000,
         requestTimeout: 60_000,
       },
-      { maks }
+      { maks, miljoe: UTVIKLING }
     );
   } catch (feil) {
     await slettInnlogging(navn).catch(() => undefined);

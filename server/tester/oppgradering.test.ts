@@ -16,10 +16,14 @@
  * - Radene i `koe.projects` og `koe.app_membership_sync` overlever alle senere
  *   filer, også innstrammingene av tegnklassen og tomme ID-er (#609).
  *
+ * - `20261221120000_hentemerke_innlogging.sql` gir medlemskap som er inaktive, og fravær som er
+ *   ført, et hentemerke, og lar et aktivt medlemskap stå uten (#3124).
+ *
  * Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { hentemerke } from '../medlemskap.ts';
 import { lesMigrasjoner, migrer } from '../migrering.ts';
 import { avvisning, katalog, opprettMigrertTestbase } from './sqlserver_migrert.ts';
 import { opprettTestbase, slettAlle, SQLSERVER_TILKOBLING, type Testbase } from './sqlserver.ts';
@@ -49,7 +53,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       VALUES (N'p_markoer', N'Markør', N'org', 1), (N'p_koblet', N'Koblet', N'org', 1);
       INSERT koe.app_membership_sync (project_id, catenda_project_id, synced_at)
       VALUES (N'p_markoer', @tom, '2026-10-19T12:00:00.000'),
-             (N'p_koblet', @ekte, '2026-10-19T13:00:00.000');`);
+             (N'p_koblet', @ekte, '2026-10-19T13:00:00.000');
+      DECLARE @aktiv uniqueidentifier = NEWID(), @inaktiv uniqueidentifier = NEWID();
+      INSERT koe.app_users (id, email, name) VALUES (@aktiv, N'', N''), (@inaktiv, N'', N'');
+      INSERT koe.app_project_memberships
+        (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active, deactivated_at)
+      VALUES (N'p_koblet', @aktiv, REPLICATE(N'a', 32), N'', N'', N'member', 0, 1, NULL),
+             (N'p_koblet', @inaktiv, REPLICATE(N'b', 32), N'', N'', N'member', 0, 0, '2026-10-19T13:00:00.000');
+      INSERT koe.app_membership_absences (project_id, user_id, observed_at)
+      VALUES (N'p_markoer', @aktiv, '2026-10-19T12:00:00.000'),
+             (N'p_markoer', @inaktiv, '2026-10-19T12:00:00.000');`);
     anvendt = await migrer(
       oppgradert.pool,
       filer.filter((f) => f.versjon < BREVHODE)
@@ -121,6 +134,24 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
     expect(
       (await oppgradert.pool.request().query('SELECT * FROM koe.kopimottaker')).recordset
     ).toEqual([]);
+  });
+
+  it('gir inaktive medlemskap og fravær et hentemerke som er brukt opp før neste henting (#3124)', async () => {
+    const { recordset: medlemskap } = await oppgradert.pool.request().query<{
+      active: boolean;
+      merke: string | null;
+    }>(`SELECT active, deaktivert_hentemerke AS merke
+          FROM koe.app_project_memberships ORDER BY catenda_subject`);
+    expect(medlemskap).toEqual([
+      { active: true, merke: null },
+      { active: false, merke: expect.any(String) },
+    ]);
+    const { recordset: fravaer } = await oppgradert.pool.request().query<{
+      merke: string;
+    }>('SELECT hentemerke_etter AS merke FROM koe.app_membership_absences');
+    expect(fravaer).toHaveLength(2);
+    const neste = (await hentemerke(oppgradert.pool)).merke;
+    for (const { merke } of [medlemskap[1], ...fravaer]) expect(Number(merke)).toBeLessThan(neste);
   });
 
   it('beholder prosjektene', async () => {
