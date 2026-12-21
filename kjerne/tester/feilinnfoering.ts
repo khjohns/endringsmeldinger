@@ -11480,7 +11480,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175t',
     feilklasse:
-      'en KOE som bare bestrider den særskilte vederlagsjusteringen, har kravposter om vederlagsjusteringen (EO-U54, KF-4 A i #3175)',
+      'en KOE som bare bestrider den særskilte vederlagsjusteringen, har kravposter om vederlagsjusteringen (EO-U54, EO-U62)',
     fil: `${K}/kommandoer/bestridelse.ts`,
     endringer: [
       ["if (innhold.kravposter.length && !bestrider('vederlagsjustering'))", 'if (false)'],
@@ -11490,7 +11490,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175u',
     feilklasse:
-      'en KOE som bare bestrider vederlagsjusteringen, har krav om særskilt vederlagsjustering (EO-U54, KF-4 A i #3175)',
+      'en KOE som bare bestrider vederlagsjusteringen, har krav om særskilt vederlagsjustering (EO-U54, EO-U62)',
     fil: `${K}/kommandoer/bestridelse.ts`,
     endringer: [
       ["if (innhold.saerskilt.produktivitet && !bestrider('produktivitet'))", 'if (false)'],
@@ -11500,14 +11500,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175v',
     feilklasse:
-      'et avslag eller en post uten beløp erstatter et bestridt fradrag (EO-U59 regel 7, KF-5 A i #3175)',
+      'et avslag eller en post uten beløp erstatter et bestridt fradrag (EO-U59 regel 7, EO-U63)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [['      !svarene.length ||\n', '      false ||\n']],
     mal: ['F-3175-4'],
   },
   {
     id: 'F3175w',
-    feilklasse: 'en post uten beløp erstatter et bestridt fradrag (KF-5 A i #3175)',
+    feilklasse: 'en post uten beløp erstatter et bestridt fradrag (EO-U63)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [["(p.spor !== 'vederlag' || p.beloep === undefined)", "p.spor !== 'vederlag'"]],
     mal: ['F-3175-4'],
@@ -11515,7 +11515,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175x',
     feilklasse:
-      'brevet sier ikke at fradraget står når fradraget som erstatter, har samme beløp (KF-5 A i #3175)',
+      'brevet sier ikke at fradraget står når fradraget som erstatter, har samme beløp (EO-U63)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [['      p.beloep === forrige.beloep;', '      p.beloep === forrige.beloep + 1;']],
     mal: ['sier at fradraget står'],

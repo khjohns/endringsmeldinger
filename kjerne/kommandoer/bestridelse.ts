@@ -279,7 +279,7 @@ export function henvisningForBestridelsen(rad: Journalrad): {
 
 /**
  * Det som hindrer et krav om vederlag eller frist i en KOE som bestrider: kravet er i en
- * vederlagsgruppe, eller i fristen, uten et bestridt utsagn (EO-U54, KF-4 A i #3175), eller det
+ * vederlagsgruppe, eller i fristen, uten et bestridt utsagn (EO-U54, EO-U62), eller det
  * tar inn igjen et krav i en gruppe der bestridelsen er opphevet (EO-U59 regel 6, BM-9).
  */
 export function kravetIBestridelsen(

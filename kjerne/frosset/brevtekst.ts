@@ -1759,7 +1759,7 @@ export type ErstattetUtsagn = {
   saker: string[];
   tillegg: Oere | null;
   gruppen?: string[];
-  /** KF-5 A (#3175): fradraget som erstatter, har samme beløp som det bestridte fradraget. */
+  /** EO-U63: fradraget som erstatter, har samme beløp som det bestridte fradraget. */
   fradragetStaar?: true;
 };
 

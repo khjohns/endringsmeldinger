@@ -658,7 +658,7 @@ export const ENDRINGSORDRENS_ORD = {
     /** EO-U61: tillegget for gruppen, når flere poster eller avslag erstatter. */
     tilleggForGruppen: (utsagn: string[], beloep: string) =>
       `Tillegget samlet for det som erstatter ${liste(utsagn)}, er ${beloep}.`,
-    /** KF-5 A (#3175): fradraget som erstatter, har samme beløp som det bestridte. */
+    /** EO-U63: fradraget som erstatter, har samme beløp som det bestridte. */
     fradragetStaar: (utsagn: string[]) =>
       `Fradraget i ${liste(utsagn)} står. Dette er ikke et nytt fradrag.`,
   },

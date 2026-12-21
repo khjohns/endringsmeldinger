@@ -117,7 +117,7 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
     });
   });
 
-  describe('fradraget som erstatter et bestridt fradrag (KF-5 A i #3175)', () => {
+  describe('fradraget som erstatter et bestridt fradrag (EO-U63)', () => {
     const FRADRAGET = MAALMODELL.forlop.find((f) => f.id === 'F-3175-4')!;
     /** Linjene i brevet med EO-41 når fradraget som erstatter, har `beloep`. */
     const eo41 = async (beloep: number) => {

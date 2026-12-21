@@ -350,7 +350,7 @@ function erstatningen(
         'BESTRIDT_UTEN_ERSTATNING',
         `Totalentreprenøren bestrider ${x.omtale} i ${sak.omtalt}. Endringsordren har et utsagn som erstatter det.`
       );
-  // EO-U59 regel 7 (BM-6) og KF-5 A (#3175): et bestridt fradrag erstattes av et fradrag, eller av
+  // EO-U59 regel 7 (BM-6) og EO-U63: et bestridt fradrag erstattes av et fradrag, eller av
   // en post på 0 kr eller mer. Det som erstatter, svarer på kravpostene i KOE-en, og de får ingen
   // egen post eller eget avslag.
   for (const [id, { x, sak }] of bestridt) {
@@ -410,7 +410,7 @@ function erstatningen(
     if (!p.erstatter) return null;
     const erstattede = p.erstatter.map((id) => bestridt.get(id)!);
     const [forrige] = erstattede.map((e) => e.x.utsagn);
-    // KF-5 A (#3175): fradraget står med samme beløp som det bestridte fradraget.
+    // EO-U63: fradraget står med samme beløp som det bestridte fradraget.
     const fradragetStaar =
       erstattede.length === 1 &&
       'spor' in p &&
