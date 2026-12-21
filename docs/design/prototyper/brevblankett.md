@@ -204,7 +204,8 @@ stillinger på A4. Begge utskriftene har 29 sider. Eksempel 7–12 er på side 1
 
 - På 390 px ble siste bokstav i «Vederlagsjustering» i sammendraget i eksempel 10
   stående alene. Ordet kan nå deles etter «vederlags».
-  Beløp i begrunnelsen i eksempel 9 holdes samlet ved linjeskift. Velgeren øverst gir plass til
+  I tabellene holdes postnummeret og hvert tall med enhet samlet ved linjeskift.
+  Det samme gjelder beløp i begrunnelsen i eksempel 9. Velgeren øverst gir plass til
   alle eksemplene. Brevene følger hverandre i én kolonne på smal skjerm.
 - På A4 skjøv avstanden før svarene i eksempel 12 første bunntekst over på en
   egen side. Avstanden gjelder nå bare på skjerm. Forespørselen og hvert av
