@@ -610,6 +610,7 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(
       brevaarsak({
         avsnitt: [{ gjelder: 'k', laast: 'brevet' }],
+        inndeling: [{ gjelder: '#1' }],
         brevnummer: 1,
         brevtittel: 'Brevet',
         merking: 'K201-KOE-017-01',
@@ -619,6 +620,7 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(
       brevaarsak({
         avsnitt: null,
+        inndeling: [],
         brevnummer: null,
         brevtittel: null,
         merking: null,

@@ -303,6 +303,7 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
       merking: 'K201-KOE-017-04',
       deres_ref: [krav.data.merking],
     });
+    expect(kommando.inndeling).toHaveLength(kommando.brevtekst.length);
     expect(kommando.brevtekst.flatMap((tekst: string) => tekst.split('\n\n'))).toEqual(
       expect.arrayContaining(avsnitt.filter((tekst) => tekst !== BEGRUNNELSE))
     );
