@@ -330,6 +330,15 @@ describe('et brev i blankettform leseren ikke forstår, stopper saken (MM-U2)', 
     expect(grunnen(brev)).toBe('brevet har både blankettform og den ordinære formen (#3160)');
   });
 
+  it('men ikke når deler i blankettform står i et brev med de ordinære ordene rundt (#3160)', () => {
+    const ordinaert = sak().send('TE', PAABEROPELSE);
+    const brev = structuredClone(eksempel3().brev);
+    delete brev.data.blankettramme;
+    brev.data.rammetekst = ordinaert.data.rammetekst;
+    expect(grunnen(brev)).toBeNull();
+    expect(gjengi(brevtekstI(brev)!)).toBe(EKSEMPEL_3);
+  });
+
   it('når brevet mangler ordene rundt brevteksten', () => {
     const brev = structuredClone(eksempel3().brev);
     delete brev.data.blankettramme;

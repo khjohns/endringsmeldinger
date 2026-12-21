@@ -56,8 +56,10 @@ underskriften og kopilisten, med null og tom liste der brevet ikke har dem. Et p
 begrunnelse har ledeteksten over den (`ledetekst` i avsnittet). I format 4 fryses også opplysningene om avsenderen i `brevhode.avsender.opplysninger` (LV-U103): organisasjonsnummer,
 organisasjonsform, forretningsadresse og postadresse med adresse, postnummer og poststed,
 e-post og telefon, med null for det som mangler. Mottakerens opplysninger fryses ikke (LV-U104).
-I format 5 kan et brev ha blankettform (BL-1 til BL-27, #3160). Da har alle avsnittene i `brevtekst`
-oppbygningen `blankett`, og ordene rundt dem står i `blankettramme` i stedet for `rammetekst`:
+I format 5 kan et brev ha blankettform (BL-1 til BL-27, #3160). Delene står i avsnitt med
+oppbygningen `blankett`. Når alle avsnittene har den, kan ordene rundt dem stå i `blankettramme` i
+stedet for `rammetekst`. Et brev der bare noen av avsnittene er i blankettform, har `rammetekst`.
+`blankettramme` har
 prosjektet og kontrakten, merknaden ved tittelen, saken, brevnummeret, datoen, partene, brevene
 det svarer på eller gjelder (`viser_til`), underskriften, vedleggene, kopilisten og bunnteksten.
 Registrert korrespondanse har typen: brev, e-post, møtereferat, eller notat

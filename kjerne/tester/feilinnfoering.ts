@@ -11543,9 +11543,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3160c',
     feilklasse: 'partens egen tekst står som løsningens ord i den låste teksten (#3160)',
     fil: 'kjerne/format/blanketten.ts',
-    endringer: [
-      ['? [tabelltekst(d)]\n        : []', '? [tabelltekst(d)]\n        : [d.partstekst]'],
-    ],
+    endringer: [['? [tabelltekst(d)] : []', '? [tabelltekst(d)] : [d.partstekst]']],
     mal: ['partens egen tekst står ikke i den låste teksten'],
   },
   {
