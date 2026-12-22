@@ -183,3 +183,112 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(hode.getByRole('button', { name: 'Send krav om fristforlengelse' })).toBeTruthy();
   });
 });
+
+describe('varselet alene og utkastet til kravet (#3223)', () => {
+  const knapp = (name: string | RegExp) => screen.getByRole('button', { name });
+  const forkast = async () => {
+    await fireEvent.click(knapp('Forkast utkast'));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(
+      dialog.getByText('Det du har fylt ut i varselet, slettes. Det kan ikke gjøres om.')
+    ).toBeTruthy();
+    await fireEvent.click(dialog.getByRole('button', { name: 'Forkast utkast' }));
+  };
+  const skrivFristkravet = async () => {
+    await vis('sporene-er-tomme', 'TE', 'frist');
+    await fireEvent.click(knapp('Send krav om fristforlengelse'));
+    await fireEvent.input(await screen.findByLabelText('Antall dager du krever'), {
+      target: { value: '12' },
+    });
+  };
+  const tilFristvarselet = async () => {
+    await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+    await fireEvent.click(
+      await screen.findByRole('button', { name: 'Send varsel om fristforlengelse' })
+    );
+  };
+  const dagene = async () =>
+    ((await screen.findByLabelText('Antall dager du krever')) as HTMLInputElement).value;
+
+  it('forkastes varselet etter punkt 34.1.2, kommer TE tilbake til kravet slik det var', async () => {
+    await vis('sporene-er-tomme', 'TE', 'vederlag');
+    await fireEvent.click(knapp('Send krav om vederlagsjustering'));
+    await fireEvent.input(await screen.findByLabelText('Beskrivelse av posten'), {
+      target: { value: 'Graving ved kum 4' },
+    });
+    await fireEvent.click(knapp('Varselet er gitt før'));
+    await screen.findByRole('heading', { name: /^Registrer et varsel sendt på annen måte/ });
+    await forkast();
+    expect(
+      await screen.findByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
+    ).toBeTruthy();
+    expect(screen.getAllByText(/Graving ved kum 4/).length).toBeGreaterThan(0);
+    expect(screen.getByText('Utkastet til varselet er forkastet.')).toBeTruthy();
+    expect(knapp('Varselet er gitt før')).toBeTruthy();
+  });
+
+  it('er kravet tomt, forkastes begge, og TE kommer til saken', async () => {
+    await vis('sporene-er-tomme', 'TE', 'vederlag');
+    await fireEvent.click(knapp('Send krav om vederlagsjustering'));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Varselet er gitt før' }));
+    await screen.findByRole('heading', { name: /^Registrer et varsel sendt på annen måte/ });
+    await forkast();
+    expect(await screen.findByText('Utkastet er forkastet.')).toBeTruthy();
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Fortsett utkastet' })).toBeNull();
+  });
+
+  it('sendes varselet etter punkt 33.4 alene, står kravet om fristforlengelse', async () => {
+    await skrivFristkravet();
+    await tilFristvarselet();
+    await fireEvent.click(await screen.findByRole('button', { name: 'Se brevet før sending' }));
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(knapp('Send til byggherren'));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Fortsett utkastet' }));
+    expect(
+      await screen.findByRole('heading', { level: 2, name: /^Krav om fristforlengelse/ })
+    ).toBeTruthy();
+    expect(await dagene()).toBe('12');
+  });
+
+  it('forkastes varselet etter punkt 33.4, står kravet med varselet gitt før', async () => {
+    await skrivFristkravet();
+    await fireEvent.click(knapp('Varselet er gitt før'));
+    await fireEvent.input(await screen.findByLabelText('Datoen det ble sendt'), {
+      target: { value: '2026-09-18' },
+    });
+    const datoen = (screen.getByLabelText('Datoen det ble sendt') as HTMLInputElement).value;
+    expect(datoen).not.toBe('');
+    await tilFristvarselet();
+    expect(screen.queryByLabelText('Datoen det ble sendt')).toBeNull();
+    await forkast();
+    expect(await dagene()).toBe('12');
+    expect((screen.getByLabelText('Datoen det ble sendt') as HTMLInputElement).value).toBe(datoen);
+  });
+
+  it('er kravet om fristforlengelse tomt, står ikke noe utkast når varselet er forkastet', async () => {
+    await vis('sporene-er-tomme', 'TE', 'frist');
+    await fireEvent.click(knapp('Send varsel om fristforlengelse'));
+    await screen.findByRole('button', { name: 'Se brevet før sending' });
+    await forkast();
+    expect(await screen.findByText('Utkastet er forkastet.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fortsett utkastet' })).toBeNull();
+  });
+
+  it('velger TE «Varselet er gitt før» igjen etter forkastingen, står ikke kvitteringen over det nye varselet', async () => {
+    await vis('sporene-er-tomme', 'TE', 'vederlag');
+    await fireEvent.click(knapp('Send krav om vederlagsjustering'));
+    await fireEvent.input(await screen.findByLabelText('Beskrivelse av posten'), {
+      target: { value: 'Graving ved kum 4' },
+    });
+    await fireEvent.click(knapp('Varselet er gitt før'));
+    await forkast();
+    await screen.findByText('Utkastet til varselet er forkastet.');
+    await fireEvent.click(knapp('Varselet er gitt før'));
+    await screen.findByRole('heading', { name: /^Registrer et varsel sendt på annen måte/ });
+    expect(screen.queryByText('Utkastet til varselet er forkastet.')).toBeNull();
+  });
+});
