@@ -52,7 +52,7 @@ på kilden, men har ingen kontroller ennå.
 | [B-20](../../plans/vedtak.md#b-20) | — | — | BF-53 |
 | [DL-U2](../../plans/vedtak.md#dl-u2) | — | — | BF-06, BF-07 |
 | [DL-U6](../../plans/vedtak.md#dl-u6) | — | — | BF-06 |
-| [DL-U17](../../plans/vedtak.md#dl-u17) | — | — | BF-53, BF-54 |
+| [DL-U17](../../plans/vedtak.md#dl-u17) | — | — | BF-53, BF-54, BF-55 |
 | [DL-U18](../../plans/vedtak.md#dl-u18) | — | — | BF-54 |
 | [DL-U19](../../plans/vedtak.md#dl-u19) | — | — | BF-54 |
 | [DL-U20](../../plans/vedtak.md#dl-u20) | — | — | BF-54 |
