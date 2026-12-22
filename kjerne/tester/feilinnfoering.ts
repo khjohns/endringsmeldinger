@@ -1036,7 +1036,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'revisjonen viser ikke til svaret den erstatter (HF-U1)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['s.erstatter ? ORD.forrigeSvar', 'false ? ORD.forrigeSvar']],
-    mal: ['en revisjon viser til svaret den erstatter'],
+    mal: ['GR-08: en revisjon av vederlagssvaret mens en ny påberopelsesversjon venter'],
   },
   {
     id: 'F130',
@@ -11833,6 +11833,13 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'gir byggherren opp innsigelsen etter å ha avslått forholdet, står det uten forutsetning',
     ],
+  },
+  {
+    id: 'F3163l',
+    feilklasse: 'revisjonen i blankettform viser ikke til svaret den erstatter (HF-U1, #3163)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [['felt(ledd(...ORD.forrigeSvar(b.brevetMed(forrige)))), ', '']],
+    mal: ['en revisjon viser til svaret den erstatter'],
   },
 ];
 /** En kopi av arbeidstreet. */
