@@ -1,8 +1,7 @@
 /**
  * Sakslisten i Varden (#1450). Forventningene står i beskrivelsen av #1450 (punkt 2–8), med
  * svarene på M1–M8, og i MM-U37–MM-U39 med prototypen `saksliste-v2.html`: raden viser
- * det TE har krevd, og nøkkeltallene summerer kravene utenfor endringsordrene. KT-U9, KT-U10
- * og EO-U13 gjelder også.
+ * det TE har krevd. Summene står i rapporten (MM-U72). KT-U9, KT-U10 og EO-U13 gjelder også.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
@@ -13,7 +12,7 @@ import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { ApiError } from '#lib/api/client.ts';
 import type { Sakslinje } from '#kjerne/utledning/visning.ts';
-import { endringsordrerI, noekkeltall, sorter } from '#lib/components/varden/saksliste.ts';
+import { endringsordrerI, sorter } from '#lib/components/varden/saksliste.ts';
 
 afterEach(cleanup);
 
@@ -50,6 +49,20 @@ describe('Sakslisten i Varden', () => {
     ]);
     expect(valg[0].getAttribute('aria-pressed')).toBe('true');
     expect(within(fanene()).queryByText(/Forsering/)).toBeNull();
+  });
+
+  it('i en inaktiv kontrakt står meldingen, og ingen av partene får lenken til en ny sak (DL-U17 punkt 10)', () => {
+    const melding = /^Kontrakten er inaktiv\./;
+    for (const part of ['TE', 'BH'] as const) {
+      const vist = vis({ part, inaktiv: true, nyEndringsordre: '/p1/endringsordre' });
+      expect(screen.getByText(melding)).toBeInTheDocument();
+      expect(document.querySelector('a.ny')).toBeNull();
+      expect(document.querySelector('a[href^="/p1/"]')).not.toBeNull();
+      vist.unmount();
+    }
+    vis();
+    expect(screen.queryByText(melding), 'kontrollsak: aktiv kontrakt').toBeNull();
+    expect(document.querySelector('a.ny')).not.toBeNull();
   });
 
   it('saker med en sakstype ingen fane viser, står ikke i fanene, men lista sier hvor mange de er (kravet 02.11 i #1423, #2996)', () => {
@@ -362,97 +375,19 @@ describe('Sakslisten i Varden', () => {
     expect(within(rad('Påberopelse trukket')).getByText('Påberopelsen trukket')).toBeTruthy();
   });
 
-  it('halvdelene i nøkkeltallene navngis av overskriftene (#1511, #2187, #2967 valg 3)', () => {
-    vis();
-    expect(screen.getByRole('region', { name: 'Krevd vederlag utenfor EO' })).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Fristkrav utenfor EO' })).toBeTruthy();
+  it('nøkkeltallene står i rapporten, og lista har fanene «Saker» og «Rapport» over seg (MM-U72, U-1 og U-14 i BF-53)', () => {
+    vis({ saksliste: '/p1', rapport: '/p1/rapport' });
+    expect(document.body.textContent).not.toMatch(/utenfor EO/);
+    const faner = within(screen.getByRole('navigation', { name: 'Prosjektet' }));
+    expect(faner.getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([
+      ['Saker', '/p1'],
+      ['Rapport', '/p1/rapport'],
+    ]);
+    expect(faner.getByRole('link', { name: 'Saker' }).getAttribute('aria-current')).toBe('page');
+    expect(faner.getByRole('link', { name: 'Rapport' }).hasAttribute('aria-current')).toBe(false);
   });
 
-  it('nøkkeltallene summerer kravene med beløp utenfor endringsordrene, teller varsler og krav uten beløp for seg og summerer ikke dagene (MM-U38)', () => {
-    const v = (
-      beloep: number,
-      metode: 'tilbud' | 'enhetspriser' | 'regningsarbeid' = 'tilbud',
-      kravet_staar = true
-    ) => ({
-      ...ingenting,
-      kravet_staar,
-      varselet_staar: false,
-      har_varsel: false,
-      krav: { beloep, antall_uten_fast_beloep: metode === 'tilbud' ? 0 : 1 },
-      svar: null,
-      enighet: null,
-    });
-    // Serveren gir summen av de faste beløpene (OV-U73), og ingen sum for et krav med bare en
-    // beregningsregel.
-    const regning = { ...v(0), krav: { beloep: null, antall_uten_fast_beloep: 1 } };
-    const f = (dager: number) => ({
-      ...ingenting,
-      kravet_staar: true,
-      varselet_staar: false,
-      har_varsel: false,
-      krav: { frister: [{ betegnelse: 'Sluttfristen', dager }] },
-      svar: null,
-      enighet: null,
-    });
-    vis({
-      saker: [
-        lagSakslinje({ sak_id: 'A', vederlag: v(420000), frist: f(15) }),
-        lagSakslinje({ sak_id: 'B', vederlag: v(190000), frist: f(20) }),
-        lagSakslinje({ sak_id: 'C', vederlag: regning }),
-        // Et blandet krav telles med de faste beløpene (KA-U61, #1663).
-        lagSakslinje({ sak_id: 'H', vederlag: v(30000, 'regningsarbeid') }),
-        lagSakslinje({
-          sak_id: 'D',
-          vederlag: {
-            ...v(0),
-            betegnelse: 'varslet',
-            kravet_staar: false,
-            varselet_staar: true,
-            har_varsel: true,
-            krav: null,
-          },
-        }),
-        // Utenfor summene: i en endringsordre, trukket og avsluttet av TE.
-        lagSakslinje({ sak_id: 'E', vederlag: v(500000), frist: f(30) }),
-        lagSakslinje({ sak_id: 'F', vederlag: v(60000, 'tilbud', false) }),
-        lagSakslinje({
-          sak_id: 'G',
-          vederlag: v(95000),
-          saksbetegnelse: 'avslaget_paa_forholdet_godtatt',
-          avsluttet_av_te: true,
-        }),
-      ],
-      endringsordrer: { E: 'EO-01' },
-    });
-    const [vederlag, frist] = [...document.querySelectorAll('.spor-kort')] as HTMLElement[];
-    expect(vederlag.querySelector('.hv')!.textContent?.replace(/\s+/g, ' ')).toBe('640 000 kr');
-    expect(vederlag.querySelector('.hm')!.textContent?.trim()).toBe(
-      '3 krav eks. mva. · 1 varslet · 1 uten beløp'
-    );
-    expect(frist.querySelector('.hv')!.textContent).toBe('2 krav');
-    expect(frist.textContent).not.toContain('35');
-  });
-
-  it('nøkkeltallene summerer beløpene i hele øre, som summen i kjernen (`krevdSamlet`, #2763)', () => {
-    const krav = (beloep: number) =>
-      lagSakslinje({
-        sak_id: String(beloep),
-        vederlag: {
-          ...ingenting,
-          kravet_staar: true,
-          varselet_staar: false,
-          har_varsel: false,
-          krav: { beloep, antall_uten_fast_beloep: 0 },
-          svar: null,
-          enighet: null,
-        },
-      });
-    // Forutsetning: summen i flyttall gir avrundingsfeil for de samme beløpene.
-    expect(0.1 + 0.2).not.toBe(0.3);
-    expect(noekkeltall([krav(0.1), krav(0.2)], {}).vederlag.sum).toBe(0.3);
-  });
-
-  it('«Varslet» står og telles når betegnelsen er en annen: etter en forespørsel etter punkt 33.6.2, og dempet og ikke telt når sporet er trukket (MM-U37, MM-U38)', () => {
+  it('«Varslet» står når betegnelsen er en annen: etter en forespørsel etter punkt 33.6.2, og dempet når sporet er trukket (MM-U37)', () => {
     type Betegnelse = 'spesifisert_krav_etterspurt' | 'trukket' | null;
     // Lista leser `varselet_staar` fra serveren. Hvilke saker kjernen gir det, prøves i
     // `kjerne/tester/betegnelse.test.ts` og `server/tester/sakslinje.test.ts`.
@@ -496,8 +431,6 @@ describe('Sakslisten i Varden', () => {
     expect(fristen('Påberopelse trukket').classList.contains('dempet')).toBe(true);
     expect(within(rad('Påberopelse trukket')).getByText('Påberopelsen trukket')).toBeTruthy();
     expect(tekst('Uten varsel')).toBe('Ikke krevd');
-    const frist = document.querySelectorAll('.spor-kort')[1] as HTMLElement;
-    expect(frist.querySelector('.hm')!.textContent?.trim()).toBe('1 varslet');
   });
 
   it('utvalget, søket og sorteringen avgrenser og ordner lista, og uten treff kan alle sakene vises igjen (prototypen v2)', async () => {
@@ -564,7 +497,7 @@ describe('Sakslisten i Varden', () => {
     expect(titler()).toHaveLength(3);
   });
 
-  it('en sak kjernen ikke forstår, viser ingen tall og ingen egen tekst, og er ikke med i summene (MM-U39, MM-U2)', () => {
+  it('en sak kjernen ikke forstår, viser ingen tall og ingen egen tekst (MM-U39, MM-U2)', () => {
     vis({
       saker: [
         lagSakslinje({
@@ -586,9 +519,6 @@ describe('Sakslisten i Varden', () => {
     const r = rad('Endring i grunnarbeider');
     expect(r.querySelectorAll('.verdi').length).toBe(0);
     expect(r.textContent).not.toContain('Ikke forstått');
-    expect(document.querySelector('.spor-kort .hv')!.textContent?.replace(/\s+/g, ' ')).toBe(
-      '0 kr'
-    );
   });
 
   it('merket «Inngår i EO-‹kode›» står på KOE-saken som en sendt endringsordre omfatter (EO-U13)', () => {
@@ -680,6 +610,15 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
   };
 
   const baandet = () => screen.getByRole('link', { name: /Utkast · ikke sendt/ });
+
+  it('i en inaktiv kontrakt sier meldingen til totalentreprenøren at utkastet er lagret (DL-U17 punkt 10, #1508)', () => {
+    const lagret = /aktiv igjen\. Utkastet ditt til et nytt krav er lagret/;
+    const te = vis({ inaktiv: true, utkast });
+    expect(screen.getByText(lagret)).toBeInTheDocument();
+    te.unmount();
+    vis({ inaktiv: true, utkast, part: 'BH' });
+    expect(screen.queryByText(lagret)).toBeNull();
+  });
 
   it('står i et eget bånd med stempelet, tittelen og «Fortsett», åpner skjemaet for ny sak og telles for seg (#2967 valg 4)', () => {
     vis({ utkast });

@@ -11,6 +11,7 @@
   import Brev from './Brev.svelte';
   import Sendtstempel from './Sendtstempel.svelte';
   import type { Journalrad } from '#kjerne/typer.ts';
+  import { lastNedFil } from './lastNed';
   import { sendtBrevhode, type Brevet } from './lesing';
   import { MOTTATT, REGISTRERT, SKJEMA, TRAADEN, brevtittel, dato } from './tekster';
 
@@ -92,12 +93,7 @@
     henter = true;
     feilen = null;
     try {
-      const fil = await hentPdf(valgt.id);
-      const lenke = document.createElement('a');
-      lenke.href = URL.createObjectURL(fil);
-      lenke.download = `${valgt.merking ?? TRAADEN.brevet}.pdf`;
-      lenke.click();
-      setTimeout(() => URL.revokeObjectURL(lenke.href), 30000);
+      lastNedFil(await hentPdf(valgt.id), `${valgt.merking ?? TRAADEN.brevet}.pdf`);
     } catch {
       feilen = { id: valgt.id, tekst: TRAADEN.feilPdf };
     } finally {

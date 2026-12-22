@@ -12,6 +12,14 @@ Del av [vedtaksskillen](SKILL.md). Leses før et spørsmål til oppdragsgiver st
   (#424). Påstander om koden i
   spørsmålene kontrolleres av en subagent. En økt ser bare det den har lett
   etter.
+- **Regn eller tegn før spørsmålet stilles** (oppdragsgiver 22.12, #2726). Det gjelder nye
+  vedtak om beløp, kombinasjoner og gangen mellom partene, og samlevedtak som skrives om:
+  - beløp og dager: en regnetabell, også med null, et negativt tall og uten beløp
+  - flere vilkår som virker sammen: en beslutningstabell
+  - gangen mellom partene: en enkel tegning, også når en part angrer
+
+  Tabellen eller tegningen følger spørsmålet. Vedtaksteksten gjelder ved motstrid, og
+  regneeksemplene blir tester.
 - **Prøv hvert alternativ mot vedtakene i vedtaksfila, én gang, når spørsmålet
   stilles.** Det er skjønn og ingen vakttest ser det. En subagent gjør det, med
   kildene: strider alternativet mot et vedtak, og stemmer forholdet

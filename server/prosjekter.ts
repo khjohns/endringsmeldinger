@@ -23,7 +23,7 @@ import { loggFeil } from './logg.ts';
 import type { Avhengigheter, Innlogget, Prosjektforespoersel, Rute, Svar } from './rutetyper.ts';
 import { ferskeProsjekter, utilgjengelig } from './autorisasjon.ts';
 import { sql, utenKontekst, UUID, type Pool } from './datalag.ts';
-import { fast, lagret } from './inngang.ts';
+import { fast, kontraktInaktiv, lagret } from './inngang.ts';
 import { erLaast, synkroniserProsjekt } from './medlemskap.ts';
 
 interface Prosjektrad {
@@ -244,6 +244,7 @@ async function begrensMedlem(
     403,
     { success: false, error: 'FORBIDDEN', message: 'Du har ikke tilgang til denne endringen.' },
   ];
+  if (!prosjekt.oppsett.kontraktAktiv) return kontraktInaktiv();
   const medlem = ressurs?.toLowerCase();
   if (!medlem || !UUID.test(medlem)) return nekt;
   try {

@@ -80,6 +80,11 @@ export interface Koerad {
   /** `null` når totalentreprenøren ikke har sendt noen påberopelse. Saken er da ikke med i summene. */
   gruppe: Hovedkategori | null;
   underkategori: string | null;
+  /**
+   * MM-U22. Den sier at påberopelsen er trukket eller avslaget godtatt også når saken ikke har noe
+   * krav, og `stilling` er `ikke_krevd` (U-8 i BF-53, MM-U45 punkt 8).
+   */
+  saksbetegnelse: Sakslinje['saksbetegnelse'];
   siste_brev: Sakslinje['siste_brev'];
   forhold: ForholdetIRapporten & { uten_svar: UtenSvar | null };
   vederlag: VederlagetIRapporten & { stilling: Stilling; uten_svar: UtenSvar | null };
@@ -324,6 +329,7 @@ function koerad(
     sakstittel: linja.sakstittel,
     gruppe: linja.hovedkategori as Hovedkategori | null,
     underkategori: linja.underkategori,
+    saksbetegnelse: linja.saksbetegnelse,
     siste_brev: linja.siste_brev,
     forhold: { ...forholdetIRapporten(u), uten_svar: utenSvar(u, 'forhold', dato) },
     vederlag: {

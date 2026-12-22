@@ -490,6 +490,8 @@
     "VS-U96",
     "VS-U123",
     "VS-U124",
+    "VS-U126",
+    "VS-U127",
     "KA-U52",
     "KA-U88",
     "GFK-U7",
@@ -519,6 +521,11 @@
       "dato": "2026-12-22",
       "forhold": "#3155",
       "hva": "Oppdragsgiver svarte A på S-1 og S-2 og godkjente skissen versjon 2 som grunnlag for byggingen."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "VS-U126, VS-U127",
+      "hva": "Kildene har vedtakene etter svarene på S-1 og S-2."
     }
   ],
   "bevis_saker": []

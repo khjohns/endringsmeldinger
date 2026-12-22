@@ -30,8 +30,11 @@
   sakslenke={(sakId) => resolve('/[prosjektId]/[sakId]', { prosjektId, sakId })}
   nyttKrav={resolve('/[prosjektId]/ny', { prosjektId })}
   nyEndringsordre={resolve('/[prosjektId]/endringsordre', { prosjektId })}
+  saksliste={resolve('/[prosjektId]', { prosjektId })}
+  rapport={resolve('/[prosjektId]/rapport', { prosjektId })}
   prosjekter={page.data.flereProsjekter ? resolve('/') : null}
   bruker={page.data.user}
+  inaktiv={projectStore.current?.is_active === false}
   utkast={utkast?.utfylling ?? null}
   endringsordrer={endringsordrerI(query.data?.saker ?? [])}
 />

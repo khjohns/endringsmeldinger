@@ -106,17 +106,27 @@ export interface Hentemerker {
   etter: number;
 }
 
-/**
- * Catenda-prosjektet et prosjekt er koblet til, som UUID med små bokstaver, eller
- * `null` uten aktiv kobling.
- */
-export async function prosjektkobling(pool: Pool, prosjekt: string): Promise<string | null> {
+export interface Kobling {
+  /** UUID med små bokstaver. */
+  catendaProsjekt: string;
+  /** Er kontrakten inaktiv, leser medlemmene som før, og basen avviser handlingene (DL-U17 punkt 10). */
+  kontraktAktiv: boolean;
+}
+
+/** Catenda-prosjektet et prosjekt er koblet til, og om kontrakten er aktiv, eller `null` uten aktiv kobling. */
+export async function lesKobling(pool: Pool, prosjekt: string): Promise<Kobling | null> {
   const svar = await utenKontekst(pool)
     .input('prosjekt', sql.NVarChar(4000), prosjekt)
-    .execute<{ catenda_prosjekt: string }>('koe_api.prosjektkobling');
+    .execute<{ catenda_prosjekt: string; aktivt: boolean }>('koe_api.prosjektkobling');
   const rad = svar.recordset[0];
-  return rad ? rad.catenda_prosjekt.toLowerCase() : null;
+  return rad
+    ? { catendaProsjekt: rad.catenda_prosjekt.toLowerCase(), kontraktAktiv: rad.aktivt }
+    : null;
 }
+
+/** Catenda-prosjektet i `lesKobling`, også når kontrakten er inaktiv (DL-U17 punkt 7–9). */
+export const prosjektkobling = async (pool: Pool, prosjekt: string): Promise<string | null> =>
+  (await lesKobling(pool, prosjekt))?.catendaProsjekt ?? null;
 
 /**
  * Utfallet av en synkronisering: om listen ble skrevet, hvor mange den hadde, hvor

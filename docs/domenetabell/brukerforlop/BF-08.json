@@ -330,17 +330,17 @@
             "GR-U35",
             "OV-U6",
             "GR-U43",
-            "GR-U44"
+            "GR-U47"
           ]
         },
         {
-          "tekst": "Har BH vist til et svar utenfor løsningen og gir i stedet et nytt svar på forholdet, sier skjemaet at BH kan være bundet av det tidligere svaret, og brevet sier hva BH tidligere viste til (D-15, G-5). Henvisningen bygges i #1306.",
+          "tekst": "BH viser ikke til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist. BH kan nevne det i fritekst under «Forbehold», og fritekst endrer ikke at forholdet er ubesvart (D-10).",
           "kilde": [
             "GR-U34",
             "GR-U36",
-            "OV-U46",
             "GR-U43",
-            "GR-U44"
+            "GR-U44",
+            "GR-U47"
           ]
         }
       ]
@@ -534,6 +534,11 @@
       "dato": "2026-12-19",
       "forhold": "GR-U43, GR-U44, #3141",
       "hva": "Forståelsen ved «bh-har-mottatt-paaberopelsen» har «Registrer tidligere svar» ved tittelen og «Gå til forholdet» fra svaret på vederlag eller frist (U-9, U-14)."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "GR-U47, #1065, #3153",
+      "hva": "BH viser ikke lenger til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist (D-10). Forståelsen ved «bh-har-mottatt-paaberopelsen» sier det, og D-15 er utgått."
     }
   ]
 }

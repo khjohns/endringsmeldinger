@@ -21,14 +21,17 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '../kjerne/utledning/rapport.ts';
-import type { Stilling } from '../kjerne/utledning/telling.ts';
-import type { Enighetsvirkning } from '../kjerne/utledning/visning.ts';
 import {
+  bestridtOmVederlaget,
   forholdssvaret,
   GRUPPENES_NAVN,
   KAN_IKKE_REGNES,
+  omEnigheten,
   RAPPORTENS_FORBEHOLD,
   RAPPORTENS_SUMMER,
+  RESULTAT,
+  saksmerke,
+  STILLINGENE,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
   SVAR_IKKE_REGISTRERT,
@@ -44,26 +47,12 @@ interface Kolonne<R> {
 }
 
 const KR = '(kr eks. mva.)';
-const RESULTAT = { godkjent: 'Godkjent', delvis_godkjent: 'Delvis godkjent', avslaatt: 'Avslått' };
 const UKJENT = 'Ukjent';
 
 const FORMEN: Record<Oppgjoersform, string> = {
   tilbud: 'Fast sum',
   enhetspriser: 'Enhetspriser',
   regningsarbeid: 'Regningsarbeid',
-};
-
-/** Om kravet er med i summene, og hvorfor det ikke er det (MM-U45 punkt 2 og 8). */
-const MED_I_SUMMENE: Record<Stilling, string> = {
-  krevd: 'Ja',
-  uten_beloep: 'Nei, uten beløp',
-  varslet: 'Nei, bare varslet',
-  bestrider: 'Nei, bestrider en endringsordre',
-  inngaar_i_endringsordre: 'Nei, inngår i en endringsordre',
-  trukket: 'Nei, trukket',
-  paaberopelsen_trukket: 'Nei, påberopelsen er trukket',
-  avslaget_paa_forholdet_godtatt: 'Nei, avslaget på forholdet er godtatt',
-  ikke_krevd: 'Ikke krevd',
 };
 
 const liste = (ledd: readonly string[]): string => ledd.join('; ');
@@ -143,22 +132,6 @@ function fristlaget(lag: Fristlaget | null | undefined): Svarcellene {
   };
 }
 
-/** Hva leseren må vite om en registrert enighet (KA-U88 punkt 12 og 13). */
-const OM_ENIGHETEN: Record<Enighetsvirkning, string | null> = {
-  virksom: null,
-  betinget: 'Betinget til forholdet er avklart',
-  uten_virkning: 'Uten virkning',
-};
-const omEnigheten = (enigheter: readonly { virkning: Enighetsvirkning | null }[]): string[] =>
-  enigheter.flatMap(
-    ({ virkning }) =>
-      (virkning === null ? 'Gjelder et tidligere svar' : OM_ENIGHETEN[virkning]) ?? []
-  );
-
-/** De bestridte utsagnene i endringsordrene som gjelder vederlaget. De andre gjelder fristen. */
-const bestridtOmVederlaget = (koe: Koerad) =>
-  new Set(koe.bestrider?.differansene.flatMap((d) => d.bestridt));
-
 /** Utsagnet i en endringsordre med koden til saken: «EO-2 V1», eller «EO-2, avslag». */
 type Navngi = (u: Utsagnsnavn) => string;
 
@@ -176,7 +149,7 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     koe,
     krav: 'Vederlag',
     frist: null,
-    med_i_summene: MED_I_SUMMENE[v.stilling],
+    med_i_summene: STILLINGENE[v.stilling].i_summene,
     uten_svar: v.uten_svar,
     krevd: {
       kroner: v.krav?.beloep ?? null,
@@ -233,7 +206,9 @@ function fristradene(koe: Koerad): Kravraden[] {
       koe,
       krav: 'Fristforlengelse',
       frist: navn,
-      med_i_summene: trukket ? 'Nei, fristen er ikke med i kravet nå' : MED_I_SUMMENE[f.stilling],
+      med_i_summene: trukket
+        ? 'Nei, fristen er ikke med i kravet nå'
+        : STILLINGENE[f.stilling].i_summene,
       uten_svar: trukket ? null : f.uten_svar,
       krevd: {
         kroner: null,
@@ -347,6 +322,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
         bredde: 16,
         celle: ({ koe }) => koe?.forhold.uten_svar?.dager ?? null,
       },
+      { navn: 'Om påberopelsen', bredde: 38, celle: ({ koe }) => (koe ? saksmerke(koe) : null) },
       {
         navn: 'Inngår i',
         bredde: 10,
