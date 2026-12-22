@@ -230,21 +230,26 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('den stille innloggingen mot testbasene (
     const kapsler = svar.headers.getSetCookie();
     const forsoek = kapsler.filter((k) => k.startsWith(`${FORSOEK}=`));
     expect(svar.status).toBe(302);
-    expect(forsoek).toHaveLength(1);
+    expect(forsoek.length).toBeLessThanOrEqual(1);
     return {
       adresse,
       tilCatenda: adresse.origin === 'https://api.catenda.com',
       prompt: adresse.searchParams.get('prompt'),
       state: adresse.searchParams.get('state') ?? '',
-      nettleser: forsoek[0].split(';', 1)[0].slice(FORSOEK.length + 1),
+      /** `undefined` når svaret lar kapselen ligge, og tom når den slettes. */
+      kapsel: forsoek[0]?.split(';', 1)[0].slice(FORSOEK.length + 1),
+      get nettleser() {
+        if (!this.kapsel) throw new Error('Svaret har ikke et nytt forsøk');
+        return this.kapsel;
+      },
       sesjon: kapsler.some((k) => k.startsWith(`${SESJON}=`)),
     };
   }
-  const start = (fra?: string) =>
-    hent(
-      `/api/auth/catenda/login?return_to=${encodeURIComponent(RETUR)}`,
-      fra ? { 'Sec-Fetch-Site': fra } : {}
-    );
+  const start = (fra?: string, nettleser?: string) =>
+    hent(`/api/auth/catenda/login?return_to=${encodeURIComponent(RETUR)}`, {
+      ...(fra && { 'Sec-Fetch-Site': fra }),
+      ...(nettleser && { Cookie: `${FORSOEK}=${nettleser}` }),
+    });
   const tilbake = (forsoek: { state: string; nettleser: string }, svar: string) =>
     hent(`/api/auth/catenda/callback?state=${forsoek.state}&${svar}`, {
       Cookie: `${FORSOEK}=${forsoek.nettleser}`,
@@ -263,7 +268,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('den stille innloggingen mot testbasene (
     const inne = await tilbake(stille, 'code=god-kode');
     expect(inne.adresse.href).toBe(`${FRONTEND}${RETUR}`);
     expect(inne.sesjon).toBe(true);
-    expect(inne.nettleser).toBe('');
+    expect(inne.kapsel).toBe('');
   });
 
   it.each(['cross-site', 'same-site', 'none', undefined])(
@@ -274,6 +279,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('den stille innloggingen mot testbasene (
       expect(vanlig.prompt).toBeNull();
     }
   );
+
+  it.each([
+    ['Catenda svarte med en ukjent feilkode', 'error=ukjent'],
+    ['kontoen i Catenda ble avvist', 'code=ukjent-kode'],
+    ['brukeren kom aldri tilbake fra Catenda', null],
+  ])('neste innlogging er den vanlige når %s på det stille forsøket', async (_, svar) => {
+    const stille = await start('same-origin');
+    if (svar) expect((await tilbake(stille, svar)).kapsel).toBeUndefined();
+    const vanlig = await start('same-origin', stille.nettleser);
+    expect(vanlig.tilCatenda).toBe(true);
+    expect(vanlig.prompt).toBeNull();
+    expect((await tilbake(vanlig, 'code=god-kode')).adresse.href).toBe(`${FRONTEND}${RETUR}`);
+  });
 
   it.each([
     'login_required',
@@ -310,7 +328,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('den stille innloggingen mot testbasene (
     const slutt = await tilbake(vanlig, 'error=login_required');
     expect(slutt.adresse.href).toBe(MISLYKTES);
     expect(slutt.sesjon).toBe(false);
-    expect(slutt.nettleser).toBe('');
+    expect(slutt.kapsel).toBe('');
   });
 
   it.each([

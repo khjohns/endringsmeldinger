@@ -85,8 +85,9 @@ export interface Innloggingsgrense {
  * under et tak for mange kilder og for en kilde som når serveren utenom nginx og setter
  * adressen selv. Adressen er `X-Real-IP`, som nginx overskriver med `$remote_addr`
  * (`nginx.conf`), ellers forbindelsens. nginx og serveren går i hver sin container
- * (`Dockerfile.ts-serveren`), så forbindelsen er nginx sin og kan ikke skille kildene. Med taket og levetiden på 600 s står det om lag 6000 forsøk i basen, pluss
- * det som venter på ryddingen.
+ * (`Dockerfile.ts-serveren`), så forbindelsen er nginx sin og kan ikke skille kildene.
+ * Med taket og levetiden på 600 s står det høyst om lag 12 000 forsøk i basen, fordi et stille
+ * forsøk kan gi ett til i tilbakekallet, pluss det som venter på ryddingen.
  */
 export const INNLOGGINGER_PER_ADRESSE = 30;
 export const INNLOGGINGER_TOTALT = 600;
@@ -420,7 +421,11 @@ async function loggInn(
       avh,
       leverandoer,
       tryggRetursti(url.searchParams.get('return_to')),
-      Boolean(leverandoer.maaViseSide) && fraLoesningen(foresporsel)
+      Boolean(leverandoer.maaViseSide) &&
+        fraLoesningen(foresporsel) &&
+        !erStilleForsoek(
+          informasjonskapsel(foresporsel, `${sesjonsnavn()}${leverandoer.kapselsuffiks}`)
+        )
     );
   } catch (feil) {
     loggFeil('Innloggingen kunne ikke startes', feil);
@@ -451,12 +456,16 @@ async function tilbakekall(
   const navn = sesjonsnavn();
   const naa = avh.tidspunkt();
   const ryddForsoek = kapsel(`${navn}${leverandoer.kapselsuffiks}`, '', 0, naa);
+  const nettleser = informasjonskapsel(foresporsel, `${navn}${leverandoer.kapselsuffiks}`);
+  // Kapselen fra et stille forsøk som ikke lyktes, blir liggende til den utløper, så neste
+  // innlogging er den vanlige. Ellers kunne samme feil stenge brukeren ute hver gang.
+  const ryddEtterFeil = erStilleForsoek(nettleser) ? [] : [ryddForsoek];
   const mislyktesTil = (retursti: string) =>
     omdiriger(
       `${innlogging.frontend}/login?error=login_failed${
         retursti === '/' ? '' : `&return_to=${encodeURIComponent(retursti)}`
       }`,
-      [ryddForsoek]
+      ryddEtterFeil
     );
   // Uten et gyldig forsøk er returstien ukjent; med forsøket står den med i `/login` (#2978).
   let mislyktes = mislyktesTil('/');
@@ -464,7 +473,6 @@ async function tilbakekall(
   try {
     const state = url.searchParams.getAll('state');
     const kode = url.searchParams.getAll('code');
-    const nettleser = informasjonskapsel(foresporsel, `${navn}${leverandoer.kapselsuffiks}`);
     const retursti =
       state.length === 1 && state[0] && nettleser
         ? await brukInnloggingsforsoek(avh.datalag, state[0], nettleser)
