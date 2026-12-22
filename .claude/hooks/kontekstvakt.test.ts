@@ -88,9 +88,11 @@ describe('kontekstvakt', () => {
     expect(varselVed(500_000)).toContain('stoppgrensen');
   });
 
-  it('sier fra på nytt når konteksten har vært under den nedre grensen', () => {
+  it('teller på nytt etter en komprimering, også når konteksten fortsatt er over grensen', () => {
+    varselVed(400_000);
     varselVed(450_000);
-    expect(varselVed(100_000)).toBe('');
+    expect(varselVed(400_000)).toBe('');
+    kjor({ hook_event_name: 'SessionStart', source: 'compact' });
     expect(varselVed(400_000)).toContain('Vurder');
     expect(varselVed(450_000)).toContain('stoppgrensen');
   });
