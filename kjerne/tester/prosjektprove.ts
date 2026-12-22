@@ -449,7 +449,36 @@ const avRadene: [string, number, number][] = [
       .flatMap((x) => x.bestrider?.differansene ?? [])
       .reduce((a, d) => a + (d.differanse ?? 0), 0),
   ],
+  [
+    'Uenigheten: kjedene',
+    hele.uenighet.sum,
+    rapport.kjedene
+      .flatMap((x) => x.regnestykker)
+      .reduce((a, r) => a + (r.art === 'uenighet' ? (r.differanse ?? 0) : 0), 0),
+  ],
 ];
+
+/**
+ * Utsagnene som skal stå i én kjede hver: bestridt, erstattet eller erstatter, eller svarer på et
+ * vederlagskrav i en KOE som bestrider eller har bestridt (U-18 i BF-53).
+ */
+const harBestridt = new Set(
+  krav.filter((x) => x.bestrider.length && !x.trukket).map((x) => x.kode)
+);
+const iKjedeneEtterRadene = rapport.endringsordrene
+  .flatMap((e) => [...e.poster, ...e.fristposter, ...e.avslag])
+  .filter(
+    (x) =>
+      x.bestridt_i ||
+      x.erstattet_av.length ||
+      x.erstatter.length ||
+      x.svarer_paa.some((s) => s.spor === 'vederlag' && harBestridt.has(k.kodeFor(s.sak_id)))
+  )
+  .map((x) => x.id);
+const iKjedene = rapport.kjedene
+  .flatMap((x) => x.ledd)
+  .flatMap((l) => (l.art === 'endringsordre' ? l.utsagn.map((x) => x.id) : []));
+const ulikeKjeder = [...iKjedene].sort().join() !== [...iKjedeneEtterRadene].sort().join();
 
 const arbeidene = [...new Set(krav.map((x) => x.arbeid))];
 const lengder = new Map<number, number>();
@@ -494,6 +523,7 @@ ut.push(
       `| ${navn} | ${kroner(summen)} | ${kroner(radene)} | ${kroner(radene - summen)} |`
   ),
   '',
+  `Utsagnene i kjedene: ${iKjedene.length}, og ${iKjedeneEtterRadene.length} etter radene.`,
   `Tilleggene i radene: ${postrader.filter((p) => p.tillegg).length}, og ${postrader.filter((p) => p.tillegg && p.tillegg.beloep === null).length} av dem kan ikke regnes.`
 );
 const antallet = (ut: Utsagn[]): string =>
@@ -528,5 +558,9 @@ else {
     ut.push(`| ${n} | ${noekkel} |`);
 }
 console.log(ut.join('\n'));
-if ([...linjer, ...antall].some(([, ventet, faktisk]) => faktisk !== ventet) || ulike.length)
+if (
+  [...linjer, ...antall].some(([, ventet, faktisk]) => faktisk !== ventet) ||
+  ulike.length ||
+  ulikeKjeder
+)
   process.exitCode = 1;

@@ -11693,8 +11693,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/telling.ts`,
     endringer: [
       [
-        'summenAv(kravposter.map((k) => k.krevd))',
-        'summenAv(kravposter.map((k) => k.krevd ?? 0n))',
+        'krevdSamlet(kravposter.map((k) => k.krevd))',
+        'krevdSamlet(kravposter.map((k) => k.krevd ?? 0n))',
       ],
     ],
     mal: ['F-3185-2'],
@@ -11859,6 +11859,69 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/visning.ts`,
     endringer: [['dager: f.godkjent_dager ?? null', 'dager: f.godkjent_dager ?? 0']],
     mal: ['dagene er ukjente i det prinsipale laget og i enigheten'],
+  },
+  {
+    id: 'F3098n',
+    feilklasse: 'postene i en samlet bestridelse får hver sin kjede (svar 1 A 22.12 i #3098)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [
+      [
+        'for (const b of alle) for (const id of b.bestridt) koble(b, id);',
+        'for (const b of alle) koble(b, b.bestridt[0]);',
+      ],
+    ],
+    mal: ['poster som bestrides samlet, har én kjede'],
+  },
+  {
+    id: 'F3098o',
+    feilklasse: 'kjeden viser tillegget mens et krav fortsatt bestrider (U-18 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (uenighetene.length) return uenighetene;', '']],
+    mal: ['kjeden har uenigheten mens et krav bestrider'],
+  },
+  {
+    id: 'F3098p',
+    feilklasse:
+      'kravet i kjeden har beløpet for hele kravet, ikke bare det posten svarer på (svar 3 A 22.12 i #3098)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['gjelder.map((id) => krevd.get(id) ?? null)', '[...krevd.values()]']],
+    mal: ['kravet har bare beløpet for det postene i kjeden svarer på'],
+  },
+  {
+    id: 'F3098q',
+    feilklasse:
+      'kjeden mangler når kjernen ikke forstår kravet som bestrider, og avslagene ikke sier hvilket spor de gjelder (S-5 A i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['...kravIKjeden.map((k) => kravene.get(k)!.spor),', '']],
+    mal: ['når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene'],
+  },
+  {
+    id: 'F3098r',
+    feilklasse:
+      'en KOE som bestrider uten å kreve noe, mangler som grunnlag for endringsordren den inngår i (T-12 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [
+      [
+        '(k) => grunnlag.koene.get(k)!.u.inngaarIEndringsordre?.sak === sakId',
+        '(k) => iBrevet.flatMap((n) => besvarte(n.id)).some((x) => kravene.get(x)!.sak_id === k)',
+      ],
+    ],
+    mal: ['endringsordren følger av hver KOE i kjeden den omfatter'],
+  },
+  {
+    id: 'F3098s',
+    feilklasse: 'kjeden viser tillegget ved en post som er erstattet (U-18 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (!t || !staar(t)) return [];', 'if (!t) return [];']],
+    mal: ['kjeden har tillegget ved hver post som ikke er erstattet'],
+  },
+  {
+    id: 'F3098t',
+    feilklasse:
+      'tillegget for en gruppe avhenger av om posten det står ved, er erstattet, og ikke av de andre postene i gruppen (EO-U61)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (!t || !staar(t)) return [];', 'if (!t || erstattet.has(id)) return [];']],
+    mal: ['tillegget for flere poster som erstatter én'],
   },
 ];
 /** En kopi av arbeidstreet. */

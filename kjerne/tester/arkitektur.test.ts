@@ -162,6 +162,7 @@ const VISNING = [
   join(KJERNE, 'utledning', 'visning.ts'),
   join(KJERNE, 'utledning', 'buffer.ts'),
   join(KJERNE, 'utledning', 'rapport.ts'),
+  join(KJERNE, 'utledning', 'kjedene.ts'),
   ...rollefilene('visning'),
 ];
 /** Pakker og filer utenfor kjernen testene kan bruke. */
