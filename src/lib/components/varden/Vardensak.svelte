@@ -110,7 +110,11 @@
     varsel: new Set(['sende_varsel', 'varsle']),
     krav: new Set(['krav', 'svare_paa_foresporsel']),
   };
-  import { startvalg as vederlagskravstart, type Kravvalg } from './vederlagskrav';
+  import {
+    harVarselIUtkastet,
+    startvalg as vederlagskravstart,
+    type Kravvalg,
+  } from './vederlagskrav';
   import Korrigering from './Korrigering.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Retting from './Retting.svelte';
@@ -1221,7 +1225,7 @@
     const v = utkastene.vederlagskrav;
     const kravet = (x: Kravvalg) =>
       JSON.stringify([x.poster, x.saerskilt, x.trekkerSaerskilt ?? false, x.forbehold]);
-    if (v && u && kravet(v) !== kravet(vederlagskravstart(u))) {
+    if (v && u && (harVarselIUtkastet(v) || kravet(v) !== kravet(vederlagskravstart(u)))) {
       utkastene.vederlagskrav = { ...v, hva: 'krav', varsling: undefined };
       return true;
     }
