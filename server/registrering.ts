@@ -50,7 +50,8 @@
  * `prosjektnavn` retter prosjektets navn i brevene.
  * `kontraktsparter` setter navnene på byggherren og totalentreprenøren og
  * kontraktsforkortelsen samlet ved skriving. Med `--samme-totalentreprenoer` bekrefter drift at et
- * nytt navn gjelder samme totalentreprenør, som kreves når kontrakten har saker (DL-U19). Brevhodeflagg som utelates, lar verdien stå.
+ * nytt navn gjelder samme totalentreprenør, som kreves når kontrakten har saker (DL-U19).
+ * Brevhodeflagg som utelates, lar verdien stå.
  * En tom streng fjerner en opplysning. En kopiliste erstattes i oppgitt rekkefølge, og
  * `[]` tømmer den. Opplysningene om en part erstattes: et felt som utelates, fjernes, og
  * `{}` fjerner alle. Feltene er `organisasjonsnummer`, `organisasjonsform`,
@@ -814,7 +815,7 @@ export type LestKobling = Pick<Kontrakt, 'catendaProsjekt' | 'bibliotek' | 'mapp
  * kontrollene som registreringen. Har kontrakten saker, kan Catenda-prosjektet og biblioteket ikke
  * byttes (52066).
  */
-export function rettKobling(
+export async function rettKobling(
   a: Avhengigheter,
   prosjekt: string,
   kobling: Kobling,
@@ -1429,7 +1430,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
   }
 
   throw new Registreringsfeil(
-    'Kommandoen er «registrer», «webhooker», «kontraktsteam», «kontraktsparter» eller «kontraktsfrister».'
+    'Kommandoen er «registrer», «prosjektnavn», «webhooker», «kontraktsteam», «kontraktsparter» eller «kontraktsfrister».'
   );
 }
 

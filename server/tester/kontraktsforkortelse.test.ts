@@ -508,7 +508,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
     it('et annet navn på et nytt board avvises (T-8)', async () => {
       const k = await kontrakt();
       const { lest, kobling } = await koblingen(k, { board: { opprett: 'Andre saker' } });
-      await expect((async () => rettKobling(avhengigheter(), k, kobling, lest))()).rejects.toThrow(
+      await expect(rettKobling(avhengigheter(), k, kobling, lest)).rejects.toThrow(
         /Et nytt board må hete «Endringsmeldinger»/
       );
     });
