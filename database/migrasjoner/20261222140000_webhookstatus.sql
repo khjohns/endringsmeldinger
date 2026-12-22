@@ -11,7 +11,7 @@ CREATE TABLE koe.webhookstatus (
       CHECK (NOT prosjekt_id COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
   catenda_project_id uniqueidentifier NOT NULL,
   i_orden bit NOT NULL,
-  kontrollert datetime2(3) NOT NULL
+  kontrollert datetime2(3) NOT NULL CONSTRAINT webhookstatus_kontrollert DEFAULT DATETRUNC(millisecond, SYSUTCDATETIME())
 );
 GO
 
@@ -31,11 +31,12 @@ BEGIN
   END
   BEGIN TRANSACTION;
   UPDATE koe.webhookstatus WITH (UPDLOCK, HOLDLOCK)
-     SET catenda_project_id = @catenda_prosjekt, i_orden = @i_orden, kontrollert = SYSUTCDATETIME()
+     SET catenda_project_id = @catenda_prosjekt, i_orden = @i_orden,
+         kontrollert = DATETRUNC(millisecond, SYSUTCDATETIME())
    WHERE prosjekt_id = @prosjekt;
   IF @@ROWCOUNT = 0
-    INSERT koe.webhookstatus (prosjekt_id, catenda_project_id, i_orden, kontrollert)
-    VALUES (@prosjekt, @catenda_prosjekt, @i_orden, SYSUTCDATETIME());
+    INSERT koe.webhookstatus (prosjekt_id, catenda_project_id, i_orden)
+    VALUES (@prosjekt, @catenda_prosjekt, @i_orden);
   COMMIT;
 END
 GO
