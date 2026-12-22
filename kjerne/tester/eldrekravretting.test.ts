@@ -63,7 +63,9 @@ function medEldreKrav() {
   return { s, k2, k3 };
 }
 
-const BREVET_28 = 'totalentreprenørens brev av 28. september 2026.';
+/** Setningen når varselet for P1 er gitt i totalentreprenørens brev sendt `dato` (VS-U51). */
+const varsletI = (dato: string) =>
+  `Totalentreprenøren varslet i totalentreprenørens brev av ${dato} at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4).`;
 /** Kravversjonen fra løsningen med P1 som regningsarbeid, og brevteksten den får. */
 const nyVersjon = (s: Sak) =>
   laast(
@@ -100,7 +102,7 @@ describe('K2 rettes til en dag etter K3 (MM-U63, OV-U120, #2509)', () => {
     const { s, k2, k3 } = medEldreKrav();
     rett(s, k2, '2026-09-29');
     const u = s.u();
-    expect(nyVersjon(s)).toContain(`ble gitt i ${BREVET_28}`);
+    expect(nyVersjon(s)).toContain(varsletI('28. september 2026'));
     expect(varseleneIEldreKrav(sakenNaa(s.u())).map((v) => v.dokument)).toEqual([
       dokumentet(u, k3),
     ]);
@@ -109,7 +111,7 @@ describe('K2 rettes til en dag etter K3 (MM-U63, OV-U120, #2509)', () => {
   it('kontrollsak: uten rettingen er K2 varselet', () => {
     const { s, k2 } = medEldreKrav();
     const u = s.u();
-    expect(nyVersjon(s)).toContain('ble gitt i totalentreprenørens brev av 26. september 2026.');
+    expect(nyVersjon(s)).toContain(varsletI('26. september 2026'));
     expect(varseleneIEldreKrav(sakenNaa(s.u())).map((v) => v.dokument)).toEqual([
       dokumentet(u, k2),
     ]);
@@ -118,7 +120,7 @@ describe('K2 rettes til en dag etter K3 (MM-U63, OV-U120, #2509)', () => {
   it('kontrollsak: rettes K3 i stedet til en dag etter K2, er K2 fortsatt varselet', () => {
     const { s, k2, k3 } = medEldreKrav();
     rett(s, k3, '2026-09-29');
-    expect(nyVersjon(s)).toContain('ble gitt i totalentreprenørens brev av 26. september 2026.');
+    expect(nyVersjon(s)).toContain(varsletI('26. september 2026'));
     const u = s.u();
     expect(varseleneIEldreKrav(sakenNaa(u)).map((v) => v.dokument)).toEqual([dokumentet(u, k2)]);
   });
@@ -317,8 +319,9 @@ describe('påberopelsen står også mot det eldre kravet som er varselet etter r
 
   it('kontrollsak: det nye svaret viser ikke til en påberopelse før K2 ble lagt til (VS-U96 punkt 37)', async () => {
     await saken([regningsarbeid(), forSent(), k2, k3, retting('K2', '2026-09-22'), nyttSvar]);
-    expect(sisteTekst).toContain('kom for sent');
-    expect(sisteTekst).not.toContain('ikke ble gitt');
+    expect(sisteTekst).toContain(
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
+    );
     expect(sisteTekst).not.toContain('jf. innsigelsen');
   });
 
@@ -429,14 +432,16 @@ describe('et krav fra løsningen samme dag som rettingen av et eldre krav til de
 
   it('er K2 rettet til dagen kravet sendes, er kravet selv varselet i brevet og i saken', () => {
     const { tekst, u } = kravetSammeDag('2026-10-05');
-    expect(tekst).toContain('Kravet er også varsel før regningsarbeidet settes i gang');
+    expect(tekst).toContain(
+      'Totalentreprenøren varsler at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4).'
+    );
     expect(varseleneIEldreKrav(sakenNaa(u))).toEqual([]);
   });
 
   it('kontrollsak: er K2 rettet til dagen før, er varselet gitt i K2', () => {
     const { tekst, u } = kravetSammeDag('2026-10-04');
     // LV-U92: omtalen av K2 har datoen den er rettet til.
-    expect(tekst).toContain('gitt i totalentreprenørens brev av 4. oktober 2026');
+    expect(tekst).toContain(varsletI('4. oktober 2026'));
     expect(varseleneIEldreKrav(sakenNaa(u))).toHaveLength(1);
   });
 

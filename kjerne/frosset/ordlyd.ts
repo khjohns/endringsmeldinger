@@ -7,6 +7,7 @@
 
 import { PRODUKTIVITET } from '../spor/vederlag/ordlyd.ts';
 import type {
+  Blankettledd,
   Dokumenttype,
   Hjemmel,
   Korrespondansetype,
@@ -17,6 +18,7 @@ import type {
   Varselhjemmel,
   Vederlagsvarselhjemmel,
 } from '../typer.ts';
+import type { Setning } from './blankettdeler.ts';
 
 // ---------- Ordene i alle tekstene ----------
 
@@ -32,8 +34,15 @@ export function liste(deler: string[]): string {
   return deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')} og ${deler.at(-1)}`;
 }
 
+/** Skillet foran ledd `i` av `antall` i en oppramsing, som i `liste`. */
+export const skillet = (i: number, antall: number): string =>
+  i === 0 ? '' : i === antall - 1 ? ' og ' : ', ';
+
 /** Teksten med stor forbokstav. */
 export const stor = (t: string) => `${t[0].toUpperCase()}${t.slice(1)}`;
+
+/** Teksten med liten forbokstav. */
+export const liten = (t: string) => `${t.charAt(0).toLowerCase()}${t.slice(1)}`;
 
 /** Setningen med punktum, også når den slutter på en forkortelse. */
 export const punktum = (t: string) => (t.endsWith('.') ? t : `${t}.`);
@@ -201,7 +210,7 @@ export const VARSELET_GITT = {
     ` Totalentreprenøren har i ${brevet} opplyst at varselet ble sendt ${dato}.`,
   /** VS-U51: kravet sier at det er totalentreprenøren som opplyser det. */
   vedlagt: (hva: string, gitt: string, brevet: string, etter: string) =>
-    `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
+    `Totalentreprenøren opplyser at ${liten(hva)} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
   iBrevet: (hva: string, gitt: string, brevet: string, etter: string) =>
     `${hva} ${gitt} ${brevet}.${etter}`,
 };
@@ -711,5 +720,98 @@ export const ENDRINGSORDRENS_ORD = {
     har: (hva: (keyof typeof KONSEKVENSENE)[]) =>
       `Endringen har konsekvenser for ${liste(hva.map((k) => KONSEKVENSENE[k]))}.`,
     ingen: 'Endringen har ingen konsekvenser for SHA, kvalitet eller annet.',
+  },
+};
+
+// ---------- Brevblanketten (`blankett.ts` og `blankettdeler.ts`, #3161) ----------
+
+/** Kravene i sporene, slik svaret på forholdet nevner dem (eksempel 3, 5 og 11). */
+export const kravenesOmtale = (om: readonly string[]) =>
+  `${om.length > 1 ? 'kravene' : 'kravet'} om ${liste([...om])}`;
+
+/**
+ * Ordene delene i blanketten har felles. En setning med en henvisning til et brev er delt i leddene,
+ * med henvisningen som `L`. Ordlyden er prototypens (`docs/design/prototyper/brevblankett.html`).
+ */
+export const BLANKETTENS_ORDLYD = {
+  /** BL-20: kortformen når brevnummeret er entydig i saken. */
+  brevet: (nummer: number, dato: string) => `brev ${nummer} av ${dato}`,
+  del: 'del',
+  gjelderBareDersom: ' gjelder bare dersom ',
+  hvis: (vilkaar: string) => `hvis ${vilkaar}`,
+  begrunnelsen: {
+    TE: 'Totalentreprenørens begrunnelse',
+    BH: 'Byggherrens begrunnelse',
+  } satisfies Record<Part, string>,
+  forbeholdet: {
+    TE: 'Totalentreprenørens forbehold',
+    BH: 'Byggherrens forbehold',
+  } satisfies Record<Part, string>,
+  forbehold: 'Forbehold',
+  akseptfrist: 'Akseptfrist',
+
+  forSent: (om: Setning, foer: Blankettledd | null, foelgen?: string): Setning => [
+    'Byggherren gjør gjeldende at ',
+    ...om,
+    ' kom for sent',
+    ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
+    `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
+  ],
+  girOpp: (foer: Blankettledd, om: Setning): Setning => [
+    'Byggherren gir opp innsigelsen i ',
+    foer,
+    ' og gjør ikke gjeldende at ',
+    ...om,
+    ' kom for sent.',
+  ],
+  gjoerIkkeGjeldende: (om: Setning): Setning => [
+    'Byggherren gjør ikke gjeldende at ',
+    ...om,
+    ' kom for sent.',
+  ],
+  erstatter: (brevet: Blankettledd): Setning => [
+    'Kravet erstatter totalentreprenørens krav i ',
+    brevet,
+    '.',
+  ],
+  /** LV-U73. */
+  forrigeSvar: (brevet: Blankettledd): Setning => [
+    'Dette er byggherrens nye svar. Byggherrens forrige svar står i ',
+    brevet,
+    '.',
+  ],
+
+  sammendrag: {
+    overskrift: 'Sammendrag',
+    del: 'Del',
+    /** Kolonnene i svaret (BL-11) og i totalentreprenørens samlede brev (BL-25). */
+    kravISvaret: 'Totalentreprenørens krav',
+    krav: 'Totalentreprenørens påberopelse og krav',
+    svar: 'Byggherrens svar',
+  },
+
+  /** Eksempel 12: innsigelsene forespørselen fastholder (LV-U76, LV-U77), med kilden. */
+  fastholdt: {
+    sentVarsel: (
+      svaret: Blankettledd,
+      varselbrevet: Blankettledd,
+      hjemmel: '32.2' | '33.4'
+    ): Setning => [
+      'Byggherren fastholder innsigelsen i ',
+      svaret,
+      ` om at ${hjemmel === '33.4' ? 'varselet om fristforlengelse' : 'varselet'} i `,
+      varselbrevet,
+      ` kom for sent (punkt ${hjemmel}).`,
+    ],
+    sendesFor: BREVTEKSTENS_ORDLYD.foresporselen.sendesForTilfellet,
+    avslaget: (svaret: Blankettledd, hva: 'endringsordren' | 'risikoen' | 'forholdet'): Setning => [
+      `Byggherren fastholder ${hva === 'risikoen' ? 'standpunktet' : 'avslaget'} i `,
+      svaret,
+      {
+        endringsordren: ' av kravet på endringsordre.',
+        risikoen: ' om at byggherren ikke har risikoen for forholdet.',
+        forholdet: ' av forholdet.',
+      }[hva],
+    ],
   },
 };

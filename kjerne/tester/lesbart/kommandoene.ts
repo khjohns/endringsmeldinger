@@ -1396,7 +1396,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'format/brevet.ts',
     'brevtekst',
     'sakensKode',
-    ['frosset/brevtekst.ts', 'frosset/brevtittel.ts', 'spor/forhold/tekst.ts'],
+    ['frosset/brevtekst.ts', 'frosset/brevtittel.ts'],
   ],
   // LV-U53, LV-U24: merkingen fryses i brevet når det skrives, og leseren prøver den (#1570).
   [

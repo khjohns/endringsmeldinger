@@ -10,7 +10,7 @@
 import type { Bestrider } from './bestridelse.ts';
 import { KRAVFORM_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
-import { BREVHODE, RAMMETEKST } from '../format/format.ts';
+import { AVSNITTSOPPBYGNING, BLANKETTRAMME, BREVHODE, RAMMETEKST } from '../format/format.ts';
 import { vedleggsnoekkel } from './vedlegg.ts';
 import {
   DATO,
@@ -30,6 +30,8 @@ import {
   SPOR as SPORENE,
   VARSELSPOR,
   erKravpostvarselhjemmel,
+  type Avsnitt,
+  type Blankettramme,
   type Brevhode,
   type Rammetekst,
   type Kravspor,
@@ -79,7 +81,21 @@ export interface ForhaandsvistBrev {
   rammetekst?: Rammetekst;
   /** Ledeteksten i hvert avsnitt i `brevtekst`, i samme rekkefølge, i format 3 (LV-U100). */
   ledetekster?: (string | null)[];
+  /** Inndelingen av hvert avsnitt i `brevtekst`, i samme rekkefølge (#3164). */
+  inndeling: Avsnittsinndeling[];
+  /** Ordene rundt et brev i blankettform (#3160), i stedet for `rammetekst`. */
+  blankettramme?: Blankettramme;
 }
+
+/**
+ * Det som gir ordene og tallene i et avsnitt mening: elementet avsnittet gjelder, punktet,
+ * oppbygningen og partens egen tekst (#3164). ID-ene serveren lager for elementene i brevet, er
+ * nye ved sendingen, så de står med plassen i brevet (`inndelingen` i `skriving.ts`).
+ */
+export type Avsnittsinndeling = Pick<
+  Avsnitt,
+  'gjelder' | 'punkt' | 'overskrift' | 'poster' | 'oppbygning' | 'utdypning'
+>;
 
 /**
  * Ett varsel i brevet, etter hjemmelen. Sporet følger hjemmelen (`VARSELSPOR`, OV-U5). Brevet kan
@@ -376,6 +392,20 @@ export const BREVFELT = {
   brevtekst: liste(TEKST),
   rammetekst: RAMMETEKST,
   ledetekster: { type: 'array', items: { anyOf: [TEKST, { type: 'null' }] } },
+  inndeling: liste(
+    objekt(
+      {
+        gjelder: ID,
+        punkt: ID,
+        overskrift: TEKST,
+        poster: liste(ID),
+        oppbygning: AVSNITTSOPPBYGNING,
+        utdypning: TEKST,
+      },
+      ['gjelder']
+    )
+  ),
+  blankettramme: BLANKETTRAMME,
 };
 export const BREVFELTENE = Object.keys(BREVFELT);
 /** Varslene i brevet, minst ett (`Varselposten`). */

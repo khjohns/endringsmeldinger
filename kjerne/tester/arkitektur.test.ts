@@ -112,6 +112,8 @@ import { REGELSETTET } from './lesbart/regelsettet.ts';
 import { KOMMANDOENE } from './lesbart/kommandoene.ts';
 import { FORMATET } from './lesbart/formatet.ts';
 import { JOURNALRADEN } from './lesbart/journalraden.ts';
+import { BLANKETTENE } from './lesbart/blankettene.ts';
+import { VEDERLAGET_I_BLANKETT } from './lesbart/blankettvederlag.ts';
 import { BREVTEKSTEN } from './lesbart/brevteksten.ts';
 import type { Lesbar } from './lesbart/klasse.ts';
 
@@ -628,6 +630,8 @@ const LESBART: Lesbar[] = [
   ...FORMATET,
   ...JOURNALRADEN,
   ...BREVTEKSTEN,
+  ...BLANKETTENE,
+  ...VEDERLAGET_I_BLANKETT,
 ];
 
 /**

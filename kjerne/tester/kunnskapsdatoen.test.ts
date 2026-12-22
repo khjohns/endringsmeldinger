@@ -96,7 +96,8 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     const utsagn = (rad.data.utsagn as Data[])[0];
     expect(utsagn.klar_over_utgiftene).toBe('2026-09-28');
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.1.3 tredje ledd at totalentreprenøren vil kreve særskilt justering av vederlaget etter annet ledd for ${PRODUKTIVITET} på annet arbeid som følge av forholdet i sak KOE-17 («Endret fundamentering»). ${OPPGIR('28. september 2026')}`,
+      '1 Forholdet\n\nI brev 1 av 2. oktober 2026 påberopte totalentreprenøren irregulær endring.',
+      `2 Varsel om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid etter NS 8407 punkt\u00a034.1.3 annet og tredje ledd. ${OPPGIR('28. september 2026')}`,
     ]);
     expect(s.u().kunnskapsdatoer).toEqual([
       { id: utsagn.id, dokument: rad.event_id, dato: '2026-09-28', blirSiste: true },
@@ -107,7 +108,7 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     const s = medPaaberopelsen();
     const rad = s.send('TE', sendVarsel());
     expect((rad.data.utsagn as Data[])[0]).not.toHaveProperty('klar_over_utgiftene');
-    expect(laast(rad)[0]).not.toContain('klar over');
+    expect(laast(rad).join('\n')).not.toContain('klar over');
     expect(s.u().kunnskapsdatoer).toEqual([]);
   });
 
@@ -125,7 +126,7 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
       },
     });
     expect(laast(rad)[1]).toContain(
-      `Totalentreprenøren varsler særskilt etter NS 8407 punkt\u00a034.1.3 tredje ledd. ${OPPGIR('28. september 2026')}`
+      `Totalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid (punkt\u00a034.1.3 annet og tredje ledd). ${OPPGIR('28. september 2026')}`
     );
     expect(sisteKunnskapsdato(s.u())).toMatchObject({ id: krav.id, dato: '2026-09-28' });
   });
@@ -313,15 +314,18 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
     // det kom for sent.
     const brevet = laast(s.journal.at(-1)!).join('\n');
     expect(brevet).toContain(OPPGIR('15. september 2026'));
-    // LV-U78: datoen står i punktet for den særskilte justeringen, etter innsigelsen. LV-U97 punkt 3:
-    // beløpet etter begrensningen står ikke i en setning, men i tabellen etter punktet.
-    expect(brevet).not.toContain('godkjenner etter dette');
-    expect(brevet.indexOf('Særskilt vederlagsjustering (punkt')).toBeLessThan(
-      brevet.indexOf(OPPGIR('15. september 2026'))
-    );
-    expect(brevet.indexOf(OPPGIR('15. september 2026'))).toBeLessThan(
-      brevet.indexOf('. Beløpene\n')
-    );
+    // LV-U78: datoen står ved den særskilte justeringen, etter innsigelsen og foran det som bare
+    // gjelder dersom varselet kom i tide. LV-U108: beløpet etter begrensningen står ett sted.
+    const stedene = [
+      'Særskilt vederlagsjustering, punkt',
+      'Byggherren gjør gjeldende at det særskilte varselet kom for sent',
+      'Byggherren godkjenner etter dette: 10\u00a0000\u00a0kr',
+      OPPGIR('15. september 2026'),
+      'Svaret nedenfor for den særskilte vederlagsjusteringen gjelder bare dersom',
+    ].map((ordene) => brevet.indexOf(ordene));
+    expect(stedene).not.toContain(-1);
+    expect(stedene).toEqual([...stedene].sort((a, b) => a - b));
+    expect(brevet.split('10\u00a0000\u00a0kr')).toHaveLength(2);
     expect(s.u().svar[svaret.id].kunnskapsdato).toBe((tilbake.data.utsagn as Data[])[0].id);
     expect(s.u().kunnskapsdatoer.map((o) => [o.dato, o.blirSiste])).toEqual([
       ['2026-09-20', true],

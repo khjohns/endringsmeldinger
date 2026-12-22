@@ -206,7 +206,7 @@ describe('Deres ref. i brevet løsningen sender (LV-U27, LV-U49, BF-07)', () => 
       svarFrist({ varsel_i_tide: false }),
     ]);
     const rad = await sist(k);
-    expect(JSON.stringify(rad.data.brevtekst)).toContain(`brev ${m(2)}`);
+    expect(JSON.stringify(rad.data.brevtekst)).toMatch(/varselet i .*brev 2 av/);
     expect(rad.data.deres_ref).toEqual([m(2), m(3)]);
   });
 

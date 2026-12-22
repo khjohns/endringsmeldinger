@@ -19,6 +19,7 @@ import {
   formfeil,
   vedleggI,
   type Kommando,
+  type Avsnittsinndeling,
   type ForhaandsvistBrev,
   type Varselposten,
   type Endringsordren,
@@ -60,6 +61,7 @@ import {
   erRegistrert,
   kalenderdag,
   lesJournal,
+  blankettrammeI,
   rammetekstI,
   registrertDato,
   standpunkterISvaret,
@@ -83,6 +85,8 @@ import type { Kjerne } from '../versjon.ts';
 import {
   avvis,
   type Avsnitt,
+  type Avsnittsoppbygning,
+  type Blankettramme,
   type Avvisning,
   type Beslutningsgrunnlag,
   type Adresse,
@@ -92,6 +96,7 @@ import {
   type Rammetekst,
   type Referansefelt,
   type Journalrad,
+  type Kilde,
   type Krav,
   type Domenehendelse,
   type Kravpostvarselet,
@@ -710,6 +715,41 @@ export const laastTekstIAvsnittene = (avsnitt: readonly Avsnitt[] | null): strin
 export const laastTekst = (rad: Journalrad): string[] | null =>
   laastTekstIAvsnittene(brevtekstI(rad));
 
+/** ID-ene til elementene i raden, også til kravpostene og fristene i kravene, i rekkefølgen de står. */
+function egneIder(verdi: unknown): string[] {
+  if (Array.isArray(verdi)) return verdi.flatMap(egneIder);
+  if (typeof verdi !== 'object' || verdi === null) return [];
+  return Object.entries(verdi).flatMap(([felt, v]) =>
+    felt === 'id' && typeof v === 'string' ? [v] : egneIder(v)
+  );
+}
+
+/**
+ * Inndelingen av avsnittene i raden (#3164). ID-ene i raden lages på nytt ved sendingen, så de
+ * står som plassen i brevet: `brevet`, og `#1` og oppover for elementene.
+ */
+export function inndelingen(rad: Journalrad, avsnitt: readonly Avsnitt[]): Avsnittsinndeling[] {
+  const { krav, svar, utsagn, opplysninger } = rad.data;
+  const plass = new Map([
+    [rad.event_id, 'brevet'],
+    ...egneIder([krav, svar, utsagn, opplysninger]).map((id, i) => [id, `#${i + 1}`] as const),
+  ]);
+  const medPlass = (verdi: unknown): unknown => {
+    if (typeof verdi === 'string') return plass.get(verdi) ?? verdi;
+    if (Array.isArray(verdi)) return verdi.map(medPlass);
+    if (typeof verdi !== 'object' || verdi === null) return verdi;
+    return Object.fromEntries(Object.entries(verdi).map(([felt, v]) => [felt, medPlass(v)]));
+  };
+  return avsnitt.map(({ gjelder, punkt, overskrift, poster, oppbygning, utdypning }) => ({
+    gjelder: plass.get(gjelder) ?? gjelder,
+    ...(punkt === undefined ? {} : { punkt }),
+    ...(overskrift === undefined ? {} : { overskrift }),
+    ...(poster === undefined ? {} : { poster }),
+    ...(oppbygning === undefined ? {} : { oppbygning: medPlass(oppbygning) as Avsnittsoppbygning }),
+    ...(utdypning === undefined ? {} : { utdypning }),
+  }));
+}
+
 /** Feltene kommandoen bærer fra brevets forhåndsviste rad (MM-U58). */
 export function forhaandsvistBrev(rad: Journalrad): ForhaandsvistBrev | null {
   const avsnitt = brevtekstI(rad);
@@ -717,6 +757,7 @@ export function forhaandsvistBrev(rad: Journalrad): ForhaandsvistBrev | null {
   const { brevtittel, merking, deres_ref: deresRef } = rad.data;
   const brevhode = brevhodeI(rad);
   const ramme = rammetekstI(rad);
+  const blankettramme = blankettrammeI(rad);
   return {
     brevtittel: typeof brevtittel === 'string' ? brevtittel : null,
     ...(brevhode === null ? {} : { brevhode }),
@@ -726,6 +767,8 @@ export function forhaandsvistBrev(rad: Journalrad): ForhaandsvistBrev | null {
     ...(ramme === null
       ? {}
       : { rammetekst: ramme, ledetekster: avsnitt.map((a) => a.ledetekst ?? null) }),
+    inndeling: inndelingen(rad, avsnitt),
+    ...(blankettramme === null ? {} : { blankettramme }),
   };
 }
 
@@ -977,7 +1020,8 @@ function skriv(
     );
   }
   if (sendes) {
-    const avvik = tekstavvik(k, forhaandsvistBrev(rad));
+    const laget = forhaandsvistBrev(rad);
+    const avvik = avvikVedSendingen(k, laget, journal, new Set(foer.lest.map((h) => h.id)));
     if (avvik) return { godtatt: false, feil: 'REGELBRUDD', avvisning: avvik };
   }
   // Kjernen må forstå det den selv skriver (MM-U2, 7.1.2 i designnotatet). Hver rad leses
@@ -1147,7 +1191,80 @@ export function tekstavvik(
     if (!likeLedetekster(vist.ledetekster, laget.ledetekster ?? [])) return avvik('Ledetekstene');
   } else if (vist.rammetekst !== undefined || vist.ledetekster !== undefined)
     return avvik('Ordene rundt brevteksten');
+  if (!like(utenDato(vist.blankettramme), utenDato(laget.blankettramme)))
+    return avvik('Ordene rundt blanketten');
+  if (!like(vist.inndeling, laget.inndeling)) return avvik('Oppbygningen av brevet');
   return null;
+}
+
+/** ID-ene i raden og elementene i den. */
+const idene = (rad: Journalrad): string[] => [rad.event_id, ...egneIder(rad.data)];
+
+/** `tekstavvik`, der ID-ene til radene skrevet etter `foerHandlingen` ikke er et avvik (VS-U34). */
+function avvikVedSendingen(
+  k: Partial<ForhaandsvistBrev>,
+  laget: ForhaandsvistBrev | null,
+  journal: readonly Journalrad[],
+  foerHandlingen: ReadonlySet<string>
+) {
+  const nye = new Set(
+    journal.filter((h) => !foerHandlingen.has(h.event_id)).flatMap((h) => idene(h))
+  );
+  if (!nye.size || !laget) return tekstavvik(k, laget);
+  const kjente = new Set(journal.flatMap((h) => idene(h)));
+  return tekstavvik(
+    medNyeKilder(k, (id) => !kjente.has(id)),
+    medNyeKilder(laget, (id) => nye.has(id))
+  );
+}
+
+/**
+ * Inndelingen der kildene til rader skrevet i samme handling, som varselet foran kravet (VS-U34),
+ * står som `ny#1` og oppover. ID-ene deres lages på nytt ved sendingen.
+ */
+function medNyeKilder<T extends Partial<ForhaandsvistBrev>>(
+  brev: T,
+  erNy: (id: string) => boolean
+): T {
+  if (!brev.inndeling) return brev;
+  const plass = new Map<string, string>();
+  const kilden = (id: unknown): unknown => {
+    if (typeof id !== 'string' || id === 'brevet' || id.startsWith('#') || !erNy(id)) return id;
+    if (!plass.has(id)) plass.set(id, `ny#${plass.size + 1}`);
+    return plass.get(id);
+  };
+  const lest = (verdi: unknown): unknown => {
+    if (Array.isArray(verdi)) return verdi.map(lest);
+    if (typeof verdi !== 'object' || verdi === null) return verdi;
+    return Object.fromEntries(
+      Object.entries(verdi).map(([felt, v]) => {
+        if (felt !== 'kilde' || typeof v !== 'object' || v === null) return [felt, lest(v)];
+        const { dokument, element } = v as Partial<Kilde>;
+        return [
+          felt,
+          {
+            dokument: kilden(dokument),
+            ...(element === undefined ? {} : { element: kilden(element) }),
+          },
+        ];
+      })
+    );
+  };
+  return { ...brev, inndeling: lest(brev.inndeling) as Avsnittsinndeling[] };
+}
+
+/** Datoen settes når brevet sendes og sammenliknes ikke. */
+const utenDato = (ramme: Blankettramme | undefined) =>
+  ramme && { ...ramme, dato: { ...ramme.dato, verdier: [] } };
+
+/** Om to verdier er like i JSON, uten hensyn til rekkefølgen på feltene. */
+function like(a: unknown, b: unknown): boolean {
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return a === b;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+  const [feltA, feltB] = [Object.entries(a), new Map(Object.entries(b))];
+  return (
+    feltA.length === feltB.size && feltA.every(([f, v]) => feltB.has(f) && like(v, feltB.get(f)))
+  );
 }
 
 const likeLedetekster = (vist: (string | null)[] | undefined, laget: (string | null)[]) =>

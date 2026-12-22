@@ -37,7 +37,6 @@ export const UTREGNINGEN: Lesbar[] = [
       'frosset/brevtekst.ts:utsagnstekst',
       'spor/vederlag/frysing.ts',
       // #1824: varselet etter § 34.1.2 står i vederlagskravet der det gjelder.
-      'spor/vederlag/tekst.ts:vederlagstekst',
       // LV-U78: hjemmelen i overskriften for posten i brevet.
       'spor/vederlag/tekst.ts:svarpunkteneIVederlaget',
     ],
@@ -62,7 +61,7 @@ export const UTREGNINGEN: Lesbar[] = [
       'utledning/utfylling.ts:settSubsidiaer',
       'frosset/brevtekst.ts:forholdetsLag',
       // LV-U82: «Prinsipalt» på avslaget når et standpunkt i brevet står subsidiært til det.
-      'frosset/brevtekst.ts:lagBrevtekst',
+      'frosset/brevtekst.ts:ordinaertBrev',
       'frosset/brevtekst.ts:innsigelseneIForesporselen',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
     ],

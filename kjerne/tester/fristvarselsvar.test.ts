@@ -28,9 +28,10 @@ import { SOM_BREV } from './brevet.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { standpunktetTilFristvarselet } from '../utledning/innsigelser.ts';
 
-const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
-const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
-const OVERSKRIFT = '1. Varselet om fristforlengelse (punkt\u00a033.4)';
+const brev2 = 'brev 2 av 3. oktober 2026';
+const brev3 = 'brev 3 av 4. oktober 2026';
+const OVERSKRIFT = '2 Varsel om fristforlengelse';
+const DET_ER_TAPT = 'Byggherren mener derfor at kravet om fristforlengelse er tapt.';
 
 /** Forholdet i brev 1 og varselet etter § 33.4 i brev 2. */
 function medVarselet() {
@@ -101,10 +102,9 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
     expect(elementenesSpor(s.u()).get(svaret.id)).toBe('frist');
     const rad = s.journal.at(-1)!;
     expect(rad.data.brevtittel).toBe('Svar på varsel om fristforlengelse i sak KOE-17');
-    expect(laast(rad).slice(0, 2)).toEqual([
-      `Byggherren svarer på totalentreprenørens varsel om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${brev2}.`,
-      `${OVERSKRIFT}\n\nByggherren gjør gjeldende at varselet kom for sent.`,
-    ]);
+    expect(laast(rad)[1]).toBe(
+      `${OVERSKRIFT}\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i ${brev2} kom for sent. ${DET_ER_TAPT}`
+    );
   });
 
   it('VS-U110: svaret som bare sier at varselet kom i tide, uten en påberopelse å gi opp, avvises', () => {
@@ -152,7 +152,7 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
     });
     expect(laast(s.journal.at(-1)!)[1]).toBe(
-      `${OVERSKRIFT}\n\nByggherren gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at varselet kom for sent.`
+      `${OVERSKRIFT}\n\nDette er byggherrens nye svar. Byggherrens forrige svar står i ${brev3}.\n\nVarselet punkt\u00a033.4 Byggherren gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at varselet i ${brev2} kom for sent.`
     );
     expect(s.u().spor.frist.svarPaaVarsler.map((x) => x.erstatter)).toEqual([null, svaret.id]);
   });
@@ -255,7 +255,7 @@ describe('innsigelsen i svaret på varselet etter punkt 33.4 står mot svaret p�
     s.send('TE', FRISTKRAVET);
     return s;
   }
-  const omVarselet = `varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${brev2}`;
+  const omVarselet = `varselet i ${brev2}`;
 
   it('svaret på kravet viser til innsigelsen i svaret på varselet og gjentar den (punkt 9 og 34)', () => {
     const s = medInnsigelsen(false);
@@ -374,7 +374,7 @@ describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på 
     s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
     s.send('BH', foresporsel);
     expect(brevet(s)).toContain(
-      `Byggherren fastholder prinsipalt at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${brev2} kom for sent, jf. innsigelsen i ${brev3}. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.`
+      `Byggherren fastholder innsigelsen i ${brev3} om at varselet om fristforlengelse i ${brev2} kom for sent (punkt\u00a033.4). Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.`
     );
   });
 

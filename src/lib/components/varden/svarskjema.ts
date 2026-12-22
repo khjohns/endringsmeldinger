@@ -150,12 +150,21 @@ export interface Skjemapunkt {
 /**
  * Brevets punkter i brevets rekkefølge, med brevets egne nummer og ordlyd der punktet har
  * overskrift. Med flere kravposter har bare den første posten overskriften (KA-U53), og de
- * andre står under den uten.
+ * andre står under den uten. I en blankett gjelder overskriften hele delen, så punktene har den
+ * bare når delen har ett punkt.
  */
 export const punktoverskriftene = (avsnitt: readonly Avsnitt[] = []) => {
   const punktene = new Map<string, string | undefined>();
-  for (const { punkt, overskrift } of avsnitt)
-    if (punkt && !punktene.get(punkt)) punktene.set(punkt, overskrift || undefined);
+  avsnitt.forEach((a, i) => {
+    if (!a.punkt || punktene.get(a.punkt)) return;
+    const neste = avsnitt[i + 1];
+    const blankett = a.oppbygning?.art === 'blankett';
+    const felles = blankett && neste && !neste.overskrift && neste.punkt !== a.punkt;
+    punktene.set(a.punkt, (!felles && a.overskrift) || undefined);
+    // Fristene og kravpostene i en tabell er egne punkter i skjemaet.
+    for (const { punkt } of blankett ? punkteneMedBegrunnelse([a]) : [])
+      if (!punktene.has(punkt)) punktene.set(punkt, undefined);
+  });
   return punktene;
 };
 
@@ -167,6 +176,12 @@ export const utenNumrene = (
   overskrifter: ReadonlyMap<string, string | undefined>
 ): Map<string, string | undefined> =>
   new Map([...overskrifter].map(([punkt, o]) => [punkt, o && utenNummeret(o)]));
+
+/** Punktene i brevet i rekkefølge, uten brevets navn på dem. */
+export const utenNavn = (
+  overskrifter: ReadonlyMap<string, string | undefined>
+): Map<string, string | undefined> =>
+  new Map([...overskrifter.keys()].map((punkt) => [punkt, undefined]));
 
 /**
  * Punktene i panelet i brevets rekkefølge. Et punkt med overskrift i brevet har brevets navn,
@@ -222,7 +237,10 @@ export const begrunnelserForTemaene = (
 export const begrunnelsespunktene = (avsnitt: readonly Avsnitt[]): Begrunnelsespunkt[] =>
   punkteneMedBegrunnelse(avsnitt).map((p) => ({
     punkt: p.punkt,
-    navn: [p.overskrift, p.kravpost].filter((x): x is string => !!x).join(': ') || p.foerstIPunktet,
+    navn:
+      [p.overskrift && utenNummeret(p.overskrift), p.kravpost]
+        .filter((x): x is string => !!x)
+        .join(': ') || p.foerstIPunktet,
   }));
 
 /** Brevet med gjeldende krav i sporet, som svaret gjelder. */

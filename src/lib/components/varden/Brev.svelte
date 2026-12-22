@@ -2,8 +2,17 @@
   Brevet som lesespalte (Varden, skjerm C og D). Hodet følger LV-U90.
 -->
 <script lang="ts">
-  import type { Avsnitt, Avsnittsdel, Brevhode, Part, Rammetekst } from '#kjerne/typer.ts';
+  import type {
+    Avsnitt,
+    Avsnittsdel,
+    Blankettramme,
+    Brevhode,
+    Part,
+    Rammetekst,
+  } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
+  import Blankettbrev from './Blankettbrev.svelte';
+  import Blankettdel from './Blankettdel.svelte';
   import { erSumraden, underOverskriften, utenNummeret } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { BREVET } from './tekster';
@@ -17,6 +26,7 @@
     deresRef = [],
     dato,
     rammetekst,
+    blankettramme,
     tittel,
     avsnitt,
     utkast = false,
@@ -39,6 +49,8 @@
      * som ikke er sendt eller er eldre enn format 3, settes de sammen med ordene i dag.
      */
     rammetekst?: Rammetekst;
+    /** Ordene rundt et brev i blankettform (#3160). Brevet vises da som blankett, uten `hode` og `dempet`. */
+    blankettramme?: Blankettramme;
     tittel: string;
     /** Avsnittene kjernen lager. Et punkt med overskrift har den først i `laast` (#1824). */
     avsnitt: Pick<
@@ -112,118 +124,123 @@
     class:rad={ramme === 'rad'}
     class:dempet
     class:utkast
-    class:bh={avsender === 'BH'}
+    class:bh={avsender === 'BH' && !blankettramme}
     aria-label={tittel}
   >
-    {#if hode}<header class="hode">
-        <div class="topp">
-          <p class="avsender">
-            {#each ord.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
-                >{:else}<b>{l.tekst}</b>{/if}{/each}
+    {#if blankettramme}
+      <Blankettbrev ramme={blankettramme} {tittel} {avsnitt} {utkast} {dato} />
+    {:else}
+      {#if hode}<header class="hode">
+          <div class="topp">
+            <p class="avsender">
+              {#each ord.avsender as l, i (i)}{#if l.dempet}<span class="part">{l.tekst}</span
+                  >{:else}<b>{l.tekst}</b>{/if}{/each}
+            </p>
+            {#if utkast || avsender === 'BH'}<div class="merker">
+                {#if utkast}<Utkaststempel />{/if}
+                {#if avsender === 'BH'}<img
+                    class="logo"
+                    src={osloLogo}
+                    alt={BREVET.logoensEier}
+                  />{/if}
+              </div>{/if}
+          </div>
+          <p class="mottaker">
+            {#each ord.mottaker as l, i (i)}{#if erMottakeren(i, l.tekst)}<b>{l.tekst}</b
+                >{:else}<span class:part={l.dempet}>{l.tekst}</span>{/if}{/each}
           </p>
-          {#if utkast || avsender === 'BH'}<div class="merker">
-              {#if utkast}<Utkaststempel />{/if}
-              {#if avsender === 'BH'}<img
-                  class="logo"
-                  src={osloLogo}
-                  alt={BREVET.logoensEier}
-                />{/if}
-            </div>{/if}
-        </div>
-        <p class="mottaker">
-          {#each ord.mottaker as l, i (i)}{#if erMottakeren(i, l.tekst)}<b>{l.tekst}</b>{:else}<span
-                class:part={l.dempet}>{l.tekst}</span
-              >{/if}{/each}
-        </p>
-        <dl class="ref">
-          <div class="deres">
-            <dt>{ord.deres.etikett}</dt>
-            <dd data-testid="deres-ref">
-              {#each ord.deres.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
-            </dd>
-          </div>
-          {#if ord.vaar.verdier.length}<div class="vaar">
-              <dt>{ord.vaar.etikett}</dt>
-              <dd data-testid="vaar-ref">
-                {#each ord.vaar.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+          <dl class="ref">
+            <div class="deres">
+              <dt>{ord.deres.etikett}</dt>
+              <dd data-testid="deres-ref">
+                {#each ord.deres.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
               </dd>
-            </div>{/if}
-          <div class="dato">
-            <dt>{ord.dato.etikett}</dt>
-            <dd>{ord.dato.verdier.join(' ')}</dd>
-          </div>
-        </dl>
-      </header>{/if}
-    {#if hode && ord.prosjekt}<p class="prosjekt">{ord.prosjekt}</p>{/if}
-    <h2>{tittel}</h2>
-    <div class="tekst" data-testid="laast-tekst">
-      {#each punktene as a, i (i)}
-        {#if a.punkt !== undefined}
-          {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
-          {#if a.oppbygning?.art === 'tabell'}
-            {@const [kolonner, ...rader] = a.oppbygning.rader}
-            <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
-            <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <div class="tabell" role="region" aria-label={tabellnavnet(i)} tabindex="0">
-              <table>
-                <thead>
-                  <tr>
-                    {#each kolonner as c, m (m)}<th scope="col">{c}</th>{/each}
-                  </tr>
-                </thead>
-                <tbody>
-                  {#each rader as rad, r (r)}
-                    <tr class:sum={erSumraden(r, rader.length, a.poster)}>
-                      {#each rad as c, m (m)}
-                        {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
-                      {/each}
-                    </tr>
-                  {/each}
-                </tbody>
-              </table>
             </div>
+            {#if ord.vaar.verdier.length}<div class="vaar">
+                <dt>{ord.vaar.etikett}</dt>
+                <dd data-testid="vaar-ref">
+                  {#each ord.vaar.verdier as kode, i (i)}{#if i}<br />{/if}{kode}{/each}
+                </dd>
+              </div>{/if}
+            <div class="dato">
+              <dt>{ord.dato.etikett}</dt>
+              <dd>{ord.dato.verdier.join(' ')}</dd>
+            </div>
+          </dl>
+        </header>{/if}
+      {#if hode && ord.prosjekt}<p class="prosjekt">{ord.prosjekt}</p>{/if}
+      <h2>{tittel}</h2>
+      <div class="tekst" data-testid="laast-tekst">
+        {#each punktene as a, i (i)}
+          {#if a.oppbygning?.art === 'blankett'}
+            <Blankettdel overskrift={a.overskrift} blankett={a.oppbygning} />
+          {:else if a.punkt !== undefined}
+            {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
+            {#if a.oppbygning?.art === 'tabell'}
+              {@const [kolonner, ...rader] = a.oppbygning.rader}
+              <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+              <div class="tabell" role="region" aria-label={tabellnavnet(i)} tabindex="0">
+                <table>
+                  <thead>
+                    <tr>
+                      {#each kolonner as c, m (m)}<th scope="col">{c}</th>{/each}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {#each rader as rad, r (r)}
+                      <tr class:sum={erSumraden(r, rader.length, a.poster)}>
+                        {#each rad as c, m (m)}
+                          {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
+                        {/each}
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              </div>
+            {:else if a.oppbygning?.art === 'avsnitt'}
+              {@render delene(a.oppbygning.deler ?? [])}
+            {:else}
+              {#each underOverskriften(a) as tekst, k (k)}
+                <p>{tekst}</p>
+              {/each}
+            {/if}
           {:else if a.oppbygning?.art === 'avsnitt'}
             {@render delene(a.oppbygning.deler ?? [])}
           {:else}
-            {#each underOverskriften(a) as tekst, k (k)}
-              <p>{tekst}</p>
-            {/each}
+            <p>{a.laast}</p>
           {/if}
-        {:else if a.oppbygning?.art === 'avsnitt'}
-          {@render delene(a.oppbygning.deler ?? [])}
-        {:else}
-          <p>{a.laast}</p>
-        {/if}
-        {#if a.utdypning}
-          {@const parten = partensTekst(a)}
-          {#if parten}
-            <div class="partstekst">
-              {#if parten.ledetekst}<p class="ledetekst">{parten.ledetekst}</p>{/if}
-              <p class="utdypning" data-testid="utdypning">{parten.partstekst}</p>
-            </div>
-          {:else}<p class="utdypning" data-testid="utdypning">{a.utdypning}</p>{/if}
-        {/if}
-      {/each}
-    </div>
-    {#if ord.hilsen}<p class="hilsen">{ord.hilsen}</p>{/if}
-    {#each ord.underskrift as navn, i (i)}<p class="avsendernavn">{navn}</p>{/each}
-    {#if ord.kopi}
-      <p class="kopi">{ord.kopi.etikett}</p>
-      <ul aria-label="Kopi">
-        {#each ord.kopi.verdier as linje, i (i)}
-          <li>{linje}</li>
+          {#if a.utdypning}
+            {@const parten = partensTekst(a)}
+            {#if parten}
+              <div class="partstekst">
+                {#if parten.ledetekst}<p class="ledetekst">{parten.ledetekst}</p>{/if}
+                <p class="utdypning" data-testid="utdypning">{parten.partstekst}</p>
+              </div>
+            {:else}<p class="utdypning" data-testid="utdypning">{a.utdypning}</p>{/if}
+          {/if}
         {/each}
-      </ul>
+      </div>
+      {#if ord.hilsen}<p class="hilsen">{ord.hilsen}</p>{/if}
+      {#each ord.underskrift as navn, i (i)}<p class="avsendernavn">{navn}</p>{/each}
+      {#if ord.kopi}
+        <p class="kopi">{ord.kopi.etikett}</p>
+        <ul aria-label="Kopi">
+          {#each ord.kopi.verdier as linje, i (i)}
+            <li>{linje}</li>
+          {/each}
+        </ul>
+      {/if}
+      {#if hode}<footer class="bunntekst">
+          <p>
+            <b>{fra}</b>{#if avsender === 'BH'}<span class="part">{BREVET.logoensEier}</span>{/if}
+          </p>
+          <p>
+            {#each postadresse as linje, i (i)}<span>{linje}</span>{/each}
+          </p>
+          <p>{merking ?? ''}</p>
+        </footer>{/if}
     {/if}
-    {#if hode}<footer class="bunntekst">
-        <p>
-          <b>{fra}</b>{#if avsender === 'BH'}<span class="part">{BREVET.logoensEier}</span>{/if}
-        </p>
-        <p>
-          {#each postadresse as linje, i (i)}<span>{linje}</span>{/each}
-        </p>
-        <p>{merking ?? ''}</p>
-      </footer>{/if}
   </article>
 {/if}
 

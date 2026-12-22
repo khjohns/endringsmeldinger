@@ -238,8 +238,8 @@ describe('et «i tide» fra appen sperrer ikke en senere påberopelse (MM-U34 pu
     expect(
       u.spor.forhold.gjeldendeSvar!.standpunkter.find((x) => x.art === 'rettidighet')
     ).toMatchObject({ hjemmel: '32.2', iTide: false });
-    expect(laast(rad)[1]).toContain(
-      'totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent'
+    expect(laast(rad)[0]).toContain(
+      'Varselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent'
     );
     expect(u.forholdAvklart, 'påberopelsen er virksom, så godkjenningen er subsidiær').toBe(false);
   });
@@ -1098,7 +1098,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       );
       expect(laast(rad).join('\n\n')).toMatch(
         new RegExp(
-          `Byggherren gir opp innsigelsen i brev K201-KOE-017-0${forrige} av .+? og gjør ikke gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032\\.2`
+          `Byggherren gir opp innsigelsen i brev ${forrige} av .+? og gjør ikke gjeldende at varselet i brev 1 av `
         )
       );
     });
@@ -1331,6 +1331,8 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
     describe('uten aksept av tilbudet tar svaret ikke stilling til beløpet (KA-U72)', () => {
       type Utregning = { poster: { gjelder?: string; lag: Data[] }[] } & Data;
       const uten = medP1IkkeAkseptert({}, 'regningsarbeid');
+      const ikkeAkseptert =
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4). Regningsarbeid';
 
       it('svaret lagres med standpunktet til beløpet uten beløp og ett lag uten beløp, er forstått og avslår ikke kravet', () => {
         const s = sakMedKrav();
@@ -1344,15 +1346,13 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect([ut.resultat, ut.godkjent_beloep]).toEqual(['delvis_godkjent', 0]);
         const u = s.u();
         expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-        expect(laast(rad)[1]).toContain(
-          'Byggherren mener vederlaget skal gjøres opp som regningsarbeid'
+        // OV-U137 og OV-U138: «Krevd» gjengir kravet, og oppgjørsformen byggherren mener, står der
+        // det godkjente beløpet ellers står.
+        expect(laast(rad)[1]).toBe(
+          `2 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
         );
-        expect(laast(rad).slice(0, 2).join('\n\n')).not.toMatch(/godkjenner|Subsidiært/);
-        // LV-U97 punkt 1 og 4: tabellen har det krevde beløpet og oppgjørsformen byggherren mener.
-        expect(laast(rad)[2]).toBe(
-          `2. Beløpene\n\nPost\tKrevd\tGodkjent\nP1 Ny fundamentering\t${kr('125 000')}\tRegningsarbeid`
-        );
-        expect(laast(rad)).toHaveLength(4);
+        expect(laast(rad).join('\n\n')).not.toMatch(/godkjen/i);
+        expect(laast(rad)).toHaveLength(3);
       });
 
       it('med preklusjon etter § 34.1.2 står kravposten med 0 kr i det første laget og uten beløp i det andre, og det subsidiære er ikke et avslag (OV-U27, OV-U73, KA-U72)', () => {
@@ -1373,13 +1373,15 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect([ut.godkjent_beloep, ut.subsidiaert_godkjent_beloep]).toEqual([0, 0]);
         expect(s.u().forstaatt).toBe(true);
         expect(laast(rad)[2]).toBe(
-          // V13 i brevform C: laget står i teksten i punktet om varselet, ikke i en lagslinje.
-          `2. P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp som regningsarbeid (punkt\u00a034.4).`
+          // LV-U107: delen sier hvilken innsigelse som ikke må føre frem.
+          `3 Vederlagsjustering\n\nDel 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a034.1.2 annet ledd (del 2) ikke fører frem.\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
         );
-        expect(laast(rad).join('\n\n')).not.toContain('Videre subsidiært');
+        // LV-U108: der følgen er at kravet er tapt, står det ikke noe beløp.
+        expect(laast(rad)[1]).toContain('derfor er tapt.');
+        expect(laast(rad)[1]).not.toMatch(/\d\s*kr\b/);
       });
 
-      it('en beskrivelse med linjeskift står på én linje i cellen i tabellen over beløpene (LV-U97 punkt 2, Codex-review av #2768)', () => {
+      it('en beskrivelse med linjeskift står på én linje i cellen i kravlinjen (BL-1, Codex-review av #2768)', () => {
         const s = sak();
         s.send('TE', PAABEROPELSE);
         s.send('TE', {
@@ -1397,9 +1399,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
             { gjelder: 'P1', vurdering: 'godkjent', godkjent_beloep: 100000, aksepterer: true },
           ],
         });
-        expect(laast(rad).find((a) => /^\d+\. Beløpene\n/.test(a))).toContain(
-          '\nP1 Grav grøft Legg rør\t'
-        );
+        expect(laast(rad)[1]).toContain('\nP1\tGrav grøft Legg rør\tSpesifisert tilbud\t');
       });
 
       it('med to kravposter står beløpet for den kravposten der tilbudet er akseptert, og brevet sier ikke noe om beløpet for den andre', () => {
@@ -1422,18 +1422,18 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
             { gjelder: 'P2', aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' },
           ],
         });
-        const tekst = laast(rad).join('\n\n');
-        // LV-U78: med flere kravposter har hver kravpost sitt punkt, og overskriften nevner kravposten.
-        // LV-U97 punkt 3: beløpet står i tabellen, ikke i en setning.
-        expect(laast(rad)[1]).toBe(
-          `1. P1 Graving (punkt\u00a034.1.1)\n\nByggherren godkjenner oppgjør som fast sum for P1 med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.`
+        const [tabellen, p1, p2] = laast(rad)[1]!.split(/\n\n(?=P\d\t)/);
+        // LV-U97 punkt 4, OV-U137 og OV-U138: P2 har ikke et godkjent beløp, så tabellen har
+        // oppgjørsformen byggherren mener i cellen. Summen har de faste beløpene i hver kolonne.
+        expect(tabellen).toBe(
+          `2 Vederlagsjustering\n\nNr.\tKravpost\tKrevd\tGodkjent\nP1\tGraving\t${kr('100 000')}\t${kr('100 000')}\nP2\tRør\t${kr('25 000')}\tRegningsarbeid\n\tSum med fast beløp\t${kr('125 000')}\t${kr('100 000')}`
         );
-        expect(tekst).toContain('aksepterer ikke tilbudet for P2');
-        expect(tekst).not.toMatch(/beløpet for P2|av de krevde/);
-        // LV-U97 punkt 4: P2 har ikke et godkjent beløp, så tabellen har oppgjørsformen byggherren
-        // mener i cellen, og uten to poster med beløp har den ingen sum.
-        expect(laast(rad)[3]).toBe(
-          `3. Beløpene\n\nPost\tKrevd\tGodkjent\nP1 Graving\t${kr('100 000')}\t${kr('100 000')}\nP2 Rør\t${kr('25 000')}\tRegningsarbeid`
+        // LV-U78: hver kravpost har standpunktene sine for seg.
+        expect(p1).toBe(
+          `P1\tGraving\tSpesifisert tilbud\tKrevd ${kr('100 000')}\n\nOppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.\n\nGodkjent beløp ${kr('100 000')}`
+        );
+        expect(p2).toBe(
+          `P2\tRør\tSpesifisert tilbud\tKrevd ${kr('25 000')}\n\n${ikkeAkseptert.replace('P1', 'P2')}`
         );
         const ut = (rad.data.svar as Data[])[0].utregning as Utregning;
         expect(ut.poster.map((p) => p.lag)).toEqual([[{ lag: 1, beloep: 100000 }], [{ lag: 1 }]]);
@@ -1875,10 +1875,10 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     const s = sakMedKrav();
     const godkjenningen = brev(s, 'forhold', godkjentForhold);
     expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
-    // Punktet om forholdet, etter innledningen; varselet i tide står ikke (LV-U34, VS-U108).
-    return { s, godkjenningen, tekst: laast(godkjenningen)[1] };
+    // Varselet i tide står ikke (VS-U108).
+    return { s, godkjenningen, tekst: laast(godkjenningen)[0] };
   };
-  // GR-U32; «NS 8407» står første gang i brevet (LV-U34).
+  // GR-U32.
   const endringsordreIBrevet =
     'Svaret er en endringsordre etter NS 8407 punkt\u00a032.3 første ledd a';
 
@@ -1912,7 +1912,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(kanInngaaIEo(u)).toBe(false);
     expect(u.endringsordre).toBe('ja');
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
-    expect(laast(lagret)[1]).toBe(tekst);
+    expect(laast(lagret)[0]).toBe(tekst);
   });
 
   it('godkjenning som er en endringsordre, revisjon til avslag og en ny påberopelsesversjon fra TE: endringsordren leses ikke som bortfalt, og brevet med godkjenningen står uendret (EO-U12, MM-U12 (opphevet av MM-U50))', () => {
@@ -1928,7 +1928,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(u.endringsordre).toBe('ja');
     expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
-    expect(laast(lagret)[1]).toBe(tekst);
+    expect(laast(lagret)[0]).toBe(tekst);
     expect(tekst).toContain(endringsordreIBrevet);
   });
 

@@ -61,6 +61,8 @@
       deresRef: b.deresRef,
       tittel: b.brevtittel,
       ...(b.rammetekst === undefined ? {} : { rammetekst: b.rammetekst }),
+      ...(b.blankettramme === undefined ? {} : { blankettramme: b.blankettramme }),
+      inndeling: b.inndeling,
     };
   }
 </script>
@@ -91,6 +93,8 @@
     brevhode,
     tittel,
     rammetekst,
+    blankettramme,
+    inndeling,
     svarerPaa,
     relasjoner = [],
     lesBrevet,
@@ -171,12 +175,22 @@
   const avsender = $derived(kjernesak.part as Part);
   const mottaker = $derived<Part>(avsender === 'TE' ? 'BH' : 'TE');
   const mottakernavn = $derived(brevhode?.mottaker.organisasjon ?? stor(PARTEN[mottaker]));
+  const kontrollbrevet = $derived({
+    avsnitt,
+    brevhode,
+    merking,
+    deresRef,
+    tittel,
+    rammetekst,
+    blankettramme,
+    inndeling,
+  });
   let kontrollert = $state(false);
   // Et brev som er endret, for eksempel med et nytt nummer eller en ny Deres ref., kontrolleres
   // på nytt (LV-U46, LV-U51).
   let kontrollertTekst: string | null = null;
   $effect.pre(() => {
-    const naa = detSomKontrolleres({ avsnitt, brevhode, merking, deresRef, tittel, rammetekst });
+    const naa = detSomKontrolleres(kontrollbrevet);
     if (kontrollertTekst !== null && naa !== kontrollertTekst) kontrollert = false;
     kontrollertTekst = naa;
   });
@@ -220,12 +234,7 @@
     sendtMedMerking = merking;
     const sendt = await (proevIgjen
       ? proevIgjen()
-      : kjernesak.send(
-          kommando,
-          $state.snapshot(
-            kontrollerteFelt({ avsnitt, brevhode, merking, deresRef, tittel, rammetekst })
-          )
-        ));
+      : kjernesak.send(kommando, $state.snapshot(kontrollerteFelt(kontrollbrevet))));
     if (sendt) onsendt();
     else if (!kjernesak.venterPaa?.(kommando)) onavvist?.();
   }
@@ -250,6 +259,7 @@
         {brevhode}
         {merking}
         {deresRef}
+        {blankettramme}
         dato={BREVKONTROLL.datoSettes}
         tittel={tittel ?? ''}
         {avsnitt}

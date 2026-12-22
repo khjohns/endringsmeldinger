@@ -7,6 +7,7 @@
  */
 
 import { OVERSIKTEN } from '#kjerne/format/brevet.ts';
+import { medMellomrom, tekstenILeddene } from '#kjerne/innganger/blankett.ts';
 import { beloep, tilTall, type Oere } from '#kjerne/regler/beloep.ts';
 import {
   beloepeneILagene,
@@ -19,6 +20,7 @@ import {
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import type {
+  Blankettcelle,
   Krav,
   Kravpost,
   Oppgjoersform,
@@ -29,7 +31,7 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
-import { svaretPaaGjeldende, underOverskriften, type Brevet } from './lesing';
+import { avsnitteneOm, svaretPaaGjeldende, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 
 /** Et lag i byggherrens svar, med beløpet byggherren godkjenner (U-2). */
@@ -112,6 +114,34 @@ function innsigelserIPosten(svar: Svar, id: string): Postinnsigelse[] {
   });
 }
 
+/**
+ * Tabellen over beløpene i svarbrevet, med nøkkelen til posten for hver rad, eller `null` når brevet
+ * ikke har den. I en blankett står nummeret i sin egen kolonne, og her sammen med navnet. Merkene til
+ * fotnotene er ikke med: vilkårene står ved beløpet i laget.
+ */
+function oversiktenI({ avsnitt }: Brevet): Pick<KravetOgSvaret, 'tabell' | 'postradene'> | null {
+  for (const { punkt, oppbygning, poster } of avsnitt ?? []) {
+    if (punkt === OVERSIKTEN && oppbygning?.art === 'tabell')
+      return { tabell: oppbygning.rader, postradene: poster ?? [] };
+    if (oppbygning?.art !== 'blankett') continue;
+    const t = oppbygning.ruter.find((x) => x.art === 'tabell' && x.gjelder === 'kravpost');
+    if (t?.art !== 'tabell') continue;
+    const raden = (celler: readonly Blankettcelle[]) => {
+      const [nummer, navn, ...resten] = celler.map((c) => tekstenILeddene(c.tekst));
+      return [medMellomrom(nummer, navn), ...resten];
+    };
+    return {
+      tabell: [
+        t.kolonner.slice(1).map((k) => k.overskrift),
+        ...t.rader.map((x) => raden(x.celler)),
+        ...(t.sum ? [raden(t.sum)] : []),
+      ],
+      postradene: t.rader.map((x) => x.noekkel),
+    };
+  }
+  return null;
+}
+
 /** Henvisningene til NS 8407 i parentes, som kortet utelater (oppdragsgiver 03.12, #2584). */
 const UTEN_HENVISNING = / \((?:NS[\s\u00a0]8407[\s\u00a0])?punkt[\s\u00a0][^)]*\)/g;
 
@@ -175,17 +205,15 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
       if (sp.art === 'oppgjoersform' && !sp.aksepterer && sp.oensket)
         avvist.add(postenIStandpunktet(sp));
     if (l.beloep === null || medPostbeloep.has(l) || !avvist.size) continue;
-    const punktene = ut.poster.flatMap((p) =>
+    const tekst = ut.poster
       // OV-U106: også for den særskilte posten.
-      avvist.has(p.kravpost?.id ?? p.post)
-        ? (svarbrev.avsnitt ?? []).filter((a) => a.punkt === p.post)
-        : []
-    );
-    const tekst = punktene.flatMap(underOverskriften).join(' ').replace(UTEN_HENVISNING, '');
+      .filter((p) => avvist.has(p.kravpost?.id ?? p.post))
+      .flatMap((p) => (svarbrev.avsnitt ?? []).flatMap((a) => avsnitteneOm(a, p.post)))
+      .join(' ')
+      .replace(UTEN_HENVISNING, '');
     if (tekst) l.forklaring = tekst;
   }
-  const oversikten = svarbrev.avsnitt?.find((a) => a.punkt === OVERSIKTEN);
-  const tabell = oversikten?.oppbygning?.art === 'tabell' ? oversikten.oppbygning.rader : null;
+  const oversikten = oversiktenI(svarbrev);
   return {
     ...ut,
     poster: ut.poster.map((p) => ({
@@ -193,9 +221,9 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
       innsigelser: p.kravpost ? innsigelserIPosten(svar, p.kravpost.id) : [],
     })),
     // MM-U50: leseren har kontrollert at nøklene svarer til radene.
-    postradene: tabell ? (oversikten?.poster ?? []) : [],
+    postradene: oversikten?.postradene ?? [],
     lagene,
-    tabell,
+    tabell: oversikten?.tabell ?? null,
     forbehold: medForbehold(u, svar, svarbrev),
   };
 }

@@ -23,7 +23,7 @@ import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { START } from '#kjerne/tester/brukerforloep.ts';
 import { testklokke } from '#kjerne/tester/testmiljoe.ts';
-import type { Part } from '#kjerne/typer.ts';
+import type { Avsnitt, Part } from '#kjerne/typer.ts';
 import Fristoversikt from '#lib/components/varden/Fristoversikt.svelte';
 import { maalestokken } from '#lib/components/varden/Maalrad.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -139,6 +139,35 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
       null,
       null,
     ]);
+  });
+
+  it('begrunnelsen for avslaget av fristen leses også av rutene i et svar i blankettform (#3165, BL-5)', async () => {
+    const u = await utledning(BF45.steg);
+    const [avslaatt, annen] = kravetOgSvaretIFristen(u, brevene(u))!.frister;
+    const oppbygning = {
+      art: 'blankett',
+      ruter: [
+        {
+          art: 'utdypning',
+          ledetekst: 'Byggherrens begrunnelse',
+          tekster: [
+            {
+              noekkel: annen!.id,
+              navn: annen!.navn,
+              tekst: 'Grunnen til dagene i en annen frist.',
+            },
+            { noekkel: avslaatt!.id, navn: avslaatt!.navn, tekst: 'Grunnen til avslaget.' },
+          ],
+        },
+      ],
+    } satisfies Avsnitt['oppbygning'];
+    const alle = brevene(u).map((b) =>
+      b.avsender === 'BH' && b.art === 'svar'
+        ? { ...b, avsnitt: [{ gjelder: 'svar', punkt: 'frister', laast: '', oppbygning }] }
+        : b
+    );
+    const [lest] = kravetOgSvaretIFristen(u, alle)!.frister;
+    expect(lest?.avslag?.begrunnelse).toBe('Grunnen til avslaget.');
   });
 
   it.each([

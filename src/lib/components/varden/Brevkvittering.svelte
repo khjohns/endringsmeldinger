@@ -36,6 +36,7 @@
     avsender={brev.avsender}
     brevhode={sendtBrevhode(brev, journal)}
     rammetekst={brev.rammetekst}
+    blankettramme={brev.blankettramme}
     merking={brev.merking}
     deresRef={brev.deresRef}
     dato={dato(brev.registrert)}

@@ -35,6 +35,103 @@ export type Testsak = {
 };
 
 export const TESTSAKER: Record<string, Testsak> = {
+  'blankett-forholdet': {
+    tittel: 'Manglende rydding av østfløyen',
+    formaal:
+      '#3161: påberopelsen og svaret på forholdet i blankettform, med for sent varsel etter punkt 32.2, i brevkontrollen, kvitteringen, brevtråden og søket.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren ga pålegg om å rydde østfløyen før montasjen.',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+      await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
+      const varselet = bh.getByRole('textbox', { name: /Varselet punkt\s32\.2/ });
+      await varselet.fill('Varselet kom tre uker etter pålegget.');
+      await bh.getByRole('textbox', { name: /Byggherrens svar/ }).fill('Ryddingen er en del av kontrakten.');
+      await bh.screenshot({ path: `${ut}/blankett-skjema-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/blankett-kontroll-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/blankett-kontroll-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/blankett-kvittering-bh.png`, fullPage: true });
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Finn i brevene' }).click({ timeout: 30_000 });
+      // Ordene står bare i begrunnelsen byggherren skrev.
+      await te.getByRole('searchbox', { name: 'Finn i brevene' }).fill('tre uker etter');
+      await te.getByText('1 av 1', { exact: true }).waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/blankett-soek-te.png` });
+    },
+  },
+  'blankett-fristen': {
+    tittel: 'Endret fundamentering i akse E',
+    formaal:
+      '#3163: kravet og svaret for to frister i blankettform, med for sent varsel etter punkt 33.4 og dagene byggherren måtte forstå etter punkt 33.6.1, i skjemaet, brevkontrollen, kvitteringen og brevtråden.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt flere peler i akse E.',
+      },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        navn: 'K-f1',
+        frister: [
+          { frist_id: 1, dager: 10 },
+          { frist_id: 2, dager: 20 },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet' }).first().click({ timeout: 30_000 });
+      const svar = (spoersmaal: string, navn: string | RegExp) =>
+        bh.getByRole('group', { name: spoersmaal }).getByRole('radio', { name: navn }).check();
+      await svar('Ble det varslet uten ugrunnet opphold?', /^Nei/);
+      await svar('Er fremdriften hindret av forholdet?', 'Ja');
+      await svar('Ble kravet spesifisert uten ugrunnet opphold?', /^Nei/);
+      const fristen = async (maatteForstaa: string, godkjent: string, begrunnelse: string) => {
+        await bh.getByLabel('Dagene du måtte forstå at totalentreprenøren hadde krav på').fill(maatteForstaa);
+        await bh.getByLabel('Godkjente dager').fill(godkjent);
+        if (begrunnelse) await bh.getByRole('textbox', { name: /Begrunnelse/ }).last().fill(begrunnelse);
+        await bh.getByRole('button', { name: 'Ferdig', exact: true }).click();
+      };
+      await fristen('4', '6', '');
+      await bh.getByText('Dagene for frist 3 Mekanisk ferdigstillelse').last().waitFor();
+      await fristen('0', '12', 'Montasjen kunne gå uavhengig av pelene i åtte dager.');
+      await bh.screenshot({ path: `${ut}/fristsvar-skjema-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      const kontrollert = bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+      await kontrollert.waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/fristsvar-kontroll-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/fristsvar-kontroll-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await kontrollert.check();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).waitFor({ timeout: 30_000 });
+      await te.goto(saksrute);
+      await te.getByText('Montasjen kunne gå uavhengig', { exact: false }).first().waitFor({ timeout: 30_000 });
+      await te.screenshot({ path: `${ut}/fristsvar-mottatt-te.png`, fullPage: true });
+    },
+  },
   'knappen-nederst': {
     tittel: 'Flytting av ventilasjonssjakten i plan 3',
     formaal:
@@ -226,7 +323,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'brevform-c-beloepene': {
     tittel: 'Ny fundamentering under kulverten',
     formaal:
-      '#2738: byggherrens svar på et vederlagskrav med fire kravposter, forholdet avslått og varselet etter punkt 34.1.2 for sent, så tabellen «Beløpene» har beløp og sum, regningsarbeid og et tilbud som ikke er akseptert (LV-U97, prototypen for brevform C).',
+      '#2738: byggherrens svar på et vederlagskrav med fire kravposter, forholdet avslått og varselet etter punkt 34.1.2 for sent, så tabellen i «Vederlagsjustering» har beløp og sum, regningsarbeid og et tilbud som ikke er akseptert (LV-U97, prototypen for brevform C).',
     spor: 'vederlag',
     steg: [
       {
@@ -281,7 +378,7 @@ export const TESTSAKER: Record<string, Testsak> = {
           .getByRole('button', { name: /Svar på krav om vederlagsjustering/ })
           .first()
           .click({ timeout: 30_000 });
-        const overskriften = bh.getByRole('heading', { name: 'Beløpene' }).first();
+        const overskriften = bh.getByRole('heading', { name: /Vederlagsjustering$/ }).first();
         await overskriften.waitFor({ timeout: 30_000 });
         await overskriften.scrollIntoViewIfNeeded();
         await bh.screenshot({ path: `${ut}/${fil}` });
@@ -667,7 +764,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         await side.goto(saksrute);
         await side
           .getByRole('navigation', { name: 'Forholdet og kravene i saken' })
-          .getByRole('button', { name: 'Fristforlengelse', exact: true })
+          .getByRole('button', { name: /^Fristforlengelse/ })
           .click({ timeout: 30_000 });
         await side.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
       };

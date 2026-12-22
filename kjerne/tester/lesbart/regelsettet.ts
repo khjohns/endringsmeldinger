@@ -39,7 +39,7 @@ export const REGELSETTET: Lesbar[] = [
     'regler/forhold.ts',
     'predikat',
     'forbeholdetGjelder',
-    ['frosset/brevtekst.ts:forholdetErUbesvart', 'kommandoer/nyttelast.ts:svaretUtenforLoesningen'],
+    ['frosset/brevdeler.ts:forholdetErUbesvart', 'kommandoer/nyttelast.ts:svaretUtenforLoesningen'],
   ],
   ['regler/forhold.ts:forbeholdetGjelder', 'relasjon', 'spor'],
   ['regler/frist.ts', 'regelsett', 'resultatAvDager'],

@@ -261,7 +261,9 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     const forrige = utledJournal(besvart, KJERNE).spor.vederlag.svarPaaVarsler[0]!.id;
     const sendt = await skjemaet(besvart);
     expect(
-      posten('P1').getByText(/at varselet kom for sent\. Svaret gjentar innsigelsen\.$/)
+      posten('P1').getByText(
+        /at varselet ikke ble gitt eller kom for sent\. Svaret gjentar innsigelsen\.$/
+      )
     ).toBeInTheDocument();
     await seBrevet();
     expect(kommandoen(sendt[0]!)).toMatchObject({

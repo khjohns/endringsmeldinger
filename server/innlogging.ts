@@ -34,8 +34,8 @@ import { sql, utenKontekst, type Pool } from './datalag.ts';
 import { entraFraMiljoe, entraIdentitet, type EntraOIDC } from './entra.ts';
 import { fast, feilsvar, svarhoder } from './inngang.ts';
 import {
-  basensKlokke,
   deaktiverVedInnlogging,
+  hentemerke,
   kobledeProsjekter,
   synkroniserProsjekt,
   UavklartRekkefoelge,
@@ -261,8 +261,8 @@ export async function catendaIdentitet(pool: Pool, bruker: CatendaBruker): Promi
 }
 
 /**
- * `AuthService.login`: identiteten, så medlemslistene og deaktiveringen. Tidspunktet
- * for prosjektlisten leses av basens klokke før listen hentes (B-04 punkt 1), og
+ * `AuthService.login`: identiteten, så medlemslistene og deaktiveringen. Prosjektlisten
+ * har et hentemerke før og etter hentingen (B-04 punkt 1, #3124), og
  * en ufullstendig liste gir feil, aldri en deaktivering (B-04 punkt 4).
  */
 async function medlemskapVedInnlogging(
@@ -276,8 +276,9 @@ async function medlemskapVedInnlogging(
   if (subjekt) verifisert({ subjekt });
   const bruker = await catendaIdentitet(pool, catendaBruker);
   kjenteLoggfelter({ aktor_id: bruker });
-  const hentet = await basensKlokke(pool);
+  const foer = await hentemerke(pool);
   const catendaProsjekter = [...(await oauth.prosjekter(token))];
+  const etter = await hentemerke(pool);
   for (const prosjekt of await kobledeProsjekter(pool, catendaProsjekter))
     try {
       await synkroniserProsjekt(pool, prosjekt, (c) => oauth.medlemmer(c, token));
@@ -289,7 +290,8 @@ async function medlemskapVedInnlogging(
   await deaktiverVedInnlogging(pool, {
     subjekt: catendaBruker.subjekt,
     catendaProsjekter,
-    hentet,
+    hentet: foer.hentet,
+    merker: { foer: foer.merke, etter: etter.merke },
   });
   return bruker;
 }

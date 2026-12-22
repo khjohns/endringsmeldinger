@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brevtekstI, lesJournal } from '../format/leser.ts';
 import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
+import { tekstenILeddene } from '../format/blanketten.ts';
 import { UNDERKATEGORIER } from '../format/koder.ts';
 import { FORMAT } from '../format/format.ts';
 import { paaberoptForholdskode } from '../spor/forhold/format.ts';
@@ -8,7 +9,19 @@ import { paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { KOE_17, PAABEROPELSE, VEDERLAG_DELVIS, sak, sakMedKrav, svar, tekst } from './brevsak.ts';
+import {
+  FRIST_FULLT,
+  iOrdinaerForm,
+  KOE_17,
+  PAABEROPELSE,
+  TREKKET,
+  VEDERLAGSKRAVET,
+  VEDERLAG_DELVIS,
+  sak,
+  sakMedKrav,
+  svar,
+  tekst,
+} from './brevsak.ts';
 
 const tittelopplysninger: Tittelopplysninger = {
   sak: KOE_17,
@@ -66,9 +79,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       traadtittel: 'Påberopelse av irregulær endring',
       brevtittel: 'Påberopelse av irregulær endring i sak KOE-17',
     });
-    const endret = medFormat2(brev, {
-      brevtittel: 'Krav som følge av et irregulært pålegg · KOE-17',
-    });
+    const brevtittel = 'Krav som følge av et irregulært pålegg · KOE-17';
+    const endret = { ...brev, data: { ...brev.data, brevtittel } };
     const lesSaken = (rad: Journalrad) => utledJournal([...s.journal.slice(0, -1), rad], KJERNE);
     expect(s.u().forstaatt).toBe(true);
     const utledet = lesSaken(endret);
@@ -105,9 +117,21 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   );
 
   /**
-   * Et vederlagskrav med en kravpost etter regningsarbeid, som har sitt eget punkt. En post med
-   * tilbud har bare raden i tabellen (LV-U97 punkt 6, svar 2 A 07.12 i #2739).
+   * Byggherrens svar på vederlaget og fristen i den ordinære formen, med tabellen over
+   * beløpene i punktet `oversikt` og kravposten i punktet `P1`.
    */
+  const svarMedFristen = (s: ReturnType<typeof sakMedKrav>) =>
+    iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS),
+          svar('frist', s.krav('frist'), ...FRIST_FULLT),
+        ],
+      })
+    );
+
+  /** Et vederlagskrav med en kravpost etter regningsarbeid. */
   const kravMedRegning = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -122,30 +146,29 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   };
 
-  it('skriver kravposten etter en beregningsregel som et punkt med posten i overskriften (MM-U57, KA-U53, #2857)', () => {
+  it('skriver kravposten etter en beregningsregel som en rad med betegnelsen og oppgjørsformen, uten beløp (MM-U57, KA-U53, BL-1)', () => {
     const brev = kravMedRegning();
     const avsnitt = brevtekstI(brev);
-    const post = avsnitt?.find((a) => a.punkt === 'P1');
-    expect(post?.overskrift).toBe('2. P1 Ny fundamentering (regningsarbeid)');
-    // Avsnittet under overskriften er en vanlig tekst, uten en del for kravposten.
-    expect(post).not.toHaveProperty('oppbygning');
-    expect(post?.laast).toMatch(
-      /^2\. P1 Ny fundamentering \(regningsarbeid\)\n\nTotalentreprenøren krever at P1/
+    const vederlaget = avsnitt?.find((a) => a.punkt === 'vederlagsjustering');
+    const rader =
+      vederlaget?.oppbygning?.art === 'blankett'
+        ? vederlaget.oppbygning.ruter.flatMap((r) => (r.art === 'tabell' ? r.rader : []))
+        : [];
+    expect(rader.map((r) => [r.noekkel, ...r.celler.map((c) => tekstenILeddene(c.tekst))])).toEqual(
+      [['P1', 'P1', 'Ny fundamentering', 'Regningsarbeid', 'Etter regning']]
+    );
+    expect(vederlaget?.laast).toContain(
+      'P1\tNy fundamentering\tRegningsarbeid punkt\u00a034.4\tEtter regning'
     );
     expect(les(brev).art).toBe('dokument');
     expect(punkteneMedBegrunnelse(avsnitt!).find((p) => p.punkt === 'P1')).toEqual({
       punkt: 'P1',
-      overskrift: '2. P1 Ny fundamentering (regningsarbeid)',
-      foerstIPunktet: '2. P1 Ny fundamentering (regningsarbeid)',
+      foerstIPunktet: 'P1 Ny fundamentering',
     });
   });
 
   it('skriver tabellen under overskriften i svaret fra samme kilde som låst tekst (MM-U57, LV-U2)', () => {
-    const s = sakMedKrav();
-    const brev = s.send('BH', {
-      type: 'brev',
-      svar: [svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS)],
-    });
+    const brev = svarMedFristen(sakMedKrav());
     const oversikt = tekst(brev).find((a) => a.punkt === 'oversikt')!;
     expect(oversikt.oppbygning?.art).toBe('tabell');
     expect(oversikt.laast.startsWith(`${oversikt.overskrift}\n\nPost\t`)).toBe(true);
@@ -253,7 +276,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   });
 
   it('leser kravpostens plass og tekst fra delene i et punkt med en del for kravposten (KA-U53, LV-U71)', () => {
-    const brev = kravMedRegning();
+    const brev = svarMedFristen(sakMedKrav());
     const avsnittene = tekst(brev);
     const post = avsnittene.find((a) => a.punkt === 'P1')!;
     // Brevet løsningen skriver nå, har posten i overskriften og ingen del for kravposten (#2857).
@@ -290,16 +313,12 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   });
 
-  /** Brevteksten med punktet for tabellen byttet ut med `ny` (LV-U97 punkt 1: svaret har alltid tabellen). */
+  /** Brevteksten med punktet for tabellen byttet ut med `ny` (LV-U97 punkt 1). */
   const medTabellen = (brev: Journalrad, ny: Avsnitt) =>
     tekst(brev).map((a) => (a.punkt === 'oversikt' ? ny : a));
 
   it('kontrollerer postnøklene mot de lagrede tabellradene (OV-U73)', () => {
-    const s = sakMedKrav();
-    const brev = s.send('BH', {
-      type: 'brev',
-      svar: [svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS)],
-    });
+    const brev = svarMedFristen(sakMedKrav());
     const [foerste] = tekst(brev);
     const rader = [
       ['Kravpost', 'Godkjent beløp'],
@@ -370,30 +389,53 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
 
   it('forstår saken med oversikt og kravposttekst uten oppbygning i format 1 (#2547)', () => {
     const s = sakMedKrav();
-    const brev = s.send('BH', {
-      type: 'brev',
-      svar: [svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS)],
-    });
+    const brev = svarMedFristen(s);
+    // Kravet slik et brev i format 1 har det, med tabellen som låst tekst.
+    const gjelder = s.krav('vederlag');
     const krav = somFormat1(s.journal[2]!);
+    krav.data.brevtekst = [
+      { gjelder, punkt: 'innledning', laast: VEDERLAGSKRAVET },
+      {
+        gjelder,
+        punkt: 'beloepene',
+        overskrift: '1. Vederlagsjustering',
+        laast: '1. Vederlagsjustering',
+      },
+      {
+        gjelder,
+        punkt: 'oversikt',
+        laast: 'Post\tKrevd\nP1 Ny fundamentering\t125\u00a0000\u00a0kr',
+        poster: ['P1'],
+      },
+      {
+        gjelder,
+        punkt: 'tilbud',
+        laast: 'Kravet for P1 er et tilbud etter NS 8407 punkt\u00a034.2.1.',
+      },
+    ] satisfies Avsnitt[];
     const svarbrev = somFormat1(brev);
     // LV-U97 punkt 1: svaret har tabellen, så den byttes ut med en uten oppbygning.
-    const brevtekst = tekst(svarbrev).filter((a) => a.punkt !== 'oversikt');
     const oversikt = {
-      gjelder: brevtekst[0].gjelder,
+      gjelder: tekst(svarbrev)[0]!.gjelder,
       punkt: 'oversikt',
       overskrift: 'Oversikt',
       laast: 'Oversikt\n\nPost\tBeløp\nP1\t10 kr\nSum\t10 kr',
       poster: ['post-1', 'post-2'],
     };
-    svarbrev.data.brevtekst = [...brevtekst, oversikt];
-    const lest = utledJournal([...s.journal.slice(0, 2), krav, svarbrev], KJERNE);
+    const brevtekst = medTabellen(svarbrev, oversikt);
+    expect(brevtekst, 'forutsetning').toContain(oversikt);
+    svarbrev.data.brevtekst = brevtekst;
+    const lest = utledJournal(
+      [...s.journal.slice(0, 2), krav, ...s.journal.slice(3, -1), svarbrev],
+      KJERNE
+    );
     expect(lest.forstaatt).toBe(true);
     expect(lest.journal.at(-1)).toMatchObject({
       art: 'dokument',
-      dokument: { brevtekst: [...brevtekst, oversikt] },
+      dokument: { brevtekst },
     });
     // LV-U97 punkt 6: tabellen i kravet står uten oppbygning i format 1, og tar ingen begrunnelse.
-    expect(tekst(krav).find((a) => a.punkt === 'oversikt')).not.toHaveProperty('oppbygning');
+    expect(lest.journal[2]!.art).toBe('dokument');
     const punktene = punkteneMedBegrunnelse(tekst(krav));
     expect(punktene.map((p) => p.punkt)).toEqual(['beloepene', 'tilbud']);
     expect(punktene[0]).not.toHaveProperty('kravpost');
@@ -413,12 +455,16 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   });
 
-  it('leser format 1, 2, 3 og 4, mens en eldre leser stopper ved et nyere format (B-10)', () => {
+  it('leser format 1 til 5, mens en eldre leser stopper ved et nyere format (B-10)', () => {
     const s = sak();
-    const nyest = s.send('TE', PAABEROPELSE);
-    expect(nyest.format).toBe(4);
+    s.send('TE', PAABEROPELSE);
+    const nyest = s.send('TE', TREKKET);
+    expect(nyest.format).toBe(5);
     expect(les(nyest)).toMatchObject({ art: 'dokument' });
-    expect(les(nyest, 3)).toMatchObject({ art: 'ukjent', grunn: 'format 4' });
+    expect(les(nyest, 4)).toMatchObject({ art: 'ukjent', grunn: 'format 5' });
+    const fire = { ...nyest, format: 4 };
+    expect(les(fire)).toMatchObject({ art: 'dokument' });
+    expect(les(fire, 3)).toMatchObject({ art: 'ukjent', grunn: 'format 4' });
     const tre = somFormat3(nyest);
     expect(les(tre)).toMatchObject({ art: 'dokument' });
     expect(les(tre, 2)).toMatchObject({ art: 'ukjent', grunn: 'format 3' });

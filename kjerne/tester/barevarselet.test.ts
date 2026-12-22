@@ -12,10 +12,12 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { betegnelse } from '../utledning/visning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
-import { FOELGEN, laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
+import { laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
 
 const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
 const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
+/** Brevet slik blanketten nevner det (BL-20). */
+const kort = (brev: string) => brev.replace(/K201-KOE-017-0/, '');
 const IKKE_TATT_STILLING = 'Byggherren har ikke tatt stilling til kravet.';
 
 /** Fristkravet uten varsel før: kravet er varselet etter § 33.4 (VS-U96 punkt 7). */
@@ -93,10 +95,9 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
     expect(s.journal.at(-1)!.data.brevtittel).toBe(
       'Svar på varsel om fristforlengelse i sak KOE-17'
     );
-    expect(brevet(s).slice(0, 2)).toEqual([
-      `Byggherren svarer bare på varselet i totalentreprenørens krav om fristforlengelse i ${brev2}. ${IKKE_TATT_STILLING}`,
-      `1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${brev2} kom for sent.`,
-    ]);
+    expect(brevet(s)[1]).toBe(
+      `2 Varsel om fristforlengelse\n\nByggherren svarer bare på varselet i totalentreprenørens krav om fristforlengelse i ${kort(brev2)}. ${IKKE_TATT_STILLING}\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i ${kort(brev2)} kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.`
+    );
   });
 
   it('VS-U110: svaret bare på varselet med bare «i tide» uten påberopelse før avvises, og byggherren trenger ikke svare', () => {
@@ -131,8 +132,8 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
       svar: bareVarselet('frist', krav, { varslet_i_tide: true }),
     });
     expect(s.u().spor.frist.svarPaaVarsler.map((x) => x.erstatter)).toEqual([null, forrige.id]);
-    expect(brevet(s)[1]).toContain(
-      `Byggherren gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at varselet om fristforlengelse`
+    expect(brevet(s).join('\n\n')).toContain(
+      `Byggherren gir opp innsigelsen i ${kort(brev3)} og gjør ikke gjeldende at varselet i ${kort(brev2)} kom for sent.`
     );
   });
 
@@ -157,7 +158,7 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
       [krav, null],
       [v2, forrige.id],
     ]);
-    expect(brevet(s)[0]).toContain('Dette er byggherrens nye svar.');
+    expect(brevet(s).join('\n\n')).toContain('Dette er byggherrens nye svar.');
   });
 
   it('en revisjon av svaret bare på varselet uten feltet er en revisjon av svaret på kravet, som ikke finnes', () => {
@@ -178,7 +179,7 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
     const { s, krav } = medFristkravet();
     s.send('BH', brev('frist', krav, { varslet_i_tide: false }));
     s.send('BH', svarPaaFristkravet(s, false));
-    expect(brevet(s).join('\n\n')).toContain(`kom for sent, jf. innsigelsen i ${brev3}`);
+    expect(brevet(s).join('\n\n')).toContain(`kom for sent, jf. innsigelsen i ${kort(brev3)}`);
   });
 
   it('etter svaret på kravet tilbys ikke svaret bare på varselet, og det avvises (punkt 33)', () => {
@@ -270,18 +271,26 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     expect(s.journal.at(-1)!.data.brevtittel).toBe(
       'Svar på varslene i krav om vederlagsjustering i sak KOE-17'
     );
-    const [innledning, p1, p2] = brevet(s);
+    const [, svaretPaaVarslene] = brevet(s);
+    const [overskrift, innledning, p1, regning, p2, varselet, vilkaaret, justeringen] =
+      svaretPaaVarslene.split('\n\n');
+    expect(overskrift).toBe('2 Varsel for kravpostene');
     expect(innledning).toBe(
-      `Byggherren svarer bare på varselet i totalentreprenørens krav om justering av vederlaget i ${brev2}. ${IKKE_TATT_STILLING}`
+      `Byggherren svarer bare på varselet i totalentreprenørens krav om justering av vederlaget i brev 2 av 3. oktober 2026. ${IKKE_TATT_STILLING}`
     );
-    // Punkt 31: i svaret på varselet sier byggherren at varselet etter § 34.4 kom for sent. LV-U98
-    // punkt 1 og LV-U99: følgen står i samme setning.
-    expect(p1).toContain(
-      `Byggherren gjør gjeldende at varselet om regningsarbeid etter NS 8407 punkt\u00a034.4 for P1 kom for sent, og ${FOELGEN['34.4']()}.`
+    expect(p1).toMatch(/^P1\t/);
+    // LV-U109: standpunktet etter punkt 34.4 står uten følge.
+    expect(regning).toBe(
+      'Varsel før oppstart punkt\u00a034.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
     );
-    // Punkt 30, VS-U4: justeringen står subsidiært til innsigelsen etter § 34.3.3.
-    expect(p2).toContain('Subsidiært, hvis innsigelsen mot varselet etter punkt 34.3.3 for P2');
-    expect(p2).toContain('Byggherren godtar at enhetsprisene for P2 justeres');
+    expect(p2).toMatch(/^P2\t/);
+    expect(varselet).toContain('Byggherren gjør gjeldende at varselet kom for sent og at');
+    // Punkt 30, VS-U4, LV-U107: justeringen gjelder bare dersom innsigelsen etter § 34.3.3 ikke
+    // fører frem.
+    expect(vilkaaret).toBe(
+      'Svaret nedenfor for P2 gjelder bare dersom varselet etter punkt\u00a034.3.3 kom i tide.'
+    );
+    expect(justeringen).toContain('Byggherren godtar at enhetsprisene justeres.');
   });
 
   it('VS-U110: med en innsigelse for én kravpost kan svaret sendes, og «i tide» for den andre står ikke i brevet (VS-U108)', () => {
@@ -297,9 +306,10 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     );
     const tekst = brevet(s).join('\n');
     expect(tekst).toMatch(
-      /varselet om regningsarbeid etter NS 8407 punkt.34\.4 for P1 kom for sent, og at/
+      /P1\t[^\n]*\n\nVarsel før oppstart punkt.34\.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt\./
     );
-    expect(tekst).toContain('Byggherren godtar at enhetsprisene for P2 justeres');
+    expect(tekst).toMatch(/P2\t[^\n]*\n\nJustering av enhetsprisene [^\n]*Byggherren godtar at/);
+    expect(tekst).not.toContain('Varsel om justerte enhetspriser');
     expect(tekst).not.toContain('gjør ikke gjeldende');
   });
 
@@ -312,7 +322,8 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
       })
     );
     const tekst = brevet(s).join('\n');
-    expect(tekst).toContain('Byggherren godtar at enhetsprisene for P2 justeres');
+    expect(tekst).toMatch(/P2\t[^\n]*\n\nJustering av enhetsprisene [^\n]*Byggherren godtar at/);
+    expect(tekst).not.toContain('Varsel om justerte enhetspriser');
     expect(tekst).not.toContain('gjør ikke gjeldende');
   });
 

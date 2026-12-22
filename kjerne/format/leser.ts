@@ -19,8 +19,10 @@ import {
   FORMAT_MED_BREVHODE,
   FORMAT_MED_BREVOPPBYGNING,
   FORMAT_MED_PARTSOPPLYSNINGER,
+  FORMAT_MED_BLANKETT,
   FORMAT_MED_RAMMETEKST,
   RAMMETEKST,
+  BLANKETTRAMME,
   KRAV,
   OPPLYSNING,
   SAK_OPPRETTET,
@@ -47,6 +49,7 @@ import {
   ulikSakIMerkingenOgTittelen,
   VARSELPUNKTET,
 } from './brevet.ts';
+import { avvikIBlankettdelen, avvikMellomDelene, SAMMENDRAGET } from './blanketten.ts';
 import {
   erKalenderdato,
   erObjekt,
@@ -61,6 +64,7 @@ import type {
   Beslutningsgrunnlag,
   Brevhode,
   Rammetekst,
+  Blankettramme,
   Dokument,
   Domenehendelse,
   Hjemmel,
@@ -459,7 +463,10 @@ export function brevtekstI(rad: Journalrad): Avsnitt[] | null {
   const t = rad.data.brevtekst;
   if (t === undefined || feilI(t, BREVTEKST).length) return null;
   const avsnitt = t as Avsnitt[];
-  return avsnitt.every((a) => avvikIOppbygningen(a, rad.format) === null) ? avsnitt : null;
+  return avsnitt.every((a) => avvikIOppbygningen(a, rad.format) === null) &&
+    avvikMellomDelene(avsnitt) === null
+    ? avsnitt
+    : null;
 }
 
 /**
@@ -490,6 +497,14 @@ export function rammetekstI(rad: Journalrad): Rammetekst | null {
   return r as Rammetekst;
 }
 
+/** Ordene rundt brevteksten i et brev i blankettform (#3160), når raden har dem og de har formen. */
+export function blankettrammeI(rad: Journalrad): Blankettramme | null {
+  const r = rad.data.blankettramme;
+  if ((rad.format ?? 0) < FORMAT_MED_BLANKETT || r === undefined || feilI(r, BLANKETTRAMME).length)
+    return null;
+  return r as Blankettramme;
+}
+
 /**
  * Radene under overskriften er én per post, og raden «Sum» sist når tabellen har den (LV-U97, V7 i
  * brevform C). Hvilken rad som er summen, avgjør teksten, som leseren ikke tolker.
@@ -509,6 +524,12 @@ function avvikIOppbygningen(a: Avsnitt, format: Journalrad['format']): string | 
     if (rader.some((rad) => rad.length !== kolonner.length))
       return 'radene i tabellen har ulikt antall kolonner';
   }
+  if (a.oppbygning.art === 'blankett') {
+    if ((format ?? 0) < FORMAT_MED_BLANKETT)
+      return 'blanketten i brevteksten krever format 5 (B-10)';
+    const avvik = avvikIBlankettdelen(a);
+    if (avvik) return avvik;
+  }
   if (laastMedOppbygning(a) !== a.laast)
     return 'oppbygningen i brevteksten gjengir ikke den låste teksten (MM-U57, LV-U2)';
   return null;
@@ -524,6 +545,7 @@ type Dokumentdata = {
   brevtittel?: string;
   brevhode?: Brevhode;
   rammetekst?: Rammetekst;
+  blankettramme?: Blankettramme;
   tittelopplysninger?: Tittelopplysninger;
   traadtittel?: string;
   brevnummer?: number;
@@ -609,6 +631,7 @@ function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
     brevtittel: data.brevtittel ?? null,
     brevhode: data.brevhode ?? null,
     rammetekst: data.rammetekst ?? null,
+    ...(data.blankettramme ? { blankettramme: data.blankettramme } : {}),
     ...(data.traadtittel === undefined ? {} : { traadtittel: data.traadtittel }),
     brevnummer: data.brevnummer ?? null,
     merking: data.merking ?? null,
@@ -869,6 +892,19 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
         'ordene rundt brevteksten står bare i et sendt brev med tekst fra løsningen (LV-U100)'
       );
   }
+  if (data.blankettramme !== undefined) {
+    if ((h.format ?? 0) < FORMAT_MED_BLANKETT)
+      throw new Uforstaatt('ordene rundt blanketten krever format 5 (B-10)');
+    if (
+      data.rammetekst !== undefined ||
+      data.brevtekst?.some((a) => a.oppbygning?.art !== 'blankett')
+    )
+      throw new Uforstaatt('brevet har både blankettform og den ordinære formen (#3160)');
+    if (!data.brevtekst || registrert)
+      throw new Uforstaatt(
+        'ordene rundt blanketten står bare i et sendt brev med tekst fra løsningen'
+      );
+  }
   if (data.brevnummer !== undefined && erRegistrert(dokument.opplysninger))
     throw new Uforstaatt('korrespondanse lagt til har ikke noe nummer i saken ennå (LV-U45)');
   if (data.sendemaate !== undefined && data.korrespondansetype !== 'brev')
@@ -905,7 +941,8 @@ function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Do
     throw new Uforstaatt('et registrert brev har brevtekst fra appen');
   if (manglerBrevhode(h))
     throw new Uforstaatt('et brev med tekst fra løsningen i format 2 mangler brevhodet (LV-U88)');
-  if ((h.format ?? 0) >= FORMAT_MED_RAMMETEKST && h.data.rammetekst === undefined)
+  const ramme = h.data.rammetekst ?? h.data.blankettramme;
+  if ((h.format ?? 0) >= FORMAT_MED_RAMMETEKST && ramme === undefined)
     throw new Uforstaatt(
       'et brev med tekst fra løsningen i format 3 mangler ordene rundt brevteksten (LV-U100)'
     );
@@ -928,7 +965,15 @@ function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Do
     dokument.krav.filter((k) => k.spor === 'vederlag').map((k) => k.id)
   );
   let forrige: Avsnitt | undefined;
+  const mellomDelene = avvikMellomDelene(brevtekst);
+  if (mellomDelene) throw new Uforstaatt(mellomDelene);
   for (const a of brevtekst) {
+    if (a.oppbygning?.art === 'blankett') {
+      kontrollerBlankettdelen(a, h, dokument, sett);
+      sett.add(a.gjelder);
+      forrige = a;
+      continue;
+    }
     const fortsetter = forrige?.gjelder === a.gjelder;
     const forbeholdet = a.punkt === FORBEHOLDET && svarene.has(a.gjelder);
     if (
@@ -944,6 +989,34 @@ function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Do
     if (forbeholdet && !fortsetter) forbeholdetSist.add(a.gjelder);
     forrige = a;
   }
+}
+
+/**
+ * Delen i blankettform gjelder et krav, et svar eller et utsagn i brevet, eller brevet selv i
+ * sammendraget (BL-11). Delene følger blankettens rekkefølge, så delene for ett element kan stå
+ * hver for seg.
+ */
+function kontrollerBlankettdelen(
+  a: Avsnitt,
+  h: Journalrad,
+  dokument: Dokument,
+  sett: Set<string>
+): void {
+  const avvik = avvikIOppbygningen(a, h.format);
+  if (avvik) throw new Uforstaatt(avvik);
+  const elementet =
+    a.punkt === SAMMENDRAGET
+      ? a.gjelder === h.event_id
+      : [...dokument.krav, ...dokument.svar, ...dokument.utsagn].some((e) => e.id === a.gjelder);
+  if (!elementet) throw new Uforstaatt('en del av blanketten gjelder ikke et element i brevet');
+  kontrollerPunktetEnGang(a, sett);
+}
+
+function kontrollerPunktetEnGang(a: Avsnitt, sett: Set<string>): void {
+  if (a.punkt === undefined) return;
+  if (sett.has(`${a.gjelder}\u0000${a.punkt}`))
+    throw new Uforstaatt('to avsnitt i brevteksten gjelder samme punkt i et element');
+  sett.add(`${a.gjelder}\u0000${a.punkt}`);
 }
 
 function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): void {
@@ -981,11 +1054,7 @@ function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): v
     throw new Uforstaatt(
       'et avsnitt i brevteksten har et punkt, men gjelder ikke et krav, et svar, et varsel, henvisningen eller forespørselen'
     );
-  if (a.punkt !== undefined) {
-    if (sett.has(`${a.gjelder}\u0000${a.punkt}`))
-      throw new Uforstaatt('to avsnitt i brevteksten gjelder samme punkt i et element');
-    sett.add(`${a.gjelder}\u0000${a.punkt}`);
-  }
+  kontrollerPunktetEnGang(a, sett);
   if (
     a.overskrift !== undefined &&
     (a.punkt === undefined ||

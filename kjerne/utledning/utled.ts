@@ -18,6 +18,7 @@
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
+import { avvikIKildene } from '../format/blanketten.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { erRegistrert, foerDagen, kalenderdag, oppgittDagSendt } from '../format/leser.ts';
 import {
@@ -380,6 +381,13 @@ function utledSporene(
   const dokumenter = new Map(
     journal.flatMap((h) => (h.art === 'dokument' ? [[h.id, h.dokument] as const] : []))
   );
+  // #3168: henvisningene i blanketten viser til et tidligere brev i saken.
+  for (const [id, d] of dokumenter) {
+    const avvik = avvikIKildene(d, (kilde) =>
+      bakover(id, kilde) ? dokumenter.get(kilde) : undefined
+    );
+    if (avvik) ugyldig(id, avvik);
+  }
   // VS-U17, VS-U19: hver forespørsel og det som svarte på den.
   const besvart = svarPaaForesporsler(dokumenter.values());
 

@@ -29,10 +29,26 @@ export function tommeVerdier(v: unknown, sti = '$'): string[] {
   return [];
 }
 
+/** EO-U49 punkt 5 og 23: en endringsordre uten KOE-sak, og en post som ikke svarer på et krav. */
+const LISTEN_KAN_VAERE_TOM: Record<string, string> = { endringsordre: 'omfatter', post: 'gjelder' };
+
+function tomListeErSvaret(data: Data, sti: string): boolean {
+  const [, nr, felt] = /^\$\.utsagn\[(\d+)\]\.(\w+)$/.exec(sti) ?? [];
+  if (nr === undefined) return false;
+  const utsagnet = (data.utsagn as Data[])[Number(nr)]!;
+  return LISTEN_KAN_VAERE_TOM[utsagnet.art as string] === felt && Array.isArray(utsagnet[felt]);
+}
+
+/** En celle uten ledd har ikke noe tall (`Blankettcelle`), og raden trenger den for kolonnene. */
+const CELLE_UTEN_LEDD =
+  /^\$\.brevtekst\[\d+\]\.oppbygning\.ruter\[\d+\]\.((rad|rader\[\d+\])\.celler|sum)\[\d+\]\.tekst$/;
+
 /** Avvikene fra skriveformatet i raden, tomme når raden har formen. */
 export function avvikFraFormatet(rad: Journalrad): string[] {
   const { brevhode, rammetekst, ...data } = rad.data;
-  const avvik = tommeVerdier(data).map((sti) => `${rad.event_type} ${sti}: tom eller null`);
+  const avvik = tommeVerdier(data)
+    .filter((sti) => !tomListeErSvaret(data, sti) && !CELLE_UTEN_LEDD.test(sti))
+    .map((sti) => `${rad.event_type} ${sti}: tom eller null`);
   if ((rad.format ?? 0) >= FORMAT_MED_BREVHODE && data.brevtekst !== undefined)
     avvik.push(...feilI(brevhode, BREVHODE, '$.brevhode'));
   else if (brevhode !== undefined)

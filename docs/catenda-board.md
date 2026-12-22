@@ -14,6 +14,8 @@ i Catenda. Varslene settes av hver bruker.
 - Integrasjonens bruker er medlem av Catenda-prosjektet. Skal skriptet sette opp et board som
   finnes, må integrasjonen ha «Full tilgang» til det. Et board skriptet oppretter, eies av
   integrasjonen.
+- Mappen i biblioteket som dokumentene i sakene skal ligge i, finnes. Skriptet avviser en
+  registrering uten den (LV-U106).
 - `KOE_DRIFT_TILKOBLING` og Catenda-variablene er satt, som for resten av registreringen
   (modulbeskrivelsen i `server/registrering.ts`).
 
@@ -24,7 +26,7 @@ Et nytt board:
 ```sh
 KOE_DRIFT_TILKOBLING=… node server/registrering.ts registrer \
   --prosjekt <prosjekt> --navn "<navn>" --organisasjon <org> \
-  --catenda-prosjekt <uuid> --bibliotek <uuid> \
+  --catenda-prosjekt <uuid> --bibliotek <uuid> --mappe <uuid> \
   --opprett-board "Endringsmeldinger" \
   --bh <team> --te <team> --en-totalentreprenoer
 ```

@@ -14,6 +14,9 @@ import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { erRegistrert } from '../format/leser.ts';
+import type { Sporsbrevtekst } from '../frosset/brevdeler.ts';
+import { BREVTEKSTEN_I_FRISTEN } from '../spor/frist/tekst.ts';
+import { BREVTEKSTEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import {
   type Kontekst,
   Skrivefeil,
@@ -266,6 +269,26 @@ export const dagenEtterSisteRad = (s: { journal: Journalrad[] }) => {
   return d.toISOString().slice(0, 10);
 };
 
+/** Sporene et samlet brev får blankettform fra. */
+const MED_BLANKETT: Pick<Sporsbrevtekst, 'blankett'>[] = [
+  BREVTEKSTEN_I_VEDERLAGET,
+  BREVTEKSTEN_I_FRISTEN,
+];
+
+/**
+ * Kjører `lag` med vederlaget og fristen i den ordinære formen. Formen står i lagrede brev, men
+ * kjernen skriver den ikke lenger. Hjelperen fjernes med den ordinære teksten (#3164).
+ */
+export function iOrdinaerForm<T>(lag: () => T): T {
+  const foer = MED_BLANKETT.map((spor) => spor.blankett);
+  for (const spor of MED_BLANKETT) delete spor.blankett;
+  try {
+    return lag();
+  } finally {
+    MED_BLANKETT.forEach((spor, i) => (spor.blankett = foer[i]));
+  }
+}
+
 export const tekst = (rad: Journalrad): Avsnitt[] => {
   expect(rad.data.brevtekst, 'brevet fra appen har brevtekst (LV-U2)').toBeDefined();
   return rad.data.brevtekst as Avsnitt[];
@@ -297,6 +320,10 @@ export const tilbud = (beloep?: number, rest: Data = {}): Data => ({
 export const MOTTATT = { paalegg_mottatt: '2026-09-25' };
 export const KLAR_OVER = { klar_over_forholdet: '2026-09-25' };
 export const MOTTATT_TEKST = 'Pålegget ble mottatt 25. september 2026.';
+/** Datoen i et felt i blanketten: ledeteksten og datoen, uten punktum. */
+export const MOTTATT_I_BLANKETTEN = 'Pålegget ble mottatt 25. september 2026';
+export const KLAR_OVER_I_BLANKETTEN =
+  'Totalentreprenøren ble klar over forholdet 25. september 2026';
 export const KLAR_OVER_TEKST = 'Totalentreprenøren ble klar over forholdet 25. september 2026.';
 
 export const PAABEROPELSE = {
@@ -311,6 +338,12 @@ export const PAABEROPELSE = {
 };
 
 /** OV-U5: kravet registrerer varselet, så brevet med det ligger ved (arbeidsvalget i #909). */
+/** Et ordinært brev, som en kjerne før format 5 også kan skrive. Følger etter `PAABEROPELSE`. */
+export const TREKKET = { type: 'trekk', spor: 'forhold' };
+
+/** Et ordinært brev med tekst fra parten. `gjelder` settes i testen. */
+export const INNLEGGET = { type: 'innlegg', tittel: 'Framdriften', utdypning: 'Arbeidet pågår.' };
+
 export const VARSELBREVET = '7f1c2d3e-0000-4000-8000-000000003304';
 /** Et vedlegg ved kravet om fristforlengelse (#1823). */
 export const PLAN = '7f1c2d3e-0000-4000-8000-000000003361';
@@ -324,20 +357,17 @@ export const FRISTKRAV = {
 };
 /** V12 i brevform C og #2857: innledningen i vederlagskravet, med «eks. mva.» én gang i brevet. */
 export const VEDERLAGSKRAVET = `Totalentreprenøren krever justering av vederlaget ${I_SAKEN}. Beløpene i brevet er eks. mva.`;
-/** KA-U74, KA-U79: den faste innledningen i fristkravet. */
-export const FRISTKRAVET =
-  'Totalentreprenøren krever fristforlengelse etter punkt\u00a033.6.1 for fristene under. Antall dager gjelder hver frist for seg.';
-/** LV-U72: punktet med fristene i kravet, nummer `n`. */
-export const fristforlengelse = (n: number, dager = 20) =>
-  `${n}. Fristforlengelse\n\n${FRISTKRAVET}\n\nSluttfristen: ${dager} dager.`;
-/** VS-U15: uten varsel før kravet er kravet varselet etter § 33.4 (prototypen `fristkrav-te.html`). */
-export const VARSLER_NAA =
-  '1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.';
-/** VS-U55: varselet etter § 33.4 ble gitt i et tidligere brev. */
+/** Kravet når varselet etter § 33.4 står i et tidligere brev (eksempel 4), og når kravet er varselet (VS-U15, eksempel 10). */
+export const KREVER_FRIST =
+  'Totalentreprenøren krever følgende fristforlengelse (punkt\u00a033.6.1).';
+export const VARSLER_OG_KREVER_FRIST =
+  'Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4. Totalentreprenøren krever fristforlengelse etter punkt\u00a033.6.1.';
+/** Delen med fristene i kravet, nummer `n`, med ledeteksten over begrunnelsen (LV-U72, eksempel 4). */
+export const fristforlengelse = (n: number, dager = 20, innledning = KREVER_FRIST) =>
+  `${n} Fristforlengelse\n\n${innledning}\n\nFrist\tKrevd\nSluttfristen\t${dager} dager\n\nTotalentreprenørens begrunnelse`;
+/** VS-U55: delen med varselet etter § 33.4 gitt i et tidligere brev. */
 export const varseletGitt = (brev: string) =>
-  `1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i ${brev}.`;
-/** Kravet som varsler, med fristene og begrunnelsen i punkt 2 og 3. */
-export const SLUTTFRISTEN_20 = [VARSLER_NAA, fristforlengelse(2), '3. Begrunnelse'];
+  `2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse i ${brev} (punkt\u00a033.4).`;
 
 /** Saken med forhold (brev 2), vederlag (brev 3, 125 000 kr) og frist (brev 4, 20 dager). */
 /** VS-U34, C1 i #2056: raden kravskjemaet skriver foran fristkravet, med varselet etter § 33.4. */
@@ -422,7 +452,7 @@ export const MOT = {
   tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
 } as const;
 /**
- * LV-U98 punkt 2 og LV-U99: følgen byggherren gjør gjeldende av at varselet kom for sent, med ordene
+ * LV-U98 punkt 2: følgen byggherren gjør gjeldende av at varselet kom for sent, med ordene
  * i arbeidsvalget 07.12 i #2737, som er kontrollert mot kontraktsteksten. «Uansett» står når en
  * innsigelse foran gjør standpunktet subsidiært (V14 i brevform C).
  */
@@ -433,8 +463,6 @@ export const FOELGEN = {
     `at totalentreprenøren derfor${uansett ? ' uansett' : ''} har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering`,
   '34.3.3': (uansett = false) =>
     `at totalentreprenøren derfor${uansett ? ' uansett' : ''} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
-  '34.4': (uansett = false) =>
-    `at totalentreprenøren derfor${uansett ? ' uansett' : ''} bare har krav på dekning av de utgiftene byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste, jf. punkt\u00a030.3.1 tredje ledd`,
 } as const;
 /**
  * LV-U98 punkt 3 og 4 og LV-U85 punkt 2: lagene i teksten i svaret på kravet om vederlagsjustering

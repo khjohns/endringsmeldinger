@@ -26,9 +26,11 @@ import { kjoerEnJobb, LEASETID_S, PAUSE_FOER_NY_REGISTRERING_MS } from '../jobbe
 import { lesSaken, lesSakensMaal } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
+import * as brevpdf from '../brevpdf.ts';
 import { brevprofil, lesBrevPdf } from '../brevpdf.ts';
 import {
   brevdokument,
+  gjengiOppdrag,
   KontraktsforkortelseMangler,
   lagOppdrag,
   merkingI,
@@ -53,6 +55,7 @@ import {
   startServer,
 } from './testbase.ts';
 import { sha256 } from '../sjekksum.ts';
+import { svarMedPoster } from './blankettbrev.ts';
 
 const LEASE_UGYLDIG = 54001;
 const UFORANDERLIG = 51001;
@@ -727,6 +730,73 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     }
     const [[, dokument]] = [...catenda.bibliotek];
     expect(dokument.innhold).toEqual(lagretFoer);
+  });
+
+  // Kilde: #3166, arbeidsvalget 08.12 i #2765 og LV-U112. Ingen spor skriver blanketten ennå, så
+  // oppdraget skrives om som eier, med vernene slått av i transaksjonen.
+  it('L8: en blankett lastes ned fra oppdraget før leveringen, og den lagrede filen brukes i nye forsøk og nedlastinger', async () => {
+    const sakId = await sakMedBrev();
+    const [{ oppdrag }] = await leveringen(sakId);
+    const { recordset } = await somKjoerer<{ event_id: string; innhold: string }>(
+      `SELECT event_id, innhold FROM koe.leveringsoppdrag WHERE sak_id = @sak`,
+      { sak: sakId }
+    );
+    const frosset = JSON.parse(recordset[0].innhold) as { brev: object };
+    const { brev } = lagOppdrag(
+      svarMedPoster(),
+      {} as never,
+      'sendt' as never,
+      KJERNE,
+      randomUUID
+    ).innhold;
+    const innhold = { ...frosset, brev };
+    await o.datalag.base.pool
+      .request()
+      .input('oppdrag', sql.UniqueIdentifier, oppdrag)
+      .input('innhold', sql.NVarChar(sql.MAX), JSON.stringify(innhold)).query(`
+        SET XACT_ABORT ON;
+        BEGIN TRANSACTION;
+        ALTER SECURITY POLICY koe_sikkerhet.tilgang WITH (STATE = OFF);
+        DISABLE TRIGGER koe.leveringsoppdrag_uforanderlig ON koe.leveringsoppdrag;
+        UPDATE koe.leveringsoppdrag SET innhold = @innhold WHERE id = @oppdrag;
+        IF @@ROWCOUNT <> 1 THROW 50000, N'Oppdraget ble ikke skrevet om', 1;
+        ENABLE TRIGGER koe.leveringsoppdrag_uforanderlig ON koe.leveringsoppdrag;
+        ALTER SECURITY POLICY koe_sikkerhet.tilgang WITH (STATE = ON);
+        COMMIT;`);
+    const lastNed = async () => {
+      const svar = await fetch(
+        `${server.url}/api/kjerne/saker/${sakId}/brev/${recordset[0].event_id}`,
+        { headers: { Cookie: `__Host-koe_session=${o.te.token}`, 'X-Project-ID': o.prosjekt.id } }
+      );
+      expect(svar.status).toBe(200);
+      return new Uint8Array(await svar.arrayBuffer());
+    };
+    const ordene = (tekst: string) => tekst.replace(/\s+/g, ' ').trim();
+    const teksten = ordene(gjengiOppdrag(innhold)!);
+    expect(teksten).toContain('De enkelte kravpostene');
+    expect(ordene(lesBrevPdf(await lastNed()))).toBe(teksten);
+    expect(await brevdokumentene(sakId), 'nedlastingen lagrer ingen fil').toEqual([]);
+
+    catenda.foer.lastOppDokument = () => {
+      throw new CatendaUtilgjengelig('Catenda svarte med feil');
+    };
+    expect(await kjoer()).toBe(true);
+    const [lagret] = await brevdokumentene(sakId);
+    catenda.foer = {};
+    await provIgjenNaa(sakId);
+    // En fil laget etter en kodeendring ville hatt andre byte.
+    const skriv = vi
+      .spyOn(brevpdf, 'skrivBrevPdf')
+      .mockRejectedValue(new Error('den lagrede filen skal brukes'));
+    try {
+      expect(await kjoer()).toBe(true);
+      expect(await lastNed()).toEqual(lagret.pdf);
+    } finally {
+      skriv.mockRestore();
+    }
+    const [[, dokument]] = [...catenda.bibliotek];
+    expect(new Uint8Array(dokument.innhold)).toEqual(lagret.pdf);
+    expect(ordene(lesBrevPdf(lagret.pdf))).toBe(teksten);
   });
 
   it('L8: basen avviser en PDF med feil sum, og et lagret brevdokument endres ikke', async () => {

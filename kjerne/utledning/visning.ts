@@ -655,9 +655,9 @@ const VISNING: Record<Spor, Sporsvisning> = {
 /** Visningen i sporet (`iSporet`). */
 const visningI = (spor: Spor): Sporsvisning => iSporet(VISNING, spor);
 
-/** OV-U10: et registrert brev kan ha krav appen ikke kjenner. */
+/** OV-U86. */
 export const BREV_UTENFOR_APPEN =
-  'Saken har brev sendt utenfor appen. Appen vurderer ikke innholdet.';
+  'Saken har dokumentasjon som er registrert, men ikke sendt herfra.';
 
 /**
  * OV-U10, OV-U19, OV-U21: saken har et registrert brev appen ikke vurderer innholdet i, etter

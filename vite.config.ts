@@ -59,7 +59,14 @@ export default defineConfig({
     // Legges til SvelteKits liste: TS-kjernen importeres fra kjerne/ (#kjerne), og demoruta
     // leser startjournalene for brukerforløpene (#1330). Er `node_modules` en lenke, som i
     // en worktree og arbeidskopiene til feilinnføringene, står målet også i lista (#2565).
-    fs: { allow: ['kjerne', 'docs/domenetabell/brukerforlop', realpathSync('node_modules')] },
+    fs: {
+      allow: [
+        'kjerne',
+        'docs/domenetabell/brukerforlop',
+        'docs/design/prototyper',
+        realpathSync('node_modules'),
+      ],
+    },
     proxy: {
       // TS-serveren (B-18, F0b-8): `npm run server -- 8090` mot testbasen.
       [TS_PREFIKS]: {

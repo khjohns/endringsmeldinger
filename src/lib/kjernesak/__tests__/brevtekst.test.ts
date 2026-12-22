@@ -1,12 +1,21 @@
 /** Typevakten for et brev med tekst (#2071 punkt 2), og datoen brevkontrollen lager teksten med. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { brevFor, harTekst, type Brev, type BrevMedTekst } from '#lib/kjernesak/brevtekst.ts';
+import {
+  brevFor,
+  brevfeltene,
+  brevFraRad,
+  harTekst,
+  type Brev,
+  type BrevMedTekst,
+} from '#lib/kjernesak/brevtekst.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
+import { eksempel11 } from '#kjerne/tester/blankettbrev.ts';
+import { forhaandsvistBrev } from '#kjerne/kommandoer/skriving.ts';
 import { KOE_17, SAK, VEDERLAG_DELVIS, sakMedKrav, svar } from '#kjerne/tester/brevsak.ts';
 
-const hode = { brevnummer: 1, brevtittel: null, merking: null, deresRef: [] };
+const hode = { brevnummer: 1, brevtittel: null, merking: null, deresRef: [], inndeling: [] };
 
 describe('harTekst', () => {
   it('et brev med avsnitt har tekst', () => {
@@ -23,6 +32,14 @@ describe('harTekst', () => {
     expect(harTekst({ programfeil: 'feil' })).toBe(false);
     expect(harTekst(null)).toBe(false);
   });
+});
+
+it('klienten sender oppbygningen og ordene rundt et brev i blankettform slik kjernen laget dem (#3164)', () => {
+  const { brev } = eksempel11();
+  const lest = brevFraRad(brev);
+  if (!harTekst(lest)) expect.fail('Forutsetning: brevet har tekst');
+  expect(brevfeltene(lest)).toEqual(forhaandsvistBrev(brev));
+  expect(brevfeltene(lest).blankettramme).toEqual(brev.data.blankettramme);
 });
 
 /**

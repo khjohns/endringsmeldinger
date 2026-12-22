@@ -118,7 +118,8 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
   henvisningen, uten flate, ramme eller merke. Skjemaet skiller ikke lagene: ett ord også ved
   flere lag (#3024). Ordet åpner lista «Gjelder hvis» med én linje per innsigelse spørsmålet
   bygger på, med en kantlinje til venstre, og spørsmålet selv står kort (#1391). Hver linje
-  lenker til feltet sitt, og skjermleseren får lista med spørsmålet også når den er lukket.
+  lenker til feltet sitt. Grunnen fra svaret på forholdet har ikke noe felt i skjemaet, så den åpner
+  siden for forholdet, og utkastet beholdes (#1412). Skjermleseren får lista med spørsmålet også når den er lukket.
   Lagene skal komme fra kjernen (#1400).
 - **Demomerket** «Termino · eksperimentell visning» er nøytralt og bruker ikke utkastfargen.
 - **Skriften er Geist** (`--font-sans`). Grunnskalaen er 12, 14, 16, 20 og 24 px, og overskriftstrinnene 18 og 27 px
@@ -819,7 +820,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   en annen rekkefølge enn brevet, og svarskjemaene: der har seksjonene og panelet ikke numrene, og
   numrene står i brevet og brevkontrollen (svar 2 A i
   [#2697](https://github.com/khjohns/endringsmeldinger/issues/2697#issuecomment-7440855525), og
-  oppdragsgiver 06.12 for svarskjemaene, svar A i #2719). Svaret på flere varsler i ett brev
+  oppdragsgiver 06.12 for svarskjemaene, svar A i #2719). I svaret på fristen har de skjemaets
+  egne navn, fordi overskriften i blanketten gjelder hele delen (BL-17, #3163). Svaret på flere varsler i ett brev
   har fortsatt nummeret per varsel (U-8 i BF-37).
   Punktet som venter på svar, har blekkstreken til venstre, og
   spørsmålet har brødtekstens størrelse (oppdragsgiver 05.12, #2696). En åpen post har flaten

@@ -289,7 +289,9 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     );
     const vilkaaret =
       'Hvis innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem';
-    expect(linjer.slice(0, 3)).toEqual([
+    expect(linjer.slice(0, 4)).toEqual([
+      // Forbeholdet om forholdet som ikke er besvart (GR-U45).
+      ['Står i brevet'],
       ['Du gjør gjeldende at varselet etter punkt 34.1.2 kom for sent'],
       [vilkaaret, 'Du godkjenner fast sum totalentreprenøren tilbyr'],
       // LV-U78: oppgjørsformen og beløpet står i samme punkt og lag, under ett vilkår.
@@ -302,8 +304,9 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
 describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 punkt 9, 10 og 12, #2177, #2309)', () => {
   /**
    * Byggherren har gjort gjeldende i brev 3 at varselet for kravposten kom for sent, og
-   * totalentreprenøren har sendt et nytt krav med samme kravpost. Kravet er varselet for posten, så
-   * brev 3 sier «kom for sent», og skjemaet gjengir de samme ordene (VS-U121, MM-U50).
+   * totalentreprenøren har sendt et nytt krav med samme kravpost. Kravet er varselet for posten.
+   * Etter punkt 34.4 sier brev 3 at totalentreprenøren ikke varslet før arbeidet ble igangsatt, og
+   * skjemaet sier at varselet ikke ble gitt eller kom for sent (LV-U109, MM-U50).
    */
   const etterInnsigelsen = (post: Record<string, unknown>, svaret: Record<string, unknown>) => {
     const krav = (id?: string) => ({
@@ -350,7 +353,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
     expect(varselet()).toContain(
-      'Du har gjort gjeldende i brev 3 at varselet kom for sent. Svaret gjentar innsigelsen.'
+      'Du har gjort gjeldende i brev 3 at varselet ikke ble gitt eller kom for sent. Svaret gjentar innsigelsen.'
     );
     expect(screen.queryByText('Ingen innsigelse.')).toBeNull();
     await radio(/^Regningsarbeid, krevd/);
@@ -365,9 +368,10 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
     await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
     expect(varselet()).toContain('Du gir opp innsigelsen.');
     await radio(/^Regningsarbeid, krevd/);
-    // Panelet bruker samme ord som brevet (oppdragsgiver 24.11 i #2314).
+    // Innsigelsen i brev 3 er at totalentreprenøren ikke varslet før arbeidet ble igangsatt, og
+    // panelet bruker ordene som dekker begge deler (oppdragsgiver 24.11 i #2314, LV-U109).
     expect(punktene()).toContain(
-      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt\u00a034.4 kom for sent'
+      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent'
     );
     await seBrevet();
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });
@@ -605,6 +609,14 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await skriv('Beløpet du godkjenner etter begrensningen', '10 000');
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler' }));
     await skriv('Beløpet du godkjenner(?! etter)', '30 000');
+    // BL-20: innsigelsen har sin egen begrunnelse, og feltet står ved spørsmålet og ikke sist også.
+    const begrunnelsene = [
+      ...document.querySelectorAll('textarea[id*="-begrunnelse-produktivitet"]'),
+    ];
+    expect(begrunnelsene.map((f) => f.id.split('-begrunnelse-')[1])).toEqual([
+      'produktivitet:34.1.3',
+      'produktivitet',
+    ]);
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).toMatchObject({

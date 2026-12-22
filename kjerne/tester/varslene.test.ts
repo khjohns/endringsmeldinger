@@ -39,11 +39,9 @@ import {
   type Data,
   FRISTKRAV,
   FRIST_FULLT,
-  I_SAKEN,
   KLAR_OVER,
   KOE_17,
-  MOTTATT_TEKST,
-  NAVNET,
+  MOTTATT_I_BLANKETTEN,
   PAABEROPELSE,
   PLAN,
   SAK,
@@ -360,7 +358,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
         'En oppdatert påberopelse kan ikke endre datoen pålegget ble mottatt. Totalentreprenørens siste opplysning er 25. september 2026. Datoen korrigeres i et eget brev.',
     });
     expect(laast(s.send('TE', PAABEROPELSE))[0], 'kontrollsak: samme dato').toContain(
-      MOTTATT_TEKST
+      MOTTATT_I_BLANKETTEN
     );
     s.send('TE', korrigering(s, 'paalegg_mottatt', '2026-09-20'));
     expect(s.avvist('TE', PAABEROPELSE), 'den tidligere datoen').toBe('DATOEN_KAN_IKKE_ENDRES');
@@ -369,7 +367,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
     });
     expect(laast(ny)).toEqual([
-      `Påberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1) for ${NAVNET}. Pålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev K201-KOE-017-01 av 2. oktober 2026.`,
+      '1 Forholdet\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
     ]);
     expect(s.u().datoopplysninger, 'gjengivelsen er ikke en ny opplysning').toHaveLength(2);
   });
@@ -392,7 +390,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-22' },
     });
     expect(laast(ny)[0]).toContain(
-      'Pålegget ble mottatt 22. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev K201-KOE-017-01 av 2. oktober 2026 og 20. september 2026 i brev K201-KOE-017-02 av 3. oktober 2026.'
+      'Pålegget ble mottatt 22. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026 og 20. september 2026 i brev 2 av 3. oktober 2026.'
     );
   });
 
@@ -421,7 +419,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
     });
     expect(laast(ny)[0]).toContain(
-      'Pålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev K201-KOE-017-01 av 2. oktober 2026 og 18. september 2026 i brev K201-KOE-017-02 av 3. oktober 2026.'
+      'Pålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026 og 18. september 2026 i brev 2 av 3. oktober 2026.'
     );
   });
 
@@ -1008,14 +1006,14 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
     return { s, varsel, id: (varsel.data.utsagn as Data[])[0].id as string };
   };
 
-  it('brevet er varselet, uten dager og uten en oppgitt dato, med teksten i VS-U15', () => {
+  it('brevet er varselet, uten dager og uten en oppgitt dato (VS-U15, eksempel 8 B)', () => {
     const { varsel, id } = medVarsel();
-    expect(tekst(varsel)).toEqual([
-      {
-        gjelder: id,
-        laast: `Totalentreprenøren varsler etter NS 8407 punkt\u00a033.4 at totalentreprenøren vil kreve fristforlengelse som følge av forholdet ${I_SAKEN}.`,
-      },
-    ]);
+    expect(tekst(varsel).at(-1)).toMatchObject({
+      gjelder: id,
+      laast:
+        '2 Varsel om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.',
+    });
+    expect(laast(varsel).join(' ')).not.toMatch(/dager/);
     // VS-U8: datoen er serverens, så brevet har ingen opplysning om når det ble sendt.
     expect(varsel.data.opplysninger).toBeUndefined();
     expect(utenAvsnitt(varsel)).toEqual([]);
@@ -1089,10 +1087,9 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
   it('svaret på et senere fristkrav vurderer rettidigheten av varselet (MM-U1)', () => {
     const { s, id } = medVarsel();
     const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    expect(laast(krav)).toEqual([
-      varseletGitt('brev K201-KOE-017-02 av 3. oktober 2026'),
-      fristforlengelse(2),
-      '3. Begrunnelse',
+    expect(laast(krav).slice(1)).toEqual([
+      varseletGitt('brev 2 av 3. oktober 2026'),
+      fristforlengelse(3),
     ]);
     const rad = s.send('BH', {
       type: 'brev',
@@ -1110,7 +1107,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
     );
     expect(standpunkt?.gjelder).toBe(id);
     expect(laast(rad).join('\n\n')).toContain(
-      'Byggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      'Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent.'
     );
   });
 
@@ -1170,10 +1167,16 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
 
   it('brevet er varselet, uten beløp og uten en oppgitt dato, med teksten i LV-U19', () => {
     const { varsel, id } = medVarsel();
-    expect(tekst(varsel)).toEqual([
+    expect(tekst(varsel).map(({ gjelder, laast: ordene }) => ({ gjelder, ordene }))).toEqual([
       {
         gjelder: id,
-        laast: `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.1.2 at totalentreprenøren vil kreve justering av vederlaget som følge av forholdet ${I_SAKEN}.`,
+        ordene:
+          '1 Forholdet\n\nI brev 1 av 2. oktober 2026 påberopte totalentreprenøren manglende medvirkning eller leveranser fra byggherren.',
+      },
+      {
+        gjelder: id,
+        ordene:
+          '2 Varsel om vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt\u00a034.1.2.',
       },
     ]);
     // VS-U8: datoen er serverens, så brevet har ingen opplysning om når det ble sendt.
@@ -1246,13 +1249,12 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
       (p) => p.art === 'rettidighet'
     );
     expect(standpunkt?.gjelder).toBe(id);
-    // V8 i brevform C: hjemmelen står sist i parentes.
-    expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent (punkt\u00a034.1.2)'
+    expect(laast(rad)[2]).toContain(
+      'Varselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent og at'
     );
   });
 
-  it('uten eget varsel gjelder påberopelsen det første vederlagskravet, og brevet sier at varselet står i kravet (OV-U5, LV-U21, V2 i brevform C)', () => {
+  it('uten eget varsel gjelder påberopelsen det første vederlagskravet, og brevet viser ikke til et annet brev for varselet (OV-U5, LV-U21)', () => {
     const s = medPaaberopelse('svikt');
     s.send('TE', vederlagskrav);
     const rad = svarMedPaaberopelse(s);
@@ -1260,9 +1262,8 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
       (p) => p.art === 'rettidighet'
     );
     expect(standpunkt?.gjelder).toBe(s.krav('vederlag'));
-    // V2 i brevform C: varselet står i kravet innledningen viser til, så brevet nevnes ikke der.
-    expect(laast(rad)[3]).toContain(
-      'Byggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt\u00a034.1.2)'
+    expect(laast(rad)[2]).toContain(
+      'Varselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at'
     );
   });
 });
@@ -1595,7 +1596,7 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
       'et eget varsel datert etter det første kravet: det første kravet',
       '2026-10-04',
       'kravet',
-      'brev K201-KOE-017-02 av 3. oktober 2026',
+      'brev 2 av 3. oktober 2026',
     ],
     [
       'et eget varsel datert før det første kravet (kontrollsak): varselet',
@@ -1624,7 +1625,7 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
         s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(130000) })
       ).filter((a) => a.punkt === '34.1.2');
       expect(punktene.map((a) => a.laast)).toEqual([
-        `1. Varselet om vederlagsjustering\n\nVarsel om vederlagsjustering etter NS 8407 punkt\u00a034.1.2 ble gitt i ${brevet}.`,
+        `2 Vederlagsjustering\n\nTotalentreprenøren varslet i ${brevet} krav om justering av vederlaget (punkt\u00a034.1.2 annet ledd).`,
       ]);
     }
   );
@@ -1710,8 +1711,8 @@ describe('varselet etter § 32.2 er det første grunnlagskravet (VS-U86 punkt 6 
       v2!.id
     );
     expect(rettidigheten(rad).gjelder).toBe(v1!.id);
-    expect(laast(rad)[1]).toBe(
-      '1. Varselet etter punkt\u00a032.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent.'
+    expect(laast(rad)[0]).toBe(
+      '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.'
     );
     // LV-U49: brevet rettidigheten gjelder, står under Deres ref.
     expect(rad.data.deres_ref).toContain('K201-KOE-017-01');
@@ -1808,8 +1809,8 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
     sendt: '2026-09-28',
     dokumentasjon: [randomUUID()],
   });
-  const varselRegning = 'Kravet er også varsel før regningsarbeidet settes i gang';
-  const varselEnhetspriser = 'Kravet er også varsel om justering av enhetsprisene';
+  const varselRegning = 'Totalentreprenøren varsler at arbeidet i P';
+  const varselEnhetspriser = 'Totalentreprenøren varsler krav om justering av enhetsprisene for P';
   const paaberopt = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -1819,11 +1820,11 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
   // Ordlyden er design etter VS-U48 (#1663); at varselet kan sendes alene, er VS-U48.
   it('TE sender varselet etter punkt 34.4 og etter punkt 34.3.3 fra løsningen uten krav (VS-U48)', () => {
     const s = paaberopt();
-    expect(laast(s.send('TE', sendVarsel('34.4')))).toEqual([
-      `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.4 at totalentreprenøren vil kreve oppgjør som regningsarbeid for arbeidet «${ARBEIDET}» som følge av forholdet ${I_SAKEN}.`,
+    expect(laast(s.send('TE', sendVarsel('34.4'))).slice(1)).toEqual([
+      `2 Varsel før regningsarbeidet settes i gang\n\nTotalentreprenøren varsler at arbeidet «${ARBEIDET}» utføres som regningsarbeid etter NS 8407 punkt\u00a034.4.`,
     ]);
-    expect(laast(s.send('TE', sendVarsel('34.3.3')))).toEqual([
-      `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.3.3 første ledd at totalentreprenøren vil kreve justering av enhetsprisene («${ARBEIDET}») som følge av forholdet ${I_SAKEN}.`,
+    expect(laast(s.send('TE', sendVarsel('34.3.3'))).slice(1)).toEqual([
+      `2 Varsel om justering av enhetsprisene\n\nTotalentreprenøren varsler krav om justering av enhetsprisene («${ARBEIDET}») etter NS 8407 punkt\u00a034.3.3 første ledd.`,
     ]);
     expect(s.u().spor.vederlag.kravpostvarsler.map((v) => v.hjemmel)).toEqual(['34.4', '34.3.3']);
     expect(s.u().spor.vederlag.varsler, 'ikke et varsel etter SK-12').toEqual({});
@@ -1875,7 +1876,7 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
     ).join(' ');
     expect(tekst).not.toContain(varselRegning);
     expect(tekst).toContain(
-      `Varselet før regningsarbeidet settes i gang (punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-02 av 3. oktober 2026.`
+      `Totalentreprenøren varslet i brev 2 av 3. oktober 2026 at arbeidet i P2 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder arbeidet «${ARBEIDET}».`
     );
     // Kontrollsak: varselet etter punkt 34.4 krever ikke valget for justeringen av enhetsprisene.
     expect(tekst).toContain(varselEnhetspriser);
@@ -1889,7 +1890,7 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
       s.send('TE', vederlagskrav([regning, { ...justert, varsel: { art: 'kravet' } }]))
     ).join(' ');
     expect(tekst).toContain(varselEnhetspriser);
-    expect(tekst).not.toContain('ble gitt i totalentreprenørens e-post');
+    expect(tekst).not.toContain('varslet i totalentreprenørens e-post');
     expect(tekst).toContain(varselRegning);
   });
 
@@ -1925,7 +1926,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     sendt,
     dokumentasjon: [randomUUID()],
   });
-  const varselRegning = 'Kravet er også varsel før regningsarbeidet settes i gang';
+  const varselRegning = 'Totalentreprenøren varsler at arbeidet i P';
   const paaberopt = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -1950,7 +1951,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     ).join(' ');
     expect(tekst).not.toContain(varselRegning);
     expect(tekst).toContain(
-      `Varselet før regningsarbeidet settes i gang (punkt\u00a034.4) for arbeidet «${ARBEIDET}» ble gitt i brev K201-KOE-017-03 av 4. oktober 2026.`
+      `Totalentreprenøren varslet i brev 3 av 4. oktober 2026 at arbeidet i P2 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder arbeidet «${ARBEIDET}».`
     );
     const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!;
     expect(post.varsel, 'kravposten viser til varselet, ikke omvendt (VS-U54)').toEqual({
@@ -1990,7 +1991,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     const valgt = varslene(s)[1]!.id;
     const gittI = (t: string[] | null) => {
       expect(t, 'forutsetning: kravet godtas').not.toBeNull();
-      return t!.join(' ').match(/ble gitt i (.*?\d{4})\./)?.[1];
+      return t!.join(' ').match(/Totalentreprenøren varslet i (.*?\d{4}) /)?.[1];
     };
     // Kontrollsak: uten valget tas kravet ikke imot (VS-U87 punkt 23).
     expect(s.avvist('TE', vederlagskrav([justert]))).toBe('VARSELVALGET_MANGLER');
@@ -2063,7 +2064,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     const tekst = laast(
       s.send('TE', vederlagskrav([gitt, { ...regning, varsel: { art: 'kravet' } }]))
     ).join(' ');
-    expect(tekst.match(/ble gitt i totalentreprenørens e-post/g)).toHaveLength(1);
+    expect(tekst.match(/varslet i totalentreprenørens e-post/g)).toHaveLength(1);
     expect(tekst).toContain(varselRegning);
   });
 
@@ -2084,7 +2085,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       ...vederlagskrav([{ ...regning, varsel: { art: 'gitt', varsel } }]),
       dokumentasjon: [PLAN],
     });
-    expect(laast(rad).join(' '), 'kontrollsak').toContain('ble gitt i totalentreprenørens e-post');
+    expect(laast(rad).join(' '), 'kontrollsak').toContain('varslet i totalentreprenørens e-post');
   });
 
   it('samme fil lastet opp på nytt som vedlegget ved et varsel for en kravpost, avvises ved et vederlagskrav sendt fra løsningen, og en annen fil godtas (VS-U73, #2100)', () => {
@@ -2186,7 +2187,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
         vederlagskrav([{ ...regning, betegnelse: 'P1', varsel: { art: 'gitt', varsel: andre } }])
       )
     ).join(' ');
-    expect(tekst).toContain('ble gitt i totalentreprenørens e-post av 28. september 2026');
+    expect(tekst).toContain('varslet i totalentreprenørens e-post av 28. september 2026');
     expect(handlinger(s.u(), 'BH'), 'punkt 33').not.toContain(`svare:${foerste}`);
   });
 
@@ -2249,7 +2250,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(laast(krav)).toEqual(
         expect.arrayContaining([
           expect.stringContaining(
-            'Totalentreprenøren opplyser at varselet før regningsarbeidet settes i gang (punkt\u00a034.4) ble gitt i totalentreprenørens brev av 25. september 2026. Brevet er vedlagt.'
+            'Totalentreprenøren varslet i totalentreprenørens brev av 25. september 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Brevet er vedlagt.'
           ),
           `Brevet har vedlegg: «${vedlegg}.pdf».`,
         ])
@@ -2319,7 +2320,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
         )
       ).join(' ');
       expect(tekst).not.toContain(varselRegning);
-      expect(tekst).toContain('ble gitt i totalentreprenørens e-post');
+      expect(tekst).toContain('varslet i totalentreprenørens e-post');
     });
 
     it('samme dokument for tre kravposter er ett registrert brev med ett varsel per kravpost, og hver post viser til sitt (VS-U87 punkt 23 og 27, G-3 i BF-37, VS-U53)', () => {

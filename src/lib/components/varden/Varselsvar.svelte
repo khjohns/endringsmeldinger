@@ -366,8 +366,9 @@
   {onbrevkontroll}
   {onforkast}
   stoettekort={svareneFoer}
+  skjemanavn
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift)}
+  {#snippet spoersmaal(feil, begrunnelse)}
     {#snippet vilkaaret(i: Innsigelsen)}
       {#if i.art === 'grunn'}
         <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
@@ -431,7 +432,7 @@
     <!-- Punktene i brevet, med samme nummer, og blekkstreken ved punktet som venter på svar
        (`system.md`, «Utkastet er brevet mens det skrives»). -->
     {#if varselet.hovedvarseletFoer !== undefined}
-      {@const h = medHenvisningen(overskrift('34.1.2') ?? VARSELSVARET.punktet('34.1.2'))}
+      {@const h = medHenvisningen(VARSELSVARET.punktet('34.1.2'))}
       <Spoersmaal id={`${uid}-sp-hovedvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
         <Varselstandpunkt
           varselId={`${uid}-hovedvarsel`}
@@ -456,7 +457,7 @@
         {@render begrunnelse('34.1.2')}
       </Spoersmaal>
     {/if}
-    {@const h = medHenvisningen(overskrift(hjemmel) ?? varselpunktet)}
+    {@const h = medHenvisningen(varselpunktet)}
     <Spoersmaal
       id={`${uid}-sp-varselet`}
       aktiv={hjemmel !== '34.3.3' && varselUbesvart}
@@ -469,7 +470,7 @@
       {@render standpunktet('varselet')}
     </Spoersmaal>
     {#if hjemmel === '34.3.3'}
-      {@const h = medHenvisningen(overskrift('justering') ?? VARSELSVARET.justeringen)}
+      {@const h = medHenvisningen(VARSELSVARET.justeringen)}
       <Spoersmaal
         id={`${uid}-sp-justeringen`}
         aktiv={justeringUbesvart}

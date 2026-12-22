@@ -236,6 +236,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           rule: 'ANNEN_BREVTEKST',
           message: expect.stringContaining('Opplysningene om avsenderen'),
         });
+        // #3164: ordene er de samme, men avsnittene gjelder ikke det de gjaldt i forhåndsvisningen.
+        const flyttet = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
+        const { kommando } = flyttet as unknown as { kommando: { inndeling: object[] } };
+        kommando.inndeling = kommando.inndeling.map((a) => ({ ...a, gjelder: 'brevet' }));
+        const avvistForInndelingen = await sendSom(sakId, flyttet);
+        expect(avvistForInndelingen.status).toBe(400);
+        expect(avvistForInndelingen.kropp).toMatchObject({
+          rule: 'ANNEN_BREVTEKST',
+          message: expect.stringContaining('Oppbygningen av brevet'),
+        });
         const naa = await hent(saksti);
         expect(naa.kropp.brevhode).toMatchObject({
           avsender: {
@@ -257,7 +267,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const journal = await journalen(sakId);
         expect(journal).toHaveLength(2);
         const rad = journal[1];
-        expect(rad.format).toBe(4);
+        expect(rad.format).toBe(5);
         // LV-U103: journalen har opplysningene slik de var da brevet ble sendt.
         expect(brevhodeI(rad)).toEqual(hode);
         // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
@@ -277,6 +287,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
           sakId
         );
+        expect(oppdrag).toHaveLength(1);
         const [brev] = oppdrag;
         const pdf = await brevdokument(brev.innhold, brev.dokumentnoekkel);
         const tekst = lesBrevPdf(pdf.innhold);
@@ -392,9 +403,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       // Journalen i basen: kjernens rader, med aktøren fra sesjonen.
       const journal = await journalen(sakId);
       expect(journal.map((r) => [r.versjon, r.event_type, r.format])).toEqual([
-        [1, 'sak_opprettet', 4],
-        [2, 'dokument_registrert', 4],
-        [3, 'dokument_registrert', 4],
+        [1, 'sak_opprettet', 5],
+        [2, 'dokument_registrert', 5],
+        [3, 'dokument_registrert', 5],
       ]);
       const [, g, v] = journal;
       expect(g.event_id).toBe(forhold.kropp.event_id);
@@ -516,9 +527,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(g).toContain(`\n${tittel}\n\n${tekst(innhold[0])[0].laast}`);
       // Et krav uten motpartens brev har Deres ref. uten verdi (LV-U91, U-3 i BF-07).
       expect(v).toMatch(/^Deres ref\.:\nVår ref\./m);
-      // LV-U43: sakstittelen er navnet på forholdet i påberopelsen.
       // S3 i #1497: saken omtales med koden, ikke med saks-ID-en.
-      expect(g).toContain(`sak KOE-${Number(loepenummer)} («Skiva»)`);
+      expect(tittel).toContain(`sak KOE-${Number(loepenummer)}`);
       expect(g).not.toContain(sakId);
       expect(g).toContain(PAABEROPELSE.utdypning);
       expect(v).toContain('125\u00a0000\u00a0kr');

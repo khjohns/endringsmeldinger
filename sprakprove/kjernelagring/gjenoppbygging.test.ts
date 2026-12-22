@@ -72,9 +72,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
   beforeAll(async () => {
     o = await lagOppsett();
     lager = sqlBuffer(o, o.prosjekt);
-    const lag = async (navn: string, steg: Parameters<typeof bygg>[1]) => {
+    const lag = async (navn: string, steg: Parameters<typeof bygg>[1], kjerne = VERSJONER.v2a) => {
       const bane = await basebane(o);
-      await bygg(bane, steg, VERSJONER.v2a);
+      await bygg(bane, steg, kjerne);
       saker[navn] = bane.sakId;
       await lesSak(bane.sakId, await bane.journal(), lager, KJERNE);
     };
@@ -86,7 +86,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
         svar: [{ spor: 'forhold', resultat: 'avslaatt', varslet_i_tide: false }],
       },
     ]);
-    await lag('enighet om beløpet', ['forlop_a']);
+    // Et samlet brev er en blankett, som bare en versjon med format 5 kan skrive (B-10).
+    await lag('enighet om beløpet', ['forlop_a'], KJERNE);
   });
   afterAll(async () => {
     if (o) await rydd(o);
@@ -134,15 +135,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
   it('lister sakene med en rad i et format kjernen ikke leser, før en tilbakerulling (B-10, MM-U2)', async () => {
     expect(await sakerKjernenIkkeLeser(o, o.prosjekt, KJERNE)).toEqual([]);
     const bane = await basebane(o);
-    const k = await bygg(bane, ['krav_eo'], VERSJONER.v2b);
-    expect((await k.send({ handling: 'krav', spor: 'vederlag', belop: 120000 }))?.godtatt).toBe(
-      true
-    );
+    const k = await bygg(bane, ['krav_eo'], VERSJONER.v1);
+    // Trekket er et ordinært brev, som en versjon før format 5 kan skrive.
+    k.kjerne = VERSJONER.v2b;
+    expect((await k.send({ handling: 'trekk', spor: 'forhold' }))?.godtatt).toBe(true);
     // Kontrollsak: skrevet av v2a, som leser format 2 men skriver format 1.
     const kontroll = await basebane(o);
     await bygg(kontroll, ['krav_eo'], VERSJONER.v2a);
-    expect(await sakerKjernenIkkeLeser(o, o.prosjekt, VERSJONER.v1)).toEqual([bane.sakId]);
-    expect(await sakerKjernenIkkeLeser(o, o.prosjekt, VERSJONER.v2a)).toEqual([]);
+    const iFormat5 = saker['enighet om beløpet']!;
+    expect(await sakerKjernenIkkeLeser(o, o.prosjekt, VERSJONER.v1)).toEqual(
+      [bane.sakId, iFormat5].sort()
+    );
+    expect(await sakerKjernenIkkeLeser(o, o.prosjekt, VERSJONER.v2a)).toEqual([iFormat5]);
   });
 
   it('tar ikke med en sak uten rader fra kjernen', async () => {
