@@ -6,44 +6,35 @@
 
 import { sakensKode } from '../kjerne/format/brevet.ts';
 import { kalenderdag } from '../kjerne/format/leser.ts';
+import { norskDato } from '../kjerne/frosset/brevdeler.ts';
+import { dager, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
+import { beloep, NULL_OERE, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Underkategori } from '../kjerne/regler/typer.ts';
 import { FORHOLDENES_NAVN } from '../kjerne/spor/forhold/ordlyd.ts';
-import type { FristenIRapporten, Fristlaget } from '../kjerne/spor/frist/visning.ts';
-import type { VederlagetIRapporten, Vederlagslaget } from '../kjerne/spor/vederlag/visning.ts';
-import type { Oppgjoersform, Part, Sakskode } from '../kjerne/typer.ts';
+import type { Fristlaget } from '../kjerne/spor/frist/visning.ts';
+import type { Vederlagslaget } from '../kjerne/spor/vederlag/visning.ts';
+import type { Oppgjoersform } from '../kjerne/typer.ts';
 import type {
   Endringsordrerad,
   Koerad,
-  Rapporten,
   Utsagnsnavn,
   UtenSvar,
   Vederlagspostrad,
 } from '../kjerne/utledning/rapport.ts';
 import type { Stilling } from '../kjerne/utledning/telling.ts';
+import type { Enighetsvirkning } from '../kjerne/utledning/visning.ts';
 import {
+  forholdssvaret,
   GRUPPENES_NAVN,
+  KAN_IKKE_REGNES,
   RAPPORTENS_FORBEHOLD,
   RAPPORTENS_SUMMER,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
-} from '../src/lib/kontroll/rapporttekst.ts';
+  SVAR_IKKE_REGISTRERT,
+  type Rapportsvaret,
+} from '../src/lib/kontroll/rapport.ts';
 import { arbeidsbok, type Ark, type Celle } from './xlsx.ts';
-
-/** En sak i rapporten med det lagringen vet om den. */
-export interface SakIRapporten {
-  sak_id: string;
-  opprettet: string;
-  kode: Sakskode['kode'] | null;
-  loepenummer: number | null;
-}
-
-/** Rapporten slik ruten svarer med den. */
-export type Rapportsvaret = Rapporten & {
-  /** Tidspunktet rapporten er regnet ut. */
-  regnet_ut: string;
-  regelversjon: string;
-  saker: SakIRapporten[];
-};
 
 /** En kolonne med overskriften, bredden og cellen for en rad. */
 interface Kolonne<R> {
@@ -53,11 +44,8 @@ interface Kolonne<R> {
 }
 
 const KR = '(kr eks. mva.)';
-const PARTEN: Record<Part, string> = { TE: 'Totalentreprenøren', BH: 'Byggherren' };
 const RESULTAT = { godkjent: 'Godkjent', delvis_godkjent: 'Delvis godkjent', avslaatt: 'Avslått' };
 const UKJENT = 'Ukjent';
-const IKKE_REGISTRERT = 'Svar ikke registrert';
-const KAN_IKKE_REGNES = 'Kan ikke regnes';
 
 const FORMEN: Record<Oppgjoersform, string> = {
   tilbud: 'Fast sum',
@@ -96,44 +84,20 @@ function sendt(uten: UtenSvar | null): Celle {
   return liste(
     uten.sendt.map(({ dato, oppgitt_av: part }) => {
       const dagen = dato ? dato.split('-').reverse().join('.') : UKJENT;
-      return part ? `${dagen} (${PARTEN[part].toLowerCase()})` : dagen;
+      return part ? `${dagen} (${PARTEN[part]})` : dagen;
     })
   );
 }
 
-/** Byggherrens svar på påberopelsen med kontraktens ord (GR-U32, LV-U41). */
-function forholdssvaret({ gruppe, underkategori, forhold }: Koerad): string | null {
-  if (forhold.uten_svar) return IKKE_REGISTRERT;
-  if (!forhold.svar) return null;
-  const { resultat, subsidiaert } = forhold.svar;
-  const godkjent = resultat === 'godkjent';
-  const svaret =
-    resultat === 'paalegg_frafalt'
-      ? 'Frafaller pålegget'
-      : gruppe === 'svikt' || gruppe === 'andre_forhold'
-        ? godkjent
-          ? 'Har risikoen for forholdet'
-          : 'Har ikke risikoen for forholdet'
-        : gruppe === 'force_majeure'
-          ? godkjent
-            ? 'Enig i at forholdet er force majeure'
-            : 'Avslår forholdet'
-          : !godkjent
-            ? 'Avslår kravet på endringsordre'
-            : underkategori === 'endringsordre'
-              ? 'Enig i at forholdet er en endringsordre'
-              : 'Enig i påberopelsen';
-  return subsidiaert
-    ? `Gjør gjeldende at varselet kom for sent. Subsidiært: ${svaret[0]!.toLowerCase()}${svaret.slice(1)}`
-    : svaret;
-}
-
-/** Hva byggherren har svart, og beløpet eller dagene som er godkjent. */
-interface Svarcellene {
-  resultat: string | null;
+/** Et beløp eller et antall dager, og hva som er ukjent i det. */
+interface Mengden {
   kroner: number | null;
   dager: number | null;
   ukjent: string | null;
+}
+/** Hva byggherren har svart, og beløpet eller dagene som er godkjent. */
+interface Svarcellene extends Mengden {
+  resultat: string | null;
 }
 const INTET_SVAR: Svarcellene = { resultat: null, kroner: null, dager: null, ukjent: null };
 
@@ -143,10 +107,10 @@ interface Kravraden {
   krav: 'Vederlag' | 'Fristforlengelse';
   frist: string | null;
   spor: Koerad['vederlag'] | Koerad['frist'];
-  krevd: Omit<Svarcellene, 'resultat'>;
+  krevd: Mengden;
   svar: Svarcellene;
   subsidiaert: Svarcellene;
-  enigheter: { kroner: number | null; dager: number | null; ukjent: string | null }[];
+  enigheter: Mengden[];
   om_enigheten: string[];
   bestrider: Utsagnsnavn[];
   uenighet: number | null;
@@ -177,19 +141,21 @@ function fristlaget(lag: Fristlaget | null | undefined): Svarcellene {
   };
 }
 
-/** Hva en registrert enighet er verdt for leseren når den ikke uten videre gjelder kravet nå. */
-const omEnigheten = (
-  enigheter: readonly VederlagetIRapporten['enigheter'][number][] | FristenIRapporten['enigheter']
-): string[] =>
-  enigheter.flatMap(({ virkning }) =>
-    virkning === null
-      ? ['Gjelder et tidligere svar']
-      : virkning === 'betinget'
-        ? ['Betinget til forholdet er avklart']
-        : virkning === 'uten_virkning'
-          ? ['Uten virkning']
-          : []
+/** Hva leseren må vite om en registrert enighet (KA-U88 punkt 12 og 13). */
+const OM_ENIGHETEN: Record<Enighetsvirkning, string | null> = {
+  virksom: null,
+  betinget: 'Betinget til forholdet er avklart',
+  uten_virkning: 'Uten virkning',
+};
+const omEnigheten = (enigheter: readonly { virkning: Enighetsvirkning | null }[]): string[] =>
+  enigheter.flatMap(
+    ({ virkning }) =>
+      (virkning === null ? 'Gjelder et tidligere svar' : OM_ENIGHETEN[virkning]) ?? []
   );
+
+/** De bestridte utsagnene i endringsordrene som gjelder vederlaget. De andre gjelder fristen. */
+const bestridtOmVederlaget = (koe: Koerad) =>
+  new Set(koe.bestrider?.differansene.flatMap((d) => d.bestridt));
 
 /** Utsagnet i en endringsordre med koden til saken: «EO-2 V1», eller «EO-2, avslag». */
 type Navngi = (u: Utsagnsnavn) => string;
@@ -197,7 +163,7 @@ type Navngi = (u: Utsagnsnavn) => string;
 function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
   const v = koe.vederlag;
   const differansene = koe.bestrider?.differansene ?? [];
-  const bestridt = new Set(differansene.flatMap((d) => d.bestridt));
+  const bestridt = bestridtOmVederlaget(koe);
   const utsagn = (koe.bestrider?.utsagn ?? []).filter((x) => bestridt.has(x.id));
   const uregnet = new Set(
     differansene.filter((d) => d.differanse === null).flatMap((d) => d.bestridt)
@@ -229,7 +195,9 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     })),
     om_enigheten: omEnigheten(v.enigheter),
     bestrider: utsagn,
-    uenighet: regnet.length ? regnet.reduce((sum, d) => sum + Math.round(d * 100), 0) / 100 : null,
+    uenighet: regnet.length
+      ? tilTall(regnet.reduce((sum, d) => sum + beloep(d)!, NULL_OERE))
+      : null,
     ukjent_uenighet: uregnet.size
       ? `${KAN_IKKE_REGNES}: ${liste(utsagn.filter((x) => uregnet.has(x.id)).map(navngi))}`
       : null,
@@ -244,11 +212,14 @@ function fristradene(koe: Koerad): Kravraden[] {
     ...(f.svar?.frister ?? []).map((x) => x.betegnelse),
     ...f.enigheter.flatMap((e) => e.frister.map((x) => x.betegnelse)),
   ]);
-  const vederlaget = new Set(koe.bestrider?.differansene.flatMap((d) => d.bestridt));
+  const vederlaget = bestridtOmVederlaget(koe);
   const med = (betegnelse: string | null): Kravraden => {
     const krevd = f.krav?.frister.find((x) => x.betegnelse === betegnelse);
     const svar = f.svar?.frister.find((x) => x.betegnelse === betegnelse);
-    const enige = f.enigheter.filter((e) => e.frister.some((x) => x.betegnelse === betegnelse));
+    const enige = f.enigheter.flatMap(({ virkning, frister }) => {
+      const x = frister.find((y) => y.betegnelse === betegnelse);
+      return x ? [{ virkning, dager: x.dager }] : [];
+    });
     return {
       koe,
       krav: 'Fristforlengelse',
@@ -261,10 +232,11 @@ function fristradene(koe: Koerad): Kravraden[] {
       },
       svar: fristlaget(svar?.prinsipalt),
       subsidiaert: fristlaget(svar?.subsidiaert),
-      enigheter: enige.map((e) => {
-        const { dager } = e.frister.find((x) => x.betegnelse === betegnelse)!;
-        return { kroner: null, dager, ukjent: dager === null ? UKJENT : null };
-      }),
+      enigheter: enige.map(({ dager }) => ({
+        kroner: null,
+        dager,
+        ukjent: dager === null ? UKJENT : null,
+      })),
       om_enigheten: omEnigheten(enige),
       bestrider: (koe.bestrider?.utsagn ?? []).filter((x) => !vederlaget.has(x.id)),
       uenighet: null,
@@ -284,13 +256,14 @@ const ark = <R>(navn: string, kolonner: readonly Kolonne<R>[], rader: readonly R
   fastOverskrift: true,
 });
 
-/** Tidspunktet i norsk tid, som «22. desember 2026 kl. 10.42». */
-export function norskTidspunkt(tidspunkt: Date): string {
-  const del = (valg: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat('nb-NO', { ...valg, timeZone: 'Europe/Oslo' }).format(tidspunkt);
-  const dagen = del({ day: 'numeric', month: 'long', year: 'numeric' });
-  return `${dagen} kl. ${del({ hour: '2-digit', minute: '2-digit' }).replace(':', '.')}`;
-}
+const KLOKKA = new Intl.DateTimeFormat('nb-NO', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Oslo',
+});
+/** «22. desember 2026 kl. 10.42», i norsk tid. */
+const norskTidspunkt = (tidspunkt: string): string =>
+  `${norskDato(tidspunkt)} kl. ${KLOKKA.format(new Date(tidspunkt)).replace(':', '.')}`;
 
 export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
   const lagret = new Map(r.saker.map((s) => [s.sak_id, s]));
@@ -303,26 +276,22 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
   const navngi: Navngi = (u) =>
     u.navn ? `${kode(u.sak_id)} ${u.navn}` : `${kode(u.sak_id)}, avslag`;
 
-  type Saksrad = { sakId: string; tittel: string | null; koe?: Koerad; eo?: Endringsordrerad };
-  const etterSak = new Map<string, Saksrad>([
-    ...r.koene.map((k): [string, Saksrad] => [
-      k.sak_id,
-      { sakId: k.sak_id, tittel: k.sakstittel, koe: k },
-    ]),
-    ...r.endringsordrene.map((e): [string, Saksrad] => [
-      e.sak_id,
-      { sakId: e.sak_id, tittel: e.sakstittel, eo: e },
-    ]),
-    ...r.ikke_forstaatt.map((s): [string, Saksrad] => [
-      s.sak_id,
-      { sakId: s.sak_id, tittel: s.sakstittel },
-    ]),
-  ]);
+  type Saksrad = {
+    sak: { sak_id: string; sakstittel: string | null };
+    koe?: Koerad;
+    eo?: Endringsordrerad;
+  };
+  const saksrader: Saksrad[] = [
+    ...r.koene.map((koe) => ({ sak: koe, koe })),
+    ...r.endringsordrene.map((eo) => ({ sak: eo, eo })),
+    ...r.ikke_forstaatt.map((sak) => ({ sak })),
+  ];
+  const etterSak = new Map(saksrader.map((x) => [x.sak.sak_id, x]));
   const saker = ark<Saksrad>(
     'Saker',
     [
-      { navn: 'Sak', bredde: 10, celle: (s) => kode(s.sakId) },
-      { navn: 'Tittel', bredde: 40, celle: (s) => s.tittel },
+      { navn: 'Sak', bredde: 10, celle: (s) => kode(s.sak.sak_id) },
+      { navn: 'Tittel', bredde: 40, celle: (s) => s.sak.sakstittel },
       {
         navn: 'Sakstype',
         bredde: 22,
@@ -345,14 +314,14 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
       {
         navn: 'Opprettet',
         bredde: 12,
-        celle: (s) => datoen(kalenderdag(lagret.get(s.sakId)!.opprettet)),
+        celle: (s) => datoen(kalenderdag(lagret.get(s.sak.sak_id)!.opprettet)),
       },
       { navn: 'Endringsordrens dato', bredde: 14, celle: (s) => datoen(s.eo?.dato) },
       { navn: 'Siste brev', bredde: 12, celle: (s) => datoen(s.koe?.siste_brev?.dato) },
       {
         navn: 'Siste brev fra',
         bredde: 20,
-        celle: ({ koe }) => (koe?.siste_brev ? PARTEN[koe.siste_brev.avsender] : null),
+        celle: ({ koe }) => (koe?.siste_brev ? stor(PARTEN[koe.siste_brev.avsender]) : null),
       },
       {
         navn: 'Byggherrens svar på påberopelsen',
@@ -396,7 +365,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
           liste(
             (eo?.fristposter ?? []).map(
               (p) =>
-                `${p.navn}: ${p.frister.map((f) => `${f.betegnelse}, ${f.dager} ${f.dager === 1 ? 'dag' : 'dager'}`).join(', ')}${p.erstattet_av.length ? ` (erstattet av ${p.erstattet_av.map(navngi).join(' og ')})` : ''}`
+                `${p.navn}: ${p.frister.map((f) => `${f.betegnelse}, ${dager(f.dager)}`).join(', ')}${p.erstattet_av.length ? ` (erstattet av ${p.erstattet_av.map(navngi).join(' og ')})` : ''}`
             )
           ),
       },
@@ -426,7 +395,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
       { navn: 'Med i summene', bredde: 34, celle: (x) => MED_I_SUMMENE[x.spor.stilling] },
       ...svarkolonner(
         { resultat: 'Byggherrens svar', godkjent: 'Godkjent', ukjent: 'Ukjent i svaret' },
-        (x) => (x.spor.uten_svar ? { ...x.svar, resultat: IKKE_REGISTRERT } : x.svar)
+        (x) => (x.spor.uten_svar ? { ...x.svar, resultat: SVAR_IKKE_REGISTRERT } : x.svar)
       ),
       ...svarkolonner(
         {
@@ -519,7 +488,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
 
   const opphavet: Celle[][] = [
     ['Prosjekt', prosjektnavn],
-    ['Regnet ut', norskTidspunkt(new Date(r.regnet_ut))],
+    ['Regnet ut', norskTidspunkt(r.regnet_ut)],
     ['Regelversjon', r.regelversjon],
   ];
   const overskrift = (tekst: string): Celle => ({ tekst, stil: 'overskrift' });

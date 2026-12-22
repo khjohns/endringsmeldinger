@@ -11,7 +11,8 @@ import { kjoer, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../kjerne/tester/klient.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { rapportsvaret } from '../rapport.ts';
-import { rapportfila, type Rapportsvaret } from '../rapportark.ts';
+import type { Rapportsvaret } from '../../src/lib/kontroll/rapport.ts';
+import { rapportfila } from '../rapportark.ts';
 import { arbeidsbok, kolonnen, type Celle } from '../xlsx.ts';
 import { filene, lesArkene, medOverskrift, type LestCelle } from './xlsxleser.ts';
 
@@ -231,6 +232,39 @@ describe('Excel-fila for rapporten (#3099)', () => {
       'Ukjent i enigheten': 'Ukjent',
     });
   });
+
+  it.each([
+    ['endringsordre', 'avslaatt', undefined, 'Avslår forholdet'],
+    ['endringsordre', 'godkjent', undefined, 'Enig i at forholdet er en endringsordre'],
+    ['irregulaer_endring', 'avslaatt', true, 'Avslår kravet på endringsordre'],
+    [
+      'irregulaer_endring',
+      'godkjent',
+      false,
+      'Gjør gjeldende at varselet kom for sent. Subsidiært: enig i påberopelsen',
+    ],
+  ])(
+    'svaret på påberopelsen av %s med resultatet %s har ordene i brevet (GR-U32, LV-U84, U-5)',
+    async (underkategori, resultat, iTide, ventet) => {
+      const r = await rapportFor([
+        { ...kravet('KOE-17', [])[0]!, underkategori },
+        {
+          handling: 'brev',
+          sak: 'KOE-17',
+          svar: [
+            {
+              navn: 's',
+              spor: 'forhold',
+              resultat,
+              ...(iTide === undefined ? {} : { varslet_i_tide: iTide }),
+            },
+          ],
+        },
+      ]);
+      const [sak] = medOverskrift(lesArkene(rapportfila(r, 'P')).Saker!);
+      expect(sak!['Byggherrens svar på påberopelsen']).toBe(ventet);
+    }
+  );
 
   it('arket for summene har ingen sum for byggherrens svar eller enigheten (punkt 8, MM-U46)', () => {
     const navnene = ark.Summer!.slice(5).map((r) => String(r[0]));

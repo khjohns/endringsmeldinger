@@ -8,7 +8,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Rapportsvaret } from '../rapportark.ts';
+import type { Rapportsvaret } from '../../src/lib/kontroll/rapport.ts';
 import {
   PAABEROPELSE,
   kall,
