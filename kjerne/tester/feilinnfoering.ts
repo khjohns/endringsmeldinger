@@ -11340,7 +11340,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     feilklasse:
       'svaret på en ny kravversjon viser til innsigelsen i svaret på versjonen før (#3207, E11 er ikke avgjort)',
-    endringer: [['paaKravet: x.s.gjelder === kravet', 'paaKravet: true']],
+    endringer: [['paaKravet: x.s.gjelder === kravet?.id', 'paaKravet: true']],
     mal: ['en innsigelse som først står i svaret på kravet'],
   },
   {
