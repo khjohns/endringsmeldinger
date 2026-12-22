@@ -2100,7 +2100,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     it('en frist med en dato som ikke finnes, avvises også uten kommandolinja', async () => {
       const [frist] = nyKontrakt().frister;
       await expect(
-        settKontraktsfrist(drift.pool, o.prosjekt.id, null, { ...frist, dato: '2027-02-30' }, null)
+        settKontraktsfrist(drift.pool, o.prosjekt.id, { ...frist, dato: '2027-02-30' }, null)
       ).rejects.toThrow(/ÅÅÅÅ-MM-DD: 2027-02-30/);
     });
 

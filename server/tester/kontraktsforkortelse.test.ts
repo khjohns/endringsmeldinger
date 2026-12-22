@@ -345,15 +345,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
           delensVerdi: 4_000_000,
         },
       };
-      const id = await settKontraktsfrist(drift.pool, k, null, ny, null);
+      const id = await settKontraktsfrist(drift.pool, k, ny, null);
       const [lest] = (await lesFristtabell(drift.pool, k)).frister;
-      await rettKontraktsfrist(drift.pool, k, id, { dato: '2027-11-01' }, lest);
-      expect(
-        await nummeret(rettKontraktsfrist(drift.pool, k, id, { navn: 'Tett tak' }, lest))
-      ).toBe(ENDRET_AV_EN_ANNEN);
-      expect(await nummeret(settKontraktsfrist(drift.pool, k, id, ny, null))).toBe(
+      await rettKontraktsfrist(drift.pool, k, { dato: '2027-11-01' }, lest);
+      expect(await nummeret(rettKontraktsfrist(drift.pool, k, { navn: 'Tett tak' }, lest))).toBe(
         ENDRET_AV_EN_ANNEN
       );
+      const utenLest = drift.pool
+        .request()
+        .input('prosjekt', k)
+        .input('frist_id', id)
+        .input('nummer', null)
+        .input('navn', 'Tett tak')
+        .input('dato', '2027-10-01')
+        .input('dagmulktbelagt', false)
+        .input('satsgrunnlag', null)
+        .input('promille', null)
+        .input('minstebeloep', null)
+        .input('delens_verdi', null)
+        .input('beloep_per_dag', null)
+        .execute('koe_drift.sett_kontraktsfrist');
+      expect(await avvisning(utenLest)).toBe(ENDRET_AV_EN_ANNEN);
       expect((await lesFristtabell(drift.pool, k)).frister).toEqual([
         { ...lest, dato: '2027-11-01' },
       ]);

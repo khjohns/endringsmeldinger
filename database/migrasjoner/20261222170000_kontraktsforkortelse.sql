@@ -81,44 +81,7 @@ BEGIN
 END
 GO
 
--- Som i `20261222150000_inaktiv_kontrakt.sql`. Lesingen til et brev holder partene til brevet er
--- skrevet, så forkortelsen ikke endres mellom merkingen og skrivingen (LV-U113).
-CREATE OR ALTER PROCEDURE koe_api.kontraktsparter
-  @aktor uniqueidentifier,
-  @prosjekt nvarchar(4000),
-  @med_brevhode bit = 0
-AS
-BEGIN
-  SET NOCOUNT ON;
-  IF @prosjekt IS NULL OR LEN(@prosjekt) = 0 OR DATALENGTH(@prosjekt) > 200
-     OR DATALENGTH(@prosjekt) <> DATALENGTH(RTRIM(@prosjekt))
-    THROW 52043, N'Prosjekt-ID-en er tom, for lang eller har mellomrom til slutt', 1;
-  IF @med_brevhode = 1 AND EXISTS (SELECT 1 FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor))
-  BEGIN
-    DECLARE @laast int;
-    SELECT @laast = COUNT(*) FROM koe.kontraktsparter WITH (HOLDLOCK) WHERE prosjekt_id = @prosjekt;
-  END
-  SELECT k.byggherre_navn, k.totalentreprenor_navn, k.kontraktsforkortelse,
-         k.kontraktsnavn, k.websak_saksnummer,
-         k.byggherre_representant_navn, k.byggherre_representant_stilling,
-         k.totalentreprenor_representant_navn, k.totalentreprenor_representant_stilling,
-         (SELECT navn, organisasjon FROM koe.kopimottaker
-           WHERE prosjekt_id = k.prosjekt_id AND side = N'BH' ORDER BY plass FOR JSON PATH) AS bh_kopiliste,
-         (SELECT navn, organisasjon FROM koe.kopimottaker
-           WHERE prosjekt_id = k.prosjekt_id AND side = N'TE' ORDER BY plass FOR JSON PATH) AS te_kopiliste,
-         koe.partsopplysninger_json(k.prosjekt_id, N'BH') AS bh_opplysninger,
-         koe.partsopplysninger_json(k.prosjekt_id, N'TE') AS te_opplysninger,
-         CASE WHEN @med_brevhode = 1 THEN p.name END AS prosjektnavn,
-         CASE WHEN @med_brevhode = 1 THEN u.name END AS avsender_navn
-    FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor) m
-    JOIN koe.projects p ON p.id = m.project_id
-    JOIN koe.app_users u ON u.id = m.user_id
-    LEFT JOIN koe.kontraktsparter k ON k.prosjekt_id = p.id
-   WHERE (@med_brevhode = 1 OR k.prosjekt_id IS NOT NULL);
-END
-GO
-
--- Partene slik drift leser dem. `koe_drift.sett_kontraktsparter` sammenligner med det samme.
+-- Partene slik drift og brevet leser dem. `koe_drift.sett_kontraktsparter` sammenligner med det samme.
 CREATE FUNCTION koe.partene(@prosjekt nvarchar(4000))
 RETURNS TABLE AS
 RETURN
@@ -134,6 +97,36 @@ RETURN
          koe.partsopplysninger_json(k.prosjekt_id, N'TE') AS te_opplysninger
     FROM koe.kontraktsparter k
    WHERE k.prosjekt_id = @prosjekt;
+GO
+
+-- Som i `20261222150000_inaktiv_kontrakt.sql`. Lesingen til et brev holder partene til brevet er
+-- skrevet, så forkortelsen ikke endres mellom merkingen og skrivingen (LV-U113). `@laas_partene` er
+-- 0 når saken bare vises.
+CREATE OR ALTER PROCEDURE koe_api.kontraktsparter
+  @aktor uniqueidentifier,
+  @prosjekt nvarchar(4000),
+  @med_brevhode bit = 0,
+  @laas_partene bit = 1
+AS
+BEGIN
+  SET NOCOUNT ON;
+  IF @prosjekt IS NULL OR LEN(@prosjekt) = 0 OR DATALENGTH(@prosjekt) > 200
+     OR DATALENGTH(@prosjekt) <> DATALENGTH(RTRIM(@prosjekt))
+    THROW 52043, N'Prosjekt-ID-en er tom, for lang eller har mellomrom til slutt', 1;
+  IF @med_brevhode = 1 AND @laas_partene = 1 AND EXISTS (SELECT 1 FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor))
+  BEGIN
+    DECLARE @laast int;
+    SELECT @laast = COUNT(*) FROM koe.kontraktsparter WITH (HOLDLOCK) WHERE prosjekt_id = @prosjekt;
+  END
+  SELECT k.*,
+         CASE WHEN @med_brevhode = 1 THEN p.name END AS prosjektnavn,
+         CASE WHEN @med_brevhode = 1 THEN u.name END AS avsender_navn
+    FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor) m
+    JOIN koe.projects p ON p.id = m.project_id
+    JOIN koe.app_users u ON u.id = m.user_id
+   OUTER APPLY koe.partene(p.id) k
+   WHERE (@med_brevhode = 1 OR k.kontraktsforkortelse IS NOT NULL);
+END
 GO
 
 CREATE OR ALTER PROCEDURE koe_drift.kontraktsparter
@@ -296,25 +289,13 @@ BEGIN
   -- Venter på brevene som har lest partene, så saken til et av dem er lagret.
   DECLARE @registrert bit = 0, @navnet_endres bit = 0;
   SELECT @registrert = 1,
-         @navnet_endres = IIF(totalentreprenor_navn COLLATE Latin1_General_100_BIN2_UTF8 = @totalentreprenor, 0, 1)
+         @navnet_endres = IIF(totalentreprenor_navn = @totalentreprenor, 0, 1)
     FROM koe.kontraktsparter WITH (XLOCK, HOLDLOCK) WHERE prosjekt_id = @prosjekt;
   IF (@registrert = 0 AND @lest IS NOT NULL)
      OR (@registrert = 1 AND NOT EXISTS (
        SELECT * FROM koe.partene(@prosjekt)
        INTERSECT
-       SELECT byggherre_navn COLLATE Latin1_General_100_BIN2_UTF8,
-              totalentreprenor_navn COLLATE Latin1_General_100_BIN2_UTF8,
-              kontraktsforkortelse COLLATE Latin1_General_100_BIN2_UTF8,
-              kontraktsnavn COLLATE Latin1_General_100_BIN2_UTF8,
-              websak_saksnummer COLLATE Latin1_General_100_BIN2_UTF8,
-              byggherre_representant_navn COLLATE Latin1_General_100_BIN2_UTF8,
-              byggherre_representant_stilling COLLATE Latin1_General_100_BIN2_UTF8,
-              totalentreprenor_representant_navn COLLATE Latin1_General_100_BIN2_UTF8,
-              totalentreprenor_representant_stilling COLLATE Latin1_General_100_BIN2_UTF8,
-              bh_kopiliste COLLATE Latin1_General_100_BIN2_UTF8,
-              te_kopiliste COLLATE Latin1_General_100_BIN2_UTF8,
-              bh_opplysninger COLLATE Latin1_General_100_BIN2_UTF8,
-              te_opplysninger COLLATE Latin1_General_100_BIN2_UTF8
+       SELECT *
          FROM OPENJSON(@lest) WITH (
                 byggherre_navn nvarchar(max), totalentreprenor_navn nvarchar(max), kontraktsforkortelse nvarchar(max),
                 kontraktsnavn nvarchar(max), websak_saksnummer nvarchar(max),
@@ -401,7 +382,7 @@ BEGIN
    WHERE id = @prosjekt AND DATALENGTH(id) = DATALENGTH(@prosjekt);
   IF @naa IS NULL
     THROW 52073, N'Prosjektet er ikke registrert', 1;
-  IF @lest IS NULL OR @naa COLLATE Latin1_General_100_BIN2_UTF8 <> @lest
+  IF @naa IS DISTINCT FROM @lest
     THROW 52097, N'Prosjektets navn er endret etter at det ble lest', 1;
   UPDATE koe.projects
      SET name = @navn,
@@ -618,8 +599,7 @@ BEGIN
            beloep_per_dag
       FROM koe.kontraktsfristene(@prosjekt) WHERE frist_id = @frist_id
     INTERSECT
-    SELECT nummer COLLATE Latin1_General_100_BIN2_UTF8, navn COLLATE Latin1_General_100_BIN2_UTF8, dato, dagmulktbelagt,
-           satsgrunnlag COLLATE Latin1_General_100_BIN2_UTF8, promille, minstebeloep, delens_verdi, beloep_per_dag
+    SELECT *
       FROM OPENJSON(@lest) WITH (
              nummer nvarchar(max), navn nvarchar(max), dato date, dagmulktbelagt bit, satsgrunnlag nvarchar(max),
              promille decimal(9, 4), minstebeloep decimal(15, 2), delens_verdi decimal(15, 2),

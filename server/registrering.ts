@@ -84,8 +84,8 @@ import {
 } from './catenda.ts';
 import { feilnummer, opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
 import { lesKontraktsoversikt, type Kontrakt } from './kontraktsoversikt.ts';
-import { medNyttForsoekVedVranglaas } from './kontraktsstatus.ts';
 import { loggFeil } from './logg.ts';
+import { medNyttForsoekVedVranglaas } from './vranglaas.ts';
 import { webhookadresseFraMiljoe, WEBHOOKHENDELSER } from './webhook.ts';
 import { erKalenderdato } from '../kjerne/format/skjema.ts';
 import type { Part } from '../kjerne/typer.ts';
@@ -95,6 +95,7 @@ import {
   fristtabell,
   STANDARDSATS,
   type Fristtabell,
+  type Kontraktsfrist,
   type Radsett,
   type Satsopplysninger,
 } from './kontraktsfrister.ts';
@@ -326,7 +327,7 @@ async function lagreKontrakt(
         r.samleprosjekt.websakSaksnummer
       );
   if (r.parter) medPartene(foresp, r.parter);
-  const svar = await iDriften(foresp.execute<Registrert>('koe_drift.registrer_kontrakt'));
+  const svar = await iDriften(() => foresp.execute<Registrert>('koe_drift.registrer_kontrakt'));
   return svar.recordset[0]!;
 }
 
@@ -399,13 +400,11 @@ export async function settKontraktsparter(
   lest: Kontraktsparter | null,
   { sammeTotalentreprenoer }: { sammeTotalentreprenoer: boolean }
 ): Promise<void> {
-  await iDriften(
-    medNyttForsoekVedVranglaas(() =>
-      medPartene(utenKontekst(pool).input('prosjekt', sql.NVarChar(4000), prosjekt), parter)
-        .input('lest', sql.NVarChar(sql.MAX), lest && JSON.stringify(lest))
-        .input('samme_totalentreprenor', sql.Bit, sammeTotalentreprenoer)
-        .execute('koe_drift.sett_kontraktsparter')
-    )
+  await iDriften(() =>
+    medPartene(utenKontekst(pool).input('prosjekt', sql.NVarChar(4000), prosjekt), parter)
+      .input('lest', sql.NVarChar(sql.MAX), lest && JSON.stringify(lest))
+      .input('samme_totalentreprenor', sql.Bit, sammeTotalentreprenoer)
+      .execute('koe_drift.sett_kontraktsparter')
   );
 }
 
@@ -416,21 +415,19 @@ export async function rettProsjektnavn(
   navn: string,
   lest: string
 ): Promise<void> {
-  await iDriften(
-    medNyttForsoekVedVranglaas(() =>
-      utenKontekst(pool)
-        .input('prosjekt', sql.NVarChar(4000), prosjekt)
-        .input('navn', sql.NVarChar(4000), navn)
-        .input('lest', sql.NVarChar(4000), lest)
-        .execute('koe_drift.rett_prosjektnavn')
-    )
+  await iDriften(() =>
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('navn', sql.NVarChar(4000), navn)
+      .input('lest', sql.NVarChar(4000), lest)
+      .execute('koe_drift.rett_prosjektnavn')
   );
 }
 
 /** Feilene prosedyrene i `koe_drift` kaster, blir en `Registreringsfeil` med meldingen derfra. */
-async function iDriften<T>(arbeid: Promise<T>): Promise<T> {
+async function iDriften<T>(kall: () => Promise<T>): Promise<T> {
   try {
-    return await arbeid;
+    return await medNyttForsoekVedVranglaas(kall);
   } catch (feil) {
     const nummer = feilnummer(feil);
     if (nummer !== undefined && nummer >= 52000 && nummer < 53000)
@@ -441,7 +438,7 @@ async function iDriften<T>(arbeid: Promise<T>): Promise<T> {
 
 /** Kontraktssummen og fristene, med satsen regnet ut (`server/kontraktsfrister.ts`). */
 export async function lesFristtabell(pool: Pool, prosjekt: string): Promise<Fristtabell> {
-  const svar = await iDriften(
+  const svar = await iDriften(() =>
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
       .execute('koe_drift.kontraktsfrister')
@@ -480,21 +477,20 @@ function fristfelt(f: NyFrist) {
 }
 
 /**
- * Registrerer fristen når `fristId` er `null`, og retter ellers fristen, som var `lest` da den ble
- * lest. Gir ID-en.
+ * Registrerer fristen når `lest` er `null`, og retter ellers fristen `lest` fra `lesFristtabell`.
+ * Gir ID-en.
  */
 export async function settKontraktsfrist(
   pool: Pool,
   prosjekt: string,
-  fristId: number | null,
   f: NyFrist,
-  lest: NyFrist | null
+  lest: Kontraktsfrist | null
 ): Promise<number> {
   const felt = fristfelt(f);
-  const svar = await iDriften(
+  const svar = await iDriften(() =>
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
-      .input('frist_id', sql.Int, fristId)
+      .input('frist_id', sql.Int, lest && lest.fristId)
       .input('nummer', sql.NVarChar(4000), felt.nummer)
       .input('navn', sql.NVarChar(4000), felt.navn)
       .input('dato', sql.NVarChar(10), felt.dato)
@@ -518,9 +514,8 @@ export async function settKontraktsfrist(
 export async function rettKontraktsfrist(
   pool: Pool,
   prosjekt: string,
-  fristId: number,
   endring: Partial<NyFrist>,
-  lest: NyFrist
+  lest: Kontraktsfrist
 ): Promise<void> {
   const dagmulktbelagt = endring.dagmulktbelagt ?? lest.dagmulktbelagt;
   const rettet: NyFrist = {
@@ -535,7 +530,7 @@ export async function rettKontraktsfrist(
           ? lest.satsopplysninger
           : null,
   };
-  await settKontraktsfrist(pool, prosjekt, fristId, rettet, lest);
+  await settKontraktsfrist(pool, prosjekt, rettet, lest);
 }
 
 /** `lest` er kontraktssummen fra `lesFristtabell`, eller `null` når den ikke var registrert. */
@@ -545,7 +540,7 @@ export async function settKontraktssum(
   sum: number,
   lest: number | null
 ): Promise<void> {
-  await iDriften(
+  await iDriften(() =>
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
       .input('kontraktssum', sql.Decimal(15, 2), sum)
@@ -559,7 +554,7 @@ export async function fjernKontraktsfrist(
   prosjekt: string,
   fristId: number
 ): Promise<void> {
-  await iDriften(
+  await iDriften(() =>
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
       .input('frist_id', sql.Int, fristId)
@@ -673,7 +668,7 @@ async function kontrollerMappe(
   pool: Pool,
   { oauth, token }: Catendatilgang,
   prosjekt: string,
-  r: Kobling
+  r: KlarKobling
 ): Promise<void> {
   if (!(await oauth.bibliotekFinnes(r.catendaProsjekt, r.bibliotek, token)))
     throw new Registreringsfeil(`Biblioteket finnes ikke i Catenda-prosjektet: ${r.bibliotek}`);
@@ -709,51 +704,42 @@ async function opprettBoard(
 }
 
 /** Koblingen slik basen skal lagre den: teamene er bekreftet, og boardet er opprettet. */
-interface KlarKobling {
-  catendaProsjekt: string;
-  bibliotek: string;
-  mappe: string | null;
+type KlarKobling = Omit<Kobling, 'board' | 'team'> & {
   board: string | null;
   team: Kontraktsteam[] | null;
-}
+};
 
 /**
  * Kontrollerer koblingen mot Catenda og lagrer den med `lagre`, som får `bareKontroll` først, så
- * basen prøver alt før noe endres i Catenda. Webhookene registreres etterpå. `ikkeLagret` sier i
- * `BoardFinnes` hva som ikke ble lagret.
+ * basen prøver alt før noe endres i Catenda. Webhookene registreres etterpå. `hva` og `gjort` er
+ * ordene i `BoardFinnes`, «kontrakten» er «registrert».
  */
 async function lagreMedCatenda<T>(
   a: Avhengigheter,
   prosjekt: string,
   valg: Kobling,
   lagre: (pool: Pool, kobling: KlarKobling, bareKontroll: boolean) => Promise<T>,
-  ikkeLagret: { avvist: string; ukjent: string }
+  { hva, gjort }: { hva: string; gjort: string }
 ): Promise<T & { webhookfeil: string | null }> {
-  const k: Kobling = {
-    ...valg,
+  const ider = {
     catendaProsjekt: uuid(valg.catendaProsjekt, 'Catenda-prosjektet'),
     bibliotek: uuid(valg.bibliotek, 'Biblioteket'),
     mappe: valg.mappe === null ? null : uuid(valg.mappe, 'Mappen'),
   };
-  const oppgittBoard = k.board && 'id' in k.board ? uuid(k.board.id, 'Boardet') : null;
-  const nyttBoard = k.board && 'opprett' in k.board ? k.board.opprett.trim() : null;
+  const oppgittBoard = valg.board && 'id' in valg.board ? uuid(valg.board.id, 'Boardet') : null;
+  const nyttBoard = valg.board && 'opprett' in valg.board ? valg.board.opprett.trim() : null;
   if (nyttBoard === '') throw new Registreringsfeil('Boardet som skal opprettes, må ha et navn.');
-  const klar: KlarKobling = {
-    catendaProsjekt: k.catendaProsjekt,
-    bibliotek: k.bibliotek,
-    mappe: k.mappe,
-    board: oppgittBoard,
-    team: k.team && bekreftedeTeam(k.team),
-  };
+  const team = valg.team && bekreftedeTeam(valg.team);
+  const klar: KlarKobling = { ...ider, board: oppgittBoard, team };
 
   const pool = await a.pool();
   await lagre(pool, klar, true);
   // Ett token brukes for alle kallene (#879 punkt 1).
   const catenda = await tilgangTilCatenda(a);
-  if (klar.team) await kontrollerTeam(catenda, k.catendaProsjekt, klar.team, a.skriv);
-  if (oppgittBoard) await kontrollerBoard(catenda, k.catendaProsjekt, oppgittBoard);
-  await kontrollerMappe(pool, catenda, prosjekt, k);
-  const opprettet = nyttBoard ? await opprettBoard(catenda, k.catendaProsjekt, nyttBoard) : null;
+  if (team) await kontrollerTeam(catenda, klar.catendaProsjekt, team, a.skriv);
+  if (oppgittBoard) await kontrollerBoard(catenda, klar.catendaProsjekt, oppgittBoard);
+  await kontrollerMappe(pool, catenda, prosjekt, klar);
+  const opprettet = nyttBoard ? await opprettBoard(catenda, klar.catendaProsjekt, nyttBoard) : null;
   if (opprettet) a.skriv(`Boardet «${nyttBoard}» er opprettet: ${opprettet}.`);
   const board = oppgittBoard ?? opprettet;
   let lagret: T;
@@ -764,13 +750,13 @@ async function lagreMedCatenda<T>(
     if (!opprettet) throw feil;
     const utfall =
       feil instanceof Registreringsfeil
-        ? `${ikkeLagret.avvist}: ${feil.message}`
-        : `${ikkeLagret.ukjent}.`;
+        ? `${hva} er ikke ${gjort}: ${feil.message}`
+        : `det er ikke bekreftet at ${hva} er ${gjort}.`;
     throw new BoardFinnes(`Boardet «${nyttBoard}» er opprettet, men ${utfall}`, opprettet, {
       cause: feil,
     });
   }
-  const webhookfeil = await rettWebhooker(a, pool, catenda, prosjekt, k.catendaProsjekt).then(
+  const webhookfeil = await rettWebhooker(a, pool, catenda, prosjekt, klar.catendaProsjekt).then(
     () => null,
     (feil: unknown) => {
       if (feil instanceof Registreringsfeil) return feil.message;
@@ -800,10 +786,7 @@ export function registrerKontrakt(a: Avhengigheter, r: Registrering): Promise<Re
     r.prosjekt,
     r,
     (pool, kobling, bareKontroll) => lagreKontrakt(pool, r, kobling, bareKontroll),
-    {
-      avvist: 'kontrakten er ikke registrert',
-      ukjent: 'det er ikke bekreftet at kontrakten er registrert',
-    }
+    { hva: 'kontrakten', gjort: 'registrert' }
   );
 }
 
@@ -827,23 +810,18 @@ export async function rettKobling(
     prosjekt,
     kobling,
     async (pool, k, bareKontroll) => {
-      const svar = await iDriften(
-        medNyttForsoekVedVranglaas(() =>
-          medKoblingen(utenKontekst(pool), prosjekt, k)
-            .input('lest_catenda_prosjekt', sql.UniqueIdentifier, lest.catendaProsjekt)
-            .input('lest_bibliotek', sql.UniqueIdentifier, lest.bibliotek)
-            .input('lest_mappe', sql.UniqueIdentifier, lest.mappe)
-            .input('lest_board', sql.UniqueIdentifier, lest.board)
-            .input('bare_kontroll', sql.Bit, bareKontroll)
-            .execute<{ board: string | null }>('koe_drift.rett_kobling')
-        )
+      const svar = await iDriften(() =>
+        medKoblingen(utenKontekst(pool), prosjekt, k)
+          .input('lest_catenda_prosjekt', sql.UniqueIdentifier, lest.catendaProsjekt)
+          .input('lest_bibliotek', sql.UniqueIdentifier, lest.bibliotek)
+          .input('lest_mappe', sql.UniqueIdentifier, lest.mappe)
+          .input('lest_board', sql.UniqueIdentifier, lest.board)
+          .input('bare_kontroll', sql.Bit, bareKontroll)
+          .execute<{ board: string | null }>('koe_drift.rett_kobling')
       );
       return svar.recordset[0]!;
     },
-    {
-      avvist: 'koblingen er ikke rettet',
-      ukjent: 'det er ikke bekreftet at koblingen er rettet',
-    }
+    { hva: 'koblingen', gjort: 'rettet' }
   );
 }
 
@@ -880,7 +858,7 @@ async function lagreWebhookstatus(
   /** `null` når det er ukjent om webhookene er i orden. */
   iOrden: boolean | null
 ): Promise<void> {
-  await iDriften(
+  await iDriften(() =>
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
       .input('catenda_prosjekt', sql.UniqueIdentifier, uuidMedBindestreker(catendaProsjekt))
@@ -989,7 +967,7 @@ export async function endreKontraktsteam(
       `Koblingen til Catenda er inaktiv: registrer ${prosjekt} på nytt før kontraktsteamene settes.`
     );
   await kontrollerTeam(await tilgangTilCatenda(a), naa.catendaProsjekt, team, a.skriv);
-  await iDriften(
+  await iDriften(() =>
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
       .input('team', sql.NVarChar(sql.MAX), JSON.stringify(team))
@@ -1148,6 +1126,14 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     return prosjekt;
   }
 
+  /** Prosjektet til en kommando som verken tar teamene eller flaggene til «registrer». */
+  function prosjektUtenTeam(): string {
+    const prosjekt = prosjektFra();
+    avvisFlagg(BARE_REGISTRER, 'registrer');
+    if (oppgittTeam) throw new Registreringsfeil('--bh og --te gjelder bare «kontraktsteam».');
+    return prosjekt;
+  }
+
   if (kommando !== 'registrer' && kommando !== 'prosjektnavn')
     avvisFlagg(['navn'], 'registrer» og «prosjektnavn');
   if (kommando !== 'kontraktsparter') avvisFlagg(PARTER, 'kontraktsparter');
@@ -1206,9 +1192,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
   }
 
   if (kommando === 'prosjektnavn') {
-    const prosjekt = prosjektFra();
-    avvisFlagg(BARE_REGISTRER, 'registrer');
-    if (oppgittTeam) throw new Registreringsfeil('--bh og --te gjelder bare «kontraktsteam».');
+    const prosjekt = prosjektUtenTeam();
     const navn = paakrevd(v.navn, 'navn');
     const pool = await a.pool();
     const lest = (await lesKontraktsoversikt(pool)).find((k) => k.prosjekt === prosjekt);
@@ -1219,18 +1203,14 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
   }
 
   if (kommando === 'webhooker') {
-    const prosjekt = prosjektFra();
-    avvisFlagg(BARE_REGISTRER, 'registrer');
-    if (oppgittTeam) throw new Registreringsfeil('--bh og --te gjelder bare «kontraktsteam».');
+    const prosjekt = prosjektUtenTeam();
     await registrerWebhooker(a, prosjekt);
     a.skriv(`Webhookene for ${prosjekt} er registrert i Catenda.`);
     return;
   }
 
   if (kommando === 'kontraktsparter') {
-    const prosjekt = prosjektFra();
-    avvisFlagg(BARE_REGISTRER, 'registrer');
-    if (oppgittTeam) throw new Registreringsfeil('--bh og --te gjelder bare «kontraktsteam».');
+    const prosjekt = prosjektUtenTeam();
     if (PARTER.every((flagg) => v[flagg] === undefined)) {
       const parter = await lesKontraktsparter(await a.pool(), prosjekt);
       a.skriv(`Byggherre: ${parter?.byggherre_navn ?? '(ikke satt)'}`);
@@ -1393,7 +1373,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
         dagmulktbelagt: oppgittDagmulkt,
         satsopplysninger: oppgitt ? nySats : undefined,
       };
-      await rettKontraktsfrist(pool, prosjekt, id, endring, lest);
+      await rettKontraktsfrist(pool, prosjekt, endring, lest);
       a.skriv(`Frist ${id} i ${prosjekt} er rettet.`);
       return;
     }
@@ -1406,7 +1386,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       dagmulktbelagt: oppgittDagmulkt,
       satsopplysninger: nySats,
     };
-    const id = await settKontraktsfrist(pool, prosjekt, null, ny, null);
+    const id = await settKontraktsfrist(pool, prosjekt, ny, null);
     a.skriv(`Frist ${id} i ${prosjekt} er registrert.`);
     return;
   }

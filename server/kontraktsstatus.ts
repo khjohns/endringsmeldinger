@@ -8,14 +8,8 @@ import type { Part } from '../kjerne/typer.ts';
 import { sporetErLukket } from '../kjerne/utledning/predikater.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import { avsluttetAvTe } from '../kjerne/utledning/visning.ts';
-import {
-  feilnummer,
-  sql,
-  utenKontekst,
-  VRANGLAAS,
-  VRANGLAASFORSOEK,
-  type Pool,
-} from './datalag.ts';
+import { sql, utenKontekst, type Pool } from './datalag.ts';
+import { medNyttForsoekVedVranglaas } from './vranglaas.ts';
 
 /**
  * Saken er åpen: den er ikke lukket (`sporetErLukket`), og totalentreprenøren har ikke trukket
@@ -51,21 +45,6 @@ export async function lesKontraktsstatus(pool: Pool, prosjekt: string): Promise<
 
 /** Vilkåret i DL-U20 mangler, så statusen er ikke endret. */
 export class VilkaaretMangler extends Error {}
-
-/**
- * En sending låser journalen for saken før kontrakten, så en endring fra drift kan bli
- * vranglåsoffer når flere sender samtidig. Basen har da rullet den tilbake, og den prøves på nytt,
- * som i `transaksjon`.
- */
-export async function medNyttForsoekVedVranglaas<T>(endre: () => Promise<T>): Promise<T> {
-  for (let forsoek = 1; ; forsoek++)
-    try {
-      return await endre();
-    } catch (feil) {
-      if (feilnummer(feil) !== VRANGLAAS || forsoek >= VRANGLAASFORSOEK) throw feil;
-      await new Promise((ok) => setTimeout(ok, 20 + Math.random() * 80 * forsoek));
-    }
-}
 
 async function settAktiv(pool: Pool, prosjekt: string, aktiv: boolean): Promise<boolean> {
   const svar = await medNyttForsoekVedVranglaas(() =>
