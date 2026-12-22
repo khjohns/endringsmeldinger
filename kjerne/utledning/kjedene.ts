@@ -42,7 +42,7 @@ export type Regnestykke =
   | ({ art: 'uenighet'; sak_id: string } & Differanserad)
   | {
       art: 'tillegg';
-      /** Posten eller avslaget tillegget står ved. */
+      /** Posten tillegget står ved. */
       ved: string;
       nye: number | null;
       erstattede: number | null;
@@ -54,8 +54,8 @@ export interface Kjede {
   /** I rekkefølgen brevene er sendt, med høyst ett ledd per sak. */
   ledd: (Kravledd | Endringsordreledd)[];
   /**
-   * Uenigheten for hvert krav som bestrider nå, og ellers tillegget for hver gruppe der en post
-   * eller et avslag som erstatter, ikke selv er erstattet. Tomt for fristen, og når et avslag bare erstatter et avslag (EO-U59 regel 8).
+   * Uenigheten for hvert krav som bestrider nå, og ellers tillegget for hver gruppe der en post som
+   * erstatter, ikke selv er erstattet. Tomt for fristen, og når ingen post erstatter noe.
    */
   regnestykker: Regnestykke[];
 }
@@ -70,7 +70,7 @@ export interface KjedenesGrunnlag {
   koerader: ReadonlyMap<string, Koerad>;
   /** Datoen for hver endringsordre, etter saken. */
   datoer: ReadonlyMap<string, string | null>;
-  /** Etter posten eller avslaget tillegget står ved. */
+  /** Etter posten tillegget står ved. */
   tilleggene: ReadonlyMap<string, TilleggetIGruppen>;
 }
 
@@ -96,6 +96,10 @@ function bestridelsene({ koene, utsagn }: KjedenesGrunnlag): Bestridelse[] {
   });
 }
 
+/** Det utsagnet erstatter. Et avslag erstatter ingenting (EO-U73 ledd 1). */
+const erstatter = (x: UtsagnIEndringsordren): string[] =>
+  x.art === 'post' ? (x.erstatter ?? []) : [];
+
 const unike = (ider: readonly string[]): string[] => [...new Set(ider)];
 
 type Node = string | Bestridelse;
@@ -115,7 +119,7 @@ function sammenhengende(grunnlag: KjedenesGrunnlag): Node[][] {
   const medKravet = new Map(alle.flatMap((b) => b.kravene.map((k) => [k, b] as const)));
   for (const b of alle) for (const id of b.bestridt) koble(b, id);
   for (const x of grunnlag.utsagn.values()) {
-    for (const id of x.erstatter ?? []) if (grunnlag.utsagn.has(id)) koble(x.id, id);
+    for (const id of erstatter(x)) if (grunnlag.utsagn.has(id)) koble(x.id, id);
     for (const k of [x.gjelder].flat()) {
       const b = medKravet.get(k);
       if (b) koble(x.id, b);
@@ -196,11 +200,11 @@ function regnestykkene(
       .map((d) => ({ art: 'uenighet' as const, sak_id: l.sak_id, ...d }))
   );
   if (uenighetene.length) return uenighetene;
-  const erstattet = new Set([...utsagnene].flatMap((id) => utsagn.get(id)!.erstatter ?? []));
+  const erstattet = new Set([...utsagnene].flatMap((id) => erstatter(utsagn.get(id)!)));
   // Gruppen er alt som erstatter de samme utsagnene (EO-U61), og tillegget står bare ved ett av dem.
   const staar = (t: TilleggetIGruppen) =>
     [...utsagnene].some(
-      (id) => !erstattet.has(id) && utsagn.get(id)!.erstatter?.some((e) => t.erstattet.includes(e))
+      (id) => !erstattet.has(id) && erstatter(utsagn.get(id)!).some((e) => t.erstattet.includes(e))
     );
   const navnene = ledd.flatMap((l) => (l.art === 'endringsordre' ? l.utsagn : []));
   return navnene.flatMap(({ id }) => {
@@ -264,7 +268,7 @@ export function kjedene(grunnlag: KjedenesGrunnlag): Kjede[] {
             utsagn: iBrevet,
           },
           erstatter: iBrevet.flatMap((n) =>
-            (utsagn.get(n.id)!.erstatter ?? []).flatMap((id) => navn.get(id)?.sak_id ?? [])
+            erstatter(utsagn.get(n.id)!).flatMap((id) => navn.get(id)?.sak_id ?? [])
           ),
           dato: datoer.get(sakId)!,
         };

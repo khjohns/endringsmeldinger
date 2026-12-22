@@ -12,8 +12,10 @@ import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
 import {
   endringsordrebrevet,
   postensNavn,
+  gjeldendeKravene,
   utsagneneIEndringsordren,
 } from '../utledning/endringsordre.ts';
+import { krevdFor } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import {
   KONSEKVENSER,
@@ -111,16 +113,20 @@ function bestridteUtsagn(
   const brevet = endringsordrebrevet(eoLest);
   if (!brevet) throw new Error(`EO-saken ${eoSak} har ikke brevet med endringsordren`);
   const utsagnene = utsagneneIEndringsordren(brevet);
+  const kravene = gjeldendeKravene(u);
   return virker.map((b) => {
     const utsagnet = utsagnene.get(b.id);
     if (!utsagnet) throw new Error(`${b.id} er ikke et utsagn i endringsordren i ${eoSak}`);
     return {
       b,
-      utsagn: utsagnet,
       omtale:
         utsagnet.art === 'post'
           ? ENDRINGSORDRENS_ORD.erstatter.post(postensNavn(utsagnene.values(), utsagnet), kode)
           : ENDRINGSORDRENS_ORD.erstatter.avslag(kode),
+      krevd: krevdFor(
+        u,
+        kravene.flatMap((k) => (k.bestrider?.includes(b.id) ? [k.gjelder] : []))
+      ),
     };
   });
 }
@@ -143,7 +149,7 @@ export type Utstedelsesutfall =
 /** En post i kommandoen, uten ID og uten `gjengir`, som kjernen setter (`postene`). */
 /** Kravene posten gjelder. Tom er det en post uten krav (EO-U42). */
 const KRAVENE = { type: 'array', items: TEKST };
-/** EO-U49 punkt 39 og 40: de bestridte utsagnene posten eller avslaget erstatter. */
+/** EO-U49 punkt 39 og 40: de bestridte utsagnene en post uten krav erstatter. */
 const ERSTATTER = { type: 'array', minItems: 1, items: TEKST };
 
 const POST_I_KOMMANDOEN = {
@@ -181,10 +187,7 @@ const SKJEMA = objekt(
     poster: { type: 'array', items: POST_I_KOMMANDOEN },
     avslag: {
       type: 'array',
-      items: objekt(
-        { gjelder: TEKST, saerskilt: { const: 'produktivitet' }, erstatter: ERSTATTER },
-        ['gjelder']
-      ),
+      items: objekt({ gjelder: TEKST, saerskilt: { const: 'produktivitet' } }, ['gjelder']),
     },
     ...BREVFELT,
   },
@@ -405,7 +408,7 @@ export function utstedelse(
   };
   let brevtekst;
   try {
-    brevtekst = endringsordretekst(utsagnet, sakene, provd.poster, provd.avslag, provd.erstattet);
+    brevtekst = endringsordretekst(utsagnet, sakene, provd.poster, provd.avslag, provd.omtaler);
   } catch (feil) {
     if (feil instanceof KanIkkeUttrykkes)
       throw new Skrivefeil(`Kjernen kan ikke lage brevteksten: ${feil.message}`);

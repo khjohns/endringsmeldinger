@@ -4,17 +4,20 @@
  * omfatter, og kjernen avgjør om en post om fristen gjengir en enighet (EO-U49 punkt 21 og 25).
  */
 
-import { heleOere, UgyldigBeloep } from '../regler/beloep.ts';
+import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
+import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
+import { erstattesMed, tilleggeneIEndringsordren } from '../utledning/telling.ts';
+import { gjeldendeKravene } from '../utledning/endringsordre.ts';
 import {
+  beloepetSomStaar,
+  dageneMotDetSomStaar,
   erFradrag,
-  gjeldendeKravene,
-  type UtsagnIEndringsordren,
-} from '../utledning/endringsordre.ts';
-import type { Erstattet, ErstattetUtsagn } from '../frosset/brevtekst.ts';
+  somStaar,
+} from '../utledning/oppgjoeret.ts';
+import type { Oppgjoersomtaler, Erstatningen } from '../frosset/brevtekst.ts';
 import {
   avvis,
   type Avvisning,
@@ -23,6 +26,7 @@ import {
   type Endringsordrepost,
   type Kravet,
   type Postfrist,
+  type StaaendePost,
   type Utsagn,
 } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -57,12 +61,17 @@ export function kraveneISaken(u: Utledning, omtalt: string): Kravet[] | Avvisnin
   return gjeldendeKravene(u);
 }
 
-/** Et bestridt utsagn som virker i en sak endringsordren omfatter, med utsagnet og omtalen av det. */
+/** Et bestridt utsagn som virker i en sak endringsordren omfatter, med omtalen av det. */
 export interface BestridtISaken {
   b: BestridtUtsagn;
-  utsagn: UtsagnIEndringsordren;
   omtale: string;
+  /** Det krevde beløpet mot utsagnet i øre, eller `null` når det er ukjent eller gjelder fristen. */
+  krevd: Oere | null;
 }
+
+/** Omtalen av en post som står. */
+export const omtalenAvPosten = (p: StaaendePost): string =>
+  ENDRINGSORDRENS_ORD.erstatter.post(p.navn, p.endringsordre);
 
 /** En sak endringsordren omfatter, med det postene prøves mot. */
 export interface SakenForPostene {
@@ -78,7 +87,7 @@ export type Postene =
   | {
       poster: Endringsordrepost[];
       avslag: Extract<Utsagn, { art: 'avslag' }>[];
-      erstattet: Erstattet;
+      omtaler: Oppgjoersomtaler;
     }
   | { feil: 'UGYLDIG_FORM' | 'REGELBRUDD'; avvisning: Avvisning };
 
@@ -156,13 +165,12 @@ export function postene(
             'Et fradrag i den særskilte vederlagsjusteringen må ha et beløp. Oppgi beløpet som trekkes fra. Gjelder fradraget arbeid som går ut av kontrakten, føres det i en egen post etter enhetspriser.'
           )
         );
-      // EO-U59 regel 7 (BM-6): et fradrag uten beløp som erstatter et bestridt fradrag, svarer på
-      // kravpostene i KOE-en som bestrider det.
-      if (p.fradrag && p.gjelder.length && !svarerPaaFradraget(p, bestridt))
+      // EO-U59 regel 7 (BM-6): et fradrag uten beløp kan svare på kravpostene mot et fradrag.
+      if (p.fradrag && !p.gjelder.every((g) => kravetGjelderEtFradrag(g, kravene, bestridt)))
         return brudd(
           avvis(
             'FRADRAG_MED_KRAV',
-            'Et fradrag uten beløp gjelder ingen kravpost (GFK-U38), med mindre det erstatter et bestridt fradrag og gjelder kravpostene i KOE-en som bestrider det. Gi kravposten en egen post.'
+            'Et fradrag uten beløp gjelder ingen kravpost (GFK-U38), med mindre kravposten bestrider et fradrag. Gi kravposten en egen post.'
           )
         );
     } else {
@@ -224,11 +232,7 @@ export function postene(
   for (const [i, a] of avslag.entries()) {
     const feil = velg(a.gjelder, a.saerskilt, `Avslag ${i + 1}`);
     if (feil) return feil;
-    if (new Set(a.erstatter ?? []).size !== (a.erstatter ?? []).length)
-      return formfeil(`$.avslag[${i}].erstatter: samme utsagn står to ganger`);
   }
-  const erstatning = erstatningen(poster, avslag, kravene, bestridt);
-  if ('regel' in erstatning) return brudd(erstatning);
   const mangler = [...kravene].filter(([k]) => !valgt.has(k));
   if (mangler.length)
     return brudd(
@@ -246,16 +250,14 @@ export function postene(
       )
     );
 
-  const lagret: Endringsordrepost[] = poster.map((p) => {
+  const erstattede = detPosteneErstatter(poster, avslag, kravene, bestridt);
+  if ('regel' in erstattede) return brudd(erstattede);
+  const lagret: Endringsordrepost[] = poster.map((p, i) => {
     const id = kontekst.nyId();
+    const ider = erstattesMed(erstattede[i]!.map((x) => x.b));
+    const erstatter = ider.length ? { erstatter: ider } : {};
     if (p.spor === 'vederlag')
-      return {
-        id,
-        art: 'post',
-        ...p,
-        gjelder: [...p.gjelder],
-        ...(p.erstatter ? { erstatter: [...p.erstatter] } : {}),
-      };
+      return { id, art: 'post', ...p, gjelder: [...p.gjelder], ...erstatter };
     const frister: Postfrist[] = p.frister.map((f) => ({
       ...(registrertFrist(f.frist_id, kontekst.kontraktsfrister) ?? {
         ...(f.nummer ? { nummer: f.nummer } : {}),
@@ -272,143 +274,191 @@ export function postene(
       ...(p.omtale ? { omtale: p.omtale } : {}),
       frister,
       ...(gjengir ? { gjengir } : {}),
-      ...(p.erstatter ? { erstatter: [...p.erstatter] } : {}),
+      ...erstatter,
     };
   });
   const lagredeAvslag: Extract<Utsagn, { art: 'avslag' }>[] = avslag.map((a) => ({
     id: kontekst.nyId(),
     art: 'avslag',
     ...a,
-    ...(a.erstatter ? { erstatter: [...a.erstatter] } : {}),
   }));
   return {
     poster: lagret,
     avslag: lagredeAvslag,
-    erstattet: new Map(
-      [...lagret, ...lagredeAvslag].flatMap((x, i) => {
-        const e = erstatning[i];
-        return e ? [[x.id, e]] : [];
-      })
-    ),
+    omtaler: {
+      erstatning: erstatningene(lagret, erstattede, bestridt),
+      staar: detSomStaarEtterAvslagene(lagredeAvslag, lagret, kravene, bestridt),
+    },
   };
 }
 
-/**
- * EO-U59 regel 7 (BM-6): fradraget erstatter et bestridt fradrag, og hver kravpost det gjelder, står
- * i en sak som bestrider et fradrag det erstatter.
- */
-function svarerPaaFradraget(
-  p: Extract<PostIKommandoen, { spor: 'vederlag' }>,
-  bestridt: ReadonlyMap<string, { x: BestridtISaken; sak: SakenForPostene }>
-): boolean {
-  const sakene = (p.erstatter ?? []).flatMap((id) => {
-    const funnet = bestridt.get(id);
-    return funnet && erFradrag(funnet.x.utsagn) ? [funnet.sak] : [];
-  });
-  return (
-    sakene.length > 0 &&
-    p.gjelder.every((g) => sakene.some((s) => s.kravene.some((k) => k.gjelder === g)))
-  );
-}
+type Kravene = ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>;
+type Bestridt = ReadonlyMap<string, { x: BestridtISaken; sak: SakenForPostene }>;
+
+/** De bestridte utsagnene kravet står mot. */
+const bestridtAv = (noekkel: string, kravene: Kravene, bestridt: Bestridt): BestridtISaken[] =>
+  (kravene.get(noekkel)?.kravet.bestrider ?? []).flatMap((id) => bestridt.get(id)?.x ?? []);
+
+const kravetGjelderEtFradrag = (g: string, kravene: Kravene, bestridt: Bestridt): boolean =>
+  somStaar(bestridtAv(g, kravene, bestridt).map((x) => x.b)).some(erFradrag);
 
 /**
- * Det postene og avslagene erstatter, prøvd mot de bestridte utsagnene som virker i sakene (EO-U49
- * punkt 39 og 40, EO-U59 regel 1, 6 og 7), i rekkefølgen postene og så avslagene, eller det som
- * hindrer det. Hvert bestridt utsagn som virker, erstattes i endringsordren, og bare de.
+ * De bestridte utsagnene hver post erstatter: dem kravene posten svarer på, står mot (EO-U75), og
+ * dem byggherren oppgir for en post uten krav. Et utsagn med krav som ingen post svarer på, står
+ * (EO-U73 ledd 1).
  */
-function erstatningen(
+function detPosteneErstatter(
   poster: readonly PostIKommandoen[],
   avslag: readonly AvslagIKommandoen[],
-  kravene: ReadonlyMap<string, { kravet: Kravet; sak: SakenForPostene }>,
-  bestridt: ReadonlyMap<string, { x: BestridtISaken; sak: SakenForPostene }>
-): (ErstattetUtsagn | null)[] | Avvisning {
-  const alle = [
-    ...poster.map((p, i) => ({ hvor: `Post ${i + 1}`, p, spor: p.spor as Kravet['spor'] })),
-    ...avslag.map((a, i) => ({
-      hvor: `Avslag ${i + 1}`,
-      p: a,
-      spor: kravene.get(kravetsNoekkel(a.gjelder, a.saerskilt))!.kravet.spor,
-    })),
-  ];
-  const erstattetAv = new Map<string, string[]>();
-  for (const { hvor, p, spor } of alle)
+  kravene: Kravene,
+  bestridt: Bestridt
+): BestridtISaken[][] | Avvisning {
+  const ut: BestridtISaken[][] = [];
+  for (const [i, p] of poster.entries()) {
+    const saerskilt = p.spor === 'vederlag' ? p.saerskilt : undefined;
+    const erstatter = new Set(
+      p.gjelder.flatMap((g) => bestridtAv(kravetsNoekkel(g, saerskilt), kravene, bestridt))
+    );
     for (const id of p.erstatter ?? []) {
       const funnet = bestridt.get(id);
       if (!funnet)
         return avvis(
           'ERSTATTER_IKKE_BESTRIDT',
-          `${hvor} erstatter et utsagn som ingen KOE endringsordren omfatter, bestrider. Bare et utsagn som er bestridt, erstattes.`
+          `Post ${i + 1} erstatter et utsagn som ingen KOE endringsordren omfatter, bestrider. Bare et utsagn som er bestridt, erstattes.`
         );
-      if (funnet.x.b.spor !== spor)
+      if (funnet.x.b.spor !== p.spor)
         return avvis(
           'FEIL_SPOR_FOR_ERSTATNINGEN',
-          `${hvor} erstatter ${funnet.x.omtale}, som gjelder ${funnet.x.b.spor === 'frist' ? 'fristen' : 'vederlaget'}.`
+          `Post ${i + 1} erstatter ${funnet.x.omtale}, som gjelder ${funnet.x.b.spor === 'frist' ? 'fristen' : 'vederlaget'}.`
         );
-      erstattetAv.set(id, [...(erstattetAv.get(id) ?? []), hvor]);
+      erstatter.add(funnet.x);
     }
-  for (const [id, { x, sak }] of bestridt)
-    if (!erstattetAv.has(id))
+    ut.push([...erstatter]);
+  }
+  const avslaatt = new Set(avslag.map((a) => kravetsNoekkel(a.gjelder, a.saerskilt)));
+  for (const [id, { x, sak }] of bestridt) {
+    const erstatterne = poster.filter((_, i) => ut[i]!.includes(x));
+    const mot = sak.kravene.filter((k) => k.bestrider?.includes(id));
+    if (!erstatterne.length && !mot.length)
       return avvis(
         'BESTRIDT_UTEN_ERSTATNING',
-        `Totalentreprenøren bestrider ${x.omtale} i ${sak.omtalt}. Endringsordren har et utsagn som erstatter det.`
+        `Totalentreprenøren bestrider ${x.omtale} i ${sak.omtalt}, og har ikke sendt et krav mot det. Endringsordren har en post som erstatter det.`
       );
-  // EO-U59 regel 7 (BM-6) og EO-U63: et bestridt fradrag erstattes av et fradrag, eller av
-  // en post på 0 kr eller mer. Det som erstatter, svarer på kravpostene i KOE-en, og de får ingen
-  // egen post eller eget avslag.
-  for (const [id, { x, sak }] of bestridt) {
-    if (!erFradrag(x.utsagn)) continue;
-    const erstatterne = poster.filter((p) => p.erstatter?.includes(id));
-    const fradragene = erstatterne.filter((p) => erFradrag(p));
-    const svarene = fradragene.length ? fradragene : erstatterne;
     if (
-      !svarene.length ||
-      svarene.some((p) => !erFradrag(p) && (p.spor !== 'vederlag' || p.beloep === undefined))
+      erstatterne.length &&
+      mot.length &&
+      mot.every((k) => avslaatt.has(kravetsNoekkel(k.gjelder, k.saerskilt)))
     )
       return avvis(
-        'FRADRAGET_ERSTATTES_UTEN_FRADRAG',
-        `Totalentreprenøren bestrider ${x.omtale} i ${sak.omtalt}. Det erstattes av et fradrag, eller av en post med beløp når det nye beløpet er 0 kr eller mer, ikke av et avslag.`
+        'AVSLAATT_OG_ERSTATTET',
+        `Byggherren avslår kravet mot ${x.omtale}, så det står. En post kan ikke erstatte det i samme endringsordre.`
       );
-    const utenfor = sak.kravene.find((k) => !svarene.some((p) => p.gjelder.includes(k.gjelder)));
-    if (utenfor)
-      return avvis(
-        'KRAV_UTENFOR_FRADRAGET',
-        `${fradragene.length ? 'Fradraget' : 'Posten'} som erstatter ${x.omtale}, svarer på kravene i ${sak.omtalt}, og de får ingen egen post eller eget avslag.`
-      );
+    const hinder = erstatterne.length ? fradragetErstattes(x, sak, erstatterne) : null;
+    if (hinder) return hinder;
   }
+  return ut;
+}
+
+/**
+ * EO-U63 og EO-U72: det som kan erstatte et bestridt fradrag. Et fradrag med beløp erstattes av et
+ * fradrag, eller av poster på 0 kr eller mer når kravet er like stort som fradraget eller større. Et
+ * fradrag uten beløp erstattes av et fradrag med beløp alene, eller av et fradrag uten beløp og
+ * poster med beløp, hver for seg eller sammen.
+ */
+function fradragetErstattes(
+  { b, omtale, krevd }: BestridtISaken,
+  sak: SakenForPostene,
+  erstatterne: readonly PostIKommandoen[]
+): Avvisning | null {
+  const staar = somStaar([b]);
+  if (!staar.some(erFradrag)) return null;
+  const foer = beloepetSomStaar(staar);
+  const bestridelsen = `Totalentreprenøren bestrider ${omtale} i ${sak.omtalt}.`;
+  const andre = erstatterne.filter((p) => !erFradrag(p));
+  if (andre.some((p) => p.spor !== 'vederlag' || p.beloep === undefined))
+    return avvis(
+      'POST_MOT_FRADRAGET_UTEN_BELOEP',
+      `${bestridelsen} En post som erstatter fradraget, har et beløp på 0 kr eller mer.`
+    );
+  if (foer !== null && krevd !== null && andre.length && foer + krevd < 0n)
+    return avvis(
+      'KRAVET_ER_MINDRE_ENN_FRADRAGET',
+      `${bestridelsen} Kravet er mindre enn fradraget, så det erstattes av et fradrag med det nye beløpet, ikke av en post.`
+    );
+  if (
+    foer === null &&
+    erstatterne.length > 1 &&
+    erstatterne.some((p) => erFradrag(p) && p.spor === 'vederlag' && p.beloep !== undefined)
+  )
+    return avvis(
+      'FRADRAG_MED_BELOEP_OG_POST',
+      `${bestridelsen} Et nytt fradrag med beløp erstatter hele fradraget og står alene.`
+    );
+  return null;
+}
+
+/** Det hver post erstatter, omtalt, med beløpet eller dagene det blir, og forskjellen. */
+function erstatningene(
+  poster: readonly Endringsordrepost[],
+  erstattede: readonly BestridtISaken[][],
+  bestridt: Bestridt
+): Map<string, Erstatningen> {
+  const omtalene = (xs: readonly BestridtISaken[]) => [
+    ...new Set(xs.flatMap((x) => [x.omtale, ...x.b.staar.map(omtalenAvPosten)])),
+  ];
   const tilleggene = tilleggeneIEndringsordren(
-    alle.map(({ p }) => ('spor' in p ? { ...p, art: 'post' } : { ...p, art: 'avslag' })),
-    new Map(
-      [...bestridt].map(([id, { x, sak }]) => [
-        id,
-        { utsagn: x.utsagn, kravene: sak.kravene.map((k) => k.gjelder) },
-      ])
-    )
+    poster,
+    [...bestridt.values()].map(({ x, sak }) => ({
+      b: x.b,
+      kravene: sak.kravene.map((k) => k.gjelder),
+    }))
   );
-  return alle.map(({ p }, i) => {
-    if (!p.erstatter) return null;
-    const erstattede = p.erstatter.map((id) => bestridt.get(id)!);
-    const tillegget = tilleggene.get(i);
-    const [forrige] = erstattede.map((e) => e.x.utsagn);
-    // EO-U63: fradraget står med samme beløp som det bestridte fradraget.
-    const fradragetStaar =
-      erstattede.length === 1 &&
-      'spor' in p &&
-      p.spor === 'vederlag' &&
-      erFradrag(p) &&
-      erFradrag(forrige) &&
-      p.beloep !== undefined &&
-      'beloep' in forrige &&
-      p.beloep === forrige.beloep;
-    return {
-      utsagn: erstattede.map((e) => e.x.omtale),
-      saker: [...new Set(erstattede.map((e) => e.sak.omtalt))],
-      tillegg: tillegget?.tillegg ?? null,
-      ...(tillegget && (tillegget.antallNye > 1 || !('spor' in p))
-        ? { gruppen: tillegget.erstattet.map((id) => bestridt.get(id)!.x.omtale) }
-        : {}),
-      ...(fradragetStaar ? { fradragetStaar } : {}),
-    };
-  });
+  return new Map(
+    poster.flatMap((p, i) => {
+      const xs = erstattede[i]!;
+      if (!xs.length) return [];
+      const t = tilleggene.get(i);
+      const iGruppen = [...bestridt.values()].flatMap(({ x }) =>
+        t?.erstattet.includes(x.b.id) ? [x] : []
+      );
+      const erstatningen: Erstatningen = {
+        utsagn: omtalene(xs),
+        saker: [...new Set(xs.map((x) => bestridt.get(x.b.id)!.sak.omtalt))],
+        ...(p.spor === 'frist'
+          ? { dager: dageneMotDetSomStaar(p.frister, somStaar(xs.map((x) => x.b))) }
+          : t && t.nye !== null && t.erstattede !== null
+            ? {
+                beloepet: {
+                  blir: t.nye,
+                  foer: t.erstattede,
+                  ...(t.antallNye > 1 ? { samletFor: omtalene(iGruppen) } : {}),
+                },
+              }
+            : {}),
+      };
+      return [[p.id, erstatningen] as const];
+    })
+  );
+}
+
+/** EO-U73 ledd 1: postene som står etter hvert avslag, omtalt, når ingen post erstatter dem. */
+function detSomStaarEtterAvslagene(
+  avslag: readonly Extract<Utsagn, { art: 'avslag' }>[],
+  poster: readonly Endringsordrepost[],
+  kravene: Kravene,
+  bestridt: Bestridt
+): Map<string, string[]> {
+  const erstattet = new Set(poster.flatMap((p) => p.erstatter ?? []));
+  return new Map(
+    avslag.map((a) => [
+      a.id,
+      somStaar(
+        bestridtAv(kravetsNoekkel(a.gjelder, a.saerskilt), kravene, bestridt).map((x) => x.b)
+      )
+        .filter((p) => !erstattet.has(p.id))
+        .map(omtalenAvPosten),
+    ])
+  );
 }
 
 /**

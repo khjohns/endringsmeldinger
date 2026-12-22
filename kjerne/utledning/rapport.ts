@@ -22,7 +22,6 @@ import { type Oppgjoersform, type Part, type Spor } from '../typer.ts';
 import { datoenSomGjelder } from './dagene.ts';
 import {
   endringsordrebrevet,
-  erFradrag,
   gjeldendeKravene,
   postensNavn,
   utsagneneIEndringsordren,
@@ -40,6 +39,7 @@ import {
   type SakITellingen,
   type Stilling,
 } from './telling.ts';
+import { erFradrag } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 import { enighetene, sakslinjen, type Sakslinje } from './visning.ts';
 
@@ -117,7 +117,7 @@ export interface Kravhenvisning {
   beskrivelse: string | null;
 }
 
-interface Utsagnsrad {
+export interface Utsagnsrad {
   id: string;
   svarer_paa: Kravhenvisning[];
   erstatter: Utsagnsnavn[];
@@ -128,16 +128,12 @@ interface Utsagnsrad {
 }
 
 /**
- * Tillegget for gruppen av utsagn som erstatter (EO-U61). Det står ved den siste posten i gruppen,
- * eller ved avslaget når ingen post erstatter. `beloep` er `null` når tillegget ikke kan regnes.
+ * Tillegget for gruppen av poster som erstatter (EO-U61). Det står ved den siste posten i gruppen.
+ * `beloep` er `null` når tillegget ikke kan regnes.
  */
 export interface Tillegget {
   beloep: number | null;
   erstattet: Utsagnsnavn[];
-}
-
-export interface Avslagsrad extends Utsagnsrad {
-  tillegg: Tillegget | null;
 }
 
 /** Raden for en post om vederlag, også i arket «Poster» i Excel-fila (U-16, U-20). */
@@ -178,7 +174,7 @@ export interface Endringsordrerad {
   gir_fristforlengelse: boolean;
   poster: Vederlagspostrad[];
   fristposter: Fristpostrad[];
-  avslag: Avslagsrad[];
+  avslag: Utsagnsrad[];
 }
 
 /** Summene og antallene for prosjektet eller en gruppe. Ingen sum av svarene, enighetene eller dagene. */
@@ -409,7 +405,7 @@ function endringsordrerad(
   const rad = (x: UtsagnIEndringsordren): Utsagnsrad => ({
     id: x.id,
     svarer_paa: [x.gjelder].flat().flatMap((id) => kravene.get(id) ?? []),
-    erstatter: navnene(x.erstatter),
+    erstatter: x.art === 'post' ? navnene(x.erstatter) : [],
     erstattet_av: navnene(telt.erstattetAv[x.id]),
     bestridt_i: bestridtI.get(x.id) ?? null,
   });
@@ -419,10 +415,10 @@ function endringsordrerad(
   };
   const poster: Vederlagspostrad[] = [];
   const fristposter: Fristpostrad[] = [];
-  const avslag: Avslagsrad[] = [];
+  const avslag: Utsagnsrad[] = [];
   for (const x of eo.utsagn.values()) {
     if (x.art === 'avslag') {
-      avslag.push({ ...rad(x), tillegg: tillegget(x.id) });
+      avslag.push(rad(x));
       continue;
     }
     const felles = { ...rad(x), navn: navn.get(x.id)!.navn!, omtale: x.omtale ?? null };

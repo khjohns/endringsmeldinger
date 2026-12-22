@@ -364,6 +364,24 @@ export const BREVTEKSTENS_ORDLYD = {
   },
 };
 
+/**
+ * EO-U73 ledd 2: hva posten, fradraget eller fristen blir, og forskjellen fra det som står.
+ * `kilden` sier hvem som mener det, når det ikke er en endringsordre som gjør det.
+ */
+export const OPPGJOERETS_ORD = {
+  kilden: { krav: 'Med kravet', svar: 'Med byggherrens svar' },
+  blir: (kilden: string | null, hva: string, verdi: string) =>
+    kilden === null ? `${stor(hva)} blir ${verdi}.` : `${kilden} blir ${hva} ${verdi}.`,
+  posten: 'posten',
+  fradraget: 'fradraget',
+  samletFor: (utsagn: string[]) => `det samlede oppgjøret for ${liste(utsagn)}`,
+  fristen: (frist: string) => `fristforlengelsen for ${frist}`,
+  etFradrag: (beloep: string) => `et fradrag på ${beloep}`,
+  forskjellen: (verdi: string, retning: 'mer' | 'mindre' | 'større') =>
+    `Det er ${verdi} ${retning} enn før.`,
+  uendret: 'Det er det samme som før.',
+};
+
 // ---------- Endringsordren i en EO-sak (`endringsordretekst` i `brevtekst.ts`) ----------
 
 /** Konsekvensene endringen kan ha, i rekkefølgen i skjemaet (BF-06). */
@@ -410,22 +428,14 @@ export const ENDRINGSORDRENS_ORD = {
       frist: (sak: string) => `avslaget på kravet om fristforlengelse i ${sak}`,
     },
   },
-  /**
-   * EO-U49 punkt 39 og 40, EO-U57: det posten eller avslaget erstatter, med KOE-en som bestrider
-   * det, og tillegget når det regnes. Ordlyden er design.
-   */
+  /** EO-U73 ledd 1: postene, fradraget eller dagene som står når byggherren avslår kravet. */
+  avslagetEndrerIkke: (poster: string[]) => `${liste(poster)} står som før.`,
+  /** EO-U49 punkt 39 og 40: det posten erstatter, med KOE-en som bestrider det. */
   erstatter: {
     post: (navn: string, sakensKode: string) => `${navn} i endringsordre ${sakensKode}`,
     avslag: (sakensKode: string) => `et avslag i endringsordre ${sakensKode}`,
-    linje: (hva: 'Posten' | 'Avslaget', utsagn: string[], saker: string[]) =>
-      `${hva} erstatter ${liste(utsagn)}, som totalentreprenøren bestrider i ${liste(saker)}.`,
-    tillegg: (beloep: string) => `Tillegget mot det posten erstatter, er ${beloep}.`,
-    /** EO-U61: tillegget for gruppen, når flere poster eller avslag erstatter. */
-    tilleggForGruppen: (utsagn: string[], beloep: string) =>
-      `Tillegget samlet for det som erstatter ${liste(utsagn)}, er ${beloep}.`,
-    /** EO-U63: fradraget som erstatter, har samme beløp som det bestridte. */
-    fradragetStaar: (utsagn: string[]) =>
-      `Fradraget i ${liste(utsagn)} står. Dette er ikke et nytt fradrag.`,
+    linje: (utsagn: string[], saker: string[]) =>
+      `Posten erstatter ${liste(utsagn)}. Totalentreprenøren bestrider det i ${liste(saker)}.`,
   },
   /** EO-U49 punkt 21–24 og 69–70: postene og avslagene, med kravene under posten. */
   poster: {

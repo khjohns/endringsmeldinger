@@ -18,6 +18,7 @@ import {
   type Kravet,
   type Utsagn,
 } from '../typer.ts';
+import { bestridtAvKravet } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 import { ikkeForstaatt } from './utled.ts';
 
@@ -29,17 +30,6 @@ export function endringsordrebrevet(journal: readonly Domenehendelse[]): Dokumen
 
 /** En post eller et avslag i endringsordren. */
 export type UtsagnIEndringsordren = Extract<Utsagn, { art: 'post' | 'avslag' }>;
-
-/**
- * Et fradrag: en post om vederlag under 0 kr, eller uten beløp etter enhetsprisene (GFK-U37,
- * GFK-U38). Et avslag har ikke spor og er aldri et fradrag.
- */
-export const erFradrag = (
-  p: UtsagnIEndringsordren | { spor: string; fradrag?: boolean; beloep?: number }
-): boolean =>
-  'spor' in p &&
-  p.spor === 'vederlag' &&
-  (p.fradrag === true || (p.beloep !== undefined && p.beloep < 0));
 
 /** Postene og avslagene i brevet med endringsordren, etter ID. */
 export const utsagneneIEndringsordren = (d: Dokument): Map<string, UtsagnIEndringsordren> =>
@@ -58,19 +48,24 @@ export function postensNavn(
 
 /**
  * Kravene og kravpostene i KOE-en en endringsordre tar stilling til (EO-U49 punkt 69): kravpostene
- * og produktivitetsposten i vederlagskravet, og fristkravet, når kravet ikke er trukket.
+ * og produktivitetsposten i vederlagskravet, og fristkravet, når kravet ikke er trukket, med de
+ * bestridte utsagnene hvert krav står mot (EO-U75).
  */
 export function gjeldendeKravene(u: Utledning): Kravet[] {
   const { vederlag: v, frist: f } = u.spor;
   const kravene: Kravet[] = [];
+  const legg = (kravet: Kravet, bestrider?: string) => {
+    const bestridt = bestridtAvKravet(u, kravet, bestrider).map((b) => b.id);
+    kravene.push({ ...kravet, ...(bestridt.length ? { bestrider: bestridt } : {}) });
+  };
   if (!v.trukket && v.gjeldendeKrav) {
     const innhold = innholdIVederlaget(v.gjeldendeKrav);
     for (const p of innhold.kravposter)
-      kravene.push({ spor: 'vederlag', gjelder: p.id, betegnelse: p.betegnelse });
+      legg({ spor: 'vederlag', gjelder: p.id, betegnelse: p.betegnelse }, p.bestrider);
     if (innhold.saerskilt.produktivitet)
-      kravene.push({ spor: 'vederlag', gjelder: v.gjeldendeKrav.id, saerskilt: 'produktivitet' });
+      legg({ spor: 'vederlag', gjelder: v.gjeldendeKrav.id, saerskilt: 'produktivitet' });
   }
-  if (!f.trukket && f.gjeldendeKrav) kravene.push({ spor: 'frist', gjelder: f.gjeldendeKrav.id });
+  if (!f.trukket && f.gjeldendeKrav) legg({ spor: 'frist', gjelder: f.gjeldendeKrav.id });
   return kravene;
 }
 

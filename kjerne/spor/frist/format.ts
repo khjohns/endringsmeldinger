@@ -166,7 +166,11 @@ export const STANDPUNKT_I_FRISTEN: Record<
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),
   // KA-U74: ett standpunkt om dagene for hver frist i kravet.
-  dager: objekt({ ...artfelt('dager'), gjelder: ID }, ['id', 'art', 'gjelder']),
+  dager: objekt({ ...artfelt('dager'), gjelder: ID, blir_null: { const: true } }, [
+    'id',
+    'art',
+    'gjelder',
+  ]),
 };
 
 const FRISTRESULTAT: Skjema = { enum: [...FRISTRESULTATER] };
@@ -260,6 +264,14 @@ export const godkjennerDagerIEtLag = (utregning: Record<string, unknown>): boole
   'frister' in utregning &&
   [...dageneILagene(utregning).values()].some((lagene) => lagene.some((d) => d !== null && d > 0));
 
+/**
+ * Svaret avslår prinsipalt hele fristkravet: hver frist, også når varselet kom for sent (EO-U73
+ * ledd 1).
+ */
+export const fristkravetErAvslaatt = (svar: Pick<Svar, 'utregning'>): boolean =>
+  'frister' in svar.utregning &&
+  utregningIFristen(svar.utregning).frister.every((f) => f.resultat === 'avslaatt');
+
 type Data = Record<string, unknown>;
 
 /** Raden for fristen `gjelder` i utregningen. */
@@ -309,6 +321,7 @@ function standpunktIFristen(e: Data, utregning: Data, sti: string): Standpunkt |
         gjelder,
         resultat: (rad.subsidiaert_resultat ?? rad.resultat) as Fristresultat,
         vurdert: (rad.subsidiaert_godkjent_dager ?? rad.godkjent_dager) as number,
+        ...(e.blir_null ? { blirNull: true } : {}),
       };
     }
     default:
