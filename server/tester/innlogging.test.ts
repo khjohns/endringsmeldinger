@@ -505,6 +505,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       return svar.recordset.map((m) => m.catenda_subject);
     }
 
+    /** `synced_at` for den lagrede medlemslisten i prosjektet. */
+    async function lagretHentet(prosjektId: string): Promise<Date> {
+      const svar = await r().input('p', prosjektId).query<{
+        synced_at: Date;
+      }>('SELECT synced_at FROM koe.app_membership_sync WHERE project_id = @p');
+      return svar.recordset[0].synced_at;
+    }
+
     const som = (b: CatendaBruker): Medlem => ({
       subjekt: b.subjekt,
       epost: b.epost,
@@ -623,6 +631,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       expect(await aktive(p.id)).toEqual([bruker.subjekt]);
       catendaProsjekter = new Set();
       underHentingen = async () => {
+        // Basens klokke kan stå stille under last, og da skrives ikke listen (#3256).
+        await basensKlokkeEtter(eier(), await lagretHentet(p.id));
         const { skrevet } = await synkroniserProsjekt(eier(), p.id, async () => [som(bruker)]);
         expect(skrevet).toBe(true);
       };

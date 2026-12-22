@@ -14,14 +14,20 @@ import { catendaId, uuidMedBindestreker } from '../autorisasjon.ts';
 import { CatendaAvvisning, TOPICTYPE, type Boardstatus, type CatendaOAuth } from '../catenda.ts';
 import { feilnummer, type Pool } from '../datalag.ts';
 import {
+  BoardFinnes,
   BOARDETS_OPPSETT,
+  endreKontraktsteam,
   kjoer,
   kontraktsteamFra,
   lesFristtabell,
   lesKontraktsparter,
   lesKontraktsteam,
+  registrerNyKontrakt,
   Registreringsfeil,
+  settKontraktsfrist,
+  type Avhengigheter,
   type Kontraktsteam,
+  type NyKontrakt,
 } from '../registrering.ts';
 import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts';
@@ -133,6 +139,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     };
     boardene = [];
     avvisEndring = null;
+    naarBoardetErOpprettet = null;
   });
   /** Statusen Catenda avviser endringene i boardet med, når den er satt. */
   let avvisEndring: number | null;
@@ -156,8 +163,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     if (o) await rydd(o);
   }, 60_000);
 
-  function skript(...argv: string[]) {
-    return kjoer(argv, {
+  /** Kjøres når Catenda har opprettet et board, før registreringen lagres. */
+  let naarBoardetErOpprettet: (() => Promise<unknown>) | null = null;
+
+  function avhengigheter(): Avhengigheter {
+    return {
       pool: async () => drift.pool,
       catenda: () => ({
         oauth: {
@@ -178,6 +188,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
             const id = catendaId(randomUUID())!;
             boardene.push({ id, navn });
             boardProsjekt.set(id, catendaId(prosjekt)!);
+            await naarBoardetErOpprettet?.();
             return id;
           },
           opprettType: async (_: string, { navn }: { navn: string }) =>
@@ -194,8 +205,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         token: async () => 'token',
       }),
       skriv: (linje) => linjer.push(linje),
-    });
+    };
   }
+
+  const skript = (...argv: string[]) => kjoer(argv, avhengigheter());
 
   const teamArgumenter = (t: Kontraktsteam[]) => [
     ...t.flatMap((x) => [`--${x.contract_role.toLowerCase()}`, x.team_id]),
@@ -265,6 +278,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.kontroller_bytte',
       'koe_driftsrolle EXECUTE koe_drift.kontroller_mappe',
       'koe_driftsrolle EXECUTE koe_drift.registrer_entra_identitet',
+      'koe_driftsrolle EXECUTE koe_drift.registrer_kontrakt',
       'koe_driftsrolle EXECUTE koe_drift.registrer_prosjekt',
       'koe_driftsrolle EXECUTE koe_drift.registrer_samleprosjekt',
       'koe_driftsrolle EXECUTE koe_drift.rett_samleprosjekt',
@@ -451,7 +465,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
 
   it('et nytt Catenda-prosjekt uten --bh og --te avvises med 52067, og koblingen og teamene står (#836)', async () => {
     const r = await registrerPaaNytt(false, null, { nyMappe: randomUUID() });
-    expect(await avvisning(r.kall)).toBe(52067);
+    expect(await avvisning(r.kall)).toMatch(/\(52067\)/);
     expect(await kobling(r.prosjekt)).toEqual({
       catenda: r.catendaProsjekt,
       mappe: r.mappe,
@@ -579,7 +593,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       '--mappe',
       randomUUID()
     );
-    expect(await avvisning(kall)).toBe(52067);
+    expect(await avvisning(kall)).toMatch(/\(52067\)/);
     expect(await prosjektrad(prosjekt)).not.toMatchObject({ name: 'Uten kobling' });
   });
 
@@ -867,8 +881,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       const flyttet = foer.map((t) =>
         t.team_id === catendaId(o.prosjekt.teTeam) ? { ...t, contract_role: 'BH' as const } : t
       );
-      expect(await avvisning(sett([...flyttet, { team_id: team(), contract_role: 'TE' }]))).toBe(
-        52064
+      expect(await avvisning(sett([...flyttet, { team_id: team(), contract_role: 'TE' }]))).toMatch(
+        /\(52064\)/
       );
       expect((await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team).toEqual(foer);
     });
@@ -971,7 +985,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     it('et team som fjernes, avvises med 52064, og teamene står', async () => {
       const foer = (await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team;
       const uten = foer.filter((t) => t.team_id !== catendaId(o.prosjekt.bhTeam));
-      expect(await avvisning(sett(uten))).toBe(52064);
+      expect(await avvisning(sett(uten))).toMatch(/\(52064\)/);
       expect((await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team).toEqual(foer);
     });
   });
@@ -1655,6 +1669,442 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       for (const [navn, verdi] of Object.entries(inn)) r.input(navn, verdi);
       expect(await avvisning(r.execute(prosedyre))).toBe(229);
     }
+  });
+
+  // Kildene er #3245 og BF-54 (U-6, D-1, D-3, D-5, T-3 og T-7).
+  describe('hele registreringen i én transaksjon (#3245)', () => {
+    const TE_TEAM = team();
+    const BH_TEAM = team();
+
+    function nyKontrakt(endring: Partial<NyKontrakt> = {}): NyKontrakt {
+      iCatenda = new Map([
+        [BH_TEAM, 'Byggherren'],
+        [TE_TEAM, 'Totalentreprenøren'],
+      ]);
+      return {
+        navn: 'Kvernhaugen brannstasjon',
+        beskrivelse: null,
+        catendaProsjekt: randomUUID(),
+        bibliotek: randomUUID(),
+        mappe: randomUUID(),
+        board: { opprett: 'Endringsmeldinger' },
+        team: { bh: [BH_TEAM], te: [TE_TEAM], enTotalentreprenoer: true },
+        samleprosjekt: {
+          navn: 'Kvernhaugen',
+          nummer: randomUUID().slice(0, 8),
+          prosjekttype: null,
+          adresse: 'Kvernveien 1',
+          websakSaksnummer: null,
+        },
+        parter: {
+          byggherre_navn: 'Byggherren KF',
+          totalentreprenor_navn: 'Entreprenøren AS',
+          kontraktsforkortelse: 'KB1',
+          kontraktsnavn: 'K201 Totalentreprise',
+          websak_saksnummer: null,
+          byggherre_representant_navn: 'Kari Nordmann',
+          byggherre_representant_stilling: null,
+          totalentreprenor_representant_navn: null,
+          totalentreprenor_representant_stilling: null,
+          bh_kopiliste: '[{"navn":"Rådgiveren","organisasjon":"Råd AS"}]',
+          te_kopiliste: null,
+          bh_opplysninger: null,
+          te_opplysninger: '{"organisasjonsnummer":"123456789","epost":"post@te.example"}',
+        },
+        kontraktssum: 12_000_000.5,
+        frister: [
+          {
+            nummer: 'E.1.1',
+            navn: 'Overtakelse',
+            dato: '2028-06-30',
+            dagmulktbelagt: true,
+            satsopplysninger: { grunnlag: 'kontraktssum', promille: 1, minstebeloep: 3000 },
+          },
+          {
+            nummer: null,
+            navn: 'Tett bygg',
+            dato: '2027-10-01',
+            dagmulktbelagt: true,
+            satsopplysninger: {
+              grunnlag: 'delens_verdi',
+              promille: 0.5,
+              minstebeloep: 1500,
+              delensVerdi: 4_000_000,
+            },
+          },
+          {
+            nummer: null,
+            navn: 'Oppstart',
+            dato: '2027-01-04',
+            dagmulktbelagt: false,
+            satsopplysninger: null,
+          },
+        ],
+        ...endring,
+      };
+    }
+
+    const registrer = (k: NyKontrakt) => registrerNyKontrakt(avhengigheter(), 'org-fast', k);
+
+    /** Radene i hver tabell registreringen skriver til, for hele basen. */
+    async function antallRader() {
+      const svar = await o.datalag.base.pool.request().query(
+        `SELECT (SELECT COUNT(*) FROM koe.projects) AS kontrakter,
+                (SELECT COUNT(*) FROM koe.samleprosjekt) AS prosjekter,
+                (SELECT COUNT(*) FROM koe.catenda_project_configs) AS koblinger,
+                (SELECT COUNT(*) FROM koe.catenda_contract_teams) AS team,
+                (SELECT COUNT(*) FROM koe.kontraktsparter) AS parter,
+                (SELECT COUNT(*) FROM koe.kopimottaker) AS kopimottakere,
+                (SELECT COUNT(*) FROM koe.partsopplysninger) AS partsopplysninger,
+                (SELECT COUNT(*) FROM koe.kontraktssum) AS summer,
+                (SELECT COUNT(*) FROM koe.kontraktsfrist) AS frister`
+      );
+      return svar.recordset[0];
+    }
+
+    async function samleprosjektet(prosjekt: string) {
+      const svar = await o.datalag.base.pool
+        .request()
+        .input('p', prosjekt)
+        .query<{
+          id: string;
+          navn: string;
+          nummer: string;
+          adresse: string;
+        }>(
+          `SELECT s.id, s.navn, s.nummer, s.adresse FROM koe.samleprosjekt s
+           JOIN koe.projects p ON p.samleprosjekt_id = s.id WHERE p.id = @p`
+        );
+      return svar.recordset[0];
+    }
+
+    it('lagrer prosjektet, koblingen, teamene, partene, kontraktssummen og fristene, med en ID løsningen lager og den faste virksomheten (T-7)', async () => {
+      const k = nyKontrakt();
+      const svar = await registrer(k);
+      expect(svar).toEqual({
+        prosjekt: expect.stringMatching(/^[0-9a-f-]{36}$/),
+        nytt: true,
+        organisasjon_id: 'org-fast',
+        board: uuidMedBindestreker(boardene[0].id),
+      });
+      const { prosjekt } = svar;
+      expect(await prosjektrad(prosjekt)).toEqual({
+        name: k.navn,
+        organisasjon_id: 'org-fast',
+        is_active: true,
+      });
+      expect(await samleprosjektet(prosjekt)).toMatchObject({
+        navn: 'Kvernhaugen',
+        nummer: (k.samleprosjekt as { nummer: string }).nummer,
+        adresse: 'Kvernveien 1',
+      });
+      expect(await kobling(prosjekt)).toEqual({
+        catenda: k.catendaProsjekt,
+        mappe: k.mappe,
+        board: svar.board,
+      });
+      expect(new Set((await lesKontraktsteam(drift.pool, prosjekt))?.team)).toEqual(
+        new Set([
+          { team_id: BH_TEAM, contract_role: 'BH' },
+          { team_id: TE_TEAM, contract_role: 'TE' },
+        ])
+      );
+      const parter = (await lesKontraktsparter(drift.pool, prosjekt))!;
+      expect(parter).toMatchObject({
+        byggherre_navn: 'Byggherren KF',
+        totalentreprenor_navn: 'Entreprenøren AS',
+        kontraktsforkortelse: 'KB1',
+        kontraktsnavn: 'K201 Totalentreprise',
+        websak_saksnummer: null,
+        byggherre_representant_navn: 'Kari Nordmann',
+        totalentreprenor_representant_navn: null,
+      });
+      expect(JSON.parse(parter.bh_kopiliste!)).toEqual([
+        { navn: 'Rådgiveren', organisasjon: 'Råd AS' },
+      ]);
+      expect(JSON.parse(parter.te_opplysninger!)).toEqual({
+        organisasjonsnummer: '123456789',
+        epost: 'post@te.example',
+      });
+      const tabell = await lesFristtabell(drift.pool, prosjekt);
+      expect(tabell.kontraktssum).toBe(12_000_000.5);
+      expect(
+        tabell.frister
+          .map(({ nummer, navn, dato, dagmulktbelagt, satsopplysninger }) => ({
+            nummer,
+            navn,
+            dato,
+            dagmulktbelagt,
+            satsopplysninger,
+          }))
+          .sort(
+            (x, y) =>
+              k.frister.findIndex((f) => f.navn === x.navn) -
+              k.frister.findIndex((f) => f.navn === y.navn)
+          )
+      ).toEqual(k.frister);
+    });
+
+    it('to kontrakter kan registreres på samme prosjekt, og et prosjekt som ikke finnes, avvises', async () => {
+      const foerste = await samleprosjektet((await registrer(nyKontrakt())).prosjekt);
+      boardene = [];
+      const { prosjekt } = await registrer(nyKontrakt({ samleprosjekt: { id: foerste.id } }));
+      expect((await samleprosjektet(prosjekt)).id).toBe(foerste.id);
+      expect(
+        await avvisning(registrer(nyKontrakt({ samleprosjekt: { id: randomUUID() } })))
+      ).toMatch(/\(52088\)/);
+    });
+
+    it.each<[string, () => Partial<NyKontrakt>, RegExp]>([
+      [
+        'den siste fristen har et navn som er brukt',
+        () => ({
+          frister: [...nyKontrakt().frister, { ...nyKontrakt().frister[0], nummer: null }],
+        }),
+        /\(52079\)/,
+      ],
+      ['kontraktssummen er 0', () => ({ kontraktssum: 0 }), /\(52075\)/],
+      [
+        'navnet på byggherren er tomt',
+        () => ({ parter: { ...nyKontrakt().parter, byggherre_navn: '' } }),
+        /\(52065\)/,
+      ],
+      [
+        'prosjektet ikke har et navn',
+        () => ({ samleprosjekt: { ...nyKontrakt().samleprosjekt, navn: '' } as never }),
+        /\(52065\)/,
+      ],
+      ['kontrakten ikke har en mappe (LV-U106)', () => ({ mappe: null }), /\(52086\)/],
+    ])('når %s, lagres ingenting, og Catenda kalles ikke', async (_, endring, feil) => {
+      const foer = await antallRader();
+      catendaKall = 0;
+      expect(await avvisning(registrer(nyKontrakt(endring())))).toMatch(feil);
+      expect(await antallRader()).toEqual(foer);
+      expect(catendaKall).toBe(0);
+      expect(boardene).toHaveLength(0);
+    });
+
+    it('når den endelige lagringen feiler på den siste delen, står ingenting igjen', async () => {
+      const k = nyKontrakt();
+      const foer = await antallRader();
+      await expect(
+        drift.pool
+          .request()
+          .input('prosjekt', 'p-halv')
+          .input('navn', k.navn)
+          .input('beskrivelse', null)
+          .input('organisasjon', 'org-1')
+          .input('catenda_prosjekt', k.catendaProsjekt)
+          .input('bibliotek', k.bibliotek)
+          .input('mappe', k.mappe)
+          .input('board', null)
+          .input('team', JSON.stringify(naaFor()))
+          .input('samleprosjekt_navn', 'Halvt')
+          .input('byggherre', 'B')
+          .input('totalentreprenor', 'T')
+          .input('kontraktsforkortelse', 'H1')
+          .input('kontraktssum', 100)
+          .input('frister', '[{"navn":"S","dato":"2027-02-30","dagmulktbelagt":false}]')
+          .execute('koe_drift.registrer_kontrakt')
+      ).rejects.toMatchObject({ number: 52077 });
+      expect(await antallRader()).toEqual(foer);
+    });
+
+    it('feiler basen etter at boardet er opprettet, fullføres registreringen med det samme boardet (T-3)', async () => {
+      const k = nyKontrakt();
+      const foer = await antallRader();
+      const base = o.datalag.base.pool;
+      naarBoardetErOpprettet = () =>
+        base.request().query('DENY EXECUTE ON koe_drift.registrer_kontrakt TO koe_driftsrolle');
+      let feil: unknown;
+      try {
+        feil = await registrer(k).catch((x: unknown) => x);
+      } finally {
+        await base
+          .request()
+          .query('GRANT EXECUTE ON koe_drift.registrer_kontrakt TO koe_driftsrolle');
+      }
+      expect(feil).toBeInstanceOf(BoardFinnes);
+      expect(await antallRader()).toEqual(foer);
+      expect(boardene).toHaveLength(1);
+
+      const { board } = feil as BoardFinnes;
+      const svar = await registrer({ ...k, board: { id: board } });
+      expect(svar.board).toBe(uuidMedBindestreker(boardene[0].id));
+      expect(boardene).toHaveLength(1);
+    });
+
+    it('den samme registreringen på nytt uten boardet avvises med boardet som finnes, og oppretter ikke et til', async () => {
+      const k = nyKontrakt();
+      naarBoardetErOpprettet = () => Promise.reject(new Error('Catenda svarte ikke'));
+      await expect(registrer(k)).rejects.toThrow('Catenda svarte ikke');
+      const feil = await registrer(k).catch((x: unknown) => x);
+      expect(feil).toBeInstanceOf(BoardFinnes);
+      expect((feil as BoardFinnes).board).toBe(boardene[0].id);
+      expect(boardene).toHaveLength(1);
+    });
+
+    it('avviser basen etter at boardet er opprettet, har feilen både boardet og nummeret fra basen', async () => {
+      const k = nyKontrakt();
+      naarBoardetErOpprettet = async () => {
+        naarBoardetErOpprettet = null;
+        await registrer({ ...k, board: null, samleprosjekt: nyKontrakt().samleprosjekt });
+      };
+      const feil = await registrer(k).catch((x: unknown) => x);
+      expect(feil).toBeInstanceOf(BoardFinnes);
+      expect((feil as BoardFinnes).nummer).toBe(52091);
+    });
+
+    it('skriptet sier hvilket --board registreringen fullføres med, når oppsettet av boardet feiler', async () => {
+      boardet.typer = ['Clash'];
+      avvisEndring = 403;
+      const k = nyKontrakt();
+      const kall = skript(
+        'registrer',
+        '--prosjekt',
+        `p-reg-${randomUUID().slice(0, 8)}`,
+        '--navn',
+        k.navn,
+        '--organisasjon',
+        'org-1',
+        '--catenda-prosjekt',
+        k.catendaProsjekt,
+        '--bibliotek',
+        k.bibliotek,
+        '--mappe',
+        k.mappe!,
+        '--opprett-board',
+        'Endringsmeldinger'
+      );
+      const melding = await avvisning(kall);
+      expect(melding).toMatch(/ikke full tilgang til boardet/);
+      expect(melding).toContain(`Bruk --board ${uuidMedBindestreker(boardene[0].id)}.`);
+    });
+
+    describe('et Catenda-prosjekt som er i bruk (DL-U17 punkt 3)', () => {
+      it('avvises med navnet og ID-en til kontrakten som har det, før Catenda kalles', async () => {
+        const k = nyKontrakt();
+        const { prosjekt } = await registrer(k);
+        const melding = `Catenda-prosjektet er i bruk av kontrakten «K201 Totalentreprise» med prosjekt-ID-en ${prosjekt} (52091).`;
+        catendaKall = 0;
+        expect(await avvisning(registrer(nyKontrakt({ catendaProsjekt: k.catendaProsjekt })))).toBe(
+          melding
+        );
+        expect(
+          await avvisning(
+            skript(
+              'registrer',
+              '--prosjekt',
+              'p-opptatt',
+              '--navn',
+              'Opptatt',
+              '--organisasjon',
+              'org-1',
+              '--catenda-prosjekt',
+              k.catendaProsjekt,
+              '--bibliotek',
+              randomUUID(),
+              '--mappe',
+              randomUUID()
+            )
+          )
+        ).toBe(melding);
+        expect(catendaKall).toBe(0);
+        expect(await prosjektrad('p-opptatt')).toBeUndefined();
+      });
+
+      it('nevner prosjektnavnet når kontrakten ikke har et navn', async () => {
+        const { catendaProsjekt } = await nyttProsjekt([]);
+        expect(await avvisning(registrer(nyKontrakt({ catendaProsjekt })))).toMatch(
+          /kontrakten «Registrert» .*\(52091\)/
+        );
+      });
+
+      it('to samtidige registreringer gir én kontrakt, og den andre avvises med 52091', async () => {
+        const catendaProsjekt = randomUUID();
+        const utfall = await Promise.allSettled([
+          registrer(nyKontrakt({ catendaProsjekt, board: null })),
+          registrer(nyKontrakt({ catendaProsjekt, board: null })),
+        ]);
+        expect(utfall.filter((u) => u.status === 'fulfilled')).toHaveLength(1);
+        const avvist = utfall.find((u) => u.status === 'rejected');
+        expect((avvist?.reason as Registreringsfeil).nummer).toBe(52091);
+      });
+    });
+
+    describe('kontrollene av teamene uten kommandolinja (DL-U17 punkt 2–4)', () => {
+      const valg = (bh: string[], te: string[], enTotalentreprenoer = true) => ({
+        bh,
+        te,
+        enTotalentreprenoer,
+      });
+
+      it.each([
+        [
+          'uten bekreftelsen av én totalentreprenør',
+          valg([BH_TEAM], [TE_TEAM], false),
+          /ikke bekreftet/,
+        ],
+        ['med samme team for begge partene', valg([BH_TEAM], [BH_TEAM]), /både BH og TE/],
+        ['uten team for totalentreprenøren', valg([BH_TEAM], []), Registreringsfeil],
+        [
+          'med et team som ikke er i Catenda-prosjektet',
+          valg([BH_TEAM], [team()]),
+          /finnes ikke i Catenda/,
+        ],
+      ])('registreringen og endringen avvises %s', async (_, t, feil) => {
+        const foer = await antallRader();
+        await expect(registrer(nyKontrakt({ team: t }))).rejects.toThrow(feil);
+        expect(await antallRader()).toEqual(foer);
+        expect(boardene).toHaveLength(0);
+
+        const teamFoer = (await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team;
+        await expect(endreKontraktsteam(avhengigheter(), o.prosjekt.id, t)).rejects.toThrow(feil);
+        expect((await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team).toEqual(teamFoer);
+      });
+
+      it('et team kan ikke fjernes når kontrakten har saker (punkt 4)', async () => {
+        nyKontrakt();
+        const feil = await endreKontraktsteam(
+          avhengigheter(),
+          o.prosjekt.id,
+          valg([BH_TEAM], [TE_TEAM])
+        ).catch((x: unknown) => x);
+        expect((feil as Registreringsfeil).nummer).toBe(52064);
+      });
+    });
+
+    it('en frist med en dato som ikke finnes, avvises også uten kommandolinja', async () => {
+      const [frist] = nyKontrakt().frister;
+      await expect(
+        settKontraktsfrist(drift.pool, o.prosjekt.id, null, { ...frist, dato: '2027-02-30' })
+      ).rejects.toThrow(/ÅÅÅÅ-MM-DD: 2027-02-30/);
+    });
+
+    it.each([
+      ['{}', 52092],
+      ['["S"]', 52092],
+      ['[{"navn":"S","dato":"2027-06-30"}]', 52077],
+      [
+        '[{"navn":"S","dato":"2027-06-30","dagmulktbelagt":true,"satsgrunnlag":"fast_beloep","beloep_per_dag":"x"}]',
+        52078,
+      ],
+    ])('prosedyren avviser fristlisten %s med %i', async (frister, nummer) => {
+      const kall = drift.pool
+        .request()
+        .input('prosjekt', `p-${randomUUID()}`)
+        .input('navn', 'N')
+        .input('beskrivelse', null)
+        .input('organisasjon', 'org-1')
+        .input('catenda_prosjekt', randomUUID())
+        .input('bibliotek', randomUUID())
+        .input('mappe', randomUUID())
+        .input('board', null)
+        .input('team', null)
+        .input('frister', frister)
+        .execute('koe_drift.registrer_kontrakt');
+      expect(await avvisning(kall)).toBe(nummer);
+    });
   });
 });
 
