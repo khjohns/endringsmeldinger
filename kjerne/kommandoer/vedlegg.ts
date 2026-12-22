@@ -4,6 +4,7 @@
  * etter samme bestemmelse (VS-U74).
  */
 
+import { omtalen } from '../frosset/brevdeler.ts';
 import { gjeldendeRegistreringer } from '../utledning/registreringen.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kravSomVarsler } from '../utledning/varslene.ts';
@@ -39,6 +40,23 @@ export function sammeDokument(
   const innholdet = innholdetIDokumentet(d);
   return innholdet.size === vedlagte.size && [...innholdet].every((x) => vedlagte.has(x));
 }
+
+/** Brevene totalentreprenøren har lagt til i saken, uten en registrering som er rettet. */
+export const brevLagtTil = (u: Utledning): Dokument[] =>
+  gjeldendeRegistreringer(u).filter((d) => d.lagtTilAv === 'TE');
+
+/** Brevet slik avvisningen omtaler det, med et mellomrom foran, eller tomt. */
+export function somOmtalt(d: Dokument): string {
+  const omtale = omtalen(d);
+  return omtale ? ` som ${omtale}` : '';
+}
+
+/** OV-U84: varselet, «etter punkt 33.4», velges for registreringen `d` i stedet for å registreres på nytt. */
+export const brevetMedVarseletStaarISaken = (d: Dokument, varselet: string): Avvisning =>
+  avvis(
+    'VARSEL_REGISTRERT',
+    `Brevet med varselet står alt i saken${somOmtalt(d)}. Velg varselet ${varselet} for det brevet i stedet for å legge det ved kravet på nytt.`
+  );
 
 /** Bestemmelsene der et krav gjelder som varselet (VS-U74). */
 const KRAVET_ER_VARSEL = ['33.4', '34.1.2', '34.1.3'] as const;

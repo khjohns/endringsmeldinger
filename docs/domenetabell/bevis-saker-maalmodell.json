@@ -11518,6 +11518,80 @@
       "forventningsgrunnlag": "avklart_tolkning"
     },
     {
+      "id": "F-MM-VS-U34-34.1.2",
+      "forslag": "VS-U34, VS-U125: varselet etter punkt 34.1.2 oppgitt i kravet står som eget registrert varsel før kravet",
+      "rader": ["VS-10"],
+      "start": null,
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
+        {"handling": "krav", "spor": "vederlag", "belop": 100000, "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}], "navn": "K-v1"}
+      ],
+      "kontroller": [
+        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34", "VS-U125"], "forventet": {"nye_hendelser": 2, "varsel.vederlag": "K-v1#varselbrevet", "opplysning.K-v1#varselbrevet#sendt.dato": "2026-09-20", "registrert.K-v1#varselbrevet": true, "registrert.K-v1": false}},
+        {"etter": 2, "rolle": "kontroll", "kilde": ["MM-U1"], "prov": {"handling": "varsel", "spor": "vederlag", "hjemmel": "34.1.2", "sendt": "2026-09-20"}, "forventet": {"avvist": true, "regel": "VARSEL_REGISTRERT"}}
+      ],
+      "forventningsgrunnlag": "avklart_tolkning"
+    },
+    {
+      "id": "F-MM-VS-U34-34.1.3",
+      "forslag": "VS-U34, VS-U86: varselet etter punkt 34.1.3 oppgitt i kravet har datoen for utgiftene, og kravet oppgir den ikke",
+      "rader": ["VS-10"],
+      "start": null,
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
+        {"handling": "krav", "spor": "vederlag", "belop": 100000, "produktivitet": 20000, "varsler": [{"hjemmel": "34.1.3", "klar_over_utgiftene": "2026-09-18", "dokument": {"sendt": "2026-09-20"}}], "navn": "K-v1"}
+      ],
+      "kontroller": [
+        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34"], "forventet": {"nye_hendelser": 2, "registrert.K-v1#varselbrevet": true, "varsel.vederlag": null}},
+        {"etter": 2, "rolle": "kontroll", "kilde": ["MM-U1"], "prov": {"handling": "varsel", "spor": "vederlag", "hjemmel": "34.1.3", "sendt": "2026-09-20"}, "forventet": {"avvist": true, "regel": "VARSEL_REGISTRERT"}}
+      ],
+      "forventningsgrunnlag": "avklart_tolkning"
+    },
+    {
+      "id": "F-MM-VS-U34-begge",
+      "forslag": "VS-U34: varslene etter punkt 34.1.2 og 34.1.3 oppgitt i kravet i hvert sitt dokument er to registreringer",
+      "rader": ["VS-10"],
+      "start": null,
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
+        {"handling": "krav", "spor": "vederlag", "belop": 100000, "produktivitet": 20000, "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}, {"hjemmel": "34.1.3", "dokument": {"sendt": "2026-09-19"}}], "navn": "K-v1"}
+      ],
+      "kontroller": [
+        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34"], "forventet": {"nye_hendelser": 3, "varsel.vederlag": "K-v1#varselbrevet1", "opplysning.K-v1#varselbrevet1#sendt.dato": "2026-09-20", "opplysning.K-v1#varselbrevet2#sendt.dato": "2026-09-19"}},
+        {"etter": 2, "rolle": "kontroll", "kilde": ["MM-U1"], "prov": {"handling": "varsel", "spor": "vederlag", "hjemmel": "34.1.3", "sendt": "2026-09-20"}, "forventet": {"avvist": true, "regel": "VARSEL_REGISTRERT"}}
+      ],
+      "forventningsgrunnlag": "avklart_tolkning"
+    },
+    {
+      "id": "F-MM-VS-U96-samme-dokument",
+      "forslag": "VS-U96, D-11 i BF-51: samme dokument for punkt 34.1.2 og en kravpost er én registrering med begge varslene",
+      "rader": ["VS-10"],
+      "start": null,
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
+        {"handling": "krav", "spor": "vederlag", "kravposter": [{"oppgjoersform": "tilbud", "belop": 100000}, {"oppgjoersform": "regningsarbeid", "varsel": {"sendt": "2026-09-20", "dokumentasjon": ["00000000-0000-4000-8000-000000003224"]}}], "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20", "dokumentasjon": ["00000000-0000-4000-8000-000000003224"]}}], "navn": "K-v1"}
+      ],
+      "kontroller": [
+        {"etter": 2, "rolle": "mal", "kilde": ["VS-U96"], "forventet": {"nye_hendelser": 2, "varsel.vederlag": "K-v1#varselbrevet", "dato_som_gjelder.K-v1#varselbrevet#varsel2": "2026-09-20"}}
+      ],
+      "forventningsgrunnlag": "avklart_tolkning"
+    },
+    {
+      "id": "F-MM-VS-U34-avvist",
+      "forslag": "VS-U34, VS-U53, D-9 i BF-51: avvises kravet, registreres heller ikke varselet",
+      "rader": ["VS-10"],
+      "start": null,
+      "steg": [
+        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
+        {"handling": "krav", "spor": "vederlag", "kravposter": [{"oppgjoersform": "tilbud", "belop": 100000, "varsel": {"sendt": "2026-09-20"}}], "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}], "navn": "K-v1"}
+      ],
+      "kontroller": [
+        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34", "VS-U50"], "forventet": {"avvist": true, "regel": "KRAVPOSTVARSELET", "nye_hendelser": 0, "varsel.vederlag": null}},
+        {"etter": 1, "rolle": "kontroll", "kilde": ["VS-U34"], "prov": {"handling": "krav", "spor": "vederlag", "kravposter": [{"oppgjoersform": "tilbud", "belop": 100000}], "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}]}, "forventet": {"avvist": false}}
+      ],
+      "forventningsgrunnlag": "avklart_tolkning"
+    },
+    {
       "id": "F-MM-KA-U75",
       "forslag": "KA-U75: en trukket kravpost kan tas med igjen i en senere kravversjon",
       "rader": ["KA-55"],
