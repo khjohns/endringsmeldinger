@@ -224,8 +224,8 @@ export function fristenIRapporten(
   u: Utledning,
   enigheter: readonly EnighetIRapporten[]
 ): FristenIRapporten {
-  const { krav: alle, gjeldendeKrav: krav } = u.spor.frist;
-  const { sist } = fristeneISporet(alle, []);
+  const { krav: alle, kravUtenforRekken, gjeldendeKrav: krav } = u.spor.frist;
+  const { sist } = fristeneISporet(alle, kravUtenforRekken);
   return {
     krav: krav && { frister: fristeneIKravet(krav) },
     svar: fristsvaretIRapporten(u, sist),
