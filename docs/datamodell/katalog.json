@@ -1036,6 +1036,23 @@
      }
     ]
    },
+   "koe.saksantall": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["antall", "int", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
    "koe.sakstype": {
     "kolonner": [
      ["sakstype", "nvarchar(40)", "NOT NULL"],

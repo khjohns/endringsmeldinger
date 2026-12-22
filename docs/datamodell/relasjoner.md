@@ -223,6 +223,9 @@ erDiagram
         nvarchar_40 art FK
         nvarchar_36 fra_sak_id FK
     }
+    koe_saksantall {
+        nvarchar_100 prosjekt_id PK, FK
+    }
     koe_sakstype {
         nvarchar_40 sakstype PK
         nvarchar_3 kode FK
@@ -350,6 +353,7 @@ erDiagram
     koe_brevkommentar_forsoek |o--o{ koe_toemmingsvern : "brevkommentar_forsoek_id"
     koe_brevkommentar |o--o{ koe_toemmingsvern : "brevkommentar_id"
     koe_innkommende_behandling ||--o| koe_topic_kommentar : "innkommende_hendelse_id"
+    koe_projects ||--o| koe_saksantall : "prosjekt_id"
     koe_projects ||--o| koe_prosjekt_med_saker : "prosjekt_id"
     koe_sak_metadata ||--o| koe_kjernebuffer : "(sak_id, prosjekt_id)"
     koe_catenda_contract_teams |o..o{ koe_hendelse : "aktor_team_id"
@@ -457,6 +461,7 @@ erDiagram
 | `koe.toemmingsvern.brevkommentar_forsoek_id` | `koe.brevkommentar_forsoek.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
 | `koe.toemmingsvern.brevkommentar_id` | `koe.brevkommentar.leveringsoppdrag_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
 | `koe.topic_kommentar.innkommende_hendelse_id` | `koe.innkommende_behandling.innkommende_hendelse_id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Utfallet kommentaren hører til (W-1b.2, #819). Nøkkelen er primærnøkkelen, så hvert utfall har høyst én kvittering. | — | L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen. |
+| `koe.saksantall.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Kontrakten sakene er telt for. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3246). | — | K 22.12: katalogen. |
 | `koe.prosjekt_med_saker.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet som har saker. `prosjekt_id` er primærnøkkelen, så hvert prosjekt står høyst én gang (F-1, #820). | — | K 18.10: katalogen. |
 | `koe.kjernebuffer.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Saken bufferen er regnet for. `sak_id` er primærnøkkel, så én buffer per sak. Sammensatt med `prosjekt_id`. | — | K 16.10: katalogen. |
 | `koe.hendelse.aktor_team_id` | `koe.catenda_contract_teams.team_id` | uten fremmednøkkel | mange til én | Teamet avsenderen satt i, i `catenda_id()`-formen. Tom når teamet ikke var entydig (DL-U4). | — | L 16.10: migrasjonen. |
@@ -661,7 +666,7 @@ flowchart LR
         t_koe_catenda_contract_teams["koe.catenda_contract_teams"]
     end
     t_appen(["Appen, lagres ikke"])
-    c_team -->|"C18.1 registrer"| t_koe_catenda_contract_teams
+    c_team -->|"C18.1 lagreKontrakt"| t_koe_catenda_contract_teams
     c_board -->|"C18.2 CatendaOAuth"| t_appen
     c_board -->|"C18.3 CatendaOAuth"| t_appen
     t_appen -->|"C18.4 CatendaOAuth"| c_board
@@ -669,7 +674,7 @@ flowchart LR
     c_board -->|"C18.6 CatendaOAuth"| t_appen
     t_appen -->|"C18.7 CatendaOAuth"| c_board
     t_appen -->|"C18.8 CatendaOAuth"| c_board
-    c_team -->|"C19.1 settKontraktsteam"| t_koe_catenda_contract_teams
+    c_team -->|"C19.1 catendaTeam"| t_koe_catenda_contract_teams
 ```
 
 ### Tabellene og Catenda
@@ -723,6 +728,7 @@ flowchart LR
 | `koe.brevkommentar_forsoek` | C27 | — | — |
 | `koe.brevkommentar` | C27 | — | — |
 | `koe.prosjekt_med_saker` | — | — | — |
+| `koe.saksantall` | — | — | — |
 | `koe.skrivetidspunkt` | — | — | — |
 | `koe.toemmingsvern` | — | — | — |
 | `koe.kjernebuffer` | — | — | — |
@@ -736,20 +742,20 @@ flowchart LR
 
 **Retning:** inn. **Utløses av:** `server/registrering.ts registrer`; teamene med `--bh`, `--te` og `--en-totalentreprenoer`.
 
-Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `server/registrering.ts registrer` registrerer prosjektet mot `koe_drift.registrer_prosjekt` i SQL Server (F-1, #820). Det henter ikke navnet fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836). Med `--opprett-board` oppretter det boardet i Catenda-prosjektet. Begge setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre som ikke er i bruk (#3050). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer` avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`.
+Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `server/registrering.ts registrer` registrerer prosjektet mot `koe_drift.registrer_kontrakt` i SQL Server (F-1, #820), som også tar prosjektet kontrakten hører til, partene, kontraktssummen og fristene, og lagrer alt i én transaksjon (#3245). Det henter ikke navnet fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836). Med `--opprett-board` oppretter det boardet i Catenda-prosjektet. Begge setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre som ikke er i bruk (#3050). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer` avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`.
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
-| C18.1 | Catenda: team og teammedlemmer | koe.catenda_contract_teams | GET /v2/projects/{catenda_project_id}/teams | [`kjoer`](../../server/registrering.ts) → [`catendaTeam`](../../server/registrering.ts) → [`registrer`](../../server/registrering.ts) | Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. ID-ene kommer fra drift. |
-| C18.2 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id} | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | `bimsync_project_id` for boardet drift oppgir, kontrollert mot Catenda-prosjektet (#836). |
-| C18.3 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects?bimsync_project_id={catenda_project_id} | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Boardene integrasjonen ser i Catenda-prosjektet, med ID og navn. Med `--opprett-board` avvises et navn som finnes fra før (#3050). Lagres ikke. |
-| C18.4 | Appen, lagres ikke | Catenda: topic board | POST /opencde/bcf/3.0/projects | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnet drift oppgir med `--opprett-board` og Catenda-prosjektet (`name`, `bimsync_project_id`). Boardets ID lagres som boardet i registreringen (#3050). |
-| C18.5 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnene på typene i boardet, for oppsettet (#3050). Lagres ikke. |
-| C18.6 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnet, typen (åpen eller lukket) og fargen på statusene i boardet, for oppsettet (#3050). Lagres ikke. |
-| C18.7 | Appen, lagres ikke | Catenda: topic board | POST og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Typene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `color`), og de andre slettes (`name`). Catenda avviser slettingen av en type som er i bruk; den står igjen (#3050). |
-| C18.8 | Appen, lagres ikke | Catenda: topic board | POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`kjoer`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Statusene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `type`, `color`), en med feil type eller farge endres (`existingName`, `type`, `color`), og de andre slettes (`name`). Catenda avviser slettingen av en status som er i bruk; den står igjen (#3050). |
+| C18.1 | Catenda: team og teammedlemmer | koe.catenda_contract_teams | GET /v2/projects/{catenda_project_id}/teams | [`registrerKontrakt`](../../server/registrering.ts) → [`catendaTeam`](../../server/registrering.ts) → [`lagreKontrakt`](../../server/registrering.ts) | Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. ID-ene kommer fra drift. |
+| C18.2 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id} | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | `bimsync_project_id` for boardet drift oppgir, kontrollert mot Catenda-prosjektet (#836). |
+| C18.3 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects?bimsync_project_id={catenda_project_id} | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Boardene integrasjonen ser i Catenda-prosjektet, med ID og navn. Med `--opprett-board` avvises et navn som finnes fra før (#3050). Lagres ikke. |
+| C18.4 | Appen, lagres ikke | Catenda: topic board | POST /opencde/bcf/3.0/projects | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnet drift oppgir med `--opprett-board` og Catenda-prosjektet (`name`, `bimsync_project_id`). Boardets ID lagres som boardet i registreringen (#3050). |
+| C18.5 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnene på typene i boardet, for oppsettet (#3050). Lagres ikke. |
+| C18.6 | Catenda: topic board | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Navnet, typen (åpen eller lukket) og fargen på statusene i boardet, for oppsettet (#3050). Lagres ikke. |
+| C18.7 | Appen, lagres ikke | Catenda: topic board | POST og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Typene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `color`), og de andre slettes (`name`). Catenda avviser slettingen av en type som er i bruk; den står igjen (#3050). |
+| C18.8 | Appen, lagres ikke | Catenda: topic board | POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Statusene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `type`, `color`), en med feil type eller farge endres (`existingName`, `type`, `color`), og de andre slettes (`name`). Catenda avviser slettingen av en status som er i bruk; den står igjen (#3050). |
 
-**Funn:** —. **Belegg:** L 20.10: teamene gjennom `kjoer` og `registrer` i `server/registrering.ts` (#1072).
+**Funn:** —. **Belegg:** L 20.10: teamene gjennom `registrerKontrakt` i `server/registrering.ts` (#1072).
 
 ### C19 Kontraktsteam endres av drift
 
@@ -759,9 +765,9 @@ Driftsskriptet kontrollerer teamene mot Catenda-prosjektet og kaller `koe_drift.
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
-| C19.1 | Catenda: team og teammedlemmer | koe.catenda_contract_teams | GET /v2/projects/{catenda_project_id}/teams | [`kjoer`](../../server/registrering.ts) → [`catendaTeam`](../../server/registrering.ts) → [`settKontraktsteam`](../../server/registrering.ts) | Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. |
+| C19.1 | Catenda: team og teammedlemmer | koe.catenda_contract_teams | GET /v2/projects/{catenda_project_id}/teams | [`endreKontraktsteam`](../../server/registrering.ts) → [`catendaTeam`](../../server/registrering.ts) | Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. |
 
-**Funn:** —. **Belegg:** L 20.10: `kjoer` og `settKontraktsteam` i `server/registrering.ts`.
+**Funn:** —. **Belegg:** L 22.12: `endreKontraktsteam` i `server/registrering.ts`.
 
 ### C21 Webhooken fra Catenda til innboksen i TS-serveren
 
