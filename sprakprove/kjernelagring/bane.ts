@@ -215,16 +215,20 @@ export async function skrivRader(
 }
 
 /** En ny sak i prosjektet i `o`, uten rader. */
-export async function nySak(o: Oppsett): Promise<string> {
+export async function nySak(
+  o: Oppsett,
+  sakstype: 'krav_om_endringsordre' | 'endringsordre' = 'krav_om_endringsordre'
+): Promise<string> {
   const sakId = randomUUID();
   await somAktoer(o, { aktor_id: o.te.id, aktor_rolle: 'TE', aktor_team_id: 'team-te' }, (r) =>
     r()
       .input('sak_id', sql.NVarChar(36), sakId)
       .input('prosjekt_id', sql.NVarChar(100), o.prosjekt.id)
       .input('created_by', sql.UniqueIdentifier, o.te.id)
+      .input('sakstype', sql.NVarChar(50), sakstype)
       .query(
         `INSERT koe.sak_metadata (sak_id, prosjekt_id, sakstype, created_by)
-         VALUES (@sak_id, @prosjekt_id, N'krav_om_endringsordre', @created_by)`
+         VALUES (@sak_id, @prosjekt_id, @sakstype, @created_by)`
       )
   );
   return sakId;
