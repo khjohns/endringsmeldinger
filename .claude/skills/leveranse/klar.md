@@ -112,7 +112,7 @@ reviewer samme funn, får det én rad med alle kildene, så det ikke får to utf
 
 **Søk før du fører.** Søk i de åpne `review-oppfølging`-issuene først. Står punktet der
 alt, skriver du en kommentar der i stedet for et nytt punkt. Oppfølgingsissuet får samme
-milepæl eller sporetikett som PR-en det kommer fra. En PR som løser punkter, skriver «Del av
+milepæl som issuet PR-en hører til. En PR som løser punkter, skriver «Del av
 #n». Orkestratoren krysser av punktene når PR-en er merget, og lukker issuet når alle er
 krysset av. PR-ene krysser ikke av selv, og ingen skriver `Closes` for et oppfølgingsissue.
 
