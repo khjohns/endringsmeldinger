@@ -1,0 +1,123 @@
+{
+  "id": "BF-56",
+  "tittel": "Godkjenneren finner, leser og godkjenner byggherrens brev",
+  "brukerhistorie": "Saksbehandleren hos byggherren legger fram et brev og velger en godkjenner. Godkjenneren kjenner ikke saken og bruker løsningen sjelden. Godkjenneren finner brevet fra e-posten eller topplinja, leser det og brevene det bygger på, bekrefter fullmakten og sender brevet til totalentreprenøren. Flere brev kan godkjennes samlet, og et brev kan returneres til saksbehandleren.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Tre brev i to prosjekter venter på samme godkjenner: et svar på ett krav, et samlet brev med avslag og anslag, og et brev som krever ubegrenset fullmakt. Alle data er fiktive."
+  },
+  "bestilling": "BF-56.md",
+  "kilder": ["GFK-U7", "GFK-U9", "GFK-U29", "GFK-U33", "GFK-U34", "GFK-U36", "EO-U49", "KA-U52", "LV-U86", "LV-U87", "LV-U88", "DL-U17"],
+  "venter_paa": ["#3038", "#818", "#3155"],
+  "visninger": [],
+  "bevis_saker": [],
+  "prototype": {
+    "fil": "../../design/prototyper/intern-godkjenning.html",
+    "klikkstier": [
+      {
+        "id": "fra-e-posten",
+        "start": "epost",
+        "dekker": ["1", "3", "4"],
+        "handlinger": [
+          { "klikk": "Les brevet i Termino", "tilstand": "logg-inn" },
+          { "klikk": "Logg inn med Catenda", "tilstand": "les-koe-12" },
+          { "klikk": "Brev 3, som det svarer på", "tilstand": "svarer-paa" },
+          { "staar": "Det er ikke brevet du skal godkjenne." },
+          { "klikk": "Alle 4 brevene i saken", "tilstand": "alle-brevene" },
+          { "klikk": "Krav om fristforlengelse", "tilstand": "tidligere-brev" },
+          { "klikk": "Tilbake til brevet til godkjenning", "tilstand": "les-koe-12" },
+          { "klikk": "Åpne saken", "tilstand": "saken" },
+          { "klikk": "Tilbake til brevet", "tilstand": "les-koe-12" },
+          { "klikk": "Godkjenn og send til totalentreprenøren", "tilstand": "les-koe-12" },
+          { "staar": "Bekreft fullmakten." },
+          { "kryss": "Jeg har fullmakt til" },
+          { "klikk": "Godkjenn og send til totalentreprenøren", "tilstand": "sendt" },
+          { "klikk": "Les neste brev", "tilstand": "les-koe-17" }
+        ]
+      },
+      {
+        "id": "fra-prosjektvelgeren",
+        "start": "prosjektvelger",
+        "dekker": ["2"],
+        "handlinger": [
+          { "klikk": "Nye Eksempel skole", "tilstand": "ett-prosjekt" },
+          { "klikk": "3 brev venter på godkjenning fra deg", "tilstand": "koe" },
+          { "klikk": "Behandlet", "tilstand": "behandlet" }
+        ]
+      },
+      { "id": "tom-koe", "start": "koe-tom", "dekker": ["2"], "handlinger": [{ "staar": "Ingen brev venter på deg" }] },
+      {
+        "id": "flere-samlet",
+        "start": "koe",
+        "dekker": ["5"],
+        "handlinger": [
+          { "klikk": "Ekstra brannskille i 2. etasje", "tilstand": "les-koe-12" },
+          { "klikk": "Velg til samlet godkjenning", "tilstand": "les-koe-17" },
+          { "klikk": "Velg til samlet godkjenning", "tilstand": "les-koe-08" },
+          { "klikk": "Velg til samlet godkjenning", "tilstand": "samlet" },
+          { "kryss": "Jeg har fullmakt til hvert av brevene" },
+          { "klikk": "Godkjenn og send 3 brev", "tilstand": "samlet" },
+          { "staar": "Bekreft anslaget, eller ta brevet ut." },
+          { "kryss": "Anslaget på" },
+          { "kryss": "Jeg har ubegrenset fullmakt" },
+          { "klikk": "Godkjenn og send 3 brev", "tilstand": "samlet-sendt" }
+        ]
+      },
+      { "id": "utvalget-i-koen", "start": "koe-valgt", "dekker": ["5"], "handlinger": [{ "klikk": "2 brev er valgt til samlet godkjenning", "tilstand": "samlet" }] },
+      { "id": "ett-tatt-ut", "start": "samlet-tatt-ut", "dekker": ["5"], "handlinger": [{ "staar": "Ikke med. Brevet blir liggende i køen." }] },
+      { "id": "samlet-mangler", "start": "samlet-mangler", "dekker": ["5"], "handlinger": [{ "staar": "Bekreft at du har ubegrenset fullmakt, eller ta brevet ut." }] },
+      { "id": "ett-stoppet", "start": "samlet-stoppet", "dekker": ["5", "8"], "handlinger": [{ "staar": "2 brev er sendt, ett er stoppet" }] },
+      {
+        "id": "sendes-sammen",
+        "start": "koe-sammen",
+        "dekker": ["6"],
+        "handlinger": [
+          { "klikk": "Ny trasé for overvann", "tilstand": "sammen" },
+          { "klikk": "2 av 2: Endringsordre EO-03", "tilstand": "sammen" },
+          { "kryss": "Jeg har fullmakt til" },
+          { "klikk": "Godkjenn og send til totalentreprenøren", "tilstand": "sammen-sendt" }
+        ]
+      },
+      {
+        "id": "retur",
+        "start": "les-koe-12",
+        "dekker": ["7"],
+        "handlinger": [
+          { "klikk": "Returner til Kari Lund", "tilstand": "returner" },
+          { "velg": "Noe må endres i brevet" },
+          { "klikk": "Returner brevet", "tilstand": "returner" },
+          { "staar": "Skriv hva som må endres." },
+          { "fyll": "Kommentar til Kari Lund", "tekst": "Skriv prisen per dør i begrunnelsen for P2." },
+          { "klikk": "Returner brevet", "tilstand": "returnert-kvittering" },
+          { "trykk": "Bytt side" },
+          { "klikk": "Rett brevet", "tilstand": "legg-fram-igjen" },
+          { "klikk": "Legg fram til godkjenning", "tilstand": "venter" }
+        ]
+      },
+      { "id": "retur-del", "start": "returner-del", "dekker": ["7"], "handlinger": [{ "kryss": "Fristforlengelse" }] },
+      { "id": "retur-fullmakt", "start": "returner-fullmakt", "dekker": ["7"], "handlinger": [{ "klikk": "Returner brevet", "tilstand": "returnert-kvittering" }] },
+      { "id": "retur-saksbehandleren", "start": "returnert", "dekker": ["7"], "handlinger": [{ "staar": "Ingenting er sendt til totalentreprenøren." }] },
+      { "id": "lagt-fram-igjen", "start": "lagt-fram-igjen", "dekker": ["7"], "handlinger": [{ "staar": "Endret siden du returnerte brevet" }] },
+      { "id": "trukket", "start": "trukket", "dekker": ["8"], "handlinger": [{ "klikk": "Se brevene som venter", "tilstand": "koe" }] },
+      { "id": "krav-endret", "start": "krav-endret", "dekker": ["8"], "handlinger": [{ "staar": "Brevet ble ikke sendt" }] },
+      { "id": "gammel-lenke", "start": "gammel-lenke", "dekker": ["8"], "handlinger": [{ "klikk": "Åpne saken", "tilstand": "saken" }] },
+      { "id": "avbrutt", "start": "sending-avbrutt", "dekker": ["8"], "handlinger": [{ "klikk": "Kontroller om brevet er sendt", "tilstand": "sendt" }] },
+      {
+        "id": "saksbehandleren",
+        "start": "foelger-opp",
+        "dekker": ["9"],
+        "handlinger": [
+          { "klikk": "Ekstra brannskille i 2. etasje", "tilstand": "venter" },
+          { "klikk": "Ta brevet tilbake", "tilstand": "tatt-tilbake" },
+          { "klikk": "Fortsett utkastet", "tilstand": "legg-fram" },
+          { "klikk": "Legg fram til godkjenning", "tilstand": "legg-fram" },
+          { "staar": "Velg godkjenneren." }
+        ]
+      }
+    ]
+  },
+  "endringer": [
+    { "dato": "2026-12-22", "forhold": "#3038", "hva": "Bestillingen, skissen versjon 1 og spørsmålene S-1 til S-3." }
+  ]
+}
