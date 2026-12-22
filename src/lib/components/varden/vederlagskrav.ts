@@ -264,10 +264,10 @@ export function kravetsVarselvalg(v: Kravvalg, hjemmel: Kravetsvarsel): Varselva
 }
 
 /** Valget slik det står på raden, for en kravpost eller et varsel etter punkt 34.1.2 eller 34.1.3. */
-const varselvalgetPaa = (v: Kravvalg, rad: string): Varselvalg | undefined =>
+export const varselvalgetPaa = (v: Kravvalg, rad: string): Varselvalg | undefined =>
   v.poster.find((p) => p.noekkel === rad)?.varsel ?? v.varsler?.[rad as Kravetsvarsel];
 
-function settVarselvalget(v: Kravvalg, rad: string, valg: Varselvalg) {
+export function settVarselvalget(v: Kravvalg, rad: string, valg: Varselvalg) {
   const p = v.poster.find((q) => q.noekkel === rad);
   if (p) p.varsel = valg;
   else v.varsler = { ...v.varsler, [rad]: valg };
@@ -492,8 +492,9 @@ function beloepsfeil(t: string, paakrevd: boolean, mangler: string): string | nu
  * Det som hindrer brevet, med skjemaets ord og ID-en til feltet etter `prefiks`. Kjernen avviser
  * det samme med feltkoder (D-1, D-19, «Ugyldig valg» i BF-14). `sendes` er datoen brevet sendes,
  * eller ble sendt for et krav lagt til, når kravet gir det særskilte varselet etter § 34.1.3, og
- * datoen TE oppgir i posten kan ikke være senere (U-6 i BF-48, VS-U83). Med `gittFoer` er det
- * datoen varselet ble gitt.
+ * datoen TE oppgir i posten kan ikke være senere (U-6 i BF-48, VS-U83). Med
+ * `gittFoer` er det datoen varselet ble gitt. Med `iUtkastet` kan en kravpost bruke et dokument som
+ * bare står i utkastet (U-8 i BF-51).
  */
 export function manglerIKravet(
   v: Kravvalg,
@@ -501,7 +502,7 @@ export function manglerIKravet(
   prefiks: string,
   navnet: (p: Kravpostvalg) => string,
   sendes: string | null = null,
-  gittFoer = false
+  { gittFoer = false, iUtkastet = false } = {}
 ): Mangel[] {
   const ut: Mangel[] = [];
   const med = postene(v);
@@ -546,7 +547,10 @@ export function manglerIKravet(
       const kontrollert =
         (kilde < 0 || varslene[kilde]?.art === 'kravet') && egetDokument(v, p.varsel.som) !== null;
       if (!kontrollert)
-        for (const [noekkel, t] of feileneISamme(v, p.varsel, p.noekkel)) legg(noekkel, t, noekkel);
+        for (const [noekkel, t] of iUtkastet
+          ? feileneISamme(v, p.varsel, p.noekkel)
+          : [[`varsel-${p.noekkel}`, KRAVSKJEMA.manglerSamme] as const])
+          legg(noekkel, t, noekkel);
     }
     // VS-U51, VS-U53: dokumentet med varselet for posten.
     if (p.varsel.art === 'dokument')

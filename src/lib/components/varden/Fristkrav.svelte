@@ -24,7 +24,8 @@
   import { punktetISyne } from './punktetisyne.svelte';
   import Knapp from './Knapp.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
-  import { feltfeil, fokuser, type Mangel } from './mangler';
+  import { gittFoerRader } from './gittfoerrader.svelte';
+  import { feltfeil, fokuser, iGruppen, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Melding from './Melding.svelte';
   import Linjefelt from './Linjefelt.svelte';
@@ -293,35 +294,26 @@
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
   const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
   // U-8 i BF-51: varselet gitt før lukkes med «Ferdig» og åpnes med «Endre». Bare i demoruta (#3224).
+  const lukkesPaaRaden = $derived(kjernesak.varsleneIKravet && !varsel);
+  const VARSELRADEN = '33.4';
   const varselmangler = $derived(mangler.filter((m) => m.felt.startsWith(id('utenfor-'))));
-  let varseletAapent = $state(untrack(() => varselmangler.length > 0));
-  let proevdLukket = $state(false);
-  const varselfeil = (felt: string): string | null =>
-    proevdLukket ? feltfeil(varselmangler.find((m) => m.felt === id(felt))) : feil(felt);
-  async function aapneVarselet() {
-    varseletAapent = true;
-    await fokuser(() => iGruppen(document.getElementById(id('varselet-gitt-foer'))));
-  }
+  const raden = gittFoerRader({
+    id,
+    mangler: () => varselmangler,
+    aapne: untrack(() => (varselmangler.length ? [VARSELRADEN] : [])),
+  });
+  const varselfeil = (felt: string): string | null => {
+    const m = varselmangler.find((x) => x.felt === id(felt));
+    return raden.viserMangelen(m) ? feltfeil(m) : flyt.feil(m);
+  };
   async function siGittFoer() {
     v.utenfor = v.utenforBeholdt ?? tomKorrespondanse();
-    if (kjernesak.varsleneIKravet) await aapneVarselet();
-  }
-  async function lukkVarselet() {
-    proevdLukket = varselmangler.length > 0;
-    if (proevdLukket) {
-      const felt = varselmangler[0]!.felt;
-      await fokuser(() => document.getElementById(felt));
-      return;
-    }
-    varseletAapent = false;
-    await fokuser(() => document.getElementById(id('endre-varselet')));
+    if (lukkesPaaRaden) await raden.endre(VARSELRADEN);
   }
   async function giIBrevet() {
     v.utenforBeholdt = v.utenfor;
     v.utenfor = null;
-    varseletAapent = false;
-    proevdLukket = false;
-    await fokuser(() => document.getElementById(id('er-gitt-foer')));
+    await raden.angre(VARSELRADEN);
   }
   const begrunnelseFeil = $derived(feil('begrunnelse'));
   let oppsummering = $state<HTMLElement | null>(null);
@@ -512,11 +504,6 @@
   let aapen = $state<string | null>(
     untrack(() => v.frister.find((p) => p.id === null && p.frist === null)?.noekkel ?? null)
   );
-  /** Det valgte i en gruppe, ellers det første feltet, ellers elementet selv. */
-  const iGruppen = (el: HTMLElement | null) =>
-    el?.querySelector<HTMLElement>('input:checked') ??
-    el?.querySelector<HTMLElement>('input') ??
-    el;
   async function aapne(p: Fristpostvalg) {
     aapen = p.noekkel;
     // En fast frist fra forrige versjon har ikke valget av fristen.
@@ -560,9 +547,9 @@
   }
   // Til feltet, også når fristen alt er åpen (#2944).
   async function gaaTil(m: Mangel, e: Event) {
-    if (kjernesak.varsleneIKravet && !varsel && varselmangler.includes(m)) {
+    if (lukkesPaaRaden && varselmangler.includes(m)) {
       e.preventDefault();
-      varseletAapent = true;
+      raden.aapne(VARSELRADEN);
       await fokuser(() => document.getElementById(m.felt));
       return;
     }
@@ -681,7 +668,7 @@
       bind:valg={v.utenfor!}
       feil={(felt) => varselfeil(korrespondansenoekkel('utenfor', felt))}
       {grense}
-      dokumentetNaar={kjernesak.varsleneIKravet && !varsel ? KRAVSKJEMA.dokumentetNaar : undefined}
+      dokumentetNaar={lukkesPaaRaden ? KRAVSKJEMA.dokumentetNaar : undefined}
       kapittelB
     >
       {#snippet etterTypen()}
@@ -1006,8 +993,8 @@
             >{RETTING.egetBrevLenke}</Knapp
           >
         {/if}
-      {:else if utenfor && kjernesak.varsleneIKravet}
-        {@const lukket = !varseletAapent}
+      {:else if utenfor && lukkesPaaRaden}
+        {@const lukket = !raden.erAapen(VARSELRADEN)}
         <div class="status" class:med-endre={lukket}>
           <p id={id('varselet-gitt')}>
             {utenfor.type && utenfor.dato
@@ -1018,9 +1005,9 @@
             <Knapp
               variant="lenke"
               dempet
-              id={id('endre-varselet')}
+              id={id(`endre-varsel-${VARSELRADEN}`)}
               aria-describedby={id('varselet-gitt')}
-              onclick={aapneVarselet}>{FRISTKRAV.endre}</Knapp
+              onclick={() => raden.endre(VARSELRADEN)}>{FRISTKRAV.endre}</Knapp
             >
             {#each utenfor.vedlegg as fil (fil.vedlegg_id)}
               <p class="dempet filnavn">{fil.filnavn}</p>
@@ -1030,9 +1017,11 @@
         <p class="dempet">{FRISTKRAV.gittFoerHjelp}</p>
         {@render datoene()}
         {#if !lukket}
-          <div id={id('varselet-gitt-foer')}>{@render varselUtenfor()}</div>
+          <div id={id(`gittfoer-${VARSELRADEN}`)}>{@render varselUtenfor()}</div>
           <div class="postfot">
-            <Knapp variant="primaer" onclick={lukkVarselet}>{FRISTKRAV.ferdig}</Knapp>
+            <Knapp variant="primaer" onclick={() => raden.lukk(VARSELRADEN)}
+              >{FRISTKRAV.ferdig}</Knapp
+            >
             <Knapp variant="lenke" iFlukt onclick={giIBrevet}>{FRISTKRAV.likevel}</Knapp>
           </div>
         {/if}
@@ -1051,7 +1040,7 @@
         {@render datoene()}
         <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
         <div>
-          <Knapp variant="lenke" iFlukt id={id('er-gitt-foer')} onclick={siGittFoer}
+          <Knapp variant="lenke" iFlukt id={id(`erGittFoer-${VARSELRADEN}`)} onclick={siGittFoer}
             >{FRISTKRAV.gittFoer}</Knapp
           >
         </div>

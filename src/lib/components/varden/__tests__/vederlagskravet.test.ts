@@ -16,6 +16,7 @@ import {
   vederlagskravet,
   type Kravvalg,
 } from '../vederlagskrav';
+import type { Kjernevedlegg } from '../nysak';
 
 function valg(): Kravvalg {
   const v: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
@@ -123,7 +124,7 @@ describe('vederlagskravet', () => {
       art: 'dokument',
       type: 'brev',
       dato: '2026-09-28',
-      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'a.pdf', innhold_sha256: 'x', stoerrelse: 1 }],
+      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'varsel.pdf', stoerrelse: 1 } as Kjernevedlegg],
     };
     p3.varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[1].noekkel };
     const kravet = { art: 'kravet' as const, hjemmel: '34.4' as const };
@@ -146,7 +147,7 @@ describe('vederlagskravet', () => {
       art: 'dokument',
       type: 'brev',
       dato: '2026-09-28',
-      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'a.pdf', innhold_sha256: 'x', stoerrelse: 1 }],
+      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'varsel.pdf', stoerrelse: 1 } as Kjernevedlegg],
       samme: 'bh-1',
     };
     p3.varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[1].noekkel };
@@ -253,5 +254,30 @@ describe('oppgjørsformen for den særskilte vederlagsjusteringen (OV-U106, OV-U
     expect(v.saerskilt).toMatchObject({ form: 'regningsarbeid', beloep: '', anslag: '' });
     expect(v.saerskilt?.overslag.replace(/\s/g, '')).toBe('20000');
     expect(posten(v)).toEqual({ oppgjoersform: 'regningsarbeid', kostnadsoverslag: 20000 });
+  });
+});
+
+describe('«samme dokument» når posten det viser til, ikke lenger trenger varselet', () => {
+  const v = valg();
+  v.poster[0].varsel = {
+    ...tomtVarselvalg(),
+    art: 'dokument',
+    type: 'e_post',
+    dato: '2026-09-20',
+    vedlegg: [{ vedlegg_id: 'f1', filnavn: 'varsel.pdf', stoerrelse: 1 } as Kjernevedlegg],
+    beskrivelse: 'Varsel',
+  };
+  v.poster[1].varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[0].noekkel };
+  const mangler = (iUtkastet: boolean) =>
+    manglerIKravet(v, [null, { art: 'kravet', hjemmel: '34.4' }], 'k', () => 'P2', null, {
+      iUtkastet,
+    }).map((m) => m.felt);
+
+  it('sier at dokumentet mangler, for feltene kontrolleres i den andre posten (VS-U53)', () => {
+    expect(mangler(false)).toEqual([`k-varsel-${v.poster[1].noekkel}`]);
+  });
+
+  it('godtar dokumentet fra utkastet i demoruta (U-8 i BF-51)', () => {
+    expect(mangler(true)).toEqual([]);
   });
 });
