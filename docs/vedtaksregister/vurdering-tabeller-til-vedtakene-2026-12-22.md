@@ -1,7 +1,7 @@
 # Regnetabell, beslutningstabell og tegning til vedtakene 22.12
 
 Laget 22.12 etter svar 9A i [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7965483295),
-for [EO-U71](../plans/vedtak.md#eo-u71), [EO-U72](../plans/vedtak.md#eo-u72),
+for [EO-U72](../plans/vedtak.md#eo-u72), [EO-U73](../plans/vedtak.md#eo-u73),
 [OV-U143](../plans/vedtak.md#ov-u143) og [KA-U92](../plans/vedtak.md#ka-u92).
 
 **Teksten i vedtaket gjelder ved motstrid.** En rad viser bare det som følger av svaret eller et
@@ -11,12 +11,12 @@ bygges, og testen viser til ID-en. Beløp og datoer er oppdiktet.
 
 ## <a id="regnetabellen"></a>Regnetabellen: oppgjøret av det som er bestridt
 
-**Teksten i EO-U71 og EO-U72 gjelder ved motstrid.**
+**Teksten i EO-U72 og EO-U73 gjelder ved motstrid.**
 
-«Skal bli» er det parten oppgir at posten, fradraget eller dagene skal bli (EO-U72 ledd 2).
+«Skal bli» er det parten oppgir at posten, fradraget eller dagene skal bli (EO-U73 ledd 2).
 «Oppgjøret» er det totalentreprenøren har etter byggherrens svar, med fradrag som minus.
 «Forskjellen» er oppgjøret minus det som sto før. Et avslag gir samme oppgjør i en ny endringsordre
-og i et svar på kravet (EO-U72 ledd 1). Et eksempel der varselet kom for sent, prøves med nedsatt
+og i et svar på kravet (EO-U73 ledd 1). Et eksempel der varselet kom for sent, prøves med nedsatt
 produktivitet (punkt 34.1.3) eller fristen. Punkt 34.1.2 gjelder ikke i en KOE om en endringsordre.
 
 ### En post med beløp
@@ -25,20 +25,20 @@ Posten er på 180 000 kr når raden ikke sier noe annet.
 
 | ID | Totalentreprenøren: skal bli | Byggherren | Oppgjøret | Forskjellen | Følger av |
 | --- | --- | --- | --- | --- | --- |
-| RT-01 | 300 000 kr | Avslår hele kravet | 180 000 kr | 0 kr | EO-U72 ledd 1. Eksempel 1 i utredningen |
-| RT-02 | 300 000 kr | Kravet faller fordi varselet kom for sent | 180 000 kr | 0 kr | EO-U72 ledd 1 |
-| RT-03 | 300 000 kr | Avslår i et svar på kravet, og totalentreprenøren godtar avslaget | 180 000 kr | 0 kr | EO-U72 ledd 1 |
-| RT-04 | 300 000 kr | Godkjenner en del: ny post på 240 000 kr | 240 000 kr | +60 000 kr | EO-U72 ledd 1 og 2, EO-U49 punkt 40 |
-| RT-05 | 300 000 kr | Godkjenner alt: ny post på 300 000 kr | 300 000 kr | +120 000 kr | EO-U72 ledd 2, EO-U49 punkt 40 |
-| RT-06 | 300 000 kr | Ny post på 150 000 kr | 150 000 kr | −30 000 kr | EO-U72 ledd 2, EO-U49 punkt 40 (en reduksjon) |
-| RT-07 | 300 000 kr | Ny post på 0 kr i en ny endringsordre | 0 kr | −180 000 kr | EO-U72 ledd 2. En post på 0 er en post, ikke et avslag (EO-U49 punkt 39) |
+| RT-01 | 300 000 kr | Avslår hele kravet | 180 000 kr | 0 kr | EO-U73 ledd 1. Eksempel 1 i utredningen |
+| RT-02 | 300 000 kr | Kravet faller fordi varselet kom for sent | 180 000 kr | 0 kr | EO-U73 ledd 1 |
+| RT-03 | 300 000 kr | Avslår i et svar på kravet, og totalentreprenøren godtar avslaget | 180 000 kr | 0 kr | EO-U73 ledd 1 |
+| RT-04 | 300 000 kr | Godkjenner en del: ny post på 240 000 kr | 240 000 kr | +60 000 kr | EO-U73 ledd 1 og 2, EO-U49 punkt 40 |
+| RT-05 | 300 000 kr | Godkjenner alt: ny post på 300 000 kr | 300 000 kr | +120 000 kr | EO-U73 ledd 2, EO-U49 punkt 40 |
+| RT-06 | 300 000 kr | Ny post på 150 000 kr | 150 000 kr | −30 000 kr | EO-U73 ledd 2, EO-U49 punkt 40 (en reduksjon) |
+| RT-07 | 300 000 kr | Ny post på 0 kr i en ny endringsordre | 0 kr | −180 000 kr | EO-U73 ledd 2. En post på 0 er en post, ikke et avslag (EO-U49 punkt 39) |
 | RT-08 | 300 000 kr | Svarer 0 kr på kravet i KOE-en, ikke avslag | **Åpen** | **Åpen** | [Å-1](#å-1) |
-| RT-09 | 50 000 kr, mot en post på 200 000 kr. Totalentreprenøren mente 50 000 kr i tillegg | Løsningen viser at det er 150 000 kr mindre, og ber om en bekreftelse. Totalentreprenøren retter til 250 000 kr, og byggherren godkjenner alt | 250 000 kr | +50 000 kr | EO-U72 ledd 2 og 3. Eksempel 2 i utredningen |
-| RT-10 | Som RT-09, men totalentreprenøren bekrefter 50 000 kr | Godkjenner alt: ny post på 50 000 kr | 50 000 kr | −150 000 kr | EO-U72 ledd 2 og 3 |
+| RT-09 | 50 000 kr, mot en post på 200 000 kr. Totalentreprenøren mente 50 000 kr i tillegg | Løsningen viser at det er 150 000 kr mindre, og ber om en bekreftelse. Totalentreprenøren retter til 250 000 kr, og byggherren godkjenner alt | 250 000 kr | +50 000 kr | EO-U73 ledd 2 og 3. Eksempel 2 i utredningen |
+| RT-10 | Som RT-09, men totalentreprenøren bekrefter 50 000 kr | Godkjenner alt: ny post på 50 000 kr | 50 000 kr | −150 000 kr | EO-U73 ledd 2 og 3 |
 | RT-11 | 0 kr | Kravet tas ikke imot | 180 000 kr | 0 kr | HF-U35 punkt 5 |
-| RT-12 | 180 000 kr, det samme som posten | Kravet tas imot | 180 000 kr | 0 kr | EO-U72 ledd 2. Ledd 3 gjelder bare et krav som er mindre |
-| RT-13 | 300 000 kr | Mener at varselet kom for sent, og svarer subsidiært 250 000 kr. Totalentreprenøren godtar svaret | 180 000 kr | 0 kr | EO-U72 ledd 1, KA-U88 punkt 7 |
-| RT-14 | 300 000 kr. Partene er enige om 240 000 kr i KOE-en | Avslår i den nye endringsordren | 180 000 kr | 0 kr. Avviket fra enigheten vises | EO-U72 ledd 1, EO-U49 punkt 70 |
+| RT-12 | 180 000 kr, det samme som posten | Kravet tas imot | 180 000 kr | 0 kr | EO-U73 ledd 2. Ledd 3 gjelder bare et krav som er mindre |
+| RT-13 | 300 000 kr | Mener at varselet kom for sent, og svarer subsidiært 250 000 kr. Totalentreprenøren godtar svaret | 180 000 kr | 0 kr | EO-U73 ledd 1, KA-U88 punkt 7 |
+| RT-14 | 300 000 kr. Partene er enige om 240 000 kr i KOE-en | Avslår i den nye endringsordren | 180 000 kr | 0 kr. Avviket fra enigheten vises | EO-U73 ledd 1, EO-U49 punkt 70 |
 
 ### Et fradrag med beløp
 
@@ -46,13 +46,13 @@ Fradraget er på 100 000 kr.
 
 | ID | Totalentreprenøren: skal bli | Byggherren | Oppgjøret | Forskjellen | Følger av |
 | --- | --- | --- | --- | --- | --- |
-| RT-15 | Fradrag på 60 000 kr | Godkjenner alt: nytt fradrag på 60 000 kr | −60 000 kr | +40 000 kr | EO-U72 ledd 2, EO-U63. Eksempel 3 i utredningen |
-| RT-16 | Fradrag på 60 000 kr | Godkjenner en del: nytt fradrag på 80 000 kr | −80 000 kr | +20 000 kr | EO-U72 ledd 1 og 2 |
-| RT-17 | Fradrag på 60 000 kr | Avslår hele kravet, eller kravet faller fordi varselet kom for sent | −100 000 kr | 0 kr | EO-U72 ledd 1, som endrer EO-U63 |
-| RT-18 | Ikke noe fradrag (0 kr) | Godkjenner alt: post på 0 kr | 0 kr | +100 000 kr | EO-U72 ledd 2, EO-U63. Kravet er 100 000 kr i tillegg og ikke 0 kr (EO-U58) |
-| RT-19 | 20 000 kr til totalentreprenøren | Godkjenner alt: post på 20 000 kr | 20 000 kr | +120 000 kr | EO-U72 ledd 2, EO-U63 |
+| RT-15 | Fradrag på 60 000 kr | Godkjenner alt: nytt fradrag på 60 000 kr | −60 000 kr | +40 000 kr | EO-U73 ledd 2, EO-U63. Eksempel 3 i utredningen |
+| RT-16 | Fradrag på 60 000 kr | Godkjenner en del: nytt fradrag på 80 000 kr | −80 000 kr | +20 000 kr | EO-U73 ledd 1 og 2 |
+| RT-17 | Fradrag på 60 000 kr | Avslår hele kravet, eller kravet faller fordi varselet kom for sent | −100 000 kr | 0 kr | EO-U73 ledd 1, som endrer EO-U63 |
+| RT-18 | Ikke noe fradrag (0 kr) | Godkjenner alt: post på 0 kr | 0 kr | +100 000 kr | EO-U73 ledd 2, EO-U63. Kravet er 100 000 kr i tillegg og ikke 0 kr (EO-U58) |
+| RT-19 | 20 000 kr til totalentreprenøren | Godkjenner alt: post på 20 000 kr | 20 000 kr | +120 000 kr | EO-U73 ledd 2, EO-U63 |
 | RT-20 | Fradrag på 120 000 kr, altså større enn før | Kravet tas ikke imot | −100 000 kr | 0 kr | EO-U58: kravet er over 0 kr |
-| RT-21 | Fradrag på 60 000 kr | Nytt fradrag på 120 000 kr | −120 000 kr | −20 000 kr | EO-U72 ledd 2, EO-U49 punkt 40, EO-U63 |
+| RT-21 | Fradrag på 60 000 kr | Nytt fradrag på 120 000 kr | −120 000 kr | −20 000 kr | EO-U73 ledd 2, EO-U49 punkt 40, EO-U63 |
 | RT-22 | Fradrag på 60 000 kr | Fører en post på 40 000 kr | Endringsordren tas ikke imot | – | EO-U63: en post kan bare erstatte fradraget når kravet er like stort som fradraget eller større |
 
 ### Et fradrag uten beløp
@@ -62,13 +62,13 @@ Byggherren har trukket fra 400 m² gulvbelegg til 250 kr per m² uten å oppgi b
 
 | ID | Totalentreprenøren krever | Byggherren | Oppgjøret | Regnet ut | Følger av |
 | --- | --- | --- | --- | --- | --- |
-| RT-23 | 40 000 kr i tillegg til fradraget | Nytt fradrag uten beløp for 240 m² | Fradrag for 240 m² | −60 000 kr | EO-U71 form 1 |
-| RT-24 | 40 000 kr i tillegg | Fradrag på 60 000 kr | −60 000 kr | −60 000 kr | EO-U71 form 2 |
-| RT-25 | 100 000 kr i tillegg | Post på 0 kr | 0 kr | 0 kr | EO-U71 form 2 |
-| RT-26 | 40 000 kr i tillegg | Nytt fradrag uten beløp for 400 m² og en egen post på 40 000 kr | Fradrag for 400 m² og 40 000 kr | −60 000 kr | EO-U71 form 3 |
-| RT-27 | 40 000 kr i tillegg | Fører bare en post på 40 000 kr. Skjemaet sier før sendingen at den erstatter hele fradraget | 40 000 kr | 40 000 kr | EO-U71 første og annen setning. Er det fortsatt noe å trekke fra, er dette ingen av de tre formene, men løsningen kjenner ikke summen |
-| RT-28 | 40 000 kr i tillegg | Avslår hele kravet, eller kravet faller fordi varselet kom for sent | Fradrag for 400 m² | −100 000 kr | EO-U72 ledd 1 og 2 |
-| RT-29 | Et krav etter enhetsprisene, uten samlet beløp | Som RT-23 til RT-28 | Som RT-23 til RT-28 | Som over | EO-U58, EO-U71, EO-U72 ledd 2 |
+| RT-23 | 40 000 kr i tillegg til fradraget | Nytt fradrag uten beløp for 240 m² | Fradrag for 240 m² | −60 000 kr | EO-U72 form 1 |
+| RT-24 | 40 000 kr i tillegg | Fradrag på 60 000 kr | −60 000 kr | −60 000 kr | EO-U72 form 2 |
+| RT-25 | 100 000 kr i tillegg | Post på 0 kr | 0 kr | 0 kr | EO-U72 form 2 |
+| RT-26 | 40 000 kr i tillegg | Nytt fradrag uten beløp for 400 m² og en egen post på 40 000 kr | Fradrag for 400 m² og 40 000 kr | −60 000 kr | EO-U72 form 3 |
+| RT-27 | 40 000 kr i tillegg | Fører bare en post på 40 000 kr. Skjemaet sier før sendingen at den erstatter hele fradraget | 40 000 kr | 40 000 kr | EO-U72 første og annen setning. Er det fortsatt noe å trekke fra, er dette ingen av de tre formene, men løsningen kjenner ikke summen |
+| RT-28 | 40 000 kr i tillegg | Avslår hele kravet, eller kravet faller fordi varselet kom for sent | Fradrag for 400 m² | −100 000 kr | EO-U73 ledd 1 og 2 |
+| RT-29 | Et krav etter enhetsprisene, uten samlet beløp | Som RT-23 til RT-28 | Som RT-23 til RT-28 | Som over | EO-U58, EO-U72, EO-U73 ledd 2 |
 
 Fører byggherren et nytt oppgjør, og er det gamle eller det nye fradraget uten beløp, kan forskjellen
 ikke regnes (EO-U61). Ved et avslag er det ingen endring.
@@ -77,8 +77,8 @@ ikke regnes (EO-U61). Ved et avslag er det ingen endring.
 
 | ID | Totalentreprenøren: skal bli | Byggherren | Oppgjøret | Forskjellen | Følger av |
 | --- | --- | --- | --- | --- | --- |
-| RT-30 | 90 000 kr, mot en post på regningsarbeid uten samlet beløp | Avslår hele kravet | Posten på regningsarbeid står | Ingen endring | EO-U72 ledd 1 |
-| RT-31 | Som RT-30 | Ny post på 80 000 kr | 80 000 kr | Kan ikke regnes | EO-U72 ledd 1, EO-U61 |
+| RT-30 | 90 000 kr, mot en post på regningsarbeid uten samlet beløp | Avslår hele kravet | Posten på regningsarbeid står | Ingen endring | EO-U73 ledd 1 |
+| RT-31 | Som RT-30 | Ny post på 80 000 kr | 80 000 kr | Kan ikke regnes | EO-U73 ledd 1, EO-U61 |
 
 ### Dager
 
@@ -86,11 +86,11 @@ Endringsordren ga 20 dager.
 
 | ID | Totalentreprenøren: skal bli | Byggherren | Oppgjøret | Forskjellen | Følger av |
 | --- | --- | --- | --- | --- | --- |
-| RT-32 | 40 dager | Avslår hele kravet, eller kravet faller fordi varselet kom for sent | 20 dager | 0 dager | EO-U72 ledd 1. Eksempel 4 i utredningen |
-| RT-33 | 40 dager | Godkjenner en del: ny post på 30 dager | 30 dager | +10 dager | EO-U72 ledd 1 og 2 |
-| RT-34 | 40 dager | Godkjenner alt: ny post på 40 dager | 40 dager | +20 dager | EO-U72 ledd 2 |
-| RT-35 | 10 dager. Løsningen viser at det er 10 dager mindre, og totalentreprenøren bekrefter | Godkjenner alt: ny post på 10 dager | 10 dager | −10 dager | EO-U72 ledd 2 og 3 |
-| RT-36 | 40 dager | Ny post på 0 dager i en ny endringsordre | 0 dager | −20 dager | EO-U72 ledd 2, EO-U49 punkt 39 |
+| RT-32 | 40 dager | Avslår hele kravet, eller kravet faller fordi varselet kom for sent | 20 dager | 0 dager | EO-U73 ledd 1. Eksempel 4 i utredningen |
+| RT-33 | 40 dager | Godkjenner en del: ny post på 30 dager | 30 dager | +10 dager | EO-U73 ledd 1 og 2 |
+| RT-34 | 40 dager | Godkjenner alt: ny post på 40 dager | 40 dager | +20 dager | EO-U73 ledd 2 |
+| RT-35 | 10 dager. Løsningen viser at det er 10 dager mindre, og totalentreprenøren bekrefter | Godkjenner alt: ny post på 10 dager | 10 dager | −10 dager | EO-U73 ledd 2 og 3 |
+| RT-36 | 40 dager | Ny post på 0 dager i en ny endringsordre | 0 dager | −20 dager | EO-U73 ledd 2, EO-U49 punkt 39 |
 | RT-37 | 0 dager | Kravet tas ikke imot | 20 dager | 0 dager | HF-U35 punkt 5 |
 
 ### Flere poster i samme gruppe
@@ -101,10 +101,10 @@ endringsordren sier hvilket bestridt utsagn det erstatter.
 
 | ID | Byggherren | Oppgjøret | Forskjellen | Følger av |
 | --- | --- | --- | --- | --- |
-| RT-38 | Avslår begge | 230 000 kr | 0 kr | EO-U72 ledd 1 |
-| RT-39 | Ny post på 300 000 kr for P1, avslag for P2 | 350 000 kr | +120 000 kr | EO-U72 ledd 1 og 2: P2 står |
+| RT-38 | Avslår begge | 230 000 kr | 0 kr | EO-U73 ledd 1 |
+| RT-39 | Ny post på 300 000 kr for P1, avslag for P2 | 350 000 kr | +120 000 kr | EO-U73 ledd 1 og 2: P2 står |
 | RT-40 | Én ny post på 330 000 kr for begge | 330 000 kr | +100 000 kr | EO-U49 punkt 40, EO-U61 |
-| RT-41 | Kravet om P1 har to kravposter, på 250 000 kr og 50 000 kr. Ny post på 200 000 kr for den første, og avslag for den andre og for P2 | 250 000 kr | +20 000 kr | EO-U72 ledd 1: kravet om P1 er avslått bare for en del, så den nye posten gjelder. P2 står |
+| RT-41 | Kravet om P1 har to kravposter, på 250 000 kr og 50 000 kr. Ny post på 200 000 kr for den første, og avslag for den andre og for P2 | 250 000 kr | +20 000 kr | EO-U73 ledd 1: kravet om P1 er avslått bare for en del, så den nye posten gjelder. P2 står |
 | RT-42 | Svarer på kravet i KOE-en og ikke i en endringsordre: godkjenner den ene kravposten og avslår den andre | **Åpen** | **Åpen** | [Å-5](#å-5) |
 
 ### En ny bestridelse etter avslaget
@@ -114,12 +114,12 @@ Totalentreprenøren bestrider avslaget i en ny KOE.
 
 | ID | Totalentreprenøren: skal bli | Byggherren i endringsordre 3 | Oppgjøret | Forskjellen | Følger av |
 | --- | --- | --- | --- | --- | --- |
-| RT-43 | 300 000 kr | Ny post på 260 000 kr | 260 000 kr, ikke 440 000 kr | +80 000 kr | EO-U72 ledd 1 og 2: posten blir 260 000 kr. Den nye posten erstatter både avslaget og posten som sto |
-| RT-44 | 300 000 kr | Avslår igjen | 180 000 kr | 0 kr | EO-U72 ledd 1 |
-| RT-45 | 300 000 kr. Uenigheten i rapporten mens KOE-en er åpen | – | 180 000 kr | Uenigheten er 120 000 kr | EO-U72, som endrer EO-U59 regel 4 |
-| RT-46 | Fradrag på 60 000 kr, etter et avslag mot et fradrag på 100 000 kr | Nytt fradrag på 60 000 kr | −60 000 kr | +40 000 kr | EO-U72 ledd 1 og 2 |
-| RT-47 | 80 000 kr, mot et avslag på et krav som aldri ga noen post | Avslår igjen | 0 kr | 0 kr | EO-U72 ledd 1: det sto ingen post før |
-| RT-48 | 90 000 kr, etter et avslag mot en post på regningsarbeid uten beløp. Uenigheten i rapporten | – | Posten på regningsarbeid står | Uenigheten kan ikke regnes | EO-U72, som endrer EO-U64 |
+| RT-43 | 300 000 kr | Ny post på 260 000 kr | 260 000 kr, ikke 440 000 kr | +80 000 kr | EO-U73 ledd 1 og 2: posten blir 260 000 kr. Den nye posten erstatter både avslaget og posten som sto |
+| RT-44 | 300 000 kr | Avslår igjen | 180 000 kr | 0 kr | EO-U73 ledd 1 |
+| RT-45 | 300 000 kr. Uenigheten i rapporten mens KOE-en er åpen | – | 180 000 kr | Uenigheten er 120 000 kr | EO-U73, som endrer EO-U59 regel 4 |
+| RT-46 | Fradrag på 60 000 kr, etter et avslag mot et fradrag på 100 000 kr | Nytt fradrag på 60 000 kr | −60 000 kr | +40 000 kr | EO-U73 ledd 1 og 2 |
+| RT-47 | 80 000 kr, mot et avslag på et krav som aldri ga noen post | Avslår igjen | 0 kr | 0 kr | EO-U73 ledd 1: det sto ingen post før |
+| RT-48 | 90 000 kr, etter et avslag mot en post på regningsarbeid uten beløp. Uenigheten i rapporten | – | Posten på regningsarbeid står | Uenigheten kan ikke regnes | EO-U73, som endrer EO-U64 |
 | RT-49 | 40 000 kr i tillegg, etter et avslag mot et fradrag uten beløp for 400 m² | Post på 40 000 kr | **Åpen** | **Åpen** | [Å-4](#å-4) |
 
 ### Uenigheten etter at partene er enige
@@ -128,7 +128,7 @@ Posten er på 180 000 kr, og totalentreprenøren krever 300 000 kr.
 
 | ID | Hva som skjer i KOE-en | Oppgjøret | Uenigheten i rapporten | Følger av |
 | --- | --- | --- | --- | --- |
-| RT-50 | Byggherren avslår, og totalentreprenøren godtar avslaget | 180 000 kr | **Åpen** | EO-U72 ledd 1, [Å-2](#å-2) |
+| RT-50 | Byggherren avslår, og totalentreprenøren godtar avslaget | 180 000 kr | **Åpen** | EO-U73 ledd 1, [Å-2](#å-2) |
 | RT-51 | Byggherren godkjenner 240 000 kr, og totalentreprenøren godtar svaret | Føres i neste endringsordre | **Åpen** | [Å-2](#å-2) |
 
 ## <a id="beslutningstabellen"></a>Beslutningstabellen: et dokument som legges til
@@ -230,7 +230,7 @@ Alternativene er arbeidsforslag og er ikke stilt til oppdragsgiver.
 ### <a id="å-1"></a>Å-1 (RT-08). Hva betyr 0 kr i et svar på kravet?
 
 Posten er på 180 000 kr. Byggherren skriver 0 kr i svaret i KOE-en. Etter KA-U88 punkt 4 er 0 kr
-«avslått», og da står posten på 180 000 kr. Etter EO-U72 ledd 2 oppgir byggherren det posten skal
+«avslått», og da står posten på 180 000 kr. Etter EO-U73 ledd 2 oppgir byggherren det posten skal
 bli, og da blir den 0 kr. Det samme gjelder 0 dager.
 
 - **A (anbefalt):** Posten eller dagene blir 0. Avslag er et eget valg, og da står det som før.
@@ -257,11 +257,11 @@ i en sak som er lukket med endringsordre, og KA-U51 punkt 11 avviser et trukket 
   EO-U49 punkt 12 og KA-U51 punkt 11 gjelder det som sendes fra løsningen.
 - **B:** Dokumentet står som dokumentasjon.
 
-### <a id="å-4"></a>Å-4 (RT-49). Gjelder EO-U71 også når avslaget mot et fradrag uten beløp bestrides?
+### <a id="å-4"></a>Å-4 (RT-49). Gjelder EO-U72 også når avslaget mot et fradrag uten beløp bestrides?
 
 Fradraget er på 400 m². Byggherren avslår i endringsordre 2, og totalentreprenøren bestrider avslaget
 i en ny KOE. Byggherren fører en post på 40 000 kr i endringsordre 3. Det bestridte er da avslaget
-og ikke fradraget (EO-U49 punkt 40), og EO-U71 nevner bare et bestridt fradrag.
+og ikke fradraget (EO-U49 punkt 40), og EO-U72 nevner bare et bestridt fradrag.
 
 - **A (anbefalt):** Ja. Posten erstatter både avslaget og fradraget, og oppgjøret er 40 000 kr.
 - **B:** Nei. Posten kommer i tillegg til fradraget.
