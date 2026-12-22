@@ -926,6 +926,7 @@ describe('vedleggene står i teksten (A4)', () => {
     varseletISvaret: {},
     utenVirkning: [],
     varsletFoer: {},
+    registrerteVarsler: {},
     paaberopelse: null,
   };
 

@@ -21,7 +21,7 @@ export const DOKUMENTENE: Lesbar[] = [
     [
       'utledning/registreringen.ts:registreringer',
       'utledning/utled.ts:utledSporene.lesDokumentet',
-      'spor/frist/kommando.ts:varseldokumentetISaken',
+      'kommandoer/vedlegg.ts:brevLagtTil',
     ],
   ],
   ['Dokument', 'utsagn', 'krav svar utsagn opplysninger'],
