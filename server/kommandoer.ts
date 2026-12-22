@@ -626,7 +626,7 @@ export async function skrivHendelse<A>(
       for (let nr = 1, tid = tidspunkt, kode = sakskode; ; nr++) {
         // Rulles tilbake, så tidspunktet skrivetidspunkt førte og radene før ikke blir stående.
         if (!utfall.skriv) return new Tilbakerulling(utfall);
-        const { rad, oppdrag, neste } = utfall;
+        const { rad, neste } = utfall;
         const id = neste ? radensKommandoId(kommando.id, nr) : kommando.id;
         await skrivOgBind(
           foresp,
@@ -634,11 +634,10 @@ export async function skrivHendelse<A>(
           sakId,
           skrevet.at(-1)?.versjon ?? 0,
           tid,
-          { skriv: true, rad, oppdrag },
+          utfall,
           maal,
           { id, sha256: kommando.sha256 },
-          kode,
-          skrevet
+          kode
         );
         if (!neste)
           await skrivHenvisningene(foresp, kontekst, kommando, rad, utfall.henvisninger, journaler);
@@ -659,6 +658,8 @@ export async function skrivHendelse<A>(
 export type Godtatt = {
   skriv: true;
   rad: Journalrad;
+  /** Om saken er åpen etter raden (`sakenErAapen`), for tallet drift ser (DL-U20). */
+  aapen: boolean;
   oppdrag: (maal: Oppdragsmaal) => Oppdragsrad | null;
 };
 
@@ -748,9 +749,7 @@ export async function opprettSakMedPaaberopelse<A>(
             .execute('koe_api.flytt_vedlegg_til_sak');
         // Målet finnes først når saken er lagret; topicen lages av jobben (KT-U3).
         const maal = await lesLeveringsmaal(foresp, sakId);
-        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode, [
-          opprettet,
-        ]);
+        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode);
         if (utfall.varsel) {
           // `skriv_hendelse` har brukt tidspunktet for påberopelsen, så varselet får sitt eget.
           const varseletsTid = await skrivetidspunkt(foresp);
@@ -765,8 +764,7 @@ export async function opprettSakMedPaaberopelse<A>(
             varsel,
             maal,
             { id: varseletsKommandoId(kommando.id), sha256: kommando.sha256 },
-            await lesSakskode(foresp, sakId, null),
-            [opprettet, rad]
+            await lesSakskode(foresp, sakId, null)
           );
         }
         return { skriv: true, rad };
@@ -910,9 +908,7 @@ export async function utstedEndringsordre<A>(
           throw new Error('Henvisningene gjelder ikke de berørte sakene.');
         await skrivSakOpprettet(foresp, kontekst, sakId, kommando, opprettet);
         const maal = await lesLeveringsmaal(foresp, sakId);
-        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode, [
-          opprettet,
-        ]);
+        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode);
         await skrivHenvisningene(foresp, kontekst, kommando, rad, henvisninger, journaler);
         return { skriv: true, rad };
       }
@@ -996,7 +992,7 @@ async function skrivHenvisningene(
       .input('data', sql.NVarChar(sql.MAX), JSON.stringify(rad.data))
       .input('kommando_id', sql.NVarChar(4000), henvisningensKommandoId(kommando.id, h.sakId))
       .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
-      .input('aapen', sql.Bit, sakenErAapen([...journal, rad]))
+      .input('aapen', sql.Bit, sakenErAapen(utledJournal([...journal, rad], KJERNE)))
       .execute('koe_api.skriv_hendelse');
   }
 }
@@ -1008,10 +1004,7 @@ async function skrivetidspunkt(foresp: Foresp): Promise<Date> {
   return tid.output.tidspunkt as Date;
 }
 
-/**
- * Skriver raden kjernen har godtatt som versjonen etter `forventet`, og binder vedleggene den viser
- * til. `foer` er radene i saken før den.
- */
+/** Skriver raden kjernen har godtatt som versjonen etter `forventet`, og binder vedleggene den viser til. */
 async function skrivOgBind(
   foresp: Foresp,
   kontekst: Kontekst,
@@ -1021,8 +1014,7 @@ async function skrivOgBind(
   godtatt: Godtatt,
   maal: Leveringsmaal,
   kommando: Kommando,
-  sakskode: Sakskode,
-  foer: readonly Journalrad[]
+  sakskode: Sakskode
 ): Promise<void> {
   const { rad } = godtatt;
   // Saken har koden etter skrivingen når den er tildelt, eller når raden er sakens første brev
@@ -1045,7 +1037,7 @@ async function skrivOgBind(
     .input('kommando_id', sql.NVarChar(4000), kommando.id)
     .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
     .input('loepenummer', sql.Int, loepenummerFor(rad, sakskode))
-    .input('aapen', sql.Bit, sakenErAapen([...foer, rad]))
+    .input('aapen', sql.Bit, godtatt.aapen)
     .execute('koe_api.skriv_hendelse');
   if (rad.data.dokumentasjon !== undefined)
     await foresp()

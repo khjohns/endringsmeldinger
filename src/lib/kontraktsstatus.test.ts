@@ -5,7 +5,7 @@ import { load as nySak } from '../routes/[prosjektId]/ny/+page.ts';
 
 const kjor = async (load: typeof nySak | typeof nyEndringsordre, project: unknown) => {
   try {
-    await load({ params: { prosjektId: 'p1' }, parent: async () => ({ project }) } as never);
+    await load({ parent: async () => ({ project }) } as never);
     return null;
   } catch (feil) {
     if (!isRedirect(feil)) throw feil;
@@ -19,11 +19,11 @@ describe.each([
   ['en ny endringsordre', nyEndringsordre],
 ] as const)('skjemaet for %s', (_, load) => {
   it('sender videre til sakslisten når kontrakten er inaktiv', async () => {
-    expect(await kjor(load, { is_active: false })).toBe('/p1');
+    expect(await kjor(load, { id: 'p1', is_active: false })).toBe('/p1');
   });
 
   it('åpnes når kontrakten er aktiv, eller når prosjektet ikke er hentet', async () => {
-    expect(await kjor(load, { is_active: true })).toBeNull();
+    expect(await kjor(load, { id: 'p1', is_active: true })).toBeNull();
     expect(await kjor(load, null)).toBeNull();
   });
 });

@@ -31,8 +31,9 @@ import {
 } from './datalag.ts';
 import {
   FeilCatendaProsjekt,
-  oversett,
+  type Kobling,
   lesKobling,
+  oversett,
   prosjektkobling,
   synkroniserKobling,
   synkroniserMedlemskap,
@@ -133,15 +134,8 @@ export async function krevInnlogging(db: Pool, foresporsel: IncomingMessage): Pr
 interface Medlemskap {
   rolle: string;
   leserolle: boolean;
-  /** Er kontrakten inaktiv, leser medlemmene som før, og basen avviser handlingene (DL-U17 punkt 10). */
-  kontraktAktiv: boolean;
   /** I `catendaId()`-formen. */
   subjekt: string;
-}
-
-interface Prosjektoppsett {
-  catendaProsjekt: string;
-  kontraktAktiv: boolean;
 }
 
 /** Synkroniseringen uten tidspunktet for hentingen, som blir her (#638 punkt 2). */
@@ -152,7 +146,7 @@ export interface Prosjekttilgang {
   /** `app_users.id` for brukeren tilgangen er avgjort for. */
   aktor: string;
   rolle: string;
-  oppsett: Prosjektoppsett;
+  oppsett: Kobling;
   medlemskap: Medlemskap;
   /**
    * Synkroniseringen denne forespørselen gjorde fordi listen var for gammel, så
@@ -209,10 +203,6 @@ function medlemskapsalder(): number {
   if (!(Number.isSafeInteger(sekunder) && sekunder >= 60 && sekunder <= 3600))
     throw new Error('Membership cache lifetime must be 60–3600 seconds');
   return sekunder;
-}
-
-async function prosjektoppsett(db: Pool, prosjektId: string): Promise<Prosjektoppsett | null> {
-  return lesKobling(db, prosjektId);
 }
 
 /**
@@ -351,7 +341,7 @@ async function oppdaterMedlemslisten(
 
 /** Som `oppdaterMedlemslisten()`, med koblingen lest her. */
 async function ferskeMedlemmer(db: Pool, catenda: Catenda, prosjektId: string): Promise<void> {
-  const oppsett = await prosjektoppsett(db, prosjektId);
+  const oppsett = await lesKobling(db, prosjektId);
   if (!oppsett) throw new Error('Prosjektet har ingen aktiv kobling');
   await oppdaterMedlemslisten(db, catenda, prosjektId, oppsett.catendaProsjekt);
 }
@@ -468,7 +458,7 @@ export async function krevProsjekttilgang(
   // Ellers kunne stien vise et annet prosjekt enn det tilgangen er avgjort for (#724 punkt 1).
   if ('prosjektId' in fraSti && fraSti.prosjektId !== prosjektId) throw ingenTilgang();
   try {
-    const oppsett = await prosjektoppsett(db, prosjektId);
+    const oppsett = await lesKobling(db, prosjektId);
     if (!oppsett) throw ingenTilgang();
     kjenteLoggfelter({ prosjekt_id: prosjektId });
     const synkronisert = await oppdaterMedlemslisten(
@@ -598,7 +588,7 @@ export async function kontraktssideUtenSesjon(
   aktor: string,
   liste: HentetMedlemsliste
 ): Promise<Kontraktstilgang | null> {
-  const oppsett = await prosjektoppsett(db, prosjektId);
+  const oppsett = await lesKobling(db, prosjektId);
   if (!oppsett) return null;
   const sist = await medlemslistensAlder(db, prosjektId);
   const fersk = sist !== null && sist.alderSekunder < medlemskapsalder();
@@ -724,7 +714,7 @@ export async function hindringForGodkjenner(
   aktor: string,
   prosjektId: string
 ): Promise<'ukjent_prosjekt' | 'te_team' | null> {
-  const oppsett = await prosjektoppsett(db, prosjektId);
+  const oppsett = await lesKobling(db, prosjektId);
   // Godkjenneren leser og godkjenner bare når kontrakten er aktiv, også uten medlemskap (GFK-U9).
   if (!oppsett?.kontraktAktiv) return 'ukjent_prosjekt';
   if (

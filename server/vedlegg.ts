@@ -370,7 +370,7 @@ const kontekstUtenSak = ({ bruker, prosjekt, side }: Opprettelsesforespoersel): 
 /** Teamet for et vedlegg uten sak, eller avvisningen uten entydig team. Ruteren har avvist BH. */
 function teamUtenSak(f: Opprettelsesforespoersel): string | Svar {
   if (!f.side.teamId) return UTEN_TEAM;
-  if (!f.prosjekt.medlemskap.kontraktAktiv) return kontraktInaktiv();
+  if (!f.prosjekt.oppsett.kontraktAktiv) return kontraktInaktiv();
   return f.side.teamId;
 }
 

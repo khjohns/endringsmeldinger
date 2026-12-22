@@ -244,7 +244,7 @@ async function begrensMedlem(
     403,
     { success: false, error: 'FORBIDDEN', message: 'Du har ikke tilgang til denne endringen.' },
   ];
-  if (!prosjekt.medlemskap.kontraktAktiv) return kontraktInaktiv();
+  if (!prosjekt.oppsett.kontraktAktiv) return kontraktInaktiv();
   const medlem = ressurs?.toLowerCase();
   if (!medlem || !UUID.test(medlem)) return nekt;
   try {

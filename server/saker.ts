@@ -28,6 +28,7 @@ import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, kontraktInaktiv, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
 import { lesSaken, lesSakensMaal, type Brevgrunnlag } from './lager.ts';
 import type { Sakslenke } from './catenda.ts';
+import { sakenErAapen } from './kontraktsstatus.ts';
 import {
   IngenTopicBoard,
   InngaarAlleredeIEndringsordre,
@@ -138,13 +139,19 @@ function sakenSomVises(journal: Journalrad[], kjerne: Kjerne) {
   return { versjon: u.versjon, visning: visning(u, kjerne.regler) };
 }
 
+/** Statusen brevet leveres med, og om saken er åpen, etter den siste raden i `journal`. */
+function etterRaden(journal: Journalrad[], kjerne: Kjerne) {
+  const u = utledJournal(journal, kjerne);
+  return { status: visning(u, kjerne.regler).status, aapen: sakenErAapen(u) };
+}
+
 const visSaken = ({ bruker, prosjekt, side, sakId }: Forespoersel, avh: Required<Avhengigheter>) =>
   sakssvar(
     avh,
     sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
     sakId,
     side?.rolle ?? null,
-    prosjekt.medlemskap.kontraktAktiv,
+    prosjekt.oppsett.kontraktAktiv,
     side !== null && prosjekt.rolle !== 'viewer'
   );
 
@@ -300,12 +307,13 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
         const skrives = (vurdert: Utfall, foer: Journalrad[]): Skriveutfall<Avvist> => {
           if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
           const [rad] = vurdert.hendelser;
-          const etter = sakenSomVises([...foer, rad], avh.kjerne);
+          const { status, aapen } = etterRaden([...foer, rad], avh.kjerne);
           const { neste } = vurdert;
           return {
             skriv: true,
             rad,
-            oppdrag: (m) => lagOppdrag(rad, m, etter.visning.status, avh.kjerne, avh.nyId),
+            aapen,
+            oppdrag: (m) => lagOppdrag(rad, m, status, avh.kjerne, avh.nyId),
             ...(neste
               ? {
                   neste: ({ tidspunkt: t, journal: j, sakskode: kode }) =>
@@ -466,7 +474,7 @@ async function opprettMedPaaberopelse(
         const vurdert = vurder(krav, kjernekontekst(tidspunkt), [opprettet], avh.kjerne, vedlegg);
         if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
         const [rad] = vurdert.hendelser;
-        const status = sakenSomVises([opprettet, rad], avh.kjerne).visning.status;
+        const { status, aapen } = etterRaden([opprettet, rad], avh.kjerne);
         const varselet =
           varsel === undefined
             ? null
@@ -475,12 +483,13 @@ async function opprettMedPaaberopelse(
           const v = vurder(varselet, kjernekontekst(t), [opprettet, rad], avh.kjerne, vedlegg);
           if (!v.godtatt) return { skriv: false as const, avvisning: v };
           const [varselrad] = v.hendelser;
-          const etter = sakenSomVises([opprettet, rad, varselrad], avh.kjerne).visning.status;
+          const etter = etterRaden([opprettet, rad, varselrad], avh.kjerne);
           return {
             skriv: true as const,
             rad: varselrad,
+            aapen: etter.aapen,
             oppdrag: (maal: Oppdragsmaal) =>
-              lagOppdrag(varselrad, maal, etter, avh.kjerne, avh.nyId),
+              lagOppdrag(varselrad, maal, etter.status, avh.kjerne, avh.nyId),
           };
         };
         // Varselet prøves med påberopelsens klokke før noe skrives, så datoen ikke kan være
@@ -493,6 +502,7 @@ async function opprettMedPaaberopelse(
           skriv: true,
           opprettet,
           rad,
+          aapen,
           oppdrag: (maal) => lagOppdrag(rad, maal, status, avh.kjerne, avh.nyId),
           varsel: varselet ? ({ tidspunkt: t }) => lagVarsel(t) : null,
         };
@@ -704,11 +714,12 @@ async function utstedEndringsordren(
         );
         if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
         const { opprettet, brev } = vurdert;
-        const status = sakenSomVises([opprettet, brev], avh.kjerne).visning.status;
+        const { status, aapen } = etterRaden([opprettet, brev], avh.kjerne);
         return {
           skriv: true,
           opprettet,
           rad: brev,
+          aapen,
           oppdrag: (maal) => lagOppdrag(brev, maal, status, avh.kjerne, avh.nyId),
           henvisninger: vurdert.omfatter.map((sak) => ({
             sakId: sak,

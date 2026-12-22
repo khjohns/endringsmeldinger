@@ -154,7 +154,7 @@ it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
       aktor: 'te',
       rolle: 'member',
       oppsett: { catendaProsjekt: 'prosjekt', kontraktAktiv: true },
-      medlemskap: { rolle: 'member', leserolle: false, kontraktAktiv: true, subjekt: 'te' },
+      medlemskap: { rolle: 'member', leserolle: false, subjekt: 'te' },
     },
     ressurs: null,
     fil: null,

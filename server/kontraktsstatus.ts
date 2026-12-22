@@ -4,21 +4,18 @@
  * kaller. Basen avviser en handling i en inaktiv kontrakt (`koe_api.krev_aktiv_kontrakt`), og
  * tilgangsloggen får hver endring.
  */
-import { utledJournal } from '../kjerne/sakstyper/register.ts';
-import type { Journalrad, Part } from '../kjerne/typer.ts';
+import type { Part } from '../kjerne/typer.ts';
 import { sporetErLukket } from '../kjerne/utledning/predikater.ts';
+import type { Utledning } from '../kjerne/utledning/typer.ts';
 import { avsluttetAvTe } from '../kjerne/utledning/visning.ts';
-import { KJERNE } from '../kjerne/versjon.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
 
 /**
  * Saken er åpen: den er ikke lukket (`sporetErLukket`), og totalentreprenøren har ikke trukket
  * påberopelsen (GR-U5). En sak kjernen ikke forstår, er åpen. Bare tallet drift ser, bygger på det.
  */
-export function sakenErAapen(journal: Journalrad[]): boolean {
-  const u = utledJournal(journal, KJERNE);
-  return !u.forstaatt || !(sporetErLukket(u) || avsluttetAvTe(u));
-}
+export const sakenErAapen = (u: Utledning): boolean =>
+  !u.forstaatt || !(sporetErLukket(u) || avsluttetAvTe(u));
 
 /** Det drift ser før kontrakten gjøres inaktiv (DL-U20). Bare antall, ingen saksdata. */
 export interface Kontraktsstatus {
