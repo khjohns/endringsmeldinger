@@ -83,6 +83,9 @@
     .med-kilde {
       grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr);
     }
+    dt {
+      grid-row: span 2;
+    }
     .kilde {
       grid-column: 2;
     }
