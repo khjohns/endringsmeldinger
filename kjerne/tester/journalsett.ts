@@ -6,15 +6,16 @@
  *   node kjerne/tester/journalsett.ts --legg-til <issuenummer>
  *   node kjerne/tester/journalsett.ts --les-paa-nytt
  *
- * `--legg-til` skriver `<issuenummer>.jsonl` i `docs/domenetabell/journalsett/` med sakene fra bevis-sakene og
+ * `--legg-til` skriver hele `<issuenummer>.jsonl` i `docs/domenetabell/journalsett/` med sakene fra bevis-sakene og
  * brukerforløpene som mangler i settet. En fil som er merget, endres ikke
  * (`.github/scripts/journalvakt.py`). `--les-paa-nytt` skriver `<issuenummer>.lesning.json` ved
  * siden av, som har det utledningen sier om hver sak. Diffen i dem er listen over saker utgaven
  * leser annerledes.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { opprettelse } from '../kommandoer/opprettelse.ts';
 import { utledJournal } from '../sakstyper/register.ts';
@@ -31,27 +32,21 @@ export const MAPPE = join(
   '../../docs/domenetabell/journalsett'
 );
 
-/** Sakene i ett forløp, med utgaven av kjernen som skrev dem. */
+/** Sakene i ett forløp slik kjernen skrev dem. */
 export interface FastForloep {
   forloep: string;
-  projeksjonsversjon: number;
-  regelversjon: number;
   /** Journalen til hver sak i forløpet, etter koden. */
   saker: Record<string, Journalrad[]>;
 }
 
-/** Navnet på forløpet i `lesning.json`. Samme forløp kan stå flere ganger, skrevet av ulike utgaver. */
-export const navnet = (f: FastForloep): string =>
-  `${f.forloep} (${f.projeksjonsversjon}/${f.regelversjon})`;
-
 /** Issuenumrene filene i settet er lagt til for. */
-const filene = (): number[] =>
+export const filene = (): number[] =>
   readdirSync(MAPPE)
     .flatMap((f) => /^(\d+)\.jsonl$/.exec(f)?.[1] ?? [])
     .map(Number)
     .sort((a, b) => a - b);
 
-const forloepeneI = (fil: number): FastForloep[] =>
+export const forloepeneI = (fil: number): FastForloep[] =>
   readFileSync(join(MAPPE, `${fil}.jsonl`), 'utf8')
     .trimEnd()
     .split('\n')
@@ -78,12 +73,7 @@ async function fraKjoeringen(forloep: string, k: Kjoering): Promise<FastForloep 
     saker[kode] = [egen(foerste) ? foerste : medOpprettelsen(foerste), ...resten];
     if (!utledJournal(saker[kode], KJERNE).forstaatt) return null;
   }
-  return {
-    forloep,
-    projeksjonsversjon: KJERNE.projeksjonsversjon,
-    regelversjon: KJERNE.regler.versjon,
-    saker,
-  };
+  return { forloep, saker };
 }
 
 /** Bevis-sakene og brukerforløpene slik kjernen skriver dem nå. */
@@ -106,6 +96,8 @@ export async function dagensForloep(): Promise<FastForloep[]> {
 }
 
 const KODE = /^(?:[a-z][a-z0-9]*(?:_[a-z0-9]+)*|\d\d\.\d+(?:\.\d+)?)$/;
+/** Verdier som kan se ut som koder, men ikke er det: fritekst og summene av vedleggene. */
+const IKKE_KODE = /\.(?:tekst|innhold_sha256)$/;
 const ID_SOM_NOEKKEL = /^(?:[0-9a-f]{8}-|\d+$)/;
 
 type Objekter = Map<string, Set<string>[]>;
@@ -124,7 +116,7 @@ function gaaGjennom(verdi: unknown, sti: string, former: Set<string>, objekter: 
     for (const [n, v] of Object.entries(o))
       gaaGjennom(v, `${her}.${ID_SOM_NOEKKEL.test(n) ? '*' : n}`, former, objekter);
   } else if (typeof verdi === 'string')
-    former.add(`${sti} = ${KODE.test(verdi) ? verdi : 'tekst'}`);
+    former.add(`${sti} = ${KODE.test(verdi) && !IKKE_KODE.test(sti) ? verdi : 'tekst'}`);
   else former.add(`${sti} = ${typeof verdi === 'number' ? 'tall' : String(verdi)}`);
 }
 
@@ -201,13 +193,13 @@ export function lesningen(u: Utledning): Record<string, unknown> {
   );
 }
 
-/** Lesningen av hver sak i settet, etter forløpet og koden. */
-export const lesningene = (
-  faste: readonly FastForloep[]
-): Record<string, Record<string, unknown>> =>
+type Lesning = Record<string, Record<string, unknown>>;
+
+/** Lesningen av hver sak i en fil, etter forløpet og koden. */
+export const lesningeneI = (fil: number): Lesning =>
   Object.fromEntries(
-    faste.map((f) => [
-      navnet(f),
+    forloepeneI(fil).map((f) => [
+      f.forloep,
       Object.fromEntries(
         Object.entries(f.saker).map(([kode, j]) => [kode, lesningen(utledJournal(j, KJERNE))])
       ),
@@ -216,28 +208,38 @@ export const lesningene = (
 
 const lesningsfil = (fil: number): string => join(MAPPE, `${fil}.lesning.json`);
 
-export const lagretLesning = (): Record<string, Record<string, unknown>> =>
-  Object.assign(
-    {},
-    ...filene().map((fil) => JSON.parse(readFileSync(lesningsfil(fil), 'utf8')) as object)
-  ) as Record<string, Record<string, unknown>>;
+export const lagretLesning = (fil: number): Lesning =>
+  JSON.parse(readFileSync(lesningsfil(fil), 'utf8')) as Lesning;
 
-/** Forløpene i dag som ikke står i settet, og de som har en form settet mangler. */
-async function leggTil(issue: string): Promise<void> {
+/** Fila finnes i `origin/main`, så den ikke kan skrives på nytt (`journalvakt.py`). */
+const erMerget = (fil: string): boolean =>
+  spawnSync('git', ['cat-file', '-e', `origin/main:./${basename(fil)}`], { cwd: MAPPE }).status ===
+  0;
+
+/**
+ * Skriver fila for issuet på nytt, med forløpene de andre filene ikke har, og dem som har en form
+ * de mangler. Fila fra en tidligere kjøring i samme PR blir erstattet.
+ */
+async function leggTil(issue: number): Promise<void> {
   const fil = join(MAPPE, `${issue}.jsonl`);
-  const andre = settet();
+  if (erMerget(fil)) {
+    console.error(`${issue}.jsonl er merget og endres ikke. Bruk nummeret til et annet issue.`);
+    process.exit(1);
+  }
+  const andre = filene()
+    .filter((n) => n !== issue)
+    .flatMap(forloepeneI);
   const dagens = await dagensForloep();
   const nyForm = new Set(formerSomMangler(andre, dagens).values());
   const nye = dagens.filter((f) => nyForm.has(f) || !andre.some((x) => x.forloep === f.forloep));
-  if (!nye.length) return void console.log('Settet har alle forløpene og formene.');
-  const foer = existsSync(fil) ? readFileSync(fil, 'utf8') : '';
-  writeFileSync(fil, foer + nye.map((f) => JSON.stringify(f) + '\n').join(''));
-  console.log(`La ${nye.length} forløp til i ${fil}`);
+  if (!nye.length) return void console.log('De andre filene har alle forløpene og formene.');
+  writeFileSync(fil, nye.map((f) => JSON.stringify(f) + '\n').join(''));
+  console.log(`Skrev ${nye.length} forløp i ${fil}`);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [valg, issue] = process.argv.slice(2);
-  if (valg === '--legg-til' && /^\d+$/.test(issue ?? '')) await leggTil(issue);
+  if (valg === '--legg-til' && /^\d+$/.test(issue ?? '')) await leggTil(Number(issue));
   else if (valg !== '--les-paa-nytt') {
     console.error(
       'Bruk: node kjerne/tester/journalsett.ts --legg-til <issuenummer> | --les-paa-nytt'
@@ -245,5 +247,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(2);
   }
   for (const fil of filene())
-    writeFileSync(lesningsfil(fil), JSON.stringify(lesningene(forloepeneI(fil)), null, 1) + '\n');
+    writeFileSync(lesningsfil(fil), JSON.stringify(lesningeneI(fil), null, 1) + '\n');
 }
