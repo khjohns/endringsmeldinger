@@ -47293,7 +47293,7 @@ svar = '''
 Oppdragsgiver 22.12, ordrett ([7965873517](https://github.com/khjohns/endringsmeldinger/issues/3156#issuecomment-7965873517)): «B».'''
 forhold = [{ art = "presiserer", vedtak = "eo-u49" }]
 folge = '''
-Gjelder punkt 17, 19 og 20 i EO-U49. Alternativ B ble lagt fram med setningen: «B endrer den delen av svaret ditt fra tidligere i dag som sa at et eventuelt pålegg sendes i en egen endringsordre. Resten av svaret står.» Eksemplene er i prototypen av endringsordreblanketten i #3257. Eksempel 4 har bare saker som ikke er en endring, og eksempel 7 har både en endring og svikt. Bygges i #3288 og #3000.'''
+Gjelder punkt 17, 19 og 20 i EO-U49, og fradraget i GFK-U37 og GFK-U38. Alternativ B ble lagt fram med setningen: «B endrer den delen av svaret ditt fra tidligere i dag som sa at et eventuelt pålegg sendes i en egen endringsordre. Resten av svaret står.» Eksemplene er i prototypen av endringsordreblanketten i #3257. Eksempel 4 har bare saker som ikke er en endring, og eksempel 7 har både en endring og svikt. Bygges i #3288 og #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B"
@@ -47340,9 +47340,9 @@ Stilt 22.12, ordrett: «Kan kodene til kravene stå ved hver sak i stedet for i 
 valgt = "ja"
 svar = '''
 Oppdragsgiver 22.12, ordrett ([7965873517](https://github.com/khjohns/endringsmeldinger/issues/3156#issuecomment-7965873517)): «1. Ja, 2. Enig, 3. Er det mulig da? Krav feks kan vel ikke velge ny frist som gjelder samme aktivitet som allerede valgt fristpost. 4 ja, 5. ja».'''
-forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+forhold = [{ art = "snevrer inn", vedtak = "lv-u88" }]
 folge = '''
-Svaret er ja til at kodene til kravene endringsordren svarer på, står ved hver sak i endringsordren og ikke i brevhodet. Det gjelder bare endringsordren. Bygges i #3000.'''
+Unntaket gjelder Deres ref. i LV-U88 punkt 9. Svaret er ja til at kodene til kravene endringsordren svarer på, står ved hver sak i endringsordren og ikke i brevhodet. Det gjelder bare endringsordren. Bygges i #3000.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "ja"
