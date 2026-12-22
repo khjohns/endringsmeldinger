@@ -5,37 +5,20 @@
  */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { sakskodeFra } from '#kjerne/tester/brukerforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Rapport from '#lib/components/varden/Rapport.svelte';
-import {
-  rapportvisning,
-  type Kolonne,
-  type Kolonnevalg,
-} from '#lib/components/varden/rapporten.ts';
+import { rapportvisning, type Kolonne } from '#lib/components/varden/rapporten.ts';
+import type { Kolonnevalg } from '#lib/components/varden/rapportvalg.ts';
 import { SLIK_LESES_SUMMENE, type Rapportsvaret } from '#lib/kontroll/rapport.ts';
-import { rapportsvaret } from '../../../../../server/rapport.ts';
-import { rapportprosjektet } from './rapportprosjekt';
+import { rapportsvaret } from '#lib/kontroll/rapportsvaret.ts';
+import { eksempelrapporten } from './rapporten';
 import { vindusbredde } from './vardenOppsett';
 
 let rapport: Rapportsvaret;
 const TOMT = () => rapportsvaret([], new Date('2026-12-22T09:42:00Z'), KJERNE);
 
 beforeAll(async () => {
-  const saker = await rapportprosjektet();
-  rapport = rapportsvaret(
-    await Promise.all(
-      saker.map(async ({ kode, bane }) => ({
-        sakId: bane.sakId,
-        sakstype: '',
-        opprettet: '2026-11-12T08:00:00.000Z',
-        sakskode: sakskodeFra(kode),
-        journal: await bane.journal(),
-      }))
-    ),
-    new Date('2026-12-22T09:42:00Z'),
-    KJERNE
-  );
+  rapport = await eksempelrapporten();
 });
 afterEach(() => {
   cleanup();
@@ -191,7 +174,7 @@ describe('rapportsiden (BF-53)', () => {
       const tallet = screen.getByText('Vederlag i endringsordrer', {
         selector: 'dt',
       }).parentElement!;
-      expect([...tallet.querySelectorAll('dd')].map((d) => rent(d.textContent))).toEqual([
+      expect([...tallet.querySelectorAll('dd:not(.vis)')].map((d) => rent(d.textContent))).toEqual([
         'Uten beløp',
         linja,
       ]);
@@ -217,7 +200,7 @@ describe('rapportsiden (BF-53)', () => {
       const tallet = screen.getByText('Vederlag krevd utenfor EO', {
         selector: 'dt',
       }).parentElement!;
-      expect([...tallet.querySelectorAll('dd')].map((d) => rent(d.textContent))).toEqual([
+      expect([...tallet.querySelectorAll('dd:not(.vis)')].map((d) => rent(d.textContent))).toEqual([
         'Uten beløp',
         linja,
       ]);

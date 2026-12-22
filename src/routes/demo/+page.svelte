@@ -38,6 +38,17 @@
           >
         </a>
       </li>
+      <li>
+        <a href={resolve('/demo/rapport')}>
+          <span class="id">BF-53</span>
+          <span class="tekst"
+            ><span class="tittel">Rapporten for prosjektet</span>
+            <span class="historie"
+              >Undersøk summene og sakene i et eksempelprosjekt, og åpne en sak fra rapporten.</span
+            ></span
+          >
+        </a>
+      </li>
       {#each FORLOEP as f (f.id)}
         <li>
           <a href={resolve('/demo/[forlop]', { forlop: f.id })}>

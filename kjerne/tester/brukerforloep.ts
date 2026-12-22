@@ -25,6 +25,7 @@ import {
   type Kontroll,
   type Paastand,
 } from './kjoerer.ts';
+import { rapportstartjournal } from './rapportprosjekt.ts';
 import { fasteIder, testklokke, type Klokke, type NyId } from './testmiljoe.ts';
 
 export const MAPPE = resolve(
@@ -33,6 +34,8 @@ export const MAPPE = resolve(
 );
 const KONTROLLSETT = 'kontrollsett.json';
 const STARTJOURNALER = 'startjournaler.json';
+/** Eksempelprosjektet rapporten i demoruta regnes av (BF-53, #3101). */
+const RAPPORTPROSJEKT = 'rapportprosjekt.json';
 /**
  * Regelversjonen startjournalene skrives med (#2116, #2294). Fila bærer da ikke versjonen til
  * PR-en som sist skrev den, og demoruta setter inn gjeldende versjon når den laster fila
@@ -482,16 +485,23 @@ export function vedtakIBestilling(b: Brukerforloep): string[] {
 export const kilderI = (b: Brukerforloep): Set<string> =>
   new Set(kildebruk([b]).map(([kilde]) => kilde));
 
+/** JSON med `FAST_REGELVERSJON` i stedet for kjernens regelversjon. */
+const medFastRegelversjon = (data: unknown): string =>
+  JSON.stringify(
+    data,
+    (felt, verdi: unknown) =>
+      felt === 'regelversjon' && typeof verdi === 'number' ? FAST_REGELVERSJON : verdi,
+    2
+  ) + '\n';
+
 export async function genererte(): Promise<Record<string, string>> {
   return {
     [DEKNING]: dekning(),
-    [STARTJOURNALER]:
-      JSON.stringify(
-        await startjournaler(),
-        (felt, verdi: unknown) =>
-          felt === 'regelversjon' && typeof verdi === 'number' ? FAST_REGELVERSJON : verdi,
-        2
-      ) + '\n',
+    [STARTJOURNALER]: medFastRegelversjon(await startjournaler()),
+    [RAPPORTPROSJEKT]: medFastRegelversjon({
+      generert_av: 'node kjerne/tester/brukerforloep.ts --skriv',
+      prosjektet: await rapportstartjournal(),
+    }),
   };
 }
 
