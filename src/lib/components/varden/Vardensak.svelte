@@ -397,9 +397,18 @@
   const kanSvarePaaVarselet = (gjelder: string) =>
     kjernesak.handlinger.includes(`svare:${gjelder}`) ||
     kjernesak.handlinger.includes(`revidere:${gjelder}`);
-  // Et utkast til svaret på et varsel en kravpost har tatt opp, kan ikke sendes og teller ikke.
+  /** Kjernen tilbyr et varsel i vederlaget, sendt herfra eller registrert (`kanVarsle`). */
+  const kanVarsleIVederlaget = $derived(
+    Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean)
+  );
+  // Et utkast til svaret på et varsel en kravpost har tatt opp, eller til et varsel kjernen ikke
+  // lenger tilbyr, kan ikke sendes og teller ikke.
   const harUtkast = (s: Spor) =>
-    utkastArbeid[s].some((a) => a.art !== 'varselsvar' || kanSvarePaaVarselet(a.gjelder));
+    utkastArbeid[s].some((a) =>
+      a.art === 'varselsvar'
+        ? kanSvarePaaVarselet(a.gjelder)
+        : a.art !== 'vederlagsvarsel' || kanVarsleIVederlaget
+    );
   const harSvarutkast = (s: Spor) => utkastArbeid[s].some((utkast) => utkast.art === 'svar');
 
   /** Utkastet arbeidet står i: ett per skjema, og for svaret på et varsel ett per varsel. */
@@ -798,7 +807,7 @@
         : n === 'vederlagskrav'
           ? MOTTATT.kravetForkastet
           : MOTTATT.forkastet;
-    return tilSaken(utkastArbeid[valgt].length ? tekst : MOTTATT.forkastet, 'forkastet');
+    return tilSaken(harUtkast(valgt) ? tekst : MOTTATT.forkastet, 'forkastet');
   }
 
   /**
@@ -971,7 +980,7 @@
         a.art === 'vederlagsvarsel' &&
         valgt === 'vederlag' &&
         !!utkastene.vederlagsvarsel &&
-        Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean),
+        kanVarsleIVederlaget,
       skjema: vederlagsvarselet,
     },
     fristkrav: {
