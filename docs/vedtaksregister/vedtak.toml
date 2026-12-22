@@ -46986,6 +46986,32 @@ tekst = '''
 Ja, prosjektnavnet i nye brev følger navnet i økonomisystemet.'''
 
 [[gruppe.vedtak]]
+id = "LV-U115"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3245"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 2 av 2, ordrett: «Skal drift kunne registrere adresser, e-post, telefon, organisasjonsform og kopimottakere i driftsgrensesnittet?» I meldingen før sto A slik, ordrett: «Ja. Drift retter adressen i driftsgrensesnittet. Driftsskriptet kan fortsatt brukes.» Spørsmålet og alternativene står ordrett i [7957240698](https://github.com/khjohns/endringsmeldinger/issues/3245#issuecomment-7957240698).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «1A, 2A». 2A gjelder dette spørsmålet ([7957240698](https://github.com/khjohns/endringsmeldinger/issues/3245#issuecomment-7957240698)). Lest som A.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u105" }]
+folge = '''
+Svaret er ja til at drift kan registrere adresser, e-post, telefon, organisasjonsform og kopimottakere i driftsgrensesnittet. Feltene er beskrevet i T-1 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3245 og #3251.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei, de rettes med driftsskriptet.'''
+
+[[gruppe.vedtak]]
 id = "EO-U65"
 dato = 2026-12-22
 hvem = "oppdragsgiver"
@@ -46998,7 +47024,7 @@ svar = '''
 Oppdragsgiver 22.12, ordrett: «A, A, A, A». Svaret gjelder spørsmål 1–4 i rekkefølge ([7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134)). Lest som A i spørsmål 1.'''
 forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "snevrer inn", vedtak = "ov-u115" }]
 folge = '''
-Snevrer inn siste setning i EO-U58, som sier at kravet mot et fradrag uten beløp har «den vanlige formen uten samlet beløp». Snevrer inn siste setning i OV-U115 punkt 5a, «Løsningen registrerer og viser kravet om tilbud, og utleder ingen virkning eller frist av det», fordi kravet om tilbud her avgjør om fast sum godtas. Resten av punkt 5a står. Spørsmålet ble stilt uten forhold, og forholdene er satt da posten ble ført. Bygges i #3231.'''
+Snevrer inn siste setning i EO-U58, som sier at kravet mot et fradrag uten beløp har «den vanlige formen uten samlet beløp». Snevrer inn siste setning i OV-U115 punkt 5a, «Løsningen registrerer og viser kravet om tilbud, og utleder ingen virkning eller frist av det», fordi kravet om tilbud her avgjør om fast sum godtas. Resten av punkt 5a står. Spørsmålet ble stilt uten forhold, og forholdene er satt da posten ble ført. Orkestratorens lesing av svaret, som oppdragsgiver ikke har besvart uttrykkelig: totalentreprenøren kan sende et nytt tilbud med fast sum for posten også etter at byggherren har avslått det forrige ([7957240306](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7957240306)). Bygges i #3231.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47067,3 +47093,34 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Ja.'''
+
+[[gruppe.vedtak]]
+id = "EO-U68"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren har krevd 40 000 kr i en e-post, og kravet er lagt til i saken. Nå vil totalentreprenøren sende en ny versjon av kravet fra løsningen, for eksempel for å endre en annen post. Hva kan skje med posten på 40 000 kr?» Spørsmålet og alternativene står ordrett som «Spørsmål 2» i [7956378580](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7956378580). Det ble stilt som spørsmål 1 av 2.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «1A, 2A». 1A gjelder dette spørsmålet ([7957240306](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7957240306)). Da det ble stilt, sto A slik, ordrett: «Posten kan stå uendret eller settes ned, men ikke økes. For et krav etter enhetspriser som er lagt til mot et fradrag med beløp, kan posten stå uendret.»'''
+forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "utvider", vedtak = "eo-u66" }]
+folge = '''
+«Posten» er kravposten med fast sum mot et fradrag uten beløp, i et krav som er sendt utenfor løsningen og lagt til i saken. Snevrer inn regelen i EO-U58 om formen på og beløpet i et krav som bestrider et fradrag, for begge leddene. Utvider EO-U66, som bare gjelder kravet som legges til, til en ny kravversjon sendt fra løsningen. Spørsmålet nevner ikke at byggherren har bedt om tilbud for posten (EO-U65). Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Posten kan stå uendret eller settes ned. Den kan ikke økes. For et krav etter enhetspriser som er lagt til mot et fradrag med beløp, kan posten stå uendret.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Posten kan bare stå uendret. Vil totalentreprenøren endre beløpet, må posten trekkes, eller kravet endres til enhetspriser eller regningsarbeid.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Posten kan ikke være med i en ny versjon fra løsningen. Totalentreprenøren må trekke posten eller endre den til enhetspriser eller regningsarbeid først.'''
