@@ -1,5 +1,5 @@
 /**
- * Telleregelen for kjedene av KOE og endringsordre (EO-U59, EO-U60, #3175): summen av
+ * Telleregelen for kjedene av KOE og endringsordre (EO-U59, EO-U60, EO-U64, #3175): summen av
  * endringsordrene, summen av kravene, linja for uenigheten om endringsordrene og antallet for
  * fristen, regnet over sakene i prosjektet. Dette er beregningsregler og avgjør ikke hva partene
  * rettslig har avtalt (EO-U59). Rapporten (#3098) leser dem.
@@ -10,6 +10,7 @@ import {
   fasteBeloepIKravet,
   kravposterI,
   krevdIKravposten,
+  krevdProduktivitet,
   produktivitetspostI,
 } from '../spor/vederlag/format.ts';
 import { ENDRINGSORDRE, type Bestridelsesgruppe, type Domenehendelse } from '../typer.ts';
@@ -39,12 +40,25 @@ export interface EndringsordrenITellingen {
   blad: string[];
   /** Det som erstatter hvert utsagn som er erstattet, etter ID-en (EO-U59 regel 8). */
   erstattetAv: Record<string, string[]>;
-  /** Med i summen av endringsordrene (EO-U59 regel 2 og 7, MM-U76), eller står for seg. */
-  medISummen: boolean;
-  /** Det endringsordren teller i summen: postene om vederlag som ikke er erstattet, i øre. */
+  /** Det endringsordren teller i summen: beløpene i `postene.medBeloep`, i øre. */
   telles: Oere;
+  /** Postene om vederlag som ikke er erstattet (EO-U64). */
+  postene: { medBeloep: string[]; utenBeloep: string[]; fradragUtenBeloep: string[] };
   /** Minst én post om fristen som ikke er erstattet, gir flere enn 0 dager (EO-U59 regel 5). */
   girFristforlengelse: boolean;
+}
+
+/**
+ * Differansen mellom kravpostene og de bestridte utsagnene de står mot (EO-U59 regel 4). Lista i
+ * `BestridendeKoe` har ett element per vederlagsgruppe (#3213).
+ */
+export interface Differansen {
+  /** De bestridte postene og avslagene. */
+  bestridt: string[];
+  /** Kravpostene, eller vederlagskravet med `saerskilt` for den særskilte vederlagsjusteringen. */
+  kravposter: { gjelder: string; saerskilt?: 'produktivitet' }[];
+  /** I øre, eller `null` når differansen ikke kan regnes. */
+  beloep: Oere | null;
 }
 
 /** En KOE som bestrider utsagn i en endringsordre, og står for seg (EO-U59 regel 3 og 4). */
@@ -52,23 +66,25 @@ export interface BestridendeKoe {
   sak: string;
   /** De bestridte utsagnene som virker. */
   bestridt: string[];
-  /** Differansen i øre for hver vederlagsgruppe der den kan regnes. */
-  differanse: Partial<Record<Bestridelsesgruppe, Oere>>;
-  /** Differansen kan ikke regnes for minst én gruppe. */
-  kanIkkeRegnes: boolean;
+  differansene: Differansen[];
   /** KOE-en har et fristkrav som står. */
   fristkrav: boolean;
 }
 
 export interface Tellingen {
-  /** EO-U59 regel 2: i øre. */
+  /** EO-U59 regel 2 og EO-U64: i øre. */
   summenAvEndringsordrene: Oere;
+  /** EO-U64: antallet poster om vederlag uten beløp, og antallet fradrag uten beløp for seg. */
+  posterUtenBeloep: number;
+  fradragUtenBeloep: number;
   endringsordrene: EndringsordrenITellingen[];
   /** MM-U45 punkt 5 og 6, EO-U59 regel 3: kravene med fast beløp i KOE-ene som ikke bestrider, i øre. */
   summenAvKravene: Oere;
   /** KOE-ene som ikke bestrider, med et krav uten fast beløp (MM-U45 punkt 2). */
   kravUtenBeloep: string[];
-  /** EO-U59 regel 4. */
+  /** Kravpostene uten fast beløp i de samme KOE-ene, også når kravet har et fast beløp i tillegg. */
+  kravposterUtenBeloep: number;
+  /** EO-U59 regel 4: summen av differansene, og antallet KOE-er med en som ikke kan regnes. */
   uenigheten: { sum: Oere; kanIkkeRegnes: number };
   bestridende: BestridendeKoe[];
   /** EO-U59 regel 5: antallet fristkrav i KOE-ene som ikke bestrider, og antallet endringsordrer. */
@@ -119,23 +135,50 @@ export function tilleggetForGruppen(
   return sum(nye) - sum(erstattede);
 }
 
-/** Postene om vederlag i hver gruppe, med fast beløp, eller `null` når en mangler det. */
-function kravetIGruppen(u: Utledning, g: Bestridelsesgruppe): Oere | null {
+/** En kravpost i en vederlagsgruppe, med det krevde beløpet i øre, eller `null` uten fast beløp. */
+interface KrevdPost {
+  post: Differansen['kravposter'][number];
+  krevd: Oere | null;
+}
+
+/** Kravpostene i gruppen i det gjeldende vederlagskravet. */
+function kravetIGruppen(u: Utledning, g: Exclude<Bestridelsesgruppe, 'frist'>): KrevdPost[] {
   const krav = u.spor.vederlag.gjeldendeKrav;
-  if (!krav || u.spor.vederlag.trukket || g === 'frist') return null;
-  if (g === 'produktivitet') {
-    const p = produktivitetspostI(krav);
-    return p && p.oppgjoersform === 'tilbud' ? beloep(p.beloep) : null;
+  if (!krav || u.spor.vederlag.trukket) return [];
+  if (g === 'produktivitet')
+    return produktivitetspostI(krav)
+      ? [
+          {
+            post: { gjelder: krav.id, saerskilt: 'produktivitet' },
+            krevd: krevdProduktivitet(krav),
+          },
+        ]
+      : [];
+  return kravposterI(krav).map((p) => ({
+    post: { gjelder: p.id },
+    krevd: krevdIKravposten(krav, p),
+  }));
+}
+
+/** Differansen mellom kravpostene og utsagnene de bestrider, etter EO-U59 regel 4 og EO-U64. */
+function differansen(
+  kravposter: readonly KrevdPost[],
+  bestridt: readonly string[],
+  alle: ReadonlyMap<string, UtsagnIEndringsordren>
+): Differansen {
+  let sum: Oere | null = kravposter.length ? 0n : null;
+  for (const { krevd } of kravposter) sum = sum === null || krevd === null ? null : sum + krevd;
+  for (const id of bestridt) {
+    const x = alle.get(id);
+    if (sum === null || !x || (x.art === 'post' && !harBeloep(x))) sum = null;
+    // Et avslag teller som 0 kr, og et krav mot et fradrag teller med hele beløpet (EO-U58).
+    else if (x.art === 'post' && !erFradrag(x)) sum -= oere(x);
   }
-  const poster = kravposterI(krav);
-  if (!poster.length) return null;
-  let sum = 0n;
-  for (const p of poster) {
-    const b = krevdIKravposten(krav, p);
-    if (b === null) return null;
-    sum += b;
-  }
-  return sum;
+  return {
+    bestridt: [...bestridt],
+    kravposter: kravposter.map((k) => k.post),
+    beloep: sum,
+  };
 }
 
 /** Saken teller i summene: forstått, ikke avsluttet av totalentreprenøren og ikke gjort opp (MM-U45 punkt 8, 11). */
@@ -154,11 +197,9 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
   });
   const erstattetAv = new Map<string, string[]>();
   const alle = new Map<string, UtsagnIEndringsordren>();
-  const eoFor = new Map<string, string>();
   for (const b of brevene)
     for (const [id, x] of b.utsagn) {
       alle.set(id, x);
-      eoFor.set(id, b.sak);
       for (const e of x.erstatter ?? []) {
         const av = erstattetAv.get(e);
         if (av) av.push(id);
@@ -173,37 +214,30 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
       .map((id) => utsagn.get(id)!)
       .filter((x): x is PostIEndringsordren => x.art === 'post');
     const vederlag = bladposter.filter((p) => p.spor === 'vederlag');
-    // EO-U59 regel 2 (BM-2 A, MM-U76): en post om vederlag uten samlet beløp gjør at endringsordren
-    // står for seg. Regel 7 (BM-5 B): et fradrag med beløp som er erstattet av et fradrag uten beløp
-    // som ikke er erstattet, gjør det også.
-    const fradragUtenBeloep = [...utsagn.values()].some(
-      (x) =>
-        x.art === 'post' &&
-        harBeloep(x) &&
-        erFradrag(x) &&
-        (erstattetAv.get(x.id) ?? []).some((e) => {
-          const ny = alle.get(e);
-          return ny?.art === 'post' && erFradrag(ny) && !harBeloep(ny) && erBlad(e);
-        })
-    );
-    const medISummen = vederlag.every(harBeloep) && !fradragUtenBeloep;
+    const medBeloep = vederlag.filter(harBeloep);
+    const utenBeloep = vederlag.filter((p) => !harBeloep(p));
+    const ider = (poster: readonly PostIEndringsordren[]) => poster.map((p) => p.id);
     return {
       sak,
       blad,
       erstattetAv: Object.fromEntries(
         [...utsagn.keys()].flatMap((id) => (erBlad(id) ? [] : [[id, erstattetAv.get(id)!]]))
       ),
-      medISummen,
-      telles: medISummen ? vederlag.reduce((sum, p) => sum + oere(p), 0n) : 0n,
+      telles: medBeloep.reduce((sum, p) => sum + oere(p), 0n),
+      postene: {
+        medBeloep: ider(medBeloep),
+        utenBeloep: ider(utenBeloep.filter((p) => !erFradrag(p))),
+        fradragUtenBeloep: ider(utenBeloep.filter(erFradrag)),
+      },
       girFristforlengelse: bladposter.some(
         (p) => p.spor === 'frist' && p.frister.some((f) => f.dager > 0)
       ),
     };
   });
-  const iSummen = new Set(endringsordrene.filter((e) => e.medISummen).map((e) => e.sak));
 
   let summenAvKravene = 0n;
   const kravUtenBeloep: string[] = [];
+  let kravposterUtenBeloep = 0;
   let fristkrav = 0;
   const bestridende: BestridendeKoe[] = [];
   for (const s of saker) {
@@ -214,54 +248,44 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
     const fristStaar = u.spor.frist.gjeldendeKrav !== null && !u.spor.frist.trukket;
     if (!u.bestridelsen) {
       if (vederlagStaar) {
-        const { sum } = fasteBeloepIKravet(vederlag);
+        const { sum, utenFastBeloep } = fasteBeloepIKravet(vederlag);
+        kravposterUtenBeloep += utenFastBeloep;
         if (sum === null) kravUtenBeloep.push(s.sakId);
         else summenAvKravene += sum;
       }
       if (fristStaar) fristkrav += 1;
       continue;
     }
-    // EO-U59 regel 3 og 4: KOE-en står for seg, og differansen regnes per vederlagsgruppe.
+    // EO-U59 regel 3 og 4: KOE-en står for seg så lenge en bestridelse virker, og differansen
+    // regnes per vederlagsgruppe.
     const virker = virksommeBestridelser(u);
-    const differanse: Partial<Record<Bestridelsesgruppe, Oere>> = {};
-    let kanIkkeRegnes = false;
-    for (const g of ['vederlagsjustering', 'produktivitet'] as const) {
-      const iGruppen = virker.filter((b) => gruppen(b) === g);
-      if (!iGruppen.length) continue;
-      const kravet = vederlagStaar ? kravetIGruppen(u, g) : null;
-      let bestridt = 0n;
-      let regnes = kravet !== null;
-      for (const b of iGruppen) {
-        const x = alle.get(b.id);
-        if (!x || !iSummen.has(eoFor.get(b.id)!)) regnes = false;
-        else if (x.art === 'post') {
-          if (!harBeloep(x)) regnes = false;
-          // Et krav mot et fradrag teller med hele beløpet (EO-U58).
-          else if (!erFradrag(x)) bestridt += oere(x);
-        }
-      }
-      if (regnes) differanse[g] = kravet! - bestridt;
-      else kanIkkeRegnes = true;
-    }
+    if (!virker.length) continue;
     bestridende.push({
       sak: s.sakId,
       bestridt: virker.map((b) => b.id),
-      differanse,
-      kanIkkeRegnes,
+      differansene: (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) => {
+        const iGruppen = virker.filter((b) => gruppen(b) === g).map((b) => b.id);
+        return iGruppen.length ? [differansen(kravetIGruppen(u, g), iGruppen, alle)] : [];
+      }),
       fristkrav: fristStaar,
     });
   }
+  const antallet = (hvilke: 'utenBeloep' | 'fradragUtenBeloep') =>
+    endringsordrene.reduce((n, e) => n + e.postene[hvilke].length, 0);
   return {
     summenAvEndringsordrene: endringsordrene.reduce((sum, e) => sum + e.telles, 0n),
+    posterUtenBeloep: antallet('utenBeloep'),
+    fradragUtenBeloep: antallet('fradragUtenBeloep'),
     endringsordrene,
     summenAvKravene,
     kravUtenBeloep,
+    kravposterUtenBeloep,
     uenigheten: {
-      sum: bestridende.reduce(
-        (sum, b) => sum + Object.values(b.differanse).reduce((x, d) => x + d, 0n),
-        0n
-      ),
-      kanIkkeRegnes: bestridende.filter((b) => b.kanIkkeRegnes).length,
+      sum: bestridende
+        .flatMap((b) => b.differansene)
+        .reduce((sum, d) => sum + (d.beloep ?? 0n), 0n),
+      kanIkkeRegnes: bestridende.filter((b) => b.differansene.some((d) => d.beloep === null))
+        .length,
     },
     bestridende,
     fristen: {

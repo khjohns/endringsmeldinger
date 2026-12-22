@@ -681,9 +681,9 @@ export class Kjoering {
 /**
  * En verdi i telleregelen (#3175), med beløpene i kroner og sakene med koden: `telling.` og
  * `summen_av_endringsordrene`, `summen_av_kravene`, `uenigheten`, `uenigheten_kan_ikke_regnes`,
- * `fristkrav`, `endringsordrer_med_frist`, `for_seg` (endringsordrene som står for seg),
- * `bestridende` (KOE-ene som står for seg), `krav_uten_beloep`, `telles.<EO-kode>` og
- * `erstattet_av.<etikett>`.
+ * `poster_uten_beloep`, `fradrag_uten_beloep`, `kravposter_uten_beloep`, `fristkrav`,
+ * `endringsordrer_med_frist`, `bestridende` (KOE-ene som står for seg), `krav_uten_beloep`,
+ * `telles.<EO-kode>`, `differansene.<KOE-kode>` og `erstattet_av.<etikett>`.
  */
 export function lesTellingen(sti: string, t: Tellingen, k: Kjoering): unknown {
   const [, hode, ...hale] = sti.split('.');
@@ -701,8 +701,12 @@ export function lesTellingen(sti: string, t: Tellingen, k: Kjoering): unknown {
       return t.fristen.krav;
     case 'endringsordrer_med_frist':
       return t.fristen.endringsordrer;
-    case 'for_seg':
-      return t.endringsordrene.filter((e) => !e.medISummen).map((e) => k.kodeFor(e.sak));
+    case 'poster_uten_beloep':
+      return t.posterUtenBeloep;
+    case 'fradrag_uten_beloep':
+      return t.fradragUtenBeloep;
+    case 'kravposter_uten_beloep':
+      return t.kravposterUtenBeloep;
     case 'bestridende':
       return t.bestridende.map((b) => k.kodeFor(b.sak));
     case 'krav_uten_beloep':
@@ -711,6 +715,14 @@ export function lesTellingen(sti: string, t: Tellingen, k: Kjoering): unknown {
       const e = t.endringsordrene.find((x) => k.kodeFor(x.sak) === hale[0]);
       if (!e) throw new Forutsetning(`${sti}: endringsordren ${hale[0]} finnes ikke`);
       return kroner(e.telles);
+    }
+    case 'differansene': {
+      const b = t.bestridende.find((x) => k.kodeFor(x.sak) === hale[0]);
+      if (!b) throw new Forutsetning(`${sti}: ${hale[0]} bestrider ikke noe`);
+      return b.differansene.map((d) => ({
+        ...d,
+        beloep: d.beloep === null ? null : kroner(d.beloep),
+      }));
     }
     case 'erstattet_av': {
       const id = k.navn.id(hale[0]);

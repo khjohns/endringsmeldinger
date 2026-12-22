@@ -1801,11 +1801,11 @@
       "radetikett": "GFK-U38: Byggherren kan gi et fradrag for det som går ut av kontraktsarbeidet, etter kontraktens eller justerte enhetspriser, uten samlet beløp"
     },
     {
-      "id": "MM-U76",
+      "id": "EO-U64",
       "type": "vedtak",
-      "dato": "2026-12-21",
-      "ref": "../plans/vedtak.md#mm-u76",
-      "radetikett": "MM-U76: En endringsordre der en post om vederlag er uten beløp, også et fradrag uten beløp, har ikke et samlet beløp og telles for seg"
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u64",
+      "radetikett": "EO-U64: Hver post om vederlag med beløp som ikke er erstattet, telles i summen av endringsordrene, uansett de andre postene i endringsordren"
     },
     {
       "id": "GFK-U37",
@@ -4453,7 +4453,7 @@
     {
       "id": "EO-32",
       "tilfelle": "Prosjektet har kjeder av KOE og endringsordre der utsagn er bestridt og erstattet.",
-      "forventet": "Summen av endringsordrene teller hver post om vederlag som ikke er erstattet, med hele beløpet, i endringsordren den står i. En endringsordre med en post om vederlag uten samlet beløp som ikke er erstattet, står for seg, og det gjør også endringsordren med et fradrag med beløp som er erstattet av et fradrag uten beløp som ikke er erstattet. En KOE som bestrider, legges ikke til summen av kravene. Linja for uenigheten har summen av differansene per vederlagsgruppe og antallet KOE-er der den ikke kan regnes. Antallet endringsordrer som gir fristforlengelse, teller en endringsordre med en post om fristen som ikke er erstattet og gir flere enn 0 dager.",
+      "forventet": "Summen av endringsordrene teller hver post om vederlag som ikke er erstattet, med hele beløpet, i endringsordren den står i. De andre postene i endringsordren har ingen betydning for det (EO-U64). Poster uten beløp telles som antall ved siden av, med fradrag uten beløp for seg, og et avslag er ikke med i antallene. En KOE som bestrider, legges ikke til summen av kravene så lenge bestridelsen virker. Kravpostene uten fast beløp i de andre KOE-ene telles som antall, også når kravet har et fast beløp. Linja for uenigheten har summen av differansene og antallet KOE-er der en differanse ikke kan regnes. Differansen regnes per vederlagsgruppe når hver bestridt post i gruppen har beløp eller er et avslag, og kravpostene i gruppen har fast beløp. Antallet endringsordrer som gir fristforlengelse, teller en endringsordre med en post om fristen som ikke er erstattet og gir flere enn 0 dager.",
       "bh_standpunkt": "Ikke relevant.",
       "rettslig_virkning": "Summene er beregninger og avgjør ikke hva partene rettslig har avtalt (EO-U59).",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4462,7 +4462,7 @@
         "EO-U59",
         "EO-U60",
         "MM-U45",
-        "MM-U76"
+        "EO-U64"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
