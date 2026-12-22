@@ -29,6 +29,7 @@ import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
   erFradrag,
+  postensNavn,
   utsagneneIEndringsordren,
   type UtsagnIEndringsordren,
 } from '../utledning/endringsordre.ts';
@@ -67,15 +68,6 @@ export interface GodtattBestridelse {
   omtale: OmtaltBestridelse;
   /** Merkingen på brevet med endringsordren, som er Deres ref. (LV-U88 punkt 9). */
   deresRef: string | null;
-}
-
-/** Navnet posten har i brevet med endringsordren: V1, F2 (EO-U49 punkt 21). */
-export function postensNavn(
-  brevet: Iterable<UtsagnIEndringsordren>,
-  post: Extract<UtsagnIEndringsordren, { art: 'post' }>
-): string {
-  const iSporet = [...brevet].filter((x) => x.art === 'post' && x.spor === post.spor);
-  return ENDRINGSORDRENS_ORD.poster.navn(post.spor, iSporet.indexOf(post) + 1);
 }
 
 /**

@@ -161,6 +161,7 @@ export function mappenTil(fil: string): string | null {
 const VISNING = [
   join(KJERNE, 'utledning', 'visning.ts'),
   join(KJERNE, 'utledning', 'buffer.ts'),
+  join(KJERNE, 'utledning', 'rapport.ts'),
   ...rollefilene('visning'),
 ];
 /** Pakker og filer utenfor kjernen testene kan bruke. */
