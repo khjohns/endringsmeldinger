@@ -466,6 +466,7 @@ export const MOTTATT = haerdet({
   /** Brevet er sidens, ikke «ditt» (`docs/sprak.md`, «Brevet er sidens»). */
   sendtTil: (mottaker: Part) => `Brevet er sendt til ${PARTEN[mottaker]}.`,
   forkastet: 'Utkastet er forkastet.',
+  varseletForkastet: 'Utkastet til varselet er forkastet.',
   sakenEndret:
     'Brevet ble ikke sendt, fordi saken er endret siden du åpnet kontrollen av brevet. Se over saken og brevet på nytt før du sender.',
 });
