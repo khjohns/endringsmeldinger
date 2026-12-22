@@ -5166,27 +5166,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F606',
     feilklasse:
-      'dagene byggherren måtte forstå fylles bare ut når feltet er null, ikke når det mangler (#1971)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        '!erHeleDager((r as Record<string, unknown>).dager_maatte_forstaa)',
-        '(r as Record<string, unknown>).dager_maatte_forstaa === null',
-      ],
-    ],
+      'dagene byggherren måtte forstå regnes bare som ikke oppgitt når feltet er null, ikke når det mangler (#1971)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [['mangler(f.dager_maatte_forstaa)', 'f.dager_maatte_forstaa === null']],
     mal: ['spesifisert for sent uten dagene byggherren måtte forstå, uten feltet'],
   },
   {
     id: 'F607',
     feilklasse:
-      'dagene byggherren måtte forstå fylles bare ut når feltet mangler, ikke når det er null (#1971)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        '!erHeleDager((r as Record<string, unknown>).dager_maatte_forstaa)',
-        '(r as Record<string, unknown>).dager_maatte_forstaa === undefined',
-      ],
-    ],
+      'dagene byggherren måtte forstå regnes bare som ikke oppgitt når feltet mangler, ikke når det er null (#1971)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [['mangler(f.dager_maatte_forstaa)', 'f.dager_maatte_forstaa === undefined']],
     mal: ['spesifisert for sent uten dagene byggherren måtte forstå, med null'],
   },
   {
@@ -11668,12 +11658,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'lagene i svarutkastet kan ikke regnes ut når dagene byggherren måtte forstå, ikke er et helt antall (#2156, #3222)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        '!erHeleDager((r as Record<string, unknown>).dager_maatte_forstaa)',
-        'mangler((r as Record<string, unknown>).dager_maatte_forstaa)',
-      ],
-    ],
+    endringer: [['  !mangler(d) && !(typeof d', '  mangler(d) && !(typeof d']],
     mal: ['dagene byggherren måtte forstå er et svar kjernen ikke godtar'],
   },
 ];

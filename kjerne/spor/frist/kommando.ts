@@ -387,15 +387,16 @@ function utfylt(v: Svarutkast['vurderinger'], p: SakenPaaDagen, krav: Krav) {
     utfylt.frister = v.frister.map((r: unknown) =>
       r !== null &&
       typeof r === 'object' &&
-      !erHeleDager((r as Record<string, unknown>).dager_maatte_forstaa)
+      ugyldigeDager((r as Record<string, unknown>).dager_maatte_forstaa)
         ? { ...r, dager_maatte_forstaa: 0 }
         : r
     );
   return { v: utfylt, ubesvart, stilte };
 }
 
-/** Et tall kjernen avviser (`ugyldigIFristen`), påvirker ikke lagene, som et ubesvart. */
-const erHeleDager = (d: unknown): boolean => typeof d === 'number' && Number.isInteger(d) && d >= 0;
+/** Dagene er oppgitt, men kjernen avviser dem (`ugyldigIFristen`). De påvirker ikke lagene. */
+const ugyldigeDager = (d: unknown): boolean =>
+  !mangler(d) && !(typeof d === 'number' && Number.isInteger(d) && d >= 0);
 
 /**
  * Lagene i et svarutkast på fristen, også før alle spørsmålene er besvart (M-8 i BF-20). Et
