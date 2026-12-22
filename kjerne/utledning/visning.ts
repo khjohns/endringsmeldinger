@@ -51,6 +51,7 @@ import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
   enighetensVirkning,
+  harVarsel,
   paaberopelseFor,
   kraveneErAvgjort,
   sporetErLukket,
@@ -202,10 +203,6 @@ export const BETEGNELSER = [
 ] as const;
 
 export type Betegnelse = (typeof BETEGNELSER)[number];
-
-/** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
-export const harVarsel = (u: Utledning, spor: Spor): boolean =>
-  Object.keys(u.spor[spor].varsler).length > 0 || u.spor[spor].kravpostvarsler.length > 0;
 
 const sendt = (u: Utledning, spor: Spor): boolean =>
   u.spor[spor].krav.length > 0 || harVarsel(u, spor);
@@ -896,6 +893,33 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
 
 /** Enighetens virkning slik sakslisten gir den videre (`enighetensVirkning`). */
 export type Enighetsvirkning = NonNullable<ReturnType<typeof enighetensVirkning>>;
+
+/**
+ * En registrert enighet i sporet, med virkningen. `virkning` er `null` når enigheten gjelder et
+ * eldre svar (OV-U110): løsningen avgjør ikke om den står (MM-U50 punkt 8).
+ */
+export interface EnighetIRapporten {
+  enighet: Enighet;
+  virkning: Enighetsvirkning | null;
+  /** Svaret enigheten gjelder, og kravversjonen det svarte på. */
+  svar: Svar;
+  kravet: Krav;
+}
+
+/** De registrerte enighetene i sporet, om det gjeldende svaret først (D-8 i BF-53). */
+export function enighetene(u: Utledning, spor: Spor): EnighetIRapporten[] {
+  const { enighet, enigheterOmEldreSvar: eldre, krav, kravUtenforRekken } = u.spor[spor];
+  const svaretOgKravet = (e: Enighet) => {
+    const { svar } = u.svar[e.grunnlag.svar];
+    return { svar, kravet: [...krav, ...kravUtenforRekken].find((k) => k.id === svar.gjelder)! };
+  };
+  return [
+    ...(enighet
+      ? [{ enighet, virkning: enighetensVirkning(u, spor), ...svaretOgKravet(enighet) }]
+      : []),
+    ...eldre.map((e) => ({ enighet: e, virkning: null, ...svaretOgKravet(e) })),
+  ];
+}
 
 export interface Foreligger {
   /** Sporets betegnelse fra den faste lista (`betegnelse`, MM-U30). */

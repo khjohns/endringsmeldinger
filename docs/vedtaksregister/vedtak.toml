@@ -46849,3 +46849,341 @@ navn = "A"
 tekst = '''
 Løsningen fører ikke fakturert beløp eller rest. Det blir i virksomhetens økonomisystem.'''
 anbefalt = true
+
+[[gruppe.vedtak]]
+id = "VS-U125"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3224"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett: «Skal dokumentet legges ved kravet også når det gjelder varselet etter punkt 34.1.2 eller 34.1.3?» Eksempelet i spørsmålet, ordrett: «Totalentreprenøren varslet om vederlagsjustering i en e-post 20. september og oppgir den i kravet.» Spørsmålet og alternativene står ordrett i [#3224](https://github.com/khjohns/endringsmeldinger/issues/3224#issuecomment-7952195584).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A».'''
+forhold = [{ art = "utvider", vedtak = "vs-u96" }, { art = "presiserer", vedtak = "ov-u123" }]
+folge = '''
+E-posten er eksempelet i spørsmålet, som gjelder et dokument med varselet etter punkt 34.1.2 eller 34.1.3 som totalentreprenøren oppgir i kravet. Utvider VS-U96 punkt 24, der regelen om at dokumentet legges ved kravet, bare gjelder varselet for en kravpost. Regelen i VS-U96 punkt 25, «Et dokument lagt til som varsel i kravskjemaet i samme handling legges ved kravet (punkt 24)», gjelder da også disse varslene, og resten av punkt 25 står. Presiserer OV-U123 punkt 19, som sier at varselet «legges […] til i samme forløp», og ikke om dokumentet legges ved kravet. Spørsmålet til VS-U51 beskrev regelen i VS-U34 slik at dokumentet ikke legges ved. Den beskrivelsen gjelder ikke lenger. Bygges i #3224.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+E-posten registreres i saken og legges ved kravet. Slik er det alt for kravpostene og for varselet i fristen. Byggherren får alt i ett brev, og regelen er lik for alle varslene. Demoen viser A.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+E-posten registreres bare i saken, og kravet viser til den. Det var forutsetningen da du svarte på det samme spørsmålet for kravpostene 8. november (VS-U51), så A endrer den.'''
+
+[[gruppe.vedtak]]
+id = "DL-U18"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-6, ordrett, med navnet på systemet byttet ut: «Skal statusen i økonomisystemet gjøre kontrakten inaktiv i Termino?» Bakgrunnen og alternativene står ordrett i BF-54 (S-6).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A».'''
+forhold = [{ art = "presiserer", vedtak = "dl-u17" }]
+folge = '''
+Spørsmålet gjelder hva som gjør et prosjekt inaktivt. Virkningen av at det er inaktivt, står i DL-U17 punkt 10 og er uendret. Regelen er D-4 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3012 og #3233.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nei. Siden viser statusen, og drift avgjør. Et nummer kan være lukket fordi byggeprosjektet har fått et nytt (se «Utgangspunktet»), mens kontrakten løper videre.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, når statusen er «Avsluttet». De andre statusene vises bare.'''
+
+[[gruppe.vedtak]]
+id = "LV-U113"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-7, ordrett: «Kan kontraktsforkortelsen endres når kontrakten har brev?» Bakgrunnen og alternativene står ordrett i BF-54 (S-7).'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 22.12 om S-7, S-8 og S-9 samlet, ordrett: «enig i alle tre anbefalingene». Lest som B, som var anbefalt.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+LV-U88 punkt 8 sier at merkingen fryses når brevet sendes, og ikke om kontraktsforkortelsen kan endres for senere brev. Regelen er D-6 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3012.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja. Nye brev får den nye, så brevene i samme sak kan få ulik forkortelse.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Den kan rettes til det første brevet er sendt, og er så låst. Den gjentas i brevene og i henvisningene, og det er lite å vinne på å endre den senere.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "DL-U19"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-8, ordrett: «Kan navnet på totalentreprenøren endres når kontrakten har saker?» Bakgrunnen og alternativene står ordrett i BF-54 (S-8).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12 om S-7, S-8 og S-9 samlet, ordrett: «enig i alle tre anbefalingene». Lest som A, som var anbefalt.'''
+forhold = [{ art = "presiserer", vedtak = "dl-u17" }]
+folge = '''
+DL-U17 punkt 3 sier at prosjektet gjelder én totalentreprenør, og ikke om navnet kan endres. Regelen er D-3 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3012.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja, når drift bekrefter at det er samme totalentreprenør.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, uten bekreftelse.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Nei.'''
+
+[[gruppe.vedtak]]
+id = "LV-U114"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-9, ordrett: «Kan importen endre opplysningene på kontrakten?» Bakgrunnen og alternativene står ordrett i BF-54 (S-9).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12 om S-7, S-8 og S-9 samlet, ordrett: «enig i alle tre anbefalingene». Lest som A, som var anbefalt.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+Importen, koblingen og flyttingen er beskrevet i U-8, U-9, U-13 og U-14 i BF-54. LV-U88 punkt 5 sier at hodet i et sendt brev er fryst, og ikke hva importen kan endre for nye brev. Regelen er D-7 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Koblingen og flyttingen bygges i #3012, og importen i #2982.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nei. Importen, koblingen og flyttingen endrer aldri prosjektnavnet i brevene, forkortelsen, partene eller saksnummeret i Websak på kontrakten.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, prosjektnavnet i nye brev følger navnet i økonomisystemet.'''
+
+[[gruppe.vedtak]]
+id = "LV-U115"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3245"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 2 av 2, ordrett: «Skal drift kunne registrere adresser, e-post, telefon, organisasjonsform og kopimottakere i driftsgrensesnittet?» I meldingen før sto A slik, ordrett: «Ja. Drift retter adressen i driftsgrensesnittet. Driftsskriptet kan fortsatt brukes.» Spørsmålet og alternativene står ordrett i [7957240698](https://github.com/khjohns/endringsmeldinger/issues/3245#issuecomment-7957240698).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «1A, 2A». 2A gjelder dette spørsmålet ([7957240698](https://github.com/khjohns/endringsmeldinger/issues/3245#issuecomment-7957240698)). Lest som A.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u105" }]
+folge = '''
+Svaret er ja til at drift kan registrere adresser, e-post, telefon, organisasjonsform og kopimottakere i driftsgrensesnittet. Feltene er beskrevet i T-1 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3245 og #3251.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei, de rettes med driftsskriptet.'''
+
+[[gruppe.vedtak]]
+id = "EO-U65"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 1 av 4, ordrett: «Byggherren godtar ikke enhetsprisene i kravet og ber om et tilbud. Kan totalentreprenøren svare med 40 000 kr i fast sum?» Eksempelet spørsmålene bygger på, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren er uenig og bestrider fradraget. Du har alt bestemt at kravet da ikke skal ha et fast beløp (EO-U58).» Spørsmålene og alternativene står ordrett i [7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A, A». Svaret gjelder spørsmål 1–4 i rekkefølge ([7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134)). Lest som A i spørsmål 1.'''
+forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "snevrer inn", vedtak = "ov-u115" }]
+folge = '''
+Snevrer inn siste setning i EO-U58, som sier at kravet mot et fradrag uten beløp har «den vanlige formen uten samlet beløp». Snevrer inn siste setning i OV-U115 punkt 5a, «Løsningen registrerer og viser kravet om tilbud, og utleder ingen virkning eller frist av det», fordi kravet om tilbud her avgjør om fast sum godtas. Resten av punkt 5a står. Spørsmålet ble stilt uten forhold, og forholdene er satt da posten ble ført. Hvor lenge og for hvilket beløp totalentreprenøren kan sende en fast sum for posten, står i [EO-U69](#eo-u69). Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja, når byggherren har bedt om tilbud for den posten. Ellers avviser løsningen nettopp det byggherren ba om.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Byggherren kan ikke be om tilbud i en slik sak.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Nei. Totalentreprenøren må sende tilbudet utenfor løsningen.'''
+
+[[gruppe.vedtak]]
+id = "EO-U66"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 2 av 4, ordrett: «Totalentreprenøren har alt krevd 40 000 kr i en e-post, og vil legge den til i saken. Skal løsningen ta imot den?» Eksempelet spørsmålene bygger på, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren er uenig og bestrider fradraget. Du har alt bestemt at kravet da ikke skal ha et fast beløp (EO-U58).» Spørsmålene og alternativene står ordrett i [7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A, A». Svaret gjelder spørsmål 1–4 i rekkefølge ([7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134)). Lest som A i spørsmål 2.'''
+forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "snevrer inn", vedtak = "ov-u123" }]
+folge = '''
+«Regelen» er regelen i EO-U58 om formen på og beløpet i et krav som bestrider et fradrag. Innsnevringen gjelder begge leddene: et fradrag uten beløp og et fradrag med beløp. [#3243](https://github.com/khjohns/endringsmeldinger/pull/3243) beskriver A slik: «Regelen gjelder bare krav som sendes fra løsningen. Et krav som faktisk er sendt, kan legges til, og det gjelder også for regelen om et fradrag med beløp.» Snevrer inn OV-U123 punkt 10, «Et valg godtas der den samme handlingen sendt fra løsningen ville vært godtatt», for et slikt krav. OV-U118 gjelder prøvingen mot kravversjonene i sporet og er uendret. Spørsmålet ble stilt uten forhold, og forholdene er satt da posten ble ført. Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja. Regelen gjelder bare krav som sendes fra løsningen. Et brev som er sendt, er sendt, og saken må kunne vise det. Det samme skal da gjelde når fradraget har et beløp.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Kravet avvises også når det legges til.'''
+
+[[gruppe.vedtak]]
+id = "EO-U67"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 3 av 4, ordrett: «Kan byggherren gi et fradrag uten beløp i den særskilte vederlagsjusteringen (rigg, drift og nedsatt produktivitet)?» Eksempelet spørsmålene bygger på, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren er uenig og bestrider fradraget. Du har alt bestemt at kravet da ikke skal ha et fast beløp (EO-U58).» Spørsmålene og alternativene står ordrett i [7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A, A». Svaret gjelder spørsmål 1–4 i rekkefølge ([7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134)). Lest som A i spørsmål 3.'''
+forhold = [{ art = "presiserer", vedtak = "gfk-u38" }]
+folge = '''
+GFK-U38 gjelder et fradrag «for det som går ut av kontraktsarbeidet, etter kontraktens eller justerte enhetspriser, uten samlet beløp», og nevner ikke den særskilte vederlagsjusteringen. Spørsmålet gjelder ikke et fradrag med beløp. [#3243](https://github.com/khjohns/endringsmeldinger/pull/3243) beskriver A slik: «Endringsordren avvises når den særskilte vederlagsjusteringen er et fradrag uten beløp.» Spørsmålet viste til GFK-U38, og arten av forholdet er satt da posten ble ført. Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nei. Fradrag uten beløp gjelder arbeid som går ut av kontrakten, og regnes etter enhetspriser (GFK-U38).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja.'''
+
+[[gruppe.vedtak]]
+id = "EO-U68"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren har krevd 40 000 kr i en e-post, og kravet er lagt til i saken. Nå vil totalentreprenøren sende en ny versjon av kravet fra løsningen, for eksempel for å endre en annen post. Hva kan skje med posten på 40 000 kr?» Spørsmålet og alternativene står ordrett som «Spørsmål 2» i [7956378580](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7956378580). Det ble stilt som spørsmål 1 av 2.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «1A, 2A». 1A gjelder dette spørsmålet ([7957240306](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7957240306)). Da det ble stilt, sto A slik, ordrett: «Posten kan stå uendret eller settes ned, men ikke økes. For et krav etter enhetspriser som er lagt til mot et fradrag med beløp, kan posten stå uendret.»'''
+forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "utvider", vedtak = "eo-u66" }]
+folge = '''
+I de to første setningene er «posten» kravposten med fast sum mot et fradrag uten beløp. I den siste er den kravposten etter enhetspriser mot et fradrag med beløp. Begge står i et krav som er sendt utenfor løsningen og lagt til i saken. Snevrer inn regelen i EO-U58 om formen på og beløpet i et krav som bestrider et fradrag, for begge leddene. Utvider EO-U66, som bare gjelder kravet som legges til, til en ny kravversjon sendt fra løsningen. Spørsmålet nevner ikke at byggherren har bedt om tilbud for posten (EO-U65). Det tilfellet står i [EO-U69](#eo-u69). Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Posten kan stå uendret eller settes ned. Den kan ikke økes. For et krav etter enhetspriser som er lagt til mot et fradrag med beløp, kan posten stå uendret.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Posten kan bare stå uendret. Vil totalentreprenøren endre beløpet, må posten trekkes, eller kravet endres til enhetspriser eller regningsarbeid.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Posten kan ikke være med i en ny versjon fra løsningen. Totalentreprenøren må trekke posten eller endre den til enhetspriser eller regningsarbeid først.'''
+
+[[gruppe.vedtak]]
+id = "EO-U69"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett: «Byggherren trekker fra arbeid uten å oppgi beløp, og totalentreprenøren bestrider fradraget. Byggherren har bedt om et tilbud for posten. Hvor lenge og for hvilket beløp kan totalentreprenøren sende en fast sum for den posten?» Spørsmålet, alternativene og forholdene står ordrett i [7957868337](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7957868337).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A på alle». Svaret gjelder fire spørsmål, og dette var spørsmål 1 ([7960126990](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7960126990)). Oppdragsgiver svarte først «A, A». Orkestratoren spurte hvilke det gjaldt, og oppsummerte A slik, ordrett: «Når byggherren har bedt om tilbud for en post, kan totalentreprenøren sende nye tilbud med fast sum også etter et avslag. Beløpet kan være høyere enn i en e-post som er lagt til.»'''
+forhold = [{ art = "presiserer", vedtak = "eo-u65" }, { art = "snevrer inn", vedtak = "eo-u68" }]
+folge = '''
+Spørsmålet ble stilt med forholdet: «A presiserer EO-U65, og EO-U65 går foran EO-U68.» Det andre leddet er ført som at posten snevrer inn EO-U68: «Den kan ikke økes» gjelder ikke når byggherren har bedt om tilbud for posten. Resten av EO-U68 står. Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Når byggherren én gang har bedt om tilbud for posten, kan totalentreprenøren sende fast sum for den. Det gjelder også etter at byggherren har avslått et tilbud, og beløpet kan være høyere enn i et krav fra en e-post som er lagt til. Byggherren kan fortsatt si nei til tilbudet. Det gjelder bare den posten, ikke nye poster.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som A, men tilbudet kan ikke være høyere enn beløpet i et krav fra en e-post som er lagt til.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Totalentreprenøren kan bare sende fast sum mens byggherrens siste svar ber om tilbud.'''
+
+[[gruppe.vedtak]]
+id = "DL-U20"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3233"]
+klasse = "vedtak"
+beslutningsdel = "«men drift ser dem først, sammen med svar til godkjenning og brev som ikke er levert»"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett: «Hvem kan be drift om å gjøre en kontrakt inaktiv, og når?» Eksempelet i spørsmålet, ordrett: «Byggherren mener at kontrakten er ferdig. Uka etter vil totalentreprenøren varsle et nytt krav.» Spørsmålet, alternativene og forholdene står ordrett i [7958995112](https://github.com/khjohns/endringsmeldinger/issues/3233#issuecomment-7958995112).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A på alle». Svaret gjelder fire spørsmål, og dette var spørsmål 2 ([7960127460](https://github.com/khjohns/endringsmeldinger/issues/3233#issuecomment-7960127460)). Oppdragsgiver svarte først «A, A». Orkestratoren spurte hvilke det gjaldt, og oppsummerte A slik, ordrett: «En kontrakt blir inaktiv når begge partene har bekreftet det skriftlig, og aktiv igjen når én av dem ber om det. Åpne saker hindrer det ikke, men drift ser dem først.»'''
+forhold = [{ art = "utvider", vedtak = "dl-u18" }, { art = "presiserer", vedtak = "dl-u17" }]
+folge = '''
+Spørsmålet ble stilt med forholdet: «utvider DL-U18 og presiserer DL-U17 punkt 10». DL-U18 sier at drift avgjør, og ikke hvem som kan be om det. Kontrakten er det DL-U17 kaller prosjektet (punkt 3). Virkningen av at den er inaktiv, står i DL-U17 punkt 10 og er uendret. Regelen er D-4 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3233.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Hver av partene kan be om det. Drift gjør kontrakten inaktiv når begge har bekreftet det skriftlig, og aktiv igjen når én av dem ber om det. Åpne saker hindrer det ikke, men drift ser dem først, sammen med svar til godkjenning og brev som ikke er levert.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Byggherren kan be om det alene. Drift varsler totalentreprenøren først.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som A, men bare når ingen saker er åpne.'''

@@ -77,6 +77,10 @@ export function vurdertVedRegistreringen(u: Utledning, svarId: string): boolean 
   );
 }
 
+/** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
+export const harVarsel = (u: Utledning, spor: Spor): boolean =>
+  Object.keys(u.spor[spor].varsler).length > 0 || u.spor[spor].kravpostvarsler.length > 0;
+
 /**
  * Sporet har et krav byggherren ikke har svart på, kravet er ikke trukket, og saken er
  * ikke lukket, så et svar ville blitt godtatt (HF-U35 punkt 9). En ny påberopelsesversjon etter et
@@ -101,6 +105,22 @@ export function svarIkkeGodtatt(u: Utledning, spor: Spor): boolean {
     !sporetErLukket(u) &&
     kontrollerI(spor).svaretKanGodtas(u)
   );
+}
+
+/**
+ * Det prinsipale og det subsidiære laget i svaret på sporet. Er forholdet avvist, er det prinsipale
+ * at kravet avslås, og standpunktet i sporet er subsidiært (OV-U33).
+ */
+export function lageneISvaret<T>(
+  u: Utledning,
+  spor: Kravspor,
+  foerste: T,
+  siste: T | null,
+  avslaatt: T
+): { prinsipalt: T; subsidiaert: T | null } {
+  return u.spor[spor].subsidiaer.length
+    ? { prinsipalt: avslaatt, subsidiaert: siste ?? foerste }
+    : { prinsipalt: foerste, subsidiaert: siste };
 }
 
 /**

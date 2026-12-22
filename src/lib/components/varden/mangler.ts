@@ -6,6 +6,10 @@ export async function fokuser(element: () => HTMLElement | null | undefined) {
   element()?.focus();
 }
 
+/** Det valgte i en gruppe, ellers det første feltet, ellers elementet selv. */
+export const iGruppen = (el: HTMLElement | null) =>
+  el?.querySelector<HTMLElement>('input:checked') ?? el?.querySelector<HTMLElement>('input') ?? el;
+
 /**
  * Merker en gruppe som får fokus fra oppsummeringen, så ringen vises, men ikke ved et klikk i
  * gruppen (review av #2205). Merket forsvinner når fokus går videre.

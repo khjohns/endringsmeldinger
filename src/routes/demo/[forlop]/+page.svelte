@@ -13,8 +13,10 @@
   const forloep = $derived(finnForloep(page.params.forlop ?? ''));
   // `?brukertest` viser saken uten demopanelet; tilstanden settes med lenken.
   const brukertest = $derived(page.url.searchParams.has('brukertest'));
+  // `?varsler` prøver kravet med varslene gitt før (#3224). I BF-05 er det skjemaet for ny sak.
+  const varsleneIKravet = $derived(page.url.searchParams.has('varsler') && forloep?.id !== 'BF-05');
   function gaaTil(id: string, punkt: string) {
-    const href = `${resolve('/demo/[forlop]', { forlop: id })}?punkt=${encodeURIComponent(punkt)}`;
+    const href = `${resolve('/demo/[forlop]', { forlop: id })}?punkt=${encodeURIComponent(punkt)}${varsleneIKravet ? '&varsler' : ''}`;
     void goto(href);
   }
 
@@ -43,6 +45,7 @@
       {forloep}
       {punkt}
       panel={!brukertest}
+      {varsleneIKravet}
       onpunkt={(neste) => gaaTil(forloep.id, neste)}
       nySakLenke={resolve('/demo/[forlop]', { forlop: 'BF-05' })}
       {sak}

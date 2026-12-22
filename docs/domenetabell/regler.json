@@ -4485,7 +4485,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/poster.ts#postene",
-        "kjerne/utledning/telling.ts#tilleggetForGruppen",
+        "kjerne/utledning/telling.ts#tilleggeneIEndringsordren",
         "kjerne/frosset/brevtekst.ts#endringsordretekst"
       ],
       "regelkoder": [
