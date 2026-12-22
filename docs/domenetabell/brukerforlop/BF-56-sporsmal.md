@@ -1,8 +1,30 @@
 # Spørsmålene i BF-56
 
 Spørsmålene i [bestillingen for BF-56](BF-56.md), ordrett slik de stilles, etter
-[vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md). De er ikke besvart. Vedtakene føres i
+[vedtaksskillen](../../../.claude/skills/vedtak/SKILL.md). Teksten er den som ble lagt fram i [#818](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965081256).
+Svarene gjelder med rettelsene i [kontrollen](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965278816), som står under «Svarene». Vedtakene føres i
 [vedtaksregisteret](../../vedtaksregister/README.md), ikke fra denne fila.
+
+## Svarene
+
+| Spørsmål | Svaret, ordrett | Kilde |
+| --- | --- | --- |
+| S-1 (spørsmål 21) | «21: ja det er ønskelig. Regner med ar det er nokså enkelt å sette opp via Azure?» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967366045) |
+| S-2 | Ikke stilt. A følger av MM-U58, LV-U87 punkt 3 og GFK-U34 punkt 6 | [Kontrollen i #818](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965278816) |
+| S-3 (spørsmål 22) | «22A» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967460001) |
+
+**Rettelsene i kontrollen, ordrett:**
+
+- S-1, overskriften: «Skal løsningen sende e-post om brev til godkjenning?» Lagt til i A: «Snevrer inn LV-U86 punkt 5 til
+  brevene mellom partene.»
+- S-2, tillegget til A: «Er teksten eller nummeret endret siden brevet ble åpnet, må det åpnes på nytt.»
+- S-3, A: «Ja, når brevene ikke svarer på det samme. Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev
+  som venter. Fullmakten regnes for hvert brev, og et krav som ikke er besvart i brevet, teller med totalentreprenørens
+  beløp eller dager (GFK-U29 punkt 2). Endrer et brev som sendes, teksten i et brev som venter, går det tilbake til
+  saksbehandleren, som legger det fram på nytt. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Utvider
+  LV-U88 punkt 4.»
+- S-3, tillegget til B: «Haster det andre svaret, må det første brevet tas tilbake. Da kan begge svarene legges fram i ett
+  brev.»
 
 ## S-1. Skal godkjenneren få en e-post når et brev venter?
 

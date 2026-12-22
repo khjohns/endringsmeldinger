@@ -17,6 +17,7 @@
     "GFK-U36",
     "EO-U49",
     "KA-U52",
+    "MM-U58",
     "LV-U86",
     "LV-U87",
     "LV-U88",
@@ -24,8 +25,7 @@
   ],
   "venter_paa": [
     "#3038",
-    "#818",
-    "#3155"
+    "#818"
   ],
   "visninger": [],
   "bevis_saker": [],
@@ -417,6 +417,174 @@
             "staar": "Velg godkjenneren."
           }
         ]
+      },
+      {
+        "id": "epost-saksbehandleren",
+        "start": "epost-saksbehandler",
+        "dekker": [
+          "9"
+        ],
+        "handlinger": [
+          {
+            "staar": "Et brev til godkjenning er stoppet"
+          },
+          {
+            "klikk": "Se hva som har skjedd",
+            "tilstand": "tekst-endret-saksbehandler"
+          }
+        ]
+      },
+      {
+        "id": "to-brev",
+        "start": "to-brev",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "staar": "Svar på krav om fristforlengelse er til godkjenning hos Nina Solli"
+          }
+        ]
+      },
+      {
+        "id": "fristsvaret",
+        "start": "fristsvaret",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
+      },
+      {
+        "id": "nytt-nummer",
+        "start": "nytt-nummer",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "staar": "Dette brevet er nå brev 6."
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
+      },
+      {
+        "id": "samlet-nytt-nummer",
+        "start": "samlet-nytt-nummer",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "kryss": "Jeg har fullmakt til inntil"
+          },
+          {
+            "kryss": "Jeg mener at anslaget på"
+          },
+          {
+            "klikk": "Godkjenn og send 2 brev",
+            "tilstand": "samlet-nytt-nummer"
+          },
+          {
+            "klikk": "Åpne brevet på nytt, Ekstra brannskille",
+            "tilstand": "les-koe-12"
+          },
+          {
+            "staar": "Det er nå brev 6."
+          },
+          {
+            "klikk": "Gå til samlet godkjenning (2)",
+            "tilstand": "samlet"
+          },
+          {
+            "klikk": "Godkjenn og send 2 brev",
+            "tilstand": "samlet-sendt"
+          }
+        ]
+      },
+      {
+        "id": "tekst-endret",
+        "start": "tekst-endret",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "staar": "Du trenger ikke gjøre noe."
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "klikk": "Se den nye teksten",
+            "tilstand": "legg-fram-ny-tekst"
+          },
+          {
+            "staar": "Endret i brevet"
+          }
+        ]
+      },
+      {
+        "id": "to-brev-returnert",
+        "start": "to-brev-returnert",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "staar": "Svaret på kravet om fristforlengelse er fortsatt til godkjenning og kan sendes."
+          }
+        ]
+      },
+      {
+        "id": "to-brev-nytt-krav",
+        "start": "to-brev-nytt-krav",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "staar": "Svar på det nye kravet før brevet legges fram på nytt."
+          }
+        ]
+      },
+      {
+        "id": "samme-krav",
+        "start": "samme-krav",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Se brevet som venter",
+            "tilstand": "venter"
+          }
+        ]
+      },
+      {
+        "id": "tekst-endret-saksbehandleren",
+        "start": "tekst-endret-saksbehandler",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "staar": "Ingenting av dette brevet er sendt."
+          }
+        ]
       }
     ]
   },
@@ -430,6 +598,11 @@
       "dato": "2026-12-22",
       "forhold": "#3038",
       "hva": "Skissen versjon 2 etter gjennomgangen av designet og språket og gjennomgangen med en førstegangsbruker."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#818",
+      "hva": "Skissen versjon 3 med svarene på S-1 og S-3: e-postene, to brev i samme sak, nytt nummer og endret tekst."
     }
   ]
 }
