@@ -170,8 +170,12 @@ export type IGruppenForTillegget =
       beloep?: number;
     };
 
+type Tilleggsregnestykket = Pick<TilleggetIGruppen, 'nye' | 'erstattede' | 'tillegg'>;
+
+const UTEN_TILLEGG: Tilleggsregnestykket = { nye: null, erstattede: null, tillegg: null };
+
 /**
- * Tillegget for gruppen i øre etter EO-U61, eller `null` når det ikke regnes. Gruppen er postene og
+ * Tillegget for gruppen etter EO-U61, eller `UTEN_TILLEGG` når det ikke regnes. Gruppen er postene og
  * avslagene som erstatter, og utsagnene de erstatter, med grupper som overlapper slått sammen. Hver
  * post i gruppen er om vederlag og har samlet beløp og samme oppgjørsform, og et avslag teller som
  * 0 kr. `sammeOmfang` er at postene som erstatter, bare gjelder kravpostene i KOE-ene som bestrider
@@ -181,8 +185,8 @@ function tilleggetForGruppen(
   nye: readonly IGruppenForTillegget[],
   erstattede: readonly IGruppenForTillegget[],
   sammeOmfang: boolean
-): Oere | null {
-  if (!sammeOmfang || !erstattede.length) return null;
+): Tilleggsregnestykket {
+  if (!sammeOmfang || !erstattede.length) return UTEN_TILLEGG;
   const poster = [...nye, ...erstattede].flatMap((x) => (x.art === 'post' ? [x] : []));
   const [forste] = poster;
   for (const p of poster)
@@ -192,10 +196,11 @@ function tilleggetForGruppen(
       p.oppgjoersform !== forste.oppgjoersform ||
       Boolean(p.justert) !== Boolean(forste.justert)
     )
-      return null;
+      return UTEN_TILLEGG;
   const sum = (xs: readonly IGruppenForTillegget[]) =>
     xs.reduce((s, x) => s + (x.art === 'post' ? oere(x) : 0n), 0n);
-  return sum(nye) - sum(erstattede);
+  const [avDeNye, avDeErstattede] = [sum(nye), sum(erstattede)];
+  return { nye: avDeNye, erstattede: avDeErstattede, tillegg: avDeNye - avDeErstattede };
 }
 
 /** En post eller et avslag i endringsordren, med det det gjelder og det det erstatter. */
@@ -208,6 +213,10 @@ export type NyttUtsagn = IGruppenForTillegget & {
 export interface TilleggetIGruppen {
   /** I øre, eller `null` når tillegget ikke kan regnes. */
   tillegg: Oere | null;
+  /** Summen av postene og avslagene som erstatter, i øre, eller `null` som for `tillegg`. */
+  nye: Oere | null;
+  /** Summen av postene og avslagene som er erstattet, i øre, eller `null` som for `tillegg`. */
+  erstattede: Oere | null;
   erstattet: string[];
   antallNye: number;
 }
@@ -254,14 +263,13 @@ export function tilleggeneIEndringsordren(
     const kravene = new Set(erstattede.flatMap((e) => e.kravene));
     const utsagnene = g.nye.map((i) => nye[i]);
     tilleggene.set(siste, {
-      tillegg:
-        erstattede.length === g.erstattet.size
-          ? tilleggetForGruppen(
-              utsagnene,
-              erstattede.map((e) => e.utsagn),
-              utsagnene.every((x) => x.art === 'avslag' || gjelderBare(kravene, x))
-            )
-          : null,
+      ...(erstattede.length === g.erstattet.size
+        ? tilleggetForGruppen(
+            utsagnene,
+            erstattede.map((e) => e.utsagn),
+            utsagnene.every((x) => x.art === 'avslag' || gjelderBare(kravene, x))
+          )
+        : UTEN_TILLEGG),
       erstattet: [...g.erstattet],
       antallNye: g.nye.length,
     });
@@ -326,7 +334,7 @@ function differansen(
   bestridt: readonly string[],
   alle: ReadonlyMap<string, UtsagnIEndringsordren>
 ): Differansen {
-  const krevd = kravposter.length ? summenAv(kravposter.map((k) => k.krevd)) : null;
+  const krevd = krevdSamlet(kravposter.map((k) => k.krevd));
   const iEndringsordren = summenAv(
     bestridt.map((id) => {
       const x = alle.get(id);
@@ -344,19 +352,25 @@ function differansen(
   };
 }
 
-/** Det krevde for hver kravpost og for den særskilte vederlagsjusteringen, etter det de gjelder. */
-export const krevdPerKrav = (u: Utledning): Map<string, Oere | null> =>
-  new Map(
+/** Summen av det krevde, eller `null` når ingenting er krevd eller et av beløpene er ukjent. */
+const krevdSamlet = (krevd: readonly (Oere | null)[]): Oere | null =>
+  krevd.length ? summenAv(krevd) : null;
+
+/** Det krevde for kravpostene og den særskilte vederlagsjusteringen med ID-ene i `gjelder`. */
+export function krevdFor(u: Utledning, gjelder: readonly string[]): Oere | null {
+  const krevd = new Map(
     (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) =>
       kravetIGruppen(u, g).map((k) => [k.post.gjelder, k.krevd] as const)
     )
   );
+  return krevdSamlet(gjelder.map((id) => krevd.get(id) ?? null));
+}
 
 /** Beløpet i kroner for en rad, eller `null` når det er ukjent. */
 export const kroner = (oere: Oere | null): number | null => (oere === null ? null : tilTall(oere));
 
 /** Summen, eller `null` når et av beløpene er ukjent. */
-export const summenAv = (beloepene: readonly (Oere | null)[]): Oere | null =>
+const summenAv = (beloepene: readonly (Oere | null)[]): Oere | null =>
   beloepene.reduce<Oere | null>((sum, b) => (sum === null || b === null ? null : sum + b), 0n);
 
 /**

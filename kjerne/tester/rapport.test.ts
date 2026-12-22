@@ -34,9 +34,17 @@ async function kjoert(steg: readonly Handling[], til = steg.length): Promise<Kjo
 }
 
 /** Rapporten med koden i stedet for hver sak-ID og etiketten i stedet for hver annen ID. */
-async function rapportFor(steg: readonly Handling[], til?: number): Promise<Rapporten> {
+/** Rapporten etter stegene, eller etter steg `til`, når kjernen ikke forstår saken `ikkeForstaatt`. */
+async function rapportFor(
+  steg: readonly Handling[],
+  til?: number,
+  ikkeForstaatt?: string
+): Promise<Rapporten> {
   const k = await kjoert(steg, til);
-  let tekst = JSON.stringify(k.navn.navngi(await k.rapporten(DATO)));
+  const saker = (await k.sakene()).map((s) =>
+    k.kodeFor(s.sakId) === ikkeForstaatt ? { ...s, u: { ...s.u, forstaatt: false } } : s
+  );
+  let tekst = JSON.stringify(k.navn.navngi(rapporten(saker, DATO)));
   for (const [kode, bane] of k.saker) tekst = tekst.replaceAll(bane.sakId, kode);
   return JSON.parse(tekst) as Rapporten;
 }
@@ -551,7 +559,18 @@ describe('kjedene (U-18 i BF-53)', () => {
     );
 
   it('poster som bestrides samlet, har én kjede og ett regnestykke (svar 1 A 22.12)', async () => {
-    const { kjedene } = await rapportFor(bevissaken('F-3175-6'));
+    const steg = bevissaken('F-3175-6');
+    expect(
+      (await rapportFor(steg, 5)).kjedene.map(leddene),
+      'før en ny endringsordre erstatter postene'
+    ).toEqual([
+      [
+        ['KOE-17', null],
+        ['EO-16', 'V1', 'V2'],
+        ['KOE-6', 120_000],
+      ],
+    ]);
+    const { kjedene } = await rapportFor(steg);
     expect(kjedene.map(leddene)).toEqual([
       [
         ['KOE-17', null],
@@ -687,6 +706,25 @@ describe('kjedene (U-18 i BF-53)', () => {
       for (const sakId of l.fra) expect(plass(sakId)).toBeLessThan(plass(l.sak_id));
     expect(vederlag.regnestykker).toMatchObject([
       { nye: 220_000, erstattede: 180_000, tillegg: 40_000 },
+    ]);
+  });
+
+  it('når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene, og tillegget kan ikke regnes (S-5 A)', async () => {
+    const poster = await rapportFor(bevissaken('F-3175-1'), 6, 'KOE-20');
+    expect(poster.kjedene.map(leddene)).toEqual([
+      [
+        ['KOE-17', 300_000],
+        ['EO-14', 'V1'],
+        ['EO-20', 'V1'],
+      ],
+    ]);
+    expect(poster.kjedene[0]).toMatchObject({
+      spor: 'vederlag',
+      regnestykker: [{ nye: null, erstattede: null, tillegg: null }],
+    });
+    const avslag = await rapportFor(bevissaken('F-3175-3b'), 6, 'KOE-3');
+    expect(avslag.kjedene.map((k) => [k.spor, ...leddene(k)])).toEqual([
+      ['vederlag', ['KOE-17', 80_000], ['EO-14', null], ['EO-21', null]],
     ]);
   });
 

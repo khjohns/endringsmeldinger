@@ -498,12 +498,13 @@ export function rapporten(saker: readonly SakITellingen[], dato: string): Rappor
     koene: [...koerader.values()],
     endringsordrene: [...endringsordrerader.values()],
     kjedene: kjedene({
-      koene: telt.koene.map((k) => sakene.get(k.sak)!),
+      koene: new Map(telt.koene.map((k) => [k.sak, sakene.get(k.sak)!])),
       utsagn: new Map([...eoene.values()].flatMap((e) => [...e.utsagn])),
       navn,
       kravene: oppslag.kravene,
       koerader,
-      endringsordrerader,
+      datoer: new Map([...eoene].map(([sakId, e]) => [sakId, e.dato])),
+      tilleggene: new Map(telt.endringsordrene.flatMap((e) => [...e.tilleggene])),
     }),
     ikke_forstaatt: saker
       .filter((s) => !s.u.forstaatt)

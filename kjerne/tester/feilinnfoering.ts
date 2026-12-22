@@ -11615,8 +11615,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/telling.ts`,
     endringer: [
       [
-        'summenAv(kravposter.map((k) => k.krevd))',
-        'summenAv(kravposter.map((k) => k.krevd ?? 0n))',
+        'krevdSamlet(kravposter.map((k) => k.krevd))',
+        'krevdSamlet(kravposter.map((k) => k.krevd ?? 0n))',
       ],
     ],
     mal: ['F-3185-2'],
@@ -11797,9 +11797,17 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3098p',
     feilklasse:
       'kravet i kjeden har beløpet for hele kravet, ikke bare det posten svarer på (svar 3 A 22.12 i #3098)',
-    fil: `${K}/utledning/kjedene.ts`,
-    endringer: [['kravene.map((k) => krevd.get(k) ?? null)', '[...krevd.values()]']],
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['gjelder.map((id) => krevd.get(id) ?? null)', '[...krevd.values()]']],
     mal: ['kravet har bare beløpet for det postene i kjeden svarer på'],
+  },
+  {
+    id: 'F3098q',
+    feilklasse:
+      'kjeden mangler når kjernen ikke forstår kravet som bestrider, og avslagene ikke sier hvilket spor de gjelder (S-5 A i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['...kravIKjeden.map((k) => kravene.get(k)!.spor),', '']],
+    mal: ['når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene'],
   },
 ];
 /** En kopi av arbeidstreet. */
