@@ -499,7 +499,11 @@
   };
   const maatteForstaaFeil = (f: Fristpost): string | null => {
     if (spesifisertITide !== false) return null;
-    if (ubesvart(lagene, 'dager_maatte_forstaa', f.id)) return FRISTSVAR.manglerMaatteForstaa;
+    if (
+      ubesvart(lagene, 'dager_maatte_forstaa', f.id) ||
+      Number.isNaN(dageneMaatteForstaa(fristvalget(valg, f.id), !!lagtTil))
+    )
+      return FRISTSVAR.manglerMaatteForstaa;
     const grense = grenseForMaatteForstaa(f);
     const avvist =
       grense === undefined ? avvistMotKravet(f) : ugyldig(lagene, 'dager_maatte_forstaa', f.id);

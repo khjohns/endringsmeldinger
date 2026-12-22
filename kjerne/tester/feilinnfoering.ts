@@ -11663,6 +11663,19 @@ const MUTASJONER: Mutasjon[] = [
       'oppgir svaret totalentreprenøren godtar, dagene for en av to fristene',
     ],
   },
+  {
+    id: 'F3222h',
+    feilklasse:
+      'lagene i svarutkastet kan ikke regnes ut når dagene byggherren måtte forstå, ikke er et helt antall (#2156, #3222)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [
+      [
+        '!erHeleDager((r as Record<string, unknown>).dager_maatte_forstaa)',
+        'mangler((r as Record<string, unknown>).dager_maatte_forstaa)',
+      ],
+    ],
+    mal: ['dagene byggherren måtte forstå er et svar kjernen ikke godtar'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

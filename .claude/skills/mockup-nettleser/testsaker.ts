@@ -195,6 +195,91 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.setViewportSize({ width: 1440, height: 900 });
     },
   },
+  'innsigelsen-antall-dager': {
+    tittel: 'Omlegging av drensledningen',
+    formaal:
+      '#3222: et svar lagt til som ikke omtaler kravet om antall dager, leses med innsigelsen etter punkt 33.6.1 fra svaret før. Skjemaet, saken, forseringen, aksepten og et nytt svar fra løsningen.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt å legge om drensledningen.',
+      },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 6 }] },
+      {
+        handling: 'brev',
+        navn: 'D3',
+        svar: [
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: true,
+            spesifisering_i_tide: false,
+            hindring: true,
+            dager: 6,
+            maatte_forstaa: 3,
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const bildet = async (side: Side, navn: string) => {
+        await side.screenshot({ path: `${ut}/dager-${navn}.png`, fullPage: true });
+        await side.setViewportSize({ width: 390, height: 844 });
+        await side.screenshot({ path: `${ut}/dager-${navn}-390.png`, fullPage: true });
+        await side.setViewportSize({ width: 1440, height: 900 });
+      };
+      const svar = (spoersmaal: string, navn: string | RegExp) =>
+        bh.getByRole('group', { name: spoersmaal }).getByRole('radio', { name: navn }).check();
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'E-post' }).check();
+      await bh.getByRole('radio', { name: 'Byggherren' }).check();
+      await bh.getByLabel('Datoen det ble sendt').fill(new Date().toISOString().slice(0, 10));
+      await bh.locator('input[type=file]').setInputFiles({
+        name: 'eposten.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4'),
+      });
+      await bh.getByText('eposten.pdf').first().waitFor({ timeout: 30_000 });
+      await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Svar på kravet om dager');
+      await bh.getByRole('radio', { name: /svar/i }).first().check();
+      await bh.getByRole('button', { name: /^Gå videre/ }).click();
+      await svar('Ble det varslet uten ugrunnet opphold?', 'Ja');
+      await svar('Er fremdriften hindret av forholdet?', 'Ja');
+      await bildet(bh, 'uten-valg-bh');
+      await svar('Ble kravet spesifisert uten ugrunnet opphold?', 'Ikke omtalt');
+      await bh.getByLabel('Godkjente dager').fill('6');
+      await bildet(bh, 'ikke-omtalt-bh');
+      await svar('Ble kravet spesifisert uten ugrunnet opphold?', /^Nei/);
+      await bildet(bh, 'valgfrie-dager-bh');
+      await svar('Ble kravet spesifisert uten ugrunnet opphold?', 'Ikke omtalt');
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().click();
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().waitFor({ state: 'detached', timeout: 30_000 });
+      await bh.goto(saksrute);
+      await bh.getByText('Antall dager er ikke oppgitt').first().waitFor({ timeout: 30_000 });
+      await bildet(bh, 'sak-bh');
+      await te.goto(saksrute);
+      await te.getByText('Antall dager er ikke oppgitt').first().waitFor({ timeout: 30_000 });
+      await bildet(te, 'sak-te');
+      await te.goto(saksrute.replace('spor=frist', 'spor=forhold'));
+      await te.waitForTimeout(1500);
+      await bildet(te, 'forhold-te');
+      await te.goto(saksrute);
+      await te.getByRole('main').getByRole('button', { name: /^Godta svaret/ }).click({ timeout: 30_000 });
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+      await bildet(te, 'godta-te');
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: /^Send nytt svar/ }).click({ timeout: 30_000 });
+      await bh.getByText(/at kravet ble spesifisert for sent\.$/).first().waitFor({ timeout: 30_000 });
+      await bildet(bh, 'nytt-svar-bh');
+      await svar('Ble kravet spesifisert uten ugrunnet opphold?', 'Ja');
+      await bildet(bh, 'gitt-opp-bh');
+    },
+  },
   'knappen-nederst': {
     tittel: 'Flytting av ventilasjonssjakten i plan 3',
     formaal:
