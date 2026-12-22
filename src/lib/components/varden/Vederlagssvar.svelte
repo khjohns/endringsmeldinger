@@ -12,6 +12,7 @@
     kravposterI,
     produktivitetspostI,
   } from '#kjerne/spor/vederlag/format.ts';
+  import { innsigelsesnoekkel } from '#kjerne/innganger/blankett.ts';
   import { PRODUKTIVITETSFELT } from '#kjerne/spor/vederlag/frysing.ts';
   import {
     BREVTEKSTEN_I_VEDERLAGET,
@@ -785,8 +786,9 @@
     vedSiden = v;
   }}
   stoettekort={harPost ? kunnskapsdatokortet : undefined}
+  skjemanavn
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift)}
+  {#snippet spoersmaal(feil, begrunnelse)}
     {#snippet metodevalgene(p: Kravpost)}
       {@const v = valg.poster[p.betegnelse]}
       {#if v}
@@ -988,7 +990,7 @@
     {/snippet}
 
     {#if hovedvarselet}
-      {@const h = medHenvisningen(overskrift('34.1.2') ?? temanavn(svartemaene, '34.1.2'))}
+      {@const h = medHenvisningen(temanavn(svartemaene, '34.1.2'))}
       <Spoersmaal
         id={`${uid}-sp-varsel`}
         aktiv={foerstePunkt === '34.1.2'}
@@ -1101,7 +1103,7 @@
       </Spoersmaal>
     {:else if poster[0]}
       {@const p = poster[0]}
-      {@const h = medHenvisningen(overskrift(p.betegnelse) ?? temanavn(svartemaene, p.betegnelse))}
+      {@const h = medHenvisningen(temanavn(svartemaene, p.betegnelse))}
       {@const utover = kravetUtoverKnappen(p, krevdI(p))}
       <Spoersmaal
         id={`${uid}-sp-post`}
@@ -1118,7 +1120,7 @@
        oppgir, står i kortet ved siden av (U-9 i BF-48). -->
     {#if saerskiltpost && valg.saerskilt}
       {@const s = valg.saerskilt}
-      {@const h = medHenvisningen(overskrift(SAERSKILT) ?? temanavn(svartemaene, SAERSKILT))}
+      {@const h = medHenvisningen(temanavn(svartemaene, SAERSKILT))}
       {@const utover = kravetUtoverKnappen(saerskiltpost, krevdISaerskilt)}
       <!-- U-9 i BF-48: datoen totalentreprenøren oppgir, står i raden når støttekortet står under
          skjemaet (smal skjerm) eller ikke vises (brevet ved siden av). -->
@@ -1176,6 +1178,7 @@
             feil={feil(`${uid}-saerskilt-begrenset`)}
           />
         {/if}
+        {@render begrunnelse(innsigelsesnoekkel(SAERSKILT, '34.1.3'))}
         <!-- Innsigelsen etter punkt 34.1.3 rammer bare den særskilte posten (VS-U119, VS-U120), som er
            det siste punktet, så setningen nevner den ikke. -->
         <Subsidiaersetning

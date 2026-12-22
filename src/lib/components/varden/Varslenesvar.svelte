@@ -280,8 +280,9 @@
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
+  skjemanavn
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift)}
+  {#snippet spoersmaal(feil, begrunnelse)}
     <div class="innledning">
       <p class="dempet">{VARSELSVARET.bareVarslene(varslene.poster.length)}</p>
       {#if feil(`${uid}-poster`)}
@@ -289,7 +290,7 @@
       {/if}
     </div>
     {#if hovedvarselet}
-      {@const h = medHenvisningen(overskrift('34.1.2') ?? hovedvarselet.navn)}
+      {@const h = medHenvisningen(hovedvarselet.navn)}
       <Spoersmaal id={`${uid}-sp-hovedvarsel`} tittel={h.tittel} hjemmel={h.hjemmel}>
         <Varselstandpunkt
           varselId={`${uid}-hovedvarsel`}
@@ -358,9 +359,7 @@
           gjelder={varslene.poster.length > 1 ? p.post.betegnelse : null}
         />
       {/snippet}
-      {@const h = medHenvisningen(
-        overskrift(p.post.betegnelse) ?? `${p.post.betegnelse} ${p.post.beskrivelse}`
-      )}
+      {@const h = medHenvisningen(`${p.post.betegnelse} ${p.post.beskrivelse}`)}
       <Spoersmaal id={`${id}-sp`} aktiv={!besvart(p)} tittel={h.tittel} hjemmel={h.hjemmel}>
         <p class="dempet">{kravetIKortform(p.post)}</p>
         <Varseldatoer {u} gjelder={varslene.kravversjon} />

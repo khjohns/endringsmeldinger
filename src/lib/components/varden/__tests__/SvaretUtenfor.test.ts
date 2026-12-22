@@ -118,7 +118,7 @@ describe('informasjonsflaten om forbeholdet (GR-U43, U-9 og D-10 i BF-08)', () =
     await godkjennHele();
     await seBrevet();
     expect(brevteksten(sendt)).toMatch(
-      /Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet\./
+      /Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet\./
     );
     expect(brevteksten(sendt)).not.toMatch(/ennå ikke svart/);
   });
@@ -134,14 +134,14 @@ describe('informasjonsflaten om forbeholdet (GR-U43, U-9 og D-10 i BF-08)', () =
     expect(virkningene).not.toMatch(/har ikke svart/);
   });
 
-  it('det sammenfoldede forbeholdet sier «Står i brevet» som panelet når brevet får forbeholdet om forholdet uten egen tekst (GR-U34 punkt 3, #3142)', async () => {
+  it('det sammenfoldede forbeholdet sier «Ikke skrevet» som panelet når forbeholdet om forholdet står under «Forholdet» i brevet (GR-U45, #3142)', async () => {
     await svarskjemaet(medVederlag);
     await godkjennHele();
     const hodet = screen.getByRole('button', { name: /^Forbehold/ });
     expect(hodet).toHaveAttribute('aria-expanded', 'false');
-    expect(hodet).toHaveAccessibleDescription('Står i brevet');
+    expect(hodet).toHaveAccessibleDescription('Ikke skrevet');
     const panelet = screen.getByRole('heading', { name: 'Punktene i brevet' }).closest('section')!;
-    expect(panelet).toHaveTextContent(/Forbehold\s*Står i brevet/);
+    expect(panelet).toHaveTextContent(/Forbehold\s*Ikke skrevet/);
   });
 
   it('«Gå til forholdet» åpner forholdet (U-9 og U-14 i BF-08)', async () => {
