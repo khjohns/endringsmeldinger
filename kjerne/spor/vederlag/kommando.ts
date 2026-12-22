@@ -376,8 +376,8 @@ const regelenPostenHadde = (p: Pick<Kravpost, 'oppgjoersform' | 'justert'>): str
       : 'enhetspriser uten justering';
 
 /**
- * EO-U58: posten har fast sum. EO-U68: en post etter enhetspriser kan stå uendret, og etter svaret
- * 22.12 i #3231 også en post på regningsarbeid.
+ * EO-U58: posten har fast sum. EO-U68, EO-U70: en post etter enhetspriser eller på regningsarbeid
+ * kan stå uendret.
  */
 function motFradragMedBeloep(
   p: Pick<Kravpost, 'oppgjoersform' | 'justert'>,

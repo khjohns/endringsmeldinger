@@ -12136,7 +12136,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3231t',
     feilklasse:
-      'en kravpost på regningsarbeid som er lagt til mot et fradrag med beløp, kan ikke stå uendret (EO-U68, svaret 22.12 i #3231)',
+      'en kravpost på regningsarbeid som er lagt til mot et fradrag med beløp, kan ikke stå uendret (EO-U70)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
