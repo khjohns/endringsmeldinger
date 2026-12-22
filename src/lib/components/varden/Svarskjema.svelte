@@ -249,12 +249,23 @@
   const forbeholdUtenTekst = $derived(
     overskriftene.has(FORBEHOLDET) ? SKJEMA.staarIBrevet : SKJEMA.ikkeSkrevet
   );
+  const tidligereForhold = $derived(skjemapunkter.find((p) => p.punkt === FORHOLDET));
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
         ? skjemapunkter
         : [
             ...skjemapunkter,
+            // Forbeholdet om ubesvart forhold står i delen «Forholdet» i blanketten (GR-U34, GR-U45).
+            ...(skjemanavn && !tidligereForhold && overskriftene.has(FORHOLDET)
+              ? [
+                  {
+                    punkt: FORHOLDET,
+                    navn: SKJEMA.forholdspunktet,
+                    linjer: [{ tekst: SKJEMA.staarIBrevet, lag: null }],
+                  },
+                ]
+              : []),
             {
               punkt: FORBEHOLDET,
               navn: SKJEMA.forbehold,
@@ -269,7 +280,6 @@
       egnePunkter ? new Map() : overskriftene
     )
   );
-  const tidligereForhold = $derived(skjemapunkter.find((p) => p.punkt === FORHOLDET));
   // Panelet er det samme som i kravskjemaene (#2709). Et punkt lenker til avsnittet i skjemaet.
   const forholdetId = `${uid}-punkt-forholdet`;
   const forbeholdetId = `${uid}-punkt-forbeholdet`;

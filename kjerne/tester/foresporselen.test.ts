@@ -55,6 +55,22 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     expect(rad.data.opplysninger).toBeUndefined();
   });
 
+  it('en forespørsel lagret i den ordinære formen leses, med forbeholdet i sitt eget punkt (U-3 i BF-47, MM-U2)', () => {
+    const { s, f, rad } = medForesporsel();
+    const punkt = (nr: number, navn: string, overskrift: string) => ({
+      gjelder: f,
+      punkt: navn,
+      overskrift: `${nr}. ${overskrift}`,
+      laast: `${nr}. ${overskrift}\n\nTeksten i punktet.`,
+    });
+    rad.data.brevtekst = [
+      punkt(1, 'foresporsel', 'Forespørselen'),
+      punkt(2, 'forbehold', 'Forbehold'),
+    ];
+    delete rad.data.blankettramme;
+    expect(s.u().forstaatt).toBe(true);
+  });
+
   describe('forbeholdet når byggherren har innsigelser (LV-U76, LV-U77)', () => {
     const utenOverskrift = (a: { laast: string; overskrift?: string }) =>
       a.laast.slice(`${a.overskrift}\n\n`.length);

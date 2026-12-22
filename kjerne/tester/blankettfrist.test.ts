@@ -624,6 +624,21 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
     );
   });
 
+  it('gir byggherren opp innsigelsen etter å ha avslått forholdet, står det uten forutsetning (LV-U107)', () => {
+    const s = sak();
+    s.send('TE', SVIKT);
+    sendSvar(s, paaForholdet(s, 'avslaatt'));
+    const varselet = utsagnet(s.send('TE', VARSEL));
+    sendSvar(s, svar('frist', varselet, { varslet_i_tide: false }, {}, null));
+    const r = s.send('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.frist.svarPaaVarsler[0]!.id,
+      svar: svar('frist', varselet, { varslet_i_tide: true }, {}, null),
+    });
+    expect(brevet(r)).toContain('Byggherren gir opp innsigelsen i brev 4 av 5. oktober 2026');
+    expect(forutsetningene(r)).toEqual([]);
+  });
+
   it('svaret bare på varselet i kravet sier at byggherren ikke har tatt stilling til kravet', () => {
     const s = medKrav([FERDIG], true);
     const r = sendSvar(s, {

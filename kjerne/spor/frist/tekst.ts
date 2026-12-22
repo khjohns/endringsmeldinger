@@ -789,6 +789,7 @@ const utenOverskrift = (s: Svar, v: Vilkaarsdel, b: Blankettbygger): Blankettdel
   punkt: v.punkt,
   ruter: [felt(v.tekst, v.ledetekst, v.tillegg), ...b.begrunnelse(s.id, v.punkt)],
   ...(v.innsigelse ? { innsigelse: v.innsigelse } : {}),
+  ...(v.ubetinget ? { ubetinget: true as const } : {}),
 });
 
 const delen = (s: Svar, v: Vilkaarsdel, b: Blankettbygger): Blankettdel => ({
@@ -841,9 +842,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const standpunktene = vilkaarene(s, b);
   const vilkaar = [...b.forholdet, ...standpunktene.flatMap((v) => v.innsigelse ?? [])];
   const erFoerst = (v: Vilkaarsdel) => vilkaar.length > 0 && v.ubetinget;
-  const foerst = standpunktene
-    .filter(erFoerst)
-    .map((v): Blankettdel => ({ ...delen(s, v, b), ubetinget: true }));
+  const foerst = standpunktene.filter(erFoerst).map((v) => delen(s, v, b));
   const resten = standpunktene.filter((v) => !erFoerst(v));
   const iVilkaarene = (v: Vilkaarsdel) =>
     (v.punkt === 'hindring' && !v.innsigelse) || v.punkt === 'spesifisering';

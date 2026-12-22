@@ -1093,9 +1093,7 @@ const MUTASJONER: Mutasjon[] = [
         "const omVarselet = ORD.omVarselet(\n    sist?.varselet ?? varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
       ],
     ],
-    mal: [
-      'svaret påberoper at varselet før svaret kom for sent, og brevet nevner brevet varselet står i',
-    ],
+    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
   },
   {
     id: 'F135',
@@ -3000,7 +2998,7 @@ const MUTASJONER: Mutasjon[] = [
         '      forskyvning: grunner.length ? 1 : 0,\n      ledd: [],',
       ],
     ],
-    mal: ['forholdet prekludert og avslått subsidiært i et tidligere brev'],
+    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
   },
   {
     id: 'F382',
@@ -5293,10 +5291,6 @@ const MUTASJONER: Mutasjon[] = [
       'linjen for spesifiseringen i fristen nevner ikke fristen dagene byggherren måtte forstå gjelder (#1931, VS-U4)',
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
-      [
-        "import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';",
-        "import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';\nimport { dager } from '../../frosset/ordlyd.ts';",
-      ],
       [
         '              medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))',
         '              medDager.map((m) => dager(m.dager))',
@@ -11056,7 +11050,7 @@ const MUTASJONER: Mutasjon[] = [
         'a.punkt === FORESPOERSELEN &&',
       ],
     ],
-    mal: ['LV-U77: et avslått forhold fastholdes også uten påberopelsen etter § 33.4'],
+    mal: ['en forespørsel lagret i den ordinære formen leses'],
   },
   {
     id: 'F2997a',
@@ -11829,6 +11823,16 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [['s.bareVarselet ? [felt', 'false ? [felt']],
     mal: ['svaret bare på varselet i kravet sier at byggherren ikke har tatt stilling til kravet'],
+  },
+  {
+    id: 'F3163k',
+    feilklasse:
+      'innsigelsen mot varselet byggherren gir opp, står som om den forutsetter innsigelsen mot forholdet (LV-U107)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['...(v.ubetinget ? { ubetinget: true as const } : {}),', '']],
+    mal: [
+      'gir byggherren opp innsigelsen etter å ha avslått forholdet, står det uten forutsetning',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */
