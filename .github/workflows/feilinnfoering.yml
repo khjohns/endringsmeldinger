@@ -14,6 +14,8 @@
 #   kjøring på samme gren; ellers avsluttes den grønt uten å bygge basen;
 # - ved manuell start, alltid, eller som den nattlige med `som_planlagt`;
 # - på en PR bare når den har etiketten `feilinnfoering`.
+# Natta og manuell start har 20 deler og 120 minutter per del; en PR har 12 deler og
+# 90 minutter (#3215). En nattlig kjøring som ikke er grønn, meldes i ett papercut-issue.
 name: Feilinnføring
 
 on:
@@ -108,8 +110,9 @@ jobs:
     # endring her. Fordelingen avhenger av FEILINNFOERING_UTVALG.
     strategy:
       fail-fast: false
-      matrix:
-        del: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+      # Høyst tolv deler samtidig også om natta, så den ikke tar plassen fra CI på PR-ene (#3215).
+      max-parallel: 12
+      matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"del":[1,2,3,4,5,6,7,8,9,10,11,12]}' || '{"del":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}') }}
     # På jobben, ikke workflowen: en PR-hendelse som hoppes over (en annen
     # etikett), skal ikke avbryte en kjøring som går. Én gruppe per del, ellers
     # venter delene på hverandre.
@@ -117,9 +120,9 @@ jobs:
       group: feilinnfoering-${{ github.event_name }}-${{ github.ref }}-${{ matrix.del }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    # Den nattlige kjøringen tar lagringstestene mot SQL Server i hver mutasjon, om lag
-    # 220 s per kjøring og kopi (#932).
-    timeout-minutes: 90
+    # Lagringstestene mot SQL Server tar om lag 220 s per mutasjon og kopi (#932). Natta og
+    # manuell start har 120 minutter, så en tregt kjøring ikke stopper dem (#3215).
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 90 || 120 }}
     env:
       HUSKY: 0
     steps:
@@ -172,3 +175,31 @@ jobs:
         run: |
           git status --porcelain
           test -z "$(git status --porcelain)"
+
+  # Bare denne jobben har `issues: write`. Skriptet gjenbruker ett papercut-issue og
+  # kommenterer der; det opprettes når det ikke finnes.
+  varsle:
+    name: Varsle når nattkjøringen ikke er grønn
+    needs: [endret, feilinnfoering]
+    # Også en del avbrutt av tidsgrensen gir `failure`, og en avbrutt kjøring gir `cancelled`.
+    # Hoppet over (ingenting er endret) og grønn varsler ikke.
+    if: >-
+      always() &&
+      github.event_name == 'schedule' &&
+      github.ref == 'refs/heads/main' &&
+      (needs.endret.result == 'failure' || needs.endret.result == 'cancelled' ||
+       needs.feilinnfoering.result == 'failure' || needs.feilinnfoering.result == 'cancelled')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Meld fra i issuet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KJOERING: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULTAT_ENDRET: ${{ needs.endret.result }}
+          RESULTAT_FEILINNFOERING: ${{ needs.feilinnfoering.result }}
+        run: bash .github/scripts/varsle_nattkjoering.sh
