@@ -47280,6 +47280,77 @@ tekst = '''
 Nei. Totalentreprenøren må gi posten et fast beløp eller trekke den. Bare en post etter enhetspriser kan stå uendret.'''
 
 [[gruppe.vedtak]]
+id = "EO-U71"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3156"]
+klasse = "vedtak"
+designdel = "at skjemaet spør og ikke har noe valgt på forhånd, og ordlyden i skjemaet og brevet"
+sporsmal = '''
+Først stilt 22.12, ordrett: «Skal pålegget utgå når ingen av sakene gjelder en endring? I dag skriver kjernen alltid «pålegger endringen», også når brevet sier at byggherren ikke mener forholdet er en endring. Jeg anbefaler at det utgår. Et eventuelt pålegg må da sendes i en egen endringsordre.» Svaret var «2. Enig». Stilt på nytt samme dag, ordrett: «Du har svart at pålegget utgår når ingen av sakene gjelder en endring, og at et eventuelt pålegg da sendes i en egen endringsordre. Det snevrer inn EO-U22, som lar én endringsordre dekke både endringer og svikt. Forskjellen gjelder bare når byggherren vil gi et pålegg av eget tiltak sammen med en sak om svikt.» Spørsmålene og alternativene står ordrett i [7965873517](https://github.com/khjohns/endringsmeldinger/issues/3156#issuecomment-7965873517).'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 22.12, ordrett ([7965873517](https://github.com/khjohns/endringsmeldinger/issues/3156#issuecomment-7965873517)): «B».'''
+forhold = [{ art = "presiserer", vedtak = "eo-u49" }]
+folge = '''
+Gjelder punkt 17, 19 og 20 i EO-U49, og fradraget i GFK-U37 og GFK-U38. Alternativ B ble lagt fram med setningen: «B endrer den delen av svaret ditt fra tidligere i dag som sa at et eventuelt pålegg sendes i en egen endringsordre. Resten av svaret står.» Eksemplene er i prototypen av endringsordreblanketten i #3257. Eksempel 4 har bare saker som ikke er en endring, og eksempel 7 har både en endring og svikt. Bygges i #3288 og #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Skjemaet spør bare når alle sakene gjelder svikt eller andre forhold som ikke er en endring: «Pålegger endringsordren også en endring?» Byggherren må svare, og ingenting er valgt på forhånd. Nei: Brevet har ikke noe pålegg, som i eksempel 4. Ja: Brevet sier «Byggherren pålegger totalentreprenøren endringen som er beskrevet her», som i eksempel 7. Har endringsordren et fradrag for arbeid som går ut, må svaret være ja.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Svaret ditt står. Byggherren sender to endringsordrer, og vedtaket sier at det snevrer inn EO-U22. Regelen følger av sakene, så skjemaet trenger ikke et ekstra spørsmål.'''
+
+[[gruppe.vedtak]]
+id = "LV-U116"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3156"]
+klasse = "beslutning"
+bindende_i = ["lv-u88"]
+sporsmal = '''
+Stilt 22.12, ordrett: «Skal endringsordren ha samme profil som de andre blankettene? LV-U112 nevner bare varsler, krav og svar. Jeg anbefaler ja.»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 22.12, ordrett ([7965873517](https://github.com/khjohns/endringsmeldinger/issues/3156#issuecomment-7965873517)): «1. Ja, 2. Enig, 3. Er det mulig da? Krav feks kan vel ikke velge ny frist som gjelder samme aktivitet som allerede valgt fristpost. 4 ja, 5. ja».'''
+forhold = [{ art = "utvider", vedtak = "lv-u112" }]
+folge = '''
+Svaret er ja til at endringsordren har samme profil som blankettene i LV-U112. Bygges i #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+tekst = '''
+Ja.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "LV-U117"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3156"]
+klasse = "design"
+bindende_i = ["lv-u88"]
+sporsmal = '''
+Stilt 22.12, ordrett: «Kan kodene til kravene stå ved hver sak i stedet for i brevhodet? LV-U88 punkt 9 legger dem i hodet. Jeg anbefaler ja, fordi tre saker gir tre til seks koder.»'''
+valgt = "ja"
+svar = '''
+Oppdragsgiver 22.12, ordrett ([7965873517](https://github.com/khjohns/endringsmeldinger/issues/3156#issuecomment-7965873517)): «1. Ja, 2. Enig, 3. Er det mulig da? Krav feks kan vel ikke velge ny frist som gjelder samme aktivitet som allerede valgt fristpost. 4 ja, 5. ja».'''
+forhold = [{ art = "snevrer inn", vedtak = "lv-u88" }]
+folge = '''
+Unntaket gjelder Deres ref. i LV-U88 punkt 9. Svaret er ja til at kodene til kravene endringsordren svarer på, står ved hver sak i endringsordren og ikke i brevhodet. Det gjelder bare endringsordren. Bygges i #3000.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "ja"
+tekst = '''
+Ja.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
 id = "EO-U72"
 dato = 2026-12-22
 hvem = "oppdragsgiver"
