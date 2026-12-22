@@ -4,7 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Avsnitt } from '#kjerne/typer.ts';
-import { medHenvisningen, panelpunktene, punktoverskriftene, utenNumrene } from '../svarskjema';
+import {
+  medHenvisningen,
+  panelpunktene,
+  punktoverskriftene,
+  utenNavn,
+  utenNumrene,
+} from '../svarskjema';
 
 const avsnitt = (punkt: string, overskrift?: string): Avsnitt => ({
   gjelder: 'svar-1',
@@ -69,6 +75,37 @@ it('punktene i en del av en blankett har skjemaets navn når delen har flere, og
     )
   );
   expect(panelet.map((p) => p.navn)).toEqual(['Varselet om endring', 'Forholdet', 'Forbehold']);
+});
+
+// #3163: delen med fristene har én overskrift og ett svar per frist, og skjemaet har ett punkt per frist.
+it('fristene i tabellen står på plassen tabellen har i brevet, med skjemaets navn', () => {
+  const rad = (noekkel: string) => ({ noekkel, celler: [] });
+  const panelet = panelpunktene(
+    [
+      { punkt: 'forbeholdet', navn: 'Forbehold' },
+      { punkt: 'hindring', navn: 'Hindringen' },
+      { punkt: 'a', navn: 'Frist A' },
+      { punkt: 'b', navn: 'Frist B' },
+    ],
+    utenNavn(
+      punktoverskriftene([
+        {
+          ...avsnitt('hindring', '1 Vilkår for fristforlengelse'),
+          oppbygning: { art: 'blankett', del: 1, ruter: [] },
+        },
+        {
+          ...avsnitt('frister', '2 Fristforlengelse'),
+          oppbygning: {
+            art: 'blankett',
+            del: 2,
+            ruter: [{ art: 'tabell', gjelder: 'frist', kolonner: [], rader: [rad('b'), rad('a')] }],
+          },
+        },
+        avsnitt('forbeholdet', '3 Forbehold'),
+      ])
+    )
+  );
+  expect(panelet.map((p) => p.navn)).toEqual(['Hindringen', 'Frist B', 'Frist A', 'Forbehold']);
 });
 
 describe('henvisningen ved punktet i panelet (#3021)', () => {

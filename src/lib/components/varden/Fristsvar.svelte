@@ -623,10 +623,11 @@
   {postliste}
   {begrunnelserISkjemaet}
   {skjemapunkter}
+  skjemanavn
   {onbrevkontroll}
   {onforkast}
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
+  {#snippet spoersmaal(feil, begrunnelse, overskrift, plassIBrevet)}
     <!-- Dagene byggherren måtte forstå står først i fristen når kravet er spesifisert for sent
          (D-5), så dagene byggherren godkjenner om kravet kom i tide (U-14, D-5, prototypen
          `fristkrav-te.html#svar`). -->
@@ -705,8 +706,7 @@
 
     {@const tittelFor = (punkt: string) =>
       medHenvisningen(overskrift(punkt) ?? temanavn(temaene, punkt))}
-    <!-- Seksjonene for hele kravet står i brevets rekkefølge, med brevets nummer (LV-U89,
-         arbeidsvalg 2 i #2507). -->
+    <!-- Seksjonene for hele kravet står i brevets rekkefølge (LV-U89, arbeidsvalg 2 i #2507). -->
     {#snippet varselseksjonen()}
       {@const h = tittelFor('33.4')}
       <Spoersmaal
@@ -879,7 +879,7 @@
     }}
     {@const rekkefoelgen = iBrevetsRekkefoelge(
       skjemaetsRekkefoelge,
-      brevetsOverskrift,
+      plassIBrevet,
       forrige.rekkefoelge
     )}
     <div class="seksjonene" onchangecapture={huskValget} {@attach tilbakeTilValget(rekkefoelgen)}>
