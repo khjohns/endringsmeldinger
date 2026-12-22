@@ -77,6 +77,10 @@ export function vurdertVedRegistreringen(u: Utledning, svarId: string): boolean 
   );
 }
 
+/** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
+export const harVarsel = (u: Utledning, spor: Spor): boolean =>
+  Object.keys(u.spor[spor].varsler).length > 0 || u.spor[spor].kravpostvarsler.length > 0;
+
 /**
  * Sporet har et krav byggherren ikke har svart på, kravet er ikke trukket, og saken er
  * ikke lukket, så et svar ville blitt godtatt (HF-U35 punkt 9). En ny påberopelsesversjon etter et

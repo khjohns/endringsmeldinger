@@ -6,8 +6,14 @@
 import type { Fristresultat } from '../../regler/typer.ts';
 import { enighetensVirkning, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
-import type { Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
-import { betegnelsen, dageneILagene, innholdIFristen, type FristIKravet } from './format.ts';
+import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
+import {
+  betegnelsen,
+  dageneILagene,
+  innholdIFristen,
+  utregningIFristen,
+  type FristIKravet,
+} from './format.ts';
 import { fristenEtterForlengelsene, fristeneISporet, type Forlengelse } from './utledning.ts';
 import type { Sakskode } from '../../typer.ts';
 import { erUbesvart } from './frysing.ts';
@@ -123,6 +129,69 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
             virkning,
           }
         : null,
+  };
+}
+
+/** Dagene byggherren godkjenner for en frist i ett lag i svaret. */
+export interface Fristlaget {
+  resultat: Fristresultat;
+  dager: number;
+}
+
+/**
+ * Kravet, svaret og enighetene om fristen i rapporten (#3098, U-6 og U-7 i BF-53). Dagene står per
+ * frist og legges ikke sammen (KA-U74). Det prinsipale, det subsidiære og `virkning` er som i
+ * `VederlagetIRapporten`.
+ */
+export interface FristenIRapporten {
+  krav: { frister: Fristdager[] } | null;
+  svar: {
+    frister: { betegnelse: string; prinsipalt: Fristlaget; subsidiaert: Fristlaget | null }[];
+  } | null;
+  enigheter: { virkning: Enighetsvirkning | null; frister: Fristdager[] }[];
+}
+
+function fristsvaretIRapporten(
+  u: Utledning,
+  sist: ReadonlyMap<string, FristIKravet>
+): FristenIRapporten['svar'] {
+  const { gjeldendeSvar: svar, subsidiaer } = u.spor.frist;
+  if (!svar?.standpunkter.some((s) => s.art === 'dager')) return null;
+  return {
+    frister: utregningIFristen(svar.utregning).frister.map((f) => {
+      const foerste = { resultat: f.resultat, dager: f.godkjent_dager };
+      const siste =
+        f.subsidiaert_resultat && f.subsidiaert_godkjent_dager !== undefined
+          ? { resultat: f.subsidiaert_resultat, dager: f.subsidiaert_godkjent_dager }
+          : null;
+      return {
+        betegnelse: betegnelseFor(sist, f.gjelder),
+        ...(subsidiaer.length
+          ? {
+              prinsipalt: { resultat: 'avslaatt' as const, dager: 0 },
+              subsidiaert: siste ?? foerste,
+            }
+          : { prinsipalt: foerste, subsidiaert: siste }),
+      };
+    }),
+  };
+}
+
+export function fristenIRapporten(
+  u: Utledning,
+  enigheter: readonly EnighetIRapporten[]
+): FristenIRapporten {
+  const { sist } = fristeneISporet(u.spor.frist.krav, []);
+  return {
+    krav: fristenISakslisten(u).krav,
+    svar: fristsvaretIRapporten(u, sist),
+    enigheter: enigheter.map(({ enighet, virkning }) => ({
+      virkning,
+      frister: (enighet.grunnlag.utfall.frister ?? []).map((f) => ({
+        betegnelse: betegnelseFor(sist, f.gjelder),
+        dager: f.dager,
+      })),
+    })),
   };
 }
 
