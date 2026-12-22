@@ -45,9 +45,11 @@ verktøysvar tidlig i økta leses på nytt i hvert kall etter det
 - **Tilstanden i PR-en.** Etter hvert hovedsteg (kartlegging, bygging, review, rettinger)
   skriver økta tilstanden i PR-en, eller i issuet før PR-en finnes, så en ny økt kan lese
   seg inn på nytt: vedtakene, arbeidsvalgene i issuet, kravene i PR-beskrivelsen og hva som
-  gjenstår (#484). Kontekststørrelsen trenger ikke måles eller føres i PR-en; orkestratoren
-  leser den med `get_session`, og en direkte økt som vil sjekke egen størrelse, finner
-  kommandoen i [skyokta.md](../miljo/skyokta.md#orkestreringen-i-skyøkta).
+  gjenstår (#484).
+- **Økta har selv ansvaret for å stoppe.** Hooken `kontekstvakt.mjs` måler konteksten etter
+  verktøykallene og sier fra ved grensene i neste punkt, og når økta er komprimert (#3220).
+  Er komprimeringsvinduet for modellen under 600 000, er grensene i varselet lavere og
+  gjelder i stedet. Kontekststørrelsen føres ikke i PR-en.
 - **Fortsett så lenge konteksten trengs.** Sikt på høyst om lag 400 000 tokens ved
   oppdeling av oppgaver. En ny økt er ikke gratis: den starter på om lag 90 000 tokens og
   leser raskt inn 50 000–100 000 til, som ikke ligger i hurtigbufferen (oppdragsgiver
