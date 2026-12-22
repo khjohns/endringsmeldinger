@@ -266,7 +266,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'avsender avsender.navn prosjektnavn kopi',
     ['frosset/brevhode.ts:rammetekst'],
   ],
-  ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['frosset/brevhode.ts:rammetekst']],
   // LV-U90, LV-U91: partene og referansene i hodet, som PDF-en og visningen leser (#2763).
   [
     'Brevhode',

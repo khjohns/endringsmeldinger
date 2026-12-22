@@ -1654,18 +1654,19 @@ export function lagViserTil(
       const typene = [...elementer]
         .sort((a, b) => rekkefoelgen.indexOf(a) - rekkefoelgen.indexOf(b))
         .flatMap((id) => typenAv(id, brev) ?? []);
+      const omtale =
+        brev.merking !== null && !j.erRegistrert(brev.id)
+          ? ord.merketBrev(brev.merking, norskDato(brev.registrert))
+          : j.brevet(brev.id);
       const henvisningen: Blankettledd = {
         art: 'brevhenvisning',
-        tekst:
-          brev.merking !== null && !j.erRegistrert(brev.id)
-            ? ord.merketBrev(brev.merking, norskDato(brev.registrert))
-            : j.brevet(brev.id),
+        tekst: typene.length ? omtale : stor(omtale),
         kilde: {
           dokument: brev.id,
           ...(elementer.length === 1 && elementer[0] !== brev.id ? { element: elementer[0] } : {}),
         },
       };
-      if (!typene.length) return [[{ ...henvisningen, tekst: stor(henvisningen.tekst) }]];
+      if (!typene.length) return [[henvisningen]];
       return [
         [{ art: 'tekst', tekst: `${stor(liste([...new Set(typene)]))}${ord.i}` }, henvisningen],
       ];

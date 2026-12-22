@@ -994,7 +994,8 @@ function skriv(
     const { tekst: brevtekst, titler, deresRef, blankett } = brevet;
     // #801: brevet PDF-en lages av, har bare tegn den kan vise. Et registrert brev har ingen PDF.
     // Sakstittelen og filnavnene er lagret, ikke i kommandoen, så de nevnes for seg (#1138).
-    // Blankettene har sakstittelen i hodet, og bare noen andre brev nevner saken (KA-U22); filnavnene står i hvert brev som binder dem (A4).
+    // Sakstittelen står i hodet på en blankett og i noen andre brev (KA-U22), og filnavnene i hvert
+    // brev som binder dem (A4).
     const teksten = brevtekst.map((a) => a.laast).join('\n');
     const kommando = Object.fromEntries(
       Object.entries(k).filter(([felt]) => !BREVFELTENE.includes(felt))
@@ -1432,9 +1433,10 @@ function brevtekstFor(
     };
     const tekst = lagBrevtekst(ny.dokument, lest, saken, kjerne.regler, utdypninger);
     const bestrider = forbeholdetBestrider(ny.dokument, lest, saken);
-    const kravene = lest.flatMap((h) => (h.art === 'dokument' ? h.dokument.krav : []));
     const paaberopelsen = (gjelder: string) => {
-      const krav = kravene.find((x) => x.id === gjelder);
+      const krav = lest
+        .flatMap((h) => (h.art === 'dokument' ? h.dokument.krav : []))
+        .find((x) => x.id === gjelder);
       if (!krav) throw new KanIkkeUttrykkes(`${gjelder} er ikke en påberopelse i saken`);
       return krav;
     };

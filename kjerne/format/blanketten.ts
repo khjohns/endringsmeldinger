@@ -351,12 +351,12 @@ export function visteDeler(
   for (const { overskrift, oppbygning } of brevtekst) {
     if (oppbygning?.art !== 'blankett') continue;
     const forrige = deler.at(-1);
-    if (overskrift === undefined && forrige)
-      forrige.blankett = {
-        ...forrige.blankett,
-        ruter: [...forrige.blankett.ruter, ...oppbygning.ruter],
-      };
-    else deler.push({ ...(overskrift === undefined ? {} : { overskrift }), blankett: oppbygning });
+    if (overskrift === undefined && forrige) forrige.blankett.ruter.push(...oppbygning.ruter);
+    else
+      deler.push({
+        ...(overskrift === undefined ? {} : { overskrift }),
+        blankett: { ...oppbygning, ruter: [...oppbygning.ruter] },
+      });
   }
   return deler;
 }

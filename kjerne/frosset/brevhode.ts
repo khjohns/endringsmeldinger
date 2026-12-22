@@ -48,7 +48,7 @@ export function brevhodefeltene(
     avsender: [{ tekst: avsender ?? fra }, ...(avsender ? [{ tekst: fra, dempet: true }] : [])],
     mottaker: [
       ...(mottaker?.organisasjon ? [{ tekst: mottaker.organisasjon }] : []),
-      ...(mottaker?.navn ? [{ tekst: `v/ ${mottaker.navn}` }] : []),
+      ...(mottaker?.navn ? [{ tekst: BLANKETTENS_ORDLYD.hode.ved(mottaker.navn) }] : []),
       { tekst: stor(PARTEN[byggherren ? 'TE' : 'BH']), dempet: true },
     ],
     deres: {
@@ -74,6 +74,11 @@ export function postadresselinjer(hode: Pick<Brevhode, 'avsender'> | null | unde
   return [a.adresse, sted].filter((linje): linje is string => !!linje);
 }
 
+const kopimottakerne = (hode: Brevhode | undefined, etikett: string) =>
+  hode?.kopi.length
+    ? { etikett, verdier: hode.kopi.map((k) => `${k.navn}, ${k.organisasjon}`) }
+    : null;
+
 /**
  * Ordene rundt brevteksten i brevet fra `part` med brevhodet `hode`, merkingen `merking`,
  * referansene `deresRef` og datoen skrevet ut, `dato` (LV-U100). Uten Deres ref. står ledeteksten
@@ -97,12 +102,7 @@ export function rammetekst(
     prosjekt: hode?.prosjektnavn ? `Prosjekt: ${hode.prosjektnavn}` : null,
     hilsen: navn ? HILSENEN : null,
     underskrift: navn ? [navn] : [],
-    kopi: hode?.kopi.length
-      ? {
-          etikett: 'Kopi:',
-          verdier: hode.kopi.map(({ navn, organisasjon }) => `${navn}, ${organisasjon}`),
-        }
-      : null,
+    kopi: kopimottakerne(hode, 'Kopi:'),
   };
 }
 
@@ -134,7 +134,7 @@ export function blankettramme(hode: Brevhode | undefined, g: Blankettgrunnlag): 
   ];
   const { organisasjon, navn } = hode?.avsender ?? { organisasjon: null, navn: null };
   const avsender = organisasjon ?? stor(PARTEN[g.part]);
-  const kontrakten = [g.kontraktsforkortelse, hode?.kontraktsnavn].filter((x) => !!x) as string[];
+  const kontrakten = [g.kontraktsforkortelse, hode?.kontraktsnavn].filter((x): x is string => !!x);
   return {
     prosjekt: hode?.prosjektnavn ?? null,
     kontrakt: kontrakten.length ? ord.kontrakten(kontrakten) : null,
@@ -160,9 +160,7 @@ export function blankettramme(hode: Brevhode | undefined, g: Blankettgrunnlag): 
     vedlegg: g.vedlegg.length
       ? { etikett: ord.vedlegg, verdier: g.vedlegg.map((v, i) => ord.vedlegget(i + 1, v)) }
       : null,
-    kopi: hode?.kopi.length
-      ? { etikett: ord.kopi, verdier: hode.kopi.map((k) => `${k.navn}, ${k.organisasjon}`) }
-      : null,
+    kopi: kopimottakerne(hode, ord.kopi),
     bunntekst: [
       ord.avsenderlinje(avsender, postadresselinjer(hode)),
       ...(hode?.websak_saksnummer ? [ord.arkivsak(hode.websak_saksnummer)] : []),

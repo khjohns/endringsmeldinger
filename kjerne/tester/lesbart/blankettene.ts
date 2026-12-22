@@ -383,7 +383,6 @@ export const BLANKETTENE: Lesbar[] = [
     'dato kontraktsforkortelse medBeloep merking part sakskode sakstittel vedlegg viserTil',
     ['frosset/brevhode.ts'],
   ],
-  ['Blankettledd', 'brevtekst', 'tekst', ['frosset/brevtekst.ts']],
   [
     'Brevhode',
     'brevtekst',
