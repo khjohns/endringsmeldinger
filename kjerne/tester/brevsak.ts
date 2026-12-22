@@ -334,20 +334,17 @@ export const FRISTKRAV = {
 };
 /** V12 i brevform C og #2857: innledningen i vederlagskravet, med «eks. mva.» én gang i brevet. */
 export const VEDERLAGSKRAVET = `Totalentreprenøren krever justering av vederlaget ${I_SAKEN}. Beløpene i brevet er eks. mva.`;
-/** KA-U74, KA-U79: den faste innledningen i fristkravet. */
-export const FRISTKRAVET =
-  'Totalentreprenøren krever fristforlengelse etter punkt\u00a033.6.1 for fristene under. Antall dager gjelder hver frist for seg.';
-/** LV-U72: punktet med fristene i kravet, nummer `n`. */
-export const fristforlengelse = (n: number, dager = 20) =>
-  `${n}. Fristforlengelse\n\n${FRISTKRAVET}\n\nSluttfristen: ${dager} dager.`;
-/** VS-U15: uten varsel før kravet er kravet varselet etter § 33.4 (prototypen `fristkrav-te.html`). */
-export const VARSLER_NAA =
-  '1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.';
-/** VS-U55: varselet etter § 33.4 ble gitt i et tidligere brev. */
+/** Kravet når varselet etter § 33.4 står i et tidligere brev (eksempel 4), og når kravet er varselet (VS-U15, eksempel 10). */
+export const KREVER_FRIST =
+  'Totalentreprenøren krever følgende fristforlengelse (punkt\u00a033.6.1).';
+export const VARSLER_OG_KREVER_FRIST =
+  'Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4. Totalentreprenøren krever fristforlengelse etter punkt\u00a033.6.1.';
+/** Delen med fristene i kravet, nummer `n`, med ledeteksten over begrunnelsen (LV-U72, eksempel 4). */
+export const fristforlengelse = (n: number, dager = 20, innledning = KREVER_FRIST) =>
+  `${n} Fristforlengelse\n\n${innledning}\n\nFrist\tKrevd\nSluttfristen\t${dager} dager\n\nTotalentreprenørens begrunnelse`;
+/** VS-U55: delen med varselet etter § 33.4 gitt i et tidligere brev. */
 export const varseletGitt = (brev: string) =>
-  `1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i ${brev}.`;
-/** Kravet som varsler, med fristene og begrunnelsen i punkt 2 og 3. */
-export const SLUTTFRISTEN_20 = [VARSLER_NAA, fristforlengelse(2), '3. Begrunnelse'];
+  `2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse i ${brev} (punkt\u00a033.4).`;
 
 /** Saken med forhold (brev 2), vederlag (brev 3, 125 000 kr) og frist (brev 4, 20 dager). */
 /** VS-U34, C1 i #2056: raden kravskjemaet skriver foran fristkravet, med varselet etter § 33.4. */

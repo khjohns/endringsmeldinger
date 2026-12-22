@@ -39,6 +39,7 @@
     medHenvisningen,
     panelpunktene,
     punktoverskriftene,
+    utenNavn,
     utenNumrene,
     type Begrunnelsespunkt,
     type BegrunnelseISkjemaet,
@@ -93,6 +94,7 @@
     tittel = SVARTITTEL[spor],
     forbeholdene,
     egnePunkter = false,
+    skjemanavn = false,
     forbeholdFoldet = false,
     onforholdet,
   }: {
@@ -137,8 +139,8 @@
         feil: (id: string) => string | null,
         begrunnelse: Snippet<[string]>,
         overskrift: (punkt: string) => string | undefined,
-        /** Overskriften i brevet, med nummeret, som gir brevets rekkefølge. */
-        brevetsOverskrift: (punkt: string) => string | undefined,
+        /** Plassen punktet har i brevet, eller `null` når brevet ikke har det eller ikke kan lages. */
+        plassIBrevet: (punkt: string) => number | null,
       ]
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
@@ -171,6 +173,11 @@
      * svar med samme punkt (#2451).
      */
     egnePunkter?: boolean;
+    /**
+     * Punktene har skjemaets navn, og brevet gir bare rekkefølgen: overskriften i en blankett
+     * gjelder hele delen (BL-17).
+     */
+    skjemanavn?: boolean;
     /** Et tomt forbehold er lagt sammen, som i kravskjemaene (#3142). */
     forbeholdFoldet?: boolean;
     /** Åpner forholdet fra informasjonsflaten uten å forkaste utkastet (U-9 i BF-08). */
@@ -229,22 +236,36 @@
       ? kjernesak.brev(medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt))))
       : null
   );
-  const overskrifteneIBrevet = $derived(
-    punktoverskriftene((harTekst(medForbehold) ? medForbehold : brevMedTekst)?.avsnitt)
-  );
-  const overskriftene = $derived(utenNumrene(overskrifteneIBrevet));
+  const overskriftene = $derived.by(() => {
+    const iBrevet = punktoverskriftene(
+      (harTekst(medForbehold) ? medForbehold : brevMedTekst)?.avsnitt
+    );
+    return skjemanavn ? utenNavn(iBrevet) : utenNumrene(iBrevet);
+  });
   const overskrift = (punkt: string) => overskriftene.get(punkt);
-  const brevetsOverskrift = (punkt: string) => overskrifteneIBrevet.get(punkt);
+  const plassene = $derived(new Map([...overskriftene.keys()].map((punkt, i) => [punkt, i])));
+  const plassIBrevet = (punkt: string) => plassene.get(punkt) ?? null;
   // Uten egen tekst kan brevet likevel ha punktet, med forbeholdet om forholdet (GR-U34).
   const forbeholdUtenTekst = $derived(
-    overskriftene.get(FORBEHOLDET) ? SKJEMA.staarIBrevet : SKJEMA.ikkeSkrevet
+    overskriftene.has(FORBEHOLDET) ? SKJEMA.staarIBrevet : SKJEMA.ikkeSkrevet
   );
+  const tidligereForhold = $derived(skjemapunkter.find((p) => p.punkt === FORHOLDET));
   const feltpunktene = $derived(
     panelpunktene(
       lagtTil || stopp !== null
         ? skjemapunkter
         : [
             ...skjemapunkter,
+            // Forbeholdet om ubesvart forhold står i delen «Forholdet» i blanketten (GR-U34, GR-U45).
+            ...(skjemanavn && !tidligereForhold && overskriftene.has(FORHOLDET)
+              ? [
+                  {
+                    punkt: FORHOLDET,
+                    navn: SKJEMA.forholdspunktet,
+                    linjer: [{ tekst: SKJEMA.staarIBrevet, lag: null }],
+                  },
+                ]
+              : []),
             {
               punkt: FORBEHOLDET,
               navn: SKJEMA.forbehold,
@@ -259,7 +280,6 @@
       egnePunkter ? new Map() : overskriftene
     )
   );
-  const tidligereForhold = $derived(skjemapunkter.find((p) => p.punkt === FORHOLDET));
   // Panelet er det samme som i kravskjemaene (#2709). Et punkt lenker til avsnittet i skjemaet.
   const forholdetId = `${uid}-punkt-forholdet`;
   const forbeholdetId = `${uid}-punkt-forbeholdet`;
@@ -502,7 +522,7 @@
         {onforholdet}
       />
     {/if}
-    {@render spoersmaal(feil, begrunnelse, overskrift, brevetsOverskrift)}
+    {@render spoersmaal(feil, begrunnelse, overskrift, plassIBrevet)}
 
     {#if kommandoLagtTil}
       <Lagttilmerknader

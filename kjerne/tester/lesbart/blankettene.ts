@@ -8,6 +8,64 @@ import type { Lesbar } from './klasse.ts';
 const BLANKETTEN = ['format/blanketten.ts'];
 
 export const BLANKETTENE: Lesbar[] = [
+  // Fristen i blankettform (#3163).
+  ['frosset/blankettdeler.ts:Blankettdel', 'brevtekst', 'ubetinget', ['frosset/blankett.ts']],
+  ['Saken', 'relasjon', 'rettetDato', ['frosset/brevdeler.ts']],
+  ['Saken.rettetDato', 'relasjon', '* dato', ['frosset/brevdeler.ts']],
+  [
+    'frosset/brevdeler.ts:varseletFoer',
+    'brevtekst',
+    'iOmtalen rettet vedlagt',
+    ['frosset/brevdeler.ts'],
+  ],
+  ['ForhaandsvistBrev', 'kommando', 'inndeling', ['kommandoer/skriving.ts']],
+  ['Kilde', 'relasjon', 'dokument element', ['kommandoer/skriving.ts']],
+  ['OmtaltFrist', 'brevtekst', 'medNummer navn', ['spor/frist/ordlyd.ts']],
+  ['Blankettbygger', 'brevtekst', 'erstatter hvis', ['spor/frist/tekst.ts']],
+  [
+    'FRISTEN_I_BLANKETTEN',
+    'brevtekst',
+    'aarsakssammenheng avslaarKravet bareVarselet dageneForSent dageneITide erstattetFrist foresporsel foresporselen forutsetninger godkjent godkjentForlengelse grunnlaget grunnlagetMangler grunnlagetManglerEtter hvis hvisDageneITide hvisITillegg ikkeSvar kolonnene kravetErTapt kravetOmDager krever kreverFoelgende kreverSomSvar maatteForstaa maatteForstaaINoten medBegrensningen medHindring oevrigeISammendraget oevrigeITilleggISammendraget omSvaret omVarselet overskrift subsidiaert svarPaaForesporselen svaret svaretPaaForesporselen trukketFrist utenHindring varsel varselet varseletISammendraget varseletRettet varsler varslet vilkaar',
+    ['spor/frist/tekst.ts'],
+  ],
+  [
+    'FRISTEN_I_BLANKETTEN.forutsetninger',
+    'brevtekst',
+    '33.4 33.6.2 hindring spesifisering',
+    ['spor/frist/tekst.ts'],
+  ],
+  ['FRISTEN_I_BLANKETTEN.kolonnene', 'brevtekst', 'frist krevd', ['spor/frist/tekst.ts']],
+  ['Fristsvar', 'brevtekst', 'godkjent id krevd maatteForstaa navn', ['spor/frist/tekst.ts']],
+  ['Saken.rettetDato', 'relasjon', 'dato dokument', ['spor/frist/tekst.ts']],
+  ['TidligereFrist', 'brevtekst', 'frist krav', ['spor/frist/tekst.ts']],
+  [
+    'Vilkaarsdel',
+    'brevtekst',
+    'innsigelse ledetekst overskrift tekst tillegg ubetinget',
+    ['spor/frist/tekst.ts'],
+  ],
+  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet varseletFoer', ['spor/frist/tekst.ts']],
+  [
+    'frosset/brevdeler.ts:varseletFoer',
+    'brevtekst',
+    'iOmtalen rettet vedlagt',
+    ['spor/frist/tekst.ts'],
+  ],
+  ['frosset/ordlyd.ts', 'brevtekst', 'dager stor', ['spor/frist/tekst.ts']],
+  ['spor/frist/ordlyd.ts', 'brevtekst', 'FRISTEN_I_BLANKETTEN', ['spor/frist/tekst.ts']],
+  [
+    'spor/frist/ordlyd.ts:?',
+    'brevtekst',
+    'ber fristOgFoelge utenGrunnlag',
+    ['spor/frist/tekst.ts'],
+  ],
+  [
+    'spor/frist/tekst.ts:fristendringene',
+    'brevtekst',
+    'erstattet trukket',
+    ['spor/frist/tekst.ts'],
+  ],
+  ['spor/frist/tekst.ts:fristeneISammendraget', 'brevtekst', 'dager navn', ['spor/frist/tekst.ts']],
   // Leserekkefølgen og det leseren prøver i den frosne oppbygningen (MM-U2, MM-U57).
   [
     'Avsnitt',

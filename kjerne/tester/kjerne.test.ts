@@ -1685,9 +1685,7 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     const foerste = radMed(rader, k, 'K-f1').data.brevnummer;
     if (foerste === radMed(rader, k, 'K-f2').data.brevnummer)
       throw new Error('Forutsetning: kravversjonene står i hvert sitt brev');
-    expect(avsnitt.laast).toContain(
-      `punkt\u00a033.4 i brev K201-KOE-017-${String(foerste).padStart(2, '0')} av`
-    );
+    expect(avsnitt.laast).toContain(`at varselet i brev ${foerste} av`);
   });
 
   it('kontrollsak: med registrert varsel gjelder den varselet', async () => {

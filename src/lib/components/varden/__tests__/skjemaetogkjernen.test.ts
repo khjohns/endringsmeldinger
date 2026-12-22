@@ -118,7 +118,7 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
     return laast(s.journal.at(-1)!)[1]!;
   }
   const innsigelsenI = (dato: string) =>
-    `1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i byggherrens brev av ${dato}.`;
+    `2 Varsel om fristforlengelse\n\nDette er byggherrens nye svar. Byggherrens forrige svar står i byggherrens brev av ${dato}.\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent, jf. innsigelsen i byggherrens brev av ${dato}. Byggherren mener derfor at kravet om fristforlengelse er tapt.`;
 
   it('#2763 1: skjemaet, kjernen og brevet leser innsigelsen fra S2, som ble sendt først (3.10), ikke fra S1 (4.10)', () => {
     const { s, varsel, s2 } = medToSvar('2026-10-03');

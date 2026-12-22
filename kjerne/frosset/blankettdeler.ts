@@ -82,6 +82,8 @@ export interface Blankettdel extends Delnavn {
   ruter: Blankettrute[];
   /** Avsnittet er en innsigelse mot hele kravet: det som må være riktig for delene etter den. */
   innsigelse?: Forutsetning;
+  /** Ingen innsigelse rammer standpunktet, så delen står ikke under noen forutsetning (LV-U107). */
+  ubetinget?: true;
   /**
    * Raden for delen i sammendraget (BL-11), i første del av hvert krav og svar. `blankett.ts` avgjør
    * om brevet har sammendraget. `svar` står i byggherrens svar.

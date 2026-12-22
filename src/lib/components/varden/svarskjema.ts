@@ -158,9 +158,12 @@ export const punktoverskriftene = (avsnitt: readonly Avsnitt[] = []) => {
   avsnitt.forEach((a, i) => {
     if (!a.punkt || punktene.get(a.punkt)) return;
     const neste = avsnitt[i + 1];
-    const felles =
-      a.oppbygning?.art === 'blankett' && neste && !neste.overskrift && neste.punkt !== a.punkt;
+    const blankett = a.oppbygning?.art === 'blankett';
+    const felles = blankett && neste && !neste.overskrift && neste.punkt !== a.punkt;
     punktene.set(a.punkt, (!felles && a.overskrift) || undefined);
+    // Fristene og kravpostene i en tabell er egne punkter i skjemaet.
+    for (const { punkt } of blankett ? punkteneMedBegrunnelse([a]) : [])
+      if (!punktene.has(punkt)) punktene.set(punkt, undefined);
   });
   return punktene;
 };
@@ -173,6 +176,12 @@ export const utenNumrene = (
   overskrifter: ReadonlyMap<string, string | undefined>
 ): Map<string, string | undefined> =>
   new Map([...overskrifter].map(([punkt, o]) => [punkt, o && utenNummeret(o)]));
+
+/** Punktene i brevet i rekkefølge, uten brevets navn på dem. */
+export const utenNavn = (
+  overskrifter: ReadonlyMap<string, string | undefined>
+): Map<string, string | undefined> =>
+  new Map([...overskrifter.keys()].map((punkt) => [punkt, undefined]));
 
 /**
  * Punktene i panelet i brevets rekkefølge. Et punkt med overskrift i brevet har brevets navn,

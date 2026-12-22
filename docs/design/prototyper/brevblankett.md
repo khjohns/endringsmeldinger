@@ -118,7 +118,7 @@ Eksempel 12 viser uttrykkelig opprettholdelse. Den siste formuleringen illustrer
   Samme presens brukes i det subsidiære svaret på P3 i eksempel 3 og P2 i eksempel 5.
 - I eksempel 2 og 4 gjelder svaret bare dersom forholdet gir grunnlag for kravet.
   I eksempel 4 skilles det tidligere varselet etter punkt 33.4 fra kravet om antall dager
-  etter punkt 33.6.1.
+  etter punkt 33.6.1. Kravet har fristens navn og dagene, uten datoen (KA-U77).
 - I eksempel 3 og 5 bestrider byggherren å ha risikoen for forholdet. I eksempel 5
   nevner tittelen begge kravene som besvares. Ett vilkår er nok i sammendraget
   og tallradene her, «hvis byggherren har risikoen».
@@ -131,7 +131,8 @@ Eksempel 12 viser uttrykkelig opprettholdelse. Den siste formuleringen illustrer
   på den erstattede versjonen. Et mellomliggende innlegg endrer ingen av dem.
 - I eksempel 10 står begge varsler sammen med hvert sitt krav. Sammendraget i
   totalentreprenørens brev har ingen kolonne for byggherrens svar.
-- I eksempel 11 er risikoen bestridt i brev 2. Varselet i brev 3 og kravet i brev 4
+- I eksempel 11 er risikoen bestridt i brev 2. Svaret gjentar det med brevet det sto i, uten
+  en ny begrunnelse for forholdet (LV-U41, #2145). Varselet i brev 3 og kravet i brev 4
   besvares nå. Ved avslag på forholdet eller tap etter punkt 33.4 er det ingen godkjente dager
   å vise. Hvis begge innsigelsene faller bort, begrenser punkt 33.6.1 svaret til
   3 og 0 dager. Faller også den innsigelsen bort, godkjenner byggherren 6 dager

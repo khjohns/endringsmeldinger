@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { readFileSync } from 'node:fs';
+import { partensTekster } from '#kjerne/format/blanketten.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { START } from '#kjerne/tester/brukerforloep.ts';
 import {
@@ -216,7 +217,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt).toHaveLength(1);
     // Brevet har fortsatt numrene, med varselet først.
     expect(sendt[0]!.avsnitt.flatMap((a) => (a.overskrift ? [a.overskrift] : []))).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^\d+\.\s+Fristforlengelse$/u)])
+      expect.arrayContaining([expect.stringMatching(/^\d+\s+Fristforlengelse$/u)])
     );
     expect(sendt[0]!.kommando).toMatchObject({
       type: 'krav',
@@ -1005,11 +1006,11 @@ describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny ve
     await seBrevet();
     expect(sendt[0]!.kommando.forbehold).toBe(STANDPUNKTET);
     expect(sendt[0]!.kommando).not.toHaveProperty('utdypninger');
-    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({
-      punkt: 'forbehold',
-      utdypning: STANDPUNKTET,
-    });
-    expect(sendt[0]!.avsnitt[0]).not.toHaveProperty('utdypning');
+    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({ punkt: 'forbehold' });
+    expect(partensTekster(sendt[0]!.avsnitt.at(-1)!)).toEqual([
+      { noekkel: 'forbehold', tekst: STANDPUNKTET },
+    ]);
+    expect(partensTekster(sendt[0]!.avsnitt[0]!)).toEqual([]);
   });
 
   it('brevkontrollen sier fra når en frist i den nye versjonen har dagene byggherren godkjente, ellers ikke (KA-U90, U-20 i BF-14)', async () => {
@@ -1051,10 +1052,13 @@ describe('forbeholdet sist i fristkravet, med standpunktet til svaret i en ny ve
     await skriv(screen.getByRole('textbox', { name: /Begrunnelse/ }), 'Pelingen tar lenger.');
     await skriv(feltet, 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.');
     await seBrevet();
-    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({
-      punkt: 'forbehold',
-      utdypning: 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.',
-    });
+    expect(sendt[0]!.avsnitt.at(-1)).toMatchObject({ punkt: 'forbehold' });
+    expect(partensTekster(sendt[0]!.avsnitt.at(-1)!)).toEqual([
+      {
+        noekkel: 'forbehold',
+        tekst: 'Kravet forutsetter at pelearbeidet kan gjøres på dagtid.',
+      },
+    ]);
   });
 
   it('bare varselet har ikke forbeholdet (kontrollsak)', async () => {
