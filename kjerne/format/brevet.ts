@@ -129,10 +129,11 @@ export const harUtsagnstittel = (art: string): art is (typeof UTSAGN_MED_TITTEL)
 export const erInnlegg = (d: Pick<Dokument, 'utsagn'>): boolean =>
   d.utsagn.some((x) => x.art === 'innlegg');
 
-/** LV-U25, MM-U2: tittelopplysningene må svare til innholdet i brevet. */
+/** LV-U25, MM-U2: tittelopplysningene må svare til innholdet i brevet. Et varsel har tittel i en blankett. */
 export function avvikITittelen(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
-  opplysninger: Tittelopplysninger
+  opplysninger: Tittelopplysninger,
+  iBlankettform: boolean
 ): string | null {
   if (
     !d.krav.length &&
@@ -140,6 +141,7 @@ export function avvikITittelen(
     !d.utsagn.some(
       (x) =>
         harUtsagnstittel(x.art) ||
+        (x.art === 'varsel' && iBlankettform) ||
         x.art === 'korrigering' ||
         x.art === 'retting' ||
         x.art === 'innlegg' ||

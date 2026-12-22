@@ -331,8 +331,11 @@ export const TITLENES_ORDLYD = {
   /** Svaret på påberopelsen i tittelen i tråden når brevet svarer på flere krav. */
   paaberopelsen: 'påberopelsen',
   svarene: (gjelder: string[]) => gjelder.join(' og '),
+  /** Kravene i tittelen på en blankett, med «krav om» én gang. */
+  kravene: (gjelder: string[]) => `krav om ${liste(gjelder)}`,
   /** Tittelen i tråden på et brev uten tittel, som bare har varsler. */
   utenTittel: 'Brev',
+  /** Det varslene og kravene i sporet gjelder. */
   VARSLET_I_SPORET: {
     forhold: 'forholdet',
     vederlag: 'vederlagsjustering',
@@ -734,6 +737,31 @@ export const kravenesOmtale = (om: readonly string[]) =>
  * med henvisningen som `L`. Ordlyden er prototypens (`docs/design/prototyper/brevblankett.html`).
  */
 export const BLANKETTENS_ORDLYD = {
+  /** Hodet, underskriften, vedleggene, kopien og bunnteksten (BL-14–BL-16). */
+  hode: {
+    eksMva: 'Beløp eks. mva.',
+    sak: 'Sak',
+    brev: 'Brev',
+    dato: 'Dato',
+    fra: 'Fra',
+    til: 'Til',
+    svarerPaa: 'Svarer på',
+    gjelder: 'Gjelder',
+    vedlegg: 'Vedlegg',
+    kopi: 'Kopi',
+    kontrakten: (deler: string[]) => deler.join(' · '),
+    parten: (organisasjon: string, part: Part) => `${organisasjon} (${PARTEN[part]})`,
+    ved: (navn: string) => `v/ ${navn}`,
+    underskriftFor: (avsender: string) => `For ${avsender}`,
+    arkivsak: (saksnummer: string) => `Arkivsak ${saksnummer}`,
+    avsenderlinje: (avsender: string, adresse: string[]) =>
+      [avsender, ...(adresse.length ? [adresse.join(', ')] : [])].join(' · '),
+    vedlegget: (nummer: number, filnavn: string) => `${nummer} ${filnavn}`,
+    paaberopelse: 'påberopelse',
+    byggherrensSvar: (gjelder: string) => `byggherrens svar på ${gjelder}`,
+    merketBrev: (merking: string, dato: string) => `${merking} av ${dato}`,
+    i: ' i ',
+  },
   /** BL-20: kortformen når brevnummeret er entydig i saken. */
   brevet: (nummer: number, dato: string) => `brev ${nummer} av ${dato}`,
   del: 'del',

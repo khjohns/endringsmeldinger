@@ -323,3 +323,40 @@ export function avvikIKildene(
   }
   return null;
 }
+
+/** Om brevet er i blankettform, som bare gjelder når hvert avsnitt er det (#3160). */
+export const erBlankett = (brevtekst: readonly Avsnitt[]): boolean =>
+  brevtekst.length > 0 && brevtekst.every(iBlankettform);
+
+/** Om en blankett har et beløp i rutene. */
+export const harBeloep = (brevtekst: readonly Avsnitt[]): boolean =>
+  brevtekst
+    .filter(iBlankettform)
+    .some((a) => a.oppbygning.ruter.flatMap(leddene).some((l) => l.art === 'beloep'));
+
+/** En del av en blankett slik den vises: overskriften og alle rutene under den. */
+export interface VistDel {
+  overskrift?: string;
+  blankett: Blankett;
+}
+
+/**
+ * Delene i en blankett. Et avsnitt uten overskrift fortsetter delen foran, så rutene i dem står i
+ * samme ramme (#3205).
+ */
+export function visteDeler(
+  brevtekst: readonly Pick<Avsnitt, 'overskrift' | 'oppbygning'>[]
+): VistDel[] {
+  const deler: VistDel[] = [];
+  for (const { overskrift, oppbygning } of brevtekst) {
+    if (oppbygning?.art !== 'blankett') continue;
+    const forrige = deler.at(-1);
+    if (overskrift === undefined && forrige)
+      forrige.blankett = {
+        ...forrige.blankett,
+        ruter: [...forrige.blankett.ruter, ...oppbygning.ruter],
+      };
+    else deler.push({ ...(overskrift === undefined ? {} : { overskrift }), blankett: oppbygning });
+  }
+  return deler;
+}

@@ -32,6 +32,7 @@ import { KJERNE } from '../versjon.ts';
 import { utenAvsnitt } from './formatprove.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
+  INNLEGGET,
   BEGRUNNELSE,
   BESKRIVELSE,
   type Data,
@@ -62,6 +63,7 @@ import {
   tilbud,
   utenFelt,
   varseletGitt,
+  TREKKET,
 } from './brevsak.ts';
 
 describe('de faste tekstene står ordrett (KA-U22, KA-U25, LV-U4 punkt 13)', () => {
@@ -288,8 +290,10 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         '2 Varsel om fristforlengelse\n\nTotalentreprenøren opplyser at krav om fristforlengelse ble varslet i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Brevet er vedlagt.',
       ],
       [s.krav('frist'), 'frister', fristforlengelse(3)],
-      [f.event_id, undefined, `Brevet har vedlegg: «${VARSELBREVET}.pdf».`],
     ]);
+    expect(f.data.blankettramme).toMatchObject({
+      vedlegg: { etikett: 'Vedlegg', verdier: [`1 ${VARSELBREVET}.pdf`] },
+    });
     expect(tekst(f).flatMap(partensTekster)).toEqual([
       { noekkel: 'begrunnelse', tekst: FRISTKRAV.utdypning },
     ]);
@@ -688,8 +692,12 @@ describe('den låste delen og utdypningen hver for seg (B-13 om begrunnelsesteks
 });
 
 describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () => {
-  const oppsett = (kontraktsforkortelse: string | null = 'K201') => {
+  const oppsett = (
+    kontraktsforkortelse: string | null = 'K201',
+    kommandoen: Data = PAABEROPELSE
+  ) => {
     const s = sak();
+    if (kommandoen !== PAABEROPELSE) s.send('TE', PAABEROPELSE);
     const kontekst = {
       sakId: SAK,
       aktoerId: 'te',
@@ -701,11 +709,11 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
       tidspunkt: () => new Date('2026-10-02T10:00:00Z'),
       nyId: randomUUID,
     };
-    const vist = forhaandsvis(PAABEROPELSE, kontekst, s.journal, KJERNE);
-    if (!vist.godtatt) expect.fail('Forutsetning: påberopelsen kan forhåndsvises');
+    const vist = forhaandsvis(kommandoen, kontekst, s.journal, KJERNE);
+    if (!vist.godtatt) expect.fail('Forutsetning: brevet kan forhåndsvises');
     const brev = forhaandsvistBrev(vist.hendelser[0]);
-    if (!brev) expect.fail('Forutsetning: påberopelsen har brevtekst');
-    const kommando = { ...PAABEROPELSE, ...brev };
+    if (!brev) expect.fail('Forutsetning: brevet har brevtekst');
+    const kommando = { ...kommandoen, ...brev };
     const send = (k: Data = kommando, sending = kontekst) =>
       vurder(k, sending, s.journal, KJERNE, new Map());
     return { brev, kommando, kontekst, send };
@@ -772,7 +780,7 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
     ],
     ['et brev uten ledetekstene', (k) => utenFelt(k, 'ledetekster'), 'Ledetekstene'],
   ])('avviser avvik i %s med ANNEN_BREVTEKST (LV-U100)', (_del, endre, melding) => {
-    const { kommando, send } = oppsett();
+    const { kommando, send } = oppsett('K201', TREKKET);
     expect(kommando.rammetekst).toBeDefined();
     expect(send(endre(kommando))).toMatchObject({
       godtatt: false,
@@ -782,7 +790,7 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
   });
 
   it('godtar en annen dato i ordene rundt brevteksten, siden datoen settes når brevet sendes (LV-U100)', () => {
-    const { kommando, send } = oppsett();
+    const { kommando, send } = oppsett('K201', TREKKET);
     const rammetekst = {
       ...kommando.rammetekst!,
       dato: { etikett: 'Dato:', verdier: ['1. oktober 2026'] },
@@ -806,7 +814,7 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
   });
 
   it('avviser sendingen når kontraktsforkortelsen er endret etter forhåndsvisningen', () => {
-    const { kommando, kontekst, send } = oppsett();
+    const { kommando, kontekst, send } = oppsett('K201', TREKKET);
     const endret = { ...kontekst, kontraktsforkortelse: 'K305' };
     const utfall = send(kommando, endret);
     expect(utfall).toMatchObject({
@@ -815,15 +823,15 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
       avvisning: { melding: expect.stringContaining('merkingen') },
     });
     // LV-U100: Vår ref. står også i ordene rundt brevteksten.
-    expect(send({ ...kommando, merking: 'K305-KOE-017-01' }, endret)).toMatchObject({
+    expect(send({ ...kommando, merking: 'K305-KOE-017-02' }, endret)).toMatchObject({
       godtatt: false,
       avvisning: { regel: 'ANNEN_BREVTEKST', melding: expect.stringContaining('Vår ref.') },
     });
     const rammetekst = {
       ...kommando.rammetekst!,
-      vaar: { etikett: 'Vår ref.:', verdier: ['K305-KOE-017-01'] },
+      vaar: { etikett: 'Vår ref.:', verdier: ['K305-KOE-017-02'] },
     };
-    expect(send({ ...kommando, merking: 'K305-KOE-017-01', rammetekst }, endret).godtatt).toBe(
+    expect(send({ ...kommando, merking: 'K305-KOE-017-02', rammetekst }, endret).godtatt).toBe(
       true
     );
   });
@@ -921,12 +929,33 @@ describe('vedleggene står i teksten (A4)', () => {
     paaberopelse: null,
   };
 
-  it('et brev med vedlegg får et avsnitt som lister filnavnene og gjelder dokumentet (arbeidsvalg 10 i #790)', () => {
-    const t = lagBrevtekst(dokument(['tegning-12.pdf', 'referat-4.pdf']), [], saken, KJERNE.regler);
+  const innlegg = (filnavn: string[]) => ({
+    ...dokument(filnavn),
+    utsagn: [{ id: 'u', art: 'innlegg' as const, gjelder: paaberopelsen }],
+  });
+
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const tidligere = lesJournal(s.journal, KJERNE.leserformat);
+  const paaberopelsen = s.journal.at(-1)!.event_id;
+
+  it('et ordinært brev med vedlegg får et avsnitt som lister filnavnene og gjelder dokumentet (arbeidsvalg 10 i #790)', () => {
+    const t = lagBrevtekst(
+      innlegg(['tegning-12.pdf', 'referat-4.pdf']),
+      tidligere,
+      saken,
+      KJERNE.regler,
+      new Map([['u', { utdypning: 'Vi møtes tirsdag.' }]])
+    );
     expect(t.at(-1)).toEqual({
       gjelder: 'brevet',
       laast: 'Brevet har vedlegg: «tegning-12.pdf» og «referat-4.pdf».',
     });
+  });
+
+  it('en blankett har vedleggene etter underskriften, ikke i et avsnitt (BL-16)', () => {
+    const t = lagBrevtekst(dokument(['tegning-12.pdf']), [], saken, KJERNE.regler);
+    expect(t.map((a) => a.gjelder)).toEqual(['u']);
   });
 
   it('kontrollsak: et brev uten vedlegg har ikke avsnittet', () => {
@@ -960,25 +989,24 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
   });
 
   it('et avsnitt for dokumentet uten vedlegg gjør raden ikke forstått (A4)', () => {
-    expect(
-      medTekst((d, r) =>
-        (d.brevtekst as Avsnitt[]).push({
-          gjelder: r.event_id,
-          laast: 'Brevet har vedlegg: «tegning.pdf».',
-        })
-      ).art
-    ).toBe('ukjent');
-    // Kontrollsak: med vedlegg kan et avsnitt gjelde dokumentet.
-    const h = medTekst((d, r) => {
-      d.dokumentasjon = [
-        { vedlegg_id: randomUUID(), filnavn: 'tegning.pdf', innhold_sha256: '0'.repeat(64) },
-      ];
-      (d.brevtekst as Avsnitt[]).push({
-        gjelder: r.event_id,
+    const s = sakMedKrav();
+    const innlegget = s.send('TE', { ...INNLEGGET, gjelder: s.journal[1]!.event_id });
+    const medAvsnittet = (dokumentasjon?: Data[]) => {
+      const rad = structuredClone(innlegget);
+      if (dokumentasjon) rad.data.dokumentasjon = dokumentasjon;
+      (rad.data.brevtekst as Avsnitt[]).push({
+        gjelder: rad.event_id,
         laast: 'Brevet har vedlegg: «tegning.pdf».',
       });
-    });
-    expect(h.art).toBe('dokument');
+      return lest([...s.journal.slice(0, -1), rad]).art;
+    };
+    expect(medAvsnittet()).toBe('ukjent');
+    // Kontrollsak: med vedlegg kan et avsnitt gjelde dokumentet.
+    expect(
+      medAvsnittet([
+        { vedlegg_id: randomUUID(), filnavn: 'tegning.pdf', innhold_sha256: '0'.repeat(64) },
+      ])
+    ).toBe('dokument');
   });
 
   it('to avsnitt for samme element gjør raden ikke forstått', () => {
@@ -1001,7 +1029,7 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
         delete d.merking;
         delete d.brevnummer;
         delete d.brevhode;
-        delete d.rammetekst;
+        delete d.blankettramme;
         delete d.brevtittel;
         delete d.tittelopplysninger;
         delete d.traadtittel;
@@ -1156,30 +1184,12 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
     melding: 'Sakstittelen har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.',
   };
 
-  it('en sakstittel med et slikt tegn fra før stopper brevet i den låste teksten, og meldingen nevner sakstittelen', () => {
-    const s = sak('Fundament 😀');
-    s.send('TE', PAABEROPELSE);
-    const trekk = { type: 'trekk', spor: 'forhold' };
-    expect(s.vis('TE', trekk)).toBeNull();
-    expect(s.avvisning('TE', trekk)).toEqual(iSakstittelen);
-  });
-
-  it('ved sending nevner meldingen sakstittelen, ikke den låste teksten klienten sendte med (#1138)', () => {
-    const s = sak('Fundament 😀');
-    s.send('TE', PAABEROPELSE);
-    const vist = ['Totalentreprenøren trekker påberopelsen i sak KOE-17 («Fundament 😀»).'];
-    expect(s.avvisning('TE', { type: 'trekk', spor: 'forhold', brevtekst: vist })).toEqual(
-      iSakstittelen
-    );
-  });
-
-  it('en sakstittel med et slikt tegn stopper ikke et brev der sakstittelen ikke står i teksten (#801, #1138)', () => {
-    const s = sak('Fundament 😀');
-    const krav = randomUUID();
+  const medRegistrertPaaberopelse = (tittel: string) => {
+    const s = sak(tittel);
     s.rad('TE', {
       krav: [
         {
-          id: krav,
+          id: randomUUID(),
           spor: 'forhold',
           hovedkategori: 'endring',
           underkategori: 'irregulaer_endring',
@@ -1188,12 +1198,36 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
       opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
       ...SOM_BREV,
     });
-    const aksept = {
-      type: 'brev',
-      svar: [svar('forhold', krav, { resultat: 'godkjent', grunnlag_varslet_i_tide: true })],
-    };
-    expect(s.avvisning('BH', aksept)).toBeNull();
-    expect(s.vis('BH', aksept)?.join(' '), 'forutsetning').not.toContain('Fundament');
+    return s;
+  };
+
+  it('en sakstittel med et slikt tegn fra før stopper brevet i den låste teksten, og meldingen nevner sakstittelen', () => {
+    const s = medRegistrertPaaberopelse('Fundament 😀');
+    const trekk = { type: 'trekk', spor: 'forhold' };
+    expect(s.vis('TE', trekk)).toBeNull();
+    expect(s.avvisning('TE', trekk)).toEqual(iSakstittelen);
+  });
+
+  it('en sakstittel med et slikt tegn stopper også en blankett, som har den i hodet (BL-14)', () => {
+    expect(sak('Fundament 😀').avvisning('TE', PAABEROPELSE)).toEqual(iSakstittelen);
+    expect(sak('Fundament').avvist('TE', PAABEROPELSE), 'kontrollsak').toBeNull();
+  });
+
+  it('ved sending nevner meldingen sakstittelen, ikke den låste teksten klienten sendte med (#1138)', () => {
+    const s = medRegistrertPaaberopelse('Fundament 😀');
+    const vist = ['Totalentreprenøren trekker påberopelsen i sak KOE-17 («Fundament 😀»).'];
+    expect(s.avvisning('TE', { type: 'trekk', spor: 'forhold', brevtekst: vist })).toEqual(
+      iSakstittelen
+    );
+  });
+
+  it('en sakstittel med et slikt tegn stopper ikke et brev der sakstittelen ikke står (#801, #1138)', () => {
+    const s = medRegistrertPaaberopelse('Fundament 😀');
+    const innlegg = { ...INNLEGGET, gjelder: s.journal.at(-1)!.event_id };
+    expect(s.avvisning('TE', innlegg)).toBeNull();
+    expect(JSON.stringify(s.visRad('TE', innlegg)?.data), 'forutsetning').not.toContain(
+      'Fundament'
+    );
   });
 
   it('et filnavn med et slikt tegn fra før stopper brevet, og meldingen nevner vedlegget (#1138)', () => {
@@ -1283,10 +1317,10 @@ describe('brevtittelen fryses med brevet (MM-U3, MM-U50, svaret 03.11 i #1488)',
         svar('forhold', s.krav('forhold'), { resultat: 'godkjent', grunnlag_varslet_i_tide: true }),
       ],
     });
-    expect(svaret.data.brevtittel).toBe('Svar på forholdet i sak KOE-17');
+    expect(svaret.data.brevtittel).toBe('Svar på påberopelse av irregulær endring i sak KOE-17');
     const lest = lesJournal(s.journal, KJERNE.leserformat).at(-1)!;
     expect(lest.art === 'dokument' && lest.dokument.brevtittel).toBe(
-      'Svar på forholdet i sak KOE-17'
+      'Svar på påberopelse av irregulær endring i sak KOE-17'
     );
   });
 
@@ -1301,7 +1335,7 @@ describe('brevtittelen fryses med brevet (MM-U3, MM-U50, svaret 03.11 i #1488)',
         svar('forhold', s.krav('forhold'), { resultat: 'godkjent', grunnlag_varslet_i_tide: true }),
       ],
     });
-    expect(svaret.data.brevtittel).toBe('Svar på forholdet i sak KOE-5');
+    expect(svaret.data.brevtittel).toBe('Svar på påberopelse av irregulær endring i sak KOE-5');
     expect(lesJournal(s.journal, KJERNE.leserformat).map((h) => h.art)).not.toContain('ukjent');
   });
 

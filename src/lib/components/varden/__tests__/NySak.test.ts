@@ -25,6 +25,7 @@ import { brevfeltene, harTekst, kravMotNySak, type Saksmerking } from '#lib/kjer
 import { ApiError } from '#lib/api/client.ts';
 import { nySakKropp } from '#lib/api/kjerne.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
+import { hodefeltet } from './hodefeltet.ts';
 import { brevtittel, NYSAK, SENDEFEIL } from '#lib/components/varden/tekster/index.ts';
 import { STOERSTE_VEDLEGG } from '#lib/components/varden/vedlegg.ts';
 
@@ -423,7 +424,12 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await seBrevet();
     const panel = await screen.findByRole('region', { name: 'Sending' });
     expect(within(panel).getByText('Kontroller og send')).toHaveAttribute('aria-current', 'step');
-    expect(screen.getByText('Påberopelse av irregulær endring i sak KOE-17')).toBeTruthy();
+    expect(
+      screen.getByRole('heading', {
+        level: 2,
+        name: 'Påberopelse av irregulær endring i sak KOE-17',
+      })
+    ).toBeTruthy();
     // Beskrivelsen står i avsnittene kjernen lager, slik brevet sendes (LV-U2, #1856).
     expect(
       within(screen.getByRole('article', { name: /Påberopelse av irregulær endring/ })).getByText(
@@ -436,13 +442,14 @@ describe('skjemaet for ny sak (BF-05)', () => {
     );
   });
 
-  it('LV-U44: brevkontrollen viser Vår ref. med brev 1, merkingen kjernen fryser for påberopelsen, ikke versjonen, og Deres ref. uten verdi (LV-U91, U-3 i BF-07)', async () => {
+  it('LV-U44: brevkontrollen viser merkingen kjernen fryser for påberopelsen, med brev 1 og ikke versjonen, og sakstittelen, og brevet svarer ikke på noe (BL-14)', async () => {
     aapne();
     await fyllIrregulaerEndring();
     await seBrevet();
     await screen.findByRole('region', { name: 'Sending' });
-    expect(screen.getByTestId('vaar-ref').textContent).toBe('K201-KOE-017-01');
-    expect(screen.getByTestId('deres-ref').textContent!.trim()).toBe('');
+    expect(hodefeltet('Brev')).toBe('K201-KOE-017-01');
+    expect(hodefeltet('Sak')).toBe('KOE-17 Teglforblending på fasaden');
+    expect(screen.queryByText('Svarer på', { selector: 'dt' })).toBeNull();
   });
 
   it('F-4: feilen for endringsordren forsvinner når feltet fylles ut', async () => {
@@ -502,7 +509,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     );
     expect(sendt.paaberopelse.dokumentasjon).toEqual(ider);
     // Brevet kjernen lager, oppgir vedleggene (LV-U14).
-    expect(sendt.brev.brevtekst.join('\n')).toContain('tegning.pdf');
+    expect(sendt.brev.blankettramme?.vedlegg?.verdier).toEqual(['1 tegning.pdf', '2 referat.pdf']);
     // #3164: serveren får også inndelingen avsenderen kontrollerte, ett ledd per avsnitt.
     expect(sendt.brev.inndeling).toHaveLength(sendt.brev.brevtekst.length);
     expect(sendt.brev.inndeling[0].gjelder).toBe('#1');
@@ -662,7 +669,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     }));
     const andre = aapne(undefined, { gjenoppta: forsok, hentMerking });
 
-    expect(screen.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-01');
+    expect(hodefeltet('Brev')).toBe('K201-KOE-017-01');
     // Skjemaet er låst, så et nytt forsøk sender samme kropp og ikke gir KOMMANDO_ID_BRUKT (#1530).
     expect(screen.queryByRole('button', { name: 'Tilbake til skjemaet' })).toBeNull();
     expect(screen.getByText(NYSAK.usikkert.tittel)).toBeVisible();
@@ -735,7 +742,7 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await sendBrevet();
     await screen.findByText(melding, { exact: false });
     expect(screen.queryByText(SENDEFEIL.nyttNummer)).toBeNull();
-    expect(screen.getByTestId('vaar-ref')).toHaveTextContent('K305-KOE-017-01');
+    expect(hodefeltet('Brev')).toBe('K305-KOE-017-01');
     const avkrysning = screen.getByRole('checkbox', {
       name: 'Jeg har kontrollert brevet',
     }) as HTMLInputElement;
@@ -870,7 +877,7 @@ describe('saken i demoruta før opprettelsen (G-1, KT-U11)', () => {
     );
     if (!harTekst(brevet)) expect.fail('Påberopelsen med vedlegg må kunne forhåndsvises.');
     const feltene = brevfeltene(brevet);
-    expect(feltene.brevtekst.join('\n')).toContain('tegning.pdf');
+    expect(feltene.blankettramme?.vedlegg?.verdier).toEqual(['1 tegning.pdf']);
     await demosak.opprett({ sakId, opprettelse, paaberopelse: medVedlegg, brev: feltene });
     expect(JSON.stringify(demosak.journal().at(-1)!.data)).toContain(vedlegg.vedlegg_id);
   });

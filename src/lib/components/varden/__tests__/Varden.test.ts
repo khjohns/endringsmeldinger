@@ -364,7 +364,7 @@ describe('Varden med brukerforløpet BF-01', () => {
       kopi
         .querySelectorAll('[role="note"], [data-testid="laast-tekst"]')
         .forEach((e) => e.remove());
-      return kopi.textContent!.replace(/\s+/g, ' ');
+      return kopi.textContent!.replaceAll('\u00ad', '').replace(/\s+/g, ' ');
     };
     const FORKLARINGER = [
       'Løsningen viser datoene',

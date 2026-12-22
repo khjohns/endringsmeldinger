@@ -22,6 +22,7 @@ import {
   ENDRINGSORDREPUNKTENE,
   FORBEHOLDET,
   FORESPOERSELEN,
+  harUtsagnstittel,
   laastMedOppbygning,
   OVERSIKTEN,
   sakensKode,
@@ -29,6 +30,7 @@ import {
   VARSELPUNKTET,
 } from '../format/brevet.ts';
 import {
+  BLANKETTENS_ORDLYD,
   BREVTEKSTENS_ORDLYD as ORD,
   ENDRINGSORDRENS_ORD,
   kronerAvOere,
@@ -38,6 +40,9 @@ import {
   medHardeMellomrom,
   OMTALEN,
   stor,
+  SVARET_GJELDER,
+  TITLENES_ORDLYD,
+  UTSAGNSTITTEL,
   vilkaaretILagslinjen,
 } from './ordlyd.ts';
 import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
@@ -57,6 +62,7 @@ import {
   KanIkkeUttrykkes,
   kravpostenI,
   norskDato,
+  omtalen,
   forholdetErUbesvart,
   svaretPaaForholdet,
   utelates,
@@ -101,6 +107,8 @@ import type {
   Avsnitt,
   Avsnittsdel,
   Avsnittsoppbygning,
+  Blankettledd,
+  Blankettramme,
   Dokument,
   Domenehendelse,
   Hjemmel,
@@ -143,7 +151,10 @@ export function lagBrevtekst(
     sak: ORD.sak(sakensKode(saken.sakskode), saken.tittel),
   };
 
-  const avsnitt = iBlankettform(t, regler, utdypninger) ?? ordinaertBrev(t, regler, utdypninger);
+  const blankett = iBlankettform(t, regler, utdypninger);
+  // Vedleggene står etter underskriften i en blankett (BL-16).
+  if (blankett) return blankett;
+  const avsnitt = ordinaertBrev(t, regler, utdypninger);
   // A4: vedleggene står i teksten med filnavnet, så det som fryses, er teksten og
   // vedleggene (LV-U2, arbeidsvalg 10 i #790).
   if (nytt.dokumentasjon.length)
@@ -1561,13 +1572,23 @@ const SVARER_GODTAR_BESTRIDER = new Set<Utsagn['art']>([
  * og `gjelder` og ikke av rekkefølgen (LV-U50, LV-U51). Et eget brev står ikke, og heller ikke
  * motpartens brev uten merking, som registrert korrespondanse (LV-U27: «når de finnes»).
  */
-export function lagDeresRef(
+export const lagDeresRef = (
   nytt: Dokument,
   foer: Domenehendelse[],
   bestrider: string[],
   saken: Saken
-): string[] {
-  const j = new Journalen(foer, nytt);
+): string[] =>
+  brevetViserTil(nytt, new Journalen(foer, nytt), bestrider, saken).flatMap(({ brev }) =>
+    brev.merking === null ? [] : [brev.merking]
+  );
+
+/** Motpartens brev `nytt` viser til, etter reglene for `lagDeresRef`, og det i dem det gjelder. */
+function brevetViserTil(
+  nytt: Dokument,
+  j: Journalen,
+  bestrider: string[],
+  saken: Saken
+): { brev: Dokument; elementer: string[] }[] {
   const t = { j, saken, nytt };
   const viserTil: string[] = [
     ...bestrider,
@@ -1586,15 +1607,80 @@ export function lagDeresRef(
     // LV-U49: kravet som svarer på forespørselen etter § 33.6.2, svarer på byggherrens brev.
     ...nytt.krav.flatMap((k) => (k.gjelder ? [k.gjelder] : [])),
   ];
-  const brev = new Map<string, Dokument>();
-  for (const id of viserTil) {
+  const brevene = new Map<string, { brev: Dokument; elementer: string[] }>();
+  for (const id of new Set(viserTil)) {
     const d = j.dokumentMed(id);
-    if (d && d.id !== nytt.id && d.avsender !== nytt.avsender && d.merking !== null)
-      brev.set(d.id, d);
+    if (!d || d.id === nytt.id || d.avsender === nytt.avsender) continue;
+    const foer = brevene.get(d.id);
+    if (foer) foer.elementer.push(id);
+    else brevene.set(d.id, { brev: d, elementer: [id] });
   }
-  return [...brev.values()]
-    .sort((a, b) => (a.brevnummer ?? 0) - (b.brevnummer ?? 0))
-    .map((d) => d.merking!);
+  return [...brevene.values()].sort((a, b) => (a.brev.brevnummer ?? 0) - (b.brev.brevnummer ?? 0));
+}
+
+/** Typen av kravet, svaret eller utsagnet `id` i `d`, slik hodet i en blankett nevner den. */
+function typenAv(id: string, d: Dokument): string | null {
+  const krav = d.krav.find((k) => k.id === id);
+  if (krav)
+    return erKravspor(krav.spor)
+      ? SVARET_GJELDER[krav.spor].tittel
+      : BLANKETTENS_ORDLYD.hode.paaberopelse;
+  const svar = d.svar.find((s) => s.id === id);
+  if (svar) return BLANKETTENS_ORDLYD.hode.byggherrensSvar(svaretGjelder(svar).del);
+  const utsagn = d.utsagn.find((u) => u.id === id);
+  if (utsagn?.art === 'varsel')
+    return TITLENES_ORDLYD.varsler([TITLENES_ORDLYD.VARSLET[utsagn.hjemmel]]);
+  return utsagn && harUtsagnstittel(utsagn.art) ? UTSAGNSTITTEL[utsagn.art] : null;
+}
+
+/**
+ * «Svarer på» i hodet på en blankett, eller «Gjelder» på en forespørsel (BL-14, BL-20): én linje
+ * for hvert av motpartens brev i `lagDeresRef`, med typen, dokumentkoden og datoen. Et brev uten
+ * dokumentkode omtales med parten, typen og datoen. Endringsordren en påberopelse bestrider, står i
+ * en annen sak og har derfor ingen kilde.
+ */
+export function lagViserTil(
+  nytt: Dokument,
+  foer: Domenehendelse[],
+  bestrider: string[],
+  saken: Saken
+): Blankettramme['viser_til'] {
+  const ORD = BLANKETTENS_ORDLYD.hode;
+  const j = new Journalen(foer, nytt);
+  const linjer = brevetViserTil(nytt, j, bestrider, saken).flatMap(
+    ({ brev, elementer }): Blankettledd[][] => {
+      if (omtalen(brev) === null) return [];
+      const rekkefoelgen = [...brev.krav, ...brev.svar, ...brev.utsagn].map((e) => e.id);
+      const typene = [...elementer]
+        .sort((a, b) => rekkefoelgen.indexOf(a) - rekkefoelgen.indexOf(b))
+        .flatMap((id) => typenAv(id, brev) ?? []);
+      const henvisningen: Blankettledd = {
+        art: 'brevhenvisning',
+        tekst:
+          brev.merking !== null && !j.erRegistrert(brev.id)
+            ? ORD.merketBrev(brev.merking, norskDato(brev.registrert))
+            : j.brevet(brev.id),
+        kilde: {
+          dokument: brev.id,
+          ...(elementer.length === 1 && elementer[0] !== brev.id ? { element: elementer[0] } : {}),
+        },
+      };
+      if (!typene.length) return [[{ ...henvisningen, tekst: stor(henvisningen.tekst) }]];
+      return [
+        [{ art: 'tekst', tekst: `${stor(liste([...new Set(typene)]))}${ORD.i}` }, henvisningen],
+      ];
+    }
+  );
+  if (saken.bestridelsen)
+    linjer.push([
+      {
+        art: 'tekst',
+        tekst: `${stor(saken.bestridelsen.endringsordre)}${ORD.i}${saken.bestridelsen.brevet}`,
+      },
+    ]);
+  if (!linjer.length) return [];
+  const foresporsel = nytt.utsagn.some((u) => u.art === 'foresporsel');
+  return [{ etikett: foresporsel ? ORD.gjelder : ORD.svarerPaa, linjer }];
 }
 
 /**

@@ -29,7 +29,16 @@ import {
   vurder,
 } from '../kommandoer/skriving.ts';
 import { P1, medKravpostIder, mellomlager } from './klient.ts';
-import type { Avsnitt, Brevhode, Journalrad, Krav, Opplysning, Part, Sakskode } from '../typer.ts';
+import type {
+  Blankettramme,
+  Avsnitt,
+  Brevhode,
+  Journalrad,
+  Krav,
+  Opplysning,
+  Part,
+  Sakskode,
+} from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -339,6 +348,10 @@ export const PAABEROPELSE = {
 
 /** OV-U5: kravet registrerer varselet, så brevet med det ligger ved (arbeidsvalget i #909). */
 /** Et ordinært brev, som en kjerne før format 5 også kan skrive. Følger etter `PAABEROPELSE`. */
+/** Vedleggene etter underskriften i en blankett (BL-16). */
+export const vedlagt = (rad: Journalrad): string[] | undefined =>
+  (rad.data.blankettramme as Blankettramme | undefined)?.vedlegg?.verdier;
+
 export const TREKKET = { type: 'trekk', spor: 'forhold' };
 
 /** Et ordinært brev med tekst fra parten. `gjelder` settes i testen. */

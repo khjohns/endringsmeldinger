@@ -8,6 +8,7 @@ import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ApiError } from '#lib/api/client.ts';
 import type { Journallinje } from '#lib/api/kjerne.ts';
 import { SAKEN } from '#lib/components/varden/tekster/saken.ts';
+import { hodefeltet } from './hodefeltet.ts';
 import {
   registrerOppsett,
   START,
@@ -55,9 +56,10 @@ const frossetRamme = (rad: Journallinje, hode: Brevhode): Rammetekst =>
     '2. oktober 2026'
   );
 
-describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
+describe('det ordinære brevhodet i et sendt brev (LV-U90, #1173)', () => {
+  /** Saken der det siste brevet er aksepten, som er et ordinært brev. */
   async function visSaken(endre: (rad: Journallinje) => void) {
-    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    const demosak = lagDemosak(START, 'te-har-godtatt-svaret', 'BH');
     const hent: typeof demosak.hent = async (...a) => {
       const sak = await demosak.hent(...a);
       endre(sak.journal.at(-1)!);
@@ -82,6 +84,9 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
 
   async function visSendtBrev(endre: (rad: Journallinje) => void) {
     await visSaken(endre);
+    await fireEvent.click(
+      await screen.findByRole('button', { name: /Les brevet: .*Aksept av svaret/ })
+    );
     return within(await screen.findByRole('region', { name: 'Brevet' }));
   }
 
@@ -111,7 +116,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
       'Deres ref. (saksnr.):'
     );
     expect(felt.getByTestId('deres-ref')).toHaveTextContent('26/12345');
-    expect(felt.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
+    expect(felt.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-05');
     // LV-U102 og LV-U103: bunnteksten har avsenderens frosne postadresse mellom avsenderen og
     // referansen.
     const [, adressen] = brev.querySelectorAll('footer > p');
@@ -162,7 +167,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
       delete rad.data.rammetekst;
     });
     expect(await screen.findByText(SAKEN.ikkeForstaatt)).toBeVisible();
-    expect(screen.queryByRole('article')).toBeNull();
+    expect(screen.queryByRole('article', { name: /Aksept av svaret/ })).toBeNull();
   });
 
   it('viser et eldre brev med referansene det hadde (MM-U50)', async () => {
@@ -176,7 +181,7 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
       for (const avsnitt of rad.data.brevtekst as Avsnitt[]) delete avsnitt.oppbygning;
     });
     expect(panel.getByRole('article')).toBeVisible();
-    expect(panel.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-03');
+    expect(panel.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-017-05');
     expect(panel.getByRole('article')).not.toHaveTextContent(/Dagens|Prosjekt for nye brev/);
   });
 });
@@ -212,7 +217,7 @@ describe('hilsenen står ikke i skjemaet (#3020 punkt 5)', () => {
 });
 
 describe('brevhodet og en avvist sending (A2b i #1497)', () => {
-  it('brevkontrollen viser Vår ref. og Deres ref. som kjernen fryser, og etter en avvist sending lages brevet på nytt mot saken slik den er lastet (LV-U2, LV-U49, U-4 og D-5 i BF-07, MM-U58)', async () => {
+  it('brevkontrollen viser hodet som kjernen fryser, og etter en avvist sending lages brevet på nytt mot saken slik den er lastet (LV-U2, LV-U49, U-4 og D-5 i BF-07, MM-U58)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const forhaandsvistHode = {
       ...frossetHode,
@@ -262,31 +267,29 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
     });
     const brevtittel = brev.getAttribute('aria-label');
     const kontrollert = within(brev).getByTestId('laast-tekst').textContent!;
-    // LV-U102: avsenderen står øverst til venstre og logoen øverst til høyre, i samme rad.
-    expect(
-      within(brev).getByRole('img', { name: 'Oslo kommune' }).closest('.topp')
-    ).toHaveTextContent('Byggherre fra forhåndsvisningen');
-    expect(brev).toHaveTextContent('Entreprenør fra forhåndsvisningen');
+    // LV-U112: blanketten har ingen logo, og avsenderen står i «Fra» og underskriften.
+    expect(within(brev).queryByRole('img')).toBeNull();
+    expect(hodefeltet('Fra', brev)).toBe('Byggherre fra forhåndsvisningen (byggherren)');
+    expect(hodefeltet('Til', brev)).toBe('Entreprenør fra forhåndsvisningen (totalentreprenøren)');
     expect(brev).toHaveTextContent('v/ Jon Moen');
-    expect(brev).toHaveTextContent('Prosjekt: Prosjekt fra forhåndsvisningen');
-    expect(
-      within(brev).getByTestId('laast-tekst').nextElementSibling?.nextElementSibling
-    ).toHaveTextContent('Ida Lund');
+    expect(brev).toHaveTextContent('Prosjekt fra forhåndsvisningen');
+    expect(brev).toHaveTextContent('Beløp eks. mva.');
+    expect(within(brev).getByTestId('laast-tekst').nextElementSibling).toHaveTextContent(
+      /For Byggherre fra forhåndsvisningen\s*Ida Lund/
+    );
+    expect(brev).toHaveTextContent('Arkivsak 26/12345');
     expect(brev).not.toHaveTextContent('Dagens');
     const versjon = kjernesak.versjon;
     const krav = demosak.journal().at(-1)!;
     // Svaret er brev 4 i saken: påberopelsen, svaret på den og kravet er brev 1–3 (G-5).
-    expect(screen.getByTestId('vaar-ref').previousElementSibling).toHaveTextContent(
-      'Vår ref. (saksnr.):'
+    expect(hodefeltet('Brev', brev)).toBe('K201-KOE-017-04');
+    // Svaret viser til TEs krav med merkingen kjernen frøs på det (LV-U49, BL-14).
+    expect(hodefeltet('Svarer på', brev)).toBe(
+      `Krav om vederlagsjustering i ${krav.data.merking} av 1. oktober 2026`
     );
-    expect(screen.getByTestId('vaar-ref')).toHaveTextContent(/K201-KOE-017-04\s*26\/12345/);
-    // Svaret viser til TEs krav med merkingen kjernen frøs på det (LV-U49).
-    expect(screen.getByTestId('deres-ref').textContent!.trim()).toBe(krav.data.merking);
 
     await sendBrevet('Send til totalentreprenøren');
-    await vi.waitFor(() =>
-      expect(screen.getByTestId('vaar-ref')).toHaveTextContent(/K202-KOE-017-04\s*26\/67890/)
-    );
+    await vi.waitFor(() => expect(hodefeltet('Brev')).toBe('K202-KOE-017-04'));
     // Det nye brevet kontrolleres på nytt før det kan sendes (LV-U2).
     expect(
       (screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }) as HTMLInputElement)

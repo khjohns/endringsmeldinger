@@ -57,6 +57,7 @@ import {
   tilbud,
   utenFelt,
   varseletGitt,
+  vedlagt,
 } from './brevsak.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 
@@ -957,7 +958,7 @@ describe('vedleggene ved påberopelsen (VS-U38)', () => {
       dokumentasjon: [PLAN],
     });
     expect(rad.data.dokumentasjon).toEqual([expect.objectContaining({ vedlegg_id: PLAN })]);
-    expect(laast(rad).at(-1)).toBe(`Brevet har vedlegg: «${PLAN}.pdf».`);
+    expect(vedlagt(rad)).toEqual([`1 ${PLAN}.pdf`]);
     expect(s.u().forstaatt).toBe(true);
   });
 
@@ -969,7 +970,7 @@ describe('vedleggene ved påberopelsen (VS-U38)', () => {
       expect.objectContaining({ vedlegg_id: PLAN }),
       expect.objectContaining({ vedlegg_id: VARSELBREVET }),
     ]);
-    expect(laast(rad).at(-1)).toBe(`Brevet har vedlegg: «${PLAN}.pdf» og «${VARSELBREVET}.pdf».`);
+    expect(vedlagt(rad)).toEqual([`1 ${PLAN}.pdf`, `2 ${VARSELBREVET}.pdf`]);
     expect(s.u().forstaatt).toBe(true);
   });
 
@@ -2252,9 +2253,9 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
           expect.stringContaining(
             'Totalentreprenøren varslet i totalentreprenørens brev av 25. september 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Brevet er vedlagt.'
           ),
-          `Brevet har vedlegg: «${vedlegg}.pdf».`,
         ])
       );
+      expect(vedlagt(krav)).toEqual([`1 ${vedlegg}.pdf`]);
       expect(laast(krav).join(' ')).not.toContain(varselRegning);
       expect(s.u().forstaatt, JSON.stringify(s.u().begrensninger)).toBe(true);
     });
@@ -2710,9 +2711,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
         PLAN,
         varselet.dokumentasjon[0],
       ]);
-      expect(laast(krav).at(-1)).toBe(
-        `Brevet har vedlegg: «${PLAN}.pdf» og «${varselet.dokumentasjon[0]}.pdf».`
-      );
+      expect(vedlagt(krav)).toEqual([`1 ${PLAN}.pdf`, `2 ${varselet.dokumentasjon[0]}.pdf`]);
       expect(s.u().forstaatt).toBe(true);
     });
 

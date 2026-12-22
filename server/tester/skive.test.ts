@@ -23,7 +23,7 @@ import {
   brevhodeI,
   kalenderdag,
   lesJournal,
-  rammetekstI,
+  blankettrammeI,
   registrertDato,
 } from '../../kjerne/format/leser.ts';
 import { norskDato } from '../../kjerne/frosset/brevdeler.ts';
@@ -271,16 +271,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         // LV-U103: journalen har opplysningene slik de var da brevet ble sendt.
         expect(brevhodeI(rad)).toEqual(hode);
         // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
-        const ramme = rammetekstI(rad);
+        const ramme = blankettrammeI(rad);
         expect(ramme).toMatchObject({
-          mottaker: [{ tekst: 'Byggherre AS' }, { tekst: 'v/ Per Vik' }, { dempet: true }],
-          hilsen: 'Med vennlig hilsen',
-          underskrift: ['Testbruker'],
+          til: { verdier: ['Byggherre AS (byggherren)', 'v/ Per Vik'] },
+          underskrift: { overskrift: 'For Bygg AS', navn: [{ navn: 'Testbruker' }] },
           kopi: { verdier: ['Ada Li, Kontroll AS'] },
         });
         expect(lesJournal(journal, KJERNE.leserformat)[1]).toMatchObject({
           art: 'dokument',
-          dokument: { brevhode: hode, rammetekst: ramme },
+          dokument: { brevhode: hode, blankettramme: ramme },
         });
         const { oppdrag } = await lesSaken(
           o.datalag.kjoeretid.pool,
@@ -291,11 +290,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const [brev] = oppdrag;
         const pdf = await brevdokument(brev.innhold, brev.dokumentnoekkel);
         const tekst = lesBrevPdf(pdf.innhold);
-        expect(tekst).toContain('\nByggherre AS\nv/ Per Vik\nByggherren\n');
-        expect(tekst).toMatch(/\nKopi:\nAda Li, Kontroll AS$/);
+        expect(tekst).toContain('\nTil\nByggherre AS (byggherren)\nv/ Per Vik\n');
+        expect(tekst).toMatch(/\nKopi\nAda Li, Kontroll AS$/);
         // LV-U103 og #2937: bunnteksten har den frosne postadressen, ikke den rettede.
         const bunnteksten = lesBrevPdf(pdf.innhold, true);
-        expect(bunnteksten).toContain('Bygg AS\nPostboks 9\n0101 OSLO\n');
+        expect(bunnteksten).toContain('Bygg AS · Postboks 9, 0101 OSLO\n');
         expect(bunnteksten).not.toContain('BERGEN');
       } finally {
         await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
@@ -327,7 +326,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const [, rad] = await journalen(sakId);
         const dagen = kalenderdag(rad.tidsstempel)!;
         expect(dagen).not.toBe(kalenderdag(appklokka().toISOString()));
-        expect(rammetekstI(rad)?.dato.verdier).toEqual([norskDato(rad.tidsstempel)]);
+        expect(blankettrammeI(rad)?.dato.verdier).toEqual([norskDato(rad.tidsstempel)]);
         const dokument = lesJournal([rad], KJERNE.leserformat)[0];
         if (dokument.art !== 'dokument') expect.fail('Forutsetning: raden er et dokument');
         expect(registrertDato(dokument.dokument)).toBe(dagen);
@@ -518,15 +517,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       const tekst = (i: (typeof innhold)[number]) => i.brev.brevtekst as Avsnitt[];
       expect(gjengirTro(g, tekst(innhold[0]))).toBe(true);
       expect(gjengirTro(v, tekst(innhold[1]))).toBe(true);
-      // Vår ref. er merkingen med brevets nummer i saken (LV-U27, LV-U44, LV-U48).
-      const loepenummer = /^Vår ref\.[^\n]*:\nK201-KOE-(\d{3})-01\n/m.exec(g)?.[1];
+      // «Brev» er merkingen med brevets nummer i saken (LV-U44, LV-U48, BL-14).
+      const loepenummer = /^Brev\nK201-KOE-(\d{3})-01\n/m.exec(g)?.[1];
       expect(loepenummer).toBeDefined();
-      expect(v).toMatch(new RegExp(`^Vår ref\\.[^\\n]*:\\nK201-KOE-${loepenummer}-02\\n`, 'm'));
-      // #1173 og LV-U88: den frosne tittelen står etter referansene og før brevteksten.
+      expect(v).toMatch(new RegExp(`^Brev\\nK201-KOE-${loepenummer}-02\\n`, 'm'));
+      // BL-14: den frosne tittelen står foran sakens kode og tittel.
       const tittel = (innhold[0].brev.dokument as { brevtittel: string }).brevtittel;
-      expect(g).toContain(`\n${tittel}\n\n${tekst(innhold[0])[0].laast}`);
-      // Et krav uten motpartens brev har Deres ref. uten verdi (LV-U91, U-3 i BF-07).
-      expect(v).toMatch(/^Deres ref\.:\nVår ref\./m);
+      expect(g).toContain(`${tittel}\nSak\nKOE-${Number(loepenummer)} `);
+      // Et krav som ikke viser til et brev fra motparten, har ikke «Svarer på» (BL-2, BL-14).
+      expect(v).not.toMatch(/^Svarer på$/m);
+      expect(v).toMatch(/^Beløp eks\. mva\.$/m);
       // S3 i #1497: saken omtales med koden, ikke med saks-ID-en.
       expect(tittel).toContain(`sak KOE-${Number(loepenummer)}`);
       expect(g).not.toContain(sakId);

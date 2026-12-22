@@ -36,7 +36,7 @@ import {
   kr,
   t,
 } from './blankettbrev.ts';
-import { INNLEGGET, PAABEROPELSE, sak, tilbud } from './brevsak.ts';
+import { INNLEGGET, PAABEROPELSE, sak, tilbud, TREKKET } from './brevsak.ts';
 
 const avsnittene = (r: Journalrad) => r.data.brevtekst as Avsnitt[];
 const rammen = (r: Journalrad) => r.data.blankettramme as Blankettramme;
@@ -331,7 +331,9 @@ describe('et brev i blankettform leseren ikke forstår, stopper saken (MM-U2)', 
   });
 
   it('men ikke når deler i blankettform står i et brev med de ordinære ordene rundt (#3160)', () => {
-    const ordinaert = sak().send('TE', PAABEROPELSE);
+    const saken = sak();
+    saken.send('TE', PAABEROPELSE);
+    const ordinaert = saken.send('TE', TREKKET);
     const brev = structuredClone(eksempel3().brev);
     delete brev.data.blankettramme;
     brev.data.rammetekst = ordinaert.data.rammetekst;

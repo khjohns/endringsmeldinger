@@ -2,11 +2,12 @@
  * Kontrollen av en lagret rad mot skriveformatet (7.1.2 i designnotatet for #273),
  * brukt både i minnet og mot testbasen: `format` er satt, `referstoid` er ikke
  * brukt, og tomme opplysninger i `data` følger formatet for brevhodet (LV-U88) og rammeteksten
- * (LV-U100).
+ * (LV-U100), eller for ordene rundt en blankett.
  * At leseren forstår raden, prøves for seg.
  */
 
 import {
+  BLANKETTRAMME,
   BREVHODE,
   FORMAT,
   FORMAT_MED_BREVHODE,
@@ -45,7 +46,7 @@ const CELLE_UTEN_LEDD =
 
 /** Avvikene fra skriveformatet i raden, tomme når raden har formen. */
 export function avvikFraFormatet(rad: Journalrad): string[] {
-  const { brevhode, rammetekst, ...data } = rad.data;
+  const { brevhode, rammetekst, blankettramme, ...data } = rad.data;
   const avvik = tommeVerdier(data)
     .filter((sti) => !tomListeErSvaret(data, sti) && !CELLE_UTEN_LEDD.test(sti))
     .map((sti) => `${rad.event_type} ${sti}: tom eller null`);
@@ -53,7 +54,14 @@ export function avvikFraFormatet(rad: Journalrad): string[] {
     avvik.push(...feilI(brevhode, BREVHODE, '$.brevhode'));
   else if (brevhode !== undefined)
     avvik.push('brevhodet står uten et brev fra løsningen i format 2');
-  if ((rad.format ?? 0) >= FORMAT_MED_RAMMETEKST && data.brevtekst !== undefined)
+  // Hvert avsnitt i en blankett er i blankettform, og bare den har ordene i `blankettramme`.
+  const avsnittene = (data.brevtekst ?? []) as { oppbygning?: { art?: string } }[];
+  if (avsnittene.length && avsnittene.every((a) => a.oppbygning?.art === 'blankett')) {
+    avvik.push(...feilI(blankettramme, BLANKETTRAMME, '$.blankettramme'));
+    if (rammetekst !== undefined) avvik.push('blanketten har de ordinære ordene rundt brevteksten');
+  } else if (blankettramme !== undefined)
+    avvik.push('ordene rundt blanketten står i et brev i ordinær form');
+  else if ((rad.format ?? 0) >= FORMAT_MED_RAMMETEKST && data.brevtekst !== undefined)
     avvik.push(...feilI(rammetekst, RAMMETEKST, '$.rammetekst'));
   else if (rammetekst !== undefined)
     avvik.push('ordene rundt brevteksten står uten et brev fra løsningen i format 3');
@@ -66,7 +74,7 @@ export function avvikFraFormatet(rad: Journalrad): string[] {
  * LV-U3: elementene i et brev appen sendte som ikke står i brevteksten. Hvert krav,
  * svar og utsagn og hver opplysning skal ha ett avsnitt med en låst del; datoen for et
  * varsel står i avsnittet for varselet, og vedleggene i et avsnitt for dokumentet
- * (A4). Et registrert brev har ingen brevtekst (MM-U17 (opphevet av MM-U50)). Leses av raden alene, ikke
+ * (A4), eller i ordene rundt en blankett (BL-16). Et registrert brev har ingen brevtekst (MM-U17 (opphevet av MM-U50)). Leses av raden alene, ikke
  * av kjernen som skrev den.
  */
 export function utenAvsnitt(rad: Journalrad): string[] {
@@ -87,7 +95,11 @@ export function utenAvsnitt(rad: Journalrad): string[] {
       (o) => !((o.hva === 'sendt' || o.hva === 'mottatt') && o.gjelder !== undefined)
     ),
   ].map((e) => e.id as string);
-  if (liste('dokumentasjon').length) elementer.push(rad.event_id);
+  const iRammen = (d.blankettramme as { vedlegg?: { verdier: string[] } | null } | undefined)
+    ?.vedlegg;
+  const vedleggene = liste('dokumentasjon').map((v) => v.filnavn as string);
+  if (vedleggene.length && !vedleggene.every((navn, i) => iRammen?.verdier[i]?.endsWith(navn)))
+    elementer.push(rad.event_id);
   const avsnitt = (id: string) =>
     tekst.filter((a) => a.gjelder === id && typeof a.laast === 'string' && a.laast.length);
   // LV-U70: ett avsnitt, eller ett avsnitt per punkt, hvert med sitt punkt.
