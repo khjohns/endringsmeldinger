@@ -18923,6 +18923,37 @@ tekst = '''
 Kunnskapsdatoen er påkrevd i et særskilt varsel etter punkt 34.1.3 annet ledd sendt fra løsningen, og i vederlagskravet når det er det første varselet løsningen kjenner om det kravet. Den er ikke påkrevd når datoen alt er oppgitt i løsningen (punkt 12b), og ved registrering av et brev sendt utenfor løsningen er den valgfri. Forhold: endrer samlevedtaket for varslingsdatoen, versjon 3, punkt 13.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "VS-U128"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#1600", "#1065"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som nr. 20. Spørsmålet kommer fra byggingen i #3279 ([7965150741](https://github.com/khjohns/endringsmeldinger/issues/1600#issuecomment-7965150741)), ordrett: «Gjelder byggherrens innsigelse om sent varsel også når et annet brev er blitt det første varselet?» Eksempelet, ordrett: «Totalentreprenøren sender påberopelsen (brev 1). Byggherren svarer i brev 2 at varselet etter punkt 32.2 kom for sent. Det gjelder da brev 1. Så legger totalentreprenøren til en e-post med et tidligere varsel. Den er nå det første varselet (VS-U86 punkt 6 og 10). Byggherren sender et nytt svar.» Om omfanget, ordrett: «Spørsmålet gjelder også punkt 33.4, 34.1.2 og 34.1.3.» Alternativene er de rettede i [7965279233](https://github.com/khjohns/endringsmeldinger/issues/1600#issuecomment-7965279233), med tabellen og belegget der.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «20A - fordi BH kan vel selv skrive i begrunnelsen at også ny dato i eposten er for sent fremsatt?» ([7967366045](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967366045)). Lest som alternativ A.'''
+forhold = [
+  { art = "snevrer inn", vedtak = "ov-u123" },
+  { art = "snevrer inn", vedtak = "vs-u96" },
+  { art = "presiserer", vedtak = "vs-u86" },
+]
+folge = '''
+Gjelder punkt 32.2, 33.4, 34.1.2 og 34.1.3. Etter punkt 34.1.3 gjelder innsigelsen bare kravet om nedsatt produktivitet (OV-U25, OV-U89 punkt 9). OV-U102 er samlet i OV-U123, så innsnevringen gjelder punkt 15 der, og punkt 14 i VS-U96. VS-U86 punkt 6a viser til OV-U102 og leses med innsnevringen. OV-U123 punkt 18, VS-U86 punkt 10 og OV-U89 punkt 10 står: et svar byggherren alt har gitt, har virkningen det hadde, og varselet er premiss for nye svar. VS-U96 punkt 37 og MM-U64 står for punkt 34.3.3 og 34.4. [Tabellen](../vedtaksregister/vurdering-tabeller-til-svar-20-24-2026-12-22.md#innsigelsen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #1600.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Ja. Innsigelsen følger bestemmelsen og det varselet gjelder, for punkt 34.1.3 hver post for seg. Brev 2 står uendret, og innsigelsen regnes mot det nye varselet først i det neste svaret. «I tide» gir opp innsigelsen, og brevet sier det. «For sent» gjentar den, viser til brev 2 og beholder tidspunktet. Sier et svar som er lagt til, ikke noe om varselet, står innsigelsen. Kostnaden er at den da også står mot et varsel byggherren ikke har uttalt seg om. Retter totalentreprenøren senere datoen, må en innsigelse som er gitt opp, fremsettes på nytt med ny dato (VS-U96 punkt 6 og 13). Snevrer inn OV-U102 og VS-U96 punkt 14. VS-U96 punkt 37 står for punkt 34.3.3 og 34.4.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei, innsigelsen gjelder bare brevet den nevnte. Den står da mot brev 1 til byggherren gir den opp særskilt. I tråd med OV-U102 og VS-U96 punkt 14 og 37. Kostnaden er at «i tide» og «for sent» kan stå samtidig etter samme bestemmelse, og at «for sent» i det nye svaret får ny dato.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -37315,6 +37346,123 @@ forkastet = true
 navn = "A med S4 A"
 tekst = '''
 Byggherren kan gi et fradrag for det som går ut av kontraktsarbeidet, etter kontraktens eller justerte enhetspriser, uten samlet beløp. Posten sier at det er et fradrag. Den teller 0 kr i verdien fullmakten regnes av, og trenger ikke anslag. Et fradrag der enhetsprisene ikke kan brukes, har et beløp under 0 kr etter GFK-U37. Et fradrag uten beløp gjelder ingen kravpost. Ingen kravpost kan inngå i det. Vil byggherren gjøre opp en kravpost etter enhetspriser, gir byggherren en egen post med anslag (GFK-U35).'''
+
+[[gruppe.vedtak]]
+id = "GFK-U39"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#818", "#1065"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som nr. 21. Det er S-1 i [7965081256](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965081256), med rettelsene i [7965278816](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965278816). Overskriften etter rettelsen, ordrett: «Skal løsningen sende e-post om brev til godkjenning?» Bakgrunnen, ordrett: «Godkjenneren bruker løsningen sjelden og oppdager ellers ikke at et brev venter. Et vedtak sier i dag: «Løsningen sender ingen e-post.» Det ble truffet om brevene mellom partene.» Eksempelet, ordrett: «Kari Lund legger fram et svar i KOE-12 og velger Ola Berg. Ola har ikke vært innlogget på to måneder.» Belegget var LV-U86 punkt 5.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «21: ja det er ønskelig. Regner med ar det er nokså enkelt å sette opp via Azure?» ([7967366045](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967366045)). Lest som alternativ A.'''
+forhold = [
+  { art = "snevrer inn", vedtak = "lv-u86" },
+]
+folge = '''
+«Saken» i e-posten er koden på saken, ikke tittelen (GFK-U42). LV-U86 punkt 5 står for brevene mellom partene. Bygges i #818.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Løsningen sender en e-post til godkjenneren når et brev er lagt fram, og til saksbehandleren når det er returnert, stoppet eller sendt. E-posten har navnet på den andre, saken, prosjektet og en lenke, men ikke beløp eller innhold fra brevet. Vedtaket om at løsningen ikke sender e-post, gjelder brevene mellom partene. Snevrer inn LV-U86 punkt 5 til brevene mellom partene.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Løsningen sender ingen e-post. Saksbehandleren sier selv fra til godkjenneren og kan kopiere en lenke til brevet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "GFK-U40"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#818", "#1065"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som nr. 22. Det er S-3 i [7965081256](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965081256), ordrett: «Kan byggherren sende et annet brev i saken mens ett venter på godkjenning?» Bakgrunnen, ordrett: «Byggherren kan ta en del ut av et samlet brev og sende resten til godkjenning. Delen som er tatt ut, ligger igjen som utkast. Byggherren skal svare på krav uten ugrunnet opphold, og det første brevet kan vente i flere dager.» Eksempelet, ordrett: «Svaret på vederlagskravet i KOE-17 venter hos Ola Berg. Kari Lund har gjort ferdig svaret på fristkravet og vil legge det fram for Nina Solli.» Alternativene er de rettede i [7965278816](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965278816), med tabellen der.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «22A» ([7967460001](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967460001)). Lest som alternativ A.'''
+forhold = [
+  { art = "utvider", vedtak = "lv-u88" },
+]
+folge = '''
+Setningen om at et krav som ikke er besvart i brevet, teller med totalentreprenørens beløp eller dager, gjelder bare når brevet godkjenner forholdet (GFK-U41). Resten av teksten står. LV-U88 punkt 4 gjelder et løpenummer en annen sak har fått, og utvides til et nummer et annet brev i samme sak har fått. [Tabellen](../vedtaksregister/vurdering-tabeller-til-svar-20-24-2026-12-22.md#brevene) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #818.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Ja, når brevene ikke svarer på det samme. Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev som venter. Fullmakten regnes for hvert brev, og et krav som ikke er besvart i brevet, teller med totalentreprenørens beløp eller dager (GFK-U29 punkt 2). Endrer et brev som sendes, teksten i et brev som venter, går det tilbake til saksbehandleren, som legger det fram på nytt. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Utvider LV-U88 punkt 4.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Det neste brevet kan skrives ferdig, men ikke legges fram før det første er sendt, returnert eller tatt tilbake. Haster det andre svaret, må det første brevet tas tilbake. Da kan begge svarene legges fram i ett brev.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "GFK-U41"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#1065", "#818"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som nr. 23 i [7968463313](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313), ordrett: «Når skal et ubesvart krav telle i fullmakten?» Eksempelet, ordrett: «Totalentreprenøren krever 300 000 kr og dager som er verdt 250 000 kr. Brevet svarer 185 000 kr på vederlaget og ikke noe om fristen.» Tabellen med beløpene for A og B står i kommentaren.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «23A (og sjekk om prototypen for fullmakt fortsatt er riktig da, for øvrig godkjenner jeg prototypen).» ([7968463313](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313)). Lest som alternativ A.'''
+forhold = [
+  { art = "presiserer", vedtak = "gfk-u29" },
+  { art = "endrer", vedtak = "gfk-u40" },
+]
+folge = '''
+Presiserer punkt 2 i GFK-U29: et krav som ikke besvares i brevet, teller med totalentreprenørens krav bare når brevet godkjenner forholdet. Vilkåret er fra [GFK-06 23.09](#fullmakt-ansvarsgrunnlaget), som gjelder godkjenning av ansvarsgrunnlaget. Endrer setningen om det samme i GFK-U40. Resten av punkt 2 i GFK-U29 står. Fullmakten for en endringsordre følger EO-U49. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-svar-20-24-2026-12-22.md#fullmakten) viser beløpene. Teksten her gjelder ved motstrid.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Bare når brevet godkjenner forholdet, som i dag. Det er da byggherren tar på seg ansvaret. Kostnaden er at to svar kan ligge hos hver sin godkjenner uten at noen ser summen.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Alltid.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "GFK-U42"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#1065", "#818"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som nr. 24 i [7968463313](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313), ordrett: «Kan e-posten til godkjenneren vise tittelen på saken, i tillegg til koden og prosjektet? Tittelen kan røpe hva saken gjelder.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «24A» ([7968463313](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313)). Lest som alternativ A.'''
+forhold = [
+  { art = "presiserer", vedtak = "gfk-u39" },
+]
+folge = '''
+«Nummer 21» er GFK-U39. E-posten har koden på saken og prosjektet, ikke tittelen. Navnet på den andre og lenken i GFK-U39 står. Bygges i #818.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Nei, bare koden og prosjektet. Det var det jeg spurte om i nummer 21.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, som skissen viser nå. Da er det lettere å kjenne igjen saken.'''
+forkastet = true
 
 [[gruppe]]
 tittel = "Kontrakt, API og saksopprettelse"
