@@ -268,6 +268,23 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
     ]);
   });
 
+  it('svaret om at grunnlaget mangler, viser til forespørselen (eksempel 12 B, VS-U17)', () => {
+    const s = medHodet();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTVARSEL);
+    const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    const gjelder = (f.data.utsagn as Data[])[0]!.id;
+    const r = s.send('TE', {
+      type: 'foresporselssvar',
+      gjelder,
+      utdypning: 'Gymsalen er fortsatt i bruk.',
+    });
+    expect(viserTil(r)).toEqual([
+      'Svarer på: Forespørsel om spesifisert krav i K201-KOE-017-03 av 4. oktober 2026',
+    ]);
+    expect(kildene(r)).toEqual([[{ dokument: f.event_id, element: gjelder }]]);
+  });
+
   it('et brev uten dokumentkode omtales med parten, typen og datoen (BL-20)', () => {
     const s = medHodet();
     s.rad('TE', {

@@ -147,6 +147,7 @@ export const FRISTKRAV = haerdet({
   manglerGrunnB: 'Skriv hvorfor du ennå ikke kan beregne dagene.',
   ingenFristerMangler: 'Kravet må gjelde minst én frist.',
   forkastTekst: 'Utkastet slettes med fristene og begrunnelsen. Det kan ikke gjøres om.',
+  forkastVarselet: 'Det du har fylt ut i varselet, slettes. Det kan ikke gjøres om.',
   // «Når du sender» (U-9, U-10).
   virkningVarseletIBrevet:
     'Varselet etter punkt 33.4 gis i dette brevet. Kravet på fristforlengelse tapes hvis varselet kommer for sent.',

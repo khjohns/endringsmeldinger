@@ -67,7 +67,7 @@ export const VEDERLAGSVARSEL = haerdet({
   kanIkkeRegistreres: 'Varselet kan ikke registreres nå. Velg et annet varsel.',
   registrer: 'Registrer varslene',
   registrert: 'Varslene er registrert.',
-  forkastTekst: 'Forkast utkastet til varselet',
+  forkastTekst: 'Det du har fylt ut i varselet, slettes. Det kan ikke gjøres om.',
   virkning: 'Hvert varsel står som et eget avsnitt i brevet. Kravet sender du senere.',
   // Tidslinja.
   sendes: 'Varslene sendes',

@@ -2,27 +2,21 @@
  * Vekten og blekket per lag i målestokken, og skalaen (#2180 R1-1 og R2-3, U-2 i BF-44 og BF-45).
  * Kilden er tabellen i #2180 med verdiene fra prototypen `docs/design/prototyper/lagene.html`: det
  * første laget som gjelder, står i `--ink`, og lagene under dempes bare med blekk og vekt, i samme
- * størrelse. jsdom leser ikke stilen i en Svelte-komponent, så prøven kompilerer stilen og setter
- * den inn uten avgrensningen.
+ * størrelse.
  */
 
-import { readFileSync } from 'node:fs';
-import { compile } from 'svelte/compiler';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/svelte';
 import Maalrad, { maalestokken } from '#lib/components/varden/Maalrad.svelte';
+import { settInnStilen } from './komponentstil';
 
 afterEach(cleanup);
 
-let stil: HTMLStyleElement;
+let fjernStilen: () => void;
 beforeAll(() => {
-  const fil = 'src/lib/components/varden/Maalrad.svelte';
-  const css = compile(readFileSync(fil, 'utf8'), { css: 'external', filename: fil }).css!.code;
-  stil = document.createElement('style');
-  stil.textContent = css.replace(/:where\(\.svelte-\w+\)|\.svelte-\w+/g, '');
-  document.head.append(stil);
+  fjernStilen = settInnStilen('Maalrad');
 });
-afterAll(() => stil.remove());
+afterAll(() => fjernStilen());
 
 function raden(props: Record<string, unknown>) {
   const { container } = render(Maalrad, {
