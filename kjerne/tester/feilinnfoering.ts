@@ -2468,6 +2468,7 @@ const MUTASJONER: Mutasjon[] = [
       'et krav lagt til med kravskjemaet blir gjeldende krav, og byggherren svarer på det fra løsningen',
       'F-MM-U326f',
     ],
+    forutsetninger: [{ test: 'F-3231-7', melding: 'avvist: KRAVPOSTENE' }],
   },
   {
     id: 'F643',
