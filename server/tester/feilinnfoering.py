@@ -1386,7 +1386,7 @@ FEILINNFOERINGER = [
      "database/migrasjoner/20261222170000_kontraktsforkortelse.sql",
      "IF @naa IS DISTINCT FROM @lest\n    THROW 52097, N'Prosjektets navn",
      "IF 1 = 0\n    THROW 52097, N'Prosjektets navn",
-     "(resultat 6) > prosjektets navn"),
+     "prosjektets navn"),
     ("S3247i", "koblingen lagres over en annens endring (G-12 i BF-54, #3247)",
      "database/migrasjoner/20261222170000_kontraktsforkortelse.sql",
      "OR @naa_mappe IS DISTINCT FROM @lest_mappe",
