@@ -293,6 +293,11 @@
       "dato": "2026-12-22",
       "forhold": "#3012",
       "hva": "Prototypen versjon 13: partene side om side, og fristene fra malen i kontraktsgrunnlaget ligger inne."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3012",
+      "hva": "Prototypen versjon 14: dagmulkten fylles ut én gang for kontrakten, slik kontraktsgrunnlaget har den."
     }
   ]
 }

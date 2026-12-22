@@ -6,7 +6,7 @@
 <title>Driftsgrensesnittet i Termino</title>
 <meta name="claude:search" content="Klikkbar prototype av et driftsgrensesnitt for å registrere prosjekter og entreprisekontrakter i Termino. Prosjektet samler kontraktene sine, med og uten import fra Agresso. Alle data er fiktive. Grønn og hvit arbeidsflate med omslag til venstre.">
 <!--
-  Prototype av driftsgrensesnittet (#3012, #2982), versjon 13, etter bestillingen docs/domenetabell/brukerforlop/BF-54.md. Alle data er fiktive, og ingenting
+  Prototype av driftsgrensesnittet (#3012, #2982), versjon 14, etter bestillingen docs/domenetabell/brukerforlop/BF-54.md. Alle data er fiktive, og ingenting
   sendes eller lagres. Linja nederst hører til prototypen: importen fra
   Agresso (hentet, feilet, ikke på plass) og sporbarheten til bestillingen, med merknadene.
   Ankre: #prosjekter, #p-<prosjekt>, #k-<kontrakt>, #ny, #koble-<prosjekt>.
@@ -128,8 +128,15 @@ main.arbeid.alene{padding-left:clamp(16px,3vw,40px)}legend{padding:0}
 .fristtabell .dag{width:190px}.fristtabell .dag .felt .ramme{width:168px;margin-top:0}.fristtabell .dag .felt .ramme input{font-size:14px;min-height:38px}.fristtabell .uten .dag input:not(:focus){color:var(--ink-3)}
 .fristtabell td small{display:block;font-size:12px;color:var(--ink-3)}.fristtabell td.h{width:56px;padding-right:0}
 .fristtabell tr.apen td{padding:0}.fristtabell tr.apen .skjema{max-width:none;margin:0 -16px;padding:20px 16px 24px;gap:20px;background:var(--surface-inset)}
-.fristlinje{display:grid;grid-template-columns:88px minmax(0,1fr) 180px;gap:16px;align-items:start}.fristtabell .apen .felt label:not(.valg label),.fristtabell .apen legend{font-size:14px}.fristtabell .apen .felt .ramme{width:auto}.fristtabell .apen .felt .tall{width:240px}
-.fristtabell .apen .valg{grid-template-columns:repeat(2,minmax(0,1fr))}.fristtabell .apen .valg label{background:var(--surface)}.fristtabell .apen .valg label:has(:checked){background:var(--surface-selected)}
+.fristtabell td.dm{width:216px}.fristtabell th:nth-child(4){width:216px}.kryss .smal{display:none}.fristtabell .dm .kryss{display:inline-flex;min-height:38px;align-items:center;padding-right:16px}
+.fristtabell .dm .felt{margin-top:2px}.fristtabell .dm .felt label{font-size:12px;font-weight:400;color:var(--ink-3)}.fristtabell .dm .felt .ramme{margin-top:4px;width:200px}.fristtabell .dm .felt input{font-size:14px;min-height:38px;text-align:right}.fristtabell .dm small{margin-top:4px}
+.krysslinje{display:flex;flex-wrap:wrap;gap:10px 28px}
+.mulkt{display:grid;gap:24px}.mulkt h3{margin-bottom:8px}.mulkt p{margin-top:8px}
+.setning{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.setning .ramme{display:inline-flex;border:1px solid var(--control-border-color);border-radius:4px;background:var(--surface);overflow:hidden}.setning .ramme:hover{border-color:var(--ink-3)}
+.setning .ramme:focus-within{outline:2px solid var(--control-focus);outline-offset:2px}.setning .ramme.rod{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.setning input{width:100%;min-height:42px;border:0;outline:none;background:none;padding:0 12px;font-size:16px;text-align:right}
+.fristlinje{display:grid;grid-template-columns:88px minmax(0,1fr) 180px;gap:16px;align-items:start}.fristtabell .apen .felt label{font-size:14px}.fristtabell .apen .felt .ramme{width:auto}.fristtabell .apen .felt .tall{width:240px}
+
 .fristtabell .navn{font-weight:500}.fristtabell tr.uten .navn{font-weight:400;color:var(--ink-2)}
 
 /* Beskjeden øverst: kanten i blekk er en opplysning, kanten i rødt er en feil */
@@ -191,8 +198,8 @@ input[type=checkbox]:checked::after{content:'';width:10px;height:5px;border:soli
   .skall{display:block}.omslag{border-right:0;border-bottom:var(--rule);padding-bottom:16px}
   .krad{grid-template-columns:minmax(0,1fr) 16px}.krad .kode{grid-row:2}.krad .status{grid-row:3}.krad svg{grid-column:2;grid-row:1}
   .linjer>div{grid-template-columns:minmax(0,1fr) auto}.linjer dt{grid-column:1/-1}
-  .to,.parter{grid-template-columns:1fr;gap:28px}.fristtabell tr:not(.apen){display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 8px;padding:14px 0}.fristtabell td{width:auto!important}.fristtabell td.nr{grid-area:1/1}.fristtabell td.navn{grid-area:1/2}.fristtabell td.h{grid-area:1/3}.fristtabell td.dag{grid-area:2/2/3/4}.fristtabell td[data-l]{grid-area:3/2/4/4}
-  .fristlinje,.fristtabell .apen .valg{grid-template-columns:minmax(0,1fr)}.fristlinje .felt:first-child{width:96px}
+  .to,.parter{grid-template-columns:1fr;gap:28px}.fristtabell tr:not(.apen){display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 8px;padding:14px 0}.fristtabell td{width:auto!important}.fristtabell td.nr{grid-area:1/1}.fristtabell td.navn{grid-area:1/2}.fristtabell td.h{grid-area:1/3}.fristtabell td.dag{grid-area:2/2/3/4}.fristtabell td[data-l],.fristtabell td.dm{grid-area:3/2/4/4}.kryss .smal{display:inline}
+  .fristlinje{grid-template-columns:minmax(0,1fr)}.fristlinje .felt:first-child{width:96px}
   .to{gap:20px}.teamrad{grid-template-columns:1fr}
   .stabel thead{display:none}.stabel tr{display:block;padding:12px 0;border-bottom:var(--rule-subtle)}.stabel td{display:block;border:0;padding:2px 0;text-align:left}
   .stabel td[data-l]::before{content:attr(data-l) ' ';color:var(--ink-3)}
@@ -222,11 +229,12 @@ const FELT=[['nr','Prosjektnummer',1],['navn','Navn',1],['status','Status',1],
 const etikett=k=>FELT.find(f=>f[0]===k)[1];
 const BH='Fjordby kommune, Eiendom',BHORG='000 100 200';
 
+/* Satsene i malen for kontraktsgrunnlaget: a gjelder overtakelsesfrister, b delfrister. p er promillen, m minstebeløpet, f et fast beløp. */
+const MULKT={ap:1,am:3000,af:null,bp:1,bm:1500,bf:null};
 function startdata(){
   const ag=(nr,navn,status,x={})=>({nr,navn,status,...x});
   const cat=(prosjekt,x={})=>({prosjekt,bibliotek:'Dokumenter',mappe:'Endringsmeldinger',board:'Endringsmeldinger',ny:true,endret:true,...x});
-  const k=(id,pid,kode,navn,te,x={})=>({id,pid,kode,navn,te,teorg:'',brevnavn:'',websak:'',terep:'',terolle:'Prosjektleder',bh:BH,bhrep:'',bhrolle:'Prosjektleder',saker:0,sum:null,frister:[],cat:cat(''),team:{},...x});
-  const std={g:'std'};
+  const k=(id,pid,kode,navn,te,x={})=>({id,pid,kode,navn,te,teorg:'',brevnavn:'',websak:'',terep:'',terolle:'Prosjektleder',bh:BH,bhrep:'',bhrolle:'Prosjektleder',saker:0,sum:null,dag:{...MULKT},frister:[],cat:cat(''),team:{},...x});
   return {
     agresso:[
       ag('90118700','Bekkefaret idrettshall nybygg','Sperret',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
@@ -257,16 +265,16 @@ function startdata(){
       {id:'bekkefaret',ag:'90118700',her:{}}],
     kontrakter:[
       k('fg201','fjordglott','FS1','Totalentreprise nybygg','Nordlia Bygg AS',{brevnavn:'Fjordgløtt skole',websak:'25/04410',teorg:'000 111 222',terep:'Silje Nordli',bhrep:'Kari Lunde',saker:14,sum:186500000,cat:cat('Fjordgløtt skole – Nybygg'),
-        frister:[{nr:'5',navn:'Mekanisk ferdigstillelse',dato:'2027-06-01',d:{g:'nei'}},{nr:'11',navn:'Tett bygg',dato:'2026-11-15',d:{g:'del',verdi:42000000}},{nr:'7',navn:'Overtakelse',dato:'2027-10-15',d:std}],team:{'@BYGGHERRE':'BH','Rådgivere prosjektering':'BH','@TE-(PL og PGL)':'TE'}}),
+        frister:[{nr:'5',navn:'Mekanisk ferdigstillelse',dato:'2027-06-01',dm:false},{nr:'11',navn:'Tett bygg',dato:'2026-11-15',dm:true,verdi:42000000},{nr:'7',navn:'Overtakelse',dato:'2027-10-15',o:true,dm:true}],team:{'@BYGGHERRE':'BH','Rådgivere prosjektering':'BH','@TE-(PL og PGL)':'TE'}}),
       k('fg202','fjordglott','FS2','Riving','Fjordby Riving AS',{brevnavn:'Fjordgløtt skole',teorg:'000 222 333',bhrep:'Kari Lunde',sum:24800000,cat:cat('Fjordgløtt skole – Riving',{board:null,endret:false})}),
       k('so301','solenga','SS1','Sykehjem og omsorgsboliger','Havnegata Entreprenør AS',{brevnavn:'Solenga sykehjem',websak:'25/01877',teorg:'000 333 444',terep:'Mads Eide',bhrep:'Amina Rashid',saker:3,sum:312000000,cat:cat('Solenga sykehjem'),
-        frister:[{nr:'7',navn:'Overtakelse',dato:'2027-06-30',d:std}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+        frister:[{nr:'7',navn:'Overtakelse',dato:'2027-06-30',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
       k('lu101','lunden','LB1','Nybygg barnehage','Berg og Strand AS',{brevnavn:'Lunden barnehage',teorg:'000 444 555',terep:'Oda Strand',bhrep:'Per Aasen',saker:2,sum:78200000,cat:cat('Lunden barnehage'),
-        frister:[{nr:'7',navn:'Overtakelse',dato:'2027-08-15',d:{g:'fast',belop:60000}}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+        frister:[{nr:'7',navn:'Overtakelse',dato:'2027-08-15',o:true,dm:true}],dag:{...MULKT,af:60000},team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
       k('st1','steinbrua','SB1','Utvidelse','Nordlia Bygg AS',{brevnavn:'Steinbrua barneskole',terep:'Silje Nordli',bhrep:'Jonas Vik',saker:0,cat:cat('Steinbrua barneskole'),team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
-      k('kv1','kvernhaugen','KB1','Grunnarbeid','Fjell og Fundament AS',{brevnavn:'Kvernhaugen brannstasjon',terep:'Tor Fjell',bhrep:'Kari Lunde',saker:5,sum:41000000,cat:cat('Kvernhaugen – Grunnarbeid'),frister:[{nr:'7',navn:'Overtakelse',dato:'2027-03-01',d:std}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
-      k('kv2','kvernhaugen','KB2','Brannstasjon','Havnegata Entreprenør AS',{brevnavn:'Kvernhaugen brannstasjon',terep:'Mads Eide',bhrep:'Kari Lunde',saker:0,sum:133000000,cat:cat('Kvernhaugen – Brannstasjon'),frister:[{nr:'7',navn:'Overtakelse',dato:'2028-01-15',d:std}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
-      k('be1','bekkefaret','BI1','Idrettshall','Berg og Strand AS',{brevnavn:'Bekkefaret idrettshall',terep:'Oda Strand',bhrep:'Jonas Vik',saker:6,sum:96400000,cat:cat('Bekkefaret idrettshall'),frister:[{nr:'7',navn:'Overtakelse',dato:'2026-05-30',d:std}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}})],
+      k('kv1','kvernhaugen','KB1','Grunnarbeid','Fjell og Fundament AS',{brevnavn:'Kvernhaugen brannstasjon',terep:'Tor Fjell',bhrep:'Kari Lunde',saker:5,sum:41000000,cat:cat('Kvernhaugen – Grunnarbeid'),frister:[{nr:'7',navn:'Overtakelse',dato:'2027-03-01',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('kv2','kvernhaugen','KB2','Brannstasjon','Havnegata Entreprenør AS',{brevnavn:'Kvernhaugen brannstasjon',terep:'Mads Eide',bhrep:'Kari Lunde',saker:0,sum:133000000,cat:cat('Kvernhaugen – Brannstasjon'),frister:[{nr:'7',navn:'Overtakelse',dato:'2028-01-15',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('be1','bekkefaret','BI1','Idrettshall','Berg og Strand AS',{brevnavn:'Bekkefaret idrettshall',terep:'Oda Strand',bhrep:'Jonas Vik',saker:6,sum:96400000,cat:cat('Bekkefaret idrettshall'),frister:[{nr:'7',navn:'Overtakelse',dato:'2026-05-30',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}})],
     /* Det integrasjonen ser i Catenda. */
     catenda:[
       {navn:'Høyås flerbrukshall',bibliotek:['Dokumenter','Modeller'],mapper:['Endringsmeldinger','Kontrakt','Tegninger'],boards:['Saker'],team:['@BYGGHERRE','@TE-(PL og PGL)','Arkitekt','Byggeplassledelse']},
@@ -275,10 +283,10 @@ function startdata(){
       {navn:'Fjordgløtt skole – Riving',bibliotek:['Dokumenter'],mapper:['Endringsmeldinger','Tegninger'],boards:['Avvik','RFI'],team:['@BYGGHERRE','@TE-(PL og PGL)','Miljørådgiver','Underentreprenører']}]};
 }
 let DB=startdata();
-const FRISTMAL=[['1','Prosjekteringsplan, fremdriftsplan, beslutningsplan'],['2','Oversendelse av prosjekttilpasset kvalitetsplan'],['3','Oppstart på byggeplass'],['4','Plan for sluttfasen'],['5','Mekanisk ferdigstillelse'],['6','Godkjent fullskalatest'],['7','Overtakelse','std'],['8','Overtakelse av utomhusarbeider','std'],['9','Oppstart prøvedrift'],['10','Godkjent prøvedrift']];
+const FRISTMAL=[['1','Prosjekteringsplan, fremdriftsplan, beslutningsplan'],['2','Oversendelse av prosjekttilpasset kvalitetsplan'],['3','Oppstart på byggeplass'],['4','Plan for sluttfasen'],['5','Mekanisk ferdigstillelse'],['6','Godkjent fullskalatest'],['7','Overtakelse',1],['8','Overtakelse av utomhusarbeider',1],['9','Oppstart prøvedrift'],['10','Godkjent prøvedrift']];
 const sorter=l=>l.sort((a,b)=>(Number(a.nr)||999)-(Number(b.nr)||999));
-const medmal=l=>sorter([...l.map(f=>({...f,d:{...f.d},fast:true})),...FRISTMAL.filter(([nr,navn])=>!l.some(f=>f.navn.toLowerCase()===navn.toLowerCase()||f.nr===nr)).map(([nr,navn,g])=>({nr,navn,dato:'',d:{g:g||'nei'}}))]);
-const NYF=()=>({bh:BH,bhorg:BHORG});
+const medmal=l=>sorter([...l.map(f=>({...f,fast:true})),...FRISTMAL.filter(([nr,navn])=>!l.some(f=>f.navn.toLowerCase()===navn.toLowerCase()||f.nr===nr)).map(([nr,navn,o])=>({nr,navn,dato:'',o:!!o,dm:!!o}))]);
+const NYF=()=>({bh:BH,bhorg:BHORG,ap:'1',am:'3 000',af:'',afast:false,bp:'1',bm:'1 500',bf:'',bfast:false});
 const NY=()=>({q:'',pid:null,ag:null,man:null,kode:'',navn:'',te:'',brevnavn:'',cq:'',cat:null,catapen:false,alleteam:false,frister:medmal([]),frist:null});
 let S={imp:'paa',merk:false,q:'',bare:false,apen:null,f:NYF(),feil:{},kvitt:null,ny:NY(),koble:{q:'',nr:null}};
 
@@ -297,11 +305,12 @@ function mangler(k){const m=[],side=s=>Object.values(k.team).includes(s);
   if(!side('BH')||!side('TE'))m.push(['team','team','Fordel teamene i Catenda.','En part kan ikke lese eller sende brev før den har et team.']);
   if(!k.cat.ny||!k.cat.endret)m.push(['webhooks','catenda','Registrer webhooks i Catenda.','Endringer i Catenda kommer ikke inn i Termino uten dem.']);
   return m}
-const boer=k=>[...(k.sum==null?['kontraktssum']:[]),...(!k.frister.length?['frister']:[]),...(!k.bhrep?['byggherrens representant']:[]),...(!k.terep?['totalentreprenørens representant']:[]),...(!k.websak?['saksnummer i Websak']:[])];
+const boer=k=>[...(k.sum==null?['kontraktssum']:[]),...(!k.frister.length?['frister']:[]),...(k.frister.some(f=>f.dm&&!f.o&&!f.verdi&&k.dag.bf==null)?['verdien av en delfrist']:[]),...(!k.bhrep?['byggherrens representant']:[]),...(!k.terep?['totalentreprenørens representant']:[]),...(!k.websak?['saksnummer i Websak']:[])];
 const kort=k=>{const m=mangler(k).map(x=>x[0]);return m.length?'Mangler '+m.join(', ').replace(/, ([^,]*)$/,' og $1'):'Klar til bruk'};
 const liste=a=>a.join(', ').replace(/, ([^,]*)$/,' og $1');
-const sats=(k,d)=>{if(d.g==='fast')return d.belop;if(d.g==='del')return Math.max(d.verdi*.001,1500);return k.sum==null?null:Math.max(k.sum*.001,3000)};
-const satstekst=(k,d)=>{const s=sats(k,d),t={std:'1 ‰ av kontraktssummen, minst 3 000 kr',del:`1 ‰ av verdien av delen (${kr(d.verdi)}), minst 1 500 kr`,fast:'avtalt fast beløp'}[d.g];return [s==null?'Kontraktssummen mangler':kr(Math.round(s))+' per dag',t]};
+const pr=n=>n.toLocaleString('nb-NO')+' ‰';
+const mulkt=(sum,d,f)=>f.o?d.af??(sum==null||!d.ap||d.am==null?null:Math.max(sum*d.ap/1000,d.am)):d.bf??(!f.verdi||!d.bp||d.bm==null?null:Math.max(f.verdi*d.bp/1000,d.bm));
+const krh=n=>kr(Math.round(n))+' per hverdag';
 const merk=(id,t)=>S.merk?`<div class="merknad"><b>${id}</b> ${t}</div>`:'';
 const mark=(t,q)=>{t=String(t??'');const i=q?t.toLowerCase().indexOf(q.toLowerCase()):-1;return i<0?e(t):e(t.slice(0,i))+`<mark>${e(t.slice(i,i+q.length))}</mark>`+e(t.slice(i+q.length))};
 
@@ -403,16 +412,24 @@ const teambekreft=te=>`${S.feil.team?`<p class="feilen">${S.feil.team}</p>`:''}<
 const TEAMHJELP='Medlemmene av teamet kan lese og sende brev for parten du velger. Et team som ikke er med, gir ingen tilgang. Medlemmene styres i Catenda.';
 const TEAMLAAS='Når kontrakten har fått saker, kan du legge til team, men ikke flytte eller fjerne dem.';
 const BOARDTILGANG='Sett tilgangen til boardet i Catenda: teamene skal kunne skrive, og «Alle brukere» skal ikke ha tilgang.';
-const FRISTVALG=()=>valg('fg','Dagmulkt',[['std','Standardsats for en overtakelsesfrist','1 ‰ av kontraktssummen, minst 3 000 kr per dag'],['del','Standardsats for en delfrist','1 ‰ av verdien av delen, minst 1 500 kr per dag'],['fast','Avtalt fast beløp per dag'],['nei','Fristen har ikke dagmulkt']]);
-const fristfelter=()=>`<div class="fristlinje">${felt('fnr','Nr.<span class="skjult"> i kontrakten</span>',{stille:true})}${felt('fnavn','Fristens navn')}${felt('fdato','Dato',{type:'date',stille:true})}</div>${FRISTVALG()}${S.f.fg==='del'?felt('fverdi','Verdien av delen',{b:'tall',enhet:'kr'}):''}${S.f.fg==='fast'?felt('fbelop','Beløp per dag',{b:'tall',enhet:'kr'}):''}`;
+const fristfelter=()=>`<div class="fristlinje">${felt('fnr','Nr.<span class="skjult"> i kontrakten</span>',{stille:true})}${felt('fnavn','Fristens navn')}${felt('fdato','Dato',{type:'date',stille:true})}</div><div class="krysslinje">${[['fdm','Dagmulktbelagt'],['fo','Overtakelsesfrist']].map(([n,t])=>`<label class="kryss"><input type="checkbox" data-f="${n}" ${S.f[n]?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
 const FL=()=>location.hash==='#ny'?S.ny:S.kf;
 const fristsum=()=>location.hash==='#ny'?tall(S.f.sum):naa().sum;
-const dagmulkt=(sum,d)=>{if(d.g==='nei')return '<span class="demp">Ingen</span>';const t=satstekst({sum},d);return sats({sum},d)==null?'1 ‰ av kontraktssummen<small>Minst 3 000 kr per dag</small>':`${t[0]}<small>${t[1][0].toUpperCase()+t[1].slice(1)}</small>`};
+const mulktfra=f=>({ap:f.afast?null:tall(f.ap),am:f.afast?null:tall(f.am),af:f.afast?tall(f.af):null,bp:f.bfast?null:tall(f.bp),bm:f.bfast?null:tall(f.bm),bf:f.bfast?tall(f.bf):null});
+const fristmulkt=()=>location.hash==='#ny'?mulktfra(S.f):naa().dag;
+const mulktfelt=d=>{const t=n=>n==null?'':n.toLocaleString('nb-NO');return {ap:t(d.ap??MULKT.ap),am:t(d.am??MULKT.am),af:t(d.af),afast:d.af!=null,bp:t(d.bp??MULKT.bp),bm:t(d.bm??MULKT.bm),bf:t(d.bf),bfast:d.bf!=null}};
+const mulktfeil=f=>Object.fromEntries(['a','b'].flatMap(x=>f[x+'fast']?(tall(f[x+'f'])?[]:[[x+'f','Skriv beløpet per hverdag.']]):[...(tall(f[x+'p'])?[]:[[x+'p','Skriv promillen.']]),...(tall(f[x+'m'])?[]:[[x+'m','Skriv minstebeløpet.']])]));
+const mulktgir=()=>{const d=mulktfra(S.f),sum=location.hash==='#ny'?tall(S.f.sum):naa().sum,x=mulkt(sum,d,{o:true});return S.f.afast?'Gjelder i stedet for promillen.':sum==null?'Beløpet regnes ut når kontraktssummen er fylt ut.':x==null?'':`Gir ${krh(x)}.`};
+function mulktskjema(){const inn=(n,l,w)=>`<span class="ramme ${S.feil[n]?'rod':''}" style="width:${w}px"><input id="f-${n}" type="text" data-f="${n}" value="${e(S.f[n]??'')}" aria-label="${l}" ${S.feil[n]?'aria-invalid="true"':''} aria-required="true" autocomplete="off"></span>`;
+  const blokk=(x,t,av,under)=>`<div role="group" aria-labelledby="m-${x}"><h3 id="m-${x}">${t}</h3><div class="setning">${S.f[x+'fast']?`${inn(x+'f','Fast beløp per hverdag for '+t.toLowerCase(),130)} <span>kr per hverdag</span>`:`${inn(x+'p','Promille for '+t.toLowerCase(),64)} <span>‰ av ${av}, minst</span> ${inn(x+'m','Minstebeløp for '+t.toLowerCase(),104)} <span>kr per hverdag</span>`}</div>${['p','m','f'].map(y=>S.feil[x+y]?`<p class="feilen">${S.feil[x+y]}</p>`:'').join('')}<p class="demp">${under}</p><p>${lenke('mulktmaate:'+x,`Bruk ${S.f[x+'fast']?'promille og minstebeløp':'et avtalt fast beløp'}<span class="skjult"> for ${t.toLowerCase()}</span>`,'dempet')}</p></div>`;
+  return `<div class="mulkt">${blokk('a','Overtakelsesfrister','kontraktssummen',`<span id="mulktgir" role="status">${mulktgir()}</span>`)}${blokk('b','Delfrister','verdien av delen','Verdien av delen fylles ut på fristen.')}</div>`}
+const MULKTHJELP='Satsene er fra malen i kontraktsgrunnlaget. Endre dem hvis kontrakten sier noe annet.';
 const fristtall=l=>{const n=l.filter(f=>f.dato).length;return n?`${n} av ${l.length} frister har dato og registreres.`:'Ingen av fristene har dato ennå.'};
-const fristlesing=k=>`<table class="stabel fristtabell"><thead><tr><th>Nr.</th><th>Frist</th><th>Dato</th><th>Dagmulkt</th></tr></thead><tbody>${sorter([...k.frister]).map(f=>`<tr><td class="nr">${e(f.nr)}</td><td class="navn">${e(f.navn)}</td><td class="dag">${dato(f.dato)}</td><td data-l="Dagmulkt:">${dagmulkt(k.sum,f.d)}</td></tr>`).join('')}</tbody></table>`;
-function fristskjema(){const L=FL(),sum=fristsum(),ny=L.frist==='ny',laast=location.hash!=='#ny'&&naa().saker>0;
+const verdigir=(f,d)=>{const x=mulkt(null,d,f);return d.bf!=null?`Gir ${krh(x)}.`:x==null?'Uten verdien kan ikke dagmulkten regnes.':`Gir ${krh(x)}.`};
+const fristlesing=k=>`<table class="stabel fristtabell"><thead><tr><th>Nr.</th><th>Frist</th><th>Dato</th><th>Dagmulktbelagt</th></tr></thead><tbody>${sorter([...k.frister]).map(f=>`<tr><td class="nr">${e(f.nr)}</td><td class="navn">${e(f.navn)}</td><td class="dag">${dato(f.dato)}</td><td data-l="Dagmulktbelagt:">${f.dm?'Ja':'<span class="demp">Nei</span>'}${f.dm&&!f.o?`<small>${k.dag.bf==null&&f.verdi?`Verdien av delen er ${kr(f.verdi)}. `:''}${verdigir(f,k.dag)}</small>`:''}</td></tr>`).join('')}</tbody></table>`;
+function fristskjema(){const L=FL(),d=fristmulkt(),ny=L.frist==='ny',laast=location.hash!=='#ny'&&naa().saker>0;
   const apen=i=>`<tr class="apen"><td colspan="5"><div class="skjema" id="f-frist" tabindex="-1">${fristfelter()}${S.feil.frist?`<p class="feilen">${S.feil.frist}</p>`:''}<div class="knapper" style="margin-top:4px"><button type="button" class="knapp" data-h="fristLagre">${ny?'Legg til fristen':'Bruk endringen'}</button>${lenke('fristAvbryt','Avbryt','dempet')}${ny||laast&&L.frister[i].fast?'':lenke('fristFjern:'+i,'Fjern fristen','dempet')}</div></div></td></tr>`;
-  return `<table class="stabel fristtabell" id="f-frister" tabindex="-1"><thead><tr><th>Nr.</th><th>Frist</th><th>Dato</th><th>Dagmulkt</th><th><span class="skjult">Handling</span></th></tr></thead><tbody>${L.frister.map((f,i)=>L.frist===i?apen(i):`<tr class="${f.dato?'':'uten'}"><td class="nr">${e(f.nr)}</td><td class="navn">${e(f.navn)}</td><td class="dag"><div class="felt"><div class="ramme"><input type="date" aria-label="Dato for ${e(f.navn)}" data-fd="${i}" value="${f.dato||''}"></div></div></td><td data-sats="${i}" data-l="Dagmulkt:">${dagmulkt(sum,f.d)}</td><td class="h">${lenke('fristApne:'+i,`Endre<span class="skjult"> ${e(f.navn)}</span>`,'dempet')}</td></tr>`).join('')}${ny?apen(-1):''}</tbody></table>
+  return `<table class="stabel fristtabell" id="f-frister" tabindex="-1"><thead><tr><th>Nr.</th><th>Frist</th><th>Dato</th><th>Dagmulktbelagt</th><th><span class="skjult">Handling</span></th></tr></thead><tbody>${L.frister.map((f,i)=>L.frist===i?apen(i):`<tr class="${f.dato?'':'uten'}"><td class="nr">${e(f.nr)}</td><td class="navn">${e(f.navn)}</td><td class="dag"><div class="felt"><div class="ramme"><input type="date" aria-label="Dato for ${e(f.navn)}" data-fd="${i}" value="${f.dato||''}"></div></div></td><td class="dm"><label class="kryss"><input type="checkbox" data-dm="${i}" ${f.dm?'checked':''} aria-label="${e(f.navn)} er dagmulktbelagt"><span class="smal" aria-hidden="true">Dagmulktbelagt</span></label>${f.dm&&!f.o?`${d.bf!=null?'':`<div class="felt"><label for="fv${i}">Verdien av delen</label><div class="ramme"><input id="fv${i}" type="text" data-fv="${i}" value="${f.verdi?f.verdi.toLocaleString('nb-NO'):''}" autocomplete="off"><span class="enhet">kr</span></div></div>`}<small data-gir="${i}">${verdigir(f,d)}</small>`:''}</td><td class="h">${lenke('fristApne:'+i,`Endre<span class="skjult"> ${e(f.navn)}</span>`,'dempet')}</td></tr>`).join('')}${ny?apen(-1):''}</tbody></table>
     ${S.feil.frister?`<p class="feilen">${S.feil.frister}</p>`:''}<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:16px">${ny?'<span></span>':lenke('fristApne:ny',I('pluss')+'Legg til en annen frist','dempet')}<span class="demp" id="fristtall" role="status">${fristtall(L.frister)}</span></div>`}
 const FRISTHJELP='Fristene er fra malen i kontraktsgrunnlaget. Fyll ut datoene som står i kontrakten. En frist uten dato registreres ikke.';
 /* Feltene om partene, side om side. Etiketten er kort, og skjermleseren får hele navnet. */
@@ -440,9 +457,10 @@ function kontraktside(k){const p=P(k.pid),m=mangler(k),b=boer(k),laast=k.saker>0
     :`<dl class="linjer">${['BH','TE'].map(s=>{const t=Object.keys(k.team).filter(x=>k.team[x]===s);return linje(s==='BH'?'Byggherren':'Totalentreprenøren',t.length?t.map(e).join('<br>'):'<span class="mangler">Ingen team</span>')}).join('')}</dl>`;
   const summen=A==='sum'?`<div class="skjema">${felt('sum','Kontraktssum',{b:'tall',enhet:'kr',hjelp:'Oppgi summen eks. mva.'})}${lagre('lagreSum:'+k.id)}</div>`
     :`<dl class="linjer">${linje('Sum eks. mva.',k.sum==null?'':kr(k.sum))}</dl>${k.sum==null?`<p class="demp" style="margin-top:8px;max-width:62ch">${UTENVERDI}</p>`:''}`;
+  const oa=mulkt(k.sum,k.dag,{o:true}),mulkten=A==='mulkt'?`${mulktskjema()}${lagre('lagreMulkt:'+k.id)}`:`<dl class="linjer">${linje('Overtakelsesfrister',k.dag.af!=null?`${krh(k.dag.af)}<small>Avtalt fast beløp</small>`:oa==null?`${pr(k.dag.ap)} av kontraktssummen<small>Minst ${krh(k.dag.am)}</small>`:`${krh(oa)}<small>${pr(k.dag.ap)} av kontraktssummen, minst ${kr(k.dag.am)}</small>`)}${linje('Delfrister',k.dag.bf!=null?`${krh(k.dag.bf)}<small>Avtalt fast beløp</small>`:`${pr(k.dag.bp)} av verdien av delen<small>Minst ${krh(k.dag.bm)}</small>`)}</dl>`;
   const frister=A==='frister'?`${fristskjema()}${lagre('lagreFrister:'+k.id)}`:k.frister.length?fristlesing(k):`<p class="tom">Ingen frister er registrert.</p><p class="demp" style="margin-top:8px;max-width:62ch">${UTENVERDI}</p>`;
   return skall(p,k.id,`<h1 tabindex="-1">${e(k.navn)}</h1><p class="under">${e(k.kode)} · ${e(k.te)} · ${k.saker?k.saker+(k.saker===1?' sak':' saker'):'Ingen saker ennå'}</p>${kvitt()}${status}${sperret(p,k)}${feilliste()}
-    ${seksjon('kontrakten','Kontrakten',kontrakten,{endre:1})}${seksjon('partene','Partene',partene,{endre:1})}${seksjon('catenda','Catenda',catenda,{endre:1})}${seksjon('team','Team i Catenda',team,{endre:1,ingress:A==='team'?'':'Teamene bestemmer hvem som kan lese og sende brev. Medlemmene styres i Catenda.'})}${seksjon('sum','Kontraktssum',summen,{endre:1})}${seksjon('frister','Frister',frister,{endre:1,ingress:A==='frister'?FRISTHJELP:''})}`)}
+    ${seksjon('kontrakten','Kontrakten',kontrakten,{endre:1})}${seksjon('partene','Partene',partene,{endre:1})}${seksjon('catenda','Catenda',catenda,{endre:1})}${seksjon('team','Team i Catenda',team,{endre:1,ingress:A==='team'?'':'Teamene bestemmer hvem som kan lese og sende brev. Medlemmene styres i Catenda.'})}${seksjon('sum','Kontraktssum',summen,{endre:1})}${seksjon('mulkt','Dagmulkt',mulkten,{endre:1,ingress:A==='mulkt'?MULKTHJELP:''})}${seksjon('frister','Frister',frister,{endre:1,ingress:A==='frister'?FRISTHJELP:''})}`)}
 
 /* Registreringen av en kontrakt */
 function nyteam(n,c){const std=stdteam(c.team),forst=c.team.filter(t=>std[t]||(S.f.team?.[t]||'-')!=='-'),rest=c.team.filter(t=>!forst.includes(t)),vis=n.alleteam?[...forst,...rest]:forst;
@@ -468,7 +486,8 @@ function nyside(){const n=S.ny,q=n.q.trim(),valgtP=n.pid&&P(n.pid),valgtA=n.ag&&
     <section class="seksjon"><div class="shode"><h2>Partene</h2></div><p>Bare navnene må fylles ut nå.</p>${parterfelter()}</section>
     <section class="seksjon"><div class="shode"><h2 id="t-nycat" tabindex="-1">Catenda</h2></div><div class="skjema">${kat}</div></section>
     <section class="seksjon"><div class="shode"><h2>Team i Catenda</h2></div><div class="skjema" style="max-width:680px;gap:16px">${c?nyteam(n,c):'<p class="demp">Velg Catenda-prosjektet først.</p>'}</div></section>
-    <section class="seksjon"><div class="shode"><h2>Kontraktssum</h2></div><div class="skjema">${felt('sum','Sum eks. mva.',{b:'tall',enhet:'kr',valgfri:1})}</div></section>
+    <section class="seksjon"><div class="shode"><h2>Kontraktssum</h2></div><p>Kan fylles ut senere.</p><div class="skjema">${felt('sum','Sum eks. mva.',{b:'tall',enhet:'kr',stille:true})}</div></section>
+    <section class="seksjon"><div class="shode"><h2>Dagmulkt</h2></div><p>${MULKTHJELP}</p>${mulktskjema()}</section>
     <section class="seksjon"><div class="shode"><h2>Frister</h2></div><p>${FRISTHJELP}</p>${fristskjema()}</section>
     <div class="knapper"><button type="button" class="knapp primaer" data-h="registrer">Registrer kontrakt</button><a class="knapp" href="#prosjekter">Avbryt</a></div></main>`}
 
@@ -489,14 +508,14 @@ const apne=(id,f={})=>{S.apen=id;S.f=f;S.feil={};S.kvitt=null};
 const ferdig=t=>{S.apen=null;S.f={};S.feil={};S.kvitt=t};
 const naa=()=>K(location.hash.slice(3));
 const tall=v=>{const n=Number(String(v??'').replace(/\s/g,'').replace(',','.'));return v&&n>0?n:null};
-const fristfeil=(f,ny)=>({...(!f.fnavn&&{fnavn:'Skriv fristens navn.'}),...(ny&&!f.fdato&&{fdato:'Velg datoen.'}),...(!f.fg&&{fg:'Velg dagmulkten.'}),...(f.fg==='del'&&!tall(f.fverdi)&&{fverdi:'Skriv verdien av delen.'}),...(f.fg==='fast'&&!tall(f.fbelop)&&{fbelop:'Skriv beløpet per dag.'})});
-const fristav=f=>({navn:f.fnavn,nr:f.fnr||'',dato:f.fdato,d:{g:f.fg,...(f.fg==='del'?{verdi:tall(f.fverdi)}:{}),...(f.fg==='fast'?{belop:tall(f.fbelop)}:{})}});
+const fristfeil=(f,ny)=>({...(!f.fnavn&&{fnavn:'Skriv fristens navn.'}),...(ny&&!f.fdato&&{fdato:'Velg datoen.'})});
+const fristav=f=>({navn:f.fnavn,nr:f.fnr||'',dato:f.fdato,o:!!f.fo,dm:!!f.fdm});
 let fokus=null;
 const feilfokus=()=>{const f=Object.keys(S.feil);fokus=f.length>1?'feilliste':'f-'+f[0]};
 const gaa=h=>{if(location.hash==='#'+h)tegn();else{history.pushState(null,'','#'+h);naviger()}};
 const H={
   apne(id){const k=naa();const f={kontrakten:()=>({kode:k.kode,navn:k.navn,brevnavn:k.brevnavn,websak:k.websak}),partene:()=>({bh:k.bh,bhorg:k.bhorg??BHORG,bhrep:k.bhrep,bhrolle:k.bhrolle,te:k.te,teorg:k.teorg,terep:k.terep,terolle:k.terolle}),
-    catenda:()=>({cprosjekt:k.cat.prosjekt,bibliotek:k.cat.bibliotek,mappe:k.cat.mappe,board:k.cat.board||stdcat(catvalg(k)).board}),team:()=>({team:Object.keys(k.team).length?{...k.team}:stdteam(DB.catenda.find(x=>x.navn===k.cat.prosjekt)?.team||[]),en:false}),sum:()=>({sum:k.sum==null?'':k.sum.toLocaleString('nb-NO')}),frister:()=>{S.kf={frister:medmal(k.frister),frist:null};return {}}}[id]();apne(id,f);fokus=id==='sum'?'f-sum':'t-'+id},
+    catenda:()=>({cprosjekt:k.cat.prosjekt,bibliotek:k.cat.bibliotek,mappe:k.cat.mappe,board:k.cat.board||stdcat(catvalg(k)).board}),team:()=>({team:Object.keys(k.team).length?{...k.team}:stdteam(DB.catenda.find(x=>x.navn===k.cat.prosjekt)?.team||[]),en:false}),sum:()=>({sum:k.sum==null?'':k.sum.toLocaleString('nb-NO')}),mulkt:()=>mulktfelt(k.dag),frister:()=>{S.kf={frister:medmal(k.frister),frist:null};return {}}}[id]();apne(id,f);fokus=id==='sum'?'f-sum':'t-'+id},
   avbryt(){const a=S.apen;ferdig(null);fokus=a==='flytt'?'t-kontrakten':a&&document.getElementById('t-'+a)?'t-'+a:null},
   til(id){fokus=id},
   nullstillSok(){S.q='';S.bare=false;fokus='sok'},
@@ -523,13 +542,15 @@ const H={
   webhooks(id){Object.assign(K(id).cat,{ny:true,endret:true});ferdig('Webhooks er registrert i Catenda for nye og endrede saker.')},
   lagreTeam(id){const t=Object.fromEntries(Object.entries(S.f.team).filter(x=>x[1]!=='-')),v=Object.values(t);S.feil={};if(!v.includes('BH')||!v.includes('TE'))S.feil.team='Velg minst ett team for byggherren og ett for totalentreprenøren.';if(!S.f.en)S.feil.en='Bekreft at teamene hører til samme totalentreprenør.';if(Object.keys(S.feil).length)return feilfokus();K(id).team=t;ferdig('Teamene er lagret.')},
   lagreSum(id){const n=tall(S.f.sum);if(!n){S.feil={sum:'Skriv kontraktssummen.'};return feilfokus()}K(id).sum=n;ferdig('Kontraktssummen er lagret.')},
+  lagreMulkt(id){S.feil=mulktfeil(S.f);if(Object.keys(S.feil).length)return feilfokus();K(id).dag=mulktfra(S.f);ferdig('Dagmulkten er lagret og gjelder alle fristene i kontrakten.')},
+  mulktmaate(x){S.f[x+'fast']=!S.f[x+'fast'];for(const y of ['p','m','f'])delete S.feil[x+y];fokus='f-'+x+(S.f[x+'fast']?'f':'p')},
   lagreFrister(id){const k=K(id),l=S.kf.frister;S.feil={};if(S.kf.frist!=null)S.feil.frist='Bruk endringen i fristen, eller avbryt den.';else if(k.saker>0&&l.some(f=>f.fast&&!f.dato))S.feil.frister='En registrert frist må ha en dato. Den kan ikke fjernes når kontrakten har saker.';
     if(Object.keys(S.feil).length)return feilfokus();k.frister=l.filter(f=>f.dato).map(({fast,...f})=>f);ferdig('Fristene er lagret.')},
-  fristApne(i){const L=FL(),f=i==='ny'?{nr:'',navn:'',dato:'',d:{}}:L.frister[i];L.frist=i==='ny'?'ny':+i;S.feil={};Object.assign(S.f,{fnavn:f.navn,fnr:f.nr,fdato:f.dato,fg:f.d.g,fverdi:f.d.verdi?.toLocaleString('nb-NO')||'',fbelop:f.d.belop?.toLocaleString('nb-NO')||''});fokus=i==='ny'?'f-fnavn':'f-frist'},
+  fristApne(i){const L=FL(),f=i==='ny'?{nr:'',navn:'',dato:''}:L.frister[i];L.frist=i==='ny'?'ny':+i;S.feil={};Object.assign(S.f,{fnavn:f.navn,fnr:f.nr,fdato:f.dato,fdm:!!f.dm,fo:!!f.o});fokus=i==='ny'?'f-fnavn':'f-frist'},
   fristAvbryt(){FL().frist=null;S.feil={};fokus='f-frister'},
   fristFjern(i){const L=FL();L.frister.splice(+i,1);L.frist=null;S.feil={};fokus='f-frister'},
   fristLagre(){const L=FL(),i=L.frist,F=S.feil=fristfeil(S.f,i==='ny'),andre=L.frister.filter((_,j)=>j!==i),f=fristav(S.f);if(!F.fnavn&&andre.some(x=>x.navn.toLowerCase()===f.navn.toLowerCase()))F.fnavn='Kontrakten har alt en frist med dette navnet.';if(f.nr&&andre.some(x=>x.nr===f.nr))F.fnr='Kontrakten har alt en frist med dette nummeret.';
-    if(Object.keys(F).length)return feilfokus();if(i==='ny')L.frister.push(f);else L.frister[i]={...f,fast:L.frister[i].fast};sorter(L.frister);L.frist=null;fokus='f-frister'},
+    if(Object.keys(F).length)return feilfokus();if(i==='ny')L.frister.push(f);else L.frister[i]={...L.frister[i],...f};sorter(L.frister);L.frist=null;fokus='f-frister'},
   nyKontrakt(pid){S.egen=false;S.ny=NY();S.f=NYF();S.feil={};if(pid){S.ny.pid=pid;S.f.brevnavn=bnavn(P(pid));S.f.kode=forslag(S.f.brevnavn)}behold=null;nyKlar=true;gaa('ny')},
   nyVelg(t,id){if(t==='p'){S.ny.pid=id;S.f.brevnavn=bnavn(P(id));if(!S.egen)S.f.kode=forslag(S.f.brevnavn)}else{S.ny.ag=id;S.f.brevnavn=''}delete S.feil.prosjekt;fokus='f-navn'},
   nyBytt(){Object.assign(S.ny,{pid:null,ag:null,man:null});fokus='f-prosjekt'},
@@ -544,11 +565,11 @@ const H={
     if(!f.navn)F.navn='Skriv kontraktens navn.';if(!f.bh)F.bh='Skriv navnet på byggherren.';if(!f.te)F.te='Skriv navnet på totalentreprenøren.';if(!f.brevnavn)F.brevnavn='Skriv navnet slik det står i kontrakten.';const kf=kodefeil(f.kode);if(kf)F.kode=kf;
     if(!n.cat)F.cat='Velg Catenda-prosjektet.';else{if(!f.bibliotek)F.bibliotek='Velg biblioteket.';if(!f.mappe)F.mappe='Velg mappen.';if(!f.board)F.board='Velg et board.';
       const v=Object.values(f.team).filter(x=>x!=='-');if(v.length){if(!v.includes('BH')||!v.includes('TE'))F.team='Velg minst ett team for hver part, eller sett alle til «Ikke med» og fordel dem senere.';if(!f.en)F.en='Bekreft at teamene hører til samme totalentreprenør.'}}
-    if(f.sum&&!tall(f.sum))F.sum='Skriv kontraktssummen med tall.';if(n.frist!=null)F.frist='Bruk endringen i fristen, eller avbryt den.';
+    Object.assign(F,mulktfeil(f));if(f.sum&&!tall(f.sum))F.sum='Skriv kontraktssummen med tall.';if(n.frist!=null)F.frist='Bruk endringen i fristen, eller avbryt den.';
     if(Object.keys(F).length)return feilfokus();
     let pid=n.pid;if(!pid){pid='ny'+Date.now();DB.prosjekter.push({id:pid,ag:n.ag,her:n.man?{navn:f.pnavn,nr:f.pnr||''}:{}})}
     const nyttboard=f.board==='+';if(nyttboard)DB.catenda.find(x=>x.navn===n.cat).boards.push(STD.board);
-    const id='k'+Date.now();DB.kontrakter.push({id,pid,kode:f.kode,navn:f.navn,te:f.te,teorg:f.teorg||'',brevnavn:f.brevnavn,websak:f.websak||'',terep:f.terep||'',terolle:f.terolle||'',bh:f.bh,bhrep:f.bhrep||'',bhrolle:f.bhrolle||'',saker:0,bhorg:f.bhorg||'',sum:tall(f.sum),frister:n.frister.filter(x=>x.dato),team:Object.fromEntries(Object.entries(f.team).filter(x=>x[1]!=='-')),cat:{prosjekt:n.cat,bibliotek:f.bibliotek,mappe:f.mappe,board:nyttboard?STD.board:f.board,ny:true,endret:true}});
+    const id='k'+Date.now();DB.kontrakter.push({id,pid,kode:f.kode,navn:f.navn,te:f.te,teorg:f.teorg||'',brevnavn:f.brevnavn,websak:f.websak||'',terep:f.terep||'',terolle:f.terolle||'',bh:f.bh,bhrep:f.bhrep||'',bhrolle:f.bhrolle||'',saker:0,bhorg:f.bhorg||'',sum:tall(f.sum),dag:mulktfra(f),frister:n.frister.filter(x=>x.dato),team:Object.fromEntries(Object.entries(f.team).filter(x=>x[1]!=='-')),cat:{prosjekt:n.cat,bibliotek:f.bibliotek,mappe:f.mappe,board:nyttboard?STD.board:f.board,ny:true,endret:true}});
     behold=`Kontrakten er registrert som ${f.kode}. ${nyttboard?'Boardet «Endringsmeldinger» og webhooks':'Webhooks'} er opprettet i Catenda.${nyttboard?' '+BOARDTILGANG:''}`;gaa('k-'+id)},
   nullstill(){DB=startdata();S={...S,q:'',bare:false,apen:null,f:{},feil:{},kvitt:null,ny:NY()};gaa('prosjekter')}
 };
@@ -557,7 +578,7 @@ let behold=null,nyKlar=false;
 /* Tegningen */
 const SPOR={prosjekter:'U-1 · U-14 · D-1',ny:'U-4 · U-5 · U-6 · U-7 · U-10 · D-1 · D-5 · D-6',p:'U-2 · U-8 · U-14 · D-2 · D-4',koble:'U-9 · D-7',k:'U-2 · U-3 · U-5 · U-10 · U-11 · U-12 · U-13 · D-3 · D-4 · D-6 · D-7 · D-8'};
 function proto(){const r=(n,v,a)=>`<div class="rad3" role="radiogroup" aria-label="${n}">${a.map(([x,l])=>`<label><input type="radio" name="p-${v}" data-p="${v}" value="${x}" ${S[v]===x?'checked':''}>${l}</label>`).join('')}</div>`;
-  document.getElementById('proto').innerHTML=`<aside class="proto" aria-label="Valg for prototypen"><span>Prototype 13 med fiktive data</span><span class="gruppen">Agresso ${r('Agresso','imp',[['paa','Hentet'],['feilet','Feilet'],['av','Ikke på plass']])}</span><label class="kryss"><input type="checkbox" data-c="merk" ${S.merk?'checked':''}>Vis sporbarhet</label>${lenke('nullstill','Start på nytt')}</aside>`}
+  document.getElementById('proto').innerHTML=`<aside class="proto" aria-label="Valg for prototypen"><span>Prototype 14 med fiktive data</span><span class="gruppen">Agresso ${r('Agresso','imp',[['paa','Hentet'],['feilet','Feilet'],['av','Ikke på plass']])}</span><label class="kryss"><input type="checkbox" data-c="merk" ${S.merk?'checked':''}>Vis sporbarhet</label>${lenke('nullstill','Start på nytt')}</aside>`}
 function tegn(){const h=location.hash.slice(1)||'prosjekter',id=h.replace(/^(p|k|koble)-/,'');let v;
   if(h==='ny')v=nyside();else if(h.startsWith('koble-')&&P(id)&&!P(id).ag&&S.imp!=='av')v=kobleside(P(id));
   else if(h.startsWith('p-')||h.startsWith('koble-')){const p=P(id);v=!p?oversikt():prosjektside(p)}
@@ -570,12 +591,15 @@ function tegn(){const h=location.hash.slice(1)||'prosjekter',id=h.replace(/^(p|k
   fokus=null}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-h]');if(!b)return;const s=b.dataset.h,i=s.indexOf(':'),n=i<0?s:s.slice(0,i),a=i<0?'':s.slice(i+1),for1=location.hash;
   H[n](...(n==='nyCat'?[a]:a.split(',')));if(location.hash===for1)tegn()});
+const mulktnaa=()=>{const m=document.getElementById('mulktgir');if(m)m.textContent=mulktgir();document.querySelectorAll('[data-gir]').forEach(x=>{x.textContent=verdigir(FL().frister[x.dataset.gir],fristmulkt())})};
 document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
   if(d.q){const[a,b]=d.q.split('.');if(b)S[a][b]=t.value;else S[a]=t.value;tegn()}
+  else if(d.fv){FL().frister[d.fv].verdi=tall(t.value);mulktnaa()}
   else if(d.fd){const l=FL().frister;l[d.fd].dato=t.value;t.closest('tr').classList.toggle('uten',!t.value);document.getElementById('fristtall').textContent=fristtall(l)}
-  else if(d.f){if(d.f==='sum')document.querySelectorAll('[data-sats]').forEach(x=>{x.innerHTML=dagmulkt(tall(t.value),FL().frister[x.dataset.sats].d)});if(d.f==='kode')S.egen=!!t.value;S.f[d.f]=t.type==='checkbox'?t.checked:t.value;if(location.hash==='#ny'&&(d.f==='brevnavn'||(d.f==='pnavn'&&!S.f.brevnavn))&&!S.egen){S.f.kode=forslag(t.value);const k=document.getElementById('f-kode');if(k)k.value=S.f.kode}if(d.f==='te'){const st=document.getElementById('sammete');if(st)st.hidden=t.value===naa().te}{const tn=document.getElementById('tenavn');if(tn&&d.f==='te'&&location.hash==='#ny')tn.textContent=t.value||'samme totalentreprenør'}const mm=document.getElementById('merking');if(mm)mm.querySelector('b').textContent=((S.f.kode||'').trim().toUpperCase()||'…')+'-KOE-001-01';if(S.feil[d.f]||(S.feil.kode&&S.f.kode)){delete S.feil[d.f];if(d.f!=='navn'&&d.f!=='te')delete S.feil.kode;tegn()}}});
+  else if(d.f){if(d.f==='kode')S.egen=!!t.value;S.f[d.f]=t.type==='checkbox'?t.checked:t.value;if(location.hash==='#ny'&&(d.f==='brevnavn'||(d.f==='pnavn'&&!S.f.brevnavn))&&!S.egen){S.f.kode=forslag(t.value);const k=document.getElementById('f-kode');if(k)k.value=S.f.kode}if(['sum','ap','am','af','bp','bm','bf'].includes(d.f))mulktnaa();if(d.f==='te'){const st=document.getElementById('sammete');if(st)st.hidden=t.value===naa().te}{const tn=document.getElementById('tenavn');if(tn&&d.f==='te'&&location.hash==='#ny')tn.textContent=t.value||'samme totalentreprenør'}const mm=document.getElementById('merking');if(mm)mm.querySelector('b').textContent=((S.f.kode||'').trim().toUpperCase()||'…')+'-KOE-001-01';if(S.feil[d.f]||(S.feil.kode&&S.f.kode)){delete S.feil[d.f];if(d.f!=='navn'&&d.f!=='te')delete S.feil.kode;tegn()}}});
 document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;
   if(d.r){S.f[d.r]=t.value;delete S.feil[d.r];tegn();const x=document.querySelector(`[data-r="${d.r}"][value="${CSS.escape(t.value)}"]`);x?.focus()}
+  else if(d.dm){const f=FL().frister[d.dm];f.dm=t.checked;tegn();document.querySelector(t.checked&&!f.o&&document.getElementById('fv'+d.dm)?'#fv'+d.dm:`[data-dm="${d.dm}"]`)?.focus()}
   else if(d.team){S.f.team[d.team]=t.value;if(S.feil.team){delete S.feil.team;tegn();document.querySelector(`[data-team="${CSS.escape(d.team)}"]:checked`)?.focus()}}
   else if(d.c){S[d.c]=t.checked;tegn()}
   else if(d.p){S[d.p]=t.value;S.apen=null;tegn();document.querySelector(`[data-p="${d.p}"]:checked`)?.focus()}});
