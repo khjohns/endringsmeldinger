@@ -38,6 +38,7 @@ import { ukjenteFeltmelding } from '../src/lib/kontroll/kroppsfelt.ts';
 import { feilsvar, FOR_STOR, lesInntil, reserveFor, svarhoder } from './inngang.ts';
 import { PROSJEKTRUTER } from './prosjekter.ts';
 import { SAKSLISTERUTER } from './saksliste.ts';
+import { RAPPORTRUTER } from './rapport.ts';
 import { KONTRAKTSFRISTRUTER } from './kontraktsfrister.ts';
 import { lesFil, VEDLEGG_FOER_SAKEN, VEDLEGGSRUTER } from './vedlegg.ts';
 import { BREVRUTER } from './brev.ts';
@@ -127,6 +128,7 @@ export const RUTER: readonly Rute[] = [
   ...INNLOGGINGSRUTER,
   ...PROSJEKTRUTER,
   ...SAKSLISTERUTER,
+  ...RAPPORTRUTER,
   ...KONTRAKTSFRISTRUTER,
   ...GODKJENNERRUTER,
   VENTENDE_PAKKER,
