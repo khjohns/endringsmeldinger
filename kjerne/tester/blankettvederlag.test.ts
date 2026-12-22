@@ -261,7 +261,7 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
 });
 
 describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
-  const INNSIGELSEN =
+  const innsigelsen =
     'Varsel før oppstart punkt 34.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
   const regningen = (utdypninger?: Record<string, string>) => {
     const { s } = medKravet([REGNING], {}, PAABEROPELSE);
@@ -272,13 +272,13 @@ describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
     expect(regningen()).toEqual([
       'P1\tPumping\tRegningsarbeid\tEtter regning',
       'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
-      INNSIGELSEN,
+      innsigelsen,
     ]);
   });
 
   it('begrunnelsen er valgfri og står etter innsigelsen', () => {
     expect(regningen({ P1: 'Pumpingen startet før varselet.' }).slice(-3)).toEqual([
-      INNSIGELSEN,
+      innsigelsen,
       'Byggherrens begrunnelse',
       'Pumpingen startet før varselet.',
     ]);
