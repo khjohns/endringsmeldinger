@@ -45925,7 +45925,7 @@ forhold = [
   { art = "utvider", vedtak = "vs-u124" },
 ]
 folge = '''
-Endrer ordene «i et eget brev» i beslutningsdelen i VS-U96, «Varselet om fristforlengelse sendes fra skjemaet for fristen, i et eget brev», som kom fra VS-U71, og i VS-U93 punkt 1, «Varselet sendes i et eget brev». Resten av setningene er ikke endret. Utvider VS-U123, som gjelder vederlagsjustering og fristforlengelse i samme brev når saken opprettes, og «Avvises ett varsel, sendes ingenting» i VS-U124 til en sak som finnes. Når et krav også er varselet, står i VS-U86 punkt 7–9 og VS-U96 punkt 22 og er uendret. Spørsmålet ble stilt i designsløyfa i #3155.'''
+Endrer ordene «i et eget brev» i beslutningsdelen i VS-U96, «Varselet om fristforlengelse sendes fra skjemaet for fristen, i et eget brev», som kom fra VS-U71, og i VS-U93 punkt 1, «Varselet sendes i et eget brev». Resten av setningene er ikke endret. Utvider VS-U123, som gjelder varsler om vederlagsjustering og fristforlengelse i samme brev når saken opprettes, til krav, oppdaterte krav og varsler i en sak som finnes, og «Avvises ett varsel, sendes ingenting» i VS-U124 til alle utsagnene i et slikt brev. Setningen «Unntaket fra kravet om eget fristbrev gjelder bare ved opprettelse» i Følge hos VS-U123 gjelder ikke lenger. Når et krav også er varselet, står i VS-U86 punkt 7–9 og VS-U96 punkt 22 og er uendret. Spørsmålet ble stilt i designsløyfa i #3155.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
