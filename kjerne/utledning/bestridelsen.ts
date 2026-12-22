@@ -50,20 +50,24 @@ export function opphevedeGrupper(u: Utledning): Set<Bestridelsesgruppe> {
 /**
  * EO-U74: totalentreprenøren har godtatt et svar som avslår hele kravet mot det bestridte utsagnet.
  * En betinget enighet er ikke nok (GR-U7), fordi forholdet da fortsatt er omtvistet. En senere
- * versjon av kravet eller et nytt svar endrer ikke det partene ble enige om (MM-U50).
+ * versjon av kravet eller et nytt svar endrer ikke det partene ble enige om (MM-U50), så den siste
+ * enigheten om kravet mot utsagnet gjelder.
  */
 function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
   const { krav, svar, enighet, enigheterOmEldreSvar } = u.spor[b.spor];
-  return [enighet, ...enigheterOmEldreSvar].some((e) => {
-    if (!e || (e.grunnlag.vilkaar !== null && !u.forholdAvklart)) return false;
-    const svaret = svar.find((s) => s.id === e.grunnlag.svar);
+  const enighetene = [...enigheterOmEldreSvar, enighet].flatMap((e) => {
+    const svaret = svar.find((s) => s.id === e?.grunnlag.svar);
     const versjonen = krav.find((k) => k.id === svaret?.gjelder);
-    if (!svaret || !versjonen) return false;
-    if (b.spor === 'frist')
-      return avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b);
+    if (!e || !svaret || !versjonen) return [];
     const mot = kraveneIVersjonen(u, versjonen).filter((k) => k.bestrider?.includes(b.id));
-    return mot.length > 0 && mot.every((k) => vederlagskravetErAvslaatt(svaret, k));
+    return mot.length ? [{ e, svaret, versjonen, mot }] : [];
   });
+  const siste = enighetene.at(-1);
+  if (!siste || (siste.e.grunnlag.vilkaar !== null && !u.forholdAvklart)) return false;
+  const { svaret, versjonen, mot } = siste;
+  return b.spor === 'frist'
+    ? avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b)
+    : mot.every((k) => vederlagskravetErAvslaatt(svaret, k));
 }
 
 /** De bestridte utsagnene der totalentreprenøren har godtatt at hele kravet er avslått (EO-U74). */

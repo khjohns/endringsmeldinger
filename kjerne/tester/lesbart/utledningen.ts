@@ -600,7 +600,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/telling.ts:bestridelseneGjortOpp'],
   ],
   ['Kravet', 'relasjon', 'gjelder', ['utledning/telling.ts:bestridelseneGjortOpp']],
-  ['utledning/predikater.ts', 'predikat', 'harVarsel', ['utledning/telling.ts']],
+  ['utledning/predikater.ts', 'predikat', 'enighetensVirkning harVarsel', ['utledning/telling.ts']],
   // EO-U49 punkt 69: kravene og kravpostene endringsordren tar stilling til.
   ['KrevdPost', 'predikat', 'krevd post', ['utledning/telling.ts']],
   ['BestridtUtsagn', 'frosset', 'id saerskilt spor', ['utledning/bestridelsen.ts']],
@@ -748,4 +748,10 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/oppgjoeret.ts:dageneEtterSvaret', 'predikat', 'dager', ['utledning/oppgjoeret.ts']],
   ['StaaendePost', 'frosset', 'id', ['utledning/telling.ts']],
   ['Differansen.kravposter', 'relasjon', 'gjelder', ['utledning/telling.ts']],
+  [
+    'utledning/bestridelsen.ts:avslagetErGodtatt',
+    'predikat',
+    'e mot svaret versjonen',
+    ['utledning/bestridelsen.ts'],
+  ],
 ];

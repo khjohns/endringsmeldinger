@@ -51,7 +51,7 @@ import {
   posteneEtterSvaret,
   type GodkjentIPosten,
 } from '../../frosset/oppgjoerstekst.ts';
-import { bestridtAvKravet, posteneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
+import { bestridtAvKravet, gruppen, posteneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
 import { begrensningen } from './frysing.ts';
@@ -750,7 +750,8 @@ function postenKravetGjelder(
 ): Blankettradrute[] {
   const mot = p?.bestrider && bestridtAvKravet(bestridt, { spor: 'vederlag' }, p.bestrider);
   const staar = somStaar(mot || []);
-  return staar.length && somStaar(bestridt).length > 1
+  const iGruppen = bestridt.filter((b) => gruppen(b) === 'vederlagsjustering');
+  return staar.length && somStaar(iGruppen).length > 1
     ? [felt(ledd(liste(staar.map(omtalenAvPosten))), BLANKETT.gjelderPosten)]
     : [];
 }

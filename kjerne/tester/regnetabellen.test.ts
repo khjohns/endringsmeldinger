@@ -532,6 +532,10 @@ describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, 
     } as Handling;
     const r = await rapportFor([...vederlaget, revisjonen]);
     expect(koe2(r).bestrider?.utsagn).toEqual([]);
+    // Godtar totalentreprenøren beløpet i det nye svaret, er det den enigheten som gjelder.
+    const enige = [...vederlaget, revisjonen, { ...aksepten('vederlag'), svar: 'S3' }];
+    expect(koe2(await rapportFor(enige)).bestrider?.utsagn.map((x) => x.id)).toEqual(['V1']);
+    expect(oppgjoeret(await rapportFor([...enige, eo2([ny(240_000)])]))).toBe(240_000);
   });
 
   it.each([
@@ -555,6 +559,23 @@ describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, 
     (betinget.svar as Data[])[0].resultat = 'avslaatt';
     const r = await rapportFor([...posten180(), betinget, aksepten('vederlag')]);
     expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
+    expect(r.hele_prosjektet.uenighet.sum).toBe(120_000);
+  });
+
+  it('posten er fortsatt bestridt når byggherren godkjenner dager for en frist ingen post har', async () => {
+    const r = await rapportFor([
+      endringsordren(1, [], [fristpost('F1', 20)]),
+      bestridelsen(2, 1, ['F1']),
+      fristkravet(2, 40, {
+        frister: [
+          { frist_id: 1, dager: 40 },
+          { frist_id: 2, dager: 10 },
+        ],
+      }),
+      svaret(fristsvaret({ frister: [{ dager: 0 }, { dager: 10 }] })),
+      aksepten('frist'),
+    ]);
+    expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['F1']);
   });
 
   describe('to fristposter, der kravet om den ene fristen er avslått (EO-U75)', () => {

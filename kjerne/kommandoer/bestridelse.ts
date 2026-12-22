@@ -343,7 +343,10 @@ export function kravetIBestridelsen(
     );
   const godtatt = godtattAvslaatt(u);
   if (k.spor !== 'vederlag')
-    return avslagetErGodtatt(bestridtAvKravet(godtatt, { spor: 'frist' })) ?? kravetErLavere(k, u);
+    return (
+      avslagetErGodtatt(bestridtAvKravet(godtatt, { spor: 'frist' }), 'Fristkravet') ??
+      kravetErLavere(k, u)
+    );
   const opphevet = opphevedeGrupper(u);
   const innhold = innholdIVederlaget({ innhold: k.innhold });
   const bestrider = (g: 'vederlagsjustering' | 'produktivitet') =>
@@ -389,13 +392,16 @@ export function kravetIBestridelsen(
   );
 }
 
-/** EO-U74 med EO-U59 regel 6: kravet mot de bestridte utsagnene `mot` er avslått ved enighet. */
-function avslagetErGodtatt(mot: readonly BestridtUtsagn[]): Avvisning | null {
+/**
+ * EO-U74 med EO-U59 regel 6: kravet mot de bestridte utsagnene `mot` er avslått ved enighet. For
+ * fristen gjelder det hele gruppen, fordi den har ett krav.
+ */
+function avslagetErGodtatt(mot: readonly BestridtUtsagn[], hva = 'Kravet'): Avvisning | null {
   if (!mot.length) return null;
   const staar = somStaar(mot).map(omtalenAvPosten);
   return avvis(
     'AVSLAGET_ER_GODTATT',
-    `Totalentreprenøren har godtatt at hele kravet${staar.length ? ` mot ${liste(staar)}` : ''} er avslått. Kravet kan ikke tas inn igjen i denne KOE-en.`
+    `Totalentreprenøren har godtatt at hele kravet${staar.length ? ` mot ${liste(staar)}` : ''} er avslått. ${hva} kan ikke tas inn igjen i denne KOE-en.`
   );
 }
 

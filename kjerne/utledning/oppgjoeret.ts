@@ -147,17 +147,20 @@ export const gjelderFristen = (p: StaaendePost, frist: Omit<Postfrist, 'dager'>)
   fristeneI([p]).some((f) => fristnoekkel(f) === fristnoekkel(frist));
 
 /**
- * Utsagnene om fristen der svaret avslår kravet om hver frist i posten bak dem (EO-U73 ledd 1,
- * EO-U75). Gjelder kravet ingen av fristene i posten, eller står det ingen post bak utsagnet, er det
- * hele kravet som er avslått.
+ * Utsagnene om fristen der svaret avslår hele kravet mot posten bak dem (EO-U73 ledd 1, EO-U75):
+ * kravet om fristene i posten, og om fristene ingen av de bestridte postene har. Er det ingen av
+ * dem, er det hele kravet som er avslått.
  */
 export function avslaattOmFristen(
   svarene: readonly Dagsvaret[],
   bestridt: readonly BestridtUtsagn[]
 ): BestridtUtsagn[] {
   if (!svarene.length) return [];
-  return bestridtAvKravet(bestridt, { spor: 'frist' }).filter((b) => {
-    const beroert = svarene.filter((f) => somStaar([b]).some((p) => gjelderFristen(p, f)));
+  const omFristen = bestridtAvKravet(bestridt, { spor: 'frist' });
+  const harFristen = (utsagn: readonly BestridtUtsagn[], f: Dagsvaret) =>
+    somStaar(utsagn).some((p) => gjelderFristen(p, f));
+  return omFristen.filter((b) => {
+    const beroert = svarene.filter((f) => harFristen([b], f) || !harFristen(omFristen, f));
     return (beroert.length ? beroert : svarene).every((f) => f.avslaatt);
   });
 }

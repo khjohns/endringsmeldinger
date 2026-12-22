@@ -28,7 +28,7 @@ import {
   type UtsagnIEndringsordren,
 } from './endringsordre.ts';
 import { erFradrag, gruppen, kravetMotDetSomStaar, somStaar, summenAv } from './oppgjoeret.ts';
-import { harVarsel } from './predikater.ts';
+import { enighetensVirkning, harVarsel } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
 type PostIEndringsordren = Extract<UtsagnIEndringsordren, { art: 'post' }>;
@@ -371,7 +371,8 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
   const vederlag = stillingen(u, 'vederlag', bestrider);
   const frist = stillingen(u, 'frist', bestrider);
   const kravene = new Set(kraveneSomStaar(u).map((k) => k.gjelder));
-  const enige = u.spor.vederlag.enighet !== null;
+  // GR-U7: en betinget enighet er ikke nok, fordi forholdet da fortsatt er omtvistet.
+  const enige = enighetensVirkning(u, 'vederlag') === 'virksom';
   const krav = u.spor.vederlag.gjeldendeKrav;
   const { sum, utenFastBeloep } =
     krav && (vederlag === 'krevd' || vederlag === 'uten_beloep')

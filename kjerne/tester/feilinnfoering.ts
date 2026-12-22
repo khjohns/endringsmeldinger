@@ -12406,7 +12406,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'posten er ikke lenger bestridt når totalentreprenøren bare er betinget enig i et subsidiært beløp (EO-U74, GR-U7)',
     fil: `${K}/utledning/bestridelsen.ts`,
-    endringer: [['(e.grunnlag.vilkaar !== null && !u.forholdAvklart)', 'false']],
+    endringer: [[' || (siste.e.grunnlag.vilkaar !== null && !u.forholdAvklart)', '']],
     mal: ['GR-U7: godtar totalentreprenøren et subsidiært beløp'],
   },
   {
@@ -12455,7 +12455,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3280r',
     feilklasse: 'kravposten uten beløp sier ikke hvilken bestridt post den gjelder (EO-U75)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['somStaar(bestridt).length > 1', 'somStaar(bestridt).length > 9']],
+    endringer: [['somStaar(iGruppen).length > 1', 'somStaar(iGruppen).length > 9']],
     mal: ['kravposten uten beløp sier hvilken'],
   },
   {
