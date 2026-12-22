@@ -622,8 +622,8 @@ const MUTASJONER: Mutasjon[] = [
         "import { avvisning, sakenForKommandoen } from './avvisning.ts';\nimport { GJELDENDE_REGLER } from '../regler/regelsett.ts';",
       ],
       [
-        'innsigelseneISporene(p),\n    kjerne,\n',
-        'innsigelseneISporene(p),\n    { ...kjerne, regler: GJELDENDE_REGLER },\n',
+        'innsigelseneISporene(p, (rad.data.svar ?? []) as Svar[]),\n    kjerne,\n',
+        'innsigelseneISporene(p, (rad.data.svar ?? []) as Svar[]),\n    { ...kjerne, regler: GJELDENDE_REGLER },\n',
       ],
     ],
     mal: ['F-MM-G45-regel'],
@@ -6791,7 +6791,10 @@ const MUTASJONER: Mutasjon[] = [
       'innsigelsen mot varselet for en kravpost i et svar før det eldre kravet ble lagt til, følger med til det eldre kravet (OV-U120 andre ledd)',
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
-      ['s: utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]),', 's: x.s,'],
+      [
+        'const s = utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]);',
+        'const s = x.s;',
+      ],
     ],
     mal: ['innsigelsen i et svar før brevet ble lagt til, følger ikke med til det eldre kravet'],
   },
