@@ -932,6 +932,19 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     ]);
   });
 
+  it('i et samlet svar med vederlaget står spesifiseringen i tide foran hindringen, som har et lag (LV-U89, LV-U85 punkt 2)', () => {
+    const s = sakMedKrav();
+    s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent', false)] });
+    const rad = s.send('BH', {
+      type: 'brev',
+      svar: [vederlag(s), svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
+    });
+    const temaene = tekst(rad).flatMap(
+      (a) => /(Spesifiseringen|Hindringen)/.exec(a.overskrift ?? '')?.[0] ?? []
+    );
+    expect(temaene).toEqual(['Spesifiseringen', 'Hindringen']);
+  });
+
   it.each([
     ['avslått', 'avslaatt', true, 'pålegget innebærer en endring (del 1)'],
     [

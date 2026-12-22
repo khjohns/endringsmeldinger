@@ -865,7 +865,7 @@ const MUTASJONER: Mutasjon[] = [
         "  for (const p of s.standpunkter.filter((p) => s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning')) {",
       ],
     ],
-    mal: ['et standpunkt appen regner som uten virkning'],
+    mal: ['svar på vederlag og frist i samme brev har forbeholdet én gang'],
   },
   {
     id: 'F108',
@@ -890,7 +890,7 @@ const MUTASJONER: Mutasjon[] = [
         "  for (const u of nytt.utsagn.filter((x) => x.art !== 'varsel'))\n",
       ],
     ],
-    mal: ['brevet er varselet, uten dager og uten en oppgitt dato'],
+    mal: ['brevet er varselet, uten beløp og uten en oppgitt dato'],
   },
   {
     id: 'F110',
@@ -969,7 +969,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et svar på påberopelsen i et tidligere brev omtales som i samme brev (A2, LV-U3)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['  if (nytt.id === g.dokument || staar) {\n', '  if (true) {\n']],
-    mal: ['VS-U108: etter § 32.2-preklusjonen'],
+    mal: ['forholdet avslått i et tidligere brev'],
   },
   {
     id: 'F121',
@@ -1069,7 +1069,7 @@ const MUTASJONER: Mutasjon[] = [
         'return ORD.gjoerIkkeGjeldende(ORD.varselet, sist?.hjemmel);',
       ],
     ],
-    mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
+    mal: ['i et samlet svar med vederlaget nevner standpunktet forespørselen kravet svarer på'],
   },
   {
     id: 'F133',
@@ -1131,7 +1131,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['      if (bareVarsler(nytt))\n        return [', '      if (false)\n        return ['],
     ],
-    mal: ['med teksten i VS-U15', 'F-VS-U15a'],
+    mal: ['F-VS-07a', 'F-MM-VS-U50'],
   },
   {
     id: 'F139',
@@ -1143,7 +1143,7 @@ const MUTASJONER: Mutasjon[] = [
         '${medBeskrivelsen(hjemmel, arbeid)}.`',
       ],
     ],
-    mal: ['med teksten i VS-U15', 'med teksten i LV-U19'],
+    mal: ['med teksten i LV-U19'],
   },
   {
     id: 'F140',
@@ -1156,7 +1156,7 @@ const MUTASJONER: Mutasjon[] = [
         "      return { utsagn: varselutsagn(k.varsler, nyId), opplysninger: [{ id: nyId(), hva: 'sendt', dato: '2026-09-02' }] };",
       ],
     ],
-    mal: ['med teksten i VS-U15', 'F-VS-U15a'],
+    mal: ['F-VS-U15a'],
   },
   {
     id: 'F141',
@@ -1180,8 +1180,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F148',
     feilklasse: 'et varsel uten dato i et brev med krav får teksten i VS-U15',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      if (bareVarsler(nytt))\n', '      if (true)\n']],
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['    if (b.t.nytt.krav.length)\n', '    if (false)\n']],
     mal: ['et varsel uten dato i et brev med krav'],
   },
   {
@@ -3281,7 +3281,7 @@ const MUTASJONER: Mutasjon[] = [
         '          avsnitt.push(`${tekstenIDelen(lagslinje(l.plass, l.post))} ${tekst}`);',
       ],
     ],
-    mal: ['§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3'],
+    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
   },
   {
     id: 'F415',
@@ -6230,8 +6230,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F771',
     feilklasse:
       'forbeholdet i forespørselen snur rekkefølgen på innsigelsene (LV-U77, OV-U32, #2246)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['...innsigelser.map((hva, i) =>', '...innsigelser.reverse().map((hva, i) =>']],
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [['...fastholdt.flatMap((f)', '...[...fastholdt].reverse().flatMap((f)']],
     mal: ['LV-U77: preklusjonen etter § 32.2 og avslaget står i rekkefølgen etter OV-U32'],
   },
   {
@@ -8021,7 +8021,7 @@ const MUTASJONER: Mutasjon[] = [
       'svaret bare på varselet sier ikke at byggherren ikke har tatt stilling til kravet (VS-U96 punkt 39, #2456)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['  const innledning = !s.bareVarselet', '  const innledning = true']],
-    mal: ['svaret gjelder bare varselet, standpunktet viser til kravet'],
+    mal: ['byggherren svarer bare på varselet for postene, og svaret er ikke et svar på kravet'],
   },
   {
     id: 'F2456m',
@@ -8701,10 +8701,7 @@ const MUTASJONER: Mutasjon[] = [
       'punktene uten lag i fristsvaret står i temaenes rekkefølge mellom punktene med lag (LV-U89, LV-U85 punkt 2)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['utenLagFoerst ? medPunkteneUtenLagFoerst(iBrevet, ledd) : iBrevet;', 'iBrevet;']],
-    mal: [
-      'uten innsigelsen etter § 33.4 står standpunktet og spesifiseringen uten lag foran hindringen',
-      'VS-U108: etter § 32.2-preklusjonen',
-    ],
+    mal: ['i et samlet svar med vederlaget står spesifiseringen i tide foran hindringen'],
   },
   {
     id: 'F2509a',
@@ -9904,10 +9901,7 @@ const MUTASJONER: Mutasjon[] = [
       'innledningen i en ny kravversjon tar standpunktet til svaret som begrunnelse (LV-U95, #2720)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['[INNLEDNINGEN, OVERSIKTEN]);', '[OVERSIKTEN]);']],
-    mal: [
-      'en ny vederlagsversjon med en begrunnelse i innledningen avvises',
-      'en ny fristversjon med en begrunnelse i innledningen avvises',
-    ],
+    mal: ['en ny vederlagsversjon med en begrunnelse i innledningen avvises'],
   },
   {
     id: 'F2731a',
