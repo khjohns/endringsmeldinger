@@ -199,10 +199,12 @@ describe('tallene, vilkårene og fotnotene (BL-3, BL-5, BL-22)', () => {
   });
 
   it('sammendraget av kravene har tallene uthevet for seg selv, med navnet på fristen foran (BL-11, #3165)', () => {
-    vis(brevet('10'));
+    vis(brevet('10 krav'));
     const tabell = screen.getByRole('table', { name: 'Sammendrag' });
     const linjen = (navn: string) => {
-      const rad = within(tabell).getByRole('rowheader', { name: navn }).parentElement!;
+      const rad = within(tabell)
+        .getAllByRole('rowheader')
+        .find((e) => tekst(e) === navn)!.parentElement!;
       return [...rad.querySelector('.tallinje')!.children].map((e) => [e.tagName, tekst(e)]);
     };
     expect(linjen('2 Vederlagsjustering')).toEqual([

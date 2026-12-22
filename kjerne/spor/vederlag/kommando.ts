@@ -1174,7 +1174,8 @@ const vedleggIVarslene = (sak: LestSak): Set<string> =>
 /**
  * VS-U113, BL-14: for hver kravpost svaret kan gjelde varselet for, betegnelsen og det varselet ble
  * gitt i (`varseletForKravposten`): kravversjonen selv, den første versjonen med posten, et eldre
- * krav eller et eget varsel. Et svar på kravet har ikke med en post uten et registrert varsel. Svaret sendes fra løsningen, så saken leses nå (A2 i #2509).
+ * krav eller et eget varsel. Et svar på kravet har ikke med en post uten et registrert varsel. Svaret
+ * sendes fra løsningen, så saken leses nå (A2 i #2509).
  */
 function varselForKravposteneISvaret(
   s: Svar,

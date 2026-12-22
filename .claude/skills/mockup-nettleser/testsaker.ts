@@ -132,6 +132,69 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/fristsvar-mottatt-te.png`, fullPage: true });
     },
   },
+  'blankett-samlet-svar': {
+    tittel: 'Omlegging av fundamenter, akse 4–7',
+    formaal:
+      '#3162, #3165: byggherrens samlede svar i blankettform som eksempel 5 i prototypen, med forholdet avslått, ett tilbud som ikke er akseptert og tallene i sammendraget, i brevkontrollen og brevtråden.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene viser fundamentene i feil høyde.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ belop: 180000 }, { belop: 60000 }],
+      },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }] },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          { spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt' },
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            utdypninger: { P1: '120 timer er tilstrekkelig.' },
+            kravposter: [
+              { post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 },
+              { post: 'P2', metode_akseptert: false, oensket_metode: 'enhetspriser' },
+            ],
+          },
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: true,
+            spesifisering_i_tide: true,
+            hindring: true,
+            dager: 4,
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      for (const [bredde, fil] of [
+        [1440, 'samlet-svar-te.png'],
+        [390, 'samlet-svar-te-390.png'],
+      ] as const) {
+        await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+        await te.goto(saksrute);
+        await te.getByRole('button', { name: /^.*Svar på påberopelsen/ }).first().click({ timeout: 30_000 });
+        const sammendraget = te.getByRole('heading', { name: 'Sammendrag' }).first();
+        await sammendraget.waitFor({ timeout: 30_000 });
+        await sammendraget.scrollIntoViewIfNeeded();
+        await te.screenshot({ path: `${ut}/${fil}` });
+      }
+      await te.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'knappen-nederst': {
     tittel: 'Flytting av ventilasjonssjakten i plan 3',
     formaal:

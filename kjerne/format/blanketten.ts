@@ -30,7 +30,6 @@ const iBlankettform = (a: Avsnitt): a is Blankettavsnitt => a.oppbygning?.art ==
 export const tekstenILeddene = (ledd: readonly Blankettledd[]): string =>
   ledd.map((l) => (l.art === 'delhenvisning' ? String(l.del) : l.tekst)).join('');
 
-/** En del av blanketten i leserekkefølgen: løsningens ord, rader i en tabell eller partens egen tekst. */
 /** Tallet i en celle i sammendraget, med navnet foran. */
 export interface Tallet {
   navn: Blankettledd[];
@@ -49,6 +48,7 @@ export function talletISammendraget(ledd: readonly Blankettledd[]): Tallet | nul
     : null;
 }
 
+/** En del av blanketten i leserekkefølgen: løsningens ord, rader i en tabell eller partens egen tekst. */
 export type Blankettdel = string | string[][] | { ledetekst: null; partstekst: string };
 
 /** Radene i en tabell som tekst, slik den låste teksten har dem. */

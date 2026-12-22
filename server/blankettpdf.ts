@@ -323,10 +323,6 @@ function radene(l: Lerret) {
     return ut;
   };
 
-  /**
-   * En rad med cellene i `innhold`. En rad som er nær sidehøyden, får cellene under hverandre, så
-   * rekkefølgen i teksten er den samme når den går over flere sider.
-   */
   function linjene(avsnitt: Avsnittet[], bredde: number): Linje[] {
     const ut: Linje[] = [];
     for (const a of avsnitt) {
@@ -343,6 +339,10 @@ function radene(l: Lerret) {
     return ut;
   }
 
+  /**
+   * En rad med cellene i `innhold`. En rad som er nær sidehøyden, får cellene under hverandre, så
+   * rekkefølgen i teksten er den samme når den går over flere sider.
+   */
   function rad(bredder: number[], innhold: Avsnittet[][], valg: Radvalg = {}): Rad[] {
     const polstring = valg.polstring ?? POLSTRING;
     const lag = (b: number[], celler: Avsnittet[][]): Rad => {

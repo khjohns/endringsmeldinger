@@ -426,8 +426,8 @@ export function foresporselsrelasjon(
 }
 
 /**
- * Brevet med den første påberopelsen etter `hjemmel` mot varselet eller kravet `gjelder` som ikke er gitt opp
- * siden, i `svarene` i fristen med dagen hvert ble sendt, eller `undefined` (VS-U96 punkt 34,
+ * Brevet med den første påberopelsen etter `hjemmel` mot varselet eller kravet `gjelder` som ikke
+ * er gitt opp siden, i `svarene` i fristen med dagen hvert ble sendt, eller `undefined` (VS-U96 punkt 34,
  * VS-U88 punkt 9, samlevedtaket for varslene, versjon 4, punkt 6, 9 og 10). Svarene leses i
  * rekkefølgen de ble sendt, og svar fra samme dag i journalens rekkefølge. Innsamleren
  * (`innsigelseneFoer`) leser innsigelsen herfra, for kommandoen og brevteksten.
