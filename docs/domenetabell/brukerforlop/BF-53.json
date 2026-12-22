@@ -170,7 +170,7 @@
             "staar": "er summen av 10 poster med beløp i 6 endringsordrer"
           },
           {
-            "staar": "Summen er derfor for høy."
+            "staar": "Summen blir lavere når fradraget får et beløp."
           }
         ]
       },
@@ -224,7 +224,7 @@
             "trykk": "Vis kjeden for KOE-003"
           },
           {
-            "staar": "Står for seg"
+            "staar": "Ikke med i summen av kravene"
           },
           {
             "staar": "Uenighet:"
@@ -234,13 +234,19 @@
             "tilstand": "slik-regnes"
           },
           {
-            "staar": "Endringsordren er en bestilling, og posten er en ordrelinje"
+            "staar": "4. Ny endringsordre med V1 på 380 000 kr"
           },
           {
             "staar": "Alle brevene lagt sammen"
           },
           {
+            "staar": "Endringsordren er en bestilling, og posten er en ordrelinje"
+          },
+          {
             "staar": "underlag"
+          },
+          {
+            "staar": "80 000 kr"
           },
           {
             "klikk": "Tilbake til rapporten",
