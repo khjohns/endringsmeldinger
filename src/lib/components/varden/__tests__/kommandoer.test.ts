@@ -347,9 +347,17 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
         godtar_justering: false,
       },
     ]);
-    const tekst = laastTekst(skrevet(regelkrav, 'BH', kommando).at(-1)!)!.join(' ');
-    // LV-U98 punkt 4, V13 i brevform C: laget står i teksten etter innsigelsen.
-    expect(tekst).toMatch(/nedenfor er derfor (videre )?subsidiær/);
+    const tekst = laastTekst(skrevet(regelkrav, 'BH', kommando).at(-1)!)!.join('\n');
+    // LV-U107: brevet sier hvilke innsigelser svaret på varselet og justeringen forutsetter.
+    expect(
+      tekst
+        .replaceAll('\u00a0', ' ')
+        .split('\n')
+        .filter((l) => l.startsWith('Svaret nedenfor'))
+    ).toEqual([
+      'Svaret nedenfor for P2 gjelder bare dersom oppgjør etter enhetspriser legges til grunn.',
+      'Svaret nedenfor for P2 gjelder bare dersom oppgjør etter enhetspriser legges til grunn og varselet etter punkt 34.3.3 kom i tide.',
+    ]);
   });
 
   it('lagene kan regnes før oppgjørsformen er besvart: beløpet står med regelen godtatt, og oppgjørsformen ubesvart (#1756 punkt 1, #1925)', () => {

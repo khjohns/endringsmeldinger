@@ -30,6 +30,7 @@ import {
   type Brevet,
 } from '#lib/components/varden/lesing.ts';
 import { FRISTEN, TRAADEN, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
+import type { Blankettledd, Blankettrute } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 const kravetOgSvaretI = (u: Utledning) => kravetOgSvaret(u, brevene(u));
@@ -69,29 +70,44 @@ async function vis(steg: Handling[], vist?: (u: Utledning) => string) {
   return { u, forholdet };
 }
 
+type Tabellen = Extract<Blankettrute, { art: 'tabell' }>;
+const ledd = (tekst: string): Blankettledd[] => [{ art: 'tekst', tekst }];
+/** Brevet med tabellen over kravpostene i blanketten endret. */
+const medTabellen =
+  (endret: (t: Tabellen) => Tabellen) =>
+  (b: Brevet): Brevet => ({
+    ...b,
+    avsnitt:
+      b.avsnitt?.map((a) =>
+        a.oppbygning?.art === 'blankett'
+          ? {
+              ...a,
+              oppbygning: {
+                ...a.oppbygning,
+                ruter: a.oppbygning.ruter.map((r) =>
+                  r.art === 'tabell' && r.gjelder === 'kravpost' ? endret(r) : r
+                ),
+              },
+            }
+          : a
+      ) ?? null,
+  });
+
 describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
   it('vederlagsoversikten leser kolonnene fra den frosne tabellen (MM-U57, OV-U73)', async () => {
     const u = await utledning(BF44.steg);
     const kontroll = kravetOgSvaretI(u)!;
-    const rader = kontroll.tabell!.map((r) => r.map((c) => (c === 'Sum' ? 'Til sammen' : c)));
-    expect(kontroll.tabell!.at(-1)![0]).toBe('Sum');
-
+    expect(kontroll.tabell!.at(-1)![0]).toBe('Sum med fast beløp');
     const brev = brevene(u).map(
-      (b): Brevet => ({
-        ...b,
-        avsnitt:
-          b.avsnitt?.map((a) =>
-            a.punkt === 'oversikt'
-              ? {
-                  ...a,
-                  laast: [a.overskrift, ...rader.map((r) => r.join(' '))].join('\n'),
-                  oppbygning: { art: 'tabell', rader },
-                }
-              : a
-          ) ?? null,
-      })
+      medTabellen((t) => ({
+        ...t,
+        sum: t.sum?.map((c, i) => (i === 1 ? { ...c, tekst: ledd('Til sammen') } : c)),
+      }))
     );
-    expect(kravetOgSvaret(u, brev)?.tabell).toEqual(rader);
+    expect(kravetOgSvaret(u, brev)?.tabell).toEqual([
+      ...kontroll.tabell!.slice(0, -1),
+      ['Til sammen', ...kontroll.tabell!.at(-1)!.slice(1)],
+    ]);
   });
 
   it('vederlagsoversikten viser ingen tabell fra låst tekst i format 1 (#2547)', async () => {
@@ -100,15 +116,13 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     const brev = brevene(u).map(
       (b): Brevet => ({
         ...b,
-        avsnitt:
-          b.avsnitt?.map((a) => (a.punkt === 'oversikt' ? { ...a, oppbygning: undefined } : a)) ??
-          null,
+        avsnitt: b.avsnitt?.map((a) => ({ ...a, oppbygning: undefined })) ?? null,
       })
     );
     expect(kravetOgSvaret(u, brev)).toMatchObject({ tabell: null, postradene: [] });
   });
 
-  it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, og brevet har bare lagene med beløp (D-1, D-2, OV-U31, LV-U97)', async () => {
+  it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, og tabellen i brevet har bare laget med de godkjente beløpene, med det siste i fotnoten (D-1, D-2, OV-U31, LV-U97)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.krevd).toBe(190000);
     expect(k.lagene.map((l) => [l.etikett, l.beloep])).toEqual([
@@ -116,15 +130,22 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       ['subsidiært', 110000],
       ['videre subsidiært', 130000],
     ]);
-    // Summen i hvert lag med beløp er summen i tabellen i brevet (U-14). LV-U97 punkt 5: laget der
-    // innsigelsen rammer postene, har ingen kolonne i brevet (V7 i brevform C).
+    // Summen i laget med de godkjente beløpene er summen i tabellen i brevet (U-14). Laget der
+    // innsigelsen rammer postene, har ingen kolonne (LV-U97 punkt 5), og kolonnen har vilkåret
+    // (LV-U107). Den særskilte posten i det siste laget står i fotnoten.
     expect(k.tabell?.[0]).toEqual([
-      'Post',
+      'Kravpost',
       'Krevd',
-      'Godkjent subsidiært',
-      'Godkjent videre subsidiært',
+      'Hvis varselet etter punkt\u00a034.1.2 kom i tide',
     ]);
-    expect(k.tabell?.at(-1)).toEqual(['Sum', '190 000 kr', '110 000 kr', '130 000 kr']);
+    expect(k.tabell?.at(-1)?.map((c) => c.replaceAll('\u00a0', ' '))).toEqual([
+      'Sum med fast beløp',
+      '190 000 kr',
+      '110 000 kr',
+    ]);
+    expect(k.svarbrev!.avsnitt!.map((a) => a.laast.replaceAll('\u00a0', ' ')).join('\n')).toContain(
+      '* 30 000 kr hvis også varselet etter punkt 34.1.3 kom i tide.'
+    );
     expect(k.forbehold).toBe(true);
   });
 
@@ -145,30 +166,28 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       // OV-U106: den særskilte posten har oppgjørsform.
       ['Særskilt vederlagsjustering', 'tilbud', 40000],
     ]);
-    expect(k.tabell?.slice(1, -1).map((r) => r[0])).toEqual(k.poster.map((p) => p.navn));
+    // MM-U57: raden har navnet i brevet, og den særskilte posten har ikke noe nummer der (KA-U53).
+    expect(k.tabell?.slice(1, -1).map((r) => r[0])).toEqual([
+      'P1 Kravposten i bevis-saken',
+      'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+    ]);
   });
 
   // Svaret 16.11 i #1997 og MM-U50: raden i et sendt brev gjelder posten med nøkkelen i `poster`,
   // også når navnet i brevet ikke er navnet kjernen gir raden i dag.
   it('raden i tabellen finner posten på nøkkelen i brevet, også med et annet navn enn i dag (MM-U50)', async () => {
     const u = await utledning(BF44.steg);
-    const omdoept =
-      (fjernNoekkelen: boolean) =>
-      (b: Brevet): Brevet => ({
-        ...b,
-        avsnitt:
-          b.avsnitt?.map((a) => {
-            if (a.punkt !== 'oversikt') return a;
-            const { poster, ...uten } = a;
-            return {
-              ...(fjernNoekkelen ? uten : { ...uten, poster }),
-              laast: a.laast
-                .replace('\nP1 Kravposten i bevis-saken\t', '\nJustering av vederlaget\t')
-                .replace('\nSærskilt vederlagsjustering\t', '\nProduktivitet\t'),
-            };
-          }) ?? null,
-      });
-    const k = kravetOgSvaret(u, brevene(u).map(omdoept(false)))!;
+    const omdoept = (noekkelen: (noekkel: string) => string) =>
+      medTabellen((t) => ({
+        ...t,
+        rader: t.rader.map((r) => ({
+          ...r,
+          noekkel: noekkelen(r.noekkel),
+          celler: r.celler.map((c, i) => (i === 1 ? { ...c, tekst: ledd('Et annet navn') } : c)),
+        })),
+      }));
+    const k = kravetOgSvaret(u, brevene(u).map(omdoept((n) => n)))!;
+    expect(k.tabell?.slice(1, -1).map((r) => r[0])).toEqual(['P1 Et annet navn', 'Et annet navn']);
     expect(k.tabell?.slice(1).map((_, r) => postIRaden(k, r)?.post)).toEqual([
       'P1',
       'produktivitet',
@@ -190,8 +209,8 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     expect(VEDERLAGET.oppgjoersform('regningsarbeid', true), 'etter en beregningsregel').toBe(
       'Nedsatt produktivitet · regningsarbeid'
     );
-    // Kontrollsaken: uten nøkkelen i brevet gjelder ingen rad en post.
-    const uten = kravetOgSvaret(u, brevene(u).map(omdoept(true)))!;
+    // Kontrollsaken: med en nøkkel ingen post har, gjelder raden ingen post.
+    const uten = kravetOgSvaret(u, brevene(u).map(omdoept(() => 'ukjent')))!;
     expect(postIRaden(uten, 0)).toBeUndefined();
   });
 
@@ -495,10 +514,13 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
         )
     ).toEqual([
       // U-14: tabellen som i brevet, uten kolonne for laget innsigelsen rammer (LV-U97 punkt 5).
-      ['150 000', '100 000', '100 000'],
-      ['40 000', '10 000', '30 000'],
+      // Beløpet i det siste laget står i lista over.
+      ['150 000', '100 000'],
+      ['40 000', '10 000'],
     ]);
-    expect(within(tabell).getAllByRole('row').at(-1)?.textContent).toBe('Sum190 000110 000130 000');
+    expect(within(tabell).getAllByRole('row').at(-1)?.textContent).toBe(
+      'Sum med fast beløp190 000110 000'
+    );
     expect(kort.getAllByText(/gis under forutsetning av at forholdet gir grunnlag/)).toHaveLength(
       1
     );
@@ -704,7 +726,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     // Laget viser brevets tekst om oppgjørsformen, ikke 0 kr (oppdragsgiver 03.12, MM-U50).
     expect(kort.queryByText('0\u00a0kr')).toBeNull();
     expect(kort.getByText(/^Byggherren aksepterer ikke/).textContent).toBe(
-      'Byggherren aksepterer ikke tilbudet. Byggherren mener vederlaget skal gjøres opp som regningsarbeid.'
+      'Byggherren aksepterer ikke tilbudet og mener at P1 skal gjøres opp som regningsarbeid.'
     );
   });
 
@@ -727,10 +749,10 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
       .getAllByRole('listitem')
       .filter((li) => li.parentElement?.classList.contains('lagene'));
     expect(lagene).toHaveLength(2);
-    // Brevets tabell har «Regningsarbeid» i kolonnen for laget, ikke 0 kr (OV-U115).
+    // Brevet har «Regningsarbeid» ved posten, ikke 0 kr (OV-U115).
     expect(lagene[1]!.textContent).not.toMatch(/(^|\s)0\u00a0kr/);
     expect(lagene[1]!.querySelector('.forklaring')?.textContent).toBe(
-      'Byggherren aksepterer ikke tilbudet. Byggherren mener vederlaget skal gjøres opp som regningsarbeid.'
+      'Byggherren aksepterer ikke tilbudet og mener at P1 skal gjøres opp som regningsarbeid.'
     );
   });
 });

@@ -790,13 +790,13 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] }
     );
-    // Kravet er varselet for posten, så brevet sier «kom for sent» (VS-U121); `innsigelsesordene.test.ts`
-    // har posten uten registrert varsel.
-    expect(paaberopteVarsler(svaret, krav, u)).toEqual([{ hjemmel: '34.4', ikkeGitt: false }]);
+    // Brevet sier at totalentreprenøren ikke varslet før arbeidet ble igangsatt, også når kravet er
+    // varselet for posten (LV-U109).
+    expect(paaberopteVarsler(svaret, krav, u)).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
     expect(STILLING.omfatter('34.4', 'vederlag', true)).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent. Hva påberopelsen betyr for kravet, er ikke vurdert her.'
     );
-    // MM-U50: utenfor svaret på kravposten sier brevet «kom for sent» (`kjerne/frosset/brevtekst.ts`).
+    // MM-U50: et brev som sier «kom for sent», gir ordene uten «ikke ble gitt».
     expect(STILLING.omfatter('34.4', 'vederlag')).not.toContain('ikke ble gitt');
   });
 
@@ -825,7 +825,7 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
     );
     // Det nye svaret sier ikke noe om varselet; innsigelsen står bare i det brevet er lest med.
     expect(svaret.standpunkter.filter((s) => s.art === 'rettidighet')).toEqual([]);
-    expect(paaberopteVarsler(svaret, krav, u)).toEqual([{ hjemmel: '34.4', ikkeGitt: false }]);
+    expect(paaberopteVarsler(svaret, krav, u)).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
   });
 
   it('#2677 kontrollsak: en innsigelse det nye svaret gir opp, står ikke (VS-U96 punkt 10 og 12)', async () => {

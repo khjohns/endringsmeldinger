@@ -14,6 +14,7 @@ import { kjoerBrukerforloep, kontrollpunkt, somForloep } from '#kjerne/tester/br
 import { kontrollerEtter } from '#kjerne/tester/kjoerer.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
+import type { Avsnitt } from '#kjerne/typer.ts';
 import { tomPost, tomtSvar } from '#lib/components/varden/kommandoer.ts';
 import {
   registrerOppsett,
@@ -31,6 +32,11 @@ import {
 } from './vardenOppsett.ts';
 
 registrerOppsett();
+
+/** Teksten i brevet på skjermen, med tabellene og rutene i blanketten. */
+const tekstenIBrevet = () => screen.getByTestId('laast-tekst').textContent!;
+/** Blanketten vises uten skilletegnene mellom cellene og rutene i den låste teksten. */
+const utenMellomrom = (tekst: string) => tekst.replace(/\s+/g, '');
 
 describe('Varden med brukerforløpet BF-01', () => {
   it('vederlagssvaret viser begge kravpostene i panelet og i brevet, med ett punkt per post (#2234, LV-U78)', async () => {
@@ -85,11 +91,13 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Kravpostene' })).toBeVisible();
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     expect(kontroller).toHaveBeenCalledOnce();
-    const avsnitt = kontroller.mock.calls[0]![0].avsnitt as { punkt: string }[];
-    expect(avsnitt.filter((a) => /^P[12]$/.test(a.punkt)).map((a) => a.punkt)).toEqual([
-      'P1',
-      'P2',
-    ]);
+    const { avsnitt } = kontroller.mock.calls[0]![0] as { avsnitt: Avsnitt[] };
+    // Hver kravpost har sin egen boks i blanketten, i tillegg til raden i tabellen over beløpene.
+    expect(
+      avsnitt
+        .flatMap(({ oppbygning: o }) => (o?.art === 'blankett' ? o.ruter : []))
+        .flatMap((r) => (r.art === 'post' && r.gjelder === 'kravpost' ? [r.rad.noekkel] : []))
+    ).toEqual(['P1', 'P2']);
   });
 
   it('bekrefter sendingen i sporet brukeren har åpnet mens brevet ble sendt (#2210)', async () => {
@@ -142,11 +150,14 @@ describe('Varden med brukerforløpet BF-01', () => {
       within(brevkontrollen.getByRole('list', { name: 'Punktene i brevet' }))
         .getAllByRole('listitem')
         .map((rad) => rad.textContent?.trim())
-    ).toEqual(vist.filter((avsnitt) => /^\d+\. /.test(avsnitt)));
-    // LV-U98 punkt 4, V13 i brevform C: svaret på kravet har lagene i teksten, ikke lagslinjer.
+    ).toEqual(['1 Forholdet', '2 Innsigelser mot hele kravet', '3 Vederlagsjustering']);
+    // LV-U107: brevet sier hva svaret gjelder, og ikke «prinsipalt» og «subsidiært».
     // Begrunnelsen står under punktet.
-    expect(vist).not.toContain('Prinsipalt');
-    expect(vist.join(' ')).toMatch(/Byggherren gjør gjeldende at varselet om vederlagsjustering/);
+    const kontrollert = tekstenIBrevet();
+    expect(kontrollert.replace(BEGRUNNELSE, '')).not.toMatch(/prinsipal|subsidiær/i);
+    expect(vist).toContain(
+      'Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.'
+    );
     expect(vist).toContain(BEGRUNNELSE);
     // MM-U34 punkt 26: skjemaet sier ikke at BH er bundet av svaret eller at det ikke kan revideres.
     // OV-U81 og #1443: hvordan løsningen virker, står på siden «Om Termino», ikke ved feltene.
@@ -158,25 +169,21 @@ describe('Varden med brukerforløpet BF-01', () => {
     const [svaret] = nyeRader(demosak(), versjonVed(punkt.id));
     expect(svaret.aktor_rolle).toBe('BH');
     // LV-U2: teksten BH kontrollerte, er teksten som er frosset i brevet.
-    const frosset = svaret.data.brevtekst as {
-      laast: string;
-      utdypning?: string;
-      oppbygning?: { art: string; rader?: string[][] };
-    }[];
-    // Et punkt viser overskriften og hvert avsnitt for seg (LV-U70). Tabellen over beløpene står
-    // under overskriften som rader, ikke som avsnitt (LV-U97 punkt 1).
+    const frosset = svaret.data.brevtekst as Avsnitt[];
+    const laast = frosset.map((x) => x.laast).join('\n\n');
+    expect(utenMellomrom(laast)).toBe(utenMellomrom(kontrollert.replace(BEGRUNNELSE, '')));
     expect(
-      frosset.flatMap((a) =>
-        a.oppbygning?.art === 'tabell'
-          ? [a.laast.split('\n\n')[0]]
-          : [...a.laast.split('\n\n'), ...(a.utdypning ? [a.utdypning] : [])]
-      )
-    ).toEqual(vist);
-    const tabellen = frosset.find((a) => a.oppbygning?.art === 'tabell');
-    expect(tabellen?.oppbygning?.rader).toEqual([
-      ['Post', 'Krevd', 'Godkjent subsidiært'],
-      ['P1 Kravposten i bevis-saken', '100\u00a0000\u00a0kr', '60\u00a0000\u00a0kr'],
-    ]);
+      frosset
+        .flatMap(({ oppbygning: o }) => (o?.art === 'blankett' ? o.ruter : []))
+        .flatMap((r) => (r.art === 'utdypning' ? r.tekster.map((t) => t.tekst) : []))
+    ).toEqual([BEGRUNNELSE]);
+    // Kravet har én post, så beløpene står ved posten og ikke i en tabell. LV-U107: vilkåret står
+    // ved det godkjente beløpet.
+    const linjene = laast.replaceAll('\u00a0', ' ').split('\n');
+    expect(linjene).toContain('P1\tKravposten i bevis-saken\tSpesifisert tilbud\tKrevd 100 000 kr');
+    expect(linjene).toContain(
+      'Godkjent beløp hvis varselet etter punkt 34.1.2 kom i tide 60 000 kr'
+    );
     k.registrer(BF.steg![3], [svaret]);
     await kontrollerEtter(forloep, 4, k, paastand);
 
@@ -186,6 +193,7 @@ describe('Varden med brukerforløpet BF-01', () => {
       name: 'Svar på krav om vederlagsjustering i sak KOE-17',
     });
     expect(avsnittene(mottatt)).toEqual(vist);
+    expect(tekstenIBrevet()).toBe(kontrollert);
     // Aksepten står ved byggherrens svar uten linja om hva den gjør, og trekket står synlig
     // nederst, uten panel (U-16 i BF-44, oppdragsgiver 06.11, #1631, #2477).
     const kortet = within(screen.getByRole('main'));

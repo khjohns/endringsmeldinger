@@ -59,7 +59,7 @@ const aapneForbeholdet = async () => {
 };
 
 describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
-  it('viser postene før varslene i skjemaet uten brevets numre, og brevet har varslene først med numrene (U-15 i BF-14, svar 2 A i #2697)', async () => {
+  it('viser postene før varslene i skjemaet uten brevets numre, og brevet har varselet før posten i delen med nummer (U-15 i BF-14, svar 2 A i #2697)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     await skriv('Beskrivelse av posten', 'Omlegging av rør');
@@ -86,9 +86,13 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
         .getAllByRole('heading', { level: 3 })
         .map((t) => t.textContent)
     ).toEqual([
-      expect.stringMatching(/^1\.\s+Varselet om vederlagsjustering$/u),
-      expect.stringMatching(/^2\.\s+Vederlagsjustering$/u),
+      expect.stringMatching(/^\s*1\s+Forholdet\s*$/u),
+      expect.stringMatching(/^\s*2\s+Vederlagsjustering\s*$/u),
     ]);
+    // Kravet har ett varsel, og det står først i delen med kravet.
+    expect(brevet.textContent!.replace(/\s+/g, ' ')).toMatch(
+      /2 Vederlagsjustering Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34\.1\.2\. .*P1 Omlegging av rør/
+    );
   });
 
   it('#2185: tabellhodet vises først når en kravpost er ferdig', async () => {
@@ -338,7 +342,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await fireEvent.click(knapp('Se brevet før sending'));
     const brevet = await screen.findByRole('article', { name: /Krav om vederlagsjustering/ });
     expect(brevet.textContent).toMatch(
-      /Totalentreprenøren opplyser at varselet om justering av enhetsprisene etter (?:NS 8407 )?punkt\u00a034\.3\.3 første ledd ble gitt i .*\. Brevet er vedlagt\./
+      /Totalentreprenøren varslet i totalentreprenørens e-post av 28\.\s+september\s+2026 krav om justering av enhetsprisene for P2 \(punkt\u00a034\.3\.3 første ledd\)\. Brevet er vedlagt\./
     );
     await fireEvent.click(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })

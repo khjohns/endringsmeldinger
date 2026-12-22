@@ -43,6 +43,12 @@ const journal = skrevet(grunnforhold, 'TE', {
   utdypning: 'Pumpingen og spunten gjøres opp etter en beregningsregel.',
 });
 
+/** LV-U109: innsigelsen etter punkt 34.4, uten noen følge. */
+const IKKE_VARSLET =
+  'Varsel før oppstart punkt 34.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
+const rutene = (brevet: TilBrevkontrollen) =>
+  brevet.avsnitt.flatMap((a) => a.laast.replaceAll('\u00a0', ' ').split('\n'));
+
 async function svarskjemaet() {
   const kjernesak = lagKjernesak({
     sakId: SAK,
@@ -168,7 +174,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     expect(screen.queryByRole('group', { name: /^Spesifisert tilbud/ })).toBeNull();
   });
 
-  it('punkt 34.4 er en setning, og med kravet som varselet for P1 gjør lenken gjeldende at varselet kom for sent, som brevet (VS-U63, VS-U121)', async () => {
+  it('punkt 34.4 er en setning, og med kravet som varselet for P1 gir lenken innsigelsen i brevet om at totalentreprenøren ikke varslet før arbeidet ble igangsatt (VS-U63, LV-U109)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio(/^Regningsarbeid, krevd/));
     expect(screen.getByText('Ingen innsigelse.')).toBeInTheDocument();
@@ -179,10 +185,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await fireEvent.click(radio('Regningsarbeid'));
     await fireEvent.click(hovedvarselet('Ja'));
     await seBrevet();
-    // V8 i brevform C: hjemmelen står sist. LV-U98 punkt 2 og LV-U99: følgen står i setningen.
-    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
-      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
-    );
+    expect(rutene(sendt[0]!)).toContain(IKKE_VARSLET);
   });
 
   it('mener BH enhetspriser for regningsarbeidet, kan BH likevel gjøre gjeldende at varselet etter punkt 34.4 kom for sent (oppdragsgiver 23.11 i #2171, VS-U121)', async () => {
@@ -193,9 +196,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     await fireEvent.click(radio('Regningsarbeid'));
     await fireEvent.click(hovedvarselet('Ja'));
     await seBrevet();
-    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toMatch(
-      /Byggherren gjør gjeldende at varselet om regningsarbeid for P1 kom for sent \((NS 8407 )?punkt\u00a034\.4\), og at totalentreprenøren derfor bare har krav på dekning/
-    );
+    expect(rutene(sendt[0]!)).toContain(IKKE_VARSLET);
   });
 
   it('godkjenner BH justerte enhetspriser, må justeringen besvares, mens svaret på varselet er valgfritt (arbeidsvalg A i #2025)', async () => {
