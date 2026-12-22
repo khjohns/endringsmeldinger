@@ -52,6 +52,20 @@ describe('Sakslisten i Varden', () => {
     expect(within(fanene()).queryByText(/Forsering/)).toBeNull();
   });
 
+  it('i en inaktiv kontrakt står meldingen, og ingen av partene får lenken til en ny sak (DL-U17 punkt 10)', () => {
+    const melding = /^Kontrakten er inaktiv\./;
+    for (const part of ['TE', 'BH'] as const) {
+      const vist = vis({ part, inaktiv: true, nyEndringsordre: '/p1/endringsordre' });
+      expect(screen.getByText(melding)).toBeInTheDocument();
+      expect(document.querySelector('a.ny')).toBeNull();
+      expect(document.querySelector('a[href^="/p1/"]')).not.toBeNull();
+      vist.unmount();
+    }
+    vis();
+    expect(screen.queryByText(melding), 'kontrollsak: aktiv kontrakt').toBeNull();
+    expect(document.querySelector('a.ny')).not.toBeNull();
+  });
+
   it('saker med en sakstype ingen fane viser, står ikke i fanene, men lista sier hvor mange de er (kravet 02.11 i #1423, #2996)', () => {
     vis({
       saker: [

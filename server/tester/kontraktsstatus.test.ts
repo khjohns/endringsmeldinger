@@ -13,11 +13,13 @@ import {
   VilkaaretMangler,
 } from '../kontraktsstatus.ts';
 import { erSaksrute, erUtenSak } from '../rutetyper.ts';
+import { sha256 } from '../sjekksum.ts';
 import { avvisning, iTransaksjon } from './sqlserver_migrert.ts';
 import { opprettKjoeretid, SQLSERVER_TILKOBLING, type Pool } from './sqlserver.ts';
 import {
   kall,
   lagOppsett,
+  lastOppVedlegg,
   medLaastTekst,
   opprettKjernesak,
   PAABEROPELSE,
@@ -26,9 +28,11 @@ import {
   startServer,
   type KjorendeServer,
   type Oppsett,
+  type Svar,
 } from './testbase.ts';
 
 const INGEN_RETT = 229;
+const PDF = new TextEncoder().encode('%PDF-1.7\nTestinnhold\n');
 const BEGGE = { bekreftetSkriftligAv: ['TE', 'BH'] } as const;
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('en inaktiv kontrakt', () => {
@@ -136,6 +140,126 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en inaktiv kontrakt', () => {
       kommando: { type: 'opprett_sak', sakstittel: 'Ny' },
     });
     expect(nySak).toMatchObject({ status: 409, kropp: { error: 'KONTRAKT_INAKTIV' } });
+  });
+
+  it('et vedlegg til en ny sak avvises, og innlegget kan ha vedlegg (DL-U17 punkt 10, MM-U47 E7)', async () => {
+    const { sakId, brevId } = await sakMedBrev();
+    await inaktiv();
+    const utenSak = await fetch(`${server.url}/api/kjerne/vedlegg`, {
+      method: 'POST',
+      headers: {
+        Cookie: `__Host-koe_session=${o.te.token}`,
+        'X-CSRF-Token': o.te.csrf,
+        'X-Project-ID': o.prosjekt.id,
+        'Content-Type': 'application/octet-stream',
+        'X-Filnavn': 'referat.pdf',
+      },
+      body: PDF,
+    });
+    expect(utenSak.status).toBe(409);
+    expect(await utenSak.json()).toMatchObject({ error: 'KONTRAKT_INAKTIV' });
+
+    const iSaken = await lastOppVedlegg(server.url, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold: PDF,
+      filnavn: 'referat.pdf',
+    });
+    expect(iSaken.status, JSON.stringify(iSaken.kropp)).toBe(201);
+    const { vedlegg_id } = iSaken.kropp.vedlegg as { vedlegg_id: string };
+    const sendt = await sendMedTekst(server.url, o, sakId, {
+      versjon: 2,
+      kommando: await medLaastTekst(
+        o,
+        sakId,
+        { ...innlegget(brevId), dokumentasjon: [vedlegg_id] },
+        new Map([[vedlegg_id, { vedlegg_id, filnavn: 'referat.pdf', innhold_sha256: sha256(PDF) }]])
+      ),
+    });
+    expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+  });
+
+  it('leserollen sender ikke innlegg, og kan ikke settes mens kontrakten er inaktiv (DL-U17 punkt 10)', async () => {
+    const { sakId, brevId } = await sakMedBrev();
+    await inaktiv();
+    const innlegg = await post(
+      `/api/kjerne/saker/${sakId}/kommandoer`,
+      {
+        kommando_id: randomUUID(),
+        expected_version: 2,
+        kommando: await medLaastTekst(o, sakId, innlegget(brevId)),
+      },
+      o.leser
+    );
+    expect(innlegg.status).toBe(403);
+    // Bare en admin setter leserollen.
+    const settRolle = (rolle: string) =>
+      o.datalag.base.pool
+        .request()
+        .input('p', o.prosjekt.id)
+        .input('u', o.bh.id)
+        .input('r', rolle)
+        .query(
+          'UPDATE koe.app_project_memberships SET role = @r WHERE project_id = @p AND user_id = @u'
+        );
+    await settRolle('admin');
+    try {
+      const satt = await kall(server.url, `/api/projects/${o.prosjekt.id}/members/${o.te.id}`, {
+        bruker: o.bh,
+        prosjektId: o.prosjekt.id,
+        metode: 'PATCH',
+        kropp: { viewer_override: true },
+      });
+      expect(satt).toMatchObject({ status: 409, kropp: { error: 'KONTRAKT_INAKTIV' } });
+    } finally {
+      await settRolle('member');
+    }
+  });
+
+  it('et brev som sendes mens kontrakten blir inaktiv, venter på byttet og avvises uten at noe lagres', async () => {
+    const { sakId } = await sakMedBrev();
+    const kommando = await medLaastTekst(o, sakId, { type: 'trekk', spor: 'forhold' });
+    let sending: Promise<Svar> | undefined;
+    let ferdig = false;
+    await iTransaksjon(o.datalag.base.pool, null, async (r) => {
+      await r()
+        .input('p', o.prosjekt.id)
+        .query(`UPDATE koe.projects SET is_active = 0 WHERE id = @p`);
+      sending = sendMedTekst(server.url, o, sakId, { versjon: 2, kommando }).finally(() => {
+        ferdig = true;
+      });
+      await new Promise((ok) => setTimeout(ok, 1500));
+      expect(ferdig, 'kontrollsak: sendingen venter').toBe(false);
+    });
+    expect(await sending).toMatchObject({ status: 409, kropp: { error: 'KONTRAKT_INAKTIV' } });
+    expect((await hent(`/api/kjerne/saker/${sakId}`)).kropp).toMatchObject({ versjon: 2 });
+  });
+
+  it('et brev som er under lagring, blir sendt før kontrakten blir inaktiv', async () => {
+    const { sakId } = await sakMedBrev();
+    const kommando = await medLaastTekst(o, sakId, { type: 'trekk', spor: 'forhold' });
+    let sending: Promise<Svar> | undefined;
+    let bytte: Promise<boolean> | undefined;
+    let ferdig = false;
+    // Raden for saken er låst, så sendingen har kontrollert statusen, men er ikke ferdig.
+    await iTransaksjon(o.datalag.base.pool, null, async (r) => {
+      await r().input('s', sakId).query('UPDATE koe.sak_aapen SET aapen = aapen WHERE sak_id = @s');
+      sending = sendMedTekst(server.url, o, sakId, { versjon: 2, kommando });
+      await new Promise((ok) => setTimeout(ok, 1500));
+      bytte = inaktiv().finally(() => {
+        ferdig = true;
+      });
+      await new Promise((ok) => setTimeout(ok, 1500));
+      expect(ferdig, 'byttet venter på sendingen').toBe(false);
+    });
+    const sendt = await sending!;
+    expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+    expect(await bytte).toBe(true);
+    expect((await hent(`/api/kjerne/saker/${sakId}`)).kropp).toMatchObject({
+      kontrakt_aktiv: false,
+      versjon: 3,
+    });
   });
 
   it('en sending som har låst statusen, blir ferdig før kontrakten blir inaktiv, og den neste avvises', async () => {
