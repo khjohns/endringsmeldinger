@@ -337,7 +337,9 @@
           "tekst": "BH viser ikke til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist. BH kan nevne det i fritekst under «Forbehold», og fritekst endrer ikke at forholdet er ubesvart (D-10).",
           "kilde": [
             "GR-U34",
+            "GR-U36",
             "GR-U43",
+            "GR-U44",
             "GR-U47"
           ]
         }
