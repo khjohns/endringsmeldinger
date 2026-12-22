@@ -12,6 +12,7 @@ import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { betegnelsen, innholdIFristen } from '../spor/frist/format.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
+import { forhaandsvistBrev } from '../kommandoer/skriving.ts';
 import type { Blankett, Blankettrute, Journalrad, Kilde } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, gjeldendeKrav, sak, svar, utenFelt } from './brevsak.ts';
@@ -161,6 +162,49 @@ describe('totalentreprenørens krav og varsel (BL-18, BL-23, BL-25)', () => {
     expect(brevet(r)).toContain(
       'Totalentreprenøren opplyser at krav om fristforlengelse ble varslet i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Brevet er vedlagt.'
     );
+  });
+
+  describe('kilden til et varsel oppgitt i samme brev (VS-U34, MM-U58)', () => {
+    const fremmed = '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c73';
+    /** Avvisningen når `endre` har endret kildene i forhåndsvisningen kontrollen gjaldt. */
+    const avvisningen = (endre: (forholdet: Kilde, varselet: Kilde) => void) => {
+      const s = sak();
+      const paaberopelsen = s.send('TE', SVIKT);
+      const { inndeling } = structuredClone(forhaandsvistBrev(s.visRad('TE', FRISTKRAV)!)!);
+      const kilder: Kilde[] = [];
+      JSON.stringify(inndeling, (felt, verdi: unknown) => {
+        if (felt === 'kilde') kilder.push(verdi as Kilde);
+        return verdi;
+      });
+      const [forholdet, varselet] = kilder;
+      expect(kilder, 'brevet har én kilde til forholdet og én til varselet').toHaveLength(2);
+      expect(forholdet!.dokument).toBe(paaberopelsen.event_id);
+      expect(s.journal.map((r) => r.event_id)).not.toContain(varselet!.dokument);
+      endre(forholdet!, varselet!);
+      return s.avvist('TE', { ...FRISTKRAV, inndeling });
+    };
+
+    it('ID-en som er ny ved sendingen, er ikke et avvik', () => {
+      expect(avvisningen(() => {})).toBeNull();
+    });
+
+    it.each<[string, (forholdet: Kilde, varselet: Kilde) => void]>([
+      ['varselet viser til brevet med forholdet', (f, v) => Object.assign(v, f)],
+      ['forholdet viser til et brev som ikke er i saken', (f) => (f.dokument = fremmed)],
+      [
+        'kildene er byttet om',
+        (f, v) => {
+          const varselet = { ...v };
+          Object.assign(v, f);
+          Object.assign(f, varselet);
+        },
+      ],
+      ['forholdet viser til varselet', (f, v) => Object.assign(f, v)],
+      ['elementet i varselet er et annet kjent element', (f, v) => (v.element = f.element)],
+      ['varselet mangler elementet', (_, v) => delete v.element],
+    ])('%s: brevet avvises', (_navn, endre) => {
+      expect(avvisningen(endre)).toBe('ANNEN_BREVTEKST');
+    });
   });
 
   it('varselet alene sier hva som varsles, uten dager og uten tabell (eksempel 8 B)', () => {

@@ -215,7 +215,7 @@ export const FRISTEN_I_BLANKETTEN = {
     '33.4': {
       foer: 'innsigelsen om for sent varsel etter punkt 33.4',
       etter: ' ikke fører frem',
-      hvis: 'varselet etter punkt 33.4 kom i tide',
+      hvis: `${VARSELET_ETTER_33_4} kom i tide`,
     },
     '33.6.2': {
       foer: 'innsigelsen om for sent svar på forespørselen etter punkt 33.6.2',

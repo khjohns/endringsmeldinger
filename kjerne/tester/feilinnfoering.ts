@@ -11736,7 +11736,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et varsel fra samme handling som kravet gir avvik ved sending, fordi ID-en i kilden er ny (VS-U34, #3163)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [['      nye.size && laget', '      false']],
+    endringer: [['if (!nye.size || !laget) return', 'if (nye) return']],
     mal: ['varselet gitt utenfor løsningen er vedlagt'],
   },
   {

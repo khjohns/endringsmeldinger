@@ -19,6 +19,7 @@ import {
   type Tema,
   type Tekst,
   varseletFoer,
+  type StandpunktIArt,
 } from '../../frosset/brevdeler.ts';
 import {
   type Blankettbygger,
@@ -498,8 +499,6 @@ function utsagnetsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
   return null;
 }
 
-type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
-
 /** Ett standpunkt i svaret, før det får plassen sin i brevet. */
 interface Vilkaarsdel extends Delnavn {
   overskrift: string;
@@ -517,7 +516,11 @@ const forutsetningen = (
 ): Forutsetning => ({ del, ...BLANKETT.forutsetninger[innsigelse] });
 
 /** Standpunktet til varselet etter punkt 33.4 eller svaret på forespørselen etter punkt 33.6.2. */
-function omRettidigheten(s: Svar, p: Rettidighet, b: Blankettbygger): Vilkaarsdel[] {
+function omRettidigheten(
+  s: Svar,
+  p: StandpunktIArt['rettidighet'],
+  b: Blankettbygger
+): Vilkaarsdel[] {
   const { j } = b.t;
   const erVarselet = p.hjemmel === '33.4';
   if (!erVarselet && p.hjemmel !== '33.6.2')
@@ -847,43 +850,38 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const innledende = resten.filter((v) => !iVilkaarene(v)).map((v) => delen(s, v, b));
 
   const forSent = frister.some((f) => f.maatteForstaa !== null);
-  const [eneste] = frister;
-  const sammen = frister.length === 1 && !forSent;
+  const eneste = frister.length === 1 ? frister[0] : undefined;
   const iBrevet = resten.filter(iVilkaarene);
-  const fellesOverskrift = iBrevet.length > 1 ? BLANKETT.vilkaar : iBrevet[0]?.overskrift;
-  const vilkaarsdelene = iBrevet.map((v, i): Blankettdel => {
-    const d = utenOverskrift(s, v, b);
-    const overskrift = sammen ? BLANKETT.overskrift : fellesOverskrift;
-    return i === 0 && overskrift ? { ...d, overskrift } : d;
-  });
   const sammendrag = {
     krav: fristeneISammendraget(frister.map((f) => ({ navn: f.navn, dager: f.krevd }))),
     svar: svaretISammendraget(frister, vilkaar, b),
   };
+  // Overskriften «Fristforlengelse» og raden i sammendraget står på den første delen under den.
+  const sammen = !!eneste && !forSent && iBrevet.length > 0;
+  const fristdelen = { overskrift: BLANKETT.overskrift, sammendrag };
+  const vilkaarsdelene = iBrevet.map((v, i): Blankettdel => {
+    const d = utenOverskrift(s, v, b);
+    if (i > 0) return d;
+    if (sammen) return { ...d, ...fristdelen };
+    return { ...d, overskrift: iBrevet.length > 1 ? BLANKETT.vilkaar : v.overskrift };
+  });
   const spesifiseringen = forutsetningen(
     { gjelder: s.id, punkt: 'spesifisering' },
     'spesifisering'
   );
   const dagsdelen: Blankettdel = {
     gjelder: s.id,
-    punkt: frister.length === 1 && eneste ? eneste.id : 'frister',
-    ...(sammen && vilkaarsdelene.length ? {} : { overskrift: BLANKETT.overskrift }),
-    ruter:
-      frister.length === 1 && eneste
-        ? [fristraden(s, eneste, vilkaar, spesifiseringen, b)]
-        : [
-            fristtabellen(frister, vilkaar, spesifiseringen, b),
-            ...b.begrunnelser(
-              s.id,
-              frister.map((f) => ({ noekkel: f.id, navn: f.navn }))
-            ),
-          ],
+    punkt: eneste?.id ?? 'frister',
+    ...(sammen ? {} : fristdelen),
+    ruter: eneste
+      ? [fristraden(s, eneste, vilkaar, spesifiseringen, b)]
+      : [
+          fristtabellen(frister, vilkaar, spesifiseringen, b),
+          ...b.begrunnelser(
+            s.id,
+            frister.map((f) => ({ noekkel: f.id, navn: f.navn }))
+          ),
+        ],
   };
-  const sist = [...vilkaarsdelene, dagsdelen];
-  const medSammendraget = sist.findIndex((d) => d.overskrift === BLANKETT.overskrift);
-  return [
-    ...foerst,
-    ...medForutsetningeneForan(innledende, b),
-    ...sist.map((d, i) => (i === medSammendraget ? { ...d, sammendrag } : d)),
-  ];
+  return [...foerst, ...medForutsetningeneForan(innledende, b), ...vilkaarsdelene, dagsdelen];
 }

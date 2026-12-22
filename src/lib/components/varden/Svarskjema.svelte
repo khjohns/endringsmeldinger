@@ -243,10 +243,8 @@
     return skjemanavn ? utenNavn(iBrevet) : utenNumrene(iBrevet);
   });
   const overskrift = (punkt: string) => overskriftene.get(punkt);
-  const plassIBrevet = (punkt: string) => {
-    const plass = [...overskriftene.keys()].indexOf(punkt);
-    return plass < 0 ? null : plass;
-  };
+  const plassene = $derived(new Map([...overskriftene.keys()].map((punkt, i) => [punkt, i])));
+  const plassIBrevet = (punkt: string) => plassene.get(punkt) ?? null;
   // Uten egen tekst kan brevet likevel ha punktet, med forbeholdet om forholdet (GR-U34).
   const forbeholdUtenTekst = $derived(
     overskriftene.has(FORBEHOLDET) ? SKJEMA.staarIBrevet : SKJEMA.ikkeSkrevet
