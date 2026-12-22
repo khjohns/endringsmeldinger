@@ -687,7 +687,7 @@ fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Kontrakten er kilden."
 personopplysninger = "Ingen."
 skrivere = [
-  "database/migrasjoner/20261114100000_kontraktsfrist_satsregel.sql (`koe_drift.sett_kontraktsfrist`, kalt fra `server/registrering.ts`)",
+  "database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.sett_kontraktsfrist`, kalt fra `server/registrering.ts`)",
   "database/migrasjoner/20261113100000_kontraktsfrister.sql (`koe_drift.fjern_kontraktsfrist`, kalt fra `server/registrering.ts`)",
 ]
 funn = []
