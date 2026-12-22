@@ -267,7 +267,8 @@
     "LV-U105",
     "LV-U106",
     "LV-U113",
-    "LV-U114"
+    "LV-U114",
+    "LV-U115"
   ],
   "venter_paa": [
     "#3012",
@@ -325,6 +326,11 @@
       "dato": "2026-12-22",
       "forhold": "#3012",
       "hva": "Prototypen er prøvd og godkjent av oppdragsgiver. S-6–S-9 er ført som DL-U18, LV-U113, DL-U19 og LV-U114, og importen bygges etter nyttår."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3245",
+      "hva": "Drift kan registrere adresser, e-post, telefon, organisasjonsform og kopimottakere i driftsgrensesnittet. S-10 er ny og ført som LV-U115."
     }
   ]
 }
