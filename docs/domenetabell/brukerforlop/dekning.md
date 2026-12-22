@@ -35,6 +35,7 @@ Formatet og arbeidsregelen står i [README](README.md).
 | [BF-51](BF-51.json) Vederlag og frist uten varsel eller krav fra totalentreprenøren | Byggherren har svart på påberopelsen av forholdet. Totalentreprenøren har ikke sendt eller lagt til et varsel eller krav om vederlagsjustering eller fristforlengelse. TE ser at sporene ikke har varsel eller krav, og sender det første varselet eller kravet som hovedvalg. BH ser i saken at TE ikke har sendt eller lagt til et varsel eller krav i sporet, uten at løsningen sier hva som er sendt utenfor den. Når kravene er avgjort og fristsporet fortsatt er tomt, kan TE sende det første fristkravet. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | — | — | [BF-51.md](BF-51.md) |
 | [BF-52](BF-52.json) Varslene og datoene i saken | TE ser på siden for vederlagsjusteringen brevene i tråden, varslene som er gitt og datoene i tidslinja «Varsler og datoer», og varslene som kan sendes i en egen blokk, hvert med navnet etter hva det gjelder. Kravet står i tråden med hovedhandlingen. BH ser tidslinja, ikke blokken. Et særskilt varsel gitt i kravet rettes med «Endre datoen» eller et innlegg, ikke med et nytt varsel. Ved datoen for det særskilte varselet sier teksten hvilke utgifter datoen gjelder. Det samme gjelder siden for fristforlengelsen, og siden for forholdet har tidslinja for hele saken. | kjørbar | kjernen i minnet, testbasen, demoruta, saksruta, varden | — | — | [BF-52.md](BF-52.md) |
 | [BF-53](BF-53.json) Prosjektlederen leser rapporten for prosjektet og tar den ut til Excel | BH eller TE åpner rapporten med fanen «Rapport» i sakslisten. Øverst står nøkkeltallene for prosjektet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene i én tabell, gruppert etter forholdet, med delsummen i gruppehodet og én rad per sak: det som er krevd, byggherrens svar, den registrerte enigheten og det som står i en endringsordre, og datoen og antall dager for et krav uten registrert svar. Leseren undersøker en sum ved å velge et nøkkeltall, lese regnestykket og følge en lenke til saken, eller undersøker saker med søk, filter og sortering. Tilbake fra en sak står leseren på samme rad. Excel omfatter hele prosjektet. Begge parter ser de samme tallene. | planlagt | — | #3098, #3099, #3101 | — | [BF-53.md](BF-53.md) |
+| [BF-54](BF-54.json) Drift registrerer en entreprisekontrakt og gjør den klar til bruk | Den som drifter Termino, får en bestilling fra et prosjekt og registrerer entreprisekontrakten. Drift finner prosjektet på byggherrens prosjektnummer, skriver inn kontrakten og velger Catenda-prosjektet, biblioteket og mappen. Termino foreslår kontraktsforkortelsen. Siden for kontrakten viser hva som mangler før partene kan bruke den, og drift retter det der. Prosjektopplysningene kommer fra Agresso når de finnes, og ellers registrerer drift dem og kobler prosjektet senere. Blir prosjektet sperret i Agresso, kan kontrakten flyttes til et annet nummer. Brevene som er sendt, endres ikke. | planlagt | — | #3012, #2982 | — | [BF-54.md](BF-54.md) |
 
 ## Kildene
 
@@ -50,7 +51,7 @@ på kilden, men har ingen kontroller ennå.
 | [B-20](../../plans/vedtak.md#b-20) | — | — | BF-53 |
 | [DL-U2](../../plans/vedtak.md#dl-u2) | — | — | BF-06, BF-07 |
 | [DL-U6](../../plans/vedtak.md#dl-u6) | — | — | BF-06 |
-| [DL-U17](../../plans/vedtak.md#dl-u17) | — | — | BF-53 |
+| [DL-U17](../../plans/vedtak.md#dl-u17) | — | — | BF-53, BF-54 |
 | [EO-U3](../../plans/vedtak.md#eo-u3) | — | — | BF-06 |
 | [EO-U4](../../plans/vedtak.md#eo-u4) | — | — | BF-06 |
 | [EO-U8](../../plans/vedtak.md#eo-u8) | — | — | BF-06 |
@@ -99,7 +100,7 @@ på kilden, men har ingen kontroller ennå.
 | [GFK-U26](../../plans/vedtak.md#gfk-u26) | — | BF-45 te-har-mottatt-svaret | — |
 | [GFK-U27](../../plans/vedtak.md#gfk-u27) | — | — | BF-20 |
 | [GFK-U28](../../plans/vedtak.md#gfk-u28) | — | — | BF-20 |
-| [GFK-U29](../../plans/vedtak.md#gfk-u29) | — | — | BF-06 |
+| [GFK-U29](../../plans/vedtak.md#gfk-u29) | — | — | BF-06, BF-54 |
 | [GFK-U32](../../plans/vedtak.md#gfk-u32) | — | — | BF-06 |
 | [GFK-U33](../../plans/vedtak.md#gfk-u33) | — | — | BF-06 |
 | [GFK-U34](../../plans/vedtak.md#gfk-u34) | — | — | BF-06 |
@@ -241,7 +242,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U50](../../plans/vedtak.md#lv-u50) | — | — | BF-07, BF-10 |
 | [LV-U51](../../plans/vedtak.md#lv-u51) | — | — | BF-07 |
 | [LV-U52](../../plans/vedtak.md#lv-u52) | — | BF-03 te-har-mottatt-svaret | BF-07 |
-| [LV-U53](../../plans/vedtak.md#lv-u53) | — | BF-02A te-har-mottatt-svaret, BF-02C ny-versjon-etter-korrigeringen, BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen, BF-47 te-har-mottatt-foresporselen, BF-50 varseldatoen-er-rettet-til-en-senere-dato | BF-02B, BF-07, BF-10 |
+| [LV-U53](../../plans/vedtak.md#lv-u53) | — | BF-02A te-har-mottatt-svaret, BF-02C ny-versjon-etter-korrigeringen, BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen, BF-47 te-har-mottatt-foresporselen, BF-50 varseldatoen-er-rettet-til-en-senere-dato | BF-02B, BF-07, BF-10, BF-54 |
 | [LV-U54](../../plans/vedtak.md#lv-u54) | — | — | BF-10 |
 | [LV-U55](../../plans/vedtak.md#lv-u55) | — | BF-50 varseldatoen-er-rettet-til-en-senere-dato | — |
 | [LV-U56](../../plans/vedtak.md#lv-u56) | — | BF-02A korrigeringen-er-sendt, BF-02C ny-versjon-etter-korrigeringen, BF-50 kravdatoen-er-rettet | BF-10 |
@@ -259,12 +260,13 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U83](../../plans/vedtak.md#lv-u83) | — | BF-50 kravdatoen-er-rettet | — |
 | [LV-U84](../../plans/vedtak.md#lv-u84) | — | — | BF-06 |
 | [LV-U85](../../plans/vedtak.md#lv-u85) | — | BF-45 te-har-mottatt-svaret | — |
-| [LV-U88](../../plans/vedtak.md#lv-u88) | — | — | BF-06 |
+| [LV-U88](../../plans/vedtak.md#lv-u88) | — | — | BF-06, BF-54 |
 | [LV-U91](../../plans/vedtak.md#lv-u91) | — | — | BF-07 |
 | [LV-U92](../../plans/vedtak.md#lv-u92) | — | BF-50 varseldatoen-er-rettet-til-en-senere-dato | — |
 | [LV-U93](../../plans/vedtak.md#lv-u93) | — | BF-02A te-har-mottatt-svaret | — |
 | [LV-U94](../../plans/vedtak.md#lv-u94) | — | — | BF-01V |
 | [LV-U95](../../plans/vedtak.md#lv-u95) | — | BF-03 te-har-mottatt-svaret | BF-02B, BF-07, BF-14 |
+| [LV-U106](../../plans/vedtak.md#lv-u106) | — | — | BF-54 |
 | [MM-U1](../../plans/vedtak.md#mm-u1) | — | — | BF-20 |
 | [MM-U2](../../plans/vedtak.md#mm-u2) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
 | [MM-U9](../../plans/vedtak.md#mm-u9) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |

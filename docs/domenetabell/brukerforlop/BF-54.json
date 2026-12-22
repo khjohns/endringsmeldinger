@@ -1,0 +1,271 @@
+{
+  "id": "BF-54",
+  "tittel": "Drift registrerer en entreprisekontrakt og gjør den klar til bruk",
+  "brukerhistorie": "Den som drifter Termino, får en bestilling fra et prosjekt og registrerer entreprisekontrakten. Drift finner prosjektet på byggherrens prosjektnummer, skriver inn kontrakten og velger Catenda-prosjektet, biblioteket og mappen. Termino foreslår kontraktsforkortelsen. Siden for kontrakten viser hva som mangler før partene kan bruke den, og drift retter det der. Prosjektopplysningene kommer fra Agresso når de finnes, og ellers registrerer drift dem og kobler prosjektet senere. Blir prosjektet sperret i Agresso, kan kontrakten flyttes til et annet nummer. Brevene som er sendt, endres ikke.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Seks prosjekter har åtte kontrakter. Ett prosjekt har to kontrakter, og den ene mangler board, team og webhooks. Ett prosjekt er registrert for hånd, ett er sperret i Agresso, og tre prosjekter i Agresso har samme navn, der bare det ene er aktivt. Alle data er fiktive."
+  },
+  "bestilling": "BF-54.md",
+  "prototype": {
+    "fil": "../../design/prototyper/driftsgrensesnitt.html",
+    "klikkstier": [
+      {
+        "id": "finne",
+        "start": "prosjekter",
+        "dekker": [
+          "1"
+        ],
+        "handlinger": [
+          {
+            "staar": "Mangler board, team og webhooks"
+          },
+          {
+            "fyll": "Søk",
+            "tekst": "riving"
+          },
+          {
+            "staar": "1 av 8 kontrakter"
+          },
+          {
+            "klikk": "Fjordby Riving AS",
+            "tilstand": "k-fg202"
+          },
+          {
+            "staar": "Dette mangler før kontrakten er klar til bruk"
+          }
+        ]
+      },
+      {
+        "id": "klargjore",
+        "start": "k-fg202",
+        "dekker": [
+          "2"
+        ],
+        "handlinger": [
+          {
+            "staar": "Nye saker kan ikke opprettes uten et board."
+          },
+          {
+            "trykk": "Velg et board i Catenda."
+          },
+          {
+            "velg": "Opprett boardet «Endringsmeldinger»"
+          },
+          {
+            "trykk": "Lagre"
+          },
+          {
+            "staar": "er opprettet i Catenda"
+          },
+          {
+            "trykk": "Fordel teamene i Catenda."
+          },
+          {
+            "staar": "Velg hvem hvert team hører til."
+          },
+          {
+            "trykk": "Lagre"
+          },
+          {
+            "staar": "Bekreft at teamene hører til samme totalentreprenør."
+          },
+          {
+            "trykk": "Avbryt"
+          }
+        ]
+      },
+      {
+        "id": "registrere",
+        "start": "ny",
+        "dekker": [
+          "3"
+        ],
+        "handlinger": [
+          {
+            "fyll": "Finn prosjektet",
+            "tekst": "høyås"
+          },
+          {
+            "staar": "Ni prosjekter"
+          },
+          {
+            "trykk": "91322093"
+          },
+          {
+            "staar": "90122010 har samme navn og er aktivt."
+          },
+          {
+            "trykk": "Bytt"
+          },
+          {
+            "trykk": "90122000"
+          },
+          {
+            "fyll": "Kontraktens navn",
+            "tekst": "Flerbrukshall"
+          },
+          {
+            "fyll": "Totalentreprenør",
+            "tekst": "Tømrer Høyås AS"
+          },
+          {
+            "fyll": "Prosjektets navn i brevene",
+            "tekst": "Høyås flerbrukshall"
+          },
+          {
+            "staar": "HF1-KOE-001-01"
+          },
+          {
+            "trykk": "Høyås flerbrukshall"
+          },
+          {
+            "velg": "Dokumenter"
+          },
+          {
+            "velg": "Endringsmeldinger"
+          },
+          {
+            "trykk": "Registrer kontrakt"
+          },
+          {
+            "staar": "Kontrakten er registrert som HF1."
+          }
+        ]
+      },
+      {
+        "id": "uten-agresso",
+        "start": "ny",
+        "dekker": [
+          "4"
+        ],
+        "handlinger": [
+          {
+            "velg": "Ikke på plass"
+          },
+          {
+            "trykk": "Registrer prosjektet"
+          },
+          {
+            "staar": "Med nummeret kan prosjektet kobles til Agresso når importen er på plass."
+          }
+        ]
+      },
+      {
+        "id": "koble",
+        "start": "p-lunden",
+        "dekker": [
+          "5"
+        ],
+        "handlinger": [
+          {
+            "staar": "er ikke koblet til Agresso"
+          },
+          {
+            "klikk": "Koble til Agresso",
+            "tilstand": "koble-lunden"
+          },
+          {
+            "fyll": "Finn prosjektet i Agresso",
+            "tekst": "lundveien"
+          },
+          {
+            "trykk": "90121800"
+          },
+          {
+            "staar": "Erstattes av Agresso"
+          },
+          {
+            "trykk": "Koble prosjektet"
+          },
+          {
+            "staar": "Prosjektet er koblet til 90121800 i Agresso."
+          }
+        ]
+      },
+      {
+        "id": "supplere",
+        "start": "p-solenga",
+        "dekker": [
+          "6"
+        ],
+        "handlinger": [
+          {
+            "staar": "Finnes ikke i Agresso"
+          },
+          {
+            "trykk": "Saksnummer i Websak"
+          },
+          {
+            "fyll": "Saksnummer i Websak",
+            "tekst": "26/00001"
+          },
+          {
+            "trykk": "Lagre"
+          },
+          {
+            "staar": "Saksnummer i Websak er lagret."
+          }
+        ]
+      },
+      {
+        "id": "flytte",
+        "start": "prosjekter",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "klikk": "BI1",
+            "tilstand": "k-be1"
+          },
+          {
+            "staar": "Prosjektet er sperret i Agresso"
+          },
+          {
+            "trykk": "Flytt kontrakten til et annet prosjekt"
+          },
+          {
+            "fyll": "Finn det andre prosjektet",
+            "tekst": "90122000"
+          },
+          {
+            "trykk": "90122000"
+          },
+          {
+            "trykk": "Flytt kontrakten"
+          },
+          {
+            "staar": "Kontrakten er flyttet til 90122000."
+          }
+        ]
+      }
+    ]
+  },
+  "kilder": [
+    "DL-U17",
+    "GFK-U29",
+    "LV-U53",
+    "LV-U88",
+    "LV-U106"
+  ],
+  "venter_paa": [
+    "#3012",
+    "#2982"
+  ],
+  "bevis_saker": [],
+  "visninger": [],
+  "endringer": [
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3012",
+      "hva": "Forløpet er registrert som planlagt, med bestillingen, prototypen og spørsmålene S-1–S-5."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3012",
+      "hva": "Svarene på S-1–S-3 er ført, og prototypen versjon 9 viser dem. S-6 er nytt, og D-4 er rettet."
+    }
+  ]
+}
