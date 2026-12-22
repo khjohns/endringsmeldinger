@@ -2,7 +2,7 @@
 
 Byggherrens endringsordre i en EO-sak. Prototypen er
 [`endringsordreblankett.html`](endringsordreblankett.html), versjon 1. Den er et utkast og er
-ikke godkjent. Formen på brevet med endringsordren er avgrenset hit fra
+ikke godkjent i sin helhet. Spørsmålene er besvart («Avklart 22.12.2026»). Formen på brevet med endringsordren er avgrenset hit fra
 [#3156](https://github.com/khjohns/endringsmeldinger/issues/3156) (svar 7 A i
 [#3172](https://github.com/khjohns/endringsmeldinger/issues/3172)).
 
@@ -80,7 +80,8 @@ Kjernens tekst står i `ENDRINGSORDRENS_ORD` i
 
 ## Avklart 22.12.2026
 
-Oppdragsgivers svar på spørsmålene i versjon 1. Svarene er ikke ført i vedtaksregisteret ennå.
+Oppdragsgivers svar på spørsmålene i versjon 1. De tre som er merket som vedtak,
+føres i en egen PR og er ikke i vedtaksregisteret ennå.
 
 | Spørsmål | Svar | Føres |
 | --- | --- | --- |
@@ -89,26 +90,17 @@ Oppdragsgivers svar på spørsmålene i versjon 1. Svarene er ikke ført i vedta
 | Skal PNS og begrunnelse stå ved posten, begge valgfrie, også begrunnelsen for et avslag? | «ja» | [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145) |
 | Kan kodene til kravene stå ved hver sak i stedet for i hodet? | «ja» | Vedtak som presiserer punkt 9 i [LV-U88](../../plans/vedtak.md#lv-u88) |
 
-## Til avklaring
+### Flere poster om samme frist
 
-**Flere poster om samme frist** (eksempel 3). F1 gir 12 dager og F2 gir 3 dager til
-ferdigstillelse. Oppdragsgiver spurte 22.12 om det er mulig, siden et krav ikke kan ha samme
-frist to ganger.
+F1 gir 12 dager og F2 gir 3 dager til ferdigstillelse i eksempel 3. Det er mulig, lest ut av
+`postene` i [`poster.ts`](../../../kjerne/kommandoer/poster.ts) og ikke kjørt. Kjernen avviser
+samme frist to ganger i én post og samme krav i to poster, men ikke samme frist i to poster.
+Flere KOE-saker kan ha hvert sitt krav om ferdigstillelsen. En post som gjengir en enighet, kan
+bare gjelde én sak (EO-U52), så den må stå for seg.
 
-Det er mulig, lest ut av `postene` i [`poster.ts`](../../../kjerne/kommandoer/poster.ts) og ikke
-kjørt. Kjernen avviser samme frist to ganger i én post og samme krav i to poster. Den avviser
-ikke samme frist i to poster. Tre KOE-saker kan ha hvert sitt krav om ferdigstillelsen. En post
-som gjengir en enighet, kan dessuten bare gjelde én sak (EO-U52), så den må stå for seg når
-endringsordren også har andre krav om samme frist.
-
-- A: Brevet sier at dagene ikke er lagt sammen, og viser til punkt 33.5. Prototypen viser dette.
-- B: Brevet sier ingenting om det.
-- C: Byggherren oppgir den samlede forlengelsen for hver frist. Det endrer punkt 26 i EO-U49.
-- D: En frist kan bare stå i én post i endringsordren. Byggherren må da samle kravene, og posten
-  er byggherrens tilbud også når partene er enige om dagene i en av sakene. Det endrer hva
-  EO-U52 kan brukes til.
-
-*Anbefalt:* A.
+Oppdragsgiver valgte A 22.12: Flere poster kan gjelde samme frist, og brevet sier at dagene
+ikke er lagt sammen og viser til punkt 33.5 (EB-13). Forkastet: at en frist bare kan stå i én
+post i endringsordren. Svaret følger punkt 26 i EO-U49, og setningen i brevet er design.
 
 ## Før bygging
 
