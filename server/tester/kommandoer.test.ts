@@ -490,7 +490,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
             2,
             'boardet for kommentaren, som også kan være boardet i topickoblingen (#972 punkt 8)',
           ],
-          'koe_drift.registrer_prosjekt': [4, 'skriver koblingen'],
+          'koe_drift.registrer_prosjekt': [1, 'gir driften boardet som ble lagret'],
+          'koe_drift.rett_kobling': [2, 'sammenligner boardet med det driften leste'],
+          'koe_drift.skriv_kobling': [3, 'skriver koblingen'],
           'koe_drift.kontraktsoversikt': [1, 'viser driften boardet på koblingen'],
         };
         const svar = await base.pool.request().query<{ navn: string; definisjon: string }>(

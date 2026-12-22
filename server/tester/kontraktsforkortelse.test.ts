@@ -169,7 +169,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
         team: catendaId(o.prosjekt.teTeam)!,
       },
       async (f) =>
-        (await f().input('s', sak).query('SELECT * FROM koe.hendelse WHERE sak_id = @s')).recordset
+        (
+          await f()
+            .input('s', sak)
+            .query('SELECT * FROM koe.hendelse WHERE sak_id = @s ORDER BY versjon')
+        ).recordset
     );
 
   /**

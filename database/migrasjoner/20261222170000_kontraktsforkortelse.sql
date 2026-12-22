@@ -5,6 +5,8 @@
 -- 52097 når de er andre nå. NULL betyr at ingenting var registrert.
 
 ALTER TABLE koe.kontraktsparter ADD CONSTRAINT kontraktsparter_kontraktsforkortelse_unik UNIQUE (kontraktsforkortelse);
+ALTER TABLE koe.kontraktsparter ADD CONSTRAINT kontraktsparter_kontraktsforkortelse_tegnklasse
+  CHECK (NOT kontraktsforkortelse COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%');
 GO
 
 -- Kontraktene med et sendt brev (LV-U113). Radsikkerheten skjuler
