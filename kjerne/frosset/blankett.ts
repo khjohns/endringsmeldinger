@@ -50,7 +50,7 @@ import { AKSEPTFRISTEN, FORHOLDET } from './tekst.ts';
 /** Blankettformen i sporet, eller `undefined` før sporet har den. */
 export type Blankettene = (spor: Spor) => Sporsblankett | undefined;
 
-/** Partens forbehold i et element, og ledeteksten når brevet har flere svar (LV-U81). */
+/** Partens forbehold i et element, og ledeteksten når brevet har flere svar (KA-U87, LV-U81). */
 export interface Partsforbehold {
   gjelder: string;
   tekst: string;
