@@ -3,11 +3,13 @@
   BF-53). En kode i linja fører til raden for den saken i rapporten.
 -->
 <script lang="ts">
+  import Rapportledd from './Rapportledd.svelte';
   import { RAPPORTEN } from './tekster';
   import type { Rapportrad } from './rapporten';
 
   // Som verdier, fordi mellomrommet i malen forsvinner ved starten og slutten av et element.
-  const SKILLE = ' · ';
+  // Prikken står sist på linja når teksten brytes.
+  const SKILLE = '\u00a0· ';
   const MELLOMROM = ' ';
 
   let {
@@ -33,13 +35,7 @@
   <span class="info">
     {#each rad.info as ledd, i (i)}
       {#if i}<span aria-hidden="true">{SKILLE}</span>{/if}<span class="ledd"
-        >{#each ledd as del, j (j)}{#if typeof del === 'string'}{del}{:else}<a
-              href="#rad-{del.sakId}"
-              onclick={(e) => {
-                e.preventDefault();
-                gaaTil(del.sakId);
-              }}>{del.kode}</a
-            >{/if}{/each}</span
+        ><Rapportledd {ledd} {gaaTil} /></span
       >{/each}
     {#each rad.merker as m (m)}{MELLOMROM}<span class="merke">{m}</span>{/each}
   </span>
@@ -73,12 +69,6 @@
     color: var(--ink-3);
     font-size: 12px;
     text-wrap: pretty;
-  }
-  .info a {
-    color: var(--ink-2);
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    white-space: nowrap;
   }
   .merke {
     display: inline-block;

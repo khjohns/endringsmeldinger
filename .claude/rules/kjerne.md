@@ -168,7 +168,7 @@ som leses, sendes på nytt i hvert senere kall til modellen (#2745).
 
 | Fil | Kommando |
 | --- | --- |
-| `docs/domenetabell/brukerforlop/startjournaler.json` og `dekning.md` | `node kjerne/tester/brukerforloep.ts --skriv` |
+| `docs/domenetabell/brukerforlop/startjournaler.json`, `rapportprosjekt.json` og `dekning.md` | `node kjerne/tester/brukerforloep.ts --skriv` |
 | Tabellen og sporbarhetsblokken i `docs/domenetabell/README.md` | `python3 docs/verktoy/domenetabell.py --skriv` |
 
 **Skrives for hånd. Finn stedene med oppslagsverktøyet, og les bare dem.**

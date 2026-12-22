@@ -60,6 +60,7 @@ GENERATORER = [
         ["node", "kjerne/tester/brukerforloep.ts", "--skriv"],
         [
             "docs/domenetabell/brukerforlop/dekning.md",
+            "docs/domenetabell/brukerforlop/rapportprosjekt.json",
             "docs/domenetabell/brukerforlop/startjournaler.json",
         ],
     ),
