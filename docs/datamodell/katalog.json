@@ -867,12 +867,21 @@
      ["description", "nvarchar(max)", "NULL"],
      ["organisasjon_id", "nvarchar(100)", "NOT NULL"],
      ["is_active", "bit", "NOT NULL"],
-     ["created_at", "datetime2(3)", "NOT NULL"]
+     ["created_at", "datetime2(3)", "NOT NULL"],
+     ["samleprosjekt_id", "uniqueidentifier", "NULL"],
+     ["oekonomi_status_ved_registrering", "nvarchar(20)", "NULL"]
     ],
     "primærnøkkel": ["id"],
     "unike": [],
     "unike_indekser": [],
-    "fremmednøkler": []
+    "fremmednøkler": [
+     {
+      "kolonner": ["samleprosjekt_id"],
+      "til": "koe.samleprosjekt",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
    },
    "koe.prosjekt_med_saker": {
     "kolonner": [
@@ -1043,6 +1052,33 @@
       "ved_sletting": "NO ACTION"
      }
     ]
+   },
+   "koe.samleprosjekt": {
+    "kolonner": [
+     ["id", "uniqueidentifier", "NOT NULL"],
+     ["registrert_nummer", "nvarchar(100)", "NULL"],
+     ["registrert_navn", "nvarchar(400)", "NULL"],
+     ["registrert_prosjekttype", "nvarchar(400)", "NULL"],
+     ["adresse", "nvarchar(400)", "NULL"],
+     ["websak_saksnummer", "nvarchar(400)", "NULL"],
+     ["oekonomi_nummer", "nvarchar(100)", "NULL"],
+     ["oekonomi_navn", "nvarchar(400)", "NULL"],
+     ["oekonomi_prosjekttype", "nvarchar(400)", "NULL"],
+     ["oekonomi_koststed", "nvarchar(400)", "NULL"],
+     ["oekonomi_status", "nvarchar(20)", "NULL"],
+     ["oekonomi_hentet", "datetime2(3)", "NULL"],
+     ["opprettet", "datetime2(3)", "NOT NULL"],
+     ["nummer", "nvarchar(100)", "NULL"],
+     ["navn", "nvarchar(400)", "NULL"],
+     ["prosjekttype", "nvarchar(400)", "NULL"],
+     ["nummernoekkel", "nvarchar(103)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["id"],
+    "unike": [
+     ["nummernoekkel"]
+    ],
+    "unike_indekser": [],
+    "fremmednøkler": []
    },
    "koe.skrivetidspunkt": {
     "kolonner": [

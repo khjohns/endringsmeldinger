@@ -84,6 +84,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       INSERT koe.projects (id, name, organisasjon_id, is_active)
       VALUES (N'${P1}', N'P1', N'org', 1), (N'${P2}', N'P2', N'org', 1), (N'${INAKTIVT}', N'P3', N'org', 0),
         (N'${KOBLING_AV}', N'P5', N'org', 1);
+      -- Kontraktene hører til samme prosjekt, og det gir ingen tilgang mellom dem (D-2 i BF-54).
+      DECLARE @samleprosjekt uniqueidentifier = NEWID();
+      INSERT koe.samleprosjekt (id, registrert_navn) VALUES (@samleprosjekt, N'Felles');
+      UPDATE koe.projects SET samleprosjekt_id = @samleprosjekt;
       INSERT koe.app_project_memberships
         (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
       VALUES ${[
