@@ -47187,3 +47187,33 @@ Byggherren kan be om det alene. Drift varsler totalentreprenøren først.'''
 navn = "C"
 tekst = '''
 Som A, men bare når ingen saker er åpne.'''
+
+[[gruppe.vedtak]]
+id = "EO-U70"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett: «Byggherren trekker fra 100 000 kr i en endringsordre. Totalentreprenøren har bestridt fradraget i en e-post med to kravposter: én på regningsarbeid og én på 20 000 kr. E-posten er lagt til i saken. Nå vil totalentreprenøren sende en ny versjon av kravet, bare for å endre den andre posten. Kan posten på regningsarbeid stå uendret?» Spørsmålet, alternativene og forholdet står ordrett i [7960980451](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7960980451).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett ([7961488683](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7961488683)): «Hvorfor epost - det er et registrert dokument vi sikter til her, eller?
+
+I utgangspunktet A.
+
+Men merk at selv om løsningen åpner opp for å registrere epost, er det ikke nødvendig tilstrekkelig måte å fremsette krav etter kontrakten på. BH vil da avvise kravet, med henvisning til at formaliteter ikke er fullt, jf kontraktens punkt 5». Lest som A.'''
+forhold = [{ art = "utvider", vedtak = "eo-u68" }]
+folge = '''
+Spørsmålet ble stilt med forholdet: «A utvider EO-U68, som bare nevner enhetspriser.» Posten er en kravpost på regningsarbeid mot et fradrag med beløp. «E-post» i spørsmålet er et eksempel på et dokument sendt utenfor løsningen og lagt til i saken. Merknaden i svaret om formaliteter og punkt 5 er ikke en regel for løsningen i denne posten. Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja. Regningsarbeid behandles som enhetspriser: Posten kan stå uendret.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Totalentreprenøren må gi posten et fast beløp eller trekke den. Bare en post etter enhetspriser kan stå uendret.'''
