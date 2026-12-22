@@ -35,6 +35,9 @@ Et board som finnes: bruk `--board <uuid>` i stedet for `--opprett-board`. Har
 Catenda-prosjektet allerede et board med navnet i `--opprett-board`, avviser skriptet og viser
 ID-en, så en ny kjøring ikke lager et board til.
 
+Basen prøver hele registreringen før boardet opprettes. Feiler noe etterpå, sier skriptet hvilken
+`--board` den samme kommandoen fullføres med.
+
 Skriptet gir boardet typene og statusene i `BOARDETS_OPPSETT`:
 
 | | Navn | Type i Catenda | Farge |
