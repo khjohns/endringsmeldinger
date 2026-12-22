@@ -22,7 +22,7 @@ arbeidstreet: `python3 server/tester/feilinnfoering.py /tmp/kopi S39 S40`.
 Kjøres fra repoets rot, med SQL Server oppe og `KOE_SQLSERVER_TILKOBLING` satt.
 `--ankre` trenger ikke basen.
 
-Med `FEILINNFOERING_UTVALG=1` kjører hver mutasjon bare filene med målene sine, slik CI gjør på en PR. Uten den kjøres hele samlingen, som om natta.
+Med `FEILINNFOERING_UTVALG=1` kjører hver mutasjon bare filene med målene sine, slik CI gjør på en PR og om natta. Uten den kjøres hele samlingen, som ved manuell start med `full_samling`.
 
 ### En rød jobb i CI
 
