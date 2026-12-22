@@ -122,7 +122,7 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     # Lagringstestene mot SQL Server tar om lag 220 s per mutasjon og kopi (#932). Natta og
-    # manuell start har 120 minutter, så en tregt kjøring ikke stopper dem (#3215).
+    # manuell start har 120 minutter, så en treg kjøring ikke stopper dem (#3215).
     timeout-minutes: ${{ github.event_name == 'pull_request' && 90 || 120 }}
     env:
       HUSKY: 0
