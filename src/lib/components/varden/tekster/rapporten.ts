@@ -29,7 +29,7 @@ const FILTERNAVN: Record<Filter, string> = {
 const FILTERFORKLARING: Record<Filter, string> = {
   'uten-svar': 'Saker med en påberopelse eller et krav som ikke har et registrert svar.',
   'uten-beloep':
-    'Saker der et vederlagskrav, en post eller et fradrag er uten beløp, eller vederlagskravet bare er varslet.',
+    'Saker der et vederlagskrav, en post eller et fradrag er uten beløp, eller vederlagskravet bare er varslet. Krav som er trukket eller inngår i en endringsordre, er ikke med.',
   'ikke-med':
     'Saker der et krav er trukket, bestrider en endringsordre eller inngår i en, og endringsordrer der alle postene er erstattet.',
 };

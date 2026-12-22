@@ -156,7 +156,7 @@
     {@render radene(visning.utenforGruppene)}
   </ul>
 {/if}
-{#if sumradenStaar(valg)}
+{#if sumradenStaar( valg, SUMMENE.map(([, kolonne]) => kolonne) )}
   <section class="hele" aria-labelledby="hele-prosjektet">
     <h3 id="hele-prosjektet">{RAPPORTEN.heleProsjektet}</h3>
     {@render summene(summer)}

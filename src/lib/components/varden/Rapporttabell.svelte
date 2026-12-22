@@ -185,7 +185,7 @@
       {@render radene(visning.utenforGruppene)}
     </tbody>
   {/if}
-  {#if sumradenStaar(valg)}
+  {#if sumradenStaar(valg, kolonner)}
     <tbody>
       <tr class="sum">
         <th scope="row">{RAPPORTEN.heleProsjektet}</th>

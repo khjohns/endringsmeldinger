@@ -583,8 +583,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   overslaget. Setningen om tilbudet etter punkt 34.2.1 står sist. Tabellen har navnet fra overskriften over den.
 - **Feltet som er med i et valgt nøkkeltall i rapporten**, har `--surface-selected` og en strek på 2 px i
   `--ink` under, likt nøkkeltallet selv (T-3 i
-  [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#t-3), #3101). En rad som vises uten å være med,
-  sier det med ord. Regnestykket står på `--surface-inset` under nøkkeltallene, med sakene som lenker.
+  [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#t-3), #3101). Et krav uten beløp og et varsel
+  som vises uten å være med, sier det med ord. Regnestykket står på `--surface-inset` under nøkkeltallene, med sakene som lenker.
 - **Valgene i en visning som bare leses, ligger i adressen** (T-6 i
   [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#t-6), #3101): utvalget, søket, filteret,
   sorteringen, kolonnene og gruppene. Adressen har bare det som avviker fra standarden, og byttes uten

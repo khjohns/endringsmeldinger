@@ -677,8 +677,8 @@ const UTVALGET: Record<Utvalg, Utvalgskolonner> = {
 export const delsummenStaar = (valg: Radvalg, kolonne: Kolonne): boolean =>
   !soekerEllerFiltrerer(valg) && (!valg.utvalg || UTVALGET[valg.utvalg].sum === kolonne);
 /** Sumraden for hele prosjektet står ikke når ingen av delsummene gjør det (U-5 og U-15). */
-export const sumradenStaar = (valg: Radvalg): boolean =>
-  !soekerEllerFiltrerer(valg) && (!valg.utvalg || UTVALGET[valg.utvalg].sum !== null);
+export const sumradenStaar = (valg: Radvalg, kolonnene: readonly Kolonne[]): boolean =>
+  kolonnene.some((k) => delsummenStaar(valg, k));
 
 /** Feltet er med i tallet utvalget forklarer (U-5). */
 export const inngaarITallet = (rad: Rapportrad, kolonne: Kolonne, utvalg: Utvalg | null): boolean =>

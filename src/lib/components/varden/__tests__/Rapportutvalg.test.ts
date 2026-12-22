@@ -91,6 +91,20 @@ describe('utvalget bak et nøkkeltall (U-5)', () => {
     ]);
   });
 
+  it('sumraden står ikke når kolonnen med summen er byttet bort (U-5)', async () => {
+    vis({ valg: { ...STANDARDVALG, utvalg: 'krevd' } });
+    expect(screen.getByRole('rowheader', { name: 'Hele prosjektet' })).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Fristforlengelse' }));
+    expect(screen.queryByRole('rowheader', { name: 'Hele prosjektet' })).toBeNull();
+  });
+
+  it('uenigheten viser kolonnene for vederlaget også når «Alle kolonner» ikke får plass (U-3, U-15)', async () => {
+    vindusbredde(1000);
+    vis({ valg: { ...STANDARDVALG, kolonner: 'alle' } });
+    await fireEvent.click(knapp('Vis kravene som bestrider'));
+    expect(screen.getByRole('columnheader', { name: 'I brevet' })).toBeTruthy();
+  });
+
   it('regnestykket nevner sakene etter nummeret, uansett rekkefølgen i svaret', () => {
     const snudd = {
       ...rapport,
@@ -280,6 +294,19 @@ describe('sorteringen og grupperingen (U-5, T-9)', () => {
       'aria-sort',
       'ascending'
     );
+  });
+
+  it('på smal skjerm følger rekkefølgen det nedtrekkslista sier, uansett retningen i adressen (U-5, U-12)', () => {
+    vindusbredde(390);
+    vis({
+      valg: {
+        ...STANDARDVALG,
+        gruppert: false,
+        sortering: { etter: 'vederlag', synkende: false },
+      },
+    });
+    const koder = [...document.querySelectorAll('.saken .kode')].map((k) => k.textContent);
+    expect(koder.slice(0, 2)).toEqual(['KOE-16', 'KOE-9']);
   });
 
   it('uten grupper står kravene etter koden og endringsordrene i en egen del', async () => {

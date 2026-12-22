@@ -8,7 +8,8 @@
   import type { Rapportrad } from './rapporten';
 
   // Som verdier, fordi mellomrommet i malen forsvinner ved starten og slutten av et element.
-  const SKILLE = ' · ';
+  // Prikken står sist på linja når teksten brytes.
+  const SKILLE = '\u00a0· ';
   const MELLOMROM = ' ';
 
   let {

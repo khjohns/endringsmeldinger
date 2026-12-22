@@ -91,18 +91,25 @@
     ...(bred.treff ? [{ verdi: 'alle' as const, tekst: RAPPORTEN.alleKolonner }] : []),
   ]);
 
-  /** Kolonnen med tallet det sorteres etter, kan være skjult. Da står sakene etter nummeret. */
-  const sortering = $derived(
-    !smal.treff && valg.sortering.etter !== 'sak' && !harKolonnen(kolonnevalg, valg.sortering.etter)
+  /**
+   * Kolonnen med tallet det sorteres etter, kan være skjult. Da står sakene etter nummeret.
+   * Nedtrekkslista på smal skjerm har én retning per felt.
+   */
+  const sortering = $derived.by(() => {
+    const { etter } = valg.sortering;
+    if (smal.treff) return { etter, synkende: foerstSynkende(etter) };
+    return etter !== 'sak' && !harKolonnen(kolonnevalg, etter)
       ? STANDARDVALG.sortering
-      : valg.sortering
-  );
+      : valg.sortering;
+  });
   /** Valgene med kolonnene og sorteringen som får plass. */
   const gjeldende = $derived({ ...valg, kolonner: kolonnevalg, sortering });
   const visning = $derived(rapport && rapportvisning(rapport, gjeldende));
   const tomt = $derived(visning?.antall === 0);
   const noen = $derived(viserNoen(valg));
 
+  /** Et tall står størst først ved første klikk, og saksnummeret lavest først (U-5). */
+  const foerstSynkende = (etter: Sorteringsfelt) => etter !== 'sak';
   function harKolonnen(kolonner: Kolonnevalg, felt: Sorteringsfelt) {
     return kolonner === 'samlet' || kolonner === 'alle' || kolonner === felt;
   }
@@ -113,9 +120,9 @@
 
   /** Kolonnene følger utvalget, så feltet som er med i tallet, alltid vises. */
   function kolonneneFor(utvalg: Utvalg): Kolonnevalg {
-    if (valg.kolonner === 'alle') return 'alle';
+    if (kolonnevalg === 'alle') return 'alle';
     if (utvalg === 'uenighet') return 'vederlag';
-    if (valg.kolonner === 'samlet') return 'samlet';
+    if (kolonnevalg === 'samlet') return valg.kolonner;
     return utvalg === 'frist' || utvalg === 'frist-i-eo' ? 'frist' : 'vederlag';
   }
   const undersoek = (utvalg: Utvalg) =>
@@ -135,12 +142,11 @@
       lukket: [],
       ...(filter === 'uten-beloep' && valg.kolonner === 'frist' ? { kolonner: 'vederlag' } : {}),
     });
-  /** Et tall sorteres størst først ved første klikk, og saksnummeret lavest først (U-5). */
   const sorter = (etter: Sorteringsfelt) =>
     endre({
       sortering: {
         etter,
-        synkende: sortering.etter === etter ? !sortering.synkende : etter !== 'sak',
+        synkende: sortering.etter === etter ? !sortering.synkende : foerstSynkende(etter),
       },
     });
 
