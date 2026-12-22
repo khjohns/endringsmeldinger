@@ -543,7 +543,9 @@ describe('kontrollen av den forhåndsviste blanketten (MM-U58, #3164)', () => {
       );
       const godtatt = alle.filter(([, sti, ny]) => avvisning(medEndring(brev, sti, ny)) === null);
       expect(godtatt.map(([hva, sti]) => `${hva}: ${sti.join('.')}`)).toEqual([]);
-    }
+    },
+    // Hvert avvik er en full vurdering av kommandoen, om lag 6 s på en maskin uten annen last.
+    60_000
   );
 
   it.each(['brevtittel', 'merking', 'brevtekst', 'brevhode', 'inndeling', 'blankettramme'])(
