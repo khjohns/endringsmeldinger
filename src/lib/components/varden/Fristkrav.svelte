@@ -644,6 +644,7 @@
       bind:valg={v.utenfor!}
       feil={(felt) => feil(korrespondansenoekkel('utenfor', felt))}
       {grense}
+      dokumentetNaar={kjernesak.varsleneIKravet && !varsel ? KRAVSKJEMA.dokumentetNaar : undefined}
       kapittelB
     >
       {#snippet etterTypen()}

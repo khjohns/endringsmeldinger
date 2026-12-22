@@ -88,7 +88,8 @@ export { kravversjonenPaaDagen } from '#kjerne/utledning/gjeldende.ts';
  * D-9 i BF-49, OV-U98: svaret var byggherrens gjeldende svar på dagen, så en aksept lagt til kan
  * gjelde det (G-7).
  */
-export { svaretGjaldt } from '#kjerne/utledning/gjeldende.ts';
+export { svaretGjaldt, varselEtter3412KrevesIkke } from '#kjerne/utledning/gjeldende.ts';
+export { BREVFELTENE } from '#kjerne/kommandoer/kommando.ts';
 
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */
 export { akseptfristen } from '#kjerne/utledning/visning.ts';
@@ -768,6 +769,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get lesteBrev() {
       return lesteBrev;
     },
+    /** Kravet tar varslene etter punkt 34.1.2 og 34.1.3 gitt før. Bare i demoruta (#3224). */
+    varsleneIKravet: false as boolean,
     merkBrevLest,
     last: () => last(),
     brev,

@@ -64,8 +64,21 @@ export interface Kravpostvalg extends Oppgjoersvalg {
   varsel: Varselvalg;
 }
 
+/** Varslene i kravet som ikke hører til en kravpost: hele kravet og den særskilte posten. */
+export type Kravetsvarsel = '34.1.2' | '34.1.3';
+export const KRAVETS_VARSLER = ['34.1.2', '34.1.3'] as const satisfies readonly Kravetsvarsel[];
+
+/** Et varsel gitt før, som følger kravet i kommandoen (#3224). */
+export interface VarseletFoerKravet {
+  hjemmel: Kravetsvarsel;
+  klar_over_utgiftene?: string;
+  dokument: ReturnType<typeof registreringen>;
+}
+
 export interface Kravvalg {
   poster: Kravpostvalg[];
+  /** Varslene etter punkt 34.1.2 og 34.1.3 gitt før. Bare i demoruta (#3224). */
+  varsler?: Partial<Record<Kravetsvarsel, Varselvalg>>;
   /** Kravet etter § 34.1.3 annet ledd, eller `null` uten posten. */
   saerskilt: Saerskiltpostvalg | null;
   /** TE trekker den særskilte vederlagsjusteringen fra forrige versjon (KA-U83). */
@@ -217,9 +230,63 @@ export function gjeldendeVarselvalg(
   }
   if (p.varsel.art === 'ingen') return tomtVarselvalg();
   if (p.varsel.art !== 'samme') return p.varsel;
-  // Bare en post som er med i kravet, kan ha dokumentet (VS-U53).
-  const kilde = postene(v).find((q) => q.noekkel === p.varsel.som);
-  return kilde && kilde.varsel.art === 'dokument' ? kilde.varsel : tomtVarselvalg();
+  return dokumentetFra(v, p.varsel.som);
+}
+
+/** Bare en post eller et varsel som er med i kravet, kan ha dokumentet (VS-U53). */
+function dokumentetFra(v: Kravvalg, som: string | null): Varselvalg {
+  const kilde =
+    postene(v).find((q) => q.noekkel === som)?.varsel ??
+    (som === '34.1.2' || (som === '34.1.3' && v.saerskilt) ? v.varsler?.[som] : undefined);
+  return kilde?.art === 'dokument' ? kilde : tomtVarselvalg();
+}
+
+/** Valget som gjelder for varselet etter punkt 34.1.2 eller 34.1.3, med «samme» løst opp. */
+export function kravetsVarselvalg(v: Kravvalg, hjemmel: Kravetsvarsel): Varselvalg {
+  const valg = v.varsler?.[hjemmel];
+  if (!valg) return tomtVarselvalg();
+  return valg.art === 'samme' ? dokumentetFra(v, valg.som) : valg;
+}
+
+/** Varslene kommandoen har med fordi de er gitt før kravet (#3224). `gis` er dem kravet ellers gir. */
+export const varsleneFoerKravet = (
+  v: Kravvalg,
+  gis: readonly Kravetsvarsel[]
+): VarseletFoerKravet[] =>
+  gis.flatMap((hjemmel) => {
+    const valg = kravetsVarselvalg(v, hjemmel);
+    if (valg.art !== 'dokument') return [];
+    const klarOver = hjemmel === '34.1.3' ? v.saerskilt?.klarOver : undefined;
+    return [
+      {
+        hjemmel,
+        ...(klarOver ? { klar_over_utgiftene: klarOver } : {}),
+        dokument: registreringen(valg),
+      },
+    ];
+  });
+
+/** Det som mangler i varslene gitt før, som `manglerIKravet`. */
+export function manglerIVarslene(
+  v: Kravvalg,
+  gis: readonly Kravetsvarsel[],
+  prefiks: string
+): Mangel[] {
+  return gis.flatMap((hjemmel) => {
+    const valg = v.varsler?.[hjemmel];
+    const feil: [string, string][] =
+      valg?.art === 'dokument'
+        ? korrespondansefeilene(valg, 'varsel', { post: hjemmel })
+        : valg?.art === 'samme' && kravetsVarselvalg(v, hjemmel).art !== 'dokument'
+          ? [[`varsel-${hjemmel}`, KRAVSKJEMA.manglerSamme]]
+          : [];
+    return feil.map(([felt, t]) => ({
+      felt: `${prefiks}-${felt}`,
+      post: null,
+      tekst: KRAVSKJEMA.iVarselet(hjemmel, t),
+      ved: t,
+    }));
+  });
 }
 
 /** Postene som er med i kravet, i rekkefølgen i skjemaet. */
@@ -377,7 +444,7 @@ export function manglerIKravet(
     if (p.varsel.art === 'samme') {
       const kilde = med.findIndex((q) => q.noekkel === p.varsel.som);
       const kontrollert =
-        kilde >= 0 && varslene[kilde]?.art === 'kravet' && valg.art === 'dokument';
+        (kilde < 0 || varslene[kilde]?.art === 'kravet') && valg.art === 'dokument';
       legg('varsel', kontrollert ? null : KRAVSKJEMA.manglerSamme);
     }
     // VS-U51, VS-U53: dokumentet med varselet for posten.

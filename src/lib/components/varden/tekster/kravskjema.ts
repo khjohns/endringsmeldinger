@@ -3,7 +3,7 @@ import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { KORRESPONDANSETYPEN, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref, brevrefStor } from './felles';
+import { BREVSTEG, GRENSEN_FOR_VEDLEGG, brevref, brevrefStor } from './felles';
 import { dato, punkt, haerdet } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
@@ -168,6 +168,20 @@ export const KRAVSKJEMA = haerdet({
     dokument: 'I et brev, en e-post eller et referat',
     samme: (post: string) => `Samme dokument som for ${post}`,
   },
+  // #3224: samme unntak for alle varslene i kravet.
+  gittFoerRad: 'Gitt før.',
+  gittFoerNavn: FRISTKRAV.gittFoer,
+  giIBrevet: FRISTKRAV.likevel,
+  gittFoerSpoersmaal: 'Hvor ble varselet gitt?',
+  annetDokument: 'I et annet dokument',
+  gittIDokumentetKort: (type: Korrespondansetype | null, d: string) =>
+    `Gitt i ${KORRESPONDANSETYPEN[type ?? 'brev'].bestemt} av ${dato(d)}.`,
+  dokumentetNaar: `Når du sender kravet, legges dokumentet ved brevet, i saken og i Catenda. Til da er det bare teamet ditt som ser det. Opptil ${GRENSEN_FOR_VEDLEGG}.`,
+  gittIAnnet: 'Varselet er gitt i et annet dokument',
+  regnesOgsaa: (hva: string) => `Varselet for ${hva} regnes også som varsel om vederlagsjustering.`,
+  iVarselet: (hjemmel: string, tekst: string) =>
+    `${VEDERLAGSVARSLENES_NAVN[hjemmel as keyof typeof VEDERLAGSVARSLENES_NAVN]}: ${tekst}`,
+  varseletOmVederlag: 'varselet om vederlagsjustering',
   hvilketVarsel: 'Varselet i saken',
   /** U-7 i BF-37: varslene i saken etter samme bestemmelse som ingen kravpost viser til. */
   hvilketAvVarslene: (hjemmel: string, post: string) =>
