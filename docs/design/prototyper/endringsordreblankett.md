@@ -48,7 +48,7 @@ mot.
 | EB-14 | **Et forhold som ikke er en endring, har den faste teksten.** Den nevner bare det saken har poster for. | EO-U22, EO-U47 |
 | EB-15 | **En post som erstatter en annen, viser samlet beløp og tillegg** når tillegget kan regnes. Erstatter flere poster samme utsagn, står tillegget på en egen linje. Et fradrag som står, sier at det ikke er et nytt fradrag. | EO-U57, EO-U61, EO-U63 |
 | EB-16 | **Alltid to underskrifter hos byggherren, og ikke noe felt for totalentreprenøren.** Totalentreprenøren godtar ikke en endringsordre, og et tomt felt ville sett ut som en mangel. | EO-U49 punkt 3, EO-U40 |
-| EB-17 | **PNS og begrunnelse står ved posten** når de er oppgitt. | Forslag, se spørsmål 4 |
+| EB-17 | **PNS og begrunnelse står ved posten** når de er oppgitt. | Oppdragsgiver 22.12, #3145 |
 
 Postens navn er kravpostens betegnelse når posten svarer på én kravpost. Svarer den på flere,
 skriver byggherren hva posten gjelder, og hver kravpost står under med betegnelsen sin. En post
@@ -78,39 +78,37 @@ Kjernens tekst står i `ENDRINGSORDRENS_ORD` i
 | Posten erstatter V1 i endringsordre EO-14, som totalentreprenøren bestrider i KOE-41. | V1 i endringsordre EO-14. | Delen om sakene sier hva KOE-41 bestrider. |
 | et avslag i endringsordre EO-14 | avslaget på KOE-34 P3 i endringsordre EO-14 | En endringsordre kan ha flere avslag. |
 
+## Avklart 22.12.2026
+
+Oppdragsgivers svar på spørsmålene i versjon 1. Svarene er ikke ført i vedtaksregisteret ennå.
+
+| Spørsmål | Svar | Føres |
+| --- | --- | --- |
+| Skal endringsordren ha samme profil som de andre blankettene, uten logo og med IBM Plex Sans? | «Ja» | Vedtak som utvider [LV-U112](../../plans/vedtak.md#lv-u112) |
+| Skal pålegget utgå når ingen av sakene gjelder en endring? Et eventuelt pålegg sendes da i en egen endringsordre. | «Enig» | Vedtak som presiserer punkt 17 og 19 i [EO-U49](../../plans/vedtak.md#eo-u49). Kjernen skriver alltid pålegget i dag |
+| Skal PNS og begrunnelse stå ved posten, begge valgfrie, også begrunnelsen for et avslag? | «ja» | [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145) |
+| Kan kodene til kravene stå ved hver sak i stedet for i hodet? | «ja» | Vedtak som presiserer punkt 9 i [LV-U88](../../plans/vedtak.md#lv-u88) |
+
 ## Til avklaring
 
-Prototypen viser det anbefalte svaret. Ingenting her er vedtatt.
+**Flere poster om samme frist** (eksempel 3). F1 gir 12 dager og F2 gir 3 dager til
+ferdigstillelse. Oppdragsgiver spurte 22.12 om det er mulig, siden et krav ikke kan ha samme
+frist to ganger.
 
-1. **Felles profil.** [LV-U112](../../plans/vedtak.md#lv-u112) gjelder varsler, krav og svar.
-   Skal endringsordren ha samme profil, uten logo og med IBM Plex Sans?
-   *Anbefalt:* ja. Da ser alle kontraktsblankettene like ut. LV-U112 må utvides.
-2. **Pålegget når ingen av sakene gjelder en endring** (eksempel 4). Kjernen skriver alltid at
-   byggherren pålegger endringen. Det står mot setningen om at byggherren ikke mener forholdet
-   er en endring. BF-06 sier at det ikke finnes noe pålegg da.
-   - A: Pålegget utgår når ingen av sakene gjelder en endring. Vil byggherren også pålegge noe,
-     sendes det i en egen endringsordre.
-   - B: Pålegget står alltid, som i dag.
-   - C: Byggherren velger i skjemaet om endringsordren har et pålegg.
+Det er mulig, lest ut av `postene` i [`poster.ts`](../../../kjerne/kommandoer/poster.ts) og ikke
+kjørt. Kjernen avviser samme frist to ganger i én post og samme krav i to poster. Den avviser
+ikke samme frist i to poster. Tre KOE-saker kan ha hvert sitt krav om ferdigstillelsen. En post
+som gjengir en enighet, kan dessuten bare gjelde én sak (EO-U52), så den må stå for seg når
+endringsordren også har andre krav om samme frist.
 
-   *Anbefalt:* A. Løsningen vet hvilke saker det gjelder, og skjemaet får ikke et nytt spørsmål.
-3. **Flere poster om samme frist** (eksempel 3). F1 gir 12 dager og F2 gir 3 dager til
-   ferdigstillelse. Er forlengelsen da 15 dager?
-   - A: Brevet sier at dagene ikke er lagt sammen, og viser til punkt 33.5.
-   - B: Brevet sier ingenting om det.
-   - C: Byggherren oppgir den samlede forlengelsen for hver frist.
+- A: Brevet sier at dagene ikke er lagt sammen, og viser til punkt 33.5. Prototypen viser dette.
+- B: Brevet sier ingenting om det.
+- C: Byggherren oppgir den samlede forlengelsen for hver frist. Det endrer punkt 26 i EO-U49.
+- D: En frist kan bare stå i én post i endringsordren. Byggherren må da samle kravene, og posten
+  er byggherrens tilbud også når partene er enige om dagene i en av sakene. Det endrer hva
+  EO-U52 kan brukes til.
 
-   *Anbefalt:* A. Brevet svarer da ikke på spørsmålet, men skjuler det heller ikke. Byggherren
-   kan gi ett svar ved å samle kravene i én post. C er klarest for partene, men endrer punkt 26
-   i EO-U49.
-4. **PNS og begrunnelse i posten**
-   ([#3145](https://github.com/khjohns/endringsmeldinger/issues/3145)). Skal de stå i brevet,
-   også begrunnelsen for et avslag?
-   *Anbefalt:* ja, begge valgfrie. Del II krever at en endring deles på flere PNS-koder når én
-   kode får mer enn 300 000 kr, og fakturaen følger endringsordren.
-5. **Kodene til kravene.** LV-U88 punkt 9 legger kodene til brevene det svares på, i hodet. Med
-   tre saker blir det tre til seks koder. Kan de stå i delen om sakene i stedet?
-   *Anbefalt:* ja. Hodet viser da sakene, og kodene står ved saken de hører til.
+*Anbefalt:* A.
 
 ## Før bygging
 
@@ -118,7 +116,7 @@ Prototypen viser det anbefalte svaret. Ingenting her er vedtatt.
   kravposten i stedet for bare betegnelsen (EB-6). Ordlyden for tidligere svar finnes i
   [`ordlyd.ts` for forholdet](../../../kjerne/spor/forhold/ordlyd.ts).
 - `utstedelse` i [`endringsordre.ts`](../../../kjerne/kommandoer/endringsordre.ts) sender ingen
-  koder til brevene endringsordren svarer på. Det avhenger av spørsmål 5.
+  koder til brevene endringsordren svarer på. Kodene skal stå ved hver sak (EB-4).
 - Oppbygningen fryses sammen med teksten, som i brevblanketten
   ([hva som fryses](brevblankett.md#hva-som-fryses-ved-sending)). Et beløp må ikke kunne bytte
   post uten at brevkontrollen oppdager det.
