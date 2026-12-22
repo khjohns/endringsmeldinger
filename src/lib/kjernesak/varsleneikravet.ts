@@ -4,12 +4,12 @@
  * registrerte varsler rett før kravet, slik kjernen gjør for punkt 33.4 i fristkravet. Fila slettes
  * når kjernen tar imot dem.
  */
-import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import type { Journalrad, Kravpost } from '#kjerne/typer.ts';
 import type { VarseletFoerKravet } from '#lib/components/varden/vederlagskrav.ts';
 import { brevfeltene, harTekst } from './brevtekst';
 import type { Demosak } from './demosak';
 import { BREVFELTENE, type Kjernesakkontekst } from './kontekst.svelte.ts';
+import { varselhjemmelFor } from './vederlagskrav.ts';
 
 type Kommando = Record<string, unknown>;
 type Dokument = { dokumentasjon: string[] } & Record<string, unknown>;
@@ -17,6 +17,8 @@ type Post = Pick<Kravpost, 'oppgjoersform' | 'justert'> & {
   id?: string;
   varsel?: { art: string; varsel?: unknown };
 };
+
+const hjemmelen = (p: Post) => varselhjemmelFor(p as Kravpost);
 
 /** Dokumentet en kravpost oppgir som varselet sitt, eller `undefined`. */
 const dokumentetI = (p: Post) =>
@@ -47,13 +49,13 @@ export function delOpp(kommando: Kommando) {
     const d = dokumentetI(p);
     const g = d && grupper.get(noekkel(d));
     if (!g) return;
-    g.varsler.push({ hjemmel: varselhjemmel(p) });
+    g.varsler.push({ hjemmel: hjemmelen(p) });
     g.poster.push(i);
   });
   const registreringer = [...grupper.values()];
   // Kjernen spør hvilket varsel posten gjelder når saken har et ubrukt etter samme bestemmelse (VS-U87).
   const gitt = new Set(
-    poster.filter((p, i) => registreringer.some((g) => g.poster.includes(i))).map(varselhjemmel)
+    poster.filter((p, i) => registreringer.some((g) => g.poster.includes(i))).map(hjemmelen)
   );
   return {
     registreringer: registreringer.map((g) => ({
@@ -82,7 +84,7 @@ export function delOpp(kommando: Kommando) {
                 kravposter: poster.map((p, i) =>
                   utsagnet.has(i)
                     ? { ...p, varsel: { art: 'gitt', varsel: utsagnet.get(i) } }
-                    : !p.id && !p.varsel && varselhjemmel(p) && gitt.has(varselhjemmel(p))
+                    : !p.id && !p.varsel && hjemmelen(p) && gitt.has(hjemmelen(p))
                       ? { ...p, varsel: { art: 'kravet' } }
                       : p
                 ),
