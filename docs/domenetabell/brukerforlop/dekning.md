@@ -379,7 +379,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U120](../../plans/vedtak.md#ov-u120) | BF-49 bh-har-svart-paa-kravet | BF-49 bh-svarer-etter-det-eldre-kravet, BF-49 bh-har-svart-paa-kravet | — |
 | [OV-U121](../../plans/vedtak.md#ov-u121) | — | BF-49 te-har-lagt-til-varselet | — |
 | [OV-U122](../../plans/vedtak.md#ov-u122) | — | BF-48 datoen-er-endret, BF-49 te-har-lagt-til-varselet | — |
-| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet | BF-06 |
+| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet, BF-51 sporene-er-tomme | BF-06 |
 | [OV-U124](../../plans/vedtak.md#ov-u124) | BF-49 endringsordren-er-lagt-til | BF-49 endringsordren-er-lagt-til | BF-06 |
 | [OV-U125](../../plans/vedtak.md#ov-u125) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
 | [OV-U126](../../plans/vedtak.md#ov-u126) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
