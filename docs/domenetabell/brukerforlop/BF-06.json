@@ -484,7 +484,8 @@
     "EO-U65",
     "EO-U66",
     "EO-U68",
-    "EO-U69"
+    "EO-U69",
+    "EO-U70"
   ],
   "venter_paa": [
     "#1525",
@@ -576,7 +577,7 @@
     {
       "dato": "2026-12-22",
       "forhold": "#3231",
-      "hva": "Bestillingen viser til EO-U58, EO-U65, EO-U66, EO-U68 og EO-U69 for formen på og beløpet i kravet mot et fradrag."
+      "hva": "Bestillingen viser til EO-U58, EO-U65, EO-U66, EO-U68, EO-U69 og EO-U70 for formen på og beløpet i kravet mot et fradrag."
     }
   ]
 }

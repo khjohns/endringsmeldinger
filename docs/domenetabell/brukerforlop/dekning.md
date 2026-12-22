@@ -101,6 +101,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U66](../../plans/vedtak.md#eo-u66) | — | — | BF-06 |
 | [EO-U68](../../plans/vedtak.md#eo-u68) | — | — | BF-06 |
 | [EO-U69](../../plans/vedtak.md#eo-u69) | — | — | BF-06, BF-14 |
+| [EO-U70](../../plans/vedtak.md#eo-u70) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
