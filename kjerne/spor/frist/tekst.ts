@@ -12,6 +12,7 @@ import {
   type Journalen,
   type Kravsporsbrevtekst,
   type Tema,
+  utelates,
   varseletFoer,
   type StandpunktIArt,
 } from '../../frosset/brevdeler.ts';
@@ -175,12 +176,19 @@ export const LINJEN_I_FRISTEN = {
   grunner: (svar, paaberopelse, kravet) => {
     const hindring = standpunktet(svar, 'hindring');
     const spesifisert = standpunktet(svar, 'spesifisering');
-    const medDager = spesifisert?.maatteForstaa?.filter((m) => m.dager > 0) ?? [];
+    const maatte = spesifisert?.maatteForstaa ?? [];
+    const medDager = maatte.flatMap(({ frist, dager: n }) => (n ? [{ frist, dager: n }] : []));
+    const utenTall = maatte.filter((m) => m.dager === undefined);
     const krav = () =>
       kravetMedFristene(
         kravet,
-        medDager.map((m) => m.frist)
+        maatte.map((m) => m.frist)
       );
+    const maatteForstaa = medDager.length
+      ? FRISTLINJENS_ORDLYD.spesifisertForSentMedDager(
+          medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))
+        )
+      : FRISTLINJENS_ORDLYD.spesifisertForSentUtenDager;
     return {
       // KA-U81: som brevteksten nevner linjen begge vilkårene.
       hindring: hindring?.oppfylt
@@ -189,11 +197,13 @@ export const LINJEN_I_FRISTEN = {
       // Bare fristene med dager, med fristens betegnelse som i brevteksten (#1931).
       spesifisering: spesifisert?.iTide
         ? FRISTLINJENS_ORDLYD.spesifisertITide
-        : medDager.length
-          ? FRISTLINJENS_ORDLYD.spesifisertForSentMedDager(
-              medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))
-            )
-          : FRISTLINJENS_ORDLYD.spesifisertForSentUtenDager,
+        : !utenTall.length
+          ? maatteForstaa
+          : utenTall.length === maatte.length
+            ? FRISTLINJENS_ORDLYD.dageneErIkkeOppgitt
+            : `${maatteForstaa}, ${FRISTLINJENS_ORDLYD.dageneErIkkeOppgittFor(
+                utenTall.map((m) => betegnelsen(fristenI(krav(), m.frist)))
+              )}`,
     };
   },
   egetLedd: () => undefined,
@@ -467,7 +477,9 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
           },
         ];
       }
-      case 'spesifisering':
+      case 'spesifisering': {
+        if (utelates(p, b.t)) return [];
+        const foer = b.innsigelsen(p);
         return [
           {
             gjelder: s.id,
@@ -475,15 +487,17 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
             overskrift: BLANKETT.kravetOmDager,
             ledetekst: BLANKETT.kravetOmDager,
             tillegg: bestemmelsen(p.hjemmel),
-            tekst: p.iTide
-              ? standpunktsledd(...BLANKETT.dageneITide(b.innsigelsen(p)))
-              : [
-                  ...standpunktsledd(...BLANKETT.dageneForSent(b.innsigelsen(p))),
-                  ...ledd(BLANKETT.maatteForstaa),
-                ],
+            tekst:
+              p.iTide && foer
+                ? standpunktsledd(...BLANKETT.girOppInnsigelsen(foer))
+                : [
+                    ...standpunktsledd(...BLANKETT.dageneForSent(foer)),
+                    ...ledd(BLANKETT.maatteForstaa),
+                  ],
             ubetinget,
           },
         ];
+      }
       default:
         return [];
     }

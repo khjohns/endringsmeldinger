@@ -50,22 +50,27 @@ export function kontrollerForholdet(
 
 /**
  * D-5: dagene byggherren måtte forstå er påkrevd når kravet er spesifisert for sent etter
- * § 33.6.1, og ubesvart (`kontrollerSpesifiseringen`, #2025).
+ * § 33.6.1, og ubesvart (`kontrollerSpesifiseringen`, #2025). Et svar lagt til (`lagtTil`) kan la
+ * være å oppgi dem (VS-U88 punkt 11).
  */
-export const maatteForstaaUbesvart = (v: {
-  spesifisert_krav_ok?: unknown;
-  dager_maatte_forstaa?: unknown;
-}): boolean => v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa);
+export const maatteForstaaUbesvart = (
+  v: { spesifisert_krav_ok?: unknown; dager_maatte_forstaa?: unknown },
+  lagtTil: boolean
+): boolean => !lagtTil && v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa);
 
 /**
  * VS-U4: når spesifiseringen kom for sent, oppgir byggherren dagene byggherren måtte forstå at
- * TE hadde krav på, høyst de vurderte og de krevde (arbeidsvalget i #479). Gir dagene, eller `null`.
+ * TE hadde krav på, høyst de vurderte og de krevde (arbeidsvalget i #479). Et svar lagt til
+ * (`lagtTil`) kan la være å oppgi dem (VS-U88 punkt 11). Gir dagene, eller `null`.
  */
-export function kontrollerSpesifiseringen(v: {
-  spesifisert_krav_ok?: unknown;
-  dager_maatte_forstaa?: unknown;
-  dager?: unknown;
-}): number | null {
+export function kontrollerSpesifiseringen(
+  v: {
+    spesifisert_krav_ok?: unknown;
+    dager_maatte_forstaa?: unknown;
+    dager?: unknown;
+  },
+  lagtTil = false
+): number | null {
   const d = v.dager_maatte_forstaa;
   if (v.spesifisert_krav_ok !== false) {
     if (d != null)
@@ -75,7 +80,8 @@ export function kontrollerSpesifiseringen(v: {
     return null;
   }
   const feil = (grunn: string) => new UgyldigVurdering({ dager_maatte_forstaa: grunn });
-  if (maatteForstaaUbesvart(v)) throw feil('mangler (punkt 33.6.1)');
+  if (maatteForstaaUbesvart(v, lagtTil)) throw feil('mangler (punkt 33.6.1)');
+  if (mangler(d)) return null;
   if (typeof d !== 'number' || !Number.isInteger(d) || d < 0)
     throw feil('er ikke et helt antall dager');
   // `kontroller` i `regler/frist.ts` har kontrollert at de vurderte dagene er høyst de krevde.

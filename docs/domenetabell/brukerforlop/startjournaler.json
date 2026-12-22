@@ -22840,38 +22840,6 @@
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
-                "punkt": "spesifisering",
-                "oppbygning": {
-                  "art": "blankett",
-                  "ruter": [
-                    {
-                      "art": "felt",
-                      "ledetekst": "Kravet om antall dager",
-                      "tillegg": "punkt 33.6.1",
-                      "tekst": [
-                        {
-                          "art": "tekst",
-                          "tekst": "Byggherren gjør ikke gjeldende at ",
-                          "standpunkt": true
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": "kravet om antall dager",
-                          "standpunkt": true
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " kom for sent.",
-                          "standpunkt": true
-                        }
-                      ]
-                    }
-                  ]
-                },
-                "laast": "Kravet om antall dager punkt 33.6.1 Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent."
-              },
-              {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000038",
                 "punkt": "a66e4f01-0000-4000-8000-000000000024",
                 "oppbygning": {
                   "art": "blankett",

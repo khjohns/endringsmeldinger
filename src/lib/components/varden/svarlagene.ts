@@ -198,7 +198,7 @@ export function lageneISvaret(
   const { virkninger, innsigelser_lest_med: lestMed } = svar.beslutningsgrunnlag;
   for (const { hjemmel, lag } of innsigelserLestMedILagene(virkninger, lestMed, svar.standpunkter))
     lagene[lag + grunner.length - 1]?.innsigelsene.push({
-      innsigelse: { art: 'varsel', hjemmel },
+      innsigelse: hjemmel === '33.6.1' ? { art: 'spesifisering' } : { art: 'varsel', hjemmel },
       rammer:
         hjemmel === '34.1.3'
           ? (post) => post === undefined || rammerPosten({ innsigelse: '34.1.3' }, post)
