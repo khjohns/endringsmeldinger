@@ -175,7 +175,7 @@ describe('sakskonteksten for en TS-sak', () => {
         ...grunnlagskrav,
         ...forventet,
         // LV-U100: datoen i ordene rundt brevteksten er dagen brevet sendes.
-        rammetekst: { ...forventet!.rammetekst, dato: expect.anything() },
+        blankettramme: { ...forventet!.blankettramme, dato: expect.anything() },
       },
       'p-1'
     );

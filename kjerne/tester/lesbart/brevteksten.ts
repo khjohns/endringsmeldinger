@@ -266,7 +266,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'avsender avsender.navn prosjektnavn kopi',
     ['frosset/brevhode.ts:rammetekst'],
   ],
-  ['Kopimottaker', 'brevtekst', 'navn organisasjon', ['frosset/brevhode.ts:rammetekst']],
   // LV-U90, LV-U91: partene og referansene i hodet, som PDF-en og visningen leser (#2763).
   [
     'Brevhode',
@@ -339,7 +338,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   // LV-U44, LV-U45: brevets nummer i saken, det neste etter det høyeste.
   ['Dokument', 'brevtekst', 'brevnummer', ['kommandoer/skriving.ts:nesteBrevnummer']],
   // LV-U49, U-2 i BF-07: Deres ref. står i rekkefølgen etter brevnummeret.
-  ['Dokument', 'brevtekst', 'brevnummer', ['frosset/brevtekst.ts:lagDeresRef']],
+  ['Dokument', 'brevtekst', 'brevnummer', ['frosset/brevtekst.ts:brevetViserTil']],
   // MM-U50: oppgivelsen gjengir innsigelsen etter § 34.4 med ordene i brevet (VS-U121).
   ['Dokument', 'brevtekst', 'brevtekst', ['frosset/brevtekst.ts:varseltekst']],
   // LV-U42: registrert korrespondanse omtales med parten, typen og datoen.

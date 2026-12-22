@@ -468,6 +468,9 @@ export const TESTSAKER: Record<string, Testsak> = {
         await te.getByRole('button', { name: 'Oppdater kravet' }).first().click({ timeout: 30_000 });
         await endre();
         const feltet = te.getByRole('textbox', { name: /^Forbehold/ });
+        // Forbeholdet er foldet i kravet om vederlagsjustering.
+        const fold = te.getByRole('button', { name: /^Forbehold/ });
+        if ((await fold.count()) && !(await feltet.isVisible())) await fold.first().click();
         await feltet.fill(standpunkt);
         await feltet.scrollIntoViewIfNeeded();
         await te.screenshot({ path: `${ut}/forbehold-${spor}-te.png` });

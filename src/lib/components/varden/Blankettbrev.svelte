@@ -3,6 +3,7 @@
   vedleggene, kopimottakerne og bunnteksten (BL-9 og BL-14–BL-17). Likt for begge parter og uten logo.
 -->
 <script lang="ts">
+  import { visteDeler } from '#kjerne/innganger/blankett.ts';
   import type { Avsnitt, Blankettramme, Referansefelt } from '#kjerne/typer.ts';
   import Blankettdel from './Blankettdel.svelte';
   import Samlettekst from './Samlettekst.svelte';
@@ -17,7 +18,7 @@
   }: {
     ramme: Blankettramme;
     tittel: string;
-    avsnitt: Pick<Avsnitt, 'overskrift' | 'laast' | 'oppbygning'>[];
+    avsnitt: Pick<Avsnitt, 'overskrift' | 'oppbygning'>[];
     utkast?: boolean;
     /** Datoen i et utkast. Et sendt brev har sin egen i `ramme`. */
     dato: string;
@@ -78,12 +79,8 @@
     </dl>
   </header>
   <div data-testid="laast-tekst">
-    {#each avsnitt as a, i (i)}
-      {#if a.oppbygning?.art === 'blankett'}
-        <Blankettdel overskrift={a.overskrift} blankett={a.oppbygning} />
-      {:else}
-        <p class="uten-form">{a.laast}</p>
-      {/if}
+    {#each visteDeler(avsnitt) as del, i (i)}
+      <Blankettdel overskrift={del.overskrift} blankett={del.blankett} />
     {/each}
   </div>
   <section class="underskrift">
@@ -196,10 +193,6 @@
     color: var(--blankett-dempet);
     font-size: calc(9em / 11);
     font-weight: 500;
-  }
-  .uten-form {
-    margin-bottom: var(--spacing-3);
-    white-space: pre-line;
   }
   .underskrift {
     margin: 18px 0 14px;

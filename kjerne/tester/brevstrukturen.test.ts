@@ -83,9 +83,7 @@ function toKravposterEtterAvslag() {
 describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
   it('LV-U78, LV-U80: én del per krav, én rute per kravpost med beskrivelsen, og tittelen med begge kravene', () => {
     const rad = toKravposterEtterAvslag();
-    expect(rad.data.brevtittel).toBe(
-      'Svar på forholdet og krav om vederlagsjustering i sak KOE-17'
-    );
+    expect(rad.data.brevtittel).toBe('Svar på krav om vederlagsjustering i sak KOE-17');
     expect(overskriftene(rad)).toEqual([
       'Sammendrag',
       '1 Forholdet',

@@ -6,5 +6,6 @@ export {
   medMellomrom,
   tabelltekst,
   tekstenILeddene,
+  visteDeler,
 } from '../format/blanketten.ts';
 export { laastMedOppbygning } from '../format/brevet.ts';

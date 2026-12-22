@@ -170,7 +170,7 @@ it('et sendt brev i format 2 uten brevhodet gjør saken ikke forstått (LV-U88, 
   expect(lestBrev(rad).brevhode).toEqual(OPPLYSNINGER);
   const utenHode = utenOpplysninger(rad, rad.format!);
   delete utenHode.data.brevhode;
-  delete utenHode.data.rammetekst;
+  delete utenHode.data.blankettramme;
   expect(lesJournal([utenHode], KJERNE.leserformat)).toMatchObject([
     {
       art: 'ukjent',
@@ -222,9 +222,9 @@ it.each<[string, (hode: Brevhode) => void]>([
     endre(innstillinger);
     // Ordene rundt brevteksten følger det nye hodet, så bare sammenlikningen av brevhodet kan avvise.
     const nytt = s.visRad('TE', PAABEROPELSE);
-    const rammetekst = nytt && forhaandsvistBrev(nytt)?.rammetekst;
-    if (!rammetekst) expect.fail('Forutsetning: påberopelsen har ord rundt brevteksten');
-    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, rammetekst })).toMatchObject({
+    const blankettramme = nytt && forhaandsvistBrev(nytt)?.blankettramme;
+    if (!blankettramme) expect.fail('Forutsetning: påberopelsen har ord rundt blanketten');
+    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, blankettramme })).toMatchObject({
       regel: 'ANNEN_BREVTEKST',
       melding: expect.stringContaining(felt),
     });

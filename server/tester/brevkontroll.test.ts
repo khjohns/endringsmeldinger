@@ -54,6 +54,24 @@ it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
     'Oppbygningen av brevet',
     (brev) => delete (brev as Partial<ForhaandsvistBrev>).inndeling,
   ],
+  [
+    'en annen sakstittel i hodet på blanketten (#3164, BL-14)',
+    'K201',
+    'Ordene rundt blanketten',
+    ({ blankettramme }) => (blankettramme!.sak.verdier = ['KOE-17 Endret fasade']),
+  ],
+  [
+    'en annen underskrift på blanketten (#3164, BL-15)',
+    'K201',
+    'Ordene rundt blanketten',
+    ({ blankettramme }) => (blankettramme!.underskrift.overskrift = 'For byggherren'),
+  ],
+  [
+    'et brev der klienten ikke sender ordene rundt blanketten (#3164)',
+    'K201',
+    'Ordene rundt blanketten',
+    (brev) => delete brev.blankettramme,
+  ],
 ])('begge senderutene avviser %s', async (_hva, hosSkriveren, melding, endre) => {
   const sakId = randomUUID();
   const tittel = 'Endret fundamentering';

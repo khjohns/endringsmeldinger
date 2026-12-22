@@ -12,6 +12,7 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
+import { blankettrammeI } from '../format/leser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { erSvarPaaVarselet, Journalen } from '../frosset/brevdeler.ts';
@@ -736,6 +737,28 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
       expect(s.avvist('BH', brev(varsel, { varslet_i_tide: false }))).toBe('KRAVET_ER_BESVART');
     }
   );
+
+  it('hodet i svaret på kravet nevner varselet etter punkt 34.1.3 én gang, også når det er vurdert etter punkt 34.1.2 (VS-U98, BL-14)', () => {
+    const { s } = medVarselEtter('34.1.3', 'svikt');
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: tilbud(125000, {
+        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+      }),
+    });
+    const r = s.send(
+      'BH',
+      svarPaaKravet(s, { ...vurderingene('34.1.3', false), hovedkrav_varslet_i_tide: false })
+    );
+    const [svarer] = blankettrammeI(r)!.viser_til;
+    expect(svarer!.linjer.map((l) => l.map((x) => ('tekst' in x ? x.tekst : '')).join(''))).toEqual(
+      [
+        'Varsel om særskilt vederlagsjustering i K201-KOE-017-02 av 3. oktober 2026',
+        'Krav om vederlagsjustering i K201-KOE-017-03 av 4. oktober 2026',
+      ]
+    );
+  });
 
   it('svaret på det særskilte varselet etter punkt 34.1.3 kan gis etter svaret på et vederlagskrav uten den særskilte justeringen (VS-U96 punkt 33)', () => {
     const { s, varsel } = medVarselEtter('34.1.3', 'svikt');

@@ -754,14 +754,15 @@ export const BLANKETTRAMME: Skjema = alleFelt({
   viser_til: { type: 'array', items: alleFelt({ etikett: TEKST, linjer: liste(BLANKETTEKST) }) },
   underskrift: alleFelt({
     overskrift: TEKST,
-    navn: liste(
-      alleFelt({
+    navn: {
+      type: 'array',
+      items: alleFelt({
         etikett: HODETEKST,
         navn: TEKST,
         stilling: HODETEKST,
         telefon: HODETEKST,
-      })
-    ),
+      }),
+    },
     bekreftelse: HODETEKST,
   }),
   vedlegg: VALGFRITT_REFERANSEFELT,

@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import { avvikIBlankettdelen, avvikMellomDelene } from '#kjerne/format/blanketten.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
-import { iBlankettform, delen, eksempel11, eksempel3 } from '#kjerne/tester/blankettbrev.ts';
+import { iBlankettform, delen, eksempel11, eksempel3, t } from '#kjerne/tester/blankettbrev.ts';
 import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import Brev from '#lib/components/varden/Brev.svelte';
@@ -107,6 +107,23 @@ describe('hodet, underskriften og bunnteksten (BL-9, BL-14–BL-17)', () => {
     });
     expect(screen.getByRole('img')).toBeInTheDocument();
     expect(screen.getByTestId('vaar-ref')).toHaveTextContent('K201-KOE-005-06');
+  });
+});
+
+describe('delene (#3205)', () => {
+  it('avsnittene i samme del står i samme ramme, og neste del i sin egen', () => {
+    const felt = (tekst: string) => ({ art: 'felt' as const, tekst: [t(tekst)] });
+    vis({
+      ...brevet('3 svar'),
+      avsnitt: [
+        delen('s1', 'vilkaar', '1 Vilkår for fristforlengelse', [felt('Første vilkår')]),
+        delen('s1', 'dagene', null, [felt('Andre vilkår')]),
+        delen('s1', 'frister', '2 Fristforlengelse', [felt('Dagene')]),
+      ],
+    });
+    const boksen = (tekst: string) => screen.getByText(tekst).closest('.boks');
+    expect(boksen('Andre vilkår')).toBe(boksen('Første vilkår'));
+    expect(boksen('Dagene')).not.toBe(boksen('Første vilkår'));
   });
 });
 

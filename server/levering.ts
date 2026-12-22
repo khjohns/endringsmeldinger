@@ -36,6 +36,7 @@
 
 import type { Brevdokument } from './catenda.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
+import { erBlankett, visteDeler } from '../kjerne/format/blanketten.ts';
 import { brevmerking } from '../kjerne/format/brevet.ts';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../kjerne/frosset/brevtekst.ts';
 import { blankettrammeI, brevhodeI, brevtekstI, rammetekstI } from '../kjerne/format/leser.ts';
@@ -316,18 +317,14 @@ const brevteksten = (brev: Oppdragsbrev & { brevtekst: Avsnitt[] }): Avsnitt[] =
     : brev.brevtekst;
 
 /** Delene i PDF-en: rutene i en blankett, og ellers teksten, tabellene og partens tekst. */
-const deleneIPdf = (brevtekst: Avsnitt[]): Brevdel[] =>
-  brevtekst.flatMap((a): Brevdel[] => {
-    if (a.oppbygning?.art !== 'blankett') return deleneTilGjengivelse([a]);
-    const { del, ruter } = a.oppbygning;
-    return [
-      {
-        ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
+export const deleneIPdf = (brevtekst: Avsnitt[]): Brevdel[] =>
+  erBlankett(brevtekst)
+    ? visteDeler(brevtekst).map(({ overskrift, blankett: { del, ruter } }) => ({
+        ...(overskrift === undefined ? {} : { overskrift }),
         ...(del === undefined ? {} : { nummer: del }),
         ruter,
-      },
-    ];
-  });
+      }))
+    : deleneTilGjengivelse(brevtekst);
 
 function hodelinjer(hode: BrevhodePdf | Blanketthode | string): string[] {
   return typeof hode === 'string' ? hode.split('\n') : hodelinjene(hode);
