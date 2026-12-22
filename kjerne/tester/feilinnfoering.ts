@@ -11936,6 +11936,14 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],
   },
+  {
+    id: 'F3099b',
+    feilklasse:
+      'fristen i enigheten har ikke det siste navnet, så en trukket frist står med et eldre navn i rapporten (KA-U79)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['siste_betegnelse: betegnelseFor(sist, f.id)', 'siste_betegnelse: f.betegnelse']],
+    mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

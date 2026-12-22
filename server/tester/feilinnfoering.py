@@ -1200,6 +1200,15 @@ FEILINNFOERINGER = [
      "    new Map(frister.map((x) => [x.id, x]));",
      "    new Map(frister.map((x) => [(x as unknown as { betegnelse: string }).betegnelse, x]));",
      "en frist med navnet rettet i en ny kravversjon"),
+    ("S3099i", "en trukket frist får navnet fra enigheten, ikke fra den siste kravversjonen",
+     "server/rapportark.ts",
+     "enige[0]?.siste_betegnelse ?? null;",
+     "enige.at(-1)?.betegnelse ?? null;",
+     "en trukket frist har navnet den siste kravversjonen ga den"),
+    ("S3099j", "en trukket frist står med «Svar ikke registrert»", "server/rapportark.ts",
+     "uten_svar: trukket ? null : f.uten_svar,",
+     "uten_svar: f.uten_svar,",
+     "en trukket frist står med det siste navnet den hadde, og venter ikke på svar"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

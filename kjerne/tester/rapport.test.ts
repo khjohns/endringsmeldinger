@@ -258,7 +258,7 @@ describe('raden for en KOE', () => {
     expect(rad.enigheter).toEqual([{ virkning: null, beloep: 120_000, uten_fast_beloep: [] }]);
   });
 
-  it('enigheten om en eldre kravversjon har fristen med navnet den hadde da, og samme ID som i kravet (MM-U50, KA-U79, D-8)', async () => {
+  it('enigheten om en eldre kravversjon har fristen med navnet den hadde da, det siste navnet og samme ID som i kravet (MM-U50, KA-U79, D-8)', async () => {
     const steg = [
       paaberopelsen('KOE-17'),
       { ...fristkravet('KOE-17', 10), frister: [{ navn: 'Tett bygg', dager: 10 }] },
@@ -283,7 +283,7 @@ describe('raden for en KOE', () => {
     expect(id).toEqual(expect.any(String));
     expect(rad.krav?.frister).toEqual([{ id, betegnelse: 'Overtakelse', dager: 12 }]);
     expect(rad.enigheter.map((e) => e.frister)).toEqual([
-      [{ id, betegnelse: 'Tett bygg', dager: 10 }],
+      [{ id, betegnelse: 'Tett bygg', siste_betegnelse: 'Overtakelse', dager: 10 }],
     ]);
   });
 

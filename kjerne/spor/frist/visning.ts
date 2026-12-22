@@ -55,6 +55,14 @@ interface MedId {
   id: string;
 }
 
+/**
+ * Én frist i en enighet i rapporten, med navnet fra kravversjonen enigheten gjelder.
+ * `siste_betegnelse` er navnet i den siste kravversjonen som har fristen, også etter et trekk (KA-U79).
+ */
+interface FristIRapportensEnighet extends FristIEnigheten, MedId {
+  siste_betegnelse: string;
+}
+
 /** Kravet, svaret og enigheten om fristen i sakslisten (#1022). Dagene står per frist og legges ikke sammen (KA-U74). */
 export interface FristenISakslisten {
   krav: { frister: Fristdager[] } | null;
@@ -186,7 +194,7 @@ export interface FristenIRapporten {
       subsidiaert: Fristlaget | null;
     })[];
   } | null;
-  enigheter: { virkning: Enighetsvirkning | null; frister: (FristIEnigheten & MedId)[] }[];
+  enigheter: { virkning: Enighetsvirkning | null; frister: FristIRapportensEnighet[] }[];
 }
 
 function fristsvaretIRapporten(
@@ -217,12 +225,16 @@ export function fristenIRapporten(
   enigheter: readonly EnighetIRapporten[]
 ): FristenIRapporten {
   const { krav: alle, gjeldendeKrav: krav } = u.spor.frist;
+  const { sist } = fristeneISporet(alle, []);
   return {
     krav: krav && { frister: fristeneIKravet(krav) },
-    svar: fristsvaretIRapporten(u, fristeneISporet(alle, []).sist),
+    svar: fristsvaretIRapporten(u, sist),
     enigheter: enigheter.map(({ enighet, virkning, kravet }) => ({
       virkning,
-      frister: fristeneIEnigheten(enighet, fristeneISporet([kravet], []).sist),
+      frister: fristeneIEnigheten(enighet, fristeneISporet([kravet], []).sist).map((f) => ({
+        ...f,
+        siste_betegnelse: betegnelseFor(sist, f.id),
+      })),
     })),
   };
 }

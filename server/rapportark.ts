@@ -226,8 +226,8 @@ function fristradene(koe: Koerad): Kravraden[] {
       const frist = frister.get(id);
       return frist ? [{ virkning, ...frist }] : [];
     });
-    // Enighetene om eldre svar står med den eldste først, så en trukket frist har det siste navnet.
-    const navn = (krevde.get(id) ?? svar.get(id) ?? enige.at(-1))?.betegnelse ?? null;
+    const navn = (krevde.get(id) ?? svar.get(id))?.betegnelse ?? enige[0]?.siste_betegnelse ?? null;
+    const gamleNavn = new Set(enige.map((e) => e.betegnelse).filter((b) => b !== navn));
     const trukket = f.krav !== null && !krevde.has(id);
     return {
       koe,
@@ -247,10 +247,7 @@ function fristradene(koe: Koerad): Kravraden[] {
         dager,
         ukjent: dager === null ? UKJENT : null,
       })),
-      om_enigheten: [
-        ...omEnigheten(enige),
-        ...enige.flatMap((e) => (e.betegnelse === navn ? [] : [`Fristen het «${e.betegnelse}»`])),
-      ],
+      om_enigheten: [...omEnigheten(enige), ...[...gamleNavn].map((b) => `Fristen het «${b}»`)],
       bestrider: (koe.bestrider?.utsagn ?? []).filter((x) => !vederlaget.has(x.id)),
       uenighet: null,
       ukjent_uenighet: null,

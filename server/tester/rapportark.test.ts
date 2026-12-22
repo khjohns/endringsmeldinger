@@ -233,7 +233,10 @@ describe('Excel-fila for rapporten (#3099)', () => {
     });
   });
 
-  /** Fristradene i arket «Krav» når partene er enige om hver kravversjon før den siste i `naa`. */
+  /**
+   * Fristradene i arket «Krav» når partene er enige om hver kravversjon før den siste i `naa`,
+   * unntatt en versjon med `ubesvart`.
+   */
   async function fristradeneFor(
     foerst: Record<string, unknown>[],
     ...naa: Record<string, unknown>[]
@@ -257,7 +260,9 @@ describe('Excel-fila for rapporten (#3099)', () => {
         ],
       },
       ...naa.flatMap((krav, i): Handling[] => [
-        ...(i ? [{ handling: 'brev', sak: 'KOE-17', svar: [svaret(`s${i + 1}`)] }] : []),
+        ...(i && !naa[i - 1]!.ubesvart
+          ? [{ handling: 'brev', sak: 'KOE-17', svar: [svaret(`s${i + 1}`)] }]
+          : []),
         { handling: 'krav', sak: 'KOE-17', spor: 'frist', navn: `f${i + 2}`, ...krav },
       ]),
     ]);
@@ -308,6 +313,37 @@ describe('Excel-fila for rapporten (#3099)', () => {
       'Gjelder et tidligere svar; Gjelder et tidligere svar; Fristen het «Overtagelse»',
       null,
       null,
+    ]);
+  });
+
+  it('en trukket frist har navnet den siste kravversjonen ga den, også når ingen har svart på den versjonen (KA-U76, KA-U79)', async () => {
+    const andre = { navn: 'Tett bygg', dager: 5 };
+    const rader = await fristradeneFor(
+      [{ navn: 'Overtagelse', dager: 10 }, andre],
+      {
+        frister: [{ erstatter: 'Overtagelse', navn: 'Overtakelse', dager: 10 }, andre],
+        ubesvart: true,
+      },
+      { frister: [andre], trekker: ['Overtakelse'] }
+    );
+    expect(rader.map((r) => [r[0], r[3], r[4]])).toEqual([
+      ['Tett bygg', 5, 'Gjelder et tidligere svar'],
+      ['Overtakelse', 10, 'Gjelder et tidligere svar; Fristen het «Overtagelse»'],
+    ]);
+  });
+
+  it('det gamle navnet på en frist står én gang når to enigheter har det (KA-U79)', async () => {
+    const rader = await fristradeneFor(
+      [{ navn: 'Overtagelse', dager: 10 }],
+      { frister: [{ navn: 'Overtagelse', dager: 12 }] },
+      { frister: [{ erstatter: 'Overtagelse', navn: 'Overtakelse', dager: 14 }] }
+    );
+    expect(rader.map((r) => [r[0], r[3], r[4]])).toEqual([
+      [
+        'Overtakelse',
+        '10; 12',
+        'Gjelder et tidligere svar; Gjelder et tidligere svar; Fristen het «Overtagelse»',
+      ],
     ]);
   });
 
