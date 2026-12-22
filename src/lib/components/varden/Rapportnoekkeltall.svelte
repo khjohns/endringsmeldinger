@@ -5,26 +5,25 @@
 -->
 <script lang="ts">
   import { kroner } from '#lib/kjernesak/endringsordre.ts';
-  import type { Rapportsummer } from '#kjerne/utledning/rapport.ts';
-  import { KAN_IKKE_REGNES } from '#lib/kontroll/rapport.ts';
+  import { KAN_IKKE_REGNES, type Rapportsvaret } from '#lib/kontroll/rapport.ts';
   import { antalleneIFristen, antalleneIKrevd, linjer, type Linje } from './rapporten';
   import Knapp from './Knapp.svelte';
+  import { sakeneI } from './rapportutvalg';
   import type { Utvalg } from './rapportvalg';
   import { medSkille, RAPPORTEN as T } from './tekster';
 
   let {
-    summer: s,
+    rapport,
     utvalg,
-    antallet,
     onvelg,
   }: {
-    summer: Rapportsummer;
+    rapport: Rapportsvaret;
     /** Nøkkeltallet leseren undersøker sakene bak (U-5). */
     utvalg: Utvalg | null;
-    /** Antallet saker bak hvert nøkkeltall. */
-    antallet: Record<Utvalg, number>;
     onvelg: (utvalg: Utvalg) => void;
   } = $props();
+
+  const s = $derived(rapport.hele_prosjektet);
 
   interface Tallet {
     utvalg: Utvalg;
@@ -102,7 +101,7 @@
         <dt>{t.navn}</dt>
         <dd class="verdi">{t.verdi}</dd>
         {#each t.linjer as l (l.tekst)}<dd class="under {l.art ?? ''}">{l.tekst}</dd>{/each}
-        {#if antallet[t.utvalg]}
+        {#if sakeneI(t.utvalg, rapport).size}
           <dd class="vis">
             <Knapp
               id="vis-{t.utvalg}"

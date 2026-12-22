@@ -287,7 +287,8 @@ describe('sorteringen og grupperingen (U-5, T-9)', () => {
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Grupper etter forhold' }));
     const koder = synlige();
     expect(koder.slice(0, 3)).toEqual(['KOE-1', 'KOE-2', 'KOE-3']);
-    expect(koder.slice(18)).toEqual(['EO-1', 'EO-2', 'EO-3', 'EO-4', 'EO-5', 'EO-6', 'KOE-19']);
+    // KOE-19 er uten påberopelse og er ikke en endringsordre.
+    expect(koder.slice(18)).toEqual(['KOE-19', 'EO-1', 'EO-2', 'EO-3', 'EO-4', 'EO-5', 'EO-6']);
     expect(screen.getByRole('rowheader', { name: 'Endringsordrer' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Åpne alle gruppene' })).toBeNull();
   });

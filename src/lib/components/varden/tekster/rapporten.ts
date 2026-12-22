@@ -2,6 +2,7 @@ import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
 import { NOEKKELTALLENE } from '#lib/kontroll/rapport.ts';
 import type { Filter, Sorteringsfelt, Utvalg } from '../rapportvalg';
 import { dato, haerdet, kl, kortDatoMedAar, liten, oppramset } from './format';
+import { SAKSLISTE } from './saksliste';
 
 /** Et ledd som ikke deles over to linjer. */
 const samlet = (tekst: string) => tekst.replaceAll(' ', '\u00a0');
@@ -106,7 +107,7 @@ export const RAPPORTEN = haerdet({
     ` er ${n === 1 ? 'et ' : ''}fradrag uten beløp og er ikke trukket fra.`,
   antallFradragIkkeTrukket: (n: number) => `${n} fradrag er uten beløp og er ikke trukket fra.`,
   summenForHoey: 'Det gjør summen for høy.',
-  erErstattetTellesIkke: () => ' er erstattet og telles ikke.',
+  erErstattetTellesIkke: ' er erstattet og telles ikke.',
   antallErstattetTellesIkke: (n: number) => `${n} poster er erstattet og telles ikke.`,
   minus: (krevd: string, iEo: string) => `${krevd} minus ${iEo}`,
   iPosten: (navn: string) => `i ${navn} i `,
@@ -132,14 +133,14 @@ export const RAPPORTEN = haerdet({
   visBare: 'Vis bare',
   filternavn: FILTERNAVN,
   filterforklaring: FILTERFORKLARING,
-  sorterEtter: 'Sorter etter',
+  sorterEtter: SAKSLISTE.sorterEtter,
   sorteringsnavn: SORTERINGSNAVN,
   grupperEtterForhold: 'Grupper etter forhold',
   viser: (n: number, av: number) => `Viser ${n} av ${av} saker.`,
   vises: (n: number, av: number) => `${n} av ${av} saker vises`,
-  ingenTreffSoek: (q: string) => `Ingen saker passer med «${q}».`,
+  ingenTreffSoek: SAKSLISTE.ingenTreffSoek,
   ingenTreff: 'Ingen saker passer med valgene.',
-  visAlleSakene: 'Vis alle sakene',
+  visAlleSakene: SAKSLISTE.visAlle,
   endringsordrene: 'Endringsordrer',
 
   // Tabellen

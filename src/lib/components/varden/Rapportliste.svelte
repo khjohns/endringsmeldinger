@@ -151,7 +151,7 @@
     <ul>{@render radene(visning.utenGrupper.endringsordrer)}</ul>
   {/if}
 {/if}
-{#if visning.utenforGruppene.length}
+{#if valg.gruppert && visning.utenforGruppene.length}
   <ul>
     {@render radene(visning.utenforGruppene)}
   </ul>

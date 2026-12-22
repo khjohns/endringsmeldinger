@@ -6,13 +6,15 @@
 <script lang="ts">
   import { ChevronRight, Search } from 'lucide-svelte';
   import Filterbrikker from './Filterbrikker.svelte';
-  import type { Filter, Rapportvalg, Sortering, Sorteringsfelt } from './rapportvalg';
+  import type { Rapportsvaret } from '#lib/kontroll/rapport.ts';
+  import { sakeneMed } from './rapportutvalg';
+  import type { Filter, Rapportvalg, Sorteringsfelt } from './rapportvalg';
   import { FILTRENE, SORTERINGSFELTENE } from './rapportvalg';
   import { RAPPORTEN as T } from './tekster';
 
   let {
     valg,
-    antallMed,
+    rapport,
     smal,
     onsoek,
     onfilter,
@@ -20,12 +22,11 @@
     ongrupper,
   }: {
     valg: Rapportvalg;
-    /** Antallet saker hvert filter tar med. */
-    antallMed: Record<Filter, number>;
+    rapport: Rapportsvaret;
     smal: boolean;
     onsoek: (finn: string) => void;
     onfilter: (filter: Filter | null) => void;
-    onsorter: (sortering: Sortering) => void;
+    onsorter: (felt: Sorteringsfelt) => void;
     ongrupper: (gruppert: boolean) => void;
   } = $props();
 
@@ -63,7 +64,11 @@
   <div class="valg" id="{uid}-valg" hidden={smal && !aapen}>
     <Filterbrikker
       navn={T.visBare}
-      valg={FILTRENE.map((f) => ({ verdi: f, tekst: T.filternavn[f], antall: antallMed[f] }))}
+      valg={FILTRENE.map((f) => ({
+        verdi: f,
+        tekst: T.filternavn[f],
+        antall: sakeneMed(f, rapport).size,
+      }))}
       verdi={valg.filter}
       onvelg={onfilter}
     />
@@ -72,10 +77,7 @@
         ><span class="navn">{T.sorterEtter}</span>
         <select
           value={valg.sortering.etter}
-          onchange={(e) => {
-            const etter = e.currentTarget.value as Sorteringsfelt;
-            onsorter({ etter, synkende: etter !== 'sak' });
-          }}
+          onchange={(e) => onsorter(e.currentTarget.value as Sorteringsfelt)}
         >
           {#each SORTERINGSFELTENE as s (s)}<option value={s}>{T.sorteringsnavn[s]}</option>{/each}
         </select></label

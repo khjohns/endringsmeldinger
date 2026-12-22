@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Rapportgruppe, Rapportsummer } from '#kjerne/utledning/rapport.ts';
   import { ArrowDown, ArrowUp } from 'lucide-svelte';
-  import type { Kolonnevalg, Rapportvalg, Sorteringsfelt } from './rapportvalg';
+  import type { Rapportvalg, Sorteringsfelt } from './rapportvalg';
   import Rapportcelle from './Rapportcelle.svelte';
   import Rapportgruppeknapp from './Rapportgruppeknapp.svelte';
   import Rapportsak from './Rapportsak.svelte';
@@ -28,7 +28,6 @@
   let {
     visning,
     summer,
-    kolonnevalg,
     valg,
     onsorter,
     aapne,
@@ -39,9 +38,7 @@
     visning: Rapportvisning;
     /** Summene for hele prosjektet. */
     summer: Rapportsummer;
-    /** Kolonnene som får plass, som kan være andre enn de leseren har valgt. */
-    kolonnevalg: Kolonnevalg;
-    /** Valgene, med sorteringen som gjelder for kolonnene som står. */
+    /** Valgene, med kolonnene som får plass og sorteringen som gjelder for dem. */
     valg: Rapportvalg;
     onsorter: (felt: Sorteringsfelt) => void;
     aapne: ReadonlySet<Rapportgruppe>;
@@ -50,7 +47,7 @@
     gaaTil: (sakId: string) => void;
   } = $props();
 
-  const kolonner = $derived(KOLONNENE[kolonnevalg]);
+  const kolonner = $derived(KOLONNENE[valg.kolonner]);
   const vederlaget = $derived(kolonner.filter(gjelderVederlaget));
   const todelt = $derived(kolonner.includes('iBrevet'));
   /** Kolonnene i en `colgroup` per overskrift, så «Krevd» hører til vederlaget eller fristen. */
@@ -98,7 +95,7 @@
     {#each kolonner as k (k)}
       <td class:foerst={foerst(k)} class:merket={inngaarITallet(r, k, valg.utvalg)}
         ><Rapportcelle
-          verdier={visning.celle(r, k, kolonnevalg)}
+          verdier={visning.celle(r, k, valg.kolonner)}
           merknad={ikkeITallet(r, k, valg.utvalg)}
         /></td
       >
@@ -123,7 +120,7 @@
   >
 {/snippet}
 
-<table class={kolonnevalg} aria-labelledby="sakene">
+<table class={valg.kolonner} aria-labelledby="sakene">
   <colgroup><col class="sakene" /></colgroup>
   {#each kolonnegruppene as g (g[0])}
     <colgroup>
@@ -183,7 +180,7 @@
       </tbody>
     {/if}
   {/if}
-  {#if visning.utenforGruppene.length}
+  {#if valg.gruppert && visning.utenforGruppene.length}
     <tbody>
       {@render radene(visning.utenforGruppene)}
     </tbody>

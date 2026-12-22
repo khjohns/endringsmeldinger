@@ -26,7 +26,8 @@ import {
   type Rapportsvaret,
 } from '#lib/kontroll/rapport.ts';
 import {
-  regnestykket,
+  MED_I_TALLET,
+  REGNESTYKKET,
   sakeneI,
   sakeneMed,
   sortertEtterTallet,
@@ -38,7 +39,6 @@ import {
 import {
   soekerEllerFiltrerer,
   STANDARDVALG,
-  viserNoen,
   type Kolonnevalg,
   type Rapportvalg,
   type Utvalg,
@@ -599,16 +599,19 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
       antall: koene.length + eoene.length,
     };
   });
+  const flatt = radene(r.koene.filter(medISiden), r.endringsordrene.filter(medISiden), false);
+  const ikkeForstaatt = etterKoden(r.ikke_forstaatt.filter(medISiden)).map(raden);
   return {
     grupper: alle.filter((g) => g.rader.length),
-    utenGrupper: radene(paaberopte.filter(medISiden), r.endringsordrene.filter(medISiden), false),
+    // Uten grupper står en sak uten påberopelse blant kravene, etter koden.
+    utenGrupper: { ...flatt, krav: [...flatt.krav, ...ikkeForstaatt] },
     // «Flere forhold» og «uten krav» er ikke forhold, så de nevnes ikke når de er tomme.
     tomme: alle
       .filter((g) => !g.antall && g.gruppe !== 'flere_forhold' && g.gruppe !== 'uten_krav')
       .map((g) => g.gruppe),
     utenforGruppene: [
       ...etterKoden(r.koene.filter((k) => k.gruppe === null && medISiden(k))).map((k) => koerad(k)),
-      ...etterKoden(r.ikke_forstaatt.filter(medISiden)).map(raden),
+      ...ikkeForstaatt,
     ],
     gruppeFor: new Map(
       [...paaberopte, ...r.endringsordrene].map((s) => [s.sak_id, s.gruppe as Rapportgruppe])
@@ -617,8 +620,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     antall: r.koene.length + r.endringsordrene.length + r.ikke_forstaatt.length,
     regnestykket:
       valg.utvalg &&
-      regnestykket(
-        valg.utvalg,
+      REGNESTYKKET[valg.utvalg](
         {
           ...r,
           koene: r.koene.toSorted(etterNummer),
@@ -633,58 +635,63 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
 
 // Utvalget i radene og delsummene
 
-/** Kolonnen med summen utvalget forklarer. Uenigheten har ingen, fordi den ikke legges til noen sum. */
-const SUMKOLONNEN: Record<Utvalg, Kolonne | null> = {
-  krevd: 'krevdVederlag',
-  'i-eo': 'telles',
-  uenighet: null,
-  frist: 'krevdFrist',
-  'frist-i-eo': 'fristIEo',
+interface Utvalgskolonner {
+  /** Kolonnen med summen utvalget forklarer. Uenigheten har ingen, fordi den ikke legges til noen sum. */
+  sum: Kolonne | null;
+  /** Kolonnene som markeres i radene som er med i tallet. */
+  markert: readonly Kolonne[];
+  med: (rad: Rapportrad) => boolean;
+  /** Det raden sier når den står i utvalget uten å være med i tallet (T-3). */
+  ikkeMed?: string;
+}
+const koeMed = (med: (koe: Koerad) => boolean) => (rad: Rapportrad) => !!rad.koe && med(rad.koe);
+const eoMed = (med: (eo: Endringsordrerad) => boolean) => (rad: Rapportrad) =>
+  !!rad.eo && med(rad.eo);
+const UTVALGET: Record<Utvalg, Utvalgskolonner> = {
+  krevd: {
+    sum: 'krevdVederlag',
+    markert: ['krevdVederlag'],
+    med: koeMed(MED_I_TALLET.krevd),
+    ikkeMed: T.ikkeMedIBeloepet,
+  },
+  'i-eo': { sum: 'telles', markert: ['telles'], med: eoMed(MED_I_TALLET['i-eo']) },
+  uenighet: {
+    sum: null,
+    markert: ['krevdVederlag', 'iBrevet'],
+    med: koeMed(MED_I_TALLET.uenighet),
+  },
+  frist: {
+    sum: 'krevdFrist',
+    markert: ['krevdFrist'],
+    med: koeMed(MED_I_TALLET.frist),
+    ikkeMed: T.ikkeMedIAntallet,
+  },
+  'frist-i-eo': {
+    sum: 'fristIEo',
+    markert: ['fristIEo'],
+    med: eoMed(MED_I_TALLET['frist-i-eo']),
+  },
 };
 
 /** Delsummen står når radene er det den summerer, og i et utvalg bare summen det forklarer (U-5). */
 export const delsummenStaar = (valg: Radvalg, kolonne: Kolonne): boolean =>
-  !viserNoen(valg) || (!soekerEllerFiltrerer(valg) && SUMKOLONNEN[valg.utvalg!] === kolonne);
+  !soekerEllerFiltrerer(valg) && (!valg.utvalg || UTVALGET[valg.utvalg].sum === kolonne);
 /** Sumraden for hele prosjektet står ikke når ingen av delsummene gjør det (U-5 og U-15). */
 export const sumradenStaar = (valg: Radvalg): boolean =>
-  !soekerEllerFiltrerer(valg) && valg.utvalg !== 'uenighet';
+  !soekerEllerFiltrerer(valg) && (!valg.utvalg || UTVALGET[valg.utvalg].sum !== null);
 
 /** Feltet er med i tallet utvalget forklarer (U-5). */
-export function inngaarITallet(
-  { koe, eo }: Rapportrad,
-  kolonne: Kolonne,
-  utvalg: Utvalg | null
-): boolean {
-  switch (utvalg) {
-    case 'krevd':
-      return kolonne === 'krevdVederlag' && koe?.vederlag.stilling === 'krevd';
-    case 'i-eo':
-      return kolonne === 'telles' && !!eo?.poster.some((p) => staar(p) && p.beloep !== null);
-    case 'uenighet':
-      return (
-        (kolonne === 'krevdVederlag' || kolonne === 'iBrevet') &&
-        !!koe?.bestrider?.differansene.some((d) => d.differanse !== null)
-      );
-    case 'frist':
-      return kolonne === 'krevdFrist' && koe?.frist.stilling === 'krevd';
-    case 'frist-i-eo':
-      return kolonne === 'fristIEo' && !!eo?.gir_fristforlengelse;
-    case null:
-      return false;
-  }
-}
+export const inngaarITallet = (rad: Rapportrad, kolonne: Kolonne, utvalg: Utvalg | null): boolean =>
+  !!utvalg && UTVALGET[utvalg].markert.includes(kolonne) && UTVALGET[utvalg].med(rad);
 
 /** Kravet uten beløp og varselet står i utvalget uten å være med i tallet, og sier det (T-3). */
 export function ikkeITallet(
-  { koe }: Rapportrad,
+  rad: Rapportrad,
   kolonne: Kolonne,
   utvalg: Utvalg | null
 ): string | null {
-  if (utvalg === 'krevd' && kolonne === 'krevdVederlag' && koe?.vederlag.stilling !== 'krevd')
-    return T.ikkeMedIBeloepet;
-  if (utvalg === 'frist' && kolonne === 'krevdFrist' && koe?.frist.stilling !== 'krevd')
-    return T.ikkeMedIAntallet;
-  return null;
+  if (!utvalg || UTVALGET[utvalg].sum !== kolonne || UTVALGET[utvalg].med(rad)) return null;
+  return UTVALGET[utvalg].ikkeMed ?? null;
 }
 
 // Delsummene

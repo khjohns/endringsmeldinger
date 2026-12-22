@@ -28,11 +28,8 @@
   import { lastNedFil } from './lastNed';
   import { medietreff } from './medie.svelte';
   import { rapportvisning } from './rapporten';
-  import { sakeneI, sakeneMed } from './rapportutvalg';
   import {
-    FILTRENE,
     STANDARDVALG,
-    UTVALGENE,
     viserNoen,
     type Filter,
     type Kolonnevalg,
@@ -100,16 +97,11 @@
       ? STANDARDVALG.sortering
       : valg.sortering
   );
-  const gjeldende = $derived({ ...valg, sortering });
+  /** Valgene med kolonnene og sorteringen som får plass. */
+  const gjeldende = $derived({ ...valg, kolonner: kolonnevalg, sortering });
   const visning = $derived(rapport && rapportvisning(rapport, gjeldende));
   const tomt = $derived(visning?.antall === 0);
   const noen = $derived(viserNoen(valg));
-
-  function perVerdi<T extends string>(verdiene: readonly T[], antallet: (verdi: T) => number) {
-    return Object.fromEntries(verdiene.map((v) => [v, antallet(v)])) as Record<T, number>;
-  }
-  const antallI = $derived(perVerdi(UTVALGENE, (u) => (rapport ? sakeneI(u, rapport).size : 0)));
-  const antallMed = $derived(perVerdi(FILTRENE, (f) => (rapport ? sakeneMed(f, rapport).size : 0)));
 
   function harKolonnen(kolonner: Kolonnevalg, felt: Sorteringsfelt) {
     return kolonner === 'samlet' || kolonner === 'alle' || kolonner === felt;
@@ -234,12 +226,7 @@
     </div>
 
     {#if rapport && visning}
-      <Rapportnoekkeltall
-        summer={rapport.hele_prosjektet}
-        utvalg={valg.utvalg}
-        antallet={antallI}
-        onvelg={undersoek}
-      />
+      <Rapportnoekkeltall {rapport} utvalg={valg.utvalg} onvelg={undersoek} />
       <Rapportregnestykke ledd={visning.regnestykket} {gaaTil} onfjern={fjernUtvalget} />
       <p class="forbehold">{RAPPORTENS_FORBEHOLD.join(' ')}</p>
       {#if tomt}
@@ -280,11 +267,11 @@
         </div>
         <Rapportverktoy
           {valg}
-          {antallMed}
+          {rapport}
           smal={smal.treff}
           onsoek={soek}
           onfilter={filtrer}
-          onsorter={(s) => endre({ sortering: s })}
+          onsorter={sorter}
           ongrupper={(gruppert) => endre({ gruppert })}
         />
         <!-- Statusområdet står fast, så skjermleseren melder antallet når valgene endres (WCAG 4.1.3). -->
@@ -321,7 +308,6 @@
           <Rapporttabell
             {visning}
             summer={rapport.hele_prosjektet}
-            {kolonnevalg}
             valg={gjeldende}
             onsorter={sorter}
             {aapne}
@@ -437,12 +423,14 @@
   .fold {
     margin-left: auto;
   }
+  .treff {
+    margin: var(--spacing-3) 0;
+  }
   .treff.aapen {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: var(--spacing-1) var(--spacing-4);
-    margin: var(--spacing-3) 0;
     color: var(--ink-2);
     text-wrap: pretty;
   }
