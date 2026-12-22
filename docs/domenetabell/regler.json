@@ -4484,6 +4484,7 @@
       "funksjoner": [
         "kjerne/kommandoer/bestridelse.ts#bestridelsen",
         "kjerne/kommandoer/bestridelse.ts#kravetIBestridelsen",
+        "kjerne/spor/vederlag/kommando.ts#kravetMotFradraget",
         "kjerne/utledning/bestridelsen.ts#opphevedeGrupper",
         "kjerne/utledning/bestridelsen.ts#virksommeBestridelser",
         "kjerne/utledning/endringsordre.ts#utledEndringsordre"

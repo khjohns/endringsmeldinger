@@ -5,8 +5,9 @@
 
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
-import { kravetIBestridelsen } from '../kommandoer/bestridelse.ts';
 import { utled } from '../sakstyper/register.ts';
+import { NYTTELAST_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
+import { sakenPaaDagen } from '../utledning/rettingen.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
@@ -41,7 +42,11 @@ function avvisningen(u: Utledning, ...poster: Post[]) {
     beskrivelse: 'Arbeidet i fradraget',
     ...p,
   }));
-  return kravetIBestridelsen({ type: 'krav', spor: 'vederlag', innhold: { kravposter } }, u);
+  return NYTTELAST_I_VEDERLAGET.kravsperre(
+    { type: 'krav', spor: 'vederlag', innhold: { kravposter } },
+    sakenPaaDagen(u, null),
+    '2026-09-25'
+  );
 }
 
 const ETTER_ENHETSPRISER = { oppgjoersform: 'enhetspriser' };

@@ -10800,7 +10800,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175o',
     feilklasse: 'et krav mot et fradrag med beløp har en kravpost uten fast beløp (EO-U58)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [['if (!etterBeregningsregel(p)) return null;', 'return null;']],
     mal: ['F-3175-4'],
   },
@@ -10816,6 +10816,12 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F-3175-4'],
+    forutsetninger: [
+      { test: 'F-3175-4b', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3175-4c', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3185-7', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3185-8', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+    ],
   },
   {
     id: 'F3175q',
@@ -11926,7 +11932,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3231a',
     feilklasse: 'et fast beløp godtas i en KOE som bestrider et fradrag uten beløp (EO-U58)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
         'if (foer?.beloep === undefined)\n    return avvis(',
@@ -11938,7 +11944,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3231b',
     feilklasse: 'bare den første kravposten i kravet prøves mot fradraget (EO-U58)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
         'if (hinder) return hinder;\n  }\n  return null;\n}\n\n/** EO-U58: kravposten har fast sum.',
@@ -11950,9 +11956,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3231c',
     feilklasse: 'et krav lagt til prøves mot regelen om formen og beløpet (EO-U66)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['if (!fradrag || erRegistrering(k)) return null;', 'if (!fradrag) return null;']],
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['if (!fradrag || dag !== null) return null;', 'if (!fradrag) return null;']],
     mal: ['F-3231-3'],
+    forutsetninger: [{ test: 'F-3231-5', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' }],
   },
   {
     id: 'F3231d',
@@ -11989,14 +11996,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3231g',
     feilklasse: 'den faste summen økes uten at byggherren har bedt om tilbud (EO-U68)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [['if (p.beloep! <= foer.beloep) return null;', 'return null;']],
     mal: ['F-3231-3'],
   },
   {
     id: 'F3231h',
     feilklasse: 'den faste summen kan ikke settes ned (EO-U68)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       ['if (p.beloep! <= foer.beloep) return null;', 'if (p.beloep! === foer.beloep) return null;'],
     ],
@@ -12027,11 +12034,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3231l',
     feilklasse:
       'en kravpost etter enhetspriser mot et fradrag med beløp kan ikke stå uendret (EO-U68)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
+    fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        "const sto = foer?.oppgjoersform === 'enhetspriser';",
-        "const sto = foer?.oppgjoersform === 'enhetspriser' && false;",
+        "const sto = foer?.oppgjoersform === 'enhetspriser' ? foer : null;",
+        "const sto = foer?.oppgjoersform === 'enhetspriser' ? (null as typeof foer | null) : null;",
       ],
     ],
     mal: ['F-3231-4'],
@@ -12039,24 +12046,29 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3231m',
     feilklasse: 'en ny kravpost etter enhetspriser godtas mot et fradrag med beløp (EO-U58)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['if (sto && p.oppgjoersform', 'if (p.oppgjoersform']],
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'if (!etterBeregningsregel(p)) return null;',
+        'if (!etterBeregningsregel(p) || !foer) return null;',
+      ],
+    ],
     mal: ['F-3231-4'],
   },
   {
     id: 'F3231n',
     feilklasse:
       'en kravpost etter enhetspriser endres til justerte enhetspriser mot et fradrag med beløp (EO-U68)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['!p.justert === !foer.justert', 'true']],
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['justerteEnhetspriser(p) === justerteEnhetspriser(sto)', 'true']],
     mal: ['F-3231-4'],
   },
   {
     id: 'F3231o',
     feilklasse:
       'en kravpost etter enhetspriser endres til regningsarbeid mot et fradrag med beløp (EO-U68)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [["if (sto && p.oppgjoersform === 'enhetspriser' &&", 'if (sto &&']],
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [["    p.oppgjoersform === 'enhetspriser' &&\n", '']],
     mal: ['F-3231-4'],
   },
   {

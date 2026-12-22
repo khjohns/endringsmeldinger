@@ -675,7 +675,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | KA-58 | [`saerskiltStrider`](../../kjerne/spor/vederlag/utledning.ts) |
 | KA-60 | [`kravversjoneneKravetProevesMot`](../../kjerne/utledning/gjeldende.ts), [`kravpostsperre`](../../kjerne/spor/vederlag/kommando.ts), [`kravpostvarslene`](../../kjerne/spor/vederlag/utledning.ts), [`varslerIEldreKrav`](../../kjerne/spor/vederlag/utledning.ts), [`fristsperre`](../../kjerne/spor/frist/kommando.ts), [`kategorisperre`](../../kjerne/spor/forhold/kommando.ts), [`datosperre`](../../kjerne/spor/forhold/kommando.ts) |
 | KA-61 | [`forutsetninger`](../../kjerne/kommandoer/forutsetninger.ts), [`henvisningenIInnlegget`](../../kjerne/kommandoer/nyttelast.ts) |
-| EO-30 | [`bestridelsen`](../../kjerne/kommandoer/bestridelse.ts), [`kravetIBestridelsen`](../../kjerne/kommandoer/bestridelse.ts), [`opphevedeGrupper`](../../kjerne/utledning/bestridelsen.ts), [`virksommeBestridelser`](../../kjerne/utledning/bestridelsen.ts), [`utledEndringsordre`](../../kjerne/utledning/endringsordre.ts) |
+| EO-30 | [`bestridelsen`](../../kjerne/kommandoer/bestridelse.ts), [`kravetIBestridelsen`](../../kjerne/kommandoer/bestridelse.ts), [`kravetMotFradraget`](../../kjerne/spor/vederlag/kommando.ts), [`opphevedeGrupper`](../../kjerne/utledning/bestridelsen.ts), [`virksommeBestridelser`](../../kjerne/utledning/bestridelsen.ts), [`utledEndringsordre`](../../kjerne/utledning/endringsordre.ts) |
 | EO-31 | [`postene`](../../kjerne/kommandoer/poster.ts), [`tilleggeneIEndringsordren`](../../kjerne/utledning/telling.ts), [`endringsordretekst`](../../kjerne/frosset/brevtekst.ts) |
 | EO-32 | [`telling`](../../kjerne/utledning/telling.ts) |
 <!-- sporbarhet:slutt -->
