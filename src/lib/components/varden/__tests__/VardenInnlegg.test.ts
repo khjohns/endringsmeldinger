@@ -279,3 +279,38 @@ describe('innlegget fra byggherren (BF-03 steg 6–7)', () => {
     expect(screen.queryByText(/sender du et nytt svar/)).toBeNull();
   });
 });
+
+describe('saken i en inaktiv kontrakt (DL-U17 punkt 10, MM-U47 E7)', () => {
+  const aapneMed = async (part: Part, kontraktAktiv: boolean) => {
+    const demosak = lagDemosak(finnForloep('BF-01')!, 'te-har-mottatt-svaret', part);
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part,
+      hent: async (...a) => ({ ...(await demosak.hent(...a)), kontrakt_aktiv: kontraktAktiv }),
+      send: demosak.send,
+    });
+    await kjernesak.last();
+    const vist = render(Vardensak, { kjernesak, spor: 'vederlag' });
+    return { kjernesak, vist };
+  };
+  const handlingene = () =>
+    screen
+      .getAllByRole('button', { name: /^(Send|Legg til|Godta|Krev|Trekk|Rett|Endre|Registrer)/ })
+      .map((k) => k.textContent?.trim());
+
+  it.each(['TE', 'BH'] as const)(
+    '%s ser meldingen og får bare tilbud om innlegget',
+    async (part) => {
+      const aktiv = await aapneMed(part, true);
+      expect(screen.queryByText(/^Kontrakten er inaktiv\./)).toBeNull();
+      expect(handlingene().length, 'kontrollsak: aktiv kontrakt').toBeGreaterThan(1);
+      aktiv.vist.unmount();
+
+      const { kjernesak } = await aapneMed(part, false);
+      expect(screen.getByText(/^Kontrakten er inaktiv\./)).toBeInTheDocument();
+      expect(kjernesak.handlinger).toEqual(['sende_innlegg']);
+      expect(handlingene()).toEqual(['Send innlegg']);
+    }
+  );
+});

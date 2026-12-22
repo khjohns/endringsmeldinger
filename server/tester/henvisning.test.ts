@@ -120,7 +120,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
     });
     await skrivHendelse(kjoeretid.pool, k, sak_id, 1, ny(), (g) => {
       const rad = brev(g, k, { brevtekst: [] });
-      return { skriv: true, rad, oppdrag: () => oppdragFor(rad) };
+      return { skriv: true, rad, aapen: true, oppdrag: () => oppdragFor(rad) };
     });
     return sak_id;
   }
@@ -148,7 +148,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
       kommando,
       (g): Skriveutfall<never> => {
         const rad = brev(g, k);
-        return { skriv: true, rad, oppdrag: () => oppdragFor(rad), henvisninger };
+        return { skriv: true, rad, aapen: true, oppdrag: () => oppdragFor(rad), henvisninger };
       },
       { berorte }
     );

@@ -24201,7 +24201,7 @@
         {
           "id": "fristsporet-er-tomt",
           "beskrivelse": "BH har godkjent vederlagskravet fullt ut, og partene er enige. Kravene i saken er avgjort, og fristsporet har ikke varsel eller krav.",
-          "versjon": 5,
+          "versjon": 6,
           "forstaaelse": [
             "TE ser at fristsporet ikke har et varsel eller krav, og kan sende det første fristkravet, selv om kravene som er sendt, er avgjort (U-4).",
             "TE ser i skjemaet for det første kravet at det er det første kravet i sporet, og hvilke varsler sporet har (U-3).",
@@ -24553,7 +24553,7 @@
           }
         },
         {
-          "event_id": "a56e4d6e-0000-4000-8000-000000000010",
+          "event_id": "a56e4d6e-0000-4000-8000-000000000014",
           "sak_id": "a56e4d6e-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 4,
@@ -24564,13 +24564,51 @@
           "refererer_til_event_id": null,
           "format": 5,
           "data": {
+            "utsagn": [
+              {
+                "id": "a56e4d6e-0000-4000-8000-000000000015",
+                "art": "varsel",
+                "hjemmel": "34.1.2"
+              }
+            ],
+            "opplysninger": [
+              {
+                "id": "a56e4d6e-0000-4000-8000-000000000016",
+                "hva": "sendt",
+                "dato": "2026-09-20"
+              }
+            ],
+            "korrespondansetype": "brev",
+            "sendemaate": "post",
+            "beskrivelse": "Brevet ble sendt utenfor løsningen.",
+            "dokumentasjon": [
+              {
+                "vedlegg_id": "a56e4d6e-0000-4000-8000-00000000000d",
+                "filnavn": "a56e4d6e-0000-4000-8000-00000000000d.pdf",
+                "innhold_sha256": "12685a3b568d3eccd713254728054fcf1dd5627b56fd246738572454b67a7490"
+              }
+            ]
+          }
+        },
+        {
+          "event_id": "a56e4d6e-0000-4000-8000-00000000001a",
+          "sak_id": "a56e4d6e-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 5,
+          "tidsstempel": "2026-10-01T08:05:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 5,
+          "data": {
             "krav": [
               {
-                "id": "a56e4d6e-0000-4000-8000-000000000011",
+                "id": "a56e4d6e-0000-4000-8000-00000000001b",
                 "spor": "vederlag",
                 "kravposter": [
                   {
-                    "id": "a56e4d6e-0000-4000-8000-000000000012",
+                    "id": "a56e4d6e-0000-4000-8000-00000000001c",
                     "betegnelse": "P1",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "tilbud",
@@ -24579,9 +24617,16 @@
                 ]
               }
             ],
+            "dokumentasjon": [
+              {
+                "vedlegg_id": "a56e4d6e-0000-4000-8000-00000000000d",
+                "filnavn": "a56e4d6e-0000-4000-8000-00000000000d.pdf",
+                "innhold_sha256": "12685a3b568d3eccd713254728054fcf1dd5627b56fd246738572454b67a7490"
+              }
+            ],
             "brevtekst": [
               {
-                "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
+                "gjelder": "a56e4d6e-0000-4000-8000-00000000001b",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -24639,7 +24684,7 @@
                 "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Manglende medvirkning eller leveranser fra byggherren (NS 8407 punkt 22)\n\nTidligere svar I brev 2 av 1. oktober 2026 svarte byggherren at byggherren har risikoen for forholdet."
               },
               {
-                "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
+                "gjelder": "a56e4d6e-0000-4000-8000-00000000001b",
                 "punkt": "34.1.2",
                 "overskrift": "2 Vederlagsjustering",
                 "oppbygning": {
@@ -24651,16 +24696,32 @@
                       "tekst": [
                         {
                           "art": "tekst",
-                          "tekst": "Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
+                          "tekst": "Totalentreprenøren varslet i "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "totalentreprenørens brev av 20. september 2026",
+                          "kilde": {
+                            "dokument": "a56e4d6e-0000-4000-8000-000000000014",
+                            "element": "a56e4d6e-0000-4000-8000-000000000015"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " krav om justering av vederlaget (punkt 34.1.2 annet ledd)."
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " Brevet er vedlagt."
                         }
                       ]
                     }
                   ]
                 },
-                "laast": "2 Vederlagsjustering\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2."
+                "laast": "2 Vederlagsjustering\n\nTotalentreprenøren varslet i totalentreprenørens brev av 20. september 2026 krav om justering av vederlaget (punkt 34.1.2 annet ledd). Brevet er vedlagt."
               },
               {
-                "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
+                "gjelder": "a56e4d6e-0000-4000-8000-00000000001b",
                 "punkt": "vederlagsjustering",
                 "oppbygning": {
                   "art": "blankett",
@@ -24812,7 +24873,12 @@
                 "navn": [],
                 "bekreftelse": null
               },
-              "vedlegg": null,
+              "vedlegg": {
+                "etikett": "Vedlegg",
+                "verdier": [
+                  "1 a56e4d6e-0000-4000-8000-00000000000d.pdf"
+                ]
+              },
               "kopi": null,
               "bunntekst": [
                 "Totalentreprenøren",
@@ -24822,11 +24888,11 @@
           }
         },
         {
-          "event_id": "a56e4d6e-0000-4000-8000-00000000001b",
+          "event_id": "a56e4d6e-0000-4000-8000-000000000025",
           "sak_id": "a56e4d6e-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
-          "versjon": 5,
-          "tidsstempel": "2026-10-01T08:04:00.000Z",
+          "versjon": 6,
+          "tidsstempel": "2026-10-01T08:06:00.000Z",
           "aktor_id": "bh",
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
@@ -24835,30 +24901,30 @@
           "data": {
             "svar": [
               {
-                "id": "a56e4d6e-0000-4000-8000-00000000001c",
+                "id": "a56e4d6e-0000-4000-8000-000000000026",
                 "spor": "vederlag",
-                "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
+                "gjelder": "a56e4d6e-0000-4000-8000-00000000001b",
                 "paaberopelse": "a56e4d6e-0000-4000-8000-000000000006",
                 "standpunkter": [
                   {
-                    "id": "a56e4d6e-0000-4000-8000-000000000018",
+                    "id": "a56e4d6e-0000-4000-8000-000000000022",
                     "art": "rettidighet",
-                    "gjelder": "a56e4d6e-0000-4000-8000-000000000011",
+                    "gjelder": "a56e4d6e-0000-4000-8000-000000000015",
                     "hjemmel": "34.1.2",
                     "i_tide": true
                   },
                   {
-                    "id": "a56e4d6e-0000-4000-8000-000000000019",
+                    "id": "a56e4d6e-0000-4000-8000-000000000023",
                     "art": "oppgjoersform",
-                    "gjelder": "a56e4d6e-0000-4000-8000-000000000012",
+                    "gjelder": "a56e4d6e-0000-4000-8000-00000000001c",
                     "hjemmel": "34.2.2",
                     "aksepterer": true
                   },
                   {
-                    "id": "a56e4d6e-0000-4000-8000-00000000001a",
+                    "id": "a56e4d6e-0000-4000-8000-000000000024",
                     "art": "beloep",
                     "beloep": 100000,
-                    "gjelder": "a56e4d6e-0000-4000-8000-000000000012"
+                    "gjelder": "a56e4d6e-0000-4000-8000-00000000001c"
                   }
                 ],
                 "utregning": {
@@ -24866,7 +24932,7 @@
                   "godkjent_beloep": 100000,
                   "poster": [
                     {
-                      "gjelder": "a56e4d6e-0000-4000-8000-000000000012",
+                      "gjelder": "a56e4d6e-0000-4000-8000-00000000001c",
                       "lag": [
                         {
                           "lag": 1,
@@ -24882,23 +24948,23 @@
                   "sammenfall": true,
                   "virkninger": [
                     {
-                      "standpunkt": "a56e4d6e-0000-4000-8000-000000000019",
+                      "standpunkt": "a56e4d6e-0000-4000-8000-000000000023",
                       "lag": 1
                     },
                     {
-                      "standpunkt": "a56e4d6e-0000-4000-8000-00000000001a",
+                      "standpunkt": "a56e4d6e-0000-4000-8000-000000000024",
                       "lag": 1
                     }
                   ],
                   "uten_virkning": [
-                    "a56e4d6e-0000-4000-8000-000000000018"
+                    "a56e4d6e-0000-4000-8000-000000000022"
                   ]
                 }
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "a56e4d6e-0000-4000-8000-00000000001c",
+                "gjelder": "a56e4d6e-0000-4000-8000-000000000026",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -24932,7 +24998,7 @@
                 "laast": "1 Forholdet\n\nTidligere svar I brev 2 av 1. oktober 2026 svarte byggherren at byggherren har risikoen for forholdet."
               },
               {
-                "gjelder": "a56e4d6e-0000-4000-8000-00000000001c",
+                "gjelder": "a56e4d6e-0000-4000-8000-000000000026",
                 "punkt": "vederlagsjustering",
                 "overskrift": "2 Vederlagsjustering",
                 "oppbygning": {
@@ -25098,8 +25164,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-03 av 1. oktober 2026",
                         "kilde": {
-                          "dokument": "a56e4d6e-0000-4000-8000-000000000010",
-                          "element": "a56e4d6e-0000-4000-8000-000000000011"
+                          "dokument": "a56e4d6e-0000-4000-8000-00000000001a",
+                          "element": "a56e4d6e-0000-4000-8000-00000000001b"
                         }
                       }
                     ]

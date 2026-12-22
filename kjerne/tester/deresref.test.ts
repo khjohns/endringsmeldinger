@@ -66,6 +66,7 @@ const SAKEN: Saken = {
   varseletISvaret: {},
   utenVirkning: [],
   varsletFoer: {},
+  registrerteVarsler: {},
   paaberopelse: null,
 };
 

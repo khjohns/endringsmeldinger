@@ -11,6 +11,9 @@ export const SAKSLISTE = haerdet({
   /** TEs påbegynte påberopelse, som bare den som skrev den, ser (svaret 2A i #1450, #1508). */
   ettUtkast: '1 utkast',
   utkastIkkeSendt: 'Utkast · ikke sendt',
+  /** DL-U17 punkt 10: skjemaet for et nytt krav åpnes ikke så lenge. */
+  utkastInaktiv:
+    'Utkastet ditt til et nytt krav er lagret i denne nettleseren, og kan åpnes når kontrakten er aktiv igjen.',
   nyKoe: 'Nytt krav om endringsordre',
   sak: 'Sak',
   krevdVederlag: 'Krevd vederlag',

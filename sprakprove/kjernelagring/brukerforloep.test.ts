@@ -34,7 +34,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brukerforløpene gjennom testbasen', () 
     });
     const skrevet = (await bane.journal()).filter((r) => k.skrevet.includes(r.event_id));
     // Steget tiden_gaar flytter bare klokka og skriver ingen rad (BF-46 G-1).
-    expect(skrevet.length).toBe(b.steg!.filter((h) => h.handling !== 'tiden_gaar').length);
+    // Et varsel gitt før kravet er en egen rad foran kravet (D-9 i BF-51).
+    const varslene = b.steg!.flatMap((h) =>
+      h.handling === 'krav' && Array.isArray(h.varsler) ? h.varsler : []
+    );
+    expect(skrevet.length).toBe(
+      b.steg!.filter((h) => h.handling !== 'tiden_gaar').length + varslene.length
+    );
     expect(skrevet.flatMap(avvikFraFormatet)).toEqual([]);
     expect(skrevet.flatMap(utenAvsnitt)).toEqual([]);
   });

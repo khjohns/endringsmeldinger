@@ -14,6 +14,13 @@ export const feilsvar = (status: number, error: string, message: string): Svar =
   status,
   { success: false, error, message },
 ];
+/** Handlingen i en inaktiv kontrakt (DL-U17 punkt 10). Bare innlegget kan sendes. */
+export const kontraktInaktiv = () =>
+  feilsvar(
+    409,
+    'KONTRAKT_INAKTIV',
+    'Kontrakten er inaktiv, så ingenting er sendt eller endret. Et varsel med frist sender du på en annen avtalt måte.'
+  );
 export const ugyldig = (melding: string) => feilsvar(400, 'UGYLDIG_FORESPOERSEL', melding);
 /** 400 når kroppen har felt utenom `tillatte`, ellers `null` (sikkerhetsinvariantene i CLAUDE.md). */
 export function ukjenteFelt(
