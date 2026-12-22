@@ -298,6 +298,11 @@
       "dato": "2026-12-22",
       "forhold": "#3012",
       "hva": "Prototypen versjon 14: dagmulkten fylles ut én gang for kontrakten, slik kontraktsgrunnlaget har den."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3012",
+      "hva": "Prototypen versjon 15 følger kommentaren i malen: satsen for delfrister vises bare ved behov, og siden sier fra om en avvikende sats."
     }
   ]
 }
