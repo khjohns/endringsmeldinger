@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftsgrensesnittet i Termino</title>
+<meta name="claude:search" content="Klikkbar prototype av et driftsgrensesnitt for å registrere prosjekter og entreprisekontrakter i Termino. Prosjektet samler kontraktene sine, med og uten import fra økonomisystemet. Alle data er fiktive. Grønn og hvit arbeidsflate med omslag til venstre.">
+<!--
+  Prototype av driftsgrensesnittet (#3012, #2982), versjon 16, etter bestillingen docs/domenetabell/brukerforlop/BF-54.md. Alle data er fiktive, og ingenting
+  sendes eller lagres. Linja nederst hører til prototypen: importen fra
+  økonomisystemet (hentet, feilet, ikke på plass) og sporbarheten til bestillingen, med merknadene.
+  Ankre: #prosjekter, #p-<prosjekt>, #k-<kontrakt>, #ny, #koble-<prosjekt>.
+  Fargene og målene er fra src/lib/termino.css.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --brand:#174d44;--brand-hover:#1d6054;--brand-active:#103b34;--brand-bg:#eff6f2;--on-brand:#fff;
+  --surface:#fff;--surface-warm:#f8faf9;--surface-inset:#f2f6f4;--surface-selected:#eff6f2;--knapperad-spor:#e4ece8;
+  --ink:#162925;--ink-2:#314840;--ink-3:#496057;--ink-4:#54665f;
+  --rule:1px solid #d8e1dc;--rule-subtle:1px solid #e5ebe8;--rule-strong-color:#b6c8c0;
+  --danger:#a52a32;--control-border-color:#71837b;--control-focus:#2656b8;--soeketreff:#bfd9cc;
+  --symbol:#162925;--skygge:0 6px 20px rgba(30,23,36,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+  --brand:#d0eee4;--brand-hover:#abd8c8;--brand-active:#8cbda9;--brand-bg:#1c302b;--on-brand:#19191f;
+  --surface:#191b21;--surface-warm:#202128;--surface-inset:#1c1e24;--surface-selected:#1c302b;--knapperad-spor:#131419;
+  --ink:#efedf3;--ink-2:#d1d1da;--ink-3:#b8bac3;--ink-4:#aaabb4;
+  --rule:1px solid #30313a;--rule-subtle:1px solid #272830;--rule-strong-color:#40414b;
+  --danger:#f2a39b;--control-border-color:#83858f;--control-focus:#8fb0ff;--soeketreff:#2f5a4b;--symbol:#2b4a42}}
+:root[data-theme=dark]{color-scheme:dark;
+  --brand:#d0eee4;--brand-hover:#abd8c8;--brand-active:#8cbda9;--brand-bg:#1c302b;--on-brand:#19191f;
+  --surface:#191b21;--surface-warm:#202128;--surface-inset:#1c1e24;--surface-selected:#1c302b;--knapperad-spor:#131419;
+  --ink:#efedf3;--ink-2:#d1d1da;--ink-3:#b8bac3;--ink-4:#aaabb4;
+  --rule:1px solid #30313a;--rule-subtle:1px solid #272830;--rule-strong-color:#40414b;
+  --danger:#f2a39b;--control-border-color:#83858f;--control-focus:#8fb0ff;--soeketreff:#2f5a4b;--symbol:#2b4a42}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--surface);color:var(--ink);font:14px/1.5 Geist,Inter,-apple-system,'Segoe UI',sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;padding-bottom:76px}
+h1,h2,h3,p,ul,dl,dd,fieldset{margin:0;padding:0;border:0}ul{list-style:none}
+h1{font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.015em;text-wrap:balance;outline:none}
+h2{font-size:18px;line-height:1.3;font-weight:700}
+h3{font-size:14px;font-weight:600}
+a{color:inherit}button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+.demp{color:var(--ink-3)}.liten{font-size:12px}.skjult{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* Topplinja */
+.topp{display:flex;align-items:center;gap:16px;min-height:60px;padding:0 clamp(16px,3vw,40px);border-bottom:var(--rule)}
+.topp>a{display:flex;min-height:44px;align-items:center;color:var(--ink)}.topp .symbol{fill:var(--symbol)}
+.topp .sted{margin-left:8px;padding-left:24px;border-left:var(--rule);min-height:44px;display:flex;align-items:center;font-weight:500;font-size:16px}
+.topp .bruker{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:500}
+.initialer{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand-bg);color:var(--brand);font-size:12px;font-weight:700}
+
+/* Knappene */
+.knapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 20px;border-radius:6px;font-weight:500;
+  text-decoration:none;cursor:pointer;background:var(--surface);border:1.5px solid var(--ink)}
+.knapp:hover{background:var(--surface-inset)}
+.primaer{min-height:48px;background:var(--brand);border:1px solid var(--brand);color:var(--on-brand)}
+.primaer:hover{background:var(--brand-hover)}.primaer:active{background:var(--brand-active)}
+.lenke{display:inline-flex;align-items:center;gap:6px;position:relative;min-height:24px;padding:0;border:0;background:none;color:var(--brand);cursor:pointer;
+  font-weight:500;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.lenke::after{content:'';position:absolute;inset:-10px -4px}.lenke:hover{text-decoration-thickness:2px}
+.lenke.dempet:not(:hover,:focus-visible){text-decoration:none;font-weight:400}
+.knapper{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:24px}
+.tilbake{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--ink-2);text-decoration:none;font-weight:500}
+.tilbake:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+
+/* Oversikten */
+.side{max-width:1120px;padding:36px clamp(16px,3vw,40px) 64px}
+.hode{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.hode p{margin-top:6px;color:var(--ink-2)}
+.verktoy{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin:28px 0 8px}
+.sokefelt{display:flex;align-items:center;gap:10px;flex:1 1 320px;max-width:480px;min-height:44px;padding:0 12px;border:1px solid var(--control-border-color);border-radius:4px;color:var(--ink-3);background:var(--surface)}
+.sokefelt:hover{border-color:var(--ink-3)}.sokefelt:focus-within{outline:2px solid var(--control-focus);outline-offset:2px}
+.sokefelt input{flex:1;min-height:42px;border:0;background:none;outline:none;font-size:16px;color:var(--ink)}
+.prosjekt{padding:24px 0 8px;border-bottom:var(--rule)}
+.prosjekt>.navn{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.prosjekt h2 a{text-decoration:none}.prosjekt h2 a:hover{text-decoration:underline;text-underline-offset:4px}
+.prosjekt .meta{color:var(--ink-3);margin-top:2px}
+.krad{display:grid;grid-template-columns:minmax(0,1.5fr) 72px minmax(0,1.3fr) 16px;gap:4px 20px;align-items:center;min-height:52px;padding:10px 12px;margin:0 -12px;text-decoration:none;border-radius:4px}
+.krad+.krad,li+li>.krad{border-top:0}.krad:hover{background:var(--surface-warm)}
+.krad .kode{color:var(--ink-2)}.krad .hva{display:block;font-weight:500}.krad .hvem{display:block;color:var(--ink-3)}
+.krad .status{color:var(--ink-3)}.mangler{color:var(--ink)!important;font-weight:600}.krad svg{color:var(--ink-3)}
+.prosjekt ul{margin-top:8px}
+mark{background:var(--soeketreff);color:inherit;font-weight:600}
+
+/* Tabellen i retning B */
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th{font-size:12px;font-weight:600;color:var(--ink-3);text-align:left;padding:10px 16px 10px 0;border-bottom:var(--rule)}
+td{padding:14px 16px 14px 0;border-bottom:var(--rule-subtle);vertical-align:top}
+tbody tr.klikk:hover{background:var(--surface-warm)}td a{font-weight:600;text-underline-offset:4px;text-decoration:none}td a:hover{text-decoration:underline}
+.h{text-align:right;padding-right:0}
+
+/* Omslaget og arbeidet */
+.skall{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:calc(100vh - 61px)}
+.omslag{border-right:var(--rule);padding:8px 0 32px}
+.omslag .inn{padding:0 20px}
+.omslag .nr{font-size:12px;font-weight:600;color:var(--ink-3);margin-top:8px}
+.omslag .pnavn{font-size:16px;font-weight:600;line-height:1.35;margin-top:4px}
+.omslag .gruppe{font-size:12px;font-weight:600;color:var(--ink-3);padding:0 20px;margin:24px 0 8px}
+.omslag li a{display:block;padding:10px 20px 10px 17px;border-left:3px solid transparent;text-decoration:none}
+.omslag li a:hover{background:var(--surface-warm)}.omslag li a:focus-visible{outline-offset:-2px}
+.omslag li a[aria-current]{background:var(--brand-bg);border-left-color:var(--brand)}
+.omslag li b{display:block;font-weight:500}.omslag li [aria-current] b{font-weight:600}
+.omslag li span{display:block;font-size:12px;color:var(--ink-2)}
+.omslag .legg{padding:12px 20px 0}
+.arbeid{padding:28px clamp(16px,4vw,56px) 64px;max-width:880px}
+main.arbeid.alene{padding-left:clamp(16px,3vw,40px)}legend{padding:0}
+.arbeid>.under{margin-top:6px;color:var(--ink-2)}
+.seksjon{padding:28px 0;border-bottom:var(--rule-subtle)}
+.seksjon:last-child{border-bottom:0}
+.shode{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px}
+.shode+p{margin:-6px 0 14px;color:var(--ink-3);max-width:62ch}
+.linjer>div{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:2px 20px;padding:9px 0;align-items:baseline}
+.linjer>div+div{border-top:var(--rule-subtle)}
+.linjer dt{color:var(--ink-3)}.linjer dd small{display:block;font-size:12px;color:var(--ink-3)}
+.linjer .tom{color:var(--ink-2)}
+.linjer .mangler{font-weight:600}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}.to h3{padding-bottom:6px}
+.to .linjer>div{grid-template-columns:120px minmax(0,1fr)}
+.parter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;max-width:none}
+.parter>div{display:grid;gap:18px;align-content:start}.parter h3{padding-bottom:10px;border-bottom:var(--rule-subtle)}
+.parter .felt label{font-size:14px}
+.fristtabell td{vertical-align:middle;padding:8px 16px 8px 0}.fristtabell .nr{width:36px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.fristtabell .dag{width:190px}.fristtabell .dag .felt .ramme{width:168px;margin-top:0}.fristtabell .dag .felt .ramme input{font-size:14px;min-height:38px}.fristtabell .uten .dag input:not(:focus){color:var(--ink-3)}
+.fristtabell td small{display:block;font-size:12px;color:var(--ink-3)}.fristtabell td.h{width:56px;padding-right:0}
+.fristtabell tr.apen td{padding:0}.fristtabell tr.apen .skjema{max-width:none;margin:0 -16px;padding:20px 16px 24px;gap:20px;background:var(--surface-inset)}
+.fristtabell td.dm{width:216px}.fristtabell th:nth-child(4){width:216px}.kryss .smal{display:none}.fristtabell .dm .kryss{display:inline-flex;min-height:38px;align-items:center;padding-right:16px}
+.fristtabell .dm .felt{margin-top:2px}.fristtabell .dm .felt label{font-size:12px;font-weight:400;color:var(--ink-3)}.fristtabell .dm .felt .ramme{margin-top:4px;width:200px}.fristtabell .dm .felt input{font-size:14px;min-height:38px;text-align:right}.fristtabell .dm small{margin-top:4px}
+.krysslinje{display:flex;flex-wrap:wrap;gap:10px 28px}
+.mulkt{display:grid;gap:24px}.mulkt h3{margin-bottom:8px}.mulkt p{margin-top:8px}.mulkt>p{margin:0}.avviket{padding:8px 14px;border-left:3px solid var(--ink);background:var(--surface-inset);max-width:62ch}.avviket:empty{display:none}
+.setning{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}.setning .ramme{display:inline-flex;border:1px solid var(--control-border-color);border-radius:4px;background:var(--surface);overflow:hidden}.setning .ramme:hover{border-color:var(--ink-3)}
+.setning .ramme:focus-within{outline:2px solid var(--control-focus);outline-offset:2px}.setning .ramme.rod{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.setning input{width:100%;min-height:42px;border:0;outline:none;background:none;padding:0 12px;font-size:16px;text-align:right}
+.fristlinje{display:grid;grid-template-columns:88px minmax(0,1fr) 180px;gap:16px;align-items:start}.fristtabell .apen .felt label{font-size:14px}.fristtabell .apen .felt .ramme{width:auto}.fristtabell .apen .felt .tall{width:240px}
+
+.fristtabell .navn{font-weight:500}.fristtabell tr.uten .navn{font-weight:400;color:var(--ink-2)}
+
+/* Beskjeden øverst: kanten i blekk er en opplysning, kanten i rødt er en feil */
+.beskjed{margin-top:20px;padding:14px 18px;background:var(--surface-inset);border-left:3px solid var(--ink);max-width:720px}
+.beskjed b{display:block;font-weight:600}.beskjed ul{margin-top:6px;display:grid;gap:8px}
+.beskjed li{display:block}.beskjed .knapper{margin-top:12px}
+.beskjed.feil{border-color:var(--danger)}.beskjed.feil b{display:flex;gap:8px;align-items:center}.beskjed.feil svg{color:var(--danger)}
+.kvittering{margin-top:20px;padding:12px 18px;border-left:3px solid var(--brand);background:var(--brand-bg);max-width:720px}
+
+/* Skjemaene */
+.skjema{max-width:560px;display:grid;gap:22px}
+.felt label,.felt legend,.sporsmaal{display:block;font-weight:600;font-size:16px;line-height:1.4}
+.felt .topp2{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.valgfri{color:var(--ink-3)}
+.felt .hjelp{color:var(--ink-3);margin-top:2px}
+.felt .ramme{display:flex;margin-top:8px;border:1px solid var(--control-border-color);border-radius:4px;overflow:hidden;background:var(--surface)}
+.felt .ramme:hover{border-color:var(--ink-3)}.felt .ramme:focus-within{outline:2px solid var(--control-focus);outline-offset:2px}
+.felt .ramme input{flex:1;min-height:42px;border:0;outline:none;background:none;padding:0 12px;font-size:16px;width:100%}
+.felt .kort{width:180px}.felt .tall{width:240px}.felt .tall:not(.kode) input{text-align:right}
+.enhet{display:flex;align-items:center;padding:0 12px;border-left:var(--rule);background:var(--surface-inset);color:var(--ink-3)}
+.felt[data-feil] .ramme{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger)}
+.feilen{color:var(--danger);margin-top:6px;font-weight:500}
+.valg{display:grid;gap:8px;margin-top:10px}
+.valg label{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;min-height:44px;border:1px solid var(--rule-strong-color);border-radius:4px;cursor:pointer;font-weight:400;font-size:14px}
+.valg label:hover{border-color:var(--ink-3)}.valg label:has(:checked){background:var(--surface-selected);border-color:var(--ink)}
+.valg label:has(:focus-visible){outline:2px solid var(--control-focus);outline-offset:2px}
+.valg label:has(:disabled){background:var(--surface-inset);color:var(--ink-4);cursor:default;border-color:transparent}
+.valg small{display:block;font-size:12px;color:var(--ink-3)}
+input[type=radio],input[type=checkbox]{appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid var(--ink-3);border-radius:50%;display:grid;place-items:center;outline:none;cursor:inherit}
+input[type=radio]:checked{border-color:var(--ink)}input[type=radio]:checked::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--ink)}
+input[type=checkbox]{border-radius:2px}input[type=checkbox]:checked{background:var(--ink);border-color:var(--ink)}
+input[type=checkbox]:checked::after{content:'';width:10px;height:5px;border:solid var(--surface);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.kryss{display:flex;gap:12px;align-items:flex-start;min-height:24px;cursor:pointer}.kryss:has(:focus-visible){outline:2px solid var(--control-focus);outline-offset:4px;border-radius:2px}
+.rad3{display:flex;flex-wrap:wrap;padding:3px;border:1px solid var(--control-border-color);border-radius:6px;background:var(--knapperad-spor)}
+.rad3 label{position:relative;display:grid;place-items:center;flex:1 1 auto;min-height:38px;padding:4px 14px;border:1px solid transparent;border-radius:4px;cursor:pointer;font-weight:400!important;font-size:14px!important;white-space:nowrap}
+.rad3 input{position:absolute;opacity:0;inset:0;width:100%;height:100%}
+.rad3 label:has(:checked){background:var(--surface);border-color:var(--ink)}.rad3 label:has(:focus-visible){outline:2px solid var(--control-focus);outline-offset:1px}
+.teamrad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:12px 0;border-top:var(--rule-subtle)}
+.treff{margin-top:8px;border:var(--rule);border-radius:4px;overflow:hidden}
+.treff button,.treff div{display:block;width:100%;padding:11px 14px;text-align:left;border:0;background:var(--surface);cursor:pointer}
+.treff li+li{border-top:var(--rule-subtle)}.treff button:hover{background:var(--surface-warm)}.treff button:focus-visible{outline-offset:-2px}
+.treff div{cursor:default;color:var(--ink-4);background:var(--surface-inset)}.treff b{font-weight:600}.treff small{display:block;font-size:12px;color:var(--ink-3)}
+.prosjekttreff button,.prosjekttreff div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:0 12px}.prosjekttreff .nr{font-weight:600}
+.valgt{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-top:8px;padding:12px 14px;background:var(--surface-selected);border:1px solid var(--ink);border-radius:4px}
+.valgt small{display:block;font-size:12px;color:var(--ink-3)}
+.avvik{grid-column:1/-1;margin:6px 0 4px;padding:12px 14px;background:var(--surface-inset);border-radius:4px}
+.avvik .knapper{margin-top:8px}
+
+.tomme{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 0 0;border-top:var(--rule-subtle)}
+
+/* Sporbarheten og linja for prototypen */
+.spor{padding:8px clamp(16px,3vw,40px);font-size:12px;color:var(--ink-3);background:var(--surface-inset);border-bottom:var(--rule)}
+.merknad{margin-top:12px;padding:10px 14px;border:1px dashed var(--control-border-color);border-radius:4px;color:var(--ink-2);max-width:720px}
+.merknad b{font-weight:600}
+.proto{position:fixed;inset:auto 0 0 0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:8px clamp(16px,3vw,40px);background:var(--surface-inset);border-top:var(--rule);font-size:12px;color:var(--ink-3)}
+.proto .rad3{padding:2px}.proto .rad3 label{min-height:30px;padding:2px 10px;font-size:12px!important}
+.proto .gruppen{display:flex;align-items:center;gap:8px}.proto .kryss{align-items:center;color:var(--ink)}
+@media (max-width:860px){
+  body{padding-bottom:180px}
+  .skall{display:block}.omslag{border-right:0;border-bottom:var(--rule);padding-bottom:16px}
+  .krad{grid-template-columns:minmax(0,1fr) 16px}.krad .kode{grid-row:2}.krad .status{grid-row:3}.krad svg{grid-column:2;grid-row:1}
+  .linjer>div{grid-template-columns:minmax(0,1fr) auto}.linjer dt{grid-column:1/-1}
+  .to,.parter{grid-template-columns:1fr;gap:28px}.fristtabell tr:not(.apen){display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 8px;padding:14px 0}.fristtabell td{width:auto!important}.fristtabell td.nr{grid-area:1/1}.fristtabell td.navn{grid-area:1/2}.fristtabell td.h{grid-area:1/3}.fristtabell td.dag{grid-area:2/2/3/4}.fristtabell td[data-l],.fristtabell td.dm{grid-area:3/2/4/4}.kryss .smal{display:inline}
+  .fristlinje{grid-template-columns:minmax(0,1fr)}.fristlinje .felt:first-child{width:96px}
+  .to{gap:20px}.teamrad{grid-template-columns:1fr}
+  .stabel thead{display:none}.stabel tr{display:block;padding:12px 0;border-bottom:var(--rule-subtle)}.stabel td{display:block;border:0;padding:2px 0;text-align:left}
+  .stabel td[data-l]::before{content:attr(data-l) ' ';color:var(--ink-3)}
+  .topp .bruker span:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="proto"></div>
+<script>
+{
+const ikon={hoyre:'<path d="m9 18 6-6-6-6"/>',tilbake:'<path d="m12 19-7-7 7-7M19 12H5"/>',pluss:'<path d="M5 12h14M12 5v14"/>',
+  sok:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',feil:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ikon[n]}</svg>`;
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kr=n=>n==null?'':Number(n).toLocaleString('nb-NO')+' kr';
+const MND='januar februar mars april mai juni juli august september oktober november desember'.split(' ');
+const dato=d=>{const[a,m,g]=d.split('-');return `${+g}. ${MND[m-1]} ${a}`};
+const erDato=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+const vis=(f,v)=>erDato(v)?dato(v):v;
+const antall=(n,en,fl)=>`${['Ingen','Én','To','Tre','Fire','Fem','Seks','Sju','Åtte','Ni','Ti','Elleve','Tolv'][n]??n} ${n===1?en:fl}`;
+
+/* Feltene om prosjektet. Tredje verdi: om feltet hentes fra økonomisystemet. */
+const FELT=[['nr','Prosjektnummer',1],['navn','Navn',1],['status','Status',1],
+  ['type','Prosjekttype',1],['adresse','Adresse'],['websak','Saksnummer i Websak']];
+const etikett=k=>FELT.find(f=>f[0]===k)[1];
+const BH='Fjordby kommune, Eiendom',BHORG='000 100 200';
+
+/* Satsene i malen for kontraktsgrunnlaget: a gjelder overtakelsesfrister, b delfrister. p er promillen, m minstebeløpet, f et fast beløp. */
+const MULKT={ap:1,am:3000,af:null,bp:1,bm:1500,bf:null};
+function startdata(){
+  const oko=(nr,navn,status,x={})=>({nr,navn,status,...x});
+  const cat=(prosjekt,x={})=>({prosjekt,bibliotek:'Dokumenter',mappe:'Endringsmeldinger',board:'Endringsmeldinger',ny:true,endret:true,...x});
+  const k=(id,pid,kode,navn,te,x={})=>({id,pid,kode,navn,te,teorg:'',brevnavn:'',websak:'',terep:'',terolle:'Prosjektleder',bh:BH,bhrep:'',bhrolle:'Prosjektleder',saker:0,sum:null,dag:{...MULKT},frister:[],cat:cat(''),team:{},...x});
+  return {
+    okonomisystemet:[
+      oko('90118700','Bekkefaret idrettshall nybygg','Sperret',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('90120400','Fjordgløttveien 8 - Skole','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('90120401','Fjordgløttveien 8 - Midlertidige klasserom','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('9D400000','Fjordgløttveien 8 - 10','Aktiv',{type:'Driftsprosjekt',sted:'Plan og prosjekt'}),
+      oko('90120900','Steinbrua skole utvidelse','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('90121100','Solengveien 14 - Sykehjem','Aktiv',{type:'',sted:'Utbygging øst'}),
+      oko('90121300','Kvernhaugen brannstasjon','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('90121800','Lundveien 3 - Bhg nybygg','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('90122000','Høyås flerbrukshall','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('90122400','Tverrelva skole nybygg','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('90122500','Lunden skole ventilasjon','Aktiv',{type:'Driftsprosjekt',sted:'Plan og prosjekt'}),
+      oko('90122010','Høyås skole - riving og nybygg','Aktiv',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('91322093','Høyås skole - riving og nybygg','Sperret',{type:'Investeringsprosjekt',sted:'Utbygging øst'}),
+      oko('97201189','Høyås skole - riving og nybygg','Parkert',{type:'Driftsprosjekt',sted:'Plan og prosjekt'}),
+      oko('90122044','Høyås skole - belysning','Sperret',{type:'Driftsprosjekt',sted:'Plan og prosjekt'}),
+      oko('9D400081','Høyås skole - midlertidig paviljong','Aktiv',{type:'Driftsprosjekt',sted:'Plan og prosjekt'}),
+      oko('9E400240','Høyås skole - inventar','Aktiv',{type:'Driftsprosjekt',sted:'Plan og prosjekt'}),
+      oko('903100005','Høyås flerbrukshall - utbedring av varmepumpe','Aktiv',{type:'Driftsprosjekt',sted:'Plan og prosjekt'}),
+      oko('903100D4','Høyås flerbrukshall - utbedring av varmepumpe','Avsluttet',{type:'Driftsprosjekt',sted:'Plan og prosjekt'})],
+    prosjekter:[
+      {id:'fjordglott',oko:'90120400',her:{websak:'25/04410'}},
+      {id:'solenga',oko:'90121100',her:{type:'Investeringsprosjekt',adresse:'Solengveien 14, 0010 Fjordby'}},
+      {id:'lunden',oko:null,her:{navn:'Lunden barnehage',adresse:'Lundveien 3'}},
+      {id:'steinbrua',oko:'90120900',her:{}},
+      {id:'kvernhaugen',oko:'90121300',her:{}},
+      {id:'bekkefaret',oko:'90118700',her:{}}],
+    kontrakter:[
+      k('fg201','fjordglott','FS1','Totalentreprise nybygg','Nordlia Bygg AS',{brevnavn:'Fjordgløtt skole',websak:'25/04410',teorg:'000 111 222',terep:'Silje Nordli',bhrep:'Kari Lunde',saker:14,sum:186500000,cat:cat('Fjordgløtt skole – Nybygg'),
+        frister:[{nr:'5',navn:'Mekanisk ferdigstillelse',dato:'2027-06-01',dm:false},{nr:'11',navn:'Tett bygg',dato:'2026-11-15',dm:true,verdi:42000000},{nr:'7',navn:'Overtakelse',dato:'2027-10-15',o:true,dm:true}],team:{'@BYGGHERRE':'BH','Rådgivere prosjektering':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('fg202','fjordglott','FS2','Riving','Fjordby Riving AS',{brevnavn:'Fjordgløtt skole',teorg:'000 222 333',bhrep:'Kari Lunde',sum:24800000,cat:cat('Fjordgløtt skole – Riving',{board:null,endret:false})}),
+      k('so301','solenga','SS1','Sykehjem og omsorgsboliger','Havnegata Entreprenør AS',{brevnavn:'Solenga sykehjem',websak:'25/01877',teorg:'000 333 444',terep:'Mads Eide',bhrep:'Amina Rashid',saker:3,sum:312000000,cat:cat('Solenga sykehjem'),
+        frister:[{nr:'7',navn:'Overtakelse',dato:'2027-06-30',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('lu101','lunden','LB1','Nybygg barnehage','Berg og Strand AS',{brevnavn:'Lunden barnehage',teorg:'000 444 555',terep:'Oda Strand',bhrep:'Per Aasen',saker:2,sum:78200000,cat:cat('Lunden barnehage'),
+        frister:[{nr:'7',navn:'Overtakelse',dato:'2027-08-15',o:true,dm:true}],dag:{...MULKT,af:60000},team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('st1','steinbrua','SB1','Utvidelse','Nordlia Bygg AS',{brevnavn:'Steinbrua barneskole',terep:'Silje Nordli',bhrep:'Jonas Vik',saker:0,cat:cat('Steinbrua barneskole'),team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('kv1','kvernhaugen','KB1','Grunnarbeid','Fjell og Fundament AS',{brevnavn:'Kvernhaugen brannstasjon',terep:'Tor Fjell',bhrep:'Kari Lunde',saker:5,sum:41000000,cat:cat('Kvernhaugen – Grunnarbeid'),frister:[{nr:'7',navn:'Overtakelse',dato:'2027-03-01',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('kv2','kvernhaugen','KB2','Brannstasjon','Havnegata Entreprenør AS',{brevnavn:'Kvernhaugen brannstasjon',terep:'Mads Eide',bhrep:'Kari Lunde',saker:0,sum:133000000,cat:cat('Kvernhaugen – Brannstasjon'),frister:[{nr:'7',navn:'Overtakelse',dato:'2028-01-15',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}}),
+      k('be1','bekkefaret','BI1','Idrettshall','Berg og Strand AS',{brevnavn:'Bekkefaret idrettshall',terep:'Oda Strand',bhrep:'Jonas Vik',saker:6,sum:96400000,cat:cat('Bekkefaret idrettshall'),frister:[{nr:'7',navn:'Overtakelse',dato:'2026-05-30',o:true,dm:true}],team:{'@BYGGHERRE':'BH','@TE-(PL og PGL)':'TE'}})],
+    /* Det integrasjonen ser i Catenda. */
+    catenda:[
+      {navn:'Høyås flerbrukshall',bibliotek:['Dokumenter','Modeller'],mapper:['Endringsmeldinger','Kontrakt','Tegninger'],boards:['Saker'],team:['@BYGGHERRE','@TE-(PL og PGL)','Arkitekt','Byggeplassledelse']},
+      {navn:'Tverrelva skole',bibliotek:['Dokumenter'],mapper:['Møtereferater','Kontrakt'],boards:[],team:['@BYGGHERRE','Tverrelva Entreprise']},
+      {navn:'Lunden skole – ventilasjon',bibliotek:['Dokumenter'],mapper:['Endringsmeldinger'],boards:['Endringsmeldinger'],team:['@BYGGHERRE','@TE-(PL og PGL)']},
+      {navn:'Fjordgløtt skole – Riving',bibliotek:['Dokumenter'],mapper:['Endringsmeldinger','Tegninger'],boards:['Avvik','RFI'],team:['@BYGGHERRE','@TE-(PL og PGL)','Miljørådgiver','Underentreprenører']}]};
+}
+let DB=startdata();
+const FRISTMAL=[['1','Prosjekteringsplan, fremdriftsplan, beslutningsplan'],['2','Oversendelse av prosjekttilpasset kvalitetsplan'],['3','Oppstart på byggeplass'],['4','Plan for sluttfasen'],['5','Mekanisk ferdigstillelse'],['6','Godkjent fullskalatest'],['7','Overtakelse',1],['8','Overtakelse av utomhusarbeider',1],['9','Oppstart prøvedrift'],['10','Godkjent prøvedrift']];
+const sorter=l=>l.sort((a,b)=>(Number(a.nr)||999)-(Number(b.nr)||999));
+const medmal=l=>sorter([...l.map(f=>({...f,fast:true})),...FRISTMAL.filter(([nr,navn])=>!l.some(f=>f.navn.toLowerCase()===navn.toLowerCase()||f.nr===nr)).map(([nr,navn,o])=>({nr,navn,dato:'',o:!!o,dm:!!o}))]);
+const NYF=()=>({bh:BH,bhorg:BHORG,ap:'1',am:'3 000',af:'',afast:false,bp:'1',bm:'1 500',bf:'',bfast:false});
+const NY=()=>({q:'',pid:null,oko:null,man:null,kode:'',navn:'',te:'',brevnavn:'',cq:'',cat:null,catapen:false,alleteam:false,frister:medmal([]),frist:null});
+let S={imp:'paa',merk:false,q:'',bare:false,apen:null,f:NYF(),feil:{},kvitt:null,ny:NY(),koble:{q:'',nr:null}};
+
+/* Oppslag */
+const P=id=>DB.prosjekter.find(p=>p.id===id),K=id=>DB.kontrakter.find(k=>k.id===id),OKO=nr=>DB.okonomisystemet.find(a=>a.nr===nr);
+const kontrakter=p=>DB.kontrakter.filter(k=>k.pid===p.id);
+const koblet=p=>S.imp!=='av'&&!!p.oko;
+const okov=(p,f)=>koblet(p)?OKO(p.oko)[f]||'':'';
+/* Økonomisystemet går foran der det har en verdi. */
+const verdi=(p,f)=>okov(p,f)||p.her[f]||(p.oko&&S.imp==='av'&&OKO(p.oko)[f])||'';
+const kilde=(p,f)=>okov(p,f)?'okonomisystemet':'her';
+/* Prosjektet viser sitt eget navn. Navnet i brevene hører til kontrakten. */
+const pnavn=p=>verdi(p,'navn'),bnavn=p=>kontrakter(p)[0]?.brevnavn||pnavn(p);
+function mangler(k){const m=[],side=s=>Object.values(k.team).includes(s);
+  if(!k.cat.board)m.push(['board','catenda','Velg et board i Catenda.','Nye saker kan ikke opprettes uten et board.']);
+  if(!side('BH')||!side('TE'))m.push(['team','team','Fordel teamene i Catenda.','En part kan ikke lese eller sende brev før den har et team.']);
+  if(!k.cat.ny||!k.cat.endret)m.push(['webhooks','catenda','Registrer webhooks i Catenda.','Endringer i Catenda kommer ikke inn i Termino uten dem.']);
+  return m}
+const boer=k=>[...(k.sum==null?['kontraktssum']:[]),...(!k.frister.length?['frister']:[]),...(k.frister.some(f=>f.dm&&!f.o&&!f.verdi&&k.dag.bf==null)?['verdien av en delfrist']:[]),...(!k.bhrep?['byggherrens representant']:[]),...(!k.terep?['totalentreprenørens representant']:[]),...(!k.websak?['saksnummer i Websak']:[])];
+const kort=k=>{const m=mangler(k).map(x=>x[0]);return m.length?'Mangler '+m.join(', ').replace(/, ([^,]*)$/,' og $1'):'Klar til bruk'};
+const liste=a=>a.join(', ').replace(/, ([^,]*)$/,' og $1');
+const pr=n=>n.toLocaleString('nb-NO')+' ‰';
+const mulkt=(sum,d,f)=>f.o?d.af??(sum==null||!d.ap||d.am==null?null:Math.max(sum*d.ap/1000,d.am)):d.bf??(!f.verdi||!d.bp||d.bm==null?null:Math.max(f.verdi*d.bp/1000,d.bm));
+const krh=n=>kr(Math.round(n))+' per hverdag';
+const merk=(id,t)=>S.merk?`<div class="merknad"><b>${id}</b> ${t}</div>`:'';
+const mark=(t,q)=>{t=String(t??'');const i=q?t.toLowerCase().indexOf(q.toLowerCase()):-1;return i<0?e(t):e(t.slice(0,i))+`<mark>${e(t.slice(i,i+q.length))}</mark>`+e(t.slice(i+q.length))};
+
+/* Treffene i økonomisystemet: nummeret først, sperrede sist. Flere prosjekter kan ha samme navn. */
+const okosok=q=>DB.okonomisystemet.filter(a=>(a.nr+' '+a.navn).toLowerCase().includes(q.trim().toLowerCase()))
+  .sort((a,b)=>(a.status!=='Aktiv')-(b.status!=='Aktiv')||(a.type[0]==='D')-(b.type[0]==='D')||a.nr.localeCompare(b.nr));
+const agom=(a,q)=>[a.type,a.sted,a.status].filter(Boolean).join(' · ');
+const treffrad=(h,nr,navn,om,q,laast)=>{const inn=`<span class="nr">${mark(nr||'–',q)}</span><span><b>${mark(navn,q)}</b><small>${om}</small></span>`;return `<li>${laast?`<div>${inn}</div>`:`<button type="button" data-h="${h}">${inn}</button>`}</li>`};
+const treffliste=(rader,q)=>q.trim()&&!rader.length?'<p style="margin-top:10px">'+(S.imp==='av'?'Ingen registrerte prosjekter passer til søket. Er prosjektet nytt i Termino, må du registrere det først.':'Ingen prosjekter passer til søket. Sjekk at nummeret er byggherrens, ikke totalentreprenørens.')+'</p>':rader.length?`<p class="demp" style="margin-top:10px" role="status">${antall(rader.length,'prosjekt','prosjekter')}</p><ul class="treff prosjekttreff">${rader.join('')}</ul>`:'';
+
+/* Forslaget til kontraktsforkortelse: forbokstavene i prosjektnavnet, høyst tre, og første ledige nummer.
+   Småord hoppes over. Et navn med ett ord gir de to første bokstavene. Er forbokstavene lik en
+   dokumentkode fra punkt D.1.2.5, kommer andre bokstav i første ord med. */
+const SMAAORD=['OG','I','PÅ','AV','FOR','MED','TIL','VED','NY','NYE','NYTT'],DOKUMENTKODER=['BR','KOE','EO','EA','PF','PM','BH','BM','SM','FM'];
+const bareAZ=t=>t.replace(/Æ/g,'AE').replace(/Ø/g,'O').replace(/Å/g,'A').normalize('NFD').replace(/[^A-Z]/g,'');
+function forslag(navn){const ord=(navn||'').toUpperCase().split(/[^A-ZÆØÅÄÖÜÉ]+/).filter(x=>x&&!SMAAORD.includes(x)).map(bareAZ);if(!ord.length)return '';
+  let o=ord.length===1?ord[0].slice(0,2):ord.slice(0,3).map(x=>x[0]).join('');if(DOKUMENTKODER.includes(o))o=ord[0].slice(0,2)+o.slice(1);
+  let n=1;while(DB.kontrakter.some(k=>k.kode===o+n))n++;return o+n}
+const kodefeil=(kode,k)=>{if(!/^[A-Z0-9]{1,20}$/.test(kode))return 'Skriv forkortelsen med bokstavene A–Z og tall, uten mellomrom.';const b=DB.kontrakter.find(x=>x!==k&&x.kode===kode);return b?`Forkortelsen brukes av ${e(b.navn)} i ${e(pnavn(P(b.pid)))}.`:null};
+const KODEHJELP='Forkortelsen står først i nummeret på hvert brev. Den må være unik i Termino.';
+const merking=kode=>`<p class="demp" id="merking">Det første brevet i en sak merkes for eksempel <b style="font-weight:600;color:var(--ink)">${e((kode||'').trim().toUpperCase()||'…')}-KOE-001-01</b>.</p>`;
+
+/* Byggeklossene */
+const lenke=(h,t,x='')=>`<button type="button" class="lenke ${x}" data-h="${h}">${t}</button>`;
+function felt(n,t,o={}){const f=S.feil[n];return `<div class="felt" ${f?'data-feil':''}><div class="topp2"><label for="f-${n}">${t}</label>${o.valgfri?'<span class="valgfri">Valgfri</span>':''}</div>
+  ${o.hjelp?`<p class="hjelp" id="h-${n}">${o.hjelp}</p>`:''}<div class="ramme ${o.b||''}"><input id="f-${n}" type="${o.type||'text'}" data-f="${n}" value="${e(S.f[n]??'')}" ${o.hjelp?`aria-describedby="h-${n}"`:''} ${f?'aria-invalid="true"':''} ${o.valgfri||o.stille?'':'aria-required="true"'} autocomplete="off">${o.enhet?`<span class="enhet">${o.enhet}</span>`:''}</div>${f?`<p class="feilen">${f}</p>`:''}</div>`}
+function valg(n,t,alt,o={}){const f=S.feil[n];return `<fieldset class="felt" id="f-${n}" tabindex="-1"><legend>${t}</legend>${o.hjelp?`<p class="hjelp">${o.hjelp}</p>`:''}
+  <div class="valg">${alt.map(([v,l,s,av])=>`<label><input type="radio" name="${n}" value="${e(v)}" data-r="${n}" ${S.f[n]===v?'checked':''} ${av?'disabled':''}><span>${l}${s?`<small>${s}</small>`:''}</span></label>`).join('')}</div>${f?`<p class="feilen">${f}</p>`:''}</fieldset>`}
+const lagre=(h,t='Lagre')=>`<div class="knapper" style="margin-top:4px"><button type="button" class="knapp primaer" data-h="${h}">${t}</button><button type="button" class="knapp" data-h="avbryt">Avbryt</button></div>`;
+const linje=(t,v,h='')=>`<div><dt>${t}</dt><dd>${v||'<span class="tom">Ikke registrert</span>'}</dd>${h?`<dd>${h}</dd>`:''}</div>`;
+const seksjon=(id,t,innhold,o={})=>`<section class="seksjon" id="s-${id}" aria-labelledby="t-${id}"><div class="shode"><h2 id="t-${id}" tabindex="-1">${t}</h2>${o.endre&&S.apen!==id?lenke('apne:'+id,'Endre<span class="skjult"> '+t.toLowerCase()+'</span>','dempet'):''}</div>${o.ingress?`<p>${o.ingress}</p>`:''}${innhold}</section>`;
+const kvitt=()=>S.kvitt?`<div class="kvittering" role="status">${S.kvitt}</div>`:'';
+const feilliste=()=>{const f=Object.entries(S.feil);return f.length>1?`<div class="beskjed feil" id="feilliste" tabindex="-1"><b>${I('feil')}Noe mangler i skjemaet</b><ul>${f.map(([n,t])=>`<li>${lenke('til:f-'+n,t)}</li>`).join('')}</ul></div>`:''};
+
+/* Toppen */
+const topp=()=>`<header class="topp"><a href="#prosjekter"><svg role="img" aria-label="Termino" width="111" height="26" viewBox="0 0 111 26"><g transform="scale(1.625)"><rect class="symbol" width="16" height="16" rx="3"/><path fill="#FFF8E5" d="M2 7h7v2H2z"/><path fill="#FFBF30" d="M11 3h2v10h-2z"/></g><path fill="currentColor" transform="translate(34 20.1) scale(0.02)" d="M223 0V-582H11V-710H589V-582H376V0ZM816 12Q734 12 674 -23Q613 -58 580 -120Q546 -183 546 -268Q546 -352 579 -415Q612 -478 672 -513Q733 -548 815 -548Q895 -548 954 -513Q1013 -478 1046 -413Q1078 -348 1078 -258V-228H701Q704 -164 736 -133Q767 -102 819 -102Q897 -102 919 -167L1070 -158Q1048 -78 980 -33Q913 12 816 12ZM701 -320H924Q921 -379 892 -408Q862 -437 815 -437Q768 -437 738 -406Q707 -376 701 -320ZM1160 0V-536H1302L1306 -429Q1322 -485 1353 -510Q1384 -536 1433 -536H1482V-412H1433Q1370 -412 1340 -386Q1310 -361 1310 -301V0ZM1547 0V-536H1682L1685 -449Q1705 -496 1744 -522Q1782 -548 1831 -548Q1889 -548 1928 -518Q1967 -489 1984 -439Q2003 -492 2042 -520Q2082 -548 2135 -548Q2217 -548 2266 -496Q2315 -444 2315 -345V0H2165V-303Q2165 -429 2084 -429Q2043 -429 2020 -396Q1998 -362 1998 -301V0H1863V-301Q1863 -363 1845 -396Q1827 -429 1783 -429Q1742 -429 1720 -395Q1697 -361 1697 -301V0ZM2431 0V-536H2581V0ZM2428 -602V-722H2583V-602ZM2708 0V-536H2843L2846 -447Q2868 -502 2910 -525Q2952 -548 3005 -548Q3092 -548 3140 -493Q3187 -438 3187 -345V0H3037V-295Q3037 -359 3020 -394Q3002 -429 2955 -429Q2908 -429 2883 -394Q2858 -359 2858 -295V0ZM3539 12Q3457 12 3396 -22Q3335 -57 3301 -120Q3267 -183 3267 -268Q3267 -353 3301 -416Q3335 -478 3396 -513Q3457 -548 3539 -548Q3621 -548 3682 -513Q3744 -478 3778 -416Q3811 -353 3811 -268Q3811 -183 3778 -120Q3744 -57 3682 -22Q3621 12 3539 12ZM3539 -103Q3595 -103 3626 -146Q3657 -190 3657 -268Q3657 -346 3626 -390Q3595 -433 3539 -433Q3483 -433 3452 -390Q3421 -346 3421 -268Q3421 -190 3452 -146Q3483 -103 3539 -103Z"/></svg></a><span class="sted">Drift</span><span class="bruker"><span class="initialer" aria-hidden="true">IM</span><span>Ingrid Moe</span></span></header>`;
+const importlinje=()=>S.imp==='av'?'':S.imp==='feilet'
+  ?`<div class="beskjed"><b>Nattens henting fra økonomisystemet feilet</b>Prosjektopplysningene er fra 21. desember 2026. Kontraktene er ikke berørt.</div>`:'';
+
+/* Oversikten */
+function treffer(p,k,q){q=q.trim().toLowerCase();return !q||[pnavn(p),...(k?[k]:kontrakter(p)).map(x=>x.brevnavn),verdi(p,'nr'),k&&k.kode,k&&k.navn,k&&k.te,k&&k.websak].some(x=>x&&String(x).toLowerCase().includes(q))}
+function oversikt(){
+  const rader=DB.kontrakter.filter(k=>treffer(P(k.pid),k,S.q)&&(!S.bare||mangler(k).length)),q=S.q.trim();
+  const uferdige=DB.kontrakter.filter(k=>mangler(k).length).length;
+  const hode=`<div class="hode"><div><h1 tabindex="-1">Prosjekter</h1>
+    <p>${S.q||S.bare?`${rader.length} av ${DB.kontrakter.length} kontrakter`:`${DB.prosjekter.length} prosjekter med ${DB.kontrakter.length} kontrakter.${S.imp==='paa'?' Prosjektopplysningene ble hentet fra økonomisystemet i dag kl. 05.40.':''}`}</p></div>
+    <button type="button" class="knapp primaer" data-h="nyKontrakt">Registrer kontrakt</button></div>${importlinje()}${kvitt()}
+    <div class="verktoy"><label class="sokefelt">${I('sok')}<span class="skjult">Søk</span><input id="sok" type="text" data-q="q" value="${e(S.q)}" placeholder="Søk" aria-describedby="sokhjelp"></label>
+    <label class="kryss"><input type="checkbox" data-c="bare" ${S.bare?'checked':''}><span>Vis bare kontrakter som ikke er klare til bruk (${uferdige})</span></label></div>
+    <p class="demp liten" id="sokhjelp">Søk etter prosjekt, kontrakt, totalentreprenør eller saksnummer i Websak.</p>`;
+  if(!rader.length)return `<main class="side">${hode}<p style="margin-top:32px">Ingen kontrakter passer til søket. ${lenke('nullstillSok','Vis alle kontraktene')}</p></main>`;
+  const ps=DB.prosjekter.filter(p=>rader.some(k=>k.pid===p.id)).sort((a,b)=>pnavn(a).localeCompare(pnavn(b),'nb'));
+  return `<main class="side">${hode}${ps.map(p=>{return `<section class="prosjekt"><div class="navn"><h2><a href="#p-${p.id}">${mark(pnavn(p),q)}</a></h2></div>
+    <p class="meta">${[verdi(p,'nr')?mark(verdi(p,'nr'),q):'Uten prosjektnummer',verdi(p,'status')&&e(verdi(p,'status'))+(koblet(p)?' i økonomisystemet':''),S.imp!=='av'&&!p.oko&&'Ikke koblet til økonomisystemet'].filter(Boolean).join(' · ')}</p>
+    <ul>${rader.filter(k=>k.pid===p.id).map(k=>`<li><a class="krad" href="#k-${k.id}"><span><span class="hva">${mark(k.navn,q)}</span><span class="hvem">${mark(k.te,q)}</span></span><span class="kode">${mark(k.kode,q)}</span><span class="status ${mangler(k).length?'mangler':''}">${kort(k)}</span>${I('hoyre')}</a></li>`).join('')}</ul></section>`}).join('')}
+    ${merk('Avgrensning:','Prosjektet samler kontraktene sine. Lista viser bare prosjekter som er tatt i bruk, ikke alle i økonomisystemet.')}</main>`}
+
+/* Prosjektopplysningene */
+const numfeil=(nr,p)=>{if(!nr)return null;const b=DB.prosjekter.find(x=>x!==p&&verdi(x,'nr')===nr);if(b)return `Nummeret er registrert på ${e(pnavn(b))}. Velg det prosjektet i stedet.`;return S.imp!=='av'&&OKO(nr)&&p?.oko!==nr?'Prosjektet finnes i økonomisystemet. Søk etter nummeret i stedet.':null};
+function prosjektfelt(p){const kob=koblet(p);
+  const tomme=FELT.filter(([f,,ok])=>!ok&&!verdi(p,f)&&S.apen!=='pf-'+f);
+  return `<dl class="linjer">${FELT.filter(x=>!tomme.includes(x)&&(kob||x[0]!=='status')).map(([f,t,ok])=>{const v=verdi(p,f),her=kilde(p,f)==='her',id='pf-'+f;
+    if(S.apen===id)return `<div><dt class="skjult">${t}</dt><dd class="avvik" style="background:none;padding:8px 0"><div class="skjema">${felt(f,t,{b:/nr|websak/.test(f)?'kort':'',valgfri:f!=='navn'})}${lagre(`lagrePf:${p.id},${f}`)}</div></dd></div>`;
+    const h=her&&f!=='status'?lenke(`apnePf:${p.id},${f}`,v?`Endre<span class="skjult"> ${t.toLowerCase()}</span>`:`Legg til<span class="skjult"> ${t.toLowerCase()}</span>`,'dempet'):'';
+    return `<div><dt>${t}</dt><dd>${v?e(vis(f,v)):`<span class="tom">${kob?'Mangler i økonomisystemet':'Ikke registrert'}</span>`}${kob&&v&&her?'<small>Registrert her</small>':''}</dd><dd>${h}</dd></div>`}).join('')}</dl>${tomme.length?`<div class="tomme"><span class="demp">${kob?'Finnes ikke i økonomisystemet':'Ikke registrert'}</span>${tomme.map(([f,t])=>lenke(`apnePf:${p.id},${f}`,I('pluss')+t+'<span class="skjult">, legg til</span>','dempet')).join('')}</div>`:''}`}
+const kildetekst=p=>S.imp==='av'?'Opplysningene er registrert her.':p.oko?`Opplysningene er hentet fra økonomisystemet ${S.imp==='feilet'?'21. desember':'22. desember'} 2026. Rett dem i økonomisystemet. Det som mangler der, kan legges til her.`:'Prosjektet er registrert her og er ikke koblet til økonomisystemet.';
+const koblehandling=p=>S.imp==='av'?'':p.oko?`<p style="margin-top:16px">${lenke('kobleFra:'+p.id,'Koble fra økonomisystemet')}</p>`:`<div class="knapper"><a class="knapp" href="#koble-${p.id}">Koble til økonomisystemet</a></div>`;
+const pmerknader=()=>merk('Regel:','Økonomisystemet eier nummer, navn, prosjekttype og status. Mangler nummeret, navnet eller prosjekttypen, kan opplysningen legges til her til økonomisystemet har en verdi.')+merk('Åpent:','Økonomisystemet har statusene Aktiv, Parkert, Sperret og Avsluttet. Hvilke koder de har i kilden, må avklares (S-1).');
+function prosjektside(p){return skall(p,'p',`<h1 tabindex="-1">Prosjektopplysninger</h1><p class="under">Opplysningene gjelder hele prosjektet og alle kontraktene i det. De står ikke i brevene. Brevene bruker saksnummeret i Websak som er registrert på kontrakten.</p>${importlinje()}${kvitt()}
+  ${sperret(p)}<section class="seksjon"><p class="demp" style="margin-bottom:12px;max-width:62ch">${kildetekst(p)}</p>${prosjektfelt(p)}${koblehandling(p)}${pmerknader()}</section>`)}
+const likeAktive=nr=>DB.okonomisystemet.filter(a=>a.nr!==nr&&a.navn===OKO(nr).navn&&a.status==='Aktiv').map(a=>a.nr);
+const likTekst=nr=>{const l=likeAktive(nr);return l.length?`${liste(l)} har samme navn og er ${l.length>1?'aktive':'aktivt'}.`:''};
+const sperret=(p,k)=>koblet(p)&&verdi(p,'status')&&verdi(p,'status')!=='Aktiv'?`<div class="beskjed"><b>Prosjektet er ${e(verdi(p,'status').toLowerCase())} i økonomisystemet</b>Sjekk om kontrakten hører til et annet prosjektnummer. ${likTekst(p.oko)} Partene kan fortsatt sende brev.${k&&S.apen!=='flytt'?`<div class="knapper"><button type="button" class="knapp" data-h="apneFlytt">Flytt kontrakten</button></div>`:''}</div>${merk('Regel:','Statusen i økonomisystemet gjør ikke kontrakten inaktiv (S-6). Et prosjekt kan være sperret fordi arbeidet føres på et annet nummer. I et inaktivt prosjekt kan ingen sende brev, unntatt å bestride en opplysning i et innlegg (DL-U17 punkt 10), så drift velger det selv.')}`:'';
+
+/* Omslaget i retning A */
+function skall(p,valgt,innhold){return `<div class="skall"><nav class="omslag" aria-label="Prosjektet"><div class="inn">${lenkeTil()}<p class="nr">${e(verdi(p,'nr')||'Uten prosjektnummer')}</p><p class="pnavn">${e(pnavn(p))}</p></div>
+  <p class="gruppe">Prosjektet</p><ul><li><a href="#p-${p.id}" ${valgt==='p'?'aria-current="page"':''}><b>Prosjektopplysninger</b><span>${S.imp==='av'?'Registrert her':p.oko?'Fra økonomisystemet':'Ikke koblet til økonomisystemet'}</span></a></li></ul>
+  <p class="gruppe">Entreprisekontrakter</p><ul>${kontrakter(p).map(k=>`<li><a href="#k-${k.id}" ${valgt===k.id?'aria-current="page"':''}><b>${e(k.navn)}</b><span>${e(k.kode)} · ${kort(k)}</span></a></li>`).join('')}</ul>
+  <div class="legg">${lenke('nyKontrakt:'+p.id,I('pluss')+'Legg til kontrakt','dempet')}</div></nav><main class="arbeid">${innhold}</main></div>`}
+const lenkeTil=()=>`<a class="tilbake" href="#prosjekter">${I('tilbake')}Prosjekter</a>`;
+
+/* Kontrakten */
+function flytteskjema(k,p){const q=(S.f.fq||'').trim();
+  const reg=DB.prosjekter.filter(x=>q&&x!==p&&treffer(x,null,q)),oko=S.imp==='av'?[]:q?okosok(q).filter(a=>!DB.prosjekter.some(x=>x.oko===a.nr)):[];
+  const v=S.f.fv,[t,id]=(v||'').split(':'),x=v&&(t==='p'?[pnavn(P(id)),verdi(P(id),'nr')||'Uten prosjektnummer']:[OKO(id).navn,id]);
+  return `<div class="skjema"><p>${e(k.kode)} hører til ${e(verdi(p,'nr'))} ${e(pnavn(p))}. Sakene og brevene følger kontrakten. Prosjektets navn i brevene endres ikke.${kontrakter(p).length===1?` ${e(pnavn(p))} tas ut av oversikten, fordi prosjektet ikke har flere kontrakter.`:''}</p>${S.f.fman?`${felt('pnavn','Prosjektets navn')}${felt('pnr','Prosjektnummer',{b:'kort',valgfri:1})}<p>${lenke('flyttMan:','Søk etter prosjektet i stedet')}</p>`:x?`<div class="valgt"><span><b>${e(x[0])}</b><small>${e(x[1])}</small></span>${lenke('flyttVelg:','Bytt')}</div>`
+    :`<div class="felt" ${S.feil.fq?'data-feil':''}><label for="f-fq">Finn det andre prosjektet</label><p class="hjelp">Søk etter nummer eller navn.</p><div class="ramme"><input id="f-fq" type="text" data-q="f.fq" value="${e(S.f.fq||'')}" autocomplete="off"></div>${S.feil.fq?`<p class="feilen">${S.feil.fq}</p>`:''}
+    ${treffliste([...reg.map(y=>treffrad('flyttVelg:p:'+y.id,verdi(y,'nr'),pnavn(y),'Har '+liste(kontrakter(y).map(z=>z.kode)),q)),...oko.map(a=>treffrad('flyttVelg:a:'+a.nr,a.nr,a.navn,agom(a,q),q))],q)}<p style="margin-top:12px">${lenke('flyttMan:1',S.imp==='av'?'Registrer et nytt prosjekt':'Registrer et nytt prosjekt uten økonomisystemet')}</p></div>`}${lagre('lagreFlytt:'+k.id,'Flytt kontrakten')}</div>`}
+const MAPPEHJELP='Termino legger alle dokumentene i sakene i denne mappen. Tilgangen til mappen i Catenda bestemmer hvem som kan lese dem der.';
+const ledige=k=>[...new Set([k.cat.prosjekt,...DB.catenda.map(x=>x.navn).filter(x=>!DB.kontrakter.some(y=>y.cat.prosjekt===x))])];
+const catvalg=(k,navn)=>DB.catenda.find(x=>x.navn===(navn||k.cat.prosjekt))||{bibliotek:[k.cat.bibliotek],mapper:[k.cat.mappe,'Kontrakt'],boards:k.cat.board?[k.cat.board]:[]};
+const STD={bibliotek:'Dokumenter',mappe:'Endringsmeldinger',board:'Endringsmeldinger',BH:'@BYGGHERRE',TE:'@TE-(PL og PGL)'};
+const stdcat=c=>({bibliotek:c.bibliotek.includes(STD.bibliotek)?STD.bibliotek:null,mappe:c.mapper.includes(STD.mappe)?STD.mappe:null,board:c.boards.includes(STD.board)?STD.board:'+'});
+const stdteam=t=>Object.fromEntries(['BH','TE'].filter(x=>t.includes(STD[x])).map(x=>[STD[x],x]));
+const mangelmappe=c=>c.mapper.includes(STD.mappe)?'':'<p>Mappen «Endringsmeldinger» finnes ikke i biblioteket. Velg en annen mappe, eller opprett den i Catenda først.</p>';
+const boardvalg=c=>valg('board','Board for nye saker',[...c.boards.map(x=>[x,e(x)]),...(c.boards.includes(STD.board)?[]:[['+','Opprett boardet «Endringsmeldinger»','Boardet får typene og statusene Termino bruker.']])],{hjelp:'Termino setter opp sine typer og statuser i boardet. Andre typer og statuser slettes hvis de ikke er i bruk.'});
+const teamrader=(alle,fast)=>`<div id="f-team" tabindex="-1">${alle.map((t,i)=>{const v=S.f.team?.[t]||'-';return `<div class="teamrad"><span id="tm${i}">${e(t)}</span>${fast(t)?`<span class="demp">${v==='BH'?'Byggherren':'Totalentreprenøren'}</span>`:`<div class="rad3" role="radiogroup" aria-labelledby="tm${i}">${[['BH','Byggherren'],['TE','Totalentreprenøren'],['-','Ikke med']].map(([x,l])=>`<label><input type="radio" name="tm${i}" data-team="${e(t)}" value="${x}" ${v===x?'checked':''}>${l}</label>`).join('')}</div>`}</div>`}).join('')}</div>`;
+const teambekreft=te=>`${S.feil.team?`<p class="feilen">${S.feil.team}</p>`:''}<label class="kryss" id="f-en" tabindex="-1"><input type="checkbox" data-f="en" ${S.f.en?'checked':''}><span>Alle teamene for totalentreprenøren hører til <span id="tenavn">${e(te||'samme totalentreprenør')}</span>.</span></label>${S.feil.en?`<p class="feilen" style="margin-top:-8px">${S.feil.en}</p>`:''}`;
+const TEAMHJELP='Medlemmene av teamet kan lese og sende brev for parten du velger. Et team som ikke er med, gir ingen tilgang. Medlemmene styres i Catenda.';
+const TEAMLAAS='Du kan legge til team, men ikke flytte eller fjerne dem, etter at kontrakten har fått saker.';
+const CATLAAS='Du kan ikke bytte Catenda-prosjektet eller biblioteket etter at kontrakten har fått saker.';
+const BOARDTILGANG='Sett tilgangen til boardet i Catenda: teamene skal kunne skrive, og «Alle brukere» skal ikke ha tilgang.';
+const fristfelter=()=>`<div class="fristlinje">${felt('fnr','Nr.<span class="skjult"> i kontrakten</span>',{stille:true})}${felt('fnavn','Fristens navn')}${felt('fdato','Dato',{type:'date',stille:true})}</div><div class="krysslinje">${[['fdm','Dagmulktbelagt'],['fo','Overtakelsesfrist']].map(([n,t])=>`<label class="kryss"><input type="checkbox" data-f="${n}" ${S.f[n]?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
+const FL=()=>location.hash==='#ny'?S.ny:S.kf;
+const fristsum=()=>location.hash==='#ny'?tall(S.f.sum):naa().sum;
+const mulktfra=f=>({ap:f.afast?null:tall(f.ap),am:f.afast?null:tall(f.am),af:f.afast?tall(f.af):null,bp:f.bfast?null:tall(f.bp),bm:f.bfast?null:tall(f.bm),bf:f.bfast?tall(f.bf):null});
+const fristmulkt=()=>location.hash==='#ny'?mulktfra(S.f):naa().dag;
+const mulktfelt=d=>{const t=n=>n==null?'':n.toLocaleString('nb-NO');return {ap:t(d.ap??MULKT.ap),am:t(d.am??MULKT.am),af:t(d.af),afast:d.af!=null,bp:t(d.bp??MULKT.bp),bm:t(d.bm??MULKT.bm),bf:t(d.bf),bfast:d.bf!=null}};
+/* Bokstav b gjelder bare når en delfrist er dagmulktbelagt. */
+const hardelfrist=l=>l.some(f=>f.dm&&!f.o);
+const fristene=()=>location.hash==='#ny'?S.ny.frister:naa().frister;
+const avviker=(d,x)=>d[x+'f']!=null||['p','m'].some(y=>d[x+y]!=null&&d[x+y]!==MULKT[x+y]);
+const AVVIK='Satsen avviker fra standarden. En annen sats skal være avklart hos byggherren.';
+const mulktfeil=f=>Object.fromEntries((hardelfrist(fristene())?['a','b']:['a']).flatMap(x=>f[x+'fast']?(tall(f[x+'f'])?[]:[[x+'f','Skriv beløpet per hverdag.']]):[...(tall(f[x+'p'])?[]:[[x+'p','Skriv promillen.']]),...(tall(f[x+'m'])?[]:[[x+'m','Skriv minstebeløpet.']])]));
+const mulktgir=()=>{const d=mulktfra(S.f),sum=location.hash==='#ny'?tall(S.f.sum):naa().sum,x=mulkt(sum,d,{o:true});return S.f.afast?'Gjelder i stedet for promillen.':sum==null?'Beløpet regnes ut når kontraktssummen er fylt ut.':x==null?'':`Gir ${krh(x)}.`};
+function mulktskjema(){const inn=(n,l,w)=>`<span class="ramme ${S.feil[n]?'rod':''}" style="width:${w}px"><input id="f-${n}" type="text" data-f="${n}" value="${e(S.f[n]??'')}" aria-label="${l}" ${S.feil[n]?'aria-invalid="true"':''} aria-required="true" autocomplete="off"></span>`;
+  const blokk=(x,t,av,under)=>`<div role="group" aria-labelledby="m-${x}"><h3 id="m-${x}">${t}</h3><div class="setning">${S.f[x+'fast']?`${inn(x+'f','Fast beløp per hverdag for '+t.toLowerCase(),130)} <span>kr per hverdag</span>`:`${inn(x+'p','Promille for '+t.toLowerCase(),64)} <span>‰ av ${av}, minst</span> ${inn(x+'m','Minstebeløp for '+t.toLowerCase(),104)} <span>kr per hverdag</span>`}</div>${['p','m','f'].map(y=>S.feil[x+y]?`<p class="feilen">${S.feil[x+y]}</p>`:'').join('')}<p class="demp">${under}</p><p class="avviket" data-avvik="${x}" role="status">${avviker(mulktfra(S.f),x)?AVVIK:''}</p><p>${lenke('mulktmaate:'+x,`Bruk ${S.f[x+'fast']?'promille og minstebeløp':'et avtalt fast beløp'}<span class="skjult"> for ${t.toLowerCase()}</span>`,'dempet')}</p></div>`;
+  return `<div class="mulkt">${blokk('a','Overtakelsesfrister','kontraktssummen',`<span id="mulktgir" role="status">${mulktgir()}</span>`)}${hardelfrist(fristene())?blokk('b','Delfrister','verdien av delen','Verdien av delen står på fristen.'):'<p class="demp">Ingen delfrister er dagmulktbelagt, så kontrakten trenger ingen sats for dem.</p>'}</div>`}
+const MULKTHJELP='Feltene er fylt ut med standardsatsene i kontraktsgrunnlaget. Endre dem bare hvis kontrakten har andre satser.',MULKTENDRE='Satsene skal være de som står i kontrakten.';
+const fristtall=l=>{const n=l.filter(f=>f.dato).length;return n?`${n} av ${l.length} frister har dato og registreres.`:'Ingen av fristene har dato ennå.'};
+const verdigir=(f,d)=>{const x=mulkt(null,d,f);return d.bf!=null?`Gir ${krh(x)}.`:x==null?'Uten verdien kan ikke dagmulkten regnes.':`Gir ${krh(x)}.`};
+const fristlesing=k=>`<table class="stabel fristtabell"><thead><tr><th>Nr.</th><th>Frist</th><th>Dato</th><th>Dagmulktbelagt</th></tr></thead><tbody>${sorter([...k.frister]).map(f=>`<tr><td class="nr">${e(f.nr)}</td><td class="navn">${e(f.navn)}</td><td class="dag">${dato(f.dato)}</td><td data-l="Dagmulktbelagt:">${f.dm?'Ja':'<span class="demp">Nei</span>'}${f.dm&&!f.o?`<small>${k.dag.bf==null&&f.verdi?`Verdien av delen er ${kr(f.verdi)}. `:''}${verdigir(f,k.dag)}</small>`:''}</td></tr>`).join('')}</tbody></table>`;
+function fristskjema(){const L=FL(),d=fristmulkt(),ny=L.frist==='ny',laast=location.hash!=='#ny'&&naa().saker>0;
+  const apen=i=>`<tr class="apen"><td colspan="5"><div class="skjema" id="f-frist" tabindex="-1">${fristfelter()}${S.feil.frist?`<p class="feilen">${S.feil.frist}</p>`:''}<div class="knapper" style="margin-top:4px"><button type="button" class="knapp" data-h="fristLagre">${ny?'Legg til fristen':'Bruk endringen'}</button>${lenke('fristAvbryt','Avbryt','dempet')}${ny||laast&&L.frister[i].fast?'':lenke('fristFjern:'+i,'Fjern fristen','dempet')}</div></div></td></tr>`;
+  return `<table class="stabel fristtabell" id="f-frister" tabindex="-1"><thead><tr><th>Nr.</th><th>Frist</th><th>Dato</th><th>Dagmulktbelagt</th><th><span class="skjult">Handling</span></th></tr></thead><tbody>${L.frister.map((f,i)=>L.frist===i?apen(i):`<tr class="${f.dato?'':'uten'}"><td class="nr">${e(f.nr)}</td><td class="navn">${e(f.navn)}</td><td class="dag"><div class="felt"><div class="ramme"><input type="date" aria-label="Dato for ${e(f.navn)}" data-fd="${i}" value="${f.dato||''}"></div></div></td><td class="dm"><label class="kryss"><input type="checkbox" data-dm="${i}" ${f.dm?'checked':''} aria-label="${e(f.navn)} er dagmulktbelagt"><span class="smal" aria-hidden="true">Dagmulktbelagt</span></label>${f.dm&&!f.o?`${d.bf!=null?'':`<div class="felt"><label for="fv${i}">Verdien av delen</label><div class="ramme"><input id="fv${i}" type="text" data-fv="${i}" value="${f.verdi?f.verdi.toLocaleString('nb-NO'):''}" autocomplete="off"><span class="enhet">kr</span></div></div>`}<small data-gir="${i}">${verdigir(f,d)}</small>`:''}</td><td class="h">${lenke('fristApne:'+i,`Endre<span class="skjult"> ${e(f.navn)}</span>`,'dempet')}</td></tr>`).join('')}${ny?apen(-1):''}</tbody></table>
+    ${S.feil.frister?`<p class="feilen">${S.feil.frister}</p>`:''}<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:16px">${ny?'<span></span>':lenke('fristApne:ny',I('pluss')+'Legg til en annen frist','dempet')}<span class="demp" id="fristtall" role="status">${fristtall(L.frister)}</span></div>`}
+const FRISTAAPEN=L=>L.frist==='ny'?'Legg til fristen, eller avbryt den.':'Bruk endringen i fristen, eller avbryt den.';
+const FRISTHJELP='Fristene er fra malen i kontraktsgrunnlaget. Fyll ut datoene som står i kontrakten. En frist uten dato registreres ikke.';
+/* Feltene om partene, side om side. Etiketten er kort, og skjermleseren får hele navnet. */
+const parterfelter=(k,laast)=>{const f=(n,t,til,o)=>felt(n,`${t}<span class="skjult"> ${til}</span>`,{stille:true,...o}),BHT='for byggherren',TET='for totalentreprenøren';
+  return `<div class="parter"><div role="group" aria-labelledby="p-bh"><h3 id="p-bh">Byggherren</h3>${f('bh','Navn','på byggherren',{stille:false})}${f('bhorg','Organisasjonsnummer',BHT)}${f('bhrep','Representant',BHT)}${f('bhrolle','Representantens stilling',BHT)}</div>
+    <div role="group" aria-labelledby="p-te"><h3 id="p-te">Totalentreprenøren</h3>${f('te','Navn','på totalentreprenøren',{stille:false})}${laast?`<div id="sammete" ${S.f.te===k.te?'hidden':''}><label class="kryss" id="f-sammete" tabindex="-1"><input type="checkbox" data-f="sammete" ${S.f.sammete?'checked':''}><span>Dette er samme totalentreprenør som ${e(k.te)}, med nytt navn.</span></label>${S.feil.sammete?`<p class="feilen">${S.feil.sammete}</p>`:''}</div>`:''}${f('teorg','Organisasjonsnummer',TET)}${f('terep','Representant',TET)}${f('terolle','Representantens stilling',TET)}</div></div>`};
+const UTENVERDI='Uten kontraktssum og frister kan verdien av en fristforlengelse ikke regnes. Byggherrens svar må da godkjennes av en med ubegrenset fullmakt.';
+function kontraktside(k){const p=P(k.pid),m=mangler(k),b=boer(k),laast=k.saker>0;
+  const status=m.length?`<div class="beskjed"><b>Dette mangler før kontrakten er klar til bruk</b><ul>${m.map(x=>`<li>${lenke(x[0]==='webhooks'?'til:t-catenda':'apne:'+x[1],x[2])}<br>${x[3]}</li>`).join('')}</ul>${b.length?`<p>Kontrakten mangler også ${liste(b)}, men kan brukes uten.</p>`:''}</div>`
+    :`<p class="under">Kontrakten er klar til bruk.${b.length?` Den mangler fortsatt ${liste(b)}.`:''}</p>`;
+  const A=S.apen;
+  const kontrakten=A==='flytt'?flytteskjema(k,p):A==='kontrakten'?`<div class="skjema">${laast?`<p>Kontraktsforkortelsen er ${e(k.kode)}. Den kan ikke endres fordi det er sendt brev i kontrakten.</p>`:felt('kode','Kontraktsforkortelse',{b:'kort kode',hjelp:KODEHJELP+' Den kan ikke endres etter at det første brevet er sendt.'})}${felt('navn','Kontraktens navn')}${felt('brevnavn','Prosjektets navn i brevene',{hjelp:'Skriv navnet slik det står i kontrakten. Det står i brevene og i prosjektlista til partene.'})}${felt('websak','Saksnummer i Websak',{b:'kort',valgfri:1})}${laast?'<p class="demp">Endringene gjelder nye brev.</p>':merking(S.f.kode)}${lagre('lagreKontrakt:'+k.id)}</div>`
+    :`<dl class="linjer">${linje('Prosjekt',`${e(verdi(p,'nr')||'Uten prosjektnummer')}<small>${e(verdi(p,'navn'))}</small>`,lenke('apneFlytt','Flytt<span class="skjult"> kontrakten til et annet prosjekt</span>','dempet'))}${linje('Kontraktsforkortelse',e(k.kode))}${linje('Kontraktens navn',e(k.navn))}${linje('Prosjektets navn i brevene',e(k.brevnavn))}${linje('Saksnummer i Websak',k.websak?e(k.websak):verdi(p,'websak')?`<span class="tom">Ikke registrert</span><small>Prosjektet har ${e(verdi(p,'websak'))}</small>`:'')}</dl>${merk('Avgrensning:','Kontrakten hører til prosjektnummeret som står i den, også når fakturaene føres på flere prosjekter.')}${merk('Regel:','Importen, koblingen og flyttingen endrer aldri opplysningene på kontrakten (S-9).')}`;
+  const part=(t,n,org,rep,rolle)=>`<div><h3>${t}</h3><dl class="linjer">${linje('Navn',e(n))}${linje('Org.nr.',e(org))}${linje('Representant',rep?`${e(rep)}<small>${e(rolle)}</small>`:'')}</dl></div>`;
+  const partene=A==='partene'?`<div class="skjema" style="max-width:none">${parterfelter(k,laast)}${laast?'<p class="demp">Endringene gjelder nye brev.</p>':''}${lagre('lagrePartene:'+k.id)}</div>`
+    :`<div class="to">${part('Byggherren',k.bh,k.bhorg??BHORG,k.bhrep,k.bhrolle)}${part('Totalentreprenøren',k.te,k.teorg,k.terep,k.terolle)}</div>${S.merk?merk('Ikke med ennå:','Adresser, kontaktopplysninger og kopilister. De får plass her som egne linjer.'):''}`;
+  const c=k.cat,ci=DB.catenda.find(x=>x.navn===c.prosjekt);
+  const cv=catvalg(k,S.f.cprosjekt);
+  const catenda=A==='catenda'?`<div class="skjema">${laast?'<p>Catenda-prosjektet og biblioteket kan ikke byttes fordi kontrakten har saker.</p>':`${valg('cprosjekt','Catenda-prosjekt',ledige(k).map(x=>[x,e(x)]),{hjelp:CATLAAS+' Bytter du prosjekt, må teamene fordeles på nytt.'})}${valg('bibliotek','Bibliotek',cv.bibliotek.map(x=>[x,e(x)]))}`}${S.f.mappe?'':mangelmappe(cv)}${valg('mappe','Mappe for dokumentene',cv.mapper.map(x=>[x,e(x)]),{hjelp:MAPPEHJELP})}${boardvalg(cv)}${lagre('lagreBoard:'+k.id)}</div>`
+    :`<dl class="linjer">${linje('Catenda-prosjekt',e(c.prosjekt))}${linje('Bibliotek og mappe',e(c.bibliotek+' / '+c.mappe))}${linje('Board for nye saker',c.board?e(c.board):'<span class="mangler">Ikke valgt</span>')}${linje('Webhooks',c.ny&&c.endret?'Registrert for nye og endrede saker':`<span class="mangler">${c.ny?'Endrede saker mangler':c.endret?'Nye saker mangler':'Ikke registrert'}</span>`,c.ny&&c.endret?'':lenke('webhooks:'+k.id,'Registrer webhooks','dempet'))}</dl>
+     ${merk('Grense i dag:','Hvert Catenda-prosjekt kan bare brukes av én kontrakt (DL-U17 punkt 3). To kontrakter i samme prosjekt i økonomisystemet trenger hvert sitt Catenda-prosjekt.')}`;
+  const alleTeam=[...new Set([...(ci?.team||[]),...Object.keys(k.team)])];
+  const team=A==='team'?`<div class="skjema" style="max-width:680px;gap:16px"><p>${TEAMHJELP}</p><p>Teamene er hentet fra «${e(c.prosjekt)}». ${laast?'Du kan legge til team. Team som alt er fordelt, kan ikke flyttes eller fjernes fordi kontrakten har saker.':'Velg hvem hvert team hører til. '+TEAMLAAS}</p>
+      ${teamrader(alleTeam,t=>laast&&k.team[t])}${teambekreft(k.te)}${lagre('lagreTeam:'+k.id)}</div>`
+    :`<dl class="linjer">${['BH','TE'].map(s=>{const t=Object.keys(k.team).filter(x=>k.team[x]===s);return linje(s==='BH'?'Byggherren':'Totalentreprenøren',t.length?t.map(e).join('<br>'):'<span class="mangler">Ingen team</span>')}).join('')}</dl>`;
+  const summen=A==='sum'?`<div class="skjema">${felt('sum','Kontraktssum',{b:'tall',enhet:'kr',hjelp:'Oppgi summen eks. mva.'})}${lagre('lagreSum:'+k.id)}</div>`
+    :`<dl class="linjer">${linje('Sum eks. mva.',k.sum==null?'':kr(k.sum))}</dl>${k.sum==null&&k.dag.af==null?`<p class="demp" style="margin-top:8px;max-width:62ch">${UTENVERDI}</p>`:''}`;
+  const oa=mulkt(k.sum,k.dag,{o:true}),mulkten=A==='mulkt'?`${mulktskjema()}${lagre('lagreMulkt:'+k.id)}`:`<dl class="linjer">${linje('Overtakelsesfrister',k.dag.af!=null?`${krh(k.dag.af)}<small>Avtalt fast beløp</small>`:oa==null?`${pr(k.dag.ap)} av kontraktssummen<small>Minst ${krh(k.dag.am)}</small>`:`${krh(oa)}<small>${pr(k.dag.ap)} av kontraktssummen, minst ${kr(k.dag.am)}</small>`)}${linje('Delfrister',!hardelfrist(k.frister)?'<span class="demp">Ingen er dagmulktbelagt</span>':k.dag.bf!=null?`${krh(k.dag.bf)}<small>Avtalt fast beløp</small>`:`${pr(k.dag.bp)} av verdien av delen<small>Minst ${krh(k.dag.bm)}</small>`)}</dl>${avviker(k.dag,'a')||hardelfrist(k.frister)&&avviker(k.dag,'b')?'<p class="demp" style="margin-top:8px">Satsene avviker fra standarden i kontraktsgrunnlaget.</p>':''}`;
+  const frister=A==='frister'?`${fristskjema()}${lagre('lagreFrister:'+k.id)}`:k.frister.length?fristlesing(k):`<p class="tom">Ingen frister er registrert.</p><p class="demp" style="margin-top:8px;max-width:62ch">${UTENVERDI}</p>`;
+  return skall(p,k.id,`<h1 tabindex="-1">${e(k.navn)}</h1><p class="under">${e(k.kode)} · ${e(k.te)} · ${k.saker?k.saker+(k.saker===1?' sak':' saker'):'Ingen saker ennå'}</p>${kvitt()}${status}${sperret(p,k)}${feilliste()}
+    ${seksjon('kontrakten','Kontrakten',kontrakten,{endre:1})}${seksjon('partene','Partene',partene,{endre:1})}${seksjon('catenda','Catenda',catenda,{endre:1})}${seksjon('team','Team i Catenda',team,{endre:1,ingress:A==='team'?'':'Teamene bestemmer hvem som kan lese og sende brev. Medlemmene styres i Catenda.'})}${seksjon('sum','Kontraktssum',summen,{endre:1})}${seksjon('frister','Frister',frister,{endre:1,ingress:A==='frister'?FRISTHJELP:''})}${seksjon('mulkt','Dagmulkt',mulkten,{endre:1,ingress:A==='mulkt'?MULKTENDRE:''})}`)}
+
+/* Registreringen av en kontrakt */
+function nyteam(n,c){const std=stdteam(c.team),forst=c.team.filter(t=>std[t]||(S.f.team?.[t]||'-')!=='-'),rest=c.team.filter(t=>!forst.includes(t)),vis=n.alleteam?[...forst,...rest]:forst;
+  return `<p>${TEAMHJELP} ${TEAMLAAS}</p>${Object.keys(std).length===2?'':`<p>${['BH','TE'].filter(x=>!c.team.includes(STD[x])).map(x=>`Teamet «${STD[x]}» finnes ikke i Catenda-prosjektet.`).join(' ')} Velg teamet for ${std[STD.TE]?'byggherren':std[STD.BH]?'totalentreprenøren':'hver part'} selv.</p>`}${teamrader(vis,()=>false)}${!n.alleteam&&rest.length?`<p>${lenke('nyAlleteam',I('pluss')+`Vis ${rest.length===1?'ett team':rest.length+' team'} til fra Catenda`,'dempet')}</p>`:''}${teambekreft(S.f.te)}`}
+function nyside(){const n=S.ny,q=n.q.trim(),valgtP=n.pid&&P(n.pid),valgtA=n.oko&&OKO(n.oko);
+  const reg=DB.prosjekter.filter(p=>q&&treffer(p,null,q)),oko=S.imp==='av'?[]:q?okosok(q).filter(a=>!DB.prosjekter.some(p=>p.oko===a.nr)):[];
+  let pro;
+  if(valgtP||valgtA)pro=`<div class="valgt"><span><b>${e(valgtP?pnavn(valgtP):valgtA.navn)}</b><small>${valgtP?`${e(verdi(valgtP,'nr')||'Uten prosjektnummer')} · ${kontrakter(valgtP).length?'Har '+liste(kontrakter(valgtP).map(k=>k.kode)):'Ingen kontrakter'}`:`${valgtA.nr} · ${agom(valgtA,'')}`}</small></span>${lenke('nyBytt','Bytt')}</div>${((valgtA||(valgtP.oko&&S.imp!=='av'&&OKO(valgtP.oko))||{}).status||'Aktiv')!=='Aktiv'?`<div class="beskjed" style="margin-top:0"><b>Prosjektet er ${e((valgtA||OKO(valgtP.oko)).status.toLowerCase())} i økonomisystemet</b>Sjekk at nummeret er det samme som i kontrakten. ${likTekst(valgtA?valgtA.nr:valgtP.oko)}</div>`:''}`;
+  else if(n.man)pro=`<div style="margin-top:8px;display:grid;gap:22px"><p>Prosjektet registreres her. ${S.imp==='av'?'':'Du kan koble det til økonomisystemet senere. '}${lenke('nyBytt','Søk etter prosjektet i stedet')}</p>${felt('pnavn','Prosjektets navn')}${felt('pnr','Prosjektnummer',{b:'kort',valgfri:1,hjelp:S.imp==='av'?'Med nummeret kan prosjektet kobles til økonomisystemet når importen er på plass.':''})}</div>`;
+  else pro=`<div class="felt" ${S.feil.prosjekt?'data-feil':''}><label for="f-prosjekt">Finn prosjektet</label><p class="hjelp">Bruk byggherrens prosjektnummer fra kontrakten. Totalentreprenøren kan ha et eget nummer. Du kan også søke etter navn.${S.imp==='av'?' Søket finner prosjektene som alt er registrert.':''}</p><div class="ramme"><input id="f-prosjekt" type="text" data-q="ny.q" value="${e(n.q)}" autocomplete="off"></div>${S.feil.prosjekt?`<p class="feilen">${S.feil.prosjekt}</p>`:''}
+    ${treffliste([...reg.map(p=>treffrad('nyVelg:p,'+p.id,verdi(p,'nr'),pnavn(p),'Har '+liste(kontrakter(p).map(k=>k.kode)),q)),...oko.map(a=>treffrad('nyVelg:a,'+a.nr,a.nr,a.navn,agom(a,q),q))],q)}</div>
+    <p>${lenke('nyMan','Registrer prosjektet uten økonomisystemet'.replace(' uten økonomisystemet',S.imp==='av'?'':' uten økonomisystemet'))}</p>${S.imp==='av'?'':merk('Avveining:','Søket krever at nummer og navn for alle prosjektene hentes, eller at driften kan slå opp direkte i datavarehuset. Uten søk oppgir drift prosjektnummeret.')}`;
+  const cq=n.cq.trim().toLowerCase(),c=n.cat&&DB.catenda.find(x=>x.navn===n.cat);
+  const brukt=x=>DB.kontrakter.find(k=>k.cat.prosjekt===x),alleC=[...DB.catenda.map(x=>x.navn),...DB.kontrakter.map(k=>k.cat.prosjekt)].filter((x,i,a)=>a.indexOf(x)===i&&(!cq||x.toLowerCase().includes(cq))).sort((a,b)=>!!brukt(a)-!!brukt(b)||a.localeCompare(b,'nb'));
+  const kat=c?`<div><span class="sporsmaal">Catenda-prosjekt</span><div class="valgt"><b>${e(c.navn)}</b>${lenke('nyCat:','Bytt')}</div></div>
+      ${n.catapen?`${valg('bibliotek','Bibliotek',c.bibliotek.map(x=>[x,e(x)]))}${mangelmappe(c)}${valg('mappe','Mappe for dokumentene',c.mapper.map(x=>[x,e(x)]),{hjelp:MAPPEHJELP})}${boardvalg(c)}`
+        :`<dl class="linjer">${linje('Bibliotek og mappe',`${e(S.f.bibliotek)} / ${e(S.f.mappe)}`)}${linje('Board for nye saker',`${e(S.f.board==='+'?STD.board:S.f.board)}<small>${S.f.board==='+'?'Opprettes i Catenda':'Finnes i Catenda. Andre typer og statuser slettes hvis de ikke er i bruk.'}</small>`)}${linje('Webhooks','Registreres for nye og endrede saker')}</dl><p>${lenke('nyCatapne','Endre bibliotek, mappe eller board')}</p>`}`
+    :`<div class="felt" ${S.feil.cat?'data-feil':''}><label for="f-cat">Finn Catenda-prosjektet</label><p class="hjelp">Lista viser prosjektene integrasjonen til Termino har tilgang til.</p><div class="ramme"><input id="f-cat" type="text" data-q="ny.cq" value="${e(n.cq)}" autocomplete="off"></div>${S.feil.cat?`<p class="feilen">${S.feil.cat}</p>`:''}
+      ${alleC.length?`<ul class="treff">${alleC.map(x=>{const b=brukt(x);return `<li>${b?`<div>${mark(x,cq)}<small>Brukes av ${e(b.kode)} i ${e(pnavn(P(b.pid)))}</small></div>`:`<button type="button" data-h="nyCat:${e(x)}"><b>${mark(x,cq)}</b></button>`}</li>`}).join('')}</ul>`:'<p style="margin-top:10px">Ingen prosjekter passer til søket. Sjekk at integrasjonen er invitert til prosjektet i Catenda.</p>'}</div>`;
+  return `<main class="arbeid alene">${lenkeTil()}<h1 tabindex="-1">Registrer kontrakt</h1><p class="under">Det som er valgfritt, kan også fylles ut etter registreringen.</p>${feilliste()}
+    <section class="seksjon"><div class="shode"><h2>Prosjektet</h2></div><div class="skjema">${pro}</div></section>
+    <section class="seksjon"><div class="shode"><h2>Entreprisekontrakten</h2></div><p>Termino gjelder totalentrepriser etter NS 8407.</p><div class="skjema">${felt('navn','Kontraktens navn')}${felt('brevnavn','Prosjektets navn i brevene',{hjelp:'Skriv navnet slik det står i kontrakten. Det står i brevene og i prosjektlista til partene.'})}${felt('kode','Kontraktsforkortelse',{b:'kort kode',hjelp:'Termino foreslår forbokstavene i prosjektets navn i brevene. '+KODEHJELP+' Den kan ikke endres etter at det første brevet er sendt.'})}${merking(S.f.kode)}${felt('websak','Saksnummer i Websak',{b:'kort',valgfri:1})}</div></section>
+    <section class="seksjon"><div class="shode"><h2>Partene</h2></div><p>Bare navnene må fylles ut nå.</p>${parterfelter()}</section>
+    <section class="seksjon"><div class="shode"><h2 id="t-nycat" tabindex="-1">Catenda</h2></div><p>${CATLAAS}</p><div class="skjema">${kat}</div></section>
+    <section class="seksjon"><div class="shode"><h2>Team i Catenda</h2></div><div class="skjema" style="max-width:680px;gap:16px">${c?nyteam(n,c):'<p class="demp">Velg Catenda-prosjektet først.</p>'}</div></section>
+    <section class="seksjon"><div class="shode"><h2>Kontraktssum</h2></div><p>Kan fylles ut senere.</p><div class="skjema">${felt('sum','Sum eks. mva.',{b:'tall',enhet:'kr',stille:true})}</div></section>
+    <section class="seksjon"><div class="shode"><h2>Frister</h2></div><p>${FRISTHJELP}</p>${fristskjema()}</section>
+    <section class="seksjon"><div class="shode"><h2>Dagmulkt</h2></div><p>${MULKTHJELP}</p>${mulktskjema()}</section>
+    <div class="knapper"><button type="button" class="knapp primaer" data-h="registrer">Registrer kontrakt</button><a class="knapp" href="#prosjekter">Avbryt</a></div></main>`}
+
+/* Koblingen til økonomisystemet */
+function kobleside(p){const o=S.koble,q=o.q.trim().toLowerCase(),a=o.nr&&OKO(o.nr);
+  let inn;
+  if(!a){const t=okosok(q);
+    inn=`<section class="seksjon"><div class="skjema"><div class="felt"><label for="f-koble">Finn prosjektet i økonomisystemet</label><p class="hjelp">Søk etter nummer eller navn.</p><div class="ramme"><input id="f-koble" type="text" data-q="koble.q" value="${e(o.q)}" autocomplete="off"></div>
+    ${treffliste(t.map(x=>{const b=DB.prosjekter.find(y=>y.oko===x.nr);return treffrad('kobleVelg:'+x.nr,x.nr,x.navn,b?'Koblet til '+e(pnavn(b)):agom(x,q),q,b)}),q)}</div></div></section>`}
+  else{const ulik=FELT.filter(([f])=>p.her[f]&&a[f]&&p.her[f]!==a[f]),lik=FELT.filter(([f])=>p.her[f]&&p.her[f]===a[f]),nye=FELT.filter(([f])=>!p.her[f]&&a[f]),blir=FELT.filter(([f])=>p.her[f]&&!a[f]);
+    inn=`<div class="valgt" style="max-width:560px;margin-top:20px"><span><b>${e(a.navn)}</b><small>${a.nr} · ${agom(a,'')}</small></span>${lenke('kobleVelg:','Bytt')}</div>
+    <section class="seksjon"><div class="shode"><h2>Når du kobler</h2></div><dl class="linjer">${ulik.length?linje('Erstattes av økonomisystemet',ulik.map(([f,t])=>`${t}: ${e(a[f])}<small>Nå: ${e(p.her[f])}</small>`).join('')):''}${nye.length?linje('Hentes fra økonomisystemet',nye.map(([f,t])=>`${t}: ${e(vis(f,a[f]))}`).join('<br>')):''}${blir.length?linje('Beholdes herfra',blir.map(([f,t])=>`${t}: ${e(vis(f,p.her[f]))}`).join('<br>')):''}${lik.length?linje('Likt begge steder',lik.map(f=>f[1]).join(', ')):''}${linje('Kontrakter',`${liste(kontrakter(p).map(k=>k.kode))} og sakene står som før. Prosjektet heter fortsatt «${e(kontrakter(p)[0]?.brevnavn||pnavn(p))}» i brevene.`)}</dl>
+    <div class="knapper"><button type="button" class="knapp primaer" data-h="koble:${p.id}">Koble prosjektet</button><a class="knapp" href="#p-${p.id}">Avbryt</a></div></section>`}
+  return skall(p,'p',`<h1 tabindex="-1">Koble til økonomisystemet</h1><p class="under">${e(pnavn(p))} er registrert her. Etter koblingen hentes prosjektopplysningene fra økonomisystemet.</p>${inn}`)}
+
+/* Handlingene */
+const apne=(id,f={})=>{S.apen=id;S.f=f;S.feil={};S.kvitt=null};
+const ferdig=t=>{S.apen=null;S.f={};S.feil={};S.kvitt=t};
+const naa=()=>K(location.hash.slice(3));
+/* Punktum foran tre siffer er tusenskille. */
+const tall=v=>{const t=String(v??'').replace(/\s/g,''),n=Number((/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)?t.replace(/\./g,''):t).replace(',','.'));return v&&n>0?n:null};
+const klipp=f=>{for(const k in f)if(typeof f[k]==='string')f[k]=f[k].trim()};
+const DATOFEIL='Skriv datoen med dag, måned og år, for eksempel 01.06.2027.',aarfeil=d=>!!d&&!/^20\d\d-/.test(d);
+const datofeil=l=>l.some(f=>aarfeil(f.dato))||[...document.querySelectorAll('[data-fd]')].some(x=>x.validity.badInput);
+const fristfeil=(f,ny)=>({...(!f.fnavn&&{fnavn:'Skriv fristens navn.'}),...((ny&&!f.fdato||aarfeil(f.fdato)||document.getElementById('f-fdato')?.validity.badInput)&&{fdato:DATOFEIL})});
+const fristav=f=>({navn:f.fnavn,nr:f.fnr||'',dato:f.fdato,o:!!f.fo,dm:!!f.fdm});
+let fokus=null;
+const feilfokus=()=>{const f=Object.keys(S.feil);fokus=f.length>1?'feilliste':'f-'+f[0]};
+const gaa=h=>{if(location.hash==='#'+h)tegn();else{history.pushState(null,'','#'+h);naviger()}};
+const H={
+  apne(id){const k=naa();const f={kontrakten:()=>({kode:k.kode,navn:k.navn,brevnavn:k.brevnavn,websak:k.websak}),partene:()=>({bh:k.bh,bhorg:k.bhorg??BHORG,bhrep:k.bhrep,bhrolle:k.bhrolle,te:k.te,teorg:k.teorg,terep:k.terep,terolle:k.terolle}),
+    catenda:()=>({cprosjekt:k.cat.prosjekt,bibliotek:k.cat.bibliotek,mappe:k.cat.mappe,board:k.cat.board||stdcat(catvalg(k)).board}),team:()=>({team:Object.keys(k.team).length?{...k.team}:stdteam(DB.catenda.find(x=>x.navn===k.cat.prosjekt)?.team||[]),en:false}),sum:()=>({sum:k.sum==null?'':k.sum.toLocaleString('nb-NO')}),mulkt:()=>mulktfelt(k.dag),frister:()=>{S.kf={frister:medmal(k.frister),frist:null};return {}}}[id]();apne(id,f);fokus=id==='sum'?'f-sum':'t-'+id},
+  avbryt(){const a=S.apen;ferdig(null);fokus=a==='flytt'?'t-kontrakten':a&&document.getElementById('t-'+a)?'t-'+a:null},
+  til(id){fokus=id},
+  nullstillSok(){S.q='';S.bare=false;fokus='sok'},
+  apnePf(pid,f){apne('pf-'+f,{[f]:verdi(P(pid),f)});fokus='f-'+f},
+  lagrePf(pid,f){const p=P(pid);if(f==='navn'&&!S.f[f]){S.feil={navn:'Skriv navnet.'};return feilfokus()}if(f==='nr'){S.f.nr=(S.f.nr||'').trim().toUpperCase();const nf=numfeil(S.f.nr,p);if(nf){S.feil={nr:nf};return feilfokus()}}p.her[f]=S.f[f]||'';ferdig(`${etikett(f)} er lagret.`)},
+  kobleFra(pid){const p=P(pid),a=OKO(p.oko);for(const [f] of FELT)if(f!=='status'&&!p.her[f]&&a[f])p.her[f]=a[f];p.oko=null;ferdig('Prosjektet er koblet fra økonomisystemet. Opplysningene står som før, men statusen vises ikke lenger.')},
+  kobleVelg(nr){S.koble.nr=nr||null;fokus=nr?null:'f-koble'},
+  koble(pid){const p=P(pid),a=OKO(S.koble.nr);p.oko=a.nr;for(const [f] of FELT)if(a[f])delete p.her[f];S.koble={q:'',nr:null};behold=`Prosjektet er koblet til ${a.nr} i økonomisystemet.`;gaa('p-'+pid)},
+  apneFlytt(){apne('flytt');fokus='f-fq'},
+  flyttVelg(v){S.f.fv=v||null;S.feil={};if(!v)fokus='f-fq'},
+  flyttMan(v){S.f.fman=!!v;S.feil={};fokus=v?'f-pnavn':'f-fq'},
+  lagreFlytt(id){const k=K(id),gml=P(k.pid);if(S.f.fman){const f=S.f,F=S.feil={};f.pnr=(f.pnr||'').trim().toUpperCase();if(!f.pnavn)F.pnavn='Skriv prosjektets navn.';const nf=numfeil(f.pnr);if(nf)F.pnr=nf;if(Object.keys(F).length)return feilfokus();const ny='ny'+Date.now();DB.prosjekter.push({id:ny,oko:null,her:{navn:f.pnavn,nr:f.pnr}});f.fv='p:'+ny}
+    const v=S.f.fv;if(!v){S.feil={fq:'Velg prosjektet.'};fokus='f-fq';return}
+    let [t,til]=v.split(':');if(t==='p'&&kontrakter(P(til)).some(x=>x.kode===k.kode)){S.f.fv=null;S.feil={fq:`Prosjektet har alt en kontrakt som heter ${k.kode}.`};fokus='f-fq';return}
+    if(t==='a'){const nr=til;til='ny'+Date.now();DB.prosjekter.push({id:til,oko:nr,her:{}})}
+    k.pid=til;if(!kontrakter(gml).length)DB.prosjekter=DB.prosjekter.filter(x=>x!==gml);ferdig(`Kontrakten er flyttet til ${e(verdi(P(til),'nr')||pnavn(P(til)))}. Prosjektets navn i brevene er fortsatt «${e(k.brevnavn)}».`)},
+  lagreKontrakt(id){const k=K(id),f=S.f;klipp(f);f.kode=(f.kode||'').trim().toUpperCase();S.feil={};const kf=kodefeil(f.kode,k);if(kf)S.feil.kode=kf;if(!f.navn)S.feil.navn='Skriv kontraktens navn.';if(!f.brevnavn)S.feil.brevnavn='Skriv prosjektets navn.';if(Object.keys(S.feil).length)return feilfokus();Object.assign(k,f);ferdig('Kontraktsopplysningene er lagret.')},
+  lagrePartene(id){klipp(S.f);S.feil={};if(!S.f.bh)S.feil.bh='Skriv navnet på byggherren.';if(!S.f.te)S.feil.te='Skriv navnet på totalentreprenøren.';else if(K(id).saker>0&&S.f.te!==K(id).te&&!S.f.sammete)S.feil.sammete='Bekreft at det er samme totalentreprenør. En kontrakt kan ikke få en annen totalentreprenør når den har saker.';if(Object.keys(S.feil).length)return feilfokus();delete S.f.sammete;Object.assign(K(id),S.f);ferdig('Opplysningene om partene er lagret.')},
+  lagreBoard(id){const k=K(id),f=S.f,c=catvalg(k,f.cprosjekt),F=S.feil={},nytt=f.cprosjekt!==k.cat.prosjekt;
+    if(!c.bibliotek.includes(f.bibliotek))F.bibliotek='Velg biblioteket.';if(!c.mapper.includes(f.mappe))F.mappe='Velg mappen.';if(f.board!=='+'&&!c.boards.includes(f.board))F.board='Velg et board.';
+    if(Object.keys(F).length)return feilfokus();
+    const ny=f.board==='+';if(ny&&!c.boards.includes('Endringsmeldinger'))c.boards.push('Endringsmeldinger');Object.assign(k.cat,{prosjekt:f.cprosjekt,bibliotek:f.bibliotek,mappe:f.mappe,board:ny?'Endringsmeldinger':f.board});if(nytt)k.team={};
+    ferdig(`${ny?'Boardet «Endringsmeldinger» er opprettet i Catenda. '+BOARDTILGANG:'Opplysningene om Catenda er lagret.'}${nytt?' Fordel teamene i det nye prosjektet.':''}`)},
+  webhooks(id){Object.assign(K(id).cat,{ny:true,endret:true});ferdig('Webhooks er registrert i Catenda for nye og endrede saker.')},
+  lagreTeam(id){const t=Object.fromEntries(Object.entries(S.f.team).filter(x=>x[1]!=='-')),v=Object.values(t);S.feil={};if(!v.includes('BH')||!v.includes('TE'))S.feil.team='Velg minst ett team for byggherren og ett for totalentreprenøren.';if(!S.f.en)S.feil.en='Bekreft at teamene hører til samme totalentreprenør.';if(Object.keys(S.feil).length)return feilfokus();K(id).team=t;ferdig('Teamene er lagret.')},
+  lagreSum(id){const n=tall(S.f.sum);if(!n){S.feil={sum:'Skriv kontraktssummen.'};return feilfokus()}K(id).sum=n;ferdig('Kontraktssummen er lagret.')},
+  lagreMulkt(id){S.feil=mulktfeil(S.f);if(Object.keys(S.feil).length)return feilfokus();K(id).dag=mulktfra(S.f);ferdig('Dagmulkten er lagret og gjelder alle fristene i kontrakten.')},
+  mulktmaate(x){S.f[x+'fast']=!S.f[x+'fast'];for(const y of ['p','m','f'])delete S.feil[x+y];fokus='f-'+x+(S.f[x+'fast']?'f':'p')},
+  lagreFrister(id){const k=K(id),l=S.kf.frister;S.feil={};if(S.kf.frist!=null)S.feil.frist=FRISTAAPEN(S.kf);else if(datofeil(l))S.feil.frister=DATOFEIL;else if(k.saker>0&&l.some(f=>f.fast&&!f.dato))S.feil.frister='En registrert frist må ha en dato. Den kan ikke fjernes når kontrakten har saker.';
+    if(Object.keys(S.feil).length)return feilfokus();const foer=hardelfrist(k.frister);k.frister=l.filter(f=>f.dato).map(({fast,...f})=>f);ferdig(`Fristene er lagret.${!foer&&hardelfrist(k.frister)?' Kontroller satsen for delfrister under Dagmulkt.':''}`)},
+  fristApne(i){const L=FL(),f=i==='ny'?{nr:'',navn:'',dato:''}:L.frister[i];L.frist=i==='ny'?'ny':+i;S.feil={};Object.assign(S.f,{fnavn:f.navn,fnr:f.nr,fdato:f.dato,fdm:!!f.dm,fo:!!f.o});fokus=i==='ny'?'f-fnavn':'f-frist'},
+  fristAvbryt(){FL().frist=null;S.feil={};fokus='f-frister'},
+  fristFjern(i){const L=FL();L.frister.splice(+i,1);L.frist=null;S.feil={};fokus='f-frister'},
+  fristLagre(){klipp(S.f);const L=FL(),i=L.frist,F=S.feil=fristfeil(S.f,i==='ny'),andre=L.frister.filter((_,j)=>j!==i),f=fristav(S.f);if(!F.fnavn&&andre.some(x=>x.navn.toLowerCase()===f.navn.toLowerCase()))F.fnavn='Kontrakten har alt en frist med dette navnet.';if(f.nr&&andre.some(x=>x.nr===f.nr))F.fnr='Kontrakten har alt en frist med dette nummeret.';
+    if(Object.keys(F).length)return feilfokus();if(i==='ny')L.frister.push(f);else L.frister[i]={...L.frister[i],...f};sorter(L.frister);L.frist=null;fokus='f-frister'},
+  nyKontrakt(pid){S.egen=S.egetnavn=false;S.ny=NY();S.f=NYF();S.feil={};if(pid){S.ny.pid=pid;S.f.brevnavn=bnavn(P(pid));S.f.kode=forslag(S.f.brevnavn)}behold=null;nyKlar=true;gaa('ny')},
+  nyVelg(t,id){if(t==='p')S.ny.pid=id;else S.ny.oko=id;if(!S.egetnavn){S.f.brevnavn=t==='p'?bnavn(P(id)):'';if(!S.egen)S.f.kode=forslag(S.f.brevnavn)}delete S.feil.prosjekt;fokus='f-navn'},
+  nyBytt(){Object.assign(S.ny,{pid:null,oko:null,man:null});fokus='f-prosjekt'},
+  nyMan(){S.ny.man=true;const nr=/^\d[\dA-Z]{5,}$/i.test(S.ny.q.trim());S.f.pnavn=nr?'':S.ny.q;S.f.pnr=nr?S.ny.q.trim().toUpperCase():'';if(!S.egen)S.f.kode=forslag(S.f.pnavn);delete S.feil.prosjekt;fokus='f-pnavn'},
+  nyCat(x){const n=S.ny,f=S.f,c=DB.catenda.find(y=>y.navn===x);n.cat=x||null;for(const y of ['cat','bibliotek','mappe','board','team','en'])delete S.feil[y];
+    if(!c){for(const y of ['bibliotek','mappe','board','team','en'])delete f[y];fokus='f-cat';return}
+    Object.assign(f,stdcat(c),{team:stdteam(c.team),en:false});n.catapen=!f.bibliotek||!f.mappe;n.alleteam=Object.keys(f.team).length<2;fokus=n.catapen?'f-mappe':'t-nycat'},
+  nyCatapne(){S.ny.catapen=true;fokus='f-bibliotek'},
+  nyAlleteam(){S.ny.alleteam=true;fokus='f-team'},
+  registrer(){const n=S.ny,f=S.f,F=S.feil={};klipp(f);f.kode=(f.kode||'').trim().toUpperCase();
+    if(!n.pid&&!n.oko&&!n.man)F.prosjekt='Velg prosjektet.';if(n.man){f.pnr=(f.pnr||'').trim().toUpperCase();if(!f.pnavn)F.pnavn='Skriv prosjektets navn.';const nf=numfeil(f.pnr);if(nf)F.pnr=nf}
+    if(!f.navn)F.navn='Skriv kontraktens navn.';if(!f.bh)F.bh='Skriv navnet på byggherren.';if(!f.te)F.te='Skriv navnet på totalentreprenøren.';if(!f.brevnavn)F.brevnavn='Skriv navnet slik det står i kontrakten.';const kf=kodefeil(f.kode);if(kf)F.kode=kf;
+    if(!n.cat)F.cat='Velg Catenda-prosjektet.';else{if(!f.bibliotek)F.bibliotek='Velg biblioteket.';if(!f.mappe)F.mappe='Velg mappen.';if(!f.board)F.board='Velg et board.';
+      const v=Object.values(f.team).filter(x=>x!=='-');if(v.length){if(!v.includes('BH')||!v.includes('TE'))F.team='Velg minst ett team for hver part, eller sett alle til «Ikke med» og fordel dem senere.';if(!f.en)F.en='Bekreft at teamene hører til samme totalentreprenør.'}}
+    Object.assign(F,mulktfeil(f));if(f.sum&&!tall(f.sum))F.sum='Skriv kontraktssummen med tall.';if(n.frist!=null)F.frist=FRISTAAPEN(n);else if(datofeil(n.frister))F.frister=DATOFEIL;
+    if(Object.keys(F).length)return feilfokus();
+    let pid=n.pid;if(!pid){pid='ny'+Date.now();DB.prosjekter.push({id:pid,oko:n.oko,her:n.man?{navn:f.pnavn,nr:f.pnr||''}:{}})}
+    const nyttboard=f.board==='+';if(nyttboard)DB.catenda.find(x=>x.navn===n.cat).boards.push(STD.board);
+    const id='k'+Date.now();DB.kontrakter.push({id,pid,kode:f.kode,navn:f.navn,te:f.te,teorg:f.teorg||'',brevnavn:f.brevnavn,websak:f.websak||'',terep:f.terep||'',terolle:f.terolle||'',bh:f.bh,bhrep:f.bhrep||'',bhrolle:f.bhrolle||'',saker:0,bhorg:f.bhorg||'',sum:tall(f.sum),dag:{...mulktfra(f),...(hardelfrist(n.frister.filter(x=>x.dato))?{}:{bp:MULKT.bp,bm:MULKT.bm,bf:null})},frister:n.frister.filter(x=>x.dato),team:Object.fromEntries(Object.entries(f.team).filter(x=>x[1]!=='-')),cat:{prosjekt:n.cat,bibliotek:f.bibliotek,mappe:f.mappe,board:nyttboard?STD.board:f.board,ny:true,endret:true}});
+    behold=`Kontrakten er registrert som ${f.kode}. ${nyttboard?'Boardet «Endringsmeldinger» og webhooks':'Webhooks'} er opprettet i Catenda.${nyttboard?' '+BOARDTILGANG:''}`;gaa('k-'+id)},
+  nullstill(){DB=startdata();S={...S,q:'',bare:false,apen:null,f:{},feil:{},kvitt:null,ny:NY()};gaa('prosjekter')}
+};
+let behold=null,nyKlar=false;
+
+/* Tegningen */
+const SPOR={prosjekter:'U-1 · U-14 · D-1',ny:'U-4 · U-5 · U-6 · U-7 · U-10 · U-11 · U-12 · D-1 · D-3 · D-5 · D-6 · D-8',p:'U-2 · U-8 · U-14 · D-2 · D-4',koble:'U-9 · D-7',k:'U-2 · U-3 · U-5 · U-10 · U-11 · U-12 · U-13 · D-3 · D-4 · D-6 · D-7 · D-8'};
+function proto(){const r=(n,v,a)=>`<div class="rad3" role="radiogroup" aria-label="${n}">${a.map(([x,l])=>`<label><input type="radio" name="p-${v}" data-p="${v}" value="${x}" ${S[v]===x?'checked':''}>${l}</label>`).join('')}</div>`;
+  document.getElementById('proto').innerHTML=`<aside class="proto" aria-label="Valg for prototypen"><span>Prototype 16 med fiktive data</span><span class="gruppen">Økonomisystemet ${r('Økonomisystemet','imp',[['paa','Hentet'],['feilet','Feilet'],['av','Ikke på plass']])}</span><label class="kryss"><input type="checkbox" data-c="merk" ${S.merk?'checked':''}>Vis sporbarhet</label>${lenke('nullstill','Start på nytt')}</aside>`}
+function tegn(){const h=location.hash.slice(1)||'prosjekter',id=h.replace(/^(p|k|koble)-/,'');let v;
+  if(h==='ny')v=nyside();else if(h.startsWith('koble-')&&P(id)&&!P(id).oko&&S.imp!=='av')v=kobleside(P(id));
+  else if(h.startsWith('p-')||h.startsWith('koble-')){const p=P(id);v=!p?oversikt():prosjektside(p)}
+  else if(h.startsWith('k-')&&K(id))v=kontraktside(K(id));else v=oversikt();
+  const a=document.activeElement,aid=a?.id,pos=/^(search|text)$/.test(a?.type)?a.selectionStart:null;
+  /* Hver visning har ankeret sitt og punktene i BF-54, så forprøven kan følge dem. */
+  const alle=['prosjekter','ny',...DB.prosjekter.flatMap(p=>['p-'+p.id,'koble-'+p.id]),...DB.kontrakter.map(k=>'k-'+k.id)],her=alle.includes(h)?h:'prosjekter';
+  document.getElementById('app').innerHTML=topp()+alle.map(x=>{const sp=SPOR[x.split('-')[0]];return x===her?`<div id="${x}" data-spor="${sp}">${S.merk?`<p class="spor">Punktene i BF-54: ${sp}</p>`:''}${v}</div>`:`<div id="${x}" data-spor="${sp}" hidden></div>`}).join('');proto();
+  const m=fokus||aid,el=m&&document.getElementById(m);if(el){el.focus({preventScroll:!fokus});if(pos!=null&&!fokus&&el.setSelectionRange)el.setSelectionRange(pos,pos);if(fokus)el.scrollIntoView({block:'center'})}
+  fokus=null}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-h]');if(!b)return;const s=b.dataset.h,i=s.indexOf(':'),n=i<0?s:s.slice(0,i),a=i<0?'':s.slice(i+1),for1=location.hash;
+  H[n](...(n==='nyCat'?[a]:a.split(',')));if(location.hash===for1)tegn()});
+const mulktnaa=()=>{const m=document.getElementById('mulktgir');if(m)m.textContent=mulktgir();if(m)document.querySelectorAll('[data-avvik]').forEach(x=>{x.textContent=avviker(mulktfra(S.f),x.dataset.avvik)?AVVIK:''});document.querySelectorAll('[data-gir]').forEach(x=>{x.textContent=verdigir(FL().frister[x.dataset.gir],fristmulkt())})};
+document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
+  if(d.q){const[a,b]=d.q.split('.');if(b)S[a][b]=t.value;else S[a]=t.value;tegn()}
+  else if(d.fv){FL().frister[d.fv].verdi=tall(t.value);mulktnaa()}
+  else if(d.fd){const l=FL().frister;l[d.fd].dato=t.value;t.closest('tr').classList.toggle('uten',!t.value);document.getElementById('fristtall').textContent=fristtall(l)}
+  else if(d.f){if(d.f==='kode')S.egen=!!t.value;if(d.f==='brevnavn')S.egetnavn=!!t.value;S.f[d.f]=t.type==='checkbox'?t.checked:t.value;if(location.hash==='#ny'&&(d.f==='brevnavn'||(d.f==='pnavn'&&!S.f.brevnavn))&&!S.egen){S.f.kode=forslag(t.value);const k=document.getElementById('f-kode');if(k)k.value=S.f.kode}if(['sum','ap','am','af','bp','bm','bf'].includes(d.f))mulktnaa();if(d.f==='te'){const st=document.getElementById('sammete');if(st)st.hidden=t.value===naa().te}{const tn=document.getElementById('tenavn');if(tn&&d.f==='te'&&location.hash==='#ny')tn.textContent=t.value||'samme totalentreprenør'}const mm=document.getElementById('merking');if(mm)mm.querySelector('b').textContent=((S.f.kode||'').trim().toUpperCase()||'…')+'-KOE-001-01';const nykode=S.feil.kode&&(d.f==='kode'||!S.egen&&location.hash==='#ny'&&['brevnavn','pnavn'].includes(d.f));if(S.feil[d.f]||nykode){delete S.feil[d.f];if(nykode)delete S.feil.kode;tegn()}}});
+document.addEventListener('change',ev=>{const t=ev.target,d=t.dataset;
+  if(d.r){S.f[d.r]=t.value;if(d.r==='cprosjekt'){const k=naa(),c=catvalg(k,t.value);Object.assign(S.f,t.value===k.cat.prosjekt?{bibliotek:k.cat.bibliotek,mappe:k.cat.mappe,board:k.cat.board||stdcat(c).board}:stdcat(c));for(const y of ['bibliotek','mappe','board'])delete S.feil[y]}delete S.feil[d.r];tegn();const x=document.querySelector(`[data-r="${d.r}"][value="${CSS.escape(t.value)}"]`);x?.focus()}
+  else if(d.dm){const f=FL().frister[d.dm];f.dm=t.checked;tegn();document.querySelector(t.checked&&!f.o&&document.getElementById('fv'+d.dm)?'#fv'+d.dm:`[data-dm="${d.dm}"]`)?.focus()}
+  else if(d.team){S.f.team[d.team]=t.value;if(S.feil.team){delete S.feil.team;tegn();document.querySelector(`[data-team="${CSS.escape(d.team)}"]:checked`)?.focus()}}
+  else if(d.c){S[d.c]=t.checked;tegn()}
+  else if(d.p){S[d.p]=t.value;S.apen=null;tegn();document.querySelector(`[data-p="${d.p}"]:checked`)?.focus()}});
+function naviger(){S.apen=null;S.kvitt=behold;behold=null;if(location.hash==='#ny'){if(!nyKlar){S.ny=NY();S.f=NYF()}nyKlar=false}else S.f={};S.feil={};{const kp=location.hash.startsWith('#koble-')&&P(location.hash.slice(7));S.koble={q:kp&&kp.her.nr||'',nr:null}}tegn();scrollTo(0,0);document.querySelector('h1')?.focus({preventScroll:true})}
+addEventListener('hashchange',naviger);
+window.claude?.hot?.snapshot?.(()=>({DB,S}));
+const start=d=>{if(d?.DB){DB=d.DB;S=d.S}tegn()};
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start();
+}
+</script>
+</body>
+</html>
