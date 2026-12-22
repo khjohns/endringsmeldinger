@@ -29,7 +29,9 @@ import {
   type UtsagnIEndringsordren,
 } from './endringsordre.ts';
 import { venterPaaSvar } from './predikater.ts';
+import { kjedene, type Kjede } from './kjedene.ts';
 import {
+  kroner,
   summene,
   telling,
   type Differansen,
@@ -207,11 +209,11 @@ export interface Rapporten {
   gruppene: { gruppe: Rapportgruppe; summer: Rapportsummer }[];
   koene: Koerad[];
   endringsordrene: Endringsordrerad[];
+  /** Kjedene etter U-18 i BF-53. En sak kan stå i flere. */
+  kjedene: Kjede[];
   /** Sakene kjernen ikke forstår: uten tall, og ikke med i summene (S-5 A, MM-U45 punkt 11). */
   ikke_forstaatt: { sak_id: string; sakstittel: string | null }[];
 }
-
-const kroner = (oere: bigint | null): number | null => (oere === null ? null : tilTall(oere));
 
 const dagerMellom = (fra: string, til: string): number =>
   Math.round((Date.parse(til) - Date.parse(fra)) / 86_400_000);
@@ -495,6 +497,14 @@ export function rapporten(saker: readonly SakITellingen[], dato: string): Rappor
     })),
     koene: [...koerader.values()],
     endringsordrene: [...endringsordrerader.values()],
+    kjedene: kjedene({
+      koene: telt.koene.map((k) => sakene.get(k.sak)!),
+      utsagn: new Map([...eoene.values()].flatMap((e) => [...e.utsagn])),
+      navn,
+      kravene: oppslag.kravene,
+      koerader,
+      endringsordrerader,
+    }),
     ikke_forstaatt: saker
       .filter((s) => !s.u.forstaatt)
       .map((s) => ({ sak_id: s.sakId, sakstittel: sakstittelen(s.lest) })),

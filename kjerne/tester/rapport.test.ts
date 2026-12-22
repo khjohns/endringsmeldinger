@@ -543,6 +543,159 @@ describe('raden for en endringsordre', () => {
   });
 });
 
+describe('kjedene (U-18 i BF-53)', () => {
+  /** Koden og navnene på utsagnene, eller koden og det krevde, for hvert ledd. */
+  const leddene = (kjede: Rapporten['kjedene'][number]) =>
+    kjede.ledd.map((l) =>
+      l.art === 'krav' ? [l.sak_id, l.krevd] : [l.sak_id, ...l.utsagn.map((x) => x.navn)]
+    );
+
+  it('poster som bestrides samlet, har én kjede og ett regnestykke (svar 1 A 22.12)', async () => {
+    const { kjedene } = await rapportFor(bevissaken('F-3175-6'));
+    expect(kjedene.map(leddene)).toEqual([
+      [
+        ['KOE-17', null],
+        ['EO-16', 'V1', 'V2'],
+        ['KOE-6', 120_000],
+        ['EO-22', 'V1'],
+      ],
+    ]);
+    expect(kjedene[0].ledd.map((l) => l.fra)).toEqual([[], ['KOE-17'], ['EO-16'], ['KOE-6']]);
+    expect(kjedene[0].regnestykker, 'en av de bestridte postene er uten beløp').toEqual([
+      { art: 'tillegg', ved: 'V9', nye: null, erstattede: null, tillegg: null },
+    ]);
+  });
+
+  it('poster som ikke henger sammen, har hver sin kjede, også i samme endringsordre (svar 1 A 22.12)', async () => {
+    const { kjedene } = await rapportFor(bevissaken('F-3175-9'));
+    expect(kjedene.map(leddene)).toEqual([
+      [
+        ['KOE-17', 180_000],
+        ['EO-14', 'V1'],
+        ['KOE-2', 300_000],
+      ],
+      [
+        ['KOE-17', null],
+        ['EO-14', 'V2'],
+        ['KOE-5', null],
+        ['EO-30', 'V1'],
+      ],
+    ]);
+  });
+
+  it('kjeden har uenigheten mens et krav bestrider, og tillegget når den er gjort opp', async () => {
+    const steg = bevissaken('F-3175-1');
+    const uenigheten = (await rapportFor(steg)).kjedene;
+    expect(leddene(uenigheten[0])).toEqual([
+      ['KOE-17', 300_000],
+      ['EO-14', 'V1'],
+      ['KOE-20', 300_000],
+      ['EO-20', 'V1'],
+      ['KOE-30', 300_000],
+    ]);
+    expect(uenigheten[0].regnestykker).toMatchObject([
+      {
+        art: 'uenighet',
+        sak_id: 'KOE-30',
+        krevd: 300_000,
+        i_endringsordren: 240_000,
+        differanse: 60_000,
+      },
+    ]);
+    expect((await rapportFor(steg, 6)).kjedene[0].regnestykker).toEqual([
+      { art: 'tillegg', ved: 'V7', nye: 240_000, erstattede: 180_000, tillegg: 60_000 },
+    ]);
+  });
+
+  it('et avslag har kjede og teller som 0 kr (svar 2 A 22.12, EO-U61)', async () => {
+    const { kjedene } = await rapportFor(bevissaken('F-3175-3'));
+    expect(kjedene.map(leddene)).toEqual([
+      [
+        ['KOE-17', 80_000],
+        ['EO-14', null],
+        ['KOE-3', 80_000],
+        ['EO-21', 'V1'],
+      ],
+    ]);
+    expect(kjedene[0].regnestykker).toMatchObject([
+      { nye: 50_000, erstattede: 0, tillegg: 50_000 },
+    ]);
+  });
+
+  it('kjeden for fristen har dagene per frist og ikke noe regnestykke (svar 2 A 22.12)', async () => {
+    const steg = bevissaken('F-3175-8');
+    const { kjedene, endringsordrene } = await rapportFor(steg);
+    expect(kjedene).toMatchObject([
+      {
+        spor: 'frist',
+        ledd: [
+          { sak_id: 'KOE-17', krevd: null, frister: [{ dager: 40 }] },
+          { sak_id: 'EO-14', utsagn: [{ id: 'F1' }] },
+          { sak_id: 'KOE-2', krevd: null, frister: [{ dager: 40 }] },
+          { sak_id: 'EO-20', utsagn: [{ id: 'F7' }] },
+        ],
+        regnestykker: [],
+      },
+    ]);
+    const postene = steg.flatMap(({ poster = [] }) => poster as { frister: { dager: number }[] }[]);
+    expect(
+      endringsordrene.flatMap((e) => e.fristposter.map((p) => p.frister.map((f) => f.dager))),
+      'dagene i postene står i radene kjeden viser til'
+    ).toEqual(postene.map((p) => p.frister.map((f) => f.dager)));
+  });
+
+  it('kravet har bare beløpet for det postene i kjeden svarer på (svar 3 A 22.12)', async () => {
+    const { kjedene } = await rapportFor([
+      paaberopelsen('KOE-17'),
+      vederlagskravet('KOE-17', [{ belop: 300_000 }, { belop: 50_000 }]),
+      endringsordren(
+        'EO-1',
+        ['KOE-17'],
+        [posten(['KOE-17-v#P1'], 180_000, 'V1'), posten(['KOE-17-v#P2'], 50_000, 'V2')]
+      ),
+      {
+        ...paaberopelsen('KOE-18', 'endring', 'endringsordre'),
+        bestrider: { sak: 'EO-1', utsagn: ['V1'] },
+      },
+      vederlagskravet('KOE-18', [{ belop: 300_000 }]),
+    ]);
+    expect(kjedene.map(leddene)).toEqual([
+      [
+        ['KOE-17', 300_000],
+        ['EO-1', 'V1'],
+        ['KOE-18', 300_000],
+      ],
+    ]);
+    expect(kjedene[0].ledd[0]).toMatchObject({ krav: [{ betegnelse: 'P1' }] });
+  });
+
+  it('utsagn i to endringsordrer som erstattes samlet, står i én kjede, og hvert ledd viser hva det følger av', async () => {
+    const { kjedene } = await rapportFor(bevissaken('F-3175-K7'));
+    const [vederlag, frist] = kjedene;
+    expect([vederlag.spor, frist.spor, kjedene.length]).toEqual(['vederlag', 'frist', 2]);
+    expect(Object.fromEntries(vederlag.ledd.map((l) => [l.sak_id, l.fra]))).toEqual({
+      'KOE-17': [],
+      'KOE-4': [],
+      'EO-10': ['KOE-17'],
+      'EO-20': ['KOE-4'],
+      'KOE-2': ['EO-10'],
+      'KOE-3': ['EO-20'],
+      'EO-30': ['KOE-2', 'KOE-3'],
+    });
+    const plass = (kode: string) => vederlag.ledd.findIndex((l) => l.sak_id === kode);
+    for (const l of vederlag.ledd)
+      for (const sakId of l.fra) expect(plass(sakId)).toBeLessThan(plass(l.sak_id));
+    expect(vederlag.regnestykker).toMatchObject([
+      { nye: 220_000, erstattede: 180_000, tillegg: 40_000 },
+    ]);
+  });
+
+  it('en sak der ingen post er bestridt eller erstattet, har ingen kjede', async () => {
+    const { kjedene } = await rapportFor(bevissaken('F-3175-1'), 3);
+    expect(kjedene).toEqual([]);
+  });
+});
+
 describe('gruppene (S-3 B, T-1 A)', () => {
   const stegene = [
     paaberopelsen('KOE-17'),

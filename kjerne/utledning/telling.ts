@@ -5,7 +5,7 @@
  * rettslig har avtalt (EO-U59). Rapporten (#3098) leser dem.
  */
 
-import { beloep, type Oere } from '../regler/beloep.ts';
+import { beloep, tilTall, type Oere } from '../regler/beloep.ts';
 import {
   fasteBeloepIKravet,
   kravposterI,
@@ -344,8 +344,19 @@ function differansen(
   };
 }
 
+/** Det krevde for hver kravpost og for den særskilte vederlagsjusteringen, etter det de gjelder. */
+export const krevdPerKrav = (u: Utledning): Map<string, Oere | null> =>
+  new Map(
+    (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) =>
+      kravetIGruppen(u, g).map((k) => [k.post.gjelder, k.krevd] as const)
+    )
+  );
+
+/** Beløpet i kroner for en rad, eller `null` når det er ukjent. */
+export const kroner = (oere: Oere | null): number | null => (oere === null ? null : tilTall(oere));
+
 /** Summen, eller `null` når et av beløpene er ukjent. */
-const summenAv = (beloepene: readonly (Oere | null)[]): Oere | null =>
+export const summenAv = (beloepene: readonly (Oere | null)[]): Oere | null =>
   beloepene.reduce<Oere | null>((sum, b) => (sum === null || b === null ? null : sum + b), 0n);
 
 /**

@@ -11774,6 +11774,33 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['(erstatterVederlag ? g.nye.at(-1) : undefined)', 'undefined']],
     mal: ['et avslag som alene erstatter en post med beløp, har tillegget'],
   },
+  {
+    id: 'F3098n',
+    feilklasse: 'postene i en samlet bestridelse får hver sin kjede (svar 1 A 22.12 i #3098)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [
+      [
+        'for (const b of alle) for (const id of b.bestridt) koble(b, id);',
+        'for (const b of alle) koble(b, b.bestridt[0]);',
+      ],
+    ],
+    mal: ['poster som bestrides samlet, har én kjede'],
+  },
+  {
+    id: 'F3098o',
+    feilklasse: 'kjeden viser tillegget mens et krav fortsatt bestrider (U-18 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (uenighetene.length) return uenighetene;', '']],
+    mal: ['kjeden har uenigheten mens et krav bestrider'],
+  },
+  {
+    id: 'F3098p',
+    feilklasse:
+      'kravet i kjeden har beløpet for hele kravet, ikke bare det posten svarer på (svar 3 A 22.12 i #3098)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['kravene.map((k) => krevd.get(k) ?? null)', '[...krevd.values()]']],
+    mal: ['kravet har bare beløpet for det postene i kjeden svarer på'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
