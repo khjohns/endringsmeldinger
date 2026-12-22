@@ -10,8 +10,9 @@ import { sakskodeFra } from '../../kjerne/tester/brukerforloep.ts';
 import { kjoer, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../kjerne/tester/klient.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import { rapportsvaret } from '../rapport.ts';
+
 import type { Rapportsvaret } from '../../src/lib/kontroll/rapport.ts';
+import { rapportsvaret } from '../../src/lib/kontroll/rapportsvaret.ts';
 import { rapportfila } from '../rapportark.ts';
 import { arbeidsbok, kolonnen, type Celle } from '../xlsx.ts';
 import { filene, lesArkene, medOverskrift, type LestCelle } from './xlsxleser.ts';

@@ -185,7 +185,8 @@ export function treff(linje: Sakslinje, soek: string, eo: Endringsordrer): boole
 export const utkastetTreff = (utkast: Utfylling, soek: string) =>
   soekeTreff(soek, [utkast.tittel, utkastetsForhold(utkast)]);
 
-function soekeTreff(soek: string, tekster: (string | null | undefined)[]) {
+/** Om søket står i en av tekstene, uansett store og små bokstaver. Et tomt søk treffer alt. */
+export function soekeTreff(soek: string, tekster: (string | null | undefined)[]) {
   const q = soek.trim().toLocaleLowerCase('nb');
   return !q || tekster.some((t) => t?.toLocaleLowerCase('nb').includes(q));
 }

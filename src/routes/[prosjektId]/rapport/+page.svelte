@@ -4,6 +4,7 @@
   import { resolve } from '$app/paths';
   import { hentRapporten, hentRapportenSomExcel } from '#lib/api/rapport.ts';
   import Rapport from '#lib/components/varden/Rapport.svelte';
+  import { rapportadresse } from '#lib/components/varden/rapportadresse.svelte.ts';
   import { projectToMeta } from '#lib/constants/projectMeta.ts';
   import { projectStore } from '#lib/stores/project.svelte.ts';
 
@@ -13,12 +14,15 @@
     queryFn: () => hentRapporten(prosjektId),
     enabled: !!prosjektId,
   }));
+  const adresse = rapportadresse();
   const projectMeta = $derived(projectToMeta(projectStore.current, prosjektId));
 </script>
 
 <svelte:head><title>Rapport – {projectMeta.name} – Termino</title></svelte:head>
 
 <Rapport
+  bind:valg={adresse.valg}
+  tilbakeTil={adresse.tilbakeTil}
   rapport={query.data ?? null}
   laster={query.isLoading}
   feil={query.isError

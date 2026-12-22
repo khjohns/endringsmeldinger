@@ -154,6 +154,7 @@ src/lib/components/varden/vederlagsoversikt.ts → kjerne/spor/vederlag/tekst.ts
 src/lib/kjernesak/brevtekst.ts → kjerne/format/leser.ts
 src/lib/kjernesak/brevtekst.ts → kjerne/kommandoer/opprettelse.ts
 src/lib/kjernesak/brevtekst.ts → kjerne/kommandoer/skriving.ts
+src/lib/kjernesak/demorapport.ts → kjerne/versjon.ts
 src/lib/kjernesak/demosak.ts → kjerne/kommandoer/opprettelse.ts
 src/lib/kjernesak/demosak.ts → kjerne/kommandoer/skriving.ts
 src/lib/kjernesak/demosak.ts → kjerne/versjon.ts
@@ -196,3 +197,6 @@ src/lib/kjernesak/vederlagssvar.ts → kjerne/spor/forhold/frysing.ts
 src/lib/kontroll/kroppsfelt.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/kommandoer/kommando.ts
+src/lib/kontroll/rapportsvaret.ts → kjerne/format/leser.ts
+src/lib/kontroll/rapportsvaret.ts → kjerne/sakstyper/register.ts
+src/lib/kontroll/rapportsvaret.ts → kjerne/utledning/rapport.ts

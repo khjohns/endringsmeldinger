@@ -5,14 +5,28 @@
 -->
 <script lang="ts">
   import { kroner } from '#lib/kjernesak/endringsordre.ts';
-  import type { Rapportsummer } from '#kjerne/utledning/rapport.ts';
-  import { KAN_IKKE_REGNES } from '#lib/kontroll/rapport.ts';
+  import { KAN_IKKE_REGNES, type Rapportsvaret } from '#lib/kontroll/rapport.ts';
   import { antalleneIFristen, antalleneIKrevd, linjer, type Linje } from './rapporten';
+  import Knapp from './Knapp.svelte';
+  import { sakeneI } from './rapportutvalg';
+  import type { Utvalg } from './rapportvalg';
   import { medSkille, RAPPORTEN as T } from './tekster';
 
-  let { summer: s }: { summer: Rapportsummer } = $props();
+  let {
+    rapport,
+    utvalg,
+    onvelg,
+  }: {
+    rapport: Rapportsvaret;
+    /** Nøkkeltallet leseren undersøker sakene bak (U-5). */
+    utvalg: Utvalg | null;
+    onvelg: (utvalg: Utvalg) => void;
+  } = $props();
+
+  const s = $derived(rapport.hele_prosjektet);
 
   interface Tallet {
+    utvalg: Utvalg;
     navn: string;
     verdi: string;
     linjer: Linje[];
@@ -23,6 +37,7 @@
     const bareUkjent = !eo.poster && eo.uten_beloep + eo.fradrag_uten_beloep > 0;
     return [
       {
+        utvalg: 'krevd',
         navn: T.vederlagUtenforEo,
         verdi:
           !krevd.krav && krevd.uten_beloep + krevd.varslet > 0
@@ -31,6 +46,7 @@
         linjer: linjer(antalleneIKrevd(s, T.kravMedBeloep) || T.krav(0)),
       },
       {
+        utvalg: 'i-eo',
         navn: T.vederlagIEo,
         verdi: bareUkjent ? T.beloepMangler : kroner(eo.sum),
         linjer: [
@@ -49,6 +65,7 @@
         ],
       },
       {
+        utvalg: 'uenighet',
         navn: T.uenighet,
         verdi:
           !uenighet.regnet && uenighet.kan_ikke_regnes ? KAN_IKKE_REGNES : kroner(uenighet.sum),
@@ -62,18 +79,39 @@
     ];
   });
   const fristen = $derived<Tallet[]>([
-    { navn: T.fristUtenforEo, verdi: T.krav(s.frist.krav), linjer: linjer(antalleneIFristen(s)) },
-    { navn: T.fristIEo, verdi: T.endringsordrer(s.frist.endringsordrer), linjer: [] },
+    {
+      utvalg: 'frist',
+      navn: T.fristUtenforEo,
+      verdi: T.krav(s.frist.krav),
+      linjer: linjer(antalleneIFristen(s)),
+    },
+    {
+      utvalg: 'frist-i-eo',
+      navn: T.fristIEo,
+      verdi: T.endringsordrer(s.frist.endringsordrer),
+      linjer: [],
+    },
   ]);
 </script>
 
 {#snippet raden(tallene: Tallet[], klasse: string)}
   <dl class={klasse}>
     {#each tallene as t (t.navn)}
-      <div>
+      <div class:valgt={t.utvalg === utvalg}>
         <dt>{t.navn}</dt>
         <dd class="verdi">{t.verdi}</dd>
         {#each t.linjer as l (l.tekst)}<dd class="under {l.art ?? ''}">{l.tekst}</dd>{/each}
+        {#if sakeneI(t.utvalg, rapport).size}
+          <dd class="vis">
+            <Knapp
+              id="vis-{t.utvalg}"
+              variant="lenke"
+              kompakt
+              aria-pressed={t.utvalg === utvalg}
+              onclick={() => onvelg(t.utvalg)}>{T.visSakene[t.utvalg]}</Knapp
+            >
+          </dd>
+        {/if}
       </div>
     {/each}
   </dl>
@@ -105,13 +143,29 @@
     border-top: var(--rule);
   }
   dl > div {
+    display: flex;
+    flex-direction: column;
     padding: 16px 20px;
+  }
+  /* Samme flate og strek som feltet som er med i tallet, i tabellen. */
+  dl > div.valgt {
+    background: var(--surface-selected);
+    box-shadow: inset 0 -2px 0 var(--ink);
   }
   dl > div + div {
     border-left: var(--rule-subtle);
   }
   dl > div:first-child {
     padding-left: 0;
+  }
+  dl > div.valgt:first-child {
+    margin-left: -20px;
+    padding-left: 20px;
+  }
+  /* Knappene i en rad står på samme linje. */
+  .vis {
+    margin-top: auto;
+    padding-top: var(--spacing-2);
   }
   dt {
     color: var(--ink-3);
@@ -155,6 +209,16 @@
     }
     .frist > div {
       padding: 12px 12px 14px;
+    }
+    .vederlag > div.valgt,
+    .frist > div.valgt:first-child {
+      margin-left: calc(-1 * var(--rapportkant));
+      padding-left: var(--rapportkant);
+    }
+    .vederlag > div.valgt,
+    .frist > div.valgt:last-child {
+      margin-right: calc(-1 * var(--rapportkant));
+      padding-right: var(--rapportkant);
     }
   }
 </style>

@@ -1,6 +1,8 @@
 import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
 import { NOEKKELTALLENE } from '#lib/kontroll/rapport.ts';
+import type { Filter, Sorteringsfelt, Utvalg } from '../rapportvalg';
 import { dato, haerdet, kl, kortDatoMedAar, liten, oppramset } from './format';
+import { SAKSLISTE } from './saksliste';
 
 /** Et ledd som ikke deles over to linjer. */
 const samlet = (tekst: string) => tekst.replaceAll(' ', '\u00a0');
@@ -10,6 +12,32 @@ const kortDato = (d: string) => samlet(kortDatoMedAar(d));
 
 /** Leddet kan deles etter «fradrag», så det får plass i en smal kolonne. */
 const fradrag = (n: number) => `${antall(n, 'fradrag')} uten beløp`;
+
+const VIS_SAKENE: Record<Utvalg, string> = {
+  krevd: 'Vis vederlagskravene',
+  'i-eo': 'Vis endringsordrene med vederlag',
+  uenighet: 'Vis kravene som bestrider',
+  frist: 'Vis fristkravene',
+  'frist-i-eo': 'Vis endringsordrene med frist',
+};
+const FILTERNAVN: Record<Filter, string> = {
+  'uten-svar': 'Uten registrert svar',
+  'uten-beloep': 'Uten beløp',
+  'ikke-med': 'Ikke med i summene',
+};
+/** Hvilke saker filteret tar med (T-2). */
+const FILTERFORKLARING: Record<Filter, string> = {
+  'uten-svar': 'Saker med en påberopelse eller et krav som ikke har et registrert svar.',
+  'uten-beloep':
+    'Saker der et vederlagskrav, en post eller et fradrag er uten beløp, eller vederlagskravet bare er varslet. Krav som er trukket eller inngår i en endringsordre, er ikke med.',
+  'ikke-med':
+    'Saker der et krav er trukket, bestrider en endringsordre eller inngår i en, og endringsordrer der alle postene er erstattet.',
+};
+const SORTERINGSNAVN: Record<Sorteringsfelt, string> = {
+  sak: 'Saksnummer',
+  vederlag: 'Krevd vederlag, størst først',
+  frist: 'Krevd frist, flest dager først',
+};
 
 /** Rapporten for prosjektet (BF-53). Forklaringen av summene står i `src/lib/kontroll/rapport.ts`. */
 export const RAPPORTEN = haerdet({
@@ -22,6 +50,7 @@ export const RAPPORTEN = haerdet({
   lastNed: 'Last ned som Excel',
   lasterNed: 'Henter fila …',
   filnavn: (prosjekt: string, d: string) => `Rapport ${prosjekt} ${d}.xlsx`,
+  utenExcel: 'Excel-fila er ikke med i demoen.',
   lastNedFeil: 'Beklager, Excel-fila ble ikke hentet. Prøv igjen om litt.',
   laster: 'Regner ut rapporten …',
   lastefeil: 'Rapporten kunne ikke hentes',
@@ -54,6 +83,65 @@ export const RAPPORTEN = haerdet({
     spoersmaal: 'Hva viser stolpen under et krevd beløp?',
     svar: 'Beløpet mot det største kravet som teller i summen. Krav uten beløp, trukne krav, krav som bestrider en endringsordre, og krav som inngår i en endringsordre, har ingen stolpe.',
   },
+
+  // Regnestykket bak et nøkkeltall (U-5 og U-15). Leddene settes sammen i `rapportutvalg.ts`.
+  visSakene: VIS_SAKENE,
+  fjernUtvalget: 'Fjern utvalget',
+  erSummenAvKrav: (n: number) => ` er summen av ${antall(n, 'krav')}`,
+  ingenKravHarBeloep: 'Ingen av kravene har et beløp.',
+  visesOgsaaIkkeIBeloepet: (uten: number, varslet: number) =>
+    `${oppramset([
+      ...(uten ? [antall(uten, 'krav uten beløp')] : []),
+      ...(varslet ? [antall(varslet, 'varsel', 'varsler')] : []),
+    ])} vises også, men er ikke med i beløpet`,
+  ingenPostHarBeloep: 'Ingen av postene har et beløp.',
+  erUtenBeloepIkkeMed: ' er uten beløp og er ikke med.',
+  antallUtenBeloepIkkeMed: (n: number) => `${n} poster er uten beløp og er ikke med.`,
+  overslagetEr: ({ sum, poster }: { sum: number; poster: number }, uten: number) =>
+    poster < uten
+      ? `Overslaget for ${poster} av dem er ${kroner(sum)}.`
+      : poster === 1
+        ? `Overslaget er ${kroner(sum)}.`
+        : `Overslagene er til sammen ${kroner(sum)}.`,
+  erFradragIkkeTrukket: (n: number) =>
+    ` er ${n === 1 ? 'et ' : ''}fradrag uten beløp og er ikke trukket fra.`,
+  antallFradragIkkeTrukket: (n: number) => `${n} fradrag er uten beløp og er ikke trukket fra.`,
+  summenForHoey: 'Det gjør summen for høy.',
+  erErstattetTellesIkke: ' er erstattet og telles ikke.',
+  antallErstattetTellesIkke: (n: number) => `${n} poster er erstattet og telles ikke.`,
+  minus: (krevd: string, iEo: string) => `${krevd} minus ${iEo}`,
+  iPosten: (navn: string) => `i ${navn} i `,
+  forAvslagetI: 'for avslaget i ',
+  differansenISaken: 'Differansen i ',
+  kanIkkeRegnesFordi: ' kan ikke regnes, fordi ',
+  kanIkkeRegnesI: (n: number) => `Differansen i ${antall(n, 'krav')} kan ikke regnes.`,
+  kravetErUtenBeloep: 'kravet er uten beløp. ',
+  erUtenBeloepet: ' er uten beløp. ',
+  leggesIkkeTilNoenSum: 'Beløpet legges ikke til noen sum.',
+  omFristforlengelse: ' om fristforlengelse',
+  ingenFristkrav: 'Ingen har krevd et antall dager.',
+  varslerVisesOgsaa: (n: number) =>
+    `${antall(n, 'varsel', 'varsler')} vises også, men er ikke med i antallet`,
+  dageneLeggesIkkeSammen: 'Dagene legges ikke sammen.',
+  harFristforlengelse: ' har fristforlengelse',
+  ikkeMedIBeloepet: 'Ikke med i beløpet',
+  ikkeMedIAntallet: 'Ikke med i antallet',
+
+  // Søket, filtrene og sorteringen (U-5 og U-12)
+  finnSak: 'Finn sak',
+  filterOgVisning: (n: number) => `Filter og visning${n ? ` (${n})` : ''}`,
+  visBare: 'Vis bare',
+  filternavn: FILTERNAVN,
+  filterforklaring: FILTERFORKLARING,
+  sorterEtter: SAKSLISTE.sorterEtter,
+  sorteringsnavn: SORTERINGSNAVN,
+  grupperEtterForhold: 'Grupper etter forhold',
+  viser: (n: number, av: number) => `Viser ${n} av ${av} saker.`,
+  vises: (n: number, av: number) => `${n} av ${av} saker vises`,
+  ingenTreffSoek: SAKSLISTE.ingenTreffSoek,
+  ingenTreff: 'Ingen saker passer med valgene.',
+  visAlleSakene: SAKSLISTE.visAlle,
+  endringsordrene: 'Endringsordrer',
 
   // Tabellen
   sakene: 'Sakene',

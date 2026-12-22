@@ -38,6 +38,7 @@
     nySakLenke,
     sak,
     sakslenke,
+    saksliste = '/demo',
   }: {
     forloep: Startjournal;
     punkt: string;
@@ -45,6 +46,8 @@
     sak?: string;
     /** Lenken til en annen sak i forløpet, fra «Knyttet til» (#3057). */
     sakslenke?: (sakId: string) => string;
+    /** Siden «Saker» fører til, over sakstittelen. */
+    saksliste?: string;
     Skjema?: typeof NySak;
     panel?: boolean;
     /** Prøver kravet med varslene gitt før (#3224). */
@@ -174,7 +177,7 @@
       {kvittering}
       spor={aapen.spor}
       endringsordre={kontrollpunkt.endringsordre}
-      saksliste="/demo"
+      {saksliste}
       {nySakLenke}
       oppslag={forloep.saker?.length ? aapen.demosak.oppslag : undefined}
       {sakslenke}
