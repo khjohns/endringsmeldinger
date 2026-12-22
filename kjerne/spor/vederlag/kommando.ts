@@ -1195,8 +1195,8 @@ function medVarslene(
  * Det som hindrer at dokumentet varslene i `gruppen` står i, registreres nå, eller `null`. Hver
  * korrespondanse registreres én gang (OV-U80), og varselet velges for registreringen som finnes
  * (OV-U84), som i fristen (#2082). Et vedlegg ved et varsel for en kravpost i saken avvises også når
- * dokumentet er et annet (VS-U55, #1993, #2144). To dokumenter
- * i samme krav er alt skilt fra hverandre (`medDokumentvarslene`), så saken er den før handlingen.
+ * dokumentet er et annet (VS-U55, #1993, #2144). To dokumenter i samme krav er alt skilt fra
+ * hverandre (`medDokumentvarslene`), så saken er den før handlingen.
  */
 function dokumentetISaken(
   gruppen: readonly OppgittVarsel[],
@@ -1205,18 +1205,16 @@ function dokumentetISaken(
   const dokumentet = gruppen[0]!.dokument;
   const innholdet = innholdetIVedleggene(dokumentet.dokumentasjon, skriving.oppslag);
   const saken = skriving.sakenFoer();
-  const forKravet = gruppen.filter((v) => !('post' in v));
-  const brevet = forKravet.length
-    ? brevLagtTil(saken.u).find((d) => sammeDokument(d, innholdet))
-    : undefined;
-  if (brevet) return brevetMedVarseletStaarISaken(brevet, navnetPaa(forKravet));
   const iVarslene = vedleggIVarslene(saken);
-  if (
+  const vedEtVarsel =
     dokumentet.dokumentasjon.some((id) => iVarslene.has(vedleggsnoekkel(id))) ||
     varseldokumentene(saken).some(({ dokument }) => sammeDokument(dokument, innholdet))
-  )
-    return vedleggVedEtVarsel(`i varselet ${navnetPaa(gruppen)}`);
-  return null;
+      ? vedleggVedEtVarsel(`i varselet ${navnetPaa(gruppen)}`)
+      : null;
+  // En kravpost kan vise til varselet for en kravpost som står i saken.
+  if (vedEtVarsel && gruppen.every((v) => 'post' in v)) return vedEtVarsel;
+  const brevet = brevLagtTil(saken.u).find((d) => sammeDokument(d, innholdet));
+  return brevet ? brevetMedVarseletStaarISaken(brevet, navnetPaa(gruppen)) : vedEtVarsel;
 }
 
 /**

@@ -318,6 +318,25 @@ describe('kravet avvises, og ingen rad skrives (D-9 i BF-51)', () => {
     }
   );
 
+  it('står brevet med varselet etter punkt 34.1.2 i saken, registreres det ikke på nytt for en kravpost, og varselet valgt for brevet kan brukes (OV-U80, OV-U84)', () => {
+    const s = paaberopt();
+    const d = dokument();
+    send(s, krav([V3412(d)]));
+    const id = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+    const nytt = (post: Data) =>
+      krav(undefined, [
+        { ...TILBUD, id },
+        { ...REGNING, ...post },
+      ]);
+    expect(s.avvisning('TE', nytt(gittI(d)))).toMatchObject({
+      regel: 'VARSEL_REGISTRERT',
+      melding: expect.stringContaining('Velg varselet for kravpost nr. 2 for det brevet'),
+    });
+    expect(s.avvist('TE', nytt(gittI(dokument()))), 'kontrollsak').toBeNull();
+    s.send('TE', { type: 'varsel', ...d, varsler: [{ hjemmel: '34.4' }] });
+    expect(s.avvist('TE', nytt(gittI(s.u().spor.vederlag.kravpostvarsler[0]!.id)))).toBeNull();
+  });
+
   const d = dokument();
   it.each<[string, Data, string]>([
     [

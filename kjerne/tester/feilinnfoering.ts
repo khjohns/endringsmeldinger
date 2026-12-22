@@ -12192,8 +12192,11 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et brev som alt er lagt til i saken, registreres på nytt som varsel fra kravet (OV-U80, OV-U84)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['const brevet = forKravet.length', 'const brevet = forKravet.length < 0']],
-    mal: ['står brevet alt i saken (registrert_brev)'],
+    endringer: [['  return brevet ? brevetMed', '  return brevet && false ? brevetMed']],
+    mal: [
+      'står brevet alt i saken (registrert_brev)',
+      'registreres det ikke på nytt for en kravpost',
+    ],
   },
   {
     id: 'F3224f',
