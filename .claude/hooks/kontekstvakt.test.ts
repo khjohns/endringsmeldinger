@@ -119,7 +119,7 @@ describe('kontekstvakt', () => {
   });
 
   it('finner linja i innstillingene når modellnavnet har et tillegg i klammer', () => {
-    expect(varselVed(399_999, { model: 'modell-stor[1m]' })).toBe('');
+    expect(varselVed(499_999, { model: 'modell-stor[1m]' })).toBe('');
   });
 
   it('skriver ingenting for et kall i en subagent, og regner ikke svarene derfra', () => {
