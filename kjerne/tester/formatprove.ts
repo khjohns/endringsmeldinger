@@ -39,11 +39,15 @@ function tomListeErSvaret(data: Data, sti: string): boolean {
   return LISTEN_KAN_VAERE_TOM[utsagnet.art as string] === felt && Array.isArray(utsagnet[felt]);
 }
 
+/** En celle uten ledd har ikke noe tall (`Blankettcelle`), og raden trenger den for kolonnene. */
+const CELLE_UTEN_LEDD =
+  /^\$\.brevtekst\[\d+\]\.oppbygning\.ruter\[\d+\]\.((rad|rader\[\d+\])\.celler|sum)\[\d+\]\.tekst$/;
+
 /** Avvikene fra skriveformatet i raden, tomme når raden har formen. */
 export function avvikFraFormatet(rad: Journalrad): string[] {
   const { brevhode, rammetekst, ...data } = rad.data;
   const avvik = tommeVerdier(data)
-    .filter((sti) => !tomListeErSvaret(data, sti))
+    .filter((sti) => !tomListeErSvaret(data, sti) && !CELLE_UTEN_LEDD.test(sti))
     .map((sti) => `${rad.event_type} ${sti}: tom eller null`);
   if ((rad.format ?? 0) >= FORMAT_MED_BREVHODE && data.brevtekst !== undefined)
     avvik.push(...feilI(brevhode, BREVHODE, '$.brevhode'));

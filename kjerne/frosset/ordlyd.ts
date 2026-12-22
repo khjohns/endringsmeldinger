@@ -41,6 +41,9 @@ export const skillet = (i: number, antall: number): string =>
 /** Teksten med stor forbokstav. */
 export const stor = (t: string) => `${t[0].toUpperCase()}${t.slice(1)}`;
 
+/** Teksten med liten forbokstav. */
+export const liten = (t: string) => `${t.charAt(0).toLowerCase()}${t.slice(1)}`;
+
 /** Setningen med punktum, også når den slutter på en forkortelse. */
 export const punktum = (t: string) => (t.endsWith('.') ? t : `${t}.`);
 
@@ -207,7 +210,7 @@ export const VARSELET_GITT = {
     ` Totalentreprenøren har i ${brevet} opplyst at varselet ble sendt ${dato}.`,
   /** VS-U51: kravet sier at det er totalentreprenøren som opplyser det. */
   vedlagt: (hva: string, gitt: string, brevet: string, etter: string) =>
-    `Totalentreprenøren opplyser at ${hva.charAt(0).toLowerCase()}${hva.slice(1)} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
+    `Totalentreprenøren opplyser at ${liten(hva)} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
   iBrevet: (hva: string, gitt: string, brevet: string, etter: string) =>
     `${hva} ${gitt} ${brevet}.${etter}`,
 };

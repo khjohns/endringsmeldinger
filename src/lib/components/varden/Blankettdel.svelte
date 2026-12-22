@@ -24,7 +24,8 @@
     nummer === undefined ? overskrift : overskrift?.slice(String(nummer).length).trimStart()
   );
   const fotnoten = (merke: string, boks: number) => `${uid}-note-${boks}-${merke.length}`;
-  const spenn = (rad: Blankettrad) => rad.celler.length - (erPostnummer(rad.celler[0]) ? 1 : 0);
+  /** Plassen til cellen som navngir raden: nummeret, eller navnet på en post uten nummer. */
+  const navneplassen = (celler: readonly Blankettcelle[]) => (celler[0]?.tekst.length ? 0 : 1);
   type Tabell = Extract<Blankettrute, { art: 'tabell' }>;
 </script>
 
@@ -136,7 +137,7 @@
         <tr>
           {#each rad.celler as c, i (i)}
             {@const beskrevet = c.merke === undefined ? undefined : fotnoten(c.merke, boks)}
-            {#if i === 0}
+            {#if i === navneplassen(rad.celler)}
               <th scope="row" id={`${uid}-rad-${boks}-${plass}-${r}`} aria-describedby={beskrevet}
                 >{@render cellen(c)}</th
               >
@@ -151,9 +152,10 @@
         </tr>
         {#each rad.ruter ?? [] as x, i (i)}
           <tr class="under" class:partens={x.art === 'utdypning'}>
-            {#if erPostnummer(rad.celler[0])}<td></td>{/if}
-            <td colspan={spenn(rad)} headers={`${uid}-rad-${boks}-${plass}-${r}`}
-              >{@render ruten(x)}</td
+            {#if nummerert}<td></td>{/if}
+            <td
+              colspan={rad.celler.length - (nummerert ? 1 : 0)}
+              headers={`${uid}-rad-${boks}-${plass}-${r}`}>{@render ruten(x)}</td
             >
           </tr>
         {/each}
@@ -355,6 +357,10 @@
   }
   tbody th {
     font-weight: 600;
+  }
+  /* Navnet på en post uten nummer har samme vekt som de andre navnene. */
+  tbody tr:not(.sum) th:nth-child(2) {
+    font-weight: 400;
   }
   td.tall {
     width: var(--tallbredde);

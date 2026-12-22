@@ -1295,7 +1295,8 @@ export function innsigelsenSierIkkeGitt(
   brevtekst: readonly Avsnitt[] | null | undefined,
   betegnelse: string
 ): boolean {
-  if (!brevtekst) return true;
+  // I en blankett sier innsigelsen at varselet ikke ble gitt før oppstart, som dekker begge (LV-U109).
+  if (!brevtekst || brevtekst.some((a) => a.oppbygning?.art === 'blankett')) return true;
   const leddene = [
     varseletISvaret('34.4'),
     brevtekstI('vederlag').varseletOgHjemmelen?.['34.4']?.varselet,

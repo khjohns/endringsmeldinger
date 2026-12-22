@@ -521,7 +521,9 @@ function radene(l: Lerret) {
     const nummerkolonne =
       t.gjelder === 'kravpost' &&
       t.kolonner.length > 2 &&
-      t.rader.every((r) => r.celler[0] && erNummeret(r.celler[0], r.noekkel));
+      t.rader.some((r) => erNummeret(r.celler[0]!, r.noekkel)) &&
+      // Den særskilte vederlagsjusteringen har ikke noe nummer.
+      t.rader.every((r) => !r.celler[0]!.tekst.length || erNummeret(r.celler[0]!, r.noekkel));
 
     const maalt = t.kolonner.map((_, i) =>
       Math.max(naturlig(navnene[i]!), ...innhold.map((celler) => naturlig(celler[i] ?? [])))

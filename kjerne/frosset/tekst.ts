@@ -150,7 +150,8 @@ function stedeneIBlanketten(a: Avsnitt, { ruter }: Blankett): PunktMedBegrunnels
   }
   return rader.flatMap((rad) => {
     const [foerste, andre] = rad.celler.map((c) => tekstenILeddene(c.tekst));
-    const navn = foerste === rad.noekkel && andre ? `${foerste} ${andre}` : foerste!;
+    // Den særskilte vederlagsjusteringen har ikke noe postnummer.
+    const navn = foerste === rad.noekkel && andre ? `${foerste} ${andre}` : foerste || andre!;
     const iRaden = rad.ruter ?? [];
     return [
       ...iRaden.flatMap((r, i) => {
