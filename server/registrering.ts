@@ -3,7 +3,7 @@
  * driftsskriptet som kaller dem (F-1, #820). Operasjonene tar ingen kommandolinjeflagg, så
  * driftsgrensesnittet kan bruke de samme kontrollene (BF-54 G-1): `registrerKontrakt`,
  * `registrerNyKontrakt`, `endreKontraktsteam`, `settKontraktsparter`, `settKontraktssum`,
- * `settKontraktsfrist` og `fjernKontraktsfrist`. De kjører prosedyrene i `koe_drift`, som
+ * `settKontraktsfrist`, `rettKontraktsfrist` og `fjernKontraktsfrist`. De kjører prosedyrene i `koe_drift`, som
  * bare `koe_driftsrolle` kan kjøre. Tilgangen til dem kontrolleres av den som kaller.
  *
  * Driftsskriptet er ingen inngang i appen:
@@ -399,6 +399,8 @@ function fristfelt(f: NyFrist) {
   if (!erDato(f.dato))
     throw new Registreringsfeil(`Fristen har ikke en dato på formen ÅÅÅÅ-MM-DD: ${f.dato}`);
   const s = f.satsopplysninger;
+  if (s && !f.dagmulktbelagt)
+    throw new Registreringsfeil('Satsen gjelder bare en dagmulktbelagt frist.');
   return {
     nummer: f.nummer,
     navn: f.navn,
@@ -436,6 +438,33 @@ export async function settKontraktsfrist(
       .execute<{ frist_id: number }>('koe_drift.sett_kontraktsfrist')
   );
   return svar.recordset[0]!.frist_id;
+}
+
+/**
+ * Retter det `endring` har for en registrert frist. Resten står som før, så en retting av
+ * datoen fjerner ikke satsen. En frist som ikke lenger er dagmulktbelagt, mister satsen.
+ */
+export async function rettKontraktsfrist(
+  pool: Pool,
+  prosjekt: string,
+  fristId: number,
+  endring: Partial<NyFrist>
+): Promise<void> {
+  const naa = (await lesFristtabell(pool, prosjekt)).frister.find((f) => f.fristId === fristId);
+  if (!naa) throw new Registreringsfeil(`Prosjektet har ingen frist med ID-en ${fristId}.`);
+  const dagmulktbelagt = endring.dagmulktbelagt ?? naa.dagmulktbelagt;
+  await settKontraktsfrist(pool, prosjekt, fristId, {
+    nummer: endring.nummer === undefined ? naa.nummer : endring.nummer,
+    navn: endring.navn ?? naa.navn,
+    dato: endring.dato ?? naa.dato,
+    dagmulktbelagt,
+    satsopplysninger:
+      endring.satsopplysninger !== undefined
+        ? endring.satsopplysninger
+        : dagmulktbelagt
+          ? naa.satsopplysninger
+          : null,
+  });
 }
 
 export async function settKontraktssum(pool: Pool, prosjekt: string, sum: number): Promise<void> {
@@ -528,14 +557,9 @@ interface Catendatilgang {
   token: string;
 }
 
-/** Klienten og ett token for hele operasjonen, hentet første gang de trengs (#879 punkt 1). */
-function catendaVedBehov(a: Avhengigheter): () => Promise<Catendatilgang> {
-  let tilgang: Promise<Catendatilgang> | undefined;
-  return () =>
-    (tilgang ??= (async () => {
-      const { oauth, token } = a.catenda();
-      return { oauth, token: await token() };
-    })());
+async function tilgangTilCatenda(a: Avhengigheter): Promise<Catendatilgang> {
+  const { oauth, token } = a.catenda();
+  return { oauth, token: await token() };
 }
 
 async function kontrollerTeam(
@@ -596,30 +620,31 @@ export async function registrerKontrakt(
     bibliotek: uuid(registrering.bibliotek, 'Biblioteket'),
     mappe: registrering.mappe === null ? null : uuid(registrering.mappe, 'Mappen'),
   };
-  let board = r.board && 'id' in r.board ? uuid(r.board.id, 'Boardet') : null;
+  const oppgittBoard = r.board && 'id' in r.board ? uuid(r.board.id, 'Boardet') : null;
   const nyttBoard = r.board && 'opprett' in r.board ? r.board.opprett.trim() : null;
   if (nyttBoard === '') throw new Registreringsfeil('Boardet som skal opprettes, må ha et navn.');
   const team = r.team && bekreftedeTeam(r.team);
 
   const pool = await a.pool();
-  await lagreKontrakt(pool, r, team, board, true);
-  const iCatenda = catendaVedBehov(a);
-  if (team) await kontrollerTeam(await iCatenda(), r.catendaProsjekt, team, a.skriv);
-  if (board) await kontrollerBoard(await iCatenda(), r.catendaProsjekt, board);
-  if (nyttBoard) {
-    board = await opprettBoard(await iCatenda(), r.catendaProsjekt, nyttBoard);
-    a.skriv(`Boardet «${nyttBoard}» er opprettet: ${board}.`);
-  }
+  await lagreKontrakt(pool, r, team, oppgittBoard, true);
+  // Uten team og board trengs ikke Catenda. Ellers brukes ett token for alle kallene (#879 punkt 1).
+  if (!team && !r.board) return lagreKontrakt(pool, r, null, null, false);
+  const catenda = await tilgangTilCatenda(a);
+  if (team) await kontrollerTeam(catenda, r.catendaProsjekt, team, a.skriv);
+  if (oppgittBoard) await kontrollerBoard(catenda, r.catendaProsjekt, oppgittBoard);
+  const opprettet = nyttBoard ? await opprettBoard(catenda, r.catendaProsjekt, nyttBoard) : null;
+  if (opprettet) a.skriv(`Boardet «${nyttBoard}» er opprettet: ${opprettet}.`);
+  const board = oppgittBoard ?? opprettet;
   try {
-    if (board) await settOppRegistrertBoard(await iCatenda(), board, a.skriv);
+    if (board) await settOppRegistrertBoard(catenda, board, a.skriv);
     return await lagreKontrakt(pool, r, team, board, false);
   } catch (feil) {
-    if (!nyttBoard || !board) throw feil;
+    if (!opprettet) throw feil;
     const utfall =
       feil instanceof Registreringsfeil
         ? `kontrakten er ikke registrert: ${feil.message}`
         : 'det er ikke bekreftet at kontrakten er registrert.';
-    throw new BoardFinnes(`Boardet «${nyttBoard}» er opprettet, men ${utfall}`, board, {
+    throw new BoardFinnes(`Boardet «${nyttBoard}» er opprettet, men ${utfall}`, opprettet, {
       cause: feil,
     });
   }
@@ -656,7 +681,7 @@ export async function registrerNyKontrakt(
   virksomhet: string,
   kontrakt: NyKontrakt
 ): Promise<Registrert & { prosjekt: string }> {
-  const prosjekt: string = randomUUID();
+  const prosjekt = randomUUID();
   const svar = await registrerKontrakt(a, { ...kontrakt, prosjekt, organisasjon: virksomhet });
   return { ...svar, prosjekt };
 }
@@ -674,7 +699,7 @@ export async function endreKontraktsteam(
     throw new Registreringsfeil(
       `Koblingen til Catenda er inaktiv: registrer ${prosjekt} på nytt før kontraktsteamene settes.`
     );
-  await kontrollerTeam(await catendaVedBehov(a)(), naa.catendaProsjekt, team, a.skriv);
+  await kontrollerTeam(await tilgangTilCatenda(a), naa.catendaProsjekt, team, a.skriv);
   await iDriften(
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
@@ -1032,41 +1057,30 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       throw new Registreringsfeil('Oppgi enten --nummer eller --uten-nummer.');
     const oppgittNummer = v['uten-nummer'] ? null : v.nummer;
 
-    const id = hva === 'rett' ? fristId(argument) : null;
-    let frist: NyFrist;
-    if (id === null) {
-      if (oppgittDagmulkt === undefined)
-        throw new Registreringsfeil('Oppgi --dagmulktbelagt eller --ikke-dagmulktbelagt.');
-      frist = {
-        nummer: oppgittNummer ?? null,
-        navn: paakrevd(v.frist, 'frist'),
-        dato: paakrevd(v.dato, 'dato'),
-        dagmulktbelagt: oppgittDagmulkt,
-        satsopplysninger: nySats,
-      };
-    } else {
-      // Det som ikke er oppgitt, står som før, så en retting av datoen fjerner ikke satsen.
+    if (hva === 'rett') {
+      const id = fristId(argument);
       if (FRISTER.every((navn) => v[navn] === undefined))
         throw new Registreringsfeil('Oppgi det som skal rettes.');
-      const naa = (await lesFristtabell(pool, prosjekt)).frister.find((f) => f.fristId === id);
-      if (!naa) throw new Registreringsfeil(`Prosjektet har ingen frist med ID-en ${id}.`);
-      const dagmulktbelagt = oppgittDagmulkt ?? naa.dagmulktbelagt;
-      frist = {
-        nummer: oppgittNummer === undefined ? naa.nummer : oppgittNummer,
-        navn: v.frist ?? naa.navn,
-        dato: v.dato ?? naa.dato,
-        dagmulktbelagt,
-        satsopplysninger: oppgitt ? nySats : dagmulktbelagt ? naa.satsopplysninger : null,
-      };
+      await rettKontraktsfrist(pool, prosjekt, id, {
+        nummer: oppgittNummer,
+        navn: v.frist,
+        dato: v.dato,
+        dagmulktbelagt: oppgittDagmulkt,
+        satsopplysninger: oppgitt ? nySats : undefined,
+      });
+      a.skriv(`Frist ${id} i ${prosjekt} er rettet.`);
+      return;
     }
-    if (oppgitt && !frist.dagmulktbelagt)
-      throw new Registreringsfeil('Satsen gjelder bare en dagmulktbelagt frist.');
-    const lagret = await settKontraktsfrist(pool, prosjekt, id, frist);
-    a.skriv(
-      id === null
-        ? `Frist ${lagret} i ${prosjekt} er registrert.`
-        : `Frist ${lagret} i ${prosjekt} er rettet.`
-    );
+    if (oppgittDagmulkt === undefined)
+      throw new Registreringsfeil('Oppgi --dagmulktbelagt eller --ikke-dagmulktbelagt.');
+    const id = await settKontraktsfrist(pool, prosjekt, null, {
+      nummer: oppgittNummer ?? null,
+      navn: paakrevd(v.frist, 'frist'),
+      dato: paakrevd(v.dato, 'dato'),
+      dagmulktbelagt: oppgittDagmulkt,
+      satsopplysninger: nySats,
+    });
+    a.skriv(`Frist ${id} i ${prosjekt} er registrert.`);
     return;
   }
 
