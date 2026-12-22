@@ -2,8 +2,8 @@
  * Operasjonene driften bruker for å registrere en entreprisekontrakt og endre den, og
  * driftsskriptet som kaller dem (F-1, #820). Operasjonene tar ingen kommandolinjeflagg, så
  * driftsgrensesnittet kan bruke de samme kontrollene (BF-54 G-1): `registrerKontrakt`,
- * `registrerNyKontrakt`, `endreKontraktsteam`, `settKontraktsparter`, `settKontraktssum`,
- * `settKontraktsfrist`, `rettKontraktsfrist` og `fjernKontraktsfrist`. De kjører prosedyrene i `koe_drift`, som
+ * `registrerNyKontrakt`, `registrerWebhooker`, `kontrollerWebhooker`, `endreKontraktsteam`,
+ * `settKontraktsparter`, `settKontraktssum`, `settKontraktsfrist`, `rettKontraktsfrist` og `fjernKontraktsfrist`. De kjører prosedyrene i `koe_drift`, som
  * bare `koe_driftsrolle` kan kjøre. Tilgangen til dem kontrolleres av den som kaller.
  *
  * Driftsskriptet er ingen inngang i appen:
@@ -13,6 +13,7 @@
  *     --catenda-prosjekt <uuid> --bibliotek <uuid> [--mappe <uuid>] \
  *     [--board <uuid> | --opprett-board "Endringsmeldinger"] \
  *     [--beskrivelse …] [--bh <team> … --te <team> … --en-totalentreprenoer]
+ *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts webhooker oslobygg
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsteam oslobygg \
  *     [--bh … --te … --en-totalentreprenoer]
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsparter oslobygg \
@@ -38,6 +39,9 @@
  * Uten dem viser `kontraktsteam` teamene som står. Som i Python kan én `--bh` eller
  * `--te` ha flere team (`--bh a b`). Med `--en-totalentreprenoer` bekrefter drift at
  * alle TE-teamene hører til samme totalentreprenør, og uten den avvises teamene (DL-U14).
+ * Biblioteket og mappen kontrolleres mot Catenda-prosjektet. `registrer` og `webhooker`
+ * oppretter webhookene for `WEBHOOKHENDELSER` som mangler, til adressen fra `AUTH_FRONTEND_URL`
+ * og `WEBHOOK_SECRET_PATH` (G-9 i BF-54). Adressen skrives aldri ut (INT-01).
  * `kontraktsparter` setter navnene på byggherren og totalentreprenøren og
  * kontraktsforkortelsen samlet ved skriving. Brevhodeflagg som utelates, lar verdien stå.
  * En tom streng fjerner en opplysning. En kopiliste erstattes i oppgitt rekkefølge, og
@@ -63,12 +67,17 @@ import { catendaId, uuidMedBindestreker } from './autorisasjon.ts';
 import {
   CatendaAvvisning,
   catendaFraMiljoe,
+  CatendaUtilgjengelig,
   TOPICTYPE,
   type Boardstatus,
   type Boardtype,
   type CatendaOAuth,
+  type Webhookabonnement,
 } from './catenda.ts';
 import { feilnummer, opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
+import { lesKontraktsoversikt } from './kontraktsoversikt.ts';
+import { loggFeil } from './logg.ts';
+import { webhookadresseFraMiljoe, WEBHOOKHENDELSER } from './webhook.ts';
 import { erKalenderdato } from '../kjerne/format/skjema.ts';
 import type { Part } from '../kjerne/typer.ts';
 import { betegnelsen } from '../kjerne/spor/frist/format.ts';
@@ -93,6 +102,15 @@ export const BOARDETS_OPPSETT: { typer: readonly Boardtype[]; statuser: readonly
     { navn: 'Lukket', type: 'closed', farge: '#8a8f98' },
   ],
 };
+
+/** Navnene på det drift får forhåndsvalgt i Catenda-prosjektet (U-10, U-11 og T-8 i BF-54). */
+export const STANDARDVALG = {
+  bibliotek: 'Dokumenter',
+  mappe: 'Endringsmeldinger',
+  board: 'Endringsmeldinger',
+  bh: '@BYGGHERRE',
+  te: '@TE-(PL og PGL)',
+} as const;
 
 /**
  * Setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre. En type eller status
@@ -190,7 +208,7 @@ export class BoardFinnes extends Registreringsfeil {
   }
 }
 
-function uuid(verdi: string, navn: string): string {
+export function uuid(verdi: string, navn: string): string {
   const id = uuidMedBindestreker(verdi);
   if (!id) throw new Registreringsfeil(`${navn} er ikke en UUID: ${verdi}`);
   return id;
@@ -229,7 +247,7 @@ function bekreftedeTeam(valg: Teamvalg): Kontraktsteam[] {
 }
 
 /** Teamene i Catenda-prosjektet, med navnet. Prosjektet og teamene er i `catenda_id()`-formen. */
-async function catendaTeam(
+export async function catendaTeam(
   oauth: CatendaOAuth,
   token: string,
   catendaProsjekt: string
@@ -248,6 +266,11 @@ export interface Registrert {
   nytt: boolean;
   organisasjon_id: string;
   board: string | null;
+}
+
+export interface Registreringsutfall extends Registrert {
+  /** Hvorfor webhookene ikke er registrert, eller `null` når de er det. Kontrakten er lagret. */
+  webhookfeil: string | null;
 }
 
 /**
@@ -549,15 +572,17 @@ export async function lesKontraktsteam(pool: Pool, prosjekt: string): Promise<Pr
 export interface Avhengigheter {
   pool: () => Promise<Pool>;
   catenda: () => { oauth: CatendaOAuth; token: () => Promise<string> };
+  /** `webhookadresseFraMiljoe`: adressen med den hemmelige stien, bare til Catenda (INT-01). */
+  webhookadresse: () => string;
   skriv: (linje: string) => void;
 }
 
-interface Catendatilgang {
+export interface Catendatilgang {
   oauth: CatendaOAuth;
   token: string;
 }
 
-async function tilgangTilCatenda(a: Avhengigheter): Promise<Catendatilgang> {
+export async function tilgangTilCatenda(a: Avhengigheter): Promise<Catendatilgang> {
   const { oauth, token } = a.catenda();
   return { oauth, token: await token() };
 }
@@ -583,6 +608,28 @@ async function kontrollerBoard(
 ): Promise<void> {
   if ((await oauth.boardetsProsjekt(board, token)) !== catendaId(catendaProsjekt))
     throw new Registreringsfeil(`Boardet finnes ikke i Catenda-prosjektet: ${board}`);
+}
+
+/**
+ * Biblioteket og mappen må finnes i Catenda-prosjektet (D-5 i BF-54). Uten en oppgitt mappe
+ * beholder basen den som er registrert, og da kontrolleres den.
+ */
+async function kontrollerMappe(
+  pool: Pool,
+  { oauth, token }: Catendatilgang,
+  r: Registrering
+): Promise<void> {
+  if (!(await oauth.bibliotekFinnes(r.catendaProsjekt, r.bibliotek, token)))
+    throw new Registreringsfeil(`Biblioteket finnes ikke i Catenda-prosjektet: ${r.bibliotek}`);
+  const mappe =
+    r.mappe ?? (await lesKontraktsoversikt(pool)).find((k) => k.prosjekt === r.prosjekt)!.mappe!;
+  const maal = {
+    catenda_project_id: r.catendaProsjekt,
+    library_id: r.bibliotek,
+    folder_id: mappe,
+  };
+  if (!(await oauth.mappenFinnes(maal, token)))
+    throw new Registreringsfeil(`Mappen finnes ikke i biblioteket: ${mappe}`);
 }
 
 /**
@@ -613,11 +660,14 @@ async function opprettBoard(
  * Feiler noe etter at boardet er opprettet, har `BoardFinnes` boardet den samme registreringen
  * kan fullføres med. Forsvant bare svaret fra basen, er kontrakten alt lagret; et nytt forsøk
  * med `registrerNyKontrakt` avvises da med navnet og ID-en til den (52091).
+ *
+ * Webhookene registreres etter at kontrakten er lagret. Feiler det, står kontrakten, og
+ * `registrerWebhooker` fullfører.
  */
 export async function registrerKontrakt(
   a: Avhengigheter,
   registrering: Registrering
-): Promise<Registrert> {
+): Promise<Registreringsutfall> {
   const r: Registrering = {
     ...registrering,
     catendaProsjekt: uuid(registrering.catendaProsjekt, 'Catenda-prosjektet'),
@@ -631,17 +681,18 @@ export async function registrerKontrakt(
 
   const pool = await a.pool();
   await lagreKontrakt(pool, r, team, oppgittBoard, true);
-  // Uten team og board trengs ikke Catenda. Ellers brukes ett token for alle kallene (#879 punkt 1).
-  if (!team && !r.board) return lagreKontrakt(pool, r, null, null, false);
+  // Ett token brukes for alle kallene (#879 punkt 1).
   const catenda = await tilgangTilCatenda(a);
   if (team) await kontrollerTeam(catenda, r.catendaProsjekt, team, a.skriv);
   if (oppgittBoard) await kontrollerBoard(catenda, r.catendaProsjekt, oppgittBoard);
+  await kontrollerMappe(pool, catenda, r);
   const opprettet = nyttBoard ? await opprettBoard(catenda, r.catendaProsjekt, nyttBoard) : null;
   if (opprettet) a.skriv(`Boardet «${nyttBoard}» er opprettet: ${opprettet}.`);
   const board = oppgittBoard ?? opprettet;
+  let lagret: Registrert;
   try {
     if (board) await settOppRegistrertBoard(catenda, board, a.skriv);
-    return await lagreKontrakt(pool, r, team, board, false);
+    lagret = await lagreKontrakt(pool, r, team, board, false);
   } catch (feil) {
     if (!opprettet) throw feil;
     const utfall =
@@ -652,6 +703,99 @@ export async function registrerKontrakt(
       cause: feil,
     });
   }
+  const webhookfeil = await rettWebhooker(a, pool, catenda, r.prosjekt, r.catendaProsjekt).then(
+    () => null,
+    (feil: unknown) => {
+      if (feil instanceof Registreringsfeil) return feil.message;
+      if (feil instanceof CatendaUtilgjengelig) return `${feil.message}.`;
+      loggFeil('Webhookene ble ikke registrert', feil);
+      return 'Det er ikke bekreftet at webhookene er registrert.';
+    }
+  );
+  return { ...lagret, webhookfeil };
+}
+
+interface Webhooktilstand {
+  adresse: string;
+  finnes: Webhookabonnement[];
+  /** Hendelsene uten en webhook som er slått på. */
+  mangler: string[];
+}
+
+/** Leser webhookene for `WEBHOOKHENDELSER` i Catenda-prosjektet. */
+async function lesWebhooker(
+  a: Avhengigheter,
+  { oauth, token }: Catendatilgang,
+  catendaProsjekt: string
+): Promise<Webhooktilstand> {
+  let adresse: string;
+  try {
+    adresse = a.webhookadresse();
+  } catch (feil) {
+    throw new Registreringsfeil(`Adressen til webhooken mangler: ${(feil as Error).message}.`);
+  }
+  const finnes = await oauth.webhookene(catendaProsjekt, adresse, token);
+  const mangler = Object.values(WEBHOOKHENDELSER).filter(
+    (hendelse) => !finnes.some((w) => w.hendelse === hendelse && w.aktiv)
+  );
+  return { adresse, finnes, mangler };
+}
+
+async function lagreWebhookstatus(
+  pool: Pool,
+  prosjekt: string,
+  catendaProsjekt: string,
+  /** `null` når det er ukjent om webhookene er i orden. */
+  iOrden: boolean | null
+): Promise<void> {
+  await iDriften(
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('catenda_prosjekt', sql.UniqueIdentifier, uuidMedBindestreker(catendaProsjekt))
+      .input('i_orden', sql.Bit, iOrden)
+      .execute('koe_drift.sett_webhookstatus')
+  );
+}
+
+/**
+ * Oppretter webhookene som mangler, og slår på dem som er slått av. Statusen er ukjent til
+ * Catenda har svart, så en forrige status ikke blir stående når lesingen feiler.
+ */
+async function rettWebhooker(
+  a: Avhengigheter,
+  pool: Pool,
+  catenda: Catendatilgang,
+  prosjekt: string,
+  catendaProsjekt: string
+): Promise<void> {
+  const { oauth, token } = catenda;
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, null);
+  const naa = await lesWebhooker(a, catenda, catendaProsjekt);
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, !naa.mangler.length);
+  if (!naa.mangler.length) return;
+  for (const hendelse of naa.mangler) {
+    const avslaatt = naa.finnes.find((w) => w.hendelse === hendelse);
+    if (avslaatt) await oauth.aktiverWebhook(catendaProsjekt, avslaatt.id, token);
+    else await oauth.opprettWebhook(catendaProsjekt, hendelse, naa.adresse, token);
+    a.skriv(`Webhooken for ${hendelse} er ${avslaatt ? 'slått på' : 'opprettet'}.`);
+  }
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, true);
+}
+
+/** Leser webhookene i Catenda, lagrer statusen og gir om de er i orden (G-9 i BF-54). */
+export async function kontrollerWebhooker(a: Avhengigheter, prosjekt: string): Promise<boolean> {
+  const pool = await a.pool();
+  const { catendaProsjekt } = await koblingen(pool, prosjekt);
+  const { mangler } = await lesWebhooker(a, await tilgangTilCatenda(a), catendaProsjekt);
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, !mangler.length);
+  return !mangler.length;
+}
+
+/** Registrerer webhookene som mangler for en kontrakt som er registrert (U-3 og G-9 i BF-54). */
+export async function registrerWebhooker(a: Avhengigheter, prosjekt: string): Promise<void> {
+  const pool = await a.pool();
+  const { catendaProsjekt } = await koblingen(pool, prosjekt);
+  await rettWebhooker(a, pool, await tilgangTilCatenda(a), prosjekt, catendaProsjekt);
 }
 
 async function settOppRegistrertBoard(
@@ -684,7 +828,12 @@ export async function registrerNyKontrakt(
   a: Avhengigheter,
   virksomhet: string,
   kontrakt: NyKontrakt
-): Promise<Registrert & { prosjekt: string }> {
+): Promise<Registreringsutfall & { prosjekt: string }> {
+  const { board } = kontrakt;
+  if (board && 'opprett' in board && board.opprett !== STANDARDVALG.board)
+    throw new Registreringsfeil(
+      `Et nytt board må hete «${STANDARDVALG.board}». Et annet board kan velges når det finnes (T-8).`
+    );
   const prosjekt = randomUUID();
   const svar = await registrerKontrakt(a, { ...kontrakt, prosjekt, organisasjon: virksomhet });
   return { ...svar, prosjekt };
@@ -909,6 +1058,19 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       a.skriv(
         'Tilgangsstyringen i boardet settes i Catenda etter oppskriften i docs/catenda-board.md.'
       );
+    if (utfall.webhookfeil)
+      a.skriv(
+        `Webhookene er ikke registrert. ${utfall.webhookfeil} Kjør «webhooker ${r.prosjekt}» når feilen er rettet.`
+      );
+    return;
+  }
+
+  if (kommando === 'webhooker') {
+    const prosjekt = prosjektFra();
+    avvisFlagg(BARE_REGISTRER, 'registrer');
+    if (oppgittTeam) throw new Registreringsfeil('--bh og --te gjelder bare «kontraktsteam».');
+    await registrerWebhooker(a, prosjekt);
+    a.skriv(`Webhookene for ${prosjekt} er registrert i Catenda.`);
     return;
   }
 
@@ -1107,7 +1269,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
   }
 
   throw new Registreringsfeil(
-    'Kommandoen er «registrer», «kontraktsteam», «kontraktsparter» eller «kontraktsfrister».'
+    'Kommandoen er «registrer», «webhooker», «kontraktsteam», «kontraktsparter» eller «kontraktsfrister».'
   );
 }
 
@@ -1125,6 +1287,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         const { oauth, integrasjonsnokkel } = catendaFraMiljoe();
         return { oauth, token: () => integrasjonsnokkel.token() };
       },
+      webhookadresse: webhookadresseFraMiljoe,
       skriv: (linje) => process.stdout.write(`${linje}\n`),
     });
   } catch (feil) {
