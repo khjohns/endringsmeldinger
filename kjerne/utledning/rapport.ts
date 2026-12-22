@@ -7,7 +7,6 @@
  */
 
 import { registrertDato, sakstittelen } from '../format/leser.ts';
-import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
 import { beloep, NULL_OERE, tilTall } from '../regler/beloep.ts';
 import { KATEGORIER, type Hovedkategori } from '../regler/typer.ts';
 import { forholdetIRapporten, type ForholdetIRapporten } from '../spor/forhold/visning.ts';
@@ -20,12 +19,12 @@ import {
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { vederlagetIRapporten, type VederlagetIRapporten } from '../spor/vederlag/visning.ts';
 import { type Oppgjoersform, type Part, type Spor } from '../typer.ts';
-import { gjortOpp } from './bestridelsen.ts';
 import { datoenSomGjelder } from './dagene.ts';
 import {
   endringsordrebrevet,
   erFradrag,
   gjeldendeKravene,
+  postensNavn,
   utsagneneIEndringsordren,
   type UtsagnIEndringsordren,
 } from './endringsordre.ts';
@@ -33,7 +32,6 @@ import { venterPaaSvar } from './predikater.ts';
 import {
   summene,
   telling,
-  tilleggeneIEndringsordren,
   type Differansen,
   type EndringsordrenITellingen,
   type KoenITellingen,
@@ -204,9 +202,6 @@ export interface Rapporten {
 
 const kroner = (oere: bigint | null): number | null => (oere === null ? null : tilTall(oere));
 
-const sumKroner = (beloepene: readonly number[]): number =>
-  tilTall(beloepene.reduce((sum, b) => sum + beloep(b)!, NULL_OERE));
-
 const dagerMellom = (fra: string, til: string): number =>
   Math.round((Date.parse(til) - Date.parse(fra)) / 86_400_000);
 
@@ -258,14 +253,13 @@ function lesEndringsordre(sak: SakITellingen): Endringsordrebrev | null {
 
 /** Navnet på utsagnene i brevet med endringsordren, etter ID-en: V1 og F1 (EO-U49 punkt 21). */
 function navneneIBrevet(eo: Endringsordrebrev): Map<string, Utsagnsnavn> {
-  const nummer = { vederlag: 0, frist: 0 };
   return new Map(
     [...eo.utsagn.values()].map((x) => [
       x.id,
       {
         id: x.id,
         sak_id: eo.sak.sakId,
-        navn: x.art === 'post' ? ENDRINGSORDRENS_ORD.poster.navn(x.spor, ++nummer[x.spor]) : null,
+        navn: x.art === 'post' ? postensNavn(eo.utsagn.values(), x) : null,
         beloep: x.art === 'post' && x.spor === 'vederlag' ? (x.beloep ?? null) : null,
       },
     ])
@@ -339,20 +333,12 @@ function koerad(
   };
 }
 
-/** Summene for KOE-ene og endringsordrene i `koene` og `endringsordrene`, med radene deres. */
+/** Summene for KOE-ene og endringsordrene i kroner. */
 function rapportsummene(
   koene: readonly KoenITellingen[],
-  endringsordrene: readonly { telt: EndringsordrenITellingen; rad: Endringsordrerad }[]
+  endringsordrene: readonly EndringsordrenITellingen[]
 ): Rapportsummer {
-  const s = summene(
-    koene,
-    endringsordrene.map((e) => e.telt)
-  );
-  const overslagene = endringsordrene.flatMap(({ rad }) =>
-    rad.poster.flatMap((p) =>
-      p.beloep === null && p.overslag !== null && !p.erstattet_av.length ? [p.overslag] : []
-    )
-  );
+  const s = summene(koene, endringsordrene);
   return {
     saker: { krav: koene.length, endringsordrer: endringsordrene.length },
     krevd: {
@@ -361,14 +347,14 @@ function rapportsummene(
       uten_beloep: s.kravUtenBeloep,
       kravposter_uten_beloep: s.kravposterUtenBeloep,
       varslet: s.varsler.vederlag,
-      bestrider: koene.filter((k) => k.bestridelse?.differansene.length).length,
+      bestrider: s.uenigheten.bestrider,
     },
     i_endringsordrer: {
       sum: tilTall(s.summenAvEndringsordrene),
       poster: s.posterMedBeloep,
-      endringsordrer: endringsordrene.filter((e) => e.telt.postene.medBeloep.length).length,
+      endringsordrer: s.endringsordrerMedBeloep,
       uten_beloep: s.posterUtenBeloep,
-      overslag: { sum: sumKroner(overslagene), poster: overslagene.length },
+      overslag: { sum: tilTall(s.overslagene.sum), poster: s.overslagene.poster },
       fradrag_uten_beloep: s.fradragUtenBeloep,
     },
     uenighet: {
@@ -388,28 +374,9 @@ function rapportsummene(
 /** Det radene for endringsordrene slår opp på tvers av sakene i prosjektet. */
 interface Oppslag {
   navn: ReadonlyMap<string, Utsagnsnavn>;
-  utsagn: ReadonlyMap<string, UtsagnIEndringsordren>;
   kravene: ReadonlyMap<string, Kravhenvisning>;
   /** KOE-en som bestrider utsagnet nå. */
   bestridtI: ReadonlyMap<string, string>;
-  koene: readonly SakITellingen[];
-}
-
-/** Tilleggene i endringsordren (EO-U61), med det KOE-ene den omfatter bestred, lest av journalen. */
-function tilleggeneI(eo: Endringsordrebrev, { utsagn, koene }: Oppslag) {
-  const bestridt = new Map(
-    koene.flatMap(({ u }) =>
-      u.inngaarIEndringsordre?.sak === eo.sak.sakId
-        ? gjortOpp(u).flatMap(({ id }) => {
-            const x = utsagn.get(id);
-            return x
-              ? [[id, { utsagn: x, kravene: gjeldendeKravene(u).map((k) => k.gjelder) }] as const]
-              : [];
-          })
-        : []
-    )
-  );
-  return tilleggeneIEndringsordren([...eo.utsagn.values()], bestridt);
 }
 
 function endringsordrerad(
@@ -427,14 +394,13 @@ function endringsordrerad(
     erstattet_av: navnene(telt.erstattetAv[x.id]),
     bestridt_i: bestridtI.get(x.id) ?? null,
   });
-  const tilleggene = tilleggeneI(eo, oppslag);
   const poster: Vederlagspostrad[] = [];
   const fristposter: Fristpostrad[] = [];
   const avslag: Utsagnsrad[] = [];
-  [...eo.utsagn.values()].forEach((x, i) => {
+  for (const x of eo.utsagn.values()) {
     if (x.art === 'avslag') {
       avslag.push(rad(x));
-      return;
+      continue;
     }
     const felles = { ...rad(x), navn: navn.get(x.id)!.navn!, omtale: x.omtale ?? null };
     if (x.spor === 'frist') {
@@ -442,9 +408,9 @@ function endringsordrerad(
         ...felles,
         frister: x.frister.map((f) => ({ betegnelse: betegnelsen(f), dager: f.dager })),
       });
-      return;
+      continue;
     }
-    const tillegg = tilleggene.get(i);
+    const tillegg = telt.tilleggene.get(x.id);
     poster.push({
       ...felles,
       oppgjoersform: x.oppgjoersform,
@@ -457,7 +423,7 @@ function endringsordrerad(
         ? { beloep: kroner(tillegg.tillegg), erstattet: navnene(tillegg.erstattet) }
         : null,
     });
-  });
+  }
   const medBeloep = poster.flatMap((p) => (p.beloep === null ? [] : [p.beloep]));
   return {
     sak_id: eo.sak.sakId,
@@ -465,7 +431,9 @@ function endringsordrerad(
     gruppe: gruppenFor(eo.omfatter, koerader),
     dato: eo.dato,
     omfatter: eo.omfatter,
-    i_brevet: medBeloep.length ? sumKroner(medBeloep) : null,
+    i_brevet: medBeloep.length
+      ? tilTall(medBeloep.reduce((sum, b) => sum + beloep(b)!, NULL_OERE))
+      : null,
     telles: tilTall(telt.telles),
     gir_fristforlengelse: telt.girFristforlengelse,
     poster,
@@ -485,35 +453,34 @@ export function rapporten(saker: readonly SakITellingen[], dato: string): Rappor
     telt.endringsordrene.map((e) => [e.sak, lesEndringsordre(sakene.get(e.sak)!)!])
   );
   const navn = new Map([...eoene.values()].flatMap((e) => [...navneneIBrevet(e)]));
-  const koene = telt.koene.map((k) => sakene.get(k.sak)!);
   const koerader = new Map(
     telt.koene.map((k) => [k.sak, koerad(sakene.get(k.sak)!, k, dato, navn, eoene)])
   );
   const oppslag: Oppslag = {
     navn,
-    utsagn: new Map([...eoene.values()].flatMap((e) => [...e.utsagn])),
-    kravene: kravhenvisningene(koene),
+    kravene: kravhenvisningene(telt.koene.map((k) => sakene.get(k.sak)!)),
     bestridtI: new Map(
       telt.koene.flatMap((k) => (k.bestridelse?.bestridt ?? []).map((id) => [id, k.sak] as const))
     ),
-    koene,
   };
-  const endringsordrene = telt.endringsordrene.map((e) => ({
-    telt: e,
-    rad: endringsordrerad(eoene.get(e.sak)!, e, oppslag, koerader),
-  }));
+  const endringsordrerader = new Map(
+    telt.endringsordrene.map((e) => [
+      e.sak,
+      endringsordrerad(eoene.get(e.sak)!, e, oppslag, koerader),
+    ])
+  );
   return {
     dato,
-    hele_prosjektet: rapportsummene(telt.koene, endringsordrene),
+    hele_prosjektet: rapportsummene(telt.koene, telt.endringsordrene),
     gruppene: RAPPORTGRUPPER.map((gruppe) => ({
       gruppe,
       summer: rapportsummene(
         telt.koene.filter((k) => koerader.get(k.sak)!.gruppe === gruppe),
-        endringsordrene.filter((e) => e.rad.gruppe === gruppe)
+        telt.endringsordrene.filter((e) => endringsordrerader.get(e.sak)!.gruppe === gruppe)
       ),
     })),
     koene: [...koerader.values()],
-    endringsordrene: endringsordrene.map((e) => e.rad),
+    endringsordrene: [...endringsordrerader.values()],
     ikke_forstaatt: saker
       .filter((s) => !s.u.forstaatt)
       .map((s) => ({ sak_id: s.sakId, sakstittel: sakstittelen(s.lest) })),

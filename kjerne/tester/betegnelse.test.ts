@@ -11,12 +11,11 @@ import { describe, expect, it } from 'vitest';
 import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
-import { enighetensVirkning } from '../utledning/predikater.ts';
+import { enighetensVirkning, harVarsel } from '../utledning/predikater.ts';
 import {
   avsluttetAvTe,
   BETEGNELSER,
   betegnelse,
-  harVarsel,
   ingenVarselEllerKrav,
   kravetStaar,
   nesteKravErDetFoerste,

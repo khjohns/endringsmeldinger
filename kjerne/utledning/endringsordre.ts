@@ -8,6 +8,7 @@
  */
 
 import { etterEndringsordren } from '../format/brevet.ts';
+import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import {
@@ -45,6 +46,15 @@ export const utsagneneIEndringsordren = (d: Dokument): Map<string, UtsagnIEndrin
   new Map(
     d.utsagn.flatMap((u) => (u.art === 'post' || u.art === 'avslag' ? [[u.id, u] as const] : []))
   );
+
+/** Navnet posten har i brevet med endringsordren: V1, F2 (EO-U49 punkt 21). */
+export function postensNavn(
+  brevet: Iterable<UtsagnIEndringsordren>,
+  post: Extract<UtsagnIEndringsordren, { art: 'post' }>
+): string {
+  const iSporet = [...brevet].filter((x) => x.art === 'post' && x.spor === post.spor);
+  return ENDRINGSORDRENS_ORD.poster.navn(post.spor, iSporet.indexOf(post) + 1);
+}
 
 /**
  * Kravene og kravpostene i KOE-en en endringsordre tar stilling til (EO-U49 punkt 69): kravpostene

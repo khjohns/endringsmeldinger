@@ -583,9 +583,19 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'utledning/telling.ts:tilleggeneIEndringsordren',
     'predikat',
-    'erstattet kravene nye utsagn',
+    'erstattet nye',
     ['utledning/telling.ts'],
   ],
+  ['Bestridt', 'relasjon', 'kravene utsagn', ['utledning/telling.ts']],
+  // EO-U61: det KOE-ene bestred før endringsordren gjorde det opp.
+  ['InngaarIEndringsordre', 'relasjon', 'sak', ['utledning/telling.ts:bestridelseneGjortOpp']],
+  [
+    'utledning/endringsordre.ts',
+    'predikat',
+    'gjeldendeKravene',
+    ['utledning/telling.ts:bestridelseneGjortOpp'],
+  ],
+  ['Kravet', 'relasjon', 'gjelder', ['utledning/telling.ts:bestridelseneGjortOpp']],
   ['utledning/predikater.ts', 'predikat', 'harVarsel', ['utledning/telling.ts']],
   // EO-U49 punkt 69: kravene og kravpostene endringsordren tar stilling til.
   [
@@ -614,13 +624,13 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'EndringsordrenITellingen',
     'predikat',
-    'girFristforlengelse postene telles',
+    'girFristforlengelse overslagene postene telles',
     ['utledning/telling.ts'],
   ],
   [
     'Endringsordrepost',
     'utsagn',
-    'beloep frister id justert oppgjoersform spor',
+    'beloep frister id justert oppgjoersform overslag spor',
     ['utledning/telling.ts'],
   ],
   ['FasteBeloep', 'utsagn', 'sum utenFastBeloep', ['utledning/telling.ts']],
@@ -644,7 +654,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'utledning/bestridelsen.ts',
     'predikat',
-    'gruppen virksommeBestridelser',
+    'gjortOpp gruppen virksommeBestridelser',
     ['utledning/telling.ts'],
   ],
   [
@@ -654,6 +664,15 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/telling.ts'],
   ],
   ['Endringsordrepost', 'utsagn', 'beloep fradrag spor', ['utledning/endringsordre.ts:erFradrag']],
+  // EO-U49 punkt 21: navnet på posten er nummeret i sporet.
+  ['Endringsordrepost', 'utsagn', 'spor', ['utledning/endringsordre.ts:postensNavn']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'ENDRINGSORDRENS_ORD',
+    ['utledning/endringsordre.ts:postensNavn'],
+  ],
+  ['ENDRINGSORDRENS_ORD', 'brevtekst', 'poster', ['utledning/endringsordre.ts:postensNavn']],
   ['utledning/telling.ts:oere', 'utsagn', 'beloep', ['utledning/telling.ts']],
   ['utledning/telling.ts:telling', 'predikat', 'sak utsagn', ['utledning/telling.ts']],
   [

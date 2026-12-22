@@ -11,6 +11,7 @@ import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
   enighetensVirkning,
+  lageneISvaret,
   standpunktetErSubsidiaert,
   vurdertVedRegistreringen,
 } from '../../utledning/predikater.ts';
@@ -192,6 +193,14 @@ function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar']
   };
 }
 
+const beloepeneIEnigheten = (
+  { grunnlag: { utfall } }: EnighetIRapporten['enighet'],
+  krav: Utledning['spor']['vederlag']['krav']
+) => ({
+  beloep: utfall.beloep ?? null,
+  uten_fast_beloep: posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav),
+});
+
 export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
   const s = u.spor.vederlag;
   const virkning = enighetensVirkning(u, 'vederlag');
@@ -201,11 +210,7 @@ export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
     enighet:
       s.enighet && virkning
         ? {
-            beloep: s.enighet.grunnlag.utfall.beloep ?? null,
-            uten_fast_beloep: posteneUtenFastBeloep(
-              s.enighet.grunnlag.utfall.uten_fast_beloep ?? [],
-              s.krav
-            ),
+            ...beloepeneIEnigheten(s.enighet, s.krav),
             virkning,
           }
         : null,
@@ -240,24 +245,23 @@ export interface VederlagetIRapporten {
 function beloepeneILaget(svar: Svar, lag: 0 | -1): Beloepene {
   const iLaget = [...beloepeneILagene(svar.utregning).values()].map((l) => l.at(lag) ?? null);
   const faste = iLaget.flatMap((b) => (b === null ? [] : [beloep(b)!]));
-  return {
-    beloep: faste.length ? tilTall(faste.reduce((a, b) => a + b, NULL_OERE)) : null,
-    antall_uten_fast_beloep: iLaget.length - faste.length,
-  };
+  return beloepene({
+    sum: faste.length ? faste.reduce((a, b) => a + b, NULL_OERE) : null,
+    utenFastBeloep: iLaget.length - faste.length,
+  });
 }
 
 function vederlagssvaretIRapporten(u: Utledning): VederlagetIRapporten['svar'] {
-  const { gjeldendeSvar: svar, subsidiaer } = u.spor.vederlag;
+  const svar = u.spor.vederlag.gjeldendeSvar;
   if (!svar?.standpunkter.some((s) => s.art === 'beloep')) return null;
   const { resultat, subsidiaert_resultat: iSisteLag } = utregningIVederlaget(svar.utregning);
-  const foerste = { resultat, ...beloepeneILaget(svar, 0) };
-  const siste = iSisteLag ? { resultat: iSisteLag, ...beloepeneILaget(svar, -1) } : null;
-  return subsidiaer.length
-    ? {
-        prinsipalt: { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 },
-        subsidiaert: siste ?? foerste,
-      }
-    : { prinsipalt: foerste, subsidiaert: siste };
+  return lageneISvaret<Vederlagslaget>(
+    u,
+    'vederlag',
+    { resultat, ...beloepeneILaget(svar, 0) },
+    iSisteLag ? { resultat: iSisteLag, ...beloepeneILaget(svar, -1) } : null,
+    { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 }
+  );
 }
 
 export function vederlagetIRapporten(
@@ -276,11 +280,7 @@ export function vederlagetIRapporten(
     svar: vederlagssvaretIRapporten(u),
     enigheter: enigheter.map(({ enighet, virkning }) => ({
       virkning,
-      beloep: enighet.grunnlag.utfall.beloep ?? null,
-      uten_fast_beloep: posteneUtenFastBeloep(
-        enighet.grunnlag.utfall.uten_fast_beloep ?? [],
-        s.krav
-      ),
+      ...beloepeneIEnigheten(enighet, s.krav),
     })),
   };
 }

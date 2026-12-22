@@ -8,7 +8,7 @@ import { heleOere, UgyldigBeloep } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import { tilleggeneIEndringsordren, type TilleggetIGruppen } from '../utledning/telling.ts';
+import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
 import {
   erFradrag,
   gjeldendeKravene,
@@ -376,18 +376,10 @@ function erstatningen(
       ])
     )
   );
-  const tillegget = (t: TilleggetIGruppen | undefined) =>
-    t
-      ? {
-          tillegg: t.tillegg,
-          ...(t.antallNye > 1
-            ? { gruppen: t.erstattet.map((id) => bestridt.get(id)!.x.omtale) }
-            : {}),
-        }
-      : { tillegg: null };
   return alle.map(({ p }, i) => {
     if (!p.erstatter) return null;
     const erstattede = p.erstatter.map((id) => bestridt.get(id)!);
+    const tillegget = tilleggene.get(i);
     const [forrige] = erstattede.map((e) => e.x.utsagn);
     // EO-U63: fradraget står med samme beløp som det bestridte fradraget.
     const fradragetStaar =
@@ -402,7 +394,10 @@ function erstatningen(
     return {
       utsagn: erstattede.map((e) => e.x.omtale),
       saker: [...new Set(erstattede.map((e) => e.sak.omtalt))],
-      ...tillegget(tilleggene.get(i)),
+      tillegg: tillegget?.tillegg ?? null,
+      ...(tillegget && tillegget.antallNye > 1
+        ? { gruppen: tillegget.erstattet.map((id) => bestridt.get(id)!.x.omtale) }
+        : {}),
       ...(fradragetStaar ? { fradragetStaar } : {}),
     };
   });

@@ -4,7 +4,11 @@
  */
 
 import type { Fristresultat } from '../../regler/typer.ts';
-import { enighetensVirkning, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
+import {
+  enighetensVirkning,
+  lageneISvaret,
+  standpunktetErSubsidiaert,
+} from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {
@@ -15,7 +19,7 @@ import {
   type FristIKravet,
 } from './format.ts';
 import { fristenEtterForlengelsene, fristeneISporet, type Forlengelse } from './utledning.ts';
-import type { Sakskode } from '../../typer.ts';
+import type { Krav, Sakskode } from '../../typer.ts';
 import { erUbesvart } from './frysing.ts';
 
 export const VISNING_I_FRISTEN = {
@@ -104,28 +108,34 @@ function fristsvaretISakslisten(
   };
 }
 
+const fristeneIKravet = (krav: Krav): { frister: Fristdager[] } => ({
+  frister: innholdIFristen(krav).frister.map((f) => ({
+    betegnelse: betegnelsen(f),
+    dager: f.dager,
+  })),
+});
+
+const fristeneIEnigheten = (
+  enighet: EnighetIRapporten['enighet'],
+  sist: ReadonlyMap<string, FristIKravet>
+): Fristdager[] =>
+  (enighet.grunnlag.utfall.frister ?? []).map((f) => ({
+    betegnelse: betegnelseFor(sist, f.gjelder),
+    dager: f.dager,
+  }));
+
 export function fristenISakslisten(u: Utledning): FristenISakslisten {
   const s = u.spor.frist;
   const { sist } = fristeneISporet(s.krav, []);
   const krav = s.gjeldendeKrav;
   const virkning = enighetensVirkning(u, 'frist');
   return {
-    krav: krav
-      ? {
-          frister: innholdIFristen(krav).frister.map((f) => ({
-            betegnelse: betegnelsen(f),
-            dager: f.dager,
-          })),
-        }
-      : null,
+    krav: krav && fristeneIKravet(krav),
     svar: fristsvaretISakslisten(u, sist),
     enighet:
       s.enighet && virkning
         ? {
-            frister: (s.enighet.grunnlag.utfall.frister ?? []).map((f) => ({
-              betegnelse: betegnelseFor(sist, f.gjelder),
-              dager: f.dager,
-            })),
+            frister: fristeneIEnigheten(s.enighet, sist),
             virkning,
           }
         : null,
@@ -155,25 +165,21 @@ function fristsvaretIRapporten(
   u: Utledning,
   sist: ReadonlyMap<string, FristIKravet>
 ): FristenIRapporten['svar'] {
-  const { gjeldendeSvar: svar, subsidiaer } = u.spor.frist;
+  const svar = u.spor.frist.gjeldendeSvar;
   if (!svar?.standpunkter.some((s) => s.art === 'dager')) return null;
   return {
-    frister: utregningIFristen(svar.utregning).frister.map((f) => {
-      const foerste = { resultat: f.resultat, dager: f.godkjent_dager };
-      const siste =
+    frister: utregningIFristen(svar.utregning).frister.map((f) => ({
+      betegnelse: betegnelseFor(sist, f.gjelder),
+      ...lageneISvaret<Fristlaget>(
+        u,
+        'frist',
+        { resultat: f.resultat, dager: f.godkjent_dager },
         f.subsidiaert_resultat && f.subsidiaert_godkjent_dager !== undefined
           ? { resultat: f.subsidiaert_resultat, dager: f.subsidiaert_godkjent_dager }
-          : null;
-      return {
-        betegnelse: betegnelseFor(sist, f.gjelder),
-        ...(subsidiaer.length
-          ? {
-              prinsipalt: { resultat: 'avslaatt' as const, dager: 0 },
-              subsidiaert: siste ?? foerste,
-            }
-          : { prinsipalt: foerste, subsidiaert: siste }),
-      };
-    }),
+          : null,
+        { resultat: 'avslaatt', dager: 0 }
+      ),
+    })),
   };
 }
 
@@ -181,16 +187,14 @@ export function fristenIRapporten(
   u: Utledning,
   enigheter: readonly EnighetIRapporten[]
 ): FristenIRapporten {
-  const { sist } = fristeneISporet(u.spor.frist.krav, []);
+  const { krav: alle, gjeldendeKrav: krav } = u.spor.frist;
+  const { sist } = fristeneISporet(alle, []);
   return {
-    krav: fristenISakslisten(u).krav,
+    krav: krav && fristeneIKravet(krav),
     svar: fristsvaretIRapporten(u, sist),
     enigheter: enigheter.map(({ enighet, virkning }) => ({
       virkning,
-      frister: (enighet.grunnlag.utfall.frister ?? []).map((f) => ({
-        betegnelse: betegnelseFor(sist, f.gjelder),
-        dager: f.dager,
-      })),
+      frister: fristeneIEnigheten(enighet, sist),
     })),
   };
 }

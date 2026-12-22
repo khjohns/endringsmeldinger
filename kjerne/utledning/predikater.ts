@@ -108,6 +108,22 @@ export function svarIkkeGodtatt(u: Utledning, spor: Spor): boolean {
 }
 
 /**
+ * Det prinsipale og det subsidiære laget i svaret på sporet. Er forholdet avvist, er det prinsipale
+ * at kravet avslås, og standpunktet i sporet er subsidiært (OV-U33).
+ */
+export function lageneISvaret<T>(
+  u: Utledning,
+  spor: Kravspor,
+  foerste: T,
+  siste: T | null,
+  avslaatt: T
+): { prinsipalt: T; subsidiaert: T | null } {
+  return u.spor[spor].subsidiaer.length
+    ? { prinsipalt: avslaatt, subsidiaert: siste ?? foerste }
+    : { prinsipalt: foerste, subsidiaert: siste };
+}
+
+/**
  * MM-U9: standpunktet i sporets gjeldende svar er subsidiært, fordi svaret på
  * forholdet avviser ansvaret (`subsidiaer`), eller fordi brevet selv ga standpunktet
  * et lag etter det første (OV-U32). Virkningen leses slik brevet sa den. Er forholdet

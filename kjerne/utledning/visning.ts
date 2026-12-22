@@ -204,8 +204,6 @@ export const BETEGNELSER = [
 
 export type Betegnelse = (typeof BETEGNELSER)[number];
 
-export { harVarsel };
-
 const sendt = (u: Utledning, spor: Spor): boolean =>
   u.spor[spor].krav.length > 0 || harVarsel(u, spor);
 

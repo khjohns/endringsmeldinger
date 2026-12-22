@@ -11672,11 +11672,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3098b',
     feilklasse:
       'raden viser det byggherren godkjenner subsidiært, som det prinsipale når byggherren avviser forholdet (OV-U33, U-7 i BF-53)',
-    fil: `${K}/spor/vederlag/visning.ts`,
+    fil: `${K}/utledning/predikater.ts`,
     endringer: [
       [
-        '  return subsidiaer.length\n    ? {\n        prinsipalt:',
-        '  return subsidiaer.length > 9\n    ? {\n        prinsipalt:',
+        '  return u.spor[spor].subsidiaer.length\n',
+        '  return u.spor[spor].subsidiaer.length > 9\n',
       ],
     ],
     mal: ['når byggherren avviser forholdet'],
@@ -11716,7 +11716,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3098g',
     feilklasse:
       'raden regner tillegget uten kravene i KOE-en som bestred, så det aldri kan regnes (EO-U57, EO-U61)',
-    fil: `${K}/utledning/rapport.ts`,
+    fil: `${K}/utledning/telling.ts`,
     endringer: [['gjeldendeKravene(u).map((k) => k.gjelder)', '[]']],
     mal: ['en erstattet post telles ikke'],
   },
