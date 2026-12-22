@@ -1391,7 +1391,8 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
     nummer: f.nummer,
     navn: f.navn,
     krevd: f.krevd,
-    lagene: f.lagene.map((l) => lagraden({ ...l, tall: l.dager })),
+    // Et lag uten antall dager har ikke et tall (VS-U88 punkt 11), som et lag uten beløp over.
+    lagene: f.lagene.flatMap((l) => (l.dager === null ? [] : [lagraden({ ...l, tall: l.dager })])),
   }));
   const forAlle = (k?.felles ?? []).flatMap((l) =>
     l.dager === null ? [] : [lagraden({ ...l, tall: l.dager })]
@@ -1421,14 +1422,20 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
  * punkt 16, K-1 i #1290): de svaret gjør gjeldende, og de fra et tidligere svar som svaret ikke
  * sier noe om og leses med, slik brevet er frosset (`innsigelser_lest_med`, VS-U96 punkt 9 og 12,
  * MM-U50). `ikkeGitt` er at innsigelsen etter § 34.4 gjelder en kravpost i `krav`. Den sier at
- * varselet ikke ble gitt eller kom for sent (VS-U121).
+ * varselet ikke ble gitt eller kom for sent (VS-U121). Innsigelsen etter § 33.6.1 er med når svaret
+ * ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11).
  */
 export function paaberopteVarsler(
   svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>,
   krav: readonly Krav[]
 ): { hjemmel: string; ikkeGitt: boolean }[] {
   const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
-  const egne = svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : []));
+  const egne = svar.standpunkter.flatMap((s) =>
+    (s.art === 'rettidighet' && !s.iTide) ||
+    (s.art === 'spesifisering' && s.maatteForstaa?.some((m) => m.dager === undefined))
+      ? [s]
+      : []
+  );
   for (const { hjemmel, gjelder } of [...egne, ...svar.beslutningsgrunnlag.innsigelser_lest_med]) {
     const ikkeGitt = hjemmel === '34.4' && krav.flatMap(kravposterI).some((p) => p.id === gjelder);
     varslene.set(`${hjemmel} ${ikkeGitt}`, { hjemmel, ikkeGitt });
