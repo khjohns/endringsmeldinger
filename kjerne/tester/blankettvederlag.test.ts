@@ -136,20 +136,20 @@ describe('kravet (eksempel 1 og 2)', () => {
     expect(linjer).toContain('Kostnadsoverslag 90 000 kr');
     expect(linjer).toContain('\tSum krevd med fast beløp\t\t315 000 kr');
     expect(linjer).toContain(
-      'Totalentreprenøren krever i tillegg oppgjør etter regning for P2. Den særskilte vederlagsjusteringen kommer i tillegg. Kravet for P2 er ikke et tilbud, fordi P2 gjøres opp etter en beregningsregel.'
+      'Totalentreprenøren krever i tillegg oppgjør etter regning for P2. Den særskilte vederlagsjusteringen kommer i tillegg til P1, P2 og P3 og er med i summen. Kravet for P2 er ikke et tilbud, fordi P2 gjøres opp etter en beregningsregel.'
     );
   });
 
   it('den særskilte justeringen kommer i tillegg også når ingen kravpost har beløp (OV-U115 punkt 3)', () => {
-    const tillegget = 'Den særskilte vederlagsjusteringen kommer i tillegg.';
+    const tillegget = 'Den særskilte vederlagsjusteringen kommer i tillegg til P1';
     const medSaerskilt = medKravet([REGNING], PRODUKTIVITET, PAABEROPELSE).krav;
     expect(delen(medSaerskilt, 'Vederlagsjustering')).toContain(
-      `${tillegget} Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.`
+      `${tillegget}. Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.`
     );
     expect(linjene(medKravet([REGNING], {}, PAABEROPELSE).krav).join(' ')).not.toContain(tillegget);
     // OV-U115 punkt 4: et krav med bare tilbud har ingen setning om beregningsregelen.
     expect(delen(medKravet([FAST_P1], PRODUKTIVITET).krav, 'Vederlagsjustering')).toContain(
-      tillegget
+      `${tillegget} og er med i summen.`
     );
   });
 
@@ -284,6 +284,36 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     });
     expect(linjene(r)).toContain(
       '2 Vederlagsjustering\t75 000 kr og oppgjør etter regning for P1\t0 kr og regningsarbeid for P1 hvis byggherren har risikoen. 30 000 kr for den særskilte vederlagsjusteringen hvis byggherren har risikoen og varselet etter punkt 34.1.3 kom i tide.'
+    );
+  });
+
+  const sammendraget = (s: Sak, poster: Record<string, Data>, resten: Data = {}) =>
+    linjene(
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' }),
+          vederlagssvar(s, poster, { hovedkrav_varslet_i_tide: true, ...resten }),
+        ],
+      })
+    ).find((l) => l.startsWith('2 Vederlagsjustering\t'));
+
+  it('sammendraget sier om de justerte enhetsprisene godtas, og hva det forutsetter (LV-U107)', () => {
+    const { s } = medKravet([JUSTERT, { ...JUSTERT, beskrivelse: 'Graving' }]);
+    expect(
+      sammendraget(s, {
+        P1: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
+        P2: { aksepterer: true, godtar_justering: false },
+      })
+    ).toBe(
+      '2 Vederlagsjustering\tOppgjør etter justerte enhetspriser for P1 og P2\tKontraktens enhetspriser for P2 hvis byggherren har risikoen. Justerte enhetspriser for P1 hvis byggherren har risikoen og varselet etter punkt 34.3.3 kom i tide.'
+    );
+  });
+
+  it('sammendraget tar med et tilbud som ikke aksepteres når bare den særskilte justeringen har beløp (LV-U108)', () => {
+    const { s } = medKravet([FAST_P1], PRODUKTIVITET);
+    expect(sammendraget(s, { P1: ENHETSPRISER }, PRODUKTIVITET_FOR_SENT)).toContain(
+      '\t0 kr og enhetspriser for P1 hvis byggherren har risikoen. 30 000 kr for'
     );
   });
 

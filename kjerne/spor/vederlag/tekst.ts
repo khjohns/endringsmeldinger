@@ -832,7 +832,14 @@ function kravtabellen(
   const etterRegel = poster.filter((p) => p.oppgjoersform !== 'tilbud').map(postnavnet);
   const setningene = [
     ...(iTillegg.length ? [BLANKETT.kreverITillegg(liste(iTillegg))] : []),
-    ...(kravposter.length && kravposter.length < poster.length ? [BLANKETT.saerskiltITillegg] : []),
+    ...(kravposter.length && kravposter.length < poster.length
+      ? [
+          BLANKETT.saerskiltITillegg(
+            liste(kravposter.map(postnavnet)),
+            medSum && poster.some((p) => !p.kravpost && p.krevd !== null)
+          ),
+        ]
+      : []),
     ...(etterRegel.length ? [BLANKETT.ikkeTilbud(liste(etterRegel), etterRegel.length > 1)] : []),
   ];
   return [
@@ -959,6 +966,7 @@ interface Postsvaret {
   /** Svaret hvis varselet etter punkt 34.1.3 kom i tide (BL-5). */
   hvisITide: Blankettledd[] | null;
   ruter: Blankettradrute[];
+  standpunkter: readonly Standpunkt[];
 }
 
 /** Det standpunktene i svaret leses med: svaret, kravet og forutsetningene som gjelder alle postene. */
@@ -1111,7 +1119,7 @@ function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Posts
     beloepet === null
       ? ledd(cellenUtenBeloep(p, standpunktetTilFormen(p, standpunkter)))
       : [kronerledd(beloepet)];
-  if (!saerskilt) return { p, beloep: beloepet, svaret, hvisITide: null, ruter };
+  if (!saerskilt) return { p, beloep: beloepet, svaret, hvisITide: null, ruter, standpunkter };
   const begrenset = saerskilt.begrenset === undefined ? null : beloep(saerskilt.begrenset)!;
   return {
     p,
@@ -1119,6 +1127,7 @@ function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Posts
     svaret: begrenset === null ? ledd(svarordlyd.ikkeILagetICellen) : [kronerledd(begrenset)],
     hvisITide: svaret,
     ruter,
+    standpunkter,
   };
 }
 
@@ -1397,9 +1406,30 @@ function fotnotenTilKolonnen(felles: readonly Forutsetning[], b: Blankettbygger)
 }
 
 /**
+ * Oppgjøret for posten i sammendraget, med varselet svaret forutsetter kom i tide i tillegg til det
+ * som gjelder alle postene (LV-U107).
+ */
+function oppgjoeretISammendraget(x: Postsvaret): {
+  svaret: Blankettledd[];
+  forutsetter: '34.1.3' | '34.3.3' | null;
+} {
+  if (x.hvisITide) return { svaret: x.hvisITide, forutsetter: '34.1.3' };
+  const justeringen = x.standpunkter.find((s) => s.art === 'justering');
+  const godtarRegelen = x.standpunkter.some((s) => s.art === 'oppgjoersform' && s.aksepterer);
+  if (!justeringen || !godtarRegelen) return { svaret: x.svaret, forutsetter: null };
+  const forSent = x.standpunkter.some(
+    (s) => s.art === 'rettidighet' && s.hjemmel === '34.3.3' && !s.iTide
+  );
+  return {
+    svaret: ledd(BLANKETT.enhetspriseneISammendraget(justeringen.godtar)),
+    forutsetter: justeringen.godtar && forSent ? '34.3.3' : null,
+  };
+}
+
+/**
  * Svaret i sammendraget (BL-11): summen av de godkjente beløpene, og oppgjøret for postene uten
- * fast sum. Et tilbud byggherren ikke aksepterer, står bare i tabellen når summen finnes (eksempel 5).
- * Den særskilte justeringen har en egen setning når svaret for den har et vilkår til (LV-U107).
+ * fast sum. Et tilbud byggherren ikke aksepterer, står bare i tabellen når summen har beløpet for en
+ * annen kravpost (eksempel 5). En post med et vilkår til har en egen setning.
  */
 function svaretISammendraget(
   svarene: readonly Postsvaret[],
@@ -1411,12 +1441,14 @@ function svaretISammendraget(
     ...svaret.map((l) => (!foerst && l.art === 'tekst' ? { ...l, tekst: liten(l.tekst) } : l)),
     ...ledd(BLANKETT.oppgjoeretFor('', postnavnet(x.p))),
   ];
-  const utenBeloep = svarene.filter(
-    (x) => x.beloep === null && !x.hvisITide && (!godkjente.length || x.p.krevd === null)
-  );
+  const medKravpost = svarene.some((x) => x.beloep !== null && x.p.kravpost);
+  const oppgjoerene = svarene
+    .filter((x) => x.hvisITide || (x.beloep === null && !(medKravpost && x.p.krevd !== null)))
+    .map((x) => ({ x, ...oppgjoeretISammendraget(x) }));
+  const utenVilkaar = oppgjoerene.filter((o) => o.forutsetter === null);
   const leddene = [
     ...(godkjente.length ? [[kronerledd(summen(godkjente))]] : []),
-    ...utenBeloep.map((x, i) => forPosten(x.svaret, x, !godkjente.length && i === 0)),
+    ...utenVilkaar.map(({ x, svaret }, i) => forPosten(svaret, x, !godkjente.length && i === 0)),
   ];
   const hvis = (vilkaarene: readonly Pick<Forutsetning, 'hvis'>[]) =>
     ledd(vilkaarene.length ? ` ${b.hvis(vilkaarene)}` : '');
@@ -1429,12 +1461,12 @@ function svaretISammendraget(
           ],
         ]
       : []),
-    ...svarene.flatMap((x) =>
-      x.hvisITide
+    ...oppgjoerene.flatMap(({ x, svaret, forutsetter }) =>
+      forutsetter
         ? [
             [
-              ...forPosten(x.hvisITide, x, true),
-              ...hvis([...felles, { hvis: BLANKETT.komITide('34.1.3') }]),
+              ...forPosten(svaret, x, true),
+              ...hvis([...felles, { hvis: BLANKETT.komITide(forutsetter) }]),
             ],
           ]
         : []

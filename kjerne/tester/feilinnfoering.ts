@@ -11766,7 +11766,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3162k',
     fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse: 'kravet sier ikke at den særskilte justeringen kommer i tillegg (OV-U115 punkt 3)',
-    endringer: [['[BLANKETT.saerskiltITillegg]', '[]']],
+    endringer: [['kravposter.length && kravposter.length < poster.length', 'false']],
     mal: ['den særskilte justeringen kommer i tillegg også når ingen kravpost har beløp'],
   },
   {
@@ -11780,7 +11780,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3162m',
     fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse: 'sammendraget utelater postene uten fast sum når en annen post har beløp (BL-11)',
-    endringer: [['(!godkjente.length || x.p.krevd === null)', '!godkjente.length']],
+    endringer: [['!(medKravpost && x.p.krevd !== null)', '!godkjente.length']],
     mal: ['sammendraget har postene uten fast sum og begge beløpene'],
   },
 ];

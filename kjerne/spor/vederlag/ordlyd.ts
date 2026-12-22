@@ -311,7 +311,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
   kreverITillegg: (oppgjoer: string) => `Totalentreprenøren krever i tillegg ${oppgjoer}.`,
   oppgjoeretFor: (oppgjoeret: string, postene: string) => `${oppgjoeret} for ${postene}`,
   /** OV-U115 punkt 3. */
-  saerskiltITillegg: 'Den særskilte vederlagsjusteringen kommer i tillegg.',
+  saerskiltITillegg: (postene: string, iSummen: boolean) =>
+    `Den særskilte vederlagsjusteringen kommer i tillegg til ${postene}${iSummen ? ' og er med i summen' : ''}.`,
   /** OV-U115 punkt 4. */
   ikkeTilbud: (postene: string, flere: boolean) =>
     `Kravet for ${postene} er ikke et tilbud, fordi ${flere ? 'postene' : postene} gjøres opp etter en beregningsregel.`,
@@ -424,6 +425,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
   nedenfor: ' nedenfor.',
   iDel: ' i del ',
 
+  enhetspriseneISammendraget: (justert: boolean) =>
+    justert ? 'Justerte enhetspriser' : 'Kontraktens enhetspriser',
   varselISammendraget: {
     rettidigheten: (hjemmel: Hjemmel, iTide: boolean) =>
       iTide
