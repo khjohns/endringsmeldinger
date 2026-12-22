@@ -243,7 +243,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     throw new Error('Kallet ble ikke avvist');
   }
 
-  it('driftsrollen har bare EXECUTE på de 21 prosedyrene, og kjøretiden har ingen rett i koe_drift', async () => {
+  it('driftsrollen har bare EXECUTE på prosedyrene i listen, og kjøretiden har ingen rett i koe_drift', async () => {
     const svar = await o.datalag.base.pool.request().query<{ rolle: string; rett: string }>(
       `SELECT USER_NAME(p.grantee_principal_id) AS rolle,
               CONCAT(p.permission_name, N' ', OBJECT_SCHEMA_NAME(p.major_id), N'.', OBJECT_NAME(p.major_id)) AS rett
@@ -259,6 +259,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.flytt_kontrakt',
       'koe_driftsrolle EXECUTE koe_drift.koble_catenda_identitet',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsfrister',
+      'koe_driftsrolle EXECUTE koe_drift.kontraktsoversikt',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsparter',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsteam',
       'koe_driftsrolle EXECUTE koe_drift.kontroller_bytte',

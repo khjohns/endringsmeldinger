@@ -917,6 +917,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'sak_kode',
         'sak_metadata',
         'sakrelasjon',
+        'saksantall',
         'sakstype',
         'samleprosjekt',
         'skrivetidspunkt',

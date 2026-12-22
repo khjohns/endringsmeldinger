@@ -259,6 +259,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
         'koe.sak_kode.prosjekt_id',
         'koe.sak_metadata.prosjekt_id',
         'koe.sakrelasjon.prosjekt_id',
+        'koe.saksantall.prosjekt_id',
         'koe.tilgangslogg.prosjekt_id',
         'koe.vedlegg.prosjekt_id',
         'koe.vedlegg_uten_sak.prosjekt_id',
