@@ -683,7 +683,7 @@ BEGIN
 END
 GO
 
--- Handlingene: låsen tas før noe annet i kontrakten leses.
+-- Handlingene kaller `krev_aktiv_kontrakt` før de skriver.
 CREATE OR ALTER PROCEDURE koe_api.opprett_sak
   @format int, @data nvarchar(max), @kommando_id nvarchar(4000), @kommando_sha256 nvarchar(4000),
   @catenda_board_id nvarchar(100), @catenda_topic_id nvarchar(100), @catenda_topic_nummer int,

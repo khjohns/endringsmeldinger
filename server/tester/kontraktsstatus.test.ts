@@ -14,6 +14,7 @@ import {
 } from '../kontraktsstatus.ts';
 import { erSaksrute, erUtenSak } from '../rutetyper.ts';
 import { sha256 } from '../sjekksum.ts';
+import { feilFraBasen } from './forbindelse.ts';
 import { avvisning, iTransaksjon } from './sqlserver_migrert.ts';
 import { opprettKjoeretid, SQLSERVER_TILKOBLING, type Pool } from './sqlserver.ts';
 import {
@@ -34,6 +35,31 @@ import {
 const INGEN_RETT = 229;
 const PDF = new TextEncoder().encode('%PDF-1.7\nTestinnhold\n');
 const BEGGE = { bekreftetSkriftligAv: ['TE', 'BH'] } as const;
+
+describe('statusbyttet som blir vranglåsoffer', () => {
+  const poolSomFeiler = (nummer: number, ganger: number) => {
+    let kall = 0;
+    const foresp = {
+      input: () => foresp,
+      execute: async () => {
+        if (++kall <= ganger) throw feilFraBasen(nummer);
+        return { recordset: [{ endret: true }] };
+      },
+    };
+    return { pool: { request: () => foresp } as unknown as Pool, antall: () => kall };
+  };
+
+  it('prøves på nytt, høyst tre ganger i alt, og en annen feil prøves ikke', async () => {
+    const to = poolSomFeiler(1205, 2);
+    expect(await gjoerKontraktenInaktiv(to.pool, 'p', BEGGE)).toBe(true);
+    const tre = poolSomFeiler(1205, 3);
+    expect(await avvisning(gjoerKontraktenInaktiv(tre.pool, 'p', BEGGE))).toBe(1205);
+    expect(tre.antall()).toBe(3);
+    const annen = poolSomFeiler(52073, 1);
+    expect(await avvisning(gjoerKontraktenInaktiv(annen.pool, 'p', BEGGE))).toBe(52073);
+    expect(annen.antall()).toBe(1);
+  });
+});
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('en inaktiv kontrakt', () => {
   let o: Oppsett;

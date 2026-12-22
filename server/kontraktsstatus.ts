@@ -8,7 +8,14 @@ import type { Part } from '../kjerne/typer.ts';
 import { sporetErLukket } from '../kjerne/utledning/predikater.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import { avsluttetAvTe } from '../kjerne/utledning/visning.ts';
-import { sql, utenKontekst, type Pool } from './datalag.ts';
+import {
+  feilnummer,
+  sql,
+  utenKontekst,
+  VRANGLAAS,
+  VRANGLAASFORSOEK,
+  type Pool,
+} from './datalag.ts';
 
 /**
  * Saken er åpen: den er ikke lukket (`sporetErLukket`), og totalentreprenøren har ikke trukket
@@ -45,12 +52,22 @@ export async function lesKontraktsstatus(pool: Pool, prosjekt: string): Promise<
 /** Vilkåret i DL-U20 mangler, så statusen er ikke endret. */
 export class VilkaaretMangler extends Error {}
 
+/**
+ * En sending låser journalen for saken før statusen, så byttet kan bli vranglåsoffer når flere
+ * sender samtidig. Basen har da rullet det tilbake, og det prøves på nytt, som i `transaksjon`.
+ */
 async function settAktiv(pool: Pool, prosjekt: string, aktiv: boolean): Promise<boolean> {
-  const svar = await utenKontekst(pool)
-    .input('prosjekt', sql.NVarChar(4000), prosjekt)
-    .input('aktiv', sql.Bit, aktiv)
-    .execute<{ endret: boolean }>('koe_drift.sett_kontrakt_aktiv');
-  return svar.recordset[0].endret;
+  for (let forsoek = 1; ; forsoek++)
+    try {
+      const svar = await utenKontekst(pool)
+        .input('prosjekt', sql.NVarChar(4000), prosjekt)
+        .input('aktiv', sql.Bit, aktiv)
+        .execute<{ endret: boolean }>('koe_drift.sett_kontrakt_aktiv');
+      return svar.recordset[0].endret;
+    } catch (feil) {
+      if (feilnummer(feil) !== VRANGLAAS || forsoek >= VRANGLAASFORSOEK) throw feil;
+      await new Promise((ok) => setTimeout(ok, 20 + Math.random() * 80 * forsoek));
+    }
 }
 
 /**
