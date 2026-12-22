@@ -3,17 +3,17 @@
   `docs/design/prototyper/solfar/index.html#saker-0` og designvalgene i #2967: topplinja, fanene for
   sakstypene KOE og EO (KT-U9, M4) og ingen panel. Lista viser det TE har
   krevd, og merket for endringsordren (EO-U13). Byggherrens svar og enigheten står i saken.
-  Halvdelen for endringsordrene i nøkkeltallene kommer med EO-saken (#1423): til da finnes
-  ingen tall å vise, og ukjent er ikke 0.
+  Summene står i rapporten (MM-U72), som fanen «Rapport» åpner.
 -->
 <script lang="ts">
   import type { Part } from '#kjerne/typer.ts';
   import type { Sakslinje } from '#kjerne/utledning/visning.ts';
   import { ArrowRight, ChevronRight, Plus } from 'lucide-svelte';
-  import { kroner } from '#kjerne/frosset/tekst.ts';
   import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
+  import Lastefeil from './Lastefeil.svelte';
+  import Prosjektfaner from './Prosjektfaner.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
   import type { Utfylling } from './nysak';
   import {
@@ -23,8 +23,6 @@
     forholdet,
     iUtvalg,
     krevd,
-    noekkeltall,
-    saksmerke,
     sorter,
     treff,
     utkastetTreff,
@@ -33,7 +31,8 @@
     type Sortering,
     type Utvalg,
   } from './saksliste';
-  import { dato, SAKEN, SAKSLISTE, utenKr } from './tekster';
+  import { saksmerke } from '#lib/kontroll/rapport.ts';
+  import { dato, SAKSLISTE } from './tekster';
 
   let {
     saker,
@@ -44,6 +43,8 @@
     sakslenke,
     nyttKrav,
     nyEndringsordre = null,
+    saksliste = '',
+    rapport = null,
     prosjekter,
     bruker = null,
     endringsordrer = {},
@@ -61,6 +62,9 @@
     nyttKrav: string;
     /** Lenken til skjemaet for endringsordren, for byggherren (BF-06, #3000). */
     nyEndringsordre?: string | null;
+    /** Lenkene i fanene «Saker» og «Rapport» (U-1 i BF-53). */
+    saksliste?: string;
+    rapport?: string | null;
     /**
      * Lenken til prosjektvelgeren, fra prosjektnavnet i topplinja (#2967 valg 2). Uten den, når
      * brukeren har ett prosjekt, står navnet uten pil (#2987 valg 2).
@@ -92,7 +96,6 @@
   );
   const iFanen = $derived(saker.filter((s) => fanen(s) === fane));
   const utenFane = $derived(saker.filter((s) => fanen(s) === null).length);
-  const tall = $derived(noekkeltall(iFanen, endringsordrer));
 
   const UTVALGENE: [Utvalg, string][] = [
     ['alle', SAKSLISTE.alle],
@@ -132,37 +135,9 @@
   }
 </script>
 
-{#snippet sporkort(
-  id: string,
-  ikon: string,
-  tittel: string,
-  verdi: string,
-  merknader: (string | null)[]
-)}
-  {@const under = merknader.filter(Boolean).join(' · ')}
-  <section class="spor-kort" aria-labelledby={id}>
-    <span class="flis" aria-hidden="true">
-      <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linejoin="round"
-        stroke-linecap="round"><path d={ikon} /></svg
-      >
-    </span>
-    <div>
-      <h2 {id}>{tittel}</h2>
-      <p class="hv">{verdi}</p>
-      {#if under}<p class="hm">{under}</p>{/if}
-    </div>
-  </section>
-{/snippet}
-
 <div class="termino side">
   <Topplinje {bruker} prosjekt={{ navn: prosjektNavn, href: prosjekter }} />
+  {#if rapport}<Prosjektfaner fane="saker" {saksliste} {rapport} />{/if}
 
   <main class="arbeid">
     <div class="hode">
@@ -193,37 +168,14 @@
       {/each}
     </div>
 
-    {#if fane === 'koe' && !laster && !feil && (iFanen.length > 0 || utkastIFanen)}
-      <div class="noekkel" role="group" aria-label={SAKSLISTE.tallene}>
-        {@render sporkort(
-          'nk-vederlag',
-          'M3 6h18v12H3zM6 9h1m10 6h1M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-          SAKSLISTE.vederlagUtenforEo,
-          `${utenKr(kroner(tall.vederlag.sum))} kr`,
-          [
-            SAKSLISTE.kravEksMva(tall.vederlag.krav),
-            tall.vederlag.varslet ? SAKSLISTE.varsletAntall(tall.vederlag.varslet) : null,
-            tall.vederlag.utenBeloep ? SAKSLISTE.utenBeloep(tall.vederlag.utenBeloep) : null,
-          ]
-        )}
-        {@render sporkort(
-          'nk-frist',
-          'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',
-          SAKSLISTE.fristkravUtenforEo,
-          SAKSLISTE.krav(tall.frist.krav),
-          [tall.frist.varslet ? SAKSLISTE.varsletAntall(tall.frist.varslet) : null]
-        )}
-      </div>
-    {/if}
-
     <section class="kort" aria-labelledby="liste-tittel">
       {#if feil}
-        <div class="tilstand" role="alert">
-          <h2>{SAKSLISTE.lastefeil}</h2>
-          <p>{SAKSLISTE.lastefeilBeklager}</p>
-          <p class="detaljer">{SAKEN.lastefeilDetaljer(feil)}</p>
-          {#if onproevIgjen}<Knapp onclick={onproevIgjen}>{SAKEN.proevIgjen}</Knapp>{/if}
-        </div>
+        <Lastefeil
+          tittel={SAKSLISTE.lastefeil}
+          beklager={SAKSLISTE.lastefeilBeklager}
+          {feil}
+          {onproevIgjen}
+        />
       {:else if laster}
         <p class="tilstand" role="status">{SAKSLISTE.laster}</p>
       {:else if iFanen.length === 0 && !utkastIFanen}
@@ -466,50 +418,6 @@
     font-size: 12px;
     font-weight: 500;
   }
-  .noekkel {
-    display: flex;
-    gap: var(--spacing-6);
-    margin-bottom: 20px;
-    padding: 20px 24px;
-    border-radius: var(--r-kort);
-    background: var(--surface);
-    box-shadow: 0 1px 3px rgb(24 59 48 / 7%);
-  }
-  .spor-kort {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: 18px;
-  }
-  .spor-kort + .spor-kort {
-    padding-left: 32px;
-    border-left: var(--rule);
-  }
-  .flis {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: var(--brand-bg);
-    color: var(--brand);
-  }
-  .spor-kort h2 {
-    color: var(--ink-3);
-    font-size: 12px;
-    font-weight: 400;
-  }
-  .spor-kort .hv {
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    line-height: 1.45;
-  }
-  .spor-kort .hm {
-    color: var(--ink-3);
-    font-size: 12px;
-  }
   .kort {
     overflow: hidden;
     border-radius: var(--r-kort);
@@ -743,19 +651,11 @@
     color: var(--ink-3);
     text-align: center;
   }
-  .tilstand h2 {
-    color: var(--ink);
-    font-size: 20px;
-    font-weight: 700;
-  }
   .tomtittel {
     max-width: 420px;
     color: var(--ink);
     font-size: 16px;
     font-weight: 500;
-  }
-  .tilstand .detaljer {
-    font-size: 12px;
   }
   .ny:focus-visible,
   .faner button:focus-visible {
@@ -774,16 +674,6 @@
     }
     .rad > :nth-child(4) {
       padding-left: 8px;
-    }
-    .noekkel {
-      gap: 14px;
-      padding: 15px;
-    }
-    .spor-kort + .spor-kort {
-      padding-left: 20px;
-    }
-    .flis {
-      display: none;
     }
     .verktoy {
       padding: 14px;
@@ -815,25 +705,6 @@
       gap: 5px;
       font-size: 14px;
       line-height: 1.3;
-    }
-    .noekkel {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      align-items: start;
-      gap: 10px;
-      margin-bottom: 14px;
-      padding: 13px;
-    }
-    .spor-kort + .spor-kort {
-      padding-left: 12px;
-    }
-    .spor-kort h2,
-    .spor-kort .hm {
-      font-size: 12px;
-      line-height: 1.3;
-    }
-    .spor-kort .hv {
-      font-size: 18px;
     }
     .verktoy {
       display: grid;
@@ -936,15 +807,6 @@
     }
     .faner button {
       font-size: 12px;
-    }
-    .spor-kort .hv {
-      font-size: 16px;
-    }
-    .spor-kort .hm {
-      font-size: 12px;
-    }
-    .noekkel {
-      padding: 9px;
     }
   }
 </style>

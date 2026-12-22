@@ -2,6 +2,12 @@ import { liste, opplistet } from '#kjerne/frosset/brevdeler.ts';
 
 /** Leddene med «og» før det siste, med kjernens ordlyd: «KOE-17, KOE-18 og KOE-21». */
 export const oppramset = (ledd: string[]): string => opplistet(ledd) ?? '';
+
+export const liten = (tekst: string) => tekst.charAt(0).toLowerCase() + tekst.slice(1);
+
+/** Leddene som ikke er tomme, med « · » mellom. */
+export const medSkille = (...ledd: (string | number | false | null)[]): string =>
+  ledd.filter(Boolean).join(' · ');
 import { medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
 
 /**
