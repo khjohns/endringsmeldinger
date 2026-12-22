@@ -121,6 +121,10 @@ describe('argumentene til kontraktsteam, før basen og Catenda brukes', () => {
   });
 });
 
+let forkortelser = 0;
+/** To kontrakter kan ikke ha samme forkortelse (#3247), og testene deler basen. */
+const nyForkortelse = () => `F${++forkortelser}`;
+
 describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   let o: Oppsett;
   let drift: { pool: Pool; slett(): Promise<void> };
@@ -294,6 +298,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.registrer_kontrakt',
       'koe_driftsrolle EXECUTE koe_drift.registrer_prosjekt',
       'koe_driftsrolle EXECUTE koe_drift.registrer_samleprosjekt',
+      'koe_driftsrolle EXECUTE koe_drift.rett_kobling',
+      'koe_driftsrolle EXECUTE koe_drift.rett_prosjektnavn',
       'koe_driftsrolle EXECUTE koe_drift.rett_samleprosjekt',
       'koe_driftsrolle EXECUTE koe_drift.samleprosjekter',
       'koe_driftsrolle EXECUTE koe_drift.sett_kontrakt_aktiv',
@@ -862,6 +868,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     expect(linjer).toContain('Koblingen til Catenda er inaktiv.');
   });
 
+  it('en ny registrering med kontraktsteam gjør en inaktiv kobling aktiv (#3247)', async () => {
+    const { prosjekt, catendaProsjekt } = await nyttProsjekt(naaFor());
+    await o.datalag.base.pool
+      .request()
+      .input('p', prosjekt)
+      .query('UPDATE koe.catenda_project_configs SET is_active = 0 WHERE internal_project_id = @p');
+    const nye = naaFor();
+    iCatenda = new Map(nye.map((x) => [x.team_id, 'Team']));
+    const registrer = (navn: string) =>
+      skript(
+        'registrer',
+        ...['--prosjekt', prosjekt, '--navn', navn, '--organisasjon', 'org-1'],
+        ...['--catenda-prosjekt', catendaProsjekt, '--bibliotek', randomUUID()],
+        ...['--mappe', randomUUID()],
+        ...teamArgumenter(nye)
+      );
+    expect(await avvisning(registrer('På to\nlinjer'))).toMatch(/\(52065\)/);
+    await registrer('Registrert på nytt');
+    expect(await lesKontraktsteam(drift.pool, prosjekt)).toMatchObject({ aktiv: true, team: nye });
+  });
+
   describe('når prosjektet har saker', () => {
     const naa = (): Kontraktsteam[] => [
       { team_id: catendaId(o.prosjekt.bhTeam)!, contract_role: 'BH' },
@@ -1053,6 +1080,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   it('kontraktsparter lagrer begge navnene, viser dem og skriver dem over (#1398)', async () => {
     const { prosjekt } = await nyttProsjekt([]);
     linjer.length = 0;
+    const kode = nyForkortelse();
     await skript('kontraktsparter', prosjekt);
     expect(linjer).toEqual([
       'Byggherre: (ikke satt)',
@@ -1077,7 +1105,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       '--totalentreprenoer',
       'Entreprenøren AS',
       '--kontraktsforkortelse',
-      'K201'
+      nyForkortelse()
     );
     await skript(
       'kontraktsparter',
@@ -1087,14 +1115,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       '--totalentreprenoer',
       'Ny TE',
       '--kontraktsforkortelse',
-      'K202'
+      kode
     );
     linjer.length = 0;
     await skript('kontraktsparter', '--prosjekt', prosjekt);
     expect(linjer).toEqual([
       'Byggherre: Ny byggherre',
       'Totalentreprenør: Ny TE',
-      'Kontraktsforkortelse: K202',
+      `Kontraktsforkortelse: ${kode}`,
       'Kontraktsnavn: (ikke satt)',
       'Saksnummer i Websak: (ikke satt)',
       'Byggherrens representant: (ikke satt)',
@@ -1118,7 +1146,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       '--totalentreprenoer',
       'T',
       '--kontraktsforkortelse',
-      'K201',
+      nyForkortelse(),
     ];
     const bhKopi =
       '[{"navn":"Éva Vik","organisasjon":"Drift"},{"navn":"Ada Li","organisasjon":"Tilsyn"}]';
@@ -1204,7 +1232,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       '--totalentreprenoer',
       'T',
       '--kontraktsforkortelse',
-      'K201',
+      nyForkortelse(),
     ];
     const bh = {
       organisasjonsnummer: '974778807',
@@ -1263,7 +1291,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     await expect(skript('kontraktsparter', prosjekt, '--byggherre', 'B')).rejects.toThrow(
       /--totalentreprenoer må oppgis/
     );
-    const k = ['--kontraktsforkortelse', 'K201'];
+    const k = ['--kontraktsforkortelse', nyForkortelse()];
     await expect(
       skript('kontraktsparter', prosjekt, '--byggherre', ' B', '--totalentreprenoer', 'T', ...k)
     ).rejects.toThrow(/Byggherrens navn .*\(52065\)/);
@@ -1298,7 +1326,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
           .request()
           .input('p', prosjekt)
           .query(
-            "INSERT koe.kontraktsparter (prosjekt_id, byggherre_navn, totalentreprenor_navn, kontraktsforkortelse) VALUES (@p, N'   ', N'T', N'K201')"
+            "INSERT koe.kontraktsparter (prosjekt_id, byggherre_navn, totalentreprenor_navn, kontraktsforkortelse) VALUES (@p, N'   ', N'T', N'IKKEBRUKT')"
           )
       )
     ).toBe(547);
@@ -1355,7 +1383,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   // #1408: et navn i brevhodet står på én linje, uten mellomrom av noe slag i endene.
   it('kontraktsparter avviser kontrolltegn, linjeskift og mellomrom som ikke er U+0020 i navnene (#1408)', async () => {
     const { prosjekt } = await nyttProsjekt([]);
-    const k = ['--kontraktsforkortelse', 'K201'];
+    const k = ['--kontraktsforkortelse', nyForkortelse()];
     for (const feil of [
       'B\t',
       '\u00a0B',
@@ -1393,7 +1421,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
             .input('p', annet)
             .input('b', feil)
             .query(
-              "INSERT koe.kontraktsparter (prosjekt_id, byggherre_navn, totalentreprenor_navn, kontraktsforkortelse) VALUES (@p, @b, N'T', N'K201')"
+              "INSERT koe.kontraktsparter (prosjekt_id, byggherre_navn, totalentreprenor_navn, kontraktsforkortelse) VALUES (@p, @b, N'T', N'IKKEBRUKT')"
             )
         )
       ).toBe(547);
@@ -1714,7 +1742,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         parter: {
           byggherre_navn: 'Byggherren KF',
           totalentreprenor_navn: 'Entreprenøren AS',
-          kontraktsforkortelse: 'KB1',
+          kontraktsforkortelse: nyForkortelse(),
           kontraktsnavn: 'K201 Totalentreprise',
           websak_saksnummer: null,
           byggherre_representant_navn: 'Kari Nordmann',
@@ -1829,7 +1857,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       expect(parter).toMatchObject({
         byggherre_navn: 'Byggherren KF',
         totalentreprenor_navn: 'Entreprenøren AS',
-        kontraktsforkortelse: 'KB1',
+        kontraktsforkortelse: k.parter.kontraktsforkortelse,
         kontraktsnavn: 'K201 Totalentreprise',
         websak_saksnummer: null,
         byggherre_representant_navn: 'Kari Nordmann',
@@ -2093,7 +2121,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     it('en frist med en dato som ikke finnes, avvises også uten kommandolinja', async () => {
       const [frist] = nyKontrakt().frister;
       await expect(
-        settKontraktsfrist(drift.pool, o.prosjekt.id, null, { ...frist, dato: '2027-02-30' })
+        settKontraktsfrist(drift.pool, o.prosjekt.id, { ...frist, dato: '2027-02-30' }, null)
       ).rejects.toThrow(/ÅÅÅÅ-MM-DD: 2027-02-30/);
     });
 

@@ -293,8 +293,7 @@
   );
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
   const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
-  // U-8 i BF-51: varselet gitt før lukkes med «Ferdig» og åpnes med «Endre». Bare i demoruta (#3224).
-  const lukkesPaaRaden = $derived(kjernesak.varsleneIKravet && !varsel);
+  // U-8 i BF-51: varselet gitt før lukkes med «Ferdig» og åpnes med «Endre».
   const VARSELRADEN = '33.4';
   const varselmangler = $derived(mangler.filter((m) => m.felt.startsWith(id('utenfor-'))));
   const raden = gittFoerRader({
@@ -308,7 +307,7 @@
   };
   async function siGittFoer() {
     v.utenfor = v.utenforBeholdt ?? tomKorrespondanse();
-    if (lukkesPaaRaden) await raden.endre(VARSELRADEN);
+    await raden.endre(VARSELRADEN);
   }
   async function giIBrevet() {
     v.utenforBeholdt = v.utenfor;
@@ -547,7 +546,7 @@
   }
   // Til feltet, også når fristen alt er åpen (#2944).
   async function gaaTil(m: Mangel, e: Event) {
-    if (lukkesPaaRaden && varselmangler.includes(m)) {
+    if (!varsel && varselmangler.includes(m)) {
       e.preventDefault();
       raden.aapne(VARSELRADEN);
       await fokuser(() => document.getElementById(m.felt));
@@ -668,7 +667,7 @@
       bind:valg={v.utenfor!}
       feil={(felt) => varselfeil(korrespondansenoekkel('utenfor', felt))}
       {grense}
-      dokumentetNaar={lukkesPaaRaden ? KRAVSKJEMA.dokumentetNaar : undefined}
+      dokumentetNaar={varsel ? undefined : KRAVSKJEMA.dokumentetNaar}
       kapittelB
     >
       {#snippet etterTypen()}
@@ -993,7 +992,7 @@
             >{RETTING.egetBrevLenke}</Knapp
           >
         {/if}
-      {:else if utenfor && lukkesPaaRaden}
+      {:else if utenfor}
         {@const lukket = !raden.erAapen(VARSELRADEN)}
         <div class="status" class:med-endre={lukket}>
           <p id={id('varselet-gitt')}>
@@ -1027,16 +1026,6 @@
             <Knapp variant="lenke" dempet iFlukt onclick={giIBrevet}>{FRISTKRAV.likevel}</Knapp>
           </div>
         {/if}
-      {:else if utenfor}
-        <p class="status">{FRISTKRAV.gittFoer}.</p>
-        <p class="dempet">{FRISTKRAV.gittFoerHjelp}</p>
-        {@render datoene()}
-        {@render varselUtenfor()}
-        <div>
-          <Knapp variant="lenke" iFlukt onclick={() => (v.utenfor = null)}
-            >{FRISTKRAV.likevel}</Knapp
-          >
-        </div>
       {:else}
         <p class="status">{FRISTKRAV.kravetErVarselet}</p>
         {@render datoene()}

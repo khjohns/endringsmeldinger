@@ -101,12 +101,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
     await settWebhooker(felt.prosjekt, felt.catenda_prosjekt, true);
     return { ...felt, bh, te };
   }
+  let kontrakter = 0;
   const settParter = (prosjekt: string, felt: Record<string, unknown> = {}) =>
     kall('sett_kontraktsparter', {
       prosjekt,
       byggherre: 'Byggherren KF',
       totalentreprenor: 'Bygg AS',
-      kontraktsforkortelse: 'LB1',
+      kontraktsforkortelse: `LB${++kontrakter}`,
       ...felt,
     });
 
@@ -177,7 +178,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
       oekonomistatusVedRegistrering: 'aktiv',
       byggherre: 'Byggherren KF',
       totalentreprenoer: 'Bygg AS',
-      kontraktsforkortelse: 'LB1',
+      kontraktsforkortelse: `LB${kontrakter}`,
       kontraktsnavn: 'Totalentreprise',
       websakSaksnummer: '22/2',
       catendaProsjekt: k.catenda_prosjekt,
@@ -204,6 +205,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
         ],
       },
       antallSaker: 0,
+      harBrev: false,
       mangler: [],
       uregistrert: [],
     });

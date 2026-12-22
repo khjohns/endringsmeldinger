@@ -81,6 +81,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
       .input('event_type', sql.NVarChar(4000), 'prove_brev')
       .input('tidsstempel', sql.DateTime2(3), tidspunkt)
       .input('format', sql.Int, 1)
+      .input('projeksjonsversjon', sql.Int, 1)
+      .input('regelversjon', sql.Int, 1)
       .input('data', sql.NVarChar(sql.MAX), '{}')
       .input('kommando_id', sql.NVarChar(4000), randomUUID())
       .input('kommando_sha256', sql.NVarChar(4000), heks() + heks())
@@ -133,6 +135,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
   const opprettMedKlientensId = (f: () => sql.Request, sakId: string) =>
     f()
       .input('format', sql.Int, 1)
+      .input('projeksjonsversjon', sql.Int, 1)
+      .input('regelversjon', sql.Int, 1)
       .input(
         'data',
         sql.NVarChar(sql.MAX),

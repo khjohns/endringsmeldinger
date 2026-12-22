@@ -297,6 +297,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_drift.kontraktsteam': 'driften leser og setter koblingen',
         'koe_drift.registrer_prosjekt': 'driften leser og setter koblingen',
         'koe_drift.sett_kontraktsteam': 'driften leser og setter koblingen',
+        'koe_drift.skriv_kobling': 'driften leser og setter koblingen',
       };
       const MEDLEMSKAPET: Record<string, string> = {
         'koe_sikkerhet.medlemskap': 'hjemmet',

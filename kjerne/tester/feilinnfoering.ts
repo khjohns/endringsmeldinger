@@ -12378,6 +12378,27 @@ const MUTASJONER: Mutasjon[] = [
       'et nytt svar med «for sent» etter at varselet er lagt til, gjentar innsigelsen',
     ],
   },
+  {
+    id: 'F1058a',
+    feilklasse:
+      'en sakstype skifter navn i både skriveren og leseren, så lagrede saker ikke blir forstått (MM-U43 punkt 1)',
+    fil: `${K}/typer.ts`,
+    endringer: [["= 'krav_om_endringsordre' as const;", "= 'krav_om_eo' as const;"]],
+    mal: ['utledningen sier det samme om sakene som før'],
+  },
+  {
+    id: 'F1058b',
+    feilklasse:
+      'et felt som kan mangle i svaret, blir påkrevd, så svar lagret uten det ikke blir forstått (B-10)',
+    fil: `${K}/format/format.ts`,
+    endringer: [
+      [
+        "['regelversjon', 'virkninger', 'linje', 'sammenfall']",
+        "['regelversjon', 'virkninger', 'linje', 'sammenfall', 'varslingsplikt']",
+      ],
+    ],
+    mal: ['utledningen sier det samme om sakene som før'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
