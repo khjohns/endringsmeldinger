@@ -42,18 +42,18 @@ på 1440 px.
 | EB-1 | **Pålegget først, så sakene, vederlaget og fristen.** Brevet har ikke noe sammendrag. Postene står én gang. | EO-U49 punkt 17 og 20, LV-U108 |
 | EB-2 | **Pålegget og beskrivelsen leses som én setning** i én rute. Endringsordren har én beskrivelse, også for flere saker, og den viser ikke til totalentreprenørens krav. Omfatter endringsordren også en sak som ikke er en endring, gjelder EB-14. | EO-U49 punkt 17 og 20 |
 | EB-3 | **Konsekvensene hører til endringen** og står i samme rute. Er spørsmålet ikke besvart, står de ikke. | BF-06 |
-| EB-4 | **«Omfatter» i hodet viser sakene.** Uten KOE-sak står feltet ikke. Kodene til kravene står i delen om sakene. | EO-U49 punkt 5 og 20, LV-U88 punkt 9 |
-| EB-5 | **Hver sak har én blokk** med påberopelsen, kravet og én opplysning om forholdet: byggherrens tidligere svar med kilde, at byggherren er enig nå, eller den faste teksten i EB-14. «Krav i» viser hvert brev med et gjeldende krav. Er det flere, står det over hvert brev hva det gjelder. Er det ikke sendt krav, står «Ikke sendt», og brevet sier ikke mer om det. | EO-U49 punkt 19, BL-20, svar 2 A 22.12 |
-| EB-6 | **Hver post har én blokk.** Nummeret, det posten gjelder, kravposten den svarer på, oppgjørsformen med punktet og beløpet står i samme rad. Overslag, begrunnelse og beløpene etter EB-15 står rett under. Posten gjentas ikke i en egen rute. | EO-U49 punkt 23 |
+| EB-4 | **«Omfatter» i hodet viser sakene og står der brevblanketten har «Svarer på» (BL-14).** Uten KOE-sak står feltet ikke. Kodene til kravene står i delen om sakene. | EO-U49 punkt 5 og 20, LV-U88 punkt 9 |
+| EB-5 | **Hver sak har én blokk** med påberopelsen, kravet og én opplysning om forholdet: byggherrens tidligere svar med kilde, at byggherren er enig nå, eller den faste teksten i EB-14. «Krav i» viser hvert brev med et gjeldende krav. Er det flere, står det over hvert brev hva det gjelder. Er det ikke sendt krav, står «Ikke sendt», og brevet sier ikke mer om det. Er alle kravene i saken trukket, står «Trukket». | EO-U49 punkt 19, BL-20, svar 2 A 22.12 |
+| EB-6 | **Hver post har én blokk.** Nummeret, det posten gjelder, kravposten den svarer på, oppgjørsformen med punktet og beløpet står i samme rad. Overslag, begrunnelse og beløpene etter EB-15 står rett under. En post om den særskilte vederlagsjusteringen har hjemmelen under navnet. Posten gjentas ikke i en egen rute. | EO-U49 punkt 23 |
 | EB-7 | **«Krevd» står ikke.** Endringsordren gir et tilbud, og en post kan svare på flere krav med ulik oppgjørsform. | U-33 i BF-06, KA-U91 |
 | EB-8 | **Uten beløp står oppgjøret i beløpskolonnen:** «Etter enhetspriser» eller «Etter regning». Et overslag står under posten som en opplysning. Anslaget for fullmakten står aldri i brevet. | EO-U49 punkt 24, GFK-U35 |
-| EB-9 | **Summen gjelder postene med fast beløp**, og brevet navngir postene som ikke er med. Den står bare når minst to poster har beløp. Den står ikke når en post erstatter en annen, fordi samlet beløp og tillegg da gir hver sin sum. | EO-U64, EO-U59 |
+| EB-9 | **Summen gjelder postene med beløp**, og brevet navngir postene som ikke er med. Den står bare når minst to poster har beløp. Den står ikke når en post erstatter en annen, fordi samlet beløp og tillegg da gir hver sin sum. | EO-U64, EO-U59 |
 | EB-10 | **Leseren ser om en post er et tilbud eller gjengir en enighet.** Er alle postene i delen tilbud, sier én setning det under tabellen. Gjengir minst én post en enighet, står det under navnet på hver post i delen: «Byggherrens tilbud» eller «Gjengir enigheten i …». Setningen under tabellen utgår da. Bare en post om fristen kan gjengi en enighet. | EO-U49 punkt 21, EO-U52 |
 | EB-11 | **Hvert krav har en post eller et avslag.** Avslagene står i en egen rute uten eget beløp. Har delen ingen poster, står de rett under overskriften. En post på 0 kr eller 0 dager står i tabellen med tallet. | EO-U46, EO-U48, EO-U49 punkt 69 og 70 |
 | EB-12 | **Et fradrag har eget nummer og sier at det er et fradrag.** Beløpet har minustegn. Uten beløp står «Fradrag etter enhetspriser». | GFK-U37, GFK-U38 |
 | EB-13 | **Hver forlengelse navngir fristen.** Dagene i flere poster legges ikke sammen, og brevet sier det. | EO-U49 punkt 26 |
-| EB-14 | **Et forhold som ikke er en endring, har den faste teksten.** Den nevner bare det saken har poster for. Delen heter da «Beskrivelse». Gjelder ingen av sakene en endring, står ikke noe pålegg. Gjelder minst én av dem en endring, sier pålegget «endringen som er beskrevet her», så følgene av de andre forholdene ikke leses som pålagt. | EO-U22, EO-U47, svarene 22.12 |
-| EB-15 | **Tillegget kan avstemmes i brevet.** En post som erstatter en annen, viser samlet beløp, det tidligere beløpet med posten og endringsordren det står i, og tillegget. Erstatter flere poster eller avslag samme utsagn, står beløpene på egne linjer nederst i tabellen. Erstatter bare avslag en post, står de i ruten med avslaget. Et avslag har ikke noe eget beløp og teller som 0 kr. Kan tillegget ikke regnes, står bare det posten erstatter, uten det tidligere beløpet. Det samme gjelder en post om fristen. Et fradrag som står, sier at det ikke er et nytt fradrag. | EO-U57, EO-U58, EO-U61, EO-U63 |
+| EB-14 | **Et forhold som ikke er en endring, har den faste teksten.** Den nevner bare det saken har poster for. Delen heter da «Beskrivelse». Omfatter endringsordren saker, og ingen av dem gjelder en endring, står ikke noe pålegg. Gjelder minst én av dem en endring, sier pålegget «endringen som er beskrevet her», så følgene av de andre forholdene ikke leses som pålagt. | EO-U22, EO-U47, svarene 22.12 |
+| EB-15 | **Tillegget kan avstemmes i brevet.** En post som erstatter en annen, viser samlet beløp, det tidligere beløpet med posten og endringsordren det står i, og tillegget. Erstatter en post flere utsagn, står hvert av dem med beløpet sitt på en egen linje. Erstatter flere poster eller avslag samme utsagn, står beløpene på egne linjer nederst i tabellen. Erstatter bare avslag en post, står de i ruten med avslaget. Et avslag har ikke noe eget beløp og teller som 0 kr. Kan tillegget ikke regnes, står bare det posten erstatter, uten det tidligere beløpet. Det samme gjelder en post om fristen. Et fradrag som står, sier at det ikke er et nytt fradrag. | EO-U49 punkt 39 og 40, EO-U57, EO-U58, EO-U61, EO-U63 |
 | EB-16 | **Alltid to underskrifter hos byggherren, og ikke noe felt for totalentreprenøren.** Totalentreprenøren godtar ikke en endringsordre, og et tomt felt ville sett ut som en mangel. | EO-U49 punkt 3, EO-U40 |
 | EB-17 | **PNS og begrunnelse står ved posten** når de er oppgitt. | Oppdragsgiver 22.12, #3145 |
 | EB-18 | **En tabell som er høyere enn en side, deles mellom postene.** Kolonnenavnene gjentas. En post står samlet med henvisningene, begrunnelsen og beløpene sine. Summen og linjene under tabellen står på samme side som siste post. Tabellen med sakene deles på samme måte. | [`blankettpdf.ts`](../../../server/blankettpdf.ts) |
@@ -83,10 +83,11 @@ Kjernens tekst står i `ENDRINGSORDRENS_ORD` i
 
 | I kjernen | I blanketten | Hvorfor |
 | --- | --- | --- |
-| Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3. | Byggherren pålegger totalentreprenøren følgende endring (NS 8407 punkt 31.3): | Setningen fører rett inn i beskrivelsen. Kjernens ord brukes når endringsordren også omfatter en sak som ikke er en endring (EB-14). |
+| Byggherren pålegger totalentreprenøren endringen som er beskrevet her, etter NS 8407 punkt 31.3. | Byggherren pålegger totalentreprenøren følgende endring (NS 8407 punkt 31.3): | Setningen fører rett inn i beskrivelsen. Omfatter endringsordren også en sak som ikke er en endring, står kjernens ord med punktet i parentes (EB-14). |
+| I sak KOE-38 («Fjell i byggegropen, fløy C») påberoper totalentreprenøren uforutsette forhold ved grunnen. | Totalentreprenøren påberoper uforutsette forhold ved grunnen (punkt 23.1). | Teksten står i raden til saken. Punktet står med, som i de andre blankettene. |
 | Endringen har konsekvenser for SHA og annet. | Endringen har konsekvenser for SHA. Den har også andre konsekvenser. | «Konsekvenser for annet» sier ikke noe. |
 | Postene er byggherrens tilbud, unntatt en post som gjengir en enighet. | «Byggherrens tilbud» eller «Gjengir enigheten i …» under navnet på hver post. | Leseren slipper å lete etter unntaket. |
-| Posten erstatter V1 i endringsordre EO-14, som totalentreprenøren bestrider i KOE-41. Tillegget mot det posten erstatter, er 70 000 kr. | Erstatter V1 i endringsordre EO-14, tidligere beløp: 650 000 kr. Tillegg: 70 000 kr. | Delen om sakene sier hva KOE-41 bestrider. Med det tidligere beløpet kan leseren kontrollere tillegget. |
+| Posten erstatter V1 i endringsordre EO-14, som totalentreprenøren bestrider i sak KOE-41. Tillegget mot det posten erstatter, er 70 000 kr. | Erstatter V1 i endringsordre EO-14, tidligere beløp: 650 000 kr. Tillegg: 70 000 kr. | Delen om sakene sier hva KOE-41 bestrider. Med det tidligere beløpet kan leseren kontrollere tillegget. |
 | et avslag i endringsordre EO-14 | avslaget på KOE-34 P3 i endringsordre EO-14 | En endringsordre kan ha flere avslag. |
 
 ## Avklart 22.12.2026
@@ -97,7 +98,7 @@ føres i en egen PR og er ikke i vedtaksregisteret ennå.
 | Spørsmål | Svar | Føres |
 | --- | --- | --- |
 | Skal endringsordren ha samme profil som de andre blankettene, uten logo og med IBM Plex Sans? | «Ja» | Vedtak som utvider [LV-U112](../../plans/vedtak.md#lv-u112) |
-| Skal pålegget utgå når ingen av sakene gjelder en endring? Et eventuelt pålegg sendes da i en egen endringsordre. | «Enig» | Vedtak som presiserer punkt 17 og 19 i [EO-U49](../../plans/vedtak.md#eo-u49), sammen med svar 1 under |
+| Skal pålegget utgå når ingen av sakene gjelder en endring? Et eventuelt pålegg sendes da i en egen endringsordre. | «Enig» | Vedtak som presiserer punkt 17, 19 og 20 i [EO-U49](../../plans/vedtak.md#eo-u49), sammen med svar 1 under. Det snevrer også inn [EO-U22](../../plans/vedtak.md#eo-u22): et pålegg byggherren gir av eget tiltak, kan ikke stå sammen med en sak om svikt når ingen av sakene gjelder en endring |
 | Skal PNS og begrunnelse stå ved posten, begge valgfrie, også begrunnelsen for et avslag? | «ja» | [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145) |
 | Kan kodene til kravene stå ved hver sak i stedet for i hodet? | «ja» | Vedtak som presiserer punkt 9 i [LV-U88](../../plans/vedtak.md#lv-u88) |
 
@@ -144,6 +145,10 @@ post i endringsordren. Svaret følger punkt 26 i EO-U49, og setningen i brevet e
   påberopelsen.
 - `ErstattetUtsagn` samme sted har tillegget, men ikke det tidligere beløpet (EB-15).
 - Kjernen skriver alltid pålegget, også når ingen av sakene gjelder en endring (EB-14).
+- Posten i kjernen har ikke felt for PNS og begrunnelse, og avslaget har ikke felt for begrunnelse
+  (EB-17, [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145)).
+- Kjernen avviser en sak med krav om rigg og drift i forlenget byggetid (`kraveneISaken` i
+  [`poster.ts`](../../../kjerne/kommandoer/poster.ts)). Formen på en slik post er ikke tegnet.
 - `utstedelse` i [`endringsordre.ts`](../../../kjerne/kommandoer/endringsordre.ts) sender ingen
   koder til brevene endringsordren svarer på. Kodene skal stå ved hver sak (EB-4).
 - Oppbygningen fryses sammen med teksten, som i brevblanketten
@@ -151,8 +156,8 @@ post i endringsordren. Svaret følger punkt 26 i EO-U49, og setningen i brevet e
   post uten at brevkontrollen oppdager det.
 - Overskriften på et avslag har kravet det gjelder, fordi ruten kan havne først på en side.
 - Ikke vist: en sak uten kode, en endringsordre etter at byggherren har frafalt pålegget
-  (punkt 32.3 første ledd c), en post om fristen som erstatter en annen, og en begrunnelse som er
-  høyere enn en side. PDF-en i løsningen deler en slik tekst mellom linjene.
+  (punkt 32.3 første ledd c), en post om fristen som erstatter en annen, en post som erstatter flere
+  utsagn, en sak der kravene er trukket, og en begrunnelse som er høyere enn en side. PDF-en i løsningen deler en slik tekst mellom linjene.
 
 ## Kontroll
 
@@ -167,6 +172,9 @@ Versjon 2, prøvd 22.12.2026:
   i noen få elementer kunne axe ikke avgjøre.
 - **Utskriften.** 18 sider med og uten stillinger. I hvert brev står alle rutene og postene én gang
   og i samme rekkefølge som på skjermen, og ingen side er overfylt.
+
+- **Vedtakene.** En uavhengig kontroll leste brevene og reglene mot vedtakene og kjernen. Den fant
+  tolv avvik, og de er rettet. Forholdet til EO-U22 må avklares når vedtaket føres.
 
 Prototypen er ikke prøvd på brukere.
 
