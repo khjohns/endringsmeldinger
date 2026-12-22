@@ -499,6 +499,37 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     expect((await behandleKropp(kropp(randomUUID()))).utfall).toBe('sak_opprettet');
   });
 
+  it('#3233: blir kontrakten inaktiv mens topicen hentes, gir hendelsen prosjekt_ikke_aktivt og ingen sak', async () => {
+    const settAktivt = (aktivt: number) =>
+      somEier('UPDATE koe.projects SET is_active = @a WHERE id = @p', {
+        a: aktivt,
+        p: o.prosjekt.id,
+      });
+    const topic = randomUUID();
+    const hendelse = await motta(kropp(topic));
+    try {
+      const underveis = {
+        ...avh,
+        innboks: {
+          ...innboks,
+          topic: async (b: string, t: string) => {
+            const hentet = await innboks.topic(b, t);
+            await settAktivt(0);
+            return hentet;
+          },
+        },
+      };
+      expect(await behandleEnHendelse(underveis)).toBe(true);
+    } finally {
+      await settAktivt(1);
+    }
+    expect((await utfallFor(hendelse))[0]).toMatchObject({
+      utfall: 'prosjekt_ikke_aktivt',
+      sak_id: null,
+    });
+    expect(await sakerForTopic(topic)).toEqual([]);
+  });
+
   it('en topic på et annet board enn prosjektets gir ingen sak', async () => {
     const topic = randomUUID();
     expect((await behandleKropp(kropp(topic, { boardId: randomUUID() }))).utfall).toBe(

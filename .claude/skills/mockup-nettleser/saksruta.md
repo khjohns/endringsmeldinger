@@ -9,8 +9,12 @@ for en diff i saksvisningen, etter leveranseskillen, «Review og funn». Den kj�
 
 ```bash
 node .claude/skills/mockup-nettleser/saksrute.ts [--utdata /tmp/saksrute-skjermbilder] \
-  [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--behold]
+  [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--rapport] [--behold]
 ```
+
+Med `--rapport` skrives eksempelprosjektet for rapporten (BF-53) i testbasen, og bare rapportsiden
+kjøres (`rapportside.ts`, #3101): begge parter leser de samme tallene, siden prøves på 1440, 800 og
+390 px i lys og mørk modus med axe og uten vannrett rulling, og Excel-fila lastes ned.
 
 Skriptet trenger `KOE_SQLSERVER_TILKOBLING`, som oppstartshooken setter, og port 5173
 og 8090 ledige. Det tar 1–2 minutter, og rydder basen, innloggingen og prosessene

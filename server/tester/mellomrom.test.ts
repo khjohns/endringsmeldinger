@@ -136,8 +136,6 @@ async function lesKatalog(base: Testbase): Promise<Katalog> {
  * gjør testen rød.
  */
 const OGSAA_KONTROLL: Record<string, string> = {
-  'koe.hendelse.event_type':
-    'Hendelsestypen sammenliknes med = i koe_api.skriv_hendelse (20261016120000_kommandoer.sql) og i kjernen.',
   'koe.hendelse.refererer_til_event_id': 'Viser til en event_id og sammenliknes med den (#566).',
   'koe.notat.refererer_til_event_id': 'Viser til en event_id og sammenliknes med den (#566).',
   'koe.projects.organisasjon_id': 'Organisasjonen er en ID og sammenliknes med = (#581).',
@@ -151,11 +149,14 @@ const OGSAA_KONTROLL: Record<string, string> = {
  * - `verdiene_fyller_kolonnen`: kontrollen godtar bare verdier som fyller hele
  *   kolonnen, så det er ikke plass til mellomrom etter;
  * - `fremmednoekkel`: kolonnen peker på en kolonne med fast lengde og er ikke
- *   lengre enn den, så en verdi med mellomrom etter svarer ikke til noen rad.
+ *   lengre enn den, så en verdi med mellomrom etter svarer ikke til noen rad;
+ * - `json`: kolonnen er et JSON-objekt som predikatet leser med `JSON_VALUE`, og sammenliknes
+ *   ikke selv.
  */
 type Grunn =
   | { grunn: 'verdiene_fyller_kolonnen'; kontroll: string }
-  | { grunn: 'fremmednoekkel'; til: string };
+  | { grunn: 'fremmednoekkel'; til: string }
+  | { grunn: 'json'; kontroll: string };
 
 /**
  * Tekstkolonnene med krav uten kontrollen. Listen er lukket: en ny kolonne får
@@ -177,6 +178,8 @@ const UTEN_KONTROLL: Record<string, Grunn> = {
     grunn: 'verdiene_fyller_kolonnen',
     kontroll: 'contract_teams_role',
   },
+  'koe.hendelse.data': { grunn: 'json', kontroll: 'hendelse_data_er_objekt' },
+  'koe.sak_aapen.sak_id': { grunn: 'fremmednoekkel', til: 'koe.sak_metadata.sak_id' },
   'koe.hendelse.sak_id': { grunn: 'fremmednoekkel', til: 'koe.sak_metadata.sak_id' },
   'koe.notat.sak_id': { grunn: 'fremmednoekkel', til: 'koe.sak_metadata.sak_id' },
   'koe.kjernebuffer.sak_id': { grunn: 'fremmednoekkel', til: 'koe.sak_metadata.sak_id' },
@@ -331,6 +334,7 @@ function uholdbareGrunner(k: Katalog, grunner: Record<string, Grunn> = UTEN_KONT
         );
       }
       const kontroll = kontrollerPaa(k, kolonne).find((kt) => kt.navn === g.kontroll && kt.ok);
+      if (g.grunn === 'json') return !kontroll?.definisjon.toLowerCase().includes('isjson');
       const verdier = kontroll && verdimengde(del(kolonne)[1], kontroll.definisjon);
       return !verdier || verdier.some((v) => bytesI(c, v) !== c.bytes);
     })

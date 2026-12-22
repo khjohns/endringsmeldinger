@@ -402,30 +402,33 @@ export async function brevgrunnlagFor(o: Oppsett, sakId: string, side: 'TE' | 'B
 }
 
 /**
- * TEs kommando med den låste teksten forhåndsvisningen i kjernen gir for saken slik
+ * Partens kommando med den låste teksten forhåndsvisningen i kjernen gir for saken slik
  * den er lagret nå, som skjemaet viser den (LV-U2).
  */
 export async function medLaastTekst(
   o: Oppsett,
   sakId: string,
   kommando: Record<string, unknown> = PAABEROPELSE,
-  vedlegg?: Vedleggsoppslag
+  vedlegg?: Vedleggsoppslag,
+  part: 'TE' | 'BH' = 'TE'
 ): Promise<Record<string, unknown>> {
+  const aktor = part === 'TE' ? o.te : o.bh;
   const { journal } = await lesSaken(
     o.datalag.kjoeretid.pool,
-    { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const },
+    { aktor: aktor.id, prosjekt: o.prosjekt.id, side: part },
     sakId
   );
   const { kode, loepenummer, brevhode, kontraktsforkortelse, klokkaIBasen } = await brevgrunnlagFor(
     o,
-    sakId
+    sakId,
+    part
   );
   const vist = forhaandsvis(
     kommando,
     {
       sakId,
-      aktoerId: o.te.id,
-      part: 'TE',
+      aktoerId: aktor.id,
+      part,
       teamId: null,
       sakskode: { kode, loepenummer },
       kontraktsforkortelse,

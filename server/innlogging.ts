@@ -42,6 +42,7 @@ import {
 } from './medlemskap.ts';
 import {
   brukInnloggingsforsoek,
+  erStilleForsoek,
   opprettInnloggingsforsoek,
   opprettSesjon,
   sesjonsvarighet,
@@ -84,8 +85,9 @@ export interface Innloggingsgrense {
  * under et tak for mange kilder og for en kilde som når serveren utenom nginx og setter
  * adressen selv. Adressen er `X-Real-IP`, som nginx overskriver med `$remote_addr`
  * (`nginx.conf`), ellers forbindelsens. nginx og serveren går i hver sin container
- * (`Dockerfile.ts-serveren`), så forbindelsen er nginx sin og kan ikke skille kildene. Med taket og levetiden på 600 s står det om lag 6000 forsøk i basen, pluss
- * det som venter på ryddingen.
+ * (`Dockerfile.ts-serveren`), så forbindelsen er nginx sin og kan ikke skille kildene.
+ * Med taket og levetiden på 600 s står det høyst om lag 12 000 forsøk i basen, fordi et stille
+ * forsøk kan gi ett til i tilbakekallet, pluss det som venter på ryddingen.
  */
 export const INNLOGGINGER_PER_ADRESSE = 30;
 export const INNLOGGINGER_TOTALT = 600;
@@ -305,6 +307,11 @@ interface Leverandoer {
    */
   kapselsuffiks: string;
   sattOpp(innlogging: Innlogging): boolean;
+  /**
+   * Feilkodene som sier at leverandøren må vise en side. Uten dem startes ingen stille
+   * innlogging (#3271).
+   */
+  maaViseSide?: ReadonlySet<string>;
   /** Lenken til leverandøren for forsøket. */
   adresse(innlogging: Innlogging, forsoek: { state: string; nettleser: string }): string;
   /** Kontoen bak koden, som `app_users.id`. Kaster når identiteten ikke kan avgjøres. */
@@ -321,7 +328,18 @@ const CATENDA: Leverandoer = {
   hendelse: 'innlogging_catenda',
   kapselsuffiks: '_login',
   sattOpp: () => true,
-  adresse: ({ oauth }, { state }) => oauth.autorisasjonsadresse(state),
+  // De fire første er kodene for `prompt=none` i OpenID Connect Core 3.1.2.6. Catenda
+  // dokumenterer ikke kodene sine, og uten en side er det ingen bruker som kan ha avslått,
+  // så `access_denied` betyr det samme her.
+  maaViseSide: new Set([
+    'login_required',
+    'consent_required',
+    'interaction_required',
+    'account_selection_required',
+    'access_denied',
+  ]),
+  adresse: ({ oauth }, { state, nettleser }) =>
+    oauth.autorisasjonsadresse(state, erStilleForsoek(nettleser)),
   konto: async ({ oauth }, kode, _nettleser, avh, verifisert) =>
     medlemskapVedInnlogging(avh.datalag, oauth, await oauth.byttKode(kode), verifisert),
 };
@@ -343,6 +361,35 @@ const ENTRA: Leverandoer = {
     return entraIdentitet(avh.datalag, identitet);
   },
 };
+
+/**
+ * Oppretter et forsøk og sender nettleseren til leverandøren. Den nye kapselen erstatter den
+ * fra et tidligere forsøk.
+ */
+async function startForsoek(
+  innlogging: Innlogging,
+  avh: Required<Avhengigheter>,
+  leverandoer: Leverandoer,
+  retursti: string,
+  stille: boolean
+): Promise<Svar> {
+  const forsoek = await opprettInnloggingsforsoek(avh.datalag, retursti, { stille });
+  return omdiriger(leverandoer.adresse(innlogging, forsoek), [
+    kapsel(
+      `${sesjonsnavn()}${leverandoer.kapselsuffiks}`,
+      forsoek.nettleser,
+      FORSOEKETS_LEVETID,
+      avh.tidspunkt()
+    ),
+  ]);
+}
+
+/**
+ * Bare et trykk i løsningen starter en stille innlogging. En lenke fra et annet nettsted kunne
+ * ellers logget inn en bruker som har logget ut, uten at brukeren gjorde noe.
+ */
+const fraLoesningen = (foresporsel: IncomingMessage) =>
+  foresporsel.headers['sec-fetch-site'] === 'same-origin';
 
 async function loggInn(
   foresporsel: IncomingMessage,
@@ -369,18 +416,17 @@ async function loggInn(
   }
   const url = new URL(foresporsel.url ?? '/', 'http://localhost');
   try {
-    const forsoek = await opprettInnloggingsforsoek(
-      avh.datalag,
-      tryggRetursti(url.searchParams.get('return_to'))
+    return await startForsoek(
+      avh.innlogging,
+      avh,
+      leverandoer,
+      tryggRetursti(url.searchParams.get('return_to')),
+      Boolean(leverandoer.maaViseSide) &&
+        fraLoesningen(foresporsel) &&
+        !erStilleForsoek(
+          informasjonskapsel(foresporsel, `${sesjonsnavn()}${leverandoer.kapselsuffiks}`)
+        )
     );
-    return omdiriger(leverandoer.adresse(avh.innlogging, forsoek), [
-      kapsel(
-        `${sesjonsnavn()}${leverandoer.kapselsuffiks}`,
-        forsoek.nettleser,
-        FORSOEKETS_LEVETID,
-        avh.tidspunkt()
-      ),
-    ]);
   } catch (feil) {
     loggFeil('Innloggingen kunne ikke startes', feil);
     await avvist();
@@ -410,12 +456,16 @@ async function tilbakekall(
   const navn = sesjonsnavn();
   const naa = avh.tidspunkt();
   const ryddForsoek = kapsel(`${navn}${leverandoer.kapselsuffiks}`, '', 0, naa);
+  const nettleser = informasjonskapsel(foresporsel, `${navn}${leverandoer.kapselsuffiks}`);
+  // Kapselen fra et stille forsøk som ikke lyktes, blir liggende til den utløper, så neste
+  // innlogging er den vanlige. Ellers kunne samme feil stenge brukeren ute hver gang.
+  const ryddEtterFeil = erStilleForsoek(nettleser) ? [] : [ryddForsoek];
   const mislyktesTil = (retursti: string) =>
     omdiriger(
       `${innlogging.frontend}/login?error=login_failed${
         retursti === '/' ? '' : `&return_to=${encodeURIComponent(retursti)}`
       }`,
-      [ryddForsoek]
+      ryddEtterFeil
     );
   // Uten et gyldig forsøk er returstien ukjent; med forsøket står den med i `/login` (#2978).
   let mislyktes = mislyktesTil('/');
@@ -423,7 +473,6 @@ async function tilbakekall(
   try {
     const state = url.searchParams.getAll('state');
     const kode = url.searchParams.getAll('code');
-    const nettleser = informasjonskapsel(foresporsel, `${navn}${leverandoer.kapselsuffiks}`);
     const retursti =
       state.length === 1 && state[0] && nettleser
         ? await brukInnloggingsforsoek(avh.datalag, state[0], nettleser)
@@ -435,6 +484,13 @@ async function tilbakekall(
     // Basen gir den lagrede stien tilbake uten ny kontroll.
     const trygg = tryggRetursti(retursti);
     mislyktes = mislyktesTil(trygg);
+    const feilkoder = url.searchParams.getAll('error');
+    if (
+      erStilleForsoek(nettleser) &&
+      feilkoder.length === 1 &&
+      leverandoer.maaViseSide?.has(feilkoder[0])
+    )
+      return await startForsoek(innlogging, avh, leverandoer, trygg, false);
     if (url.searchParams.get('error') || kode.length !== 1 || !kode[0]) {
       await avvis(url.searchParams.get('error') ? 'leverandoer_avviste' : 'kode_mangler');
       return mislyktes;
