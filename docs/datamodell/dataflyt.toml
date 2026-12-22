@@ -295,8 +295,8 @@ Webhook fra Catenda til `POST /webhook/catenda/<hemmelig sti>` i TS-serveren
 (W-1a, #819). Alle hendelsestyper tas imot, også `bcf.*`."""
 beskrivelse = """
 Stien sammenlignes med hemmeligheten i konstant tid, og en feil sti gir 404 som en
-ukjent rute (INT-01). Kroppen lagres rå i `koe.innkommende_hendelse` før svaret 200,
-og samme `event.id` lagres én gang. Feiler lagringen, er svaret 500, så Catenda
+ukjent rute (INT-01). Hendelsen og ID-ene i kroppen lagres i `koe.innkommende_hendelse` før svaret 200, uten
+navnet og e-postadressen til forfatteren (#940), og samme `event.id` lagres én gang. Feiler lagringen, er svaret 500, så Catenda
 prøver igjen (INT-02). Behandlingen av innboksen er C22 (W-1b.1), og kommentaren
 tilbake til topicen er C23 (W-1b.2)."""
 funn = ["INT-01", "INT-02"]
@@ -310,7 +310,7 @@ kode = [
     "server/webhook.ts:taImot",
     "server/webhook.ts:mottaHendelse",
 ]
-data = "Hele kroppen, med `event.id` og `event.type` i egne kolonner."
+data = "`event.id` og `event.type`, også i egne kolonner, og ID-ene til topicen, boardet og Catenda-prosjektet (#940)."
 
 [[flyt]]
 id = "C22"
