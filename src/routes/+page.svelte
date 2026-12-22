@@ -55,7 +55,7 @@
   onMount(hent);
 
   function sokTast(e: KeyboardEvent) {
-    const treff = grupper.aktive[0] ?? grupper.avsluttede[0];
+    const treff = grupper.aktive[0] ?? grupper.inaktive[0];
     if (e.key === 'Enter' && grupper.treff === 1) {
       e.preventDefault();
       void goto(lenke(treff.prosjekt));
@@ -100,6 +100,7 @@
         <span class="navn">
           {prosjekt.name}
           {#if sistAapnet}<span class="merke">Sist åpnet</span>{/if}
+          {#if sistAapnet && !prosjekt.is_active}<span class="merke">Inaktivt</span>{/if}
         </span>
         {#if underlinje}<span class="under">{underlinje}</span>{/if}
       </span>
@@ -175,10 +176,10 @@
               {#each grupper.aktive as r (r.prosjekt.id)}{@render rad(r)}{/each}
             </ul>
           {/if}
-          {#if grupper.avsluttede.length > 0}
-            <h2 class="gruppe">Avsluttede</h2>
+          {#if grupper.inaktive.length > 0}
+            <h2 class="gruppe">Inaktive</h2>
             <ul class="rader">
-              {#each grupper.avsluttede as r (r.prosjekt.id)}{@render rad(r)}{/each}
+              {#each grupper.inaktive as r (r.prosjekt.id)}{@render rad(r)}{/each}
             </ul>
           {/if}
         {/if}

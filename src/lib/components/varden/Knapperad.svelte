@@ -16,6 +16,7 @@
   let {
     navn,
     spoersmaal,
+    skjultSpoersmaal = false,
     valg,
     verdi = $bindable(null),
     feil = null,
@@ -28,6 +29,8 @@
   }: {
     navn: string;
     spoersmaal: string;
+    /** Spørsmålet står bare for skjermleseren, når en overskrift ved siden av sier det samme. */
+    skjultSpoersmaal?: boolean;
     /**
      * `merke` står dempet under teksten, som beløpet totalentreprenøren tilbyr. `lest` er navnet
      * skjermleseren leser i stedet for teksten og merket.
@@ -127,7 +130,7 @@
   bind:this={gruppe}
 >
   <!-- prettier-ignore -->
-  <legend
+  <legend class:visually-hidden={skjultSpoersmaal}
     >{#if valgfri}<Valgfri>{spoersmaal}</Valgfri>{:else if hjemmel}<span class="linje"
         >{spoersmaal}<span class="visually-hidden">,</span>&#32;<Hjemmel numre={hjemmel} /></span
       >{:else}{spoersmaal}{/if}</legend
@@ -186,7 +189,7 @@
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
   }
-  legend {
+  legend:not(:global(.visually-hidden)) {
     width: 100%;
     padding: 0;
     margin-bottom: var(--spacing-2);

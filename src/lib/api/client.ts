@@ -24,6 +24,28 @@ export function projectHeaders(projectId: string | null = activeProjectId): Reco
   return projectId ? { 'X-Project-ID': projectId } : {};
 }
 
+/**
+ * Prosjektet fra ruta er påkrevd i hvert kall og erstatter alltid det aktive (#743), så
+ * saken ikke leses eller skrives i et annet prosjekt. En tom streng avvises av serveren.
+ */
+export const prosjekthode = (prosjektId: string) => ({ 'X-Project-ID': prosjektId });
+
+/** Henter en fil fra prosjektet. Et svar av en annen type enn `type`, er en feil. */
+export async function hentFil(
+  sti: string,
+  prosjektId: string,
+  type: string,
+  feiltekst: string
+): Promise<Blob> {
+  const svar = await fetch(`${API_BASE_URL}${sti}`, {
+    credentials: 'include',
+    headers: prosjekthode(prosjektId),
+  });
+  if (!svar.ok || svar.headers.get('content-type')?.split(';')[0] !== type)
+    throw new Error(feiltekst);
+  return svar.blob();
+}
+
 // CSRF token storage and fetching
 let csrfToken: string | null = null;
 let csrfTokenPromise: Promise<string> | null = null;

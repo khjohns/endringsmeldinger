@@ -111,7 +111,7 @@ stiller orkestratoren spørsmålene etter [vedtaksskillen](../vedtak/SKILL.md) o
 **Overlevering.** Når orkestratoren overleverer ved kontekstgrensen eller før en pause,
 merger den det som er nær merge (andre åpne PR-er går videre med øktene som eier dem),
 sletter sjekkene sine og skriver overleveringen som kommentar i issuet bestillingen viser
-til — eller i et nytt issue med sporets milepæl eller etikett. Overleveringen begynner med
+til — eller i et nytt `samleissue` med milepæl. Overleveringen begynner med
 et kort avsnitt med neste steg, status for verktøyøkta og eventuelle tidsgrenser, og
 oppgir hva som er merget, åpne PR-er med økt-ID, verktøyøktas ID, neste issues i
 rekkefølge, avgjørelser fra oppdragsgiver (ordrett eller med lenke) og filer parallelle

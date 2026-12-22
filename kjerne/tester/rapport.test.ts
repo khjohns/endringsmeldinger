@@ -968,6 +968,36 @@ describe('gruppene (S-3 B, T-1 A)', () => {
     expect(r.hele_prosjektet.saker.krav).toBe(1);
   });
 
+  it.each([
+    ['trukket før svaret', null, { handling: 'trekk', spor: 'forhold' }, 'paaberopelsen_trukket'],
+    [
+      'trukket etter avslaget',
+      'avslaatt',
+      { handling: 'trekk', spor: 'forhold' },
+      'paaberopelsen_trukket',
+    ],
+    [
+      'avslaget godtatt',
+      'avslaatt',
+      { handling: 'aksept', spor: 'forhold', navn: 'A1' },
+      'avslaget_paa_forholdet_godtatt',
+    ],
+    ['avslått, og påberopelsen står', 'avslaatt', null, null],
+  ] as const)(
+    'raden sier hvorfor en påberopelse uten krav ikke lenger står: %s (U-8, MM-U45 punkt 8)',
+    async (_, resultat, sist, betegnelsen) => {
+      const r = await rapportFor([
+        paaberopelsen('KOE-17'),
+        ...(resultat ? [svaret('KOE-17', [forholdet(resultat, true)])] : []),
+        ...(sist ? [{ ...sist, sak: 'KOE-17' }] : []),
+      ]);
+      const rad = koen(r, 'KOE-17');
+      expect(rad.saksbetegnelse).toBe(betegnelsen);
+      expect([rad.vederlag.stilling, rad.frist.stilling]).toEqual(['ikke_krevd', 'ikke_krevd']);
+      expect(rad.forhold.svar?.resultat ?? null).toBe(resultat);
+    }
+  );
+
   it('et prosjekt uten saker har 0 i alle summene (U-11)', () => {
     const r = rapporten([], DATO);
     expect(r.hele_prosjektet.krevd.sum).toBe(0);

@@ -384,6 +384,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
 
   // Kilde: B-03 og #876 punkt 4: leveringen avstemmes mot navnet, så et tapt svar gir et
   // nytt forsøk, ikke parkering.
+  it('L2: et brev i køen leveres når kontrakten er blitt inaktiv (LV-U86 punkt 1 og 4, LV-U87 punkt 5, #3233)', async () => {
+    const sakId = await sakMedBrev();
+    const settAktivt = (aktivt: number) =>
+      o.datalag.base.pool
+        .request()
+        .input('a', aktivt)
+        .input('p', o.prosjekt.id)
+        .query('UPDATE koe.projects SET is_active = @a WHERE id = @p');
+    await settAktivt(0);
+    try {
+      expect(await kjoer()).toBe(true);
+      expect((await leveringen(sakId))[0].tilstand).toBe('utfoert');
+    } finally {
+      await settAktivt(1);
+    }
+  });
+
   it('L3: et tapt svar ved opplastingen prøves igjen, og neste forsøk finner dokumentet på navnet (invariant 7, B-03)', async () => {
     const sakId = await sakMedBrev();
     const nyeForsoek = forsoeksloggen(sakId);

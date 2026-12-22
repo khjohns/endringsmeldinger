@@ -95,7 +95,8 @@ subagent gjøre analysen, med denne bestillingen:
 
 ## 4. Issuet
 
-Ett issue per uke, med etiketten `papercut`, og tittelen
+Ett issue per uke, med etikettene `papercut` og `dokumentasjon-og-verktoy`, milepælen
+«Etter første ekte sak» og tittelen
 «forbruk uke <ukenummer>: <største funn>». Finnes det ikke noe nytt siden forrige
 uke, skrives tallene som en kommentar i forrige ukes issue i stedet.
 

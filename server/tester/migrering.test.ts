@@ -913,6 +913,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'prosjekt_med_saker',
         'relasjonsart',
         'rolle',
+        'sak_aapen',
         'sak_catenda_topic',
         'sak_kode',
         'sak_metadata',
