@@ -5,8 +5,8 @@ import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSy
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const NEDRE_GRENSE = 400_000;
-const STOPPGRENSE = 450_000;
+const NEDRE_GRENSE = 110_000;
+const STOPPGRENSE = 130_000;
 const GJENTAK = 25_000;
 const STANDARDVINDU = 400_000;
 const REGEL = '.claude/skills/arbeidsokt/SKILL.md, «Tid og kontekst»';
