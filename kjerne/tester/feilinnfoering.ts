@@ -11975,7 +11975,11 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [['if (!fradrag || dag !== null) return null;', 'if (!fradrag) return null;']],
     mal: ['F-3231-3'],
-    forutsetninger: [{ test: 'F-3231-5', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' }],
+    forutsetninger: [
+      { test: 'F-3231-5', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3231-7', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3231-8', melding: 'avvist: KRAV_MOT_FRADRAGET_UTEN_BELOEP' },
+    ],
   },
   {
     id: 'F3231d',
