@@ -3,9 +3,9 @@
 # er grønn, eller når arbeidskopien ikke er ren etterpå. Én vitest-kjøring per
 # mutasjon, fordelt på jobbene i `matrix.del` og i hver jobb på like mange arbeidskopier som
 # runneren har prosessorer (#378). Kopiene deler SQL Server-serveren, og
-# lagringstestene lager hver sin base fra malen (#932). På en PR kjører hver
-# mutasjon bare filene med målene sine, og den nattlige kjøringen hele samlingen
-# (oppdragsgiver 19.10, #934). Den tar fortsatt lang tid, så den holdes utenfor ci.yml.
+# lagringstestene lager hver sin base fra malen (#932). På en PR og om natta kjører hver
+# mutasjon bare filene med målene sine, og en manuell start kjører hele samlingen bare med
+# `full_samling` (#934, #3215). Den tar fortsatt lang tid, så den holdes utenfor ci.yml.
 # Repoet er offentlig, så standardrunnerne koster ingen minutter; vilkårene under
 # holder køen kort.
 #
@@ -14,8 +14,8 @@
 #   kjøring på samme gren; ellers avsluttes den grønt uten å bygge basen;
 # - ved manuell start, alltid, eller som den nattlige med `som_planlagt`;
 # - på en PR bare når den har etiketten `feilinnfoering`.
-# Natta og manuell start har 20 deler og 120 minutter per del; en PR har 12 deler og
-# 90 minutter (#3215). En nattlig kjøring som ikke er grønn, meldes i ett papercut-issue.
+# Alle kjøringer har tolv deler og 90 minutter per del (#3215). En nattlig kjøring som
+# ikke er grønn, meldes i ett papercut-issue.
 name: Feilinnføring
 
 on:
@@ -25,6 +25,10 @@ on:
     inputs:
       som_planlagt:
         description: Kjør som den nattlige (avslutt når ingenting er endret)
+        type: boolean
+        default: false
+      full_samling:
+        description: Kjør hele samlingen per mutasjon, i stedet for utvalget
         type: boolean
         default: false
   pull_request:
@@ -110,10 +114,8 @@ jobs:
     # endring her. Fordelingen avhenger av FEILINNFOERING_UTVALG.
     strategy:
       fail-fast: false
-      # Høyst tolv deler samtidig i denne kjøringen, også om natta (#3215). Grensen er per kjøring:
-      # en PR-kjøring og natta kan kjøre samtidig.
-      max-parallel: 12
-      matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"del":[1,2,3,4,5,6,7,8,9,10,11,12]}' || '{"del":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}') }}
+      matrix:
+        del: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     # På jobben, ikke workflowen: en PR-hendelse som hoppes over (en annen
     # etikett), skal ikke avbryte en kjøring som går. Én gruppe per del, ellers
     # venter delene på hverandre.
@@ -121,9 +123,9 @@ jobs:
       group: feilinnfoering-${{ github.event_name }}-${{ github.ref }}-${{ matrix.del }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    # Lagringstestene mot SQL Server tar om lag 220 s per mutasjon og kopi (#932). Natta og
-    # manuell start har 120 minutter, så en treg kjøring ikke stopper dem (#3215).
-    timeout-minutes: ${{ github.event_name == 'pull_request' && 90 || 120 }}
+    # Lagringstestene mot SQL Server tar om lag 220 s per mutasjon og kopi (#932). Utvalget
+    # anslås til om lag 15 min per del med tolv deler (#3215).
+    timeout-minutes: 90
     env:
       HUSKY: 0
     steps:
@@ -148,9 +150,10 @@ jobs:
 
       - name: Kjør feilinnføringene
         id: feilinnfoering
+        # Utvalget på alle hendelser, også natta (#3215). Hele samlingen bare med `full_samling`.
         env:
           FEILINNFOERING_DEL: ${{ matrix.del }}/${{ strategy.job-total }}
-          FEILINNFOERING_UTVALG: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+          FEILINNFOERING_UTVALG: ${{ github.event_name == 'workflow_dispatch' && inputs.full_samling && '0' || '1' }}
         run: |
           echo "Prosessorer: $(nproc)"
           node kjerne/tester/feilinnfoering.ts
