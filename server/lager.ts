@@ -282,7 +282,8 @@ export async function lesSaken(
     if (!skrevetAvKjernen(journal))
       throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
     const oppdrag = await lesOppdrag(foresp, sakId, journal.at(-1)!.versjon);
-    const brevgrunnlag = sakskode && kontekst.side ? await lesBrevgrunnlag(foresp, kontekst) : null;
+    const brevgrunnlag =
+      sakskode && kontekst.side ? await lesBrevgrunnlag(foresp, kontekst, false) : null;
     const lesteBrev = brevlesing
       ? (
           await foresp().input('sak_id', sql.NVarChar(36), sakId).query<{
@@ -342,13 +343,21 @@ export interface Brevgrunnlag {
   brevhode: Brevhode;
 }
 
-/** Opplysningene for den autoriserte aktøren og kontraktssiden (LV-U88). */
-export async function lesBrevgrunnlag(foresp: Foresp, kontekst: Kontekst): Promise<Brevgrunnlag> {
+/**
+ * Opplysningene for den autoriserte aktøren og kontraktssiden (LV-U88). Med `laas` endres de ikke
+ * før transaksjonen er ferdig, som et brev krever (LV-U113).
+ */
+export async function lesBrevgrunnlag(
+  foresp: Foresp,
+  kontekst: Kontekst,
+  laas = true
+): Promise<Brevgrunnlag> {
   if (!kontekst.side) throw new UgyldigKontekst('Konteksten har ingen kontraktsside.');
   const svar = await foresp()
     .input('aktor', sql.UniqueIdentifier, kontekst.aktor)
     .input('prosjekt', sql.NVarChar(4000), kontekst.prosjekt)
     .input('med_brevhode', sql.Bit, true)
+    .input('laas_partene', sql.Bit, laas)
     .execute<Brevgrunnlagsrad>('koe_api.kontraktsparter');
   const rad = svar.recordset[0];
   const fraBh = kontekst.side === 'BH';

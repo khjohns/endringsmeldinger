@@ -910,6 +910,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'notat',
         'partsopplysninger',
         'projects',
+        'prosjekt_med_brev',
         'prosjekt_med_saker',
         'relasjonsart',
         'rolle',

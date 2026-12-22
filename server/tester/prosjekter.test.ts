@@ -298,7 +298,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
       prosjekt_id: id,
       byggherre_navn: 'Byggherren AS',
       totalentreprenor_navn: 'Entreprenøren AS',
-      kontraktsforkortelse: 'K201',
+      kontraktsforkortelse: 'P1',
     });
     const svar = await kall(server.url, `/api/projects/${id}`, { bruker: b, prosjektId: id });
     expect(svar.status).toBe(200);
@@ -306,7 +306,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
       contract: {
         byggherre_navn: 'Byggherren AS',
         totalentreprenor_navn: 'Entreprenøren AS',
-        kontraktsforkortelse: 'K201',
+        kontraktsforkortelse: 'P1',
       },
     });
   });
@@ -316,12 +316,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
     const id = await prosjekt(b);
     const inaktiv = await nyBruker();
     const annet = await prosjekt(inaktiv, { medlem: false });
-    for (const p of [id, annet])
+    for (const [p, kontraktsforkortelse] of [
+      [id, 'P2'],
+      [annet, 'P3'],
+    ])
       await settInn(eier, 'kontraktsparter', {
         prosjekt_id: p,
         byggherre_navn: 'Byggherren AS',
         totalentreprenor_navn: 'Entreprenøren AS',
-        kontraktsforkortelse: 'K201',
+        kontraktsforkortelse,
       });
     const les = async (aktor: string, p: string) =>
       (

@@ -57,4 +57,10 @@ jobs:
               merge -q --no-edit "$PR" || { echo "::error::PR-en kan ikke flettes inn i $BASEGREN. Oppdater den mot $BASEGREN; feilen gjelder ikke migrasjonene."; exit 1; }
           fi
           echo "BASE=$BASE"
+          echo "BASE=$BASE" >> "$GITHUB_ENV"
           python3 .github/scripts/migrasjonsvakt.py "$BASE"
+
+      # #1058: settet kan bare utvides. Den flettede arbeidskopien og BASE er fra steget over.
+      - name: Kontroller de faste journalene mot basen
+        if: ${{ !cancelled() && env.BASE != '' }}
+        run: python3 .github/scripts/journalvakt.py "$BASE"

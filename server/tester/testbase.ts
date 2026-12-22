@@ -95,6 +95,8 @@ export interface Catendakobling {
 
 /** Kontraktsforkortelsen i testprosjektene, K201 i merkingen `K201-KOE-005-03` (LV-U44). */
 export const KONTRAKTSFORKORTELSE = 'K201';
+/** Forkortelsen i det andre prosjektet. To kontrakter kan ikke ha den samme (#3247). */
+export const ANNEN_KONTRAKTSFORKORTELSE = 'K202';
 
 /**
  * Med `utenKontraktsforkortelse` har prosjektet ingen kontraktsparter, og et brev fra
@@ -144,7 +146,7 @@ export async function lagOppsett(
           prosjekt_id: prosjekt.id,
           byggherre_navn: 'Byggherren',
           totalentreprenor_navn: 'Totalentreprenøren',
-          kontraktsforkortelse: KONTRAKTSFORKORTELSE,
+          kontraktsforkortelse: prosjekt === p ? KONTRAKTSFORKORTELSE : ANNEN_KONTRAKTSFORKORTELSE,
         });
       const ekte = prosjekt === p ? kobling : undefined;
       await settInn(r, 'catenda_project_configs', {

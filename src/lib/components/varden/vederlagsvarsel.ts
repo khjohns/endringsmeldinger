@@ -68,15 +68,6 @@ export const tilbudteHjemler = (handlinger: readonly string[], registrer: boolea
     handlinger.includes(handlingsnoekkel(registrer ? 'varsle' : 'sende_varsel', h))
   );
 
-/** Varselet en ny registrering eller «Bare varsle» begynner med: varselet i sporet når det tilbys (OV-U5). */
-export function foersteVarsel(
-  handlinger: readonly string[],
-  registrer: boolean
-): Vederlagsvarselhjemmel | undefined {
-  const tilbudt = tilbudteHjemler(handlinger, registrer);
-  return tilbudt.includes('34.1.2') ? '34.1.2' : tilbudt[0];
-}
-
 /** En ny rad med bestemmelsen. */
 export const nyVarselrad = (v: Varslingsvalg, hjemmel: Vederlagsvarselhjemmel): Varselrad =>
   nyRad(v, hjemmel);

@@ -94,6 +94,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
         .input('event_type', sql.NVarChar(4000), 'dokument_registrert')
         .input('tidsstempel', sql.DateTime2(3), tid.output.tidspunkt as Date)
         .input('format', sql.Int, 1)
+        .input('projeksjonsversjon', sql.Int, 1)
+        .input('regelversjon', sql.Int, 1)
         .input(
           'data',
           sql.NVarChar(sql.MAX),
@@ -120,6 +122,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
       await f().output('tidspunkt', sql.DateTime2(3)).execute('koe_api.skrivetidspunkt');
       const svar = await f()
         .input('format', sql.Int, 1)
+        .input('projeksjonsversjon', sql.Int, 1)
+        .input('regelversjon', sql.Int, 1)
         .input('data', sql.NVarChar(sql.MAX), JSON.stringify({ sakstittel: 'Sakstypen', sakstype }))
         .input('kommando_id', sql.NVarChar(4000), randomUUID())
         .input('kommando_sha256', sql.NVarChar(4000), heks())
