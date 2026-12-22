@@ -2,7 +2,7 @@
  * Regnetabellen til vedtakene om oppgjøret av det som er bestridt (EO-U72–EO-U75), rad for rad:
  * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen`. Forventningene
  * er kolonnene «Oppgjøret» og «Forskjellen» der. Det totalentreprenøren og byggherren skriver i
- * skjemaet, regner visningen om til kravet (#3294).
+ * skjemaet, regner visningen om til kravet (#3303).
  */
 
 import { describe, expect, it } from 'vitest';
