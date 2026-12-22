@@ -20,7 +20,12 @@
   let { rader, id }: { rader: readonly Datorad[]; id?: string } = $props();
 </script>
 
-<dl class="datorader" class:bare-smal={rader.every((r) => r.bareSmal)} {id}>
+<dl
+  class="datorader"
+  class:med-kilde={rader.some((r) => r.kilde)}
+  class:bare-smal={rader.every((r) => r.bareSmal)}
+  {id}
+>
   {#each rader as r (r.navn)}
     <div class="rad" class:bare-smal={r.bareSmal}>
       <dt>{r.navn}</dt>
@@ -33,13 +38,16 @@
 <style>
   .datorader {
     display: grid;
-    grid-template-columns: max-content max-content 1fr;
+    grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr);
     gap: var(--spacing-1) var(--spacing-5);
     margin: 0;
     padding: var(--spacing-3) var(--spacing-4);
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
     font-size: 14px;
+  }
+  .med-kilde {
+    grid-template-columns: minmax(min-content, max-content) max-content minmax(min-content, 1fr);
   }
   .rad {
     display: grid;
@@ -51,9 +59,11 @@
   }
   dd {
     margin: 0;
+    white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }
   .kilde {
+    white-space: normal;
     color: var(--ink-4);
   }
   .sum {
@@ -70,8 +80,11 @@
   }
   /* På smal skjerm står kilden under datoen. */
   @media (max-width: 480px) {
-    .datorader {
-      grid-template-columns: max-content 1fr;
+    .med-kilde {
+      grid-template-columns: minmax(min-content, max-content) minmax(min-content, 1fr);
+    }
+    dt {
+      grid-row: span 2;
     }
     .kilde {
       grid-column: 2;

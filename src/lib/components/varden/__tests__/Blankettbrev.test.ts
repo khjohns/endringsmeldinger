@@ -4,7 +4,7 @@
  * (`blankettbrevene.ts`), og 6 B venter på #1434.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import { avvikIBlankettdelen, avvikMellomDelene } from '#kjerne/format/blanketten.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
@@ -19,6 +19,7 @@ import {
   blankettbrevene,
   type Blankettbrevet,
 } from '../../../../routes/demo/komponenter/blankettbrevene';
+import { settInnStilen } from './komponentstil';
 
 afterEach(cleanup);
 
@@ -215,6 +216,19 @@ describe('tallene, vilkårene og fotnotene (BL-3, BL-5, BL-22)', () => {
       ['SPAN', 'Ferdigstillelse'],
       ['B', '3 dager'],
     ]);
+  });
+
+  it('fristtabellen i kravet har dagene uthevet, ikke fristene (eksempel 4, #3219)', () => {
+    const fjernStilen = settInnStilen('Blankettdel');
+    onTestFinished(fjernStilen);
+    vis(brevet('4 krav'));
+    const tabell = screen.getAllByRole('table').find((t) => /dager/.test(tekst(t)))!;
+    const vekten = (e: Element) => getComputedStyle(e).fontWeight;
+    const dagene = within(tabell)
+      .getAllByRole('cell')
+      .filter((e) => /dager$/.test(tekst(e)));
+    expect(dagene.map(vekten)).toEqual(['600', '600']);
+    expect(within(tabell).getAllByRole('rowheader').map(vekten)).toEqual(['400', '400']);
   });
 
   it('ved én frist står tallene i ruten, uten tabell', () => {

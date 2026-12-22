@@ -855,7 +855,7 @@
   manglerTittel={SKJEMA.mangler}
   ongaa={gaaTil}
   bind:oppsummering
-  forkastTekst={FRISTKRAV.forkastTekst}
+  forkastTekst={varsel ? FRISTKRAV.forkastVarselet : FRISTKRAV.forkastTekst}
   {onforkast}
   knapp={{
     tekst: lagtTil

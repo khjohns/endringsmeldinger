@@ -10716,7 +10716,7 @@ const MUTASJONER: Mutasjon[] = [
         '      if (p.fradrag && p.gjelder.length)\n',
       ],
     ],
-    mal: ['F-3175-4b'],
+    mal: ['F-3175-4b', 'F-3185-7'],
   },
   {
     id: 'F3175f',
