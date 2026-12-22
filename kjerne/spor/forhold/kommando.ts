@@ -248,7 +248,7 @@ export function varseletEtter322(sendt: string, u: Utledning, regler: Regelsett)
   // samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder etter en retting.
   const dagen = (k: Pick<Krav, 'id' | 'dokument'>) => datoenSomGjelder(u, k);
   const krav = kravSomVarsler('32.2', u.spor.forhold, () => true);
-  const id = varseletFoerSvaret('32.2', [], krav, () => true, dagen);
+  const id = varseletFoerSvaret([], krav, () => true, dagen);
   const foerst = krav.find((k) => k.id === id);
   const paaberopelsen = foerst ? dagen(foerst) : null;
   const dag = kalenderdag(sendt);
@@ -273,21 +273,6 @@ export const NYTTELAST_I_FORHOLDET = {
   utdypning: utdypningIForholdet,
   oppgittDatoIKravet: oppgittDatoIForholdet,
 } satisfies Sporsnyttelast;
-
-/**
- * VS-U86 punkt 6: standpunktet om rettidigheten i svaret på grunnlaget gjelder
- * varselet fra `varseletForNyttSvar`. Er det et registrert varsel etter § 32.2, har det ingen
- * brevtekst før #1600 er bygget. Sperren gjelder også et svar uten et slikt standpunkt.
- */
-function svaretPaaberoperRegistrertVarsel(p: SakenPaaDagen, hva: 'Svaret' | 'Revisjonen') {
-  const registrert = p.saken.spor.forhold.varsler['32.2'];
-  return registrert && varseletForNyttSvar(p, '32.2') === registrert.id
-    ? avvis(
-        'IKKE_I_FOERSTE_VERSJON',
-        `${hva} på forholdet kan ikke sendes ennå, fordi totalentreprenøren har registrert et varsel etter punkt 32.2 sendt utenfor løsningen, og brevet kan ikke vise til det. Brevet kan registreres som dokumentasjon.`
-      )
-    : null;
-}
 
 /**
  * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TE korrigerer sin siste
@@ -351,7 +336,7 @@ function akseptAvFrafallet(u: Utledning): Avvisning | null {
 
 /** Forutsetningene i forholdet (`forutsetninger`). */
 export const FORUTSETNINGER_I_FORHOLDET = {
-  svaret: svaretPaaberoperRegistrertVarsel,
+  svaret: () => null,
   kravet: 'påberopelsen av forholdet',
   trekket: trekkAvPaaberopelsen,
   aksepten: akseptAvFrafallet,
@@ -359,9 +344,8 @@ export const FORUTSETNINGER_I_FORHOLDET = {
 } satisfies Sporsforutsetninger;
 
 /**
- * Standpunktene i svaret på forholdet (`standpunkter`). VS-U86 punkt 6 og 10: påberopelsen gjelder
- * det registrerte varselet etter § 32.2, ellers det første grunnlagskravet, ikke versjonen svaret
- * gjelder. Med et registrert varsel avviser forutsetningene svaret til #1600 er bygget.
+ * Standpunktene i svaret på forholdet (`standpunkter`). VS-U86 punkt 6 og 10: standpunktet
+ * om rettidigheten gjelder det første varselet etter § 32.2, ikke versjonen svaret gjelder.
  */
 export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, _krav, p, nyId) =>
   forholdsstandpunkter(v, varseletForNyttSvar(p, '32.2'), nyId);

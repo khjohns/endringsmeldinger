@@ -257,6 +257,7 @@ export const kravetSendt = (b: Brevet): string | null =>
 /**
  * Datoene som er rettet for kravet og for varselet etter `hjemmel`, slik svaret leser dem på
  * `paaDagen`. Er varselet kravet selv, er det ikke med en gang til (U-6 i BF-50, MM-U63).
+ * `egetVarsel` er varselet når det ikke er kravet, også uten en rettet dato.
  */
 export function rettedeDatoer(
   paaDagen: SakenPaaDagen,
@@ -265,7 +266,8 @@ export function rettedeDatoer(
 ) {
   const medDatoene = medRettingenePaaDagen(paaDagen);
   const krav = kravId ? rettetDato(medDatoene, kravId) : null;
-  const varselId = varseletFoerBrevet(paaDagen, hjemmel);
-  const varsel = varselId && varselId !== kravId ? rettetDato(medDatoene, varselId) : null;
-  return { krav, varsel };
+  const varselet = varseletFoerBrevet(paaDagen, hjemmel);
+  const egetVarsel = varselet !== kravId ? varselet : undefined;
+  const varsel = egetVarsel ? rettetDato(medDatoene, egetVarsel) : null;
+  return { krav, varsel, egetVarsel };
 }

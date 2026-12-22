@@ -143,6 +143,42 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
   });
 
+  it('datoen for et varsel sendt utenfor løsningen står som varslet, og påberopelsen har sin egen rad (VS-U86 punkt 6 og 10, LV-U62)', async () => {
+    const medVarsel = skrevet(
+      medGrunnlag,
+      'TE',
+      {
+        type: 'varsel',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Varsel om endring',
+        varsler: [{ hjemmel: '32.2' }],
+        sendt: '2026-10-05',
+        dokumentasjon: ['v-1'],
+      },
+      new Map([
+        ['v-1', { vedlegg_id: 'v-1', filnavn: 'varsel.eml', innhold_sha256: '0'.repeat(64) }],
+      ])
+    );
+    const radene = () =>
+      [...document.querySelectorAll('.datorader .rad')].map((r) =>
+        r.textContent!.replace(/\s+/g, ' ').trim()
+      );
+    await svarskjemaet(medGrunnlag);
+    expect(radene(), 'kontrollsak: påberopelsen er varselet').toEqual([
+      expect.stringMatching(/^Pålegget mottatt/),
+      expect.stringMatching(/^Varslet .*brev 1/),
+      expect.stringMatching(/^Tid brukt/),
+    ]);
+    cleanup();
+    await svarskjemaet(medVarsel);
+    expect(radene()).toEqual([
+      expect.stringMatching(/^Pålegget mottatt/),
+      expect.stringMatching(/^Varslet 5\. oktober 2026.*e-post/),
+      expect.stringMatching(/^Påberopelsen sendt .*brev 1/),
+      expect.stringMatching(/^Tid til varselet 4 kalenderdager$/),
+    ]);
+  });
+
   it('valgene om varselet står som knapperad med «Ja» først (#2183, #3067)', async () => {
     await svarskjemaet(medGrunnlag);
     const varselet = screen.getByRole('group', {
