@@ -12,7 +12,13 @@ import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
-import { korrespondansefeilene, registreringen, type Korrespondansevalg } from './korrespondansen';
+import {
+  erTomKorrespondanse,
+  korrespondansefeilene,
+  registreringen,
+  tomKorrespondanse,
+  type Korrespondansevalg,
+} from './korrespondansen';
 import { vedleggskart } from './nysak';
 import { FRISTKRAV } from './tekster';
 import type { Mangel } from './mangler';
@@ -109,6 +115,36 @@ const utfyllingen = (v: Fristkravvalg) =>
     v.grunnB,
     v.forbehold,
   ]);
+
+const skrevet = (x: Korrespondansevalg | null | undefined) =>
+  x && !erTomKorrespondanse(x) ? x : null;
+
+/**
+ * Utkastet med varselet alene i skjemaet. `registrer` gir feltene for et varsel sendt utenfor
+ * løsningen, og ellers registreres ikke et varsel som er påbegynt. Det kravet har om et varsel
+ * gitt før, tas vare på.
+ */
+export const tilVarselet = (v: Fristkravvalg, registrer: boolean): Fristkravvalg => ({
+  ...v,
+  hva: 'varsel',
+  utenforIKravet: skrevet(
+    v.hva === 'krav'
+      ? v.utenfor && { ...v.utenfor, vedlegg: [...v.utenfor.vedlegg] }
+      : v.utenforIKravet
+  ),
+  utenfor: registrer ? (v.utenfor ?? tomKorrespondanse()) : null,
+});
+
+/**
+ * Utkastet med kravet i skjemaet, med varselet gitt før. En registrering TE ikke har fylt ut,
+ * blir ikke et varsel gitt før i kravet.
+ */
+export const tilKravet = (v: Fristkravvalg): Fristkravvalg => ({
+  ...v,
+  hva: 'krav',
+  utenfor: skrevet(v.utenfor) ?? skrevet(v.utenforIKravet),
+  utenforIKravet: undefined,
+});
 
 /** Utkastet til kravet når varselet alene er sendt, registrert eller forkastet (#3223). */
 export function kravetEtterVarselet(

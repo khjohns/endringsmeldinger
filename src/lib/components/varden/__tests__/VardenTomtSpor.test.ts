@@ -277,4 +277,18 @@ describe('varselet alene og utkastet til kravet (#3223)', () => {
     expect(await screen.findByText('Utkastet er forkastet.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Fortsett utkastet' })).toBeNull();
   });
+
+  it('velger TE «Varselet er gitt før» igjen etter forkastingen, står ikke kvitteringen over det nye varselet', async () => {
+    await vis('sporene-er-tomme', 'TE', 'vederlag');
+    await fireEvent.click(knapp('Send krav om vederlagsjustering'));
+    await fireEvent.input(await screen.findByLabelText('Beskrivelse av posten'), {
+      target: { value: 'Graving ved kum 4' },
+    });
+    await fireEvent.click(knapp('Varselet er gitt før'));
+    await forkast();
+    await screen.findByText('Utkastet til varselet er forkastet.');
+    await fireEvent.click(knapp('Varselet er gitt før'));
+    await screen.findByRole('heading', { name: /^Registrer et varsel sendt på annen måte/ });
+    expect(screen.queryByText('Utkastet til varselet er forkastet.')).toBeNull();
+  });
 });

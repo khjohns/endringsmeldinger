@@ -85,12 +85,13 @@
   import Fristkrav from './Fristkrav.svelte';
   import {
     kravetEtterVarselet,
+    tilKravet,
+    tilVarselet,
     startvalg as fristkravstart,
     type Fristkravvalg,
   } from './fristkrav';
   import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
   import {
-    erTomKorrespondanse,
     leggTilISaken,
     svaretLagtTilErstatter,
     tomKorrespondanse,
@@ -755,9 +756,10 @@
   function sendt(k: Kontroll, s: Spor) {
     if (k.utkastet) tomtUtkast(k.utkastet);
     if (k.tilbake.art === 'varselsvar') tomtVarselsutkast(k.tilbake.gjelder);
-    else if (k.tilbake.art === 'vederlagskrav' && utkastene.vederlagskrav?.hva === 'varsel')
+    // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
+    else if (k.tilbake.art === 'vederlagskrav' && k.kommando.type === 'send_varsel')
       etterVarslene();
-    else if (k.tilbake.art === 'fristkrav' && utkastene.fristkrav?.hva === 'varsel')
+    else if (k.tilbake.art === 'fristkrav' && k.kommando.type === 'send_varsel')
       etterFristvarselet();
     else if (erUtkastnavn(k.tilbake.art)) {
       tom(k.tilbake.art);
@@ -1067,7 +1069,7 @@
     } else if (valgt === 'frist') {
       // `utenfor` i utkastet står; skjemaet ser bort fra det når kravet legges til.
       if (!eldreKrav(u, 'frist', lagtTil.valg.korrespondanse.dato))
-        utkastene.fristkrav = { ...(utkastene.fristkrav ?? fristkravstart(u)), hva: 'krav' };
+        utkastene.fristkrav = tilKravet(utkastene.fristkrav ?? fristkravstart(u));
       aapneUtkast({ art: 'fristkrav', fraKorrespondansen: true });
     } else {
       // Varslene i utkastet står; kravet lagt til fylles ut i kravskjemaet (BF-49).
@@ -1256,21 +1258,7 @@
   function fristskjema(hva: Fristkravvalg['hva'], registrer = false) {
     if (u) {
       const v = utkastene.fristkrav ?? fristkravstart(u);
-      // En registrering TE ikke har fylt ut, blir ikke et varsel gitt før i kravet.
-      const skrevet = (x: Korrespondansevalg | null | undefined) =>
-        x && !erTomKorrespondanse(x) ? x : null;
-      const iKravet = v.hva === 'krav' ? $state.snapshot(v.utenfor) : v.utenforIKravet;
-      utkastene.fristkrav = {
-        ...v,
-        hva,
-        utenforIKravet: hva === 'varsel' ? skrevet(iKravet) : undefined,
-        // «Send varsel» sender fra løsningen, og registrerer ikke et varsel som er påbegynt.
-        utenfor: registrer
-          ? (v.utenfor ?? tomKorrespondanse())
-          : hva === 'varsel'
-            ? null
-            : (skrevet(v.utenfor) ?? skrevet(iKravet)),
-      };
+      utkastene.fristkrav = hva === 'varsel' ? tilVarselet(v, registrer) : tilKravet(v);
     }
     aapneUtkast({ art: 'fristkrav' });
   }
@@ -1595,6 +1583,7 @@
         aapneUtkast({ art: 'kunnskapsdato', gjelder });
       }}
       onvarsle={(registrer, hjemmel = foersteVarsel(kjernesak.handlinger, registrer)) => {
+        melding = null;
         if (hjemmel) vederlagsvarsel(hjemmel, registrer);
       }}
     />
