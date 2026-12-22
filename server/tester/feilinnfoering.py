@@ -1196,6 +1196,10 @@ FEILINNFOERINGER = [
      "      ...RAPPORTENS_SUMMER.map((s): Celle[] => [brutt(s.navn), brutt(s.forklaring)]),",
      "      ...RAPPORTENS_SUMMER.slice(1).map((s): Celle[] => [brutt(s.navn), brutt(s.forklaring)]),",
      "en forklaring for hver sum"),
+    ("S3099h", "fristen slås opp på navnet i stedet for ID-en", "server/rapportark.ts",
+     "    new Map(frister.map((x) => [x.id, x]));",
+     "    new Map(frister.map((x) => [(x as unknown as { betegnelse: string }).betegnelse, x]));",
+     "en frist med navnet rettet i en ny kravversjon"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

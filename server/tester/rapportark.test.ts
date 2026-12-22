@@ -233,46 +233,69 @@ describe('Excel-fila for rapporten (#3099)', () => {
     });
   });
 
-  it('en frist som bare står i en eldre enighet, står ikke som med i summene, og to frister med samme betegnelse har hver sin rad (KA-U79, MM-U50)', () => {
-    const koe = rapport.koene.find((k) => k.frist.krav)!;
-    const fristene = lesArkene(
-      rapportfila(
-        {
-          ...rapport,
-          koene: [
-            {
-              ...koe,
-              frist: {
-                ...koe.frist,
-                krav: {
-                  frister: [
-                    { betegnelse: '2 Overtakelse', dager: 10 },
-                    { betegnelse: '2 Overtakelse', dager: 12 },
-                  ],
-                },
-                enigheter: [
-                  { virkning: null, frister: [{ betegnelse: 'Overlevering', dager: 7 }] },
-                ],
-              },
-            },
-          ],
-        },
-        'P'
-      )
-    );
-    const rader = medOverskrift(fristene.Krav!).filter((r) => r.Krav === 'Fristforlengelse');
+  /** Fristradene i arket «Krav» når partene er enige om fristene i `foerst`, og kravet så er `naa`. */
+  async function fristradeneFor(
+    foerst: Record<string, unknown>[],
+    naa: Record<string, unknown>
+  ): Promise<LestCelle[][]> {
+    const r = await rapportFor([
+      kravet('KOE-17', [])[0]!,
+      { handling: 'krav', sak: 'KOE-17', spor: 'frist', navn: 'f1', frister: foerst },
+      {
+        handling: 'brev',
+        sak: 'KOE-17',
+        svar: [
+          { navn: 's0', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true },
+          {
+            navn: 's1',
+            spor: 'frist',
+            varsel_i_tide: true,
+            spesifisering_i_tide: true,
+            hindring: true,
+          },
+        ],
+      },
+      { handling: 'krav', sak: 'KOE-17', spor: 'frist', navn: 'f2', ...naa },
+    ]);
+    return medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!)
+      .filter((x) => x.Krav === 'Fristforlengelse')
+      .map((x) => [
+        x.Frist!,
+        x['Krevd (dager)']!,
+        x['Med i summene']!,
+        x['Registrert enighet (dager)']!,
+        x['Om enigheten']!,
+      ]);
+  }
+
+  it('en frist med navnet rettet i en ny kravversjon har én rad med kravet og enigheten (KA-U79, MM-U50)', async () => {
     expect(
-      rader.map((r) => [
-        r.Frist,
-        r['Krevd (dager)'],
-        r['Med i summene'],
-        r['Registrert enighet (dager)'],
-        r['Om enigheten'],
-      ])
+      await fristradeneFor([{ navn: 'Overtagelse', dager: 10 }], {
+        frister: [{ erstatter: 'Overtagelse', navn: 'Overtakelse', dager: 12 }],
+      })
     ).toEqual([
-      ['2 Overtakelse', 10, 'Ja', null, null],
-      ['2 Overtakelse', 12, 'Ja', null, null],
-      ['Overlevering', null, null, 7, 'Gjelder et tidligere svar'],
+      ['Overtakelse', 12, 'Ja', 10, 'Gjelder et tidligere svar; Fristen het «Overtagelse»'],
+    ]);
+  });
+
+  it('to frister med samme nummer og navn har hver sin rad med egen enighet når den første er trukket (KA-U76, KA-U79)', async () => {
+    expect(
+      await fristradeneFor(
+        [
+          { frist_id: 1, dager: 10 },
+          { nummer: '2', navn: 'Overtakelse', dager: 12 },
+        ],
+        { frister: [{ nummer: '2', navn: 'Overtakelse', dager: 15 }], trekker: ['Overtakelse'] }
+      )
+    ).toEqual([
+      ['2 Overtakelse', 15, 'Ja', 12, 'Gjelder et tidligere svar'],
+      [
+        '2 Overtakelse',
+        null,
+        'Nei, fristen er ikke med i kravet nå',
+        10,
+        'Gjelder et tidligere svar',
+      ],
     ]);
   });
 

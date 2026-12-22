@@ -107,8 +107,7 @@ interface Kravraden {
   krav: 'Vederlag' | 'Fristforlengelse';
   frist: string | null;
   spor: Koerad['vederlag'] | Koerad['frist'];
-  /** `null` for en frist som ikke står med samme betegnelse i kravet nå. */
-  med_i_summene: string | null;
+  med_i_summene: string;
   krevd: Mengden;
   svar: Svarcellene;
   subsidiaert: Svarcellene;
@@ -207,59 +206,51 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
   };
 }
 
-/** Fristene etter betegnelsen, og nummeret når flere frister i lista har samme betegnelse. */
-function etterBetegnelsen<F extends { betegnelse: string }>(
-  frister: readonly F[] = []
-): Map<string, F> {
-  const antall = new Map<string, number>();
-  return new Map(
-    frister.map((f) => {
-      const nr = (antall.get(f.betegnelse) ?? 0) + 1;
-      antall.set(f.betegnelse, nr);
-      return [`${f.betegnelse}\u0000${nr}`, f];
-    })
-  );
-}
-
 /**
  * Én rad for hver frist kravet, svaret eller enigheten gjelder, og én rad for et krav uten frister. En
- * enighet om et eldre svar kan gjelde en frist som ikke er i kravet nå (KA-U79, MM-U50).
+ * enighet om et eldre svar kan ha et annet navn på fristen, eller gjelde en frist som er trukket.
  */
 function fristradene(koe: Koerad): Kravraden[] {
   const f = koe.frist;
-  const krevde = etterBetegnelsen(f.krav?.frister);
-  const svar = etterBetegnelsen(f.svar?.frister);
-  const enigheter = f.enigheter.map((e) => ({
-    virkning: e.virkning,
-    frister: etterBetegnelsen(e.frister),
-  }));
+  const etterId = <F extends { id: string }>(frister: readonly F[] = []) =>
+    new Map(frister.map((x) => [x.id, x]));
+  const krevde = etterId(f.krav?.frister);
+  const svar = etterId(f.svar?.frister);
+  const enigheter = f.enigheter.map((e) => ({ ...e, frister: etterId(e.frister) }));
   const fristene = [krevde, svar, ...enigheter.map((e) => e.frister)];
-  const noekler = new Set(fristene.flatMap((m) => [...m.keys()]));
+  const ider = new Set(fristene.flatMap((m) => [...m.keys()]));
   const vederlaget = bestridtOmVederlaget(koe);
-  return (noekler.size ? [...noekler] : ['']).map((n) => {
+  return (ider.size ? [...ider] : ['']).map((id) => {
+    const navn = fristene.flatMap((m) => m.get(id)?.betegnelse ?? [])[0] ?? null;
     const enige = enigheter.flatMap(({ virkning, frister }) => {
-      const frist = frister.get(n);
-      return frist ? [{ virkning, dager: frist.dager }] : [];
+      const frist = frister.get(id);
+      return frist ? [{ virkning, ...frist }] : [];
     });
     return {
       koe,
       krav: 'Fristforlengelse',
-      frist: fristene.flatMap((m) => m.get(n)?.betegnelse ?? [])[0] ?? null,
+      frist: navn,
       spor: f,
-      med_i_summene: f.krav && !krevde.has(n) ? null : MED_I_SUMMENE[f.stilling],
+      med_i_summene:
+        f.krav && !krevde.has(id)
+          ? 'Nei, fristen er ikke med i kravet nå'
+          : MED_I_SUMMENE[f.stilling],
       krevd: {
         kroner: null,
-        dager: krevde.get(n)?.dager ?? null,
+        dager: krevde.get(id)?.dager ?? null,
         ukjent: !f.krav && f.stilling !== 'ikke_krevd' ? 'Varslet uten antall dager' : null,
       },
-      svar: fristlaget(svar.get(n)?.prinsipalt),
-      subsidiaert: fristlaget(svar.get(n)?.subsidiaert),
+      svar: fristlaget(svar.get(id)?.prinsipalt),
+      subsidiaert: fristlaget(svar.get(id)?.subsidiaert),
       enigheter: enige.map(({ dager }) => ({
         kroner: null,
         dager,
         ukjent: dager === null ? UKJENT : null,
       })),
-      om_enigheten: omEnigheten(enige),
+      om_enigheten: [
+        ...omEnigheten(enige),
+        ...enige.flatMap((e) => (e.betegnelse === navn ? [] : [`Fristen het «${e.betegnelse}»`])),
+      ],
       bestrider: (koe.bestrider?.utsagn ?? []).filter((x) => !vederlaget.has(x.id)),
       uenighet: null,
       ukjent_uenighet: null,

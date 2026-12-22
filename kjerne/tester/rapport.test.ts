@@ -178,6 +178,7 @@ describe('raden for en KOE', () => {
     });
     expect(rad.frist.svar?.frister).toEqual([
       {
+        id: rad.frist.krav!.frister[0]!.id,
         betegnelse: expect.any(String),
         prinsipalt: { resultat: 'delvis_godkjent', dager: 6 },
         subsidiaert: null,
@@ -257,7 +258,7 @@ describe('raden for en KOE', () => {
     expect(rad.enigheter).toEqual([{ virkning: null, beloep: 120_000, uten_fast_beloep: [] }]);
   });
 
-  it('enigheten om en eldre kravversjon har fristen med navnet den hadde da (MM-U50, D-8)', async () => {
+  it('enigheten om en eldre kravversjon har fristen med navnet den hadde da, og samme ID som i kravet (MM-U50, KA-U79, D-8)', async () => {
     const steg = [
       paaberopelsen('KOE-17'),
       { ...fristkravet('KOE-17', 10), frister: [{ navn: 'Tett bygg', dager: 10 }] },
@@ -278,8 +279,12 @@ describe('raden for en KOE', () => {
       },
     ];
     const rad = koen(await rapportFor(steg), 'KOE-17').frist;
-    expect(rad.krav?.frister).toEqual([{ betegnelse: 'Overtakelse', dager: 12 }]);
-    expect(rad.enigheter.map((e) => e.frister)).toEqual([[{ betegnelse: 'Tett bygg', dager: 10 }]]);
+    const id = rad.krav!.frister[0]!.id;
+    expect(id).toEqual(expect.any(String));
+    expect(rad.krav?.frister).toEqual([{ id, betegnelse: 'Overtakelse', dager: 12 }]);
+    expect(rad.enigheter.map((e) => e.frister)).toEqual([
+      [{ id, betegnelse: 'Tett bygg', dager: 10 }],
+    ]);
   });
 
   it('enigheten om en kravpost uten fast beløp har ukjent beløp og ikke 0 (MM-U45 punkt 2, U-7)', async () => {

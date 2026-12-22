@@ -50,6 +50,11 @@ export interface FristIEnigheten {
   dager: number | null;
 }
 
+/** ID-en fristen har i alle kravversjonene, også når navnet er rettet (KA-U79). */
+interface MedId {
+  id: string;
+}
+
 /** Kravet, svaret og enigheten om fristen i sakslisten (#1022). Dagene står per frist og legges ikke sammen (KA-U74). */
 export interface FristenISakslisten {
   krav: { frister: Fristdager[] } | null;
@@ -117,21 +122,27 @@ function fristsvaretISakslisten(
   };
 }
 
-const fristeneIKravet = (krav: Krav): { frister: Fristdager[] } => ({
-  frister: innholdIFristen(krav).frister.map((f) => ({
+const fristeneIKravet = (krav: Krav): (Fristdager & MedId)[] =>
+  innholdIFristen(krav).frister.map((f) => ({
+    id: f.id,
     betegnelse: betegnelsen(f),
     dager: f.dager,
-  })),
-});
+  }));
 
 const fristeneIEnigheten = (
   enighet: EnighetIRapporten['enighet'],
   sist: ReadonlyMap<string, FristIKravet>
-): FristIEnigheten[] =>
+): (FristIEnigheten & MedId)[] =>
   (enighet.grunnlag.utfall.frister ?? []).map((f) => ({
+    id: f.gjelder,
     betegnelse: betegnelseFor(sist, f.gjelder),
     dager: f.dager ?? null,
   }));
+
+const utenId = <D>({ betegnelse, dager }: { betegnelse: string; dager: D }) => ({
+  betegnelse,
+  dager,
+});
 
 export function fristenISakslisten(u: Utledning): FristenISakslisten {
   const s = u.spor.frist;
@@ -139,12 +150,12 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
   const krav = s.gjeldendeKrav;
   const virkning = enighetensVirkning(u, 'frist');
   return {
-    krav: krav && fristeneIKravet(krav),
+    krav: krav && { frister: fristeneIKravet(krav).map(utenId) },
     svar: fristsvaretISakslisten(u, sist),
     enighet:
       s.enighet && virkning
         ? {
-            frister: fristeneIEnigheten(s.enighet, sist),
+            frister: fristeneIEnigheten(s.enighet, sist).map(utenId),
             virkning,
           }
         : null,
@@ -163,14 +174,19 @@ export interface Fristlaget {
 /**
  * Kravet, svaret og enighetene om fristen i rapporten (#3098, U-6 og U-7 i BF-53). Dagene står per
  * frist og legges ikke sammen (KA-U74). Det prinsipale, det subsidiære og `virkning` er som i
- * `VederlagetIRapporten`.
+ * `VederlagetIRapporten`. En enighet om et eldre svar har betegnelsen fra kravversjonen den gjelder,
+ * så listene kobles på `id`.
  */
 export interface FristenIRapporten {
-  krav: { frister: Fristdager[] } | null;
+  krav: { frister: (Fristdager & MedId)[] } | null;
   svar: {
-    frister: { betegnelse: string; prinsipalt: Fristlaget; subsidiaert: Fristlaget | null }[];
+    frister: (MedId & {
+      betegnelse: string;
+      prinsipalt: Fristlaget;
+      subsidiaert: Fristlaget | null;
+    })[];
   } | null;
-  enigheter: { virkning: Enighetsvirkning | null; frister: FristIEnigheten[] }[];
+  enigheter: { virkning: Enighetsvirkning | null; frister: (FristIEnigheten & MedId)[] }[];
 }
 
 function fristsvaretIRapporten(
@@ -181,6 +197,7 @@ function fristsvaretIRapporten(
   if (!svar?.standpunkter.some((s) => s.art === 'dager')) return null;
   return {
     frister: utregningIFristen(svar.utregning).frister.map((f) => ({
+      id: f.gjelder,
       betegnelse: betegnelseFor(sist, f.gjelder),
       ...lageneISvaret<Fristlaget>(
         u,
@@ -201,7 +218,7 @@ export function fristenIRapporten(
 ): FristenIRapporten {
   const { krav: alle, gjeldendeKrav: krav } = u.spor.frist;
   return {
-    krav: krav && fristeneIKravet(krav),
+    krav: krav && { frister: fristeneIKravet(krav) },
     svar: fristsvaretIRapporten(u, fristeneISporet(alle, []).sist),
     enigheter: enigheter.map(({ enighet, virkning, kravet }) => ({
       virkning,
