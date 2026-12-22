@@ -47299,7 +47299,7 @@ forhold = [
   { art = "presiserer", vedtak = "gfk-u38" },
 ]
 folge = '''
-Endrer EO-U59 regel 7, som sier at kravposten ikke får en egen post, for form 3. Presiserer EO-U58 for et krav med fast beløp etter EO-U65 og EO-U66, og GFK-U38 for nettobeløpet. I tråd med EO-U59 regel 1. Leses sammen med EO-U72, som sier at byggherren i tillegg kan avslå hele kravet, så fradraget står. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3253.'''
+Endrer EO-U59 regel 7, som sier at kravposten ikke får en egen post, for form 3. Presiserer EO-U63 for det som kan erstatte fradraget, EO-U58 for et krav med fast beløp etter EO-U65 og EO-U66, og GFK-U38 for nettobeløpet. I tråd med EO-U59 regel 1. Leses sammen med EO-U72, som sier at byggherren i tillegg kan avslå hele kravet, så fradraget står. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3253.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47334,13 +47334,14 @@ forhold = [
   { art = "endrer", vedtak = "eo-u63" },
   { art = "endrer", vedtak = "eo-u59" },
   { art = "endrer", vedtak = "eo-u61" },
+  { art = "endrer", vedtak = "eo-u64" },
   { art = "endrer", vedtak = "ka-u88" },
   { art = "presiserer", vedtak = "eo-u58" },
   { art = "presiserer", vedtak = "eo-u49" },
   { art = "utvider", vedtak = "eo-u71" },
 ]
 folge = '''
-«Svaret ditt på spørsmål 1» i ledd 2 er EO-U71. Endrer EO-U63 for et fradrag som skal stå, som byggherren etter EO-U63 fører på nytt. Endrer EO-U59 regel 1, 2, 4, 5 og 7, og EO-U61 der et avslag teller som 0 kr. Utsagnet regel 6 tredje kulepunkt krever for hver bestridelse, kan være et avslag som lar posten, fradraget eller dagene stå. Endrer KA-U88 punkt 4 og designdelen, som sier at beløpet er 0 kr, for et krav mot det totalentreprenøren bestrider. Presiserer EO-U49 punkt 36, 39 og 40. Utvider EO-U71 med at byggherren kan avslå hele kravet mot et fradrag uten beløp. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280 og #3253.'''
+«Svaret ditt på spørsmål 1» i ledd 2 er EO-U71. Endrer EO-U63 for et fradrag som skal stå, som byggherren etter EO-U63 fører på nytt. Endrer EO-U59 regel 1, 2, 4, 5 og 7, og EO-U61 der et avslag teller som 0 kr. Endrer EO-U64 der det bestridte er et avslag: uenigheten regnes mot posten eller fradraget som står, og kan ikke regnes når det er uten beløp. Utsagnet regel 6 tredje kulepunkt krever for hver bestridelse, kan være et avslag som lar posten, fradraget eller dagene stå. Endrer KA-U88 punkt 4 og designdelen, som sier at beløpet er 0 kr, for et krav mot det totalentreprenøren bestrider. Presiserer EO-U49 punkt 36, 39 og 40. Utvider EO-U71 med at byggherren kan avslå hele kravet mot et fradrag uten beløp. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280 og #3253.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47408,7 +47409,7 @@ forhold = [
   { art = "presiserer", vedtak = "vs-u88" },
 ]
 folge = '''
-Utvider VS-U96 punkt 25 og presiserer VS-U96 punkt 9 og 34, VS-U104 og VS-U88 punkt 9. VS-U96 punkt 6 og 12, VS-U108, MM-U64, LV-U53, FO-U10 og EO-U49 punkt 50 står. GR-U46 er regelen for en endringsordre byggherren alt har gitt i saken. Orkestratorens vurdering 22.12, ikke oppdragsgivers ord: LV-U56 er den særskilte regelen for en ny versjon av påberopelsen og står, så brevet viser ikke til tidligere versjoner. Femte setning er unntaket fra fjerde setning for et nytt svar. HF-U36 punkt 2 og KA-U88 punkt 7 og 13 står, og et nytt svar gjelder med det som står i det. En påberopelse av at et varsel kom for sent, følger VS-U96 punkt 9 og 12 og VS-U104.'''
+Utvider VS-U96 punkt 25 og presiserer VS-U96 punkt 9 og 34, VS-U104 og VS-U88 punkt 9. VS-U96 punkt 6 og 12, VS-U108, MM-U64, LV-U53 og EO-U49 punkt 50 står. GR-U46 er regelen for en endringsordre byggherren alt har gitt i saken. Orkestratorens vurdering 22.12, ikke oppdragsgivers ord: LV-U56 er den særskilte regelen for en ny versjon av påberopelsen og står, så brevet viser ikke til tidligere versjoner. Femte setning er unntaket fra fjerde setning for et nytt svar. HF-U36 punkt 2 og KA-U88 punkt 7 og 13 står, og et nytt svar gjelder med det som står i det. En påberopelse av at et varsel kom for sent, følger VS-U96 punkt 9 og 12 og VS-U104. FO-U10 står, for forseringsvarselet er prøvd mot regelen uten at det ble funnet motstrid.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47458,7 +47459,8 @@ id = "KA-U93"
 dato = 2026-12-22
 hvem = "oppdragsgiver"
 kilde = ["#1065", "#1623"]
-klasse = "vedtak"
+klasse = "beslutning"
+bindende_i = ["ka-u51", "eo-u49"]
 sporsmal = '''
 Stilt i tekst av orkestratoren 22.12, som nr. 3b i [7964871692](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7964871692), nr. 4 i [7965219935](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7965219935), ordrett: «Skal totalentreprenøren fortsatt ikke kunne trekke påberopelsen når byggherren først har gitt endringsordre, og så svarer noe annet?» Bakgrunnen, ordrett: «Slik er det i dag når endringsordren er sendt fra løsningen.» Alternativene og begrunnelsen står ordrett i [7964871692](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7964871692).'''
 valgt = "A"
@@ -47469,7 +47471,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u49" },
 ]
 folge = '''
-Presiserer KA-U51 punkt 7 og EO-U49 punkt 14. EO-U49 punkt 48 står: en endringsordre registrert som svar sperrer ikke trekket. Svarer på EO 6 i #1623.'''
+Presiserer KA-U51 punkt 7 og EO-U49 punkt 14. EO-U49 punkt 48 står: en endringsordre registrert som svar sperrer ikke trekket. Svarer på EO 6 i #1623. Sperren er en begrensning i løsningen, som i KA-U51.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47537,7 +47539,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u62" },
 ]
 folge = '''
-«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 for forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#beslutningstabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3254.'''
+«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 om aksepten av et avslag på forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#beslutningstabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3254.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
