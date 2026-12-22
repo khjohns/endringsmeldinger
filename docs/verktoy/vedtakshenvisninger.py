@@ -100,6 +100,12 @@ KJENTE_AVVIK = (
     ("kjerne/kommandoer/nyttelast.ts", "KA-U38", 1, "#1433"),
     ("server/tester/sakslinje.test.ts", "MM-U28", 2, "#1545"),
     ("server/tester/sakslinje.test.ts", "MM-U29", 2, "#1545"),
+    ("src/lib/components/varden/SvaretUtenforLoesningen.svelte", "GR-U44", 1, "#3153"),
+    ("src/lib/components/varden/Svarskjema.svelte", "GR-U44", 3, "#3153"),
+    ("src/lib/components/varden/__tests__/SvaretUtenfor.test.ts", "GR-U44", 4, "#3153"),
+    ("src/lib/components/varden/__tests__/Varselsvar.test.ts", "GR-U44", 1, "#3153"),
+    ("src/lib/components/varden/svaretutenfor.ts", "GR-U44", 2, "#3153"),
+    ("src/lib/components/varden/tekster/svaret.ts", "GR-U44", 1, "#3153"),
 )
 # En post med klassen design som eneste grunnlag i kjernen eller i en bevis-sak, i samme form
 # som KJENTE_AVVIK. Henvisningene skrives om når designet flyttes i steg 4. Lista skal bare
