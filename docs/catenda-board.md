@@ -15,7 +15,10 @@ i Catenda. Varslene settes av hver bruker.
   finnes, må integrasjonen ha «Full tilgang» til det. Et board skriptet oppretter, eies av
   integrasjonen.
 - Mappen i biblioteket som dokumentene i sakene skal ligge i, finnes. Skriptet avviser en
-  registrering uten den (LV-U106).
+  registrering uten den (LV-U106), og en mappe eller et bibliotek som ikke finnes i
+  Catenda-prosjektet.
+- `AUTH_FRONTEND_URL` og `WEBHOOK_SECRET_PATH` har de samme verdiene som i appen, så skriptet kan
+  registrere webhookene. Mangler de, blir kontrakten registrert uten.
 - `KOE_DRIFT_TILKOBLING` og Catenda-variablene er satt, som for resten av registreringen
   (modulbeskrivelsen i `server/registrering.ts`).
 
@@ -56,6 +59,16 @@ nevner den. En ny kjøring endrer ingenting når boardet er satt opp.
 
 Løsningen setter ingen status på en topic, og ingen regel leser statusen. Statusene er
 etiketter for dem som arbeider i Catenda.
+
+Etter registreringen oppretter skriptet webhookene for nye og endrede saker som mangler i
+Catenda-prosjektet, og slår på igjen en som er slått av. Er de ikke registrert, sier skriptet
+hvorfor. Når det er rettet, fullføres de med:
+
+```sh
+KOE_DRIFT_TILKOBLING=… node server/registrering.ts webhooker <prosjekt>
+```
+
+Skriptet viser aldri adressen til webhooken, fordi den har den hemmelige stien (INT-01).
 
 ## 2. Sett tilgangsstyringen i Catenda
 

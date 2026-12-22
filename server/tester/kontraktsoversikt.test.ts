@@ -76,6 +76,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
     return r.execute(`koe_drift.${prosedyre}`);
   }
 
+  const settWebhooker = (prosjekt: string, catenda_prosjekt: string, i_orden: boolean) =>
+    kall('sett_webhookstatus', { prosjekt, catenda_prosjekt, i_orden });
+
   /** En kontrakt med det som må være med, og ikke noe annet. */
   async function kontrakt(overstyr: Record<string, unknown> = {}) {
     const [bh, te] = [teamId(), teamId()];
@@ -95,6 +98,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
       ...overstyr,
     };
     await kall('registrer_prosjekt', felt);
+    await settWebhooker(felt.prosjekt, felt.catenda_prosjekt, true);
     return { ...felt, bh, te };
   }
   const settParter = (prosjekt: string, felt: Record<string, unknown> = {}) =>
@@ -180,6 +184,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
       bibliotek: k.bibliotek,
       mappe: k.mappe,
       board: k.board,
+      webhookerKontrollert: expect.any(Date),
       team: [
         { team_id: k.bh, contract_role: 'BH' },
         { team_id: k.te, contract_role: 'TE' },
@@ -286,7 +291,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
           'mappe',
           'team_for_byggherren',
           'team_for_totalentreprenoeren',
+          'webhooker',
         ],
+      });
+    });
+
+    it('en kontrakt der webhookene ikke er i orden, eller er kontrollert i et annet Catenda-prosjekt, er merket (G-9, #3249)', async () => {
+      const k = await kontrakt();
+      await settParter(k.prosjekt);
+      expect((await les(k.prosjekt)).mangler).toEqual([]);
+      await settWebhooker(k.prosjekt, k.catenda_prosjekt, false);
+      expect((await les(k.prosjekt)).mangler).toEqual(['webhooker']);
+      await settWebhooker(k.prosjekt, randomUUID(), true);
+      expect(await les(k.prosjekt)).toMatchObject({
+        mangler: ['webhooker'],
+        webhookerKontrollert: null,
       });
     });
   });
