@@ -37,7 +37,6 @@ export const UTREGNINGEN: Lesbar[] = [
       'frosset/brevtekst.ts:utsagnstekst',
       'spor/vederlag/frysing.ts',
       // #1824: varselet etter § 34.1.2 står i vederlagskravet der det gjelder.
-      'spor/vederlag/tekst.ts:vederlagstekst',
       // LV-U78: hjemmelen i overskriften for posten i brevet.
       'spor/vederlag/tekst.ts:svarpunkteneIVederlaget',
     ],

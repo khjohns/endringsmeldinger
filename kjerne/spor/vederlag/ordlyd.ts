@@ -1,13 +1,20 @@
 /** Vederlagets ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { opplistet, SENT_I_LINJEN, SOM_FOER } from '../../frosset/ordlyd.ts';
-import type { Hjemmel, Standpunkt } from '../../typer.ts';
+import { medBeskrivelsen, SENT_I_LINJEN, SOM_FOER } from '../../frosset/ordlyd.ts';
+import type { Setning } from '../../frosset/blankettdeler.ts';
+import type {
+  Blankettledd,
+  Hjemmel,
+  Kravpostvarselhjemmel,
+  Oppgjoersform,
+  Standpunkt,
+  Vederlagsvarselhjemmel,
+} from '../../typer.ts';
 
 const KRAVET_OM = 'justering av vederlaget';
 const SAERSKILT_JUSTERING = 'Særskilt vederlagsjustering';
-const JUSTERING = 'Vederlagsjustering';
 const SAERSKILT_POST = 'den særskilte vederlagsjusteringen';
-/** «eks. mva.» én gang i brevet: i innledningen til svaret og over tabellen i kravet (V12 i brevform C). */
+/** «eks. mva.» én gang i brevet: i innledningen til svaret (V12 i brevform C). */
 const BELOEPENE_EKS_MVA = 'Beløpene i brevet er eks. mva.';
 
 /** Det særskilte kravet etter § 34.1.3 annet ledd, med ordene i bestemmelsen. */
@@ -16,70 +23,8 @@ export const PRODUKTIVITET =
 
 export const VEDERLAGSKRAVETS_ORDLYD = {
   kravetOm: KRAVET_OM,
-  begrunnelse: 'Begrunnelse',
-  justeringsoverskrift: JUSTERING,
   saerskiltOverskrift: SAERSKILT_JUSTERING,
-  riggoverskrift: 'Rigg og drift i forlenget byggetid',
   saerskiltPost: SAERSKILT_POST,
-  /** Innledningen i kravet, med «eks. mva.» én gang i brevet, som i svaret (V12 i brevform C, svar A 11.12 i #2857). */
-  innledning: (sak: string) =>
-    `Totalentreprenøren krever justering av vederlaget i ${sak}. ${BELOEPENE_EKS_MVA}`,
-  /** Overskriften på punktet for en kravpost etter en beregningsregel (svar B 11.12 i #2857). */
-  kravpostoverskrift: (
-    navn: string,
-    pns: string | undefined,
-    regel: 'enhetspriser' | 'regningsarbeid',
-    justert: boolean | undefined
-  ) => {
-    const form =
-      regel === 'regningsarbeid'
-        ? 'regningsarbeid'
-        : justert
-          ? 'justerte enhetspriser'
-          : 'enhetspriser';
-    return `${navn} (${pns ? `PNS ${pns}, ${form}` : form})`;
-  },
-  enhetspriser: (post: string, justert: boolean | undefined) =>
-    justert
-      ? `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser, justert etter NS 8407 punkt 34.3.2.`
-      : `Totalentreprenøren krever at ${post} gjøres opp etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1.`,
-  varselOmEnhetspriser:
-    'Varselet om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd',
-  varslerOmEnhetspriser:
-    'Kravet er også varsel om justering av enhetsprisene etter NS 8407 punkt 34.3.3 første ledd.',
-  anslag: (beloep: string) => `Anslaget er ${beloep}. Anslaget er en opplysning og ikke et tilbud.`,
-  regningsarbeid: (post: string) =>
-    `Totalentreprenøren krever at ${post} gjøres opp som regningsarbeid etter NS 8407 punkt 30 og 34.4.`,
-  varselOmRegningsarbeid: 'Varselet før regningsarbeidet settes i gang (NS 8407 punkt 34.4)',
-  /** Hjemmelen står i setningen foran (#2857). */
-  varslerOmRegningsarbeid: 'Kravet er også varsel før regningsarbeidet settes i gang.',
-  kostnadsoverslag: (beloep: string) =>
-    `Kostnadsoverslaget er ${beloep}. Overslaget er en opplysning og ikke et tilbud.`,
-  varslene: {
-    '34.1.2': {
-      overskrift: 'Varselet om vederlagsjustering',
-      gitt: 'Varsel om vederlagsjustering etter NS 8407 punkt 34.1.2',
-      naa: 'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.',
-    },
-    '34.1.3': {
-      overskrift: 'Varselet om særskilt vederlagsjustering',
-      gitt: 'Varsel om særskilt vederlagsjustering etter NS 8407 punkt 34.1.3 tredje ledd',
-      naa: 'Totalentreprenøren varsler særskilt etter NS 8407 punkt 34.1.3 tredje ledd.',
-    },
-  },
-  trukketPost: (beskrivelse: string, post: string, brev: string) =>
-    ` ${beskrivelse}. Totalentreprenøren trekker kravet i ${post}, fremsatt i ${brev}.`,
-  saerskilt: (medKravposter: boolean) =>
-    `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}.`,
-  /** OV-U106: uten fast sum sier kravbrevet oppgjørsformen for posten i stedet for beløpet. */
-  saerskiltEtterRegel: (regel: 'enhetspriser' | 'regningsarbeid', medKravposter: boolean) =>
-    `Totalentreprenøren krever ${medKravposter ? 'i tillegg ' : ''}særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd for ${PRODUKTIVITET}, gjort opp ${regel === 'enhetspriser' ? 'etter kontraktens enhetspriser etter NS 8407 punkt 34.3.1' : 'som regningsarbeid etter NS 8407 punkt 30 og 34.4'}.`,
-  trukketSaerskilt: (brev: string) =>
-    `Totalentreprenøren trekker kravet om særskilt justering av vederlaget etter NS 8407 punkt 34.1.3 annet ledd, fremsatt i ${brev}.`,
-  tilbudtePoster: (poster: string[]) =>
-    `Kravet for ${opplistet(poster)} er et tilbud etter NS 8407 punkt 34.2.1.`,
-  posterEtterBeregningsregel: (poster: string[]) =>
-    `Kravet for ${opplistet(poster)} er ikke et tilbud, fordi ${poster.length > 1 ? 'postene' : poster[0]} gjøres opp etter en beregningsregel.`,
   postbeloep: (beloep: string, post: string) => `${beloep} i ${post}`,
   saerskiltBeloep: (beloep: string) => `${beloep} etter NS 8407 punkt 34.1.3 annet ledd`,
   riggbeloep: (beloep: string) => `${beloep} for rigg og drift`,
@@ -179,8 +124,8 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   /** V8 i brevform C: varselet uten hjemmelen, som står i parentes sist i setningen. */
   varseletOgHjemmelen: VARSELET_OG_HJEMMELEN,
   /**
-   * LV-U98 punkt 2 og LV-U99: følgen byggherren gjør gjeldende, med «derfor» eller «derfor uansett»
-   * (V14 i brevform C). Ordene er arbeidsvalget 07.12 i #2737, etter kontraktsteksten.
+   * LV-U98 punkt 2: følgen byggherren gjør gjeldende, med «derfor» eller «derfor uansett» (V14 i
+   * brevform C). Punkt 34.4 har ingen følge (LV-U109). Ordene er arbeidsvalget 07.12 i #2737, etter kontraktsteksten.
    */
   foelgenAvSentVarsel: {
     '34.1.2': (derfor: string) => `at kravet på vederlagsjustering ${derfor} er tapt`,
@@ -188,8 +133,6 @@ export const VEDERLAGSSVARETS_ORDLYD = {
       `at totalentreprenøren ${derfor} har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering`,
     '34.3.3': (derfor: string) =>
       `at totalentreprenøren ${derfor} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
-    '34.4': (derfor: string) =>
-      `at totalentreprenøren ${derfor} bare har krav på dekning av de utgiftene byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste, jf. punkt 30.3.1 tredje ledd`,
   },
   /** LV-U98 punkt 3: avslaget av forholdet, etter setningen om det (arbeidsvalget 07.12 i #2737). */
   ikkeGrunnlag: 'Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.',
@@ -237,4 +180,295 @@ export const VEDERLAGSLINJENS_ORDLYD = {
     `justeringen av enhetsprisene ${godtar ? 'godtatt' : 'bestridt'} (punkt 34.3.2)`,
   avslaatt: (post?: string) => `avslått${forKravpost(post)}`,
   godkjent: (beloep: string, post?: string) => `godkjent med ${beloep}${forKravpost(post)}`,
+};
+
+// ---------- Blanketten (#3162) ----------
+
+type Beregningsregelen = keyof typeof METODEN;
+
+/** Varselet i vederlaget slik det står etter «varsler» og «varslet», med bestemmelsen. */
+const VARSELET_GJELDER = {
+  '34.1.2': 'krav om justering av vederlaget (punkt 34.1.2 annet ledd)',
+  '34.1.3': `særskilt krav om justering av vederlaget for ${PRODUKTIVITET} (punkt 34.1.3 annet og tredje ledd)`,
+} as const;
+
+const varseletForPosten = (hjemmel: Kravpostvarselhjemmel, post: string) =>
+  hjemmel === '34.4'
+    ? `at arbeidet i ${post} utføres som regningsarbeid (punkt 34.4)`
+    : `krav om justering av enhetsprisene for ${post} (punkt 34.3.3 første ledd)`;
+
+const OPPGJOERET_MENES = {
+  enhetspriser: (post: string) =>
+    ` og mener at kontraktens enhetspriser er anvendelige for ${post} (punkt 34.3.1)`,
+  regningsarbeid: (post: string) =>
+    ` og mener at ${post} skal gjøres opp som regningsarbeid (punkt 34.4)`,
+} satisfies Record<Beregningsregelen, (post: string) => string>;
+
+const OMFATTER_IKKE = {
+  regelen: 'Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
+  justeringen: 'Godkjenningen omfatter ikke priser, mengder eller beløp.',
+};
+
+const IKKE_VARSLET = 'totalentreprenøren ikke varslet før arbeidet ble igangsatt';
+
+/** Ordene i kravet, svaret og varslene i blankettform. */
+export const VEDERLAGET_I_BLANKETTEN = {
+  overskrift: 'Vederlagsjustering',
+  varslene: 'Varsler',
+  innsigelser: 'Innsigelser mot hele kravet',
+  kravpostene: 'De enkelte kravpostene',
+  varseletForPostene: 'Varsel for kravpostene',
+  /** Varselet alene i en del (BL-18). */
+  varselnavn: {
+    '34.1.2': 'Varsel om vederlagsjustering',
+    '34.1.3': 'Varsel om særskilt vederlagsjustering',
+    '34.3.3': 'Varsel om justering av enhetsprisene',
+    '34.4': 'Varsel før regningsarbeidet settes i gang',
+  } satisfies Record<Vederlagsvarselhjemmel, string>,
+
+  // Kravet
+  krever: 'Totalentreprenøren krever justering av vederlaget.',
+  /** Varselet etter punkt 34.1.2 alene, i delen med kravet (eksempel 8 A og 10). */
+  varslerVederlag:
+    'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.',
+  varsler: (hjemmel: keyof typeof VARSELET_GJELDER) =>
+    `Totalentreprenøren varsler ${VARSELET_GJELDER[hjemmel]}.`,
+  varslerForPosten: (hjemmel: Kravpostvarselhjemmel, post: string) =>
+    `Totalentreprenøren varsler ${varseletForPosten(hjemmel, post)}.`,
+  /** Varselet gitt før kravet, i preteritum med brevet som kilde (BL-19). */
+  varslet: (
+    hjemmel: keyof typeof VARSELET_GJELDER,
+    brevet: Blankettledd,
+    tillegget: readonly Setning[]
+  ): Setning => [
+    'Totalentreprenøren varslet i ',
+    brevet,
+    ` ${VARSELET_GJELDER[hjemmel]}.`,
+    ...tillegget.flat(),
+  ],
+  varsletForPosten: (
+    hjemmel: Kravpostvarselhjemmel,
+    post: string,
+    brevet: Blankettledd,
+    tillegget: readonly Setning[]
+  ): Setning => [
+    'Totalentreprenøren varslet i ',
+    brevet,
+    ` ${varseletForPosten(hjemmel, post)}.`,
+    ...tillegget.flat(),
+  ],
+  varseletGjelder: (arbeid: string) => ` Varselet gjelder arbeidet «${arbeid}».`,
+  vedlagt: ' Brevet er vedlagt.',
+  rettet: (brevet: Blankettledd, dato: string): Setning => [
+    ' Totalentreprenøren har i ',
+    brevet,
+    ` opplyst at varselet ble sendt ${dato}.`,
+  ],
+  /** MM-U50, LV-U92: datoen i omtalen av varselet er den rettede. */
+  datoenErRettet: (brevet: Blankettledd): Setning => [
+    ' Totalentreprenøren har opplyst datoen for varselet i ',
+    brevet,
+    '.',
+  ],
+  /** Varselet alene i brevet (eksempel 8 A, BL-23). */
+  utsagnet: (hjemmel: Exclude<Vederlagsvarselhjemmel, '34.1.2'>, arbeid: string | undefined) =>
+    ({
+      '34.1.3': `Totalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} etter NS 8407 punkt 34.1.3 annet og tredje ledd.`,
+      '34.3.3': `Totalentreprenøren varsler krav om justering av enhetsprisene${medBeskrivelsen('34.3.3', arbeid)} etter NS 8407 punkt 34.3.3 første ledd.`,
+      '34.4':
+        arbeid === undefined
+          ? 'Totalentreprenøren varsler at arbeidet utføres som regningsarbeid etter NS 8407 punkt 34.4.'
+          : `Totalentreprenøren varsler at arbeidet «${arbeid}» utføres som regningsarbeid etter NS 8407 punkt 34.4.`,
+    })[hjemmel],
+  ogsaaEtter3412: 'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2.',
+
+  kolonner: { nummer: 'Nr.', post: 'Kravpost', oppgjoer: 'Oppgjør', krevd: 'Krevd' },
+  /** Oppgjørsformen i kravlinjen, med bestemmelsen i kravet. */
+  formen: {
+    tilbud: ['Spesifisert tilbud', 'punkt 34.2.1'],
+    enhetspriser: ['Enhetspriser', 'punkt 34.3.1'],
+    justert: ['Justerte enhetspriser', 'punkt 34.3.2'],
+    regningsarbeid: ['Regningsarbeid', 'punkt 34.4'],
+    rigg: ['Fast sum', undefined],
+  } satisfies Record<Oppgjoersform | 'justert' | 'rigg', readonly [string, string | undefined]>,
+  /** «Krevd» for en kravpost uten fast beløp. */
+  utenBeloep: {
+    enhetspriser: 'Etter enhetspriser',
+    regningsarbeid: 'Etter regning',
+  } satisfies Record<Beregningsregelen, string>,
+  saerskiltNavn: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+  saerskiltTillegg: 'Særskilt vederlagsjustering, punkt 34.1.3 annet ledd',
+  rigg: 'Rigg og drift i forlenget byggetid',
+  pns: (nummer: string) => `PNS ${nummer}`,
+  anslag: 'Anslag',
+  kostnadsoverslag: 'Kostnadsoverslag',
+  sumKrevd: 'Sum krevd med fast beløp',
+  iTillegg: {
+    enhetspriser: 'oppgjør etter kontraktens enhetspriser',
+    justert: 'oppgjør etter justerte enhetspriser',
+    regningsarbeid: 'oppgjør etter regning',
+  } satisfies Record<Beregningsregelen | 'justert', string>,
+  kreverITillegg: (oppgjoer: string) => `Totalentreprenøren krever i tillegg ${oppgjoer}.`,
+  oppgjoeretFor: (oppgjoeret: string, postene: string) => `${oppgjoeret} for ${postene}`,
+  /** OV-U115 punkt 3. */
+  saerskiltITillegg: (postene: string, iSummen: boolean) =>
+    `Den særskilte vederlagsjusteringen kommer i tillegg til ${postene}${iSummen ? ' og er med i summen' : ''}.`,
+  /** OV-U115 punkt 4. */
+  ikkeTilbud: (postene: string, flere: boolean) =>
+    `Kravet for ${postene} er ikke et tilbud, fordi ${flere ? 'postene' : postene} gjøres opp etter en beregningsregel.`,
+  trekker: (post: string, brevet: Blankettledd): Setning => [
+    `Totalentreprenøren trekker kravet i ${post}, fremsatt i `,
+    brevet,
+    '.',
+  ],
+  trekkerSaerskilt: (brevet: Blankettledd): Setning => [
+    'Totalentreprenøren trekker kravet om særskilt justering av vederlaget (punkt 34.1.3 annet ledd), fremsatt i ',
+    brevet,
+    '.',
+  ],
+
+  // Svaret
+  varselet: 'Varselet',
+  saerskiltVarsel: 'Særskilt varsel',
+  /** «varselet i brev 2 av <dato>», uten brevet når det er kravet svaret gjelder. */
+  varseletI: (varselet: string, brevet: Blankettledd | null): Setning =>
+    brevet ? [`${varselet} i `, brevet] : [varselet],
+  detSaerskilteVarselet: 'det særskilte varselet',
+  ogsaaVarsel: (hjemmel: Vederlagsvarselhjemmel, arbeid: string | undefined) =>
+    ` (${VARSELET_OG_HJEMMELEN[hjemmel].varselet}${medBeskrivelsen(hjemmel, arbeid)})`,
+  foelgen: {
+    ...VEDERLAGSSVARETS_ORDLYD.foelgenAvSentVarsel,
+    '34.1.3': (derfor: string) =>
+      `at totalentreprenøren ${derfor} har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet`,
+  },
+  godkjennerEtterDette: ' Byggherren godkjenner etter dette:',
+  ledd: { '34.1.2': ' annet ledd', '34.1.3': ' tredje ledd', '34.3.3': ' første ledd' },
+  hovedforutsetningen: {
+    foer: 'innsigelsen om for sent varsel etter punkt 34.1.2 annet ledd',
+    etter: ' ikke fører frem',
+  },
+  komITide: (hjemmel: Hjemmel) => `varselet etter punkt ${hjemmel} kom i tide`,
+  leggesTilGrunn: {
+    enhetspriser: 'oppgjør etter enhetspriser legges til grunn',
+    regningsarbeid: 'oppgjør som regningsarbeid legges til grunn',
+  } satisfies Record<Beregningsregelen, string>,
+  /** LV-U107: standpunktene til posten som forutsetter at innsigelsene foran ikke fører frem. */
+  resten: (post: string | null, vilkaarene: string) =>
+    `Svaret nedenfor${post === null ? '' : ` for ${post}`} gjelder bare dersom ${vilkaarene}.`,
+
+  oppgjoer: 'Oppgjør',
+  godkjennerFastSum: [
+    'Byggherren godkjenner oppgjør som fast sum',
+    ' med beløpet og forbeholdene som fremgår av svaret.',
+  ] as [string, string],
+  aksepterIkkeTilbudet: (post: string, oensket: Beregningsregelen): [string, string] => [
+    'Byggherren aksepterer ikke tilbudet',
+    ` (punkt 34.2.2 første ledd)${OPPGJOERET_MENES[oensket](post)}.`,
+  ],
+  godtarRegelen: {
+    regningsarbeid: [
+      'Byggherren godtar regningsarbeid.',
+      ` Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. ${OMFATTER_IKKE.regelen}`,
+    ],
+    enhetspriser: [
+      'Byggherren godtar oppgjør etter kontraktens enhetspriser.',
+      ` ${OMFATTER_IKKE.regelen}`,
+    ],
+  } satisfies Record<Beregningsregelen, [string, string]>,
+  godtarIkkeRegelen: (
+    regelen: Beregningsregelen,
+    post: string,
+    oensket: Beregningsregelen | undefined,
+    kreverTilbud: boolean
+  ): [string, string] => [
+    `Byggherren godtar ikke ${regelen === 'regningsarbeid' ? 'regningsarbeid' : 'oppgjør etter kontraktens enhetspriser'}`,
+    `${oensket ? OPPGJOERET_MENES[oensket](post) : ''}.${
+      kreverTilbud
+        ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud for ${post} (punkt 34.2.1 første ledd).`
+        : ''
+    }`,
+  ],
+  varselFoerOppstart: 'Varsel før oppstart',
+  /** LV-U109: standpunktet etter punkt 34.4 står uten følge. */
+  ikkeVarslet: (foer: Blankettledd | null): Setning => [
+    `Byggherren gjør gjeldende at ${IKKE_VARSLET}`,
+    ...(foer ? [', jf. innsigelsen i ', foer] : []),
+    '.',
+  ],
+  /** VS-U63. */
+  girOppIkkeVarslet: (foer: Blankettledd | null): Setning => [
+    'Byggherren gir opp innsigelsen',
+    ...(foer ? [' i ', foer] : []),
+    ' mot varselet før oppstart av regningsarbeidet.',
+  ],
+  varselOmEnhetspriser: 'Varsel om justerte enhetspriser',
+  justering: 'Justering av enhetsprisene',
+  godtarJusteringen: [
+    'Byggherren godtar at enhetsprisene justeres.',
+    ` ${OMFATTER_IKKE.justeringen}`,
+  ] as [string, string],
+  bestriderJusteringen: (post: string | null): [string, string] => [
+    'Byggherren bestrider at enhetsprisene skal justeres',
+    post === null ? '.' : ` og mener at ${post} skal gjøres opp etter kontraktens enhetspriser.`,
+  ],
+  godkjentBeloep: 'Godkjent beløp',
+
+  godkjent: 'Godkjent',
+  subsidiaert: 'Subsidiært',
+  sum: 'Sum med fast beløp',
+  /** Fotnoten til kolonnen når flere innsigelser må falle bort (BL-3, BL-27). */
+  hvisInnsigelsene: 'Hvis innsigelsene i del ',
+  ikkeFrem: ' ikke fører frem.',
+  /** Fotnoten til posten med to tall (BL-5): vilkåret, og stedet posten står. */
+  hvisSaerskiltITide: (ogsaa: boolean) =>
+    ` hvis ${ogsaa ? 'også ' : ''}varselet etter punkt 34.1.3 kom i tide. Se ${SAERSKILT_POST}`,
+  nedenfor: ' nedenfor.',
+  iDel: ' i del ',
+
+  enhetspriseneISammendraget: (justert: boolean) =>
+    justert ? 'Justerte enhetspriser' : 'Kontraktens enhetspriser',
+  varselISammendraget: {
+    rettidigheten: (hjemmel: Hjemmel, iTide: boolean) =>
+      iTide
+        ? `Byggherren gir opp innsigelsen etter punkt ${hjemmel}.`
+        : hjemmel === '34.4'
+          ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
+          : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} kom for sent.`,
+    justeringen: (godtar: boolean, hvis: string | null) =>
+      `Byggherren ${godtar ? 'godtar' : 'bestrider'} at enhetsprisene${godtar ? '' : ' skal'} justeres${hvis === null ? '' : ` ${hvis}`}.`,
+    /** VS-U108: brevet har ikke noe standpunkt til varselet. */
+    ingen: 'Byggherren har svart på varselet.',
+  },
+  svarerPaaVarselet: (
+    hjemmel: Vederlagsvarselhjemmel,
+    arbeid: string | undefined,
+    brevet: Blankettledd
+  ): Setning => [
+    `Byggherren svarer på ${VARSELET_OG_HJEMMELEN[hjemmel].varselet}${medBeskrivelsen(hjemmel, arbeid)} i `,
+    brevet,
+    '.',
+  ],
+  /** VS-U96 punkt 39. */
+  svarerBarePaaVarselet: (brevet: Blankettledd): Setning => [
+    `Byggherren svarer bare på varselet i totalentreprenørens krav om ${KRAVET_OM} i `,
+    brevet,
+    '. Byggherren har ikke tatt stilling til kravet.',
+  ],
+  /** VS-U113: `gitt` er brevet varselet for posten ble gitt i, eller `null` for kravet. */
+  svarerPaaVarslenePerPost: (
+    varslene: readonly (readonly [post: string, gitt: Blankettledd | null])[],
+    kravet: Blankettledd
+  ): Setning => [
+    'Byggherren svarer bare på ',
+    ...varslene.flatMap(
+      ([post, gitt], i): Setning => [
+        i === 0 ? '' : i === varslene.length - 1 ? ', og ' : ', ',
+        `varselet for ${post}, som ble gitt i `,
+        gitt ?? 'kravet',
+      ]
+    ),
+    `. Byggherren har ikke tatt stilling til totalentreprenørens krav om ${KRAVET_OM} i `,
+    kravet,
+    '.',
+  ],
 };

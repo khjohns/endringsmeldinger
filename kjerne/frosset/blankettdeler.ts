@@ -29,6 +29,7 @@ import {
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
 import { BLANKETTENS_ORDLYD as ORD, liste, medHardeMellomrom, skillet, stor } from './ordlyd.ts';
+import { AKSEPTFRISTEN } from './tekst.ts';
 
 /** En setning der ordene står mellom leddene som ikke er ren tekst. */
 export type Setning = readonly (string | Blankettledd)[];
@@ -189,13 +190,12 @@ export class Blankettbygger {
     } = {}
   ): Brevhenvisning {
     const { j, nytt } = this.t;
-    const omtalen = j.brevet(dokument);
     const d = j.dokumentMed(dokument)!;
     const entydig =
       !j.erRegistrert(dokument) &&
       d.brevnummer !== null &&
       j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === d.brevnummer).length === 1;
-    const tekst = entydig ? ORD.brevet(d.brevnummer!, norskDato(d.registrert)) : omtalen;
+    const tekst = entydig ? ORD.brevet(d.brevnummer!, norskDato(d.registrert)) : j.brevet(dokument);
     return {
       art: 'brevhenvisning',
       tekst: storForbokstav ? stor(tekst) : tekst,
@@ -340,13 +340,13 @@ export class Blankettbygger {
   }
 
   /** «hvis byggherren har risikoen og varselet kom i tide», til kolonner, fotnoter og tallrader. */
-  hvis(vilkaarene: readonly Forutsetning[] = this.forholdet): string {
+  hvis(vilkaarene: readonly Pick<Forutsetning, 'hvis'>[] = this.forholdet): string {
     return ORD.hvis(liste(vilkaarene.map((v) => v.hvis)));
   }
 
   /** Delene som avsnitt, med numrene i overskriftene og henvisningene (BL-17). */
   avsnittene(deler: readonly Blankettdel[]): Avsnitt[] {
-    this.kontrollerBegrunnelsene();
+    this.kontrollerBegrunnelsene(deler);
     const numre = new Map<string, number>();
     let nummer = 0;
     const overskriftene = deler.map((d) => {
@@ -383,9 +383,18 @@ export class Blankettbygger {
   }
 
   /** B-13, LV-U71: teksten til parten forsvinner aldri fra brevet. */
-  private kontrollerBegrunnelsene() {
+  private kontrollerBegrunnelsene(deler: readonly Blankettdel[]) {
     for (const gjelder of this.hele.keys())
       throw new KanIkkeUttrykkes(`elementet ${gjelder} har ikke noe punkt for utdypningen`);
+    for (const [gjelder, begrunnelsene] of this.perPunkt) {
+      const uten = deler.find((d) => d.gjelder === gjelder && begrunnelsene.has(d.punkt));
+      if (uten)
+        throw new UtdypningUtenPunkt(
+          uten.punkt === AKSEPTFRISTEN
+            ? 'Linjen med akseptfristen har ingen utdypning.'
+            : `Punktet «${uten.overskrift ?? uten.punkt}» i brevet har ingen begrunnelse.`
+        );
+    }
     const ukjent = [...this.perPunkt.values()].flatMap((m) => [...m.keys()]);
     if (ukjent.length)
       throw new UtdypningUtenPunkt(

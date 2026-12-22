@@ -36,35 +36,51 @@ async function oversikten(steg: Handling[]): Promise<KravetOgSvaret> {
 /** En celle uten beløp: oppgjørsformen, eller at posten ikke er med i laget. */
 const UTEN_BELOEP = 'uten beløp';
 
+/** Kolonnen for laget i brevet: «Godkjent» uten lag, ellers vilkåret for laget (LV-U107). */
+const kolonnen = ({ vilkaar }: KravetOgSvaret['lagene'][number]) => {
+  const [v] = vilkaar;
+  if (!v) return 'Godkjent';
+  return v.art === 'varsel' ? `Hvis varselet etter punkt ${v.hjemmel} kom i tide` : null;
+};
+
 /**
- * Cellene for hvert lag med en kolonne i brevet, slik tabellen i brevet har dem og slik
- * oversikten har dem: beløpet for posten, eller `UTEN_BELOEP`.
+ * Cellene for hvert lag brevet har beløp for, slik tabellen i brevet har dem og slik oversikten har
+ * dem: beløpet for posten, eller `UTEN_BELOEP`. Beløpet for den særskilte posten i laget der også
+ * varselet etter punkt 34.1.3 kom i tide, står i fotnoten til posten.
  */
 function cellene(k: KravetOgSvaret) {
   const [kolonner, ...rader] = k.tabell!;
   const postene = rader.slice(0, k.postradene.length);
   const sum = rader.at(postene.length);
-  return k.lagene.flatMap((l) => {
-    const kolonne = kolonner!.indexOf(l.etikett ? `Godkjent ${l.etikett}` : 'Godkjent');
-    if (kolonne < 0) return [];
-    const nokkel = (post: string) => {
-      const p = k.poster.find((x) => x.post === post)!;
-      return p.kravpost?.id ?? p.post;
-    };
-    const iOversikten = postene.map((rad, i) => {
-      const beloepet = l.postbeloep.get(nokkel(k.postradene[i]!));
-      return beloepet === undefined ? UTEN_BELOEP : kroner(beloepet);
-    });
-    return [
-      {
-        lag: l.etikett,
-        brevet: {
-          poster: postene.map((r) => (/\skr$/.test(r[kolonne]!) ? r[kolonne] : UTEN_BELOEP)),
-          sum: sum?.[kolonne] ?? null,
+  const laast = k.svarbrev!.avsnitt!.map((a) => a.laast).join('\n');
+  const fotnoten = /^\* (.+?\skr) hvis også varselet etter punkt\s34\.1\.3 kom i tide/mu.exec(
+    laast
+  )?.[1];
+  const nokkel = (post: string) => {
+    const p = k.poster.find((x) => x.post === post)!;
+    return p.kravpost?.id ?? p.post;
+  };
+  const iOversikten = (l: KravetOgSvaret['lagene'][number], post: string) => {
+    const beloepet = l.postbeloep.get(nokkel(post));
+    return beloepet === undefined ? UTEN_BELOEP : kroner(beloepet);
+  };
+  return k.lagene.flatMap((l): { brevet: unknown; oversikten: unknown }[] => {
+    const kolonne = kolonner!.findIndex((c) => c.replaceAll('\u00a0', ' ') === kolonnen(l));
+    if (kolonne >= 0)
+      return [
+        {
+          brevet: {
+            poster: postene.map((r) => (/\skr$/.test(r[kolonne]!) ? r[kolonne] : UTEN_BELOEP)),
+            sum: sum?.[kolonne] ?? null,
+          },
+          oversikten: {
+            poster: k.postradene.map((post) => iOversikten(l, post)),
+            sum: sum ? kroner(l.beloep!) : null,
+          },
         },
-        oversikten: { poster: iOversikten, sum: sum ? kroner(l.beloep!) : null },
-      },
-    ];
+      ];
+    if (!l.vilkaar.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.3')) return [];
+    return [{ brevet: fotnoten, oversikten: iOversikten(l, 'produktivitet') }];
   });
 }
 
@@ -72,6 +88,7 @@ describe('Beløpet per post i oversikten er beløpet i tabellen i brevet (#2823,
   it.each([
     {
       tilfelle: 'en post med 0 kr, uten lag',
+      antall: 1,
       steg: [
         PAABEROPELSE,
         krav([{ belop: 100_000 }, { belop: 50_000 }]),
@@ -84,9 +101,14 @@ describe('Beløpet per post i oversikten er beløpet i tabellen i brevet (#2823,
         }),
       ],
     },
-    { tilfelle: 'tre lag, der laget i mellom har en kolonne (BF-44)', steg: BF44.steg },
+    {
+      tilfelle: 'tre lag, der laget i mellom har en kolonne og det siste en fotnote (BF-44)',
+      antall: 2,
+      steg: BF44.steg,
+    },
     {
       tilfelle: '0 kr i lag 1 og en post etter enhetspriser i lag 2',
+      antall: 1,
       steg: [
         PAABEROPELSE,
         krav([{ belop: 100_000 }, { oppgjoersform: 'enhetspriser' }]),
@@ -101,6 +123,7 @@ describe('Beløpet per post i oversikten er beløpet i tabellen i brevet (#2823,
     },
     {
       tilfelle: '0 kr i lag 1 og et tilbud byggherren ikke aksepterer i lag 2',
+      antall: 1,
       steg: [
         PAABEROPELSE,
         krav([{ belop: 100_000 }, { belop: 50_000 }]),
@@ -113,9 +136,9 @@ describe('Beløpet per post i oversikten er beløpet i tabellen i brevet (#2823,
         }),
       ],
     },
-  ])('$tilfelle', async ({ steg }) => {
+  ])('$tilfelle', async ({ steg, antall }) => {
     const sammenlikning = cellene(await oversikten(steg));
-    expect(sammenlikning.length).toBeGreaterThan(0);
+    expect(sammenlikning).toHaveLength(antall);
     for (const { brevet, oversikten } of sammenlikning) expect(oversikten).toEqual(brevet);
   });
 });

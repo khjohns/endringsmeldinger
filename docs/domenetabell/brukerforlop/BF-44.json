@@ -165,7 +165,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE ser at byggherren prinsipalt godkjenner 0 kr fordi varselet etter punkt 34.1.2 kom for sent, og at 110 000 kr og 130 000 kr bare gjelder hvis innsigelsene ikke fører frem. Tallene er de samme som i brevet.",
+          "tekst": "TE ser at byggherren mener at kravet er tapt fordi varselet etter punkt 34.1.2 kom for sent, og at 110 000 kr og 130 000 kr bare gjelder hvis innsigelsene ikke fører frem. Brevet har summen på 110 000 kr og beløpet for den særskilte vederlagsjusteringen hvis også varselet etter punkt 34.1.3 kom i tide.",
           "kilde": [
             "MM-U50",
             "OV-U32",
@@ -326,6 +326,11 @@
       "dato": "2026-11-19",
       "forhold": "#2186",
       "hva": "Handlingen heter «Oppdater kravet» og står uten hjelpetekst, og forløpet sier ikke lenger at det nye kravet avslår tilbudet (MM-U34 punkt 1). Vilkåret i U-2 har skjemaets ord om innsigelsen (#2210)."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3162",
+      "hva": "Teksten ved svaret på vederlagskravet følger brevet i blankettform: kravet er tapt i det første laget, og brevet har ikke summen for det siste (LV-U107, LV-U108)."
     }
   ],
   "prototype": {

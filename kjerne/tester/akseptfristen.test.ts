@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
+import { partensTekster } from '../format/blanketten.ts';
 import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { lesJournal } from '../format/leser.ts';
 import { P1 } from './klient.ts';
@@ -50,7 +51,7 @@ describe('akseptfristen (HF-U23)', () => {
   it('svarbrevet meddeler akseptfristen med datoen, sist i svaret og foran punktet «Forbehold» sist i brevet (punkt 2, LV-U2, LV-U3, LV-U81)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', brev(medFrist(delvis(s), '2026-10-09')));
-    expect(laast(rad).at(-2)).toBe('Akseptfrist: 9. oktober 2026.');
+    expect(laast(rad).at(-2)).toBe('Akseptfrist 9. oktober 2026');
     expect(tekst(rad).at(-2)?.overskrift, 'linjen har ingen overskrift').toBeUndefined();
     expect(tekst(rad).at(-1)).toMatchObject({ punkt: 'forbehold' });
   });
@@ -64,8 +65,11 @@ describe('akseptfristen (HF-U23)', () => {
       )?.melding
     ).toBe('Linjen med akseptfristen har ingen utdypning.');
     const rad = s.send('BH', brev(medFrist(delvis(s), '2026-10-09')));
-    expect(laast(rad).at(-2)).toBe('Akseptfrist: 9. oktober 2026.');
-    expect(tekst(rad).at(-1)).toMatchObject({ punkt: 'forbehold', utdypning: BEGRUNNELSE });
+    expect(laast(rad).at(-2)).toBe('Akseptfrist 9. oktober 2026');
+    const forbeholdet = tekst(rad).at(-1)!;
+    expect(forbeholdet.punkt).toBe('forbehold');
+    expect(partensTekster(forbeholdet)).toEqual([{ noekkel: 'forbehold', tekst: BEGRUNNELSE }]);
+    expect(partensTekster(tekst(rad).at(-2)!)).toEqual([]);
     // LV-U71, #2153: skjemaet har ikke noe felt for linjen.
     const punktene = punkteneMedBegrunnelse(tekst(rad)).map((p) => p.punkt);
     expect(punktene, 'kontrollsak: andre punkter har et felt').not.toEqual([]);

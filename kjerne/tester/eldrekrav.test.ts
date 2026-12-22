@@ -26,7 +26,10 @@ import { laast } from './brevsak.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { varseleneIEldreKrav } from '../spor/vederlag/visning.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
-import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import {
+  utenRegistrertVarselForPosten,
+  varseletForKravposten,
+} from '../spor/vederlag/utledning.ts';
 
 interface LagtTil {
   utfall: Utfall;
@@ -339,8 +342,14 @@ const brevteksten = (utfall: Utfall | null): string => {
   return utfall!.godtatt ? laast(utfall!.hendelser[0]!).join(' ') : '';
 };
 
-const VARSEL_344 = 'Kravet er også varsel før regningsarbeidet settes i gang';
-const GITT_344 = 'Varselet før regningsarbeidet settes i gang (punkt 34.4) ble gitt i';
+/** Kravet er selv varselet (VS-U48), og kravet viser til varselet gitt i et tidligere brev (VS-U51). */
+const VARSEL_344 =
+  'Totalentreprenøren varsler at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4).';
+const GITT_344 =
+  /Totalentreprenøren varslet i .+? \d{4} at arbeidet i P1 utføres som regningsarbeid \(punkt\u00a034\.4\)\./;
+/** LV-U109: standpunktet etter punkt 34.4, uten følge. */
+const IKKE_VARSLET =
+  'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt';
 
 describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
   // Kravet fra løsningen 22.09 har P1 med fast sum. Brevet 21.09 legges til før den neste versjonen.
@@ -350,7 +359,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     ]);
     const tekst = brevteksten(etter[0]!);
     expect(tekst).not.toContain(VARSEL_344);
-    expect(tekst).toContain(GITT_344);
+    expect(tekst).toMatch(GITT_344);
     expect(u?.begrensninger).toEqual([]);
   });
 
@@ -372,8 +381,10 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       medP1('enhetspriser', { justert: true }),
     ]);
     const tekst = brevteksten(etter[0]!);
-    expect(tekst).toContain('Kravet er også varsel om justering av enhetsprisene');
-    expect(tekst).not.toContain('ble gitt i');
+    expect(tekst).toContain(
+      'Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt\u00a034.3.3 første ledd).'
+    );
+    expect(tekst).not.toContain('Totalentreprenøren varslet');
   });
 
   it('kontrollsak: har brevet P1 med fast sum, er den neste versjonen varselet for regningsarbeidet (OV-U120 vilkår 1)', async () => {
@@ -412,7 +423,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       '2026-09-21',
       [medP1('regningsarbeid', { varsel: 'V' })]
     );
-    expect(brevteksten(etter[0]!)).toContain(GITT_344);
+    expect(brevteksten(etter[0]!)).toMatch(GITT_344);
     expect(u?.begrensninger).toEqual([]);
   });
 
@@ -425,7 +436,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     );
     const tekst = brevteksten(etter[0]!);
     expect(tekst).not.toContain(VARSEL_344);
-    expect(tekst).not.toContain(GITT_344);
+    expect(tekst).not.toMatch(GITT_344);
   });
 
   it('viser P1 i et annet eldre krav til et varsel, er det første eldre kravet ikke varselet (OV-U120 vilkår 3)', async () => {
@@ -436,7 +447,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       [{ ...medP1('regningsarbeid'), sendt: '2026-09-21' }, medP1('regningsarbeid')]
     );
     expect(etter[0], 'det andre eldre kravet er lagt til').toMatchObject({ godtatt: true });
-    expect(brevteksten(etter[1]!)).not.toContain(GITT_344);
+    expect(brevteksten(etter[1]!)).not.toMatch(GITT_344);
   });
 
   /** Varselet løsningen har for P1 i det gjeldende kravet, eller `undefined` uten registrert varsel. */
@@ -467,7 +478,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       etter
     );
 
-  it('uten registrert varsel for P1 sier svaret at varselet ikke ble gitt eller kom for sent (VS-U121, OV-U120 vilkår 3)', async () => {
+  it('uten registrert varsel for P1 sier svaret at totalentreprenøren ikke varslet før arbeidet ble igangsatt (LV-U109, OV-U120 vilkår 3)', async () => {
     const { etter, u } = await utenVarselForP1([
       { ...medP1('regningsarbeid'), sendt: '2026-09-21' },
       medP1('regningsarbeid'),
@@ -477,12 +488,14 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       varseletForP1(u),
       'løsningen har ikke registrert noe varsel for P1 (OV-U120 vilkår 3)'
     ).toBeUndefined();
-    expect(brevteksten(etter[2]!)).toContain(
-      'varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent'
-    );
+    // Skjemaet skiller mellom et varsel som er registrert, og et som ikke er det (VS-U121).
+    const krav = u!.spor.vederlag.gjeldendeKrav!;
+    const p1 = kravposterI(krav).find((p) => p.betegnelse === 'P1')!;
+    expect(utenRegistrertVarselForPosten(u!, krav, p1.id)).toBe(true);
+    expect(brevteksten(etter[2]!)).toContain(`${IKKE_VARSLET}.`);
   });
 
-  it('uten registrert varsel for P1 gir svaret opp innsigelsen om at varselet ikke ble gitt eller kom for sent (VS-U121, VS-U63)', async () => {
+  it('uten registrert varsel for P1 gir svaret opp innsigelsen mot varselet før oppstart (LV-U109, VS-U63)', async () => {
     const { etter } = await utenVarselForP1([
       { ...medP1('regningsarbeid'), sendt: '2026-09-21' },
       medP1('regningsarbeid'),
@@ -494,11 +507,11 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       },
     ]);
     expect(brevteksten(etter[3]!)).toMatch(
-      /gir opp innsigelsen i .+? om at varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent/
+      /Byggherren gir opp innsigelsen i brev 5 av 28\. september 2026 mot varselet før oppstart av regningsarbeidet\./
     );
   });
 
-  it('oppgivelsen gjengir innsigelsen med ordene i brevet den ble gjort gjeldende i, også når varselet for P1 ikke er registrert lenger (MM-U50, VS-U121)', async () => {
+  it('oppgivelsen viser til brevet innsigelsen ble gjort gjeldende i, også når varselet for P1 ikke er registrert lenger (MM-U50, LV-U109)', async () => {
     const { etter, u } = await leggTil(
       [{ ...varselet, hjemmel: '34.3.3', sendt: '2026-09-19' }],
       medP1('enhetspriser', { justert: true, varsel: 'V' }),
@@ -518,12 +531,12 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(varseletForP1(u), 'det eldre kravet tar bort varselet for P1').toBeUndefined();
     const tekst = brevteksten(etter[3]!);
     expect(tekst).toMatch(
-      /gir opp innsigelsen i .+? om at varselet om regningsarbeid for P1 kom for sent/
+      /Byggherren gir opp innsigelsen i brev 5 av 27\. september 2026 mot varselet før oppstart av regningsarbeidet\./
     );
-    expect(tekst).not.toContain('ikke ble gitt');
+    expect(tekst).not.toContain(IKKE_VARSLET);
   });
 
-  it('viser ingen kravpost til et varsel, er det eldre kravet varselet for P1, og svaret sier at varselet kom for sent (VS-U96 punkt 22, VS-U121)', async () => {
+  it('viser ingen kravpost til et varsel, er det eldre kravet varselet for P1, og svaret sier at totalentreprenøren ikke varslet før arbeidet ble igangsatt (VS-U96 punkt 22, LV-U109)', async () => {
     const { etter, u } = await leggTil([], medP1('enhetspriser', { justert: true }), '2026-09-20', [
       { ...medP1('regningsarbeid'), sendt: '2026-09-21' },
       medP1('regningsarbeid'),
@@ -531,8 +544,9 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     ]);
     expect(varseletForP1(u), 'det eldre kravet er varselet').toBeDefined();
     const tekst = brevteksten(etter[2]!);
-    expect(tekst).toContain('varselet om regningsarbeid for P1 kom for sent');
-    expect(tekst).not.toContain('ikke ble gitt');
+    expect(tekst).toContain(`${IKKE_VARSLET}.`);
+    // LV-U109: punkt 34.4 fastsetter ingen følge, og svaret meddeler ingen.
+    expect(tekst).not.toContain('30.3.1');
   });
 
   it('en lagret versjon som viser til et annet varsel for P1 enn brevet før den, gjør saken ikke forstått (OV-U120, MM-U2)', async () => {
@@ -604,8 +618,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       [nyttSvar]
     );
     const tekst = brevteksten(etter[0]!);
-    expect(tekst).toContain('kom for sent');
-    expect(tekst).not.toContain('ikke ble gitt');
+    expect(tekst).toContain(`${IKKE_VARSLET}.`);
     expect(tekst).not.toContain('jf. innsigelsen');
   });
 
@@ -616,7 +629,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       '2026-09-21',
       [nyttSvar]
     );
-    expect(brevteksten(etter[0]!)).toContain('jf. innsigelsen');
+    expect(brevteksten(etter[0]!)).toContain(`${IKKE_VARSLET}, jf. innsigelsen i `);
   });
 
   it('viser P1 i en senere kravversjon til et varsel, står innsigelsen (OV-U120 vilkår 3)', async () => {

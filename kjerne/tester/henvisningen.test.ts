@@ -2,7 +2,7 @@
  * Henvisningen til et svar på forholdet byggherren har gitt utenfor løsningen (GR-U34 punkt 1 og
  * 6–7, OV-U45, GR-U43, D-10 i BF-08, #1306, #3141). Svarer byggherren på vederlag eller frist mens
  * gjeldende versjon av påberopelsen er ubesvart, gir et dokument i kommandoen henvisningen i punkt
- * 6. Uten dokumentet har brevet forbeholdet i punkt 3.
+ * 6. Uten dokumentet har brevet forbeholdet i punkt 3. Forbeholdet står først i svaret (GR-U45).
  */
 
 import { randomUUID } from 'node:crypto';
@@ -10,9 +10,6 @@ import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
-  FORBEHOLDET,
-  FORBEHOLD_FOR,
-  INNLEDNING_VEDERLAG,
   PAABEROPELSE,
   VEDERLAG_DELVIS,
   laast,
@@ -35,11 +32,11 @@ const brev = (s: Sak, svart: unknown) => ({
   ...(svart === null ? {} : { svart_utenfor_loesningen: svart }),
 });
 /** GR-U34 punkt 6 med GR-U33, med påberopelsen i brev 1 og dokumentet byggherren viser til. */
-const henvisningen = (
-  dokumentet: string,
-  paaberopelsen = 'brev K201-KOE-017-01 av 2. oktober 2026'
-) =>
-  `For byggherrens standpunkt til totalentreprenørens påberopelse av irregulær endring i ${paaberopelsen} vises det til ${dokumentet}. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet. Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.`;
+const henvisningen = (dokumentet: string, paaberopelsen = 'brev 1 av 2. oktober 2026') =>
+  `1 Forholdet\n\nFor byggherrens standpunkt til totalentreprenørens påberopelse av irregulær endring i ${paaberopelsen} vises det til ${dokumentet}.\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.\n\nHenvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.`;
+/** GR-U34 punkt 3 og GR-U45: forbeholdet uten henvisningen, først i svaret. */
+const FORBEHOLDET =
+  '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
 const EPOSTEN = {
   dokumenttype: 'e_post',
   dato: '2026-09-28',
@@ -64,7 +61,7 @@ describe('forbeholdet og når henvisningen kan stå (GR-U34 punkt 1 og 3, GR-U43
   it('svaret på vederlaget mens forholdet er ubesvart godtas uten henvisning, med forbeholdet i forhåndsvisningen', () => {
     const s = sakMedKrav();
     expect(s.avvist('BH', brev(s, null))).toBeNull();
-    expect(s.vis('BH', brev(s, null))?.at(-1)).toBe(`3. Forbehold\n\n${FORBEHOLDET}`);
+    expect(s.vis('BH', brev(s, null))?.[0]).toBe(FORBEHOLDET);
   });
 
   it('«nei» er ikke lenger en verdi i kommandoen (GR-U43)', () => {
@@ -72,15 +69,13 @@ describe('forbeholdet og når henvisningen kan stå (GR-U34 punkt 1 og 3, GR-U43
     expect(s.avvist('BH', brev(s, false))).toBe('UGYLDIG_FORM');
   });
 
-  it('uten henvisning har brevet forbeholdet i punkt 3 og lagrer ingen henvisning', () => {
+  it('uten henvisning har brevet forbeholdet foran standpunktene og beløpene (GR-U45) og lagrer ingen henvisning', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', brev(s, null));
     expect(laast(rad)).toEqual([
-      INNLEDNING_VEDERLAG,
-      expect.any(String),
-      // LV-U97 punkt 1: tabellen over beløpene står foran forbeholdet.
-      expect.stringMatching(/^2\. Beløpene\n/),
-      `3. Forbehold\n\n${FORBEHOLDET}`,
+      FORBEHOLDET,
+      expect.stringMatching(/^2 Vederlagsjustering\n/),
+      '3 Forbehold\n\nByggherrens forbehold',
     ]);
     expect(utsagnene(s)).toEqual([]);
   });
@@ -129,13 +124,10 @@ describe('forbeholdet og når henvisningen kan stå (GR-U34 punkt 1 og 3, GR-U43
 });
 
 describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i BF-08)', () => {
-  it('dokumenttypen, datoen og identifikasjonen gir henvisningssetningen i punktet «Forbehold»', () => {
+  it('dokumenttypen, datoen og identifikasjonen gir henvisningssetningen først i svaret, i delen «Forholdet» (GR-U45)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', brev(s, EPOSTEN));
-    expect(laast(rad).slice(-2)).toEqual([
-      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
-      FORBEHOLD_FOR.vederlag,
-    ]);
+    expect(laast(rad)[0]).toBe(henvisningen('byggherrens e-post av 28. september 2026'));
     expect(utsagnene(s)).toEqual([
       {
         id: expect.any(String),
@@ -149,20 +141,14 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
   it('annet dokument omtales som byggherrens dokument (GR-U34 punkt 6)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', brev(s, { ...EPOSTEN, dokumenttype: 'annet_dokument' }));
-    expect(laast(rad).slice(-2)).toEqual([
-      `3. Forbehold\n\n${henvisningen('byggherrens dokument av 28. september 2026')}`,
-      FORBEHOLD_FOR.vederlag,
-    ]);
+    expect(laast(rad)[0]).toBe(henvisningen('byggherrens dokument av 28. september 2026'));
   });
 
   it('en registrert korrespondanse fra byggherren omtales med typen og datoen den ble sendt (LV-U42)', () => {
     const s = sakMedKrav();
     const id = korrespondanse(s, 'BH');
     const rad = s.send('BH', brev(s, { korrespondanse: id }));
-    expect(laast(rad).slice(-2)).toEqual([
-      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
-      FORBEHOLD_FOR.vederlag,
-    ]);
+    expect(laast(rad)[0]).toBe(henvisningen('byggherrens e-post av 28. september 2026'));
     expect(utsagnene(s)).toMatchObject([{ art: 'henvisning_til_svar', korrespondanse: id }]);
   });
 
@@ -198,12 +184,11 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     s.send('BH', brev(s, EPOSTEN));
     s.send('TE', PAABEROPELSE); // Brev 5: forholdet i versjon 2.
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
-    expect(s.vis('BH', brev(s, null))?.at(-1)).toBe(`3. Forbehold\n\n${FORBEHOLDET}`);
+    expect(s.vis('BH', brev(s, null))?.[0]).toBe(FORBEHOLDET);
     const rad = s.send('BH', brev(s, EPOSTEN));
-    expect(laast(rad).slice(-2)).toEqual([
-      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026', 'brev K201-KOE-017-05 av 6. oktober 2026')}`,
-      FORBEHOLD_FOR.vederlag,
-    ]);
+    expect(laast(rad)[0]).toBe(
+      henvisningen('byggherrens e-post av 28. september 2026', 'brev 5 av 6. oktober 2026')
+    );
     expect(utsagnene(s)).toMatchObject([{ gjelder: s.krav('forhold') }]);
   });
 
@@ -216,12 +201,9 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
       svar: vederlag(s),
       ...(svart === null ? {} : { svart_utenfor_loesningen: svart }),
     });
-    expect(s.vis('BH', revisjon(null))?.at(-1)).toBe(`3. Forbehold\n\n${FORBEHOLDET}`);
+    expect(s.vis('BH', revisjon(null))?.[0]).toBe(FORBEHOLDET);
     const rad = s.send('BH', revisjon(EPOSTEN));
-    expect(laast(rad).slice(-2)).toEqual([
-      `3. Forbehold\n\n${henvisningen('byggherrens e-post av 28. september 2026')}`,
-      FORBEHOLD_FOR.vederlag,
-    ]);
+    expect(laast(rad)[0]).toBe(henvisningen('byggherrens e-post av 28. september 2026'));
   });
 });
 

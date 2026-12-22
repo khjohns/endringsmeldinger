@@ -1,6 +1,7 @@
 /**
- * Ordene for innsigelsen etter § 34.4 i skjemaet, visningen og aksepten er ordene i brevet, lest av
- * kjernen (VS-U121, MM-U50, #2863). Saken bygges med prefikset `krav_irreg`. P1 legges til som
+ * Innsigelsen etter § 34.4 i brevet er at totalentreprenøren ikke varslet før arbeidet ble igangsatt,
+ * enten varselet er registrert eller ikke (LV-U109). Visningen og aksepten sier da at varselet ikke ble
+ * gitt eller kom for sent (MM-U50, #2863). Skjemaet skiller mellom de to tilfellene (VS-U121). Saken bygges med prefikset `krav_irreg`. P1 legges til som
  * regningsarbeid i et brev sendt 21.09, og kravet fra løsningen har P1 med regningsarbeid. Med et
  * krav sendt 20.09 der P1 viser til varselet V etter § 34.3.3, har løsningen ikke registrert noe
  * varsel for P1 etter § 34.4 (OV-U120 vilkår 3). Uten det kravet er brevet 21.09 varselet for P1.
@@ -87,41 +88,41 @@ describe.each([
   { tilfellet: 'uten registrert varsel for P1', utenVarsel: true, ordene: GITT },
   { tilfellet: 'med brevet 21.09 som varselet for P1', utenVarsel: false, ordene: SENT },
 ])('innsigelsen etter § 34.4 $tilfellet (VS-U121)', ({ utenVarsel, ordene }) => {
-  it('skjemaet og aksepten sier det samme som brevet med innsigelsen', async () => {
+  it('skjemaet har ordene for tilfellet, og aksepten gjengir innsigelsen i brevet', async () => {
     const sakene = await saken(utenVarsel, [innsigelsen]);
     const [foer, etter] = sakene.slice(-2) as [Utledning, Utledning];
     const krav = foer.spor.vederlag.gjeldendeKrav!;
     const p1 = kravposterI(krav).find((p) => p.betegnelse === 'P1')!;
     const svaret = etter.spor.vederlag.gjeldendeSvar!;
     expect(brevteksten(etter, svaret.dokument)).toContain(
-      `varselet om regningsarbeid for P1 ${ordene} (`
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
     );
-    // Skjemaet: ordene i svaret som sendes (`Vederlagssvar.svelte`).
+    // Skjemaet: ordene før svaret sendes (`Vederlagssvar.svelte`).
     expect(utenRegistrertVarselForPosten(foer, krav, p1.id)).toBe(ordene === GITT);
     // Visningen og oppgivelsen: ordene i brevet som er sendt.
-    expect(ikkeGittIBrevet(etter, svaret.dokument, 'P1')).toBe(ordene === GITT);
+    expect(ikkeGittIBrevet(etter, svaret.dokument, 'P1')).toBe(true);
     // Aksepten (`Sporlesing.svelte`).
     const paaberopt = paaberopteVarsler(svaret, etter.spor.vederlag.krav, etter);
-    expect(paaberopt).toEqual([{ hjemmel: '34.4', ikkeGitt: ordene === GITT }]);
+    expect(paaberopt).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
     expect(
       STILLING.omfatter(paaberopt[0]!.hjemmel, 'vederlag', paaberopt[0]!.ikkeGitt).replaceAll(
         ' ',
         ' '
       )
-    ).toContain(`varselet etter punkt 34.4 ${ordene}.`);
+    ).toContain(`varselet etter punkt 34.4 ${GITT}.`);
   });
 
-  it('oppgivelsen gjengir innsigelsen med ordene i brevet den ble gjort gjeldende i (MM-U50)', async () => {
+  it('oppgivelsen viser til brevet med innsigelsen, og visningen gjengir den slik den var der (VS-U63, MM-U50)', async () => {
     const sakene = await saken(utenVarsel, [innsigelsen, oppgivelsen]);
     const [medInnsigelsen, etter] = sakene.slice(-2) as [Utledning, Utledning];
     const iBrevet = medInnsigelsen.spor.vederlag.gjeldendeSvar!.dokument;
     const oppgitt = etter.spor.vederlag.gjeldendeSvar!.dokument;
     expect(brevteksten(etter, oppgitt)).toMatch(
-      new RegExp(`gir opp innsigelsen i .+? om at varselet om regningsarbeid for P1 ${ordene} \\(`)
+      /Byggherren gir opp innsigelsen i brev \d+ av \d+\. \p{L}+ \d{4} mot varselet før oppstart av regningsarbeidet\./u
     );
     const ikkeGitt = ikkeGittIBrevet(medInnsigelsen, iBrevet, 'P1');
     expect(oppgivelsestekst('34.4', brevet(etter, iBrevet)!, true, 'P1', ikkeGitt)).toMatch(
-      new RegExp(`for P1 ${ordene}$`)
+      new RegExp(`for P1 ${GITT}$`)
     );
   });
 });

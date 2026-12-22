@@ -47,7 +47,6 @@ import {
   kr,
   MOTTATT,
   MOTTATT_I_BLANKETTEN,
-  VEDERLAGSKRAVET,
   PAABEROPELSE,
   SAK,
   TITTEL,
@@ -247,43 +246,23 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     }
   );
 
-  it('vederlaget er et tilbud uten merverdiavgift, og fristkravet har datoen for varselet og brevet med det (OV-U5)', () => {
+  it('vederlagskravet har posten med oppgjørsformen, bestemmelsen og det krevde beløpet, og fristkravet har datoen for varselet og brevet med det (OV-U5)', () => {
     const s = sakMedKrav();
     const [, , v, varselet, f] = s.journal;
-    // Punktene i prototype v4 i BF-14 (#1824), og brevet sier hvilke poster som er tilbud
-    // (KA-U61, BF-14 U-6). Det krevde beløpet står i tabellen, og «eks. mva.» står én gang, i
-    // innledningen (LV-U97 punkt 6, V12 i brevform C, #2857). Partene skrives fullt ut (LV-U35).
-    // Ett avsnitt per punkt (LV-U70). Forholdet er en endring, så varselet etter
-    // § 34.1.2 nevnes ikke (VS-U3, OV-U15).
-    expect(tekst(v)).toEqual([
+    // Raden sier at posten er et tilbud, med bestemmelsen (KA-U61, BF-14 U-6), og det krevde
+    // beløpet står i den (LV-U97 punkt 6). Forholdet er en endring, så varselet etter § 34.1.2
+    // nevnes ikke (VS-U3, OV-U15).
+    expect(tekst(v).map(({ gjelder, punkt, laast }) => ({ gjelder, punkt, laast }))).toEqual([
       {
         gjelder: s.krav('vederlag'),
-        punkt: 'innledning',
-        laast: VEDERLAGSKRAVET,
+        punkt: 'forholdet',
+        laast:
+          '1 Forholdet\n\nPåberopt i Brev 1 av 2. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt\u00a032.1)',
       },
       {
         gjelder: s.krav('vederlag'),
-        punkt: 'beloepene',
-        overskrift: '1. Vederlagsjustering',
-        laast: '1. Vederlagsjustering',
-      },
-      {
-        gjelder: s.krav('vederlag'),
-        punkt: 'oversikt',
-        laast: `Post\tKrevd\nP1 Ny fundamentering\t${kr('125 000')}`,
-        oppbygning: {
-          art: 'tabell',
-          rader: [
-            ['Post', 'Krevd'],
-            ['P1 Ny fundamentering', kr('125 000')],
-          ],
-        },
-        poster: ['P1'],
-      },
-      {
-        gjelder: s.krav('vederlag'),
-        punkt: 'tilbud',
-        laast: 'Kravet for P1 er et tilbud etter NS 8407 punkt\u00a034.2.1.',
+        punkt: 'vederlagsjustering',
+        laast: `2 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tNy fundamentering\tSpesifisert tilbud punkt\u00a034.2.1\t${kr('125 000')}`,
       },
     ]);
     // VS-U34, C1 i #2056: varselet fra kravskjemaet står i saken som et eget brev, og kravet viser
@@ -365,13 +344,14 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         innhold: tilbud(125000),
         forbehold: forbeholdet,
       });
-      expect(tekst(rad).at(-1)).toEqual({
+      const siste = tekst(rad).at(-1)!;
+      expect(siste).toMatchObject({
         gjelder: s.krav('vederlag'),
         punkt: 'forbehold',
-        overskrift: '2. Forbehold',
-        laast: '2. Forbehold',
-        utdypning: forbeholdet,
+        overskrift: '3 Forbehold',
+        laast: '3 Forbehold\n\nTotalentreprenørens forbehold',
       });
+      expect(partensTekster(siste)).toEqual([{ noekkel: 'forbehold', tekst: forbeholdet }]);
     });
 
     it('påberopelsen av forholdet har ikke noe forbehold (KA-U82)', () => {
@@ -522,10 +502,11 @@ describe('kravet til begrunnelse og beskrivelse (KA-U46, KA-U47, KA-U31–KA-U33
     expect(s.avvist('TE', vederlag)).toBeNull();
     const rad = s.send('TE', { ...vederlag, utdypning: 'Kalkylen er vedlagt.' });
     // Utdypningen for hele vederlagskravet er begrunnelsen (LV-U74).
-    expect(tekst(rad).at(-1)).toMatchObject({
-      punkt: 'begrunnelse',
-      utdypning: 'Kalkylen er vedlagt.',
-    });
+    const siste = tekst(rad).at(-1)!;
+    expect(siste.punkt).toBe('begrunnelse');
+    expect(partensTekster(siste)).toEqual([
+      { noekkel: 'begrunnelse', tekst: 'Kalkylen er vedlagt.' },
+    ]);
   });
 
   const brev = (...svar: Data[]) => ({ type: 'brev', svar });
@@ -699,10 +680,10 @@ describe('den låste delen og utdypningen hver for seg (B-13 om begrunnelsesteks
     const avsnitt = tekst(rad);
     const g = avsnitt.find((a) => a.punkt === 'forhold')!;
     const v = avsnitt.at(-1)!;
-    expect(g.utdypning).toBe(utdypning);
+    expect(partensTekster(g)).toEqual([{ noekkel: 'forhold', tekst: utdypning }]);
     expect(g.laast).not.toContain('tre uker');
     expect(v.punkt).toBe('forbehold');
-    expect(v.utdypning).toBe('Påslaget er for høyt.');
+    expect(partensTekster(v)).toEqual([{ noekkel: 'forbehold', tekst: 'Påslaget er for høyt.' }]);
   });
 });
 
@@ -1482,8 +1463,11 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
 
   it('uten kontraktsforkortelsen kan brevet ikke vise til merkingen, og skrives ikke (LV-U53)', () => {
     const s = sak(TITTEL, KOE_17, null);
-    const trekk = trekkEtterEpost(s);
-    expect(() => s.vis('TE', trekk)).toThrow(/ingen kontraktsforkortelse/);
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTKRAV);
+    expect(() => s.vis('TE', { type: 'trekk', spor: 'frist' })).toThrow(
+      /ingen kontraktsforkortelse/
+    );
   });
 
   it('henvisningen beholder merkingen fra brevet når kontraktsforkortelsen er endret etterpå (LV-U53, LV-U24)', () => {

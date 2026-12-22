@@ -3,6 +3,7 @@ export {
   SAMMENDRAGET,
   deleneIBlanketten,
   innsigelsesnoekkel,
+  medMellomrom,
   tabelltekst,
   tekstenILeddene,
 } from '../format/blanketten.ts';

@@ -250,11 +250,11 @@ function sammendraget(deler: readonly Blankettdel[], b: Blankettbygger): Blanket
             { overskrift: svar ? ORD.sammendrag.kravISvaret : ORD.sammendrag.krav },
             ...(svar ? [{ overskrift: ORD.sammendrag.svar }] : []),
           ],
-          rader: deler.flatMap((d) =>
+          rader: deler.flatMap((d, i) =>
             d.sammendrag && d.overskrift
               ? [
                   {
-                    noekkel: d.punkt,
+                    noekkel: `del${i + 1}`,
                     celler: [
                       celle([b.delen(d), ...ledd(` ${d.overskrift}`)]),
                       celle(d.sammendrag.krav),

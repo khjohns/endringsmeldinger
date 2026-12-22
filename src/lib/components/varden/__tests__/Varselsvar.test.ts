@@ -412,7 +412,7 @@ describe('svaret på varselet i Varden (G-9 i BF-14)', () => {
 });
 
 describe('innsigelsen fra svaret på varselet i svaret på kravposten (VS-U77 punkt 31 og 34, MM-U50)', () => {
-  it('svaret på kravposten gjengir innsigelsen etter punkt 34.4 med ordene brevet brukte, «kom for sent»', async () => {
+  it('svaret på kravposten gjengir innsigelsen etter punkt 34.4 slik brevet dekker den, uten å skille mellom ikke gitt og for sent (LV-U109)', async () => {
     const varslet = medVarsel('34.4');
     const varsel = varselI(varslet);
     const journal = skrevet(
@@ -451,8 +451,11 @@ describe('innsigelsen fra svaret på varselet i svaret på kravposten (VS-U77 pu
       onbrevkontroll: () => {},
       onforkast: () => {},
     });
-    const linja = await screen.findByText(/Du har gjort gjeldende i .* at varselet kom for sent\./);
-    expect(linja.textContent).not.toMatch(/ikke ble gitt/);
+    expect(
+      await screen.findByText(
+        /Du har gjort gjeldende i .* at varselet ikke ble gitt eller kom for sent\./
+      )
+    ).toBeInTheDocument();
   });
 });
 
@@ -628,10 +631,14 @@ describe('punktene heter det samme før og etter at brevet kan lages (#2359 punk
     const etiketten = () =>
       document.getElementById(forbeholdet.getAttribute('aria-labelledby')!)!.textContent!;
     const forbeholdFoer = etiketten();
+    expect(screen.queryByRole('textbox', { name: /^Begrunnelse/ }), 'kontrollsak').toBeNull();
     await radio('Ja');
     await radio('Godtar justeringen');
     const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
-    expect(panelet.getByText('Står i brevet'), 'brevet er laget').toBeVisible();
+    expect(
+      screen.getAllByRole('textbox', { name: /^Begrunnelse/ }).length,
+      'brevet er laget'
+    ).toBeGreaterThan(0);
     expect(panelet.queryByText(/^\d+\./)).toBeNull();
     expect(navnene()).toEqual(foer);
     expect(etiketten()).toBe(forbeholdFoer);

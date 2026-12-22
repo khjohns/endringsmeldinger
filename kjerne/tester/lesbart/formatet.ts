@@ -138,7 +138,6 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/kommando.ts:kravfeil',
       'spor/vederlag/utledning.ts:kontrollerKunnskapsdatoene',
       'spor/vederlag/utledning.ts:opplysningerOmKunnskapsdatoen',
-      'spor/vederlag/tekst.ts:vederlagstekst',
     ],
   ],
   ['kommandoer/kommando.ts:kunnskapsdatoen(kommando)', 'kommando', 'klar_over_utgiftene'],

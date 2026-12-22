@@ -31,7 +31,7 @@ const frossetHode: Brevhode = {
   avsender: {
     organisasjon: 'Frosset entreprenør',
     navn: 'Per Moen',
-    // LV-U103: et brev i format 4 har opplysningene om avsenderen frosset med hodet.
+    // LV-U103: et brev fra og med format 4 har opplysningene om avsenderen frosset med hodet.
     opplysninger: {
       organisasjonsnummer: '987654321',
       organisasjonsform: null,
@@ -87,8 +87,6 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
 
   it('viser avsender, mottaker, prosjekt, navn og kopi slik de ble frosset (LV-U88 punkt 5 og LV-U90)', async () => {
     const panel = await visSendtBrev((rad) => {
-      // LV-U103: opplysningene om avsenderen står i et brev i format 4.
-      rad.format = 4;
       rad.data = { ...rad.data, brevhode: frossetHode, rammetekst: frossetRamme(rad, frossetHode) };
     });
     const brev = panel.getByRole('article');
@@ -126,7 +124,6 @@ describe('brevhodet i et sendt brev (LV-U90, #1173)', () => {
   it('viser ordene rundt brevteksten slik de ble frosset, ikke ordene i dag (LV-U100)', async () => {
     const panel = await visSendtBrev((rad) => {
       const ramme = frossetRamme(rad, frossetHode);
-      rad.format = 4;
       rad.data = {
         ...rad.data,
         brevhode: frossetHode,
@@ -259,11 +256,12 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, kontrakt });
-    const avsnitt = await bhSvarerIVarden();
+    await bhSvarerIVarden();
     const brev = screen.getByRole('article', {
       name: 'Svar på krav om vederlagsjustering i sak KOE-17',
     });
     const brevtittel = brev.getAttribute('aria-label');
+    const kontrollert = within(brev).getByTestId('laast-tekst').textContent!;
     // LV-U102: avsenderen står øverst til venstre og logoen øverst til høyre, i samme rad.
     expect(
       within(brev).getByRole('img', { name: 'Oslo kommune' }).closest('.topp')
@@ -304,8 +302,10 @@ describe('brevhodet og en avvist sending (A2b i #1497)', () => {
       deres_ref: [krav.data.merking],
     });
     expect(kommando.inndeling).toHaveLength(kommando.brevtekst.length);
-    expect(kommando.brevtekst.flatMap((tekst: string) => tekst.split('\n\n'))).toEqual(
-      expect.arrayContaining(avsnitt.filter((tekst) => tekst !== BEGRUNNELSE))
+    // Blanketten viser tabellene og rutene uten skilletegnene i den låste teksten.
+    const utenMellomrom = (tekst: string) => tekst.replace(/\s+/g, '');
+    expect(utenMellomrom(kommando.brevtekst.join(''))).toBe(
+      utenMellomrom(kontrollert.replace(BEGRUNNELSE, ''))
     );
   });
 

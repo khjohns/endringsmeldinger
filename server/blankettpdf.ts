@@ -67,6 +67,8 @@ export interface Lerret {
 
 // ---------- Målene i prototypen, i forhold til brødteksten på 10,5 pt ----------
 
+/** Bredden på oppgjørsformen for en kravpost, i punkter ved full størrelse. */
+const OPPGJOERSBREDDE = 112.5;
 const GRUNNSTOERRELSE = 10.5;
 const LINJE = 1.3;
 const SVART = 0.07;
@@ -427,7 +429,7 @@ function radene(l: Lerret) {
     const foran: Avsnittet[] = [r.ledetekst, r.tillegg]
       .filter((t) => t !== undefined)
       .map((t) => ({ biter: [{ tekst: t }], str: NOTE, graa: DEMPET }));
-    const f = foran.length ? 112.5 * s : 0;
+    const f = foran.length ? OPPGJOERSBREDDE * s : 0;
     const v = verdi.length ? tallbredde(verdi) : 0;
     return med(
       [...(f ? [f] : []), bredde - f - v, ...(v ? [v] : [])],
@@ -465,7 +467,7 @@ function radene(l: Lerret) {
         : i === 0 && siste > 1 && erNummeret(r.celler[0]!, r.noekkel)
           ? Math.min(Math.max(30 * s, naturlig(a)), l.bredde * 0.2)
           : i > 1
-            ? 112.5 * s
+            ? OPPGJOERSBREDDE * s
             : null
     );
     const fri = (l.bredde - sum(faste.map((b) => b ?? 0))) / faste.filter((b) => b === null).length;
@@ -521,7 +523,9 @@ function radene(l: Lerret) {
     const nummerkolonne =
       t.gjelder === 'kravpost' &&
       t.kolonner.length > 2 &&
-      t.rader.every((r) => r.celler[0] && erNummeret(r.celler[0], r.noekkel));
+      t.rader.some((r) => erNummeret(r.celler[0]!, r.noekkel)) &&
+      // Den særskilte vederlagsjusteringen har ikke noe nummer.
+      t.rader.every((r) => !r.celler[0]!.tekst.length || erNummeret(r.celler[0]!, r.noekkel));
 
     const maalt = t.kolonner.map((_, i) =>
       Math.max(naturlig(navnene[i]!), ...innhold.map((celler) => naturlig(celler[i] ?? [])))
@@ -534,7 +538,10 @@ function radene(l: Lerret) {
           ? Math.min(Math.max(b, 30 * s), l.bredde * 0.2)
           : i === 0 && t.gjelder === 'del'
             ? l.bredde * 0.3
-            : null
+            : // «Oppgjør» har samme bredde som i kravlinjen, så et langt postnavn ikke deler ordene.
+              i > 1 && t.gjelder === 'kravpost'
+              ? OPPGJOERSBREDDE * s
+              : null
     );
     if (!faste.includes(null)) faste[0] = null;
     const rest = l.bredde - sum(faste.map((b) => b ?? 0));

@@ -46138,7 +46138,7 @@ Stilt i tekst 20.12 i skyøkta for brevblanketten (#3156), spørsmål 3 av 6: va
 valgt = "B"
 svar = '''
 Oppdragsgiver 20.12 svarte på de seks spørsmålene med én bokstav per spørsmål, i rekkefølgen spørsmålene ble stilt. Den tredje bokstaven, svaret på spørsmål 3, var «B». Hele svaret står ordrett i [#3158](https://github.com/khjohns/endringsmeldinger/issues/3158#issuecomment-7895353501).'''
-forhold = [{ art = "endrer", vedtak = "lv-u99" }, { art = "endrer", vedtak = "lv-u98" }, { art = "endrer", vedtak = "ov-u115" }, { art = "endrer", vedtak = "vs-u121" }]
+forhold = [{ art = "opphever", vedtak = "lv-u99" }, { art = "endrer", vedtak = "lv-u98" }, { art = "endrer", vedtak = "ov-u115" }, { art = "endrer", vedtak = "vs-u121" }]
 folge = '''
 Alternativ B viser til alternativ A i spørsmålet, som lød: «Gjør byggherren gjeldende at byggherren ikke ble varslet før regningsarbeidet ble igangsatt (punkt 34.4 første ledd), meddeler brevet standpunktet uten noen følge. Byggherren sier selv i begrunnelsen hva byggherren gjør gjeldende som følge, og begrunnelsen må stå før svaret sendes. Standpunktet gjør ikke byggherrens øvrige standpunkter til kravposten subsidiære, og gir ikke noe subsidiært beløp. Forhold: opphever LV-U99; endrer LV-U98 punkt 1 og 2 for punkt 34.4, OV-U115 punkt 8 annen setning og punkt 23 for punkt 34.4, KA-U43 og KA-U47 (nytt unntak) og VS-U121; i tråd med OV-U115 punkt 11.» Alternativ B endrer ikke KA-U43 og KA-U47. Bygges i #3162.'''
 

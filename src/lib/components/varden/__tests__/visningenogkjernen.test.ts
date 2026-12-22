@@ -167,9 +167,20 @@ describe('#2763 8: summen per lag i kortet «Kravet og svaret» (OV-U73)', () =>
       const u = await utledning([...MED_SAERSKILT, svaret(hele)]);
       const ko = kravetOgSvaret(u, brevene(u))!;
       const sum = ko.tabell!.at(-1)!;
-      expect(sum[0]).toBe('Sum');
-      const kolonner = ko.lagene.filter((l) => l.beloep !== null && l.beloep > 0);
-      expect(kolonner.map((l) => kroner(l.beloep!))).toEqual(sum.slice(2));
+      expect(sum[0]).toBe('Sum med fast beløp');
+      const [foerste, andre, ...resten] = ko.lagene.filter(
+        (l) => l.beloep !== null && l.beloep > 0
+      );
+      expect(resten).toEqual([]);
+      expect([kroner(foerste!.beloep!)]).toEqual(sum.slice(2));
+      // Laget der også varselet etter § 34.1.3 kom i tide, skiller seg i den særskilte posten, og
+      // brevet har beløpet i fotnoten til posten.
+      const utenSaerskilt = (l: typeof foerste) => l!.beloep! - l!.postbeloep.get('produktivitet')!;
+      expect(utenSaerskilt(andre)).toBe(utenSaerskilt(foerste));
+      const laast = ko.svarbrev!.avsnitt!.map((a) => a.laast).join('\n');
+      expect(
+        /^\*+ (.+?\skr) hvis .*varselet etter punkt\s34\.1\.3 kom i tide/mu.exec(laast)?.[1]
+      ).toBe(kroner(andre!.postbeloep.get('produktivitet')!));
     }
   );
 });

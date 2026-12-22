@@ -4,17 +4,20 @@
  * punktet «Forbehold» (LV-U81) er ledeteksten der. Et element uten punkter har utdypningen som et
  * vanlig avsnitt. Ledeteksten fryses med punktet (LV-U100), og visningen (`Brev.svelte`) og
  * PDF-en (`deleneTilGjengivelse`) leser den frosne.
- * Saken i minnet er `sak()` i `brevsak.ts`.
+ * Prøvene bruker brev som gjelder fristen, fordi de har den ordinære formen. Partens tekst i
+ * blanketten prøves i `blanketten.test.ts`. Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
 import { describe, expect, it } from 'vitest';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../frosset/brevtekst.ts';
 import { partensTekst } from '../frosset/tekst.ts';
 import {
-  BEGRUNNELSE,
+  FRIST_FULLT,
+  FRISTKRAV,
   PAABEROPELSE,
   VEDERLAG_DELVIS,
   sak,
+  iOrdinaerForm,
   sakMedKrav,
   svar,
   tekst,
@@ -23,15 +26,18 @@ import {
 describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
   it('begrunnelsen for byggherrens standpunkt i et punkt har ledeteksten «Begrunnelse»', () => {
     const s = sakMedKrav();
-    const brev = s.send('BH', {
-      type: 'brev',
-      svar: [
-        {
-          ...svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS, null),
-          utdypninger: { P1: 'Påslaget for rigg er regnet to ganger.' },
-        },
-      ],
-    });
+    const brev = iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          {
+            ...svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS, null),
+            utdypninger: { P1: 'Påslaget for rigg er regnet to ganger.' },
+          },
+          svar('frist', s.krav('frist'), ...FRIST_FULLT),
+        ],
+      })
+    );
     const avsnitt = tekst(brev);
     const p1 = avsnitt.find((a) => a.punkt === 'P1')!;
     expect(partensTekst(p1)).toEqual({
@@ -50,15 +56,18 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
   it('ledeteksten fryses med punktet, og gjengivelsen leser den frosne og ikke regelen i dag (LV-U100)', () => {
     const s = sakMedKrav();
     const p1 = tekst(
-      s.send('BH', {
-        type: 'brev',
-        svar: [
-          {
-            ...svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS, null),
-            utdypninger: { P1: 'Påslaget for rigg er regnet to ganger.' },
-          },
-        ],
-      })
+      iOrdinaerForm(() =>
+        s.send('BH', {
+          type: 'brev',
+          svar: [
+            {
+              ...svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS, null),
+              utdypninger: { P1: 'Påslaget for rigg er regnet to ganger.' },
+            },
+            svar('frist', s.krav('frist'), ...FRIST_FULLT),
+          ],
+        })
+      )
     ).find((a) => a.punkt === 'P1')!;
     expect(p1.ledetekst).toBe('Begrunnelse');
     const annen = { ...p1, ledetekst: 'Grunnlaget' };
@@ -76,21 +85,21 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const krav = tekst(
-      s.send('TE', {
-        type: 'krav',
-        spor: 'vederlag',
-        innhold: {
-          kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100000 }],
-        },
-        utdypning: BEGRUNNELSE,
-        forbehold: 'Totalentreprenøren tar forbehold om å justere kravet.',
-      })
+      iOrdinaerForm(() =>
+        s.send('TE', {
+          ...FRISTKRAV,
+          forbehold: 'Totalentreprenøren tar forbehold om å justere kravet.',
+        })
+      )
     );
     const begrunnelsen = krav.find((a) => a.punkt === 'begrunnelse')!;
     const forbeholdet = krav.find((a) => a.punkt === 'forbehold')!;
     expect(begrunnelsen).not.toHaveProperty('ledetekst');
     expect(forbeholdet).not.toHaveProperty('ledetekst');
-    expect(partensTekst(begrunnelsen)).toEqual({ partstekst: BEGRUNNELSE, ledetekst: null });
+    expect(partensTekst(begrunnelsen)).toEqual({
+      partstekst: FRISTKRAV.utdypning,
+      ledetekst: null,
+    });
     expect(partensTekst(forbeholdet)).toEqual({
       partstekst: 'Totalentreprenøren tar forbehold om å justere kravet.',
       ledetekst: null,

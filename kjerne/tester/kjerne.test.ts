@@ -39,7 +39,6 @@ import { avvikFraFormatet } from './formatprove.ts';
 import { innholdssummen, mellomlager, type Handling } from './klient.ts';
 import { Forutsetning, les, type Kjoering } from './kjoerer.ts';
 import { SOM_BREV } from './brevet.ts';
-import { LAGENE } from './brevsak.ts';
 
 type Data = Record<string, unknown>;
 
@@ -291,7 +290,7 @@ describe('formatet (7.1.2, 4.4)', () => {
   });
 
   it('en rad uten format gjør saken ikke forstått (B-17, 4.4)', async () => {
-    const { k, rader } = await forloepA({ ...KJERNE, format: 1 });
+    const { k, rader } = await forloepA();
     radMed(rader, k, 'D6').format = null;
     expect(grunner(rader)).toEqual(['raden har ikke et format kjernen kjenner (null)']);
   });
@@ -2565,17 +2564,13 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     expect(linje('S-v1')).toBe(`Byggherrens standpunkt: godkjent med ${kr(60000)}.`);
   });
 
-  it('avslått forhold gir beløpet etiketten for andre lag, som brevet', async () => {
+  it('avslått forhold gir beløpet etiketten for andre lag i linjen, og brevet sier forutsetningen', async () => {
     const { linje, brevtekst } = await linjene({ resultat: 'avslaatt' });
     expect(linje('S-v1')).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kr(60000)}.`);
-    // OV-U33, LV-U31: metoden står i laget til beløpet. LV-U98 punkt 4: brevet sier at
-    // standpunktene er subsidiære, i teksten (V13 i brevform C). LV-U97 punkt 2: beløpet står i
-    // tabellen, i kolonnen for andre lag.
-    expect(brevtekst).toContain(LAGENE.etterForholdet());
-    expect(brevtekst).toContain(
-      'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.'
-    );
-    expect(brevtekst).toContain('Godkjent subsidiært');
+    // LV-U107, LV-U108: brevet sier forutsetningen for beløpet, og ikke laget.
+    expect(brevtekst).toContain('gjelder bare dersom');
+    expect(brevtekst).toContain('Godkjent beløp hvis');
+    expect(brevtekst).not.toContain('Godkjent subsidiært');
     expect(brevtekst).not.toContain('Byggherren godkjenner 60');
   });
 

@@ -323,7 +323,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'brevform-c-beloepene': {
     tittel: 'Ny fundamentering under kulverten',
     formaal:
-      '#2738: byggherrens svar på et vederlagskrav med fire kravposter, forholdet avslått og varselet etter punkt 34.1.2 for sent, så tabellen «Beløpene» har beløp og sum, regningsarbeid og et tilbud som ikke er akseptert (LV-U97, prototypen for brevform C).',
+      '#2738: byggherrens svar på et vederlagskrav med fire kravposter, forholdet avslått og varselet etter punkt 34.1.2 for sent, så tabellen i «Vederlagsjustering» har beløp og sum, regningsarbeid og et tilbud som ikke er akseptert (LV-U97, prototypen for brevform C).',
     spor: 'vederlag',
     steg: [
       {
@@ -378,7 +378,7 @@ export const TESTSAKER: Record<string, Testsak> = {
           .getByRole('button', { name: /Svar på krav om vederlagsjustering/ })
           .first()
           .click({ timeout: 30_000 });
-        const overskriften = bh.getByRole('heading', { name: 'Beløpene' }).first();
+        const overskriften = bh.getByRole('heading', { name: /Vederlagsjustering$/ }).first();
         await overskriften.waitFor({ timeout: 30_000 });
         await overskriften.scrollIntoViewIfNeeded();
         await bh.screenshot({ path: `${ut}/${fil}` });

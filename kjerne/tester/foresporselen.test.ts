@@ -22,6 +22,7 @@ import {
   PAABEROPELSE,
   fristforlengelse,
   laast,
+  iOrdinaerForm,
   sak,
   svar,
   tekst,
@@ -420,26 +421,28 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(gammel);
   });
 
-  it('i et samlet svar med vederlaget nevner standpunktet forespørselen kravet svarer på (LV-U5, LV-U21)', () => {
+  it('i et samlet svar i den ordinære formen nevner standpunktet forespørselen kravet svarer på (LV-U5, LV-U21)', () => {
     const { s } = medForesporsel();
     s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     s.send('TE', vederlagskrav([fastSum('Ny fundamentering', 125000)]));
-    const rad = s.send('BH', {
-      type: 'brev',
-      svar: [
-        svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
-        svar(
-          'frist',
-          s.krav('frist'),
-          {
-            ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'),
-            frist_varsel_ok: false,
-            foresporsel_svar_ok: true,
-          },
-          { resultat: 'avslaatt', godkjent_dager: 0 }
-        ),
-      ],
-    });
+    const rad = iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
+          svar(
+            'frist',
+            s.krav('frist'),
+            {
+              ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'),
+              frist_varsel_ok: false,
+              foresporsel_svar_ok: true,
+            },
+            { resultat: 'avslaatt', godkjent_dager: 0 }
+          ),
+        ],
+      })
+    );
     expect(laast(rad).join('\n\n')).toContain(
       'Byggherren gjør ikke gjeldende at totalentreprenørens svar på forespørselen etter punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
     );
