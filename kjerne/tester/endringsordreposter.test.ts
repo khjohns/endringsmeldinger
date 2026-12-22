@@ -263,6 +263,23 @@ describe('EO-U49 punkt 21–24: formen på postene', () => {
     ).toMatchObject({ godtatt: false, avvisning: { regel: 'FRADRAG_MED_KRAV' } });
   });
 
+  it('EO-U67: et fradrag uten beløp i den særskilte vederlagsjusteringen avvises, og et med beløp godtas (SAERSKILT_FRADRAG_UTEN_BELOEP)', () => {
+    const fradrag = (mer: Data) =>
+      utsted([], {
+        poster: [
+          vederlagspost([], {
+            saerskilt: 'produktivitet',
+            omtale: 'Nedsatt produktivitet.',
+            ...mer,
+          }),
+        ],
+      });
+    expect(
+      fradrag({ oppgjoersform: 'enhetspriser', beloep: undefined, fradrag: true })
+    ).toMatchObject({ godtatt: false, avvisning: { regel: 'SAERSKILT_FRADRAG_UTEN_BELOEP' } });
+    expect(fradrag({ beloep: -30000 })).toMatchObject({ godtatt: true });
+  });
+
   it('GFK-U37 og GFK-U38: fradraget står som fradrag, med og uten beløp', () => {
     const { tekst } = godtatt(
       utsted([], {

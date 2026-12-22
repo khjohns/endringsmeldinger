@@ -340,19 +340,21 @@ const INNHOLD = {
   // `kravposter` og `trekker` i handlingen gir kravpostene selv; `post` er betegnelsen til
   // en kravpost i en tidligere versjon, og kravposten sendes med dens id (KA-U56, KA-U75).
   // `produktivitet` er beløpet i posten etter § 34.1.3 annet ledd (OV-U89 punkt 6), bare i
-  // versjonen handlingen lager; uten `belop` og `kravposter` har kravet bare posten (OV-U23).
+  // versjonen handlingen lager; uten `belop` og `kravposter` har kravet bare posten (OV-U23). Som
+  // objekt gir den oppgjørsformen for posten (OV-U106).
   // `trekker_saerskilt: true` trekker posten fra forrige versjon (KA-U83). `klar_over_utgiftene`
   // er datoen i posten (VS-U86 punkt 12).
   vederlag: (h: Handling, u?: Utledning, nyId?: () => string, navn?: Navn) => ({
-    ...(typeof h.produktivitet === 'number' && h.belop === undefined && !h.kravposter
+    ...(h.produktivitet != null && h.belop === undefined && !h.kravposter
       ? {}
       : kravposterIKravet(h, u, nyId, navn)),
-    ...(typeof h.produktivitet === 'number'
+    ...(h.produktivitet != null
       ? {
           saerskilt: {
             produktivitet: {
-              oppgjoersform: 'tilbud',
-              beloep: h.produktivitet,
+              ...(typeof h.produktivitet === 'number'
+                ? { oppgjoersform: 'tilbud', beloep: h.produktivitet }
+                : (h.produktivitet as Record<string, unknown>)),
               ...kunnskapsdatoI(h),
             },
           },
