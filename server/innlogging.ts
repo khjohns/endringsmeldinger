@@ -42,6 +42,7 @@ import {
 } from './medlemskap.ts';
 import {
   brukInnloggingsforsoek,
+  erStilleForsoek,
   opprettInnloggingsforsoek,
   opprettSesjon,
   sesjonsvarighet,
@@ -305,6 +306,11 @@ interface Leverandoer {
    */
   kapselsuffiks: string;
   sattOpp(innlogging: Innlogging): boolean;
+  /**
+   * Feilkodene som sier at leverandøren må vise en side. Uten dem startes ingen stille
+   * innlogging (#3271).
+   */
+  maaViseSide?: ReadonlySet<string>;
   /** Lenken til leverandøren for forsøket. */
   adresse(innlogging: Innlogging, forsoek: { state: string; nettleser: string }): string;
   /** Kontoen bak koden, som `app_users.id`. Kaster når identiteten ikke kan avgjøres. */
@@ -321,7 +327,18 @@ const CATENDA: Leverandoer = {
   hendelse: 'innlogging_catenda',
   kapselsuffiks: '_login',
   sattOpp: () => true,
-  adresse: ({ oauth }, { state }) => oauth.autorisasjonsadresse(state),
+  // De fire første er kodene for `prompt=none` i OpenID Connect Core 3.1.2.6. Catenda
+  // dokumenterer ikke kodene sine, og uten en side er det ingen bruker som kan ha avslått,
+  // så `access_denied` betyr det samme her.
+  maaViseSide: new Set([
+    'login_required',
+    'consent_required',
+    'interaction_required',
+    'account_selection_required',
+    'access_denied',
+  ]),
+  adresse: ({ oauth }, { state, nettleser }) =>
+    oauth.autorisasjonsadresse(state, erStilleForsoek(nettleser)),
   konto: async ({ oauth }, kode, _nettleser, avh, verifisert) =>
     medlemskapVedInnlogging(avh.datalag, oauth, await oauth.byttKode(kode), verifisert),
 };
@@ -343,6 +360,35 @@ const ENTRA: Leverandoer = {
     return entraIdentitet(avh.datalag, identitet);
   },
 };
+
+/**
+ * Oppretter et forsøk og sender nettleseren til leverandøren. Den nye kapselen erstatter den
+ * fra et tidligere forsøk.
+ */
+async function startForsoek(
+  innlogging: Innlogging,
+  avh: Required<Avhengigheter>,
+  leverandoer: Leverandoer,
+  retursti: string,
+  stille: boolean
+): Promise<Svar> {
+  const forsoek = await opprettInnloggingsforsoek(avh.datalag, retursti, { stille });
+  return omdiriger(leverandoer.adresse(innlogging, forsoek), [
+    kapsel(
+      `${sesjonsnavn()}${leverandoer.kapselsuffiks}`,
+      forsoek.nettleser,
+      FORSOEKETS_LEVETID,
+      avh.tidspunkt()
+    ),
+  ]);
+}
+
+/**
+ * Bare et trykk i løsningen starter en stille innlogging. En lenke fra et annet nettsted kunne
+ * ellers logget inn en bruker som har logget ut, uten at brukeren gjorde noe.
+ */
+const fraLoesningen = (foresporsel: IncomingMessage) =>
+  foresporsel.headers['sec-fetch-site'] === 'same-origin';
 
 async function loggInn(
   foresporsel: IncomingMessage,
@@ -369,18 +415,13 @@ async function loggInn(
   }
   const url = new URL(foresporsel.url ?? '/', 'http://localhost');
   try {
-    const forsoek = await opprettInnloggingsforsoek(
-      avh.datalag,
-      tryggRetursti(url.searchParams.get('return_to'))
+    return await startForsoek(
+      avh.innlogging,
+      avh,
+      leverandoer,
+      tryggRetursti(url.searchParams.get('return_to')),
+      Boolean(leverandoer.maaViseSide) && fraLoesningen(foresporsel)
     );
-    return omdiriger(leverandoer.adresse(avh.innlogging, forsoek), [
-      kapsel(
-        `${sesjonsnavn()}${leverandoer.kapselsuffiks}`,
-        forsoek.nettleser,
-        FORSOEKETS_LEVETID,
-        avh.tidspunkt()
-      ),
-    ]);
   } catch (feil) {
     loggFeil('Innloggingen kunne ikke startes', feil);
     await avvist();
@@ -435,6 +476,13 @@ async function tilbakekall(
     // Basen gir den lagrede stien tilbake uten ny kontroll.
     const trygg = tryggRetursti(retursti);
     mislyktes = mislyktesTil(trygg);
+    const feilkoder = url.searchParams.getAll('error');
+    if (
+      erStilleForsoek(nettleser) &&
+      feilkoder.length === 1 &&
+      leverandoer.maaViseSide?.has(feilkoder[0])
+    )
+      return await startForsoek(innlogging, avh, leverandoer, trygg, false);
     if (url.searchParams.get('error') || kode.length !== 1 || !kode[0]) {
       await avvis(url.searchParams.get('error') ? 'leverandoer_avviste' : 'kode_mangler');
       return mislyktes;
