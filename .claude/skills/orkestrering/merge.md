@@ -83,7 +83,7 @@ under unntaket for tekst, kan merges først uten at de andre må oppdateres på 
 - **Feilinnføringene** kjøres ikke på nytt etter oppdateringen når de var grønne på
   forrige commit, og ingen PR merget siden har rørt `kjerne/`,
   `sprakprove/kjernelagring/` eller verktøyet for feilinnføringene. Den vanlige CI-en
-  kjøres fortsatt, og nattjobben kjører hele settet på `main` når kjernen er endret.
+  kjøres fortsatt, og nattjobben kjører utvalget av feilinnføringene på `main` når kjernen er endret.
   Kontroller med `git diff --name-only` mellom de to basene, og skriv det i
   merge-kommentaren eller til oppdragsgiver. Byggeøkta venter ikke på feilinnføringene
   i CI («Feilinnføringene i en orkestrert runde» i arbeidsøkt-skillen). Orkestratoren

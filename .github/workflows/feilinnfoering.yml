@@ -3,9 +3,9 @@
 # er grønn, eller når arbeidskopien ikke er ren etterpå. Én vitest-kjøring per
 # mutasjon, fordelt på jobbene i `matrix.del` og i hver jobb på like mange arbeidskopier som
 # runneren har prosessorer (#378). Kopiene deler SQL Server-serveren, og
-# lagringstestene lager hver sin base fra malen (#932). På en PR kjører hver
-# mutasjon bare filene med målene sine, og den nattlige kjøringen hele samlingen
-# (oppdragsgiver 19.10, #934). Den tar fortsatt lang tid, så den holdes utenfor ci.yml.
+# lagringstestene lager hver sin base fra malen (#932). På en PR og om natta kjører hver
+# mutasjon bare filene med målene sine, og en manuell start kjører hele samlingen bare med
+# `full_samling` (#934, #3215). Den tar fortsatt lang tid, så den holdes utenfor ci.yml.
 # Repoet er offentlig, så standardrunnerne koster ingen minutter; vilkårene under
 # holder køen kort.
 #
@@ -14,6 +14,8 @@
 #   kjøring på samme gren; ellers avsluttes den grønt uten å bygge basen;
 # - ved manuell start, alltid, eller som den nattlige med `som_planlagt`;
 # - på en PR bare når den har etiketten `feilinnfoering`.
+# Alle kjøringer har tolv deler og 90 minutter per del (#3215). En nattlig kjøring som
+# ikke er grønn, meldes i ett papercut-issue.
 name: Feilinnføring
 
 on:
@@ -23,6 +25,10 @@ on:
     inputs:
       som_planlagt:
         description: Kjør som den nattlige (avslutt når ingenting er endret)
+        type: boolean
+        default: false
+      full_samling:
+        description: Kjør hele samlingen per mutasjon, i stedet for utvalget
         type: boolean
         default: false
   pull_request:
@@ -117,9 +123,9 @@ jobs:
       group: feilinnfoering-${{ github.event_name }}-${{ github.ref }}-${{ matrix.del }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
-    # Den nattlige kjøringen tar lagringstestene mot SQL Server i hver mutasjon, om lag
-    # 220 s per kjøring og kopi (#932).
-    timeout-minutes: 90
+    # Lagringstestene mot SQL Server tar om lag 220 s per mutasjon og kopi (#932). Utvalget
+    # anslås til om lag 15 min per del med tolv deler (#3215).
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.full_samling && 240 || 90 }}
     env:
       HUSKY: 0
     steps:
@@ -144,9 +150,10 @@ jobs:
 
       - name: Kjør feilinnføringene
         id: feilinnfoering
+        # Utvalget på alle hendelser, også natta (#3215). Hele samlingen bare med `full_samling`.
         env:
           FEILINNFOERING_DEL: ${{ matrix.del }}/${{ strategy.job-total }}
-          FEILINNFOERING_UTVALG: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+          FEILINNFOERING_UTVALG: ${{ github.event_name == 'workflow_dispatch' && inputs.full_samling && '0' || '1' }}
         run: |
           echo "Prosessorer: $(nproc)"
           node kjerne/tester/feilinnfoering.ts
@@ -172,3 +179,31 @@ jobs:
         run: |
           git status --porcelain
           test -z "$(git status --porcelain)"
+
+  # Bare denne jobben har `issues: write`. Skriptet gjenbruker ett papercut-issue og
+  # kommenterer der; det opprettes når det ikke finnes.
+  varsle:
+    name: Varsle når nattkjøringen ikke er grønn
+    needs: [endret, feilinnfoering]
+    # Også en del avbrutt av tidsgrensen gir `failure`, og en avbrutt kjøring gir `cancelled`.
+    # Hoppet over (ingenting er endret) og grønn varsler ikke.
+    if: >-
+      always() &&
+      github.event_name == 'schedule' &&
+      github.ref == 'refs/heads/main' &&
+      (needs.endret.result == 'failure' || needs.endret.result == 'cancelled' ||
+       needs.feilinnfoering.result == 'failure' || needs.feilinnfoering.result == 'cancelled')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Meld fra i issuet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KJOERING: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULTAT_ENDRET: ${{ needs.endret.result }}
+          RESULTAT_FEILINNFOERING: ${{ needs.feilinnfoering.result }}
+        run: bash .github/scripts/varsle_nattkjoering.sh
