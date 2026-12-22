@@ -200,6 +200,10 @@ erDiagram
     koe_rolle {
         nvarchar_100 rolle PK
     }
+    koe_sak_aapen {
+        nvarchar_36 sak_id PK, FK
+        nvarchar_100 prosjekt_id FK
+    }
     koe_sak_catenda_topic {
         nvarchar_36 sak_id PK, FK
         nvarchar_100 prosjekt_id FK
@@ -356,6 +360,7 @@ erDiagram
     koe_brevkommentar_forsoek |o--o{ koe_toemmingsvern : "brevkommentar_forsoek_id"
     koe_brevkommentar |o--o{ koe_toemmingsvern : "brevkommentar_id"
     koe_innkommende_behandling ||--o| koe_topic_kommentar : "innkommende_hendelse_id"
+    koe_sak_metadata ||--o| koe_sak_aapen : "(sak_id, prosjekt_id)"
     koe_projects ||--o| koe_webhookstatus : "prosjekt_id"
     koe_projects ||--o| koe_saksantall : "prosjekt_id"
     koe_projects ||--o| koe_prosjekt_med_saker : "prosjekt_id"
@@ -465,6 +470,7 @@ erDiagram
 | `koe.toemmingsvern.brevkommentar_forsoek_id` | `koe.brevkommentar_forsoek.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
 | `koe.toemmingsvern.brevkommentar_id` | `koe.brevkommentar.leveringsoppdrag_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`. K 17.12: katalogen. |
 | `koe.topic_kommentar.innkommende_hendelse_id` | `koe.innkommende_behandling.innkommende_hendelse_id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Utfallet kommentaren hører til (W-1b.2, #819). Nøkkelen er primærnøkkelen, så hvert utfall har høyst én kvittering. | — | L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen. |
+| `koe.sak_aapen.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Saken raden gjelder. `sak_id` er primærnøkkelen. Sammensatt med `prosjekt_id`, så saken telles i kontrakten den hører til (#3233). | — | K 22.12: katalogen. |
 | `koe.webhookstatus.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Kontrakten webhookene er lest for. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3249). | — | K 22.12: katalogen. |
 | `koe.saksantall.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Kontrakten sakene er telt for. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3246). | — | K 22.12: katalogen. |
 | `koe.prosjekt_med_saker.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet som har saker. `prosjekt_id` er primærnøkkelen, så hvert prosjekt står høyst én gang (F-1, #820). | — | K 18.10: katalogen. |
@@ -748,6 +754,7 @@ flowchart LR
 | `koe.brevkommentar_forsoek` | C27 | — | — |
 | `koe.brevkommentar` | C27 | — | — |
 | `koe.prosjekt_med_saker` | — | — | — |
+| `koe.sak_aapen` | — | — | — |
 | `koe.saksantall` | — | — | — |
 | `koe.webhookstatus` | C18 | — | — |
 | `koe.skrivetidspunkt` | — | — | — |

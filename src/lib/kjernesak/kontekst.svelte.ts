@@ -284,7 +284,13 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   const journal = $derived(sak ? somJournal(sakId, sak.journal) : []);
   const utledning = $derived(sak ? utledJournal(journal, kjerne) : null);
   const vist = $derived(utledning ? visning(utledning, kjerne.regler) : null);
-  const tilbudt = $derived(utledning && part ? tilbudte(utledning, part) : []);
+  const kontraktAktiv = $derived(sak?.kontrakt_aktiv ?? true);
+  // Serveren og basen avviser de andre handlingene i en inaktiv kontrakt (DL-U17 punkt 10).
+  const tilbudt = $derived(
+    utledning && part
+      ? tilbudte(utledning, part).filter((h) => kontraktAktiv || h.noekkel === 'sende_innlegg')
+      : []
+  );
   const noeklene = $derived(tilbudt.map((h) => h.noekkel));
   const bilde = $derived(utledning && vist ? lagSaksbilde(utledning, vist) : null);
 
@@ -683,6 +689,9 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get visning() {
       return vist;
     },
+    get kontraktAktiv() {
+      return kontraktAktiv;
+    },
     get handlinger() {
       return noeklene;
     },
@@ -695,7 +704,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
      * eller parten selv før avsenderen er valgt (G-1 i BF-49). Tom før saken er lastet og uten side.
      */
     tilbudteLagtTil(sendt: string, avsender: Part | null) {
-      if (!utledning || !part) return [];
+      if (!utledning || !part || !kontraktAktiv) return [];
       try {
         return tilbudteLagtTil(utledning, part, sendt, avsender ?? part, kjerne.regler);
       } catch (e) {

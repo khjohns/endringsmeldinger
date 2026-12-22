@@ -647,6 +647,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
             return {
               skriv: true,
               rad: rad!,
+              aapen: true,
               oppdrag: (m) => lagOppdrag(rad!, m, status, KJERNE, randomUUID),
               neste: ({ journal: etter }) => {
                 expect(etter.length, 'neste får journalen med raden før').toBe(3);
@@ -749,7 +750,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
             new Map([[falskt, { vedlegg_id: falskt, filnavn: 'falskt.pdf', innhold_sha256: SUM }]])
           );
           if (!vurdert.godtatt) throw new Error(vurdert.avvisning.melding);
-          return { skriv: true, rad: vurdert.hendelser[0], oppdrag: () => null };
+          return { skriv: true, rad: vurdert.hendelser[0], aapen: true, oppdrag: () => null };
         }
       ).catch((f: unknown) => f);
       expect(feil).toBeInstanceOf(UgyldigKommando);

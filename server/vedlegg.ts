@@ -24,7 +24,7 @@ import {
   type Svar,
 } from './rutetyper.ts';
 import { Nektet, sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
-import { feilsvar, lagret, lesInntil } from './inngang.ts';
+import { feilsvar, kontraktInaktiv, lagret, lesInntil } from './inngang.ts';
 import {
   BLOKKERT,
   feilnummer,
@@ -370,6 +370,7 @@ const kontekstUtenSak = ({ bruker, prosjekt, side }: Opprettelsesforespoersel): 
 /** Teamet for et vedlegg uten sak, eller avvisningen uten entydig team. Ruteren har avvist BH. */
 function teamUtenSak(f: Opprettelsesforespoersel): string | Svar {
   if (!f.side.teamId) return UTEN_TEAM;
+  if (!f.prosjekt.oppsett.kontraktAktiv) return kontraktInaktiv();
   return f.side.teamId;
 }
 
