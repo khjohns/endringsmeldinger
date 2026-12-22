@@ -47472,7 +47472,7 @@ forhold = [
   { art = "presiserer", vedtak = "vs-u88" },
 ]
 folge = '''
-Utvider VS-U96 punkt 25 og presiserer VS-U96 punkt 9 og 34, VS-U104 og VS-U88 punkt 9. VS-U96 punkt 6 og 12, VS-U108, MM-U64, LV-U53 og EO-U49 punkt 50 står. GR-U46 er regelen for en endringsordre byggherren alt har gitt i saken, og LV-U119 er regelen for en ny versjon av påberopelsen og for henvisningen til at et varsel kom for sent. Orkestratorens vurdering 22.12, ikke oppdragsgivers ord: Femte setning er unntaket fra fjerde setning for et nytt svar. HF-U36 punkt 2 og KA-U88 punkt 7 og 13 står, og et nytt svar gjelder med det som står i det. En påberopelse av at et varsel kom for sent, følger VS-U96 punkt 9 og 12 og VS-U104. FO-U10 står, for forseringsvarselet er prøvd mot regelen uten at det ble funnet motstrid.'''
+Utvider VS-U96 punkt 25 og presiserer VS-U96 punkt 9 og 34, VS-U104 og VS-U88 punkt 9. VS-U96 punkt 6 og 12, VS-U108, MM-U64, LV-U53 og EO-U49 punkt 50 står. GR-U46 er regelen for en endringsordre byggherren alt har gitt i saken, og LV-U119 er regelen for en ny versjon av påberopelsen og for henvisningen til at et varsel kom for sent. Orkestratorens vurdering 22.12, ikke oppdragsgivers ord: Femte setning er unntaket fra fjerde setning for et nytt svar. HF-U36 punkt 2 og KA-U88 punkt 7 og 13 står, og et nytt svar gjelder med det som står i det. En påberopelse av at et varsel kom for sent, følger VS-U96 punkt 9 og 12 og VS-U104. FO-U10 står, for forseringsvarselet er prøvd mot regelen uten at det ble funnet motstrid. Bygges i #3293.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47506,7 +47506,7 @@ forhold = [
   { art = "presiserer", vedtak = "vs-u104" },
 ]
 folge = '''
-Endrer «Brevet viser ikke til tidligere brev ellers» i LV-U56 for brevet med den forrige versjonen. At brevet ikke sier at noe erstattes, og ikke gjentar varselet etter punkt 32.2, står. Presiserer VS-U96 punkt 9 og 34 og VS-U104: den korte henvisningen er nok der de sier at påberopelsen gjentas. At innsigelsen beholder datoen, er i tråd med VS-U96 punkt 6.'''
+Endrer «Brevet viser ikke til tidligere brev ellers» i LV-U56 for brevet med den forrige versjonen. At brevet ikke sier at noe erstattes, og ikke gjentar varselet etter punkt 32.2, står. Presiserer VS-U96 punkt 9 og 34 og VS-U104: den korte henvisningen er nok der de sier at påberopelsen gjentas. At innsigelsen beholder datoen, er i tråd med VS-U96 punkt 6. Bygges i #3293.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
