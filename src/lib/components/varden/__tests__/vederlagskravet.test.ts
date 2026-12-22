@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fordelingenPaaPns,
   gjeldendeVarselvalg,
+  harVarselIUtkastet,
   manglerIKravet,
   nyKravpost,
   startvalg,
@@ -268,16 +269,51 @@ describe('«samme dokument» når posten det viser til, ikke lenger trenger vars
     beskrivelse: 'Varsel',
   };
   v.poster[1].varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[0].noekkel };
-  const mangler = (iUtkastet: boolean) =>
+  const mangler = (oppgisSelv?: () => boolean) =>
     manglerIKravet(v, [null, { art: 'kravet', hjemmel: '34.4' }], 'k', () => 'P2', null, {
-      iUtkastet,
+      oppgisSelv,
     }).map((m) => m.felt);
 
   it('sier at dokumentet mangler, for feltene kontrolleres i den andre posten (VS-U53)', () => {
-    expect(mangler(false)).toEqual([`k-varsel-${v.poster[1].noekkel}`]);
+    expect(mangler()).toEqual([`k-varsel-${v.poster[1].noekkel}`]);
   });
 
   it('godtar dokumentet fra utkastet i demoruta (U-8 i BF-51)', () => {
-    expect(mangler(true)).toEqual([]);
+    expect(mangler(() => false)).toEqual([]);
+  });
+
+  it('viser feltene som mangler i dokumentet, når ingen annen rad kontrollerer dem (U-8 i BF-51)', () => {
+    const uten = structuredClone(v);
+    uten.poster[0].varsel.dato = '';
+    const felt = (oppgisSelv: boolean) =>
+      manglerIKravet(uten, [null, { art: 'kravet', hjemmel: '34.4' }], 'k', () => 'P2', null, {
+        oppgisSelv: () => oppgisSelv,
+      }).map((m) => m.felt);
+    expect(felt(false)).toEqual([`k-varsel-dato-${v.poster[1].noekkel}`]);
+    expect(felt(true), 'kontrollert i den andre raden').toEqual([]);
+  });
+});
+
+describe('utkastet til kravet med et varsel gitt før (U-8 i BF-51)', () => {
+  const dokument = { ...tomtVarselvalg(), art: 'dokument' as const };
+  const tomt: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
+
+  it('er ikke tomt når TE har fylt ut noe om varselet, også når valget er angret', () => {
+    const utfylt = { ...dokument, dato: '2026-09-20' };
+    expect(harVarselIUtkastet({ ...tomt, varsler: { '34.1.2': utfylt } })).toBe(true);
+    const beholdt = { '34.1.2': { valg: utfylt, dokument: utfylt } };
+    expect(harVarselIUtkastet({ ...tomt, beholdt })).toBe(true);
+  });
+
+  it('er tomt når TE bare har åpnet og angret', () => {
+    expect(harVarselIUtkastet(tomt)).toBe(false);
+    const angret = { valg: dokument, dokument };
+    expect(
+      harVarselIUtkastet({
+        ...tomt,
+        varsler: { '34.1.2': tomtVarselvalg() },
+        beholdt: { '34.1.2': angret },
+      })
+    ).toBe(false);
   });
 });

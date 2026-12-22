@@ -399,7 +399,7 @@
       uid,
       navnet,
       kanOppgiDatoen ? saerskiltGitt || sendesDato : null,
-      { gittFoer: !!saerskiltGitt, iUtkastet: varsleneIKravet }
+      { gittFoer: !!saerskiltGitt, oppgisSelv: varsleneIKravet ? oppgisSelv : undefined }
     ),
     ...manglerIVarslene(v, kanVaereGittFoer, uid, oppgisSelv),
   ]);
@@ -1242,7 +1242,9 @@
     {@render datofelt?.()}
     <div class="postfot">
       <Knapp variant="primaer" onclick={() => radene.lukk(rad)}>{KRAVSKJEMA.ferdig}</Knapp>
-      <Knapp variant="lenke" iFlukt onclick={() => giIBrevet(rad)}>{KRAVSKJEMA.giIBrevet}</Knapp>
+      <Knapp variant="lenke" dempet iFlukt onclick={() => giIBrevet(rad)}
+        >{KRAVSKJEMA.giIBrevet}</Knapp
+      >
     </div>
   </div>
 {/snippet}

@@ -1017,12 +1017,14 @@
         <p class="dempet">{FRISTKRAV.gittFoerHjelp}</p>
         {@render datoene()}
         {#if !lukket}
-          <div id={id(`gittfoer-${VARSELRADEN}`)}>{@render varselUtenfor()}</div>
+          <div id={id(`gittfoer-${VARSELRADEN}`)} role="group" aria-label={FRISTKRAV.gittFoer}>
+            {@render varselUtenfor()}
+          </div>
           <div class="postfot">
             <Knapp variant="primaer" onclick={() => raden.lukk(VARSELRADEN)}
               >{FRISTKRAV.ferdig}</Knapp
             >
-            <Knapp variant="lenke" iFlukt onclick={giIBrevet}>{FRISTKRAV.likevel}</Knapp>
+            <Knapp variant="lenke" dempet iFlukt onclick={giIBrevet}>{FRISTKRAV.likevel}</Knapp>
           </div>
         {/if}
       {:else if utenfor}

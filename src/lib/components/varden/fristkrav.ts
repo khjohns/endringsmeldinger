@@ -154,7 +154,8 @@ export function kravetEtterVarselet(
   u: Utledning,
   utenfor: Korrespondansevalg | null = null
 ): Fristkravvalg | null {
-  if (!utenfor && !v.utenforBeholdt && utfyllingen(v) === utfyllingen(startvalg(u))) return null;
+  if (!utenfor && !skrevet(v.utenforBeholdt) && utfyllingen(v) === utfyllingen(startvalg(u)))
+    return null;
   return { ...v, hva: 'krav', utenfor, utenforIKravet: undefined };
 }
 

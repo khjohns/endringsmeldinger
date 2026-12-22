@@ -13,6 +13,7 @@ import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { vedleggskart } from './nysak';
 import { beloepet, definert } from './kommandoer';
 import {
+  erTomKorrespondanse,
   korrespondansefeilene,
   registreringen,
   tomKorrespondanse,
@@ -328,6 +329,13 @@ export function varselvalgetGittFoer(v: Kravvalg, rad: string): Varselvalg {
   return dokumentetPaaRaden(v, rad);
 }
 
+/** TE har fylt ut noe om et varsel gitt før, så utkastet til kravet ikke er tomt (U-8 i BF-51). */
+export const harVarselIUtkastet = (v: Kravvalg): boolean =>
+  [
+    ...Object.values(v.varsler ?? {}),
+    ...Object.values(v.beholdt ?? {}).flatMap((b) => [b.valg, b.dokument]),
+  ].some((x) => !!x && (x.art === 'dokument' ? !erTomKorrespondanse(x) : x.art !== 'kravet'));
+
 /** Tar varselet ut av skjemaet når kravposten eller den særskilte posten fjernes. */
 export function fjernVarselvalget(v: Kravvalg, rad: string) {
   beholdDokumentet(v, rad);
@@ -493,8 +501,8 @@ function beloepsfeil(t: string, paakrevd: boolean, mangler: string): string | nu
  * det samme med feltkoder (D-1, D-19, «Ugyldig valg» i BF-14). `sendes` er datoen brevet sendes,
  * eller ble sendt for et krav lagt til, når kravet gir det særskilte varselet etter § 34.1.3, og
  * datoen TE oppgir i posten kan ikke være senere (U-6 i BF-48, VS-U83). Med
- * `gittFoer` er det datoen varselet ble gitt. Med `iUtkastet` kan en kravpost bruke et dokument som
- * bare står i utkastet (U-8 i BF-51).
+ * `gittFoer` er det datoen varselet ble gitt. Med `oppgisSelv` kan en kravpost bruke et dokument som
+ * bare står i utkastet (U-8 i BF-51), og den sier om dokumentet kontrolleres i en annen rad.
  */
 export function manglerIKravet(
   v: Kravvalg,
@@ -502,7 +510,10 @@ export function manglerIKravet(
   prefiks: string,
   navnet: (p: Kravpostvalg) => string,
   sendes: string | null = null,
-  { gittFoer = false, iUtkastet = false } = {}
+  {
+    gittFoer = false,
+    oppgisSelv,
+  }: { gittFoer?: boolean; oppgisSelv?: (rad: string) => boolean } = {}
 ): Mangel[] {
   const ut: Mangel[] = [];
   const med = postene(v);
@@ -544,10 +555,11 @@ export function manglerIKravet(
     // «Samme dokument» krever at den andre posten selv oppgir dokumentet, så feltene kontrolleres der.
     if (p.varsel.art === 'samme') {
       const kilde = med.findIndex((q) => q.noekkel === p.varsel.som);
-      const kontrollert =
-        (kilde < 0 || varslene[kilde]?.art === 'kravet') && egetDokument(v, p.varsel.som) !== null;
+      const kontrollert = oppgisSelv
+        ? oppgisSelv(p.varsel.som ?? '')
+        : varslene[kilde]?.art === 'kravet' && valg.art === 'dokument';
       if (!kontrollert)
-        for (const [noekkel, t] of iUtkastet
+        for (const [noekkel, t] of oppgisSelv
           ? feileneISamme(v, p.varsel, p.noekkel)
           : [[`varsel-${p.noekkel}`, KRAVSKJEMA.manglerSamme] as const])
           legg(noekkel, t, noekkel);

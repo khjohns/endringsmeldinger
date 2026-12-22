@@ -20,6 +20,8 @@ const dokumentetI = (p: Post) =>
     ? (p.varsel.varsel as Dokument)
     : undefined;
 
+const hjemmelFor = (p: Post) => (p.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3');
+
 /** Hele opplysningen, så to ulike datoer for samme fil ikke blir én registrering. */
 const noekkel = (d: Dokument) => JSON.stringify([...d.dokumentasjon].sort()) + JSON.stringify(d);
 
@@ -43,10 +45,14 @@ export function delOpp(kommando: Kommando) {
     const d = dokumentetI(p);
     const g = d && grupper.get(noekkel(d));
     if (!g) return;
-    g.varsler.push({ hjemmel: p.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3' });
+    g.varsler.push({ hjemmel: hjemmelFor(p) });
     g.poster.push(i);
   });
   const registreringer = [...grupper.values()];
+  // Kjernen spør hvilket varsel posten gjelder når saken har et ubrukt etter samme bestemmelse (VS-U87).
+  const gitt = new Set(
+    poster.filter((p, i) => registreringer.some((g) => g.poster.includes(i))).map(hjemmelFor)
+  );
   return {
     registreringer: registreringer.map((g) => ({
       type: 'varsel',
@@ -72,7 +78,11 @@ export function delOpp(kommando: Kommando) {
           ...(poster.length
             ? {
                 kravposter: poster.map((p, i) =>
-                  utsagnet.has(i) ? { ...p, varsel: { art: 'gitt', varsel: utsagnet.get(i) } } : p
+                  utsagnet.has(i)
+                    ? { ...p, varsel: { art: 'gitt', varsel: utsagnet.get(i) } }
+                    : gitt.has(hjemmelFor(p)) && !p.varsel
+                      ? { ...p, varsel: { art: 'kravet' } }
+                      : p
                 ),
               }
             : {}),
