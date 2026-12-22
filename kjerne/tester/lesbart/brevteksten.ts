@@ -635,7 +635,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['kommandoer/nyttelast.ts:fristvarseletVedKravet', 'spor/frist/ordlyd.ts'],
   ],
   // #2144: kravpostene avvisningen nevner.
-  ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['spor/vederlag/kommando.ts:vedleggetErEtVarsel']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['spor/vederlag/kommando.ts:varslenesNavn']],
   // LV-U80: tittelen nevner alle kravene brevet svarer på.
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtittel.ts']],
   // Datoene i meldingen, skrevet som i brevet.

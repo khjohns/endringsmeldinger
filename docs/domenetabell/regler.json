@@ -1682,6 +1682,20 @@
       "radetikett": "OV-U97: Løsningen har et grunnsett av handlinger"
     },
     {
+      "id": "VS-U98",
+      "type": "vedtak",
+      "dato": "2026-11-28",
+      "ref": "../plans/vedtak.md#vs-u98",
+      "radetikett": "VS-U98: Når varslingsplikten etter punkt 34.1.2 gjelder, regnes varselet etter punkt 34.1.3, varselet etter punkt 34.3.3 første ledd og varselet etter punkt 34.4 også som varsel etter punkt 34.1.2"
+    },
+    {
+      "id": "VS-U125",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#vs-u125",
+      "radetikett": "VS-U125: E-posten registreres i saken og legges ved kravet"
+    },
+    {
       "id": "VS-U58",
       "type": "vedtak",
       "dato": "2026-11-10",
@@ -4056,6 +4070,31 @@
       ],
       "regelkoder": [
         "KRAVPOSTVARSELET"
+      ]
+    },
+    {
+      "id": "VS-10",
+      "tilfelle": "TE oppgir i kravet om vederlagsjustering at varselet etter § 34.1.2 eller § 34.1.3, eller begge, er gitt før kravet i et dokument sendt utenfor løsningen.",
+      "forventet": "Varselet registreres i samme handling som kravet, som korrespondanse med kategorien varsel og datoen dokumentet ble sendt ([VS-U34](../plans/vedtak.md#vs-u34)). Kravet sier hvor varselet er gitt, og legger dokumentet ved ([VS-U125](../plans/vedtak.md#vs-u125)). Datoen for utgiftene etter § 34.1.3 står på varselet. Er samme dokument oppgitt for flere varsler, også for kravpostene, er det én registrering med alle varslene, og dokumentet ligger ved kravet én gang ([VS-U96](../plans/vedtak.md#vs-u96)). Står brevet alt i saken som korrespondanse TE har lagt til, registreres det ikke på nytt, og TE velger varselet for det brevet ([OV-U123](../plans/vedtak.md#ov-u123)). Avvises kravet, registreres heller ikke varselet.",
+      "bh_standpunkt": "—",
+      "rettslig_virkning": "Varselet gjelder med datoen TE har oppgitt. Et varsel etter § 34.1.3, § 34.3.3 eller § 34.4 oppgitt i kravet regnes også som varsel etter § 34.1.2 på vilkårene i VS-U98. Løsningen avgjør ikke om varselet kom i tide.",
+      "rettidighet": "—",
+      "tidsakse": "registrering",
+      "kilder": [
+        "VS-U34",
+        "VS-U96",
+        "VS-U98",
+        "VS-U125",
+        "OV-U123"
+      ],
+      "tolkningsstatus": "avklart_tolkning",
+      "funksjoner": [
+        "kjerne/spor/vederlag/kommando.ts#medVarslene",
+        "kjerne/spor/vederlag/kommando.ts#dokumentetISaken"
+      ],
+      "regelkoder": [
+        "KRAVPOSTVARSELET",
+        "VARSEL_REGISTRERT"
       ]
     },
     {

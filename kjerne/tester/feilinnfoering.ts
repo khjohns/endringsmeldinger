@@ -4741,7 +4741,10 @@ const MUTASJONER: Mutasjon[] = [
       'samme dokument for flere kravposter blir ett varsel per bestemmelse, ikke ett per kravpost (VS-U87 punkt 23 og 27, G-3 i BF-37)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
-      ['    hjemler.push(hjemmel);', '    if (!hjemler.includes(hjemmel)) hjemler.push(hjemmel);'],
+      [
+        '    varsler.push({ hjemmel });',
+        '    if (!varsler.some((x) => x.hjemmel === hjemmel)) varsler.push({ hjemmel });',
+      ],
     ],
     mal: ['samme dokument for tre kravposter er ett registrert brev'],
   },
@@ -6309,7 +6312,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F814',
     feilklasse:
       'et brev byggherren har lagt til med totalentreprenøren som avsender, hindrer fristkravet med samme brev (#2069, V1)',
-    fil: `${K}/spor/frist/kommando.ts`,
+    fil: `${K}/kommandoer/vedlegg.ts`,
     endringer: [
       [
         "h.dokument.lagtTilAv === 'TE' && gjeldende.has(h.id)",
@@ -6470,8 +6473,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '  [...innholdetIVedleggene(d.dokumentasjon, oppslag)].sort();',
-        '  [...new Set(d.dokumentasjon.map((id) => `id:${id.toLowerCase()}`))].sort();',
+        '[...innholdetIVedleggene(d.dokumentasjon, oppslag)].sort()',
+        '[...new Set(d.dokumentasjon.map((id) => `id:${id.toLowerCase()}`))].sort()',
       ],
     ],
     mal: ['samme fil lastet opp på nytt for to kravposter er ett brev'],
@@ -6483,7 +6486,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '    varseldokumentene(saken).some(({ dokument }) => sammeDokument(dokument, new Set(innholdet)))',
+        '    varseldokumentene(saken).some(({ dokument }) => sammeDokument(dokument, innholdet))',
         '    false',
       ],
     ],
@@ -12146,6 +12149,84 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F-3231-8'],
+  },
+  {
+    id: 'F3224a',
+    feilklasse:
+      'varslene etter § 34.1.2 og § 34.1.3 oppgitt i kravet skrives, men dokumentet legges ikke ved kravet (VS-U125)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '[...vedKravet, ...dokumentet.dokumentasjon]',
+        "'post' in foerste ? [...vedKravet, ...dokumentet.dokumentasjon] : vedKravet",
+      ],
+    ],
+    mal: ['varselet etter punkt 34.1.2 registreres før kravet'],
+  },
+  {
+    id: 'F3224b',
+    feilklasse:
+      'samme dokument for punkt 34.1.2 og en kravpost blir to registreringer (VS-U96, D-11 i BF-51)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '(v) => dokumentnoekkel(v.dokument, skriving.oppslag) === noekkel',
+        "(v) =>\n      'post' in v === 'post' in foerste &&\n      dokumentnoekkel(v.dokument, skriving.oppslag) === noekkel",
+      ],
+    ],
+    mal: ['blir én registrering med varslene etter punkt 34.1.2, 34.1.3 og for kravposten'],
+  },
+  {
+    id: 'F3224c',
+    feilklasse:
+      'et varsel oppgitt i kravet faller bort når kravet har et annet varsel i et eget dokument (VS-U34)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['k.varsler?.filter((v) => !gruppen.includes(v))', 'undefined']],
+    mal: ['begge varslene i hvert sitt dokument'],
+  },
+  {
+    id: 'F3224d',
+    feilklasse:
+      'datoen for utgiftene oppgitt med varselet etter § 34.1.3 i kravet kommer ikke med på varselet (VS-U86 punkt 12)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['v.klar_over_utgiftene === undefined', "v.hjemmel === '34.1.3'"]],
+    mal: ['har datoen for utgiftene, og kravposten har den ikke'],
+  },
+  {
+    id: 'F3224e',
+    feilklasse:
+      'et brev som alt er lagt til i saken, registreres på nytt som varsel fra kravet (OV-U80, OV-U84)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['const brevet = forKravet.length', 'const brevet = forKravet.length < 0']],
+    mal: ['står brevet alt i saken (registrert_brev)'],
+  },
+  {
+    id: 'F3224f',
+    feilklasse:
+      'kravet tar et varsel etter § 34.1.3 uten den særskilte vederlagsjusteringen (VS-U96 punkt 25)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        "v.hjemmel === '34.1.3' && !produktivitetspostI({ innhold })",
+        'false && !produktivitetspostI({ innhold })',
+      ],
+    ],
+    mal: ['punkt 34.1.3 uten den særskilte posten avvises i formen'],
+  },
+  {
+    id: 'F3224g',
+    feilklasse: 'et krav lagt til kan oppgi varsler gitt før (OV-U80)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [["  'varsel',\n  'varsler',\n]", "  'varsel',\n]"]],
+    mal: ['et krav lagt til avvises i formen'],
+  },
+  {
+    id: 'F3224h',
+    feilklasse:
+      'fila med varselet etter § 34.1.2 fra kravskjemaet ligger ved kravet to ganger når den er lastet opp på nytt (VS-U125)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['[...varseldokumentene(sak.foer), ...nye]', '[...varseldokumentene(sak)]']],
+    mal: ['er ett vedlegg ved kravet, så den samme fila som eget vedlegg avvises'],
   },
 ];
 /** En kopi av arbeidstreet. */

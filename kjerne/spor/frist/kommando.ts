@@ -5,24 +5,15 @@
  */
 
 import { standpunkterISvaret } from '../../format/leser.ts';
-import { omtalen } from '../../frosset/brevdeler.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import { kravversjoneneKravetProevesMot } from '../../utledning/gjeldende.ts';
-import { gjeldendeRegistreringer } from '../../utledning/registreringen.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import { innsigelseneFoer, svarenePaaKravFoer } from '../../utledning/innsigelser.ts';
 import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
-import {
-  avvis,
-  type Avvisning,
-  type Domenehendelse,
-  type Journalrad,
-  type Krav,
-  type Standpunkt,
-} from '../../typer.ts';
+import { avvis, type Avvisning, type Journalrad, type Krav, type Standpunkt } from '../../typer.ts';
 import type { Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
 import type { Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
@@ -64,9 +55,13 @@ import {
 import { mangler } from '../../regler/typer.ts';
 import type { Svarvurdering } from '../../frosset/byggeklosser.ts';
 import {
+  brevetMedVarseletStaarISaken,
+  brevLagtTil,
   innholdetIDokumentet,
   innholdetIVedleggene,
   sammeDokument,
+  somOmtalt,
+  type Brevet,
 } from '../../kommandoer/vedlegg.ts';
 import { maatteForstaaUbesvart } from '../../regler/svarkontroll.ts';
 import type { Utkastlag } from '../poster/kommando.ts';
@@ -641,20 +636,14 @@ function varseldokumentetISaken(
   // VS-U73. Et krav lagt til har datoen det ble sendt (`erRegistrering`).
   const vedKravetsBrev = varselet && k.sendt === undefined && !!k.dokumentasjon?.length;
   if (!vedlagte.size && !vedKravetsBrev) return null;
-  const gjeldende = new Set(gjeldendeRegistreringer(foer.u).map((d) => d.id));
-  const brevene = foer.lest.filter(
-    (h): h is Brevet => h.art === 'dokument' && h.dokument.lagtTilAv === 'TE' && gjeldende.has(h.id)
-  );
+  const brevene = brevLagtTil(foer);
   const brevet = vedlagte.size
     ? brevene.find((h) => sammeDokument(h.dokument, vedlagte))
     : undefined;
   if (brevet)
     return varselet
       ? fjernBrevet(brevet)
-      : avvis(
-          'VARSEL_REGISTRERT',
-          `Brevet med varselet står alt i saken${som(brevet)}. Velg varselet etter punkt 33.4 for det brevet i stedet for å legge det ved kravet på nytt.`
-        );
+      : brevetMedVarseletStaarISaken(brevet, 'etter punkt 33.4');
   const varselbrevet = vedKravetsBrev ? brevene.find((h) => h.id === varselet.dokument) : undefined;
   const vedleggene = innholdetIVedleggene(k.dokumentasjon ?? [], oppslag);
   // VS-U75.
@@ -664,18 +653,10 @@ function varseldokumentetISaken(
     : null;
 }
 
-type Brevet = Extract<Domenehendelse, { art: 'dokument' }>;
-
-/** Brevet slik avvisningen omtaler det, med et mellomrom foran, eller tomt. */
-function som(h: Brevet): string {
-  const omtale = omtalen(h.dokument);
-  return omtale ? ` som ${omtale}` : '';
-}
-
 const fjernBrevet = (h: Brevet) =>
   avvis(
     'VARSEL_REGISTRERT',
-    `Brevet med varselet står alt i saken${som(h)}, og kravet viser til varselet etter punkt 33.4 som står i saken. Fjern brevet og vedleggene ved varselet fra kravet. Begrunnelsen kan vise til dem.`
+    `Brevet med varselet står alt i saken${somOmtalt(h)}, og kravet viser til varselet etter punkt 33.4 som står i saken. Fjern brevet og vedleggene ved varselet fra kravet. Begrunnelsen kan vise til dem.`
   );
 
 /** Raden med varselet fra kravskjemaet som registrert varsel etter § 33.4 (`medVarselet`). */

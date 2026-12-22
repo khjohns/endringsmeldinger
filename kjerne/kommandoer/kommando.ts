@@ -111,6 +111,28 @@ export interface Varselposten<H extends Varselhjemmel = Varselhjemmel> {
   klar_over_utgiftene?: string;
 }
 
+/** Dokumentet sendt utenfor løsningen som TE oppgir i kravet som varselet gitt før (VS-U51, VS-U53). */
+export interface Dokumentvarsel {
+  sendt: string;
+  korrespondansetype: Korrespondansetype;
+  sendemaate?: Sendemaate;
+  beskrivelse?: string;
+  dokumentasjon: string[];
+  /** OV-U131: registreringen motparten har lagt til, som er samme korrespondanse. */
+  samme_korrespondanse?: string;
+}
+
+/**
+ * D-9 i BF-51, VS-U34: varselet etter § 34.1.2 eller § 34.1.3 gitt før vederlagskravet, med
+ * dokumentet det ble gitt i. `klar_over_utgiftene` hører til varselet etter § 34.1.3.
+ */
+export interface VarseletFoerKravet extends Pick<
+  Varselposten<'34.1.2' | '34.1.3'>,
+  'hjemmel' | 'klar_over_utgiftene'
+> {
+  dokument: Dokumentvarsel;
+}
+
 /**
  * OV-U80, OV-U98: kravet, svaret eller aksepten er sendt utenfor løsningen og legges til med
  * datoen avsenderen oppgir, typen (LV-U45) og brevet som vedlegg. Uten `sendt` sendes det fra
@@ -214,6 +236,8 @@ export type Kommando = (
         /** OV-U131: registreringen motparten har lagt til, som er samme korrespondanse. */
         samme_korrespondanse?: string;
       };
+      /** Varslene gitt før vederlagskravet, skrevet før det i samme handling (`medVarslene`). */
+      varsler?: VarseletFoerKravet[];
       /**
        * Vedleggene til påberopelsen, som ID-er i mellomlageret (LV-U14). Dokumentet med
        * varselet etter punkt 32.2 TE alt har sendt, legges ved påberopelsen (VS-U38).
@@ -429,6 +453,20 @@ const VARSELET_I_KRAVET = {
   samme_korrespondanse: ID,
 };
 
+/** Varslene gitt før vederlagskravet, minst ett (`VarseletFoerKravet`). */
+const VARSLENE_FOER_KRAVET: Skjema = {
+  type: 'array',
+  minItems: 1,
+  items: objekt(
+    {
+      hjemmel: { enum: ['34.1.2', '34.1.3'] },
+      klar_over_utgiftene: DATO,
+      dokument: objekt(VARSELET_I_KRAVET, ['sendt', 'korrespondansetype', 'dokumentasjon']),
+    },
+    ['hjemmel', 'dokument']
+  ),
+};
+
 /** OV-U80, OV-U98: feltene i et krav, et svar eller en aksept lagt til med datoen det ble sendt. */
 const REGISTRERING = { ...VARSELET_I_KRAVET, retter: ID };
 
@@ -439,6 +477,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       spor: SPOR,
       innhold: { type: 'object' },
       varsel: objekt(VARSELET_I_KRAVET, ['sendt']),
+      varsler: VARSLENE_FOER_KRAVET,
       utdypning: TEKST,
       utdypninger: UTDYPNINGER,
       forbehold: TEKST,
@@ -617,12 +656,16 @@ const brevfelt = (k: Kommando): { sti: string; sendt?: unknown; dokumentasjon?: 
   };
 };
 
+const vedleggIVarsleneFoerKravet = (k: Pick<Extract<Kommando, { type: 'krav' }>, 'varsler'>) =>
+  (k.varsler ?? []).flatMap((v) => v.dokument.dokumentasjon);
+
 /**
  * Vedleggene kommandoen viser til: brevets, kravets (VS-U38, #1823), varselets i et fristkrav
- * (OV-U5), eller dokumentene kravskjemaet legger til som varsel for en kravpost (VS-U53).
+ * (OV-U5), eller dokumentene kravskjemaet legger til som varsel (VS-U53, VS-U125).
  */
 export const vedleggI = (k: Kommando): string[] => [
   ...(brevfelt(k).dokumentasjon ?? []),
+  ...(k.type === 'krav' ? vedleggIVarsleneFoerKravet(k) : []),
   // Kalles også før formen er kontrollert, så et ukjent spor gir ingen vedlegg.
   ...(k.type === 'krav' && Object.hasOwn(KRAVFORM, k.spor)
     ? KRAVFORM[k.spor].vedleggIInnholdet(k.innhold)
@@ -637,6 +680,11 @@ export interface Kravform {
   vedleggIInnholdet(innhold: Innhold): string[];
   /** Kravet kan ha et varsel (`varsel`), som fristkravet (OV-U5). */
   varselVedKravet: boolean;
+  /**
+   * Feilene når varslene gitt før (`varsler`) ikke passer til innholdet i kravet. Uten funksjonen
+   * har kravet ikke feltet.
+   */
+  varsleneFoerKravet?(varsler: readonly VarseletFoerKravet[], innhold: Innhold): string[];
 }
 
 /** Formen på kravet i hvert spor. */
@@ -677,7 +725,9 @@ export const sporetFor = (v: Pick<Varselposten, 'hjemmel'>) => VARSELSPOR[v.hjem
  * punkt 27). To varsler etter samme bestemmelse er bare mulig etter § 34.3.3 og § 34.4 (D-2 i
  * BF-37). Brevet fra løsningen har varsler i ett spor (beslutningsdelen i VS-U87).
  */
-function varselfeil(k: Extract<Kommando, { type: 'varsel' | 'send_varsel' }>): string[] {
+function varselfeil(
+  k: Pick<Extract<Kommando, { type: 'varsel' | 'send_varsel' }>, 'type' | 'varsler'>
+): string[] {
   const feil: string[] = [];
   const sett = new Set<string>();
   k.varsler.forEach((v, i) => {
@@ -718,6 +768,7 @@ export const KRAVTEKSTENE = [
   'utdypninger',
   'forbehold',
   'varsel',
+  'varsler',
 ] as const;
 /** OV-U80: feltene med tekst fra løsningen, som et svar lagt til ikke har. */
 export const SVARTEKSTENE = ['utdypning', 'utdypninger'] as const;
@@ -745,12 +796,28 @@ type Formkontroll = (kommando: Record<string, unknown>, type: Kommando['type']) 
 const formenIKravet: Formkontroll = (kommando, type) => {
   if (type !== 'krav') return [];
   const feil: string[] = [];
-  const k = kommando as { spor: Spor; innhold: unknown; dokumentasjon?: string[] };
+  const k = kommando as {
+    spor: Spor;
+    innhold: unknown;
+    dokumentasjon?: string[];
+    varsler?: VarseletFoerKravet[];
+  };
   const form = iSporet(KRAVFORM, k.spor);
   const innholdsfeil = form.feil(k.innhold);
   feil.push(...innholdsfeil);
   if (!form.varselVedKravet && 'varsel' in k)
     feil.push('$.varsel: bare et fristkrav har varsel etter punkt 33.4');
+  if (k.varsler)
+    feil.push(
+      ...(form.varsleneFoerKravet
+        ? [
+            ...varselfeil({ type: 'varsel', varsler: k.varsler }),
+            ...(innholdsfeil.length
+              ? []
+              : form.varsleneFoerKravet(k.varsler, k.innhold as Innhold)),
+          ]
+        : ['$.varsler: bare et vederlagskrav har varsler etter punkt 34.1.2 og 34.1.3'])
+    );
   // VS-U51: dokumentet med varselet for en kravpost ligger alt ved kravet.
   const iInnholdet = new Set(
     innholdsfeil.length || !k.dokumentasjon?.length
@@ -761,6 +828,10 @@ const formenIKravet: Formkontroll = (kommando, type) => {
     feil.push(
       '$.dokumentasjon: vedlegget ved kravet er også dokumentet med varselet for en kravpost'
     );
+  // VS-U125.
+  const iVarslene = new Set(vedleggIVarsleneFoerKravet(k).map(vedleggsnoekkel));
+  if (k.dokumentasjon?.some((v) => iVarslene.has(vedleggsnoekkel(v))))
+    feil.push('$.dokumentasjon: vedlegget ved kravet er også dokumentet med et varsel gitt før');
   // KA-U82: forbeholdet gjelder ikke påberopelsen av forholdet.
   if (k.spor === 'forhold' && 'forbehold' in k)
     feil.push('$.forbehold: påberopelsen av forholdet har ikke noe forbehold');

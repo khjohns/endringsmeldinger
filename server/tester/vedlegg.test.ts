@@ -552,6 +552,68 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vedleggene mot testbasen', () => {
         expect(kontroll.status, 'kontrollsak').toBe(201);
       });
 
+      it('varslene etter punkt 34.1.2 og 34.1.3 gitt før leses igjen fra saken, og hvert dokument bindes av varselet og ligger ved kravet én gang (VS-U34, VS-U125, D-11 i BF-51)', async () => {
+        const sakId = await sakMedPaaberopelse();
+        const last = async (innhold: Buffer) =>
+          (await lastOpp(o.te, innhold, 'varsel.pdf', sakId)).kropp.vedlegg.vedlegg_id;
+        const annenFil = Buffer.concat([PDF, Buffer.from('\n')]);
+        const idA = await last(PDF);
+        const idB = await last(annenFil);
+        const [post] = vederlagskrav(idA).innhold.kravposter;
+        const dokumentet = { ...post!.varsel.varsel, sendt: '2026-10-02' };
+        const kravet = (varselsdato: string) => ({
+          type: 'krav',
+          spor: 'vederlag',
+          innhold: {
+            kravposter: [{ ...post!, varsel: { art: 'gitt', varsel: dokumentet } }],
+            saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 1000 } },
+          },
+          varsler: [
+            { hjemmel: '34.1.2', dokument: { ...dokumentet, sendt: varselsdato } },
+            {
+              hjemmel: '34.1.3',
+              klar_over_utgiftene: '2026-10-01',
+              dokument: { ...dokumentet, dokumentasjon: [idB] },
+            },
+          ],
+        });
+        const lager = oppslag(idA).set(idB, {
+          vedlegg_id: idB,
+          filnavn: 'varsel.pdf',
+          innhold_sha256: createHash('sha256').update(annenFil).digest('hex'),
+        });
+        const kommando = await medLaastTekst(o, sakId, kravet(dokumentet.sendt), lager);
+
+        const avvist = await send(sakId, 2, { ...kommando, ...kravet('2026-10-03') });
+        expect(avvist.status, JSON.stringify(avvist.kropp)).toBe(400);
+        expect(await journal(sakId), 'et avvist krav gir ingen rader').toHaveLength(2);
+        const bundetAv = async (id: string) =>
+          (await liste(o.te, sakId)).find((v) => v.vedlegg_id === id)?.bundet_av_event_id ?? null;
+        expect([await bundetAv(idA), await bundetAv(idB)]).toEqual([null, null]);
+
+        const svar = await send(sakId, 2, kommando);
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+        const rader = await journal(sakId);
+        const [foerste, andre, kravraden] = rader.slice(2);
+        expect(rader).toHaveLength(5);
+        expect(foerste!.data.utsagn).toMatchObject([{ hjemmel: '34.1.2' }, { hjemmel: '34.4' }]);
+        expect(andre!.data.utsagn).toMatchObject([
+          { hjemmel: '34.1.3', klar_over_utgiftene: '2026-10-01' },
+        ]);
+        expect(
+          (kravraden!.data.dokumentasjon as { vedlegg_id: string }[]).map((v) => v.vedlegg_id)
+        ).toEqual([idA, idB]);
+        expect(kravraden!.data).not.toHaveProperty('varsler');
+        expect([await bundetAv(idA), await bundetAv(idB)]).toEqual([
+          foerste!.event_id,
+          andre!.event_id,
+        ]);
+        const u = utledJournal(rader, KJERNE);
+        expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+        expect(u.spor.vederlag.varsler['34.1.2']?.dokument).toBe(foerste!.event_id);
+        expect(u.spor.vederlag.varsler['34.1.3']?.dokument).toBe(andre!.event_id);
+      });
+
       it('avvises en senere rad i handlingen, rulles også radene før tilbake', async () => {
         const sakId = await sakMedPaaberopelse();
         const id = (await lastOpp(o.te, PDF, 'varsel.pdf', sakId)).kropp.vedlegg.vedlegg_id;
