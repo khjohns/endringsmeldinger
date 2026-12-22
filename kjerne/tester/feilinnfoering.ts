@@ -3643,32 +3643,31 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F452',
     feilklasse:
-      'svaret på grunnlaget tilbys og skrives med et registrert varsel etter § 32.2 som ikke har brevtekst (VS-U86 punkt 6, #1600)',
-    fil: `${K}/spor/forhold/kommando.ts`,
+      'svaret på forholdet gjelder det egne varselet etter § 32.2 også når påberopelsen ble sendt før (VS-U86 punkt 6 og 10)',
+    fil: `${K}/utledning/varslene.ts`,
     endringer: [
-      ["  return registrert && varseletForNyttSvar(p, '32.2') === registrert.id", '  return false'],
+      [
+        '  const krav = kravSomVarsler(hjemmel, s, () => true);\n  return varseletFoerSvaret(',
+        "  const krav =\n    registrert && hjemmel === '32.2' ? [] : kravSomVarsler(hjemmel, s, () => true);\n  return varseletFoerSvaret(",
+      ],
     ],
-    mal: [
-      'byggherrens svar på grunnlaget når varselet etter § 32.2 er registrert',
-      'revisjonen av svaret på grunnlaget etter at varselet etter § 32.2 er registrert',
-    ],
+    mal: ['en eldre påberopelse lagt til, sendt før det egne varselet'],
   },
   {
     id: 'F453',
     feilklasse:
-      'sperren for et registrert varsel etter § 32.2 mangler i revisjonen og stopper svaret i de andre sporene (VS-U86 punkt 6, #1600)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
+      'svaret på forholdet og revisjonen av det sperres når totalentreprenøren har lagt til et varsel etter § 32.2 (VS-U86 punkt 10)',
+    fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
       [
-        "      return forutsetningerI(h.spor).svaret(p, 'Revisjonen');",
-        "      return h.spor === 'forhold' ? null : forutsetningerI(h.spor).svaret(p, 'Revisjonen');",
-      ],
-      [
-        "      return forutsetningerI(h.spor).svaret(p, 'Svaret');",
-        "      return forutsetningerI('forhold').svaret(p, 'Svaret');",
+        "  svaret: () => null,\n  kravet: 'påberopelsen av forholdet',",
+        "  svaret: (p: SakenPaaDagen) =>\n    p.saken.spor.forhold.varsler['32.2'] ? avvis('KRAV_TRUKKET', '') : null,\n  kravet: 'påberopelsen av forholdet',",
       ],
     ],
-    mal: ['revisjonen av svaret på grunnlaget etter at varselet etter § 32.2 er registrert'],
+    mal: [
+      'byggherrens svar på forholdet gjelder det egne varselet etter § 32.2 med en tidligere dato',
+      'revisjonen etter at varselet er lagt til, gjelder det',
+    ],
   },
   {
     id: 'F454',
@@ -12146,6 +12145,33 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F-3231-8'],
+  },
+  // #1600: varselet etter § 32.2 leses etter samme regel som de andre varslene (VS-U86 punkt 6–10).
+  {
+    id: 'F1600a',
+    feilklasse:
+      'en lagret påberopelse etter § 32.2 leses mot påberopelsen av forholdet, ikke det egne varselet som ble sendt før (VS-U86 punkt 6)',
+    fil: `${K}/utledning/kontroller.ts`,
+    endringer: [
+      [
+        'varseletFoerSvaret([...varslene, ...andreVarsler], krav, foer, dagen)',
+        "varseletFoerSvaret(\n      p.hjemmel === '32.2' ? [] : [...varslene, ...andreVarsler],\n      krav,\n      foer,\n      dagen\n    )",
+      ],
+    ],
+    mal: ['en lagret påberopelse som viser til påberopelsen når det egne varselet ble sendt før'],
+  },
+  {
+    id: 'F1600b',
+    feilklasse:
+      'det egne varselet etter § 32.2 og en eldre påberopelse sendt samme dag får ikke merknaden (OV-U104, VS-U86 punkt 6)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      [
+        '(!erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k))',
+        "(hjemmel !== '32.2' && !erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k))",
+      ],
+    ],
+    mal: ['en eldre påberopelse sendt samme dag som det egne varselet får merknaden'],
   },
 ];
 /** En kopi av arbeidstreet. */

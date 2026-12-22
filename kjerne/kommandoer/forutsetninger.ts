@@ -173,7 +173,7 @@ export const ELDRE_SVAR =
 /** Det som er sporets eget i forutsetningene (#1783). */
 export interface Sporsforutsetninger {
   /** Det som hindrer svaret på gjeldende krav i sporet, eller revisjonen av det. */
-  svaret(p: SakenPaaDagen, hva: 'Svaret' | 'Revisjonen'): Avvisning | null;
+  svaret(p: SakenPaaDagen): Avvisning | null;
   /** Kravet i sporet, med navnet i visningen (konseptet for Varden, versjon 14). */
   kravet: string;
   /** Det i sporet som hindrer TE i å trekke kravet, når det er sendt og ikke trukket. */
@@ -315,13 +315,13 @@ export function forutsetninger(
       // OV-U103: et svar lagt til, sendt før det gjeldende svaret, står utenfor rekken.
       if (s.gjeldendeSvar && !sendtFoerGjeldendeSvar(u, h.spor, s.gjeldendeSvar.gjelder, sendt))
         return avvis('ALLEREDE_SVART', 'Du har allerede svart på denne versjonen. Revider svaret.');
-      return forutsetningerI(h.spor).svaret(p, 'Svaret');
+      return forutsetningerI(h.spor).svaret(p);
     case 'revidere':
       if (s.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
       if (!s.gjeldendeSvar)
         return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på gjeldende krav å revidere.');
       // MM-U34 punkt 11, EO-U12: også et svar TE har godtatt eller som stemmer med kravet.
-      return forutsetningerI(h.spor).svaret(p, 'Revisjonen');
+      return forutsetningerI(h.spor).svaret(p);
     case 'godta':
       if (s.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
       // OV-U98, OV-U103: en aksept lagt til gjelder svaret den godtar, og om det var byggherrens

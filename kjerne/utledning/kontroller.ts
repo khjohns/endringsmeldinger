@@ -234,13 +234,7 @@ function kontrollerStandpunktet(
         ? varsler.filter((v) => varslerOgsaaEtter3412(v.hjemmel))
         : [];
     const dagen = (v: Pick<Krav, 'id' | 'dokument'>) => sendt(v, s);
-    const tidligste = varseletFoerSvaret(
-      p.hjemmel,
-      [...varslene, ...andreVarsler],
-      krav,
-      foer,
-      dagen
-    );
+    const tidligste = varseletFoerSvaret([...varslene, ...andreVarsler], krav, foer, dagen);
     const eldreSvar = !ekstraVarselsvar && s.beslutningsgrunnlag.regelversjon < REGELVERSJON_VS_U98;
     const eget = varslene.find((v) => foer(v.id))?.id;
     const egetGjelder = (p.hjemmel !== '34.1.2' || eldreSvar) && p.gjelder === eget;
@@ -248,7 +242,7 @@ function kontrollerStandpunktet(
     const historisk =
       andreVarsler.length > 0 &&
       eldreSvar &&
-      p.gjelder === varseletFoerSvaret(p.hjemmel, varslene, krav, foer, dagen);
+      p.gjelder === varseletFoerSvaret(varslene, krav, foer, dagen);
     if (p.gjelder !== tidligste && !egetGjelder && !historisk)
       ugyldig(
         s.id,

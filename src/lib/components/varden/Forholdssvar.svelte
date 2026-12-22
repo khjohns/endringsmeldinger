@@ -19,6 +19,7 @@
   import {
     kravversjonenPaaDagen,
     sakenPaaDagen,
+    varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
@@ -54,7 +55,13 @@
     type Forholdssvarvalg,
   } from './forholdssvar';
   import { kanFrafalle } from '#kjerne/regler/forhold.ts';
-  import { brevene, nyttSvarIUtkastet, standpunktene, underOverskriften } from './lesing';
+  import {
+    brevMedElement,
+    brevene,
+    nyttSvarIUtkastet,
+    standpunktene,
+    underOverskriften,
+  } from './lesing';
   import {
     begrunnelserForTemaene,
     kravbrevetI,
@@ -124,18 +131,28 @@
     const oppgitt = felt ? innholdIForholdet(krav).datoer[felt] : null;
     const paaDagen = sakenPaaDagen(u, lagtTil?.dato || null);
     const { krav: rettetKrav, varsel: rettetVarsel } = rettedeDatoer(paaDagen, krav.id, '32.2');
+    // VS-U86 punkt 6 og 10: varselet svaret gjelder, når det ikke er påberopelsen svaret gjelder.
+    const varselId = varseletFoerBrevet(paaDagen, '32.2');
+    const varselbrevet = varselId && varselId !== krav.id ? brevMedElement(u, varselId) : null;
+    const varslet = rettetVarsel?.dato ?? (varselbrevet && kravetSendt(varselbrevet));
     const sendt = rettetKrav?.dato ?? kravetSendt(kravbrevet);
     return [
       ...(felt && oppgitt
         ? [{ navn: OPPGITT[felt], verdi: dato(oppgitt), kilde: R.oppgittI(kravbrevet) }]
         : []),
-      ...(rettetVarsel
-        ? [{ navn: R.varslet, verdi: dato(rettetVarsel.dato), kilde: R.rettetI(rettetVarsel.brev) }]
+      ...(varselbrevet && varslet
+        ? [
+            {
+              navn: R.varslet,
+              verdi: dato(varslet),
+              kilde: rettetVarsel ? R.rettetI(rettetVarsel.brev) : brevref(varselbrevet),
+            },
+          ]
         : []),
       ...(sendt
         ? [
             {
-              navn: rettetVarsel ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet,
+              navn: varslet ? FORHOLDSSVAR.paaberopelsenSendt : R.varslet,
               verdi: dato(sendt),
               kilde: rettetKrav ? R.rettetI(rettetKrav.brev) : brevref(kravbrevet),
             },
@@ -144,7 +161,7 @@
       ...(oppgitt && sendt
         ? [
             {
-              navn: rettetVarsel ? FORHOLDSSVAR.tidTilPaaberopelsen : R.tidBrukt,
+              navn: varslet ? FORHOLDSSVAR.tidTilPaaberopelsen : R.tidBrukt,
               verdi: R.kalenderdager(kalenderdager(oppgitt, sendt)),
               sum: true,
             },

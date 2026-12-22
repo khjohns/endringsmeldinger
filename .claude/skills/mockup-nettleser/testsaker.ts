@@ -96,6 +96,61 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/blankett-soek-te.png` });
     },
   },
+  'varsel-32-2-utenfor': {
+    tittel: 'Endret fundamentering i akse 4',
+    formaal:
+      '#1600: svaret på forholdet når totalentreprenøren har lagt til et varsel etter punkt 32.2 sendt utenfor løsningen (VS-U86 punkt 6 og 10): datoene i skjemaet, og varselet i brevkontrollen og i det sendte svaret.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren ga pålegg om en annen fundamentering.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'forhold',
+        sendt: '2026-09-18',
+        korrespondansetype: 'e_post',
+        navn: 'V1',
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const omVarselet = /varselet i totalentreprenørens e-post av 18\. september 2026 kom for sent/;
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+      await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
+      await bh.getByRole('textbox', { name: /Varselet punkt\s32\.2/ }).fill('E-posten kom for sent.');
+      await bh.getByRole('textbox', { name: /Byggherrens svar/ }).fill('Arbeidet er en del av kontrakten.');
+      await bh.screenshot({ path: `${ut}/varsel-32-2-skjema-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-skjema-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+      await bh.getByText(omVarselet).first().waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-kontroll-bh.png`, fullPage: true });
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).click({ timeout: 30_000 });
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: /^Send nytt svar/ }).first().click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'Nei', exact: true }).check();
+      await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
+      await bh.getByRole('textbox', { name: /Byggherrens svar/ }).fill('Arbeidet er en del av kontrakten.');
+      await bh.screenshot({ path: `${ut}/varsel-32-2-revisjon-skjema-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-revisjon-kontroll-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).click({ timeout: 30_000 });
+      await bh.getByRole('button', { name: /^Send nytt svar/ }).first().waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-revisjon-sendt-bh.png`, fullPage: true });
+    },
+  },
   'blankett-fristen': {
     tittel: 'Endret fundamentering i akse E',
     formaal:
