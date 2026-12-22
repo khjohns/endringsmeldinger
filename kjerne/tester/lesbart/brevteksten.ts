@@ -564,13 +564,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevdeler.ts:varseletIEtAnnetBrev'],
   ],
   ['frosset/brevdeler.ts', 'relasjon', 'varseletIEtAnnetBrev', ['frosset/brevtekst.ts']],
-  // #3207: brevet innsigelsen etter § 33.6.1 først sto i.
-  [
-    'Saken',
-    'relasjon',
-    'innsigelseneMotDagene innsigelseneMotDagene.*',
-    ['frosset/brevdeler.ts:innsigelsenFoer'],
-  ],
   ['Saken', 'relasjon', 'paaberopelse', ['spor/vederlag/tekst.ts']],
   // LV-U56: TEs opplysninger om datoen, fra utledningen (`Datoopplysning`).
   ['Saken.datoopplysninger', 'utsagn', 'felt dato', ['spor/forhold/tekst.ts']],

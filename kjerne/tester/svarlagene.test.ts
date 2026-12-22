@@ -2048,7 +2048,7 @@ describe('dagene enigheten fryser, er dagene i det første laget i utregningen (
             const krevd = new Map(innholdIFristen(k).frister.map((f) => [f.id, f.dager]));
             for (const rad of rader)
               expect(rad.resultat === 'godkjent', tilfellet).toBe(
-                rad.godkjent_dager >= krevd.get(rad.gjelder)!
+                rad.godkjent_dager! >= krevd.get(rad.gjelder)!
               );
             if (!forholdet)
               expect(prinsipaltAvslaatteDager(u), tilfellet).toBe(

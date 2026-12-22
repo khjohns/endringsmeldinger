@@ -82,8 +82,6 @@ export interface Saken {
    * utledningen, #2750). Skrivingen gir frysingen de samme.
    */
   innsigelseneFoer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>;
-  /** Innsigelsen etter § 33.6.1 mot kravversjonen, med brevet (`innsigelseneMotDagene`). */
-  innsigelseneMotDagene: Readonly<Record<string, string>>;
   /**
    * EO-U54: utsagnene en ny KOE bestrider, omtalt, med endringsordren og brevet den står i, når
    * brevet har bestridelsen (`omtaleneIBestridelsen`).
@@ -353,7 +351,6 @@ export function innsigelsenFoer(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
 ): string | undefined {
-  if (p.art === 'spesifisering') return saken.innsigelseneMotDagene[p.gjelder];
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
   return saken.innsigelseneFoer[svaret.spor].find(
@@ -363,15 +360,17 @@ export function innsigelsenFoer(
 
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
- * påberopt at det kom for sent før. Svaret på forespørselen etter § 33.6.2 er ikke et varsel,
+ * påberopt at det kom for sent før. Det gjelder også antall dager etter § 33.6.1 (VS-U119). Svaret på forespørselen etter § 33.6.2 er ikke et varsel,
  * etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63). Det gjelder også svaret bare
  * på varselet (VS-U110).
  */
 export function utelates(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   t: Pick<Tekst, 'saken' | 'nytt'>
 ): boolean {
-  if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
+  if (!p.iTide) return false;
+  if (p.art === 'rettidighet' && (!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4'))
+    return false;
   return !innsigelsenFoer(p, t);
 }
 

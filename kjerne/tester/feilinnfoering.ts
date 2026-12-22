@@ -11345,10 +11345,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3207c',
-    fil: `${K}/frosset/brevdeler.ts`,
+    fil: `${K}/utledning/innsigelser.ts`,
     feilklasse:
       'et nytt svar på samme krav viser ikke til svaret innsigelsen etter § 33.6.1 først sto i (#3207)',
-    endringer: [['saken.innsigelseneMotDagene[p.gjelder]', 'undefined']],
+    endringer: [["frist: ['33.4', '33.6.2', '33.6.1'],", "frist: ['33.4', '33.6.2'],"]],
     mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
   },
   {
@@ -11356,7 +11356,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/tekst.ts`,
     feilklasse:
       'brevet sier ikke at innsigelsen etter § 33.6.1 er gitt opp i et nytt svar på samme krav (VS-U96 punkt 10, VS-U108, #3207)',
-    endringer: [['BLANKETT.dageneITide(b.innsigelsen(p))', 'BLANKETT.dageneITide(null)']],
+    endringer: [['if (utelates(p, b.t)) return [];', 'if (p.iTide) return [];']],
     mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
   },
   {

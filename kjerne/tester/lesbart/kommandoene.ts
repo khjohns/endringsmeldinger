@@ -973,13 +973,6 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/kommando.ts:som', 'spor/vederlag/kommando.ts:vedleggVedEtVarsel'],
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
-  // #3207: innsigelsene mot dagene i svarene før brevet, som teksten viser til.
-  [
-    'utledning/innsigelser.ts',
-    'relasjon',
-    'innsigelseneMotDagene',
-    ['kommandoer/skriving.ts:brevtekstFor'],
-  ],
   // VS-U98, #3210: varselet i brevet som også er det første etter § 34.1.2.
   [
     'utledning/varslene.ts',

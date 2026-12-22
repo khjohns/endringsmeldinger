@@ -77,8 +77,8 @@ export function lageneIUtkastet(
 }
 
 /**
- * For hvert standpunkt i svarutkastet: `false` når det er et standpunkt om at varselet kom i tide
- * som ikke står i brevet fordi byggherren ikke har påberopt sent varsel før (VS-U108), med
+ * For hvert standpunkt i svarutkastet: `false` når det er et standpunkt om at varselet eller kravet
+ * om antall dager kom i tide, som ikke står i brevet fordi byggherren ikke har påberopt sent varsel før (VS-U108), med
  * innsigelsene fra svarene før lest som når svaret skrives (#2736). Andre standpunkter er `true`;
  * funksjonen avgjør ikke andre utelatelser i brevteksten, som beløpet etter KA-U72.
  */
@@ -92,7 +92,9 @@ export function iBrevet(
     svaretGjelder === undefined ? [] : [{ spor: svar.spor, gjelder: svaretGjelder }]
   );
   return svar.standpunkter.map(
-    (s) => s.art !== 'rettidighet' || rettidighetenStaarIBrevet(s, svar.spor, innsigelser)
+    (s) =>
+      (s.art !== 'rettidighet' && s.art !== 'spesifisering') ||
+      rettidighetenStaarIBrevet(s, svar.spor, innsigelser)
   );
 }
 

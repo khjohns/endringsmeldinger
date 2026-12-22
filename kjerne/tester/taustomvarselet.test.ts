@@ -144,6 +144,99 @@ describe('svaret på fristen (VS-U119)', () => {
   });
 });
 
+describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96 punkt 2, 9 og 12, VS-U119, #3222)', () => {
+  const TAUST = { frist_varsel_ok: true, vilkar_oppfylt: true };
+  const FOR_SENT = { ...TAUST, spesifisert_krav_ok: false };
+  const lagene = (s: Sak) =>
+    (s.u().spor.frist.gjeldendeSvar!.utregning.frister as Data[]).map((r) =>
+      (r.lag as Data[]).map((l) => l.dager ?? null)
+    );
+  const linjen = (s: Sak) =>
+    s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.linje.replace(/\u00a0/g, ' ');
+  const revider = (s: Sak, v: Data, sendt: string | null) => {
+    const brevet = fristsvaret(s, v, sendt);
+    return s.send('BH', {
+      ...brevet,
+      type: 'revisjon',
+      erstatter: s.u().spor.frist.gjeldendeSvar!.id,
+      svar: brevet.svar[0],
+    });
+  };
+  /** Kravet om 20 dager og svaret som gjør gjeldende at det kom for sent, med 3 dager. */
+  function medInnsigelsen() {
+    const { s } = fristsak(false);
+    s.send('BH', fristsvaret(s, { ...FOR_SENT, dager_maatte_forstaa: 3, dager: 20 }, '2026-10-02'));
+    return s;
+  }
+
+  it('leses med innsigelsen: prinsipalt uten tall og subsidiært de godkjente dagene, og partene er ikke enige', () => {
+    const s = medInnsigelsen();
+    const krav = s.u().spor.frist.gjeldendeKrav!.id;
+    revider(s, { ...TAUST, dager: 20 }, SENDT);
+    const sporet = s.u().spor.frist;
+    expect(s.u().forstaatt).toBe(true);
+    expect(sporet.gjeldendeSvar!.beslutningsgrunnlag).toMatchObject({
+      sammenfall: false,
+      innsigelser_lest_med: [{ gjelder: krav, hjemmel: '33.6.1' }],
+    });
+    expect(lagene(s)).toEqual([[null, 20]]);
+    expect(sporet.gjeldendeSvar!.utregning).not.toHaveProperty('frister.0.godkjent_dager');
+    expect(sporet.enighet).toBeNull();
+    expect(linjen(s)).toBe(
+      'Byggherrens standpunkt: prinsipalt kravet om antall dager etter punkt 33.6.1 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært godkjent med 20 dager for frist Sluttfristen.'
+    );
+  });
+
+  it('er innsigelsen gitt opp, leses svaret uten den, og partene er enige om alle dagene (punkt 10)', () => {
+    const s = medInnsigelsen();
+    revider(s, { ...TAUST, spesifisert_krav_ok: true, dager: 10 }, '2026-10-03');
+    revider(s, { ...TAUST, dager: 20 }, SENDT);
+    const { gjeldendeSvar: g, enighet } = s.u().spor.frist;
+    expect(g!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(lagene(s)).toEqual([[20]]);
+    expect(enighet).not.toBeNull();
+  });
+
+  it('etter at fremdriften ikke ble hindret, står innsigelsen i laget foran dagene (VS-U88 punkt 16)', () => {
+    const s = medInnsigelsen();
+    revider(s, { ...TAUST, vilkar_oppfylt: false, dager: 20 }, SENDT);
+    expect(lagene(s)).toEqual([[0, null, 20]]);
+  });
+
+  it('med innsigelsen mot varselet i samme svar står laget uten tall etter det tapte kravet (LV-U85 punkt 11)', () => {
+    const s = medInnsigelsen();
+    revider(s, { ...TAUST, frist_varsel_ok: false, dager: 20 }, SENDT);
+    expect(s.u().forstaatt).toBe(true);
+    expect(lagene(s)).toEqual([[0, null, 20]]);
+  });
+
+  it('innsigelsen mot en tidligere kravversjon følger ikke med til den nye', () => {
+    const s = medInnsigelsen();
+    s.send('TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
+      ...lagtTil('2026-10-03'),
+    });
+    s.send('BH', fristsvaret(s, { ...TAUST, dager: 25 }, SENDT));
+    expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(lagene(s)).toEqual([[25]]);
+  });
+
+  it('svaret kan si at kravet kom for sent uten å oppgi dagene, og står da uten tall (VS-U88 punkt 11)', () => {
+    const { s } = fristsak(false);
+    s.send('BH', fristsvaret(s, { ...FOR_SENT, dager: 20 }, SENDT));
+    const { gjeldendeSvar: g, enighet } = s.u().spor.frist;
+    expect(s.u().forstaatt).toBe(true);
+    expect(lagene(s)).toEqual([[null, 20]]);
+    expect(g!.beslutningsgrunnlag.sammenfall).toBe(false);
+    expect(enighet).toBeNull();
+    expect(linjen(s)).toContain(
+      'prinsipalt kravet om antall dager etter punkt 33.6.1 kom for sent, uten at svaret oppgir dagene byggherren måtte forstå'
+    );
+  });
+});
+
 describe('svaret på forholdet (VS-U119)', () => {
   const svaret = (s: Sak, v: Data, sendt: string | null) => ({
     type: 'brev',
