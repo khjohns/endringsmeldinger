@@ -129,7 +129,10 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
     const eo41 = async (forloep: Forloep) => linjene(await kjeden(forloep), 'EO-41');
 
     it.each([
-      [100_000, 'Fradraget blir 100\u00a0000\u00a0kr. Det er det samme som før.'],
+      [
+        100_000,
+        'Fradraget blir 100\u00a0000\u00a0kr. Det er det samme som før, og ikke et nytt fradrag.',
+      ],
       [70_000, 'Fradraget blir 70\u00a0000\u00a0kr. Det er 30\u00a0000\u00a0kr mindre enn før.'],
       [120_000, 'Fradraget blir 120\u00a0000\u00a0kr. Det er 20\u00a0000\u00a0kr større enn før.'],
     ])('et nytt fradrag på %i kr sier hva det blir og forskjellen', async (beloep, setningen) => {

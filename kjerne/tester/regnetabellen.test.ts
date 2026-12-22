@@ -2,7 +2,7 @@
  * Regnetabellen til vedtakene om oppgjøret av det som er bestridt (EO-U72–EO-U75), rad for rad:
  * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen`. Forventningene
  * er kolonnene «Oppgjøret» og «Forskjellen» der. Det totalentreprenøren og byggherren skriver i
- * skjemaet, regner visningen om til kravet (#3303).
+ * skjemaet, regner visningen om til kravet (#3303), og skjemaet viser avviket fra enigheten i RT-14.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -315,6 +315,9 @@ describe('et fradrag på 100 000 kr', () => {
 });
 
 describe('et fradrag uten beløp', () => {
+  /** Kravet med fast beløp er det totalentreprenøren krever i tillegg, lagt til fra en e-post (EO-U66). */
+  const fastBeloep = (belop: number) =>
+    bestridt(fradragUtenBeloep('V1'), kravet(2, [{ belop }], { sendt: '2026-09-20' }));
   // RT-29: kravet følger enhetsprisene, som er formen fra løsningen (EO-U58).
   const steg = bestridt(fradragUtenBeloep('V1'), kravet(2, [ENHETSPRISER]));
   const svarende = { gjelder: [P1] };
@@ -331,8 +334,13 @@ describe('et fradrag uten beløp', () => {
     ],
     ['RT-27', 'bare en post på 40 000 kr', eo2([ny(40_000)]), 40_000, 0],
     ['RT-28', 'avslag', eo2([], AVSLAG), 0, 1],
-  ])('%s og RT-29: %s', async (_, _hva, endringsordre, sum, fradrag) => {
-    const r = await rapportFor([...steg, endringsordre]);
+  ])('%s og RT-29: %s', async (id, _hva, endringsordre, sum, fradrag) => {
+    const tillegget = id === 'RT-25' ? 100_000 : 40_000;
+    const r = await rapportFor([...fastBeloep(tillegget), endringsordre]);
+    const etterEnhetspriser = await rapportFor([...steg, endringsordre]);
+    expect(etterEnhetspriser.hele_prosjektet.i_endringsordrer).toEqual(
+      r.hele_prosjektet.i_endringsordrer
+    );
     expect(oppgjoeret(r)).toBe(sum);
     expect(r.hele_prosjektet.i_endringsordrer.fradrag_uten_beloep).toBe(fradrag);
     const v1 = r.endringsordrene[0].poster[0];
@@ -341,8 +349,7 @@ describe('et fradrag uten beløp', () => {
   });
 
   it('EO-U59 regel 4 og EO-U64: uenigheten kan ikke regnes mot et fradrag uten beløp, heller ikke når kravet har fast beløp', async () => {
-    const lagtTil = kravet(2, [{ belop: 40_000 }], { sendt: '2026-09-20' });
-    const r = await rapportFor(bestridt(fradragUtenBeloep('V1'), lagtTil));
+    const r = await rapportFor(fastBeloep(40_000));
     expect(r.hele_prosjektet.uenighet).toEqual({ sum: 0, regnet: 0, kan_ikke_regnes: 1 });
   });
 

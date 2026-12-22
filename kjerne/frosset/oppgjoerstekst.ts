@@ -66,7 +66,9 @@ export function beloepsendringen(
   );
   return `${setningen} ${
     forskjellen === 0n
-      ? ORD.uendret
+      ? erFradraget && kilden === null
+        ? ORD.sammeFradrag
+        : ORD.uendret
       : ORD.forskjellen(kronerAvOere(absolutt(forskjellen)), forskjellen > 0n ? opp : ned)
   }`;
 }

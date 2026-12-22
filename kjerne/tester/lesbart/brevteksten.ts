@@ -961,7 +961,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'OPPGJOERETS_ORD',
     'brevtekst',
-    'blir etFradrag forskjellen fradraget fristforlengelsen kilden posten samletFor uendret',
+    'blir etFradrag forskjellen fradraget fristforlengelsen kilden posten samletFor sammeFradrag uendret',
     ['frosset/oppgjoerstekst.ts'],
   ],
   ['OPPGJOERETS_ORD.kilden', 'brevtekst', 'krav svar', ['frosset/oppgjoerstekst.ts']],

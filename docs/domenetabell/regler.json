@@ -1925,6 +1925,20 @@
       "dato": "2026-12-22",
       "ref": "../plans/vedtak.md#eo-u75",
       "radetikett": "EO-U75: Totalentreprenøren oppgir hvilken post hvert krav gjelder"
+    },
+    {
+      "id": "KA-U88",
+      "type": "vedtak",
+      "dato": "2026-11-26",
+      "ref": "../plans/vedtak.md#ka-u88",
+      "radetikett": "KA-U88: Utkastet til C1 gjelder som samlevedtaket for byggherrens standpunkt, aksepten og registrert enighet"
+    },
+    {
+      "id": "OV-U143",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#ov-u143",
+      "radetikett": "OV-U143: Ja. Et dokument som er lagt til, er alt sendt, og prøves ikke mot regler som bare styrer hva som kan sendes fra løsningen"
     }
   ],
   "rader": [
@@ -4535,8 +4549,8 @@
     {
       "id": "EO-30",
       "tilfelle": "Totalentreprenøren bestrider ett eller flere utsagn i en endringsordre, en post eller et avslag, i en ny KOE med forholdet endringsordre, i brevet med den første påberopelsen. Senere krever totalentreprenøren vederlag eller frist i KOE-en, trekker kravet i en gruppe eller tar det inn igjen.",
-      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, i et brev lagt til, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har gjort opp. Etter et avslag bestrides avslaget, og ikke posten det lot stå. Hver kravpost sier hvilket bestridt utsagn den gjelder, og med ett bestridt utsagn i gruppen er det det (EO-U75). Et krav som gjør en post eller en frist lavere enn det som står, avvises til totalentreprenøren har bekreftet det, men ikke et krav lagt til (EO-U73). Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). I et krav fra løsningen har hver kravpost, og den særskilte vederlagsjusteringen, fast sum mot et fradrag med beløp. Hver kravpost er etter enhetspriser eller regningsarbeid mot et fradrag uten beløp. Et annet krav avvises (EO-U58), med disse unntakene: Et krav lagt til prøves ikke mot regelen (EO-U66). Mot et fradrag uten beløp kan en kravpost ha fast sum når byggherren har bedt om tilbud for den (EO-U65, EO-U69), og en fast sum kravposten hadde sist, kan stå eller settes ned, men ikke økes (EO-U68). Mot et fradrag med beløp kan en post etter enhetspriser eller på regningsarbeid stå uendret fra et krav lagt til (EO-U68, EO-U70). Trekker totalentreprenøren kravet i en vederlagsgruppe eller fristen, eller påberopelsen, eller godtar avslaget på forholdet, er bestridelsen i gruppen opphevet, og kravet i gruppen kan ikke tas inn igjen i KOE-en.",
-      "bh_standpunkt": "Byggherren svarer med en ny endringsordre som omfatter KOE-en, og erstatter det som er bestridt, eller avslår kravet, så det står. Byggherren kan også svare på kravet i KOE-en, og svarer at posten eller fristen skal bli 0 når det er meningen. Ellers er 0 et avslag (EO-U73).",
+      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, i et brev lagt til, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har gjort opp. Etter et avslag bestrides avslaget, og ikke posten det lot stå. Hver kravpost sier hvilket bestridt utsagn den gjelder, og med ett bestridt utsagn i gruppen er det det (EO-U75). Et krav som gjør en post eller en frist lavere enn det som står, avvises til totalentreprenøren har bekreftet det (EO-U73), men ikke et krav lagt til (OV-U143). Godtar totalentreprenøren et svar som avslår hele kravet mot en post, er posten ikke lenger bestridt (EO-U74). Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). I et krav fra løsningen har hver kravpost, og den særskilte vederlagsjusteringen, fast sum mot et fradrag med beløp. Hver kravpost er etter enhetspriser eller regningsarbeid mot et fradrag uten beløp. Et annet krav avvises (EO-U58), med disse unntakene: Et krav lagt til prøves ikke mot regelen (EO-U66). Mot et fradrag uten beløp kan en kravpost ha fast sum når byggherren har bedt om tilbud for den (EO-U65, EO-U69), og en fast sum kravposten hadde sist, kan stå eller settes ned, men ikke økes (EO-U68). Mot et fradrag med beløp kan en post etter enhetspriser eller på regningsarbeid stå uendret fra et krav lagt til (EO-U68, EO-U70). Trekker totalentreprenøren kravet i en vederlagsgruppe eller fristen, eller påberopelsen, eller godtar avslaget på forholdet, er bestridelsen i gruppen opphevet, og kravet i gruppen kan ikke tas inn igjen i KOE-en.",
+      "bh_standpunkt": "Byggherren svarer med en ny endringsordre som omfatter KOE-en, og erstatter det som er bestridt, eller avslår kravet, så det står. Byggherren kan også svare på kravet i KOE-en, og svarer uttrykkelig at posten eller fristen skal bli 0 når det er meningen (EO-U73). Uten det er svaret et avslag, også med 0 kr (KA-U88 punkt 4) eller 0 dager.",
       "rettslig_virkning": "Løsningen prøver ikke om KOE-en er uenig i utsagnet, og avgjør ikke om byggherren fortsatt er bundet av det (EO-U49 punkt 63).",
       "rettidighet": "Ikke vurdert av løsningen.",
       "tidsakse": "registrering",
@@ -4555,7 +4569,10 @@
         "EO-U69",
         "EO-U70",
         "EO-U73",
-        "EO-U75"
+        "EO-U74",
+        "EO-U75",
+        "KA-U88",
+        "OV-U143"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -4591,7 +4608,7 @@
     {
       "id": "EO-31",
       "tilfelle": "Byggherren sender en endringsordre som omfatter en KOE som bestrider utsagn i en tidligere endringsordre, med poster som erstatter dem, eller avslag på kravene mot dem.",
-      "forventet": "Et avslag erstatter ingenting: posten, fradraget eller dagene som er bestridt, står som før, også bak et avslag som bestrides på nytt (EO-U73). En post erstatter det kravene den svarer på, står mot (EO-U75), og postene bak det. En post uten krav sier hva den erstatter, og bare noe som er bestridt i samme spor. Et bestridt utsagn uten krav mot seg må ha en post som erstatter det. Avslås hvert krav mot utsagnet, kan ingen post erstatte det i samme endringsordre. Et bestridt fradrag erstattes av et fradrag, eller av en post med beløp når kravet er like stort som fradraget eller større (EO-U63). Et fradrag uten beløp erstattes av et fradrag med beløp alene, eller av et fradrag uten beløp og poster med beløp, hver for seg eller sammen (EO-U72). Brevet sier hva posten erstatter, hva posten, fradraget eller dagene blir, og forskjellen fra det som sto. Forskjellen for poster om vederlag regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Den står ved den siste posten i gruppen. Etter et avslag sier brevet hva som står.",
+      "forventet": "Et avslag erstatter ingenting: posten, fradraget eller dagene som er bestridt, står som før, også bak et avslag som bestrides på nytt (EO-U73). En post erstatter det kravene den svarer på, står mot (EO-U75), og postene bak det. En post uten krav sier hva den erstatter, og bare noe som er bestridt i samme spor. Et bestridt utsagn uten krav mot seg må ha en post som erstatter det. Avslås hvert krav mot utsagnet, kan ingen post erstatte det i samme endringsordre. Et bestridt fradrag erstattes av et fradrag, eller av en post med beløp når kravet er like stort som fradraget eller større (EO-U63). Et fradrag uten beløp erstattes av et fradrag med beløp alene, eller av et fradrag uten beløp og poster med beløp, hver for seg eller sammen (EO-U72). Brevet sier hva posten erstatter, hva posten, fradraget eller dagene blir, og forskjellen fra det som sto. Forskjellen for poster om vederlag regnes samlet for gruppen av det som erstatter og det som er erstattet, med grupper som overlapper slått sammen, når hver post i gruppen har samlet beløp og samme oppgjørsform og postene bare gjelder kravpostene i KOE-ene. Den står ved den siste posten i gruppen. Et fradrag ført på nytt med samme beløp omtales som det samme fradraget (EO-U63). Etter et avslag sier brevet hva som står.",
       "bh_standpunkt": "Endringsordren er byggherrens tilbud.",
       "rettslig_virkning": "Løsningen avgjør ikke hva partene har avtalt. Forskjellen er en opplysning i brevet og legges ikke til noen sum.",
       "rettidighet": "Ikke vurdert av løsningen.",

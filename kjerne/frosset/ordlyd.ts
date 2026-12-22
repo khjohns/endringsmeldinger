@@ -380,6 +380,8 @@ export const OPPGJOERETS_ORD = {
   forskjellen: (verdi: string, retning: 'mer' | 'mindre' | 'større') =>
     `Det er ${verdi} ${retning} enn før.`,
   uendret: 'Det er det samme som før.',
+  /** EO-U63: et fradrag byggherren fører på nytt med samme beløp. */
+  sammeFradrag: 'Det er det samme som før, og ikke et nytt fradrag.',
 };
 
 // ---------- Endringsordren i en EO-sak (`endringsordretekst` i `brevtekst.ts`) ----------
