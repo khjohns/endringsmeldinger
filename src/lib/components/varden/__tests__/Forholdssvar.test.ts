@@ -152,7 +152,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
         korrespondansetype: 'e_post',
         beskrivelse: 'Varsel om endring',
         varsler: [{ hjemmel: '32.2' }],
-        sendt: '2026-10-01',
+        sendt: '2026-10-05',
         dokumentasjon: ['v-1'],
       },
       new Map([
@@ -173,9 +173,9 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await svarskjemaet(medVarsel);
     expect(radene()).toEqual([
       expect.stringMatching(/^Pålegget mottatt/),
-      expect.stringMatching(/^Varslet 1\. oktober 2026.*e-post/),
+      expect.stringMatching(/^Varslet 5\. oktober 2026.*e-post/),
       expect.stringMatching(/^Påberopelsen sendt .*brev 1/),
-      expect.stringMatching(/^Tid til påberopelsen/),
+      expect.stringMatching(/^Tid til varselet 4 kalenderdager$/),
     ]);
   });
 

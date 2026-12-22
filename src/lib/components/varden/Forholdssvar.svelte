@@ -19,7 +19,6 @@
   import {
     kravversjonenPaaDagen,
     sakenPaaDagen,
-    varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
@@ -130,10 +129,12 @@
     const felt = oppgittDato(hovedkategori, underkategori);
     const oppgitt = felt ? innholdIForholdet(krav).datoer[felt] : null;
     const paaDagen = sakenPaaDagen(u, lagtTil?.dato || null);
-    const { krav: rettetKrav, varsel: rettetVarsel } = rettedeDatoer(paaDagen, krav.id, '32.2');
-    // VS-U86 punkt 6 og 10: varselet svaret gjelder, når det ikke er påberopelsen svaret gjelder.
-    const varselId = varseletFoerBrevet(paaDagen, '32.2');
-    const varselbrevet = varselId && varselId !== krav.id ? brevMedElement(u, varselId) : null;
+    const {
+      krav: rettetKrav,
+      varsel: rettetVarsel,
+      egetVarsel,
+    } = rettedeDatoer(paaDagen, krav.id, '32.2');
+    const varselbrevet = egetVarsel ? brevMedElement(u, egetVarsel) : null;
     const varslet = rettetVarsel?.dato ?? (varselbrevet && kravetSendt(varselbrevet));
     const sendt = rettetKrav?.dato ?? kravetSendt(kravbrevet);
     return [
@@ -158,11 +159,11 @@
             },
           ]
         : []),
-      ...(oppgitt && sendt
+      ...(oppgitt && (varslet ?? sendt)
         ? [
             {
-              navn: varslet ? FORHOLDSSVAR.tidTilPaaberopelsen : R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(oppgitt, sendt)),
+              navn: varslet ? FORHOLDSSVAR.tidTilVarselet : R.tidBrukt,
+              verdi: R.kalenderdager(kalenderdager(oppgitt, (varslet ?? sendt)!)),
               sum: true,
             },
           ]

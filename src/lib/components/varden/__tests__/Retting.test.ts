@@ -416,8 +416,12 @@ describe('datoene i svartråden og svarskjemaene (BF-50)', () => {
       'byggherren-kan-svare-paa-forholdet',
       /^Irregulær endring/,
       'Svar på det nye brevet',
-      // Datoene i svaret på forholdet står som rader, som i vederlagssvaret (#3067).
-      [datorad(/^Varslet\s*23\. oktober 2026\s*rettet i brev \d+$/)],
+      // Datoene i svaret på forholdet står som rader, som i vederlagssvaret (#3067). Varselet er den
+      // første versjonen av påberopelsen (VS-U86 punkt 6 og 10), og den rettede datoen gjelder den nye.
+      [
+        datorad(/^Varslet\s*2\. oktober 2026\s*brev 1$/),
+        datorad(/^Påberopelsen sendt\s*23\. oktober 2026\s*rettet i brev \d+$/),
+      ],
     ],
     [
       'byggherren-kan-svare-paa-varslene-i-brevet',

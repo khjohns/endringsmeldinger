@@ -7,7 +7,7 @@ export const FORHOLDSSVAR = haerdet({
   forholdTittel: 'Forholdet',
   // Radene ved varselet når varselet er et annet enn påberopelsen svaret gjelder (`SKJEMA.datorader`).
   paaberopelsenSendt: 'Påberopelsen sendt',
-  tidTilPaaberopelsen: 'Tid til påberopelsen',
+  tidTilVarselet: 'Tid til varselet',
   varselSpoersmaal: 'Gjør du gjeldende at varselet kom for sent?',
   varselNei: 'Nei',
   varselJa: 'Ja, varselet kom for sent',
