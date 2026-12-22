@@ -674,7 +674,9 @@
      ["totalentreprenor_representant_stilling", "nvarchar(400)", "NULL"]
     ],
     "primærnøkkel": ["prosjekt_id"],
-    "unike": [],
+    "unike": [
+     ["kontraktsforkortelse"]
+    ],
     "unike_indekser": [],
     "fremmednøkler": [
      {
@@ -878,6 +880,23 @@
      {
       "kolonner": ["samleprosjekt_id"],
       "til": "koe.samleprosjekt",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
+   "koe.prosjekt_med_brev": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["created_at", "datetime2(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
       "til_kolonner": ["id"],
       "ved_sletting": "NO ACTION"
      }
@@ -1190,7 +1209,8 @@
      ["sakstype_sakstype", "nvarchar(40)", "NULL"],
      ["sakrelasjon_event_id", "nvarchar(36)", "NULL"],
      ["brevkommentar_forsoek_id", "bigint", "NULL"],
-     ["brevkommentar_id", "uniqueidentifier", "NULL"]
+     ["brevkommentar_id", "uniqueidentifier", "NULL"],
+     ["prosjekt_med_brev_id", "nvarchar(100)", "NULL"]
     ],
     "primærnøkkel": [],
     "unike": [],
@@ -1254,6 +1274,12 @@
       "kolonner": ["leveringskvittering_oppdrag_id", "leveringskvittering_operasjon"],
       "til": "koe.leveringskvittering",
       "til_kolonner": ["leveringsoppdrag_id", "operasjon"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["prosjekt_med_brev_id"],
+      "til": "koe.prosjekt_med_brev",
+      "til_kolonner": ["prosjekt_id"],
       "ved_sletting": "NO ACTION"
      },
      {
