@@ -178,13 +178,13 @@ describe('svaret på vederlaget og fristen i samme brev i den ordinære formen',
   });
 
   it('gir opp innsigelsen etter punkt 34.3.3 (VS-U77 punkt 10)', () => {
-    const JUSTERT = {
+    const justert = {
       beskrivelse: 'Spunt',
       oppgjoersform: 'enhetspriser',
       justert: true,
       varsel: { art: 'kravet' },
     };
-    const s = medKravene([JUSTERT]);
+    const s = medKravene([justert]);
     const svaret = (iTide: boolean) =>
       vederlagssvar(
         s,
@@ -193,7 +193,7 @@ describe('svaret på vederlaget og fristen i samme brev i den ordinære formen',
         null
       );
     s.send('BH', { type: 'brev', svar: [svaret(false)] });
-    s.send('TE', vederlagskrav([{ ...JUSTERT, id: p1I(s), beskrivelse: 'Spunt og peling' }]));
+    s.send('TE', vederlagskrav([{ ...justert, id: p1I(s), beskrivelse: 'Spunt og peling' }]));
     expect(samletSvar(s, svaret(true))).toContain(
       'Byggherren gir opp innsigelsen i brev K201-KOE-017-04 av 5. oktober 2026'
     );
