@@ -47,6 +47,7 @@ import {
   brevgrunnlagFor,
   PAABEROPELSE,
 } from './testbase.ts';
+import { lesKontraktsparter } from '../registrering.ts';
 
 const ENDRINGSORDRE = { hovedkategori: 'endring', underkategori: 'endringsordre' };
 const VEDERLAGSKRAV = {
@@ -167,13 +168,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         organisasjonsnummer: '987654321',
         postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
       };
-      const sett = (
+      const sett = async (
         representant: string,
         kopi: typeof teKopi,
         opplysninger: object = teOpplysninger
-      ) =>
-        o.datalag.base.pool
+      ) => {
+        const { base } = o.datalag;
+        const lest = await lesKontraktsparter(base.pool, o.prosjekt.id);
+        await base.pool
           .request()
+          .input('lest', JSON.stringify(lest))
+          .input('samme_totalentreprenor', true)
           .input('prosjekt', o.prosjekt.id)
           .input('byggherre', 'Byggherre AS')
           .input('totalentreprenor', 'Bygg AS')
@@ -189,6 +194,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           .input('te_opplysninger', JSON.stringify(opplysninger))
           .input('bh_opplysninger', '{"telefon":"21 80 21 80"}')
           .execute('koe_drift.sett_kontraktsparter');
+      };
 
       await sett('Per Vik', teKopi);
       try {

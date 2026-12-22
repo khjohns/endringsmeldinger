@@ -53,21 +53,28 @@ export async function lesKontraktsstatus(pool: Pool, prosjekt: string): Promise<
 export class VilkaaretMangler extends Error {}
 
 /**
- * En sending låser journalen for saken før statusen, så byttet kan bli vranglåsoffer når flere
- * sender samtidig. Basen har da rullet det tilbake, og det prøves på nytt, som i `transaksjon`.
+ * En sending låser journalen for saken før kontrakten, så en endring fra drift kan bli
+ * vranglåsoffer når flere sender samtidig. Basen har da rullet den tilbake, og den prøves på nytt,
+ * som i `transaksjon`.
  */
-async function settAktiv(pool: Pool, prosjekt: string, aktiv: boolean): Promise<boolean> {
+export async function medNyttForsoekVedVranglaas<T>(endre: () => Promise<T>): Promise<T> {
   for (let forsoek = 1; ; forsoek++)
     try {
-      const svar = await utenKontekst(pool)
-        .input('prosjekt', sql.NVarChar(4000), prosjekt)
-        .input('aktiv', sql.Bit, aktiv)
-        .execute<{ endret: boolean }>('koe_drift.sett_kontrakt_aktiv');
-      return svar.recordset[0].endret;
+      return await endre();
     } catch (feil) {
       if (feilnummer(feil) !== VRANGLAAS || forsoek >= VRANGLAASFORSOEK) throw feil;
       await new Promise((ok) => setTimeout(ok, 20 + Math.random() * 80 * forsoek));
     }
+}
+
+async function settAktiv(pool: Pool, prosjekt: string, aktiv: boolean): Promise<boolean> {
+  const svar = await medNyttForsoekVedVranglaas(() =>
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('aktiv', sql.Bit, aktiv)
+      .execute<{ endret: boolean }>('koe_drift.sett_kontrakt_aktiv')
+  );
+  return svar.recordset[0].endret;
 }
 
 /**
