@@ -20,6 +20,9 @@ Del av [vedtaksskillen](SKILL.md). Leses når orkestratoren fører en vedtaks-PR
   Det som krever skjønn, er kontrollert én gang, da spørsmålet ble stilt
   ([«Kontrollene før spørsmålene stilles»](kontroller.md)). Kommer et svar som ikke
   passer på et alternativ, stilles et oppfølgingsspørsmål.
+- **Tabellen eller tegningen** fra [spørsmålet](kontroller.md) står i en egen fil i
+  `docs/vedtaksregister/`, og `folge` lenker til den og sier at vedtaksteksten gjelder ved
+  motstrid. Hver rad i en tabell har en ID, som testen viser til, og kilden sin.
 - **Et nytt tillegg på et samlevedtak.** Varsler `vedtaksregister.py` at et tillegg som ikke
   står på `main`, kommer på et samlevedtak med andre tillegg, leser subagenten i kontrollen
   under tilleggene mot hverandre: sier to av dem ulike ting om det samme, eller endrer det nye
