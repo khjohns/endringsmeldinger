@@ -46984,3 +46984,86 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Ja, prosjektnavnet i nye brev følger navnet i økonomisystemet.'''
+
+[[gruppe.vedtak]]
+id = "EO-U65"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 1 av 4, ordrett: «Byggherren godtar ikke enhetsprisene i kravet og ber om et tilbud. Kan totalentreprenøren svare med 40 000 kr i fast sum?» Eksempelet spørsmålene bygger på, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren er uenig og bestrider fradraget. Du har alt bestemt at kravet da ikke skal ha et fast beløp (EO-U58).» Spørsmålene og alternativene står ordrett i [7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A, A». Svaret gjelder spørsmål 1–4 i rekkefølge ([7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134)). Lest som A i spørsmål 1.'''
+forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "snevrer inn", vedtak = "ov-u115" }]
+folge = '''
+Snevrer inn siste setning i EO-U58, som sier at kravet mot et fradrag uten beløp har «den vanlige formen uten samlet beløp». Snevrer inn siste setning i OV-U115 punkt 5a, «Løsningen registrerer og viser kravet om tilbud, og utleder ingen virkning eller frist av det», fordi kravet om tilbud her avgjør om fast sum godtas. Resten av punkt 5a står. Spørsmålet ble stilt uten forhold, og forholdene er satt da posten ble ført. Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja, når byggherren har bedt om tilbud for den posten. Ellers avviser løsningen nettopp det byggherren ba om.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Byggherren kan ikke be om tilbud i en slik sak.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Nei. Totalentreprenøren må sende tilbudet utenfor løsningen.'''
+
+[[gruppe.vedtak]]
+id = "EO-U66"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 2 av 4, ordrett: «Totalentreprenøren har alt krevd 40 000 kr i en e-post, og vil legge den til i saken. Skal løsningen ta imot den?» Eksempelet spørsmålene bygger på, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren er uenig og bestrider fradraget. Du har alt bestemt at kravet da ikke skal ha et fast beløp (EO-U58).» Spørsmålene og alternativene står ordrett i [7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A, A». Svaret gjelder spørsmål 1–4 i rekkefølge ([7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134)). Lest som A i spørsmål 2.'''
+forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "snevrer inn", vedtak = "ov-u123" }]
+folge = '''
+«Regelen» er regelen i EO-U58 om formen på og beløpet i et krav som bestrider et fradrag. Innsnevringen gjelder begge leddene: et fradrag uten beløp og et fradrag med beløp. [#3243](https://github.com/khjohns/endringsmeldinger/pull/3243) beskriver A slik: «Regelen gjelder bare krav som sendes fra løsningen. Et krav som faktisk er sendt, kan legges til, og det gjelder også for regelen om et fradrag med beløp.» Snevrer inn OV-U123 punkt 10, «Et valg godtas der den samme handlingen sendt fra løsningen ville vært godtatt», for et slikt krav. OV-U118 gjelder prøvingen mot kravversjonene i sporet og er uendret. Spørsmålet ble stilt uten forhold, og forholdene er satt da posten ble ført. Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja. Regelen gjelder bare krav som sendes fra løsningen. Et brev som er sendt, er sendt, og saken må kunne vise det. Det samme skal da gjelde når fradraget har et beløp.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Kravet avvises også når det legges til.'''
+
+[[gruppe.vedtak]]
+id = "EO-U67"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3231"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12 som spørsmål 3 av 4, ordrett: «Kan byggherren gi et fradrag uten beløp i den særskilte vederlagsjusteringen (rigg, drift og nedsatt produktivitet)?» Eksempelet spørsmålene bygger på, ordrett: «Byggherren trekker fra arbeid etter enhetsprisene i en endringsordre, uten å oppgi beløp. Totalentreprenøren er uenig og bestrider fradraget. Du har alt bestemt at kravet da ikke skal ha et fast beløp (EO-U58).» Spørsmålene og alternativene står ordrett i [7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A, A». Svaret gjelder spørsmål 1–4 i rekkefølge ([7955970134](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7955970134)). Lest som A i spørsmål 3.'''
+forhold = [{ art = "presiserer", vedtak = "gfk-u38" }]
+folge = '''
+GFK-U38 gjelder et fradrag «for det som går ut av kontraktsarbeidet, etter kontraktens eller justerte enhetspriser, uten samlet beløp», og nevner ikke den særskilte vederlagsjusteringen. Spørsmålet gjelder ikke et fradrag med beløp. [#3243](https://github.com/khjohns/endringsmeldinger/pull/3243) beskriver A slik: «Endringsordren avvises når den særskilte vederlagsjusteringen er et fradrag uten beløp.» Spørsmålet viste til GFK-U38, og arten av forholdet er satt da posten ble ført. Bygges i #3231.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nei. Fradrag uten beløp gjelder arbeid som går ut av kontrakten, og regnes etter enhetspriser (GFK-U38).'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja.'''
