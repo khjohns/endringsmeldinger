@@ -94,7 +94,7 @@ export interface Blankettdel extends Delnavn {
 
 /**
  * Det ett spor gir blanketten. En funksjon som mangler eller gir `null`, betyr at sporet ikke har
- * blankettform for elementet, og da får hele brevet den ordinære formen.
+ * blankettform for elementet, og da har brevet ikke blankettform.
  */
 export interface Sporsblankett {
   /** Kravet, uten «Forholdet» og «Forbehold», som er felles. */

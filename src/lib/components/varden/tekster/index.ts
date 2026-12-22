@@ -27,13 +27,7 @@ export {
   VALG,
   VARSELNAVN,
 } from './felles';
-export {
-  grunntekst,
-  leselinjene,
-  oppgivelsestekst,
-  standpunkttekst,
-  type IkkeGitt,
-} from './standpunkt';
+export { grunntekst, leselinjene, oppgivelsestekst, standpunkttekst } from './standpunkt';
 export * from './svaret';
 export * from './hodet';
 export * from './handlingene';

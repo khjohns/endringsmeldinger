@@ -7,34 +7,28 @@
 
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
-import { tekstenIDelen, FORBEHOLDET as PUNKTET_FORBEHOLD } from '../format/brevet.ts';
+import { FORBEHOLDET as PUNKTET_FORBEHOLD } from '../format/brevet.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
-  DELEN,
-  FORBEHOLD_FOR,
-  FORBEHOLDET,
-  FRISTKRAV,
-  FRIST_FULLT,
   fastSum,
   justert,
-  MOT,
   PAABEROPELSE,
-  iOrdinaerForm,
   sak,
   sakMedKrav,
   svar,
   tekst,
-  VEDERLAG_DELVIS,
   vederlagskrav,
   vederlagssvar as svaretPaaVederlaget,
 } from './brevsak.ts';
+import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
+import { svarpunkteneIVederlaget } from '../spor/vederlag/tekst.ts';
+import { lagretSamletSvar } from './lagretordinaert.ts';
 
 type Saken = ReturnType<typeof sak>;
 
 const FORBEHOLD_V = 'Byggherrens forbehold for hele svaret på vederlagskravet.';
-const FORBEHOLD_F = 'Byggherrens forbehold for hele svaret på fristkravet.';
 const vederlagssvar = (s: Saken, kravposter: Record<string, Data>, resten: Data = {}) =>
   svaretPaaVederlaget(s, kravposter, resten, FORBEHOLD_V);
 
@@ -46,15 +40,6 @@ const rutenFor = (rad: Journalrad, post: 'P1' | 'P2') =>
   avsnittet(rad, '2 Vederlagsjustering')
     .split(/\n\n(?=P\d\t)/)
     .find((r) => r.startsWith(`${post}\t`))!;
-/** Lagslinjene i punktet med overskriften som begynner med `punkt`. */
-const lagslinjeneI = (rad: Journalrad, punkt: string) => {
-  const oppbygning = tekst(rad).find((a) => a.overskrift?.startsWith(punkt))?.oppbygning;
-  return oppbygning?.art === 'avsnitt'
-    ? (oppbygning.deler ?? [])
-        .filter((d) => d.art === 'lagslinje')
-        .map((d) => lest(tekstenIDelen(d)))
-    : [];
-};
 const avsnittet = (rad: Journalrad, punkt: string) =>
   lest(tekst(rad).find((a) => a.overskrift?.startsWith(punkt))!.laast);
 
@@ -115,31 +100,6 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     expect(p2).not.toMatch(/varsel/i);
   });
 
-  it('LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» i den ordinære formen når svaret på fristen står subsidiært til det, og blanketten har ingen etikett (LV-U107)', () => {
-    expect(avsnittet(toKravposterEtterAvslag(), '1 Forholdet')).not.toContain('Prinsipalt');
-    const s = sakMedKrav();
-    const samlet = {
-      type: 'brev',
-      svar: [
-        svar('forhold', s.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
-        svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
-        svar('frist', s.krav('frist'), ...FRIST_FULLT),
-      ],
-    };
-    const ordinaert = iOrdinaerForm(() => s.send('BH', samlet));
-    expect(lagslinjeneI(ordinaert, '1.')).toEqual(['Prinsipalt']);
-    const t = sakMedKrav();
-    const blankett = t.send('BH', {
-      ...samlet,
-      svar: [
-        svar('forhold', t.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
-        svar('vederlag', t.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
-        svar('frist', t.krav('frist'), ...FRIST_FULLT),
-      ],
-    });
-    expect(avsnittet(blankett, '1 Forholdet')).not.toContain('Prinsipalt');
-  });
-
   it('LV-U78: varselet etter punkt 34.1.3 står i ruten for den særskilte justeringen, med beløpet etter begrensningen, og tabellen har begge beløpene (LV-U97 punkt 2, LV-U108)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -185,47 +145,15 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     );
   });
 
-  /** Svar på vederlaget og fristen i samme brev mens forholdet er ubesvart. */
-  function toSvarUtenSvarPaaForholdet() {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', vederlagskrav([fastSum('Ny fundamentering', 125000)]));
-    s.send('TE', FRISTKRAV);
-    return iOrdinaerForm(() =>
-      s.send('BH', {
-        type: 'brev',
-        svar: [
-          vederlagssvar(s, {
-            P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 },
-          }),
-          svar(
-            'frist',
-            s.krav('frist'),
-            { frist_varsel_ok: false, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 10 },
-            { resultat: 'avslaatt', godkjent_dager: 0 },
-            FORBEHOLD_F
-          ),
-        ],
-      })
-    );
-  }
-
-  it('LV-U81: brevet har ett punkt «Forbehold», sist, med forbeholdet om forholdet én gang og så byggherrens forbehold for hvert svar med navnet på kravet', () => {
-    const rad = toSvarUtenSvarPaaForholdet();
-    const avsnitt = tekst(rad);
-    const forbehold = avsnitt.filter((a) => a.punkt === PUNKTET_FORBEHOLD);
-    expect(forbehold).toHaveLength(2);
-    expect(avsnitt.slice(-2)).toEqual(forbehold);
-    expect(forbehold.map((a) => lest(a.laast))).toEqual([
-      `${overskriftene(rad).at(-1)}\n\n${lest(FORBEHOLDET)}\n\n${FORBEHOLD_FOR.vederlag}`,
-      FORBEHOLD_FOR.frist,
-    ]);
-    expect(forbehold.map((a) => a.utdypning)).toEqual([FORBEHOLD_V, FORBEHOLD_F]);
-    expect(overskriftene(rad).filter((o) => o.endsWith('Forbehold'))).toHaveLength(1);
+  it('LV-U78, KA-U57 (c): punktet for kravposten i skjemaet heter kravposten med betegnelsen og beskrivelsen', () => {
+    const krav = sakMedKrav().u().spor.vederlag.gjeldendeKrav!;
+    expect(
+      svarpunkteneIVederlaget(krav, null, GJELDENDE_REGLER).find((p) => p.punkt === 'P1')
+    ).toEqual({ punkt: 'P1', overskrift: 'P1 Ny fundamentering (punkt 34.1.1)' });
   });
 
   it('LV-U81: leseren godtar forbeholdet for et svar sist i brevet, men ikke et annet punkt i svaret etter det (LV-U70, MM-U2)', () => {
-    const rad = toSvarUtenSvarPaaForholdet();
+    const rad = lagretSamletSvar(sakMedKrav());
     const lesMed = (brevtekst: Avsnitt[]) =>
       lesJournal([{ ...rad, data: { ...rad.data, brevtekst } }], KJERNE.leserformat)[0]!;
     const avsnitt = tekst(rad);
@@ -245,41 +173,5 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
       art: 'ukjent',
       grunn: expect.stringContaining('et avsnitt i brevteksten gjelder ikke ett element i brevet'),
     });
-  });
-
-  it('«12 A» i #2337: avslaget av forholdet fra et tidligere brev står som punktet «Forholdet» én gang, i den første delen, og den neste delen nevner det i lagslinjen', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('BH', {
-      type: 'brev',
-      svar: [
-        svar('forhold', s.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
-      ],
-    });
-    s.send('TE', vederlagskrav([fastSum('Ny fundamentering', 125000)]));
-    s.send('TE', FRISTKRAV);
-    const rad = iOrdinaerForm(() =>
-      s.send('BH', {
-        type: 'brev',
-        svar: [
-          vederlagssvar(s, {
-            P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 },
-          }),
-          svar(
-            'frist',
-            s.krav('frist'),
-            { frist_varsel_ok: true, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 10 },
-            { resultat: 'delvis_godkjent', godkjent_dager: 10 },
-            FORBEHOLD_F
-          ),
-        ],
-      })
-    );
-    expect(overskriftene(rad).filter((o) => o.endsWith('Forholdet'))).toEqual(['1. Forholdet']);
-    expect(overskriftene(rad).indexOf('1. Forholdet')).toBe(
-      overskriftene(rad).indexOf(DELEN.vederlag) + 1
-    );
-    const dagene = lagslinjeneI(rad, overskriftene(rad).find((o) => o.includes('Dagene'))!);
-    expect(dagene).toEqual([`Subsidiært, hvis ${MOT.forholdet} ikke fører frem`]);
   });
 });

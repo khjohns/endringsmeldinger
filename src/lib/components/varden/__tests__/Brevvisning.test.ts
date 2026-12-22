@@ -14,8 +14,6 @@ import {
   brevrefFra,
   type Gjelderlinje,
 } from '#lib/components/varden/tekster/index.ts';
-import type { Avsnitt } from '#kjerne/typer.ts';
-import { SVAR_MED_TABELL } from '../../../../routes/demo/komponenter/svarmedtabell';
 
 const linja = (l: Gjelderlinje) => `${l.foer}${l.lenke ?? ''}${l.etter}`;
 
@@ -31,85 +29,23 @@ const brev = (ekstra: Record<string, unknown> = {}) =>
     ...ekstra,
   });
 
-describe('et sendt brev med frosset oppbygning (MM-U57)', () => {
-  const vis = (avsnitt: Avsnitt) => brev({ avsnitt: [avsnitt] });
-
-  it('fremhever lagslinjen fra avsnittsdelen også med en annen ordlyd (LV-U34)', () => {
-    const fetLagslinje = () => screen.getByTestId('laast-tekst').querySelector('.lagslinje b');
-    const oppbygning = {
-      art: 'avsnitt',
-      deler: [
-        {
-          art: 'lagslinje',
-          etikett: 'I andre rekke',
-          fortsettelse: ' – dersom innsigelsen fører frem.',
-        },
-        { art: 'tekst', tekst: 'Subsidiært' },
-      ],
-    } satisfies Avsnitt['oppbygning'];
-    vis({
-      gjelder: 'svar',
-      punkt: 'P1',
-      laast: 'I andre rekke – dersom innsigelsen fører frem.\n\nSubsidiært',
-      oppbygning,
-    });
-    expect(fetLagslinje()?.textContent).toBe('I andre rekke');
-    expect(screen.getByText('Subsidiært')).toHaveTextContent('Subsidiært');
-    expect(screen.getByText('Subsidiært')).not.toHaveClass('lagslinje');
-  });
-
-  it('viser lagrede avsnittsgrenser og fremhever kravpostens betegnelse (KA-U53, LV-U70)', () => {
-    const avsnittene = () => [...screen.getByTestId('laast-tekst').querySelectorAll('p')];
-    vis({
-      gjelder: 'krav',
-      punkt: 'P1',
-      laast: 'Arbeidspost 1: Fundamentet. Kravet gjelder arbeid.',
-      oppbygning: {
-        art: 'avsnitt',
-        deler: [
-          { art: 'kravpost', betegnelse: 'Arbeidspost 1', fortsettelse: ': Fundamentet.' },
-          { art: 'tekst', tekst: 'Kravet gjelder arbeid.' },
-        ],
+it('viser hele den låste teksten i et punkt, med overskriften for seg (#1824)', () => {
+  brev({
+    avsnitt: [
+      {
+        gjelder: 'endringsordre',
+        punkt: 'endringen',
+        overskrift: 'Endringen',
+        laast: 'Endringen\n\nByggherren pålegger endringen.\n\nDen gjelder kulverten.',
       },
-    });
-    expect(avsnittene().map((p) => p.textContent)).toEqual([
-      'Arbeidspost 1: Fundamentet.',
-      'Kravet gjelder arbeid.',
-    ]);
-    expect(avsnittene()[0]?.querySelector('b')?.textContent).toBe('Arbeidspost 1');
+    ],
   });
-
-  it('viser kolonner, poster og sum fra den lagrede tabellen (OV-U73)', () => {
-    const rader = [
-      ['Post', 'Godkjent'],
-      ['P1', '10 kr'],
-      ['Sum', '10 kr'],
-    ];
-    vis({
-      gjelder: 'svar',
-      punkt: 'oversikt',
-      laast: 'Post Godkjent beløp\nP1 10 kr\nTil sammen 10 kr',
-      oppbygning: {
-        art: 'tabell',
-        rader: [['Post', 'Godkjent beløp'], rader[1], ['Til sammen', '10 kr']],
-      },
-    });
-    expect(screen.getByRole('columnheader', { name: 'Godkjent beløp' })).toBeVisible();
-    expect(screen.getByRole('rowheader', { name: 'Til sammen' }).closest('tr')).toHaveClass('sum');
-  });
-
-  it('viser lagslinjene og oversiktstabellen i komponentdemoens svar (#2547)', () => {
-    brev({ avsnitt: SVAR_MED_TABELL });
-    expect(screen.getByRole('columnheader', { name: 'Videre subsidiært' })).toBeVisible();
-    expect(screen.getAllByRole('row')).toHaveLength(4);
-    const linjer = screen.getByTestId('laast-tekst').querySelectorAll('.lagslinje b');
-    expect(Array.from(linjer, (linje) => linje.textContent)).toEqual([
-      'Prinsipalt',
-      'Subsidiært',
-      'Subsidiært',
-      'Videre subsidiært',
-    ]);
-  });
+  expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Endringen');
+  const avsnittene = screen.getByTestId('laast-tekst').querySelectorAll('p');
+  expect(Array.from(avsnittene, (p) => p.textContent)).toEqual([
+    'Byggherren pålegger endringen.',
+    'Den gjelder kulverten.',
+  ]);
 });
 
 describe('Brevhodet', () => {

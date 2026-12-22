@@ -6,7 +6,7 @@
 
 import { ENDRINGSORDRENS_ORD, kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
-import { ENDRINGSORDREPUNKTENE, FORBEHOLDET, OVERSIKTEN, tekstenIDelen } from '../format/brevet.ts';
+import { ENDRINGSORDREPUNKTENE, FORBEHOLDET } from '../format/brevet.ts';
 import {
   hjemmelenI,
   innsigelsesnoekkel,
@@ -16,13 +16,7 @@ import {
 } from '../format/blanketten.ts';
 import type { Avsnitt, Blankett } from '../typer.ts';
 
-export {
-  dager,
-  INNSIGELSEN_MOT,
-  KORRESPONDANSETYPEN,
-  medHardeMellomrom,
-  vilkaaretILagslinjen,
-} from './ordlyd.ts';
+export { dager, KORRESPONDANSETYPEN, medHardeMellomrom } from './ordlyd.ts';
 
 /** Kroner med ordene i brevet (`kronerAvOere`), avrundet til hele øre som reglene runder (`beloep`). */
 export const kroner = (n: number): string => kronerAvOere(beloep(n)!);
@@ -38,9 +32,6 @@ export function iLagene<T>(ledd: T[], plass: (l: T) => number | null, foerste: n
     .sort((a, b) => a.k - b.k)
     .map(({ l }) => l);
 }
-
-/** Punktet med innledningen i svaret, først i brevet og uten overskrift. */
-export const INNLEDNINGEN = 'innledning';
 
 /**
  * Punktet med forholdet i svaret på vederlaget og fristen: det første laget når forholdet er
@@ -89,36 +80,24 @@ export function partensTekst(
   return { partstekst: a.utdypning, ledetekst: a.ledetekst ?? null };
 }
 
-/** Et punkt for en kravpost har kravpostens faste betegnelse som navn (KA-U53). */
-export const erKravpostpunkt = (punkt: string | undefined): boolean =>
-  punkt !== undefined && /^P[1-9]\d*$/.test(punkt);
-
 /** Punktet med akseptfristen sist i svaret (HF-U23 punkt 2, arbeidsvalget 14.11 i #502). */
 export const AKSEPTFRISTEN = 'akseptfrist';
 
 /**
- * Punktene i svaret uten utdypning (LV-U71; forholdet etter #2145, LV-U41, MM-U50; akseptfristen
- * etter HF-U23 punkt 5).
+ * Delene uten begrunnelse (LV-U71; forholdet etter #2145, LV-U41, MM-U50; akseptfristen etter
+ * HF-U23 punkt 5). Forbeholdet har sitt eget felt i svaret.
  */
-export const UTEN_BEGRUNNELSE_I_SVARET: readonly string[] = [
-  INNLEDNINGEN,
-  OVERSIKTEN,
+const UTEN_BEGRUNNELSE: ReadonlySet<string> = new Set([
   FORHOLDET,
   AKSEPTFRISTEN,
-];
-
-// Forbeholdet har sitt eget felt i svaret.
-const UTEN_BEGRUNNELSE = new Set([...UTEN_BEGRUNNELSE_I_SVARET, FORBEHOLDET, SAMMENDRAGET]);
+  FORBEHOLDET,
+  SAMMENDRAGET,
+]);
 
 /** Et punkt i brevet som tar en begrunnelse (`punkteneMedBegrunnelse`). */
 export interface PunktMedBegrunnelse {
   punkt: string;
   overskrift?: string;
-  /**
-   * Avsnittet som navngir kravposten, først i punktet: i et trekk, og i en kravpost i et krav sendt
-   * før posten fikk overskriften (KA-U53, #2857).
-   */
-  kravpost?: string;
   /** Overskriften, eller det første avsnittet i et punkt uten overskrift. */
   foerstIPunktet: string;
 }
@@ -177,33 +156,12 @@ function utenGjentatte(stedene: { gjelder: string; sted: PunktMedBegrunnelse }[]
   return stedene.filter((s, i) => siste.get(noekkelen(s)) === i).map(({ sted }) => sted);
 }
 
-const punkteneMed = (
-  avsnitt: readonly Avsnitt[],
-  uten: ReadonlySet<string>
-): PunktMedBegrunnelse[] =>
-  utenGjentatte(
-    avsnitt.flatMap((a) => punkteneI(a, uten).map((sted) => ({ gjelder: a.gjelder, sted })))
-  );
-
-const punkteneI = (a: Avsnitt, uten: ReadonlySet<string>): PunktMedBegrunnelse[] => {
-  if (a.punkt === undefined || uten.has(a.punkt)) return [];
-  if (a.oppbygning?.art === 'blankett') return stedeneIBlanketten(a, a.oppbygning);
-  const foerste = a.oppbygning?.art === 'avsnitt' ? a.oppbygning.deler?.[0] : undefined;
-  return [
-    {
-      punkt: a.punkt,
-      ...(a.overskrift === undefined ? {} : { overskrift: a.overskrift }),
-      ...(foerste?.art === 'kravpost' ? { kravpost: tekstenIDelen(foerste) } : {}),
-      foerstIPunktet:
-        a.overskrift ?? (foerste ? tekstenIDelen(foerste) : a.laast.split('\n\n', 1)[0]!),
-    },
-  ];
-};
-
-/**
- * LV-U71: punktene i brevet som tar en begrunnelse, i brevets rekkefølge. Kravposten står i
- * overskriften, i vederlagskravet (#2857) og i byggherrens svar (LV-U78). I et trekk, og i et krav
- * sendt før #2857, er den avsnittet først i punktet.
- */
+/** LV-U71: stedene i en blankett som tar en begrunnelse, i brevets rekkefølge. */
 export const punkteneMedBegrunnelse = (avsnitt: readonly Avsnitt[]): PunktMedBegrunnelse[] =>
-  punkteneMed(avsnitt, UTEN_BEGRUNNELSE);
+  utenGjentatte(
+    avsnitt.flatMap((a) =>
+      a.punkt === undefined || UTEN_BEGRUNNELSE.has(a.punkt) || a.oppbygning?.art !== 'blankett'
+        ? []
+        : stedeneIBlanketten(a, a.oppbygning).map((sted) => ({ gjelder: a.gjelder, sted }))
+    )
+  );

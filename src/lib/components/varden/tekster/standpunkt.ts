@@ -24,25 +24,16 @@ export const grunntekst = haerdet((grunn: Subsidiaergrunn, du: boolean, brev: Br
 );
 
 /**
- * Om innsigelsen etter § 34.4 sier at varselet «ikke ble gitt eller kom for sent», som brevet sier
- * det: `foer` i brevet innsigelsen ble gjort gjeldende i, som oppgivelsen gjengir, og `svaret` i
- * svaret selv (`ikkeGittIBrevet` og `utenRegistrertVarselForPosten` i `#lib/kjernesak`, VS-U121).
- */
-export interface IkkeGitt {
-  foer: boolean;
-  svaret: boolean;
-}
-
-/**
  * Standpunktet i den lukkede kravposten, kort og uten kravposten, som raden navngir (prototype v3,
  * `leselinje`). Bare standpunktene til oppgjørsformen, beløpet, varselet etter § 34.3.3 eller
- * § 34.4 og justeringen gjelder én kravpost; ellers `null`.
+ * § 34.4 og justeringen gjelder én kravpost; ellers `null`. `ikkeGitt` er at innsigelsen etter
+ * § 34.4 i svaret sier «ikke ble gitt eller kom for sent» (`utenRegistrertVarselForPosten`, VS-U121).
  */
 function kortStandpunkt(
   s: Standpunkt,
   krevd: number | undefined,
   oppgir: boolean,
-  ikkeGitt: IkkeGitt
+  ikkeGitt: boolean
 ): string | null {
   switch (s.art) {
     case 'oppgjoersform': {
@@ -63,8 +54,8 @@ function kortStandpunkt(
       // VS-U63: etter punkt 34.4 er «i tide» at byggherren gir opp innsigelsen.
       if (s.hjemmel === '34.4')
         return s.iTide
-          ? `Gir opp innsigelsen om at varselet etter punkt 34.4 ${innsigelsesordene('34.4', ikkeGitt.foer)}`
-          : `Gjør gjeldende at varselet etter punkt 34.4 ${innsigelsesordene('34.4', ikkeGitt.svaret)}`;
+          ? `Gir opp innsigelsen om at varselet etter punkt 34.4 ${innsigelsesordene('34.4')}`
+          : `Gjør gjeldende at varselet etter punkt 34.4 ${innsigelsesordene('34.4', ikkeGitt)}`;
       if (s.hjemmel !== '34.3.3') return null;
       // VS-U77 punkt 10: «i tide» etter en innsigelse som står, er at innsigelsen gis opp.
       if (s.iTide && oppgir)
@@ -91,7 +82,7 @@ function leselinjeneMedVanligeMellomrom(
   post: Kravpost,
   vilkaar: (innsigelser: Innsigelsen[], heller?: boolean) => string,
   innsigelsenStaar = false,
-  ikkeGitt: IkkeGitt = { foer: true, svaret: true }
+  ikkeGitt = true
 ): string[] {
   // Vilkåret står én gang for standpunktene i samme lag (#2182), med innsigelsene som rammer
   // kravposten (`vilkaaretFor`). Bare et vilkår etter et annet for posten sier «heller ikke»

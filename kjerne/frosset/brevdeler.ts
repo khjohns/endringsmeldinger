@@ -7,21 +7,11 @@
 import { partensTekster } from '../format/blanketten.ts';
 import { datoForDokumentet, erRegistrert, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
-import type { Regelsett } from '../regler/regelsett.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
-import {
-  datoMedOrd,
-  medBeskrivelsen,
-  KUNNSKAPSDATOEN,
-  kravetErstatter as kravetErstatterIBrevet,
-  medEksMva,
-  OMTALEN,
-  VARSELET_GITT,
-} from './ordlyd.ts';
+import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN } from './ordlyd.ts';
 import { erKravspor, erVarselhjemmel } from '../typer.ts';
 import type {
-  Avsnittsdel,
   Dokument,
   Domenehendelse,
   Krav,
@@ -73,11 +63,6 @@ export interface Saken {
    * (`varselForKravposteneISvaret`).
    */
   varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
-  /**
-   * VS-U121: kravpostene med et standpunkt til varselet etter § 34.4 i et svar på kravet i brevet,
-   * der saken ikke har noe registrert varsel for posten (`varseletForKravposten`).
-   */
-  utenRegistrertVarsel: readonly string[];
   /**
    * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et registrert varsel eller et
    * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
@@ -293,23 +278,6 @@ export interface Tekst {
 }
 
 /**
- * Et punkt i brevteksten for ett element (#1824, LV-U34): navnet på punktet i elementet, som
- * lagres som `punkt` (LV-U70), overskriften uten nummeret, eller `null` for et punkt under
- * overskriften foran og for et punkt uten overskrift, og avsnittene. Nummeret settes når hele
- * brevet er laget. Et element uten navngitte punkter blir ett avsnitt.
- */
-export interface Brevpunkt {
-  punkt?: string;
-  overskrift: string | null;
-  avsnitt: (string | Avsnittsdel)[];
-  oversikt?: Oversikten;
-  /** Overskriften har ikke nummer, som overskriften på svaret på hvert krav (LV-U80, LV-U34). */
-  unummerert?: true;
-  /** Punktet har navn parten har gitt, så «NS 8407» tas ikke bort der (#2857, KA-U79). */
-  beholdNs?: true;
-}
-
-/**
  * Partens utdypning per element i brevet, for hele elementet og per punkt, med punktet som
  * nøkkel (B-13 om begrunnelsestekst, LV-U71). Appen tolker den ikke (KA-U19).
  */
@@ -322,10 +290,6 @@ export interface Utdypning {
   /** Forbeholdet i et krav (KA-U82, LV-U74). */
   forbehold?: string;
 }
-
-/** KA-U52 punkt 4, LV-U56: setningen om kravversjonen et krav erstatter. */
-export const kravetErstatter = (erstatter: string, j: Journalen): string =>
-  kravetErstatterIBrevet(j.brevet(j.krav(erstatter).dokument));
 
 /** Kravversjonene før `k` i sporet, eldste først. */
 export function tidligere(k: Krav, j: Journalen): Krav[] {
@@ -345,81 +309,11 @@ export function kravpostenI(krav: Krav, gjelder: string): Kravpost {
 export interface Sporsbrevtekst {
   /** Det et svar eller en aksept gjelder, med kontraktens ord (LV-U4 punkt 4 og 6, LV-U41). */
   svaretGjelder(krav: Krav): string;
-  /** Kravet (LV-U4 punkt 2–3) i punkter. */
-  krav(k: Krav, t: Tekst, regler: Regelsett): Brevpunkt[];
-  /**
-   * Punktet partens utdypning for hele kravet står i, når den er et eget punkt sist i kravet
-   * (LV-U71).
-   */
-  utdypningensPunkt?: { punkt: string; overskrift: string };
   /** Kravet i sporet med kontraktens ord, når kravet har et: «kravet om <…>». */
   kravetOm?: string;
-  /** Innledningen i byggherrens svar, uten setningene om byggherrens forrige svar (LV-U34, LV-U41, LV-U73). */
-  innledning(krav: Krav, t: Pick<Tekst, 'j'>): string;
-  /** Delene i blankettform (#3161). Uten dem får hele brevet den ordinære formen. */
-  blankett?: Sporsblankett;
-  /** Punktene i byggherrens svar, i brevets rekkefølge (LV-U34, LV-U78). */
-  temaer(krav: Krav, t: Tekst, regler: Regelsett): Tema[];
-  /**
-   * Punktene der hvert standpunkt er uten lag, står etter forholdets punkt og foran de andre
-   * punktene, i temaenes rekkefølge innbyrdes (LV-U89, LV-U85 punkt 1 og 2).
-   */
-  punkteneUtenLagFoerst?: true;
-  /**
-   * Punktet et standpunkt i svaret står i (LV-U34, LV-U78), eller `undefined` når sporet ikke har et eget
-   * punkt for det. Et standpunkt om rettidighet står da i punktet for bestemmelsen, og et annet
-   * avvises (`punktetFor`).
-   */
-  punktet(p: Standpunkt, krav: Krav): string | undefined;
-  /**
-   * Innsigelsen standpunktet er, som et senere lag bygger på, med navnet og postene den rammer
-   * (OV-U32, OV-U117, LV-U79), eller `null`.
-   */
-  vilkaaret(p: Standpunkt, krav: Krav): Vilkaar | null;
-  /** Posten standpunktet gjelder, når sporet har poster (LV-U78, LV-U34, OV-U32). */
-  posten?(p: Standpunkt): PostenISvaret;
-  /**
-   * Rettidigheten etter en bestemmelse i sporet som ikke gjelder et varsel: elementet brevet
-   * standpunktets `gjelder` står i. En protest omtaler påberopelsen da med det som kom for sent,
-   * ikke som for sen varsling.
-   */
-  rettidighetUtenVarsel?: Partial<Record<Hjemmel, (gjelder: string, j: Journalen) => string>>;
+  /** Delene i blankettform (#3161). */
+  blankett: Sporsblankett;
   varseletISvaret: Partial<Record<Hjemmel, string>>;
-  /**
-   * Følgen byggherren gjør gjeldende av at varselet etter en bestemmelse i sporet kom for sent, som
-   * leddsetningen etter «byggherren gjør gjeldende at varselet kom for sent, og», med «derfor» eller
-   * «derfor uansett».
-   */
-  foelgenAvSentVarsel?: Partial<Record<Hjemmel, (derfor: string) => string>>;
-  /** Varselet uten hjemmelen, og hjemmelen, når hjemmelen står sist i parentes (V8 i brevform C). */
-  varseletOgHjemmelen?: Partial<Record<Hjemmel, { varselet: string; hjemmel: string }>>;
-  /**
-   * Lagene står i teksten i svaret på kravet, ikke i lagslinjer (LV-U98 punkt 4, V13 i brevform C),
-   * med setningen om at det ikke er grunnlag for kravet når forholdet er avslått (punkt 3).
-   */
-  lagITeksten?: { ikkeGrunnlag: string; saerskiltPost: string };
-  /**
-   * Et annet varsel standpunktet om rettidighet også gjelder, som svaret nevner i parentes etter
-   * varselet (VS-U98), eller `null`.
-   */
-  annetVarsel?(
-    p: Extract<Standpunkt, { art: 'rettidighet' }>,
-    j: Journalen
-  ): Extract<Utsagn, { art: 'varsel' }> | null;
-  /**
-   * Tabellen over beløpene i svaret (LV-U97, OV-U73). `beloepene` har laget i sporet, eller `null`
-   * for et upåvirket beløp, `utregning` er utregningen i svaret, med beløpet for hver post i hvert
-   * lag, og `etiketten` gir betegnelsen for et lag i sporet, eller `null` når svaret har ett lag
-   * (OV-U32). `laget` gir laget i sporet for et standpunkt, eller `null` når det er upåvirket.
-   */
-  oversikt?(
-    krav: Krav,
-    beloepene: Lagbeloep[],
-    utregning: Record<string, unknown>,
-    standpunkter: readonly Standpunkt[],
-    etiketten: (lag: number) => string | null,
-    laget: (standpunkt: string) => number | null
-  ): Oversikten;
 }
 
 /**
@@ -427,15 +321,6 @@ export interface Sporsbrevtekst {
  * § 34.1.3 annet ledd (`null`), eller hele kravet (`undefined`).
  */
 export type PostenISvaret = string | null | undefined;
-
-/** En innsigelse et senere lag bygger på: navnet i lagslinjen og postene den rammer (LV-U79, OV-U117). */
-export interface Vilkaar {
-  navn: string;
-  rammer(post: PostenISvaret): boolean;
-}
-
-/** En innsigelse som rammer hele kravet, som innsigelsene i fristen (KA-U78). */
-export const helt = (navn: string): Vilkaar => ({ navn, rammer: () => true });
 
 /**
  * Elementet er et varsel som står alene (VS-U79), slik utledningen leser det
@@ -510,21 +395,6 @@ export interface Tema {
   overskrift: string | null;
 }
 
-/** Tabellen over beløpene i svaret (LV-U97, OV-U73) med nøklene til postene (`Avsnitt.poster`). */
-export interface Oversikten {
-  rader: string[][];
-  poster: string[];
-}
-
-/**
- * Posten og laget for et beløp byggherren godkjenner, til tabellen over beløpene (LV-U97). Beløpet
- * står i utregningen i svaret.
- */
-export interface Lagbeloep {
-  post: string;
-  plass: number | null;
-}
-
 /** Brevteksten i et spor med krav om vederlag eller frist. */
 export interface Kravsporsbrevtekst extends Sporsbrevtekst {
   kravetOm: string;
@@ -536,11 +406,6 @@ export interface Kravsporsbrevtekst extends Sporsbrevtekst {
 
 /** Standpunktet i hver art. */
 export type StandpunktIArt = { [K in Standpunktsart]: Extract<Standpunkt, { art: K }> };
-
-/** Teksten for standpunktet i en art som bare ett spor har, med kravet, svaret og journalen (#1783). */
-export type Standpunktstekster<A extends Standpunktsart> = {
-  [K in A]: (p: StandpunktIArt[K], krav: Krav, svar: Svar, j: Journalen) => string;
-};
 
 /** Brevet kan ikke sendes fra appen slik saken står, og kommandoen avvises med `regel`. */
 export class BrevetAvvises extends Error {
@@ -573,29 +438,4 @@ export function varseletFoer(
     iOmtalen: !!rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato,
     vedlagt: dokumentet.length > 0 && dokumentet.every((v) => vedlagte.has(v.vedlegg_id)),
   };
-}
-
-/**
- * Varselet gitt før kravet: «… ble gitt i» brevet det står i (VS-U55). Ligger dokumentet ved
- * kravet, er det lagt til i kravskjemaet, og brevet sier at det er vedlagt (VS-U51, VS-U53, #2857).
- * Ordlyden er design (U-14 i BF-14), og partene skrives fullt ut (`docs/sprak.md`, #1532).
- */
-export function gitt(varsel: string, om: string, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): string {
-  const { j } = t;
-  const brevet = j.brevet(j.dokumentetTil(varsel));
-  // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
-  const e = j.element(varsel);
-  const hva =
-    e.art === 'utsagn' && e.utsagn.art === 'varsel'
-      ? `${om}${medBeskrivelsen(e.utsagn.hjemmel, e.utsagn.arbeid)}`
-      : om;
-  const { rettet, iOmtalen, vedlagt } = varseletFoer(varsel, t);
-  const gitt = VARSELET_GITT.gittI(iOmtalen && rettet ? j.brevet(rettet.dokument) : undefined);
-  const etter =
-    rettet && !iOmtalen
-      ? VARSELET_GITT.rettet(j.brevet(rettet.dokument), norskDato(rettet.dato))
-      : '';
-  return vedlagt
-    ? VARSELET_GITT.vedlagt(hva, gitt, brevet, etter)
-    : VARSELET_GITT.iBrevet(hva, gitt, brevet, etter);
 }

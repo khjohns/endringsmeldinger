@@ -786,13 +786,13 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
   };
 
   it('varselet etter § 34.4 for sent: aksepten omfatter påberopelsen, og virkningen regnes ikke ut (K-1 i #1290, KA-U64, VS-U63)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] }
     );
     // Brevet sier at totalentreprenøren ikke varslet før arbeidet ble igangsatt, også når kravet er
     // varselet for posten (LV-U109).
-    expect(paaberopteVarsler(svaret, krav, u)).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
+    expect(paaberopteVarsler(svaret, krav)).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
     expect(STILLING.omfatter('34.4', 'vederlag', true)).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent. Hva påberopelsen betyr for kravet, er ikke vurdert her.'
     );
@@ -801,11 +801,11 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
   });
 
   it('kontrollsak: uten påberopelsen etter § 34.4 står ingen linje (VS-U63)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1' }] }
     );
-    expect(paaberopteVarsler(svaret, krav, u)).toEqual([]);
+    expect(paaberopteVarsler(svaret, krav)).toEqual([]);
   });
   // #2677: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen fra svaret før
   // (VS-U96 punkt 9 og 12), og aksepten av det omfatter innsigelsen (KA-U88 punkt 7).
@@ -818,22 +818,22 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
   });
 
   it('#2677: innsigelsen etter § 34.4 fra et tidligere svar står når et nytt svar ikke sier noe om varselet, og aksepten omfatter den (VS-U96 punkt 9 og 12, KA-U88 punkt 7)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] },
       nyttSvar({})
     );
     // Det nye svaret sier ikke noe om varselet; innsigelsen står bare i det brevet er lest med.
     expect(svaret.standpunkter.filter((s) => s.art === 'rettidighet')).toEqual([]);
-    expect(paaberopteVarsler(svaret, krav, u)).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
+    expect(paaberopteVarsler(svaret, krav)).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
   });
 
   it('#2677 kontrollsak: en innsigelse det nye svaret gir opp, står ikke (VS-U96 punkt 10 og 12)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] },
       nyttSvar({ varslet_i_tide: true })
     );
-    expect(paaberopteVarsler(svaret, krav, u)).toEqual([]);
+    expect(paaberopteVarsler(svaret, krav)).toEqual([]);
   });
 });
