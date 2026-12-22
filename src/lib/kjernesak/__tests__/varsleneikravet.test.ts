@@ -79,18 +79,22 @@ describe('varslene gitt før i kravet (#3224)', () => {
     expect(utsagn.map((x) => x.hjemmel)).toEqual(['34.1.2', '34.4']);
   });
 
-  it('lar en annen kravpost ha varselet i brevet når den første er gitt før (U-8 i BF-51)', async () => {
-    const { demosak, kjernesak, v, p, kommando } = await oppsett();
-    p.varsel = { ...tomtVarselvalg(), art: 'samme', som: '34.1.2' };
-    const p2 = nyKravpost(v);
-    Object.assign(p2, { beskrivelse: 'Masser', form: 'regningsarbeid' });
-    v.poster = [p, p2];
-    const krav = {
-      ...kommando(),
-      ...vederlagskravet(v, [REGNING[0], REGNING[0]]),
-    };
-    expect(harTekst(kjernesak.brev(krav, demosak.vedlegg, true) as never)).toBe(true);
-  });
+  it.each([
+    ['krever varsel', { form: 'regningsarbeid' }, REGNING[0]],
+    ['ikke krever varsel', { form: 'tilbud', beloep: '1000' }, null],
+  ] as const)(
+    'godtar en annen kravpost som %s, når den første er gitt før (U-8 i BF-51)',
+    async (_, form, varselet) => {
+      const { demosak, kjernesak, v, p, kommando } = await oppsett();
+      p.varsel = { ...tomtVarselvalg(), art: 'samme', som: '34.1.2' };
+      const p2 = nyKravpost(v);
+      Object.assign(p2, { beskrivelse: 'Masser', ...form });
+      v.poster = [p, p2];
+      const krav = { ...kommando(), ...vederlagskravet(v, [REGNING[0], varselet]) };
+      const brev = kjernesak.brev(krav, demosak.vedlegg, true);
+      expect(harTekst(brev as never), JSON.stringify(brev).slice(0, 300)).toBe(true);
+    }
+  );
 
   it('skriver ingen av radene når kravet avvises', async () => {
     const { demosak, kommando } = await oppsett();

@@ -4,7 +4,8 @@
  * registrerte varsler rett før kravet, slik kjernen gjør for punkt 33.4 i fristkravet. Fila slettes
  * når kjernen tar imot dem.
  */
-import type { Journalrad } from '#kjerne/typer.ts';
+import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
+import type { Journalrad, Kravpost } from '#kjerne/typer.ts';
 import type { VarseletFoerKravet } from '#lib/components/varden/vederlagskrav.ts';
 import { brevfeltene, harTekst } from './brevtekst';
 import type { Demosak } from './demosak';
@@ -12,15 +13,16 @@ import { BREVFELTENE, type Kjernesakkontekst } from './kontekst.svelte.ts';
 
 type Kommando = Record<string, unknown>;
 type Dokument = { dokumentasjon: string[] } & Record<string, unknown>;
-type Post = { oppgjoersform?: string; varsel?: { art: string; varsel?: unknown } };
+type Post = Pick<Kravpost, 'oppgjoersform' | 'justert'> & {
+  id?: string;
+  varsel?: { art: string; varsel?: unknown };
+};
 
 /** Dokumentet en kravpost oppgir som varselet sitt, eller `undefined`. */
 const dokumentetI = (p: Post) =>
   p.varsel?.art === 'gitt' && typeof p.varsel.varsel === 'object'
     ? (p.varsel.varsel as Dokument)
     : undefined;
-
-const hjemmelFor = (p: Post) => (p.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3');
 
 /** Hele opplysningen, så to ulike datoer for samme fil ikke blir én registrering. */
 const noekkel = (d: Dokument) => JSON.stringify([...d.dokumentasjon].sort()) + JSON.stringify(d);
@@ -45,13 +47,13 @@ export function delOpp(kommando: Kommando) {
     const d = dokumentetI(p);
     const g = d && grupper.get(noekkel(d));
     if (!g) return;
-    g.varsler.push({ hjemmel: hjemmelFor(p) });
+    g.varsler.push({ hjemmel: varselhjemmel(p) });
     g.poster.push(i);
   });
   const registreringer = [...grupper.values()];
   // Kjernen spør hvilket varsel posten gjelder når saken har et ubrukt etter samme bestemmelse (VS-U87).
   const gitt = new Set(
-    poster.filter((p, i) => registreringer.some((g) => g.poster.includes(i))).map(hjemmelFor)
+    poster.filter((p, i) => registreringer.some((g) => g.poster.includes(i))).map(varselhjemmel)
   );
   return {
     registreringer: registreringer.map((g) => ({
@@ -80,7 +82,7 @@ export function delOpp(kommando: Kommando) {
                 kravposter: poster.map((p, i) =>
                   utsagnet.has(i)
                     ? { ...p, varsel: { art: 'gitt', varsel: utsagnet.get(i) } }
-                    : gitt.has(hjemmelFor(p)) && !p.varsel
+                    : !p.id && !p.varsel && varselhjemmel(p) && gitt.has(varselhjemmel(p))
                       ? { ...p, varsel: { art: 'kravet' } }
                       : p
                 ),
