@@ -615,7 +615,17 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     ),
     vises,
     antall: r.koene.length + r.endringsordrene.length + r.ikke_forstaatt.length,
-    regnestykket: valg.utvalg && regnestykket(valg.utvalg, r, lenken),
+    regnestykket:
+      valg.utvalg &&
+      regnestykket(
+        valg.utvalg,
+        {
+          ...r,
+          koene: r.koene.toSorted(etterNummer),
+          endringsordrene: r.endringsordrene.toSorted(etterNummer),
+        },
+        lenken
+      ),
     celle,
     utenSvar,
   };

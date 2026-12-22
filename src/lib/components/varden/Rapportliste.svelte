@@ -235,6 +235,10 @@
     background: var(--surface-selected);
     box-shadow: inset 0 -2px 0 var(--ink);
   }
+  /* Flaten går 4 px ned, så teksten under trenger luft. */
+  .fakta:has(.merket) {
+    margin-bottom: var(--spacing-2);
+  }
   .vises {
     margin: 0 0 var(--spacing-1) 24px;
     color: var(--ink-2);

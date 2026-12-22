@@ -135,7 +135,14 @@
     document.getElementById(`vis-${forrige}`)?.focus();
   }
   const soek = (finn: string) => endre({ finn, utvalg: null, lukket: [] });
-  const filtrer = (filter: Filter | null) => endre({ filter, utvalg: null, lukket: [] });
+  /** «Uten beløp» gjelder vederlaget, så kolonnene for det må stå. */
+  const filtrer = (filter: Filter | null) =>
+    endre({
+      filter,
+      utvalg: null,
+      lukket: [],
+      ...(filter === 'uten-beloep' && valg.kolonner === 'frist' ? { kolonner: 'vederlag' } : {}),
+    });
   /** Et tall sorteres størst først ved første klikk, og saksnummeret lavest først (U-5). */
   const sorter = (etter: Sorteringsfelt) =>
     endre({

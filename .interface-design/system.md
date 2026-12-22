@@ -478,6 +478,11 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   loddrett (#3041). Et tillegg til spørsmålet, som avkrysningen «Krev spesifisert tilbud» med
   «pkt. 34.2.1» dempet under oppgjørsformen, står rett under raden i samme gruppe, uten egen
   overskrift, og navnet skjermleseren leser har posten det gjelder.
+- **Filterbrikkene** (`varden/Filterbrikker.svelte`, T-4 i
+  [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#t-4), #3101) viser bare noen av radene i en
+  tabell, én brikke om gangen. De har radiusen til knappene, 44 px og antallet i 12 px etter navnet.
+  Den valgte har `--surface-selected`, kant i `--ink` og `aria-pressed`, og et trykk til viser alt
+  igjen. En setning under brikkene sier hvor mange rader som vises og hva filteret tar med.
 - **Formen på et valg følger hva svaret betyr** (oppdragsgiver 17.11, #2163):
   - Har begge svarene virkning, og skal skjemaet ikke svare for parten, er valget radioknapper
     uten forhåndsvalg. Et eksempel er «Ble det varslet uten ugrunnet opphold?» i byggherrens svar
@@ -576,6 +581,14 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   med prisnummer har det i parentes i raden. En post med bare et tilbud har bare raden. En post
   etter en beregningsregel har sitt punkt under tabellen, med varselet og anslaget eller
   overslaget. Setningen om tilbudet etter punkt 34.2.1 står sist. Tabellen har navnet fra overskriften over den.
+- **Feltet som er med i et valgt nøkkeltall i rapporten**, har `--surface-selected` og en strek på 2 px i
+  `--ink` under, likt nøkkeltallet selv (T-3 i
+  [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#t-3), #3101). En rad som vises uten å være med,
+  sier det med ord. Regnestykket står på `--surface-inset` under nøkkeltallene, med sakene som lenker.
+- **Valgene i en visning som bare leses, ligger i adressen** (T-6 i
+  [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#t-6), #3101): utvalget, søket, filteret,
+  sorteringen, kolonnene og gruppene. Adressen har bare det som avviker fra standarden, og byttes uten
+  et nytt steg i historikken. Tilbakeknappen fører fra en sak til raden leseren åpnet.
 - **Ingen innrykk på forklaringer.** En forklaring eller begrunnelse står aldri med innrykk eller
   venstrelinje, i noe brev, verken i visningen eller i PDF-en: partens tekst under et punkt,
   beskrivelsen av en kravpost og byggherrens begrunnelse står i margen som resten av punktet

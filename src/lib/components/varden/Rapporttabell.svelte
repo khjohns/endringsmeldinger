@@ -305,7 +305,12 @@
     color: inherit;
     font: inherit;
     text-align: inherit;
+    vertical-align: bottom;
     cursor: pointer;
+  }
+  /* Pilen står foran teksten, så «Krevd» står rett over tallene. */
+  th:not(.sakshode) .sorter {
+    flex-direction: row-reverse;
   }
   /* Treffflaten er større enn teksten (WCAG 2.5.8). */
   .sorter::after {

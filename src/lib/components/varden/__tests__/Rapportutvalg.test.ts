@@ -12,6 +12,7 @@ import {
   lesRapportvalg,
   skrivRapportvalg,
   STANDARDVALG,
+  UTVALGENE,
   type Filter,
   type Rapportvalg,
   type Utvalg,
@@ -88,6 +89,16 @@ describe('utvalget bak et nøkkeltall (U-5)', () => {
       'KOE-14',
       'KOE-17',
     ]);
+  });
+
+  it('regnestykket nevner sakene etter nummeret, uansett rekkefølgen i svaret', () => {
+    const snudd = {
+      ...rapport,
+      koene: rapport.koene.toReversed(),
+      endringsordrene: rapport.endringsordrene.toReversed(),
+    };
+    for (const utvalg of UTVALGENE)
+      expect(setningen(utvalg, snudd)).toBe(setningen(utvalg, rapport));
   });
 
   it('regnestykket forklarer summen, og det som ikke er med (U-5, D-10, D-11)', () => {
@@ -213,6 +224,14 @@ describe('søket og filtrene (U-5, T-1 og T-2)', () => {
     await fireEvent.click(knapp('Vis alle sakene'));
     expect(feltet).toHaveValue('');
     expect(screen.getByRole('table')).toBeTruthy();
+  });
+
+  it('«Uten beløp» viser kolonnene for vederlaget når bare fristen sto (T-2)', async () => {
+    vis({ valg: { ...STANDARDVALG, kolonner: 'frist' } });
+    await fireEvent.click(knapp('Uten registrert svar 9'));
+    expect(screen.getByRole('radio', { name: 'Fristforlengelse' })).toBeChecked();
+    await fireEvent.click(knapp('Uten beløp 4'));
+    expect(screen.getByRole('radio', { name: 'Vederlag' })).toBeChecked();
   });
 
   it('brikken har antallet, slås av igjen og sier hvilke saker den tar med (T-2, T-4)', async () => {
