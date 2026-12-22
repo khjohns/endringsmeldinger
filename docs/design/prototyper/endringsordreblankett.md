@@ -52,7 +52,7 @@ på 1440 px.
 | EB-11 | **Hvert krav har en post eller et avslag.** Avslagene står i en egen rute uten eget beløp. Har delen ingen poster, står de rett under overskriften. En post på 0 kr eller 0 dager står i tabellen med tallet. | EO-U46, EO-U48, EO-U49 punkt 69 og 70 |
 | EB-12 | **Et fradrag har eget nummer og sier at det er et fradrag.** Beløpet har minustegn. Uten beløp står «Fradrag etter enhetspriser». | GFK-U37, GFK-U38 |
 | EB-13 | **Hver forlengelse navngir fristen.** Dagene i flere poster legges ikke sammen, og brevet sier det. | EO-U49 punkt 26 |
-| EB-14 | **Et forhold som ikke er en endring, har den faste teksten.** Den nevner bare det saken har poster for. Delen heter da «Beskrivelse». Omfatter endringsordren saker, og ingen av dem gjelder en endring, står ikke noe pålegg. Gjelder minst én av dem en endring, sier pålegget «endringen som er beskrevet her», så følgene av de andre forholdene ikke leses som pålagt. | EO-U22, EO-U47, svarene 22.12 |
+| EB-14 | **Et forhold som ikke er en endring, har den faste teksten.** Den nevner bare det saken har poster for. Delen heter da «Beskrivelse». Gjelder ingen av sakene en endring, står pålegget bare når byggherren har svart ja på at endringsordren også pålegger en endring. Et fradrag for arbeid som går ut, krever et ja. Står pålegget sammen med et slikt forhold, sier det «endringen som er beskrevet her», så følgene av forholdet ikke leses som pålagt. | EO-U22, EO-U47, svarene 22.12 |
 | EB-15 | **Tillegget kan avstemmes i brevet.** En post som erstatter en annen, viser samlet beløp, det tidligere beløpet med posten og endringsordren det står i, og tillegget. Erstatter en post flere utsagn, står hvert av dem med beløpet sitt på en egen linje. Erstatter flere poster eller avslag samme utsagn, står beløpene på egne linjer nederst i tabellen. Erstatter bare avslag en post, står de i ruten med avslaget. Et avslag har ikke noe eget beløp og teller som 0 kr. Kan tillegget ikke regnes, står bare det posten erstatter, uten det tidligere beløpet. Det samme gjelder en post om fristen. Et fradrag som står, sier at det ikke er et nytt fradrag. | EO-U49 punkt 39 og 40, EO-U57, EO-U58, EO-U61, EO-U63 |
 | EB-16 | **Alltid to underskrifter hos byggherren, og ikke noe felt for totalentreprenøren.** Totalentreprenøren godtar ikke en endringsordre, og et tomt felt ville sett ut som en mangel. | EO-U49 punkt 3, EO-U40 |
 | EB-17 | **PNS og begrunnelse står ved posten** når de er oppgitt. | Oppdragsgiver 22.12, #3145 |
@@ -98,7 +98,7 @@ føres i en egen PR og er ikke i vedtaksregisteret ennå.
 | Spørsmål | Svar | Føres |
 | --- | --- | --- |
 | Skal endringsordren ha samme profil som de andre blankettene, uten logo og med IBM Plex Sans? | «Ja» | Vedtak som utvider [LV-U112](../../plans/vedtak.md#lv-u112) |
-| Skal pålegget utgå når ingen av sakene gjelder en endring? Et eventuelt pålegg sendes da i en egen endringsordre. | «Enig» | Vedtak som presiserer punkt 17, 19 og 20 i [EO-U49](../../plans/vedtak.md#eo-u49), sammen med svar 1 under. Det snevrer også inn [EO-U22](../../plans/vedtak.md#eo-u22): et pålegg byggherren gir av eget tiltak, kan ikke stå sammen med en sak om svikt når ingen av sakene gjelder en endring |
+| Skal pålegget utgå når ingen av sakene gjelder en endring? Et eventuelt pålegg sendes da i en egen endringsordre. | «Enig». Endret av svar 3 under: byggherren svarer i skjemaet om endringsordren også pålegger en endring | Vedtak som presiserer punkt 17, 19 og 20 i [EO-U49](../../plans/vedtak.md#eo-u49) |
 | Skal PNS og begrunnelse stå ved posten, begge valgfrie, også begrunnelsen for et avslag? | «ja» | [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145) |
 | Kan kodene til kravene stå ved hver sak i stedet for i hodet? | «ja» | Vedtak som presiserer punkt 9 i [LV-U88](../../plans/vedtak.md#lv-u88) |
 
@@ -120,8 +120,17 @@ versjon 2, og se over en siste gang før vi fører vedtak». Spørsmålene og al
    - Forkastet, B: «I tillegg en setning om at krav sendes i en ny KOE. Den hjelper den som bare
      leser brevet, men kan leses som at byggherren tar stilling til senere krav.»
 
-Svar 1 hører sammen med vedtaket om at pålegget utgår, og føres med det. Svar 2 er design og står i
-EB-5.
+3. Hva skal gjelde når alle sakene gjelder svikt, og byggherren også vil pålegge en endring? Stilt
+   fordi det første svaret snevret inn [EO-U22](../../plans/vedtak.md#eo-u22) og lot et fradrag for
+   arbeid som går ut, stå uten pålegg.
+   - Ikke valgt, A: Pålegget sendes i en egen endringsordre.
+   - **Valgt, B:** Skjemaet spør om endringsordren også pålegger en endring, bare når alle sakene
+     gjelder svikt eller andre forhold som ikke er en endring. Ingenting er valgt på forhånd. Er
+     svaret nei, står ikke noe pålegg, som i eksempel 4. Er svaret ja, står pålegget som i
+     eksempel 7. Har endringsordren et fradrag for arbeid som går ut, må svaret være ja.
+
+Svar 1 følger av EO-U22 og punkt 20 i EO-U49. Svar 2 er design og står i EB-5. Svar 3 føres som
+vedtak.
 
 ### Flere poster om samme frist
 
@@ -144,7 +153,8 @@ post i endringsordren. Svaret følger punkt 26 i EO-U49, og setningen i brevet e
   `OmfattetSak` i [`brevtekst.ts`](../../../kjerne/frosset/brevtekst.ts) har bare brevet med
   påberopelsen.
 - `ErstattetUtsagn` samme sted har tillegget, men ikke det tidligere beløpet (EB-15).
-- Kjernen skriver alltid pålegget, også når ingen av sakene gjelder en endring (EB-14).
+- Kjernen skriver alltid pålegget, også når ingen av sakene gjelder en endring, og godtar et fradrag
+  uten pålegg da. Den må få byggherrens svar på om endringsordren også pålegger en endring (EB-14).
 - Posten i kjernen har ikke felt for PNS og begrunnelse, og avslaget har ikke felt for begrunnelse
   (EB-17, [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145)).
 - Kjernen avviser en sak med krav om rigg og drift i forlenget byggetid (`kraveneISaken` i
@@ -174,7 +184,7 @@ Versjon 2, prøvd 22.12.2026:
   og i samme rekkefølge som på skjermen, og ingen side er overfylt.
 
 - **Vedtakene.** En uavhengig kontroll leste brevene og reglene mot vedtakene og kjernen. Den fant
-  tolv avvik, og de er rettet. Forholdet til EO-U22 må avklares når vedtaket føres.
+  tolv avvik. Elleve er rettet, og forholdet til EO-U22 er avklart med svar 3.
 
 Prototypen er ikke prøvd på brukere.
 
