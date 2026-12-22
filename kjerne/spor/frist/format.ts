@@ -21,6 +21,7 @@ import type {
   Hjemmel,
   Innsigelseshjemmel,
   Krav,
+  Postfrist,
   Standpunkt,
   Standpunktsart,
   Standpunktsvirkning,
@@ -265,12 +266,21 @@ export const godkjennerDagerIEtLag = (utregning: Record<string, unknown>): boole
   [...dageneILagene(utregning).values()].some((lagene) => lagene.some((d) => d !== null && d > 0));
 
 /**
- * Svaret avslår prinsipalt hele fristkravet: hver frist, også når varselet kom for sent (EO-U73
- * ledd 1).
+ * Det svaret prinsipalt sier om en frist i kravet. `avslaatt` er at kravet om fristen er avslått,
+ * også når varselet kom for sent (EO-U73 ledd 1), og `dager` er `null` når dagene er ukjent.
  */
-export const fristkravetErAvslaatt = (svar: Pick<Svar, 'utregning'>): boolean =>
-  'frister' in svar.utregning &&
-  utregningIFristen(svar.utregning).frister.every((f) => f.resultat === 'avslaatt');
+export type Dagsvaret = Omit<Postfrist, 'dager'> & { dager: number | null; avslaatt: boolean };
+
+/** Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. Tomt uten en utregning. */
+export function dagsvarene(krav: Krav, { utregning }: Pick<Svar, 'utregning'>): Dagsvaret[] {
+  if (!('frister' in utregning)) return [];
+  const lagene = dageneILagene(utregning);
+  return innholdIFristen(krav).frister.map((f) => ({
+    ...f,
+    dager: lagene.get(f.id)?.[0] ?? null,
+    avslaatt: radenFor(utregning, f.id, 'svaret').resultat === 'avslaatt',
+  }));
+}
 
 type Data = Record<string, unknown>;
 

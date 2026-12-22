@@ -5,6 +5,7 @@
  */
 
 import { beloep, type Oere } from '../regler/beloep.ts';
+import type { Dagsvaret } from '../spor/frist/format.ts';
 import { fristnoekkel } from '../spor/frist/utledning.ts';
 import type { BeloepIPosten } from '../spor/vederlag/format.ts';
 import type {
@@ -14,7 +15,6 @@ import type {
   Postfrist,
   StaaendePost,
 } from '../typer.ts';
-import { gruppen } from './bestridelsen.ts';
 
 /**
  * Et fradrag: en post om vederlag under 0 kr, eller uten beløp etter enhetsprisene (GFK-U37,
@@ -38,6 +38,10 @@ export const staarEtterAvslaget = (
   bestridt: readonly BestridtUtsagn[],
   erstattet: ReadonlySet<string>
 ): StaaendePost[] => somStaar(bestridt).filter((p) => !erstattet.has(p.id));
+
+/** Gruppen det bestridte utsagnet hører til (EO-U49 punkt 23, EO-U59 regel 6). */
+export const gruppen = (b: Pick<BestridtUtsagn, 'spor' | 'saerskilt'>): Bestridelsesgruppe =>
+  b.spor === 'frist' ? 'frist' : b.saerskilt ? 'produktivitet' : 'vederlagsjustering';
 
 const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
   bestridt.filter((b) => gruppen(b) === g);
@@ -135,15 +139,65 @@ export interface Dagene {
   forskjellen: number;
 }
 
-/** Dagene per frist mot det som står (EO-U73 ledd 2). En frist bare den ene siden har, er 0 dager i den andre. */
+const fristeneI = (postene: readonly StaaendePost[]): Postfrist[] =>
+  postene.flatMap((p) => (p.spor === 'frist' ? p.frister : []));
+
+/** Posten har dager for fristen. */
+export const gjelderFristen = (p: StaaendePost, frist: Omit<Postfrist, 'dager'>): boolean =>
+  fristeneI([p]).some((f) => fristnoekkel(f) === fristnoekkel(frist));
+
+/**
+ * Utsagnene om fristen der svaret avslår kravet om hver frist i posten bak dem (EO-U73 ledd 1,
+ * EO-U75). Gjelder kravet ingen av fristene i posten, eller står det ingen post bak utsagnet, er det
+ * hele kravet som er avslått.
+ */
+export function avslaattOmFristen(
+  svarene: readonly Dagsvaret[],
+  bestridt: readonly BestridtUtsagn[]
+): BestridtUtsagn[] {
+  if (!svarene.length) return [];
+  return bestridtAvKravet(bestridt, { spor: 'frist' }).filter((b) => {
+    const beroert = svarene.filter((f) => somStaar([b]).some((p) => gjelderFristen(p, f)));
+    return (beroert.length ? beroert : svarene).every((f) => f.avslaatt);
+  });
+}
+
+/** Postene som står når svaret avslår kravet mot dem, og det svaret gjør dagene i de andre til. */
+export function dageneEtterSvaret(
+  svarene: readonly Dagsvaret[],
+  bestridt: readonly BestridtUtsagn[]
+): { staar: StaaendePost[]; endringer: Oppgjoersendring[] } {
+  const avslaatt = avslaattOmFristen(svarene, bestridt);
+  const resten = bestridtAvKravet(bestridt, { spor: 'frist' }).filter((b) => !avslaatt.includes(b));
+  const foer = new Map<string, number>();
+  for (const f of fristeneI(somStaar(resten)))
+    foer.set(fristnoekkel(f), (foer.get(fristnoekkel(f)) ?? 0) + f.dager);
+  const blir = svarene.flatMap(({ avslaatt: avslag, dager, ...frist }) => {
+    const dagene = avslag ? foer.get(fristnoekkel(frist)) : dager;
+    return dagene === undefined ? [] : [{ ...frist, dager: dagene }];
+  });
+  const kjente = blir.filter((f): f is Postfrist => f.dager !== null);
+  return {
+    staar: somStaar(avslaatt),
+    endringer: kjente.length === blir.length ? dageneBlir(kjente, resten) : [],
+  };
+}
+
+/**
+ * Dagene per frist mot det som står (EO-U73 ledd 2). En frist bare den ene siden har, er 0 dager i
+ * den andre, og dagene i flere poster for samme frist legges sammen.
+ */
 export function dageneMotDetSomStaar(
   blir: readonly Postfrist[],
   staar: readonly StaaendePost[]
 ): Dagene[] {
   const dagene = new Map<string, Dagene>();
-  for (const { dager, ...frist } of blir)
-    dagene.set(fristnoekkel(frist), { frist, blir: dager, forskjellen: dager });
-  for (const { dager, ...frist } of staar.flatMap((p) => (p.spor === 'frist' ? p.frister : []))) {
+  for (const { dager, ...frist } of blir) {
+    const k = fristnoekkel(frist);
+    const sum = (dagene.get(k)?.blir ?? 0) + dager;
+    dagene.set(k, { frist, blir: sum, forskjellen: sum });
+  }
+  for (const { dager, ...frist } of fristeneI(staar)) {
     const k = fristnoekkel(frist);
     const { blir: nye, forskjellen } = dagene.get(k) ?? { blir: 0, forskjellen: 0 };
     dagene.set(k, { frist, blir: nye, forskjellen: forskjellen - dager });

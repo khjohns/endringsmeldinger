@@ -28,14 +28,13 @@ import {
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
 import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
-import { bestridtAvKravet, dageneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
+import { dageneBlir, dageneEtterSvaret } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
 import {
   betegnelsen,
-  dageneILagene,
-  fristkravetErAvslaatt,
+  dagsvarene,
   hindringenEtter,
   innholdIFristen,
   svaretGjelderFristvarselet,
@@ -43,15 +42,7 @@ import {
 } from './format.ts';
 import { svarPaaForesporsler } from './frysing.ts';
 import { fristnoekkel } from './utledning.ts';
-import type {
-  Blankettledd,
-  Blankettradrute,
-  Krav,
-  Postfrist,
-  Standpunkt,
-  Svar,
-  Utsagn,
-} from '../../typer.ts';
+import type { Blankettledd, Blankettradrute, Krav, Standpunkt, Svar, Utsagn } from '../../typer.ts';
 import {
   FRISTEN_I_BLANKETTEN as BLANKETT,
   fristMedDager,
@@ -698,16 +689,8 @@ function svaretISammendraget(
 
 /** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
 function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
-  if (fristkravetErAvslaatt(s))
-    return staarSomFoer(somStaar(bestridtAvKravet(j.bestridt, { spor: 'frist' })));
-  const lagene = dageneILagene(s.utregning);
-  const godkjent = innholdIFristen(krav).frister.flatMap((f): Postfrist[] => {
-    const dager = lagene.get(f.id)?.[0];
-    return typeof dager === 'number' ? [{ ...f, dager }] : [];
-  });
-  return godkjent.length === lagene.size
-    ? dageneBlir(godkjent, j.bestridt).map((x) => endringsteksten(x, 'svar'))
-    : [];
+  const { staar, endringer } = dageneEtterSvaret(dagsvarene(krav, s), j.bestridt);
+  return [...endringer.map((x) => endringsteksten(x, 'svar')), ...staarSomFoer(staar)];
 }
 
 /** Standpunktet i `v` med begrunnelsen. */

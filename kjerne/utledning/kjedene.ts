@@ -6,7 +6,8 @@
 
 import type { Fristdager } from '../spor/frist/visning.ts';
 import type { Kravspor } from '../typer.ts';
-import { gruppen, ikkeOpphevet } from './bestridelsen.ts';
+import { ikkeOpphevet } from './bestridelsen.ts';
+import { gruppen } from './oppgjoeret.ts';
 import { datoenSomGjelder } from './dagene.ts';
 import { erstatter, gjeldendeKravene, type UtsagnIEndringsordren } from './endringsordre.ts';
 import type { Differanserad, Koerad, Kravhenvisning, Utsagnsnavn } from './rapport.ts';

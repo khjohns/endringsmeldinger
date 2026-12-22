@@ -12,8 +12,8 @@ import { innholdIForholdet } from '../spor/forhold/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { innholdIVederlaget, kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
-import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
-import { endringsteksten } from '../frosset/oppgjoerstekst.ts';
+import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD, liste } from '../frosset/ordlyd.ts';
+import { endringsteksten, omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   avvis,
@@ -27,7 +27,12 @@ import {
   type Sakskode,
   type StaaendePost,
 } from '../typer.ts';
-import { gjortOpp, gruppen, ikkeOpphevet, opphevedeGrupper } from '../utledning/bestridelsen.ts';
+import {
+  gjortOpp,
+  godtattAvslaatt,
+  ikkeOpphevet,
+  opphevedeGrupper,
+} from '../utledning/bestridelsen.ts';
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
@@ -41,6 +46,8 @@ import {
   dageneBlir,
   erFradrag,
   erstattesMed,
+  gjelderFristen,
+  gruppen,
   posteneBlir,
   somStaar,
   staarEtterAvslaget,
@@ -313,7 +320,7 @@ export function henvisningForBestridelsen(rad: Journalrad): {
 /**
  * Det som hindrer et krav om vederlag eller frist i en KOE som bestrider: kravet er i en
  * vederlagsgruppe, eller i fristen, uten et bestridt utsagn (EO-U54, EO-U62), eller det
- * tar inn igjen et krav i en gruppe der bestridelsen er opphevet (EO-U59 regel 6, BM-9).
+ * tar inn igjen et krav der bestridelsen er opphevet (EO-U59 regel 6, BM-9, EO-U74).
  */
 export function kravetIBestridelsen(
   k: Extract<Kommando, { type: 'krav' }>,
@@ -334,7 +341,9 @@ export function kravetIBestridelsen(
       'KRAV_UTENFOR_BESTRIDELSEN',
       `KOE-en bestrider ikke noe utsagn om ${k.spor === 'frist' ? 'fristen' : 'vederlaget'}, så kravet gjelder noe nytt og sendes i en ny KOE.`
     );
-  if (k.spor !== 'vederlag') return kravetErLavere(k, u);
+  const godtatt = godtattAvslaatt(u);
+  if (k.spor !== 'vederlag')
+    return avslagetErGodtatt(bestridtAvKravet(godtatt, { spor: 'frist' })) ?? kravetErLavere(k, u);
   const opphevet = opphevedeGrupper(u);
   const innhold = innholdIVederlaget({ innhold: k.innhold });
   const bestrider = (g: 'vederlagsjustering' | 'produktivitet') =>
@@ -369,7 +378,25 @@ export function kravetIBestridelsen(
         `Kravpost nr. ${i + 1} sier ikke hvilken av postene KOE-en bestrider, den gjelder. Oppgi posten.`
       );
   }
-  return kravetErLavere(k, u);
+  return (
+    avslagetErGodtatt(
+      krevdIVederlaget({ innhold: k.innhold }).flatMap(({ saerskilt, bestrider }) =>
+        bestridtAvKravet(b.utsagn, { spor: 'vederlag', saerskilt }, bestrider).filter((x) =>
+          godtatt.includes(x)
+        )
+      )
+    ) ?? kravetErLavere(k, u)
+  );
+}
+
+/** EO-U74 med EO-U59 regel 6: kravet mot de bestridte utsagnene `mot` er avslått ved enighet. */
+function avslagetErGodtatt(mot: readonly BestridtUtsagn[]): Avvisning | null {
+  if (!mot.length) return null;
+  const staar = somStaar(mot).map(omtalenAvPosten);
+  return avvis(
+    'AVSLAGET_ER_GODTATT',
+    `Totalentreprenøren har godtatt at hele kravet${staar.length ? ` mot ${liste(staar)}` : ''} er avslått. Kravet kan ikke tas inn igjen i denne KOE-en.`
+  );
 }
 
 /**
@@ -402,23 +429,30 @@ export function nulletISvaret(s: Svarutkast, krav: Krav, u: Utledning): Avvisnin
   const v = s.vurderinger as Record<string, unknown>;
   const bestridt = u.bestridelsen?.utsagn ?? [];
   const blirNull = (x: unknown) => (x as { blir_null?: unknown } | null)?.blir_null === true;
-  const mot: BestridtUtsagn[][] = [];
-  if (s.spor === 'frist' && Array.isArray(v.frister) && v.frister.some(blirNull))
-    mot.push(bestridtAvKravet(bestridt, { spor: 'frist' }));
+  const staarBak: StaaendePost[][] = [];
+  if (s.spor === 'frist' && Array.isArray(v.frister)) {
+    const postene = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
+    for (const [i, f] of innholdIFristen(krav).frister.entries())
+      if (blirNull(v.frister[i])) staarBak.push(postene.filter((p) => gjelderFristen(p, f)));
+  }
   if (s.spor === 'vederlag') {
     if (v.produktivitet_blir_null === true)
-      mot.push(bestridtAvKravet(bestridt, { spor: 'vederlag', saerskilt: 'produktivitet' }));
+      staarBak.push(
+        somStaar(bestridtAvKravet(bestridt, { spor: 'vederlag', saerskilt: 'produktivitet' }))
+      );
     for (const p of (v.kravposter as { gjelder?: unknown }[] | undefined) ?? [])
       if (blirNull(p))
-        mot.push(
-          bestridtAvKravet(
-            bestridt,
-            { spor: 'vederlag' },
-            kravposterI(krav).find((x) => x.id === p.gjelder)?.bestrider
+        staarBak.push(
+          somStaar(
+            bestridtAvKravet(
+              bestridt,
+              { spor: 'vederlag' },
+              kravposterI(krav).find((x) => x.id === p.gjelder)?.bestrider
+            )
           )
         );
   }
-  return mot.map(somStaar).some((staar) => !staar.length || staar.some(erFradrag))
+  return staarBak.some((staar) => !staar.length || staar.some(erFradrag))
     ? avvis(
         'INGEN_POST_BLIR_NULL',
         'Byggherren kan bare svare at posten eller fristen skal bli 0 når kravet gjelder en post som står og ikke er et fradrag. Avslå kravet i stedet.'

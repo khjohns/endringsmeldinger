@@ -475,15 +475,180 @@ describe('flere poster i samme gruppe', () => {
     ];
     const r = await rapportFor(steg);
     expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
+    expect(koe2(r).bestrider?.differansene).toMatchObject([{ etter_kravet: 300_000 }]);
     expect(r.hele_prosjektet.uenighet.sum).toBe(0);
-    const endringsordre = eo2([ny1(300_000, [P1])], avslaa(p2));
+    // Kravet om P2 er avgjort (EO-U74), så endringsordren tar ikke stilling til det.
+    const endringsordre = eo2([ny1(300_000, [P1])]);
     expect(oppgjoeret(await rapportFor([...steg, endringsordre]))).toBe(350_000);
+    expect(await avvistAv([...steg, eo2([ny1(300_000, [P1])], avslaa(p2))])).toBe(
+      'KRAVET_ER_IKKE_I_SAKENE'
+    );
   });
 
   it('EO-U75: en kravpost uten posten den gjelder, tas ikke imot når flere er bestridt', async () => {
     expect(await avvistAv(krav([mot('V1', 300_000), { belop: 80_000 }]))).toBe(
       'KRAVPOSTEN_UTEN_UTSAGN'
     );
+  });
+});
+
+describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, EO-U59 regel 6)', () => {
+  const vederlaget: Handling[] = [
+    ...posten180(),
+    svaret({ spor: 'vederlag', vurdering: 'avslaatt' }),
+    aksepten('vederlag'),
+  ];
+  const fristsvaret = (mer: Data): Data => ({
+    spor: 'frist',
+    varsel_i_tide: true,
+    spesifisering_i_tide: true,
+    hindring: true,
+    ...mer,
+  });
+  const fristen: Handling[] = [
+    ...dagene20(40),
+    svaret(fristsvaret({ dager: 0 })),
+    aksepten('frist'),
+  ];
+
+  it('posten kan bestrides i en ny KOE når avslaget er godtatt', async () => {
+    const r = await rapportFor([
+      ...vederlaget,
+      bestridelsen(3, 1, ['V1']),
+      kravet(3, [{ belop: 250_000 }]),
+    ]);
+    expect(r.endringsordrene[0].poster[0].bestridt_i).toBe('KOE-3');
+    expect(r.hele_prosjektet.uenighet).toEqual({ sum: 70_000, regnet: 1, kan_ikke_regnes: 0 });
+  });
+
+  it('MM-U50: et nytt svar fra byggherren gjør ikke posten bestridt igjen', async () => {
+    const revisjonen = {
+      handling: 'revisjon',
+      sak: 'KOE-2',
+      spor: 'vederlag',
+      navn: 'S3',
+      vurdering: 'delvis',
+      godkjent_belop: 240_000,
+    } as Handling;
+    const r = await rapportFor([...vederlaget, revisjonen]);
+    expect(koe2(r).bestrider?.utsagn).toEqual([]);
+  });
+
+  it.each([
+    ['vederlag', vederlaget, kravet(2, [{ belop: 280_000 }], { navn: 'K2-ny' })],
+    ['frist', fristen, fristkravet(2, 35, { navn: 'K2-ny' })],
+  ])('kravet om %s kan ikke tas inn igjen i den samme KOE-en', async (_, foer, nytt) => {
+    expect(await avvistAv([...foer, nytt])).toBe('AVSLAGET_ER_GODTATT');
+  });
+
+  it('en ny endringsordre omfatter KOE-en uten å ta stilling til kravet, og posten står', async () => {
+    expect(oppgjoeret(await rapportFor([...vederlaget, eo2([])]))).toBe(180_000);
+    expect(await avvistAv([...vederlaget, eo2([ny(240_000)])])).toBe('KRAVET_ER_IKKE_I_SAKENE');
+  });
+
+  it('GR-U7: godtar totalentreprenøren et subsidiært beløp mens forholdet er avslått, er posten fortsatt bestridt', async () => {
+    const betinget = svaret({
+      spor: 'vederlag',
+      vurdering: 'delvis',
+      godkjent_belop: 240_000,
+    });
+    (betinget.svar as Data[])[0].resultat = 'avslaatt';
+    const r = await rapportFor([...posten180(), betinget, aksepten('vederlag')]);
+    expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
+  });
+
+  describe('to fristposter, der kravet om den ene fristen er avslått (EO-U75)', () => {
+    const frist = (fristId: number, dager: number) => ({ frist_id: fristId, dager });
+    const steg: Handling[] = [
+      endringsordren(
+        1,
+        [],
+        [fristpost('F1', 20), { ...fristpost('F2', 5), frister: [frist(2, 5)] }]
+      ),
+      bestridelsen(2, 1, ['F1', 'F2']),
+      fristkravet(2, 40, { frister: [frist(1, 40), frist(2, 10)] }),
+      svaret(fristsvaret({ frister: [{ dager: 30 }, { dager: 0 }] })),
+      aksepten('frist'),
+    ];
+    it('bare posten der byggherren godkjente dager, er fortsatt bestridt', async () => {
+      const r = await rapportFor(steg);
+      expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['F1']);
+      const ny30 = { ...fristpost('F3', 30, ['K2-f']) };
+      expect(dagene(await rapportFor([...steg, eo2([ny30])]))).toBe(35);
+    });
+  });
+});
+
+describe('svaret «blir 0 dager» (EO-U73 ledd 2)', () => {
+  it('gjelder bare en frist posten har dager for', async () => {
+    const steg = (foerste: Data, andre: Data): Handling[] => [
+      ...dagene20(40, {
+        frister: [
+          { frist_id: 1, dager: 40 },
+          { frist_id: 2, dager: 10 },
+        ],
+      }),
+      svaret({
+        spor: 'frist',
+        varsel_i_tide: true,
+        spesifisering_i_tide: true,
+        hindring: true,
+        frister: [foerste, andre],
+      }),
+    ];
+    const nullet = { dager: 0, blir_null: true };
+    expect(await avvistAv(steg({ dager: 0 }, nullet))).toBe('INGEN_POST_BLIR_NULL');
+    expect(await avvistAv(steg(nullet, { dager: 0 }))).toBeNull();
+  });
+});
+
+describe('et fradrag bak to avslag (EO-U63)', () => {
+  it('erstattes av en post når kravene mot det samlet er større enn fradraget', async () => {
+    const kravposter = [{ belop: 60_000 }, { belop: 60_000 }];
+    const steg: Handling[] = [
+      ...bestridt(post('V1', -100_000), kravet(2, kravposter)),
+      eo2(
+        [],
+        [
+          { gjelder: P1, navn: 'A2' },
+          { gjelder: 'K2-v#P2', navn: 'A3' },
+        ]
+      ),
+      bestridelsen(3, 2, ['A2', 'A3']),
+      kravet(3, [
+        { bestrider: 'A2', belop: 60_000 },
+        { bestrider: 'A3', belop: 60_000 },
+      ]),
+      endringsordren(3, ['KOE-3'], [post('V3', 20_000, { gjelder: ['K3-v#P1', 'K3-v#P2'] })]),
+    ];
+    expect(await foerOgEtter(steg)).toMatchObject({ oppgjoeret: 20_000, forskjellen: 120_000 });
+  });
+});
+
+describe('regnestykket for uenigheten i rapporten (EO-U58, EO-U74, EO-U75)', () => {
+  const stykket = async (steg: readonly Handling[]) =>
+    koe2(await rapportFor(steg)).bestrider!.differansene[0];
+
+  it('mot et fradrag er det fradraget blir med kravet, minus fradraget som står', async () => {
+    expect(await stykket(fradraget100(40_000))).toMatchObject({
+      etter_kravet: -60_000,
+      i_endringsordren: -100_000,
+      differanse: 40_000,
+    });
+  });
+
+  it('er 0 kr når partene er enige om et beløp mot en post uten beløp', async () => {
+    const regning = post('V1', null, { oppgjoersform: 'regningsarbeid' });
+    const steg = [
+      ...bestridt(regning, kravet(2, [{ belop: 90_000 }])),
+      svaret({ spor: 'vederlag', vurdering: 'delvis', godkjent_belop: 80_000 }),
+      aksepten('vederlag'),
+    ];
+    expect(await stykket(steg)).toMatchObject({
+      i_endringsordren: null,
+      differanse: 0,
+      enige: true,
+    });
   });
 });
 

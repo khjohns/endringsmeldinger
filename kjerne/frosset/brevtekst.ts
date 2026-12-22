@@ -776,6 +776,8 @@ export interface OmfattetSak {
 export interface Erstatningen {
   utsagn: string[];
   saker: string[];
+  /** Utsagnene, omtalt, når flere poster erstatter dem, og beløpet eller dagene er summen. */
+  samletFor?: string[];
   beloepet?: Beloepsendringen;
   dager?: Dagene[];
 }
@@ -880,8 +882,8 @@ export function endringsordretekst(
     if (!e) return [];
     return [
       ord.erstatter.linje(e.utsagn, e.saker),
-      ...(e.beloepet ? [beloepsendringen(e.beloepet)] : []),
-      ...(e.dager ?? []).map((d) => dagendringen(d)),
+      ...(e.beloepet ? [beloepsendringen(e.beloepet, null, e.samletFor)] : []),
+      ...(e.dager ?? []).map((d) => dagendringen(d, null, e.samletFor)),
     ];
   };
   for (const [spor, punktet] of [

@@ -13,8 +13,10 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import {
   ENDRINGSORDRE,
+  KRAVSPOR,
   type Dokument,
   type Domenehendelse,
+  type Krav,
   type Kravet,
   type Utsagn,
 } from '../typer.ts';
@@ -55,8 +57,14 @@ export function postensNavn(
  * og produktivitetsposten i vederlagskravet, og fristkravet, når kravet ikke er trukket, med de
  * bestridte utsagnene hvert krav står mot (EO-U75).
  */
-export function gjeldendeKravene(u: Utledning): Kravet[] {
-  const { vederlag: v, frist: f } = u.spor;
+export const gjeldendeKravene = (u: Utledning): Kravet[] =>
+  KRAVSPOR.flatMap((n) => {
+    const { trukket, gjeldendeKrav } = u.spor[n];
+    return !trukket && gjeldendeKrav ? kraveneIVersjonen(u, gjeldendeKrav) : [];
+  });
+
+/** Kravene i én versjon av kravet, med de bestridte utsagnene hvert av dem står mot (EO-U75). */
+export function kraveneIVersjonen(u: Utledning, krav: Krav): Kravet[] {
   const kravene: Kravet[] = [];
   const legg = (kravet: Kravet, bestrider?: string) => {
     const bestridt = bestridtAvKravet(u.bestridelsen?.utsagn ?? [], kravet, bestrider).map(
@@ -64,14 +72,14 @@ export function gjeldendeKravene(u: Utledning): Kravet[] {
     );
     kravene.push({ ...kravet, ...(bestridt.length ? { bestrider: bestridt } : {}) });
   };
-  if (!v.trukket && v.gjeldendeKrav) {
-    const innhold = innholdIVederlaget(v.gjeldendeKrav);
+  if (krav.spor === 'vederlag') {
+    const innhold = innholdIVederlaget(krav);
     for (const p of innhold.kravposter)
       legg({ spor: 'vederlag', gjelder: p.id, betegnelse: p.betegnelse }, p.bestrider);
     if (innhold.saerskilt.produktivitet)
-      legg({ spor: 'vederlag', gjelder: v.gjeldendeKrav.id, saerskilt: 'produktivitet' });
+      legg({ spor: 'vederlag', gjelder: krav.id, saerskilt: 'produktivitet' });
   }
-  if (!f.trukket && f.gjeldendeKrav) legg({ spor: 'frist', gjelder: f.gjeldendeKrav.id });
+  if (krav.spor === 'frist') legg({ spor: 'frist', gjelder: krav.id });
   return kravene;
 }
 

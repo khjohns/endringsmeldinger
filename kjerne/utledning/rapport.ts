@@ -69,9 +69,15 @@ export interface UtenSvar {
 /** Differansen i kroner (`Differansen` i `telling.ts`). */
 export interface Differanserad {
   bestridt: string[];
-  krevd: number | null;
+  /** Postene som står bak det bestridte. */
+  staar: Utsagnsnavn[];
+  /** Det totalentreprenøren krever at postene skal bli. */
+  etter_kravet: number | null;
+  kravet_har_beloep: boolean;
   i_endringsordren: number | null;
+  /** 0 når partene er enige om svaret på kravet (EO-U74). */
   differanse: number | null;
+  enige: boolean;
 }
 
 /** Raden for en KOE. */
@@ -239,11 +245,14 @@ function utenSvar(u: Utledning, spor: Spor, dato: string): UtenSvar | null {
   };
 }
 
-const differanserad = (d: Differansen): Differanserad => ({
+const differanserad = (d: Differansen, navn: ReadonlyMap<string, Utsagnsnavn>): Differanserad => ({
   bestridt: d.bestridt,
-  krevd: kroner(d.krevd),
+  staar: d.staar.flatMap((id) => navn.get(id) ?? []),
+  etter_kravet: kroner(d.etterKravet),
+  kravet_har_beloep: d.kravetHarBeloep,
   i_endringsordren: kroner(d.iEndringsordren),
   differanse: kroner(d.beloep),
+  enige: d.enige,
 });
 
 /** En endringsordre med brevet, lest for radene. */
@@ -344,7 +353,7 @@ function koerad(
       : null,
     bestrider: telt.bestridelse && {
       utsagn: telt.bestridelse.bestridt.flatMap((id) => navn.get(id) ?? []),
-      differansene: telt.bestridelse.differansene.map(differanserad),
+      differansene: telt.bestridelse.differansene.map((d) => differanserad(d, navn)),
     },
   };
 }

@@ -15,6 +15,7 @@ import {
   gjeldendeKravene,
   utsagneneIEndringsordren,
 } from '../utledning/endringsordre.ts';
+import { erstattesMed } from '../utledning/oppgjoeret.ts';
 import { krevdFor } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import {
@@ -114,7 +115,12 @@ function bestridteUtsagn(
   if (!brevet) throw new Error(`EO-saken ${eoSak} har ikke brevet med endringsordren`);
   const utsagnene = utsagneneIEndringsordren(brevet);
   const kravene = gjeldendeKravene(u);
+  // Avslagene på hver sin kravpost mot samme post er ett oppgjør (`vederlagskravetPerPost`).
   return virker.map((b) => {
+    const bak = new Set(erstattesMed([b]));
+    const samme = new Set(
+      virker.filter((x) => erstattesMed([x]).some((id) => bak.has(id))).map((x) => x.id)
+    );
     const utsagnet = utsagnene.get(b.id);
     if (!utsagnet) throw new Error(`${b.id} er ikke et utsagn i endringsordren i ${eoSak}`);
     return {
@@ -125,7 +131,7 @@ function bestridteUtsagn(
           : ENDRINGSORDRENS_ORD.erstatter.avslag(kode),
       krevd: krevdFor(
         u,
-        kravene.flatMap((k) => (k.bestrider?.includes(b.id) ? [k.gjelder] : []))
+        kravene.flatMap((k) => (k.bestrider?.some((id) => samme.has(id)) ? [k.gjelder] : []))
       ),
     };
   });

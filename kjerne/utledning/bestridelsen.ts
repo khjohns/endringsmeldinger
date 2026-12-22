@@ -5,13 +5,12 @@
  * da den ble sendt (`BestridtUtsagn`).
  */
 
-import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import type { Bestridelsesgruppe, BestridtUtsagn } from '../typer.ts';
+import { dagsvarene } from '../spor/frist/format.ts';
+import { innholdIVederlaget, vederlagskravetErAvslaatt } from '../spor/vederlag/format.ts';
+import type { Bestridelsesgruppe, BestridtUtsagn, Kravet } from '../typer.ts';
+import { gjeldendeKravene, kraveneIVersjonen } from './endringsordre.ts';
+import { avslaattOmFristen, gruppen } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
-
-/** Gruppen det bestridte utsagnet hører til (EO-U49 punkt 23, EO-U59 regel 6). */
-export const gruppen = (b: Pick<BestridtUtsagn, 'spor' | 'saerskilt'>): Bestridelsesgruppe =>
-  b.spor === 'frist' ? 'frist' : b.saerskilt ? 'produktivitet' : 'vederlagsjustering';
 
 /**
  * Gruppene der totalentreprenøren har trukket kravet (EO-U56, EO-U59 regel 6): sporet er trukket,
@@ -49,14 +48,53 @@ export function opphevedeGrupper(u: Utledning): Set<Bestridelsesgruppe> {
 }
 
 /**
- * De bestridte utsagnene der bestridelsen ikke er opphevet. Når saken inngår i en ny endringsordre,
- * har den gjort dem opp (EO-U59 regel 6), og ingenting i saken kan endre dem etterpå (EO-U49
- * punkt 9 og 12).
+ * EO-U74: totalentreprenøren har godtatt et svar som avslår hele kravet mot det bestridte utsagnet.
+ * En betinget enighet er ikke nok (GR-U7), fordi forholdet da fortsatt er omtvistet. En senere
+ * versjon av kravet eller et nytt svar endrer ikke det partene ble enige om (MM-U50).
+ */
+function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
+  const { krav, svar, enighet, enigheterOmEldreSvar } = u.spor[b.spor];
+  return [enighet, ...enigheterOmEldreSvar].some((e) => {
+    if (!e || (e.grunnlag.vilkaar !== null && !u.forholdAvklart)) return false;
+    const svaret = svar.find((s) => s.id === e.grunnlag.svar);
+    const versjonen = krav.find((k) => k.id === svaret?.gjelder);
+    if (!svaret || !versjonen) return false;
+    if (b.spor === 'frist')
+      return avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b);
+    const mot = kraveneIVersjonen(u, versjonen).filter((k) => k.bestrider?.includes(b.id));
+    return mot.length > 0 && mot.every((k) => vederlagskravetErAvslaatt(svaret, k));
+  });
+}
+
+/** De bestridte utsagnene der totalentreprenøren har godtatt at hele kravet er avslått (EO-U74). */
+export function godtattAvslaatt(u: Utledning): BestridtUtsagn[] {
+  const opphevet = opphevedeGrupper(u);
+  return (u.bestridelsen?.utsagn ?? []).filter(
+    (b) => !opphevet.has(gruppen(b)) && avslagetErGodtatt(u, b)
+  );
+}
+
+/**
+ * Kravene byggherren må ta stilling til i en ny endringsordre: de gjeldende, uten dem
+ * totalentreprenøren har godtatt avslaget på (EO-U74).
+ */
+export function kraveneSomStaar(u: Utledning): Kravet[] {
+  const godtatt = new Set(godtattAvslaatt(u).map((b) => b.id));
+  return gjeldendeKravene(u).filter(
+    (k) => !k.bestrider?.length || !k.bestrider.every((id) => godtatt.has(id))
+  );
+}
+
+/**
+ * De bestridte utsagnene der bestridelsen ikke er opphevet (EO-U59 regel 6, EO-U74). Når saken
+ * inngår i en ny endringsordre, har den gjort dem opp (EO-U59 regel 6), og ingenting i saken kan
+ * endre dem etterpå (EO-U49 punkt 9 og 12).
  */
 export function ikkeOpphevet(u: Utledning): BestridtUtsagn[] {
   if (!u.bestridelsen) return [];
   const opphevet = opphevedeGrupper(u);
-  return u.bestridelsen.utsagn.filter((b) => !opphevet.has(gruppen(b)));
+  const godtatt = new Set(godtattAvslaatt(u));
+  return u.bestridelsen.utsagn.filter((b) => !opphevet.has(gruppen(b)) && !godtatt.has(b));
 }
 
 /** De bestridte utsagnene som virker: ikke opphevet, og ikke gjort opp av en ny endringsordre. */

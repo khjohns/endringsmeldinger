@@ -47,10 +47,11 @@ import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
 
 import {
   endringsteksten,
+  omtalenAvPosten,
   posteneEtterSvaret,
   type GodkjentIPosten,
 } from '../../frosset/oppgjoerstekst.ts';
-import { posteneBlir } from '../../utledning/oppgjoeret.ts';
+import { bestridtAvKravet, posteneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
 import { begrensningen } from './frysing.ts';
@@ -82,6 +83,7 @@ import {
 } from './ordlyd.ts';
 import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel } from '../../typer.ts';
 import type {
+  BestridtUtsagn,
   Beregningsregel,
   Blankettcelle,
   Blankettkolonne,
@@ -711,6 +713,7 @@ function kravtabellen(
           noekkel: p.post,
           celler: [nummercellen(p), navnecellen(p), formcellen(formen(p)), krevdcellen(p)],
           ...medRuter([
+            ...postenKravetGjelder(p.kravpost, b.t.j.bestridt),
             ...overslaget(p.kravpost ?? produktivitetspostI(k)),
             ...b.begrunnelse(k.id, p.post),
           ]),
@@ -738,6 +741,18 @@ function kravtabellen(
     },
     ...(setningene.length ? [felt(ledd(setningene.join(' ')))] : []),
   ];
+}
+
+/** EO-U75: posten i endringsordren kravposten gjelder, når KOE-en bestrider flere. */
+function postenKravetGjelder(
+  p: Kravpost | null,
+  bestridt: readonly BestridtUtsagn[]
+): Blankettradrute[] {
+  const mot = p?.bestrider && bestridtAvKravet(bestridt, { spor: 'vederlag' }, p.bestrider);
+  const staar = somStaar(mot || []);
+  return staar.length && somStaar(bestridt).length > 1
+    ? [felt(ledd(liste(staar.map(omtalenAvPosten))), BLANKETT.gjelderPosten)]
+    : [];
 }
 
 /** Anslaget eller kostnadsoverslaget totalentreprenøren har oppgitt (KA-U66). */

@@ -10780,7 +10780,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet med posten som erstatter, sier ikke hva posten blir og forskjellen når de regnes (EO-U57, EO-U73 ledd 2)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      ...(e.beloepet ? [beloepsendringen(e.beloepet)] : []),\n', '']],
+    endringer: [
+      ['      ...(e.beloepet ? [beloepsendringen(e.beloepet, null, e.samletFor)] : []),\n', ''],
+    ],
     mal: ['sier hva den erstatter, hva den blir og forskjellen'],
   },
   {
@@ -11702,7 +11704,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en KOE der bestridelsen er opphevet, står blant KOE-ene som bestrider (EO-U59 regel 3 og 6)',
     fil: `${K}/utledning/telling.ts`,
-    endringer: [['    bestridelse: virker.length\n', '    bestridelse: u.bestridelsen\n']],
+    endringer: [['    bestridelse: bestrider\n', '    bestridelse: u.bestridelsen\n']],
     mal: ['F-3185-9'],
   },
   {
@@ -12272,8 +12274,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3280d',
     feilklasse:
       'posten er fortsatt bestridt når totalentreprenøren har godtatt at hele kravet er avslått (EO-U74)',
-    fil: `${K}/utledning/telling.ts`,
-    endringer: [['virker.filter((b) => !avslagetErGodtatt(u, b))', 'virker']],
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [[' && !godtatt.has(b)', '']],
     mal: ['RT-03 og RT-50', 'RT-32: varselet kom for sent'],
   },
   {
@@ -12398,6 +12400,70 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['utledningen sier det samme om sakene som før'],
+  },
+  {
+    id: 'F3280l',
+    feilklasse:
+      'posten er ikke lenger bestridt når totalentreprenøren bare er betinget enig i et subsidiært beløp (EO-U74, GR-U7)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['(e.grunnlag.vilkaar !== null && !u.forholdAvklart)', 'false']],
+    mal: ['GR-U7: godtar totalentreprenøren et subsidiært beløp'],
+  },
+  {
+    id: 'F3280m',
+    feilklasse:
+      'kravet kan tas inn igjen i den samme KOE-en etter at avslaget er godtatt (EO-U74, EO-U59 regel 6)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      ['  if (!mot.length) return null;\n  const staar', '  if (mot) return null;\n  const staar'],
+    ],
+    mal: ['kan ikke tas inn igjen i den samme KOE-en'],
+  },
+  {
+    id: 'F3280n',
+    feilklasse:
+      'to fristposter som erstatter den samme posten, regnes ikke sammen (EO-U73 ledd 2, EO-U59 regel 8)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [
+      ["x.spor === 'frist' && t.poster.includes(x.id)", "x.spor === 'frist' && x.id === p.id"],
+    ],
+    mal: ['to fristposter som erstatter den samme posten'],
+  },
+  {
+    id: 'F3280o',
+    feilklasse:
+      'kravet om en frist er ikke avslått når byggherren godkjenner dager for en annen (EO-U73 ledd 1, EO-U75)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['(beroert.length ? beroert : svarene)', 'svarene']],
+    mal: ['bare posten der byggherren godkjente dager', 'kravet om den ene fristen er avslått'],
+  },
+  {
+    id: 'F3280p',
+    feilklasse: 'byggherren kan svare at en frist uten dager skal bli 0 dager (EO-U73 ledd 2)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['postene.filter((p) => gjelderFristen(p, f))', 'postene']],
+    mal: ['gjelder bare en frist posten har dager for'],
+  },
+  {
+    id: 'F3280q',
+    feilklasse: 'kravet mot et fradrag bak to avslag regnes for hvert avslag (EO-U63)',
+    fil: `${K}/kommandoer/endringsordre.ts`,
+    endringer: [['erstattesMed([x]).some((id) => bak.has(id))', 'x.id === b.id']],
+    mal: ['erstattes av en post når kravene mot det samlet'],
+  },
+  {
+    id: 'F3280r',
+    feilklasse: 'kravposten uten beløp sier ikke hvilken bestridt post den gjelder (EO-U75)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['somStaar(bestridt).length > 1', 'somStaar(bestridt).length > 9']],
+    mal: ['kravposten uten beløp sier hvilken'],
+  },
+  {
+    id: 'F3280s',
+    feilklasse: 'endringsordren må ta stilling til et krav der avslaget er godtatt (EO-U74)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['!k.bestrider.every((id) => godtatt.has(id))', 'k']],
+    mal: ['en ny endringsordre omfatter KOE-en uten å ta stilling', 'RT-42'],
   },
 ];
 /** En kopi av arbeidstreet. */

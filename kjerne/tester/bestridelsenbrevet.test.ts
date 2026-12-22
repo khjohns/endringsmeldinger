@@ -172,6 +172,22 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       omtale: 'Arbeidet i F1.',
       navn: 'F1',
     };
+    const utstedt = (sak: string, omfatter: string[], poster: object[]) => ({
+      handling: 'utstede_endringsordre',
+      sak,
+      sakstittel: `Endringsordren ${sak}`,
+      omfatter,
+      beskrivelse: 'Endringen byggherren pålegger.',
+      poster,
+    });
+    const bestridelsen = (utsagn: string[]) => ({
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'forhold',
+      navn: 'K2-g',
+      underkategori: 'endringsordre',
+      bestrider: { sak: 'EO-1', utsagn },
+    });
     const vederlaget = (...kravposter: object[]) => ({ spor: 'vederlag', kravposter });
     const fristkravet = { spor: 'frist', frister: [{ frist_id: 1, dager: 40 }] };
     const dagene = (dager: number) => ({
@@ -182,25 +198,63 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       dager,
     });
 
-    /** Setningene i kravet og svaret i KOE-2, som bestrider `poster` i EO-1. */
-    const setningene = async (poster: { navn: string }[], krav: object, svar: object) => {
+    it('to fristposter som erstatter den samme posten, har én setning per frist, med summen av dagene (EO-U59 regel 8)', async () => {
+      const frist = (fristId: number, dager: number) => ({ frist_id: fristId, dager });
       const steg = [
-        {
-          handling: 'utstede_endringsordre',
-          sak: 'EO-1',
-          sakstittel: 'Endringsordren EO-1',
-          omfatter: [],
-          beskrivelse: 'Endringen byggherren pålegger.',
-          poster,
-        },
+        utstedt('EO-1', [], [{ ...f1, frister: [frist(1, 20), frist(2, 5)] }]),
+        bestridelsen(['F1']),
         {
           handling: 'krav',
           sak: 'KOE-2',
-          spor: 'forhold',
-          navn: 'K2-g',
-          underkategori: 'endringsordre',
-          bestrider: { sak: 'EO-1', utsagn: poster.map((p) => p.navn) },
+          navn: 'K2-x',
+          spor: 'frist',
+          frister: [frist(1, 40), frist(2, 5)],
         },
+        utstedt(
+          'EO-2',
+          ['KOE-2'],
+          [
+            { ...f1, navn: 'F2', gjelder: ['K2-x'], frister: [frist(1, 25)] },
+            { ...f1, navn: 'F3', erstatter: ['F1'], frister: [frist(1, 10), frist(2, 5)] },
+          ]
+        ),
+      ] as Forloep['steg'];
+      const saker = ['EO-1', 'KOE-2', 'EO-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
+      const linjer = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'EO-2');
+      const setning = (dager: number, navn: string, forskjellen: string) =>
+        `Det samlede oppgjøret for F1 i endringsordre EO-1 blir ${dager} dager for frist ${navn}. ${forskjellen}`;
+      expect(linjer.filter((l) => / blir /.test(l))).toEqual([
+        setning(35, '2 Overtakelse', 'Det er 15 dager mer enn før.'),
+        setning(5, '3 Mekanisk ferdigstillelse', 'Det er det samme som før.'),
+      ]);
+    });
+
+    it('kravposten uten beløp sier hvilken av de bestridte postene den gjelder (EO-U75)', async () => {
+      const regning = { oppgjoersform: 'regningsarbeid' };
+      const steg = [
+        utstedt('EO-1', [], [v1, post('V2', 50_000)]),
+        bestridelsen(['V1', 'V2']),
+        {
+          handling: 'krav',
+          sak: 'KOE-2',
+          navn: 'K2-x',
+          ...vederlaget({ bestrider: 'V1', ...regning }, { bestrider: 'V2', ...regning }),
+        },
+      ] as Forloep['steg'];
+      const saker = ['EO-1', 'KOE-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
+      const teksten = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'KOE-2').join(
+        '\n'
+      );
+      expect(teksten).toMatch(
+        /P1[^]*Gjelder\s+V1 i endringsordre EO-1[^]*P2[^]*Gjelder\s+V2 i endringsordre EO-1/
+      );
+    });
+
+    /** Setningene i kravet og svaret i KOE-2, som bestrider `poster` i EO-1. */
+    const setningene = async (poster: { navn: string }[], krav: object, svar: object) => {
+      const steg = [
+        utstedt('EO-1', [], poster),
+        bestridelsen(poster.map((p) => p.navn)),
         { handling: 'krav', sak: 'KOE-2', navn: 'K2-x', ...krav },
         {
           handling: 'brev',
@@ -247,6 +301,29 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
         ]
       );
     });
+
+    it.each([
+      ['F1', 'F2', 'F2 i endringsordre EO-1 står som før.'],
+      [
+        'F1',
+        null,
+        'Med byggherrens svar blir fristforlengelsen 5 dager for frist 3 Mekanisk ferdigstillelse. Det er det samme som før.',
+      ],
+    ])(
+      'kravet om den ene fristen er avslått, og dagene i %s og %s står (EO-U73 ledd 1)',
+      async (_, egenPost, siste) => {
+        const frist = (fristId: number, dager: number) => ({ frist_id: fristId, dager });
+        const poster = egenPost
+          ? [f1, { ...f1, navn: egenPost, frister: [frist(2, 5)] }]
+          : [{ ...f1, frister: [frist(1, 20), frist(2, 5)] }];
+        const krav = { spor: 'frist', frister: [frist(1, 40), frist(2, 10)] };
+        const svar = { ...dagene(0), frister: [{ dager: 30 }, { dager: 0 }] };
+        expect((await setningene(poster, krav, svar)).slice(-2)).toEqual([
+          'Med byggherrens svar blir fristforlengelsen 30 dager for frist 2 Overtakelse. Det er 10 dager mer enn før.',
+          siste,
+        ]);
+      }
+    );
 
     it('to poster får hver sin setning, og posten der kravet er avslått, står (EO-U75)', async () => {
       const kravposter = [

@@ -10,7 +10,7 @@ import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.t
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
-import { gjeldendeKravene } from '../utledning/endringsordre.ts';
+import { kraveneSomStaar } from '../utledning/bestridelsen.ts';
 import {
   dageneMotDetSomStaar,
   erFradrag,
@@ -48,9 +48,9 @@ export const kravetsNoekkel = (gjelder: string, saerskilt?: 'produktivitet'): st
 
 /**
  * Kravene og kravpostene i saken byggherren må ta stilling til (punkt 69): fristkravet, og
- * kravpostene og produktivitetsposten i vederlagskravet, når kravet ikke er trukket. Et krav om
- * rigg og drift avvises, fordi løsningen ennå ikke svarer på det (MM-U2, arbeidsvalget 18.12 i
- * #2999).
+ * kravpostene og produktivitetsposten i vederlagskravet, når kravet ikke er trukket
+ * (`kraveneSomStaar`). Et krav om rigg og drift avvises, fordi løsningen ennå ikke svarer på det
+ * (MM-U2, arbeidsvalget 18.12 i #2999).
  */
 export function kraveneISaken(u: Utledning, omtalt: string): Kravet[] | Avvisning {
   const v = u.spor.vederlag;
@@ -59,14 +59,17 @@ export function kraveneISaken(u: Utledning, omtalt: string): Kravet[] | Avvisnin
       'IKKE_I_FOERSTE_VERSJON',
       `Vederlagskravet i ${omtalt} har en post om rigg og drift, og en endringsordre kan ennå ikke svare på den.`
     );
-  return gjeldendeKravene(u);
+  return kraveneSomStaar(u);
 }
 
 /** Et bestridt utsagn som virker i en sak endringsordren omfatter, med omtalen av det. */
 export interface BestridtISaken {
   b: BestridtUtsagn;
   omtale: string;
-  /** Det krevde beløpet mot utsagnet i øre, eller `null` når det er ukjent eller gjelder fristen. */
+  /**
+   * Det krevde beløpet mot utsagnet, og mot andre utsagn med den samme posten bak seg, i øre, eller
+   * `null` når det er ukjent eller gjelder fristen.
+   */
   krevd: Oere | null;
 }
 
@@ -394,7 +397,10 @@ function fradragetErstattes(
   return null;
 }
 
-/** Det hver post erstatter, omtalt, med beløpet eller dagene det blir, og forskjellen. */
+/**
+ * Det hver post erstatter, omtalt. Ved den siste posten i gruppen (EO-U59 regel 8) står beløpet eller
+ * dagene det blir, og forskjellen.
+ */
 function erstatningene(
   poster: readonly Endringsordrepost[],
   erstattede: readonly BestridtISaken[][],
@@ -421,17 +427,20 @@ function erstatningene(
       const erstatningen: Erstatningen = {
         utsagn: omtalene(xs),
         saker: [...new Set(xs.map((x) => bestridt.get(x.b.id)!.sak.omtalt))],
-        ...(p.spor === 'frist'
-          ? { dager: dageneMotDetSomStaar(p.frister, somStaar(xs.map((x) => x.b))) }
-          : t && t.nye !== null && t.erstattede !== null
-            ? {
-                beloepet: {
-                  blir: t.nye,
-                  foer: t.erstattede,
-                  ...(t.antallNye > 1 ? { samletFor: omtalene(iGruppen) } : {}),
-                },
-              }
-            : {}),
+        ...(t && t.poster.length > 1 ? { samletFor: omtalene(iGruppen) } : {}),
+        ...(t && p.spor === 'frist'
+          ? {
+              dager: dageneMotDetSomStaar(
+                poster.flatMap((x) =>
+                  x.spor === 'frist' && t.poster.includes(x.id) ? x.frister : []
+                ),
+                somStaar(iGruppen.map((x) => x.b))
+              ),
+            }
+          : {}),
+        ...(t && t.nye !== null && t.erstattede !== null
+          ? { beloepet: { blir: t.nye, foer: t.erstattede } }
+          : {}),
       };
       return [[p.id, erstatningen] as const];
     })

@@ -939,7 +939,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   // #3280: oppgjøret av det som er bestridt (EO-U72–EO-U75).
   ['Utsagn', 'utsagn', 'utsagn', ['frosset/brevdeler.ts']],
   ['ENDRINGSORDRENS_ORD', 'brevtekst', 'avslagetEndrerIkke', ['frosset/brevtekst.ts']],
-  ['Erstatningen', 'brevtekst', 'beloepet dager saker utsagn', ['frosset/brevtekst.ts']],
+  ['Erstatningen', 'brevtekst', 'beloepet dager saker samletFor utsagn', ['frosset/brevtekst.ts']],
   ['Oppgjoersomtaler', 'brevtekst', 'erstatning staar', ['frosset/brevtekst.ts']],
   [
     'frosset/oppgjoerstekst.ts',
@@ -947,7 +947,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'beloepsendringen dagendringen',
     ['frosset/brevtekst.ts'],
   ],
-  ['Beloepsendringen', 'brevtekst', 'blir foer posten samletFor', ['frosset/oppgjoerstekst.ts']],
+  ['Beloepsendringen', 'brevtekst', 'blir foer posten', ['frosset/oppgjoerstekst.ts']],
   ['Dagene', 'predikat', 'blir forskjellen frist', ['frosset/oppgjoerstekst.ts']],
   [
     'ENDRINGSORDRENS_ORD',
@@ -975,13 +975,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/oppgjoerstekst.ts']],
   ['spor/frist/ordlyd.ts', 'brevtekst', 'fristMedDager', ['frosset/oppgjoerstekst.ts']],
   ['Journalen', 'brevtekst', 'bestridt', ['spor/frist/tekst.ts']],
-  ['Svar', 'frosset svar', 'utregning', ['spor/frist/tekst.ts:dageneISvaret']],
-  [
-    'spor/frist/format.ts',
-    'frosset svar',
-    'dageneILagene fristkravetErAvslaatt',
-    ['spor/frist/tekst.ts'],
-  ],
+  ['spor/frist/format.ts', 'frosset svar', 'dagsvarene', ['spor/frist/tekst.ts']],
   ['Journalen', 'brevtekst', 'bestridt', ['spor/vederlag/tekst.ts']],
   ['Svar', 'frosset svar', 'utregning', ['spor/vederlag/tekst.ts:godkjentPrinsipalt']],
   ['spor/vederlag/format.ts', 'utsagn', 'krevdIVederlaget', ['spor/vederlag/tekst.ts']],
@@ -1000,7 +994,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/oppgjoerstekst.ts',
     'brevtekst',
-    'endringsteksten posteneEtterSvaret',
+    'endringsteksten omtalenAvPosten posteneEtterSvaret',
     ['spor/vederlag/tekst.ts'],
   ],
   ['Oppgjoersendring', 'predikat', 'blir foer spor staar', ['frosset/oppgjoerstekst.ts']],
@@ -1013,8 +1007,20 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvKravet dageneBlir somStaar',
+    'bestridtAvKravet dageneBlir dageneEtterSvaret somStaar',
     ['spor/frist/tekst.ts'],
   ],
-  ['utledning/oppgjoeret.ts', 'predikat', 'posteneBlir', ['spor/vederlag/tekst.ts']],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'bestridtAvKravet posteneBlir somStaar',
+    ['spor/vederlag/tekst.ts'],
+  ],
+  [
+    'utledning/oppgjoeret.ts:dageneEtterSvaret',
+    'predikat',
+    'endringer staar',
+    ['spor/frist/tekst.ts'],
+  ],
+  ['VEDERLAGET_I_BLANKETTEN', 'brevtekst', 'gjelderPosten', ['spor/vederlag/tekst.ts']],
 ];

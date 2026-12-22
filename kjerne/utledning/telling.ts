@@ -6,12 +6,7 @@
  */
 
 import { beloep, tilTall, type Oere } from '../regler/beloep.ts';
-import { fristkravetErAvslaatt } from '../spor/frist/format.ts';
-import {
-  fasteBeloepIKravet,
-  krevdIVederlaget,
-  vederlagskravetErAvslaatt,
-} from '../spor/vederlag/format.ts';
+import { fasteBeloepIKravet, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import {
   ENDRINGSORDRE,
   type Bestridelsesgruppe,
@@ -20,14 +15,19 @@ import {
   type Endringsordrepost,
   type Kravspor,
 } from '../typer.ts';
-import { gjortOpp, gruppen, virksommeBestridelser } from './bestridelsen.ts';
+import {
+  gjortOpp,
+  godtattAvslaatt,
+  kraveneSomStaar,
+  virksommeBestridelser,
+} from './bestridelsen.ts';
 import {
   endringsordrebrevet,
   gjeldendeKravene,
   utsagneneIEndringsordren,
   type UtsagnIEndringsordren,
 } from './endringsordre.ts';
-import { erFradrag, kravetMotDetSomStaar, somStaar, summenAv } from './oppgjoeret.ts';
+import { erFradrag, gruppen, kravetMotDetSomStaar, somStaar, summenAv } from './oppgjoeret.ts';
 import { harVarsel } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
@@ -69,8 +69,15 @@ export interface Differansen {
   bestridt: string[];
   /** Kravpostene, eller vederlagskravet med `saerskilt` for den særskilte vederlagsjusteringen. */
   kravposter: { gjelder: string; saerskilt?: 'produktivitet' }[];
-  /** Kravet i gruppen i øre, eller `null` når en kravpost er uten fast beløp eller kravet mangler. */
-  krevd: Oere | null;
+  /** Postene som står bak de bestridte utsagnene. Tomt når det ikke sto noen post før avslaget. */
+  staar: string[];
+  /**
+   * Det totalentreprenøren krever at postene skal bli, i øre, eller `null` når en kravpost er uten
+   * fast beløp, kravet mangler, eller det bestridte er et fradrag uten beløp.
+   */
+  etterKravet: Oere | null;
+  /** Alle kravpostene har fast beløp. */
+  kravetHarBeloep: boolean;
   /** Beløpet som står bak de bestridte utsagnene, i øre, eller `null` når en post er uten beløp. */
   iEndringsordren: Oere | null;
   /**
@@ -78,6 +85,8 @@ export interface Differansen {
    * kravet (EO-U74), og `null` når differansen ikke kan regnes.
    */
   beloep: Oere | null;
+  /** Partene er enige om svaret på kravet (EO-U74). */
+  enige: boolean;
 }
 
 /**
@@ -200,7 +209,7 @@ function tilleggetForGruppen(
   return { nye: avDeNye, erstattede: avDeErstattede, tillegg: avDeNye - avDeErstattede };
 }
 
-/** Tillegget for en gruppe (EO-U61): de erstattede utsagnene og antallet som erstatter dem. */
+/** Tillegget for en gruppe (EO-U61): de erstattede utsagnene og postene som erstatter dem. */
 export interface TilleggetIGruppen {
   /** I øre, eller `null` når tillegget ikke kan regnes. */
   tillegg: Oere | null;
@@ -209,7 +218,8 @@ export interface TilleggetIGruppen {
   /** Summen av postene som er erstattet, i øre, eller `null` som for `tillegg`. */
   erstattede: Oere | null;
   erstattet: string[];
-  antallNye: number;
+  /** Postene som erstatter, i rekkefølgen i endringsordren. */
+  poster: string[];
 }
 
 /** Posten svarer på minst ett krav, og bare på krav i `kravene` (EO-U57). */
@@ -256,7 +266,7 @@ export function tilleggeneIEndringsordren(
         g.nye.every((x) => gjelderBare(kravene, x))
       ),
       erstattet: [...g.erstattet],
-      antallNye: g.nye.length,
+      poster: g.nye.map((x) => x.id),
     });
   }
   return tilleggene;
@@ -303,13 +313,17 @@ function differansen(
   enige: boolean
 ): Differansen {
   const krevd = krevdSamlet(kravposter.map((k) => k.krevd));
-  const { foer, forskjellen } = kravetMotDetSomStaar(krevd, somStaar(bestridt));
+  const staar = somStaar(bestridt);
+  const { foer, blir, forskjellen } = kravetMotDetSomStaar(krevd, staar);
   return {
     bestridt: bestridt.map((b) => b.id),
     kravposter: kravposter.map((k) => k.post),
-    krevd,
+    staar: staar.map((p) => p.id),
+    etterKravet: blir,
+    kravetHarBeloep: krevd !== null,
     iEndringsordren: foer,
     beloep: enige ? 0n : forskjellen,
+    enige,
   };
 }
 
@@ -347,51 +361,35 @@ function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling 
   return spor === 'vederlag' && fasteBeloepIKravet(krav).sum === null ? 'uten_beloep' : 'krevd';
 }
 
-/**
- * EO-U74: totalentreprenøren har godtatt et svar som avslår hele kravet mot det bestridte utsagnet,
- * så det ikke lenger er bestridt.
- */
-function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
-  const { enighet, gjeldendeSvar } = u.spor[b.spor];
-  const kravene = gjeldendeKravene(u).filter((k) => k.bestrider?.includes(b.id));
-  return (
-    enighet !== null &&
-    kravene.length > 0 &&
-    kravene.every((k) =>
-      k.spor === 'frist'
-        ? fristkravetErAvslaatt(gjeldendeSvar!)
-        : vederlagskravetErAvslaatt(gjeldendeSvar!, k)
-    )
-  );
-}
-
 /** KOE-en i telleregelen. */
 function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
   // EO-U59 regel 3, 4 og 6: KOE-en står for seg så lenge en bestridelse virker, og differansen
   // regnes per vederlagsgruppe.
-  const virker = virksommeBestridelser(u);
-  const vederlag = stillingen(u, 'vederlag', virker.length > 0);
-  const frist = stillingen(u, 'frist', virker.length > 0);
+  const bestridt = virksommeBestridelser(u);
+  // EO-U74: kravet som er avslått ved enighet, gjelder fortsatt det endringsordren har gjort opp.
+  const bestrider = bestridt.length > 0 || godtattAvslaatt(u).length > 0;
+  const vederlag = stillingen(u, 'vederlag', bestrider);
+  const frist = stillingen(u, 'frist', bestrider);
+  const kravene = new Set(kraveneSomStaar(u).map((k) => k.gjelder));
+  const enige = u.spor.vederlag.enighet !== null;
   const krav = u.spor.vederlag.gjeldendeKrav;
   const { sum, utenFastBeloep } =
     krav && (vederlag === 'krevd' || vederlag === 'uten_beloep')
       ? fasteBeloepIKravet(krav)
       : { sum: null, utenFastBeloep: 0 };
-  const bestridt = virker.filter((b) => !avslagetErGodtatt(u, b));
   return {
     sak,
     vederlag,
     frist,
     telles: sum ?? 0n,
     kravposterUtenBeloep: utenFastBeloep,
-    bestridelse: virker.length
+    bestridelse: bestrider
       ? {
           bestridt: bestridt.map((b) => b.id),
           differansene: (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) => {
             const iGruppen = bestridt.filter((b) => gruppen(b) === g);
-            return iGruppen.length
-              ? [differansen(kravetIGruppen(u, g), iGruppen, u.spor.vederlag.enighet !== null)]
-              : [];
+            const krav = kravetIGruppen(u, g).filter((k) => kravene.has(k.post.gjelder));
+            return iGruppen.length ? [differansen(krav, iGruppen, enige)] : [];
           }),
           fristkrav:
             bestridt.some((b) => b.spor === 'frist') &&

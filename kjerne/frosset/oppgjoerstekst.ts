@@ -23,13 +23,12 @@ import {
 } from './ordlyd.ts';
 
 /**
- * Det posten blir, og det som står før, i øre. `samletFor` er utsagnene når flere poster erstatter,
- * og `posten` er posten som står, omtalt, når brevet ikke alt har sagt hvilken det er.
+ * Det posten blir, og det som står før, i øre. `posten` er posten som står, omtalt, når brevet ikke
+ * alt har sagt hvilken det er.
  */
 export interface Beloepsendringen {
   blir: Oere;
   foer: Oere;
-  samletFor?: string[];
   posten?: string;
 }
 
@@ -37,15 +36,19 @@ export interface Beloepsendringen {
 export const omtalenAvPosten = (p: StaaendePost): string =>
   ENDRINGSORDRENS_ORD.erstatter.post(p.navn, p.endringsordre);
 
-/** Hvem som mener at posten eller fristen skal bli det, eller `null` når endringsordren gjør det. */
+/**
+ * Hvem som mener at posten eller fristen skal bli det, eller `null` når endringsordren gjør det.
+ * `samletFor` er utsagnene når flere poster erstatter dem.
+ */
 type Kilden = keyof typeof ORD.kilden | null;
 
 const kilde = (k: Kilden) => (k === null ? null : ORD.kilden[k]);
 const absolutt = (n: Oere): Oere => (n < 0n ? -n : n);
 
 export function beloepsendringen(
-  { blir, foer, samletFor, posten }: Beloepsendringen,
-  kilden: Kilden = null
+  { blir, foer, posten }: Beloepsendringen,
+  kilden: Kilden = null,
+  samletFor?: string[]
 ): string {
   const erFradraget = blir < 0n && foer < 0n && !samletFor;
   const hva = samletFor
@@ -71,8 +74,13 @@ export function beloepsendringen(
   }`;
 }
 
-export function dagendringen({ frist, blir, forskjellen }: Dagene, kilden: Kilden = null): string {
-  return `${ORD.blir(kilde(kilden), ORD.fristforlengelsen, fristMedDager(betegnelsen(frist), blir))} ${
+export function dagendringen(
+  { frist, blir, forskjellen }: Dagene,
+  kilden: Kilden = null,
+  samletFor?: string[]
+): string {
+  const hva = samletFor ? ORD.samletFor(samletFor) : ORD.fristforlengelsen;
+  return `${ORD.blir(kilde(kilden), hva, fristMedDager(betegnelsen(frist), blir))} ${
     forskjellen === 0
       ? ORD.uendret
       : ORD.forskjellen(dager(Math.abs(forskjellen)), forskjellen > 0 ? 'mer' : 'mindre')

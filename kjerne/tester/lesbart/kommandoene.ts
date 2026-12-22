@@ -1653,7 +1653,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'BREVTEKSTENS_ORDLYD ENDRINGSORDRENS_ORD',
+    'BREVTEKSTENS_ORDLYD ENDRINGSORDRENS_ORD liste',
     ['kommandoer/bestridelse.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'ENDRINGSORDRENS_ORD', ['kommandoer/endringsordre.ts']],
@@ -1706,7 +1706,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/bestridelsen.ts',
     'predikat',
-    'gjortOpp gruppen ikkeOpphevet opphevedeGrupper',
+    'gjortOpp godtattAvslaatt ikkeOpphevet opphevedeGrupper',
     ['kommandoer/bestridelse.ts'],
   ],
   [
@@ -1728,8 +1728,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'endringsordrebrevet utsagneneIEndringsordren',
     ['kommandoer/endringsordre.ts'],
   ],
-  ['TilleggetIGruppen', 'predikat', 'antallNye erstattede erstattet nye', ['kommandoer/poster.ts']],
-  ['utledning/endringsordre.ts', 'predikat', 'gjeldendeKravene', ['kommandoer/poster.ts']],
+  ['TilleggetIGruppen', 'predikat', 'erstattede erstattet nye poster', ['kommandoer/poster.ts']],
   // #3280: oppgjøret av det som er bestridt (EO-U72–EO-U75).
   ['Endringsordrepost', 'relasjon', 'erstatter id', ['kommandoer/bestridelse.ts']],
   [
@@ -1795,13 +1794,21 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/vederlag/kommando.ts'],
   ],
   ['Oppgjoersendring', 'predikat', 'forskjellen', ['kommandoer/bestridelse.ts']],
-  ['frosset/oppgjoerstekst.ts', 'brevtekst', 'endringsteksten', ['kommandoer/bestridelse.ts']],
+  [
+    'frosset/oppgjoerstekst.ts',
+    'brevtekst',
+    'endringsteksten omtalenAvPosten',
+    ['kommandoer/bestridelse.ts'],
+  ],
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvKravet dageneBlir erFradrag erstattesMed posteneBlir somStaar staarEtterAvslaget utsagnetKravpostenBestrider',
+    'bestridtAvKravet dageneBlir erFradrag erstattesMed gjelderFristen gruppen posteneBlir somStaar staarEtterAvslaget utsagnetKravpostenBestrider',
     ['kommandoer/bestridelse.ts'],
   ],
   ['utledning/oppgjoeret.ts:Oppgjoeret', 'predikat', 'blir foer', ['kommandoer/poster.ts']],
   ['utledning/telling.ts', 'predikat', 'tilleggeneIEndringsordren', ['kommandoer/poster.ts']],
+  ['BeloepIPosten', 'utsagn', 'bestrider saerskilt', ['kommandoer/bestridelse.ts']],
+  ['utledning/oppgjoeret.ts', 'predikat', 'erstattesMed', ['kommandoer/endringsordre.ts']],
+  ['utledning/bestridelsen.ts', 'predikat', 'kraveneSomStaar', ['kommandoer/poster.ts']],
 ];

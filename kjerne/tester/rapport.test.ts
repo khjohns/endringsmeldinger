@@ -411,7 +411,15 @@ describe('kjeden av KOE og endringsordre (F-3175-1)', () => {
     expect(rad.bestrider).toEqual({
       utsagn: [{ id: 'V1', sak_id: 'EO-14', navn: 'V1', beloep: 180_000 }],
       differansene: [
-        { bestridt: ['V1'], krevd: 300_000, i_endringsordren: 180_000, differanse: 120_000 },
+        {
+          bestridt: ['V1'],
+          staar: [{ id: 'V1', sak_id: 'EO-14', navn: 'V1', beloep: 180_000 }],
+          etter_kravet: 300_000,
+          kravet_har_beloep: true,
+          i_endringsordren: 180_000,
+          differanse: 120_000,
+          enige: false,
+        },
       ],
     });
     expect(eoen(r, 'EO-14').poster[0]).toMatchObject({ bestridt_i: 'KOE-20', telles: 180_000 });
@@ -628,7 +636,7 @@ describe('kjedene (U-18 i BF-53)', () => {
       {
         art: 'uenighet',
         sak_id: 'KOE-30',
-        krevd: 300_000,
+        etter_kravet: 300_000,
         i_endringsordren: 240_000,
         differanse: 60_000,
       },
