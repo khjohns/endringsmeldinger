@@ -29,7 +29,6 @@ type Saken = ReturnType<typeof sak>;
 
 const dagen = (s: Saken) => s.journal.at(-1)!.tidsstempel.slice(0, 10);
 const brevet = (s: Saken) => laast(s.journal.at(-1)!).join('\n\n');
-const iBrev = (n: number) => `brev K201-KOE-017-0${n}`;
 
 /** Svaret `svarene` lagt til, oppgitt sendt `sendt` (OV-U123 punkt 5). Et registrert svar har ingen utdypning. */
 const lagtTil = (sendt: string, svarene: Data[]) => ({
@@ -80,7 +79,7 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
     return s;
   }
 
-  const omVarselet = `varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${iBrev(2)} av 3. oktober 2026`;
+  const omVarselet = 'varselet i brev 2 av 3. oktober 2026';
 
   it.each([
     ['et lagt til svar som sier at varselet kom i tide, gir opp påberopelsen', true, null],
@@ -109,7 +108,7 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
     s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
     expect(brevet(s)).toContain(
-      `Byggherren gjør gjeldende at ${omVarselet} kom for sent, jf. innsigelsen i ${iBrev(4)} av 5. oktober 2026.`
+      `Byggherren gjør gjeldende at ${omVarselet} kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026.`
     );
   });
 

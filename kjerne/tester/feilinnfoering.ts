@@ -865,7 +865,7 @@ const MUTASJONER: Mutasjon[] = [
         "  for (const p of s.standpunkter.filter((p) => s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning')) {",
       ],
     ],
-    mal: ['et standpunkt appen regner som uten virkning'],
+    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
   },
   {
     id: 'F108',
@@ -890,7 +890,7 @@ const MUTASJONER: Mutasjon[] = [
         "  for (const u of nytt.utsagn.filter((x) => x.art !== 'varsel'))\n",
       ],
     ],
-    mal: ['brevet er varselet, uten dager og uten en oppgitt dato'],
+    mal: ['brevet er varselet, uten beløp og uten en oppgitt dato'],
   },
   {
     id: 'F110',
@@ -961,7 +961,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['  if (!erKravspor(s.spor)) return ingen;', '  return ingen;']],
     mal: [
       'viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag',
-      'etter preklusjon og avslag i samme brev står dagene i tredje lag',
+      'forholdet avslått i samme brev',
     ],
   },
   {
@@ -969,7 +969,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et svar på påberopelsen i et tidligere brev omtales som i samme brev (A2, LV-U3)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['  if (nytt.id === g.dokument || staar) {\n', '  if (true) {\n']],
-    mal: ['VS-U108: etter § 32.2-preklusjonen'],
+    mal: ['forholdet avslått i et tidligere brev'],
   },
   {
     id: 'F121',
@@ -1036,7 +1036,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'revisjonen viser ikke til svaret den erstatter (HF-U1)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['s.erstatter ? ORD.forrigeSvar', 'false ? ORD.forrigeSvar']],
-    mal: ['en revisjon viser til svaret den erstatter'],
+    mal: ['GR-08: en revisjon av vederlagssvaret mens en ny påberopelsesversjon venter'],
   },
   {
     id: 'F130',
@@ -1069,7 +1069,9 @@ const MUTASJONER: Mutasjon[] = [
         'return ORD.gjoerIkkeGjeldende(ORD.varselet, sist?.hjemmel);',
       ],
     ],
-    mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
+    mal: [
+      'i et samlet svar i den ordinære formen nevner standpunktet forespørselen kravet svarer på',
+    ],
   },
   {
     id: 'F133',
@@ -1093,7 +1095,7 @@ const MUTASJONER: Mutasjon[] = [
         "const omVarselet = ORD.omVarselet(\n    sist?.varselet ?? varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
       ],
     ],
-    mal: ['innledningen nevner sporet, og standpunktene ordnes slik brevet ordner dem'],
+    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
   },
   {
     id: 'F135',
@@ -1131,7 +1133,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['      if (bareVarsler(nytt))\n        return [', '      if (false)\n        return ['],
     ],
-    mal: ['med teksten i VS-U15', 'F-VS-U15a'],
+    mal: ['F-VS-07a', 'F-MM-VS-U50'],
   },
   {
     id: 'F139',
@@ -1143,7 +1145,7 @@ const MUTASJONER: Mutasjon[] = [
         'return null;',
       ],
     ],
-    mal: ['med teksten i VS-U15', 'med teksten i LV-U19'],
+    mal: ['med teksten i LV-U19'],
   },
   {
     id: 'F140',
@@ -1156,7 +1158,7 @@ const MUTASJONER: Mutasjon[] = [
         "      return { utsagn: varselutsagn(k.varsler, nyId), opplysninger: [{ id: nyId(), hva: 'sendt', dato: '2026-09-02' }] };",
       ],
     ],
-    mal: ['med teksten i VS-U15', 'F-VS-U15a'],
+    mal: ['F-VS-U15a'],
   },
   {
     id: 'F141',
@@ -1180,8 +1182,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F148',
     feilklasse: 'et varsel uten dato i et brev med krav får teksten i VS-U15',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      if (bareVarsler(nytt))\n', '      if (true)\n']],
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['    if (b.t.nytt.krav.length)\n', '    if (false)\n']],
     mal: ['et varsel uten dato i et brev med krav'],
   },
   {
@@ -1499,7 +1501,7 @@ const MUTASJONER: Mutasjon[] = [
         '...rad.godkjent.map(() => kroner(tilTall(rad.krevd)))]',
       ],
     ],
-    mal: ['svar på vederlag og frist i samme brev har forbeholdet én gang'],
+    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
   },
   {
     id: 'F203',
@@ -2998,7 +3000,7 @@ const MUTASJONER: Mutasjon[] = [
         '      forskyvning: grunner.length ? 1 : 0,\n      ledd: [],',
       ],
     ],
-    mal: ['etter preklusjon og avslag i samme brev står dagene i tredje lag'],
+    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
   },
   {
     id: 'F382',
@@ -3011,7 +3013,7 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: [
-      'avslått forhold gir beløpet etiketten for andre lag, som brevet',
+      'avslått forhold gir beløpet etiketten for andre lag i linjen',
       'prinsipalt § 32.2 og subsidiært avslag gir beløpet etiketten for tredje lag',
       'lagene i fristsporet flyttes ned hver for seg',
       'en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter',
@@ -3263,7 +3265,7 @@ const MUTASJONER: Mutasjon[] = [
         '          avsnitt.push(`${tekstenIDelen(lagslinje(l.plass, l.post))} ${tekst}`);',
       ],
     ],
-    mal: ['§ 33.4 for sent, ingen hindring og dagene står i lag 1, 2 og 3'],
+    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
   },
   {
     id: 'F415',
@@ -4042,7 +4044,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F475',
     feilklasse: 'en ny versjon av fristkravet viser ikke til kravet den erstatter (KA-U52 punkt 4)',
     fil: `${K}/spor/frist/tekst.ts`,
-    endringer: [['  if (k.erstatter) innledning.push(', '  if (false) innledning.push(']],
+    endringer: [['...(k.erstatter ? [felt(b.erstatter(k))] : []),', '']],
     mal: ['en ny kravversjon viser til den den erstatter'],
   },
   {
@@ -5195,8 +5197,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
-        '      sisteForm.set(frist.id, frist);',
-        '      if (v === forrige) sisteForm.set(frist.id, frist);',
+        'sisteForm.set(frist.id, { frist, krav });',
+        'if (krav === forrige) sisteForm.set(frist.id, { frist, krav });',
       ],
     ],
     mal: ['en frist som er trukket og tatt med igjen i en ny form'],
@@ -5278,10 +5280,6 @@ const MUTASJONER: Mutasjon[] = [
       'linjen for spesifiseringen i fristen nevner ikke fristen dagene byggherren måtte forstå gjelder (#1931, VS-U4)',
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
-      [
-        "import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';",
-        "import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';\nimport { dager } from '../../frosset/ordlyd.ts';",
-      ],
       [
         '              medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))',
         '              medDager.map((m) => dager(m.dager))',
@@ -6221,8 +6219,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F771',
     feilklasse:
       'forbeholdet i forespørselen snur rekkefølgen på innsigelsene (LV-U77, OV-U32, #2246)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['...innsigelser.map((hva, i) =>', '...innsigelser.reverse().map((hva, i) =>']],
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [['...fastholdt.flatMap((f)', '...[...fastholdt].reverse().flatMap((f)']],
     mal: ['LV-U77: preklusjonen etter § 32.2 og avslaget står i rekkefølgen etter OV-U32'],
   },
   {
@@ -7982,7 +7980,7 @@ const MUTASJONER: Mutasjon[] = [
       'svaret bare på varselet sier ikke at byggherren ikke har tatt stilling til kravet (VS-U96 punkt 39, #2456)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['  const innledning = !s.bareVarselet', '  const innledning = true']],
-    mal: ['svaret gjelder bare varselet, standpunktet viser til kravet'],
+    mal: ['byggherren svarer bare på varselet for postene, og svaret er ikke et svar på kravet'],
   },
   {
     id: 'F2456m',
@@ -8365,7 +8363,7 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: [
       'LV-U85 punkt 11: med forholdet avslått står en oppfylt hindring',
-      'LV-U85 punkt 11: med forholdet prekludert står hindringen i fristens lag',
+      'LV-U85 punkt 11: med forholdet prekludert står hindringen i samme del som dagene',
       'F-MM-F-hindring-avslaatt',
     ],
   },
@@ -8388,7 +8386,7 @@ const MUTASJONER: Mutasjon[] = [
       'visningen regner virkningene på nytt uten forholdet foran sporet og sier at regelen er endret (MM-U9, LV-U85 punkt 11, #2438)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [['      forskyvningIBrevet(g, u),', '      0,']],
-    mal: ['LV-U85 punkt 11: med forholdet avslått står hindringen i fristens lag'],
+    mal: ['LV-U85 punkt 11: med forholdet avslått står hindringen i samme del som dagene'],
   },
   {
     id: 'F2438d',
@@ -8630,10 +8628,7 @@ const MUTASJONER: Mutasjon[] = [
       'punktene uten lag i fristsvaret står i temaenes rekkefølge mellom punktene med lag (LV-U89, LV-U85 punkt 2)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['utenLagFoerst ? medPunkteneUtenLagFoerst(iBrevet, ledd) : iBrevet;', 'iBrevet;']],
-    mal: [
-      'uten innsigelsen etter § 33.4 står standpunktet og spesifiseringen uten lag foran hindringen',
-      'VS-U108: etter § 32.2-preklusjonen',
-    ],
+    mal: ['i et samlet svar i den ordinære formen står spesifiseringen i tide foran hindringen'],
   },
   {
     id: 'F2509a',
@@ -9313,7 +9308,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'lagslinjen i tredje lag sier ikke «heller ikke» (LV-U79)',
     fil: `${K}/frosset/ordlyd.ts`,
     endringer: [['  if (hellerIkke) return', '  if (false) return']],
-    mal: ['etter preklusjon og avslag i samme brev står dagene i tredje lag'],
+    mal: ['forholdet avslått i samme brev'],
   },
   {
     id: 'F2558a',
@@ -10026,7 +10021,7 @@ const MUTASJONER: Mutasjon[] = [
         'const oversikten = s.bareVarselet || beloepene.length < 2',
       ],
     ],
-    mal: ['svar på vederlag og frist i samme brev har forbeholdet én gang'],
+    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
   },
   {
     id: 'F2738b',
@@ -10041,7 +10036,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'tabellen har raden «Sum» med bare én post med beløp (V7 i brevform C)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [['medBeloep.length < 2', 'medBeloep.length < 1']],
-    mal: ['svar på vederlag og frist i samme brev har forbeholdet én gang'],
+    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
   },
   {
     id: 'F2738d',
@@ -10105,7 +10100,7 @@ const MUTASJONER: Mutasjon[] = [
       'svaret på vederlagskravet i ordinær form sier ikke at beløpene er eks. mva. (V12 i brevform C)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
     endringer: [[' i ${brev}. ${BELOEPENE_EKS_MVA}`', ' i ${brev}.`']],
-    mal: ['svar på vederlag og frist i samme brev har forbeholdet én gang'],
+    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
   },
   {
     id: 'F2739d',
@@ -10951,9 +10946,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2654a',
     feilklasse:
       'punktet med forespørselen etter § 33.6.2 har ingen overskrift, så brevkontrollen viser ingen punkter (U-3 i BF-47, #2654)',
-    fil: 'kjerne/frosset/brevtekst.ts',
-    endringer: [['overskrift: ORD.foresporselen.punkt,', 'overskrift: null,']],
-    mal: ['forespørselen har setning 1 i LV-U18 i punktet «1. Forespørselen»'],
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['        overskrift: BLANKETT.foresporselen,\n', '']],
+    mal: ['viser begge svarmåtene, fristen og følgen av manglende svar'],
   },
   {
     id: 'F2654b',
@@ -10966,7 +10961,7 @@ const MUTASJONER: Mutasjon[] = [
         'a.punkt === FORESPOERSELEN &&',
       ],
     ],
-    mal: ['LV-U77: et avslått forhold står prinsipalt også uten påberopelsen etter § 33.4'],
+    mal: ['en forespørsel lagret i den ordinære formen leses'],
   },
   {
     id: 'F2997a',
@@ -11753,6 +11748,122 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'sammendraget utelater postene uten fast sum når en annen post har beløp (BL-11)',
     endringer: [['!(medKravpost && x.p.krevd !== null)', '!godkjente.length']],
     mal: ['sammendraget har postene uten fast sum og begge beløpene'],
+  },
+  {
+    id: 'F3163a',
+    feilklasse:
+      'et varsel fra samme handling som kravet gir avvik ved sending, fordi ID-en i kilden er ny (VS-U34, #3163)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [['if (!nye.size || !laget) return', 'if (nye) return']],
+    mal: ['varselet gitt utenfor løsningen er vedlagt'],
+  },
+  {
+    id: 'F3163b',
+    feilklasse:
+      'et standpunkt ingen innsigelse rammer, står som om det forutsetter innsigelsen (LV-U107)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [['i > siste && !d.ubetinget', 'i > siste']],
+    mal: [
+      'VS-U108: etter § 32.2-preklusjonen står standpunktet om at varselet etter § 33.4 kom i tide, ikke i svaret på fristkravet',
+    ],
+  },
+  {
+    id: 'F3163c',
+    feilklasse:
+      'et avvikende tall for bare én frist gir en egen kolonne i stedet for en fotnote (BL-5)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['forSent && ulike.length === 1 ? ulike[0]! : null', 'null as Fristsvar | null']],
+    mal: ['har bare én frist et annet tall, står det i en fotnote med vilkåret'],
+  },
+  {
+    id: 'F3163d',
+    feilklasse:
+      'tabellen utelater det andre tallet når tallene er like, så leseren ikke ser at de er oppgitt (LV-U108)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const egenKolonne = forSent && !iFotnoten;',
+        'const egenKolonne = forSent && ulike.length > 1;',
+      ],
+    ],
+    mal: ['er tallene like for alle fristene, står begge likevel i tabellen'],
+  },
+  {
+    id: 'F3163e',
+    feilklasse: 'begrunnelsen for en frist står med navnet på en annen frist (#3163)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'frister.map((f) => ({ noekkel: f.id, navn: f.navn }))',
+        'frister.map((f) => ({ noekkel: f.id, navn: frister[0]!.navn }))',
+      ],
+    ],
+    mal: ['en begrunnelse for bare D2 står med navnet på D2 og fristens nøkkel'],
+  },
+  {
+    id: 'F3163f',
+    feilklasse: 'dagene hvis kravet om antall dager kom i tide, står uten det vilkåret (LV-U108)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['f.maatteForstaa === null ? vilkaar : [...vilkaar, spesifiseringen]', 'vilkaar']],
+    mal: ['kom kravet om dager for sent, står begge tallene i ruten med vilkåret for det andre'],
+  },
+  {
+    id: 'F3163g',
+    feilklasse:
+      'dagene sier ikke at de forutsetter at forholdet gir rett til fristforlengelse (LV-U107)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      [
+        'const vilkaar = [...b.forholdet, ...standpunktene.flatMap',
+        'const vilkaar = [...standpunktene.flatMap',
+      ],
+    ],
+    mal: ['et avslag fra forholdet alene står i overskriften på kolonnen'],
+  },
+  {
+    id: 'F3163h',
+    feilklasse: 'innsigelsen mot varselet sier ikke at kravet er tapt (LV-U108, BL-6)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['...(p.iTide ? [] : ledd(BLANKETT.kravetErTapt))', '']],
+    mal: ['et tap av kravet gir følgen og ingen dager'],
+  },
+  {
+    id: 'F3163i',
+    feilklasse:
+      'tabellen har de vurderte dagene i kolonnen for dagene byggherren måtte forstå (VS-U4)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [
+      ['tekst: [dagene(f.maatteForstaa ?? f.godkjent)],', 'tekst: [dagene(f.godkjent)],'],
+    ],
+    mal: [
+      'tabellen har begge tallene, og begrunnelsene står under den med fristens navn',
+      'med to frister nevner linjen fristen',
+    ],
+  },
+  {
+    id: 'F3163j',
+    feilklasse:
+      'svaret bare på varselet i kravet sier ikke at kravet er ubesvart (VS-U96 punkt 39)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['s.bareVarselet ? [felt', 'false ? [felt']],
+    mal: ['svaret bare på varselet i kravet sier at byggherren ikke har tatt stilling til kravet'],
+  },
+  {
+    id: 'F3163k',
+    feilklasse:
+      'innsigelsen mot varselet byggherren gir opp, står som om den forutsetter innsigelsen mot forholdet (LV-U107)',
+    fil: `${K}/spor/frist/tekst.ts`,
+    endringer: [['...(v.ubetinget ? { ubetinget: true as const } : {}),', '']],
+    mal: [
+      'gir byggherren opp innsigelsen etter å ha avslått forholdet, står det uten forutsetning',
+    ],
+  },
+  {
+    id: 'F3163l',
+    feilklasse: 'revisjonen i blankettform viser ikke til svaret den erstatter (HF-U1, #3163)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [['felt(ledd(...ORD.forrigeSvar(b.brevetMed(forrige)))), ', '']],
+    mal: ['en revisjon viser til svaret den erstatter'],
   },
 ];
 /** En kopi av arbeidstreet. */

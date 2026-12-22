@@ -1,7 +1,6 @@
 /**
- * Svaret på vederlaget i brevet som også svarer på fristen. Brevet har den ordinære formen til
- * fristen har blankettform (#3163), og da utgår testene. Blanketten prøves i
- * `blankettvederlag.test.ts`.
+ * Svaret på vederlaget og fristen i den ordinære formen. Kjernen skriver ikke lenger formen, og
+ * testene fjernes med den ordinære teksten (#3164). Blanketten prøves i `blankettvederlag.test.ts`.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -11,6 +10,7 @@ import {
   fastSum,
   FRIST_FULLT,
   FRISTKRAV,
+  iOrdinaerForm,
   laast,
   p1I,
   PAABEROPELSE,
@@ -46,17 +46,19 @@ function medKravene(kravposter: Data[], rest: Data = {}) {
 /** Brevet med svaret på vederlaget og fristen, etter `foran`. */
 const samletSvar = (s: Sak, vederlag: Svarkommando, foran: Svarkommando[] = []) =>
   brevet(
-    s.send('BH', {
-      type: 'brev',
-      svar: [...foran, vederlag, svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
-    })
+    iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [...foran, vederlag, svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
+      })
+    )
   );
 const nyVersjon = (s: Sak) =>
   s.send('TE', vederlagskrav([{ ...REGNING, id: p1I(s), beskrivelse: 'Pumping og spunt' }]));
 const FORBEHOLDET =
   'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.';
 
-describe('svaret på vederlaget og fristen i samme brev (ordinær form til #3163)', () => {
+describe('svaret på vederlaget og fristen i samme brev i den ordinære formen', () => {
   it('viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag (OV-U32, OV-U31, LV-U85, LV-U97)', () => {
     const s = medKravene(
       [fastSum('Graving', 100000), fastSum('Stål', 50000), fastSum('Peling', 20000)],
@@ -167,9 +169,12 @@ describe('svaret på vederlaget og fristen i samme brev (ordinær form til #3163
         svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
       ],
     });
-    expect(s.avvist('BH', svaret('innledning'))).toBe('UGYLDIG_FORM');
-    expect(s.avvist('BH', svaret('oversikt'))).toBe('UGYLDIG_FORM');
-    expect(s.avvist('BH', svaret('P1')), 'kontrollsak').toBeNull();
+    expect(iOrdinaerForm(() => s.avvist('BH', svaret('innledning')))).toBe('UGYLDIG_FORM');
+    expect(iOrdinaerForm(() => s.avvist('BH', svaret('oversikt')))).toBe('UGYLDIG_FORM');
+    expect(
+      iOrdinaerForm(() => s.avvist('BH', svaret('P1'))),
+      'kontrollsak'
+    ).toBeNull();
   });
 
   it('gir opp innsigelsen etter punkt 34.3.3 (VS-U77 punkt 10)', () => {
@@ -196,23 +201,25 @@ describe('svaret på vederlaget og fristen i samme brev (ordinær form til #3163
 
   it('viser til svaret på forholdet sendt utenfor løsningen (GR-U34 punkt 6)', () => {
     const s = medKravene([fastSum('Graving', 100000)]);
-    const rad = s.send('BH', {
-      type: 'brev',
-      svar: [
-        vederlagssvar(
-          s,
-          { P1: { vurdering: 'godkjent', godkjent_beloep: 100000, aksepterer: true } },
-          {},
-          null
-        ),
-        svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
-      ],
-      svart_utenfor_loesningen: {
-        dokumenttype: 'e_post',
-        dato: '2026-09-28',
-        identifikasjon: 'Svar fra prosjektleder',
-      },
-    });
+    const rad = iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          vederlagssvar(
+            s,
+            { P1: { vurdering: 'godkjent', godkjent_beloep: 100000, aksepterer: true } },
+            {},
+            null
+          ),
+          svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
+        ],
+        svart_utenfor_loesningen: {
+          dokumenttype: 'e_post',
+          dato: '2026-09-28',
+          identifikasjon: 'Svar fra prosjektleder',
+        },
+      })
+    );
     expect(brevet(rad)).toContain('vises det til byggherrens e-post av 28. september 2026.');
   });
 

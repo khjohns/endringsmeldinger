@@ -39,7 +39,6 @@ import {
   type Data,
   FRISTKRAV,
   FRIST_FULLT,
-  I_SAKEN,
   KLAR_OVER,
   KOE_17,
   MOTTATT_I_BLANKETTEN,
@@ -1007,14 +1006,14 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
     return { s, varsel, id: (varsel.data.utsagn as Data[])[0].id as string };
   };
 
-  it('brevet er varselet, uten dager og uten en oppgitt dato, med teksten i VS-U15', () => {
+  it('brevet er varselet, uten dager og uten en oppgitt dato (VS-U15, eksempel 8 B)', () => {
     const { varsel, id } = medVarsel();
-    expect(tekst(varsel)).toEqual([
-      {
-        gjelder: id,
-        laast: `Totalentreprenøren varsler etter NS 8407 punkt\u00a033.4 at totalentreprenøren vil kreve fristforlengelse som følge av forholdet ${I_SAKEN}.`,
-      },
-    ]);
+    expect(tekst(varsel).at(-1)).toMatchObject({
+      gjelder: id,
+      laast:
+        '2 Varsel om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.',
+    });
+    expect(laast(varsel).join(' ')).not.toMatch(/dager/);
     // VS-U8: datoen er serverens, så brevet har ingen opplysning om når det ble sendt.
     expect(varsel.data.opplysninger).toBeUndefined();
     expect(utenAvsnitt(varsel)).toEqual([]);
@@ -1088,10 +1087,9 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
   it('svaret på et senere fristkrav vurderer rettidigheten av varselet (MM-U1)', () => {
     const { s, id } = medVarsel();
     const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    expect(laast(krav)).toEqual([
-      varseletGitt('brev K201-KOE-017-02 av 3. oktober 2026'),
-      fristforlengelse(2),
-      '3. Begrunnelse',
+    expect(laast(krav).slice(1)).toEqual([
+      varseletGitt('brev 2 av 3. oktober 2026'),
+      fristforlengelse(3),
     ]);
     const rad = s.send('BH', {
       type: 'brev',
@@ -1109,7 +1107,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
     );
     expect(standpunkt?.gjelder).toBe(id);
     expect(laast(rad).join('\n\n')).toContain(
-      'Byggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      'Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent.'
     );
   });
 

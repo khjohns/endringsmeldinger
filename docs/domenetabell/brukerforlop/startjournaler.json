@@ -5554,22 +5554,111 @@
             "brevtekst": [
               {
                 "gjelder": "af55e53c-0000-4000-8000-000000000034",
-                "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse",
-                "laast": "1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Påberopt i",
+                      "tekst": [
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "Brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "af55e53c-0000-4000-8000-00000000002e",
+                            "element": "af55e53c-0000-4000-8000-00000000002f"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Irregulær endring (NS 8407 punkt 32.1)"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)"
               },
               {
                 "gjelder": "af55e53c-0000-4000-8000-000000000034",
                 "punkt": "frister",
-                "overskrift": "2. Fristforlengelse",
-                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nFrist 2 Overtakelse: 12 dager."
-              },
-              {
-                "gjelder": "af55e53c-0000-4000-8000-000000000034",
-                "punkt": "begrunnelse",
-                "overskrift": "3. Begrunnelse",
-                "laast": "3. Begrunnelse",
-                "utdypning": "Forlengelsen av portalen ligger på kritisk linje."
+                "overskrift": "2 Fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4. "
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren krever fristforlengelse etter punkt 33.6.1.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "tabell",
+                      "gjelder": "frist",
+                      "kolonner": [
+                        {
+                          "overskrift": "Frist"
+                        },
+                        {
+                          "overskrift": "Krevd"
+                        }
+                      ],
+                      "rader": [
+                        {
+                          "noekkel": "af55e53c-0000-4000-8000-000000000035",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "2 Overtakelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 12,
+                                  "tekst": "12 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "begrunnelse",
+                          "tekst": "Forlengelsen av portalen ligger på kritisk linje."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4. Totalentreprenøren krever fristforlengelse etter punkt 33.6.1.\n\nFrist\tKrevd\n2 Overtakelse\t12 dager\n\nTotalentreprenørens begrunnelse"
               }
             ],
             "brevtittel": "Krav om fristforlengelse i sak KOE-17",
@@ -6016,22 +6105,133 @@
                 "brevtekst": [
                   {
                     "gjelder": "af55e53c-0000-4000-8000-000000000018",
-                    "punkt": "33.4",
-                    "overskrift": "1. Varselet om fristforlengelse",
-                    "laast": "1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4."
+                    "punkt": "forholdet",
+                    "overskrift": "1 Forholdet",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 1,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "ledetekst": "Påberopt i",
+                          "tekst": [
+                            {
+                              "art": "brevhenvisning",
+                              "tekst": "Brev 1 av 1. oktober 2026",
+                              "kilde": {
+                                "dokument": "af55e53c-0000-4000-8000-00000000000a",
+                                "element": "af55e53c-0000-4000-8000-00000000000b"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "art": "felt",
+                          "ledetekst": "Forholdet",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Irregulær endring (NS 8407 punkt 32.1)"
+                            }
+                          ]
+                        },
+                        {
+                          "art": "felt",
+                          "ledetekst": "Tidligere svar",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "I "
+                            },
+                            {
+                              "art": "brevhenvisning",
+                              "tekst": "brev 2 av 1. oktober 2026",
+                              "kilde": {
+                                "dokument": "af55e53c-0000-4000-8000-000000000012",
+                                "element": "af55e53c-0000-4000-8000-000000000013"
+                              }
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": " ga byggherren endringsordre for forholdet."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)\n\nTidligere svar I brev 2 av 1. oktober 2026 ga byggherren endringsordre for forholdet."
                   },
                   {
                     "gjelder": "af55e53c-0000-4000-8000-000000000018",
                     "punkt": "frister",
-                    "overskrift": "2. Fristforlengelse",
-                    "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nFrist 2 Overtakelse: 10 dager."
-                  },
-                  {
-                    "gjelder": "af55e53c-0000-4000-8000-000000000018",
-                    "punkt": "begrunnelse",
-                    "overskrift": "3. Begrunnelse",
-                    "laast": "3. Begrunnelse",
-                    "utdypning": "Flyttingen av sjakten ligger på kritisk linje."
+                    "overskrift": "2 Fristforlengelse",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 2,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4. "
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "Totalentreprenøren krever fristforlengelse etter punkt 33.6.1.",
+                              "standpunkt": true
+                            }
+                          ]
+                        },
+                        {
+                          "art": "tabell",
+                          "gjelder": "frist",
+                          "kolonner": [
+                            {
+                              "overskrift": "Frist"
+                            },
+                            {
+                              "overskrift": "Krevd"
+                            }
+                          ],
+                          "rader": [
+                            {
+                              "noekkel": "af55e53c-0000-4000-8000-000000000019",
+                              "celler": [
+                                {
+                                  "tekst": [
+                                    {
+                                      "art": "tekst",
+                                      "tekst": "2 Overtakelse"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "tekst": [
+                                    {
+                                      "art": "dager",
+                                      "dager": 10,
+                                      "tekst": "10 dager"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "art": "utdypning",
+                          "ledetekst": "Totalentreprenørens begrunnelse",
+                          "tekster": [
+                            {
+                              "noekkel": "begrunnelse",
+                              "tekst": "Flyttingen av sjakten ligger på kritisk linje."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "2 Fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4. Totalentreprenøren krever fristforlengelse etter punkt 33.6.1.\n\nFrist\tKrevd\n2 Overtakelse\t10 dager\n\nTotalentreprenørens begrunnelse"
                   }
                 ],
                 "brevtittel": "Krav om fristforlengelse i sak KOE-18",
@@ -6478,22 +6678,133 @@
                 "brevtekst": [
                   {
                     "gjelder": "af55e53c-0000-4000-8000-00000000002a",
-                    "punkt": "33.4",
-                    "overskrift": "1. Varselet om fristforlengelse",
-                    "laast": "1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4."
+                    "punkt": "forholdet",
+                    "overskrift": "1 Forholdet",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 1,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "ledetekst": "Påberopt i",
+                          "tekst": [
+                            {
+                              "art": "brevhenvisning",
+                              "tekst": "Brev 1 av 1. oktober 2026",
+                              "kilde": {
+                                "dokument": "af55e53c-0000-4000-8000-00000000001c",
+                                "element": "af55e53c-0000-4000-8000-00000000001d"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "art": "felt",
+                          "ledetekst": "Forholdet",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Irregulær endring (NS 8407 punkt 32.1)"
+                            }
+                          ]
+                        },
+                        {
+                          "art": "felt",
+                          "ledetekst": "Tidligere svar",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "I "
+                            },
+                            {
+                              "art": "brevhenvisning",
+                              "tekst": "brev 2 av 1. oktober 2026",
+                              "kilde": {
+                                "dokument": "af55e53c-0000-4000-8000-000000000024",
+                                "element": "af55e53c-0000-4000-8000-000000000025"
+                              }
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": " ga byggherren endringsordre for forholdet."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)\n\nTidligere svar I brev 2 av 1. oktober 2026 ga byggherren endringsordre for forholdet."
                   },
                   {
                     "gjelder": "af55e53c-0000-4000-8000-00000000002a",
                     "punkt": "frister",
-                    "overskrift": "2. Fristforlengelse",
-                    "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nFrist 2 Overtakelse: 10 dager."
-                  },
-                  {
-                    "gjelder": "af55e53c-0000-4000-8000-00000000002a",
-                    "punkt": "begrunnelse",
-                    "overskrift": "3. Begrunnelse",
-                    "laast": "3. Begrunnelse",
-                    "utdypning": "Den nye traseen må graves før portalen støpes."
+                    "overskrift": "2 Fristforlengelse",
+                    "oppbygning": {
+                      "art": "blankett",
+                      "del": 2,
+                      "ruter": [
+                        {
+                          "art": "felt",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4. "
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "Totalentreprenøren krever fristforlengelse etter punkt 33.6.1.",
+                              "standpunkt": true
+                            }
+                          ]
+                        },
+                        {
+                          "art": "tabell",
+                          "gjelder": "frist",
+                          "kolonner": [
+                            {
+                              "overskrift": "Frist"
+                            },
+                            {
+                              "overskrift": "Krevd"
+                            }
+                          ],
+                          "rader": [
+                            {
+                              "noekkel": "af55e53c-0000-4000-8000-00000000002b",
+                              "celler": [
+                                {
+                                  "tekst": [
+                                    {
+                                      "art": "tekst",
+                                      "tekst": "2 Overtakelse"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "tekst": [
+                                    {
+                                      "art": "dager",
+                                      "dager": 10,
+                                      "tekst": "10 dager"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "art": "utdypning",
+                          "ledetekst": "Totalentreprenørens begrunnelse",
+                          "tekster": [
+                            {
+                              "noekkel": "begrunnelse",
+                              "tekst": "Den nye traseen må graves før portalen støpes."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "laast": "2 Fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4. Totalentreprenøren krever fristforlengelse etter punkt 33.6.1.\n\nFrist\tKrevd\n2 Overtakelse\t10 dager\n\nTotalentreprenørens begrunnelse"
                   }
                 ],
                 "brevtittel": "Krav om fristforlengelse i sak KOE-21",
@@ -9838,7 +10149,58 @@
             "brevtekst": [
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-00000000000a",
-                "laast": "Totalentreprenøren varsler etter NS 8407 punkt 33.4 at totalentreprenøren vil kreve fristforlengelse som følge av forholdet i sak KOE-17 («Partene ser stillingen i fristforlengelsen»)."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "I "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a56c0ed7-0000-4000-8000-000000000005",
+                            "element": "a56c0ed7-0000-4000-8000-000000000006"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " påberopte totalentreprenøren svikt i byggherrens prosjektering."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nI brev 1 av 1. oktober 2026 påberopte totalentreprenøren svikt i byggherrens prosjektering."
+              },
+              {
+                "gjelder": "a56c0ed7-0000-4000-8000-00000000000a",
+                "punkt": "varsel",
+                "overskrift": "2 Varsel om fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4.",
+                          "standpunkt": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4."
               }
             ],
             "traadtittel": "Varsel om fristforlengelse",
@@ -9945,22 +10307,192 @@
             "brevtekst": [
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000011",
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Påberopt i",
+                      "tekst": [
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "Brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a56c0ed7-0000-4000-8000-000000000005",
+                            "element": "a56c0ed7-0000-4000-8000-000000000006"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Svikt i byggherrens prosjektering (NS 8407 punkt 24.1)"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Svikt i byggherrens prosjektering (NS 8407 punkt 24.1)"
+              },
+              {
+                "gjelder": "a56c0ed7-0000-4000-8000-000000000011",
                 "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse",
-                "laast": "1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt 33.4 ble gitt i brev K201-KOE-017-02 av 1. oktober 2026."
+                "overskrift": "2 Varsel om fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varslet krav"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " om fristforlengelse"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " i "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 2 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a56c0ed7-0000-4000-8000-000000000009",
+                            "element": "a56c0ed7-0000-4000-8000-00000000000a"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " (punkt 33.4)."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse i brev 2 av 1. oktober 2026 (punkt 33.4)."
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000011",
                 "punkt": "frister",
-                "overskrift": "2. Fristforlengelse",
-                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nFrist 3 Mekanisk ferdigstillelse: 25 dager.\n\nFrist 2 Overtakelse: 20 dager.\n\nFrist 8 Overtakelse av utomhusarbeider: 20 dager."
-              },
-              {
-                "gjelder": "a56c0ed7-0000-4000-8000-000000000011",
-                "punkt": "begrunnelse",
-                "overskrift": "3. Begrunnelse",
-                "laast": "3. Begrunnelse",
-                "utdypning": "Pelingen ligger på kritisk linje. Fremdriftsplanen med kritisk linje er vedlagt."
+                "overskrift": "3 Fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren krever følgende fristforlengelse (punkt 33.6.1).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "tabell",
+                      "gjelder": "frist",
+                      "kolonner": [
+                        {
+                          "overskrift": "Frist"
+                        },
+                        {
+                          "overskrift": "Krevd"
+                        }
+                      ],
+                      "rader": [
+                        {
+                          "noekkel": "a56c0ed7-0000-4000-8000-000000000012",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "3 Mekanisk ferdigstillelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 25,
+                                  "tekst": "25 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a56c0ed7-0000-4000-8000-000000000013",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "2 Overtakelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a56c0ed7-0000-4000-8000-000000000014",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "8 Overtakelse av utomhusarbeider"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "begrunnelse",
+                          "tekst": "Pelingen ligger på kritisk linje. Fremdriftsplanen med kritisk linje er vedlagt."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "3 Fristforlengelse\n\nTotalentreprenøren krever følgende fristforlengelse (punkt 33.6.1).\n\nFrist\tKrevd\n3 Mekanisk ferdigstillelse\t25 dager\n2 Overtakelse\t20 dager\n8 Overtakelse av utomhusarbeider\t20 dager\n\nTotalentreprenørens begrunnelse"
               }
             ],
             "brevtittel": "Krav om fristforlengelse i sak KOE-17",
@@ -10203,142 +10735,429 @@
             "brevtekst": [
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens krav om fristforlengelse i brev K201-KOE-017-03 av 1. oktober 2026."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "forutsetning",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
+                        }
+                      ],
+                      "deler": [
+                        2,
+                        3,
+                        4
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
                 "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse (punkt 33.4)",
-                "laast": "1. Varselet om fristforlengelse (punkt 33.4)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent.",
+                "overskrift": "2 Varsel om fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent."
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 33.4",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 2 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a56c0ed7-0000-4000-8000-000000000009",
+                            "element": "a56c0ed7-0000-4000-8000-00000000000a"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " Byggherren mener derfor at kravet om fristforlengelse er tapt."
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nVarselet punkt 33.4 Byggherren gjør gjeldende at varselet i brev 2 av 1. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt."
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
                 "punkt": "hindring",
-                "overskrift": "2. Hindringen",
-                "laast": "2. Hindringen\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem\n\nByggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (punkt 33.1).",
+                "overskrift": "3 Vilkår for fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem"
+                      "art": "forutsetning",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Del "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 3
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " og "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 4
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " gjelder bare dersom "
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "innsigelsen om for sent varsel etter punkt 33.4 (del "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 2
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ") ikke fører frem"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "."
+                        }
+                      ],
+                      "deler": [
+                        3,
+                        4
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "Byggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (punkt 33.1)."
+                      "art": "felt",
+                      "ledetekst": "Årsakssammenheng",
+                      "tillegg": "punkt 33.1",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren legger til grunn at forholdet har hindret fremdriften.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "hindring",
+                          "tekst": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen.",
-                "ledetekst": "Begrunnelse"
+                "laast": "3 Vilkår for fristforlengelse\n\nDel 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt 33.4 (del 2) ikke fører frem.\n\nÅrsakssammenheng punkt 33.1 Byggherren legger til grunn at forholdet har hindret fremdriften.\n\nByggherrens begrunnelse"
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
                 "punkt": "spesifisering",
-                "overskrift": "3. Spesifiseringen av kravet (punkt 33.6.1)",
-                "laast": "3. Spesifiseringen av kravet (punkt 33.6.1)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem\n\nByggherren gjør gjeldende at kravet om fristforlengelse ble spesifisert for sent, og at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på: 0 dager for frist 3 Mekanisk ferdigstillelse, 8 dager for frist 2 Overtakelse og 8 dager for frist 8 Overtakelse av utomhusarbeider (punkt 33.6.1).",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at kravet om fristforlengelse ble spesifisert for sent, og at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på: 0 dager for frist 3 Mekanisk ferdigstillelse, 8 dager for frist 2 Overtakelse og 8 dager for frist 8 Overtakelse av utomhusarbeider (punkt 33.6.1)."
-                    }
-                  ]
-                }
-              },
-              {
-                "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
-                "punkt": "a56c0ed7-0000-4000-8000-000000000012",
-                "overskrift": "4. Dagene for frist 3 Mekanisk ferdigstillelse",
-                "laast": "4. Dagene for frist 3 Mekanisk ferdigstillelse\n\nVidere subsidiært, hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem\n\nFor frist 3 Mekanisk ferdigstillelse avslår byggherren kravet.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "For frist 3 Mekanisk ferdigstillelse avslår byggherren kravet."
+                      "art": "felt",
+                      "ledetekst": "Kravet om antall dager",
+                      "tillegg": "punkt 33.6.1",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at kravet om antall dager kom for sent.",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet.",
-                "ledetekst": "Begrunnelse"
+                "laast": "Kravet om antall dager punkt 33.6.1 Byggherren gjør gjeldende at kravet om antall dager kom for sent. Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på."
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
-                "punkt": "a56c0ed7-0000-4000-8000-000000000013",
-                "overskrift": "5. Dagene for frist 2 Overtakelse",
-                "laast": "5. Dagene for frist 2 Overtakelse\n\nVidere subsidiært, hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem\n\nFor frist 2 Overtakelse godkjenner byggherren 14 dager av de krevde 20 dager.",
+                "punkt": "frister",
+                "overskrift": "4 Fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 4,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem"
+                      "art": "tabell",
+                      "gjelder": "frist",
+                      "kolonner": [
+                        {
+                          "overskrift": "Frist"
+                        },
+                        {
+                          "overskrift": "Krevd"
+                        },
+                        {
+                          "overskrift": "Subsidiært",
+                          "merke": "*",
+                          "vilkaar": "fotnoten"
+                        },
+                        {
+                          "overskrift": "Subsidiært",
+                          "merke": "**",
+                          "vilkaar": "fotnoten"
+                        }
+                      ],
+                      "rader": [
+                        {
+                          "noekkel": "a56c0ed7-0000-4000-8000-000000000012",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "3 Mekanisk ferdigstillelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 25,
+                                  "tekst": "25 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 0,
+                                  "tekst": "0 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 0,
+                                  "tekst": "0 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a56c0ed7-0000-4000-8000-000000000013",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "2 Overtakelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 8,
+                                  "tekst": "8 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 14,
+                                  "tekst": "14 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a56c0ed7-0000-4000-8000-000000000014",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "8 Overtakelse av utomhusarbeider"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 8,
+                                  "tekst": "8 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 14,
+                                  "tekst": "14 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "fotnoter": [
+                        {
+                          "merke": "*",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Hvis "
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "varselet etter punkt 33.4 kom i tide (del "
+                            },
+                            {
+                              "art": "delhenvisning",
+                              "del": 2
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ")"
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ", med begrensningen i punkt 33.6.1"
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "."
+                            }
+                          ]
+                        },
+                        {
+                          "merke": "**",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Hvis i tillegg "
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "kravet om antall dager kom i tide (del "
+                            },
+                            {
+                              "art": "delhenvisning",
+                              "del": 3
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ")"
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "."
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "For frist 2 Overtakelse godkjenner byggherren 14 dager av de krevde 20 dager."
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "a56c0ed7-0000-4000-8000-000000000012",
+                          "navn": "3 Mekanisk ferdigstillelse",
+                          "tekst": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet."
+                        }
+                      ]
                     }
                   ]
-                }
-              },
-              {
-                "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
-                "punkt": "a56c0ed7-0000-4000-8000-000000000014",
-                "overskrift": "6. Dagene for frist 8 Overtakelse av utomhusarbeider",
-                "laast": "6. Dagene for frist 8 Overtakelse av utomhusarbeider\n\nVidere subsidiært, hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem\n\nFor frist 8 Overtakelse av utomhusarbeider godkjenner byggherren 14 dager av de krevde 20 dager.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "For frist 8 Overtakelse av utomhusarbeider godkjenner byggherren 14 dager av de krevde 20 dager."
-                    }
-                  ]
-                }
+                },
+                "laast": "4 Fristforlengelse\n\nFrist\tKrevd\tSubsidiært*\tSubsidiært**\n3 Mekanisk ferdigstillelse\t25 dager\t0 dager\t0 dager\n2 Overtakelse\t20 dager\t8 dager\t14 dager\n8 Overtakelse av utomhusarbeider\t20 dager\t8 dager\t14 dager\n\n* Hvis varselet etter punkt 33.4 kom i tide (del 2), med begrensningen i punkt 33.6.1.\n\n** Hvis i tillegg kravet om antall dager kom i tide (del 3).\n\nByggherrens begrunnelse\n\n3 Mekanisk ferdigstillelse"
               },
               {
                 "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
                 "punkt": "akseptfrist",
-                "laast": "Akseptfrist: 15. oktober 2026."
-              },
-              {
-                "gjelder": "a56c0ed7-0000-4000-8000-000000000024",
-                "punkt": "forbehold",
-                "overskrift": "7. Forbehold",
-                "laast": "7. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet."
+                "oppbygning": {
+                  "art": "blankett",
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Akseptfrist",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. oktober 2026"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "Akseptfrist 15. oktober 2026"
               }
             ],
             "brevtittel": "Svar på krav om fristforlengelse i sak KOE-17",
@@ -10674,7 +11493,58 @@
             "brevtekst": [
               {
                 "gjelder": "a66c106a-0000-4000-8000-00000000000a",
-                "laast": "Totalentreprenøren varsler etter NS 8407 punkt 33.4 at totalentreprenøren vil kreve fristforlengelse som følge av forholdet i sak KOE-17 («TE godtar byggherrens svar etter akseptfristen»)."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "I "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66c106a-0000-4000-8000-000000000005",
+                            "element": "a66c106a-0000-4000-8000-000000000006"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " påberopte totalentreprenøren svikt i byggherrens prosjektering."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nI brev 1 av 1. oktober 2026 påberopte totalentreprenøren svikt i byggherrens prosjektering."
+              },
+              {
+                "gjelder": "a66c106a-0000-4000-8000-00000000000a",
+                "punkt": "varsel",
+                "overskrift": "2 Varsel om fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4.",
+                          "standpunkt": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4."
               }
             ],
             "traadtittel": "Varsel om fristforlengelse",
@@ -10781,22 +11651,192 @@
             "brevtekst": [
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000011",
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Påberopt i",
+                      "tekst": [
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "Brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66c106a-0000-4000-8000-000000000005",
+                            "element": "a66c106a-0000-4000-8000-000000000006"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Svikt i byggherrens prosjektering (NS 8407 punkt 24.1)"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Svikt i byggherrens prosjektering (NS 8407 punkt 24.1)"
+              },
+              {
+                "gjelder": "a66c106a-0000-4000-8000-000000000011",
                 "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse",
-                "laast": "1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt 33.4 ble gitt i brev K201-KOE-017-02 av 1. oktober 2026."
+                "overskrift": "2 Varsel om fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varslet krav"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " om fristforlengelse"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " i "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 2 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66c106a-0000-4000-8000-000000000009",
+                            "element": "a66c106a-0000-4000-8000-00000000000a"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " (punkt 33.4)."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse i brev 2 av 1. oktober 2026 (punkt 33.4)."
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000011",
                 "punkt": "frister",
-                "overskrift": "2. Fristforlengelse",
-                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nFrist 3 Mekanisk ferdigstillelse: 25 dager.\n\nFrist 2 Overtakelse: 20 dager.\n\nFrist 8 Overtakelse av utomhusarbeider: 20 dager."
-              },
-              {
-                "gjelder": "a66c106a-0000-4000-8000-000000000011",
-                "punkt": "begrunnelse",
-                "overskrift": "3. Begrunnelse",
-                "laast": "3. Begrunnelse",
-                "utdypning": "Pelingen ligger på kritisk linje. Fremdriftsplanen med kritisk linje er vedlagt."
+                "overskrift": "3 Fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren krever følgende fristforlengelse (punkt 33.6.1).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "tabell",
+                      "gjelder": "frist",
+                      "kolonner": [
+                        {
+                          "overskrift": "Frist"
+                        },
+                        {
+                          "overskrift": "Krevd"
+                        }
+                      ],
+                      "rader": [
+                        {
+                          "noekkel": "a66c106a-0000-4000-8000-000000000012",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "3 Mekanisk ferdigstillelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 25,
+                                  "tekst": "25 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a66c106a-0000-4000-8000-000000000013",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "2 Overtakelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a66c106a-0000-4000-8000-000000000014",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "8 Overtakelse av utomhusarbeider"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "begrunnelse",
+                          "tekst": "Pelingen ligger på kritisk linje. Fremdriftsplanen med kritisk linje er vedlagt."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "3 Fristforlengelse\n\nTotalentreprenøren krever følgende fristforlengelse (punkt 33.6.1).\n\nFrist\tKrevd\n3 Mekanisk ferdigstillelse\t25 dager\n2 Overtakelse\t20 dager\n8 Overtakelse av utomhusarbeider\t20 dager\n\nTotalentreprenørens begrunnelse"
               }
             ],
             "brevtittel": "Krav om fristforlengelse i sak KOE-17",
@@ -11039,142 +12079,429 @@
             "brevtekst": [
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens krav om fristforlengelse i brev K201-KOE-017-03 av 1. oktober 2026."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "forutsetning",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
+                        }
+                      ],
+                      "deler": [
+                        2,
+                        3,
+                        4
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
                 "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse (punkt 33.4)",
-                "laast": "1. Varselet om fristforlengelse (punkt 33.4)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent.",
+                "overskrift": "2 Varsel om fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent."
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 33.4",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 2 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66c106a-0000-4000-8000-000000000009",
+                            "element": "a66c106a-0000-4000-8000-00000000000a"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " Byggherren mener derfor at kravet om fristforlengelse er tapt."
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nVarselet punkt 33.4 Byggherren gjør gjeldende at varselet i brev 2 av 1. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt."
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
                 "punkt": "hindring",
-                "overskrift": "2. Hindringen",
-                "laast": "2. Hindringen\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem\n\nByggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (punkt 33.1).",
+                "overskrift": "3 Vilkår for fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem"
+                      "art": "forutsetning",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Del "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 3
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " og "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 4
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " gjelder bare dersom "
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "innsigelsen om for sent varsel etter punkt 33.4 (del "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 2
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ") ikke fører frem"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "."
+                        }
+                      ],
+                      "deler": [
+                        3,
+                        4
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "Byggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (punkt 33.1)."
+                      "art": "felt",
+                      "ledetekst": "Årsakssammenheng",
+                      "tillegg": "punkt 33.1",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren legger til grunn at forholdet har hindret fremdriften.",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "hindring",
+                          "tekst": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Fremdriftsplanen viser at pelingen ligger på kritisk linje for overtakelsen.",
-                "ledetekst": "Begrunnelse"
+                "laast": "3 Vilkår for fristforlengelse\n\nDel 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt 33.4 (del 2) ikke fører frem.\n\nÅrsakssammenheng punkt 33.1 Byggherren legger til grunn at forholdet har hindret fremdriften.\n\nByggherrens begrunnelse"
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
                 "punkt": "spesifisering",
-                "overskrift": "3. Spesifiseringen av kravet (punkt 33.6.1)",
-                "laast": "3. Spesifiseringen av kravet (punkt 33.6.1)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem\n\nByggherren gjør gjeldende at kravet om fristforlengelse ble spesifisert for sent, og at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på: 0 dager for frist 3 Mekanisk ferdigstillelse, 8 dager for frist 2 Overtakelse og 8 dager for frist 8 Overtakelse av utomhusarbeider (punkt 33.6.1).",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at kravet om fristforlengelse ble spesifisert for sent, og at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på: 0 dager for frist 3 Mekanisk ferdigstillelse, 8 dager for frist 2 Overtakelse og 8 dager for frist 8 Overtakelse av utomhusarbeider (punkt 33.6.1)."
-                    }
-                  ]
-                }
-              },
-              {
-                "gjelder": "a66c106a-0000-4000-8000-000000000024",
-                "punkt": "a66c106a-0000-4000-8000-000000000012",
-                "overskrift": "4. Dagene for frist 3 Mekanisk ferdigstillelse",
-                "laast": "4. Dagene for frist 3 Mekanisk ferdigstillelse\n\nVidere subsidiært, hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem\n\nFor frist 3 Mekanisk ferdigstillelse avslår byggherren kravet.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "For frist 3 Mekanisk ferdigstillelse avslår byggherren kravet."
+                      "art": "felt",
+                      "ledetekst": "Kravet om antall dager",
+                      "tillegg": "punkt 33.6.1",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at kravet om antall dager kom for sent.",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på."
+                        }
+                      ]
                     }
                   ]
                 },
-                "utdypning": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet.",
-                "ledetekst": "Begrunnelse"
+                "laast": "Kravet om antall dager punkt 33.6.1 Byggherren gjør gjeldende at kravet om antall dager kom for sent. Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på."
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
-                "punkt": "a66c106a-0000-4000-8000-000000000013",
-                "overskrift": "5. Dagene for frist 2 Overtakelse",
-                "laast": "5. Dagene for frist 2 Overtakelse\n\nVidere subsidiært, hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem\n\nFor frist 2 Overtakelse godkjenner byggherren 14 dager av de krevde 20 dager.",
+                "punkt": "frister",
+                "overskrift": "4 Fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 4,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem"
+                      "art": "tabell",
+                      "gjelder": "frist",
+                      "kolonner": [
+                        {
+                          "overskrift": "Frist"
+                        },
+                        {
+                          "overskrift": "Krevd"
+                        },
+                        {
+                          "overskrift": "Subsidiært",
+                          "merke": "*",
+                          "vilkaar": "fotnoten"
+                        },
+                        {
+                          "overskrift": "Subsidiært",
+                          "merke": "**",
+                          "vilkaar": "fotnoten"
+                        }
+                      ],
+                      "rader": [
+                        {
+                          "noekkel": "a66c106a-0000-4000-8000-000000000012",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "3 Mekanisk ferdigstillelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 25,
+                                  "tekst": "25 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 0,
+                                  "tekst": "0 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 0,
+                                  "tekst": "0 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a66c106a-0000-4000-8000-000000000013",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "2 Overtakelse"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 8,
+                                  "tekst": "8 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 14,
+                                  "tekst": "14 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "a66c106a-0000-4000-8000-000000000014",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "8 Overtakelse av utomhusarbeider"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 8,
+                                  "tekst": "8 dager"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 14,
+                                  "tekst": "14 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "fotnoter": [
+                        {
+                          "merke": "*",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Hvis "
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "varselet etter punkt 33.4 kom i tide (del "
+                            },
+                            {
+                              "art": "delhenvisning",
+                              "del": 2
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ")"
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ", med begrensningen i punkt 33.6.1"
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "."
+                            }
+                          ]
+                        },
+                        {
+                          "merke": "**",
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Hvis i tillegg "
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "kravet om antall dager kom i tide (del "
+                            },
+                            {
+                              "art": "delhenvisning",
+                              "del": 3
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": ")"
+                            },
+                            {
+                              "art": "tekst",
+                              "tekst": "."
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "For frist 2 Overtakelse godkjenner byggherren 14 dager av de krevde 20 dager."
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "a66c106a-0000-4000-8000-000000000012",
+                          "navn": "3 Mekanisk ferdigstillelse",
+                          "tekst": "Fremdriften for mekanisk ferdigstillelse er ikke hindret av forholdet."
+                        }
+                      ]
                     }
                   ]
-                }
-              },
-              {
-                "gjelder": "a66c106a-0000-4000-8000-000000000024",
-                "punkt": "a66c106a-0000-4000-8000-000000000014",
-                "overskrift": "6. Dagene for frist 8 Overtakelse av utomhusarbeider",
-                "laast": "6. Dagene for frist 8 Overtakelse av utomhusarbeider\n\nVidere subsidiært, hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem\n\nFor frist 8 Overtakelse av utomhusarbeider godkjenner byggherren 14 dager av de krevde 20 dager.",
-                "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
-                    {
-                      "art": "lagslinje",
-                      "etikett": "Videre subsidiært",
-                      "fortsettelse": ", hvis heller ikke innsigelsen mot spesifiseringen etter punkt 33.6.1 fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "For frist 8 Overtakelse av utomhusarbeider godkjenner byggherren 14 dager av de krevde 20 dager."
-                    }
-                  ]
-                }
+                },
+                "laast": "4 Fristforlengelse\n\nFrist\tKrevd\tSubsidiært*\tSubsidiært**\n3 Mekanisk ferdigstillelse\t25 dager\t0 dager\t0 dager\n2 Overtakelse\t20 dager\t8 dager\t14 dager\n8 Overtakelse av utomhusarbeider\t20 dager\t8 dager\t14 dager\n\n* Hvis varselet etter punkt 33.4 kom i tide (del 2), med begrensningen i punkt 33.6.1.\n\n** Hvis i tillegg kravet om antall dager kom i tide (del 3).\n\nByggherrens begrunnelse\n\n3 Mekanisk ferdigstillelse"
               },
               {
                 "gjelder": "a66c106a-0000-4000-8000-000000000024",
                 "punkt": "akseptfrist",
-                "laast": "Akseptfrist: 15. oktober 2026."
-              },
-              {
-                "gjelder": "a66c106a-0000-4000-8000-000000000024",
-                "punkt": "forbehold",
-                "overskrift": "7. Forbehold",
-                "laast": "7. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet."
+                "oppbygning": {
+                  "art": "blankett",
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Akseptfrist",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "15. oktober 2026"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "Akseptfrist 15. oktober 2026"
               }
             ],
             "brevtittel": "Svar på krav om fristforlengelse i sak KOE-17",
@@ -11588,7 +12915,58 @@
             "brevtekst": [
               {
                 "gjelder": "a76c11fd-0000-4000-8000-00000000000a",
-                "laast": "Totalentreprenøren varsler etter NS 8407 punkt 33.4 at totalentreprenøren vil kreve fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»)."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "I "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 1 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a76c11fd-0000-4000-8000-000000000005",
+                            "element": "a76c11fd-0000-4000-8000-000000000006"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " påberopte totalentreprenøren svikt i byggherrens prosjektering."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nI brev 1 av 1. oktober 2026 påberopte totalentreprenøren svikt i byggherrens prosjektering."
+              },
+              {
+                "gjelder": "a76c11fd-0000-4000-8000-00000000000a",
+                "punkt": "varsel",
+                "overskrift": "2 Varsel om fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4.",
+                          "standpunkt": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt 33.4."
               }
             ],
             "traadtittel": "Varsel om fristforlengelse",
@@ -11696,21 +13074,101 @@
             "brevtekst": [
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000010",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens varsel om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "forutsetning",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
+                        }
+                      ],
+                      "deler": [
+                        2
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
               },
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000010",
                 "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse (punkt 33.4)",
-                "laast": "1. Varselet om fristforlengelse (punkt 33.4)\n\nByggherren gjør gjeldende at varselet kom for sent."
+                "overskrift": "2 Varsel om fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 33.4",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 2 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a76c11fd-0000-4000-8000-000000000009",
+                            "element": "a76c11fd-0000-4000-8000-00000000000a"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " Byggherren mener derfor at kravet om fristforlengelse er tapt."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nVarselet punkt 33.4 Byggherren gjør gjeldende at varselet i brev 2 av 1. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt."
               },
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000010",
                 "punkt": "forbehold",
-                "overskrift": "2. Forbehold",
-                "laast": "2. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
-                "utdypning": "Forholdet var kjent for totalentreprenøren i lang tid før varselet ble sendt."
+                "overskrift": "3 Forbehold",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens forbehold",
+                      "tekster": [
+                        {
+                          "noekkel": "forbehold",
+                          "tekst": "Forholdet var kjent for totalentreprenøren i lang tid før varselet ble sendt."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "3 Forbehold\n\nByggherrens forbehold"
               }
             ],
             "brevtittel": "Svar på varsel om fristforlengelse i sak KOE-17",
@@ -11808,15 +13266,97 @@
             "brevtekst": [
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000014",
-                "punkt": "foresporsel",
-                "overskrift": "1. Forespørselen",
-                "laast": "1. Forespørselen\n\nByggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»). Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger."
+                "punkt": "foresporselen",
+                "overskrift": "1 Forespørselen",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger."
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren skal svare uten ugrunnet opphold etter mottak av forespørselen. Svarer ikke totalentreprenøren innen denne fristen, tapes kravet på fristforlengelse."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forespørselen\n\nByggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i sak KOE-17 («Byggherren ber om antall dager i fristforlengelsen»).\n\nHar totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.\n\nTotalentreprenøren skal svare uten ugrunnet opphold etter mottak av forespørselen. Svarer ikke totalentreprenøren innen denne fristen, tapes kravet på fristforlengelse."
               },
               {
                 "gjelder": "a76c11fd-0000-4000-8000-000000000014",
                 "punkt": "forbehold",
-                "overskrift": "2. Forbehold",
-                "laast": "2. Forbehold\n\nByggherren fastholder prinsipalt at varselet om fristforlengelse etter NS 8407 punkt 33.4 i brev K201-KOE-017-02 av 1. oktober 2026 kom for sent, jf. innsigelsen i brev K201-KOE-017-03 av 1. oktober 2026. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
+                "overskrift": "2 Forbehold",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren fastholder innsigelsen i "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 3 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a76c11fd-0000-4000-8000-00000000000f",
+                            "element": "a76c11fd-0000-4000-8000-00000000000e"
+                          },
+                          "erklaering": "fastholder"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " om at varselet om fristforlengelse i "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 2 av 1. oktober 2026",
+                          "kilde": {
+                            "dokument": "a76c11fd-0000-4000-8000-000000000009",
+                            "element": "a76c11fd-0000-4000-8000-00000000000a"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent (punkt 33.4)."
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " "
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Forbehold\n\nByggherren fastholder innsigelsen i brev 3 av 1. oktober 2026 om at varselet om fristforlengelse i brev 2 av 1. oktober 2026 kom for sent (punkt 33.4). Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem."
               }
             ],
             "brevtittel": "Forespørsel om spesifisert krav i sak KOE-17",
@@ -19090,22 +20630,159 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Påberopt i",
+                      "tekst": [
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "Brev 1 av 2. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66e4f01-0000-4000-8000-000000000005",
+                            "element": "a66e4f01-0000-4000-8000-000000000006"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Irregulær endring (NS 8407 punkt 32.1)"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 2. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)"
+              },
+              {
+                "gjelder": "a66e4f01-0000-4000-8000-000000000023",
                 "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse",
-                "laast": "1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt 33.4 ble ifølge brev K201-KOE-017-03 av 21. oktober 2026 gitt i totalentreprenørens brev av 10. oktober 2026."
+                "overskrift": "2 Varsel om fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varslet krav"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " om fristforlengelse"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " ifølge "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "brev 3 av 21. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66e4f01-0000-4000-8000-00000000001d"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " i "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "totalentreprenørens brev av 10. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66e4f01-0000-4000-8000-00000000000b",
+                            "element": "a66e4f01-0000-4000-8000-00000000000c"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " (punkt 33.4)."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse ifølge brev 3 av 21. oktober 2026 i totalentreprenørens brev av 10. oktober 2026 (punkt 33.4)."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000023",
                 "punkt": "frister",
-                "overskrift": "2. Fristforlengelse",
-                "laast": "2. Fristforlengelse\n\nTotalentreprenøren krever fristforlengelse etter punkt 33.6.1 for fristene under. Antall dager gjelder hver frist for seg.\n\nSluttfristen: 20 dager."
-              },
-              {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000023",
-                "punkt": "begrunnelse",
-                "overskrift": "3. Begrunnelse",
-                "laast": "3. Begrunnelse",
-                "utdypning": "Pelingen tar fire uker lenger."
+                "overskrift": "3 Fristforlengelse",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren krever følgende fristforlengelse (punkt 33.6.1).",
+                          "standpunkt": true
+                        }
+                      ]
+                    },
+                    {
+                      "art": "tabell",
+                      "gjelder": "frist",
+                      "kolonner": [
+                        {
+                          "overskrift": "Frist"
+                        },
+                        {
+                          "overskrift": "Krevd"
+                        }
+                      ],
+                      "rader": [
+                        {
+                          "noekkel": "a66e4f01-0000-4000-8000-000000000024",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Sluttfristen"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "dager",
+                                  "dager": 20,
+                                  "tekst": "20 dager"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Totalentreprenørens begrunnelse",
+                      "tekster": [
+                        {
+                          "noekkel": "begrunnelse",
+                          "tekst": "Pelingen tar fire uker lenger."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "3 Fristforlengelse\n\nTotalentreprenøren krever følgende fristforlengelse (punkt 33.6.1).\n\nFrist\tKrevd\nSluttfristen\t20 dager\n\nTotalentreprenørens begrunnelse"
               }
             ],
             "brevtittel": "Krav om fristforlengelse i sak KOE-17",
@@ -19457,94 +21134,235 @@
             "brevtekst": [
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
-                "punkt": "innledning",
-                "laast": "Byggherren svarer på totalentreprenørens krav om fristforlengelse i brev K201-KOE-017-04 av 21. oktober 2026."
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "forutsetning",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
+                        }
+                      ],
+                      "deler": [
+                        2,
+                        3
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
                 "punkt": "33.4",
-                "overskrift": "1. Varselet om fristforlengelse (punkt 33.4)",
-                "laast": "1. Varselet om fristforlengelse (punkt 33.4)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 8. oktober 2026 kom for sent.",
+                "overskrift": "2 Varsel om fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Prinsipalt"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt 33.4 i totalentreprenørens brev av 8. oktober 2026 kom for sent."
+                      "art": "felt",
+                      "ledetekst": "Varselet",
+                      "tillegg": "punkt 33.4",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "varselet i ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "totalentreprenørens brev av 8. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66e4f01-0000-4000-8000-00000000000b",
+                            "element": "a66e4f01-0000-4000-8000-00000000000c"
+                          },
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " Byggherren mener derfor at kravet om fristforlengelse er tapt."
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "2 Varsel om fristforlengelse\n\nVarselet punkt 33.4 Byggherren gjør gjeldende at varselet i totalentreprenørens brev av 8. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
                 "punkt": "hindring",
-                "overskrift": "2. Hindringen",
-                "laast": "2. Hindringen\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem\n\nByggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (punkt 33.1).",
+                "overskrift": "3 Fristforlengelse",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem"
+                      "art": "forutsetning",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Del "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 3
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " gjelder bare dersom "
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "innsigelsen om for sent varsel etter punkt 33.4 (del "
+                        },
+                        {
+                          "art": "delhenvisning",
+                          "del": 2
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ") ikke fører frem"
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "."
+                        }
+                      ],
+                      "deler": [
+                        3
+                      ]
                     },
                     {
-                      "art": "tekst",
-                      "tekst": "Byggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (punkt 33.1)."
+                      "art": "felt",
+                      "ledetekst": "Årsakssammenheng",
+                      "tillegg": "punkt 33.1",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren legger til grunn at forholdet har hindret fremdriften.",
+                          "standpunkt": true
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "3 Fristforlengelse\n\nDel 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt 33.4 (del 2) ikke fører frem.\n\nÅrsakssammenheng punkt 33.1 Byggherren legger til grunn at forholdet har hindret fremdriften."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
                 "punkt": "spesifisering",
-                "overskrift": "3. Spesifiseringen av kravet (punkt 33.6.1)",
-                "laast": "3. Spesifiseringen av kravet (punkt 33.6.1)\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem\n\nByggherren gjør ikke gjeldende at kravet om fristforlengelse ble spesifisert for sent (punkt 33.6.1).",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "Byggherren gjør ikke gjeldende at kravet om fristforlengelse ble spesifisert for sent (punkt 33.6.1)."
+                      "art": "felt",
+                      "ledetekst": "Kravet om antall dager",
+                      "tillegg": "punkt 33.6.1",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent.",
+                          "standpunkt": true
+                        }
+                      ]
                     }
                   ]
-                }
+                },
+                "laast": "Kravet om antall dager punkt 33.6.1 Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent."
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
                 "punkt": "a66e4f01-0000-4000-8000-000000000024",
-                "overskrift": "4. Dagene for frist Sluttfristen",
-                "laast": "4. Dagene for frist Sluttfristen\n\nSubsidiært, hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem\n\nFor frist Sluttfristen godkjenner byggherren 12 dager av de krevde 20 dager.",
                 "oppbygning": {
-                  "art": "avsnitt",
-                  "deler": [
+                  "art": "blankett",
+                  "ruter": [
                     {
-                      "art": "lagslinje",
-                      "etikett": "Subsidiært",
-                      "fortsettelse": ", hvis innsigelsen mot varselet etter punkt 33.4 ikke fører frem"
-                    },
-                    {
-                      "art": "tekst",
-                      "tekst": "For frist Sluttfristen godkjenner byggherren 12 dager av de krevde 20 dager."
+                      "art": "post",
+                      "gjelder": "frist",
+                      "rad": {
+                        "noekkel": "a66e4f01-0000-4000-8000-000000000024",
+                        "celler": [
+                          {
+                            "tekst": [
+                              {
+                                "art": "tekst",
+                                "tekst": "Sluttfristen"
+                              }
+                            ]
+                          },
+                          {
+                            "ledetekst": "Krevd",
+                            "tekst": [
+                              {
+                                "art": "dager",
+                                "dager": 20,
+                                "tekst": "20 dager"
+                              }
+                            ]
+                          }
+                        ],
+                        "ruter": [
+                          {
+                            "art": "tallrad",
+                            "ledetekst": "Godkjent fristforlengelse",
+                            "vilkaar": "hvis varselet etter punkt 33.4 kom i tide",
+                            "verdi": [
+                              {
+                                "art": "dager",
+                                "dager": 12,
+                                "tekst": "12 dager"
+                              }
+                            ]
+                          }
+                        ]
+                      }
                     }
                   ]
-                }
+                },
+                "laast": "Sluttfristen\tKrevd 20 dager\n\nGodkjent fristforlengelse hvis varselet etter punkt 33.4 kom i tide 12 dager"
               },
               {
                 "gjelder": "a66e4f01-0000-4000-8000-000000000038",
                 "punkt": "forbehold",
-                "overskrift": "5. Forbehold",
-                "laast": "5. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.",
-                "utdypning": "Byggherren mener varselet kom for sent. Peling på kritisk linje gir subsidiært 12 dager."
+                "overskrift": "4 Forbehold",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 4,
+                  "ruter": [
+                    {
+                      "art": "utdypning",
+                      "ledetekst": "Byggherrens forbehold",
+                      "tekster": [
+                        {
+                          "noekkel": "forbehold",
+                          "tekst": "Byggherren mener varselet kom for sent. Peling på kritisk linje gir subsidiært 12 dager."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "4 Forbehold\n\nByggherrens forbehold"
               }
             ],
             "brevtittel": "Svar på krav om fristforlengelse i sak KOE-17",

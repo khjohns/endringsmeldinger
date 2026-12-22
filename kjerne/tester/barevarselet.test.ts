@@ -16,6 +16,8 @@ import { laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak
 
 const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
 const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
+/** Brevet slik blanketten nevner det (BL-20). */
+const kort = (brev: string) => brev.replace(/K201-KOE-017-0/, '');
 const IKKE_TATT_STILLING = 'Byggherren har ikke tatt stilling til kravet.';
 
 /** Fristkravet uten varsel før: kravet er varselet etter § 33.4 (VS-U96 punkt 7). */
@@ -93,10 +95,9 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
     expect(s.journal.at(-1)!.data.brevtittel).toBe(
       'Svar på varsel om fristforlengelse i sak KOE-17'
     );
-    expect(brevet(s).slice(0, 2)).toEqual([
-      `Byggherren svarer bare på varselet i totalentreprenørens krav om fristforlengelse i ${brev2}. ${IKKE_TATT_STILLING}`,
-      `1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i ${brev2} kom for sent.`,
-    ]);
+    expect(brevet(s)[1]).toBe(
+      `2 Varsel om fristforlengelse\n\nByggherren svarer bare på varselet i totalentreprenørens krav om fristforlengelse i ${kort(brev2)}. ${IKKE_TATT_STILLING}\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i ${kort(brev2)} kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.`
+    );
   });
 
   it('VS-U110: svaret bare på varselet med bare «i tide» uten påberopelse før avvises, og byggherren trenger ikke svare', () => {
@@ -131,8 +132,8 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
       svar: bareVarselet('frist', krav, { varslet_i_tide: true }),
     });
     expect(s.u().spor.frist.svarPaaVarsler.map((x) => x.erstatter)).toEqual([null, forrige.id]);
-    expect(brevet(s)[1]).toContain(
-      `Byggherren gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at varselet om fristforlengelse`
+    expect(brevet(s).join('\n\n')).toContain(
+      `Byggherren gir opp innsigelsen i ${kort(brev3)} og gjør ikke gjeldende at varselet i ${kort(brev2)} kom for sent.`
     );
   });
 
@@ -157,7 +158,7 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
       [krav, null],
       [v2, forrige.id],
     ]);
-    expect(brevet(s)[0]).toContain('Dette er byggherrens nye svar.');
+    expect(brevet(s).join('\n\n')).toContain('Dette er byggherrens nye svar.');
   });
 
   it('en revisjon av svaret bare på varselet uten feltet er en revisjon av svaret på kravet, som ikke finnes', () => {
@@ -178,7 +179,7 @@ describe('svaret bare på varselet etter punkt 33.4 når kravet er varselet (VS-
     const { s, krav } = medFristkravet();
     s.send('BH', brev('frist', krav, { varslet_i_tide: false }));
     s.send('BH', svarPaaFristkravet(s, false));
-    expect(brevet(s).join('\n\n')).toContain(`kom for sent, jf. innsigelsen i ${brev3}`);
+    expect(brevet(s).join('\n\n')).toContain(`kom for sent, jf. innsigelsen i ${kort(brev3)}`);
   });
 
   it('etter svaret på kravet tilbys ikke svaret bare på varselet, og det avvises (punkt 33)', () => {

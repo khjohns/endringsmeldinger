@@ -248,8 +248,8 @@ describe('svaret på varselet sier hva standpunktet til justeringen forutsetter 
   });
 });
 
-describe('svaret på fristen beholder lagslinjene etter forholdet i samme brev (arbeidsvalget 07.12 i #2737)', () => {
-  it('etter preklusjon og avslag i samme brev står dagene i tredje lag, med «heller ikke» (OV-U32, LV-U79)', () => {
+describe('svaret på fristen etter forholdet i samme brev', () => {
+  it('etter preklusjon og avslag i samme brev står dagene med begge forutsetningene (OV-U32, LV-U107)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', FRISTKRAV);
@@ -264,7 +264,7 @@ describe('svaret på fristen beholder lagslinjene etter forholdet i samme brev (
       ],
     });
     expect(brevet(rad)).toContain(
-      'Videre subsidiært, hvis heller ikke innsigelsen mot forholdet fører frem\n\nFor frist Sluttfristen godkjenner byggherren 20 dager.'
+      'Godkjent fristforlengelse hvis varselet etter punkt 32.2 kom i tide og pålegget innebærer en endring 20 dager'
     );
   });
 });

@@ -21,9 +21,12 @@ import {
   justert,
   MOT,
   PAABEROPELSE,
+  iOrdinaerForm,
   sak,
+  sakMedKrav,
   svar,
   tekst,
+  VEDERLAG_DELVIS,
   vederlagskrav,
   vederlagssvar as svaretPaaVederlaget,
 } from './brevsak.ts';
@@ -114,31 +117,29 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     expect(p2).not.toMatch(/varsel/i);
   });
 
-  it('LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» når svaret på fristen står subsidiært til det, men ikke når bare svaret på vederlaget gjør det', () => {
-    // LV-U107: svaret på kravet om vederlagsjustering sier selv hva det forutsetter, så avslaget
-    // trenger ingen etikett for det.
+  it('LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» i den ordinære formen når svaret på fristen står subsidiært til det, og blanketten har ingen etikett (LV-U107)', () => {
     expect(avsnittet(toKravposterEtterAvslag(), '1 Forholdet')).not.toContain('Prinsipalt');
-    const f = sak();
-    f.send('TE', PAABEROPELSE);
-    f.send('TE', FRISTKRAV);
-    const medFristen = f.send('BH', {
-      type: 'brev',
-      svar: [
-        svar('forhold', f.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
-        svar('frist', f.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
-      ],
-    });
-    expect(lagslinjeneI(medFristen, '1.')).toEqual(['Prinsipalt']);
-    // Kontrollsak: avslaget alene, uten noe standpunkt subsidiært til det, har ingen etikett.
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const alene = s.send('BH', {
+    const s = sakMedKrav();
+    const samlet = {
       type: 'brev',
       svar: [
         svar('forhold', s.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
+        svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
+        svar('frist', s.krav('frist'), ...FRIST_FULLT),
+      ],
+    };
+    const ordinaert = iOrdinaerForm(() => s.send('BH', samlet));
+    expect(lagslinjeneI(ordinaert, '1.')).toEqual(['Prinsipalt']);
+    const t = sakMedKrav();
+    const blankett = t.send('BH', {
+      ...samlet,
+      svar: [
+        svar('forhold', t.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
+        svar('vederlag', t.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
+        svar('frist', t.krav('frist'), ...FRIST_FULLT),
       ],
     });
-    expect(avsnittet(alene, '1 Forholdet')).not.toContain('Prinsipalt');
+    expect(avsnittet(blankett, '1 Forholdet')).not.toContain('Prinsipalt');
   });
 
   it('LV-U78: varselet etter punkt 34.1.3 står i ruten for den særskilte justeringen, med beløpet etter begrensningen, og tabellen har begge beløpene (LV-U97 punkt 2, LV-U108)', () => {
@@ -192,21 +193,23 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     s.send('TE', PAABEROPELSE);
     s.send('TE', vederlagskrav([fastSum('Ny fundamentering', 125000)]));
     s.send('TE', FRISTKRAV);
-    return s.send('BH', {
-      type: 'brev',
-      svar: [
-        vederlagssvar(s, {
-          P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 },
-        }),
-        svar(
-          'frist',
-          s.krav('frist'),
-          { frist_varsel_ok: false, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 10 },
-          { resultat: 'avslaatt', godkjent_dager: 0 },
-          FORBEHOLD_F
-        ),
-      ],
-    });
+    return iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          vederlagssvar(s, {
+            P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 },
+          }),
+          svar(
+            'frist',
+            s.krav('frist'),
+            { frist_varsel_ok: false, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 10 },
+            { resultat: 'avslaatt', godkjent_dager: 0 },
+            FORBEHOLD_F
+          ),
+        ],
+      })
+    );
   }
 
   it('LV-U81: brevet har ett punkt «Forbehold», sist, med forbeholdet om forholdet én gang og så byggherrens forbehold for hvert svar med navnet på kravet', () => {
@@ -257,21 +260,23 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     });
     s.send('TE', vederlagskrav([fastSum('Ny fundamentering', 125000)]));
     s.send('TE', FRISTKRAV);
-    const rad = s.send('BH', {
-      type: 'brev',
-      svar: [
-        vederlagssvar(s, {
-          P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 },
-        }),
-        svar(
-          'frist',
-          s.krav('frist'),
-          { frist_varsel_ok: true, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 10 },
-          { resultat: 'delvis_godkjent', godkjent_dager: 10 },
-          FORBEHOLD_F
-        ),
-      ],
-    });
+    const rad = iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          vederlagssvar(s, {
+            P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 },
+          }),
+          svar(
+            'frist',
+            s.krav('frist'),
+            { frist_varsel_ok: true, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 10 },
+            { resultat: 'delvis_godkjent', godkjent_dager: 10 },
+            FORBEHOLD_F
+          ),
+        ],
+      })
+    );
     expect(overskriftene(rad).filter((o) => o.endsWith('Forholdet'))).toEqual(['1. Forholdet']);
     expect(overskriftene(rad).indexOf('1. Forholdet')).toBe(
       overskriftene(rad).indexOf(DELEN.vederlag) + 1

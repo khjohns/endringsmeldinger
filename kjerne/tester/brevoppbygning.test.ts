@@ -11,6 +11,7 @@ import type { Avsnitt, Brevhode, Journalrad, Krav, Tittelopplysninger } from '..
 import { KJERNE } from '../versjon.ts';
 import {
   FRIST_FULLT,
+  iOrdinaerForm,
   KOE_17,
   PAABEROPELSE,
   TREKKET,
@@ -116,17 +117,19 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
   );
 
   /**
-   * Byggherrens svar på vederlaget og fristen. Det har den ordinære formen, med tabellen over
+   * Byggherrens svar på vederlaget og fristen i den ordinære formen, med tabellen over
    * beløpene i punktet `oversikt` og kravposten i punktet `P1`.
    */
   const svarMedFristen = (s: ReturnType<typeof sakMedKrav>) =>
-    s.send('BH', {
-      type: 'brev',
-      svar: [
-        svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS),
-        svar('frist', s.krav('frist'), ...FRIST_FULLT),
-      ],
-    });
+    iOrdinaerForm(() =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS),
+          svar('frist', s.krav('frist'), ...FRIST_FULLT),
+        ],
+      })
+    );
 
   /** Et vederlagskrav med en kravpost etter regningsarbeid. */
   const kravMedRegning = () => {

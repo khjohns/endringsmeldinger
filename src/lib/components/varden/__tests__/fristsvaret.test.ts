@@ -80,7 +80,7 @@ describe('svaret på fristkravet Varden sender (G-4 i BF-20)', () => {
     const tekst = laastTekst(skrevet(medFristkrav, 'BH', { type: 'brev', svar: [s] }).at(-1)!)!
       .join(' ')
       .replace(/\s/g, ' ');
-    expect(tekst).toContain('spesifisert for sent');
+    expect(tekst).toContain('gjør gjeldende at kravet om antall dager kom for sent');
   });
 
   it('kontrollsak: kravet spesifisert i tide sender ikke dagene byggherren måtte forstå, selv om feltet er fylt ut', () => {

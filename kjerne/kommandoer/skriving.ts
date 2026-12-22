@@ -1021,18 +1021,7 @@ function skriv(
   }
   if (sendes) {
     const laget = forhaandsvistBrev(rad);
-    const foerHandlingen = new Set(foer.lest.map((h) => h.id));
-    const nye = new Set(
-      journal.filter((h) => !foerHandlingen.has(h.event_id)).flatMap((h) => idene(h))
-    );
-    const kjente = new Set(nye.size ? journal.flatMap((h) => idene(h)) : []);
-    const avvik =
-      nye.size && laget
-        ? tekstavvik(
-            medNyeKilder(k, (id) => !kjente.has(id)),
-            medNyeKilder(laget, (id) => nye.has(id))
-          )
-        : tekstavvik(k, laget);
+    const avvik = avvikVedSendingen(k, laget, journal, new Set(foer.lest.map((h) => h.id)));
     if (avvik) return { godtatt: false, feil: 'REGELBRUDD', avvisning: avvik };
   }
   // Kjernen må forstå det den selv skriver (MM-U2, 7.1.2 i designnotatet). Hver rad leses
@@ -1210,6 +1199,24 @@ export function tekstavvik(
 
 /** ID-ene i raden og elementene i den. */
 const idene = (rad: Journalrad): string[] => [rad.event_id, ...egneIder(rad.data)];
+
+/** `tekstavvik`, der ID-ene til radene skrevet etter `foerHandlingen` ikke er et avvik (VS-U34). */
+function avvikVedSendingen(
+  k: Partial<ForhaandsvistBrev>,
+  laget: ForhaandsvistBrev | null,
+  journal: readonly Journalrad[],
+  foerHandlingen: ReadonlySet<string>
+) {
+  const nye = new Set(
+    journal.filter((h) => !foerHandlingen.has(h.event_id)).flatMap((h) => idene(h))
+  );
+  if (!nye.size || !laget) return tekstavvik(k, laget);
+  const kjente = new Set(journal.flatMap((h) => idene(h)));
+  return tekstavvik(
+    medNyeKilder(k, (id) => !kjente.has(id)),
+    medNyeKilder(laget, (id) => nye.has(id))
+  );
+}
 
 /**
  * Inndelingen der kildene til rader skrevet i samme handling, som varselet foran kravet (VS-U34),

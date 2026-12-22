@@ -24,6 +24,7 @@ import {
   FRISTKRAV,
   FRIST_FULLT,
   fristforlengelse,
+  varseletGitt,
   KLAR_OVER,
   medFristen,
   PAABEROPELSE,
@@ -494,10 +495,9 @@ describe('varselet i et krav fra løsningen (LV-U83, endret av MM-U63)', () => {
   it('kravet oppgir datoen som gjelder og viser til rettingen, og omtaler korrespondansen med den rettede datoen (LV-U92)', () => {
     const { s, varselet } = medVarselet();
     rett(s, varselet, '2026-10-01');
-    expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))).toEqual([
-      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble ifølge brev K201-KOE-017-02 av 4. oktober 2026 gitt i totalentreprenørens brev av 1. oktober 2026.',
-      fristforlengelse(2),
-      '3. Begrunnelse',
+    expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))?.slice(1)).toEqual([
+      '2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse ifølge brev 2 av 4. oktober 2026 i totalentreprenørens brev av 1. oktober 2026 (punkt\u00a033.4).',
+      fristforlengelse(3),
     ]);
   });
 
@@ -524,10 +524,9 @@ describe('varselet i et krav fra løsningen (LV-U83, endret av MM-U63)', () => {
 
   it('kontrollsak: uten en retting sier kravet datoen som før', () => {
     const { s } = medVarselet();
-    expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))).toEqual([
-      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026.',
-      fristforlengelse(2),
-      '3. Begrunnelse',
+    expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))?.slice(1)).toEqual([
+      varseletGitt('totalentreprenørens brev av 28. september 2026'),
+      fristforlengelse(3),
     ]);
   });
 });
@@ -635,8 +634,8 @@ describe('varselet i et fristkrav etter en retting (LV-U83, OV-U123 punkt 12)', 
       })
     );
     rett(s, varselet, '2026-10-01');
-    expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))?.[0]).toBe(
-      '1. Varselet om fristforlengelse\n\nVarsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Totalentreprenøren har i brev K201-KOE-017-02 av 4. oktober 2026 opplyst at varselet ble sendt 1. oktober 2026.'
+    expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))?.[1]).toBe(
+      '2 Varsel om fristforlengelse\n\nTotalentreprenøren varslet krav om fristforlengelse i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Totalentreprenøren har i brev 2 av 4. oktober 2026 opplyst at varselet ble sendt 1. oktober 2026.'
     );
   });
 });

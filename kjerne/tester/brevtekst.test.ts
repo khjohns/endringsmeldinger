@@ -42,6 +42,7 @@ import {
   KLAR_OVER,
   KLAR_OVER_I_BLANKETTEN,
   KOE_17,
+  KREVER_FRIST,
   KR,
   kr,
   MOTTATT,
@@ -275,28 +276,22 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       opplysninger: [expect.objectContaining({ hva: 'sendt', dato: '2026-09-28' })],
       dokumentasjon: [expect.objectContaining({ vedlegg_id: VARSELBREVET })],
     });
-    expect(tekst(f)).toEqual([
-      {
-        gjelder: s.krav('frist'),
-        punkt: '33.4',
-        overskrift: '1. Varselet om fristforlengelse',
-        laast:
-          '1. Varselet om fristforlengelse\n\nTotalentreprenøren opplyser at varsel om fristforlengelse etter NS 8407 punkt\u00a033.4 ble gitt i totalentreprenørens brev av 28. september 2026. Brevet er vedlagt.',
-      },
-      {
-        gjelder: s.krav('frist'),
-        punkt: 'frister',
-        overskrift: '2. Fristforlengelse',
-        laast: fristforlengelse(2),
-      },
-      {
-        gjelder: s.krav('frist'),
-        punkt: 'begrunnelse',
-        overskrift: '3. Begrunnelse',
-        laast: '3. Begrunnelse',
-        utdypning: FRISTKRAV.utdypning,
-      },
-      { gjelder: f.event_id, laast: `Brevet har vedlegg: «${VARSELBREVET}.pdf».` },
+    expect(tekst(f).map((a) => [a.gjelder, a.punkt, a.laast])).toEqual([
+      [
+        s.krav('frist'),
+        'forholdet',
+        '1 Forholdet\n\nPåberopt i Brev 1 av 2. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt\u00a032.1)',
+      ],
+      [
+        s.krav('frist'),
+        '33.4',
+        '2 Varsel om fristforlengelse\n\nTotalentreprenøren opplyser at krav om fristforlengelse ble varslet i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Brevet er vedlagt.',
+      ],
+      [s.krav('frist'), 'frister', fristforlengelse(3)],
+      [f.event_id, undefined, `Brevet har vedlegg: «${VARSELBREVET}.pdf».`],
+    ]);
+    expect(tekst(f).flatMap(partensTekster)).toEqual([
+      { noekkel: 'begrunnelse', tekst: FRISTKRAV.utdypning },
     ]);
     expect(f.data.dokumentasjon).toEqual([expect.objectContaining({ vedlegg_id: VARSELBREVET })]);
     expect(s.journal.flatMap(utenAvsnitt)).toEqual([]);
@@ -316,24 +311,11 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     it('fristkravet har forbeholdet under «Forbehold» sist, etter begrunnelsen, og raden leses tilbake med det', () => {
       const s = paaberopt();
       const rad = s.send('TE', { ...FRISTKRAV, forbehold: forbeholdet });
-      expect(
-        tekst(rad).filter((a) => a.punkt === 'begrunnelse' || a.punkt === 'forbehold')
-      ).toEqual([
-        {
-          gjelder: s.krav('frist'),
-          punkt: 'begrunnelse',
-          overskrift: '3. Begrunnelse',
-          laast: '3. Begrunnelse',
-          utdypning: FRISTKRAV.utdypning,
-        },
-        {
-          gjelder: s.krav('frist'),
-          punkt: 'forbehold',
-          overskrift: '4. Forbehold',
-          laast: '4. Forbehold',
-          utdypning: forbeholdet,
-        },
+      expect(tekst(rad).flatMap(partensTekster)).toEqual([
+        { noekkel: 'begrunnelse', tekst: FRISTKRAV.utdypning },
+        { noekkel: 'forbehold', tekst: forbeholdet },
       ]);
+      expect(laast(rad)).toContain('4 Forbehold\n\nTotalentreprenørens forbehold');
       expect(
         tekst(rad)
           .filter((a) => a.gjelder === s.krav('frist'))
@@ -424,12 +406,14 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       ...utenVarsel,
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
     });
-    expect(laast(rad)).toEqual([
-      'Kravet erstatter totalentreprenørens krav i brev K201-KOE-017-03 av 4. oktober 2026.',
+    expect(laast(rad).slice(1)).toEqual([
       // VS-U34, LV-U42: varselet fra det første kravskjemaet er totalentreprenørens eget brev.
       varseletGitt('totalentreprenørens brev av 28. september 2026'),
-      fristforlengelse(2, 30),
-      '3. Begrunnelse',
+      fristforlengelse(
+        3,
+        30,
+        `Kravet erstatter totalentreprenørens krav i brev 3 av 4. oktober 2026.\n\n${KREVER_FRIST}`
+      ),
     ]);
   });
 
@@ -453,7 +437,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       },
     });
     expect(laast(rad).join('\n\n')).toContain(
-      'Sluttfrist: 30 dager. Fristen erstatter sluttfristen i brev K201-KOE-017-03 av 4. oktober 2026.'
+      'Sluttfrist erstatter sluttfristen i brev 3 av 4. oktober 2026.'
     );
   });
 });
