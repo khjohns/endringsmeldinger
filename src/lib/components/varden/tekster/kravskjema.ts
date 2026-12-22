@@ -7,7 +7,7 @@ import { BREVSTEG, GRENSEN_FOR_VEDLEGG, brevref, brevrefStor } from './felles';
 import { dato, punkt, haerdet } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
-import { SKJEMA } from './svaret';
+import { SKJEMA, VARSELNAVNET } from './svaret';
 
 const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 const IKKE_VALGT = 'Ikke valgt ennå.';
@@ -168,7 +168,7 @@ export const KRAVSKJEMA = haerdet({
     dokument: 'I et brev, en e-post eller et referat',
     samme: (post: string) => `Samme dokument som for ${post}`,
   },
-  // #3224: samme unntak for alle varslene i kravet.
+  // U-8 i BF-51: samme unntak for alle varslene i kravet.
   gittFoerRad: 'Gitt før.',
   gittFoerNavn: FRISTKRAV.gittFoer,
   giIBrevet: FRISTKRAV.likevel,
@@ -212,8 +212,6 @@ export const KRAVSKJEMA = haerdet({
   /** U-7 i BF-37: varselet i saken med brevet, datoen og arbeidet (VS-U87 punkt 27). */
   varseletMedArbeid: (b: Brevref & { sendt: string | null }, arbeid: string | undefined) =>
     `${b.nummer === null && b.omtale ? b.omtale : brevrefStor(b)}, ${dato(b.sendt ?? b.registrert)}${arbeid ? `: ${arbeid}` : ''}`,
-  /** Lenken under «Varslene» i det første kravet (#3017). */
-  leggTilVarselet: FRISTKRAV.gittFoer,
   ingenVarslerISaken: (hjemmel: string) =>
     `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
   /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
@@ -238,6 +236,11 @@ export const KRAVSKJEMA = haerdet({
   merEnnNull: 'Beløpet må være mer enn 0 kr.',
   manglerVarselet: 'Velg varselet i saken.',
   manglerSamme: 'Legg til dokumentet i den andre posten, eller velg et annet svar.',
+  varseletFor: (post: string) => `varselet for ${post}`,
+  kravetsvarselet: VARSELNAVNET,
+  /** D-11 i BF-51: `varselet` er det andre varselet dokumentet er oppgitt for. */
+  sammeOppgittUlikt: (varselet: string) =>
+    `Dokumentet er også oppgitt for ${varselet}, men opplysningene er ulike. Oppgi dem likt, eller velg dokumentet under «Hvor ble varselet gitt?».`,
   // Panelet til høyre (U-15, U-16).
   punktene: BREVSTEG.punktene,
   punkteneHjelp: 'Oppdateres mens du skriver.',

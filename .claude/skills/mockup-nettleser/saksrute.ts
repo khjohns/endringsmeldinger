@@ -731,7 +731,8 @@ try {
             'X-Filnavn': encodeURIComponent(filnavn),
             'X-CSRF-Token': (await (await fetch('/api/csrf-token')).json()).csrfToken,
           },
-          body: new TextEncoder().encode('%PDF-1.4\n%%EOF\n'),
+          // To dokumenter med likt innhold er samme dokument for kjernen (VS-U51).
+          body: new TextEncoder().encode(`%PDF-1.4\n% ${filnavn}\n%%EOF\n`),
         });
         const kropp = await svar.json();
         if (svar.status !== 201) throw new Error(`Vedlegget ble ikke lastet opp: ${svar.status} ${JSON.stringify(kropp)}`);
@@ -743,12 +744,12 @@ try {
   /**
    * Kommandoen med vedleggene lastet opp først. Kjøreren lager ID-ene til vedleggene selv, som
    * et registrert brev alltid har (OV-U4), og serveren krever at de finnes i saken. De byttes
-   * med ID-ene serveren ga.
+   * med ID-ene serveren ga. Filnavnet er det kjøreren låser brevet med (`mellomlager` i `klient.ts`).
    */
   async function medVedleggene(side: Awaited<ReturnType<typeof loggInn>>, sak: string, kommando: Kommando) {
     let tekst = JSON.stringify(kommando);
-    for (const [n, id] of vedleggI(kommando).entries())
-      tekst = tekst.replaceAll(JSON.stringify(id), JSON.stringify(await lastOppVedlegg(side, sak, `Vedlegg ${n + 1}.pdf`)));
+    for (const id of vedleggI(kommando))
+      tekst = tekst.replaceAll(JSON.stringify(id), JSON.stringify(await lastOppVedlegg(side, sak, `${id}.pdf`)));
     return JSON.parse(tekst) as Kommando;
   }
 
