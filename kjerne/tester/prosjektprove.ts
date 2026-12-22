@@ -3,7 +3,7 @@
  * Skriptet lager krav om endringsordre, endringsordrer med fradrag, bestridelser og endringsordrer
  * som erstatter, fra et frø og andelene i `ANDELER`, og sender dem som kommandoer. Det skriver hva
  * kjernen avviste, hvor lange kjedene ble, og om tellingen stemmer med skriptets eget regnskap.
- * Et avvik gir utgangskoden 1.
+ * Et avvik, eller et tall kjernen ikke gir, gir utgangskoden 1.
  *
  * Prosjektet er konstruert. Andelene er antakelser, ikke målinger, så prøven viser hvordan
  * modellen oppfører seg under dem, og ikke hvordan et ekte prosjekt ser ut. Skriptets regnskap
@@ -336,15 +336,17 @@ for (let runde = 0; runde < RUNDER; runde++) {
     // EO-U58: et krav som bestrider et fradrag, bestrider bare fradraget.
     const andre = aapne.find((x) => x !== u && x.eo === u.eo && !x.fradrag && !bestrides(x));
     const valgt = !u.fradrag && andre && skjer(ANDELER.toBestridesSamlet) ? [u, andre] : [u];
-    const krevd = (x: Utsagn): number | null =>
-      krav.find((y) => y.arbeid === x.arbeid)?.beloep ?? null;
+    // Det opprinnelige kravet for hvert arbeid postene gjelder, én gang.
+    const krevde = [...new Set(valgt.map((x) => x.arbeid))].map(
+      (arbeid) => krav.find((x) => x.arbeid === arbeid)?.beloep ?? null
+    );
     const beloep = u.fradrag
       ? u.beloep === null
         ? null
         : tusen(-u.beloep * (0.1 + r() * 1.2))
-      : valgt.every((x) => krevd(x) !== null)
-        ? valgt.reduce((sum, x) => sum + krevd(x)!, 0)
-        : null;
+      : krevde.some((b) => b === null)
+        ? null
+        : krevde.reduce<number>((sum, b) => sum + b!, 0);
     const nytt = await nyttKrav(
       u.arbeid!,
       beloep,
@@ -404,7 +406,9 @@ const antall: [string, number, number | null][] = [
 
 const ulike = t.bestridende.flatMap((b) => {
   const x = krav.find((y) => baner.get(y.kode)!.sakId === b.sak)!;
-  if (!aapneBestridelser.includes(x) || b.kanIkkeRegnes === !regnes.includes(x)) return [];
+  if (!aapneBestridelser.includes(x))
+    return [`${x.kode} er trukket, og kjernen fører det blant kravene som bestrider`];
+  if (b.kanIkkeRegnes === !regnes.includes(x)) return [];
   const bestridt = x.bestrider.map(
     (u) => `${u.navn} i ${u.eo} (${u.avslag ? 'avslag' : (u.beloep ?? 'uten beløp')})`
   );
@@ -442,7 +446,7 @@ for (const [navn, ventet, faktisk] of antall)
 if (ulike.length)
   ut.push(
     '',
-    'Kravene der skriptet og kjernen er uenige om differansen kan regnes:',
+    'Kravene som bestrider, der skriptet og kjernen er uenige:',
     ...ulike.map((u) => `- ${u}`)
   );
 const antallet = (ut: Utsagn[]): string =>
