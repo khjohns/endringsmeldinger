@@ -1635,7 +1635,12 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/bestridelse.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'ENDRINGSORDRENS_ORD', ['kommandoer/endringsordre.ts']],
-  ['kommandoer/bestridelse.ts', 'predikat', 'postensNavn', ['kommandoer/endringsordre.ts']],
+  [
+    'utledning/endringsordre.ts',
+    'predikat',
+    'postensNavn',
+    ['kommandoer/bestridelse.ts', 'kommandoer/endringsordre.ts'],
+  ],
   ['kommandoer/bestridelse.ts', 'predikat', 'kravetIBestridelsen', ['kommandoer/nyttelast.ts']],
   ['kommandoer/bestridelse.ts', 'predikat', 'bestridelsen', ['kommandoer/skriving.ts']],
   ['kommandoer/bestridelse.ts:bestridelsen', 'predikat', 'k', ['kommandoer/bestridelse.ts']],
@@ -1674,7 +1679,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'kommandoer/poster.ts:erstatningen',
     'predikat',
-    'erstattet hvor kravet nye p sak spor x',
+    'hvor kravet p sak spor x',
     ['kommandoer/poster.ts'],
   ],
   ['kommandoer/poster.ts:svarerPaaFradraget', 'predikat', 'sak x', ['kommandoer/poster.ts']],
@@ -1709,5 +1714,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'endringsordrebrevet utsagneneIEndringsordren',
     ['kommandoer/endringsordre.ts'],
   ],
-  ['utledning/telling.ts', 'predikat', 'tilleggetForGruppen', ['kommandoer/poster.ts']],
+  ['utledning/telling.ts', 'predikat', 'tilleggeneIEndringsordren', ['kommandoer/poster.ts']],
+  ['TilleggetIGruppen', 'predikat', 'antallNye erstattet tillegg', ['kommandoer/poster.ts']],
+  ['utledning/endringsordre.ts', 'predikat', 'gjeldendeKravene', ['kommandoer/poster.ts']],
 ];

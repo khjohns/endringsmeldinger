@@ -5,27 +5,35 @@
 
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
-import { tilTall } from '../../regler/beloep.ts';
+import { beloep, NULL_OERE, tilTall } from '../../regler/beloep.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
   enighetensVirkning,
+  lageneISvaret,
   standpunktetErSubsidiaert,
   vurdertVedRegistreringen,
 } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
-import type { Enighetsvirkning, Sporssenkning, Sporsvisning } from '../../utledning/visning.ts';
+import type {
+  EnighetIRapporten,
+  Enighetsvirkning,
+  Sporssenkning,
+  Sporsvisning,
+} from '../../utledning/visning.ts';
 import { sisteRettingFor } from '../../utledning/rettingen.ts';
 import {
   beloepeneILagene,
   fasteBeloepIKravet,
   fasteBeloepISvaret,
   kravposterI,
+  produktivitetspostI,
+  utregningIVederlaget,
   type FasteBeloep,
 } from './format.ts';
-import type { Part, Svar } from '../../typer.ts';
+import { etterBeregningsregel, type Beregningsregel, type Part, type Svar } from '../../typer.ts';
 import type { VarselIEtEldreKrav } from '../../frosset/standpunkt.ts';
 import { varslerIEldreKrav } from './utledning.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
@@ -185,6 +193,14 @@ function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar']
   };
 }
 
+const beloepeneIEnigheten = (
+  { grunnlag: { utfall } }: EnighetIRapporten['enighet'],
+  krav: Utledning['spor']['vederlag']['krav']
+) => ({
+  beloep: utfall.beloep ?? null,
+  uten_fast_beloep: posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav),
+});
+
 export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
   const s = u.spor.vederlag;
   const virkning = enighetensVirkning(u, 'vederlag');
@@ -194,13 +210,79 @@ export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
     enighet:
       s.enighet && virkning
         ? {
-            beloep: s.enighet.grunnlag.utfall.beloep ?? null,
-            uten_fast_beloep: posteneUtenFastBeloep(
-              s.enighet.grunnlag.utfall.uten_fast_beloep ?? [],
-              s.krav
-            ),
+            ...beloepeneIEnigheten(s.enighet, s.krav),
             virkning,
           }
         : null,
+  };
+}
+
+/** Det byggherren godkjenner i ett lag i svaret på vederlaget. */
+export type Vederlagslaget = Beloepene & { resultat: Vederlagsresultat };
+
+/** Kravet, svaret og enighetene om vederlaget i rapporten (#3098, U-6 og U-7 i BF-53). */
+export interface VederlagetIRapporten {
+  /** `uten_fast_beloep` er oppgjørsformen for hver kravpost uten fast beløp, i kravets rekkefølge. */
+  krav: (Beloepene & { uten_fast_beloep: Beregningsregel[] }) | null;
+  /**
+   * Det byggherren godkjenner prinsipalt, og om ingen påberopelse fører fram. Avviser byggherren
+   * forholdet, er det prinsipale at vederlaget avslås. `subsidiaert` er `null` når svaret ikke har
+   * et subsidiært standpunkt.
+   */
+  svar: { prinsipalt: Vederlagslaget; subsidiaert: Vederlagslaget | null } | null;
+  /**
+   * De registrerte enighetene, om det gjeldende svaret først. `virkning` er `null` for en enighet om
+   * et eldre svar, der løsningen ikke avgjør om den står (OV-U110).
+   */
+  enigheter: {
+    virkning: Enighetsvirkning | null;
+    beloep: number | null;
+    uten_fast_beloep: string[];
+  }[];
+}
+
+/** Beløpene postene i svaret har i ett lag: summen av de faste, og antallet uten fast beløp. */
+function beloepeneILaget(svar: Svar, lag: 0 | -1): Beloepene {
+  const iLaget = [...beloepeneILagene(svar.utregning).values()].map((l) => l.at(lag) ?? null);
+  const faste = iLaget.flatMap((b) => (b === null ? [] : [beloep(b)!]));
+  return beloepene({
+    sum: faste.length ? faste.reduce((a, b) => a + b, NULL_OERE) : null,
+    utenFastBeloep: iLaget.length - faste.length,
+  });
+}
+
+function vederlagssvaretIRapporten(u: Utledning): VederlagetIRapporten['svar'] {
+  const svar = u.spor.vederlag.gjeldendeSvar;
+  if (!svar?.standpunkter.some((s) => s.art === 'beloep')) return null;
+  const { resultat, subsidiaert_resultat: iSisteLag } = utregningIVederlaget(svar.utregning);
+  return lageneISvaret<Vederlagslaget>(
+    u,
+    'vederlag',
+    { resultat, ...beloepeneILaget(svar, 0) },
+    iSisteLag ? { resultat: iSisteLag, ...beloepeneILaget(svar, -1) } : null,
+    { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 }
+  );
+}
+
+export function vederlagetIRapporten(
+  u: Utledning,
+  enigheter: readonly EnighetIRapporten[]
+): VederlagetIRapporten {
+  const s = u.spor.vederlag;
+  const krav = s.gjeldendeKrav;
+  return {
+    krav: krav && {
+      ...beloepene(fasteBeloepIKravet(krav)),
+      uten_fast_beloep: [...kravposterI(krav), produktivitetspostI(krav)].flatMap((p) =>
+        p && etterBeregningsregel(p) ? [p.oppgjoersform] : []
+      ),
+    },
+    svar: vederlagssvaretIRapporten(u),
+    enigheter: enigheter.map(({ enighet, virkning, svar, kravet }) => ({
+      virkning,
+      ...beloepeneIEnigheten(enighet, [kravet]),
+      // MM-U45 punkt 2: utfallet har 0 når ingen av postene har et fast beløp.
+      ...(beloepeneILaget(svar, 0).beloep === null ? { beloep: null } : {}),
+    })),
   };
 }

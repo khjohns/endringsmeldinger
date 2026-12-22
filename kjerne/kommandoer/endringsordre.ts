@@ -6,10 +6,14 @@
  * (`henvisningsrad`). Postene og avslagene prøves i `poster.ts` (#2999 del 2).
  */
 
-import { postensNavn, type LestAnnenSak } from './bestridelse.ts';
+import type { LestAnnenSak } from './bestridelse.ts';
 import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
 import { virksommeBestridelser } from '../utledning/bestridelsen.ts';
-import { endringsordrebrevet, utsagneneIEndringsordren } from '../utledning/endringsordre.ts';
+import {
+  endringsordrebrevet,
+  postensNavn,
+  utsagneneIEndringsordren,
+} from '../utledning/endringsordre.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import {
   KONSEKVENSER,
