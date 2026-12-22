@@ -19,7 +19,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'FRISTEN_I_BLANKETTEN',
     'brevtekst',
-    'aarsakssammenheng avslaarKravet bareVarselet dageneForSent dageneITide erstattetFrist foresporsel foresporselen forutsetninger godkjent godkjentForlengelse grunnlaget grunnlagetMangler grunnlagetManglerEtter hvis hvisDageneITide hvisITillegg ikkeSvar kolonnene kravetErTapt kravetOmDager krever kreverFoelgende kreverSomSvar maatteForstaa maatteForstaaINoten medBegrensningen medHindring oevrigeISammendraget oevrigeITilleggISammendraget omSvaret omVarselet overskrift subsidiaert svarPaaForesporselen svaret svaretPaaForesporselen trukketFrist utenHindring varsel varselet varseletISammendraget varseletRettet varsler varslet vilkaar',
+    'aarsakssammenheng avslaarKravet bareVarselet dageneForSent erstattetFrist foresporsel foresporselen forutsetninger girOppInnsigelsen godkjent godkjentForlengelse grunnlaget grunnlagetMangler grunnlagetManglerEtter hvis hvisDageneITide hvisITillegg ikkeSvar kolonnene kravetErTapt kravetOmDager krever kreverFoelgende kreverSomSvar maatteForstaa maatteForstaaINoten medBegrensningen medHindring oevrigeISammendraget oevrigeITilleggISammendraget omSvaret omVarselet overskrift subsidiaert svarPaaForesporselen svaret svaretPaaForesporselen trukketFrist utenHindring varsel varselet varseletISammendraget varseletRettet varsler varslet vilkaar',
     ['spor/frist/tekst.ts'],
   ],
   [
@@ -38,7 +38,12 @@ export const BLANKETTENE: Lesbar[] = [
     'innsigelse ledetekst overskrift tekst tillegg ubetinget',
     ['spor/frist/tekst.ts'],
   ],
-  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet varseletFoer', ['spor/frist/tekst.ts']],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'erSvarPaaVarselet utelates varseletFoer',
+    ['spor/frist/tekst.ts'],
+  ],
   [
     'frosset/brevdeler.ts:varseletFoer',
     'brevtekst',

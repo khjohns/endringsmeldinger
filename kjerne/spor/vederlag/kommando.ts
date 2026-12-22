@@ -1677,7 +1677,7 @@ function lagIUtfyllingen(
     lag,
     grunner.map((grunn) => ({ grunn })),
     rammerIVederlaget,
-    lestMed.map((x) => lestMedIVederlaget(x.hjemmel, x.lag))
+    lestMed.map((x) => lestMedIVederlaget(x.hjemmel as Hjemmel, x.lag))
   );
   return svar.standpunkter.map((s, i) => {
     const lagt = {

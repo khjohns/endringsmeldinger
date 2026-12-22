@@ -166,7 +166,8 @@ export function fristkravErFremmet(u: Utledning): boolean {
 /**
  * FO-U1: byggherren har prinsipalt avslått dager for en frist i svaret på kravet som gjelder, også
  * gjennom forholdet: svaret er subsidiært til et avslag av forholdet, eller det første laget i
- * fristen gir færre dager enn kravet (U-6 og D-12 i BF-45). Valget står i `forseringKanVelges`.
+ * fristen gir færre dager enn kravet (U-6 og D-12 i BF-45). Har laget for § 33.6.1 ikke noe tall,
+ * er ikke dagene godkjent prinsipalt (VS-U88 punkt 11). Valget står i `forseringKanVelges`.
  */
 export function prinsipaltAvslaatteDager(u: Utledning): boolean {
   const { gjeldendeKrav: krav, gjeldendeSvar: svar, subsidiaer } = u.spor.frist;
@@ -174,7 +175,7 @@ export function prinsipaltAvslaatteDager(u: Utledning): boolean {
   if (subsidiaer.length) return true;
   const krevd = new Map(innholdIFristen(krav).frister.map((f) => [f.id, f.dager]));
   return utregningIFristen(svar.utregning).frister.some(
-    (r) => r.godkjent_dager < (krevd.get(r.gjelder) ?? 0)
+    (r) => r.godkjent_dager === undefined || r.godkjent_dager < (krevd.get(r.gjelder) ?? 0)
   );
 }
 
@@ -235,10 +236,10 @@ export function forlengelseneISaken(
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const fristId = (gjelder: string) => frister.get(gjelder)?.frist_id;
   if (s.enighet) {
-    // `utfallIFristen` gir alltid dagene per frist.
+    // En frist uten tall i det første laget forlenges ikke (VS-U88 punkt 11 og 15).
     for (const { gjelder, dager } of s.enighet.grunnlag.utfall.frister!) {
       const id = fristId(gjelder);
-      if (id !== undefined && dager > 0) tattMed.push({ fristId: id, dager, grunnlag: 'avtalt' });
+      if (id !== undefined && dager) tattMed.push({ fristId: id, dager, grunnlag: 'avtalt' });
     }
     return { tattMed, ikkeTattMed };
   }
@@ -263,7 +264,8 @@ export function forlengelseneISaken(
 /**
  * Enigheten om dagene i saken: hendelsen som holder den, og dagene per frist i kontrakten etter
  * `fristnoekkel`, også en frist med 0 dager. `null` uten en enighet med virkning, etter de samme
- * vilkårene som `forlengelseneISaken`. En betinget enighet teller (VS-U88 punkt 15, GR-U39).
+ * vilkårene som `forlengelseneISaken`, eller når enigheten ikke har noe tall for en av fristene
+ * (VS-U88 punkt 11). En betinget enighet teller (VS-U88 punkt 15, GR-U39).
  */
 export function enighetenOmDagene(
   u: Utledning
@@ -274,6 +276,7 @@ export function enighetenOmDagene(
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const dager = new Map<string, number>();
   for (const { gjelder, dager: d } of s.enighet.grunnlag.utfall.frister!) {
+    if (d === undefined) return null;
     const f = frister.get(gjelder);
     if (f) dager.set(fristnoekkel(f), d);
   }

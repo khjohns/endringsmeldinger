@@ -44,6 +44,12 @@ export interface Fristdager {
   dager: number;
 }
 
+/** Én frist i enigheten. `dager` er `null` når det første laget i svaret ikke har tall (VS-U88 punkt 11). */
+export interface FristIEnigheten {
+  betegnelse: string;
+  dager: number | null;
+}
+
 /** Kravet, svaret og enigheten om fristen i sakslisten (#1022). Dagene står per frist og legges ikke sammen (KA-U74). */
 export interface FristenISakslisten {
   krav: { frister: Fristdager[] } | null;
@@ -58,7 +64,10 @@ export interface FristenISakslisten {
     subsidiaert: boolean;
     frister: (Fristdager & { resultat: Fristresultat; subsidiaert: boolean })[];
   } | null;
-  enighet: { frister: Fristdager[]; virkning: Enighetsvirkning } | null;
+  enighet: {
+    frister: FristIEnigheten[];
+    virkning: Enighetsvirkning;
+  } | null;
 }
 
 /** Betegnelsen i kontrakten for fristen med `id`, i den siste formen den hadde i sporet. */
@@ -118,10 +127,10 @@ const fristeneIKravet = (krav: Krav): { frister: Fristdager[] } => ({
 const fristeneIEnigheten = (
   enighet: EnighetIRapporten['enighet'],
   sist: ReadonlyMap<string, FristIKravet>
-): Fristdager[] =>
+): FristIEnigheten[] =>
   (enighet.grunnlag.utfall.frister ?? []).map((f) => ({
     betegnelse: betegnelseFor(sist, f.gjelder),
-    dager: f.dager,
+    dager: f.dager ?? null,
   }));
 
 export function fristenISakslisten(u: Utledning): FristenISakslisten {
@@ -142,10 +151,13 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
   };
 }
 
-/** Dagene byggherren godkjenner for en frist i ett lag i svaret. */
+/**
+ * Dagene byggherren godkjenner for en frist i ett lag i svaret. Begge er `null` når svaret ikke
+ * oppgir dagene byggherren måtte forstå (VS-U88 punkt 11).
+ */
 export interface Fristlaget {
-  resultat: Fristresultat;
-  dager: number;
+  resultat: Fristresultat | null;
+  dager: number | null;
 }
 
 /**
@@ -158,7 +170,7 @@ export interface FristenIRapporten {
   svar: {
     frister: { betegnelse: string; prinsipalt: Fristlaget; subsidiaert: Fristlaget | null }[];
   } | null;
-  enigheter: { virkning: Enighetsvirkning | null; frister: Fristdager[] }[];
+  enigheter: { virkning: Enighetsvirkning | null; frister: FristIEnigheten[] }[];
 }
 
 function fristsvaretIRapporten(
@@ -173,7 +185,7 @@ function fristsvaretIRapporten(
       ...lageneISvaret<Fristlaget>(
         u,
         'frist',
-        { resultat: f.resultat, dager: f.godkjent_dager },
+        { resultat: f.resultat ?? null, dager: f.godkjent_dager ?? null },
         f.subsidiaert_resultat && f.subsidiaert_godkjent_dager !== undefined
           ? { resultat: f.subsidiaert_resultat, dager: f.subsidiaert_godkjent_dager }
           : null,

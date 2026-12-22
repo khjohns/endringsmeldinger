@@ -330,6 +330,22 @@ describe('raden for en KOE', () => {
       dager: 22,
     });
   });
+
+  it('dagene er ukjente i det prinsipale laget og i enigheten når svaret ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11, #3222)', async () => {
+    const r = await rapportFor([
+      paaberopelsen('KOE-17'),
+      svaret('KOE-17', [forholdet('godkjent', true)]),
+      ...bevissaken('F-3222-2').map((h) => ({ ...h, sak: 'KOE-17' })),
+    ]);
+    const { svar, enigheter } = koen(r, 'KOE-17').frist;
+    expect(svar?.frister).toMatchObject([
+      {
+        prinsipalt: { resultat: null, dager: null },
+        subsidiaert: { resultat: 'godkjent', dager: 6 },
+      },
+    ]);
+    expect(enigheter).toMatchObject([{ frister: [{ dager: null }] }]);
+  });
 });
 
 describe('stillingen til kravene (MM-U45 punkt 2 og 8, EO-U59 regel 3)', () => {
