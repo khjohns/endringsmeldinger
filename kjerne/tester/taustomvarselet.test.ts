@@ -17,8 +17,10 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import { stilteSpoersmaal, ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
+import { enighetenOmDagene, forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { sakenPaaDagen } from '../utledning/rettingen.ts';
+import { forseringKanVelges, senkningen } from '../utledning/visning.ts';
 import type { Standpunkt } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -145,8 +147,8 @@ describe('svaret på fristen (VS-U119)', () => {
 });
 
 describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96 punkt 2, 9 og 12, VS-U119, #3222)', () => {
-  const TAUST = { frist_varsel_ok: true, vilkar_oppfylt: true };
-  const FOR_SENT = { ...TAUST, spesifisert_krav_ok: false };
+  const taust = { frist_varsel_ok: true, vilkar_oppfylt: true };
+  const forSent = { ...taust, spesifisert_krav_ok: false };
   const lagene = (s: Sak) =>
     (s.u().spor.frist.gjeldendeSvar!.utregning.frister as Data[]).map((r) =>
       (r.lag as Data[]).map((l) => l.dager ?? null)
@@ -165,14 +167,14 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
   /** Kravet om 20 dager og svaret som gjør gjeldende at det kom for sent, med 3 dager. */
   function medInnsigelsen() {
     const { s } = fristsak(false);
-    s.send('BH', fristsvaret(s, { ...FOR_SENT, dager_maatte_forstaa: 3, dager: 20 }, '2026-10-02'));
+    s.send('BH', fristsvaret(s, { ...forSent, dager_maatte_forstaa: 3, dager: 20 }, '2026-10-02'));
     return s;
   }
 
   it('leses med innsigelsen: prinsipalt uten tall og subsidiært de godkjente dagene, og partene er ikke enige', () => {
     const s = medInnsigelsen();
     const krav = s.u().spor.frist.gjeldendeKrav!.id;
-    revider(s, { ...TAUST, dager: 20 }, SENDT);
+    revider(s, { ...taust, dager: 20 }, SENDT);
     const sporet = s.u().spor.frist;
     expect(s.u().forstaatt).toBe(true);
     expect(sporet.gjeldendeSvar!.beslutningsgrunnlag).toMatchObject({
@@ -189,8 +191,8 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
 
   it('er innsigelsen gitt opp, leses svaret uten den, og partene er enige om alle dagene (punkt 10)', () => {
     const s = medInnsigelsen();
-    revider(s, { ...TAUST, spesifisert_krav_ok: true, dager: 10 }, '2026-10-03');
-    revider(s, { ...TAUST, dager: 20 }, SENDT);
+    revider(s, { ...taust, spesifisert_krav_ok: true, dager: 10 }, '2026-10-03');
+    revider(s, { ...taust, dager: 20 }, SENDT);
     const { gjeldendeSvar: g, enighet } = s.u().spor.frist;
     expect(g!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
     expect(lagene(s)).toEqual([[20]]);
@@ -199,13 +201,13 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
 
   it('etter at fremdriften ikke ble hindret, står innsigelsen i laget foran dagene (VS-U88 punkt 16)', () => {
     const s = medInnsigelsen();
-    revider(s, { ...TAUST, vilkar_oppfylt: false, dager: 20 }, SENDT);
+    revider(s, { ...taust, vilkar_oppfylt: false, dager: 20 }, SENDT);
     expect(lagene(s)).toEqual([[0, null, 20]]);
   });
 
   it('med innsigelsen mot varselet i samme svar står laget uten tall etter det tapte kravet (LV-U85 punkt 11)', () => {
     const s = medInnsigelsen();
-    revider(s, { ...TAUST, frist_varsel_ok: false, dager: 20 }, SENDT);
+    revider(s, { ...taust, frist_varsel_ok: false, dager: 20 }, SENDT);
     expect(s.u().forstaatt).toBe(true);
     expect(lagene(s)).toEqual([[0, null, 20]]);
   });
@@ -218,14 +220,14 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
       ...lagtTil('2026-10-03'),
     });
-    s.send('BH', fristsvaret(s, { ...TAUST, dager: 25 }, SENDT));
+    s.send('BH', fristsvaret(s, { ...taust, dager: 25 }, SENDT));
     expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
     expect(lagene(s)).toEqual([[25]]);
   });
 
   it('svaret kan si at kravet kom for sent uten å oppgi dagene, og står da uten tall (VS-U88 punkt 11)', () => {
     const { s } = fristsak(false);
-    s.send('BH', fristsvaret(s, { ...FOR_SENT, dager: 20 }, SENDT));
+    s.send('BH', fristsvaret(s, { ...forSent, dager: 20 }, SENDT));
     const { gjeldendeSvar: g, enighet } = s.u().spor.frist;
     expect(s.u().forstaatt).toBe(true);
     expect(lagene(s)).toEqual([[null, 20]]);
@@ -234,6 +236,125 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
     expect(linjen(s)).toContain(
       'prinsipalt kravet om antall dager etter punkt 33.6.1 kom for sent, uten at svaret oppgir dagene byggherren måtte forstå'
     );
+  });
+
+  const fristene = [
+    { fristId: 1, nummer: '1', navn: 'Delfristen' },
+    { fristId: 2, nummer: '2', navn: 'Sluttfristen' },
+  ];
+  /**
+   * Kravet om 6 dager for hver frist, lagt til, og svaret på det, lagt til, som godkjenner 6 dager.
+   * `dager` er dagene byggherren måtte forstå for hver frist, eller `utenTall`.
+   */
+  function medFrister(dager: Record<number, number>, vurderinger: Data) {
+    const s = sak(undefined, undefined, undefined, undefined, fristene);
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', { type: 'varsel', varsler: [{ hjemmel: '33.4' }], ...lagtTil('2026-09-28') });
+    s.send('TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: Object.keys(dager).map((id) => ({ frist_id: Number(id), dager: 6 })) },
+      ...lagtTil('2026-09-30'),
+    });
+    const krav = s.u().spor.frist.gjeldendeKrav!;
+    const frister = (krav.innhold.frister as Data[]).map((f) => ({
+      dager: 6,
+      ...(dager[f.frist_id as number] >= 0
+        ? { dager_maatte_forstaa: dager[f.frist_id as number] }
+        : {}),
+    }));
+    s.send('BH', fristsvaret(s, { ...vurderinger, frister }, SENDT));
+    return s;
+  }
+  const utenTall = -1;
+  const aksepter = (s: Sak) =>
+    s.send('TE', {
+      type: 'aksept',
+      spor: 'frist',
+      svar: s.u().spor.frist.gjeldendeSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+
+  it('oppgir svaret dagene for bare en av fristene, står bare den andre uten tall (VS-U88 punkt 11 og 12)', () => {
+    const s = medFrister({ 1: 2, 2: utenTall }, forSent);
+    expect(s.u().forstaatt).toBe(true);
+    expect(lagene(s)).toEqual([
+      [2, 6],
+      [null, 6],
+    ]);
+    expect(linjen(s)).toMatch(
+      /prinsipalt godkjent med 2 dager for frist .+ \(punkt 33\.6\.1\), uten at svaret oppgir dagene byggherren måtte forstå for frist .+, subsidiært godkjent/
+    );
+  });
+
+  it('godtar totalentreprenøren svaret, er partene enige uten et antall dager, og fristen forlenges ikke (GR-U38, VS-U88 punkt 15)', () => {
+    const s = medFrister({ 1: utenTall }, forSent);
+    aksepter(s);
+    const u = s.u();
+    expect(u.forstaatt).toBe(true);
+    const [f] = u.spor.frist.enighet!.grunnlag.utfall.frister!;
+    expect(f).not.toHaveProperty('dager');
+    expect(enighetenOmDagene(u)).toBeNull();
+    expect(forlengelseneISaken(u, new Set())).toEqual({ tattMed: [], ikkeTattMed: [] });
+  });
+
+  it('oppgir svaret totalentreprenøren godtar, dagene for en av to fristene, forlenges bare den', () => {
+    const s = medFrister({ 1: 2, 2: utenTall }, forSent);
+    aksepter(s);
+    expect(enighetenOmDagene(s.u())).toBeNull();
+    expect(forlengelseneISaken(s.u(), new Set()).tattMed).toEqual([
+      { fristId: 1, dager: 2, grunnlag: 'avtalt' },
+    ]);
+  });
+
+  it('uten aksept er dagene bare subsidiære, og forsering kan velges til svaret er godtatt (FO-U10 punkt 1)', () => {
+    const s = medFrister({ 1: utenTall }, forSent);
+    expect(forlengelseneISaken(s.u(), new Set())).toEqual({
+      tattMed: [],
+      ikkeTattMed: [{ fristId: 1, dager: 6, grunnlag: 'subsidiaert_i_fristen' }],
+    });
+    expect(forseringKanVelges(s.u())).toBe(true);
+    aksepter(s);
+    expect(forseringKanVelges(s.u())).toBe(false);
+  });
+
+  it('kontrollsak: godkjenner svaret alle dagene uten innsigelse, kan ikke forsering velges', () => {
+    const s = medFrister({ 1: utenTall }, { ...taust, spesifisert_krav_ok: true });
+    expect(forseringKanVelges(s.u())).toBe(false);
+  });
+
+  it('svaret uten tall senker laget svaret før oppga dager i, uten et nytt tall (HF-U29 punkt 8)', () => {
+    const s = medInnsigelsen();
+    revider(s, { ...taust, dager: 20 }, SENDT);
+    expect(senkningen(s.u(), 'frist')!.senket).toEqual([
+      expect.objectContaining({ lag: 1, foer: 3, naa: null }),
+    ]);
+  });
+
+  it('gir et senere svar fra løsningen opp innsigelsen, sier brevet det, også når svaret imellom ikke sa noe (VS-U96 punkt 10, VS-U108)', () => {
+    const s = medInnsigelsen();
+    revider(s, { ...taust, dager: 20 }, SENDT);
+    const rad = revider(s, { ...taust, spesifisert_krav_ok: true, dager: 20 }, null);
+    expect(JSON.stringify(rad.data)).toMatch(/gir opp innsigelsen|gjør ikke lenger gjeldende/);
+    expect(lagene(s)).toEqual([[20]]);
+  });
+
+  it('innsigelsen gjelder kravversjonen den ble gjort gjeldende mot, også når begge er fra samme dag (VS-U96 punkt 6 og 9)', () => {
+    const s = medInnsigelsen();
+    const foerste = s.u().spor.frist.gjeldendeKrav!.id;
+    s.send('TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] },
+      ...lagtTil('2026-09-30'),
+    });
+    const p = sakenPaaDagen(s.u(), SENDT);
+    expect(innsigelseneFoer(p, 'frist').map((x) => [x.hjemmel, x.gjelder])).toEqual([
+      ['33.6.1', foerste],
+    ]);
+    expect(s.u().spor.frist.gjeldendeKrav!.id).not.toBe(foerste);
+    s.send('BH', fristsvaret(s, { ...taust, dager: 25 }, SENDT));
+    expect(lagene(s)).toEqual([[25]]);
   });
 });
 

@@ -362,7 +362,12 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'partensTekst', ['frosset/brevtekst.ts:deleneTilGjengivelse']],
   ['Partstekst', 'brevtekst', 'partstekst ledetekst', ['frosset/brevtekst.ts:gjengi']],
   ['frosset/ordlyd.ts', 'brevtekst', 'dager', ['spor/frist/ordlyd.ts']],
-  ['frosset/ordlyd.ts', 'brevtekst', 'VARSELET_ETTER_33_4', ['spor/frist/ordlyd.ts']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'KRAVET_ETTER_33_6_1 VARSELET_ETTER_33_4',
+    ['spor/frist/ordlyd.ts'],
+  ],
   [
     'spor/frist/ordlyd.ts',
     'brevtekst',
@@ -376,10 +381,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     'varseletISvaret svaretGjelder forholdet varselet forespoerselssvaret hindringen spesifiseringen dagene enigI',
     ['spor/frist/tekst.ts'],
   ],
+  // VS-U88 punkt 11: fristene svaret ikke oppgir dagene byggherren måtte forstå for.
+  ['spor/frist/tekst.ts:?', 'utsagn', 'frist dager', ['spor/frist/tekst.ts']],
   [
     'FRISTLINJENS_ORDLYD',
     'brevtekst',
-    'medHindring utenHindring spesifisertITide spesifisertForSentMedDager spesifisertForSentUtenDager varseletKomITide godkjent avslaatt',
+    'medHindring utenHindring spesifisertITide spesifisertForSentMedDager spesifisertForSentUtenDager dageneErIkkeOppgitt dageneErIkkeOppgittFor varseletKomITide godkjent avslaatt',
     ['spor/frist/tekst.ts'],
   ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevdeler.ts']],

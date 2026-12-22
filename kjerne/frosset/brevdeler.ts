@@ -360,9 +360,9 @@ export function innsigelsenFoer(
 
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
- * påberopt at det kom for sent før. Det gjelder også antall dager etter § 33.6.1 (VS-U119). Svaret på forespørselen etter § 33.6.2 er ikke et varsel,
- * etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63). Det gjelder også svaret bare
- * på varselet (VS-U110).
+ * påberopt at det kom for sent før. Det gjelder også antall dager etter § 33.6.1 (VS-U119) og svaret
+ * bare på varselet (VS-U110). Svaret på forespørselen etter § 33.6.2 er ikke et varsel, og etter
+ * § 34.4 er «i tide» at byggherren gir opp innsigelsen (VS-U63).
  */
 export function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,

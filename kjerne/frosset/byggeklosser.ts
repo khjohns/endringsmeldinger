@@ -286,7 +286,8 @@ const FOR_HELE_KRAVET: readonly Innsigelseshjemmel[] = ['32.2', '33.4', '33.6.2'
  * (`virkningerIForholdetOgFristen`, `vederlagsvirkninger`, VS-U119). Begrensningen etter § 34.1.3
  * står i laget foran den særskilte posten i `standpunkter`, som også kan ha standpunktene til de
  * andre postene (VS-U120). Innsigelsen etter § 33.6.1 står i laget foran dagene, som også kan ha
- * standpunktet om at fremdriften ble hindret (LV-U85 punkt 11). Linjen og lagene i svarutkastet og i oversikten leser dem.
+ * standpunktet om at fremdriften ble hindret (LV-U85 punkt 11). Linjen og lagene i svarutkastet og i
+ * oversikten leser dem.
  */
 export function innsigelserLestMedILagene(
   v: readonly Standpunktsvirkning[],

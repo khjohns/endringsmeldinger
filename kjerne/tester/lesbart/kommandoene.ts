@@ -1010,6 +1010,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
       // VS-U96 punkt 34: innsigelsen mot varselet etter § 33.4.
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
+      // VS-U96 punkt 9: innsigelsen mot antall dager etter § 33.6.1.
+      'spor/frist/kommando.ts:innsigelsenMotDagene',
       // VS-U119: lagene i utkastet for et svar lagt til på forholdet.
       'spor/forhold/kommando.ts:lagIForholdet',
       // VS-U119: endringsordren lagt til leses med innsigelsen, som når brevet skrives.
@@ -1023,6 +1025,7 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/nyttelast.ts:sierNoeOmVarselet',
       'spor/frist/kommando.ts:innsigelsenMotFristvarselet',
+      'spor/frist/kommando.ts:innsigelsenMotDagene',
       'spor/vederlag/kommando.ts',
     ],
   ],
