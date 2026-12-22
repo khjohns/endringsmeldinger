@@ -212,6 +212,12 @@ BEGIN
              nummer nvarchar(max), navn nvarchar(max), dato date, fristtype nvarchar(max), dagmulktbelagt bit,
              delens_verdi decimal(15, 2)))
     THROW 52097, N'Fristen er endret etter at den ble lest', 1;
+  -- En annen type gir fristen en annen sats, så den samme sperren gjelder som i `sett_dagmulktsatser`.
+  IF EXISTS (SELECT 1 FROM koe.kontraktsfrist f
+               JOIN koe.dagmulktsats s WITH (UPDLOCK, HOLDLOCK) ON s.prosjekt_id = f.prosjekt_id AND s.fristtype = f.fristtype
+              WHERE f.prosjekt_id = @prosjekt AND f.frist_id = @frist_id AND f.fristtype <> @fristtype)
+     AND EXISTS (SELECT 1 FROM koe.prosjekt_med_saker WITH (UPDLOCK, HOLDLOCK) WHERE prosjekt_id = @prosjekt)
+    THROW 52099, N'Prosjektet har saker, så typen til en frist med registrert sats kan ikke endres', 1;
   DECLARE @navnet_finnes bit = 0, @nummeret_finnes bit = 0;
   SELECT @navnet_finnes = MAX(IIF(navn = @navn, 1, 0)),
          @nummeret_finnes = MAX(IIF(nummer = @nummer, 1, 0))

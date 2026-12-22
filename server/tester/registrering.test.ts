@@ -1630,6 +1630,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         await expect(
           settDagmulktsatser(drift.pool, p, { ...satser, overtakelsesfrist }, satser)
         ).rejects.toThrow(/har saker.*\(52099\)/);
+      // En annen type gir fristen en annen sats. Uten en registrert sats kan typen rettes.
+      await ny(p, 'Overtakelse', 'overtakelsesfrist');
+      await ny(p, 'Tett bygg', 'delfrist');
+      await expect(frister(p, 'rett', '1', '--fristtype', 'delfrist')).rejects.toThrow(
+        /har saker.*\(52099\)/
+      );
+      await frister(p, 'rett', '1', '--dato', '2027-07-31');
+      await frister(p, 'rett', '2', '--fristtype', 'overtakelsesfrist');
+      expect((await les(p)).frister.map((f) => [f.dato, f.fristtype])).toEqual([
+        ['2027-07-31', 'overtakelsesfrist'],
+        ['2027-06-30', 'overtakelsesfrist'],
+      ]);
       const begge = { ...satser, delfrist: STANDARDSATSER.delfrist };
       await settDagmulktsatser(drift.pool, p, begge, satser);
       expect((await les(p)).satser).toEqual(begge);
