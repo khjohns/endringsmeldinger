@@ -4,7 +4,7 @@
  */
 import { utenKontekst, type Pool } from './datalag.ts';
 import { fristtabell, type Fristrad, type Fristtabell } from './kontraktsfrister.ts';
-import type { Kontraktsteam } from './registrering.ts';
+import type { Kontraktsparter, Kontraktsteam } from './registrering.ts';
 
 export type Oekonomistatus = 'aktiv' | 'parkert' | 'sperret' | 'avsluttet';
 
@@ -25,7 +25,19 @@ export type Uregistrert =
   | 'totalentreprenoerens_representant'
   | 'websak_saksnummer';
 
-interface Kontraktrad {
+type Partsfelt =
+  | 'byggherre_navn'
+  | 'totalentreprenor_navn'
+  | 'kontraktsforkortelse'
+  | 'kontraktsnavn'
+  | 'websak_saksnummer'
+  | 'byggherre_representant_navn'
+  | 'totalentreprenor_representant_navn';
+
+/** Feltene om partene er `null` når partene ikke er registrert. */
+type Partene = { [F in Partsfelt]: Kontraktsparter[F] | null };
+
+interface Kontraktrad extends Partene {
   prosjekt: string;
   navn: string;
   aktiv: boolean;
@@ -37,13 +49,6 @@ interface Kontraktrad {
   samleprosjekt_websak_saksnummer: string | null;
   samleprosjekt_oekonomi_status: Oekonomistatus | null;
   oekonomi_status_ved_registrering: Oekonomistatus | null;
-  byggherre_navn: string | null;
-  totalentreprenor_navn: string | null;
-  kontraktsforkortelse: string | null;
-  kontraktsnavn: string | null;
-  websak_saksnummer: string | null;
-  byggherre_representant_navn: string | null;
-  totalentreprenor_representant_navn: string | null;
   catenda_prosjekt: string | null;
   bibliotek: string | null;
   mappe: string | null;

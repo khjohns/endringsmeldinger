@@ -3,6 +3,7 @@
 -- Radsikkerheten skjuler sakene også for eieren, så antallet kan ikke telles i lesingen.
 -- `koe.saksantall` har bare kontrakten og antallet, og føres av en trigger i transaksjonen
 -- som lagrer saken. Ingen predikater endres, og ingen får lese sakene.
+-- `koe.prosjekt_med_saker` kan ikke endres, og kan ha kontrakter uten saker.
 
 CREATE TABLE koe.saksantall (
   prosjekt_id nvarchar(100) NOT NULL CONSTRAINT saksantall_pk PRIMARY KEY
