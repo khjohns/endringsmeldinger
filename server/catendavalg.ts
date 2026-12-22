@@ -53,6 +53,9 @@ const sortert = <T extends Navngitt>(rader: T[]): T[] =>
 const medUuid = (rader: Navngitt[]): Navngitt[] =>
   sortert(rader.map(({ id, navn }) => ({ id: uuidMedBindestreker(id)!, navn })));
 
+/** Catenda gir navnet på et team med eller uten «@» foran (U-11 i BF-54). */
+const utenAlfakroell = (navn: string) => navn.replace(/^@/, '');
+
 /** Prosjektene integrasjonen har tilgang til, de ledige først (U-10). */
 export async function hentCatendaprosjekter(a: Avhengigheter): Promise<Catendaprosjekt[]> {
   const { oauth, token } = await tilgangTilCatenda(a);
@@ -80,7 +83,10 @@ export async function hentCatendavalg(
   const mangler: Manglendevalg[] = [];
   const standard = (valg: keyof typeof STANDARDVALG, rader: Navngitt[]): string | null => {
     const navn: string = STANDARDVALG[valg];
-    const treff = rader.filter((rad) => rad.navn === navn);
+    const erTeam = valg === 'bh' || valg === 'te';
+    const treff = rader.filter((rad) =>
+      erTeam ? utenAlfakroell(rad.navn) === utenAlfakroell(navn) : rad.navn === navn
+    );
     if (treff.length === 1) return treff[0].id;
     mangler.push({ valg, navn, grunn: treff.length ? 'flere_med_navnet' : 'finnes_ikke' });
     return null;

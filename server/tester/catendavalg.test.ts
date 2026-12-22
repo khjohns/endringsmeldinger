@@ -321,6 +321,25 @@ describe('valgene fra Catenda (G-8)', () => {
     ]);
   });
 
+  it('forhåndsvelger et standardteam med eller uten «@» i navnet, men ikke når begge finnes (U-11)', async () => {
+    const p = falskt();
+    const [bh, te] = [hex(), hex()];
+    p.team = [
+      { id: bh, name: 'BYGGHERRE' },
+      { id: te, name: 'TE-(PL og PGL)' },
+    ];
+    const uten = await hentCatendavalg(avhengigheter(), p.id);
+    expect(uten.forslag).toMatchObject({ bh: [bh], te: [te] });
+    expect(uten.mangler).toEqual([]);
+
+    p.team.push({ id: hex(), name: '@TE-(PL og PGL)' }, { id: hex(), name: 'BYGGHERRE 2' });
+    const begge = await hentCatendavalg(avhengigheter(), p.id);
+    expect(begge.forslag).toMatchObject({ bh: [bh], te: [] });
+    expect(begge.mangler).toEqual([
+      { valg: 'te', navn: '@TE-(PL og PGL)', grunn: 'flere_med_navnet' },
+    ]);
+  });
+
   it('gir mappene i et annet bibliotek og under en mappe når drift endrer valget', async () => {
     const p = falskt();
     const [modeller, kontrakt, under] = [p.biblioteker[0].id, hex(), hex()];
