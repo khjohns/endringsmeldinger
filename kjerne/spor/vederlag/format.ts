@@ -377,10 +377,16 @@ export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
 export const krevdIKravposten = (krav: MedInnhold, post: Kravpost): Oere | null =>
   post.oppgjoersform === 'tilbud' ? lesKrevd(krav, post.beloep) : null;
 
+/** Kravet eller svaret på det for en kravpost eller den særskilte posten, i øre. */
+export interface BeloepIPosten {
+  gjelder?: string;
+  saerskilt?: 'produktivitet';
+  bestrider?: string;
+  beloep: Oere | null;
+}
+
 /** Det krevde per kravpost med utsagnet den bestrider, og for den særskilte posten når kravet har den. */
-export const krevdIVederlaget = (
-  krav: Pick<Krav, 'innhold'>
-): { gjelder?: string; saerskilt?: 'produktivitet'; bestrider?: string; beloep: Oere | null }[] => [
+export const krevdIVederlaget = (krav: Pick<Krav, 'innhold'>): BeloepIPosten[] => [
   ...kravposterI(krav).map((p) => ({
     gjelder: p.id,
     bestrider: p.bestrider,
@@ -491,17 +497,20 @@ export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederl
  */
 export function vederlagskravetErAvslaatt(
   svar: Pick<Svar, 'standpunkter' | 'utregning'>,
-  { gjelder, saerskilt }: { gjelder?: string; saerskilt?: 'produktivitet' }
+  kravet: { gjelder?: string; saerskilt?: 'produktivitet' }
 ): boolean {
   if (!('poster' in svar.utregning)) return false;
-  const erPosten = (x: { gjelder?: string; saerskilt?: string }) =>
-    saerskilt ? x.saerskilt === saerskilt : x.gjelder === gjelder;
-  const rad = utregningIVederlaget(svar.utregning).poster.find(erPosten);
-  if (rad?.lag[0]?.beloep !== 0) return false;
+  const posten = postenIStandpunktet(kravet);
+  if (beloepeneILagene(svar.utregning).get(posten)?.[0] !== 0) return false;
   const forSent = svar.standpunkter.some(
-    (s) => saerskilt && s.art === 'rettidighet' && s.hjemmel === '34.1.3' && !s.iTide
+    (s) => kravet.saerskilt && s.art === 'rettidighet' && s.hjemmel === '34.1.3' && !s.iTide
   );
-  return forSent || !svar.standpunkter.some((s) => s.art === 'beloep' && s.blirNull && erPosten(s));
+  return (
+    forSent ||
+    !svar.standpunkter.some(
+      (s) => s.art === 'beloep' && s.blirNull && postenIStandpunktet(s) === posten
+    )
+  );
 }
 
 /**

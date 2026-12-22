@@ -6,6 +6,7 @@
 
 import { beloep, type Oere } from '../regler/beloep.ts';
 import { fristnoekkel } from '../spor/frist/utledning.ts';
+import type { BeloepIPosten } from '../spor/vederlag/format.ts';
 import type {
   Bestridelsesgruppe,
   BestridtUtsagn,
@@ -26,6 +27,17 @@ export const erFradrag = (p: { spor?: string; fradrag?: boolean; beloep?: number
 export const somStaar = (bestridt: readonly BestridtUtsagn[]): StaaendePost[] => [
   ...new Map(bestridt.flatMap((b) => b.staar ?? []).map((p) => [p.id, p])).values(),
 ];
+
+/** Det en post som svarer på kravet mot de bestridte utsagnene, erstatter: utsagnene og postene bak dem. */
+export const erstattesMed = (bestridt: readonly BestridtUtsagn[]): string[] => [
+  ...new Set([...bestridt, ...somStaar(bestridt)].map((x) => x.id)),
+];
+
+/** Postene som står når byggherren avslår kravet mot dem, uten dem en post i samme endringsordre erstatter. */
+export const staarEtterAvslaget = (
+  bestridt: readonly BestridtUtsagn[],
+  erstattet: ReadonlySet<string>
+): StaaendePost[] => somStaar(bestridt).filter((p) => !erstattet.has(p.id));
 
 const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
   bestridt.filter((b) => gruppen(b) === g);
@@ -65,9 +77,10 @@ export interface KravetOmPosten<K> {
  * Kravpostene og den særskilte posten i vederlagskravet, samlet for det de står mot. Utsagn med den
  * samme posten bak seg, som to avslag på hver sin kravpost, er ett oppgjør.
  */
-export function vederlagskravetPerPost<
-  K extends { saerskilt?: 'produktivitet'; bestrider?: string },
->(bestridt: readonly BestridtUtsagn[], kravene: readonly K[]): KravetOmPosten<K>[] {
+export function vederlagskravetPerPost<K extends Pick<BeloepIPosten, 'saerskilt' | 'bestrider'>>(
+  bestridt: readonly BestridtUtsagn[],
+  kravene: readonly K[]
+): KravetOmPosten<K>[] {
   const perPost = new Map<string, KravetOmPosten<K>>();
   for (const krav of kravene) {
     const mot = bestridtAvKravet(
@@ -94,8 +107,9 @@ export const beloepetSomStaar = (staar: readonly StaaendePost[]): Oere | null =>
     staar.map((p) => (p.spor === 'vederlag' && p.beloep !== undefined ? beloep(p.beloep) : null))
   );
 
-/** Det postene skal bli, og forskjellen fra det som står, i øre. `null` når det er ukjent. */
+/** Det postene skal bli, det som står, og forskjellen, i øre. `null` når det er ukjent. */
 export interface Oppgjoeret {
+  foer: Oere | null;
   blir: Oere | null;
   forskjellen: Oere | null;
 }
@@ -111,7 +125,7 @@ export function kravetMotDetSomStaar(
 ): Oppgjoeret {
   const foer = beloepetSomStaar(staar);
   const blir = staar.some(erFradrag) ? summenAv([foer, krevd]) : krevd;
-  return { blir, forskjellen: blir === null || foer === null ? null : blir - foer };
+  return { foer, blir, forskjellen: blir === null || foer === null ? null : blir - foer };
 }
 
 /** Dagene en frist skal bli, og forskjellen fra det som står. */
@@ -146,16 +160,17 @@ export type Oppgjoersendring =
  * Hva kravet, eller beløpene byggherren godkjenner i svaret på det, gjør postene det gjelder til.
  * Uten et beløp å regne med, eller uten en post som står, er det ingen endring.
  */
-export const posteneBlir = <
-  K extends { saerskilt?: 'produktivitet'; bestrider?: string; beloep: Oere | null },
->(
-  kravene: readonly K[],
+export const posteneBlir = (
+  kravene: readonly BeloepIPosten[],
   bestridt: readonly BestridtUtsagn[]
 ): Oppgjoersendring[] =>
   vederlagskravetPerPost(bestridt, kravene).flatMap(({ staar, krav }) => {
-    const { blir, forskjellen } = kravetMotDetSomStaar(summenAv(krav.map((k) => k.beloep)), staar);
-    return staar.length && blir !== null && forskjellen !== null
-      ? [{ spor: 'vederlag', staar, blir, foer: blir - forskjellen, forskjellen }]
+    const { blir, foer, forskjellen } = kravetMotDetSomStaar(
+      summenAv(krav.map((k) => k.beloep)),
+      staar
+    );
+    return staar.length && blir !== null && foer !== null && forskjellen !== null
+      ? [{ spor: 'vederlag', staar, blir, foer, forskjellen }]
       : [];
   });
 

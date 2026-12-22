@@ -31,6 +31,7 @@ import { gjortOpp, gruppen, ikkeOpphevet, opphevedeGrupper } from '../utledning/
 import {
   bestridelseneIEndringsordren,
   endringsordrebrevet,
+  erstatter,
   postensNavn,
   utsagneneIEndringsordren,
   type UtsagnIEndringsordren,
@@ -39,11 +40,12 @@ import {
   bestridtAvKravet,
   dageneBlir,
   erFradrag,
+  erstattesMed,
   posteneBlir,
   somStaar,
+  staarEtterAvslaget,
   utsagnetKravpostenBestrider,
 } from '../utledning/oppgjoeret.ts';
-import { erstattesMed } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kjerne } from '../versjon.ts';
 import { erRegistrering, type Kommando, type Svarutkast } from './kommando.ts';
@@ -207,9 +209,7 @@ export function bestridelsen(
   // Kravet hvert avslag gjelder, i sakene endringsordren omfatter, for sporet, omtalen og postene
   // avslaget lot stå (EO-U73 ledd 1).
   const avslaatt = new Map<string, { k: Kravet; sak: string; staar: StaaendePost[] }>();
-  const erstattet = new Set(
-    [...utsagnene.values()].flatMap((x) => (x.art === 'post' ? (x.erstatter ?? []) : []))
-  );
+  const erstattet = new Set([...utsagnene.values()].flatMap(erstatter));
   const endringsordreutsagnet = brevet.utsagn[0];
   if (endringsordreutsagnet.art !== 'endringsordre') throw new Error('brevet er endringsordren');
   if (valgt.some((x) => x.art === 'avslag'))
@@ -222,9 +222,10 @@ export function bestridelsen(
         avslaatt.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), {
           k: kravet,
           sak: s.omtalt,
-          staar: somStaar(
-            (s.u.bestridelsen?.utsagn ?? []).filter((b) => kravet.bestrider?.includes(b.id))
-          ).filter((p) => !erstattet.has(p.id)),
+          staar: staarEtterAvslaget(
+            (s.u.bestridelsen?.utsagn ?? []).filter((b) => kravet.bestrider?.includes(b.id)),
+            erstattet
+          ),
         });
     }
   const bestridt: BestridtUtsagn[] = [];
@@ -259,7 +260,12 @@ export function bestridelsen(
 
   // EO-U49 punkt 38 og 40, EO-U56: et utsagn kan bare bestrides av én KOE om gangen, og bare det
   // siste utsagnet i kjeden kan bestrides.
+  // To avslag i samme endringsordre kan ha latt den samme posten stå.
+  const erAvslag = (id: string) => utsagnene.get(id)?.art === 'avslag';
+  const kanVaereDetSamme = (id: string) =>
+    bestridt.some((b) => b.id === id || (erAvslag(b.id) && erAvslag(id)));
   for (const tidligere of bestridelseneIEndringsordren(lest)) {
+    if (!tidligere.utsagn.some(kanVaereDetSamme)) continue;
     const s = andre(tidligere.sak);
     if ('regel' in s) return s;
     for (const [i, b] of bestridt.entries()) {

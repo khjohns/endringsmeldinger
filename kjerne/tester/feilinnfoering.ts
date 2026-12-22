@@ -10716,7 +10716,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en post erstatter et fradrag med beløp når kravet er mindre enn fradraget (EO-U63)',
     fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['andre.length && foer + krevd < 0n', 'false']],
+    endringer: [['andre.length && blir !== null && blir < 0n', 'false']],
     mal: ['F-3175-4', 'RT-22'],
   },
   {
@@ -10868,7 +10868,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3175v',
     feilklasse:
       'posten som svarer på et bestridt avslag, erstatter ikke posten bak avslaget, så begge telles (EO-U73 ledd 1 og 2)',
-    fil: `${K}/utledning/telling.ts`,
+    fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [['[...bestridt, ...somStaar(bestridt)]', '[...bestridt]']],
     mal: ['RT-43', 'F-3280-1'],
   },
@@ -12287,7 +12287,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3280f',
     feilklasse: 'et svar om at posten skal bli 0 kr, leses som et avslag (EO-U73 ledd 2)',
     fil: `${K}/spor/vederlag/format.ts`,
-    endringer: [['return forSent || !svar.standpunkter', 'return true || !svar.standpunkter']],
+    endringer: [
+      ['    forSent ||\n    !svar.standpunkter.some(', '    true ||\n    !svar.standpunkter.some('],
+    ],
     mal: ['RT-08: byggherren svarer at posten skal bli 0 kr'],
   },
   {

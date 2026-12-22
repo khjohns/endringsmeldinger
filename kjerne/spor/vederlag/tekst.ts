@@ -61,7 +61,7 @@ import {
   krevdIKravposten,
   krevdIVederlaget,
   krevdProduktivitet,
-  utregningIVederlaget,
+  beloepeneILagene,
   vederlagskravetErAvslaatt,
   postenIStandpunktet,
   produktivitetspostI,
@@ -944,18 +944,12 @@ function vederlagsdelene(
 
 /** Det byggherren godkjenner prinsipalt for hver kravpost og den særskilte posten. */
 const godkjentPrinsipalt = (s: Svar, krav: Krav): GodkjentIPosten[] => {
-  const { poster } = utregningIVederlaget(s.utregning);
-  return krevdIVederlaget(krav).map((k) => {
-    const rad = poster.find((p) =>
-      k.saerskilt ? p.saerskilt === k.saerskilt : p.gjelder === k.gjelder
-    );
-    const godkjent = rad?.lag[0]?.beloep;
-    return {
-      ...k,
-      beloep: godkjent === undefined ? null : beloep(godkjent),
-      avslaatt: vederlagskravetErAvslaatt(s, k),
-    };
-  });
+  const lagene = beloepeneILagene(s.utregning);
+  return krevdIVederlaget(krav).map((k) => ({
+    ...k,
+    beloep: beloep(lagene.get(postenIStandpunktet(k))?.[0]),
+    avslaatt: vederlagskravetErAvslaatt(s, k),
+  }));
 };
 
 /** Ruten for én post i svaret: kravlinjen med det krevde, og standpunktene under (BL-1, BL-22). */

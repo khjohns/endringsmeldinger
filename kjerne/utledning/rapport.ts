@@ -22,6 +22,7 @@ import { type Oppgjoersform, type Part, type Spor } from '../typer.ts';
 import { datoenSomGjelder } from './dagene.ts';
 import {
   endringsordrebrevet,
+  erstatter,
   gjeldendeKravene,
   postensNavn,
   utsagneneIEndringsordren,
@@ -405,7 +406,7 @@ function endringsordrerad(
   const rad = (x: UtsagnIEndringsordren): Utsagnsrad => ({
     id: x.id,
     svarer_paa: [x.gjelder].flat().flatMap((id) => kravene.get(id) ?? []),
-    erstatter: x.art === 'post' ? navnene(x.erstatter) : [],
+    erstatter: navnene(erstatter(x)),
     erstattet_av: navnene(telt.erstattetAv[x.id]),
     bestridt_i: bestridtI.get(x.id) ?? null,
   });

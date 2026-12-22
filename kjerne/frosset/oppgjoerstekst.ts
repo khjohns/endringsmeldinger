@@ -6,16 +6,14 @@
 import type { Oere } from '../regler/beloep.ts';
 import { betegnelsen } from '../spor/frist/format.ts';
 import { fristMedDager } from '../spor/frist/ordlyd.ts';
+import type { BeloepIPosten } from '../spor/vederlag/format.ts';
 import {
-  bestridtAvKravet,
-  dageneBlir,
   posteneBlir,
-  somStaar,
   vederlagskravetPerPost,
   type Dagene,
   type Oppgjoersendring,
 } from '../utledning/oppgjoeret.ts';
-import type { BestridtUtsagn, Postfrist, StaaendePost } from '../typer.ts';
+import type { BestridtUtsagn, StaaendePost } from '../typer.ts';
 import {
   dager,
   ENDRINGSORDRENS_ORD,
@@ -91,14 +89,11 @@ export const endringsteksten = (e: Oppgjoersendring, kilden: Kilden): string =>
       );
 
 /** Postene som står når byggherren avslår kravet mot dem (EO-U73 ledd 1). */
-const staarSomFoer = (staar: readonly StaaendePost[]): string[] =>
+export const staarSomFoer = (staar: readonly StaaendePost[]): string[] =>
   staar.length ? [ENDRINGSORDRENS_ORD.avslagetEndrerIkke(staar.map(omtalenAvPosten))] : [];
 
 /** Svaret på kravpostene og den særskilte posten, med det byggherren godkjenner prinsipalt. */
-export interface GodkjentIPosten {
-  saerskilt?: 'produktivitet';
-  bestrider?: string;
-  beloep: Oere | null;
+export interface GodkjentIPosten extends BeloepIPosten {
   avslaatt: boolean;
 }
 
@@ -112,12 +107,3 @@ export const posteneEtterSvaret = (
       ? staarSomFoer(staar)
       : posteneBlir(krav, bestridt).map((x) => endringsteksten(x, 'svar'))
   );
-
-/** Hva byggherrens svar på fristkravet gjør dagene til. `null` er et svar som avslår kravet. */
-export const dageneEtterSvaret = (
-  frister: readonly Postfrist[] | null,
-  bestridt: readonly BestridtUtsagn[]
-): string[] =>
-  frister
-    ? dageneBlir(frister, bestridt).map((x) => endringsteksten(x, 'svar'))
-    : staarSomFoer(somStaar(bestridtAvKravet(bestridt, { spor: 'frist' })));

@@ -9,13 +9,15 @@ import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import { erstattesMed, tilleggeneIEndringsordren } from '../utledning/telling.ts';
+import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
 import { gjeldendeKravene } from '../utledning/endringsordre.ts';
 import {
-  beloepetSomStaar,
   dageneMotDetSomStaar,
   erFradrag,
+  erstattesMed,
+  kravetMotDetSomStaar,
   somStaar,
+  staarEtterAvslaget,
 } from '../utledning/oppgjoeret.ts';
 import type { Oppgjoersomtaler, Erstatningen } from '../frosset/brevtekst.ts';
 import {
@@ -367,7 +369,7 @@ function fradragetErstattes(
 ): Avvisning | null {
   const staar = somStaar([b]);
   if (!staar.some(erFradrag)) return null;
-  const foer = beloepetSomStaar(staar);
+  const { foer, blir } = kravetMotDetSomStaar(krevd, staar);
   const bestridelsen = `Totalentreprenøren bestrider ${omtale} i ${sak.omtalt}.`;
   const andre = erstatterne.filter((p) => !erFradrag(p));
   if (andre.some((p) => p.spor !== 'vederlag' || p.beloep === undefined))
@@ -375,7 +377,7 @@ function fradragetErstattes(
       'POST_MOT_FRADRAGET_UTEN_BELOEP',
       `${bestridelsen} En post som erstatter fradraget, har et beløp på 0 kr eller mer.`
     );
-  if (foer !== null && krevd !== null && andre.length && foer + krevd < 0n)
+  if (andre.length && blir !== null && blir < 0n)
     return avvis(
       'KRAVET_ER_MINDRE_ENN_FRADRAGET',
       `${bestridelsen} Kravet er mindre enn fradraget, så det erstattes av et fradrag med det nye beløpet, ikke av en post.`
@@ -412,7 +414,7 @@ function erstatningene(
     poster.flatMap((p, i) => {
       const xs = erstattede[i]!;
       if (!xs.length) return [];
-      const t = tilleggene.get(i);
+      const t = tilleggene.get(p.id);
       const iGruppen = [...bestridt.values()].flatMap(({ x }) =>
         t?.erstattet.includes(x.b.id) ? [x] : []
       );
@@ -447,11 +449,10 @@ function detSomStaarEtterAvslagene(
   return new Map(
     avslag.map((a) => [
       a.id,
-      somStaar(
-        bestridtAv(kravetsNoekkel(a.gjelder, a.saerskilt), kravene, bestridt).map((x) => x.b)
-      )
-        .filter((p) => !erstattet.has(p.id))
-        .map(omtalenAvPosten),
+      staarEtterAvslaget(
+        bestridtAv(kravetsNoekkel(a.gjelder, a.saerskilt), kravene, bestridt).map((x) => x.b),
+        erstattet
+      ).map(omtalenAvPosten),
     ])
   );
 }

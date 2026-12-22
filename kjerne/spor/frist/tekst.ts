@@ -27,8 +27,8 @@ import {
 } from '../../frosset/blankettdeler.ts';
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
-import { dageneEtterSvaret, endringsteksten } from '../../frosset/oppgjoerstekst.ts';
-import { dageneBlir } from '../../utledning/oppgjoeret.ts';
+import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
+import { bestridtAvKravet, dageneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
@@ -698,13 +698,16 @@ function svaretISammendraget(
 
 /** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
 function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
-  if (fristkravetErAvslaatt(s)) return dageneEtterSvaret(null, j.bestridt);
+  if (fristkravetErAvslaatt(s))
+    return staarSomFoer(somStaar(bestridtAvKravet(j.bestridt, { spor: 'frist' })));
   const lagene = dageneILagene(s.utregning);
   const godkjent = innholdIFristen(krav).frister.flatMap((f): Postfrist[] => {
     const dager = lagene.get(f.id)?.[0];
     return typeof dager === 'number' ? [{ ...f, dager }] : [];
   });
-  return godkjent.length === lagene.size ? dageneEtterSvaret(godkjent, j.bestridt) : [];
+  return godkjent.length === lagene.size
+    ? dageneBlir(godkjent, j.bestridt).map((x) => endringsteksten(x, 'svar'))
+    : [];
 }
 
 /** Standpunktet i `v` med begrunnelsen. */

@@ -527,13 +527,7 @@ export const FORMATET: Lesbar[] = [
   [
     'spor/vederlag/format.ts:vederlagskravetErAvslaatt',
     'relasjon',
-    'gjelder saerskilt',
-    ['spor/vederlag/format.ts'],
-  ],
-  [
-    'spor/vederlag/format.ts:vederlagskravetErAvslaatt.erPosten',
-    'relasjon',
-    'gjelder saerskilt',
+    'saerskilt',
     ['spor/vederlag/format.ts'],
   ],
 ];

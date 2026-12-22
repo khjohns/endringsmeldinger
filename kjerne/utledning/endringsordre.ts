@@ -31,6 +31,10 @@ export function endringsordrebrevet(journal: readonly Domenehendelse[]): Dokumen
 /** En post eller et avslag i endringsordren. */
 export type UtsagnIEndringsordren = Extract<Utsagn, { art: 'post' | 'avslag' }>;
 
+/** Det utsagnet erstatter. Et avslag erstatter ingenting (EO-U73 ledd 1). */
+export const erstatter = (x: UtsagnIEndringsordren): string[] =>
+  x.art === 'post' ? (x.erstatter ?? []) : [];
+
 /** Postene og avslagene i brevet med endringsordren, etter ID. */
 export const utsagneneIEndringsordren = (d: Dokument): Map<string, UtsagnIEndringsordren> =>
   new Map(

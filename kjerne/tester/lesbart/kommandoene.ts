@@ -1578,7 +1578,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Bestridelsen', 'utsagn', 'utsagn', ['kommandoer/bestridelse.ts']],
   ['Bestridelsen', 'utsagn', 'endringsordre', ['kommandoer/endringsordre.ts']],
   ['Bestrider', 'kommando', 'endringsordre utsagn', ['kommandoer/bestridelse.ts']],
-  ['BestridtI', 'relasjon', 'sak', ['kommandoer/bestridelse.ts']],
+  ['BestridtI', 'relasjon', 'sak utsagn', ['kommandoer/bestridelse.ts']],
   ['BestridtISaken', 'relasjon', 'b krevd omtale', ['kommandoer/poster.ts']],
   ['BestridtUtsagn', 'frosset', 'id spor staar', ['kommandoer/bestridelse.ts']],
   // EO-U58, EO-U65, EO-U68, EO-U69: kravposten mot et bestridt fradrag.
@@ -1718,7 +1718,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/endringsordre.ts',
     'predikat',
-    'bestridelseneIEndringsordren endringsordrebrevet utsagneneIEndringsordren',
+    'bestridelseneIEndringsordren endringsordrebrevet erstatter utsagneneIEndringsordren',
     ['kommandoer/bestridelse.ts'],
   ],
   ['kommandoer/poster.ts', 'predikat', 'kravetsNoekkel', ['kommandoer/bestridelse.ts']],
@@ -1728,7 +1728,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'endringsordrebrevet utsagneneIEndringsordren',
     ['kommandoer/endringsordre.ts'],
   ],
-  ['utledning/telling.ts', 'predikat', 'tilleggeneIEndringsordren', ['kommandoer/poster.ts']],
   ['TilleggetIGruppen', 'predikat', 'antallNye erstattede erstattet nye', ['kommandoer/poster.ts']],
   ['utledning/endringsordre.ts', 'predikat', 'gjeldendeKravene', ['kommandoer/poster.ts']],
   // #3280: oppgjøret av det som er bestridt (EO-U72–EO-U75).
@@ -1742,7 +1741,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Kommando', 'kommando', 'bekrefter_lavere_krav', ['kommandoer/bestridelse.ts']],
   ['Kravet', 'relasjon', 'bestrider', ['kommandoer/bestridelse.ts']],
   ['Kravpost', 'relasjon', 'bestrider', ['kommandoer/bestridelse.ts']],
-  ['StaaendePost', 'frosset', 'id', ['kommandoer/bestridelse.ts']],
   [
     'Svarutkast.vurderinger',
     'kommando',
@@ -1764,7 +1762,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'kravposterI krevdIVederlaget',
     ['kommandoer/bestridelse.ts'],
   ],
-  ['utledning/telling.ts', 'predikat', 'erstattesMed', ['kommandoer/bestridelse.ts']],
   ['Kravet', 'relasjon', 'bestrider gjelder', ['kommandoer/endringsordre.ts']],
   ['utledning/endringsordre.ts', 'predikat', 'gjeldendeKravene', ['kommandoer/endringsordre.ts']],
   ['utledning/telling.ts', 'predikat', 'krevdFor', ['kommandoer/endringsordre.ts']],
@@ -1774,15 +1771,13 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Endringsordrepost', 'relasjon', 'id', ['kommandoer/poster.ts']],
   ['Kravene', 'relasjon', 'kravet', ['kommandoer/poster.ts']],
   ['Kravet', 'relasjon', 'bestrider', ['kommandoer/poster.ts']],
-  ['StaaendePost', 'frosset', 'id', ['kommandoer/poster.ts']],
   ['frosset/oppgjoerstekst.ts', 'brevtekst', 'omtalenAvPosten', ['kommandoer/poster.ts']],
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'beloepetSomStaar dageneMotDetSomStaar erFradrag somStaar',
+    'beloepetSomStaar dageneMotDetSomStaar erFradrag erstattesMed kravetMotDetSomStaar somStaar staarEtterAvslaget',
     ['kommandoer/poster.ts'],
   ],
-  ['utledning/telling.ts', 'predikat', 'erstattesMed', ['kommandoer/poster.ts']],
   ['Bestridelsen', 'utsagn', 'utsagn', ['spor/vederlag/kommando.ts']],
   ['Kravpostvurdering', 'utsagn', 'blir_null', ['spor/vederlag/kommando.ts']],
   ['Svarvurdering', 'utsagn', 'produktivitet_blir_null', ['spor/vederlag/kommando.ts']],
@@ -1804,7 +1799,9 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvKravet dageneBlir erFradrag posteneBlir somStaar utsagnetKravpostenBestrider',
+    'bestridtAvKravet dageneBlir erFradrag erstattesMed posteneBlir somStaar staarEtterAvslaget utsagnetKravpostenBestrider',
     ['kommandoer/bestridelse.ts'],
   ],
+  ['utledning/oppgjoeret.ts:Oppgjoeret', 'predikat', 'blir foer', ['kommandoer/poster.ts']],
+  ['utledning/telling.ts', 'predikat', 'tilleggeneIEndringsordren', ['kommandoer/poster.ts']],
 ];

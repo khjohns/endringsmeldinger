@@ -8,7 +8,7 @@ import type { Fristdager } from '../spor/frist/visning.ts';
 import type { Kravspor } from '../typer.ts';
 import { gruppen, ikkeOpphevet } from './bestridelsen.ts';
 import { datoenSomGjelder } from './dagene.ts';
-import { gjeldendeKravene, type UtsagnIEndringsordren } from './endringsordre.ts';
+import { erstatter, gjeldendeKravene, type UtsagnIEndringsordren } from './endringsordre.ts';
 import type { Differanserad, Koerad, Kravhenvisning, Utsagnsnavn } from './rapport.ts';
 import { krevdFor, kroner, type SakITellingen, type TilleggetIGruppen } from './telling.ts';
 
@@ -95,10 +95,6 @@ function bestridelsene({ koene, utsagn }: KjedenesGrunnlag): Bestridelse[] {
     }));
   });
 }
-
-/** Det utsagnet erstatter. Et avslag erstatter ingenting (EO-U73 ledd 1). */
-const erstatter = (x: UtsagnIEndringsordren): string[] =>
-  x.art === 'post' ? (x.erstatter ?? []) : [];
 
 const unike = (ider: readonly string[]): string[] => [...new Set(ider)];
 

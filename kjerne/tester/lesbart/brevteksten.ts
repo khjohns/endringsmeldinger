@@ -984,31 +984,17 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['Journalen', 'brevtekst', 'bestridt', ['spor/vederlag/tekst.ts']],
   ['Svar', 'frosset svar', 'utregning', ['spor/vederlag/tekst.ts:godkjentPrinsipalt']],
-  ['Utregningslag', 'frosset svar', 'beloep', ['spor/vederlag/tekst.ts:godkjentPrinsipalt']],
-  [
-    'Utregningsrad',
-    'frosset svar',
-    'gjelder lag saerskilt',
-    ['spor/vederlag/tekst.ts:godkjentPrinsipalt'],
-  ],
-  ['Vederlagsutregning', 'frosset svar', 'poster', ['spor/vederlag/tekst.ts:godkjentPrinsipalt']],
   ['spor/vederlag/format.ts', 'utsagn', 'krevdIVederlaget', ['spor/vederlag/tekst.ts']],
   [
     'spor/vederlag/format.ts',
     'frosset svar',
-    'utregningIVederlaget vederlagskravetErAvslaatt',
-    ['spor/vederlag/tekst.ts'],
-  ],
-  [
-    'spor/vederlag/format.ts:krevdIVederlaget',
-    'utsagn',
-    'gjelder saerskilt',
+    'beloepeneILagene utregningIVederlaget vederlagskravetErAvslaatt',
     ['spor/vederlag/tekst.ts'],
   ],
   [
     'frosset/oppgjoerstekst.ts',
     'brevtekst',
-    'dageneEtterSvaret endringsteksten',
+    'endringsteksten staarSomFoer',
     ['spor/frist/tekst.ts'],
   ],
   [
@@ -1024,6 +1010,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     'bestridtAvKravet dageneBlir posteneBlir somStaar vederlagskravetPerPost',
     ['frosset/oppgjoerstekst.ts'],
   ],
-  ['utledning/oppgjoeret.ts', 'predikat', 'dageneBlir', ['spor/frist/tekst.ts']],
+  [
+    'utledning/oppgjoeret.ts',
+    'predikat',
+    'bestridtAvKravet dageneBlir somStaar',
+    ['spor/frist/tekst.ts'],
+  ],
   ['utledning/oppgjoeret.ts', 'predikat', 'posteneBlir', ['spor/vederlag/tekst.ts']],
 ];
