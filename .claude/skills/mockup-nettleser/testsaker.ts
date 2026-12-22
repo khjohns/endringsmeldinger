@@ -34,6 +34,26 @@ export type Testsak = {
   iNettleseren?: (n: { te: Side; bh: Side; saksrute: string; ut: string }) => Promise<void>;
 };
 
+/** Bildene av et brev i brevtråden for sporet, som totalentreprenøren ser det. */
+async function brevetITraaden(
+  { te, saksrute, ut }: { te: Side; saksrute: string; ut: string },
+  { spor, knapp, tekst, fil }: { spor: 'vederlag' | 'frist'; knapp: RegExp; tekst: RegExp; fil: string }
+) {
+  for (const [bredde, navn] of [
+    [1440, `${fil}.png`],
+    [390, `${fil}-390.png`],
+  ] as const) {
+    await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+    await te.goto(`${saksrute}?spor=${spor}`);
+    const brevet = te.getByRole('list', { name: /^Brevene/ }).getByRole('button', { name: knapp }).first();
+    await brevet.waitFor({ timeout: 30_000 });
+    if ((await brevet.getAttribute('aria-expanded')) !== 'true') await brevet.click();
+    await te.getByText(tekst).first().waitFor({ timeout: 30_000 });
+    await te.screenshot({ path: `${ut}/${navn}`, fullPage: true });
+  }
+  await te.setViewportSize({ width: 1440, height: 900 });
+}
+
 export const TESTSAKER: Record<string, Testsak> = {
   'blankett-forholdet': {
     tittel: 'Manglende rydding av østfløyen',
@@ -194,6 +214,171 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
       await te.setViewportSize({ width: 1440, height: 900 });
     },
+  },
+  'blankett-felles-innsigelser': {
+    tittel: 'Omlegging av fundamenter, akse 4–7',
+    formaal:
+      '#3223: eksempel 3 i brevblanketten, svaret på vederlagskravet med avslått forhold, for sent varsel etter punkt 34.1.2 og 34.1.3 og ingen varsling før regningsarbeidet, i brevtråden.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Grunnundersøkelsen er revidert.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt' }],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { belop: 180000 },
+          { oppgjoersform: 'regningsarbeid', varsel: 'kravet' },
+          { belop: 60000 },
+        ],
+        produktivitet: 75000,
+      },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: false,
+            utdypninger: { P1: '120 timer er tilstrekkelig.' },
+            kravposter: [
+              { post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 },
+              { post: 'P2', varslet_i_tide: false },
+              { post: 'P3', metode_akseptert: false, oensket_metode: 'enhetspriser' },
+            ],
+            produktivitet: {
+              vurdering: 'delvis',
+              godkjent_belop: 30000,
+              varslet_i_tide: false,
+              begrenset_belop: 0,
+            },
+          },
+        ],
+      },
+    ],
+    iNettleseren: (n) =>
+      brevetITraaden(n, {
+        spor: 'vederlag',
+        knapp: /Svar på krav/,
+        tekst: /Innsigelser mot hele kravet/,
+        fil: 'felles-innsigelser-te',
+      }),
+  },
+  'blankett-ny-versjon': {
+    tittel: 'Omlegging av ventilasjonskanal',
+    formaal:
+      '#3223: eksempel 9 i brevblanketten, en ny versjon av vederlagskravet som svarer på byggherrens svar og erstatter kravet i brev 3, i brevtråden.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Ventilasjonskanalen må flyttes.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }],
+      },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ belop: 52000 }] },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            utdypninger: { P1: 'Fire av timene inngår i kontrakten.' },
+            kravposter: [{ post: 'P1', vurdering: 'delvis', godkjent_belop: 48000 }],
+          },
+        ],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v2',
+        kravposter: [{ post: 'P1', belop: 48000 }],
+      },
+    ],
+    iNettleseren: (n) =>
+      brevetITraaden(n, {
+        spor: 'vederlag',
+        knapp: /[Kk]rav om vederlagsjustering/,
+        tekst: /Kravet erstatter/,
+        fil: 'ny-versjon-te',
+      }),
+  },
+  'blankett-tre-innsigelser': {
+    tittel: 'Forsinket levering av takelementer',
+    formaal:
+      '#3223: eksempel 11 i brevblanketten, svaret på fristkravet med avslått forhold, for sent varsel etter punkt 33.4 og for sent krav etter punkt 33.6.1 for to frister, i brevtråden.',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Takelementene kom tre uker etter avtalt tid.',
+      },
+      {
+        handling: 'brev',
+        navn: 'D2',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt' }],
+      },
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        navn: 'K-f1',
+        frister: [
+          { frist_id: 1, dager: 10 },
+          { frist_id: 2, dager: 6 },
+        ],
+      },
+      {
+        handling: 'brev',
+        navn: 'D5',
+        svar: [
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: false,
+            spesifisering_i_tide: false,
+            hindring: true,
+            frister: [
+              { dager: 6, maatte_forstaa: 3 },
+              { dager: 6, maatte_forstaa: 0 },
+            ],
+          },
+        ],
+      },
+    ],
+    iNettleseren: (n) =>
+      brevetITraaden(n, {
+        spor: 'frist',
+        knapp: /Svar på krav/,
+        tekst: /måtte forstå/,
+        fil: 'tre-innsigelser-te',
+      }),
   },
   'knappen-nederst': {
     tittel: 'Flytting av ventilasjonssjakten i plan 3',
