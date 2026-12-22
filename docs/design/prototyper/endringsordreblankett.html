@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Endringsordreblanketten · versjon 2</title>
+<html lang="nb"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Endringsordreblanketten · versjon 3</title>
 <style>
 @font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-Regular.woff2") format("woff2");font-display:swap}
 @font-face{font-family:"IBM Plex Sans";src:url("../../../src/lib/skrift/IBMPlexSans-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
@@ -70,19 +70,17 @@ thead .t{white-space:normal}
 .karakter{display:block;font-weight:500}
 .sakstittel{font-weight:400}
 .brevene .et:not(:first-child){margin-top:5px}
-.tillegg .kravref{font-weight:400}
 .avslag .kravref{font-weight:400}
 /* En post eller sak er én blokk: cellen til venstre går over alle radene */
 .fortsetter>td:first-child{border-left:1px solid #111}
 tbody:last-child>tr:first-child>[rowspan]{border-bottom:0}
 .sum>*{font-weight:600;background:#efefef}
 .sum>.t{font-weight:600}
-.tillegg>*{font-weight:600}
+.forskjell>*{font-weight:600}
 .t.tidligere{font-weight:400}
-/* Et avslag som erstatter en post med beløp, har beløpene til høyre i svaret */
+/* Et avslag som lar en post, et fradrag eller dager stå, har tallet som står, til høyre i svaret */
 .medtall{display:flex;gap:12px;justify-content:space-between}
-.medtall>:last-child{flex:none;font-variant-numeric:tabular-nums}
-.tillegg .medtall>:last-child{font-weight:600}
+.medtall>:last-child{flex:none;text-align:right;font-variant-numeric:tabular-nums}
 
 /* Underskriften og bunnteksten */
 .underskrift{margin:18px 0 14px;border-top:2px solid;padding-top:8px}
@@ -170,9 +168,9 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
   .utsnittene .ark{break-before:auto}
 }
 </style></head><body>
-<h1>Endringsordreblanketten · versjon 2</h1>
-<p class="ing">Byggherrens endringsordre i en EO-sak, i samme form som <a href="brevblankett.html">brevblanketten</a>. Reglene (EB-1 til EB-19), vedtakene og oppdragsgivers svar, står i <a href="endringsordreblankett.md">endringsordreblankett.md</a>. Utkastet er ikke godkjent. Opplysningene er oppdiktede. Prototypen sender og lagrer ingenting.</p>
-<nav><select aria-label="Gå til eksempel" onchange="location.hash=this.value;this.selectedIndex=0"><option disabled selected>Gå til eksempel</option><option value="uten-sak">1 Uten KOE-sak</option><option value="en-sak">2 Én sak</option><option value="flere-saker">3 Tre saker samlet</option><option value="ikke-endring">4 Forhold som ikke er en endring</option><option value="erstatter">5 Ny endringsordre som erstatter bestridte poster</option><option value="uten-oppgjoer">6 Pålegg uten oppgjør</option><option value="endring-og-svikt">7 Endring og svikt</option><option value="lang">8 Lang endringsordre</option><option value="utsnitt">9 Utsnitt</option></select><button type="button" aria-pressed="false" onclick="this.setAttribute('aria-pressed',document.body.classList.toggle('spor'))">Vis sporbarhet</button><label><input type="checkbox" onchange="document.body.classList.toggle('stillinger',this.checked)">Vis stillinger</label><label><input type="checkbox" onchange="document.body.classList.toggle('smal',this.checked)">Vis smal form</label></nav>
+<h1>Endringsordreblanketten · versjon 3</h1>
+<p class="ing">Byggherrens endringsordre i en EO-sak, i samme form som <a href="brevblankett.html">brevblanketten</a>. Reglene (EB-1 til EB-20), vedtakene og oppdragsgivers svar, står i <a href="endringsordreblankett.md">endringsordreblankett.md</a>. Utkastet er ikke godkjent. Opplysningene er oppdiktede. Prototypen sender og lagrer ingenting.</p>
+<nav><select aria-label="Gå til eksempel" onchange="location.hash=this.value;this.selectedIndex=0"><option disabled selected>Gå til eksempel</option><option value="uten-sak">1 Uten KOE-sak</option><option value="en-sak">2 Én sak</option><option value="flere-saker">3 Tre saker samlet</option><option value="ikke-endring">4 Forhold som ikke er en endring</option><option value="erstatter">5 Ny endringsordre som gjør opp bestridte poster</option><option value="uten-oppgjoer">6 Pålegg uten oppgjør</option><option value="endring-og-svikt">7 Endring og svikt</option><option value="lang">8 Lang endringsordre</option><option value="utsnitt">9 Utsnitt</option></select><button type="button" aria-pressed="false" onclick="this.setAttribute('aria-pressed',document.body.classList.toggle('spor'))">Vis sporbarhet</button><label><input type="checkbox" onchange="document.body.classList.toggle('stillinger',this.checked)">Vis stillinger</label><label><input type="checkbox" onchange="document.body.classList.toggle('smal',this.checked)">Vis smal form</label></nav>
 <main>
 <section id="uten-sak">
 <h2 class="sc">1 Uten KOE-sak: byggherren endrer arbeidet av eget tiltak</h2>
@@ -241,7 +239,7 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 <table class="saker">
 <thead><tr><th scope="col" class="sak">Sak</th><th scope="col">Påberopt i</th><th scope="col">Krav i</th></tr></thead>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-21</span><br><span class="sakstittel">Flytting av sluk, plan 2</span></th><td><span class="ingenbryt">K201-KOE-021-01</span><br>20. oktober 2026</td><td><span class="ingenbryt">K201-KOE-021-03</span><br>3. november 2026</td></tr>
-<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-021-02</span> av 27. oktober 2026 ga byggherren endringsordre for forholdet.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-021-02</span> av 27. oktober 2026 ga byggherren endringsordre for forholdet. Den står.</td></tr></tbody>
 </table>
 </div>
 <div class="bl">
@@ -292,9 +290,9 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 <table class="saker">
 <thead><tr><th scope="col" class="sak">Sak</th><th scope="col">Påberopt i</th><th scope="col">Krav i</th></tr></thead>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-31</span><br><span class="sakstittel">Omlegging av ventilasjon, akse C–F</span></th><td><span class="ingenbryt">K201-KOE-031-01</span><br>2. november 2026</td><td><span class="ingenbryt">K201-KOE-031-03</span><br>16. november 2026</td></tr>
-<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-031-02</span> av 9. november 2026 ga byggherren endringsordre for forholdet.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-031-02</span> av 9. november 2026 ga byggherren endringsordre for forholdet. Den står.</td></tr></tbody>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-32</span><br><span class="sakstittel">Brannisolering av stålsøyler</span></th><td><span class="ingenbryt">K201-KOE-032-01</span><br>4. november 2026</td><td><span class="ingenbryt">K201-KOE-032-03</span><br>18. november 2026</td></tr>
-<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-032-02</span> av 11. november 2026 ga byggherren endringsordre for forholdet.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-032-02</span> av 11. november 2026 ga byggherren endringsordre for forholdet. Den står.</td></tr></tbody>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-34</span><br><span class="sakstittel">Forsterket fundament ved trapperom B</span></th><td><span class="ingenbryt">K201-KOE-034-01</span><br>20. november 2026</td><td class="brevene"><span class="et">Vederlagsjustering</span><span class="ingenbryt">K201-KOE-034-02</span><br>1. desember 2026<span class="et">Fristforlengelse</span><span class="ingenbryt">K201-KOE-034-03</span><br>3. desember 2026</td></tr>
 <tr class="fortsetter"><td colspan="2"><b>Byggherren er enig i forholdet i <span class="ingenbryt">KOE-34</span></b>, slik endringsordren beskriver og omfatter det.</td></tr></tbody>
 </table>
@@ -433,8 +431,8 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 </section>
 
 <section id="erstatter">
-<h2 class="sc">5 Ny endringsordre som erstatter bestridte poster</h2>
-<p class="scp">Totalentreprenøren bestrider V1 og et avslag i <span class="ingenbryt">EO-14</span> i <span class="ingenbryt">KOE-41</span>. Fradraget V5 bestrides for seg, i <span class="ingenbryt">KOE-43</span>. V1 økes med 70&nbsp;000&nbsp;kr. Fradraget og avslaget står.</p>
+<h2 class="sc">5 Ny endringsordre som gjør opp bestridte poster</h2>
+<p class="scp">Totalentreprenøren bestrider V1 og et avslag i <span class="ingenbryt">EO-14</span> i <span class="ingenbryt">KOE-41</span>. Fradraget V5 bestrides for seg, i <span class="ingenbryt">KOE-43</span>. Byggherren øker V1 fra 650&nbsp;000 til 720&nbsp;000&nbsp;kr og avslår resten, så fradraget og det tidligere avslaget står.</p>
 <div class="ark">
 <div class="prosjekt" data-spor="BL-14"><b>Nye Eksempel skole</b><span>K201 · Totalentreprise</span></div>
 <div class="topp" data-spor="EB-1"><b>Endringsordre <span class="ingenbryt">EO-19</span></b><span>Beløp eks. mva.</span></div>
@@ -453,9 +451,9 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 <table class="saker">
 <thead><tr><th scope="col" class="sak">Sak</th><th scope="col">Påberopt i</th><th scope="col">Krav i</th></tr></thead>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-41</span><br><span class="sakstittel">Ventilasjon og ventetid i EO-14</span></th><td><span class="ingenbryt">K201-KOE-041-01</span><br>5. januar 2027</td><td><span class="ingenbryt">K201-KOE-041-01</span><br>5. januar 2027</td></tr>
-<tr class="fortsetter"><td colspan="2">Totalentreprenøren bestrider V1 og avslaget på <span class="ingenbryt">KOE-34 P3</span> i endringsordre <span class="ingenbryt">EO-14</span>, sendt i <span class="ingenbryt">K201-EO-014-01</span> av 16. desember 2026. I <span class="ingenbryt">K201-KOE-041-02</span> av 12. januar 2027 svarte byggherren at forholdet er en endringsordre.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">Totalentreprenøren bestrider V1 og avslaget på <span class="ingenbryt">KOE-34 P3</span> i endringsordre <span class="ingenbryt">EO-14</span>, sendt i <span class="ingenbryt">K201-EO-014-01</span> av 16. desember 2026. I <span class="ingenbryt">K201-KOE-041-02</span> av 12. januar 2027 svarte byggherren at forholdet er en endringsordre. Svaret står.</td></tr></tbody>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-43</span><br><span class="sakstittel">Fradraget for søylene S3–S5</span></th><td><span class="ingenbryt">K201-KOE-043-01</span><br>7. januar 2027</td><td><span class="ingenbryt">K201-KOE-043-01</span><br>7. januar 2027</td></tr>
-<tr class="fortsetter"><td colspan="2">Totalentreprenøren bestrider V5 i endringsordre <span class="ingenbryt">EO-14</span>, sendt i <span class="ingenbryt">K201-EO-014-01</span> av 16. desember 2026. I <span class="ingenbryt">K201-KOE-043-02</span> av 14. januar 2027 svarte byggherren at forholdet er en endringsordre.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">Totalentreprenøren bestrider V5 i endringsordre <span class="ingenbryt">EO-14</span>, sendt i <span class="ingenbryt">K201-EO-014-01</span> av 16. desember 2026. I <span class="ingenbryt">K201-KOE-043-02</span> av 14. januar 2027 svarte byggherren at forholdet er en endringsordre. Svaret står.</td></tr></tbody>
 </table>
 </div>
 <div class="bl">
@@ -464,21 +462,21 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 <thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
 <tbody data-spor="EB-15"><tr><th scope="row" rowspan="4">V1</th><td>Omlegging av ventilasjonskanaler<span class="kravref">Svarer på <span class="ingenbryt">KOE-41 P1</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t"><span class="et">Samlet</span>720&nbsp;000&nbsp;kr</td></tr>
 <tr class="fortsetter"><td colspan="2">Erstatter V1 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</td><td class="t tidligere">650&nbsp;000&nbsp;kr</td></tr>
-<tr class="fortsetter tillegg"><td colspan="2">Tillegg</td><td class="t">70&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter forskjell"><td colspan="2">Mer enn før</td><td class="t">70&nbsp;000&nbsp;kr</td></tr>
 <tr class="fortsetter"><td colspan="3" class="fri"><span class="et">Byggherrens begrunnelse</span>Byggherren godtar ti flere bend etter kontrollmålingen 14. januar. Se vedlegg 1.</td></tr>
 </tbody>
-<tbody data-spor="EB-15"><tr><th scope="row" rowspan="3">V2</th><td>Brannisolering av søylene S3–S5<span class="kravref">Fradrag for det som går ut av kontraktsarbeidet</span><span class="kravref">Svarer på <span class="ingenbryt">KOE-43 P1</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t"><span class="et">Samlet</span>−40&nbsp;000&nbsp;kr</td></tr>
-<tr class="fortsetter"><td colspan="2">Erstatter V5 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</td><td class="t tidligere">−40&nbsp;000&nbsp;kr</td></tr>
-<tr class="fortsetter tillegg"><td colspan="2">Tillegg<span class="kravref">Fradraget står. Dette er ikke et nytt fradrag.</span></td><td class="t">0&nbsp;kr</td></tr>
-</tbody>
 </table>
-<div class="felt" data-spor="EB-10">Postene er byggherrens tilbud.</div>
+<div class="felt" data-spor="EB-10">Posten er byggherrens tilbud.</div>
 </div>
 <div class="bl" data-spor="EB-11 · EB-15">
 <table class="avslag">
 <thead><tr><th scope="col" class="krav">Krav om vederlagsjustering</th><th scope="col">Byggherrens svar</th></tr></thead>
-<tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-41 P2</span><span class="kravref">Ventetid for pelerigg</span></th><td><b>Byggherren avslår kravposten.</b> Avslaget erstatter avslaget på <span class="ingenbryt">KOE-34 P3</span> i endringsordre <span class="ingenbryt">EO-14</span>.</td></tr>
-<tr class="fortsetter"><td class="fri"><span class="et">Byggherrens begrunnelse</span>Timelistene i <span class="ingenbryt">KOE-41</span> gjelder de samme dagene som timelistene i vedlegg 4 til <span class="ingenbryt">EO-14</span>.</td></tr>
+<tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-41 P2</span><span class="kravref">Ventetid for pelerigg</span></th><td><b>Byggherren avslår kravposten.</b> Avslaget på <span class="ingenbryt">KOE-34 P3</span> i endringsordre <span class="ingenbryt">EO-14</span> står.</td></tr>
+<tr class="fortsetter"><td class="fri"><span class="et">Byggherrens begrunnelse</span>Byggherren viser til begrunnelsen i <span class="ingenbryt">K201-EO-014-01</span> av 16. desember 2026. Timelistene i <span class="ingenbryt">KOE-41</span> gjelder de samme dagene.</td></tr>
+</tbody>
+<tbody data-spor="EB-15"><tr><th scope="row" rowspan="3"><span class="ingenbryt">KOE-43 P1</span><span class="kravref">Brannisolering av søylene S3–S5</span></th><td><b>Byggherren avslår kravposten.</b></td></tr>
+<tr class="fortsetter"><td><div class="medtall"><span>Fradraget V5 i endringsordre <span class="ingenbryt">EO-14</span> står som før</span><span>−40&nbsp;000&nbsp;kr</span></div></td></tr>
+<tr class="fortsetter"><td class="fri"><span class="et">Byggherrens begrunnelse</span>Fradraget følger prisen for brannisolering i kontraktens prisskjema.</td></tr>
 </tbody>
 </table>
 </div>
@@ -561,7 +559,7 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 <table class="saker">
 <thead><tr><th scope="col" class="sak">Sak</th><th scope="col">Påberopt i</th><th scope="col">Krav i</th></tr></thead>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-37</span><br><span class="sakstittel">Flytting av kabelbro, korridor 120</span></th><td><span class="ingenbryt">K201-KOE-037-01</span><br>23. november 2026</td><td><span class="ingenbryt">K201-KOE-037-03</span><br>7. desember 2026</td></tr>
-<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-037-02</span> av 30. november 2026 ga byggherren endringsordre for forholdet.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-037-02</span> av 30. november 2026 ga byggherren endringsordre for forholdet. Den står.</td></tr></tbody>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-40</span><br><span class="sakstittel">Feil kote på utsparinger i dekket</span></th><td><span class="ingenbryt">K201-KOE-040-01</span><br>1. desember 2026</td><td><span class="ingenbryt">K201-KOE-040-02</span><br>9. desember 2026</td></tr>
 <tr class="fortsetter"><td colspan="2">Totalentreprenøren påberoper svikt i byggherrens prosjektering (punkt 24.1). For dette forholdet gjelder endringsordren vederlagsjustering. <b>Endringsordren innebærer ikke at byggherren mener forholdet er en endring.</b></td></tr></tbody>
 </table>
@@ -617,9 +615,9 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 <table class="saker">
 <thead><tr><th scope="col" class="sak">Sak</th><th scope="col">Påberopt i</th><th scope="col">Krav i</th></tr></thead>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-44</span><br><span class="sakstittel">Nye rom for helsetjenesten, plan 3</span></th><td><span class="ingenbryt">K201-KOE-044-01</span><br>14. januar 2027</td><td><span class="ingenbryt">K201-KOE-044-03</span><br>28. januar 2027</td></tr>
-<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-044-02</span> av 21. januar 2027 ga byggherren endringsordre for forholdet.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-044-02</span> av 21. januar 2027 ga byggherren endringsordre for forholdet. Den står.</td></tr></tbody>
 <tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-45</span><br><span class="sakstittel">Ventilasjon og elektro, plan 3</span></th><td><span class="ingenbryt">K201-KOE-045-01</span><br>15. januar 2027</td><td><span class="ingenbryt">K201-KOE-045-03</span><br>29. januar 2027</td></tr>
-<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-045-02</span> av 21. januar 2027 ga byggherren endringsordre for forholdet.</td></tr></tbody>
+<tr class="fortsetter"><td colspan="2">I <span class="ingenbryt">K201-KOE-045-02</span> av 21. januar 2027 ga byggherren endringsordre for forholdet. Den står.</td></tr></tbody>
 </table>
 </div>
 <div class="bl" data-spor="EB-18">
@@ -699,7 +697,7 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 
 <section id="utsnitt">
 <h2 class="sc">9 Utsnitt: varianter av postene og avslagene</h2>
-<p class="scp">Delen av brevet varianten gjelder, uten hode og underskrift.</p>
+<p class="scp">Delen av brevet varianten gjelder, uten hode og underskrift. Variantene er uavhengige av hverandre.</p>
 <div class="utsnittene">
 <div>
 <h3>A Fradrag uten beløp</h3>
@@ -720,7 +718,7 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 </div>
 <div>
 <h3>B 0&nbsp;kr, 0&nbsp;dager og et avslag</h3>
-<p class="scp">En post på 0 er et tilbud og har et tall. Et avslag er ikke et tilbud og har ikke noe tall.</p>
+<p class="scp">En post på 0 er et tilbud og har et tall. Et avslag er ikke et tilbud og har ikke noe eget tall.</p>
 <div class="ark">
 <div class="bl">
 <div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
@@ -752,7 +750,7 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 </div>
 <div>
 <h3>C To poster erstatter én</h3>
-<p class="scp">Tillegget regnes samlet for postene. Beløpene det regnes av, står på egne linjer nederst i tabellen, så ingen av postene får et tillegg alene.</p>
+<p class="scp">Forskjellen regnes samlet for postene. Beløpene den regnes av, står på egne linjer nederst i tabellen, så ingen av postene får en forskjell alene.</p>
 <div class="ark">
 <div class="bl">
 <div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
@@ -764,7 +762,7 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 </tbody>
 <tbody data-spor="EB-15"><tr><td></td><td colspan="2">V1 og V2 samlet</td><td class="t">215&nbsp;000&nbsp;kr</td></tr>
 <tr><td></td><td colspan="2">V4 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</td><td class="t tidligere">180&nbsp;000&nbsp;kr</td></tr>
-<tr class="sum"><td></td><td colspan="2">Tillegg for V1 og V2 samlet</td><td class="t">35&nbsp;000&nbsp;kr</td></tr>
+<tr class="sum"><td></td><td colspan="2">Mer enn før, V1 og V2 samlet</td><td class="t">35&nbsp;000&nbsp;kr</td></tr>
 </tbody>
 </table>
 <div class="felt">Postene er byggherrens tilbud.</div>
@@ -790,17 +788,16 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 </div>
 </div>
 <div>
-<h3>E En post og et avslag erstatter én post</h3>
-<p class="scp">Avslaget teller som 0&nbsp;kr i tillegget. Det har ikke noe eget beløp.</p>
+<h3>E Avslag på en del av kravet</h3>
+<p class="scp">Kravet mot V4 har to kravposter. Byggherren godkjenner noe av den ene og avslår den andre. Den nye posten erstatter hele V4.</p>
 <div class="ark">
 <div class="bl">
 <div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
 <table class="poster">
 <thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
-<tbody><tr><th scope="row">V1</th><td>Prosjektering, ventilasjon<span class="kravref">Svarer på <span class="ingenbryt">KOE-42 P1</span></span><span class="kravref">Erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t">160&nbsp;000&nbsp;kr</td></tr>
-</tbody>
-<tbody data-spor="EB-15"><tr><td></td><td colspan="2">V4 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</td><td class="t tidligere">180&nbsp;000&nbsp;kr</td></tr>
-<tr class="sum"><td></td><td colspan="2">Tillegg for V1 og avslaget på <span class="ingenbryt">KOE-42 P2</span> samlet</td><td class="t">−20&nbsp;000&nbsp;kr</td></tr>
+<tbody data-spor="EB-15"><tr><th scope="row" rowspan="3">V1</th><td>Prosjektering, ventilasjon<span class="kravref">Svarer på <span class="ingenbryt">KOE-42 P1</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t"><span class="et">Samlet</span>200&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter"><td colspan="2">Erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</td><td class="t tidligere">180&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter forskjell"><td colspan="2">Mer enn før</td><td class="t">20&nbsp;000&nbsp;kr</td></tr>
 </tbody>
 </table>
 <div class="felt">Posten er byggherrens tilbud.</div>
@@ -808,42 +805,183 @@ footer{border-top:1px solid #888;margin-top:10px;padding-top:7px;color:#444;font
 <div class="bl" data-spor="EB-11 · EB-15">
 <table class="avslag">
 <thead><tr><th scope="col" class="krav">Krav om vederlagsjustering</th><th scope="col">Byggherrens svar</th></tr></thead>
-<tbody><tr><th scope="row"><span class="ingenbryt">KOE-42 P2</span><span class="kravref">Prosjektering, fundament</span></th><td><b>Byggherren avslår kravposten.</b> Avslaget erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span>, sammen med V1.</td></tr>
+<tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-42 P2</span><span class="kravref">Prosjektering, fundament</span></th><td><b>Byggherren avslår kravposten.</b></td></tr>
+<tr class="fortsetter"><td>V1 over erstatter hele V4 i endringsordre <span class="ingenbryt">EO-14</span>.</td></tr>
 </tbody>
 </table>
 </div>
 </div>
 </div>
 <div>
-<h3>F Et avslag erstatter en post</h3>
-<p class="scp">Delen har ingen poster, så avslaget står rett under overskriften. Tillegget er det tidligere beløpet med minustegn.</p>
+<h3>F Avslag på hele kravet</h3>
+<p class="scp">Posten og dagene i de tidligere endringsordrene står. Brevet viser hva som står, og det er ikke noen forskjell å vise.</p>
 <div class="ark">
 <div class="bl" data-spor="EB-11 · EB-15">
 <div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
 <table class="avslag">
 <thead><tr><th scope="col" class="krav">Krav om vederlagsjustering</th><th scope="col">Byggherrens svar</th></tr></thead>
-<tbody><tr><th scope="row" rowspan="4"><span class="ingenbryt">KOE-42 P1</span><span class="kravref">Prosjektering</span></th><td><b>Byggherren avslår kravposten.</b></td></tr>
-<tr class="fortsetter"><td><div class="medtall"><span>Erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</span><span>180&nbsp;000&nbsp;kr</span></div></td></tr>
-<tr class="fortsetter tillegg"><td><div class="medtall"><span>Tillegg</span><span>−180&nbsp;000&nbsp;kr</span></div></td></tr>
-<tr class="fortsetter"><td class="fri"><span class="et">Byggherrens begrunnelse</span>Tegningene var ferdige før endringen. Se tegningslisten i vedlegg 2.</td></tr>
+<tbody><tr><th scope="row" rowspan="3"><span class="ingenbryt">KOE-50 P1</span><span class="kravref">Prosjektering</span></th><td><b>Byggherren avslår kravposten.</b></td></tr>
+<tr class="fortsetter"><td><div class="medtall"><span>V4 i endringsordre <span class="ingenbryt">EO-14</span> står som før</span><span>180&nbsp;000&nbsp;kr</span></div></td></tr>
+<tr class="fortsetter"><td class="fri"><span class="et">Byggherrens begrunnelse</span>De ekstra timene gjelder tegninger som var ferdige før endringen. Se tegningslisten i vedlegg 2.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="bl" data-spor="EB-11 · EB-15">
+<div class="tit"><span class="nummer">4</span> Fristforlengelse</div>
+<table class="avslag">
+<thead><tr><th scope="col" class="krav">Krav om fristforlengelse</th><th scope="col">Byggherrens svar</th></tr></thead>
+<tbody><tr><th scope="row" rowspan="2"><span class="ingenbryt">KOE-46</span></th><td><b>Byggherren avslår kravet om fristforlengelse.</b></td></tr>
+<tr class="fortsetter"><td><div class="medtall"><span>F1 i endringsordre <span class="ingenbryt">EO-15</span> står som før</span><span>20&nbsp;dager</span></div></td></tr>
 </tbody>
 </table>
 </div>
 </div>
 </div>
 <div>
-<h3>G Tillegget kan ikke regnes</h3>
-<p class="scp">Posten har en annen oppgjørsform enn posten den erstatter. Da står verken det tidligere beløpet eller noe tillegg.</p>
+<h3>G Posten settes til 0&nbsp;kr</h3>
+<p class="scp">En post på 0&nbsp;kr er ikke et avslag. Den erstatter posten, så totalentreprenøren får mindre enn før.</p>
 <div class="ark">
 <div class="bl">
 <div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
 <table class="poster">
 <thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
-<tbody data-spor="EB-15"><tr><th scope="row" rowspan="2">V1</th><td>Prosjektering, samlet for ventilasjon og fundament<span class="kravref">Svarer på <span class="ingenbryt">KOE-42 P1</span></span><span class="kravref">Erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span></span></td><td class="form">Regningsarbeid<br> <span class="gr">punkt&nbsp;34.4</span></td><td class="t gr">Etter regning</td></tr>
+<tbody data-spor="EB-15"><tr><th scope="row" rowspan="3">V1</th><td>Prosjektering<span class="kravref">Svarer på <span class="ingenbryt">KOE-50 P1</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t"><span class="et">Samlet</span>0&nbsp;kr</td></tr>
+<tr class="fortsetter"><td colspan="2">Erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</td><td class="t tidligere">180&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter forskjell"><td colspan="2">Mindre enn før</td><td class="t">180&nbsp;000&nbsp;kr</td></tr>
+</tbody>
+</table>
+<div class="felt">Posten er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>H Ny post etter et avslag</h3>
+<p class="scp">Byggherren avslo kravet mot V4 i <span class="ingenbryt">EO-21</span>, så V4 sto. Totalentreprenøren bestrider avslaget. Den nye posten erstatter både avslaget og V4.</p>
+<div class="ark">
+<div class="bl">
+<div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
+<table class="poster">
+<thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
+<tbody data-spor="EB-15"><tr><th scope="row" rowspan="4">V1</th><td>Prosjektering<span class="kravref">Svarer på <span class="ingenbryt">KOE-49 P1</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t"><span class="et">Samlet</span>260&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter"><td colspan="2">Erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span>, tidligere beløp</td><td class="t tidligere">180&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter"><td colspan="3">Erstatter også avslaget på <span class="ingenbryt">KOE-50 P1</span> i endringsordre <span class="ingenbryt">EO-21</span></td></tr>
+<tr class="fortsetter forskjell"><td colspan="2">Mer enn før</td><td class="t">80&nbsp;000&nbsp;kr</td></tr>
+</tbody>
+</table>
+<div class="felt">Posten er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>I Flere dager enn før</h3>
+<p class="scp">En post om fristen viser også dagene som gjaldt før, og forskjellen for hver frist.</p>
+<div class="ark">
+<div class="bl">
+<div class="tit"><span class="nummer">4</span> Fristforlengelse</div>
+<table class="poster frister">
+<thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="frist">Frist</th><th scope="col" class="belop t">Forlengelse</th></tr></thead>
+<tbody data-spor="EB-15"><tr><th scope="row" rowspan="3">F1</th><td>Omlegging av fjernvarme<span class="kravref">Svarer på kravet i <span class="ingenbryt">KOE-46</span></span></td><td class="fristnavn">Ferdigstillelse</td><td class="t"><span class="et">Samlet</span>30&nbsp;dager</td></tr>
+<tr class="fortsetter"><td colspan="2">Erstatter F1 i endringsordre <span class="ingenbryt">EO-15</span>, tidligere forlengelse</td><td class="t tidligere">20&nbsp;dager</td></tr>
+<tr class="fortsetter forskjell"><td colspan="2">Mer enn før</td><td class="t">10&nbsp;dager</td></tr>
+</tbody>
+</table>
+<div class="felt">Posten er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>J Et mindre fradrag</h3>
+<p class="scp">Fradraget har minustegn. Forskjellen sier om fradraget er mindre eller større enn før.</p>
+<div class="ark">
+<div class="bl">
+<div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
+<table class="poster">
+<thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
+<tbody data-spor="EB-15"><tr><th scope="row" rowspan="3">V1</th><td>Himling i møterom 120–126<span class="kravref">Fradrag for det som går ut av kontraktsarbeidet</span><span class="kravref">Svarer på <span class="ingenbryt">KOE-47 P1</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t"><span class="et">Samlet</span>−60&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter"><td colspan="2">Erstatter fradraget V3 i endringsordre <span class="ingenbryt">EO-15</span>, tidligere beløp</td><td class="t tidligere">−100&nbsp;000&nbsp;kr</td></tr>
+<tr class="fortsetter forskjell"><td colspan="2">Fradraget er mindre enn før</td><td class="t">40&nbsp;000&nbsp;kr</td></tr>
+</tbody>
+</table>
+<div class="felt">Posten er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>K Forskjellen kan ikke regnes</h3>
+<p class="scp">Posten har en annen oppgjørsform enn posten den erstatter. Da står verken det tidligere beløpet eller noen forskjell.</p>
+<div class="ark">
+<div class="bl">
+<div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
+<table class="poster">
+<thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
+<tbody data-spor="EB-15"><tr><th scope="row" rowspan="2">V1</th><td>Prosjektering<span class="kravref">Svarer på <span class="ingenbryt">KOE-50 P1</span></span><span class="kravref">Erstatter V4 i endringsordre <span class="ingenbryt">EO-14</span></span></td><td class="form">Regningsarbeid<br> <span class="gr">punkt&nbsp;34.4</span></td><td class="t gr">Etter regning</td></tr>
 <tr class="fortsetter"><td colspan="3"><span class="et">Kostnadsoverslag</span>190&nbsp;000&nbsp;kr. Overslaget er en opplysning og ikke et tilbud.</td></tr>
 </tbody>
 </table>
 <div class="felt">Posten er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>L Fradrag uten beløp: mindre arbeid går ut</h3>
+<p class="scp">Fradraget V6 gjaldt 400&nbsp;m² og hadde ikke noe beløp. Det nye fradraget erstatter hele det gamle.</p>
+<div class="ark">
+<div class="bl">
+<div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
+<table class="poster">
+<thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
+<tbody data-spor="EB-15"><tr><th scope="row">V1</th><td>Linoleum i klasserom 301–304, 240&nbsp;m²<span class="kravref">Fradrag for det som går ut av kontraktsarbeidet</span><span class="kravref">Svarer på <span class="ingenbryt">KOE-48 P1</span></span><span class="kravref">Erstatter hele fradraget V6 i endringsordre <span class="ingenbryt">EO-18</span></span></td><td class="form">Kontraktens enhetspriser<br> <span class="gr">punkt&nbsp;34.3.1</span></td><td class="t gr">Fradrag etter<br>enhetspriser</td></tr>
+</tbody>
+</table>
+<div class="felt">Posten er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>M Fradrag uten beløp: fradrag med nettobeløp</h3>
+<p class="scp">Er det ikke noe igjen å trekke fra, er posten på 0&nbsp;kr eller mer og ikke et fradrag.</p>
+<div class="ark">
+<div class="bl">
+<div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
+<table class="poster">
+<thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
+<tbody data-spor="EB-15"><tr><th scope="row">V1</th><td>Linoleum i klasserom 301–304, 400&nbsp;m²<span class="kravref">Fradrag for det som går ut av kontraktsarbeidet</span><span class="kravref">Svarer på <span class="ingenbryt">KOE-48 P1</span></span><span class="kravref">Erstatter hele fradraget V6 i endringsordre <span class="ingenbryt">EO-18</span></span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t">−60&nbsp;000&nbsp;kr</td></tr>
+</tbody>
+</table>
+<div class="felt">Posten er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>N Fradrag uten beløp: samme fradrag og en egen post</h3>
+<p class="scp">Fradraget føres på nytt, og totalentreprenøren får et beløp i tillegg. De to postene erstatter det gamle fradraget sammen.</p>
+<div class="ark">
+<div class="bl">
+<div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
+<table class="poster">
+<thead><tr><th scope="col" class="nr">Nr.</th><th scope="col">Post</th><th scope="col" class="oppgjoer">Oppgjør</th><th scope="col" class="belop t">Beløp</th></tr></thead>
+<tbody data-spor="EB-15"><tr><th scope="row">V1</th><td>Linoleum i klasserom 301–304, 400&nbsp;m²<span class="kravref">Fradrag for det som går ut av kontraktsarbeidet</span><span class="kravref">Erstatter hele fradraget V6 i endringsordre <span class="ingenbryt">EO-18</span>, sammen med V2</span></td><td class="form">Kontraktens enhetspriser<br> <span class="gr">punkt&nbsp;34.3.1</span></td><td class="t gr">Fradrag etter<br>enhetspriser</td></tr>
+</tbody>
+<tbody data-spor="EB-15"><tr><th scope="row">V2</th><td>Linoleum som alt var bestilt, 160&nbsp;m²<span class="kravref">Svarer på <span class="ingenbryt">KOE-48 P1</span></span><span class="kravref">Erstatter hele fradraget V6 i endringsordre <span class="ingenbryt">EO-18</span>, sammen med V1</span></td><td class="form">Fast sum<br> <span class="gr">punkt&nbsp;34.2.1</span></td><td class="t">40&nbsp;000&nbsp;kr</td></tr>
+</tbody>
+</table>
+<div class="felt">Postene er byggherrens tilbud.</div>
+</div>
+</div>
+</div>
+<div>
+<h3>O Fradrag uten beløp: avslag</h3>
+<p class="scp">Fradraget står som før, uten beløp.</p>
+<div class="ark">
+<div class="bl" data-spor="EB-11 · EB-15">
+<div class="tit"><span class="nummer">3</span> Vederlagsjustering</div>
+<table class="avslag">
+<thead><tr><th scope="col" class="krav">Krav om vederlagsjustering</th><th scope="col">Byggherrens svar</th></tr></thead>
+<tbody><tr><th scope="row" rowspan="3"><span class="ingenbryt">KOE-48 P1</span><span class="kravref">Linoleum som alt var bestilt</span></th><td><b>Byggherren avslår kravposten.</b></td></tr>
+<tr class="fortsetter"><td><div class="medtall"><span>Fradraget V6 i endringsordre <span class="ingenbryt">EO-18</span> står som før</span><span>Fradrag etter<br>enhetspriser</span></div></td></tr>
+<tr class="fortsetter"><td class="fri"><span class="et">Byggherrens begrunnelse</span>Linoleumen kunne avbestilles uten kostnad da endringsordren kom.</td></tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>
@@ -883,7 +1021,7 @@ window.addEventListener('beforeprint', () => {
       const tabell = rute.querySelector('table');
       const [...foer] = rute.querySelectorAll(':scope > .tit');
       const etter = [...rute.children].slice([...rute.children].indexOf(tabell) + 1);
-      // Summen og linjene om tillegget følger posten over.
+      // Summen og linjene om forskjellen følger posten over.
       const enheter = [];
       for (const gruppe of tabell.tBodies) {
         if (gruppe.querySelector('th[scope=row]')) enheter.push([gruppe]);
