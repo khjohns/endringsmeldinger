@@ -233,11 +233,18 @@ describe('Excel-fila for rapporten (#3099)', () => {
     });
   });
 
-  /** Fristradene i arket «Krav» når partene er enige om fristene i `foerst`, og kravet så er `naa`. */
+  /** Fristradene i arket «Krav» når partene er enige om hver kravversjon før den siste i `naa`. */
   async function fristradeneFor(
     foerst: Record<string, unknown>[],
-    naa: Record<string, unknown>
+    ...naa: Record<string, unknown>[]
   ): Promise<LestCelle[][]> {
+    const svaret = (navn: string) => ({
+      navn,
+      spor: 'frist',
+      varsel_i_tide: true,
+      spesifisering_i_tide: true,
+      hindring: true,
+    });
     const r = await rapportFor([
       kravet('KOE-17', [])[0]!,
       { handling: 'krav', sak: 'KOE-17', spor: 'frist', navn: 'f1', frister: foerst },
@@ -246,16 +253,13 @@ describe('Excel-fila for rapporten (#3099)', () => {
         sak: 'KOE-17',
         svar: [
           { navn: 's0', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true },
-          {
-            navn: 's1',
-            spor: 'frist',
-            varsel_i_tide: true,
-            spesifisering_i_tide: true,
-            hindring: true,
-          },
+          svaret('s1'),
         ],
       },
-      { handling: 'krav', sak: 'KOE-17', spor: 'frist', navn: 'f2', ...naa },
+      ...naa.flatMap((krav, i): Handling[] => [
+        ...(i ? [{ handling: 'brev', sak: 'KOE-17', svar: [svaret(`s${i + 1}`)] }] : []),
+        { handling: 'krav', sak: 'KOE-17', spor: 'frist', navn: `f${i + 2}`, ...krav },
+      ]),
     ]);
     return medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!)
       .filter((x) => x.Krav === 'Fristforlengelse')
@@ -275,6 +279,23 @@ describe('Excel-fila for rapporten (#3099)', () => {
       })
     ).toEqual([
       ['Overtakelse', 12, 'Ja', 10, 'Gjelder et tidligere svar; Fristen het «Overtagelse»'],
+    ]);
+  });
+
+  it('en trukket frist står med det siste navnet den hadde (KA-U76, KA-U79)', async () => {
+    const andre = { navn: 'Tett bygg', dager: 5 };
+    expect(
+      await fristradeneFor(
+        [{ navn: 'Overtagelse', dager: 10 }, andre],
+        { frister: [{ erstatter: 'Overtagelse', navn: 'Overtakelse', dager: 12 }, andre] },
+        { frister: [andre], trekker: ['Overtakelse'] }
+      )
+    ).toContainEqual([
+      'Overtakelse',
+      null,
+      'Nei, fristen er ikke med i kravet nå',
+      '10; 12',
+      'Gjelder et tidligere svar; Gjelder et tidligere svar; Fristen het «Overtagelse»',
     ]);
   });
 

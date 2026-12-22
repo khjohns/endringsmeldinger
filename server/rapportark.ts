@@ -221,11 +221,12 @@ function fristradene(koe: Koerad): Kravraden[] {
   const ider = new Set(fristene.flatMap((m) => [...m.keys()]));
   const vederlaget = bestridtOmVederlaget(koe);
   return (ider.size ? [...ider] : ['']).map((id) => {
-    const navn = fristene.flatMap((m) => m.get(id)?.betegnelse ?? [])[0] ?? null;
     const enige = enigheter.flatMap(({ virkning, frister }) => {
       const frist = frister.get(id);
       return frist ? [{ virkning, ...frist }] : [];
     });
+    // Enighetene om eldre svar står med den eldste først, så en trukket frist har det siste navnet.
+    const navn = (krevde.get(id) ?? svar.get(id) ?? enige.at(-1))?.betegnelse ?? null;
     return {
       koe,
       krav: 'Fristforlengelse',
