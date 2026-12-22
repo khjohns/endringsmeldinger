@@ -156,16 +156,22 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
     iSporene.push({ s, deler: s.erstatter ? medForrigeSvar(s.erstatter, deler, b) : deler });
   }
   const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
+  const betingede = neste.filter((d) => !d.ubetinget);
   const felles = iBrevet !== undefined || paaKrav.length > 1;
   const forholdet = iBrevet ? null : forholdetFraByggherren(paaKrav, neste, b);
   const foran = forholdet
-    ? medSist([forholdet], felles && b.forholdet.length ? [b.forutsetning(neste, b.forholdet)] : [])
+    ? medSist(
+        [forholdet],
+        felles && b.forholdet.length && betingede.length
+          ? [b.forutsetning(betingede, b.forholdet)]
+          : []
+      )
     : [];
   return [
     ...foran,
     ...iSporene.flatMap(({ s, deler }) => [
       ...(s === iBrevet
-        ? medSist(deler, forutsetningenEtterSvaret(s, forholdsdelen, neste, b))
+        ? medSist(deler, forutsetningenEtterSvaret(s, forholdsdelen, betingede, b))
         : medForutsetningen(deler, felles, b)),
       ...akseptfristen(s),
     ]),
@@ -200,11 +206,11 @@ function medForutsetningen(
 ): readonly Blankettdel[] {
   const innsigelser = deler.flatMap((d) => d.innsigelse ?? []);
   const vilkaarene = [...b.forholdet, ...innsigelser];
-  const fra = deler.map((d) => d.innsigelse !== undefined).lastIndexOf(true) + 1;
-  const neste = deler.slice(fra);
+  const siste = deler.map((d) => d.innsigelse !== undefined).lastIndexOf(true);
+  const neste = deler.filter((d, i) => i > siste && !d.ubetinget);
   if (!neste.length || !vilkaarene.length || (felles && !innsigelser.length)) return deler;
   const forutsetningen = b.forutsetning(neste, vilkaarene);
-  return deler.map((d, i) => (i === fra ? { ...d, ruter: [forutsetningen, ...d.ruter] } : d));
+  return deler.map((d) => (d === neste[0] ? { ...d, ruter: [forutsetningen, ...d.ruter] } : d));
 }
 
 /** HF-U23 punkt 2: akseptfristen, uten å si hva den betyr. */
