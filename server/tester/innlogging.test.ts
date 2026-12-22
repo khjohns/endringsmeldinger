@@ -567,9 +567,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       expect(await aktive(p.id)).toEqual([annen.subjekt]);
     });
 
-    // Arbeidsvalget 08.12 i #2765: et prosjekt med aktiv kobling, men `koe.projects.is_active = 0`,
-    // er ikke aktivt. Det synkroniseres ikke, og stopper ikke innloggingen.
-    it('et koblet prosjekt som ikke er aktivt, hoppes over, og innloggingen gir sesjon og medlemskapet i det aktive', async () => {
+    // DL-U17 punkt 7–10: medlemmene leser en inaktiv kontrakt, og synkroniseringen har ikke unntak for den.
+    it('medlemskapet synkroniseres også i et koblet prosjekt der kontrakten er inaktiv', async () => {
       const med = await koblet();
       const inaktivt = await koblet(false);
       const bruker = catenda as CatendaBruker;
@@ -578,7 +577,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       const svar = await loggInn();
       expect(svar.kapsler.has(SESJON)).toBe(true);
       expect(await aktive(med.id)).toEqual([bruker.subjekt]);
-      expect(await aktive(inaktivt.id)).toEqual([]);
+      expect(await aktive(inaktivt.id)).toEqual([bruker.subjekt]);
     });
 
     it('ved første innlogging gir en liste hentet før innloggingen ikke medlemskap i et prosjekt brukeren ikke er med i (DL-U9)', async () => {

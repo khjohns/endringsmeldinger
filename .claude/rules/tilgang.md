@@ -49,6 +49,11 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   slipper bare godkjenneren i en åpen pakke i saken gjennom (GFK-U9). Hver lesing
   får siden i konteksten med `sesjonskontekst` i `server/autorisasjon.ts`. Skrivingen og
   vedleggene krever siden uten leserollen (`koe_sikkerhet.kontraktsmedlem`).
+- **En inaktiv kontrakt** (DL-U17 punkt 10): `koe.projects.is_active` er 0, og koblingen til Catenda
+  står. Lesingen bruker `koe_sikkerhet.koblet_prosjekt` og `medlemskap`, og handlingene
+  `aktivt_prosjekt` og `aktivt_medlemskap`. Bare innlegget kan sendes (`koe_sikkerhet.innlegg`). En
+  prosedyre som sender eller godkjenner, kaller `koe_api.krev_aktiv_kontrakt`, som låser statusen
+  til transaksjonen er ferdig (#3233).
 - **Godkjenneren** (GFK-U9, del 4 av #831) når pakken gjennom `GODKJENNERRUTER` i
   `server/godkjenner.ts`, som står i registeret med `utenMedlemskap` og begrunnelsen.
   `krevGodkjennertilgang` i `server/autorisasjon.ts` krever sesjonen og et aktivt prosjekt

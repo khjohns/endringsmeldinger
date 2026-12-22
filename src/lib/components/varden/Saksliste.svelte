@@ -12,6 +12,7 @@
   import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
+  import Melding from './Melding.svelte';
   import Lastefeil from './Lastefeil.svelte';
   import Prosjektfaner from './Prosjektfaner.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
@@ -32,7 +33,7 @@
     type Utvalg,
   } from './saksliste';
   import { saksmerke } from '#lib/kontroll/rapport.ts';
-  import { dato, SAKSLISTE } from './tekster';
+  import { dato, SAKEN, SAKSLISTE } from './tekster';
 
   let {
     saker,
@@ -49,6 +50,7 @@
     bruker = null,
     endringsordrer = {},
     utkast = null,
+    inaktiv = false,
     onproevIgjen,
   }: {
     saker: Sakslinje[];
@@ -79,6 +81,8 @@
     endringsordrer?: Endringsordrer;
     /** TEs påbegynte påberopelse fra nettleseren, som åpnes med `nyttKrav` (#1508). */
     utkast?: Utfylling | null;
+    /** Kontrakten er inaktiv, så ingen nye saker kan sendes (DL-U17 punkt 10). */
+    inaktiv?: boolean;
     onproevIgjen?: () => void;
   } = $props();
 
@@ -118,7 +122,7 @@
   );
   // Utkastet er ingen sak og har ingen krav, så det står bare i hele lista og ved et søk som treffer det.
   // Utkastet er TEs, som knappen for et nytt krav (KT-U10).
-  const egetUtkast = $derived(part === 'TE' ? utkast : null);
+  const egetUtkast = $derived(part === 'TE' && !inaktiv ? utkast : null);
   const utkastIFanen = $derived(fane === 'koe' ? egetUtkast : null);
   const utkastetsRad = $derived(
     utkastIFanen && utvalg === 'alle' && utkastetTreff(utkastIFanen, soek) ? utkastIFanen : null
@@ -143,13 +147,13 @@
     <div class="hode">
       <h1 id="liste-tittel">{SAKSLISTE.saker}</h1>
       <!-- Bare TE kan kreve endringsordre (KT-U10), og bare BH utsteder en (EO-U49 punkt 1). -->
-      {#if part === 'TE' && fane === 'koe'}
+      {#if !inaktiv && part === 'TE' && fane === 'koe'}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
         <a class="ny" href={nyttKrav} aria-label={SAKSLISTE.nyKoe}
           ><Plus size={17} aria-hidden="true" /><span class="langtekst">{SAKSLISTE.nyKoe}</span
           ><span class="korttekst">{SAKSLISTE.nyttKravKort}</span></a
         >
-      {:else if part === 'BH' && fane === 'eo' && nyEndringsordre}
+      {:else if !inaktiv && part === 'BH' && fane === 'eo' && nyEndringsordre}
         <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- kalleren gir lenken løst -->
         <a class="ny" href={nyEndringsordre} aria-label={SAKSLISTE.nyEo}
           ><Plus size={17} aria-hidden="true" /><span class="langtekst">{SAKSLISTE.nyEo}</span><span
@@ -158,6 +162,14 @@
         >
       {/if}
     </div>
+
+    {#if inaktiv}<div class="melding">
+        <Melding art="info" levende={false}
+          >{SAKEN.kontraktInaktiv}{part === 'TE' && utkast
+            ? ` ${SAKSLISTE.utkastInaktiv}`
+            : ''}</Melding
+        >
+      </div>{/if}
 
     <div class="faner" role="group" aria-label={SAKSLISTE.sakstype}>
       {#each FANENE as f (f)}
@@ -184,7 +196,9 @@
             <p class="tomtittel">{SAKSLISTE.tomEo}</p>
             {#if part !== 'BH'}<p>{SAKSLISTE.tomEoForklaring}</p>{/if}
           {:else}
-            <p class="tomtittel">{part === 'TE' ? SAKSLISTE.tomKoeTe : SAKSLISTE.tomKoe}</p>
+            <p class="tomtittel">
+              {part === 'TE' && !inaktiv ? SAKSLISTE.tomKoeTe : SAKSLISTE.tomKoe}
+            </p>
           {/if}
         </div>
       {:else}
@@ -339,6 +353,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-3) var(--spacing-6);
+  }
+  .melding {
+    margin: var(--spacing-3) 0 var(--spacing-6);
   }
   h1 {
     font-size: 27px;

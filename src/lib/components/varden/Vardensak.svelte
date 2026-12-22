@@ -2026,6 +2026,9 @@
       {#if !u.forstaatt}<div class="melding">
           <Melding art="info" levende={false}>{SAKEN.ikkeForstaatt}</Melding>
         </div>{/if}
+      {#if !kjernesak.kontraktAktiv}<div class="melding">
+          <Melding art="info" levende={false}>{SAKEN.kontraktInaktiv}</Melding>
+        </div>{/if}
       {#if arbeid.art === 'kontroll' || (aktivtSkjema && arbeid.art !== 'korrespondanse')}
         {@const kontroll = arbeid.art === 'kontroll' ? arbeid : null}
         {@const neste = kontroll?.tilbake ?? { art: 'les' }}

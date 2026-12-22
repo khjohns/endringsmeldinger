@@ -12,6 +12,7 @@ import {
   BLOKKERT,
   feilnummer,
   KONFLIKT,
+  KONTRAKT_INAKTIV,
   NEKTET,
   sql,
   tall,
@@ -65,7 +66,8 @@ async function kall<T>(arbeid: Promise<T>, hva = 'Godkjenningspakken kan ikke la
   } catch (feil) {
     const nr = feilnummer(feil);
     const melding = feil instanceof Error ? feil.message : String(feil);
-    if (nr === NEKTET || nr === BLOKKERT) throw new PakkeNektet(melding, { cause: feil });
+    if (nr === NEKTET || nr === BLOKKERT || nr === KONTRAKT_INAKTIV)
+      throw new PakkeNektet(melding, { cause: feil });
     if (nr === KONFLIKT) throw new PakkeAvsluttet(melding, { cause: feil });
     if (nr === UNIK_INDEKS || nr === UNIK_NOEKKEL)
       throw new PakkeAvsluttet('En pakke eller handling med samme nøkkel er alt lagret', {

@@ -97,11 +97,11 @@ describe('prosjektvelgeren', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
-  it('#2966 valg 5 og 8: sju prosjekter står alfabetisk uten søk, med de avsluttede nederst', async () => {
+  it('#2966 valg 5 og 8: sju prosjekter står alfabetisk uten søk, med de inaktive nederst (DL-U17, designdelen)', async () => {
     await aapne(SJU);
     expect(screen.queryByRole('searchbox')).toBeNull();
     expect(screen.getByText('7 prosjekter')).toBeInTheDocument();
-    const [aktive, avsluttede] = screen.getAllByRole('list');
+    const [aktive, inaktive] = screen.getAllByRole('list');
     expect(radnavn(aktive)).toEqual([
       'Aker brygge',
       'Bjerke helsehus',
@@ -110,8 +110,8 @@ describe('prosjektvelgeren', () => {
       'Nordenga barnehage',
       'Økern idrettspark',
     ]);
-    expect(screen.getByRole('heading', { name: 'Avsluttede' })).toBeInTheDocument();
-    expect(radnavn(avsluttede)).toEqual(['Vestli sykehjem']);
+    expect(screen.getByRole('heading', { name: 'Inaktive' })).toBeInTheDocument();
+    expect(radnavn(inaktive)).toEqual(['Vestli sykehjem']);
     expect(screen.getByRole('link', { name: /Fjordbyen skole/ })).toHaveAttribute(
       'href',
       '/p-fjord'
@@ -135,9 +135,9 @@ describe('prosjektvelgeren', () => {
     expect(goto).toHaveBeenCalledWith('/p%20%231%3F');
   });
 
-  it('#2966 valg 8: uten avsluttede prosjekter står ingen overskrift for dem', async () => {
+  it('#2966 valg 8: uten inaktive prosjekter står ingen overskrift for dem', async () => {
     await aapne(SJU.filter((p) => p.is_active));
-    expect(screen.queryByRole('heading', { name: 'Avsluttede' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Inaktive' })).toBeNull();
   });
 
   it('#2966 valg 3: fra åtte prosjekter søker feltet i navn, kontraktsforkortelse og beskrivelse', async () => {
@@ -184,7 +184,7 @@ describe('prosjektvelgeren', () => {
     expect(radnavn(aktive)[0]).toBe('Vestli sykehjem');
     expect(within(aktive).getAllByRole('link')[0]).toHaveTextContent('Sist åpnet');
     expect(screen.getAllByText('Sist åpnet')).toHaveLength(1);
-    expect(screen.queryByRole('heading', { name: 'Avsluttede' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Inaktive' })).toBeNull();
   });
 
   it('#2966 valg 4: en lagret ID som ikke er i listen fra serveren, legger ikke til et prosjekt', async () => {

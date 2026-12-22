@@ -42,6 +42,8 @@ export interface Kjernesak {
   versjon: number;
   /** Leserens kontraktsside etter Catenda-teamet, `null` uten side (#705). */
   part: Part | null;
+  /** Usann når kontrakten er inaktiv: da kan partene lese, og bare sende innlegg (DL-U17 punkt 10). */
+  kontrakt_aktiv: boolean;
   sakskode: Sakskode | null;
   kontraktsforkortelse: string | null;
   brevhode: Brevhode | null;
@@ -185,8 +187,13 @@ export const registrerLestBrev = (sakId: string, brevId: string, prosjektId: str
  * Saken med merkingen brevteksten lages med. `null` når saken ikke har fått kode, og leseren
  * ikke kan få et forslag til koden.
  */
-export interface LastetKjernesak extends Omit<Kjernesak, 'brevhode' | 'klokka_i_basen'> {
+export interface LastetKjernesak extends Omit<
+  Kjernesak,
+  'brevhode' | 'klokka_i_basen' | 'kontrakt_aktiv'
+> {
   merking: Saksmerking | null;
+  /** Serveren sier det alltid. Demosakene har ingen kontrakt og står som aktive. */
+  kontrakt_aktiv?: boolean;
 }
 
 /**
