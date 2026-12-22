@@ -172,8 +172,9 @@ Skriv svar der de kan leses igjen (vedtak i registeret, arbeidsvalg i issuet) f�
 - Mens noe venter, står sjekkene med `send_later` innen 55 minutter og under en time fra
   hverandre. Venter flere PR-er på CI, poller én bakgrunnskommando alle.
 - I hver sjekk leser orkestratoren kontekst og kostnad med `get_session`
-  ([miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta)), som er måten grensene
-  følges på for øktene.
+  ([miljø-skillen](../miljo/skyokta.md#orkestreringen-i-skyøkta)). Før en økt får mer
+  arbeid, ser den etter `context_usage.after_boundary`, som viser at økta er komprimert.
+  Under en lang tur er `used_tokens` ikke til å stole på; økta stopper selv ved grensen.
 - **En økt over grensen.** Passerer en økt kontekstgrensen
   ([arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst)) uten å stoppe, eller
   blir den komprimert, sender orkestratoren én samlet sjekkliste over det som gjenstår med
