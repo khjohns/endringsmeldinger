@@ -260,6 +260,7 @@
     "DL-U17",
     "DL-U18",
     "DL-U19",
+    "DL-U20",
     "GFK-U29",
     "GFK-U34",
     "LV-U53",
@@ -331,6 +332,11 @@
       "dato": "2026-12-22",
       "forhold": "#3245",
       "hva": "Drift kan registrere adresser, e-post, telefon, organisasjonsform og kopimottakere i driftsgrensesnittet. S-10 er ny og ført som LV-U115."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3233",
+      "hva": "Hvem som kan be om at en kontrakt blir inaktiv, og når, er avgjort og ført som DL-U20. D-4, S-6 og P-2 er oppdatert."
     }
   ]
 }

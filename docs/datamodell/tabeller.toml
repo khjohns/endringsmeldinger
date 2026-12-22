@@ -186,8 +186,9 @@ drift har registrert (U-8). `nummernoekkel` gjør nummeret unikt uansett store o
 Tabellen gir ingen tilgang til saker (D-2), og bare prosedyrene i `koe_drift` leser den."""
 lagres_fra = """
 Prosedyrene `koe_drift.registrer_samleprosjekt` og `koe_drift.rett_samleprosjekt`, som bare
-`koe_driftsrolle` kan kjøre. `koe_drift.samleprosjekter` leser prosjektene og kontraktene.
-Ingen inngang eller skript kaller dem ennå (#3245 og #3246)."""
+`koe_driftsrolle` kan kjøre. `koe_drift.samleprosjekter` leser prosjektene og kontraktene, og
+`server/kontraktsoversikt.ts` leser prosjektet til hver kontrakt med `koe_drift.kontraktsoversikt`
+(#3246). Ingen inngang eller skript kaller prosedyrene som skriver, ennå (#3245)."""
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Drift fører opplysningene."
 personopplysninger = "Ingen kjente."
@@ -1037,6 +1038,23 @@ personopplysninger = "Ingen kjente."
 skrivere = ["database/migrasjoner/20261019140000_registrering.sql (triggeren `koe.sak_metadata_prosjekt_med_saker`)"]
 funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/registrering.test.ts`."
+
+[[tabell]]
+navn = "koe.saksantall"
+lagring = "SQL Server"
+type = ["teknisk"]
+status = "i bruk"
+beskrivelse = """
+Hvor mange saker hver kontrakt har. En kontrakt uten saker har ingen rad. Radsikkerheten skjuler
+sakene også for eieren, så `koe_drift.kontraktsoversikt` leser antallet her (#3246). Tabellen har
+ingen opplysninger om sakene, og ingen rolle kan lese den direkte."""
+lagres_fra = "Triggeren `koe.sak_metadata_saksantall`, i samme transaksjon som saken."
+fra_catenda = "Nei."
+kan_gjenoppbygges = "ja, i en migrasjon som teller sakene med radsikkerheten av."
+personopplysninger = "Ingen kjente."
+skrivere = ["database/migrasjoner/20261222120000_kontraktsoversikt.sql (triggeren `koe.sak_metadata_saksantall`)"]
+funn = []
+belegg = "K 22.12: `server/tester/kontraktsoversikt.test.ts`."
 
 [[tabell]]
 navn = "koe.skrivetidspunkt"

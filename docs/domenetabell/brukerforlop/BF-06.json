@@ -474,12 +474,17 @@
     "EO-U44",
     "EO-U54",
     "EO-U57",
+    "EO-U58",
     "EO-U59",
     "EO-U60",
     "EO-U61",
     "EO-U62",
     "EO-U63",
-    "EO-U64"
+    "EO-U64",
+    "EO-U65",
+    "EO-U66",
+    "EO-U68",
+    "EO-U69"
   ],
   "venter_paa": [
     "#1525",
@@ -567,6 +572,11 @@
       "dato": "2026-12-22",
       "forhold": "#3182",
       "hva": "Bestillingen viser til EO-U54, EO-U57 og EO-U59–EO-U64 for bestridelsen, kjeden, tillegget og tellingen, og gjengir ikke lenger den gamle regelen om tillegg."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3231",
+      "hva": "Bestillingen viser til EO-U58, EO-U65, EO-U66, EO-U68 og EO-U69 for formen på og beløpet i kravet mot et fradrag."
     }
   ]
 }
