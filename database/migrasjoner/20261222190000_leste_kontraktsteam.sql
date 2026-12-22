@@ -169,10 +169,11 @@ BEGIN
 
   -- Kontraktsteam som er registrert, rettes med `sett_kontraktsteam`. Et nytt Catenda-prosjekt har
   -- andre team, og de oppgis på nytt (52067).
-  IF @team IS NOT NULL
-     AND EXISTS (SELECT 1 FROM koe.catenda_project_configs c WITH (UPDLOCK, HOLDLOCK)
-                   JOIN koe.catenda_contract_teams t ON t.internal_project_id = c.internal_project_id
-                  WHERE c.internal_project_id = @prosjekt AND c.catenda_project_id = @catenda_prosjekt)
+  DECLARE @forrige uniqueidentifier;
+  SELECT @forrige = catenda_project_id FROM koe.catenda_project_configs WITH (UPDLOCK, HOLDLOCK)
+   WHERE internal_project_id = @prosjekt;
+  IF @team IS NOT NULL AND @forrige = @catenda_prosjekt
+     AND EXISTS (SELECT 1 FROM koe.catenda_contract_teams WHERE internal_project_id = @prosjekt)
     EXEC koe_drift.kontroller_leste_team @prosjekt, @team;
 
   IF @nytt = 0
