@@ -485,7 +485,8 @@
     "EO-U66",
     "EO-U68",
     "EO-U69",
-    "EO-U70"
+    "EO-U70",
+    "EO-U71"
   ],
   "venter_paa": [
     "#1525",
@@ -578,6 +579,11 @@
       "dato": "2026-12-22",
       "forhold": "#3231",
       "hva": "Bestillingen viser til EO-U58, EO-U65, EO-U66, EO-U68, EO-U69 og EO-U70 for formen på og beløpet i kravet mot et fradrag."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3156",
+      "hva": "BH svarer i skjemaet på om endringsordren også pålegger en endring, når ingen av sakene gjelder en endring (EO-U71)."
     }
   ]
 }
