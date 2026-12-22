@@ -510,6 +510,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
         te_opplysninger: null,
       },
       kontraktssum: null,
+      satser: null,
       frister: [],
       ...endring,
     };

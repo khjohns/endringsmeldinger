@@ -146,17 +146,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
       }
     });
     await registrerHierarki();
-    await eier((r) =>
-      settInn(r, 'kontraktsfrist', {
+    await eier(async (r) => {
+      await settInn(r, 'dagmulktsats', {
+        prosjekt_id: o.prosjekt.id,
+        fristtype: 'overtakelsesfrist',
+        beloep_per_dag: 5000,
+      });
+      await settInn(r, 'kontraktsfrist', {
         prosjekt_id: o.prosjekt.id,
         frist_id: 1,
         navn: 'Overtakelse',
         dato: '2027-06-30',
         dagmulktbelagt: true,
-        satsgrunnlag: 'fast_beloep',
-        beloep_per_dag: 5000,
-      })
-    );
+        fristtype: 'overtakelsesfrist',
+      });
+    });
   }, 240_000);
   // Hver test har sin egen sak, fordi teamet bare kan ha én åpen pakke i saken.
   beforeEach(async () => {

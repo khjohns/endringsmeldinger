@@ -24,11 +24,14 @@ import {
   lesKontraktsteam,
   registrerNyKontrakt,
   Registreringsfeil,
+  settDagmulktsatser,
   settKontraktsfrist,
+  teamutgave,
   type Avhengigheter,
   type Kontraktsteam,
   type NyKontrakt,
 } from '../registrering.ts';
+import { STANDARDSATSER } from '../kontraktsfrister.ts';
 import { WEBHOOKHENDELSER } from '../webhook.ts';
 import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts';
@@ -231,6 +234,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     ...(t.length ? ['--en-totalentreprenoer'] : []),
   ];
 
+  /** Utgaven av kontraktsteamene som står, til `kontraktsteam`. */
+  const lest = async (prosjekt: string) => [
+    '--lest',
+    teamutgave((await lesKontraktsteam(drift.pool, prosjekt))!.team),
+  ];
+
   async function nyttProsjekt(t: Kontraktsteam[]) {
     const prosjekt = `p-reg-${randomUUID().slice(0, 8)}`;
     const catendaProsjekt = randomUUID();
@@ -302,6 +311,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.rett_prosjektnavn',
       'koe_driftsrolle EXECUTE koe_drift.rett_samleprosjekt',
       'koe_driftsrolle EXECUTE koe_drift.samleprosjekter',
+      'koe_driftsrolle EXECUTE koe_drift.sett_dagmulktsatser',
       'koe_driftsrolle EXECUTE koe_drift.sett_kontrakt_aktiv',
       'koe_driftsrolle EXECUTE koe_drift.sett_kontraktsfrist',
       'koe_driftsrolle EXECUTE koe_drift.sett_kontraktsparter',
@@ -406,9 +416,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   async function registrerPaaNytt(
     sammeProsjekt: boolean,
     nyeTeam: Kontraktsteam[] | null,
-    { nyttBibliotek = false, nyMappe }: { nyttBibliotek?: boolean; nyMappe?: string } = {}
+    {
+      nyttBibliotek = false,
+      nyMappe,
+      foersteTeam: t = naaFor(),
+    }: { nyttBibliotek?: boolean; nyMappe?: string; foersteTeam?: Kontraktsteam[] } = {}
   ) {
-    const t = naaFor();
     const { prosjekt, catendaProsjekt } = await nyttProsjekt(t);
     const [mappe, board, bibliotek] = [randomUUID(), randomUUID(), randomUUID()];
     boardProsjekt.set(catendaId(board)!, catendaId(catendaProsjekt)!);
@@ -831,7 +844,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       { team_id: team(), contract_role: 'TE' },
     ];
     iCatenda = new Map(nye.map((x) => [x.team_id, 'Team']));
-    await skript('kontraktsteam', prosjekt, ...teamArgumenter(nye));
+    await skript('kontraktsteam', prosjekt, ...teamArgumenter(nye), ...(await lest(prosjekt)));
     expect((await lesKontraktsteam(drift.pool, prosjekt))?.team).toEqual(nye);
   });
 
@@ -839,7 +852,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     const { prosjekt } = await nyttProsjekt(naaFor());
     const [b1, b2, t1] = [team(), team(), team()];
     iCatenda = new Map([b1, b2, t1].map((x) => [x, 'Team']));
-    await skript('kontraktsteam', prosjekt, '--bh', b1, b2, '--te', t1, '--en-totalentreprenoer');
+    await skript(
+      'kontraktsteam',
+      prosjekt,
+      '--bh',
+      b1,
+      b2,
+      '--te',
+      t1,
+      '--en-totalentreprenoer',
+      ...(await lest(prosjekt))
+    );
     expect((await lesKontraktsteam(drift.pool, prosjekt))?.team).toEqual(
       [
         { team_id: b1, contract_role: 'BH' },
@@ -852,6 +875,44 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     );
   });
 
+  // #3302 og G-12 i BF-54: lista gjelder bare når den bygger på teamene som står.
+  it('kontraktsteam krever utgaven av teamene som står, og avviser en liste en annen har endret siden', async () => {
+    const foerst = naaFor();
+    const { prosjekt } = await nyttProsjekt(foerst);
+    linjer.length = 0;
+    await skript('kontraktsteam', prosjekt);
+    const utgave = teamutgave([...foerst].reverse());
+    expect(linjer).toContain(`Utgave: ${utgave}`);
+    const [mitt, andres] = [team(), team()].map((team_id): Kontraktsteam[] => [
+      ...foerst,
+      { team_id, contract_role: 'BH' },
+    ]);
+    iCatenda = new Map([...mitt, ...andres].map((x) => [x.team_id, 'Team']));
+    const lagre = (t: Kontraktsteam[], ...a: string[]) =>
+      skript('kontraktsteam', prosjekt, ...teamArgumenter(t), ...a);
+
+    await expect(lagre(mitt)).rejects.toThrow(/oppgi utgaven med --lest/);
+    await lagre(andres, '--lest', utgave);
+    catendaKall = 0;
+    await expect(lagre(mitt, '--lest', utgave)).rejects.toThrow(/endret etter at de ble lest/);
+    expect(catendaKall).toBe(0);
+    expect(new Set((await lesKontraktsteam(drift.pool, prosjekt))?.team)).toEqual(new Set(andres));
+    await expect(skript('kontraktsteam', prosjekt, '--lest', utgave)).rejects.toThrow(
+      /--lest gjelder bare/
+    );
+  });
+
+  it('en ny registrering med andre kontraktsteam enn de som står, avvises, og med de samme går den (#3302)', async () => {
+    const andre = await registrerPaaNytt(true, naaFor());
+    expect(await avvisning(andre.kall)).toMatch(/\(52097\)/);
+    expect((await lesKontraktsteam(drift.pool, andre.prosjekt))?.team).toEqual(andre.gamleTeam);
+    expect(await prosjektrad(andre.prosjekt)).toMatchObject({ name: 'Med board' });
+
+    const samme = await registrerPaaNytt(true, andre.gamleTeam, { foersteTeam: andre.gamleTeam });
+    await samme.kall;
+    expect(await prosjektrad(samme.prosjekt)).toMatchObject({ name: 'Uten board' });
+  });
+
   it('en inaktiv kobling avvises før Catenda-kallet, og visningen sier at den er inaktiv (#836)', async () => {
     const { prosjekt } = await nyttProsjekt(naaFor());
     await o.datalag.base.pool
@@ -859,9 +920,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       .input('p', prosjekt)
       .query('UPDATE koe.catenda_project_configs SET is_active = 0 WHERE internal_project_id = @p');
     catendaKall = 0;
-    expect(await avvisning(skript('kontraktsteam', prosjekt, ...teamArgumenter(naaFor())))).toMatch(
-      /Koblingen til Catenda er inaktiv/
-    );
+    expect(
+      await avvisning(
+        skript('kontraktsteam', prosjekt, ...teamArgumenter(naaFor()), ...(await lest(prosjekt)))
+      )
+    ).toMatch(/Koblingen til Catenda er inaktiv/);
     expect(catendaKall).toBe(0);
     linjer.length = 0;
     await skript('kontraktsteam', prosjekt);
@@ -869,24 +932,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   });
 
   it('en ny registrering med kontraktsteam gjør en inaktiv kobling aktiv (#3247)', async () => {
-    const { prosjekt, catendaProsjekt } = await nyttProsjekt(naaFor());
+    const t = naaFor();
+    const { prosjekt, catendaProsjekt } = await nyttProsjekt(t);
     await o.datalag.base.pool
       .request()
       .input('p', prosjekt)
       .query('UPDATE koe.catenda_project_configs SET is_active = 0 WHERE internal_project_id = @p');
-    const nye = naaFor();
-    iCatenda = new Map(nye.map((x) => [x.team_id, 'Team']));
     const registrer = (navn: string) =>
       skript(
         'registrer',
         ...['--prosjekt', prosjekt, '--navn', navn, '--organisasjon', 'org-1'],
         ...['--catenda-prosjekt', catendaProsjekt, '--bibliotek', randomUUID()],
         ...['--mappe', randomUUID()],
-        ...teamArgumenter(nye)
+        ...teamArgumenter(t)
       );
     expect(await avvisning(registrer('På to\nlinjer'))).toMatch(/\(52065\)/);
     await registrer('Registrert på nytt');
-    expect(await lesKontraktsteam(drift.pool, prosjekt)).toMatchObject({ aktiv: true, team: nye });
+    expect(await lesKontraktsteam(drift.pool, prosjekt)).toMatchObject({ aktiv: true, team: t });
   });
 
   describe('når prosjektet har saker', () => {
@@ -901,7 +963,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
 
     async function sett(t: Kontraktsteam[]) {
       iCatenda = new Map(t.map((x) => [x.team_id, 'Team']));
-      return skript('kontraktsteam', o.prosjekt.id, ...teamArgumenter(t));
+      return skript(
+        'kontraktsteam',
+        o.prosjekt.id,
+        ...teamArgumenter(t),
+        ...(await lest(o.prosjekt.id))
+      );
     }
 
     it('skriptet ser at prosjektet har saker', async () => {
@@ -1033,11 +1100,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
   });
 
   it('prosedyren avviser en liste uten begge sider, en dobbel oppføring og en ugyldig form', async () => {
+    const lestTeam = (await lesKontraktsteam(drift.pool, o.annetProsjekt.id))!.team;
     const kall = (t: string) =>
       drift.pool
         .request()
         .input('prosjekt', o.annetProsjekt.id)
         .input('team', t)
+        .input('lest', JSON.stringify(lestTeam))
         .execute('koe_drift.sett_kontraktsteam');
     const t = team();
     expect(await avvisning(kall(JSON.stringify([{ team_id: t, contract_role: 'TE' }])))).toBe(
@@ -1427,259 +1496,335 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       ).toBe(547);
   });
 
-  // GFK-U16, GFK-U18 og GFK-U22: driften registrerer kontraktssummen og fristtabellen.
-  // ID-en er det tekniske valget i #721: tildelt av basen, og den står når fristen rettes.
-  // Fristens ID er teknisk; kontraktens nummer og navnet er betegnelsen (KA-U79), og
-  // --standardsats skriver 1 ‰ og 3000 kr uttrykkelig (GFK-U16).
-  it('kontraktsfrister registrerer fristene med ID, retter dem uten å endre ID-en og viser satsen', async () => {
-    const { prosjekt } = await nyttProsjekt([]);
-    linjer.length = 0;
-    await skript('kontraktsfrister', prosjekt);
-    expect(linjer).toEqual(['Kontraktssum: (ikke satt)', 'Ingen frister er registrert.']);
-    const sats = ['--dagmulktbelagt', '--promille', '1', '--minstebeloep', '3000'];
-    await skript(
-      'kontraktsfrister',
-      prosjekt,
-      'ny',
-      '--frist',
-      'Sluttfrist',
-      '--nummer',
-      'E.1',
-      '--dato',
-      '2027-06-30',
-      '--dagmulktbelagt',
-      '--standardsats'
-    );
-    await skript(
-      'kontraktsfrister',
-      prosjekt,
-      'ny',
-      '--frist',
-      'Tett bygg',
-      '--dato',
-      '2026-12-15',
-      '--ikke-dagmulktbelagt'
-    );
-    await skript(
-      'kontraktsfrister',
-      prosjekt,
-      'ny',
-      '--frist',
-      'Delfrist A',
-      '--dato',
-      '2027-01-31',
-      ...sats,
-      '--delens-verdi',
-      '400000'
-    );
-    await skript(
-      'kontraktsfrister',
-      prosjekt,
-      'ny',
-      '--frist',
-      'Delfrist B',
-      '--dato',
-      '2027-02-28',
-      '--dagmulktbelagt',
-      '--beloep-per-dag',
-      '2500.50'
-    );
-    linjer.length = 0;
-    await skript('kontraktsfrister', prosjekt);
-    expect(linjer).toEqual([
-      'Kontraktssum: (ikke satt)',
-      'ID 1: E.1 Sluttfrist, 2027-06-30, dagmulktbelagt, 1 ‰ av kontraktssummen, minst 3\u00a0000\u00a0kr: kontraktssummen mangler',
-      'ID 2: Tett bygg, 2026-12-15, ikke dagmulktbelagt',
-      'ID 3: Delfrist A, 2027-01-31, dagmulktbelagt, 1 ‰ av verdien av delen, 400\u00a0000\u00a0kr, minst 3\u00a0000\u00a0kr: 3\u00a0000\u00a0kr per dag',
-      'ID 4: Delfrist B, 2027-02-28, dagmulktbelagt, avtalt 2\u00a0500,50\u00a0kr per dag: 2\u00a0500,50\u00a0kr per dag',
-    ]);
-    await skript('kontraktsfrister', prosjekt, 'kontraktssum', '120000000');
-    await skript(
-      'kontraktsfrister',
-      prosjekt,
-      'rett',
-      '2',
-      '--dato',
-      '2026-12-20',
-      '--dagmulktbelagt'
-    );
-    // En retting av navnet og datoen lar satsen stå; --prosjekt virker som argumentet.
-    await skript(
-      'kontraktsfrister',
-      '--prosjekt',
-      prosjekt,
-      'rett',
-      '1',
-      '--frist',
-      'Overtakelse',
-      '--dato',
-      '2027-07-01'
-    );
-    await skript('kontraktsfrister', prosjekt, 'rett', '4', '--ikke-dagmulktbelagt');
-    const tabell = await lesFristtabell(drift.pool, prosjekt);
-    expect(tabell.kontraktssum).toBe(120_000_000);
-    expect(
-      tabell.frister.map((f) => [f.fristId, f.nummer, f.navn, f.dato, f.dagmulktbelagt, f.sats])
-    ).toEqual([
-      [1, 'E.1', 'Overtakelse', '2027-07-01', true, 120_000],
-      [2, null, 'Tett bygg', '2026-12-20', true, null],
-      [3, null, 'Delfrist A', '2027-01-31', true, 3000],
-      [4, null, 'Delfrist B', '2027-02-28', false, null],
-    ]);
-    expect(tabell.frister[0]?.satsopplysninger).toEqual({
-      grunnlag: 'kontraktssum',
-      promille: 1,
-      minstebeloep: 3000,
-    });
-    await skript('kontraktsfrister', prosjekt, 'rett', '2', '--nummer', 'E.2');
-    await expect(
-      skript('kontraktsfrister', prosjekt, 'rett', '3', '--nummer', 'E.2')
-    ).rejects.toThrow(/nummeret i kontrakten \(52083\)/);
-    await expect(
-      skript('kontraktsfrister', prosjekt, 'rett', '3', '--nummer', 'E.3\t')
-    ).rejects.toThrow(/\(52082\)/);
-    // Tabellen holder nummeret unikt i prosjektet også uten prosedyren, og flere frister kan være uten.
-    expect(
-      await avvisning(
-        o.datalag.base.pool
-          .request()
-          .input('p', prosjekt)
-          .query(
-            "INSERT koe.kontraktsfrist (prosjekt_id, frist_id, nummer, navn, dato, dagmulktbelagt) VALUES (@p, 9, N'E.2', N'X', '2027-01-01', 0)"
-          )
-      )
-    ).toBe(2601);
-    await skript('kontraktsfrister', prosjekt, 'rett', '1', '--uten-nummer');
-    expect(
-      (await lesFristtabell(drift.pool, prosjekt)).frister.map((f) => [f.fristId, f.nummer])
-    ).toEqual([
-      [1, null],
-      [2, 'E.2'],
-      [3, null],
-      [4, null],
-    ]);
-    expect(tabell.frister[3]?.satsopplysninger).toBeNull();
-  });
+  // U-12, D-8 og G-13 i BF-54 og #3248: satsen registreres én gang for hver type frist. ID-en er det
+  // tekniske valget i #721: tildelt av basen, og den står når fristen rettes. Fristens ID er teknisk;
+  // kontraktens nummer og navnet er betegnelsen (KA-U79).
+  describe('kontraktsfrister', () => {
+    const frister = (prosjekt: string, ...a: string[]) =>
+      skript('kontraktsfrister', prosjekt, ...a);
+    const ny = (prosjekt: string, navn: string, type: string, ...a: string[]) =>
+      frister(
+        prosjekt,
+        'ny',
+        ...['--frist', navn, '--dato', '2027-06-30', '--fristtype', type],
+        ...(a.length ? a : ['--dagmulktbelagt'])
+      );
+    const les = (prosjekt: string) => lesFristtabell(drift.pool, prosjekt);
+    /** Dagmulkten per dag for hver frist. */
+    const dagmulkten = async (prosjekt: string) =>
+      Object.fromEntries((await les(prosjekt)).frister.map((f) => [f.navn, f.sats]));
 
-  it('kontraktsfrister avviser en sats som ikke passer, et navn som finnes, en dato og en ID som ikke finnes', async () => {
-    const { prosjekt } = await nyttProsjekt([]);
-    const ny = (...a: string[]) =>
-      skript('kontraktsfrister', prosjekt, 'ny', '--dato', '2027-06-30', ...a);
-    await expect(
-      ny('--frist', 'S', '--ikke-dagmulktbelagt', '--promille', '1', '--minstebeloep', '3000')
-    ).rejects.toThrow(/bare en dagmulktbelagt frist/);
-    await expect(ny('--frist', 'S')).rejects.toThrow(
-      /Oppgi --dagmulktbelagt eller --ikke-dagmulktbelagt/
-    );
-    await expect(ny('--frist', 'S', '--dagmulktbelagt', '--ikke-dagmulktbelagt')).rejects.toThrow(
-      /enten/
-    );
-    await expect(
-      ny('--frist', 'S', '--dagmulktbelagt', '--standardsats', '--promille', '2')
-    ).rejects.toThrow(/--standardsats kan ikke stå sammen/);
-    await expect(ny('--frist', 'S', '--ikke-dagmulktbelagt', '--standardsats')).rejects.toThrow(
-      /bare en dagmulktbelagt frist/
-    );
-    await expect(
-      ny('--frist', 'S', '--ikke-dagmulktbelagt', '--nummer', 'E.1', '--uten-nummer')
-    ).rejects.toThrow(/enten --nummer eller --uten-nummer/);
-    await expect(
-      ny('--frist', 'S', '--dagmulktbelagt', '--promille', '100000', '--minstebeloep', '0')
-    ).rejects.toThrow(/høyst 5 sifre/);
-    await expect(ny('--frist', 'S', '--dagmulktbelagt', '--promille', '1')).rejects.toThrow(
-      /--promille og --minstebeloep/
-    );
-    await expect(
-      ny('--frist', 'S', '--dagmulktbelagt', '--beloep-per-dag', '10', '--promille', '1')
-    ).rejects.toThrow(/--beloep-per-dag kan ikke stå sammen/);
-    await expect(
-      ny('--frist', 'S', '--dagmulktbelagt', '--beloep-per-dag', '10,5')
-    ).rejects.toThrow(/punktum/);
-    await expect(
-      skript('kontraktsfrister', prosjekt, 'ny', '--frist', 'S', '--dato', '2027-02-30')
-    ).rejects.toThrow(/ÅÅÅÅ-MM-DD/);
-    await expect(
-      skript('kontraktsfrister', prosjekt, 'ny', '--frist', 'S', '--dato', '0000-01-01')
-    ).rejects.toThrow(/ÅÅÅÅ-MM-DD/);
-    const utenDagmulkt = (navn: string) => ny('--frist', navn, '--ikke-dagmulktbelagt');
-    await expect(utenDagmulkt(' S')).rejects.toThrow(/Fristens navn .*\(52076\)/);
-    await expect(utenDagmulkt('S\nT')).rejects.toThrow(/\(52076\)/);
-    await utenDagmulkt('S');
-    await utenDagmulkt('T');
-    await expect(utenDagmulkt('S')).rejects.toThrow(/alt en frist med det navnet \(52079\)/);
-    await expect(skript('kontraktsfrister', prosjekt, 'rett', '2', '--frist', 'S')).rejects.toThrow(
-      /\(52079\)/
-    );
-    await expect(skript('kontraktsfrister', prosjekt, 'rett', '7', '--frist', 'S')).rejects.toThrow(
-      /ingen frist med ID-en 7/
-    );
-    await expect(skript('kontraktsfrister', prosjekt, 'rett', '1')).rejects.toThrow(
-      /Oppgi det som skal rettes/
-    );
-    await expect(skript('kontraktsfrister', 'p-finnes-ikke')).rejects.toThrow(/\(52073\)/);
-    // Prosedyren prøver formen på grunnlaget før `=`, som ser bort fra mellomrom til slutt.
-    expect(
-      await avvisning(
-        drift.pool
+    it('registrerer satsene og fristene med ID, retter dem uten å endre ID-en og viser dagmulkten', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      linjer.length = 0;
+      await frister(prosjekt);
+      expect(linjer).toEqual([
+        'Kontraktssum: (ikke satt)',
+        'Sats for overtakelsesfrist: (ikke satt)',
+        'Sats for delfrist: (ikke satt)',
+        'Ingen frister er registrert.',
+      ]);
+      await ny(prosjekt, 'Sluttfrist', 'overtakelsesfrist', '--nummer', 'E.1', '--dagmulktbelagt');
+      await ny(prosjekt, 'Tett bygg', 'delfrist', '--ikke-dagmulktbelagt');
+      await ny(prosjekt, 'Delfrist A', 'delfrist', '--dagmulktbelagt', '--delens-verdi', '400000');
+      await ny(prosjekt, 'Delfrist B', 'delfrist');
+      await ny(prosjekt, 'Utomhus', 'overtakelsesfrist');
+      await frister(prosjekt, 'dagmulktsats', 'overtakelsesfrist', '--standardsats');
+      linjer.length = 0;
+      await frister(prosjekt, 'dagmulktsats', 'delfrist', '--standardsats');
+      await frister(prosjekt);
+      expect(linjer).toEqual([
+        `Satsen for delfrist i ${prosjekt} er lagret: 1 ‰ av verdien av delen, minst 1\u00a0500\u00a0kr.`,
+        'Kontraktssum: (ikke satt)',
+        'Sats for overtakelsesfrist: 1 ‰ av kontraktssummen, minst 3\u00a0000\u00a0kr',
+        'Sats for delfrist: 1 ‰ av verdien av delen, minst 1\u00a0500\u00a0kr',
+        'ID 1: E.1 Sluttfrist, 2027-06-30, overtakelsesfrist, dagmulktbelagt: kontraktssummen mangler',
+        'ID 2: Tett bygg, 2027-06-30, delfrist, ikke dagmulktbelagt',
+        'ID 3: Delfrist A, 2027-06-30, delfrist, dagmulktbelagt, verdien av delen er 400\u00a0000\u00a0kr: 1\u00a0500\u00a0kr per dag',
+        'ID 4: Delfrist B, 2027-06-30, delfrist, dagmulktbelagt: verdien av delen mangler',
+        'ID 5: Utomhus, 2027-06-30, overtakelsesfrist, dagmulktbelagt: kontraktssummen mangler',
+      ]);
+
+      await frister(prosjekt, 'kontraktssum', '120000000');
+      await frister(prosjekt, 'rett', '2', '--dato', '2026-12-20', '--dagmulktbelagt');
+      // --prosjekt virker som argumentet. En retting av navnet og datoen lar resten stå.
+      await skript(
+        'kontraktsfrister',
+        ...['--prosjekt', prosjekt, 'rett', '3', '--frist', 'Delfrist C', '--dato', '2027-07-01']
+      );
+      expect(
+        (await les(prosjekt)).frister.map((f) => [f.fristId, f.nummer, f.navn, f.dato, f.sats])
+      ).toEqual([
+        [1, 'E.1', 'Sluttfrist', '2027-06-30', 120_000],
+        [2, null, 'Tett bygg', '2026-12-20', null],
+        [3, null, 'Delfrist C', '2027-07-01', 1500],
+        [4, null, 'Delfrist B', '2027-06-30', null],
+        [5, null, 'Utomhus', '2027-06-30', 120_000],
+      ]);
+
+      // En frist som ikke lenger er en dagmulktbelagt delfrist, mister verdien av delen.
+      await frister(prosjekt, 'rett', '3', '--fristtype', 'overtakelsesfrist');
+      expect((await les(prosjekt)).frister[2]).toMatchObject({ delensVerdi: null, sats: 120_000 });
+    });
+
+    it('en delfrist uten verdien av delen lagres, satsen for delfristene står, og dagmulkten kan ikke regnes (resultat 5)', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      await frister(
+        prosjekt,
+        'dagmulktsats',
+        'delfrist',
+        ...['--promille', '0.5', '--minstebeloep', '1000']
+      );
+      await ny(prosjekt, 'Tett bygg', 'delfrist');
+      const tabell = await les(prosjekt);
+      expect(tabell.satser.delfrist).toEqual({ promille: 0.5, minstebeloep: 1000 });
+      expect(tabell.frister[0]).toMatchObject({ delensVerdi: null, sats: null });
+      await frister(prosjekt, 'rett', '1', '--delens-verdi', '4000000');
+      expect(await dagmulkten(prosjekt)).toEqual({ 'Tett bygg': 2000 });
+    });
+
+    it('en frist som legges til senere, får satsen for typen sin, også et fast beløp (resultat 3 og 6)', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      await frister(prosjekt, 'kontraktssum', '10000000');
+      await frister(prosjekt, 'dagmulktsats', 'overtakelsesfrist', '--standardsats');
+      await frister(prosjekt, 'dagmulktsats', 'delfrist', '--beloep-per-dag', '2500.50');
+      await ny(prosjekt, 'Overtakelse', 'overtakelsesfrist');
+      await ny(prosjekt, 'Tett bygg', 'delfrist');
+      expect(await dagmulkten(prosjekt)).toEqual({ Overtakelse: 10_000, 'Tett bygg': 2500.5 });
+    });
+
+    it('en sats kan endres og fjernes når kontrakten ikke har saker, og den andre satsen står', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      await frister(prosjekt, 'dagmulktsats', 'overtakelsesfrist', '--standardsats');
+      await frister(prosjekt, 'dagmulktsats', 'delfrist', '--standardsats');
+      await frister(prosjekt, 'dagmulktsats', 'overtakelsesfrist', '--beloep-per-dag', '9000');
+      await frister(prosjekt, 'dagmulktsats', 'delfrist', '--uten-sats');
+      expect((await les(prosjekt)).satser).toEqual({
+        overtakelsesfrist: { beloepPerDag: 9000 },
+        delfrist: null,
+      });
+    });
+
+    it('satsene avvises når en annen har endret dem siden de ble lest (G-12)', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      const { satser: lest } = await les(prosjekt);
+      const foerst = { ...lest, delfrist: STANDARDSATSER.delfrist };
+      await settDagmulktsatser(drift.pool, prosjekt, foerst, lest);
+      await expect(
+        settDagmulktsatser(drift.pool, prosjekt, { ...lest, delfrist: { beloepPerDag: 1 } }, lest)
+      ).rejects.toThrow(/\(52097\)/);
+      expect((await les(prosjekt)).satser).toEqual(foerst);
+    });
+
+    // T-2 i BF-54 er åpen, og #3248 krever at den er avklart før satsene kan endres.
+    it('en registrert sats kan ikke endres når kontrakten har saker, men en som mangler, kan registreres', async () => {
+      const { prosjekt: p } = await nyttProsjekt([]);
+      const { satser: lest } = await les(p);
+      const satser = { ...lest, overtakelsesfrist: STANDARDSATSER.overtakelsesfrist };
+      await settDagmulktsatser(drift.pool, p, satser, lest);
+      await o.datalag.base.pool
+        .request()
+        .input('p', p)
+        .query('INSERT koe.prosjekt_med_saker (prosjekt_id) VALUES (@p)');
+      for (const overtakelsesfrist of [null, { beloepPerDag: 1 }, { promille: 1, minstebeloep: 1 }])
+        await expect(
+          settDagmulktsatser(drift.pool, p, { ...satser, overtakelsesfrist }, satser)
+        ).rejects.toThrow(/har saker.*\(52099\)/);
+      const begge = { ...satser, delfrist: STANDARDSATSER.delfrist };
+      await settDagmulktsatser(drift.pool, p, begge, satser);
+      expect((await les(p)).satser).toEqual(begge);
+    });
+
+    it('basen avviser satser som ikke har en gyldig form, også uten prosedyren', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      const promille = { promille: 1, minstebeloep: 3000 };
+      for (const satser of [
+        null,
+        {},
+        ['x'],
+        [{ ...promille }],
+        [{ fristtype: 'annet', ...promille }],
+        [{ fristtype: 'delfrist ', ...promille }],
+        [
+          { fristtype: 'delfrist', ...promille },
+          { fristtype: 'delfrist', beloep_per_dag: 1 },
+        ],
+        [{ fristtype: 'delfrist' }],
+        [{ fristtype: 'delfrist', promille: 1 }],
+        [{ fristtype: 'delfrist', promille: 0, minstebeloep: 3000 }],
+        [{ fristtype: 'delfrist', promille: 1, minstebeloep: -1 }],
+        [{ fristtype: 'delfrist', beloep_per_dag: 0 }],
+        [{ fristtype: 'delfrist', ...promille, beloep_per_dag: 1 }],
+      ]) {
+        const kall = drift.pool
           .request()
           .input('prosjekt', prosjekt)
-          .input('frist_id', null)
-          .input('nummer', null)
-          .input('navn', 'U')
-          .input('dato', '2027-01-01')
-          .input('dagmulktbelagt', true)
-          .input('satsgrunnlag', 'fast_beloep ')
-          .input('promille', null)
-          .input('minstebeloep', null)
-          .input('delens_verdi', null)
-          .input('beloep_per_dag', 10)
-          .execute('koe_drift.sett_kontraktsfrist')
-      )
-    ).toBe(52078);
-    await expect(skript('kontraktsfrister', prosjekt, 'rett', '0')).rejects.toThrow(
-      /positivt heltall/
-    );
-    await expect(skript('kontraktsfrister', prosjekt, 'fjern', '--frist', 'S')).rejects.toThrow(
-      /--frist gjelder bare/
-    );
-    await expect(skript('kontraktsfrister', prosjekt, 'kontraktssum', '0')).rejects.toThrow(
-      /\(52075\)/
-    );
-    await expect(skript('kontraktsparter', prosjekt, '--frist', 'S')).rejects.toThrow(
-      /--frist gjelder bare «kontraktsfrister»/
-    );
-    expect((await lesFristtabell(drift.pool, prosjekt)).frister.map((f) => f.navn)).toEqual([
-      'S',
-      'T',
-    ]);
-    // Tabellen avviser en sats som ikke passer med grunnlaget, også uten prosedyren.
-    for (const verdier of [
-      "0, N'kontraktssum', 1, 3000, NULL, NULL",
-      "1, N'kontraktssum', 1, NULL, NULL, NULL",
-      "1, N'fast_beloep', 1, NULL, NULL, 10",
-      "1, N'delens_verdi', 1, 3000, NULL, NULL",
-      '0, NULL, 1, NULL, NULL, NULL',
-      // Formen på grunnlaget prøves før `=`, og et ukjent grunnlag avvises (#1883).
-      "1, N'fast_beloep ', NULL, NULL, NULL, 10",
-      "0, N'annet', NULL, NULL, NULL, NULL",
-    ])
+          .input('satser', satser && JSON.stringify(satser))
+          .execute('koe_drift.sett_dagmulktsatser');
+        expect(await avvisning(kall), JSON.stringify(satser)).toBe(52078);
+      }
+      for (const verdier of [
+        "N'delfrist ', 1, 3000, NULL",
+        "N'annet', 1, 3000, NULL",
+        "N'delfrist', NULL, NULL, NULL",
+        "N'delfrist', 1, NULL, NULL",
+        "N'delfrist', 1, 3000, 10",
+      ])
+        expect(
+          await avvisning(
+            o.datalag.base.pool
+              .request()
+              .input('p', prosjekt)
+              .query(
+                `INSERT koe.dagmulktsats (prosjekt_id, fristtype, promille, minstebeloep, beloep_per_dag) VALUES (@p, ${verdier})`
+              )
+          ),
+          verdier
+        ).toBe(547);
+    });
+
+    it('verdien av delen gjelder bare en dagmulktbelagt delfrist, og fristen har en av de to typene (resultat 4)', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      const verdi = ['--delens-verdi', '400000'];
+      await expect(
+        ny(prosjekt, 'S', 'overtakelsesfrist', '--dagmulktbelagt', ...verdi)
+      ).rejects.toThrow(/\(52098\)/);
+      await expect(
+        ny(prosjekt, 'S', 'delfrist', '--ikke-dagmulktbelagt', ...verdi)
+      ).rejects.toThrow(/\(52098\)/);
+      await expect(
+        ny(prosjekt, 'S', 'delfrist', '--dagmulktbelagt', '--delens-verdi', '0')
+      ).rejects.toThrow(/\(52098\)/);
+      await expect(ny(prosjekt, 'S', 'sluttfrist')).rejects.toThrow(/ikke sluttfrist/);
+      await expect(
+        frister(prosjekt, 'ny', '--frist', 'S', '--dato', '2027-06-30', '--dagmulktbelagt')
+      ).rejects.toThrow(/--fristtype må oppgis/);
+      for (const verdier of [
+        "N'overtakelsesfrist', 1, 1",
+        "N'delfrist', 0, 1",
+        "N'delfrist', 1, 0",
+        "N'delfrist ', 1, NULL",
+        "N'annet', 1, NULL",
+      ])
+        expect(
+          await avvisning(
+            o.datalag.base.pool
+              .request()
+              .input('p', prosjekt)
+              .query(
+                `INSERT koe.kontraktsfrist (prosjekt_id, frist_id, navn, dato, fristtype, dagmulktbelagt, delens_verdi) VALUES (@p, 9, N'X', '2027-01-01', ${verdier})`
+              )
+          ),
+          verdier
+        ).toBe(547);
+      expect((await les(prosjekt)).frister).toEqual([]);
+    });
+
+    it('nummeret i kontrakten er unikt, og en frist kan være uten', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      for (const navn of ['S', 'T', 'U']) await ny(prosjekt, navn, 'delfrist');
+      await frister(prosjekt, 'rett', '1', '--nummer', 'E.1');
+      await frister(prosjekt, 'rett', '2', '--nummer', 'E.2');
+      await expect(frister(prosjekt, 'rett', '3', '--nummer', 'E.2')).rejects.toThrow(
+        /nummeret i kontrakten \(52083\)/
+      );
+      await expect(frister(prosjekt, 'rett', '3', '--nummer', 'E.3\t')).rejects.toThrow(
+        /\(52082\)/
+      );
+      // Tabellen holder nummeret unikt i prosjektet også uten prosedyren.
       expect(
         await avvisning(
           o.datalag.base.pool
             .request()
             .input('p', prosjekt)
             .query(
-              `INSERT koe.kontraktsfrist (prosjekt_id, frist_id, navn, dato, dagmulktbelagt, satsgrunnlag, promille, minstebeloep, delens_verdi, beloep_per_dag) VALUES (@p, 9, N'X', '2027-01-01', ${verdier})`
+              "INSERT koe.kontraktsfrist (prosjekt_id, frist_id, nummer, navn, dato, fristtype, dagmulktbelagt) VALUES (@p, 9, N'E.2', N'X', '2027-01-01', N'delfrist', 0)"
             )
         )
-      ).toBe(547);
+      ).toBe(2601);
+      await frister(prosjekt, 'rett', '1', '--uten-nummer');
+      expect((await les(prosjekt)).frister.map((f) => [f.fristId, f.nummer])).toEqual([
+        [1, null],
+        [2, 'E.2'],
+        [3, null],
+      ]);
+    });
+
+    it('avviser flagg som ikke passer sammen, en ugyldig dato, et navn som finnes, og et ukjent prosjekt', async () => {
+      const { prosjekt } = await nyttProsjekt([]);
+      const sats = (...a: string[]) => frister(prosjekt, 'dagmulktsats', 'delfrist', ...a);
+      for (const flagg of [
+        [],
+        ['--standardsats', '--promille', '2'],
+        ['--beloep-per-dag', '10', '--minstebeloep', '1'],
+        ['--uten-sats', '--standardsats'],
+      ])
+        await expect(sats(...flagg), flagg.join(' ')).rejects.toThrow(/Oppgi enten --standardsats/);
+      await expect(sats('--promille', '1')).rejects.toThrow(/Både --promille og --minstebeloep/);
+      await expect(sats('--promille', '100000', '--minstebeloep', '0')).rejects.toThrow(
+        /høyst 5 sifre/
+      );
+      await expect(sats('--beloep-per-dag', '10,5')).rejects.toThrow(/punktum/);
+      await expect(frister(prosjekt, 'dagmulktsats', '--standardsats')).rejects.toThrow(/mangler/);
+      await expect(ny(prosjekt, 'S', 'delfrist', '--standardsats')).rejects.toThrow(
+        /--standardsats gjelder bare «kontraktsfrister dagmulktsats»/
+      );
+      await expect(ny(prosjekt, 'S', 'delfrist', '--nummer', 'E')).rejects.toThrow(
+        /Oppgi --dagmulktbelagt eller --ikke-dagmulktbelagt/
+      );
+      await expect(
+        ny(prosjekt, 'S', 'delfrist', '--dagmulktbelagt', '--ikke-dagmulktbelagt')
+      ).rejects.toThrow(/enten/);
+      await expect(
+        ny(prosjekt, 'S', 'delfrist', '--dagmulktbelagt', '--nummer', 'E.1', '--uten-nummer')
+      ).rejects.toThrow(/enten --nummer eller --uten-nummer/);
+      for (const dato of ['2027-02-30', '0000-01-01'])
+        await expect(frister(prosjekt, 'ny', '--frist', 'S', '--dato', dato)).rejects.toThrow(
+          /ÅÅÅÅ-MM-DD/
+        );
+      await expect(ny(prosjekt, ' S', 'delfrist')).rejects.toThrow(/Fristens navn .*\(52076\)/);
+      await expect(ny(prosjekt, 'S\nT', 'delfrist')).rejects.toThrow(/\(52076\)/);
+      await ny(prosjekt, 'S', 'delfrist');
+      await ny(prosjekt, 'T', 'delfrist');
+      await expect(ny(prosjekt, 'S', 'delfrist')).rejects.toThrow(
+        /alt en frist med det navnet \(52079\)/
+      );
+      await expect(frister(prosjekt, 'rett', '2', '--frist', 'S', '--nummer', 'X')).rejects.toThrow(
+        /\(52079\)/
+      );
+      await expect(frister(prosjekt, 'rett', '7', '--frist', 'S')).rejects.toThrow(
+        /ingen frist med ID-en 7/
+      );
+      await expect(frister(prosjekt, 'rett', '1')).rejects.toThrow(/Oppgi det som skal rettes/);
+      await expect(frister(prosjekt, 'rett', '0')).rejects.toThrow(/positivt heltall/);
+      await expect(frister('p-finnes-ikke')).rejects.toThrow(/\(52073\)/);
+      await expect(frister(prosjekt, 'fjern', '--frist', 'S')).rejects.toThrow(
+        /--frist gjelder bare/
+      );
+      await expect(frister(prosjekt, 'kontraktssum', '0')).rejects.toThrow(/\(52075\)/);
+      await expect(skript('kontraktsparter', prosjekt, '--frist', 'S')).rejects.toThrow(
+        /--frist gjelder bare «kontraktsfrister»/
+      );
+      expect((await les(prosjekt)).frister.map((f) => f.navn)).toEqual(['S', 'T']);
+    });
   });
 
   // Det tekniske valget i #721: et krav kan vise til fristen når prosjektet har saker.
   it('kontraktsfrister fjerner en frist bare så lenge prosjektet ikke har saker', async () => {
     const { prosjekt } = await nyttProsjekt([]);
     const ikke = '--ikke-dagmulktbelagt';
-    await skript('kontraktsfrister', prosjekt, 'ny', '--frist', 'S', '--dato', '2027-06-30', ikke);
+    await skript(
+      'kontraktsfrister',
+      prosjekt,
+      'ny',
+      '--frist',
+      'S',
+      '--dato',
+      '2027-06-30',
+      '--fristtype',
+      'delfrist',
+      ikke
+    );
     await skript('kontraktsfrister', prosjekt, 'fjern', '1');
     expect((await lesFristtabell(drift.pool, prosjekt)).frister).toEqual([]);
     await expect(skript('kontraktsfrister', prosjekt, 'fjern', '1')).rejects.toThrow(/\(52080\)/);
@@ -1692,6 +1837,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'Sluttfrist',
       '--dato',
       '2027-06-30',
+      '--fristtype',
+      'overtakelsesfrist',
       ikke
     );
     await opprettKjernesak(o);
@@ -1706,6 +1853,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     for (const [prosedyre, inn] of [
       ['koe_drift.sett_kontraktssum', { prosjekt: o.prosjekt.id, kontraktssum: 1 }],
       ['koe_drift.fjern_kontraktsfrist', { prosjekt: o.prosjekt.id, frist_id: 1 }],
+      ['koe_drift.sett_dagmulktsatser', { prosjekt: o.prosjekt.id, satser: '[]' }],
       ['koe_drift.kontraktsfrister', { prosjekt: o.prosjekt.id }],
     ] as const) {
       const r = o.datalag.kjoeretid.pool.request();
@@ -1755,32 +1903,34 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
           te_opplysninger: '{"organisasjonsnummer":"123456789","epost":"post@te.example"}',
         },
         kontraktssum: 12_000_000.5,
+        satser: {
+          overtakelsesfrist: { promille: 1, minstebeloep: 3000 },
+          delfrist: { beloepPerDag: 2500.5 },
+        },
         frister: [
           {
             nummer: 'E.1.1',
             navn: 'Overtakelse',
             dato: '2028-06-30',
+            fristtype: 'overtakelsesfrist',
             dagmulktbelagt: true,
-            satsopplysninger: { grunnlag: 'kontraktssum', promille: 1, minstebeloep: 3000 },
+            delensVerdi: null,
           },
           {
             nummer: null,
             navn: 'Tett bygg',
             dato: '2027-10-01',
+            fristtype: 'delfrist',
             dagmulktbelagt: true,
-            satsopplysninger: {
-              grunnlag: 'delens_verdi',
-              promille: 0.5,
-              minstebeloep: 1500,
-              delensVerdi: 4_000_000,
-            },
+            delensVerdi: 4_000_000,
           },
           {
             nummer: null,
             navn: 'Oppstart',
             dato: '2027-01-04',
+            fristtype: 'delfrist',
             dagmulktbelagt: false,
-            satsopplysninger: null,
+            delensVerdi: null,
           },
         ],
         ...endring,
@@ -1800,6 +1950,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
                 (SELECT COUNT(*) FROM koe.kopimottaker) AS kopimottakere,
                 (SELECT COUNT(*) FROM koe.partsopplysninger) AS partsopplysninger,
                 (SELECT COUNT(*) FROM koe.kontraktssum) AS summer,
+                (SELECT COUNT(*) FROM koe.dagmulktsats) AS satser,
                 (SELECT COUNT(*) FROM koe.kontraktsfrist) AS frister`
       );
       return svar.recordset[0];
@@ -1872,14 +2023,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       });
       const tabell = await lesFristtabell(drift.pool, prosjekt);
       expect(tabell.kontraktssum).toBe(12_000_000.5);
+      expect(tabell.satser).toEqual(k.satser);
       expect(
         tabell.frister
-          .map(({ nummer, navn, dato, dagmulktbelagt, satsopplysninger }) => ({
+          .map(({ nummer, navn, dato, fristtype, dagmulktbelagt, delensVerdi }) => ({
             nummer,
             navn,
             dato,
+            fristtype,
             dagmulktbelagt,
-            satsopplysninger,
+            delensVerdi,
           }))
           .sort(
             (x, y) =>
@@ -2028,8 +2181,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     describe('et Catenda-prosjekt som er i bruk (DL-U17 punkt 3)', () => {
       it('avvises med navnet og ID-en til kontrakten som har det, før Catenda kalles', async () => {
         const k = nyKontrakt();
+        k.parter.kontraktsnavn = 'Rehab 100% skole';
         const { prosjekt } = await registrer(k);
-        const melding = `Catenda-prosjektet er i bruk av kontrakten «K201 Totalentreprise» med prosjekt-ID-en ${prosjekt} (52091).`;
+        const melding = `Catenda-prosjektet er i bruk av kontrakten «Rehab 100% skole» med prosjekt-ID-en ${prosjekt} (52091).`;
         catendaKall = 0;
         expect(await avvisning(registrer(nyKontrakt({ catendaProsjekt: k.catendaProsjekt })))).toBe(
           melding
@@ -2103,7 +2257,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         expect(boardene).toHaveLength(0);
 
         const teamFoer = (await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team;
-        await expect(endreKontraktsteam(avhengigheter(), o.prosjekt.id, t)).rejects.toThrow(feil);
+        await expect(
+          endreKontraktsteam(avhengigheter(), o.prosjekt.id, t, teamFoer)
+        ).rejects.toThrow(feil);
         expect((await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team).toEqual(teamFoer);
       });
 
@@ -2112,7 +2268,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         const feil = await endreKontraktsteam(
           avhengigheter(),
           o.prosjekt.id,
-          valg([BH_TEAM], [TE_TEAM])
+          valg([BH_TEAM], [TE_TEAM]),
+          (await lesKontraktsteam(drift.pool, o.prosjekt.id))!.team
         ).catch((x: unknown) => x);
         expect((feil as Registreringsfeil).nummer).toBe(52064);
       });
@@ -2129,9 +2286,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       ['{}', 52092],
       ['["S"]', 52092],
       ['[{"navn":"S","dato":"2027-06-30"}]', 52077],
+      ['[{"navn":"S","dato":"2027-06-30","dagmulktbelagt":true}]', 52077],
+      ['[{"navn":"S","dato":"2027-06-30","dagmulktbelagt":true,"fristtype":"delfrist "}]', 52077],
       [
-        '[{"navn":"S","dato":"2027-06-30","dagmulktbelagt":true,"satsgrunnlag":"fast_beloep","beloep_per_dag":"x"}]',
-        52078,
+        '[{"navn":"S","dato":"2027-06-30","dagmulktbelagt":true,"fristtype":"delfrist","delens_verdi":"x"}]',
+        52098,
       ],
     ])('prosedyren avviser fristlisten %s med %i', async (frister, nummer) => {
       const kall = drift.pool

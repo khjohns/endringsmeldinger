@@ -70,6 +70,7 @@ const UTEN_TRIGGER: Record<string, string> = {
     'Sesjonen slettes ved utlogging, når den er utløpt og når tilgangen tilbakekalles, og lesingen flytter utløpet fram (B-19, #656, #1806).',
   app_oauth_attempts:
     'Innloggingsforsøket slettes når det brukes, og når det er utløpt (B-19, #656).',
+  dagmulktsats: 'Driften setter og retter satsene for dagmulkten (GFK-U29, #3248).',
   kontraktsfrist:
     'Driften registrerer og retter fristene, og fjerner en frist så lenge prosjektet ikke har saker (GFK-U22, #721).',
   kopimottaker: 'Drift fører kopilistene for nye brev (LV-U88).',

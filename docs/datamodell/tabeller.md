@@ -38,6 +38,7 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | [`koe.vedlegg`](#koevedlegg) | SQL Server | transaksjon | i bruk | Ja | Nei |
 | [`koe.vedlegg_uten_sak`](#koevedlegg_uten_sak) | SQL Server | transaksjon | i bruk | Ja | Nei |
 | [`koe.kontraktsfrist`](#koekontraktsfrist) | SQL Server | grunndata | i bruk | Nei | Ja |
+| [`koe.dagmulktsats`](#koedagmulktsats) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.kontraktssum`](#koekontraktssum) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.kontraktsparter`](#koekontraktsparter) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.kopimottaker`](#koekopimottaker) | SQL Server | grunndata | i bruk | Nei | Ja |
@@ -180,10 +181,10 @@ Entreprisekontraktene (BF-54, D-1). `id` er prosjektgrensen i alle tabellene med
 | Status | uavklart |
 | Hvor fra appen lagres og redigeres | Driften registrerer prosjektet med skriptet `server/registrering.ts`, som kaller `koe_drift.registrer_prosjekt`; bare `koe_driftsrolle` kan kjøre den (F-1, #820). En ny registrering skriver over navnet og beskrivelsen, men endrer ikke virksomheten eller om kontrakten er aktiv. Det siste gjør bare `koe_drift.sett_kontrakt_aktiv`, kalt fra `server/kontraktsstatus.ts` (DL-U20, #3233). Skriptet sier fra når `--organisasjon` er en annen (#836). Prosedyren kan ta imot prosjektet kontrakten hører til, og `koe_drift.flytt_kontrakt` bytter det. Skriptet bruker ikke dem ennå (#3245). |
 | Data fra Catenda | Nei. Navnet oppgis av driften med `--navn` til `server/registrering.ts`. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (id). Viser til: samleprosjekt_id → koe.samleprosjekt.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.saksantall.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.webhookstatus.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (id). Viser til: samleprosjekt_id → koe.samleprosjekt.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.dagmulktsats.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.saksantall.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.webhookstatus.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`, og `koe_drift.rett_prosjektnavn`); database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_drift.sett_kontrakt_aktiv`); database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`) |
+| Skrives av | database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`); database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.rett_prosjektnavn`, kalt fra `server/registrering.ts`); database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_drift.sett_kontrakt_aktiv`); database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`. K 22.12: `server/tester/kontraktsstatus.test.ts`. |
 
@@ -229,12 +230,12 @@ Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har `c
 | --- | --- |
 | Type | grunndata |
 | Status | uavklart |
-| Hvor fra appen lagres og redigeres | Driften setter teamene med skriptet `server/registrering.ts`, som kontrollerer dem mot Catenda-prosjektet og kaller `koe_drift.sett_kontraktsteam`, direkte eller gjennom `koe_drift.registrer_prosjekt` (F-1, #820). Begge sider må ha minst ett team. Skriptet krever `--en-totalentreprenoer`, driftens bekreftelse på at alle TE-teamene hører til samme totalentreprenør (DL-U14). Uten saker erstatter listen teamene; står prosjektet i `koe.prosjekt_med_saker`, kan de bare få nye team (svaret 18.10 i #764). Byttes Catenda-prosjektet, må teamene oppgis på nytt (#836). |
+| Hvor fra appen lagres og redigeres | Driften setter teamene med skriptet `server/registrering.ts`, som kontrollerer dem mot Catenda-prosjektet og kaller `koe_drift.sett_kontraktsteam`, eller ved registreringen `koe_drift.registrer_prosjekt` (F-1, #820). Teamene avvises når en annen har endret dem siden de ble lest (#3302). Begge sider må ha minst ett team. Skriptet krever `--en-totalentreprenoer`, driftens bekreftelse på at alle TE-teamene hører til samme totalentreprenør (DL-U14). Uten saker erstatter listen teamene; står prosjektet i `koe.prosjekt_med_saker`, kan de bare få nye team (svaret 18.10 i #764). Byttes Catenda-prosjektet, må teamene oppgis på nytt (#836). |
 | Data fra Catenda | Delvis. Team-ID-en kommer fra Catenda; kontraktssiden settes av driften. Dataflyt: fra Catenda i C18, C19 (arket Dataflyt). |
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id, team_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningspakke.aktor_team_id (uten fremmednøkkel); koe.hendelse.aktor_team_id (uten fremmednøkkel); koe.notat.aktor_team_id (uten fremmednøkkel); koe.vedlegg.lastet_opp_team (uten fremmednøkkel); koe.vedlegg_uten_sak.lastet_opp_team (uten fremmednøkkel). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_kontraktsteam`, kalt fra `server/registrering.ts`); database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling`) |
+| Skrives av | database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.skriv_kontraktsteam`, kalt fra `server/registrering.ts` gjennom `sett_kontraktsteam`, `registrer_kontrakt` og `rett_kobling`); database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`. |
 
@@ -251,7 +252,7 @@ Koblingen mellom prosjektet i appen og Catenda-prosjektet, og om den er aktiv (a
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id); unik (catenda_project_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling`) |
+| Skrives av | database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.skriv_kobling`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt` og `rett_kobling`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/jobber.test.ts` og `server/tester/registrering.test.ts`. |
 
@@ -563,7 +564,7 @@ Vedleggene TE laster opp før saken finnes (#1037, svar 1 i #1487): filen, filna
 
 ### `koe.kontraktsfrist`
 
-Fristtabellen fra kontrakten (GFK-U18, #721): fristens ID i prosjektet, kontraktens nummer på fristen, navnet, datoen, om fristen er dagmulktbelagt, og opplysningene satsen regnes av (GFK-U16): promillen og minstebeløpet av kontraktssummen eller av verdien av delen, eller et avtalt fast beløp per dag. Basen tildeler ID-en, og den endres ikke. Den er en teknisk nøkkel; brevet viser fristen med kontraktens nummer og navnet (KA-U79). Driften registrerer og retter fristene etter bestilling fra byggherren (GFK-U22), og fjerner en frist bare så lenge prosjektet ikke har saker. Begge parter og leserollen leser dem (GFK-U23). Satsen i kroner regnes i `server/kontraktsfrister.ts`. Erstatter `koe.dagmulktssats`.
+Fristtabellen fra kontrakten (GFK-U29, #721): fristens ID i prosjektet, kontraktens nummer på fristen, navnet, datoen, om fristen er en overtakelsesfrist eller en delfrist, om den er dagmulktbelagt, og verdien av delen for en dagmulktbelagt delfrist. Typen avgjør hvilken sats i `koe.dagmulktsats` som gjelder. Basen tildeler ID-en, og den endres ikke. Den er en teknisk nøkkel; brevet viser fristen med kontraktens nummer og navnet (KA-U79). Driften registrerer og retter fristene etter bestilling fra byggherren, og fjerner en frist bare så lenge prosjektet ikke har saker. Begge parter og leserollen leser dem (GFK-U25). Dagmulkten i kroner regnes i `server/kontraktsfrister.ts`.
 
 | Felt | Innhold |
 | --- | --- |
@@ -574,13 +575,30 @@ Fristtabellen fra kontrakten (GFK-U18, #721): fristens ID i prosjektet, kontrakt
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, frist_id); unik (prosjekt_id, navn); unik indeks (prosjekt_id, nummer) WHERE ([nummer] IS NOT NULL). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Kontrakten er kilden. |
 | Personopplysninger | Ingen. |
-| Skrives av | database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.sett_kontraktsfrist`, kalt fra `server/registrering.ts`); database/migrasjoner/20261113100000_kontraktsfrister.sql (`koe_drift.fjern_kontraktsfrist`, kalt fra `server/registrering.ts`) |
+| Skrives av | database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql (`koe_drift.sett_kontraktsfrist`, kalt fra `server/registrering.ts`); database/migrasjoner/20261113100000_kontraktsfrister.sql (`koe_drift.fjern_kontraktsfrist`, kalt fra `server/registrering.ts`) |
 | Funn | — |
-| Belegg | L 13.11: migrasjonen. K 13.11: `server/tester/registrering.test.ts` og `server/tester/kontraktsfrister.test.ts`. |
+| Belegg | L 22.12: migrasjonen. K 22.12: `server/tester/registrering.test.ts` og `server/tester/kontraktsfrister.test.ts`. |
+
+### `koe.dagmulktsats`
+
+Satsen for dagmulkten i kontrakten, én rad for overtakelsesfristene og én for delfristene (GFK-U29, #3248): promillen og minstebeløpet, eller et avtalt fast beløp per dag. Promillen er av kontraktssummen for en overtakelsesfrist og av verdien av delen for en delfrist. Uten rad er satsen ikke registrert (GFK-U3). Driften setter satsene. Har prosjektet saker, kan en sats som er registrert, ikke endres (T-2 i BF-54). Begge parter og leserollen leser dem (GFK-U25).
+
+| Felt | Innhold |
+| --- | --- |
+| Type | grunndata |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | Driftsskriptet `server/registrering.ts kontraktsfrister <prosjekt> dagmulktsats`, og registreringen av kontrakten. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`. |
+| Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id, fristtype). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | nei. Kontrakten er kilden. |
+| Personopplysninger | Ingen. |
+| Skrives av | database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql (`koe_drift.sett_dagmulktsatser`, kalt fra `server/registrering.ts`) |
+| Funn | — |
+| Belegg | L 22.12: migrasjonen. K 22.12: `server/tester/registrering.test.ts`, `server/tester/kontraktsfrister.test.ts` og `server/tester/dagmulkt_oppgradering.test.ts`. |
 
 ### `koe.kontraktssum`
 
-Kontraktssummen i prosjektet, som satsen for en frist med grunnlaget `kontraktssum` regnes av (GFK-U16, § 40.3 a). Uten rad kan den satsen ikke regnes (GFK-U3). Driften setter og retter den (GFK-U22).
+Kontraktssummen i prosjektet, som promillen for overtakelsesfristene regnes av (GFK-U16, § 40.3 a). Uten rad kan den dagmulkten ikke regnes (GFK-U3). Driften setter og retter den (GFK-U22).
 
 | Felt | Innhold |
 | --- | --- |

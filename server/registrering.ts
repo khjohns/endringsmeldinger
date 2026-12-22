@@ -3,8 +3,8 @@
  * driftsskriptet som kaller dem (F-1, #820). Operasjonene tar ingen kommandolinjeflagg, så
  * driftsgrensesnittet kan bruke de samme kontrollene (BF-54 G-1): `registrerKontrakt`,
  * `registrerNyKontrakt`, `registrerWebhooker`, `kontrollerWebhooker`, `endreKontraktsteam`,
- * `rettProsjektnavn`, `rettKobling`, `settKontraktsparter`, `settKontraktssum`, `settKontraktsfrist`,
- * `rettKontraktsfrist` og `fjernKontraktsfrist`. De kjører prosedyrene i `koe_drift`, som
+ * `rettProsjektnavn`, `rettKobling`, `settKontraktsparter`, `settKontraktssum`, `settDagmulktsatser`,
+ * `settKontraktsfrist`, `rettKontraktsfrist` og `fjernKontraktsfrist`. De kjører prosedyrene i `koe_drift`, som
  * bare `koe_driftsrolle` kan kjøre. Tilgangen til dem kontrolleres av den som kaller.
  *
  * En operasjon som retter, får opplysningene slik de var da de ble lest (`lest`). Har en annen
@@ -20,7 +20,7 @@
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts webhooker oslobygg
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts prosjektnavn oslobygg --navn "Oslobygg"
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsteam oslobygg \
- *     [--bh … --te … --en-totalentreprenoer]
+ *     [--bh … --te … --en-totalentreprenoer [--lest <utgave>]]
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsparter oslobygg \
  *     [--byggherre "…" --totalentreprenoer "…" --kontraktsforkortelse K201
  *       --samme-totalentreprenoer --kontraktsnavn "…" --websak-saksnummer "…"
@@ -30,10 +30,11 @@
  *       --bh-opplysninger '{"organisasjonsnummer":"…","postadresse":{"adresse":"…",
  *         "postnummer":"…","poststed":"…"}}' --te-opplysninger '{}']
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts kontraktsfrister oslobygg \
- *     [kontraktssum <kroner> | ny | rett <frist-id> | fjern <frist-id>] \
- *     [--nummer E.1.2 | --uten-nummer] [--frist "Sluttfrist"] [--dato 2027-06-30] \
- *     [--ikke-dagmulktbelagt | --dagmulktbelagt [--standardsats | \
- *       --promille 1 --minstebeloep 3000 [--delens-verdi <kroner>] | --beloep-per-dag <kroner>]]
+ *     [kontraktssum <kroner> | dagmulktsats <fristtype> | ny | rett <frist-id> | fjern <frist-id>] \
+ *     [--standardsats | --promille 1 --minstebeloep 3000 | --beloep-per-dag <kroner> | --uten-sats] \
+ *     [--nummer E.1.2 | --uten-nummer] [--frist "Overtakelse"] [--dato 2027-06-30] \
+ *     [--fristtype overtakelsesfrist|delfrist] [--ikke-dagmulktbelagt | --dagmulktbelagt] \
+ *     [--delens-verdi <kroner>]
  *
  * `--mappe` kan bare utelates når prosjektet alt har en mappe i det samme biblioteket (LV-U106).
  * `KOE_DRIFT_TILKOBLING` er tilkoblingsstrengen for en bruker med
@@ -41,7 +42,8 @@
  * prosjektet med integrasjonens token (`catendaFraMiljoe`), som i Python, og med
  * `--board` boardet (#836). `--opprett-board` oppretter boardet i Catenda-prosjektet, og
  * begge setter opp typene og statusene i boardet (`BOARDETS_OPPSETT`, #3050).
- * Uten dem viser `kontraktsteam` teamene som står. Som i Python kan én `--bh` eller
+ * Uten dem viser `kontraktsteam` teamene som står, og utgaven av listen. Når kontrakten har team,
+ * oppgis utgaven med `--lest`, så en liste en annen har endret siden, ikke overskrives (G-12). Som i Python kan én `--bh` eller
  * `--te` ha flere team (`--bh a b`). Med `--en-totalentreprenoer` bekrefter drift at
  * alle TE-teamene hører til samme totalentreprenør, og uten den avvises teamene (DL-U14).
  * Biblioteket og mappen kontrolleres mot Catenda-prosjektet. `registrer` og `webhooker`
@@ -57,18 +59,17 @@
  * `{}` fjerner alle. Feltene er `organisasjonsnummer`, `organisasjonsform`,
  * `forretningsadresse` og `postadresse` med `adresse`, `postnummer` og `poststed`, `epost`
  * og `telefon` (#2937). Uten flagg vises innstillingene (LV-U88).
- * `kontraktsfrister` viser kontraktssummen og fristtabellen med satsen, setter
- * kontraktssummen, registrerer en ny frist, retter det som oppgis for en frist og
- * lar resten stå, eller fjerner en frist så lenge prosjektet ikke har saker (GFK-U16, GFK-U18, GFK-U22).
- * Med `--promille` og `--minstebeloep` regnes satsen av kontraktssummen, og med
- * `--delens-verdi` i tillegg av verdien av delen; `--beloep-per-dag` er et avtalt fast
- * beløp. `--standardsats` er 1 ‰ av kontraktssummen og minst 3000 kr etter § 40.3 a
- * (GFK-U16), skrevet som vanlige verdier; ellers oppgis promillen og minstebeløpet.
+ * `kontraktsfrister` viser kontraktssummen, satsene og fristtabellen med dagmulkten, setter
+ * kontraktssummen og satsen for en type frist, registrerer en ny frist, retter det som oppgis for en frist og
+ * lar resten stå, eller fjerner en frist så lenge prosjektet ikke har saker (GFK-U29).
+ * `dagmulktsats` gjelder alle fristene av typen (U-12 i BF-54). Promillen er av kontraktssummen for
+ * overtakelsesfrister og av `--delens-verdi` for delfrister; `--beloep-per-dag` er et avtalt fast
+ * beløp. `--standardsats` er `STANDARDSATSER`, skrevet som vanlige verdier.
  * `--nummer` er kontraktens nummer på fristen, som brevet viser med navnet. Fristens ID
  * er skriptets og basens nøkkel og står ikke i brevet.
  */
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catendaId, uuidMedBindestreker } from './autorisasjon.ts';
@@ -93,11 +94,14 @@ import { betegnelsen } from '../kjerne/spor/frist/format.ts';
 import { kroner } from '../kjerne/frosset/tekst.ts';
 import {
   fristtabell,
-  STANDARDSATS,
+  FRISTTYPER,
+  STANDARDSATSER,
+  type Dagmulktsats,
+  type Dagmulktsatser,
   type Fristtabell,
+  type Fristtype,
   type Kontraktsfrist,
   type Radsett,
-  type Satsopplysninger,
 } from './kontraktsfrister.ts';
 
 /**
@@ -203,6 +207,7 @@ export interface Registrering extends Kobling {
   samleprosjekt: Samleprosjektvalg | null;
   parter: Kontraktsparter | null;
   kontraktssum: number | null;
+  satser: Dagmulktsatser | null;
   frister: NyFrist[];
 }
 
@@ -312,6 +317,7 @@ async function lagreKontrakt(
     .input('organisasjon', sql.NVarChar(4000), r.organisasjon)
     .input('kontraktssum', sql.Decimal(15, 2), r.kontraktssum)
     .input('frister', sql.NVarChar(sql.MAX), JSON.stringify(r.frister.map(fristfelt)))
+    .input('dagmulktsatser', sql.NVarChar(sql.MAX), r.satser && satsliste(r.satser))
     .input('bare_kontroll', sql.Bit, bareKontroll);
   if (r.samleprosjekt && 'id' in r.samleprosjekt)
     foresp.input('samleprosjekt', sql.UniqueIdentifier, r.samleprosjekt.id);
@@ -436,7 +442,7 @@ async function iDriften<T>(kall: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Kontraktssummen og fristene, med satsen regnet ut (`server/kontraktsfrister.ts`). */
+/** Kontraktssummen, satsene og fristene, med dagmulkten regnet ut (`server/kontraktsfrister.ts`). */
 export async function lesFristtabell(pool: Pool, prosjekt: string): Promise<Fristtabell> {
   const svar = await iDriften(() =>
     utenKontekst(pool)
@@ -452,28 +458,56 @@ export interface NyFrist {
   navn: string;
   /** `ÅÅÅÅ-MM-DD`. */
   dato: string;
+  fristtype: Fristtype;
   dagmulktbelagt: boolean;
-  satsopplysninger: Satsopplysninger | null;
+  /** Bare for en dagmulktbelagt delfrist. Uten den kan ikke promillen regnes. */
+  delensVerdi: number | null;
 }
 
 /** Feltene fristen har i `koe_drift.sett_kontraktsfrist` og i listen til `registrer_kontrakt`. */
 function fristfelt(f: NyFrist) {
   if (!erDato(f.dato))
     throw new Registreringsfeil(`Fristen har ikke en dato på formen ÅÅÅÅ-MM-DD: ${f.dato}`);
-  const s = f.satsopplysninger;
-  if (s && !f.dagmulktbelagt)
-    throw new Registreringsfeil('Satsen gjelder bare en dagmulktbelagt frist.');
   return {
     nummer: f.nummer,
     navn: f.navn,
     dato: f.dato,
+    fristtype: f.fristtype,
     dagmulktbelagt: f.dagmulktbelagt,
-    satsgrunnlag: s?.grunnlag ?? null,
-    promille: s && 'promille' in s ? s.promille : null,
-    minstebeloep: s && 'minstebeloep' in s ? s.minstebeloep : null,
-    delens_verdi: s?.grunnlag === 'delens_verdi' ? s.delensVerdi : null,
-    beloep_per_dag: s?.grunnlag === 'fast_beloep' ? s.beloepPerDag : null,
+    delens_verdi: f.delensVerdi,
   };
+}
+
+/** Satsene i formen `koe_drift.sett_dagmulktsatser` leser. En sats som er `null`, er ikke med. */
+function satsliste(satser: Dagmulktsatser): string {
+  return JSON.stringify(
+    FRISTTYPER.flatMap((fristtype) => {
+      const s = satser[fristtype];
+      if (!s) return [];
+      return [
+        'beloepPerDag' in s ? { fristtype, beloep_per_dag: s.beloepPerDag } : { fristtype, ...s },
+      ];
+    })
+  );
+}
+
+/**
+ * Setter satsene for alle fristene i kontrakten. `lest` er satsene fra `lesFristtabell`. Har
+ * kontrakten saker, kan en sats som er registrert, ikke endres (52099, T-2 i BF-54).
+ */
+export async function settDagmulktsatser(
+  pool: Pool,
+  prosjekt: string,
+  satser: Dagmulktsatser,
+  lest: Dagmulktsatser
+): Promise<void> {
+  await iDriften(() =>
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('satser', sql.NVarChar(sql.MAX), satsliste(satser))
+      .input('lest', sql.NVarChar(sql.MAX), satsliste(lest))
+      .execute('koe_drift.sett_dagmulktsatser')
+  );
 }
 
 /**
@@ -494,12 +528,9 @@ export async function settKontraktsfrist(
       .input('nummer', sql.NVarChar(4000), felt.nummer)
       .input('navn', sql.NVarChar(4000), felt.navn)
       .input('dato', sql.NVarChar(10), felt.dato)
+      .input('fristtype', sql.NVarChar(4000), felt.fristtype)
       .input('dagmulktbelagt', sql.Bit, felt.dagmulktbelagt)
-      .input('satsgrunnlag', sql.NVarChar(4000), felt.satsgrunnlag)
-      .input('promille', sql.Decimal(9, 4), felt.promille)
-      .input('minstebeloep', sql.Decimal(15, 2), felt.minstebeloep)
       .input('delens_verdi', sql.Decimal(15, 2), felt.delens_verdi)
-      .input('beloep_per_dag', sql.Decimal(15, 2), felt.beloep_per_dag)
       .input('lest', sql.NVarChar(sql.MAX), lest && JSON.stringify(fristfelt(lest)))
       .execute<{ frist_id: number }>('koe_drift.sett_kontraktsfrist')
   );
@@ -508,8 +539,8 @@ export async function settKontraktsfrist(
 
 /**
  * Retter det `endring` har for en registrert frist. Resten står som før, så en retting av
- * datoen fjerner ikke satsen. En frist som ikke lenger er dagmulktbelagt, mister satsen. `lest` er
- * fristen fra `lesFristtabell`.
+ * datoen fjerner ikke verdien av delen. En frist som ikke lenger er en dagmulktbelagt delfrist,
+ * mister den. `lest` er fristen fra `lesFristtabell`.
  */
 export async function rettKontraktsfrist(
   pool: Pool,
@@ -518,16 +549,18 @@ export async function rettKontraktsfrist(
   lest: Kontraktsfrist
 ): Promise<void> {
   const dagmulktbelagt = endring.dagmulktbelagt ?? lest.dagmulktbelagt;
+  const fristtype = endring.fristtype ?? lest.fristtype;
   const rettet: NyFrist = {
     nummer: endring.nummer === undefined ? lest.nummer : endring.nummer,
     navn: endring.navn ?? lest.navn,
     dato: endring.dato ?? lest.dato,
+    fristtype,
     dagmulktbelagt,
-    satsopplysninger:
-      endring.satsopplysninger !== undefined
-        ? endring.satsopplysninger
-        : dagmulktbelagt
-          ? lest.satsopplysninger
+    delensVerdi:
+      endring.delensVerdi !== undefined
+        ? endring.delensVerdi
+        : dagmulktbelagt && fristtype === 'delfrist'
+          ? lest.delensVerdi
           : null,
   };
   await settKontraktsfrist(pool, prosjekt, rettet, lest);
@@ -562,13 +595,31 @@ export async function fjernKontraktsfrist(
   );
 }
 
-function beskrivSats(s: Satsopplysninger): string {
-  if (s.grunnlag === 'fast_beloep') return `avtalt ${kroner(s.beloepPerDag)} per dag`;
-  const av =
-    s.grunnlag === 'kontraktssum'
-      ? 'kontraktssummen'
-      : `verdien av delen, ${kroner(s.delensVerdi)}`;
+function beskrivSats(type: Fristtype, s: Dagmulktsats | null): string {
+  if (!s) return '(ikke satt)';
+  if ('beloepPerDag' in s) return `avtalt ${kroner(s.beloepPerDag)} per dag`;
+  const av = type === 'delfrist' ? 'verdien av delen' : 'kontraktssummen';
   return `${s.promille} ‰ av ${av}, minst ${kroner(s.minstebeloep)}`;
+}
+
+function beskrivDagmulkt(f: Kontraktsfrist, { satser }: Fristtabell): string {
+  if (!f.dagmulktbelagt) return 'ikke dagmulktbelagt';
+  const verdi = f.delensVerdi === null ? '' : `, verdien av delen er ${kroner(f.delensVerdi)}`;
+  const mangler = !satser[f.fristtype]
+    ? 'satsen er ikke registrert'
+    : f.fristtype === 'delfrist'
+      ? 'verdien av delen mangler'
+      : 'kontraktssummen mangler';
+  return `dagmulktbelagt${verdi}: ${f.sats === null ? mangler : `${kroner(f.sats)} per dag`}`;
+}
+
+function fristtypen(verdi: string | undefined): Fristtype {
+  const type = FRISTTYPER.find((t) => t === verdi);
+  if (!type)
+    throw new Registreringsfeil(
+      `Typen frist er «overtakelsesfrist» eller «delfrist», ikke ${verdi ?? '(mangler)'}.`
+    );
+  return type;
 }
 
 /**
@@ -582,6 +633,38 @@ function desimaltall(verdi: string, navn: string, form: 'beloep' | 'promille'): 
       `--${navn} er ikke et tall med høyst ${foer} sifre, ${etter} desimaler og punktum: ${verdi}`
     );
   return Number(verdi);
+}
+
+type Satsflagg = {
+  standardsats?: boolean;
+  'uten-sats'?: boolean;
+  promille?: string;
+  minstebeloep?: string;
+  'beloep-per-dag'?: string;
+};
+
+/** Satsen fra flaggene, eller `null` med `--uten-sats`. `koe.satsen_passer` har regelen for verdiene. */
+function satsenFra(v: Satsflagg, type: Fristtype): Dagmulktsats | null {
+  const former = [
+    v.standardsats,
+    v['uten-sats'],
+    v['beloep-per-dag'] !== undefined,
+    v.promille !== undefined || v.minstebeloep !== undefined,
+  ];
+  if (former.filter(Boolean).length !== 1)
+    throw new Registreringsfeil(
+      'Oppgi enten --standardsats, --promille med --minstebeloep, --beloep-per-dag eller --uten-sats.'
+    );
+  if (v['uten-sats']) return null;
+  if (v.standardsats) return STANDARDSATSER[type];
+  if (v['beloep-per-dag'] !== undefined)
+    return { beloepPerDag: desimaltall(v['beloep-per-dag'], 'beloep-per-dag', 'beloep') };
+  if (v.promille === undefined || v.minstebeloep === undefined)
+    throw new Registreringsfeil('Både --promille og --minstebeloep må oppgis.');
+  return {
+    promille: desimaltall(v.promille, 'promille', 'promille'),
+    minstebeloep: desimaltall(v.minstebeloep, 'minstebeloep', 'beloep'),
+  };
 }
 
 function fristId(verdi: string | undefined): number {
@@ -957,11 +1040,21 @@ export async function registrerNyKontrakt(
   return { ...svar, prosjekt };
 }
 
-/** Setter kontraktsteamene etter kontrollen mot Catenda-prosjektet. */
+/** Utgaven av kontraktsteamene i driftsskriptet, uavhengig av rekkefølgen. */
+export function teamutgave(team: readonly Kontraktsteam[]): string {
+  const linjer = team.map((t) => `${t.contract_role}:${t.team_id}`).sort();
+  return createHash('sha256').update(linjer.join('\n')).digest('hex').slice(0, 12);
+}
+
+/**
+ * Setter kontraktsteamene etter kontrollen mot Catenda-prosjektet. `lest` er teamene slik de var da
+ * de ble lest.
+ */
 export async function endreKontraktsteam(
   a: Avhengigheter,
   prosjekt: string,
-  valg: Teamvalg
+  valg: Teamvalg,
+  lest: Kontraktsteam[]
 ): Promise<void> {
   const team = bekreftedeTeam(valg);
   const pool = await a.pool();
@@ -975,6 +1068,7 @@ export async function endreKontraktsteam(
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
       .input('team', sql.NVarChar(sql.MAX), JSON.stringify(team))
+      .input('lest', sql.NVarChar(sql.MAX), JSON.stringify(lest))
       .execute('koe_drift.sett_kontraktsteam')
   );
 }
@@ -998,6 +1092,7 @@ const VALG = {
   bh: { type: 'string', multiple: true },
   te: { type: 'string', multiple: true },
   'en-totalentreprenoer': { type: 'boolean' },
+  lest: { type: 'string' },
   byggherre: { type: 'string' },
   totalentreprenoer: { type: 'string' },
   kontraktsforkortelse: { type: 'string' },
@@ -1023,10 +1118,12 @@ const VALG = {
   minstebeloep: { type: 'string' },
   'delens-verdi': { type: 'string' },
   'beloep-per-dag': { type: 'string' },
+  'uten-sats': { type: 'boolean' },
+  fristtype: { type: 'string' },
 } as const;
 
 type Valg = keyof typeof VALG;
-const FELLES = ['prosjekt', 'navn', 'bh', 'te', 'en-totalentreprenoer'];
+const FELLES = ['prosjekt', 'navn', 'bh', 'te', 'en-totalentreprenoer', 'lest'];
 const PARTER: Valg[] = [
   'byggherre',
   'totalentreprenoer',
@@ -1043,21 +1140,19 @@ const PARTER: Valg[] = [
   'bh-opplysninger',
   'te-opplysninger',
 ];
+const SATSER: Valg[] = ['standardsats', 'promille', 'minstebeloep', 'beloep-per-dag', 'uten-sats'];
 const FRISTER: Valg[] = [
   'nummer',
   'uten-nummer',
-  'standardsats',
   'frist',
   'dato',
+  'fristtype',
   'dagmulktbelagt',
   'ikke-dagmulktbelagt',
-  'promille',
-  'minstebeloep',
   'delens-verdi',
-  'beloep-per-dag',
 ];
 const BARE_REGISTRER = (Object.keys(VALG) as Valg[]).filter(
-  (navn) => !FELLES.includes(navn) && !PARTER.includes(navn) && !FRISTER.includes(navn)
+  (navn) => ![...FELLES, ...PARTER, ...SATSER, ...FRISTER].includes(navn)
 );
 
 /** `--bh a b` blir `--bh a --bh b`, som `nargs="+"` i `catenda_admin.py`. */
@@ -1141,7 +1236,9 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
   if (kommando !== 'registrer' && kommando !== 'prosjektnavn')
     avvisFlagg(['navn'], 'registrer» og «prosjektnavn');
   if (kommando !== 'kontraktsparter') avvisFlagg(PARTER, 'kontraktsparter');
-  if (kommando !== 'kontraktsfrister') avvisFlagg(FRISTER, 'kontraktsfrister');
+  if (kommando !== 'kontraktsfrister') avvisFlagg([...SATSER, ...FRISTER], 'kontraktsfrister');
+  if (kommando !== 'kontraktsteam' || !oppgittTeam)
+    avvisFlagg(['lest'], 'kontraktsteam» med «--bh og --te');
 
   if (kommando === 'registrer') {
     if (prosjektArgument) throw new Registreringsfeil('Prosjektet oppgis med --prosjekt.');
@@ -1164,6 +1261,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       samleprosjekt: null,
       parter: null,
       kontraktssum: null,
+      satser: null,
       frister: [],
     };
     const utfall = await registrerKontrakt(a, r).catch((feil: unknown) => {
@@ -1272,6 +1370,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     if (oppgittTeam) throw new Registreringsfeil('--bh og --te gjelder bare «kontraktsteam».');
     const medFrist = hva === 'ny' || hva === 'rett';
     if (!medFrist) avvisFlagg(FRISTER, 'kontraktsfrister ny» og «kontraktsfrister rett');
+    if (hva !== 'dagmulktsats') avvisFlagg(SATSER, 'kontraktsfrister dagmulktsats');
     if ((hva === 'ny' || hva === undefined) && argument !== undefined)
       throw new Registreringsfeil(`Ukjente argumenter: ${argument}`);
     const pool = await a.pool();
@@ -1281,17 +1380,13 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       a.skriv(
         `Kontraktssum: ${tabell.kontraktssum === null ? '(ikke satt)' : kroner(tabell.kontraktssum)}`
       );
+      for (const type of FRISTTYPER)
+        a.skriv(`Sats for ${type}: ${beskrivSats(type, tabell.satser[type])}`);
       if (!tabell.frister.length) a.skriv('Ingen frister er registrert.');
-      for (const f of tabell.frister) {
-        const dagmulkt = !f.dagmulktbelagt
-          ? 'ikke dagmulktbelagt'
-          : !f.satsopplysninger
-            ? 'dagmulktbelagt, satsen er ikke registrert'
-            : `dagmulktbelagt, ${beskrivSats(f.satsopplysninger)}: ${
-                f.sats === null ? 'kontraktssummen mangler' : `${kroner(f.sats)} per dag`
-              }`;
-        a.skriv(`ID ${f.fristId}: ${betegnelsen(f)}, ${f.dato}, ${dagmulkt}`);
-      }
+      for (const f of tabell.frister)
+        a.skriv(
+          `ID ${f.fristId}: ${betegnelsen(f)}, ${f.dato}, ${f.fristtype}, ${beskrivDagmulkt(f, tabell)}`
+        );
       return;
     }
     if (hva === 'kontraktssum') {
@@ -1299,6 +1394,14 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       const { kontraktssum } = await lesFristtabell(pool, prosjekt);
       await settKontraktssum(pool, prosjekt, sum, kontraktssum);
       a.skriv(`Kontraktssummen i ${prosjekt} er lagret: ${kroner(sum)}.`);
+      return;
+    }
+    if (hva === 'dagmulktsats') {
+      const type = fristtypen(argument);
+      const sats = satsenFra(v, type);
+      const { satser } = await lesFristtabell(pool, prosjekt);
+      await settDagmulktsatser(pool, prosjekt, { ...satser, [type]: sats }, satser);
+      a.skriv(`Satsen for ${type} i ${prosjekt} er lagret: ${beskrivSats(type, sats)}.`);
       return;
     }
     if (hva === 'fjern') {
@@ -1309,56 +1412,16 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     }
     if (!medFrist)
       throw new Registreringsfeil(
-        'Handlingen for kontraktsfrister er «kontraktssum», «ny», «rett» eller «fjern».'
+        'Handlingen for kontraktsfrister er «kontraktssum», «dagmulktsats», «ny», «rett» eller «fjern».'
       );
     if (v.dagmulktbelagt && v['ikke-dagmulktbelagt'])
       throw new Registreringsfeil('Oppgi enten --dagmulktbelagt eller --ikke-dagmulktbelagt.');
     if (v.dato !== undefined && !erDato(v.dato))
       throw new Registreringsfeil(`--dato er ikke en dato på formen ÅÅÅÅ-MM-DD: ${v.dato}`);
-    const tallFra = (navn: Valg, form: 'beloep' | 'promille') => {
-      const verdi = v[navn];
-      return typeof verdi === 'string' ? desimaltall(verdi, navn, form) : undefined;
-    };
-    // Kontrollene av flaggene under gir en melding per flagg. Satsregelen er `koe.satsen_passer`
-    // i basen, som avviser det som slipper gjennom her, med 52078 (#1883).
-    const sats = {
-      promille: tallFra('promille', 'promille'),
-      minstebeloep: tallFra('minstebeloep', 'beloep'),
-      delensVerdi: tallFra('delens-verdi', 'beloep'),
-      beloepPerDag: tallFra('beloep-per-dag', 'beloep'),
-    };
-    const satsOppgitt = Object.values(sats).some((x) => x !== undefined);
-    const oppgitt = v.standardsats === true || satsOppgitt;
-    let nySats: Satsopplysninger | null = null;
-    if (v.standardsats) {
-      if (satsOppgitt)
-        throw new Registreringsfeil(
-          '--standardsats kan ikke stå sammen med --promille, --minstebeloep, --delens-verdi eller --beloep-per-dag.'
-        );
-      nySats = STANDARDSATS;
-    } else if (sats.beloepPerDag !== undefined) {
-      if (
-        sats.promille !== undefined ||
-        sats.minstebeloep !== undefined ||
-        sats.delensVerdi !== undefined
-      )
-        throw new Registreringsfeil(
-          '--beloep-per-dag kan ikke stå sammen med --promille, --minstebeloep eller --delens-verdi.'
-        );
-      nySats = { grunnlag: 'fast_beloep', beloepPerDag: sats.beloepPerDag };
-    } else if (oppgitt) {
-      if (sats.promille === undefined || sats.minstebeloep === undefined)
-        throw new Registreringsfeil('Både --promille og --minstebeloep må oppgis.');
-      nySats =
-        sats.delensVerdi === undefined
-          ? { grunnlag: 'kontraktssum', promille: sats.promille, minstebeloep: sats.minstebeloep }
-          : {
-              grunnlag: 'delens_verdi',
-              promille: sats.promille,
-              minstebeloep: sats.minstebeloep,
-              delensVerdi: sats.delensVerdi,
-            };
-    }
+    const delensVerdi =
+      v['delens-verdi'] === undefined
+        ? undefined
+        : desimaltall(v['delens-verdi'], 'delens-verdi', 'beloep');
     const oppgittDagmulkt = v.dagmulktbelagt ? true : v['ikke-dagmulktbelagt'] ? false : undefined;
     if (v.nummer !== undefined && v['uten-nummer'])
       throw new Registreringsfeil('Oppgi enten --nummer eller --uten-nummer.');
@@ -1374,8 +1437,9 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
         nummer: oppgittNummer,
         navn: v.frist,
         dato: v.dato,
+        fristtype: v.fristtype === undefined ? undefined : fristtypen(v.fristtype),
         dagmulktbelagt: oppgittDagmulkt,
-        satsopplysninger: oppgitt ? nySats : undefined,
+        delensVerdi,
       };
       await rettKontraktsfrist(pool, prosjekt, endring, lest);
       a.skriv(`Frist ${id} i ${prosjekt} er rettet.`);
@@ -1387,8 +1451,9 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       nummer: oppgittNummer ?? null,
       navn: paakrevd(v.frist, 'frist'),
       dato: paakrevd(v.dato, 'dato'),
+      fristtype: fristtypen(paakrevd(v.fristtype, 'fristtype')),
       dagmulktbelagt: oppgittDagmulkt,
-      satsopplysninger: nySats,
+      delensVerdi: delensVerdi ?? null,
     };
     const id = await settKontraktsfrist(pool, prosjekt, ny, null);
     a.skriv(`Frist ${id} i ${prosjekt} er registrert.`);
@@ -1399,7 +1464,14 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     const prosjekt = prosjektFra();
     avvisFlagg(BARE_REGISTRER, 'registrer');
     if (oppgittTeam) {
-      await endreKontraktsteam(a, prosjekt, oppgittTeam);
+      const { team: lest } = await koblingen(await a.pool(), prosjekt);
+      if (lest.length && v.lest !== teamutgave(lest))
+        throw new Registreringsfeil(
+          v.lest === undefined
+            ? `Prosjektet har kontraktsteam: vis dem med «kontraktsteam ${prosjekt}», og oppgi utgaven med --lest.`
+            : `Kontraktsteamene er endret etter at de ble lest: vis dem på nytt med «kontraktsteam ${prosjekt}».`
+        );
+      await endreKontraktsteam(a, prosjekt, oppgittTeam, lest);
       a.skriv(`Kontraktsteamene i ${prosjekt} er lagret.`);
       return;
     }
@@ -1408,6 +1480,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       const ider = naa.team.filter((t) => t.contract_role === side).map((t) => t.team_id);
       a.skriv(`${side}: ${ider.join(', ') || '(ingen)'}`);
     }
+    if (naa.team.length) a.skriv(`Utgave: ${teamutgave(naa.team)}`);
     if (!naa.aktiv) a.skriv('Koblingen til Catenda er inaktiv.');
     if (naa.harSaker) a.skriv('Prosjektet har saker: kontraktsteamene kan bare få nye team.');
     return;
