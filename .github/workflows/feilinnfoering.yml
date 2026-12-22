@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     # Lagringstestene mot SQL Server tar om lag 220 s per mutasjon og kopi (#932). Utvalget
     # anslås til om lag 15 min per del med tolv deler (#3215).
-    timeout-minutes: 90
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && inputs.full_samling && 240 || 90 }}
     env:
       HUSKY: 0
     steps:
