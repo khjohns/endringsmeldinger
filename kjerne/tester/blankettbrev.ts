@@ -57,8 +57,11 @@ const begrunnelse = (part: string, noekkel: string, tekst: string): Blankettradr
   ledetekst: `${part}s begrunnelse`,
   tekster: [{ noekkel, tekst }],
 });
-const celle = (...tekst: Blankettledd[]): Blankettcelle => ({ tekst });
-const rad = (noekkel: string, ...celler: Blankettcelle[]): Blankettrad => ({ noekkel, celler });
+export const celle = (...tekst: Blankettledd[]): Blankettcelle => ({ tekst });
+export const rad = (noekkel: string, ...celler: Blankettcelle[]): Blankettrad => ({
+  noekkel,
+  celler,
+});
 
 /** En del i blankettform. Den låste teksten lages av oppbygningen. */
 export function delen(

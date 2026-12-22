@@ -238,8 +238,8 @@ describe('et «i tide» fra appen sperrer ikke en senere påberopelse (MM-U34 pu
     expect(
       u.spor.forhold.gjeldendeSvar!.standpunkter.find((x) => x.art === 'rettidighet')
     ).toMatchObject({ hjemmel: '32.2', iTide: false });
-    expect(laast(rad)[1]).toContain(
-      'totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent'
+    expect(laast(rad)[0]).toContain(
+      'Varselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent'
     );
     expect(u.forholdAvklart, 'påberopelsen er virksom, så godkjenningen er subsidiær').toBe(false);
   });
@@ -1098,7 +1098,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       );
       expect(laast(rad).join('\n\n')).toMatch(
         new RegExp(
-          `Byggherren gir opp innsigelsen i brev K201-KOE-017-0${forrige} av .+? og gjør ikke gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032\\.2`
+          `Byggherren gir opp innsigelsen i brev ${forrige} av .+? og gjør ikke gjeldende at varselet i brev 1 av `
         )
       );
     });
@@ -1875,10 +1875,10 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     const s = sakMedKrav();
     const godkjenningen = brev(s, 'forhold', godkjentForhold);
     expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').toBe('ja');
-    // Punktet om forholdet, etter innledningen; varselet i tide står ikke (LV-U34, VS-U108).
-    return { s, godkjenningen, tekst: laast(godkjenningen)[1] };
+    // Varselet i tide står ikke (VS-U108).
+    return { s, godkjenningen, tekst: laast(godkjenningen)[0] };
   };
-  // GR-U32; «NS 8407» står første gang i brevet (LV-U34).
+  // GR-U32.
   const endringsordreIBrevet =
     'Svaret er en endringsordre etter NS 8407 punkt\u00a032.3 første ledd a';
 
@@ -1912,7 +1912,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(kanInngaaIEo(u)).toBe(false);
     expect(u.endringsordre).toBe('ja');
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
-    expect(laast(lagret)[1]).toBe(tekst);
+    expect(laast(lagret)[0]).toBe(tekst);
   });
 
   it('godkjenning som er en endringsordre, revisjon til avslag og en ny påberopelsesversjon fra TE: endringsordren leses ikke som bortfalt, og brevet med godkjenningen står uendret (EO-U12, MM-U12 (opphevet av MM-U50))', () => {
@@ -1928,7 +1928,7 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(u.endringsordre).toBe('ja');
     expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
-    expect(laast(lagret)[1]).toBe(tekst);
+    expect(laast(lagret)[0]).toBe(tekst);
     expect(tekst).toContain(endringsordreIBrevet);
   });
 

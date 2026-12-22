@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { KanIkkeUttrykkes, norskDato } from '../frosset/brevdeler.ts';
 import { KATEGORIER, type Underkategori } from '../format/koder.ts';
 import { gjengi, gjengirTro, lagBrevtekst } from '../frosset/brevtekst.ts';
+import { partensTekster } from '../format/blanketten.ts';
 import { brevmerking } from '../format/brevet.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { kroner, medHardeMellomrom } from '../frosset/tekst.ts';
@@ -26,7 +27,7 @@ import { kalenderdag, lesJournal } from '../format/leser.ts';
 import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import type { ForhaandsvistBrev } from '../kommandoer/kommando.ts';
 import { P1 } from './klient.ts';
-import type { Avsnitt, Dokument, Journalrad } from '../typer.ts';
+import type { Avsnitt, Blankett, Dokument, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { utenAvsnitt } from './formatprove.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -39,13 +40,12 @@ import {
   I_SAKEN,
   medFristen,
   KLAR_OVER,
-  KLAR_OVER_TEKST,
+  KLAR_OVER_I_BLANKETTEN,
   KOE_17,
   KR,
   kr,
   MOTTATT,
-  MOTTATT_TEKST,
-  NAVNET,
+  MOTTATT_I_BLANKETTEN,
   VEDERLAGSKRAVET,
   PAABEROPELSE,
   SAK,
@@ -114,18 +114,26 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     expect(tekst(rad)).toEqual([
       {
         gjelder: (rad.data.krav as Data[])[0].id,
-        laast: `Totalentreprenøren påberoper seg at pålegget ${I_SAKEN} innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt\u00a032.1. Brevet er varsel etter punkt\u00a032.2. ${MOTTATT_TEKST}`,
-        // A8: TEs beskrivelse er kravets utdypning og står bare der, ikke i kravet.
-        utdypning: BESKRIVELSE,
+        punkt: 'forhold',
+        overskrift: '1 Forholdet',
+        laast: [
+          '1 Forholdet',
+          'Totalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for irregulær endring etter NS 8407 punkt\u00a032.1. Brevet er varsel etter NS 8407 punkt\u00a032.2.',
+          MOTTATT_I_BLANKETTEN,
+          'Totalentreprenørens beskrivelse',
+        ].join('\n\n'),
+        oppbygning: expect.objectContaining({ art: 'blankett', del: 1 }) as unknown,
       },
+    ]);
+    // A8: TEs beskrivelse er kravets utdypning og står bare der, ikke i kravet.
+    expect(tekst(rad).flatMap(partensTekster)).toEqual([
+      { noekkel: 'forhold', tekst: BESKRIVELSE },
     ]);
     expect((rad.data.krav as Data[])[0]).not.toHaveProperty('beskrivelse');
   });
 
-  it('sakstittelen står én gang, i parentes etter saken (LV-U43, #2857)', () => {
-    const t = laast(forhold(PAABEROPELSE.innhold, BESKRIVELSE))[0];
-    expect(t.split(`«${TITTEL}»`)).toHaveLength(2);
-    expect(t).toContain(I_SAKEN);
+  it('sakstittelen står ikke i blanketten, fordi den står i hodet (LV-U43, BL-14)', () => {
+    expect(laast(forhold(PAABEROPELSE.innhold, BESKRIVELSE))[0]).not.toContain(TITTEL);
   });
 
   // #1501: punkt 15.2 gjelder «de avtalte krav til prosessen», med navnet fra velgeren.
@@ -136,7 +144,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     );
     expect(laast(rad)[0]).toMatch(
       new RegExp(
-        `^Totalentreprenøren påberoper seg at pålegget ${esc(I_SAKEN)} innebærer en endring, og krever endringsordre for endringer i lover og vedtak for prosessen etter NS 8407 punkt\u00a015\\.2\\.`
+        `^1 Forholdet\n\nTotalentreprenøren påberoper seg at pålegget innebærer en endring, og krever endringsordre for endringer i lover og vedtak for prosessen etter NS 8407 punkt\u00a015\\.2\\.`
       )
     );
   });
@@ -148,7 +156,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       endringsordre: 'EO 12 av 1. oktober 2026',
     });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren gjør gjeldende krav som følge av en endringsordre fra byggherren for ${NAVNET} (NS 8407 punkt\u00a031.3). Totalentreprenøren viser til endringsordren «EO 12 av 1. oktober 2026».`,
+      '1 Forholdet\n\nTotalentreprenøren gjør gjeldende krav som følge av en endringsordre fra byggherren (NS 8407 punkt\u00a031.3).\n\nEndringsordren «EO 12 av 1. oktober 2026»',
     ]);
   });
 
@@ -183,7 +191,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       ...KLAR_OVER,
     });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren påberoper uforutsette forhold ved grunnen ${I_SAKEN} etter NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2. ${KLAR_OVER_TEKST}`,
+      `1 Forholdet\n\nTotalentreprenøren påberoper uforutsette forhold ved grunnen etter NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2.\n\n${KLAR_OVER_I_BLANKETTEN}`,
     ]);
   });
 
@@ -194,7 +202,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       ...KLAR_OVER,
     });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren påberoper annet forhold byggherren har risikoen for ${I_SAKEN} etter NS 8407 punkt\u00a033.1 c og 34.1.2. ${KLAR_OVER_TEKST}`,
+      `1 Forholdet\n\nTotalentreprenøren påberoper annet forhold byggherren har risikoen for etter NS 8407 punkt\u00a033.1 c og 34.1.2.\n\n${KLAR_OVER_I_BLANKETTEN}`,
     ]);
   });
 
@@ -404,7 +412,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
     it('en endring der § 32.2 gjelder', () => {
       expect(nyVersjon(PAABEROPELSE.innhold)).toEqual([
-        `Påberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1) for ${NAVNET}. ${MOTTATT_TEKST}`,
+        `1 Forholdet\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\n${MOTTATT_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
       ]);
     });
 
@@ -412,7 +420,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       expect(
         nyVersjon({ hovedkategori: 'svikt', underkategori: 'grunnforhold', ...KLAR_OVER })
       ).toEqual([
-        `Påberopelsen gjelder uforutsette forhold ved grunnen (NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2) for ${NAVNET}. ${KLAR_OVER_TEKST}`,
+        `1 Forholdet\n\nPåberopelsen gjelder uforutsette forhold ved grunnen (NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2).\n\n${KLAR_OVER_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
       ]);
     });
 
@@ -424,7 +432,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
           endringsordre: 'EO 12',
         })
       ).toEqual([
-        `Påberopelsen gjelder endringsordre «EO 12» fra byggherren (NS 8407 punkt\u00a031.3) for ${NAVNET}.`,
+        '1 Forholdet\n\nPåberopelsen gjelder en endringsordre fra byggherren (NS 8407 punkt\u00a031.3).\n\nEndringsordren «EO 12»\n\nTotalentreprenørens beskrivelse',
       ]);
     });
   });
@@ -499,8 +507,8 @@ describe('kravet til begrunnelse og beskrivelse (KA-U46, KA-U47, KA-U31–KA-U33
         ),
       ],
     };
-    // Innledningen og punktet om forholdet (LV-U34, LV-U41); varselet i tide står ikke (VS-U108).
-    expect(s.vis('BH', avslag)).toHaveLength(2);
+    // Varselet i tide står ikke (VS-U108).
+    expect(s.vis('BH', avslag)).toHaveLength(1);
     expect(s.avvist('BH', avslag)).toBe('BEGRUNNELSE_MANGLER');
   });
 
@@ -1185,16 +1193,19 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
 
   it('en sakstittel med et slikt tegn fra før stopper brevet i den låste teksten, og meldingen nevner sakstittelen', () => {
     const s = sak('Fundament 😀');
-    expect(s.vis('TE', PAABEROPELSE)).toBeNull();
-    expect(s.avvisning('TE', PAABEROPELSE)).toEqual(iSakstittelen);
+    s.send('TE', PAABEROPELSE);
+    const trekk = { type: 'trekk', spor: 'forhold' };
+    expect(s.vis('TE', trekk)).toBeNull();
+    expect(s.avvisning('TE', trekk)).toEqual(iSakstittelen);
   });
 
   it('ved sending nevner meldingen sakstittelen, ikke den låste teksten klienten sendte med (#1138)', () => {
     const s = sak('Fundament 😀');
-    const vist = [
-      `Totalentreprenøren krever endringsordre for «Fundament 😀» i sak KOE-17 som irregulær endring (NS 8407 punkt\u00a032.1).`,
-    ];
-    expect(s.avvisning('TE', { ...PAABEROPELSE, brevtekst: vist })).toEqual(iSakstittelen);
+    s.send('TE', PAABEROPELSE);
+    const vist = ['Totalentreprenøren trekker påberopelsen i sak KOE-17 («Fundament 😀»).'];
+    expect(s.avvisning('TE', { type: 'trekk', spor: 'forhold', brevtekst: vist })).toEqual(
+      iSakstittelen
+    );
   });
 
   it('en sakstittel med et slikt tegn stopper ikke et brev der sakstittelen ikke står i teksten (#801, #1138)', () => {
@@ -1266,16 +1277,16 @@ describe('tegn PDF-en av brevet ikke kan vise, avvises når brevet skrives (#801
     expect(s.vis('BH', godkjenning)?.join('\n\n') ?? '', 'kontrollsak').toContain(
       `«${BESKRIVELSE}»`
     );
-    const avsnitt = (krav.data as { brevtekst: { utdypning?: string }[] }).brevtekst;
-    const medBeskrivelse = avsnitt.find((a) => a.utdypning === BESKRIVELSE);
-    expect(medBeskrivelse, 'forutsetning').toBeDefined();
-    medBeskrivelse!.utdypning = 'Byggherren har pålagt en annen fundamentering 😀';
+    const { ruter } = tekst(krav)[0].oppbygning as Blankett;
+    const beskrivelsen = ruter.find((r) => r.art === 'utdypning')!.tekster[0]!;
+    expect(beskrivelsen.tekst, 'forutsetning').toBe(BESKRIVELSE);
+    beskrivelsen.tekst = 'Byggherren har pålagt en annen fundamentering 😀';
     expect(s.vis('BH', godkjenning)).toBeNull();
     expect(s.avvisning('BH', godkjenning)).toEqual({
       regel: 'UGYLDIG_FORM',
       melding:
         // LV-U70: sitatet står i punktet om forholdet, og meldingen sier hvilket punkt.
-        'Punktet «1. Forholdet» i brevteksten har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.',
+        'Punktet «1 Forholdet» i brevteksten har tegnet «😀» (U+1F600), som PDF-en av brevet ikke kan vise.',
     });
   });
 });

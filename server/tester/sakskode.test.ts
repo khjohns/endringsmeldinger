@@ -487,7 +487,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
     // viste før noen av dem var sendt. Leses de i hver sin kjede, kan det første brevet
     // være sendt før det andre leser, og da får begge 201 (#1609).
     const kommandoer = await Promise.all(saker.map((sak) => medLaastTekst(o, sak)));
-    for (const k of kommandoer) expect(JSON.stringify(k.brevtekst)).toContain(`KOE-${neste}`);
+    for (const k of kommandoer) expect(k.brevtittel).toContain(`KOE-${neste}`);
     const svar = await Promise.all(
       saker.map((sak, i) =>
         sendMedTekst(server.url, o, sak, { versjon: 1, kommando: kommandoer[i] })

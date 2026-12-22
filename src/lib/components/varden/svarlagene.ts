@@ -8,6 +8,7 @@
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { etikett, plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
+import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
 import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
@@ -19,7 +20,7 @@ import {
 } from '#kjerne/spor/vederlag/format.ts';
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
 import { BREVTEKSTEN_I_VEDERLAGET } from '#kjerne/spor/vederlag/tekst.ts';
-import type { Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
+import type { Avsnitt, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Brevet, Brevref } from './lesing';
 
@@ -255,6 +256,12 @@ const innsigelseneI = (
   ...l.standpunkter.flatMap(({ standpunkt }) => innsigelsen(standpunkt, innsigelsenI, vederlag)),
 ];
 
+/** Forbeholdet om ubesvart forhold: et eget punkt, eller en forutsetning i «Forholdet» i en blankett (BL-10). */
+const harForbeholdet = ({ punkt, oppbygning }: Pick<Avsnitt, 'punkt' | 'oppbygning'>): boolean =>
+  oppbygning?.art === 'blankett'
+    ? punkt === FORHOLDET && oppbygning.ruter.some((r) => r.art === 'forutsetning')
+    : punkt === FORBEHOLDET;
+
 /**
  * Svaret ble gitt mens forholdet ikke var besvart, og brevet har punktet med forbeholdet (GR-U34):
  * brevet hadde ikke noe svar på forholdet foran seg.
@@ -262,4 +269,4 @@ const innsigelseneI = (
 export const medForbehold = (u: Utledning, svar: Svar, svarbrev: Brevet): boolean =>
   u.svar[svar.id]?.forholdssvaret === null &&
   svar.paaberopelse !== null &&
-  !!svarbrev.avsnitt?.some((a) => a.punkt === FORBEHOLDET);
+  !!svarbrev.avsnitt?.some(harForbeholdet);

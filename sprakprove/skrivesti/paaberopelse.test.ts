@@ -27,7 +27,8 @@ import {
 } from '../../src/lib/kjernesak/brevtekst.ts';
 import type { Kjernesak } from '../../src/lib/api/kjerne.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import type { Brevhode, Journalrad } from '../../kjerne/typer.ts';
+import { partensTekster } from '../../kjerne/format/blanketten.ts';
+import type { Avsnitt, Brevhode, Journalrad } from '../../kjerne/typer.ts';
 
 /** Skjemaet slik TE fyller det ut i Varden, med katalogens koder for forholdet. */
 const utfylling = (endring: Partial<Utfylling>): Utfylling => ({
@@ -114,16 +115,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('påberopelsen fra skjemaet i Varden mot 
   }
 
   it.each([
-    ['endring', utfylling({ dato: '2026-10-01' }), 'Pålegget ble mottatt 1. oktober 2026.'],
+    ['endring', utfylling({ dato: '2026-10-01' }), 'Pålegget ble mottatt 1. oktober 2026'],
     [
       'svikt',
       utfylling({ forhold: { gruppe: 'SVIKT', kode: 'GRUNN' }, dato: '2026-10-01' }),
-      'Totalentreprenøren ble klar over forholdet 1. oktober 2026.',
+      'Totalentreprenøren ble klar over forholdet 1. oktober 2026',
     ],
     [
       'endringsordre',
       utfylling({ forhold: { gruppe: 'ENDRING', kode: 'EO' }, endringsordre: 'EO-12' }),
-      'endringsordren «EO-12»',
+      'Endringsordren «EO-12»',
     ],
   ])('%s: serveren lagrer kravet med teksten TE så (LV-U2)', async (_navn, u, iTeksten) => {
     const sakId = await opprettKjernesak(o);
@@ -132,9 +133,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('påberopelsen fra skjemaet i Varden mot 
     expect(svar.kropp.versjon).toBe(2);
     expect(tekst?.join(' ')).toContain(iTeksten);
     const lagret = (await hent(sakId)).journal.at(-1)!;
-    const avsnitt = lagret.data.brevtekst as { laast: string; utdypning?: string }[];
+    const avsnitt = lagret.data.brevtekst as Avsnitt[];
     expect(avsnitt.map((a) => a.laast)).toEqual(tekst);
-    expect(avsnitt[0].utdypning).toBe('Byggherren har pålagt en annen fundamentering.');
+    expect(avsnitt.flatMap(partensTekster).map((t) => t.tekst)).toEqual([
+      'Byggherren har pålagt en annen fundamentering.',
+    ]);
   });
 
   it('en dato etter brevets dato i norsk tid avvises med DATO_ETTER_BREVET (VS-U26)', async () => {

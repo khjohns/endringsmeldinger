@@ -134,10 +134,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
   it('lister sakene med en rad i et format kjernen ikke leser, før en tilbakerulling (B-10, MM-U2)', async () => {
     expect(await sakerKjernenIkkeLeser(o, o.prosjekt, KJERNE)).toEqual([]);
     const bane = await basebane(o);
-    const k = await bygg(bane, ['krav_eo'], VERSJONER.v2b);
-    expect((await k.send({ handling: 'krav', spor: 'vederlag', belop: 120000 }))?.godtatt).toBe(
-      true
-    );
+    const k = await bygg(bane, ['krav_eo'], VERSJONER.v1);
+    // Trekket er et ordinært brev, som en versjon før format 5 kan skrive.
+    k.kjerne = VERSJONER.v2b;
+    expect((await k.send({ handling: 'trekk', spor: 'forhold' }))?.godtatt).toBe(true);
     // Kontrollsak: skrevet av v2a, som leser format 2 men skriver format 1.
     const kontroll = await basebane(o);
     await bygg(kontroll, ['krav_eo'], VERSJONER.v2a);

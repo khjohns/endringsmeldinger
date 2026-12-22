@@ -622,14 +622,13 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         }),
       ],
     });
-    // GR-U32 og LV-U41; «NS 8407» står bare første gang (LV-U39). Varselet i tide står ikke (VS-U108).
+    // GR-U32 og LV-U41. Varselet i tide står ikke (VS-U108).
     expect(laast(rad)).toEqual([
-      INNLEDNING_FORHOLDET,
-      '1. Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt\u00a032.3 første ledd b).',
+      '1 Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt\u00a032.3 første ledd b).\n\nByggherrens begrunnelse',
     ]);
   });
 
-  it('kontrollsak: avslaget der § 32.2 ikke gjelder, sier at byggherren ikke har risikoen for forholdet (GR-U32)', () => {
+  it('kontrollsak: avslaget der § 32.2 ikke gjelder, sier at byggherren bestrider å ha risikoen for forholdet (LV-U84 punkt 12)', () => {
     const s = sak();
     s.send('TE', {
       type: 'krav',
@@ -641,8 +640,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       svar: [svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' })],
     });
     expect(laast(rad)).toEqual([
-      'Byggherren svarer på totalentreprenørens påberopelse av uforutsette forhold ved grunnen i brev K201-KOE-017-01 av 2. oktober 2026.',
-      '1. Forholdet\n\nByggherren har ikke risikoen for forholdet (NS 8407 punkt\u00a023.1).',
+      '1 Forholdet\n\nByggherren bestrider å ha risikoen for forholdet (NS 8407 punkt\u00a023.1, jf. punkt\u00a034.1.2).\n\nByggherrens begrunnelse',
     ]);
   });
 
@@ -657,8 +655,8 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         }),
       ],
     });
-    expect(laast(rad)[1]).toBe(
-      '1. Forholdet\n\nByggherren frafaller pålegget mot å utstede endringsordre for allerede utført arbeid (NS 8407 punkt\u00a032.3 første ledd c).'
+    expect(laast(rad)[0]).toBe(
+      '1 Forholdet\n\nByggherren frafaller pålegget mot å utstede endringsordre for allerede utført arbeid (NS 8407 punkt\u00a032.3 første ledd c).\n\nByggherrens begrunnelse'
     );
   });
 
@@ -698,8 +696,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       ],
     });
     expect(laast(rad)).toEqual([
-      INNLEDNING_FORHOLDET,
-      `1. Forholdet\n\nSvaret er en endringsordre etter NS 8407 punkt\u00a032.3 første ledd a, jf. punkt\u00a031.3: byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i brev K201-KOE-017-01 av 2. oktober 2026: «${BESKRIVELSE}».`,
+      `1 Forholdet\n\nSvaret er en endringsordre etter NS 8407 punkt\u00a032.3 første ledd a, jf. punkt\u00a031.3. Byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i brev 1 av 2. oktober 2026: «${BESKRIVELSE}».\n\nByggherrens begrunnelse`,
     ]);
   });
 
@@ -716,7 +713,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       ],
     });
     expect(laast(rad).at(-1) ?? '').toMatch(
-      /beskrevet i totalentreprenørens krav i brev K201-KOE-017-04 av 5\. oktober 2026: «Ny beskrivelse\.»\.$/
+      /beskrevet i totalentreprenørens krav i brev 4 av 5\. oktober 2026: «Ny beskrivelse\.»\.\n\nByggherrens begrunnelse$/
     );
   });
 

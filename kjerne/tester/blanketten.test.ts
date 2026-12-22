@@ -36,7 +36,7 @@ import {
   kr,
   t,
 } from './blankettbrev.ts';
-import { PAABEROPELSE, sak, tilbud } from './brevsak.ts';
+import { INNLEGGET, PAABEROPELSE, sak, tilbud } from './brevsak.ts';
 
 const avsnittene = (r: Journalrad) => r.data.brevtekst as Avsnitt[];
 const rammen = (r: Journalrad) => r.data.blankettramme as Blankettramme;
@@ -528,16 +528,18 @@ describe('brevkontrollen oppdager et avvik i oppbygningen (#3164, MM-U58)', () =
 
   it('et ordinært brev sendes som før, og avvises når begrunnelsen hører til et annet avsnitt', () => {
     const s = sak();
-    const rad = s.visRad('TE', PAABEROPELSE)!;
+    const paaberopelsen = s.send('TE', PAABEROPELSE);
+    const innlegget = { ...INNLEGGET, gjelder: paaberopelsen.event_id };
+    const rad = s.visRad('TE', innlegget)!;
     expect(rad.format).toBe(FORMAT_MED_BLANKETT);
     expect(avsnittene(rad).some((a) => a.oppbygning?.art === 'blankett')).toBe(false);
     expect(rad.data.blankettramme).toBeUndefined();
-    expect(s.avvist('TE', PAABEROPELSE)).toBeNull();
+    expect(s.avvist('TE', innlegget)).toBeNull();
     const brev = vist(rad);
     const { inndeling } = brev;
     expect(inndeling.some((a) => a.utdypning !== undefined)).toBe(true);
     const flyttet = inndeling.map((a) => uten(a, 'utdypning'));
-    expect(s.avvisning('TE', { ...PAABEROPELSE, ...brev, inndeling: flyttet })).toMatchObject(
+    expect(s.avvisning('TE', { ...innlegget, ...brev, inndeling: flyttet })).toMatchObject(
       annenOppbygning
     );
   });

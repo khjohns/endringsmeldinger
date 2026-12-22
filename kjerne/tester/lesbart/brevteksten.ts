@@ -19,7 +19,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   ['Avsnitt', 'brevtekst', 'gjelder', ['format/leser.ts', 'frosset/brevdeler.ts']],
-  ['Avsnitt', 'brevtekst', 'laast utdypning', ['frosset/brevtekst.ts', 'frosset/brevdeler.ts']],
+  ['Avsnitt', 'brevtekst', 'laast utdypning', ['frosset/brevtekst.ts']],
   // LV-U70: leseren prøver at hvert element har ett avsnitt, eller ett per punkt, og at
   // overskriften står først i den låste delen. Teksten lager punktene.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift poster', ['format/leser.ts']],
@@ -81,22 +81,19 @@ export const BREVTEKSTEN: Lesbar[] = [
   // LV-U71: utdypningen per punkt kopieres til teksten under punktet.
   ['Utdypning', 'brevtekst', 'utdypning utdypninger forbehold', ['frosset/brevtekst.ts']],
   [
-    'frosset/brevtekst.ts:lagBrevtekst.leggPunkter',
+    'frosset/brevtekst.ts:ordinaertBrev.leggPunkter',
     'brevtekst',
     'punkt overskrift',
     ['frosset/brevtekst.ts'],
   ],
   // Stedet i brevteksten en avvisning for tegnene viser til (`avsnittsnavn`).
   ['Avsnitt', 'brevtekst', 'gjelder punkt overskrift', ['kommandoer/skriving.ts:avsnittsnavn']],
-  // Et element med punkter har ingen utdypning for hele elementet (`Journalen.utdypning`).
-  ['Avsnitt', 'brevtekst', 'punkt', ['frosset/brevdeler.ts']],
   [
     'frosset/brevdeler.ts',
     'brevtekst',
     'UtdypningUtenPunkt',
     ['frosset/brevtekst.ts', 'kommandoer/skriving.ts:skriv'],
   ],
-  ['frosset/brevdeler.ts', 'brevtekst', 'utenOverskrift', ['spor/forhold/tekst.ts']],
   ['Journalrad.data', 'rad', 'sakstittel', ['format/leser.ts']],
   // #801, #1138: skriv kontrollerer tegnene i sakstittelen og filnavnene i brevet.
   [
@@ -423,7 +420,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts', 'frosset/linje.ts', 'frosset/brevtittel.ts'],
   ],
   // LV-U71, KA-U53.
-  ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneMed']],
+  ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneI']],
   // V4 og V11 i brevform C: partens tekst under et punkt, med ledeteksten, i visningen og PDF-en.
   // Ledeteksten fryses med punktet (LV-U100), og gjengivelsen leser den frosne.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift utdypning', ['frosset/tekst.ts:ledeteksten']],
@@ -610,7 +607,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'spor/forhold/tekst.ts',
     'brevtekst',
-    'BREVTEKSTEN_I_FORHOLDET STANDPUNKTENE_I_FORHOLDET paaberopelsenAvForholdet harRisikoen',
+    'BREVTEKSTEN_I_FORHOLDET STANDPUNKTENE_I_FORHOLDET paaberopelsenAvForholdet',
     ['frosset/brevtekst.ts'],
   ],
   ['spor/forhold/tekst.ts', 'brevtekst', 'LINJEN_I_FORHOLDET', ['frosset/linje.ts']],
@@ -824,7 +821,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'kommandoer/nyttelast.ts:fristvarseletVedKravet',
       'spor/vederlag/ordlyd.ts',
       'spor/frist/ordlyd.ts',
-      'spor/forhold/ordlyd.ts',
     ],
   ],
   // #2144: kravpostene avvisningen nevner.
@@ -921,13 +917,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'spor/forhold/ordlyd.ts',
     'brevtekst',
-    'FORHOLDSGRUPPENES_NAVN FORHOLDENES_NAVN PAABEROPELSENS_ORDLYD FORHOLDSSVARETS_ORDLYD FORHOLDSSTANDPUNKTETS_ORDLYD SVARET_PAA_PAABEROPELSEN endringsordrensOrdlyd risikoensOrdlyd',
-    ['spor/forhold/tekst.ts'],
-  ],
-  [
-    'PAABEROPELSENS_ORDLYD',
-    'brevtekst',
-    'sakstittel mottattEndringsordre oppdatertEndringsordre kreverEndringsordre kreverEndringsordreOgVarsler oppdatertEndring risiko oppdatertRisiko dato datoIBrevet tidligereDatoer',
+    'FORHOLDSGRUPPENES_NAVN FORHOLDENES_NAVN FORHOLDSSVARETS_ORDLYD FORHOLDSSTANDPUNKTETS_ORDLYD SVARET_PAA_PAABEROPELSEN endringsordrensOrdlyd risikoensOrdlyd',
     ['spor/forhold/tekst.ts'],
   ],
   [
@@ -957,7 +947,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'gjelder dokument',
     ['frosset/brevtekst.ts'],
   ],
-  ['Fastholdt', 'brevtekst', 'hva varslene', ['frosset/brevtekst.ts']],
+  ['Fastholdt', 'brevtekst', 'hva', ['frosset/brevtekst.ts']],
   // Teksten sier det brevet sier: § 32.2 for kravet og endringsordren etter GR-U12.
   ['spor/forhold/frysing.ts', 'brevtekst', 'blirEndringsordre', ['spor/forhold/tekst.ts']],
   ['frosset/byggeklosser.ts', 'brevtekst', 'gjelderVarslingsplikten', ['spor/forhold/tekst.ts']],
@@ -1174,7 +1164,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevtekst.ts:endringsordretekst']],
   ['spor/frist/format.ts', 'brevtekst', 'betegnelsen', ['frosset/brevtekst.ts:endringsordretekst']],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
-  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'bestridelse', ['frosset/brevtekst.ts']],
+  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'bestridelse', ['spor/forhold/tekst.ts']],
   ['ENDRINGSORDRENS_ORD', 'brevtekst', 'erstatter', ['frosset/brevtekst.ts']],
   [
     'ENDRINGSORDRENS_ORD.erstatter',
@@ -1189,8 +1179,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     'fradragetStaar gruppen saker tillegg utsagn',
     ['frosset/brevtekst.ts'],
   ],
-  ['OmtaltBestridelse', 'brevtekst', 'brevet endringsordre utsagn', ['frosset/brevtekst.ts']],
-  ['Saken', 'brevtekst', 'bestridelsen', ['frosset/brevtekst.ts']],
-  ['Utsagn', 'utsagn', 'utsagn', ['frosset/brevtekst.ts']],
+  ['OmtaltBestridelse', 'brevtekst', 'brevet endringsordre utsagn', ['spor/forhold/tekst.ts']],
+  ['Saken', 'brevtekst', 'bestridelsen', ['spor/forhold/tekst.ts']],
+  ['Utsagn', 'utsagn', 'utsagn', ['spor/forhold/tekst.ts']],
   ['frosset/ordlyd.ts', 'brevtekst', 'kronerAvOere', ['frosset/brevtekst.ts']],
 ];
