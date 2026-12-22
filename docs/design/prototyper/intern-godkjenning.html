@@ -465,7 +465,7 @@ h2[tabindex]:focus{outline:none}
 </style>
 </head>
 <body>
-<div class="skisse" role="region" aria-label="Om skissen"><span>Skisse, versjon 3. Ingenting sendes eller lagres.</span><label>Tilstand <select id="velger"></select></label><button id="bytt" type="button">Bytt side</button><label><input type="checkbox" id="sporbryter"> Vis sporbarhet</label><span role="status" id="beskjed"></span></div>
+<div class="skisse" role="region" aria-label="Om skissen"><span>Skisse, versjon 4. Ingenting sendes eller lagres.</span><label>Tilstand <select id="velger"></select></label><button id="bytt" type="button">Bytt side</button><label><input type="checkbox" id="sporbryter"> Vis sporbarhet</label><span role="status" id="beskjed"></span></div>
 <main id="app"></main>
 <script>
 // ── Små hjelpere ─────────────────────────────────────────────
@@ -547,11 +547,10 @@ const SAKER = {
 
 /** Pakkene: det saksbehandleren har lagt fram. En pakke er ett brev, eller brev som sendes sammen. */
 const PAKKER = {
-  k12: { sak: 'k12', anker: 'les-koe-12', lagt: '6. oktober 2026', kl: '13.05', tittel: 'Svar på krav om vederlagsjustering', svarerPaa: 3, verdi: 435000,
-    grunnlag: 'Brevet svarer ikke på kravet om fristforlengelse. Kravet teller derfor med slik totalentreprenøren har sendt det.',
+  k12: { sak: 'k12', anker: 'les-koe-12', lagt: '6. oktober 2026', kl: '13.05', tittel: 'Svar på krav om vederlagsjustering', svarerPaa: 3, verdi: 185000,
     kort: ['Byggherren godkjenner 185' + NB + '000' + NB + 'kr av 210' + NB + '000' + NB + 'kr.', 'Brevet svarer ikke på kravet om fristforlengelse i brev 4.'],
     kommentar: 'Vi er enige om veggen. For dørene har vi brukt prisen fra tilbudet på de andre branndørene i bygget. Kravet om fristforlengelse svarer vi på i eget brev.',
-    regnet: [['Vederlagsjustering', 'Beløpet byggherren godkjenner', kr(185000)], ['Kravet om fristforlengelse', '5 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(250000)]],
+    regnet: [['Vederlagsjustering', 'Beløpet byggherren godkjenner', kr(185000)]],
     brev: [{ nr: 5, tittel: 'Svar på krav om vederlagsjustering', svarer: 'Krav om vederlagsjustering i K201-KOE-012-03 av 28. september 2026', vedlegg: ['Prisliste branndører.pdf'],
       deler: [['Forholdet', f('I brev 2 av 17. september 2026 svarte byggherren at byggherren har risikoen for forholdet (punkt 24.1).', 'Tidligere svar')],
         ['Vederlagsjustering', tabell(['Nr.', 'Kravpost', 'Krevd', 'Godkjent'], [['P1', 'Brannvegg mellom fløyene', kr(150000), kr(150000)], ['P2', 'Ombygging av fire dører', kr(60000), kr(35000)]], ['', 'Sum med fast beløp', kr(210000), kr(185000)])],
@@ -577,26 +576,32 @@ const PAKKER = {
       deler: [['Forholdet', f('I brev 2 av 30. september 2026 svarte byggherren at byggherren har risikoen for forholdet (punkt 23.1).', 'Tidligere svar')],
         ['Vederlagsjustering', post('P1', 'Sprengning langs nordveggen', 'Regningsarbeid', '<span class="gr">Etter regning</span>') + sv('Oppgjør', '<b>Byggherren godtar oppgjør som regningsarbeid</b> (punkt 34.4).')]] }] },
   /** Det andre brevet i KOE-12, hos en annen godkjenner (S-3). */
-  k12f: { sak: 'k12', om: 'f', anker: 'fristsvaret', lagt: '9. oktober 2026', kl: '10.20', tittel: 'Svar på krav om fristforlengelse', svarerPaa: 4, verdi: 360000,
+  k12f: { sak: 'k12', om: 'f', anker: 'fristsvaret', lagt: '9. oktober 2026', kl: '10.20', tittel: 'Svar på krav om fristforlengelse', svarerPaa: 4, verdi: 150000,
     kort: ['Byggherren godkjenner 3 av 5 dager.', 'Brevet svarer ikke på kravet om vederlagsjustering i brev 3.'],
     kommentar: 'Fremdriftsplanen viser at to av dagene kan tas igjen i 1. etasje.',
-    grunnlag: 'Brevet svarer ikke på kravet om vederlagsjustering. Kravet teller derfor med slik totalentreprenøren har sendt det.',
-    regnet: [['Fristforlengelse', '3 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(150000)], ['Kravet om vederlagsjustering', 'Beløpet totalentreprenøren krever', kr(210000)]],
+    regnet: [['Fristforlengelse', '3 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(150000)]],
     brev: [{ nr: 5, tittel: 'Svar på krav om fristforlengelse', svarer: 'Krav om fristforlengelse i K201-KOE-012-04 av 1. oktober 2026', vedlegg: [],
       deler: [['Forholdet', f('I brev 2 av 17. september 2026 svarte byggherren at byggherren har risikoen for forholdet (punkt 24.1).', 'Tidligere svar')],
         ['Fristforlengelse', tall2('Krevd, ferdigstillelse', '5' + NB + 'dager') + tall2('Godkjent fristforlengelse', '3' + NB + 'dager') + fri('Byggherrens begrunnelse', 'Arbeidene i 1. etasje kunne fortsette mens brannskillet ble bygget.')]] }] },
+  /** Svaret på forholdet i KOE-17 for seg. Brevet godkjenner forholdet, så de ubesvarte kravene teller (23A). */
+  k17g: { sak: 'k17', om: 'v', anker: 'godkjenner-forholdet', lagt: '9. oktober 2026', kl: '11.15', tittel: 'Svar på påberopelse av svikt i byggherrens prosjektering', svarerPaa: 1, verdi: 740000,
+    kort: ['Byggherren har risikoen for forholdet.', 'Brevet svarer ikke på kravene om vederlagsjustering og fristforlengelse i brev 1.'],
+    kommentar: 'Vi svarer på forholdet nå, så arbeidet kan fortsette. Kravene svarer vi på i egne brev.',
+    grunnlag: 'I dette brevet tar byggherren på seg risikoen for forholdet. Kravene brevet ikke svarer på, teller derfor med slik totalentreprenøren har sendt dem.',
+    regnet: [['Kravet om vederlagsjustering', 'Beløpet totalentreprenøren krever', kr(240000)], ['Kravet om fristforlengelse', '10 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(500000)]],
+    brev: [{ nr: 2, tittel: 'Svar på påberopelse av svikt i byggherrens prosjektering', svarer: 'Påberopelse i K201-KOE-017-01 av 1. oktober 2026', vedlegg: [],
+      deler: [['Forholdet', sv('Byggherrens svar', '<b>Byggherren har risikoen for forholdet</b> (punkt 24.1).')]] }] },
   /** Vederlagssvaret i KOE-17 for seg, etter at svaret på forholdet er sendt i et annet brev (S-3). */
-  k17v: { sak: 'k17', anker: 'les-koe-17', lagt: '8. oktober 2026', kl: '10.14', tittel: 'Svar på krav om vederlagsjustering', svarerPaa: 1, verdi: 685000, anslag: 45000,
+  k17v: { sak: 'k17', anker: 'les-koe-17', lagt: '8. oktober 2026', kl: '10.14', tittel: 'Svar på krav om vederlagsjustering', svarerPaa: 1, verdi: 185000, anslag: 45000,
     kort: ['Byggherren godkjenner 140' + NB + '000' + NB + 'kr. P2 gjøres opp etter enhetspriser.'], kommentar: 'Svaret på forholdet er sendt. Forbeholdet er derfor tatt ut av brevet.',
-    grunnlag: 'Brevet svarer ikke på kravet om fristforlengelse. Kravet teller derfor med slik totalentreprenøren har sendt det.',
-    regnet: [['P1 Nye fundamenter', 'Fast sum', kr(140000)], ['P2 Masseutskifting', 'Anslag, etter enhetspriser', kr(45000)], ['Kravet om fristforlengelse', '10 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(500000)]],
+    regnet: [['P1 Nye fundamenter', 'Fast sum', kr(140000)], ['P2 Masseutskifting', 'Anslag, etter enhetspriser', kr(45000)]],
     brev: [{ nr: 3, tittel: 'Svar på krav om vederlagsjustering', svarer: 'Krav om vederlagsjustering i K201-KOE-017-01 av 1. oktober 2026', vedlegg: [],
       deler: [['Forholdet', f('I brev 2 av 9. oktober 2026 svarte byggherren at byggherren har risikoen for forholdet (punkt 24.1).', 'Tidligere svar')],
         ['Vederlagsjustering', tabell(['Nr.', 'Kravpost', 'Krevd', 'Godkjent'], [['P1', 'Nye fundamenter', kr(180000), kr(140000)], ['P2', 'Masseutskifting', kr(60000), '<span class="gr">Enhetspriser</span>']], ['', 'Sum med fast beløp', kr(240000), kr(140000)])]] }] },
   k21: { sak: 'k21', anker: 'sammen', lagt: '9. oktober 2026', kl: '09.10', tittel: 'Svar på påberopelsen og endringsordre EO-03', svarerPaa: 1, verdi: 1400000, sammen: true, gjelder: 'KOE-21 og EO-03',
     kort: ['Byggherren har risikoen for forholdet i KOE-21.', 'Endringsordren gir 650' + NB + '000' + NB + 'kr og 15 dager, og omfatter KOE-19 og KOE-21.'],
     kommentar: 'Endringsordren gjør opp begge sakene. Den bygger på svaret i KOE-21, så de må gå samtidig.',
-    grunnlag: 'Beløpet er summen for begge brevene.',
+    grunnlag: 'Beløpet er summen for begge brevene. Endringsordren svarer på kravene i sakene, så de teller ikke i tillegg.',
     regnet: [['Vederlagsjustering i EO-03', 'KOE-19 og KOE-21', kr(650000)], ['Fristforlengelse i EO-03', '15 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(750000)]],
     brev: [{ nr: 2, tittel: 'Svar på påberopelse av svikt i byggherrens prosjektering', svarer: 'Påberopelse i K201-KOE-021-01 av 29. september 2026', vedlegg: [],
       deler: [['Forholdet', sv('Byggherrens svar', '<b>Byggherren har risikoen for forholdet</b> (punkt 24.1).') + f('Kravene er besvart i endringsordre EO-03.')]] },
@@ -633,7 +638,7 @@ const venterrad = () => `<a class="kortrad oeverst" href="#koe" data-spor="U-2">
 
 // ── Veiene inn ───────────────────────────────────────────────
 const post1 = (til, emne, linjer, knapp, href, gjor = '') => `<article class="epost" data-spor="U-3"><dl><dt>Fra</dt><dd>Termino</dd><dt>Til</dt><dd>${til}</dd><dt>Emne</dt><dd><b>${emne}</b></dd></dl><div>${linjer.map((l) => `<p>${l}</p>`).join('')}<a class="knapp primaer" href="#${href}"${gjor ? ` data-gjor="${gjor}"` : ''}>${knapp}</a></div></article>`;
-const omSaken = (k) => { const s = SAKER[k]; return `<b>${s.tittel}</b><br>${s.prosjekt.navn}, ${s.kode}`; };
+const omSaken = (k) => { const s = SAKER[k]; return `<b>${s.kode}</b><br>${s.prosjekt.navn}`; };
 const epost = () => flate(`<h1 class="skjult" tabindex="-1">E-posten til godkjenneren</h1>${post1(MEG, 'Kari Lund har lagt fram et brev til godkjenning', ['Kari Lund har valgt deg som godkjenner av et brev til totalentreprenøren.', omSaken('k12'), 'Brevet sendes når du har godkjent det.'], 'Les brevet i Termino', 'logg-inn')}`, true);
 const epostSaksbehandler = () => flate(`<h1 class="skjult" tabindex="-1">E-postene til saksbehandleren</h1><div style="display:grid;gap:24px">${post1('Kari Lund', 'Ola Berg har returnert et brev', ['Ola Berg har returnert et brev du la fram. Ingenting er sendt til totalentreprenøren.', omSaken('k12')], 'Se kommentaren i Termino', 'returnert')}${post1('Kari Lund', 'Et brev til godkjenning er stoppet', ['Brevet du la fram for Ola Berg, kan ikke sendes slik det er. Du må se på det før det kan legges fram på nytt.', omSaken('k17')], 'Se hva som har skjedd', 'tekst-endret-saksbehandler', 'imens:k17')}${post1('Kari Lund', 'Et brev du la fram, er sendt', ['Ola Berg har godkjent brevet. Det er sendt til totalentreprenøren.', omSaken('k12')], 'Åpne saken i Termino', 'venter')}</div>`, true);
 const loggInn = () => `<div class="topp"><span class="merket">${MERKET}</span></div>${flate(`<div class="kort"><header><h1 tabindex="-1">Logg inn</h1><p>Du kommer rett til brevet etter innloggingen.</p></header><div style="padding:0 30px 30px"><a class="knapp primaer" href="#les-koe-12" data-gjor="aapne:k12">Logg inn med Catenda</a></div></div>`, true)}`;
@@ -834,6 +839,7 @@ const T = {
   'les-koe-12': ['Godkjenneren leser brevet', 'Svar på ett krav', () => ny({ aktiv: 'k12' }), lesK('k12')],
   'les-koe-17': ['Godkjenneren leser brevet', 'Samlet brev med avslag og anslag', () => ny({ aktiv: 'k17' }), lesK('k17')],
   'les-koe-08': ['Godkjenneren leser brevet', 'Krever ubegrenset fullmakt', () => ny({ aktiv: 'k08' }), lesK('k08')],
+  'godkjenner-forholdet': ['Godkjenneren leser brevet', 'Godkjenner forholdet, og kravene teller', () => ny({ koe: ['k17g'], aktiv: 'k17g', meg: 'Nina Solli' }), lesK('k17g')],
   'svarer-paa': ['Godkjenneren leser brevet', 'Brevet det svarer på', ny, svarerPaa],
   'alle-brevene': ['Godkjenneren leser brevet', 'Alle brevene i saken', ny, alleBrevene],
   'tidligere-brev': ['Godkjenneren leser brevet', 'Et tidligere brev', () => ny({ brevnr: 2 }), tidligere],

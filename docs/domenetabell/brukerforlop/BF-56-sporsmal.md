@@ -13,12 +13,19 @@ Svarene gjelder med rettelsene i [kontrollen](https://github.com/khjohns/endring
 | S-2 | Ikke stilt. A følger av MM-U58, LV-U87 punkt 3 og GFK-U34 punkt 6 | [Kontrollen i #818](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965278816) |
 | S-3 (spørsmål 22) | «22A» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967460001) |
 
+**Senere svar, som retter svarene over** ([#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313), ordrett «23A (og sjekk om prototypen for fullmakt fortsatt er
+riktig da, for øvrig godkjenner jeg prototypen). 24A, 25A»):
+
+- **Spørsmål 23, A:** «Bare når brevet godkjenner forholdet, som i dag. Det er da byggherren tar på seg ansvaret.» Svaret
+  retter setningen i S-3 om at et krav som ikke er besvart i brevet, teller med totalentreprenørens beløp eller dager.
+- **Spørsmål 24, A:** «Nei, bare koden og prosjektet.» Svaret gjelder e-posten i S-1.
+
 **Rettelsene i kontrollen, ordrett:**
 
 - S-1, overskriften: «Skal løsningen sende e-post om brev til godkjenning?» Lagt til i A: «Snevrer inn LV-U86 punkt 5 til
   brevene mellom partene.»
 - S-2, tillegget til A: «Er teksten eller nummeret endret siden brevet ble åpnet, må det åpnes på nytt.»
-- S-3, A: «Ja, når brevene ikke svarer på det samme. Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev
+- S-3, A (setningen om et ubesvart krav er rettet av spørsmål 23): «Ja, når brevene ikke svarer på det samme. Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev
   som venter. Fullmakten regnes for hvert brev, og et krav som ikke er besvart i brevet, teller med totalentreprenørens
   beløp eller dager (GFK-U29 punkt 2). Endrer et brev som sendes, teksten i et brev som venter, går det tilbake til
   saksbehandleren, som legger det fram på nytt. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Utvider

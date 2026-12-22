@@ -585,6 +585,25 @@
             "staar": "Ingenting av dette brevet er sendt."
           }
         ]
+      },
+      {
+        "id": "godkjenner-forholdet",
+        "start": "godkjenner-forholdet",
+        "dekker": [
+          "3"
+        ],
+        "handlinger": [
+          {
+            "staar": "Kravene brevet ikke svarer på, teller derfor med"
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
       }
     ]
   },
@@ -603,6 +622,11 @@
       "dato": "2026-12-22",
       "forhold": "#818",
       "hva": "Skissen versjon 3 med svarene på S-1 og S-3: e-postene, to brev i samme sak, nytt nummer og endret tekst."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#1065",
+      "hva": "Skissen versjon 4 etter svarene på spørsmål 23 og 24: et ubesvart krav teller i fullmakten bare når brevet godkjenner forholdet, og e-postene har koden og prosjektet, ikke tittelen."
     }
   ]
 }
