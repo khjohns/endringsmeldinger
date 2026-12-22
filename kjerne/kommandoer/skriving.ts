@@ -9,7 +9,7 @@
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
-import { innsigelseneISporene } from '../utledning/innsigelser.ts';
+import { innsigelseneISporene, innsigelseneMotDagene } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning, sakenForKommandoen } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
@@ -1405,6 +1405,7 @@ function brevtekstFor(
       subsidiaer: { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
       innsigelseneFoer: innsigelser,
+      innsigelseneMotDagene: innsigelseneMotDagene(sakenNaa(u)),
       kravpostvarsler: Object.fromEntries(
         ny.dokument.krav.flatMap((k) =>
           Object.entries(

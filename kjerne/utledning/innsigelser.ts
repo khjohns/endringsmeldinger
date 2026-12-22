@@ -124,6 +124,22 @@ export function standpunktetTilFristvarselet(
   return siste ? { iTide: true, dokument: siste.s.dokument } : null;
 }
 
+/**
+ * Brevet byggherren først gjorde gjeldende i at kravet om antall dager kom for sent (§ 33.6.1), for
+ * hver kravversjon der innsigelsen står. Innsigelsen gjelder dagene i kravversjonen, så den står
+ * ikke mot en senere kravversjon, og brevteksten nevner den bare i et nytt svar på samme krav
+ * (VS-U96 punkt 6 og 9, #3207).
+ */
+export function innsigelseneMotDagene(p: SakenPaaDagen): Record<string, string> {
+  const svarene = svareneFoer(p, 'frist');
+  return Object.fromEntries(
+    [...new Set(svarene.map(({ s }) => s.gjelder))].flatMap((krav) => {
+      const dokument = paaberopelsenSomStaar(svarene, '33.6.1', krav);
+      return dokument === undefined ? [] : [[krav, dokument]];
+    })
+  );
+}
+
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
 export const innsigelseneISporene = (p: SakenPaaDagen): Record<Spor, InnsigelseFoer[]> => ({
   forhold: innsigelseneFoer(p, 'forhold'),

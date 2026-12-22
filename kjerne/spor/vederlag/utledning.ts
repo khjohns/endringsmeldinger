@@ -37,6 +37,7 @@ import {
   type Retting,
   type SakenPaaDagen,
 } from '../../utledning/rettingen.ts';
+import { kravversjonenPaaDagen } from '../../utledning/gjeldende.ts';
 import {
   sisteStandpunktTilVarslene,
   utenStandpunkterForanEldreKrav,
@@ -591,9 +592,11 @@ export function standpunkteneISvarene(
   // A3 i #2509.
   const eldre = varslerIEldreKrav(p);
   const vedSvaret = varslerIEldreKravVedSvarene(u);
+  const kravet = kravversjonenPaaDagen(p, 'vederlag')?.id;
   return sisteStandpunktTilVarslene(
     svarene.map((x) => ({
       ...x,
+      paaKravet: x.s.gjelder === kravet,
       s: utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]),
     })),
     // VS-U77 punkt 34: også en kravpost som er trukket i en senere versjon, for et svar på en

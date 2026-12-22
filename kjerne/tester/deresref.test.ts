@@ -61,6 +61,7 @@ const SAKEN: Saken = {
   subsidiaer: { vederlag: [], frist: [] },
   avklartVedFrafall: false,
   innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
+  innsigelseneMotDagene: {},
   kravpostvarsler: {},
   varseletISvaret: {},
   utenVirkning: [],

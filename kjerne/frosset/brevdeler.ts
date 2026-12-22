@@ -58,8 +58,8 @@ export interface Saken {
   /** Varselet etter § 34.3.3 eller § 34.4 for hver kravpost i brevet som har et (`kravpostvarslene`). */
   kravpostvarsler: Record<string, Kravpostvarselet>;
   /**
-   * VS-U113: for hver kravpost i et svar bare på varselet i vederlaget, betegnelsen og kravet
-   * varselet for posten ble gitt i: kravversjonen selv, en tidligere versjon eller et eldre krav
+   * VS-U113, BL-14: for hver kravpost i svaret på vederlaget, betegnelsen og det varselet for posten
+   * ble gitt i: kravversjonen selv, en tidligere versjon, et eldre krav eller et eget varsel
    * (`varselForKravposteneISvaret`).
    */
   varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
@@ -77,6 +77,8 @@ export interface Saken {
    * utledningen, #2750). Skrivingen gir frysingen de samme.
    */
   innsigelseneFoer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>;
+  /** Innsigelsen etter § 33.6.1 mot kravversjonen, med brevet (`innsigelseneMotDagene`). */
+  innsigelseneMotDagene: Readonly<Record<string, string>>;
   /**
    * EO-U54: utsagnene en ny KOE bestrider, omtalt, med endringsordren og brevet den står i, når
    * brevet har bestridelsen (`omtaleneIBestridelsen`).
@@ -343,9 +345,10 @@ export const erSvarPaaVarselet = (
  * Innsigelsen står i `saken.innsigelseneFoer` for sporet svaret er i.
  */
 export function innsigelsenFoer(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
 ): string | undefined {
+  if (p.art === 'spesifisering') return saken.innsigelseneMotDagene[p.gjelder];
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
   return saken.innsigelseneFoer[svaret.spor].find(
@@ -365,6 +368,22 @@ export function utelates(
 ): boolean {
   if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;
   return !innsigelsenFoer(p, t);
+}
+
+/**
+ * BL-14, #3209: varselet for kravposten som innsigelsen `p` i svaret `s` gjelder, når det står i et
+ * annet brev enn kravet svaret gjelder, ellers `null`. Hodet, Deres ref. og teksten leser det herfra.
+ */
+export function varseletIEtAnnetBrev(
+  p: Standpunkt,
+  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  { j, saken }: Pick<Tekst, 'j' | 'saken'>
+): string | null {
+  if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;
+  const varselet = saken.varseletISvaret[p.gjelder]?.krav;
+  return varselet !== undefined && j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)
+    ? varselet
+    : null;
 }
 
 /** Svaret på forholdet i brevet, eller gjeldende svar før brevet (A2, OV-U32). */

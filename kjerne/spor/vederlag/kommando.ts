@@ -1172,17 +1172,24 @@ const vedleggIVarslene = (sak: LestSak): Set<string> =>
   );
 
 /**
- * VS-U113: for hver kravpost svaret bare på varselet kan gjelde, betegnelsen og kravet varselet ble
- * gitt i (`varseletForKravposten`): kravversjonen selv, den første versjonen med posten eller et
- * eldre krav. Svaret sendes fra løsningen, så saken leses nå (A2 i #2509).
+ * VS-U113, BL-14: for hver kravpost svaret kan gjelde varselet for, betegnelsen og det varselet ble
+ * gitt i (`varseletForKravposten`): kravversjonen selv, den første versjonen med posten, et eldre
+ * krav eller et eget varsel. Et svar på kravet har ikke med en post uten et registrert varsel. Svaret sendes fra løsningen, så saken leses nå (A2 i #2509).
  */
 function varselForKravposteneISvaret(
   s: Svar,
   u: Utledning
 ): Record<string, { betegnelse: string; krav: string }> {
-  const krav = s.bareVarselet ? u.spor.vederlag.krav.find((k) => k.id === s.gjelder) : undefined;
+  const krav = u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
   if (!krav) return {};
   const naa = sakenNaa(u);
+  if (!s.bareVarselet)
+    return Object.fromEntries(
+      kravposterI(krav).flatMap((p) => {
+        const varselet = varseletForKravposten(naa, krav, p.id);
+        return varselet === undefined ? [] : [[p.id, { betegnelse: p.betegnelse, krav: varselet }]];
+      })
+    );
   const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
   return Object.fromEntries(
     kravposteneSomVarsler(u, krav.id).map((p) => [

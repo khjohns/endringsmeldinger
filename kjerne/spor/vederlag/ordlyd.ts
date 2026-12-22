@@ -309,11 +309,12 @@ export const VEDERLAGET_I_BLANKETTEN = {
     }`,
   ],
   varselFoerOppstart: 'Varsel før oppstart',
-  /** LV-U109: standpunktet etter punkt 34.4 står uten følge. */
-  ikkeVarslet: (foer: Blankettledd | null): Setning => [
+  /** LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselbrevet` er et annet brev enn kravet (BL-14). */
+  ikkeVarslet: (foer: Blankettledd | null, varselbrevet: Blankettledd | null): Setning => [
     `Byggherren gjør gjeldende at ${IKKE_VARSLET}`,
     ...(foer ? [', jf. innsigelsen i ', foer] : []),
     '.',
+    ...(varselbrevet ? [' Innsigelsen gjelder varselet i ', varselbrevet, '.'] : []),
   ],
   /** VS-U63. */
   girOppIkkeVarslet: (foer: Blankettledd | null): Setning => [

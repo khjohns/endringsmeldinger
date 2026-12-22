@@ -477,7 +477,10 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
             tillegg: bestemmelsen(p.hjemmel),
             tekst: p.iTide
               ? standpunktsledd(BLANKETT.dageneITide)
-              : [...standpunktsledd(BLANKETT.dageneForSent), ...ledd(BLANKETT.maatteForstaa)],
+              : [
+                  ...standpunktsledd(...BLANKETT.dageneForSent(b.innsigelsen(p))),
+                  ...ledd(BLANKETT.maatteForstaa),
+                ],
             ubetinget,
           },
         ];

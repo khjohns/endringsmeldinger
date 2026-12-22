@@ -263,7 +263,7 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
       return svarJson(res, side(url, [{ user: BRUKERE[navn] }]));
   if (req.method === 'POST' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`) {
     await lesKropp(req);
-    return svarJson(res, { guid: randomUUID() });
+    return svarJson(res, { guid: randomUUID(), bimsync_issue_number: ++topicnummer });
   }
   if (await levering(req, res, url)) return;
   console.error(`falsk Catenda: ukjent kall ${req.method} ${sti}`);

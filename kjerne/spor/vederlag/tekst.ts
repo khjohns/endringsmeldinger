@@ -27,6 +27,7 @@ import {
   norskDato,
   tidligere,
   utelates,
+  varseletIEtAnnetBrev,
   varseletFoer,
   type Tema,
   type Kravsporsbrevtekst,
@@ -1095,13 +1096,19 @@ function varselruten(
   subsidiaert: boolean,
   sammenhengen: Svarsammenhengen
 ): Blankettradrute[] {
-  const { krav, b } = sammenhengen;
+  const { s, krav, b } = sammenhengen;
+  const annet = varseletIEtAnnetBrev(x, s, b.t);
+  const varselbrevet = annet === null ? null : b.brevetMed(annet);
   switch (x.hjemmel) {
     case '34.4': {
       const foer = b.innsigelsen(x);
       return [
         felt(
-          standpunktsledd(...(x.iTide ? BLANKETT.girOppIkkeVarslet : BLANKETT.ikkeVarslet)(foer)),
+          standpunktsledd(
+            ...(x.iTide
+              ? BLANKETT.girOppIkkeVarslet(foer)
+              : BLANKETT.ikkeVarslet(foer, varselbrevet))
+          ),
           BLANKETT.varselFoerOppstart,
           bestemmelsen(x.hjemmel)
         ),
@@ -1110,7 +1117,7 @@ function varselruten(
     case '34.3.3': {
       const tekst = b.rettidigheten(
         x,
-        ['varselet'],
+        BLANKETT.varseletI('varselet', varselbrevet),
         BLANKETT.foelgen['34.3.3'](derfor(subsidiaert))
       );
       return tekst
