@@ -15,6 +15,10 @@
     "GFK-U33",
     "GFK-U34",
     "GFK-U36",
+    "GFK-U39",
+    "GFK-U40",
+    "GFK-U41",
+    "GFK-U42",
     "EO-U49",
     "KA-U52",
     "MM-U58",
@@ -604,6 +608,581 @@
             "tilstand": "sendt"
           }
         ]
+      },
+      {
+        "id": "retur-hele-veien",
+        "start": "les-koe-12",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Returner til Kari Lund",
+            "tilstand": "returner"
+          },
+          {
+            "velg": "Noe må endres i brevet"
+          },
+          {
+            "fyll": "Kommentar til Kari Lund",
+            "tekst": "Skriv prisen per dør i begrunnelsen for P2."
+          },
+          {
+            "klikk": "Returner brevet",
+            "tilstand": "returnert-kvittering"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "«Skriv prisen per dør i begrunnelsen for P2.»"
+          },
+          {
+            "klikk": "Rett brevet",
+            "tilstand": "legg-fram-igjen"
+          },
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "venter"
+          },
+          {
+            "staar": "Kari Lund la fram brevet på nytt for Ola Berg"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Endret siden du returnerte brevet"
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Bare teamet ditt ser dette."
+          }
+        ]
+      },
+      {
+        "id": "en-del-ut-hele-veien",
+        "start": "returner-del",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "kryss": "Fristforlengelse"
+          },
+          {
+            "fyll": "Kommentar til Kari Lund",
+            "tekst": "Send svaret på vederlagsjusteringen først."
+          },
+          {
+            "klikk": "Returner brevet",
+            "tilstand": "returnert-kvittering"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Skal tas ut av brevet: fristforlengelse."
+          },
+          {
+            "klikk": "Rett brevet",
+            "tilstand": "legg-fram-uten-del"
+          },
+          {
+            "staar": "Fristforlengelsen ligger igjen som utkast."
+          },
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "venter"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Tatt ut av brevet"
+          },
+          {
+            "kryss": "Jeg mener at anslaget på"
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
+      },
+      {
+        "id": "ny-godkjenner-hele-veien",
+        "start": "les-koe-08",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Returner brevet hvis du ikke har fullmakten",
+            "tilstand": "returner"
+          },
+          {
+            "klikk": "Returner brevet",
+            "tilstand": "returnert-kvittering"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Ola Berg har ikke fullmakten som kreves"
+          },
+          {
+            "klikk": "Velg en annen godkjenner",
+            "tilstand": "ny-godkjenner"
+          },
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "ny-godkjenner"
+          },
+          {
+            "staar": "Velg godkjenneren."
+          },
+          {
+            "velg": "Nina Solli"
+          },
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "venter"
+          },
+          {
+            "staar": "er til godkjenning hos Nina Solli"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Nina Solli, Byggherren KF"
+          },
+          {
+            "kryss": "Jeg har ubegrenset fullmakt"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
+      },
+      {
+        "id": "anslaget-mangler",
+        "start": "legg-fram-anslag",
+        "dekker": [
+          "9"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "legg-fram-anslag"
+          },
+          {
+            "staar": "Oppgi et anslag, eller velg at kostnaden ikke kan anslås."
+          },
+          {
+            "velg": "Kostnaden kan ikke anslås"
+          },
+          {
+            "staar": "Ubegrenset fullmakt"
+          },
+          {
+            "velg": "Jeg kan anslå kostnaden"
+          },
+          {
+            "fyll": "Anslag",
+            "tekst": "45000"
+          }
+        ]
+      },
+      {
+        "id": "ingen-kan-velges",
+        "start": "legg-fram-ingen",
+        "dekker": [
+          "9"
+        ],
+        "handlinger": [
+          {
+            "staar": "Ingen kan velges som godkjenner"
+          },
+          {
+            "klikk": "Tilbake til sakene",
+            "tilstand": "foelger-opp"
+          }
+        ]
+      },
+      {
+        "id": "avslag",
+        "start": "les-koe-14",
+        "dekker": [
+          "3",
+          "4"
+        ],
+        "handlinger": [
+          {
+            "staar": "Brevet godkjenner ingen beløp eller dager."
+          },
+          {
+            "kryss": "Jeg har fullmakt til å godkjenne brevet"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Brev 2 er sendt"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Per Moen, Totalentreprenøren AS"
+          }
+        ]
+      },
+      {
+        "id": "ikke-sendt",
+        "start": "ikke-sendt",
+        "dekker": [
+          "4"
+        ],
+        "handlinger": [
+          {
+            "staar": "Vi har kontrollert det."
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
+      },
+      {
+        "id": "tatt-tilbake-foer",
+        "start": "samtidig",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "staar": "like før du godkjente det"
+          },
+          {
+            "klikk": "Se brevene som venter",
+            "tilstand": "koe"
+          }
+        ]
+      },
+      {
+        "id": "tatt-tilbake-for-sent",
+        "start": "for-sent",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "staar": "Brevet er alt sendt"
+          }
+        ]
+      },
+      {
+        "id": "mistet-tilgang",
+        "start": "mistet-tilgang",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "staar": "Du har ikke tilgang til dette brevet"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "klikk": "Velg en annen godkjenner",
+            "tilstand": "ny-godkjenner"
+          }
+        ]
+      },
+      {
+        "id": "verdien-endret-a",
+        "start": "verdien-endret",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "staar": "Brevet krever nå fullmakt til"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "klikk": "Se brevet og legg det fram",
+            "tilstand": "legg-fram-ny-verdi"
+          },
+          {
+            "staar": "Innholdet i brevet er det samme."
+          }
+        ]
+      },
+      {
+        "id": "verdien-endret-b",
+        "start": "verdien-endret-b",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "staar": "Fullmakten det krever, er økt."
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
+      },
+      {
+        "id": "bytter-godkjenner",
+        "start": "venter",
+        "dekker": [
+          "8",
+          "9"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Ta brevet tilbake",
+            "tilstand": "tatt-tilbake"
+          },
+          {
+            "klikk": "Fortsett utkastet",
+            "tilstand": "legg-fram"
+          },
+          {
+            "velg": "Nina Solli"
+          },
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "venter"
+          },
+          {
+            "staar": "Kari Lund la fram brevet på nytt for Nina Solli"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Nina Solli, Byggherren KF"
+          }
+        ]
+      },
+      {
+        "id": "sammen-stoppet",
+        "start": "sammen-stoppet",
+        "dekker": [
+          "6"
+        ],
+        "handlinger": [
+          {
+            "staar": "Ingen av brevene ble sendt"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "De må legges fram samlet på nytt."
+          }
+        ]
+      },
+      {
+        "id": "paaminnelse",
+        "start": "venter",
+        "dekker": [
+          "9"
+        ],
+        "handlinger": [
+          {
+            "staar": "Brevet har ventet i 3 dager."
+          },
+          {
+            "trykk": "Send påminnelse"
+          },
+          {
+            "staar": "Påminnelsen er sendt til Ola Berg"
+          }
+        ]
+      },
+      {
+        "id": "paaminnelsen",
+        "start": "epost-paaminnelse",
+        "dekker": [
+          "9"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Les brevet i Termino",
+            "tilstand": "logg-inn"
+          }
+        ]
+      },
+      {
+        "id": "historikken",
+        "start": "behandlet",
+        "dekker": [
+          "11"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Endret plassering av heissjakt",
+            "tilstand": "behandlet-brev"
+          },
+          {
+            "staar": "Du bekreftet fullmakt til"
+          },
+          {
+            "klikk": "Behandlet",
+            "tilstand": "behandlet"
+          },
+          {
+            "klikk": "Flytting av teknisk rom",
+            "tilstand": "behandlet-returnert"
+          },
+          {
+            "staar": "Brevet er ikke til godkjenning hos deg nå."
+          }
+        ]
+      },
+      {
+        "id": "historikken-saksbehandleren",
+        "start": "sendt-saksbehandler",
+        "dekker": [
+          "4",
+          "11"
+        ],
+        "handlinger": [
+          {
+            "staar": "Godkjenningen av brev 5"
+          }
+        ]
+      },
+      {
+        "id": "te-mottar",
+        "start": "te-mottar",
+        "dekker": [
+          "4"
+        ],
+        "handlinger": [
+          {
+            "staar": "Per Moen, Totalentreprenøren AS"
+          }
+        ]
+      },
+      {
+        "id": "sammen-stoppet-saksbehandleren",
+        "start": "sammen-stoppet-saksbehandler",
+        "dekker": [
+          "6"
+        ],
+        "handlinger": [
+          {
+            "staar": "De må legges fram samlet på nytt."
+          }
+        ]
+      },
+      {
+        "id": "returnert-del",
+        "start": "returnert-del",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "staar": "Skal tas ut av brevet: fristforlengelse."
+          }
+        ]
+      },
+      {
+        "id": "lagt-fram-uten-del",
+        "start": "lagt-fram-uten-del",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "staar": "Tatt ut av brevet"
+          }
+        ]
+      },
+      {
+        "id": "returnert-fullmakt",
+        "start": "returnert-fullmakt",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Velg en annen godkjenner",
+            "tilstand": "ny-godkjenner"
+          }
+        ]
+      },
+      {
+        "id": "ny-godkjenner-leser",
+        "start": "ny-godkjenner-leser",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "staar": "Nina Solli, Byggherren KF"
+          }
+        ]
+      },
+      {
+        "id": "mistet-tilgang-saksbehandleren",
+        "start": "mistet-tilgang-saksbehandler",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "staar": "Ola Berg kan ikke lenger godkjenne brevet"
+          }
+        ]
+      },
+      {
+        "id": "verdien-endret-saksbehandleren",
+        "start": "verdien-endret-saksbehandler",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Se brevet og legg det fram",
+            "tilstand": "legg-fram-ny-verdi"
+          }
+        ]
       }
     ]
   },
@@ -627,6 +1206,11 @@
       "dato": "2026-12-22",
       "forhold": "#1065",
       "hva": "Skissen versjon 4 etter svarene på spørsmål 23 og 24: et ubesvart krav teller i fullmakten bare når brevet godkjenner forholdet, og e-postene har koden og prosjektet, ikke tittelen."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3038",
+      "hva": "Skissen versjon 5 med resten av forløpene: returen og en ny godkjenner i begge roller, avslag uten subsidiært svar, brevet som stoppes, sammenhengende brev, ventetid og historikk. Å-8 og S-4 er tegnet som åpne spørsmål."
     }
   ]
 }
