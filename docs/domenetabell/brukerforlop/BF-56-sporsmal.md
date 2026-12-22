@@ -95,12 +95,13 @@ Byggherren skal svare uten ugrunnet opphold.
 
 **Eksempel.** Kari Lund la fram svaret i KOE-12 for Ola Berg 6. oktober. 9. oktober venter det fortsatt.
 
-- **A (anbefalt):** Ja. Saksbehandleren og resten av teamet kan sende en påminnelse på e-post fra siden for saken. Den har
-  det samme innholdet som den første e-posten. Løsningen sender ingen påminnelse av seg selv.
+- **A (anbefalt):** Ja. Saksbehandleren og resten av teamet kan sende en påminnelse på e-post fra siden for saken, også flere
+  ganger. Den har det samme som den første e-posten og datoen brevet ble lagt fram. Løsningen sender ingen påminnelse av
+  seg selv.
 - **B:** Løsningen sender en påminnelse av seg selv når brevet har ventet et bestemt antall hverdager.
 - **C:** Ingen påminnelse. Saksbehandleren ser hvor lenge brevet har ventet, og tar kontakt selv.
 
-**Hva valget styrer.** A trenger ingen regel for når et brev haster, men noen må følge med. B krever at antallet dager blir
+**Hva valget styrer.** A og B kan kombineres. A trenger ingen regel for når et brev haster, men noen må følge med. B krever at antallet dager blir
 bestemt, og sender også når godkjenneren alt har svart på annen måte. C krever ingenting nytt.
 
 **Skissen.** A er tegnet i `#venter` og `#epost-paaminnelse`.
@@ -115,20 +116,22 @@ samme, men det krever nå fullmakt til 890 000 kr.
 
 | | A: tilbake til saksbehandleren | B: blir hos godkjenneren |
 | --- | --- | --- |
-| Nina Solli | Ser at brevet ble stoppet | Ser det nye beløpet og bekrefter det, eller returnerer brevet |
-| Kari Lund | Legger fram det samme brevet på nytt | Gjør ingenting |
-| Når svaret kommer fram | Etter en runde til | Når Nina Solli har godkjent på nytt |
+| Nina Solli | Ser at brevet ble stoppet | Ser det nye beløpet og bekrefter det. Mangler fullmakten, returnerer Nina Solli brevet |
+| Kari Lund | Legger fram det samme svaret på nytt og kan velge en annen godkjenner med en gang | Gjør ingenting, unntatt når brevet returneres |
+| Når svaret kommer fram | Etter en framlegging til | Når Nina Solli har godkjent på nytt |
 
 **To opplysninger fra arbeidet med skissen:**
 
 1. Det nye kravet er et brev i den samme saken. Svaret får derfor nytt nummer, og godkjenneren må uansett åpne det og
-   godkjenne det på nytt ([LV-U88](../../plans/vedtak.md#lv-u88) punkt 4). Med B vises det nye beløpet i det samme steget.
+   godkjenne det på nytt ([GFK-U40](../../plans/vedtak.md#gfk-u40)). Med B vises det nye beløpet i det samme steget.
 2. Fullmakten kan også endres av et brev i en annen sak, fordi fristforlengelser der flytter datoen dagmulkten regnes fra
-   ([GFK-U29](../../plans/vedtak.md#gfk-u29) punkt 7). Med A må brevet da gå tilbake uten at noe har skjedd i saken.
+   ([GFK-U29](../../plans/vedtak.md#gfk-u29) punkt 7). I skissen ville fristsvaret i KOE-12 endret fullmakten i KOE-17 fra
+   385 000 til 335 000 kr. Med A må svaret i KOE-17 da legges fram på nytt, selv om ingenting har skjedd i den saken.
 
-**Anbefalingen fra skissen er B.** Da er det én regel: Er innholdet i brevet det samme, blir det hos godkjenneren. Er
-innholdet endret, går det tilbake til saksbehandleren. Tabellen til svarene 20–24 anbefaler A, fordi endringsordren har den
-regelen (EO-U49).
+**Anbefalingen fra skissen er B**, for svarene i KOE-saken, også når fullmakten blir lavere eller må være ubegrenset.
+Svaret er det samme, og det er godkjenneren som må ta stilling til fullmakten. Kostnaden er en annen regel enn for
+endringsordren, der godkjenningen begynner på nytt når fullmakten endres (EO-U49). Tabellen til svarene 20–24 anbefaler A
+for å få den samme regelen. Sendes svaret samtidig med en endringsordre, gjelder regelen for endringsordren uansett.
 
 **Skissen.** A er tegnet i `#verdien-endret`, `#verdien-endret-saksbehandler` og `#legg-fram-ny-verdi`, og B i
 `#verdien-endret-b`.

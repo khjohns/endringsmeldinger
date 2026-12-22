@@ -493,10 +493,10 @@
         ],
         "handlinger": [
           {
-            "kryss": "Jeg har fullmakt til inntil"
+            "kryss": "Jeg har fullmakt til"
           },
           {
-            "kryss": "Jeg mener at anslaget på"
+            "kryss": "Jeg har ubegrenset fullmakt"
           },
           {
             "klikk": "Godkjenn og send 2 brev",
@@ -549,7 +549,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Svaret på kravet om fristforlengelse er fortsatt til godkjenning og kan sendes."
+            "staar": "Svar på krav om fristforlengelse er til godkjenning hos Nina Solli"
           }
         ]
       },
@@ -586,7 +586,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Ingenting av dette brevet er sendt."
+            "staar": "Ola Berg har ikke godkjent brevet."
           }
         ]
       },
@@ -741,7 +741,7 @@
             "trykk": "Bytt side"
           },
           {
-            "staar": "Ola Berg har ikke fullmakten som kreves"
+            "staar": "Ola Berg har svart at fullmakten mangler"
           },
           {
             "klikk": "Velg en annen godkjenner",
@@ -836,7 +836,7 @@
             "staar": "Brevet godkjenner ingen beløp eller dager."
           },
           {
-            "kryss": "Jeg har fullmakt til å godkjenne brevet"
+            "kryss": "Jeg har fullmakt til å godkjenne avslaget"
           },
           {
             "klikk": "Godkjenn og send til totalentreprenøren",
@@ -911,7 +911,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Du har ikke tilgang til dette brevet"
+            "staar": "Du kan ikke åpne dette brevet"
           },
           {
             "trykk": "Bytt side"
@@ -940,7 +940,7 @@
             "tilstand": "legg-fram-ny-verdi"
           },
           {
-            "staar": "Innholdet i brevet er det samme."
+            "staar": "Innholdet i svaret er det samme"
           }
         ]
       },
@@ -1023,13 +1023,13 @@
         ],
         "handlinger": [
           {
-            "staar": "Brevet har ventet i 3 dager."
+            "staar": "Har ventet i 3 dager."
           },
           {
             "trykk": "Send påminnelse"
           },
           {
-            "staar": "Påminnelsen er sendt til Ola Berg"
+            "staar": "Påminnelsen ble sendt i dag"
           }
         ]
       },
@@ -1082,7 +1082,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Godkjenningen av brev 5"
+            "staar": "Ola Berg bekreftet fullmakt til"
           }
         ]
       },
@@ -1167,7 +1167,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Ola Berg kan ikke lenger godkjenne brevet"
+            "staar": "Ola Berg er ikke lenger med i byggherrens team"
           }
         ]
       },
@@ -1181,6 +1181,56 @@
           {
             "klikk": "Se brevet og legg det fram",
             "tilstand": "legg-fram-ny-verdi"
+          }
+        ]
+      },
+      {
+        "id": "to-brev-returneres",
+        "start": "sammen",
+        "dekker": [
+          "6",
+          "7"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Returner til Kari Lund",
+            "tilstand": "returner"
+          },
+          {
+            "velg": "Noe må endres"
+          },
+          {
+            "fyll": "Kommentar til Kari Lund",
+            "tekst": "Sjekk dagene."
+          },
+          {
+            "klikk": "Returner begge brevene",
+            "tilstand": "returnert-kvittering"
+          },
+          {
+            "staar": "Begge brevene er returnert til Kari Lund"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Svaret i KOE-21 og endringsordre EO-03 er returnert fra Ola Berg"
+          }
+        ]
+      },
+      {
+        "id": "aapner-saken-etterpaa",
+        "start": "krav-endret",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Åpne saken",
+            "tilstand": "saken"
+          },
+          {
+            "staar": "Krav om vederlagsjustering, versjon 2"
           }
         ]
       }
