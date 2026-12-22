@@ -922,6 +922,7 @@ describe('vedleggene står i teksten (A4)', () => {
     avklartVedFrafall: false,
     innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
     innsigelseneMotDagene: {},
+    varselOgsaaEtter3412: undefined,
     kravpostvarsler: {},
     varseletISvaret: {},
     utenVirkning: [],

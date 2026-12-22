@@ -62,6 +62,7 @@ const SAKEN: Saken = {
   avklartVedFrafall: false,
   innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
   innsigelseneMotDagene: {},
+  varselOgsaaEtter3412: undefined,
   kravpostvarsler: {},
   varseletISvaret: {},
   utenVirkning: [],

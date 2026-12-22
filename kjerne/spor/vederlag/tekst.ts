@@ -87,6 +87,7 @@ import type {
   Svar,
   Utsagn,
   Virkning,
+  Vederlagsvarselhjemmel,
 } from '../../typer.ts';
 
 // ---------- Brevteksten (LV-U4) ----------
@@ -517,6 +518,7 @@ function kravetISammendraget(krav: Krav): Blankettledd[] {
 
 /** Setningen om varselet gitt før kravet, med vedlegget og den rettede datoen (VS-U51, LV-U83). */
 function omVarseletFoer(
+  hjemmel: Vederlagsvarselhjemmel,
   varsel: string,
   setningen: (brevet: Blankettledd, tillegget: readonly Setning[]) => Setning,
   b: Blankettbygger
@@ -524,8 +526,11 @@ function omVarseletFoer(
   const { rettet, iOmtalen, vedlagt } = varseletFoer(varsel, b.t);
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   const element = b.t.j.element(varsel);
+  // VS-U100: varselet etter § 34.1.2 gjelder hele kravet, også når det er gitt i et annet varsel.
   const arbeid =
-    element.art === 'utsagn' && element.utsagn.art === 'varsel' ? element.utsagn.arbeid : undefined;
+    hjemmel !== '34.1.2' && element.art === 'utsagn' && element.utsagn.art === 'varsel'
+      ? element.utsagn.arbeid
+      : undefined;
   return setningen(b.brevetMed(varsel), [
     ...(arbeid === undefined ? [] : [[BLANKETT.varseletGjelder(arbeid)]]),
     ...(vedlagt ? [[BLANKETT.vedlagt]] : []),
@@ -559,7 +564,12 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
       tekst: [
         ...(foer === undefined
           ? [BLANKETT.varsler(hjemmel)]
-          : omVarseletFoer(foer, (brevet, til) => BLANKETT.varslet(hjemmel, brevet, til), b)),
+          : omVarseletFoer(
+              hjemmel,
+              foer,
+              (brevet, til) => BLANKETT.varslet(hjemmel, brevet, til),
+              b
+            )),
         ...(kunnskapsdato === undefined ? [] : [` ${kunnskapsdatoTekst(kunnskapsdato)}`]),
       ],
     });
@@ -575,6 +585,7 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
         varselet.art === 'kravet'
           ? [BLANKETT.varslerForPosten(hjemmel, p.betegnelse)]
           : omVarseletFoer(
+              hjemmel,
               varselet.varsel,
               (brevet, til) => BLANKETT.varsletForPosten(hjemmel, p.betegnelse, brevet, til),
               b
@@ -760,7 +771,7 @@ function varseletsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
   const { nytt, saken } = b.t;
   const varslene = nytt.utsagn.filter((x) => x.art === 'varsel');
   const ogsaa3412 =
-    varslerOgsaaEtter3412(hjemmel) && hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);
+    saken.varselOgsaaEtter3412 === u.id && hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);
   const overskrift = varslene.length > 1 ? BLANKETT.varslene : BLANKETT.varselnavn[hjemmel];
   return [
     {

@@ -88,7 +88,7 @@ import {
 } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { varseletFoerBrevet } from '../utledning/varslene.ts';
+import { varselIBrevetOgsaaEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
   avvis,
@@ -1418,6 +1418,7 @@ function brevtekstFor(
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
       ),
+      varselOgsaaEtter3412: varselIBrevetOgsaaEtter3412(sakenNaa(u), ny.dokument.utsagn),
       // Varslene for sporene brevet har krav i, som kravteksten viser til.
       varsletFoer: Object.fromEntries(
         (['33.4', '34.1.2', '34.1.3'] as const)

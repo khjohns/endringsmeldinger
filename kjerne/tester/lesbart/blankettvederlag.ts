@@ -16,7 +16,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['FasteBeloep', 'utsagn', 'sum', TEKSTEN],
   ['Postinnsigelse', 'brevtekst', 'lag', TEKSTEN],
   ['Postsvaret', 'brevtekst', 'beloep hvisITide p ruter standpunkter svaret', TEKSTEN],
-  ['Saken', 'relasjon', 'varseletISvaret', TEKSTEN],
+  ['Saken', 'relasjon', 'varseletISvaret varselOgsaaEtter3412', TEKSTEN],
   ['Saken', 'utsagn', 'rettetDato sisteKunnskapsdato', TEKSTEN],
   ['Saken.rettetDato', 'relasjon', 'dokument', TEKSTEN],
   ['Saken.rettetDato', 'utsagn', '* dato', TEKSTEN],
@@ -52,6 +52,8 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['format/blanketten.ts', 'brevtekst', 'innsigelsesnoekkel', TEKSTEN],
   ['format/brevet.ts', 'brevtekst', 'VARSELPUNKTET', TEKSTEN],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet utelates', TEKSTEN],
+  // BL-14, #3209.
+  ['frosset/brevdeler.ts', 'relasjon', 'varseletIEtAnnetBrev', TEKSTEN],
   ['frosset/brevdeler.ts:Element', 'brevtekst', 'art krav utsagn', TEKSTEN],
   ['frosset/byggeklosser.ts', 'regelsett', 'hjemmelenGjelder', TEKSTEN],
   ['frosset/ordlyd.ts', 'brevtekst', 'BREVTEKSTENS_ORDLYD liste liten stor', TEKSTEN],

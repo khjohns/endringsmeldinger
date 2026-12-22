@@ -6,7 +6,13 @@
 import { dokumenterI } from '../format/leser.ts';
 import { harProduktivitetspost } from '../spor/vederlag/format.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
-import { erKravpostvarselhjemmel, type Krav, type Varselhjemmel, VARSELSPOR } from '../typer.ts';
+import {
+  type Dokument,
+  erKravpostvarselhjemmel,
+  type Krav,
+  type Varselhjemmel,
+  VARSELSPOR,
+} from '../typer.ts';
 import { sakenNaa, type SakenPaaDagen } from './rettingen.ts';
 import { datoenPaaDagen } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
@@ -148,4 +154,20 @@ export function varseletFoerBrevet(
     () => true,
     (v) => datoenPaaDagen(p, v)
   );
+}
+
+/**
+ * VS-U98, VS-U102: varselet i et nytt brev som regnes som det første etter § 34.1.2 uten å være gitt
+ * uttrykkelig, eller `undefined` når varselet er gitt før (`varseletFoerBrevet`) eller
+ * uttrykkelig i samme brev. Varslene i brevet har samme dato, og da gjelder det første
+ * (`varseletFoerSvaret`).
+ */
+export function varselIBrevetOgsaaEtter3412(
+  p: SakenPaaDagen,
+  utsagn: Dokument['utsagn']
+): string | undefined {
+  const varslene = utsagn.filter((x): x is Utsagn<'varsel'> => x.art === 'varsel');
+  if (varslene.some((v) => v.hjemmel === '34.1.2') || varseletFoerBrevet(p, '34.1.2'))
+    return undefined;
+  return varslene.find((v) => varslerOgsaaEtter3412(v.hjemmel))?.id;
 }

@@ -68,6 +68,11 @@ export interface Saken {
    * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
    */
   varsletFoer: Partial<Record<'33.4' | '34.1.2' | '34.1.3', string>>;
+  /**
+   * VS-U98: varselet i brevet som også er det første etter § 34.1.2 når varslingsplikten gjelder
+   * (`varselIBrevetOgsaaEtter3412` i utledningen).
+   */
+  varselOgsaaEtter3412: string | undefined;
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
   /** Elementene uten virkning (MM-U43 punkt 9): et svar blant dem gir ikke opp en innsigelse. */
