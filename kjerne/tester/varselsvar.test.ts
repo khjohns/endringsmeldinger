@@ -917,15 +917,15 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
       const s = medInnsigelsen(hjemmel, false);
       s.send('BH', svarPaaKravet(s, vurderingene(hjemmel, false)));
       expect(brevet(s), 'kontrollsak: det første svaret').not.toContain('jf. innsigelsen');
-      const BREV_4 = 'brev 4 av 5. oktober 2026';
-      const gjentatt = `${ledeteksten[hjemmel]} Byggherren gjør gjeldende at ${omVarselet[hjemmel]} kom for sent, jf. innsigelsen i ${BREV_4}, og ${foelgen[hjemmel]}.`;
+      const brev4 = 'brev 4 av 5. oktober 2026';
+      const gjentatt = `${ledeteksten[hjemmel]} Byggherren gjør gjeldende at ${omVarselet[hjemmel]} kom for sent, jf. innsigelsen i ${brev4}, og ${foelgen[hjemmel]}.`;
       s.send('BH', nyttSvar(s, vurderingene(hjemmel, false)));
       expect(brevet(s)).toContain(gjentatt);
       s.send('BH', nyttSvar(s, vurderingene(hjemmel, false)));
       expect(brevet(s), 'den andre gjentakelsen').toContain(gjentatt);
       s.send('BH', nyttSvar(s, vurderingene(hjemmel, true)));
       expect(brevet(s)).toContain(
-        `${ledeteksten[hjemmel]} Byggherren gir opp innsigelsen i ${BREV_4} og gjør ikke gjeldende at ${omVarselet[hjemmel]} kom for sent.`
+        `${ledeteksten[hjemmel]} Byggherren gir opp innsigelsen i ${brev4} og gjør ikke gjeldende at ${omVarselet[hjemmel]} kom for sent.`
       );
       s.send('BH', nyttSvar(s, vurderingene(hjemmel, true)));
       expect(brevet(s), 'etter at den er gitt opp').not.toContain(ledeteksten[hjemmel]);

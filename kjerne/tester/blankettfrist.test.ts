@@ -521,19 +521,19 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
     const s = medKrav([FERDIG]);
     const forSent = () =>
       fristsvar(s, { spesifisert_krav_ok: false }, [{ dager_maatte_forstaa: 3, dager: 6 }]);
-    const FOERST = 'Byggherren gjør gjeldende at kravet om antall dager kom for sent.';
-    const GJENTATT =
+    const foerst = 'Byggherren gjør gjeldende at kravet om antall dager kom for sent.';
+    const gjentattInnsigelse =
       'Byggherren gjør gjeldende at kravet om antall dager kom for sent, jf. innsigelsen i brev 3 av 4. oktober 2026.';
     const nytt = () => ({
       type: 'revisjon',
       erstatter: s.u().spor.frist.gjeldendeSvar!.id,
       svar: forSent(),
     });
-    expect(brevet(sendSvar(s, forSent()))).toContain(FOERST);
-    expect(brevet(s.send('BH', nytt()))).toContain(GJENTATT);
-    expect(brevet(s.send('BH', nytt())), 'den andre gjentakelsen').toContain(GJENTATT);
+    expect(brevet(sendSvar(s, forSent()))).toContain(foerst);
+    expect(brevet(s.send('BH', nytt()))).toContain(gjentattInnsigelse);
+    expect(brevet(s.send('BH', nytt())), 'den andre gjentakelsen').toContain(gjentattInnsigelse);
     s.send('TE', fristkrav([{ ...FERDIG, id: fristene(s)[0]!.id, dager: 9 }]));
-    expect(brevet(sendSvar(s, forSent()))).toContain(FOERST);
+    expect(brevet(sendSvar(s, forSent()))).toContain(foerst);
   });
 });
 

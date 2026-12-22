@@ -308,7 +308,7 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
   });
 
   describe('varselet for en kravpost som bestrides i svaret på kravet (BL-14, #3209)', () => {
-    const FOER_OPPSTART =
+    const foerOppstart =
       'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
     const post = {
       '34.4': { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
@@ -345,13 +345,14 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       ],
     });
     const teksten = (r: Journalrad) => laast(r).join('\n\n');
-    const KRAV_3 = 'Svarer på: Krav om vederlagsjustering i K201-KOE-017-03 av 4. oktober 2026';
+    const kravetIBrev3 =
+      'Svarer på: Krav om vederlagsjustering i K201-KOE-017-03 av 4. oktober 2026';
 
     it.each([
       [
         '34.4',
         'Svarer på: Varsel om regningsarbeid i K201-KOE-017-02 av 3. oktober 2026',
-        `${FOER_OPPSTART} Innsigelsen gjelder varselet i K201-KOE-017-02 av 3. oktober 2026.`,
+        `${foerOppstart} Innsigelsen gjelder varselet i K201-KOE-017-02 av 3. oktober 2026.`,
       ],
       [
         '34.3.3',
@@ -366,7 +367,7 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
         s.send('TE', kravet(hjemmel));
         s.send('TE', kravet(hjemmel, { id: posten(s), beskrivelse: 'Nytt omfang' }));
         const r = s.send('BH', svaret(s, hjemmel, false));
-        expect(viserTil(r)).toEqual([linjen, KRAV_3]);
+        expect(viserTil(r)).toEqual([linjen, kravetIBrev3]);
         expect(r.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
         expect(teksten(r).replaceAll('brev 2', 'K201-KOE-017-02')).toContain(setningen);
       }
@@ -380,7 +381,7 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
         s.send('TE', kravet(hjemmel));
         s.send('TE', kravet(hjemmel, { id: posten(s), beskrivelse: 'Nytt omfang' }));
         const r = s.send('BH', svaret(s, hjemmel, true));
-        expect(viserTil(r)).toEqual([KRAV_3]);
+        expect(viserTil(r)).toEqual([kravetIBrev3]);
         expect(r.data.deres_ref).toEqual(['K201-KOE-017-03']);
       }
     );
