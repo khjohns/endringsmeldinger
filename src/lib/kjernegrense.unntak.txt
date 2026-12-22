@@ -29,7 +29,6 @@ src/lib/components/varden/NySak.svelte → kjerne/spor/forhold/ordlyd.ts
 src/lib/components/varden/NySak.svelte → kjerne/versjon.ts
 src/lib/components/varden/Paaberopelsesversjon.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/Retting.svelte → kjerne/frosset/brevtittel.ts
-src/lib/components/varden/Saksliste.svelte → kjerne/frosset/tekst.ts
 src/lib/components/varden/Svarskjema.svelte → kjerne/format/brevet.ts
 src/lib/components/varden/Svarskjema.svelte → kjerne/frosset/brevtittel.ts
 src/lib/components/varden/Svarskjema.svelte → kjerne/frosset/tekst.ts
@@ -90,7 +89,6 @@ src/lib/components/varden/nysak.ts → kjerne/spor/forhold/tekst.ts
 src/lib/components/varden/saksliste.ts → kjerne/format/koder.ts
 src/lib/components/varden/saksliste.ts → kjerne/format/leser.ts
 src/lib/components/varden/saksliste.ts → kjerne/frosset/tekst.ts
-src/lib/components/varden/saksliste.ts → kjerne/regler/beloep.ts
 src/lib/components/varden/svaretutenfor.ts → kjerne/regler/forhold.ts
 src/lib/components/varden/svarlagene.ts → kjerne/format/brevet.ts
 src/lib/components/varden/svarlagene.ts → kjerne/frosset/byggeklosser.ts

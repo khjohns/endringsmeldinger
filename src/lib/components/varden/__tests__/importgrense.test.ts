@@ -57,6 +57,8 @@ const MODULER = new Set(
     'kjernesak/forholdssvar',
     // Kravversjonene et krav sendt før det siste prøves mot (OV-U118, #2011). Kaller bare kjernen.
     'kjernesak/eldrekrav',
+    // Ordene og typene rapporten deler med Excel-fila fra serveren (#3099, #3101). Ingen regel.
+    'kontroll/rapport',
   ].map((m) => join(LIB, m))
 );
 // Oslo-logoen i panelet, og logoen fra pakken i byggherrens brev (LV-U26). Ingen regel.
