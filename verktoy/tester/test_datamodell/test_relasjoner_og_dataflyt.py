@@ -279,7 +279,7 @@ def test_vakta_finner_kallene_bak_hvert_forespoersel_i_klienten():
     kall, feil = df.catendakall()
     assert feil == []
     steder = {hvor for _, _, hvor in kall}
-    assert len(steder) == len(re.findall(r"(?<!function )forespoersel\(", CATENDA_TS)) == 20
+    assert len(steder) == len(re.findall(r"(?<!function )forespoersel\(", CATENDA_TS)) == 23
     stier = {(metode, sti) for metode, sti, _ in kall}
     assert {
         ("POST", "/oauth2/token"),
@@ -316,8 +316,9 @@ def test_vakta_melder_en_ny_kaller_av_samling_i_en_annen_fil(kilder):
 
 def test_vakta_melder_et_kall_naar_pilen_tas_ut(kilder):
     endret = copy.deepcopy(kilder["dataflyt"])
-    c26 = next(f for f in endret["flyt"] if f["id"] == "C26")
-    c26["steg"] = [s for s in c26["steg"] if s["endepunkt"] != "GET /v2/projects (sidevis)"]
+    # Innloggingen (C26) og valgene for drift (C28) har hver sin pil for det samme kallet.
+    for flyt in endret["flyt"]:
+        flyt["steg"] = [s for s in flyt["steg"] if s["endepunkt"] != "GET /v2/projects (sidevis)"]
     assert df.kall_uten_pil(endret) == ["server/catenda.ts:samling: GET /v2/projects har ingen pil i dataflyt.toml"]
 
 

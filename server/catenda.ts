@@ -334,14 +334,100 @@ export class CatendaOAuth {
   }
 
   async prosjekter(token: string): Promise<Set<string>> {
-    const rader = await this.samling('/v2/projects', token);
-    return new Set(
-      rader.map((rad) => {
-        const id = catendaId(rad.id);
-        if (!id) throw new CatendaUtilgjengelig('Ugyldig prosjekt-ID');
-        return id;
-      })
+    return new Set((await this.prosjektene(token)).map(({ id }) => id));
+  }
+
+  /** Prosjektene brukeren er medlem av, med navnet (G-8 i BF-54). */
+  async prosjektene(token: string): Promise<Navngitt[]> {
+    return navngitte(await this.samling('/v2/projects', token), 'Ugyldig prosjekt-ID');
+  }
+
+  /** Bibliotekene for dokumenter i Catenda-prosjektet (G-8 i BF-54). */
+  async dokumentbibliotekene(catendaProsjektId: string, token: string): Promise<Navngitt[]> {
+    const sti = `/v2/projects/${kravId(catendaProsjektId)}/libraries`;
+    const rader = await this.samling(sti, token);
+    return navngitte(
+      rader.filter((rad) => rad.type === 'document'),
+      'Ugyldig bibliotek-ID'
     );
+  }
+
+  async bibliotekFinnes(
+    catendaProsjektId: string,
+    bibliotekId: string,
+    token: string
+  ): Promise<boolean> {
+    const biblioteker = await this.dokumentbibliotekene(catendaProsjektId, token);
+    return biblioteker.some(({ id }) => id === catendaId(bibliotekId));
+  }
+
+  /** Mappene rett under mappen i målet, eller i roten av biblioteket uten mappe (G-8 i BF-54). */
+  async mappene(maal: Dokumentmaal, token: string): Promise<Navngitt[]> {
+    const rader = await this.samling(dokumentsti(maal), token, {
+      scope: 'all',
+      parentId: maal.folder_id ?? 'root',
+    });
+    return navngitte(
+      rader.filter((rad) => erMappe(rad) && rad.deleted !== true),
+      'Ugyldig mappe-ID'
+    );
+  }
+
+  /** Om mappen i målet finnes i biblioteket (D-5 i BF-54). */
+  async mappenFinnes(maal: Dokumentmaal, token: string): Promise<boolean> {
+    const sti = `${dokumentsti(maal)}/${foreldermappe(maal)}`;
+    const funnet = await this.#hentEllerIkkeFunnet(sti, token);
+    if (!funnet) return false;
+    const { svar } = funnet;
+    if (!erObjekt(svar) || catendaId(svar.id) !== catendaId(maal.folder_id))
+      throw new CatendaUtilgjengelig('Ugyldig mappe');
+    return (
+      erMappe(svar) &&
+      svar.deleted !== true &&
+      catendaId(svar.libraryId) === catendaId(maal.library_id)
+    );
+  }
+
+  /**
+   * Webhookene i Catenda-prosjektet som kaller `adresse`. Svaret fra Catenda har adressene, og
+   * dermed den hemmelige stien, så de blir her (INT-01).
+   */
+  async webhookene(
+    catendaProsjektId: string,
+    adresse: string,
+    token: string
+  ): Promise<Webhookabonnement[]> {
+    const svar = await forespoersel(this.#oppsett, 'GET', webhooksti(catendaProsjektId), { token });
+    if (!Array.isArray(svar) || !svar.every(erObjekt))
+      throw new CatendaUtilgjengelig('Ugyldig liste over webhookene');
+    return svar
+      .filter((rad) => normalisertAdresse(tekst(rad.target_url)) === normalisertAdresse(adresse))
+      .map((rad) => {
+        if (typeof rad.id !== 'string' || !/^[0-9A-Za-z-]{1,100}$/.test(rad.id))
+          throw new CatendaUtilgjengelig('Ugyldig webhook-ID');
+        return { id: rad.id, hendelse: tekst(rad.event), aktiv: rad.state === 'ENABLED' };
+      });
+  }
+
+  /** @throws UsikkertCatendautfall når webhooken kan være opprettet */
+  async opprettWebhook(
+    catendaProsjektId: string,
+    hendelse: string,
+    adresse: string,
+    token: string
+  ): Promise<void> {
+    await forespoersel(this.#oppsett, 'POST', webhooksti(catendaProsjektId), {
+      token,
+      json: { event: hendelse, target_url: adresse },
+    });
+  }
+
+  /** Slår på igjen en webhook som er slått av, også av Catenda etter feil. */
+  async aktiverWebhook(catendaProsjektId: string, id: string, token: string): Promise<void> {
+    await forespoersel(this.#oppsett, 'PUT', `${webhooksti(catendaProsjektId)}/${id}`, {
+      token,
+      json: { state: 'ENABLED' },
+    });
   }
 
   /** Medlemmene i prosjektet, normalisert som `normalize_members` i `lib/auth/domain.py`. */
@@ -384,10 +470,7 @@ export class CatendaOAuth {
    * Boardene integrasjonen har tilgang til i Catenda-prosjektet, med ID-en i `catendaId()`-formen
    * og navnet, for oppsettet i registreringen (#3050).
    */
-  async boardeneIProsjektet(
-    catendaProsjektId: string,
-    token: string
-  ): Promise<{ id: string; navn: string }[]> {
+  async boardeneIProsjektet(catendaProsjektId: string, token: string): Promise<Navngitt[]> {
     const rader = await forespoersel(this.#oppsett, 'GET', '/opencde/bcf/3.0/projects', {
       token,
       parametre: { bimsync_project_id: uuidMedBindestreker(kravId(catendaProsjektId))! },
@@ -622,13 +705,7 @@ export class CatendaOAuth {
    * mapper (`document.type` er `folder`), og aldri i roten av biblioteket (LV-U106).
    */
   async finnMappe(maal: Dokumentmaal, navn: string, token: string): Promise<string | null> {
-    const treff = await this.#finnElement(
-      maal,
-      foreldermappe(maal),
-      navn,
-      token,
-      (rad) => erObjekt(rad.document) && rad.document.type === 'folder'
-    );
+    const treff = await this.#finnElement(maal, foreldermappe(maal), navn, token, erMappe);
     if (treff.length > 1) throw new VarigCatendaavvik('Flere mapper har samme navn');
     return treff.length ? mappeId(treff[0].id) : null;
   }
@@ -833,6 +910,34 @@ function foreldermappe(maal: Dokumentmaal): string {
  */
 function bcfDokumentId(id: string): string {
   return uuidMedBindestreker(id) ?? id;
+}
+
+/** Et prosjekt, et bibliotek eller en mappe i Catenda, med ID-en i `catendaId()`-formen. */
+export interface Navngitt {
+  id: string;
+  navn: string;
+}
+
+function navngitte(rader: Rad[], ugyldig: string): Navngitt[] {
+  return rader.map((rad) => {
+    const id = catendaId(rad.id);
+    if (!id) throw new CatendaUtilgjengelig(ugyldig);
+    return { id, navn: tekst(rad.name) };
+  });
+}
+
+const erMappe = (rad: Rad) => erObjekt(rad.document) && rad.document.type === 'folder';
+
+/** En webhook i Catenda uten adressen, som har den hemmelige stien (INT-01). */
+export interface Webhookabonnement {
+  id: string;
+  hendelse: string;
+  /** Usann når den er slått av, av en bruker eller av Catenda etter feil. */
+  aktiv: boolean;
+}
+
+function webhooksti(catendaProsjektId: string): string {
+  return `/v2/projects/${kravId(catendaProsjektId)}/webhooks/user`;
 }
 
 function boardsti(boardId: string): string {

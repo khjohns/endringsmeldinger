@@ -294,6 +294,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
       // VS-U121: svaret på kravet sendes fra løsningen.
       'spor/vederlag/utledning.ts:utenRegistrertVarselForPosten',
+      // EO-U68: en kravversjon fra løsningen sendes nå.
+      'spor/vederlag/utledning.ts:kraveneEtterDatoen',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       // MM-U70: datoen for varselet et krav viser til, etter TEs rettinger.
@@ -422,6 +424,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'krav utenfor sendt',
     [
       'spor/vederlag/utledning.ts:eldreKravFoer',
+      'spor/vederlag/utledning.ts:kraveneEtterDatoen',
       'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
       'spor/vederlag/utledning.ts:etterDatoen',
       I_KRAVVERSJONEN,

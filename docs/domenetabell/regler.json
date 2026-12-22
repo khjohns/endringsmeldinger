@@ -1808,6 +1808,48 @@
       "radetikett": "EO-U62: En KOE som bestrider, har bare krav i en vederlagsgruppe, eller i fristen, der den bestrider et utsagn."
     },
     {
+      "id": "EO-U65",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u65",
+      "radetikett": "EO-U65: Ja, når byggherren har bedt om tilbud for den posten. Ellers avviser løsningen nettopp det byggherren ba om."
+    },
+    {
+      "id": "EO-U66",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u66",
+      "radetikett": "EO-U66: Ja. Regelen gjelder bare krav som sendes fra løsningen."
+    },
+    {
+      "id": "EO-U67",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u67",
+      "radetikett": "EO-U67: Nei. Fradrag uten beløp gjelder arbeid som går ut av kontrakten, og regnes etter enhetspriser (GFK-U38)."
+    },
+    {
+      "id": "EO-U68",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u68",
+      "radetikett": "EO-U68: Posten kan stå uendret eller settes ned. Den kan ikke økes. For et krav etter enhetspriser som er lagt til mot et fradrag med beløp, kan posten stå uendret."
+    },
+    {
+      "id": "EO-U69",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u69",
+      "radetikett": "EO-U69: Når byggherren én gang har bedt om tilbud for posten, kan totalentreprenøren sende fast sum for den."
+    },
+    {
+      "id": "EO-U70",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u70",
+      "radetikett": "EO-U70: Ja. Regningsarbeid behandles som enhetspriser: Posten kan stå uendret."
+    },
+    {
       "id": "EO-U63",
       "type": "vedtak",
       "dato": "2026-12-21",
@@ -4426,7 +4468,7 @@
     {
       "id": "EO-30",
       "tilfelle": "Totalentreprenøren bestrider ett eller flere utsagn i en endringsordre, en post eller et avslag, i en ny KOE med forholdet endringsordre, i brevet med den første påberopelsen. Senere krever totalentreprenøren vederlag eller frist i KOE-en, trekker kravet i en gruppe eller tar det inn igjen.",
-      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, i et brev lagt til, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har erstattet. Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). Trekker totalentreprenøren kravet i en vederlagsgruppe eller fristen, eller påberopelsen, eller godtar avslaget på forholdet, er bestridelsen i gruppen opphevet, og kravet i gruppen kan ikke tas inn igjen i KOE-en.",
+      "forventet": "Bestridelsen står i brevet med påberopelsen og som en henvisningsrad i EO-saken. Den avvises i en ny versjon av påberopelsen, uten forholdet endringsordre, i et brev lagt til, for et utsagn som ikke står i endringsordren, for et fradrag sammen med et annet utsagn, for et utsagn en annen KOE alt bestrider og for et utsagn en ny endringsordre har erstattet. Et krav i en vederlagsgruppe eller i fristen uten bestridt utsagn avvises (EO-U62). I et krav fra løsningen har hver kravpost, og den særskilte vederlagsjusteringen, fast sum mot et fradrag med beløp. Hver kravpost er etter enhetspriser eller regningsarbeid mot et fradrag uten beløp. Et annet krav avvises (EO-U58), med disse unntakene: Et krav lagt til prøves ikke mot regelen (EO-U66). Mot et fradrag uten beløp kan en kravpost ha fast sum når byggherren har bedt om tilbud for den (EO-U65, EO-U69), og en fast sum kravposten hadde sist, kan stå eller settes ned, men ikke økes (EO-U68). Mot et fradrag med beløp kan en post etter enhetspriser eller på regningsarbeid stå uendret fra et krav lagt til (EO-U68, EO-U70). Trekker totalentreprenøren kravet i en vederlagsgruppe eller fristen, eller påberopelsen, eller godtar avslaget på forholdet, er bestridelsen i gruppen opphevet, og kravet i gruppen kan ikke tas inn igjen i KOE-en.",
       "bh_standpunkt": "Byggherren svarer med en ny endringsordre som omfatter KOE-en og erstatter de bestridte utsagnene.",
       "rettslig_virkning": "Løsningen prøver ikke om KOE-en er uenig i utsagnet, og avgjør ikke om byggherren fortsatt er bundet av det (EO-U49 punkt 63).",
       "rettidighet": "Ikke vurdert av løsningen.",
@@ -4439,12 +4481,18 @@
         "EO-U59",
         "EO-U49",
         "GR-U40",
-        "EO-U62"
+        "EO-U62",
+        "EO-U65",
+        "EO-U66",
+        "EO-U68",
+        "EO-U69",
+        "EO-U70"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/bestridelse.ts#bestridelsen",
         "kjerne/kommandoer/bestridelse.ts#kravetIBestridelsen",
+        "kjerne/spor/vederlag/kommando.ts#kravetMotFradraget",
         "kjerne/utledning/bestridelsen.ts#opphevedeGrupper",
         "kjerne/utledning/bestridelsen.ts#virksommeBestridelser",
         "kjerne/utledning/endringsordre.ts#utledEndringsordre"
@@ -4461,7 +4509,9 @@
         "UTSAGNET_ER_ERSTATTET",
         "KRAV_UTENFOR_BESTRIDELSEN",
         "KRAVET_ER_TRUKKET",
-        "KRAV_MOT_FRADRAGET_UTEN_BELOEP"
+        "KRAV_MOT_FRADRAGET_UTEN_BELOEP",
+        "KRAV_MOT_FRADRAGET_MED_BELOEP",
+        "KRAV_MOT_FRADRAGET_OEKT"
       ]
     },
     {
@@ -4558,6 +4608,7 @@
     "KRAVET_ER_IKKE_I_SAKENE": "Kontrollen av kommandoen: en post eller et avslag i endringsordren gjelder et gjeldende krav i sakene endringsordren omfatter (EO-U49 punkt 23 og 69). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "FEIL_SPOR_FOR_POSTEN": "Kontrollen av kommandoen: et fristkrav inngår bare i en post om fristen, og en kravpost om vederlag bare i en post om vederlag (EO-U49 punkt 23). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "INNGAAR_I_FLERE_POSTER": "Kontrollen av kommandoen: et krav inngår i én post eller avslås (EO-U49 punkt 23 og 69). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
+    "SAERSKILT_FRADRAG_UTEN_BELOEP": "Kontrollen av kommandoen: et fradrag i den særskilte vederlagsjusteringen har et beløp (EO-U67). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "FRADRAG_MED_KRAV": "Kontrollen av kommandoen: et fradrag uten beløp gjelder ingen kravpost (GFK-U38). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordreposter.test.ts`.",
     "FEIL_SAKSTYPE": "Kontrollen av kommandoen: handlingene i en KOE-sak gjøres ikke i en EO-sak, og en endringsordre omfatter bare KOE-saker (EO-U49 punkt 1 og 5). Ingen rad sier avvisningen; den prøves i `kjerne/tester/endringsordre.test.ts` og `kjerne/tester/sakstyperegisteret.test.ts`."
   }
