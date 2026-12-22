@@ -1,90 +1,87 @@
 # BF-55: Spørsmålene
 
-Spørsmålene til bestillingen for [BF-55](BF-55.md), skrevet 22.12 for orkestratoren (#3155). De er
-juridiske og stilles som nummerert liste i tekst. Oppdragsgiver valgte retningen 20.12 («Som anbefalt på
-alle.»), men alternativene ble ikke skrevet i vedtaksform. Skissen er
-[samlet-brev.html](../../design/prototyper/samlet-brev.html).
+Spørsmålene til bestillingen for [BF-55](BF-55.md), skrevet 22.12 for orkestratoren (#3155) og prøvd
+mot vedtakene og NS 8407 av en subagent samme dag. De er juridiske og stilles som nummerert liste i
+tekst. Oppdragsgiver valgte retningen 20.12 («Som anbefalt på alle.»), men alternativene var ikke
+skrevet i vedtaksform. Skissen er [samlet-brev.html](../../design/prototyper/samlet-brev.html),
+versjon 2. Svaret kan være «A, A».
 
 ## S-1. Kan totalentreprenøren sende krav i samme brev som påberopelsen?
 
-**Bakgrunn.** Når totalentreprenøren oppretter saken, kan varslene om vederlagsjustering og
-fristforlengelse stå i samme brev som påberopelsen. Kravene sendes fra saken etterpå. Kjenner
-totalentreprenøren beløpet og dagene, blir det tre brev om det samme forholdet.
+Varslene kan stå i samme brev som påberopelsen (VS-U123), men kravene sendes fra saken etterpå.
 
 **Eksempel.** Totalentreprenøren påberoper svikt i byggherrens prosjektering 1. oktober og vet alt at
-omleggingen koster 240 000 kr og tar 10 dager. Med alternativ A står påberopelsen, kravet om 240 000 kr
-og kravet om 10 dager i brev 1. Med alternativ B sendes de i brev 1, 2 og 3. Prøv det i `#te-forholdet`.
+omleggingen koster 240 000 kr og tar 10 dager. Med A står alt i brev 1. Med B står påberopelsen i
+brev 1, og kravene kommer i ett eller to brev til. Prøv det i `#te-forholdet`.
 
-**Belegg.**
+- **A (anbefalt):** «Når totalentreprenøren oppretter saken, kan totalentreprenøren også sende krav om
+  vederlagsjustering, krav om fristforlengelse eller begge deler i samme brev som påberopelsen. Hvert
+  krav er et eget utsagn, og et krav som også er varselet, sendes uten et eget varsel om det samme.
+  Avvises ett utsagn, sendes ingenting.»
+- **B:** «Totalentreprenøren sender kravene fra saken etter at den er opprettet, ikke i samme brev som
+  påberopelsen.»
 
-- LV-U87 punkt 2: «Punkt 5 første ledd krever at varsler, krav og svar fremsettes skriftlig, ikke at hvert
-  av dem står i et eget brev.»
-- VS-U123: «Når totalentreprenøren oppretter saken, kan totalentreprenøren sende varsler om
-  vederlagsjustering og fristforlengelse i samme brev som påberopelsen.»
-- VS-U124: «Avvises ett varsel, sendes ingenting.»
-- LV-U84 punkt 5 sier at vederlagsjustering og fristforlengelse kreves i egne krav, ikke i påberopelsen.
+**Hvorfor A.** NS 8407 punkt 5 krever at krav fremsettes skriftlig, ikke i et eget brev. Byggherren får
+forholdet, beløpet og dagene samlet. Kravene er valgfrie, så den som bare vil påberope forholdet eller
+varsle, sender som før. At mange kjenner beløpet eller dagene så tidlig, er en antakelse.
 
-**Alternativene.**
-
-- **A:** «Når totalentreprenøren oppretter saken, kan totalentreprenøren sende krav om vederlagsjustering,
-  krav om fristforlengelse eller begge deler i samme brev som påberopelsen, i tillegg til varslene. Hvert
-  krav er et eget utsagn med sin egen del i brevet, og byggherren svarer på hvert krav for seg.
-  Påberopelsen regnes som sendt før kravene i samme brev. Gjelder et krav også som varselet, står varselet
-  i delen for kravet. Saken, påberopelsen, varslene og kravene lagres i én transaksjon. Avvises én del,
-  sendes ingenting, og totalentreprenøren beholder utfyllingen.»
-  *Forhold:* utvider VS-U123 og VS-U124. Presiserer LV-U84 punkt 5 (kravet er fortsatt et eget utsagn, men
-  kan stå i samme brev) og HF-U35 punkt 6 (påberopelsen i samme brev kommer først). Følger LV-U87 punkt 1
-  og VS-U96 punkt 22. Endrer M-5 i BF-05, som ikke er et vedtak.
-- **B:** «Totalentreprenøren sender kravene fra saken etter at den er opprettet. Varslene kan stå i samme
-  brev som påberopelsen.»
-  *Forhold:* VS-U123 og VS-U124 står.
-
-**Anbefaling: A.** Kontrakten krever ikke egne brev, og byggherren får forholdet, beløpet og dagene
-samlet. Kravene er valgfrie, så den som bare vil påberope forholdet eller varsle, sender som før. At
-mange kjenner beløpet eller dagene alt da, er en antakelse. **Valget styrer** skjemaet for ny sak, og
-kommandoen i kjernen (G-1 og G-2 i BF-55).
+**Valget styrer** skjemaet for ny sak og det kjernen tar imot når saken opprettes (G-1 og G-2).
 
 ## S-2. Kan vederlaget og fristen stå i samme brev i en sak som finnes?
 
-**Bakgrunn.** I en sak som finnes, sendes varselet om fristforlengelse i et eget brev. Oppdragsgiver valgte
-det 13.11 fordi et samlet brev kunne gjøre skjemaene vanskeligere. Skissen beholder skjemaene hver for seg
-og samler bare brevet: «Ta med i samme brev» står nederst i skjemaet, og den som ikke velger noe, sender
-som i dag. Vedtakene sier ikke om krav i vederlaget og fristen kan stå i samme brev.
+Varselet om fristforlengelse sendes i et eget brev. Du valgte det 13.11 (VS-U71), fordi samlingen kunne
+gjøre løsningen vanskeligere å bruke. A gjør om det valget. Skissen viser hvordan: skjemaene er som i
+dag, og den som ikke velger noe under «Ta med i samme brev», sender ett brev om én ting, med like mange
+klikk.
 
-**Eksempel.** Byggherren godkjenner 140 000 kr av 240 000 kr og 4 av 10 dager i brev 2. Med alternativ A
-oppdaterer totalentreprenøren begge kravene i brev 3. Med alternativ B blir det brev 3 og brev 4. Prøv det
-i `#te-side-vederlaget` og `#te-oppdatert-kontroll`.
+**Eksempel.** Byggherren godkjenner 140 000 kr av 240 000 kr og 4 av 10 dager i brev 2. Med A oppdaterer
+totalentreprenøren begge kravene i brev 3. Med B blir det brev 3 og brev 4. Prøv det i
+`#te-side-vederlaget`.
 
-**Belegg.**
+- **A (anbefalt):** «I en sak som finnes, kan totalentreprenøren sende krav, oppdaterte krav og varsler
+  om både vederlagsjustering og fristforlengelse i samme brev. Et krav som også er varselet, sendes uten
+  et eget varsel om det samme. Avvises ett utsagn, sendes ingenting.»
+- **B:** «I en sak som finnes, sendes krav og varsler om fristforlengelse i et annet brev enn krav og
+  varsler om vederlagsjustering.»
 
-- LV-U87 punkt 1: et brev kan «inneholde utsagn i flere spor», og «Hvilke utsagn løsningen setter i samme
-  brev, følger VS-U87, beslutningsdelen.»
-- VS-U96, beslutningsdelen: «Varselet om fristforlengelse sendes fra skjemaet for fristen, i et eget brev.»
+**Hvorfor A.** Byggherren kan alt svare på begge kravene i samme brev. Med A har partene samme mulighet.
 
-**Alternativene.**
+**Valget styrer** det kjernen tar imot av krav (G-1) og valget nederst i kravskjemaene (U-1).
 
-- **A:** «Et brev fra løsningen gjelder én sak. Totalentreprenøren kan sende krav, oppdaterte krav og
-  varsler om vederlagsjustering og fristforlengelse i samme brev, eller hver for seg. Hvert krav og hvert
-  varsel er et eget utsagn med sin egen del i brevet, og byggherren svarer på hvert av dem for seg. Et
-  oppdatert krav erstatter bare det tidligere kravet om det samme. Avvises én del, sendes ingenting, og
-  totalentreprenøren beholder utfyllingen.»
-  *Forhold:* endrer beslutningsdelen i VS-U96 (setningen fra VS-U71 om et eget brev for varselet om
-  fristforlengelse utgår). Utvider VS-U124 til en sak som finnes. Følger LV-U87 punkt 1. At et brev gjelder
-  én sak, står (VS-U67).
-- **B:** «Krav og varsler om vederlagsjustering og om fristforlengelse sendes i hvert sitt brev i en sak som
-  finnes.»
-  *Forhold:* beslutningsdelen i VS-U96 står, og presiseres til også å gjelde kravene.
+## Belegget og forholdet til vedtakene
 
-**Anbefaling: A.** Byggherren kan alt svare på begge i samme brev, og partene får da samme mulighet.
-**Valget styrer** kommandoen i kjernen (G-1) og valget nederst i kravskjemaene (U-1).
+Til føringen av svarene. Begge er beslutninger, som VS-U123, VS-U124 og VS-U71. De endrer ikke hva som
+binder partene.
+
+- LV-U87 punkt 1: «Det kan inneholde utsagn i flere spor: byggherren kan i samme brev svare på grunnlag,
+  vederlag og frist, gjøre innsigelser etter punkt 5 og sende en forespørsel etter punkt 33.6.2, og
+  totalentreprenøren kan i samme brev sende krav, varsel, aksept og trekk.» Hva løsningen setter i samme
+  brev, er beslutningen spørsmålene gjelder.
+- LV-U87 punkt 2: «Punkt 5 første ledd krever at varsler, krav og svar fremsettes skriftlig, ikke at
+  hvert av dem står i et eget brev.»
+- VS-U124: «Avvises ett varsel, sendes ingenting.»
+- VS-U96, beslutningsdelen: «Varselet om fristforlengelse sendes fra skjemaet for fristen, i et eget
+  brev.»
+- VS-U93 punkt 1: «Varselet sendes i et eget brev (VS-U87, beslutningsdelen).»
+
+| Alternativ | Forholdet |
+| --- | --- |
+| S-1 A | Utvider VS-U123 og VS-U124: kravene kommer etter påberopelsen og varslene i journalen. Følger LV-U87 punkt 1 og 2, LV-U84 punkt 5, HF-U35 punkt 6, VS-U86 punkt 7–9 og VS-U96 punkt 22. Endrer M-5 og U-14 i BF-05, som ikke er vedtak |
+| S-1 B | VS-U123 og VS-U124 står |
+| S-2 A | Endrer beslutningsdelen i VS-U96 (setningen fra VS-U71 om et eget brev) og andre setning i VS-U93 punkt 1. Utvider VS-U124 til en sak som finnes. Følger LV-U87 punkt 1. Tar opp igjen alternativet som ble forkastet i VS-U71 |
+| S-2 B | Presiserer beslutningsdelen i VS-U96 og VS-U93 punkt 1 til også å gjelde kravene |
+
+Velges A på begge, kan de føres som ett vedtak, fordi regelen er den samme.
 
 ## Det som ikke er spørsmål
 
 - **Byggherren svarer på forholdet, vederlaget og fristen i samme brev.** Det følger av LV-U87 punkt 1 og
   GR-U34 punkt 2 og 11, og kjernen har det (D-1–D-3).
-- **Godkjenningen av et samlet brev.** Godkjenneren godkjenner brevet, og godkjenningen sender det med det
-  samme (GFK-U34 punkt 1, GFK-U7). En del kan derfor ikke tas ut etter godkjenningen. Tas den ut før, er
-  det et annet brev som må godkjennes, og verdien kan endre seg (LV-U87 punkt 3, MM-U58, GFK-U29 punkt 2).
-  Ført som D-8.
-- **Varselet når kravet tas ut av brevet.** Skissen lar varselet stå, og totalentreprenøren kan ta det ut.
-  Forhåndsvalget er design (U-7) og prøves i brukerprøven.
+- **En del kan ikke tas ut etter at brevet er godkjent.** Den siste godkjenningen sender brevet med det
+  samme (GFK-U7), og et brev uten delen er en annen tekst, som må godkjennes på nytt (LV-U87 punkt 3).
+  Ført som avvik 1 og D-8 i bestillingen.
+- **Utkast lagres bare i nettleseren** (punkt 7 i #3155). Det strider ikke mot DL-U17 punkt 6, som sier hva
+  som skjer med teamets utkast når en person mister tilgangen, ikke hvor eller når utkast skal lagres.
+  Ført som avvik 5 og P-4.
+- **Varselet når kravet tas ut av brevet eller forkastes.** Varselet blir stående, og totalentreprenøren kan
+  ta det ut. Forhåndsvalget er design (U-7) og prøves i brukerprøven.
