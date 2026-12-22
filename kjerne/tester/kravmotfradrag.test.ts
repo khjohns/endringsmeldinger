@@ -1,5 +1,5 @@
 /**
- * Kravet mot et bestridt fradrag, utenom bevis-sakene F-3231-1 til F-3231-5: kravet om tilbud i et
+ * Kravet mot et bestridt fradrag, utenom bevis-sakene F-3231-1 til F-3231-8: kravet om tilbud i et
  * svar utenfor rekken, og meldingene som sier hvordan totalentreprenøren kan gå videre (#3231).
  */
 
@@ -113,7 +113,7 @@ describe('meldingen sier hvordan totalentreprenøren kan gå videre (docs/sprak.
     const u = await koe2('F-3231-4', 5);
     const p2 = { post: 'P2', ...fastSum(20000) };
     expect(avvisningen(u, { post: 'P1', oppgjoersform: 'regningsarbeid' }, p2)?.melding).toBe(
-      'KOE-en bestrider et fradrag med beløp, så kravposten P1 må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg. Kravposten kan også stå uendret, etter enhetspriser uten justering.'
+      'KOE-en bestrider et fradrag med beløp, så kravposten P1 må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg. Posten kan også stå uendret, med enhetspriser uten justering.'
     );
     expect(
       avvisningen(u, { post: 'P1', ...ETTER_ENHETSPRISER }, p2, ETTER_ENHETSPRISER)?.melding

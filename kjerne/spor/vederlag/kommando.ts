@@ -73,6 +73,7 @@ import {
   sisteKunnskapsdato,
   byggherrenHarBedtOmTilbud,
   sisteUtgaveAvKravposten,
+  sisteUtgaveAvSaerskilt,
 } from './utledning.ts';
 import { beloep, BroekdelAvOere, heleOere, tilTall } from '../../regler/beloep.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
@@ -345,6 +346,15 @@ function kravetMotFradraget(
 ): Avvisning | null {
   const fradrag = u.bestridelsen?.utsagn.find((x) => x.fradrag)?.fradrag;
   if (!fradrag || dag !== null) return null;
+  // OV-U115 punkt 19: reglene for kravpostene gjelder den særskilte vederlagsjusteringen. Et
+  // fradrag i den har alltid et beløp (EO-U67).
+  const saerskilt = produktivitetspostI({ innhold: k.innhold });
+  if (saerskilt)
+    return motFradragMedBeloep(
+      saerskilt,
+      sisteUtgaveAvSaerskilt(u),
+      'kravet om særskilt vederlagsjustering'
+    );
   for (const [i, p] of kravposterI({ innhold: k.innhold }).entries()) {
     const foer = sisteUtgaveAvKravposten(u, p.id);
     const posten = foer ? `kravposten ${foer.betegnelse}` : `kravpost nr. ${i + 1}`;
@@ -357,23 +367,32 @@ function kravetMotFradraget(
   return null;
 }
 
-/** EO-U58: kravposten har fast sum. EO-U68: en kravpost etter enhetspriser kan stå uendret. */
+/** Beregningsregelen posten hadde sist, i meldingen. */
+const regelenPostenHadde = (p: Pick<Kravpost, 'oppgjoersform' | 'justert'>): string =>
+  p.oppgjoersform === 'regningsarbeid'
+    ? 'regningsarbeid'
+    : justerteEnhetspriser(p)
+      ? 'justerte enhetspriser'
+      : 'enhetspriser uten justering';
+
+/**
+ * EO-U58: posten har fast sum. EO-U68: en post etter enhetspriser kan stå uendret, og etter svaret
+ * 22.12 i #3231 også en post på regningsarbeid.
+ */
 function motFradragMedBeloep(
-  p: Kravpost,
-  foer: Kravpost | undefined,
+  p: Pick<Kravpost, 'oppgjoersform' | 'justert'>,
+  foer: Pick<Kravpost, 'oppgjoersform' | 'justert'> | undefined,
   posten: string
 ): Avvisning | null {
   if (!etterBeregningsregel(p)) return null;
-  const sto = foer?.oppgjoersform === 'enhetspriser' ? foer : null;
+  const sto = foer && etterBeregningsregel(foer) ? foer : null;
   if (
     sto &&
-    p.oppgjoersform === 'enhetspriser' &&
+    p.oppgjoersform === sto.oppgjoersform &&
     justerteEnhetspriser(p) === justerteEnhetspriser(sto)
   )
     return null;
-  const kanStaa = sto
-    ? ` Kravposten kan også stå uendret, etter ${justerteEnhetspriser(sto) ? 'justerte enhetspriser' : 'enhetspriser uten justering'}.`
-    : '';
+  const kanStaa = sto ? ` Posten kan også stå uendret, med ${regelenPostenHadde(sto)}.` : '';
   return avvis(
     'KRAV_MOT_FRADRAGET_UTEN_BELOEP',
     `KOE-en bestrider et fradrag med beløp, så ${posten} må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg.${kanStaa}`

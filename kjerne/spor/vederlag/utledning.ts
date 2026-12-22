@@ -190,12 +190,22 @@ const sistI = (tidligere: readonly Pick<Krav, 'innhold'>[], id: string) =>
     .map((k) => kravposterI(k).find((q) => q.id === id))
     .find((q) => q !== undefined);
 
-/**
- * Kravposten `id` slik den sto sist: i rekken, også når den er trukket (KA-U75), og ellers i det
- * siste av kravene utenfor rekken (OV-U119).
- */
+/** Alle kravene i vederlaget, også utenfor rekken, etter datoen de ble sendt. */
+function kraveneEtterDatoen(u: Utledning): Krav[] {
+  const { krav, utenfor, sendt } = lestPaaDagen(sakenNaa(u));
+  return sendtFoer([...utenfor, ...krav], sendt, null);
+}
+
+/** Kravposten `id` i kravet som ble sendt sist med den, også når den er trukket (KA-U75, OV-U119). */
 export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | undefined =>
-  sistI([...eldreKravFoer(sakenNaa(u), null), ...u.spor.vederlag.krav], id);
+  sistI(kraveneEtterDatoen(u), id);
+
+/** Den særskilte vederlagsjusteringen i kravet som ble sendt sist med den (KA-U83). */
+export const sisteUtgaveAvSaerskilt = (u: Utledning): Produktivitetspost | undefined =>
+  kraveneEtterDatoen(u)
+    .reverse()
+    .map(produktivitetspostI)
+    .find((q) => q !== undefined);
 
 /**
  * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),

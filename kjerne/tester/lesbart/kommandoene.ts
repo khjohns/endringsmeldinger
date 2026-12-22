@@ -1595,7 +1595,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/vederlag/utledning.ts',
     'relasjon',
-    'sisteUtgaveAvKravposten',
+    'sisteUtgaveAvKravposten sisteUtgaveAvSaerskilt',
     ['spor/vederlag/kommando.ts:kravetMotFradraget'],
   ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['spor/vederlag/kommando.ts:motFradragUtenBeloep']],
