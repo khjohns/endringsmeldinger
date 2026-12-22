@@ -100,7 +100,8 @@
     byttVarselvalget,
     dokumentetPaaRaden,
     fjernVarselvalget,
-    flyttDokumentet,
+    beholdDokumentet,
+    dokumenteneIUtkastet,
     fraKravpost,
     gjeldendeVarselvalg,
     kravetsVarselvalg,
@@ -398,7 +399,7 @@
         : null,
       saerskiltFoerKravet && !!kravetsVarselvalg(v, '34.1.3').dato
     ),
-    ...manglerIVarslene(v, kanVaereGittFoer, uid),
+    ...manglerIVarslene(v, kanVaereGittFoer, uid, oppgisSelv),
   ]);
   const iVarselseksjonen = (m: Mangel) =>
     /-(varsel|type|dato|dokument)-/.test(m.felt) || m.felt === id('klar-over');
@@ -626,20 +627,6 @@
   /** Varselet etter punkt 34.1.2 eller 34.1.3 er oppgitt som gitt før (#3224). */
   const gittFoer = (h: Kravetsvarsel) =>
     kanVaereGittFoer.includes(h) && (v.varsler?.[h]?.art ?? 'kravet') !== 'kravet';
-  /** De andre varslene i skjemaet med et dokument, for «Samme dokument som for …». */
-  const andreMedDokument = (rad: string) => [
-    ...kanVaereGittFoer
-      .filter((h) => h !== rad && v.varsler?.[h]?.art === 'dokument')
-      .map((h) => ({
-        som: h as string,
-        navn: h === '34.1.2' ? KRAVSKJEMA.varseletOmVederlag : KRAVSKJEMA.denSaerskilte,
-      })),
-    ...med
-      .filter(
-        (q) => q.noekkel !== rad && q.varsel.art === 'dokument' && varselFor(q)?.art === 'kravet'
-      )
-      .map((q) => ({ som: q.noekkel, navn: navnet(q) })),
-  ];
   /** Radene der TE har sagt at varselet er gitt før. */
   const gittFoerRadene = $derived<string[]>([
     ...kanVaereGittFoer.filter(gittFoer),
@@ -692,12 +679,18 @@
     aapneRader.delete(rad);
     await fokuser(() => document.getElementById(id(`erGittFoer-${rad}`)));
   }
-  // En post som trekkes eller ikke lenger trenger varselet, har ikke dokumentet andre viser til.
+  /** Dokumentet står i sin egen rad i skjemaet, der det kan endres. */
+  function oppgisSelv(rad: string) {
+    const valg =
+      v.poster.find((p) => p.noekkel === rad)?.varsel ?? v.varsler?.[rad as Kravetsvarsel];
+    return gittFoerRadene.includes(rad) && valg?.art === 'dokument';
+  }
+  // En post som trekkes eller ikke lenger trenger varselet, har fortsatt dokumentet i utkastet.
   $effect(() => {
     if (!varsleneIKravet) return;
     const med = new Set(gittFoerRadene);
     const uten = [...KRAVETS_VARSLER, ...v.poster.map((p) => p.noekkel)].filter((x) => !med.has(x));
-    untrack(() => uten.forEach((rad) => flyttDokumentet(v, rad)));
+    untrack(() => uten.forEach((rad) => beholdDokumentet(v, rad)));
   });
   const settKravetsVarsel = (h: Kravetsvarsel) => (x: Varselvalg) =>
     (v.varsler = { ...v.varsler, [h]: x });
@@ -1166,15 +1159,8 @@
 {/snippet}
 
 <!-- Det som er registrert på en lukket rad, under setningen om dokumentet. -->
-{#snippet registrertPaaRaden(rad: string, valg: Varselvalg, gjelder: Varselvalg)}
+{#snippet registrertPaaRaden(rad: string, gjelder: Varselvalg)}
   {#if !aapneRader.has(rad)}
-    {#if valg.art === 'samme'}
-      <p class="dempet">
-        {KRAVSKJEMA.sammeDokumentSom(
-          andreMedDokument(rad).find((x) => x.som === valg.som)?.navn ?? ''
-        )}
-      </p>
-    {/if}
     {#each gjelder.art === 'dokument' ? gjelder.vedlegg : [] as fil (fil.vedlegg_id)}
       <p class="dempet filnavn">{fil.filnavn}</p>
     {/each}
@@ -1204,7 +1190,9 @@
   iSporet: Kravpostvarsel[],
   datofelt?: Snippet
 )}
-  {@const andre = andreMedDokument(rad)}
+  {@const andre = dokumenteneIUtkastet(v, rad)}
+  {@const som = valg.art === 'samme' && !oppgisSelv(valg.som ?? '') ? valg.som : null}
+  {@const beholdt = andre.find((x) => x.som === som)?.dokument}
   <div
     class="varselvalg gittfoer"
     id={id(`gittfoer-${rad}`)}
@@ -1228,7 +1216,11 @@
           }),
           ...andre.map((x) => ({
             verdi: `samme:${x.som}`,
-            tekst: KRAVSKJEMA.varselvalg.samme(x.navn),
+            tekst: KRAVSKJEMA.dokumentvalget(
+              x.dokument.type,
+              x.dokument.dato,
+              x.dokument.vedlegg.map((d) => d.filnavn)
+            ),
           })),
           { verdi: 'dokument', tekst: KRAVSKJEMA.annetDokument },
         ]}
@@ -1251,10 +1243,15 @@
         feil={feil(`varsel-${rad}`)}
       />
     {/if}
-    {#if valg.art === 'dokument'}
+    {#if valg.art === 'dokument' || beholdt}
+      {@const dokument = beholdt ?? valg}
+      {@const endre = (x: Varselvalg) => {
+        if (som && v.beholdt?.[som]) v.beholdt[som].dokument = x;
+        else sett(x);
+      }}
       <Korrespondansen
         id={(felt) => id(korrespondansenoekkel('varsel', felt, rad))}
-        bind:valg={() => valg, sett}
+        bind:valg={() => dokument, endre}
         feil={(felt) => feil(korrespondansenoekkel('varsel', felt, rad))}
         {grense}
         dokumentetNaar={KRAVSKJEMA.dokumentetNaar}
@@ -1266,7 +1263,7 @@
             hva="varsel"
             {u}
             part={kjernesak.part}
-            bind:valg={() => valg, sett}
+            bind:valg={() => dokument, endre}
           />
         {/snippet}
       </Korrespondansen>
@@ -1525,7 +1522,7 @@
                   {#if regnesOgsaa && eget.type && eget.dato}
                     <p>{KRAVSKJEMA.ogsaaGittI(eget.type, eget.dato)}</p>
                   {/if}
-                  {@render registrertPaaRaden('34.1.2', v.varsler!['34.1.2']!, eget)}
+                  {@render registrertPaaRaden('34.1.2', eget)}
                 {/if}
               {:else}
                 <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
@@ -1617,11 +1614,7 @@
                 <span class="visually-hidden">{varselkolonner[2]}:</span>
                 {#if gittFoer('34.1.3')}
                   <p>{gittFoerTekst(kravetsVarselvalg(v, '34.1.3'))}</p>
-                  {@render registrertPaaRaden(
-                    '34.1.3',
-                    v.varsler!['34.1.3']!,
-                    kravetsVarselvalg(v, '34.1.3')
-                  )}
+                  {@render registrertPaaRaden('34.1.3', kravetsVarselvalg(v, '34.1.3'))}
                   {#if kanOppgiDatoen && v.saerskilt?.klarOver && !aapneRader.has('34.1.3')}
                     <p class="dempet">{KRAVSKJEMA.klarOverUtgiftene(v.saerskilt.klarOver)}</p>
                   {/if}
@@ -1682,7 +1675,7 @@
                   <p class="dempet">{KRAVSKJEMA.utenKravpost(vs.hjemmel)}</p>
                 {/if}
                 {#if gittFoerRadene.includes(p.noekkel)}
-                  {@render registrertPaaRaden(p.noekkel, p.varsel, gjeldendeVarselvalg(v, p, vs))}
+                  {@render registrertPaaRaden(p.noekkel, gjeldendeVarselvalg(v, p, vs))}
                 {:else if varsleneIKravet && vs.art === 'kravet' && !vs.velges?.length}
                   {@render erGittFoer(
                     p.noekkel,

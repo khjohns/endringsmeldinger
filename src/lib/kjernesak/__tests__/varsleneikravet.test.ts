@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { Kravvalg } from '#lib/components/varden/vederlagskrav.ts';
 import {
   byttVarselvalget,
+  dokumenteneIUtkastet,
   fjernVarselvalget,
+  gjeldendeVarselvalg,
   manglerIVarslene,
   nyKravpost,
   tomtVarselvalg,
@@ -46,10 +48,10 @@ async function oppsett() {
       beskrivelse: 'Byggemøte 12',
     },
   };
-  const kommando = () => ({
-    ...vederlagskravet(v, REGNING),
-    varsler: varsleneFoerKravet(v, ['34.1.2']),
-  });
+  const kommando = () => {
+    const varsler = varsleneFoerKravet(v, ['34.1.2']);
+    return { ...vederlagskravet(v, REGNING), ...(varsler.length ? { varsler } : {}) };
+  };
   return { demosak, kjernesak, v, p, kommando };
 }
 
@@ -109,28 +111,42 @@ describe('varslene gitt før i kravet (#3224)', () => {
     byttVarselvalget(v, '34.1.2', tomtVarselvalg());
     expect(varsleneFoerKravet(v, ['34.1.2'])).toEqual([]);
     expect(JSON.stringify(kommando())).not.toContain(oppgitt.vedlegg[0]!.vedlegg_id);
-    expect(JSON.stringify(kjernesak.brev(kommando(), demosak.vedlegg, true))).not.toContain(
-      'referat'
-    );
+    const brev = kjernesak.brev(kommando(), demosak.vedlegg, true);
+    expect(harTekst(brev as never)).toBe(true);
+    expect(JSON.stringify(brev)).not.toContain('referat');
     expect(varselvalgetGittFoer(v, '34.1.2')).toEqual(oppgitt);
   });
 
-  it('en rad med samme dokument beholder det når raden den viser til, angres, og viser til det igjen når raden åpnes på nytt (U-8 i BF-51, D-11)', async () => {
-    const { v, p } = await oppsett();
+  it('dokumentet kan velges for et annet varsel når varselet det ble oppgitt for, er angret, og sendes da (U-8 i BF-51)', async () => {
+    const { v, p, demosak, kjernesak, kommando } = await oppsett();
     const oppgitt = structuredClone(v.varsler!['34.1.2']!);
-    p.varsel = { ...tomtVarselvalg(), art: 'samme', som: '34.1.2' };
     byttVarselvalget(v, '34.1.2', tomtVarselvalg());
-    expect(v.poster[0]!.varsel).toEqual(oppgitt);
-    expect(varselvalgetGittFoer(v, '34.1.2')).toMatchObject({ art: 'samme', som: p.noekkel });
+    expect(dokumenteneIUtkastet(v, p.noekkel)).toEqual([{ som: '34.1.2', dokument: oppgitt }]);
+    p.varsel = { ...tomtVarselvalg(), art: 'samme', som: '34.1.2' };
+    expect(gjeldendeVarselvalg(v, p, REGNING[0])).toEqual(oppgitt);
+    const brev = kjernesak.brev(kommando(), demosak.vedlegg, true);
+    expect(JSON.stringify(brev)).toContain('møtereferat av 20. september 2026');
   });
 
-  it('beholder dokumentet på raden når kravposten som hadde det, fjernes (U-8 i BF-51)', async () => {
+  it('et dokument oppgitt for flere varsler, står én gang blant dokumentene som kan velges (U-8 i BF-51, D-11)', async () => {
+    const { v, p } = await oppsett();
+    p.varsel = structuredClone(v.varsler!['34.1.2']!);
+    expect(dokumenteneIUtkastet(v, 'ny-9')).toHaveLength(1);
+    v.varsler!['34.1.2']!.dato = '';
+    expect(dokumenteneIUtkastet(v, 'ny-9').map((x) => x.som)).toEqual([p.noekkel]);
+  });
+
+  it('beholder dokumentet når kravposten som hadde det, fjernes, og sier hva som mangler i det (U-8 i BF-51)', async () => {
     const { v, p } = await oppsett();
     p.varsel = v.varsler!['34.1.2']!;
     v.varsler!['34.1.2'] = { ...tomtVarselvalg(), art: 'samme', som: p.noekkel };
     fjernVarselvalget(v, p.noekkel);
     v.poster = [];
     expect(varsleneFoerKravet(v, ['34.1.2'])).toHaveLength(1);
+    v.beholdt![p.noekkel]!.dokument!.dato = '';
+    expect(manglerIVarslene(v, ['34.1.2'], 'x').map((m) => m.felt)).toEqual([
+      'x-varsel-dato-34.1.2',
+    ]);
   });
 
   it('er av i saksruta', () => {

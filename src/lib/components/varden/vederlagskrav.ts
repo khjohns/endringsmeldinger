@@ -244,13 +244,17 @@ export function gjeldendeVarselvalg(
   return dokumentetFra(v, p.varsel.som);
 }
 
-/** Bare en post eller et varsel som er med i kravet, kan ha dokumentet (VS-U53). */
-function dokumentetFra(v: Kravvalg, som: string | null): Varselvalg {
-  const kilde =
-    postene(v).find((q) => q.noekkel === som)?.varsel ??
-    (som === '34.1.2' || (som === '34.1.3' && v.saerskilt) ? v.varsler?.[som] : undefined);
-  return kilde?.art === 'dokument' ? kilde : tomtVarselvalg();
+/** Dokumentet en rad som er med i kravet, selv oppgir (VS-U53), eller `null`. */
+function egetDokument(v: Kravvalg, rad: string | null): Varselvalg | null {
+  const valg =
+    postene(v).find((q) => q.noekkel === rad)?.varsel ??
+    (rad === '34.1.2' || (rad === '34.1.3' && v.saerskilt) ? v.varsler?.[rad] : undefined);
+  return valg?.art === 'dokument' ? valg : null;
 }
+
+/** Dokumentet «samme» viser til: det raden oppgir, eller det som er beholdt etter den (U-8 i BF-51). */
+const dokumentetFra = (v: Kravvalg, som: string | null): Varselvalg =>
+  egetDokument(v, som) ?? (som === null ? null : v.beholdt?.[som]?.dokument) ?? tomtVarselvalg();
 
 /** Valget som gjelder for varselet etter punkt 34.1.2 eller 34.1.3, med «samme» løst opp. */
 export function kravetsVarselvalg(v: Kravvalg, hjemmel: Kravetsvarsel): Varselvalg {
@@ -269,28 +273,37 @@ function settVarselvalget(v: Kravvalg, rad: string, valg: Varselvalg) {
   else v.varsler = { ...v.varsler, [rad]: valg };
 }
 
-const sammeFiler = (a: Varselvalg, b: Varselvalg) => {
-  const ider = (x: Varselvalg) => x.vedlegg.map((d) => d.vedlegg_id).sort();
-  return a.vedlegg.length > 0 && JSON.stringify(ider(a)) === JSON.stringify(ider(b));
-};
+/** Beholder dokumentet på en rad som ikke lenger er med, så de andre varslene kan bruke det. */
+export function beholdDokumentet(v: Kravvalg, rad: string) {
+  const valg = varselvalgetPaa(v, rad);
+  if (valg?.art !== 'dokument' || v.beholdt?.[rad]?.dokument === valg) return;
+  v.beholdt = { ...v.beholdt, [rad]: { valg, dokument: valg } };
+}
+
+const dokumentnoekkel = (d: Varselvalg) =>
+  JSON.stringify([d.type, d.dato, d.vedlegg.map((x) => x.vedlegg_id).sort()]);
 
 /**
- * Radene med «Samme dokument som for …» beholder dokumentet når raden de viser til, ikke lenger
- * har det: den første får dokumentet, og resten viser til den.
+ * Dokumentene som er fylt ut for andre varsler i utkastet, også der varselet er angret eller posten
+ * fjernet, hvert dokument én gang. Det `rad` alt viser til, er med også mens det endres.
  */
-export function flyttDokumentet(v: Kravvalg, fra: string) {
-  const dokument = varselvalgetPaa(v, fra);
-  if (dokument?.art !== 'dokument') return;
-  const [foerste, ...resten] = [...KRAVETS_VARSLER, ...v.poster.map((p) => p.noekkel)].filter(
-    (rad) => {
-      const valg = varselvalgetPaa(v, rad);
-      return valg?.art === 'samme' && valg.som === fra;
-    }
-  );
-  if (!foerste) return;
-  settVarselvalget(v, foerste, { ...dokument, vedlegg: [...dokument.vedlegg] });
-  for (const rad of resten)
-    settVarselvalget(v, rad, { ...tomtVarselvalg(), art: 'samme', som: foerste });
+export function dokumenteneIUtkastet(v: Kravvalg, rad: string) {
+  const naa = varselvalgetPaa(v, rad);
+  const valgt = naa?.art === 'samme' ? naa.som : null;
+  const rader = [
+    ...KRAVETS_VARSLER,
+    ...v.poster.map((p) => p.noekkel),
+    ...Object.keys(v.beholdt ?? {}),
+  ].filter((x) => x !== rad);
+  const funnet = new Map<string, { som: string; dokument: Varselvalg }>();
+  for (const som of new Set([...(valgt ? [valgt] : []), ...rader])) {
+    const dokument = dokumentetFra(v, som);
+    if (dokument.art !== 'dokument') continue;
+    if (som !== valgt && !(dokument.type && dokument.dato && dokument.vedlegg.length)) continue;
+    const n = dokumentnoekkel(dokument);
+    if (!funnet.has(n)) funnet.set(n, { som, dokument });
+  }
+  return [...funnet.values()].sort((a, b) => rader.indexOf(a.som) - rader.indexOf(b.som));
 }
 
 /** Bytter valget på raden, og beholder det som sto der, i utkastet (U-8 i BF-51). */
@@ -299,7 +312,6 @@ export function byttVarselvalget(v: Kravvalg, rad: string, nytt: Varselvalg) {
   if (valg && valg.art !== 'kravet') {
     const dokument = valg.art === 'dokument' ? valg : (v.beholdt?.[rad]?.dokument ?? null);
     v.beholdt = { ...v.beholdt, [rad]: { valg, dokument } };
-    if (nytt.art !== 'dokument') flyttDokumentet(v, rad);
   }
   settVarselvalget(v, rad, nytt);
 }
@@ -313,21 +325,13 @@ export function varselvalgetGittFoer(v: Kravvalg, rad: string): Varselvalg {
   const valg = v.beholdt?.[rad]?.valg;
   if (valg?.art === 'saken') return valg;
   if (valg?.art === 'samme' && dokumentetFra(v, valg.som).art === 'dokument') return valg;
-  const dokument = dokumentetPaaRaden(v, rad);
-  // En annen rad kan ha overtatt dokumentet mens valget var angret (`flyttDokumentet`).
-  const overtatt = [...KRAVETS_VARSLER, ...postene(v).map((p) => p.noekkel)].find((x) => {
-    const annet = x === rad ? tomtVarselvalg() : dokumentetFra(v, x);
-    return varselvalgetPaa(v, x)?.art === 'dokument' && sammeFiler(annet, dokument);
-  });
-  return overtatt ? { ...tomtVarselvalg(), art: 'samme', som: overtatt } : dokument;
+  return dokumentetPaaRaden(v, rad);
 }
 
-/** Fjerner det TE har oppgitt på raden, når kravposten eller den særskilte posten fjernes. */
+/** Tar varselet ut av skjemaet når kravposten eller den særskilte posten fjernes. */
 export function fjernVarselvalget(v: Kravvalg, rad: string) {
-  flyttDokumentet(v, rad);
+  beholdDokumentet(v, rad);
   if (v.varsler && rad in v.varsler) v.varsler = { ...v.varsler, [rad]: undefined };
-  if (v.beholdt)
-    v.beholdt = Object.fromEntries(Object.entries(v.beholdt).filter(([x]) => x !== rad));
 }
 
 /** Varslene kommandoen har med fordi de er gitt før kravet (#3224). `gis` er dem kravet ellers gir. */
@@ -348,19 +352,31 @@ export const varsleneFoerKravet = (
     ];
   });
 
-/** Det som mangler i varslene gitt før, som `manglerIKravet`. */
+/** Feilene når dokumentet raden viser til, ikke står i en annen rad i skjemaet. */
+function feileneISamme(v: Kravvalg, valg: Varselvalg, rad: string): [string, string][] {
+  const dokument = dokumentetFra(v, valg.som);
+  return dokument.art === 'dokument'
+    ? korrespondansefeilene(dokument, 'varsel', { post: rad })
+    : [[`varsel-${rad}`, KRAVSKJEMA.manglerSamme]];
+}
+
+/**
+ * Det som mangler i varslene gitt før, som `manglerIKravet`. `oppgisSelv` sier om dokumentet står i
+ * en annen rad i skjemaet, der feltene kontrolleres. Ellers står de i raden som viser til det.
+ */
 export function manglerIVarslene(
   v: Kravvalg,
   gis: readonly Kravetsvarsel[],
-  prefiks: string
+  prefiks: string,
+  oppgisSelv: (rad: string) => boolean = (rad) => egetDokument(v, rad) !== null
 ): Mangel[] {
   return gis.flatMap((hjemmel) => {
     const valg = v.varsler?.[hjemmel];
     const feil: [string, string][] =
       valg?.art === 'dokument'
         ? korrespondansefeilene(valg, 'varsel', { post: hjemmel })
-        : valg?.art === 'samme' && kravetsVarselvalg(v, hjemmel).art !== 'dokument'
-          ? [[`varsel-${hjemmel}`, KRAVSKJEMA.manglerSamme]]
+        : valg?.art === 'samme' && !oppgisSelv(valg.som ?? '')
+          ? feileneISamme(v, valg, hjemmel)
           : [];
     return feil.map(([felt, t]) => ({
       felt: `${prefiks}-${felt}`,
@@ -528,8 +544,9 @@ export function manglerIKravet(
     if (p.varsel.art === 'samme') {
       const kilde = med.findIndex((q) => q.noekkel === p.varsel.som);
       const kontrollert =
-        (kilde < 0 || varslene[kilde]?.art === 'kravet') && valg.art === 'dokument';
-      legg('varsel', kontrollert ? null : KRAVSKJEMA.manglerSamme);
+        (kilde < 0 || varslene[kilde]?.art === 'kravet') && egetDokument(v, p.varsel.som) !== null;
+      if (!kontrollert)
+        for (const [noekkel, t] of feileneISamme(v, p.varsel, p.noekkel)) legg(noekkel, t, noekkel);
     }
     // VS-U51, VS-U53: dokumentet med varselet for posten.
     if (p.varsel.art === 'dokument')
