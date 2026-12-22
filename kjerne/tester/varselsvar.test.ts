@@ -19,7 +19,6 @@ import {
   FOELGEN,
   KLAR_OVER,
   laast,
-  MOT,
   PAABEROPELSE,
   sak,
   svar,
@@ -357,8 +356,14 @@ const brev = (gjelder: string, vurderinger: Data, resultat: Data = {}) => ({
   svar: [svar('vederlag', gjelder, vurderinger, resultat, null)],
 });
 
-const FORBEHOLDET_I_PUNKT = (n: number) =>
-  `${n}. Forbehold\n\nStandpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.`;
+/** GR-U45: forbeholdet om at forholdet er ubesvart, først i svaret. */
+const FORBEHOLDET =
+  '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
+const BREV_2 = 'brev 2 av 3. oktober 2026';
+const BREV_3 = 'brev 3 av 4. oktober 2026';
+/** Følgen i svaret etter punkt 34.1.3, med ordene i blanketten. */
+const TAPT_3413 =
+  'at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet';
 
 describe('innsigelsen i svaret på varselet og et svar på en eldre kravversjon (VS-U77 punkt 34, OV-U103)', () => {
   it.each([
@@ -413,21 +418,19 @@ describe('innsigelsen i svaret på varselet og et svar på en eldre kravversjon 
 });
 
 describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => {
-  it('etter punkt 34.3.3 står innsigelsen prinsipalt og justeringen subsidiært, med lagslinjen til innsigelsen (punkt 30, VS-U4, LV-U34)', () => {
+  it('etter punkt 34.3.3 gjelder justeringen bare dersom innsigelsen ikke fører frem (punkt 30, VS-U4, LV-U107)', () => {
     const { s, varsel } = medVarsel('34.3.3');
     s.send('BH', brev(varsel, { varslet_i_tide: false, godtar_justering: false }));
     const rad = s.journal.at(-1)!;
     expect(rad.data.brevtittel).toBe('Svar på varsel om justering av enhetsprisene i sak KOE-17');
     expect(laast(rad)).toEqual([
-      'Byggherren svarer på totalentreprenørens varsel om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd («Graving ved kum 4») i brev K201-KOE-017-02 av 3. oktober 2026.',
-      `1. Varselet om justering av enhetsprisene (punkt\u00a034.3.3)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet kom for sent, og ${FOELGEN['34.3.3']()}.`,
-      // LV-U79: lagslinjen nevner innsigelsen med navn.
-      `2. Justering av enhetsprisene (punkt\u00a034.3.2)\n\nSubsidiært, hvis ${MOT.varselet('34.3.3')} ikke fører frem\n\nByggherren bestrider at enhetsprisene skal justeres (punkt\u00a034.3.2).`,
-      FORBEHOLDET_I_PUNKT(3),
+      FORBEHOLDET,
+      `2 Varsel om justering av enhetsprisene\n\nByggherren svarer på varselet om justering av enhetsprisene («Graving ved kum 4») i ${BREV_2}.\n\nVarsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent og ${FOELGEN['34.3.3']()}.`,
+      'Svaret nedenfor gjelder bare dersom varselet etter punkt\u00a034.3.3 kom i tide.\n\nJustering av enhetsprisene punkt\u00a034.3.2 Byggherren bestrider at enhetsprisene skal justeres.',
     ]);
   });
 
-  it('etter punkt 34.3.3 kan et nytt svar gi opp innsigelsen og godta justeringen, uten lag (punkt 30, 33 og svar 3 A)', () => {
+  it('etter punkt 34.3.3 kan et nytt svar gi opp innsigelsen og godta justeringen, uten vilkår (punkt 30, 33 og svar 3 A)', () => {
     const { s, varsel } = medVarsel('34.3.3');
     s.send('BH', brev(varsel, { varslet_i_tide: false, godtar_justering: false }));
     s.send('BH', {
@@ -435,14 +438,14 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       erstatter: s.u().spor.vederlag.svarPaaVarsler[0].id,
       svar: svar('vederlag', varsel, { varslet_i_tide: true, godtar_justering: true }, {}, null),
     });
-    expect(laast(s.journal.at(-1)!).slice(0, 3)).toEqual([
-      'Byggherren svarer på totalentreprenørens varsel om justering av enhetsprisene etter NS 8407 punkt\u00a034.3.3 første ledd («Graving ved kum 4») i brev K201-KOE-017-02 av 3. oktober 2026. Dette er byggherrens nye svar. Byggherrens forrige svar står i brev K201-KOE-017-03 av 4. oktober 2026.',
-      '1. Varselet om justering av enhetsprisene (punkt\u00a034.3.3)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 og gjør ikke gjeldende at varselet kom for sent.',
-      '2. Justering av enhetsprisene (punkt\u00a034.3.2)\n\nByggherren godtar at enhetsprisene justeres (punkt\u00a034.3.2). Byggherren godkjenner ikke priser, mengder eller beløp.',
+    expect(laast(s.journal.at(-1)!)).toEqual([
+      FORBEHOLDET,
+      `2 Varsel om justering av enhetsprisene\n\nDette er byggherrens nye svar. Byggherrens forrige svar står i ${BREV_3}.\n\nByggherren svarer på varselet om justering av enhetsprisene («Graving ved kum 4») i ${BREV_2}.\n\nVarsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gir opp innsigelsen i ${BREV_3} og gjør ikke gjeldende at varselet kom for sent.`,
+      'Justering av enhetsprisene punkt\u00a034.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.',
     ]);
   });
 
-  it('etter punkt 34.4 sier brevet at varselet kom for sent, og et nytt svar gir opp innsigelsen uttrykkelig (punkt 31 og 33)', () => {
+  it('etter punkt 34.4 sier brevet at totalentreprenøren ikke varslet før arbeidet ble igangsatt, uten følge, og et nytt svar gir opp innsigelsen uttrykkelig (LV-U109, punkt 31 og 33)', () => {
     const { s, varsel } = medVarsel('34.4');
     s.send('BH', brev(varsel, { varslet_i_tide: false }));
     const rad = s.journal.at(-1)!;
@@ -450,18 +453,16 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       'Svar på varsel før regningsarbeidet settes i gang i sak KOE-17'
     );
     expect(laast(rad)).toEqual([
-      'Byggherren svarer på totalentreprenørens varsel om regningsarbeid etter NS 8407 punkt\u00a034.4 for arbeidet «Graving ved kum 4» i brev K201-KOE-017-02 av 3. oktober 2026.',
-      // LV-U98 punkt 1 og LV-U99: følgen står også i svaret på varselet.
-      `1. Varselet før regningsarbeidet settes i gang (punkt\u00a034.4)\n\nByggherren gjør gjeldende at varselet kom for sent, og ${FOELGEN['34.4']()}.`,
-      FORBEHOLDET_I_PUNKT(2),
+      FORBEHOLDET,
+      `2 Varsel før regningsarbeidet settes i gang\n\nByggherren svarer på varselet om regningsarbeid for arbeidet «Graving ved kum 4» i ${BREV_2}.\n\nVarsel før oppstart punkt\u00a034.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.`,
     ]);
     s.send('BH', {
       type: 'revisjon',
       erstatter: s.u().spor.vederlag.svarPaaVarsler[0].id,
       svar: svar('vederlag', varsel, { varslet_i_tide: true }, {}, null),
     });
-    expect(laast(s.journal.at(-1)!)[1]).toBe(
-      '1. Varselet før regningsarbeidet settes i gang (punkt\u00a034.4)\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 om at varselet kom for sent.'
+    expect(laast(s.journal.at(-1)!)[1]).toContain(
+      `Varsel før oppstart punkt\u00a034.4 Byggherren gir opp innsigelsen i ${BREV_3} mot varselet før oppstart av regningsarbeidet.`
     );
   });
 
@@ -499,13 +500,11 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
         )
       );
       const varselet = laast(s.journal.at(-1)!)[1];
-      // V8 i brevform C: hjemmelen står sist i parentes. LV-U98 punkt 2: følgen står i setningen.
+      // LV-U98 punkt 2: følgen står i setningen.
       const om =
-        'varselet om justering av enhetsprisene for P1 kom for sent (punkt\u00a034.3.3 første ledd)';
+        'Varsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent';
       expect(varselet).toContain(
-        medSvaret
-          ? `Byggherren gjør gjeldende at ${om}, jf. innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026, og ${FOELGEN['34.3.3']()}.`
-          : `Byggherren gjør gjeldende at ${om}, og ${FOELGEN['34.3.3']()}.`
+        `${om}${medSvaret ? `, jf. innsigelsen i ${BREV_3},` : ''} og ${FOELGEN['34.3.3']()}.`
       );
     }
   );
@@ -532,15 +531,14 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
         { resultat: 'godkjent', godkjent_beloep: 0 }
       )
     );
-    // MM-U50: med ordene i svaret på varselet, som sa «kom for sent».
     expect(laast(s.journal.at(-1)!)[1]).toContain(
-      'Byggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 om at varselet om regningsarbeid for P1 kom for sent (NS 8407 punkt\u00a034.4).'
+      `Varsel før oppstart punkt\u00a034.4 Byggherren gir opp innsigelsen i ${BREV_3} mot varselet før oppstart av regningsarbeidet.`
     );
   });
 });
 
-describe('svaret på varselet etter et avslått forhold (VS-U4, OV-U32, LV-U34)', () => {
-  it('lagene i svaret på varselet står etter avslaget av forholdet, i brevet som i linjen', () => {
+describe('svaret på varselet etter et avslått forhold (VS-U4, OV-U32, LV-U107)', () => {
+  it('svaret på varselet gjelder bare dersom avslaget av forholdet ikke fører frem, i brevet som i linjen', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('BH', {
@@ -552,10 +550,13 @@ describe('svaret på varselet etter et avslått forhold (VS-U4, OV-U32, LV-U34)'
     s.send('TE', sendVarsel('34.3.3'));
     const varsel = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
     s.send('BH', brev(varsel, { varslet_i_tide: false, godtar_justering: false }));
-    expect(laast(s.journal.at(-1)!).slice(1)).toEqual([
-      '1. Forholdet\n\nPrinsipalt\n\nByggherren har avslått kravet på endringsordre i brev K201-KOE-017-02 av 3. oktober 2026.',
-      `2. Varselet om justering av enhetsprisene (punkt\u00a034.3.3)\n\nSubsidiært, hvis ${MOT.forholdet} ikke fører frem\n\nByggherren gjør gjeldende at varselet kom for sent, og ${FOELGEN['34.3.3']()}.`,
-      `3. Justering av enhetsprisene (punkt\u00a034.3.2)\n\nVidere subsidiært, hvis heller ikke ${MOT.varselet('34.3.3')} fører frem\n\nByggherren bestrider at enhetsprisene skal justeres (punkt\u00a034.3.2).`,
+    const [forholdet, ...varselsvaret] = laast(s.journal.at(-1)!);
+    expect(forholdet).toBe(
+      `1 Forholdet\n\nTidligere svar I ${BREV_2} avslo byggherren kravet på endringsordre.`
+    );
+    expect(varselsvaret).toEqual([
+      `2 Varsel om justering av enhetsprisene\n\nDel 2 gjelder bare dersom pålegget innebærer en endring (del 1).\n\nByggherren svarer på varselet om justering av enhetsprisene («Graving ved kum 4») i brev 3 av 4. oktober 2026.\n\nVarsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent og ${FOELGEN['34.3.3'](true)}.`,
+      'Svaret nedenfor gjelder bare dersom varselet etter punkt\u00a034.3.3 kom i tide.\n\nJustering av enhetsprisene punkt\u00a034.3.2 Byggherren bestrider at enhetsprisene skal justeres.',
     ]);
     expect(s.u().spor.vederlag.svarPaaVarsler[0].beslutningsgrunnlag.linje).toBe(
       'Byggherrens standpunkt: subsidiært varselet etter punkt\u00a034.3.3 kom for sent, videre subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2).'
@@ -639,20 +640,24 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
     [
       '34.1.2',
       'Svar på varsel om vederlagsjustering i sak KOE-17',
-      'om vederlagsjustering etter NS 8407 punkt 34.1.2',
-      'Varselet om vederlagsjustering (punkt 34.1.2)',
-      `, og ${FOELGEN['34.1.2']()}`,
+      'om vederlagsjustering',
+      '2 Varsel om vederlagsjustering',
+      'Varselet punkt\u00a034.1.2 annet ledd',
+      'varselet',
+      FOELGEN['34.1.2'](),
     ],
     [
       '34.1.3',
       'Svar på varsel om særskilt vederlagsjustering i sak KOE-17',
-      'om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd',
-      'Varselet om særskilt vederlagsjustering (punkt 34.1.3)',
-      `, og ${FOELGEN['34.1.3']()}`,
+      'om særskilt justering for nedsatt produktivitet eller forstyrrelser',
+      '2 Varsel om særskilt vederlagsjustering',
+      'Særskilt varsel punkt\u00a034.1.3 tredje ledd',
+      'det særskilte varselet',
+      TAPT_3413,
     ],
   ] as const)(
     'byggherren kan si at varselet etter punkt %s kom for sent, og et nytt svar gir opp innsigelsen uttrykkelig (punkt 32 og 33)',
-    (hjemmel, tittel, om, overskrift, tap) => {
+    (hjemmel, tittel, om, overskrift, ledeteksten, varselet, foelgen) => {
       const { s, varsel } = medVarselEtter(hjemmel, 'svikt');
       expect(handlinger(s.u(), 'BH')).toContain(`svare:${varsel}`);
       s.send('BH', brev(varsel, { varslet_i_tide: false }));
@@ -665,9 +670,9 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
       expect(svaret.beslutningsgrunnlag.sammenfall).toBe(false);
       const rad = s.journal.at(-1)!;
       expect(rad.data.brevtittel).toBe(tittel);
-      expect(laast(rad).slice(0, 2)).toEqual([
-        `Byggherren svarer på totalentreprenørens varsel ${om} i brev K201-KOE-017-02 av 3. oktober 2026.`,
-        `1. ${overskrift}\n\nByggherren gjør gjeldende at varselet kom for sent${tap}.`,
+      expect(laast(rad)).toEqual([
+        FORBEHOLDET,
+        `${overskrift}\n\nByggherren svarer på varselet ${om} i ${BREV_2}.\n\n${ledeteksten} Byggherren gjør gjeldende at ${varselet} kom for sent og ${foelgen}.`,
       ]);
       expect(handlinger(s.u(), 'BH')).toContain(`revidere:${varsel}`);
       s.send('BH', {
@@ -675,8 +680,8 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
         erstatter: svaret.id,
         svar: svar('vederlag', varsel, { varslet_i_tide: true }, {}, null),
       });
-      expect(laast(s.journal.at(-1)!)[1]).toBe(
-        `1. ${overskrift}\n\nByggherren gir opp innsigelsen i brev K201-KOE-017-03 av 4. oktober 2026 og gjør ikke gjeldende at varselet kom for sent.`
+      expect(laast(s.journal.at(-1)!)[1]).toContain(
+        `${ledeteksten} Byggherren gir opp innsigelsen i ${BREV_3} og gjør ikke gjeldende at ${varselet} kom for sent.`
       );
     }
   );
@@ -782,18 +787,16 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     return s;
   }
 
-  // V8 i brevform C: hjemmelen står sist i parentes, etter «kom for sent». LV-U34: «NS 8407» står
-  // bare første gang. Varselet etter punkt 34.1.2 i tide står ikke (VS-U108).
+  // Varselet i tide står ikke (VS-U108).
+  const ledeteksten = {
+    '34.1.2': 'Varselet punkt\u00a034.1.2 annet ledd',
+    '34.1.3': 'Særskilt varsel punkt\u00a034.1.3 tredje ledd',
+  } as const;
   const omVarselet = {
-    '34.1.2': 'varselet om vederlagsjustering',
-    '34.1.3': 'varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser',
+    '34.1.2': `varselet i ${BREV_2}`,
+    '34.1.3': `det særskilte varselet i ${BREV_2}`,
   } as const;
-  const hjemmelen = {
-    '34.1.2': '(NS 8407 punkt\u00a034.1.2)',
-    '34.1.3': '(NS 8407 punkt\u00a034.1.3 tredje ledd)',
-  } as const;
-  const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
-  const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
+  const foelgen = { '34.1.2': FOELGEN['34.1.2'](), '34.1.3': TAPT_3413 } as const;
   const brevet = (s: ReturnType<typeof sak>) => laast(s.journal.at(-1)!).join('\n\n');
 
   it.each(['34.1.2', '34.1.3'] as const)(
@@ -816,7 +819,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
       const s = medInnsigelsen(hjemmel, true);
       s.send('BH', svarPaaKravet(s, vurderingene(hjemmel, false)));
       expect(brevet(s)).toContain(
-        `Byggherren gjør gjeldende at ${omVarselet[hjemmel]} i ${brev2} kom for sent ${hjemmelen[hjemmel]}, jf. innsigelsen i ${brev3}, og ${FOELGEN[hjemmel]()}.`
+        `${ledeteksten[hjemmel]} Byggherren gjør gjeldende at ${omVarselet[hjemmel]} kom for sent, jf. innsigelsen i ${BREV_3}, og ${foelgen[hjemmel]}.`
       );
     }
   );
@@ -831,10 +834,13 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     (hjemmel, forSent) => {
       const s = medInnsigelsen(hjemmel, forSent);
       s.send('BH', svarPaaKravet(s, vurderingene(hjemmel, true)));
-      const ikke = `og gjør ikke gjeldende at ${omVarselet[hjemmel]} i ${brev2} kom for sent ${hjemmelen[hjemmel]}.`;
-      if (forSent) expect(brevet(s)).toContain(`Byggherren gir opp innsigelsen i ${brev3} ${ikke}`);
+      if (forSent)
+        expect(brevet(s)).toContain(
+          `${ledeteksten[hjemmel]} Byggherren gir opp innsigelsen i ${BREV_3} og gjør ikke gjeldende at ${omVarselet[hjemmel]} kom for sent.`
+        );
       else {
-        expect(brevet(s)).not.toContain(`Byggherren gjør ikke gjeldende at ${omVarselet[hjemmel]}`);
+        expect(brevet(s)).not.toContain(ledeteksten[hjemmel]);
+        expect(brevet(s)).not.toContain('gjør ikke gjeldende');
         expect(brevet(s)).not.toContain('gir opp innsigelsen');
       }
     }
@@ -846,7 +852,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(130000) });
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
     expect(brevet(s)).toContain(
-      `Byggherren gjør gjeldende at ${omVarselet['34.1.2']} i ${brev2} kom for sent ${hjemmelen['34.1.2']}`
+      `Byggherren gjør gjeldende at ${omVarselet['34.1.2']} kom for sent og ${foelgen['34.1.2']}.`
     );
     expect(brevet(s)).not.toContain('jf. innsigelsen');
   });
@@ -856,7 +862,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(130000) });
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
-    expect(brevet(s)).toContain(`jf. innsigelsen i ${brev3}`);
+    expect(brevet(s)).toContain(`jf. innsigelsen i ${BREV_3}`);
   });
 
   it('svaret på kravet gir opp innsigelsen i svaret på varselet (punkt 10, VS-U89)', () => {
@@ -871,7 +877,7 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', true)));
     expect(brevet(s)).toContain(
-      `Byggherren gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at ${omVarselet['34.1.2']} i ${brev2} kom for sent ${hjemmelen['34.1.2']}.`
+      `Byggherren gir opp innsigelsen i ${BREV_3} og gjør ikke gjeldende at ${omVarselet['34.1.2']} kom for sent.`
     );
     expect(brevet(s)).not.toContain('punkt\u00a05');
   });

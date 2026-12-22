@@ -432,7 +432,7 @@ export const MOT = {
   tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
 } as const;
 /**
- * LV-U98 punkt 2 og LV-U99: følgen byggherren gjør gjeldende av at varselet kom for sent, med ordene
+ * LV-U98 punkt 2: følgen byggherren gjør gjeldende av at varselet kom for sent, med ordene
  * i arbeidsvalget 07.12 i #2737, som er kontrollert mot kontraktsteksten. «Uansett» står når en
  * innsigelse foran gjør standpunktet subsidiært (V14 i brevform C).
  */
@@ -443,8 +443,6 @@ export const FOELGEN = {
     `at totalentreprenøren derfor${uansett ? ' uansett' : ''} har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering`,
   '34.3.3': (uansett = false) =>
     `at totalentreprenøren derfor${uansett ? ' uansett' : ''} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
-  '34.4': (uansett = false) =>
-    `at totalentreprenøren derfor${uansett ? ' uansett' : ''} bare har krav på dekning av de utgiftene byggherren måtte forstå at totalentreprenøren har hatt, med tillegg av påslag til dekning av indirekte kostnader, risiko og fortjeneste, jf. punkt\u00a030.3.1 tredje ledd`,
 } as const;
 /**
  * LV-U98 punkt 3 og 4 og LV-U85 punkt 2: lagene i teksten i svaret på kravet om vederlagsjustering

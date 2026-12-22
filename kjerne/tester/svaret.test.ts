@@ -43,8 +43,6 @@ import {
   INNLEDNING_FORHOLDET,
   INNLEDNING_FRIST,
   INNLEDNING_VEDERLAG,
-  FOELGEN,
-  LAGENE,
   KLAR_OVER,
   METODE_JA,
   MOT,
@@ -63,6 +61,27 @@ import {
 } from './brevsak.ts';
 
 /** Punktet om hindringen når det har brevets første henvisning til NS 8407 (LV-U34, VS-U108). */
+/**
+ * Ruten for P1 i svaret på vederlaget: kravlinjen med det krevde (OV-U137), og standpunktene under
+ * (BL-1, BL-22). LV-U108: det godkjente beløpet står ett sted, med vilkåret det gjelder under.
+ */
+const ruteneForP1 = (...rutene: string[]) =>
+  [`P1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}`, ...rutene].join('\n\n');
+/** LV-U31 og LV-U32: byggherren godkjenner oppgjør som fast sum med `beloep`. */
+const fastSumFor = (beloep: string, vilkaar = '') =>
+  ruteneForP1(
+    'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
+    `Godkjent beløp ${vilkaar}${kr(beloep)}`
+  );
+/** GR-U34 og GR-U45: forbeholdet om forholdet som ikke er besvart, først i brevet. */
+const FORHOLDET_UBESVART =
+  '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
+/** Innsigelsen mot varselet etter § 34.1.2, og forutsetningen den gir delen med beløpet (LV-U107). */
+const VARSELET_FOR_SENT =
+  '2 Innsigelser mot hele kravet\n\nVarselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.';
+const HVIS_VARSELET_ER_I_TIDE =
+  'Del 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a034.1.2 annet ledd (del 2) ikke fører frem.';
+
 const HINDRET_FOERST = (n: number) =>
   HINDRET(n).replace('(punkt\u00a033.1)', '(NS 8407 punkt\u00a033.1)');
 
@@ -98,21 +117,18 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     return laast(rad).slice(2);
   };
 
-  it('§ 34.1.2 «nei»: byggherren påberoper prinsipalt at varselet kom for sent, og beløpet står subsidiært (VS-U3, B-13)', () => {
-    // LV-U34 og LV-U40: punktene i svaret. LV-U98: følgen står i setningen, og lagene står i
-    // teksten. V2 i brevform C: varselet står i kravet, så brevet nevnes ikke. LV-U78: metoden står
-    // i punktet for kravposten. LV-U97 punkt 1–5: beløpet står i tabellen, i laget etter
-    // innsigelsen, også med én kravpost. LV-U80 og LV-U81: brevet svarer på to krav.
+  it('§ 34.1.2 «nei»: byggherren gjør gjeldende at varselet kom for sent, og beløpet gjelder bare hvis innsigelsen ikke fører frem (VS-U3, B-13, LV-U107, LV-U108)', () => {
+    // LV-U98 punkt 1: følgen står i setningen. V2 i brevform C: varselet står i kravet, så brevet
+    // nevnes ikke. LV-U107: delen med beløpet sier hvilken innsigelse som ikke må føre frem, og
+    // vilkåret står ved beløpet. LV-U108: det står ikke noe beløp der følgen er at kravet er tapt.
     expect(vederlagssvar(false)).toEqual([
-      iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
-      `3. P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
-      beloepene(4, ['Godkjent subsidiært'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
-      `5. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
+      VARSELET_FOR_SENT,
+      `3 Vederlagsjustering\n\n${HVIS_VARSELET_ER_I_TIDE}\n\n${fastSumFor('100 000', 'hvis varselet etter punkt\u00a034.1.2 kom i tide ')}`,
+      `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
 
-  it('§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2: oppgjørsformen står subsidiært, og brevet sier ikke noe om beløpet (KA-U60, KA-U72, arbeidsvalget i #479)', () => {
+  it('§ 34.2.2 «nei» sammen med preklusjon etter § 34.1.2: oppgjørsformen gjelder bare hvis innsigelsen ikke fører frem, og brevet sier ikke noe om det tilbudte beløpet utover «Krevd» (KA-U60, KA-U72, OV-U137, LV-U107)', () => {
     const s = sviktMedVederlag();
     const rad = s.send('BH', {
       type: 'brev',
@@ -129,18 +145,13 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    // LV-U98: følgen står i setningen, og lagene står i teksten (V2 og V13 i brevform C). LV-U97
-    // punkt 1 og 4: tabellen står også uten godkjent beløp, med oppgjørsformen i cellen (V10).
+    // OV-U138: oppgjørsformen byggherren mener, står der det godkjente beløpet ellers står.
     expect(laast(rad).slice(2)).toEqual([
-      iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. Varselet om vederlagsjustering (punkt\u00a034.1.2)\n\nByggherren gjør gjeldende at varselet om vederlagsjustering i kravet kom for sent (punkt\u00a034.1.2), og ${FOELGEN['34.1.2']()}. ${LAGENE.derfor()}`,
-      `3. P1 Ny fundamentering (punkt\u00a034.1.2)\n\nByggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp som regningsarbeid (punkt\u00a034.4).`,
-      beloepene(
-        4,
-        ['Godkjent subsidiært'],
-        ['P1 Ny fundamentering', kr('125 000'), 'Regningsarbeid']
-      ),
-      `5. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
+      VARSELET_FOR_SENT,
+      `3 Vederlagsjustering\n\n${HVIS_VARSELET_ER_I_TIDE}\n\n${ruteneForP1(
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4). Regningsarbeid'
+      )}`,
+      `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
 
@@ -206,7 +217,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     expect(s.avvist('BH', brev)).toBe('SAK_IKKE_FORSTAATT');
   });
 
-  it('§ 34.2.2 «nei»: byggherren aksepterer ikke tilbudet og oppgir metoden, som standpunkt og ikke som appens avgjørelse, og brevet sier ikke noe om beløpet (KA-U72, arbeidsvalget i #479)', () => {
+  it('§ 34.2.2 «nei»: byggherren aksepterer ikke tilbudet og oppgir metoden, som standpunkt og ikke som appens avgjørelse, og brevet sier ikke noe om det tilbudte beløpet utover «Krevd» (KA-U72, OV-U137)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', {
       type: 'brev',
@@ -220,11 +231,13 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       ],
     });
     expect(laast(rad)).toEqual([
-      INNLEDNING_VEDERLAG,
-      `1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\nByggherren aksepterer ikke tilbudet (NS 8407 punkt\u00a034.2.2 første ledd). Byggherren mener vederlaget skal gjøres opp etter enhetsprisene i kontrakten (punkt\u00a034.3).`,
-      // LV-U97 punkt 4 og V10 i brevform C: uten beløp står oppgjørsformen byggherren mener, i cellen.
-      beloepene(2, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), 'Enhetspriser']),
-      `3. Forbehold\n\n${FORBEHOLDET}`,
+      FORHOLDET_UBESVART,
+      // OV-U137 og OV-U138: «Krevd» gjengir kravet, og oppgjørsformen byggherren mener, står der
+      // det godkjente beløpet ellers står.
+      `2 Vederlagsjustering\n\n${ruteneForP1(
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P1 (punkt\u00a034.3.1). Enhetspriser'
+      )}`,
+      '3 Forbehold\n\nByggherrens forbehold',
     ]);
     const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
     expect(b.sammenfall).toBe(false);
@@ -395,14 +408,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
   });
 
   it('VS-U108: § 34.1.2 «ja» uten påberopelse før: standpunktet om at varselet kom i tide, står ikke i brevet (KA-U4, LV-U3)', () => {
-    // LV-U78, LV-U80 og LV-U81.
     const punktene = vederlagssvar(true);
-    expect(punktene.join('\n\n')).not.toContain('Byggherren gjør ikke gjeldende at varselet');
+    expect(punktene.join('\n\n')).not.toMatch(/varsel/i);
     expect(punktene).toEqual([
-      iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. P1 Ny fundamentering (punkt\u00a034.1.2)\n\n${METODE_JA}`,
-      beloepene(3, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
-      `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
+      `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+      `3 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
 
@@ -596,18 +606,17 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     ]);
   });
 
-  it('LV-U97: beløpet i et delvis godkjent vederlag står i tabellen med det krevde, uten merverdiavgift, også med én kravpost og ett lag', () => {
+  it('LV-U97, LV-U108: beløpet i et delvis godkjent vederlag står én gang, i ruten for kravposten sammen med det krevde', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', {
       type: 'brev',
       svar: [svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1])],
     });
     expect(laast(rad)).toEqual([
-      INNLEDNING_VEDERLAG,
-      `1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
+      FORHOLDET_UBESVART,
       // LV-U97 punkt 3: beløpet står ikke i en setning ved kravposten.
-      beloepene(2, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
-      `3. Forbehold\n\n${FORBEHOLDET}`,
+      `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+      '3 Forbehold\n\nByggherrens forbehold',
     ]);
   });
 
@@ -773,22 +782,31 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]);
   const forhold = (s: ReturnType<typeof sak>, resultat: string, iTide: boolean) =>
     svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: iTide });
-  // LV-U34, LV-U40 og OV-U32: punktet i vederlagssvaret. LV-U78: metoden står i punktet for
-  // kravposten. LV-U97 punkt 1–3: beløpet står i tabellen etter postene, med laget i overskriften.
-  const delvis = (n: number, laget: string) => [
-    `${n}. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
-    beloepene(n + 1, [`Godkjent ${laget}`], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
-  ];
-  // LV-U98 punkt 3 og 4: svaret på kravet sier at det ikke er grunnlag for kravet, og at
-  // standpunktene er subsidiære (V13 i brevform C, arbeidsvalget 07.12 i #2737).
-  const iSammeBrev = (...setninger: string[]) =>
-    iDelen('vederlag', `${INNLEDNING_VEDERLAG}\n\n${setninger.join(' ')}`);
+  // LV-U107: delen sier hvilken innsigelse som ikke må føre frem (`forutsetningen`), og ett vilkår
+  // står også ved beløpet. Med flere vilkår sier bare forutsetningen det (BL-3).
+  const delvis = (forutsetningen: string, vilkaar?: string) =>
+    ['2 Vederlagsjustering', forutsetningen, fastSumFor('100 000', vilkaar)]
+      .filter(Boolean)
+      .join('\n\n');
+  /** Raden for delen med vederlaget i sammendraget, der svaret har vilkårene sine (BL-11). */
+  const sammendraget = (forholdet: string, vilkaarene: string) =>
+    [
+      'Sammendrag\n\nDel\tTotalentreprenørens krav\tByggherrens svar',
+      `1 Forholdet\tIrregulær endring (punkt\u00a032.1)\t${forholdet}`,
+      `2 Vederlagsjustering\t${kr('125 000')}\t${kr('100 000')} hvis ${vilkaarene}`,
+    ].join('\n');
+  const avslaget =
+    'Byggherren avslår kravet på endringsordre (NS 8407 punkt\u00a032.3 første ledd b)';
+  const forSent = 'Byggherren gjør gjeldende at varselet etter punkt\u00a032.2 kom for sent.';
+  const endringen = 'pålegget innebærer en endring';
+  const kommetITide = 'varselet etter punkt\u00a032.2 kom i tide';
+  const innsigelsen32 = 'innsigelsen om for sent varsel etter punkt\u00a032.2';
   // LV-U79: lagslinjen nevner innsigelsen i det nærmeste laget foran.
   const subsidiaert = (innsigelsen: string) => `Subsidiært, hvis ${innsigelsen} ikke fører frem`;
   const videre = (innsigelsen: string) =>
     `Videre subsidiært, hvis heller ikke ${innsigelsen} fører frem`;
   const prekludert =
-    '1. Varselet etter punkt\u00a032.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent.';
+    '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.';
 
   it.each([
     [
@@ -796,15 +814,11 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'avslaatt',
       true,
       [
-        // LV-U82: avslaget får ikke «Prinsipalt» når bare vederlaget står subsidiært til det, fordi
-        // svaret på kravet sier det selv (V13). Varselet i tide står ikke (VS-U108).
-        '1. Forholdet\n\nByggherren avslår kravet på endringsordre (NS 8407 punkt\u00a032.3 første ledd b).',
-        iSammeBrev(
-          'Byggherren har avslått kravet på endringsordre i punkt\u00a01 ovenfor.',
-          LAGENE.ikkeGrunnlag,
-          LAGENE.etterForholdet()
-        ),
-        ...delvis(2, 'subsidiært'),
+        sammendraget(`${avslaget}.`, endringen),
+        // LV-U98 punkt 3: avslaget sier at det også gjelder kravet om vederlagsjustering. Varselet i
+        // tide står ikke (VS-U108).
+        `1 Forholdet\n\nByggherrens svar ${avslaget} og derfor også kravet om vederlagsjustering.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom avslaget i del 1 ikke fører frem.`,
+        delvis('', `hvis ${endringen} `),
       ],
     ],
     [
@@ -812,14 +826,14 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'godkjent',
       false,
       [
-        prekludert,
-        `2. Forholdet\n\n${subsidiaert(MOT.varselet('32.2'))}\n\nByggherren er enig i at pålegget innebærer en endring.`,
-        // LV-U98 punkt 3 gjelder avslaget, så preklusjonen står uten «ikke grunnlag».
-        iSammeBrev(
-          'Byggherren har i punkt\u00a01 ovenfor gjort gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent.',
-          LAGENE.etterForholdet()
+        sammendraget(
+          `${forSent} Hvis varselet kom i tide: Byggherren er enig i at ${endringen}.`,
+          kommetITide
         ),
-        ...delvis(3, 'subsidiært'),
+        prekludert,
+        // LV-U98 punkt 3 gjelder avslaget, så godkjenningen nevner ikke vederlagskravet.
+        `Svaret på forholdet gjelder bare dersom ${innsigelsen32} ikke fører frem.\n\nByggherrens svar Byggherren er enig i at ${endringen}.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom ${innsigelsen32} i del 1 ikke fører frem.`,
+        delvis('', `hvis ${kommetITide} `),
       ],
     ],
     [
@@ -827,38 +841,29 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'avslaatt',
       false,
       [
-        prekludert,
-        `2. Forholdet\n\n${subsidiaert(MOT.varselet('32.2'))}\n\nByggherren avslår kravet på endringsordre (punkt\u00a032.3 første ledd b).`,
-        iSammeBrev(
-          'Byggherren har i punkt\u00a01 ovenfor gjort gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent.',
-          'Byggherren har avslått kravet på endringsordre i punkt\u00a02 ovenfor.',
-          LAGENE.ikkeGrunnlag,
-          LAGENE.etterForholdet(true)
+        sammendraget(
+          `${forSent} Hvis varselet kom i tide: ${avslaget}.`,
+          `${kommetITide} og ${endringen}`
         ),
-        ...delvis(3, 'videre subsidiært'),
+        prekludert,
+        `Svaret på forholdet gjelder bare dersom ${innsigelsen32} ikke fører frem.\n\nByggherrens svar ${avslaget} og derfor også kravet om vederlagsjustering.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom ${innsigelsen32} og avslaget i del 1 ikke fører frem.`,
+        delvis(''),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {
     const s = sakMedKrav();
     const rad = s.send('BH', { type: 'brev', svar: [forhold(s, resultat, iTide), vederlag(s)] });
-    // LV-U80 og LV-U81: hvert svar begynner med en overskrift, og forbeholdet for vederlaget har
-    // ledeteksten sin.
-    expect(laast(rad)).toEqual([
-      iDelen('forhold', INNLEDNING_FORHOLDET),
-      ...forventet,
-      `${forventet.length}. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
-    ]);
+    expect(laast(rad)).toEqual([...forventet, `3 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`]);
   });
 
-  // Ordlyden er alternativ A i spørsmål 3 i #1433 (kommentaren 6837001621), som venter på svar.
   it.each([
     [
       'avslått i et tidligere brev',
       'avslaatt',
       true,
       [
-        `1. Forholdet\n\nByggherren har avslått kravet på endringsordre i brev K201-KOE-017-04 av 5. oktober 2026. ${LAGENE.ikkeGrunnlag} ${LAGENE.etterForholdet()}`,
-        ...delvis(2, 'subsidiært'),
+        '1 Forholdet\n\nByggherrens svar Byggherren avslår kravet om vederlagsjustering. I brev 4 av 5. oktober 2026 avslo byggherren kravet på endringsordre. Byggherren mener derfor at det ikke er grunnlag for kravet.',
+        delvis(`Del 2 gjelder bare dersom ${endringen} (del 1).`, `hvis ${endringen} `),
       ],
     ],
     [
@@ -866,8 +871,11 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'godkjent',
       false,
       [
-        `1. Forholdet\n\nByggherren har i brev K201-KOE-017-04 av 5. oktober 2026 gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 kom for sent. ${LAGENE.etterForholdet()}`,
-        ...delvis(2, 'subsidiært'),
+        `1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 svarte byggherren at ${endringen}.`,
+        delvis(
+          `Del 2 gjelder bare dersom ${innsigelsen32} (del 1) ikke fører frem.`,
+          `hvis ${kommetITide} `
+        ),
       ],
     ],
     [
@@ -875,15 +883,17 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       'avslaatt',
       false,
       [
-        `1. Forholdet\n\nByggherren har i brev K201-KOE-017-04 av 5. oktober 2026 gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 kom for sent. Byggherren har avslått kravet på endringsordre i brev K201-KOE-017-04 av 5. oktober 2026. ${LAGENE.ikkeGrunnlag} ${LAGENE.etterForholdet(true)}`,
-        ...delvis(2, 'videre subsidiært'),
+        '1 Forholdet\n\nByggherrens svar Byggherren avslår kravet om vederlagsjustering. I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 avslo byggherren kravet på endringsordre. Byggherren mener derfor at det ikke er grunnlag for kravet.',
+        delvis(
+          `Del 2 gjelder bare dersom ${innsigelsen32} (del 1) ikke fører frem og ${endringen} (del 1).`
+        ),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [forhold(s, resultat, iTide)] });
     const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
-    expect(laast(rad)).toEqual([INNLEDNING_VEDERLAG, ...forventet, '4. Forbehold']);
+    expect(laast(rad)).toEqual([...forventet, '3 Forbehold\n\nByggherrens forbehold']);
   });
 
   it('VS-U108: etter § 32.2-preklusjonen står standpunktet om at varselet etter § 33.4 kom i tide, ikke i svaret på fristkravet (LV-U5)', () => {
@@ -1026,10 +1036,9 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent', true)] });
     const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
     expect(laast(rad)).toEqual([
-      INNLEDNING_VEDERLAG,
-      `1. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
-      beloepene(2, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
-      '3. Forbehold',
+      '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 ga byggherren endringsordre for forholdet.',
+      `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+      '3 Forbehold\n\nByggherrens forbehold',
     ]);
   });
 
@@ -1050,16 +1059,20 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
 
 /**
  * GR-U26: svarer byggherren på vederlag eller frist uten å ha svart på gjeldende versjon av
- * forholdet, sier brevet det (arbeidsvalget S2 i #1239): i punktet «Forbehold», som står én gang,
- * sist i brevet (GR-U34, GR-U33, LV-U72, LV-U81). Forholdet avklart ved frafall gir ikke forbeholdet (GR-U23).
+ * forholdet, sier brevet det (arbeidsvalget S2 i #1239). I svaret på vederlaget står forbeholdet
+ * først, i delen «Forholdet» (GR-U45). Et brev som også svarer på fristen, har det i punktet
+ * «Forbehold», som står én gang, sist i brevet (GR-U34, GR-U33, LV-U72, LV-U81). Forholdet avklart ved frafall gir ikke forbeholdet (GR-U23).
  */
 describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
   type Sak = ReturnType<typeof sak>;
-  /** GR-U34 og GR-U43: forbeholdet i punktet «Forbehold» i svaret på vederlaget. */
+  /** GR-U34 og GR-U43: forbeholdet i punktet «Forbehold» i et brev som også svarer på fristen. */
   const forbeholdet =
     'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.';
-  const innledning = (brev: string) =>
-    `Byggherren svarer på totalentreprenørens krav om justering av vederlaget i ${brev}. Beløpene i brevet er eks. mva.`;
+  const medForbeholdet = [
+    FORHOLDET_UBESVART,
+    `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+    '3 Forbehold\n\nByggherrens forbehold',
+  ];
   /**
    * LV-U78: punktet for kravposten med metoden, nummer `n`, og LV-U97 punkt 1–3: tabellen med
    * beløpet i punktet etter.
@@ -1074,14 +1087,10 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
   const forhold = (s: Sak, resultat: string) =>
     svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: true });
 
-  it('det første svaret på vederlaget har forbeholdet, med brevet påberopelsen står i', () => {
+  it('det første svaret på vederlaget har forbeholdet, først i brevet (GR-U45)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
-    expect(laast(rad)).toEqual([
-      INNLEDNING_VEDERLAG,
-      ...punktene(1),
-      `3. Forbehold\n\n${forbeholdet}`,
-    ]);
+    expect(laast(rad)).toEqual(medForbeholdet);
   });
 
   it('GR-08: en revisjon av vederlagssvaret mens en ny påberopelsesversjon venter, har forbeholdet og ikke avslaget på den forrige', () => {
@@ -1102,9 +1111,9 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
     });
     const tekst = laast(rad);
     expect(tekst).toEqual([
-      `${innledning('brev K201-KOE-017-02 av 3. oktober 2026')} Dette er byggherrens nye svar. Byggherrens forrige svar står i brev K201-KOE-017-04 av 5. oktober 2026.`,
-      ...punktene(1, '110 000'),
-      `3. Forbehold\n\n${forbeholdet}`,
+      FORHOLDET_UBESVART,
+      `2 Vederlagsjustering\n\nDette er byggherrens nye svar. Byggherrens forrige svar står i brev 4 av 5. oktober 2026.\n\n${fastSumFor('110 000')}`,
+      '3 Forbehold\n\nByggherrens forbehold',
     ]);
     expect(tekst.join('\n')).not.toMatch(/avsl/);
   });
@@ -1130,11 +1139,9 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
   it('kontrollsak: med forholdet godkjent i samme brev har svaret ikke forbeholdet', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent'), vederlag(s)] });
-    // LV-U80 og LV-U81: svaret har overskriften sin, og forbeholdet for vederlaget ledeteksten sin.
     expect(laast(rad).slice(2)).toEqual([
-      iDelen('vederlag', INNLEDNING_VEDERLAG),
-      ...punktene(2),
-      `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
+      `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+      `3 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
 
@@ -1142,7 +1149,11 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent')] });
     const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
-    expect(laast(rad)).toEqual([INNLEDNING_VEDERLAG, ...punktene(1), '3. Forbehold']);
+    expect(laast(rad)).toEqual([
+      '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 ga byggherren endringsordre for forholdet.',
+      `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+      '3 Forbehold\n\nByggherrens forbehold',
+    ]);
   });
 
   it('forløpet i #1239: svaret på vederlaget mens en ny påberopelsesversjon venter, har forbeholdet og ikke avslaget på den forrige', () => {
@@ -1153,11 +1164,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     expect(s.u().spor.forhold.gjeldendeSvar, 'forutsetning: versjon 2 er ikke besvart').toBeNull();
     const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
-    expect(laast(rad)).toEqual([
-      innledning('brev K201-KOE-017-06 av 7. oktober 2026'),
-      ...punktene(1),
-      `3. Forbehold\n\n${forbeholdet}`,
-    ]);
+    expect(laast(rad)).toEqual(medForbeholdet);
   });
 
   it('etter et frafall er forholdet avklart mens en ny versjon venter, og svaret har ikke forbeholdet (GR-U23)', () => {
@@ -1168,7 +1175,10 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
     expect(u.spor.forhold.gjeldendeSvar, 'forutsetning: versjon 2 er ikke besvart').toBeNull();
     expect(u.frafalt, 'forutsetning: grunnlaget er avklart ved frafallet (GR-U23)').toBe(true);
     const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
-    expect(laast(rad)).toEqual([INNLEDNING_VEDERLAG, ...punktene(1), '3. Forbehold']);
+    expect(laast(rad)).toEqual([
+      `1 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+      '2 Forbehold\n\nByggherrens forbehold',
+    ]);
   });
 
   it('en full godkjenning under forbeholdet gir enighet om beløpet, betinget av forholdet (GR-U26, HF-U7, GR-U7)', () => {
@@ -1186,7 +1196,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
         ),
       ],
     });
-    expect(laast(rad).at(-1)).toBe(`3. Forbehold\n\n${forbeholdet}`);
+    expect(laast(rad)[0]).toBe(FORHOLDET_UBESVART);
     const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
     expect(b.sammenfall, 'forbeholdet er ikke et vilkår etter HF-U7').toBe(true);
     expect(enighetensVirkning(s.u(), 'vederlag'), 'grunnlaget er ikke avklart (GR-U7)').toBe(
@@ -1230,13 +1240,11 @@ describe('oppgjør som fast sum (LV-U31, LV-U32)', () => {
     };
   };
 
-  it('LV-U31 med lavere beløp: brevet sier at byggherren godkjenner oppgjør som fast sum, og beløpet står i tabellen (LV-U97)', () => {
+  it('LV-U31 med lavere beløp: brevet sier at byggherren godkjenner oppgjør som fast sum, og beløpet står i ruten for kravposten (LV-U97)', () => {
     const { tekst, b } = godkjentFor(100000);
     expect(tekst).toEqual([
-      iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
-      beloepene(3, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('100 000')]),
-      `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
+      `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
+      `3 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
     expect(tekst.join('\n')).not.toMatch(/akseptert|aksepterer/);
     expect(b.sammenfall).toBe(false);
@@ -1245,10 +1253,8 @@ describe('oppgjør som fast sum (LV-U31, LV-U32)', () => {
   it('LV-U32 med hele beløpet: samme setning, og standpunktene faller sammen (GR-U7)', () => {
     const { tekst, b } = godkjentFor(125000);
     expect(tekst).toEqual([
-      iDelen('vederlag', INNLEDNING_VEDERLAG),
-      `2. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
-      beloepene(3, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr('125 000')]),
-      `4. Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
+      `2 Vederlagsjustering\n\n${fastSumFor('125 000')}`,
+      `3 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
     expect(b.sammenfall).toBe(true);
   });

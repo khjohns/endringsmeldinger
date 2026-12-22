@@ -12,15 +12,17 @@ import {
   stiltIKravposten,
   ubesvartIKravposten,
 } from '../regler/vederlag.ts';
-import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
+import {
+  kravposterI,
+  postenSomStandpunktetGjelder,
+  utregningIVederlaget,
+} from '../spor/vederlag/format.ts';
 import { innholdIFristen, utregningIFristen } from '../spor/frist/format.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
-import { etikett } from '../frosset/ordlyd.ts';
-import { kroner } from '../frosset/tekst.ts';
-import { VEDERLAGSSVARETS_ORDLYD } from '../spor/vederlag/ordlyd.ts';
+import { virkningen } from '../frosset/byggeklosser.ts';
 import { beloep } from '../regler/beloep.ts';
-import type { Journalrad, Krav, Svar } from '../typer.ts';
+import type { Blankettledd, Journalrad, Krav, Svar } from '../typer.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { P1, medKravpostIder, medP1 } from './klient.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
@@ -1762,82 +1764,57 @@ const foersteLagIUtregningen = (sv: Svar) => {
   };
 };
 
-const tabellen = (brev: Journalrad) => {
-  const o = tekst(brev).find((a) => a.oppbygning?.art === 'tabell')!;
-  return { rader: (o.oppbygning as { rader: string[][] }).rader, poster: o.poster! };
-};
+/** Beløpene som tall i leddene, med ett element for hvert tall. */
+const tallene = (ledd: readonly Blankettledd[] = []) =>
+  ledd.flatMap((l) => (l.art === 'beloep' ? [l.beloep] : []));
 
-/** Overskriftene på kolonnene med det godkjente i tabellen i brevet. */
-const kolonneneITabellen = (brev: Journalrad): string[] => tabellen(brev).rader[0]!.slice(2);
-
-/** Cellene med det godkjente for hver post i tabellen i brevet, og summen. */
-const celleneITabellen = (brev: Journalrad, krav: Krav) => {
-  const { rader, poster } = tabellen(brev);
+/**
+ * De godkjente beløpene i tabellen i brevet: for hver post tallet i cellen og så tallet i fotnoten
+ * til cellen (BL-5), og summen. En post uten beløp har ord i cellen, og ingen tall.
+ */
+const beloepeneITabellen = (brev: Journalrad, krav: Krav) => {
+  const tabell = tekst(brev)
+    .flatMap((a) => (a.oppbygning?.art === 'blankett' ? a.oppbygning.ruter : []))
+    .find((r) => r.art === 'tabell' && r.gjelder === 'kravpost');
+  if (tabell?.art !== 'tabell') expect.fail('Brevet har ingen tabell med kravpostene');
   const id = (post: string) => kravposterI(krav).find((p) => p.betegnelse === post)?.id ?? post;
-  const celler = Object.fromEntries(poster.map((post, i) => [id(post), rader[i + 1]!.slice(2)]));
-  return { celler, sum: rader[poster.length + 1]?.slice(2) ?? null };
+  const poster = Object.fromEntries(
+    tabell.rader.map((rad) => {
+      const { tekst: iCellen, merke } = rad.celler.at(-1)!;
+      const note = merke && tabell.fotnoter?.filter((f) => f.merke === merke).at(-1);
+      return [id(rad.noekkel), [...tallene(iCellen), ...(note ? tallene(note.tekst) : [])]];
+    })
+  );
+  return { poster, sum: tallene(tabell.sum?.at(-1)?.tekst) };
 };
 
 /**
- * Cellene slik utregningen i svaret gir dem (`utregning.poster[].lag`), for lagene kolonnene i
- * tabellen har: lagene i sporet som gir overskriftene `kolonner` når forholdet står i
- * `forskyvning` lag foran. En post uten beløp i laget står med ord i brevet (`iBrevet`), som ikke
- * prøves her, men ikke med et tall. Summen står med minst to poster med beløp (LV-U97). Utvalget
- * har hvert lag i `medBeloep`, lagene der et godkjent beløp står. Gir flere slike utvalg de samme
- * overskriftene, velges det som gir cellene i brevet.
+ * De samme beløpene slik utregningen i svaret gir dem (`utregning.poster[].lag`), i laget
+ * virkningen har for hvert standpunkt med et beløp byggherren har oppgitt (LV-U108). Summen har det
+ * første beløpet for hver post.
  */
-const celleneAvUtregningen = (
-  sv: Svar,
-  iBrevet: ReturnType<typeof celleneITabellen>,
-  kolonner: string[],
-  forskyvning: number,
-  medBeloep: ReadonlySet<number>
-) => {
-  const poster = utregningIVederlaget(sv.utregning).poster;
-  const antall = poster[0]!.lag.length;
-  const ordlyd = VEDERLAGSSVARETS_ORDLYD;
-  const ettLag = kolonner.join() === ordlyd.oversiktGodkjent(null);
-  const overskrift = (lag: number) =>
-    ordlyd.oversiktGodkjent(ettLag ? null : etikett(lag + forskyvning));
-  const utvalg = (fra: number, igjen: string[]): number[][] =>
-    igjen.length === 0
-      ? [[]]
-      : Array.from({ length: antall - fra }, (_, i) => fra + i + 1)
-          .filter((lag) => overskrift(lag) === igjen[0])
-          .flatMap((lag) => utvalg(lag, igjen.slice(1)).map((rest) => [lag, ...rest]));
-  const avUtregningen = (lagene: number[]) => {
-    const iLaget = (p: (typeof poster)[number], lag: number) => p.lag[lag - 1]!.beloep;
-    const medBeloep = poster.filter((p) => lagene.every((l) => iLaget(p, l) !== undefined));
-    const celler = Object.fromEntries(
-      poster.map((p) => {
-        const post = p.gjelder ?? p.saerskilt!;
-        return [
-          post,
-          lagene.map((l, i) => {
-            const b = iLaget(p, l);
-            if (b !== undefined) return kroner(b);
-            const ordet = iBrevet.celler[post]?.[i] ?? '';
-            return /\d/.test(ordet) ? 'ikke et beløp' : ordet;
-          }),
-        ];
-      })
-    );
-    const sum =
-      medBeloep.length < 2
-        ? null
-        : lagene.map((l) =>
-            kroner(Number(medBeloep.reduce((a, p) => a + beloep(iLaget(p, l))!, 0n)) / 100)
-          );
-    return { celler, sum };
-  };
-  // LV-U97 punkt 2, OV-U32: lik etikett betyr ikke samme lag, så utvalget har hvert lag med beløp.
-  const kandidater = utvalg(0, kolonner)
-    .filter((lagene) => [...medBeloep].every((lag) => lagene.includes(lag)))
-    .map(avUtregningen);
-  return (
-    kandidater.find((k) => JSON.stringify(k) === JSON.stringify(iBrevet)) ??
-    kandidater[0] ?? { celler: 'ingen lag i utregningen gir overskriftene i brevet', sum: null }
+const beloepeneAvUtregningen = (sv: Svar) => {
+  const poster = Object.fromEntries(
+    utregningIVederlaget(sv.utregning).poster.map((p): [string, number[]] => {
+      const post = p.gjelder ?? p.saerskilt!;
+      const lagene = sv.standpunkter.flatMap((x) => {
+        const medBeloep =
+          (x.art === 'beloep' && x.godkjent !== undefined) ||
+          (x.art === 'rettidighet' && x.begrenset !== undefined);
+        const gjelder =
+          x.art === 'rettidighet' && x.hjemmel === '34.1.3'
+            ? 'produktivitet'
+            : postenSomStandpunktetGjelder(x);
+        if (!medBeloep || gjelder !== post) return [];
+        const lag = virkningen(sv.beslutningsgrunnlag.virkninger, x.id);
+        // Et standpunkt ingen innsigelse rammer, står i det første laget.
+        return [lag === 'upaavirket' ? 1 : Number(lag)];
+      });
+      return [post, lagene.sort((a, b) => a - b).map((lag) => p.lag[lag - 1]!.beloep!)];
+    })
   );
+  const foerste = Object.values(poster).flatMap((b) => b.slice(0, 1));
+  return { poster, sum: [foerste.reduce((a, b) => a + b, 0)] };
 };
 
 /**
@@ -1848,8 +1825,8 @@ const celleneAvUtregningen = (
  * § 34.1.2 der den gjelder kategorien, og svaret på forholdet. Prøven utelater rigg og drift,
  * kravet om tilbud etter § 34.2.1 og en revisjon av svaret. Testen holder utregningen og virkningene
  * like. Laget for hvert standpunkt har kilden sin i testene for VS-U4, KA-U64 og KA-U72 over.
- * Den holder også det enigheten fryser (`prinsipaltIVederlaget`) og cellene i tabellen i brevet
- * (`oversikt`) like med utregningen for samme svar (#2764). Det er en sammenligning av to veier i
+ * Den holder også det enigheten fryser (`prinsipaltIVederlaget`) og beløpene i tabellen i brevet
+ * like med utregningen for samme svar (#2764). Det er en sammenligning av to veier i
  * koden, ikke en kilde for beløpene: de har kilden sin i testene for OV-U26, OV-U27 og OV-U73.
  */
 describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64, KA-U72, VS-U56, #1774)', () => {
@@ -1965,28 +1942,7 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
               expect(u.forstaatt, tilfellet).toBe(true);
               const sv = u.spor.vederlag.gjeldendeSvar!;
               expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLagIUtregningen(sv));
-              // LV-U97 punkt 2: hvert lag der et godkjent beløp står, har en kolonne.
-              const lagMedBeloep = new Set(
-                sv.standpunkter.flatMap((x) => {
-                  const medBeloep =
-                    (x.art === 'beloep' && x.godkjent !== undefined) ||
-                    (x.art === 'rettidighet' && x.begrenset !== undefined);
-                  const lag = sv.beslutningsgrunnlag.virkninger.find(
-                    (y) => y.standpunkt === x.id
-                  )?.virkning;
-                  return medBeloep && typeof lag === 'number' ? [lag] : [];
-                })
-              );
-              const iBrevet = celleneITabellen(brevet, k);
-              expect(iBrevet, tilfellet).toEqual(
-                celleneAvUtregningen(
-                  sv,
-                  iBrevet,
-                  kolonneneITabellen(brevet),
-                  forholdet ? 1 : 0,
-                  lagMedBeloep
-                )
-              );
+              expect(beloepeneITabellen(brevet, k), tilfellet).toEqual(beloepeneAvUtregningen(sv));
               const antall = new Set(
                 (sv.utregning.poster as { lag: unknown[] }[]).map((p) => p.lag.length)
               );

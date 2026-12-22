@@ -321,10 +321,10 @@ describe('påberopelsen og svaret på forholdet (eksempel 7, BL-23)', () => {
   it('et samlet brev beholder den ordinære formen til alle sporene i det har blankettform', () => {
     const s = sak();
     s.send('TE', SVIKT);
-    s.send('TE', VEDERLAGSKRAV);
+    s.send('TE', FRISTKRAV);
     const r = s.send('BH', {
       type: 'brev',
-      svar: [paaForholdet(s, { resultat: 'avslaatt' }), paaVederlaget(s)],
+      svar: [paaForholdet(s, { resultat: 'avslaatt' }), paaFristen(s)],
     });
     expect(delene(r).some((a) => a.oppbygning?.art === 'blankett')).toBe(false);
   });

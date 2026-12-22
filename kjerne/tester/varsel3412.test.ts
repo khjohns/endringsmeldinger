@@ -83,6 +83,10 @@ function svarPaaKravet(s: ReturnType<typeof sak>, iTide: boolean, sammeDag = fal
   );
 }
 
+/** Innsigelsen etter punkt 34.1.2 i svaret på et varsel som er i brevet svaret gjelder. */
+const FOR_SENT_3412 =
+  'Varselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.';
+
 describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
   it.each(HJEMLER)(
     'et sendt varsel etter punkt %s er kandidat, og brevet sier det (VS-U102)',
@@ -152,9 +156,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     expect(s.u().forstaatt).toBe(true);
     return laast(rad).join(' ');
   };
-  // V8 i brevform C: hjemmelen for varselet etter punkt 34.1.2 står sist, så «NS 8407» står første
-  // gang ved det andre varselet (LV-U34).
-  const omVarselet = `varselet om regningsarbeid etter punkt\u00a034.4 for arbeidet «${ARBEIDET}»`;
+  const omVarselet = `varselet i brev 2 av 3. oktober 2026 (varselet om regningsarbeid for arbeidet «${ARBEIDET}»)`;
 
   it('svaret på kravet om at varselet kom for sent, viser til varselet', () => {
     expect(svaretPaaKravetOmVarselet(false)).toContain(omVarselet);
@@ -446,7 +448,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
         standpunkt: lagret.standpunkter[0].id,
         virkning: 1,
       });
-      expect(laast(rad).join('\n')).toContain('Varselet om vederlagsjustering (punkt\u00a034.1.2)');
+      expect(laast(rad).join('\n')).toContain(FOR_SENT_3412);
       expect(u.spor.vederlag.gjeldendeSvar).toBeNull();
     }
   );
@@ -656,7 +658,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
       expect.objectContaining({ hjemmel: '34.1.2', gjelder: krav.id, iTide: false })
     );
     expect(u.spor.vederlag.gjeldendeSvar).toBeNull();
-    expect(laast(rad).join(' ')).toContain('Varselet om vederlagsjustering (punkt\u00a034.1.2)');
+    expect(laast(rad).join(' ')).toContain(FOR_SENT_3412);
   });
 
   it('når kravet selv er varselet, avvises et nytt svar bare på varselet som tier om den stående innsigelsen etter punkt 34.1.2 (VS-U104)', () => {
@@ -699,7 +701,9 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     const foer = s.send('BH', svarPaa(gjelder, '34.4', false));
     s.send('TE', VEDERLAGSKRAV);
     const rad = svarPaaKravet(s, true);
-    expect(laast(rad).join(' ')).toContain('gir opp innsigelsen i brev K201-KOE-017-03');
+    expect(laast(rad).join(' ')).toContain(
+      'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 og gjør ikke gjeldende at varselet i brev 2'
+    );
     expect(standpunkteneTilVarslene(sakenNaa(s.u()))).toContainEqual(
       expect.objectContaining({ hjemmel: '34.1.2', gjelder, iTide: true })
     );

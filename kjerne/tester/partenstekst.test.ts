@@ -4,14 +4,16 @@
  * punktet «Forbehold» (LV-U81) er ledeteksten der. Et element uten punkter har utdypningen som et
  * vanlig avsnitt. Ledeteksten fryses med punktet (LV-U100), og visningen (`Brev.svelte`) og
  * PDF-en (`deleneTilGjengivelse`) leser den frosne.
- * Saken i minnet er `sak()` i `brevsak.ts`.
+ * Prøvene bruker brev som gjelder fristen, fordi de har den ordinære formen. Partens tekst i
+ * blanketten prøves i `blanketten.test.ts`. Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
 import { describe, expect, it } from 'vitest';
 import { deleneTilGjengivelse, gjengi, gjengirTro } from '../frosset/brevtekst.ts';
 import { partensTekst } from '../frosset/tekst.ts';
 import {
-  BEGRUNNELSE,
+  FRIST_FULLT,
+  FRISTKRAV,
   PAABEROPELSE,
   VEDERLAG_DELVIS,
   sak,
@@ -30,6 +32,7 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
           ...svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS, null),
           utdypninger: { P1: 'Påslaget for rigg er regnet to ganger.' },
         },
+        svar('frist', s.krav('frist'), ...FRIST_FULLT),
       ],
     });
     const avsnitt = tekst(brev);
@@ -57,6 +60,7 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
             ...svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS, null),
             utdypninger: { P1: 'Påslaget for rigg er regnet to ganger.' },
           },
+          svar('frist', s.krav('frist'), ...FRIST_FULLT),
         ],
       })
     ).find((a) => a.punkt === 'P1')!;
@@ -77,12 +81,7 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
     s.send('TE', PAABEROPELSE);
     const krav = tekst(
       s.send('TE', {
-        type: 'krav',
-        spor: 'vederlag',
-        innhold: {
-          kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100000 }],
-        },
-        utdypning: BEGRUNNELSE,
+        ...FRISTKRAV,
         forbehold: 'Totalentreprenøren tar forbehold om å justere kravet.',
       })
     );
@@ -90,7 +89,10 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
     const forbeholdet = krav.find((a) => a.punkt === 'forbehold')!;
     expect(begrunnelsen).not.toHaveProperty('ledetekst');
     expect(forbeholdet).not.toHaveProperty('ledetekst');
-    expect(partensTekst(begrunnelsen)).toEqual({ partstekst: BEGRUNNELSE, ledetekst: null });
+    expect(partensTekst(begrunnelsen)).toEqual({
+      partstekst: FRISTKRAV.utdypning,
+      ledetekst: null,
+    });
     expect(partensTekst(forbeholdet)).toEqual({
       partstekst: 'Totalentreprenøren tar forbehold om å justere kravet.',
       ledetekst: null,

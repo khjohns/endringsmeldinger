@@ -7,22 +7,21 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { KJERNE } from '../versjon.ts';
-import {
-  I_SAKEN,
-  KLAR_OVER,
-  laast,
-  PAABEROPELSE,
-  sak,
-  svar,
-  tilbud,
-  type Data,
-} from './brevsak.ts';
+import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud, type Data } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 
 const GRAVING = 'Graving ved kum 4';
 const FJERNVARME = 'Omlegging av fjernvarmerøret';
 const OGSAA_VARSEL_3412 =
   'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\u00a034.1.2.';
+const varselteksten = (arbeid: string) =>
+  `Totalentreprenøren varsler at arbeidet «${arbeid}» utføres som regningsarbeid etter NS 8407 punkt\u00a034.4. ${OGSAA_VARSEL_3412}`;
+/** Innledningen i svaret på varselet, med arbeidet. */
+const svaretGjelder = (arbeid: string) =>
+  `Byggherren svarer på varselet om regningsarbeid for arbeidet «${arbeid}» i brev 2 av 3. oktober 2026.`;
+/** LV-U109. */
+const IKKE_VARSLET =
+  'Varsel før oppstart punkt\u00a034.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
 
 const sendVarsler = (...varsler: Data[]) => ({ type: 'send_varsel', varsler });
 const registrer = (...varsler: Data[]) => ({
@@ -52,7 +51,7 @@ const regningsarbeid = (h: Data = {}) => ({
 });
 
 describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og beslutningsdelen)', () => {
-  it('F-1: to varsler etter punkt 34.4 for to arbeider er ett brev med to utsagn, hvert med arbeidet, og ett nummerert punkt per varsel (U-6, D-1, D-3, VS-U102)', () => {
+  it('F-1: to varsler etter punkt 34.4 for to arbeider er ett brev med to utsagn, hvert med arbeidet, og ett avsnitt per varsel i delen «Varsler» (BL-18, U-6, D-1, D-3, VS-U102)', () => {
     const s = paaberopt();
     const rad = s.send(
       'TE',
@@ -62,11 +61,9 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
       ['34.4', GRAVING],
       ['34.4', FJERNVARME],
     ]);
-    const tekst = (arbeid: string) =>
-      `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.4 at totalentreprenøren vil kreve oppgjør som regningsarbeid for arbeidet «${arbeid}» som følge av forholdet ${I_SAKEN}. ${OGSAA_VARSEL_3412}`;
-    expect(laast(rad)).toEqual([
-      `1. Varsel før regningsarbeidet settes i gang (punkt\u00a034.4)\n\n${tekst(GRAVING)}`,
-      `2. Varsel før regningsarbeidet settes i gang (punkt\u00a034.4)\n\n${tekst(FJERNVARME)}`,
+    expect(laast(rad).slice(1)).toEqual([
+      `2 Varsler\n\n${varselteksten(GRAVING)}`,
+      varselteksten(FJERNVARME),
     ]);
     expect(s.u().spor.vederlag.kravpostvarsler.map((v) => v.dokument)).toEqual([
       rad.event_id,
@@ -88,7 +85,7 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
     expect(post.varsel).toEqual({ art: 'gitt', varsel: graving });
     // VS-U87 punkt 27: arbeidet skiller varslene i samme brev.
     expect(laast(s.journal.at(-1)!).join(' ')).toContain(
-      `for arbeidet «${GRAVING}» ble gitt i brev K201-KOE-017-02`
+      `Totalentreprenøren varslet i brev 2 av 3. oktober 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder arbeidet «${GRAVING}».`
     );
   });
 
@@ -102,12 +99,12 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
         { hjemmel: '34.3.3', arbeid: GRAVING }
       )
     );
-    expect(laast(rad).map((a) => a.split('\n\n')[0])).toEqual([
-      '1. Varsel om vederlagsjustering (punkt 34.1.2)',
-      '2. Varsel om særskilt vederlagsjustering (punkt 34.1.3)',
-      '3. Varsel om justering av enhetsprisene (punkt 34.3.3)',
+    expect(laast(rad).slice(1)).toEqual([
+      '2 Varsler\n\nTotalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt\u00a034.1.2.',
+      expect.stringMatching(/^Totalentreprenøren varsler særskilt krav .* punkt.34\.1\.3 annet og/),
+      expect.stringMatching(/^Totalentreprenøren varsler krav om justering av enhetsprisene/),
     ]);
-    expect(laast(rad)[1]).toContain(
+    expect(laast(rad)[2]).toContain(
       'Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
     );
     const v = s.u().spor.vederlag;
@@ -128,15 +125,16 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
       type: 'brev',
       svar: [svar('vederlag', fjernvarme, { varslet_i_tide: false }, {}, null)],
     });
-    expect(laast(svaret)[0]).toContain(
-      `varsel om regningsarbeid etter NS 8407 punkt\u00a034.4 for arbeidet «${FJERNVARME}» i brev K201-KOE-017-02`
-    );
+    const tekst = laast(svaret).join('\n\n');
+    expect(tekst).toContain(svaretGjelder(FJERNVARME));
+    expect(tekst).not.toContain(GRAVING);
   });
 
-  it('ett varsel fra løsningen står uten punkt, med arbeidet (VS-U15, VS-U87 punkt 27, VS-U102)', () => {
+  it('ett varsel fra løsningen står i en del med navnet på varselet, med arbeidet (BL-18, VS-U15, VS-U87 punkt 27, VS-U102)', () => {
     const s = paaberopt();
-    expect(laast(s.send('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING })))).toEqual([
-      `Totalentreprenøren varsler etter NS 8407 punkt\u00a034.4 at totalentreprenøren vil kreve oppgjør som regningsarbeid for arbeidet «${GRAVING}» som følge av forholdet ${I_SAKEN}. ${OGSAA_VARSEL_3412}`,
+    const rad = s.send('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING }));
+    expect(laast(rad).slice(1)).toEqual([
+      `2 Varsel før regningsarbeidet settes i gang\n\n${varselteksten(GRAVING)}`,
     ]);
   });
 });
@@ -289,15 +287,11 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     ]);
     // D-6, LV-U4 punkt 7: hvert svar sier hvilket varsel det gjelder, med arbeidet.
     const tekst = laast(rad);
-    expect(
-      tekst.filter((t) => t.startsWith('Svar på varselet før regningsarbeidet settes i gang'))
-    ).toEqual([
-      expect.stringContaining(`for arbeidet «${GRAVING}» i brev K201-KOE-017-02`),
-      expect.stringContaining(`for arbeidet «${FJERNVARME}» i brev K201-KOE-017-02`),
+    expect(tekst.filter((t) => t.includes('Byggherren svarer på varselet'))).toEqual([
+      expect.stringContaining(svaretGjelder(GRAVING)),
+      expect.stringContaining(svaretGjelder(FJERNVARME)),
     ]);
-    expect(
-      tekst.filter((t) => /^\d\. Varselet før regningsarbeidet settes i gang/.test(t))
-    ).toHaveLength(2);
+    expect(tekst.filter((t) => t.includes(IKKE_VARSLET))).toHaveLength(2);
   });
 
   it('VS-U110: med en innsigelse mot det ene varselet kan brevet sendes, og «i tide» for det andre står ikke i brevet', () => {
@@ -316,7 +310,8 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     };
     expect(s.avvist('BH', brevet)).toBeNull();
     const tekst = laast(s.send('BH', brevet)).join('\n');
-    expect(tekst).toMatch(/varselet kom for sent/);
+    expect(tekst).toContain(IKKE_VARSLET);
+    expect(tekst).not.toContain('Særskilt varsel');
     expect(tekst).not.toContain('gjør ikke gjeldende');
   });
 

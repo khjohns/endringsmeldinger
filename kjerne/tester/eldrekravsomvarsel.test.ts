@@ -89,7 +89,14 @@ const bareVarselet = (gjelder: string, post: string) => ({
   ],
 });
 
-const BREVET_26 = 'ble gitt i totalentreprenørens brev av 26. september 2026.';
+const BREVET_26 =
+  'Totalentreprenøren varslet i totalentreprenørens brev av 26. september 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4).';
+/** Kravet er selv varselet for P1 (VS-U48). */
+const VARSLER_NAA =
+  'Totalentreprenøren varsler at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4).';
+/** VS-U96 punkt 39: innledningen i svaret bare på varselet. */
+const BARE_VARSELET = (kravet: string) =>
+  `Byggherren svarer bare på varselet i totalentreprenørens krav om justering av vederlaget i ${kravet}. Byggherren har ikke tatt stilling til kravet.`;
 
 /**
  * Hendelsesrekken i punkt 1 i #2766: K1 lagt til, sendt 30.9, med P1 til fast sum, og to eldre krav
@@ -165,7 +172,7 @@ describe('punkt 1 i #2766: et eldre krav lagt til etter kravet (A1 og A2 i #2509
 
   it('brevet for K4 sier at kravet er varselet, og kontrollen holder K4 gyldig (A1)', () => {
     const { s, k4, brevet } = medEldreKravEtterKravet();
-    expect(brevet).toContain('Kravet er også varsel før regningsarbeidet settes i gang');
+    expect(brevet).toContain(VARSLER_NAA);
     const u = s.u();
     expect(u.forstaatt).toBe(true);
     expect(u.utenVirkning.map((x) => x.element)).not.toContain(k4);
@@ -371,10 +378,9 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     const p = postenI(u, k1);
     expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k1), p)).toBe(e1);
     expect(kravposteneSomVarsler(u, k1)).toEqual([{ id: p, hjemmel: '34.4' }]);
-    const [innledning] = laast(s.send('BH', bareVarselet(k1, p)));
-    expect(innledning).toBe(
-      'Byggherren svarer bare på varselet for P1, som ble gitt i totalentreprenørens brev av 26. september 2026. Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 5. oktober 2026.'
-    );
+    const tekst = laast(s.send('BH', bareVarselet(k1, p))).join(' ');
+    expect(tekst).toContain(BARE_VARSELET('brev 2 av 5. oktober 2026'));
+    expect(tekst).toContain('i totalentreprenørens brev av 26. september 2026');
   });
 
   it('P1 med varselet i E1 og P2 med varselet i K1: brevet sier hvor hvert varsel ble gitt (VS-U113)', () => {
@@ -395,7 +401,7 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
       })
     );
     const [p1, p2] = kravposterI(kravversjonen(s.u(), k1)).map((p) => p.id);
-    const [innledning] = laast(
+    const tekst = laast(
       s.send('BH', {
         type: 'brev',
         svar: [
@@ -416,10 +422,10 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
           },
         ],
       })
-    );
-    expect(innledning).toBe(
-      'Byggherren svarer bare på varselet for P1, som ble gitt i totalentreprenørens brev av 26. september 2026, og varselet for P2, som ble gitt i kravet. Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 5. oktober 2026.'
-    );
+    ).join(' ');
+    // Varselet for P2 er gitt i kravet innledningen viser til.
+    expect(tekst).toContain(BARE_VARSELET('brev 2 av 5. oktober 2026'));
+    expect(tekst).toContain('i totalentreprenørens brev av 26. september 2026');
   });
 
   it('svaret bare på varselet i K2 med bare standpunktet til justeringen sier at varselet ble gitt i K1 (VS-U113, VS-U110)', () => {
@@ -437,7 +443,7 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     s.send('TE', justert('Riving'));
     const k2 = kravet(s.send('TE', justert('Riving og bortkjøring')));
     const p = postenI(s.u(), k2);
-    const [innledning] = laast(
+    const tekst = laast(
       s.send('BH', {
         type: 'brev',
         svar: [
@@ -453,15 +459,14 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
           },
         ],
       })
-    );
-    expect(innledning).toBe(
-      'Byggherren svarer bare på varselet for P1, som ble gitt i brev K201-KOE-017-02 av 3. oktober 2026. Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.'
-    );
+    ).join(' ');
+    expect(tekst).toContain(BARE_VARSELET('brev 3 av 4. oktober 2026'));
+    expect(tekst).toContain('i brev 2 av 3. oktober 2026');
   });
 
   it('kontrollsak: med P1 til fast sum i E1 er K1 varselet, og svaret bare på varselet godtas', () => {
     const { s, k1, brevet } = medEldreKrav('tilbud');
-    expect(brevet).toContain('Kravet er også varsel før regningsarbeidet settes i gang');
+    expect(brevet).toContain(VARSLER_NAA);
     const u = s.u();
     const p = postenI(u, k1);
     expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k1), p)).toBe(k1);
@@ -489,9 +494,9 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k2), p)).toBe(k1);
     expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
     const rad = s.send('BH', bareVarselet(k2, p));
-    expect(laast(rad)[0]).toBe(
-      'Byggherren svarer bare på varselet for P1, som ble gitt i brev K201-KOE-017-02 av 3. oktober 2026. Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.'
-    );
+    const tekst = laast(rad).join(' ');
+    expect(tekst).toContain(BARE_VARSELET('brev 3 av 4. oktober 2026'));
+    expect(tekst).toContain('i brev 2 av 3. oktober 2026');
     // LV-U49: «Deres ref.» viser også til brevet med varselet.
     expect(rad.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
   });
@@ -604,7 +609,7 @@ describe('punkt 4 i #2766: et krav lagt til kan bare vise til et varsel sendt sa
 /**
  * #2886: innsigelsen mot varselet etter § 34.4 i svaret på kravposten P1, sendt mens saken ikke har
  * noe registrert varsel for P1, og et svar på varselet etter det. Kilden er VS-U63 (bare en
- * innsigelse som står, kan gis opp), VS-U121 (ordene i innsigelsen) og MM-U50 (oppgivelsen gjengir
+ * innsigelse som står, kan gis opp), LV-U109 (ordene i innsigelsen) og MM-U50 (oppgivelsen viser til
  * brevet den ble gjort gjeldende i). Saken er den i punkt 22 vilkår 3: varselet V er registrert,
  * E2 viser til V for P1, og K1 har ikke noe registrert varsel for P1.
  */
@@ -625,10 +630,9 @@ describe('svaret på varselet etter innsigelsen i svaret på kravposten uten reg
       type: 'brev',
       svar: [vederlagssvar(s, { P1: { aksepterer: true, varslet_i_tide: false } })],
     });
-    expect(
-      laast(innsigelsen).join(' '),
-      'Forutsetning: K1 har ikke noe registrert varsel'
-    ).toContain('varselet om regningsarbeid for P1 ikke ble gitt eller kom for sent');
+    expect(laast(innsigelsen).join(' '), 'Forutsetning: innsigelsen står i svaret på P1').toContain(
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
+    );
     return { s, v, k1, p1: postenI(s.u(), k1), innsigelsen };
   }
   const paaVarselet = (v: string, iTide: boolean) =>
@@ -672,7 +676,7 @@ describe('svaret på varselet etter innsigelsen i svaret på kravposten uten reg
     ).toMatchObject({ regel: 'KRAVET_ER_BESVART' });
   });
 
-  it('det nye svaret på V gir opp innsigelsen i det forrige svaret på V med ordene der, og innsigelsen mot P1 står (MM-U50, VS-U121)', () => {
+  it('det nye svaret på V gir opp innsigelsen i det forrige svaret på V og viser til det, og innsigelsen mot P1 står (MM-U50, LV-U109)', () => {
     const { s, v, p1, innsigelsen } = medInnsigelsenMotP1();
     const forrige = s.send('BH', { type: 'brev', svar: [paaVarselet(v, false)] });
     const tekst = laast(
@@ -684,10 +688,9 @@ describe('svaret på varselet etter innsigelsen i svaret på kravposten uten reg
     ).join(' ');
     expect(tekst).toMatch(
       new RegExp(
-        `gir opp innsigelsen i brev ${String(forrige.data.merking)} av .+? om at varselet kom for sent`
+        `Byggherren gir opp innsigelsen i brev ${String(forrige.data.brevnummer)} av [^.]+\\. \\S+ \\d{4} mot varselet før oppstart av regningsarbeidet\\.`
       )
     );
-    expect(tekst).not.toContain('ikke ble gitt');
     expect(staar(s, p1)).toEqual([innsigelsen.event_id]);
   });
 });

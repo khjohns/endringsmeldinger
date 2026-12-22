@@ -141,7 +141,6 @@ export const DOKUMENTENE: Lesbar[] = [
       'spor/vederlag/format.ts',
       'spor/vederlag/frysing.ts',
       'spor/vederlag/kommando.ts',
-      'spor/vederlag/tekst.ts',
       'spor/vederlag/utledning.ts',
     ],
   ],

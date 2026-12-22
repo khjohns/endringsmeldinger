@@ -404,7 +404,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'format/brevet.ts',
     'brevtekst',
     'OVERSIKTEN',
-    ['frosset/brevtekst.ts', 'frosset/tekst.ts', 'format/leser.ts', 'spor/vederlag/tekst.ts'],
+    ['frosset/brevtekst.ts', 'frosset/tekst.ts', 'format/leser.ts'],
   ],
   [
     'Avsnitt',
@@ -439,7 +439,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/tekst.ts',
     'brevtekst',
     'INNLEDNINGEN',
-    ['frosset/brevtekst.ts', 'spor/frist/tekst.ts', 'spor/vederlag/tekst.ts'],
+    ['frosset/brevtekst.ts', 'spor/frist/tekst.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'dager', ['spor/frist/ordlyd.ts']],
   [
@@ -567,14 +567,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSKRAVETS_ORDLYD',
     'brevtekst',
-    'kravetOm begrunnelse justeringsoverskrift saerskiltOverskrift riggoverskrift saerskiltPost innledning kravpostoverskrift enhetspriser varselOmEnhetspriser varslerOmEnhetspriser anslag regningsarbeid varselOmRegningsarbeid varslerOmRegningsarbeid kostnadsoverslag varslene trukketPost saerskilt saerskiltEtterRegel trukketSaerskilt tilbudtePoster posterEtterBeregningsregel postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
-    ['spor/vederlag/tekst.ts'],
-  ],
-  ['VEDERLAGSKRAVETS_ORDLYD.varslene', 'brevtekst', '34.1.2 34.1.3', ['spor/vederlag/tekst.ts']],
-  [
-    'VEDERLAGSKRAVETS_ORDLYD.varslene.34.1.2',
-    'brevtekst',
-    'overskrift naa gitt',
+    'kravetOm saerskiltOverskrift saerskiltPost postbeloep saerskiltBeloep riggbeloep kravetsBeloep',
     ['spor/vederlag/tekst.ts'],
   ],
   [
@@ -625,12 +618,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Journalen KanIkkeUttrykkes norskDato',
     ['spor/forhold/tekst.ts'],
   ],
-  [
-    'frosset/brevdeler.ts',
-    'brevtekst',
-    'kravetErstatter',
-    ['spor/frist/tekst.ts', 'spor/vederlag/tekst.ts'],
-  ],
+  ['frosset/brevdeler.ts', 'brevtekst', 'kravetErstatter', ['spor/frist/tekst.ts']],
   // LV-U35: partene skrives fullt ut, i eiendomsform, i brevteksten.
   ['frosset/ordlyd.ts', 'brevtekst', 'PARTENS', ['kommandoer/nyttelast.ts:retting']],
   // Byggeklossene i brevteksten som teksten i sporene også bruker (#1783).
@@ -650,7 +638,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
   ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['spor/forhold/tekst.ts']],
   // VS-U55: varselet gitt før kravet, i vederlaget og fristen.
-  ['frosset/brevdeler.ts', 'brevtekst', 'gitt', ['spor/vederlag/tekst.ts', 'spor/frist/tekst.ts']],
+  ['frosset/brevdeler.ts', 'brevtekst', 'gitt', ['spor/frist/tekst.ts']],
   // OV-U32: etiketten brevet bruker for laget.
   [
     'frosset/ordlyd.ts',
@@ -817,11 +805,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'frosset/ordlyd.ts',
     'brevtekst',
     'opplistet',
-    [
-      'kommandoer/nyttelast.ts:fristvarseletVedKravet',
-      'spor/vederlag/ordlyd.ts',
-      'spor/frist/ordlyd.ts',
-    ],
+    ['kommandoer/nyttelast.ts:fristvarseletVedKravet', 'spor/frist/ordlyd.ts'],
   ],
   // #2144: kravpostene avvisningen nevner.
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['spor/vederlag/kommando.ts:vedleggetErEtVarsel']],

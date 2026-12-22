@@ -1,24 +1,12 @@
 /**
  * LV-U97 punkt 6: totalentreprenørens vederlagskrav meddeler de krevde beløpene i en tabell, i
  * samme form som byggherrens svar (LV-U97 punkt 1–5). Svarene 1 A, 2 A og 3 A 07.12 i #2739: en
- * post uten fast sum har oppgjørsformen i cellen «Krevd», en post med bare et tilbud har bare raden,
- * og den særskilte vederlagsjusteringen er en rad. «eks. mva.» står én gang over tabellen (V12 i
- * brevform C). Saken i minnet er `sak()` i `brevsak.ts`.
+ * post uten fast sum har oppgjørsformen i raden, og den særskilte vederlagsjusteringen er en rad. Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
 import { describe, expect, it } from 'vitest';
-import type { Avsnitt } from '../typer.ts';
-import {
-  type Data,
-  PAABEROPELSE,
-  VEDERLAG_DELVIS,
-  VEDERLAGSKRAVET,
-  kr,
-  sak,
-  sakMedKrav,
-  svar,
-  tekst,
-} from './brevsak.ts';
+import type { Avsnitt, Blankettcelle, Journalrad } from '../typer.ts';
+import { type Data, PAABEROPELSE, kr, sak, tekst, vederlagssvar } from './brevsak.ts';
 
 const vederlagskrav = (kravposter: Data[], rest: Data = {}) => ({
   type: 'krav',
@@ -43,59 +31,64 @@ const kravet = (innhold: Data[], rest: Data = {}) => {
   s.send('TE', PAABEROPELSE);
   return tekst(s.send('TE', vederlagskrav(innhold, rest)));
 };
+/** Radene i tabellen i blanketten, med overskriftene først og summen sist. */
 const tabellen = (avsnitt: Avsnitt[]) => {
-  const a = avsnitt.find((x) => x.punkt === 'oversikt');
-  return a?.oppbygning?.art === 'tabell' ? a.oppbygning.rader : undefined;
+  const rute = avsnitt
+    .flatMap((a) => (a.oppbygning?.art === 'blankett' ? a.oppbygning.ruter : []))
+    .find((x) => x.art === 'tabell');
+  const cellen = ({ tekst, tillegg }: Blankettcelle) =>
+    [tekst.map((l) => ('tekst' in l ? l.tekst : l.del)).join(''), tillegg ?? []]
+      .flat()
+      .join(' ')
+      .replaceAll('punkt\u00a0', 'punkt ');
+  return (
+    rute && [
+      rute.kolonner.map((k) => k.overskrift),
+      ...rute.rader.map((r) => r.celler.map(cellen)),
+      ...(rute.sum ? [rute.sum.map(cellen)] : []),
+    ]
+  );
 };
+const OVERSKRIFTENE = ['Nr.', 'Kravpost', 'Oppgjør', 'Krevd'];
+const TILBUD = 'Spesifisert tilbud punkt 34.2.1';
+const SAERSKILT =
+  'Nedsatt produktivitet eller forstyrrelser på annet arbeid Særskilt vederlagsjustering, punkt 34.1.3 annet ledd';
 const brevet = (avsnitt: Avsnitt[]) => avsnitt.map((a) => a.laast).join('\n\n');
 
 describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)', () => {
-  it('med én post med tilbud står beløpet i tabellen og ikke i en setning, og posten har ikke noe eget punkt', () => {
+  it('med én post med tilbud står beløpet i tabellen og ikke i en setning, og posten har ikke noen egen del', () => {
     const avsnitt = kravet([tilbudet('Ny fundamentering', 125000)]);
+    // KA-U61: raden sier at posten er et tilbud, med bestemmelsen.
     expect(tabellen(avsnitt)).toEqual([
-      ['Post', 'Krevd'],
-      ['P1 Ny fundamentering', kr('125 000')],
+      OVERSKRIFTENE,
+      ['P1', 'Ny fundamentering', TILBUD, kr('125 000')],
     ]);
-    expect(avsnitt.map((a) => a.punkt)).toEqual(['innledning', 'beloepene', 'oversikt', 'tilbud']);
-    expect(avsnitt[0].laast).toBe(VEDERLAGSKRAVET);
-    expect(avsnitt[1].laast).toBe('1. Vederlagsjustering');
-    // V12: setningen om tilbudet etter punkt 34.2.1 står, og beløpet står ikke i en setning.
-    expect(avsnitt[3].laast).toBe('Kravet for P1 er et tilbud etter NS 8407 punkt 34.2.1.');
+    expect(avsnitt.map((a) => [a.punkt, a.overskrift])).toEqual([
+      ['forholdet', '1 Forholdet'],
+      ['vederlagsjustering', '2 Vederlagsjustering'],
+    ]);
+    expect(brevet(avsnitt).split(kr('125 000'))).toHaveLength(2);
     expect(brevet(avsnitt)).not.toContain('tilbyr');
   });
 
-  it('en post uten fast sum har oppgjørsformen i cellen og beholder punktet med anslaget, og summen står bare med minst to beløp', () => {
+  it('en post uten fast sum har oppgjørsformen i raden, med anslaget under, og summen står bare med minst to beløp', () => {
     const avsnitt = kravet([tilbudet('Graving', 125000), regning, enhetspriser]);
     expect(tabellen(avsnitt)).toEqual([
-      ['Post', 'Krevd'],
-      ['P1 Graving', kr('125 000')],
-      ['P2 Pumping', 'Regningsarbeid'],
-      ['P3 Spunt', 'Enhetspriser'],
+      OVERSKRIFTENE,
+      ['P1', 'Graving', TILBUD, kr('125 000')],
+      ['P2', 'Pumping', 'Regningsarbeid punkt 34.4', 'Etter regning'],
+      ['P3', 'Spunt', 'Enhetspriser punkt 34.3.1', 'Etter enhetspriser'],
     ]);
-    expect(avsnitt.map((a) => a.punkt)).toEqual([
-      'innledning',
-      'beloepene',
-      'oversikt',
-      'tilbud',
-      'P2',
-      'P3',
-    ]);
-    const tekstene = brevet(avsnitt);
-    expect(tekstene).toContain(
-      `Kostnadsoverslaget er ${kr('20 000')}. Overslaget er en opplysning og ikke et tilbud.`
-    );
-    expect(tekstene).toContain(
-      `Anslaget er ${kr('30 000')}. Anslaget er en opplysning og ikke et tilbud.`
-    );
-    // «eks. mva.» står én gang i brevet, i innledningen (V12, #2857).
-    expect(tekstene.split('eks. mva.')).toHaveLength(2);
+    // KA-U66: overslaget og anslaget har sine egne navn, og står ikke som det krevde.
+    expect(brevet(avsnitt)).toContain(`Etter regning\n\nKostnadsoverslag ${kr('20 000')}`);
+    expect(brevet(avsnitt)).toContain(`Etter enhetspriser\n\nAnslag ${kr('30 000')}`);
 
     // Kontrollsak: med to poster med beløp står summen sist.
     expect(tabellen(kravet([tilbudet('Graving', 125000), tilbudet('Rør', 25000)]))).toEqual([
-      ['Post', 'Krevd'],
-      ['P1 Graving', kr('125 000')],
-      ['P2 Rør', kr('25 000')],
-      ['Sum', kr('150 000')],
+      OVERSKRIFTENE,
+      ['P1', 'Graving', TILBUD, kr('125 000')],
+      ['P2', 'Rør', TILBUD, kr('25 000')],
+      ['', 'Sum krevd med fast beløp', '', kr('150 000')],
     ]);
   });
 
@@ -104,39 +97,50 @@ describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)',
       saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
     });
     expect(tabellen(fast)?.slice(1)).toEqual([
-      ['P1 Graving', kr('100 000')],
-      ['Særskilt vederlagsjustering', kr('40 000')],
-      ['Sum', kr('140 000')],
+      ['P1', 'Graving', TILBUD, kr('100 000')],
+      ['', SAERSKILT, TILBUD, kr('40 000')],
+      ['', 'Sum krevd med fast beløp', '', kr('140 000')],
     ]);
     const uten = kravet([tilbudet('Graving', 100000)], {
       saerskilt: { produktivitet: { oppgjoersform: 'regningsarbeid' } },
     });
     expect(tabellen(uten)?.slice(1)).toEqual([
-      ['P1 Graving', kr('100 000')],
-      ['Særskilt vederlagsjustering', 'Regningsarbeid'],
+      ['P1', 'Graving', TILBUD, kr('100 000')],
+      ['', SAERSKILT, 'Regningsarbeid punkt 34.4', 'Etter regning'],
     ]);
   });
 
-  it('kravpostens henvisning til prisnummer står i raden, siden posten med tilbud ikke har noe punkt', () => {
-    expect(tabellen(kravet([tilbudet('Graving', 100000, '12.3')]))?.[1]).toEqual([
-      'P1 Graving (PNS 12.3)',
-      kr('100 000'),
-    ]);
+  it('kravpostens henvisning til prisnummer står i raden', () => {
+    expect(tabellen(kravet([tilbudet('Graving', 100000, '12.3')]))?.[1]?.[1]).toBe(
+      'Graving PNS 12.3'
+    );
     // Codex-review av #2774: cellen er én linje, så kjernen kan lese sin egen tabell (MM-U2).
-    expect(tabellen(kravet([tilbudet('Graving', 100000, '12.3\tA')]))?.[1]).toEqual([
-      'P1 Graving (PNS 12.3 A)',
-      kr('100 000'),
-    ]);
+    expect(tabellen(kravet([tilbudet('Graving', 100000, '12.3\tA')]))?.[1]?.[1]).toBe(
+      'Graving PNS 12.3 A'
+    );
   });
 
   it('kolonnen «Krevd» i kravet er den samme som i byggherrens svar', () => {
-    const s = sakMedKrav();
-    const krav = tabellen(tekst(s.journal[2]!));
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', vederlagskrav([tilbudet('Graving', 125000), regning, tilbudet('Rør', 25000)]));
+    const krevd = (rad: Journalrad) => {
+      const [overskriftene, ...rader] = tabellen(tekst(rad))!;
+      return rader.map((r) => r[overskriftene!.indexOf('Krevd')]);
+    };
+    const krav = krevd(s.journal.at(-1)!);
     const brev = s.send('BH', {
       type: 'brev',
-      svar: [svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS)],
+      svar: [
+        vederlagssvar(s, {
+          P1: { vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true },
+          P2: { aksepterer: true },
+          // OV-U137: «Krevd» gjengir kravet også når tilbudet ikke er akseptert.
+          P3: { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' },
+        }),
+      ],
     });
-    const iSvaret = tabellen(tekst(brev))!.map((rad) => rad.slice(0, 2));
-    expect(krav).toEqual(iSvaret);
+    expect(krav).toEqual([kr('125 000'), 'Etter regning', kr('25 000'), kr('150 000')]);
+    expect(krevd(brev)).toEqual(krav);
   });
 });

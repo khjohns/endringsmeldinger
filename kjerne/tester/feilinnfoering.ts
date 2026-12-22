@@ -4109,7 +4109,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet sier ikke at totalentreprenøren trekker den særskilte vederlagsjusteringen (KA-U83)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [["  if (innhold.trekker_saerskilt.includes('produktivitet')) {", '  if (false) {']],
+    endringer: [
+      [
+        "if (!saerskilte.includes('produktivitet')) return kravpostene;",
+        'if (true) return kravpostene;',
+      ],
+    ],
     mal: ['brevet sier at totalentreprenøren trekker kravet'],
   },
   {
@@ -4214,12 +4219,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en ny versjon av vederlagskravet viser ikke til kravet den erstatter (KA-U52 punkt 4)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        '          ...(k.erstatter ? [kravetErstatter(k.erstatter, j)] : []),',
-        '          ...([] as string[]),',
-      ],
-    ],
+    endringer: [["...(erstatter.length ? [...ledd(' '), ...erstatter] : []),", '']],
     mal: ['en ny versjon sier først hvilket krav den erstatter'],
   },
   {
@@ -4330,7 +4330,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'vederlagskravet nevner varselet etter § 34.1.2 der varslingsplikten ikke gjelder forholdet (VS-U3, OV-U15, #1824)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [["if (hjemmelenGjelder('34.1.2', saken.paaberopelse, regler))", 'if (true)']],
+    endringer: [
+      [
+        "...(hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler) ? (['34.1.2'] as const) : []),",
+        "...(['34.1.2'] as const),",
+      ],
+    ],
     mal: ['ved en endring nevner kravet ikke varselet etter punkt 34.1.2'],
   },
   {
@@ -4411,8 +4416,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'gitt(varselet.varsel, kravordlyd.varselOmRegningsarbeid, t)',
-        "gitt(varselet.varsel, kravordlyd.varselOmRegningsarbeid, t) && ''",
+        "        varselet.art === 'kravet'\n          ? [",
+        "        varselet.art !== 'eldre'\n          ? [",
       ],
     ],
     mal: ['avvises kravet der posten mangler valget, og med valget viser kravet til varselet'],
@@ -8092,7 +8097,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier bare «kom for sent», enda ordene i svaret ikke er kjent (MM-U50, VS-U121, #2863)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  if (!brevtekst) return true;', '  if (!brevtekst) return false;']],
+    endringer: [
+      ['if (!brevtekst || brevtekst.some(', 'if (!brevtekst) return false;\n  if (brevtekst.some('],
+    ],
     mal: ['oppgivelsen av en innsigelse i et svar sendt utenfor løsningen'],
   },
   {
@@ -9356,11 +9363,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2297b',
     feilklasse:
       'trekket av den særskilte vederlagsjusteringen viser ikke til brevet kravet sto i (KA-U83)',
-    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'etter NS 8407 punkt 34.1.3 annet ledd, fremsatt i ${brev}.`',
-        'etter NS 8407 punkt 34.1.3 annet ledd.`',
+        'BLANKETT.trekkerSaerskilt(b.brevetMed(forrige.id))',
+        'BLANKETT.trekkerSaerskilt(b.brevetMed(forrige.id)).slice(0, 1)',
       ],
     ],
     mal: ['brevet sier at totalentreprenøren trekker kravet'],
@@ -9672,10 +9679,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2624a',
     feilklasse:
-      'brevteksten sier ikke at kravet for en post med fast sum er et tilbud (#2624, KA-U61, LV-U97 punkt 6)',
+      'kravet sier ikke at oppgjørsformen for en post med fast sum er et spesifisert tilbud (#2624, KA-U61, BL-11)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [['er et tilbud etter NS 8407 punkt 34.2.1.`', 'er et krav.`']],
-    mal: ['vederlaget er et tilbud uten merverdiavgift'],
+    endringer: [
+      ["tilbud: ['Spesifisert tilbud', 'punkt 34.2.1'],", "tilbud: ['Krav', undefined],"],
+    ],
+    mal: ['kravpostene står i én tabell med oppgjørsformen, det krevde og summen'],
   },
   {
     id: 'F2582a',
@@ -9864,9 +9873,14 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1294e',
     feilklasse:
-      'kravbrevet kaller den særskilte posten etter en beregningsregel et tilbud, eller sier ikke at den ikke er det (OV-U106, KA-U61)',
+      'kravbrevet kaller den særskilte posten etter en beregningsregel et tilbud (OV-U106, KA-U61)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['  if (saerskilt && post === null) regel.push(kravordlyd.saerskiltPost);', '']],
+    endringer: [
+      [
+        "BLANKETT.formen[p.kravpost?.justert ? 'justert' : p.oppgjoersform]",
+        "BLANKETT.formen[p.kravpost?.justert ? 'justert' : p.kravpost ? p.oppgjoersform : 'tilbud']",
+      ],
+    ],
     mal: [
       'uten fast sum sier kravbrevet oppgjørsformen i stedet for beløpet, med «i tillegg» når kravet har en kravpost',
     ],
@@ -10164,25 +10178,18 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'tabellen i vederlagskravet har ikke summen med minst to poster med beløp (LV-U97 punkt 6, V7 i brevform C)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        '      ...(beloepene.length < 2 ? [] : [[svarordlyd.oversiktSum',
-        '      ...(true ? [] : [[svarordlyd.oversiktSum',
-      ],
+    endringer: [['const medSum = beloepene.length > 1;', 'const medSum = false;']],
+    mal: [
+      'kravpostene står i én tabell med oppgjørsformen, det krevde og summen',
+      'kostnadsoverslaget inngår ikke i det krevde eller summen',
     ],
-    mal: ['en post uten fast sum har oppgjørsformen i cellen og beholder punktet'],
   },
   {
     id: 'F2739b',
     feilklasse:
       'cellen «Krevd» i vederlagskravet og svaret er tom for en post uten fast sum (V10, svar 1 A 07.12 i #2739)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        '  p.krevd === null ? ordetForOppgjoersformen(p, p.oppgjoersform) : kroner(tilTall(p.krevd));',
-        "  p.krevd === null ? '' : kroner(tilTall(p.krevd));",
-      ],
-    ],
+    endringer: [['return celle(BLANKETT.utenBeloep[p.oppgjoersform]);', "return celle('');"]],
     mal: [
       'en post uten fast sum har oppgjørsformen i cellen og beholder punktet',
       'den særskilte vederlagsjusteringen er en rad',
@@ -10190,33 +10197,31 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2739c',
-    feilklasse: 'vederlagskravet sier ikke at beløpene er eks. mva. (V12 i brevform C)',
+    feilklasse:
+      'svaret på vederlagskravet i ordinær form sier ikke at beløpene er eks. mva. (V12 i brevform C)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [['i ${sak}. ${BELOEPENE_EKS_MVA}`', 'i ${sak}.`']],
+    endringer: [[' i ${brev}. ${BELOEPENE_EKS_MVA}`', ' i ${brev}.`']],
     mal: ['med én post med tilbud står beløpet i tabellen'],
   },
   {
     id: 'F2739d',
     feilklasse:
-      'henvisningen til prisnummeret for en post med tilbud faller bort fra vederlagskravet (KA-U53, svar 2 A 07.12 i #2739)',
+      'henvisningen til prisnummeret for en post faller bort fra vederlagskravet (KA-U53, svar 2 A 07.12 i #2739)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
-      [
-        "    p.kravpost?.pns ? `${p.navn} (PNS ${p.kravpost.pns.replace(/\\s+/g, ' ')})` : p.navn,",
-        '    p.navn,',
-      ],
+      ["? p.kravpost.pns && BLANKETT.pns(p.kravpost.pns.replace(/\\s+/g, ' '))", '? undefined'],
     ],
     mal: ['kravpostens henvisning til prisnummer står i raden'],
   },
   {
     id: 'F2739e',
     feilklasse:
-      'anslaget for en kravpost gjentar «eks. mva.» som står over tabellen (V12 i brevform C)',
+      'anslaget for en kravpost gjentar «eks. mva.» som gjelder hele brevet (V12 i brevform C)',
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '    if (p.anslag !== undefined) deler.push(kravordlyd.anslag(kroner(p.anslag)));',
-        '    if (p.anslag !== undefined) deler.push(kravordlyd.anslag(eksMva(p.anslag)));',
+        '[felt([kronerledd(beloep(p.anslag)!)], BLANKETT.anslag)]',
+        '[felt(ledd(eksMva(p.anslag)), BLANKETT.anslag)]',
       ],
     ],
     mal: ['en post uten fast sum har oppgjørsformen i cellen og beholder punktet'],
@@ -11731,6 +11736,106 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'forbeholdet om ubesvart forhold står foran sammendraget, som har tallene (GR-U45, BL-10)',
     ],
+  },
+  {
+    id: 'F3162a',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: '«Krevd» i svaret er tom for en post der tilbudet ikke aksepteres (OV-U137)',
+    endringer: [
+      [
+        '        krevdcellen(x.p),\n        { tekst: x.svaret',
+        '        x.beloep === null ? celle() : krevdcellen(x.p),\n        { tekst: x.svaret',
+      ],
+    ],
+    mal: ['«Krevd» gjengir kravet også for posten der tilbudet ikke aksepteres'],
+  },
+  {
+    id: 'F3162b',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse:
+      'summen av det krevde i svaret utelater posten der tilbudet ikke aksepteres (OV-U137)',
+    endringer: [
+      [
+        'const krevde = beloepeneI(svarene.map((x) => x.p));',
+        'const krevde = beloepeneI(svarene.filter((x) => x.beloep !== null).map((x) => x.p));',
+      ],
+    ],
+    mal: ['to beløpsposter der ett tilbud ikke aksepteres: summen av det krevde har begge'],
+  },
+  {
+    id: 'F3162c',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse:
+      'summen av det godkjente er tom når alt er 0 kr, som når ingen post har et beløp (LV-U108)',
+    endringer: [
+      [
+        'godkjente.length ? celle(kronerledd(summen(godkjente)))',
+        'summen(godkjente) ? celle(kronerledd(summen(godkjente)))',
+      ],
+    ],
+    mal: ['et avslag på hele beløpet er 0 kr'],
+  },
+  {
+    id: 'F3162d',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: 'innsigelsen etter punkt 34.1.2 gir ikke forutsetningen for delene etter (LV-U107)',
+    endringer: [
+      ['...(hoved?.innsigelse ? [hoved.innsigelse] : [])', '...(hoved?.innsigelse ? [] : [])'],
+    ],
+    mal: ['innsigelsen står i en egen del, og delene etter har forutsetningen med delnumrene'],
+  },
+  {
+    id: 'F3162e',
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    feilklasse: 'innsigelsen etter punkt 34.4 har en følge (LV-U109)',
+    endringer: [
+      [
+        '    `Byggherren gjør gjeldende at ${IKKE_VARSLET}`,',
+        '    `Byggherren gjør gjeldende at ${IKKE_VARSLET}, og at kravet derfor er tapt`,',
+      ],
+    ],
+    mal: ['innsigelsen har ingen følge, og oppgjørsformen har ingen forutsetning'],
+  },
+  {
+    id: 'F3162f',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse:
+      'begrunnelsen for innsigelsen mot det særskilte varselet står ikke i brevet for seg (BL-20)',
+    endringer: [
+      [
+        "if (medTall && x.art === 'rettidighet' && x.hjemmel === '34.1.3' && !x.iTide)",
+        'if (false)',
+      ],
+    ],
+    mal: ['den særskilte justeringen har én begrunnelse for varselet og én for beløpet'],
+  },
+  {
+    id: 'F3162g',
+    fil: `${K}/frosset/blankett.ts`,
+    feilklasse:
+      'to deler for samme bestemmelse har samme nøkkel i sammendraget, så brevet ikke kan sendes (VS-U96 punkt 33)',
+    endringer: [['noekkel: `del${i + 1}`,', 'noekkel: d.punkt,']],
+    mal: ['to svar i vederlaget i ett brev, hvert på et ulikt varsel'],
+  },
+  {
+    id: 'F3162i',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse:
+      'svaret bare på varselet sier ikke at varselet ble gitt i et tidligere brev (VS-U113)',
+    endringer: [['            ...varseletGittFoer(p, krav, b),\n', '']],
+    mal: ['E1 er varselet for P1 i K1: byggherren kan svare bare på varselet'],
+  },
+  {
+    id: 'F3162j',
+    fil: `${K}/frosset/blankettdeler.ts`,
+    feilklasse: 'henvisningen til et brev med entydig nummer krever kontraktsforkortelsen (BL-20)',
+    endringer: [
+      [
+        '    const { j, nytt } = this.t;\n    const d',
+        '    const { j, nytt } = this.t;\n    j.brevet(dokument);\n    const d',
+      ],
+    ],
+    mal: ['uten kontraktsforkortelse vises det til påberopelsen med brevnummeret'],
   },
 ];
 /** En kopi av arbeidstreet. */

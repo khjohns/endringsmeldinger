@@ -138,21 +138,22 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
 
     it('leser frosne tittelopplysninger fra en lagret format 2-rad etter tilbakerulling (MM-U57, B-10)', async () => {
       const bane = await baner.bane();
-      const k = await bygg(bane, ['krav_eo'], V2A);
+      const k = await bygg(bane, SAKEN, V1);
+      k.kjerne = V2A;
       const foer = await bane.journal();
-      const utfall = await k.prov(VEDERLAG);
-      if (!utfall.godtatt) throw new Error('Forutsetning: vederlagskravet ble avvist');
+      const utfall = await k.prov(TREKK_VEDERLAG);
+      if (!utfall.godtatt) throw new Error('Forutsetning: trekket ble avvist');
       const brev = utfall.hendelser.at(-1)!;
       const [foerste, ...resten] = brev.data.brevtekst as Avsnitt[];
       const sak = bane.sakskode ?? { kode: 'koe' as const, loepenummer: 17 };
-      const tekst = 'Kravet gjelder justering av vederlaget.';
+      const tekst = 'Totalentreprenøren trekker kravet om vederlagsjustering.';
       expect(brev.format).toBe(1);
       expect((await lesSak(bane.sakId, foer, baner.buffer(), V1)).kilde).toBe('utledet');
       const data = {
         ...brev.data,
-        brevtittel: 'Justering av vederlaget',
+        brevtittel: 'Trekk av krav om vederlagsjustering',
         tittelopplysninger: { sak },
-        traadtittel: 'Krav om justering',
+        traadtittel: 'Trekk av krav',
         // LV-U88: et brev med tekst fra løsningen i format 2 har brevhodet (#2558).
         brevhode: {
           prosjektnavn: null,
