@@ -412,7 +412,9 @@
      ["format", "int", "NULL"],
      ["data", "nvarchar(max)", "NOT NULL"],
      ["transaksjon", "bigint", "NOT NULL"],
-     ["skriving", "uniqueidentifier", "NOT NULL"]
+     ["skriving", "uniqueidentifier", "NOT NULL"],
+     ["projeksjonsversjon", "int", "NULL"],
+     ["regelversjon", "int", "NULL"]
     ],
     "primærnøkkel": ["event_id"],
     "unike": [

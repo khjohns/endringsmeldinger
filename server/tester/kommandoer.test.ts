@@ -39,6 +39,7 @@ import {
 } from '../kommandoer.ts';
 import type { Oppdragsrad } from '../lager.ts';
 import { sjekksum } from '../sjekksum.ts';
+import { KJERNE } from '../../kjerne/versjon.ts';
 import {
   avvisning,
   avvisningMedMelding,
@@ -58,6 +59,11 @@ const BH1 = heks();
 const TE_P2 = heks();
 /** En ny kommando: en ID og en sum som ingen annen kommando har. */
 const ny = (): Kommando => ({ id: randomUUID(), sha256: heks() + heks() });
+/** #3283: hver ny rad har utgaven av kjernen og reglene serveren kjører med. */
+const KJERNEUTGAVEN = {
+  projeksjonsversjon: KJERNE.projeksjonsversjon,
+  regelversjon: KJERNE.regler.versjon,
+};
 const SAK_OPPRETTET = { sakstittel: 'Kommandoene', sakstype: 'krav_om_endringsordre' };
 
 /** Økta som fikk tidspunktet, og økta som skrev. */
@@ -162,7 +168,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       );
       const hendelser = await r().query(
         `SELECT event_id, event_type, versjon, tidsstempel, LOWER(CAST(aktor_id AS nvarchar(36))) AS aktor_id,
-                aktor_rolle, aktor_team_id, data FROM koe.hendelse WHERE sak_id = @sak_id ORDER BY versjon`
+                aktor_rolle, aktor_team_id, projeksjonsversjon, regelversjon, data
+           FROM koe.hendelse WHERE sak_id = @sak_id ORDER BY versjon`
       );
       const oppdrag = await r().query(
         'SELECT event_id, dokumentnoekkel, innhold, innhold_sha256 FROM koe.leveringsoppdrag WHERE sak_id = @sak_id'
@@ -239,6 +246,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         aktor_id: b.te,
         aktor_rolle: 'TE',
         aktor_team_id: TE1,
+        ...KJERNEUTGAVEN,
       });
       expect(hendelser[0].tidsstempel.toISOString()).toBe(rad.tidsstempel);
       expect(JSON.parse(hendelser[0].data)).toEqual(SAK_OPPRETTET);
@@ -312,6 +320,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         transaksjon(kjoeretid.pool, te, (f) =>
           f()
             .input('format', sql.Int, 1)
+            .input('projeksjonsversjon', sql.Int, 1)
+            .input('regelversjon', sql.Int, 1)
             .input(
               'data',
               sql.NVarChar(sql.MAX),
@@ -344,6 +354,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
           transaksjon(kjoeretid.pool, te, (f) =>
             f()
               .input('format', sql.Int, 1)
+              .input('projeksjonsversjon', sql.Int, 1)
+              .input('regelversjon', sql.Int, 1)
               .input('data', sql.NVarChar(sql.MAX), JSON.stringify(SAK_OPPRETTET))
               .input('kommando_id', sql.NVarChar(4000), randomUUID())
               .input('kommando_sha256', sql.NVarChar(4000), heks() + heks())
@@ -370,6 +382,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         transaksjon(kjoeretid.pool, te, (f) =>
           f()
             .input('format', sql.Int, 1)
+            .input('projeksjonsversjon', sql.Int, 1)
+            .input('regelversjon', sql.Int, 1)
             .input(
               'data',
               sql.NVarChar(sql.MAX),
@@ -532,6 +546,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         aktor_id: b.te,
         aktor_rolle: 'TE',
         aktor_team_id: TE1,
+        ...KJERNEUTGAVEN,
       });
       expect(hendelser[1].tidsstempel.getTime()).toBe(sett!.getTime());
       expect(oppdrag).toEqual([
@@ -796,7 +811,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
             | 'kommando_sha256',
             string
           >
-        > & { format?: number },
+        > & { format?: number; projeksjonsversjon?: number; regelversjon?: number },
       } = {}
     ): Promise<{ skriving: string | null }> {
       const oekt = async (f: () => sql.Request) =>
@@ -859,6 +874,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
           .input('event_type', sql.NVarChar(4000), eventType)
           .input('tidsstempel', sql.DateTime2(3), tidspunkt)
           .input('format', sql.Int, felt.format ?? 1)
+          .input('projeksjonsversjon', sql.Int, felt.projeksjonsversjon ?? 1)
+          .input('regelversjon', sql.Int, felt.regelversjon ?? 1)
           .input('data', sql.NVarChar(sql.MAX), felt.data ?? '{}')
           .input(
             'oppdrag_id',
@@ -992,6 +1009,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         /andre tegn enn a–z og _/,
       ],
       ['format 0', { felt: { format: 0 } }, /Formatet/],
+      [
+        'projeksjonsversjon 0 (#3283)',
+        { felt: { projeksjonsversjon: 0 } },
+        /Projeksjonsversjonen mangler eller er under 1/,
+      ],
+      [
+        'regelversjon 0 (#3283)',
+        { felt: { regelversjon: 0 } },
+        /Regelversjonen mangler eller er under 1/,
+      ],
       ['en tom dokumentnøkkel', { felt: { dokumentnoekkel: '' } }, /Dokumentnøkkelen er tom/],
       [
         'en dokumentnøkkel av bare mellomrom',
@@ -1126,7 +1153,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
            IF @fra_andre = 1 EXEC koe_api.skrivetidspunkt @tidspunkt = @t OUTPUT;
            EXEC koe_api.skriv_hendelse
              @sak_id = @sak_id, @forventet_versjon = 1, @event_id = @event_id,
-             @event_type = N'dokument_registrert', @tidsstempel = @t, @format = 1, @data = N'{}',
+             @event_type = N'dokument_registrert', @tidsstempel = @t, @format = 1,
+             @projeksjonsversjon = 1, @regelversjon = 1, @data = N'{}',
              @oppdrag_id = @oppdrag_id, @dokumentnoekkel = @dokumentnoekkel, @oppdrag = @oppdrag,
              @oppdrag_sha256 = @oppdrag_sha256, @kommando_id = @kommando_id,
              @kommando_sha256 = @kommando_sha256;
