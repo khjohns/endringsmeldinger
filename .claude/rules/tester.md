@@ -85,7 +85,8 @@ er rettet, gjøres den om til en ordinær test av riktig utfall.
 **En test skrevet ut fra koden bekrefter koden, ikke hensikten.** Skal en test
 vise at en funksjon virker som tiltenkt, må forventningen ha en kilde utenfor
 koden: NS 8407, et vedtak i vedtaksfila eller en forventning oppdragsgiver har
-godkjent. Testen skal vise til kilden. En test som bare fastholder dagens
+godkjent. Testen skal vise til kilden. Har vedtaket regneeksempler, blir de tester
+([vedtaksskillen](../skills/vedtak/kontroller.md)). En test som bare fastholder dagens
 atferd, er nyttig ved en omskriving, men skal si at det er det den gjør.
 
 **En domeneforventning har ikke en designpost alene som kilde.** En post med klassen
