@@ -188,13 +188,12 @@ export function fristenIRapporten(
   enigheter: readonly EnighetIRapporten[]
 ): FristenIRapporten {
   const { krav: alle, gjeldendeKrav: krav } = u.spor.frist;
-  const { sist } = fristeneISporet(alle, []);
   return {
     krav: krav && fristeneIKravet(krav),
-    svar: fristsvaretIRapporten(u, sist),
-    enigheter: enigheter.map(({ enighet, virkning }) => ({
+    svar: fristsvaretIRapporten(u, fristeneISporet(alle, []).sist),
+    enigheter: enigheter.map(({ enighet, virkning, kravet }) => ({
       virkning,
-      frister: fristeneIEnigheten(enighet, sist),
+      frister: fristeneIEnigheten(enighet, fristeneISporet([kravet], []).sist),
     })),
   };
 }

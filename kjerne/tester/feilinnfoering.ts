@@ -11709,7 +11709,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3098f',
     feilklasse: 'enigheten om et eldre svar mangler i raden (D-8 i BF-53, OV-U110)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['    ...eldre.map((e) => ({ enighet: e, virkning: null })),\n', '']],
+    endringer: [
+      ['    ...eldre.map((e) => ({ enighet: e, virkning: null, ...svaretOgKravet(e) })),\n', ''],
+    ],
     mal: ['en ny kravversjon har ikke svaret på den forrige'],
   },
   {
@@ -11727,6 +11729,21 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/rapport.ts`,
     endringer: [['rapportsummene(paaberopte, ', 'rapportsummene(telt.koene, ']],
     mal: ['en sak uten påberopelse har raden'],
+  },
+  {
+    id: 'F3098i',
+    feilklasse:
+      'enigheten om en eldre kravversjon har navnet fristen har i den siste versjonen (MM-U50)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['fristeneISporet([kravet], [])', 'fristeneISporet(alle, [])']],
+    mal: ['enigheten om en eldre kravversjon har fristen med navnet'],
+  },
+  {
+    id: 'F3098j',
+    feilklasse: 'en enighet uten fast beløp står med 0 kr i stedet for ukjent (MM-U45 punkt 2)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['beloepeneILaget(svar, 0).beloep === null', 'false']],
+    mal: ['enigheten om en kravpost uten fast beløp har ukjent beløp'],
   },
 ];
 /** En kopi av arbeidstreet. */

@@ -901,14 +901,23 @@ export type Enighetsvirkning = NonNullable<ReturnType<typeof enighetensVirkning>
 export interface EnighetIRapporten {
   enighet: Enighet;
   virkning: Enighetsvirkning | null;
+  /** Svaret enigheten gjelder, og kravversjonen det svarte på. */
+  svar: Svar;
+  kravet: Krav;
 }
 
 /** De registrerte enighetene i sporet, om det gjeldende svaret først (D-8 i BF-53). */
 export function enighetene(u: Utledning, spor: Spor): EnighetIRapporten[] {
-  const { enighet, enigheterOmEldreSvar: eldre } = u.spor[spor];
+  const { enighet, enigheterOmEldreSvar: eldre, krav, kravUtenforRekken } = u.spor[spor];
+  const svaretOgKravet = (e: Enighet) => {
+    const { svar } = u.svar[e.grunnlag.svar];
+    return { svar, kravet: [...krav, ...kravUtenforRekken].find((k) => k.id === svar.gjelder)! };
+  };
   return [
-    ...(enighet ? [{ enighet, virkning: enighetensVirkning(u, spor) }] : []),
-    ...eldre.map((e) => ({ enighet: e, virkning: null })),
+    ...(enighet
+      ? [{ enighet, virkning: enighetensVirkning(u, spor), ...svaretOgKravet(enighet) }]
+      : []),
+    ...eldre.map((e) => ({ enighet: e, virkning: null, ...svaretOgKravet(e) })),
   ];
 }
 

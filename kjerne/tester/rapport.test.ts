@@ -246,6 +246,42 @@ describe('raden for en KOE', () => {
     expect(rad.enigheter).toEqual([{ virkning: null, beloep: 120_000, uten_fast_beloep: [] }]);
   });
 
+  it('enigheten om en eldre kravversjon har fristen med navnet den hadde da (MM-U50, D-8)', async () => {
+    const steg = [
+      paaberopelsen('KOE-17'),
+      { ...fristkravet('KOE-17', 10), frister: [{ navn: 'Tett bygg', dager: 10 }] },
+      svaret('KOE-17', [
+        forholdet('godkjent', true),
+        {
+          spor: 'frist',
+          varsel_i_tide: true,
+          spesifisering_i_tide: true,
+          hindring: true,
+          dager: 10,
+        },
+      ]),
+      {
+        ...fristkravet('KOE-17', 12),
+        navn: 'KOE-17-f2',
+        frister: [{ erstatter: 'Tett bygg', navn: 'Overtakelse', dager: 12 }],
+      },
+    ];
+    const rad = koen(await rapportFor(steg), 'KOE-17').frist;
+    expect(rad.krav?.frister).toEqual([{ betegnelse: 'Overtakelse', dager: 12 }]);
+    expect(rad.enigheter.map((e) => e.frister)).toEqual([[{ betegnelse: 'Tett bygg', dager: 10 }]]);
+  });
+
+  it('enigheten om en kravpost uten fast beløp har ukjent beløp og ikke 0 (MM-U45 punkt 2, U-7)', async () => {
+    const steg = [
+      paaberopelsen('KOE-17'),
+      vederlagskravet('KOE-17', [{ oppgjoersform: 'regningsarbeid' }]),
+      svaret('KOE-17', [forholdet('godkjent', true), { spor: 'vederlag' }]),
+    ];
+    const rad = koen(await rapportFor(steg), 'KOE-17').vederlag;
+    expect(rad.svar?.prinsipalt).toMatchObject({ beloep: null, antall_uten_fast_beloep: 1 });
+    expect(rad.enigheter).toMatchObject([{ beloep: null, uten_fast_beloep: ['P1'] }]);
+  });
+
   it('har partene oppgitt hver sin dato for samme brev, står begge, med parten (OV-U123 punkt 11, U-9)', () => {
     const s = sak();
     const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });

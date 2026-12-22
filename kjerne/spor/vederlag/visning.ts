@@ -278,9 +278,11 @@ export function vederlagetIRapporten(
       ),
     },
     svar: vederlagssvaretIRapporten(u),
-    enigheter: enigheter.map(({ enighet, virkning }) => ({
+    enigheter: enigheter.map(({ enighet, virkning, svar, kravet }) => ({
       virkning,
-      ...beloepeneIEnigheten(enighet, s.krav),
+      ...beloepeneIEnigheten(enighet, [kravet]),
+      // MM-U45 punkt 2: utfallet har 0 når ingen av postene har et fast beløp.
+      ...(beloepeneILaget(svar, 0).beloep === null ? { beloep: null } : {}),
     })),
   };
 }
