@@ -80,7 +80,7 @@ describe('svaret på fristkravet Varden sender (G-4 i BF-20)', () => {
     const tekst = laastTekst(skrevet(medFristkrav, 'BH', { type: 'brev', svar: [s] }).at(-1)!)!
       .join(' ')
       .replace(/\s/g, ' ');
-    expect(tekst).toContain('spesifisert for sent');
+    expect(tekst).toContain('gjør gjeldende at kravet om antall dager kom for sent');
   });
 
   it('kontrollsak: kravet spesifisert i tide sender ikke dagene byggherren måtte forstå, selv om feltet er fylt ut', () => {
@@ -227,48 +227,38 @@ describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', ()
 
 describe('seksjonene i brevets rekkefølge (arbeidsvalg 2 i #2507, LV-U89)', () => {
   const punktene = ['33.4', '33.6.2', 'hindring', 'spesifisering'] as const;
-  const med = (navn: Record<string, string>) => (p: string) => navn[p];
+  const med =
+    (...brevet: string[]) =>
+    (p: string) =>
+      brevet.includes(p) ? brevet.indexOf(p) : null;
 
-  it('følger nummeret i brevet når spesifiseringen uten lag står foran hindringen', () => {
+  it('følger brevet når spesifiseringen uten lag står foran hindringen', () => {
     expect(
-      iBrevetsRekkefoelge(
-        punktene,
-        med({
-          '33.4': '1.\u00a0Varselet',
-          '33.6.2': '2.\u00a0Svaret',
-          spesifisering: '3.\u00a0Spesifiseringen',
-          hindring: '4.\u00a0Hindringen',
-        })
-      )
+      iBrevetsRekkefoelge(punktene, med('33.4', '33.6.2', 'spesifisering', 'hindring'))
     ).toEqual(['33.4', '33.6.2', 'spesifisering', 'hindring']);
   });
 
   it('kontrollsak: brevet i skjemaets rekkefølge gir skjemaets rekkefølge', () => {
-    expect(
-      iBrevetsRekkefoelge(
-        punktene,
-        med({ '33.4': '1. A', '33.6.2': '2. B', hindring: '3. C', spesifisering: '4. D' })
-      )
-    ).toEqual([...punktene]);
+    expect(iBrevetsRekkefoelge(punktene, med(...punktene))).toEqual([...punktene]);
   });
 
   it('før brevet kan lages, står seksjonene i skjemaets rekkefølge (#2359)', () => {
-    expect(iBrevetsRekkefoelge(punktene, () => undefined)).toEqual([...punktene]);
+    expect(iBrevetsRekkefoelge(punktene, () => null)).toEqual([...punktene]);
   });
 
   it('mens brevet ikke kan lages, står seksjonene som sist, så de ikke bytter plass mens byggherren skriver', () => {
     const forrige = ['33.4', 'spesifisering', 'hindring'] as const;
-    expect(
-      iBrevetsRekkefoelge(['33.4', 'hindring', 'spesifisering'], () => undefined, forrige)
-    ).toEqual([...forrige]);
+    expect(iBrevetsRekkefoelge(['33.4', 'hindring', 'spesifisering'], () => null, forrige)).toEqual(
+      [...forrige]
+    );
   });
 
-  it('en seksjon uten nummer beholder plassen, og de med nummer ordnes på plassene sine', () => {
-    expect(
-      iBrevetsRekkefoelge(
-        punktene,
-        med({ '33.4': '1. A', spesifisering: '2. D', hindring: '3. C' })
-      )
-    ).toEqual(['33.4', '33.6.2', 'spesifisering', 'hindring']);
+  it('en seksjon brevet ikke har, beholder plassen, og de andre ordnes på plassene sine', () => {
+    expect(iBrevetsRekkefoelge(punktene, med('33.4', 'spesifisering', 'hindring'))).toEqual([
+      '33.4',
+      '33.6.2',
+      'spesifisering',
+      'hindring',
+    ]);
   });
 });
