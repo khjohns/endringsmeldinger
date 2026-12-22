@@ -92,6 +92,17 @@ export function webhookFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): Webho
 }
 
 /**
+ * Adressen Catenda skal kalle. Den har hemmeligheten, så den sendes bare til Catenda og står
+ * aldri i et svar, en feil eller en logg (INT-01).
+ */
+export function webhookadresseFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): string {
+  const frontend = URL.parse(miljoe.AUTH_FRONTEND_URL ?? '');
+  if (frontend?.protocol !== 'https:' || frontend.href !== `${frontend.origin}/`)
+    throw new Error('AUTH_FRONTEND_URL er ikke en https-adresse uten sti');
+  return `${frontend.origin}/webhook/catenda/${hemmelighetFra(miljoe, 'WEBHOOK_SECRET_PATH')}`;
+}
+
+/**
  * Grensen for hemmeligheten kallet har, eller `null` for en feil hemmelighet. Begge
  * sammenligningene gjøres, så tiden ikke sier hvilken hemmelighet som traff.
  */
