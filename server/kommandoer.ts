@@ -45,6 +45,7 @@ import {
   ID_BRUKT,
   INGEN_BOARD,
   KONFLIKT,
+  KONTRAKT_INAKTIV,
   LAAS_FEILET,
   LAAS_IKKE_GITT,
   LOEPENUMMER_TATT,
@@ -74,6 +75,7 @@ import {
   type Leveringsmaal,
   type Oppdragsrad,
 } from './lager.ts';
+import { sakenErAapen } from './kontraktsstatus.ts';
 import { saksmapper, type Oppdragsmaal } from './levering.ts';
 
 export { SakFinnesIkke, Versjonskonflikt };
@@ -97,6 +99,9 @@ export class SkrivingAvvist extends Error {}
 
 /** Kommando-ID-en har en kvittering for et annet innhold (51410). */
 export class KommandoIdBrukt extends Error {}
+
+/** Kontrakten er inaktiv, og kommandoen er ikke et innlegg (DL-U17 punkt 10, 51413). Ingenting er lagret. */
+export class KontraktInaktiv extends Error {}
 
 /** Prosjektet har ikke noe topic-board for nye saker, så saken lagres ikke (KT-U4, 51412). */
 export class IngenTopicBoard extends Error {}
@@ -167,6 +172,8 @@ function oversett(feil: unknown, forventet: number | null): unknown {
       return new KommandoIdBrukt(melding, { cause: feil });
     case LOEPENUMMER_TATT:
       return new LoepenummerTatt(melding, { cause: feil });
+    case KONTRAKT_INAKTIV:
+      return new KontraktInaktiv(melding, { cause: feil });
     case INGEN_BOARD:
       return new IngenTopicBoard(melding, { cause: feil });
     case UNIK_INDEKS:
@@ -298,7 +305,7 @@ export interface Opprettelsesvalg {
  * Avviser `innhold`, er svaret avvisningen, i samme form som fra `skrivHendelse`,
  * og transaksjonen rulles tilbake.
  *
- * @throws SkrivingAvvist, UgyldigKommando, IngenTopicBoard, TopicHarSak, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall, og det `innhold` kaster
+ * @throws SkrivingAvvist, KontraktInaktiv, UgyldigKommando, IngenTopicBoard, TopicHarSak, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall, og det `innhold` kaster
  */
 export function opprettSak(
   pool: Pool,
@@ -542,7 +549,7 @@ export type Gjentatt = { skriv: 'gjentatt'; rad: Journalrad };
  * prøves skrivingen én gang til med et nytt tidspunkt (#599). Avvises også den,
  * kastes basens feil.
  *
- * @throws Versjonskonflikt, LoepenummerTatt, InngaarAlleredeIEndringsordre, SakFinnesIkke, SkrivingAvvist, UgyldigKommando, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
+ * @throws Versjonskonflikt, LoepenummerTatt, InngaarAlleredeIEndringsordre, SakFinnesIkke, SkrivingAvvist, KontraktInaktiv, UgyldigKommando, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
 export async function skrivHendelse<A>(
   pool: Pool,
@@ -630,7 +637,8 @@ export async function skrivHendelse<A>(
           { skriv: true, rad, oppdrag },
           maal,
           { id, sha256: kommando.sha256 },
-          kode
+          kode,
+          skrevet
         );
         if (!neste)
           await skrivHenvisningene(foresp, kontekst, kommando, rad, utfall.henvisninger, journaler);
@@ -740,7 +748,9 @@ export async function opprettSakMedPaaberopelse<A>(
             .execute('koe_api.flytt_vedlegg_til_sak');
         // Målet finnes først når saken er lagret; topicen lages av jobben (KT-U3).
         const maal = await lesLeveringsmaal(foresp, sakId);
-        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode);
+        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode, [
+          opprettet,
+        ]);
         if (utfall.varsel) {
           // `skriv_hendelse` har brukt tidspunktet for påberopelsen, så varselet får sitt eget.
           const varseletsTid = await skrivetidspunkt(foresp);
@@ -755,7 +765,8 @@ export async function opprettSakMedPaaberopelse<A>(
             varsel,
             maal,
             { id: varseletsKommandoId(kommando.id), sha256: kommando.sha256 },
-            await lesSakskode(foresp, sakId, null)
+            await lesSakskode(foresp, sakId, null),
+            [opprettet, rad]
           );
         }
         return { skriv: true, rad };
@@ -899,7 +910,9 @@ export async function utstedEndringsordre<A>(
           throw new Error('Henvisningene gjelder ikke de berørte sakene.');
         await skrivSakOpprettet(foresp, kontekst, sakId, kommando, opprettet);
         const maal = await lesLeveringsmaal(foresp, sakId);
-        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode);
+        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode, [
+          opprettet,
+        ]);
         await skrivHenvisningene(foresp, kontekst, kommando, rad, henvisninger, journaler);
         return { skriv: true, rad };
       }
@@ -983,6 +996,7 @@ async function skrivHenvisningene(
       .input('data', sql.NVarChar(sql.MAX), JSON.stringify(rad.data))
       .input('kommando_id', sql.NVarChar(4000), henvisningensKommandoId(kommando.id, h.sakId))
       .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
+      .input('aapen', sql.Bit, sakenErAapen([...journal, rad]))
       .execute('koe_api.skriv_hendelse');
   }
 }
@@ -994,7 +1008,10 @@ async function skrivetidspunkt(foresp: Foresp): Promise<Date> {
   return tid.output.tidspunkt as Date;
 }
 
-/** Skriver raden kjernen har godtatt som versjonen etter `forventet`, og binder vedleggene den viser til. */
+/**
+ * Skriver raden kjernen har godtatt som versjonen etter `forventet`, og binder vedleggene den viser
+ * til. `foer` er radene i saken før den.
+ */
 async function skrivOgBind(
   foresp: Foresp,
   kontekst: Kontekst,
@@ -1004,7 +1021,8 @@ async function skrivOgBind(
   godtatt: Godtatt,
   maal: Leveringsmaal,
   kommando: Kommando,
-  sakskode: Sakskode
+  sakskode: Sakskode,
+  foer: readonly Journalrad[]
 ): Promise<void> {
   const { rad } = godtatt;
   // Saken har koden etter skrivingen når den er tildelt, eller når raden er sakens første brev
@@ -1027,6 +1045,7 @@ async function skrivOgBind(
     .input('kommando_id', sql.NVarChar(4000), kommando.id)
     .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
     .input('loepenummer', sql.Int, loepenummerFor(rad, sakskode))
+    .input('aapen', sql.Bit, sakenErAapen([...foer, rad]))
     .execute('koe_api.skriv_hendelse');
   if (rad.data.dokumentasjon !== undefined)
     await foresp()

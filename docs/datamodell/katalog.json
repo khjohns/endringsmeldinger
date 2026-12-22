@@ -919,6 +919,24 @@
     "unike_indekser": [],
     "fremmednøkler": []
    },
+   "koe.sak_aapen": {
+    "kolonner": [
+     ["sak_id", "nvarchar(36)", "NOT NULL"],
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["aapen", "bit", "NOT NULL"]
+    ],
+    "primærnøkkel": ["sak_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["sak_id", "prosjekt_id"],
+      "til": "koe.sak_metadata",
+      "til_kolonner": ["sak_id", "prosjekt_id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
    "koe.sak_catenda_topic": {
     "kolonner": [
      ["sak_id", "nvarchar(36)", "NOT NULL"],

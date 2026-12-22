@@ -1040,6 +1040,23 @@ funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/registrering.test.ts`."
 
 [[tabell]]
+navn = "koe.sak_aapen"
+lagring = "SQL Server"
+type = ["avledet"]
+status = "i bruk"
+beskrivelse = """
+Om saken er åpen, for antallet drift ser før en kontrakt gjøres inaktiv (DL-U20, #3233). Kjernen
+utleder det av journalen, og ingen regel leser det. En endringsordresak har ingen rad.
+`koe_drift.kontraktsstatus` gir bare antallet, og ingen rolle kan lese tabellen direkte."""
+lagres_fra = "Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_api.skriv_hendelse` med det `sakenErAapen` i `server/kontraktsstatus.ts` gir."
+fra_catenda = "Nei."
+kan_gjenoppbygges = "ja, fra journalen med kjernen."
+personopplysninger = "Ingen kjente."
+skrivere = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (triggeren `koe.sak_metadata_aapen` og `koe_api.skriv_hendelse`)"]
+funn = []
+belegg = "K 22.12: `server/tester/kontraktsstatus.test.ts`."
+
+[[tabell]]
 navn = "koe.saksantall"
 lagring = "SQL Server"
 type = ["teknisk"]

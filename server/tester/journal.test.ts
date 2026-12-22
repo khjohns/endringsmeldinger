@@ -44,6 +44,7 @@ const UTEN_TRIGGER: Record<string, string> = {
   app_users: 'E-post og navn oppdateres av koe.resolve_identity.',
   projects: 'Prosjektet kan bli inaktivt (is_active).',
   samleprosjekt: 'Driften retter opplysningene om prosjektet (#3244).',
+  sak_aapen: 'Skrivingen oppdaterer om saken er åpen, for tallet drift ser (DL-U20, #3233).',
   saksantall: 'Triggeren på koe.sak_metadata teller opp antallet (#3246).',
   app_project_memberships:
     'Medlemssynkroniseringen endrer rollen, leserollen og om medlemskapet er aktivt.',

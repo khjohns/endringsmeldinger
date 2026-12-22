@@ -32,6 +32,7 @@ import {
 import {
   FeilCatendaProsjekt,
   oversett,
+  lesKobling,
   prosjektkobling,
   synkroniserKobling,
   synkroniserMedlemskap,
@@ -132,12 +133,15 @@ export async function krevInnlogging(db: Pool, foresporsel: IncomingMessage): Pr
 interface Medlemskap {
   rolle: string;
   leserolle: boolean;
+  /** Er kontrakten inaktiv, leser medlemmene som før, og basen avviser handlingene (DL-U17 punkt 10). */
+  kontraktAktiv: boolean;
   /** I `catendaId()`-formen. */
   subjekt: string;
 }
 
 interface Prosjektoppsett {
   catendaProsjekt: string;
+  kontraktAktiv: boolean;
 }
 
 /** Synkroniseringen uten tidspunktet for hentingen, som blir her (#638 punkt 2). */
@@ -208,8 +212,7 @@ function medlemskapsalder(): number {
 }
 
 async function prosjektoppsett(db: Pool, prosjektId: string): Promise<Prosjektoppsett | null> {
-  const catendaProsjekt = await prosjektkobling(db, prosjektId);
-  return catendaProsjekt ? { catendaProsjekt } : null;
+  return lesKobling(db, prosjektId);
 }
 
 /**
@@ -722,7 +725,8 @@ export async function hindringForGodkjenner(
   prosjektId: string
 ): Promise<'ukjent_prosjekt' | 'te_team' | null> {
   const oppsett = await prosjektoppsett(db, prosjektId);
-  if (!oppsett) return 'ukjent_prosjekt';
+  // Godkjenneren leser og godkjenner bare når kontrakten er aktiv, også uten medlemskap (GFK-U9).
+  if (!oppsett?.kontraktAktiv) return 'ukjent_prosjekt';
   if (
     (await oppdaterMedlemslisten(db, catenda, prosjektId, oppsett.catendaProsjekt)) ===
     'synkronisering_feilet'

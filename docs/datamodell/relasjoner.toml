@@ -568,6 +568,15 @@ funn = []
 belegg = "L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen."
 
 [[relasjon]]
+fra = ["koe.sak_aapen.sak_id", "koe.sak_aapen.prosjekt_id"]
+til = ["koe.sak_metadata.sak_id", "koe.sak_metadata.prosjekt_id"]
+art = "fremmednøkkel"
+antall = "én til én"
+beskrivelse = "Saken raden gjelder. `sak_id` er primærnøkkelen. Sammensatt med `prosjekt_id`, så saken telles i kontrakten den hører til (#3233)."
+funn = []
+belegg = "K 22.12: katalogen."
+
+[[relasjon]]
 fra = "koe.saksantall.prosjekt_id"
 til = "koe.projects.id"
 art = "fremmednøkkel"

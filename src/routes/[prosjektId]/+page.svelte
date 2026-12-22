@@ -32,6 +32,7 @@
   nyEndringsordre={resolve('/[prosjektId]/endringsordre', { prosjektId })}
   prosjekter={page.data.flereProsjekter ? resolve('/') : null}
   bruker={page.data.user}
+  inaktiv={projectStore.current?.is_active === false}
   utkast={utkast?.utfylling ?? null}
   endringsordrer={endringsordrerI(query.data?.saker ?? [])}
 />

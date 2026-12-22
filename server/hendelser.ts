@@ -38,6 +38,7 @@ import { sql, utenKontekst, type Pool } from './datalag.ts';
 import { catendaIdentitet } from './innlogging.ts';
 import {
   IngenTopicBoard,
+  KontraktInaktiv,
   kommandosum,
   kvittertSak,
   opprettSak,
@@ -441,6 +442,7 @@ export async function behandle(
     return { ...ut('sak_opprettet'), sakId: utfall.sak_id };
   } catch (feil) {
     if (feil instanceof TopicHarSak) return ut('topic_har_sak');
+    if (feil instanceof KontraktInaktiv) return ut('prosjekt_ikke_aktivt');
     if (feil instanceof IngenTopicBoard) return ut('ukjent_prosjekt', feil.message);
     if (feil instanceof SkrivingAvvist) return ut('ukjent_side', feil.message);
     if (feil instanceof UgyldigKommando) return ut('avvist', feil.message);

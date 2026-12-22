@@ -25,13 +25,14 @@ import type { Kjerne } from '../kjerne/versjon.ts';
 import { visning } from '../kjerne/utledning/visning.ts';
 import { sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
 import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
-import { fast, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
+import { fast, kontraktInaktiv, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
 import { lesSaken, lesSakensMaal, type Brevgrunnlag } from './lager.ts';
 import type { Sakslenke } from './catenda.ts';
 import {
   IngenTopicBoard,
   InngaarAlleredeIEndringsordre,
   KommandoIdBrukt,
+  KontraktInaktiv,
   kommandosum,
   KvittertBrevMangler,
   LaasIkkeGitt,
@@ -96,6 +97,7 @@ const utfallUsikkert = () =>
  */
 function skriveavvisning(feil: unknown): Svar {
   if (feil instanceof SkrivingAvvist) return feilsvar(403, 'FORBIDDEN', 'Du har ikke tilgang.');
+  if (feil instanceof KontraktInaktiv) return kontraktInaktiv();
   if (feil instanceof KontraktsforkortelseMangler)
     return feilsvar(
       409,
@@ -142,6 +144,7 @@ const visSaken = ({ bruker, prosjekt, side, sakId }: Forespoersel, avh: Required
     sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
     sakId,
     side?.rolle ?? null,
+    prosjekt.medlemskap.kontraktAktiv,
     side !== null && prosjekt.rolle !== 'viewer'
   );
 
@@ -151,6 +154,7 @@ export async function sakssvar(
   kontekst: Kontekst,
   sakId: string,
   part: Kontraktstilgang['rolle'] | null,
+  kontraktAktiv: boolean,
   kanForeslaaSakskode = false
 ): Promise<Svar> {
   let saken;
@@ -181,6 +185,7 @@ export async function sakssvar(
     {
       success: true,
       part,
+      kontrakt_aktiv: kontraktAktiv,
       leste_brev: saken.lesteBrev,
       sakskode,
       kontraktsforkortelse,
