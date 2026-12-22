@@ -545,6 +545,8 @@ const SAKER = {
   },
 };
 
+/** Dagmulkten regnes av hverdagene i forlengelsen, fra fristen i eksempelprosjektet (GFK-U29 punkt 3 og 7). */
+const dagmulkten = (dager, hverdager) => `${dager} dager etter 1. juni 2027 gir ${hverdager} hverdager × ${kr(50000)} i dagmulkt`;
 /** Pakkene: det saksbehandleren har lagt fram. En pakke er ett brev, eller brev som sendes sammen. */
 const PAKKER = {
   k12: { sak: 'k12', anker: 'les-koe-12', lagt: '6. oktober 2026', kl: '13.05', tittel: 'Svar på krav om vederlagsjustering', svarerPaa: 3, verdi: 185000,
@@ -560,7 +562,7 @@ const PAKKER = {
     kort: ['Byggherren bestrider å ha risikoen for forholdet og avslår kravene.', 'Byggherren godkjenner 140' + NB + '000' + NB + 'kr og 4' + NB + 'dager hvis byggherren likevel har risikoen. P2 skal da gjøres opp etter enhetspriser.'],
     kommentar: 'Totalentreprenøren hadde grunnundersøkelsen før tilbudet. Vi avslår, men svarer på beløpet og dagene i tilfelle avslaget ikke står seg. Anslaget for P2 bygger på 90 m³ og enhetsprisen i kontrakten.',
     grunnlag: 'Byggherren avslår kravene, men brevet sier også hva byggherren godkjenner hvis avslaget ikke fører frem. Beløpet er regnet av det.',
-    regnet: [['P1 Nye fundamenter', 'Fast sum', kr(140000)], ['P2 Masseutskifting', 'Anslag, etter enhetspriser', kr(45000)], ['Fristforlengelse', '4 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(200000)]],
+    regnet: [['P1 Nye fundamenter', 'Fast sum', kr(140000)], ['P2 Masseutskifting', 'Anslag, etter enhetspriser', kr(45000)], ['Fristforlengelse', dagmulkten(4, 4), kr(200000)]],
     brev: [{ nr: 2, tittel: 'Svar på krav om vederlagsjustering og fristforlengelse', svarer: 'Påberopelse, krav om vederlagsjustering og krav om fristforlengelse i K201-KOE-017-01 av 1. oktober 2026', vedlegg: ['Grunnundersøkelse 2025.pdf'],
       sammendrag: [['1 Forholdet', 'Svikt i byggherrens prosjektering (punkt 24.1)', '<b>Byggherren bestrider å ha risikoen for forholdet.</b>'], ['2 Vederlags&shy;justering', kr(240000), kr(140000) + ' hvis byggherren har risikoen<br>P2 etter enhetspriser'], ['3 Frist&shy;forlengelse', 'Ferdigstillelse 10 dager', '4 dager hvis byggherren har risikoen']],
       deler: [['Forholdet', sv('Byggherrens svar', '<b>Byggherren bestrider å ha risikoen for forholdet</b> (punkt 24.1) og avslår derfor kravene om vederlagsjustering og fristforlengelse.') + fri('Byggherrens begrunnelse', 'Grunnundersøkelsen fra 2025 var en del av konkurransegrunnlaget og viser løsmasser i akse 4–7.') + hvis('Del 2 og 3 gjelder bare dersom avslaget i del 1 ikke fører frem.')],
@@ -579,16 +581,16 @@ const PAKKER = {
   k12f: { sak: 'k12', om: 'f', anker: 'fristsvaret', lagt: '9. oktober 2026', kl: '10.20', tittel: 'Svar på krav om fristforlengelse', svarerPaa: 4, verdi: 150000,
     kort: ['Byggherren godkjenner 3 av 5 dager.', 'Brevet svarer ikke på kravet om vederlagsjustering i brev 3.'],
     kommentar: 'Fremdriftsplanen viser at to av dagene kan tas igjen i 1. etasje.',
-    regnet: [['Fristforlengelse', '3 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(150000)]],
+    regnet: [['Fristforlengelse', dagmulkten(3, 3), kr(150000)]],
     brev: [{ nr: 5, tittel: 'Svar på krav om fristforlengelse', svarer: 'Krav om fristforlengelse i K201-KOE-012-04 av 1. oktober 2026', vedlegg: [],
       deler: [['Forholdet', f('I brev 2 av 17. september 2026 svarte byggherren at byggherren har risikoen for forholdet (punkt 24.1).', 'Tidligere svar')],
         ['Fristforlengelse', tall2('Krevd, ferdigstillelse', '5' + NB + 'dager') + tall2('Godkjent fristforlengelse', '3' + NB + 'dager') + fri('Byggherrens begrunnelse', 'Arbeidene i 1. etasje kunne fortsette mens brannskillet ble bygget.')]] }] },
   /** Svaret på forholdet i KOE-17 for seg. Brevet godkjenner forholdet, så de ubesvarte kravene teller (23A). */
-  k17g: { sak: 'k17', om: 'v', anker: 'godkjenner-forholdet', lagt: '9. oktober 2026', kl: '11.15', tittel: 'Svar på påberopelse av svikt i byggherrens prosjektering', svarerPaa: 1, verdi: 740000,
+  k17g: { sak: 'k17', om: 'v', anker: 'godkjenner-forholdet', lagt: '9. oktober 2026', kl: '11.15', tittel: 'Svar på påberopelse av svikt i byggherrens prosjektering', svarerPaa: 1, verdi: 690000,
     kort: ['Byggherren har risikoen for forholdet.', 'Brevet svarer ikke på kravene om vederlagsjustering og fristforlengelse i brev 1.'],
     kommentar: 'Vi svarer på forholdet nå, så arbeidet kan fortsette. Kravene svarer vi på i egne brev.',
     grunnlag: 'I dette brevet tar byggherren på seg risikoen for forholdet. Kravene brevet ikke svarer på, teller derfor med slik totalentreprenøren har sendt dem.',
-    regnet: [['Kravet om vederlagsjustering', 'Beløpet totalentreprenøren krever', kr(240000)], ['Kravet om fristforlengelse', '10 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(500000)]],
+    regnet: [['Kravet om vederlagsjustering', 'Beløpet totalentreprenøren krever', kr(240000)], ['Kravet om fristforlengelse', dagmulkten(10, 9), kr(450000)]],
     brev: [{ nr: 2, tittel: 'Svar på påberopelse av svikt i byggherrens prosjektering', svarer: 'Påberopelse i K201-KOE-017-01 av 1. oktober 2026', vedlegg: [],
       deler: [['Forholdet', sv('Byggherrens svar', '<b>Byggherren har risikoen for forholdet</b> (punkt 24.1).')]] }] },
   /** Vederlagssvaret i KOE-17 for seg, etter at svaret på forholdet er sendt i et annet brev (S-3). */
@@ -598,11 +600,11 @@ const PAKKER = {
     brev: [{ nr: 3, tittel: 'Svar på krav om vederlagsjustering', svarer: 'Krav om vederlagsjustering i K201-KOE-017-01 av 1. oktober 2026', vedlegg: [],
       deler: [['Forholdet', f('I brev 2 av 9. oktober 2026 svarte byggherren at byggherren har risikoen for forholdet (punkt 24.1).', 'Tidligere svar')],
         ['Vederlagsjustering', tabell(['Nr.', 'Kravpost', 'Krevd', 'Godkjent'], [['P1', 'Nye fundamenter', kr(180000), kr(140000)], ['P2', 'Masseutskifting', kr(60000), '<span class="gr">Enhetspriser</span>']], ['', 'Sum med fast beløp', kr(240000), kr(140000)])]] }] },
-  k21: { sak: 'k21', anker: 'sammen', lagt: '9. oktober 2026', kl: '09.10', tittel: 'Svar på påberopelsen og endringsordre EO-03', svarerPaa: 1, verdi: 1400000, sammen: true, gjelder: 'KOE-21 og EO-03',
+  k21: { sak: 'k21', anker: 'sammen', lagt: '9. oktober 2026', kl: '09.10', tittel: 'Svar på påberopelsen og endringsordre EO-03', svarerPaa: 1, verdi: 1300000, sammen: true, gjelder: 'KOE-21 og EO-03',
     kort: ['Byggherren har risikoen for forholdet i KOE-21.', 'Endringsordren gir 650' + NB + '000' + NB + 'kr og 15 dager, og omfatter KOE-19 og KOE-21.'],
     kommentar: 'Endringsordren gjør opp begge sakene. Den bygger på svaret i KOE-21, så de må gå samtidig.',
     grunnlag: 'Beløpet er summen for begge brevene. Endringsordren svarer på kravene i sakene, så de teller ikke i tillegg.',
-    regnet: [['Vederlagsjustering i EO-03', 'KOE-19 og KOE-21', kr(650000)], ['Fristforlengelse i EO-03', '15 dager × 50' + NB + '000' + NB + 'kr i dagmulkt per dag', kr(750000)]],
+    regnet: [['Vederlagsjustering i EO-03', 'KOE-19 og KOE-21', kr(650000)], ['Fristforlengelse i EO-03', dagmulkten(15, 13), kr(650000)]],
     brev: [{ nr: 2, tittel: 'Svar på påberopelse av svikt i byggherrens prosjektering', svarer: 'Påberopelse i K201-KOE-021-01 av 29. september 2026', vedlegg: [],
       deler: [['Forholdet', sv('Byggherrens svar', '<b>Byggherren har risikoen for forholdet</b> (punkt 24.1).') + f('Kravene er besvart i endringsordre EO-03.')]] },
     { nr: 1, kode: 'EO-03', ref: 'K201-EO-003-01', tittel: 'Endringsordre EO-03', saktittel: 'Overvann og grøfter', svarer: '', vedlegg: [], tegnes: 'Endringsordren er tegnet forenklet. Blanketten tegnes i #3257.',
