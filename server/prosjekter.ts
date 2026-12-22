@@ -120,15 +120,24 @@ async function brukerensProsjekter(
   }
 }
 
+/** Prosjektet når aktøren er medlem av det, ellers `undefined`. */
+export async function lesProsjektet(
+  db: Pool,
+  aktor: string,
+  prosjektId: string
+): Promise<Prosjektrad | undefined> {
+  const svar = await utenKontekst(db)
+    .input('aktor', sql.UniqueIdentifier, aktor)
+    .input('prosjekt', sql.NVarChar(4000), prosjektId)
+    .execute<Prosjektrad>('koe_api.prosjekt');
+  return svar.recordset[0];
+}
+
 async function visProsjektet(
   { bruker, prosjekt }: Prosjektforespoersel,
   avh: Required<Avhengigheter>
 ): Promise<Svar> {
-  const svar = await utenKontekst(avh.datalag)
-    .input('aktor', sql.UniqueIdentifier, bruker.id)
-    .input('prosjekt', sql.NVarChar(4000), prosjekt.prosjektId)
-    .execute<Prosjektrad>('koe_api.prosjekt');
-  const rad = svar.recordset[0];
+  const rad = await lesProsjektet(avh.datalag, bruker.id, prosjekt.prosjektId);
   if (!rad) return [404, { success: false, error: 'NOT_FOUND', message: 'Prosjekt ikke funnet' }];
   const parter = await utenKontekst(avh.datalag)
     .input('aktor', sql.UniqueIdentifier, bruker.id)

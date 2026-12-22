@@ -1,0 +1,309 @@
+/**
+ * Excel-fila for rapporten (#3099), lest tilbake fra bytene. Sakene er forløp kjernen har skrevet i
+ * minnet. Forventningene kommer fra punktene i #3099 og U-20 i BF-53. Ruten og tilgangen prøves i
+ * `rapport.test.ts`.
+ */
+
+import { beforeAll, describe, expect, it } from 'vitest';
+import { minnebane } from '../../kjerne/tester/bane.ts';
+import { sakskodeFra } from '../../kjerne/tester/brukerforloep.ts';
+import { kjoer, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';
+import type { Handling } from '../../kjerne/tester/klient.ts';
+import { KJERNE } from '../../kjerne/versjon.ts';
+import { rapportsvaret } from '../rapport.ts';
+import { rapportfila, type Rapportsvaret } from '../rapportark.ts';
+import { arbeidsbok, kolonnen, type Celle } from '../xlsx.ts';
+import { filene, lesArkene, medOverskrift, type LestCelle } from './xlsxleser.ts';
+
+const TIDSPUNKT = new Date('2026-10-20T08:42:00Z');
+const FORMEL = '=HYPERLINK("http://eksempel.no";"Klikk")';
+
+/** Rapporten over sakene stegene gir, der hver sak har koden i `sak`, og KOE-17 er den første. */
+async function rapportFor(
+  steg: readonly Handling[],
+  titler: Record<string, string> = {}
+): Promise<Rapportsvaret> {
+  const koder = new Set(steg.flatMap((h) => (typeof h.sak === 'string' ? [h.sak] : [])));
+  koder.delete('KOE-17');
+  const bane = (kode: string) => {
+    const sakskode = sakskodeFra(kode);
+    return minnebane({
+      sakstittel: titler[kode] ?? `Saken ${kode}`,
+      sakskode,
+      tom: sakskode.kode === 'eo',
+    });
+  };
+  const k = await kjoer(
+    { id: 'rapportark', rader: [], start: null, steg: [...steg], kontroller: [] },
+    bane('KOE-17'),
+    { saker: [...koder].map(bane) }
+  );
+  const saker = await Promise.all(
+    [...k.saker].map(async ([kode, b]) => ({
+      sakId: b.sakId,
+      sakstype: '',
+      opprettet: '2026-10-09T22:30:00.000Z',
+      sakskode: sakskodeFra(kode),
+      journal: await b.journal(),
+    }))
+  );
+  return rapportsvaret(saker, TIDSPUNKT, KJERNE);
+}
+
+const bevissaken = (id: string) => MAALMODELL.forlop.find((f) => f.id === id)!.steg;
+const kravet = (sak: string, vederlag: Record<string, unknown>[], dager?: number): Handling[] => [
+  {
+    handling: 'krav',
+    sak,
+    spor: 'forhold',
+    navn: `${sak}-g`,
+    hovedkategori: 'endring',
+    underkategori: 'irregulaer_endring',
+  },
+  { handling: 'krav', sak, spor: 'vederlag', navn: `${sak}-v`, kravposter: vederlag },
+  ...(dager === undefined
+    ? []
+    : [
+        {
+          handling: 'krav',
+          sak,
+          spor: 'frist',
+          navn: `${sak}-f`,
+          frister: [{ frist_id: 1, dager }],
+        },
+      ]),
+];
+
+const sum = (rader: Record<string, LestCelle>[], kolonne: string) =>
+  rader.reduce((n, r) => n + (typeof r[kolonne] === 'number' ? r[kolonne] : 0), 0);
+
+describe('Excel-fila for rapporten (#3099)', () => {
+  let rapport: Rapportsvaret;
+  let fil: Buffer;
+  let ark: Record<string, LestCelle[][]>;
+  /** Tallet for hele prosjektet i arket «Summer». */
+  const summen = (navn: string) => ark.Summer!.find((r) => r[0] === navn)?.[2];
+  const kravene = () => medOverskrift(ark.Krav!);
+  const kravetI = (sak: string, krav = 'Vederlag') =>
+    kravene().find((r) => r.Sak === sak && r.Krav === krav)!;
+
+  beforeAll(async () => {
+    // KOE-2 bestrider V1 i EO-14, og V1 i EO-30 har erstattet V2 i EO-14.
+    rapport = await rapportFor(
+      [
+        ...bevissaken('F-3175-9'),
+        {
+          handling: 'utstede_endringsordre',
+          sak: 'EO-31',
+          sakstittel: 'Endringsordren EO-31',
+          omfatter: [],
+          beskrivelse: 'Endringen byggherren pålegger.',
+          poster: [
+            {
+              spor: 'vederlag',
+              gjelder: [],
+              oppgjoersform: 'regningsarbeid',
+              navn: 'W1',
+              omtale: 'Bortkjøring av masser.',
+              overslag: 120_000,
+            },
+            {
+              spor: 'vederlag',
+              gjelder: [],
+              oppgjoersform: 'enhetspriser',
+              navn: 'W2',
+              omtale: 'Fundament som utgår.',
+              fradrag: true,
+            },
+          ],
+        },
+        ...kravet('KOE-40', [{ belop: 250_000 }, { oppgjoersform: 'regningsarbeid' }], 10),
+        ...kravet('KOE-41', [{ oppgjoersform: 'enhetspriser' }]),
+      ],
+      { 'KOE-40': FORMEL }
+    );
+    fil = rapportfila(rapport, 'Prøveprosjektet');
+    ark = lesArkene(fil);
+  });
+
+  it('har arkene for sakene, kravene, postene, summene og veiledningen (punkt 2 og 7, U-20)', () => {
+    expect(Object.keys(ark)).toEqual(['Saker', 'Krav', 'Poster', 'Summer', 'Veiledning']);
+    expect(ark.Saker!.slice(1).map((r) => r[0])).toEqual(
+      expect.arrayContaining(['KOE-17', 'EO-14', 'KOE-2', 'KOE-5', 'EO-30', 'EO-31', 'KOE-40'])
+    );
+  });
+
+  it('oppgir prosjektet, tidspunktet i norsk tid og versjonen av reglene (punkt 2, U-17)', () => {
+    const { regler, projeksjonsversjon } = KJERNE;
+    for (const navn of ['Summer', 'Veiledning'])
+      expect(ark[navn]!.slice(0, 3), navn).toEqual([
+        ['Prosjekt', 'Prøveprosjektet'],
+        ['Regnet ut', '20. oktober 2026 kl. 10.42'],
+        ['Regelversjon', `${regler.versjon}.${projeksjonsversjon}`],
+      ]);
+  });
+
+  it('summene er de samme som i JSON, og radene i arkene gir dem (EO-U59, EO-U64)', () => {
+    const hele = rapport.hele_prosjektet;
+    expect(summen('Vederlag krevd utenfor EO')).toBe(hele.krevd.sum);
+    expect(summen('Vederlag i endringsordrer')).toBe(hele.i_endringsordrer.sum);
+    expect(summen('Uenighet om endringsordrer')).toBe(hele.uenighet.sum);
+    expect(hele, 'kontroll').toMatchObject({
+      krevd: { sum: 250_000 },
+      i_endringsordrer: { sum: 220_000 },
+      uenighet: { sum: 120_000 },
+    });
+    const medISummen = kravene().filter((r) => r['Med i summene'] === 'Ja');
+    expect(sum(medISummen, 'Krevd (kr eks. mva.)')).toBe(hele.krevd.sum);
+    expect(sum(kravene(), 'Uenighet (kr eks. mva.)')).toBe(hele.uenighet.sum);
+    for (const navn of ['Saker', 'Poster'])
+      expect(sum(medOverskrift(ark[navn]!), 'Telles i summen (kr eks. mva.)'), navn).toBe(
+        hele.i_endringsordrer.sum
+      );
+  });
+
+  it('arket for postene har én rad per post om vederlag med kolonnene i U-20', () => {
+    expect(ark.Poster![0]).toEqual([
+      'Endringsordre',
+      'Dato',
+      'Post',
+      'Beskrivelse',
+      'Oppgjørsform',
+      'Beløp (kr eks. mva.)',
+      'Ukjent beløp',
+      'Overslag i brevet (kr eks. mva.)',
+      'Erstatter',
+      'Tillegg (kr eks. mva.)',
+      'Erstattet av',
+      'Telles i summen (kr eks. mva.)',
+    ]);
+    const uten = (navn: string) => ark.Poster![0]!.indexOf(navn);
+    expect(
+      ark
+        .Poster!.slice(1)
+        .map((r) => r.filter((_, i) => i !== uten('Dato') && i !== uten('Beskrivelse')))
+    ).toEqual([
+      ['EO-14', 'V1', 'Fast sum', 180_000, null, null, null, null, null, 180_000],
+      ['EO-14', 'V2', 'Regningsarbeid', null, 'Post uten beløp', null, null, null, 'EO-30 V1', 0],
+      ['EO-30', 'V1', 'Fast sum', 40_000, null, null, 'EO-14 V2', 'Kan ikke regnes', null, 40_000],
+      ['EO-31', 'V1', 'Regningsarbeid', null, 'Post uten beløp', 120_000, null, null, null, 0],
+      ['EO-31', 'V2', 'Enhetspriser', null, 'Fradrag uten beløp', null, null, null, null, 0],
+    ]);
+  });
+
+  it('et ukjent beløp er en tom celle, og kolonnen ved siden av sier at det er ukjent (punkt 6, MM-U45 punkt 2)', () => {
+    expect(kravetI('KOE-41')).toMatchObject({
+      'Krevd (kr eks. mva.)': null,
+      'Ukjent i kravet': '1 post uten beløp: enhetspriser',
+      'Med i summene': 'Nei, uten beløp',
+    });
+    expect(kravetI('KOE-40')).toMatchObject({
+      'Krevd (kr eks. mva.)': 250_000,
+      'Ukjent i kravet': '1 post uten beløp: regningsarbeid',
+      'Byggherrens svar': 'Svar ikke registrert',
+    });
+  });
+
+  it('dagene har én rad per frist og ingen sumrad (punkt 6, MM-U45 punkt 7)', () => {
+    expect(kravetI('KOE-40', 'Fristforlengelse')).toMatchObject({ 'Krevd (dager)': 10 });
+    expect(ark.Summer!.flatMap((r) => r[1] ?? [])).not.toContain('dager');
+    expect(kravene().every((r) => r.Sak)).toBe(true);
+  });
+
+  it('dagene byggherren ikke har oppgitt, står som ukjente og ikke som 0 eller avslått (VS-U88 punkt 11)', async () => {
+    const r = await rapportFor([
+      kravet('KOE-17', [])[0]!,
+      {
+        handling: 'brev',
+        sak: 'KOE-17',
+        svar: [{ navn: 's', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true }],
+      },
+      ...bevissaken('F-3222-2').map((h) => ({ ...h, sak: 'KOE-17' })),
+    ]);
+    const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find((x) => x.Frist)!;
+    expect(rad).toMatchObject({
+      'Byggherrens svar': 'Ukjent',
+      'Godkjent (dager)': null,
+      'Ukjent i svaret': 'Antall dager er ikke oppgitt',
+      'Subsidiært svar': 'Godkjent',
+      'Subsidiært godkjent (dager)': 6,
+      'Registrert enighet (dager)': null,
+      'Ukjent i enigheten': 'Ukjent',
+    });
+  });
+
+  it('arket for summene har ingen sum for byggherrens svar eller enigheten (punkt 8, MM-U46)', () => {
+    const navnene = ark.Summer!.slice(5).map((r) => String(r[0]));
+    expect(navnene.length).toBeGreaterThan(0);
+    expect(navnene.filter((n) => /svar|godkjent|\benighet/i.test(n))).toEqual([]);
+  });
+
+  it('arket for veiledningen har en forklaring for hver sum i arket for summene (punkt 7)', () => {
+    const forklart = new Map(ark.Veiledning!.map((r) => [r[0], r[1]]));
+    const navnene = ark.Summer!.slice(5).map((r) => r[0]);
+    for (const navn of navnene) expect(forklart.get(navn!), String(navn)).toMatch(/\.$/);
+  });
+
+  it('en tittel som begynner som en formel, står som tekst, og fila har ingen formler (punkt 5)', () => {
+    expect(medOverskrift(ark.Saker!).find((r) => r.Sak === 'KOE-40')!.Tittel).toBe(FORMEL);
+    const xml = filene(fil);
+    const cellene = Object.values(xml).join('');
+    expect(cellene).not.toMatch(/<f[ >]/);
+    const cellen = xml['xl/worksheets/sheet1.xml']!.match(/<c [^>]*><is><t[^>]*>=HYPERLINK/)![0];
+    expect(cellen).toContain('t="inlineStr"');
+    const stil = Number(cellen.match(/ s="(\d+)"/)![1]);
+    const stilene = xml['xl/styles.xml']!.match(/<cellXfs.*<\/cellXfs>/)![0].match(
+      /<xf .*?(?=<xf|<\/cellXfs>)/g
+    )!;
+    expect(stilene[stil]).toContain('quotePrefix="1"');
+  });
+
+  it('en sak kjernen ikke forstår, står med koden og tittelen og uten tall (U-10, MM-U43)', () => {
+    const { sak_id } = rapport.koene.at(-1)!;
+    const uforstaatt = {
+      ...rapport,
+      koene: rapport.koene.slice(0, -1),
+      ikke_forstaatt: [{ sak_id, sakstittel: 'Uforstått' }],
+    };
+    const rader = lesArkene(rapportfila(uforstaatt, 'P'));
+    const rad = medOverskrift(rader.Saker!).find((r) => r.Tittel === 'Uforstått')!;
+    const { Sak, Tittel, Opprettet, ...resten } = rad;
+    expect([Sak, Tittel, typeof Opprettet]).toEqual(['KOE-41', 'Uforstått', 'number']);
+    expect(Object.values(resten).filter((c) => c !== null)).toEqual([]);
+    expect(medOverskrift(rader.Krav!).some((r) => r.Sak === 'KOE-41')).toBe(false);
+  });
+});
+
+describe('formatet for Excel', () => {
+  const lest = (celler: Celle[]) =>
+    lesArkene(arbeidsbok([{ navn: 'A', bredder: [10], rader: [celler] }])).A![0];
+
+  it.each(['=1+1', '+47 22 00 00 00', '-5 % rabatt', '@navn', '\t=1+1'])(
+    'teksten %j er en tekst og ikke en formel eller et tall',
+    (t) => {
+      expect(lest([t])).toEqual([t]);
+    }
+  );
+
+  it('tegn med en betydning i XML bevares, og tegn XML ikke tillater, tas bort', () => {
+    expect(lest(['<b> & "x"', 'a\u0001b\ud800c', 'smil 😀'])).toEqual([
+      '<b> & "x"',
+      'abc',
+      'smil 😀',
+    ]);
+  });
+
+  it('en tekst på formen Excel leser som en tegnkode, står som den er', () => {
+    const xml = filene(arbeidsbok([{ navn: 'A', bredder: [10], rader: [['_x0041_']] }]));
+    expect(xml['xl/worksheets/sheet1.xml']).toContain('_x005F_x0041_');
+  });
+
+  it('datoen er dagnummeret i Excel', () => {
+    // 1. januar 2026 er 46023 i Excel.
+    expect(lest([{ dato: '2026-01-01' }, 2.5, null])).toEqual([46_023, 2.5]);
+  });
+
+  it('kolonnene etter Z har to bokstaver', () => {
+    expect([0, 25, 26, 51, 52].map(kolonnen)).toEqual(['A', 'Z', 'AA', 'AZ', 'BA']);
+  });
+});
