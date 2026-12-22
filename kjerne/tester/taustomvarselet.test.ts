@@ -66,17 +66,20 @@ function fristsvaret(s: Sak, vurderinger: Data, sendt: string | null) {
   const u = s.u();
   const krav = u.spor.frist.gjeldendeKrav!;
   const v = medFristen(vurderinger);
-  const r = regnUtSvar(
-    'frist',
-    v,
-    {
-      krav,
-      paaberopelse: u.spor.forhold.gjeldendeKrav,
-      staar: innsigelseneFoer(sakenPaaDagen(u, sendt), 'frist'),
-      lagtTil: sendt !== null,
-    },
-    KJERNE.regler
-  );
+  const regnUt = () =>
+    regnUtSvar(
+      'frist',
+      v,
+      {
+        krav,
+        paaberopelse: u.spor.forhold.gjeldendeKrav,
+        staar: innsigelseneFoer(sakenPaaDagen(u, sendt), 'frist'),
+        lagtTil: sendt !== null,
+      },
+      KJERNE.regler
+    );
+  expect(regnUt, 'vurderingene er gyldige').not.toThrow();
+  const r = regnUt();
   return {
     type: 'brev',
     ...(sendt === null ? {} : lagtTil(sendt)),
@@ -326,7 +329,7 @@ describe('svaret lagt til på fristen, som ikke sier noe om antall dager (VS-U96
   it('svaret uten tall senker laget svaret før oppga dager i, uten et nytt tall (HF-U29 punkt 8)', () => {
     const s = medInnsigelsen();
     revider(s, { ...taust, dager: 20 }, SENDT);
-    expect(senkningen(s.u(), 'frist')!.senket).toEqual([
+    expect(senkningen(s.u(), 'frist')?.senket).toEqual([
       expect.objectContaining({ lag: 1, foer: 3, naa: null }),
     ]);
   });
