@@ -568,6 +568,15 @@ funn = []
 belegg = "L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen."
 
 [[relasjon]]
+fra = "koe.webhookstatus.prosjekt_id"
+til = "koe.projects.id"
+art = "fremmednøkkel"
+antall = "én til én"
+beskrivelse = "Kontrakten webhookene er lest for. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3249)."
+funn = []
+belegg = "K 22.12: katalogen."
+
+[[relasjon]]
 fra = "koe.saksantall.prosjekt_id"
 til = "koe.projects.id"
 art = "fremmednøkkel"
@@ -980,6 +989,13 @@ begrunnelse = "Virksomheten prosjektet tilhører. Det finnes ingen tabell for vi
 [[uten_relasjon]]
 kolonne = "koe.catenda_project_configs.catenda_project_id"
 begrunnelse = "ID-en til prosjektet i Catenda, unik per kobling. Ingen tabell i SQL Server har Catenda-prosjektene."
+
+[[uten_relasjon]]
+kolonne = "koe.webhookstatus.catenda_project_id"
+begrunnelse = """
+Catenda-prosjektet webhookene ble lest i. Sammenliknes med koblingen i
+`koe.catenda_project_configs` når oversikten leses, men er ikke en fremmednøkkel: koblingen kan
+endres etter at statusen er lagret (#3249)."""
 
 [[uten_relasjon]]
 kolonne = "koe.catenda_project_configs.library_id"

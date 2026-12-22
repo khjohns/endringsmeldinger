@@ -176,6 +176,17 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
     expect(await oauth.finnDokument(dokumentmaal(), navn, token)).toBeNull();
   });
 
+  // Bibliotekene, prosjektlisten og webhookene slipper ikke gjennom brokeren, så rettighetene til
+  // dem er ikke prøvd her (#3249).
+  it('A9: mappene i biblioteket kan leses, og en mappe som ikke finnes, gir false (#3249)', async () => {
+    const rot = { ...dokumentmaal(), folder_id: null };
+    const mapper = await oauth.mappene(rot, token);
+    expect(mapper.length).toBeGreaterThan(0);
+    const maal = { ...rot, folder_id: uuidMedBindestreker(mapper[0].id) };
+    expect(await oauth.mappenFinnes(maal, token)).toBe(true);
+    expect(await oauth.mappenFinnes({ ...rot, folder_id: randomUUID() }, token)).toBe(false);
+  });
+
   // `dokumentreferanser` kaster ved en referanse som verken er et dokument eller en lenke.
   it('A8: dokumentreferansene på boardets topics kan leses', async ({ skip }) => {
     const topics = (await hent(`/opencde/bcf/3.0/projects/${board}/topics`)) as {

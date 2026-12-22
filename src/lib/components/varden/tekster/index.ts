@@ -20,6 +20,7 @@ export {
   brevrefFra,
   brevrefStor,
   brevtittel,
+  formnavn,
   metodenavn,
   omtalenAvKorrespondansen,
   OPPGITT,
@@ -55,3 +56,4 @@ export * from './varslene';
 export * from './innlegget';
 export * from './tidligeresvar';
 export * from './endringsordre';
+export * from './rapporten';

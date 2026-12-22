@@ -12146,6 +12146,14 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['F-3231-8'],
   },
   {
+    id: 'F3101a',
+    feilklasse:
+      'raden for en påberopelse uten krav sier ikke at den er trukket, eller at avslaget er godtatt (U-8 i BF-53, MM-U45 punkt 8)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['saksbetegnelse: linja.saksbetegnelse', 'saksbetegnelse: null']],
+    mal: ['raden sier hvorfor en påberopelse uten krav ikke lenger står'],
+  },
+  {
     id: 'F3224a',
     feilklasse:
       'varslene etter § 34.1.2 og § 34.1.3 oppgitt i kravet skrives, men dokumentet legges ikke ved kravet (VS-U125)',
