@@ -228,7 +228,7 @@ describe('kravet viser til hvert varsel det legger ved (VS-U96 punkt 25, VS-U125
     ]
       .filter(([, , p]) => p === punkt)
       .map(([, brevet, , vedlagt]) => `${brevet}${vedlagt ?? ''}`);
-  const E_BREV = 'totalentreprenørens brev av';
+  const brevetAv = 'totalentreprenørens brev av';
 
   it('også når et annet varsel med en tidligere dato er det første etter punkt 34.1.2 (VS-U98)', () => {
     const { kravet } = send(
@@ -236,8 +236,8 @@ describe('kravet viser til hvert varsel det legger ved (VS-U96 punkt 25, VS-U125
       krav([V3412(dokument('2026-09-30'))], [{ ...REGNING, ...gittI(dokument()) }])
     );
     expect(gittIBrevet(kravet, '34.1.2')).toEqual([
-      `${E_BREV} 28. september 2026 Brevet er vedlagt.`,
-      `${E_BREV} 30. september 2026 Brevet er vedlagt.`,
+      `${brevetAv} 28. september 2026 Brevet er vedlagt.`,
+      `${brevetAv} 30. september 2026 Brevet er vedlagt.`,
     ]);
   });
 
@@ -256,7 +256,7 @@ describe('kravet viser til hvert varsel det legger ved (VS-U96 punkt 25, VS-U125
     for (const punkt of ['34.1.2', '34.1.3'])
       expect(gittIBrevet(kravet, punkt)).toEqual([
         expect.stringContaining('3. oktober 2026'),
-        `${E_BREV} 4. oktober 2026 Brevet er vedlagt.`,
+        `${brevetAv} 4. oktober 2026 Brevet er vedlagt.`,
       ]);
   });
 
@@ -265,7 +265,7 @@ describe('kravet viser til hvert varsel det legger ved (VS-U96 punkt 25, VS-U125
     s.send('TE', PAABEROPELSE);
     const { kravet } = send(s, krav([V3412(dokument())]));
     expect(gittIBrevet(kravet, '34.1.2')).toEqual([
-      `${E_BREV} 28. september 2026 Brevet er vedlagt.`,
+      `${brevetAv} 28. september 2026 Brevet er vedlagt.`,
     ]);
     expect(teksten(kravet)).not.toContain('Totalentreprenøren varsler');
   });
