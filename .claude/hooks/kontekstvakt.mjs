@@ -5,8 +5,8 @@ import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSy
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const NEDRE_GRENSE = 400_000;
-const STOPPGRENSE = 450_000;
+const NEDRE_GRENSE = 500_000;
+const STOPPGRENSE = 550_000;
 const GJENTAK = 25_000;
 const STANDARDVINDU = 400_000;
 const REGEL = '.claude/skills/arbeidsokt/SKILL.md, «Tid og kontekst»';
@@ -67,12 +67,12 @@ function komprimeringsvindu({ model, context_window }) {
   );
 }
 
-/** Grensene, senket i takt med vinduet når det er mindre enn 600 000. */
+/** Grensene, senket i takt med vinduet når det er mindre enn 700 000. */
 function grenser(inn) {
   const vindu = komprimeringsvindu(inn);
   return {
-    nedre: Math.min(NEDRE_GRENSE, Math.round((vindu * 2) / 3)),
-    stopp: Math.min(STOPPGRENSE, Math.round((vindu * 3) / 4)),
+    nedre: Math.min(NEDRE_GRENSE, Math.round((vindu * 5) / 7)),
+    stopp: Math.min(STOPPGRENSE, Math.round((vindu * 11) / 14)),
   };
 }
 

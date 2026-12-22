@@ -61,9 +61,9 @@ Står flere PR-er i kø, kan orkestratoren gi følging av CI og merge til en [me
 Grensene i [arbeidsøkt-skillen](../arbeidsokt/SKILL.md#tid-og-kontekst) gjelder også
 orkestratoren (#425), med overlevering i samleissuet etter
 [«Avslutt og overlever»](merge.md#5-avslutt-og-overlever). Vurderingen over om lag
-400 000 tokens gjelder resten av sporet: er resten større og konteksten mest avsluttede
+500 000 tokens gjelder resten av sporet: er resten større og konteksten mest avsluttede
 PR-er, overleverer orkestratoren (åpne PR-er går videre med øktene som eier dem). Ved om
-lag 450 000 tokens overleverer den uansett, og utsetter ikke overleveringen for å vente på
+lag 550 000 tokens overleverer den uansett, og utsetter ikke overleveringen for å vente på
 CI, et review eller oppdragsgiver.
 
 ## Faste referanser
