@@ -21,94 +21,54 @@ import { deleneIBlanketten, tabelltekst } from '../format/blanketten.ts';
 import {
   ENDRINGSORDREPUNKTENE,
   FORBEHOLDET,
-  FORESPOERSELEN,
   harUtsagnstittel,
   laastMedOppbygning,
-  OVERSIKTEN,
   sakensKode,
-  tekstenIDelen,
-  VARSELPUNKTET,
 } from '../format/brevet.ts';
 import {
   BLANKETTENS_ORDLYD,
   BREVTEKSTENS_ORDLYD as ORD,
   ENDRINGSORDRENS_ORD,
   kronerAvOere,
-  etikett,
-  INNSIGELSEN_MOT,
   liste,
   liten,
   medHardeMellomrom,
-  OMTALEN,
   stor,
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
-  vilkaaretILagslinjen,
 } from './ordlyd.ts';
 import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
-import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { hjemmelenGjelder, iSporet, laget } from './byggeklosser.ts';
+import { iSporet } from './byggeklosser.ts';
 import { type Fastholdelse, lagBlankett, type Partsforbehold } from './blankett.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
-import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import {
   erDato,
   erSvarPaaVarselet,
   erVarselet,
-  innsigelsenFoer,
   Journalen,
   KanIkkeUttrykkes,
-  kravpostenI,
   norskDato,
   omtalen,
-  forholdetErUbesvart,
   svaretPaaForholdet,
   utelates,
   type Kravsporsbrevtekst,
   type Saken,
   type Sporsbrevtekst,
-  type StandpunktIArt,
-  type Standpunktstekster,
   type Tekst,
-  type Brevpunkt,
-  type Lagbeloep,
-  type Oversikten,
-  type Tema,
   type Utdypning,
   type Utdypninger,
-  type PostenISvaret,
-  type Vilkaar,
-  helt,
   klarOverUtgiftene,
-  kunnskapsdatoTekst,
   UtdypningUtenPunkt,
 } from './brevdeler.ts';
-import {
-  avslaget,
-  BREVTEKSTEN_I_FORHOLDET,
-  navnetPaaForholdet,
-  paaberopelsenAvForholdet,
-  STANDPUNKTENE_I_FORHOLDET,
-} from '../spor/forhold/tekst.ts';
-import { BREVTEKSTEN_I_VEDERLAGET, STANDPUNKTENE_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
-import { justeringstekst } from '../spor/vederlag/ordlyd.ts';
-import { BREVTEKSTEN_I_FRISTEN, STANDPUNKTENE_I_FRISTEN } from '../spor/frist/tekst.ts';
-import { FORHOLDET, INNLEDNINGEN, UTEN_BEGRUNNELSE_I_SVARET, AKSEPTFRISTEN } from './tekst.ts';
-import {
-  erKravpostvarselhjemmel,
-  erSvarbarVarselhjemmel,
-  erVarselhjemmel,
-  VARSELSPOR,
-  erKravspor,
-  type Sakskode,
-} from '../typer.ts';
+import { avslaget, BREVTEKSTEN_I_FORHOLDET, navnetPaaForholdet } from '../spor/forhold/tekst.ts';
+import { BREVTEKSTEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
+import { BREVTEKSTEN_I_FRISTEN } from '../spor/frist/tekst.ts';
+import { erVarselhjemmel, VARSELSPOR, erKravspor, type Sakskode } from '../typer.ts';
 import type {
   Avsnitt,
-  Avsnittsdel,
-  Avsnittsoppbygning,
   Blankettledd,
   Blankettramme,
   Dokument,
@@ -124,7 +84,6 @@ import type {
   Utsagn,
   Endringsordrepost,
   Kravet,
-  Kravvarselhjemmel,
   Varselhjemmel,
 } from '../typer.ts';
 import { DATOEN_GJELDER, innholdIForholdet } from '../spor/forhold/format.ts';
@@ -156,7 +115,7 @@ export function lagBrevtekst(
   const blankett = iBlankettform(t, regler, utdypninger);
   // Vedleggene står etter underskriften i en blankett (BL-16).
   if (blankett) return blankett;
-  const avsnitt = ordinaertBrev(t, regler, utdypninger);
+  const avsnitt = ordinaertBrev(t, utdypninger);
   // A4: vedleggene står i teksten med filnavnet, så det som fryses, er teksten og
   // vedleggene (LV-U2, arbeidsvalg 10 i #790).
   if (nytt.dokumentasjon.length)
@@ -215,11 +174,12 @@ function iBlankettform(t: Tekst, regler: Regelsett, utdypninger: Utdypninger): A
   );
 }
 
-/** Brevteksten i den ordinære formen, uten vedleggene. */
-function ordinaertBrev(t: Tekst, regler: Regelsett, utdypninger: Utdypninger): Avsnitt[] {
+/** Brevteksten i den ordinære formen, uten vedleggene: ett avsnitt for hvert element. */
+function ordinaertBrev(t: Tekst, utdypninger: Utdypninger): Avsnitt[] {
   const { j, nytt } = t;
-  const avsnitt: Avsnitt[] = [];
-  const legg = (gjelder: string, laast: string) => {
+  if (nytt.krav.length || nytt.svar.length)
+    throw new KanIkkeUttrykkes('et krav eller svar står bare i et brev i blankettform');
+  const avsnittet = (gjelder: string, laast: string): Avsnitt => {
     const { utdypning, utdypninger: perPunkt, forbehold } = utdypninger.get(gjelder) ?? {};
     if (perPunkt && Object.keys(perPunkt).length)
       throw new UtdypningUtenPunkt(
@@ -227,698 +187,12 @@ function ordinaertBrev(t: Tekst, regler: Regelsett, utdypninger: Utdypninger): A
       );
     if (forbehold)
       throw new UtdypningUtenPunkt('Forbeholdet gjelder et element i brevet uten punkter.');
-    avsnitt.push({
-      gjelder,
-      laast: medHardeMellomrom(laast),
-      ...(utdypning ? { utdypning } : {}),
-    });
+    return { gjelder, laast: medHardeMellomrom(laast), ...(utdypning ? { utdypning } : {}) };
   };
-  // LV-U34, LV-U80: punktene er nummerert gjennom hele brevet.
-  let nummer = 0;
-  // LV-U98 punkt 3: svaret på kravet viser til punktet med avslaget av forholdet i samme brev.
-  const nummerI = new Map<string, number>();
-  // LV-U70 og LV-U71: ett avsnitt per punkt, med partens utdypning for punktet under det.
-  // Utdypningen for hele elementet står i punktet `egen`, sist. Forbeholdet i et krav står
-  // etter den (KA-U82, LV-U74).
-  const leggPunkter = (
-    gjelder: string,
-    brevpunkter: Brevpunkt[],
-    egen?: { punkt: string; overskrift: string },
-    utenBegrunnelse: readonly string[] = [],
-    oppgitt: Utdypning = utdypninger.get(gjelder) ?? {}
-  ) => {
-    if (!brevpunkter.some((p) => p.punkt !== undefined))
-      return legg(gjelder, brevpunkter.flatMap((p) => p.avsnitt.map(tekstenIPunktet)).join('\n\n'));
-    const { utdypning, utdypninger: perPunktet, forbehold } = oppgitt;
-    const perPunkt: Record<string, string> = { ...perPunktet };
-    if (utdypning) {
-      if (!egen)
-        throw new KanIkkeUttrykkes(`elementet ${gjelder} har ikke noe punkt for utdypningen`);
-      if (perPunkt[egen.punkt])
-        throw new UtdypningUtenPunkt(
-          `Utdypningen for hele kravet og utdypningen for punktet «${egen.overskrift}» er to tekster for samme punkt.`
-        );
-      perPunkt[egen.punkt] = utdypning;
-    }
-    if (forbehold) {
-      if (perPunkt[FORBEHOLDET])
-        throw new UtdypningUtenPunkt(
-          'Forbeholdet og utdypningen for punktet «Forbehold» er to tekster for samme punkt.'
-        );
-      perPunkt[FORBEHOLDET] = forbehold;
-    }
-    for (const p of brevpunkter)
-      if (p.punkt !== undefined && utenBegrunnelse.includes(p.punkt) && perPunkt[p.punkt])
-        throw new UtdypningUtenPunkt(
-          p.punkt === AKSEPTFRISTEN
-            ? 'Linjen med akseptfristen har ingen utdypning.'
-            : `Punktet «${p.punkt === INNLEDNINGEN ? 'Innledningen' : p.overskrift}» i brevet har ingen begrunnelse.`
-        );
-    const punktene: Brevpunkt[] = [
-      ...brevpunkter.filter((p) => p.punkt !== AKSEPTFRISTEN),
-      ...[egen, forbehold ? FORBEHOLDSPUNKTET : undefined]
-        .filter(
-          (e): e is { punkt: string; overskrift: string } =>
-            e !== undefined && !!perPunkt[e.punkt] && !brevpunkter.some((p) => p.punkt === e.punkt)
-        )
-        .map((e) => ({ punkt: e.punkt, overskrift: e.overskrift, avsnitt: [] as string[] })),
-      ...brevpunkter.filter((p) => p.punkt === AKSEPTFRISTEN),
-    ];
-    for (const { punkt, overskrift: o, avsnitt: a, oversikt, unummerert } of punktene) {
-      if (punkt === undefined)
-        throw new KanIkkeUttrykkes(`et punkt i brevteksten for ${gjelder} har ikke noe navn`);
-      const overskrift =
-        o === null ? undefined : medHardeMellomrom(unummerert ? o : `${++nummer}. ${o}`);
-      if (o !== null && !unummerert) nummerI.set(`${gjelder} ${punkt}`, nummer);
-      const tekst = perPunkt[punkt];
-      delete perPunkt[punkt];
-      const oppbygning = oppbygningenIPunktet(a, oversikt?.rader);
-      avsnitt.push({
-        gjelder,
-        punkt,
-        ...(overskrift ? { overskrift } : {}),
-        laast: oppbygning
-          ? laastMedOppbygning({ overskrift, oppbygning })!
-          : [...(overskrift ? [overskrift] : []), ...a.map(tekstenIPunktet)].join('\n\n'),
-        ...(oppbygning ? { oppbygning } : {}),
-        ...(tekst ? { utdypning: tekst } : {}),
-        ...(oversikt ? { poster: oversikt.poster } : {}),
-      });
-    }
-    const ukjent = Object.keys(perPunkt);
-    if (ukjent.length)
-      throw new UtdypningUtenPunkt(
-        `Brevet har ikke ${ukjent.length > 1 ? 'punktene' : 'punktet'} utdypningen gjelder (${liste(ukjent.map((p) => `«${p}»`))}).`
-      );
-  };
-
-  // LV-U34: «NS 8407» står bare første gang i brevet, også i kravene (#2857).
-  const ns = { nevnt: false };
-  for (const k of nytt.krav) {
-    // LV-U4 punkt 2–3 og GR-U16. Kravet i sporet står i `BREVTEKST`. Innledningen tar ingen
-    // begrunnelse (LV-U95), og heller ikke tabellen over beløpene (LV-U97 punkt 6).
-    const tekst = brevtekstI(k.spor);
-    const punktene = tekst.krav(k, t, regler).map((p) => ({
-      ...p,
-      avsnitt: p.beholdNs
-        ? p.avsnitt
-        : p.avsnitt.map((a) => (typeof a === 'string' ? utenGjentattNs(a, ns) : a)),
-    }));
-    leggPunkter(k.id, punktene, tekst.utdypningensPunkt, [INNLEDNINGEN, OVERSIKTEN]);
-  }
-  // LV-U34, LV-U72: svaret på forholdet står først, så lagene i de andre svarene bygger på det.
-  const svarene = iBrevetsRekkefoelge(nytt.svar);
-  const flere = svarene.length > 1;
-  // LV-U82, OV-U32, OV-U33: avslaget av forholdet får «Prinsipalt» når et standpunkt i brevet står subsidiært til det.
-  const forholdssvaret = svarene.find((s) => s.spor === 'forhold');
-  const subsidiaertTilForholdet =
-    !!forholdssvaret &&
-    grunnerFraForholdet(forholdssvaret, forholdssvaret.beslutningsgrunnlag).length > 0 &&
-    svarene.some(
-      (s) =>
-        erKravspor(s.spor) &&
-        // V13 i brevform C: med lagene i teksten sier svaret på kravet selv at det er subsidiært.
-        !lagITeksten(s, j) &&
-        s.beslutningsgrunnlag.virkninger.some((v) => laget(v.virkning) !== null)
-    );
-  // «12 A» i #2337: punktet «Forholdet» fra et tidligere brev står bare i den første delen.
-  let forholdetStaar = false;
-  const forbeholdene: Forbeholdet[] = [];
-  let omForholdet: OmForholdet | null = null;
-  for (const s of svarene) {
-    const { tekst, perPunkt } = forbeholdetISvaret(utdypninger.get(s.id));
-    if (tekst) forbeholdene.push({ s, tekst });
-    const setninger = forbeholdetForForholdet(s, t).join(' ');
-    if (setninger) {
-      if (omForholdet && omForholdet.setninger !== setninger)
-        throw new KanIkkeUttrykkes('svarene i brevet har ulike forbehold om forholdet');
-      omForholdet ??= { s, setninger };
-    }
-    const gjelder = svaretGjelder(s);
-    const punktene = svarpunkter(s, t, regler, {
-      ns,
-      del: flere ? ORD.svardelen(gjelder.overskrift ?? gjelder.del) : null,
-      subsidiaertTilForholdet,
-      forholdetStaar,
-      nummeretIForholdet: (punkt) =>
-        forholdssvaret ? nummerI.get(`${forholdssvaret.id} ${punkt}`) : undefined,
-    });
-    forholdetStaar ||= punktene.some((p) => p.punkt === FORHOLDET);
-    leggPunkter(s.id, punktene, undefined, UTEN_BEGRUNNELSE_I_SVARET, { utdypninger: perPunkt });
-  }
-  // U-6 i BF-37: ett nummerert punkt per varsel når brevet har flere.
-  const flereVarsler = bareVarsler(nytt) && nytt.utsagn.length > 1;
-  for (const u of nytt.utsagn)
-    // GR-U34 punkt 6: henvisningen står i punktet «Forbehold» (`forbeholdetForForholdet`).
-    if (u.art === 'henvisning_til_svar') continue;
-    else if (flereVarsler && u.art === 'varsel')
-      leggPunkter(u.id, [
-        {
-          punkt: VARSELPUNKTET,
-          overskrift: ORD.varselnavn[uttrykkbar(u.hjemmel)],
-          avsnitt: [utsagnstekst(u, t, regler)],
-        },
-      ]);
-    else if (u.art === 'foresporsel') {
-      // U-3 i BF-47: forespørselen og forbeholdet etter LV-U76 og LV-U77 i hvert sitt punkt.
-      const forbeholdet = forbeholdetIForesporselen(t);
-      leggPunkter(u.id, [
-        {
-          punkt: FORESPOERSELEN,
-          overskrift: ORD.foresporselen.punkt,
-          avsnitt: [utsagnstekst(u, t, regler)],
-        },
-        ...(forbeholdet.length
-          ? [{ punkt: FORBEHOLDET, overskrift: ORD.forbehold, avsnitt: [forbeholdet.join(' ')] }]
-          : []),
-      ]);
-    } else legg(u.id, utsagnstekst(u, t, regler));
-  for (const o of nytt.opplysninger) legg(o.id, opplysningstekst(o, nytt.avsender, j));
-  // LV-U81, GR-U34, 4 A i #2337. Linjen med vedleggene står etter, som i hvert brev (A4).
-  // GR-U34 punkt 6 og LV-U3: henvisningen er et eget utsagn med sitt eget avsnitt i punktet.
-  const henvisning = nytt.utsagn.find((u) => u.art === 'henvisning_til_svar');
-  if (omForholdet && !forbeholdene.length && !henvisning) forbeholdene.push({ s: omForholdet.s });
-  if (forbeholdene.length || henvisning) {
-    const overskrift = medHardeMellomrom(`${++nummer}. ${FORBEHOLDSPUNKTET.overskrift}`);
-    if (henvisning)
-      avsnitt.push({
-        gjelder: henvisning.id,
-        punkt: FORBEHOLDET,
-        overskrift,
-        laast: [overskrift, omForholdet!.setninger].map(medHardeMellomrom).join('\n\n'),
-      });
-    forbeholdene.forEach(({ s, tekst }, i) => {
-      const foerst =
-        i === 0 && !henvisning ? [overskrift, ...(omForholdet ? [omForholdet.setninger] : [])] : [];
-      // Med henvisningen foran har byggherrens forbehold alltid ledeteksten, så avsnittet har låst tekst.
-      const ledetekst = tekst && (flere || henvisning) ? [forbeholdetFor(s, j)] : [];
-      avsnitt.push({
-        gjelder: s.id,
-        punkt: FORBEHOLDET,
-        ...(i === 0 && !henvisning ? { overskrift } : {}),
-        laast: [...foerst, ...ledetekst].map(medHardeMellomrom).join('\n\n'),
-        ...(tekst ? { utdypning: tekst } : {}),
-      });
-    });
-  }
-  return avsnitt;
-}
-
-function tekstenIPunktet(del: string | Avsnittsdel): string {
-  return medHardeMellomrom(typeof del === 'string' ? del : tekstenIDelen(del));
-}
-
-function oppbygningenIPunktet(
-  avsnitt: Brevpunkt['avsnitt'],
-  rader: Oversikten['rader'] | undefined
-): Avsnittsoppbygning | undefined {
-  if (rader) return { art: 'tabell', rader: rader.map((rad) => rad.map(medHardeMellomrom)) };
-  if (avsnitt.every((del) => typeof del === 'string')) return undefined;
-  return {
-    art: 'avsnitt',
-    deler: avsnitt.map((del): Avsnittsdel => {
-      if (typeof del === 'string') return { art: 'tekst', tekst: medHardeMellomrom(del) };
-      if (del.art === 'tekst') return { ...del, tekst: medHardeMellomrom(del.tekst) };
-      return del.fortsettelse ? { ...del, fortsettelse: medHardeMellomrom(del.fortsettelse) } : del;
-    }),
-  };
-}
-
-/** Teksten i punktet «Forbehold» for svaret `s` (LV-U81, KA-U87, GR-U34): byggherrens forbehold, eller ingen. */
-interface Forbeholdet {
-  s: Svar;
-  tekst?: string;
-}
-
-/** Forbeholdet om forholdet etter GR-U34, med svaret det står for (LV-U81). */
-interface OmForholdet {
-  s: Svar;
-  setninger: string;
-}
-
-/** Punktet for utdypningen for hele svaret, under den faste teksten etter GR-U34 (KA-U87 punkt 1). */
-const FORBEHOLDSPUNKTET = { punkt: FORBEHOLDET, overskrift: ORD.forbehold } as const;
-
-/**
- * Det svaret `s` i brevet gjelder, slik overskriften og forbeholdet nevner det (LV-U80, LV-U81),
- * og om avslaget av forholdet får «Prinsipalt» (LV-U82). «NS 8407» står bare første gang (LV-U34).
- */
-interface Svardelen {
-  ns: { nevnt: boolean };
-  /** Overskriften på svaret når brevet svarer på flere krav, ellers `null` (LV-U80, LV-U34). */
-  del: string | null;
-  subsidiaertTilForholdet: boolean;
-  /** Punktet «Forholdet» står alt i en tidligere del av brevet («12 A» i #2337). */
-  forholdetStaar: boolean;
-  /** Nummeret til punktet `punkt` i svaret på forholdet i samme brev (LV-U98 punkt 3). */
-  nummeretIForholdet: (punkt: string) => number | undefined;
-}
-
-/**
- * Lagene står i teksten i svaret på kravet (LV-U98 punkt 4, V13 i brevform C). Svaret på et varsel
- * har lagslinjer (arbeidsvalget 07.12 i #2737).
- */
-const lagITeksten = (s: Svar, j: Journalen) =>
-  erSvarPaaVarselet(s, j) ? undefined : brevtekstI(s.spor).lagITeksten;
-
-/** Et standpunkt i et punkt i svaret, med laget, posten og innsigelsen det er (LV-U78, LV-U34, OV-U32, LV-U79). */
-interface Svarledd {
-  punkt: string;
-  plass: number | null;
-  post?: PostenISvaret;
-  vilkaar: Vilkaar | null;
-  tekst: string;
-}
-
-/**
- * Byggherrens svar i punkter (LV-U34, LV-U72, LV-U78): innledningen, punktene i sporet med en
- * lagslinje ved hvert standpunkt med etikett, og tabellen etter OV-U73. Begrunnelsen står som
- * utdypningen under punktet (KA-U46, designdelen). Punktet har et fast navn etter temaet, og
- * kravposten sin betegnelse (KA-U53), fordi skjemaet ikke kjenner standpunktenes id før brevet
- * skrives. Forbeholdet står sist i brevet (LV-U81, `lagBrevtekst`).
- */
-function svarpunkter(s: Svar, t: Tekst, regler: Regelsett, nr: Svardelen): Brevpunkt[] {
-  const { j } = t;
-  // VS-U79: svaret på et varsel som står alene har `gjelder` lik varselet.
-  if (j.element(s.gjelder).art === 'utsagn') return svarpunkterPaaVarselet(s, t, nr);
-  const krav = j.krav(s.gjelder);
-  const sporet = brevtekstI(s.spor);
-  const iTeksten = lagITeksten(s, j);
-  // LV-U98 punkt 4, MM-U2: med lagene i teksten sier brevet ikke hvilken innsigelse fra et tidligere
-  // svar laget forutsetter. Et svar på kravet fra løsningen som ikke sier noe om varselet der
-  // innsigelsen står, avvises (VS-U80), og et brev lagt til har ingen brevtekst. Svaret bare på
-  // varselet har lagslinjene som før.
-  if (iTeksten && s.beslutningsgrunnlag.innsigelser_lest_med.length)
-    throw new KanIkkeUttrykkes(
-      'svaret leses med en innsigelse fra et tidligere svar, som brevet ikke nevner'
-    );
-  const fra = forholdetsLag(s, t, nr, iTeksten);
-  const ledd: Svarledd[] = [...fra.ledd];
-  const beloepene: Lagbeloep[] = [];
-  /** Beløpene i tabellen, som også er standpunkter lagsetningen gjelder (LV-U85 punkt 2). */
-  const iTabellen: Pick<Svarledd, 'plass' | 'post'>[] = [];
-  const plassen = plassenI(s, fra.forskyvning);
-  for (const p of s.standpunkter) {
-    const plass = plassen(p.id);
-    // LV-U97 punkt 3: beløpet står i tabellen, ikke i en setning. KA-U72: et beløp uten
-    // `godkjent` (tilbudet er ikke akseptert) står ikke i brevet.
-    if (p.art === 'beloep') {
-      if (p.godkjent !== undefined) {
-        beloepene.push({ post: punktetFor(p, sporet, krav), plass });
-        iTabellen.push({ plass, post: sporet.posten?.(p) });
-      }
-      continue;
-    }
-    // V14 i brevform C: «videre» og «uansett» når en innsigelse foran gjør standpunktet subsidiært.
-    const videre = iTeksten ? plass !== null && plass > 1 : null;
-    const tekst =
-      p.art === 'rettidighet'
-        ? rettidighetstekst(p, krav, j, sporet, t, videre)
-        : standpunkttekst(p, s, krav, j);
-    if (tekst === null) continue;
-    const punkt = punktetFor(p, sporet, krav);
-    const post = sporet.posten?.(p);
-    ledd.push({
-      punkt,
-      plass,
-      post,
-      vilkaar: sporet.vilkaaret(p, krav),
-      tekst: stor(tekst),
-    });
-    // LV-U78, LV-U34, OV-U32: beløpet etter begrensningen etter § 34.1.3 står i samme avsnitt som innsigelsen.
-    if (p.art === 'rettidighet' && p.hjemmel === '34.1.3' && !p.iTide) {
-      // OV-U106: uten fast sum er begrensningen uten beløp, og innsigelsen sier alt. LV-U97
-      // punkt 3: beløpet etter begrensningen står i tabellen.
-      if (p.begrenset !== undefined) beloepene.push({ post: 'produktivitet', plass });
-      // Designdelen i VS-U86, U-9 i BF-48: TEs siste opplysning om kunnskapsdatoen før svaret,
-      // etter beløpet, så «etter dette» viser til innsigelsen (LV-U78).
-      const kunnskapsdato = t.saken.sisteKunnskapsdato;
-      if (kunnskapsdato)
-        ledd.push({
-          punkt: 'produktivitet',
-          plass,
-          post,
-          vilkaar: null,
-          tekst: kunnskapsdatoTekst(kunnskapsdato.dato),
-        });
-    }
-  }
-  // OV-U73: tabellen har lagene i sporet, og overskriften laget i svaret. LV-U85, designdelen:
-  // laget har ingen etikett når svaret har bare ett lag.
-  const iSporet = (plass: number | null) => (plass === null ? null : plass - fra.forskyvning);
-  const ettLag = ![...ledd, ...beloepene].some((l) => l.plass !== null && l.plass > 1);
-  // VS-U96 punkt 38: svaret bare på varselet har ingen utregning og ingen tabell.
-  const oversikten = s.bareVarselet
-    ? null
-    : (sporet.oversikt?.(
-        krav,
-        beloepene.map((b) => ({ ...b, plass: iSporet(b.plass) })),
-        s.utregning,
-        s.standpunkter,
-        (lag) => (ettLag ? null : etikett(lag + fra.forskyvning)),
-        (standpunkt) => iSporet(plassen(standpunkt))
-      ) ?? null);
-  return punkteneISvaret(s, nr, {
-    ledd,
-    fra,
-    temaene: sporet.temaer(krav, t, regler),
-    utenLagFoerst: sporet.punkteneUtenLagFoerst === true,
-    innledning: innledningen(s, krav, t),
-    oversikten,
-    lagITeksten: iTeksten
-      ? {
-          postnavn: (post) =>
-            post === undefined
-              ? null
-              : post === null
-                ? iTeksten.saerskiltPost
-                : kravpostenI(krav, post).betegnelse,
-          iTabellen,
-        }
-      : null,
-  });
-}
-
-/** Plassen standpunktet har i svaret: laget i sporet, etter lagene forholdet opptar (OV-U32). */
-function plassenI(s: Svar, forskyvning: number): (standpunkt: string) => number | null {
-  const virkning = new Map(s.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v.virkning]));
-  return (standpunkt) => {
-    const lag = laget(virkning.get(standpunkt)!);
-    return lag === null ? null : lag + forskyvning;
-  };
-}
-
-/**
- * Punktene i byggherrens svar etter LV-U34, LV-U72 og LV-U78, med standpunktene `ledd` i
- * temaene: innledningen, ett punkt per tema med en lagslinje ved hvert standpunkt med etikett,
- * tabellen etter OV-U73 og akseptfristen sist.
- */
-function punkteneISvaret(
-  s: Svar,
-  nr: Svardelen,
-  {
-    ledd,
-    fra,
-    temaene,
-    utenLagFoerst = false,
-    innledning,
-    oversikten,
-    lagITeksten = null,
-  }: {
-    ledd: Svarledd[];
-    fra: ReturnType<typeof forholdetsLag>;
-    temaene: Tema[];
-    utenLagFoerst?: boolean;
-    innledning: string;
-    oversikten: Oversikten | null;
-    /** Lagene står i teksten (V13 i brevform C): navnet på posten, eller `null` for hele kravet. */
-    lagITeksten?: {
-      postnavn: (post: PostenISvaret) => string | null;
-      iTabellen: Pick<Svarledd, 'plass' | 'post'>[];
-    } | null;
-  }
-): Brevpunkt[] {
-  const ordnet =
-    ledd.some((l) => l.plass !== null && l.plass > 1) ||
-    (s.spor === 'forhold' && nr.subsidiaertTilForholdet);
-
-  // MM-U2: et standpunkt uten et tema i svaret avvises, i stedet for å falle ut av brevet.
-  const utenTema = ledd.find((l) => !temaene.some((tema) => tema.punkt === l.punkt));
-  if (utenTema)
-    throw new KanIkkeUttrykkes(
-      `standpunktet i punktet ${utenTema.punkt} har ikke noe tema i svaret`
-    );
-  const iBrevet = temaene.filter((tema) => ledd.some((l) => l.punkt === tema.punkt));
-  const punkter: Tema[] = utenLagFoerst ? medPunkteneUtenLagFoerst(iBrevet, ledd) : iBrevet;
-  if (oversikten) punkter.push({ punkt: OVERSIKTEN, overskrift: ORD.oversikt });
-
-  // LV-U79, LV-U34: lagslinjen nevner innsigelsene i det nærmeste laget foran som rammer standpunktet.
-  const vilkaarI = (lag: number): Vilkaar[] => [
-    ...(fra.vilkaar.get(lag) ?? []),
-    ...ledd.flatMap((l) => (l.vilkaar && l.plass === lag ? [l.vilkaar] : [])),
-  ];
-  const lagslinje = (plass: number, post: PostenISvaret): Avsnittsdel => {
-    const linje = { art: 'lagslinje', etikett: stor(etikett(plass)) } as const;
-    for (let lag = plass - 1; lag >= 1; lag--) {
-      const [foerste, ...resten] = new Set(
-        vilkaarI(lag).flatMap((v) => (v.rammer(post) ? [v.navn] : []))
-      );
-      if (foerste !== undefined)
-        return {
-          ...linje,
-          fortsettelse: `, ${vilkaaretILagslinjen([foerste, ...resten], plass > 2)}`,
-        };
-    }
-    return linje;
-  };
-
-  // LV-U98 punkt 4, LV-U85 punkt 2: setningen etter innsigelsen om standpunktene den gjør
-  // subsidiære, med posten når innsigelsen ikke rammer hele kravet (OV-U117).
-  const iSporet = ledd.filter((l) => l.punkt !== FORHOLDET);
-  const alle = [...iSporet, ...(lagITeksten?.iTabellen ?? [])];
-  const lagsetning = (innsigelsen: Svarledd): string | null => {
-    const { vilkaar: v, plass: fra } = innsigelsen;
-    if (!v || fra === null || innsigelsen.punkt === FORHOLDET || !lagITeksten) return null;
-    const l = alle.filter((x) => x.plass !== null && x.plass > fra && v.rammer(x.post));
-    if (!l.length) return null;
-    const poster = [...new Set(l.map((x) => lagITeksten.postnavn(x.post)))];
-    const til =
-      alle.every((x) => v.rammer(x.post)) || poster.includes(null)
-        ? null
-        : liste(poster.filter((x): x is string => x !== null));
-    const lag = Math.min(...l.map((x) => x.plass!));
-    return ORD.lagsetning(til, til === null || l.length > 1, lag, true);
-  };
-
-  const brevpunkter: Brevpunkt[] = [
-    {
-      punkt: INNLEDNINGEN,
-      overskrift: nr.del,
-      unummerert: true,
-      avsnitt: [innledning, ...(fra.innledning ? [fra.innledning] : [])].map((a) =>
-        utenGjentattNs(a, nr.ns)
-      ),
-    },
-  ];
-  for (const p of punkter) {
-    const avsnitt: Brevpunkt['avsnitt'] = [];
-    if (p.punkt !== OVERSIKTEN) {
-      // OV-U32: et upåvirket standpunkt står uten etikett, så det står foran lagene i punktet.
-      const iPunktet = ledd
-        .filter((l) => l.punkt === p.punkt)
-        .sort((a, b) => (a.plass ?? 0) - (b.plass ?? 0));
-      let forrige: number | null | undefined;
-      // V13: lagsetningen står etter det siste standpunktet i laget i punktet.
-      let venter: string[] = [];
-      const etter = () => {
-        if (venter.length) avsnitt.push([avsnitt.pop(), ...venter].join(' '));
-        venter = [];
-      };
-      for (const l of iPunktet) {
-        const tekst = utenGjentattNs(l.tekst, nr.ns);
-        if (!lagITeksten && ordnet && l.plass !== null && l.plass !== forrige)
-          avsnitt.push(lagslinje(l.plass, l.post), tekst);
-        else if (forrige !== undefined && l.plass === forrige)
-          avsnitt.push(`${avsnitt.pop()} ${tekst}`);
-        else {
-          etter();
-          avsnitt.push(tekst);
-        }
-        const setningen = lagsetning(l);
-        if (setningen) venter.push(setningen);
-        forrige = l.plass;
-      }
-      etter();
-    }
-    brevpunkter.push({
-      punkt: p.punkt,
-      overskrift: p.overskrift,
-      avsnitt,
-      ...(p.punkt === OVERSIKTEN && oversikten ? { oversikt: oversikten } : {}),
-    });
-  }
-  brevpunkter.push(...akseptfristpunktet(s));
-  return brevpunkter;
-}
-
-/**
- * Forholdets punkt, så punktene der hvert standpunkt er uten lag, og så de andre, hver gruppe i
- * temaenes rekkefølge (LV-U89, LV-U85 punkt 1 og 2).
- */
-function medPunkteneUtenLagFoerst(punkter: Tema[], ledd: Svarledd[]): Tema[] {
-  const utenLag = (tema: Tema) =>
-    tema.punkt !== FORHOLDET && ledd.every((l) => l.punkt !== tema.punkt || l.plass === null);
   return [
-    ...punkter.filter((tema) => tema.punkt === FORHOLDET),
-    ...punkter.filter(utenLag),
-    ...punkter.filter((tema) => tema.punkt !== FORHOLDET && !utenLag(tema)),
+    ...nytt.utsagn.map((u) => avsnittet(u.id, utsagnstekst(u, t))),
+    ...nytt.opplysninger.map((o) => avsnittet(o.id, opplysningstekst(o, nytt.avsender, j))),
   ];
-}
-
-/** Temaene i svaret på et varsel som står alene (VS-U96 punkt 30–32). */
-const TEMAENE_I_SVARET_PAA_VARSELET: Tema[] = (
-  [FORHOLDET, '34.1.2', '34.1.3', '34.3.3', '34.4', '33.4', 'justering'] as const
-).map((punkt) => ({ punkt, overskrift: ORD.temaetIVarselsvaret[punkt] }));
-
-/**
- * Byggherrens svar på et varsel som står alene (VS-U96 punkt 30–32, VS-U79), i
- * punkter som svaret på kravet (LV-U34). Innsigelsen etter § 34.3.3 står prinsipalt og justeringen
- * subsidiært, med lagene i beslutningsgrunnlaget (VS-U4), etter lagene svaret på forholdet opptar
- * (OV-U32). Svaret har ingen kravposter, beløp eller tabell.
- */
-function svarpunkterPaaVarselet(s: Svar, t: Tekst, nr: Svardelen): Brevpunkt[] {
-  const { j } = t;
-  const hjemmel = varselhjemmel(s.gjelder, j);
-  if (!erSvarbarVarselhjemmel(hjemmel))
-    throw new KanIkkeUttrykkes(
-      `svaret gjelder et varsel etter § ${hjemmel}, som ikke besvares alene`
-    );
-  const fra = forholdetsLag(s, t, nr);
-  const plassen = plassenI(s, fra.forskyvning);
-  const ledd: Svarledd[] = [
-    ...fra.ledd,
-    ...s.standpunkter.flatMap((p): Svarledd[] => {
-      if (p.art === 'rettidighet') {
-        const tekst = erKravpostvarselhjemmel(p.hjemmel)
-          ? varseltekstPaaVarselet(p, t)
-          : rettidighetIVarselet(p, s, t);
-        return tekst === null
-          ? []
-          : [
-              {
-                punkt: p.hjemmel,
-                plass: plassen(p.id),
-                vilkaar: p.iTide ? null : helt(INNSIGELSEN_MOT.varselet(p.hjemmel)),
-                tekst: stor(tekst),
-              },
-            ];
-      }
-      if (p.art === 'justering')
-        return [
-          {
-            punkt: 'justering',
-            plass: plassen(p.id),
-            vilkaar: null,
-            tekst: stor(justeringstekst(p.godtar, null)),
-          },
-        ];
-      throw new KanIkkeUttrykkes(`standpunktet ${p.art} har ikke noe punkt i svaret på varselet`);
-    }),
-  ];
-  return punkteneISvaret(s, nr, {
-    ledd,
-    fra,
-    temaene: TEMAENE_I_SVARET_PAA_VARSELET,
-    innledning: `${ORD.svarerPaa(beskriv(s.gjelder, j))}${forrigeSvar(s, j)}`,
-    oversikten: null,
-  });
-}
-
-/**
- * VS-U96 punkt 32 og 33: standpunktet i svaret på varselet etter § 33.4, § 34.1.2 eller § 34.1.3
- * som står alene. Svaret erstatter det forrige svaret på varselet. Innsigelsen fra et tidligere svar
- * bevares med brevet den først ble gjort gjeldende i (`innsigelsenFoer`), og svaret gjentar den
- * eller gir den opp uttrykkelig (punkt 6 og 10). Ordlyden følger `rettidighetstekst` for svaret på
- * kravet. «I tide» uten påberopelse før står ikke i brevet, og gir `null` (VS-U108, VS-U110).
- */
-function rettidighetIVarselet(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  s: Svar,
-  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): string | null {
-  const dokument = innsigelsenFoer(p, t);
-  const foerst = dokument && t.j.brevet(dokument);
-  if (p.iTide) return foerst ? ORD.girOpp(foerst, ORD.varselet) : null;
-  return forSentMedFoelgen(
-    brevtekstI(s.spor),
-    ORD.varselet,
-    p.hjemmel,
-    foerst ? ORD.jfInnsigelsen(foerst) : ''
-  );
-}
-
-/**
- * «Byggherren gjør gjeldende at `om` kom for sent», med henvisningen `jf` og følgen sporet gir for
- * bestemmelsen (`Sporsbrevtekst.foelgenAvSentVarsel`, #1905 punkt 7).
- */
-function forSentMedFoelgen(
-  sporet: Sporsbrevtekst,
-  om: string,
-  hjemmel: Hjemmel,
-  jf: string,
-  kom = ORD.komForSent,
-  iTeksten?: HjemmelenSist
-): string {
-  const foelgen = sporet.foelgenAvSentVarsel?.[hjemmel]?.(ORD.derfor(iTeksten?.videre ?? false));
-  return ORD.forSent(om, kom, jf, foelgen, iTeksten?.hjemmel, iTeksten?.videre);
-}
-
-/**
- * Standpunktet om rettidighet i svaret på kravet med lagene i teksten (V8 og V13 i brevform C):
- * hjemmelen i parentes sist, og «videre» når standpunktet er subsidiært.
- */
-interface HjemmelenSist {
-  hjemmel: string;
-  videre: boolean;
-}
-
-/**
- * HF-U23 punkt 2, LV-U2, LV-U3: brevet meddeler akseptfristen med datoen, sist i svaret og uten
- * å si hva den betyr (punkt 5). Ordlyden er arbeidsvalget 14.11 i #502. Punktet «Forbehold» står
- * etter, sist i brevet (LV-U81, ordvalg 6 i #2337).
- */
-const akseptfristpunktet = (s: Svar): Brevpunkt[] =>
-  s.akseptfrist === null
-    ? []
-    : [
-        {
-          punkt: AKSEPTFRISTEN,
-          overskrift: null,
-          avsnitt: [ORD.akseptfrist(norskDato(s.akseptfrist))],
-        },
-      ];
-
-/**
- * LV-U34: «NS 8407» står bare første gang i brevet, i svarene og i kravene (#2857). En henvisning
- * til et punkt med bare ett nummer har alltid «NS 8407» foran (LV-U40).
- */
-function utenGjentattNs(tekst: string, ns: { nevnt: boolean }): string {
-  // Et navn i «» er partens eget og står som det er (#2857).
-  return tekst
-    .split(/(«[^»]*»)/)
-    .map((del) =>
-      del.startsWith('«')
-        ? del
-        : del.replace(/NS 8407 punkt (\d+(?:\.\d+)*)/g, (hele, punkt: string) => {
-            if (!ns.nevnt || !punkt.includes('.')) {
-              ns.nevnt = true;
-              return hele;
-            }
-            return `punkt ${punkt}`;
-          })
-    )
-    .join('');
-}
-
-/** Innledningen i svaret (LV-U34, LV-U41), med setningene om byggherrens forrige svar (LV-U73). */
-function innledningen(s: Svar, krav: Krav, { j, saken }: Tekst): string {
-  const sporet = brevtekstI(s.spor);
-  const varslene = s.bareVarselet ? varseleneISvaret(s, saken) : [];
-  // VS-U96 punkt 39: brevet sier at byggherren ikke har tatt stilling til kravet. VS-U113: og
-  // brevet varselet for kravposten ble gitt i, når det er et annet. Ordlyden er design.
-  const innledning = !s.bareVarselet
-    ? sporet.innledning(krav, { j })
-    : varslene.every((v) => v.krav === krav.id)
-      ? ORD.bareVarselet(sporet.kravetOm!, j.brevet(krav.dokument))
-      : ORD.bareVarseletGittI(
-          varslene.map((v) => [
-            v.betegnelse,
-            v.krav === krav.id ? null : j.brevet(j.dokumentMed(v.krav)!.id),
-          ]),
-          sporet.kravetOm!,
-          j.brevet(krav.dokument)
-        );
-  return `${innledning}${forrigeSvar(s, j)}`;
 }
 
 /** VS-U113: kravpostene svaret bare på varselet tar stilling til, med kravet varselet ble gitt i. */
@@ -940,116 +214,6 @@ const varseleneISvaret = (s: Svar, saken: Saken) => [
   ).values(),
 ];
 
-/** LV-U73: setningene om byggherrens forrige svar, med mellomrom foran, eller ingenting. */
-const forrigeSvar = (s: Svar, j: Journalen): string =>
-  s.erstatter ? ORD.forrigeSvar(j.brevet(j.svar(s.erstatter).dokument)) : '';
-
-/** Punktet standpunktet står i (LV-U34): punktet i sporet, eller bestemmelsen for rettidigheten. */
-function punktetFor(p: Standpunkt, sporet: Sporsbrevtekst, krav: Krav): string {
-  const punkt = sporet.punktet(p, krav);
-  if (punkt !== undefined) return punkt;
-  if (p.art === 'rettidighet') return p.hjemmel;
-  throw new KanIkkeUttrykkes(`standpunktet ${p.art} har ikke noe punkt i svaret`);
-}
-
-/** Navnet på innsigelsen fra svaret på forholdet i lagslinjen (LV-U79, LV-U34). */
-const GRUNNEN_I_LAGSLINJEN: Record<Subsidiaergrunn, string> = {
-  prekludert: INNSIGELSEN_MOT.varselet('32.2'),
-  avslaatt: INNSIGELSEN_MOT.forholdet,
-};
-
-/**
- * OV-U32 og LV-U34: et avslått eller prekludert forhold står først, og lagene i sporet flyttes
- * ned med antallet lag det opptar, ett for preklusjonen etter § 32.2 og ett for avslaget. Står
- * svaret på forholdet i samme brev, nevner lagslinjene innsigelsene i det (`vilkaar`, LV-U79).
- * Står det i et tidligere brev, har svaret et eget punkt «Forholdet» med det byggherren sa der,
- * med mindre punktet alt står i brevet (`staar`, «12 A» i #2337). Med lagene i teksten sier svaret
- * at det ikke er grunnlag for kravet når forholdet er avslått, og at standpunktene er subsidiære
- * (LV-U98 punkt 3 og 4), i punktet «Forholdet» eller, med svaret i samme brev, under innledningen.
- */
-function forholdetsLag(
-  s: Svar,
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-  {
-    forholdetStaar: staar,
-    nummeretIForholdet,
-  }: Pick<Svardelen, 'forholdetStaar' | 'nummeretIForholdet'>,
-  lagITeksten?: { ikkeGrunnlag: string }
-): {
-  forskyvning: number;
-  ledd: Svarledd[];
-  vilkaar: Map<number, Vilkaar[]>;
-  innledning: string | null;
-} {
-  const ingen = { forskyvning: 0, ledd: [], vilkaar: new Map(), innledning: null };
-  if (!erKravspor(s.spor)) return ingen;
-  const g = svaretPaaForholdet({ j, saken, nytt });
-  if (!g) return ingen;
-  const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag);
-  const setningen = (grunn: Subsidiaergrunn, brevet: string) =>
-    ORD.forholdetIEtTidligereBrev[grunn === 'prekludert' ? 'prekludert' : avslaget(g, j)](brevet);
-  // LV-U98 punkt 3 og 4: følgen av avslaget, og at standpunktene nedenfor er subsidiære.
-  const foelgen = (iTeksten: { ikkeGrunnlag: string }) => [
-    ...(grunner.includes('avslaatt') ? [iTeksten.ikkeGrunnlag] : []),
-    ORD.lagsetning(null, true, grunner.length + 1, false),
-  ];
-  if (nytt.id === g.dokument || staar) {
-    const punktet = (grunn: Subsidiaergrunn) => {
-      const standpunktet = g.standpunkter.find((p) =>
-        grunn === 'prekludert'
-          ? p.art === 'rettidighet' && p.hjemmel === '32.2'
-          : p.art === 'forhold'
-      );
-      const nummer =
-        standpunktet &&
-        nummeretIForholdet(punktetFor(standpunktet, brevtekstI('forhold'), j.krav(g.gjelder)));
-      if (nummer === undefined)
-        throw new KanIkkeUttrykkes(`svaret på forholdet i brevet har ikke punktet for ${grunn}`);
-      return ORD.punktetOvenfor(nummer);
-    };
-    return {
-      forskyvning: grunner.length,
-      ledd: [],
-      vilkaar: new Map(grunner.map((grunn, i) => [i + 1, [helt(GRUNNEN_I_LAGSLINJEN[grunn])]])),
-      innledning:
-        lagITeksten && grunner.length && nytt.id === g.dokument
-          ? [
-              ...grunner.map((grunn) => setningen(grunn, punktet(grunn))),
-              ...foelgen(lagITeksten),
-            ].join(' ')
-          : null,
-    };
-  }
-  const brevet = j.brevet(g.dokument);
-  if (lagITeksten && grunner.length)
-    return {
-      forskyvning: grunner.length,
-      ledd: [
-        {
-          punkt: FORHOLDET,
-          plass: 1,
-          vilkaar: null,
-          tekst: [
-            ...grunner.map((grunn) => setningen(grunn, brevet)),
-            ...foelgen(lagITeksten),
-          ].join(' '),
-        },
-      ],
-      vilkaar: new Map(),
-      innledning: null,
-    };
-  const ledd: Svarledd[] = grunner.map((grunn, i) => ({
-    punkt: FORHOLDET,
-    plass: i + 1,
-    vilkaar: helt(GRUNNEN_I_LAGSLINJEN[grunn]),
-    tekst: setningen(grunn, brevet),
-  }));
-  return { forskyvning: grunner.length, ledd, vilkaar: new Map(), innledning: null };
-}
-
-/** En innsigelse forespørselen fastholder, med ordene i den ordinære formen. */
-type Fastholdt = Fastholdelse & { hva: string };
-
 /**
  * LV-U76 og LV-U77: innsigelsene byggherren fastholder i forespørselen etter § 33.6.2, i
  * rekkefølgen etter OV-U32: preklusjonen etter § 32.2, avslaget av forholdet og påberopelsen etter
@@ -1063,7 +227,7 @@ type Fastholdt = Fastholdelse & { hva: string };
  * § 33.4 står sist, og bare i svaret på varselet som står alene, fordi forespørselen ikke sendes
  * etter et krav med dager (VS-U19, VS-U96 punkt 34).
  */
-function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
+function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
   const { j, nytt, saken } = t;
   let preklusjonen: { gjelder: string; dokument: string; id: string } | null = null;
   // VS-U96 punkt 34: påberopelsen etter § 33.4 i svaret på varselet som står alene, med brevet den
@@ -1084,51 +248,26 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdt[] {
       }
     }
   }
-  const ut: Fastholdt[] = [];
+  const ut: Fastholdelse[] = [];
   if (preklusjonen)
     ut.push({
-      hva: ORD.foresporselen.sentVarsel(
-        varseletISvaret('32.2'),
-        j.brevet(j.dokumentetTil(preklusjonen.gjelder)),
-        j.brevet(preklusjonen.dokument)
-      ),
       standpunkt: preklusjonen.id,
       varsel: { id: preklusjonen.gjelder, hjemmel: '32.2' },
     });
 
   const g = svaretPaaForholdet(t);
   if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt')) {
-    // MM-U50, LV-U41: det byggherren sa i svaret, med de samme ordene som i svarene (`forholdetsLag`).
     ut.push({
-      hva: ORD.foresporselen.jfSvaret(
-        ORD.foresporselen.avslaget[avslaget(g, j)],
-        j.brevet(g.dokument)
-      ),
       standpunkt: g.id,
       avslaget: avslaget(g, j),
     });
   }
   if (etter334)
     ut.push({
-      hva: ORD.foresporselen.sentVarsel(
-        varseletISvaret('33.4'),
-        j.brevet(j.dokumentetTil(etter334.gjelder)),
-        j.brevet(etter334.dokument)
-      ),
       standpunkt: etter334.id,
       varsel: { id: etter334.gjelder, hjemmel: '33.4' },
     });
   return ut;
-}
-
-/** Forbeholdet i forespørselen etter § 33.6.2 (LV-U76, LV-U77), eller tomt uten innsigelser. */
-function forbeholdetIForesporselen(t: Tekst): string[] {
-  const innsigelser = innsigelseneIForesporselen(t).map((i) => i.hva);
-  if (!innsigelser.length) return [];
-  return [
-    ...innsigelser.map((hva, i) => ORD.foresporselen.fastholder(i + 1, hva)),
-    ORD.foresporselen.sendesForTilfellet(innsigelser.length > 1),
-  ];
 }
 
 /**
@@ -1145,97 +284,12 @@ export function forbeholdetBestrider(
   return innsigelseneIForesporselen(t).flatMap((i) => (i.varsel ? [i.varsel.id] : []));
 }
 
-/**
- * GR-U34 punkt 3–5 med GR-U33 og GR-U43: forbeholdet når byggherren svarer på vederlaget uten å ha svart
- * på gjeldende versjon av forholdet, i brevet eller før det, og forholdet ikke er avklart ved
- * frafall (GR-U23). Det står under «Forbehold» sist i svaret og er ikke et lag.
- */
-function forbeholdetForForholdet(s: Svar, { j, saken, nytt }: Tekst): string[] {
-  const henvisning = nytt.utsagn.find((u) => u.art === 'henvisning_til_svar');
-  if (!forholdetErUbesvart(s, { saken, nytt })) {
-    if (henvisning)
-      throw new KanIkkeUttrykkes('henvisningen står i et brev der forholdet er besvart');
-    return [];
-  }
-  if (!s.paaberopelse) throw new KanIkkeUttrykkes(`${s.id} viser ikke til påberopelsen`);
-  if (!henvisning) return [...ORD.forbeholdetForForholdet];
-  const paaberopelse = j.krav(s.paaberopelse);
-  const omtalt = [paaberopelsenAvForholdet(paaberopelse), j.brevet(paaberopelse.dokument)] as const;
-  // GR-U34 punkt 6–7: henvisningen gjelder versjonen svaret gjelder.
-  if (henvisning.gjelder !== paaberopelse.id)
-    throw new KanIkkeUttrykkes('henvisningen gjelder en annen versjon av påberopelsen enn svaret');
-  return ORD.henvisningTilSvaret(
-    ...omtalt,
-    'korrespondanse' in henvisning
-      ? j.brevet(henvisning.korrespondanse)
-      : OMTALEN.oppgitt(henvisning.dokumenttype, norskDato(henvisning.dato))
-  );
-}
-
-/** Rettidigheten i sporet som ikke gjelder et varsel (`Sporsbrevtekst.rettidighetUtenVarsel`). */
-const utenVarsel = (p: Extract<Standpunkt, { art: 'rettidighet' }>, sporet: Sporsbrevtekst) =>
-  sporet.rettidighetUtenVarsel?.[p.hjemmel];
-
 /** Varselet et standpunkt om rettidighet i svaret gjelder (LV-U34). */
 function varseletISvaret(hjemmel: Hjemmel): string {
   const spor = hjemmel === '33.6.2' ? 'frist' : VARSELSPOR[hjemmel];
   const omtale = brevtekstI(spor).varseletISvaret[hjemmel];
   if (!omtale) throw new KanIkkeUttrykkes(`rettidigheten etter § ${hjemmel} har ingen brevtekst`);
   return omtale;
-}
-
-/**
- * Standpunktet om rettidighet i svaret (LV-U4 punkt 5, OV-U28,
- * KA-U64), med partene skrevet fullt ut (`docs/sprak.md`) og «punkt» (LV-U39), eller `null` når
- * standpunktet ikke står i brevet (VS-U108). Beløpet etter begrensningen etter § 34.1.3 står under
- * punktet for posten (LV-U34).
- */
-function rettidighetstekst(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  krav: Krav,
-  j: Journalen,
-  sporet: Sporsbrevtekst,
-  { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>,
-  videre: boolean | null = null
-): string | null {
-  if (utelates(p, { saken, nytt })) return null;
-  // V8 i brevform C: med lagene i teksten står hjemmelen sist i parentes.
-  const sist = videre === null ? undefined : sporet.varseletOgHjemmelen?.[p.hjemmel];
-  const iTeksten = sist && videre !== null ? { hjemmel: sist.hjemmel, videre } : undefined;
-  if (erKravpostvarselhjemmel(p.hjemmel)) {
-    const { betegnelse } = kravpostenI(krav, p.gjelder);
-    return varseltekst(
-      p,
-      ORD.forPosten(sist?.varselet ?? varseletISvaret(p.hjemmel), betegnelse),
-      betegnelse,
-      { j, saken, nytt },
-      iTeksten
-    );
-  }
-  // Innsigelsen fra et tidligere svar i sporet, som svaret viser til (#1905 punkt 7).
-  const foer = innsigelsenFoer(p, { saken, nytt });
-  const brevet = foer ? j.brevet(foer) : null;
-  const gjelder = utenVarsel(p, sporet)?.(p.gjelder, j) ?? p.gjelder;
-  const annet = sporet.annetVarsel?.(p, j);
-  const annetVarsel = annet ? omtalenAvVarselet(annet.hjemmel, annet.arbeid) : null;
-  const dokumentet = j.dokumentetTil(gjelder);
-  const omVarselet = ORD.omVarselet(
-    sist?.varselet ?? varseletISvaret(p.hjemmel),
-    annetVarsel,
-    // V2 i brevform C: varselet i kravet innledningen viser til, står uten brevet.
-    sist && dokumentet === krav.dokument ? ORD.iKravet : j.brevet(dokumentet)
-  );
-  if (!p.iTide)
-    return forSentMedFoelgen(
-      sporet,
-      omVarselet,
-      p.hjemmel,
-      brevet ? ORD.jfInnsigelsen(brevet) : '',
-      undefined,
-      iTeksten
-    );
-  if (brevet) return ORD.girOpp(brevet, omVarselet, sist?.hjemmel);
-  return ORD.gjoerIkkeGjeldende(omVarselet, sist?.hjemmel);
 }
 
 /**
@@ -1254,122 +308,12 @@ export function rettidighetenStaarIBrevet(
   });
 }
 
-/**
- * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 i svaret på et varsel som står
- * alene, eller `null` når det er «i tide» uten påberopelse før (VS-U108, VS-U110).
- */
-function varseltekstPaaVarselet(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  t: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): string | null {
-  if (p.iTide && p.hjemmel !== '34.4' && !innsigelsenFoer(p, t)) return null;
-  return varseltekst(p, ORD.varselet, undefined, t);
-}
-
-/**
- * Standpunktet til varselet etter § 34.3.3 første ledd eller § 34.4 (VS-U77 punkt 30 og 31), i
- * svaret på kravposten eller på varselet. `om` er varselet slik brevet nevner det. Innsigelsen
- * fra et tidligere svar på varselet eller kravposten står for posten, og svaret gjentar den
- * eller gir den opp (VS-U77 punkt 9, 10, 33 og 34). Etter § 34.4 sier svaret at varselet «ikke ble
- * gitt eller kom for sent» når saken ikke har noe registrert varsel for posten
- * (`Saken.utenRegistrertVarsel`), ellers at det kom for sent (VS-U121). Oppgivelsen gjengir
- * innsigelsen med ordene i brevet den ble gjort gjeldende i (MM-U50). `betegnelse` er kravposten, og
- * `undefined` i svaret på varselet.
- */
-function varseltekst(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  om: string,
-  betegnelse: string | undefined,
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>,
-  iTeksten?: HjemmelenSist
-): string {
-  const foer = innsigelsenFoer(p, { saken, nytt });
-  const brevet = foer && j.brevet(foer);
-  const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';
-  // VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen (`kontrollerOppgivelsenEtter344`).
-  const hjemmel = iTeksten?.hjemmel;
-  const ordene = (ikkeGitt: boolean) => (ikkeGitt ? ORD.ikkeGittEllerForSent : ORD.komForSent);
-  const forSent = ordene(p.hjemmel === '34.4' && saken.utenRegistrertVarsel.includes(p.gjelder));
-  if (p.iTide && p.hjemmel === '34.4')
-    return ORD.girOppOm(
-      brevet,
-      om,
-      foer && betegnelse
-        ? ordene(innsigelsenSierIkkeGitt(j.dokumentMed(foer)?.brevtekst, betegnelse))
-        : forSent,
-      hjemmel
-    );
-  if (p.iTide && brevet) return ORD.girOpp(brevet, om, hjemmel);
-  if (p.iTide) return ORD.gjoerIkkeGjeldende(om, hjemmel);
-  return forSentMedFoelgen(brevtekstI('vederlag'), om, p.hjemmel, jf, forSent, iTeksten);
-}
-
-/**
- * MM-U50: om innsigelsen mot varselet etter § 34.4 for kravposten `betegnelse` står med «ikke ble
- * gitt eller kom for sent», og ikke «kom for sent», i `brevtekst`, den frosne teksten i brevet med
- * innsigelsen. Leddet med varselet slik svaret nevner det, med og uten hjemmelen sist, skiller
- * innsigelsen fra en beskrivelse TE har skrevet. Et brev uten tekst fra løsningen er sendt utenfor
- * den, og ordene der er ikke kjent (VS-U121). Visningen leser ordene herfra.
- */
-export function innsigelsenSierIkkeGitt(
-  brevtekst: readonly Avsnitt[] | null | undefined,
-  betegnelse: string
-): boolean {
-  // I en blankett sier innsigelsen at varselet ikke ble gitt før oppstart, som dekker begge (LV-U109).
-  if (!brevtekst || brevtekst.some((a) => a.oppbygning?.art === 'blankett')) return true;
-  const leddene = [
-    varseletISvaret('34.4'),
-    brevtekstI('vederlag').varseletOgHjemmelen?.['34.4']?.varselet,
-  ].flatMap((v) =>
-    v
-      ? [
-          medHardeMellomrom(
-            `gjeldende at ${ORD.forPosten(v, betegnelse)} ${ORD.ikkeGittEllerForSent}`
-          ),
-        ]
-      : []
-  );
-  return brevtekst.some((a) => leddene.some((l) => a.laast.includes(l)));
-}
-
-/**
- * Ett standpunkt som ikke er om rettidighet, som en setning med liten forbokstav (LV-U4 punkt 5,
- * LV-U5, GR-U14). Teksten står i sporet.
- */
-function standpunkttekst(p: Standpunkt, s: Svar, krav: Krav, j: Journalen): string {
-  if (!erArtISporene(p)) throw new KanIkkeUttrykkes(`standpunktet ${p.art} har ingen brevtekst`);
-  return standpunktetISporet(p.art, p, krav, s, j);
-}
-
 /** VS-U96 punkt 27: beskrivelsen skiller svarene på varsler etter samme bestemmelse i brevet (#2451). */
 function forbeholdetFor(s: Svar, j: Journalen): string {
   const e = j.element(s.gjelder);
   return e.art === 'utsagn' && e.utsagn.art === 'varsel'
     ? ORD.forbeholdFor(svaretGjelder(s).del, e.utsagn.hjemmel, e.utsagn.arbeid)
     : ORD.forbeholdFor(svaretGjelder(s).del, undefined, undefined);
-}
-
-/** Det svaret viser til, med brevet det står i (LV-U4 punkt 7). */
-function beskriv(id: string, j: Journalen): string {
-  const e = j.element(id);
-  switch (e.art) {
-    case 'krav':
-      return ORD.beskrevet.kravet(brevtekstI(e.krav.spor).kravetOm, j.brevet(e.krav.dokument));
-    case 'svar':
-      return ORD.beskrevet.svaret(j.brevet(e.svar.dokument));
-    case 'utsagn':
-      // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
-      if (e.utsagn.art === 'varsel')
-        return ORD.beskrevet.varselet(
-          uttrykkbar(e.utsagn.hjemmel),
-          e.utsagn.arbeid,
-          j.brevet(e.dokument)
-        );
-      if (e.utsagn.art === 'foresporselssvar')
-        return ORD.beskrevet.foresporselssvaret(j.brevet(e.dokument));
-      break;
-  }
-  throw new KanIkkeUttrykkes(`${id} har ingen brevtekst som det et utsagn viser til`);
 }
 
 /** Varselet eller kravet en retting gjelder (U-3 i BF-50), uten brevet det står i. */
@@ -1386,23 +330,6 @@ function omtalenAvVarselet(hjemmel: Varselhjemmel, arbeid?: string): string {
   return ORD.omArbeidet(varseletISvaret(hjemmel), hjemmel, arbeid);
 }
 
-/**
- * Det registrerte varselet etter § 32.2 har ingen brevtekst ennå: teksten når et svar viser
- * til det, venter på S-4 i #807, og fra løsningen er påberopelsen varselet (GR-U31).
- */
-function uttrykkbar(hjemmel: Varselhjemmel): Kravvarselhjemmel {
-  if (hjemmel === '32.2')
-    throw new KanIkkeUttrykkes('varselet etter § 32.2 sendt utenfor løsningen har ingen brevtekst');
-  return hjemmel;
-}
-
-/** Brevet har bare varsler, uten krav og svar (VS-U15, beslutningsdelen i VS-U87). */
-const bareVarsler = (d: Pick<Dokument, 'utsagn' | 'krav' | 'svar'>) =>
-  d.utsagn.length > 0 &&
-  d.utsagn.every((x) => x.art === 'varsel') &&
-  !d.krav.length &&
-  !d.svar.length;
-
 /** Hjemmelen for varselet en datoopplysning i et registrert brev gjelder (HF-U1). */
 function varselhjemmel(id: string, j: Journalen): Varselhjemmel {
   const e = j.element(id);
@@ -1411,25 +338,9 @@ function varselhjemmel(id: string, j: Journalen): Varselhjemmel {
 }
 
 /** LV-U4 punkt 3 og 6–13, og VS-U15 og KA-U22 ordrett, og innlegget etter MM-U47 punkt 2. */
-function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
+function utsagnstekst(u: Utsagn, t: Tekst): string {
   const { j, saken, nytt, sak } = t;
   switch (u.art) {
-    case 'varsel': {
-      const hjemmel = uttrykkbar(u.hjemmel);
-      // VS-U15, LV-U19: varslene står alene i brevet (beslutningsdelen i VS-U87). Ellers VS-U34.
-      // U-3 i BF-48 og designdelen i VS-U86: datoen TE oppgir, står etter varselet. VS-U87 punkt
-      // 27: arbeidet står i varselet.
-      const datoen = u.klar_over_utgiftene ? [kunnskapsdatoTekst(u.klar_over_utgiftene)] : [];
-      const ogsaa3412 =
-        varslerOgsaaEtter3412(hjemmel) && hjemmelenGjelder('34.1.2', saken.paaberopelse, regler);
-      if (bareVarsler(nytt))
-        return [
-          ORD.varsel(hjemmel, u.arbeid, sak),
-          ...(ogsaa3412 ? [ORD.ogsaaEtter3412] : []),
-          ...datoen,
-        ].join(' ');
-      throw new KanIkkeUttrykkes('et varsel i et brev fra løsningen står alene i brevet (VS-U15)');
-    }
     case 'aksept': {
       const svar = j.svar(u.gjelder);
       const godtar = ORD.aksept.godtar(
@@ -1454,12 +365,6 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
       const verdi = sporet.trukket(krav);
       return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);
     }
-    case 'foresporsel':
-      // LV-U18 setning 1, ordrett med saken satt inn. Forbeholdet står i eget punkt.
-      return ORD.foresporsel(sak);
-    case 'foresporselssvar':
-      // LV-U18 setning 2. TEs begrunnelse følger som utdypningen.
-      return ORD.foresporselssvar(j.brevet(j.dokumentetTil(u.gjelder)));
     case 'korrigering': {
       // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med partene skrevet fullt
       // ut (`docs/sprak.md`) og henvisningen etter LV-U44.
@@ -1533,8 +438,11 @@ function utsagnstekst(u: Utsagn, t: Tekst, regler: Regelsett): string {
     case 'innlegg':
       // MM-U47 punkt 2 og LV-U53: henvisningen, og partens tekst følger som utdypningen.
       return ORD.innlegg(nytt.avsender, j.brevet(u.gjelder));
+    case 'varsel':
+    case 'foresporsel':
+    case 'foresporselssvar':
     case 'henvisning_til_svar':
-      throw new KanIkkeUttrykkes('henvisningen står i punktet «Forbehold» (GR-U34 punkt 6)');
+      throw new KanIkkeUttrykkes(`${u.art} står bare i et brev i blankettform`);
   }
 }
 
@@ -1722,7 +630,7 @@ export function lagViserTil(
 
 /**
  * VS-U108: et standpunkt om rettidighet i svaret på kravet som brevteksten utelater, viser ikke
- * til noe brev (LV-U88 punkt 9). Teksten avgjøres som i `svarpunkter`.
+ * til noe brev (LV-U88 punkt 9).
  */
 function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
   if (p.art !== 'rettidighet' || erVarselet(s.gjelder, t.j)) return true;
@@ -1830,37 +738,6 @@ const BREVTEKST: { forhold: Sporsbrevtekst } & Record<Kravspor, Kravsporsbrevtek
   vederlag: BREVTEKSTEN_I_VEDERLAGET,
   frist: BREVTEKSTEN_I_FRISTEN,
 };
-
-/** Standpunktene i artene bare ett spor har, med teksten i sporet. */
-type ArtISporene =
-  | keyof typeof STANDPUNKTENE_I_VEDERLAGET
-  | keyof typeof STANDPUNKTENE_I_FORHOLDET
-  | keyof typeof STANDPUNKTENE_I_FRISTEN;
-const I_SPORENE: Standpunktstekster<ArtISporene> = adskilte(
-  adskilte(STANDPUNKTENE_I_FORHOLDET, STANDPUNKTENE_I_VEDERLAGET),
-  STANDPUNKTENE_I_FRISTEN
-);
-
-/** Tekstene i sporene samlet, to om gangen. En art i begge gir typefeil, så den ene ikke skjuler den andre. */
-function adskilte<A extends object, B extends object & Partial<Record<keyof A, never>>>(
-  a: A,
-  b: B
-): A & B {
-  return { ...a, ...b };
-}
-
-const erArtISporene = (p: Standpunkt): p is StandpunktIArt[ArtISporene] =>
-  Object.hasOwn(I_SPORENE, p.art);
-
-function standpunktetISporet<A extends ArtISporene>(
-  art: A,
-  p: StandpunktIArt[A],
-  krav: Krav,
-  s: Svar,
-  j: Journalen
-): string {
-  return I_SPORENE[art](p, krav, s, j);
-}
 
 // ---------- Endringsordren i en EO-sak (EO-U49 punkt 19 og 20) ----------
 

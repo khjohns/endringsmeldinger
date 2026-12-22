@@ -14,7 +14,7 @@ import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
-import { ikkeGittIBrevet, visning } from '../utledning/visning.ts';
+import { visning } from '../utledning/visning.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import type { VarselIKravet } from '../frosset/byggeklosser.ts';
 import { KJERNE } from '../versjon.ts';
@@ -514,34 +514,6 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     expect(tekst).not.toContain('avkall');
   });
 
-  it('uten flere kravposter navngir feltet for begrunnelsen ikke kravposten, og innledningen, oversikten og forbeholdet har ikke noe felt (LV-U71, KA-U53)', () => {
-    expect(
-      punkteneMedBegrunnelse([
-        { gjelder: 'S', punkt: 'innledning', laast: 'Byggherren svarer.' },
-        {
-          gjelder: 'S',
-          punkt: 'oversikt',
-          overskrift: '1. Oversikt',
-          laast: '1. Oversikt\n\nP1\t10',
-        },
-        {
-          gjelder: 'S',
-          punkt: 'P1',
-          overskrift: '2. Vederlagsjustering',
-          laast: '2. Vederlagsjustering\n\nByggherren godkjenner P1 med 10 kr.\n\nP1 nevnt senere.',
-        },
-        {
-          gjelder: 'S',
-          punkt: 'forbehold',
-          overskrift: '3. Forbehold',
-          laast: '3. Forbehold\n\nTekst.',
-        },
-      ])
-    ).toEqual([
-      { punkt: 'P1', overskrift: '2. Vederlagsjustering', foerstIPunktet: '2. Vederlagsjustering' },
-    ]);
-  });
-
   it('svaret på to kravposter med fast sum navngir kravposten i brevet og linjen, og utfallet sier hvilken kravpost som ikke har fast beløp (KA-U57 (c) og (d), KA-U72, OV-U73, svar 6 A)', () => {
     const s = sakMedKrav();
     s.send(
@@ -986,7 +958,6 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       ...SOM_BREV,
       dokumentasjon: [randomUUID()],
     });
-    const innsigelsen = gjeldende(s).dokument;
     const rad = s.send('BH', {
       type: 'revisjon',
       erstatter: gjeldende(s).id,
@@ -995,8 +966,6 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(brevet(rad)).toContain(
       'Byggherren gir opp innsigelsen i byggherrens brev av 5. oktober 2026 mot varselet før oppstart av regningsarbeidet.'
     );
-    // VS-U121: visningen sier ikke bare at varselet kom for sent.
-    expect(ikkeGittIBrevet(s.u(), innsigelsen, 'P2')).toBe(true);
   });
 
   it('VS-U63: et svar lagt til som ikke sier noe om varselet etter punkt 34.4, gir ikke opp innsigelsen (VS-U77 punkt 9 og 12)', () => {

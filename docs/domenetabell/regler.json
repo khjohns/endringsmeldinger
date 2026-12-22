@@ -3476,7 +3476,7 @@
       ],
       "tolkningsstatus": "arbeidshypotese",
       "funksjoner": [
-        "kjerne/spor/forhold/tekst.ts#endringsordretekst"
+        "kjerne/spor/forhold/tekst.ts#beskrivelsenAvPaalegget"
       ],
       "regelkoder": [
         "PAALEGGET_IKKE_BESKREVET"
@@ -3570,7 +3570,7 @@
         "kjerne/utledning/rettingen.ts#datoEtterRettingene",
         "kjerne/utledning/dagene.ts#datoenSomGjelder",
         "kjerne/frosset/brevtekst.ts#utsagnstekst",
-        "kjerne/frosset/brevdeler.ts#gitt"
+        "kjerne/frosset/brevdeler.ts#varseletFoer"
       ],
       "regelkoder": [
         "DATOEN_ER_UENDRET"

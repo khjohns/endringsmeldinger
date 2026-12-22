@@ -45,26 +45,10 @@ export const FORHOLDSSVARETS_ORDLYD = {
   // LV-U41: bestemt form i aksepten, som i trekket.
   svaretGjelder: (navn: string) => `påberopelsen av ${navn.toLowerCase()}`,
   paaberopelsen,
-  innledning: (navn: string, brev: string) =>
-    `Byggherren svarer på totalentreprenørens ${paaberopelsen(navn)} i ${brev}.`,
   // LV-U34: punktene i byggherrens svar, som i skjemaet.
-  varseloverskrift: 'Varselet etter punkt 32.2',
+  varseloverskrift: 'Varselet punkt 32.2',
   forholdsoverskrift: 'Forholdet',
 };
-
-/** Endringsordren som følger av godkjenningen (GR-U14, GR-U15, GR-U32 og LV-U36). */
-export const endringsordrensOrdlyd = (brev: string, beskrivelse: string | null): string => {
-  const kravet = `totalentreprenørens krav i ${brev}`;
-  const innledning =
-    'svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3: byggherren krever at endringen utføres slik pålegget er beskrevet i';
-  return beskrivelse === null
-    ? `${innledning} ${kravet}.`
-    : `${innledning} ${kravet}: «${beskrivelse}».`;
-};
-
-/** Standpunktet ved svikt og andre forhold (LV-U41). */
-export const risikoensOrdlyd = (harRisikoen: boolean, hjemmel: string): string =>
-  `byggherren har ${harRisikoen ? '' : 'ikke '}risikoen for forholdet (NS 8407 punkt ${hjemmel}).`;
 
 /** De øvrige standpunktene, med kontraktens ord (GR-U32, LV-U41). */
 export const FORHOLDSSTANDPUNKTETS_ORDLYD = {

@@ -29,7 +29,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'aksepterIkkeTilbudet anslag bestriderJusteringen datoenErRettet detSaerskilteVarselet enhetspriseneISammendraget foelgen formen girOppIkkeVarslet godkjennerEtterDette godkjennerFastSum godkjent godkjentBeloep godtarIkkeRegelen godtarJusteringen godtarRegelen hovedforutsetningen hvisInnsigelsene hvisSaerskiltITide iDel iTillegg ikkeFrem ikkeTilbud ikkeVarslet innsigelser justering kolonner komITide kostnadsoverslag kravpostene krever kreverITillegg ledd leggesTilGrunn nedenfor ogsaaEtter3412 ogsaaVarsel oppgjoer oppgjoeretFor overskrift pns resten rettet rigg saerskiltITillegg saerskiltNavn saerskiltTillegg saerskiltVarsel subsidiaert sum sumKrevd svarerBarePaaVarselet svarerPaaVarselet svarerPaaVarslenePerPost trekker trekkerSaerskilt utenBeloep utsagnet varselFoerOppstart varselISammendraget varselOmEnhetspriser varselet varseletForPostene varseletGjelder varseletI varselnavn varslene varsler varslerForPosten varslerVederlag varslet varsletForPosten vedlagt',
     TEKSTEN,
   ],
-  ['VEDERLAGET_I_BLANKETTEN.foelgen', 'brevtekst', '34.1.3', TEKSTEN],
+  ['VEDERLAGET_I_BLANKETTEN.foelgen', 'brevtekst', '34.1.2 34.1.3 34.3.3', TEKSTEN],
   [
     'VEDERLAGET_I_BLANKETTEN.formen',
     'brevtekst',
@@ -49,7 +49,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     TEKSTEN,
   ],
   ['VEDERLAGET_I_BLANKETTEN.varselnavn', 'brevtekst', '34.1.2 34.1.3 34.3.3 34.4', TEKSTEN],
-  ['VEDERLAGSSVARETS_ORDLYD.foelgenAvSentVarsel', 'brevtekst', '34.1.2 34.3.3', TEKSTEN],
   ['format/blanketten.ts', 'brevtekst', 'innsigelsesnoekkel', TEKSTEN],
   ['format/brevet.ts', 'brevtekst', 'VARSELPUNKTET', TEKSTEN],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet utelates', TEKSTEN],
@@ -71,7 +70,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['VARSELET_GJELDER', 'brevtekst', '34.1.2 34.1.3', ORDLYDEN],
   ['VARSELET_OG_HJEMMELEN', 'brevtekst', '34.1.2 34.1.3 34.3.3 34.4', ORDLYDEN],
   ['VARSELET_OG_HJEMMELEN.34.1.2', 'brevtekst', 'varselet', ORDLYDEN],
-  ['VEDERLAGSSVARETS_ORDLYD', 'brevtekst', 'foelgenAvSentVarsel', ORDLYDEN],
   ['frosset/ordlyd.ts', 'brevtekst', 'medBeskrivelsen', ORDLYDEN],
   ['frosset/tekst.ts', 'brevtekst', 'AKSEPTFRISTEN', ['frosset/blankettdeler.ts']],
   ['Avsnitt', 'brevtekst', 'oppbygning', ['frosset/brevtekst.ts']],
@@ -82,12 +80,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['frosset/blankettdeler.ts:Blankettdel', 'brevtekst', 'ubetinget', ['frosset/blankett.ts']],
   ['Saken', 'relasjon', 'rettetDato', ['frosset/brevdeler.ts']],
   ['Saken.rettetDato', 'relasjon', '* dato', ['frosset/brevdeler.ts']],
-  [
-    'frosset/brevdeler.ts:varseletFoer',
-    'brevtekst',
-    'iOmtalen rettet vedlagt',
-    ['frosset/brevdeler.ts'],
-  ],
   ['ForhaandsvistBrev', 'kommando', 'inndeling', ['kommandoer/skriving.ts']],
   ['Kilde', 'relasjon', 'dokument element', ['kommandoer/skriving.ts']],
 ];

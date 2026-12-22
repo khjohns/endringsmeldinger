@@ -15,22 +15,17 @@ import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
-  fastSum,
   FRISTKRAV,
   FRIST_FULLT,
   I_SAKEN,
   PAABEROPELSE,
   fristforlengelse,
   laast,
-  iOrdinaerForm,
   sak,
   svar,
   tekst,
-  TREKKET,
   utenFelt,
   VARSLER_OG_KREVER_FRIST,
-  VEDERLAG_DELVIS,
-  vederlagskrav,
 } from './brevsak.ts';
 
 describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U29, LV-U18)', () => {
@@ -58,25 +53,6 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       `1 Forespørselen\n\nByggherren ber etter NS 8407 punkt\u00a033.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet ${I_SAKEN}.\n\nHar totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.\n\nTotalentreprenøren skal svare uten ugrunnet opphold etter mottak av forespørselen. Svarer ikke totalentreprenøren innen denne fristen, tapes kravet på fristforlengelse.`,
     ]);
     expect(rad.data.opplysninger).toBeUndefined();
-  });
-
-  it('en forespørsel lagret i den ordinære formen leses, med forbeholdet i sitt eget punkt (U-3 i BF-47, MM-U2)', () => {
-    const { s, f, rad } = medForesporsel();
-    const punkt = (nr: number, navn: string, overskrift: string) => ({
-      gjelder: f,
-      punkt: navn,
-      overskrift: `${nr}. ${overskrift}`,
-      laast: `${nr}. ${overskrift}\n\nTeksten i punktet.`,
-    });
-    rad.data.brevtekst = [
-      punkt(1, 'foresporsel', 'Forespørselen'),
-      punkt(2, 'forbehold', 'Forbehold'),
-    ];
-    delete rad.data.blankettramme;
-    const annen = sak();
-    annen.send('TE', PAABEROPELSE);
-    rad.data.rammetekst = annen.send('TE', TREKKET).data.rammetekst;
-    expect(s.u().forstaatt).toBe(true);
   });
 
   describe('forbeholdet når byggherren har innsigelser (LV-U76, LV-U77)', () => {
@@ -423,33 +399,6 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       gammel
     );
     expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(gammel);
-  });
-
-  it('i et samlet svar i den ordinære formen nevner standpunktet forespørselen kravet svarer på (LV-U5, LV-U21)', () => {
-    const { s } = medForesporsel();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    s.send('TE', vederlagskrav([fastSum('Ny fundamentering', 125000)]));
-    const rad = iOrdinaerForm(() =>
-      s.send('BH', {
-        type: 'brev',
-        svar: [
-          svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
-          svar(
-            'frist',
-            s.krav('frist'),
-            {
-              ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'),
-              frist_varsel_ok: false,
-              foresporsel_svar_ok: true,
-            },
-            { resultat: 'avslaatt', godkjent_dager: 0 }
-          ),
-        ],
-      })
-    );
-    expect(laast(rad).join('\n\n')).toContain(
-      'Byggherren gjør ikke gjeldende at totalentreprenørens svar på forespørselen etter punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
-    );
   });
 
   it('kravet som svarer på forespørselen, sier det (LV-U18 setning 3), og § 33.6.1 kan ikke påberopes (fjerde ledd)', () => {

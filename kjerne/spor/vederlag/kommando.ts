@@ -67,7 +67,6 @@ import {
   varslerSendtTilOgMed,
   kravpostvarseletStrider,
   kravpostvarslene,
-  utenRegistrertVarselForPosten,
   varseletForKravposten,
   kravetVilleVaertVarselet,
   sisteKunnskapsdato,
@@ -1196,30 +1195,12 @@ function varselForKravposteneISvaret(
   );
 }
 
-/**
- * VS-U121: kravpostene med et standpunkt til varselet etter § 34.4 i svaret på kravet `s`, der
- * saken nå ikke har noe registrert varsel for posten (`varseletForKravposten`). Svaret bare på
- * varselet svarer på et varsel som er gitt.
- */
-function utenRegistrertVarsel(s: Svar, u: Utledning): string[] {
-  const krav = s.bareVarselet ? undefined : u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
-  if (!krav) return [];
-  return s.standpunkter.flatMap((p) =>
-    p.art === 'rettidighet' &&
-    p.hjemmel === '34.4' &&
-    utenRegistrertVarselForPosten(u, krav, p.gjelder)
-      ? [p.gjelder]
-      : []
-  );
-}
-
 export const SKRIVING_I_VEDERLAGET = {
   kravinnhold: (innhold, u, { nyId }) => medKravposter(innhold, u, nyId),
   saksperre: (k, sak) => vedleggetErEtVarsel(k, sak) ?? varselvalgetMangler(k, sak),
   handlingen: medDokumentvarslene,
   postvarsler: kravpostvarslerIBrevet,
   varseletISvaret: varselForKravposteneISvaret,
-  utenRegistrertVarsel,
 } satisfies Sporsskriving;
 
 /**

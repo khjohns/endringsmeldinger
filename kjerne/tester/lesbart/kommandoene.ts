@@ -282,7 +282,6 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
       'utledning/kontroller.ts:kontrollerHenvisningeneTilSvar',
-      'frosset/brevtekst.ts:forbeholdetForForholdet',
     ],
   ],
   [
@@ -761,7 +760,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'frosset',
     'laget',
     [
-      'frosset/brevtekst.ts',
       'frosset/linje.ts',
       'spor/frist/frysing.ts',
       'kommandoer/utkastlag.ts',
@@ -887,7 +885,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Sporsskriving',
     'kommando',
-    'kravinnhold handlingen postvarsler varseletISvaret utenRegistrertVarsel kontekstsperre saksperre',
+    'kravinnhold handlingen postvarsler varseletISvaret kontekstsperre saksperre',
     ['kommandoer/skriving.ts'],
   ],
   // VS-U51, VS-U53: skrivingen gir sporet stegene for en handling med flere rader.
@@ -1319,16 +1317,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['spor/frist/format.ts', 'brevtekst', 'hindringenEtter', ['spor/frist/tekst.ts']],
   // #2280: det et standpunkt rammer et senere lag med, i skjemaet og visningen (OV-U32, OV-U117).
   ['spor/frist/format.ts', 'predikat', 'innsigelsenIFristen', ['spor/frist/kommando.ts']],
-  // LV-U79: lagslinjen i brevet nevner innsigelsen med navn, og bare der den rammer posten.
-  ['spor/frist/format.ts', 'predikat', 'innsigelsenIFristen', ['spor/frist/tekst.ts']],
-  ['InnsigelseIFristen', 'predikat', 'innsigelse', ['spor/frist/tekst.ts']],
-  ['spor/forhold/format.ts', 'predikat', 'innsigelsenIForholdet', ['spor/forhold/tekst.ts']],
-  [
-    'spor/vederlag/format.ts',
-    'predikat',
-    'innsigelsenIVederlaget rammerPosten',
-    ['spor/vederlag/tekst.ts'],
-  ],
+  ['spor/vederlag/format.ts', 'predikat', 'innsigelsenIVederlaget', ['spor/vederlag/tekst.ts']],
   ['spor/forhold/format.ts', 'predikat', 'innsigelsenIForholdet', ['spor/forhold/kommando.ts']],
   [
     'spor/vederlag/format.ts',

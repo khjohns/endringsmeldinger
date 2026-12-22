@@ -2,18 +2,11 @@
   Brevet som lesespalte (Varden, skjerm C og D). Hodet følger LV-U90.
 -->
 <script lang="ts">
-  import type {
-    Avsnitt,
-    Avsnittsdel,
-    Blankettramme,
-    Brevhode,
-    Part,
-    Rammetekst,
-  } from '#kjerne/typer.ts';
+  import type { Avsnitt, Blankettramme, Brevhode, Part, Rammetekst } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import Blankettbrev from './Blankettbrev.svelte';
   import Blankettdel from './Blankettdel.svelte';
-  import { erSumraden, underOverskriften, utenNummeret } from './lesing';
+  import { underOverskriften } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { BREVET } from './tekster';
   import { postadresselinjer, rammetekst as ordeneIDag } from '#kjerne/frosset/brevhode.ts';
@@ -92,25 +85,11 @@
   /** Bunnteksten: avsenderen, som organisasjonen eller parten, og dokumentreferansen. */
   const fra = $derived((ord.avsender.find((l) => !l.dempet) ?? ord.avsender[0]).tekst);
   const postadresse = $derived(postadresselinjer(brevhode));
-  /**
-   * Navnet på tabellen: overskriften i punktet, eller den nærmeste foran, når tabellen står under
-   * overskriften i et annet punkt, som i vederlagskravet (LV-U97 punkt 6).
-   */
-  const tabellnavnet = (i: number): string | undefined => {
-    const o = avsnitt.findLast((a, j) => j <= i && a.overskrift)?.overskrift;
-    return o && utenNummeret(o);
-  };
 </script>
 
-{#snippet delene(deler: Avsnittsdel[])}
-  {#each deler as del, k (k)}
-    {#if del.art === 'lagslinje'}
-      <p class="lagslinje"><b>{del.etikett}</b>{del.fortsettelse ?? ''}</p>
-    {:else if del.art === 'kravpost'}
-      <p class="postlinje"><b>{del.betegnelse}</b>{del.fortsettelse ?? ''}</p>
-    {:else}
-      <p>{del.tekst}</p>
-    {/if}
+{#snippet laast(a: Avsnitt)}
+  {#each underOverskriften(a) as tekst, k (k)}
+    <p>{tekst}</p>
   {/each}
 {/snippet}
 
@@ -174,41 +153,11 @@
         {#each punktene as a, i (i)}
           {#if a.oppbygning?.art === 'blankett'}
             <Blankettdel overskrift={a.overskrift} blankett={a.oppbygning} />
-          {:else if a.punkt !== undefined}
-            {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
-            {#if a.oppbygning?.art === 'tabell'}
-              {@const [kolonner, ...rader] = a.oppbygning.rader}
-              <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
-              <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-              <div class="tabell" role="region" aria-label={tabellnavnet(i)} tabindex="0">
-                <table>
-                  <thead>
-                    <tr>
-                      {#each kolonner as c, m (m)}<th scope="col">{c}</th>{/each}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {#each rader as rad, r (r)}
-                      <tr class:sum={erSumraden(r, rader.length, a.poster)}>
-                        {#each rad as c, m (m)}
-                          {#if m === 0}<th scope="row">{c}</th>{:else}<td>{c}</td>{/if}
-                        {/each}
-                      </tr>
-                    {/each}
-                  </tbody>
-                </table>
-              </div>
-            {:else if a.oppbygning?.art === 'avsnitt'}
-              {@render delene(a.oppbygning.deler ?? [])}
-            {:else}
-              {#each underOverskriften(a) as tekst, k (k)}
-                <p>{tekst}</p>
-              {/each}
-            {/if}
-          {:else if a.oppbygning?.art === 'avsnitt'}
-            {@render delene(a.oppbygning.deler ?? [])}
+          {:else if a.overskrift}
+            <h3>{a.overskrift}</h3>
+            {@render laast(a)}
           {:else}
-            <p>{a.laast}</p>
+            {@render laast(a)}
           {/if}
           {#if a.utdypning}
             {@const parten = partensTekst(a)}
@@ -440,59 +389,6 @@
   .tekst .partstekst .ledetekst + p {
     margin-top: var(--spacing-1);
   }
-  /* Lagslinjen står over standpunktet i laget (LV-U34); etiketten bærer vekten. */
-  .tekst .lagslinje {
-    color: var(--ink-3);
-    font-size: 0.875em;
-  }
-  .tekst .lagslinje b {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .tekst .lagslinje + p {
-    margin-top: var(--spacing-1);
-  }
-  .tekst .postlinje b {
-    font-weight: 600;
-  }
-  /* En skygge i kanten viser at tabellen fortsetter når den rulles på smal skjerm (design-review #1858). */
-  .tabell {
-    overflow-x: auto;
-    margin-top: var(--spacing-2);
-    background:
-      linear-gradient(to right, var(--surface) 30%, transparent) left / 24px 100% no-repeat local,
-      linear-gradient(to left, var(--surface) 30%, transparent) right / 24px 100% no-repeat local,
-      linear-gradient(to right, color-mix(in srgb, var(--ink) 18%, transparent), transparent) left /
-        10px 100% no-repeat scroll,
-      linear-gradient(to left, color-mix(in srgb, var(--ink) 18%, transparent), transparent) right /
-        10px 100% no-repeat scroll;
-  }
-  .tabell:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
-  }
-  .tabell table {
-    border-collapse: collapse;
-    font-variant-numeric: tabular-nums;
-  }
-  .tabell th,
-  .tabell td {
-    padding: var(--spacing-1) var(--spacing-3);
-    border-bottom: var(--rule);
-    text-align: right;
-    white-space: nowrap;
-  }
-  .tabell th[scope='row'],
-  .tabell th:first-child {
-    text-align: left;
-    padding-left: 0;
-  }
-  .tabell thead th {
-    font-weight: 600;
-  }
-  .tabell th[scope='row'] {
-    font-weight: 400;
-  }
   /* LV-U102: avsenderen, postadressen og dokumentreferansen nederst, under en tynn linje, som i PDF-en. */
   /* Referansen står omtrent under Dato og brytes ikke. */
   .bunntekst {
@@ -513,11 +409,6 @@
   }
   .bunntekst span {
     display: block;
-  }
-  .tabell tr.sum > * {
-    font-weight: 600;
-    border-top: 1px solid var(--rule-strong-color);
-    border-bottom: 0;
   }
   @media (max-width: 860px) {
     .brev {

@@ -6,7 +6,6 @@
  * Modulen avgjør ingenting selv.
  */
 
-import { OVERSIKTEN } from '#kjerne/format/brevet.ts';
 import { medMellomrom, tekstenILeddene } from '#kjerne/innganger/blankett.ts';
 import { beloep, tilTall, type Oere } from '#kjerne/regler/beloep.ts';
 import {
@@ -116,13 +115,11 @@ function innsigelserIPosten(svar: Svar, id: string): Postinnsigelse[] {
 
 /**
  * Tabellen over beløpene i svarbrevet, med nøkkelen til posten for hver rad, eller `null` når brevet
- * ikke har den. I en blankett står nummeret i sin egen kolonne, og her sammen med navnet. Merkene til
+ * ikke har den. I brevet står nummeret i sin egen kolonne, og her sammen med navnet. Merkene til
  * fotnotene er ikke med: vilkårene står ved beløpet i laget.
  */
 function oversiktenI({ avsnitt }: Brevet): Pick<KravetOgSvaret, 'tabell' | 'postradene'> | null {
-  for (const { punkt, oppbygning, poster } of avsnitt ?? []) {
-    if (punkt === OVERSIKTEN && oppbygning?.art === 'tabell')
-      return { tabell: oppbygning.rader, postradene: poster ?? [] };
+  for (const { oppbygning } of avsnitt ?? []) {
     if (oppbygning?.art !== 'blankett') continue;
     const t = oppbygning.ruter.find((x) => x.art === 'tabell' && x.gjelder === 'kravpost');
     if (t?.art !== 'tabell') continue;
