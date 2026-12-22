@@ -92,6 +92,14 @@
       "handling": "krav",
       "spor": "vederlag",
       "belop": 100000,
+      "varsler": [
+        {
+          "hjemmel": "34.1.2",
+          "dokument": {
+            "sendt": "2026-09-20"
+          }
+        }
+      ],
       "navn": "K-v1"
     },
     {
@@ -264,6 +272,11 @@
       "dato": "2026-12-22",
       "forhold": "#3224, oppdragsgiver 22.12",
       "hva": "Varslene gitt før oppgis i kravet (U-8, D-9–D-11). Forløpet er prøvd av oppdragsgiver i demoruta med ?varsler; kjernen tar ikke imot varslene etter punkt 34.1.2 og 34.1.3 i kravet ennå (G-14, G-15)."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3224",
+      "hva": "Kjernen tar imot varslene etter punkt 34.1.2 og 34.1.3 i kravet (G-14, G-15). Vederlagskravet i forløpet oppgir et varsel etter punkt 34.1.2 gitt før."
     }
   ]
 }
