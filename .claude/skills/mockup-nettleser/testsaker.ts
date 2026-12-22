@@ -37,14 +37,14 @@ export type Testsak = {
 /** Bildene av et brev i brevtråden for sporet, som totalentreprenøren ser det. */
 async function brevetITraaden(
   { te, saksrute, ut }: { te: Side; saksrute: string; ut: string },
-  { spor, knapp, tekst, fil }: { spor: 'vederlag' | 'frist'; knapp: RegExp; tekst: RegExp; fil: string }
+  { knapp, tekst, fil }: { knapp: RegExp; tekst: RegExp; fil: string }
 ) {
   for (const [bredde, navn] of [
     [1440, `${fil}.png`],
     [390, `${fil}-390.png`],
   ] as const) {
     await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
-    await te.goto(`${saksrute}?spor=${spor}`);
+    await te.goto(saksrute);
     const brevet = te.getByRole('list', { name: /^Brevene/ }).getByRole('button', { name: knapp }).first();
     await brevet.waitFor({ timeout: 30_000 });
     if ((await brevet.getAttribute('aria-expanded')) !== 'true') await brevet.click();
@@ -271,7 +271,6 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     iNettleseren: (n) =>
       brevetITraaden(n, {
-        spor: 'vederlag',
         knapp: /Svar på krav/,
         tekst: /Innsigelser mot hele kravet/,
         fil: 'felles-innsigelser-te',
@@ -319,7 +318,6 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     iNettleseren: (n) =>
       brevetITraaden(n, {
-        spor: 'vederlag',
         knapp: /[Kk]rav om vederlagsjustering/,
         tekst: /Kravet erstatter/,
         fil: 'ny-versjon-te',
@@ -374,7 +372,6 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     iNettleseren: (n) =>
       brevetITraaden(n, {
-        spor: 'frist',
         knapp: /Svar på krav/,
         tekst: /måtte forstå/,
         fil: 'tre-innsigelser-te',
@@ -1555,7 +1552,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     // Sidene for fristen og vederlaget, der raden får flaten for sporets del av brevet (MM-U10).
     async iNettleseren({ te, saksrute, ut }) {
       for (const spor of ['frist', 'vederlag']) {
-        await te.goto(`${saksrute}?spor=${spor}`);
+        await te.goto(saksrute);
         await te.getByRole('list', { name: 'Brevene, nyeste først' }).waitFor({ timeout: 30_000 });
         await te.screenshot({ path: `${ut}/traaden-${spor}.png`, fullPage: true });
       }
