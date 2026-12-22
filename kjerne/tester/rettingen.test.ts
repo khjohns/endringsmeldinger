@@ -501,6 +501,27 @@ describe('varselet i et krav fra løsningen (LV-U83, endret av MM-U63)', () => {
     ]);
   });
 
+  it('vederlagskravet i blankettform sier den rettede datoen én gang, med brevet den ble opplyst i (LV-U92)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    rett(s, utsagnet(s.send('TE', registrer('34.1.3', '2026-09-28'))), '2026-10-01');
+    const kravet = laastTekst(
+      s.send('TE', {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: {
+          kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100000 }],
+          saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 50000 } },
+        },
+      })
+    )!
+      .join(' ')
+      .replaceAll('\u00a0', ' ');
+    expect(kravet).toContain('i totalentreprenørens brev av 1. oktober 2026');
+    expect(kravet).toContain('Totalentreprenøren har opplyst datoen for varselet i brev');
+    expect(kravet.split('1. oktober 2026')).toHaveLength(2);
+  });
+
   it('kontrollsak: uten en retting sier kravet datoen som før', () => {
     const { s } = medVarselet();
     expect(laastTekst(s.send('TE', FRISTKRAV_FRA_LOESNINGEN))).toEqual([

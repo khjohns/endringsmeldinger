@@ -340,7 +340,7 @@ export class Blankettbygger {
   }
 
   /** «hvis byggherren har risikoen og varselet kom i tide», til kolonner, fotnoter og tallrader. */
-  hvis(vilkaarene: readonly Forutsetning[] = this.forholdet): string {
+  hvis(vilkaarene: readonly Pick<Forutsetning, 'hvis'>[] = this.forholdet): string {
     return ORD.hvis(liste(vilkaarene.map((v) => v.hvis)));
   }
 

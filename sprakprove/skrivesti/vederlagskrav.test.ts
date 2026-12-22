@@ -29,7 +29,12 @@ import {
 import { somJournal } from '../../src/lib/kjernesak/journal.ts';
 import type { Kjernesak } from '../../src/lib/api/kjerne.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import type { Brevhode } from '../../kjerne/typer.ts';
+import { partensTekster } from '../../kjerne/format/blanketten.ts';
+import type { Avsnitt, Brevhode } from '../../kjerne/typer.ts';
+
+/** Partens tekster i brevet, med punktet hver av dem står i. */
+const partstekstene = (avsnitt: Avsnitt[]) =>
+  avsnitt.flatMap((a) => partensTekster(a).map((x) => [a.punkt, x.tekst]));
 
 const { paaberopelse: PAABEROPELSE } = kommandoene(
   {
@@ -134,15 +139,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vederlagskravet med kravposter mot TS-se
     expect(tekst).not.toBeNull();
 
     const lagret = (await hent(sakId)).journal.at(-1)!;
-    const avsnitt = lagret.data.brevtekst as {
-      punkt?: string;
-      laast: string;
-      utdypning?: string;
-    }[];
+    const avsnitt = lagret.data.brevtekst as Avsnitt[];
     expect(avsnitt.map((a) => a.laast)).toEqual(tekst);
     // Utdypningen for hele vederlagskravet er begrunnelsen (LV-U74).
-    if (utdypning) expect(avsnitt.at(-1)).toMatchObject({ punkt: 'begrunnelse', utdypning });
-    else expect(avsnitt.every((a) => a.utdypning === undefined)).toBe(true);
+    expect(partstekstene(avsnitt)).toEqual(utdypning ? [['begrunnelse', utdypning]] : []);
   });
 
   it('serveren lagrer forbeholdet i feltet `forbehold` etter begrunnelsen (KA-U82, LV-U74)', async () => {
@@ -152,15 +152,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('vederlagskravet med kravposter mot TS-se
     const { svar, tekst } = await send(sakId, { ...vederlagskrav(250000, utdypning), forbehold });
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
 
-    const avsnitt = (await hent(sakId)).journal.at(-1)!.data.brevtekst as {
-      punkt?: string;
-      laast: string;
-      utdypning?: string;
-    }[];
+    const avsnitt = (await hent(sakId)).journal.at(-1)!.data.brevtekst as Avsnitt[];
     expect(avsnitt.map((a) => a.laast)).toEqual(tekst);
-    expect(avsnitt.slice(-2)).toMatchObject([
-      { punkt: 'begrunnelse', utdypning },
-      { punkt: 'forbehold', utdypning: forbehold },
+    expect(partstekstene(avsnitt)).toEqual([
+      ['begrunnelse', utdypning],
+      ['forbehold', forbehold],
     ]);
   });
 

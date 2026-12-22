@@ -79,6 +79,7 @@
     lagfeil = false,
     begrunnelseKreves = null,
     begrunnelserISkjemaet = [],
+    begrunnelserUtenTema = [],
     skjemapunkter,
     onbrevkontroll,
     onforkast,
@@ -127,6 +128,8 @@
     begrunnelseKreves?: { punktene: readonly string[]; grunn: string; mangler: string } | null;
     /** Brevpunktene skjemaet har plass til og om de er besvart før kjernen kan lage brevet. */
     begrunnelserISkjemaet?: readonly BegrunnelseISkjemaet[];
+    /** Punktene med felt ved spørsmålet som ikke er et tema i skjemaet, som en innsigelse (BL-20). */
+    begrunnelserUtenTema?: readonly string[];
     skjemapunkter: readonly Skjemapunkt[];
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     /** BH har bekreftet at utkastet skal forkastes. */
@@ -303,7 +306,9 @@
   const feltene = $derived(
     brevMedTekst ? punktene : begrunnelserISkjemaet.filter((punkt) => punkt.besvart)
   );
-  const vedSpoersmaalene = $derived(new Set(begrunnelserISkjemaet.map((p) => p.punkt)));
+  const vedSpoersmaalene = $derived(
+    new Set([...begrunnelserISkjemaet.map((p) => p.punkt), ...begrunnelserUtenTema])
+  );
   const felteneSist = $derived(feltene.filter((p) => !vedSpoersmaalene.has(p.punkt)));
 
   const begrunnelseId = (punkt: string) => `${uid}-begrunnelse-${punkt}`;

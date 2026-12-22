@@ -264,6 +264,12 @@ export const VEDERLAGET_I_BLANKETTEN = {
     brevet,
     ` opplyst at varselet ble sendt ${dato}.`,
   ],
+  /** LV-U92: datoen i omtalen av varselet er den rettede. */
+  datoenErRettet: (brevet: Blankettledd): Setning => [
+    ' Totalentreprenøren har opplyst datoen for varselet i ',
+    brevet,
+    '.',
+  ],
   /** Varselet alene i brevet (eksempel 8 A, BL-23). */
   utsagnet: (hjemmel: Exclude<Vederlagsvarselhjemmel, '34.1.2'>, arbeid: string | undefined) =>
     ({
@@ -299,10 +305,16 @@ export const VEDERLAGET_I_BLANKETTEN = {
   sumKrevd: 'Sum krevd med fast beløp',
   iTillegg: {
     enhetspriser: 'oppgjør etter kontraktens enhetspriser',
+    justert: 'oppgjør etter justerte enhetspriser',
     regningsarbeid: 'oppgjør etter regning',
-  } satisfies Record<Beregningsregelen, string>,
+  } satisfies Record<Beregningsregelen | 'justert', string>,
   kreverITillegg: (oppgjoer: string) => `Totalentreprenøren krever i tillegg ${oppgjoer}.`,
   oppgjoeretFor: (oppgjoeret: string, postene: string) => `${oppgjoeret} for ${postene}`,
+  /** OV-U115 punkt 3. */
+  saerskiltITillegg: 'Den særskilte vederlagsjusteringen kommer i tillegg.',
+  /** OV-U115 punkt 4. */
+  ikkeTilbud: (postene: string, flere: boolean) =>
+    `Kravet for ${postene} er ikke et tilbud, fordi ${flere ? 'postene' : postene} gjøres opp etter en beregningsregel.`,
   trekker: (post: string, brevet: Blankettledd): Setning => [
     `Totalentreprenøren trekker kravet i ${post}, fremsatt i `,
     brevet,
@@ -320,11 +332,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
   /** «varselet i brev 2 av <dato>», uten brevet når det er kravet svaret gjelder. */
   varseletI: (varselet: string, brevet: Blankettledd | null): Setning =>
     brevet ? [`${varselet} i `, brevet] : [varselet],
-  varseletBleGittI: (post: string, brevet: Blankettledd): Setning => [
-    `Varselet for ${post} ble gitt i `,
-    brevet,
-    '.',
-  ],
   detSaerskilteVarselet: 'det særskilte varselet',
   ogsaaVarsel: (hjemmel: Vederlagsvarselhjemmel, arbeid: string | undefined) =>
     ` (${VARSELET_OG_HJEMMELEN[hjemmel].varselet}${medBeskrivelsen(hjemmel, arbeid)})`,
@@ -424,8 +431,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
         : hjemmel === '34.4'
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
           : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} kom for sent.`,
-    justeringen: (godtar: boolean) =>
-      `Byggherren ${godtar ? 'godtar' : 'bestrider'} at enhetsprisene${godtar ? '' : ' skal'} justeres.`,
+    justeringen: (godtar: boolean, hvis: string | null) =>
+      `Byggherren ${godtar ? 'godtar' : 'bestrider'} at enhetsprisene${godtar ? '' : ' skal'} justeres${hvis === null ? '' : ` ${hvis}`}.`,
     /** VS-U108: brevet har ikke noe standpunkt til varselet. */
     ingen: 'Byggherren har svart på varselet.',
   },
@@ -443,5 +450,22 @@ export const VEDERLAGET_I_BLANKETTEN = {
     `Byggherren svarer bare på varselet i totalentreprenørens krav om ${KRAVET_OM} i `,
     brevet,
     '. Byggherren har ikke tatt stilling til kravet.',
+  ],
+  /** VS-U113: `gitt` er brevet varselet for posten ble gitt i, eller `null` for kravet. */
+  svarerPaaVarslenePerPost: (
+    varslene: readonly (readonly [post: string, gitt: Blankettledd | null])[],
+    kravet: Blankettledd
+  ): Setning => [
+    'Byggherren svarer bare på ',
+    ...varslene.flatMap(
+      ([post, gitt], i): Setning => [
+        i === 0 ? '' : i === varslene.length - 1 ? ', og ' : ', ',
+        `varselet for ${post}, som ble gitt i `,
+        gitt ?? 'kravet',
+      ]
+    ),
+    `. Byggherren har ikke tatt stilling til totalentreprenørens krav om ${KRAVET_OM} i `,
+    kravet,
+    '.',
   ],
 };

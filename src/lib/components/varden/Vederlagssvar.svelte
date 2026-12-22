@@ -778,6 +778,7 @@
   {mangler}
   {postliste}
   {begrunnelserISkjemaet}
+  begrunnelserUtenTema={[innsigelsesnoekkel(SAERSKILT, '34.1.3')]}
   {skjemapunkter}
   stopp={hinder ? SKJEMA.ikkeStoettetHinder(hinder) : null}
   {onbrevkontroll}

@@ -11728,7 +11728,7 @@ const MUTASJONER: Mutasjon[] = [
       'begrunnelsen for innsigelsen mot det særskilte varselet står ikke i brevet for seg (BL-20)',
     endringer: [
       [
-        "if (medTall && x.art === 'rettidighet' && x.hjemmel === '34.1.3' && !x.iTide)",
+        "if (medTall && rutene.length && x.art === 'rettidighet' && x.hjemmel === '34.1.3')",
         'if (false)',
       ],
     ],
@@ -11747,7 +11747,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     feilklasse:
       'svaret bare på varselet sier ikke at varselet ble gitt i et tidligere brev (VS-U113)',
-    endringer: [['            ...varseletGittFoer(p, krav, b),\n', '']],
+    endringer: [['  return varslene.every((v) => v.krav === krav.id)\n', '  return true\n']],
     mal: ['E1 er varselet for P1 i K1: byggherren kan svare bare på varselet'],
   },
   {
@@ -11761,6 +11761,27 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['uten kontraktsforkortelse vises det til påberopelsen med brevnummeret'],
+  },
+  {
+    id: 'F3162k',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: 'kravet sier ikke at den særskilte justeringen kommer i tillegg (OV-U115 punkt 3)',
+    endringer: [['[BLANKETT.saerskiltITillegg]', '[]']],
+    mal: ['den særskilte justeringen kommer i tillegg også når ingen kravpost har beløp'],
+  },
+  {
+    id: 'F3162l',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: 'sammendraget sier ikke hva justeringen av enhetsprisene forutsetter (LV-U107)',
+    endringer: [['x.godtar && vilkaarene.length ? b.hvis(vilkaarene) : null', 'null']],
+    mal: ['sammendraget har standpunktene per post og det justeringen forutsetter'],
+  },
+  {
+    id: 'F3162m',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: 'sammendraget utelater postene uten fast sum når en annen post har beløp (BL-11)',
+    endringer: [['(!godkjente.length || x.p.krevd === null)', '!godkjente.length']],
+    mal: ['sammendraget har postene uten fast sum og begge beløpene'],
   },
 ];
 /** En kopi av arbeidstreet. */

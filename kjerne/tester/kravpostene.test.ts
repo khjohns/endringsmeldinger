@@ -1712,6 +1712,8 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
           'P1\tGraving\tSpesifisert tilbud punkt 34.2.1\t125 000 kr',
           'P2\tPumping\tRegningsarbeid punkt 34.4\tEtter regning',
         ].join('\n'),
+        // OV-U115 punkt 4.
+        'Kravet for P2 er ikke et tilbud, fordi P2 gjøres opp etter en beregningsregel.',
       ].join('\n\n')
     );
   });

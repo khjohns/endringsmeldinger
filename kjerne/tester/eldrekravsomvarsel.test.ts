@@ -95,8 +95,8 @@ const BREVET_26 =
 const VARSLER_NAA =
   'Totalentreprenøren varsler at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4).';
 /** VS-U96 punkt 39: innledningen i svaret bare på varselet. */
-const BARE_VARSELET = (kravet: string) =>
-  `Byggherren svarer bare på varselet i totalentreprenørens krav om justering av vederlaget i ${kravet}. Byggherren har ikke tatt stilling til kravet.`;
+const IKKE_TATT_STILLING = (kravet: string) =>
+  `Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i ${kravet}.`;
 
 /**
  * Hendelsesrekken i punkt 1 i #2766: K1 lagt til, sendt 30.9, med P1 til fast sum, og to eldre krav
@@ -379,8 +379,9 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     expect(varseletForKravposten(sakenNaa(u), kravversjonen(u, k1), p)).toBe(e1);
     expect(kravposteneSomVarsler(u, k1)).toEqual([{ id: p, hjemmel: '34.4' }]);
     const tekst = laast(s.send('BH', bareVarselet(k1, p))).join(' ');
-    expect(tekst).toContain(BARE_VARSELET('brev 2 av 5. oktober 2026'));
-    expect(tekst).toContain('i totalentreprenørens brev av 26. september 2026');
+    expect(tekst).toContain(
+      `Byggherren svarer bare på varselet for P1, som ble gitt i totalentreprenørens brev av 26. september 2026. ${IKKE_TATT_STILLING('brev 2 av 5. oktober 2026')}`
+    );
   });
 
   it('P1 med varselet i E1 og P2 med varselet i K1: brevet sier hvor hvert varsel ble gitt (VS-U113)', () => {
@@ -423,9 +424,9 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
         ],
       })
     ).join(' ');
-    // Varselet for P2 er gitt i kravet innledningen viser til.
-    expect(tekst).toContain(BARE_VARSELET('brev 2 av 5. oktober 2026'));
-    expect(tekst).toContain('i totalentreprenørens brev av 26. september 2026');
+    expect(tekst).toContain(
+      `Byggherren svarer bare på varselet for P1, som ble gitt i totalentreprenørens brev av 26. september 2026, og varselet for P2, som ble gitt i kravet. ${IKKE_TATT_STILLING('brev 2 av 5. oktober 2026')}`
+    );
   });
 
   it('svaret bare på varselet i K2 med bare standpunktet til justeringen sier at varselet ble gitt i K1 (VS-U113, VS-U110)', () => {
@@ -460,8 +461,9 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
         ],
       })
     ).join(' ');
-    expect(tekst).toContain(BARE_VARSELET('brev 3 av 4. oktober 2026'));
-    expect(tekst).toContain('i brev 2 av 3. oktober 2026');
+    expect(tekst).toContain(
+      `Byggherren svarer bare på varselet for P1, som ble gitt i brev 2 av 3. oktober 2026. ${IKKE_TATT_STILLING('brev 3 av 4. oktober 2026')}`
+    );
   });
 
   it('kontrollsak: med P1 til fast sum i E1 er K1 varselet, og svaret bare på varselet godtas', () => {
@@ -495,8 +497,9 @@ describe('punkt 3 i #2766: svaret bare på varselet i en kravversjon som ikke se
     expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
     const rad = s.send('BH', bareVarselet(k2, p));
     const tekst = laast(rad).join(' ');
-    expect(tekst).toContain(BARE_VARSELET('brev 3 av 4. oktober 2026'));
-    expect(tekst).toContain('i brev 2 av 3. oktober 2026');
+    expect(tekst).toContain(
+      `Byggherren svarer bare på varselet for P1, som ble gitt i brev 2 av 3. oktober 2026. ${IKKE_TATT_STILLING('brev 3 av 4. oktober 2026')}`
+    );
     // LV-U49: «Deres ref.» viser også til brevet med varselet.
     expect(rad.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
   });
