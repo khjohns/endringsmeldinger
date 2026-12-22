@@ -79,7 +79,7 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(screen.queryByRole('region', { name: 'Varsler og datoer' })).toBeNull();
   });
 
-  it('hovedvalget åpner skjemaet for kravet med meldingen om det første kravet under brevtittelen, og registreringen av varselet er unntaket på raden i «Varslene» (U-3, OV-U3)', async () => {
+  it('hovedvalget åpner skjemaet for kravet med meldingen om det første kravet under brevtittelen, og «Varselet er gitt før» er unntaket på raden i «Varslene», uten at kravet forlates (U-3 og U-8, OV-U3)', async () => {
     await vis('sporene-er-tomme', 'TE', 'vederlag');
     await fireEvent.click(screen.getByRole('button', { name: 'Send krav om vederlagsjustering' }));
     const skjema = within(await screen.findByRole('form'));
@@ -95,22 +95,16 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(raden.getByText('Gis i dette brevet.')).toBeTruthy();
     // #3017: virkningen står når varselet gis i brevet, også uten datoen for klar over forholdet.
     expect(raden.getByText('Kravet tapes hvis varselet kommer for sent.')).toBeTruthy();
-    // Lenken åpner skjemaet for varselet etter punkt 34.1.2, som registrering (#2010, #2430).
     await fireEvent.click(
       raden.getByRole('button', {
         name: 'Varselet er gitt før',
         description: 'Varsel om vederlagsjustering',
       })
     );
-    const varselet = within(await screen.findByRole('form'));
+    expect(raden.getByLabelText('Datoen det ble sendt')).toBeTruthy();
+    expect(raden.queryByRole('button', { name: 'Send varselet nå' })).toBeNull();
     expect(
-      varselet.getByRole('heading', {
-        level: 2,
-        name: /^Registrer et varsel sendt på annen måte/,
-      })
-    ).toBeTruthy();
-    expect(
-      varselet.getByRole('heading', { name: /^1\.\s*Varsel om vederlagsjustering/ })
+      screen.getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
     ).toBeTruthy();
   });
 
@@ -210,34 +204,6 @@ describe('varselet alene og utkastet til kravet (#3223)', () => {
   const dagene = async () =>
     ((await screen.findByLabelText('Antall dager du krever')) as HTMLInputElement).value;
 
-  it('forkastes varselet etter punkt 34.1.2, kommer TE tilbake til kravet slik det var', async () => {
-    await vis('sporene-er-tomme', 'TE', 'vederlag');
-    await fireEvent.click(knapp('Send krav om vederlagsjustering'));
-    await fireEvent.input(await screen.findByLabelText('Beskrivelse av posten'), {
-      target: { value: 'Graving ved kum 4' },
-    });
-    await fireEvent.click(knapp('Varselet er gitt før'));
-    await screen.findByRole('heading', { name: /^Registrer et varsel sendt på annen måte/ });
-    await forkast();
-    expect(
-      await screen.findByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
-    ).toBeTruthy();
-    expect(screen.getAllByText(/Graving ved kum 4/).length).toBeGreaterThan(0);
-    expect(screen.getByText('Utkastet til varselet er forkastet.')).toBeTruthy();
-    expect(knapp('Varselet er gitt før')).toBeTruthy();
-  });
-
-  it('er kravet tomt, forkastes begge, og TE kommer til saken', async () => {
-    await vis('sporene-er-tomme', 'TE', 'vederlag');
-    await fireEvent.click(knapp('Send krav om vederlagsjustering'));
-    await fireEvent.click(await screen.findByRole('button', { name: 'Varselet er gitt før' }));
-    await screen.findByRole('heading', { name: /^Registrer et varsel sendt på annen måte/ });
-    await forkast();
-    expect(await screen.findByText('Utkastet er forkastet.')).toBeTruthy();
-    expect(screen.queryByRole('form')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Fortsett utkastet' })).toBeNull();
-  });
-
   it('sendes varselet etter punkt 33.4 alene, står kravet om fristforlengelse', async () => {
     await skrivFristkravet();
     await tilFristvarselet();
@@ -277,18 +243,77 @@ describe('varselet alene og utkastet til kravet (#3223)', () => {
     expect(await screen.findByText('Utkastet er forkastet.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Fortsett utkastet' })).toBeNull();
   });
+});
 
-  it('velger TE «Varselet er gitt før» igjen etter forkastingen, står ikke kvitteringen over det nye varselet', async () => {
+describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228)', () => {
+  const knapp = (name: string | RegExp) => screen.getByRole('button', { name });
+  const KRAVET = 'Krav om vederlagsjustering';
+  const VARSELET = 'Varsel';
+  const utkastet = (tittel: string) =>
+    screen
+      .queryAllByRole('region', { name: 'Utkast' })
+      .find((x) => within(x).queryByRole('heading', { name: tittel }));
+  const fortsett = (tittel: string) =>
+    fireEvent.click(within(utkastet(tittel)!).getByRole('button', { name: 'Fortsett utkastet' }));
+  const forkast = async () => {
+    await fireEvent.click(knapp('Forkast utkast'));
+    const dialog = within(await screen.findByRole('dialog'));
+    await fireEvent.click(dialog.getByRole('button', { name: 'Forkast utkast' }));
+    await screen.findByText('Utkastet er forkastet.');
+  };
+  const arbeidet = async () =>
+    ((await screen.findByLabelText('Arbeidet varselet gjelder')) as HTMLInputElement).value;
+
+  async function skrivBegge() {
     await vis('sporene-er-tomme', 'TE', 'vederlag');
-    await fireEvent.click(knapp('Send krav om vederlagsjustering'));
+    await fireEvent.click(knapp('Send varsel før regningsarbeidet settes i gang'));
+    await fireEvent.click(await screen.findByRole('button', { name: /^Endre varsel før/ }));
+    await fireEvent.input(screen.getByLabelText('Arbeidet varselet gjelder'), {
+      target: { value: 'Graving ved kum 9' },
+    });
+    await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+    await fireEvent.click(await screen.findByRole('button', { name: /^Send krav om vederlags/ }));
     await fireEvent.input(await screen.findByLabelText('Beskrivelse av posten'), {
       target: { value: 'Graving ved kum 4' },
     });
-    await fireEvent.click(knapp('Varselet er gitt før'));
+  }
+
+  it('forkastes kravet, står utkastet til varslene', async () => {
+    await skrivBegge();
     await forkast();
-    await screen.findByText('Utkastet til varselet er forkastet.');
-    await fireEvent.click(knapp('Varselet er gitt før'));
-    await screen.findByRole('heading', { name: /^Registrer et varsel sendt på annen måte/ });
-    expect(screen.queryByText('Utkastet til varselet er forkastet.')).toBeNull();
+    expect(utkastet(KRAVET)).toBeUndefined();
+    await fortsett(VARSELET);
+    await fireEvent.click(await screen.findByRole('button', { name: /^Endre varsel før/ }));
+    expect(await arbeidet()).toBe('Graving ved kum 9');
+  });
+
+  it('forkastes varslene, står utkastet til kravet', async () => {
+    await skrivBegge();
+    await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
+    await fortsett(VARSELET);
+    await screen.findByRole('heading', { name: 'Varslene i brevet' });
+    await forkast();
+    expect(utkastet(VARSELET)).toBeUndefined();
+    await fortsett(KRAVET);
+    expect((await screen.findAllByText(/Graving ved kum 4/)).length).toBeGreaterThan(0);
+  });
+
+  it('sendes kravet, står utkastet til varslene, og totalentreprenøren kan forkaste det (oppdragsgiver 22.12)', async () => {
+    await skrivBegge();
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await fireEvent.input(screen.getByLabelText('Beløpet du krever'), {
+      target: { value: '10 000' },
+    });
+    await fireEvent.click(knapp('Se brevet før sending'));
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(knapp('Send til byggherren'));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    expect(utkastet(KRAVET)).toBeUndefined();
+    await fortsett(VARSELET);
+    await screen.findByRole('heading', { name: 'Varslene i brevet' });
+    await forkast();
+    expect(utkastet(VARSELET)).toBeUndefined();
   });
 });

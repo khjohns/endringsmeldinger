@@ -13,8 +13,8 @@ import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { vedleggskart } from './nysak';
 import { beloepet, definert } from './kommandoer';
 import {
-  erTomKorrespondanse,
   korrespondansefeilene,
+  korrespondansenoekkel,
   registreringen,
   tomKorrespondanse,
   type Korrespondansevalg,
@@ -22,7 +22,6 @@ import {
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { KRAVSKJEMA, KUNNSKAPSDATO } from './tekster';
 import type { Mangel } from './mangler';
-import type { Varslingsvalg } from './vederlagsvarsel';
 
 /**
  * Det TE oppgir om varselet for en kravpost som kravet ellers er varselet for (VS-U50, D-19):
@@ -69,7 +68,7 @@ export interface Kravpostvalg extends Oppgjoersvalg {
 export type Kravetsvarsel = '34.1.2' | '34.1.3';
 export const KRAVETS_VARSLER = ['34.1.2', '34.1.3'] as const satisfies readonly Kravetsvarsel[];
 
-/** Et varsel gitt før, som følger kravet i kommandoen (#3224). */
+/** Et varsel gitt før, som følger kravet i kommandoen (`varsler` i kjernen). */
 export interface VarseletFoerKravet {
   hjemmel: Kravetsvarsel;
   klar_over_utgiftene?: string;
@@ -84,7 +83,7 @@ interface Beholdtvarsel {
 
 export interface Kravvalg {
   poster: Kravpostvalg[];
-  /** Varslene etter punkt 34.1.2 og 34.1.3 gitt før. Bare i demoruta (#3224). */
+  /** Varslene etter punkt 34.1.2 og 34.1.3 gitt før (U-8 i BF-51). */
   varsler?: Partial<Record<Kravetsvarsel, Varselvalg>>;
   /**
    * Det TE fylte ut om et varsel gitt før, når valget er angret eller byttet (U-8 i BF-51).
@@ -99,9 +98,6 @@ export interface Kravvalg {
   forbehold: string;
   /** Teller for nøklene til nye poster. */
   nye: number;
-  /** «Bare varsle, uten krav» (U-1 i BF-37). Varslene står når TE bytter til kravet og tilbake. */
-  hva?: 'krav' | 'varsel';
-  varsling?: Varslingsvalg;
 }
 
 /**
@@ -329,20 +325,13 @@ export function varselvalgetGittFoer(v: Kravvalg, rad: string): Varselvalg {
   return dokumentetPaaRaden(v, rad);
 }
 
-/** TE har fylt ut noe om et varsel gitt før, så utkastet til kravet ikke er tomt (U-8 i BF-51). */
-export const harVarselIUtkastet = (v: Kravvalg): boolean =>
-  [
-    ...Object.values(v.varsler ?? {}),
-    ...Object.values(v.beholdt ?? {}).flatMap((b) => [b.valg, b.dokument]),
-  ].some((x) => !!x && (x.art === 'dokument' ? !erTomKorrespondanse(x) : x.art !== 'kravet'));
-
 /** Tar varselet ut av skjemaet når kravposten eller den særskilte posten fjernes. */
 export function fjernVarselvalget(v: Kravvalg, rad: string) {
   beholdDokumentet(v, rad);
   if (v.varsler && rad in v.varsler) v.varsler = { ...v.varsler, [rad]: undefined };
 }
 
-/** Varslene kommandoen har med fordi de er gitt før kravet (#3224). `gis` er dem kravet ellers gir. */
+/** Varslene kommandoen har med fordi de er gitt før kravet (D-9 i BF-51). `gis` er dem kravet ellers gir. */
 export const varsleneFoerKravet = (
   v: Kravvalg,
   gis: readonly Kravetsvarsel[]
@@ -392,6 +381,50 @@ export function manglerIVarslene(
       tekst: KRAVSKJEMA.iVarselet(hjemmel, t),
       ved: t,
     }));
+  });
+}
+
+/**
+ * Radene som oppgir samme dokument som en annen rad, med andre opplysninger om det. Kjernen avviser
+ * det (VS-U51, D-11 i BF-51). `rader` er radene med varselet gitt før, og `navnet` gir betegnelsen på
+ * en kravpost. Bare radene som viser feltene for dokumentet, er med.
+ */
+export function likeDokumenterOppgittUlikt(
+  v: Kravvalg,
+  rader: readonly string[],
+  prefiks: string,
+  navnet: (p: Kravpostvalg) => string
+): Mangel[] {
+  const oppgitt = rader.flatMap((rad) => {
+    const valg = varselvalgetPaa(v, rad);
+    const dokument =
+      valg?.art === 'samme' && !egetDokument(v, valg.som) ? dokumentetFra(v, valg.som) : valg;
+    if (dokument?.art !== 'dokument' || korrespondansefeilene(dokument, 'varsel').length) return [];
+    const filene = new Set(dokument.vedlegg.map((x) => x.innhold_sha256));
+    return [
+      {
+        rad,
+        filene: JSON.stringify([...filene].sort()),
+        opplysningene: JSON.stringify({ ...registreringen(dokument), dokumentasjon: null }),
+      },
+    ];
+  });
+  return oppgitt.flatMap(({ rad, filene, opplysningene }) => {
+    const annen = oppgitt.find((x) => x.filene === filene && x.opplysningene !== opplysningene);
+    if (!annen) return [];
+    const p = v.poster.find((q) => q.noekkel === rad);
+    const q = v.poster.find((x) => x.noekkel === annen.rad);
+    const ved = KRAVSKJEMA.sammeOppgittUlikt(
+      q ? KRAVSKJEMA.varseletFor(navnet(q)) : KRAVSKJEMA.kravetsvarselet[annen.rad as Kravetsvarsel]
+    );
+    return [
+      {
+        felt: `${prefiks}-${korrespondansenoekkel('varsel', 'dokument', rad)}`,
+        post: p ? rad : null,
+        tekst: p ? KRAVSKJEMA.iPosten(navnet(p), ved) : KRAVSKJEMA.iVarselet(rad, ved),
+        ved,
+      },
+    ];
   });
 }
 
@@ -457,6 +490,55 @@ export function vederlagskravet(
       trekker_saerskilt: v.trekkerSaerskilt && !v.saerskilt ? ['produktivitet'] : undefined,
     }),
     ...(forbehold ? { forbehold } : {}),
+  };
+}
+
+type Kravkommando = ReturnType<typeof vederlagskravet> & { varsler?: VarseletFoerKravet[] };
+
+/**
+ * Kravet slik kjernen trenger det for å lese varslene i dokumentene som er fylt ut, mens resten av
+ * skjemaet kan være uferdig, eller `null` uten et slikt dokument.
+ */
+export function varselskissen({ innhold, varsler = [], ...krav }: Kravkommando) {
+  const fyltUt = (d: ReturnType<typeof registreringen>) =>
+    !!d.sendt &&
+    !!d.korrespondansetype &&
+    (d.korrespondansetype !== 'brev' || !!d.sendemaate) &&
+    d.dokumentasjon.length > 0;
+  // Beskrivelsen er fri tekst som ikke endrer hvilket varsel som er det første.
+  const dokumentet = (d: ReturnType<typeof registreringen>) => ({ ...d, beskrivelse: 'x' });
+  const gitt = varsler
+    .filter((x) => fyltUt(x.dokument))
+    .map(({ hjemmel, dokument }) => ({ hjemmel, dokument: dokumentet(dokument) }));
+  const kravposter = innhold.kravposter?.map(
+    ({ id, oppgjoersform = 'tilbud', justert, varsel }) => {
+      const dokument = varsel?.art === 'gitt' && typeof varsel.varsel === 'object' && varsel.varsel;
+      return definert({
+        id,
+        beskrivelse: 'x',
+        oppgjoersform,
+        beloep: oppgjoersform === 'tilbud' ? 1 : undefined,
+        justert: oppgjoersform === 'enhetspriser' ? (justert ?? false) : undefined,
+        varsel: !dokument
+          ? varsel
+          : fyltUt(dokument)
+            ? { art: 'gitt', varsel: dokumentet(dokument) }
+            : undefined,
+      });
+    }
+  );
+  if (!gitt.length && !kravposter?.some((p) => typeof p.varsel?.varsel === 'object')) return null;
+  return {
+    type: krav.type,
+    spor: krav.spor,
+    innhold: definert({
+      ...innhold,
+      kravposter,
+      saerskilt: innhold.saerskilt && {
+        produktivitet: { oppgjoersform: 'tilbud', beloep: 1 },
+      },
+    }),
+    ...(gitt.length ? { varsler: gitt } : {}),
   };
 }
 

@@ -230,7 +230,7 @@ export const SKJEMA = haerdet({
 });
 
 /** Varselet byggherren kan svare på alene, med navnet i skjemaene for svaret på det. */
-const VARSELNAVNET = {
+export const VARSELNAVNET = {
   '33.4': 'varselet om fristforlengelse',
   '34.1.2': 'varselet om vederlagsjustering',
   '34.1.3': 'varselet om særskilt vederlagsjustering',

@@ -5,17 +5,25 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  byttVarselvalget,
+  dokumenteneIUtkastet,
+  fjernVarselvalget,
   fordelingenPaaPns,
   gjeldendeVarselvalg,
-  harVarselIUtkastet,
+  likeDokumenterOppgittUlikt,
   manglerIKravet,
+  manglerIVarslene,
   nyKravpost,
   startvalg,
   summene,
   tomtOppgjoer,
   tomtVarselvalg,
+  varselskissen,
+  varselvalgetGittFoer,
+  varsleneFoerKravet,
   vederlagskravet,
   type Kravvalg,
+  type Varselvalg,
 } from '../vederlagskrav';
 import type { Kjernevedlegg } from '../nysak';
 
@@ -294,26 +302,139 @@ describe('«samme dokument» når posten det viser til, ikke lenger trenger vars
   });
 });
 
-describe('utkastet til kravet med et varsel gitt før (U-8 i BF-51)', () => {
-  const dokument = { ...tomtVarselvalg(), art: 'dokument' as const };
-  const tomt: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
+describe('varslene gitt før i utkastet til kravet (U-8 i BF-51)', () => {
+  const REGNING = { art: 'kravet', hjemmel: '34.4' } as const;
+  const fil: Kjernevedlegg = {
+    vedlegg_id: 'v-1',
+    filnavn: 'referat.pdf',
+    innhold_sha256: 'a'.repeat(64),
+    stoerrelse: 7,
+  };
+  const oppgitt = (): Varselvalg => ({
+    ...tomtVarselvalg(),
+    art: 'dokument',
+    type: 'moetereferat',
+    dato: '2026-09-20',
+    vedlegg: [fil],
+    beskrivelse: 'Byggemøte 12',
+  });
+  function utkastet() {
+    const v: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
+    const p = nyKravpost(v);
+    Object.assign(p, { beskrivelse: 'Graving', form: 'regningsarbeid' });
+    v.poster = [p];
+    v.varsler = { '34.1.2': oppgitt() };
+    return { v, p };
+  }
+  const samme = (som: string): Varselvalg => ({ ...tomtVarselvalg(), art: 'samme', som });
+  const manglende = (v: Kravvalg) => manglerIVarslene(v, ['34.1.2'], 'x').map((m) => m.felt);
 
-  it('er ikke tomt når TE har fylt ut noe om varselet, også når valget er angret', () => {
-    const utfylt = { ...dokument, dato: '2026-09-20' };
-    expect(harVarselIUtkastet({ ...tomt, varsler: { '34.1.2': utfylt } })).toBe(true);
-    const beholdt = { '34.1.2': { valg: utfylt, dokument: utfylt } };
-    expect(harVarselIUtkastet({ ...tomt, beholdt })).toBe(true);
+  it('sier hva som mangler i varselet, og når dokumentet det viser til, er borte (MM-U32)', () => {
+    const { v } = utkastet();
+    expect(manglende(v)).toEqual([]);
+    v.varsler!['34.1.2']!.dato = '';
+    expect(manglende(v)).toEqual(['x-varsel-dato-34.1.2']);
+    v.varsler!['34.1.2'] = samme('ny-1');
+    expect(manglende(v)).toEqual(['x-varsel-34.1.2']);
   });
 
-  it('er tomt når TE bare har åpnet og angret', () => {
-    expect(harVarselIUtkastet(tomt)).toBe(false);
-    const angret = { valg: dokument, dokument };
-    expect(
-      harVarselIUtkastet({
-        ...tomt,
-        varsler: { '34.1.2': tomtVarselvalg() },
-        beholdt: { '34.1.2': angret },
-      })
-    ).toBe(false);
+  it('dokumentet beholdes når valget angres, uten at det sendes, og kommer tilbake', () => {
+    const { v } = utkastet();
+    byttVarselvalget(v, '34.1.2', tomtVarselvalg());
+    expect(varsleneFoerKravet(v, ['34.1.2'])).toEqual([]);
+    expect(varselvalgetGittFoer(v, '34.1.2')).toEqual(oppgitt());
+  });
+
+  it('dokumentet kan velges for et annet varsel når varselet det ble oppgitt for, er angret', () => {
+    const { v, p } = utkastet();
+    byttVarselvalget(v, '34.1.2', tomtVarselvalg());
+    expect(dokumenteneIUtkastet(v, p.noekkel)).toEqual([{ som: '34.1.2', dokument: oppgitt() }]);
+    p.varsel = samme('34.1.2');
+    expect(gjeldendeVarselvalg(v, p, REGNING)).toEqual(oppgitt());
+  });
+
+  it('et dokument oppgitt for flere varsler, står én gang blant dokumentene som kan velges (D-11)', () => {
+    const { v, p } = utkastet();
+    p.varsel = oppgitt();
+    expect(dokumenteneIUtkastet(v, 'ny-9')).toHaveLength(1);
+    v.varsler!['34.1.2']!.dato = '';
+    expect(dokumenteneIUtkastet(v, 'ny-9').map((x) => x.som)).toEqual([p.noekkel]);
+  });
+
+  it('dokumentet beholdes når kravposten som hadde det, fjernes, og det som mangler i det, står ved varselet som bruker det', () => {
+    const { v, p } = utkastet();
+    p.varsel = v.varsler!['34.1.2']!;
+    v.varsler!['34.1.2'] = samme(p.noekkel);
+    fjernVarselvalget(v, p.noekkel);
+    v.poster = [];
+    expect(varsleneFoerKravet(v, ['34.1.2'])).toHaveLength(1);
+    v.beholdt![p.noekkel]!.dokument!.dato = '';
+    expect(manglende(v)).toEqual(['x-varsel-dato-34.1.2']);
+  });
+
+  describe('samme fil oppgitt på to rader (VS-U51, D-11)', () => {
+    const feilene = (endring: Partial<Varselvalg>) => {
+      const { v, p } = utkastet();
+      p.varsel = { ...oppgitt(), vedlegg: [{ ...fil, vedlegg_id: 'v-2' }], ...endring };
+      return likeDokumenterOppgittUlikt(v, ['34.1.2', p.noekkel], 'x', () => 'P1');
+    };
+
+    it('gir feil ved dokumentet på begge radene når datoen er ulik', () => {
+      const feil = feilene({ dato: '2026-09-21' });
+      expect(feil.map((m) => m.felt)).toEqual([
+        'x-varsel-dokument-34.1.2',
+        'x-varsel-dokument-ny-1',
+      ]);
+      expect(feil[0]!.ved).toContain('også oppgitt for varselet for P1');
+      expect(feil[1]!.ved).toContain('også oppgitt for varselet om vederlagsjustering');
+    });
+
+    it.each<[string, Partial<Varselvalg>]>([
+      ['opplysningene er like', {}],
+      ['filene er ulike', { dato: '2026-09-21', vedlegg: [{ ...fil, innhold_sha256: 'b' }] }],
+      ['den ene raden ikke er ferdig', { dato: '' }],
+    ])('gir ingen feil når %s', (_, endring) => {
+      expect(feilene(endring)).toEqual([]);
+    });
+  });
+
+  describe('skissen kjernen leser varslene av (VS-U98)', () => {
+    const skissen = (v: Kravvalg) =>
+      varselskissen({
+        ...vederlagskravet(v, [REGNING]),
+        varsler: varsleneFoerKravet(v, ['34.1.2']),
+      });
+
+    it('har dokumentet som er fylt ut, også når kravposten ikke er ferdig', () => {
+      const { v, p } = utkastet();
+      p.beskrivelse = '';
+      v.varsler = undefined;
+      p.varsel = oppgitt();
+      expect(skissen(v)?.innhold.kravposter).toEqual([
+        {
+          beskrivelse: 'x',
+          oppgjoersform: 'regningsarbeid',
+          varsel: {
+            art: 'gitt',
+            varsel: {
+              sendt: '2026-09-20',
+              korrespondansetype: 'moetereferat',
+              beskrivelse: 'x',
+              dokumentasjon: ['v-1'],
+            },
+          },
+        },
+      ]);
+    });
+
+    it('utelater et dokument uten dato, og er tom uten andre dokumenter', () => {
+      const { v, p } = utkastet();
+      p.varsel = { ...oppgitt(), dato: '' };
+      const skisse = skissen(v)!;
+      expect(skisse.varsler).toHaveLength(1);
+      expect(skisse.innhold.kravposter![0]).not.toHaveProperty('varsel');
+      v.varsler = undefined;
+      expect(skissen(v)).toBeNull();
+    });
   });
 });

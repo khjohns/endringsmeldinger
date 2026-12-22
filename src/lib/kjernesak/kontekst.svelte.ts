@@ -778,8 +778,6 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get lesteBrev() {
       return lesteBrev;
     },
-    /** Kravet tar varslene etter punkt 34.1.2 og 34.1.3 gitt før. Bare i demoruta (#3224). */
-    varsleneIKravet: false as boolean,
     merkBrevLest,
     last: () => last(),
     brev,

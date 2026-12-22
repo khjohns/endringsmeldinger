@@ -172,6 +172,20 @@ export function varseletFoerKravet(u: Utledning, hjemmel: '34.1.2' | '34.1.3'): 
   return varsel === undefined ? null : (u.elementer[varsel]?.hendelse ?? null);
 }
 
+/**
+ * VS-U98: posten i det gjeldende kravet med varselet som også er det første etter § 34.1.2, som
+ * indeksen til kravposten eller den særskilte. `null` når varselet er gitt etter § 34.1.2, eller når
+ * kravet er varselet.
+ */
+export function regnesOgsaaEtter3412(u: Utledning): number | 'saerskilt' | null {
+  const varsel = foersteVarselFoerBrevet(sakenNaa(u), '34.1.2');
+  const { varsler, gjeldendeKrav } = u.spor.vederlag;
+  if (varsel === undefined || !gjeldendeKrav) return null;
+  if (varsler['34.1.3']?.id === varsel) return 'saerskilt';
+  const i = kravposterI(gjeldendeKrav).findIndex((p) => varseletPostenViserTil(p) === varsel);
+  return i < 0 ? null : i;
+}
+
 /** Varselet kravposten trenger, etter oppgjørsformen (`varselhjemmel` i kjernen), eller `null`. */
 export const varselhjemmelFor = (post: Kravpost): Kravpostvarselhjemmel | null =>
   varselhjemmel(post);

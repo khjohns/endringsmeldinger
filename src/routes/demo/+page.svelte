@@ -24,20 +24,6 @@
           >
         </a>
       </li>
-      <li>
-        <a
-          href={resolve('/demo/[forlop]', { forlop: 'BF-51' }) +
-            '?punkt=sporene-er-tomme&varsler&brukertest'}
-        >
-          <span class="id">BF-51</span>
-          <span class="tekst"
-            ><span class="tittel">Krav med varsler gitt før</span>
-            <span class="historie"
-              >Prøv å si at et varsel er gitt før uten å forlate kravet. Sendingen er simulert.</span
-            ></span
-          >
-        </a>
-      </li>
       {#each FORLOEP as f (f.id)}
         <li>
           <a href={resolve('/demo/[forlop]', { forlop: f.id })}>
