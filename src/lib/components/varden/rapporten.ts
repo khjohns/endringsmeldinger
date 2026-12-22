@@ -25,10 +25,27 @@ import {
   SVAR_IKKE_REGISTRERT,
   type Rapportsvaret,
 } from '#lib/kontroll/rapport.ts';
-import { forholdetsNavn } from './saksliste';
+import {
+  regnestykket,
+  sakeneI,
+  sakeneMed,
+  sortertEtterTallet,
+  staar,
+  staarUtenBeloep,
+  type Sakslenken,
+  type Tekstledd,
+} from './rapportutvalg';
+import {
+  soekerEllerFiltrerer,
+  STANDARDVALG,
+  viserNoen,
+  type Kolonnevalg,
+  type Rapportvalg,
+  type Utvalg,
+} from './rapportvalg';
+import { forholdetsNavn, soekeTreff } from './saksliste';
 import { formnavn, liten, medSkille, oppramset, RAPPORTEN as T } from './tekster';
 
-export type Kolonnevalg = 'samlet' | 'vederlag' | 'frist' | 'alle';
 /** Kolonnene i rekkefølgen et krav går (U-3), med endringsordren i to kolonner utenom «Samlet» (U-16). */
 export type Kolonne =
   | 'krevdVederlag'
@@ -77,20 +94,13 @@ export interface Verdi {
   stolpe?: number;
 }
 
-/** En sak linja viser til, som fører til raden i rapporten (U-16). */
-export interface Sakslenken {
-  sakId: string;
-  kode: string;
-}
-export type Infoledd = (string | Sakslenken)[];
-
 export interface Rapportrad {
   sakId: string;
   kode: string | null;
   tittel: string;
   /** Koden til endringsordren raden står innrykket under (U-8). */
   under: string | null;
-  info: Infoledd[];
+  info: Tekstledd[][];
   merker: string[];
   koe?: Koerad;
   eo?: Endringsordrerad;
@@ -99,17 +109,28 @@ export interface Rapportrad {
 export interface Gruppen {
   gruppe: Rapportgruppe;
   summer: Rapportsummer;
+  /** Radene som vises. */
   rader: Rapportrad[];
+  /** Antallet saker i gruppen, også dem utvalget, søket eller filteret ikke viser. */
+  antall: number;
 }
 
 export interface Rapportvisning {
+  /** Gruppene med en sak som vises. */
   grupper: Gruppen[];
+  /** Radene uten «Grupper etter forhold»: kravene, og endringsordrene i en egen del (U-5). */
+  utenGrupper: { krav: Rapportrad[]; endringsordrer: Rapportrad[] };
   /** Forholdene uten saker, som står i én linje under tabellen (U-2). */
   tomme: Rapportgruppe[];
   /** Sakene utenfor gruppene, uten tall: ikke påberopt (KT-U12 punkt 4) og ikke forstått (U-10). */
   utenforGruppene: Rapportrad[];
-  /** Hvor en sak som er med i en gruppe, står. */
+  /** Hvor en sak som er med i en gruppe, står, også når den ikke vises. */
   gruppeFor: ReadonlyMap<string, Rapportgruppe>;
+  /** Sakene som vises, og antallet saker i alt. */
+  vises: ReadonlySet<string>;
+  antall: number;
+  /** Regnestykket bak nøkkeltallet leseren har valgt (U-5 og U-15). */
+  regnestykket: Tekstledd[] | null;
   celle: (rad: Rapportrad, kolonne: Kolonne, valg: Visningsvalg) => Verdi[];
   /** «Svar ikke registrert» som setninger, for lista på smal skjerm (U-9, U-12). */
   utenSvar: (koe: Koerad) => string[];
@@ -162,7 +183,10 @@ const fristlaget = ({
 }: NonNullable<Koerad['frist']['svar']>['frister'][number]['prinsipalt']) =>
   resultat === 'avslaatt' ? RESULTAT.avslaatt : dager === null ? T.dagerMangler : T.dager(dager);
 
-export function rapportvisning(r: Rapportsvaret): Rapportvisning {
+/** Valgene som avgjør hvilke rader som står, og rekkefølgen. */
+type Radvalg = Pick<Rapportvalg, 'utvalg' | 'filter' | 'finn' | 'sortering'>;
+
+export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): Rapportvisning {
   const lagret = new Map(r.saker.map((s) => [s.sak_id, s]));
   const kodene = new Map(
     r.saker.flatMap((s) =>
@@ -192,7 +216,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
 
   // Linja under tittelen
 
-  function koeinfo(koe: Koerad): Infoledd[] {
+  function koeinfo(koe: Koerad): Tekstledd[][] {
     if (!koe.gruppe) return [[T.ikkePaaberopt]];
     const uten = koe.forhold.uten_svar;
     const svaret = forholdssvaret(koe);
@@ -208,7 +232,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     x: Vederlagspostrad | Fristpostrad | Avslagsrad,
     navn: string,
     beloep: number | null
-  ): Infoledd[] {
+  ): Tekstledd[][] {
     const om = (u: Utsagnsnavn) => T.medBeloepet(u.navn ?? T.avslaget, u.beloep);
     const tillegget = 'tillegg' in x ? x.tillegg : null;
     return [
@@ -224,10 +248,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     ];
   }
 
-  const staar = (x: { erstattet_av: unknown[] }) => !x.erstattet_av.length;
-  const staarUtenBeloep = (p: Vederlagspostrad) => staar(p) && p.beloep === null;
-
-  function eoinfo(eo: Endringsordrerad): Infoledd[] {
+  function eoinfo(eo: Endringsordrerad): Tekstledd[][] {
     return [
       eo.omfatter.length
         ? [`${T.omfatter} ${oppramset(eo.omfatter.map(kodeEllerTittel))}`]
@@ -517,42 +538,143 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     ].filter((m) => m !== null),
   });
 
-  /** Kravene etter koden, og så endringsordrene med kravene som inngår i dem, innrykket (U-8). */
-  function radene(gruppe: Rapportgruppe): Rapportrad[] {
-    const koene = r.koene.filter((k) => k.gruppe === gruppe).sort(etterNummer);
-    const eoene = r.endringsordrene.filter((e) => e.gruppe === gruppe).sort(etterNummer);
-    const her = new Set(eoene.map((e) => e.sak_id));
-    const inngaar = (k: Koerad) => k.inngaar_i !== null && her.has(k.inngaar_i.sak_id);
-    return [
-      ...koene.filter((k) => !inngaar(k)).map((k) => koerad(k)),
-      ...eoene.flatMap((eo) => [
+  const { etter, synkende } = valg.sortering;
+  const etterKoden = <X extends { sak_id: string }>(sakene: readonly X[]): X[] =>
+    [...sakene].sort((a, b) => etterNummer(a, b) * (etter === 'sak' && synkende ? -1 : 1));
+
+  /**
+   * Kravene og så endringsordrene, etter koden, med kravene som inngår i en endringsordre, innrykket
+   * under den (U-8). Sortert etter et beløp eller dagene står kravene flatt (T-9).
+   */
+  function radene(
+    koene: readonly Koerad[],
+    eoene: readonly Endringsordrerad[],
+    innrykk: boolean
+  ): { krav: Rapportrad[]; endringsordrer: Rapportrad[] } {
+    const her = new Set(innrykk && etter === 'sak' ? eoene.map((e) => e.sak_id) : []);
+    const inngaarHer = (k: Koerad) => k.inngaar_i !== null && her.has(k.inngaar_i.sak_id);
+    const frie = etterKoden(koene.filter((k) => !inngaarHer(k)));
+    return {
+      krav: (etter === 'sak' ? frie : sortertEtterTallet(frie, etter, synkende)).map((k) =>
+        koerad(k)
+      ),
+      endringsordrer: etterKoden(eoene).flatMap((eo) => [
         { ...raden(eo), eo, info: eoinfo(eo) },
-        ...koene
-          .filter((k) => k.inngaar_i?.sak_id === eo.sak_id)
-          .map((k) => koerad(k, kodeEllerTittel(eo.sak_id))),
+        ...etterKoden(koene.filter((k) => inngaarHer(k) && k.inngaar_i!.sak_id === eo.sak_id)).map(
+          (k) => koerad(k, kodeEllerTittel(eo.sak_id))
+        ),
       ]),
-    ];
+    };
   }
 
-  const alle = r.gruppene.map((g) => ({ ...g, rader: radene(g.gruppe) }));
-  const grupper = alle.filter((g) => g.rader.length);
+  // Sakene som vises
+
+  const utvalget = valg.utvalg && sakeneI(valg.utvalg, r);
+  const filtrert = valg.filter && sakeneMed(valg.filter, r);
+  const underkategorien = new Map(r.koene.map((k) => [k.sak_id, k.underkategori]));
+  const vises = new Set(
+    [...r.koene, ...r.endringsordrene, ...r.ikke_forstaatt]
+      .filter(
+        (s) =>
+          (!utvalget || utvalget.has(s.sak_id)) &&
+          (!filtrert || filtrert.has(s.sak_id)) &&
+          soekeTreff(valg.finn, [
+            kodene.get(s.sak_id),
+            s.sakstittel,
+            forholdetsNavn(underkategorien.get(s.sak_id) ?? null),
+          ])
+      )
+      .map((s) => s.sak_id)
+  );
+  const medISiden = (s: { sak_id: string }) => vises.has(s.sak_id);
+  const paaberopte = r.koene.filter((k) => k.gruppe !== null);
+
+  const alle = r.gruppene.map((g) => {
+    const koene = paaberopte.filter((k) => k.gruppe === g.gruppe);
+    const eoene = r.endringsordrene.filter((e) => e.gruppe === g.gruppe);
+    const { krav, endringsordrer } = radene(koene.filter(medISiden), eoene.filter(medISiden), true);
+    return {
+      ...g,
+      rader: [...krav, ...endringsordrer],
+      antall: koene.length + eoene.length,
+    };
+  });
   return {
-    grupper,
+    grupper: alle.filter((g) => g.rader.length),
+    utenGrupper: radene(paaberopte.filter(medISiden), r.endringsordrene.filter(medISiden), false),
     // «Flere forhold» og «uten krav» er ikke forhold, så de nevnes ikke når de er tomme.
     tomme: alle
-      .filter((g) => !g.rader.length && g.gruppe !== 'flere_forhold' && g.gruppe !== 'uten_krav')
+      .filter((g) => !g.antall && g.gruppe !== 'flere_forhold' && g.gruppe !== 'uten_krav')
       .map((g) => g.gruppe),
     utenforGruppene: [
-      ...r.koene
-        .filter((k) => k.gruppe === null)
-        .sort(etterNummer)
-        .map((k) => koerad(k)),
-      ...[...r.ikke_forstaatt].sort(etterNummer).map(raden),
+      ...etterKoden(r.koene.filter((k) => k.gruppe === null && medISiden(k))).map((k) => koerad(k)),
+      ...etterKoden(r.ikke_forstaatt.filter(medISiden)).map(raden),
     ],
-    gruppeFor: new Map(grupper.flatMap((g) => g.rader.map((x) => [x.sakId, g.gruppe]))),
+    gruppeFor: new Map(
+      [...paaberopte, ...r.endringsordrene].map((s) => [s.sak_id, s.gruppe as Rapportgruppe])
+    ),
+    vises,
+    antall: r.koene.length + r.endringsordrene.length + r.ikke_forstaatt.length,
+    regnestykket: valg.utvalg && regnestykket(valg.utvalg, r, lenken),
     celle,
     utenSvar,
   };
+}
+
+// Utvalget i radene og delsummene
+
+/** Kolonnen med summen utvalget forklarer. Uenigheten har ingen, fordi den ikke legges til noen sum. */
+const SUMKOLONNEN: Record<Utvalg, Kolonne | null> = {
+  krevd: 'krevdVederlag',
+  'i-eo': 'telles',
+  uenighet: null,
+  frist: 'krevdFrist',
+  'frist-i-eo': 'fristIEo',
+};
+
+/** Delsummen står når radene er det den summerer, og i et utvalg bare summen det forklarer (U-5). */
+export const delsummenStaar = (valg: Radvalg, kolonne: Kolonne): boolean =>
+  !viserNoen(valg) || (!soekerEllerFiltrerer(valg) && SUMKOLONNEN[valg.utvalg!] === kolonne);
+/** Sumraden for hele prosjektet står ikke når ingen av delsummene gjør det (U-5 og U-15). */
+export const sumradenStaar = (valg: Radvalg): boolean =>
+  !soekerEllerFiltrerer(valg) && valg.utvalg !== 'uenighet';
+
+/** Feltet er med i tallet utvalget forklarer (U-5). */
+export function inngaarITallet(
+  { koe, eo }: Rapportrad,
+  kolonne: Kolonne,
+  utvalg: Utvalg | null
+): boolean {
+  switch (utvalg) {
+    case 'krevd':
+      return kolonne === 'krevdVederlag' && koe?.vederlag.stilling === 'krevd';
+    case 'i-eo':
+      return kolonne === 'telles' && !!eo?.poster.some((p) => staar(p) && p.beloep !== null);
+    case 'uenighet':
+      return (
+        (kolonne === 'krevdVederlag' || kolonne === 'iBrevet') &&
+        !!koe?.bestrider?.differansene.some((d) => d.differanse !== null)
+      );
+    case 'frist':
+      return kolonne === 'krevdFrist' && koe?.frist.stilling === 'krevd';
+    case 'frist-i-eo':
+      return kolonne === 'fristIEo' && !!eo?.gir_fristforlengelse;
+    case null:
+      return false;
+  }
+}
+
+/** Kravet uten beløp og varselet står i utvalget uten å være med i tallet, og sier det (T-3). */
+export function ikkeITallet(
+  { koe }: Rapportrad,
+  kolonne: Kolonne,
+  utvalg: Utvalg | null
+): string | null {
+  if (utvalg === 'krevd' && kolonne === 'krevdVederlag' && koe?.vederlag.stilling !== 'krevd')
+    return T.ikkeMedIBeloepet;
+  if (utvalg === 'frist' && kolonne === 'krevdFrist' && koe?.frist.stilling !== 'krevd')
+    return T.ikkeMedIAntallet;
+  return null;
 }
 
 // Delsummene

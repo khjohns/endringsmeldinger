@@ -8,7 +8,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { rapportprosjektet } from '../../../src/lib/components/varden/__tests__/rapportprosjekt.ts';
+import { rapportprosjektet } from '../../../kjerne/tester/rapportprosjekt.ts';
 import { iTransaksjon, settInn } from '../../../server/tester/sqlserver_migrert.ts';
 import type { Part } from '../../../kjerne/typer.ts';
 
