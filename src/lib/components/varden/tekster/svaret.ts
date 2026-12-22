@@ -342,15 +342,18 @@ export const FRISTSVAR = haerdet({
   godkjennAlle: 'Godkjenn alle dagene',
   teKrever: (n: number) => `Totalentreprenøren krever ${dager(n)}`,
   maatteForstaaEtikett: 'Dagene du måtte forstå at totalentreprenøren hadde krav på',
-  maatteForstaaHjelp: (grense: number | undefined) =>
-    grense === undefined
+  /** VS-U88 punkt 11: `lagtTil` er et svar lagt til, som kan la være å oppgi dagene. */
+  maatteForstaaHjelp: (grense: number | undefined, lagtTil: boolean) =>
+    (grense === undefined
       ? 'Høyst like mange dager som du godkjenner.'
-      : `Høyst ${dager(grense)}. Det er dagene du godkjenner.`,
+      : `Høyst ${dager(grense)}. Det er dagene du godkjenner.`) +
+    (lagtTil ? ' La feltet stå tomt hvis svaret ikke oppgir dagene.' : ''),
   dagerSpoersmaal: 'Hvor mange av dagene godkjenner du?',
   // U-14: når du gjør gjeldende at kravet ble spesifisert for sent.
   dagerSpoersmaalITide: 'Dagene du godkjenner hvis kravet ble spesifisert uten ugrunnet opphold',
   maatteForstaaLinje: (n: number | undefined) =>
     n === undefined ? 'dagene du måtte forstå, er ikke oppgitt' : `${dager(n)} du måtte forstå`,
+  maatteForstaaIkkeOppgitt: '. Antall dager er ikke oppgitt',
   maatteForstaaPerFrist: (linjer: string[]) => `: ${opplistet(linjer)}`,
   /** VS-U88 punkt 11: dagene for en frist i et svar lagt til, eller `undefined` når de ikke er oppgitt. */
   maatteForstaaIFristen: (n: number | undefined, frist: string) =>

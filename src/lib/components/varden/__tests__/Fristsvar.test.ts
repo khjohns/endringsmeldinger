@@ -963,6 +963,9 @@ describe('innsigelsen mot kravet om antall dager etter punkt 33.6.1 i et nytt sv
     expect(screen.queryByText('Vi kunne ikke beregne vilkårene for svaret.')).toBeNull();
     expect(maatteForstaa()).toHaveAccessibleDescription(/som et helt antall\./);
     await fireEvent.input(maatteForstaa(), { target: { value: '' } });
+    expect(maatteForstaa()).toHaveAccessibleDescription(/La feltet stå tomt/);
+    const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    expect(panelet.getByText(/spesifisert for sent\. Antall dager er ikke oppgitt/)).toBeTruthy();
     await leggTil();
     await vi.waitFor(() => expect(lagtTilSaken).toHaveLength(1));
     expect(lagtTilVurderingen(lagtTilSaken)).toMatchObject({ spesifisert_krav_ok: false });

@@ -42,7 +42,7 @@ import {
   kravetOgSvaretIFristen,
   nyFrist,
 } from '#lib/components/varden/fristoversikt.ts';
-import { brevene, type Fristtabellen } from '#lib/components/varden/lesing.ts';
+import { brevene, tilknyttetKrav, type Fristtabellen } from '#lib/components/varden/lesing.ts';
 import { FRISTEN, HANDLINGENE } from '#lib/components/varden/tekster/index.ts';
 
 afterEach(cleanup);
@@ -377,6 +377,9 @@ describe('Svaret lagt til som ikke oppgir dagene byggherren måtte forstå (VS-U
     const rader = screen.getAllByRole('listitem').map((l) => utenHardeMellomrom(l.textContent!));
     expect(rader.filter((r) => r.includes(FRISTEN.ikkeOppgitt))).toHaveLength(1);
     expect(rader.join(' ')).not.toMatch(/null|NaN|undefined/);
+    // «Tilknyttede krav» på siden for forholdet har begge lagene, så 6 dager ikke ser ut som
+    // prinsipalt godkjent.
+    expect(tilknyttetKrav(u, 'frist').svaret!.lagene.map((l) => l.tall)).toEqual([null, 6]);
   });
 
   it('før aksepten står det at enigheten ikke har et antall dager, og at fristen ikke forlenges (GR-U38, VS-U88 punkt 15)', async () => {

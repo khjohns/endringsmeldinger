@@ -1324,7 +1324,8 @@ export interface Lagraden {
   heller: boolean;
   /** «prinsipalt», «subsidiært» eller «videre subsidiært», og `null` når svaret har ett lag. */
   etikett: string | null;
-  tall: number;
+  /** `null` i et lag uten antall dager (VS-U88 punkt 11). */
+  tall: number | null;
 }
 
 /** Én frist i «Tilknyttede krav». */
@@ -1391,8 +1392,7 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
     nummer: f.nummer,
     navn: f.navn,
     krevd: f.krevd,
-    // Et lag uten antall dager har ikke et tall (VS-U88 punkt 11), som et lag uten beløp over.
-    lagene: f.lagene.flatMap((l) => (l.dager === null ? [] : [lagraden({ ...l, tall: l.dager })])),
+    lagene: f.lagene.map((l) => lagraden({ ...l, tall: l.dager })),
   }));
   const forAlle = (k?.felles ?? []).flatMap((l) =>
     l.dager === null ? [] : [lagraden({ ...l, tall: l.dager })]
