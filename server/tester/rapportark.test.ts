@@ -429,6 +429,27 @@ describe('Excel-fila for rapporten (#3099)', () => {
     expect(stilene[stil]).toContain('quotePrefix="1"');
   });
 
+  it('arket for sakene sier at en påberopelse uten krav er trukket, eller at avslaget er godtatt (U-8, MM-U45 punkt 8)', async () => {
+    const bareForholdet = (sak: string, sist: Handling): Handling[] => [
+      kravet(sak, [])[0]!,
+      {
+        handling: 'brev',
+        sak,
+        svar: [{ navn: `${sak}-s`, spor: 'forhold', resultat: 'avslaatt', varslet_i_tide: true }],
+      },
+      { ...sist, sak },
+    ];
+    const r = await rapportFor([
+      ...bareForholdet('KOE-17', { handling: 'trekk', spor: 'forhold' }),
+      ...bareForholdet('KOE-18', { handling: 'aksept', spor: 'forhold', navn: 'A1' }),
+    ]);
+    const saker = medOverskrift(lesArkene(rapportfila(r, 'P')).Saker!);
+    expect(saker.map((x) => [x.Sak, x['Om påberopelsen']])).toEqual([
+      ['KOE-17', 'Påberopelsen trukket'],
+      ['KOE-18', 'Avslaget godtatt av totalentreprenøren'],
+    ]);
+  });
+
   it('en sak kjernen ikke forstår, står med koden og tittelen og uten tall (U-10, MM-U43)', () => {
     const { sak_id } = rapport.koene.at(-1)!;
     const uforstaatt = {

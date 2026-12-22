@@ -1,7 +1,7 @@
 /**
  * Sakslisten i Varden (#1450, prototypen `saksliste-v2.html`, MM-U37–MM-U39). Raden
- * viser bare det totalentreprenøren har krevd, og nøkkeltallene summerer kravene. Byggherrens
- * svar, enigheten og betegnelsen per spor står på siden for saken.
+ * viser bare det totalentreprenøren har krevd. Byggherrens svar, enigheten og betegnelsen per
+ * spor står på siden for saken, og summene i rapporten (MM-U72).
  */
 import type { Sakslinje } from '#kjerne/utledning/visning.ts';
 import {
@@ -13,7 +13,6 @@ import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KRAV_OM_ENDRINGSORDRE, type Sakskode } from '#kjerne/typer.ts';
 import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
-import { beloep, NULL_OERE, tilTall } from '#kjerne/regler/beloep.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';
 import { FORHOLDET, SAKSLISTE } from './tekster';
@@ -60,13 +59,6 @@ export function endringsordrerI(
   );
 }
 
-/** Merket under tittelen når TE har avsluttet saken. */
-export function saksmerke(linje: Sakslinje): string | null {
-  if (linje.saksbetegnelse === 'paaberopelsen_trukket') return SAKSLISTE.paaberopelsenTrukket;
-  if (linje.saksbetegnelse === 'avslaget_paa_forholdet_godtatt') return SAKSLISTE.avslagetGodtatt;
-  return null;
-}
-
 const FORHOLD = new Map(FORHOLDENE.flatMap((g) => g.forhold).map((f) => [f.kode, f]));
 
 /** Forholdet under tittelen på TEs utkast til påberopelse, som for en sak (#1508). */
@@ -75,6 +67,13 @@ export function utkastetsForhold(utkast: Utfylling): string | null {
   return f ? SAKSLISTE.forholdMedPunkt(f.navn, f.punkt) : null;
 }
 
+const forholdetFor = (underkategori: string | null) =>
+  FORHOLD.get(String(tilKatalogen(UNDERKATEGORI_FRA_KATALOGEN, underkategori)));
+
+/** Navnet på forholdet uten henvisningen, som i rapporten. */
+export const forholdetsNavn = (underkategori: string | null): string | null =>
+  forholdetFor(underkategori)?.navn ?? null;
+
 /**
  * Forholdet under tittelen med navnet og henvisningen fra skjemaet for ny sak, som
  * «Irregulær endring · pkt. 32.1» (OV-U78, D-1 i BF-05, arbeidsvalg 03.11 i #1450). Et forhold
@@ -82,7 +81,7 @@ export function utkastetsForhold(utkast: Utfylling): string | null {
  */
 export function forholdet(linje: Sakslinje): string | null {
   if (!linje.forstaatt || !linje.hovedkategori) return null;
-  const f = FORHOLD.get(String(tilKatalogen(UNDERKATEGORI_FRA_KATALOGEN, linje.underkategori)));
+  const f = forholdetFor(linje.underkategori);
   if (f) return SAKSLISTE.forholdMedPunkt(f.navn, f.punkt);
   return (
     getKontraktsforholdLabel(
@@ -158,43 +157,6 @@ export function krevd(
       merknad,
     };
   return { tekst: SAKSLISTE.ikkeKrevd, tall: false, dempet: false, utenFast: null, merknad: null };
-}
-
-export type Noekkeltall = {
-  /** `utenBeloep` er krav etter regningsarbeid eller enhetspriser: ukjent er ikke 0 (OV-U43). */
-  vederlag: { sum: number; krav: number; varslet: number; utenBeloep: number };
-  frist: { krav: number; varslet: number };
-};
-
-/**
- * Kravene i sakene som ikke inngår i en endringsordre (MM-U38). Et
- * krav telles når serveren sier at det står (`kravet_staar`, som utelater trukne krav og saker
- * TE har avsluttet). Et varsel uten krav telles for seg (`varselet_staar`). Krav
- * etter regningsarbeid eller enhetspriser har ikke beløp i lista og telles for seg.
- * Fristdagene summeres ikke.
- */
-export function noekkeltall(linjer: readonly Sakslinje[], eo: Endringsordrer): Noekkeltall {
-  const n: Noekkeltall = {
-    vederlag: { sum: 0, krav: 0, varslet: 0, utenBeloep: 0 },
-    frist: { krav: 0, varslet: 0 },
-  };
-  // I øre, som summen i kjernen (`krevdSamlet`), så summen ikke får avrundingsfeil.
-  let sum = NULL_OERE;
-  for (const l of linjer) {
-    if (!l.forstaatt || eo[l.sak_id] || l.avsluttet_av_te) continue;
-    const v = l.vederlag;
-    // Et krav med faste beløp telles med summen av dem, også når det har kravposter etter en
-    // beregningsregel (KA-U61, #1663).
-    if (v.krav && v.kravet_staar && v.krav.beloep !== null) {
-      n.vederlag.krav += 1;
-      sum += beloep(v.krav.beloep)!;
-    } else if (v.krav && v.kravet_staar) n.vederlag.utenBeloep += 1;
-    else if (v.varselet_staar) n.vederlag.varslet += 1;
-    if (l.frist.krav && l.frist.kravet_staar) n.frist.krav += 1;
-    else if (l.frist.varselet_staar) n.frist.varslet += 1;
-  }
-  n.vederlag.sum = tilTall(sum);
-  return n;
 }
 
 export type Utvalg = 'alle' | 'eo' | 'ikke-eo' | 'avsluttet';

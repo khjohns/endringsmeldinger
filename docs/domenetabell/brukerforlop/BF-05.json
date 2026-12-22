@@ -420,6 +420,11 @@
       "dato": "2026-12-15",
       "forhold": "#2807, #1886",
       "hva": "Bestillingen omfatter varsler i samme brev (VS-U123 og VS-U124). Varianten ?varsler er en brukerprøve. Stegene her prøver fortsatt påberopelsen alene."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3155, VS-U126",
+      "hva": "Kravene kan sendes i samme brev som påberopelsen (M-5 og U-14). Forståelsen i startpunktet sier det. Skjemaet for det er BF-55, og stegene her er uendret."
     }
   ],
   "steg": [
@@ -468,9 +473,10 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE kan sende påberopelsen alene eller velge varsler om vederlagsjustering og fristforlengelse i samme brev. TE finner veien til kravene i saken etter opprettelsen.",
+          "tekst": "TE kan sende påberopelsen alene eller velge varsler om vederlagsjustering og fristforlengelse i samme brev. TE finner veien til kravene i saken etter opprettelsen når de ikke er sendt med påberopelsen.",
           "kilde": [
-            "VS-U123"
+            "VS-U123",
+            "VS-U126"
           ]
         },
         {
