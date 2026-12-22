@@ -107,6 +107,7 @@ interface Kravraden {
   krav: 'Vederlag' | 'Fristforlengelse';
   frist: string | null;
   spor: Koerad['vederlag'] | Koerad['frist'];
+  med_i_summene: string;
   krevd: Mengden;
   svar: Svarcellene;
   subsidiaert: Svarcellene;
@@ -175,6 +176,7 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     krav: 'Vederlag',
     frist: null,
     spor: v,
+    med_i_summene: MED_I_SUMMENE[v.stilling],
     krevd: {
       kroner: v.krav?.beloep ?? null,
       dager: null,
@@ -204,34 +206,56 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
   };
 }
 
-/** Én rad for hver frist kravet, svaret eller enigheten gjelder, og én rad for et krav uten frister. */
+/** Fristene etter betegnelsen, og nummeret når flere frister i lista har samme betegnelse. */
+function etterBetegnelsen<F extends { betegnelse: string }>(
+  frister: readonly F[] = []
+): Map<string, F> {
+  const antall = new Map<string, number>();
+  return new Map(
+    frister.map((f) => {
+      const nr = (antall.get(f.betegnelse) ?? 0) + 1;
+      antall.set(f.betegnelse, nr);
+      return [`${f.betegnelse}\u0000${nr}`, f];
+    })
+  );
+}
+
+/**
+ * Én rad for hver frist kravet, svaret eller enigheten gjelder, og én rad for et krav uten frister. En
+ * enighet om et eldre svar kan gjelde en frist som ikke er i kravet nå (KA-U79, MM-U50).
+ */
 function fristradene(koe: Koerad): Kravraden[] {
   const f = koe.frist;
-  const frister = new Set([
-    ...(f.krav?.frister ?? []).map((x) => x.betegnelse),
-    ...(f.svar?.frister ?? []).map((x) => x.betegnelse),
-    ...f.enigheter.flatMap((e) => e.frister.map((x) => x.betegnelse)),
-  ]);
+  const krevde = etterBetegnelsen(f.krav?.frister);
+  const svar = etterBetegnelsen(f.svar?.frister);
+  const enigheter = f.enigheter.map((e) => ({
+    virkning: e.virkning,
+    frister: etterBetegnelsen(e.frister),
+  }));
+  const fristene = [krevde, svar, ...enigheter.map((e) => e.frister)];
+  const noekler = new Set(fristene.flatMap((m) => [...m.keys()]));
   const vederlaget = bestridtOmVederlaget(koe);
-  const med = (betegnelse: string | null): Kravraden => {
-    const krevd = f.krav?.frister.find((x) => x.betegnelse === betegnelse);
-    const svar = f.svar?.frister.find((x) => x.betegnelse === betegnelse);
-    const enige = f.enigheter.flatMap(({ virkning, frister }) => {
-      const x = frister.find((y) => y.betegnelse === betegnelse);
-      return x ? [{ virkning, dager: x.dager }] : [];
+  return (noekler.size ? [...noekler] : ['']).map((n) => {
+    const enige = enigheter.flatMap(({ virkning, frister }) => {
+      const frist = frister.get(n);
+      return frist ? [{ virkning, dager: frist.dager }] : [];
     });
     return {
       koe,
       krav: 'Fristforlengelse',
-      frist: betegnelse,
+      frist: fristene.flatMap((m) => m.get(n)?.betegnelse ?? [])[0] ?? null,
       spor: f,
+      med_i_summene:
+        f.krav && !krevde.has(n)
+          ? 'Nei, fristen er ikke med i kravet nå'
+          : MED_I_SUMMENE[f.stilling],
       krevd: {
         kroner: null,
-        dager: krevd?.dager ?? null,
+        dager: krevde.get(n)?.dager ?? null,
         ukjent: !f.krav && f.stilling !== 'ikke_krevd' ? 'Varslet uten antall dager' : null,
       },
-      svar: fristlaget(svar?.prinsipalt),
-      subsidiaert: fristlaget(svar?.subsidiaert),
+      svar: fristlaget(svar.get(n)?.prinsipalt),
+      subsidiaert: fristlaget(svar.get(n)?.subsidiaert),
       enigheter: enige.map(({ dager }) => ({
         kroner: null,
         dager,
@@ -242,8 +266,7 @@ function fristradene(koe: Koerad): Kravraden[] {
       uenighet: null,
       ukjent_uenighet: null,
     };
-  };
-  return frister.size ? [...frister].map(med) : [med(null)];
+  });
 }
 
 const ark = <R>(navn: string, kolonner: readonly Kolonne<R>[], rader: readonly R[]): Ark => ({
@@ -392,7 +415,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
       { navn: `Krevd ${KR}`, bredde: 16, celle: (x) => x.krevd.kroner },
       { navn: 'Krevd (dager)', bredde: 12, celle: (x) => x.krevd.dager },
       { navn: 'Ukjent i kravet', bredde: 30, celle: (x) => x.krevd.ukjent },
-      { navn: 'Med i summene', bredde: 34, celle: (x) => MED_I_SUMMENE[x.spor.stilling] },
+      { navn: 'Med i summene', bredde: 34, celle: (x) => x.med_i_summene },
       ...svarkolonner(
         { resultat: 'Byggherrens svar', godkjent: 'Godkjent', ukjent: 'Ukjent i svaret' },
         (x) => (x.spor.uten_svar ? { ...x.svar, resultat: SVAR_IKKE_REGISTRERT } : x.svar)

@@ -233,6 +233,55 @@ describe('Excel-fila for rapporten (#3099)', () => {
     });
   });
 
+  it('en frist som bare står i en eldre enighet, er ikke med i summene, og to frister med samme betegnelse har hver sin rad (KA-U79, MM-U50)', () => {
+    const koe = rapport.koene.find((k) => k.frist.krav)!;
+    const fristene = lesArkene(
+      rapportfila(
+        {
+          ...rapport,
+          koene: [
+            {
+              ...koe,
+              frist: {
+                ...koe.frist,
+                krav: {
+                  frister: [
+                    { betegnelse: '2 Overtakelse', dager: 10 },
+                    { betegnelse: '2 Overtakelse', dager: 12 },
+                  ],
+                },
+                enigheter: [
+                  { virkning: null, frister: [{ betegnelse: 'Overlevering', dager: 7 }] },
+                ],
+              },
+            },
+          ],
+        },
+        'P'
+      )
+    );
+    const rader = medOverskrift(fristene.Krav!).filter((r) => r.Krav === 'Fristforlengelse');
+    expect(
+      rader.map((r) => [
+        r.Frist,
+        r['Krevd (dager)'],
+        r['Med i summene'],
+        r['Registrert enighet (dager)'],
+        r['Om enigheten'],
+      ])
+    ).toEqual([
+      ['2 Overtakelse', 10, 'Ja', null, null],
+      ['2 Overtakelse', 12, 'Ja', null, null],
+      [
+        'Overlevering',
+        null,
+        'Nei, fristen er ikke med i kravet nå',
+        7,
+        'Gjelder et tidligere svar',
+      ],
+    ]);
+  });
+
   it.each([
     ['endringsordre', 'avslaatt', undefined, 'Avslår forholdet'],
     ['endringsordre', 'godkjent', undefined, 'Enig i at forholdet er en endringsordre'],
