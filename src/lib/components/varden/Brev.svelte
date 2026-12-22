@@ -5,6 +5,7 @@
   import type { Avsnitt, Blankettramme, Brevhode, Part, Rammetekst } from '#kjerne/typer.ts';
   import osloLogo from '@oslokommune/punkt-assets/dist/logos/oslologo.svg?inline';
   import Blankettbrev from './Blankettbrev.svelte';
+  import Blankettdel from './Blankettdel.svelte';
   import { underOverskriften } from './lesing';
   import Utkaststempel from './Utkaststempel.svelte';
   import { BREVET } from './tekster';
@@ -86,6 +87,12 @@
   const postadresse = $derived(postadresselinjer(brevhode));
 </script>
 
+{#snippet laast(a: Avsnitt)}
+  {#each underOverskriften(a) as tekst, k (k)}
+    <p>{tekst}</p>
+  {/each}
+{/snippet}
+
 {#if brevhode === null}
   <p class="brevfeil">Brevet kan ikke vises fordi brevhodet mangler.</p>
 {:else}
@@ -144,10 +151,14 @@
       <h2>{tittel}</h2>
       <div class="tekst" data-testid="laast-tekst">
         {#each punktene as a, i (i)}
-          {#if a.overskrift}<h3>{a.overskrift}</h3>{/if}
-          {#each underOverskriften(a) as tekst, k (k)}
-            <p>{tekst}</p>
-          {/each}
+          {#if a.oppbygning?.art === 'blankett'}
+            <Blankettdel overskrift={a.overskrift} blankett={a.oppbygning} />
+          {:else if a.overskrift}
+            <h3>{a.overskrift}</h3>
+            {@render laast(a)}
+          {:else}
+            {@render laast(a)}
+          {/if}
           {#if a.utdypning}
             {@const parten = partensTekst(a)}
             {#if parten}
