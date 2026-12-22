@@ -45879,6 +45879,67 @@ tekst = '''
 Saken, påberopelsen og de valgte varslene lagres i én transaksjon. I journalen kommer opprettelsen først, deretter påberopelsen og så varslene i samme brev. Avvises ett varsel, sendes ingenting. Totalentreprenøren beholder utfyllingen og kan rette feilen.'''
 
 [[gruppe.vedtak]]
+id = "VS-U126"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3155"]
+klasse = "beslutning"
+bindende_i = ["lv-u87", "vs-u86", "vs-u96"]
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som S-1 i spørsmålene for det samlede brevet, ordrett: «Kan totalentreprenøren sende krav i samme brev som påberopelsen?» Eksempelet i spørsmålet, ordrett: «Totalentreprenøren påberoper svikt i byggherrens prosjektering 1. oktober og vet alt at omleggingen koster 240 000 kr og tar 10 dager. Med A står alt i brev 1. Med B står påberopelsen i brev 1, og kravene kommer i ett eller to brev til.» Spørsmålet, alternativene og begrunnelsen står ordrett i [7963512591](https://github.com/khjohns/endringsmeldinger/issues/3155#issuecomment-7963512591).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A» ([7963842364](https://github.com/khjohns/endringsmeldinger/issues/3155#issuecomment-7963842364)). Den første A-en er svaret på dette spørsmålet.'''
+forhold = [{ art = "utvider", vedtak = "vs-u123" }, { art = "utvider", vedtak = "vs-u124" }]
+folge = '''
+Utvider VS-U123 fra varslene til kravene, og «Avvises ett varsel, sendes ingenting» i VS-U124 fra varslene til alle utsagnene i brevet. Når et krav også er varselet, står i VS-U86 punkt 7–9 og VS-U96 punkt 22 og er uendret. Spørsmålet ble stilt i designsløyfa i #3155.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Når totalentreprenøren oppretter saken, kan totalentreprenøren også sende krav om vederlagsjustering, krav om fristforlengelse eller begge deler i samme brev som påberopelsen. Hvert krav er et eget utsagn, og et krav som også er varselet, sendes uten et eget varsel om det samme. Avvises ett utsagn, sendes ingenting.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Totalentreprenøren sender kravene fra saken etter at den er opprettet, ikke i samme brev som påberopelsen.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U127"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3155"]
+klasse = "beslutning"
+bindende_i = ["lv-u87", "vs-u86", "vs-u96"]
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som S-2 i spørsmålene for det samlede brevet, ordrett: «Kan vederlaget og fristen stå i samme brev i en sak som finnes?» Bakgrunnen i spørsmålet, ordrett: «Varselet om fristforlengelse sendes i et eget brev. Du valgte det 13.11 (VS-U71), fordi samlingen kunne gjøre løsningen vanskeligere å bruke. A gjør om det valget.» Eksempelet, ordrett: «Byggherren godkjenner 140 000 kr av 240 000 kr og 4 av 10 dager i brev 2. Med A oppdaterer totalentreprenøren begge kravene i brev 3. Med B blir det brev 3 og brev 4.» Spørsmålet, alternativene og begrunnelsen står ordrett i [7963512591](https://github.com/khjohns/endringsmeldinger/issues/3155#issuecomment-7963512591).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A, A, A» ([7963842364](https://github.com/khjohns/endringsmeldinger/issues/3155#issuecomment-7963842364)). Den andre A-en er svaret på dette spørsmålet.'''
+forhold = [
+  { art = "endrer", vedtak = "vs-u96" },
+  { art = "endrer", vedtak = "vs-u93" },
+  { art = "utvider", vedtak = "vs-u123" },
+  { art = "utvider", vedtak = "vs-u124" },
+]
+folge = '''
+Endrer ordene «i et eget brev» i beslutningsdelen i VS-U96, «Varselet om fristforlengelse sendes fra skjemaet for fristen, i et eget brev», som kom fra VS-U71, og i VS-U93 punkt 1, «Varselet sendes i et eget brev». Resten av setningene er ikke endret. Utvider VS-U123, som gjelder vederlagsjustering og fristforlengelse i samme brev når saken opprettes, og «Avvises ett varsel, sendes ingenting» i VS-U124 til en sak som finnes. Når et krav også er varselet, står i VS-U86 punkt 7–9 og VS-U96 punkt 22 og er uendret. Spørsmålet ble stilt i designsløyfa i #3155.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+I en sak som finnes, kan totalentreprenøren sende krav, oppdaterte krav og varsler om både vederlagsjustering og fristforlengelse i samme brev. Et krav som også er varselet, sendes uten et eget varsel om det samme. Avvises ett utsagn, sendes ingenting.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+I en sak som finnes, sendes krav og varsler om fristforlengelse i et annet brev enn krav og varsler om vederlagsjustering.'''
+forkastet = true
+
+[[gruppe.vedtak]]
 id = "LV-U103"
 dato = 2026-12-14
 hvem = "oppdragsgiver"
