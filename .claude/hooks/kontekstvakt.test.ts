@@ -15,7 +15,7 @@ beforeEach(() => {
   cpSync(path.resolve(__dirname, 'kontekstvakt.mjs'), skript);
   writeFileSync(
     path.join(mappe, '.claude/settings.json'),
-    JSON.stringify({ modelSettings: { 'modell-stor': { autoCompactWindow: 600_000 } } })
+    JSON.stringify({ modelSettings: { 'modell-stor': { autoCompactWindow: 700_000 } } })
   );
   transkript = path.join(mappe, 'transkript.jsonl');
   writeFileSync(transkript, '');
@@ -69,71 +69,73 @@ const varselVed = (tokens: number, inn: object = {}): string => {
 
 describe('kontekstvakt', () => {
   it('skriver ingenting under den nedre grensen', () => {
-    skrivSvar(399_999);
+    skrivSvar(499_999);
     const svar = kjor();
     expect(svar.stdout + svar.stderr).toBe('');
   });
 
-  it('sier fra én gang ved den nedre grensen og én gang ved stoppgrensen', () => {
-    expect(varselVed(400_000)).toContain('over 400000. Vurder');
-    expect(varselVed(430_000)).toBe('');
-    expect(varselVed(450_000)).toContain('stoppgrensen 450000. Push');
-    expect(varselVed(474_999)).toBe('');
+  it('sier fra én gang ved 500 000 og én gang ved 550 000 når vinduet er 700 000', () => {
+    expect(varselVed(500_000)).toContain('over 500000. Vurder');
+    expect(varselVed(530_000)).toBe('');
+    expect(varselVed(550_000)).toContain('stoppgrensen 550000. Push');
+    expect(varselVed(574_999)).toBe('');
   });
 
   it('gjentar stoppvarselet for hver 25 000 tokens', () => {
-    varselVed(450_000);
-    expect(varselVed(475_000)).toContain('stoppgrensen');
-    expect(varselVed(499_999)).toBe('');
-    expect(varselVed(500_000)).toContain('stoppgrensen');
+    varselVed(550_000);
+    expect(varselVed(575_000)).toContain('stoppgrensen');
+    expect(varselVed(599_999)).toBe('');
+    expect(varselVed(600_000)).toContain('stoppgrensen');
   });
 
   it('teller på nytt etter en komprimering, også når konteksten fortsatt er over grensen', () => {
-    varselVed(400_000);
-    varselVed(450_000);
-    expect(varselVed(400_000)).toBe('');
+    varselVed(500_000);
+    varselVed(550_000);
+    expect(varselVed(500_000)).toBe('');
     kjor({ hook_event_name: 'SessionStart', source: 'compact' });
-    expect(varselVed(400_000)).toContain('Vurder');
-    expect(varselVed(450_000)).toContain('stoppgrensen');
+    expect(varselVed(500_000)).toContain('Vurder');
+    expect(varselVed(550_000)).toContain('stoppgrensen');
   });
 
   it('regner ikke et svar fra før komprimeringen', () => {
-    skrivSvar(460_000);
+    skrivSvar(560_000);
     skrivLinje({ type: 'system', subtype: 'compact_boundary' });
     expect(kjor().stdout).toBe('');
   });
 
   it('holder øktene fra hverandre', () => {
-    varselVed(400_000);
-    expect(varselVed(400_000, { session_id: 'okt-2' })).toContain('Vurder');
+    varselVed(500_000);
+    expect(varselVed(500_000, { session_id: 'okt-2' })).toContain('Vurder');
   });
 
   it('senker grensene for en modell uten egen linje og for et mindre modellvindu', () => {
-    expect(varselVed(266_666, { model: 'modell-ukjent' })).toBe('');
-    expect(varselVed(266_667, { model: 'modell-ukjent' })).toContain('over 266667');
+    expect(varselVed(285_713, { model: 'modell-ukjent' })).toBe('');
+    expect(varselVed(285_714, { model: 'modell-ukjent' })).toContain('over 285714');
+    expect(varselVed(314_286, { model: 'modell-ukjent' })).toContain('stoppgrensen 314286');
     const liten = { session_id: 'okt-2', context_window: { context_window_size: 200_000 } };
-    expect(varselVed(133_332, liten)).toBe('');
-    expect(varselVed(150_000, liten)).toContain('stoppgrensen 150000');
+    expect(varselVed(142_856, liten)).toBe('');
+    expect(varselVed(142_857, liten)).toContain('over 142857');
+    expect(varselVed(157_143, liten)).toContain('stoppgrensen 157143');
   });
 
   it('finner linja i innstillingene når modellnavnet har et tillegg i klammer', () => {
-    expect(varselVed(399_999, { model: 'modell-stor[1m]' })).toBe('');
+    expect(varselVed(499_999, { model: 'modell-stor[1m]' })).toBe('');
   });
 
   it('skriver ingenting for et kall i en subagent, og regner ikke svarene derfra', () => {
-    skrivSvar(460_000);
+    skrivSvar(560_000);
     expect(kjor({ agent_id: 'a1', agent_type: 'Explore' }).stdout).toBe('');
     skrivSvar(100_000);
-    skrivSvar(460_000, { isSidechain: true });
+    skrivSvar(560_000, { isSidechain: true });
     expect(kjor().stdout).toBe('');
   });
 
   it('måler hovedtråden når økta er startet med --agent', () => {
-    expect(varselVed(400_000, { agent_type: 'orkestrator' })).toContain('Vurder');
+    expect(varselVed(500_000, { agent_type: 'orkestrator' })).toContain('Vurder');
   });
 
   it('finner svaret bak store verktøysvar og hopper over et syntetisk svar', () => {
-    skrivSvar(400_000);
+    skrivSvar(500_000);
     skrivLinje({
       type: 'assistant',
       message: { model: '<synthetic>', usage: { input_tokens: 0 } },
