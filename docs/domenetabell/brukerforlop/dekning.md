@@ -386,7 +386,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U120](../../plans/vedtak.md#ov-u120) | BF-49 bh-har-svart-paa-kravet | BF-49 bh-svarer-etter-det-eldre-kravet, BF-49 bh-har-svart-paa-kravet | — |
 | [OV-U121](../../plans/vedtak.md#ov-u121) | — | BF-49 te-har-lagt-til-varselet | — |
 | [OV-U122](../../plans/vedtak.md#ov-u122) | — | BF-48 datoen-er-endret, BF-49 te-har-lagt-til-varselet | — |
-| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet | BF-06 |
+| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet, BF-51 sporene-er-tomme | BF-06 |
 | [OV-U124](../../plans/vedtak.md#ov-u124) | BF-49 endringsordren-er-lagt-til | BF-49 endringsordren-er-lagt-til | BF-06 |
 | [OV-U125](../../plans/vedtak.md#ov-u125) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
 | [OV-U126](../../plans/vedtak.md#ov-u126) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
@@ -416,7 +416,7 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U25](../../plans/vedtak.md#vs-u25) | — | BF-05 start | — |
 | [VS-U26](../../plans/vedtak.md#vs-u26) | — | BF-05 start | BF-10 |
 | [VS-U27](../../plans/vedtak.md#vs-u27) | — | — | BF-07 |
-| [VS-U34](../../plans/vedtak.md#vs-u34) | — | BF-05 start | BF-14 |
+| [VS-U34](../../plans/vedtak.md#vs-u34) | — | BF-05 start, BF-51 sporene-er-tomme | BF-14 |
 | [VS-U38](../../plans/vedtak.md#vs-u38) | — | BF-05 start, BF-49 te-aapner-traaden, BF-50 te-har-lagt-til-varselet-og-kravet | BF-14 |
 | [VS-U39](../../plans/vedtak.md#vs-u39) | — | BF-05 start | — |
 | [VS-U40](../../plans/vedtak.md#vs-u40) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
@@ -453,9 +453,9 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U89](../../plans/vedtak.md#vs-u89) | — | BF-03 te-har-mottatt-svaret | BF-06 |
 | [VS-U90](../../plans/vedtak.md#vs-u90) | — | BF-03 te-har-mottatt-svaret | — |
 | [VS-U91](../../plans/vedtak.md#vs-u91) | — | BF-49 bh-svarer-etter-det-eldre-kravet | — |
-| [VS-U96](../../plans/vedtak.md#vs-u96) | BF-48C bh-har-svart-paa-varselet | — | BF-14, BF-20, BF-53 |
+| [VS-U96](../../plans/vedtak.md#vs-u96) | BF-48C bh-har-svart-paa-varselet | BF-51 sporene-er-tomme | BF-14, BF-20, BF-53 |
 | [VS-U97](../../plans/vedtak.md#vs-u97) | — | — | BF-06, BF-20, BF-53 |
-| [VS-U98](../../plans/vedtak.md#vs-u98) | BF-48C bh-har-svart-paa-kravet | BF-05 start, BF-48C bh-har-svart-paa-kravet | — |
+| [VS-U98](../../plans/vedtak.md#vs-u98) | BF-48C bh-har-svart-paa-kravet | BF-05 start, BF-48C bh-har-svart-paa-kravet, BF-51 sporene-er-tomme | — |
 | [VS-U100](../../plans/vedtak.md#vs-u100) | BF-48C bh-har-svart-paa-varselet | BF-48C bh-har-svart-paa-varselet | — |
 | [VS-U105](../../plans/vedtak.md#vs-u105) | — | BF-37 te-skal-varsle | — |
 | [VS-U108](../../plans/vedtak.md#vs-u108) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
@@ -465,3 +465,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U122](../../plans/vedtak.md#vs-u122) | BF-50 te-har-lagt-til-varselet-og-kravet | — | — |
 | [VS-U123](../../plans/vedtak.md#vs-u123) | — | BF-05 start | — |
 | [VS-U124](../../plans/vedtak.md#vs-u124) | — | BF-05 start | — |
+| [VS-U125](../../plans/vedtak.md#vs-u125) | — | BF-51 sporene-er-tomme | — |

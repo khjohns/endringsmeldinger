@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fordelingenPaaPns,
   gjeldendeVarselvalg,
+  harVarselIUtkastet,
   manglerIKravet,
   nyKravpost,
   startvalg,
@@ -16,6 +17,7 @@ import {
   vederlagskravet,
   type Kravvalg,
 } from '../vederlagskrav';
+import type { Kjernevedlegg } from '../nysak';
 
 function valg(): Kravvalg {
   const v: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
@@ -123,7 +125,7 @@ describe('vederlagskravet', () => {
       art: 'dokument',
       type: 'brev',
       dato: '2026-09-28',
-      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'a.pdf', innhold_sha256: 'x', stoerrelse: 1 }],
+      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'varsel.pdf', stoerrelse: 1 } as Kjernevedlegg],
     };
     p3.varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[1].noekkel };
     const kravet = { art: 'kravet' as const, hjemmel: '34.4' as const };
@@ -146,7 +148,7 @@ describe('vederlagskravet', () => {
       art: 'dokument',
       type: 'brev',
       dato: '2026-09-28',
-      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'a.pdf', innhold_sha256: 'x', stoerrelse: 1 }],
+      vedlegg: [{ vedlegg_id: 'f1', filnavn: 'varsel.pdf', stoerrelse: 1 } as Kjernevedlegg],
       samme: 'bh-1',
     };
     p3.varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[1].noekkel };
@@ -253,5 +255,65 @@ describe('oppgjørsformen for den særskilte vederlagsjusteringen (OV-U106, OV-U
     expect(v.saerskilt).toMatchObject({ form: 'regningsarbeid', beloep: '', anslag: '' });
     expect(v.saerskilt?.overslag.replace(/\s/g, '')).toBe('20000');
     expect(posten(v)).toEqual({ oppgjoersform: 'regningsarbeid', kostnadsoverslag: 20000 });
+  });
+});
+
+describe('«samme dokument» når posten det viser til, ikke lenger trenger varselet', () => {
+  const v = valg();
+  v.poster[0].varsel = {
+    ...tomtVarselvalg(),
+    art: 'dokument',
+    type: 'e_post',
+    dato: '2026-09-20',
+    vedlegg: [{ vedlegg_id: 'f1', filnavn: 'varsel.pdf', stoerrelse: 1 } as Kjernevedlegg],
+    beskrivelse: 'Varsel',
+  };
+  v.poster[1].varsel = { ...tomtVarselvalg(), art: 'samme', som: v.poster[0].noekkel };
+  const mangler = (oppgisSelv?: () => boolean) =>
+    manglerIKravet(v, [null, { art: 'kravet', hjemmel: '34.4' }], 'k', () => 'P2', null, {
+      oppgisSelv,
+    }).map((m) => m.felt);
+
+  it('sier at dokumentet mangler, for feltene kontrolleres i den andre posten (VS-U53)', () => {
+    expect(mangler()).toEqual([`k-varsel-${v.poster[1].noekkel}`]);
+  });
+
+  it('godtar dokumentet fra utkastet i demoruta (U-8 i BF-51)', () => {
+    expect(mangler(() => false)).toEqual([]);
+  });
+
+  it('viser feltene som mangler i dokumentet, når ingen annen rad kontrollerer dem (U-8 i BF-51)', () => {
+    const uten = structuredClone(v);
+    uten.poster[0].varsel.dato = '';
+    const felt = (oppgisSelv: boolean) =>
+      manglerIKravet(uten, [null, { art: 'kravet', hjemmel: '34.4' }], 'k', () => 'P2', null, {
+        oppgisSelv: () => oppgisSelv,
+      }).map((m) => m.felt);
+    expect(felt(false)).toEqual([`k-varsel-dato-${v.poster[1].noekkel}`]);
+    expect(felt(true), 'kontrollert i den andre raden').toEqual([]);
+  });
+});
+
+describe('utkastet til kravet med et varsel gitt før (U-8 i BF-51)', () => {
+  const dokument = { ...tomtVarselvalg(), art: 'dokument' as const };
+  const tomt: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
+
+  it('er ikke tomt når TE har fylt ut noe om varselet, også når valget er angret', () => {
+    const utfylt = { ...dokument, dato: '2026-09-20' };
+    expect(harVarselIUtkastet({ ...tomt, varsler: { '34.1.2': utfylt } })).toBe(true);
+    const beholdt = { '34.1.2': { valg: utfylt, dokument: utfylt } };
+    expect(harVarselIUtkastet({ ...tomt, beholdt })).toBe(true);
+  });
+
+  it('er tomt når TE bare har åpnet og angret', () => {
+    expect(harVarselIUtkastet(tomt)).toBe(false);
+    const angret = { valg: dokument, dokument };
+    expect(
+      harVarselIUtkastet({
+        ...tomt,
+        varsler: { '34.1.2': tomtVarselvalg() },
+        beholdt: { '34.1.2': angret },
+      })
+    ).toBe(false);
   });
 });

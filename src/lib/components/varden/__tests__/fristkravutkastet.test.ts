@@ -1,7 +1,13 @@
 /** Varselet gitt før i utkastet til fristkravet, mens skjemaet har varselet alene (#3223). */
 
 import { expect, it } from 'vitest';
-import { tilKravet, tilVarselet, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
+import {
+  kravetEtterVarselet,
+  startvalg,
+  tilKravet,
+  tilVarselet,
+  type Fristkravvalg,
+} from '#lib/components/varden/fristkrav.ts';
 import { tomKorrespondanse } from '#lib/components/varden/korrespondansen.ts';
 
 const gittFoer = { ...tomKorrespondanse(), dato: '2026-09-18' };
@@ -35,4 +41,11 @@ it('en registrering TE ikke har fylt ut, blir ikke et varsel gitt før i kravet'
   const varselet = tilVarselet({ ...kravet, utenfor: null }, true);
   expect(varselet.utenfor).toEqual(tomKorrespondanse());
   expect(tilKravet(varselet).utenfor).toBeNull();
+});
+
+it('er valget angret uten at noe er fylt ut, står det ikke igjen et utkast til kravet når varselet er sendt', () => {
+  const u = { spor: { frist: { krav: [] } } } as unknown as Parameters<typeof startvalg>[0];
+  const uroert = { ...startvalg(u), utenforBeholdt: tomKorrespondanse() };
+  expect(kravetEtterVarselet(uroert, u)).toBeNull();
+  expect(kravetEtterVarselet({ ...uroert, utenforBeholdt: gittFoer }, u), 'fylt ut').not.toBeNull();
 });
