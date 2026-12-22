@@ -264,7 +264,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     brevet,
     ` opplyst at varselet ble sendt ${dato}.`,
   ],
-  /** LV-U92: datoen i omtalen av varselet er den rettede. */
+  /** MM-U50, LV-U92: datoen i omtalen av varselet er den rettede. */
   datoenErRettet: (brevet: Blankettledd): Setning => [
     ' Totalentreprenøren har opplyst datoen for varselet i ',
     brevet,
