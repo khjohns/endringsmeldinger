@@ -47359,6 +47359,69 @@ Vi bygger om, så kravet også lagres som det endelige beløpet, med minus for f
 forkastet = true
 
 [[gruppe.vedtak]]
+id = "EO-U74"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#1065", "#3280"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som nr. 17 i [7966526529](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7966526529), ordrett: «Er uenigheten over når totalentreprenøren godtar byggherrens svar på kravet?» Eksempelet, ordrett: «Posten er på 180 000 kr. Totalentreprenøren krever 300 000 kr, byggherren avslår, og totalentreprenøren godtar avslaget. I dag viser rapporten fortsatt 120 000 kr i uenighet, og byggherren må gjøre opp posten på nytt i neste endringsordre.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «17A, 18A» ([7966526529](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7966526529)). 17A er lest som alternativ A på dette spørsmålet.'''
+forhold = [
+  { art = "endrer", vedtak = "eo-u59" },
+  { art = "utvider", vedtak = "eo-u56" },
+  { art = "presiserer", vedtak = "eo-u73" },
+]
+folge = '''
+Endrer EO-U59 regel 6 første kulepunkt, som ikke nevner aksept av at kravet om vederlag eller frist er avslått, og regel 4 for uenigheten etter aksepten. Utvider det EO-U56 sier opphever bestridelsen. Etter en aksept av et beløp gjelder kontrollen i regel 6 tredje kulepunkt fortsatt. Presiserer EO-U73 ledd 1 for når totalentreprenøren godtar avslaget. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Ja. Godtar totalentreprenøren at hele kravet er avslått, er posten ikke lenger bestridt. Godtar totalentreprenøren et beløp, for eksempel 240 000 kr, er uenigheten 0 kr, men byggherren må fortsatt føre beløpet i en endringsordre.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Uenigheten står til neste endringsordre, som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U75"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#1065", "#3280"]
+klasse = "vedtak"
+designdel = '''
+feltet i skjemaet når flere poster bestrides'''
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, som nr. 18 i [7966526529](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7966526529), ordrett: «Hva skjer når byggherren avslår bare en del av et krav som gjelder flere poster?» Eksempelet, ordrett: «Totalentreprenøren bestrider to poster i samme sak: én på 180 000 kr og én på 50 000 kr. Byggherren godkjenner 300 000 kr for den første og avslår kravet om den andre. I dag vet ikke løsningen hvilken post hvert krav gjelder.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «17A, 18A» ([7966526529](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7966526529)). 18A er lest som alternativ A på dette spørsmålet.'''
+forhold = [
+  { art = "presiserer", vedtak = "eo-u73" },
+  { art = "presiserer", vedtak = "eo-u59" },
+]
+folge = '''
+Presiserer EO-U73 ledd 1: når flere poster er bestridt, avgjøres det for hver post om den står. Presiserer EO-U59 regel 4 og 6: bestridelsen virker og uenigheten regnes fortsatt per vederlagsgruppe. OV-U115 punkt 23 står, og byggherren svarer per kravpost. EO-U54 og EO-U62 står: totalentreprenøren oppgir bare hvilken bestridt post kravet gjelder, og KOE-en kan ikke også gjelde noe nytt. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Totalentreprenøren oppgir hvilken post hvert krav gjelder. Avslås kravet, står den posten. Her blir oppgjøret 300 000 + 50 000 = 350 000 kr. Kostnaden er ett felt til i skjemaet når flere poster bestrides.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En post står bare når hele kravet er avslått. Ellers må byggherren føre oppgjøret på nytt for alle postene.'''
+forkastet = true
+
+[[gruppe.vedtak]]
 id = "KA-U92"
 dato = 2026-12-22
 hvem = "oppdragsgiver"

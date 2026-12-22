@@ -2,6 +2,7 @@
 
 Laget 22.12 etter svar 9A i [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7965483295),
 for [EO-U72](../plans/vedtak.md#eo-u72), [EO-U73](../plans/vedtak.md#eo-u73),
+[EO-U74](../plans/vedtak.md#eo-u74), [EO-U75](../plans/vedtak.md#eo-u75),
 [OV-U143](../plans/vedtak.md#ov-u143) og [KA-U92](../plans/vedtak.md#ka-u92).
 
 **Teksten i vedtaket gjelder ved motstrid.** En rad viser bare det som følger av svaret eller et
@@ -11,7 +12,7 @@ bygges, og testen viser til ID-en. Beløp og datoer er oppdiktet.
 
 ## <a id="regnetabellen"></a>Regnetabellen: oppgjøret av det som er bestridt
 
-**Teksten i EO-U72 og EO-U73 gjelder ved motstrid.**
+**Teksten i EO-U72, EO-U73, EO-U74 og EO-U75 gjelder ved motstrid.**
 
 «Skal bli» er det parten oppgir at posten, fradraget eller dagene skal bli (EO-U73 ledd 2).
 «Oppgjøret» er det totalentreprenøren har etter byggherrens svar, med fradrag som minus.
@@ -105,7 +106,7 @@ endringsordren sier hvilket bestridt utsagn det erstatter.
 | RT-39 | Ny post på 300 000 kr for P1, avslag for P2 | 350 000 kr | +120 000 kr | EO-U73 ledd 1 og 2: P2 står |
 | RT-40 | Én ny post på 330 000 kr for begge | 330 000 kr | +100 000 kr | EO-U49 punkt 40, EO-U61 |
 | RT-41 | Kravet om P1 har to kravposter, på 250 000 kr og 50 000 kr. Ny post på 200 000 kr for den første, og avslag for den andre og for P2 | 250 000 kr | +20 000 kr | EO-U73 ledd 1: kravet om P1 er avslått bare for en del, så den nye posten gjelder. P2 står |
-| RT-42 | Svarer på kravet i KOE-en og ikke i en endringsordre: godkjenner den ene kravposten og avslår den andre | **Åpen** | **Åpen** | [Å-5](#å-5) |
+| RT-42 | Svarer på kravet i KOE-en og ikke i en endringsordre: godkjenner 300 000 kr for P1 og avslår kravet om P2 | 350 000 kr | +120 000 kr | EO-U75: totalentreprenøren har oppgitt hvilken post hvert krav gjelder, så P2 står |
 
 ### En ny bestridelse etter avslaget
 
@@ -128,8 +129,8 @@ Posten er på 180 000 kr, og totalentreprenøren krever 300 000 kr.
 
 | ID | Hva som skjer i KOE-en | Oppgjøret | Uenigheten i rapporten | Følger av |
 | --- | --- | --- | --- | --- |
-| RT-50 | Byggherren avslår, og totalentreprenøren godtar avslaget | 180 000 kr | **Åpen** | EO-U73 ledd 1, [Å-2](#å-2) |
-| RT-51 | Byggherren godkjenner 240 000 kr, og totalentreprenøren godtar svaret | Føres i neste endringsordre | **Åpen** | [Å-2](#å-2) |
+| RT-50 | Byggherren avslår, og totalentreprenøren godtar avslaget | 180 000 kr. Posten er ikke lenger bestridt | 0 kr | EO-U73 ledd 1, EO-U74 |
+| RT-51 | Byggherren godkjenner 240 000 kr, og totalentreprenøren godtar svaret | 240 000 kr, som byggherren fører i en endringsordre | 0 kr | EO-U74 |
 
 ## <a id="beslutningstabellen"></a>Beslutningstabellen: et dokument som legges til
 
@@ -227,32 +228,6 @@ flowchart TD
 
 Alternativene er arbeidsforslag.
 
-### <a id="å-2"></a>Å-2 (RT-50 og RT-51). Er partene fortsatt uenige om endringsordren når totalentreprenøren har godtatt svaret i KOE-en?
-
-Posten er på 180 000 kr, og kravet er 300 000 kr. Totalentreprenøren godtar avslaget. EO-U59 regel 6
-nevner bare trekk og aksept av avslaget på forholdet, så bestridelsen virker fortsatt. Rapporten
-viser 120 000 kr i uenighet, og neste endringsordre må gjøre opp posten på nytt.
-
-- **A (anbefalt):** Bestridelsen opphører når totalentreprenøren godtar at hele kravet er avslått.
-  Godtar totalentreprenøren et beløp, står bestridelsen til byggherren har ført beløpet i en
-  endringsordre, men uenigheten er 0 kr.
-- **B:** Bestridelsen og uenigheten står til neste endringsordre.
-
-**Åpen.** Stilles til oppdragsgiver som spørsmål 17.
-
-### <a id="å-5"></a>Å-5 (RT-42). Hvilken post står når byggherren avslår én av flere kravposter i et svar?
-
-P1 er på 180 000 kr og P2 på 50 000 kr i samme gruppe. Byggherren godkjenner 300 000 kr for P1 og
-avslår kravet om P2 i KOE-en. Svaret gis per kravpost (OV-U115 punkt 23), men bestridelsen gjelder
-hele gruppen (EO-U59 regel 6). I en endringsordre sier byggherren hva hvert utsagn erstatter.
-
-- **A (anbefalt):** Totalentreprenøren oppgir for hver kravpost hvilken post den gjelder. Avslås
-  kravposten, står den posten. Oppgjøret er 350 000 kr.
-- **B:** Avslag lar bare postene stå når hele kravet i gruppen er avslått. Ellers føres det nye
-  oppgjøret for hele gruppen.
-
-**Åpen.** Stilles til oppdragsgiver som spørsmål 18.
-
 ### <a id="å-6"></a>Å-6 (DT-10). Lukker en aksept saken når totalentreprenøren har sendt en ny versjon av påberopelsen etter aksepten?
 
 Totalentreprenøren godtar avslaget i en e-post 20. februar, sender en ny versjon av påberopelsen
@@ -265,6 +240,34 @@ har sendt et nytt svar.
 - **B:** Saken lukkes.
 
 **Åpen.** Avgjøres i #3254.
+
+## Rader oppdragsgiver har avgjort
+
+### <a id="å-2"></a>Å-2 (RT-50 og RT-51). Er partene fortsatt uenige om endringsordren når totalentreprenøren har godtatt svaret i KOE-en?
+
+Posten er på 180 000 kr, og kravet er 300 000 kr. Totalentreprenøren godtar avslaget. EO-U59 regel 6
+nevner bare trekk og aksept av avslaget på forholdet, så bestridelsen virker fortsatt. Rapporten
+viser 120 000 kr i uenighet, og neste endringsordre må gjøre opp posten på nytt.
+
+- **A (anbefalt):** Bestridelsen opphører når totalentreprenøren godtar at hele kravet er avslått.
+  Godtar totalentreprenøren et beløp, står bestridelsen til byggherren har ført beløpet i en
+  endringsordre, men uenigheten er 0 kr.
+- **B:** Bestridelsen og uenigheten står til neste endringsordre.
+
+**Avgjort: A.** Oppdragsgiver svarte 17A 22.12, ført som [EO-U74](../plans/vedtak.md#eo-u74).
+
+### <a id="å-5"></a>Å-5 (RT-42). Hvilken post står når byggherren avslår én av flere kravposter i et svar?
+
+P1 er på 180 000 kr og P2 på 50 000 kr i samme gruppe. Byggherren godkjenner 300 000 kr for P1 og
+avslår kravet om P2 i KOE-en. Svaret gis per kravpost (OV-U115 punkt 23), men bestridelsen gjelder
+hele gruppen (EO-U59 regel 6). I en endringsordre sier byggherren hva hvert utsagn erstatter.
+
+- **A (anbefalt):** Totalentreprenøren oppgir for hver kravpost hvilken post den gjelder. Avslås
+  kravposten, står den posten. Oppgjøret er 350 000 kr.
+- **B:** Avslag lar bare postene stå når hele kravet i gruppen er avslått. Ellers føres det nye
+  oppgjøret for hele gruppen.
+
+**Avgjort: A.** Oppdragsgiver svarte 18A 22.12, ført som [EO-U75](../plans/vedtak.md#eo-u75).
 
 ## <a id="lesninger"></a>Rader orkestratoren har avgjort
 
