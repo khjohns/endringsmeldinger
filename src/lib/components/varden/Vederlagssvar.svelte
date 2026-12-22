@@ -28,7 +28,6 @@
   import { grupperKroner, lesKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
-    ikkeGittIBrevet,
     innsigelseneSomStaar,
     standpunktTilHovedvarseletFoer,
     varseleneIEldreKrav,
@@ -114,7 +113,6 @@
     standpunkttekst,
     dato,
     hjemmelsmerke,
-    type IkkeGitt,
   } from './tekster';
   import { kroner } from '#kjerne/frosset/tekst.ts';
 
@@ -156,15 +154,8 @@
   const paaDagen = $derived(sakenPaaDagen(u, sendt));
   const varseletForPosten = (p: Kravpost) => varseletForKravposten(paaDagen, krav, p.id) ?? krav.id;
   const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
-  // VS-U121, MM-U50: ordene for innsigelsen etter § 34.4 i svaret og i brevet en oppgivelse gjengir.
-  const ikkeGittFor = (p: Kravpost): IkkeGitt => {
-    const svaret = utenRegistrertVarselForPosten(u, krav, p.id);
-    const foer = varseletFoer(u, p);
-    return {
-      svaret,
-      foer: foer?.iTide === false ? ikkeGittIBrevet(u, foer.dokument, p.betegnelse) : svaret,
-    };
-  };
+  // VS-U121: ordene for innsigelsen etter § 34.4 i svaret.
+  const ikkeGittFor = (p: Kravpost): boolean => utenRegistrertVarselForPosten(u, krav, p.id);
   // U-15 i BF-49, OV-U120: kravpostene der et eldre krav er varselet, med brevet.
   const iEldreKrav = $derived(
     new Map(
@@ -366,8 +357,7 @@
                   varselhjemmelFor(post)!,
                   brevet(u, oppgittI(l.standpunkt, post)!.dokument)!,
                   true,
-                  flere ? post.betegnelse : undefined,
-                  ikkeGittFor(post).foer
+                  flere ? post.betegnelse : undefined
                 )
               : standpunkttekst(
                   l.standpunkt,
@@ -377,7 +367,7 @@
                     : undefined,
                   post && flere ? post.betegnelse : undefined,
                   false,
-                  !post || ikkeGittFor(post).svaret
+                  !post || ikkeGittFor(post)
                 ),
         lag: l.lag,
         vilkaar: l.vilkaar,
@@ -967,14 +957,14 @@
           foer={foer && {
             iTide: foer.iTide,
             brev: brevet(u, foer.dokument),
-            ikkeGitt: ikkeGittFor(p).foer,
+            ikkeGitt: !foer.iTide || ikkeGittFor(p),
           }}
           bind:varsletITide={v.varsletITide}
           bind:taus={v.tausOmVarselet}
           lagtTil={!!lagtTil}
           varselFeil={feil(`${uid}-varsel-${p.betegnelse}`)}
           bind:godtarJustering={v.godtarJustering}
-          ikkeGitt={ikkeGittFor(p).svaret}
+          ikkeGitt={ikkeGittFor(p)}
           justeringValgfri={v.form !== 'godtar'}
           justeringFeil={feil(`${uid}-justering-${p.betegnelse}`)}
           {foranVarselet}

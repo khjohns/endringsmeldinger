@@ -138,7 +138,7 @@
     v.foer && {
       iTide: v.foer.iTide,
       brev: brevet(u, v.foer.dokument),
-      // VS-U121: ordene i svaret på varselet, som `varseltekst` i kjernen.
+      // VS-U121: ordene i svaret på varselet.
       ikkeGitt: false,
     };
   const hovedvarseletFoerI = (v: VarseletAlene) =>

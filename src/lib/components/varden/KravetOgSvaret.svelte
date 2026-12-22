@@ -5,7 +5,7 @@
   som liste. Tallene og standpunktene er de byggherren sendte i brevet (MM-U50).
 -->
 <script lang="ts">
-  import { brevMedUtsagn, erSumraden, type Brevet, type Sideprops } from './lesing';
+  import { brevMedUtsagn, type Brevet, type Sideprops } from './lesing';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
@@ -46,7 +46,7 @@
         rader: rader.map((celler, r) => ({
           celler,
           post: postIRaden(k, r),
-          sum: erSumraden(r, rader.length, k.postradene),
+          sum: r >= k.postradene.length,
         })),
       };
     }

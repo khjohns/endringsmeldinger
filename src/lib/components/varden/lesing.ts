@@ -14,7 +14,6 @@ import { kravetOgSvaret } from './vederlagsoversikt';
 
 import { omtalen } from '#kjerne/frosset/brevdeler.ts';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
-import { tekstenIDelen } from '#kjerne/format/brevet.ts';
 import {
   innholdIForholdet,
   innsigelsenIForholdet,
@@ -60,11 +59,7 @@ import type {
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
 import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
-import {
-  ikkeGittIBrevet,
-  kunnskapsdatoenPaaDagen,
-  varseletFoerBrevet,
-} from '#lib/kjernesak/vederlagskrav.ts';
+import { kunnskapsdatoenPaaDagen, varseletFoerBrevet } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
@@ -1425,28 +1420,17 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
  * Innsigelsene mot varslene som aksepten av svaret omfatter, hver én gang (D-1 i BF-03, MM-U34
  * punkt 16, K-1 i #1290): de svaret gjør gjeldende, og de fra et tidligere svar som svaret ikke
  * sier noe om og leses med, slik brevet er frosset (`innsigelser_lest_med`, VS-U96 punkt 9 og 12,
- * MM-U50). `ikkeGitt` er at innsigelsen etter § 34.4 mot en kravpost i `krav` sier «ikke ble gitt
- * eller kom for sent» i brevet den ble gjort gjeldende i (`ikkeGittIBrevet`, VS-U121).
+ * MM-U50). `ikkeGitt` er at innsigelsen etter § 34.4 gjelder en kravpost i `krav`. Den sier at
+ * varselet ikke ble gitt eller kom for sent (VS-U121).
  */
 export function paaberopteVarsler(
-  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag' | 'dokument'>,
-  krav: readonly Krav[],
-  u: Utledning
+  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>,
+  krav: readonly Krav[]
 ): { hjemmel: string; ikkeGitt: boolean }[] {
   const varslene = new Map<string, { hjemmel: string; ikkeGitt: boolean }>();
-  const egne = svar.standpunkter.flatMap((s) =>
-    s.art === 'rettidighet' && !s.iTide ? [{ ...s, dokument: svar.dokument }] : []
-  );
-  const lestMed = svar.beslutningsgrunnlag.innsigelser_lest_med.map((x) => ({
-    ...x,
-    dokument: undefined,
-  }));
-  for (const { hjemmel, gjelder, dokument } of [...egne, ...lestMed]) {
-    const post =
-      hjemmel === '34.4' ? krav.flatMap(kravposterI).find((p) => p.id === gjelder) : undefined;
-    const brevet = post && (dokument ?? varseletFoerBrevet(u, post, svar.dokument)?.dokument);
-    const ikkeGitt =
-      !!post && (brevet === undefined || ikkeGittIBrevet(u, brevet, post.betegnelse));
+  const egne = svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : []));
+  for (const { hjemmel, gjelder } of [...egne, ...svar.beslutningsgrunnlag.innsigelser_lest_med]) {
+    const ikkeGitt = hjemmel === '34.4' && krav.flatMap(kravposterI).some((p) => p.id === gjelder);
     varslene.set(`${hjemmel} ${ikkeGitt}`, { hjemmel, ikkeGitt });
   }
   return [...varslene.values()];
@@ -1460,25 +1444,17 @@ export function paaberopteVarsler(
 export const kravposterUtenFastBeloep = (utfall: Utfall, krav: readonly Krav[]): string[] =>
   posteneUtenFastBeloep(utfall.uten_fast_beloep ?? [], krav);
 
+/** Overskriften uten brevets nummer foran, som «3 Beløpene». */
+export const utenNummeret = (overskrift: string): string => overskrift.replace(/^\d+\.?\s/, '');
+
 /**
  * Avsnittene i et punkt i brevet, uten overskriften, som står først i den låste delen. Står den
  * ikke først, står hele den låste delen, så ingen tekst faller bort (#1824).
  */
-/**
- * Om rad `r` under overskriften i tabellen over beløpene er summen: raden etter postene, når
- * tabellen har den (V7 i brevform C). Uten nøklene til postene er den siste raden summen (OV-U73).
- */
-/** Overskriften uten brevets nummer foran, som «3. Beløpene», eller «3 Beløpene» i en blankett. */
-export const utenNummeret = (overskrift: string): string => overskrift.replace(/^\d+\.?\s/, '');
-
-export const erSumraden = (r: number, rader: number, poster: readonly string[] | undefined) =>
-  r >= (poster?.length ?? rader - 1);
-
 export function underOverskriften(
   a: Pick<Avsnitt, 'laast' | 'overskrift' | 'oppbygning'>
 ): string[] {
   if (a.oppbygning?.art === 'blankett') return standpunktstekstene(a.oppbygning);
-  if (a.oppbygning?.art === 'avsnitt') return (a.oppbygning.deler ?? []).map(tekstenIDelen);
   return (
     a.laast === a.overskrift
       ? ''
@@ -1490,10 +1466,6 @@ export function underOverskriften(
     .filter((del) => del !== '');
 }
 
-/** Avsnittene i `a` om kravposten eller fristen `noekkel`, i en blankett og i den ordinære formen. */
+/** Avsnittene i `a` om kravposten eller fristen `noekkel`. */
 export const avsnitteneOm = (a: Avsnitt, noekkel: string): string[] =>
-  a.oppbygning?.art === 'blankett'
-    ? standpunktstekstene(a.oppbygning, noekkel)
-    : a.punkt === noekkel
-      ? underOverskriften(a)
-      : [];
+  a.oppbygning?.art === 'blankett' ? standpunktstekstene(a.oppbygning, noekkel) : [];

@@ -855,19 +855,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['trekk av forholdet'],
   },
   {
-    id: 'F107',
-    feilklasse:
-      'et standpunkt appen regner som uten virkning, står ikke i brevet (LV-U3, HF-U2, VS-U11)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '  for (const p of s.standpunkter) {',
-        "  for (const p of s.standpunkter.filter((p) => s.beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)?.virkning !== 'uten_virkning')) {",
-      ],
-    ],
-    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
-  },
-  {
     id: 'F108',
     feilklasse:
       'begrunnelsen i svaret faller ut av brevteksten (B-13 om begrunnelsestekst, KA-U31)',
@@ -954,21 +941,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['uten beskrivelse av pålegget avvises'],
   },
   {
-    id: 'F119',
-    feilklasse:
-      'svaret på vederlag og frist sier ikke at forholdet er avslått eller prekludert (A2, B-13 05.10)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  if (!erKravspor(s.spor)) return ingen;', '  return ingen;']],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F120',
-    feilklasse: 'et svar på påberopelsen i et tidligere brev omtales som i samme brev (A2, LV-U3)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  if (nytt.id === g.dokument || staar) {\n', '  if (true) {\n']],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
     id: 'F121',
     feilklasse:
       'aksepten av et subsidiært svar sier ikke at TE er uenig i forholdet (LV-U4 punkt 6, GR-U7)',
@@ -1050,37 +1022,11 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en dato som ikke finnes i kalenderen'],
   },
   {
-    id: 'F132',
-    feilklasse: 'standpunktet om at varselet kom i tide, nevner ikke hjemmelen (LV-U5)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'return ORD.gjoerIkkeGjeldende(omVarselet, sist?.hjemmel);',
-        'return ORD.gjoerIkkeGjeldende(ORD.varselet, sist?.hjemmel);',
-      ],
-    ],
-    mal: [
-      'i et samlet svar i den ordinære formen nevner standpunktet forespørselen kravet svarer på',
-    ],
-  },
-  {
     id: 'F133',
     feilklasse: 'innsigelsen som gis opp, nevner ikke varselet etter § 33.4 (LV-U5)',
     fil: `${K}/frosset/blankettdeler.ts`,
     endringer: [['ORD.girOpp(foer, om)', "ORD.girOpp(foer, ['varselet'])"]],
     mal: ['svaret på hele kravet viser til innsigelsen fra varselet og kan gi den opp'],
-  },
-  {
-    id: 'F134',
-    feilklasse: 'standpunktet om rettidighet nevner feil varsel (LV-U4 punkt 5, LV-U5)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'const omVarselet = ORD.omVarselet(\n    sist?.varselet ?? varseletISvaret(p.hjemmel),',
-        "const omVarselet = ORD.omVarselet(\n    sist?.varselet ?? varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
-      ],
-    ],
-    mal: ['i et samlet svar i den ordinære formen nevner standpunktet forespørselen'],
   },
   {
     id: 'F135',
@@ -1464,19 +1410,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [['v.some((p) => p.standpunkt === spesifisering.id && laget(p.virkning))', 'false']],
     mal: ['sammenfall med en påberopelse etter § 33.6.1', 'F-MM-F-33-6-1-alle-dagene'],
-  },
-  {
-    id: 'F202',
-    feilklasse:
-      'tabellen viser det krevde beløpet for posten i kolonnen for det byggherren godkjenner (LV-U97 punkt 2)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        '...rad.godkjent.map((g) => kroner(tilTall(g)))]',
-        '...rad.godkjent.map(() => kroner(tilTall(rad.krevd)))]',
-      ],
-    ],
-    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
   },
   {
     id: 'F203',
@@ -3135,22 +3068,6 @@ const MUTASJONER: Mutasjon[] = [
   // GR-U26, LV-U31 og OV-U33: forbeholdet for ubesvart forhold, oppgjør som fast sum og
   // metoden i laget til beløpet (#1239, #1240).
   {
-    id: 'F406',
-    feilklasse:
-      'svaret på vederlag eller frist uten svar på forholdet har ikke forbeholdet (GR-U26)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        "    const setninger = forbeholdetForForholdet(s, t).join(' ');",
-        "    const setninger = 'Forbeholdet mangler.';",
-      ],
-    ],
-    mal: [
-      'har ikke forbeholdet om forholdet når forholdet godkjennes i samme brev',
-      'har forbeholdet én gang, i punktet «Forbehold» sist i brevet',
-    ],
-  },
-  {
     id: 'F407',
     feilklasse: 'forbeholdet skrives når forholdet er avklart ved frafall (GR-U23, GR-U26)',
     fil: `${K}/kommandoer/skriving.ts`,
@@ -3162,19 +3079,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'forbeholdet skrives når forholdet besvares i samme brev (GR-U26)',
     fil: `${K}/regler/forhold.ts`,
     endringer: [["    !svarene.some((x) => x.spor === 'forhold') &&\n", '    true &&\n']],
-    mal: ['har ikke forbeholdet om forholdet når forholdet godkjennes i samme brev'],
-  },
-  {
-    id: 'F409',
-    feilklasse: 'brevet betegner oppgjør som fast sum som aksept av tilbudet (LV-U31)',
-    fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [
-      [
-        "? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.`",
-        "? 'byggherren aksepterer beregningsmåten i TEs tilbud (NS 8407 § 34.2.2).'",
-      ],
-    ],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
+    mal: ['med forholdet godkjent i samme brev har svaret ikke forbeholdet'],
   },
   {
     id: 'F411',
@@ -3212,18 +3117,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['lagene fra svaret på forholdet står foran postene'],
-  },
-  {
-    id: 'F414',
-    feilklasse: 'lagene i svarbrevet står i ett avsnitt (#1267 punkt 4)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '          avsnitt.push(lagslinje(l.plass, l.post), tekst);',
-        '          avsnitt.push(`${tekstenIDelen(lagslinje(l.plass, l.post))} ${tekst}`);',
-      ],
-    ],
-    mal: ['LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» i den ordinære formen'],
   },
   {
     id: 'F415',
@@ -3493,19 +3386,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/gjeldende.ts`,
     endringer: [['!foerDagen(dag, sendt(s), () => samme(s.id))', '!foerDagen(dag, sendt(s))']],
     mal: ['en rad uten kommando fryses på samme måte'],
-  },
-  {
-    id: 'F701',
-    feilklasse:
-      'nøkkelen til posten står i en annen rekkefølge enn radene i oversiktstabellen (svaret 16.11 i #1997, MM-U50)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        '    poster: poster.map((p) => p.post),',
-        '    poster: poster.map((p) => p.post).reverse(),',
-      ],
-    ],
-    mal: ['nøkkelen til hver post står i rekkefølgen til radene i tabellen'],
   },
   {
     id: 'F702',
@@ -4419,7 +4299,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'overskriften på punktet for posten nevner ikke kravposten (KA-U57 (c), LV-U78)',
     fil: `${K}/spor/vederlag/ordlyd.ts`,
     endringer: [['=> `${navn} (punkt ${hjemmel})`', '=> `Vederlagsjustering (punkt ${hjemmel})`']],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
+    mal: ['punktet for kravposten i skjemaet heter kravposten med betegnelsen og beskrivelsen'],
   },
   {
     id: 'F507',
@@ -4959,34 +4839,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['men ikke under «Forbehold»'],
-  },
-  {
-    id: 'F565',
-    feilklasse:
-      'punktet «Forholdet» i svaret på vederlaget sier ikke hvilket tidligere brev svaret på forholdet står i (OV-U32, LV-U3)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['const brevet = j.brevet(g.dokument);', "const brevet = 'samme brev';"]],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F567',
-    feilklasse:
-      'tabellen gir kolonnen laget i sporet, ikke laget i svaret etter lagene fra forholdet (OV-U32, V7 i brevform C)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['etikett(lag + fra.forskyvning))', 'etikett(lag))']],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F568',
-    feilklasse: 'et standpunkt uten lag står etter et standpunkt med etikett i punktet (OV-U32)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '.sort((a, b) => (a.plass ?? 0) - (b.plass ?? 0));',
-        '.sort((a, b) => (a.plass ?? 99) - (b.plass ?? 99));',
-      ],
-    ],
-    mal: ['viser til den første innsigelsen etter punkt 34.4 når den gjentas'],
   },
   {
     id: 'F569',
@@ -5763,19 +5615,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['har ikke noe felt for begrunnelsen av forholdet fra et tidligere brev'],
   },
   {
-    id: 'F731',
-    feilklasse:
-      'en begrunnelse for forholdet i svaret på vederlaget eller fristen godtas (#2145, LV-U41, MM-U50)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '      if (p.punkt !== undefined && utenBegrunnelse.includes(p.punkt) && perPunkt[p.punkt])',
-        '      if (p.punkt !== undefined && utenBegrunnelse.includes(p.punkt) && false)',
-      ],
-    ],
-    mal: ['en begrunnelse for tabellen eller innledningen avvises'],
-  },
-  {
     id: 'F732',
     feilklasse:
       'frafallet kan velges sammen med at varselet etter punkt 32.2 kom for sent (vedtaket 05.10 for #235, #2120)',
@@ -6297,14 +6136,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['«i tide» etter § 34.4 uten en innsigelse å gi opp er et svar kjernen ikke godtar'],
   },
   {
-    id: 'F779',
-    feilklasse:
-      'brevet sier ikke at byggherren gir opp innsigelsen mot varselet etter § 34.4 (VS-U63, #2278)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["if (p.iTide && p.hjemmel === '34.4')", "if (p.iTide && p.hjemmel === '34.x')"]],
-    mal: ['gir opp innsigelsen med det den sa da, også når den sto i en blankett'],
-  },
-  {
     id: 'F781',
     feilklasse:
       'forhåndsvisningen av et svar lagt til leser det gjeldende svaret på forholdet, ikke det som gjaldt den dagen (OV-U33, #2090)',
@@ -6344,22 +6175,6 @@ const MUTASJONER: Mutasjon[] = [
       'et svar lagt til som ikke sier noe om varselet etter punkt 34.3.3, endrer ikke innsigelsen fra svaret før',
       '«i tide» etter punkt 34.3.3 står mot et senere svar som ikke sier noe om varselet',
     ],
-  },
-  {
-    id: 'F787',
-    feilklasse:
-      'brevet som gir opp innsigelsen mot varselet etter § 34.3.3, sier ikke at den gis opp (VS-U77 punkt 10, #2177)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['if (p.iTide && brevet)', 'if (p.iTide && brevet && false)']],
-    mal: ['gir opp innsigelsen etter punkt 34.3.3 (VS-U77 punkt 10)'],
-  },
-  {
-    id: 'F788',
-    feilklasse:
-      'brevet som gjentar innsigelsen mot varselet for kravposten, viser ikke til den (VS-U77 punkt 9, #2177)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["const jf = brevet ? ORD.jfInnsigelsen(brevet) : '';", "const jf = '';"]],
-    mal: ['viser til den første innsigelsen etter punkt 34.4 når den gjentas'],
   },
   {
     id: 'F789',
@@ -6451,14 +6266,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [['    stilt.push(spoersmaal);', '    if (!besvart) stilt.push(spoersmaal);']],
     mal: ['vederlaget: spørsmålene regelen stiller, står også når de er besvart'],
-  },
-  {
-    id: 'F800',
-    feilklasse:
-      'en utdypning for innledningen eller oversikten i svaret godtas og står under punktet (LV-U71, #2153)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['undefined, UTEN_BEGRUNNELSE_I_SVARET,', 'undefined, [FORHOLDET],']],
-    mal: ['en begrunnelse for tabellen eller innledningen avvises'],
   },
   {
     id: 'F801',
@@ -6588,19 +6395,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [['if (hvis && lag !== null)', 'if (false)']],
     mal: ['etter punkt 34.3.3 gjelder justeringen bare dersom innsigelsen ikke fører frem'],
-  },
-  {
-    id: 'F2177k',
-    feilklasse:
-      'oppgivelsen i svaret på kravposten gjengir innsigelsen i svaret på varselet med andre ord enn brevet brukte (MM-U50, VS-U121, #2177, #2863)',
-    fil: `${K}/frosset/ordlyd.ts`,
-    endringer: [
-      [
-        'om at ${om} ${forSent}${iParentes(hjemmel)}',
-        'om at ${om} ikke ble gitt eller kom for sent${iParentes(hjemmel)}',
-      ],
-    ],
-    mal: ['beskrivelsen av kravposten styrer ikke ordene i oppgivelsen'],
   },
   {
     id: 'F2177l',
@@ -6806,49 +6600,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['står ikke mot en kravpost som ikke lenger har justerte enhetspriser'],
   },
   {
-    id: 'F2337a',
-    feilklasse:
-      'lagslinjen for en kravpost nevner en innsigelse som bare gjelder en annen kravpost (OV-U117, LV-U79, #2337)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['rammer: (x) => x === undefined || rammerPosten(i, x)', 'rammer: () => true']],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F2337b',
-    feilklasse: 'lagslinjen i andre lag sier «heller ikke» (LV-U79, #2337)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'vilkaaretILagslinjen([foerste, ...resten], plass > 2)',
-        'vilkaaretILagslinjen([foerste, ...resten], plass > 1)',
-      ],
-    ],
-    mal: [
-      '«12 A» i #2337: avslaget av forholdet fra et tidligere brev står som punktet «Forholdet» én gang',
-    ],
-  },
-  {
-    id: 'F2337c',
-    feilklasse:
-      'avslaget av forholdet står uten «Prinsipalt» når et standpunkt i brevet står subsidiært til det (LV-U82, #2337)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [["    (s.spor === 'forhold' && nr.subsidiaertTilForholdet);", '    false;']],
-    mal: ['LV-U82: avslaget av forholdet i samme brev får «Prinsipalt»'],
-  },
-  {
-    id: 'F2337d',
-    feilklasse:
-      'byggherrens forbehold for et svar står uten navnet på kravet i et brev med flere svar (LV-U81, #2337)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'const ledetekst = tekst && (flere || henvisning) ?',
-        'const ledetekst = tekst && (false || henvisning) ?',
-      ],
-    ],
-    mal: ['LV-U81: brevet har ett punkt «Forbehold», sist'],
-  },
-  {
     id: 'F2337e',
     feilklasse:
       'leseren godtar et punkt i svaret etter forbeholdet sist i brevet (LV-U70, LV-U81, MM-U2, #2337)',
@@ -6872,16 +6623,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [['...(begrenset === null ? {} : { verdi: [kronerledd(begrenset)] }),', '']],
     mal: ['den særskilte justeringen har én begrunnelse for varselet og én for beløpet'],
-  },
-  {
-    id: 'F2337h',
-    feilklasse:
-      'avslaget av forholdet fra et tidligere brev står som et punkt i hver del av et brev med flere svar («12 A» i #2337)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      ['  if (nytt.id === g.dokument || staar) {\n', '  if (nytt.id === g.dokument) {\n'],
-    ],
-    mal: ['står som punktet «Forholdet» én gang, i den første delen'],
   },
   // #2011 punkt 2: et krav eller en påberopelse sendt før den siste (OV-U118–OV-U122).
   {
@@ -7938,55 +7679,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['byggherren svarer bare på varselet for postene, og svaret er ikke et svar på kravet'],
   },
   {
-    id: 'F2456m',
-    feilklasse:
-      'oppgivelsen av innsigelsen etter punkt 34.4 sier at varselet «ikke ble gitt eller kom for sent», enda kravet er varselet for posten (VS-U96 punkt 22, VS-U121, #2863)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '? ordene(innsigelsenSierIkkeGitt(j.dokumentMed(foer)?.brevtekst, betegnelse))',
-        '? ORD.ikkeGittEllerForSent',
-      ],
-    ],
-    mal: ['beskrivelsen av kravposten styrer ikke ordene i oppgivelsen'],
-  },
-  {
-    id: 'F2863c',
-    feilklasse:
-      'oppgivelsen av innsigelsen etter punkt 34.4 sier at varselet kom for sent, enda løsningen ikke har registrert noe varsel for posten (VS-U121, VS-U63, #2863)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '? ordene(innsigelsenSierIkkeGitt(j.dokumentMed(foer)?.brevtekst, betegnelse))',
-        '? ORD.komForSent',
-      ],
-    ],
-    mal: ['gir opp innsigelsen med det den sa da, også når den sto i en blankett'],
-  },
-  {
-    id: 'F2863e',
-    feilklasse:
-      'oppgivelsen av en innsigelse i et svar sendt utenfor løsningen sier bare «kom for sent», enda ordene i svaret ikke er kjent (MM-U50, VS-U121, #2863)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      ['if (!brevtekst || brevtekst.some(', 'if (!brevtekst) return false;\n  if (brevtekst.some('],
-    ],
-    mal: ['oppgivelsen av en innsigelse i et svar sendt utenfor løsningen'],
-  },
-  {
-    id: 'F2863f',
-    feilklasse:
-      'en beskrivelse TE har skrevet, styrer ordene oppgivelsen gjengir innsigelsen med (MM-U50, VS-U121, #2863)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '`gjeldende at ${ORD.forPosten(v, betegnelse)} ${ORD.ikkeGittEllerForSent}`',
-        '`for ${betegnelse} ${ORD.ikkeGittEllerForSent}`',
-      ],
-    ],
-    mal: ['beskrivelsen av kravposten styrer ikke ordene i oppgivelsen'],
-  },
-  {
     id: 'F2863b',
     feilklasse:
       'skrivingen fører kravpostene med et registrert varsel som poster uten varsel (VS-U121, VS-U96 punkt 22, #2863)',
@@ -8578,14 +8270,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['etter innsigelsen etter § 33.4 står standpunktet om at begrunnelsen ikke er et svar'],
   },
   {
-    id: 'F2507b',
-    feilklasse:
-      'punktene uten lag i fristsvaret står i temaenes rekkefølge mellom punktene med lag (LV-U89, LV-U85 punkt 2)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['utenLagFoerst ? medPunkteneUtenLagFoerst(iBrevet, ledd) : iBrevet;', 'iBrevet;']],
-    mal: ['i et samlet svar i den ordinære formen står spesifiseringen i tide foran hindringen'],
-  },
-  {
     id: 'F2509a',
     feilklasse:
       'hvilket eldre krav som er varselet for en kravpost, leser den oppgitte datoen, ikke datoen som gjelder etter rettingen (MM-U63, OV-U120)',
@@ -9081,19 +8765,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['avviser sendingen når kontraktsforkortelsen er endret etter forhåndsvisningen'],
   },
   {
-    id: 'F2296b',
-    feilklasse:
-      'skrivingen bruker et annet skilletegn i låst tekst enn i oppbygningen (MM-U57, LV-U2)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'laastMedOppbygning({ overskrift, oppbygning })!',
-        "laastMedOppbygning({ overskrift, oppbygning })!.replace('\\n\\n', '\\n')",
-      ],
-    ],
-    mal: ['skriver tabellen under overskriften i svaret fra samme kilde'],
-  },
-  {
     id: 'F1173a',
     feilklasse: 'skrivingen utelater brevhodet fra format 2 (LV-U88)',
     fil: `${K}/kommandoer/skriving.ts`,
@@ -9455,31 +9126,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F2588a',
-    feilklasse:
-      'brevet sier ikke hvilken oppgjørsform byggherren mener når tilbudet ikke er akseptert (#2588, V9 i brevform C)',
-    fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [
-      [
-        "  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',\n} as const satisfies Record<keyof typeof METODEN, string>;",
-        "  regningsarbeid: '(NS 8407 punkt 34.4)',\n} as const satisfies Record<keyof typeof METODEN, string>;",
-      ],
-    ],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F2588b',
-    feilklasse: 'brevet sier ikke at enhetsprisene er kontraktens (#2588)',
-    fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [
-      [
-        "enhetspriser: 'etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',",
-        "enhetspriser: 'etter enhetspriser (NS 8407 punkt 34.3)',",
-      ],
-    ],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
     id: 'F2609a',
     feilklasse:
       'varselet etter punkt 33.4 i fristkravet kan ikke vise til korrespondansen motparten har lagt til (OV-U131, #2609)',
@@ -9642,18 +9288,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'svaret på vederlaget mens forholdet er ubesvart godtas uten henvisning, med forbeholdet i forhåndsvisningen',
     ],
-  },
-  {
-    id: 'F1306b',
-    feilklasse: 'brevet har forbeholdet i stedet for henvisningen (GR-U34 punkt 6)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '  if (!henvisning) return [...ORD.forbeholdetForForholdet];',
-        '  if (henvisning || !henvisning) return [...ORD.forbeholdetForForholdet];',
-      ],
-    ],
-    mal: ['viser til svaret på forholdet sendt utenfor løsningen'],
   },
   {
     id: 'F1306c',
@@ -9929,16 +9563,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['etter punkt 34.1.2 står følgen etter påberopelsen'],
   },
   {
-    id: 'F2737d',
-    feilklasse:
-      'svaret på kravet sier ikke at det ikke er grunnlag for kravet når forholdet er avslått (LV-U98 punkt 3)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      ["...(grunner.includes('avslaatt') ? [iTeksten.ikkeGrunnlag] : []),", '...([] as string[]),'],
-    ],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
     id: 'F2736a',
     feilklasse:
       'lagene i svarutkastet sier at «i tide» uten påberopelse før står i brevet, så skjemaet viser et felt for en begrunnelse som ikke sendes (VS-U108, #2736)',
@@ -9950,67 +9574,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['VS-U108: varselet etter § 33.4 i tide uten påberopelse før'],
-  },
-  {
-    id: 'F2738a',
-    feilklasse: 'svaret med én kravpost har ikke tabellen over beløpene (LV-U97 punkt 1)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'const oversikten = s.bareVarselet',
-        'const oversikten = s.bareVarselet || beloepene.length < 2',
-      ],
-    ],
-    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
-  },
-  {
-    id: 'F2738b',
-    feilklasse:
-      'en post uten fast beløp står med 0 kr i tabellen i stedet for oppgjørsformen (LV-U97 punkt 4, V10 i brevform C)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['const ordet = cellenUtenBeloep(p, uten.form);', 'const ordet = kroner(0);']],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F2738c',
-    feilklasse: 'tabellen har raden «Sum» med bare én post med beløp (V7 i brevform C)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['medBeloep.length < 2', 'medBeloep.length < 1']],
-    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
-  },
-  {
-    id: 'F2738d',
-    feilklasse:
-      'tabellen har bare kolonnen for det siste laget når den særskilte posten har beløp i to lag (LV-U97 punkt 2, V7 svar A)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        'const kolonner = lagene.length ? lagene :',
-        'const kolonner = lagene.length ? lagene.slice(-1) :',
-      ],
-    ],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F2738e',
-    feilklasse:
-      'lagsetningen regner ikke med beløpet i tabellen som et standpunkt innsigelsen gjør subsidiært (LV-U85 punkt 2, LV-U97 punkt 3)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'const alle = [...iSporet, ...(lagITeksten?.iTabellen ?? [])];',
-        'const alle = [...iSporet];',
-      ],
-    ],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
-  },
-  {
-    id: 'F2738f',
-    feilklasse:
-      'tabellen setter oppgjørsformen for en post i en kolonne uten lag når standpunktet står subsidiært (LV-U97 punkt 5, Codex-review av #2768)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['...[...formene.values()].map((f) => f.lag)]', ']']],
-    mal: ['en post uten fast sum har oppgjørsformen i laget den godtas i'],
   },
   {
     id: 'F2739a',
@@ -10033,14 +9596,6 @@ const MUTASJONER: Mutasjon[] = [
       '«Krevd» gjengir kravet også for posten der tilbudet ikke aksepteres',
       'den særskilte vederlagsjusteringen er en rad',
     ],
-  },
-  {
-    id: 'F2739c',
-    feilklasse:
-      'svaret på vederlagskravet i ordinær form sier ikke at beløpene er eks. mva. (V12 i brevform C)',
-    fil: `${K}/spor/vederlag/ordlyd.ts`,
-    endringer: [[' i ${brev}. ${BELOEPENE_EKS_MVA}`', ' i ${brev}.`']],
-    mal: ['svar på vederlag og frist i den ordinære formen har forbeholdet én gang'],
   },
   {
     id: 'F2739d',
@@ -10081,7 +9636,7 @@ const MUTASJONER: Mutasjon[] = [
       'partens tekst under overskriften «Begrunnelse» eller i punktet «Forbehold» får ledeteksten «Begrunnelse» i tillegg (V4 og V11 i brevform C)',
     fil: `${K}/frosset/tekst.ts`,
     endringer: [['a.punkt !== FORBEHOLDET && a.laast !== a.overskrift', 'true']],
-    mal: ['under overskriften «Begrunnelse» i kravet og i punktet «Forbehold»'],
+    mal: ['i punktet «Forbehold» er overskriften og løsningens tekst ledeteksten'],
   },
   {
     id: 'F2740b',
@@ -10115,14 +9670,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['enigheten og tabellen har beløpene i utregningen'],
-  },
-  {
-    id: 'F2764c',
-    feilklasse:
-      'tabellen i svaret har beløpet i det første laget i hver kolonne (LV-U97, OV-U31, #2764)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['?.[Math.max(lag, 1) - 1]', '?.[0]']],
-    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
   },
   {
     id: 'F2762a',
@@ -10886,19 +10433,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [['        overskrift: BLANKETT.foresporselen,\n', '']],
     mal: ['viser begge svarmåtene, fristen og følgen av manglende svar'],
-  },
-  {
-    id: 'F2654b',
-    feilklasse:
-      'leseren godtar ikke punktet «Forbehold» i forespørselen etter § 33.6.2, så saken blir uforstått (U-3 i BF-47, MM-U2, #2654)',
-    fil: 'kjerne/format/leser.ts',
-    endringer: [
-      [
-        '(a.punkt === FORESPOERSELEN || a.punkt === FORBEHOLDET) &&',
-        'a.punkt === FORESPOERSELEN &&',
-      ],
-    ],
-    mal: ['en forespørsel lagret i den ordinære formen leses'],
   },
   {
     id: 'F2997a',

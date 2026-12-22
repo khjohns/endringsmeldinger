@@ -6,18 +6,12 @@
 
 import {
   erSvarPaaVarselet,
-  gitt,
-  helt,
   KanIkkeUttrykkes,
-  kravetErstatter,
   norskDato,
   tidligere,
-  type Brevpunkt,
   type Journalen,
   type Kravsporsbrevtekst,
-  type Standpunktstekster,
   type Tema,
-  type Tekst,
   varseletFoer,
   type StandpunktIArt,
 } from '../../frosset/brevdeler.ts';
@@ -32,13 +26,12 @@ import {
 } from '../../frosset/blankettdeler.ts';
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
-import { FORHOLDET, INNLEDNINGEN } from '../../frosset/tekst.ts';
+import { FORHOLDET } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
 import {
   betegnelsen,
   hindringenEtter,
-  innsigelsenIFristen,
   innholdIFristen,
   svaretGjelderFristvarselet,
   type FristIKravet,
@@ -52,7 +45,6 @@ import {
   FRISTKRAVETS_ORDLYD,
   FRISTLINJENS_ORDLYD,
   FRISTSVARETS_ORDLYD,
-  INNSIGELSENE_I_FRISTEN,
   type OmtaltFrist,
 } from './ordlyd.ts';
 import { dager, skillet, stor } from '../../frosset/ordlyd.ts';
@@ -73,25 +65,6 @@ const fristeneMedDager = (krav: Krav): string =>
   FRISTKRAVETS_ORDLYD.fristene(
     innholdIFristen(krav).frister.map((f) => fristMedDager(betegnelsen(f), f.dager))
   );
-
-/**
- * Varselet etter § 33.4 i kravet: brevet det ble gitt i (`gitt`), eller at kravet varsler nå
- * (VS-U15, prototypen `fristkrav-te.html`). Ordlyden er design.
- */
-function varselpunkt(t: Tekst): Brevpunkt[] {
-  const foer = t.saken.varsletFoer['33.4'];
-  return [
-    {
-      punkt: '33.4',
-      overskrift: FRISTKRAVETS_ORDLYD.varseloverskrift,
-      avsnitt: [
-        foer === undefined
-          ? FRISTKRAVETS_ORDLYD.varselGittHer
-          : gitt(foer, FRISTKRAVETS_ORDLYD.varselGittFoer, t),
-      ],
-    },
-  ];
-}
 
 interface TidligereFrist {
   frist: FristIKravet;
@@ -126,52 +99,8 @@ function fristendringene(k: Krav, j: Journalen) {
 }
 
 /**
- * Fristkravet i punkter (LV-U4 punkt 2–3, prototypen `fristkrav-te.html`): forespørselen kravet
- * svarer på og kravet det erstatter, varselet etter § 33.4, og fristene med dagene for hver, uten
- * sum (KA-U74, U-1). Brevet angir ikke datoen (KA-U77). En frist fra forrige versjon som ikke er
- * med, er trukket (KA-U76), og en frist som ikke er registrert og får en annen frist i samme
- * rad, er erstattet (KA-U79). Begrunnelsen står i punktet `utdypningensPunkt`.
- */
-function fristkravtekst(k: Krav, t: Tekst): Brevpunkt[] {
-  const { j } = t;
-  const innledning: string[] = [];
-  // LV-U18 setning 3: kravet som viser til forespørselen, sier det (HF-U1).
-  if (k.gjelder)
-    innledning.push(FRISTKRAVETS_ORDLYD.svarPaaForesporsel(j.brevet(j.dokumentetTil(k.gjelder))));
-  // KA-U52 punkt 4, LV-U56: setningen om kravet det erstatter står før fristene.
-  if (k.erstatter) innledning.push(kravetErstatter(k.erstatter, j));
-  const { erstattet, trukket } = fristendringene(k, j);
-  const avsnitt = [FRISTKRAVETS_ORDLYD.fristinnledning];
-  for (const f of innholdIFristen(k).frister) {
-    const siste = erstattet.get(f.id);
-    const setninger = [FRISTKRAVETS_ORDLYD.frist(betegnelsen(f), !!f.nummer, f.dager)];
-    if (siste)
-      setninger.push(
-        FRISTKRAVETS_ORDLYD.erstattetFrist(
-          betegnelsen(siste.frist),
-          !!siste.frist.nummer,
-          j.brevet(siste.krav.dokument)
-        )
-      );
-    avsnitt.push(setninger.join(' '));
-  }
-  for (const { frist: f, krav } of trukket)
-    avsnitt.push(
-      FRISTKRAVETS_ORDLYD.trukketFrist(betegnelsen(f), !!f.nummer, j.brevet(krav.dokument))
-    );
-  return [
-    ...(innledning.length
-      ? [{ punkt: INNLEDNINGEN, overskrift: null, avsnitt: [innledning.join(' ')] }]
-      : []),
-    ...varselpunkt(t),
-    { punkt: 'frister', overskrift: FRISTKRAVETS_ORDLYD.fristoverskrift, avsnitt, beholdNs: true },
-  ];
-}
-
-/**
  * Temaene i byggherrens svar i skjemaets rekkefølge (LV-U34, KA-U78, prototypen
- * `fristsvar.html`): varslene, hindringen, spesifiseringen og dagene for hver frist. Punktene uten
- * lag står foran de andre (`punkteneUtenLagFoerst`, LV-U89).
+ * `fristsvar.html`): varslene, hindringen, spesifiseringen og dagene for hver frist.
  */
 function temaer(krav: Krav): Tema[] {
   return [
@@ -187,21 +116,6 @@ function temaer(krav: Krav): Tema[] {
       overskrift: FRISTSVARETS_ORDLYD.dagene(betegnelsen(f)),
     })),
   ];
-}
-
-/** Dagene byggherren godkjenner for fristen, som en setning med liten forbokstav (KA-U74). */
-function dagerForFristen(resultat: string, frist: FristIKravet, vurdert: number): string {
-  const navn = betegnelsen(frist);
-  switch (resultat) {
-    case 'godkjent':
-      return FRISTSVARETS_ORDLYD.godkjent(navn, vurdert);
-    case 'delvis_godkjent':
-      return FRISTSVARETS_ORDLYD.delvisGodkjent(navn, vurdert, frist.dager);
-    case 'avslaatt':
-      return FRISTSVARETS_ORDLYD.avslaatt(navn);
-    default:
-      throw new KanIkkeUttrykkes(`standpunktet ${resultat} har ingen brevtekst`);
-  }
 }
 
 /**
@@ -224,13 +138,8 @@ export const BREVTEKSTEN_I_FRISTEN = {
     // Eksempel 12 A: hodet viser til forespørselen, og et annet krav i brevet trenger forholdet.
     utenForholdet: (k, b) => k.gjelder !== undefined && b.t.nytt.krav.length === 1,
   },
-  krav: fristkravtekst,
-  // KA-U33: kravet begrunner antallet dager.
-  utdypningensPunkt: { punkt: 'begrunnelse', overskrift: FRISTKRAVETS_ORDLYD.begrunnelse },
   kravetOm: FRISTKRAVETS_ORDLYD.kravetOm,
-  innledning: (krav, { j }) => FRISTSVARETS_ORDLYD.innledning(j.brevet(krav.dokument)),
   temaer,
-  punkteneUtenLagFoerst: true,
   punktet: (p) => {
     switch (p.art) {
       case 'hindring':
@@ -245,36 +154,9 @@ export const BREVTEKSTEN_I_FRISTEN = {
         return undefined;
     }
   },
-  // KA-U78: innsigelsene i fristen gjelder hele kravet.
-  vilkaaret: (p) => {
-    const i = innsigelsenIFristen(p);
-    return i && helt(INNSIGELSENE_I_FRISTEN[i.innsigelse]);
-  },
-  rettidighetUtenVarsel: { '33.6.2': foresporselenTil },
   enigI: FRISTSVARETS_ORDLYD.enigI,
   trukket: fristeneMedDager,
 } satisfies Kravsporsbrevtekst;
-
-/** Standpunktene bare fristen har, som en setning med liten forbokstav (LV-U4 punkt 5). */
-export const STANDPUNKTENE_I_FRISTEN = {
-  // VS-U95: standpunktet åpner ikke et lag, så teksten sier ingen følge. Ordlyden er design.
-  ikke_svar: (p, _krav, _s, j) =>
-    FRISTSVARETS_ORDLYD.ikkeSvar(j.brevet(j.dokumentetTil(p.gjelder))),
-  // KA-U81: ett standpunkt, og teksten nevner begge vilkårene. Ordlyden er design.
-  hindring: (p, _krav, s, j) => {
-    const hjemmel = hindringenEtter(s.paaberopelse ? j.krav(s.paaberopelse) : null);
-    return p.oppfylt
-      ? FRISTSVARETS_ORDLYD.medHindring(hjemmel)
-      : FRISTSVARETS_ORDLYD.utenHindring(hjemmel);
-  },
-  spesifisering: (p, krav) =>
-    p.iTide
-      ? FRISTSVARETS_ORDLYD.spesifisertITide
-      : FRISTSVARETS_ORDLYD.spesifisertForSent(
-          p.maatteForstaa!.map((m) => maatteForstaaForFristen(krav, m.frist, m.dager))
-        ),
-  dager: (p, krav) => dagerForFristen(p.resultat, fristenI(krav, p.gjelder), p.vurdert),
-} satisfies Standpunktstekster<'ikke_svar' | 'hindring' | 'spesifisering' | 'dager'>;
 
 /**
  * Kravet svaret gjelder, med fristene `frister`. Et fristsvar uten kjent krav, eller med en frist

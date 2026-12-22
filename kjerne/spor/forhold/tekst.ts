@@ -17,7 +17,7 @@ import {
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
-import { BREVTEKSTENS_ORDLYD, INNSIGELSEN_MOT, OMTALEN, stor } from '../../frosset/ordlyd.ts';
+import { BREVTEKSTENS_ORDLYD, OMTALEN, stor } from '../../frosset/ordlyd.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
@@ -26,8 +26,6 @@ import {
   norskDato,
   type Journalen,
   type Sporsbrevtekst,
-  type Standpunktstekster,
-  helt,
   erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
@@ -40,13 +38,7 @@ import {
 } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
 
-import {
-  DATOEN_GJELDER,
-  innholdIForholdet,
-  innsigelsenIForholdet,
-  oppgittDato,
-  paaberoptForholdskode,
-} from './format.ts';
+import { DATOEN_GJELDER, innholdIForholdet, oppgittDato, paaberoptForholdskode } from './format.ts';
 import { blirEndringsordre, grunnerFraForholdet } from './frysing.ts';
 import { erKravspor, KRAVSPOR } from '../../typer.ts';
 import type {
@@ -67,8 +59,6 @@ import {
   FORHOLDSSVARETS_ORDLYD as svarordlyd,
   FORHOLDSSTANDPUNKTETS_ORDLYD,
   SVARET_PAA_PAABEROPELSEN,
-  endringsordrensOrdlyd,
-  risikoensOrdlyd,
   FORHOLDET_I_BLANKETTEN as BLANKETT,
   type Tidligerehandling,
 } from './ordlyd.ts';
@@ -155,17 +145,6 @@ function risikohenvisning(hoved: string | null, f: Forholdet | null): string | n
   return f.hjemmel === `33.1 ${bokstav}` ? felles : `punkt ${f.hjemmel}, jf. ${felles}`;
 }
 
-/**
- * GR-U14, GR-U15 og GR-U32: godkjenningen som er en endringsordre, med hjemmelen også når den
- * står i overskriften (LV-U36). Totalentreprenørens beskrivelse av pålegget står som
- * utdypningen under kravet i brevet kravet står i, og siteres; løsningen tolker den ikke
- * (KA-U19). Et registrert krav står som det ble sendt (MM-U50), og godkjenningen viser til
- * pålegget i det (GR-U13). Et krav fra løsningen uten beskrivelse kan ikke si hva endringen går
- * ut på, og svaret avvises.
- */
-const endringsordretekst = (krav: Krav, j: Journalen): string =>
-  endringsordrensOrdlyd(j.brevet(krav.dokument), beskrivelsenAvPaalegget(krav, j));
-
 function beskrivelsenAvPaalegget(krav: Krav, j: Journalen): string | null {
   if (j.erRegistrert(krav.dokument)) return null;
   const beskrivelse = j.utdypning(krav.id, krav.dokument, FORHOLDSPUNKTET);
@@ -220,19 +199,7 @@ export const BREVTEKSTEN_I_FORHOLDET = {
   varseletISvaret: svarordlyd.varseletISvaret,
   svaretGjelder: (krav) => svarordlyd.svaretGjelder(navnetPaaForholdet(krav)),
   blankett: { krav: paaberopelsensDeler, svar: svaretsDeler, utsagn: bestridelsensDel },
-  // Påberopelsen står alene i brevet (LV-U84 punkt 5), og har bare blankettform.
-  krav: () => {
-    throw new KanIkkeUttrykkes('påberopelsen har bare blankettform');
-  },
-  innledning: (krav, { j }) =>
-    svarordlyd.innledning(navnetPaaForholdet(krav), j.brevet(krav.dokument)),
   punktet: (p) => (p.art === 'forhold' ? FORHOLDSPUNKTET : undefined),
-  vilkaaret: (p) =>
-    innsigelsenIForholdet(p)
-      ? helt(INNSIGELSEN_MOT.varselet('32.2'))
-      : p.art === 'forhold' && p.resultat === 'avslaatt'
-        ? helt(INNSIGELSEN_MOT.forholdet)
-        : null,
   temaer: () => [
     { punkt: '32.2', overskrift: svarordlyd.varseloverskrift },
     { punkt: FORHOLDSPUNKTET, overskrift: svarordlyd.forholdsoverskrift },
@@ -282,17 +249,6 @@ export function forholdstilfellet(r: Forholdsresultat, f: Forholdsordene): Forho
   if (f.varslingsplikt) return 'enig_i_endring';
   return f.risiko ? 'har_risikoen' : 'enig_31_3';
 }
-
-/** Teksten for standpunktet til forholdet (`I_SPORENE` i `frosset/brevtekst.ts`). */
-export const STANDPUNKTENE_I_FORHOLDET = {
-  forhold: (p, krav, s, j) => {
-    const tilfellet = forholdstilfellet(p.resultat, forholdsordene(s.beslutningsgrunnlag, krav));
-    if (tilfellet === 'endringsordre') return endringsordretekst(krav, j);
-    if (tilfellet === 'har_risikoen' || tilfellet === 'har_ikke_risikoen')
-      return risikoensOrdlyd(tilfellet === 'har_risikoen', risikohjemmel(krav));
-    return FORHOLDSSTANDPUNKTETS_ORDLYD[tilfellet];
-  },
-} satisfies Standpunktstekster<'forhold'>;
 
 export const LINJEN_I_FORHOLDET = {
   grunner: () => ({}),

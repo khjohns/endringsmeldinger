@@ -14,7 +14,7 @@ import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
-import { ikkeGittIBrevet, visning } from '../utledning/visning.ts';
+import { visning } from '../utledning/visning.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import type { VarselIKravet } from '../frosset/byggeklosser.ts';
 import { KJERNE } from '../versjon.ts';
@@ -986,7 +986,6 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       ...SOM_BREV,
       dokumentasjon: [randomUUID()],
     });
-    const innsigelsen = gjeldende(s).dokument;
     const rad = s.send('BH', {
       type: 'revisjon',
       erstatter: gjeldende(s).id,
@@ -995,8 +994,6 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(brevet(rad)).toContain(
       'Byggherren gir opp innsigelsen i byggherrens brev av 5. oktober 2026 mot varselet før oppstart av regningsarbeidet.'
     );
-    // VS-U121: visningen sier ikke bare at varselet kom for sent.
-    expect(ikkeGittIBrevet(s.u(), innsigelsen, 'P2')).toBe(true);
   });
 
   it('VS-U63: et svar lagt til som ikke sier noe om varselet etter punkt 34.4, gir ikke opp innsigelsen (VS-U77 punkt 9 og 12)', () => {

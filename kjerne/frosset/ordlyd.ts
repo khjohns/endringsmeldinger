@@ -151,31 +151,10 @@ export const varselinnsigelse = (hjemmel: string, post?: string) =>
 export const INNSIGELSEN_MOT = {
   forholdet: 'innsigelsen mot forholdet',
   varselet: varselinnsigelse,
-  beregningsregelen: (post: string) => `innsigelsen mot beregningsregelen for ${post}`,
   tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
 } as const;
 
-/**
- * Vilkåret i lagslinjen (LV-U79, LV-U34): innsigelsene i det nærmeste laget foran som rammer
- * standpunktet, med «heller ikke» når standpunktet står i tredje lag eller senere.
- */
-export function vilkaaretILagslinjen(
-  [foerste, ...resten]: readonly [string, ...string[]],
-  hellerIkke: boolean
-): string {
-  const eller = resten.length
-    ? `${[foerste, ...resten.slice(0, -1)].join(', ')} eller ${resten.at(-1)}`
-    : foerste;
-  if (hellerIkke) return `hvis heller ikke ${eller} fører frem`;
-  return resten.length ? `hvis verken ${eller} fører frem` : `hvis ${foerste} ikke fører frem`;
-}
-
 const iParentes = (hjemmel: string | undefined) => (hjemmel ? ` (${hjemmel})` : '');
-const standpunkter = (til: string | null, flere: boolean) =>
-  `${flere ? 'standpunkter' : 'standpunkt'}${til ? ` til ${til}` : ''}`;
-/** «Subsidiært» i lag 2 og «videre subsidiært» fra lag 3 (LV-U4 punkt 4), i tall med standpunktene. */
-const subsidiaer = (lag: number, flere: boolean) =>
-  `${lag > 2 ? 'videre ' : ''}subsidiær${flere ? 'e' : 't'}`;
 
 /** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
 export const SENT_I_LINJEN: Record<Hjemmel, string> = {
@@ -195,12 +174,6 @@ export const KUNNSKAPSDATOEN = {
   /** Som TEs opplysning, ved varselet og i svaret. */
   oppgitt: (leddsetning: string) => `Totalentreprenøren oppgir ${leddsetning}.`,
 };
-
-// ---------- Byggeklossene i brevteksten (`brevdeler.ts`) ----------
-
-/** KA-U52 punkt 4, LV-U56: setningen om kravversjonen et krav erstatter. */
-export const kravetErstatter = (brevet: string) =>
-  `Kravet erstatter ${PARTENS.TE} krav i ${brevet}.`;
 
 /** Varselet gitt før kravet (VS-U55, VS-U51, VS-U53). Ordlyden er design (U-14 i BF-14). */
 export const VARSELET_GITT = {
@@ -381,19 +354,12 @@ const vilKreve = (hjemmel: Kravvarselhjemmel): string =>
     '34.4': 'oppgjør som regningsarbeid',
   })[hjemmel];
 
-/** GR-U34 punkt 3 med GR-U33 og GR-U43: forbeholdet, som henvisningen i punkt 6 også har. */
-const FORBEHOLDET_FOR_FORHOLDET = [
-  'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.',
-] as const;
-
 /** Ordene i brevteksten og byggherrens svar (LV-U4, LV-U34, LV-U41 og vedtakene ved hver nøkkel). */
 export const BREVTEKSTENS_ORDLYD = {
   /** Saken med kode og tittel, slik brevene nevner den (LV-U44, KA-U22). */
   sak: (kode: string, tittel: string) => `sak ${kode} («${tittel}»)`,
   /** A4: vedleggene står i teksten med filnavnet. */
   vedlegg: (filnavn: string[]) => `Brevet har vedlegg: ${liste(filnavn.map((f) => `«${f}»`))}.`,
-  /** Overskriften på svaret når brevet svarer på flere krav (LV-U80, LV-U34). */
-  svardelen: (del: string) => `Svar på ${del}`,
   /** Overskriftene i svaret (KA-U87 punkt 1, OV-U73). */
   forbehold: 'Forbehold',
   oversikt: 'Beløpene',
@@ -408,34 +374,13 @@ export const BREVTEKSTENS_ORDLYD = {
     '34.3.3': 'Varsel om justering av enhetsprisene (punkt 34.3.3)',
     '34.4': 'Varsel før regningsarbeidet settes i gang (punkt 34.4)',
   } satisfies Record<Kravvarselhjemmel, string>,
-  /** Temaene i svaret på et varsel som står alene (VS-U96 punkt 30–32). */
-  temaetIVarselsvaret: {
-    forholdet: 'Forholdet',
-    '34.1.2': 'Varselet om vederlagsjustering (punkt 34.1.2)',
-    '34.1.3': 'Varselet om særskilt vederlagsjustering (punkt 34.1.3)',
-    '34.3.3': 'Varselet om justering av enhetsprisene (punkt 34.3.3)',
-    '34.4': 'Varselet før regningsarbeidet settes i gang (punkt 34.4)',
-    '33.4': 'Varselet om fristforlengelse (punkt 33.4)',
-    justering: 'Justering av enhetsprisene (punkt 34.3.2)',
-  },
 
   // Standpunktet om rettidighet (LV-U4 punkt 5, OV-U28, KA-U64, VS-U77, VS-U87).
   varselet: 'varselet',
   komForSent: 'kom for sent',
   ikkeGittEllerForSent: 'ikke ble gitt eller kom for sent',
-  jfInnsigelsen: (brevet: string) => `, jf. innsigelsen i ${brevet}`,
-  forPosten: (varselet: string, betegnelse: string) => `${varselet} for ${betegnelse}`,
-  omVarselet: (varselet: string, annet: string | null, brevet: string) =>
-    `${varselet}${annet === null ? '' : ` (${annet})`} i ${brevet}`,
   omArbeidet: (varselet: string, hjemmel: Hjemmel, arbeid: string | undefined) =>
     `${varselet}${medBeskrivelsen(hjemmel, arbeid)}`,
-  gjoerIkkeGjeldende: (om: string, hjemmel?: string) =>
-    `byggherren gjør ikke gjeldende at ${om} kom for sent${iParentes(hjemmel)}.`,
-  girOpp: (brevet: string, om: string, hjemmel?: string) =>
-    `byggherren gir opp innsigelsen i ${brevet} og gjør ikke gjeldende at ${om} kom for sent${iParentes(hjemmel)}.`,
-  /** VS-U63: etter § 34.4 er «i tide» at byggherren gir opp innsigelsen. */
-  girOppOm: (brevet: string | undefined, om: string, forSent: string, hjemmel?: string) =>
-    `byggherren gir opp innsigelsen${brevet ? ` i ${brevet}` : ''} om at ${om} ${forSent}${iParentes(hjemmel)}.`,
   /**
    * «Byggherren gjør gjeldende at `om` kom for sent», med hjemmelen sist i parentes (V8 i brevform C),
    * henvisningen og følgen (#1905 punkt 7, LV-U98 punkt 1). «Videre» står når standpunktet er
@@ -454,83 +399,21 @@ export const BREVTEKSTENS_ORDLYD = {
   derfor: (uansett: boolean) => (uansett ? 'derfor uansett' : 'derfor'),
   /** V2 i brevform C: varselet står i kravet innledningen viser til. */
   iKravet: 'kravet',
-  /** Avslaget av forholdet i samme brev (LV-U98 punkt 3, arbeidsvalget 07.12 i #2737). */
-  punktetOvenfor: (nummer: number) => `punkt ${nummer} ovenfor`,
-  /**
-   * LV-U98 punkt 4 og LV-U85 punkt 2: hvilke standpunkter som er subsidiære, etter innsigelsen som
-   * gjør dem det (V13, arbeidsvalget 07.12 i #2737). `til` er posten, eller `null` for hele kravet.
-   */
-  lagsetning: (til: string | null, flere: boolean, lag: number, derfor: boolean) =>
-    `Byggherrens ${standpunkter(til, flere)} nedenfor er ${derfor ? 'derfor ' : ''}${subsidiaer(lag, flere)}.`,
 
   /** HF-U23 punkt 2: akseptfristen med datoen. Ordlyden er arbeidsvalget 14.11 i #502. */
   akseptfrist: (dato: string) => `Akseptfrist: ${dato}.`,
-
-  /** Innledningen i svaret bare på varselet i kravet (VS-U96 punkt 39). Ordlyden er design. */
-  bareVarselet: (kravetOm: string, brevet: string) =>
-    `Byggherren svarer bare på varselet i totalentreprenørens krav om ${kravetOm} i ${brevet}. Byggherren har ikke tatt stilling til kravet.`,
-  /**
-   * VS-U113: innledningen når varselet for en kravpost ble gitt i et annet brev enn kravversjonen.
-   * `brevet` er brevet varselet ble gitt i, eller `null` for kravversjonen selv. Ordlyden er design.
-   */
-  bareVarseletGittI: (
-    varslene: readonly (readonly [post: string, brevet: string | null])[],
-    kravetOm: string,
-    brevet: string
-  ) => {
-    const deler = varslene.map(
-      ([post, brevet]) => `varselet for ${post}, som ble gitt i ${brevet ?? 'kravet'}`
-    );
-    // Hver del slutter med en leddsetning, så kommaet står også foran «og».
-    const opplistet =
-      deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')}, og ${deler.at(-1)}`;
-    return `Byggherren svarer bare på ${opplistet}. Byggherren har ikke tatt stilling til totalentreprenørens krav om ${kravetOm} i ${brevet}.`;
-  },
   svarerPaa: (beskrivelse: string) => `Byggherren svarer på ${beskrivelse}.`,
   /** LV-U73: setningene om byggherrens forrige svar, med mellomrom foran. */
   forrigeSvar: (brevet: string) =>
     ` Dette er byggherrens nye svar. Byggherrens forrige svar står i ${brevet}.`,
 
-  /** Punktet «Forholdet» med det byggherren sa i et tidligere brev (OV-U32, MM-U50, LV-U41). */
-  forholdetIEtTidligereBrev: {
-    prekludert: (brevet: string) =>
-      `Byggherren har i ${brevet} gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt 32.2 kom for sent.`,
-    endringsordren: (brevet: string) =>
-      `Byggherren har avslått kravet på endringsordre i ${brevet}.`,
-    risikoen: (brevet: string) =>
-      `Byggherren har i ${brevet} svart at byggherren ikke har risikoen for forholdet.`,
-    forholdet: (brevet: string) => `Byggherren har avslått forholdet i ${brevet}.`,
-  },
-
   /** LV-U76, LV-U77 og LV-U49: forbeholdet i forespørselen etter § 33.6.2. */
   foresporselen: {
     /** U-3 i BF-47: overskriften på punktet med forespørselen (oppdragsgiver 15.12, #2654). */
     punkt: 'Forespørselen',
-    sentVarsel: (varselet: string, brevetMedVarselet: string, brevetMedInnsigelsen: string) =>
-      `at ${varselet} i ${brevetMedVarselet} kom for sent, jf. innsigelsen i ${brevetMedInnsigelsen}`,
-    avslaget: {
-      endringsordren: 'avslaget av kravet på endringsordre',
-      risikoen: 'at byggherren ikke har risikoen for forholdet',
-      forholdet: 'avslaget av forholdet',
-    },
-    jfSvaret: (avslaget: string, brevet: string) => `${avslaget}, jf. svaret i ${brevet}`,
-    fastholder: (lag: number, hva: string) =>
-      lag === 1
-        ? `Byggherren fastholder ${etikett(1)} ${hva}.`
-        : `${stor(etikett(lag))} fastholder byggherren ${hva}.`,
     sendesForTilfellet: (flere: boolean) =>
       `Forespørselen sendes for det tilfellet at ${flere ? 'innsigelsene' : 'innsigelsen'} ikke fører frem.`,
   },
-
-  /** GR-U34 punkt 3–5 med GR-U33 og GR-U43: forbeholdet når forholdet er ubesvart. */
-  forbeholdetForForholdet: FORBEHOLDET_FOR_FORHOLDET,
-
-  /** GR-U34 punkt 6 med GR-U33: henvisningen til svaret på forholdet gitt utenfor løsningen. */
-  henvisningTilSvaret: (paaberopelsen: string, brevet: string, dokumentet: string) => [
-    `For byggherrens standpunkt til totalentreprenørens ${paaberopelsen} i ${brevet} vises det til ${dokumentet}.`,
-    ...FORBEHOLDET_FOR_FORHOLDET,
-    'Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.',
-  ],
 
   /** Det svaret viser til, med brevet det står i (LV-U4 punkt 7). */
   beskrevet: {
@@ -539,14 +422,11 @@ export const BREVTEKSTENS_ORDLYD = {
     svaret: (brevet: string) => `byggherrens svar i ${brevet}`,
     varselet: (hjemmel: Kravvarselhjemmel, arbeid: string | undefined, brevet: string) =>
       `${PARTENS.TE} varsel ${VARSEL_OM[hjemmel]}${medBeskrivelsen(hjemmel, arbeid)} i ${brevet}`,
-    foresporselssvaret: (brevet: string) =>
-      `${PARTENS.TE} svar i ${brevet} på forespørselen etter NS 8407 punkt 33.6.2`,
   },
 
   /** Utsagnene (LV-U4 punkt 3 og 6–13, VS-U15 og KA-U22 ordrett, MM-U47 punkt 2). */
   varsel: (hjemmel: Kravvarselhjemmel, arbeid: string | undefined, sak: string) =>
     `Totalentreprenøren varsler etter ${VARSLET_ETTER[hjemmel]} at totalentreprenøren vil kreve ${vilKreve(hjemmel)}${medBeskrivelsen(hjemmel, arbeid)} som følge av forholdet i ${sak}.`,
-  ogsaaEtter3412: 'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2.',
   /** EO-U54, EO-U55, LV-U84 punkt 1. Ordlyden er design. */
   bestridelse: (utsagn: string[], endringsordre: string, brevet: string) =>
     `Totalentreprenøren bestrider ${liste(utsagn)} i ${endringsordre}, sendt i ${brevet}.`,

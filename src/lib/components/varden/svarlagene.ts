@@ -7,7 +7,6 @@
 
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { etikett, plassene } from '#kjerne/frosset/byggeklosser.ts';
-import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
 import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
@@ -256,11 +255,11 @@ const innsigelseneI = (
   ...l.standpunkter.flatMap(({ standpunkt }) => innsigelsen(standpunkt, innsigelsenI, vederlag)),
 ];
 
-/** Forbeholdet om ubesvart forhold: et eget punkt, eller en forutsetning i «Forholdet» i en blankett (BL-10). */
+/** Forbeholdet om ubesvart forhold er en forutsetning i «Forholdet» (BL-10). */
 const harForbeholdet = ({ punkt, oppbygning }: Pick<Avsnitt, 'punkt' | 'oppbygning'>): boolean =>
-  oppbygning?.art === 'blankett'
-    ? punkt === FORHOLDET && oppbygning.ruter.some((r) => r.art === 'forutsetning')
-    : punkt === FORBEHOLDET;
+  punkt === FORHOLDET &&
+  oppbygning?.art === 'blankett' &&
+  oppbygning.ruter.some((r) => r.art === 'forutsetning');
 
 /**
  * Svaret ble gitt mens forholdet ikke var besvart, og brevet har punktet med forbeholdet (GR-U34):

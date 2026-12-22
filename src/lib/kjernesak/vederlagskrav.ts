@@ -270,7 +270,6 @@ export const iKjedenTilVarslene = (kravversjon: string) =>
   iKjeden({ spor: 'vederlag', gjelder: kravversjon, bareVarselet: true });
 
 /** VS-U121, MM-U50: ordene i brevet for innsigelsen etter § 34.4, slik kjernen leser dem. */
-export { ikkeGittIBrevet } from '#kjerne/utledning/visning.ts';
 
 /** Bestemmelsen for varselet `gjelder`, når byggherren kan svare på det alene, ellers `null`. */
 export const hjemmelenForVarselet = (u: Utledning, gjelder: string) =>

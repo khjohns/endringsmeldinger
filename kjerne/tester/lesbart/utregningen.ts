@@ -28,16 +28,11 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/forhold/kommando.ts:begrunnelseIForholdet',
       'spor/forhold/kommando.ts:lagIForholdet',
       'spor/forhold/kommando.ts:varseletEtter322',
-      // OV-U89 punkt 13: påberopelsesversjonene der § 34.1.2 ikke krever varsel.
       'utledning/utled.ts:utledSporene',
       'utledning/kontroller.ts:kontrollerStandpunktet',
       'frosset/frysing.ts:beslutningsgrunnlag',
-      // VS-U119: innsigelsen mot varselet for hele kravet et svar lagt til leses med.
       'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
-      'frosset/brevtekst.ts:utsagnstekst',
       'spor/vederlag/frysing.ts',
-      // #1824: varselet etter § 34.1.2 står i vederlagskravet der det gjelder.
-      // LV-U78: hjemmelen i overskriften for posten i brevet.
       'spor/vederlag/tekst.ts:svarpunkteneIVederlaget',
     ],
   ],
@@ -59,9 +54,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'grunnerFraForholdet',
     [
       'utledning/utfylling.ts:settSubsidiaer',
-      'frosset/brevtekst.ts:forholdetsLag',
-      // LV-U82: «Prinsipalt» på avslaget når et standpunkt i brevet står subsidiært til det.
-      'frosset/brevtekst.ts:ordinaertBrev',
       'frosset/brevtekst.ts:innsigelseneIForesporselen',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
     ],

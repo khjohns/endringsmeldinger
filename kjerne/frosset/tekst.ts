@@ -16,13 +16,7 @@ import {
 } from '../format/blanketten.ts';
 import type { Avsnitt, Blankett } from '../typer.ts';
 
-export {
-  dager,
-  INNSIGELSEN_MOT,
-  KORRESPONDANSETYPEN,
-  medHardeMellomrom,
-  vilkaaretILagslinjen,
-} from './ordlyd.ts';
+export { dager, INNSIGELSEN_MOT, KORRESPONDANSETYPEN, medHardeMellomrom } from './ordlyd.ts';
 
 /** Kroner med ordene i brevet (`kronerAvOere`), avrundet til hele øre som reglene runder (`beloep`). */
 export const kroner = (n: number): string => kronerAvOere(beloep(n)!);
