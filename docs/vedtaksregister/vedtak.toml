@@ -47107,7 +47107,7 @@ svar = '''
 Oppdragsgiver 22.12, ordrett: «1A, 2A». 1A gjelder dette spørsmålet ([7957240306](https://github.com/khjohns/endringsmeldinger/issues/3231#issuecomment-7957240306)). Da det ble stilt, sto A slik, ordrett: «Posten kan stå uendret eller settes ned, men ikke økes. For et krav etter enhetspriser som er lagt til mot et fradrag med beløp, kan posten stå uendret.»'''
 forhold = [{ art = "snevrer inn", vedtak = "eo-u58" }, { art = "utvider", vedtak = "eo-u66" }]
 folge = '''
-«Posten» er kravposten med fast sum mot et fradrag uten beløp, i et krav som er sendt utenfor løsningen og lagt til i saken. Snevrer inn regelen i EO-U58 om formen på og beløpet i et krav som bestrider et fradrag, for begge leddene. Utvider EO-U66, som bare gjelder kravet som legges til, til en ny kravversjon sendt fra løsningen. Spørsmålet nevner ikke at byggherren har bedt om tilbud for posten (EO-U65). Bygges i #3231.'''
+I de to første setningene er «posten» kravposten med fast sum mot et fradrag uten beløp. I den siste er den kravposten etter enhetspriser mot et fradrag med beløp. Begge står i et krav som er sendt utenfor løsningen og lagt til i saken. Snevrer inn regelen i EO-U58 om formen på og beløpet i et krav som bestrider et fradrag, for begge leddene. Utvider EO-U66, som bare gjelder kravet som legges til, til en ny kravversjon sendt fra løsningen. Spørsmålet nevner ikke at byggherren har bedt om tilbud for posten (EO-U65), og svaret avgjør ikke om den da kan økes. Bygges i #3231.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
