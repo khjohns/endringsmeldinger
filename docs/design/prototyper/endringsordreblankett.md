@@ -92,15 +92,15 @@ Kjernens tekst står i `ENDRINGSORDRENS_ORD` i
 
 ## Avklart 22.12.2026
 
-Oppdragsgivers svar på spørsmålene i versjon 1. De tre som er merket som vedtak,
-føres i en egen PR og er ikke i vedtaksregisteret ennå.
+Oppdragsgivers svar på spørsmålene i versjon 1. Tre av dem føres i
+vedtaksregisteret i [#3289](https://github.com/khjohns/endringsmeldinger/pull/3289).
 
 | Spørsmål | Svar | Føres |
 | --- | --- | --- |
-| Skal endringsordren ha samme profil som de andre blankettene, uten logo og med IBM Plex Sans? | «Ja» | Vedtak som utvider [LV-U112](../../plans/vedtak.md#lv-u112) |
-| Skal pålegget utgå når ingen av sakene gjelder en endring? Et eventuelt pålegg sendes da i en egen endringsordre. | «Enig». Endret av svar 3 under: byggherren svarer i skjemaet om endringsordren også pålegger en endring | Vedtak som presiserer punkt 17, 19 og 20 i [EO-U49](../../plans/vedtak.md#eo-u49) |
+| Skal endringsordren ha samme profil som de andre blankettene, uten logo og med IBM Plex Sans? | «Ja» | LV-U116 i [#3289](https://github.com/khjohns/endringsmeldinger/pull/3289), utvider [LV-U112](../../plans/vedtak.md#lv-u112) |
+| Skal pålegget utgå når ingen av sakene gjelder en endring? Et eventuelt pålegg sendes da i en egen endringsordre. | «Enig». Endret av svar 3 under: byggherren svarer i skjemaet om endringsordren også pålegger en endring | EO-U71 i [#3289](https://github.com/khjohns/endringsmeldinger/pull/3289), presiserer punkt 17, 19 og 20 i [EO-U49](../../plans/vedtak.md#eo-u49) |
 | Skal PNS og begrunnelse stå ved posten, begge valgfrie, også begrunnelsen for et avslag? | «ja» | [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145) |
-| Kan kodene til kravene stå ved hver sak i stedet for i hodet? | «ja» | Vedtak som presiserer punkt 9 i [LV-U88](../../plans/vedtak.md#lv-u88) |
+| Kan kodene til kravene stå ved hver sak i stedet for i hodet? | «ja» | LV-U117 i [#3289](https://github.com/khjohns/endringsmeldinger/pull/3289), snevrer inn punkt 9 i [LV-U88](../../plans/vedtak.md#lv-u88) |
 
 ### Spørsmålene etter gjennomgangen av versjon 1
 
@@ -129,8 +129,8 @@ versjon 2, og se over en siste gang før vi fører vedtak». Spørsmålene og al
      svaret nei, står ikke noe pålegg, som i eksempel 4. Er svaret ja, står pålegget som i
      eksempel 7. Har endringsordren et fradrag for arbeid som går ut, må svaret være ja.
 
-Svar 1 følger av EO-U22 og punkt 20 i EO-U49. Svar 2 er design og står i EB-5. Svar 3 føres som
-vedtak.
+Svar 1 følger av EO-U22 og punkt 20 i EO-U49. Svar 2 er design og står i EB-5. Svar 3 er
+EO-U71.
 
 ### Flere poster om samme frist
 
@@ -154,7 +154,8 @@ post i endringsordren. Svaret følger punkt 26 i EO-U49, og setningen i brevet e
   påberopelsen.
 - `ErstattetUtsagn` samme sted har tillegget, men ikke det tidligere beløpet (EB-15).
 - Kjernen skriver alltid pålegget, også når ingen av sakene gjelder en endring, og godtar et fradrag
-  uten pålegg da. Den må få byggherrens svar på om endringsordren også pålegger en endring (EB-14).
+  uten pålegg da. Den må få byggherrens svar på om endringsordren også pålegger en endring (EB-14,
+  [#3288](https://github.com/khjohns/endringsmeldinger/issues/3288)).
 - Posten i kjernen har ikke felt for PNS og begrunnelse, og avslaget har ikke felt for begrunnelse
   (EB-17, [#3145](https://github.com/khjohns/endringsmeldinger/issues/3145)).
 - Kjernen avviser en sak med krav om rigg og drift i forlenget byggetid (`kraveneISaken` i
