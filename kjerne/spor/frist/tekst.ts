@@ -102,7 +102,7 @@ function fristendringene(k: Krav, j: Journalen) {
  * Temaene i byggherrens svar i skjemaets rekkefølge (LV-U34, KA-U78, prototypen
  * `fristsvar.html`): varslene, hindringen, spesifiseringen og dagene for hver frist.
  */
-function temaer(krav: Krav): Tema[] {
+export function svarpunkteneIFristen(krav: Krav): Tema[] {
   return [
     { punkt: FORHOLDET, overskrift: FRISTSVARETS_ORDLYD.forholdet },
     { punkt: '33.4', overskrift: FRISTSVARETS_ORDLYD.varselet },
@@ -128,6 +128,22 @@ function foresporselenTil(gjelder: string, j: Journalen): string {
   return f.foresporsel;
 }
 
+/** Punktet standpunktet står i (LV-U34, LV-U78), eller `undefined` når det ikke har et eget punkt. */
+export function svarpunktetIFristen(p: Standpunkt): string | undefined {
+  switch (p.art) {
+    case 'hindring':
+    case 'spesifisering':
+      return p.art;
+    case 'dager':
+      return p.gjelder;
+    // VS-U95: under punktet for svaret på forespørselen, i stedet for rettidigheten.
+    case 'ikke_svar':
+      return p.hjemmel;
+    default:
+      return undefined;
+  }
+}
+
 export const BREVTEKSTEN_I_FRISTEN = {
   varseletISvaret: FRISTSVARETS_ORDLYD.varseletISvaret,
   svaretGjelder: FRISTSVARETS_ORDLYD.svaretGjelder,
@@ -139,21 +155,6 @@ export const BREVTEKSTEN_I_FRISTEN = {
     utenForholdet: (k, b) => k.gjelder !== undefined && b.t.nytt.krav.length === 1,
   },
   kravetOm: FRISTKRAVETS_ORDLYD.kravetOm,
-  temaer,
-  punktet: (p) => {
-    switch (p.art) {
-      case 'hindring':
-      case 'spesifisering':
-        return p.art;
-      case 'dager':
-        return p.gjelder;
-      // VS-U95: under punktet for svaret på forespørselen, i stedet for rettidigheten.
-      case 'ikke_svar':
-        return p.hjemmel;
-      default:
-        return undefined;
-    }
-  },
   enigI: FRISTSVARETS_ORDLYD.enigI,
   trukket: fristeneMedDager,
 } satisfies Kravsporsbrevtekst;

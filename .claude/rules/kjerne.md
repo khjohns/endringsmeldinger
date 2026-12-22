@@ -126,7 +126,7 @@ for det det krever; oppskriften gjengir ikke innholdet.
    - om utsagnet kan endre utfallet: `ENDRER_UTFALLET` (`utledning/registreringen.ts`);
    - om utsagnet får virkning når brevet sendt utenfor løsningen legges til:
      `REGISTRERT_MED_VIRKNING` (`utledning/registreringen.ts`);
-   - om et annet brev kan vise til det: `beskriv` (`frosset/brevtekst.ts`);
+   - om et annet brev kan vise til det: `typenAv` (`frosset/brevtekst.ts`);
    - om handlingen tilbys: typene `handlinger` går gjennom (`kommandoer/handlinger.ts`);
    - om utledningen sender den nye lista videre, som `trekk` til `kontroller.ts` og
      `utfylling.ts`.

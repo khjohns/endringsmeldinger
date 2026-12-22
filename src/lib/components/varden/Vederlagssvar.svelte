@@ -14,10 +14,7 @@
   } from '#kjerne/spor/vederlag/format.ts';
   import { innsigelsesnoekkel } from '#kjerne/innganger/blankett.ts';
   import { PRODUKTIVITETSFELT } from '#kjerne/spor/vederlag/frysing.ts';
-  import {
-    BREVTEKSTEN_I_VEDERLAGET,
-    svarpunkteneIVederlaget,
-  } from '#kjerne/spor/vederlag/tekst.ts';
+  import { svarpunktet, svarpunkteneIVederlaget } from '#kjerne/spor/vederlag/tekst.ts';
   import { FORHOLDET, medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
   import {
     hindrerSvarPaaKravet,
@@ -347,7 +344,7 @@
         punkt:
           'grunn' in l
             ? FORHOLDET
-            : (BREVTEKSTEN_I_VEDERLAGET.punktet(l.standpunkt, krav) ??
+            : (svarpunktet(l.standpunkt, krav) ??
               (l.standpunkt.art === 'rettidighet' ? l.standpunkt.hjemmel : undefined)),
         tekst:
           'grunn' in l

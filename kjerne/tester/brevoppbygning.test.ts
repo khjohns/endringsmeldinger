@@ -266,12 +266,10 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('ulike saker') });
   });
 
-  it('leser kravpostens plass og tekst fra delene i et punkt med en del for kravposten (KA-U53, LV-U71)', () => {
+  it('leser et lagret punkt med en del for kravposten (KA-U53)', () => {
     const brev = lagretSamletSvar(sakMedKrav());
     const avsnittene = tekst(brev);
     const post = avsnittene.find((a) => a.punkt === 'P1')!;
-    // Posten står i overskriften, uten en del for kravposten (#2857).
-    expect(punkteneMedBegrunnelse([post])[0]).not.toHaveProperty('kravpost');
     const utenOverskrift = { ...post };
     delete utenOverskrift.overskrift;
     const endret = medFormat2(brev, {
@@ -294,14 +292,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
           : a
       ) satisfies Avsnitt[],
     });
-    const lest = les(endret);
-    expect(lest.art).toBe('dokument');
-    if (lest.art !== 'dokument') return;
-    expect(punkteneMedBegrunnelse(lest.dokument.brevtekst!).find((p) => p.punkt === 'P1')).toEqual({
-      punkt: 'P1',
-      foerstIPunktet: 'Arbeidspost 1: Fundamentet endres.',
-      kravpost: 'Arbeidspost 1: Fundamentet endres.',
-    });
+    expect(les(endret).art).toBe('dokument');
   });
 
   /** Brevteksten med punktet for tabellen byttet ut med `ny` (LV-U97 punkt 1). */
@@ -425,11 +416,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       art: 'dokument',
       dokument: { brevtekst },
     });
-    // LV-U97 punkt 6: tabellen i kravet står uten oppbygning i format 1, og tar ingen begrunnelse.
+    // LV-U97 punkt 6: tabellen i kravet står uten oppbygning i format 1.
     expect(lest.journal[2]!.art).toBe('dokument');
-    const punktene = punkteneMedBegrunnelse(tekst(krav));
-    expect(punktene.map((p) => p.punkt)).toEqual(['beloepene', 'tilbud']);
-    expect(punktene[0]).not.toHaveProperty('kravpost');
   });
 
   it('i format 1: en overskrift som ikke står først, gjør saken ikke forstått (LV-U70, MM-U2)', () => {

@@ -18,7 +18,7 @@ import {
   type InnsigelseIVederlaget,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
-import { BREVTEKSTEN_I_VEDERLAGET } from '#kjerne/spor/vederlag/tekst.ts';
+import { postenISvaret } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Avsnitt, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Brevet, Brevref } from './lesing';
@@ -209,7 +209,7 @@ export function lageneISvaret(
   const posteneI = (lag: number) =>
     svar.spor === 'vederlag'
       ? svar.standpunkter.flatMap((x) =>
-          plass.standpunkt(x.id).lag === lag ? [BREVTEKSTEN_I_VEDERLAGET.posten(x)] : []
+          plass.standpunkt(x.id).lag === lag ? [postenISvaret(x)] : []
         )
       : [];
   for (const l of lagene.slice(1)) {
@@ -226,7 +226,7 @@ export function lageneISvaret(
   if (svar.spor === 'vederlag')
     for (const l of lagene)
       for (const x of l.standpunkter) {
-        const v = vilkaaretFor(lagene, l.lag, BREVTEKSTEN_I_VEDERLAGET.posten(x.standpunkt));
+        const v = vilkaaretFor(lagene, l.lag, postenISvaret(x.standpunkt));
         const egne = v?.vilkaar.filter((i) => i.art !== 'beregningsregel') ?? [];
         if (egne.some((i) => !l.vilkaar.includes(i)))
           x.vilkaar = { vilkaar: egne, heller: v!.heller };

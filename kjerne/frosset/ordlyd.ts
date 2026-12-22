@@ -1,17 +1,8 @@
-/**
- * Ordlyden tekstlaget deler (#2297, MM-U58): ordene i brevteksten, titlene og linjen for
- * byggherrens standpunkt, som rene funksjoner fra ferdige verdier til tekst. Hva brevet sier, og
- * avvisningene, står i sammensetningen: `brevtekst.ts`, `brevdeler.ts`, `brevtittel.ts`,
- * `linje.ts` og `tekst.ts`. Sporenes egen ordlyd står i `kjerne/spor/<spor>/ordlyd.ts`.
- */
-
-import { PRODUKTIVITET } from '../spor/vederlag/ordlyd.ts';
 import type {
   Blankettledd,
   Dokumenttype,
   Hjemmel,
   Korrespondansetype,
-  Kravvarselhjemmel,
   Part,
   Spor,
   SvarbarVarselhjemmel,
@@ -143,19 +134,6 @@ export const etikett = (lag: number): string =>
 
 export const VARSELET_ETTER_33_4 = 'varselet etter punkt 33.4';
 
-/** Navnet lagslinjen gir innsigelsen mot et varsel (LV-U79, LV-U34). */
-export const varselinnsigelse = (hjemmel: string, post?: string) =>
-  `innsigelsen mot varselet etter punkt ${hjemmel}${post ? ` for ${post}` : ''}`;
-
-/** Navnet lagslinjen gir innsigelsen et lag bygger på, etter hva den gjelder (LV-U79, LV-U34). */
-export const INNSIGELSEN_MOT = {
-  forholdet: 'innsigelsen mot forholdet',
-  varselet: varselinnsigelse,
-  tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
-} as const;
-
-const iParentes = (hjemmel: string | undefined) => (hjemmel ? ` (${hjemmel})` : '');
-
 /** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
 export const SENT_I_LINJEN: Record<Hjemmel, string> = {
   '32.2': 'varselet etter punkt 32.2',
@@ -173,19 +151,6 @@ export const KUNNSKAPSDATOEN = {
   leddsetning: (dato: string) => `å ha blitt klar over at utgiftene ville påløpe ${dato}`,
   /** Som TEs opplysning, ved varselet og i svaret. */
   oppgitt: (leddsetning: string) => `Totalentreprenøren oppgir ${leddsetning}.`,
-};
-
-/** Varselet gitt før kravet (VS-U55, VS-U51, VS-U53). Ordlyden er design (U-14 i BF-14). */
-export const VARSELET_GITT = {
-  /** «gitt i», eller med rettingen datoen kommer fra (LV-U83, MM-U63, LV-U92). */
-  gittI: (rettetI: string | undefined) => (rettetI ? `ble ifølge ${rettetI} gitt i` : 'ble gitt i'),
-  rettet: (brevet: string, dato: string) =>
-    ` Totalentreprenøren har i ${brevet} opplyst at varselet ble sendt ${dato}.`,
-  /** VS-U51: kravet sier at det er totalentreprenøren som opplyser det. */
-  vedlagt: (hva: string, gitt: string, brevet: string, etter: string) =>
-    `Totalentreprenøren opplyser at ${liten(hva)} ${gitt} ${brevet}. Brevet er vedlagt.${etter}`,
-  iBrevet: (hva: string, gitt: string, brevet: string, etter: string) =>
-    `${hva} ${gitt} ${brevet}.${etter}`,
 };
 
 // ---------- Linjen for byggherrens standpunkt (`linje.ts`) ----------
@@ -209,11 +174,11 @@ export const KRAVTITTEL: Record<Spor, string> = {
 };
 
 /**
- * Det svaret gjelder: i tittelen, «krav om …», og i overskriften på svaret og i forbeholdet når
- * brevet svarer på flere krav, «kravet om …» (LV-U80, LV-U81). Svaret på et varsel som står alene,
+ * Det svaret gjelder: i tittelen, «krav om …», og i forbeholdet når brevet svarer på
+ * flere krav, «kravet om …» (LV-U80, LV-U81). Svaret på et varsel som står alene,
  * nevner varselet (VS-U87 punkt 30–32, VS-U79).
  */
-type DetSvaretGjelder = { tittel: string; del: string; overskrift?: string };
+type DetSvaretGjelder = { tittel: string; del: string };
 
 export const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, DetSvaretGjelder> = {
   forhold: { tittel: 'forholdet', del: 'forholdet' },
@@ -232,7 +197,6 @@ export const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, DetSvaretGjelde
   '34.4': {
     tittel: 'varsel før regningsarbeidet settes i gang',
     del: 'varselet om regningsarbeid',
-    overskrift: 'varselet før regningsarbeidet settes i gang',
   },
   '33.4': { tittel: 'varsel om fristforlengelse', del: 'varselet om fristforlengelse' },
 };
@@ -320,113 +284,25 @@ export const TITLENES_ORDLYD = {
   flereVarsler: (varslet: string[]) => `Varsler om ${varslet.join(' og ')}`,
 };
 
-// ---------- Brevteksten (`brevtekst.ts`) ----------
-
-/** Bestemmelsen varselet er gitt etter; etter OV-U25 gjelder varselet i § 34.1.3 tredje ledd bare annet ledd (LV-U29). */
-const VARSLET_ETTER: Record<Kravvarselhjemmel, string> = {
-  '33.4': 'NS 8407 punkt 33.4',
-  '34.1.2': 'NS 8407 punkt 34.1.2',
-  '34.1.3': 'NS 8407 punkt 34.1.3 tredje ledd',
-  '34.3.3': 'NS 8407 punkt 34.3.3 første ledd',
-  '34.4': 'NS 8407 punkt 34.4',
-};
-
-/** TEs eget varsel, slik brevteksten nevner det (LV-U4 punkt 3, OV-U5). */
-const VARSEL_OM: Record<Kravvarselhjemmel, string> = {
-  '33.4': `om fristforlengelse etter ${VARSLET_ETTER['33.4']}`,
-  '34.1.2': `om vederlagsjustering etter ${VARSLET_ETTER['34.1.2']}`,
-  '34.1.3': `om særskilt justering for nedsatt produktivitet eller forstyrrelser etter ${VARSLET_ETTER['34.1.3']}`,
-  // Ordlyden for varslene etter § 34.3.3 og § 34.4 er design etter VS-U48 (#1663).
-  '34.3.3': `om justering av enhetsprisene etter ${VARSLET_ETTER['34.3.3']}`,
-  '34.4': `om regningsarbeid etter ${VARSLET_ETTER['34.4']}`,
-};
-
-/**
- * VS-U15 og LV-U19: det TE varsler at TE vil kreve. Slås opp ved kallet, fordi ordlyden i
- * vederlaget importerer denne fila.
- */
-const vilKreve = (hjemmel: Kravvarselhjemmel): string =>
-  ({
-    '33.4': 'fristforlengelse',
-    '34.1.2': 'justering av vederlaget',
-    '34.1.3': `særskilt justering av vederlaget etter annet ledd for ${PRODUKTIVITET}`,
-    '34.3.3': 'justering av enhetsprisene',
-    '34.4': 'oppgjør som regningsarbeid',
-  })[hjemmel];
-
 /** Ordene i brevteksten og byggherrens svar (LV-U4, LV-U34, LV-U41 og vedtakene ved hver nøkkel). */
 export const BREVTEKSTENS_ORDLYD = {
   /** Saken med kode og tittel, slik brevene nevner den (LV-U44, KA-U22). */
   sak: (kode: string, tittel: string) => `sak ${kode} («${tittel}»)`,
   /** A4: vedleggene står i teksten med filnavnet. */
   vedlegg: (filnavn: string[]) => `Brevet har vedlegg: ${liste(filnavn.map((f) => `«${f}»`))}.`,
-  /** Overskriftene i svaret (KA-U87 punkt 1, OV-U73). */
-  forbehold: 'Forbehold',
-  oversikt: 'Beløpene',
   /** Ledeteksten foran byggherrens forbehold når brevet svarer på flere krav (LV-U81, KA-U87, GR-U34). */
   forbeholdFor: (del: string, hjemmel: Hjemmel | undefined, arbeid: string | undefined) =>
     `Forbehold for svaret på ${del}${hjemmel ? medBeskrivelsen(hjemmel, arbeid) : ''}:`,
-  /** U-6 i BF-37: overskriften på varselet i et brev med flere varsler. Ordlyden er design. */
-  varselnavn: {
-    '33.4': 'Varsel om fristforlengelse (punkt 33.4)',
-    '34.1.2': 'Varsel om vederlagsjustering (punkt 34.1.2)',
-    '34.1.3': 'Varsel om særskilt vederlagsjustering (punkt 34.1.3)',
-    '34.3.3': 'Varsel om justering av enhetsprisene (punkt 34.3.3)',
-    '34.4': 'Varsel før regningsarbeidet settes i gang (punkt 34.4)',
-  } satisfies Record<Kravvarselhjemmel, string>,
-
-  // Standpunktet om rettidighet (LV-U4 punkt 5, OV-U28, KA-U64, VS-U77, VS-U87).
-  varselet: 'varselet',
-  komForSent: 'kom for sent',
-  ikkeGittEllerForSent: 'ikke ble gitt eller kom for sent',
   omArbeidet: (varselet: string, hjemmel: Hjemmel, arbeid: string | undefined) =>
     `${varselet}${medBeskrivelsen(hjemmel, arbeid)}`,
-  /**
-   * «Byggherren gjør gjeldende at `om` kom for sent», med hjemmelen sist i parentes (V8 i brevform C),
-   * henvisningen og følgen (#1905 punkt 7, LV-U98 punkt 1). «Videre» står når standpunktet er
-   * subsidiært (V13).
-   */
-  forSent: (
-    om: string,
-    kom: string,
-    jf: string,
-    foelgen: string | undefined,
-    hjemmel?: string,
-    videre = false
-  ) =>
-    `byggherren gjør${videre ? ' videre' : ''} gjeldende at ${om} ${kom}${iParentes(hjemmel)}${jf}${foelgen ? `, og ${foelgen}` : ''}.`,
   /** LV-U98 punkt 2: «derfor», og «derfor uansett» når en innsigelse foran gjør standpunktet subsidiært (V14). */
   derfor: (uansett: boolean) => (uansett ? 'derfor uansett' : 'derfor'),
-  /** V2 i brevform C: varselet står i kravet innledningen viser til. */
-  iKravet: 'kravet',
-
-  /** HF-U23 punkt 2: akseptfristen med datoen. Ordlyden er arbeidsvalget 14.11 i #502. */
-  akseptfrist: (dato: string) => `Akseptfrist: ${dato}.`,
-  svarerPaa: (beskrivelse: string) => `Byggherren svarer på ${beskrivelse}.`,
-  /** LV-U73: setningene om byggherrens forrige svar, med mellomrom foran. */
-  forrigeSvar: (brevet: string) =>
-    ` Dette er byggherrens nye svar. Byggherrens forrige svar står i ${brevet}.`,
 
   /** LV-U76, LV-U77 og LV-U49: forbeholdet i forespørselen etter § 33.6.2. */
   foresporselen: {
-    /** U-3 i BF-47: overskriften på punktet med forespørselen (oppdragsgiver 15.12, #2654). */
-    punkt: 'Forespørselen',
     sendesForTilfellet: (flere: boolean) =>
       `Forespørselen sendes for det tilfellet at ${flere ? 'innsigelsene' : 'innsigelsen'} ikke fører frem.`,
   },
-
-  /** Det svaret viser til, med brevet det står i (LV-U4 punkt 7). */
-  beskrevet: {
-    kravet: (kravetOm: string | undefined, brevet: string) =>
-      `${PARTENS.TE} krav${kravetOm ? ` om ${kravetOm}` : ''} i ${brevet}`,
-    svaret: (brevet: string) => `byggherrens svar i ${brevet}`,
-    varselet: (hjemmel: Kravvarselhjemmel, arbeid: string | undefined, brevet: string) =>
-      `${PARTENS.TE} varsel ${VARSEL_OM[hjemmel]}${medBeskrivelsen(hjemmel, arbeid)} i ${brevet}`,
-  },
-
-  /** Utsagnene (LV-U4 punkt 3 og 6–13, VS-U15 og KA-U22 ordrett, MM-U47 punkt 2). */
-  varsel: (hjemmel: Kravvarselhjemmel, arbeid: string | undefined, sak: string) =>
-    `Totalentreprenøren varsler etter ${VARSLET_ETTER[hjemmel]} at totalentreprenøren vil kreve ${vilKreve(hjemmel)}${medBeskrivelsen(hjemmel, arbeid)} som følge av forholdet i ${sak}.`,
   /** EO-U54, EO-U55, LV-U84 punkt 1. Ordlyden er design. */
   bestridelse: (utsagn: string[], endringsordre: string, brevet: string) =>
     `Totalentreprenøren bestrider ${liste(utsagn)} i ${endringsordre}, sendt i ${brevet}.`,
@@ -444,12 +320,6 @@ export const BREVTEKSTENS_ORDLYD = {
     kravet: (kravetOm: string, sak: string, brevet: string, verdi: string) =>
       `Totalentreprenøren trekker kravet om ${kravetOm} i ${sak}, fremsatt i ${brevet} (${verdi}). Trekket er avkall på dette kravet, også det byggherren har godkjent.`,
   },
-  /** LV-U18 setning 1, ordrett med saken satt inn. */
-  foresporsel: (sak: string) =>
-    `Byggherren ber etter NS 8407 punkt 33.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet i ${sak}. Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.`,
-  /** LV-U18 setning 2. */
-  foresporselssvar: (brevet: string) =>
-    `Totalentreprenøren svarer på byggherrens forespørsel etter NS 8407 punkt 33.6.2 i ${brevet} at grunnlaget for å beregne kravet ikke foreligger (punkt 33.6.2 annet ledd b).`,
   /** Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med henvisningen etter LV-U44. */
   korrigering: (datoenGjelder: string, dato: string, brevet: string, tidligere: string) =>
     `Totalentreprenøren oppgir nå at ${datoenGjelder} ${dato}. I ${brevet} oppga totalentreprenøren ${tidligere}.`,

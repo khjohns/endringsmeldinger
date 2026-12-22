@@ -26,6 +26,7 @@ import {
   norskDato,
   type Journalen,
   type Sporsbrevtekst,
+  type Tema,
   erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
@@ -199,12 +200,13 @@ export const BREVTEKSTEN_I_FORHOLDET = {
   varseletISvaret: svarordlyd.varseletISvaret,
   svaretGjelder: (krav) => svarordlyd.svaretGjelder(navnetPaaForholdet(krav)),
   blankett: { krav: paaberopelsensDeler, svar: svaretsDeler, utsagn: bestridelsensDel },
-  punktet: (p) => (p.art === 'forhold' ? FORHOLDSPUNKTET : undefined),
-  temaer: () => [
-    { punkt: '32.2', overskrift: svarordlyd.varseloverskrift },
-    { punkt: FORHOLDSPUNKTET, overskrift: svarordlyd.forholdsoverskrift },
-  ],
 } satisfies Sporsbrevtekst;
+
+/** Punktene i byggherrens svar (LV-U34). */
+export const svarpunkteneIForholdet = (): Tema[] => [
+  { punkt: '32.2', overskrift: svarordlyd.varseloverskrift },
+  { punkt: FORHOLDSPUNKTET, overskrift: svarordlyd.forholdsoverskrift },
+];
 
 /**
  * Det som avgjør kontraktens ord for byggherrens standpunkt til forholdet (GR-U32, LV-U41):

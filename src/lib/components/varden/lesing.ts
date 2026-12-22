@@ -1,6 +1,6 @@
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
-import { BREVTEKSTEN_I_VEDERLAGET, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
+import { postenISvaret, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
 import { kravetOgSvaret } from './vederlagsoversikt';
@@ -956,7 +956,7 @@ export function standpunktene(
   const vilkaarene = new Map<string, Vilkaaret>();
   const vilkaarFor = (lag: number | null, s?: Standpunkt) => {
     if (lag === null) return {};
-    const post = s && svar.spor === 'vederlag' ? BREVTEKSTEN_I_VEDERLAGET.posten(s) : undefined;
+    const post = s && svar.spor === 'vederlag' ? postenISvaret(s) : undefined;
     const v = vilkaaretFor(lagene, lag, post);
     if (!v) return {};
     const noekkel = JSON.stringify([

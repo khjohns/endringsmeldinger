@@ -59,17 +59,6 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   saerskiltOverskrift: `${SAERSKILT_JUSTERING} (punkt 34.1.3 annet ledd)`,
   enigI: 'beløpet',
   varseletISvaret: medHjemmelen(VARSELET_OG_HJEMMELEN),
-  /**
-   * LV-U98 punkt 2: følgen byggherren gjør gjeldende, med «derfor» eller «derfor uansett» (V14 i
-   * brevform C). Punkt 34.4 har ingen følge (LV-U109). Ordene er arbeidsvalget 07.12 i #2737, etter kontraktsteksten.
-   */
-  foelgenAvSentVarsel: {
-    '34.1.2': (derfor: string) => `at kravet på vederlagsjustering ${derfor} er tapt`,
-    '34.1.3': (derfor: string) =>
-      `at totalentreprenøren ${derfor} har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering`,
-    '34.3.3': (derfor: string) =>
-      `at totalentreprenøren ${derfor} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
-  },
   /** V10 i brevform C: oppgjørsformen i cellen for en post uten fast beløp. */
   oppgjoersformICellen: {
     regningsarbeid: 'Regningsarbeid',
@@ -261,10 +250,16 @@ export const VEDERLAGET_I_BLANKETTEN = {
   detSaerskilteVarselet: 'det særskilte varselet',
   ogsaaVarsel: (hjemmel: Vederlagsvarselhjemmel, arbeid: string | undefined) =>
     ` (${VARSELET_OG_HJEMMELEN[hjemmel].varselet}${medBeskrivelsen(hjemmel, arbeid)})`,
+  /**
+   * LV-U98 punkt 2: følgen byggherren gjør gjeldende, med «derfor» eller «derfor uansett» (V14 i
+   * brevform C). Punkt 34.4 har ingen følge (LV-U109). Ordene er arbeidsvalget 07.12 i #2737.
+   */
   foelgen: {
-    ...VEDERLAGSSVARETS_ORDLYD.foelgenAvSentVarsel,
+    '34.1.2': (derfor: string) => `at kravet på vederlagsjustering ${derfor} er tapt`,
     '34.1.3': (derfor: string) =>
       `at totalentreprenøren ${derfor} har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet`,
+    '34.3.3': (derfor: string) =>
+      `at totalentreprenøren ${derfor} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
   },
   godkjennerEtterDette: ' Byggherren godkjenner etter dette:',
   ledd: { '34.1.2': ' annet ledd', '34.1.3': ' tredje ledd', '34.3.3': ' første ledd' },

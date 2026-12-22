@@ -39,15 +39,6 @@ export const FRISTSVARETS_ORDLYD = {
   spesifiseringen: 'Spesifiseringen av kravet (punkt 33.6.1)',
   dagene: (navn: string) => `Dagene for frist ${navn}`,
   enigI: 'antallet dager',
-  medHindring: (hjemmel: string) =>
-    `byggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (NS 8407 punkt ${hjemmel}).`,
-  spesifisertITide:
-    'byggherren gjør ikke gjeldende at kravet om fristforlengelse ble spesifisert for sent (NS 8407 punkt 33.6.1).',
-  spesifisertForSent: (fristene: string[]) =>
-    `byggherren gjør gjeldende at kravet om fristforlengelse ble spesifisert for sent, og at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på: ${opplistet(fristene)} (NS 8407 punkt 33.6.1).`,
-  godkjent: (navn: string, antall: number) =>
-    `for frist ${navn} godkjenner byggherren ${dager(antall)}.`,
-  avslaatt: (navn: string) => `for frist ${navn} avslår byggherren kravet.`,
 };
 
 export const FRISTLINJENS_ORDLYD = {

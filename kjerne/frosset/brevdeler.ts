@@ -7,17 +7,9 @@
 import { partensTekster } from '../format/blanketten.ts';
 import { datoForDokumentet, erRegistrert, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
-import type { Regelsett } from '../regler/regelsett.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
-import {
-  datoMedOrd,
-  medBeskrivelsen,
-  KUNNSKAPSDATOEN,
-  medEksMva,
-  OMTALEN,
-  VARSELET_GITT,
-} from './ordlyd.ts';
+import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN } from './ordlyd.ts';
 import { erKravspor, erVarselhjemmel } from '../typer.ts';
 import type {
   Dokument,
@@ -321,15 +313,6 @@ export interface Sporsbrevtekst {
   kravetOm?: string;
   /** Delene i blankettform (#3161). */
   blankett: Sporsblankett;
-  /** Punktene i byggherrens svar, i brevets rekkefølge (LV-U34, LV-U78). */
-  temaer(krav: Krav, t: Tekst, regler: Regelsett): Tema[];
-  /**
-   * Punktet et standpunkt i svaret står i (LV-U34, LV-U78), eller `undefined` når sporet ikke har et eget
-   * punkt for det.
-   */
-  punktet(p: Standpunkt, krav: Krav): string | undefined;
-  /** Posten standpunktet gjelder, når sporet har poster (LV-U78, LV-U34, OV-U32). */
-  posten?(p: Standpunkt): PostenISvaret;
   varseletISvaret: Partial<Record<Hjemmel, string>>;
 }
 
@@ -338,15 +321,6 @@ export interface Sporsbrevtekst {
  * § 34.1.3 annet ledd (`null`), eller hele kravet (`undefined`).
  */
 export type PostenISvaret = string | null | undefined;
-
-/** En innsigelse et senere lag bygger på: navnet i lagslinjen og postene den rammer (LV-U79, OV-U117). */
-export interface Vilkaar {
-  navn: string;
-  rammer(post: PostenISvaret): boolean;
-}
-
-/** En innsigelse som rammer hele kravet, som innsigelsene i fristen (KA-U78). */
-export const helt = (navn: string): Vilkaar => ({ navn, rammer: () => true });
 
 /**
  * Elementet er et varsel som står alene (VS-U79), slik utledningen leser det
@@ -464,29 +438,4 @@ export function varseletFoer(
     iOmtalen: !!rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato,
     vedlagt: dokumentet.length > 0 && dokumentet.every((v) => vedlagte.has(v.vedlegg_id)),
   };
-}
-
-/**
- * Varselet gitt før kravet: «… ble gitt i» brevet det står i (VS-U55). Ligger dokumentet ved
- * kravet, er det lagt til i kravskjemaet, og brevet sier at det er vedlagt (VS-U51, VS-U53, #2857).
- * Ordlyden er design (U-14 i BF-14), og partene skrives fullt ut (`docs/sprak.md`, #1532).
- */
-export function gitt(varsel: string, om: string, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): string {
-  const { j } = t;
-  const brevet = j.brevet(j.dokumentetTil(varsel));
-  // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
-  const e = j.element(varsel);
-  const hva =
-    e.art === 'utsagn' && e.utsagn.art === 'varsel'
-      ? `${om}${medBeskrivelsen(e.utsagn.hjemmel, e.utsagn.arbeid)}`
-      : om;
-  const { rettet, iOmtalen, vedlagt } = varseletFoer(varsel, t);
-  const gitt = VARSELET_GITT.gittI(iOmtalen && rettet ? j.brevet(rettet.dokument) : undefined);
-  const etter =
-    rettet && !iOmtalen
-      ? VARSELET_GITT.rettet(j.brevet(rettet.dokument), norskDato(rettet.dato))
-      : '';
-  return vedlagt
-    ? VARSELET_GITT.vedlagt(hva, gitt, brevet, etter)
-    : VARSELET_GITT.iBrevet(hva, gitt, brevet, etter);
 }

@@ -5611,7 +5611,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på vederlaget og fristen gir et felt for begrunnelsen av forholdet fra et tidligere svar (#2145, LV-U41, MM-U50)',
     fil: `${K}/frosset/tekst.ts`,
-    endringer: [['  FORHOLDET,\n  AKSEPTFRISTEN,\n];', '  AKSEPTFRISTEN,\n];']],
+    endringer: [['  FORHOLDET,\n  AKSEPTFRISTEN,\n', '  AKSEPTFRISTEN,\n']],
     mal: ['har ikke noe felt for begrunnelsen av forholdet fra et tidligere brev'],
   },
   {
@@ -6272,7 +6272,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'skjemaet tilbyr et felt for akseptfristen, og brevet avviser utdypningen (HF-U23 punkt 5, LV-U71, #2153)',
     fil: `${K}/frosset/tekst.ts`,
-    endringer: [['  FORHOLDET,\n  AKSEPTFRISTEN,\n];', '  FORHOLDET,\n];']],
+    endringer: [['  FORHOLDET,\n  AKSEPTFRISTEN,\n', '  FORHOLDET,\n']],
     mal: [
       'linjen med akseptfristen står foran utdypningen under «Forbehold», og har ingen utdypning',
     ],

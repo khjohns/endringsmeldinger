@@ -127,13 +127,13 @@ export function svarpunkteneIVederlaget(
 
 /** Punktet standpunktet står i (LV-U78, LV-U34, OV-U32): punktet for posten det gjelder. */
 export function svarpunktet(p: Standpunkt, krav: Krav): string | undefined {
-  const post = posten(p);
+  const post = postenISvaret(p);
   if (post === undefined) return undefined;
   return post === null ? 'produktivitet' : kravpostenI(krav, post).betegnelse;
 }
 
 /** Kravposten standpunktet gjelder, den særskilte justeringen (`null`) eller hele kravet. */
-function posten(p: Standpunkt): PostenISvaret {
+export function postenISvaret(p: Standpunkt): PostenISvaret {
   switch (p.art) {
     case 'beloep':
       return p.saerskilt ? null : p.gjelder;
@@ -253,9 +253,6 @@ export const BREVTEKSTEN_I_VEDERLAGET = {
   svaretGjelder: svarordlyd.svaretGjelder,
   blankett: { krav: kravetsDeler, svar: svaretsDeler, utsagn: varseletsDel },
   kravetOm: kravordlyd.kravetOm,
-  temaer: (krav, { saken }, regler) => svarpunkteneIVederlaget(krav, saken.paaberopelse, regler),
-  punktet: svarpunktet,
-  posten,
   enigI: svarordlyd.enigI,
   trukket: kravetsBeloep,
   varseletISvaret: svarordlyd.varseletISvaret,

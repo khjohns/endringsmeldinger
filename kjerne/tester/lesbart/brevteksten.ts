@@ -46,8 +46,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     'rader',
     ['format/leser.ts', 'format/brevet.ts', 'frosset/brevtekst.ts:deleneTilGjengivelse'],
   ],
-  ['Avsnittsoppbygning', 'brevtekst', 'deler', ['format/brevet.ts', 'frosset/tekst.ts']],
-  ['Avsnittsdel', 'brevtekst', 'art', ['format/brevet.ts', 'frosset/tekst.ts']],
+  ['Avsnittsoppbygning', 'brevtekst', 'deler', ['format/brevet.ts']],
+  ['Avsnittsdel', 'brevtekst', 'art', ['format/brevet.ts']],
   [
     'Avsnittsdel',
     'brevtekst',
@@ -60,7 +60,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'laastMedOppbygning',
     ['format/leser.ts:avvikIOppbygningen', 'frosset/brevtekst.ts'],
   ],
-  ['format/brevet.ts', 'brevtekst', 'tekstenIDelen', ['frosset/tekst.ts']],
   // LV-U71: utdypningen per punkt kopieres til teksten under punktet.
   ['Utdypning', 'brevtekst', 'utdypning utdypninger forbehold', ['frosset/brevtekst.ts']],
   // Stedet i brevteksten en avvisning for tegnene viser til (`avsnittsnavn`).
@@ -334,7 +333,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'FORHOLDET', ['spor/frist/tekst.ts', 'spor/vederlag/tekst.ts']],
   // Svaret 16.11 i #1997: leseren kontrollerer nøklene i punktet med tabellen.
   // og i vederlagskravet etter LV-U97 punkt 6.
-  ['format/brevet.ts', 'brevtekst', 'OVERSIKTEN', ['frosset/tekst.ts', 'format/leser.ts']],
+  ['format/brevet.ts', 'brevtekst', 'OVERSIKTEN', ['format/leser.ts']],
   [
     'Avsnitt',
     'brevtekst',
@@ -348,8 +347,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     'medHardeMellomrom',
     ['frosset/brevtekst.ts', 'frosset/linje.ts', 'frosset/brevtittel.ts'],
   ],
-  // LV-U71, KA-U53.
-  ['Avsnitt', 'brevtekst', 'laast punkt overskrift', ['frosset/tekst.ts:punkteneI']],
   // V4 og V11 i brevform C: partens tekst under et punkt, med ledeteksten, i visningen og PDF-en.
   // Ledeteksten fryses med punktet (LV-U100), og gjengivelsen leser den frosne.
   ['Avsnitt', 'brevtekst', 'laast punkt overskrift utdypning', ['frosset/tekst.ts:ledeteksten']],
@@ -445,7 +442,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSSVARETS_ORDLYD',
     'brevtekst',
-    'svaretGjelder forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret foelgenAvSentVarsel oppgjoersformICellen ikkeILagetICellen tilbudKrevesICellen',
+    'svaretGjelder forholdet varselet kravpostoverskrift saerskiltOverskrift enigI varseletISvaret oppgjoersformICellen ikkeILagetICellen tilbudKrevesICellen',
     ['spor/vederlag/tekst.ts'],
   ],
   [
@@ -569,18 +566,8 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Saken', 'relasjon', 'sisteKunnskapsdato.dokument', ['frosset/brevtekst.ts']],
   // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), D-9 i BF-50 og LV-U83, endret av
   // MM-U63: den siste rettingen av datoen før brevet, i brevet med rettingen og i varselsetningen.
-  [
-    'Saken',
-    'utsagn',
-    'rettetDato rettetDato.* rettetDato.dato',
-    ['frosset/brevtekst.ts', 'frosset/brevdeler.ts:gitt'],
-  ],
-  [
-    'Saken',
-    'relasjon',
-    'rettetDato.dokument',
-    ['frosset/brevtekst.ts', 'frosset/brevdeler.ts:gitt'],
-  ],
+  ['Saken', 'utsagn', 'rettetDato rettetDato.* rettetDato.dato', ['frosset/brevtekst.ts']],
+  ['Saken', 'relasjon', 'rettetDato.dokument', ['frosset/brevtekst.ts']],
   // U-3 i BF-50: tittelen på brevet med rettingen.
   ['RETTINGSTITTEL', 'brevtekst', 'varsel krav', ['frosset/brevtittel.ts']],
   [
@@ -759,7 +746,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'datoMedOrd KUNNSKAPSDATOEN medEksMva OMTALEN medBeskrivelsen VARSELET_GITT',
+    'datoMedOrd KUNNSKAPSDATOEN medEksMva OMTALEN medBeskrivelsen',
     ['frosset/brevdeler.ts'],
   ],
   [
@@ -772,7 +759,6 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/ordlyd.ts', 'brevtekst', 'kronerAvOere', ['frosset/tekst.ts']],
   ['KUNNSKAPSDATOEN', 'brevtekst', 'oppgitt leddsetning', ['frosset/brevdeler.ts']],
   ['OMTALEN', 'brevtekst', 'medMerking registrert', ['frosset/brevdeler.ts']],
-  ['VARSELET_GITT', 'brevtekst', 'gittI rettet vedlagt iBrevet', ['frosset/brevdeler.ts']],
   [
     'BREVTEKSTENS_ORDLYD',
     'brevtekst',
@@ -823,7 +809,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtittel.ts'],
   ],
   ['LINJENS_ORDLYD', 'brevtekst', 'sent sentFoer etikettert linje', ['frosset/linje.ts']],
-  ['spor/vederlag/ordlyd.ts', 'brevtekst', 'PRODUKTIVITET', ['frosset/ordlyd.ts']],
   ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/brevdeler.ts:innsigelsenFoer']],
   [
     'InnsigelseFoer',

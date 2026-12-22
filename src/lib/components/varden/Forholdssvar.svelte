@@ -11,7 +11,7 @@
   import { blirEndringsordre, preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import { innsigelseneIForholdet } from '#lib/kjernesak/forholdssvar.ts';
   import {
-    BREVTEKSTEN_I_FORHOLDET,
+    svarpunkteneIForholdet,
     forholdet as forholdIKatalogen,
   } from '#kjerne/spor/forhold/tekst.ts';
   import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
@@ -222,7 +222,7 @@
   // GR-U12: kjernen stiller spørsmålet om varselet etter punkt 32.2 (#2279).
   const varseletStilt = $derived(stilt(lagene, 'grunnlag_varslet_i_tide'));
   const begrunnelserISkjemaet = $derived(
-    begrunnelserForTemaene(BREVTEKSTEN_I_FORHOLDET.temaer(), (punkt) =>
+    begrunnelserForTemaene(svarpunkteneIForholdet(), (punkt) =>
       punkt === '32.2'
         ? !utenforBrevet(lagene, punkt) &&
           !!lagene?.standpunkter.some(

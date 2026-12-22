@@ -630,7 +630,7 @@ export function lagViserTil(
 
 /**
  * VS-U108: et standpunkt om rettidighet i svaret på kravet som brevteksten utelater, viser ikke
- * til noe brev (LV-U88 punkt 9). Teksten avgjøres som i `svarpunkter`.
+ * til noe brev (LV-U88 punkt 9).
  */
 function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): boolean {
   if (p.art !== 'rettidighet' || erVarselet(s.gjelder, t.j)) return true;

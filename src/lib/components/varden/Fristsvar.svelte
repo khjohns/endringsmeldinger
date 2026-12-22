@@ -15,7 +15,7 @@
   import { kontrollerSpesifiseringen } from '#kjerne/regler/svarkontroll.ts';
   import { dager, FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
-  import { BREVTEKSTEN_I_FRISTEN } from '#kjerne/spor/frist/tekst.ts';
+  import { svarpunkteneIFristen, svarpunktetIFristen } from '#kjerne/spor/frist/tekst.ts';
   import {
     begrunnelsenKanAvvisesSomSvar,
     foresporselenISvaret,
@@ -229,7 +229,7 @@
   const foerstePunkt = $derived(
     lagene?.ubesvart[0]?.gjelder ?? fristpunktForSpoersmaal(foersteSporsmaal)
   );
-  const temaene = $derived(BREVTEKSTEN_I_FRISTEN.temaer(krav));
+  const temaene = $derived(svarpunkteneIFristen(krav));
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(
       temaene.filter((tema) => tema.punkt !== FORHOLDET),
@@ -318,7 +318,7 @@
         punkt:
           'grunn' in l
             ? FORHOLDET
-            : (BREVTEKSTEN_I_FRISTEN.punktet(l.standpunkt) ??
+            : (svarpunktetIFristen(l.standpunkt) ??
               (l.standpunkt.art === 'rettidighet' ? l.standpunkt.hjemmel : l.standpunkt.art)),
         tekst:
           'grunn' in l

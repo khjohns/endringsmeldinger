@@ -514,34 +514,6 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     expect(tekst).not.toContain('avkall');
   });
 
-  it('uten flere kravposter navngir feltet for begrunnelsen ikke kravposten, og innledningen, oversikten og forbeholdet har ikke noe felt (LV-U71, KA-U53)', () => {
-    expect(
-      punkteneMedBegrunnelse([
-        { gjelder: 'S', punkt: 'innledning', laast: 'Byggherren svarer.' },
-        {
-          gjelder: 'S',
-          punkt: 'oversikt',
-          overskrift: '1. Oversikt',
-          laast: '1. Oversikt\n\nP1\t10',
-        },
-        {
-          gjelder: 'S',
-          punkt: 'P1',
-          overskrift: '2. Vederlagsjustering',
-          laast: '2. Vederlagsjustering\n\nByggherren godkjenner P1 med 10 kr.\n\nP1 nevnt senere.',
-        },
-        {
-          gjelder: 'S',
-          punkt: 'forbehold',
-          overskrift: '3. Forbehold',
-          laast: '3. Forbehold\n\nTekst.',
-        },
-      ])
-    ).toEqual([
-      { punkt: 'P1', overskrift: '2. Vederlagsjustering', foerstIPunktet: '2. Vederlagsjustering' },
-    ]);
-  });
-
   it('svaret på to kravposter med fast sum navngir kravposten i brevet og linjen, og utfallet sier hvilken kravpost som ikke har fast beløp (KA-U57 (c) og (d), KA-U72, OV-U73, svar 6 A)', () => {
     const s = sakMedKrav();
     s.send(
