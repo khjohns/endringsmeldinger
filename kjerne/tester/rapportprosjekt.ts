@@ -1,16 +1,17 @@
 /**
- * Prosjektet testene for rapportsiden og nettleserkontrollen av den bruker (BF-53, #3101):
+ * Prosjektet testene for rapportsiden, nettleserkontrollen av den og demoruta bruker (BF-53, #3101):
  * handlinger kjernen vurderer og skriver i minnet, så hver rad i rapporten leses av en journal
  * kjernen har laget. Sakene bærer tilfellene under «Utgangspunktet» i BF-53, og tilfellene ruten kan
  * gi utover skissen: flere frister, en kravpost uten beløp ved siden av et beløp, et bestridt avslag,
  * en påberopelse som er trukket, og en sak uten påberopelse. Force majeure har ingen saker.
  */
-import { KATEGORIER } from '../../../../../kjerne/regler/typer.ts';
-import { minnebane, type Bane } from '../../../../../kjerne/tester/bane.ts';
-import { sakskodeFra } from '../../../../../kjerne/tester/brukerforloep.ts';
-import { kjoer } from '../../../../../kjerne/tester/kjoerer.ts';
-import type { Handling } from '../../../../../kjerne/tester/klient.ts';
-import type { Klokke } from '../../../../../kjerne/tester/testmiljoe.ts';
+import { KATEGORIER } from '../regler/typer.ts';
+import { minnebane, type Bane } from './bane.ts';
+import { sakskodeFra, type Startjournal } from './brukerforloep.ts';
+import { kjoer } from './kjoerer.ts';
+import type { Handling } from './klient.ts';
+import type { Part } from '../typer.ts';
+import { fasteIder, tilfeldigeIder, type Klokke, type NyId } from './testmiljoe.ts';
 
 const hovedkategorien = (underkategori: string) =>
   Object.entries(KATEGORIER).find(([, under]) =>
@@ -224,6 +225,8 @@ export interface Prosjektsaken {
   bane: Bane;
 }
 
+const START = '2026-11-12T08:00:00.000Z';
+
 /** Klokka går seks timer mellom hver hendelse, så dagene i rapporten blir ulike. */
 function klokken(start: string): Klokke {
   let t = Date.parse(start);
@@ -232,13 +235,15 @@ function klokken(start: string): Klokke {
 
 /** Sakene i prosjektet med journalene, i rekkefølgen etter nummeret. KOE-19 har ingen påberopelse. */
 export async function rapportprosjektet(
-  start = '2026-11-12T08:00:00.000Z'
+  start = START,
+  nyId: NyId = tilfeldigeIder
 ): Promise<Prosjektsaken[]> {
   const saker = Object.keys(TITLENE).map((kode) => {
     const sakskode = sakskodeFra(kode);
     return {
       kode,
       bane: minnebane({
+        nyId,
         sakstittel: TITLENE[kode],
         sakskode,
         tom: sakskode.kode === 'eo',
@@ -250,7 +255,56 @@ export async function rapportprosjektet(
   await kjoer(
     { id: 'rapportprosjektet', rader: [], start: null, steg: [...STEG], kontroller: [] },
     foerste!,
-    { saker: andre, valg: { klokke: klokken(start) } }
+    { saker: andre, valg: { nyId, klokke: klokken(start) } }
   );
   return saker;
+}
+
+/** Saken med koden demoruta gir forløpets egen sak (`SAKSKODEN`). */
+const EGEN_SAK = 'KOE-17';
+/** Tidspunktet demoen regner rapporten for, og klokka i sakene der. */
+const DEMOTIDSPUNKT = '2026-12-19T09:42:00.000Z';
+
+/**
+ * Prosjektet som en startjournal med alle sakene, så demoruta kan regne rapporten av journalene og
+ * åpne sakene i den. Det ene kontrollpunktet er prosjektet slik det står.
+ */
+export async function rapportstartjournal(): Promise<Startjournal> {
+  const saker = await Promise.all(
+    (await rapportprosjektet(START, fasteIder('rapportprosjektet'))).map(
+      async ({ kode, bane }) => ({
+        kode,
+        sakskode: sakskodeFra(kode),
+        sakId: bane.sakId,
+        journal: await bane.journal(),
+      })
+    )
+  );
+  const egen = saker.find((s) => s.kode === EGEN_SAK)!;
+  const andre = saker.filter((s) => s !== egen);
+  const aktoeren = (part: Part) => ({
+    aktor_id: part.toLowerCase(),
+    aktor_team_id: `team-${part.toLowerCase()}`,
+  });
+  return {
+    id: 'BF-53',
+    tittel: 'Rapporten for prosjektet',
+    brukerhistorie:
+      'Åpne rapporten i et eksempelprosjekt med 25 saker. Undersøk en sum, finn en sak og åpne den.',
+    aktoerer: { TE: aktoeren('TE'), BH: aktoeren('BH') },
+    idhode: fasteIder('rapportprosjektet/demoruta')().slice(0, 8),
+    kontrollpunkter: [
+      {
+        id: 'rapporten',
+        beskrivelse: 'Prosjektet slik rapporten viser det',
+        versjon: egen.journal.length,
+        forstaaelse: [],
+        neste: null,
+        klokke: DEMOTIDSPUNKT,
+        saker: Object.fromEntries(andre.map((s) => [s.kode, s.journal.length])),
+      },
+    ],
+    journal: egen.journal,
+    saker: andre,
+  };
 }

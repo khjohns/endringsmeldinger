@@ -8,7 +8,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { rapportprosjektet } from '../../../src/lib/components/varden/__tests__/rapportprosjekt.ts';
+import { rapportprosjektet } from '../../../kjerne/tester/rapportprosjekt.ts';
 import { iTransaksjon, settInn } from '../../../server/tester/sqlserver_migrert.ts';
 import type { Part } from '../../../kjerne/typer.ts';
 
@@ -95,6 +95,65 @@ export async function kjoerRapporten(
   if (forTe !== forBh) feil.push('Partene ser ulike nøkkeltall');
   console.log(forTe.replace(/\n+/g, ' | '));
 
+  /** Tar bildet, og prøver vannrett rulling og axe i visningen slik den står. */
+  const kontroller = async (side: Side, navn: string) => {
+    await side.waitForTimeout(250);
+    await bilde(navn, side);
+    const bredere = await side.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    if (bredere > 0) feil.push(`${navn}: siden ruller vannrett (${bredere} px)`);
+    await side.addScriptTag({ path: axe });
+    const brudd: { id: string; steder: string[] }[] = await side.evaluate(async () => {
+      const { violations } = await (
+        window as unknown as {
+          axe: {
+            run: (d: Document, o: object) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
+          };
+        }
+      ).axe.run(document, {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      });
+      return violations.map((v) => ({ id: v.id, steder: v.nodes.map((n) => n.target.join(' ')) }));
+    });
+    for (const b of brudd)
+      feil.push(`axe, ${navn}: ${b.id} (${b.steder.length}): ${b.steder.slice(0, 3).join(', ')}`);
+  };
+  /** Utvalget, filteret, og veien til en sak og tilbake til raden (U-5, U-12 og T-6). */
+  const valgene = async (side: Side, navn: string, bredde: number) => {
+    await tallene(side);
+    const knapp = (tekst: string | RegExp) => side.getByRole('button', { name: tekst });
+    for (const [utvalg, tekst] of [
+      ['krevd', 'Vis vederlagskravene'],
+      ['uenighet', 'Vis kravene som bestrider'],
+      ['frist', 'Vis fristkravene'],
+    ] as const) {
+      await knapp(tekst).click();
+      await kontroller(side, `${navn}-utvalg-${utvalg}`);
+    }
+    if (bredde < 800) await knapp('Filter og visning').click();
+    await knapp(/^Uten beløp/).click();
+    await kontroller(side, `${navn}-filter`);
+
+    const adressen: string = side.url();
+    if (!adressen.endsWith('?vis=uten-beloep&kolonner=vederlag')) feil.push(`${navn}: adressen er ${adressen}`);
+    const raden = side.locator('a.saken').first();
+    const id: string = await raden.getAttribute('id');
+    await raden.click();
+    await side.waitForURL((u: URL) => u.pathname.endsWith(id.replace('rad-', '')));
+    await side.goBack();
+    await side
+      .waitForFunction((rad: string) => document.activeElement?.id === rad, id, { timeout: 15_000 })
+      .catch(() => feil.push(`${navn}: leseren kom ikke tilbake til raden`));
+    if (side.url() !== adressen) feil.push(`${navn}: etter saken er adressen ${side.url()}`);
+    await side.reload();
+    await klar(side);
+    await side
+      .getByText(/^Viser \d+ av \d+ saker/)
+      .waitFor({ timeout: 15_000 })
+      .catch(() => feil.push(`${navn}: filteret sto ikke etter ny lasting`));
+  };
+
   // Hver bredde og hvert tema har sin egen fane, så de kjøres samtidig.
   const oppsettene = [false, true].flatMap((mørk) => BREDDENE.map((bredde) => ({ mørk, bredde })));
   await Promise.all(
@@ -106,35 +165,16 @@ export async function kjoerRapporten(
       await tallene(side);
       await bilde(`${navn}-lukket`, side);
       await side.getByRole('button', { name: 'Åpne alle gruppene' }).click();
-      const valgene = bredde >= 800 ? ['Samlet', 'Vederlag', 'Fristforlengelse', 'Alle kolonner'] : [''];
-      for (const valg of valgene) {
+      const kolonnene = bredde >= 800 ? ['Samlet', 'Vederlag', 'Fristforlengelse', 'Alle kolonner'] : [''];
+      for (const valg of kolonnene) {
         const radio = valg && side.getByRole('radio', { name: valg, exact: true });
         if (radio) {
           if (!(await radio.count())) continue;
           await radio.check();
         }
-        await side.waitForTimeout(250);
-        await bilde(`${navn}-aapen${valg ? `-${valg.toLowerCase().replace(/ /g, '-')}` : ''}`, side);
-        const bredere = await side.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-        );
-        if (bredere > 0) feil.push(`${navn} ${valg}: siden ruller vannrett (${bredere} px)`);
-        await side.addScriptTag({ path: axe });
-        const brudd: { id: string; steder: string[] }[] = await side.evaluate(async () => {
-          const { violations } = await (
-            window as unknown as {
-              axe: {
-                run: (d: Document, o: object) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>;
-              };
-            }
-          ).axe.run(document, {
-            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-          });
-          return violations.map((v) => ({ id: v.id, steder: v.nodes.map((n) => n.target.join(' ')) }));
-        });
-        for (const b of brudd)
-          feil.push(`axe, ${navn} ${valg}: ${b.id} (${b.steder.length}): ${b.steder.slice(0, 3).join(', ')}`);
+        await kontroller(side, `${navn}-aapen${valg ? `-${valg.toLowerCase().replace(/ /g, '-')}` : ''}`);
       }
+      await valgene(side, navn, bredde);
       await side.close();
     })
   );

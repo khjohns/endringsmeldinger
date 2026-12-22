@@ -1,12 +1,12 @@
 <!--
   Rapporten for prosjektet (BF-53, #3101), etter prototypen
   `docs/design/prototyper/rapporten-for-prosjektet.html`: nøkkeltallene, forklaringen og sakene
-  gruppert etter forholdet. Tallene kommer fra ruten, og begge parter ser de samme.
+  gruppert etter forholdet, med utvalget bak et nøkkeltall, søket, filtrene og sorteringen. Tallene
+  kommer fra ruten, og begge parter ser de samme.
 -->
 <script lang="ts">
   import { Download } from 'lucide-svelte';
-  import { tick } from 'svelte';
-  import { SvelteSet } from 'svelte/reactivity';
+  import { tick, untrack } from 'svelte';
   import type { Rapportgruppe } from '#kjerne/utledning/rapport.ts';
   import {
     GRUPPENES_NAVN,
@@ -22,10 +22,21 @@
   import Prosjektfaner from './Prosjektfaner.svelte';
   import Rapportliste from './Rapportliste.svelte';
   import Rapportnoekkeltall from './Rapportnoekkeltall.svelte';
+  import Rapportregnestykke from './Rapportregnestykke.svelte';
   import Rapporttabell from './Rapporttabell.svelte';
+  import Rapportverktoy from './Rapportverktoy.svelte';
   import { lastNedFil } from './lastNed';
   import { medietreff } from './medie.svelte';
-  import { rapportvisning, type Kolonnevalg } from './rapporten';
+  import { rapportvisning } from './rapporten';
+  import {
+    STANDARDVALG,
+    viserNoen,
+    type Filter,
+    type Kolonnevalg,
+    type Rapportvalg,
+    type Sorteringsfelt,
+    type Utvalg,
+  } from './rapportvalg';
   import { oppramset, RAPPORTEN } from './tekster';
 
   let {
@@ -40,12 +51,15 @@
     rapportside,
     prosjekter,
     bruker = null,
+    valg = $bindable(STANDARDVALG),
+    tilbakeTil = null,
   }: {
     rapport: Rapportsvaret | null;
     laster?: boolean;
     feil?: string | null;
     onproevIgjen?: () => void;
-    hentExcel: () => Promise<Blob>;
+    /** `null` i demoen, som ikke har serveren som lager fila. */
+    hentExcel: (() => Promise<Blob>) | null;
     prosjektNavn: string;
     /** Kalleren gir lenkene løst. */
     sakslenke: (sakId: string) => string;
@@ -54,10 +68,11 @@
     /** Lenken til prosjektvelgeren, som i `Saksliste`. */
     prosjekter?: string | null;
     bruker?: { name?: string; email?: string } | null;
+    /** Valgene leseren har gjort. Ruten holder dem i adressen (T-6). */
+    valg?: Rapportvalg;
+    /** Saken leseren kommer tilbake fra (U-5). */
+    tilbakeTil?: string | null;
   } = $props();
-
-  const visning = $derived(rapport && rapportvisning(rapport));
-  const tomt = $derived(!!visning && !visning.grupper.length && !visning.utenforGruppene.length);
 
   const smal = medietreff('(max-width: 799px)');
   // Lista på smal skjerm har ingen stolpe.
@@ -65,10 +80,9 @@
     smal.treff ? SLIK_LESES_SUMMENE : [...SLIK_LESES_SUMMENE, RAPPORTEN.stolpen]
   );
   const bred = medietreff('(min-width: 1260px)');
-  let kolonnevalg = $state<Kolonnevalg | null>('samlet');
   // «Alle kolonner» får ikke plass under 1260 px, så et smalere vindu viser «Samlet» (U-3).
-  const valg = $derived(
-    !kolonnevalg || (kolonnevalg === 'alle' && !bred.treff) ? 'samlet' : kolonnevalg
+  const kolonnevalg = $derived<Kolonnevalg>(
+    valg.kolonner === 'alle' && !bred.treff ? 'samlet' : valg.kolonner
   );
   const VALGENE = $derived([
     { verdi: 'samlet' as const, tekst: RAPPORTEN.samlet },
@@ -77,27 +91,104 @@
     ...(bred.treff ? [{ verdi: 'alle' as const, tekst: RAPPORTEN.alleKolonner }] : []),
   ]);
 
-  const aapne = new SvelteSet<Rapportgruppe>();
-  const veksle = (gruppe: Rapportgruppe) =>
-    aapne.has(gruppe) ? aapne.delete(gruppe) : aapne.add(gruppe);
-  function veksleAlle() {
-    if (aapne.size) aapne.clear();
-    else for (const g of visning?.grupper ?? []) aapne.add(g.gruppe);
+  /**
+   * Kolonnen med tallet det sorteres etter, kan være skjult. Da står sakene etter nummeret.
+   * Nedtrekkslista på smal skjerm har én retning per felt.
+   */
+  const sortering = $derived.by(() => {
+    const { etter } = valg.sortering;
+    if (smal.treff) return { etter, synkende: foerstSynkende(etter) };
+    return etter !== 'sak' && !harKolonnen(kolonnevalg, etter)
+      ? STANDARDVALG.sortering
+      : valg.sortering;
+  });
+  /** Valgene med kolonnene og sorteringen som får plass. */
+  const gjeldende = $derived({ ...valg, kolonner: kolonnevalg, sortering });
+  const visning = $derived(rapport && rapportvisning(rapport, gjeldende));
+  const tomt = $derived(visning?.antall === 0);
+  const noen = $derived(viserNoen(valg));
+
+  /** Et tall står størst først ved første klikk, og saksnummeret lavest først (U-5). */
+  const foerstSynkende = (etter: Sorteringsfelt) => etter !== 'sak';
+  function harKolonnen(kolonner: Kolonnevalg, felt: Sorteringsfelt) {
+    return kolonner === 'samlet' || kolonner === 'alle' || kolonner === felt;
   }
-  /** Åpner gruppen saken står i, og går til raden (U-16). */
-  async function gaaTil(sakId: string) {
-    const gruppe = visning?.gruppeFor.get(sakId);
-    if (gruppe) aapne.add(gruppe);
+
+  const endre = (del: Partial<Rapportvalg>) => (valg = { ...valg, ...del });
+  /** Alle sakene. Gruppene som sto åpne før, står i `aapne` og er åpne igjen (U-5). */
+  const ALLE = { utvalg: null, filter: null, finn: '', lukket: [] };
+
+  /** Kolonnene følger utvalget, så feltet som er med i tallet, alltid vises. */
+  function kolonneneFor(utvalg: Utvalg): Kolonnevalg {
+    if (kolonnevalg === 'alle') return 'alle';
+    if (utvalg === 'uenighet') return 'vederlag';
+    if (kolonnevalg === 'samlet') return valg.kolonner;
+    return utvalg === 'frist' || utvalg === 'frist-i-eo' ? 'frist' : 'vederlag';
+  }
+  const undersoek = (utvalg: Utvalg) =>
+    endre(valg.utvalg === utvalg ? ALLE : { ...ALLE, utvalg, kolonner: kolonneneFor(utvalg) });
+  async function fjernUtvalget() {
+    const forrige = valg.utvalg;
+    endre(ALLE);
+    await tick();
+    document.getElementById(`vis-${forrige}`)?.focus();
+  }
+  const soek = (finn: string) => endre({ finn, utvalg: null, lukket: [] });
+  /** «Uten beløp» gjelder vederlaget, så kolonnene for det må stå. */
+  const filtrer = (filter: Filter | null) =>
+    endre({
+      filter,
+      utvalg: null,
+      lukket: [],
+      ...(filter === 'uten-beloep' && valg.kolonner === 'frist' ? { kolonner: 'vederlag' } : {}),
+    });
+  const sorter = (etter: Sorteringsfelt) =>
+    endre({
+      sortering: {
+        etter,
+        synkende: sortering.etter === etter ? !sortering.synkende : foerstSynkende(etter),
+      },
+    });
+
+  // Gruppene med treff er åpne til leseren lukker dem, og ellers er de lukket til leseren åpner dem.
+  const gruppene = $derived(visning?.grupper.map((g) => g.gruppe) ?? []);
+  const aapne = $derived(
+    new Set(noen ? gruppene.filter((g) => !valg.lukket.includes(g)) : valg.aapne)
+  );
+  const settAapne = (gruppen: readonly Rapportgruppe[]) =>
+    endre(noen ? { lukket: gruppene.filter((g) => !gruppen.includes(g)) } : { aapne: gruppen });
+  const veksle = (gruppe: Rapportgruppe) =>
+    settAapne(aapne.has(gruppe) ? [...aapne].filter((g) => g !== gruppe) : [...aapne, gruppe]);
+  const veksleAlle = () => settAapne(aapne.size ? [] : gruppene);
+
+  /** Viser saken og åpner gruppen den står i, og går til raden (U-5 og U-16). */
+  async function gaaTil(sakId: string, block: 'center' | 'nearest' = 'center') {
+    if (!visning) return;
+    if (!visning.vises.has(sakId)) {
+      endre(ALLE);
+      await tick();
+    }
+    const gruppe = visning.gruppeFor.get(sakId);
+    if (gruppe && valg.gruppert && !aapne.has(gruppe)) settAapne([...aapne, gruppe]);
     await tick();
     const raden = document.getElementById(`rad-${sakId}`);
-    raden?.scrollIntoView({ block: 'center' });
+    raden?.scrollIntoView({ block });
     raden?.focus({ preventScroll: true });
   }
+
+  // Rapporten kan komme etter siden, så leseren føres til raden når begge finnes.
+  let foert: string | null = null;
+  $effect(() => {
+    if (!tilbakeTil || !visning || tilbakeTil === foert) return;
+    foert = tilbakeTil;
+    const sakId = tilbakeTil;
+    untrack(() => void gaaTil(sakId, 'nearest'));
+  });
 
   let henter = $state(false);
   let excelfeil = $state(false);
   async function lastNed() {
-    if (!rapport || henter) return;
+    if (!rapport || !hentExcel || henter) return;
     henter = true;
     excelfeil = false;
     try {
@@ -126,7 +217,9 @@
           </p>
         {/if}
       </div>
-      {#if rapport}
+      {#if rapport && !hentExcel}
+        <p class="meta">{RAPPORTEN.utenExcel}</p>
+      {:else if rapport}
         <div class="excel">
           <Knapp opptatt={henter} onclick={lastNed}
             ><Download size={16} aria-hidden="true" />{henter
@@ -139,7 +232,8 @@
     </div>
 
     {#if rapport && visning}
-      <Rapportnoekkeltall summer={rapport.hele_prosjektet} />
+      <Rapportnoekkeltall {rapport} utvalg={valg.utvalg} onvelg={undersoek} />
+      <Rapportregnestykke ledd={visning.regnestykket} {gaaTil} onfjern={fjernUtvalget} />
       <p class="forbehold">{RAPPORTENS_FORBEHOLD.join(' ')}</p>
       {#if tomt}
         <p class="tomt">{RAPPORTEN.tom}</p>
@@ -166,19 +260,51 @@
               spoersmaal={RAPPORTEN.kolonner}
               skjultSpoersmaal
               valg={VALGENE}
-              bind:verdi={() => valg, (v) => (kolonnevalg = v)}
+              bind:verdi={() => kolonnevalg, (v) => endre({ kolonner: v ?? 'samlet' })}
             />
           {/if}
-          <div class="fold">
-            <Knapp variant="lenke" kompakt dempet onclick={veksleAlle}
-              >{aapne.size ? RAPPORTEN.lukkAlle : RAPPORTEN.aapneAlle}</Knapp
-            >
-          </div>
+          {#if valg.gruppert && gruppene.length}
+            <div class="fold">
+              <Knapp variant="lenke" kompakt dempet onclick={veksleAlle}
+                >{aapne.size ? RAPPORTEN.lukkAlle : RAPPORTEN.aapneAlle}</Knapp
+              >
+            </div>
+          {/if}
         </div>
-        {#if smal.treff}
+        <Rapportverktoy
+          {valg}
+          {rapport}
+          smal={smal.treff}
+          onsoek={soek}
+          onfilter={filtrer}
+          onsorter={sorter}
+          ongrupper={(gruppert) => endre({ gruppert })}
+        />
+        <!-- Statusområdet står fast, så skjermleseren melder antallet når valgene endres (WCAG 4.1.3). -->
+        <div class="treff" class:aapen={noen}>
+          <p role="status">
+            {#if noen && visning.vises.size}
+              {RAPPORTEN.viser(visning.vises.size, visning.antall)}
+              {valg.filter ? RAPPORTEN.filterforklaring[valg.filter] : ''}
+            {:else if noen}
+              {valg.finn.trim() && !valg.filter
+                ? RAPPORTEN.ingenTreffSoek(valg.finn.trim())
+                : RAPPORTEN.ingenTreff}
+            {/if}
+          </p>
+          {#if noen && !visning.vises.size}
+            <Knapp variant="lenke" kompakt onclick={() => endre(ALLE)}
+              >{RAPPORTEN.visAlleSakene}</Knapp
+            >
+          {/if}
+        </div>
+        {#if !visning.vises.size}
+          <!-- Beskjeden over sier at ingen saker passer. -->
+        {:else if smal.treff}
           <Rapportliste
             {visning}
             summer={rapport.hele_prosjektet}
+            valg={gjeldende}
             {aapne}
             {veksle}
             {sakslenke}
@@ -188,14 +314,15 @@
           <Rapporttabell
             {visning}
             summer={rapport.hele_prosjektet}
-            {valg}
+            valg={gjeldende}
+            onsorter={sorter}
             {aapne}
             {veksle}
             {sakslenke}
             {gaaTil}
           />
         {/if}
-        {#if visning.tomme.length}
+        {#if visning.tomme.length && !noen && valg.gruppert}
           <p class="tomme">
             {RAPPORTEN.ingenSaker(oppramset(visning.tomme.map((g) => GRUPPENES_NAVN[g])))}
           </p>
@@ -301,6 +428,17 @@
   }
   .fold {
     margin-left: auto;
+  }
+  .treff {
+    margin: var(--spacing-3) 0;
+  }
+  .treff.aapen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-1) var(--spacing-4);
+    color: var(--ink-2);
+    text-wrap: pretty;
   }
   .tomme,
   .tomt {
