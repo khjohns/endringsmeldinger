@@ -19,6 +19,11 @@ import { transaksjon, type Kontekst } from '../datalag.ts';
 import { lagPakke } from '../godkjenning.ts';
 import { GODKJENNERRUTER } from '../godkjenner.ts';
 import type { Brevverdi } from '../fullmakt.ts';
+import {
+  gjoerKontraktenAktiv,
+  gjoerKontraktenInaktiv,
+  lesKontraktsstatus,
+} from '../kontraktsstatus.ts';
 import { opprettSesjon } from '../sesjon.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
@@ -34,7 +39,7 @@ import {
   type Oppsett,
   type Testbruker,
 } from './testbase.ts';
-import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const EN: Brevverdi = { beloep: 300000, gulv: 300000 };
 const TO: Brevverdi = { beloep: 2000000, gulv: 2000000 };
@@ -167,6 +172,42 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     const senere = await les(direktoer, pakke);
     expect(senere.status).toBe(200);
     expect((senere.kropp.pakke as { venter_paa_deg: boolean }).venter_paa_deg).toBe(false);
+  });
+
+  it('i en inaktiv kontrakt er pakken ikke tilgjengelig for godkjenneren, drift ser den, og den er åpen når kontrakten blir aktiv igjen (GFK-U9, DL-U17 punkt 10, DL-U20)', async () => {
+    const drift = await opprettKjoeretid(o.datalag.base, { maks: 1, rolle: 'koe_driftsrolle' });
+    const antall = async () =>
+      (await lesKontraktsstatus(drift.pool, o.prosjekt.id)).svarTilGodkjenning;
+    const listen = async () =>
+      (
+        (await kall(server.url, '/api/godkjenning/pakker', { bruker: leder, prosjektId: null }))
+          .kropp.pakker as {
+          pakke_id: string;
+        }[]
+      ).map((p) => p.pakke_id);
+    try {
+      const foer = await antall();
+      const pakke = await nyPakke(EN);
+      expect(await antall()).toBe(foer + 1);
+      expect(await listen(), 'kontrollsak: pakken venter på lederen').toContain(pakke);
+      await gjoerKontraktenInaktiv(drift.pool, o.prosjekt.id, {
+        bekreftetSkriftligAv: ['TE', 'BH'],
+      });
+      expect(await antall()).toBe(foer + 1);
+      expect(await listen()).not.toContain(pakke);
+      expect((await les(leder, pakke)).status).toBe(403);
+      expect((await handle(leder, pakke, { handling: 'godkjent' })).status).toBe(403);
+      await gjoerKontraktenAktiv(drift.pool, o.prosjekt.id, { bedtOmAv: 'BH' });
+      expect((await les(leder, pakke)).kropp).toMatchObject({
+        status: 'aapen',
+        pakke: { handlinger: [] },
+      });
+      expect((await handle(leder, pakke, { handling: 'godkjent' })).status).toBe(200);
+      expect(await antall()).toBe(foer);
+    } finally {
+      await gjoerKontraktenAktiv(drift.pool, o.prosjekt.id, { bedtOmAv: 'BH' });
+      await drift.slett();
+    }
   });
 
   it('GFK-U9: en bruker utenfor kjeden, også saksbehandlerens team, får samme 404 som for en pakke som ikke finnes', async () => {

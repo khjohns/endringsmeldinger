@@ -127,15 +127,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
     expect(await liste(await nyBruker())).toEqual({ status: 200, kropp: { projects: [] } });
   });
 
-  it('lista har et aktivt medlemskap med leserolle, ikke et inaktivt medlemskap, en inaktiv kobling eller et inaktivt prosjekt', async () => {
+  it('lista har et aktivt medlemskap med leserolle, og et inaktivt prosjekt, som står som inaktivt, men ikke et inaktivt medlemskap eller en inaktiv kobling (DL-U17 punkt 10 og designdelen)', async () => {
     const b = await nyBruker();
     const leser = await prosjekt(b, { navn: 'B', leser: true });
     const medlem = await prosjekt(b, { navn: 'A' });
     await prosjekt(b, { medlem: false });
     await prosjekt(b, { koblet: false });
-    await prosjekt(b, { aktivt: false });
-    // Sortert på navnet, som `list_active`.
-    expect(ider((await liste(b)).kropp)).toEqual([medlem, leser]);
+    const inaktivt = await prosjekt(b, { navn: 'C', aktivt: false });
+    // Sortert på navnet.
+    const { kropp } = await liste(b);
+    expect(ider(kropp)).toEqual([medlem, leser, inaktivt]);
+    expect(
+      (kropp as { projects: { is_active: boolean }[] }).projects.map((p) => p.is_active)
+    ).toEqual([true, true, false]);
   });
 
   it('et gammelt medlemskap synkroniseres før lista leses, og et medlemskap synkroniseringen fjerner, er ikke med', async () => {
