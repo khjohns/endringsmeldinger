@@ -1046,7 +1046,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'utenInnsigelseAvvisning',
     ['kommandoer/lag.ts:lagForVarselsvaret'],
   ],
-  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter spor'],
+  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter'],
+  ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'relasjon', 'spor gjelder'],
   [
     'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',

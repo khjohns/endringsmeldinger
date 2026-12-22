@@ -22851,7 +22851,17 @@
                       "tekst": [
                         {
                           "art": "tekst",
-                          "tekst": "Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent.",
+                          "tekst": "Byggherren gjør ikke gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "kravet om antall dager",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent.",
                           "standpunkt": true
                         }
                       ]
