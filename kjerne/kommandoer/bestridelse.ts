@@ -328,5 +328,14 @@ export function kravetIBestridelsen(
       'KRAV_MOT_FRADRAGET_UTEN_BELOEP',
       'KOE-en bestrider et fradrag med beløp, og kravet mot det er det totalentreprenøren krever i tillegg, med et fast beløp. En kravpost etter enhetspriser eller regningsarbeid hører ikke til kravet.'
     );
+  // EO-U58: kravet mot et fradrag uten beløp har ikke et samlet beløp.
+  if (
+    b.utsagn.some((x) => x.fradrag === 'uten_beloep') &&
+    !innhold.kravposter.every(etterBeregningsregel)
+  )
+    return avvis(
+      'KRAV_MOT_FRADRAGET_MED_BELOEP',
+      'KOE-en bestrider et fradrag uten beløp, så kravet mot det kan ikke ha et fast beløp. Kravet sendes med en kravpost etter enhetspriser eller regningsarbeid.'
+    );
   return null;
 }

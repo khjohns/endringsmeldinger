@@ -11733,6 +11733,26 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['F-3186-1'],
   },
+  {
+    id: 'F3231a',
+    feilklasse: 'et fast beløp godtas i en KOE som bestrider et fradrag uten beløp (EO-U58)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [["b.utsagn.some((x) => x.fradrag === 'uten_beloep') &&", 'false &&']],
+    mal: ['F-3231-1'],
+  },
+  {
+    id: 'F3231b',
+    feilklasse:
+      'et fast beløp godtas mot et fradrag uten beløp når en annen kravpost er uten beløp (EO-U58)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      [
+        '!innhold.kravposter.every(etterBeregningsregel)',
+        '!innhold.kravposter.some(etterBeregningsregel)',
+      ],
+    ],
+    mal: ['F-3231-1'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
