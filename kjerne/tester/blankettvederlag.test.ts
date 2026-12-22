@@ -13,6 +13,8 @@ import type { Journalrad } from '../typer.ts';
 import {
   type Data,
   fastSum,
+  FRIST_FULLT,
+  FRISTKRAV,
   KOE_17,
   PAABEROPELSE,
   sak,
@@ -334,6 +336,31 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     const r = svarer(s, { P1: DELVIS, P2: ENHETSPRISER }, { hovedkrav_varslet_i_tide: true });
     expect(delen(r, 'Vederlagsjustering')[0]).toBe('Nr.\tKravpost\tKrevd\tGodkjent');
     expect(linjene(r).filter((l) => l.startsWith('Del '))).toEqual([]);
+  });
+});
+
+describe('forholdet, vederlaget og fristen i samme svar (BL-11, LV-U107)', () => {
+  it('avslaget av forholdet er forutsetningen for begge kravene, i delen og i sammendraget', () => {
+    const { s } = medKravet([FAST_P1], {}, PAABEROPELSE);
+    s.send('TE', FRISTKRAV);
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('forhold', s.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
+        vederlagssvar(s, { P1: DELVIS }),
+        svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
+      ],
+    });
+    expect(erBlankett(r)).toBe(true);
+    const linjer = linjene(r);
+    expect(linjer).toContain(
+      '2 Vederlagsjustering\t180 000 kr\t140 000 kr hvis pålegget innebærer en endring'
+    );
+    expect(linjer).toContain(
+      '4 Fristforlengelse\tSluttfristen 20 dager\t20 dager hvis pålegget innebærer en endring'
+    );
+    // Del 3, der byggherren ikke gjør gjeldende en innsigelse, har ingen forutsetning (#3163).
+    expect(linjer).toContain('Del 2 og 4 gjelder bare dersom avslaget i del 1 ikke fører frem.');
   });
 });
 
