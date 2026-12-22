@@ -45,6 +45,11 @@ import {
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
 
+import {
+  posteneBlir,
+  posteneEtterSvaret,
+  type GodkjentIPosten,
+} from '../../frosset/oppgjoerstekst.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
 import { begrensningen } from './frysing.ts';
@@ -53,7 +58,10 @@ import {
   innsigelsenIVederlaget,
   innholdIVederlaget,
   krevdIKravposten,
+  krevdIVederlaget,
   krevdProduktivitet,
+  utregningIVederlaget,
+  vederlagskravetErAvslaatt,
   postenIStandpunktet,
   produktivitetspostI,
   type Produktivitetspost,
@@ -637,6 +645,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           ]
         : []),
       ...kravtabellen(k, poster, rigg, b),
+      ...posteneBlir(krevdIVederlaget(k), b.t.j.bestridt).map((x) => felt(ledd(x.tekst('krav')))),
     ],
   };
   const begrunnelsen = b.heleBegrunnelsen(k.id, 'begrunnelse');
@@ -917,6 +926,9 @@ function vederlagsdelene(
           ? [svartabellen(svarene, egenDel ? kravpostene : null, felles, b)]
           : []),
         ...(egenDel ? [] : postrutene),
+        ...posteneEtterSvaret(godkjentPrinsipalt(s, krav), b.t.j.bestridt).map((x) =>
+          felt(ledd(x))
+        ),
       ],
       sammendrag: {
         krav: kravetISammendraget(krav),
@@ -926,6 +938,22 @@ function vederlagsdelene(
     ...(egenDel ? [{ ...kravpostene, overskrift: BLANKETT.kravpostene, ruter: postrutene }] : []),
   ];
 }
+
+/** Det byggherren godkjenner prinsipalt for hver kravpost og den særskilte posten. */
+const godkjentPrinsipalt = (s: Svar, krav: Krav): GodkjentIPosten[] => {
+  const { poster } = utregningIVederlaget(s.utregning);
+  return krevdIVederlaget(krav).map((k) => {
+    const rad = poster.find((p) =>
+      k.saerskilt ? p.saerskilt === k.saerskilt : p.gjelder === k.gjelder
+    );
+    const godkjent = rad?.lag[0]?.beloep;
+    return {
+      ...k,
+      beloep: godkjent === undefined ? null : beloep(godkjent),
+      avslaatt: vederlagskravetErAvslaatt(s, k),
+    };
+  });
+};
 
 /** Ruten for én post i svaret: kravlinjen med det krevde, og standpunktene under (BL-1, BL-22). */
 const postruten = (p: PostenIOversikten, ruter: Blankettradrute[]): Blankettrute => ({

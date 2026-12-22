@@ -55,7 +55,9 @@ export function gjeldendeKravene(u: Utledning): Kravet[] {
   const { vederlag: v, frist: f } = u.spor;
   const kravene: Kravet[] = [];
   const legg = (kravet: Kravet, bestrider?: string) => {
-    const bestridt = bestridtAvKravet(u, kravet, bestrider).map((b) => b.id);
+    const bestridt = bestridtAvKravet(u.bestridelsen?.utsagn ?? [], kravet, bestrider).map(
+      (b) => b.id
+    );
     kravene.push({ ...kravet, ...(bestridt.length ? { bestrider: bestridt } : {}) });
   };
   if (!v.trukket && v.gjeldendeKrav) {

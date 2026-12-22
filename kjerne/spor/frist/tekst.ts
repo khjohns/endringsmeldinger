@@ -27,11 +27,14 @@ import {
 } from '../../frosset/blankettdeler.ts';
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
+import { dageneBlir, dageneEtterSvaret } from '../../frosset/oppgjoerstekst.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
 import {
   betegnelsen,
+  dageneILagene,
+  fristkravetErAvslaatt,
   hindringenEtter,
   innholdIFristen,
   svaretGjelderFristvarselet,
@@ -39,7 +42,15 @@ import {
 } from './format.ts';
 import { svarPaaForesporsler } from './frysing.ts';
 import { fristnoekkel } from './utledning.ts';
-import type { Blankettledd, Blankettradrute, Krav, Standpunkt, Svar, Utsagn } from '../../typer.ts';
+import type {
+  Blankettledd,
+  Blankettradrute,
+  Krav,
+  Postfrist,
+  Standpunkt,
+  Svar,
+  Utsagn,
+} from '../../typer.ts';
 import {
   FRISTEN_I_BLANKETTEN as BLANKETT,
   fristMedDager,
@@ -335,6 +346,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
             ledd(...BLANKETT.trukketFrist(betegnelsen(frist), !!frist.nummer, b.brevetMed(krav.id)))
           )
         ),
+        ...dageneBlir(frister, b.t.j.bestridt).map((x) => felt(ledd(x.tekst('krav')))),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {
@@ -683,6 +695,17 @@ function svaretISammendraget(
   );
 }
 
+/** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
+function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
+  if (fristkravetErAvslaatt(s)) return dageneEtterSvaret(null, j.bestridt);
+  const lagene = dageneILagene(s.utregning);
+  const godkjent = innholdIFristen(krav).frister.flatMap((f): Postfrist[] => {
+    const dager = lagene.get(f.id)?.[0];
+    return typeof dager === 'number' ? [{ ...f, dager }] : [];
+  });
+  return godkjent.length === lagene.size ? dageneEtterSvaret(godkjent, j.bestridt) : [];
+}
+
 /** Standpunktet i `v` med begrunnelsen. */
 const utenOverskrift = (s: Svar, v: Vilkaarsdel, b: Blankettbygger): Blankettdel => ({
   gjelder: v.gjelder,
@@ -782,5 +805,6 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
           ),
         ],
   };
+  dagsdelen.ruter.push(...dageneISvaret(s, j.krav(s.gjelder), j).map((x) => felt(ledd(x))));
   return [...foerst, ...medForutsetningeneForan(innledende, b), ...vilkaarsdelene, dagsdelen];
 }

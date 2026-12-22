@@ -1011,7 +1011,10 @@ function medKravposter(
   const brukte = brukteBetegnelser(tidligere.map(kravposterI));
   const kravposter = (innhold.kravposter as Record<string, unknown>[]).map((p) => {
     // EO-U75: med ett bestridt utsagn i gruppen gjelder kravposten det.
-    const bestrider = utsagnetKravpostenBestrider(u, p.bestrider as string | undefined);
+    const bestrider = utsagnetKravpostenBestrider(
+      u.bestridelsen?.utsagn ?? [],
+      p.bestrider as string | undefined
+    );
     const mot = bestrider === undefined ? {} : { bestrider };
     if (typeof p.id === 'string') return { ...p, betegnelse: betegnelsen.get(p.id)!, ...mot };
     const betegnelse = nesteBetegnelse(brukte);

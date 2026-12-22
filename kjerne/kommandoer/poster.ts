@@ -4,7 +4,7 @@
  * omfatter, og kjernen avgjør om en post om fristen gjengir en enighet (EO-U49 punkt 21 og 25).
  */
 
-import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
+import { omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
 import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
 import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
@@ -26,7 +26,6 @@ import {
   type Endringsordrepost,
   type Kravet,
   type Postfrist,
-  type StaaendePost,
   type Utsagn,
 } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -68,10 +67,6 @@ export interface BestridtISaken {
   /** Det krevde beløpet mot utsagnet i øre, eller `null` når det er ukjent eller gjelder fristen. */
   krevd: Oere | null;
 }
-
-/** Omtalen av en post som står. */
-export const omtalenAvPosten = (p: StaaendePost): string =>
-  ENDRINGSORDRENS_ORD.erstatter.post(p.navn, p.endringsordre);
 
 /** En sak endringsordren omfatter, med det postene prøves mot. */
 export interface SakenForPostene {

@@ -6,9 +6,14 @@
 
 import { beloep, type Oere } from '../regler/beloep.ts';
 import { fristnoekkel } from '../spor/frist/utledning.ts';
-import type { BestridtUtsagn, Kravet, Postfrist, StaaendePost } from '../typer.ts';
+import type {
+  Bestridelsesgruppe,
+  BestridtUtsagn,
+  Kravet,
+  Postfrist,
+  StaaendePost,
+} from '../typer.ts';
 import { gruppen } from './bestridelsen.ts';
-import type { Utledning } from './typer.ts';
 
 /**
  * Et fradrag: en post om vederlag under 0 kr, eller uten beløp etter enhetsprisene (GFK-U37,
@@ -22,70 +27,61 @@ export const somStaar = (bestridt: readonly BestridtUtsagn[]): StaaendePost[] =>
   ...new Map(bestridt.flatMap((b) => b.staar).map((p) => [p.id, p])).values(),
 ];
 
+const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
+  bestridt.filter((b) => gruppen(b) === g);
+
+/** Utsagnet kravposten bestrider: det totalentreprenøren oppgir, eller det eneste i gruppen (EO-U75). */
+export function utsagnetKravpostenBestrider(
+  bestridt: readonly BestridtUtsagn[],
+  oppgitt: string | undefined
+): string | undefined {
+  const utsagnene = iGruppen(bestridt, 'vederlagsjustering');
+  return oppgitt ?? (utsagnene.length === 1 ? utsagnene[0].id : undefined);
+}
+
 /**
  * De bestridte utsagnene kravet står mot: det kravposten oppgir (EO-U75), og ellers alle i gruppen,
  * fordi fristen og den særskilte vederlagsjusteringen har ett krav hver.
  */
 export function bestridtAvKravet(
-  u: Pick<Utledning, 'bestridelsen'>,
+  bestridt: readonly BestridtUtsagn[],
   kravet: Pick<Kravet, 'spor' | 'saerskilt'>,
-  bestrider: string | undefined
+  bestrider?: string
 ): BestridtUtsagn[] {
-  const iGruppen = (u.bestridelsen?.utsagn ?? []).filter((b) => gruppen(b) === gruppen(kravet));
+  const utsagnene = iGruppen(bestridt, gruppen(kravet));
+  const id = utsagnetKravpostenBestrider(bestridt, bestrider);
   return gruppen(kravet) === 'vederlagsjustering'
-    ? iGruppen.filter((b) => b.id === bestrider)
-    : iGruppen;
+    ? utsagnene.filter((b) => b.id === id)
+    : utsagnene;
 }
 
-/** De bestridte utsagnene om vederlagsjusteringen, som kravpostene står mot. */
-const omVederlagsjusteringen = (u: Pick<Utledning, 'bestridelsen'>): BestridtUtsagn[] =>
-  (u.bestridelsen?.utsagn ?? []).filter((b) => gruppen(b) === 'vederlagsjustering');
-
-/** Utsagnet kravposten bestrider: det totalentreprenøren oppgir, eller det eneste i gruppen (EO-U75). */
-export function utsagnetKravpostenBestrider(
-  u: Pick<Utledning, 'bestridelsen'>,
-  oppgitt: string | undefined
-): string | undefined {
-  const utsagnene = omVederlagsjusteringen(u);
-  return oppgitt ?? (utsagnene.length === 1 ? utsagnene[0].id : undefined);
-}
-
-/** Det krevde for det som står bak bestridte utsagn som deler post. */
-export interface KravetOmPosten {
+/** Vederlagskravet for det som står bak ett eller flere bestridte utsagn. */
+export interface KravetOmPosten<K> {
   staar: StaaendePost[];
-  krevd: Oere | null;
+  krav: K[];
 }
 
 /**
- * Vederlagskravet per post som står: kravpostene mot utsagn med den samme posten bak seg, samlet, og
- * den særskilte vederlagsjusteringen. Bare utsagn med et krav er med.
+ * Kravpostene og den særskilte posten i vederlagskravet, samlet for det de står mot. Utsagn med den
+ * samme posten bak seg, som to avslag på hver sin kravpost, er ett oppgjør.
  */
-export function vederlagskravetPerPost(
-  u: Pick<Utledning, 'bestridelsen'>,
-  kravposter: readonly { bestrider?: string; krevd: Oere | null }[],
-  produktivitet: Oere | null | undefined
-): KravetOmPosten[] {
-  const perPost = new Map<string, { bestridt: BestridtUtsagn[]; krevd: (Oere | null)[] }>();
-  for (const b of omVederlagsjusteringen(u)) {
-    const mot = kravposter.filter((p) => utsagnetKravpostenBestrider(u, p.bestrider) === b.id);
+export function vederlagskravetPerPost<
+  K extends { saerskilt?: 'produktivitet'; bestrider?: string },
+>(bestridt: readonly BestridtUtsagn[], kravene: readonly K[]): KravetOmPosten<K>[] {
+  const perPost = new Map<string, KravetOmPosten<K>>();
+  for (const krav of kravene) {
+    const mot = bestridtAvKravet(
+      bestridt,
+      { spor: 'vederlag', saerskilt: krav.saerskilt },
+      krav.bestrider
+    );
     if (!mot.length) continue;
-    const noekkel = b.staar.map((p) => p.id).join() || b.id;
-    const g = perPost.get(noekkel) ?? { bestridt: [], krevd: [] };
-    perPost.set(noekkel, {
-      bestridt: [...g.bestridt, b],
-      krevd: [...g.krevd, ...mot.map((p) => p.krevd)],
-    });
+    const staar = somStaar(mot);
+    const noekkel = (staar.length ? staar : mot).map((x) => x.id).join();
+    const foer = perPost.get(noekkel);
+    perPost.set(noekkel, { staar, krav: [...(foer?.krav ?? []), krav] });
   }
-  const saerskilt = (u.bestridelsen?.utsagn ?? []).filter((b) => gruppen(b) === 'produktivitet');
-  return [
-    ...[...perPost.values()].map((g) => ({
-      staar: somStaar(g.bestridt),
-      krevd: summenAv(g.krevd),
-    })),
-    ...(produktivitet === undefined || !saerskilt.length
-      ? []
-      : [{ staar: somStaar(saerskilt), krevd: produktivitet }]),
-  ];
+  return [...perPost.values()];
 }
 
 /** Summen, eller `null` når et av beløpene er ukjent. */
@@ -139,8 +135,8 @@ export function dageneMotDetSomStaar(
     dagene.set(fristnoekkel(frist), { frist, blir: dager, forskjellen: dager });
   for (const { dager, ...frist } of staar.flatMap((p) => (p.spor === 'frist' ? p.frister : []))) {
     const k = fristnoekkel(frist);
-    const d = dagene.get(k) ?? { frist, blir: 0, forskjellen: 0 };
-    dagene.set(k, { ...d, forskjellen: d.forskjellen - dager });
+    const { blir: nye, forskjellen } = dagene.get(k) ?? { blir: 0, forskjellen: 0 };
+    dagene.set(k, { frist, blir: nye, forskjellen: forskjellen - dager });
   }
   return [...dagene.values()];
 }

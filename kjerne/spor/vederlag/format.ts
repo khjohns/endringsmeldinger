@@ -380,9 +380,15 @@ export const krevdIKravposten = (krav: MedInnhold, post: Kravpost): Oere | null 
 /** Det krevde per kravpost med utsagnet den bestrider, og for den særskilte posten når kravet har den. */
 export const krevdIVederlaget = (
   krav: Pick<Krav, 'innhold'>
-): [{ bestrider?: string; krevd: Oere | null }[], Oere | null | undefined] => [
-  kravposterI(krav).map((p) => ({ bestrider: p.bestrider, krevd: krevdIKravposten(krav, p) })),
-  produktivitetspostI(krav) ? krevdProduktivitet(krav) : undefined,
+): { gjelder?: string; saerskilt?: 'produktivitet'; bestrider?: string; beloep: Oere | null }[] => [
+  ...kravposterI(krav).map((p) => ({
+    gjelder: p.id,
+    bestrider: p.bestrider,
+    beloep: krevdIKravposten(krav, p),
+  })),
+  ...(produktivitetspostI(krav)
+    ? [{ saerskilt: 'produktivitet' as const, beloep: krevdProduktivitet(krav) }]
+    : []),
 ];
 
 /** Det krevde beløpet for rigg og drift i forlenget byggetid, i øre, eller `null` uten posten (OV-U89 punkt 17). */
@@ -485,7 +491,7 @@ export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederl
  */
 export function vederlagskravetErAvslaatt(
   svar: Pick<Svar, 'standpunkter' | 'utregning'>,
-  { gjelder, saerskilt }: { gjelder: string; saerskilt?: 'produktivitet' }
+  { gjelder, saerskilt }: { gjelder?: string; saerskilt?: 'produktivitet' }
 ): boolean {
   if (!('poster' in svar.utregning)) return false;
   const erPosten = (x: { gjelder?: string; saerskilt?: string }) =>

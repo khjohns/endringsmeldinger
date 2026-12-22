@@ -373,7 +373,7 @@ export const OPPGJOERETS_ORD = {
   blir: (kilden: string | null, hva: string, verdi: string) =>
     kilden === null ? `${stor(hva)} blir ${verdi}.` : `${kilden} blir ${hva} ${verdi}.`,
   posten: 'posten',
-  fradraget: 'fradraget',
+  fradraget: (posten?: string) => (posten ? `fradraget i ${posten}` : 'fradraget'),
   samletFor: (utsagn: string[]) => `det samlede oppgjøret for ${liste(utsagn)}`,
   fristen: (frist: string) => `fristforlengelsen for ${frist}`,
   etFradrag: (beloep: string) => `et fradrag på ${beloep}`,

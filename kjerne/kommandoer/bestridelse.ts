@@ -13,7 +13,7 @@ import { innholdIFristen } from '../spor/frist/format.ts';
 import { innholdIVederlaget, kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
-import { beloepsendringen, dagendringen } from '../frosset/oppgjoerstekst.ts';
+import { dageneBlir, posteneBlir } from '../frosset/oppgjoerstekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   avvis,
@@ -37,12 +37,9 @@ import {
 } from '../utledning/endringsordre.ts';
 import {
   bestridtAvKravet,
-  dageneMotDetSomStaar,
   erFradrag,
-  kravetMotDetSomStaar,
   somStaar,
   utsagnetKravpostenBestrider,
-  vederlagskravetPerPost,
 } from '../utledning/oppgjoeret.ts';
 import { erstattesMed } from '../utledning/telling.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -356,7 +353,7 @@ export function kravetIBestridelsen(
     );
   // EO-U75.
   for (const [i, p] of kravposter.entries()) {
-    const id = utsagnetKravpostenBestrider(u, p.bestrider);
+    const id = utsagnetKravpostenBestrider(b.utsagn, p.bestrider);
     if (!b.utsagn.some((x) => x.id === id && gruppen(x) === 'vederlagsjustering'))
       return avvis(
         'KRAVPOSTEN_UTEN_UTSAGN',
@@ -373,22 +370,16 @@ export function kravetIBestridelsen(
 function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null {
   if (k.bekrefter_lavere_krav || (erRegistrering(k) && k.sendt !== undefined)) return null;
   const krav = { innhold: k.innhold };
-  const lavere =
+  const bestridt = u.bestridelsen!.utsagn;
+  const endringene =
     k.spor === 'frist'
-      ? dageneMotDetSomStaar(
-          innholdIFristen(krav).frister,
-          somStaar(bestridtAvKravet(u, { spor: 'frist' }, undefined))
-        ).flatMap((d) => (d.forskjellen < 0 ? [dagendringen(d, 'krav')] : []))
-      : vederlagskravetPerPost(u, ...krevdIVederlaget(krav)).flatMap(({ staar, krevd }) => {
-          const { blir, forskjellen } = kravetMotDetSomStaar(krevd, staar);
-          return blir !== null && forskjellen !== null && forskjellen < 0n
-            ? [beloepsendringen({ blir, foer: blir - forskjellen }, 'krav')]
-            : [];
-        });
-  return lavere.length
+      ? dageneBlir(innholdIFristen(krav).frister, bestridt)
+      : posteneBlir(krevdIVederlaget(krav), bestridt);
+  const mindre = endringene.filter((x) => x.forskjellen < 0);
+  return mindre.length
     ? avvis(
         'KRAVET_ER_LAVERE',
-        `${lavere.join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
+        `${mindre.map((x) => x.tekst('krav')).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
       )
     : null;
 }
@@ -400,18 +391,19 @@ function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
  */
 export function nulletISvaret(s: Svarutkast, krav: Krav, u: Utledning): Avvisning | null {
   const v = s.vurderinger as Record<string, unknown>;
+  const bestridt = u.bestridelsen?.utsagn ?? [];
   const blirNull = (x: unknown) => (x as { blir_null?: unknown } | null)?.blir_null === true;
   const mot: BestridtUtsagn[][] = [];
   if (s.spor === 'frist' && Array.isArray(v.frister) && v.frister.some(blirNull))
-    mot.push(bestridtAvKravet(u, { spor: 'frist' }, undefined));
+    mot.push(bestridtAvKravet(bestridt, { spor: 'frist' }));
   if (s.spor === 'vederlag') {
     if (v.produktivitet_blir_null === true)
-      mot.push(bestridtAvKravet(u, { spor: 'vederlag', saerskilt: 'produktivitet' }, undefined));
+      mot.push(bestridtAvKravet(bestridt, { spor: 'vederlag', saerskilt: 'produktivitet' }));
     for (const p of (v.kravposter as { gjelder?: unknown }[] | undefined) ?? [])
       if (blirNull(p))
         mot.push(
           bestridtAvKravet(
-            u,
+            bestridt,
             { spor: 'vederlag' },
             kravposterI(krav).find((x) => x.id === p.gjelder)?.bestrider
           )
