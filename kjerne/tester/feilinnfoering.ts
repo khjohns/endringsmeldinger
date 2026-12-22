@@ -11491,14 +11491,14 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3164e',
     feilklasse: 'blanketten sier ikke at beløpene er eks. mva. (LV-U4 punkt 2)',
     fil: `${K}/frosset/brevhode.ts`,
-    endringer: [['merknad: g.medBeloep ? ORD.eksMva : null,', 'merknad: null,']],
+    endringer: [['merknad: g.medBeloep ? ord.eksMva : null,', 'merknad: null,']],
     mal: ['«Beløp eks. mva.» står i kravet og svaret om vederlaget'],
   },
   {
     id: 'F3164f',
     feilklasse: 'forespørselen sier at den svarer på varselet (BL-14, BL-26)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['foresporsel ? ORD.gjelder : ORD.svarerPaa', 'ORD.svarerPaa']],
+    endringer: [['foresporsel ? ord.gjelder : ord.svarerPaa', 'ord.svarerPaa']],
     mal: ['forespørselen gjelder varselet'],
   },
   {

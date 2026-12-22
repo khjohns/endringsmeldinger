@@ -127,24 +127,24 @@ export interface Blankettgrunnlag {
  * verken har den som utarbeidet brevet eller stillingen til avsenderen.
  */
 export function blankettramme(hode: Brevhode | undefined, g: Blankettgrunnlag): Blankettramme {
-  const ORD = BLANKETTENS_ORDLYD.hode;
+  const ord = BLANKETTENS_ORDLYD.hode;
   const parten = (part: Part, organisasjon: string | null | undefined, navn?: string | null) => [
-    organisasjon ? ORD.parten(organisasjon, part) : stor(PARTEN[part]),
-    ...(navn ? [ORD.ved(navn)] : []),
+    organisasjon ? ord.parten(organisasjon, part) : stor(PARTEN[part]),
+    ...(navn ? [ord.ved(navn)] : []),
   ];
   const { organisasjon, navn } = hode?.avsender ?? { organisasjon: null, navn: null };
   const avsender = organisasjon ?? stor(PARTEN[g.part]);
   const kontrakten = [g.kontraktsforkortelse, hode?.kontraktsnavn].filter((x) => !!x) as string[];
   return {
     prosjekt: hode?.prosjektnavn ?? null,
-    kontrakt: kontrakten.length ? ORD.kontrakten(kontrakten) : null,
-    merknad: g.medBeloep ? ORD.eksMva : null,
-    sak: { etikett: ORD.sak, verdier: [`${sakensKode(g.sakskode)} ${g.sakstittel}`] },
-    brev: { etikett: ORD.brev, verdier: g.merking ? [g.merking] : [] },
-    dato: { etikett: ORD.dato, verdier: [g.dato] },
-    fra: { etikett: ORD.fra, verdier: parten(g.part, organisasjon, navn) },
+    kontrakt: kontrakten.length ? ord.kontrakten(kontrakten) : null,
+    merknad: g.medBeloep ? ord.eksMva : null,
+    sak: { etikett: ord.sak, verdier: [`${sakensKode(g.sakskode)} ${g.sakstittel}`] },
+    brev: { etikett: ord.brev, verdier: g.merking ? [g.merking] : [] },
+    dato: { etikett: ord.dato, verdier: [g.dato] },
+    fra: { etikett: ord.fra, verdier: parten(g.part, organisasjon, navn) },
     til: {
-      etikett: ORD.til,
+      etikett: ord.til,
       verdier: parten(
         g.part === 'BH' ? 'TE' : 'BH',
         hode?.mottaker.organisasjon,
@@ -153,19 +153,19 @@ export function blankettramme(hode: Brevhode | undefined, g: Blankettgrunnlag): 
     },
     viser_til: g.viserTil,
     underskrift: {
-      overskrift: ORD.underskriftFor(avsender),
+      overskrift: ord.underskriftFor(avsender),
       navn: navn ? [{ etikett: null, navn, stilling: null, telefon: null }] : [],
       bekreftelse: null,
     },
     vedlegg: g.vedlegg.length
-      ? { etikett: ORD.vedlegg, verdier: g.vedlegg.map((v, i) => ORD.vedlegget(i + 1, v)) }
+      ? { etikett: ord.vedlegg, verdier: g.vedlegg.map((v, i) => ord.vedlegget(i + 1, v)) }
       : null,
     kopi: hode?.kopi.length
-      ? { etikett: ORD.kopi, verdier: hode.kopi.map((k) => `${k.navn}, ${k.organisasjon}`) }
+      ? { etikett: ord.kopi, verdier: hode.kopi.map((k) => `${k.navn}, ${k.organisasjon}`) }
       : null,
     bunntekst: [
-      ORD.avsenderlinje(avsender, postadresselinjer(hode)),
-      ...(hode?.websak_saksnummer ? [ORD.arkivsak(hode.websak_saksnummer)] : []),
+      ord.avsenderlinje(avsender, postadresselinjer(hode)),
+      ...(hode?.websak_saksnummer ? [ord.arkivsak(hode.websak_saksnummer)] : []),
       ...(g.merking ? [g.merking] : []),
     ],
   };

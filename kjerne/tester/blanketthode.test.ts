@@ -148,8 +148,8 @@ describe('hodet og avslutningen (BL-14–BL-16)', () => {
       s.send('BH', svarPaa(s, 'forhold', 'frist')),
       s.send('BH', svarPaa(s, 'vederlag')),
     ].map((r) => rammen(r).merknad);
-    const EKS = 'Beløp eks. mva.';
-    expect(merknadene).toEqual([null, null, EKS, null, null, EKS]);
+    const eksMva = 'Beløp eks. mva.';
+    expect(merknadene).toEqual([null, null, eksMva, null, null, eksMva]);
   });
 
   it('innlegget og trekket er ordinære brev, med det ordinære hodet (#3156)', () => {

@@ -1645,7 +1645,7 @@ export function lagViserTil(
   bestrider: string[],
   saken: Saken
 ): Blankettramme['viser_til'] {
-  const ORD = BLANKETTENS_ORDLYD.hode;
+  const ord = BLANKETTENS_ORDLYD.hode;
   const j = new Journalen(foer, nytt);
   const linjer = brevetViserTil(nytt, j, bestrider, saken).flatMap(
     ({ brev, elementer }): Blankettledd[][] => {
@@ -1658,7 +1658,7 @@ export function lagViserTil(
         art: 'brevhenvisning',
         tekst:
           brev.merking !== null && !j.erRegistrert(brev.id)
-            ? ORD.merketBrev(brev.merking, norskDato(brev.registrert))
+            ? ord.merketBrev(brev.merking, norskDato(brev.registrert))
             : j.brevet(brev.id),
         kilde: {
           dokument: brev.id,
@@ -1667,7 +1667,7 @@ export function lagViserTil(
       };
       if (!typene.length) return [[{ ...henvisningen, tekst: stor(henvisningen.tekst) }]];
       return [
-        [{ art: 'tekst', tekst: `${stor(liste([...new Set(typene)]))}${ORD.i}` }, henvisningen],
+        [{ art: 'tekst', tekst: `${stor(liste([...new Set(typene)]))}${ord.i}` }, henvisningen],
       ];
     }
   );
@@ -1675,12 +1675,12 @@ export function lagViserTil(
     linjer.push([
       {
         art: 'tekst',
-        tekst: `${stor(saken.bestridelsen.endringsordre)}${ORD.i}${saken.bestridelsen.brevet}`,
+        tekst: `${stor(saken.bestridelsen.endringsordre)}${ord.i}${saken.bestridelsen.brevet}`,
       },
     ]);
   if (!linjer.length) return [];
   const foresporsel = nytt.utsagn.some((u) => u.art === 'foresporsel');
-  return [{ etikett: foresporsel ? ORD.gjelder : ORD.svarerPaa, linjer }];
+  return [{ etikett: foresporsel ? ord.gjelder : ord.svarerPaa, linjer }];
 }
 
 /**
