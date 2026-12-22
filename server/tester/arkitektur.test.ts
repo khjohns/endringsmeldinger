@@ -429,6 +429,21 @@ describe('grensene rundt TS-serveren', () => {
     }
   );
 
+  it('appen for partene når ikke registreringen, valgene fra Catenda og oversikten, som er for drift (#3249)', () => {
+    const FOR_DRIFT = ['catendavalg.ts', 'kontraktsoversikt.ts', 'registrering.ts'];
+    const naadd = new Set<string>();
+    const koe = [join(SERVER, 'start.ts')];
+    for (let fil = koe.pop(); fil; fil = koe.pop()) {
+      if (naadd.has(fil)) continue;
+      naadd.add(fil);
+      for (const sti of importstier(readFileSync(fil, 'utf8')))
+        if (sti.startsWith('.')) koe.push(resolve(dirname(fil), sti));
+    }
+    const navn = [...naadd].map((f) => relative(SERVER, f));
+    expect(navn).toEqual(expect.arrayContaining(['app.ts', 'catenda.ts', 'saker.ts']));
+    expect(navn.filter((n) => FOR_DRIFT.includes(n))).toEqual([]);
+  });
+
   it('utenom testene leser bare autorisasjonen alderen på medlemslisten', () => {
     const lesere = filer
       .filter((f) => !f.startsWith(TESTER + sep))

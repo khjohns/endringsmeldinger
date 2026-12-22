@@ -15,7 +15,8 @@ export type Mangel =
   | 'board'
   | 'mappe'
   | 'team_for_byggherren'
-  | 'team_for_totalentreprenoeren';
+  | 'team_for_totalentreprenoeren'
+  | 'webhooker';
 
 /** Det kontrakten kan brukes uten, men som siden for kontrakten nevner (U-3). */
 export type Uregistrert =
@@ -53,6 +54,8 @@ interface Kontraktrad extends Partene {
   bibliotek: string | null;
   mappe: string | null;
   board: string | null;
+  webhooker_i_orden: boolean | null;
+  webhooker_kontrollert: Date | null;
   kontraktssum: unknown;
   antall_saker: number;
 }
@@ -82,6 +85,11 @@ export interface Kontrakt {
   bibliotek: string | null;
   mappe: string | null;
   board: string | null;
+  /**
+   * Når webhookene i Catenda-prosjektet sist ble lest, eller `null`. Mangelen `webhooker` gjelder
+   * da; Catenda kan ha slått dem av etterpå (`kontrollerWebhooker`).
+   */
+  webhookerKontrollert: Date | null;
   team: Kontraktsteam[];
   fristtabell: Fristtabell;
   antallSaker: number;
@@ -122,6 +130,7 @@ function kontrakt(k: Kontraktrad, team: Kontraktsteam[], frister: Fristrad[]): K
     bibliotek: k.bibliotek,
     mappe: k.mappe,
     board: k.board,
+    webhookerKontrollert: k.webhooker_kontrollert,
     team,
     fristtabell: tabell,
     antallSaker: k.antall_saker,
@@ -131,7 +140,8 @@ function kontrakt(k: Kontraktrad, team: Kontraktsteam[], frister: Fristrad[]): K
       ['board', k.board === null],
       ['mappe', k.mappe === null],
       ['team_for_byggherren', utenTeam('BH')],
-      ['team_for_totalentreprenoeren', utenTeam('TE')]
+      ['team_for_totalentreprenoeren', utenTeam('TE')],
+      ['webhooker', !k.webhooker_i_orden]
     ),
     uregistrert: navnPaa<Uregistrert>(
       ['kontraktssum', tabell.kontraktssum === null],

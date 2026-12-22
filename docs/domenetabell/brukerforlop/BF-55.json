@@ -1,0 +1,525 @@
+{
+  "id": "BF-55",
+  "tittel": "En part krever eller svarer i flere spor i ett brev",
+  "brukerhistorie": "Totalentreprenøren påberoper forholdet og tar kravene om vederlagsjustering og fristforlengelse med i samme brev. Byggherren svarer på forholdet og tar svarene på kravene med i samme brev, også subsidiært når forholdet avslås. Hver del kan tas ut og sendes senere, og motparten svarer på delene samlet eller hver for seg.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Totalentreprenøren har oppdaget svikt i byggherrens prosjektering og kjenner beløpet og dagene. Alle data er fiktive."
+  },
+  "bestilling": "BF-55.md",
+  "prototype": {
+    "fil": "../../design/prototyper/samlet-brev.html",
+    "klikkstier": [
+      {
+        "id": "te-ny-sak",
+        "start": "te-forholdet",
+        "dekker": [
+          "1",
+          "2"
+        ],
+        "handlinger": [
+          {
+            "staar": "Ta med i samme brev"
+          },
+          {
+            "klikk": "Fyll ut kravet om vederlagsjustering",
+            "tilstand": "te-vederlaget"
+          },
+          {
+            "trykk": "Fyll ut eksempelet"
+          },
+          {
+            "klikk": "Fyll ut kravet om fristforlengelse",
+            "tilstand": "te-fristen"
+          },
+          {
+            "trykk": "Fyll ut eksempelet"
+          },
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "te-kontroll"
+          },
+          {
+            "staar": "Saken opprettes med påberopelsen."
+          },
+          {
+            "kryss": "Jeg har kontrollert brevet"
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "te-sendt"
+          },
+          {
+            "staar": "Brevet er sendt til byggherren"
+          }
+        ]
+      },
+      {
+        "id": "te-tar-ut-kravet",
+        "start": "te-krav-tatt-ut",
+        "dekker": [
+          "2"
+        ],
+        "handlinger": [
+          {
+            "staar": "Ligger igjen som utkast."
+          },
+          {
+            "staar": "Brevet varsler om fristforlengelse."
+          },
+          {
+            "staar": "Kravet om fristforlengelse ligger igjen som utkast på siden for fristforlengelsen."
+          },
+          {
+            "kryss": "Jeg har kontrollert brevet"
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "te-sendt"
+          },
+          {
+            "klikk": "Fortsett utkastet, kravet om fristforlengelse",
+            "tilstand": "te-oppdatert-fristen"
+          },
+          {
+            "staar": "Gitt i brev 1."
+          },
+          {
+            "klikk": "Tilbake til fristforlengelsen",
+            "tilstand": "te-side-fristen"
+          },
+          {
+            "staar": "Ikke krevd. Varselet er gitt i brev 1."
+          }
+        ]
+      },
+      {
+        "id": "bh-svarer-paa-alt",
+        "start": "bh-side-forholdet",
+        "dekker": [
+          "3",
+          "4",
+          "9",
+          "10"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Svar på påberopelsen",
+            "tilstand": "bh-forholdet"
+          },
+          {
+            "velg": "Avslår"
+          },
+          {
+            "klikk": "Svar på kravet om vederlagsjustering",
+            "tilstand": "bh-vederlaget"
+          },
+          {
+            "trykk": "Fyll ut eksempelet"
+          },
+          {
+            "klikk": "Svar på kravet om fristforlengelse",
+            "tilstand": "bh-fristen"
+          },
+          {
+            "trykk": "Fyll ut eksempelet"
+          },
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "bh-kontroll"
+          },
+          {
+            "staar": "Del 2 og 3 gjelder bare dersom avslaget i del 1 ikke fører frem."
+          },
+          {
+            "kryss": "Jeg har kontrollert brevet"
+          },
+          {
+            "klikk": "Send til godkjenning",
+            "tilstand": "bh-til-godkjenning"
+          },
+          {
+            "klikk": "Ta brevet tilbake",
+            "tilstand": "bh-tatt-tilbake"
+          },
+          {
+            "staar": "Brevet må sendes til godkjenning på nytt."
+          }
+        ]
+      },
+      {
+        "id": "bh-fra-vederlaget",
+        "start": "bh-side-vederlaget",
+        "dekker": [
+          "3"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Svar på kravet om vederlagsjustering",
+            "tilstand": "bh-vederlaget"
+          },
+          {
+            "staar": "Det er ikke registrert svar på påberopelsen."
+          },
+          {
+            "klikk": "Svar på forholdet i samme brev",
+            "tilstand": "bh-forholdet"
+          }
+        ]
+      },
+      {
+        "id": "bh-fra-fristen",
+        "start": "bh-side-fristen",
+        "dekker": [
+          "3"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Svar på kravet om fristforlengelse",
+            "tilstand": "bh-fristen"
+          }
+        ]
+      },
+      {
+        "id": "bh-starter-i-vederlaget",
+        "start": "bh-fra-vederlaget",
+        "dekker": [
+          "5"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Svar på forholdet i samme brev",
+            "tilstand": "bh-forholdet"
+          },
+          {
+            "velg": "Avslår"
+          },
+          {
+            "staar": "Se over"
+          }
+        ]
+      },
+      {
+        "id": "bh-endrer-svaret",
+        "start": "bh-forholdet-endret",
+        "dekker": [
+          "6"
+        ],
+        "handlinger": [
+          {
+            "staar": "Svaret på forholdet er endret"
+          },
+          {
+            "velg": "Avslår"
+          }
+        ]
+      },
+      {
+        "id": "bh-ser-over",
+        "start": "bh-se-over",
+        "dekker": [
+          "6"
+        ],
+        "handlinger": [
+          {
+            "staar": "ikke lenger subsidiært"
+          },
+          {
+            "trykk": "Bekreft svaret"
+          },
+          {
+            "staar": "Svaret er bekreftet."
+          },
+          {
+            "klikk": "Se over svaret på kravet om fristforlengelse",
+            "tilstand": "bh-fristen"
+          },
+          {
+            "trykk": "Bekreft svaret"
+          }
+        ]
+      },
+      {
+        "id": "bh-ny-kravversjon",
+        "start": "bh-ny-kravversjon",
+        "dekker": [
+          "7"
+        ],
+        "handlinger": [
+          {
+            "staar": "P1 er endret fra 180 000 kr til 200 000 kr. Du godkjenner 140 000 kr."
+          },
+          {
+            "trykk": "Bekreft svarene på P1 og P2"
+          },
+          {
+            "staar": "Svar på P3 før brevet kan lages."
+          },
+          {
+            "staar": "før 180 000 kr"
+          }
+        ]
+      },
+      {
+        "id": "bh-mangler",
+        "start": "bh-mangler",
+        "dekker": [
+          "8"
+        ],
+        "handlinger": [
+          {
+            "staar": "Velg oppgjørsformen for P2."
+          },
+          {
+            "trykk": "Ta svaret på kravet om fristforlengelse ut av brevet"
+          },
+          {
+            "trykk": "Ta svaret på kravet om vederlagsjustering ut av brevet"
+          }
+        ]
+      },
+      {
+        "id": "bh-tar-ut",
+        "start": "bh-del-tatt-ut",
+        "dekker": [
+          "9"
+        ],
+        "handlinger": [
+          {
+            "staar": "Kravet om fristforlengelse blir ikke besvart i dette brevet."
+          },
+          {
+            "staar": "Svaret ligger igjen som utkast på siden for fristforlengelsen."
+          },
+          {
+            "kryss": "Jeg har kontrollert brevet"
+          },
+          {
+            "klikk": "Send til godkjenning",
+            "tilstand": "bh-til-godkjenning"
+          },
+          {
+            "staar": "Brevet svarer ikke på kravet om fristforlengelse."
+          },
+          {
+            "klikk": "Tilbake til saken",
+            "tilstand": "bh-side-forholdet"
+          },
+          {
+            "staar": "Brev 2 er til godkjenning hos Ola Berg"
+          }
+        ]
+      },
+      {
+        "id": "godkjenneren",
+        "start": "bh-godkjenner",
+        "dekker": [
+          "10"
+        ],
+        "handlinger": [
+          {
+            "kryss": "Jeg har fullmakt til å godkjenne brevet"
+          },
+          {
+            "klikk": "Godkjenn og send",
+            "tilstand": "bh-sendt"
+          },
+          {
+            "staar": "Brevet er sendt til totalentreprenøren"
+          }
+        ]
+      },
+      {
+        "id": "bh-kommer-tilbake",
+        "start": "bh-avbrutt",
+        "dekker": [
+          "11"
+        ],
+        "handlinger": [
+          {
+            "staar": "Svaret på kravet om vederlagsjustering er ikke ferdig."
+          },
+          {
+            "klikk": "Fortsett utkastet",
+            "tilstand": "bh-forholdet"
+          }
+        ]
+      },
+      {
+        "id": "bh-resten",
+        "start": "bh-resten",
+        "dekker": [
+          "11"
+        ],
+        "handlinger": [
+          {
+            "staar": "Utkast til brev 3"
+          },
+          {
+            "klikk": "Fortsett utkastet",
+            "tilstand": "bh-fristen"
+          },
+          {
+            "staar": "Byggherren avslo forholdet i brev 2."
+          }
+        ]
+      },
+      {
+        "id": "te-svarer",
+        "start": "te-side-vederlaget",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Oppdater kravet",
+            "tilstand": "te-oppdatert-vederlaget"
+          },
+          {
+            "trykk": "Fyll ut eksempelet"
+          },
+          {
+            "klikk": "Oppdater kravet om fristforlengelse",
+            "tilstand": "te-oppdatert-fristen"
+          },
+          {
+            "trykk": "Fyll ut eksempelet"
+          },
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "te-oppdatert-kontroll"
+          },
+          {
+            "staar": "Kravet erstatter totalentreprenørens krav i brev 1 av 1. oktober 2026."
+          }
+        ]
+      },
+      {
+        "id": "te-forholdet-besvart",
+        "start": "te-side-forholdet",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "staar": "Svarer også på påberopelsen"
+          },
+          {
+            "staar": "Godta svaret på påberopelsen"
+          }
+        ]
+      },
+      {
+        "id": "te-fristen-besvart",
+        "start": "te-side-fristen",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Oppdater kravet",
+            "tilstand": "te-oppdatert-fristen"
+          }
+        ]
+      },
+      {
+        "id": "bh-bare-ett-svar",
+        "start": "bh-side-forholdet",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Svar på påberopelsen",
+            "tilstand": "bh-forholdet"
+          },
+          {
+            "velg": "Avslår"
+          },
+          {
+            "staar": "Punktene i brevet"
+          },
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "bh-en-del"
+          },
+          {
+            "staar": "Punktene i brevet"
+          },
+          {
+            "kryss": "Jeg har kontrollert brevet"
+          },
+          {
+            "klikk": "Send til godkjenning",
+            "tilstand": "bh-til-godkjenning"
+          }
+        ]
+      },
+      {
+        "id": "te-bare-paaberopelsen",
+        "start": "te-forholdet",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "te-en-del"
+          },
+          {
+            "staar": "Brevet varsler ikke om vederlagsjustering eller fristforlengelse."
+          },
+          {
+            "kryss": "Jeg har kontrollert brevet"
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "te-sendt"
+          }
+        ]
+      }
+    ]
+  },
+  "kilder": [
+    "LV-U87",
+    "GR-U34",
+    "GR-U45",
+    "LV-U107",
+    "VS-U86",
+    "VS-U96",
+    "VS-U123",
+    "VS-U124",
+    "KA-U52",
+    "KA-U88",
+    "GFK-U7",
+    "GFK-U29",
+    "GFK-U34",
+    "DL-U17"
+  ],
+  "venter_paa": [
+    "#3155",
+    "#2807",
+    "#3224",
+    "#818"
+  ],
+  "visninger": [],
+  "endringer": [
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3155",
+      "hva": "Bestillingen, skissen versjon 1 og spørsmålene S-1 og S-2."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3155",
+      "hva": "Skissen versjon 2 etter designrundene, språkrunden og den kognitive gjennomgangen. S-1 og S-2 er kortet ned og prøvd mot vedtakene."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3155",
+      "hva": "Oppdragsgiver svarte A på S-1 og S-2 og godkjente skissen versjon 2 som grunnlag for byggingen."
+    }
+  ],
+  "bevis_saker": []
+}

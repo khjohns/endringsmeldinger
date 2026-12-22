@@ -29,6 +29,7 @@ import {
   type Kontraktsteam,
   type NyKontrakt,
 } from '../registrering.ts';
+import { WEBHOOKHENDELSER } from '../webhook.ts';
 import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts';
 
@@ -62,6 +63,7 @@ describe('argumentene til kontraktsteam, før basen og Catenda brukes', () => {
       catenda: () => {
         throw new Error('Catenda ble brukt');
       },
+      webhookadresse: () => '',
       skriv: () => {},
     });
 
@@ -183,6 +185,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
             catendaKall++;
             return { typer: [...boardet.typer], statuser: boardet.statuser.map((x) => ({ ...x })) };
           },
+          // Kontrollen av mappen og webhookene prøves i `catendavalg.test.ts` (#3249).
+          bibliotekFinnes: async () => true,
+          mappenFinnes: async () => true,
+          webhookene: async () =>
+            Object.values(WEBHOOKHENDELSER).map((hendelse, id) => ({
+              id: String(id),
+              hendelse,
+              aktiv: true,
+            })),
           boardeneIProsjektet: async () => boardene,
           opprettBoard: async (prosjekt: string, navn: string) => {
             const id = catendaId(randomUUID())!;
@@ -204,6 +215,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         } as unknown as CatendaOAuth,
         token: async () => 'token',
       }),
+      webhookadresse: () => 'https://termino.example/webhook',
       skriv: (linje) => linjer.push(linje),
     };
   }
@@ -291,6 +303,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.sett_kontraktsteam',
       'koe_driftsrolle EXECUTE koe_drift.sett_rolle',
       'koe_driftsrolle EXECUTE koe_drift.sett_stillingstittel',
+      'koe_driftsrolle EXECUTE koe_drift.sett_webhookstatus',
     ]);
     // 229: EXECUTE er nektet.
     expect(
@@ -1788,6 +1801,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
         nytt: true,
         organisasjon_id: 'org-fast',
         board: uuidMedBindestreker(boardene[0].id),
+        webhookfeil: null,
       });
       const { prosjekt } = svar;
       expect(await prosjektrad(prosjekt)).toEqual({

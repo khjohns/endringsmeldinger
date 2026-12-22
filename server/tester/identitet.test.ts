@@ -265,6 +265,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
         'koe.vedlegg.prosjekt_id',
         'koe.vedlegg_uten_sak.prosjekt_id',
         'koe.vedleggskvittering.prosjekt_id',
+        'koe.webhookstatus.prosjekt_id',
       ]);
       expect(svar.recordset.filter((r) => r.har_default)).toEqual([]);
       const pk = await base.pool.request().query<{ har_default: boolean }>(

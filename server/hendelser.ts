@@ -48,6 +48,7 @@ import {
 } from './kommandoer.ts';
 import { hentemerke } from './medlemskap.ts';
 import { sha256 } from './sjekksum.ts';
+import { WEBHOOKHENDELSER } from './webhook.ts';
 
 export type Behandlingsutfall =
   | 'sak_opprettet'
@@ -106,9 +107,9 @@ export interface Behandlingsavhengigheter {
 }
 
 /** Typene for en ny topic; de andre typene behandles ikke i W-1b.1. */
-const NY_TOPIC = new Set(['issue.created', 'bcf.issue.created']);
+const NY_TOPIC = new Set<string>([WEBHOOKHENDELSER.ny, 'bcf.issue.created']);
 /** En endret topic, som bare behandles når tittelen er avvist før (#1138). */
-const ENDRET_TOPIC = new Set(['issue.modified', 'bcf.issue.modified']);
+const ENDRET_TOPIC = new Set<string>([WEBHOOKHENDELSER.endret, 'bcf.issue.modified']);
 /** Tegnene kommentaren nevner; resten telles, så meldingen holder seg under 400 tegn. */
 const NEVNTE_TEGN = 10;
 

@@ -45,6 +45,7 @@ const PLASSHOLDERE: Record<string, string> = {
   item_id: ANNEN_ID,
   team_id: ANNEN_ID,
   object_id: ANNEN_ID,
+  webhook_id: ANNEN_ID,
 };
 
 /**
@@ -84,6 +85,33 @@ const UNNTAK: Record<string, { grunn: string; avvist: string[]; tillatt?: string
       '`koe-livetest-board`.',
     avvist: ['POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses'],
   },
+  'C28 GET /v2/projects (sidevis)': {
+    grunn: 'Brokeren er avgrenset til ett Catenda-prosjekt, og listen viser alle prosjektene integrasjonen er med i (#3249).',
+    avvist: ['GET /v2/projects (sidevis)'],
+  },
+  ...Object.fromEntries(
+    ['C18', 'C28'].map((flyt) => [
+      `${flyt} GET /v2/projects/{catenda_project_id}/libraries (sidevis)`,
+      {
+        grunn: 'Ikke åpnet i brokeren ennå (#3249).',
+        avvist: ['GET /v2/projects/{catenda_project_id}/libraries (sidevis)'],
+      },
+    ])
+  ),
+  ...Object.fromEntries(
+    ['GET', 'POST', 'PUT'].map((metode) => {
+      const endepunkt = `${metode} /v2/projects/{catenda_project_id}/webhooks/user${metode === 'PUT' ? '/{webhook_id}' : ''}`;
+      return [
+        `C18 ${endepunkt}`,
+        {
+          grunn:
+            'Svaret har adressen med den hemmelige stien til mottaket (INT-01), og testprosjektet er delt. ' +
+            'Brokeren kan ikke åpnes for kallene uten å ta adressene ut av svaret og verne andres webhooker (#3249).',
+          avvist: [endepunkt],
+        },
+      ];
+    })
+  ),
 };
 
 type Steg = { flyt: string; endepunkt: string; kode: string[] };
