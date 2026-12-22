@@ -212,6 +212,12 @@ export interface TilleggetIGruppen {
   antallNye: number;
 }
 
+/** Utsagnet svarer på minst ett krav, og bare på krav i `kravene` (EO-U57). */
+function gjelderBare(kravene: ReadonlySet<string>, { gjelder }: NyttUtsagn): boolean {
+  const ider = [gjelder].flat();
+  return ider.length > 0 && ider.every((k) => kravene.has(k));
+}
+
 /** De bestridte utsagnene etter ID-en, med kravene og kravpostene i KOE-en som bestred dem. */
 type Bestridt = ReadonlyMap<string, { utsagn: IGruppenForTillegget; kravene: readonly string[] }>;
 
@@ -247,9 +253,7 @@ export function tilleggeneIEndringsordren(
           ? tilleggetForGruppen(
               utsagnene,
               erstattede.map((e) => e.utsagn),
-              utsagnene.every(
-                (x) => x.art === 'avslag' || [x.gjelder].flat().every((k) => kravene.has(k))
-              )
+              utsagnene.every((x) => x.art === 'avslag' || gjelderBare(kravene, x))
             )
           : null,
       erstattet: [...g.erstattet],

@@ -11745,6 +11745,27 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['beloepeneILaget(svar, 0).beloep === null', 'false']],
     mal: ['enigheten om en kravpost uten fast beløp har ukjent beløp'],
   },
+  {
+    id: 'F3098k',
+    feilklasse:
+      'svaret på forholdet står prinsipalt når innsigelsen mot varselet er lest med fra et svar før (VS-U119)',
+    fil: `${K}/spor/forhold/visning.ts`,
+    endringer: [
+      [
+        'subsidiaert: preklusjonPaaberopt(g, g.beslutningsgrunnlag)',
+        "subsidiaert: g.standpunkter.some((p) => p.art === 'rettidighet')",
+      ],
+    ],
+    mal: ['et svar lagt til som ikke sier noe om varselet, er subsidiært'],
+  },
+  {
+    id: 'F3098l',
+    feilklasse:
+      'tillegget regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['ider.length > 0 && ', '']],
+    mal: ['tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

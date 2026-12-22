@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { rapporten, type Rapporten } from '../utledning/rapport.ts';
 import { minnebane } from './bane.ts';
 import { SOM_BREV } from './brevet.ts';
-import { sak } from './brevsak.ts';
+import { PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, MAALMODELL, type Forloep, type Kjoering } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
@@ -40,6 +40,9 @@ async function rapportFor(steg: readonly Handling[], til?: number): Promise<Rapp
   for (const [kode, bane] of k.saker) tekst = tekst.replaceAll(bane.sakId, kode);
   return JSON.parse(tekst) as Rapporten;
 }
+
+/** Et brev sendt utenfor løsningen og lagt til. */
+const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
 
 const bevissaken = (id: string) => MAALMODELL.forlop.find((f) => f.id === id)!.steg;
 const koen = (r: Rapporten, kode: string) => r.koene.find((x) => x.sak_id === kode)!;
@@ -282,9 +285,24 @@ describe('raden for en KOE', () => {
     expect(rad.enigheter).toMatchObject([{ beloep: null, uten_fast_beloep: ['P1'] }]);
   });
 
+  it('et svar lagt til som ikke sier noe om varselet, er subsidiært når det leses med innsigelsen fra svaret før (VS-U119, U-7)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const svarPaaForholdet = (sendt: string, vurderinger: Record<string, unknown>) =>
+      s.send('BH', {
+        type: 'brev',
+        ...lagtTil(sendt),
+        svar: [svar('forhold', s.u().spor.forhold.gjeldendeKrav!.id, vurderinger, {}, null)],
+      });
+    svarPaaForholdet('2026-10-02', { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+    s.send('TE', PAABEROPELSE);
+    svarPaaForholdet('2026-10-04', { resultat: 'godkjent' });
+    const r = rapporten([{ sakId: 's', lest: s.u().journal, u: s.u() }], DATO);
+    expect(r.koene[0].forhold.svar).toEqual({ resultat: 'godkjent', subsidiaert: true });
+  });
+
   it('har partene oppgitt hver sin dato for samme brev, står begge, med parten (OV-U123 punkt 11, U-9)', () => {
     const s = sak();
-    const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
     const krav = s.send('TE', {
       type: 'krav',
       spor: 'forhold',
@@ -475,6 +493,21 @@ describe('raden for en endringsordre', () => {
     expect(rad.fristposter[0]).toMatchObject({ navn: 'F1', frister: [{ dager: 8 }] });
     expect(rad.avslag[0].svarer_paa).toMatchObject([{ sak_id: 'KOE-17', betegnelse: 'P1' }]);
     expect(r.hele_prosjektet.frist).toMatchObject({ krav: 0, endringsordrer: 1 });
+  });
+
+  it('tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)', async () => {
+    const steg = bevissaken('F-3175-1');
+    const siste = steg[5];
+    const [forste] = siste.poster as Record<string, unknown>[];
+    const r = await rapportFor([
+      ...steg.slice(0, 5),
+      {
+        ...siste,
+        poster: [forste, { ...posten([], 500_000, 'W2'), erstatter: forste.erstatter }],
+      },
+    ]);
+    const { poster } = eoen(r, siste.sak as string);
+    expect(poster.map((p) => p.tillegg?.beloep)).toEqual([undefined, null]);
   });
 
   it('tillegget kan ikke regnes når den bestridte posten er uten beløp (EO-U61)', async () => {

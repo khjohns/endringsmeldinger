@@ -3,10 +3,10 @@
  * `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
-import { prinsipalt } from '../../frosset/byggeklosser.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { Sporsvisning } from '../../utledning/visning.ts';
+import { preklusjonPaaberopt } from './frysing.ts';
 
 export const VISNING_I_FORHOLDET = {
   varseletikett: () => null,
@@ -48,7 +48,7 @@ export function forholdetIRapporten(u: Utledning): ForholdetIRapporten {
       svar && g
         ? {
             resultat: svar.resultat,
-            subsidiaert: prinsipalt(g.beslutningsgrunnlag.virkninger)?.art === 'rettidighet',
+            subsidiaert: preklusjonPaaberopt(g, g.beslutningsgrunnlag),
           }
         : null,
   };
