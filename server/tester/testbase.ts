@@ -516,7 +516,9 @@ export async function kall(
     headers: hoder,
     body: kropp === undefined ? undefined : JSON.stringify(kropp),
   });
-  return { status: svar.status, kropp: (await svar.json()) as Svar['kropp'] };
+  // En fil, som Excel-fila for rapporten, har ingen JSON.
+  const json = svar.headers.get('content-type')?.startsWith('application/json');
+  return { status: svar.status, kropp: json ? ((await svar.json()) as Svar['kropp']) : {} };
 }
 
 /** `POST …/vedlegg` med bytene som kropp. Uten `filnavn` sendes ikke `X-Filnavn`. */

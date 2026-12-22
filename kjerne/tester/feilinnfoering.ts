@@ -11923,6 +11923,27 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['if (!t || !staar(t)) return [];', 'if (!t || erstattet.has(id)) return [];']],
     mal: ['tillegget for flere poster som erstatter én'],
   },
+  {
+    id: 'F3099a',
+    feilklasse:
+      'fristen i enigheten har navnet som ID, så en frist med rettet navn ikke er den samme som i kravet (KA-U79)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [
+      [
+        '    id: f.gjelder,\n    betegnelse: betegnelseFor(sist, f.gjelder),\n    dager:',
+        '    id: betegnelseFor(sist, f.gjelder),\n    betegnelse: betegnelseFor(sist, f.gjelder),\n    dager:',
+      ],
+    ],
+    mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],
+  },
+  {
+    id: 'F3099b',
+    feilklasse:
+      'fristen i enigheten har ikke det siste navnet, så en trukket frist står med et eldre navn i rapporten (KA-U79)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['siste_betegnelse: betegnelseFor(sist, f.id)', 'siste_betegnelse: f.betegnelse']],
+    mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
