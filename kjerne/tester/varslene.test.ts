@@ -27,6 +27,7 @@ import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { venterPaaSvar } from '../utledning/predikater.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { varsleneIVederlaget, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -48,6 +49,7 @@ import {
   TITTEL,
   VARSELBREVET,
   VEDERLAG_DELVIS,
+  dagenEtterSisteRad,
   fristforlengelse,
   laast,
   sak,
@@ -1363,6 +1365,9 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
   const kommetForSent = (brevet: string) =>
     `Varselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i ${brevet} kom for sent.`;
 
+  const gjentatt = (brevet: string, foer: string) =>
+    kommetForSent(brevet).replace(/\.$/, `, jf. innsigelsen i ${foer}.`);
+
   it.each([
     ['en tidligere dato', '2026-09-28', '28. september 2026'],
     ['samme dato som påberopelsen', '2026-10-02', '2. oktober 2026'],
@@ -1422,7 +1427,7 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
     const rad = s.send('BH', revisjonen(s));
     expect(rettidigheten(s).gjelder).toBe(varselet(s));
     expect(laast(rad).join('\n')).toContain(
-      kommetForSent('totalentreprenørens brev av 27. september 2026')
+      gjentatt('totalentreprenørens brev av 27. september 2026', 'brev 2 av 5. oktober 2026')
     );
     expect(s.u().forstaatt).toBe(true);
   });
@@ -1437,12 +1442,81 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
     const rad = s.send('BH', revisjonen(s));
     expect(rettidigheten(s).gjelder).toBe(varselet(s));
     expect(laast(rad).join('\n')).toContain(
-      kommetForSent('totalentreprenørens brev av 28. september 2026')
+      gjentatt('totalentreprenørens brev av 28. september 2026', 'brev 2 av 3. oktober 2026')
     );
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
     expect(u.svar[foerste.id].svar.standpunkter).toEqual(foerste.standpunkter);
     expect(u.svar[u.spor.forhold.gjeldendeSvar!.id].gjaldtEtAnnetVarsel).toEqual([]);
+  });
+
+  // Svaret 22.12 i #1600: innsigelsen etter § 32.2 følger bestemmelsen.
+  const medInnsigelseOgVarsel = () => {
+    const s = medPaaberopelse();
+    s.send('BH', svaretPaaForholdet(s));
+    s.send('TE', registrering());
+    return s;
+  };
+  const innsigelsene = (s: ReturnType<typeof sak>) => innsigelseneFoer(sakenNaa(s.u()), 'forhold');
+  const tausSvarLagtTil = (s: ReturnType<typeof sak>, resultat: string) => ({
+    type: 'brev',
+    svar: [utenFelt(svar('forhold', s.krav('forhold'), { resultat }, {}, null), 'utdypninger')],
+    ...SOM_BREV,
+    sendt: dagenEtterSisteRad(s),
+    dokumentasjon: [randomUUID()],
+  });
+
+  it('et nytt svar med «i tide» etter at varselet er lagt til, gir opp innsigelsen, og brevet sier det (#1600, VS-U96 punkt 10, VS-U108)', () => {
+    const s = medInnsigelseOgVarsel();
+    const rad = s.send('BH', revisjonen(s, true));
+    expect(laast(rad).join('\n')).toContain(
+      'Byggherren gir opp innsigelsen i brev 2 av 3. oktober 2026 og gjør ikke gjeldende at varselet i totalentreprenørens brev av 28. september 2026 kom for sent.'
+    );
+    expect(innsigelsene(s)).toEqual([]);
+  });
+
+  it('et nytt svar med «for sent» etter at varselet er lagt til, gjentar innsigelsen med brevet den først sto i (#1600, VS-U96 punkt 6)', () => {
+    const s = medInnsigelseOgVarsel();
+    const foerste = s.u().spor.forhold.gjeldendeSvar!.dokument;
+    s.send('BH', revisjonen(s));
+    expect(innsigelsene(s)).toEqual([{ gjelder: varselet(s), hjemmel: '32.2', dokument: foerste }]);
+  });
+
+  it('et svar lagt til som ikke sier noe om varselet, leses med innsigelsen mot det nye varselet, og med ingen når den er gitt opp (#1600, VS-U96 punkt 9, VS-U119)', () => {
+    const lestMed = (gittOpp: boolean) => {
+      const s = medInnsigelseOgVarsel();
+      if (gittOpp) s.send('BH', revisjonen(s, true));
+      s.send('TE', PAABEROPELSE);
+      s.send('BH', tausSvarLagtTil(s, 'godkjent'));
+      const u = s.u();
+      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+      return {
+        lestMed: u.spor.forhold.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med,
+        varselet: varselet(s),
+      };
+    };
+    const staar = lestMed(false);
+    expect(staar.lestMed).toEqual([{ gjelder: staar.varselet, hjemmel: '32.2' }]);
+    expect(lestMed(true).lestMed).toEqual([]);
+  });
+
+  it('gjør en retting av datoen et annet brev til det første varselet, står innsigelsen mot det, og en innsigelse som er gitt opp, er fortsatt gitt opp (#1600, VS-U96 punkt 6 og 13)', () => {
+    const etterRettingen = (gittOpp: boolean) => {
+      const s = medPaaberopelse();
+      s.send('TE', registrering('2026-09-30'));
+      s.send('TE', eldrePaaberopelse('2026-09-28'));
+      const eldre = s.u().spor.forhold.kravUtenforRekken[0]!.id;
+      s.send('BH', svaretPaaForholdet(s));
+      const { dokument } = s.u().spor.forhold.gjeldendeSvar!;
+      const innsigelse = { hjemmel: '32.2', dokument };
+      expect(innsigelsene(s), 'kontrollsak').toEqual([{ ...innsigelse, gjelder: eldre }]);
+      if (gittOpp) s.send('BH', revisjonen(s, true));
+      s.send('TE', { type: 'retting', gjelder: varselet(s), dato: '2026-09-27' });
+      return { naa: innsigelsene(s), staar: [{ ...innsigelse, gjelder: varselet(s) }] };
+    };
+    const staar = etterRettingen(false);
+    expect(staar.naa).toEqual(staar.staar);
+    expect(etterRettingen(true).naa).toEqual([]);
   });
 
   it('et svar lagt til gjelder det egne varselet (VS-U86 punkt 10, OV-U98)', () => {

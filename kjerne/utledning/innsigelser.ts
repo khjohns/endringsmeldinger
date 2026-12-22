@@ -26,11 +26,8 @@ export interface SvaretFoer {
   paaVarselet: boolean;
 }
 
-/** Bestemmelsene innsigelsen leses etter i fristen og forholdet. */
-const PAABEROPELSENE: Record<'frist' | 'forhold', readonly Innsigelseshjemmel[]> = {
-  frist: ['33.4', '33.6.2', '33.6.1'],
-  forhold: ['32.2'],
-};
+/** Bestemmelsene innsigelsen leses etter i fristen. */
+const PAABEROPELSENE_I_FRISTEN: readonly Innsigelseshjemmel[] = ['33.4', '33.6.2', '33.6.1'];
 
 /**
  * Svarene i sporet som står før brevet: svarene med virkning, sendt til og med dagen (OV-U104), i
@@ -88,11 +85,14 @@ export function innsigelseneFoer(
     return standpunkteneISvarene(p, svarene, svaretGjelder).flatMap(
       ({ gjelder, hjemmel, iTide, dokument }) => (iTide ? [] : [{ gjelder, hjemmel, dokument }])
     );
-  const hjemler = PAABEROPELSENE[spor];
+  if (spor === 'forhold') return innsigelsenIForholdet(p, svarene);
   const varslene = new Map<string, { gjelder: string; hjemmel: Innsigelseshjemmel }>();
   for (const { s } of svarene)
     for (const st of s.standpunkter)
-      if ((st.art === 'rettidighet' || st.art === 'spesifisering') && hjemler.includes(st.hjemmel))
+      if (
+        (st.art === 'rettidighet' || st.art === 'spesifisering') &&
+        PAABEROPELSENE_I_FRISTEN.includes(st.hjemmel)
+      )
         varslene.set(`${st.hjemmel} ${st.gjelder}`, { gjelder: st.gjelder, hjemmel: st.hjemmel });
   return [...varslene.values()].flatMap(({ gjelder, hjemmel }) => {
     const dokument = paaberopelsenSomStaar(
@@ -102,6 +102,17 @@ export function innsigelseneFoer(
     );
     return dokument === undefined ? [] : [{ gjelder, hjemmel, dokument }];
   });
+}
+
+/**
+ * Innsigelsen etter § 32.2 følger bestemmelsen (svaret 22.12 i #1600): den står mot varselet som er det
+ * første før brevet, også når den ble gjort gjeldende mot et annet.
+ */
+function innsigelsenIForholdet(p: SakenPaaDagen, svarene: readonly SvaretFoer[]): InnsigelseFoer[] {
+  const dokument = paaberopelsenSomStaar(svarene, '32.2', null);
+  if (dokument === undefined) return [];
+  const gjelder = varseletFoerBrevet(p, '32.2');
+  return gjelder === undefined ? [] : [{ gjelder, hjemmel: '32.2', dokument }];
 }
 
 /**

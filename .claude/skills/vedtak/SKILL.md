@@ -153,7 +153,9 @@ Les [kontroller.md](kontroller.md) før et spørsmål stilles.
 - **Lagre spørsmålene ordrett før du stiller dem.** Skriv hvert spørsmål med
   alle alternativene, etikett og beskrivelse slik de vises i verktøyet eller
   står i listen, til en fil før spørsmålet stilles. Før svarene inn i samme fil. Vedtaket føres fra den fila,
-  også de forkastede alternativene, av orkestratoren eller en subagent.
+  også de forkastede alternativene, av orkestratoren eller en subagent. Venter et issue på
+  svaret, står spørsmålet også der, med etiketten `venter-på-svar`
+  ([GitHub-skillen](../github/SKILL.md#etikettene)).
 
 ## Når svaret kommer
 

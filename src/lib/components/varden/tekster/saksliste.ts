@@ -11,6 +11,9 @@ export const SAKSLISTE = haerdet({
   /** TEs påbegynte påberopelse, som bare den som skrev den, ser (svaret 2A i #1450, #1508). */
   ettUtkast: '1 utkast',
   utkastIkkeSendt: 'Utkast · ikke sendt',
+  /** DL-U17 punkt 10: skjemaet for et nytt krav åpnes ikke så lenge. */
+  utkastInaktiv:
+    'Utkastet ditt til et nytt krav er lagret i denne nettleseren, og kan åpnes når kontrakten er aktiv igjen.',
   nyKoe: 'Nytt krav om endringsordre',
   sak: 'Sak',
   krevdVederlag: 'Krevd vederlag',
@@ -28,19 +31,6 @@ export const SAKSLISTE = haerdet({
   trukket: 'trukket',
   utenTittel: 'Uten tittel',
   inngaarIEo: (kode: string) => `Inngår i ${kode}`,
-  paaberopelsenTrukket: 'Påberopelsen trukket',
-  avslagetGodtatt: 'Avslaget godtatt av totalentreprenøren',
-  // Nøkkeltallene
-  vederlagUtenforEo: 'Krevd vederlag utenfor EO',
-  fristkravUtenforEo: 'Fristkrav utenfor EO',
-  kravEksMva: (n: number) => `${n} krav eks. mva.`,
-  tallene: 'Tallene for kravene',
-  vederlag: 'Vederlag',
-  fristforlengelse: 'Fristforlengelse',
-  krevdUtenforEo: 'Krevd utenfor EO',
-  krav: (n: number) => `${n} krav`,
-  varsletAntall: (n: number) => `${n} varslet`,
-  utenBeloep: (n: number) => `${n} uten beløp`,
   // Verktøylinja
   sakstype: 'Sakstype',
   vis: 'Vis',

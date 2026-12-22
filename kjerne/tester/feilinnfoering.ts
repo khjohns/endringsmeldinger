@@ -12146,6 +12146,14 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['F-3231-8'],
   },
+  {
+    id: 'F3101a',
+    feilklasse:
+      'raden for en påberopelse uten krav sier ikke at den er trukket, eller at avslaget er godtatt (U-8 i BF-53, MM-U45 punkt 8)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['saksbetegnelse: linja.saksbetegnelse', 'saksbetegnelse: null']],
+    mal: ['raden sier hvorfor en påberopelse uten krav ikke lenger står'],
+  },
   // #1600: varselet etter § 32.2 leses etter samme regel som de andre varslene (VS-U86 punkt 6–10).
   {
     id: 'F1600a',
@@ -12172,6 +12180,22 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['en eldre påberopelse sendt samme dag som det egne varselet får merknaden'],
+  },
+  {
+    id: 'F1600c',
+    feilklasse:
+      'innsigelsen etter § 32.2 følger ikke med når et annet brev er blitt det første varselet, så brevet sier ikke at den er gitt opp (#1600, VS-U108)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        "paaberopelsenSomStaar(svarene, '32.2', null)",
+        "paaberopelsenSomStaar(svarene, '32.2', varseletFoerBrevet(p, '32.2') ?? '')",
+      ],
+    ],
+    mal: [
+      'et nytt svar med «i tide» etter at varselet er lagt til, gir opp innsigelsen',
+      'et nytt svar med «for sent» etter at varselet er lagt til, gjentar innsigelsen',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */
