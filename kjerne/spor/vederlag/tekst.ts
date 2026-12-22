@@ -558,7 +558,7 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
   for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
     const foer = gjelder[hjemmel] ? saken.varsletFoer[hjemmel] : undefined;
     // VS-U96 punkt 25, VS-U125: et varsel som ligger ved kravet, omtales også når det ikke er det
-    // første etter bestemmelsen, eller bestemmelsen ikke gjelder.
+    // første etter bestemmelsen, eller bestemmelsen ikke gjelder (OV-U15).
     const eget = saken.registrerteVarsler[hjemmel];
     const vedlagt = eget !== foer && eget && varseletFoer(eget, b.t).vedlagt ? eget : undefined;
     if (!gjelder[hjemmel] && !vedlagt) continue;

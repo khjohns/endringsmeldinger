@@ -4156,8 +4156,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "...(hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler) ? (['34.1.2'] as const) : []),",
-        "...(['34.1.2'] as const),",
+        "    '34.1.2': hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler),",
+        "    '34.1.2': true,",
       ],
     ],
     mal: ['ved en endring nevner kravet ikke varselet etter punkt 34.1.2'],

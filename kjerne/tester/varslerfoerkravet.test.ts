@@ -260,7 +260,7 @@ describe('kravet viser til hvert varsel det legger ved (VS-U96 punkt 25, VS-U125
       ]);
   });
 
-  it('også når saken gjelder en endring, der punkt 34.1.2 ikke krever varsel, uten at kravet varsler', () => {
+  it('også når saken gjelder en endring, der punkt 34.1.2 ikke krever varsel, uten at kravet varsler (OV-U15)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const { kravet } = send(s, krav([V3412(dokument())]));
