@@ -106,8 +106,9 @@ interface Kravraden {
   koe: Koerad;
   krav: 'Vederlag' | 'Fristforlengelse';
   frist: string | null;
-  spor: Koerad['vederlag'] | Koerad['frist'];
   med_i_summene: string;
+  /** Kravet uten registrert svar, eller `null` for en frist som ikke er med i kravet nå. */
+  uten_svar: UtenSvar | null;
   krevd: Mengden;
   svar: Svarcellene;
   subsidiaert: Svarcellene;
@@ -175,8 +176,8 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     koe,
     krav: 'Vederlag',
     frist: null,
-    spor: v,
     med_i_summene: MED_I_SUMMENE[v.stilling],
+    uten_svar: v.uten_svar,
     krevd: {
       kroner: v.krav?.beloep ?? null,
       dager: null,
@@ -227,15 +228,13 @@ function fristradene(koe: Koerad): Kravraden[] {
     });
     // Enighetene om eldre svar står med den eldste først, så en trukket frist har det siste navnet.
     const navn = (krevde.get(id) ?? svar.get(id) ?? enige.at(-1))?.betegnelse ?? null;
+    const trukket = f.krav !== null && !krevde.has(id);
     return {
       koe,
       krav: 'Fristforlengelse',
       frist: navn,
-      spor: f,
-      med_i_summene:
-        f.krav && !krevde.has(id)
-          ? 'Nei, fristen er ikke med i kravet nå'
-          : MED_I_SUMMENE[f.stilling],
+      med_i_summene: trukket ? 'Nei, fristen er ikke med i kravet nå' : MED_I_SUMMENE[f.stilling],
+      uten_svar: trukket ? null : f.uten_svar,
       krevd: {
         kroner: null,
         dager: krevde.get(id)?.dager ?? null,
@@ -408,7 +407,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
       { navn: 'Med i summene', bredde: 34, celle: (x) => x.med_i_summene },
       ...svarkolonner(
         { resultat: 'Byggherrens svar', godkjent: 'Godkjent', ukjent: 'Ukjent i svaret' },
-        (x) => (x.spor.uten_svar ? { ...x.svar, resultat: SVAR_IKKE_REGISTRERT } : x.svar)
+        (x) => (x.uten_svar ? { ...x.svar, resultat: SVAR_IKKE_REGISTRERT } : x.svar)
       ),
       ...svarkolonner(
         {
@@ -434,11 +433,11 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
         celle: (x) => liste(x.enigheter.flatMap((e) => e.ukjent ?? [])),
       },
       { navn: 'Om enigheten', bredde: 32, celle: (x) => liste(x.om_enigheten) },
-      { navn: 'Kravet sendt', bredde: 14, celle: (x) => sendt(x.spor.uten_svar) },
+      { navn: 'Kravet sendt', bredde: 14, celle: (x) => sendt(x.uten_svar) },
       {
         navn: 'Dager siden kravet ble sendt',
         bredde: 14,
-        celle: (x) => x.spor.uten_svar?.dager ?? null,
+        celle: (x) => x.uten_svar?.dager ?? null,
       },
       {
         navn: 'Inngår i',

@@ -269,6 +269,8 @@ describe('Excel-fila for rapporten (#3099)', () => {
         x['Med i summene']!,
         x['Registrert enighet (dager)']!,
         x['Om enigheten']!,
+        x['Byggherrens svar']!,
+        x['Kravet sendt'] === null ? null : 'sendt',
       ]);
   }
 
@@ -278,11 +280,19 @@ describe('Excel-fila for rapporten (#3099)', () => {
         frister: [{ erstatter: 'Overtagelse', navn: 'Overtakelse', dager: 12 }],
       })
     ).toEqual([
-      ['Overtakelse', 12, 'Ja', 10, 'Gjelder et tidligere svar; Fristen het «Overtagelse»'],
+      [
+        'Overtakelse',
+        12,
+        'Ja',
+        10,
+        'Gjelder et tidligere svar; Fristen het «Overtagelse»',
+        'Svar ikke registrert',
+        'sendt',
+      ],
     ]);
   });
 
-  it('en trukket frist står med det siste navnet den hadde (KA-U76, KA-U79)', async () => {
+  it('en trukket frist står med det siste navnet den hadde, og venter ikke på svar (KA-U76, KA-U79)', async () => {
     const andre = { navn: 'Tett bygg', dager: 5 };
     expect(
       await fristradeneFor(
@@ -296,6 +306,8 @@ describe('Excel-fila for rapporten (#3099)', () => {
       'Nei, fristen er ikke med i kravet nå',
       '10; 12',
       'Gjelder et tidligere svar; Gjelder et tidligere svar; Fristen het «Overtagelse»',
+      null,
+      null,
     ]);
   });
 
@@ -309,13 +321,15 @@ describe('Excel-fila for rapporten (#3099)', () => {
         { frister: [{ nummer: '2', navn: 'Overtakelse', dager: 15 }], trekker: ['Overtakelse'] }
       )
     ).toEqual([
-      ['2 Overtakelse', 15, 'Ja', 12, 'Gjelder et tidligere svar'],
+      ['2 Overtakelse', 15, 'Ja', 12, 'Gjelder et tidligere svar', 'Svar ikke registrert', 'sendt'],
       [
         '2 Overtakelse',
         null,
         'Nei, fristen er ikke med i kravet nå',
         10,
         'Gjelder et tidligere svar',
+        null,
+        null,
       ],
     ]);
   });
