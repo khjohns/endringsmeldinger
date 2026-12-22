@@ -3,7 +3,7 @@
  * Skriptet lager krav om endringsordre, endringsordrer med fradrag, bestridelser og endringsordrer
  * som erstatter, fra et frø og andelene i `ANDELER`, og sender dem som kommandoer. Det skriver hva
  * kjernen avviste, hvor lange kjedene ble, og om tellingen stemmer med skriptets eget regnskap.
- * Et avvik, eller et tall kjernen ikke gir, gir utgangskoden 1.
+ * Et avvik gir utgangskoden 1.
  *
  * Prosjektet er konstruert. Andelene er antakelser, ikke målinger, så prøven viser hvordan
  * modellen oppfører seg under dem, og ikke hvordan et ekte prosjekt ser ut. Skriptets regnskap
@@ -384,10 +384,9 @@ const linjer: [string, number, number][] = [
   ['Summen av kravene', ventetKrav, tall(t.summenAvKravene)],
   ['Uenigheten om endringsordrene', ventetUenighet, tall(t.uenigheten.sum)],
 ];
-/** `null` er et tall kjernen ikke gir. */
-const antall: [string, number, number | null][] = [
-  ['Poster uten beløp', utenBeloep.filter((u) => !u.fradrag).length, null],
-  ['Fradrag uten beløp', utenBeloep.filter((u) => u.fradrag).length, null],
+const antall: [string, number, number][] = [
+  ['Poster uten beløp', utenBeloep.filter((u) => !u.fradrag).length, t.posterUtenBeloep],
+  ['Fradrag uten beløp', utenBeloep.filter((u) => u.fradrag).length, t.fradragUtenBeloep],
   ['Krav som bestrider og står for seg', aapneBestridelser.length, t.bestridende.length],
   [
     'Krav der differansen ikke kan regnes',
@@ -395,7 +394,7 @@ const antall: [string, number, number | null][] = [
     t.uenigheten.kanIkkeRegnes,
   ],
   ['Krav uten beløp', utenfor.filter((x) => x.beloep === null).length, t.kravUtenBeloep.length],
-  ['Kravposter uten beløp', utenfor.reduce((a, x) => a + x.utenBeloep, 0), null],
+  ['Kravposter uten beløp', utenfor.reduce((a, x) => a + x.utenBeloep, 0), t.kravposterUtenBeloep],
   [
     'Krav om fristforlengelse',
     krav.filter((x) => x.frist && !x.bestrider.length && !x.iEndringsordre).length,
@@ -408,7 +407,7 @@ const ulike = t.bestridende.flatMap((b) => {
   const x = krav.find((y) => baner.get(y.kode)!.sakId === b.sak)!;
   if (!aapneBestridelser.includes(x))
     return [`${x.kode} er trukket, og kjernen fører det blant kravene som bestrider`];
-  if (b.kanIkkeRegnes === !regnes.includes(x)) return [];
+  if (b.differansene.some((d) => d.beloep === null) === !regnes.includes(x)) return [];
   const bestridt = x.bestrider.map(
     (u) => `${u.navn} i ${u.eo} (${u.avslag ? 'avslag' : (u.beloep ?? 'uten beløp')})`
   );
@@ -440,9 +439,7 @@ ut.push(
 for (const [navn, ventet, faktisk] of linjer)
   ut.push(`| ${navn} | ${kroner(ventet)} | ${kroner(faktisk)} | ${kroner(faktisk - ventet)} |`);
 for (const [navn, ventet, faktisk] of antall)
-  ut.push(
-    `| ${navn} | ${ventet} | ${faktisk ?? 'gis ikke'} | ${faktisk === null ? '–' : faktisk - ventet} |`
-  );
+  ut.push(`| ${navn} | ${ventet} | ${faktisk} | ${faktisk - ventet} |`);
 if (ulike.length)
   ut.push(
     '',
