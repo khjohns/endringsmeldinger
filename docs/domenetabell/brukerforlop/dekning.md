@@ -52,6 +52,8 @@ på kilden, men har ingen kontroller ennå.
 | [DL-U2](../../plans/vedtak.md#dl-u2) | — | — | BF-06, BF-07 |
 | [DL-U6](../../plans/vedtak.md#dl-u6) | — | — | BF-06 |
 | [DL-U17](../../plans/vedtak.md#dl-u17) | — | — | BF-53, BF-54 |
+| [DL-U18](../../plans/vedtak.md#dl-u18) | — | — | BF-54 |
+| [DL-U19](../../plans/vedtak.md#dl-u19) | — | — | BF-54 |
 | [EO-U3](../../plans/vedtak.md#eo-u3) | — | — | BF-06 |
 | [EO-U4](../../plans/vedtak.md#eo-u4) | — | — | BF-06 |
 | [EO-U8](../../plans/vedtak.md#eo-u8) | — | — | BF-06 |
@@ -276,6 +278,8 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U95](../../plans/vedtak.md#lv-u95) | — | BF-03 te-har-mottatt-svaret | BF-02B, BF-07, BF-14 |
 | [LV-U105](../../plans/vedtak.md#lv-u105) | — | — | BF-54 |
 | [LV-U106](../../plans/vedtak.md#lv-u106) | — | — | BF-54 |
+| [LV-U113](../../plans/vedtak.md#lv-u113) | — | — | BF-54 |
+| [LV-U114](../../plans/vedtak.md#lv-u114) | — | — | BF-54 |
 | [MM-U1](../../plans/vedtak.md#mm-u1) | — | — | BF-20 |
 | [MM-U2](../../plans/vedtak.md#mm-u2) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
 | [MM-U9](../../plans/vedtak.md#mm-u9) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |

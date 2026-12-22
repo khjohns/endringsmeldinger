@@ -46875,3 +46875,112 @@ anbefalt = true
 navn = "B"
 tekst = '''
 E-posten registreres bare i saken, og kravet viser til den. Det var forutsetningen da du svarte på det samme spørsmålet for kravpostene 8. november (VS-U51), så A endrer den.'''
+
+[[gruppe.vedtak]]
+id = "DL-U18"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-6, ordrett, med navnet på systemet byttet ut: «Skal statusen i økonomisystemet gjøre kontrakten inaktiv i Termino?» Bakgrunnen og alternativene står ordrett i BF-54 (S-6).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A».'''
+forhold = [{ art = "presiserer", vedtak = "dl-u17" }]
+folge = '''
+Spørsmålet gjelder hva som gjør et prosjekt inaktivt. Virkningen av at det er inaktivt, står i DL-U17 punkt 10 og er uendret. Regelen er D-4 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3012 og #3233.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nei. Siden viser statusen, og drift avgjør. Et nummer kan være lukket fordi byggeprosjektet har fått et nytt (se «Utgangspunktet»), mens kontrakten løper videre.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, når statusen er «Avsluttet». De andre statusene vises bare.'''
+
+[[gruppe.vedtak]]
+id = "LV-U113"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-7, ordrett: «Kan kontraktsforkortelsen endres når kontrakten har brev?» Bakgrunnen og alternativene står ordrett i BF-54 (S-7).'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 22.12 om S-7, S-8 og S-9 samlet, ordrett: «enig i alle tre anbefalingene». Lest som B, som var anbefalt.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+LV-U88 punkt 8 sier at merkingen fryses når brevet sendes, og ikke om kontraktsforkortelsen kan endres for senere brev. Regelen er D-6 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3012.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja. Nye brev får den nye, så brevene i samme sak kan få ulik forkortelse.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei. Den kan rettes til det første brevet er sendt, og er så låst. Den gjentas i brevene og i henvisningene, og det er lite å vinne på å endre den senere.'''
+anbefalt = true
+
+[[gruppe.vedtak]]
+id = "DL-U19"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-8, ordrett: «Kan navnet på totalentreprenøren endres når kontrakten har saker?» Bakgrunnen og alternativene står ordrett i BF-54 (S-8).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12 om S-7, S-8 og S-9 samlet, ordrett: «enig i alle tre anbefalingene». Lest som A, som var anbefalt.'''
+forhold = [{ art = "presiserer", vedtak = "dl-u17" }]
+folge = '''
+DL-U17 punkt 3 sier at prosjektet gjelder én totalentreprenør, og ikke om navnet kan endres. Regelen er D-3 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Bygges i #3012.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja, når drift bekrefter at det er samme totalentreprenør.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, uten bekreftelse.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Nei.'''
+
+[[gruppe.vedtak]]
+id = "LV-U114"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3012", "#2982"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i designsløyfa for BF-54 (#3012), spørsmål S-9, ordrett: «Kan importen endre opplysningene på kontrakten?» Bakgrunnen og alternativene står ordrett i BF-54 (S-9).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12 om S-7, S-8 og S-9 samlet, ordrett: «enig i alle tre anbefalingene». Lest som A, som var anbefalt.'''
+forhold = [{ art = "presiserer", vedtak = "lv-u88" }]
+folge = '''
+Importen, koblingen og flyttingen er beskrevet i U-8, U-9, U-13 og U-14 i BF-54. LV-U88 punkt 5 sier at hodet i et sendt brev er fryst, og ikke hva importen kan endre for nye brev. Regelen er D-7 i [BF-54](../domenetabell/brukerforlop/BF-54.md). Koblingen og flyttingen bygges i #3012, og importen i #2982.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Nei. Importen, koblingen og flyttingen endrer aldri prosjektnavnet i brevene, forkortelsen, partene eller saksnummeret i Websak på kontrakten.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ja, prosjektnavnet i nye brev følger navnet i økonomisystemet.'''

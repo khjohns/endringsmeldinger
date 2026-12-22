@@ -258,12 +258,16 @@
   },
   "kilder": [
     "DL-U17",
+    "DL-U18",
+    "DL-U19",
     "GFK-U29",
     "GFK-U34",
     "LV-U53",
     "LV-U88",
     "LV-U105",
-    "LV-U106"
+    "LV-U106",
+    "LV-U113",
+    "LV-U114"
   ],
   "venter_paa": [
     "#3012",
@@ -316,6 +320,11 @@
       "dato": "2026-12-22",
       "forhold": "#3012",
       "hva": "Prototypen versjon 16 og bestillingen retter funnene fra den uavhengige kontrollen av versjon 11–15."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3012",
+      "hva": "Prototypen er prøvd og godkjent av oppdragsgiver. S-6–S-9 er ført som DL-U18, LV-U113, DL-U19 og LV-U114, og importen bygges etter nyttår."
     }
   ]
 }
