@@ -59,7 +59,7 @@ import type {
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
 import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
-import { kunnskapsdatoenPaaDagen, varseletFoerBrevet } from '#lib/kjernesak/vederlagskrav.ts';
+import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,

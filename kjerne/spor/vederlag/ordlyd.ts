@@ -29,15 +29,6 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   kravetsBeloep: (deler: string[]) => (deler.length ? deler.join(' og ') : 'uten krevd beløp'),
 };
 
-/** Metoden byggherren mener vederlaget skal justeres etter, når tilbudet ikke er akseptert. */
-const METODEN = {
-  enhetspriser: 'etter enhetspriser (NS 8407 punkt 34.3)',
-  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',
-} as const satisfies Record<
-  NonNullable<Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']>,
-  string
->;
-
 /** Varslene i vederlaget i svaret, og hjemmelen for hvert (LV-U34, V8 i brevform C). */
 const VARSELET_OG_HJEMMELEN = {
   '34.1.2': { varselet: 'varselet om vederlagsjustering', hjemmel: 'NS 8407 punkt 34.1.2' },
@@ -83,7 +74,7 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   oppgjoersformICellen: {
     regningsarbeid: 'Regningsarbeid',
     enhetspriser: 'Enhetspriser',
-  } satisfies Record<keyof typeof METODEN, string>,
+  } satisfies Record<Beregningsregelen, string>,
   /** LV-U97 punkt 5: posten har ikke noe standpunkt i laget, fordi en innsigelse rammer den. */
   ikkeILagetICellen: '–',
   /** KA-U69: byggherren krever et spesifisert tilbud for posten. */
@@ -118,7 +109,7 @@ export const VEDERLAGSLINJENS_ORDLYD = {
 
 // ---------- Blanketten (#3162) ----------
 
-type Beregningsregelen = keyof typeof METODEN;
+type Beregningsregelen = NonNullable<Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']>;
 
 /** Varselet i vederlaget slik det står etter «varsler» og «varslet», med bestemmelsen. */
 const VARSELET_GJELDER = {

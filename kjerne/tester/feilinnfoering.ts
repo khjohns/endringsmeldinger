@@ -3079,7 +3079,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'forbeholdet skrives når forholdet besvares i samme brev (GR-U26)',
     fil: `${K}/regler/forhold.ts`,
     endringer: [["    !svarene.some((x) => x.spor === 'forhold') &&\n", '    true &&\n']],
-    mal: ['med forholdet godkjent i samme brev har svaret ikke forbeholdet'],
+    mal: ['et samlet svar har sammendraget øverst'],
   },
   {
     id: 'F411',

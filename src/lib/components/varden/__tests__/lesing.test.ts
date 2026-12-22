@@ -786,7 +786,7 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
   };
 
   it('varselet etter § 34.4 for sent: aksepten omfatter påberopelsen, og virkningen regnes ikke ut (K-1 i #1290, KA-U64, VS-U63)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] }
     );
@@ -801,7 +801,7 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
   });
 
   it('kontrollsak: uten påberopelsen etter § 34.4 står ingen linje (VS-U63)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1' }] }
     );
@@ -818,7 +818,7 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
   });
 
   it('#2677: innsigelsen etter § 34.4 fra et tidligere svar står når et nytt svar ikke sier noe om varselet, og aksepten omfatter den (VS-U96 punkt 9 og 12, KA-U88 punkt 7)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] },
       nyttSvar({})
@@ -829,7 +829,7 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
   });
 
   it('#2677 kontrollsak: en innsigelse det nye svaret gir opp, står ikke (VS-U96 punkt 10 og 12)', async () => {
-    const { svaret, krav, u } = await svaretPaa(
+    const { svaret, krav } = await svaretPaa(
       { oppgjoersform: 'regningsarbeid' },
       { kravposter: [{ post: 'P1', varslet_i_tide: false }] },
       nyttSvar({ varslet_i_tide: true })

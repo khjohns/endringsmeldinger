@@ -75,7 +75,8 @@ export function lagretSamletSvar(s: ReturnType<typeof sakMedKrav>): Journalrad {
       utdypning: 'Byggherrens forbehold for svaret på fristkravet.',
     },
   ];
-  const { blankettramme: _, ...data } = rad.data;
+  const data = { ...rad.data };
+  delete data.blankettramme;
   const {
     brevhode,
     merking,
