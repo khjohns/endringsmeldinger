@@ -247,13 +247,15 @@ export class CatendaOAuth {
     this.#oppsett = oppsett;
   }
 
-  autorisasjonsadresse(tilstand: string): string {
+  /** Med `stille` sendes `prompt=none`: Catenda skal svare uten å vise en side. */
+  autorisasjonsadresse(tilstand: string, stille = false): string {
     const parametre = new URLSearchParams({
       client_id: this.#oppsett.klientId,
       redirect_uri: this.#oppsett.tilbakekallsadresse,
       response_type: 'code',
       response_mode: 'query',
       state: tilstand,
+      ...(stille && { prompt: 'none' }),
     });
     return `${this.#oppsett.grunnadresse ?? CATENDA}/oauth2/authorize?${parametre}`;
   }

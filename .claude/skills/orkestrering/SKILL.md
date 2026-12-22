@@ -84,6 +84,8 @@ strengeste.
 
 ## 1. Kartlegg før du fordeler
 
+- Velg blant issuene som kan startes: dem uten en `venter`-etikett
+  ([kommandoene i GitHub-skillen](../github/SKILL.md#kommandoene)).
 - Les hvert issue og avgrens det: hva det endrer, hvilke filer det rører, og hva det
   venter på (B-ID, annet issue, rekkefølgen i
   [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065) eller føringen

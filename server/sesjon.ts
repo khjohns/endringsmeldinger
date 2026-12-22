@@ -195,12 +195,21 @@ export interface NyttInnloggingsforsoek {
   utloeper: Date;
 }
 
+const STILLE = 'stille.';
+
+/**
+ * Om forsøket ble opprettet som stille. Merket er en del av verdien basen har hashen av, så
+ * svaret gjelder bare når `brukInnloggingsforsoek` har godtatt den samme verdien.
+ */
+export const erStilleForsoek = (nettleser: string) => nettleser.startsWith(STILLE);
+
 /** `retursti` skal alt være kontrollert som lokal sti av innloggingsinngangen. */
 export async function opprettInnloggingsforsoek(
   pool: Pool,
-  retursti: string
+  retursti: string,
+  { stille = false } = {}
 ): Promise<NyttInnloggingsforsoek> {
-  const ny = { state: token(), nettleser: token() };
+  const ny = { state: token(), nettleser: `${stille ? STILLE : ''}${token()}` };
   const svar = await kall(() =>
     utenKontekst(pool)
       .input('state_hash', sql.NVarChar(4000), sha256(ny.state))

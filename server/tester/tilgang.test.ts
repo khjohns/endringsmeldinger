@@ -267,22 +267,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
 
     // Arbeidsvalget 08.12 i #2765: «er prosjektet aktivt» og «er aktøren medlem» har ett hjem
     // hver. En modul som nevner flaggene eller medlemskapet, står her med grunnen til at den
-    // ikke spør gjennom `koe_sikkerhet.aktivt_prosjekt` eller `aktivt_medlemskap`; en ny modul
+    // ikke spør gjennom `koe_sikkerhet.koblet_prosjekt`, `aktivt_prosjekt`, `medlemskap` eller
+    // `aktivt_medlemskap` (DL-U17 punkt 10); en ny modul
     // gjør testen rød.
-    it('bare de to funksjonene og modulene med en grunn leser flaggene og medlemskapet direkte', async () => {
+    it('bare de fire funksjonene og modulene med en grunn leser flaggene og medlemskapet direkte', async () => {
       const FLAGGENE: Record<string, string> = {
-        'koe_sikkerhet.aktivt_prosjekt': 'hjemmet',
+        'koe_sikkerhet.koblet_prosjekt': 'hjemmet for lesingen',
+        'koe_sikkerhet.aktivt_prosjekt': 'hjemmet for handlingene',
+        'koe_sikkerhet.medlemskap': 'gir flagget videre fra koblet_prosjekt',
+        'koe.projects_tilgangslogg': 'logger endringen av statusen',
+        'koe_api.krev_aktiv_kontrakt': 'låser statusen til skrivingen er ferdig',
+        'koe_drift.kontraktsstatus': 'driften leser og setter statusen (DL-U20)',
+        'koe_drift.sett_kontrakt_aktiv': 'driften leser og setter statusen (DL-U20)',
         'koe.catenda_project_configs_kobling_endret':
           'triggeren som reagerer på at koblingen endres',
         'koe.catenda_project_configs_tilgangslogg': 'logger endringen av koblingen',
-        'koe_api.brukerens_prosjekter': 'gir flagget som felt; tilgangen er aktivt_medlemskap',
-        'koe_api.prosjekt': 'gir flagget som felt; tilgangen er aktivt_medlemskap',
-        'koe_api.prosjektkobling': 'gir koblingen; krever også aktivt_prosjekt',
+        'koe_api.brukerens_prosjekter': 'gir flagget som felt; tilgangen er medlemskap',
+        'koe_api.prosjekt': 'gir flagget som felt; tilgangen er medlemskap',
+        'koe_api.prosjektkobling': 'gir koblingen og statusen; krever også koblet_prosjekt',
         'koe_api.opprett_sak': 'topic-boardet for nye saker står på koblingen',
         'koe_api.deaktiver_ved_innlogging': 'medlemssynkroniseringen følger koblingen',
         'koe_api.synkroniser_medlemskap': 'medlemssynkroniseringen følger koblingen',
-        'koe_api.koblede_prosjekter':
-          'medlemssynkroniseringen følger koblingen; krever også aktivt_prosjekt',
         'koe_api.medlemsliste_alder': 'medlemssynkroniseringen følger koblingen',
         'koe_api.hent_jobb': 'jobbene følger koblingen (#1210)',
         'koe_api.leveringsmaal': 'jobbene følger koblingen (#1210)',
@@ -294,14 +299,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_drift.sett_kontraktsteam': 'driften leser og setter koblingen',
       };
       const MEDLEMSKAPET: Record<string, string> = {
-        'koe_sikkerhet.aktivt_medlemskap': 'hjemmet',
+        'koe_sikkerhet.medlemskap': 'hjemmet',
         'koe.app_project_memberships_tilbakekall': 'triggeren på tabellen',
         'koe.catenda_project_configs_kobling_endret':
           'gjør medlemskapene inaktive når koblingen endres',
         'koe_api.deaktiver_ved_innlogging': 'skriver medlemskapet',
         'koe_api.synkroniser_medlemskap': 'skriver medlemskapet',
         'koe_api.sett_leserolle': 'skriver leserollen; kalleren prøves med aktivt_medlemskap',
-        'koe_api.medlemmer': 'lister medlemmene; kalleren prøves med aktivt_medlemskap',
+        'koe_api.medlemmer': 'lister medlemmene; kalleren prøves med medlemskap',
         'koe_drift.koble_catenda_identitet': 'flytter medlemskapene til brukeren',
       };
       const moduler = (moenster: string) =>
@@ -317,23 +322,32 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       expect(await moduler('%app_project_memberships%')).toEqual(Object.keys(MEDLEMSKAPET).sort());
     });
 
-    // Arbeidsvalget 08.12 i #2765: et prosjekt er aktivt når begge flaggene er 1, og hvert
-    // predikat og oppslag avgjør det likt. Kontrollsaken er P1, der begge er aktive.
-    describe('et prosjekt der ett av flaggene er 0, gir samme avslag fra hvert predikat og oppslag', () => {
+    // DL-U17 punkt 10: er kontrakten inaktiv, kan medlemmene lese, men ikke handle. Er koblingen
+    // ikke aktiv, når ingen prosjektet. Kontrollsaken er P1, der begge er aktive.
+    describe('et prosjekt der ett av flaggene er 0, gir lesing, handling eller ingen av dem likt fra hvert predikat og oppslag', () => {
       const prosjekter = [
-        ['P1 (kontrollsak)', () => ({ prosjekt: P1, team: TE1 }), true],
-        ['koe.projects.is_active = 0', () => ({ prosjekt: INAKTIVT, team: TE_P3 }), false],
-        ['koblingen er ikke aktiv', () => ({ prosjekt: KOBLING_AV, team: TE_P5 }), false],
+        ['P1 (kontrollsak)', () => ({ prosjekt: P1, team: TE1 }), true, true],
+        ['koe.projects.is_active = 0', () => ({ prosjekt: INAKTIVT, team: TE_P3 }), true, false],
+        ['koblingen er ikke aktiv', () => ({ prosjekt: KOBLING_AV, team: TE_P5 }), false, false],
       ] as const;
+      const INNLEGG = `N'dokument_registrert', N'{"utsagn":[{"art":"innlegg"}]}'`;
+      const SVAR = `N'dokument_registrert', N'{"svar":[{}]}'`;
       const PREDIKATER = [
-        'kontraktsmedlem(@p)',
-        'medlem(@p)',
-        "skriver(@p, @a, N'TE', @t, 1)",
-        'oppretter(@p, @a)',
-        'notat_synlig(@p, @t)',
-      ];
+        ['kontraktsmedlem(@p)', 'lesing'],
+        ['medlem(@p)', 'lesing'],
+        // Leveringsjobben for innlegget.
+        ['jobbkjoerer_eller_kontraktsmedlem(@p)', 'lesing'],
+        ['notat_synlig(@p, @t)', 'lesing'],
+        ["skriver_ogsaa_inaktiv(@p, @a, N'TE', @t, 1)", 'lesing'],
+        [`hendelse_skriver(@p, @a, N'TE', @t, ${INNLEGG})`, 'lesing'],
+        [`hendelse_skriver(@p, @a, N'TE', @t, ${SVAR})`, 'handling'],
+        ["skriver(@p, @a, N'TE', @t, 1)", 'handling'],
+        ['oppretter(@p, @a)', 'handling'],
+        ['aktivt_kontraktsmedlem(@p)', 'handling'],
+        ['teamet_i_aktivt_prosjekt(@p, @t)', 'handling'],
+      ] as const;
 
-      it.each(prosjekter)('%s: predikatene i koe_sikkerhet', async (_, valg, tilgang) => {
+      it.each(prosjekter)('%s: predikatene i koe_sikkerhet', async (_, valg, lesing, handling) => {
         const { prosjekt, team: t } = valg();
         const svar = await iKontekst({ aktor: b.te, prosjekt, team: t }, (r) =>
           r()
@@ -342,15 +356,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
             .input('t', sql.NVarChar(32), t)
             .query<Record<string, number>>(
               `SELECT ${PREDIKATER.map(
-                (f, i) => `(SELECT COUNT(*) FROM koe_sikkerhet.${f}) AS p${i}`
+                ([f], i) => `(SELECT COUNT(*) FROM koe_sikkerhet.${f}) AS p${i}`
               ).join(', ')}`
             )
         );
         const rad = svar.recordset[0];
-        expect(PREDIKATER.map((_, i) => rad[`p${i}`] > 0)).toEqual(PREDIKATER.map(() => tilgang));
+        expect(PREDIKATER.map((_, i) => rad[`p${i}`] > 0)).toEqual(
+          PREDIKATER.map(([, krav]) => (krav === 'lesing' ? lesing : handling))
+        );
       });
 
-      it.each(prosjekter)('%s: oppslagene i koe_api', async (_, valg, tilgang) => {
+      it.each(prosjekter)('%s: oppslagene i koe_api', async (_, valg, lesing, handling) => {
         const { prosjekt } = valg();
         const kall = (prosedyre: string, ekstra: (r: sql.Request) => sql.Request = (r) => r) =>
           ekstra(
@@ -390,13 +406,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
           brukerens_prosjekter: mine,
           sett_leserolle: leserolle,
         }).toEqual({
-          prosjektkobling: tilgang,
-          prosjektmedlemskap: tilgang,
-          kontraktsteam: tilgang,
-          medlemmer: tilgang,
-          prosjekt: tilgang,
-          brukerens_prosjekter: tilgang,
-          sett_leserolle: tilgang,
+          prosjektkobling: lesing,
+          prosjektmedlemskap: lesing,
+          kontraktsteam: lesing,
+          medlemmer: lesing,
+          prosjekt: lesing,
+          brukerens_prosjekter: lesing,
+          sett_leserolle: handling,
         });
       });
     });
@@ -861,6 +877,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.topicens_prosjekt',
         'koe_api.vedlegg_i_levering',
         'koe_api.vedleggsinnhold',
+        'koe_drift.antall_brev_ikke_levert',
       ]);
     });
 
@@ -881,6 +898,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       expect(somDen.recordset.map((r) => r.prosedyre).sort()).toEqual([
         'koe_api.godkjenner_i_pakken',
         'koe_api.ventende_pakker',
+        'koe_drift.antall_svar_til_godkjenning',
       ]);
     });
 
@@ -1100,7 +1118,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       ).toEqual(ingenting);
     });
 
-    it('et medlem i et prosjekt som blir inaktivt, får ingenting fra prosedyrene', async () => {
+    it('et medlem får det samme fra prosedyrene når kontrakten blir inaktiv (DL-U17 punkt 10)', async () => {
       const { sakId, kommando } = await kvittertBrev(g.gp, GP, TE_GP);
       const k = { aktor: g.gp, prosjekt: GP, ...UTEN_SIDE };
       expect(await oppslag(k, sakId, kommando), 'kontrollsak: prosjektet er aktivt').toEqual(
@@ -1112,7 +1130,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
           `UPDATE koe.projects SET is_active = 1 WHERE id = N'${GP}'`,
           () => oppslag(k, sakId, kommando)
         )
-      ).toEqual(ingenting);
+      ).toEqual(funnet(sakId));
     });
 
     it.each<[string, () => Kontekstvalg]>([

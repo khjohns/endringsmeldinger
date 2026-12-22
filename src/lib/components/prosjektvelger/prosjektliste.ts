@@ -17,7 +17,7 @@ export interface Prosjektrad {
 
 export interface Prosjektgrupper {
   aktive: Prosjektrad[];
-  avsluttede: Prosjektrad[];
+  inaktive: Prosjektrad[];
   treff: number;
   soker: boolean;
 }
@@ -39,8 +39,8 @@ function passer(p: Project, sok: string): boolean {
 }
 
 /**
- * Sist åpnet står først, også når prosjektet er avsluttet. Resten står alfabetisk etter norsk
- * sortering, de avsluttede for seg nederst. En ID som ikke er i listen, brukes ikke.
+ * Sist åpnet står først, også når prosjektet er inaktivt. Resten står alfabetisk etter norsk
+ * sortering, de inaktive for seg nederst. En ID som ikke er i listen, brukes ikke.
  */
 export function grupperProsjekter(
   prosjekter: Project[],
@@ -57,12 +57,12 @@ export function grupperProsjekter(
       sistAapnet: prosjekt.id === sistAapnetId,
     }));
   const aktive: Prosjektrad[] = [];
-  const avsluttede: Prosjektrad[] = [];
+  const inaktive: Prosjektrad[] = [];
   for (const r of rader) {
     if (r.sistAapnet) aktive.unshift(r);
-    else (r.prosjekt.is_active ? aktive : avsluttede).push(r);
+    else (r.prosjekt.is_active ? aktive : inaktive).push(r);
   }
-  return { aktive, avsluttede, treff: rader.length, soker: tekst !== '' };
+  return { aktive, inaktive, treff: rader.length, soker: tekst !== '' };
 }
 
 export function antallTekst(treff: number, antall: number, soker: boolean): string {

@@ -40,12 +40,15 @@ nummer="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&labels=p
   awk -F'\t' -v tittel="$TITTEL" '$2 == tittel { print $1 }' | sed -n '1p')"
 
 if [ -z "$nummer" ]; then
+  # Milepæl 9 er «Etter første ekte sak».
   gh api -X POST "repos/$GITHUB_REPOSITORY/issues" \
     -f title="$TITTEL" \
     -f body="Varsler fra den nattlige kjøringen av feilinnføringene på main legges til som kommentar her.
 
 $tekst" \
-    -f "labels[]=papercut" --jq '.html_url'
+    -f "labels[]=papercut" \
+    -f "labels[]=dokumentasjon-og-verktoy" \
+    -F milestone=9 --jq '.html_url'
 else
   gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$nummer/comments" -f body="$tekst" --jq '.html_url'
 fi

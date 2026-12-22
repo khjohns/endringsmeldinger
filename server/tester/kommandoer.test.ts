@@ -209,7 +209,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
     (k: Kontekst = te, endring: Partial<Journalrad> = {}) =>
     (g: { journal: Journalrad[]; tidspunkt: Date }): Skriveutfall<never> => {
       const rad = brev(g, k, endring);
-      return { skriv: true, rad, oppdrag: () => oppdragFor(rad) };
+      return { skriv: true, rad, aapen: true, oppdrag: () => oppdragFor(rad) };
     };
 
   describe('opprett sak', () => {
@@ -711,7 +711,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         const lag = (g: { journal: Journalrad[]; tidspunkt: Date }): Skriveutfall<never> => {
           const rad = brev(g);
           const [r, o] = endre(rad, oppdragFor(rad));
-          return { skriv: true, rad: r, oppdrag: () => ({ ...o, event_id: r.event_id }) };
+          return {
+            skriv: true,
+            rad: r,
+            aapen: true,
+            oppdrag: () => ({ ...o, event_id: r.event_id }),
+          };
         };
         const feil = await skrivHendelse(kjoeretid.pool, te, sak.sak_id, 1, ny(), lag).catch(
           (e: unknown) => e
