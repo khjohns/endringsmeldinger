@@ -447,6 +447,20 @@
       "radetikett": "KA-U7: en enighet binder begge parter"
     },
     {
+      "id": "KA-U88",
+      "type": "vedtak",
+      "dato": "2026-11-26",
+      "ref": "../plans/vedtak.md#ka-u88",
+      "radetikett": "KA-U88: Utkastet til C1"
+    },
+    {
+      "id": "KA-U92",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#ka-u92",
+      "radetikett": "KA-U92: Vederlag og frist: Totalentreprenøren velger «Krev det byggherren godkjente»"
+    },
+    {
       "id": "KA-U52",
       "type": "vedtak",
       "dato": "2026-11-05",
@@ -2443,13 +2457,14 @@
     {
       "id": "GR-01",
       "tilfelle": "TE sender en ny grunnlagsversjon med samme hjemmel etter at byggherren har avslått grunnlaget og svart subsidiært på vederlag og frist.",
-      "forventet": "Grunnlagssvaret er ikke lenger gjeldende og står i journalen. Byggherren kan svare på grunnlaget, og svarene på vederlag og frist forblir subsidiære.",
+      "forventet": "Grunnlagssvaret er ikke lenger gjeldende og står i journalen. Byggherren kan svare på grunnlaget, og TE kan fortsatt godta avslaget. Svarene på vederlag og frist forblir subsidiære.",
       "bh_standpunkt": "Ikke vurdert for den nye versjonen. Svarene på vederlag og frist står som subsidiære standpunkter.",
       "rettslig_virkning": "Byggherren har ikke tatt stilling til ansvaret for den nye versjonen. Det forrige svaret står i journalen som historikk.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
         "GR-U1",
+        "KA-U92",
         "GR-U22"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -2457,9 +2472,6 @@
         "kjerne/utledning/utled.ts#utledSporene",
         "kjerne/spor/forhold/frysing.ts#grunnerFraForholdet",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
-      ],
-      "regelkoder": [
-        "IKKE_GJELDENDE_SVAR"
       ]
     },
     {
@@ -2495,14 +2507,15 @@
     },
     {
       "id": "GR-03",
-      "tilfelle": "TE godtar grunnlagssvaret etter å ha sendt en ny grunnlagsversjon, før byggherren har svart igjen.",
+      "tilfelle": "TE godtar grunnlagssvaret etter å ha sendt en ny grunnlagsversjon, før byggherren har svart igjen. Svaret avslår ikke forholdet, for eksempel når byggherren sier at varselet kom for sent, men er subsidiært enig.",
       "forventet": "Aksepten avvises, og journalen er uendret.",
       "bh_standpunkt": "Ingen svar på gjeldende versjon.",
       "rettslig_virkning": "Ingen enighet. Svaret på forrige versjon kan ikke godtas.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "KA-U1",
+        "KA-U92",
+        "KA-U52",
         "GR-U1"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -2516,34 +2529,33 @@
     {
       "id": "GR-04",
       "tilfelle": "TE sender en ny kravversjon av grunnlaget med uendret underkategori etter et avslag.",
-      "forventet": "Det forrige grunnlagssvaret er ikke lenger gjeldende og står i journalen. Byggherren kan svare på grunnlaget, og TE kan ikke godta det forrige svaret. Svarene på vederlag og frist forblir subsidiære, med årsakene fra grunnlagssvaret de ble regnet mot.",
+      "forventet": "Det forrige grunnlagssvaret er ikke lenger gjeldende og står i journalen. Byggherren kan svare på grunnlaget, og TE kan fortsatt godta avslaget. Svarene på vederlag og frist forblir subsidiære, med årsakene fra grunnlagssvaret de ble regnet mot.",
       "bh_standpunkt": "Ikke vurdert for den nye versjonen.",
       "rettslig_virkning": "Avslaget gjaldt forrige versjon.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "GR-U1"
+        "GR-U1",
+        "KA-U92"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/utledning/utled.ts#utledSporene",
         "kjerne/spor/forhold/frysing.ts#grunnerFraForholdet",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
-      ],
-      "regelkoder": [
-        "IKKE_GJELDENDE_SVAR"
       ]
     },
     {
       "id": "GR-05",
       "tilfelle": "TE sender en ny kravversjon av grunnlaget med uendret underkategori etter et svar som påberoper preklusjon etter § 32.2.",
-      "forventet": "Svaret og § 32.2-vurderingen i det er ikke lenger gjeldende og står i journalen. Byggherren kan svare på grunnlaget, og TE kan ikke godta det forrige svaret. Svarene på vederlag og frist forblir subsidiære, med årsakene fra grunnlagssvaret de ble regnet mot.",
+      "forventet": "Svaret og § 32.2-vurderingen i det er ikke lenger gjeldende og står i journalen. Byggherren kan svare på grunnlaget, og TE kan fortsatt godta svaret når det avslår forholdet, også subsidiært. Svarene på vederlag og frist forblir subsidiære, med årsakene fra grunnlagssvaret de ble regnet mot.",
       "bh_standpunkt": "Ikke vurdert for den nye versjonen.",
       "rettslig_virkning": "Preklusjonen gjaldt forrige versjon. Byggherren må ta stilling på nytt.",
       "rettidighet": "Byggherrens § 32.2-vurdering for den nye versjonen: ikke vurdert.",
       "tidsakse": "registrering",
       "kilder": [
         "GR-U1",
+        "KA-U92",
         "NS-32.2-1"
       ],
       "tolkningsstatus": "avklart_tolkning",
@@ -2551,22 +2563,20 @@
         "kjerne/utledning/utled.ts#utledSporene",
         "kjerne/spor/forhold/frysing.ts#grunnerFraForholdet",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
-      ],
-      "regelkoder": [
-        "IKKE_GJELDENDE_SVAR"
       ]
     },
     {
       "id": "GR-06",
-      "tilfelle": "TE godtar forrige grunnlagssvar etter en ny kravversjon av grunnlaget med uendret underkategori.",
-      "forventet": "Aksepten avvises, og journalen er uendret. Grunnlaget er ikke avvist.",
+      "tilfelle": "TE godtar byggherrens siste avslag av grunnlaget etter en ny kravversjon av grunnlaget med uendret underkategori.",
+      "forventet": "Aksepten godtas, og saken lukkes. Har byggherren svart på den nye versjonen, gjelder aksepten bare det nye svaret.",
       "bh_standpunkt": "Ingen svar på gjeldende versjon.",
-      "rettslig_virkning": "Ingen enighet. Svaret på forrige versjon kan ikke godtas.",
+      "rettslig_virkning": "Enighet om avslaget. TE gir opp påberopelsen, og kravene om vederlag og frist faller bort.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "KA-U1",
-        "GR-U1"
+        "KA-U92",
+        "HF-U35",
+        "KA-U52"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [

@@ -23,7 +23,7 @@ import {
 import { sakenNaa } from './rettingen.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { datoenDetBleSendt, datoenSomGjelder, kunnskapsdatoenSendtTil } from './dagene.ts';
-import { forholdssvaretPaaDagen, ikkeErstattet } from './gjeldende.ts';
+import { forholdssvaretPaaDagen, ikkeErstattet, sisteSvaret } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type {
   Datoopplysning,
@@ -92,6 +92,7 @@ export function fyllSporene(
     sp.gjeldendeSvar = sp.gjeldendeKrav
       ? (ikkeErstattet(sp.svar, sp.gjeldendeKrav.id)[0] ?? null)
       : null;
+    sp.sisteSvar = sisteSvaret(sp.krav, sp.svar);
     sp.trukket = trekk.some((t) => alleKrav.get(t.gjelder)?.spor === n);
   }
   for (const n of KRAVSPOR) spor[n].trukket ||= spor.forhold.trukket;

@@ -145,8 +145,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   [
     'utledning/gjeldende.ts',
-    'relasjon',
-    'svaretGjaldt',
+    'predikat',
+    'svaretKunneGodtas',
     ['kommandoer/handlinger.ts:svarSomKanGodtas', 'utledning/registreringen.ts'],
   ],
   // D-7 og D-9 i BF-49, INV-MM-1: tilbudet av korrespondanse lagt til leser det samme som
@@ -1262,6 +1262,92 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['spor/forhold/utledning.ts', 'predikat', 'KONTROLLER_I_FORHOLDET', ['utledning/kontroller.ts']],
   ['spor/frist/utledning.ts', 'predikat', 'KONTROLLER_I_FRISTEN', ['utledning/kontroller.ts']],
+  // KA-U92: veien til enighet om byggherrens forrige svar i et kravspor.
+  ['spor/frist/utledning.ts', 'predikat', 'ENIGHETSVEI_I_FRISTEN', ['kommandoer/handlinger.ts']],
+  [
+    'spor/vederlag/utledning.ts',
+    'predikat',
+    'ENIGHETSVEI_I_VEDERLAGET',
+    ['kommandoer/handlinger.ts'],
+  ],
+  ['Sporutledning', 'relasjon', 'sisteSvar', ['kommandoer/handlinger.ts:enighetsveien']],
+  ['Enighetsvei', 'predikat', 'art innhold', ['kommandoer/handlinger.ts:enighetsveien']],
+  ['utledning/rettingen.ts', 'relasjon', 'sakenNaa', ['kommandoer/handlinger.ts:enighetsveien']],
+  [
+    'kommandoer/nyttelast.ts',
+    'predikat',
+    'kravsperren',
+    ['kommandoer/handlinger.ts:enighetsveien'],
+  ],
+  [
+    'utledning/dagene.ts',
+    'relasjon',
+    'datoenDetBleSendt',
+    ['kommandoer/handlinger.ts:enighetsveien'],
+  ],
+  [
+    'Svar',
+    'frosset svar',
+    'utregning',
+    [
+      'spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN',
+      'spor/vederlag/utledning.ts:ENIGHETSVEI_I_VEDERLAGET',
+    ],
+  ],
+  [
+    'spor/frist/format.ts',
+    'frosset svar',
+    'dageneILagene',
+    ['spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
+  [
+    'spor/frist/format.ts',
+    'predikat',
+    'erInnsigelseIFristen',
+    ['spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
+  [
+    'spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN',
+    'frosset svar',
+    'dager',
+    ['spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'frosset svar',
+    'beloepeneILagene',
+    ['spor/vederlag/utledning.ts:ENIGHETSVEI_I_VEDERLAGET'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'predikat',
+    'erInnsigelseIVederlaget',
+    ['spor/vederlag/utledning.ts:ENIGHETSVEI_I_VEDERLAGET'],
+  ],
+  [
+    'spor/vederlag/utledning.ts:produktivitetenI',
+    'utsagn',
+    'id',
+    ['spor/vederlag/utledning.ts:ENIGHETSVEI_I_VEDERLAGET'],
+  ],
+  [
+    'spor/poster/utledning.ts',
+    'predikat',
+    'motForrigeVersjon',
+    [
+      'spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN',
+      'spor/vederlag/utledning.ts:ENIGHETSVEI_I_VEDERLAGET',
+    ],
+  ],
+  [
+    'spor/poster/utledning.ts:motForrigeVersjon',
+    'predikat',
+    'trekker uendret',
+    [
+      'spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN',
+      'spor/vederlag/utledning.ts:ENIGHETSVEI_I_VEDERLAGET',
+    ],
+  ],
   // § 33.6.2 (VS-U19, VS-U31, HF-U1): utsagnene i saken lesereglene for forespørselen leser,
   // gjennom `Sporskontroller.saken` (#1783).
   [

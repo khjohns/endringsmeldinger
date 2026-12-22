@@ -12,12 +12,22 @@ import {
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
 import { akseptenStrider } from '../utledning/aksepten.ts';
-import { kravversjonenPaaDagen, svaretGjaldt } from '../utledning/gjeldende.ts';
-import type { Utledning } from '../utledning/typer.ts';
+import { kravversjonenPaaDagen, svaretKunneGodtas } from '../utledning/gjeldende.ts';
+import { datoenDetBleSendt } from '../utledning/dagene.ts';
+import type { Enighetsvei, Sporsenighetsvei, Utledning } from '../utledning/typer.ts';
+import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/utledning.ts';
+import { ENIGHETSVEI_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
-import { foerDatoenIPaaberopelsen, varseletsDato } from './nyttelast.ts';
+import { foerDatoenIPaaberopelsen, kravsperren, varseletsDato } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { KRAVSPOR, SPOR, type Part, type Spor, type Varselhjemmel } from '../typer.ts';
+import {
+  KRAVSPOR,
+  SPOR,
+  type Kravspor,
+  type Part,
+  type Spor,
+  type Varselhjemmel,
+} from '../typer.ts';
 import { varsleneOgKraveneI } from './rettingen.ts';
 import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 
@@ -198,14 +208,14 @@ export function tilbudteLagtTil(
 }
 
 /**
- * D-9 i BF-49, OV-U98: et svar i sporet var byggherrens gjeldende svar på dagen `dag`, og en aksept
+ * D-9 i BF-49, OV-U98: et svar i sporet kunne godtas på dagen `dag` (`svaretKunneGodtas`), og en aksept
  * av det strider ikke mot journalen (GR-U8, GR-U9). Utledningen leser det samme
  * (`registreringenStrider` og `akseptenStrider`).
  */
 const svarSomKanGodtas = (u: Utledning, spor: Spor, dag: string): boolean => {
   const utenVirkning = (id: string | null) => u.utenVirkning.some((x) => x.element === id);
   return [...u.spor[spor].svar, ...u.spor[spor].svarUtenforRekken].some(
-    (s) => svaretGjaldt(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null
+    (s) => svaretKunneGodtas(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null
   );
 };
 
@@ -218,4 +228,39 @@ const kravversjonGjaldt = (p: SakenPaaDagen, spor: Spor): boolean =>
 
 export function handlinger(u: Utledning, part: Part): string[] {
   return tilbudte(u, part).map((h) => h.noekkel);
+}
+
+const ENIGHETSVEI: Record<Kravspor, Sporsenighetsvei> = {
+  vederlag: ENIGHETSVEI_I_VEDERLAGET,
+  frist: ENIGHETSVEI_I_FRISTEN,
+};
+
+/**
+ * KA-U92: det TE kan gjøre når partene er enige om byggherrens siste svar i sporet etter at TE har
+ * sendt en ny kravversjon, eller `null` når det ikke er noe slikt svar. Kan ikke kravet sendes eller
+ * trekkes, for eksempel fordi en forseringssak viser til avslaget (KA-U51 punkt 9), må byggherren
+ * sende et nytt svar.
+ */
+export function enighetsveien(
+  u: Utledning,
+  spor: Kravspor
+): (Enighetsvei & { svar: string }) | null {
+  const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
+  const naa = sakenNaa(u);
+  if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
+  if (forutsetninger({ type: 'krav', spor }, 'TE', naa) !== null) return null;
+  const besvart = krav.find((k) => k.id === sisteSvar.gjelder)!;
+  const vei = ENIGHETSVEI[spor](sisteSvar, besvart, gjeldendeKrav);
+  if (vei === null) return null;
+  const kanGjoeres =
+    vei.art === 'trekk'
+      ? forutsetninger({ type: 'trekke', spor }, 'TE', naa) === null
+      : vei.art === 'nytt_krav' &&
+        sisteSvar.beslutningsgrunnlag.innsigelser_lest_med.length === 0 &&
+        kravsperren(
+          { type: 'krav', spor, innhold: vei.innhold },
+          naa,
+          datoenDetBleSendt(u, gjeldendeKrav) ?? ''
+        ) === null;
+  return { ...(kanGjoeres ? vei : { art: 'nytt_svar' }), svar: sisteSvar.id };
 }

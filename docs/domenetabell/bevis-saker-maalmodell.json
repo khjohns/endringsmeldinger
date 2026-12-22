@@ -5518,8 +5518,7 @@
           "etter": 1,
           "rolle": "mal",
           "kilde": [
-            "GR-U1",
-            "KA-U1"
+            "KA-U92"
           ],
           "prov": {
             "handling": "aksept",
@@ -5527,8 +5526,7 @@
             "svar": "S-g1"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "IKKE_GJELDENDE_SVAR"
+            "avvist": false
           }
         }
       ]
@@ -5642,8 +5640,7 @@
           "etter": 2,
           "rolle": "mal",
           "kilde": [
-            "GR-U1",
-            "KA-U1"
+            "KA-U92"
           ],
           "prov": {
             "handling": "aksept",
@@ -5651,8 +5648,7 @@
             "svar": "S-g1"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "IKKE_GJELDENDE_SVAR"
+            "avvist": false
           }
         }
       ]
@@ -6311,11 +6307,10 @@
     {
       "id": "F-MM-G27",
       "rader": [
-        "GR-01",
-        "GR-03"
+        "GR-01"
       ],
       "start": "forlop_a_brev",
-      "forslag": "GR-U1: en ny grunnlagsversjon med samme hjemmel etter et avslag på grunnlaget åpner sporet (GR-U22). Svaret står i journalen, vederlag og frist forblir subsidiære, og aksepten av det forrige svaret avvises (KA-U1)",
+      "forslag": "GR-U1: en ny grunnlagsversjon med samme hjemmel etter et avslag på grunnlaget åpner sporet (GR-U22). Svaret står i journalen, vederlag og frist forblir subsidiære, og avslaget kan fortsatt godtas (KA-U92)",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -6386,8 +6381,7 @@
           "etter": 1,
           "rolle": "mal",
           "kilde": [
-            "KA-U1",
-            "GR-U1"
+            "KA-U92"
           ],
           "prov": {
             "handling": "aksept",
@@ -6395,8 +6389,7 @@
             "svar": "S-g1"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "IKKE_GJELDENDE_SVAR"
+            "avvist": false
           }
         }
       ]
@@ -6630,7 +6623,7 @@
         "GR-06"
       ],
       "start": "forlop_a_brev",
-      "forslag": "GR-U1 og KA-U1: etter en ny kravversjon av grunnlaget med uendret underkategori avvises aksepten av det forrige avslaget, og grunnlaget regnes ikke som avvist",
+      "forslag": "KA-U92 og HF-U35 punkt 9: etter en ny versjon av påberopelsen med uendret underkategori godtas aksepten av byggherrens siste avslag, og saken lukkes (GT-24 og GT-25 i tegningen, #1651)",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -6666,16 +6659,14 @@
           "etter": 2,
           "rolle": "mal",
           "kilde": [
-            "MM-U22",
-            "GR-U1",
-            "KA-U1"
+            "KA-U92",
+            "HF-U35"
           ],
           "forventet": {
-            "avvist": true,
-            "regel": "IKKE_GJELDENDE_SVAR",
-            "forhold_avvist": false,
+            "avvist": false,
+            "forhold_avvist": true,
             "gjeldende_krav.forhold": "K-g2",
-            "visning.status": null
+            "visning.status": "avsluttet_avslaatt"
           }
         }
       ]
@@ -12838,7 +12829,10 @@
     {"id": "F-3231-7", "forslag": "Kravposten er trukket i det siste kravet, og et krav lagt til mellom de to første versjonene satte den ned. Tas den inn igjen, måles beløpet mot det kravet som ble sendt sist med posten (EO-U68, OV-U118)", "rader": ["EO-30"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 500000}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 500000}, {"spor": "vederlag", "gjelder": [], "oppgjoersform": "enhetspriser", "navn": "F1", "fradrag": true, "omtale": "Arbeidet i F1."}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v1", "kravposter": [{"belop": 50000}, {"oppgjoersform": "enhetspriser"}], "sendt": "2026-09-17"}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v2", "kravposter": [{"post": "P2", "oppgjoersform": "enhetspriser"}], "trekker": ["P1"]}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v0", "kravposter": [{"post": "P1", "belop": 30000}, {"post": "P2", "oppgjoersform": "enhetspriser"}], "sendt": "2026-09-18"}], "kontroller": [{"etter": 7, "rolle": "mal", "kilde": ["EO-U68", "OV-U115"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "kravposter": [{"post": "P1", "belop": 30000}, {"post": "P2", "oppgjoersform": "enhetspriser"}]}, "forventet": {"avvist": false}}, {"etter": 7, "rolle": "mal", "kilde": ["EO-U68"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "kravposter": [{"post": "P1", "belop": 50000}, {"post": "P2", "oppgjoersform": "enhetspriser"}]}, "forventet": {"avvist": true, "regel": "KRAV_MOT_FRADRAGET_OEKT"}}]},
     {"id": "F-3231-8", "forslag": "En kravpost på regningsarbeid mot et fradrag med beløp er sendt utenfor løsningen og lagt til. I en ny kravversjon kan kravposten stå uendret eller få fast sum (EO-U66, EO-U70)", "rader": ["EO-30"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 500000}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 500000}, {"spor": "vederlag", "gjelder": [], "oppgjoersform": "tilbud", "navn": "F1", "omtale": "Arbeidet i F1.", "beloep": -100000}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v1", "kravposter": [{"oppgjoersform": "regningsarbeid"}, {"belop": 20000}], "sendt": "2026-09-20"}], "kontroller": [{"etter": 5, "rolle": "mal", "kilde": ["EO-U70"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "kravposter": [{"post": "P1", "oppgjoersform": "regningsarbeid"}, {"post": "P2", "belop": 25000}]}, "forventet": {"avvist": false}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U70"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "kravposter": [{"post": "P1", "oppgjoersform": "enhetspriser"}, {"post": "P2", "belop": 25000}]}, "forventet": {"avvist": true, "regel": "KRAV_MOT_FRADRAGET_UTEN_BELOEP"}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U58"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "kravposter": [{"post": "P1", "belop": 15000}, {"post": "P2", "belop": 25000}]}, "forventet": {"avvist": false}}]},
     {"id": "F-1600-1", "forslag": "VS-U86 punkt 10: totalentreprenøren legger til et eget varsel etter punkt 32.2 etter byggherrens svar. Svaret står med påberopelsen det gjaldt, og revisjonen gjelder det egne varselet (#1600)", "rader": ["GR-38"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1"}, {"handling": "brev", "svar": [{"spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": false, "navn": "S-g1"}]}, {"handling": "varsel", "spor": "forhold", "sendt": "2026-09-18", "navn": "V1"}, {"handling": "revisjon", "spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": false, "navn": "S-g2"}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["VS-U86"], "forventet": {"avvist": false, "standpunkt.S-g1.rettidighet.gjelder": "K-g1"}}, {"etter": 3, "rolle": "mal", "kilde": ["VS-U86", "MM-U50"], "forventet": {"avvist": false, "forstaatt": true, "standpunkt.S-g1.rettidighet.gjelder": "K-g1", "handlinger.BH": {"inneholder": ["revidere:forhold"]}}}, {"etter": 4, "rolle": "mal", "kilde": ["VS-U86"], "forventet": {"avvist": false, "forstaatt": true, "gjeldende_svar.forhold": "S-g2", "standpunkt.S-g2.rettidighet.gjelder": "V1#varsel"}}]},
-    {"id": "F-1600-2", "forslag": "VS-U86 punkt 6 og 10, MM-U63: en eldre påberopelse er varselet etter punkt 32.2 når den er sendt før det egne varselet. Rettes datoen for det egne varselet til samme dag, gjelder revisjonen det egne varselet, og svaret før står (#1600)", "rader": ["GR-38"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1"}, {"handling": "varsel", "spor": "forhold", "sendt": "2026-09-19", "navn": "V1"}, {"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g0", "sendt": "2026-09-18"}, {"handling": "brev", "svar": [{"spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": false, "navn": "S-g1"}]}, {"handling": "retting", "gjelder": "V1#varsel", "dato": "2026-09-18", "navn": "R1"}, {"handling": "revisjon", "spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": false, "navn": "S-g2"}], "kontroller": [{"etter": 4, "rolle": "mal", "kilde": ["VS-U86", "OV-U102"], "forventet": {"avvist": false, "forstaatt": true, "standpunkt.S-g1.rettidighet.gjelder": "K-g0"}}, {"etter": 6, "rolle": "mal", "kilde": ["VS-U86", "MM-U63"], "forventet": {"avvist": false, "forstaatt": true, "standpunkt.S-g1.rettidighet.gjelder": "K-g0", "standpunkt.S-g2.rettidighet.gjelder": "V1#varsel"}}]}
+    {"id": "F-1600-2", "forslag": "VS-U86 punkt 6 og 10, MM-U63: en eldre påberopelse er varselet etter punkt 32.2 når den er sendt før det egne varselet. Rettes datoen for det egne varselet til samme dag, gjelder revisjonen det egne varselet, og svaret før står (#1600)", "rader": ["GR-38"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1"}, {"handling": "varsel", "spor": "forhold", "sendt": "2026-09-19", "navn": "V1"}, {"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g0", "sendt": "2026-09-18"}, {"handling": "brev", "svar": [{"spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": false, "navn": "S-g1"}]}, {"handling": "retting", "gjelder": "V1#varsel", "dato": "2026-09-18", "navn": "R1"}, {"handling": "revisjon", "spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": false, "navn": "S-g2"}], "kontroller": [{"etter": 4, "rolle": "mal", "kilde": ["VS-U86", "OV-U102"], "forventet": {"avvist": false, "forstaatt": true, "standpunkt.S-g1.rettidighet.gjelder": "K-g0"}}, {"etter": 6, "rolle": "mal", "kilde": ["VS-U86", "MM-U63"], "forventet": {"avvist": false, "forstaatt": true, "standpunkt.S-g1.rettidighet.gjelder": "K-g0", "standpunkt.S-g2.rettidighet.gjelder": "V1#varsel"}}]},
+    {"id": "F-1651-1", "forslag": "KA-U92 og KA-U52 punkt 3: byggherren sier at varselet kom for sent, men er subsidiært enig i forholdet. Det er ikke et avslag, så svaret kan ikke godtas etter en ny versjon av påberopelsen (GT-29 i tegningen, #1651)", "rader": ["GR-03"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1"}, {"handling": "brev", "svar": [{"spor": "forhold", "resultat": "godkjent", "varslet_i_tide": false, "navn": "S-g1"}]}, {"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g2"}], "kontroller": [{"etter": 2, "rolle": "kontroll", "kilde": ["KA-U88"], "prov": {"handling": "aksept", "spor": "forhold", "svar": "S-g1"}, "forventet": {"avvist": false}}, {"etter": 3, "rolle": "mal", "kilde": ["KA-U92", "KA-U52"], "prov": {"handling": "aksept", "spor": "forhold", "svar": "S-g1"}, "forventet": {"avvist": true, "regel": "IKKE_GJELDENDE_SVAR"}}]},
+    {"id": "F-1651-2", "forslag": "KA-U92 og HF-U35 punkt 11: byggherren har svart på den nye versjonen av påberopelsen, så det forrige avslaget kan ikke godtas, men det nye avslaget kan (GT-26 i tegningen, #1651)", "rader": ["GR-06"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1"}, {"handling": "brev", "svar": [{"spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": true, "navn": "S-g1"}]}, {"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g2"}, {"handling": "brev", "svar": [{"spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": true, "navn": "S-g2"}]}], "kontroller": [{"etter": 3, "rolle": "kontroll", "kilde": ["KA-U92"], "prov": {"handling": "aksept", "spor": "forhold", "svar": "S-g1"}, "forventet": {"avvist": false}}, {"etter": 4, "rolle": "mal", "kilde": ["KA-U92"], "prov": {"handling": "aksept", "spor": "forhold", "svar": "S-g1"}, "forventet": {"avvist": true, "regel": "IKKE_GJELDENDE_SVAR"}}, {"etter": 4, "rolle": "mal", "kilde": ["KA-U88"], "prov": {"handling": "aksept", "spor": "forhold", "svar": "S-g2"}, "forventet": {"avvist": false}}]},
+    {"id": "F-1651-3", "forslag": "MM-U63 og VS-U86 punkt 6: en eldre påberopelse som er det første varselet etter punkt 32.2, rettes til en tidligere dato, også før det egne varselet (#3285)", "rader": ["GR-38"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g1"}, {"handling": "varsel", "spor": "forhold", "sendt": "2026-09-19", "navn": "V1"}, {"handling": "krav", "spor": "forhold", "underkategori": "irregulaer_endring", "navn": "K-g0", "sendt": "2026-09-18"}, {"handling": "retting", "gjelder": "K-g0", "dato": "2026-09-17", "navn": "R1"}, {"handling": "brev", "svar": [{"spor": "forhold", "resultat": "avslaatt", "varslet_i_tide": false, "navn": "S-g1"}]}], "kontroller": [{"etter": 4, "rolle": "mal", "kilde": ["MM-U63"], "forventet": {"avvist": false}}, {"etter": 5, "rolle": "mal", "kilde": ["VS-U86"], "forventet": {"avvist": false, "standpunkt.S-g1.rettidighet.gjelder": "K-g0"}}]}
   ],
   "genererte": {
     "omfang": "Genererte forløp for målmodellen. LCG-en er x = (1103515245·x + 12345) mod 2^31, og handling nummer (x >> 16) mod antall handlinger, uansett tilstand. En handling som ikke passer, skal avvises uten at journalen endres. Regelendringen bytter regelsettet til n+1 for resten av forløpet.",

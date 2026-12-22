@@ -11,7 +11,6 @@ const SVARET_MED_ID = [
   'utledning/registreringen.ts:registreringenStrider',
   'utledning/registreringen.ts:utsagnetStrider',
   'kommandoer/nyttelast.ts:aksepten',
-  'spor/forhold/utledning.ts:forholdetErIkkeBesvartEllerAvslaatt',
 ];
 
 const LEST = 'spor/vederlag/utledning.ts:lestPaaDagen';
@@ -513,8 +512,54 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/dagene.ts', 'relasjon', 'datoenPaaDagen', ['utledning/varslene.ts']],
   ['utledning/dagene.ts', 'relasjon', 'kunnskapsdatoenSendtTil', ['utledning/utfylling.ts']],
   ['utledning/gjeldende.ts', 'relasjon', 'forholdssvaretPaaDagen', ['utledning/utfylling.ts']],
-  ['utledning/gjeldende.ts', 'relasjon', 'ikkeErstattet', ['utledning/utfylling.ts']],
+  ['utledning/gjeldende.ts', 'relasjon', 'ikkeErstattet sisteSvaret', ['utledning/utfylling.ts']],
   ['utledning/gjeldende.ts', 'predikat', 'kravversjonenGjaldt', ['utledning/registreringen.ts']],
+  // KA-U92: svaret TE kan godta, og avslaget på forholdet TE har godtatt etter en ny versjon.
+  [
+    'Sporutledning',
+    'relasjon',
+    'sisteSvar',
+    [
+      'utledning/gjeldende.ts:svaretSomKanGodtas',
+      'spor/forhold/utledning.ts:godtattForholdssvar',
+      'spor/forhold/utledning.ts:forholdssvaretsVirkning',
+    ],
+  ],
+  [
+    'Sporutledning',
+    'relasjon',
+    'enigheterOmEldreSvar',
+    ['utledning/aksepten.ts:enighetenOm', 'spor/forhold/utledning.ts:godtattForholdssvar'],
+  ],
+  [
+    'Enighetsgrunnlag',
+    'relasjon',
+    'svar',
+    ['utledning/aksepten.ts:enighetenOm', 'spor/forhold/utledning.ts:godtattForholdssvar'],
+  ],
+  ['Enighet', 'relasjon', 'holder', ['spor/forhold/utledning.ts:godtattForholdssvar']],
+  [
+    'spor/forhold/utledning.ts',
+    'predikat',
+    'avslaarForholdet',
+    ['utledning/gjeldende.ts:svaretSomKanGodtas', 'utledning/gjeldende.ts:svaretKunneGodtas'],
+  ],
+  [
+    'utledning/aksepten.ts',
+    'predikat',
+    'enighetenOm',
+    ['utledning/predikater.ts:svarIkkeGodtatt', 'kommandoer/forutsetninger.ts:forutsetninger'],
+  ],
+  [
+    'utledning/gjeldende.ts',
+    'predikat',
+    'svaretSomKanGodtas',
+    [
+      'utledning/predikater.ts:svarIkkeGodtatt',
+      'kommandoer/forutsetninger.ts:forutsetninger',
+      'kommandoer/nyttelast.ts:aksepten',
+    ],
+  ],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerHenvisningene', ['utledning/utled.ts']],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerHenvisningeneTilSvar', ['utledning/utled.ts']],
   [

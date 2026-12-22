@@ -10,6 +10,7 @@ import type {
   Bakover,
   Element,
   Henvisning,
+  Sporsenighetsvei,
   Sporskontroller,
   Ugyldig,
   Utledning,
@@ -22,8 +23,15 @@ import {
   type ForesporselOgSvar,
   type Foresporselsrelasjon,
 } from './frysing.ts';
-import { betegnelsen, innholdIFristen, utregningIFristen, type FristIKravet } from './format.ts';
-import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
+import {
+  betegnelsen,
+  dageneILagene,
+  erInnsigelseIFristen,
+  innholdIFristen,
+  utregningIFristen,
+  type FristIKravet,
+} from './format.ts';
+import { motForrigeVersjon, trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../forhold/utledning.ts';
 
 /**
@@ -454,3 +462,19 @@ export function stridenIFristene(
   const utelatt = utelattUtenTrekk(forrige, (id) => med.has(id) || trukket.has(id), betegnelsen);
   return utelatt === null ? null : { grunn: utelatt, toGanger: null };
 }
+
+/** KA-U92: `Sporsenighetsvei` i fristen. Fristene byggherren ikke ga dager for, trekkes. */
+export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = (svar, besvart, gjeldende) => {
+  const dagene = dageneILagene(svar.utregning);
+  if ([...dagene.values()].every((lagene) => lagene.every((d) => d === 0))) return { art: 'trekk' };
+  const godkjent = innholdIFristen(besvart).frister.map((f) => ({
+    ...f,
+    dager: dagene.get(f.id)?.[0] ?? null,
+  }));
+  const frister = godkjent.filter((f): f is FristIKravet => f.dager !== null && f.dager > 0);
+  if (svar.standpunkter.some(erInnsigelseIFristen) || godkjent.some((f) => f.dager === null))
+    return { art: 'nytt_svar' };
+  const { trekker, uendret } = motForrigeVersjon(frister, innholdIFristen(gjeldende).frister);
+  if (uendret) return null;
+  return { art: 'nytt_krav', innhold: { frister, ...(trekker.length ? { trekker } : {}) } };
+};

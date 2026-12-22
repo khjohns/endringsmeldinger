@@ -100,6 +100,21 @@ export interface Enighet {
   holder: string;
 }
 
+/**
+ * KA-U92: det TE kan gjøre når partene er enige om byggherrens forrige svar i et kravspor: sende
+ * `innhold` som en ny kravversjon, trekke kravet, eller vente på et nytt svar fra byggherren.
+ */
+export type Enighetsvei =
+  | { art: 'nytt_krav'; innhold: Record<string, unknown> }
+  | { art: 'trekk' }
+  | { art: 'nytt_svar' };
+
+/**
+ * `Enighetsvei` etter standpunktene i `svar` på kravversjonen `besvart`, eller `null` når det
+ * gjeldende kravet alt er det byggherren godkjente.
+ */
+export type Sporsenighetsvei = (svar: Svar, besvart: Krav, gjeldende: Krav) => Enighetsvei | null;
+
 export interface Sporutledning {
   krav: Krav[];
   /**
@@ -116,6 +131,8 @@ export interface Sporutledning {
    */
   svarUtenforRekken: Svar[];
   gjeldendeSvar: Svar | null;
+  /** Byggherrens siste svar i sporet: `gjeldendeSvar`, ellers svaret på den siste besvarte versjonen. */
+  sisteSvar: Svar | null;
   /** Enigheten om gjeldende svar (2.5). Om den har virkning, avgjør `enighetHarVirkning`. */
   enighet: Enighet | null;
   /**
@@ -368,7 +385,7 @@ export interface Sporskontroller {
   svaretBarePaaVarselet(s: Svar, krav: Krav, ugyldig: Ugyldig): void;
   /** Svaret leser TEs opplysning om datoen (`Svarberegning.datoopplysning`). */
   leserDatoen: boolean;
-  /** TE kan godta byggherrens gjeldende svar i sporet (`svarIkkeGodtatt`). */
+  /** TE kan godta svaret i sporet som ellers kan godtas (`svarIkkeGodtatt`). */
   svaretKanGodtas(u: Utledning): boolean;
   /** Lesereglene i 4.2 for utsagnene i saken som er sporets egne, som forespørselen i fristen. */
   saken(s: Saksutsagn, bakover: Bakover, ugyldig: Ugyldig): void;

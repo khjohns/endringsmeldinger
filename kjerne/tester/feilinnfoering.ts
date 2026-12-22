@@ -390,8 +390,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        '    ...forholdssvaretsVirkning(spor, svar, dokumenter),',
-        "    ...forholdssvaretsVirkning(spor, svar, dokumenter),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
+        '    ...forholdssvaretsVirkning(spor, svar, dokumenter, dagene(journal).dagen),',
+        "    ...forholdssvaretsVirkning(spor, svar, dokumenter, dagene(journal).dagen),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
       ],
     ],
     mal: ['F-MM-G15'],
@@ -3270,8 +3270,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        'const sisteSvar = spor.forhold.svar.at(-1);',
-        'const sisteSvar = spor.forhold.svar\n    .filter((s) => !erRegistrert(dokumenter.get(s.dokument)!.opplysninger))\n    .at(-1);',
+        'const { sisteSvar } = spor.forhold;',
+        'const sisteSvar = spor.forhold.svar\n    .filter((s) => !erRegistrert(dokumenter.get(s.dokument)!.opplysninger))\n    .at(-1) ?? null;',
       ],
     ],
     mal: ['en registrert endringsordre som godkjenner versjon 2 og en ny versjon 3'],
@@ -5592,7 +5592,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til fryses bare med svarene på forholdet i rekken, ikke med svaret utenfor rekken som var gjeldende da det ble sendt (OV-U103, #2090)',
     fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [['[...rekken, ...utenforRekken]', '[...rekken]']],
+    endringer: [['const sto = [...rekken, ...utenforRekken]', 'const sto = [...rekken]']],
     mal: [
       'et avslag utenfor rekken og en godkjenning i rekken',
       'en godkjenning utenfor rekken med preklusjon påberopt prinsipalt',
@@ -7299,8 +7299,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        "    forholdAvvist: godtatt && standpunktet(gBrev.svar, 'forhold')?.resultat === 'avslaatt',",
-        '    forholdAvvist: godtatt && !forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag),',
+        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),',
+        'forholdAvvist: godtatt !== null && !forholdetErAvklart(godtatt, godtatt.beslutningsgrunnlag),',
       ],
     ],
     mal: ['HF-U35 punkt 10: med forholdet godkjent subsidiært lukkes saken ikke'],
@@ -7312,8 +7312,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        "?.resultat === 'avslaatt',",
-        "?.resultat === 'avslaatt' && !preklusjonPaaberopt(gBrev.svar, gBrev.svar.beslutningsgrunnlag),",
+        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),',
+        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt) && !preklusjonPaaberopt(godtatt, godtatt.beslutningsgrunnlag),',
       ],
     ],
     mal: ['HF-U37: med forholdet avslått subsidiært er aksepten også en aksept av avslaget'],
@@ -7962,8 +7962,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/handlinger.ts`,
     endringer: [
       [
-        'svaretGjaldt(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null',
-        'svaretGjaldt(u, s, dag)',
+        'svaretKunneGodtas(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null',
+        'svaretKunneGodtas(u, s, dag)',
       ],
     ],
     mal: ['aksepten tilbys ikke for et svar partene er enige om'],
@@ -12295,6 +12295,98 @@ const MUTASJONER: Mutasjon[] = [
       'et nytt svar med «i tide» etter at varselet er lagt til, gir opp innsigelsen',
       'et nytt svar med «for sent» etter at varselet er lagt til, gjentar innsigelsen',
     ],
+  },
+  {
+    id: 'F1651a',
+    feilklasse:
+      'avslaget på forholdet kan ikke godtas etter en ny versjon av påberopelsen (KA-U92)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [['|| avslaarForholdet(sisteSvar) ? sisteSvar : null', '? sisteSvar : null']],
+    mal: ['GT-23 og GT-24'],
+  },
+  {
+    id: 'F1651b',
+    feilklasse: 'ethvert siste svar kan godtas etter en ny kravversjon (KA-U52 punkt 3, KA-U92)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [
+      ['|| avslaarForholdet(sisteSvar) ? sisteSvar : null', '|| sisteSvar ? sisteSvar : null'],
+    ],
+    mal: ['GT-04: det forrige svaret', 'GT-29'],
+  },
+  {
+    id: 'F1651c',
+    feilklasse: 'en aksept av avslaget sendt før den nye versjonen lukker saken (DT-10)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [
+      [
+        'aksepten && !foerDagen(dagen({ id: aksepten.id, dokument: holder! }), dagen(gjeldendeKrav))',
+        'aksepten',
+      ],
+    ],
+    mal: ['DT-10: sendt før den nye versjonen'],
+  },
+  {
+    id: 'F1651d',
+    feilklasse:
+      'en aksept lagt til kan gjelde et avslag byggherren alt hadde svart på nytt etter (DT-12)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [['(avslaarForholdet(s) && varSiste())', 'avslaarForholdet(s)']],
+    mal: ['DT-12: sendt etter byggherrens svar'],
+  },
+  {
+    id: 'F1651e',
+    feilklasse:
+      'det siste svaret er det som sist ble lagt til, ikke svaret på den siste besvarte versjonen',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [['for (const k of [...krav].reverse()) {', 'for (const k of krav) {']],
+    mal: ['et svar på en eldre versjon som legges til senere'],
+  },
+  {
+    id: 'F1651f',
+    feilklasse:
+      'fristen byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['svar.standpunkter.some(erInnsigelseIFristen) || ', '']],
+    mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
+  },
+  {
+    id: 'F1651g',
+    feilklasse:
+      'kravet foreslås trukket når dagene bare er avslått i det første laget (GT-06, KA-U92)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['lagene.every((d) => d === 0)', 'lagene[0] === 0']],
+    mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
+  },
+  {
+    id: 'F1651h',
+    feilklasse:
+      'kravpostene byggherren ikke godkjente, trekkes ikke i forslaget (GT-05, OV-U115 punkt 21)',
+    fil: `${K}/spor/poster/utledning.ts`,
+    endringer: [['filter((id) => !iNye.has(id))', 'filter(() => false)']],
+    mal: ['GT-05: posten på 0 kr'],
+  },
+  {
+    id: 'F1651i',
+    feilklasse:
+      'beløpet byggherren godkjente subsidiært etter et sent varsel, foreslås som et nytt krav (GT-07, KA-U92)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ["(s) => erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && !s.iTide)", '() => false'],
+    ],
+    mal: ['GT-07: sier byggherren at varselet om vederlaget kom for sent'],
+  },
+  {
+    id: 'F3285a',
+    feilklasse:
+      'en eldre påberopelse kan ikke rettes til en dag før det egne varselet (MM-U63, VS-U86 punkt 6)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        "const varselet = krav.some((x) => x.id === d.element.id) ? varsler['32.2'] : undefined;",
+        "const varselet = d.element.spor === 'forhold' && krav ? varsler['32.2'] : undefined;",
+      ],
+    ],
+    mal: ['en eldre påberopelse kan rettes til en dag før varselet'],
   },
 ];
 /** En kopi av arbeidstreet. */

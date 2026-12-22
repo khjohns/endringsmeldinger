@@ -1505,11 +1505,11 @@ describe('aksept uten gjeldende svar sier om det finnes et eldre svar (KA-U1, HF
     });
   });
 
-  it('etter en ny påberopelsesversjon sier meldingen at svaret er eldre, ikke avslått eller falt bort', async () => {
+  it('etter en ny påberopelsesversjon sier meldingen at et svar som ikke avslår forholdet, er eldre, ikke avslått eller falt bort', async () => {
     const a = await melding([
       {
         handling: 'brev',
-        svar: [{ spor: 'forhold', resultat: 'avslaatt', varslet_i_tide: true }],
+        svar: [{ spor: 'forhold', resultat: 'godkjent', varslet_i_tide: false }],
       },
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' },
     ]);
