@@ -14,9 +14,10 @@ const REGEL = '.claude/skills/arbeidsokt/SKILL.md, «Tid og kontekst»';
 const FORSTE_UTSNITT = 256 * 1024;
 const STORSTE_UTSNITT = 64 * 1024 * 1024;
 
-/** Tokens i siste svar i hovedtråden, eller null. En avkuttet linje hoppes over. */
+/** Tokens i siste svar i hovedtråden etter siste komprimering, eller null. Hopper over en avkuttet linje. */
 function tokensISisteSvar(linjer) {
   for (let i = linjer.length - 1; i >= 0; i--) {
+    if (linjer[i].includes('"subtype":"compact_boundary"')) return null;
     if (!linjer[i].includes('"usage"')) continue;
     let post;
     try {

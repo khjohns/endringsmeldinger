@@ -95,6 +95,12 @@ describe('kontekstvakt', () => {
     expect(varselVed(450_000)).toContain('stoppgrensen');
   });
 
+  it('regner ikke et svar fra før komprimeringen', () => {
+    skrivSvar(460_000);
+    skrivLinje({ type: 'system', subtype: 'compact_boundary' });
+    expect(kjor().stdout).toBe('');
+  });
+
   it('holder øktene fra hverandre', () => {
     varselVed(400_000);
     expect(varselVed(400_000, { session_id: 'okt-2' })).toContain('Vurder');
