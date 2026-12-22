@@ -189,7 +189,10 @@
     </div>
 
     {#if inaktiv}<div class="melding">
-        <Melding art="info" levende={false}>{SAKEN.kontraktInaktiv}</Melding>
+        <Melding art="info" levende={false}
+          >{SAKEN.kontraktInaktiv}{#if part === 'TE' && utkast}
+            {SAKSLISTE.utkastInaktiv}{/if}</Melding
+        >
       </div>{/if}
 
     <div class="faner" role="group" aria-label={SAKSLISTE.sakstype}>
@@ -240,7 +243,9 @@
             <p class="tomtittel">{SAKSLISTE.tomEo}</p>
             {#if part !== 'BH'}<p>{SAKSLISTE.tomEoForklaring}</p>{/if}
           {:else}
-            <p class="tomtittel">{part === 'TE' ? SAKSLISTE.tomKoeTe : SAKSLISTE.tomKoe}</p>
+            <p class="tomtittel">
+              {part === 'TE' && !inaktiv ? SAKSLISTE.tomKoeTe : SAKSLISTE.tomKoe}
+            </p>
           {/if}
         </div>
       {:else}

@@ -695,6 +695,15 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
 
   const baandet = () => screen.getByRole('link', { name: /Utkast · ikke sendt/ });
 
+  it('i en inaktiv kontrakt sier meldingen til totalentreprenøren at utkastet er lagret (DL-U17 punkt 10, #1508)', () => {
+    const lagret = /Utkastet ditt til et nytt krav er lagret/;
+    const te = vis({ inaktiv: true, utkast });
+    expect(screen.getByText(lagret)).toBeInTheDocument();
+    te.unmount();
+    vis({ inaktiv: true, utkast, part: 'BH' });
+    expect(screen.queryByText(lagret)).toBeNull();
+  });
+
   it('står i et eget bånd med stempelet, tittelen og «Fortsett», åpner skjemaet for ny sak og telles for seg (#2967 valg 4)', () => {
     vis({ utkast });
     expect(baandet().textContent).toContain('Teglforblending på fasaden');

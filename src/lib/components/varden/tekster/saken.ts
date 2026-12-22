@@ -59,7 +59,7 @@ export const SAKEN = haerdet({
   ikkeForstaatt: `Saken har en hendelse som ikke kan leses. Kravene, svarene og fristene i saken vises derfor ikke. Brev kan ikke sendes herfra. Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «${LEGG_TIL.tittel}».`,
   /** DL-U17 punkt 10 og OV-U123, også i sakslisten. */
   kontraktInaktiv:
-    'Kontrakten er inaktiv. Sakene og brevene kan leses, men partene kan bare sende innlegg herfra. Fristene løper likevel. Et varsel med frist sendes på en annen avtalt måte. Det kan legges til i saken med datoen det ble sendt, når kontrakten er aktiv igjen.',
+    'Kontrakten er inaktiv. Sakene og brevene kan leses, men partene kan bare sende innlegg herfra. Fristene løper likevel. Et varsel med frist må sendes på en annen avtalt måte. Det kan legges til i saken med datoen det ble sendt, når kontrakten er aktiv igjen.',
   /** Navnet på lenken til saken i Catenda, ved lenken «Saker» (#2994). */
   iCatenda: 'Åpne saken i Catenda',
   /** Den synlige teksten i lenken til saken i Catenda (#2994). */
