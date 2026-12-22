@@ -458,3 +458,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U122](../../plans/vedtak.md#vs-u122) | BF-50 te-har-lagt-til-varselet-og-kravet | — | — |
 | [VS-U123](../../plans/vedtak.md#vs-u123) | — | BF-05 start | — |
 | [VS-U124](../../plans/vedtak.md#vs-u124) | — | BF-05 start | — |
+| [VS-U125](../../plans/vedtak.md#vs-u125) | — | BF-51 sporene-er-tomme | — |
