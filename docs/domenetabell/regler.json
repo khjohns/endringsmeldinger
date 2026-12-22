@@ -1897,6 +1897,34 @@
       "dato": "2026-12-16",
       "ref": "../plans/vedtak.md#gfk-u37",
       "radetikett": "GFK-U37: Et utsagn om vederlag i en endringsordre med et beløp under 0 kr, et fradrag for det som går ut av kontraktsarbeidet, teller 0 kr i verdien"
+    },
+    {
+      "id": "EO-U72",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u72",
+      "radetikett": "EO-U72: Det byggherren fører mot et bestridt fradrag uten beløp, erstatter hele fradraget"
+    },
+    {
+      "id": "EO-U73",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u73",
+      "radetikett": "EO-U73: Vi beholder modellen og endrer tre ting"
+    },
+    {
+      "id": "EO-U74",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u74",
+      "radetikett": "EO-U74: Ja. Godtar totalentreprenøren at hele kravet er avslått, er posten ikke lenger bestridt"
+    },
+    {
+      "id": "EO-U75",
+      "type": "vedtak",
+      "dato": "2026-12-22",
+      "ref": "../plans/vedtak.md#eo-u75",
+      "radetikett": "EO-U75: Totalentreprenøren oppgir hvilken post hvert krav gjelder"
     }
   ],
   "rader": [
