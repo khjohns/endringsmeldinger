@@ -171,6 +171,33 @@ describe('rapportsiden (BF-53)', () => {
     expect(v.celle(rad, 'svarFrist', 'alle')[0]!.tekst).toBe('Dager ikke oppgitt');
   });
 
+  it.each([
+    ['poster', { uten_beloep: 1 }, '1 post uten beløp'],
+    ['fradrag', { fradrag_uten_beloep: 1 }, '1 fradrag uten beløp er ikke trukket fra'],
+  ])(
+    'har endringsordrene bare %s uten beløp, står «Uten beløp» og ikke 0 kr (MM-U45 punkt 2)',
+    (_, uten, linja) => {
+      const bareUkjent = structuredClone(rapport);
+      Object.assign(bareUkjent.hele_prosjektet.i_endringsordrer, {
+        sum: 0,
+        poster: 0,
+        endringsordrer: 0,
+        uten_beloep: 0,
+        fradrag_uten_beloep: 0,
+        overslag: { sum: 0, poster: 0 },
+        ...uten,
+      });
+      vis({ rapport: bareUkjent });
+      const tallet = screen.getByText('Vederlag i endringsordrer', {
+        selector: 'dt',
+      }).parentElement!;
+      expect([...tallet.querySelectorAll('dd')].map((d) => rent(d.textContent))).toEqual([
+        'Uten beløp',
+        linja,
+      ]);
+    }
+  );
+
   it('en trukket påberopelse uten krav har merket, også når ingen av sporene sier det (U-8)', () => {
     const uten = structuredClone(rapport);
     const koe = uten.koene.find((k) => k.saksbetegnelse === 'paaberopelsen_trukket')!;

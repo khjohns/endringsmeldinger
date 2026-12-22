@@ -20,6 +20,7 @@
 
   const vederlaget = $derived.by((): Tallet[] => {
     const { krevd, i_endringsordrer: eo, uenighet } = s;
+    const bareUkjent = !eo.poster && eo.uten_beloep + eo.fradrag_uten_beloep > 0;
     return [
       {
         navn: T.vederlagUtenforEo,
@@ -28,10 +29,10 @@
       },
       {
         navn: T.vederlagIEo,
-        verdi: !eo.poster && eo.uten_beloep ? T.beloepMangler : kroner(eo.sum),
+        verdi: bareUkjent ? T.beloepMangler : kroner(eo.sum),
         linjer: [
           ...linjer(
-            eo.poster || !eo.uten_beloep ? T.posterIEo(eo.poster, eo.endringsordrer) : false,
+            !bareUkjent && T.posterIEo(eo.poster, eo.endringsordrer),
             eo.uten_beloep > 0 &&
               medSkille(
                 T.posterUtenBeloep(eo.uten_beloep),
