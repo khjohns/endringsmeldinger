@@ -43,6 +43,9 @@ const LAGRET_BREV = 51002;
 const UTEN_TRIGGER: Record<string, string> = {
   app_users: 'E-post og navn oppdateres av koe.resolve_identity.',
   projects: 'Prosjektet kan bli inaktivt (is_active).',
+  samleprosjekt: 'Driften retter opplysningene om prosjektet (#3244).',
+  saksantall: 'Triggeren på koe.sak_metadata teller opp antallet (#3246).',
+  webhookstatus: 'Driften leser webhookene i Catenda på nytt (#3249).',
   app_project_memberships:
     'Medlemssynkroniseringen endrer rollen, leserollen og om medlemskapet er aktivt.',
   catenda_contract_teams: 'Kontraktsteamene synkroniseres fra Catenda.',

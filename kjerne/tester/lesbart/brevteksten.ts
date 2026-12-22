@@ -542,7 +542,11 @@ export const BREVTEKSTEN: Lesbar[] = [
     'Sporutledning',
     'predikat',
     'subsidiaer',
-    ['kommandoer/skriving.ts:brevtekstFor', 'utledning/predikater.ts:standpunktetErSubsidiaert'],
+    [
+      'kommandoer/skriving.ts:brevtekstFor',
+      'utledning/predikater.ts:lageneISvaret',
+      'utledning/predikater.ts:standpunktetErSubsidiaert',
+    ],
   ],
   // GR-U26: forbeholdet for ubesvart forhold skrives ikke når forholdet er avklart ved frafall.
   [

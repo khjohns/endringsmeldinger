@@ -36,7 +36,7 @@ import type {
 } from '#kjerne/typer.ts';
 import { sakensKode, type Sakskortet } from './endringsordre';
 import { KJERNE } from '#kjerne/versjon.ts';
-import { brevFor, harTekst, opprettelsesrad, type Saksmerking } from './brevtekst';
+import { brevFor, harTekst, opprettelsesrad, utledetMed, type Saksmerking } from './brevtekst';
 import type { Varselposten } from '#kjerne/kommandoer/kommando.ts';
 
 /**
@@ -323,6 +323,11 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
     data,
   });
 
+  const merking = () => ({
+    ...merkingen(demosak.part),
+    klokka: { iBasen: new Date(klokke).toISOString(), iNettleserenVedLastingen: Date.now() },
+  });
+
   const hent: typeof hentKjernesakMedMerking = async () => {
     if (!rader.length) throw new ApiError(404, 'Saken finnes ikke.');
     return {
@@ -336,10 +341,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
       leveringsoppdrag: [],
       catenda_lenke: null,
       // Brevkontrollen lager teksten med demoens klokke, som sendingen, ikke nettleserens (U-5 i BF-46).
-      merking: {
-        ...merkingen(demosak.part),
-        klokka: { iBasen: new Date(klokke).toISOString(), iNettleserenVedLastingen: Date.now() },
-      },
+      merking: merking(),
     };
   };
 
@@ -380,6 +382,42 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
       versjon: rader.at(-1)!.versjon,
     };
   };
+
+  type Oppslag = ReadonlyMap<string, Vedlegg>;
+  /** Kommandoen prøvd mot en annen journal enn sakens, uten å skrive noe (#3224). */
+  const mot = (journal: Journalrad[], vedlegg: Oppslag = mellomlager) => ({
+    radene: (kommando: Record<string, unknown>) =>
+      forhaandsvis(
+        kommando,
+        {
+          sakId,
+          aktoerId: '',
+          part: demosak.part,
+          teamId: null,
+          tidspunkt: () => new Date(klokke),
+          nyId: () => crypto.randomUUID(),
+          ...merking(),
+        },
+        journal,
+        KJERNE,
+        vedlegg
+      ),
+    brev: (kommando: Record<string, unknown>, sendes = false) =>
+      brevFor(kommando, sakId, demosak.part, merking(), journal, KJERNE, vedlegg, sendes),
+    utledet: (kommando: Record<string, unknown>) =>
+      utledetMed(kommando, sakId, demosak.part, merking(), journal, KJERNE, vedlegg),
+  });
+
+  /** Flere kommandoer i én handling: avvises en, skrives ingen (#3224). */
+  async function iEnHandling<T>(f: () => Promise<T>): Promise<T> {
+    const antall = rader.length;
+    try {
+      return await f();
+    } catch (e) {
+      rader.length = antall;
+      throw e;
+    }
+  }
 
   /**
    * Saken og påberopelsen i én handling (KT-U11), som grensen `SendNySak` i Varden: saken
@@ -465,9 +503,13 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
     part,
     hent,
     send,
+    mot,
+    iEnHandling,
     opprett,
     vedleggForNySak,
     lastOppVedlegg,
+    /** Vedleggene i mellomlageret i minnet. */
+    vedlegg: mellomlager as ReadonlyMap<string, Vedlegg>,
     /** Journalen slik kjernen har skrevet den, med demoaktørene. */
     journal: (): Journalrad[] => structuredClone(rader),
     /** Klokka i demoen, også før saken finnes (G-11 i BF-46). */

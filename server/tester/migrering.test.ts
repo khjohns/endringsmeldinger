@@ -917,7 +917,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'sak_kode',
         'sak_metadata',
         'sakrelasjon',
+        'saksantall',
         'sakstype',
+        'samleprosjekt',
         'skrivetidspunkt',
         'stillingstittel',
         'tilgangslogg',
@@ -926,6 +928,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('migrasjonene i database/migrasjoner', ()
         'vedlegg',
         'vedlegg_uten_sak',
         'vedleggskvittering',
+        'webhookstatus',
       ]);
       expect(k2).toEqual(k1);
     } finally {

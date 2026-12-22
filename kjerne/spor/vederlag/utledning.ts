@@ -190,6 +190,35 @@ const sistI = (tidligere: readonly Pick<Krav, 'innhold'>[], id: string) =>
     .map((k) => kravposterI(k).find((q) => q.id === id))
     .find((q) => q !== undefined);
 
+/** Alle kravene i vederlaget, også utenfor rekken, etter datoen de ble sendt. */
+function kraveneEtterDatoen(u: Utledning): Krav[] {
+  const { krav, utenfor, sendt } = lestPaaDagen(sakenNaa(u));
+  return sendtFoer([...utenfor, ...krav], sendt, null);
+}
+
+/** Kravposten `id` i kravet som ble sendt sist med den, også når den er trukket (KA-U75, OV-U119). */
+export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | undefined =>
+  sistI(kraveneEtterDatoen(u), id);
+
+/** Den særskilte vederlagsjusteringen i kravet som ble sendt sist med den (KA-U83). */
+export const sisteUtgaveAvSaerskilt = (u: Utledning): Produktivitetspost | undefined =>
+  kraveneEtterDatoen(u)
+    .reverse()
+    .map(produktivitetspostI)
+    .find((q) => q !== undefined);
+
+/**
+ * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),
+ * også i et svar som ikke er det gjeldende.
+ */
+export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string): boolean =>
+  [...u.spor.vederlag.svar, ...u.spor.vederlag.svarUtenforRekken].some((s) =>
+    s.standpunkter.some(
+      (t) =>
+        t.art === 'oppgjoersform' && t.saerskilt === undefined && t.gjelder === id && t.kreverTilbud
+    )
+  );
+
 /** Om kravpostene `a` og `b` har samme valg av varsel. */
 const sammeValg = (a: Pick<Kravpost, 'varsel'> | undefined, b: Pick<Kravpost, 'varsel'>) =>
   a?.varsel?.art === b.varsel?.art && varseletPostenViserTil(a ?? {}) === varseletPostenViserTil(b);

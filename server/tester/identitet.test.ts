@@ -259,10 +259,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
         'koe.sak_kode.prosjekt_id',
         'koe.sak_metadata.prosjekt_id',
         'koe.sakrelasjon.prosjekt_id',
+        'koe.saksantall.prosjekt_id',
         'koe.tilgangslogg.prosjekt_id',
         'koe.vedlegg.prosjekt_id',
         'koe.vedlegg_uten_sak.prosjekt_id',
         'koe.vedleggskvittering.prosjekt_id',
+        'koe.webhookstatus.prosjekt_id',
       ]);
       expect(svar.recordset.filter((r) => r.har_default)).toEqual([]);
       const pk = await base.pool.request().query<{ har_default: boolean }>(
@@ -279,6 +281,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
     // medlemskap ble gjort inaktivt, som er tomt for et aktivt medlemskap (DL-U8),
     // når innloggingens liste ble hentet, som kalleren oppgir (DL-U9), og når en
     // sesjon eller et innloggingsforsøk utløper, som prosedyren regner ut (#656),
+    // når prosjektet ble hentet fra økonomisystemet, som er tomt uten kobling (#3244),
     // når sesjonen sist ble brukt, som prosedyrene setter (#2499),
     // og når HR-bildet ble hentet, som `koe_api.synkroniser_hr` setter for hele bildet (#831).
     // En kalenderdato fra kontrakten er ikke et tidspunkt (DL-U3 gjelder tidspunktene).
@@ -297,6 +300,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       'koe.jobbforsoek.avsluttet',
       'koe.jobbforsoek.startet',
       'koe.notat.endret',
+      'koe.samleprosjekt.oekonomi_hentet',
       'koe.skrivetidspunkt.innlogget',
       'koe.skrivetidspunkt.tidspunkt',
     ];

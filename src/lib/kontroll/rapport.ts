@@ -1,0 +1,283 @@
+/**
+ * Rapporten for prosjektet (BF-53) slik serveren og rapportsiden deler den: svaret fra ruten, navnene
+ * på gruppene og summene, og forklaringen av dem (U-4). Arket «Veiledning» i Excel-fila
+ * (`server/rapportark.ts`) og siden leser teksten herfra, så begge har samme ordlyd (#3099 punkt 7).
+ */
+
+import type { Hovedkategori } from '../../../kjerne/regler/typer.ts';
+import type { Sakskode } from '../../../kjerne/typer.ts';
+import type {
+  Koerad,
+  Rapporten,
+  Rapportgruppe,
+  Rapportsummer,
+} from '../../../kjerne/utledning/rapport.ts';
+
+/** En sak i rapporten med det lagringen vet om den. */
+export interface SakIRapporten {
+  sak_id: string;
+  opprettet: string;
+  kode: Sakskode['kode'] | null;
+  loepenummer: number | null;
+}
+
+/** Svaret fra `GET /api/projects/<prosjekt>/rapport`. Feltnavnene er en kontrakt med klienten. */
+export type Rapportsvaret = Rapporten & {
+  /** Tidspunktet rapporten er regnet ut. */
+  regnet_ut: string;
+  regelversjon: string;
+  saker: SakIRapporten[];
+};
+
+export const SVAR_IKKE_REGISTRERT = 'Svar ikke registrert';
+export const KAN_IKKE_REGNES = 'Kan ikke regnes';
+
+/** Byggherrens svar på påberopelsen med kontraktens ord (GR-U32, LV-U41). */
+const FORHOLDSSVARET: Record<Hovedkategori, { godkjent: string; avslaatt: string }> = {
+  endring: { godkjent: 'Enig i påberopelsen', avslaatt: 'Avslår kravet på endringsordre' },
+  svikt: { godkjent: 'Har risikoen for forholdet', avslaatt: 'Har ikke risikoen for forholdet' },
+  andre_forhold: {
+    godkjent: 'Har risikoen for forholdet',
+    avslaatt: 'Har ikke risikoen for forholdet',
+  },
+  force_majeure: {
+    godkjent: 'Enig i at forholdet er force majeure',
+    avslaatt: 'Avslår forholdet',
+  },
+};
+/** Svaret når totalentreprenøren påberoper en endringsordre etter punkt 31.3. */
+const SVARET_ETTER_31_3 = {
+  godkjent: 'Enig i at forholdet er en endringsordre',
+  avslaatt: 'Avslår forholdet',
+};
+
+export function forholdssvaret({ gruppe, underkategori, forhold }: Koerad): string | null {
+  if (forhold.uten_svar) return SVAR_IKKE_REGISTRERT;
+  if (!forhold.svar || !gruppe) return null;
+  const { resultat, subsidiaert } = forhold.svar;
+  const ordene = underkategori === 'endringsordre' ? SVARET_ETTER_31_3 : FORHOLDSSVARET[gruppe];
+  const svaret = resultat === 'paalegg_frafalt' ? 'Frafaller pålegget' : ordene[resultat];
+  return subsidiaert
+    ? `Gjør gjeldende at varselet kom for sent. Subsidiært: ${svaret.charAt(0).toLowerCase()}${svaret.slice(1)}`
+    : svaret;
+}
+
+export const GRUPPENES_NAVN: Record<Rapportgruppe, string> = {
+  endring: 'Endringer',
+  svikt: 'Forsinkelse eller svikt ved byggherrens ytelser',
+  andre_forhold: 'Andre forhold byggherren har risikoen for',
+  force_majeure: 'Force majeure',
+  flere_forhold: 'Endringsordrer for flere forhold',
+  uten_krav: 'Endringsordrer uten krav om endringsordre',
+};
+
+/** En sum eller et antall i rapporten, med forklaringen. */
+export interface Rapportsum {
+  navn: string;
+  enhet: 'kroner' | 'antall';
+  forklaring: string;
+  verdi: (s: Rapportsummer) => number;
+}
+
+export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
+  {
+    navn: 'Krav om endringsordre',
+    enhet: 'antall',
+    forklaring: 'Antall saker der totalentreprenøren har påberopt et forhold.',
+    verdi: (s) => s.saker.krav,
+  },
+  {
+    navn: 'Endringsordrer',
+    enhet: 'antall',
+    forklaring: 'Antall endringsordrer fra byggherren.',
+    verdi: (s) => s.saker.endringsordrer,
+  },
+  {
+    navn: 'Vederlag krevd utenfor EO',
+    enhet: 'kroner',
+    forklaring:
+      'Summen av det totalentreprenøren krever nå i sakene som ikke inngår i en endringsordre. Trukne krav, krav som bestrider en endringsordre, og krav i saker der påberopelsen er trukket eller avslaget på den er godtatt, er ikke med.',
+    verdi: (s) => s.krevd.sum,
+  },
+  {
+    navn: 'Krav med beløp',
+    enhet: 'antall',
+    forklaring: 'Antall krav i «Vederlag krevd utenfor EO».',
+    verdi: (s) => s.krevd.krav,
+  },
+  {
+    navn: 'Krav uten beløp',
+    enhet: 'antall',
+    forklaring:
+      'Antall krav der ingen kravpost har et beløp. Kravene er ikke med i «Vederlag krevd utenfor EO», og hvert av dem gjør summen for lav.',
+    verdi: (s) => s.krevd.uten_beloep,
+  },
+  {
+    navn: 'Kravposter uten beløp',
+    enhet: 'antall',
+    forklaring:
+      'Antall kravposter etter regningsarbeid eller enhetspriser i kravene i de to radene over. Et krav kan ha både poster med beløp og poster uten.',
+    verdi: (s) => s.krevd.kravposter_uten_beloep,
+  },
+  {
+    navn: 'Varsler om vederlagsjustering',
+    enhet: 'antall',
+    forklaring: 'Antall saker der totalentreprenøren har varslet, men ikke sendt kravet.',
+    verdi: (s) => s.krevd.varslet,
+  },
+  {
+    navn: 'Vederlag i endringsordrer',
+    enhet: 'kroner',
+    forklaring:
+      'Summen av postene med beløp i endringsordrene. Fradrag med beløp er trukket fra. En post som en senere endringsordre har erstattet, er ikke med.',
+    verdi: (s) => s.i_endringsordrer.sum,
+  },
+  {
+    navn: 'Poster med beløp',
+    enhet: 'antall',
+    forklaring: 'Antall poster i «Vederlag i endringsordrer».',
+    verdi: (s) => s.i_endringsordrer.poster,
+  },
+  {
+    navn: 'Endringsordrer med beløp',
+    enhet: 'antall',
+    forklaring: 'Antall endringsordrer postene med beløp står i.',
+    verdi: (s) => s.i_endringsordrer.endringsordrer,
+  },
+  {
+    navn: 'Poster uten beløp',
+    enhet: 'antall',
+    forklaring:
+      'Antall poster uten beløp som ikke er erstattet. Postene er ikke med i «Vederlag i endringsordrer», og hver av dem gjør summen for lav.',
+    verdi: (s) => s.i_endringsordrer.uten_beloep,
+  },
+  {
+    navn: 'Overslag for poster uten beløp',
+    enhet: 'kroner',
+    forklaring:
+      'Summen av overslagene byggherren har oppgitt i endringsordrene for poster uten beløp. Overslagene er ikke med i «Vederlag i endringsordrer».',
+    verdi: (s) => s.i_endringsordrer.overslag.sum,
+  },
+  {
+    navn: 'Poster med overslag',
+    enhet: 'antall',
+    forklaring: 'Antall poster uten beløp der byggherren har oppgitt et overslag.',
+    verdi: (s) => s.i_endringsordrer.overslag.poster,
+  },
+  {
+    navn: 'Fradrag uten beløp',
+    enhet: 'antall',
+    forklaring:
+      'Antall fradrag uten beløp som ikke er erstattet. Fradragene er ikke trukket fra «Vederlag i endringsordrer», og hvert av dem gjør summen for høy.',
+    verdi: (s) => s.i_endringsordrer.fradrag_uten_beloep,
+  },
+  {
+    navn: 'Uenighet om endringsordrer',
+    enhet: 'kroner',
+    forklaring:
+      'Summen av differansene mellom kravene som bestrider en endringsordre, og postene de bestrider.',
+    verdi: (s) => s.uenighet.sum,
+  },
+  {
+    navn: 'Vederlagskrav som bestrider en endringsordre',
+    enhet: 'antall',
+    forklaring: 'Antall saker der totalentreprenøren bestrider vederlaget i en endringsordre.',
+    verdi: (s) => s.krevd.bestrider,
+  },
+  {
+    navn: 'Krav der differansen er regnet',
+    enhet: 'antall',
+    forklaring: 'Antall krav i «Uenighet om endringsordrer».',
+    verdi: (s) => s.uenighet.regnet,
+  },
+  {
+    navn: 'Krav der differansen ikke kan regnes',
+    enhet: 'antall',
+    forklaring:
+      'Antall krav som bestrider en endringsordre der kravet eller posten er uten beløp. Et krav om både vederlagsjustering og særskilt vederlagsjustering kan være med i begge antallene.',
+    verdi: (s) => s.uenighet.kan_ikke_regnes,
+  },
+  {
+    navn: 'Fristforlengelse krevd utenfor EO',
+    enhet: 'antall',
+    forklaring:
+      'Antall saker med krav om fristforlengelse som ikke inngår i en endringsordre. De samme kravene er utelatt som i «Vederlag krevd utenfor EO».',
+    verdi: (s) => s.frist.krav,
+  },
+  {
+    navn: 'Varsler om fristforlengelse',
+    enhet: 'antall',
+    forklaring: 'Antall saker der totalentreprenøren har varslet, men ikke krevd et antall dager.',
+    verdi: (s) => s.frist.varslet,
+  },
+  {
+    navn: 'Fristkrav som bestrider en endringsordre',
+    enhet: 'antall',
+    forklaring:
+      'Antall krav om fristforlengelse i saker der totalentreprenøren bestrider en endringsordre.',
+    verdi: (s) => s.frist.bestrider,
+  },
+  {
+    navn: 'Endringsordrer med fristforlengelse',
+    enhet: 'antall',
+    forklaring:
+      'Antall endringsordrer med minst én post som gir fristforlengelse og ikke er erstattet.',
+    verdi: (s) => s.frist.endringsordrer,
+  },
+];
+
+/** Det leseren må vite før tallene brukes (U-4). */
+export const RAPPORTENS_FORBEHOLD: readonly string[] = [
+  'Beløpene er eks. mva.',
+  '«Vederlag krevd utenfor EO», «Vederlag i endringsordrer» og «Uenighet om endringsordrer» legges ikke sammen.',
+  'Summene er beregninger og viser ikke hva partene har avtalt.',
+  'Krav og poster uten beløp og varsler er ikke med i kronebeløpene.',
+];
+
+/** «Slik leses summene» (U-4), som spørsmålene leseren har. */
+export const SLIK_LESES_SUMMENE: readonly { spoersmaal: string; svar: string }[] = [
+  {
+    spoersmaal: 'Hva er krevd?',
+    svar: '«Vederlag krevd utenfor EO» er det totalentreprenøren krever nå i sakene som ingen endringsordre omfatter. Et krav som er erstattet av et nytt, telles bare med det nye beløpet. Kravet telles også når byggherren har svart. Et krav som bestrider en endringsordre, er ikke med.',
+  },
+  {
+    spoersmaal: 'Hva står i endringsordrene?',
+    svar: 'En endringsordre er som en bestilling, og hver post er en ordrelinje. «Vederlag i endringsordrer» er summen av postene med beløp, også i endringsordrer uten krav om endringsordre. Fradrag med beløp er trukket fra. En post som en senere endringsordre har erstattet, telles ikke. Kolonnen «I brevet» viser beløpene i endringsordren, og «Telles i summen» viser det som er med i summen. Byggherren krever en endringsordre som underlag for en faktura om vederlagsjustering. Rapporten viser ikke hva som er fakturert.',
+  },
+  {
+    spoersmaal: 'Hva er uenigheten om endringsordrene?',
+    svar: 'Totalentreprenøren kan bestride en post i en endringsordre med et nytt krav. Kravet legges ikke til summen av kravene. Rapporten viser i stedet differansen fra posten når den kan regnes. Eksempel: Kravet er på 420 000 kr, og posten det bestrider, er på 300 000 kr. Differansen er 120 000 kr. «Uenighet om endringsordrer» er summen av differansene. Den legges ikke til noen sum og sier ikke hva partene er enige om.',
+  },
+  {
+    spoersmaal: 'Hvorfor mangler noen beløp?',
+    svar: 'Et krav eller en post etter regningsarbeid eller enhetspriser står uten beløp i rapporten, også etter at arbeidet er gjort opp. Et krav som bare er varslet, har heller ikke et beløp. Et ukjent beløp er ikke 0. Rapporten viser hvor mange det er. De andre postene i endringsordren er med i summen. Et overslag fra byggherren står ved siden av summen når det er oppgitt i endringsordren.',
+  },
+  {
+    spoersmaal: 'Hva betyr et fradrag uten beløp?',
+    svar: 'Endringsordren har et fradrag etter enhetsprisene, og rapporten får ikke det endelige beløpet. Fradraget er derfor ikke trukket fra, og det gjør summen for høy. De andre postene kan fortsatt være underlag for en faktura.',
+  },
+  {
+    spoersmaal: 'Hvorfor er ikke svarene og enigheten lagt sammen?',
+    svar: 'Byggherrens svar og registrert enighet står ved hver sak. Et svar kan være subsidiært, og samme beløp kan stå både i et svar og i en enighet. Dagene med fristforlengelse legges heller ikke sammen. Rapporten teller antall krav og antall endringsordrer, og dagene står ved hver sak.',
+  },
+  {
+    spoersmaal: 'Hvilke krav er ikke med i summen av kravene?',
+    svar: 'Krav i saker som inngår i en endringsordre. Der telles postene i endringsordren i stedet. Trukne krav og krav som bestrider en endringsordre, er heller ikke med. Det samme gjelder krav i saker der totalentreprenøren har trukket påberopelsen eller godtatt at byggherren avslo den.',
+  },
+  {
+    spoersmaal: 'Hva er tillegget?',
+    svar: 'Tillegget er det nye beløpet minus det gamle når en ny post erstatter en gammel. Det regnes når postene gjelder det samme arbeidet og har beløp og samme oppgjørsform. Det står ved endringsordren og i arket «Poster» i Excel-fila, så fakturaene kan stemmes mot det. Tillegget legges ikke til summen, fordi den nye posten telles med hele beløpet.',
+  },
+  {
+    spoersmaal: 'Hva sier rapporten ikke?',
+    svar: `Rapporten viser brevene som er sendt eller registrert i løsningen. Den sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet. «${SVAR_IKKE_REGISTRERT}» viser datoen totalentreprenøren sendte kravet eller påberopelsen, og antall dager fra den datoen til dagen rapporten er regnet ut. Fristene står ved kravet i saken.`,
+  },
+];
+
+/** Hvordan postene i arket «Poster» føres som ordrelinjer (U-20). */
+export const SLIK_FOERES_POSTENE: readonly string[] = [
+  'Arket «Poster» har én rad per post om vederlag i endringsordrene, så postene kan føres som ordrelinjer. En post som er erstattet, står i arket med henvisning til den nye posten.',
+  'Er den erstattede posten ført, øker bestillingen bare med tillegget. Er den ikke ført, føres bare den nye posten.',
+  `Står det «${KAN_IKKE_REGNES}», føres den nye posten i stedet for den gamle.`,
+  'En post uten beløp har ikke et beløp å føre. Overslaget er en opplysning og ikke beløpet i posten.',
+];

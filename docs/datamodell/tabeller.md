@@ -15,6 +15,7 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | [`koe.stillingstittel`](#koestillingstittel) | SQL Server | grunndata | i bruk | Nei | Ja |
 | [`koe.hr_kopi`](#koehr_kopi) | SQL Server | kopi | i bruk | Nei | Nei |
 | [`koe.projects`](#koeprojects) | SQL Server | grunndata | uavklart | Nei | Ja |
+| [`koe.samleprosjekt`](#koesamleprosjekt) | SQL Server | grunndata, kopi | i bruk | Nei | Delvis |
 | [`koe.app_project_memberships`](#koeapp_project_memberships) | SQL Server | grunndata, kopi | i bruk | Nei | Delvis |
 | [`koe.catenda_contract_teams`](#koecatenda_contract_teams) | SQL Server | grunndata | uavklart | Nei | Ja |
 | [`koe.catenda_project_configs`](#koecatenda_project_configs) | SQL Server | grunndata | uavklart | Nei | Ja |
@@ -54,6 +55,8 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | [`koe.brevkommentar_forsoek`](#koebrevkommentar_forsoek) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.brevkommentar`](#koebrevkommentar) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.prosjekt_med_saker`](#koeprosjekt_med_saker) | SQL Server | teknisk | i bruk | Nei | Nei |
+| [`koe.saksantall`](#koesaksantall) | SQL Server | teknisk | i bruk | Nei | Nei |
+| [`koe.webhookstatus`](#koewebhookstatus) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.skrivetidspunkt`](#koeskrivetidspunkt) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.toemmingsvern`](#koetoemmingsvern) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.kjernebuffer`](#koekjernebuffer) | SQL Server | avledet | uavklart | Nei | Nei |
@@ -167,20 +170,37 @@ HR-kopien per bruker fra Graph (S-1c del 2, #831): tenanten, `oid`, rollen, lede
 
 ### `koe.projects`
 
-Prosjektene. `id` er prosjektgrensen i alle tabellene med saksdata, uten standardverdi (CLAUDE.md). `server/prosjekter.ts` leser prosjektene aktøren er aktivt medlem i med `koe_api.brukerens_prosjekter`, og ett av dem med `koe_api.prosjekt` (#660).
+Entreprisekontraktene (BF-54, D-1). `id` er prosjektgrensen i alle tabellene med saksdata, uten standardverdi (CLAUDE.md). `samleprosjekt_id` er prosjektet kontrakten hører til, og er NULL til driften har satt det. `oekonomi_status_ved_registrering` er statusen i økonomisystemet da kontrakten ble registrert på prosjektet (#3244). `server/prosjekter.ts` leser prosjektene aktøren er aktivt medlem i med `koe_api.brukerens_prosjekter`, og ett av dem med `koe_api.prosjekt` (#660).
 
 | Felt | Innhold |
 | --- | --- |
 | Type | grunndata |
 | Status | uavklart |
-| Hvor fra appen lagres og redigeres | Driften registrerer prosjektet med skriptet `server/registrering.ts`, som kaller `koe_drift.registrer_prosjekt`; bare `koe_driftsrolle` kan kjøre den (F-1, #820). En ny registrering skriver over navnet og beskrivelsen og gjør prosjektet aktivt, men endrer ikke virksomheten; skriptet sier fra når `--organisasjon` er en annen (#836). |
+| Hvor fra appen lagres og redigeres | Driften registrerer prosjektet med skriptet `server/registrering.ts`, som kaller `koe_drift.registrer_prosjekt`; bare `koe_driftsrolle` kan kjøre den (F-1, #820). En ny registrering skriver over navnet og beskrivelsen og gjør prosjektet aktivt, men endrer ikke virksomheten; skriptet sier fra når `--organisasjon` er en annen (#836). Prosedyren kan ta imot prosjektet kontrakten hører til, og `koe_drift.flytt_kontrakt` bytter det. Skriptet bruker ikke dem ennå (#3245). |
 | Data fra Catenda | Nei. Navnet oppgis av driften med `--navn` til `server/registrering.ts`. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (id). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (id). Viser til: samleprosjekt_id → koe.samleprosjekt.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.saksantall.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.webhookstatus.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261221110000_registrering_mappe.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`) |
+| Skrives av | database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`); database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`. |
+
+### `koe.samleprosjekt`
+
+Prosjektene som samler entreprisekontraktene (#3244, BF-54), med prosjektnummeret. `registrert_*`, `adresse` og `websak_saksnummer` er ført av drift. `oekonomi_*` er hentet fra økonomisystemet og er NULL til importen er bygget (#2982); `oekonomi_hentet` sier når, og er NULL når prosjektet ikke er koblet. `nummer`, `navn` og `prosjekttype` er de som gjelder: verdien fra økonomisystemet, ellers den drift har registrert (U-8). `nummernoekkel` gjør nummeret unikt uansett store og små bokstaver. Tabellen gir ingen tilgang til saker (D-2), og bare prosedyrene i `koe_drift` leser den.
+
+| Felt | Innhold |
+| --- | --- |
+| Type | grunndata, kopi |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | Prosedyrene `koe_drift.registrer_samleprosjekt` og `koe_drift.rett_samleprosjekt`, som bare `koe_driftsrolle` kan kjøre. `koe_drift.samleprosjekter` leser prosjektene og kontraktene, og `server/kontraktsoversikt.ts` leser prosjektet til hver kontrakt med `koe_drift.kontraktsoversikt` (#3246). Ingen inngang eller skript kaller prosedyrene som skriver, ennå (#3245). |
+| Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
+| Relasjoner | Nøkler: primærnøkkel (id); unik (nummernoekkel). Vises til fra: koe.projects.samleprosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | nei. Drift fører opplysningene. |
+| Personopplysninger | Ingen kjente. |
+| Skrives av | database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_samleprosjekt` og `koe_drift.rett_samleprosjekt`) |
+| Funn | — |
+| Belegg | K 22.12: `server/tester/samleprosjekt.test.ts`. |
 
 ### `koe.app_project_memberships`
 
@@ -212,7 +232,7 @@ Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har `c
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id, team_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.godkjenningspakke.aktor_team_id (uten fremmednøkkel); koe.hendelse.aktor_team_id (uten fremmednøkkel); koe.notat.aktor_team_id (uten fremmednøkkel); koe.vedlegg.lastet_opp_team (uten fremmednøkkel); koe.vedlegg_uten_sak.lastet_opp_team (uten fremmednøkkel). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_kontraktsteam`, kalt fra `server/registrering.ts`); database/migrasjoner/20261221110000_registrering_mappe.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`) |
+| Skrives av | database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_kontraktsteam`, kalt fra `server/registrering.ts`); database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`. |
 
@@ -229,7 +249,7 @@ Koblingen mellom prosjektet i appen og Catenda-prosjektet, og om den er aktiv (a
 | Relasjoner | Nøkler: primærnøkkel (internal_project_id); unik (catenda_project_id). Viser til: internal_project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261221110000_registrering_mappe.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`) |
+| Skrives av | database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/jobber.test.ts` og `server/tester/registrering.test.ts`. |
 
@@ -844,6 +864,40 @@ Prosjektene som har minst én sak. Radsikkerheten skjuler sakene også for eiere
 | Skrives av | database/migrasjoner/20261019140000_registrering.sql (triggeren `koe.sak_metadata_prosjekt_med_saker`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/registrering.test.ts`. |
+
+### `koe.saksantall`
+
+Hvor mange saker hver kontrakt har. En kontrakt uten saker har ingen rad. Radsikkerheten skjuler sakene også for eieren, så `koe_drift.kontraktsoversikt` leser antallet her (#3246). Tabellen har ingen opplysninger om sakene, og ingen rolle kan lese den direkte.
+
+| Felt | Innhold |
+| --- | --- |
+| Type | teknisk |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | Triggeren `koe.sak_metadata_saksantall`, i samme transaksjon som saken. |
+| Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | ja, i en migrasjon som teller sakene med radsikkerheten av. |
+| Personopplysninger | Ingen kjente. |
+| Skrives av | database/migrasjoner/20261222120000_kontraktsoversikt.sql (triggeren `koe.sak_metadata_saksantall`) |
+| Funn | — |
+| Belegg | K 22.12: `server/tester/kontraktsoversikt.test.ts`. |
+
+### `koe.webhookstatus`
+
+Om webhookene for nye og endrede saker var på plass og slått på i Catenda-prosjektet da de sist ble lest, og når det var (G-9 i BF-54, #3249). Kunne de ikke leses under en registrering, er statusen ukjent, og raden fjernes. `koe_drift.kontraktsoversikt` viser statusen bare når raden har Catenda-prosjektet kontrakten er koblet til nå, så et bytte gjør at webhookene mangler til de er registrert på nytt. Adressen til webhooken har den hemmelige stien og lagres ikke (INT-01).
+
+| Felt | Innhold |
+| --- | --- |
+| Type | teknisk |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | `koe_drift.sett_webhookstatus`, kalt fra `server/registrering.ts` når webhookene leses eller registreres. |
+| Data fra Catenda | Ja. `i_orden` er utledet av listen over webhookene. Dataflyt: fra Catenda i C18 (arket Dataflyt). |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | ja, ved å lese webhookene på nytt. |
+| Personopplysninger | Ingen kjente. |
+| Skrives av | database/migrasjoner/20261222140000_webhookstatus.sql (`koe_drift.sett_webhookstatus`, kalt fra `server/registrering.ts`) |
+| Funn | — |
+| Belegg | K 22.12: `server/tester/catendavalg.test.ts` og `server/tester/kontraktsoversikt.test.ts`. |
 
 ### `koe.skrivetidspunkt`
 

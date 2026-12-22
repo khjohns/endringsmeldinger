@@ -81,24 +81,28 @@ utloses_av = "`server/registrering.ts registrer`; teamene med `--bh`, `--te` og 
 beskrivelse = """
 Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet
 `server/registrering.ts registrer` registrerer prosjektet mot
-`koe_drift.registrer_prosjekt` i SQL Server (F-1, #820). Det henter ikke navnet
+`koe_drift.registrer_kontrakt` i SQL Server (F-1, #820), som også tar prosjektet kontrakten
+hører til, partene, kontraktssummen og fristene, og lagrer alt i én transaksjon (#3245). Det henter ikke navnet
 fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836).
 Med `--opprett-board` oppretter det boardet i Catenda-prosjektet. Begge setter opp
 typene og statusene i `BOARDETS_OPPSETT` og sletter de andre som ikke er i bruk
 (#3050). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer`
 avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte
-av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`."""
+av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`.
+Biblioteket og mappen kontrolleres mot Catenda-prosjektet før noe endres (D-5 i BF-54).
+Etter at kontrakten er lagret, opprettes webhookene for nye og endrede saker som mangler,
+og statusen lagres. `server/registrering.ts webhooker` gjør bare det siste (#3249)."""
 funn = []
-belegg = "L 20.10: teamene gjennom `kjoer` og `registrer` i `server/registrering.ts` (#1072)."
+belegg = "L 20.10: teamene gjennom `registrerKontrakt` i `server/registrering.ts` (#1072)."
 
 [[flyt.steg]]
 fra = "catenda:team"
 til = ["koe.catenda_contract_teams"]
 endepunkt = "GET /v2/projects/{catenda_project_id}/teams"
 kode = [
-    "server/registrering.ts:kjoer",
+    "server/registrering.ts:registrerKontrakt",
     "server/registrering.ts:catendaTeam",
-    "server/registrering.ts:registrer",
+    "server/registrering.ts:lagreKontrakt",
 ]
 data = "Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. ID-ene kommer fra drift."
 
@@ -106,14 +110,14 @@ data = "Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet. ID-ene
 fra = "catenda:board"
 til = ["appen"]
 endepunkt = "GET /opencde/bcf/3.0/projects/{topic_board_id}"
-kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
 data = "`bimsync_project_id` for boardet drift oppgir, kontrollert mot Catenda-prosjektet (#836)."
 
 [[flyt.steg]]
 fra = "catenda:board"
 til = ["appen"]
 endepunkt = "GET /opencde/bcf/3.0/projects?bimsync_project_id={catenda_project_id}"
-kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
 data = """
 Boardene integrasjonen ser i Catenda-prosjektet, med ID og navn. Med `--opprett-board`
 avvises et navn som finnes fra før (#3050). Lagres ikke."""
@@ -122,7 +126,7 @@ avvises et navn som finnes fra før (#3050). Lagres ikke."""
 fra = "appen"
 til = ["catenda:board"]
 endepunkt = "POST /opencde/bcf/3.0/projects"
-kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
 data = """
 Navnet drift oppgir med `--opprett-board` og Catenda-prosjektet (`name`,
 `bimsync_project_id`). Boardets ID lagres som boardet i registreringen (#3050)."""
@@ -131,21 +135,21 @@ Navnet drift oppgir med `--opprett-board` og Catenda-prosjektet (`name`,
 fra = "catenda:board"
 til = ["appen"]
 endepunkt = "GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types"
-kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
 data = "Navnene på typene i boardet, for oppsettet (#3050). Lagres ikke."
 
 [[flyt.steg]]
 fra = "catenda:board"
 til = ["appen"]
 endepunkt = "GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses"
-kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
 data = "Navnet, typen (åpen eller lukket) og fargen på statusene i boardet, for oppsettet (#3050). Lagres ikke."
 
 [[flyt.steg]]
 fra = "appen"
 til = ["catenda:board"]
 endepunkt = "POST og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/types"
-kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
 data = """
 Typene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `color`), og de andre slettes (`name`).
 Catenda avviser slettingen av en type som er i bruk; den står igjen (#3050)."""
@@ -154,11 +158,110 @@ Catenda avviser slettingen av en type som er i bruk; den står igjen (#3050)."""
 fra = "appen"
 til = ["catenda:board"]
 endepunkt = "POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses"
-kode = ["server/registrering.ts:kjoer", "server/catenda.ts:CatendaOAuth"]
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
 data = """
 Statusene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `type`, `color`), en med feil
 type eller farge endres (`existingName`, `type`, `color`), og de andre slettes (`name`). Catenda avviser slettingen
 av en status som er i bruk; den står igjen (#3050)."""
+
+[[flyt.steg]]
+fra = "catenda:dokument"
+til = ["appen"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/libraries (sidevis)"
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
+data = "Bibliotekene for dokumenter, for kontrollen av at det drift oppgir, finnes i Catenda-prosjektet (#3249)."
+
+[[flyt.steg]]
+fra = "catenda:dokument"
+til = ["appen"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items/{item_id}"
+kode = ["server/registrering.ts:registrerKontrakt", "server/catenda.ts:CatendaOAuth"]
+data = "Mappen drift oppgir, for kontrollen av at den finnes i biblioteket (#3249)."
+
+[[flyt.steg]]
+fra = "catenda:webhook"
+til = ["koe.webhookstatus"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/webhooks/user"
+kode = [
+    "server/registrering.ts:registrerKontrakt",
+    "server/registrering.ts:lagreWebhookstatus",
+]
+data = """
+ID-en, hendelsen og tilstanden for webhookene som kaller løsningen. Svaret har adressene med den
+hemmelige stien; klienten sammenligner dem og gir dem ikke videre (INT-01). Bare om webhookene er
+i orden, lagres (#3249)."""
+
+[[flyt.steg]]
+fra = "appen"
+til = ["catenda:webhook"]
+endepunkt = "POST /v2/projects/{catenda_project_id}/webhooks/user"
+kode = [
+    "server/registrering.ts:registrerKontrakt",
+    "server/registrering.ts:rettWebhooker",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Hendelsen (`issue.created` eller `issue.modified`) og adressen til webhooken, når den mangler (#3249)."
+
+[[flyt.steg]]
+fra = "appen"
+til = ["catenda:webhook"]
+endepunkt = "PUT /v2/projects/{catenda_project_id}/webhooks/user/{webhook_id}"
+kode = [
+    "server/registrering.ts:registrerKontrakt",
+    "server/registrering.ts:rettWebhooker",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Slår på igjen en webhook som er slått av (`state`), i stedet for å opprette en til (#3249)."
+
+[[flyt]]
+id = "C28"
+drift = true
+navn = "Drift velger i Catenda før registreringen"
+retning = "inn"
+utloses_av = "Operasjonene i `server/catendavalg.ts`. Ingen inngang kaller dem ennå (#3251)."
+beskrivelse = """
+Listene drift velger fra, med navn og ID, og standardverdiene i `STANDARDVALG` som finnes
+(U-10, U-11 og G-8 i BF-54, #3249). Navnene brukes bare til å forhåndsvelge. Ingenting lagres."""
+funn = []
+belegg = "K 22.12: `server/tester/catendavalg.test.ts`, mot en falsk Catenda."
+
+[[flyt.steg]]
+fra = "catenda:prosjekt"
+til = ["appen"]
+endepunkt = "GET /v2/projects (sidevis)"
+kode = ["server/catendavalg.ts:hentCatendaprosjekter", "server/catenda.ts:CatendaOAuth"]
+data = "Prosjektene integrasjonen er medlem av."
+
+[[flyt.steg]]
+fra = "catenda:dokument"
+til = ["appen"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/libraries (sidevis)"
+kode = ["server/catendavalg.ts:hentCatendavalg", "server/catenda.ts:CatendaOAuth"]
+data = "Bibliotekene for dokumenter."
+
+[[flyt.steg]]
+fra = "catenda:dokument"
+til = ["appen"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items (sidevis)"
+kode = ["server/catendavalg.ts:hentMapper", "server/catenda.ts:CatendaOAuth"]
+data = "Mappene i roten av biblioteket eller under en mappe."
+
+[[flyt.steg]]
+fra = "catenda:board"
+til = ["appen"]
+endepunkt = "GET /opencde/bcf/3.0/projects?bimsync_project_id={catenda_project_id}"
+kode = ["server/catendavalg.ts:hentCatendavalg", "server/catenda.ts:CatendaOAuth"]
+data = "Boardene integrasjonen har tilgang til."
+
+[[flyt.steg]]
+fra = "catenda:team"
+til = ["appen"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/teams"
+kode = [
+    "server/catendavalg.ts:hentCatendavalg",
+    "server/registrering.ts:catendaTeam",
+]
+data = "Teamene i Catenda-prosjektet."
 
 [[flyt]]
 id = "C19"
@@ -171,16 +274,15 @@ Driftsskriptet kontrollerer teamene mot Catenda-prosjektet og kaller
 `koe_drift.sett_kontraktsteam`; har prosjektet saker, kan teamene bare få nye
 team (F-1, #820). Uten `--en-totalentreprenoer` avvises teamene (DL-U14)."""
 funn = []
-belegg = "L 20.10: `kjoer` og `settKontraktsteam` i `server/registrering.ts`."
+belegg = "L 22.12: `endreKontraktsteam` i `server/registrering.ts`."
 
 [[flyt.steg]]
 fra = "catenda:team"
 til = ["koe.catenda_contract_teams"]
 endepunkt = "GET /v2/projects/{catenda_project_id}/teams"
 kode = [
-    "server/registrering.ts:kjoer",
+    "server/registrering.ts:endreKontraktsteam",
     "server/registrering.ts:catendaTeam",
-    "server/registrering.ts:settKontraktsteam",
 ]
 data = "Kontroll av at teamene drift oppgir, finnes i Catenda-prosjektet."
 

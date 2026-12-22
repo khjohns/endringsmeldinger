@@ -294,6 +294,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
       // VS-U121: svaret på kravet sendes fra løsningen.
       'spor/vederlag/utledning.ts:utenRegistrertVarselForPosten',
+      // EO-U68: en kravversjon fra løsningen sendes nå.
+      'spor/vederlag/utledning.ts:kraveneEtterDatoen',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       // MM-U70: datoen for varselet et krav viser til, etter TEs rettinger.
@@ -422,6 +424,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'krav utenfor sendt',
     [
       'spor/vederlag/utledning.ts:eldreKravFoer',
+      'spor/vederlag/utledning.ts:kraveneEtterDatoen',
       'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
       'spor/vederlag/utledning.ts:etterDatoen',
       I_KRAVVERSJONEN,
@@ -559,7 +562,65 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
   ['Bestridelsen', 'utsagn', 'utsagn', ['utledning/bestridelsen.ts']],
-  ['BestridendeKoe', 'predikat', 'differanse kanIkkeRegnes', ['utledning/telling.ts']],
+  ['Differansen', 'predikat', 'beloep', ['utledning/telling.ts:summene']],
+  ['Differansen.kravposter', 'relasjon', 'gjelder', ['utledning/telling.ts:krevdFor']],
+  [
+    'EndringsordrenITellingen.postene',
+    'predikat',
+    'fradragUtenBeloep utenBeloep',
+    ['utledning/telling.ts'],
+  ],
+  ['EndringsordrenITellingen.postene', 'predikat', 'medBeloep', ['utledning/telling.ts:summene']],
+  [
+    'KoenITellingen',
+    'predikat',
+    'bestridelse frist kravposterUtenBeloep telles vederlag',
+    ['utledning/telling.ts:summene'],
+  ],
+  [
+    'KoenITellingen.bestridelse',
+    'predikat',
+    'differansene fristkrav',
+    ['utledning/telling.ts:summene'],
+  ],
+  ['NyttUtsagn', 'utsagn', 'erstatter gjelder', ['utledning/telling.ts']],
+  [
+    'utledning/telling.ts:tilleggeneIEndringsordren',
+    'predikat',
+    'erstattet nye',
+    ['utledning/telling.ts'],
+  ],
+  ['Bestridt', 'relasjon', 'kravene utsagn', ['utledning/telling.ts']],
+  // EO-U61: det KOE-ene bestred før endringsordren gjorde det opp.
+  ['InngaarIEndringsordre', 'relasjon', 'sak', ['utledning/telling.ts:bestridelseneGjortOpp']],
+  [
+    'utledning/endringsordre.ts',
+    'predikat',
+    'gjeldendeKravene',
+    ['utledning/telling.ts:bestridelseneGjortOpp'],
+  ],
+  ['Kravet', 'relasjon', 'gjelder', ['utledning/telling.ts:bestridelseneGjortOpp']],
+  ['utledning/predikater.ts', 'predikat', 'harVarsel', ['utledning/telling.ts']],
+  // EO-U49 punkt 69: kravene og kravpostene endringsordren tar stilling til.
+  [
+    'spor/vederlag/format.ts',
+    'utsagn',
+    'innholdIVederlaget',
+    ['utledning/endringsordre.ts:gjeldendeKravene'],
+  ],
+  [
+    'Vederlagsinnhold',
+    'utsagn',
+    'kravposter saerskilt',
+    ['utledning/endringsordre.ts:gjeldendeKravene'],
+  ],
+  [
+    'Vederlagsinnhold.saerskilt',
+    'utsagn',
+    'produktivitet',
+    ['utledning/endringsordre.ts:gjeldendeKravene'],
+  ],
+  ['KrevdPost', 'predikat', 'krevd post', ['utledning/telling.ts']],
   ['BestridtUtsagn', 'frosset', 'saerskilt spor', ['utledning/bestridelsen.ts']],
   ['BestridtUtsagn', 'frosset', 'id', ['utledning/telling.ts']],
   ['Domenehendelse', 'brevtekst', 'henvisning', ['utledning/endringsordre.ts']],
@@ -567,18 +628,17 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'EndringsordrenITellingen',
     'predikat',
-    'girFristforlengelse medISummen sak telles',
+    'girFristforlengelse overslagene postene telles',
     ['utledning/telling.ts'],
   ],
   [
     'Endringsordrepost',
     'utsagn',
-    'beloep frister id justert oppgjoersform spor',
+    'beloep frister id justert oppgjoersform overslag spor',
     ['utledning/telling.ts'],
   ],
-  ['FasteBeloep', 'utsagn', 'sum', ['utledning/telling.ts']],
+  ['FasteBeloep', 'utsagn', 'sum utenFastBeloep', ['utledning/telling.ts']],
   ['Henvisning', 'relasjon', 'art fraHendelse fraSak utsagn', ['utledning/endringsordre.ts']],
-  ['Kravpost', 'relasjon', 'beloep oppgjoersform', ['utledning/telling.ts']],
   ['Postfrist', 'utsagn', 'dager', ['utledning/telling.ts']],
   ['SakITellingen', 'predikat', 'lest sakId u', ['utledning/telling.ts']],
   ['Utledning', 'utsagn', 'bestridelsen inngaarIEndringsordre', ['utledning/bestridelsen.ts']],
@@ -591,14 +651,14 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'spor/vederlag/format.ts',
     'utsagn',
-    'fasteBeloepIKravet kravposterI krevdIKravposten produktivitetspostI',
+    'fasteBeloepIKravet kravposterI krevdIKravposten krevdProduktivitet produktivitetspostI',
     ['utledning/telling.ts'],
   ],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['utledning/telling.ts']],
   [
     'utledning/bestridelsen.ts',
     'predikat',
-    'gruppen virksommeBestridelser',
+    'gjortOpp gruppen virksommeBestridelser',
     ['utledning/telling.ts'],
   ],
   [
@@ -608,6 +668,15 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/telling.ts'],
   ],
   ['Endringsordrepost', 'utsagn', 'beloep fradrag spor', ['utledning/endringsordre.ts:erFradrag']],
+  // EO-U49 punkt 21: navnet på posten er nummeret i sporet.
+  ['Endringsordrepost', 'utsagn', 'spor', ['utledning/endringsordre.ts:postensNavn']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'ENDRINGSORDRENS_ORD',
+    ['utledning/endringsordre.ts:postensNavn'],
+  ],
+  ['ENDRINGSORDRENS_ORD', 'brevtekst', 'poster', ['utledning/endringsordre.ts:postensNavn']],
   ['utledning/telling.ts:oere', 'utsagn', 'beloep', ['utledning/telling.ts']],
   ['utledning/telling.ts:telling', 'predikat', 'sak utsagn', ['utledning/telling.ts']],
   [

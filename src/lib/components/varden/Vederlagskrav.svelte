@@ -25,6 +25,8 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import {
     nesteKravErDetFoerste,
+    sakenNaa,
+    varselEtter3412KrevesIkke,
     varsleneISporet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -50,7 +52,9 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
-  import { fokuser, type Mangel } from './mangler';
+  import { gittFoerRader } from './gittfoerrader.svelte';
+  import { feltfeil, fokuser, type Mangel } from './mangler';
+  import type { Snippet } from 'svelte';
   import { sendeflyt } from './sendeflyt.svelte';
   import { punktetISyne } from './punktetisyne.svelte';
   import Linjefelt from './Linjefelt.svelte';
@@ -93,10 +97,17 @@
   import {
     PNS_GRENSE,
     fordelingenPaaPns,
+    byttVarselvalget,
+    dokumentetPaaRaden,
+    fjernVarselvalget,
+    beholdDokumentet,
+    dokumenteneIUtkastet,
     fraKravpost,
     gjeldendeVarselvalg,
+    kravetsVarselvalg,
     kravposteneISporet,
     manglerIKravet,
+    manglerIVarslene,
     nyKravpost,
     postene,
     startvalg,
@@ -108,9 +119,15 @@
     fraOppgjoer,
     tomtOppgjoer,
     tomtVarselvalg,
+    settVarselvalget,
+    varselvalgetGittFoer,
+    varselvalgetPaa,
+    varsleneFoerKravet,
+    KRAVETS_VARSLER,
     type Kravpostvalg,
     type Kravvalg,
     type Oppgjoersvalg,
+    type Varselvalg,
   } from './vederlagskrav';
 
   let {
@@ -208,8 +225,35 @@
   // #2699: et krav lagt til fra korrespondanse er sendt den dagen dokumentet ble sendt.
   const sendesDato = $derived(lagtTil?.dato || iDag);
   const gisNaa = $derived(lagtTil ? KRAVSKJEMA.gittIDokumentetLagtTil : KRAVSKJEMA.gisIBrevet);
-  const kommando = $derived(vederlagskravet(v, varslene, kanOppgiDatoen));
-  const vedlegg = $derived(vedleggIKravet(v, varslene));
+  // #3224: alle varslene i kravet kan være gitt før. Bare i demoruta til kjernen tar imot dem.
+  const varsleneIKravet = $derived(kjernesak.varsleneIKravet && !lagtTil);
+  /** Varslene etter punkt 34.1.2 og 34.1.3 kravet ellers gir, og som TE kan si er gitt før. */
+  const kanVaereGittFoer = $derived(
+    varsleneIKravet
+      ? KRAVETS_VARSLER.filter((h) =>
+          h === '34.1.2' ? vederlagsvarselet === null : !!v.saerskilt && girSaerskilt
+        )
+      : []
+  );
+  const foerKravet = $derived(varsleneFoerKravet(v, kanVaereGittFoer));
+  const vederlagsvalg = $derived(kravetsVarselvalg(v, '34.1.2'));
+  const saerskiltvalg = $derived(kravetsVarselvalg(v, '34.1.3'));
+  const saerskiltFoerKravet = $derived(
+    kanVaereGittFoer.includes('34.1.3') && saerskiltvalg.art === 'dokument'
+  );
+  const saerskiltGitt = $derived(saerskiltFoerKravet ? saerskiltvalg.dato : '');
+  const kravkommandoen = $derived(
+    vederlagskravet(v, varslene, kanOppgiDatoen && !saerskiltFoerKravet)
+  );
+  const kommando = $derived(
+    foerKravet.length ? { ...kravkommandoen, varsler: foerKravet } : kravkommandoen
+  );
+  const vedlegg = $derived(
+    new Map([
+      ...vedleggIKravet(v, varslene),
+      ...vedleggskart(kanVaereGittFoer.flatMap((h) => kravetsVarselvalg(v, h).vedlegg)),
+    ])
+  );
   const varselkolonner = $derived(
     lagtTil ? KRAVSKJEMA.varselkolonnerLagtTil : KRAVSKJEMA.varselkolonner
   );
@@ -296,6 +340,7 @@
     await aapne(p);
   }
   async function fjernNy(p: Kravpostvalg) {
+    if (varsleneIKravet) fjernVarselvalget(v, p.noekkel);
     v.poster = v.poster.filter((q) => q !== p);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
@@ -332,6 +377,7 @@
     await fokuser(() => document.getElementById(id('endre-saerskilt')));
   }
   async function fjernSaerskilt() {
+    if (varsleneIKravet) fjernVarselvalget(v, '34.1.3');
     v.saerskilt = null;
     saerskiltAapen = false;
     await fokuser(() => document.getElementById(id('legg-til-saerskilt')));
@@ -346,9 +392,17 @@
     iSporet.filter((q) => !v.poster.some((x) => x !== p && x.id === q.id));
 
   // Det som mangler vises først når TE har prøvd å se brevet (MM-U32).
-  const mangler = $derived(
-    manglerIKravet(v, varslene, uid, navnet, kanOppgiDatoen ? sendesDato : null)
-  );
+  const mangler = $derived([
+    ...manglerIKravet(
+      v,
+      varslene,
+      uid,
+      navnet,
+      kanOppgiDatoen ? saerskiltGitt || sendesDato : null,
+      { gittFoer: !!saerskiltGitt, oppgisSelv: varsleneIKravet ? oppgisSelv : undefined }
+    ),
+    ...manglerIVarslene(v, kanVaereGittFoer, uid, oppgisSelv),
+  ]);
   const iVarselseksjonen = (m: Mangel) =>
     /-(varsel|type|dato|dokument)-/.test(m.felt) || m.felt === id('klar-over');
   const iSaerskilt = (m: Mangel) => m.post === SAERSKILT;
@@ -360,7 +414,16 @@
     return mangler.length ? id('varslene') : null;
   });
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
-  const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
+  const manglerPaaRaden = (rad: string) =>
+    mangler.filter(
+      (m) =>
+        iVarselseksjonen(m) &&
+        (m.felt.endsWith(`-${rad}`) || (rad === '34.1.3' && m.felt === id('klar-over')))
+    );
+  const feil = (felt: string): string | null => {
+    const m = mangler.find((x) => x.felt === id(felt));
+    return radene.viserMangelen(m) ? feltfeil(m) : flyt.feil(m);
+  };
   let oppsummering = $state<HTMLElement | null>(null);
 
   async function gaaTil(m: Mangel, e: Event) {
@@ -368,6 +431,13 @@
     if (iSaerskilt(m)) {
       e.preventDefault();
       await aapneSaerskilt(m.felt);
+      return;
+    }
+    const rad = varsleneIKravet && gittFoerRadene.find((x) => manglerPaaRaden(x).includes(m));
+    if (rad) {
+      e.preventDefault();
+      radene.aapne(rad);
+      await fokuser(() => document.getElementById(m.felt));
       return;
     }
     if (m.post === null) return;
@@ -475,10 +545,43 @@
     if (valgt.art === 'saken' && valgt.varsel)
       return varselI(iSaken.find((x) => x.id === valgt.varsel)?.dokument ?? null);
     if (valgt.art === 'saken') return KRAVSKJEMA.ikkeValgt;
+    if (varsleneIKravet && p.varsel.art !== 'kravet') return gittFoerTekst(valgt);
     if (p.varsel.art !== 'kravet' && valgt.art === 'dokument' && valgt.dato)
       return KRAVSKJEMA.gittIDokumentet(valgt.type, valgt.dato);
     return gisNaa;
   }
+  const gittFoerTekst = (valgt: Varselvalg) =>
+    valgt.art === 'dokument' && valgt.dato && valgt.type
+      ? KRAVSKJEMA.gittIDokumentetKort(valgt.type, valgt.dato)
+      : KRAVSKJEMA.gittFoerRad;
+  /**
+   * VS-U98: det tidligste dokumentet i skjemaet som også regnes som varsel etter punkt 34.1.2.
+   * Skjemaet sier det fordi brevet, som kjernen lager, gjør det.
+   */
+  const regnesOgsaa = $derived.by(() => {
+    if (!kanVaereGittFoer.includes('34.1.2') || varselEtter3412KrevesIkke(sakenNaa(u))) return null;
+    const eget = vederlagsvalg.dato;
+    return (
+      [
+        ...(saerskiltFoerKravet ? [{ hva: KRAVSKJEMA.denSaerskilte, valgt: saerskiltvalg }] : []),
+        ...med.flatMap((p) => {
+          const vs = varselFor(p);
+          const valgt = gjeldendeVarselvalg(v, p, vs);
+          return vs?.art === 'kravet' && valgt.art === 'dokument'
+            ? [{ hva: navnet(p), valgt }]
+            : [];
+        }),
+      ]
+        .filter(({ valgt }) => valgt.dato && valgt.type && (!eget || valgt.dato < eget))
+        .sort((a, b) => a.valgt.dato.localeCompare(b.valgt.dato))[0] ?? null
+    );
+  });
+  /** Varselet etter punkt 34.1.2 er gitt i et dokument, og ikke i brevet. */
+  const vederlagsvarseletErGitt = $derived(gittFoer('34.1.2') || !!regnesOgsaa);
+  /** Datoen varselet etter punkt 34.1.2 er gitt: dokumentet i skjemaet, ellers dagen kravet sendes. */
+  const vederlagsvarselDato = $derived(
+    regnesOgsaa?.valgt.dato ?? (gittFoer('34.1.2') ? vederlagsvalg.dato : sendesDato)
+  );
   const smaa = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
   const medDokument = (p: Kravpostvalg) =>
     med.filter((q) => q !== p && q.varsel.art === 'dokument' && varselFor(q)?.art === 'kravet');
@@ -515,6 +618,47 @@
   );
   // U-3 i BF-51: i det første kravet står varselet etter punkt 34.1.3 fra før som egen rad.
   const saerskiltFraFoer = $derived(!v.saerskilt && foerste && !!saerskiltvarselet);
+  /** Radene der TE har sagt at varselet er gitt før (#3224). */
+  const gittFoerRadene = $derived<string[]>([
+    ...kanVaereGittFoer.filter((h) => (v.varsler?.[h]?.art ?? 'kravet') !== 'kravet'),
+    ...postvarsler
+      .filter(
+        ({ p, vs }) =>
+          varsleneIKravet &&
+          vs.art === 'kravet' &&
+          !vs.velges?.length &&
+          !['kravet', 'ingen'].includes(p.varsel.art)
+      )
+      .map(({ p }) => p.noekkel),
+  ]);
+  function gittFoer(rad: string) {
+    return gittFoerRadene.includes(rad);
+  }
+  // Et utkast åpnes med radene som ikke er ferdige.
+  const radene = gittFoerRader({
+    id,
+    mangler: manglerPaaRaden,
+    aapne: untrack(() => gittFoerRadene.filter((rad) => manglerPaaRaden(rad).length)),
+  });
+  async function siGittFoer(rad: string) {
+    byttVarselvalget(v, rad, varselvalgetGittFoer(v, rad));
+    await radene.endre(rad);
+  }
+  async function giIBrevet(rad: string) {
+    byttVarselvalget(v, rad, tomtVarselvalg());
+    await radene.angre(rad);
+  }
+  /** Dokumentet står i sin egen rad i skjemaet, der det kan endres. */
+  function oppgisSelv(rad: string) {
+    return gittFoer(rad) && varselvalgetPaa(v, rad)?.art === 'dokument';
+  }
+  // En post som trekkes eller ikke lenger trenger varselet, har fortsatt dokumentet i utkastet.
+  $effect(() => {
+    if (!varsleneIKravet) return;
+    const med = new Set(gittFoerRadene);
+    const uten = [...KRAVETS_VARSLER, ...v.poster.map((p) => p.noekkel)].filter((x) => !med.has(x));
+    untrack(() => uten.forEach((rad) => beholdDokumentet(v, rad)));
+  });
   const antallVarsler = $derived(
     1 + (v.saerskilt || saerskiltFraFoer ? 1 : 0) + postvarsler.length + utenKravpost.length
   );
@@ -529,8 +673,8 @@
   const sendtLinjeFor = (hjemmel: '34.1.2' | '34.1.3') =>
     sendtLinje(sporvarslene.find((x) => x.hjemmel === hjemmel));
   const iBrevet = $derived(
-    (vederlagsvarselet === null ? 1 : 0) +
-      (v.saerskilt && girSaerskilt ? 1 : 0) +
+    (vederlagsvarselet === null && !vederlagsvarseletErGitt ? 1 : 0) +
+      (v.saerskilt && girSaerskilt && !gittFoer('34.1.3') ? 1 : 0) +
       postvarsler.filter(
         ({ p, vs }) =>
           vs.art === 'kravet' && ['kravet', 'ingen'].includes(gjeldendeVarselvalg(v, p, vs).art)
@@ -620,6 +764,17 @@
           ]
         : [];
     }),
+    ...foerKravet.flatMap(({ hjemmel, dokument }) =>
+      dokument.sendt
+        ? [
+            {
+              naar: dokument.sendt,
+              hva: KRAVSKJEMA.varselnavn[hjemmel],
+              kilde: KRAVSKJEMA.oppgisIKravet,
+            },
+          ]
+        : []
+    ),
     // U-2 i BF-48: datoen i posten etter § 34.1.3, når kravet gir varselet.
     ...(kanOppgiDatoen && v.saerskilt?.klarOver
       ? [
@@ -957,6 +1112,160 @@
   </div>
 {/snippet}
 
+<!-- #3224: lenken til unntaket, lik for alle varslene i kravet. -->
+{#snippet erGittFoer(rad: string, navn: string, tekst: string = KRAVSKJEMA.gittFoerNavn)}
+  <Knapp
+    variant="lenke"
+    iFlukt
+    id={id(`erGittFoer-${rad}`)}
+    aria-describedby={navn}
+    onclick={() => siGittFoer(rad)}>{tekst}</Knapp
+  >
+{/snippet}
+
+<!-- Det som er registrert på en lukket rad, under setningen om dokumentet. -->
+{#snippet registrertPaaRaden(rad: string, gjelder: Varselvalg)}
+  {#if !radene.erAapen(rad)}
+    {#each gjelder.art === 'dokument' ? gjelder.vedlegg : [] as fil (fil.vedlegg_id)}
+      <p class="dempet filnavn">{fil.filnavn}</p>
+    {/each}
+  {/if}
+{/snippet}
+
+{#snippet gittFoerRaden(
+  rad: string,
+  navn: string,
+  iSporet: Kravpostvarsel[] = [],
+  datofelt?: Snippet
+)}
+  {#if radene.erAapen(rad)}
+    <div class="varselvalgene">{@render varseletGittFoer(rad, navn, iSporet, datofelt)}</div>
+  {:else}
+    <span class="endre-varselet"
+      ><Knapp
+        variant="lenke"
+        dempet
+        id={id(`endre-varsel-${rad}`)}
+        aria-describedby={navn}
+        onclick={() => radene.endre(rad)}>{KRAVSKJEMA.endre}</Knapp
+      ></span
+    >
+  {/if}
+{/snippet}
+
+<!-- #3224: unntaket åpnet på raden, med spørsmålene om dokumentet og veien tilbake. -->
+{#snippet varseletGittFoer(
+  rad: string,
+  navn: string,
+  iSporet: Kravpostvarsel[],
+  datofelt?: Snippet
+)}
+  {@const valg = varselvalgetPaa(v, rad)!}
+  {@const andre = dokumenteneIUtkastet(v, rad)}
+  {@const som = valg.art === 'samme' && !oppgisSelv(valg.som ?? '') ? valg.som : null}
+  {@const beholdt = andre.find((x) => x.som === som)?.dokument}
+  <div
+    class="varselvalg gittfoer"
+    id={id(`gittfoer-${rad}`)}
+    role="group"
+    aria-label={KRAVSKJEMA.gittFoerNavn}
+    aria-describedby={navn}
+  >
+    {#if iSporet.length || andre.length}
+      <Valg
+        navn={id(`varsel-${rad}`)}
+        spoersmaal={KRAVSKJEMA.gittFoerSpoersmaal}
+        stablet
+        lett
+        valg={[
+          ...iSporet.map((x) => {
+            const b = brevMed(x.dokument);
+            return {
+              verdi: `saken:${x.id}`,
+              tekst: b ? KRAVSKJEMA.varseletMedArbeid(b, x.arbeid) : x.id,
+            };
+          }),
+          ...andre.map((x) => ({
+            verdi: `samme:${x.som}`,
+            tekst: KRAVSKJEMA.dokumentvalget(
+              x.dokument.type,
+              x.dokument.dato,
+              x.dokument.vedlegg.map((d) => d.filnavn)
+            ),
+          })),
+          { verdi: 'dokument', tekst: KRAVSKJEMA.annetDokument },
+        ]}
+        bind:verdi={
+          () =>
+            valg.art === 'samme'
+              ? `samme:${valg.som}`
+              : valg.art === 'saken'
+                ? `saken:${valg.varsel}`
+                : valg.art,
+          (x) => {
+            if (!x) return;
+            const [art, hva] = [x.split(':')[0], x.slice(x.indexOf(':') + 1)];
+            if (art === 'samme') byttVarselvalget(v, rad, { ...tomtVarselvalg(), art, som: hva });
+            else if (art === 'saken')
+              byttVarselvalget(v, rad, { ...tomtVarselvalg(), art, varsel: hva });
+            else if (valg.art !== 'dokument') byttVarselvalget(v, rad, dokumentetPaaRaden(v, rad));
+          }
+        }
+        feil={feil(`varsel-${rad}`)}
+      />
+    {/if}
+    {#if valg.art === 'dokument' || beholdt}
+      {@const dokument = beholdt ?? valg}
+      {@const endre = (x: Varselvalg) => {
+        if (som && v.beholdt?.[som]) v.beholdt[som].dokument = x;
+        else settVarselvalget(v, rad, x);
+      }}
+      <Korrespondansen
+        id={(felt) => id(korrespondansenoekkel('varsel', felt, rad))}
+        bind:valg={() => dokument, endre}
+        feil={(felt) => feil(korrespondansenoekkel('varsel', felt, rad))}
+        {grense}
+        dokumentetNaar={KRAVSKJEMA.dokumentetNaar}
+        kapittelB
+      >
+        {#snippet etterTypen()}
+          <Sammekorrespondanse
+            navn={id(`varsel-samme-${rad}`)}
+            hva="varsel"
+            {u}
+            part={kjernesak.part}
+            bind:valg={() => dokument, endre}
+          />
+        {/snippet}
+      </Korrespondansen>
+    {/if}
+    {@render datofelt?.()}
+    <div class="postfot">
+      <Knapp variant="primaer" onclick={() => radene.lukk(rad)}>{KRAVSKJEMA.ferdig}</Knapp>
+      <Knapp variant="lenke" dempet iFlukt onclick={() => giIBrevet(rad)}
+        >{KRAVSKJEMA.giIBrevet}</Knapp
+      >
+    </div>
+  </div>
+{/snippet}
+
+{#snippet klarOverFelt()}
+  <Datofelt
+    id={id('klar-over')}
+    etikett={KUNNSKAPSDATO.etikett}
+    hjelp={KUNNSKAPSDATO.hjelp}
+    maks={sendesDato}
+    valgfri
+    bind:verdi={
+      () => v.saerskilt?.klarOver ?? '',
+      (x) => {
+        if (v.saerskilt) v.saerskilt.klarOver = x;
+      }
+    }
+    feil={feil('klar-over')}
+  />
+{/snippet}
+
 <Brevskjema
   id={id('tittel')}
   tittel={KRAVTITTEL.vederlag}
@@ -1174,12 +1483,27 @@
             </div>
             <div class="brevet">
               <span class="visually-hidden">{varselkolonner[2]}:</span>
-              <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
+              {#if vederlagsvarseletErGitt}
+                <p>
+                  {gittFoerTekst(regnesOgsaa?.valgt ?? vederlagsvalg)}
+                </p>
+                {#if regnesOgsaa}
+                  <p class="dempet">{KRAVSKJEMA.regnesOgsaa(regnesOgsaa.hva)}</p>
+                {/if}
+                {#if gittFoer('34.1.2')}
+                  {#if regnesOgsaa && vederlagsvalg.type && vederlagsvalg.dato}
+                    <p>{KRAVSKJEMA.ogsaaGittI(vederlagsvalg.type, vederlagsvalg.dato)}</p>
+                  {/if}
+                  {@render registrertPaaRaden('34.1.2', vederlagsvalg)}
+                {/if}
+              {:else}
+                <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
+              {/if}
               {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
                 <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
               {/if}
               <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
-              {#if vederlagsvarselet === null && klarOver && klarOver.dato <= sendesDato}
+              {#if vederlagsvarselet === null && klarOver && vederlagsvarselDato && klarOver.dato <= vederlagsvarselDato}
                 <Datorader
                   rader={[
                     {
@@ -1187,23 +1511,34 @@
                       verdi: dato(klarOver.dato),
                     },
                     {
-                      navn: lagtTil ? KRAVSKJEMA.datorader.varslet : KRAVSKJEMA.datorader.varsles,
-                      verdi: dato(sendesDato),
+                      navn:
+                        lagtTil || vederlagsvarseletErGitt
+                          ? KRAVSKJEMA.datorader.varslet
+                          : KRAVSKJEMA.datorader.varsles,
+                      verdi: dato(vederlagsvarselDato),
                     },
                     {
                       navn: KRAVSKJEMA.datorader.tidBrukt,
                       verdi: KRAVSKJEMA.datorader.kalenderdager(
-                        kalenderdager(klarOver.dato, sendesDato)
+                        kalenderdager(klarOver.dato, vederlagsvarselDato)
                       ),
                       sum: true,
                     },
                   ]}
                 />
               {/if}
-              {#if vederlagsvarselet === null && !lagtTil}
+              {#if vederlagsvarselet === null && !lagtTil && !vederlagsvarseletErGitt}
                 <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
               {/if}
-              {#if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
+              {#if kanVaereGittFoer.includes('34.1.2')}
+                {#if !gittFoer('34.1.2')}
+                  {@render erGittFoer(
+                    '34.1.2',
+                    id('varselnavn-34.1.2'),
+                    regnesOgsaa ? KRAVSKJEMA.gittIAnnet : undefined
+                  )}
+                {/if}
+              {:else if foerste && vederlagsvarselet === null && kanRegistrereVarsel && onvarsle}
                 <Knapp
                   variant="lenke"
                   iFlukt
@@ -1212,6 +1547,9 @@
                 >
               {/if}
             </div>
+            {#if gittFoer('34.1.2')}
+              {@render gittFoerRaden('34.1.2', id('varselnavn-34.1.2'))}
+            {/if}
           </li>
           {#if saerskiltFraFoer && saerskiltvarselet}
             <li class="varselrad" id={id('varsel-34.1.3')}>
@@ -1230,12 +1568,23 @@
             <li class="varselrad" id={id('varsel-34.1.3')}>
               <span class="punkt">34.1.3</span>
               <div class="hva">
-                <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
+                <h4 id={id('varselnavn-34.1.3')}>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
                 <p class="dempet">{KRAVSKJEMA.gjelderSaerskilt}</p>
               </div>
               <div class="brevet">
                 <span class="visually-hidden">{varselkolonner[2]}:</span>
-                <p>{varselI(saerskiltI, saerskiltI === null)}</p>
+                {#if gittFoer('34.1.3')}
+                  <p>{gittFoerTekst(saerskiltvalg)}</p>
+                  {@render registrertPaaRaden('34.1.3', saerskiltvalg)}
+                  {#if kanOppgiDatoen && v.saerskilt?.klarOver && !radene.erAapen('34.1.3')}
+                    <p class="dempet">{KRAVSKJEMA.klarOverUtgiftene(v.saerskilt.klarOver)}</p>
+                  {/if}
+                {:else}
+                  <p>{varselI(saerskiltI, saerskiltI === null)}</p>
+                  {#if kanVaereGittFoer.includes('34.1.3')}
+                    {@render erGittFoer('34.1.3', id('varselnavn-34.1.3'))}
+                  {/if}
+                {/if}
                 {#if !kanOppgiDatoen}
                   <p class={sisteKunnskapsdato ? 'dempet' : 'virkning'}>
                     {KUNNSKAPSDATO.fast(sisteKunnskapsdato)}
@@ -1250,32 +1599,29 @@
                   {/if}
                 {/if}
               </div>
-              {#if kanOppgiDatoen && v.saerskilt}
+              {#if gittFoer('34.1.3')}
+                {@render gittFoerRaden(
+                  '34.1.3',
+                  id('varselnavn-34.1.3'),
+                  [],
+                  kanOppgiDatoen ? klarOverFelt : undefined
+                )}
+              {:else if kanOppgiDatoen && v.saerskilt}
                 <div class="varselvalgene">
-                  <Datofelt
-                    id={id('klar-over')}
-                    etikett={KUNNSKAPSDATO.etikett}
-                    hjelp={KUNNSKAPSDATO.hjelp}
-                    maks={sendesDato}
-                    valgfri
-                    bind:verdi={
-                      () => v.saerskilt?.klarOver ?? '',
-                      (x) => {
-                        if (v.saerskilt) v.saerskilt.klarOver = x;
-                      }
-                    }
-                    feil={feil('klar-over')}
-                  />
+                  {@render klarOverFelt()}
                 </div>
               {/if}
             </li>
           {/if}
           {#each postvarsler as { p, vs } (p.noekkel)}
+            {@const navn = `${id(`varselnavn-${p.noekkel}`)} ${id(`gjelder-${p.noekkel}`)}`}
             <li class="varselrad" id={id(`varselrad-${p.noekkel}`)}>
               <span class="punkt">{vs.hjemmel}</span>
               <div class="hva">
-                <h4>{KRAVSKJEMA.varselnavn[vs.hjemmel]}</h4>
-                <p class="dempet">{KRAVSKJEMA.gjelderPost(navnet(p))}</p>
+                <h4 id={id(`varselnavn-${p.noekkel}`)}>{KRAVSKJEMA.varselnavn[vs.hjemmel]}</h4>
+                <p class="dempet" id={id(`gjelder-${p.noekkel}`)}>
+                  {KRAVSKJEMA.gjelderPost(navnet(p))}
+                </p>
               </div>
               <div class="brevet">
                 <span class="visually-hidden">{varselkolonner[2]}:</span>
@@ -1283,11 +1629,24 @@
                 {#if vs.art === 'kravet' && gjeldendeVarselvalg(v, p, vs).art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel)}
                   <p class="dempet">{KRAVSKJEMA.utenKravpost(vs.hjemmel)}</p>
                 {/if}
+                {#if gittFoer(p.noekkel)}
+                  {@render registrertPaaRaden(p.noekkel, gjeldendeVarselvalg(v, p, vs))}
+                {:else if varsleneIKravet && vs.art === 'kravet' && !vs.velges?.length}
+                  {@render erGittFoer(p.noekkel, navn)}
+                {/if}
               </div>
               {#if vs.art === 'kravet' && vs.velges?.length}
                 <div class="varselvalgene">
                   {@render hvilketAvVarslene(p, vs.hjemmel, vs.velges)}
                 </div>
+              {:else if varsleneIKravet}
+                {#if gittFoer(p.noekkel)}
+                  {@render gittFoerRaden(
+                    p.noekkel,
+                    navn,
+                    kanViseTil.filter((x) => x.hjemmel === vs.hjemmel)
+                  )}
+                {/if}
               {:else if vs.art === 'kravet' && aapentVarsel !== p.noekkel}
                 <Knapp
                   variant="lenke"
@@ -1303,7 +1662,7 @@
                   }}>{KRAVSKJEMA.endre}</Knapp
                 >
               {/if}
-              {#if vs.art === 'kravet' && !vs.velges?.length && aapentVarsel === p.noekkel}
+              {#if !varsleneIKravet && vs.art === 'kravet' && !vs.velges?.length && aapentVarsel === p.noekkel}
                 <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>
               {/if}
             </li>
@@ -1580,6 +1939,13 @@
   }
   .brevet .dempet {
     font-size: 12px;
+  }
+  /* Trykkflaten på 44 px strekker seg over linja, så «Endre» står på linja med setningen. */
+  .endre-varselet {
+    margin-block: -12px;
+  }
+  .filnavn {
+    overflow-wrap: anywhere;
   }
   /* En virkning eller en opplysning som mangler, er ikke metadata (system.md, «Fire nivåer blekk»). */
   .virkning {

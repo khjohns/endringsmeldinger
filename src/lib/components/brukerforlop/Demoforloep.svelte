@@ -20,6 +20,7 @@
     type Demosak,
     type Startjournal,
   } from '#lib/kjernesak/demosak.ts';
+  import { medVarsleneIKravet, sendMedVarslene } from '#lib/kjernesak/varsleneikravet.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
   import { dato } from '#lib/components/varden/tekster/format.ts';
   import { dokumenterI, lesJournal } from '#kjerne/format/leser.ts';
@@ -31,6 +32,7 @@
     punkt,
     Skjema = NySak,
     panel = true,
+    varsleneIKravet = false,
     onpunkt,
     onstart,
     nySakLenke,
@@ -45,6 +47,8 @@
     sakslenke?: (sakId: string) => string;
     Skjema?: typeof NySak;
     panel?: boolean;
+    /** Prøver kravet med varslene gitt før (#3224). */
+    varsleneIKravet?: boolean;
     onpunkt: (punkt: string) => void;
     /** Kalles med saken hver gang forløpet starter, så en test kan lese journalen. */
     onstart?: (demosak: Demosak, kjernesak: Kjernesak) => void;
@@ -75,11 +79,11 @@
       prosjektId: DEMOPROSJEKT,
       part: demosak.part,
       hent: demosak.hent,
-      send: demosak.send,
+      send: varsleneIKravet ? sendMedVarslene(demosak) : demosak.send,
       lastOppVedlegg: demosak.lastOppVedlegg,
     });
     void kjernesak.last();
-    return kjernesak;
+    return varsleneIKravet ? medVarsleneIKravet(kjernesak, demosak) : kjernesak;
   }
 
   /** G-12 i BF-46. En aksept eller et trekk har sporet til kravet eller svaret det gjelder. */

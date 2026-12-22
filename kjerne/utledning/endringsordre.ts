@@ -8,8 +8,16 @@
  */
 
 import { etterEndringsordren } from '../format/brevet.ts';
+import { ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { ENDRINGSORDRE, type Dokument, type Domenehendelse, type Utsagn } from '../typer.ts';
+import { innholdIVederlaget } from '../spor/vederlag/format.ts';
+import {
+  ENDRINGSORDRE,
+  type Dokument,
+  type Domenehendelse,
+  type Kravet,
+  type Utsagn,
+} from '../typer.ts';
 import type { Utledning } from './typer.ts';
 import { ikkeForstaatt } from './utled.ts';
 
@@ -38,6 +46,33 @@ export const utsagneneIEndringsordren = (d: Dokument): Map<string, UtsagnIEndrin
   new Map(
     d.utsagn.flatMap((u) => (u.art === 'post' || u.art === 'avslag' ? [[u.id, u] as const] : []))
   );
+
+/** Navnet posten har i brevet med endringsordren: V1, F2 (EO-U49 punkt 21). */
+export function postensNavn(
+  brevet: Iterable<UtsagnIEndringsordren>,
+  post: Extract<UtsagnIEndringsordren, { art: 'post' }>
+): string {
+  const iSporet = [...brevet].filter((x) => x.art === 'post' && x.spor === post.spor);
+  return ENDRINGSORDRENS_ORD.poster.navn(post.spor, iSporet.indexOf(post) + 1);
+}
+
+/**
+ * Kravene og kravpostene i KOE-en en endringsordre tar stilling til (EO-U49 punkt 69): kravpostene
+ * og produktivitetsposten i vederlagskravet, og fristkravet, når kravet ikke er trukket.
+ */
+export function gjeldendeKravene(u: Utledning): Kravet[] {
+  const { vederlag: v, frist: f } = u.spor;
+  const kravene: Kravet[] = [];
+  if (!v.trukket && v.gjeldendeKrav) {
+    const innhold = innholdIVederlaget(v.gjeldendeKrav);
+    for (const p of innhold.kravposter)
+      kravene.push({ spor: 'vederlag', gjelder: p.id, betegnelse: p.betegnelse });
+    if (innhold.saerskilt.produktivitet)
+      kravene.push({ spor: 'vederlag', gjelder: v.gjeldendeKrav.id, saerskilt: 'produktivitet' });
+  }
+  if (!f.trukket && f.gjeldendeKrav) kravene.push({ spor: 'frist', gjelder: f.gjeldendeKrav.id });
+  return kravene;
+}
 
 /** En KOE som bestrider utsagn i endringsordren, etter henvisningsraden i EO-saken (EO-U54). */
 export interface BestridtI {

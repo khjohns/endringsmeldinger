@@ -491,6 +491,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
             'boardet for kommentaren, som også kan være boardet i topickoblingen (#972 punkt 8)',
           ],
           'koe_drift.registrer_prosjekt': [4, 'skriver koblingen'],
+          'koe_drift.kontraktsoversikt': [1, 'viser driften boardet på koblingen'],
         };
         const svar = await base.pool.request().query<{ navn: string; definisjon: string }>(
           `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn,

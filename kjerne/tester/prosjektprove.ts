@@ -3,7 +3,7 @@
  * Skriptet lager krav om endringsordre, endringsordrer med fradrag, bestridelser og endringsordrer
  * som erstatter, fra et frø og andelene i `ANDELER`, og sender dem som kommandoer. Det skriver hva
  * kjernen avviste, hvor lange kjedene ble, og om tellingen stemmer med skriptets eget regnskap.
- * Et avvik, eller et tall kjernen ikke gir, gir utgangskoden 1.
+ * Et avvik gir utgangskoden 1.
  *
  * Prosjektet er konstruert. Andelene er antakelser, ikke målinger, så prøven viser hvordan
  * modellen oppfører seg under dem, og ikke hvordan et ekte prosjekt ser ut. Skriptets regnskap
@@ -14,6 +14,7 @@
  *   node kjerne/tester/prosjektprove.ts [--koe 300] [--froe 1] [--runder 2] [--flere 0.5] [--bestrides 0.15]
  */
 
+import type { Rapportsummer } from '../utledning/rapport.ts';
 import { minnebane, type Bane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { Kjoering } from './kjoerer.ts';
@@ -378,24 +379,24 @@ const ventetUenighet = regnes.reduce(
 );
 
 const t = await k.telling();
+const bestridende = t.koene.filter((x) => x.bestridelse);
 const tall = (oere: bigint): number => Number(oere) / 100;
 const linjer: [string, number, number][] = [
   ['Summen av endringsordrene', ventetEo, tall(t.summenAvEndringsordrene)],
   ['Summen av kravene', ventetKrav, tall(t.summenAvKravene)],
   ['Uenigheten om endringsordrene', ventetUenighet, tall(t.uenigheten.sum)],
 ];
-/** `null` er et tall kjernen ikke gir. */
-const antall: [string, number, number | null][] = [
-  ['Poster uten beløp', utenBeloep.filter((u) => !u.fradrag).length, null],
-  ['Fradrag uten beløp', utenBeloep.filter((u) => u.fradrag).length, null],
-  ['Krav som bestrider og står for seg', aapneBestridelser.length, t.bestridende.length],
+const antall: [string, number, number][] = [
+  ['Poster uten beløp', utenBeloep.filter((u) => !u.fradrag).length, t.posterUtenBeloep],
+  ['Fradrag uten beløp', utenBeloep.filter((u) => u.fradrag).length, t.fradragUtenBeloep],
+  ['Krav som bestrider og står for seg', aapneBestridelser.length, bestridende.length],
   [
     'Krav der differansen ikke kan regnes',
     aapneBestridelser.length - regnes.length,
     t.uenigheten.kanIkkeRegnes,
   ],
-  ['Krav uten beløp', utenfor.filter((x) => x.beloep === null).length, t.kravUtenBeloep.length],
-  ['Kravposter uten beløp', utenfor.reduce((a, x) => a + x.utenBeloep, 0), null],
+  ['Krav uten beløp', utenfor.filter((x) => x.beloep === null).length, t.kravUtenBeloep],
+  ['Kravposter uten beløp', utenfor.reduce((a, x) => a + x.utenBeloep, 0), t.kravposterUtenBeloep],
   [
     'Krav om fristforlengelse',
     krav.filter((x) => x.frist && !x.bestrider.length && !x.iEndringsordre).length,
@@ -404,16 +405,80 @@ const antall: [string, number, number | null][] = [
   ['Endringsordrer med fristforlengelse', medFristpost.size, t.fristen.endringsordrer],
 ];
 
-const ulike = t.bestridende.flatMap((b) => {
+const ulike = bestridende.flatMap((b) => {
   const x = krav.find((y) => baner.get(y.kode)!.sakId === b.sak)!;
   if (!aapneBestridelser.includes(x))
     return [`${x.kode} er trukket, og kjernen fører det blant kravene som bestrider`];
-  if (b.kanIkkeRegnes === !regnes.includes(x)) return [];
+  if (b.bestridelse!.differansene.some((d) => d.beloep === null) === !regnes.includes(x)) return [];
   const bestridt = x.bestrider.map(
     (u) => `${u.navn} i ${u.eo} (${u.avslag ? 'avslag' : (u.beloep ?? 'uten beløp')})`
   );
   return [`${x.kode} krever ${x.beloep ?? 'uten beløp'} mot ${bestridt.join(' og ')}`];
 });
+
+/* ── Radene i rapporten mot summene i den (#3098) ── */
+const rapport = await k.rapporten('2026-12-31');
+const hele = rapport.hele_prosjektet;
+const iGruppene = (f: (s: Rapportsummer) => number): number =>
+  rapport.gruppene.reduce((a, g) => a + f(g.summer), 0);
+const postrader = rapport.endringsordrene.flatMap((e) => e.poster);
+const avRadene: [string, number, number][] = [
+  ['Krevd: gruppene', hele.krevd.sum, iGruppene((x) => x.krevd.sum)],
+  [
+    'Krevd: radene',
+    hele.krevd.sum,
+    rapport.koene
+      .filter((x) => x.vederlag.stilling === 'krevd')
+      .reduce((a, x) => a + x.vederlag.krav!.beloep!, 0),
+  ],
+  [
+    'I endringsordrer: gruppene',
+    hele.i_endringsordrer.sum,
+    iGruppene((x) => x.i_endringsordrer.sum),
+  ],
+  [
+    'I endringsordrer: radene for postene',
+    hele.i_endringsordrer.sum,
+    postrader.reduce((a, p) => a + p.telles, 0),
+  ],
+  ['Uenigheten: gruppene', hele.uenighet.sum, iGruppene((x) => x.uenighet.sum)],
+  [
+    'Uenigheten: radene',
+    hele.uenighet.sum,
+    rapport.koene
+      .flatMap((x) => x.bestrider?.differansene ?? [])
+      .reduce((a, d) => a + (d.differanse ?? 0), 0),
+  ],
+  [
+    'Uenigheten: kjedene',
+    hele.uenighet.sum,
+    rapport.kjedene
+      .flatMap((x) => x.regnestykker)
+      .reduce((a, r) => a + (r.art === 'uenighet' ? (r.differanse ?? 0) : 0), 0),
+  ],
+];
+
+/**
+ * Utsagnene som skal stå i én kjede hver: bestridt, erstattet eller erstatter, eller svarer på et
+ * vederlagskrav i en KOE som bestrider eller har bestridt (U-18 i BF-53).
+ */
+const harBestridt = new Set(
+  krav.filter((x) => x.bestrider.length && !x.trukket).map((x) => x.kode)
+);
+const iKjedeneEtterRadene = rapport.endringsordrene
+  .flatMap((e) => [...e.poster, ...e.fristposter, ...e.avslag])
+  .filter(
+    (x) =>
+      x.bestridt_i ||
+      x.erstattet_av.length ||
+      x.erstatter.length ||
+      x.svarer_paa.some((s) => s.spor === 'vederlag' && harBestridt.has(k.kodeFor(s.sak_id)))
+  )
+  .map((x) => x.id);
+const iKjedene = rapport.kjedene
+  .flatMap((x) => x.ledd)
+  .flatMap((l) => (l.art === 'endringsordre' ? l.utsagn.map((x) => x.id) : []));
+const ulikeKjeder = [...iKjedene].sort().join() !== [...iKjedeneEtterRadene].sort().join();
 
 const arbeidene = [...new Set(krav.map((x) => x.arbeid))];
 const lengder = new Map<number, number>();
@@ -440,15 +505,27 @@ ut.push(
 for (const [navn, ventet, faktisk] of linjer)
   ut.push(`| ${navn} | ${kroner(ventet)} | ${kroner(faktisk)} | ${kroner(faktisk - ventet)} |`);
 for (const [navn, ventet, faktisk] of antall)
-  ut.push(
-    `| ${navn} | ${ventet} | ${faktisk ?? 'gis ikke'} | ${faktisk === null ? '–' : faktisk - ventet} |`
-  );
+  ut.push(`| ${navn} | ${ventet} | ${faktisk} | ${faktisk - ventet} |`);
 if (ulike.length)
   ut.push(
     '',
     'Kravene som bestrider, der skriptet og kjernen er uenige:',
     ...ulike.map((u) => `- ${u}`)
   );
+ut.push(
+  '',
+  '## Summene i rapporten mot radene',
+  '',
+  '| Tall | Summen | Radene | Avvik |',
+  '| --- | ---: | ---: | ---: |',
+  ...avRadene.map(
+    ([navn, summen, radene]) =>
+      `| ${navn} | ${kroner(summen)} | ${kroner(radene)} | ${kroner(radene - summen)} |`
+  ),
+  '',
+  `Utsagnene i kjedene: ${iKjedene.length}, og ${iKjedeneEtterRadene.length} etter radene.`,
+  `Tilleggene i radene: ${postrader.filter((p) => p.tillegg).length}, og ${postrader.filter((p) => p.tillegg && p.tillegg.beloep === null).length} av dem kan ikke regnes.`
+);
 const antallet = (ut: Utsagn[]): string =>
   `${ut.length}, ${ut.filter((u) => u.erstattet).length} av dem erstattet og ${ut.filter(bestrides).length} bestridt`;
 const fradragene = utsagn.filter((u) => u.fradrag);
@@ -481,5 +558,9 @@ else {
     ut.push(`| ${n} | ${noekkel} |`);
 }
 console.log(ut.join('\n'));
-if ([...linjer, ...antall].some(([, ventet, faktisk]) => faktisk !== ventet) || ulike.length)
+if (
+  [...linjer, ...antall].some(([, ventet, faktisk]) => faktisk !== ventet) ||
+  ulike.length ||
+  ulikeKjeder
+)
   process.exitCode = 1;

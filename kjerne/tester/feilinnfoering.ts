@@ -2468,6 +2468,7 @@ const MUTASJONER: Mutasjon[] = [
       'et krav lagt til med kravskjemaet blir gjeldende krav, og byggherren svarer på det fra løsningen',
       'F-MM-U326f',
     ],
+    forutsetninger: [{ test: 'F-3231-7', melding: 'avvist: KRAVPOSTENE' }],
   },
   {
     id: 'F643',
@@ -10705,7 +10706,7 @@ const MUTASJONER: Mutasjon[] = [
         '      if (p.fradrag && p.gjelder.length)\n',
       ],
     ],
-    mal: ['F-3175-4b'],
+    mal: ['F-3175-4b', 'F-3185-7'],
   },
   {
     id: 'F3175f',
@@ -10733,7 +10734,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en KOE som bestrider utsagn i en endringsordre, legges til summen av kravene (EO-U59 regel 3)',
     fil: `${K}/utledning/telling.ts`,
-    endringer: [['    if (!u.bestridelsen) {\n', '    if (true) {\n']],
+    endringer: [["  if (bestrider) return 'bestrider';\n", '']],
     mal: ['F-3175-1', 'F-3175-2', 'F-3175-K5'],
   },
   {
@@ -10743,8 +10744,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/telling.ts`,
     endringer: [
       [
-        '          else if (!erFradrag(x)) bestridt += oere(x);',
-        '          else bestridt += oere(x);',
+        "      return x.art === 'post' && !erFradrag(x) ? oere(x) : 0n;",
+        "      return x.art === 'post' ? oere(x) : 0n;",
       ],
     ],
     mal: ['F-3175-4'],
@@ -10752,15 +10753,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175j',
     feilklasse:
-      'endringsordren med et fradrag med beløp som er erstattet av et fradrag uten beløp, er med i summen (EO-U59 regel 7, BM-5 B)',
+      'en post uten beløp holder de andre postene i endringsordren utenfor summen (EO-U64)',
     fil: `${K}/utledning/telling.ts`,
     endringer: [
       [
-        '    const medISummen = vederlag.every(harBeloep) && !fradragUtenBeloep;',
-        '    const medISummen = vederlag.every(harBeloep);',
+        '      telles: medBeloep.reduce((sum, p) => sum + oere(p), 0n),',
+        '      telles: utenBeloep.length ? 0n : medBeloep.reduce((sum, p) => sum + oere(p), 0n),',
       ],
     ],
-    mal: ['F-3175-4b'],
+    mal: ['F-3175-6', 'F-3185-8'],
   },
   {
     id: 'F3175k',
@@ -10800,8 +10801,8 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175o',
     feilklasse: 'et krav mot et fradrag med beløp har en kravpost uten fast beløp (EO-U58)',
-    fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [["    b.utsagn.some((x) => x.fradrag === 'med_beloep') &&\n", '    false &&\n']],
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['if (!etterBeregningsregel(p)) return null;', 'return null;']],
     mal: ['F-3175-4'],
   },
   {
@@ -10816,6 +10817,12 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F-3175-4'],
+    forutsetninger: [
+      { test: 'F-3175-4b', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3175-4c', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3185-7', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3185-8', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+    ],
   },
   {
     id: 'F3175q',
@@ -10841,10 +10848,10 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3175s',
     feilklasse:
       'grupper av poster som erstatter, og som overlapper, slås ikke sammen, så tillegget regnes for hver del (EO-U61)',
-    fil: `${K}/kommandoer/poster.ts`,
+    fil: `${K}/utledning/telling.ts`,
     endringer: [
       [
-        'grupper.filter((g) => ider.some((id) => g.erstattet.has(id)))',
+        'grupper.filter((g) => erstatter.some((id) => g.erstattet.has(id)))',
         'grupper.filter(() => false)',
       ],
     ],
@@ -11660,6 +11667,485 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [['  !mangler(d) && !(typeof d', '  mangler(d) && !(typeof d']],
     mal: ['dagene byggherren måtte forstå er et svar kjernen ikke godtar'],
+  },
+  {
+    id: 'F3185a',
+    feilklasse:
+      'en bestridt post uten beløp teller som 0 kr i differansen, i stedet for at den ikke kan regnes (EO-U59 regel 4, EO-U64)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        "      if (!x || (x.art === 'post' && !harBeloep(x))) return null;\n",
+        "      if (!x) return null;\n      if (x.art === 'post' && !harBeloep(x)) return 0n;\n",
+      ],
+    ],
+    mal: ['F-3185-1', 'F-3185-5'],
+  },
+  {
+    id: 'F3185b',
+    feilklasse: 'et fradrag uten beløp telles også blant postene uten beløp (EO-U64)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '        utenBeloep: ider(utenBeloep.filter((p) => !erFradrag(p))),',
+        '        utenBeloep: ider(utenBeloep),',
+      ],
+    ],
+    mal: ['F-3185-6'],
+  },
+  {
+    id: 'F3185c',
+    feilklasse:
+      'en kravpost uten fast beløp teller som 0 kr i differansen, i stedet for at den ikke kan regnes (EO-U59 regel 4)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        'krevdSamlet(kravposter.map((k) => k.krevd))',
+        'krevdSamlet(kravposter.map((k) => k.krevd ?? 0n))',
+      ],
+    ],
+    mal: ['F-3185-2'],
+  },
+  {
+    id: 'F3185d',
+    feilklasse:
+      'en KOE der bestridelsen er opphevet, står blant KOE-ene som bestrider (EO-U59 regel 3 og 6)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['    bestridelse: virker.length\n', '    bestridelse: u.bestridelsen\n']],
+    mal: ['F-3185-9'],
+  },
+  {
+    id: 'F3185e',
+    feilklasse:
+      'en differanse som ikke kan regnes, tar den andre vederlagsgruppen i KOE-en ut av uenigheten (EO-U59 regel 4)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        'sum: oerene(differansene.flat(), ',
+        'sum: oerene(differansene.filter((ds) => ds.every((d) => d.beloep !== null)).flat(), ',
+      ],
+    ],
+    mal: ['F-3185-5'],
+  },
+  {
+    id: 'F3186a',
+    feilklasse:
+      'en kravpost uten fast beløp telles ikke når kravet også har et fast beløp (MM-U45 punkt 2)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '    kravposterUtenBeloep: utenFastBeloep,',
+        '    kravposterUtenBeloep: sum === null ? utenFastBeloep : 0,',
+      ],
+    ],
+    mal: ['F-3186-1'],
+  },
+  {
+    id: 'F3098a',
+    feilklasse:
+      'et varsel i en KOE som bestrider, telles blant varslene, i stedet for å stå for seg (EO-U59 regel 3)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        "  if (bestrider) return 'bestrider';\n  if (!krav) return 'varslet';",
+        "  if (!krav) return 'varslet';\n  if (bestrider) return 'bestrider';",
+      ],
+    ],
+    mal: ['et varsel i en KOE som bestrider, står for seg'],
+  },
+  {
+    id: 'F3098b',
+    feilklasse:
+      'raden viser det byggherren godkjenner subsidiært, som det prinsipale når byggherren avviser forholdet (OV-U33, U-7 i BF-53)',
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [
+      [
+        '  return u.spor[spor].subsidiaer.length\n',
+        '  return u.spor[spor].subsidiaer.length > 9\n',
+      ],
+    ],
+    mal: ['når byggherren avviser forholdet'],
+  },
+  {
+    id: 'F3098c',
+    feilklasse:
+      'en endringsordre for flere forhold står under forholdet i den første saken (S-3 B i BF-53)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['andre.length || forst === null', 'forst === null']],
+    mal: ['endringsordren står under forholdet sakene har felles'],
+  },
+  {
+    id: 'F3098d',
+    feilklasse:
+      'en erstattet post teller i raden, så arket ikke stemmer med summen av endringsordrene (EO-U59 regel 2, U-20 i BF-53)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['telt.postene.medBeloep.includes(x.id) ? x.beloep! : 0', 'x.beloep ?? 0']],
+    mal: ['en erstattet post telles ikke'],
+  },
+  {
+    id: 'F3098e',
+    feilklasse:
+      'raden har bare én av datoene når partene har oppgitt hver sin for samme brev (OV-U123 punkt 11)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['d.dokument !== krav.dokument && d.sendt !== gjelder', 'false']],
+    mal: ['har partene oppgitt hver sin dato'],
+  },
+  {
+    id: 'F3098f',
+    feilklasse: 'enigheten om et eldre svar mangler i raden (D-8 i BF-53, OV-U110)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      ['    ...eldre.map((e) => ({ enighet: e, virkning: null, ...svaretOgKravet(e) })),\n', ''],
+    ],
+    mal: ['en ny kravversjon har ikke svaret på den forrige'],
+  },
+  {
+    id: 'F3098g',
+    feilklasse:
+      'raden regner tillegget uten kravene i KOE-en som bestred, så det aldri kan regnes (EO-U57, EO-U61)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['gjeldendeKravene(u).map((k) => k.gjelder)', '[]']],
+    mal: ['en erstattet post telles ikke'],
+  },
+  {
+    id: 'F3098h',
+    feilklasse:
+      'en sak uten påberopelse er med i antallet krav for prosjektet, men ikke i noen gruppe (KT-U12 punkt 4)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['rapportsummene(paaberopte, ', 'rapportsummene(telt.koene, ']],
+    mal: ['en sak uten påberopelse har raden'],
+  },
+  {
+    id: 'F3098i',
+    feilklasse:
+      'enigheten om en eldre kravversjon har navnet fristen har i den siste versjonen (MM-U50)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['fristeneISporet([kravet], [])', 'fristeneISporet(alle, [])']],
+    mal: ['enigheten om en eldre kravversjon har fristen med navnet'],
+  },
+  {
+    id: 'F3098j',
+    feilklasse: 'en enighet uten fast beløp står med 0 kr i stedet for ukjent (MM-U45 punkt 2)',
+    fil: `${K}/spor/vederlag/visning.ts`,
+    endringer: [['beloepeneILaget(svar, 0).beloep === null', 'false']],
+    mal: ['enigheten om en kravpost uten fast beløp har ukjent beløp'],
+  },
+  {
+    id: 'F3098k',
+    feilklasse:
+      'svaret på forholdet står prinsipalt når innsigelsen mot varselet er lest med fra et svar før (VS-U119)',
+    fil: `${K}/spor/forhold/visning.ts`,
+    endringer: [
+      [
+        'subsidiaert: preklusjonPaaberopt(g, g.beslutningsgrunnlag)',
+        "subsidiaert: g.standpunkter.some((p) => p.art === 'rettidighet')",
+      ],
+    ],
+    mal: ['et svar lagt til som ikke sier noe om varselet, er subsidiært'],
+  },
+  {
+    id: 'F3098l',
+    feilklasse:
+      'tillegget regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['ider.length > 0 && ', '']],
+    mal: ['tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost'],
+  },
+  {
+    id: 'F3098m',
+    feilklasse:
+      'et avslag som alene erstatter en post med beløp, mangler tillegget (EO-U59 regel 8, EO-U61)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['(erstatterVederlag ? g.nye.at(-1) : undefined)', 'undefined']],
+    mal: ['et avslag som alene erstatter en post med beløp, har tillegget'],
+  },
+  {
+    id: 'F3098u',
+    feilklasse:
+      'raden sier 0 dager i det prinsipale laget når svaret ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['dager: f.godkjent_dager ?? null', 'dager: f.godkjent_dager ?? 0']],
+    mal: ['dagene er ukjente i det prinsipale laget og i enigheten'],
+  },
+  {
+    id: 'F3098n',
+    feilklasse: 'postene i en samlet bestridelse får hver sin kjede (svar 1 A 22.12 i #3098)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [
+      [
+        'for (const b of alle) for (const id of b.bestridt) koble(b, id);',
+        'for (const b of alle) koble(b, b.bestridt[0]);',
+      ],
+    ],
+    mal: ['poster som bestrides samlet, har én kjede'],
+  },
+  {
+    id: 'F3098o',
+    feilklasse: 'kjeden viser tillegget mens et krav fortsatt bestrider (U-18 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (uenighetene.length) return uenighetene;', '']],
+    mal: ['kjeden har uenigheten mens et krav bestrider'],
+  },
+  {
+    id: 'F3098p',
+    feilklasse:
+      'kravet i kjeden har beløpet for hele kravet, ikke bare det posten svarer på (svar 3 A 22.12 i #3098)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['gjelder.map((id) => krevd.get(id) ?? null)', '[...krevd.values()]']],
+    mal: ['kravet har bare beløpet for det postene i kjeden svarer på'],
+  },
+  {
+    id: 'F3098q',
+    feilklasse:
+      'kjeden mangler når kjernen ikke forstår kravet som bestrider, og avslagene ikke sier hvilket spor de gjelder (S-5 A i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['...kravIKjeden.map((k) => kravene.get(k)!.spor),', '']],
+    mal: ['når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene'],
+  },
+  {
+    id: 'F3098r',
+    feilklasse:
+      'en KOE som bestrider uten å kreve noe, mangler som grunnlag for endringsordren den inngår i (T-12 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [
+      [
+        '(k) => grunnlag.koene.get(k)!.u.inngaarIEndringsordre?.sak === sakId',
+        '(k) => iBrevet.flatMap((n) => besvarte(n.id)).some((x) => kravene.get(x)!.sak_id === k)',
+      ],
+    ],
+    mal: ['endringsordren følger av hver KOE i kjeden den omfatter'],
+  },
+  {
+    id: 'F3098s',
+    feilklasse: 'kjeden viser tillegget ved en post som er erstattet (U-18 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (!t || !staar(t)) return [];', 'if (!t) return [];']],
+    mal: ['kjeden har tillegget ved hver post som ikke er erstattet'],
+  },
+  {
+    id: 'F3098t',
+    feilklasse:
+      'tillegget for en gruppe avhenger av om posten det står ved, er erstattet, og ikke av de andre postene i gruppen (EO-U61)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (!t || !staar(t)) return [];', 'if (!t || erstattet.has(id)) return [];']],
+    mal: ['tillegget for flere poster som erstatter én'],
+  },
+  {
+    id: 'F3099a',
+    feilklasse:
+      'fristen i enigheten har navnet som ID, så en frist med rettet navn ikke er den samme som i kravet (KA-U79)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [
+      [
+        '    id: f.gjelder,\n    betegnelse: betegnelseFor(sist, f.gjelder),\n    dager:',
+        '    id: betegnelseFor(sist, f.gjelder),\n    betegnelse: betegnelseFor(sist, f.gjelder),\n    dager:',
+      ],
+    ],
+    mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],
+  },
+  {
+    id: 'F3099b',
+    feilklasse:
+      'fristen i enigheten har ikke det siste navnet, så en trukket frist står med et eldre navn i rapporten (KA-U79)',
+    fil: `${K}/spor/frist/visning.ts`,
+    endringer: [['siste_betegnelse: betegnelseFor(sist, f.id)', 'siste_betegnelse: f.betegnelse']],
+    mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],
+  },
+  {
+    id: 'F3231a',
+    feilklasse: 'et fast beløp godtas i en KOE som bestrider et fradrag uten beløp (EO-U58)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'if (foer?.beloep === undefined)\n    return avvis(',
+        'if (foer?.beloep === undefined) return null;\n  if (false)\n    return avvis(',
+      ],
+    ],
+    mal: ['F-3231-1'],
+  },
+  {
+    id: 'F3231b',
+    feilklasse: 'bare den første kravposten i kravet prøves mot fradraget (EO-U58)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['if (hinder) return hinder;', 'return hinder;']],
+    mal: ['F-3231-1'],
+  },
+  {
+    id: 'F3231c',
+    feilklasse: 'et krav lagt til prøves mot regelen om formen og beløpet (EO-U66)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['if (!fradrag || dag !== null) return null;', 'if (!fradrag) return null;']],
+    mal: ['F-3231-3'],
+    forutsetninger: [
+      { test: 'F-3231-5', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3231-7', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
+      { test: 'F-3231-8', melding: 'avvist: KRAV_MOT_FRADRAGET_UTEN_BELOEP' },
+    ],
+  },
+  {
+    id: 'F3231d',
+    feilklasse: 'fast sum godtas bare når det gjeldende svaret ber om tilbud (EO-U69)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        '[...u.spor.vederlag.svar, ...u.spor.vederlag.svarUtenforRekken].some((s) =>',
+        '[u.spor.vederlag.gjeldendeSvar!].filter(Boolean).some((s) =>',
+      ],
+    ],
+    mal: ['F-3231-2'],
+  },
+  {
+    id: 'F3231e',
+    feilklasse:
+      'kravet om tilbud i et svar sendt før det gjeldende svaret regnes ikke med (EO-U69)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        '[...u.spor.vederlag.svar, ...u.spor.vederlag.svarUtenforRekken].some((s) =>',
+        'u.spor.vederlag.svar.some((s) =>',
+      ],
+    ],
+    mal: ['i et svar sendt før det gjeldende'],
+  },
+  {
+    id: 'F3231f',
+    feilklasse: 'et krav om tilbud for én kravpost åpner for fast sum i alle (EO-U69)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [['t.gjelder === id &&', 'true &&']],
+    mal: ['F-3231-2'],
+  },
+  {
+    id: 'F3231g',
+    feilklasse: 'den faste summen økes uten at byggherren har bedt om tilbud (EO-U68)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['if (p.beloep! <= foer.beloep) return null;', 'return null;']],
+    mal: ['F-3231-3'],
+  },
+  {
+    id: 'F3231h',
+    feilklasse: 'den faste summen kan ikke settes ned (EO-U68)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      ['if (p.beloep! <= foer.beloep) return null;', 'if (p.beloep! === foer.beloep) return null;'],
+    ],
+    mal: ['F-3231-3'],
+  },
+  {
+    id: 'F3231i',
+    feilklasse: 'beløpet måles mot kravet som ble lagt til, og ikke mot det siste (EO-U68)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['sistI(kraveneEtterDatoen(u), id);', 'sistI(kraveneEtterDatoen(u).slice(0, 1), id);'],
+    ],
+    mal: ['F-3231-3'],
+  },
+  {
+    id: 'F3231j',
+    feilklasse: 'en kravpost som er trukket og tas inn igjen, regnes som ny (EO-U68, KA-U75)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['sistI(kraveneEtterDatoen(u), id);', 'sistI(kraveneEtterDatoen(u).slice(-1), id);'],
+    ],
+    mal: ['F-3231-3'],
+  },
+  {
+    id: 'F3231k',
+    feilklasse: 'en kravpost i et krav utenfor rekken regnes som ny (EO-U68, OV-U118)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [['sistI(kraveneEtterDatoen(u), id);', 'sistI(u.spor.vederlag.krav, id);']],
+    mal: ['F-3231-5'],
+  },
+  {
+    id: 'F3231l',
+    feilklasse:
+      'en kravpost etter enhetspriser mot et fradrag med beløp kan ikke stå uendret (EO-U68)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'const sto = foer && etterBeregningsregel(foer) ? foer : null;',
+        'const sto = foer && false ? foer : null;',
+      ],
+    ],
+    mal: ['F-3231-4'],
+  },
+  {
+    id: 'F3231m',
+    feilklasse: 'en ny kravpost etter enhetspriser godtas mot et fradrag med beløp (EO-U58)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'if (!etterBeregningsregel(p)) return null;',
+        'if (!etterBeregningsregel(p) || !foer) return null;',
+      ],
+    ],
+    mal: ['F-3231-4'],
+  },
+  {
+    id: 'F3231n',
+    feilklasse:
+      'en kravpost etter enhetspriser endres til justerte enhetspriser mot et fradrag med beløp (EO-U68)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['justerteEnhetspriser(p) === justerteEnhetspriser(sto)', 'true']],
+    mal: ['F-3231-4'],
+  },
+  {
+    id: 'F3231o',
+    feilklasse:
+      'en kravpost skifter mellom enhetspriser og regningsarbeid mot et fradrag med beløp (EO-U68)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['    p.oppgjoersform === sto.oppgjoersform &&\n', '']],
+    mal: ['F-3231-4'],
+  },
+  {
+    id: 'F3231p',
+    feilklasse: 'et fradrag uten beløp godtas i den særskilte vederlagsjusteringen (EO-U67)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['if (p.fradrag && p.saerskilt)', 'if (false)']],
+    mal: ['EO-U67: et fradrag uten beløp i den særskilte vederlagsjusteringen'],
+  },
+  {
+    id: 'F3231q',
+    feilklasse:
+      'kravene utenfor rekken settes foran rekken uten å se på datoen, så beløpet måles mot en eldre utgave (EO-U68)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      ['return sendtFoer([...utenfor, ...krav], sendt, null);', 'return [...utenfor, ...krav];'],
+    ],
+    mal: ['F-3231-7'],
+  },
+  {
+    id: 'F3231r',
+    feilklasse:
+      'kravet om særskilt vederlagsjustering mot et fradrag med beløp prøves ikke (EO-U58, OV-U115 punkt 19)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        '  if (saerskilt)\n    return motFradragMedBeloep(',
+        '  if (false)\n    return motFradragMedBeloep(',
+      ],
+    ],
+    mal: ['F-3231-6'],
+  },
+  {
+    id: 'F3231s',
+    feilklasse:
+      'et krav om særskilt vederlagsjustering som er lagt til, regnes ikke som sendt før, så det kan ikke stå uendret (EO-U68)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['sisteUtgaveAvSaerskilt(u),', 'undefined,']],
+    mal: ['F-3231-6'],
+  },
+  {
+    id: 'F3231t',
+    feilklasse:
+      'en kravpost på regningsarbeid som er lagt til mot et fradrag med beløp, kan ikke stå uendret (EO-U70)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        'const sto = foer && etterBeregningsregel(foer) ? foer : null;',
+        "const sto = foer?.oppgjoersform === 'enhetspriser' ? foer : null;",
+      ],
+    ],
+    mal: ['F-3231-8'],
   },
 ];
 /** En kopi av arbeidstreet. */

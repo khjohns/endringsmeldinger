@@ -12,6 +12,7 @@ import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
 import { erRegistrert, lesJournal } from '../format/leser.ts';
 import { utled } from '../sakstyper/register.ts';
+import { rapporten, type Rapporten } from '../utledning/rapport.ts';
 import { telling, type SakITellingen, type Tellingen } from '../utledning/telling.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import { brevmerking, sakensKode } from '../format/brevet.ts';
@@ -182,14 +183,24 @@ export class Kjoering {
     this.saker.set(kode, bane);
   }
 
-  /** Telleregelen over alle sakene i kjøringen (EO-U59, #3175). */
-  async telling(): Promise<Tellingen> {
+  /** Sakene i kjøringen som har en journal, lest og utledet. */
+  async sakene(): Promise<SakITellingen[]> {
     const saker: SakITellingen[] = [];
     for (const bane of this.saker.values()) {
       const lest = lesJournal(await bane.journal(), this.kjerne.leserformat);
       if (lest.length) saker.push({ sakId: bane.sakId, lest, u: utled(lest, this.kjerne.regler) });
     }
-    return telling(saker);
+    return saker;
+  }
+
+  /** Telleregelen over alle sakene i kjøringen (EO-U59, #3175). */
+  async telling(): Promise<Tellingen> {
+    return telling(await this.sakene());
+  }
+
+  /** Rapporten over alle sakene i kjøringen, regnet for `dato` (#3098). */
+  async rapporten(dato: string): Promise<Rapporten> {
+    return rapporten(await this.sakene(), dato);
   }
 
   /** Koden til saken med ID-en, som «EO-14». */
@@ -682,9 +693,9 @@ export class Kjoering {
 /**
  * En verdi i telleregelen (#3175), med beløpene i kroner og sakene med koden: `telling.` og
  * `summen_av_endringsordrene`, `summen_av_kravene`, `uenigheten`, `uenigheten_kan_ikke_regnes`,
- * `fristkrav`, `endringsordrer_med_frist`, `for_seg` (endringsordrene som står for seg),
- * `bestridende` (KOE-ene som står for seg), `krav_uten_beloep`, `telles.<EO-kode>` og
- * `erstattet_av.<etikett>`.
+ * `poster_uten_beloep`, `fradrag_uten_beloep`, `kravposter_uten_beloep`, `fristkrav`,
+ * `endringsordrer_med_frist`, `bestridende` (KOE-ene som står for seg), `krav_uten_beloep`,
+ * `telles.<EO-kode>`, `differansene.<KOE-kode>` og `erstattet_av.<etikett>`.
  */
 export function lesTellingen(sti: string, t: Tellingen, k: Kjoering): unknown {
   const [, hode, ...hale] = sti.split('.');
@@ -702,16 +713,29 @@ export function lesTellingen(sti: string, t: Tellingen, k: Kjoering): unknown {
       return t.fristen.krav;
     case 'endringsordrer_med_frist':
       return t.fristen.endringsordrer;
-    case 'for_seg':
-      return t.endringsordrene.filter((e) => !e.medISummen).map((e) => k.kodeFor(e.sak));
+    case 'poster_uten_beloep':
+      return t.posterUtenBeloep;
+    case 'fradrag_uten_beloep':
+      return t.fradragUtenBeloep;
+    case 'kravposter_uten_beloep':
+      return t.kravposterUtenBeloep;
     case 'bestridende':
-      return t.bestridende.map((b) => k.kodeFor(b.sak));
+      return t.koene.filter((x) => x.bestridelse).map((x) => k.kodeFor(x.sak));
     case 'krav_uten_beloep':
-      return t.kravUtenBeloep.map((s) => k.kodeFor(s));
+      return t.koene.filter((x) => x.vederlag === 'uten_beloep').map((x) => k.kodeFor(x.sak));
     case 'telles': {
       const e = t.endringsordrene.find((x) => k.kodeFor(x.sak) === hale[0]);
       if (!e) throw new Forutsetning(`${sti}: endringsordren ${hale[0]} finnes ikke`);
       return kroner(e.telles);
+    }
+    case 'differansene': {
+      const b = t.koene.find((x) => k.kodeFor(x.sak) === hale[0])?.bestridelse;
+      if (!b) throw new Forutsetning(`${sti}: ${hale[0]} bestrider ikke noe`);
+      return b.differansene.map((d) => ({
+        bestridt: d.bestridt,
+        kravposter: d.kravposter,
+        beloep: d.beloep === null ? null : kroner(d.beloep),
+      }));
     }
     case 'erstattet_av': {
       const id = k.navn.id(hale[0]);

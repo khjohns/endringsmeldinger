@@ -25,6 +25,7 @@
     hva = 'varsel',
     etterTypen,
     foerBeskrivelsen,
+    dokumentetNaar,
   }: {
     /** ID-en til feltet for hver del. */
     id: (felt: Korrespondansefelt) => string;
@@ -46,6 +47,8 @@
     etterTypen?: Snippet;
     /** Det skjemaet spør om før beskrivelsen, som kategorien (prototypen `#reg-skjema`). */
     foerBeskrivelsen?: Snippet;
+    /** Hjelpen ved dokumentet når den også sier når det legges i saken og i Catenda (#3224). */
+    dokumentetNaar?: string;
   } = $props();
 
   const iDag = dagensDato();
@@ -105,7 +108,7 @@
     <Filvalg
       id={id('dokument')}
       etikett={KORRESPONDANSEN.dokumentet(hva)}
-      hjelp={KORRESPONDANSEN.dokumentetHjelp(hva)}
+      hjelp={dokumentetNaar ?? KORRESPONDANSEN.dokumentetHjelp(hva)}
       {grense}
       bind:vedlegg={
         () => valg.vedlegg,
