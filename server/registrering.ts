@@ -1,10 +1,12 @@
 /**
- * Driftsskriptet for prosjektregistreringen, kontraktsteamene og partsnavnene (F-1, #820),
- * etter `register` og `contract-teams` i `backend/scripts/catenda_admin.py`.
- * Registreringen er ingen inngang i appen; skriptet kjører prosedyrene i
- * `koe_drift`, som bare `koe_driftsrolle` kan kjøre
- * (`database/migrasjoner/20261019140000_registrering.sql`; `registrer_prosjekt` er
- * sist definert i `20261222100000_samleprosjekt.sql`).
+ * Operasjonene driften bruker for å registrere en entreprisekontrakt og endre den, og
+ * driftsskriptet som kaller dem (F-1, #820). Operasjonene tar ingen kommandolinjeflagg, så
+ * driftsgrensesnittet kan bruke de samme kontrollene (BF-54 G-1): `registrerKontrakt`,
+ * `registrerNyKontrakt`, `endreKontraktsteam`, `settKontraktsparter`, `settKontraktssum`,
+ * `settKontraktsfrist` og `fjernKontraktsfrist`. De kjører prosedyrene i `koe_drift`, som
+ * bare `koe_driftsrolle` kan kjøre. Tilgangen til dem kontrolleres av den som kaller.
+ *
+ * Driftsskriptet er ingen inngang i appen:
  *
  *   KOE_DRIFT_TILKOBLING=… node server/registrering.ts registrer \
  *     --prosjekt oslobygg --navn "Oslobygg" --organisasjon org-1 \
@@ -54,6 +56,7 @@
  * er skriptets og basens nøkkel og står ikke i brevet.
  */
 
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catendaId, uuidMedBindestreker } from './autorisasjon.ts';
@@ -65,7 +68,7 @@ import {
   type Boardtype,
   type CatendaOAuth,
 } from './catenda.ts';
-import { opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
+import { feilnummer, opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
 import { erKalenderdato } from '../kjerne/format/skjema.ts';
 import type { Part } from '../kjerne/typer.ts';
 import { betegnelsen } from '../kjerne/spor/frist/format.ts';
@@ -133,7 +136,28 @@ export interface Kontraktsteam {
   contract_role: Part;
 }
 
+/** Teamene drift har valgt for partene, med bekreftelsen DL-U17 punkt 3 krever. */
+export interface Teamvalg {
+  bh: string[];
+  te: string[];
+  /** Drift bekrefter at alle TE-teamene hører til samme totalentreprenør. */
+  enTotalentreprenoer: boolean;
+}
+
+/** Prosjektet kontrakten hører til (`koe.samleprosjekt`): et som finnes, eller et nytt. */
+export type Samleprosjektvalg =
+  | { id: string }
+  | {
+      navn: string;
+      nummer: string | null;
+      prosjekttype: string | null;
+      adresse: string | null;
+      websakSaksnummer: string | null;
+    };
+
+/** Entreprisekontrakten og alt som registreres sammen med den. `null` lar delen være. */
 export interface Registrering {
+  /** ID-en til kontrakten (`koe.projects.id`). */
   prosjekt: string;
   navn: string;
   beskrivelse: string | null;
@@ -141,11 +165,30 @@ export interface Registrering {
   catendaProsjekt: string;
   bibliotek: string;
   mappe: string | null;
-  board: string | null;
-  team: Kontraktsteam[] | null;
+  /** ID-en til et board som finnes, eller navnet på et som skal opprettes. */
+  board: { id: string } | { opprett: string } | null;
+  team: Teamvalg | null;
+  samleprosjekt: Samleprosjektvalg | null;
+  parter: Kontraktsparter | null;
+  kontraktssum: number | null;
+  frister: NyFrist[];
 }
 
-export class Registreringsfeil extends Error {}
+export class Registreringsfeil extends Error {
+  /** Nummeret på feilen fra prosedyren, når basen avviste. */
+  get nummer(): number | undefined {
+    return feilnummer(this.cause);
+  }
+}
+
+/** Registreringen kan fullføres med boardet `board`, som alt finnes i Catenda-prosjektet. */
+export class BoardFinnes extends Registreringsfeil {
+  readonly board: string;
+  constructor(melding: string, board: string, options?: ErrorOptions) {
+    super(melding, options);
+    this.board = board;
+  }
+}
 
 function uuid(verdi: string, navn: string): string {
   const id = uuidMedBindestreker(verdi);
@@ -176,6 +219,15 @@ export function kontraktsteamFra(bh: string[], te: string[]): Kontraktsteam[] {
   return team;
 }
 
+/** Teamene fra valget til drift. Uten bekreftelsen av én totalentreprenør avvises de (DL-U17 punkt 3). */
+function bekreftedeTeam(valg: Teamvalg): Kontraktsteam[] {
+  if (!valg.enTotalentreprenoer)
+    throw new Registreringsfeil(
+      'Det er ikke bekreftet at alle TE-teamene hører til samme totalentreprenør (DL-U17).'
+    );
+  return kontraktsteamFra(valg.bh, valg.te);
+}
+
 /** Teamene i Catenda-prosjektet, med navnet. Prosjektet og teamene er i `catenda_id()`-formen. */
 async function catendaTeam(
   oauth: CatendaOAuth,
@@ -191,14 +243,25 @@ async function catendaTeam(
   return team;
 }
 
-interface Registrert {
+export interface Registrert {
+  /** `false` når kontrakten var registrert fra før. */
   nytt: boolean;
   organisasjon_id: string;
   board: string | null;
 }
 
-async function registrer(pool: Pool, r: Registrering): Promise<Registrert> {
-  const svar = await utenKontekst(pool)
+/**
+ * Kjører `koe_drift.registrer_kontrakt`, som lagrer alt i én transaksjon. Med
+ * `bareKontroll` prøver basen hele registreringen og lagrer ingenting.
+ */
+async function lagreKontrakt(
+  pool: Pool,
+  r: Registrering,
+  team: Kontraktsteam[] | null,
+  board: string | null,
+  bareKontroll: boolean
+): Promise<Registrert> {
+  const foresp = utenKontekst(pool)
     .input('prosjekt', sql.NVarChar(4000), r.prosjekt)
     .input('navn', sql.NVarChar(4000), r.navn)
     .input('beskrivelse', sql.NVarChar(sql.MAX), r.beskrivelse)
@@ -206,50 +269,27 @@ async function registrer(pool: Pool, r: Registrering): Promise<Registrert> {
     .input('catenda_prosjekt', sql.UniqueIdentifier, r.catendaProsjekt)
     .input('bibliotek', sql.UniqueIdentifier, r.bibliotek)
     .input('mappe', sql.UniqueIdentifier, r.mappe)
-    .input('board', sql.UniqueIdentifier, r.board)
-    .input('team', sql.NVarChar(sql.MAX), r.team && JSON.stringify(r.team))
-    .execute<Registrert>('koe_drift.registrer_prosjekt');
+    .input('board', sql.UniqueIdentifier, board)
+    .input('team', sql.NVarChar(sql.MAX), team && JSON.stringify(team))
+    .input('kontraktssum', sql.Decimal(15, 2), r.kontraktssum)
+    .input('frister', sql.NVarChar(sql.MAX), JSON.stringify(r.frister.map(fristfelt)))
+    .input('bare_kontroll', sql.Bit, bareKontroll);
+  if (r.samleprosjekt && 'id' in r.samleprosjekt)
+    foresp.input('samleprosjekt', sql.UniqueIdentifier, r.samleprosjekt.id);
+  else if (r.samleprosjekt)
+    foresp
+      .input('samleprosjekt_navn', sql.NVarChar(4000), r.samleprosjekt.navn)
+      .input('samleprosjekt_nummer', sql.NVarChar(4000), r.samleprosjekt.nummer)
+      .input('samleprosjekt_prosjekttype', sql.NVarChar(4000), r.samleprosjekt.prosjekttype)
+      .input('samleprosjekt_adresse', sql.NVarChar(4000), r.samleprosjekt.adresse)
+      .input(
+        'samleprosjekt_websak_saksnummer',
+        sql.NVarChar(4000),
+        r.samleprosjekt.websakSaksnummer
+      );
+  if (r.parter) medPartene(foresp, r.parter);
+  const svar = await iDriften(foresp.execute<Registrert>('koe_drift.registrer_kontrakt'));
   return svar.recordset[0]!;
-}
-
-/**
- * Avviser et bytte av Catenda-prosjekt eller bibliotek i et prosjekt med saker, med
- * vilkåret og meldingen fra `koe_drift.kontroller_bytte`, som `registrer_prosjekt`
- * også kaller (#879 punkt 5).
- */
-async function kontrollerBytte(pool: Pool, r: Registrering): Promise<void> {
-  await iDriften(
-    utenKontekst(pool)
-      .input('prosjekt', sql.NVarChar(4000), r.prosjekt)
-      .input('catenda_prosjekt', sql.UniqueIdentifier, r.catendaProsjekt)
-      .input('bibliotek', sql.UniqueIdentifier, r.bibliotek)
-      .execute('koe_drift.kontroller_bytte'),
-    [52066]
-  );
-}
-
-/** Avviser en registrering som gir et prosjekt uten mappe, med `koe_drift.kontroller_mappe` (LV-U106). */
-async function kontrollerMappe(pool: Pool, r: Registrering): Promise<void> {
-  await iDriften(
-    utenKontekst(pool)
-      .input('prosjekt', sql.NVarChar(4000), r.prosjekt)
-      .input('catenda_prosjekt', sql.UniqueIdentifier, r.catendaProsjekt)
-      .input('bibliotek', sql.UniqueIdentifier, r.bibliotek)
-      .input('mappe', sql.UniqueIdentifier, r.mappe)
-      .execute('koe_drift.kontroller_mappe'),
-    [52086]
-  );
-}
-
-async function settKontraktsteam(
-  pool: Pool,
-  prosjekt: string,
-  team: Kontraktsteam[]
-): Promise<void> {
-  await utenKontekst(pool)
-    .input('prosjekt', sql.NVarChar(4000), prosjekt)
-    .input('team', sql.NVarChar(sql.MAX), JSON.stringify(team))
-    .execute('koe_drift.sett_kontraktsteam');
 }
 
 export interface Kontraktsparter {
@@ -281,65 +321,66 @@ export async function lesKontraktsparter(
   return svar.recordset[0] ?? null;
 }
 
-async function settKontraktsparter(
+function medPartene(foresp: sql.Request, parter: Kontraktsparter): sql.Request {
+  return foresp
+    .input('byggherre', sql.NVarChar(4000), parter.byggherre_navn)
+    .input('totalentreprenor', sql.NVarChar(4000), parter.totalentreprenor_navn)
+    .input('kontraktsforkortelse', sql.NVarChar(4000), parter.kontraktsforkortelse)
+    .input('kontraktsnavn', sql.NVarChar(4000), parter.kontraktsnavn)
+    .input('websak_saksnummer', sql.NVarChar(4000), parter.websak_saksnummer)
+    .input('byggherre_representant_navn', sql.NVarChar(4000), parter.byggherre_representant_navn)
+    .input(
+      'byggherre_representant_stilling',
+      sql.NVarChar(4000),
+      parter.byggherre_representant_stilling
+    )
+    .input(
+      'totalentreprenor_representant_navn',
+      sql.NVarChar(4000),
+      parter.totalentreprenor_representant_navn
+    )
+    .input(
+      'totalentreprenor_representant_stilling',
+      sql.NVarChar(4000),
+      parter.totalentreprenor_representant_stilling
+    )
+    .input('bh_kopiliste', sql.NVarChar(sql.MAX), parter.bh_kopiliste)
+    .input('te_kopiliste', sql.NVarChar(sql.MAX), parter.te_kopiliste)
+    .input('bh_opplysninger', sql.NVarChar(sql.MAX), parter.bh_opplysninger)
+    .input('te_opplysninger', sql.NVarChar(sql.MAX), parter.te_opplysninger);
+}
+
+export async function settKontraktsparter(
   pool: Pool,
   prosjekt: string,
   parter: Kontraktsparter
 ): Promise<void> {
   await iDriften(
-    utenKontekst(pool)
-      .input('prosjekt', sql.NVarChar(4000), prosjekt)
-      .input('byggherre', sql.NVarChar(4000), parter.byggherre_navn)
-      .input('totalentreprenor', sql.NVarChar(4000), parter.totalentreprenor_navn)
-      .input('kontraktsforkortelse', sql.NVarChar(4000), parter.kontraktsforkortelse)
-      .input('kontraktsnavn', sql.NVarChar(4000), parter.kontraktsnavn)
-      .input('websak_saksnummer', sql.NVarChar(4000), parter.websak_saksnummer)
-      .input('byggherre_representant_navn', sql.NVarChar(4000), parter.byggherre_representant_navn)
-      .input(
-        'byggherre_representant_stilling',
-        sql.NVarChar(4000),
-        parter.byggherre_representant_stilling
-      )
-      .input(
-        'totalentreprenor_representant_navn',
-        sql.NVarChar(4000),
-        parter.totalentreprenor_representant_navn
-      )
-      .input(
-        'totalentreprenor_representant_stilling',
-        sql.NVarChar(4000),
-        parter.totalentreprenor_representant_stilling
-      )
-      .input('bh_kopiliste', sql.NVarChar(sql.MAX), parter.bh_kopiliste)
-      .input('te_kopiliste', sql.NVarChar(sql.MAX), parter.te_kopiliste)
-      .input('bh_opplysninger', sql.NVarChar(sql.MAX), parter.bh_opplysninger)
-      .input('te_opplysninger', sql.NVarChar(sql.MAX), parter.te_opplysninger)
-      .execute('koe_drift.sett_kontraktsparter'),
-    [52043, 52065, 52073, 52074, 52085]
+    medPartene(utenKontekst(pool).input('prosjekt', sql.NVarChar(4000), prosjekt), parter).execute(
+      'koe_drift.sett_kontraktsparter'
+    )
   );
 }
 
-const FRISTFEIL = [52073, 52075, 52076, 52077, 52078, 52079, 52080, 52081, 52082, 52083];
-
-/** Feilene med et nummer i `kjente` blir en `Registreringsfeil` med meldingen fra prosedyren. */
-async function iDriften<T>(arbeid: Promise<T>, kjente: number[]): Promise<T> {
+/** Feilene prosedyrene i `koe_drift` kaster, blir en `Registreringsfeil` med meldingen derfra. */
+async function iDriften<T>(arbeid: Promise<T>): Promise<T> {
   try {
     return await arbeid;
   } catch (feil) {
-    const { number, message } = feil as { number?: unknown; message?: unknown };
-    if (typeof number === 'number' && kjente.includes(number))
-      throw new Registreringsfeil(`${String(message)} (${number}).`, { cause: feil });
+    const nummer = feilnummer(feil);
+    if (nummer !== undefined && nummer >= 52000 && nummer < 53000)
+      throw new Registreringsfeil(`${(feil as Error).message} (${nummer}).`, { cause: feil });
     throw feil;
   }
 }
 
-const iFristene = <T>(arbeid: Promise<T>) => iDriften(arbeid, FRISTFEIL);
-
 /** Kontraktssummen og fristene, med satsen regnet ut (`server/kontraktsfrister.ts`). */
 export async function lesFristtabell(pool: Pool, prosjekt: string): Promise<Fristtabell> {
-  const svar = await utenKontekst(pool)
-    .input('prosjekt', sql.NVarChar(4000), prosjekt)
-    .execute('koe_drift.kontraktsfrister');
+  const svar = await iDriften(
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .execute('koe_drift.kontraktsfrister')
+  );
   return fristtabell(svar.recordsets as unknown as Radsett);
 }
 
@@ -353,38 +394,70 @@ export interface NyFrist {
   satsopplysninger: Satsopplysninger | null;
 }
 
+/** Feltene fristen har i `koe_drift.sett_kontraktsfrist` og i listen til `registrer_kontrakt`. */
+function fristfelt(f: NyFrist) {
+  if (!erDato(f.dato))
+    throw new Registreringsfeil(`Fristen har ikke en dato på formen ÅÅÅÅ-MM-DD: ${f.dato}`);
+  const s = f.satsopplysninger;
+  return {
+    nummer: f.nummer,
+    navn: f.navn,
+    dato: f.dato,
+    dagmulktbelagt: f.dagmulktbelagt,
+    satsgrunnlag: s?.grunnlag ?? null,
+    promille: s && 'promille' in s ? s.promille : null,
+    minstebeloep: s && 'minstebeloep' in s ? s.minstebeloep : null,
+    delens_verdi: s?.grunnlag === 'delens_verdi' ? s.delensVerdi : null,
+    beloep_per_dag: s?.grunnlag === 'fast_beloep' ? s.beloepPerDag : null,
+  };
+}
+
 /** Registrerer fristen når `fristId` er `null`, og retter ellers fristen. Gir ID-en. */
-async function settKontraktsfrist(
+export async function settKontraktsfrist(
   pool: Pool,
   prosjekt: string,
   fristId: number | null,
   f: NyFrist
 ): Promise<number> {
-  const s = f.satsopplysninger;
-  const svar = await iFristene(
+  const felt = fristfelt(f);
+  const svar = await iDriften(
     utenKontekst(pool)
       .input('prosjekt', sql.NVarChar(4000), prosjekt)
       .input('frist_id', sql.Int, fristId)
-      .input('nummer', sql.NVarChar(4000), f.nummer)
-      .input('navn', sql.NVarChar(4000), f.navn)
-      .input('dato', sql.NVarChar(10), f.dato)
-      .input('dagmulktbelagt', sql.Bit, f.dagmulktbelagt)
-      .input('satsgrunnlag', sql.NVarChar(4000), s?.grunnlag ?? null)
-      .input('promille', sql.Decimal(9, 4), s && 'promille' in s ? s.promille : null)
-      .input('minstebeloep', sql.Decimal(15, 2), s && 'minstebeloep' in s ? s.minstebeloep : null)
-      .input(
-        'delens_verdi',
-        sql.Decimal(15, 2),
-        s?.grunnlag === 'delens_verdi' ? s.delensVerdi : null
-      )
-      .input(
-        'beloep_per_dag',
-        sql.Decimal(15, 2),
-        s?.grunnlag === 'fast_beloep' ? s.beloepPerDag : null
-      )
+      .input('nummer', sql.NVarChar(4000), felt.nummer)
+      .input('navn', sql.NVarChar(4000), felt.navn)
+      .input('dato', sql.NVarChar(10), felt.dato)
+      .input('dagmulktbelagt', sql.Bit, felt.dagmulktbelagt)
+      .input('satsgrunnlag', sql.NVarChar(4000), felt.satsgrunnlag)
+      .input('promille', sql.Decimal(9, 4), felt.promille)
+      .input('minstebeloep', sql.Decimal(15, 2), felt.minstebeloep)
+      .input('delens_verdi', sql.Decimal(15, 2), felt.delens_verdi)
+      .input('beloep_per_dag', sql.Decimal(15, 2), felt.beloep_per_dag)
       .execute<{ frist_id: number }>('koe_drift.sett_kontraktsfrist')
   );
   return svar.recordset[0]!.frist_id;
+}
+
+export async function settKontraktssum(pool: Pool, prosjekt: string, sum: number): Promise<void> {
+  await iDriften(
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('kontraktssum', sql.Decimal(15, 2), sum)
+      .execute('koe_drift.sett_kontraktssum')
+  );
+}
+
+export async function fjernKontraktsfrist(
+  pool: Pool,
+  prosjekt: string,
+  fristId: number
+): Promise<void> {
+  await iDriften(
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('frist_id', sql.Int, fristId)
+      .execute('koe_drift.fjern_kontraktsfrist')
+  );
 }
 
 function beskrivSats(s: Satsopplysninger): string {
@@ -443,10 +516,177 @@ export async function lesKontraktsteam(pool: Pool, prosjekt: string): Promise<Pr
   };
 }
 
+/** `skriv` får en linje om hvert steg i operasjonen etter hvert som det er gjort. */
 export interface Avhengigheter {
   pool: () => Promise<Pool>;
   catenda: () => { oauth: CatendaOAuth; token: () => Promise<string> };
   skriv: (linje: string) => void;
+}
+
+interface Catendatilgang {
+  oauth: CatendaOAuth;
+  token: string;
+}
+
+/** Klienten og ett token for hele operasjonen, hentet første gang de trengs (#879 punkt 1). */
+function catendaVedBehov(a: Avhengigheter): () => Promise<Catendatilgang> {
+  let tilgang: Promise<Catendatilgang> | undefined;
+  return () =>
+    (tilgang ??= (async () => {
+      const { oauth, token } = a.catenda();
+      return { oauth, token: await token() };
+    })());
+}
+
+async function kontrollerTeam(
+  { oauth, token }: Catendatilgang,
+  catendaProsjekt: string,
+  team: Kontraktsteam[],
+  skriv: Avhengigheter['skriv']
+): Promise<void> {
+  const iCatenda = await catendaTeam(oauth, token, catendaId(catendaProsjekt)!);
+  const mangler = team.filter((t) => !iCatenda.has(t.team_id)).map((t) => t.team_id);
+  if (mangler.length)
+    throw new Registreringsfeil(`Teamet finnes ikke i Catenda-prosjektet: ${mangler.join(', ')}`);
+  for (const t of team) skriv(`  ${t.contract_role}: ${iCatenda.get(t.team_id)} (${t.team_id})`);
+}
+
+/** Boardet må høre til Catenda-prosjektet, som teamene (#836 punkt 2). */
+async function kontrollerBoard(
+  { oauth, token }: Catendatilgang,
+  catendaProsjekt: string,
+  board: string
+): Promise<void> {
+  if ((await oauth.boardetsProsjekt(board, token)) !== catendaId(catendaProsjekt))
+    throw new Registreringsfeil(`Boardet finnes ikke i Catenda-prosjektet: ${board}`);
+}
+
+/**
+ * Oppretter boardet i Catenda-prosjektet. Et board med samme navn avvises med `BoardFinnes`,
+ * så en ny registrering etter en feil ikke lager et board til (#3050).
+ */
+async function opprettBoard(
+  { oauth, token }: Catendatilgang,
+  catendaProsjekt: string,
+  navn: string
+): Promise<string> {
+  const finnes = (await oauth.boardeneIProsjektet(catendaProsjekt, token)).find(
+    (b) => b.navn === navn
+  );
+  if (finnes)
+    throw new BoardFinnes(
+      `Catenda-prosjektet har allerede et board som heter «${navn}»: ${finnes.id}.`,
+      finnes.id
+    );
+  return uuid(await oauth.opprettBoard(catendaProsjekt, navn, token), 'Boardet');
+}
+
+/**
+ * Registrerer entreprisekontrakten i én transaksjon, eller på nytt når den er registrert. Basen
+ * prøver hele registreringen før noe endres i Catenda. Feiler noe etter at boardet er
+ * opprettet, har `BoardFinnes` boardet den samme registreringen kan fullføres med.
+ */
+export async function registrerKontrakt(
+  a: Avhengigheter,
+  registrering: Registrering
+): Promise<Registrert> {
+  const r: Registrering = {
+    ...registrering,
+    catendaProsjekt: uuid(registrering.catendaProsjekt, 'Catenda-prosjektet'),
+    bibliotek: uuid(registrering.bibliotek, 'Biblioteket'),
+    mappe: registrering.mappe === null ? null : uuid(registrering.mappe, 'Mappen'),
+  };
+  let board = r.board && 'id' in r.board ? uuid(r.board.id, 'Boardet') : null;
+  const nyttBoard = r.board && 'opprett' in r.board ? r.board.opprett.trim() : null;
+  if (nyttBoard === '') throw new Registreringsfeil('Boardet som skal opprettes, må ha et navn.');
+  const team = r.team && bekreftedeTeam(r.team);
+
+  const pool = await a.pool();
+  await lagreKontrakt(pool, r, team, board, true);
+  const iCatenda = catendaVedBehov(a);
+  if (team) await kontrollerTeam(await iCatenda(), r.catendaProsjekt, team, a.skriv);
+  if (board) await kontrollerBoard(await iCatenda(), r.catendaProsjekt, board);
+  if (nyttBoard) {
+    board = await opprettBoard(await iCatenda(), r.catendaProsjekt, nyttBoard);
+    a.skriv(`Boardet «${nyttBoard}» er opprettet: ${board}.`);
+  }
+  try {
+    if (board) await settOppRegistrertBoard(await iCatenda(), board, a.skriv);
+    return await lagreKontrakt(pool, r, team, board, false);
+  } catch (feil) {
+    if (!nyttBoard || !board) throw feil;
+    const utfall =
+      feil instanceof Registreringsfeil
+        ? `kontrakten er ikke registrert: ${feil.message}`
+        : 'det er ikke bekreftet at kontrakten er registrert.';
+    throw new BoardFinnes(`Boardet «${nyttBoard}» er opprettet, men ${utfall}`, board, {
+      cause: feil,
+    });
+  }
+}
+
+async function settOppRegistrertBoard(
+  { oauth, token }: Catendatilgang,
+  board: string,
+  skriv: Avhengigheter['skriv']
+): Promise<void> {
+  try {
+    for (const linje of await settOppBoard(oauth, token, board)) skriv(linje);
+  } catch (feil) {
+    if (feil instanceof CatendaAvvisning && feil.status === 403)
+      throw new Registreringsfeil(
+        `Integrasjonen har ikke full tilgang til boardet ${board} og kan ikke sette opp typene og statusene.`
+      );
+    throw feil;
+  }
+}
+
+/** Det drift oppgir om en ny kontrakt. ID-en og virksomheten oppgis ikke (T-7 i BF-54). */
+export type NyKontrakt = Omit<Registrering, 'prosjekt' | 'organisasjon'> & {
+  samleprosjekt: Samleprosjektvalg;
+  parter: Kontraktsparter;
+};
+
+/**
+ * Registrerer en ny kontrakt med en ID løsningen lager. `virksomhet` er fast og kommer fra
+ * oppsettet til den som kaller, ikke fra drift.
+ */
+export async function registrerNyKontrakt(
+  a: Avhengigheter,
+  virksomhet: string,
+  kontrakt: NyKontrakt
+): Promise<Registrert & { prosjekt: string }> {
+  const prosjekt: string = randomUUID();
+  const svar = await registrerKontrakt(a, { ...kontrakt, prosjekt, organisasjon: virksomhet });
+  return { ...svar, prosjekt };
+}
+
+/** Setter kontraktsteamene etter kontrollen mot Catenda-prosjektet. */
+export async function endreKontraktsteam(
+  a: Avhengigheter,
+  prosjekt: string,
+  valg: Teamvalg
+): Promise<void> {
+  const team = bekreftedeTeam(valg);
+  const pool = await a.pool();
+  const naa = await koblingen(pool, prosjekt);
+  if (!naa.aktiv)
+    throw new Registreringsfeil(
+      `Koblingen til Catenda er inaktiv: registrer ${prosjekt} på nytt før kontraktsteamene settes.`
+    );
+  await kontrollerTeam(await catendaVedBehov(a)(), naa.catendaProsjekt, team, a.skriv);
+  await iDriften(
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('team', sql.NVarChar(sql.MAX), JSON.stringify(team))
+      .execute('koe_drift.sett_kontraktsteam')
+  );
+}
+
+async function koblingen(pool: Pool, prosjekt: string): Promise<Prosjektteam> {
+  const naa = await lesKontraktsteam(pool, prosjekt);
+  if (!naa) throw new Registreringsfeil(`Prosjektet ${prosjekt} har ingen kobling til Catenda.`);
+  return naa;
 }
 
 const VALG = {
@@ -561,58 +801,18 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
   // `kontraktsfrister` tar handlingen og ID-en etter prosjektet.
   const ekstra = argumenter.slice(kommando === 'kontraktsfrister' ? 3 : 1);
   if (ekstra.length) throw new Registreringsfeil(`Ukjente argumenter: ${ekstra.join(' ')}`);
-  const oppgittTeam = v.bh || v.te ? kontraktsteamFra(v.bh ?? [], v.te ?? []) : null;
-  // Et prosjekt gjelder én entreprisekontrakt, og drift bekrefter det ved registreringen (DL-U14).
+  const oppgittTeam: Teamvalg | null =
+    v.bh || v.te
+      ? { bh: v.bh ?? [], te: v.te ?? [], enTotalentreprenoer: v['en-totalentreprenoer'] === true }
+      : null;
+  if (oppgittTeam) kontraktsteamFra(oppgittTeam.bh, oppgittTeam.te);
+  // Operasjonen avviser uten bekreftelsen; her nevnes flagget (DL-U17 punkt 3).
   if (oppgittTeam && !v['en-totalentreprenoer'])
     throw new Registreringsfeil(
       'Bekreft med --en-totalentreprenoer at alle TE-teamene hører til samme totalentreprenør (DL-U14).'
     );
   if (!oppgittTeam && v['en-totalentreprenoer'])
     throw new Registreringsfeil('--en-totalentreprenoer gjelder bare sammen med --bh og --te.');
-
-  // Én klient og ett token for alle kontrollene i kjøringen (#879 punkt 1).
-  let catenda: Promise<{ oauth: CatendaOAuth; token: string }> | undefined;
-  function iCatenda(): Promise<{ oauth: CatendaOAuth; token: string }> {
-    catenda ??= (async () => {
-      const { oauth, token } = a.catenda();
-      return { oauth, token: await token() };
-    })();
-    return catenda;
-  }
-
-  async function kontrollerTeam(catendaProsjekt: string, team: Kontraktsteam[]): Promise<void> {
-    const { oauth, token } = await iCatenda();
-    const iCatendaTeam = await catendaTeam(oauth, token, catendaId(catendaProsjekt)!);
-    const mangler = team.filter((t) => !iCatendaTeam.has(t.team_id)).map((t) => t.team_id);
-    if (mangler.length)
-      throw new Registreringsfeil(`Teamet finnes ikke i Catenda-prosjektet: ${mangler.join(', ')}`);
-    for (const t of team)
-      a.skriv(`  ${t.contract_role}: ${iCatendaTeam.get(t.team_id)} (${t.team_id})`);
-  }
-
-  /** Boardet må høre til Catenda-prosjektet, som teamene (#836 punkt 2). */
-  async function kontrollerBoard(catendaProsjekt: string, board: string): Promise<void> {
-    const { oauth, token } = await iCatenda();
-    const prosjekt = await oauth.boardetsProsjekt(board, token);
-    if (prosjekt !== catendaId(catendaProsjekt))
-      throw new Registreringsfeil(`Boardet finnes ikke i Catenda-prosjektet: ${board}`);
-  }
-
-  /**
-   * Oppretter boardet i Catenda-prosjektet. Et board med samme navn avvises, så en ny kjøring
-   * etter en feil ikke lager et board til (#3050).
-   */
-  async function opprettBoard(catendaProsjekt: string, navn: string): Promise<string> {
-    const { oauth, token } = await iCatenda();
-    const finnes = (await oauth.boardeneIProsjektet(catendaProsjekt, token)).find(
-      (b) => b.navn === navn
-    );
-    if (finnes)
-      throw new Registreringsfeil(
-        `Catenda-prosjektet har allerede et board som heter «${navn}»: ${finnes.id}. Bruk --board.`
-      );
-    return oauth.opprettBoard(catendaProsjekt, navn, token);
-  }
 
   const avvisFlagg = (flagg: Valg[], kommando: string) => {
     const oppgitt = flagg.filter((navn) => v[navn] !== undefined);
@@ -637,48 +837,36 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
 
   if (kommando === 'registrer') {
     if (prosjektArgument) throw new Registreringsfeil('Prosjektet oppgis med --prosjekt.');
+    const board = v.board === undefined ? null : { id: v.board };
+    const opprett = v['opprett-board'];
+    if (opprett !== undefined && !opprett.trim())
+      throw new Registreringsfeil('--opprett-board må ha et navn.');
+    if (opprett !== undefined && board)
+      throw new Registreringsfeil('Oppgi --board eller --opprett-board, ikke begge.');
     const r: Registrering = {
       prosjekt: paakrevd(v.prosjekt, 'prosjekt'),
       navn: paakrevd(v.navn, 'navn'),
       beskrivelse: v.beskrivelse ?? null,
       organisasjon: paakrevd(v.organisasjon, 'organisasjon'),
-      catendaProsjekt: uuid(
-        paakrevd(v['catenda-prosjekt'], 'catenda-prosjekt'),
-        'Catenda-prosjektet'
-      ),
-      bibliotek: uuid(paakrevd(v.bibliotek, 'bibliotek'), 'Biblioteket'),
-      mappe: v.mappe === undefined ? null : uuid(v.mappe, 'Mappen'),
-      board: v.board === undefined ? null : uuid(v.board, 'Boardet'),
+      catendaProsjekt: paakrevd(v['catenda-prosjekt'], 'catenda-prosjekt'),
+      bibliotek: paakrevd(v.bibliotek, 'bibliotek'),
+      mappe: v.mappe ?? null,
+      board: opprett === undefined ? board : { opprett },
       team: oppgittTeam,
+      samleprosjekt: null,
+      parter: null,
+      kontraktssum: null,
+      frister: [],
     };
-    const nyttBoard = v['opprett-board']?.trim();
-    if (v['opprett-board'] !== undefined && !nyttBoard)
-      throw new Registreringsfeil('--opprett-board må ha et navn.');
-    if (nyttBoard && r.board)
-      throw new Registreringsfeil('Oppgi --board eller --opprett-board, ikke begge.');
-    const pool = await a.pool();
-    // Basen avviser bytte med 52066 uansett; her avvises det før Catenda-kallet (#868 punkt 2).
-    await kontrollerBytte(pool, r);
-    await kontrollerMappe(pool, r);
-    if (r.team) await kontrollerTeam(r.catendaProsjekt, r.team);
-    if (r.board) await kontrollerBoard(r.catendaProsjekt, r.board);
-    if (nyttBoard) {
-      r.board = uuid(await opprettBoard(r.catendaProsjekt, nyttBoard), 'Boardet');
-      a.skriv(`Boardet «${nyttBoard}» er opprettet: ${r.board}.`);
-    }
-    if (r.board) {
-      try {
-        const { oauth, token } = await iCatenda();
-        for (const linje of await settOppBoard(oauth, token, r.board)) a.skriv(linje);
-      } catch (feil) {
-        if (feil instanceof CatendaAvvisning && feil.status === 403)
-          throw new Registreringsfeil(
-            `Integrasjonen har ikke full tilgang til boardet ${r.board} og kan ikke sette opp typene og statusene.`
-          );
-        throw feil;
-      }
-    }
-    const utfall = await registrer(pool, r);
+    const utfall = await registrerKontrakt(a, r).catch((feil: unknown) => {
+      if (!(feil instanceof BoardFinnes)) throw feil;
+      const { cause } = feil;
+      const ukjent =
+        cause instanceof Error && !(cause instanceof Registreringsfeil) ? ` ${cause.message}` : '';
+      throw new Registreringsfeil(`${feil.message}${ukjent} Bruk --board ${feil.board}.`, {
+        cause,
+      });
+    });
     a.skriv(`Prosjektet ${r.prosjekt} er registrert${r.team ? ' med kontraktsteamene' : ''}.`);
     if (!utfall.nytt && utfall.organisasjon_id !== r.organisasjon)
       a.skriv(
@@ -758,7 +946,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     const pool = await a.pool();
 
     if (hva === undefined) {
-      const tabell = await iFristene(lesFristtabell(pool, prosjekt));
+      const tabell = await lesFristtabell(pool, prosjekt);
       a.skriv(
         `Kontraktssum: ${tabell.kontraktssum === null ? '(ikke satt)' : kroner(tabell.kontraktssum)}`
       );
@@ -777,23 +965,13 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
     }
     if (hva === 'kontraktssum') {
       const sum = desimaltall(argument ?? '', 'kontraktssum', 'beloep');
-      await iFristene(
-        utenKontekst(pool)
-          .input('prosjekt', sql.NVarChar(4000), prosjekt)
-          .input('kontraktssum', sql.Decimal(15, 2), sum)
-          .execute('koe_drift.sett_kontraktssum')
-      );
+      await settKontraktssum(pool, prosjekt, sum);
       a.skriv(`Kontraktssummen i ${prosjekt} er lagret: ${kroner(sum)}.`);
       return;
     }
     if (hva === 'fjern') {
       const id = fristId(argument);
-      await iFristene(
-        utenKontekst(pool)
-          .input('prosjekt', sql.NVarChar(4000), prosjekt)
-          .input('frist_id', sql.Int, id)
-          .execute('koe_drift.fjern_kontraktsfrist')
-      );
+      await fjernKontraktsfrist(pool, prosjekt, id);
       a.skriv(`Frist ${id} i ${prosjekt} er fjernet.`);
       return;
     }
@@ -870,9 +1048,7 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
       // Det som ikke er oppgitt, står som før, så en retting av datoen fjerner ikke satsen.
       if (FRISTER.every((navn) => v[navn] === undefined))
         throw new Registreringsfeil('Oppgi det som skal rettes.');
-      const naa = (await iFristene(lesFristtabell(pool, prosjekt))).frister.find(
-        (f) => f.fristId === id
-      );
+      const naa = (await lesFristtabell(pool, prosjekt)).frister.find((f) => f.fristId === id);
       if (!naa) throw new Registreringsfeil(`Prosjektet har ingen frist med ID-en ${id}.`);
       const dagmulktbelagt = oppgittDagmulkt ?? naa.dagmulktbelagt;
       frist = {
@@ -897,19 +1073,12 @@ export async function kjoer(argv: string[], a: Avhengigheter): Promise<void> {
   if (kommando === 'kontraktsteam') {
     const prosjekt = prosjektFra();
     avvisFlagg(BARE_REGISTRER, 'registrer');
-    const pool = await a.pool();
-    const naa = await lesKontraktsteam(pool, prosjekt);
-    if (!naa) throw new Registreringsfeil(`Prosjektet ${prosjekt} har ingen kobling til Catenda.`);
     if (oppgittTeam) {
-      if (!naa.aktiv)
-        throw new Registreringsfeil(
-          `Koblingen til Catenda er inaktiv: registrer ${prosjekt} på nytt før kontraktsteamene settes.`
-        );
-      await kontrollerTeam(naa.catendaProsjekt, oppgittTeam);
-      await settKontraktsteam(pool, prosjekt, oppgittTeam);
+      await endreKontraktsteam(a, prosjekt, oppgittTeam);
       a.skriv(`Kontraktsteamene i ${prosjekt} er lagret.`);
       return;
     }
+    const naa = await koblingen(await a.pool(), prosjekt);
     for (const side of ['BH', 'TE'] as const) {
       const ider = naa.team.filter((t) => t.contract_role === side).map((t) => t.team_id);
       a.skriv(`${side}: ${ider.join(', ') || '(ingen)'}`);

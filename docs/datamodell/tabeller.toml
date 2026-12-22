@@ -168,7 +168,7 @@ bytter det. Skriptet bruker ikke dem ennå (#3245)."""
 fra_catenda = "Nei. Navnet oppgis av driften med `--navn` til `server/registrering.ts`."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)", "database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`)"]
+skrivere = ["database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`)", "database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`)"]
 funn = []
 belegg = "L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`."
 
@@ -253,7 +253,7 @@ team (svaret 18.10 i #764). Byttes Catenda-prosjektet, må teamene oppgis på ny
 fra_catenda = "Delvis. Team-ID-en kommer fra Catenda; kontraktssiden settes av driften."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_kontraktsteam`, kalt fra `server/registrering.ts`)", "database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
+skrivere = ["database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_kontraktsteam`, kalt fra `server/registrering.ts`)", "database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`)"]
 funn = []
 belegg = "L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/registrering.test.ts`."
 
@@ -290,7 +290,7 @@ Catenda-prosjekt, og uten saker krever et bytte nye kontraktsteam (#836)."""
 fra_catenda = "Delvis. ID-ene til Catenda-prosjektet og boardet."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts`)"]
+skrivere = ["database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`)"]
 funn = []
 belegg = "L 18.10: migrasjonene og søk i `server/`. K 18.10: `server/tester/jobber.test.ts` og `server/tester/registrering.test.ts`."
 
