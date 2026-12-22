@@ -7,6 +7,7 @@
  * og FO-U1 og OV-U2 for forseringen.
  */
 
+import '@testing-library/jest-dom/vitest';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -41,7 +42,7 @@ import {
   kravetOgSvaretIFristen,
   nyFrist,
 } from '#lib/components/varden/fristoversikt.ts';
-import { brevene, type Fristtabellen } from '#lib/components/varden/lesing.ts';
+import { brevene, tilknyttetKrav, type Fristtabellen } from '#lib/components/varden/lesing.ts';
 import { FRISTEN, HANDLINGENE } from '#lib/components/varden/tekster/index.ts';
 
 afterEach(cleanup);
@@ -295,6 +296,127 @@ describe('Svaret lagt til som ikke sier noe om varselet (VS-U119)', () => {
     ]);
     expect(taus.perFrist, 'det tause svaret').toEqual(['subsidiært']);
     expect(lagene(kravetOgSvaret({ frist_varsel_ok: false })), 'kontrollsak').toEqual(taus);
+  });
+});
+
+describe('Svaret lagt til som ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11, #3222)', () => {
+  const KRAVET = [
+    { frist_id: 1, dager: 6 },
+    { frist_id: 2, dager: 8 },
+  ];
+  /** Kravet, og svaret lagt til. `dagene` er dagene byggherren måtte forstå for hver frist. */
+  const steg = (dagene: (number | undefined)[]): Handling[] =>
+    [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1' },
+      { handling: 'krav', spor: 'frist', frister: KRAVET.slice(0, dagene.length), navn: 'K-f1' },
+      {
+        handling: 'brev',
+        sendt: '2026-10-01',
+        navn: 'D3',
+        svar: [
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: true,
+            spesifisering_i_tide: false,
+            hindring: true,
+            frister: dagene.map((maatte_forstaa, i) => ({
+              frist_id: i + 1,
+              dager: KRAVET[i]!.dager,
+              ...(maatte_forstaa === undefined ? {} : { maatte_forstaa }),
+            })),
+          },
+        ],
+      },
+    ] as unknown as Handling[];
+  async function saksruta(dagene: (number | undefined)[]) {
+    const bane = minnebane({ sakstittel: 'Pelingen' });
+    const forloep: Forloep = {
+      id: 'uten-dager',
+      rader: [],
+      start: null,
+      steg: steg(dagene),
+      kontroller: [],
+    };
+    await kjoer(forloep, bane, { valg: { klokke: testklokke(START) } });
+    const journal = await bane.journal();
+    const kjernesak = lagKjernesak({
+      sakId: journal[0]!.sak_id,
+      prosjektId: 'p-1',
+      part: 'TE',
+      hent: async () => ({
+        versjon: journal.at(-1)!.versjon,
+        part: 'TE',
+        visning: null as never,
+        journal: journal.map(linje),
+        leveringsoppdrag: [],
+        catenda_lenke: null,
+        sakskode: null,
+        kontraktsforkortelse: null,
+        kan_foreslaa_sakskode: false,
+        merking: MERKING,
+      }),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'frist' });
+    await screen.findByRole('list', { name: 'Brevene, nyeste først' });
+  }
+
+  it('raden for laget sier at antall dager ikke er oppgitt, og de subsidiære dagene står under', async () => {
+    const u = await utledning(steg([undefined]));
+    expect(
+      kravetOgSvaretIFristen(u, brevene(u))!.frister.map((f) => f.lagene.map((l) => l.dager))
+    ).toEqual([[null, 6]]);
+    render(Fristoversikt, {
+      u,
+      betegnelser: { forhold: null, vederlag: null, frist: null },
+      fristtabell: TABELLEN,
+      onles: () => {},
+      vist: null,
+    });
+    const rader = screen.getAllByRole('listitem').map((l) => utenHardeMellomrom(l.textContent!));
+    expect(rader.filter((r) => r.includes(FRISTEN.ikkeOppgitt))).toHaveLength(1);
+    expect(rader.join(' ')).not.toMatch(/null|NaN|undefined/);
+    // «Tilknyttede krav» på siden for forholdet har begge lagene, så 6 dager ikke ser ut som
+    // prinsipalt godkjent.
+    expect(tilknyttetKrav(u, 'frist').svaret!.lagene.map((l) => l.tall)).toEqual([null, 6]);
+  });
+
+  it('før aksepten står det at enigheten ikke har et antall dager, og at fristen ikke forlenges (GR-U38, VS-U88 punkt 15)', async () => {
+    await saksruta([undefined]);
+    await fireEvent.click(screen.getByRole('button', { name: /^Godta/ }));
+    const kontrollen = await screen.findByRole('region', { name: 'Sending' });
+    const tekst = utenHardeMellomrom(kontrollen.textContent!);
+    expect(tekst).toContain('Godtar du svaret, er partene enige, men uten et antall dager.');
+    expect(tekst).toContain('Fristen blir ikke forlenget i løsningen.');
+    expect(tekst).toContain('kravet om antall dager etter punkt 33.6.1 kom for sent');
+  });
+
+  it('kontrollsak: oppgir svaret dagene, står ikke setningen før aksepten', async () => {
+    await saksruta([3]);
+    await fireEvent.click(screen.getByRole('button', { name: /^Godta/ }));
+    const kontrollen = await screen.findByRole('region', { name: 'Sending' });
+    expect(kontrollen.textContent).not.toMatch(/uten et antall dager|blir ikke forlenget/);
+  });
+
+  it('mangler dagene for bare en av fristene, navngir setningen den (VS-U88 punkt 11 og 12)', async () => {
+    await saksruta([2, undefined]);
+    await fireEvent.click(screen.getByRole('button', { name: /^Godta/ }));
+    const kontrollen = await screen.findByRole('region', { name: 'Sending' });
+    expect(utenHardeMellomrom(kontrollen.textContent!)).toMatch(
+      /hadde krav på for (?!.* og ).+ \(punkt 33\.6\.1\)\. Godtar du svaret, er partene enige, men uten et antall dager der\./
+    );
+  });
+
+  it('ved forseringen står det at antallet avslåtte dager ikke er oppgitt (FO-U10 punkt 1)', async () => {
+    await saksruta([undefined]);
+    expect(
+      screen.getByRole('button', { name: 'Anse avslaget som pålegg om forsering' })
+    ).toBeInTheDocument();
+    expect(document.body).toHaveTextContent(FRISTEN.avslaatteDagerIkkeOppgitt);
+    cleanup();
+    await saksruta([3]);
+    expect(document.body, 'kontrollsak').not.toHaveTextContent(FRISTEN.avslaatteDagerIkkeOppgitt);
   });
 });
 

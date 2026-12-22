@@ -5,6 +5,7 @@ import {
   dager,
   opplistet,
   stor,
+  KRAVET_ETTER_33_6_1,
   VARSELET_ETTER_33_4,
 } from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
@@ -55,6 +56,10 @@ export const FRISTLINJENS_ORDLYD = {
   spesifisertForSentMedDager: (fristene: string[]) =>
     `godkjent med ${opplistet(fristene)} (punkt 33.6.1)`,
   spesifisertForSentUtenDager: 'avslått (punkt 33.6.1)',
+  /** VS-U88 punkt 11: svaret oppgir ikke dagene byggherren måtte forstå, for noen eller bare for `fristene`. */
+  dageneErIkkeOppgitt: `${KRAVET_ETTER_33_6_1} kom for sent, uten at svaret oppgir dagene byggherren måtte forstå`,
+  dageneErIkkeOppgittFor: (fristene: string[]) =>
+    `uten at svaret oppgir dagene byggherren måtte forstå for ${opplistet(fristene.map((f) => `frist ${f}`))}`,
   varseletKomITide: `${VARSELET_ETTER_33_4} kom i tide`,
   godkjent: (navn: string, antall: number) => `godkjent med ${dager(antall)} for frist ${navn}`,
   avslaatt: (navn: string) => `avslått for frist ${navn}`,
@@ -148,10 +153,8 @@ export const FRISTEN_I_BLANKETTEN = {
   utenHindring:
     'Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet.',
   avslaarKravet: ` Byggherren avslår derfor kravet om ${KRAVET_OM_FRIST}.`,
-  dageneITide: (foer: Blankettledd | null): Setning =>
-    foer
-      ? BLANKETTENS_ORDLYD.girOpp(foer, ['kravet om antall dager'])
-      : BLANKETTENS_ORDLYD.gjoerIkkeGjeldende(['kravet om antall dager']),
+  girOppInnsigelsen: (foer: Blankettledd): Setning =>
+    BLANKETTENS_ORDLYD.girOpp(foer, ['kravet om antall dager']),
   dageneForSent: (foer: Blankettledd | null): Setning =>
     BLANKETTENS_ORDLYD.forSent(['kravet om antall dager'], foer),
   maatteForstaa:

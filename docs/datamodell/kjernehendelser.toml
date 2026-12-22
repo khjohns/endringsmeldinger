@@ -258,9 +258,9 @@ beskrivelse = """
 § 33.6.1: om TE spesifiserte kravet i tide, én gang for hele kravet. `gjelder` er
 kravversjonen. Ved «nei» har `maatte_forstaa` dagene byggherren mener at byggherren måtte
 forstå at TE hadde krav på, for hver frist i kravet (`frist` er fristens `id`), og de står
-prinsipalt."""
+prinsipalt. Et svar lagt til som ikke oppgir dagene, har bare `frist`."""
 felt = ["id", "art", "gjelder", "hjemmel", "i_tide", "maatte_forstaa"]
-grunnlag = "VS-U3, VS-U4, KA-U4, KA-U74, D-5 i BF-20, arbeidsvalget i #479"
+grunnlag = "VS-U3, VS-U4, VS-U88 punkt 11, KA-U4, KA-U74, D-5 i BF-20, arbeidsvalget i #479"
 
 [[standpunkt]]
 art = "forhold"
@@ -508,7 +508,7 @@ og, i grunnlaget, om § 32.2 gjaldt etter reglene og underkategorien da
 med fordi det ikke sier noe om varselet, står også
 (`innsigelser_lest_med`, med `gjelder` og `hjemmel`, MM-U69): i vederlaget for
 kravpostene, og i et svar lagt til også for varselet for hele kravet i hvert spor
-(VS-U119). Feltet står ikke
+og for antall dager etter § 33.6.1, der `gjelder` er kravversjonen (VS-U119). Feltet står ikke
 når svaret ikke ble lest med noen, og et svar lagret før feltet leses slik.
 Et registrert svar har appens vurdering ved registreringen
 (OV-U6, OV-U80). Utfallet og vilkåret utledes og lagres ikke."""
@@ -573,7 +573,7 @@ grunnlag = "B-13, VS-U3, OV-U31, KA-U57 (e), KA-U58, KA-U60"
 [[del]]
 navn = "utregning"
 spor = "frist"
-beskrivelse = "Serverens utregning: én rad per frist i kravet (`frister`), med fristen (`gjelder`), resultatet (`godkjent`, `delvis_godkjent` eller `avslaatt`), de godkjente dagene og det subsidiære standpunktet når det finnes. Dagene legges ikke sammen."
+beskrivelse = "Serverens utregning: én rad per frist i kravet (`frister`), med fristen (`gjelder`), resultatet (`godkjent`, `delvis_godkjent` eller `avslaatt`), de godkjente dagene og det subsidiære standpunktet når det finnes. Et lag uten tall for dagene byggherren måtte forstå (§ 33.6.1) har ikke `dager` i `lag`, og er det det første laget, mangler `resultat` og `godkjent_dager` (VS-U88 punkt 11). Dagene legges ikke sammen."
 felt = ["frister"]
 grunnlag = "B-13, KA-U74, vedtaket 05.10 (#211)"
 
