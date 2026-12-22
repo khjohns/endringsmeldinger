@@ -7,6 +7,7 @@
  */
 
 import { liste } from '../../frosset/ordlyd.ts';
+import { kroner } from '../../frosset/tekst.ts';
 import { HJEMMEL } from '../../format/format.ts';
 import {
   kravpostvurderinger,
@@ -70,6 +71,9 @@ import {
   varseletForKravposten,
   kravetVilleVaertVarselet,
   sisteKunnskapsdato,
+  byggherrenHarBedtOmTilbud,
+  sisteUtgaveAvKravposten,
+  sisteUtgaveAvSaerskilt,
 } from './utledning.ts';
 import { beloep, BroekdelAvOere, heleOere, tilTall } from '../../regler/beloep.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
@@ -331,6 +335,93 @@ export const KRAVFORM_I_VEDERLAGET = {
   vedleggIInnholdet: vedleggIKravpostene,
   varselVedKravet: false,
 } satisfies Kravform;
+
+/**
+ * Formen på og beløpet i kravpostene mot et bestridt fradrag, i et krav som sendes fra løsningen
+ * (EO-U58). EO-U66: et krav lagt til prøves ikke mot regelen.
+ */
+function kravetMotFradraget(
+  k: Extract<Kommando, { type: 'krav' }>,
+  { saken: u, dag }: SakenPaaDagen
+): Avvisning | null {
+  const fradrag = u.bestridelsen?.utsagn.find((x) => x.fradrag)?.fradrag;
+  if (!fradrag || dag !== null) return null;
+  // OV-U115 punkt 19: reglene for kravpostene gjelder den særskilte vederlagsjusteringen. Et
+  // fradrag i den har alltid et beløp (EO-U67).
+  const saerskilt = produktivitetspostI({ innhold: k.innhold });
+  if (saerskilt)
+    return motFradragMedBeloep(
+      saerskilt,
+      sisteUtgaveAvSaerskilt(u),
+      'kravet om særskilt vederlagsjustering'
+    );
+  for (const [i, p] of kravposterI({ innhold: k.innhold }).entries()) {
+    const foer = sisteUtgaveAvKravposten(u, p.id);
+    const posten = foer ? `kravposten ${foer.betegnelse}` : `kravpost nr. ${i + 1}`;
+    const hinder =
+      fradrag === 'med_beloep'
+        ? motFradragMedBeloep(p, foer, posten)
+        : motFradragUtenBeloep(p, foer, posten, u);
+    if (hinder) return hinder;
+  }
+  return null;
+}
+
+/** Beregningsregelen posten hadde sist, i meldingen. */
+const regelenPostenHadde = (p: Pick<Kravpost, 'oppgjoersform' | 'justert'>): string =>
+  p.oppgjoersform === 'regningsarbeid'
+    ? 'regningsarbeid'
+    : justerteEnhetspriser(p)
+      ? 'justerte enhetspriser'
+      : 'enhetspriser uten justering';
+
+/**
+ * EO-U58: posten har fast sum. EO-U68, EO-U70: en post etter enhetspriser eller på regningsarbeid
+ * kan stå uendret.
+ */
+function motFradragMedBeloep(
+  p: Pick<Kravpost, 'oppgjoersform' | 'justert'>,
+  foer: Pick<Kravpost, 'oppgjoersform' | 'justert'> | undefined,
+  posten: string
+): Avvisning | null {
+  if (!etterBeregningsregel(p)) return null;
+  const sto = foer && etterBeregningsregel(foer) ? foer : null;
+  if (
+    sto &&
+    p.oppgjoersform === sto.oppgjoersform &&
+    justerteEnhetspriser(p) === justerteEnhetspriser(sto)
+  )
+    return null;
+  const kanStaa = sto ? ` Posten kan også stå uendret, med ${regelenPostenHadde(sto)}.` : '';
+  return avvis(
+    'KRAV_MOT_FRADRAGET_UTEN_BELOEP',
+    `KOE-en bestrider et fradrag med beløp, så ${posten} må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg.${kanStaa}`
+  );
+}
+
+/**
+ * EO-U58: kravposten har ikke fast sum. EO-U65, EO-U69: den kan ha det når byggherren har bedt om
+ * tilbud for den. EO-U68: en fast sum kan stå eller settes ned.
+ */
+function motFradragUtenBeloep(
+  p: Kravpost,
+  foer: Kravpost | undefined,
+  posten: string,
+  u: Utledning
+): Avvisning | null {
+  if (etterBeregningsregel(p) || byggherrenHarBedtOmTilbud(u, p.id)) return null;
+  const videre = 'Ber byggherren om et tilbud for kravposten, kan den sendes med fast sum.';
+  if (foer?.beloep === undefined)
+    return avvis(
+      'KRAV_MOT_FRADRAGET_MED_BELOEP',
+      `KOE-en bestrider et fradrag uten beløp, så ${posten} kan ikke ha fast sum. Send den etter enhetspriser eller regningsarbeid. ${videre}`
+    );
+  if (p.beloep! <= foer.beloep) return null;
+  return avvis(
+    'KRAV_MOT_FRADRAGET_OEKT',
+    `KOE-en bestrider et fradrag uten beløp, så beløpet i ${posten} kan stå på ${kroner(foer.beloep)} eller settes ned, men ikke økes. Krever totalentreprenøren mer, sendes kravposten etter enhetspriser eller regningsarbeid. ${videre}`
+  );
+}
 
 /**
  * KA-U56 og KA-U75: kravpostene mot de tidligere kravversjonene, KA-U83: den særskilte
@@ -870,7 +961,8 @@ export function kontrollerKunnskapsdatoen(
 export const NYTTELAST_I_VEDERLAGET = {
   begrunnelse: () => null,
   svarsperre: oppgivelseUtenInnsigelse,
-  kravsperre: (k, p, dag) => kravpostsperre(k, p, dag) ?? kunnskapsdatoISperren(k, p),
+  kravsperre: (k, p, dag) =>
+    kravetMotFradraget(k, p) ?? kravpostsperre(k, p, dag) ?? kunnskapsdatoISperren(k, p),
   utdypning: () => null,
   oppgittDatoIKravet: () => null,
 } satisfies Sporsnyttelast;
