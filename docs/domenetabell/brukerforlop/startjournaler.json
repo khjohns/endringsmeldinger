@@ -10606,7 +10606,7 @@
                     [
                       {
                         "art": "tekst",
-                        "tekst": "Krav om vederlagsjustering i "
+                        "tekst": "Varsel om vederlagsjustering i "
                       },
                       {
                         "art": "brevhenvisning",
@@ -16731,7 +16731,7 @@
             "blankettramme": {
               "prosjekt": null,
               "kontrakt": "K201",
-              "merknad": "Beløp eks. mva.",
+              "merknad": null,
               "sak": {
                 "etikett": "Sak",
                 "verdier": [
@@ -17854,7 +17854,7 @@
                     [
                       {
                         "art": "tekst",
-                        "tekst": "Varsel om særskilt vederlagsjustering i "
+                        "tekst": "Varsel om vederlagsjustering og varsel om særskilt vederlagsjustering i "
                       },
                       {
                         "art": "brevhenvisning",
@@ -19962,7 +19962,7 @@
             "blankettramme": {
               "prosjekt": null,
               "kontrakt": "K201",
-              "merknad": "Beløp eks. mva.",
+              "merknad": null,
               "sak": {
                 "etikett": "Sak",
                 "verdier": [
@@ -26684,7 +26684,7 @@
                     [
                       {
                         "art": "tekst",
-                        "tekst": "Krav om vederlagsjustering i "
+                        "tekst": "Varsel om vederlagsjustering i "
                       },
                       {
                         "art": "brevhenvisning",

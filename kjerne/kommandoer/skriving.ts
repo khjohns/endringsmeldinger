@@ -55,6 +55,7 @@ import {
   FORMAT_MED_BREVOPPBYGNING,
   FORMAT_MED_RAMMETEKST,
 } from '../format/format.ts';
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { blankettramme, rammetekst, type Blankettgrunnlag } from '../frosset/brevhode.ts';
 import { erBlankett, harBeloep } from '../format/blanketten.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
@@ -1005,6 +1006,9 @@ function skriv(
       (sak?.art === 'sak' && (blankett || teksten.includes(`«${sak.tittel}»`))
         ? tegnSomIkkeKanVises(sak.tittel, 'Sakstittelen')
         : null) ??
+      (blankett && kontekst.brevhode?.kontraktsnavn
+        ? tegnSomIkkeKanVises(kontekst.brevhode.kontraktsnavn, 'Kontraktsnavnet')
+        : null) ??
       bundne.reduce<Avvisning | null>(
         (funnet, v) =>
           funnet ?? tegnSomIkkeKanVises(v.filnavn, `Filnavnet til vedlegget «${v.filnavn}»`),
@@ -1448,7 +1452,9 @@ function brevtekstFor(
           medBeloep:
             harBeloep(tekst) ||
             ny.dokument.krav.some((x) => x.spor === 'vederlag') ||
-            ny.dokument.svar.some((s) => s.spor === 'vederlag' && !s.bareVarselet),
+            ny.dokument.svar.some(
+              (s) => s.spor === 'vederlag' && !s.bareVarselet && !svaretGjelderEtVarsel(s)
+            ),
         }
       : null;
     return {

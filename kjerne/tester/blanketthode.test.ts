@@ -12,6 +12,7 @@ import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import type { ForhaandsvistBrev } from '../kommandoer/kommando.ts';
 import type { Brevhode, Journalrad, Krav, Svar } from '../typer.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -60,6 +61,21 @@ const VEDERLAGSKRAV = { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) 
 /** Fristkravet når varselet står i et brev foran det. */
 const FRISTKRAV_ETTER_VARSELET = utenFelt(FRISTKRAV, 'varsel');
 const FRISTVARSEL = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
+
+const REGNINGSARBEIDET = {
+  type: 'krav',
+  spor: 'vederlag',
+  innhold: {
+    kravposter: [
+      {
+        betegnelse: 'P1',
+        beskrivelse: 'Riving',
+        oppgjoersform: 'regningsarbeid',
+        varsel: { art: 'kravet' },
+      },
+    ],
+  },
+};
 
 const rammen = (r: Journalrad) => blankettrammeI(r)!;
 const tittelen = (r: Journalrad) => r.data.brevtittel;
@@ -150,6 +166,33 @@ describe('hodet og avslutningen (BL-14–BL-16)', () => {
     ].map((r) => rammen(r).merknad);
     const eksMva = 'Beløp eks. mva.';
     expect(merknadene).toEqual([null, null, eksMva, null, null, eksMva]);
+  });
+
+  it('svaret på et varsel i vederlaget har ikke «Beløp eks. mva.» (BL-23)', () => {
+    const s = medHodet();
+    s.send('TE', PAABEROPELSE);
+    const varselet = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] });
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'vederlag',
+          (varselet.data.utsagn as Data[])[0]!.id as string,
+          { varslet_i_tide: false },
+          {},
+          null
+        ),
+      ],
+    });
+    expect(rammen(r).merknad).toBeNull();
+  });
+
+  it('et tegn PDF-en ikke kan vise i kontraktsnavnet, stopper brevet før sending (#801)', () => {
+    const s = sak(undefined, undefined, undefined, { ...HODE, kontraktsnavn: 'Kontrakt 🏗 A' });
+    expect(s.avvisning('TE', PAABEROPELSE)).toEqual({
+      regel: 'UGYLDIG_FORM',
+      melding: expect.stringMatching(/^Kontraktsnavnet/),
+    });
   });
 
   it('innlegget og trekket er ordinære brev, med det ordinære hodet (#3156)', () => {
@@ -243,6 +286,99 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       'Svarer på: Påberopelse i totalentreprenørens brev av 30. september 2026',
     ]);
     expect(r.data.deres_ref).toBeUndefined();
+  });
+
+  it('svaret bare på varselet i kravet svarer på varselet, ikke på kravet (VS-U96 punkt 39)', () => {
+    const s = medHodet();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTKRAV_ETTER_VARSELET);
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: [
+        {
+          ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
+          bare_varselet: true,
+        },
+      ],
+    });
+    expect(viserTil(r)).toEqual([
+      'Svarer på: Varsel om fristforlengelse i K201-KOE-017-02 av 3. oktober 2026',
+    ]);
+  });
+
+  it('svaret bare på varselet for kravposten viser til brevet varselet ble gitt i (VS-U113)', () => {
+    const s = medHodet();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', REGNINGSARBEIDET);
+    s.send('TE', REGNINGSARBEIDET);
+    const posten = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: [
+        {
+          ...svar(
+            'vederlag',
+            s.krav('vederlag'),
+            { kravposter: [{ gjelder: posten, varslet_i_tide: false }] },
+            {},
+            null
+          ),
+          bare_varselet: true,
+        },
+      ],
+    });
+    expect(viserTil(r)).toEqual([
+      'Svarer på: Varsel om regningsarbeid i K201-KOE-017-02 av 3. oktober 2026',
+    ]);
+  });
+
+  it('et bestridt varsel i et annet brev enn kravet har sin egen linje (BL-14, eksempel 11)', () => {
+    const s = medHodet();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTVARSEL);
+    s.send('TE', FRISTKRAV_ETTER_VARSELET);
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          s.krav('frist'),
+          { ...FRIST_FULLT[0], frist_varsel_ok: false },
+          { resultat: 'avslaatt', godkjent_dager: 0 },
+          null
+        ),
+      ],
+    });
+    expect(viserTil(r)).toEqual([
+      'Svarer på: Varsel om fristforlengelse i K201-KOE-017-02 av 3. oktober 2026',
+      'Svarer på: Krav om fristforlengelse i K201-KOE-017-03 av 4. oktober 2026',
+    ]);
+  });
+
+  it('svaret på to varsler i samme brev nevner begge på én linje', () => {
+    const s = medHodet();
+    s.send('TE', PAABEROPELSE);
+    const varslene = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.1.3' }, { hjemmel: '34.4', arbeid: 'Riving' }],
+    }).data.utsagn as Data[];
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: varslene.map((v) =>
+        svar('vederlag', v.id as string, { varslet_i_tide: false }, {}, null)
+      ),
+    });
+    expect(viserTil(r)).toEqual([
+      'Svarer på: Varsel om særskilt vederlagsjustering og varsel om regningsarbeid i K201-KOE-017-02 av 3. oktober 2026',
+    ]);
+  });
+
+  it('et brev i en kontrakt uten forkortelse omtales med parten, typen og datoen (BL-20)', () => {
+    const s = sak(undefined, undefined, null, HODE);
+    s.send('TE', PAABEROPELSE);
+    expect(viserTil(s.send('BH', svarPaa(s, 'forhold')))).toEqual([
+      'Svarer på: Påberopelse i totalentreprenørens brev av 2. oktober 2026',
+    ]);
   });
 
   it('et sendt brev viser det samme etter senere brev i saken (MM-U50)', () => {

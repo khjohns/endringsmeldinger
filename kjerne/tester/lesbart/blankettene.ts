@@ -374,7 +374,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD.hode',
     'brevtekst',
-    'byggherrensSvar gjelder i merketBrev paaberopelse svarerPaa',
+    'byggherrensSvar gjelder i merketBrev paaberopelse svarerPaa umerketBrev',
     ['frosset/brevtekst.ts'],
   ],
   [
@@ -415,11 +415,16 @@ export const BLANKETTENE: Lesbar[] = [
   ['frosset/brevhode.ts', 'brevtekst', 'blankettramme', ['kommandoer/skriving.ts']],
   ['frosset/brevtekst.ts', 'brevtekst', 'lagViserTil', ['kommandoer/skriving.ts']],
   ['frosset/brevtekst.ts:brevetViserTil', 'brevtekst', 'brev elementer', ['frosset/brevtekst.ts']],
+  ['frosset/brevtekst.ts:Henvisning', 'brevtekst', 'id varsel bareIRef', ['frosset/brevtekst.ts']],
+  ['frosset/brevtekst.ts:varseleneISvaret', 'brevtekst', 'hjemmel', ['frosset/brevtekst.ts']],
+  ['Kontekst', 'kontekst', 'brevhode', ['kommandoer/skriving.ts']],
+  ['Brevhode', 'brevtekst', 'kontraktsnavn', ['kommandoer/skriving.ts']],
+  ['spor/vederlag/format.ts', 'predikat', 'svaretGjelderEtVarsel', ['kommandoer/skriving.ts']],
   ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD PARTEN stor', ['frosset/brevhode.ts']],
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'BLANKETTENS_ORDLYD SVARET_GJELDER TITLENES_ORDLYD UTSAGNSTITTEL',
+    'BLANKETTENS_ORDLYD SVARET_GJELDER TITLENES_ORDLYD UTSAGNSTITTEL liten',
     ['frosset/brevtekst.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'stor', ['frosset/brevtittel.ts']],

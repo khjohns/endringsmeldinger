@@ -759,6 +759,7 @@ export const BLANKETTENS_ORDLYD = {
     vedlegget: (nummer: number, filnavn: string) => `${nummer} ${filnavn}`,
     paaberopelse: 'påberopelse',
     byggherrensSvar: (gjelder: string) => `byggherrens svar på ${gjelder}`,
+    umerketBrev: (avsender: Part, dato: string) => `${PARTEN[avsender]}s brev av ${dato}`,
     merketBrev: (merking: string, dato: string) => `${merking} av ${dato}`,
     i: ' i ',
   },

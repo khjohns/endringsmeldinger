@@ -6186,7 +6186,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'forespørselen viser ikke til brevene med varslene forbeholdet bestrider under «Deres ref.» (LV-U49, #2246)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['    ...bestrider,\n', '']],
+    endringer: [['    ...bestrider.map(id),\n', '']],
     mal: ['LV-U49: brevene med varslene forbeholdet sier kom for sent'],
   },
   {
@@ -10266,10 +10266,7 @@ const MUTASJONER: Mutasjon[] = [
       '«Deres ref.» i svaret bare på varselet viser ikke til brevet varselet for kravposten ble gitt i (LV-U49, VS-U113)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [
-      [
-        's.bareVarselet ? varseleneISvaret(s, saken).map((v) => v.krav) : []',
-        's.bareVarselet ? [] : []',
-      ],
+      ['varseleneISvaret(s, saken).map((v) => ({ id: v.krav, varsel: v.hjemmel }))', '[]'],
     ],
     mal: ['K1 er varselet for P1: byggherren kan svare bare på varselet i K2'],
   },
@@ -11505,7 +11502,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3164g',
     feilklasse: 'hodet viser til brevet uten kravet som er kilden (BL-20, #3168)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['elementer.length === 1 && elementer[0] !== brev.id', 'false']],
+    endringer: [['idene.length === 1 && idene[0] !== brev.id', 'false']],
     mal: ['og kravet er kilden'],
   },
   {
@@ -11530,6 +11527,36 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevhode.ts`,
     endringer: [['vedlegg: g.vedlegg.length', 'vedlegg: false']],
     mal: ['kravet har prosjektet, kontrakten, saken med tittelen'],
+  },
+  {
+    id: 'F3164k',
+    feilklasse: 'svaret bare på varselet svarer også på kravet i hodet (VS-U96 punkt 39)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['bareIRef: s.bareVarselet }', 'bareIRef: false }']],
+    mal: ['svaret bare på varselet for kravposten viser til brevet varselet ble gitt i'],
+  },
+  {
+    id: 'F3164l',
+    feilklasse: 'hodet kaller et bestridt varsel et krav (BL-14)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['[{ id: p.gjelder, varsel: p.hjemmel }]', '[{ id: p.gjelder }]']],
+    mal: ['svaret bare på varselet i kravet svarer på varselet, ikke på kravet'],
+  },
+  {
+    id: 'F3164m',
+    feilklasse: 'svaret på et varsel sier at beløpene er eks. mva. (BL-23)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [[' && !svaretGjelderEtVarsel(s)', '']],
+    mal: ['svaret på et varsel i vederlaget har ikke «Beløp eks. mva.»'],
+  },
+  {
+    id: 'F3164n',
+    feilklasse: 'et tegn PDF-en ikke kan vise i kontraktsnavnet, stopper ikke brevet (#801)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      ['blankett && kontekst.brevhode?.kontraktsnavn', 'false && kontekst.brevhode?.kontraktsnavn'],
+    ],
+    mal: ['et tegn PDF-en ikke kan vise i kontraktsnavnet, stopper brevet før sending'],
   },
   {
     id: 'F3161a',
