@@ -646,7 +646,7 @@ kontrollen leter etter, står under [Formatet](#formatet).
 | GR-32 | [`kontrollerSvar`](../../kjerne/kommandoer/nyttelast.ts), [`strid`](../../kjerne/utledning/registreringen.ts) |
 | GR-33 | [`utledKravOmEndringsordre`](../../kjerne/utledning/utled.ts), [`kraveneErAvgjort`](../../kjerne/utledning/predikater.ts) |
 | GR-34 | [`utdypningIForholdet`](../../kjerne/spor/forhold/kommando.ts) |
-| GR-35 | [`endringsordretekst`](../../kjerne/spor/forhold/tekst.ts) |
+| GR-35 | [`beskrivelsenAvPaalegget`](../../kjerne/spor/forhold/tekst.ts) |
 | GR-36 | [`korrigering`](../../kjerne/spor/forhold/kommando.ts), [`kontrollerKorrigering`](../../kjerne/spor/forhold/kommando.ts), [`opplysningerOmDatoen`](../../kjerne/spor/forhold/utledning.ts) |
 | GR-37 | [`datosperre`](../../kjerne/spor/forhold/kommando.ts), [`paaberopelsensDeler`](../../kjerne/spor/forhold/tekst.ts) |
 | GR-38 | [`rettingen`](../../kjerne/kommandoer/rettingen.ts), [`kontrollerRettingen`](../../kjerne/kommandoer/nyttelast.ts), [`datoEtterRettingene`](../../kjerne/utledning/rettingen.ts), [`datoenSomGjelder`](../../kjerne/utledning/dagene.ts), [`utsagnstekst`](../../kjerne/frosset/brevtekst.ts), [`gitt`](../../kjerne/frosset/brevdeler.ts) |

@@ -3476,7 +3476,7 @@
       ],
       "tolkningsstatus": "arbeidshypotese",
       "funksjoner": [
-        "kjerne/spor/forhold/tekst.ts#endringsordretekst"
+        "kjerne/spor/forhold/tekst.ts#beskrivelsenAvPaalegget"
       ],
       "regelkoder": [
         "PAALEGGET_IKKE_BESKREVET"
