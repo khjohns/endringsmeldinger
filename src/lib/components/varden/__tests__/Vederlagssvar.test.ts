@@ -607,6 +607,14 @@ describe('svaret på posten etter punkt 34.1.3 annet ledd (#2422, VS-U5)', () =>
     await skriv('Beløpet du godkjenner etter begrensningen', '10 000');
     await fireEvent.click(iSaerskilt().getByRole('radio', { name: 'Deler' }));
     await skriv('Beløpet du godkjenner(?! etter)', '30 000');
+    // BL-20: innsigelsen har sin egen begrunnelse, og feltet står ved spørsmålet og ikke sist også.
+    const begrunnelsene = [
+      ...document.querySelectorAll('textarea[id*="-begrunnelse-produktivitet"]'),
+    ];
+    expect(begrunnelsene.map((f) => f.id.split('-begrunnelse-')[1])).toEqual([
+      'produktivitet:34.1.3',
+      'produktivitet',
+    ]);
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).toMatchObject({
