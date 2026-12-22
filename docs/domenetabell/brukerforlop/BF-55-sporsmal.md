@@ -4,7 +4,10 @@ Spørsmålene til bestillingen for [BF-55](BF-55.md), skrevet 22.12 for orkestra
 mot vedtakene og NS 8407 av en subagent samme dag. De er juridiske og stilles som nummerert liste i
 tekst. Oppdragsgiver valgte retningen 20.12 («Som anbefalt på alle.»), men alternativene var ikke
 skrevet i vedtaksform. Skissen er [samlet-brev.html](../../design/prototyper/samlet-brev.html),
-versjon 2. Svaret kan være «A, A».
+versjon 2.
+
+**Besvart 22.12.** Oppdragsgiver svarte «A, A, A»: S-1 A, S-2 A, og at skissen kan brukes som grunnlag for
+byggingen «slik den er». Svaret står ordrett i [#3155](https://github.com/khjohns/endringsmeldinger/issues/3155#issuecomment-7963842364). Vedtakene føres i en egen PR.
 
 ## S-1. Kan totalentreprenøren sende krav i samme brev som påberopelsen?
 
@@ -71,7 +74,7 @@ binder partene.
 | S-2 A | Endrer beslutningsdelen i VS-U96 (setningen fra VS-U71 om et eget brev) og andre setning i VS-U93 punkt 1. Utvider VS-U124 til en sak som finnes. Følger LV-U87 punkt 1. Tar opp igjen alternativet som ble forkastet i VS-U71 |
 | S-2 B | Presiserer beslutningsdelen i VS-U96 og VS-U93 punkt 1 til også å gjelde kravene |
 
-Velges A på begge, kan de føres som ett vedtak, fordi regelen er den samme.
+Svaret er A på begge, så de kan føres som ett vedtak, fordi regelen er den samme.
 
 ## Det som ikke er spørsmål
 
