@@ -163,6 +163,8 @@
     "MM-U33",
     "EO-U38",
     "EO-U49",
+    "EO-U65",
+    "EO-U69",
     "B-17",
     "OV-U27",
     "GR-U7",
@@ -333,6 +335,11 @@
       "dato": "2026-12-07",
       "forhold": "#2733, VS-U109, VS-U110",
       "hva": "D-20 og steg 8: svaret på et varsel som står alene, og svaret bare på varslene i kravet, kan ikke sendes uten innsigelse, oppgivelse eller standpunkt til justeringen."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3231",
+      "hva": "D-15 viser til EO-U65 og EO-U69 for en kravpost mot et fradrag uten beløp."
     }
   ]
 }
