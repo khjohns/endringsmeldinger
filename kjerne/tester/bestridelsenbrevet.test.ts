@@ -164,8 +164,8 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       ...(beloep === null ? {} : { beloep }),
       ...mer,
     });
-    const V1 = post('V1', 180_000);
-    const F1 = {
+    const v1 = post('V1', 180_000);
+    const f1 = {
       spor: 'frist',
       gjelder: [],
       frister: [{ frist_id: 1, dager: 20 }],
@@ -173,7 +173,7 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       navn: 'F1',
     };
     const vederlaget = (...kravposter: object[]) => ({ spor: 'vederlag', kravposter });
-    const FRISTKRAVET = { spor: 'frist', frister: [{ frist_id: 1, dager: 40 }] };
+    const fristkravet = { spor: 'frist', frister: [{ frist_id: 1, dager: 40 }] };
     const dagene = (dager: number) => ({
       spor: 'frist',
       varsel_i_tide: true,
@@ -217,7 +217,7 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       return linjer.filter((l) => /^Med .+ blir | står som før\.$/.test(l));
     };
 
-    const KRAVET =
+    const kravetsSetning =
       'Med kravet blir V1 i endringsordre EO-1 300\u00a0000\u00a0kr. Det er 120\u00a0000\u00a0kr mer enn før.';
 
     it.each([
@@ -234,8 +234,8 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       ],
     ])('krav på 300 000 kr mot V1 på 180 000 kr, og svaret er %s', async (_, svar, setningen) => {
       expect(
-        await setningene([V1], vederlaget({ belop: 300_000 }), { spor: 'vederlag', ...svar })
-      ).toEqual([KRAVET, setningen]);
+        await setningene([v1], vederlaget({ belop: 300_000 }), { spor: 'vederlag', ...svar })
+      ).toEqual([kravetsSetning, setningen]);
     });
 
     it('krav på 40 000 kr mot et fradrag på 100 000 kr er det som kommer i tillegg (EO-U58)', async () => {
@@ -260,8 +260,8 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
           { post: 'P2', vurdering: 'avslaatt' },
         ],
       };
-      expect(await setningene([V1, post('V2', 50_000)], vederlaget(...kravposter), svar)).toEqual([
-        KRAVET,
+      expect(await setningene([v1, post('V2', 50_000)], vederlaget(...kravposter), svar)).toEqual([
+        kravetsSetning,
         'Med kravet blir V2 i endringsordre EO-1 80\u00a0000\u00a0kr. Det er 30\u00a0000\u00a0kr mer enn før.',
         'Med byggherrens svar blir V1 i endringsordre EO-1 300\u00a0000\u00a0kr. Det er 120\u00a0000\u00a0kr mer enn før.',
         'V2 i endringsordre EO-1 står som før.',
@@ -290,11 +290,11 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       };
       expect(
         await setningene(
-          [{ ...V1, saerskilt: 'produktivitet' } as typeof V1],
+          [{ ...v1, saerskilt: 'produktivitet' } as typeof v1],
           { spor: 'vederlag', produktivitet: 300_000 },
           svar
         )
-      ).toEqual([KRAVET, 'V1 i endringsordre EO-1 står som før.']);
+      ).toEqual([kravetsSetning, 'V1 i endringsordre EO-1 står som før.']);
     });
 
     it.each([
@@ -304,7 +304,7 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       ],
       [0, 'F1 i endringsordre EO-1 står som før.'],
     ])('krav på 40 dager mot F1 på 20 dager, og svaret er %i dager', async (dager, setningen) => {
-      expect(await setningene([F1], FRISTKRAVET, dagene(dager))).toEqual([
+      expect(await setningene([f1], fristkravet, dagene(dager))).toEqual([
         'Med kravet blir fristforlengelsen 40 dager for frist 2 Overtakelse. Det er 20 dager mer enn før.',
         setningen,
       ]);

@@ -209,9 +209,9 @@ describe('en post med beløp', () => {
     aksepten('vederlag'),
   ];
   const avslaget = { vurdering: 'avslaatt' };
-  const delvis = (godkjent_belop: number, mer: Data = {}) => ({
+  const delvis = (beloep: number, mer: Data = {}) => ({
     vurdering: 'delvis',
-    godkjent_belop,
+    godkjent_belop: beloep,
     ...mer,
   });
 
@@ -441,17 +441,17 @@ describe('flere poster i samme gruppe', () => {
   ];
   const mot = (bestrider: string, belop: number) => ({ bestrider, belop });
   const begge = krav([mot('V1', 300_000), mot('V2', 80_000)]);
-  const P2 = 'K2-v#P2';
+  const p2 = 'K2-v#P2';
   const ny1 = (beloep: number, gjelder: string[]) => post('V3', beloep, { gjelder });
   const avslaa = (...gjelder: string[]) => gjelder.map((g, i) => ({ gjelder: g, navn: `A${i}` }));
   it.each([
-    ['RT-38', begge, eo2([], avslaa(P1, P2)), 230_000, 0],
-    ['RT-39', begge, eo2([ny1(300_000, [P1])], avslaa(P2)), 350_000, 120_000],
-    ['RT-40', begge, eo2([ny1(330_000, [P1, P2])]), 330_000, 100_000],
+    ['RT-38', begge, eo2([], avslaa(P1, p2)), 230_000, 0],
+    ['RT-39', begge, eo2([ny1(300_000, [P1])], avslaa(p2)), 350_000, 120_000],
+    ['RT-40', begge, eo2([ny1(330_000, [P1, p2])]), 330_000, 100_000],
     [
       'RT-41',
       krav([mot('V1', 250_000), mot('V1', 50_000), mot('V2', 80_000)]),
-      eo2([ny1(200_000, [P1])], avslaa(P2, 'K2-v#P3')),
+      eo2([ny1(200_000, [P1])], avslaa(p2, 'K2-v#P3')),
       250_000,
       20_000,
     ],
@@ -476,7 +476,7 @@ describe('flere poster i samme gruppe', () => {
     const r = await rapportFor(steg);
     expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
     expect(r.hele_prosjektet.uenighet.sum).toBe(0);
-    const endringsordre = eo2([ny1(300_000, [P1])], avslaa(P2));
+    const endringsordre = eo2([ny1(300_000, [P1])], avslaa(p2));
     expect(oppgjoeret(await rapportFor([...steg, endringsordre]))).toBe(350_000);
   });
 
@@ -488,16 +488,16 @@ describe('flere poster i samme gruppe', () => {
 });
 
 describe('en ny bestridelse etter avslaget', () => {
-  const PAA_NYTT = 'K3-v#P1';
+  const paaNytt = 'K3-v#P1';
   const etterAvslaget = (foer: Data, krevd1: Data, krevd2: Data): Handling[] => [
     ...bestridt(foer, kravet(2, [krevd1])),
     eo2([], AVSLAG),
     bestridelsen(3, 2, ['A2']),
     kravet(3, [krevd2]),
   ];
-  const ny3 = (beloep: number) => post('V3', beloep, { gjelder: [PAA_NYTT] });
+  const ny3 = (beloep: number) => post('V3', beloep, { gjelder: [paaNytt] });
   const eo3 = (poster: Data[], avslag: Data[] = []) => endringsordren(3, ['KOE-3'], poster, avslag);
-  const AVSLAG_IGJEN = [{ gjelder: PAA_NYTT, navn: 'A3' }];
+  const avslagIgjen = [{ gjelder: paaNytt, navn: 'A3' }];
   const posten = etterAvslaget(post('V1', 180_000), { belop: 300_000 }, { belop: 300_000 });
 
   it('RT-43: den nye posten erstatter både avslaget og posten som sto', async () => {
@@ -508,7 +508,7 @@ describe('en ny bestridelse etter avslaget', () => {
   });
 
   it('RT-44: posten står når byggherren avslår igjen', async () => {
-    const r = await foerOgEtter([...posten, eo3([], AVSLAG_IGJEN)]);
+    const r = await foerOgEtter([...posten, eo3([], avslagIgjen)]);
     expect(r).toMatchObject({ oppgjoeret: 180_000, forskjellen: 0 });
   });
 
@@ -533,7 +533,7 @@ describe('en ny bestridelse etter avslaget', () => {
       kravet(3, [{ belop: 80_000 }]),
     ];
     expect((await rapportFor(steg)).hele_prosjektet.uenighet.sum).toBe(80_000);
-    const r = await foerOgEtter([...steg, eo3([], AVSLAG_IGJEN)]);
+    const r = await foerOgEtter([...steg, eo3([], avslagIgjen)]);
     expect(r).toMatchObject({ oppgjoeret: 0, forskjellen: 0 });
   });
 
