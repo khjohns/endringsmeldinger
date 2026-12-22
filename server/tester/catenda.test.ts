@@ -120,6 +120,14 @@ describe('OAuth med brukerens token', () => {
     });
   });
 
+  it('den stille autorisasjonsadressen har prompt=none, og ellers det samme (#3271)', () => {
+    const oauth = new CatendaOAuth(oppsett());
+    const stille = new URL(oauth.autorisasjonsadresse('s', true));
+    expect(stille.searchParams.getAll('prompt')).toEqual(['none']);
+    stille.searchParams.delete('prompt');
+    expect(stille.href).toBe(oauth.autorisasjonsadresse('s'));
+  });
+
   it('kodebyttet poster authorization_code skjemakodet og returnerer tokenet', async () => {
     svar = () => ({ json: { access_token: 'brukertoken', token_type: 'bearer' } });
     expect(await new CatendaOAuth(oppsett()).byttKode('koden')).toBe('brukertoken');
