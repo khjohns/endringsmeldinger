@@ -255,11 +255,11 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
       .find((x) => within(x).queryByRole('heading', { name: tittel }));
   const fortsett = (tittel: string) =>
     fireEvent.click(within(utkastet(tittel)!).getByRole('button', { name: 'Fortsett utkastet' }));
-  const forkast = async () => {
+  const forkast = async (kvittering: string) => {
     await fireEvent.click(knapp('Forkast utkast'));
     const dialog = within(await screen.findByRole('dialog'));
     await fireEvent.click(dialog.getByRole('button', { name: 'Forkast utkast' }));
-    await screen.findByText('Utkastet er forkastet.');
+    await screen.findByText(kvittering);
   };
   const arbeidet = async () =>
     ((await screen.findByLabelText('Arbeidet varselet gjelder')) as HTMLInputElement).value;
@@ -280,7 +280,7 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
 
   it('forkastes kravet, står utkastet til varslene', async () => {
     await skrivBegge();
-    await forkast();
+    await forkast('Utkastet til kravet er forkastet.');
     expect(utkastet(KRAVET)).toBeUndefined();
     await fortsett(VARSELET);
     await fireEvent.click(await screen.findByRole('button', { name: /^Endre varsel før/ }));
@@ -292,7 +292,7 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
     await fireEvent.click(screen.getByRole('link', { name: /^Tilbake til/ }));
     await fortsett(VARSELET);
     await screen.findByRole('heading', { name: 'Varslene i brevet' });
-    await forkast();
+    await forkast('Utkastet til varselet er forkastet.');
     expect(utkastet(VARSELET)).toBeUndefined();
     await fortsett(KRAVET);
     expect((await screen.findAllByText(/Graving ved kum 4/)).length).toBeGreaterThan(0);
@@ -313,7 +313,7 @@ describe('utkastet til varslene alene og utkastet til kravet i vederlaget (#3228
     expect(utkastet(KRAVET)).toBeUndefined();
     await fortsett(VARSELET);
     await screen.findByRole('heading', { name: 'Varslene i brevet' });
-    await forkast();
+    await forkast('Utkastet er forkastet.');
     expect(utkastet(VARSELET)).toBeUndefined();
   });
 });

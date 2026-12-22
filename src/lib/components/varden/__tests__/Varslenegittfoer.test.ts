@@ -141,6 +141,20 @@ describe('varslene gitt før i kravet om vederlagsjustering (#3224)', () => {
     expect(utsagn.map((x) => x.hjemmel)).toEqual(['34.1.2', '34.4']);
   });
 
+  it('raden for punkt 34.1.2 har den første datoen også mens samme fil er oppgitt med to datoer (VS-U98)', async () => {
+    await kravMedRegningsarbeid();
+    await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
+    await gittFoer(varseletForP1());
+    await fyllUtDokumentet('2026-09-21');
+    await ferdig();
+    const saerskilt = raden('Varsel om særskilt vederlagsjustering');
+    await gittFoer(saerskilt);
+    await fireEvent.click(screen.getByRole('radio', { name: 'I et annet dokument' }));
+    await fyllUtDokumentet('2026-09-20');
+    expect(hovedvarselet().getByText(MOETEREFERATET)).toBeInTheDocument();
+    expect(hovedvarselet().queryByText('Gis i dette brevet.')).toBeNull();
+  });
+
   it('samme fil oppgitt med to datoer stoppes ved dokumentet, der kjernen avviser det (VS-U51, D-11)', async () => {
     await kravMedRegningsarbeid();
     await gittFoer(hovedvarselet());

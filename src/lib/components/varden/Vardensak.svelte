@@ -24,7 +24,7 @@
     avsluttetAvTe,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { ENDRINGSORDRE, VARSELSPOR, type Spor, type Svar } from '#kjerne/typer.ts';
+  import { ENDRINGSORDRE, VARSELSPOR, type Krav, type Spor, type Svar } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
@@ -698,19 +698,19 @@
     ...(b.avsnitt ? { lenke: { tekst: brevref(b), brev: b } } : {}),
   });
 
-  /** Brevkontrollen for TEs krav i sporet, med forrige krav og svaret på det som relasjoner. */
-  /** `varsel`: brevet har bare varsler og er ikke en ny versjon av kravet (BF-37). */
+  /**
+   * Brevkontrollen for TEs krav i sporet, med forrige krav og svaret på det som relasjoner. Et brev
+   * med bare varsler, fra `skjema` for dem, er ikke en ny versjon av kravet (BF-37).
+   */
   function tilKravkontroll(
     s: Kravspor,
     k: TilBrevkontrollen & Pick<Kontroll, 'vedlegg'>,
-    varsel: 'vederlagsvarsel' | null = null
+    skjema: (typeof kravetI)[Kravspor] | 'vederlagsvarsel' = kravetI[s]
   ) {
-    const kravet = varsel
-      ? undefined
-      : brev.find((b) => b.id === u?.spor[s].gjeldendeKrav?.dokument);
-    const svaret = varsel
-      ? undefined
-      : brev.find((b) => b.id === u?.spor[s].gjeldendeSvar?.dokument);
+    const brevetMed = (x: Krav | Svar | null | undefined) =>
+      skjema === kravetI[s] ? brev.find((b) => b.id === x?.dokument) : undefined;
+    const kravet = brevetMed(u?.spor[s].gjeldendeKrav);
+    const svaret = brevetMed(u?.spor[s].gjeldendeSvar);
     melding = null;
     tilArbeid({
       art: 'kontroll',
@@ -724,7 +724,7 @@
         ...(svaret ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }] : []),
       ],
       kvittering: KRAVSKJEMA.kvittering,
-      tilbake: { art: varsel ?? kravetI[s] },
+      tilbake: { art: skjema },
       utkastet: null,
     });
   }
@@ -791,7 +791,14 @@
   ) {
     tom(n);
     fjernSkjemautkast(valgt, n);
-    return tilSaken(MOTTATT.forkastet, 'forkastet');
+    // Når et annet utkast står i sporet, sier meldingen hvilket som er forkastet.
+    const tekst =
+      n === 'vederlagsvarsel'
+        ? MOTTATT.varseletForkastet
+        : n === 'vederlagskrav'
+          ? MOTTATT.kravetForkastet
+          : MOTTATT.forkastet;
+    return tilSaken(utkastArbeid[valgt].length ? tekst : MOTTATT.forkastet, 'forkastet');
   }
 
   /**
@@ -1735,8 +1742,12 @@
 {#snippet utkastkortene()}
   {#each utkastArbeid[valgt].filter(kanAapnes) as utkast (utkastnoekkel(utkast))}
     <section class="utkastkort" aria-label={SAKEN.utkast}>
-      <h2>{utkasttittel(utkast)}</h2>
-      <Knapp variant="primaer" onclick={() => aapneUtkast(utkast)}>{SAKEN.fortsettUtkastet}</Knapp>
+      <h2 id={`${uid}-utkast-${utkastnoekkel(utkast)}`}>{utkasttittel(utkast)}</h2>
+      <Knapp
+        variant="primaer"
+        aria-describedby={`${uid}-utkast-${utkastnoekkel(utkast)}`}
+        onclick={() => aapneUtkast(utkast)}>{SAKEN.fortsettUtkastet}</Knapp
+      >
     </section>
   {/each}
 {/snippet}

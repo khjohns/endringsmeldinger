@@ -15,6 +15,7 @@ import { beloepet, definert } from './kommandoer';
 import {
   korrespondansefeilene,
   korrespondansenoekkel,
+  kanRegistreres,
   registreringen,
   tomKorrespondanse,
   type Korrespondansevalg,
@@ -493,6 +494,22 @@ export function vederlagskravet(
   };
 }
 
+/** Oppgjøret i en skisse til kjernen, der beløpet ikke har betydning. */
+export const SKISSEBELOEPET = { oppgjoersform: 'tilbud', beloep: 1 } as const;
+
+/**
+ * Vedleggene til skissen, der hver opplasting er et eget dokument. Datoene leses da også mens samme
+ * fil er oppgitt ulikt på to rader, som kjernen avviser i kravet (`likeDokumenterOppgittUlikt`).
+ */
+export const hverForSeg = (vedlegg: ReturnType<typeof vedleggskart>): typeof vedlegg =>
+  new Map(
+    [...vedlegg].map(([nr, fil]) => {
+      // Kjernen krever formen til en SHA-256. ID-en er en UUID med 32 heksadesimale tegn.
+      const innhold_sha256 = nr.replaceAll('-', '').repeat(2);
+      return [nr, { ...fil, innhold_sha256 }];
+    })
+  );
+
 type Kravkommando = ReturnType<typeof vederlagskravet> & { varsler?: VarseletFoerKravet[] };
 
 /**
@@ -500,15 +517,10 @@ type Kravkommando = ReturnType<typeof vederlagskravet> & { varsler?: VarseletFoe
  * skjemaet kan være uferdig, eller `null` uten et slikt dokument.
  */
 export function varselskissen({ innhold, varsler = [], ...krav }: Kravkommando) {
-  const fyltUt = (d: ReturnType<typeof registreringen>) =>
-    !!d.sendt &&
-    !!d.korrespondansetype &&
-    (d.korrespondansetype !== 'brev' || !!d.sendemaate) &&
-    d.dokumentasjon.length > 0;
   // Beskrivelsen er fri tekst som ikke endrer hvilket varsel som er det første.
   const dokumentet = (d: ReturnType<typeof registreringen>) => ({ ...d, beskrivelse: 'x' });
   const gitt = varsler
-    .filter((x) => fyltUt(x.dokument))
+    .filter((x) => kanRegistreres(x.dokument))
     .map(({ hjemmel, dokument }) => ({ hjemmel, dokument: dokumentet(dokument) }));
   const kravposter = innhold.kravposter?.map(
     ({ id, oppgjoersform = 'tilbud', justert, varsel }) => {
@@ -516,12 +528,11 @@ export function varselskissen({ innhold, varsler = [], ...krav }: Kravkommando) 
       return definert({
         id,
         beskrivelse: 'x',
-        oppgjoersform,
-        beloep: oppgjoersform === 'tilbud' ? 1 : undefined,
+        ...(oppgjoersform === 'tilbud' ? SKISSEBELOEPET : { oppgjoersform }),
         justert: oppgjoersform === 'enhetspriser' ? (justert ?? false) : undefined,
         varsel: !dokument
           ? varsel
-          : fyltUt(dokument)
+          : kanRegistreres(dokument)
             ? { art: 'gitt', varsel: dokumentet(dokument) }
             : undefined,
       });
@@ -534,9 +545,7 @@ export function varselskissen({ innhold, varsler = [], ...krav }: Kravkommando) 
     innhold: definert({
       ...innhold,
       kravposter,
-      saerskilt: innhold.saerskilt && {
-        produktivitet: { oppgjoersform: 'tilbud', beloep: 1 },
-      },
+      saerskilt: innhold.saerskilt && { produktivitet: SKISSEBELOEPET },
     }),
     ...(gitt.length ? { varsler: gitt } : {}),
   };

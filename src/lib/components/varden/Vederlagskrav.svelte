@@ -98,6 +98,7 @@
     byttVarselvalget,
     dokumentetPaaRaden,
     fjernVarselvalget,
+    hverForSeg,
     beholdDokumentet,
     dokumenteneIUtkastet,
     fraKravpost,
@@ -115,6 +116,7 @@
     vederlagskravet,
     vedleggIKravet,
     SAERSKILT,
+    SKISSEBELOEPET,
     fraOppgjoer,
     tomtOppgjoer,
     tomtVarselvalg,
@@ -279,12 +281,11 @@
         kravposter: ider.map((id) => ({
           ...(id ? { id } : {}),
           beskrivelse: 'x',
-          oppgjoersform: 'tilbud',
-          beloep: 1,
+          ...SKISSEBELOEPET,
         })),
         // Med den særskilte eller trekket av den, som kravet; ellers avviser kjernen en ny versjon (#2698).
         ...(saerskilt === 'med'
-          ? { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 1 } } }
+          ? { saerskilt: { produktivitet: SKISSEBELOEPET } }
           : saerskilt === 'trekker'
             ? { trekker_saerskilt: ['produktivitet'] }
             : {}),
@@ -390,16 +391,15 @@
       return vs ? [{ p, vs }] : [];
     })
   );
+  /** Som `kanVaereGittFoer`, for varselet en kravpost trenger. */
+  const postenKanVaereGittFoer = (vs: Varselet) =>
+    !lagtTil && vs.art === 'kravet' && !vs.velges?.length;
   /** Radene der TE har sagt at varselet er gitt før. */
   const gittFoerRadene = $derived<string[]>([
     ...kanVaereGittFoer.filter((h) => (v.varsler?.[h]?.art ?? 'kravet') !== 'kravet'),
     ...postvarsler
       .filter(
-        ({ p, vs }) =>
-          !lagtTil &&
-          vs.art === 'kravet' &&
-          !vs.velges?.length &&
-          !['kravet', 'ingen'].includes(p.varsel.art)
+        ({ p, vs }) => postenKanVaereGittFoer(vs) && !['kravet', 'ingen'].includes(p.varsel.art)
       )
       .map(({ p }) => p.noekkel),
   ]);
@@ -578,7 +578,7 @@
    */
   const regnesOgsaa = $derived.by(() => {
     const skisse = JSON.parse(varselskisse) as Record<string, unknown> | null;
-    const etter = skisse && kjernesak.forhaandsvist(skisse, vedlegg);
+    const etter = skisse && kjernesak.forhaandsvist(skisse, hverForSeg(vedlegg));
     const gjelder = etter ? regnesOgsaaEtter3412(etter) : null;
     if (gjelder === null) return null;
     if (gjelder === 'saerskilt') return { hva: KRAVSKJEMA.denSaerskilte, valgt: saerskiltvalg };
@@ -1520,14 +1520,12 @@
               {#if vederlagsvarselet === null && !lagtTil && !vederlagsvarseletErGitt}
                 <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
               {/if}
-              {#if kanVaereGittFoer.includes('34.1.2')}
-                {#if !gittFoer('34.1.2')}
-                  {@render erGittFoer(
-                    '34.1.2',
-                    id('varselnavn-34.1.2'),
-                    regnesOgsaa ? KRAVSKJEMA.gittIAnnet : undefined
-                  )}
-                {/if}
+              {#if kanVaereGittFoer.includes('34.1.2') && !gittFoer('34.1.2')}
+                {@render erGittFoer(
+                  '34.1.2',
+                  id('varselnavn-34.1.2'),
+                  regnesOgsaa ? KRAVSKJEMA.gittIAnnet : undefined
+                )}
               {/if}
             </div>
             {#if gittFoer('34.1.2')}
@@ -1614,7 +1612,7 @@
                 {/if}
                 {#if gittFoer(p.noekkel)}
                   {@render registrertPaaRaden(p.noekkel, gjeldendeVarselvalg(v, p, vs))}
-                {:else if !lagtTil && vs.art === 'kravet' && !vs.velges?.length}
+                {:else if postenKanVaereGittFoer(vs)}
                   {@render erGittFoer(p.noekkel, navn)}
                 {/if}
               </div>
@@ -1622,15 +1620,15 @@
                 <div class="varselvalgene">
                   {@render hvilketAvVarslene(p, vs.hjemmel, vs.velges)}
                 </div>
-              {:else if !lagtTil}
-                {#if gittFoer(p.noekkel)}
-                  {@render gittFoerRaden(
-                    p.noekkel,
-                    navn,
-                    kanViseTil.filter((x) => x.hjemmel === vs.hjemmel)
-                  )}
-                {/if}
-              {:else if vs.art === 'kravet' && aapentVarsel !== p.noekkel}
+              {:else if gittFoer(p.noekkel)}
+                {@render gittFoerRaden(
+                  p.noekkel,
+                  navn,
+                  kanViseTil.filter((x) => x.hjemmel === vs.hjemmel)
+                )}
+              {:else if lagtTil && vs.art === 'kravet' && aapentVarsel === p.noekkel}
+                <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>
+              {:else if lagtTil && vs.art === 'kravet'}
                 <Knapp
                   variant="lenke"
                   dempet
@@ -1644,9 +1642,6 @@
                     );
                   }}>{KRAVSKJEMA.endre}</Knapp
                 >
-              {/if}
-              {#if lagtTil && vs.art === 'kravet' && !vs.velges?.length && aapentVarsel === p.noekkel}
-                <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>
               {/if}
             </li>
           {/each}
