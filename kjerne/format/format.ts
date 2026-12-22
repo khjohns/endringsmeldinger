@@ -451,9 +451,9 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
             id: ID,
             spor: { enum: ['vederlag', 'frist'] },
             saerskilt: { const: 'produktivitet' },
-            staar: { type: 'array', items: STAAENDE_POST },
+            staar: { type: 'array', minItems: 1, items: STAAENDE_POST },
           },
-          ['id', 'spor', 'staar']
+          ['id', 'spor']
         ),
       },
     },

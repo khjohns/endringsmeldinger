@@ -5,6 +5,7 @@
 
 import type { Oere } from '../regler/beloep.ts';
 import { betegnelsen } from '../spor/frist/format.ts';
+import { fristMedDager } from '../spor/frist/ordlyd.ts';
 import {
   bestridtAvKravet,
   dageneMotDetSomStaar,
@@ -71,7 +72,7 @@ export function beloepsendringen(
 }
 
 export function dagendringen({ frist, blir, forskjellen }: Dagene, kilden: Kilden = null): string {
-  return `${ORD.blir(kilde(kilden), ORD.fristen(betegnelsen(frist)), dager(blir))} ${
+  return `${ORD.blir(kilde(kilden), ORD.fristforlengelsen, fristMedDager(betegnelsen(frist), blir))} ${
     forskjellen === 0
       ? ORD.uendret
       : ORD.forskjellen(dager(Math.abs(forskjellen)), forskjellen > 0 ? 'mer' : 'mindre')

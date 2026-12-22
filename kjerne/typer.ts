@@ -62,9 +62,9 @@ export interface BestridtUtsagn {
   saerskilt?: 'produktivitet';
   /**
    * Postene som gjelder til et nytt oppgjør erstatter dem (EO-U73 ledd 1): posten selv, eller for
-   * et avslag postene det lot stå. Tom når avslaget gjelder et krav som aldri ga noen post.
+   * et avslag postene det lot stå. Mangler når avslaget gjelder et krav som aldri ga noen post.
    */
-  staar: StaaendePost[];
+  staar?: StaaendePost[];
 }
 
 /** En post som står, slik den var da bestridelsen ble sendt, med navnet og koden til endringsordren. */

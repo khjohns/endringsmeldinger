@@ -24,7 +24,7 @@ export const erFradrag = (p: { spor?: string; fradrag?: boolean; beloep?: number
 
 /** Postene bak de bestridte utsagnene, hver én gang. */
 export const somStaar = (bestridt: readonly BestridtUtsagn[]): StaaendePost[] => [
-  ...new Map(bestridt.flatMap((b) => b.staar).map((p) => [p.id, p])).values(),
+  ...new Map(bestridt.flatMap((b) => b.staar ?? []).map((p) => [p.id, p])).values(),
 ];
 
 const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>

@@ -399,7 +399,7 @@ function erstatningene(
   bestridt: Bestridt
 ): Map<string, Erstatningen> {
   const omtalene = (xs: readonly BestridtISaken[]) => [
-    ...new Set(xs.flatMap((x) => [x.omtale, ...x.b.staar.map(omtalenAvPosten)])),
+    ...new Set(xs.flatMap((x) => [x.omtale, ...somStaar([x.b]).map(omtalenAvPosten)])),
   ];
   const tilleggene = tilleggeneIEndringsordren(
     poster,

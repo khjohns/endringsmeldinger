@@ -235,20 +235,21 @@ export function bestridelsen(
     const spor = x.art === 'post' ? x.spor : kravet!.k.spor;
     const saerskilt =
       x.art === 'post' ? (x.spor === 'vederlag' ? x.saerskilt : undefined) : kravet!.k.saerskilt;
+    const postene =
+      x.art === 'post'
+        ? [staaendePost(x, postensNavn(utsagnene.values(), x), eoKode)]
+        : kravet!.staar;
     bestridt.push({
       id: x.id,
       spor,
       ...(saerskilt ? { saerskilt } : {}),
-      staar:
-        x.art === 'post'
-          ? [staaendePost(x, postensNavn(utsagnene.values(), x), eoKode)]
-          : kravet!.staar,
+      ...(postene.length ? { staar: postene } : {}),
     });
     omtaler.push(navn(x, kravet));
   }
   // EO-U58: en KOE som bestrider et fradrag, bestrider bare fradraget.
   const staar = somStaar(bestridt);
-  if (staar.some(erFradrag) && (staar.length > 1 || bestridt.some((b) => !b.staar.length)))
+  if (staar.some(erFradrag) && (staar.length > 1 || bestridt.some((b) => !b.staar)))
     return avvis(
       'FRADRAG_MED_ANDRE_UTSAGN',
       'En KOE som bestrider et fradrag, bestrider bare fradraget. Det andre bestrides i en ny KOE.'

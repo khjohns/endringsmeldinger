@@ -238,7 +238,7 @@ export interface BestridtMedKravene {
 
 /** Det en post som svarer på kravet mot de bestridte utsagnene, erstatter: utsagnene og postene bak dem. */
 export const erstattesMed = (bestridt: readonly BestridtUtsagn[]): string[] => [
-  ...new Set(bestridt.flatMap((b) => [b.id, ...b.staar.map((p) => p.id)])),
+  ...new Set([...bestridt, ...somStaar(bestridt)].map((x) => x.id)),
 ];
 
 /**
