@@ -14,6 +14,7 @@ import {
   lesFristtabell,
   lesKontraktsparter,
   Registreringsfeil,
+  endreKontraktsteam,
   rettKobling,
   rettKontraktsfrist,
   rettProsjektnavn,
@@ -58,6 +59,9 @@ describe('forslaget til kontraktsforkortelse (#3247 resultat 1, U-7)', () => {
     ['tar med andre bokstav når de er lik BR', 'Bekken rehabilitering', [], 'BER1'],
     ['tar med andre bokstav når de er lik KOE', 'Kanalen omsorgsbolig Ekeberg', [], 'KAOE1'],
     ['tar med tredje bokstav når ett ord gir BR', 'Brannstasjonen', [], 'BRA1'],
+    ['tar bokstaven fra det neste ordet når det første er én bokstav', 'E6 Oslo', [], 'EOS1'],
+    ['tar bokstaven fra det første ordet som har flere', 'K. O. Ekeberg', [], 'KOEK1'],
+    ['mangler når navnet bare gir en dokumentkode', 'P. M.', [], null],
     ['har bare A–Z', 'Østensjø åpen ungdomshall', [], 'OAU1'],
     ['har A for en Å skrevet med to tegn', 'A\u030asen skole', [], 'AS1'],
     ['ser bort fra tall og tegn', '2. byggetrinn, Lunden (fase 3)', [], 'BLF1'],
@@ -227,6 +231,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
       expect(await lesKontraktsparter(drift.pool, andre)).toBeNull();
     });
 
+    it.each(['Rehab 100%', '50 %s bygg %d'])(
+      'navnet i avvisningen er helt når det har et prosenttegn: «%s»',
+      async (kontraktsnavn) => {
+        const p = parter({ kontraktsnavn });
+        await kontrakt(p);
+        const k = await kontrakt(null);
+        await expect(sett(k, { ...p, kontraktsnavn: null }, null)).rejects.toThrow(
+          `«${kontraktsnavn}»`
+        );
+      }
+    );
+
     it('en retting til en som er i bruk, avvises', async () => {
       const [a, b] = [await kontrakt(), await kontrakt()];
       const { kontraktsforkortelse } = await lesPartene(a);
@@ -386,6 +402,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
       expect(recordset[0].description).toBe('Prosjekt Kvernhaugen beredskapssenter');
     });
 
+    it.each(['Kvern\nhaugen', 'Kvernhaugen\t', ' Kvernhaugen', 'Kvernhaugen '])(
+      'navnet i brevhodet står på én linje, så %j avvises',
+      async (navn) => {
+        const k = await kontrakt();
+        const { navn: lest } = await oversikten(k);
+        expect(await nummeret(rettProsjektnavn(drift.pool, k, navn, lest))).toBe(52065);
+        expect((await oversikten(k)).navn).toBe(lest);
+      }
+    );
+
     it('et tomt navn og en kontrakt som ikke er registrert, avvises', async () => {
       const k = await kontrakt();
       expect(await nummeret(rettProsjektnavn(drift.pool, k, ' ', 'Kvernhaugen brannstasjon'))).toBe(
@@ -499,6 +525,33 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
       const andre = { ...kobling, mappe: randomUUID() };
       expect(await nummeret(rettKobling(avhengigheter(), k, andre, lest))).toBe(ENDRET_AV_EN_ANNEN);
       expect((await oversikten(k)).mappe).toBe(kobling.mappe);
+    });
+
+    it('teamene: avvises når en annen har endret dem siden, og en retting uten team går (resultat 6)', async () => {
+      const k = await kontrakt();
+      const [bh, te, nytt] = [randomUUID(), randomUUID(), randomUUID()].map((t) => catendaId(t)!);
+      iCatenda = [bh, te, nytt];
+      const team = { bh: [bh], te: [te], enTotalentreprenoer: true };
+      const foerst = await koblingen(k, { team });
+      await rettKobling(avhengigheter(), k, foerst.kobling, foerst.lest);
+
+      const { lest, kobling } = await koblingen(k, { mappe: randomUUID(), team });
+      await endreKontraktsteam(avhengigheter(), k, { ...team, bh: [bh, nytt] });
+      expect(await nummeret(rettKobling(avhengigheter(), k, kobling, lest))).toBe(
+        ENDRET_AV_EN_ANNEN
+      );
+      const naa = await oversikten(k);
+      expect(naa.team).toHaveLength(3);
+      expect(naa.mappe).toBe(lest.mappe);
+
+      await rettKobling(avhengigheter(), k, { ...kobling, team: null }, lest);
+      expect(await oversikten(k)).toMatchObject({ team: naa.team, mappe: kobling.mappe });
+
+      await endreKontraktsteam(avhengigheter(), k, team);
+      expect(await nummeret(rettKobling(avhengigheter(), k, kobling, naa))).toBe(
+        ENDRET_AV_EN_ANNEN
+      );
+      expect((await oversikten(k)).team).toHaveLength(2);
     });
 
     it('endres den mens boardet opprettes, avvises lagringen med boardet som finnes', async () => {

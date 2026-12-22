@@ -1409,9 +1409,33 @@ FEILINNFOERINGER = [
      "rettes i en inaktiv kontrakt"),
     ("S3247m", "forslaget kan være lik en dokumentkode (U-7, #3247)",
      "server/kontraktsforkortelse.ts",
-     "DOKUMENTKODER.has(forslag)",
+     "DOKUMENTKODER.has(sett())",
      "false",
      "tar med andre bokstav når de er lik BR"),
+    ("S3247n", "teamene lagres over en annens endring når koblingen rettes (G-12 i BF-54, #3247)",
+     "database/migrasjoner/20261222170000_kontraktsforkortelse.sql",
+     "  IF @team IS NOT NULL\n  BEGIN\n",
+     "  IF 1 = 0\n  BEGIN\n",
+     "teamene: avvises når en annen har endret dem"),
+    ("S3247o", "en ny registrering med team avvises når koblingen er inaktiv (#3247)",
+     "database/migrasjoner/20261222170000_kontraktsforkortelse.sql",
+     "  UPDATE koe.catenda_project_configs SET is_active = 1 WHERE internal_project_id = @prosjekt AND is_active = 0;\n",
+     "",
+     "gjør en inaktiv kobling aktiv"),
+    ("S3247p", "prosjektets navn kan ha linjeskift i brevhodet (#1408, #3247)",
+     "database/migrasjoner/20261222170000_kontraktsforkortelse.sql",
+     "IF @navn IS NULL OR LEN(@navn) = 0 OR DATALENGTH(@navn) > 800 OR koe.navn_paa_en_linje(@navn) = 0\n"
+     "    THROW 52065, N'Navnet er tomt, for langt, har mellomrom i endene eller har kontrolltegn eller linjeskift', 1;\n"
+     "  BEGIN TRANSACTION;\n  DECLARE @naa",
+     "IF @navn IS NULL OR LEN(@navn) = 0 OR DATALENGTH(@navn) > 800\n"
+     "    THROW 52065, N'Navnet er tomt, for langt, har mellomrom i endene eller har kontrolltegn eller linjeskift', 1;\n"
+     "  BEGIN TRANSACTION;\n  DECLARE @naa",
+     "navnet i brevhodet står på én linje"),
+    ("S3247q", "et prosenttegn i navnet på kontrakten ødelegger avvisningen (U-7, #3247)",
+     "database/migrasjoner/20261222170000_kontraktsforkortelse.sql",
+     "  SET @melding = REPLACE(@melding, N'%', N'%%');\n",
+     "",
+     "navnet i avvisningen er helt"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

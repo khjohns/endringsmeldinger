@@ -791,7 +791,10 @@ export function registrerKontrakt(a: Avhengigheter, r: Registrering): Promise<Re
 }
 
 /** Koblingen slik den var da den ble lest, med feltene i `Kontrakt` fra `lesKontraktsoversikt`. */
-export type LestKobling = Pick<Kontrakt, 'catendaProsjekt' | 'bibliotek' | 'mappe' | 'board'>;
+export type LestKobling = Pick<
+  Kontrakt,
+  'catendaProsjekt' | 'bibliotek' | 'mappe' | 'board' | 'team'
+>;
 
 /**
  * Retter koblingen til Catenda uten å registrere kontrakten på nytt (G-12 i BF-54), med de samme
@@ -816,6 +819,7 @@ export async function rettKobling(
           .input('lest_bibliotek', sql.UniqueIdentifier, lest.bibliotek)
           .input('lest_mappe', sql.UniqueIdentifier, lest.mappe)
           .input('lest_board', sql.UniqueIdentifier, lest.board)
+          .input('lest_team', sql.NVarChar(sql.MAX), JSON.stringify(lest.team))
           .input('bare_kontroll', sql.Bit, bareKontroll)
           .execute<{ board: string | null }>('koe_drift.rett_kobling')
       );

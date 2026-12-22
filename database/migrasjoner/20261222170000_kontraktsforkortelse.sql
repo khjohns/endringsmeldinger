@@ -158,6 +158,8 @@ BEGIN
     FROM koe.projects p
     JOIN koe.kontraktsparter k ON k.prosjekt_id = p.id
    WHERE p.id = @opptatt;
+  -- `THROW` leser et prosenttegn i navnet som en formatkode.
+  SET @melding = REPLACE(@melding, N'%', N'%%');
   THROW 52095, @melding, 1;
 END
 GO
@@ -374,8 +376,8 @@ AS
 BEGIN
   SET NOCOUNT ON;
   SET XACT_ABORT ON;
-  IF @navn IS NULL OR LEN(@navn) = 0 OR DATALENGTH(@navn) > 800
-    THROW 52065, N'Navnet er tomt eller for langt', 1;
+  IF @navn IS NULL OR LEN(@navn) = 0 OR DATALENGTH(@navn) > 800 OR koe.navn_paa_en_linje(@navn) = 0
+    THROW 52065, N'Navnet er tomt, for langt, har mellomrom i endene eller har kontrolltegn eller linjeskift', 1;
   BEGIN TRANSACTION;
   DECLARE @naa nvarchar(400);
   SELECT @naa = name FROM koe.projects WITH (UPDLOCK, HOLDLOCK)
@@ -457,8 +459,8 @@ BEGIN
   IF @organisasjon IS NULL OR DATALENGTH(@organisasjon) = 0 OR DATALENGTH(@organisasjon) > 200
      OR DATALENGTH(@organisasjon) <> DATALENGTH(LTRIM(RTRIM(@organisasjon)))
     THROW 52065, N'Virksomheten er tom, for lang eller har mellomrom i endene; det finnes ingen standardvirksomhet', 1;
-  IF @navn IS NULL OR LEN(@navn) = 0 OR DATALENGTH(@navn) > 800
-    THROW 52065, N'Navnet er tomt eller for langt', 1;
+  IF @navn IS NULL OR LEN(@navn) = 0 OR DATALENGTH(@navn) > 800 OR koe.navn_paa_en_linje(@navn) = 0
+    THROW 52065, N'Navnet er tomt, for langt, har mellomrom i endene eller har kontrolltegn eller linjeskift', 1;
 
   BEGIN TRANSACTION;
   DECLARE @nytt bit = 1;
@@ -477,8 +479,8 @@ BEGIN
     INSERT koe.projects (id, name, description, organisasjon_id, is_active)
     VALUES (@prosjekt, @navn, ISNULL(@beskrivelse, N'Prosjekt ' + @navn), @organisasjon, 1);
 
-  EXEC koe_drift.skriv_kobling @prosjekt, @catenda_prosjekt, @bibliotek, @mappe, @board, @team, @nytt;
   UPDATE koe.catenda_project_configs SET is_active = 1 WHERE internal_project_id = @prosjekt AND is_active = 0;
+  EXEC koe_drift.skriv_kobling @prosjekt, @catenda_prosjekt, @bibliotek, @mappe, @board, @team, @nytt;
 
   IF @samleprosjekt IS NOT NULL
     EXEC koe_drift.flytt_kontrakt @prosjekt, @samleprosjekt;
@@ -506,6 +508,7 @@ CREATE PROCEDURE koe_drift.rett_kobling
   @lest_bibliotek uniqueidentifier,
   @lest_mappe uniqueidentifier,
   @lest_board uniqueidentifier,
+  @lest_team nvarchar(max),
   @bare_kontroll bit = 0
 AS
 BEGIN
@@ -524,6 +527,17 @@ BEGIN
   IF @naa_catenda_prosjekt IS DISTINCT FROM @lest_catenda_prosjekt OR @naa_bibliotek IS DISTINCT FROM @lest_bibliotek
      OR @naa_mappe IS DISTINCT FROM @lest_mappe OR @naa_board IS DISTINCT FROM @lest_board
     THROW 52097, N'Koblingen til Catenda er registrert eller endret etter at den ble lest', 1;
+  IF @team IS NOT NULL
+  BEGIN
+    DECLARE @lest TABLE (team_id nvarchar(4000), contract_role nvarchar(4000));
+    INSERT @lest SELECT team_id, contract_role
+      FROM OPENJSON(@lest_team) WITH (team_id nvarchar(4000), contract_role nvarchar(4000));
+    IF EXISTS (SELECT team_id, contract_role FROM koe.catenda_contract_teams WHERE internal_project_id = @prosjekt
+               EXCEPT SELECT team_id, contract_role FROM @lest)
+       OR EXISTS (SELECT team_id, contract_role FROM @lest
+                  EXCEPT SELECT team_id, contract_role FROM koe.catenda_contract_teams WHERE internal_project_id = @prosjekt)
+      THROW 52097, N'Kontraktsteamene er endret etter at de ble lest', 1;
+  END
   EXEC koe_drift.skriv_kobling @prosjekt, @catenda_prosjekt, @bibliotek, @mappe, @board, @team, 0;
   DECLARE @lagret_board uniqueidentifier =
     (SELECT topic_board_id FROM koe.catenda_project_configs WHERE internal_project_id = @prosjekt);

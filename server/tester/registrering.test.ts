@@ -868,6 +868,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     expect(linjer).toContain('Koblingen til Catenda er inaktiv.');
   });
 
+  it('en ny registrering med kontraktsteam gjør en inaktiv kobling aktiv (#3247)', async () => {
+    const { prosjekt, catendaProsjekt } = await nyttProsjekt(naaFor());
+    await o.datalag.base.pool
+      .request()
+      .input('p', prosjekt)
+      .query('UPDATE koe.catenda_project_configs SET is_active = 0 WHERE internal_project_id = @p');
+    const nye = naaFor();
+    iCatenda = new Map(nye.map((x) => [x.team_id, 'Team']));
+    const registrer = (navn: string) =>
+      skript(
+        'registrer',
+        ...['--prosjekt', prosjekt, '--navn', navn, '--organisasjon', 'org-1'],
+        ...['--catenda-prosjekt', catendaProsjekt, '--bibliotek', randomUUID()],
+        ...['--mappe', randomUUID()],
+        ...teamArgumenter(nye)
+      );
+    expect(await avvisning(registrer('På to\nlinjer'))).toMatch(/\(52065\)/);
+    await registrer('Registrert på nytt');
+    expect(await lesKontraktsteam(drift.pool, prosjekt)).toMatchObject({ aktiv: true, team: nye });
+  });
+
   describe('når prosjektet har saker', () => {
     const naa = (): Kontraktsteam[] => [
       { team_id: catendaId(o.prosjekt.bhTeam)!, contract_role: 'BH' },
