@@ -11809,6 +11809,26 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['...kravIKjeden.map((k) => kravene.get(k)!.spor),', '']],
     mal: ['når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene'],
   },
+  {
+    id: 'F3098r',
+    feilklasse:
+      'en KOE som bestrider uten å kreve noe, mangler som grunnlag for endringsordren den inngår i (T-12 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [
+      [
+        '(k) => grunnlag.koene.get(k)!.u.inngaarIEndringsordre?.sak === sakId',
+        '(k) => iBrevet.flatMap((n) => besvarte(n.id)).some((x) => kravene.get(x)!.sak_id === k)',
+      ],
+    ],
+    mal: ['endringsordren følger av hver KOE i kjeden den omfatter'],
+  },
+  {
+    id: 'F3098s',
+    feilklasse: 'kjeden viser tillegget ved en post som er erstattet (U-18 i BF-53)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (erstattet.has(id)) return [];', '']],
+    mal: ['kjeden har tillegget ved hver post som ikke er erstattet'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

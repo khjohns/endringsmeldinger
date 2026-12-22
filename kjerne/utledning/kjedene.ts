@@ -15,8 +15,8 @@ import { krevdFor, kroner, type SakITellingen, type TilleggetIGruppen } from './
 interface Leddet {
   sak_id: string;
   /**
-   * Sakene leddet følger av: kravene som inngår i endringsordren, eller endringsordren kravet
-   * bestrider. Tomt for et ledd ingen andre i kjeden går foran.
+   * Sakene leddet følger av: KOE-ene i kjeden som inngår i endringsordren, eller endringsordren
+   * kravet bestrider. Tomt for et ledd ingen andre i kjeden går foran.
    */
   fra: string[];
 }
@@ -54,8 +54,8 @@ export interface Kjede {
   /** I rekkefølgen brevene er sendt, med høyst ett ledd per sak. */
   ledd: (Kravledd | Endringsordreledd)[];
   /**
-   * Uenigheten for hvert krav som bestrider nå, og ellers tillegget i den siste endringsordren som
-   * erstatter. Tomt for fristen.
+   * Uenigheten for hvert krav som bestrider nå, og ellers tilleggene ved postene og avslagene som
+   * ikke er erstattet. Tomt for fristen, og når et avslag bare erstatter et avslag (EO-U59 regel 8).
    */
   regnestykker: Regnestykke[];
 }
@@ -196,11 +196,10 @@ function regnestykkene(
       .map((d) => ({ art: 'uenighet' as const, sak_id: l.sak_id, ...d }))
   );
   if (uenighetene.length) return uenighetene;
-  const siste = ledd
-    .flatMap((l) => (l.art === 'endringsordre' ? [l.utsagn] : []))
-    .filter((navnene) => navnene.some(({ id }) => utsagn.get(id)!.erstatter?.length))
-    .at(-1);
-  return (siste ?? []).flatMap(({ id }) => {
+  const erstattet = new Set([...utsagnene].flatMap((id) => utsagn.get(id)!.erstatter ?? []));
+  const navnene = ledd.flatMap((l) => (l.art === 'endringsordre' ? l.utsagn : []));
+  return navnene.flatMap(({ id }) => {
+    if (erstattet.has(id)) return [];
     const t = tilleggene.get(id);
     if (!t) return [];
     return [
@@ -257,7 +256,7 @@ export function kjedene(grunnlag: KjedenesGrunnlag): Kjede[] {
           ledd: {
             art: 'endringsordre',
             sak_id: sakId,
-            fra: unike(iBrevet.flatMap((n) => besvarte(n.id)).map((k) => kravene.get(k)!.sak_id)),
+            fra: koene.filter((k) => grunnlag.koene.get(k)!.u.inngaarIEndringsordre?.sak === sakId),
             utsagn: iBrevet,
           },
           erstatter: iBrevet.flatMap((n) =>

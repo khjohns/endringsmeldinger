@@ -552,6 +552,21 @@ describe('raden for en endringsordre', () => {
 });
 
 describe('kjedene (U-18 i BF-53)', () => {
+  const bestridelsen = (kode: string, endringsordre: string, utsagn: string[]): Handling => ({
+    ...paaberopelsen(kode, 'endring', 'endringsordre'),
+    bestrider: { sak: endringsordre, utsagn },
+  });
+  /** EO-1 med V1 og V2, som svarer på hver sin kravpost i KOE-17. */
+  const toPosterIEo1 = [
+    paaberopelsen('KOE-17'),
+    vederlagskravet('KOE-17', [{ belop: 100_000 }, { belop: 200_000 }]),
+    endringsordren(
+      'EO-1',
+      ['KOE-17'],
+      [posten(['KOE-17-v#P1'], 80_000, 'V1'), posten(['KOE-17-v#P2'], 160_000, 'V2')]
+    ),
+  ];
+
   /** Koden og navnene på utsagnene, eller koden og det krevde, for hvert ledd. */
   const leddene = (kjede: Rapporten['kjedene'][number]) =>
     kjede.ledd.map((l) =>
@@ -672,10 +687,7 @@ describe('kjedene (U-18 i BF-53)', () => {
         ['KOE-17'],
         [posten(['KOE-17-v#P1'], 180_000, 'V1'), posten(['KOE-17-v#P2'], 50_000, 'V2')]
       ),
-      {
-        ...paaberopelsen('KOE-18', 'endring', 'endringsordre'),
-        bestrider: { sak: 'EO-1', utsagn: ['V1'] },
-      },
+      bestridelsen('KOE-18', 'EO-1', ['V1']),
       vederlagskravet('KOE-18', [{ belop: 300_000 }]),
     ]);
     expect(kjedene.map(leddene)).toEqual([
@@ -706,6 +718,74 @@ describe('kjedene (U-18 i BF-53)', () => {
       for (const sakId of l.fra) expect(plass(sakId)).toBeLessThan(plass(l.sak_id));
     expect(vederlag.regnestykker).toMatchObject([
       { nye: 220_000, erstattede: 180_000, tillegg: 40_000 },
+    ]);
+  });
+
+  it('endringsordren følger av hver KOE i kjeden den omfatter, også en som bestrider uten å kreve noe (T-12)', async () => {
+    const steg = [
+      ...toPosterIEo1,
+      bestridelsen('KOE-18', 'EO-1', ['V1']),
+      vederlagskravet('KOE-18', [{ belop: 100_000 }]),
+      bestridelsen('KOE-19', 'EO-1', ['V2']),
+      endringsordren(
+        'EO-2',
+        ['KOE-18', 'KOE-19'],
+        [{ ...posten(['KOE-18-v#P1'], 250_000, 'V7'), erstatter: ['V1', 'V2'] }]
+      ),
+    ];
+    const { kjedene } = await rapportFor(steg);
+    expect(kjedene.map((k) => k.ledd.map((l) => [l.sak_id, l.fra]))).toEqual([
+      [
+        ['KOE-17', []],
+        ['EO-1', ['KOE-17']],
+        ['KOE-18', ['EO-1']],
+        ['KOE-19', ['EO-1']],
+        ['EO-2', ['KOE-18', 'KOE-19']],
+      ],
+    ]);
+  });
+
+  it('kjeden har tillegget ved hver post som ikke er erstattet, også når de står i hver sin endringsordre (U-18)', async () => {
+    const steg = [
+      ...toPosterIEo1,
+      bestridelsen('KOE-18', 'EO-1', ['V1', 'V2']),
+      vederlagskravet('KOE-18', [{ belop: 120_000 }, { belop: 200_000 }]),
+      endringsordren(
+        'EO-2',
+        ['KOE-18'],
+        [
+          { ...posten(['KOE-18-v#P1'], 90_000, 'V3'), erstatter: ['V1'] },
+          { ...posten(['KOE-18-v#P2'], 170_000, 'V4'), erstatter: ['V2'] },
+        ]
+      ),
+      bestridelsen('KOE-19', 'EO-2', ['V3']),
+      vederlagskravet('KOE-19', [{ belop: 120_000 }]),
+      bestridelsen('KOE-20', 'EO-2', ['V4']),
+      vederlagskravet('KOE-20', [{ belop: 200_000 }]),
+      endringsordren(
+        'EO-3',
+        ['KOE-19'],
+        [{ ...posten(['KOE-19-v#P1'], 95_000, 'V5'), erstatter: ['V3'] }]
+      ),
+      endringsordren(
+        'EO-4',
+        ['KOE-20'],
+        [{ ...posten(['KOE-20-v#P1'], 180_000, 'V6'), erstatter: ['V4'] }]
+      ),
+    ];
+    const regnestykkene = async (til: number) =>
+      (await rapportFor(steg, til)).kjedene.map((k) => k.regnestykker);
+    expect(await regnestykkene(6)).toEqual([
+      [
+        { art: 'tillegg', ved: 'V3', nye: 90_000, erstattede: 80_000, tillegg: 10_000 },
+        { art: 'tillegg', ved: 'V4', nye: 170_000, erstattede: 160_000, tillegg: 10_000 },
+      ],
+    ]);
+    expect(await regnestykkene(steg.length)).toEqual([
+      [
+        { art: 'tillegg', ved: 'V5', nye: 95_000, erstattede: 90_000, tillegg: 5_000 },
+        { art: 'tillegg', ved: 'V6', nye: 180_000, erstattede: 170_000, tillegg: 10_000 },
+      ],
     ]);
   });
 
