@@ -54,6 +54,7 @@ på kilden, men har ingen kontroller ennå.
 | [DL-U17](../../plans/vedtak.md#dl-u17) | — | — | BF-53, BF-54 |
 | [DL-U18](../../plans/vedtak.md#dl-u18) | — | — | BF-54 |
 | [DL-U19](../../plans/vedtak.md#dl-u19) | — | — | BF-54 |
+| [DL-U20](../../plans/vedtak.md#dl-u20) | — | — | BF-54 |
 | [EO-U3](../../plans/vedtak.md#eo-u3) | — | — | BF-06 |
 | [EO-U4](../../plans/vedtak.md#eo-u4) | — | — | BF-06 |
 | [EO-U8](../../plans/vedtak.md#eo-u8) | — | — | BF-06 |
