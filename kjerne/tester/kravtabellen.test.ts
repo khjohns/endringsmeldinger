@@ -81,7 +81,9 @@ describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)',
     ]);
     // KA-U66: overslaget og anslaget har sine egne navn, og står ikke som det krevde.
     expect(brevet(avsnitt)).toContain(`Etter regning\n\nKostnadsoverslag ${kr('20 000')}`);
-    expect(brevet(avsnitt)).toContain(`Etter enhetspriser\n\nAnslag ${kr('30 000')}`);
+    expect(brevet(avsnitt)).toMatch(
+      new RegExp(`Etter enhetspriser\\n\\nAnslag ${kr('30 000')}(\\n|$)`)
+    );
 
     // Kontrollsak: med to poster med beløp står summen sist.
     expect(tabellen(kravet([tilbudet('Graving', 125000), tilbudet('Rør', 25000)]))).toEqual([
