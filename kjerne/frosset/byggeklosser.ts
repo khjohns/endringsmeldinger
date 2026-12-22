@@ -12,6 +12,7 @@ import {
   utenGren,
   type Enighetsgrunnlag,
   type Hjemmel,
+  type Innsigelseshjemmel,
   type Krav,
   type Spor,
   type Standpunkt,
@@ -141,7 +142,7 @@ export function avvisUkjenteFelt(
 /** Varselet etter `hjemmel` posten `gjelder` i kravet trenger. */
 export interface VarselIKravet {
   gjelder: string;
-  hjemmel: Hjemmel;
+  hjemmel: Innsigelseshjemmel;
 }
 
 /**
@@ -151,7 +152,7 @@ export interface VarselIKravet {
  */
 export interface TaustVarsel {
   gjelder: string | null;
-  hjemmel: Hjemmel;
+  hjemmel: Innsigelseshjemmel;
 }
 
 /**
@@ -162,7 +163,7 @@ export interface TaustVarsel {
 export function innsigelserSomTies(
   taus: readonly TaustVarsel[],
   foer: readonly VarselIKravet[],
-  gjelderKravet: (hjemmel: Hjemmel) => boolean
+  gjelderKravet: (hjemmel: Innsigelseshjemmel) => boolean
 ): VarselIKravet[] {
   return taus.flatMap((t): VarselIKravet[] =>
     foer
@@ -257,30 +258,42 @@ export const virkningen = (v: Standpunktsvirkning[], id: string): Virkning =>
   v.find((p) => p.standpunkt === id)!.virkning;
 
 /**
- * Plassen til en påberopelse av sent varsel blant standpunktene i forholdet og fristen: varselet
- * etter § 32.2 og § 33.4 først, så § 33.6.2, så resten (`standpunkterIFristen`).
+ * Plassen til en innsigelse blant standpunktene i forholdet og fristen: varselet etter § 32.2 og
+ * § 33.4 først, så § 33.6.2, så hindringen, så § 33.6.1 (VS-U88 punkt 16), og til sist dagene.
  */
-export const plassenForVarselet = (hjemmel: Hjemmel): number =>
-  hjemmel === '32.2' || hjemmel === '33.4' ? 0 : hjemmel === '33.6.2' ? 1 : 2;
+export const plassenForVarselet = (hjemmel: Innsigelseshjemmel): number =>
+  hjemmel === '32.2' || hjemmel === '33.4'
+    ? 0
+    : hjemmel === '33.6.2'
+      ? 1
+      : hjemmel === '33.6.1'
+        ? 3
+        : 2;
 
 const plassenForStandpunktet = (s: Standpunkt): number =>
-  s.art === 'rettidighet' || s.art === 'ikke_svar' ? plassenForVarselet(s.hjemmel) : 2;
+  s.art === 'rettidighet' || s.art === 'ikke_svar' || s.art === 'spesifisering'
+    ? plassenForVarselet(s.hjemmel)
+    : s.art === 'dager'
+      ? 4
+      : 2;
 
 /** Varslene for hele kravet et svar lagt til kan leses med innsigelsen mot (VS-U119). */
-const FOR_HELE_KRAVET: readonly Hjemmel[] = ['32.2', '33.4', '33.6.2', '34.1.2'];
+const FOR_HELE_KRAVET: readonly Innsigelseshjemmel[] = ['32.2', '33.4', '33.6.2', '34.1.2'];
 
 /**
  * Laget hver innsigelse mot et varsel svaret leses med, står i. Et varsel for hele kravet står i et
  * lag uten standpunkt, i rekkefølgen standpunktene til varslene ville stått
  * (`virkningerIForholdetOgFristen`, `vederlagsvirkninger`, VS-U119). Begrensningen etter § 34.1.3
  * står i laget foran den særskilte posten i `standpunkter`, som også kan ha standpunktene til de
- * andre postene (VS-U120). Linjen og lagene i svarutkastet og i oversikten leser dem.
+ * andre postene (VS-U120). Innsigelsen etter § 33.6.1 står i laget foran dagene, som også kan ha
+ * standpunktet om at fremdriften ble hindret (LV-U85 punkt 11). Linjen og lagene i svarutkastet og i
+ * oversikten leser dem.
  */
 export function innsigelserLestMedILagene(
   v: readonly Standpunktsvirkning[],
   staar: readonly VarselIKravet[],
   standpunkter?: readonly Standpunkt[]
-): { hjemmel: Hjemmel; lag: number }[] {
+): { hjemmel: Innsigelseshjemmel; lag: number }[] {
   const hjemlene = [...new Set(staar.map((x) => x.hjemmel))]
     .filter((h) => FOR_HELE_KRAVET.includes(h))
     .sort((a, b) => plassenForVarselet(a) - plassenForVarselet(b));
@@ -288,8 +301,17 @@ export function innsigelserLestMedILagene(
   const tomme: number[] = [];
   for (let lag = 1; tomme.length < hjemlene.length; lag++) if (!brukt.has(lag)) tomme.push(lag);
   const lest = hjemlene.map((hjemmel, i) => ({ hjemmel, lag: tomme[i]! }));
+  if (staar.some((x) => x.hjemmel === '33.6.1'))
+    return [...lest, { hjemmel: '33.6.1', lag: lagetForanDagene(v) }];
   if (!staar.some((x) => x.hjemmel === '34.1.3')) return lest;
   return [...lest, { hjemmel: '34.1.3', lag: lagetForanDenSaerskiltePosten(v, standpunkter) }];
+}
+
+function lagetForanDagene(v: readonly Standpunktsvirkning[]): number {
+  const virkning = v.find((p) => p.art === 'dager')?.virkning;
+  if (typeof virkning !== 'number')
+    throw new Error('Innsigelsen etter § 33.6.1 svaret leses med, har ingen dager i laget etter.');
+  return virkning - 1;
 }
 
 function lagetForanDenSaerskiltePosten(

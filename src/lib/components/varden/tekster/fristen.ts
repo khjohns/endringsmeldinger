@@ -21,6 +21,8 @@ export const FRISTEN = haerdet({
   krevd: 'Krevd',
   /** Laget når svaret har ett (U-4). */
   godkjent: 'Byggherren godkjenner',
+  /** VS-U88 punkt 11: svaret oppgir ikke dagene byggherren måtte forstå. */
+  ikkeOppgitt: 'Antall dager er ikke oppgitt',
   /**
    * Navnet på raden for et lag per frist: vilkåret i kortform, eller «Byggherren godkjenner» for
    * laget uten vilkår (U-4, svar 2 B 19.11 i `docs/vedlegg/stabelen-2163-2026-11-19`). En grunn fra
@@ -85,6 +87,9 @@ export const FRISTEN = haerdet({
     'Du gir avkall på hele kravet om fristforlengelse, også det byggherren har godkjent.',
   /** Linja under raden for forsering etter punkt 33.8 (U-6, svar 3 A, OV-U2). */
   forseringLinje: 'Forsering sendes som egen sak.',
+  /** FO-U10 punkt 1, VS-U88 punkt 11. */
+  avslaatteDagerIkkeOppgitt:
+    'Svaret oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå. Derfor er det ikke kjent hvor mange dager som er avslått.',
   /** Under forespørselen når totalentreprenøren hadde krevd dager før den (U-8 i BF-47, OV-U111). */
   kravFoerForesporselen: (krav: Brevref | null) =>
     `Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse${krav ? ` i ${brevref(krav)}` : ''}. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt 33.6.1 (punkt 33.6.2 første ledd).`,

@@ -12,6 +12,7 @@ import {
   type Fristvurdering,
 } from '../../regler/frist.ts';
 import { UgyldigVurdering } from '../../regler/feil.ts';
+import { mangler } from '../../regler/typer.ts';
 import { kontrollerSpesifiseringen } from '../../regler/svarkontroll.ts';
 import {
   avvisUkjenteFelt,
@@ -24,6 +25,7 @@ import {
   type Svarsutregning,
   type Svarvurdering,
   type TaustVarsel,
+  type VarselIKravet,
   type Utregningsgrunnlag,
 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
@@ -49,14 +51,19 @@ import type {
 
 /**
  * Det svaret gir i dager for hver frist (KA-U74): dagene i det første laget, som i utregningen
- * (`dagerILaget`).
+ * (`dagerILaget`). En frist uten tall i det første laget står uten dager (VS-U88 punkt 11).
  */
-function utfallIFristen(svar: Svarinnhold, v: Standpunktsvirkning[]): Utfall {
-  const frister = svar.standpunkter.flatMap((d) =>
-    d.art === 'dager'
-      ? [{ gjelder: d.gjelder, dager: dagerILaget(svar.standpunkter, v, d, 1)! }]
-      : []
-  );
+function utfallIFristen(
+  svar: Svarinnhold,
+  v: Standpunktsvirkning[],
+  _prekludert: boolean,
+  staar: readonly VarselIKravet[] = []
+): Utfall {
+  const frister = svar.standpunkter.flatMap((d) => {
+    if (d.art !== 'dager') return [];
+    const dager = dagerILaget(svar.standpunkter, v, d, 1, staar);
+    return [{ gjelder: d.gjelder, ...(dager === undefined ? {} : { dager }) }];
+  });
   return { frister };
 }
 
@@ -77,19 +84,26 @@ function fristenGodkjent(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
 }
 
 /**
- * Varselet etter § 33.4 og svaret på forespørselen etter § 33.6.2 som et svar lagt til på kravet
- * ikke sier noe om (VS-U119). Svaret leses ikke med en innsigelse mot spesifiseringen etter
- * § 33.6.1, så den er ikke med (#3222).
+ * Varselet etter § 33.4, svaret på forespørselen etter § 33.6.2 og antall dager etter § 33.6.1 som
+ * et svar lagt til på kravet ikke sier noe om (VS-U119). Innsigelsen etter § 33.6.1 gjelder dagene
+ * i kravversjonen, så bare den mot kravet svaret gjelder, er med.
  */
-function tausOmVarselet(svar: Svarinnhold, _krav: unknown, lagtTil: boolean): TaustVarsel[] {
+function tausOmVarselet(
+  svar: Svarinnhold,
+  krav: Krav | null | undefined,
+  lagtTil: boolean
+): TaustVarsel[] {
   if (!lagtTil || svaretGjelderFristvarselet(svar)) return [];
   const sier = (hjemmel: Hjemmel) =>
     svar.standpunkter.some(
       (s) => (s.art === 'rettidighet' || s.art === 'ikke_svar') && s.hjemmel === hjemmel
     );
-  return (['33.4', '33.6.2'] as const).flatMap((hjemmel) =>
+  const varslene = (['33.4', '33.6.2'] as const).flatMap((hjemmel): TaustVarsel[] =>
     sier(hjemmel) ? [] : [{ gjelder: null, hjemmel }]
   );
+  return krav && !standpunktet(svar, 'spesifisering')
+    ? [...varslene, { gjelder: krav.id, hjemmel: '33.6.1' }]
+    : varslene;
 }
 
 export const FRYSING_I_FRISTEN = {
@@ -174,13 +188,23 @@ export const vurderingenAvFristen = (v: Svarvurdering, f: Dagvurdering): Fristvu
   godkjent_dager: f.dager,
 });
 
-/** Dagene byggherren måtte forstå for én frist, kontrollert (VS-U4), eller `null`. */
-export const dagerMaatteForstaa = (v: Svarvurdering, f: Dagvurdering): number | null =>
-  kontrollerSpesifiseringen({
-    spesifisert_krav_ok: v.spesifisert_krav_ok,
-    dager_maatte_forstaa: f.dager_maatte_forstaa,
-    dager: f.dager,
-  });
+/**
+ * Dagene byggherren måtte forstå for én frist, kontrollert (VS-U4), eller `null`. `lagtTil` er et
+ * svar lagt til, som kan la være å oppgi dem (VS-U88 punkt 11).
+ */
+export const dagerMaatteForstaa = (
+  v: Svarvurdering,
+  f: Dagvurdering,
+  lagtTil: boolean
+): number | null =>
+  kontrollerSpesifiseringen(
+    {
+      spesifisert_krav_ok: v.spesifisert_krav_ok,
+      dager_maatte_forstaa: f.dager_maatte_forstaa,
+      dager: f.dager,
+    },
+    lagtTil
+  );
 
 /**
  * Standpunktene i svaret på fristkravet av vurderingene, i formatet de lagres i. `varsel` gir
@@ -227,13 +251,14 @@ export function standpunkterIFristen(
       gjelder: krav.id,
       hjemmel: '33.6.1',
       i_tide: v.spesifisert_krav_ok,
-      // D-5: dagene byggherren måtte forstå, for hver frist i kravet.
+      // D-5: dagene byggherren måtte forstå, for hver frist i kravet. Uten tall når svaret ikke
+      // oppgir dem (VS-U88 punkt 11).
       ...(v.spesifisert_krav_ok
         ? {}
         : {
             maatte_forstaa: frister.map((f) => ({
               frist: f.gjelder,
-              dager: f.dager_maatte_forstaa,
+              ...(mangler(f.dager_maatte_forstaa) ? {} : { dager: f.dager_maatte_forstaa }),
             })),
           }),
     });
@@ -255,28 +280,32 @@ function lest(les: () => Standpunkt[]): Standpunkt[] {
   }
 }
 
-/** Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32). */
+/**
+ * Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32), med innsigelsene i
+ * `lestMed`. Et lag uten tall står uten dager, og er det det første, uten prinsipalt resultat
+ * (VS-U88 punkt 11).
+ */
 function regnUtFristen(
   d: Extract<Standpunkt, { art: 'dager' }>,
   krevd: number,
   standpunkter: readonly Standpunkt[],
-  virkninger: readonly Standpunktsvirkning[]
+  virkninger: readonly Standpunktsvirkning[],
+  lestMed: readonly VarselIKravet[]
 ): Record<string, unknown> {
-  const dager = Array.from(
-    { length: lagIGrunnlaget(virkninger) },
-    (_, n) => dagerILaget(standpunkter, virkninger, d, n + 1)!
+  const dager = Array.from({ length: lagIGrunnlaget(virkninger) }, (_, n) =>
+    dagerILaget(standpunkter, virkninger, d, n + 1, lestMed)
   );
   const resultat = (x: number) => resultatAvDager(true, krevd, x);
-  const ut: Record<string, unknown> = {
-    gjelder: d.gjelder,
-    resultat: resultat(dager[0]!),
-    godkjent_dager: dager[0],
-  };
+  const ut: Record<string, unknown> = { gjelder: d.gjelder };
+  if (dager[0] !== undefined) {
+    ut.resultat = resultat(dager[0]);
+    ut.godkjent_dager = dager[0];
+  }
   if (dager.length > 1) {
     ut.subsidiaert_resultat = resultat(dager.at(-1)!);
     ut.subsidiaert_godkjent_dager = dager.at(-1);
   }
-  ut.lag = dager.map((x, i) => ({ lag: i + 1, dager: x }));
+  ut.lag = dager.map((x, i) => ({ lag: i + 1, ...(x === undefined ? {} : { dager: x }) }));
   return ut;
 }
 
@@ -302,7 +331,7 @@ function regnUtFrist(
       fristkravet(krevd[i]!, foresporsel, krav.erstatter === null),
       lagtTil
     );
-    dagerMaatteForstaa(v, f);
+    dagerMaatteForstaa(v, f, lagtTil);
   });
   let n = 0;
   const lagret = standpunkterIFristen(
@@ -326,7 +355,7 @@ function regnUtFrist(
   // Dagene står i kravets rekkefølge (`standpunkterIFristen`).
   const dagene = standpunkter.filter((d) => d.art === 'dager');
   return {
-    frister: dagene.map((d, i) => regnUtFristen(d, krevd[i]!, standpunkter, virkninger)),
+    frister: dagene.map((d, i) => regnUtFristen(d, krevd[i]!, standpunkter, virkninger, lestMed)),
   };
 }
 

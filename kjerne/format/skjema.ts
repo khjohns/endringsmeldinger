@@ -5,7 +5,13 @@
  * JSON skiller ikke 5 fra 5.0 i JavaScript, så `integer` godtar 5.0.
  */
 
-import type { Avvisning, Hjemmel, Standpunkt, Standpunktsvirkning } from '../typer.ts';
+import type {
+  Avvisning,
+  Hjemmel,
+  Innsigelseshjemmel,
+  Standpunkt,
+  Standpunktsvirkning,
+} from '../typer.ts';
 import { SETTBARE_TEGN } from './tegnsett.ts';
 
 export type Skjema = Record<string, unknown>;
@@ -75,7 +81,7 @@ export interface Svarlesing {
     virkninger: Standpunktsvirkning[],
     sti: string,
     /** Innsigelsene svaret ble lest med (MM-U69, VS-U119). */
-    lestMed: readonly { hjemmel: Hjemmel }[]
+    lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
   ) => void;
   innsigelserMotPosten?: (standpunkter: Standpunkt[]) => Set<string>;
 }

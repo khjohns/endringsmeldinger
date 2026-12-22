@@ -88,6 +88,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       },
       {
         standpunkt: 'spesifisering',
+        iBrevet: false,
         besvart: false,
         virkning: 'uten_virkning',
         etikett: null,
@@ -197,6 +198,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       },
       {
         standpunkt: 'spesifisering',
+        iBrevet: false,
         besvart: false,
         virkning: 'uten_virkning',
         etikett: null,
@@ -1285,6 +1287,12 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     expect(
       ugyldig(s, 'frist', { ...v, frister: [{ dager: 10, dager_maatte_forstaa: 10 }] })
     ).toEqual([]);
+    // Et tall som ikke kan lagres, er ugyldig, og lagene står likevel (#3222).
+    for (const dager of [NaN, 2.5, -1])
+      expect(
+        ugyldig(s, 'frist', { ...v, frister: [{ dager: 10, dager_maatte_forstaa: dager }] }),
+        String(dager)
+      ).toEqual(['frist 1.dager_maatte_forstaa']);
     // Dagene som ikke kan leses, står for seg, ikke dagene byggherren måtte forstå.
     expect(
       ugyldig(s, 'frist', { ...v, frister: [{ dager: 21, dager_maatte_forstaa: 30 }] })
@@ -2048,7 +2056,7 @@ describe('dagene enigheten fryser, er dagene i det første laget i utregningen (
             const krevd = new Map(innholdIFristen(k).frister.map((f) => [f.id, f.dager]));
             for (const rad of rader)
               expect(rad.resultat === 'godkjent', tilfellet).toBe(
-                rad.godkjent_dager >= krevd.get(rad.gjelder)!
+                rad.godkjent_dager! >= krevd.get(rad.gjelder)!
               );
             if (!forholdet)
               expect(prinsipaltAvslaatteDager(u), tilfellet).toBe(
