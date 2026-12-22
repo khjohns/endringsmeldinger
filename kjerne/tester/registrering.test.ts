@@ -617,7 +617,6 @@ describe('varselet en påberopelse etter § 33.4 gjelder, med et krav utenfor re
   ];
   const varselet = (datoer: Record<string, string>) =>
     varseletFoerSvaret(
-      '33.4',
       [eget],
       krav,
       () => true,

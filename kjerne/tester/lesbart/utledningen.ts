@@ -147,8 +147,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['spor/frist/kommando.ts:fristeneSomLagres(innhold)', 'kommando', 'frister'],
   ['spor/frist/kommando.ts:fristeneSomLagres(p)', 'kommando', 'id frist_id dager'],
   ['spor/frist/kommando.ts:fristerIkkeRegistrert', 'kommando', 'frist_id'],
-  // VS-U20, OV-U5, HF-U1, VS-U86 punkt 6: varselet en påberopelse i et nytt svar gjelder, og
-  // sperren for svaret på grunnlaget med et registrert varsel etter § 32.2 (#496, #766, #1600).
+  // VS-U20, OV-U5, HF-U1, VS-U86 punkt 6: varselet en påberopelse i et nytt svar gjelder
+  // (#496, #766).
   [
     'utledning/varslene.ts',
     'relasjon',
@@ -188,6 +188,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       // VS-U100.
       'utledning/innsigelser.ts:varseletGjelderOgsaa3412',
+      // #1600: varselet innsigelsen etter § 32.2 står mot i et nytt svar.
+      'utledning/innsigelser.ts:innsigelsenIForholdet',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       // VS-U96 punkt 38: varselet etter § 33.4 når kravet selv er varselet.
       'spor/frist/kommando.ts:fristvarseletIKravet',
