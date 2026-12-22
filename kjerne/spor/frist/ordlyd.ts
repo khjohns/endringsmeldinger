@@ -116,7 +116,7 @@ export const FRISTEN_I_BLANKETTEN = {
   kolonnene: { frist: 'Frist', krevd: 'Krevd' },
 
   varsler: `Totalentreprenøren varsler krav om ${KRAVET_OM_FRIST} etter NS 8407 punkt 33.4.`,
-  /** Varselet i et tidligere brev. `ifoelge` er rettingen datoen i omtalen kommer fra (LV-U92). */
+  /** Varselet i et tidligere brev. `ifoelge` er rettingen datoen i omtalen kommer fra (MM-U50, LV-U92). */
   varslet: (brevet: Blankettledd, ifoelge: Blankettledd | null, vedlagt: boolean): Setning => [
     ...(vedlagt ? ['Totalentreprenøren opplyser at krav'] : ['Totalentreprenøren varslet krav']),
     ` om ${KRAVET_OM_FRIST}`,
