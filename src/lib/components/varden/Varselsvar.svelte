@@ -12,7 +12,6 @@
   import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
-    ikkeGittIBrevet,
     iKjedenTil,
     varseletFoerBrevet,
     type VarseletAlene,
@@ -101,7 +100,7 @@
     varselet.foer && {
       iTide: varselet.foer.iTide,
       brev: brevet(u, varselet.foer.dokument),
-      // VS-U121: ordene i svaret på varselet, som `varseltekst` i kjernen.
+      // VS-U121: ordene i svaret på varselet.
       ikkeGitt: false,
     }
   );
@@ -282,15 +281,14 @@
     return brev && { brev, poster: kravposterI(krav), linjer: standpunktene(svar, u) };
   });
 
-  /** Svaret på kravposten med ordene brevet brukte om varselet, etter standpunktet før (MM-U50). */
-  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) => {
-    const foer = varseletFoerBrevet(u, p, f.brev.id);
-    const svaret = ikkeGittIBrevet(u, f.brev.id, p.betegnelse);
-    return leselinjene(f.linjer, p, VEDERLAGET.lagetVilkaar, foer?.iTide === false, {
-      svaret,
-      foer: foer?.iTide === false ? ikkeGittIBrevet(u, foer.dokument, p.betegnelse) : svaret,
-    });
-  };
+  /** Svaret på kravposten, etter standpunktet før (MM-U50). */
+  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) =>
+    leselinjene(
+      f.linjer,
+      p,
+      VEDERLAGET.lagetVilkaar,
+      varseletFoerBrevet(u, p, f.brev.id)?.iTide === false
+    );
   // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
   const virkninger: string[] = [];
 </script>

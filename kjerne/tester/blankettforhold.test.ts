@@ -41,8 +41,6 @@ import {
   gjeldendeKrav,
   INNLEGGET,
   PAABEROPELSE,
-  iOrdinaerForm,
-  VEDERLAG_DELVIS,
   sak,
   svar,
   TITTEL,
@@ -318,27 +316,6 @@ describe('påberopelsen og svaret på forholdet (eksempel 7, BL-23)', () => {
     expect(brevet(r)).toContain(
       `slik pålegget er beskrevet i totalentreprenørens krav i brev 1 av 2. oktober 2026: «${BESKRIVELSE}».`
     );
-  });
-
-  it('et samlet brev beholder den ordinære formen til alle sporene i det har blankettform', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', VEDERLAGSKRAV);
-    s.send('TE', FRISTKRAV);
-    const r = iOrdinaerForm(() =>
-      s.send('BH', {
-        type: 'brev',
-        svar: [
-          svar('forhold', s.krav('forhold'), {
-            resultat: 'avslaatt',
-            grunnlag_varslet_i_tide: true,
-          }),
-          svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS),
-          paaFristen(s),
-        ],
-      })
-    );
-    expect(delene(r).some((a) => a.oppbygning?.art === 'blankett')).toBe(false);
   });
 });
 
@@ -834,9 +811,10 @@ describe('totalentreprenørens samlede brev (eksempel 10, BL-25)', () => {
         subsidiaer: { vederlag: [], frist: [] },
         avklartVedFrafall: false,
         innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
+        innsigelseneMotDagene: {},
+        varselOgsaaEtter3412: undefined,
         kravpostvarsler: {},
         varseletISvaret: {},
-        utenRegistrertVarsel: [],
         utenVirkning: [],
         varsletFoer: {},
         paaberopelse: krav.forhold.gjeldendeKrav!,

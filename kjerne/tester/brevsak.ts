@@ -14,9 +14,6 @@ import { UgyldigVurdering } from '../regler/feil.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { erRegistrert } from '../format/leser.ts';
-import type { Sporsbrevtekst } from '../frosset/brevdeler.ts';
-import { BREVTEKSTEN_I_FRISTEN } from '../spor/frist/tekst.ts';
-import { BREVTEKSTEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import {
   type Kontekst,
   Skrivefeil,
@@ -50,8 +47,6 @@ export const TITTEL = 'Endret fundamentering';
 /** Sakens kode i brevene (LV-U44, S3 i #1497). */
 export const KOE_17 = { kode: 'koe', loepenummer: 17 } as const;
 export const I_SAKEN = `i sak KOE-17 («${TITTEL}»)`;
-/** Navnet på forholdet i påberopelsen, som er sakstittelen (LV-U43). */
-export const NAVNET = `«${TITTEL}» i sak KOE-17`;
 /** Statusen når kravene er avgjort etter OV-U3, med teksten i OV-U99 punkt 6 (svar S1 15.11 i #2017). */
 export const AVGJORT =
   'Partene er enige om hvert krav som er sendt i løsningen, eller kravet er trukket';
@@ -278,26 +273,6 @@ export const dagenEtterSisteRad = (s: { journal: Journalrad[] }) => {
   return d.toISOString().slice(0, 10);
 };
 
-/** Sporene et samlet brev får blankettform fra. */
-const MED_BLANKETT: Pick<Sporsbrevtekst, 'blankett'>[] = [
-  BREVTEKSTEN_I_VEDERLAGET,
-  BREVTEKSTEN_I_FRISTEN,
-];
-
-/**
- * Kjører `lag` med vederlaget og fristen i den ordinære formen. Formen står i lagrede brev, men
- * kjernen skriver den ikke lenger. Hjelperen fjernes med den ordinære teksten (#3164).
- */
-export function iOrdinaerForm<T>(lag: () => T): T {
-  const foer = MED_BLANKETT.map((spor) => spor.blankett);
-  for (const spor of MED_BLANKETT) delete spor.blankett;
-  try {
-    return lag();
-  } finally {
-    MED_BLANKETT.forEach((spor, i) => (spor.blankett = foer[i]));
-  }
-}
-
 export const tekst = (rad: Journalrad): Avsnitt[] => {
   expect(rad.data.brevtekst, 'brevet fra appen har brevtekst (LV-U2)').toBeDefined();
   return rad.data.brevtekst as Avsnitt[];
@@ -328,12 +303,10 @@ export const tilbud = (beloep?: number, rest: Data = {}): Data => ({
  */
 export const MOTTATT = { paalegg_mottatt: '2026-09-25' };
 export const KLAR_OVER = { klar_over_forholdet: '2026-09-25' };
-export const MOTTATT_TEKST = 'Pålegget ble mottatt 25. september 2026.';
 /** Datoen i et felt i blanketten: ledeteksten og datoen, uten punktum. */
 export const MOTTATT_I_BLANKETTEN = 'Pålegget ble mottatt 25. september 2026';
 export const KLAR_OVER_I_BLANKETTEN =
   'Totalentreprenøren ble klar over forholdet 25. september 2026';
-export const KLAR_OVER_TEKST = 'Totalentreprenøren ble klar over forholdet 25. september 2026.';
 
 export const PAABEROPELSE = {
   type: 'krav',
@@ -393,8 +366,6 @@ export function varselradenIFristkravet(s: { journal: Journalrad[] }): Journalra
 }
 export const varseletIFristkravet = (s: { journal: Journalrad[] }): Data =>
   (varselradenIFristkravet(s).data.utsagn as Data[]).find((u) => u.art === 'varsel')!;
-export const sendtForVarseletIFristkravet = (s: { journal: Journalrad[] }): string =>
-  (varselradenIFristkravet(s).data.opplysninger as Data[])[0].id as string;
 
 export function sakMedKrav() {
   const s = sak();
@@ -427,42 +398,14 @@ export function inngaarIEndringsordre(s: ReturnType<typeof sak>, fraSak = EO_SAK
 }
 
 export const BEGRUNNELSE = 'Byggherrens begrunnelse.';
-
-/** «Ja» på § 34.2.2 og § 33.6.1 står i brevet uten å ordnes, som byggherren sa det (#341, LV-U3). */
-// LV-U31 og LV-U32: setningen når byggherren godkjenner oppgjør som fast sum.
-export const METODE_JA =
-  'Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.';
-/** LV-U34 og LV-U41: innledningen i svaret på vederlagskravet i brev 2. */
-export const INNLEDNING_VEDERLAG =
-  'Byggherren svarer på totalentreprenørens krav om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026. Beløpene i brevet er eks. mva.';
 /** GR-U34 og GR-U43: forbeholdet i punktet «Forbehold» når forholdet i brev 1 ikke er besvart. */
 export const FORBEHOLDET =
   'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.';
-/** LV-U80: overskriften på svaret på hvert krav, når brevet svarer på flere krav. */
-export const DELEN = {
-  forhold: 'Svar på forholdet',
-  vederlag: 'Svar på kravet om vederlagsjustering',
-  frist: 'Svar på kravet om fristforlengelse',
-} as const;
-/** LV-U80: innledningen under overskriften på svaret, når brevet svarer på flere krav. */
-export const iDelen = (spor: keyof typeof DELEN, innledning: string) =>
-  `${DELEN[spor]}\n\n${innledning}`;
 /** LV-U81, 4 A: byggherrens forbehold for hvert svar, med navnet på kravet, i et brev med flere svar. */
 export const FORBEHOLD_FOR = {
   forhold: 'Forbehold for svaret på forholdet:',
   vederlag: 'Forbehold for svaret på kravet om vederlagsjustering:',
   frist: 'Forbehold for svaret på kravet om fristforlengelse:',
-} as const;
-/** LV-U79: navnene på innsigelsene i lagslinjen. */
-export const MOT = {
-  forholdet: 'innsigelsen mot forholdet',
-  varselet: (hjemmel: string, post?: string) =>
-    `innsigelsen mot varselet etter punkt\u00a0${hjemmel}${post ? ` for ${post}` : ''}`,
-  hindringen: 'innsigelsen mot hindringen og årsaken til den',
-  spesifiseringen: 'innsigelsen mot spesifiseringen etter punkt\u00a033.6.1',
-  forespoerselssvaret: 'innsigelsen mot svaret på forespørselen etter punkt\u00a033.6.2',
-  beregningsregelen: (post: string) => `innsigelsen mot beregningsregelen for ${post}`,
-  tilbudet: (post: string) => `innsigelsen mot tilbudet for ${post}`,
 } as const;
 /**
  * LV-U98 punkt 2: følgen byggherren gjør gjeldende av at varselet kom for sent, med ordene
@@ -478,45 +421,11 @@ export const FOELGEN = {
     `at totalentreprenøren derfor${uansett ? ' uansett' : ''} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
 } as const;
 /**
- * LV-U98 punkt 3 og 4 og LV-U85 punkt 2: lagene i teksten i svaret på kravet om vederlagsjustering
- * (V13 i brevform C), med ordene i arbeidsvalget 07.12 i #2737.
- */
-export const LAGENE = {
-  ikkeGrunnlag: 'Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.',
-  /** Etter forholdet: «subsidiære», og «videre subsidiære» etter preklusjon og avslag. */
-  etterForholdet: (videre = false) =>
-    `Byggherrens standpunkter nedenfor er ${videre ? 'videre ' : ''}subsidiære.`,
-  /** Etter en innsigelse i sporet, for hele kravet eller for posten `til`. */
-  derfor: ({
-    videre = false,
-    til,
-    flere = !til,
-  }: { videre?: boolean; til?: string; flere?: boolean } = {}) =>
-    `Byggherrens ${flere ? 'standpunkter' : 'standpunkt'}${til ? ` til ${til}` : ''} nedenfor er derfor ${videre ? 'videre ' : ''}subsidiær${flere ? 'e' : 't'}.`,
-} as const;
-/**
  * LV-U97 punkt 1–5: punktet «Beløpene» med tabellen i byggherrens svar på vederlagskravet, med
  * overskriften «Post», «Krevd» og kolonnene for det godkjente beløpet, og radene linje for linje.
  */
 export const beloepene = (n: number, kolonner: string[], ...rader: string[][]) =>
   `${n}. Beløpene\n\n${[['Post', 'Krevd', ...kolonner], ...rader].map((r) => r.join('\t')).join('\n')}`;
-/** LV-U34 og LV-U41: innledningen i svaret på påberopelsen i brev 1. */
-export const INNLEDNING_FORHOLDET =
-  'Byggherren svarer på totalentreprenørens påberopelse av irregulær endring i brev K201-KOE-017-01 av 2. oktober 2026.';
-/** LV-U35 og LV-U41: punktet om varselet etter punkt 32.2 når byggherren sier «i tide». */
-export const VARSELET_I_TIDE =
-  '1. Varselet etter punkt\u00a032.2\n\nByggherren gjør ikke gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent.';
-/** LV-U72: innledningen i svaret på fristkravet i brev 3. */
-export const INNLEDNING_FRIST =
-  'Byggherren svarer på totalentreprenørens krav om fristforlengelse i brev K201-KOE-017-03 av 4. oktober 2026.';
-/** LV-U72: punktet om varselet etter § 33.4 når byggherren sier «i tide», nummer `n`. */
-export const VARSELET_33_4_I_TIDE = (n: number) =>
-  `${n}. Varselet om fristforlengelse (punkt\u00a033.4)\n\nByggherren gjør ikke gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 kom for sent.`;
-/** KA-U81: punktet om hindringen når byggherren legger den til grunn, nummer `n`. */
-export const HINDRET = (n: number) =>
-  `${n}. Hindringen\n\nByggherren legger til grunn at fremdriften er hindret, og at hindringen skyldes forholdet (punkt\u00a033.1).`;
-export const SPESIFISERING_JA =
-  'Byggherren gjør ikke gjeldende at kravet om fristforlengelse ble spesifisert for sent (punkt\u00a033.6.1).';
 
 export const svar = (
   spor: string,

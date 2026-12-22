@@ -99,6 +99,73 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     }
   );
 
+  describe('setningen om varselet etter punkt 34.1.2 i brevet med varslene (VS-U98, VS-U102, #3210)', () => {
+    const medSetningen = (rad: ReturnType<ReturnType<typeof sak>['send']>) =>
+      laast(rad).join('\n\n').split(OGSAA).length - 1;
+    const arbeider = (...hjemler: string[]) => ({
+      type: 'send_varsel',
+      varsler: hjemler.map((hjemmel, i) => ({
+        hjemmel,
+        ...(hjemmel === '34.4' || hjemmel === '34.3.3' ? { arbeid: `Arbeid ${i + 1}` } : {}),
+      })),
+    });
+
+    it.each([
+      ['et eget varsel', () => sendVarsel('34.1.2')],
+      ['vederlagskravet', () => VEDERLAGSKRAV],
+      ['et brev lagt til', () => leggTilVarsel('2026-10-01', '34.1.2')],
+      ['et annet varsel som også varsler etter punkt 34.1.2', () => sendVarsel('34.4')],
+    ])('står ikke når varselet er gitt i %s, og det varselet gjelder fortsatt', (_, foer) => {
+      const s = paaberopt();
+      s.send('TE', foer());
+      const gitt = varseletFoerBrevet(sakenNaa(s.u()), '34.1.2');
+      const rad = s.send('TE', arbeider('34.4', '34.3.3'));
+      expect(medSetningen(rad)).toBe(0);
+      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(gitt);
+    });
+
+    it.each([[['34.1.2', '34.4']], [['34.4', '34.1.2']]])(
+      'står ikke når varselet er gitt uttrykkelig i samme brev (%s)',
+      (hjemler) => {
+        const s = paaberopt();
+        const rad = s.send('TE', arbeider(...hjemler));
+        expect(medSetningen(rad)).toBe(0);
+        const uttrykkelig = utsagn(rad)[hjemler.indexOf('34.1.2')].id;
+        expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(uttrykkelig);
+      }
+    );
+
+    it('står én gang med flere varsler, ved varselet som regnes som det første', () => {
+      const s = paaberopt();
+      const rad = s.send('TE', arbeider('34.4', '34.4', '34.3.3'));
+      expect(medSetningen(rad)).toBe(1);
+      expect(laast(rad).find((x) => x.includes(OGSAA))).toContain('Arbeid 1');
+      expect(varseletFoerBrevet(sakenNaa(s.u()), '34.1.2')).toBe(utsagn(rad)[0].id);
+    });
+
+    it('kravet nevner arbeidet bare ved varselet det hører til (VS-U100)', () => {
+      const s = paaberopt();
+      const varsel = utsagn(s.send('TE', sendVarsel('34.4')))[0].id;
+      const rad = s.send('TE', {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: {
+          kravposter: [
+            {
+              beskrivelse: 'Graving',
+              oppgjoersform: 'regningsarbeid',
+              varsel: { art: 'gitt', varsel },
+            },
+          ],
+        },
+      });
+      const tekst = laast(rad).join(' ');
+      expect(tekst.split(`Varselet gjelder arbeidet «${ARBEIDET}».`)).toHaveLength(2);
+      expect(tekst).toContain(`(punkt\u00a034.4). Varselet gjelder arbeidet «${ARBEIDET}».`);
+      expect(tekst).toMatch(/i brev 2 av 3\. oktober 2026 .*34\.1\.2/);
+    });
+  });
+
   it.each(HJEMLER)(
     'et varsel etter punkt %s lagt til samme dag som kravet, går foran kravet',
     (h) => {

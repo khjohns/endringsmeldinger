@@ -516,6 +516,34 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
       'Godkjent fristforlengelse 3 dager\n\nGodkjent fristforlengelse hvis kravet om antall dager kom i tide 6 dager'
     );
   });
+
+  it('et nytt svar på samme krav viser til svaret innsigelsen etter punkt 33.6.1 først sto i, når den gjentas og når den gis opp, og et svar på en ny kravversjon gjør det ikke (VS-U96 punkt 6, 9 og 10, VS-U108, #3207)', () => {
+    const s = medKrav([FERDIG]);
+    const forSent = () =>
+      fristsvar(s, { spesifisert_krav_ok: false }, [{ dager_maatte_forstaa: 3, dager: 6 }]);
+    const foerst = 'Byggherren gjør gjeldende at kravet om antall dager kom for sent.';
+    const gjentattInnsigelse =
+      'Byggherren gjør gjeldende at kravet om antall dager kom for sent, jf. innsigelsen i brev 3 av 4. oktober 2026.';
+    const nytt = () => ({
+      type: 'revisjon',
+      erstatter: s.u().spor.frist.gjeldendeSvar!.id,
+      svar: forSent(),
+    });
+    expect(brevet(sendSvar(s, forSent()))).toContain(foerst);
+    expect(brevet(s.send('BH', nytt()))).toContain(gjentattInnsigelse);
+    expect(brevet(s.send('BH', nytt())), 'den andre gjentakelsen').toContain(gjentattInnsigelse);
+    const iTide = () => ({
+      ...nytt(),
+      svar: fristsvar(s, { spesifisert_krav_ok: true }, [{ dager: 6 }]),
+    });
+    expect(brevet(s.send('BH', iTide())), 'gitt opp').toContain(
+      'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 og gjør ikke gjeldende at kravet om antall dager kom for sent.'
+    );
+    const etterpaa = brevet(s.send('BH', iTide()));
+    expect(etterpaa, 'etter at den er gitt opp').not.toContain('gir opp innsigelsen');
+    s.send('TE', fristkrav([{ ...FERDIG, id: fristene(s)[0]!.id, dager: 9 }]));
+    expect(brevet(sendSvar(s, forSent()))).toContain(foerst);
+  });
 });
 
 describe('forespørselen etter punkt 33.6.2 (eksempel 12, BL-26, BF-47)', () => {

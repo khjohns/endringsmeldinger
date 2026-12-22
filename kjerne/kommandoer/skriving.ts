@@ -9,7 +9,7 @@
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
-import { innsigelseneISporene } from '../utledning/innsigelser.ts';
+import { innsigelseneISporene, innsigelseneMotDagene } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning, sakenForKommandoen } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
@@ -88,7 +88,7 @@ import {
 } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { varseletFoerBrevet } from '../utledning/varslene.ts';
+import { varselIBrevetOgsaaEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
   avvis,
@@ -370,8 +370,6 @@ export interface Sporsskriving {
    * kravpost ble gitt i, til brevteksten (VS-U113). `u` er saken før dokumentet.
    */
   varseletISvaret?(s: Svar, u: Utledning): Record<string, { betegnelse: string; krav: string }>;
-  /** Kravpostene i svaret `s` uten registrert varsel, til brevteksten (VS-U121). `u` er saken før dokumentet. */
-  utenRegistrertVarsel?(s: Svar, u: Utledning): string[];
 }
 
 /**
@@ -928,7 +926,9 @@ function skriv(
   const utdypninger: Utdypninger = new Map();
   // #2750: innsamlingen regnes én gang, og frysingen og brevteksten får den samme (VS-U81).
   const innsigelser =
-    k.type === 'brev' || k.type === 'revisjon' ? innsigelseneISporene(paaDagen) : INGEN_INNSIGELSER;
+    k.type === 'brev' || k.type === 'revisjon'
+      ? innsigelseneISporene(paaDagen, [k.svar].flat())
+      : INGEN_INNSIGELSER;
   let data: Data;
   try {
     data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser);
@@ -1407,6 +1407,7 @@ function brevtekstFor(
       subsidiaer: { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
       innsigelseneFoer: innsigelser,
+      innsigelseneMotDagene: innsigelseneMotDagene(sakenNaa(u)),
       kravpostvarsler: Object.fromEntries(
         ny.dokument.krav.flatMap((k) =>
           Object.entries(
@@ -1419,9 +1420,7 @@ function brevtekstFor(
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
       ),
-      utenRegistrertVarsel: ny.dokument.svar.flatMap(
-        (s) => iSporet(SKRIVING, s.spor).utenRegistrertVarsel?.(s, u) ?? []
-      ),
+      varselOgsaaEtter3412: varselIBrevetOgsaaEtter3412(sakenNaa(u), ny.dokument.utsagn),
       // Varslene for sporene brevet har krav i, som kravteksten viser til.
       varsletFoer: Object.fromEntries(
         (['33.4', '34.1.2', '34.1.3'] as const)
@@ -1502,7 +1501,7 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
     (s) =>
       paaberopelse.find((k) => k.id === (erKravspor(s.spor as Spor) ? s.paaberopelse : s.gjelder)),
     (s) => kravene.find((k) => k.id === s.gjelder),
-    innsigelseneISporene(p),
+    innsigelseneISporene(p, (rad.data.svar ?? []) as Svar[]),
     kjerne,
     erRegistrert((rad.data.opplysninger ?? []) as Opplysning[])
   );

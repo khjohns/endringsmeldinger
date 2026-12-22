@@ -282,7 +282,6 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
       'utledning/kontroller.ts:kontrollerHenvisningeneTilSvar',
-      'frosset/brevtekst.ts:forbeholdetForForholdet',
     ],
   ],
   [
@@ -507,6 +506,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
+      // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt.
+      'spor/vederlag/utledning.ts:standpunkteneISvarene',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],
   ],
@@ -761,7 +762,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'frosset',
     'laget',
     [
-      'frosset/brevtekst.ts',
       'frosset/linje.ts',
       'spor/frist/frysing.ts',
       'kommandoer/utkastlag.ts',
@@ -887,7 +887,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Sporsskriving',
     'kommando',
-    'kravinnhold handlingen postvarsler varseletISvaret utenRegistrertVarsel kontekstsperre saksperre',
+    'kravinnhold handlingen postvarsler varseletISvaret kontekstsperre saksperre',
     ['kommandoer/skriving.ts'],
   ],
   // VS-U51, VS-U53: skrivingen gir sporet stegene for en handling med flere rader.
@@ -973,6 +973,20 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/kommando.ts:som', 'spor/vederlag/kommando.ts:vedleggVedEtVarsel'],
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
+  // #3207: innsigelsene mot dagene i svarene før brevet, som teksten viser til.
+  [
+    'utledning/innsigelser.ts',
+    'relasjon',
+    'innsigelseneMotDagene',
+    ['kommandoer/skriving.ts:brevtekstFor'],
+  ],
+  // VS-U98, #3210: varselet i brevet som også er det første etter § 34.1.2.
+  [
+    'utledning/varslene.ts',
+    'relasjon',
+    'varselIBrevetOgsaaEtter3412',
+    ['kommandoer/skriving.ts:brevtekstFor'],
+  ],
   // VS-U77 punkt 9 og 12: innsigelsene fra svarene før, når svaret fryses (#2316, #2750).
   [
     'utledning/innsigelser.ts',
@@ -1032,7 +1046,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'utenInnsigelseAvvisning',
     ['kommandoer/lag.ts:lagForVarselsvaret'],
   ],
-  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter spor'],
+  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter'],
+  ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'relasjon', 'spor gjelder'],
   [
     'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',
@@ -1319,16 +1334,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['spor/frist/format.ts', 'brevtekst', 'hindringenEtter', ['spor/frist/tekst.ts']],
   // #2280: det et standpunkt rammer et senere lag med, i skjemaet og visningen (OV-U32, OV-U117).
   ['spor/frist/format.ts', 'predikat', 'innsigelsenIFristen', ['spor/frist/kommando.ts']],
-  // LV-U79: lagslinjen i brevet nevner innsigelsen med navn, og bare der den rammer posten.
-  ['spor/frist/format.ts', 'predikat', 'innsigelsenIFristen', ['spor/frist/tekst.ts']],
-  ['InnsigelseIFristen', 'predikat', 'innsigelse', ['spor/frist/tekst.ts']],
-  ['spor/forhold/format.ts', 'predikat', 'innsigelsenIForholdet', ['spor/forhold/tekst.ts']],
-  [
-    'spor/vederlag/format.ts',
-    'predikat',
-    'innsigelsenIVederlaget rammerPosten',
-    ['spor/vederlag/tekst.ts'],
-  ],
+  ['spor/vederlag/format.ts', 'predikat', 'innsigelsenIVederlaget', ['spor/vederlag/tekst.ts']],
   ['spor/forhold/format.ts', 'predikat', 'innsigelsenIForholdet', ['spor/forhold/kommando.ts']],
   [
     'spor/vederlag/format.ts',

@@ -198,5 +198,3 @@ src/lib/kjernesak/vederlagssvar.ts → kjerne/spor/forhold/frysing.ts
 src/lib/kontroll/kroppsfelt.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/kommandoer/kommando.ts
-src/routes/demo/komponenter/svarmedtabell.ts → kjerne/format/brevet.ts
-src/routes/demo/komponenter/svarmedtabell.ts → kjerne/frosset/tekst.ts

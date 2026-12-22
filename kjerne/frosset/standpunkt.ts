@@ -121,7 +121,9 @@ export function utenStandpunkterForanEldreKrav<T extends Pick<Svar, 'dokument' |
  * brevet innsigelsen først ble gjort gjeldende i (punkt 6). Et standpunkt i svaret på et varsel som
  * står alene, gjelder varselet og hver kravpost i `poster` som viser til det (punkt 34, VS-U79).
  * Etter § 34.1.2 og § 34.1.3 leses bare en innsigelse som først står i svaret på varselet (punkt
- * 34 og E11). Kommandoen og brevteksten leser dem herfra.
+ * 34), eller i et svar på kravversjonen det nye svaret gjelder (`paaKravet`, punkt 9 og 10, #3207).
+ * Om den også står mot en senere kravversjon, er ikke avgjort (E11). Kommandoen og brevteksten
+ * leser dem herfra.
  */
 export function sisteStandpunktTilVarslene(
   svarene: {
@@ -129,12 +131,13 @@ export function sisteStandpunktTilVarslene(
     dag: string;
     lagtTil: boolean;
     paaVarselet: boolean;
+    paaKravet: boolean;
   }[],
   poster: readonly Pick<Kravpost, 'id' | 'varsel'>[]
 ): StandpunktTilVarselet[] {
   const siste = new Map<string, StandpunktTilVarselet & { dag: string; lagtTil: boolean }>();
   const sendt = [...svarene].sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
-  for (const { s, dag, lagtTil, paaVarselet } of sendt)
+  for (const { s, dag, lagtTil, paaVarselet, paaKravet } of sendt)
     for (const p of s.standpunkter) {
       if (p.art !== 'rettidighet' || !erVederlagsvarselhjemmel(p.hjemmel)) continue;
       const kravpost = erKravpostvarselhjemmel(p.hjemmel);
@@ -152,7 +155,7 @@ export function sisteStandpunktTilVarslene(
         if (foer && !foer.iTide && foer.dag === dag && (foer.lagtTil || lagtTil)) continue;
         // VS-U77 punkt 6.
         const gjentatt = foer && !foer.iTide && !p.iTide;
-        if (!kravpost && !paaVarselet && !p.iTide && !gjentatt) continue;
+        if (!kravpost && !paaVarselet && !paaKravet && !p.iTide && !gjentatt) continue;
         siste.set(noekkel, {
           gjelder: g,
           hjemmel: p.hjemmel,
