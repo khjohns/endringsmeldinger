@@ -16,6 +16,7 @@ import type { Catenda } from '../autorisasjon.ts';
 import {
   hendelsen,
   kallgrense,
+  lagretKropp,
   STOERSTE_HENDELSE,
   webhookFraMiljoe,
   type Webhook,
@@ -39,6 +40,15 @@ const HEMMELIGHET = randomBytes(24).toString('hex');
 
 const nyId = () => randomBytes(16).toString('hex');
 const kallMed = (id: string) => KALLET.replace(KALLETS_ID, id);
+/** ID-ene og typen i kallet, som er alt som lagres av kroppen (alternativ B i #940). */
+const lagretFor = (id: string) => ({
+  event: { id, type: 'issue.created' },
+  issue: {
+    id: 'dddddddd-dddd-dddd-dddd-dddddddddddd',
+    boardId: 'cccccccc-cccc-cccc-cccc-cccccccccccc',
+  },
+  project: { id: '11111111111111111111111111111111' },
+});
 
 describe('oppsettet av webhooken', () => {
   it('uten WEBHOOK_SECRET_PATH, eller med en kort hemmelighet, er mottaket ikke satt opp, og meldingen har ikke verdien', () => {
@@ -137,6 +147,55 @@ describe('grensen for kall på webhooken (#819)', () => {
   });
 });
 
+describe('kroppen som lagres (#940)', () => {
+  const HENDELSE = { id: 'h1', type: 'issue.created' };
+  const TOPIC = 'dddddddd-dddd-dddd-dddd-dddddddddddd';
+  const BOARD = 'cccccccc-cccc-cccc-cccc-cccccccccccc';
+  const lagret = (kropp: unknown) => JSON.parse(lagretKropp(HENDELSE, JSON.stringify(kropp)));
+
+  it('av kallet fra Catenda lagres bare hendelsen og ID-ene til topicen, boardet og prosjektet', () => {
+    expect(JSON.parse(lagretKropp({ id: KALLETS_ID, type: 'issue.created' }, KALLET))).toEqual(
+      lagretFor(KALLETS_ID)
+    );
+  });
+
+  it('et felt som ikke står i listen, lagres ikke, uansett hvor i kroppen det står', () => {
+    const navn = 'Kari Eksempel';
+    const kropp = {
+      createdBy: { name: navn },
+      modifiedBy: { email: 'kari@example.invalid' },
+      nytt: navn,
+      event: { ...HENDELSE, user: navn },
+      issue: { id: TOPIC, boardId: BOARD, assignedTo: { name: navn }, description: navn },
+      project: { id: TOPIC, owner: navn },
+    };
+    expect(lagret(kropp)).toEqual({
+      event: HENDELSE,
+      issue: { id: TOPIC, boardId: BOARD },
+      project: { id: TOPIC },
+    });
+  });
+
+  it('topic og guid lagres under de samme navnene, som behandlingen leser', () => {
+    const kropp = { topic: { guid: TOPIC, boardId: BOARD }, project: { id: TOPIC } };
+    expect(lagret(kropp)).toEqual({ event: HENDELSE, ...kropp });
+  });
+
+  it('en verdi som ikke er en UUID, lagres som en tom tekst, så hendelsen fortsatt er ugyldig', () => {
+    const kropp = {
+      issue: { id: 'kari@example.invalid', guid: TOPIC, boardId: { name: 'Kari Eksempel' } },
+      topic: 'Kari Eksempel',
+      project: { id: 12345678 },
+    };
+    expect(lagret(kropp)).toEqual({
+      event: HENDELSE,
+      issue: { id: '', guid: TOPIC, boardId: '' },
+      topic: '',
+      project: { id: '' },
+    });
+  });
+});
+
 describe.skipIf(!SQLSERVER_TILKOBLING)('webhooken fra Catenda i SQL Server', () => {
   let base: Testbase;
   let kjoeretid: { pool: Pool; slett(): Promise<void> };
@@ -193,7 +252,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('webhooken fra Catenda i SQL Server', () 
     await slettAlle(lukket, kjoeretid, base);
   }, 60_000);
 
-  it('uten sesjon og med rett hemmelighet lagres kallet fra Catenda før svaret 200, med den rå kroppen (INT-02)', async () => {
+  it('uten sesjon og med rett hemmelighet lagres kallet fra Catenda før svaret 200, uten navnet og e-postadressen til forfatteren (INT-02, #940)', async () => {
     const id = nyId();
     const svar = await send(kallMed(id));
     expect(svar.status).toBe(200);
@@ -204,8 +263,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('webhooken fra Catenda i SQL Server', () 
       kilde: 'catenda',
       hendelse_id: id,
       hendelsestype: 'issue.created',
-      kropp: kallMed(id),
     });
+    expect(JSON.parse(rad.kropp)).toEqual(lagretFor(id));
+    const { name, email, username } = JSON.parse(KALLET).createdBy;
+    for (const verdi of [name, email, username]) expect(rad.kropp).not.toContain(verdi);
     // Tidspunktet er trimmet, ikke rundet opp, så det ligger aldri etter klokka i basen (#778 punkt 11).
     expect((rad.mottatt as Date).getTime()).toBeLessThanOrEqual((rad.naa as Date).getTime());
   });
@@ -309,7 +370,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('webhooken fra Catenda i SQL Server', () 
     expect((await send(kropp())).status).toBe(status);
   });
 
-  it('feiler lagringen, er svaret 500 og ikke 200, så Catenda prøver igjen, og hemmeligheten står ikke i loggen (INT-01, INT-02)', async () => {
+  it('feiler lagringen, er svaret 500 og ikke 200, så Catenda prøver igjen, og verken hemmeligheten eller forfatteren står i loggen (INT-01, INT-02, #940)', async () => {
     const id = nyId();
     const logg = [vi.spyOn(console, 'error'), vi.spyOn(console, 'warn')];
     try {
@@ -318,6 +379,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('webhooken fra Catenda i SQL Server', () 
       const skrevet = JSON.stringify(logg.flatMap((l) => l.mock.calls));
       expect(skrevet).not.toBe('[]');
       expect(skrevet).not.toContain(HEMMELIGHET);
+      const { name, email } = JSON.parse(KALLET).createdBy;
+      for (const verdi of [name, email]) expect(skrevet).not.toContain(verdi);
     } finally {
       for (const l of logg) l.mockRestore();
     }

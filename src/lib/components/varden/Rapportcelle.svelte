@@ -5,7 +5,16 @@
 <script lang="ts">
   import type { Verdi } from './rapporten';
 
-  let { verdier, stolpe = true }: { verdier: Verdi[]; stolpe?: boolean } = $props();
+  let {
+    verdier,
+    stolpe = true,
+    merknad = null,
+  }: {
+    verdier: Verdi[];
+    stolpe?: boolean;
+    /** Hva feltet er i utvalget bak et nøkkeltall (T-3). */
+    merknad?: string | null;
+  } = $props();
 </script>
 
 {#each verdier as v, i (i)}
@@ -17,6 +26,7 @@
     <span class="linje {l.art ?? ''}"><span class="tekst">{l.tekst}</span></span>
   {/each}
 {/each}
+{#if merknad}<span class="linje viktig">{merknad}</span>{/if}
 
 <style>
   .verdi,

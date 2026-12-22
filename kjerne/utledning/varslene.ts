@@ -30,13 +30,10 @@ export function egneVarsler(u: Utledning, k: Krav): LestVarsel[] {
 }
 
 export const sammenliknesMedVarselet = (hjemmel: Varselhjemmel, k: Krav, u: Utledning): boolean =>
-  (datoenSammenliknes(hjemmel) && !erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k)) ||
+  (!erKravpostvarselhjemmel(hjemmel) && varslerEtter(hjemmel, k)) ||
   (k.spor === 'vederlag' &&
     varslerOgsaaEtter3412(hjemmel) &&
     !varselEtter3412KrevesIkke(sakenNaa(u)));
-
-/** Etter § 32.2 gjelder det registrerte varselet til #1600 er bygget, uten å sammenlikne datoene. */
-const datoenSammenliknes = (hjemmel: Varselhjemmel): boolean => hjemmel !== '32.2';
 
 /** Etter § 34.1.3 varsler bare et krav som krever posten etter annet ledd (OV-U24). */
 const varslerEtter = (hjemmel: Varselhjemmel, k: Krav): boolean =>
@@ -76,19 +73,15 @@ function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string | null)
 }
 
 /**
- * VS-U20, OV-U5, HF-U1, VS-U86 punkt 6: varselet en påberopelse etter § 32.2, § 33.4, § 34.1.2
- * eller § 34.1.3 gjelder: varselet etter hjemmelen som var registrert da svaret ble sendt,
- * ellers det første kravet som varsler (`kravSomVarsler`), som er det første varselet appen
- * kjenner (arbeidsvalgene i #309 og #479, OV-U24). Etter § 33.4, § 34.1.2 og § 34.1.3 gjelder
- * påberopelsen det av dem som ble sendt først (VS-U70, VS-U66); med samme dato, eller uten
- * en dato for kravet, det egne varselet. Vilkåret i E3 om en tidligere dato for § 32.2 er ikke
- * bygget (#1600).
+ * VS-U20, HF-U1, VS-U86 punkt 6–10: varselet en påberopelse etter § 32.2, § 33.4, § 34.1.2 eller
+ * § 34.1.3 gjelder: det som ble sendt først av varselet som var registrert da svaret ble sendt, og
+ * det første kravet som varsler (`kravSomVarsler`). Med samme dato, eller uten en dato for kravet,
+ * gjelder det egne varselet.
  * VS-U98: etter § 34.1.2 kommer et uttrykkelig varsel først i lista, så de øvrige i journalrekkefølge.
  * `foerSvaret` sier om et varsel står før svaret, og `sendt` datoen et varsel eller krav ble
  * sendt. Skriveren og valideringen leser det herfra (#496).
  */
 export function varseletFoerSvaret(
-  hjemmel: Enkeltvarselhjemmel,
   varsler: readonly Pick<LestVarsel, 'id' | 'dokument'>[],
   krav: readonly Pick<Krav, 'id' | 'dokument'>[],
   foerSvaret: (varsel: string) => boolean,
@@ -99,7 +92,7 @@ export function varseletFoerSvaret(
     sendt
   );
   const kravet = foerstSendt(krav, sendt);
-  if (!eget || !kravet || !datoenSammenliknes(hjemmel)) return eget?.id ?? kravet?.id;
+  if (!eget || !kravet) return eget?.id ?? kravet?.id;
   const [varselet, kravetSendt] = [sendt(eget), sendt(kravet)];
   if (kravetSendt === null) return eget.id;
   return varselet === null || kravetSendt < varselet ? kravet.id : eget.id;
@@ -148,7 +141,6 @@ export function varseletFoerBrevet(
   if (hjemmel === '34.1.2') varslene.push(...varsleneOgsaaEtter3412(p));
   const krav = kravSomVarsler(hjemmel, s, () => true);
   return varseletFoerSvaret(
-    hjemmel,
     varslene,
     krav,
     () => true,

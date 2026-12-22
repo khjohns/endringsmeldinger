@@ -95,6 +95,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'paaberopelsenSomStaar',
     [
       'utledning/innsigelser.ts:innsigelseneFoer',
+      'utledning/innsigelser.ts:innsigelsenIForholdet',
       'utledning/innsigelser.ts:standpunktetTilFristvarselet',
     ],
   ],
