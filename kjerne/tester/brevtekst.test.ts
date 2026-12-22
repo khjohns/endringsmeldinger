@@ -929,19 +929,23 @@ describe('vedleggene står i teksten (A4)', () => {
     paaberopelse: null,
   };
 
-  const innlegg = (filnavn: string[]) => ({
-    ...dokument(filnavn),
-    utsagn: [{ id: 'u', art: 'innlegg' as const, gjelder: paaberopelsen }],
-  });
-
-  const s = sak();
-  s.send('TE', PAABEROPELSE);
-  const tidligere = lesJournal(s.journal, KJERNE.leserformat);
-  const paaberopelsen = s.journal.at(-1)!.event_id;
+  /** Et innlegg til påberopelsen, og journalen før det. */
+  const medInnlegget = (filnavn: string[]) => {
+    const s = sak();
+    const gjelder = s.send('TE', PAABEROPELSE).event_id;
+    return {
+      innlegget: {
+        ...dokument(filnavn),
+        utsagn: [{ id: 'u', art: 'innlegg' as const, gjelder }],
+      },
+      tidligere: lesJournal(s.journal, KJERNE.leserformat),
+    };
+  };
 
   it('et ordinært brev med vedlegg får et avsnitt som lister filnavnene og gjelder dokumentet (arbeidsvalg 10 i #790)', () => {
+    const { innlegget, tidligere } = medInnlegget(['tegning-12.pdf', 'referat-4.pdf']);
     const t = lagBrevtekst(
-      innlegg(['tegning-12.pdf', 'referat-4.pdf']),
+      innlegget,
       tidligere,
       saken,
       KJERNE.regler,

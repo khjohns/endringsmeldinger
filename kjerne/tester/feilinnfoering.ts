@@ -6861,12 +6861,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'tittelen på et brev med flere svar nevner bare det første kravet (LV-U80, #2337)',
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [
-      [
-        'liste(iBrevetsRekkefoelge(d.svar).map(',
-        'liste(iBrevetsRekkefoelge(d.svar).slice(0, 1).map(',
-      ],
+      ['kravene(svar.map((s) => s.spor))', 'kravene(svar.slice(0, 1).map((s) => s.spor))'],
     ],
-    mal: ['LV-U78, LV-U80: én del per krav, én rute per kravpost'],
+    mal: ['og et samlet svar nevner kravene'],
   },
   {
     id: 'F2337g',
