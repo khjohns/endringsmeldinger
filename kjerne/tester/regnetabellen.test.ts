@@ -259,6 +259,12 @@ describe('en post med beløp', () => {
     expect(await foerOgEtter(steg)).toMatchObject({ oppgjoeret: 50_000, forskjellen: -150_000 });
   });
 
+  it('OV-U143: et lavere krav lagt til er alt sendt, og bekreftes ikke', async () => {
+    const lagtTil = kravet(2, [{ belop: 50_000 }], { sendt: '2026-09-20' });
+    const r = await rapportFor(bestridt(post('V1', 200_000), lagtTil));
+    expect(r.hele_prosjektet.uenighet.sum).toBe(-150_000);
+  });
+
   it('RT-11: et krav på 0 kr tas ikke imot', async () => {
     expect(await avvistAv(posten180(0, { bekrefter_lavere_krav: true }))).toBe('UGYLDIG_FORM');
   });
