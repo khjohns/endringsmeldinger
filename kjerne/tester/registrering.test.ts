@@ -570,11 +570,23 @@ describe('kommandoen for et krav sendt utenfor løsningen (OV-U80, OV-U98, OV-U1
 describe('feltene med tekst fra løsningen, som visningen leser fra kjernen (OV-U80, G-2 i BF-49)', () => {
   const vederlagskrav: Handling = { handling: 'krav', spor: 'vederlag', belop: 90000 };
 
+  const varselbrevet = '00000000-0000-4000-8000-000000003224';
+  const verdien = {
+    utdypninger: {},
+    varsel: { sendt: '2026-09-20' },
+    varsler: [
+      {
+        hjemmel: '34.1.2',
+        dokument: { sendt: '2026-09-20', ...SOM_BREV, dokumentasjon: [varselbrevet] },
+      },
+    ],
+  };
+
   it.each(KRAVTEKSTENE)('et krav lagt til med feltet %s avvises som feil form', async (felt) => {
     const utfall = await provRegistrering([], vederlagskrav, '2026-09-23', {
       ...SOM_BREV,
       dokumentasjon: [VEDLEGG],
-      [felt]: felt === 'utdypninger' ? {} : felt === 'varsel' ? { sendt: '2026-09-20' } : 'Tekst',
+      [felt]: verdien[felt as keyof typeof verdien] ?? 'Tekst',
     });
     expect(utfall).toMatchObject({ godtatt: false, avvisning: { regel: 'UGYLDIG_FORM' } });
     expect(utfall.godtatt ? '' : utfall.avvisning.melding).toContain(`$.${felt}`);

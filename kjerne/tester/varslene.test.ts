@@ -1072,6 +1072,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       varseletISvaret: {},
       utenVirkning: [],
       varsletFoer: {},
+      registrerteVarsler: {},
       paaberopelse: null,
     };
     expect(() => lagBrevtekst(dokument, [], saken, KJERNE.regler)).toThrow(

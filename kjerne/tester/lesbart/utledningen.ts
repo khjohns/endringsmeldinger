@@ -188,6 +188,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:kunnskapsdatoen',
       // VS-U100.
       'utledning/innsigelser.ts:varseletGjelderOgsaa3412',
+      // #1600: varselet innsigelsen etter § 32.2 står mot i et nytt svar.
+      'utledning/innsigelser.ts:innsigelsenIForholdet',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       // VS-U96 punkt 38: varselet etter § 33.4 når kravet selv er varselet.
       'spor/frist/kommando.ts:fristvarseletIKravet',

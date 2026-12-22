@@ -816,6 +816,7 @@ describe('totalentreprenørens samlede brev (eksempel 10, BL-25)', () => {
         varseletISvaret: {},
         utenVirkning: [],
         varsletFoer: {},
+        registrerteVarsler: {},
         paaberopelse: krav.forhold.gjeldendeKrav!,
       },
       KJERNE.regler
