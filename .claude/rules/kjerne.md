@@ -44,8 +44,10 @@ skal lese dem (#1058). Settet kan bare utvides, og `.github/scripts/journalvakt.
   annerledes, og hvorfor (MM-U60 punkt 12).
 - **En ny form mangler i settet** (`journalsettformene.test.ts`): kjør
   `node kjerne/tester/journalsett.ts --legg-til <issuenummer>`. Hver PR får sin egen fil.
-- **Settet kan lages på nytt** fram til første ekte sak, med en ny linje i `omstarter.json` med
-  datoen, issuet og grunnen. Etter det er det låst av `FOERSTE_EKTE_SAK` i
+- **Settet kan lages på nytt** fram til første ekte sak, for eksempel når formatet endres og de
+  gamle radene ikke skal leses:
+  `node kjerne/tester/journalsett.ts --lag-paa-nytt <issuenummer> "<grunn>"`. Kommandoen fører
+  grunnen i `omstarter.json`. Etter første ekte sak er settet låst av `FOERSTE_EKTE_SAK` i
   `.github/scripts/migrasjonsvakt.py`.
 
 ## ID-en til en ny feilinnføring

@@ -5,16 +5,20 @@
  *
  *   node kjerne/tester/journalsett.ts --legg-til <issuenummer>
  *   node kjerne/tester/journalsett.ts --les-paa-nytt
+ *   node kjerne/tester/journalsett.ts --lag-paa-nytt <issuenummer> "<grunn>"
  *
  * `--legg-til` skriver hele `<issuenummer>.jsonl` i `docs/domenetabell/journalsett/` med sakene fra bevis-sakene og
  * brukerforløpene som mangler i settet. En fil som er merget, endres ikke
  * (`.github/scripts/journalvakt.py`). `--les-paa-nytt` skriver `<issuenummer>.lesning.json` ved
  * siden av, som har det utledningen sier om hver sak. Diffen i dem er listen over saker utgaven
  * leser annerledes.
+ *
+ * `--lag-paa-nytt` erstatter hele settet med dagens forløp i `<issuenummer>.jsonl` og fører grunnen i
+ * `omstarter.json`. Etter første ekte sak avviser vakten det.
  */
 
 import { spawnSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { opprettelse } from '../kommandoer/opprettelse.ts';
@@ -222,10 +226,6 @@ const erMerget = (fil: string): boolean =>
  */
 async function leggTil(issue: number): Promise<void> {
   const fil = join(MAPPE, `${issue}.jsonl`);
-  if (erMerget(fil)) {
-    console.error(`${issue}.jsonl er merget og endres ikke. Bruk nummeret til et annet issue.`);
-    process.exit(1);
-  }
   const andre = filene()
     .filter((n) => n !== issue)
     .flatMap(forloepeneI);
@@ -237,15 +237,40 @@ async function leggTil(issue: number): Promise<void> {
   console.log(`Skrev ${nye.length} forløp i ${fil}`);
 }
 
+type Omstart = { dato: string; issue: string; grunn: string };
+
+/** Fjerner settet og fører omstarten. En ny kjøring for samme issue erstatter linjen fra forrige. */
+function startPaaNytt(issue: number, grunn: string): void {
+  for (const fil of filene()) {
+    rmSync(join(MAPPE, `${fil}.jsonl`));
+    rmSync(lesningsfil(fil), { force: true });
+  }
+  const sti = join(MAPPE, 'omstarter.json');
+  const foer = JSON.parse(readFileSync(sti, 'utf8')) as Omstart[];
+  const ny = { dato: new Date().toISOString().slice(0, 10), issue: `#${issue}`, grunn };
+  writeFileSync(
+    sti,
+    JSON.stringify([...foer.filter((o) => o.issue !== ny.issue), ny], null, 2) + '\n'
+  );
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [valg, issue] = process.argv.slice(2);
-  if (valg === '--legg-til' && /^\d+$/.test(issue ?? '')) await leggTil(Number(issue));
-  else if (valg !== '--les-paa-nytt') {
+  const [valg, issue = '', grunn = ''] = process.argv.slice(2);
+  const nytt = valg === '--lag-paa-nytt';
+  const skriver =
+    /^\d+$/.test(issue) && (nytt ? grunn.trim() !== '' : valg === '--legg-til' && !grunn);
+  if (!skriver && !(valg === '--les-paa-nytt' && !issue)) {
     console.error(
-      'Bruk: node kjerne/tester/journalsett.ts --legg-til <issuenummer> | --les-paa-nytt'
+      'Bruk: node kjerne/tester/journalsett.ts --legg-til <issuenummer> | --les-paa-nytt | --lag-paa-nytt <issuenummer> "<grunn>"'
     );
     process.exit(2);
   }
+  if (skriver && erMerget(join(MAPPE, `${issue}.jsonl`))) {
+    console.error(`${issue}.jsonl er merget og endres ikke. Bruk nummeret til et annet issue.`);
+    process.exit(1);
+  }
+  if (nytt) startPaaNytt(Number(issue), grunn.trim());
+  if (skriver) await leggTil(Number(issue));
   for (const fil of filene())
     writeFileSync(lesningsfil(fil), JSON.stringify(lesningeneI(fil), null, 1) + '\n');
 }
