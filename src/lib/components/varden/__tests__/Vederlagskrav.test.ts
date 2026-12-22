@@ -88,6 +88,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ).toEqual([
       expect.stringMatching(/^\s*1\s+Forholdet\s*$/u),
       expect.stringMatching(/^\s*2\s+Vederlagsjustering\s*$/u),
+      'For Veidekke Entreprenør AS',
     ]);
     // Kravet har ett varsel, og det står først i delen med kravet.
     expect(brevet.textContent!.replace(/\s+/g, ' ')).toMatch(

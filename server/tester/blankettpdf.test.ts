@@ -8,6 +8,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import type { Avsnitt, Journalrad } from '../../kjerne/typer.ts';
 import {
+  delen,
+  t,
   EKSEMPEL_11,
   EKSEMPEL_3,
   EKSEMPEL_9,
@@ -26,8 +28,15 @@ import {
 } from '../blankettpdf.ts';
 import * as brevpdf from '../brevpdf.ts';
 import { brevprofil, lesBrevPdf, settingForProfil } from '../brevpdf.ts';
-import { brevdokument, gjengiOppdrag, lagOppdrag, UgjengivbartBrev } from '../levering.ts';
 import {
+  brevdokument,
+  deleneIPdf,
+  gjengiOppdrag,
+  lagOppdrag,
+  UgjengivbartBrev,
+} from '../levering.ts';
+import {
+  blankettrad,
   BLANKETTENE,
   FRISTGRUNNER,
   svarMedPoster,
@@ -289,10 +298,7 @@ function plassert(rad: Journalrad, bunn = 80): Tegnet[] {
     },
     nySide: () => void side++,
   };
-  const deler = brevteksten(rad).map((a): Blankettdel => {
-    if (a.oppbygning?.art !== 'blankett') throw new Error('delen er ikke i blankettform');
-    return { overskrift: a.overskrift, nummer: a.oppbygning.del, ruter: a.oppbygning.ruter };
-  });
+  const deler = deleneIPdf(brevteksten(rad)) as Blankettdel[];
   const ramme = rad.data.blankettramme as Blanketthode['ramme'];
   tegnBlanketten(l, deler, l.topp, { tittel: rad.data.brevtittel as string, ramme });
   return ut;
@@ -305,6 +311,21 @@ const finn = (tegnet: Tegnet[], tekst: string) => {
 const sisteMed = (tegnet: Tegnet[], tekst: string) => tegnet.map((t) => t.tekst).lastIndexOf(tekst);
 
 describe('plasseringen av rutene på sidene', () => {
+  it('avsnittene i samme del står i samme ramme, uten luften mellom delene (#3205)', () => {
+    const felt = (ledetekst: string) => ({ art: 'felt' as const, ledetekst, tekst: [t('x')] });
+    const rad = blankettrad('BH', 'K201-KOE-017-04', 'Svar', [
+      delen('s1', 'vilkaar', '1 Vilkår for fristforlengelse', [felt('Årsakssammenheng')]),
+      delen('s1', 'dagene', null, [felt('Kravet om antall dager')]),
+      delen('s1', 'frister', '2 Fristforlengelse', [felt('Dagene')]),
+    ]);
+    const tegnet = plassert(rad);
+    const y = (tekst: string) => finn(tegnet, tekst).y;
+    const iDelen = y('Årsakssammenheng') - y('Kravet om antall dager');
+    const overskriften = y('Vilkår for fristforlengelse') - y('Årsakssammenheng');
+    expect(iDelen).toBeGreaterThan(0);
+    expect(y('Kravet om antall dager') - y('Dagene') - overskriften).toBeGreaterThan(iDelen);
+  });
+
   it('stiller tallene i en kolonne under hverandre til høyre', () => {
     const tegnet = plassert(svarMedPoster());
     const krevd = ['180 000 kr', '60 000 kr', '75 000 kr', '315 000 kr'].map((t) =>

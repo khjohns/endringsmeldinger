@@ -33,7 +33,12 @@ import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys } from '../frosset/frysing.ts';
 import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
 import { standpunkter, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
-import { forbeholdetBestrider, lagBrevtekst, lagDeresRef } from '../frosset/brevtekst.ts';
+import {
+  forbeholdetBestrider,
+  lagBrevtekst,
+  lagDeresRef,
+  lagViserTil,
+} from '../frosset/brevtekst.ts';
 import {
   BrevetAvvises,
   KanIkkeUttrykkes,
@@ -44,12 +49,15 @@ import {
 import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { brevmerking } from '../format/brevet.ts';
 import {
+  FORMAT_MED_BLANKETT,
   FORMAT_MED_BREVHODE,
   FORMAT_MED_PARTSOPPLYSNINGER,
   FORMAT_MED_BREVOPPBYGNING,
   FORMAT_MED_RAMMETEKST,
 } from '../format/format.ts';
-import { rammetekst } from '../frosset/brevhode.ts';
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+import { blankettramme, rammetekst, type Blankettgrunnlag } from '../frosset/brevhode.ts';
+import { erBlankett, harBeloep } from '../format/blanketten.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
 import { medLedeteksten } from '../frosset/tekst.ts';
 import { detSomRettes } from './rettingen.ts';
@@ -984,18 +992,22 @@ function skriv(
     throw feil;
   }
   if (brevet) {
-    const { tekst: brevtekst, titler, deresRef } = brevet;
+    const { tekst: brevtekst, titler, deresRef, blankett } = brevet;
     // #801: brevet PDF-en lages av, har bare tegn den kan vise. Et registrert brev har ingen PDF.
     // Sakstittelen og filnavnene er lagret, ikke i kommandoen, så de nevnes for seg (#1138).
-    // Bare noen brev nevner saken (KA-U22); filnavnene står i hvert brev som binder dem (A4).
+    // Sakstittelen står i hodet på en blankett og i noen andre brev (KA-U22), og filnavnene i hvert
+    // brev som binder dem (A4).
     const teksten = brevtekst.map((a) => a.laast).join('\n');
     const kommando = Object.fromEntries(
       Object.entries(k).filter(([felt]) => !BREVFELTENE.includes(felt))
     );
     const sak = lest.find((h) => h.art === 'sak');
     const tegn =
-      (sak?.art === 'sak' && teksten.includes(`«${sak.tittel}»`)
+      (sak?.art === 'sak' && (blankett || teksten.includes(`«${sak.tittel}»`))
         ? tegnSomIkkeKanVises(sak.tittel, 'Sakstittelen')
+        : null) ??
+      (blankett && kontekst.brevhode?.kontraktsnavn
+        ? tegnSomIkkeKanVises(kontekst.brevhode.kontraktsnavn, 'Kontraktsnavnet')
         : null) ??
       bundne.reduce<Avvisning | null>(
         (funnet, v) =>
@@ -1016,7 +1028,8 @@ function skriv(
       kontekst,
       kjerne,
       nesteBrevnummer(lest),
-      tidspunkt
+      tidspunkt,
+      blankett
     );
   }
   if (sendes) {
@@ -1048,6 +1061,9 @@ function skriv(
   return { godtatt: true, hendelser: [rad] };
 }
 
+/** Det ordene rundt en blankett lages av i brevet og saken. Konteksten har resten. */
+type BlankettensDeler = Pick<Blankettgrunnlag, 'sakstittel' | 'viserTil' | 'vedlegg' | 'medBeloep'>;
+
 /**
  * Fryser brevteksten, titlene, hodet, nummeret, merkingen, Deres ref. og ordene rundt teksten i
  * `data` (LV-U44, LV-U88, LV-U100). `brevnummer` er nummeret etter det høyeste i saken (LV-U45).
@@ -1062,7 +1078,8 @@ export function frysBrevdelene(
   kontekst: Pick<Kontekst, 'brevhode' | 'part' | 'kontraktsforkortelse' | 'sakskode'>,
   kjerne: Kjerne,
   brevnummer: number,
-  tidspunkt: Date
+  tidspunkt: Date,
+  blankett: BlankettensDeler | null = null
 ): void {
   if (kjerne.format >= FORMAT_MED_RAMMETEKST) {
     data.brevtekst = brevtekst.map(medLedeteksten);
@@ -1093,14 +1110,18 @@ export function frysBrevdelene(
     // LV-U23, LV-U27, A-3 A i #1497: Deres ref. fryses med hodet, slik journalen står nå.
     if (deresRef.length) data.deres_ref = deresRef;
   }
-  if (kjerne.format >= FORMAT_MED_RAMMETEKST)
-    data.rammetekst = rammetekst(
-      brevhode,
-      kontekst.part,
+  const dato = norskDato(tidspunkt.toISOString());
+  if (blankett && kjerne.format >= FORMAT_MED_BLANKETT)
+    data.blankettramme = blankettramme(brevhode, {
+      ...blankett,
+      part: kontekst.part,
+      kontraktsforkortelse: kontekst.kontraktsforkortelse ?? null,
+      sakskode: kontekst.sakskode,
       merking,
-      merking ? deresRef : [],
-      norskDato(tidspunkt.toISOString())
-    );
+      dato,
+    });
+  else if (kjerne.format >= FORMAT_MED_RAMMETEKST)
+    data.rammetekst = rammetekst(brevhode, kontekst.part, merking, merking ? deresRef : [], dato);
 }
 
 /** LV-U45: et nummer kan stå to ganger i saken, så det neste regnes fra det høyeste. */
@@ -1357,7 +1378,12 @@ function brevtekstFor(
   }: Pick<Kontekst, 'sakskode'> & { bestridelsen?: GodtattBestridelse },
   /** MM-U47, designdelen: tittelen parten skrev på innlegget. */
   partensTittel: string | null = null
-): { tekst: Avsnitt[]; titler: ReturnType<typeof lagBrevetsTitler>; deresRef: string[] } | null {
+): {
+  tekst: Avsnitt[];
+  titler: ReturnType<typeof lagBrevetsTitler>;
+  deresRef: string[];
+  blankett: BlankettensDeler | null;
+} | null {
   const [ny] = lesJournal([rad], kjerne.leserformat);
   if (ny.art !== 'dokument')
     throw new Skrivefeil(
@@ -1410,17 +1436,40 @@ function brevtekstFor(
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
     const tekst = lagBrevtekst(ny.dokument, lest, saken, kjerne.regler, utdypninger);
+    const bestrider = forbeholdetBestrider(ny.dokument, lest, saken);
+    const paaberopelsen = (gjelder: string) => {
+      const krav = lest
+        .flatMap((h) => (h.art === 'dokument' ? h.dokument.krav : []))
+        .find((x) => x.id === gjelder);
+      if (!krav) throw new KanIkkeUttrykkes(`${gjelder} er ikke en påberopelse i saken`);
+      return krav;
+    };
+    const blankett: BlankettensDeler | null = erBlankett(tekst)
+      ? {
+          sakstittel: sak.tittel,
+          viserTil: lagViserTil(ny.dokument, lest, bestrider, saken),
+          vedlegg: ny.dokument.dokumentasjon.map((v) => v.filnavn),
+          medBeloep:
+            harBeloep(tekst) ||
+            ny.dokument.krav.some((x) => x.spor === 'vederlag') ||
+            ny.dokument.svar.some(
+              (s) => s.spor === 'vederlag' && !s.bareVarselet && !svaretGjelderEtVarsel(s)
+            ),
+        }
+      : null;
     return {
       tekst,
       titler: lagBrevetsTitler(
         ny.dokument,
         sakskode,
         { rettes: (gjelder) => rettes(u, gjelder), trukket: (gjelder) => trukket(u, gjelder) },
-        partensTittel
+        partensTittel,
+        blankett && paaberopelsen
       ),
+      blankett,
       // LV-U88 punkt 9: brevet som bestrider, har merkingen på brevet med endringsordren.
       deresRef: [
-        ...lagDeresRef(ny.dokument, lest, forbeholdetBestrider(ny.dokument, lest, saken), saken),
+        ...lagDeresRef(ny.dokument, lest, bestrider, saken),
         ...(bestridt?.deresRef ? [bestridt.deresRef] : []),
       ],
     };

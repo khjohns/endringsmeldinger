@@ -915,7 +915,11 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
   if (erInnlegg(dokument) && data.brevtekst && data.brevtittel === undefined)
     throw new Uforstaatt('innlegget har ingen tittel');
   if (data.tittelopplysninger !== undefined) {
-    const avvik = avvikITittelen(dokument, data.tittelopplysninger);
+    const avvik = avvikITittelen(
+      dokument,
+      data.tittelopplysninger,
+      data.blankettramme !== undefined
+    );
     if (avvik) throw new Uforstaatt(avvik);
   }
   if (data.merking !== undefined) {

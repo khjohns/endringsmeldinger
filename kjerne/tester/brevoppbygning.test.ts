@@ -43,6 +43,7 @@ function somFormat3(brev: Journalrad): Journalrad {
 function medFormat2(brev: Journalrad, data: Journalrad['data']): Journalrad {
   const medData = { ...somFormat3(brev).data, ...data };
   delete medData.rammetekst;
+  delete medData.blankettramme;
   if (Array.isArray(medData.brevtekst))
     medData.brevtekst = (medData.brevtekst as Avsnitt[]).map((a) => {
       const avsnitt = { ...a };
@@ -56,6 +57,7 @@ function somFormat1(brev: Journalrad): Journalrad {
   const data = { ...brev.data };
   delete data.brevhode;
   delete data.rammetekst;
+  delete data.blankettramme;
   delete data.tittelopplysninger;
   delete data.traadtittel;
   data.brevtekst = (data.brevtekst as Avsnitt[]).map((a) => {
@@ -175,15 +177,18 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     expect(les(brev).art).toBe('dokument');
   });
 
-  it('skriver trådtittelen for et varsel uten brevtittel (MM-U57, BF-45 U-8)', () => {
+  it('skriver tittelen og trådtittelen for et varsel (MM-U57, BF-45 U-8)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const brev = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] });
     expect(les(brev)).toMatchObject({
       art: 'dokument',
-      dokument: { brevtittel: null, traadtittel: 'Varsel om særskilt vederlagsjustering' },
+      dokument: {
+        brevtittel: 'Varsel om særskilt vederlagsjustering i sak KOE-17',
+        traadtittel: 'Varsel om særskilt vederlagsjustering',
+      },
     });
-    expect(brev.data).not.toHaveProperty('tittelopplysninger');
+    expect(brev.data.tittelopplysninger).toEqual({ sak: KOE_17 });
   });
 
   it.each([
@@ -206,7 +211,9 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
           },
         ],
       });
-      expect(les(brev)).toMatchObject({ dokument: { brevtittel: null, traadtittel: tittel } });
+      expect(les(brev)).toMatchObject({
+        dokument: { brevtittel: `${tittel} i sak KOE-17`, traadtittel: tittel },
+      });
     }
   );
 
@@ -253,7 +260,9 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
       const brev = s.send('TE', { type: 'send_varsel', varsler });
-      expect(les(brev)).toMatchObject({ dokument: { brevtittel: null, traadtittel: tittel } });
+      expect(les(brev)).toMatchObject({
+        dokument: { brevtittel: `${tittel} i sak KOE-17`, traadtittel: tittel },
+      });
     }
   );
 

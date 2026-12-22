@@ -57,8 +57,8 @@ begrunnelse har ledeteksten over den (`ledetekst` i avsnittet). I format 4 fryse
 organisasjonsform, forretningsadresse og postadresse med adresse, postnummer og poststed,
 e-post og telefon, med null for det som mangler. Mottakerens opplysninger fryses ikke (LV-U104).
 I format 5 kan et brev ha blankettform (BL-1 til BL-27, #3160). Delene står i avsnitt med
-oppbygningen `blankett`. Når alle avsnittene har den, kan ordene rundt dem stå i `blankettramme` i
-stedet for `rammetekst`. Et brev der bare noen av avsnittene er i blankettform, har `rammetekst`.
+oppbygningen `blankett`. Når alle avsnittene har den, skrives ordene rundt dem i `blankettramme` i
+stedet for `rammetekst` (#3164). Vedleggene står da der, og ikke i et eget avsnitt.
 `blankettramme` har
 prosjektet og kontrakten, merknaden ved tittelen, saken, brevnummeret, datoen, partene, brevene
 det svarer på eller gjelder (`viser_til`), underskriften, vedleggene, kopilisten og bunnteksten.
@@ -87,7 +87,8 @@ blir ikke gjeldende, men datoen regnes med for hvilket varsel som kom først
 
 Fra format 2 skrives `tittelopplysninger` sammen med `brevtittel`: `sak` med `kode`
 (`koe` eller `eo`) og positivt heltall `loepenummer`, og `paaberopt_forhold`
-med underkategorien når tittelen nevner en påberopelse. `traadtittel` er brevets
+med underkategorien når brevet har en påberopelse. En blankett med bare varsler har også tittel.
+`traadtittel` er brevets
 frosne betegnelse i brevtråden. Feltene hører til brev med tekst fra løsningen
 (MM-U57)."""
 felt = ["krav", "svar", "utsagn", "opplysninger", "dokumentasjon", "brevtekst", "brevtittel", "brevhode", "rammetekst", "blankettramme", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref", "korrespondansetype", "sendemaate", "beskrivelse", "spor", "retter", "ikke_i_saken", "samme_korrespondanse", "avsender", "ikke_fylt_ut"]

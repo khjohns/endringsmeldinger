@@ -26,6 +26,7 @@ import {
   sak,
   svar,
   tekst,
+  TREKKET,
   utenFelt,
   VARSLER_OG_KREVER_FRIST,
   VEDERLAG_DELVIS,
@@ -72,6 +73,9 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       punkt(2, 'forbehold', 'Forbehold'),
     ];
     delete rad.data.blankettramme;
+    const annen = sak();
+    annen.send('TE', PAABEROPELSE);
+    rad.data.rammetekst = annen.send('TE', TREKKET).data.rammetekst;
     expect(s.u().forstaatt).toBe(true);
   });
 

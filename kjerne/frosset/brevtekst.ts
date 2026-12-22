@@ -22,6 +22,7 @@ import {
   ENDRINGSORDREPUNKTENE,
   FORBEHOLDET,
   FORESPOERSELEN,
+  harUtsagnstittel,
   laastMedOppbygning,
   OVERSIKTEN,
   sakensKode,
@@ -29,15 +30,20 @@ import {
   VARSELPUNKTET,
 } from '../format/brevet.ts';
 import {
+  BLANKETTENS_ORDLYD,
   BREVTEKSTENS_ORDLYD as ORD,
   ENDRINGSORDRENS_ORD,
   kronerAvOere,
   etikett,
   INNSIGELSEN_MOT,
   liste,
+  liten,
   medHardeMellomrom,
   OMTALEN,
   stor,
+  SVARET_GJELDER,
+  TITLENES_ORDLYD,
+  UTSAGNSTITTEL,
   vilkaaretILagslinjen,
 } from './ordlyd.ts';
 import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
@@ -57,6 +63,7 @@ import {
   KanIkkeUttrykkes,
   kravpostenI,
   norskDato,
+  omtalen,
   forholdetErUbesvart,
   svaretPaaForholdet,
   utelates,
@@ -93,6 +100,7 @@ import { FORHOLDET, INNLEDNINGEN, UTEN_BEGRUNNELSE_I_SVARET, AKSEPTFRISTEN } fro
 import {
   erKravpostvarselhjemmel,
   erSvarbarVarselhjemmel,
+  erVarselhjemmel,
   VARSELSPOR,
   erKravspor,
   type Sakskode,
@@ -101,6 +109,8 @@ import type {
   Avsnitt,
   Avsnittsdel,
   Avsnittsoppbygning,
+  Blankettledd,
+  Blankettramme,
   Dokument,
   Domenehendelse,
   Hjemmel,
@@ -143,7 +153,10 @@ export function lagBrevtekst(
     sak: ORD.sak(sakensKode(saken.sakskode), saken.tittel),
   };
 
-  const avsnitt = iBlankettform(t, regler, utdypninger) ?? ordinaertBrev(t, regler, utdypninger);
+  const blankett = iBlankettform(t, regler, utdypninger);
+  // Vedleggene står etter underskriften i en blankett (BL-16).
+  if (blankett) return blankett;
+  const avsnitt = ordinaertBrev(t, regler, utdypninger);
   // A4: vedleggene står i teksten med filnavnet, så det som fryses, er teksten og
   // vedleggene (LV-U2, arbeidsvalg 10 i #790).
   if (nytt.dokumentasjon.length)
@@ -915,7 +928,14 @@ const varseleneISvaret = (s: Svar, saken: Saken) => [
       // VS-U110: svaret kan ha bare standpunktet til justeringen for posten.
       if (p.art !== 'rettidighet' && p.art !== 'justering') return [];
       const v = saken.varseletISvaret[p.gjelder];
-      return v ? [[p.gjelder, v] as const] : [];
+      return v
+        ? [
+            [
+              p.gjelder,
+              { ...v, hjemmel: p.art === 'rettidighet' ? p.hjemmel : ('34.3.3' as const) },
+            ] as const,
+          ]
+        : [];
     })
   ).values(),
 ];
@@ -1561,40 +1581,143 @@ const SVARER_GODTAR_BESTRIDER = new Set<Utsagn['art']>([
  * og `gjelder` og ikke av rekkefølgen (LV-U50, LV-U51). Et eget brev står ikke, og heller ikke
  * motpartens brev uten merking, som registrert korrespondanse (LV-U27: «når de finnes»).
  */
-export function lagDeresRef(
+export const lagDeresRef = (
   nytt: Dokument,
   foer: Domenehendelse[],
   bestrider: string[],
   saken: Saken
-): string[] {
-  const j = new Journalen(foer, nytt);
+): string[] =>
+  brevetViserTil(nytt, new Journalen(foer, nytt), bestrider, saken).flatMap(({ brev }) =>
+    brev.merking === null ? [] : [brev.merking]
+  );
+
+/** Et element i motpartens brev som `nytt` viser til. */
+interface Henvisning {
+  id: string;
+  /** Bestemmelsen elementet er varsel etter, når `nytt` tar stilling til varselet. */
+  varsel?: Hjemmel;
+  /** Elementet står bare i Deres ref., ikke i hodet på en blankett. */
+  bareIRef?: boolean;
+}
+
+/** Motpartens brev `nytt` viser til, etter reglene for `lagDeresRef`, og det i dem det gjelder. */
+function brevetViserTil(
+  nytt: Dokument,
+  j: Journalen,
+  bestrider: string[],
+  saken: Saken
+): { brev: Dokument; elementer: Henvisning[] }[] {
   const t = { j, saken, nytt };
-  const viserTil: string[] = [
-    ...bestrider,
-    ...nytt.svar.map((s) => s.gjelder),
+  const id = (id: string): Henvisning => ({ id });
+  const viserTil: Henvisning[] = [
+    ...bestrider.map(id),
+    // VS-U96 punkt 39: et svar bare på varselet er ikke et svar på kravet.
+    ...nytt.svar.map((s) => ({ id: s.gjelder, bareIRef: s.bareVarselet })),
     ...nytt.svar.flatMap((s) =>
-      s.standpunkter.filter((p) => staarIBrevet(p, s, t)).flatMap(detRettidighetenGjelder)
+      s.standpunkter
+        .filter((p) => staarIBrevet(p, s, t))
+        .flatMap(detRettidighetenGjelder)
+        // BL-14: varselet har egen linje når det står i et annet brev enn kravet.
+        .map((h) => ({
+          ...h,
+          bareIRef: !s.bareVarselet && j.dokumentMed(h.id) === j.dokumentMed(s.gjelder),
+        }))
     ),
     // VS-U113: brevet varselet for kravposten ble gitt i, som svaret bare på varselet nevner.
     ...nytt.svar.flatMap((s) =>
-      s.bareVarselet ? varseleneISvaret(s, saken).map((v) => v.krav) : []
+      s.bareVarselet
+        ? varseleneISvaret(s, saken).map((v) => ({ id: v.krav, varsel: v.hjemmel }))
+        : []
     ),
     ...nytt.utsagn.flatMap((x) =>
-      SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder].flat() : []
+      SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder].flat().map(id) : []
     ),
-    ...nytt.krav.flatMap((k) => (k.erstatter ? sisteSvarPaa(k.erstatter, j) : [])),
+    ...nytt.krav.flatMap((k) => (k.erstatter ? sisteSvarPaa(k.erstatter, j).map(id) : [])),
     // LV-U49: kravet som svarer på forespørselen etter § 33.6.2, svarer på byggherrens brev.
-    ...nytt.krav.flatMap((k) => (k.gjelder ? [k.gjelder] : [])),
+    ...nytt.krav.flatMap((k) => (k.gjelder ? [id(k.gjelder)] : [])),
   ];
-  const brev = new Map<string, Dokument>();
-  for (const id of viserTil) {
-    const d = j.dokumentMed(id);
-    if (d && d.id !== nytt.id && d.avsender !== nytt.avsender && d.merking !== null)
-      brev.set(d.id, d);
+  const brevene = new Map<string, { brev: Dokument; elementer: Henvisning[] }>();
+  for (const h of viserTil) {
+    const d = j.dokumentMed(h.id);
+    if (!d || d.id === nytt.id || d.avsender === nytt.avsender) continue;
+    const foer = brevene.get(d.id);
+    if (foer) foer.elementer.push(h);
+    else brevene.set(d.id, { brev: d, elementer: [h] });
   }
-  return [...brev.values()]
-    .sort((a, b) => (a.brevnummer ?? 0) - (b.brevnummer ?? 0))
-    .map((d) => d.merking!);
+  return [...brevene.values()].sort((a, b) => (a.brev.brevnummer ?? 0) - (b.brev.brevnummer ?? 0));
+}
+
+const varselet = (hjemmel: Varselhjemmel): string =>
+  liten(TITLENES_ORDLYD.varsler([TITLENES_ORDLYD.VARSLET[hjemmel]]));
+
+/** Typen av varselet, kravet, svaret eller utsagnet i `d`, slik hodet i en blankett nevner den. */
+function typenAv({ id, varsel }: Henvisning, d: Dokument): string | null {
+  const utsagn = d.utsagn.find((u) => u.id === id);
+  if (utsagn?.art === 'varsel') return varselet(utsagn.hjemmel);
+  if (varsel && varsel !== '32.2' && erVarselhjemmel(varsel)) return varselet(varsel);
+  const krav = d.krav.find((k) => k.id === id);
+  if (krav)
+    return erKravspor(krav.spor)
+      ? SVARET_GJELDER[krav.spor].tittel
+      : BLANKETTENS_ORDLYD.hode.paaberopelse;
+  const svar = d.svar.find((s) => s.id === id);
+  if (svar) return BLANKETTENS_ORDLYD.hode.byggherrensSvar(svaretGjelder(svar).del);
+  return utsagn && harUtsagnstittel(utsagn.art) ? liten(UTSAGNSTITTEL[utsagn.art]) : null;
+}
+
+/**
+ * «Svarer på» i hodet på en blankett, eller «Gjelder» på en forespørsel (BL-14, BL-20): én linje
+ * for hvert av motpartens brev i `lagDeresRef`, med typen, dokumentkoden og datoen. Et brev uten
+ * dokumentkode omtales med parten, typen og datoen. Endringsordren en påberopelse bestrider, står i
+ * en annen sak og har derfor ingen kilde.
+ */
+export function lagViserTil(
+  nytt: Dokument,
+  foer: Domenehendelse[],
+  bestrider: string[],
+  saken: Saken
+): Blankettramme['viser_til'] {
+  const ord = BLANKETTENS_ORDLYD.hode;
+  const j = new Journalen(foer, nytt);
+  const linjer = brevetViserTil(nytt, j, bestrider, saken).flatMap(
+    ({ brev, elementer }): Blankettledd[][] => {
+      const vist = elementer.filter((h) => !h.bareIRef);
+      if (!vist.length) return [];
+      const idene = [...new Set(vist.map((h) => h.id))];
+      const rekkefoelgen = [...brev.krav, ...brev.svar, ...brev.utsagn].map((e) => e.id);
+      const typene = vist
+        .sort((a, b) => rekkefoelgen.indexOf(a.id) - rekkefoelgen.indexOf(b.id))
+        .flatMap((h) => typenAv(h, brev) ?? []);
+      const omtale =
+        brev.merking !== null && !j.erRegistrert(brev.id)
+          ? ord.merketBrev(brev.merking, norskDato(brev.registrert))
+          : omtalen(brev) === null
+            ? ord.umerketBrev(brev.avsender, norskDato(brev.registrert))
+            : j.brevet(brev.id);
+      const henvisningen: Blankettledd = {
+        art: 'brevhenvisning',
+        tekst: typene.length ? omtale : stor(omtale),
+        kilde: {
+          dokument: brev.id,
+          ...(idene.length === 1 && idene[0] !== brev.id ? { element: idene[0] } : {}),
+        },
+      };
+      if (!typene.length) return [[henvisningen]];
+      return [
+        [{ art: 'tekst', tekst: `${stor(liste([...new Set(typene)]))}${ord.i}` }, henvisningen],
+      ];
+    }
+  );
+  if (saken.bestridelsen)
+    linjer.push([
+      {
+        art: 'tekst',
+        tekst: `${stor(saken.bestridelsen.endringsordre)}${ord.i}${saken.bestridelsen.brevet}`,
+      },
+    ]);
+  if (!linjer.length) return [];
+  const foresporsel = nytt.utsagn.some((u) => u.art === 'foresporsel');
+  return [{ etikett: foresporsel ? ord.gjelder : ord.svarerPaa, linjer }];
 }
 
 /**
@@ -1613,8 +1736,12 @@ function staarIBrevet(p: Standpunkt, s: Svar, t: Pick<Tekst, 'j' | 'saken' | 'ny
  * (VS-U86 punkt 10). Forespørselen, som brevteksten nevner for § 33.6.2, er byggherrens eget brev og holdes ute av
  * filteret på avsender i `lagDeresRef`.
  */
-const detRettidighetenGjelder = (p: Standpunkt): string[] =>
-  p.art === 'rettidighet' || p.art === 'ikke_svar' ? [p.gjelder] : [];
+const detRettidighetenGjelder = (p: Standpunkt): Henvisning[] =>
+  p.art === 'rettidighet'
+    ? [{ id: p.gjelder, varsel: p.hjemmel }]
+    : p.art === 'ikke_svar'
+      ? [{ id: p.gjelder }]
+      : [];
 
 /**
  * LV-U51: svaret på kravversjonen som ingen senere revisjon erstatter, eller ingen. Et svar bare på

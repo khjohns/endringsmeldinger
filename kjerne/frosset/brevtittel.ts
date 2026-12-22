@@ -8,6 +8,7 @@ import {
   SPOR,
   VARSELSPOR,
   type Dokument,
+  type Krav,
   type OppgittDatofelt,
   type Sakskode,
   type Spor,
@@ -21,6 +22,7 @@ import {
   liste,
   medHardeMellomrom,
   RETTINGSTITTEL,
+  stor,
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
@@ -30,7 +32,7 @@ import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { harUtsagnstittel, sakensKode } from '../format/brevet.ts';
 import { paaberopelsenAv } from '../spor/forhold/ordlyd.ts';
-import { paaberoptForhold } from '../spor/forhold/tekst.ts';
+import { paaberopelsenAvForholdet, paaberoptForhold } from '../spor/forhold/tekst.ts';
 import { DATOEN_GJELDER } from '../spor/forhold/format.ts';
 
 /** Tittelen med sakens kode, slik skrivingen fryser den: «Krav om endring i sak KOE-17» (LV-U27). */
@@ -97,6 +99,9 @@ export interface Tittelsoppslag {
   trukket: (gjelder: string) => Spor;
 }
 
+/** Påberopelsen svaret på forholdet gjelder, som tittelen på en blankett nevner. */
+export type Paaberopelsesoppslag = (gjelder: string) => Krav;
+
 /**
  * Tittelen etter det brevet inneholder: «Påberopelse av <forholdet>» (GR-U31), ellers etter
  * det første svaret, kravet eller utsagnet. `null` for et brev uten slik tittel. Oppslagene trengs
@@ -115,12 +120,16 @@ export function lagBrevetsTitler(
   d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
   sak: Sakskode,
   oppslag: Tittelsoppslag,
-  partensTittel: string | null
+  partensTittel: string | null,
+  /** Når brevet er i blankettform. */
+  paaberopelsen: Paaberopelsesoppslag | null = null
 ): { brevtittel?: string; tittelopplysninger?: Tittelopplysninger; traadtittel: string } {
   const forhold = paaberoptForhold(d);
   const laget = tittelen(d, forhold, oppslag);
   const tittel = partensTittel ?? (laget === null ? null : medHardeMellomrom(laget));
-  if (!tittel) return { traadtittel: tittelUtenBrevtittel(d) };
+  const iBlanketten = paaberopelsen && blankettittelen(d, forhold, paaberopelsen);
+  const iBrevet = iBlanketten ? medHardeMellomrom(iBlanketten) : tittel;
+  if (!iBrevet) return { traadtittel: tittelUtenBrevtittel(d) };
   const traadtittel =
     d.svar.length > 1
       ? TITLENES_ORDLYD.svar(
@@ -130,12 +139,45 @@ export function lagBrevetsTitler(
             )
           )
         )
-      : tittel;
+      : (tittel ?? tittelUtenBrevtittel(d));
   return {
-    brevtittel: medSakskode(tittel, sak),
+    brevtittel: medSakskode(iBrevet, sak),
     tittelopplysninger: { sak, ...(forhold ? { paaberopt_forhold: forhold.kode } : {}) },
     traadtittel,
   };
+}
+
+/**
+ * Tittelen på en blankett når den er en annen enn `tittelen`, ellers `null` (`brevblankett.html`):
+ * svaret på forholdet nevner påberopelsen, et samlet brev nevner alle kravene, og et brev med bare
+ * varsler har også en tittel.
+ */
+function blankettittelen(
+  d: Pick<Dokument, 'krav' | 'svar' | 'utsagn'>,
+  forhold: ReturnType<typeof paaberoptForhold>,
+  paaberopelsen: Paaberopelsesoppslag
+): string | null {
+  const kravene = (spor: readonly Spor[]) =>
+    TITLENES_ORDLYD.kravene(spor.map((s) => TITLENES_ORDLYD.VARSLET_I_SPORET[s]));
+  if (d.svar.length) {
+    const svar = iBrevetsRekkefoelge(d.svar).filter((s) => erKravspor(s.spor));
+    if (!svar.length)
+      return TITLENES_ORDLYD.svar(paaberopelsenAvForholdet(paaberopelsen(d.svar[0].gjelder)));
+    const paaKravene = svar.every((s) => svaretGjelder(s) === SVARET_GJELDER[s.spor]);
+    return TITLENES_ORDLYD.svar(
+      paaKravene
+        ? kravene(svar.map((s) => s.spor))
+        : liste(svar.map((s) => svaretGjelder(s).tittel))
+    );
+  }
+  const krav = iBrevetsRekkefoelge(d.krav).filter((k) => erKravspor(k.spor));
+  if (krav.length) {
+    const tittel = kravene(krav.map((k) => k.spor));
+    return forhold ? liste([paaberopelsenAv(forhold.navn), tittel]) : stor(tittel);
+  }
+  return !d.krav.length && d.utsagn.some((u) => u.art === 'varsel')
+    ? tittelUtenBrevtittel(d)
+    : null;
 }
 
 /**
