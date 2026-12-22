@@ -110,7 +110,8 @@ jobs:
     # endring her. Fordelingen avhenger av FEILINNFOERING_UTVALG.
     strategy:
       fail-fast: false
-      # Høyst tolv deler samtidig også om natta, så den ikke tar plassen fra CI på PR-ene (#3215).
+      # Høyst tolv deler samtidig i denne kjøringen, også om natta (#3215). Grensen er per kjøring:
+      # en PR-kjøring og natta kan kjøre samtidig.
       max-parallel: 12
       matrix: ${{ fromJSON(github.event_name == 'pull_request' && '{"del":[1,2,3,4,5,6,7,8,9,10,11,12]}' || '{"del":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]}') }}
     # På jobben, ikke workflowen: en PR-hendelse som hoppes over (en annen
