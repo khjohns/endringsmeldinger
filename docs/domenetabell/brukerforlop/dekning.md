@@ -266,6 +266,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U93](../../plans/vedtak.md#lv-u93) | — | BF-02A te-har-mottatt-svaret | — |
 | [LV-U94](../../plans/vedtak.md#lv-u94) | — | — | BF-01V |
 | [LV-U95](../../plans/vedtak.md#lv-u95) | — | BF-03 te-har-mottatt-svaret | BF-02B, BF-07, BF-14 |
+| [LV-U105](../../plans/vedtak.md#lv-u105) | — | — | BF-54 |
 | [LV-U106](../../plans/vedtak.md#lv-u106) | — | — | BF-54 |
 | [MM-U1](../../plans/vedtak.md#mm-u1) | — | — | BF-20 |
 | [MM-U2](../../plans/vedtak.md#mm-u2) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
