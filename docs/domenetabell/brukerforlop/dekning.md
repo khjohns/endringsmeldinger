@@ -479,3 +479,5 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U123](../../plans/vedtak.md#vs-u123) | — | BF-05 start | BF-55 |
 | [VS-U124](../../plans/vedtak.md#vs-u124) | — | BF-05 start | BF-55 |
 | [VS-U125](../../plans/vedtak.md#vs-u125) | — | BF-51 sporene-er-tomme | — |
+| [VS-U126](../../plans/vedtak.md#vs-u126) | — | BF-05 start | BF-55 |
+| [VS-U127](../../plans/vedtak.md#vs-u127) | — | — | BF-55 |

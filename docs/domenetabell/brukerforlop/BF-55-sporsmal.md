@@ -7,7 +7,7 @@ skrevet i vedtaksform. Skissen er [samlet-brev.html](../../design/prototyper/sam
 versjon 2.
 
 **Besvart 22.12.** Oppdragsgiver svarte «A, A, A»: S-1 A, S-2 A, og at skissen kan brukes som grunnlag for
-byggingen «slik den er». Svaret står ordrett i [#3155](https://github.com/khjohns/endringsmeldinger/issues/3155#issuecomment-7963842364). Vedtakene føres i en egen PR.
+byggingen «slik den er». Svaret står ordrett i [#3155](https://github.com/khjohns/endringsmeldinger/issues/3155#issuecomment-7963842364). Svarene er ført som [VS-U126](../../plans/vedtak.md#vs-u126) (S-1) og [VS-U127](../../plans/vedtak.md#vs-u127) (S-2).
 
 ## S-1. Kan totalentreprenøren sende krav i samme brev som påberopelsen?
 
@@ -74,7 +74,8 @@ binder partene.
 | S-2 A | Endrer beslutningsdelen i VS-U96 (setningen fra VS-U71 om et eget brev) og andre setning i VS-U93 punkt 1. Utvider VS-U124 til en sak som finnes. Følger LV-U87 punkt 1. Tar opp igjen alternativet som ble forkastet i VS-U71 |
 | S-2 B | Presiserer beslutningsdelen i VS-U96 og VS-U93 punkt 1 til også å gjelde kravene |
 
-Svaret er A på begge, så de kan føres som ett vedtak, fordi regelen er den samme.
+Svarene er ført som to poster, med forholdene i vedtaksregisteret. Tabellen er forslaget fra før de ble
+ført. VS-U127 utvider også VS-U123.
 
 ## Det som ikke er spørsmål
 
