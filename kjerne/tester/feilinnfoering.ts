@@ -883,11 +883,11 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F109',
     feilklasse: 'varselet sendt fra løsningen får ikke et avsnitt i brevteksten (LV-U3, VS-U15)',
-    fil: `${K}/frosset/brevtekst.ts`,
+    fil: `${K}/frosset/blankett.ts`,
     endringer: [
       [
-        '  for (const u of nytt.utsagn)\n',
-        "  for (const u of nytt.utsagn.filter((x) => x.art !== 'varsel'))\n",
+        '  for (const u of nytt.utsagn) {\n',
+        "  for (const u of nytt.utsagn.filter((x) => x.art !== 'varsel')) {\n",
       ],
     ],
     mal: ['brevet er varselet, uten beløp og uten en oppgitt dato'],
@@ -959,17 +959,14 @@ const MUTASJONER: Mutasjon[] = [
       'svaret på vederlag og frist sier ikke at forholdet er avslått eller prekludert (A2, B-13 05.10)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['  if (!erKravspor(s.spor)) return ingen;', '  return ingen;']],
-    mal: [
-      'viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag',
-      'forholdet avslått i samme brev',
-    ],
+    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
   },
   {
     id: 'F120',
     feilklasse: 'et svar på påberopelsen i et tidligere brev omtales som i samme brev (A2, LV-U3)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['  if (nytt.id === g.dokument || staar) {\n', '  if (true) {\n']],
-    mal: ['forholdet avslått i et tidligere brev'],
+    mal: ['viser til avslaget i et tidligere brev, og tabellen har beløpet i hvert lag'],
   },
   {
     id: 'F121',
@@ -1032,13 +1029,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['avslaget der § 32.2 gjelder'],
   },
   {
-    id: 'F129',
-    feilklasse: 'revisjonen viser ikke til svaret den erstatter (HF-U1)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['s.erstatter ? ORD.forrigeSvar', 'false ? ORD.forrigeSvar']],
-    mal: ['GR-08: en revisjon av vederlagssvaret mens en ny påberopelsesversjon venter'],
-  },
-  {
     id: 'F130',
     feilklasse: 'en begrunnelse med bare mellomrom oppfyller kravet (KA-U31, KA-U33, GR-U15)',
     fil: `${K}/kommandoer/nyttelast.ts`,
@@ -1076,14 +1066,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F133',
     feilklasse: 'innsigelsen som gis opp, nevner ikke varselet etter § 33.4 (LV-U5)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        'return ORD.girOpp(brevet, omVarselet, sist?.hjemmel);',
-        'return ORD.girOpp(brevet, ORD.varselet, sist?.hjemmel);',
-      ],
-    ],
-    mal: ['svaret på kravet gir opp innsigelsen i svaret på varselet'],
+    fil: `${K}/frosset/blankettdeler.ts`,
+    endringer: [['ORD.girOpp(foer, om)', "ORD.girOpp(foer, ['varselet'])"]],
+    mal: ['svaret på hele kravet viser til innsigelsen fra varselet og kan gi den opp'],
   },
   {
     id: 'F134',
@@ -1095,7 +1080,7 @@ const MUTASJONER: Mutasjon[] = [
         "const omVarselet = ORD.omVarselet(\n    sist?.varselet ?? varseletISvaret(p.hjemmel === '32.2' ? '34.1.2' : '32.2'),",
       ],
     ],
-    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
+    mal: ['i et samlet svar i den ordinære formen nevner standpunktet forespørselen'],
   },
   {
     id: 'F135',
@@ -1124,16 +1109,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F-MM-U20b'],
-  },
-  {
-    id: 'F138',
-    feilklasse:
-      'varselet fra appen har ingen tekst etter VS-U15, og kjernen kan ikke skrive brevet',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      ['      if (bareVarsler(nytt))\n        return [', '      if (false)\n        return ['],
-    ],
-    mal: ['F-VS-07a', 'F-MM-VS-U50'],
   },
   {
     id: 'F139',
@@ -2990,19 +2965,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['formatet lagrer laget som et heltall fra 1'],
   },
   {
-    id: 'F381',
-    feilklasse:
-      'et forhold som er både prekludert og avslått, flytter lagene i sporet bare ett lag (OV-U32, A2)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [
-      [
-        '      forskyvning: grunner.length,\n      ledd: [],',
-        '      forskyvning: grunner.length ? 1 : 0,\n      ledd: [],',
-      ],
-    ],
-    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
-  },
-  {
     id: 'F382',
     feilklasse: 'linjen etiketterer uten forskyvningen fra forholdet (OV-U32, OV-U33, #1199)',
     fil: `${K}/frosset/frysing.ts`,
@@ -3184,7 +3146,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         "    const setninger = forbeholdetForForholdet(s, t).join(' ');",
-        "    const setninger = '';",
+        "    const setninger = 'Forbeholdet mangler.';",
       ],
     ],
     mal: [
@@ -3265,7 +3227,7 @@ const MUTASJONER: Mutasjon[] = [
         '          avsnitt.push(`${tekstenIDelen(lagslinje(l.plass, l.post))} ${tekst}`);',
       ],
     ],
-    mal: ['forholdet prekludert og avslått subsidiært i samme brev'],
+    mal: ['LV-U82: avslaget av forholdet i samme brev får «Prinsipalt» i den ordinære formen'],
   },
   {
     id: 'F415',
@@ -5815,7 +5777,7 @@ const MUTASJONER: Mutasjon[] = [
         '      if (p.punkt !== undefined && utenBegrunnelse.includes(p.punkt) && false)',
       ],
     ],
-    mal: ['har ikke noe felt for begrunnelsen av forholdet fra et tidligere brev'],
+    mal: ['en begrunnelse for tabellen eller innledningen avvises'],
   },
   {
     id: 'F732',
@@ -7978,8 +7940,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2456l',
     feilklasse:
       'svaret bare på varselet sier ikke at byggherren ikke har tatt stilling til kravet (VS-U96 punkt 39, #2456)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['  const innledning = !s.bareVarselet', '  const innledning = true']],
+    fil: `${K}/spor/vederlag/ordlyd.ts`,
+    endringer: [["'. Byggherren har ikke tatt stilling til kravet.'", "'.'"]],
     mal: ['byggherren svarer bare på varselet for postene, og svaret er ikke et svar på kravet'],
   },
   {
@@ -9304,13 +9266,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['kroner og datoer i Oslo'],
   },
   {
-    id: 'F2297f',
-    feilklasse: 'lagslinjen i tredje lag sier ikke «heller ikke» (LV-U79)',
-    fil: `${K}/frosset/ordlyd.ts`,
-    endringer: [['  if (hellerIkke) return', '  if (false) return']],
-    mal: ['forholdet avslått i samme brev'],
-  },
-  {
     id: 'F2558a',
     feilklasse: 'leseren forstår et sendt brev i format 2 uten brevhodet (LV-U88, MM-U2)',
     fil: `${K}/format/leser.ts`,
@@ -9823,14 +9778,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten'],
-  },
-  {
-    id: 'F2720a',
-    feilklasse:
-      'innledningen i en ny kravversjon tar standpunktet til svaret som begrunnelse (LV-U95, #2720)',
-    fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['[INNLEDNINGEN, OVERSIKTEN]);', '[OVERSIKTEN]);']],
-    mal: ['en ny fristversjon med en begrunnelse i innledningen avvises'],
   },
   {
     id: 'F2731a',
