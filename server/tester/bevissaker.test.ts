@@ -144,7 +144,15 @@ const BARE_I_MINNET = {
   klokka: {
     grunn:
       'Forløpet regner med testklokka fra 20. september 2026 og faste datoer, og feiler også i minnet med klokka nå. Serveren stempler tidspunktet med klokka i basen. Testen under prøver begge deler.',
-    forloep: ['F-MM-HF-U23-akseptfrist', 'F-MM-OV-U118', 'F-MM-OV-U118-frist'],
+    forloep: [
+      'F-MM-HF-U23-akseptfrist',
+      'F-MM-OV-U118',
+      'F-MM-OV-U118-frist',
+      'F-3222-1',
+      'F-3222-1-kontroll',
+      'F-3222-2',
+      'F-3222-3',
+    ],
   },
 } satisfies Record<string, { grunn: string; forloep: string[] }>;
 

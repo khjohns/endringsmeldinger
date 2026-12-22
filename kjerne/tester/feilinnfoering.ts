@@ -1325,8 +1325,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        'dager: dagerILaget(svar.standpunkter, v, d, 1)!',
-        "dager: dagerILaget(svar.standpunkter.filter((x) => x.art !== 'spesifisering'), v, d, 1)!",
+        'dagerILaget(svar.standpunkter, v, d, 1, staar)',
+        "dagerILaget(svar.standpunkter.filter((x) => x.art !== 'spesifisering'), v, d, 1, staar)",
       ],
     ],
     mal: ['F-MM-F-33-6-1-nei'],
@@ -2986,7 +2986,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F391',
     feilklasse: 'en begrensning etter § 34.1.3 i første lag avviser hele vederlagskravet (VS-U5)',
     fil: `${K}/frosset/standpunkt.ts`,
-    endringer: [["  hjemmel === '34.1.2' || !hjemmel.startsWith('34');", '  true;']],
+    endringer: [
+      ["  hjemmel === '34.1.2' || (hjemmel !== '33.6.1' && !hjemmel.startsWith('34'));", '  true;'],
+    ],
     mal: ['en aksept av svaret gir prinsipalt beløp etter begrensningen, ikke 0'],
   },
   {
@@ -5020,8 +5022,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/format.ts`,
     endringer: [
       [
-        '      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1))',
-        '      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1) && false)',
+        '      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1, lestMed))',
+        '      if (l.dager !== dagerILaget(ut, virkninger, d, n + 1, lestMed) && false)',
       ],
     ],
     mal: ['en rad med andre dager i et lag enn standpunktet i laget gir fristen'],
@@ -5091,8 +5093,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
-        '              medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))',
-        '              medDager.map((m) => dager(m.dager))',
+        '          medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))',
+        '          medDager.map((m) => dager(m.dager))',
       ],
     ],
     mal: ['med to frister nevner linjen fristen', 'linjen skriver «1 dag» for én dag'],
@@ -5102,10 +5104,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'linjen for spesifiseringen i fristen tar med en frist med 0 dager (#1931)',
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
-      [
-        '    const medDager = spesifisert?.maatteForstaa?.filter((m) => m.dager > 0) ?? [];',
-        '    const medDager = spesifisert?.maatteForstaa?.filter((m) => m.dager >= 0) ?? [];',
-      ],
+      ['(n ? [{ frist, dager: n }] : [])', '(n !== undefined ? [{ frist, dager: n }] : [])'],
     ],
     mal: ['med to frister nevner linjen fristen'],
   },
@@ -5167,27 +5166,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F606',
     feilklasse:
-      'dagene byggherren måtte forstå fylles bare ut når feltet er null, ikke når det mangler (#1971)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        'mangler((r as Record<string, unknown>).dager_maatte_forstaa)',
-        '(r as Record<string, unknown>).dager_maatte_forstaa === null',
-      ],
-    ],
+      'dagene byggherren måtte forstå regnes bare som ikke oppgitt når feltet er null, ikke når det mangler (#1971)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [['mangler(f.dager_maatte_forstaa)', 'f.dager_maatte_forstaa === null']],
     mal: ['spesifisert for sent uten dagene byggherren måtte forstå, uten feltet'],
   },
   {
     id: 'F607',
     feilklasse:
-      'dagene byggherren måtte forstå fylles bare ut når feltet mangler, ikke når det er null (#1971)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        'mangler((r as Record<string, unknown>).dager_maatte_forstaa)',
-        '(r as Record<string, unknown>).dager_maatte_forstaa === undefined',
-      ],
-    ],
+      'dagene byggherren måtte forstå regnes bare som ikke oppgitt når feltet mangler, ikke når det er null (#1971)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [['mangler(f.dager_maatte_forstaa)', 'f.dager_maatte_forstaa === undefined']],
     mal: ['spesifisert for sent uten dagene byggherren måtte forstå, med null'],
   },
   {
@@ -5229,7 +5218,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F610',
     feilklasse: 'bare dagene godkjent prinsipalt gir en akseptfrist (HF-U23 punkt 1, #502)',
     fil: `${K}/spor/frist/format.ts`,
-    endringer: [['lagene.some((d) => d > 0)', '(lagene[0] ?? 0) > 0']],
+    endringer: [['lagene.some((d) => d !== null && d > 0)', '(lagene[0] ?? 0) > 0']],
     mal: ['bare subsidiært, kan ha en akseptfrist (punkt 1)'],
   },
   {
@@ -5639,8 +5628,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        '(r) => r.godkjent_dager < (krevd.get(r.gjelder) ?? 0)',
-        '(r) => r.godkjent_dager <= (krevd.get(r.gjelder) ?? 0)',
+        'r.godkjent_dager === undefined || r.godkjent_dager < (krevd.get(r.gjelder) ?? 0)',
+        'r.godkjent_dager === undefined || r.godkjent_dager <= (krevd.get(r.gjelder) ?? 0)',
       ],
     ],
     mal: ['et avslag av forholdet gir valget også når byggherren godkjenner alle dagene'],
@@ -7427,7 +7416,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på en senere kravversjon viser ikke til brevet med påberopelsen etter § 33.4 eller § 33.6.2 (VS-U88 punkt 9, LV-U4 punkt 5)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["  frist: ['33.4', '33.6.2'],", '  frist: [],']],
+    endringer: [["  frist: ['33.4', '33.6.2', '33.6.1'],", '  frist: [],']],
     mal: ['VS-U88 punkt 9, LV-U4 punkt 5: svaret på en senere kravversjon gjentar påberopelsen'],
   },
   {
@@ -8045,8 +8034,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        'dager: dagerILaget(svar.standpunkter, v, d, 1)!',
-        'dager: dagerILaget(svar.standpunkter, v, d, 2)!',
+        'dagerILaget(svar.standpunkter, v, d, 1, staar)',
+        'dagerILaget(svar.standpunkter, v, d, 2, staar)',
       ],
     ],
     mal: ['med forholdet avslått og spesifiseringen for sent gir aksepten dagene'],
@@ -9436,8 +9425,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/brevdeler.ts`,
     endringer: [
       [
-        "if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4') return false;",
-        "if (!p.iTide || !erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4' || p.hjemmel === '34.3.3') return false;",
+        "(!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4')",
+        "(!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4' || p.hjemmel === '34.3.3')",
       ],
     ],
     mal: ['VS-U110: med en innsigelse for én kravpost kan svaret sendes'],
@@ -9447,7 +9436,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på forespørselen etter § 33.6.2 behandles som et varsel og utelates (VS-U108, #2731)',
     fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [['|| !erVarselhjemmel(p.hjemmel) ||', '||']],
+    endringer: [["(!erVarselhjemmel(p.hjemmel) || p.hjemmel === '34.4')", "p.hjemmel === '34.4'"]],
     mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
   },
   {
@@ -9572,8 +9561,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/utkastlag.ts`,
     endringer: [
       [
-        "(s) => s.art !== 'rettidighet' || rettidighetenStaarIBrevet(s, svar.spor, innsigelser)",
-        '() => true',
+        "      (s.art !== 'rettidighet' && s.art !== 'spesifisering') ||\n      rettidighetenStaarIBrevet(s, svar.spor, innsigelser)",
+        '      true',
       ],
     ],
     mal: ['VS-U108: varselet etter § 33.4 i tide uten påberopelse før'],
@@ -9655,8 +9644,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/frysing.ts`,
     endringer: [
       [
-        'dager: dagerILaget(svar.standpunkter, v, d, 1)!',
-        'dager: dagerILaget(svar.standpunkter, [], d, 1)!',
+        'dagerILaget(svar.standpunkter, v, d, 1, staar)',
+        'dagerILaget(svar.standpunkter, [], d, 1, staar)',
       ],
     ],
     mal: ['for hvert svar på fristkravet, med forholdet'],
@@ -11345,10 +11334,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3207c',
-    fil: `${K}/frosset/brevdeler.ts`,
+    fil: `${K}/utledning/innsigelser.ts`,
     feilklasse:
       'et nytt svar på samme krav viser ikke til svaret innsigelsen etter § 33.6.1 først sto i (#3207)',
-    endringer: [['saken.innsigelseneMotDagene[p.gjelder]', 'undefined']],
+    endringer: [["frist: ['33.4', '33.6.2', '33.6.1'],", "frist: ['33.4', '33.6.2'],"]],
     mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
   },
   {
@@ -11356,7 +11345,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/tekst.ts`,
     feilklasse:
       'brevet sier ikke at innsigelsen etter § 33.6.1 er gitt opp i et nytt svar på samme krav (VS-U96 punkt 10, VS-U108, #3207)',
-    endringer: [['BLANKETT.dageneITide(b.innsigelsen(p))', 'BLANKETT.dageneITide(null)']],
+    endringer: [['if (utelates(p, b.t)) return [];', 'if (p.iTide) return [];']],
     mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
   },
   {
@@ -11481,9 +11470,7 @@ const MUTASJONER: Mutasjon[] = [
       'et standpunkt ingen innsigelse rammer, står som om det forutsetter innsigelsen (LV-U107)',
     fil: `${K}/frosset/blankett.ts`,
     endringer: [['i > siste && !d.ubetinget', 'i > siste']],
-    mal: [
-      'VS-U108: etter § 32.2-preklusjonen står standpunktet om at varselet etter § 33.4 kom i tide, ikke i svaret på fristkravet',
-    ],
+    mal: ['en innsigelse byggherren gir opp, står uten forutsetning med brevet den sto i'],
   },
   {
     id: 'F3163c',
@@ -11582,6 +11569,97 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/blankett.ts`,
     endringer: [['felt(ledd(...ORD.forrigeSvar(b.brevetMed(forrige)))), ', '']],
     mal: ['en revisjon viser til svaret den erstatter'],
+  },
+  {
+    id: 'F3222a',
+    feilklasse:
+      'et svar lagt til som ikke sier noe om antall dager, leses ikke med innsigelsen etter § 33.6.1 som står (VS-U96 punkt 9, VS-U119, #3222)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [
+      [
+        "return krav && !standpunktet(svar, 'spesifisering')",
+        "return !krav && !standpunktet(svar, 'spesifisering')",
+      ],
+    ],
+    mal: ['leses med innsigelsen: prinsipalt uten tall og subsidiært', 'F-3222-3'],
+  },
+  {
+    id: 'F3222b',
+    feilklasse:
+      'laget for innsigelsen etter § 33.6.1 svaret leses med, har 0 dager i stedet for ingen (VS-U88 punkt 11, #3222)',
+    fil: `${K}/spor/frist/format.ts`,
+    endringer: [
+      [
+        '    lag + 1 === virkninger.find((v) => v.standpunkt === d.id)?.virkning\n  )\n    return undefined;',
+        '    lag + 1 === virkninger.find((v) => v.standpunkt === d.id)?.virkning\n  )\n    return 0;',
+      ],
+    ],
+    mal: ['leses med innsigelsen: prinsipalt uten tall og subsidiært'],
+  },
+  {
+    id: 'F3222c',
+    feilklasse:
+      'innsigelsen etter § 33.6.1 mot en annen kravversjon følger med til svaret (VS-U96 punkt 6 og 9, #3222)',
+    fil: `${K}/frosset/byggeklosser.ts`,
+    endringer: [[': x.gjelder === t.gjelder)', ': true)']],
+    mal: [
+      'innsigelsen mot en tidligere kravversjon følger ikke med til den nye',
+      'innsigelsen gjelder kravversjonen den ble gjort gjeldende mot',
+    ],
+  },
+  {
+    id: 'F3222d',
+    feilklasse:
+      'brevet sier at kravet om antall dager kom i tide, uten en innsigelse før (VS-U108, VS-U119, #3222)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [
+      [
+        '  if (!p.iTide) return false;',
+        "  if (!p.iTide || p.art === 'spesifisering') return false;",
+      ],
+    ],
+    mal: ['et avslag fra forholdet alene står i overskriften på kolonnen'],
+  },
+  {
+    id: 'F3222e',
+    feilklasse: 'et svar lagt til må oppgi dagene byggherren måtte forstå (VS-U88 punkt 11, #3222)',
+    fil: `${K}/regler/svarkontroll.ts`,
+    endringer: [
+      [
+        '!lagtTil && v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa)',
+        'v.spesifisert_krav_ok === false && mangler(v.dager_maatte_forstaa)',
+      ],
+    ],
+    mal: ['svaret kan si at kravet kom for sent uten å oppgi dagene'],
+  },
+  {
+    id: 'F3222f',
+    feilklasse:
+      'forseringen tilbys ikke når laget foran dagene ikke har noe tall (FO-U10 punkt 1, #3222)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['r.godkjent_dager === undefined ||', 'r.godkjent_dager !== undefined &&']],
+    mal: ['F-3222-1', 'uten aksept er dagene bare subsidiære'],
+  },
+  {
+    id: 'F3222g',
+    feilklasse:
+      'enigheten om dagene har dager for en frist uten tall (GR-U38, VS-U88 punkt 15, #3222)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [
+      ['    if (d === undefined) return null;\n', '    if (d === undefined) continue;\n'],
+    ],
+    mal: [
+      'godtar totalentreprenøren svaret, er partene enige uten et antall dager',
+      'oppgir svaret totalentreprenøren godtar, dagene for en av to fristene',
+    ],
+  },
+  {
+    id: 'F3222h',
+    feilklasse:
+      'lagene i svarutkastet kan ikke regnes ut når dagene byggherren måtte forstå, ikke er et helt antall (#2156, #3222)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [['  !mangler(d) && !(typeof d', '  mangler(d) && !(typeof d']],
+    mal: ['dagene byggherren måtte forstå er et svar kjernen ikke godtar'],
   },
 ];
 /** En kopi av arbeidstreet. */

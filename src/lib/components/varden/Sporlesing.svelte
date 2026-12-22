@@ -10,6 +10,7 @@
   import { ArrowRight } from 'lucide-svelte';
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { fristerUtenDager, fristnavnUtenDager } from './fristoversikt';
   import { forseringKanVelges, nesteKravErDetFoerste } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     erVederlagsvarselhjemmel,
@@ -595,6 +596,9 @@
             svarbrevet
           )
         : []),
+      ...(svaret && fristerUtenDager(svaret).length
+        ? [STILLING.utenDager(svarbrevet, fristnavnUtenDager(svaret, u.spor[spor].krav))]
+        : []),
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
         : []),
@@ -825,7 +829,14 @@
       >
     {/each}
   </div>
-  {#if handlinger.includes(FORSERING)}<p class="dempet">{virkningen(FORSERING)}</p>{/if}
+  {#if handlinger.includes(FORSERING)}
+    <p class="dempet">
+      {virkningen(FORSERING)}
+      {#if svaret && !u.spor.frist.subsidiaer.length && fristerUtenDager(svaret).length}
+        {FRISTEN.avslaatteDagerIkkeOppgitt}
+      {/if}
+    </p>
+  {/if}
   {#if handlinger.some((n) => !bygget.includes(n))}
     <!-- Den levende regionen står fra start, så teksten leses opp når den kommer (#1636). -->
     <p class="dempet" role="status">

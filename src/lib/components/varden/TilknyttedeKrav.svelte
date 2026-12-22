@@ -75,7 +75,8 @@
       : k.svaret
         ? FORHOLDET.gjelderHvis(k.grunner)
         : forholdssvaret && FORHOLDET.blirSubsidiaert(forholdssvaret.brev);
-  const tall = (spor: Spor, n: number) => (spor === 'frist' ? dager(n) : kroner(n));
+  const tall = (spor: Spor, n: number | null) =>
+    n === null ? FRISTEN.ikkeOppgitt : spor === 'frist' ? dager(n) : kroner(n);
   /**
    * Et lag etter det første heter etter vilkåret i kortform, som på siden for kravet (D1 A). Uten
    * et vilkår i sporet står etiketten for laget, så raden ikke leses som et annet svar.

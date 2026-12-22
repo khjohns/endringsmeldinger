@@ -1,7 +1,7 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
-import { dato, punkt, haerdet } from './format';
+import { dato, oppramset, punkt, haerdet } from './format';
 import type { Spor } from '#kjerne/typer.ts';
 
 /**
@@ -99,7 +99,10 @@ export const STILLING = haerdet({
   omfatter: (hjemmel: string, spor: Spor, ikkeGitt = false) =>
     hjemmel === '34.4'
       ? `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('34.4')} ${ikkeGitt ? 'ikke ble gitt eller ' : ''}kom for sent. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
-      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
+      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
+  /** GR-U38, VS-U88 punkt 11 og 15: `fristene` er dem svaret ikke oppgir dagene for, når kravet har flere. */
+  utenDager: (b: Brevref, fristene: readonly string[]) =>
+    `Svaret i ${brevref(b)} oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå at totalentreprenøren hadde krav på${fristene.length ? ` for ${oppramset([...fristene])}` : ''} (${punkt('33.6.1')}). Godtar du svaret, er partene enige, men uten et antall dager${fristene.length ? ' der' : ''}. ${fristene.length > 1 ? 'Fristene' : 'Fristen'} blir ikke forlenget i løsningen.`,
   /** OV-U69 */
   heleSvaret: (b: Brevref) =>
     `Aksepten gjelder hele svaret i ${brevref(b)} slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.`,

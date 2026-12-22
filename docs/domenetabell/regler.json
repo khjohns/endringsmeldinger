@@ -1570,6 +1570,34 @@
       "radetikett": "OV-U104: I OV-U98 regnes «før» og «da det ble sendt» i hele kalenderdager. Et brev sendt samme dag som et annet er ikke sendt før"
     },
     {
+      "id": "GR-U38",
+      "type": "vedtak",
+      "dato": "2026-11-14",
+      "ref": "../plans/vedtak.md#gr-u38",
+      "radetikett": "GR-U38: Partene er enige uten aksept bare når byggherren har godkjent alle dagene for alle fristene i kravet"
+    },
+    {
+      "id": "VS-U88",
+      "type": "vedtak",
+      "dato": "2026-11-25",
+      "ref": "../plans/vedtak.md#vs-u88",
+      "radetikett": "VS-U88: Utkastet til versjon 2 gjelder som samlevedtaket for fristene i kravet, spesifisering etter punkt 33.6.1"
+    },
+    {
+      "id": "VS-U96",
+      "type": "vedtak",
+      "dato": "2026-11-26",
+      "ref": "../plans/vedtak.md#vs-u96",
+      "radetikett": "VS-U96: Spørsmål 1: Byggherren kan svare bare på varselet etter punkt 33.4"
+    },
+    {
+      "id": "FO-U10",
+      "type": "vedtak",
+      "dato": "2026-11-27",
+      "ref": "../plans/vedtak.md#fo-u10",
+      "radetikett": "FO-U10: Utkastet til G1 gjelder som samlevedtaket for forseringen"
+    },
+    {
       "id": "OV-U105",
       "type": "vedtak",
       "dato": "2026-11-15",
@@ -2133,6 +2161,23 @@
         "NS-5-3",
         "NS-33.7-2",
         "V-B13"
+      ],
+      "tolkningsstatus": "avklart_tolkning"
+    },
+    {
+      "id": "KA-18d",
+      "tilfelle": "Et svar byggherren har lagt til, sier at kravet ble spesifisert for sent uten å oppgi dagene byggherren måtte forstå, eller sier ikke noe om det mens innsigelsen fra et svar før på samme kravversjon står.",
+      "forventet": "Svaret godtas og leses med innsigelsen. Laget med dagene byggherren måtte forstå, står uten tall, og dagene svaret godkjenner, står subsidiært. Dagene fra svaret før gjentas ikke, og partene er ikke enige uten aksept. Godtar totalentreprenøren svaret, gjelder aksepten hele svaret uten et antall dager. Totalentreprenøren kan velge forsering til svaret er godtatt.",
+      "bh_standpunkt": "Begrensning etter § 33.6.1, uten et antall dager.",
+      "rettslig_virkning": "TE har bare krav på slik fristforlengelse som byggherren måtte forstå (§ 33.6.1). Løsningen regner ikke ut hvor mange dager det er.",
+      "rettidighet": "For sent.",
+      "tidsakse": "registrering",
+      "kilder": [
+        "NS-33.6.1",
+        "VS-U88",
+        "VS-U96",
+        "GR-U38",
+        "FO-U10"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },

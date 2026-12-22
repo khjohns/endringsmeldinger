@@ -17,11 +17,22 @@ import {
   medGrunnlag,
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { vedleggskart } from '#lib/components/varden/nysak.ts';
+import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
-import { tomtFristsvar, type Fristsvarvalg } from '#lib/components/varden/fristsvar.ts';
+import { senkningslinjer } from '#lib/components/varden/tidligeresvar.ts';
+import {
+  tomtFristsvar,
+  valgFraFristsvaret,
+  type Fristsvarvalg,
+} from '#lib/components/varden/fristsvar.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import { visning } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
+import { LEGG_TIL } from '#lib/components/varden/tekster/index.ts';
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 
 const medFristkrav = skrevet(medGrunnlag, 'TE', {
@@ -69,15 +80,56 @@ const medKravEtterBegrunnelsen = skrevet(
   }
 );
 
+/** Byggherrens svar på kravet i `journal` om at kravet om antall dager kom for sent (§ 33.6.1). */
+function medInnsigelsenPaa(journal: Journalrad[]): Journalrad[] {
+  const { spor } = utledJournal(journal, KJERNE);
+  const krav = spor.frist.gjeldendeKrav!;
+  const vurderinger = {
+    frist_varsel_ok: true,
+    spesifisert_krav_ok: false,
+    vilkar_oppfylt: true,
+    frister: innholdIFristen(krav).frister.map((f) => ({
+      dager: f.dager,
+      dager_maatte_forstaa: 3,
+    })),
+  };
+  const grunnlag = { krav, paaberopelse: spor.forhold.gjeldendeKrav };
+  return skrevet(journal, 'BH', {
+    type: 'brev',
+    svar: [
+      {
+        spor: 'frist',
+        gjelder: krav.id,
+        vurderinger,
+        resultat: regnUtSvar('frist', vurderinger, grunnlag, KJERNE.regler),
+        regelversjon: KJERNE.regler.versjon,
+      },
+    ],
+  });
+}
+const medInnsigelsenMotDagene = medInnsigelsenPaa(medFristkrav);
+/** Valgene i et nytt svar som erstatter det gjeldende (HF-U29). */
+const nyttSvar = (journal: Journalrad[]) =>
+  reaktiv({
+    ...tomtFristsvar(),
+    erstatter: utledJournal(journal, KJERNE).spor.frist.gjeldendeSvar!.id,
+  });
+
 async function svarskjemaet(
   journal: Journalrad[],
   valg: Fristsvarvalg = reaktiv(tomtFristsvar()),
-  lagfeil = false
+  lagfeil = false,
+  lagtTil: Korrespondansevalg | null = null
 ) {
+  const lagtTilSaken: Record<string, unknown>[] = [];
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
     part: 'BH',
+    send: async (...a) => {
+      lagtTilSaken.push(a[3] as Record<string, unknown>);
+      throw new Error('Kommandoen sendes ikke i prøven');
+    },
     hent: async () => ({
       versjon: journal.at(-1)!.versjon,
       part: 'BH',
@@ -100,8 +152,9 @@ async function svarskjemaet(
     valg,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
+    lagtTil,
   });
-  return sendt;
+  return Object.assign(sendt, { lagtTilSaken });
 }
 
 const radio = (navn: string) => fireEvent.click(screen.getByRole('radio', { name: navn }));
@@ -114,7 +167,7 @@ const svaret = (spoersmaal: string, svar: string) =>
 const velg = (spoersmaal: string, svar: string) => fireEvent.click(svaret(spoersmaal, svar));
 const maatteForstaa = () =>
   screen.getByRole('textbox', {
-    name: 'Dagene du måtte forstå at totalentreprenøren hadde krav på',
+    name: /^Dagene du måtte forstå at totalentreprenøren hadde krav på/,
   });
 const ferdig = () => fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
 const seBrevet = async () => {
@@ -167,8 +220,8 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
   const titlene = () =>
     [...document.querySelectorAll('h3[id*="-sp-"]')].map((h) => h.textContent?.trim() ?? '');
 
-  it('seksjonene står i brevets rekkefølge, uten brevets nummer, når spesifiseringen uten lag står foran hindringen (LV-U89, svar A i #2719)', async () => {
-    await svarskjemaet(medFristkrav);
+  it('seksjonene står i brevets rekkefølge, uten brevets nummer, når innsigelsen mot antall dager gis opp og står uten lag foran hindringen (LV-U89, svar A i #2719)', async () => {
+    await svarskjemaet(medInnsigelsenMotDagene, nyttSvar(medInnsigelsenMotDagene));
     expect(titlene().slice(0, 3), 'før brevet: skjemaets rekkefølge uten nummer').toEqual([
       expect.stringMatching(/^Varselet/),
       expect.stringMatching(/^Hindringen/),
@@ -190,7 +243,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
   });
 
   it('seksjonene bytter ikke plass når byggherren tømmer «Godkjente dager» for å skrive et nytt tall (arbeidsvalg 2 i #2507)', async () => {
-    await svarskjemaet(medFristkrav);
+    await svarskjemaet(medInnsigelsenMotDagene, nyttSvar(medInnsigelsenMotDagene));
     await velg(VARSELET, 'Ja');
     await velg(SPESIFISERINGEN, 'Ja');
     await velg(HINDRINGEN, 'Nei');
@@ -215,6 +268,20 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
       expect.stringMatching(/^Hindringen/),
       expect.stringMatching(/^Spesifiseringen/),
     ]);
+  });
+
+  it('kontrollsak: «Ja» om spesifiseringen uten en innsigelse før står ikke i brevet, så seksjonene står i skjemaets rekkefølge (VS-U119, forventet resultat 7 i #3222)', async () => {
+    await svarskjemaet(medFristkrav);
+    await velg(VARSELET, 'Ja');
+    await velg(SPESIFISERINGEN, 'Ja');
+    await velg(HINDRINGEN, 'Nei');
+    await godkjennAlle();
+    expect(titlene().slice(0, 3)).toEqual([
+      expect.stringMatching(/^Varselet/),
+      expect.stringMatching(/^Hindringen/),
+      expect.stringMatching(/^Spesifiseringen/),
+    ]);
+    expect(screen.queryByRole('textbox', { name: /Spesifiseringen/ })).toBeNull();
   });
 
   it('spørsmålet om hindringen nevner hindringen og forholdet den skyldes, og svarene er «Ja» og «Nei» (VS-U88, #3018)', async () => {
@@ -770,6 +837,139 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     expect(screen.queryByText(/^Du har gjort gjeldende i brev/)).toBeNull();
     expect(svaret(VARSELET, 'Ja')).not.toBeChecked();
     expect(svaret(VARSELET, 'Nei, kravet er tapt')).not.toBeChecked();
+  });
+});
+
+describe('innsigelsen mot kravet om antall dager etter punkt 33.6.1 i et nytt svar på samme krav (VS-U96 punkt 9 og 12, #3222)', () => {
+  const STAAR = /^Du har gjort gjeldende i brev.\d+ at kravet ble spesifisert for sent\.$/;
+  const eposten: Korrespondansevalg = {
+    type: 'e_post',
+    sendemaate: null,
+    dato: '2026-10-16',
+    vedlegg: [
+      { vedlegg_id: crypto.randomUUID(), filnavn: 'eposten.pdf', innhold_sha256: '0'.repeat(64) },
+    ] as unknown as Korrespondansevalg['vedlegg'],
+    beskrivelse: 'Svar på kravet',
+  };
+  const lagtTil = (journal: Journalrad[], valg = reaktiv(tomtFristsvar())) =>
+    svarskjemaet(journal, valg, false, eposten);
+  const svarene = () =>
+    within(screen.getByRole('group', { name: SPESIFISERINGEN })).getAllByRole('radio');
+  const leggTil = () =>
+    fireEvent.click(screen.getAllByRole('button', { name: LEGG_TIL.leggTilSvaret })[0]!);
+  const alleDagene = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Godkjenn alle dagene' }));
+  const medEnFrist = skrevet(medGrunnlag, 'TE', {
+    type: 'krav',
+    spor: 'frist',
+    innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+    utdypning: 'Pelingen tar to uker lenger.',
+  });
+  const lagtTilVurderingen = (k: Record<string, unknown>[]) =>
+    (k[0] as { svar: { vurderinger: Record<string, unknown> }[] }).svar?.[0]?.vurderinger ??
+    (k[0] as { svar: { vurderinger: Record<string, unknown> } }).svar.vurderinger;
+
+  it('et svar fra løsningen har innsigelsen som utgangspunkt, og ber om dagene på nytt (punkt 9)', async () => {
+    const valg = nyttSvar(medInnsigelsenMotDagene);
+    const sendt = await svarskjemaet(medInnsigelsenMotDagene, valg);
+    expect(screen.getByText(STAAR)).toBeInTheDocument();
+    expect(svaret(SPESIFISERINGEN, 'Nei, dagene begrenses')).toBeChecked();
+    expect(valg.spesifisertITide, 'utgangspunktet står ikke i valgene').toBeNull();
+    expect(maatteForstaa()).toHaveValue('');
+    await velg(VARSELET, 'Ja');
+    await velg(HINDRINGEN, 'Ja');
+    await alleDagene();
+    await seBrevet();
+    expect(sendt, 'dagene er påkrevd i et svar fra løsningen').toHaveLength(0);
+  });
+
+  it('kontrollsak: uten en innsigelse før er spørsmålet ubesvart (U-14)', async () => {
+    await svarskjemaet(medFristkrav);
+    expect(screen.queryByText(STAAR)).toBeNull();
+    expect(svarene().some((r) => (r as HTMLInputElement).checked)).toBe(false);
+  });
+
+  it('«Ja» gir opp innsigelsen, og panelet viser til brevet den sto i (punkt 10)', async () => {
+    await svarskjemaet(medInnsigelsenMotDagene, nyttSvar(medInnsigelsenMotDagene));
+    await velg(SPESIFISERINGEN, 'Ja');
+    const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    expect(
+      panelet.getByText(/^Du gir opp innsigelsen i brev.3 om at kravet ble spesifisert for sent/)
+    ).toBeInTheDocument();
+  });
+
+  it('et svar lagt til har ikke noe forhåndsvalg, og nei-svaret viser brevet innsigelsen sto i (VS-U119)', async () => {
+    await lagtTil(medInnsigelsenMotDagene, nyttSvar(medInnsigelsenMotDagene));
+    expect(screen.getByText(STAAR)).toBeInTheDocument();
+    expect(svarene().map((r) => r.closest('label')!.textContent)).toEqual([
+      expect.stringMatching(/^\s*Ja\s*$/),
+      expect.stringMatching(/Nei, dagene begrenses\s*Som i brev.3/),
+      expect.stringContaining(LEGG_TIL.ikkeOmtalt),
+    ]);
+    expect(svarene().some((r) => (r as HTMLInputElement).checked)).toBe(false);
+  });
+
+  it('«Ikke omtalt» sender svaret uten standpunkt til antall dager, og dagene står subsidiært i skjemaet', async () => {
+    const { lagtTilSaken } = await lagtTil(
+      medInnsigelsenMotDagene,
+      nyttSvar(medInnsigelsenMotDagene)
+    );
+    await velg(VARSELET, 'Ja');
+    await velg(HINDRINGEN, 'Ja');
+    await velg(SPESIFISERINGEN, LEGG_TIL.ikkeOmtalt);
+    expect(
+      screen.getByText(/Svarene under er subsidiære/),
+      'innsigelsen som står, gjør dagene subsidiære'
+    ).toBeInTheDocument();
+    await alleDagene();
+    await leggTil();
+    await vi.waitFor(() => expect(lagtTilSaken).toHaveLength(1));
+    const vurderingene = lagtTilVurderingen(lagtTilSaken);
+    expect(vurderingene).not.toHaveProperty('spesifisert_krav_ok');
+    expect(JSON.stringify(vurderingene)).not.toContain('dager_maatte_forstaa');
+
+    const etter = skrevet(
+      medInnsigelsenMotDagene,
+      'BH',
+      lagtTilSaken[0],
+      vedleggskart(eposten.vedlegg)
+    );
+    const { gjeldendeSvar, gjeldendeKrav, enighet } = utledJournal(etter, KJERNE).spor.frist;
+    expect(enighet, 'partene er ikke enige').toBeNull();
+    // Senkningen fra dagene i svaret før til ingen tall (HF-U29 punkt 8).
+    const linjene = senkningslinjer(
+      utledJournal(etter, KJERNE),
+      'frist',
+      visning(utledJournal(etter, KJERNE), KJERNE.regler).spor.frist.senkning,
+      'Svaret'
+    ).map((l) => l.replaceAll('\u00a0', ' '));
+    expect(linjene[0]).toMatch(
+      /^Svaret oppgir ikke antall dager prinsipalt for .+\. Brev 3 godkjente 3 dager\.$/
+    );
+    // Et nytt svar fra løsningen, fylt ut fra det tause svaret, har innsigelsen (VS-U96 punkt 9).
+    cleanup();
+    await svarskjemaet(etter, reaktiv(valgFraFristsvaret(gjeldendeSvar!, gjeldendeKrav!)));
+    expect(svaret(SPESIFISERINGEN, 'Nei, dagene begrenses')).toBeChecked();
+    expect(screen.getByText(STAAR)).toBeInTheDocument();
+  });
+
+  it('dagene byggherren måtte forstå kan stå tomme i et svar lagt til, men ikke være noe annet enn et tall (VS-U88 punkt 11)', async () => {
+    const { lagtTilSaken } = await lagtTil(medEnFrist);
+    await svarPaaHeleKravet('Nei, dagene begrenses');
+    await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: '10' } });
+    await fireEvent.input(maatteForstaa(), { target: { value: 'tre' } });
+    await leggTil();
+    expect(lagtTilSaken, 'teksten «tre»').toHaveLength(0);
+    expect(screen.queryByText('Vi kunne ikke beregne vilkårene for svaret.')).toBeNull();
+    expect(maatteForstaa()).toHaveAccessibleDescription(/som et helt antall\./);
+    await fireEvent.input(maatteForstaa(), { target: { value: '' } });
+    expect(maatteForstaa()).toHaveAccessibleDescription(/La feltet stå tomt/);
+    const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
+    expect(panelet.getByText(/spesifisert for sent\. Antall dager er ikke oppgitt/)).toBeTruthy();
+    await leggTil();
+    await vi.waitFor(() => expect(lagtTilSaken).toHaveLength(1));
+    expect(lagtTilVurderingen(lagtTilSaken)).toMatchObject({ spesifisert_krav_ok: false });
+    expect(JSON.stringify(lagtTilSaken)).not.toContain('dager_maatte_forstaa');
   });
 });
 

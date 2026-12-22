@@ -46849,3 +46849,29 @@ navn = "A"
 tekst = '''
 Løsningen fører ikke fakturert beløp eller rest. Det blir i virksomhetens økonomisystem.'''
 anbefalt = true
+
+[[gruppe.vedtak]]
+id = "VS-U125"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3224"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett: «Skal dokumentet legges ved kravet også når det gjelder varselet etter punkt 34.1.2 eller 34.1.3?» Eksempelet i spørsmålet, ordrett: «Totalentreprenøren varslet om vederlagsjustering i en e-post 20. september og oppgir den i kravet.» Spørsmålet og alternativene står ordrett i [#3224](https://github.com/khjohns/endringsmeldinger/issues/3224#issuecomment-7952195584).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «A».'''
+forhold = [{ art = "utvider", vedtak = "vs-u96" }, { art = "presiserer", vedtak = "ov-u123" }]
+folge = '''
+E-posten er eksempelet i spørsmålet, som gjelder et dokument med varselet etter punkt 34.1.2 eller 34.1.3 som totalentreprenøren oppgir i kravet. Utvider VS-U96 punkt 24, der regelen om at dokumentet legges ved kravet, bare gjelder varselet for en kravpost. Regelen i VS-U96 punkt 25, «Et dokument lagt til som varsel i kravskjemaet i samme handling legges ved kravet (punkt 24)», gjelder da også disse varslene, og resten av punkt 25 står. Presiserer OV-U123 punkt 19, som sier at varselet «legges […] til i samme forløp», og ikke om dokumentet legges ved kravet. Spørsmålet til VS-U51 beskrev regelen i VS-U34 slik at dokumentet ikke legges ved. Den beskrivelsen gjelder ikke lenger. Bygges i #3224.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+E-posten registreres i saken og legges ved kravet. Slik er det alt for kravpostene og for varselet i fristen. Byggherren får alt i ett brev, og regelen er lik for alle varslene. Demoen viser A.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+E-posten registreres bare i saken, og kravet viser til den. Det var forutsetningen da du svarte på det samme spørsmålet for kravpostene 8. november (VS-U51), så A endrer den.'''

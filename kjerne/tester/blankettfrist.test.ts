@@ -359,7 +359,6 @@ describe('byggherrens svar for flere frister (BL-5, LV-U108)', () => {
     );
     expect(punkteneMedBegrunnelse(delene(r)).map((p) => p.punkt)).toEqual([
       'hindring',
-      'spesifisering',
       ...fristene(s).map((f) => f.id),
     ]);
   });
@@ -410,14 +409,12 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
       overskrift: 'Hvis byggherren har risikoen',
       vilkaar: 'overskriften',
     });
-    // Ingen innsigelse rammer standpunktet, så delen står utenfor forutsetningen.
     expect(overskriftene(r)).toEqual([
       '1 Forholdet',
-      '2 Kravet om antall dager',
-      '3 Vilkår for fristforlengelse',
-      '4 Fristforlengelse',
+      '2 Vilkår for fristforlengelse',
+      '3 Fristforlengelse',
     ]);
-    expect(forutsetningene(r)).toEqual([[3, 4]]);
+    expect(forutsetningene(r)).toEqual([[2, 3]]);
   });
 
   it('uten årsakssammenheng avslås kravet, og dagene forutsetter at forholdet har hindret fremdriften (VS-U88 punkt 17)', () => {
@@ -452,7 +449,7 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
     expect(brevet(r)).not.toMatch(/\b0 dager/);
     expect(svartallene(r)).toEqual([[6], [5]]);
     // Hver innsigelse sier hva den forutsetter, og de siste delene forutsetter begge.
-    expect(forutsetningene(r)).toEqual([[2, 3, 4, 5], [3], [4, 5]]);
+    expect(forutsetningene(r)).toEqual([[2, 3, 4], [3], [4]]);
   });
 
   it('en innsigelse byggherren gir opp, står uten forutsetning med brevet den sto i (LV-U107, BL-20)', () => {
@@ -470,7 +467,7 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
       'Byggherren gir opp innsigelsen i brev 4 av 5. oktober 2026 og gjør ikke gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent.'
     );
     expect(overskriftene(r)[1]).toBe('2 Varsel om fristforlengelse');
-    expect(forutsetningene(r)).toEqual([[4]]);
+    expect(forutsetningene(r)).toEqual([[3]]);
     expect(kildene(r).map((k) => k.dokument)).toContain(foerste.event_id);
   });
 });
@@ -487,7 +484,7 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
     );
     expect(tabellen(r)).toBeUndefined();
     expect(brevet(r)).toContain(
-      '3 Fristforlengelse\tFerdigstillelse 10 dager\t4 dager hvis byggherren har risikoen'
+      '2 Fristforlengelse\tFerdigstillelse 10 dager\t4 dager hvis byggherren har risikoen'
     );
     expect(brevet(r)).toContain(
       [
@@ -497,13 +494,8 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
         'Kritisk linje.',
       ].join('\n\n')
     );
-    expect(overskriftene(r)).toEqual([
-      'Sammendrag',
-      '1 Forholdet',
-      '2 Kravet om antall dager',
-      '3 Fristforlengelse',
-    ]);
-    expect(forutsetningene(r)).toEqual([[3]]);
+    expect(overskriftene(r)).toEqual(['Sammendrag', '1 Forholdet', '2 Fristforlengelse']);
+    expect(forutsetningene(r)).toEqual([[2]]);
   });
 
   it('kom kravet om dager for sent, står begge tallene i ruten med vilkåret for det andre', () => {

@@ -672,7 +672,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       }
     );
 
-    it('LV-U89, LV-U85 punkt 1 og 2: uten innsigelsen etter § 33.4 står standpunktet og spesifiseringen uten lag foran hindringen i første lag', () => {
+    it('LV-U89, LV-U85 punkt 1 og 2: uten innsigelsen etter § 33.4 står standpunktet uten lag foran hindringen i første lag', () => {
       const { s } = medKravEtterBegrunnelsen();
       const rad = fristsvar(
         s,
@@ -688,11 +688,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
           '2 Svaret på forespørselen',
           expect.stringContaining('gjør gjeldende at totalentreprenørens begrunnelse'),
         ],
-        ['3 Kravet om antall dager', expect.stringContaining('Byggherren gjør ikke gjeldende')],
-        ['4 Vilkår for fristforlengelse', expect.stringMatching(/^Årsakssammenheng /)],
+        ['3 Vilkår for fristforlengelse', expect.stringMatching(/^Årsakssammenheng /)],
         [
-          '5 Fristforlengelse',
-          'Del 5 gjelder bare dersom forholdet har hindret fremdriften (del 4).',
+          '4 Fristforlengelse',
+          'Del 4 gjelder bare dersom forholdet har hindret fremdriften (del 3).',
         ],
       ]);
     });
