@@ -184,7 +184,7 @@ til = ["koe.webhookstatus"]
 endepunkt = "GET /v2/projects/{catenda_project_id}/webhooks/user"
 kode = [
     "server/registrering.ts:registrerKontrakt",
-    "server/registrering.ts:ordneWebhooker",
+    "server/registrering.ts:lesWebhooker",
 ]
 data = """
 ID-en, hendelsen og tilstanden for webhookene som kaller løsningen. Svaret har adressene med den
@@ -197,7 +197,7 @@ til = ["catenda:webhook"]
 endepunkt = "POST /v2/projects/{catenda_project_id}/webhooks/user"
 kode = [
     "server/registrering.ts:registrerKontrakt",
-    "server/registrering.ts:ordneWebhooker",
+    "server/registrering.ts:rettWebhooker",
     "server/catenda.ts:CatendaOAuth",
 ]
 data = "Hendelsen (`issue.created` eller `issue.modified`) og adressen til webhooken, når den mangler (#3249)."
@@ -208,7 +208,7 @@ til = ["catenda:webhook"]
 endepunkt = "PUT /v2/projects/{catenda_project_id}/webhooks/user/{webhook_id}"
 kode = [
     "server/registrering.ts:registrerKontrakt",
-    "server/registrering.ts:ordneWebhooker",
+    "server/registrering.ts:rettWebhooker",
     "server/catenda.ts:CatendaOAuth",
 ]
 data = "Slår på igjen en webhook som er slått av (`state`), i stedet for å opprette en til (#3249)."

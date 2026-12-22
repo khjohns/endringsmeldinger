@@ -28,8 +28,8 @@ import {
   type Avhengigheter,
   type Kontraktsteam,
   type NyKontrakt,
-  WEBHOOKHENDELSER,
 } from '../registrering.ts';
+import { WEBHOOKHENDELSER } from '../webhook.ts';
 import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts';
 
@@ -189,7 +189,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
           bibliotekFinnes: async () => true,
           mappenFinnes: async () => true,
           webhookene: async () =>
-            WEBHOOKHENDELSER.map((hendelse, id) => ({ id: String(id), hendelse, aktiv: true })),
+            Object.values(WEBHOOKHENDELSER).map((hendelse, id) => ({
+              id: String(id),
+              hendelse,
+              aktiv: true,
+            })),
           boardeneIProsjektet: async () => boardene,
           opprettBoard: async (prosjekt: string, navn: string) => {
             const id = catendaId(randomUUID())!;

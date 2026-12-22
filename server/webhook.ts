@@ -53,6 +53,9 @@ export function kallgrense(perMinutt: number): Kallgrense {
   };
 }
 
+/** Hendelsene behandlingen av innboksen bruker, og som registreringen lager webhooker for. */
+export const WEBHOOKHENDELSER = { ny: 'issue.created', endret: 'issue.modified' } as const;
+
 /** Kortere enn dette kan gjettes; da er mottaket ikke satt opp. */
 const KORTESTE_HEMMELIGHET = 32;
 

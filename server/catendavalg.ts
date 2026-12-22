@@ -15,7 +15,6 @@ import {
   tilgangTilCatenda,
   uuid,
   type Avhengigheter,
-  type Catendatilgang,
   type Registrering,
 } from './registrering.ts';
 
@@ -77,8 +76,7 @@ export async function hentCatendavalg(
   catendaProsjekt: string
 ): Promise<Catendavalg> {
   const prosjekt = uuid(catendaProsjekt, 'Catenda-prosjektet');
-  const catenda = await tilgangTilCatenda(a);
-  const { oauth, token } = catenda;
+  const { oauth, token } = await tilgangTilCatenda(a);
   const mangler: Manglendevalg[] = [];
   const standard = (valg: keyof typeof STANDARDVALG, rader: Navngitt[]): string | null => {
     const navn: string = STANDARDVALG[valg];
@@ -95,7 +93,14 @@ export async function hentCatendavalg(
     ),
   ]);
   const bibliotek = standard('bibliotek', biblioteker);
-  const mapper = bibliotek ? await mappeneI(catenda, prosjekt, bibliotek, null) : [];
+  const mapper = bibliotek
+    ? medUuid(
+        await oauth.mappene(
+          { catenda_project_id: prosjekt, library_id: bibliotek, folder_id: null },
+          token
+        )
+      )
+    : [];
   const mappe = standard('mappe', mapper);
   const board = standard('board', boards);
   const [bh, te] = [standard('bh', team), standard('te', team)];
@@ -123,19 +128,11 @@ export async function hentMapper(
   bibliotek: string,
   forelder: string | null = null
 ): Promise<Navngitt[]> {
-  return mappeneI(
-    await tilgangTilCatenda(a),
-    uuid(catendaProsjekt, 'Catenda-prosjektet'),
-    uuid(bibliotek, 'Biblioteket'),
-    forelder === null ? null : uuid(forelder, 'Mappen')
-  );
-}
-
-async function mappeneI(
-  { oauth, token }: Catendatilgang,
-  catenda_project_id: string,
-  library_id: string,
-  folder_id: string | null
-): Promise<Navngitt[]> {
-  return medUuid(await oauth.mappene({ catenda_project_id, library_id, folder_id }, token));
+  const maal = {
+    catenda_project_id: uuid(catendaProsjekt, 'Catenda-prosjektet'),
+    library_id: uuid(bibliotek, 'Biblioteket'),
+    folder_id: forelder === null ? null : uuid(forelder, 'Mappen'),
+  };
+  const { oauth, token } = await tilgangTilCatenda(a);
+  return medUuid(await oauth.mappene(maal, token));
 }

@@ -1197,7 +1197,7 @@ FEILINNFOERINGER = [
     ("S3249e", "en ny kjøring oppretter webhookene en gang til (#3249)",
      "server/registrering.ts",
      "    (hendelse) => !finnes.some((w) => w.hendelse === hendelse && w.aktiv)",
-     "    (hendelse) => hendelse !== undefined",
+     "    (hendelse) => finnes && hendelse",
      "en ny kjøring oppretter ingen ekstra"),
     ("S3249f", "statusen for webhookene følger kontrakten til et nytt Catenda-prosjekt (G-9 i BF-54, #3249)",
      "database/migrasjoner/20261222140000_webhookstatus.sql",

@@ -367,7 +367,10 @@ export class CatendaOAuth {
       scope: 'all',
       parentId: maal.folder_id ?? 'root',
     });
-    return navngitte(rader.filter(erMappe), 'Ugyldig mappe-ID');
+    return navngitte(
+      rader.filter((rad) => erMappe(rad) && rad.deleted !== true),
+      'Ugyldig mappe-ID'
+    );
   }
 
   /** Om mappen i målet finnes i biblioteket (D-5 i BF-54). */
@@ -378,7 +381,7 @@ export class CatendaOAuth {
     const { svar } = funnet;
     if (!erObjekt(svar) || catendaId(svar.id) !== catendaId(maal.folder_id))
       throw new CatendaUtilgjengelig('Ugyldig mappe');
-    return erMappe(svar);
+    return erMappe(svar) && svar.deleted !== true;
   }
 
   /**
@@ -919,8 +922,7 @@ function navngitte(rader: Rad[], ugyldig: string): Navngitt[] {
   });
 }
 
-const erMappe = (rad: Rad) =>
-  erObjekt(rad.document) && rad.document.type === 'folder' && rad.deleted !== true;
+const erMappe = (rad: Rad) => erObjekt(rad.document) && rad.document.type === 'folder';
 
 /** En webhook i Catenda uten adressen, som har den hemmelige stien (INT-01). */
 export interface Webhookabonnement {
