@@ -43,7 +43,7 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
 - **Lesingen av saker og brev** (DL-U15) har `kontraktsrolle: 'lesing'` i
   registeret: et team for TE eller BH, som `kreves`, eller leserolle
   (`krevLesing` i `server/autorisasjon.ts`). Uten bekreftet team gir den 403,
-  og svarer ikke Catenda, 503. Det gjelder saken, sakslisten og brevet som PDF (#1054).
+  og svarer ikke Catenda, 503. Det gjelder saken, sakslisten, rapporten for prosjektet med Excel-fila (#3099) og brevet som PDF (#1054).
   Lesefilteret i basen (`koe_sikkerhet.medlem`) krever det samme: siden i konteksten,
   med et av prosjektets kontraktsteam på den siden, eller leserollen (#1056). Ellers
   slipper bare godkjenneren i en åpen pakke i saken gjennom (GFK-U9). Hver lesing
