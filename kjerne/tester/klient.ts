@@ -8,7 +8,12 @@ import { dokumenterI } from '../format/leser.ts';
 import { createHash } from 'node:crypto';
 import type { Journalrad } from '../typer.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
-import { vedleggI, type Kommando, type Svarutkast } from '../kommandoer/kommando.ts';
+import {
+  vedleggI,
+  type Kommando,
+  type Svarutkast,
+  type VarseletFoerKravet,
+} from '../kommandoer/kommando.ts';
 import type { Vedleggsoppslag } from '../kommandoer/skriving.ts';
 import { standpunkter as standpunkterIUtkastet } from '../kommandoer/standpunkter.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
@@ -419,14 +424,7 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
               }
             : typeof p.varsel === 'object' && p.varsel !== null
               ? {
-                  varsel: {
-                    art: 'gitt',
-                    varsel: {
-                      ...lagtTil(p.varsel as Handling),
-                      dokumentasjon: [navn?.nyId() ?? 'vedlegg'],
-                      ...(p.varsel as Record<string, unknown>),
-                    },
-                  },
+                  varsel: { art: 'gitt', varsel: dokumentetGittFoer(p.varsel as Handling, navn) },
                 }
               : {}),
       })),
@@ -461,6 +459,30 @@ const varselIKravet = (
   u: Utledning
 ): Extract<Kommando, { type: 'krav' }>['varsel'] =>
   u.spor.frist.varsler['33.4'] ? { sendt } : { sendt, ...SOM_BREV, dokumentasjon: [VARSELBREVET] };
+
+/**
+ * Dokumentet TE oppgir i vederlagskravet som varselet gitt før (VS-U51), med `sendt` og et nytt
+ * vedlegg. Varsler med samme dokument oppgir den samme `dokumentasjon`.
+ */
+const dokumentetGittFoer = (d: Handling, navn?: Navn) => ({
+  ...lagtTil(d),
+  dokumentasjon: [navn?.nyId() ?? 'vedlegg'],
+  ...d,
+});
+
+/**
+ * Varslene etter § 34.1.2 og § 34.1.3 gitt før vederlagskravet (D-9 i BF-51): `hjemmel`,
+ * `klar_over_utgiftene` og `dokument`, som for en kravpost.
+ */
+const varsleneFoerKravet = (h: Handling, navn: Navn) =>
+  Array.isArray(h.varsler)
+    ? {
+        varsler: (h.varsler as Handling[]).map((v) => ({
+          ...v,
+          dokument: dokumentetGittFoer(v.dokument as Handling, navn),
+        })) as unknown as VarseletFoerKravet[],
+      }
+    : {};
 
 /** Vedlegget med varselet i et fristkrav; `mellomlager` gir det som alle andre. */
 const VARSELBREVET = '00000000-0000-4000-8000-0000000033a4';
@@ -529,6 +551,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
               ? INNHOLD.forhold(h)
               : INNHOLD.frist(h, u),
         ...(typeof h.varsel_sendt === 'string' ? { varsel: varselIKravet(h.varsel_sendt, u) } : {}),
+        ...varsleneFoerKravet(h, navn),
         // OV-U80, OV-U98: med `sendt` er kravet lagt til, uten tekst fra løsningen.
         ...(erLagtTil(h) ? registreringI(h, navn) : spor === 'vederlag' ? {} : utdypning(h)),
       };

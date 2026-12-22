@@ -173,22 +173,10 @@ export const KOMMANDOENE: Lesbar[] = [
   ['kommandoer/kommando.ts', 'kommando', 'formfeil vedleggI'],
   // VS-U51, VS-U53: dokumentet kravskjemaet legger til som varselet for en kravpost, skrives
   // som et registrert varsel før kravet, og kravet er neste rad i samme handling.
-  [
-    'Kommando.innhold',
-    'kommando',
-    'kravposter',
-    [
-      'spor/vederlag/kommando.ts:medDokumentvarslene',
-      'spor/vederlag/kommando.ts:medVarslene',
-      'spor/vederlag/kommando.ts:vedleggetErEtVarsel',
-    ],
-  ],
-  [
-    'spor/vederlag/kommando.ts:vedleggIKravpostene(innhold)',
-    'kommando',
-    'kravposter',
-    ['spor/vederlag/kommando.ts:vedleggIKravpostene'],
-  ],
+  ['spor/vederlag/kommando.ts:posteneI(innhold)', 'kommando', 'kravposter'],
+  // D-9 i BF-51: varslene etter § 34.1.2 og § 34.1.3 gitt før, skrives på samme måte.
+  ['VarseletFoerKravet', 'kommando', 'dokument'],
+  ['OppgittVarsel', 'kommando', 'post dokument'],
   // VS-U87 punkt 23: dokumentet kravskjemaet legger til, står i valget av varsel på kravposten.
   ['spor/vederlag/kommando.ts:dokumentvarselet', 'kommando', 'art varsel'],
   // VS-U53, OV-U131: kravpostene oppgir samme dokument likt, også henvisningen.
@@ -214,7 +202,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'dokument',
     [
       'spor/vederlag/kommando.ts:varseldokumentene',
-      'spor/vederlag/kommando.ts:vedleggetErEtVarsel',
       'spor/frist/kommando.ts:varseldokumentetISaken',
     ],
   ],
@@ -225,11 +212,11 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'spor/vederlag/kommando.ts:vedleggetErEtVarsel',
       'spor/vederlag/kommando.ts:vedleggIVarslene',
-      'spor/vederlag/kommando.ts:medVarslene',
+      'spor/vederlag/kommando.ts:dokumentetISaken',
     ],
   ],
   ['kommandoer/kommando.ts:formfeil', 'kommando', 'type'],
-  ['kommandoer/kommando.ts:formenIKravet', 'kommando', 'spor innhold dokumentasjon'],
+  ['kommandoer/kommando.ts:formenIKravet', 'kommando', 'spor innhold dokumentasjon varsler'],
   ['kommandoer/kommando.ts:svareneIBrevet', 'kommando', 'svar'],
   ['kommandoer/kommando.ts:sporeneIRegistreringen', 'kommando', 'spor'],
   ['kommandoer/kommando.ts:svaretLagtTil', 'kommando', 'svar'],
@@ -321,7 +308,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
       'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
       'kommandoer/vedlegg.ts:kravetErVarselet',
-      'spor/frist/kommando.ts:varseldokumentetISaken',
+      'kommandoer/vedlegg.ts:brevLagtTil',
     ],
   ],
   ['Dokument', 'relasjon', 'id', ['kommandoer/nyttelast.ts:svaretUtenforLoesningen']],
@@ -894,26 +881,31 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Skrivesteg',
     'kommando',
-    'formen skriv proevd saken sakenFoer',
+    'formen skriv proevd sakenFoer',
     ['spor/vederlag/kommando.ts', 'spor/frist/kommando.ts'],
   ],
   // VS-U55 (#1993): dokumentet fra kravskjemaet prøves mot varslene i saken før det skrives.
   ['LestSak', 'kommando', 'lest u', ['spor/vederlag/kommando.ts:varseldokumentene']],
+  ['LestSak', 'kommando', 'u', ['spor/vederlag/kommando.ts:dokumentetISaken']],
   // VS-U73, #2100: vedleggene ved kravet prøves mot varslene for en kravpost på innholdet.
   // VS-U51, VS-U75 (#2144): et varsel fra samme handling står ikke i saken før handlingen.
   ['Sakssperre', 'kommando', 'oppslag foer', ['spor/vederlag/kommando.ts:vedleggetErEtVarsel']],
-  ['LestSak', 'kommando', 'u', ['spor/vederlag/kommando.ts:vedleggetErEtVarsel']],
+  ['LestSak', 'kommando', 'lest', ['spor/vederlag/kommando.ts:vedleggetErEtVarsel']],
   // #2126, #2144: dokumentet fra kravskjemaet prøves på innholdet i vedleggene.
   [
     'Skrivesteg',
     'kommando',
     'oppslag',
-    ['spor/vederlag/kommando.ts:medDokumentvarslene', 'spor/vederlag/kommando.ts:medVarslene'],
+    [
+      'spor/vederlag/kommando.ts:medDokumentvarslene',
+      'spor/vederlag/kommando.ts:medVarslene',
+      'spor/vederlag/kommando.ts:dokumentetISaken',
+    ],
   ],
   // VS-U34, C1 i #2056: fristkravet skriver varselet først når saken ikke har det.
   ['LestSak', 'kommando', 'u', ['spor/frist/kommando.ts:medVarselet']],
   // #2082, OV-U80, OV-U84: brevet med varselet i fristkravet prøves mot korrespondansen i saken.
-  // #2076: `skriv` leser saken gjennom `Skrivesteg.saken`, så hver journal utledes én gang.
+  // #2076: `skriv` leser saken gjennom `handlingen`, så hver journal utledes én gang.
   ['LestSak', 'kommando', 'lest u', ['kommandoer/skriving.ts:skriv']],
   // #2100: brevet med varselet prøves mot saken før handlingen, med vedleggene i handlingen.
   [
@@ -922,7 +914,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'foer vedKravet oppslag',
     ['spor/frist/kommando.ts:varseldokumentetISaken'],
   ],
-  ['LestSak', 'kommando', 'lest u', ['spor/frist/kommando.ts:varseldokumentetISaken']],
+  ['LestSak', 'kommando', 'u', ['spor/frist/kommando.ts:varseldokumentetISaken']],
   ['Dokument', 'utsagn', 'dokumentasjon', ['kommandoer/vedlegg.ts:innholdetIDokumentet']],
   // #2100: samme fil lastet opp på nytt er samme brev, så vedleggene sammenliknes på innholdet.
   [
@@ -935,12 +927,20 @@ export const KOMMANDOENE: Lesbar[] = [
   // bestemmelse.
   ['kommandoer/vedlegg.ts', 'relasjon', 'kravetErVarselet', ['kommandoer/skriving.ts:skriv']],
   ['kommandoer/vedlegg.ts:kravetErVarselet', 'kommando', 'lest u'],
+  // #2082, OV-U80, OV-U84: et brev som alt er lagt til, registreres ikke på nytt som varsel.
+  [
+    'kommandoer/vedlegg.ts',
+    'relasjon',
+    'brevLagtTil brevetMedVarseletStaarISaken',
+    ['spor/frist/kommando.ts:varseldokumentetISaken', 'spor/vederlag/kommando.ts:dokumentetISaken'],
+  ],
+  ['kommandoer/vedlegg.ts', 'kommando', 'somOmtalt', ['spor/frist/kommando.ts:fjernBrevet']],
   ['Krav', 'relasjon', 'dokument', ['kommandoer/vedlegg.ts:kravetErVarselet']],
   [
     'kommandoer/vedlegg.ts',
     'relasjon',
     'sammeDokument',
-    ['spor/frist/kommando.ts:varseldokumentetISaken', 'spor/vederlag/kommando.ts:medVarslene'],
+    ['spor/frist/kommando.ts:varseldokumentetISaken', 'spor/vederlag/kommando.ts:dokumentetISaken'],
   ],
   [
     'kommandoer/vedlegg.ts',
@@ -950,6 +950,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/frist/kommando.ts:varseldokumentetISaken',
       'spor/vederlag/kommando.ts:vedleggetErEtVarsel',
       'spor/vederlag/kommando.ts:dokumentnoekkel',
+      'spor/vederlag/kommando.ts:dokumentetISaken',
     ],
   ],
 
@@ -962,7 +963,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/kommando.ts',
       'kommandoer/skriving.ts:skriv',
       'spor/vederlag/kommando.ts:medDokumentvarslene',
-      'spor/vederlag/kommando.ts:medVarslene',
+      'spor/vederlag/kommando.ts:dokumentetISaken',
       'spor/vederlag/kommando.ts:vedleggIVarslene',
     ],
   ],
@@ -970,7 +971,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'frosset/brevdeler.ts',
     'brevtekst',
     'omtalen',
-    ['spor/frist/kommando.ts:som', 'spor/vederlag/kommando.ts:vedleggVedEtVarsel'],
+    ['kommandoer/vedlegg.ts:somOmtalt', 'spor/vederlag/kommando.ts:vedleggVedEtVarsel'],
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
   // VS-U98, #3210: varselet i brevet som også er det første etter § 34.1.2.
@@ -1216,7 +1217,12 @@ export const KOMMANDOENE: Lesbar[] = [
     ['kommandoer/nyttelast.ts'],
   ],
   // Formen på kravet i sporet (#1783).
-  ['Kravform', 'kommando', 'feil vedleggIInnholdet varselVedKravet', ['kommandoer/kommando.ts']],
+  [
+    'Kravform',
+    'kommando',
+    'feil vedleggIInnholdet varselVedKravet varsleneFoerKravet',
+    ['kommandoer/kommando.ts'],
+  ],
   ['spor/vederlag/kommando.ts', 'kommando', 'KRAVFORM_I_VEDERLAGET', ['kommandoer/kommando.ts']],
   ['spor/forhold/kommando.ts', 'kommando', 'KRAVFORM_I_FORHOLDET', ['kommandoer/kommando.ts']],
   [
