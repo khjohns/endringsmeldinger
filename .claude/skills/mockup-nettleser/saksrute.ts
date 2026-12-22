@@ -276,6 +276,8 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
  * dokumentreferansene per topic.
  */
 const elementer = new Map<string, { id: string; type: 'file' | 'folder' }>();
+/** Nummeret løsningen lager saksmappen av (`saksmappen` i `server/jobber.ts`). */
+let topicnummer = 0;
 const referanser = new Map<string, { guid: string; document_guid: string }[]>();
 const noekkelFor = (forelder: unknown, navn: unknown) =>
   `${typeof forelder === 'string' && forelder ? hex(forelder) : 'root'}/${navn}`;

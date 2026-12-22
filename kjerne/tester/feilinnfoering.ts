@@ -6083,8 +6083,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/standpunkt.ts`,
     endringer: [
       [
-        'for (const { s, dag, lagtTil, paaVarselet } of sendt)',
-        'for (const { s, dag, lagtTil, paaVarselet } of sendt.slice(-1))',
+        'for (const { s, dag, lagtTil, paaVarselet, paaKravet } of sendt)',
+        'for (const { s, dag, lagtTil, paaVarselet, paaKravet } of sendt.slice(-1))',
       ],
     ],
     mal: [
@@ -7186,7 +7186,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/standpunkt.ts`,
     endringer: [
       [
-        '        if (!kravpost && !paaVarselet && !p.iTide && !gjentatt) continue;',
+        '        if (!kravpost && !paaVarselet && !paaKravet && !p.iTide && !gjentatt) continue;',
         '        if (!kravpost && false && !p.iTide && !gjentatt) continue;',
       ],
     ],
@@ -8558,8 +8558,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "varslerOgsaaEtter3412(hjemmel) && hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);",
-        "varslerOgsaaEtter3412(hjemmel) && (hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler) || true);",
+        "saken.varselOgsaaEtter3412 === u.id && hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);",
+        'saken.varselOgsaaEtter3412 === u.id;',
       ],
     ],
     mal: ['ved endring teller ikke varselet etter punkt 34.1.3 etter punkt 34.1.2'],
@@ -11298,9 +11298,124 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3162m',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    feilklasse: 'sammendraget utelater postene uten fast sum når en annen post har beløp (BL-11)',
-    endringer: [['!(medKravpost && x.p.krevd !== null)', '!godkjente.length']],
-    mal: ['sammendraget har postene uten fast sum og begge beløpene'],
+    feilklasse:
+      'sammendraget utelater oppgjøret for postene uten godkjent beløp når en annen post har beløp (BL-11, #3162)',
+    endringer: [
+      [
+        '.filter((x) => x.hvisITide || x.beloep === null)',
+        '.filter((x) => x.hvisITide || (x.beloep === null && !godkjente.length))',
+      ],
+    ],
+    mal: [
+      'sammendraget har postene uten fast sum og begge beløpene',
+      'sammendraget har kravet og svaret med vilkårene',
+    ],
+  },
+  {
+    id: 'F3207a',
+    fil: `${K}/frosset/standpunkt.ts`,
+    feilklasse:
+      'et nytt svar på samme krav viser ikke til svaret innsigelsen mot varselet først sto i (#3207)',
+    endringer: [['!paaVarselet && !paaKravet &&', '!paaVarselet &&']],
+    mal: ['etter punkt 34.1.2 viser et nytt svar på samme krav til svaret innsigelsen først sto i'],
+  },
+  {
+    id: 'F3207b',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    feilklasse:
+      'svaret på en ny kravversjon viser til innsigelsen i svaret på versjonen før (#3207, E11 er ikke avgjort)',
+    endringer: [['paaKravet: x.s.gjelder === kravet', 'paaKravet: true']],
+    mal: ['en innsigelse som først står i svaret på kravet'],
+  },
+  {
+    id: 'F3207c',
+    fil: `${K}/frosset/brevdeler.ts`,
+    feilklasse:
+      'et nytt svar på samme krav viser ikke til svaret innsigelsen etter § 33.6.1 først sto i (#3207)',
+    endringer: [['saken.innsigelseneMotDagene[p.gjelder]', 'undefined']],
+    mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
+  },
+  {
+    id: 'F3209a',
+    fil: `${K}/frosset/brevdeler.ts`,
+    feilklasse:
+      'svaret på kravet nevner et varsel i et annet brev uten at byggherren bestrider det (BL-14, #3209)',
+    endringer: [
+      [
+        "if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;",
+        "if (p.art !== 'rettidighet' || s.bareVarselet) return null;",
+      ],
+    ],
+    mal: ['uten innsigelse mot varselet etter punkt'],
+  },
+  {
+    id: 'F3209b',
+    fil: `${K}/frosset/brevdeler.ts`,
+    feilklasse: 'svaret på kravet omtaler varselet i samme brev som et eget brev (BL-14, #3209)',
+    endringer: [
+      [
+        'varselet !== undefined && j.dokumentetTil(varselet) !== j.dokumentetTil(s.gjelder)',
+        'varselet !== undefined',
+      ],
+    ],
+    mal: ['i kravet svaret gjelder, viser svaret bare til kravet'],
+  },
+  {
+    id: 'F3209c',
+    fil: `${K}/frosset/brevtekst.ts`,
+    feilklasse:
+      '«Svarer på» og Deres ref. mangler brevet med varselet for kravposten som bestrides (BL-14, #3209)',
+    endringer: [
+      [
+        "return varselet && p.art === 'rettidighet' ?",
+        "return varselet && p.art !== 'rettidighet' ?",
+      ],
+    ],
+    mal: ['i en tidligere kravversjon, viser hodet, Deres ref. og teksten til det brevet'],
+  },
+  {
+    id: 'F3209d',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: 'teksten om innsigelsen nevner ikke brevet varselet ble gitt i (#3209)',
+    endringer: [
+      [
+        'const varselbrevet = annet === null ? null : b.brevetMed(annet);',
+        'const varselbrevet = null;',
+      ],
+    ],
+    mal: ['i en tidligere kravversjon, viser hodet, Deres ref. og teksten til det brevet'],
+  },
+  {
+    id: 'F3210a',
+    fil: `${K}/utledning/varslene.ts`,
+    feilklasse:
+      'brevet sier at varselet også er et varsel etter § 34.1.2, når det alt er gitt (VS-U98, #3210)',
+    endringer: [[" || varseletFoerBrevet(p, '34.1.2'))", ')']],
+    mal: ['står ikke når varselet er gitt i'],
+  },
+  {
+    id: 'F3210b',
+    fil: `${K}/utledning/varslene.ts`,
+    feilklasse:
+      'brevet sier at varselet også er et varsel etter § 34.1.2, når det er gitt uttrykkelig i samme brev (VS-U98, #3210)',
+    endringer: [["varslene.some((v) => v.hjemmel === '34.1.2') || ", '']],
+    mal: ['står ikke når varselet er gitt uttrykkelig i samme brev'],
+  },
+  {
+    id: 'F3210c',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: 'setningen om § 34.1.2 står i hvert varsel i brevet (VS-U102, #3210)',
+    endringer: [
+      ['saken.varselOgsaaEtter3412 === u.id &&', 'saken.varselOgsaaEtter3412 !== undefined &&'],
+    ],
+    mal: ['står én gang med flere varsler'],
+  },
+  {
+    id: 'F3210d',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse: 'kravet nevner arbeidet ved varselet etter § 34.1.2 (VS-U100, #3210)',
+    endringer: [["hjemmel !== '34.1.2' && element.art === 'utsagn'", "element.art === 'utsagn'"]],
+    mal: ['kravet nevner arbeidet bare ved varselet det hører til'],
   },
   {
     id: 'F3163a',

@@ -31,6 +31,24 @@ export const tekstenILeddene = (ledd: readonly Blankettledd[]): string =>
   ledd.map((l) => (l.art === 'delhenvisning' ? String(l.del) : l.tekst)).join('');
 
 /** En del av blanketten i leserekkefølgen: løsningens ord, rader i en tabell eller partens egen tekst. */
+/** Tallet i en celle i sammendraget, med navnet foran. */
+export interface Tallet {
+  navn: Blankettledd[];
+  tall: Blankettledd;
+}
+
+/**
+ * Tallet i en celle i sammendraget av kravene (BL-11), som står til høyre med navnet på fristen
+ * foran, eller `null` når cellen har flere tall eller mer etter tallet.
+ */
+export function talletISammendraget(ledd: readonly Blankettledd[]): Tallet | null {
+  const erTall = (l: Blankettledd) => l.art === 'beloep' || l.art === 'dager';
+  const tall = ledd.at(-1);
+  return tall && erTall(tall) && ledd.filter(erTall).length === 1
+    ? { navn: ledd.slice(0, -1), tall }
+    : null;
+}
+
 export type Blankettdel = string | string[][] | { ledetekst: null; partstekst: string };
 
 /** Radene i en tabell som tekst, slik den låste teksten har dem. */

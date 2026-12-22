@@ -265,9 +265,9 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     ]);
   });
 
-  it('sammendraget har kravet og svaret med vilkårene (BL-19)', () => {
+  it('sammendraget har kravet og svaret med vilkårene, og oppgjøret for tilbudet som ikke er akseptert (BL-19, #3162)', () => {
     expect(linjene(samlet())).toContain(
-      '3 Vederlagsjustering\t240 000 kr\t140 000 kr hvis byggherren har risikoen og varselet etter punkt 34.1.2 kom i tide'
+      '3 Vederlagsjustering\t240 000 kr\t140 000 kr og enhetspriser for P2 hvis byggherren har risikoen og varselet etter punkt 34.1.2 kom i tide'
     );
   });
 

@@ -613,23 +613,16 @@ export const samletBrev = (): Journalrad =>
           sier('Totalentreprenøren krever fristforlengelse etter punkt 33.6.1.')
         ),
         {
-          art: 'post',
+          art: 'tabell',
           gjelder: 'frist',
-          rad: {
-            noekkel: 'ferdig',
-            celler: [
-              { ledetekst: 'Frist', ...celle('Ferdigstillelse') },
-              { ledetekst: 'Krevd', ...celle(dager(3)) },
-            ],
-            ruter: [
-              begrunnelse(
-                'Totalentreprenøren',
-                'ferdig',
-                'Vi kan grave ut og kjøre bort 40 m³ per dag. Støpen må vente til massene er ute. Den ligger på kritisk linje uten ledig tid.'
-              ),
-            ],
-          },
+          kolonner: [{ overskrift: 'Frist' }, { overskrift: 'Krevd' }],
+          rader: [{ noekkel: 'ferdig', celler: [celle('Ferdigstillelse'), celle(dager(3))] }],
         },
+        begrunnelse(
+          'Totalentreprenøren',
+          'begrunnelse',
+          'Vi kan grave ut og kjøre bort 40 m³ per dag. Støpen må vente til massene er ute. Den ligger på kritisk linje uten ledig tid.'
+        ),
       ]),
     ],
     {

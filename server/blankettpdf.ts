@@ -6,7 +6,7 @@
  * med de frosne ordene i samme rekkefølge.
  */
 
-import { tekstenILeddene } from '../kjerne/format/blanketten.ts';
+import { talletISammendraget, type Tallet, tekstenILeddene } from '../kjerne/format/blanketten.ts';
 import type {
   Blankettcelle,
   Blankettledd,
@@ -100,6 +100,8 @@ interface Avsnittet {
   graa?: number;
   kursiv?: boolean;
   hoeyre?: boolean;
+  /** Avsnittet står på siste linje i avsnittet foran når det er plass. */
+  paaLinjen?: boolean;
   /** Avsnittet er en ledetekst eller et navn og står på samme side som teksten under. */
   medNeste?: boolean;
   /** Avstanden over avsnittet. */
@@ -325,6 +327,22 @@ function radene(l: Lerret) {
    * En rad med cellene i `innhold`. En rad som er nær sidehøyden, får cellene under hverandre, så
    * rekkefølgen i teksten er den samme når den går over flere sider.
    */
+  function linjene(avsnitt: Avsnittet[], bredde: number): Linje[] {
+    const ut: Linje[] = [];
+    for (const a of avsnitt) {
+      const nye = bryt(l, a, bredde);
+      const [siste, foerste] = [ut.at(-1), nye[0]];
+      const plass =
+        a.paaLinjen &&
+        siste &&
+        foerste &&
+        nye.length === 1 &&
+        siste.bredde + POLSTRING[1] + foerste.bredde <= bredde;
+      ut.push(...(plass ? [{ ...foerste, over: -siste.hoeyde }] : nye));
+    }
+    return ut;
+  }
+
   function rad(bredder: number[], innhold: Avsnittet[][], valg: Radvalg = {}): Rad[] {
     const polstring = valg.polstring ?? POLSTRING;
     const lag = (b: number[], celler: Avsnittet[][]): Rad => {
@@ -333,7 +351,7 @@ function radene(l: Lerret) {
         const celle = {
           x,
           bredde: b[i]!,
-          linjer: avsnitt.flatMap((a) => bryt(l, a, b[i]! - 2 * polstring[1])),
+          linjer: linjene(avsnitt, b[i]! - 2 * polstring[1]),
         };
         x += b[i]!;
         return celle;
@@ -490,13 +508,12 @@ function radene(l: Lerret) {
           k.vilkaar !== undefined ||
           rader.some((celler) => harTall(celler[i]?.tekst ?? [])))
     );
-    const tilHoeyre = (c: Blankettcelle, i: number) =>
-      tallkolonne[i]! ||
-      (t.gjelder === 'del' &&
-        i === 1 &&
-        sistekolonne === 1 &&
-        c.tekst.length === 1 &&
-        harTall(c.tekst));
+    const medTallet = ({ navn, tall }: Tallet): Avsnittet[] => [
+      ...(navn.length ? [{ biter: biterI(navn) }] : []),
+      { biter: biterI([tall], 'halvfet'), hoeyre: true, paaLinjen: true },
+    ];
+    // Det krevde for hver frist står i halvfet, og navnet ikke (#3165).
+    const kravetsFrister = t.gjelder === 'frist' && sistekolonne === 1;
     const navnene = t.kolonner.map((k, i): Avsnittet[] => [
       {
         biter: [{ tekst: k.overskrift + (k.merke ?? ''), vekt: 'medium' }],
@@ -507,7 +524,13 @@ function radene(l: Lerret) {
     ]);
     const innholdet = (celler: Blankettcelle[], noekkel: string | null) =>
       celler.map((c, i) => {
-        const hoeyre = tilHoeyre(c, i);
+        const tallet =
+          t.gjelder === 'del' && i === 1 && sistekolonne === 1
+            ? talletISammendraget(c.tekst)
+            : null;
+        if (tallet) return medTallet(tallet);
+        const hoeyre = tallkolonne[i]!;
+        if (kravetsFrister) return celletekst(c, i === 0 ? 'normal' : 'halvfet', hoeyre);
         const vekt: Vekt =
           noekkel === null || (i === 0 && (t.gjelder !== 'kravpost' || erNummeret(c, noekkel)))
             ? 'halvfet'
@@ -748,6 +771,8 @@ function tegnLinjene(l: Lerret, c: Celle, r: Rad, toppen: number) {
   let naa = toppen;
   for (const linje of c.linjer) {
     naa -= linje.over;
+    // Linjen står på samme høyde som den foran og er et eget felt når PDF-en leses.
+    if (linje.over < 0) l.skille();
     const grunnlinje = naa - linje.hoeyde / 2 - (VERSAL / 2) * linje.biter[0]!.stil.str;
     let x = linje.hoeyre ? c.x + c.bredde - r.polstring[1] - linje.bredde : c.x + r.polstring[1];
     const tegn = () => {

@@ -1276,8 +1276,8 @@ function oppgjoeretISammendraget(x: Postsvaret): {
 
 /**
  * Svaret i sammendraget (BL-11): summen av de godkjente beløpene, og oppgjøret for postene uten
- * fast sum. Et tilbud byggherren ikke aksepterer, står bare i tabellen når summen har beløpet for en
- * annen kravpost (eksempel 5). En post med et vilkår til har en egen setning.
+ * godkjent beløp, også et tilbud byggherren ikke aksepterer (oppdragsgiver 22.12, #3162). En post med
+ * et vilkår til har en egen setning.
  */
 function svaretISammendraget(
   svarene: readonly Postsvaret[],
@@ -1289,9 +1289,8 @@ function svaretISammendraget(
     ...svaret.map((l) => (!foerst && l.art === 'tekst' ? { ...l, tekst: liten(l.tekst) } : l)),
     ...ledd(BLANKETT.oppgjoeretFor('', postnavnet(x.p))),
   ];
-  const medKravpost = svarene.some((x) => x.beloep !== null && x.p.kravpost);
   const oppgjoerene = svarene
-    .filter((x) => x.hvisITide || (x.beloep === null && !(medKravpost && x.p.krevd !== null)))
+    .filter((x) => x.hvisITide || x.beloep === null)
     .map((x) => ({ x, ...oppgjoeretISammendraget(x) }));
   const utenVilkaar = oppgjoerene.filter((o) => o.forutsetter === null);
   const leddene = [
