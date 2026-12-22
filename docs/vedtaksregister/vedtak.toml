@@ -47375,7 +47375,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u73" },
 ]
 folge = '''
-Endrer EO-U59 regel 6 første kulepunkt, som ikke nevner aksept av at kravet om vederlag eller frist er avslått, og regel 4 for uenigheten etter aksepten. Utvider det EO-U56 sier opphever bestridelsen. Etter en aksept av et beløp gjelder kontrollen i regel 6 tredje kulepunkt fortsatt. Presiserer EO-U73 ledd 1 for når totalentreprenøren godtar avslaget. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280.'''
+Endrer EO-U59 regel 6 første kulepunkt, som ikke nevner aksept av at kravet om vederlag eller frist er avslått, og regel 4 for uenigheten etter aksepten. Utvider det EO-U56 sier opphever bestridelsen. Uenigheten er 0 kr etter aksepten også når posten er uten beløp, der den ellers ikke kan regnes (EO-U64). Regel 6 annet kulepunkt står, så et nytt krav i gruppen kan ikke tas inn igjen i samme KOE når bestridelsen har opphørt. Det går foran KA-U52 punkt 5. Etter en aksept av et beløp gjelder kontrollen i regel 6 tredje kulepunkt fortsatt. Presiserer EO-U73 ledd 1 for når totalentreprenøren godtar avslaget. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47636,7 +47636,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u62" },
 ]
 folge = '''
-«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 om aksepten av et avslag på forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. Orkestratorens lesning 22.12, ikke oppdragsgivers ord: I en lukket sak, og når kravet er trukket, står dokumentet som dokumentasjon. EO-U49 punkt 12 og KA-U51 punkt 11 står. OV-U118, OV-U121 og OV-U124 står, fordi de sier hva som er fullstendig, og hva dokumentet gjelder. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#beslutningstabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3254.'''
+«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 om aksepten av et avslag på forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. Orkestratorens lesning 22.12, ikke oppdragsgivers ord: I en lukket sak, og når kravet er trukket, står dokumentet som dokumentasjon. EO-U49 punkt 12 og KA-U51 punkt 11 står. OV-U121, OV-U124 og det OV-U118 sier om en kravpost eller en frist som mangler, står, fordi de sier hva som er fullstendig, og hva dokumentet gjelder. OV-U118 prøver ellers et eldre krav som om det var sendt fra løsningen, og det gjelder ikke for regler som bare styrer sendingen. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#beslutningstabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3254.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"

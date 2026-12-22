@@ -121,7 +121,7 @@ Totalentreprenøren bestrider avslaget i en ny KOE.
 | RT-46 | Fradrag på 60 000 kr, etter et avslag mot et fradrag på 100 000 kr | Nytt fradrag på 60 000 kr | −60 000 kr | +40 000 kr | EO-U73 ledd 1 og 2 |
 | RT-47 | 80 000 kr, mot et avslag på et krav som aldri ga noen post | Avslår igjen | 0 kr | 0 kr | EO-U73 ledd 1: det sto ingen post før |
 | RT-48 | 90 000 kr, etter et avslag mot en post på regningsarbeid uten beløp. Uenigheten i rapporten | – | Posten på regningsarbeid står | Uenigheten kan ikke regnes | EO-U73, som endrer EO-U64 |
-| RT-49 | 40 000 kr i tillegg, etter et avslag mot et fradrag uten beløp for 400 m² | Post på 40 000 kr | 40 000 kr | Kan ikke regnes | EO-U72, orkestratorens lesning ([Å-4](#å-4)) |
+| RT-49 | 40 000 kr i tillegg, etter et avslag mot et fradrag uten beløp for 400 m² | Post på 40 000 kr | 40 000 kr | Kan ikke regnes | Orkestratorens lesning av EO-U72 ([Å-4](#å-4)) |
 
 ### Uenigheten etter at partene er enige
 
@@ -155,7 +155,7 @@ Løsningen tolker det ikke.
 | DT-05 | Opplysningene er ikke fullstendige | Dokumentasjon. Løsningen sier hvorfor | OV-U143 |
 | DT-06 | Opplysningene motsier hverandre | Dokumentasjon. Løsningen sier hvorfor | OV-U143 |
 | DT-07 | Et svar fra byggherren mangler godkjenning etter fullmakten | Dokumentasjon til det er godkjent | OV-U143, OV-U123 punkt 6 |
-| DT-08 | Saken er lukket, eller kravet er trukket | Dokumentasjon. Lukkingen eller trekket står | OV-U143, EO-U49 punkt 12, KA-U51 punkt 11, orkestratorens lesning ([Å-3](#å-3)) |
+| DT-08 | Saken er lukket, eller kravet er trukket | Dokumentasjon. Lukkingen eller trekket står | EO-U49 punkt 12, KA-U51 punkt 11, orkestratorens lesning av OV-U143 ([Å-3](#å-3)) |
 | DT-09 | En aksept av byggherrens siste avslag på forholdet, sendt etter en ny versjon av påberopelsen | Registreres, og saken lukkes | OV-U143, KA-U92 |
 | DT-10 | En aksept av et avslag på forholdet, sendt før en ny versjon av påberopelsen, men lagt til etter den | **Åpen**. Avgjøres i #3254 | [Å-6](#å-6) |
 | DT-11 | En aksept av et avslag på forholdet, sendt før byggherrens nye svar, men lagt til etter det | Registreres. Det nye svaret står, og saken lukkes ikke | OV-U143, HF-U35 punkt 11 |
@@ -164,7 +164,7 @@ Løsningen tolker det ikke.
 | DT-14 | En aksept av et svar på vederlag eller frist som var gjeldende da aksepten ble sendt | Registreres. Et svar eller et krav som er sendt senere, står | OV-U143, OV-U123 punkt 16, KA-U52 punkt 5 |
 | DT-15 | Et svar på en eldre kravversjon, sendt etter at totalentreprenøren sendte en ny | Dokumentasjon. Løsningen sier hvorfor | OV-U123 punkt 16 |
 | DT-16 | Et svar sendt før byggherrens gjeldende svar på samme kravversjon | Registreres med datoen det ble sendt. Det gjeldende svaret står | OV-U143, OV-U123 punkt 16 |
-| DT-17 | Et krav, en påberopelse eller en endringsordre som OV-U118, OV-U121 eller OV-U124 ikke tar imot | Dokumentasjon, eller varsel der OV-U118 og OV-U121 åpner for det | OV-U118, OV-U121, OV-U124, orkestratorens lesning ([Å-7](#å-7)) |
+| DT-17 | Et eldre krav mangler en kravpost eller en frist uten å si at den trekkes (OV-U118), en eldre påberopelse gjelder et annet forhold (OV-U121), eller en endringsordre svarer på noe som bare er dokumentasjon (OV-U124) | Dokumentasjon, eller varsel der OV-U118 og OV-U121 åpner for det | OV-U118, OV-U121, OV-U124, orkestratorens lesning av OV-U143 ([Å-7](#å-7)) |
 | DT-18 | Et krav sendt før totalentreprenørens siste krav | Registreres med datoen det ble sendt. Det siste kravet er fortsatt gjeldende | OV-U143, OV-U123 punkt 15 |
 | DT-19 | Et krav sendt etter en registrert enighet | Registreres som en ny versjon. Enigheten bevares | OV-U143, KA-U52 punkt 5 |
 | DT-20 | Et krav i en form løsningen ikke lar totalentreprenøren sende, for eksempel fast sum mot et fradrag uten beløp | Registreres med datoen det ble sendt | OV-U143, EO-U66 |
@@ -232,12 +232,13 @@ Alternativene er arbeidsforslag.
 
 Totalentreprenøren godtar avslaget i en e-post 20. februar, sender en ny versjon av påberopelsen
 1. mars og legger til e-posten 5. mars. HF-U35 punkt 9 lukker saken. Etter KA-U52 punkt 3 og 5
-bevares enigheten, og den nye versjonen venter på svar. HF-U35 punkt 11 gjelder bare når byggherren
+bevares enigheten, og den nye versjonen venter på svar. KA-U92 endrer punkt 3 og lar en aksept lukke
+saken også når den er sendt etter den nye versjonen. HF-U35 punkt 11 gjelder bare når byggherren
 har sendt et nytt svar.
 
 - **A (anbefalt):** Som HF-U35 punkt 11: aksepten registreres, den nye versjonen står, og saken
   lukkes ikke.
-- **B:** Saken lukkes.
+- **B:** Saken lukkes, som etter KA-U92.
 
 **Åpen.** Avgjøres i #3254.
 
@@ -263,7 +264,7 @@ avslår kravet om P2 i KOE-en. Svaret gis per kravpost (OV-U115 punkt 23), men b
 hele gruppen (EO-U59 regel 6). I en endringsordre sier byggherren hva hvert utsagn erstatter.
 
 - **A (anbefalt):** Totalentreprenøren oppgir for hver kravpost hvilken post den gjelder. Avslås
-  kravposten, står den posten. Oppgjøret er 350 000 kr.
+  hele kravet om posten, står den posten. Oppgjøret er 350 000 kr.
 - **B:** Avslag lar bare postene stå når hele kravet i gruppen er avslått. Ellers føres det nye
   oppgjøret for hele gruppen.
 
@@ -296,8 +297,8 @@ i en sak som er lukket med endringsordre, og KA-U51 punkt 11 avviser et trukket 
   EO-U49 punkt 12 og KA-U51 punkt 11 gjelder det som sendes fra løsningen.
 - **B:** Dokumentet står som dokumentasjon.
 
-**Avgjort: B.** OV-U143 sier at registreringen ikke endrer en lukking eller et trekk, og at dokumentet
-ellers står som dokumentasjon. EO-U49 punkt 12 og KA-U51 punkt 11 står.
+**Avgjort: B.** EO-U49 punkt 12 og KA-U51 punkt 11 står, og de godtar bare dokumentasjon. OV-U143 sier
+ikke uttrykkelig hvordan dokumentet står i en lukket sak, bare at lukkingen og trekket ikke endres.
 
 ### <a id="å-4"></a>Å-4 (RT-49). Gjelder EO-U72 også når avslaget mot et fradrag uten beløp bestrides?
 
@@ -308,7 +309,7 @@ og ikke fradraget (EO-U49 punkt 40), og EO-U72 nevner bare et bestridt fradrag.
 - **A (anbefalt):** Ja. Posten erstatter både avslaget og fradraget, og oppgjøret er 40 000 kr.
 - **B:** Nei. Posten kommer i tillegg til fradraget.
 
-**Avgjort: A.** Det følger av EO-U72.
+**Avgjort: A.** Oppgjøret gjelder fortsatt et fradrag uten beløp, og EO-U72 brukes på samme måte.
 
 ### <a id="å-7"></a>Å-7 (DT-17). Står OV-U118, OV-U121 og OV-U124 etter OV-U143?
 
@@ -321,7 +322,9 @@ dokumentasjon. OV-U143 registrerer valget når opplysningene er fullstendige.
   gjelder. De styrer ikke bare hva som kan sendes fra løsningen.
 - **B:** Nei. Valget registreres, og de tre postene gjelder ikke lenger for det.
 
-**Avgjort: A.** De tre postene sier hva som er fullstendig, og hva dokumentet gjelder.
+**Avgjort: A**, for det de tre postene sier om hva som er fullstendig, og hva dokumentet gjelder.
+OV-U118 prøver ellers et eldre krav som om det var sendt fra løsningen. Det gjelder ikke for regler
+som bare styrer sendingen (DT-20).
 
 ## Verifikasjon og grenser
 
