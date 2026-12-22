@@ -580,11 +580,14 @@ export const KONTROLLER_I_VEDERLAGET = {
  * innsamleren (`svareneFoer`, #2750), og til varselet etter § 34.1.2 og § 34.1.3
  * (`sisteStandpunktTilVarslene`). Standpunktet i et svar foran et eldre krav som er varselet for
  * kravposten, regnes ikke (OV-U120). En påberopelse som sto mot varselet før en retting, står også
- * mot varselet etter den (MM-U64).
+ * mot varselet etter den (MM-U64). Et standpunkt til en kravpost regnes bare når posten gjelder det
+ * samme varselet i `svaretGjelder` som i kravversjonen standpunktet ble tatt til (VS-U96 punkt 7 og
+ * 23). `svaretGjelder` er kravversjonen det nye svaret gjelder, ellers den som var gjeldende på dagen.
  */
 export function standpunkteneISvarene(
   p: SakenPaaDagen,
-  svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[]
+  svarene: readonly { s: Svar; dag: string; lagtTil: boolean; paaVarselet: boolean }[],
+  svaretGjelder?: string
 ): StandpunktTilVarselet[] {
   const u = p.saken;
   const { krav, kravUtenforRekken } = u.spor.vederlag;
@@ -592,13 +595,24 @@ export function standpunkteneISvarene(
   // A3 i #2509.
   const eldre = varslerIEldreKrav(p);
   const vedSvaret = varslerIEldreKravVedSvarene(u);
-  const kravet = kravversjonenPaaDagen(p, 'vederlag')?.id;
+  const kravet =
+    krav.find((k) => k.id === svaretGjelder) ?? kravversjonenPaaDagen(p, 'vederlag') ?? undefined;
+  const gjelderSammeVarsel = (s: Svar, q: Standpunkt): boolean => {
+    if (q.art !== 'rettidighet' || !erKravpostvarselhjemmel(q.hjemmel)) return true;
+    const besvart = krav.find((k) => k.id === s.gjelder);
+    if (!kravet || !besvart || besvart === kravet) return true;
+    const [da, naa] = [besvart, kravet].map((k) => varseletForKravposten(p, k, q.gjelder));
+    return da === undefined || naa === undefined || da === naa;
+  };
   return sisteStandpunktTilVarslene(
-    svarene.map((x) => ({
-      ...x,
-      paaKravet: x.s.gjelder === kravet,
-      s: utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]),
-    })),
+    svarene.map((x) => {
+      const s = utenStandpunkterForanEldreKrav(x.s, eldre, plass, vedSvaret[x.s.id]);
+      return {
+        ...x,
+        paaKravet: x.s.gjelder === kravet?.id,
+        s: { ...s, standpunkter: s.standpunkter.filter((q) => gjelderSammeVarsel(x.s, q)) },
+      };
+    }),
     // VS-U77 punkt 34: også en kravpost som er trukket i en senere versjon, for et svar på en
     // eldre versjon (OV-U103). Kravposten har samme id i alle versjonene.
     [

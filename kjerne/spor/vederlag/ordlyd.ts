@@ -346,6 +346,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
   nedenfor: ' nedenfor.',
   iDel: ' i del ',
 
+  /** Kravet om et spesifisert tilbud uten en oppgjørsform (KA-U69), i sammendraget (oppdragsgiver 22.12, #3162). */
+  kravOmTilbud: 'Krav om tilbud',
   enhetspriseneISammendraget: (justert: boolean) =>
     justert ? 'Justerte enhetspriser' : 'Kontraktens enhetspriser',
   varselISammendraget: {

@@ -401,6 +401,7 @@
     gap: var(--spacing-1);
   }
   .tallinje b {
+    flex: none;
     margin-left: auto;
     white-space: nowrap;
   }

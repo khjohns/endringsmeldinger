@@ -539,7 +539,7 @@ export function feilIVurderingeneBarePaaVarselet(
   p: SakenPaaDagen
 ): Record<string, string> {
   const sendt = p.dag;
-  const staar = innsigelseneFoer(p, 'vederlag');
+  const staar = innsigelseneFoer(p, 'vederlag', krav.id);
   const v = s.vurderinger as Data;
   const ukjent = Object.keys(v).filter(
     (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
@@ -751,9 +751,11 @@ export function vurderingeneISvaretPaaVarselet(
  * VS-U63: kravpostene der byggherrens innsigelse mot varselet etter § 34.4 står, også fra et svar
  * sendt samme dag (OV-U123, som VS-U96 punkt 7 viser til).
  */
-const innsigelseneEtter344 = (p: SakenPaaDagen): Set<string> =>
+const innsigelseneEtter344 = (p: SakenPaaDagen, krav: Krav): Set<string> =>
   new Set(
-    innsigelseneFoer(p, 'vederlag').flatMap((x) => (x.hjemmel === '34.4' ? [x.gjelder] : []))
+    innsigelseneFoer(p, 'vederlag', krav.id).flatMap((x) =>
+      x.hjemmel === '34.4' ? [x.gjelder] : []
+    )
   );
 
 /**
@@ -763,8 +765,10 @@ const innsigelseneEtter344 = (p: SakenPaaDagen): Set<string> =>
  */
 function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
   const sendt = p.dag;
-  const staar = innsigelseneEtter344(p);
-  const forSent = new Set(innsigelseneFoer(p, 'vederlag').map((x) => `${x.hjemmel} ${x.gjelder}`));
+  const staar = innsigelseneEtter344(p, krav);
+  const forSent = new Set(
+    innsigelseneFoer(p, 'vederlag', krav.id).map((x) => `${x.hjemmel} ${x.gjelder}`)
+  );
   const feil = avvisteFelt(() => {
     for (const { post, svar } of kravpostvurderinger(s.vurderinger, krav)) {
       kontrollerOppgivelsenEtter344(post.betegnelse, svar, post, staar.has(post.id));
@@ -1428,7 +1432,7 @@ function ugyldigIVederlaget(
  * kravpost, etter kravpostens `id` (#2171, VS-U63).
  */
 const feilIOppgjoersformen = (v: Svarvurdering, krav: Krav, p: SakenPaaDagen) => {
-  const staar = innsigelseneEtter344(p);
+  const staar = innsigelseneEtter344(p, krav);
   const saerskilt = produktivitetspostI(krav);
   return new Map([
     ...kravpostvurderinger(v, krav).map(
@@ -1580,7 +1584,7 @@ export function lagIVederlaget(
     besvart,
     krav,
     hovedkategori,
-    innsigelseneFoer(p, 'vederlag'),
+    innsigelseneFoer(p, 'vederlag', krav.id),
     p.dag !== null
   ).svar;
   const { stilt, ubesvart } = spoersmaaleneIVederlaget(svaret, besvart, krav, regler);

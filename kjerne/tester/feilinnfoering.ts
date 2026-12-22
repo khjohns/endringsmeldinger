@@ -11312,6 +11312,19 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
+    id: 'F3162n',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    feilklasse:
+      'sammendraget sier «Tilbud kreves» når byggherren krever et tilbud uten å nevne en oppgjørsform (KA-U69, #3162)',
+    endringer: [
+      [
+        'const tilbudet = kreverTilbud ? ledd(BLANKETT.kravOmTilbud) : null;',
+        'const tilbudet = kreverTilbud && !x ? ledd(BLANKETT.kravOmTilbud) : null;',
+      ],
+    ],
+    mal: ['krever byggherren et tilbud uten å nevne en oppgjørsform'],
+  },
+  {
     id: 'F3207a',
     fil: `${K}/frosset/standpunkt.ts`,
     feilklasse:
@@ -11334,6 +11347,40 @@ const MUTASJONER: Mutasjon[] = [
       'et nytt svar på samme krav viser ikke til svaret innsigelsen etter § 33.6.1 først sto i (#3207)',
     endringer: [['saken.innsigelseneMotDagene[p.gjelder]', 'undefined']],
     mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
+  },
+  {
+    id: 'F3207f',
+    fil: `${K}/spor/frist/tekst.ts`,
+    feilklasse:
+      'brevet sier ikke at innsigelsen etter § 33.6.1 er gitt opp i et nytt svar på samme krav (VS-U96 punkt 10, VS-U108, #3207)',
+    endringer: [['BLANKETT.dageneITide(b.innsigelsen(p))', 'BLANKETT.dageneITide(null)']],
+    mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
+  },
+  {
+    id: 'F3207d',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    feilklasse:
+      'innsigelsen mot varselet for en kravpost følger med når posten viser til et annet varsel i en ny versjon (VS-U96 punkt 7 og 23, #3207)',
+    endringer: [
+      [
+        'return da === undefined || naa === undefined || da === naa;',
+        'return da === undefined || naa === undefined || da === naa || !!naa;',
+      ],
+    ],
+    mal: ['viser kravposten i en ny versjon til'],
+  },
+  {
+    id: 'F3207e',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    feilklasse:
+      'svaret leses med innsigelsen mot den siste kravversjonen på dagen i stedet for den svaret gjelder (E11 i VS-U96, #3207)',
+    endringer: [
+      [
+        'krav.find((k) => k.id === svaretGjelder) ??',
+        'krav.find((k) => k.id === `${svaretGjelder}-`) ??',
+      ],
+    ],
+    mal: ['gjaldt to kravversjoner samme dag'],
   },
   {
     id: 'F3209a',

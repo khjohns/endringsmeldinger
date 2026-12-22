@@ -79,7 +79,7 @@ function fristenGodkjent(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
 /**
  * Varselet etter § 33.4 og svaret på forespørselen etter § 33.6.2 som et svar lagt til på kravet
  * ikke sier noe om (VS-U119). Svaret leses ikke med en innsigelse mot spesifiseringen etter
- * § 33.6.1, så den er ikke med.
+ * § 33.6.1, så den er ikke med (#3222).
  */
 function tausOmVarselet(svar: Svarinnhold, _krav: unknown, lagtTil: boolean): TaustVarsel[] {
   if (!lagtTil || svaretGjelderFristvarselet(svar)) return [];

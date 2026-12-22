@@ -168,11 +168,16 @@ describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet
     };
   };
 
-  it('et svar fra løsningen uten valg: skjemaet fyller ikke ut standpunktet etter punkt 34.1.2, og kjernen avviser kommandoen, så ingenting lagres uten byggherrens valg', () => {
+  it('et svar fra løsningen uten valg gjentar innsigelsen etter punkt 34.1.2 fra svaret før, og kjernen avviser kommandoen uten standpunktet (VS-U96 punkt 9, #3207)', () => {
     const s = medSvaretPaaKravet();
     const kommandoen = nyttSvarPaaKravet(s, null, null);
-    expect(kommandoen.svar.vurderinger).not.toHaveProperty('hovedkrav_varslet_i_tide');
-    expect(s.avvisning('BH', kommandoen)).toEqual({
+    expect(kommandoen.svar.vurderinger).toHaveProperty('hovedkrav_varslet_i_tide', false);
+    expect(s.avvisning('BH', kommandoen)).toBeNull();
+    const uten = { ...kommandoen.svar.vurderinger };
+    delete uten.hovedkrav_varslet_i_tide;
+    expect(
+      s.avvisning('BH', { ...kommandoen, svar: { ...kommandoen.svar, vurderinger: uten } })
+    ).toEqual({
       regel: 'UGYLDIG_VURDERING',
       melding: expect.stringContaining('hovedkrav_varslet_i_tide: mangler'),
     });

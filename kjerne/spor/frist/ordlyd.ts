@@ -148,7 +148,10 @@ export const FRISTEN_I_BLANKETTEN = {
   utenHindring:
     'Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet.',
   avslaarKravet: ` Byggherren avslår derfor kravet om ${KRAVET_OM_FRIST}.`,
-  dageneITide: 'Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent.',
+  dageneITide: (foer: Blankettledd | null): Setning =>
+    foer
+      ? BLANKETTENS_ORDLYD.girOpp(foer, ['kravet om antall dager'])
+      : BLANKETTENS_ORDLYD.gjoerIkkeGjeldende(['kravet om antall dager']),
   dageneForSent: (foer: Blankettledd | null): Setning =>
     BLANKETTENS_ORDLYD.forSent(['kravet om antall dager'], foer),
   maatteForstaa:

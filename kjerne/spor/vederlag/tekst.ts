@@ -1261,7 +1261,12 @@ function oppgjoeretISammendraget(x: Postsvaret): {
   svaret: Blankettledd[];
   forutsetter: '34.1.3' | '34.3.3' | null;
 } {
-  if (x.hvisITide) return { svaret: x.hvisITide, forutsetter: '34.1.3' };
+  const kreverTilbud = x.standpunkter.some(
+    (s) => s.art === 'oppgjoersform' && !s.aksepterer && !s.oensket
+  );
+  const tilbudet = kreverTilbud ? ledd(BLANKETT.kravOmTilbud) : null;
+  if (x.hvisITide) return { svaret: tilbudet ?? x.hvisITide, forutsetter: '34.1.3' };
+  if (tilbudet) return { svaret: tilbudet, forutsetter: null };
   const justeringen = x.standpunkter.find((s) => s.art === 'justering');
   const godtarRegelen = x.standpunkter.some((s) => s.art === 'oppgjoersform' && s.aksepterer);
   if (!justeringen || !godtarRegelen) return { svaret: x.svaret, forutsetter: null };

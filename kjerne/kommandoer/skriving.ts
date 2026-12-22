@@ -926,7 +926,9 @@ function skriv(
   const utdypninger: Utdypninger = new Map();
   // #2750: innsamlingen regnes én gang, og frysingen og brevteksten får den samme (VS-U81).
   const innsigelser =
-    k.type === 'brev' || k.type === 'revisjon' ? innsigelseneISporene(paaDagen) : INGEN_INNSIGELSER;
+    k.type === 'brev' || k.type === 'revisjon'
+      ? innsigelseneISporene(paaDagen, [k.svar].flat())
+      : INGEN_INNSIGELSER;
   let data: Data;
   try {
     data = dokument(k, paaDagen, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser);
@@ -1499,7 +1501,7 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
     (s) =>
       paaberopelse.find((k) => k.id === (erKravspor(s.spor as Spor) ? s.paaberopelse : s.gjelder)),
     (s) => kravene.find((k) => k.id === s.gjelder),
-    innsigelseneISporene(p),
+    innsigelseneISporene(p, (rad.data.svar ?? []) as Svar[]),
     kjerne,
     erRegistrert((rad.data.opplysninger ?? []) as Opplysning[])
   );
