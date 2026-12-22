@@ -998,7 +998,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['  if (nytt.dokumentasjon.length)\n    avsnitt.push(', '  if (false)\n    avsnitt.push('],
     ],
-    mal: ['et brev med vedlegg får et avsnitt'],
+    mal: ['et ordinært brev med vedlegg får et avsnitt'],
   },
   {
     id: 'F126',
@@ -2118,7 +2118,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'brevteksten lister vedleggenes ID i stedet for filnavnet (arbeidsvalg 10 i #790)',
     fil: `${K}/frosset/brevtekst.ts`,
     endringer: [['(v) => v.filnavn)', '(v) => v.vedlegg_id)']],
-    mal: ['et brev med vedlegg får et avsnitt som lister filnavnene'],
+    mal: ['et ordinært brev med vedlegg får et avsnitt som lister filnavnene'],
   },
   // Runde 9, gruppe K: #870 p1 og p3, tillegg b til #698.
   {
@@ -2761,12 +2761,8 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F405',
     feilklasse: 'en sakstittel som ikke står i teksten, stopper brevet (#801, #1138)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      ["sak?.art === 'sak' && teksten.includes(`«${sak.tittel}»`)", "sak?.art === 'sak'"],
-    ],
-    mal: [
-      'en sakstittel med et slikt tegn stopper ikke et brev der sakstittelen ikke står i teksten',
-    ],
+    endringer: [['(blankett || teksten.includes(`«${sak.tittel}»`))', 'true']],
+    mal: ['en sakstittel med et slikt tegn stopper ikke et brev der sakstittelen ikke står'],
   },
   {
     id: 'F332',
@@ -3410,7 +3406,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/brevet.ts`,
     endringer: [
       [
-        "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg' ||\n        x.art === 'endringsordre'\n    )",
+        "!d.utsagn.some(\n      (x) =>\n        harUtsagnstittel(x.art) ||\n        (x.art === 'varsel' && iBlankettform) ||\n        x.art === 'korrigering' ||\n        x.art === 'retting' ||\n        x.art === 'innlegg' ||\n        x.art === 'endringsordre'\n    )",
         'false',
       ],
     ],
@@ -3422,7 +3418,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F440',
     feilklasse: 'brevtittelen fryses uten sakens kode (LV-U27, LV-U44)',
     fil: `${K}/frosset/brevtittel.ts`,
-    endringer: [['brevtittel: medSakskode(tittel, sak)', 'brevtittel: tittel']],
+    endringer: [['brevtittel: medSakskode(iBrevet, sak)', 'brevtittel: iBrevet']],
     mal: ['tittelen har sakens kode uten utfylling, og leseren forstår den'],
   },
   {
@@ -10679,8 +10675,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/kommandoer/skriving.ts',
     endringer: [
       [
-        '  if (kjerne.format >= FORMAT_MED_RAMMETEKST)\n    data.rammetekst = rammetekst(',
-        '  if (kjerne.format > FORMAT_MED_RAMMETEKST)\n    data.rammetekst = rammetekst(',
+        '  else if (kjerne.format >= FORMAT_MED_RAMMETEKST)\n    data.rammetekst = rammetekst(',
+        '  else if (kjerne.format > FORMAT_MED_RAMMETEKST)\n    data.rammetekst = rammetekst(',
       ],
     ],
     mal: ['fryser ordene rundt brevteksten med brevet'],
@@ -11481,7 +11477,59 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['if (!like(utenDato(vist.blankettramme), utenDato(laget.blankettramme)))', 'if (false)'],
     ],
-    mal: ['kopilisten er en del av det avsenderen kontrollerte'],
+    mal: ['kopilisten er en del av det avsenderen kontrollerte', 'avviser hvert avvik i kravet'],
+  },
+  {
+    id: 'F3164d',
+    feilklasse:
+      'et tegn PDF-en ikke kan vise i sakstittelen, stopper ikke blanketten (#801, BL-14)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [['(blankett || teksten.includes(', '(teksten.includes(']],
+    mal: ['en sakstittel med et slikt tegn stopper også en blankett'],
+  },
+  {
+    id: 'F3164e',
+    feilklasse: 'blanketten sier ikke at beløpene er eks. mva. (LV-U4 punkt 2)',
+    fil: `${K}/frosset/brevhode.ts`,
+    endringer: [['merknad: g.medBeloep ? ORD.eksMva : null,', 'merknad: null,']],
+    mal: ['«Beløp eks. mva.» står i kravet og svaret om vederlaget'],
+  },
+  {
+    id: 'F3164f',
+    feilklasse: 'forespørselen sier at den svarer på varselet (BL-14, BL-26)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['foresporsel ? ORD.gjelder : ORD.svarerPaa', 'ORD.svarerPaa']],
+    mal: ['forespørselen gjelder varselet'],
+  },
+  {
+    id: 'F3164g',
+    feilklasse: 'hodet viser til brevet uten kravet som er kilden (BL-20, #3168)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['elementer.length === 1 && elementer[0] !== brev.id', 'false']],
+    mal: ['og kravet er kilden'],
+  },
+  {
+    id: 'F3164h',
+    feilklasse: 'blanketten har den ordinære tittelen',
+    fil: `${K}/frosset/brevtittel.ts`,
+    endringer: [
+      ['paaberopelsen && blankettittelen(d, forhold, paaberopelsen)', 'null as string | null'],
+    ],
+    mal: ['svaret på forholdet nevner påberopelsen', 'et varsel som står alene, har en tittel'],
+  },
+  {
+    id: 'F3164i',
+    feilklasse: 'avsnittene i samme del av blanketten står i hver sin ramme (#3205)',
+    fil: `${K}/format/blanketten.ts`,
+    endringer: [['overskrift === undefined && forrige', 'false && forrige']],
+    mal: ['avsnittene uten overskrift står i delen foran'],
+  },
+  {
+    id: 'F3164j',
+    feilklasse: 'vedleggene mangler i blanketten (A4, BL-16)',
+    fil: `${K}/frosset/brevhode.ts`,
+    endringer: [['vedlegg: g.vedlegg.length', 'vedlegg: false']],
+    mal: ['kravet har prosjektet, kontrakten, saken med tittelen'],
   },
   {
     id: 'F3161a',

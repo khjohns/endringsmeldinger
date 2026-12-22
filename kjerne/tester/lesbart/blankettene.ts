@@ -362,6 +362,7 @@ export const BLANKETTENE: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'FORHOLDET', ['spor/forhold/tekst.ts']],
   ['spor/forhold/format.ts', 'skjema', 'oppgittDato', ['spor/forhold/tekst.ts']],
   ['spor/forhold/ordlyd.ts', 'brevtekst', 'FORHOLDET_I_BLANKETTEN', ['spor/forhold/tekst.ts']],
+  ['VistDel', 'brevtekst', 'blankett', ['format/blanketten.ts']],
   // Ordene rundt en blankett og tittelen på den (#3164).
   ['BLANKETTENS_ORDLYD', 'brevtekst', 'hode', ['frosset/brevhode.ts', 'frosset/brevtekst.ts']],
   [

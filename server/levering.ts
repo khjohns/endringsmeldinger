@@ -317,7 +317,7 @@ const brevteksten = (brev: Oppdragsbrev & { brevtekst: Avsnitt[] }): Avsnitt[] =
     : brev.brevtekst;
 
 /** Delene i PDF-en: rutene i en blankett, og ellers teksten, tabellene og partens tekst. */
-const deleneIPdf = (brevtekst: Avsnitt[]): Brevdel[] =>
+export const deleneIPdf = (brevtekst: Avsnitt[]): Brevdel[] =>
   erBlankett(brevtekst)
     ? visteDeler(brevtekst).map(({ overskrift, blankett: { del, ruter } }) => ({
         ...(overskrift === undefined ? {} : { overskrift }),

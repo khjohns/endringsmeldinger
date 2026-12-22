@@ -6,6 +6,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { visteDeler } from '../format/blanketten.ts';
 import { blankettrammeI, brevtekstI, lesJournal } from '../format/leser.ts';
 import { lagBrevetsTitler } from '../frosset/brevtittel.ts';
 import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
@@ -255,6 +256,24 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       (h) => h.art === 'dokument' && h.dokument.id === r.event_id
     );
     expect(lest?.art === 'dokument' && lest.dokument.blankettramme).toEqual(foer);
+  });
+});
+
+describe('delene slik de vises (#3205)', () => {
+  it('avsnittene uten overskrift står i delen foran, med rutene i rekkefølgen', () => {
+    const s = medHodet();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTKRAV);
+    const avsnitt = brevtekstI(s.send('BH', svarPaa(s, 'frist')))!;
+    const deler = visteDeler(avsnitt);
+    expect(
+      avsnitt.some((a) => a.overskrift === undefined),
+      'forutsetning'
+    ).toBe(true);
+    expect(deler.map((d) => d.overskrift)).toEqual(avsnitt.flatMap((a) => a.overskrift ?? []));
+    expect(deler.flatMap((d) => d.blankett.ruter)).toEqual(
+      avsnitt.flatMap((a) => (a.oppbygning?.art === 'blankett' ? a.oppbygning.ruter : []))
+    );
   });
 });
 
