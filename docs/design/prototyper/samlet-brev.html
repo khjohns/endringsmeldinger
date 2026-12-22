@@ -387,6 +387,7 @@ body.spor [data-spor]:not(tr)::after{content:attr(data-spor);position:absolute;i
 
 /* Under 1181 px: panelet under feltene, og stegene over arket */
 @media (max-width:1180px){
+  .delvalget>a{display:inline-flex;align-items:center;min-height:44px;padding-left:16px;margin:-10px 0}
   :root{--kant:24px}
   .arbeid,.arbeid.lesing{grid-template-columns:minmax(0,1fr);background:var(--surface);padding-bottom:40px}
   .over{padding-top:28px;min-height:0}
