@@ -198,6 +198,32 @@ describe('rapportsiden (BF-53)', () => {
     }
   );
 
+  it.each([
+    ['krav', { uten_beloep: 1 }, '1 uten beløp'],
+    ['varsler', { varslet: 1 }, '1 varslet'],
+  ])(
+    'er det bare %s uten beløp utenfor endringsordrene, står «Uten beløp» og ikke 0 kr (MM-U45 punkt 2)',
+    (_, uten, linja) => {
+      const bareUkjent = structuredClone(rapport);
+      Object.assign(bareUkjent.hele_prosjektet.krevd, {
+        sum: 0,
+        krav: 0,
+        uten_beloep: 0,
+        varslet: 0,
+        bestrider: 0,
+        ...uten,
+      });
+      vis({ rapport: bareUkjent });
+      const tallet = screen.getByText('Vederlag krevd utenfor EO', {
+        selector: 'dt',
+      }).parentElement!;
+      expect([...tallet.querySelectorAll('dd')].map((d) => rent(d.textContent))).toEqual([
+        'Uten beløp',
+        linja,
+      ]);
+    }
+  );
+
   it('en trukket påberopelse uten krav har merket, også når ingen av sporene sier det (U-8)', () => {
     const uten = structuredClone(rapport);
     const koe = uten.koene.find((k) => k.saksbetegnelse === 'paaberopelsen_trukket')!;

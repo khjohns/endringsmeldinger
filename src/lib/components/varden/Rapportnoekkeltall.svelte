@@ -24,7 +24,10 @@
     return [
       {
         navn: T.vederlagUtenforEo,
-        verdi: !krevd.krav && krevd.uten_beloep ? T.beloepMangler : kroner(krevd.sum),
+        verdi:
+          !krevd.krav && krevd.uten_beloep + krevd.varslet > 0
+            ? T.beloepMangler
+            : kroner(krevd.sum),
         linjer: linjer(antalleneIKrevd(s, T.kravMedBeloep) || T.krav(0)),
       },
       {
