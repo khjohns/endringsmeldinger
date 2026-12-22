@@ -46803,3 +46803,49 @@ navn = "C"
 tekst = '''
 Som i dag. Summen øker med fradraget. C strider mot regel 7. Hva C koster: summen av endringsordrene viser et beløp byggherren ikke har gitt.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "EO-U64"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3185"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, med skissen versjon 6 (#3188, e322ef7), ordrett: «Skal summen av endringsordrene og uenigheten telles per post?» Spørsmålet med bakgrunnen, alternativene og forholdet står ordrett i [#3185](https://github.com/khjohns/endringsmeldinger/issues/3185#issuecomment-7939816328).'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «Godkjenner som anbefalt på rapporten.» Lest som A i spørsmål 1, med teksten til A i spørsmålet ([#3185](https://github.com/khjohns/endringsmeldinger/issues/3185#issuecomment-7939816328)).'''
+forhold = [{ art = "endrer", vedtak = "mm-u76" }, { art = "endrer", vedtak = "eo-u59" }, { art = "endrer", vedtak = "mm-u45" }]
+folge = '''
+Grunnlaget i [#3185](https://github.com/khjohns/endringsmeldinger/issues/3185#issuecomment-7939816328) sier: «endrer MM-U76 og EO-U59 regel 2 (den andre setningen, om endringsordren som står for seg), regel 4 (vilkåret om at endringsordren er med i summen) og regel 7 (tredje punkt, BM-5 B)» og «Resten av EO-U59 står, også at anslag og kostnadsoverslag ikke regnes som beløp, og at tillegget ikke legges til summen.» Forholdet til MM-U45 gjelder bare leddet «endringsordrer uten samlet beløp telles for seg» i punkt 2. Bygges i #3185.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Hver post om vederlag med beløp som ikke er erstattet, telles i summen av endringsordrene, uansett de andre postene i endringsordren. Poster uten beløp telles som antall ved siden av, med fradrag uten beløp for seg. Når totalentreprenøren bestrider en post, regnes uenigheten når posten har beløp eller er et avslag, uansett de andre postene.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Dagens regel står, og beløpene som holdes utenfor, vises i parentes (S-6 A).'''
+
+[[gruppe.vedtak]]
+id = "MM-U77"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3185"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett, med navnet på systemet byttet ut i klammen: «Skal fakturert beløp og rest bli i [økonomisystemet]? Jeg anbefaler ja.» Begrunnelsen over spørsmålet, ordrett: «Fører løsningen det også, får dere to regnskap som kan vise ulike tall.» Det ble ikke stilt noe annet alternativ.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «Ja slik du anbefaler.» Lest som A, med teksten til grensen i [#3185](https://github.com/khjohns/endringsmeldinger/issues/3185#issuecomment-7939375220).'''
+folge = '''
+I tråd med OV-U115 punkt 13, som sier: «Beløpet etter en beregningsregel avregnes utenfor løsningen.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Løsningen fører ikke fakturert beløp eller rest. Det blir i virksomhetens økonomisystem.'''
+anbefalt = true
