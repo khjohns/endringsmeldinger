@@ -66,7 +66,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak og registreringen av prosjekte
       .input('kontraktsteam', kontraktsteamSomJson(kontraktsteamI(o.prosjekt)))
       .batch(
         `DECLARE @sak_id nvarchar(36), @event_id nvarchar(36), @tidsstempel datetime2(3);
-         EXEC koe_api.opprett_sak @format = @format, @data = @data, @kommando_id = @kommando_id,
+         EXEC koe_api.opprett_sak @format = @format, @projeksjonsversjon = 1, @regelversjon = 1,
+           @data = @data, @kommando_id = @kommando_id,
            @kommando_sha256 = @kommando_sha256, @catenda_board_id = NULL,
            @catenda_topic_id = NULL, @catenda_topic_nummer = NULL, @kontraktsteam = @kontraktsteam,
            @sak_id = @sak_id OUTPUT,

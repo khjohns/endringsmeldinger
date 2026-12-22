@@ -291,6 +291,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         (
           await foresp()
             .input('format', sql.Int, vurdert.format)
+            .input('projeksjonsversjon', sql.Int, 1)
+            .input('regelversjon', sql.Int, 1)
             .input('data', sql.NVarChar(sql.MAX), JSON.stringify(vurdert.data))
             .input('kommando_id', sql.NVarChar(4000), randomUUID())
             .input('kommando_sha256', sql.NVarChar(4000), '0'.repeat(64))
@@ -325,6 +327,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     await transaksjon(o.datalag.kjoeretid.pool, kontekst, async (foresp) => {
       const s = await foresp()
         .input('format', sql.Int, vurdert.format)
+        .input('projeksjonsversjon', sql.Int, 1)
+        .input('regelversjon', sql.Int, 1)
         .input('data', sql.NVarChar(sql.MAX), JSON.stringify(vurdert.data))
         .input('kommando_id', sql.NVarChar(4000), randomUUID())
         .input('kommando_sha256', sql.NVarChar(4000), '0'.repeat(64))

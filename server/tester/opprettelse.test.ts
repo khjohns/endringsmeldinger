@@ -256,6 +256,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
     ['tidsstempel', () => '2026-01-01T00:00:00.000Z'],
     ['prosjekt_id', () => o.annetProsjekt.id],
     ['sakstype', () => 'forsering'],
+    // #3283: utgaven av kjernen kommer fra serveren.
+    ['projeksjonsversjon', () => 1],
+    ['regelversjon', () => 1],
   ])('%s i kommandoen avvises av kjernen som ukjent felt', async (felt, verdi) => {
     const svar = await opprett({ kommando: { ...OPPRETT, [felt]: verdi() } });
     // En prosjekt_id i kommandoen er ikke kroppens, og prøves ikke av prosjektgrensen.
