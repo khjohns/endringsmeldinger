@@ -536,6 +536,16 @@ describe('gruppene (S-3 B, T-1 A)', () => {
     expect(JSON.stringify([r.hele_prosjektet, r.gruppene])).not.toContain('123456');
   });
 
+  it('en sak uten påberopelse har raden, men er ikke et krav i antallet, som i gruppene (KT-U12 punkt 4)', async () => {
+    const r = await rapportFor([paaberopelsen('KOE-18')]);
+    expect(r.koene.map((k) => [k.sak_id, k.gruppe])).toEqual([
+      ['KOE-17', null],
+      ['KOE-18', 'endring'],
+    ]);
+    expect(gruppen(r, 'endring').saker.krav).toBe(1);
+    expect(r.hele_prosjektet.saker.krav).toBe(1);
+  });
+
   it('et prosjekt uten saker har 0 i alle summene (U-11)', () => {
     const r = rapporten([], DATO);
     expect(r.hele_prosjektet.krevd.sum).toBe(0);

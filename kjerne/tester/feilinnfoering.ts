@@ -11720,6 +11720,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['gjeldendeKravene(u).map((k) => k.gjelder)', '[]']],
     mal: ['en erstattet post telles ikke'],
   },
+  {
+    id: 'F3098h',
+    feilklasse:
+      'en sak uten påberopelse er med i antallet krav for prosjektet, men ikke i noen gruppe (KT-U12 punkt 4)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['rapportsummene(paaberopte, ', 'rapportsummene(telt.koene, ']],
+    mal: ['en sak uten påberopelse har raden'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

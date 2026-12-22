@@ -75,6 +75,7 @@ export interface Differanserad {
 export interface Koerad {
   sak_id: string;
   sakstittel: string | null;
+  /** `null` når totalentreprenøren ikke har sendt noen påberopelse. Saken er da ikke med i summene. */
   gruppe: Hovedkategori | null;
   underkategori: string | null;
   siste_brev: Sakslinje['siste_brev'];
@@ -469,9 +470,11 @@ export function rapporten(saker: readonly SakITellingen[], dato: string): Rappor
       endringsordrerad(eoene.get(e.sak)!, e, oppslag, koerader),
     ])
   );
+  // KT-U12 punkt 4: en topic er ikke et krav, så saken er ikke med før påberopelsen er sendt.
+  const paaberopte = telt.koene.filter((k) => koerader.get(k.sak)!.gruppe !== null);
   return {
     dato,
-    hele_prosjektet: rapportsummene(telt.koene, telt.endringsordrene),
+    hele_prosjektet: rapportsummene(paaberopte, telt.endringsordrene),
     gruppene: RAPPORTGRUPPER.map((gruppe) => ({
       gruppe,
       summer: rapportsummene(
