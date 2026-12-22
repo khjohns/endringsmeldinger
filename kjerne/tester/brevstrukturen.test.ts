@@ -24,8 +24,10 @@ import {
   MOT,
   PAABEROPELSE,
   sak,
+  sakMedKrav,
   svar,
   tekst,
+  VEDERLAG_DELVIS,
   vederlagskrav,
   vederlagssvar as svaretPaaVederlaget,
 } from './brevsak.ts';
@@ -109,27 +111,17 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     // V13 i brevform C: svaret på kravet om vederlagsjustering sier selv at standpunktene er
     // subsidiære, så avslaget trenger ingen etikett for det.
     expect(lagslinjeneI(toKravposterEtterAvslag(), '1.')).toEqual([]);
-    const f = sak();
-    f.send('TE', PAABEROPELSE);
-    f.send('TE', FRISTKRAV);
-    const medFristen = f.send('BH', {
-      type: 'brev',
-      svar: [
-        svar('forhold', f.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
-        svar('frist', f.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]),
-      ],
-    });
-    expect(lagslinjeneI(medFristen, '1.')).toEqual(['Prinsipalt']);
-    // Kontrollsak: avslaget alene, uten noe standpunkt subsidiært til det, har ingen etikett.
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const alene = s.send('BH', {
+    // Et brev som også svarer på vederlaget, står i den ordinære formen.
+    const s = sakMedKrav();
+    const medFristen = s.send('BH', {
       type: 'brev',
       svar: [
         svar('forhold', s.krav('forhold'), { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }),
+        svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
+        svar('frist', s.krav('frist'), ...FRIST_FULLT),
       ],
     });
-    expect(lagslinjeneI(alene, '1.')).toEqual([]);
+    expect(lagslinjeneI(medFristen, '1.')).toEqual(['Prinsipalt']);
   });
 
   it('LV-U78: varselet etter punkt 34.1.3 står i punktet for den særskilte justeringen, og beløpet etter begrensningen står i tabellen (LV-U97 punkt 2 og 3)', () => {

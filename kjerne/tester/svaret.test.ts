@@ -62,9 +62,24 @@ import {
   utenFelt,
 } from './brevsak.ts';
 
-/** Punktet om hindringen når det har brevets første henvisning til NS 8407 (LV-U34, VS-U108). */
-const HINDRET_FOERST = (n: number) =>
-  HINDRET(n).replace('(punkt\u00a033.1)', '(NS 8407 punkt\u00a033.1)');
+/** Vilkårene og delene i svaret på fristen (LV-U107, LV-U108). */
+const HINDRET_I_BLANKETTEN =
+  'Årsakssammenheng punkt\u00a033.1 Byggherren legger til grunn at forholdet har hindret fremdriften.';
+const IKKE_HINDRET =
+  'Årsakssammenheng punkt\u00a033.1 Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet. Byggherren avslår derfor kravet om fristforlengelse.';
+const DAGER_I_TIDE =
+  'Kravet om antall dager punkt\u00a033.6.1 Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent.';
+const DAGER_FOR_SENT =
+  'Kravet om antall dager punkt\u00a033.6.1 Byggherren gjør gjeldende at kravet om antall dager kom for sent. Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.';
+const FORHOLDET_UBESVART =
+  '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
+const VARSELET_FOR_SENT =
+  '2 Varsel om fristforlengelse\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i totalentreprenørens brev av 28. september 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.';
+const INNSIGELSEN_33_4 =
+  'innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem';
+const FORBEHOLD_BH = 'Byggherrens forbehold';
+/** Raden for fristen med dagene i hvert utfall: etiketten og verdien står sammen i visningsteksten. */
+const fristen = (...linjene: string[]) => ['Sluttfristen\tKrevd 20 dager', ...linjene].join('\n\n');
 
 describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
   /** Forholdet er svikt (§ 34.1.2), vederlaget 125 000 kr (brev 3). */
@@ -248,11 +263,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     expect(s.avvist('BH', kommando)).toBeNull();
     const rad = s.send('BH', kommando);
     expect(laast(rad)).toEqual([
-      INNLEDNING_FRIST,
-      HINDRET_FOERST(1),
-      '2. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\nPrinsipalt\n\nByggherren gjør gjeldende at kravet om fristforlengelse ble spesifisert for sent, og at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på: 5 dager for frist Sluttfristen (punkt\u00a033.6.1).',
-      `3. Dagene for frist Sluttfristen\n\nSubsidiært, hvis ${MOT.spesifiseringen} ikke fører frem\n\nFor frist Sluttfristen godkjenner byggherren 15 dager av de krevde 20 dager.`,
-      `4. Forbehold\n\n${FORBEHOLDET}`,
+      FORHOLDET_UBESVART,
+      `2 Vilkår for fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`,
+      DAGER_FOR_SENT,
+      `3 Fristforlengelse\n\n${fristen('Godkjent fristforlengelse 5 dager', 'Godkjent fristforlengelse hvis kravet om antall dager kom i tide 15 dager')}`,
+      `4 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
     const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
     expect(b.linje).toBe(
@@ -319,7 +334,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       ],
     });
     expect(laast(rad).join('\n\n')).toContain(
-      'måtte forstå at totalentreprenøren hadde krav på: 0 dager for frist Sluttfristen og 5 dager for frist Delfristen (punkt\u00a033.6.1).'
+      [
+        'Frist\tKrevd\tGodkjent*\tHvis kravet om antall dager kom i tide',
+        'Sluttfristen\t20 dager\t0 dager\t15 dager',
+        'Delfristen\t10 dager\t5 dager\t10 dager',
+      ].join('\n')
     );
     const b2 = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
     // Leddene for dagene nevner fristen (#1943).
@@ -490,14 +509,16 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     expect(b.linje).toBe(
       'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a033.4 kom for sent, subsidiært avslått: fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet (punkt\u00a033.1), videre subsidiært ingen innsigelse om at kravet ble spesifisert for sent (punkt\u00a033.6.1), godkjent med 10 dager for frist Sluttfristen.'
     );
-    // KA-U84: vurderingen av spesifiseringen følger innsigelsene, i samme lag som dagene.
     expect(laast(rad)).toEqual([
-      INNLEDNING_FRIST,
-      '1. Varselet om fristforlengelse (punkt\u00a033.4)\n\nPrinsipalt\n\nByggherren gjør gjeldende at varselet om fristforlengelse etter NS 8407 punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 kom for sent.',
-      `2. Hindringen\n\nSubsidiært, hvis ${MOT.varselet('33.4')} ikke fører frem\n\nByggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet (punkt\u00a033.1).`,
-      `3. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\nVidere subsidiært, hvis heller ikke ${MOT.hindringen} fører frem\n\n${SPESIFISERING_JA}`,
-      `4. Dagene for frist Sluttfristen\n\nVidere subsidiært, hvis heller ikke ${MOT.hindringen} fører frem\n\nFor frist Sluttfristen godkjenner byggherren 10 dager av de krevde 20 dager.`,
-      `5. Forbehold\n\n${FORBEHOLDET}`,
+      FORHOLDET_UBESVART,
+      VARSELET_FOR_SENT,
+      `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
+      // KA-U84: vurderingen av spesifiseringen følger innsigelsene, i samme lag som dagene.
+      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${DAGER_I_TIDE}`,
+      fristen(
+        'Godkjent fristforlengelse hvis varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
+      ),
+      `5 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
     const dagene = s.u().spor.frist.gjeldendeSvar!.standpunkter.find((p) => p.art === 'dager')!;
     expect(standpunktetErSubsidiaert(s.u(), 'frist', dagene.id), 'OV-U32').toBe(true);
@@ -519,14 +540,14 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
     expect((b.virkninger as Data[]).map((v) => v.lag)).toEqual([1, 2, 2, 2]);
     expect(laast(rad)[2]).toBe(
-      HINDRET(2).replace('\n\n', `\n\nSubsidiært, hvis ${MOT.varselet('33.4')} ikke fører frem\n\n`)
+      `3 Fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${HINDRET_I_BLANKETTEN}`
     );
-    expect(laast(rad)[4]).toBe(
-      `4. Dagene for frist Sluttfristen\n\nSubsidiært, hvis ${MOT.varselet('33.4')} ikke fører frem\n\nFor frist Sluttfristen godkjenner byggherren 10 dager av de krevde 20 dager.`
+    expect(laast(rad)).toContain(
+      fristen('Godkjent fristforlengelse hvis varselet etter punkt\u00a033.4 kom i tide 10 dager')
     );
   });
 
-  it('innledningen nevner sporet, og standpunktene ordnes slik brevet ordner dem', () => {
+  it('sammendraget nevner svarene, og standpunktene ordnes slik brevet ordner dem', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', {
       type: 'brev',
@@ -543,20 +564,25 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    // LV-U34, LV-U40 og GR-U32: svarene i punkter med lagslinjer, nummerert gjennom brevet.
-    // A2: fristen er subsidiær fordi forholdet er prekludert i samme brev, og lagslinjen nevner
-    // innsigelsen i svaret på forholdet (LV-U79). KA-U84 gjelder også vurderingen av
-    // spesifiseringen. LV-U80: hvert svar begynner med en overskrift. LV-U81: forbeholdet sist.
-    expect(laast(rad)).toEqual([
-      iDelen('forhold', INNLEDNING_FORHOLDET),
-      '1. Varselet etter punkt\u00a032.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent.',
-      `2. Forholdet\n\nSubsidiært, hvis ${MOT.varselet('32.2')} ikke fører frem\n\nByggherren er enig i at pålegget innebærer en endring.`,
-      iDelen('frist', INNLEDNING_FRIST),
-      `3. Varselet om fristforlengelse (punkt\u00a033.4)\n\nSubsidiært, hvis ${MOT.varselet('32.2')} ikke fører frem\n\nByggherren gjør gjeldende at varselet om fristforlengelse etter punkt\u00a033.4 i totalentreprenørens brev av 28. september 2026 kom for sent.`,
-      `4. Hindringen\n\nVidere subsidiært, hvis heller ikke ${MOT.varselet('33.4')} fører frem\n\nByggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet (punkt\u00a033.1).`,
-      `5. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\nVidere subsidiært, hvis heller ikke ${MOT.hindringen} fører frem\n\n${SPESIFISERING_JA}`,
-      `6. Dagene for frist Sluttfristen\n\nVidere subsidiært, hvis heller ikke ${MOT.hindringen} fører frem\n\nFor frist Sluttfristen godkjenner byggherren 10 dager av de krevde 20 dager.`,
-      `7. Forbehold\n\n${FORBEHOLD_FOR.frist}`,
+    // A2: fristen er subsidiær fordi forholdet er prekludert i samme brev, og forutsetningen nevner
+    // innsigelsen i svaret på forholdet (LV-U107). KA-U84 gjelder også vurderingen av
+    // spesifiseringen. LV-U81: forbeholdet sist.
+    const forholdet =
+      'innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem';
+    const [sammendraget, ...delene] = laast(rad);
+    expect(sammendraget).toContain(
+      '4 Fristforlengelse\tSluttfristen 20 dager\t10 dager hvis varselet etter punkt\u00a032.2 kom i tide, varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften'
+    );
+    expect(delene).toEqual([
+      '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.',
+      'Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 ikke fører frem.\n\nByggherrens svar Byggherren er enig i at pålegget innebærer en endring.\n\nByggherrens begrunnelse\n\nDel 2, 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 i del 1 ikke fører frem.',
+      VARSELET_FOR_SENT,
+      `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${forholdet} og ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
+      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${forholdet}, ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${DAGER_I_TIDE}`,
+      fristen(
+        'Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide, varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
+      ),
+      '5 Forbehold\n\nForbehold for svaret på kravet om fristforlengelse:',
     ]);
   });
 
@@ -588,11 +614,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       'forutsetning: appen regner tre standpunkter som uten virkning'
     ).toHaveLength(3);
     expect(laast(rad)).toEqual([
-      INNLEDNING_FRIST,
-      HINDRET_FOERST(1),
-      `2. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\n${SPESIFISERING_JA}`,
-      '3. Dagene for frist Sluttfristen\n\nFor frist Sluttfristen godkjenner byggherren 20 dager.',
-      `4. Forbehold\n\n${FORBEHOLDET}`,
+      FORHOLDET_UBESVART,
+      `2 Fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`,
+      DAGER_I_TIDE,
+      fristen('Godkjent fristforlengelse 20 dager'),
+      `3 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
   });
 
@@ -675,13 +701,14 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       erstatter: s.u().spor.frist.gjeldendeSvar!.id,
       svar: dager(15),
     });
-    // LV-U73: setningene om byggherrens forrige svar står i innledningen (LV-U34).
-    expect(laast(rad)[0]).toBe(
-      `${INNLEDNING_FRIST} Dette er byggherrens nye svar. Byggherrens forrige svar står i brev K201-KOE-017-04 av 5. oktober 2026.`
-    );
-    expect(laast(rad)[3]).toBe(
-      '3. Dagene for frist Sluttfristen\n\nFor frist Sluttfristen godkjenner byggherren 15 dager av de krevde 20 dager.'
-    );
+    const teksten = laast(rad).join('\n\n');
+    // LV-U73: setningene om byggherrens forrige svar står én gang, foran det nye svaret.
+    expect(
+      teksten.split(
+        'Dette er byggherrens nye svar. Byggherrens forrige svar står i brev 4 av 5. oktober 2026.'
+      )
+    ).toHaveLength(2);
+    expect(teksten).toContain(fristen('Godkjent fristforlengelse 15 dager'));
   });
 
   it('godkjenningen som er en endringsordre, krever endringen og siterer TEs beskrivelse (GR-U14)', () => {
@@ -785,8 +812,6 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     iDelen('vederlag', `${INNLEDNING_VEDERLAG}\n\n${setninger.join(' ')}`);
   // LV-U79: lagslinjen nevner innsigelsen i det nærmeste laget foran.
   const subsidiaert = (innsigelsen: string) => `Subsidiært, hvis ${innsigelsen} ikke fører frem`;
-  const videre = (innsigelsen: string) =>
-    `Videre subsidiært, hvis heller ikke ${innsigelsen} fører frem`;
   const prekludert =
     '1. Varselet etter punkt\u00a032.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent.';
 
@@ -893,29 +918,38 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       type: 'brev',
       svar: [svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
     });
-    // OV-U32, LV-U34: forholdet fra det tidligere svaret står i et eget punkt, og dagene i laget etter.
-    // LV-U85 punkt 11: hindringen står i samme lag som dagene. LV-U89, LV-U85 punkt 1 og 2:
-    // spesifiseringen uten lag står etter forholdet og foran hindringen.
+    // OV-U32: forholdet fra det tidligere svaret står i del 1, og dagene i laget etter.
+    // LV-U85 punkt 11: hindringen står i samme lag som dagene. LV-U89: spesifiseringen uten lag
+    // står etter forholdet og foran hindringen.
     const punktene = laast(rad);
-    expect(punktene.join('\n\n')).not.toContain('Byggherren gjør ikke gjeldende at varselet');
+    expect(punktene.join('\n\n')).not.toMatch(/33\.4|ikke gjeldende at varselet/);
     expect(punktene).toEqual([
-      INNLEDNING_FRIST,
-      '1. Forholdet\n\nPrinsipalt\n\nByggherren har i brev K201-KOE-017-04 av 5. oktober 2026 gjort gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 kom for sent.',
-      `2. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\n${SPESIFISERING_JA}`,
-      HINDRET(3).replace('\n\n', `\n\n${subsidiaert(MOT.varselet('32.2'))}\n\n`),
-      `4. Dagene for frist Sluttfristen\n\n${subsidiaert(MOT.varselet('32.2'))}\n\nFor frist Sluttfristen godkjenner byggherren 20 dager.`,
-      '5. Forbehold',
+      '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 svarte byggherren at pålegget innebærer en endring.',
+      `2 Kravet om antall dager\n\n${DAGER_I_TIDE}`,
+      `3 Fristforlengelse\n\nDel 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem.\n\n${HINDRET_I_BLANKETTEN}`,
+      fristen('Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide 20 dager'),
+      `4 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
   });
 
   it.each([
-    ['avslått', 'avslaatt', true, `${subsidiaert(MOT.forholdet)}\n\n`],
-    ['prekludert', 'godkjent', false, `${subsidiaert(MOT.varselet('32.2'))}\n\n`],
-    ['prekludert og avslått', 'avslaatt', false, `${videre(MOT.forholdet)}\n\n`],
+    ['avslått', 'avslaatt', true, 'pålegget innebærer en endring (del 1)'],
+    [
+      'prekludert',
+      'godkjent',
+      false,
+      'innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem',
+    ],
+    [
+      'prekludert og avslått',
+      'avslaatt',
+      false,
+      'innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem og pålegget innebærer en endring (del 1)',
+    ],
     ['godkjent (kontrollsak)', 'godkjent', true, ''],
   ])(
-    'LV-U85 punkt 11: med forholdet %s står hindringen i fristens lag med lagslinjen for innsigelsen foran',
-    (_n, resultat, iTide, lagslinje) => {
+    'LV-U85 punkt 11: med forholdet %s står hindringen i samme del som dagene, med forutsetningen foran (LV-U107)',
+    (_n, resultat, iTide, forutsetningen) => {
       const s = sakMedKrav();
       s.send('BH', { type: 'brev', svar: [forhold(s, resultat, iTide)] });
       const rad = s.send('BH', {
@@ -923,26 +957,26 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
         svar: [svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
       });
       const punktene = laast(rad);
-      const n = punktene.findIndex((p) => /^\d+\. Hindringen/.test(p));
-      // Uten punktet om forholdet har hindringen brevets første henvisning til NS 8407 (LV-U34).
-      const hindret = lagslinje ? HINDRET(n) : HINDRET_FOERST(n);
-      expect(punktene[n]).toBe(hindret.replace('\n\n', `\n\n${lagslinje}`));
+      expect(punktene).toContain(
+        forutsetningen
+          ? `3 Fristforlengelse\n\nDel 3 gjelder bare dersom ${forutsetningen}.\n\n${HINDRET_I_BLANKETTEN}`
+          : `2 Fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`
+      );
       // MM-U9: virkningen regnet på nytt med samme regler er den samme som i brevet.
       expect(
         visning(s.u(), KJERNE.regler).spor.frist.etiketter.filter((e) =>
           e.startsWith('regel_endret')
         )
       ).toEqual([]);
-      // OV-U42, LV-U89, LV-U85 punkt 1 og 2: spesifiseringen i tide står uten lag foran hindringen
-      // i laget. Uten lag står hindringen i temaenes rekkefølge. Varselet etter § 33.4 i tide står
-      // ikke (VS-U108).
-      const temaene = punktene
-        .map((p) => p.split('\n')[0].replace(/^\d+\. /, ''))
-        .filter((p) => /^(Varselet|Spesifiseringen|Hindringen)/.test(p));
+      // OV-U42, LV-U89: spesifiseringen i tide står uten forutsetning foran hindringen som har en,
+      // og ellers i temaenes rekkefølge. Varselet etter § 33.4 i tide står ikke (VS-U108).
+      const temaene = punktene.flatMap(
+        (p) => /(Årsakssammenheng|Kravet om antall dager) punkt|33\.4/.exec(p)?.[0] ?? []
+      );
       expect(temaene).toEqual(
-        lagslinje
-          ? ['Spesifiseringen av kravet (punkt\u00a033.6.1)', 'Hindringen']
-          : ['Hindringen', 'Spesifiseringen av kravet (punkt\u00a033.6.1)']
+        forutsetningen
+          ? ['Kravet om antall dager punkt', 'Årsakssammenheng punkt']
+          : ['Årsakssammenheng punkt', 'Kravet om antall dager punkt']
       );
     }
   );
@@ -979,16 +1013,20 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
 
   // Arbeidsvalget i #2145, etter LV-U41 og MM-U50 (LV-U71).
   const vederlaget = (s: ReturnType<typeof sak>) => vederlag(s);
-  const fristen = (s: ReturnType<typeof sak>) =>
+  const svaretPaaFristen = (s: ReturnType<typeof sak>) =>
     svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]);
   it.each([
     ['vederlaget', 'avslått', vederlaget, 'avslaatt', true],
     ['vederlaget', 'prekludert', vederlaget, 'godkjent', false],
-    ['fristen', 'avslått', fristen, 'avslaatt', true],
-    ['fristen', 'prekludert', fristen, 'godkjent', false],
+    ['fristen', 'avslått', svaretPaaFristen, 'avslaatt', true],
+    ['fristen', 'prekludert', svaretPaaFristen, 'godkjent', false],
   ])(
     'svaret på %s har ikke noe felt for begrunnelsen av forholdet fra et tidligere brev (%s), og avviser en begrunnelse for det (#2145, LV-U41, MM-U50)',
-    (_n, _grunn, svaret, resultat, iTide) => {
+    (navn, _grunn, svaret, resultat, iTide) => {
+      const meldingen =
+        navn === 'fristen'
+          ? 'Brevet har ikke punktet utdypningen gjelder («forholdet»).'
+          : 'Punktet «Forholdet» i brevet har ingen begrunnelse.';
       const s = sakMedKrav();
       s.send('BH', { type: 'brev', svar: [forhold(s, resultat, iTide)] });
       expect(
@@ -996,7 +1034,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
           type: 'brev',
           svar: [{ ...svaret(s), utdypninger: { forholdet: BEGRUNNELSE } }],
         })?.melding
-      ).toBe('Punktet «Forholdet» i brevet har ingen begrunnelse.');
+      ).toBe(meldingen);
       const rad = s.send('BH', { type: 'brev', svar: [svaret(s)] });
       expect(
         tekst(rad).map((a) => a.punkt),
@@ -1119,7 +1157,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
       iDelen('vederlag', INNLEDNING_VEDERLAG),
       ...punktene(1),
       iDelen('frist', INNLEDNING_FRIST),
-      HINDRET_FOERST(3),
+      HINDRET(3).replace('(punkt\u00a033.1)', '(NS 8407 punkt\u00a033.1)'),
       `4. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\n${SPESIFISERING_JA}`,
       '5. Dagene for frist Sluttfristen\n\nFor frist Sluttfristen godkjenner byggherren 20 dager.',
       `6. Forbehold\n\n${forbeholdet}\n\n${FORBEHOLD_FOR.vederlag}`,

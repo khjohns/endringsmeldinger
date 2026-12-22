@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import type { Journalrad } from '../typer.ts';
+import { partensTekster } from '../format/blanketten.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { visning } from '../utledning/visning.ts';
@@ -17,15 +18,14 @@ import {
   FRISTKRAV,
   FRIST_FULLT,
   I_SAKEN,
-  MOT,
   PAABEROPELSE,
-  SLUTTFRISTEN_20,
   fristforlengelse,
   laast,
   sak,
   svar,
   tekst,
   utenFelt,
+  VARSLER_OG_KREVER_FRIST,
 } from './brevsak.ts';
 
 describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U29, LV-U18)', () => {
@@ -46,11 +46,11 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   const fristsvar = (s: ReturnType<typeof sak>, vurderinger: Data, resultat: Data) =>
     s.send('BH', { type: 'brev', svar: [svar('frist', s.krav('frist'), vurderinger, resultat)] });
 
-  it('forespørselen har setning 1 i LV-U18 i punktet «1. Forespørselen», uten dager og uten oppgitt dato (U-3 i BF-47)', () => {
+  it('forespørselen ber om dagene eller begrunnelsen og sier fristen og følgen, i delen «1 Forespørselen», uten dager og uten oppgitt dato (U-3 i BF-47, LV-U84 punkt 18, BL-26)', () => {
     const { rad } = medForesporsel();
-    expect(tekst(rad).map((a) => a.overskrift)).toEqual(['1. Forespørselen']);
+    expect(tekst(rad).map((a) => a.overskrift)).toEqual(['1 Forespørselen']);
     expect(laast(rad)).toEqual([
-      `1. Forespørselen\n\nByggherren ber etter NS 8407 punkt\u00a033.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet ${I_SAKEN}. Svarer ikke totalentreprenøren, tapes kravet på fristforlengelse. Har totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.`,
+      `1 Forespørselen\n\nByggherren ber etter NS 8407 punkt\u00a033.6.2 totalentreprenøren angi og begrunne det antall dager totalentreprenøren krever som fristforlengelse som følge av forholdet ${I_SAKEN}.\n\nHar totalentreprenøren ikke grunnlag for å beregne kravet, skal totalentreprenøren i stedet begrunne hvorfor grunnlaget ikke foreligger.\n\nTotalentreprenøren skal svare uten ugrunnet opphold etter mottak av forespørselen. Svarer ikke totalentreprenøren innen denne fristen, tapes kravet på fristforlengelse.`,
     ]);
     expect(rad.data.opplysninger).toBeUndefined();
   });
@@ -61,7 +61,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const setningenEtterLvU18 = (rad: Journalrad) => utenOverskrift(tekst(rad)[0]);
     const forbeholdet = (rad: Journalrad) => {
       const punkt = tekst(rad)[1];
-      expect(punkt?.overskrift, 'U-3 i BF-47: forbeholdet står i punkt 2').toBe('2. Forbehold');
+      expect(punkt?.overskrift, 'U-3 i BF-47: forbeholdet står i del 2').toBe('2 Forbehold');
       return utenOverskrift(punkt);
     };
     const forholdssvar = (s: ReturnType<typeof sak>, vurderinger: Data) =>
@@ -73,20 +73,20 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       const rad = s.send('BH', foresporsel);
       expect(forbeholdet(rad)).toBe(
         [
-          'Byggherren fastholder prinsipalt at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent, jf. innsigelsen i brev K201-KOE-017-02 av 3. oktober 2026.',
-          'Subsidiært fastholder byggherren avslaget av kravet på endringsordre, jf. svaret i brev K201-KOE-017-02 av 3. oktober 2026.',
+          'Byggherren fastholder innsigelsen i brev 2 av 3. oktober 2026 om at varselet i brev 1 av 2. oktober 2026 kom for sent (punkt\u00a032.2).',
+          'Byggherren fastholder avslaget i brev 2 av 3. oktober 2026 av kravet på endringsordre.',
           'Forespørselen sendes for det tilfellet at innsigelsene ikke fører frem.',
         ].join(' ')
       );
     });
 
-    it('LV-U77: et avslått forhold står prinsipalt også uten påberopelsen etter § 33.4', () => {
+    it('LV-U77: et avslått forhold fastholdes også uten påberopelsen etter § 33.4', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
       forholdssvar(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
       const rad = s.send('BH', foresporsel);
       expect(forbeholdet(rad)).toBe(
-        'Byggherren fastholder prinsipalt avslaget av kravet på endringsordre, jf. svaret i brev K201-KOE-017-02 av 3. oktober 2026. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'
+        'Byggherren fastholder avslaget i brev 2 av 3. oktober 2026 av kravet på endringsordre. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'
       );
     });
 
@@ -97,7 +97,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       s.send('TE', PAABEROPELSE);
       const rad = s.send('BH', foresporsel);
       expect(forbeholdet(rad)).toBe(
-        'Byggherren fastholder prinsipalt at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent, jf. innsigelsen i brev K201-KOE-017-02 av 3. oktober 2026. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'
+        'Byggherren fastholder innsigelsen i brev 2 av 3. oktober 2026 om at varselet i brev 1 av 2. oktober 2026 kom for sent (punkt\u00a032.2). Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'
       );
     });
 
@@ -130,7 +130,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       expect(
         tekst(rad).map((a) => a.overskrift),
         'U-3 i BF-47: uten innsigelser har brevet bare punktet med forespørselen'
-      ).toEqual(['1. Forespørselen']);
+      ).toEqual(['1 Forespørselen']);
       expect(setningenEtterLvU18(rad)).not.toContain('fastholder');
     });
   });
@@ -310,12 +310,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     expect(
       laast(rad)
         .join('\n\n')
-        .match(/^(Prinsipalt|Subsidiært|Videre subsidiært).*$/gm)
+        .match(/^Del .* gjelder bare dersom .*$/gm)
     ).toEqual([
-      'Prinsipalt',
-      `Subsidiært, hvis ${MOT.varselet('33.4')} ikke fører frem`,
-      `Videre subsidiært, hvis heller ikke ${MOT.forespoerselssvaret} fører frem`,
-      `Videre subsidiært, hvis heller ikke ${MOT.forespoerselssvaret} fører frem`,
+      'Del 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.',
+      'Del 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem og innsigelsen om for sent svar på forespørselen etter punkt\u00a033.6.2 (del 3) ikke fører frem.',
     ]);
   });
 
@@ -407,12 +405,11 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const { s } = medForesporsel();
     const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     expect(laast(krav)).toEqual([
-      'Kravet er svar på byggherrens forespørsel etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026.',
-      // #2857: «NS 8407» står bare første gang i brevet.
-      '1. Varselet om fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter punkt\u00a033.4.',
-      fristforlengelse(2),
-      '3. Begrunnelse',
+      '1 Fristforlengelse\n\nTotalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4. Totalentreprenøren krever fristforlengelse. Kravet er svar på byggherrens forespørsel (NS 8407 punkt\u00a033.6.2 annet ledd bokstav a).\n\nFrist\tKrevd\nSluttfristen\t20 dager\n\nTotalentreprenørens begrunnelse',
     ]);
+    expect(krav.data.deres_ref, 'LV-U84 punkt 19: brevet viser til forespørselen').toContain(
+      'K201-KOE-017-02'
+    );
     const kravId = s.krav('frist');
     expect(
       s.avvist('BH', {
@@ -455,7 +452,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     ).toBeNull();
   });
 
-  it('VS-U17: «svaret kom for sent» etter § 33.6.2 tredje ledd avslår kravet prinsipalt, med teksten i setning 4', () => {
+  it('VS-U17: «svaret kom for sent» etter § 33.6.2 tredje ledd avslår kravet prinsipalt, med forespørselen svaret gjelder', () => {
     const { s } = medForesporsel();
     s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     const kravId = s.krav('frist');
@@ -471,7 +468,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       i_tide: false,
     });
     expect(laast(rad).join('\n\n')).toContain(
-      '1. Svaret på forespørselen (punkt\u00a033.6.2)\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens svar på forespørselen etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      '2 Svaret på forespørselen\n\nSvaret punkt\u00a033.6.2 Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen i brev 2 av 3. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
     expect((rad.data.svar as Data[])[0].utregning).toMatchObject({
       frister: [{ resultat: 'avslaatt' }],
@@ -499,15 +496,21 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     );
   });
 
-  it('begrunnelsen etter annet ledd b har setning 2 i LV-U18 og TEs tekst som utdypning', () => {
+  it('begrunnelsen etter annet ledd b sier at grunnlaget mangler, med totalentreprenørens tekst (LV-U84 punkt 19, eksempel 12 B)', () => {
     const { rad, b } = medBegrunnelse();
-    expect(tekst(rad)).toEqual([
-      {
-        gjelder: b,
-        laast:
-          'Totalentreprenøren svarer på byggherrens forespørsel etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 at grunnlaget for å beregne kravet ikke foreligger (punkt\u00a033.6.2 annet ledd b).',
-        utdypning: begrunnelseB,
-      },
+    expect(tekst(rad).map((a) => [a.gjelder, a.laast])).toEqual([
+      [
+        b,
+        '1 Grunnlaget for å beregne kravet\n\nTotalentreprenøren har ikke grunnlag for å beregne kravet om fristforlengelse (NS 8407 punkt\u00a033.6.2 annet ledd bokstav b).\n\nTotalentreprenørens begrunnelse',
+      ],
+    ]);
+    expect(
+      tekst(rad)
+        .flatMap(partensTekster)
+        .map((t) => t.tekst)
+    ).toEqual([begrunnelseB]);
+    expect(rad.data.deres_ref, 'LV-U84 punkt 19: svaret viser til forespørselen').toEqual([
+      'K201-KOE-017-02',
     ]);
   });
 
@@ -552,7 +555,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   it('et krav etter begrunnelsen svarer ikke på forespørselen, og § 33.6.1 gjelder (femte ledd)', () => {
     const { s } = medBegrunnelse();
     const krav = s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    expect(laast(krav)).toEqual(SLUTTFRISTEN_20);
+    expect(laast(krav).at(-1)).toBe(fristforlengelse(2, 20, VARSLER_OG_KREVER_FRIST));
   });
 
   it('VS-U88 punkt 8: svaret på det første kravet etter begrunnelsen påberoper at den kom for sent, uten en innsigelse først', () => {
@@ -568,7 +571,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     );
     expect(p).toMatchObject({ gjelder: b, i_tide: false });
     expect(laast(rad).join('\n\n')).toContain(
-      'Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen etter NS 8407 punkt\u00a033.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.'
+      'Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen i brev 2 av 3. oktober 2026 kom for sent.'
     );
   });
 
@@ -607,7 +610,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         ],
       });
       expect(laast(rad).join('\n\n')).toContain(
-        '1. Svaret på forespørselen (punkt\u00a033.6.2)\n\nByggherren gjør gjeldende at totalentreprenørens begrunnelse i brev K201-KOE-017-03 av 4. oktober 2026 ikke er et svar på forespørselen etter NS 8407 punkt\u00a033.6.2 annet ledd.'
+        '2 Svaret på forespørselen\n\nSvaret punkt\u00a033.6.2 Byggherren gjør gjeldende at totalentreprenørens begrunnelse i brev 3 av 4. oktober 2026 ikke er et svar på forespørselen etter punkt\u00a033.6.2 annet ledd.'
       );
       expect(rad.data.deres_ref, 'LV-U49: brevet med begrunnelsen').toEqual([
         'K201-KOE-017-03',
@@ -632,20 +635,21 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       expect((svaret.utregning as { frister: Data[] }).frister[0].resultat).toBe('avslaatt');
     });
 
-    const subsidiaertTilVarselet = `Subsidiært, hvis ${MOT.varselet('33.4')} ikke fører frem`;
+    const forutsetterVarselet =
+      'Del 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.';
     it.each([
       [
         'standpunktet om at begrunnelsen ikke er et svar',
         { begrunnelse_ikke_svar: true },
-        'Byggherren gjør gjeldende at totalentreprenørens begrunnelse i brev K201-KOE-017-03 av 4. oktober 2026 ikke er et svar på forespørselen etter punkt 33.6.2 annet ledd.',
+        'Byggherren gjør gjeldende at totalentreprenørens begrunnelse i brev 3 av 4. oktober 2026 ikke er et svar på forespørselen etter punkt\u00a033.6.2 annet ledd.',
       ],
       [
         'kontrollsak: standpunktet om at begrunnelsen ikke kom for sent',
         { foresporsel_svar_ok: true },
-        'Byggherren gjør ikke gjeldende at totalentreprenørens svar på forespørselen etter punkt 33.6.2 i brev K201-KOE-017-02 av 3. oktober 2026 kom for sent.',
+        'Byggherren gjør ikke gjeldende at totalentreprenørens svar på forespørselen i brev 2 av 3. oktober 2026 kom for sent.',
       ],
     ])(
-      'KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står %s i laget etter den, med lagslinje (VS-U95)',
+      'KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står %s i laget etter den, og brevet sier hva det forutsetter (VS-U95, LV-U107)',
       (_n, standpunktet, teksten) => {
         const { s } = medKravEtterBegrunnelsen();
         const rad = fristsvar(
@@ -661,9 +665,9 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
           lag: 2,
         });
         const punktene = laast(rad);
-        expect(punktene[1]).toMatch(/^1\. Varselet om fristforlengelse[^\n]*\n\nPrinsipalt\n\n/);
+        expect(punktene[1]).toMatch(/^2 Varsel om fristforlengelse\n\nVarselet /);
         expect(punktene[2]).toBe(
-          `2. Svaret på forespørselen (punkt\u00a033.6.2)\n\n${subsidiaertTilVarselet}\n\n${teksten}`
+          `3 Svaret på forespørselen\n\n${forutsetterVarselet}\n\nSvaret punkt\u00a033.6.2 ${teksten}`
         );
       }
     );
@@ -681,15 +685,15 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
           .map((p) => p.split('\n\n').slice(0, 2))
       ).toEqual([
         [
-          '1. Svaret på forespørselen (punkt 33.6.2)',
-          expect.stringMatching(/^Byggherren gjør gjeldende at totalentreprenørens begrunnelse/),
+          '2 Svaret på forespørselen',
+          expect.stringContaining('gjør gjeldende at totalentreprenørens begrunnelse'),
         ],
+        ['3 Kravet om antall dager', expect.stringContaining('Byggherren gjør ikke gjeldende')],
+        ['4 Vilkår for fristforlengelse', expect.stringMatching(/^Årsakssammenheng /)],
         [
-          '2. Spesifiseringen av kravet (punkt 33.6.1)',
-          expect.stringMatching(/^Byggherren gjør ikke gjeldende/),
+          '5 Fristforlengelse',
+          'Del 5 gjelder bare dersom forholdet har hindret fremdriften (del 4).',
         ],
-        ['3. Hindringen', 'Prinsipalt'],
-        ['4. Dagene for frist Sluttfristen', `Subsidiært, hvis ${MOT.hindringen} ikke fører frem`],
       ]);
     });
 
@@ -824,12 +828,12 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         { frist_varsel_ok: false, foresporsel_svar_ok: false },
         { resultat: 'avslaatt', godkjent_dager: 0 }
       );
-      expect(gjentatt.match(/jf\. innsigelsen i brev K201-KOE-017-05/g)).toHaveLength(2);
+      expect(gjentatt.match(/jf\. innsigelsen i brev 5 av/g)).toHaveLength(2);
       const oppgitt = tekstPaaV2(
         { frist_varsel_ok: true, foresporsel_svar_ok: true },
         { resultat: 'godkjent', godkjent_dager: 25 }
       );
-      expect(oppgitt.match(/gir opp innsigelsen i brev K201-KOE-017-05/g)).toHaveLength(2);
+      expect(oppgitt.match(/gir opp innsigelsen i brev 5 av/g)).toHaveLength(2);
     });
 
     it('VS-U95: en lest rad med standpunktet i svaret på en senere kravversjon gjør saken ikke forstått', () => {

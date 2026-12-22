@@ -7,8 +7,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { partensTekster } from '../../kjerne/format/blanketten.ts';
 import { utledJournal } from '../../kjerne/kommandoer/skriving.ts';
-import type { Journalrad } from '../../kjerne/typer.ts';
+import type { Avsnitt, Journalrad } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { bygg } from '../../kjerne/tester/baner.ts';
 import { avvikFraFormatet, utenAvsnitt } from '../../kjerne/tester/formatprove.ts';
@@ -239,10 +240,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     const lest = await journalen(o, bane.sakId);
     expect(utledJournal(lest, KJERNE).forstaatt).toBe(true);
     const kravet = lest.at(-1)!.data as {
-      brevtekst: { punkt?: string; utdypning?: string }[];
+      brevtekst: Avsnitt[];
       dokumentasjon: { vedlegg_id: string }[];
     };
-    expect(kravet.brevtekst.find((a) => a.punkt === 'forbehold')?.utdypning).toBe(forbehold);
+    expect(
+      kravet.brevtekst.flatMap(partensTekster).find((t) => t.noekkel === 'forbehold')?.tekst
+    ).toBe(forbehold);
     expect(kravet.dokumentasjon.map((v) => v.vedlegg_id)).toContain(plan);
   });
 
