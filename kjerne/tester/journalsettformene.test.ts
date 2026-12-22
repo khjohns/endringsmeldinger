@@ -10,8 +10,6 @@ import { dagensForloep, formerSomMangler, settet, type FastForloep } from './jou
 /** Et forløp med én rad, for prøvene av formene. */
 const medData = (data: Record<string, unknown>): FastForloep => ({
   forloep: 'F',
-  projeksjonsversjon: 1,
-  regelversjon: 1,
   saker: { 'KOE-1': [{ event_type: 'x', format: 1, data } as Journalrad] },
 });
 
@@ -27,6 +25,15 @@ describe('formene et forløp mangler i settet', () => {
   const mangler = (data: Record<string, unknown>) => [
     ...formerSomMangler([fast], [medData(data)]).keys(),
   ];
+
+  it('en tekst på ett ord og summen av et vedlegg gir ingen ny form', () => {
+    const med = (tekst: string, sum: string) =>
+      medData({ tekst, vedlegg: [{ innhold_sha256: sum }] });
+    expect(
+      formerSomMangler([med('En setning.', '1'.repeat(64))], [med('varselet', 'a1'.repeat(32))])
+        .size
+    ).toBe(0);
+  });
 
   it('samme felt med andre tall og tekster gir ingen ny form', () => {
     expect(mangler({ art: 'krav', dager: 7, id: '2', grunn: 'for_sent' })).toEqual([]);

@@ -7,17 +7,19 @@ import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { lagretLesning, lesningene, navnet, settet } from './journalsett.ts';
+import { filene, forloepeneI, lagretLesning, lesningeneI } from './journalsett.ts';
 
-const SETTET = settet();
+const FORLOEPENE = filene().flatMap((fil) =>
+  forloepeneI(fil).map((f) => [`${f.forloep} i ${fil}.jsonl`, f] as const)
+);
 
 describe('de faste journalene (#1058)', () => {
-  it('settet har journaler, og hvert forløp har sitt eget navn', () => {
-    expect(SETTET.length).toBeGreaterThan(0);
-    expect(new Set(SETTET.map(navnet)).size).toBe(SETTET.length);
+  it('settet har journaler, og hvert forløp står én gang i fila', () => {
+    expect(FORLOEPENE.length).toBeGreaterThan(0);
+    expect(new Set(FORLOEPENE.map(([navn]) => navn)).size).toBe(FORLOEPENE.length);
   });
 
-  it.each(SETTET.map((f) => [navnet(f), f] as const))('%s blir forstått og vist', (_navn, f) => {
+  it.each(FORLOEPENE)('%s blir forstått og vist', (_navn, f) => {
     for (const journal of Object.values(f.saker)) {
       const u = utledJournal(journal, KJERNE);
       expect(u.begrensninger).toEqual([]);
@@ -26,7 +28,10 @@ describe('de faste journalene (#1058)', () => {
     }
   });
 
-  it('utledningen sier det samme om sakene som før (ellers: journalsett.ts --les-paa-nytt, og si i PR-en hvilke saker som leses annerledes og hvorfor)', () => {
-    expect(lesningene(SETTET)).toEqual(lagretLesning());
-  });
+  it.each(filene())(
+    '%i.jsonl: utledningen sier det samme om sakene som før (ellers: journalsett.ts --les-paa-nytt, og si i PR-en hvilke saker som leses annerledes og hvorfor)',
+    (fil) => {
+      expect(lesningeneI(fil)).toEqual(lagretLesning(fil));
+    }
+  );
 });
