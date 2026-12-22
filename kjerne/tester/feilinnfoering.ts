@@ -11766,6 +11766,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['ider.length > 0 && ', '']],
     mal: ['tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost'],
   },
+  {
+    id: 'F3098m',
+    feilklasse:
+      'et avslag som alene erstatter en post med beløp, mangler tillegget (EO-U59 regel 8, EO-U61)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['(erstatterVederlag ? g.nye.at(-1) : undefined)', 'undefined']],
+    mal: ['et avslag som alene erstatter en post med beløp, har tillegget'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

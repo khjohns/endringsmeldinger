@@ -53,7 +53,7 @@ export interface EndringsordrenITellingen {
   postene: { medBeloep: string[]; utenBeloep: string[]; fradragUtenBeloep: string[] };
   /** Overslagene i `postene.utenBeloep` (EO-U49 punkt 24), i øre. */
   overslagene: Oere[];
-  /** Tilleggene (EO-U61), etter ID-en til posten tillegget står ved. */
+  /** Tilleggene (EO-U61), etter ID-en til posten eller avslaget tillegget står ved. */
   tilleggene: Map<string, TilleggetIGruppen>;
   /** Minst én post om fristen som ikke er erstattet, gir flere enn 0 dager (EO-U59 regel 5). */
   girFristforlengelse: boolean;
@@ -182,7 +182,7 @@ function tilleggetForGruppen(
   erstattede: readonly IGruppenForTillegget[],
   sammeOmfang: boolean
 ): Oere | null {
-  if (!sammeOmfang || !erstattede.length || !nye.some((x) => x.art === 'post')) return null;
+  if (!sammeOmfang || !erstattede.length) return null;
   const poster = [...nye, ...erstattede].flatMap((x) => (x.art === 'post' ? [x] : []));
   const [forste] = poster;
   for (const p of poster)
@@ -222,9 +222,10 @@ function gjelderBare(kravene: ReadonlySet<string>, { gjelder }: NyttUtsagn): boo
 type Bestridt = ReadonlyMap<string, { utsagn: IGruppenForTillegget; kravene: readonly string[] }>;
 
 /**
- * Tilleggene i endringsordren etter EO-U61, etter plassen til posten tillegget står ved, som er den
- * siste posten i gruppen. Utsagnene som erstatter, og det de erstatter, står i grupper, og grupper
- * som overlapper, slås sammen. En gruppe med bare avslag har ikke noe tillegg.
+ * Tilleggene i endringsordren etter EO-U61, etter plassen til utsagnet tillegget står ved: den siste
+ * posten i gruppen, eller det siste avslaget når bare avslag erstatter en post om vederlag (EO-U59
+ * regel 8). Utsagnene som erstatter, og det de erstatter, står i grupper, og grupper som overlapper,
+ * slås sammen.
  */
 export function tilleggeneIEndringsordren(
   nye: readonly NyttUtsagn[],
@@ -242,9 +243,14 @@ export function tilleggeneIEndringsordren(
   });
   const tilleggene = new Map<number, TilleggetIGruppen>();
   for (const g of grupper) {
-    const siste = g.nye.filter((i) => nye[i].art === 'post').at(-1);
-    if (siste === undefined) continue;
     const erstattede = [...g.erstattet].flatMap((id) => bestridt.get(id) ?? []);
+    const erstatterVederlag = erstattede.some(
+      ({ utsagn: x }) => x.art === 'post' && x.spor === 'vederlag'
+    );
+    const siste =
+      g.nye.filter((i) => nye[i].art === 'post').at(-1) ??
+      (erstatterVederlag ? g.nye.at(-1) : undefined);
+    if (siste === undefined) continue;
     const kravene = new Set(erstattede.flatMap((e) => e.kravene));
     const utsagnene = g.nye.map((i) => nye[i]);
     tilleggene.set(siste, {

@@ -495,6 +495,30 @@ describe('raden for en endringsordre', () => {
     expect(r.hele_prosjektet.frist).toMatchObject({ krav: 0, endringsordrer: 1 });
   });
 
+  it('et avslag som alene erstatter en post med beløp, har tillegget, og brevet oppgir det samme (EO-U59 regel 8, EO-U61)', async () => {
+    const steg = bevissaken('F-3175-1');
+    const { poster, ...siste } = steg[5];
+    const [{ gjelder, erstatter }] = poster as { gjelder: string[]; erstatter: string[] }[];
+    const forloep = [
+      ...steg.slice(0, 5),
+      {
+        ...siste,
+        poster: [],
+        avslag: [{ gjelder: gjelder[0], navn: 'A1', erstatter }],
+      },
+    ];
+    const r = await rapportFor(forloep);
+    expect(eoen(r, siste.sak as string).avslag).toMatchObject([
+      { tillegg: { beloep: -180_000, erstattet: [{ id: 'V1' }] } },
+    ]);
+    const k = await kjoert(forloep);
+    const sakene = await k.sakene();
+    const brevet = JSON.stringify(sakene.map((s) => s.lest)).replaceAll('\u00a0', ' ');
+    expect(brevet.match(/Tillegget [^"\\]*/g)).toEqual([
+      'Tillegget samlet for det som erstatter V1 i endringsordre EO-14, er −180 000 kr.',
+    ]);
+  });
+
   it('tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)', async () => {
     const steg = bevissaken('F-3175-1');
     const siste = steg[5];

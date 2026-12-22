@@ -395,7 +395,7 @@ function erstatningen(
       utsagn: erstattede.map((e) => e.x.omtale),
       saker: [...new Set(erstattede.map((e) => e.sak.omtalt))],
       tillegg: tillegget?.tillegg ?? null,
-      ...(tillegget && tillegget.antallNye > 1
+      ...(tillegget && (tillegget.antallNye > 1 || !('spor' in p))
         ? { gruppen: tillegget.erstattet.map((id) => bestridt.get(id)!.x.omtale) }
         : {}),
       ...(fradragetStaar ? { fradragetStaar } : {}),
