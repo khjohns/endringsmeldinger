@@ -280,6 +280,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U106](../../plans/vedtak.md#lv-u106) | — | — | BF-54 |
 | [LV-U113](../../plans/vedtak.md#lv-u113) | — | — | BF-54 |
 | [LV-U114](../../plans/vedtak.md#lv-u114) | — | — | BF-54 |
+| [LV-U115](../../plans/vedtak.md#lv-u115) | — | — | BF-54 |
 | [MM-U1](../../plans/vedtak.md#mm-u1) | — | — | BF-20 |
 | [MM-U2](../../plans/vedtak.md#mm-u2) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
 | [MM-U9](../../plans/vedtak.md#mm-u9) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |

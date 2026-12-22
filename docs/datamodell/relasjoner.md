@@ -189,6 +189,7 @@ erDiagram
     }
     koe_projects {
         nvarchar_100 id PK
+        uniqueidentifier samleprosjekt_id FK
     }
     koe_prosjekt_med_saker {
         nvarchar_100 prosjekt_id PK, FK
@@ -225,6 +226,10 @@ erDiagram
     koe_sakstype {
         nvarchar_40 sakstype PK
         nvarchar_3 kode FK
+    }
+    koe_samleprosjekt {
+        uniqueidentifier id PK
+        nvarchar_103 nummernoekkel UK
     }
     koe_skrivetidspunkt {
         smallint oekt PK
@@ -370,6 +375,7 @@ erDiagram
     koe_catenda_contract_teams |o..o{ koe_vedlegg_uten_sak : "lastet_opp_team"
     koe_projects ||--o{ koe_kontraktsfrist : "prosjekt_id"
     koe_projects ||--o| koe_kontraktssum : "prosjekt_id"
+    koe_samleprosjekt |o--o{ koe_projects : "samleprosjekt_id"
     koe_projects ||--o| koe_kontraktsparter : "prosjekt_id"
     koe_kontraktsparter ||--o{ koe_kopimottaker : "prosjekt_id"
     koe_kontraktsparter ||--o{ koe_partsopplysninger : "prosjekt_id"
@@ -476,6 +482,7 @@ erDiagram
 | `koe.vedlegg_uten_sak.lastet_opp_team` | `koe.catenda_contract_teams.team_id` | uten fremmednøkkel | mange til én | Teamet som ser og sletter vedlegget til saken er opprettet. Basen avviser et vedlegg uten team (CLAUDE.md). | — | L 02.11: migrasjonen. |
 | `koe.kontraktsfrist.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet fristen gjelder i. ID-en, kontraktens nummer og navnet er hver unike i prosjektet (GFK-U18, #721). | — | L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`. |
 | `koe.kontraktssum.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet kontraktssummen gjelder i. Uten rad kan satsen av kontraktssummen ikke regnes (GFK-U3). | — | L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`. |
+| `koe.projects.samleprosjekt_id` | `koe.samleprosjekt.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet kontrakten hører til. Uten verdi er kontrakten ikke ført på et prosjekt (#3244). | — | K 22.12: katalogen og `server/tester/samleprosjekt.test.ts`. |
 | `koe.kontraktsparter.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet navnene gjelder i. Uten rad har prosjektet ingen navn på partene (#1398). | — | L 30.10: migrasjonen. K 30.10: `server/tester/prosjekter.test.ts`. |
 | `koe.kopimottaker.prosjekt_id` | `koe.kontraktsparter.prosjekt_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Kontrakten kopilisten gjelder i (LV-U88). | — | Migrasjonen `20261129100000_brevhode.sql`. |
 | `koe.partsopplysninger.prosjekt_id` | `koe.kontraktsparter.prosjekt_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Kontrakten opplysningene om parten gjelder i (#2937). | — | Migrasjonen `20261214100000_partsopplysninger.sql`. |
@@ -676,6 +683,7 @@ flowchart LR
 | `koe.stillingstittel` | — | — | — |
 | `koe.hr_kopi` | — | — | — |
 | `koe.projects` | — | — | — |
+| `koe.samleprosjekt` | — | — | — |
 | `koe.app_project_memberships` | C26 | — | — |
 | `koe.catenda_contract_teams` | C18, C19 | — | — |
 | `koe.catenda_project_configs` | — | — | — |

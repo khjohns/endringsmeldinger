@@ -164,6 +164,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
     ]);
   });
 
+  it('lar kontraktene fra før stå uten prosjekt (#3244)', async () => {
+    const svar = await oppgradert.pool.request().query(
+      `SELECT id, organisasjon_id, is_active, samleprosjekt_id, oekonomi_status_ved_registrering
+         FROM koe.projects ORDER BY id`
+    );
+    const fraFoer = {
+      organisasjon_id: 'org',
+      is_active: true,
+      samleprosjekt_id: null,
+      oekonomi_status_ved_registrering: null,
+    };
+    expect(svar.recordset).toEqual([
+      { id: 'p_koblet', ...fraFoer },
+      { id: 'p_markoer', ...fraFoer },
+    ]);
+  });
+
   it('avviser den tomme Catenda-ID-en etter oppgraderingen', async () => {
     const svar = avvisning(
       oppgradert.pool
