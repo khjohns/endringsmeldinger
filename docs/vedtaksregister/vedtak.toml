@@ -46829,3 +46829,23 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Dagens regel står, og beløpene som holdes utenfor, vises i parentes (S-6 A).'''
+
+[[gruppe.vedtak]]
+id = "MM-U77"
+dato = 2026-12-22
+hvem = "oppdragsgiver"
+kilde = ["#3185"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt i tekst av orkestratoren 22.12, ordrett, med navnet på systemet byttet ut i klammen: «Skal fakturert beløp og rest bli i [økonomisystemet]? Jeg anbefaler ja.» Begrunnelsen over spørsmålet, ordrett: «Fører løsningen det også, får dere to regnskap som kan vise ulike tall.» Det ble ikke stilt noe annet alternativ.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 22.12, ordrett: «Ja slik du anbefaler.» Lest som A, med teksten til grensen i [#3185](https://github.com/khjohns/endringsmeldinger/issues/3185#issuecomment-7939375220).'''
+folge = '''
+I tråd med OV-U115 punkt 13, som sier: «Beløpet etter en beregningsregel avregnes utenfor løsningen.»'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Løsningen fører ikke fakturert beløp eller rest. Det blir i virksomhetens økonomisystem.'''
+anbefalt = true
