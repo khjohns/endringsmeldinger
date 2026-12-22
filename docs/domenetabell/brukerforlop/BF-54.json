@@ -1,7 +1,7 @@
 {
   "id": "BF-54",
   "tittel": "Drift registrerer en entreprisekontrakt og gjør den klar til bruk",
-  "brukerhistorie": "Den som drifter Termino, får en bestilling fra et prosjekt og registrerer entreprisekontrakten. Drift finner prosjektet på byggherrens prosjektnummer, skriver inn kontrakten og velger Catenda-prosjektet, biblioteket og mappen. Termino foreslår kontraktsforkortelsen. Siden for kontrakten viser hva som mangler før partene kan bruke den, og drift retter det der. Prosjektopplysningene kommer fra Agresso når de finnes, og ellers registrerer drift dem og kobler prosjektet senere. Blir prosjektet sperret i Agresso, kan kontrakten flyttes til et annet nummer. Brevene som er sendt, endres ikke.",
+  "brukerhistorie": "Den som drifter Termino, får en bestilling fra et prosjekt og registrerer entreprisekontrakten. Drift finner prosjektet på byggherrens prosjektnummer, skriver inn kontrakten og velger Catenda-prosjektet. Biblioteket, mappen, boardet og teamene er fylt ut med standardverdier som kan endres. Termino foreslår kontraktsforkortelsen. Siden for kontrakten viser hva som mangler før partene kan bruke den, og drift retter det der. Prosjektopplysningene kommer fra Agresso når de finnes, og ellers registrerer drift dem og kobler prosjektet senere. Blir prosjektet sperret i Agresso, kan kontrakten flyttes til et annet nummer. Brevene som er sendt, endres ikke.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
@@ -107,7 +107,7 @@
             "tekst": "Flerbrukshall"
           },
           {
-            "fyll": "Totalentreprenør",
+            "fyll": "Navn på totalentreprenøren",
             "tekst": "Tømrer Høyås AS"
           },
           {
@@ -121,16 +121,22 @@
             "trykk": "Høyås flerbrukshall"
           },
           {
-            "velg": "Dokumenter"
+            "staar": "Dokumenter / Endringsmeldinger"
           },
           {
-            "velg": "Endringsmeldinger"
+            "staar": "@BYGGHERRE"
+          },
+          {
+            "kryss": "Alle teamene for totalentreprenøren"
           },
           {
             "trykk": "Registrer kontrakt"
           },
           {
             "staar": "Kontrakten er registrert som HF1."
+          },
+          {
+            "staar": "Kontrakten er klar til bruk."
           }
         ]
       },
@@ -277,6 +283,11 @@
       "dato": "2026-12-22",
       "forhold": "#3012",
       "hva": "Svarene på S-7–S-9 er ført, og prototypen versjon 11 viser dem."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3012",
+      "hva": "Prototypen versjon 12: registreringen har alle opplysningene, med standardverdier for biblioteket, mappen, boardet og teamene."
     }
   ]
 }
