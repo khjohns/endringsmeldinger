@@ -22,6 +22,12 @@ export type Fristtype = (typeof FRISTTYPER)[number];
  */
 export type Dagmulktsats = { promille: number; minstebeloep: number } | { beloepPerDag: number };
 
+/** Det promillen er av for hver type frist (GFK-U29 punkt 4). */
+export const SATSGRUNNLAG: Record<Fristtype, string> = {
+  overtakelsesfrist: 'kontraktssummen',
+  delfrist: 'verdien av delen',
+};
+
 /** Satsene for kontrakten. `null` er en sats som ikke er registrert. */
 export type Dagmulktsatser = Record<Fristtype, Dagmulktsats | null>;
 

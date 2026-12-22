@@ -69,7 +69,7 @@
  * er skriptets og basens nøkkel og står ikke i brevet.
  */
 
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { catendaId, uuidMedBindestreker } from './autorisasjon.ts';
@@ -86,6 +86,7 @@ import {
 import { feilnummer, opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
 import { lesKontraktsoversikt, type Kontrakt } from './kontraktsoversikt.ts';
 import { loggFeil } from './logg.ts';
+import { sha256 } from './sjekksum.ts';
 import { medNyttForsoekVedVranglaas } from './vranglaas.ts';
 import { webhookadresseFraMiljoe, WEBHOOKHENDELSER } from './webhook.ts';
 import { erKalenderdato } from '../kjerne/format/skjema.ts';
@@ -95,6 +96,7 @@ import { kroner } from '../kjerne/frosset/tekst.ts';
 import {
   fristtabell,
   FRISTTYPER,
+  SATSGRUNNLAG,
   STANDARDSATSER,
   type Dagmulktsats,
   type Dagmulktsatser,
@@ -598,8 +600,7 @@ export async function fjernKontraktsfrist(
 function beskrivSats(type: Fristtype, s: Dagmulktsats | null): string {
   if (!s) return '(ikke satt)';
   if ('beloepPerDag' in s) return `avtalt ${kroner(s.beloepPerDag)} per dag`;
-  const av = type === 'delfrist' ? 'verdien av delen' : 'kontraktssummen';
-  return `${s.promille} ‰ av ${av}, minst ${kroner(s.minstebeloep)}`;
+  return `${s.promille} ‰ av ${SATSGRUNNLAG[type]}, minst ${kroner(s.minstebeloep)}`;
 }
 
 function beskrivDagmulkt(f: Kontraktsfrist, { satser }: Fristtabell): string {
@@ -607,9 +608,7 @@ function beskrivDagmulkt(f: Kontraktsfrist, { satser }: Fristtabell): string {
   const verdi = f.delensVerdi === null ? '' : `, verdien av delen er ${kroner(f.delensVerdi)}`;
   const mangler = !satser[f.fristtype]
     ? 'satsen er ikke registrert'
-    : f.fristtype === 'delfrist'
-      ? 'verdien av delen mangler'
-      : 'kontraktssummen mangler';
+    : `${SATSGRUNNLAG[f.fristtype]} mangler`;
   return `dagmulktbelagt${verdi}: ${f.sats === null ? mangler : `${kroner(f.sats)} per dag`}`;
 }
 
@@ -1043,7 +1042,7 @@ export async function registrerNyKontrakt(
 /** Utgaven av kontraktsteamene i driftsskriptet, uavhengig av rekkefølgen. */
 export function teamutgave(team: readonly Kontraktsteam[]): string {
   const linjer = team.map((t) => `${t.contract_role}:${t.team_id}`).sort();
-  return createHash('sha256').update(linjer.join('\n')).digest('hex').slice(0, 12);
+  return sha256(linjer.join('\n')).slice(0, 12);
 }
 
 /**

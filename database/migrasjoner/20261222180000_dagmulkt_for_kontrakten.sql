@@ -100,10 +100,31 @@ ALTER TABLE koe.kontraktsfrist DROP CONSTRAINT kontraktsfrist_promille, kontrakt
   kontraktsfrist_beloep_per_dag, kontraktsfrist_delens_verdi;
 ALTER TABLE koe.kontraktsfrist DROP COLUMN satsgrunnlag, promille, minstebeloep, beloep_per_dag;
 GO
+-- 1 når verdien av delen mangler, eller er over 0 og gjelder en dagmulktbelagt delfrist.
+CREATE FUNCTION koe.delens_verdi_passer(
+  @fristtype nvarchar(4000),
+  @dagmulktbelagt bit,
+  @delens_verdi decimal(15, 2)
+)
+RETURNS bit WITH SCHEMABINDING AS
+BEGIN
+  IF @delens_verdi IS NULL OR (@delens_verdi > 0 AND @dagmulktbelagt = 1 AND @fristtype = N'delfrist')
+    RETURN 1;
+  RETURN 0;
+END
+GO
 ALTER TABLE koe.kontraktsfrist ADD
   CONSTRAINT kontraktsfrist_fristtype CHECK (koe.er_fristtype(fristtype) = 1),
   CONSTRAINT kontraktsfrist_delens_verdi
-    CHECK (delens_verdi IS NULL OR (delens_verdi > 0 AND dagmulktbelagt = 1 AND fristtype = N'delfrist'));
+    CHECK (koe.delens_verdi_passer(fristtype, dagmulktbelagt, delens_verdi) = 1);
+GO
+
+CREATE FUNCTION koe.dagmulktsatser_fra(@satser nvarchar(max))
+RETURNS TABLE AS
+RETURN
+  SELECT fristtype, promille, minstebeloep, beloep_per_dag
+    FROM OPENJSON(@satser) WITH (fristtype nvarchar(4000), promille decimal(9, 4), minstebeloep decimal(15, 2),
+                                 beloep_per_dag decimal(15, 2));
 GO
 
 -- `@satser` er JSON-listen med satsene i kontrakten, og en type som mangler i den, har ingen sats.
@@ -122,9 +143,7 @@ BEGIN
     THROW 52078, N'Satsene for dagmulkten er ikke en JSON-liste med objekter', 1;
   DECLARE @ny TABLE (fristtype nvarchar(4000), promille decimal(9, 4), minstebeloep decimal(15, 2),
                      beloep_per_dag decimal(15, 2));
-  INSERT @ny SELECT fristtype, promille, minstebeloep, beloep_per_dag
-    FROM OPENJSON(@satser) WITH (fristtype nvarchar(4000), promille decimal(9, 4), minstebeloep decimal(15, 2),
-                                 beloep_per_dag decimal(15, 2));
+  INSERT @ny SELECT * FROM koe.dagmulktsatser_fra(@satser);
   IF EXISTS (SELECT 1 FROM @ny WHERE koe.er_fristtype(fristtype) = 0)
      OR EXISTS (SELECT 1 FROM @ny GROUP BY fristtype HAVING COUNT(*) > 1)
     THROW 52078, N'Kontrakten har høyst én sats for overtakelsesfrister og én for delfrister', 1;
@@ -138,12 +157,8 @@ BEGIN
                       beloep_per_dag decimal(15, 2));
   INSERT @naa SELECT fristtype, promille, minstebeloep, beloep_per_dag
     FROM koe.dagmulktsats WITH (UPDLOCK, HOLDLOCK) WHERE prosjekt_id = @prosjekt;
-  DECLARE @leste TABLE (fristtype nvarchar(4000), promille decimal(9, 4), minstebeloep decimal(15, 2),
-                        beloep_per_dag decimal(15, 2));
-  INSERT @leste SELECT fristtype, promille, minstebeloep, beloep_per_dag
-    FROM OPENJSON(@lest) WITH (fristtype nvarchar(4000), promille decimal(9, 4), minstebeloep decimal(15, 2),
-                               beloep_per_dag decimal(15, 2));
-  IF EXISTS (SELECT * FROM @naa EXCEPT SELECT * FROM @leste) OR EXISTS (SELECT * FROM @leste EXCEPT SELECT * FROM @naa)
+  IF EXISTS (SELECT * FROM @naa EXCEPT SELECT * FROM koe.dagmulktsatser_fra(@lest))
+     OR EXISTS (SELECT * FROM koe.dagmulktsatser_fra(@lest) EXCEPT SELECT * FROM @naa)
     THROW 52097, N'Satsene for dagmulkten er registrert eller endret etter at de ble lest', 1;
   IF EXISTS (SELECT * FROM @naa EXCEPT SELECT * FROM @ny)
      AND EXISTS (SELECT 1 FROM koe.prosjekt_med_saker WITH (UPDLOCK, HOLDLOCK) WHERE prosjekt_id = @prosjekt)
@@ -179,7 +194,7 @@ BEGIN
     THROW 52082, N'Fristens nummer i kontrakten er tomt, over 20 tegn, har mellomrom i endene eller har kontrolltegn eller linjeskift', 1;
   IF @dato IS NULL OR @dagmulktbelagt IS NULL OR koe.er_fristtype(@fristtype) = 0
     THROW 52077, N'Fristen mangler datoen, om den er en overtakelsesfrist eller en delfrist, eller om den er dagmulktbelagt', 1;
-  IF @delens_verdi <= 0 OR (@delens_verdi IS NOT NULL AND (@dagmulktbelagt = 0 OR @fristtype <> N'delfrist'))
+  IF koe.delens_verdi_passer(@fristtype, @dagmulktbelagt, @delens_verdi) = 0
     THROW 52098, N'Verdien av delen må være over 0 og gjelder bare en dagmulktbelagt delfrist', 1;
 
   BEGIN TRANSACTION;
