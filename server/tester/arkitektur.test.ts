@@ -3,7 +3,8 @@
  * - Serveren importerer kjernen fra `kjerne/`, ikke kjernens tester (bare testene her
  *   kan, for å kjøre bevis-sakene over HTTP, #933) og ikke
  *   språkprøven (`sprakprove/` er prøvekode, CLAUDE.md) eller frontenden. Unntaket er
- *   kontrollen av kroppen i `src/lib/kontroll/`, som demoruta deler (#1526 punkt 3, #2092).
+ *   `src/lib/kontroll/`: kontrollen av kroppen, som demoruta deler (#1526 punkt 3, #2092), og
+ *   ordene i rapporten, som rapportsiden deler (#3099).
  *   `src/lib/kjernegrense.test.ts` holder den til kjernen.
  * - Ut over det bruker serveren bare Node. Testene kan i tillegg bruke Vitest.
  * - Ingen fil i `kjerne/`, `server/` eller `sprakprove/`, også `.js`, `.mjs` og
@@ -40,6 +41,7 @@
  *   fil som har lov.
  * - `pdf-lib` og `@pdf-lib/fontkit` importeres bare i `brevpdf.ts`, som lager PDF-en
  *   av brevet med skriften bygd inn (#371, #799).
+ * - `fflate` importeres bare i `xlsx.ts`, som pakker Excel-fila, og i leseren testene bruker (#3099).
  *
  * - Alderen på medlemslisten røper om et prosjekt er koblet og når listen ble
  *   hentet, så utenom testene leser bare `autorisasjon.ts` den, etter at koblingen
@@ -114,6 +116,8 @@ const TESTPAKKER = new Set(['vitest', '@typescript/native/ast', '@typescript/nat
 const PDF = new Set(['pdf-lib', '@pdf-lib/fontkit']);
 /** JWKS og JWT for innloggingen med Entra ID, bare i `entra.ts` og testen av den (#831). */
 const OIDC = new Set(['jose']);
+/** Zip-arkivet i Excel-fila for rapporten, bare i `xlsx.ts` og leseren i testene (#3099). */
+const ZIP = new Set(['fflate']);
 
 /** Filene som kan importere `mssql`. */
 function datalaget(fil: string): boolean {
@@ -140,6 +144,10 @@ export function forbudteImporter(fil: string, kilde: string): string[] {
         (PDF.has(i) && relative(SERVER, fil) === 'brevpdf.ts') ||
         (OIDC.has(i) &&
           ['entra.ts', 'tester/entra.test.ts'].includes(
+            relative(SERVER, fil).split(sep).join('/')
+          )) ||
+        (ZIP.has(i) &&
+          ['xlsx.ts', 'tester/xlsxleser.ts'].includes(
             relative(SERVER, fil).split(sep).join('/')
           )) ||
         (test && TESTPAKKER.has(i))
@@ -568,6 +576,7 @@ describe('grensene rundt TS-serveren', () => {
     ["const sql = require('mssql');", 'tester/register.test.ts'],
     ["import { PDFDocument } from 'pdf-lib';", 'levering.ts'],
     ["import fontkit from '@pdf-lib/fontkit';", 'jobber.ts'],
+    ["import { zipSync } from 'fflate';", 'rapport.ts'],
     ["import pg from 'pg';", 'lager.ts'],
     ["import type { Pool } from 'pg';", 'app.ts'],
     ["const pg = require('pg');", 'tester/testbase.ts'],
