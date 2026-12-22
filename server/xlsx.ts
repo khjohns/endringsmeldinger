@@ -58,10 +58,11 @@ const UGYLDIG_I_XML =
   // eslint-disable-next-line no-control-regex
   /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
 
+/** Teksten slik den står i cellen. */
+const lesbar = (tekst: string) => tekst.slice(0, STOERSTE_TEKST).replace(UGYLDIG_I_XML, '');
+
 const xml = (tekst: string) =>
-  tekst
-    .slice(0, STOERSTE_TEKST)
-    .replace(UGYLDIG_I_XML, '')
+  lesbar(tekst)
     // Excel leser «_x0041_» som tegnet med koden, så understreken skrives selv med koden sin.
     .replace(/_(?=x[0-9A-Fa-f]{4}_)/g, '_x005F_')
     .replaceAll('&', '&amp;')
@@ -86,7 +87,7 @@ const tallcelle = (sted: string, tall: number, stil: number) =>
 function cellen(sted: string, c: Celle): string {
   if (c === null || c === '') return '';
   if (typeof c === 'string')
-    return tekstcelle(sted, c, /^[=+\-@\t\r]/.test(c) ? STIL.sitert : STIL.vanlig);
+    return tekstcelle(sted, c, /^\s*[=+\-@]/.test(lesbar(c)) ? STIL.sitert : STIL.vanlig);
   if (typeof c === 'number')
     return tallcelle(sted, c, Number.isInteger(c) ? STIL.heltall : STIL.desimaltall);
   if ('dato' in c) return tallcelle(sted, dagnummer(c.dato), STIL.dato);

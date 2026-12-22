@@ -368,6 +368,20 @@ describe('formatet for Excel', () => {
     }
   );
 
+  it.each(['=1+1', '\f=1+1', '\v=1+1', '\n=1+1', ' =1+1', '\u0001=1+1'])(
+    'teksten %j forblir tekst når cellen redigeres',
+    (t) => {
+      const xml = filene(arbeidsbok([{ navn: 'A', bredder: [10], rader: [[t, 'Vanlig tekst']] }]));
+      const stilene = [...xml['xl/worksheets/sheet1.xml']!.matchAll(/<c [^>]*s="(\d+)"/g)].map(
+        (m) => Number(m[1])
+      );
+      const formater = xml['xl/styles.xml']!.match(/<cellXfs.*<\/cellXfs>/)![0].match(
+        /<xf .*?(?=<xf|<\/cellXfs>)/g
+      )!;
+      expect(stilene.map((i) => formater[i]!.includes('quotePrefix="1"'))).toEqual([true, false]);
+    }
+  );
+
   it('tegn med en betydning i XML bevares, og tegn XML ikke tillater, tas bort', () => {
     expect(lest(['<b> & "x"', 'a\u0001b\ud800c', 'smil 😀'])).toEqual([
       '<b> & "x"',
