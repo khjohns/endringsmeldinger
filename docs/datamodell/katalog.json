@@ -1416,6 +1416,25 @@
       "ved_sletting": "NO ACTION"
      }
     ]
+   },
+   "koe.webhookstatus": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["catenda_project_id", "uniqueidentifier", "NOT NULL"],
+     ["i_orden", "bit", "NOT NULL"],
+     ["kontrollert", "datetime2(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
    }
   }
  }
