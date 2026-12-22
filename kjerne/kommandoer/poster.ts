@@ -148,6 +148,14 @@ export function postene(
     if (p.spor === 'vederlag') {
       const feil = feilIVederlaget(p, n);
       if (feil) return formfeil(feil);
+      // EO-U67.
+      if (p.fradrag && p.saerskilt)
+        return brudd(
+          avvis(
+            'SAERSKILT_FRADRAG_UTEN_BELOEP',
+            'Et fradrag i den særskilte vederlagsjusteringen må ha et beløp. Oppgi beløpet som trekkes fra. Gjelder fradraget arbeid som går ut av kontrakten, føres det i en egen post etter enhetspriser.'
+          )
+        );
       // EO-U59 regel 7 (BM-6): et fradrag uten beløp som erstatter et bestridt fradrag, svarer på
       // kravpostene i KOE-en som bestrider det.
       if (p.fradrag && p.gjelder.length && !svarerPaaFradraget(p, bestridt))

@@ -1575,12 +1575,36 @@ export const KOMMANDOENE: Lesbar[] = [
   ['BestridtI', 'relasjon', 'sak utsagn', ['kommandoer/bestridelse.ts']],
   ['BestridtISaken', 'relasjon', 'b omtale utsagn', ['kommandoer/poster.ts']],
   ['BestridtUtsagn', 'frosset', 'fradrag id spor', ['kommandoer/bestridelse.ts']],
+  // EO-U58, EO-U65, EO-U68, EO-U69: kravposten mot et bestridt fradrag.
   [
     'typer.ts',
     'predikat',
     'etterBeregningsregel',
-    ['kommandoer/bestridelse.ts:kravetIBestridelsen'],
+    [
+      'kommandoer/bestridelse.ts:motFradragMedBeloep',
+      'kommandoer/bestridelse.ts:motFradragUtenBeloep',
+    ],
   ],
+  [
+    'Kravpost',
+    'utsagn',
+    'justert oppgjoersform',
+    ['kommandoer/bestridelse.ts:motFradragMedBeloep'],
+  ],
+  ['Kravpost', 'utsagn', 'beloep', ['kommandoer/bestridelse.ts:motFradragUtenBeloep']],
+  [
+    'spor/vederlag/utledning.ts',
+    'predikat',
+    'byggherrenHarBedtOmTilbud',
+    ['kommandoer/bestridelse.ts:motFradragUtenBeloep'],
+  ],
+  [
+    'spor/vederlag/utledning.ts',
+    'relasjon',
+    'sisteUtgaveAvKravposten',
+    ['kommandoer/bestridelse.ts:kravetMotFradraget'],
+  ],
+  ['frosset/tekst.ts', 'brevtekst', 'kroner', ['kommandoer/bestridelse.ts:motFradragUtenBeloep']],
   ['BestridtUtsagn', 'frosset', 'id', ['kommandoer/endringsordre.ts']],
   ['BestridtUtsagn', 'frosset', 'id spor', ['kommandoer/poster.ts']],
   ['Dokument', 'relasjon', 'merking', ['kommandoer/bestridelse.ts']],

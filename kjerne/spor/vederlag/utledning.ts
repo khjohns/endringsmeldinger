@@ -190,6 +190,25 @@ const sistI = (tidligere: readonly Pick<Krav, 'innhold'>[], id: string) =>
     .map((k) => kravposterI(k).find((q) => q.id === id))
     .find((q) => q !== undefined);
 
+/**
+ * Kravposten `id` slik den sto sist: i rekken, også når den er trukket (KA-U75), og ellers i det
+ * siste av kravene utenfor rekken (OV-U119).
+ */
+export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | undefined =>
+  sistI([...eldreKravFoer(sakenNaa(u), null), ...u.spor.vederlag.krav], id);
+
+/**
+ * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),
+ * også i et svar som ikke er det gjeldende.
+ */
+export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string): boolean =>
+  [...u.spor.vederlag.svar, ...u.spor.vederlag.svarUtenforRekken].some((s) =>
+    s.standpunkter.some(
+      (t) =>
+        t.art === 'oppgjoersform' && t.saerskilt === undefined && t.gjelder === id && t.kreverTilbud
+    )
+  );
+
 /** Om kravpostene `a` og `b` har samme valg av varsel. */
 const sammeValg = (a: Pick<Kravpost, 'varsel'> | undefined, b: Pick<Kravpost, 'varsel'>) =>
   a?.varsel?.art === b.varsel?.art && varseletPostenViserTil(a ?? {}) === varseletPostenViserTil(b);

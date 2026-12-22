@@ -10,8 +10,10 @@ import { sakensKode } from '../format/brevet.ts';
 import { lesJournal } from '../format/leser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
+import { byggherrenHarBedtOmTilbud, sisteUtgaveAvKravposten } from '../spor/vederlag/utledning.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
+import { kroner } from '../frosset/tekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   avvis,
@@ -22,6 +24,7 @@ import {
   type Henvisning,
   type Journalrad,
   type Kravet,
+  type Kravpost,
   type Sakskode,
 } from '../typer.ts';
 import { gjortOpp, gruppen, ikkeOpphevet, opphevedeGrupper } from '../utledning/bestridelsen.ts';
@@ -311,23 +314,71 @@ export function kravetIBestridelsen(
       'KRAVET_ER_TRUKKET',
       'Totalentreprenøren har trukket kravet om særskilt vederlagsjustering, og bestridelsen av postene om den er opphevet. Kravet kan ikke tas inn igjen i denne KOE-en.'
     );
-  // EO-U58: kravet mot et fradrag med beløp har et beløp over 0 kr.
-  if (
-    b.utsagn.some((x) => x.fradrag === 'med_beloep') &&
-    innhold.kravposter.some(etterBeregningsregel)
-  )
-    return avvis(
-      'KRAV_MOT_FRADRAGET_UTEN_BELOEP',
-      'KOE-en bestrider et fradrag med beløp, og kravet mot det er det totalentreprenøren krever i tillegg, med et fast beløp. En kravpost etter enhetspriser eller regningsarbeid hører ikke til kravet.'
-    );
-  // EO-U58: kravet mot et fradrag uten beløp har ikke et samlet beløp.
-  if (
-    b.utsagn.some((x) => x.fradrag === 'uten_beloep') &&
-    !innhold.kravposter.every(etterBeregningsregel)
-  )
+  return kravetMotFradraget(k, b.utsagn, u);
+}
+
+/**
+ * Formen på og beløpet i kravpostene mot et bestridt fradrag, i et krav som sendes fra løsningen
+ * (EO-U58). EO-U66: et krav lagt til prøves ikke mot regelen.
+ */
+function kravetMotFradraget(
+  k: Extract<Kommando, { type: 'krav' }>,
+  utsagn: readonly BestridtUtsagn[],
+  u: Utledning
+): Avvisning | null {
+  const fradrag = utsagn.find((x) => x.fradrag)?.fradrag;
+  if (!fradrag || erRegistrering(k)) return null;
+  for (const [i, p] of innholdIVederlaget({ innhold: k.innhold }).kravposter.entries()) {
+    const foer = sisteUtgaveAvKravposten(u, p.id);
+    const posten = foer ? `kravposten ${foer.betegnelse}` : `kravpost nr. ${i + 1}`;
+    const hinder =
+      fradrag === 'med_beloep'
+        ? motFradragMedBeloep(p, foer, posten)
+        : motFradragUtenBeloep(p, foer, posten, u);
+    if (hinder) return hinder;
+  }
+  return null;
+}
+
+/** EO-U58: kravposten har fast sum. EO-U68: en kravpost etter enhetspriser kan stå uendret. */
+function motFradragMedBeloep(
+  p: Kravpost,
+  foer: Kravpost | undefined,
+  posten: string
+): Avvisning | null {
+  if (!etterBeregningsregel(p)) return null;
+  const sto = foer?.oppgjoersform === 'enhetspriser';
+  if (sto && p.oppgjoersform === 'enhetspriser' && !p.justert === !foer.justert) return null;
+  return avvis(
+    'KRAV_MOT_FRADRAGET_UTEN_BELOEP',
+    `KOE-en bestrider et fradrag med beløp, så ${posten} må ha fast sum. Oppgi beløpet totalentreprenøren krever i tillegg.${
+      sto
+        ? ` Kravposten kan også stå uendret, etter ${foer.justert ? 'justerte enhetspriser' : 'enhetspriser uten justering'}.`
+        : ''
+    }`
+  );
+}
+
+/**
+ * EO-U58: kravposten har ikke fast sum. EO-U65, EO-U69: den kan ha det når byggherren har bedt om
+ * tilbud for den. EO-U68: en fast sum kan stå eller settes ned.
+ */
+function motFradragUtenBeloep(
+  p: Kravpost,
+  foer: Kravpost | undefined,
+  posten: string,
+  u: Utledning
+): Avvisning | null {
+  if (etterBeregningsregel(p) || byggherrenHarBedtOmTilbud(u, p.id)) return null;
+  const videre = 'Ber byggherren om et tilbud for kravposten, kan den sendes med fast sum.';
+  if (foer?.beloep === undefined)
     return avvis(
       'KRAV_MOT_FRADRAGET_MED_BELOEP',
-      'KOE-en bestrider et fradrag uten beløp, så kravet mot det kan ikke ha et fast beløp. Kravet sendes med en kravpost etter enhetspriser eller regningsarbeid.'
+      `KOE-en bestrider et fradrag uten beløp, så ${posten} kan ikke ha fast sum. Send den etter enhetspriser eller regningsarbeid. ${videre}`
     );
-  return null;
+  if (p.beloep! <= foer.beloep) return null;
+  return avvis(
+    'KRAV_MOT_FRADRAGET_OEKT',
+    `KOE-en bestrider et fradrag uten beløp, så beløpet i ${posten} kan stå på ${kroner(foer.beloep)} eller settes ned, men ikke økes. Krever totalentreprenøren mer, sendes kravposten etter enhetspriser eller regningsarbeid. ${videre}`
+  );
 }
