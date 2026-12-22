@@ -177,7 +177,7 @@ export interface Registrering {
 export class Registreringsfeil extends Error {
   /** Nummeret på feilen fra prosedyren, når basen avviste. */
   get nummer(): number | undefined {
-    return feilnummer(this.cause);
+    return this.cause instanceof Registreringsfeil ? this.cause.nummer : feilnummer(this.cause);
   }
 }
 
@@ -607,8 +607,12 @@ async function opprettBoard(
 
 /**
  * Registrerer entreprisekontrakten i én transaksjon, eller på nytt når den er registrert. Basen
- * prøver hele registreringen før noe endres i Catenda. Feiler noe etter at boardet er
- * opprettet, har `BoardFinnes` boardet den samme registreringen kan fullføres med.
+ * prøver hele registreringen før noe endres i Catenda. `frister` er nye frister: en som alt er
+ * registrert, avvises (52079) og rettes med `rettKontraktsfrist`.
+ *
+ * Feiler noe etter at boardet er opprettet, har `BoardFinnes` boardet den samme registreringen
+ * kan fullføres med. Forsvant bare svaret fra basen, er kontrakten alt lagret; et nytt forsøk
+ * med `registrerNyKontrakt` avvises da med navnet og ID-en til den (52091).
  */
 export async function registrerKontrakt(
   a: Avhengigheter,

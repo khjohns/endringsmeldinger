@@ -1943,6 +1943,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       expect(boardene).toHaveLength(1);
     });
 
+    it('avviser basen etter at boardet er opprettet, har feilen både boardet og nummeret fra basen', async () => {
+      const k = nyKontrakt();
+      naarBoardetErOpprettet = async () => {
+        naarBoardetErOpprettet = null;
+        await registrer({ ...k, board: null, samleprosjekt: nyKontrakt().samleprosjekt });
+      };
+      const feil = await registrer(k).catch((x: unknown) => x);
+      expect(feil).toBeInstanceOf(BoardFinnes);
+      expect((feil as BoardFinnes).nummer).toBe(52091);
+    });
+
     it('skriptet sier hvilket --board registreringen fullføres med, når oppsettet av boardet feiler', async () => {
       boardet.typer = ['Clash'];
       avvisEndring = 403;
