@@ -4,10 +4,9 @@
   prosjektet.
 -->
 <script lang="ts">
-  import { ChevronRight } from 'lucide-svelte';
   import type { Rapportgruppe, Rapportsummer } from '#kjerne/utledning/rapport.ts';
-  import { GRUPPENES_NAVN } from '#lib/kontroll/rapport.ts';
   import Rapportcelle from './Rapportcelle.svelte';
+  import Rapportgruppeknapp from './Rapportgruppeknapp.svelte';
   import Rapportsak from './Rapportsak.svelte';
   import {
     antalletSaker,
@@ -29,7 +28,6 @@
     veksle,
     sakslenke,
     gaaTil,
-    navnetAv,
   }: {
     visning: Rapportvisning;
     /** Summene for hele prosjektet. */
@@ -39,8 +37,6 @@
     veksle: (gruppe: Rapportgruppe) => void;
     sakslenke: (sakId: string) => string;
     gaaTil: (sakId: string) => void;
-    /** ID-en til overskriften tabellen har navnet fra. */
-    navnetAv: string;
   } = $props();
 
   const kolonner = $derived(KOLONNENE[valg]);
@@ -81,7 +77,7 @@
   </tr>
 {/snippet}
 
-<table class={valg} aria-labelledby={navnetAv}>
+<table class={valg} aria-labelledby="sakene">
   <colgroup>
     <col />
     {#each kolonner as k (k)}<col class={k} />{/each}
@@ -109,13 +105,7 @@
     <tbody>
       <tr class="gruppe">
         <th scope="row">
-          <button
-            type="button"
-            aria-expanded={aapen}
-            aria-controls="gruppe-{g.gruppe}"
-            onclick={() => veksle(g.gruppe)}
-            ><ChevronRight size={16} aria-hidden="true" />{GRUPPENES_NAVN[g.gruppe]}</button
-          >
+          <Rapportgruppeknapp gruppe={g.gruppe} {aapen} {veksle} />
           <span class="antall">{antalletSaker(g.summer)}</span>
         </th>
         {@render sum(g.summer)}
@@ -240,40 +230,11 @@
   .sum > * {
     font-weight: 600;
   }
-  .gruppe button {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--spacing-2);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-  }
   /* Treffflaten er større enn teksten (WCAG 2.5.8). */
-  .gruppe button::after {
+  .gruppe :global(button::after) {
     content: '';
     position: absolute;
     inset: -12px -12px -30px;
-  }
-  .gruppe button:hover {
-    color: var(--brand);
-  }
-  .gruppe button :global(svg) {
-    flex: none;
-    align-self: center;
-    transition: rotate 140ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  .gruppe button[aria-expanded='true'] :global(svg) {
-    rotate: 90deg;
-  }
-  .gruppe button:focus-visible {
-    outline: 2px solid var(--control-focus);
-    outline-offset: 2px;
   }
   .antall {
     display: block;
@@ -303,11 +264,6 @@
     }
     .vederlag col.svarVederlag {
       width: 14.5%;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .gruppe button :global(svg) {
-      transition: none;
     }
   }
 </style>

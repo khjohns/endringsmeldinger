@@ -7,8 +7,8 @@
   import { kroner } from '#lib/kjernesak/endringsordre.ts';
   import type { Rapportsummer } from '#kjerne/utledning/rapport.ts';
   import { KAN_IKKE_REGNES } from '#lib/kontroll/rapport.ts';
-  import { antalleneIFristen, antalleneIKrevd, type Linje } from './rapporten';
-  import { RAPPORTEN as T } from './tekster';
+  import { antalleneIFristen, antalleneIKrevd, linjer, type Linje } from './rapporten';
+  import { medSkille, RAPPORTEN as T } from './tekster';
 
   let { summer: s }: { summer: Rapportsummer } = $props();
 
@@ -17,8 +17,6 @@
     verdi: string;
     linjer: Linje[];
   }
-  const linjer = (...tekster: (string | false)[]): Linje[] =>
-    tekster.flatMap((tekst) => (tekst ? [{ tekst }] : []));
 
   const vederlaget = $derived.by((): Tallet[] => {
     const { krevd, i_endringsordrer: eo, uenighet } = s;
@@ -35,13 +33,11 @@
           ...linjer(
             eo.poster || !eo.uten_beloep ? T.posterIEo(eo.poster, eo.endringsordrer) : false,
             eo.uten_beloep > 0 &&
-              [
+              medSkille(
                 T.posterUtenBeloep(eo.uten_beloep),
                 eo.overslag.poster &&
-                  T.overslag(eo.overslag.sum, eo.overslag.poster, eo.uten_beloep),
-              ]
-                .filter(Boolean)
-                .join(' · ')
+                  T.overslag(eo.overslag.sum, eo.overslag.poster, eo.uten_beloep)
+              )
           ),
           ...(eo.fradrag_uten_beloep
             ? [{ tekst: T.fradragIkkeTrukket(eo.fradrag_uten_beloep), art: 'viktig' as const }]
@@ -53,12 +49,10 @@
         verdi:
           !uenighet.regnet && uenighet.kan_ikke_regnes ? KAN_IKKE_REGNES : kroner(uenighet.sum),
         linjer: linjer(
-          [
+          medSkille(
             T.differansenI(uenighet.regnet),
-            uenighet.kan_ikke_regnes && T.differansenMangler(uenighet.kan_ikke_regnes),
-          ]
-            .filter(Boolean)
-            .join(' · ')
+            uenighet.kan_ikke_regnes && T.differansenMangler(uenighet.kan_ikke_regnes)
+          )
         ),
       },
     ];

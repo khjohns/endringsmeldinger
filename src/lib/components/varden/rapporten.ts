@@ -13,18 +13,20 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '#kjerne/utledning/rapport.ts';
-import type { Part } from '#kjerne/typer.ts';
+import type { Part, Spor } from '#kjerne/typer.ts';
 import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import {
   bestridtOmVederlaget,
   forholdssvaret,
   omEnigheten,
   RESULTAT,
+  saksmerke,
+  STILLINGENE,
   SVAR_IKKE_REGISTRERT,
   type Rapportsvaret,
 } from '#lib/kontroll/rapport.ts';
 import { forholdetsNavn } from './saksliste';
-import { formnavn, oppramset, RAPPORTEN as T } from './tekster';
+import { formnavn, liten, medSkille, oppramset, RAPPORTEN as T } from './tekster';
 
 export type Kolonnevalg = 'samlet' | 'vederlag' | 'frist' | 'alle';
 /** Kolonnene i rekkefølgen et krav går (U-3), med endringsordren i to kolonner utenom «Samlet» (U-16). */
@@ -113,7 +115,7 @@ const PARTENE: Record<Part, string> = { TE: 'totalentreprenøren', BH: 'byggherr
 
 const stor = (tekst: string) => tekst.charAt(0).toUpperCase() + tekst.slice(1);
 const merke = (tekst: string): Linje => ({ tekst, art: 'merke' });
-const linjer = (...tekster: (string | null | false | undefined)[]): Linje[] =>
+export const linjer = (...tekster: (string | null | false | undefined)[]): Linje[] =>
   tekster.flatMap((tekst) => (tekst ? [{ tekst }] : []));
 
 /** Datoen kravet ble sendt, og begge datoene med parten når de er ulike (U-9). */
@@ -122,6 +124,10 @@ const sendt = ({ sendt: datoer }: UtenSvar): string[] =>
     part ? T.sendtIfoelge(dato, PARTENE[part]) : T.sendt(dato)
   );
 const dagene = ({ dager }: UtenSvar): string | null => (dager === null ? null : T.dager(dager));
+
+/** «Svar ikke registrert på vederlagskravet, sendt 12. nov. 2026». */
+const utenSvarPaa = (spor: Spor, u: UtenSvar): string =>
+  [T.svarIkkeRegistrertPaa[spor], ...sendt(u).map(liten)].join(', ');
 
 const utenSvarverdi = (u: UtenSvar): Verdi => ({
   tekst: SVAR_IKKE_REGISTRERT,
@@ -188,23 +194,9 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     const svaret = forholdssvaret(koe);
     return [
       forholdetsNavn(koe.underkategori),
-      uten
-        ? [
-            T.svarIkkeRegistrertPaa.forhold,
-            ...sendt(uten).map((s) => s.charAt(0).toLowerCase() + s.slice(1)),
-          ].join(', ')
-        : svaret && T.byggherrensSvar(svaret),
+      uten ? utenSvarPaa('forhold', uten) : svaret && T.byggherrensSvar(svaret),
       uten && dagene(uten),
     ].flatMap((ledd) => (ledd ? [[ledd]] : []));
-  }
-
-  /** Hvorfor kravene i saken ikke er med i summene, når grunnen gjelder hele saken (U-8). */
-  function koemerker(koe: Koerad): string[] {
-    const stillinger = [koe.vederlag.stilling, koe.frist.stilling];
-    return [
-      stillinger.includes('paaberopelsen_trukket') && T.paaberopelsenTrukket,
-      stillinger.includes('avslaget_paa_forholdet_godtatt') && T.avslagetGodtatt,
-    ].filter((m) => m !== false);
   }
 
   /** Hva utsagnet erstatter og er erstattet av, med tillegget der det står (U-16). */
@@ -229,6 +221,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
   }
 
   const staar = (x: { erstattet_av: unknown[] }) => !x.erstattet_av.length;
+  const staarUtenBeloep = (p: Vederlagspostrad) => staar(p) && p.beloep === null;
 
   function eoinfo(eo: Endringsordrerad): Infoledd[] {
     return [
@@ -237,7 +230,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
         : [T.utenKrav],
       ...eo.poster.flatMap((p) => [
         ...erstatningen(p, p.navn, p.beloep),
-        ...(staar(p) && p.beloep === null
+        ...(staarUtenBeloep(p)
           ? [
               [
                 p.fradrag
@@ -290,9 +283,6 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     ];
   }
 
-  const teller = (koe: Koerad, spor: 'vederlag' | 'frist') =>
-    ['krevd', 'uten_beloep', 'varslet'].includes(koe[spor].stilling);
-
   function krevdVederlag(koe: Koerad, valg: Kolonnevalg): Verdi[] {
     const { krav, stilling, uten_svar } = koe.vederlag;
     if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
@@ -304,7 +294,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
           : krav.beloep !== null
             ? kroner(krav.beloep)
             : stor(oppramset(former)),
-        dempet: !teller(koe, 'vederlag'),
+        dempet: !STILLINGENE[stilling].telles,
         ...(stilling === 'krevd' && krav?.beloep && stoerste
           ? { stolpe: Math.max(3, Math.round((krav.beloep / stoerste) * 100)) }
           : {}),
@@ -357,7 +347,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
   function krevdFrist(koe: Koerad, valg: Kolonnevalg): Verdi[] {
     const { krav, stilling, uten_svar } = koe.frist;
     if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
-    const dempet = !teller(koe, 'frist');
+    const dempet = !STILLINGENE[stilling].telles;
     const sist = [...stillingen(koe, 'frist', valg), ...utenSvarILinja(uten_svar, valg)];
     if (!krav) return [{ tekst: T.bareVarslet, dempet, linjer: sist }];
     return krav.frister.map((f, i) => ({
@@ -410,7 +400,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
   /** Postene i brevet uten beløp, og det som er bestridt (U-16). */
   const omBrevet = (eo: Endringsordrerad): Linje[] => [
     ...eo.poster
-      .filter((p) => p.beloep === null && staar(p))
+      .filter(staarUtenBeloep)
       .map(
         (p): Linje =>
           p.fradrag
@@ -437,7 +427,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     const samlet = valg === 'samlet';
     if (!eo.poster.length) return [{ ...ingen, linjer: samlet ? omBrevet(eo) : [] }];
     const staaende = eo.poster.filter(staar);
-    const ukjent = staaende.length > 0 && staaende.every((p) => p.beloep === null);
+    const ukjent = staaende.length > 0 && staaende.every(staarUtenBeloep);
     return [
       {
         tekst: ukjent ? T.beloepMangler : kroner(eo.telles),
@@ -499,13 +489,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
   const utenSvar = (koe: Koerad): string[] =>
     (['vederlag', 'frist'] as const).flatMap((spor) => {
       const u = koe[spor].uten_svar;
-      if (!u) return [];
-      const datoene = sendt(u).map((s) => s.charAt(0).toLowerCase() + s.slice(1));
-      return [
-        [[T.svarIkkeRegistrertPaa[spor], ...datoene].join(', '), dagene(u)]
-          .filter(Boolean)
-          .join(' · '),
-      ];
+      return u ? [medSkille(utenSvarPaa(spor, u), dagene(u))] : [];
     });
 
   // Radene i gruppene
@@ -524,9 +508,9 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     under,
     info: koeinfo(koe),
     merker: [
-      ...(koe.inngaar_i && !under ? [T.inngaarI(kodeEllerTittel(koe.inngaar_i.sak_id))] : []),
-      ...koemerker(koe),
-    ],
+      koe.inngaar_i && !under ? T.inngaarI(kodeEllerTittel(koe.inngaar_i.sak_id)) : null,
+      saksmerke(koe),
+    ].filter((m) => m !== null),
   });
 
   /** Kravene etter koden, og så endringsordrene med kravene som inngår i dem, innrykket (U-8). */
@@ -571,22 +555,18 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
 
 /** Antallene ved et vederlag krevd: med beløp, uten beløp, varslet og bestrider en EO (U-2). */
 export const antalleneIKrevd = (s: Rapportsummer, medBeloep = T.krav): string =>
-  [
+  medSkille(
     s.krevd.krav && medBeloep(s.krevd.krav),
     s.krevd.uten_beloep && T.utenBeloep(s.krevd.uten_beloep),
     s.krevd.varslet && T.varslet(s.krevd.varslet),
-    s.krevd.bestrider && T.bestriderEo(s.krevd.bestrider),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+    s.krevd.bestrider && T.bestriderEo(s.krevd.bestrider)
+  );
 
 export const antalleneIFristen = (s: Rapportsummer): string =>
-  [
+  medSkille(
     s.frist.varslet && T.varslet(s.frist.varslet),
-    s.frist.bestrider && T.bestriderEo(s.frist.bestrider),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+    s.frist.bestrider && T.bestriderEo(s.frist.bestrider)
+  );
 
 /**
  * Delsummen i kolonnen den summerer. En delsum av bare krav uten beløp er antallet og ikke 0 kr
@@ -600,13 +580,11 @@ export function delsum(s: Rapportsummer, kolonne: Kolonne): Verdi | null {
       return verdi(s.krevd.krav ? kroner(s.krevd.sum) : '', ...linjer(antalleneIKrevd(s)));
     case 'telles': {
       const { sum, poster, uten_beloep, fradrag_uten_beloep: fradrag } = s.i_endringsordrer;
-      const antallene = [
-        poster && T.medBeloep(poster),
-        uten_beloep && T.utenBeloep(uten_beloep),
-      ].filter(Boolean);
       return verdi(
         poster ? kroner(sum) : '',
-        ...linjer(antallene.join(' · ')),
+        ...linjer(
+          medSkille(poster && T.medBeloep(poster), uten_beloep && T.utenBeloep(uten_beloep))
+        ),
         ...(fradrag ? [{ tekst: T.fradragUtenBeloep(fradrag), art: 'viktig' as const }] : [])
       );
     }
@@ -621,9 +599,7 @@ export function delsum(s: Rapportsummer, kolonne: Kolonne): Verdi | null {
 
 /** Antallet saker i gruppen, som «12 krav om endringsordre · 2 endringsordrer». */
 export const antalletSaker = ({ saker }: Rapportsummer): string =>
-  [
+  medSkille(
     saker.krav && T.kravOmEndringsordre(saker.krav),
-    saker.endringsordrer && T.endringsordrer(saker.endringsordrer),
-  ]
-    .filter(Boolean)
-    .join(' · ');
+    saker.endringsordrer && T.endringsordrer(saker.endringsordrer)
+  );

@@ -59,13 +59,6 @@ export function endringsordrerI(
   );
 }
 
-/** Merket under tittelen når TE har avsluttet saken. */
-export function saksmerke(linje: Sakslinje): string | null {
-  if (linje.saksbetegnelse === 'paaberopelsen_trukket') return SAKSLISTE.paaberopelsenTrukket;
-  if (linje.saksbetegnelse === 'avslaget_paa_forholdet_godtatt') return SAKSLISTE.avslagetGodtatt;
-  return null;
-}
-
 const FORHOLD = new Map(FORHOLDENE.flatMap((g) => g.forhold).map((f) => [f.kode, f]));
 
 /** Forholdet under tittelen på TEs utkast til påberopelse, som for en sak (#1508). */

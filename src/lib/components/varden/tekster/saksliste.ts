@@ -28,10 +28,6 @@ export const SAKSLISTE = haerdet({
   trukket: 'trukket',
   utenTittel: 'Uten tittel',
   inngaarIEo: (kode: string) => `Inngår i ${kode}`,
-  paaberopelsenTrukket: 'Påberopelsen trukket',
-  avslagetGodtatt: 'Avslaget godtatt av totalentreprenøren',
-  vederlag: 'Vederlag',
-  fristforlengelse: 'Fristforlengelse',
   // Verktøylinja
   sakstype: 'Sakstype',
   vis: 'Vis',

@@ -21,7 +21,6 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '../kjerne/utledning/rapport.ts';
-import type { Stilling } from '../kjerne/utledning/telling.ts';
 import {
   bestridtOmVederlaget,
   forholdssvaret,
@@ -31,6 +30,8 @@ import {
   RAPPORTENS_FORBEHOLD,
   RAPPORTENS_SUMMER,
   RESULTAT,
+  saksmerke,
+  STILLINGENE,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
   SVAR_IKKE_REGISTRERT,
@@ -52,19 +53,6 @@ const FORMEN: Record<Oppgjoersform, string> = {
   tilbud: 'Fast sum',
   enhetspriser: 'Enhetspriser',
   regningsarbeid: 'Regningsarbeid',
-};
-
-/** Om kravet er med i summene, og hvorfor det ikke er det (MM-U45 punkt 2 og 8). */
-const MED_I_SUMMENE: Record<Stilling, string> = {
-  krevd: 'Ja',
-  uten_beloep: 'Nei, uten beløp',
-  varslet: 'Nei, bare varslet',
-  bestrider: 'Nei, bestrider en endringsordre',
-  inngaar_i_endringsordre: 'Nei, inngår i en endringsordre',
-  trukket: 'Nei, trukket',
-  paaberopelsen_trukket: 'Nei, påberopelsen er trukket',
-  avslaget_paa_forholdet_godtatt: 'Nei, avslaget på forholdet er godtatt',
-  ikke_krevd: 'Ikke krevd',
 };
 
 const liste = (ledd: readonly string[]): string => ledd.join('; ');
@@ -161,7 +149,7 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     koe,
     krav: 'Vederlag',
     frist: null,
-    med_i_summene: MED_I_SUMMENE[v.stilling],
+    med_i_summene: STILLINGENE[v.stilling].i_summene,
     uten_svar: v.uten_svar,
     krevd: {
       kroner: v.krav?.beloep ?? null,
@@ -218,7 +206,9 @@ function fristradene(koe: Koerad): Kravraden[] {
       koe,
       krav: 'Fristforlengelse',
       frist: navn,
-      med_i_summene: trukket ? 'Nei, fristen er ikke med i kravet nå' : MED_I_SUMMENE[f.stilling],
+      med_i_summene: trukket
+        ? 'Nei, fristen er ikke med i kravet nå'
+        : STILLINGENE[f.stilling].i_summene,
       uten_svar: trukket ? null : f.uten_svar,
       krevd: {
         kroner: null,
@@ -332,6 +322,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
         bredde: 16,
         celle: ({ koe }) => koe?.forhold.uten_svar?.dager ?? null,
       },
+      { navn: 'Om påberopelsen', bredde: 38, celle: ({ koe }) => (koe ? saksmerke(koe) : null) },
       {
         navn: 'Inngår i',
         bredde: 10,

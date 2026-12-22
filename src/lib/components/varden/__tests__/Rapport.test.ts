@@ -171,6 +171,16 @@ describe('rapportsiden (BF-53)', () => {
     expect(v.celle(rad, 'svarFrist', 'alle')[0]!.tekst).toBe('Dager ikke oppgitt');
   });
 
+  it('en trukket påberopelse uten krav har merket, også når ingen av sporene sier det (U-8)', () => {
+    const uten = structuredClone(rapport);
+    const koe = uten.koene.find((k) => k.saksbetegnelse === 'paaberopelsen_trukket')!;
+    koe.vederlag = { ...koe.vederlag, stilling: 'ikke_krevd', krav: null };
+    const rad = rapportvisning(uten)
+      .grupper.flatMap((g) => g.rader)
+      .find((r) => r.sakId === koe.sak_id)!;
+    expect(rad.merker).toEqual(['Påberopelsen trukket']);
+  });
+
   it('kravet uten svar har datoen og dagene, og begge datoene med parten når de er ulike (U-9)', () => {
     expect(cellen('KOE-9', 'svarVederlag')).toEqual([
       ['Svar ikke registrert', 'Sendt 20. nov. 2026', '32 dager'],

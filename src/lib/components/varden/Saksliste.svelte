@@ -12,6 +12,7 @@
   import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
   import Knapp from './Knapp.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
+  import Lastefeil from './Lastefeil.svelte';
   import Prosjektfaner from './Prosjektfaner.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
   import type { Utfylling } from './nysak';
@@ -22,7 +23,6 @@
     forholdet,
     iUtvalg,
     krevd,
-    saksmerke,
     sorter,
     treff,
     utkastetTreff,
@@ -31,7 +31,8 @@
     type Sortering,
     type Utvalg,
   } from './saksliste';
-  import { dato, SAKEN, SAKSLISTE } from './tekster';
+  import { saksmerke } from '#lib/kontroll/rapport.ts';
+  import { dato, SAKSLISTE } from './tekster';
 
   let {
     saker,
@@ -169,12 +170,12 @@
 
     <section class="kort" aria-labelledby="liste-tittel">
       {#if feil}
-        <div class="tilstand" role="alert">
-          <h2>{SAKSLISTE.lastefeil}</h2>
-          <p>{SAKSLISTE.lastefeilBeklager}</p>
-          <p class="detaljer">{SAKEN.lastefeilDetaljer(feil)}</p>
-          {#if onproevIgjen}<Knapp onclick={onproevIgjen}>{SAKEN.proevIgjen}</Knapp>{/if}
-        </div>
+        <Lastefeil
+          tittel={SAKSLISTE.lastefeil}
+          beklager={SAKSLISTE.lastefeilBeklager}
+          {feil}
+          {onproevIgjen}
+        />
       {:else if laster}
         <p class="tilstand" role="status">{SAKSLISTE.laster}</p>
       {:else if iFanen.length === 0 && !utkastIFanen}
@@ -650,19 +651,11 @@
     color: var(--ink-3);
     text-align: center;
   }
-  .tilstand h2 {
-    color: var(--ink);
-    font-size: 20px;
-    font-weight: 700;
-  }
   .tomtittel {
     max-width: 420px;
     color: var(--ink);
     font-size: 16px;
     font-weight: 500;
-  }
-  .tilstand .detaljer {
-    font-size: 12px;
   }
   .ny:focus-visible,
   .faner button:focus-visible {

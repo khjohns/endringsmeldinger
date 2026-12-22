@@ -14,13 +14,11 @@
     rad,
     sakslenke,
     gaaTil,
-    info = true,
   }: {
     rad: Rapportrad;
     /** Kalleren gir lenken løst. */
     sakslenke: (sakId: string) => string;
     gaaTil: (sakId: string) => void;
-    info?: boolean;
   } = $props();
 </script>
 
@@ -31,7 +29,7 @@
     >{rad.tittel}</span
   ></a
 >
-{#if info && (rad.info.length || rad.merker.length)}
+{#if rad.info.length || rad.merker.length}
   <span class="info">
     {#each rad.info as ledd, i (i)}
       {#if i}<span aria-hidden="true">{SKILLE}</span>{/if}<span class="ledd"

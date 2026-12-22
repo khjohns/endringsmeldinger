@@ -12,7 +12,8 @@ import type {
   Rapportgruppe,
   Rapportsummer,
 } from '../../../kjerne/utledning/rapport.ts';
-import type { Enighetsvirkning } from '../../../kjerne/utledning/visning.ts';
+import type { Stilling } from '../../../kjerne/utledning/telling.ts';
+import type { Enighetsvirkning, Saksbetegnelse } from '../../../kjerne/utledning/visning.ts';
 
 /** En sak i rapporten med det lagringen vet om den. */
 export interface SakIRapporten {
@@ -39,6 +40,25 @@ export const RESULTAT = {
   avslaatt: 'Avslått',
 };
 
+/**
+ * Om sporet telles, med eller uten beløp, og om kravet er med i summene (MM-U45 punkt 2 og 8), etter
+ * stillingen kjernen gir.
+ */
+export const STILLINGENE: Record<Stilling, { telles: boolean; i_summene: string }> = {
+  krevd: { telles: true, i_summene: 'Ja' },
+  uten_beloep: { telles: true, i_summene: 'Nei, uten beløp' },
+  varslet: { telles: true, i_summene: 'Nei, bare varslet' },
+  bestrider: { telles: false, i_summene: 'Nei, bestrider en endringsordre' },
+  inngaar_i_endringsordre: { telles: false, i_summene: 'Nei, inngår i en endringsordre' },
+  trukket: { telles: false, i_summene: 'Nei, trukket' },
+  paaberopelsen_trukket: { telles: false, i_summene: 'Nei, påberopelsen er trukket' },
+  avslaget_paa_forholdet_godtatt: {
+    telles: false,
+    i_summene: 'Nei, avslaget på forholdet er godtatt',
+  },
+  ikke_krevd: { telles: false, i_summene: 'Ikke krevd' },
+};
+
 /** Hva leseren må vite om en registrert enighet (KA-U88 punkt 12 og 13). */
 const OM_ENIGHETEN: Record<Enighetsvirkning, string | null> = {
   virksom: null,
@@ -52,6 +72,17 @@ export const omEnigheten = (
     ({ virkning }) =>
       (virkning === null ? 'Gjelder et tidligere svar' : OM_ENIGHETEN[virkning]) ?? []
   );
+
+/** Merket når totalentreprenøren har trukket påberopelsen eller godtatt avslaget (MM-U45 punkt 8). */
+const SAKSMERKENE: Partial<Record<Saksbetegnelse, string>> = {
+  paaberopelsen_trukket: 'Påberopelsen trukket',
+  avslaget_paa_forholdet_godtatt: 'Avslaget godtatt av totalentreprenøren',
+};
+export const saksmerke = ({
+  saksbetegnelse,
+}: {
+  saksbetegnelse: Saksbetegnelse | null;
+}): string | null => (saksbetegnelse && SAKSMERKENE[saksbetegnelse]) ?? null;
 
 /** De bestridte utsagnene i endringsordrene som gjelder vederlaget. De andre gjelder fristen. */
 export const bestridtOmVederlaget = (koe: Koerad) =>
@@ -96,6 +127,15 @@ export const GRUPPENES_NAVN: Record<Rapportgruppe, string> = {
   uten_krav: 'Endringsordrer uten krav om endringsordre',
 };
 
+/** Navnene på de fem nøkkeltallene (U-2 og U-15). */
+export const NOEKKELTALLENE = {
+  vederlagUtenforEo: 'Vederlag krevd utenfor EO',
+  vederlagIEo: 'Vederlag i endringsordrer',
+  uenighet: 'Uenighet om endringsordrer',
+  fristUtenforEo: 'Fristforlengelse krevd utenfor EO',
+  fristIEo: 'Endringsordrer med fristforlengelse',
+};
+
 /** En sum eller et antall i rapporten, med forklaringen. */
 export interface Rapportsum {
   navn: string;
@@ -118,7 +158,7 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
     verdi: (s) => s.saker.endringsordrer,
   },
   {
-    navn: 'Vederlag krevd utenfor EO',
+    navn: NOEKKELTALLENE.vederlagUtenforEo,
     enhet: 'kroner',
     forklaring:
       'Summen av det totalentreprenøren krever nå i sakene som ikke inngår i en endringsordre. Trukne krav, krav som bestrider en endringsordre, og krav i saker der påberopelsen er trukket eller avslaget på den er godtatt, er ikke med.',
@@ -151,7 +191,7 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
     verdi: (s) => s.krevd.varslet,
   },
   {
-    navn: 'Vederlag i endringsordrer',
+    navn: NOEKKELTALLENE.vederlagIEo,
     enhet: 'kroner',
     forklaring:
       'Summen av postene med beløp i endringsordrene. Fradrag med beløp er trukket fra. En post som en senere endringsordre har erstattet, er ikke med.',
@@ -197,7 +237,7 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
     verdi: (s) => s.i_endringsordrer.fradrag_uten_beloep,
   },
   {
-    navn: 'Uenighet om endringsordrer',
+    navn: NOEKKELTALLENE.uenighet,
     enhet: 'kroner',
     forklaring:
       'Summen av differansene mellom kravene som bestrider en endringsordre, og postene de bestrider.',
@@ -223,7 +263,7 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
     verdi: (s) => s.uenighet.kan_ikke_regnes,
   },
   {
-    navn: 'Fristforlengelse krevd utenfor EO',
+    navn: NOEKKELTALLENE.fristUtenforEo,
     enhet: 'antall',
     forklaring:
       'Antall saker med krav om fristforlengelse som ikke inngår i en endringsordre. De samme kravene er utelatt som i «Vederlag krevd utenfor EO».',
@@ -243,7 +283,7 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
     verdi: (s) => s.frist.bestrider,
   },
   {
-    navn: 'Endringsordrer med fristforlengelse',
+    navn: NOEKKELTALLENE.fristIEo,
     enhet: 'antall',
     forklaring:
       'Antall endringsordrer med minst én post som gir fristforlengelse og ikke er erstattet.',
@@ -254,7 +294,7 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
 /** Det leseren må vite før tallene brukes (U-4). */
 export const RAPPORTENS_FORBEHOLD: readonly string[] = [
   'Beløpene er eks. mva.',
-  '«Vederlag krevd utenfor EO», «Vederlag i endringsordrer» og «Uenighet om endringsordrer» legges ikke sammen.',
+  `«${NOEKKELTALLENE.vederlagUtenforEo}», «${NOEKKELTALLENE.vederlagIEo}» og «${NOEKKELTALLENE.uenighet}» legges ikke sammen.`,
   'Summene er beregninger og viser ikke hva partene har avtalt.',
   'Krav og poster uten beløp og varsler er ikke med i kronebeløpene.',
 ];

@@ -3,10 +3,9 @@
   ved siden av verdien, og hver sak har det krevde synlig og svarene bak «Svar og enighet».
 -->
 <script lang="ts">
-  import { ChevronRight } from 'lucide-svelte';
   import type { Rapportgruppe, Rapportsummer } from '#kjerne/utledning/rapport.ts';
-  import { GRUPPENES_NAVN } from '#lib/kontroll/rapport.ts';
   import Rapportcelle from './Rapportcelle.svelte';
+  import Rapportgruppeknapp from './Rapportgruppeknapp.svelte';
   import Rapportsak from './Rapportsak.svelte';
   import { delsum, type Kolonne, type Rapportrad, type Rapportvisning } from './rapporten';
   import { RAPPORTEN } from './tekster';
@@ -34,10 +33,22 @@
     [RAPPORTEN.fristUtenforEo, 'krevdFrist'],
     [RAPPORTEN.fristIEo, 'fristIEo'],
   ];
-  const SVARENE: [string, Kolonne, Kolonne][] = [
-    [RAPPORTEN.vederlag, 'svarVederlag', 'enighetVederlag'],
-    [RAPPORTEN.frist, 'svarFrist', 'enighetFrist'],
-  ];
+  const SVARENE = [
+    ['vederlag', RAPPORTEN.vederlag, 'svarVederlag', 'enighetVederlag'],
+    ['frist', RAPPORTEN.frist, 'svarFrist', 'enighetFrist'],
+  ] as const;
+  /** Svaret og enigheten i hvert spor. Et krav uten svar står som setning i stedet. */
+  const svarene = (r: Rapportrad) =>
+    SVARENE.flatMap(([spor, navn, svar, enighet]) => [
+      {
+        navn: `${navn}: ${RAPPORTEN.svar.toLowerCase()}`,
+        verdier: r.koe?.[spor].uten_svar ? [] : visning.celle(r, svar, 'alle'),
+      },
+      {
+        navn: `${navn}: ${RAPPORTEN.enighet.toLowerCase()}`,
+        verdier: visning.celle(r, enighet, 'alle'),
+      },
+    ]).filter((s) => s.verdier.length);
 </script>
 
 {#snippet summene(s: Rapportsummer)}
@@ -81,25 +92,13 @@
       </dl>
     {/if}
     {#if r.koe}
-      {@const koe = r.koe}
-      {#each visning.utenSvar(koe) as setning (setning)}<p class="uten">{setning}</p>{/each}
-      {@const svarene = SVARENE.flatMap(([navn, svar, enighet]) => [
-        {
-          navn: `${navn}: ${RAPPORTEN.svar.toLowerCase()}`,
-          verdier: koe[svar === 'svarVederlag' ? 'vederlag' : 'frist'].uten_svar
-            ? []
-            : visning.celle(r, svar, 'alle'),
-        },
-        {
-          navn: `${navn}: ${RAPPORTEN.enighet.toLowerCase()}`,
-          verdier: visning.celle(r, enighet, 'alle'),
-        },
-      ]).filter((s) => s.verdier.length)}
-      {#if svarene.length}
+      {@const svar = svarene(r)}
+      {#each visning.utenSvar(r.koe) as setning (setning)}<p class="uten">{setning}</p>{/each}
+      {#if svar.length}
         <details>
           <summary>{RAPPORTEN.svarOgEnighet}</summary>
           <dl class="fakta">
-            {#each svarene as s (s.navn)}
+            {#each svar as s (s.navn)}
               <div>
                 <dt>{s.navn}</dt>
                 <dd><Rapportcelle verdier={s.verdier} /></dd>
@@ -117,13 +116,7 @@
   <section aria-labelledby="gruppenavn-{g.gruppe}">
     <div class="gruppe">
       <h3 id="gruppenavn-{g.gruppe}">
-        <button
-          type="button"
-          aria-expanded={aapen}
-          aria-controls="gruppe-{g.gruppe}"
-          onclick={() => veksle(g.gruppe)}
-          ><ChevronRight size={16} aria-hidden="true" />{GRUPPENES_NAVN[g.gruppe]}</button
-        >
+        <Rapportgruppeknapp gruppe={g.gruppe} {aapen} {veksle} />
       </h3>
       {@render summene(g.summer)}
     </div>
@@ -155,28 +148,10 @@
     font-size: 14px;
     font-weight: 600;
   }
-  button {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-2);
+  h3 :global(button) {
     width: 100%;
     min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
   }
-  button :global(svg) {
-    flex: none;
-    transition: rotate 140ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  button[aria-expanded='true'] :global(svg) {
-    rotate: 90deg;
-  }
-  button:focus-visible,
   summary:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
@@ -252,10 +227,5 @@
   }
   .hele .summer {
     margin: var(--spacing-1) 0 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    button :global(svg) {
-      transition: none;
-    }
   }
 </style>

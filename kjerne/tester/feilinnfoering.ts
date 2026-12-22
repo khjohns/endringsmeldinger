@@ -11944,6 +11944,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['siste_betegnelse: betegnelseFor(sist, f.id)', 'siste_betegnelse: f.betegnelse']],
     mal: ['enigheten om en eldre kravversjon har fristen med navnet den hadde da'],
   },
+  {
+    id: 'F3101a',
+    feilklasse:
+      'raden for en påberopelse uten krav sier ikke at den er trukket, eller at avslaget er godtatt (U-8 i BF-53, MM-U45 punkt 8)',
+    fil: `${K}/utledning/rapport.ts`,
+    endringer: [['saksbetegnelse: linja.saksbetegnelse', 'saksbetegnelse: null']],
+    mal: ['raden sier hvorfor en påberopelse uten krav ikke lenger står'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

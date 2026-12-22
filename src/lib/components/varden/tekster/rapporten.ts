@@ -1,5 +1,6 @@
 import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
-import { dato, haerdet, kl, kortDatoMedAar } from './format';
+import { NOEKKELTALLENE } from '#lib/kontroll/rapport.ts';
+import { dato, haerdet, kl, kortDatoMedAar, liten, oppramset } from './format';
 
 /** «1 post», «2 poster», med hardt mellomrom, så et ledd ikke deles over to linjer. */
 const antall = (n: number, en: string, flere = en) =>
@@ -26,11 +27,7 @@ export const RAPPORTEN = haerdet({
 
   // Nøkkeltallene (U-2 og U-15)
   summene: 'Summene for prosjektet',
-  vederlagUtenforEo: 'Vederlag krevd utenfor EO',
-  vederlagIEo: 'Vederlag i endringsordrer',
-  uenighet: 'Uenighet om endringsordrer',
-  fristUtenforEo: 'Fristforlengelse krevd utenfor EO',
-  fristIEo: 'Endringsordrer med fristforlengelse',
+  ...NOEKKELTALLENE,
   krav: (n: number) => antall(n, 'krav'),
   kravOmEndringsordre: (n: number) => antall(n, 'krav om endringsordre'),
   kravMedBeloep: (n: number) => antall(n, 'krav med beløp'),
@@ -81,28 +78,22 @@ export const RAPPORTEN = haerdet({
   ikkeKrevd: 'Ikke krevd',
   bareVarslet: 'Varslet',
   trukket: 'Trukket',
-  paaberopelsenTrukket: 'Påberopelsen trukket',
-  avslagetGodtatt: 'Avslaget godtatt av totalentreprenøren',
   beloepMangler: 'Uten beløp',
   dagerMangler: 'Dager ikke oppgitt',
   ingen: 'Ingen',
   avslag: 'Avslag',
   kravposterUtenBeloep: (n: number) => antall(n, 'kravpost uten beløp', 'kravposter uten beløp'),
-  subsidiaert: (verdi: string) =>
-    `Subsidiært ${/^\d/.test(verdi) ? verdi : verdi.charAt(0).toLowerCase() + verdi.slice(1)}`,
+  subsidiaert: (verdi: string) => `Subsidiært ${/^\d/.test(verdi) ? verdi : liten(verdi)}`,
   sendt: (d: string | null) => (d ? `Sendt ${kortDatoMedAar(d)}` : 'Datoen er ukjent'),
   sendtIfoelge: (d: string | null, part: string) =>
     `${d ? `Sendt ${kortDatoMedAar(d)}` : 'Ukjent dato'} ifølge ${part}`,
   dager,
-  frister: (n: number) => antall(n, 'frist', 'frister'),
   /** Utsagnet i en endringsordre slik en annen rad viser til det: «V1 i EO-002». */
   utsagnI: (navn: string | null, kode: string) => `${navn ?? 'avslaget'} i ${kode}`,
   bestrider: (utsagn: string) => `Bestrider ${utsagn}`,
   bestridtI: (navn: string | null, kode: string) => `${navn ?? 'Avslag'} bestridt i ${kode}`,
   postenErPaa: (beloepene: string[]) =>
-    beloepene.length === 1
-      ? `Posten er på ${beloepene[0]}`
-      : `Postene er på ${beloepene.slice(0, -1).join(', ')} og ${beloepene.at(-1)}`,
+    `${beloepene.length === 1 ? 'Posten' : 'Postene'} er på ${oppramset(beloepene)}`,
   differanse: (beloep: number) => `Differanse ${kroner(beloep)}`,
   differansenKanIkkeRegnes: 'Differansen kan ikke regnes',
   iBrevetErDet: (beloep: string) => `I brevet ${beloep}`,
@@ -112,8 +103,7 @@ export const RAPPORTEN = haerdet({
   // Linja under tittelen
   inngaarI: (kode: string) => `Inngår i ${kode}`,
   ikkePaaberopt: 'Påberopelsen er ikke sendt',
-  byggherrensSvar: (svar: string) =>
-    `byggherrens svar: ${svar.charAt(0).toLowerCase()}${svar.slice(1)}`,
+  byggherrensSvar: (svar: string) => `byggherrens svar: ${liten(svar)}`,
   svarIkkeRegistrertPaa: {
     forhold: 'Svar ikke registrert på påberopelsen',
     vederlag: 'Svar ikke registrert på vederlagskravet',

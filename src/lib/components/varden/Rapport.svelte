@@ -18,13 +18,15 @@
   import Fold from './Fold.svelte';
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
+  import Lastefeil from './Lastefeil.svelte';
   import Prosjektfaner from './Prosjektfaner.svelte';
   import Rapportliste from './Rapportliste.svelte';
   import Rapportnoekkeltall from './Rapportnoekkeltall.svelte';
   import Rapporttabell from './Rapporttabell.svelte';
+  import { lastNedFil } from './lastNed';
   import { medietreff } from './medie.svelte';
   import { rapportvisning, type Kolonnevalg } from './rapporten';
-  import { oppramset, RAPPORTEN, SAKEN } from './tekster';
+  import { oppramset, RAPPORTEN } from './tekster';
 
   let {
     rapport,
@@ -96,12 +98,7 @@
     henter = true;
     excelfeil = false;
     try {
-      const fil = await hentExcel();
-      const lenke = document.createElement('a');
-      lenke.href = URL.createObjectURL(fil);
-      lenke.download = RAPPORTEN.filnavn(prosjektNavn, rapport.dato);
-      lenke.click();
-      setTimeout(() => URL.revokeObjectURL(lenke.href), 30000);
+      lastNedFil(await hentExcel(), RAPPORTEN.filnavn(prosjektNavn, rapport.dato));
     } catch {
       excelfeil = true;
     } finally {
@@ -144,17 +141,19 @@
         <p class="tomt">{RAPPORTEN.tom}</p>
       {:else}
         <p class="forbehold">{RAPPORTENS_FORBEHOLD.join(' ')}</p>
-        <Fold id="slik-leses" retning="hoeyre">
-          {#snippet tittel()}{RAPPORTEN.slikLeses}{/snippet}
-          <dl class="forklaring">
-            {#each FORKLARINGEN as f (f.spoersmaal)}
-              <div>
-                <dt>{f.spoersmaal}</dt>
-                <dd>{f.svar}</dd>
-              </div>
-            {/each}
-          </dl>
-        </Fold>
+        <div class="leses">
+          <Fold id="slik-leses" retning="hoeyre">
+            {#snippet tittel()}{RAPPORTEN.slikLeses}{/snippet}
+            <dl class="forklaring">
+              {#each FORKLARINGEN as f (f.spoersmaal)}
+                <div>
+                  <dt>{f.spoersmaal}</dt>
+                  <dd>{f.svar}</dd>
+                </div>
+              {/each}
+            </dl>
+          </Fold>
+        </div>
 
         <div class="linje">
           <h2 id="sakene">{RAPPORTEN.sakene}</h2>
@@ -191,7 +190,6 @@
             {veksle}
             {sakslenke}
             {gaaTil}
-            navnetAv="sakene"
           />
         {/if}
         {#if visning.tomme.length}
@@ -201,12 +199,12 @@
         {/if}
       {/if}
     {:else if feil}
-      <div class="tilstand" role="alert">
-        <h2>{RAPPORTEN.lastefeil}</h2>
-        <p>{RAPPORTEN.lastefeilBeklager}</p>
-        <p class="detaljer">{SAKEN.lastefeilDetaljer(feil)}</p>
-        {#if onproevIgjen}<Knapp onclick={onproevIgjen}>{SAKEN.proevIgjen}</Knapp>{/if}
-      </div>
+      <Lastefeil
+        tittel={RAPPORTEN.lastefeil}
+        beklager={RAPPORTEN.lastefeilBeklager}
+        {feil}
+        {onproevIgjen}
+      />
     {:else if laster}
       <p class="tilstand" role="status">{RAPPORTEN.laster}</p>
     {/if}
@@ -263,6 +261,14 @@
     font-size: 12px;
     text-wrap: pretty;
   }
+  .leses {
+    margin-top: var(--spacing-2);
+  }
+  /* Pilen står ved overskriften, ikke ved kanten av siden. */
+  .leses :global(.foldhode) {
+    width: fit-content;
+    min-height: 44px;
+  }
   .forklaring {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
@@ -299,20 +305,9 @@
     color: var(--ink-2);
   }
   .tilstand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-2);
     padding: 40px 16px;
     color: var(--ink-3);
     text-align: center;
-  }
-  .tilstand h2 {
-    color: var(--ink);
-    font-size: 20px;
-  }
-  .detaljer {
-    font-size: 12px;
   }
   @media (max-width: 799px) {
     .side {
