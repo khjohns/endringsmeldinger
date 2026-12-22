@@ -20,7 +20,8 @@ const dokumentetI = (p: Post) =>
     ? (p.varsel.varsel as Dokument)
     : undefined;
 
-const noekkel = (d: Dokument) => JSON.stringify([...d.dokumentasjon].sort());
+/** Hele opplysningen, så to ulike datoer for samme fil ikke blir én registrering. */
+const noekkel = (d: Dokument) => JSON.stringify([...d.dokumentasjon].sort()) + JSON.stringify(d);
 
 /**
  * Registreringene før kravet, én per dokument med alle varslene i det (beslutningsdelen i VS-U96),

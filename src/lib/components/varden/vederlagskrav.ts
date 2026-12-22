@@ -75,10 +75,21 @@ export interface VarseletFoerKravet {
   dokument: ReturnType<typeof registreringen>;
 }
 
+/** Det siste valget på raden, og dokumentet TE sist fylte ut der. */
+interface Beholdtvarsel {
+  valg: Varselvalg;
+  dokument: Varselvalg | null;
+}
+
 export interface Kravvalg {
   poster: Kravpostvalg[];
   /** Varslene etter punkt 34.1.2 og 34.1.3 gitt før. Bare i demoruta (#3224). */
   varsler?: Partial<Record<Kravetsvarsel, Varselvalg>>;
+  /**
+   * Det TE fylte ut om et varsel gitt før, når valget er angret eller byttet (U-8 i BF-51).
+   * Nøkkelen er kravposten eller bestemmelsen. Kommandoen leser det ikke.
+   */
+  beholdt?: Record<string, Beholdtvarsel>;
   /** Kravet etter § 34.1.3 annet ledd, eller `null` uten posten. */
   saerskilt: Saerskiltpostvalg | null;
   /** TE trekker den særskilte vederlagsjusteringen fra forrige versjon (KA-U83). */
@@ -248,6 +259,77 @@ export function kravetsVarselvalg(v: Kravvalg, hjemmel: Kravetsvarsel): Varselva
   return valg.art === 'samme' ? dokumentetFra(v, valg.som) : valg;
 }
 
+/** Valget slik det står på raden, for en kravpost eller et varsel etter punkt 34.1.2 eller 34.1.3. */
+const varselvalgetPaa = (v: Kravvalg, rad: string): Varselvalg | undefined =>
+  v.poster.find((p) => p.noekkel === rad)?.varsel ?? v.varsler?.[rad as Kravetsvarsel];
+
+function settVarselvalget(v: Kravvalg, rad: string, valg: Varselvalg) {
+  const p = v.poster.find((q) => q.noekkel === rad);
+  if (p) p.varsel = valg;
+  else v.varsler = { ...v.varsler, [rad]: valg };
+}
+
+const sammeFiler = (a: Varselvalg, b: Varselvalg) => {
+  const ider = (x: Varselvalg) => x.vedlegg.map((d) => d.vedlegg_id).sort();
+  return a.vedlegg.length > 0 && JSON.stringify(ider(a)) === JSON.stringify(ider(b));
+};
+
+/**
+ * Radene med «Samme dokument som for …» beholder dokumentet når raden de viser til, ikke lenger
+ * har det: den første får dokumentet, og resten viser til den.
+ */
+export function flyttDokumentet(v: Kravvalg, fra: string) {
+  const dokument = varselvalgetPaa(v, fra);
+  if (dokument?.art !== 'dokument') return;
+  const [foerste, ...resten] = [...KRAVETS_VARSLER, ...v.poster.map((p) => p.noekkel)].filter(
+    (rad) => {
+      const valg = varselvalgetPaa(v, rad);
+      return valg?.art === 'samme' && valg.som === fra;
+    }
+  );
+  if (!foerste) return;
+  settVarselvalget(v, foerste, { ...dokument, vedlegg: [...dokument.vedlegg] });
+  for (const rad of resten)
+    settVarselvalget(v, rad, { ...tomtVarselvalg(), art: 'samme', som: foerste });
+}
+
+/** Bytter valget på raden, og beholder det som sto der, i utkastet (U-8 i BF-51). */
+export function byttVarselvalget(v: Kravvalg, rad: string, nytt: Varselvalg) {
+  const valg = varselvalgetPaa(v, rad);
+  if (valg && valg.art !== 'kravet') {
+    const dokument = valg.art === 'dokument' ? valg : (v.beholdt?.[rad]?.dokument ?? null);
+    v.beholdt = { ...v.beholdt, [rad]: { valg, dokument } };
+    if (nytt.art !== 'dokument') flyttDokumentet(v, rad);
+  }
+  settVarselvalget(v, rad, nytt);
+}
+
+/** Dokumentet TE sist fylte ut på raden, eller tomme felt. */
+export const dokumentetPaaRaden = (v: Kravvalg, rad: string): Varselvalg =>
+  v.beholdt?.[rad]?.dokument ?? { ...tomtVarselvalg(), art: 'dokument' };
+
+/** Valget raden åpnes med når TE sier at varselet er gitt før: det TE hadde, ellers tomme felt. */
+export function varselvalgetGittFoer(v: Kravvalg, rad: string): Varselvalg {
+  const valg = v.beholdt?.[rad]?.valg;
+  if (valg?.art === 'saken') return valg;
+  if (valg?.art === 'samme' && dokumentetFra(v, valg.som).art === 'dokument') return valg;
+  const dokument = dokumentetPaaRaden(v, rad);
+  // En annen rad kan ha overtatt dokumentet mens valget var angret (`flyttDokumentet`).
+  const overtatt = [...KRAVETS_VARSLER, ...postene(v).map((p) => p.noekkel)].find((x) => {
+    const annet = x === rad ? tomtVarselvalg() : dokumentetFra(v, x);
+    return varselvalgetPaa(v, x)?.art === 'dokument' && sammeFiler(annet, dokument);
+  });
+  return overtatt ? { ...tomtVarselvalg(), art: 'samme', som: overtatt } : dokument;
+}
+
+/** Fjerner det TE har oppgitt på raden, når kravposten eller den særskilte posten fjernes. */
+export function fjernVarselvalget(v: Kravvalg, rad: string) {
+  flyttDokumentet(v, rad);
+  if (v.varsler && rad in v.varsler) v.varsler = { ...v.varsler, [rad]: undefined };
+  if (v.beholdt)
+    v.beholdt = Object.fromEntries(Object.entries(v.beholdt).filter(([x]) => x !== rad));
+}
+
 /** Varslene kommandoen har med fordi de er gitt før kravet (#3224). `gis` er dem kravet ellers gir. */
 export const varsleneFoerKravet = (
   v: Kravvalg,
@@ -394,14 +476,16 @@ function beloepsfeil(t: string, paakrevd: boolean, mangler: string): string | nu
  * Det som hindrer brevet, med skjemaets ord og ID-en til feltet etter `prefiks`. Kjernen avviser
  * det samme med feltkoder (D-1, D-19, «Ugyldig valg» i BF-14). `sendes` er datoen brevet sendes,
  * eller ble sendt for et krav lagt til, når kravet gir det særskilte varselet etter § 34.1.3, og
- * datoen TE oppgir i posten kan ikke være senere (U-6 i BF-48, VS-U83).
+ * datoen TE oppgir i posten kan ikke være senere (U-6 i BF-48, VS-U83). Med `gittFoer` er det
+ * datoen varselet ble gitt.
  */
 export function manglerIKravet(
   v: Kravvalg,
   varslene: readonly (Varselet | null)[],
   prefiks: string,
   navnet: (p: Kravpostvalg) => string,
-  sendes: string | null = null
+  sendes: string | null = null,
+  gittFoer = false
 ): Mangel[] {
   const ut: Mangel[] = [];
   const med = postene(v);
@@ -463,7 +547,7 @@ export function manglerIKravet(
         });
     const klarOver = v.saerskilt.klarOver;
     if (sendes && klarOver && klarOver > sendes) {
-      const t = KUNNSKAPSDATO.etterBrevet(klarOver, sendes);
+      const t = KUNNSKAPSDATO[gittFoer ? 'etterSendt' : 'etterBrevet'](klarOver, sendes);
       ut.push({ felt: `${prefiks}-klar-over`, post: null, tekst: t, ved: t });
     }
   }

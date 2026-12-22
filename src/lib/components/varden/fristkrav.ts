@@ -46,6 +46,8 @@ export interface Fristkravvalg {
   utenfor: Korrespondansevalg | null;
   /** `utenfor` i utkastet til kravet, mens skjemaet har varselet alene (#3223). */
   utenforIKravet?: Korrespondansevalg | null;
+  /** Det TE fylte ut om varselet gitt før, når valget er angret (U-8 i BF-51). Sendes ikke. */
+  utenforBeholdt?: Korrespondansevalg | null;
   /** Svaret på forespørselen etter punkt 33.6.2: dagene (a) eller begrunnelsen (b) (U-11). */
   bokstav: 'a' | 'b';
   frister: Fristpostvalg[];
@@ -152,7 +154,7 @@ export function kravetEtterVarselet(
   u: Utledning,
   utenfor: Korrespondansevalg | null = null
 ): Fristkravvalg | null {
-  if (!utenfor && utfyllingen(v) === utfyllingen(startvalg(u))) return null;
+  if (!utenfor && !v.utenforBeholdt && utfyllingen(v) === utfyllingen(startvalg(u))) return null;
   return { ...v, hva: 'krav', utenfor, utenforIKravet: undefined };
 }
 

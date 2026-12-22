@@ -177,6 +177,10 @@ export const KRAVSKJEMA = haerdet({
   gittIDokumentetKort: (type: Korrespondansetype | null, d: string) =>
     `Gitt i ${KORRESPONDANSETYPEN[type ?? 'brev'].bestemt} av ${dato(d)}.`,
   dokumentetNaar: `Når du sender kravet, legges dokumentet ved brevet, i saken og i Catenda. Til da er det bare teamet ditt som ser det. Opptil ${GRENSEN_FOR_VEDLEGG}.`,
+  ogsaaGittI: (type: Korrespondansetype, d: string) =>
+    `Også gitt i ${KORRESPONDANSETYPEN[type].bestemt} av ${dato(d)}.`,
+  sammeDokumentSom: (hva: string) => `Samme dokument som for ${hva}.`,
+  klarOverUtgiftene: (d: string) => `Klar over utgiftene ${dato(d)}.`,
   gittIAnnet: 'Varselet er gitt i et annet dokument',
   regnesOgsaa: (hva: string) => `Varselet for ${hva} regnes også som varsel om vederlagsjustering.`,
   iVarselet: (hjemmel: string, tekst: string) =>

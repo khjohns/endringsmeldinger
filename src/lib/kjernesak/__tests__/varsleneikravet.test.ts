@@ -2,9 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Kravvalg } from '#lib/components/varden/vederlagskrav.ts';
 import {
+  byttVarselvalget,
+  fjernVarselvalget,
   manglerIVarslene,
   nyKravpost,
   tomtVarselvalg,
+  varselvalgetGittFoer,
   varsleneFoerKravet,
   vederlagskravet,
 } from '#lib/components/varden/vederlagskrav.ts';
@@ -98,6 +101,36 @@ describe('varslene gitt før i kravet (#3224)', () => {
     const { v } = await oppsett();
     v.varsler = undefined;
     expect(varsleneFoerKravet(v, ['34.1.2'])).toEqual([]);
+  });
+
+  it('beholder dokumentet når valget angres, uten at det sendes, og gir det tilbake (U-8 i BF-51)', async () => {
+    const { v, demosak, kjernesak, kommando } = await oppsett();
+    const oppgitt = structuredClone(v.varsler!['34.1.2']!);
+    byttVarselvalget(v, '34.1.2', tomtVarselvalg());
+    expect(varsleneFoerKravet(v, ['34.1.2'])).toEqual([]);
+    expect(JSON.stringify(kommando())).not.toContain(oppgitt.vedlegg[0]!.vedlegg_id);
+    expect(JSON.stringify(kjernesak.brev(kommando(), demosak.vedlegg, true))).not.toContain(
+      'referat'
+    );
+    expect(varselvalgetGittFoer(v, '34.1.2')).toEqual(oppgitt);
+  });
+
+  it('en rad med samme dokument beholder det når raden den viser til, angres, og viser til det igjen når raden åpnes på nytt (U-8 i BF-51, D-11)', async () => {
+    const { v, p } = await oppsett();
+    const oppgitt = structuredClone(v.varsler!['34.1.2']!);
+    p.varsel = { ...tomtVarselvalg(), art: 'samme', som: '34.1.2' };
+    byttVarselvalget(v, '34.1.2', tomtVarselvalg());
+    expect(v.poster[0]!.varsel).toEqual(oppgitt);
+    expect(varselvalgetGittFoer(v, '34.1.2')).toMatchObject({ art: 'samme', som: p.noekkel });
+  });
+
+  it('beholder dokumentet på raden når kravposten som hadde det, fjernes (U-8 i BF-51)', async () => {
+    const { v, p } = await oppsett();
+    p.varsel = v.varsler!['34.1.2']!;
+    v.varsler!['34.1.2'] = { ...tomtVarselvalg(), art: 'samme', som: p.noekkel };
+    fjernVarselvalget(v, p.noekkel);
+    v.poster = [];
+    expect(varsleneFoerKravet(v, ['34.1.2'])).toHaveLength(1);
   });
 
   it('er av i saksruta', () => {

@@ -14,6 +14,7 @@
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { Plus } from 'lucide-svelte';
   import { untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import {
     harProduktivitetspost,
@@ -52,7 +53,7 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Sammekorrespondanse from './Sammekorrespondanse.svelte';
-  import { fokuser, type Mangel } from './mangler';
+  import { feltfeil, fokuser, type Mangel } from './mangler';
   import type { Snippet } from 'svelte';
   import { sendeflyt } from './sendeflyt.svelte';
   import { punktetISyne } from './punktetisyne.svelte';
@@ -96,6 +97,10 @@
   import {
     PNS_GRENSE,
     fordelingenPaaPns,
+    byttVarselvalget,
+    dokumentetPaaRaden,
+    fjernVarselvalget,
+    flyttDokumentet,
     fraKravpost,
     gjeldendeVarselvalg,
     kravetsVarselvalg,
@@ -113,6 +118,7 @@
     fraOppgjoer,
     tomtOppgjoer,
     tomtVarselvalg,
+    varselvalgetGittFoer,
     varsleneFoerKravet,
     KRAVETS_VARSLER,
     type Kravetsvarsel,
@@ -329,6 +335,7 @@
     await aapne(p);
   }
   async function fjernNy(p: Kravpostvalg) {
+    if (varsleneIKravet) fjernVarselvalget(v, p.noekkel);
     v.poster = v.poster.filter((q) => q !== p);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
@@ -365,6 +372,7 @@
     await fokuser(() => document.getElementById(id('endre-saerskilt')));
   }
   async function fjernSaerskilt() {
+    if (varsleneIKravet) fjernVarselvalget(v, '34.1.3');
     v.saerskilt = null;
     saerskiltAapen = false;
     await fokuser(() => document.getElementById(id('legg-til-saerskilt')));
@@ -387,7 +395,8 @@
       navnet,
       kanOppgiDatoen
         ? (saerskiltFoerKravet && kravetsVarselvalg(v, '34.1.3').dato) || sendesDato
-        : null
+        : null,
+      saerskiltFoerKravet && !!kravetsVarselvalg(v, '34.1.3').dato
     ),
     ...manglerIVarslene(v, kanVaereGittFoer, uid),
   ]);
@@ -402,7 +411,19 @@
     return mangler.length ? id('varslene') : null;
   });
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
-  const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
+  /** Varslene TE har prøvd å lukke med «Ferdig» mens noe manglet. */
+  const proevdLukket = new SvelteSet<string>();
+  const manglerPaaRaden = (rad: string) =>
+    mangler.filter(
+      (m) =>
+        iVarselseksjonen(m) &&
+        (m.felt.endsWith(`-${rad}`) || (rad === '34.1.3' && m.felt === id('klar-over')))
+    );
+  const feil = (felt: string): string | null => {
+    const m = mangler.find((x) => x.felt === id(felt));
+    const proevd = m && [...proevdLukket].some((rad) => manglerPaaRaden(rad).includes(m));
+    return proevd ? feltfeil(m) : flyt.feil(m);
+  };
   let oppsummering = $state<HTMLElement | null>(null);
 
   async function gaaTil(m: Mangel, e: Event) {
@@ -410,6 +431,13 @@
     if (iSaerskilt(m)) {
       e.preventDefault();
       await aapneSaerskilt(m.felt);
+      return;
+    }
+    const rad = varsleneIKravet && gittFoerRadene.find((x) => manglerPaaRaden(x).includes(m));
+    if (rad) {
+      e.preventDefault();
+      aapneRaden(rad);
+      await fokuser(() => document.getElementById(m.felt));
       return;
     }
     if (m.post === null) return;
@@ -612,16 +640,65 @@
       )
       .map((q) => ({ som: q.noekkel, navn: navnet(q) })),
   ];
-  async function siGittFoer(rad: string, sett: (x: Varselvalg) => void) {
-    sett({ ...tomtVarselvalg(), art: 'dokument' });
-    await fokuser(() =>
-      document.querySelector<HTMLInputElement>(`#${CSS.escape(id(`gittfoer-${rad}`))} input`)
-    );
+  /** Radene der TE har sagt at varselet er gitt før. */
+  const gittFoerRadene = $derived<string[]>([
+    ...kanVaereGittFoer.filter(gittFoer),
+    ...postvarsler
+      .filter(
+        ({ p, vs }) =>
+          varsleneIKravet && vs.art === 'kravet' && !vs.velges?.length && postGittFoer(p)
+      )
+      .map(({ p }) => p.noekkel),
+  ]);
+  // Raden står åpen til TE lukker den med «Ferdig». Et utkast åpnes med radene som ikke er ferdige.
+  const aapneRader = new SvelteSet<string>(
+    untrack(() => gittFoerRadene.filter((rad) => manglerPaaRaden(rad).length))
+  );
+  /** Åpner raden, og lukker de andre som er ferdige. */
+  function aapneRaden(rad: string) {
+    for (const x of [...aapneRader]) if (!manglerPaaRaden(x).length) aapneRader.delete(x);
+    aapneRader.add(rad);
   }
-  async function giIBrevet(rad: string, sett: (x: Varselvalg) => void) {
-    sett(tomtVarselvalg());
+  const tilRaden = (rad: string) =>
+    fokuser(() => {
+      const gruppe = `#${CSS.escape(id(`gittfoer-${rad}`))}`;
+      return (
+        document.querySelector<HTMLInputElement>(`${gruppe} input:checked`) ??
+        document.querySelector<HTMLInputElement>(`${gruppe} input`)
+      );
+    });
+  async function endreVarselet(rad: string) {
+    aapneRaden(rad);
+    await tilRaden(rad);
+  }
+  async function siGittFoer(rad: string) {
+    byttVarselvalget(v, rad, varselvalgetGittFoer(v, rad));
+    await endreVarselet(rad);
+  }
+  async function lukkVarselet(rad: string) {
+    const foerste = manglerPaaRaden(rad)[0];
+    if (foerste) {
+      proevdLukket.add(rad);
+      await fokuser(() => document.getElementById(foerste.felt));
+      return;
+    }
+    proevdLukket.delete(rad);
+    aapneRader.delete(rad);
+    await fokuser(() => document.getElementById(id(`endre-varsel-${rad}`)));
+  }
+  async function giIBrevet(rad: string) {
+    byttVarselvalget(v, rad, tomtVarselvalg());
+    proevdLukket.delete(rad);
+    aapneRader.delete(rad);
     await fokuser(() => document.getElementById(id(`erGittFoer-${rad}`)));
   }
+  // En post som trekkes eller ikke lenger trenger varselet, har ikke dokumentet andre viser til.
+  $effect(() => {
+    if (!varsleneIKravet) return;
+    const med = new Set(gittFoerRadene);
+    const uten = [...KRAVETS_VARSLER, ...v.poster.map((p) => p.noekkel)].filter((x) => !med.has(x));
+    untrack(() => uten.forEach((rad) => flyttDokumentet(v, rad)));
+  });
   const settKravetsVarsel = (h: Kravetsvarsel) => (x: Varselvalg) =>
     (v.varsler = { ...v.varsler, [h]: x });
   const antallVarsler = $derived(
@@ -1078,19 +1155,44 @@
 {/snippet}
 
 <!-- #3224: lenken til unntaket, lik for alle varslene i kravet. -->
-{#snippet erGittFoer(
-  rad: string,
-  navn: string,
-  sett: (x: Varselvalg) => void,
-  tekst: string = KRAVSKJEMA.gittFoerNavn
-)}
+{#snippet erGittFoer(rad: string, navn: string, tekst: string = KRAVSKJEMA.gittFoerNavn)}
   <Knapp
     variant="lenke"
     iFlukt
     id={id(`erGittFoer-${rad}`)}
     aria-describedby={navn}
-    onclick={() => siGittFoer(rad, sett)}>{tekst}</Knapp
+    onclick={() => siGittFoer(rad)}>{tekst}</Knapp
   >
+{/snippet}
+
+<!-- Det som er registrert på en lukket rad, under setningen om dokumentet. -->
+{#snippet registrertPaaRaden(rad: string, valg: Varselvalg, gjelder: Varselvalg)}
+  {#if !aapneRader.has(rad)}
+    {#if valg.art === 'samme'}
+      <p class="dempet">
+        {KRAVSKJEMA.sammeDokumentSom(
+          andreMedDokument(rad).find((x) => x.som === valg.som)?.navn ?? ''
+        )}
+      </p>
+    {/if}
+    {#each gjelder.art === 'dokument' ? gjelder.vedlegg : [] as fil (fil.vedlegg_id)}
+      <p class="dempet filnavn">{fil.filnavn}</p>
+    {/each}
+  {/if}
+{/snippet}
+
+{#snippet endreRaden(rad: string, navn: string)}
+  {#if !aapneRader.has(rad)}
+    <span class="endre-varselet"
+      ><Knapp
+        variant="lenke"
+        dempet
+        id={id(`endre-varsel-${rad}`)}
+        aria-describedby={navn}
+        onclick={() => endreVarselet(rad)}>{KRAVSKJEMA.endre}</Knapp
+      ></span
+    >
+  {/if}
 {/snippet}
 
 <!-- #3224: unntaket åpnet på raden, med spørsmålene om dokumentet og veien tilbake. -->
@@ -1140,9 +1242,10 @@
           (x) => {
             if (!x) return;
             const [art, hva] = [x.split(':')[0], x.slice(x.indexOf(':') + 1)];
-            if (art === 'samme') sett({ ...tomtVarselvalg(), art, som: hva });
-            else if (art === 'saken') sett({ ...tomtVarselvalg(), art, varsel: hva });
-            else sett({ ...tomtVarselvalg(), art: 'dokument' });
+            if (art === 'samme') byttVarselvalget(v, rad, { ...tomtVarselvalg(), art, som: hva });
+            else if (art === 'saken')
+              byttVarselvalget(v, rad, { ...tomtVarselvalg(), art, varsel: hva });
+            else if (valg.art !== 'dokument') byttVarselvalget(v, rad, dokumentetPaaRaden(v, rad));
           }
         }
         feil={feil(`varsel-${rad}`)}
@@ -1169,10 +1272,9 @@
       </Korrespondansen>
     {/if}
     {@render datofelt?.()}
-    <div>
-      <Knapp variant="lenke" iFlukt onclick={() => giIBrevet(rad, sett)}
-        >{KRAVSKJEMA.giIBrevet}</Knapp
-      >
+    <div class="postfot">
+      <Knapp variant="primaer" onclick={() => lukkVarselet(rad)}>{KRAVSKJEMA.ferdig}</Knapp>
+      <Knapp variant="lenke" iFlukt onclick={() => giIBrevet(rad)}>{KRAVSKJEMA.giIBrevet}</Knapp>
     </div>
   </div>
 {/snippet}
@@ -1418,6 +1520,13 @@
                 {#if regnesOgsaa}
                   <p class="dempet">{KRAVSKJEMA.regnesOgsaa(regnesOgsaa.hva)}</p>
                 {/if}
+                {#if vederlagsvarselGittFoer}
+                  {@const eget = kravetsVarselvalg(v, '34.1.2')}
+                  {#if regnesOgsaa && eget.type && eget.dato}
+                    <p>{KRAVSKJEMA.ogsaaGittI(eget.type, eget.dato)}</p>
+                  {/if}
+                  {@render registrertPaaRaden('34.1.2', v.varsler!['34.1.2']!, eget)}
+                {/if}
               {:else}
                 <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
               {/if}
@@ -1457,7 +1566,6 @@
                   {@render erGittFoer(
                     '34.1.2',
                     id('varselnavn-34.1.2'),
-                    settKravetsVarsel('34.1.2'),
                     regnesOgsaa ? KRAVSKJEMA.gittIAnnet : undefined
                   )}
                 {/if}
@@ -1471,6 +1579,9 @@
               {/if}
             </div>
             {#if vederlagsvarselGittFoer}
+              {@render endreRaden('34.1.2', id('varselnavn-34.1.2'))}
+            {/if}
+            {#if vederlagsvarselGittFoer && aapneRader.has('34.1.2')}
               <div class="varselvalgene">
                 {@render varseletGittFoer(
                   '34.1.2',
@@ -1506,14 +1617,18 @@
                 <span class="visually-hidden">{varselkolonner[2]}:</span>
                 {#if gittFoer('34.1.3')}
                   <p>{gittFoerTekst(kravetsVarselvalg(v, '34.1.3'))}</p>
+                  {@render registrertPaaRaden(
+                    '34.1.3',
+                    v.varsler!['34.1.3']!,
+                    kravetsVarselvalg(v, '34.1.3')
+                  )}
+                  {#if kanOppgiDatoen && v.saerskilt?.klarOver && !aapneRader.has('34.1.3')}
+                    <p class="dempet">{KRAVSKJEMA.klarOverUtgiftene(v.saerskilt.klarOver)}</p>
+                  {/if}
                 {:else}
                   <p>{varselI(saerskiltI, saerskiltI === null)}</p>
                   {#if kanVaereGittFoer.includes('34.1.3')}
-                    {@render erGittFoer(
-                      '34.1.3',
-                      id('varselnavn-34.1.3'),
-                      settKravetsVarsel('34.1.3')
-                    )}
+                    {@render erGittFoer('34.1.3', id('varselnavn-34.1.3'))}
                   {/if}
                 {/if}
                 {#if !kanOppgiDatoen}
@@ -1531,6 +1646,9 @@
                 {/if}
               </div>
               {#if gittFoer('34.1.3')}
+                {@render endreRaden('34.1.3', id('varselnavn-34.1.3'))}
+              {/if}
+              {#if gittFoer('34.1.3') && aapneRader.has('34.1.3')}
                 <div class="varselvalgene">
                   {@render varseletGittFoer(
                     '34.1.3',
@@ -1541,7 +1659,7 @@
                     kanOppgiDatoen ? klarOverFelt : undefined
                   )}
                 </div>
-              {:else if kanOppgiDatoen && v.saerskilt}
+              {:else if !gittFoer('34.1.3') && kanOppgiDatoen && v.saerskilt}
                 <div class="varselvalgene">
                   {@render klarOverFelt()}
                 </div>
@@ -1563,11 +1681,12 @@
                 {#if vs.art === 'kravet' && gjeldendeVarselvalg(v, p, vs).art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel)}
                   <p class="dempet">{KRAVSKJEMA.utenKravpost(vs.hjemmel)}</p>
                 {/if}
-                {#if varsleneIKravet && vs.art === 'kravet' && !vs.velges?.length && !postGittFoer(p)}
+                {#if gittFoerRadene.includes(p.noekkel)}
+                  {@render registrertPaaRaden(p.noekkel, p.varsel, gjeldendeVarselvalg(v, p, vs))}
+                {:else if varsleneIKravet && vs.art === 'kravet' && !vs.velges?.length}
                   {@render erGittFoer(
                     p.noekkel,
-                    `${id(`varselnavn-${p.noekkel}`)} ${id(`gjelder-${p.noekkel}`)}`,
-                    (x) => (p.varsel = x)
+                    `${id(`varselnavn-${p.noekkel}`)} ${id(`gjelder-${p.noekkel}`)}`
                   )}
                 {/if}
               </div>
@@ -1576,7 +1695,13 @@
                   {@render hvilketAvVarslene(p, vs.hjemmel, vs.velges)}
                 </div>
               {:else if varsleneIKravet}
-                {#if vs.art === 'kravet' && postGittFoer(p)}
+                {#if gittFoerRadene.includes(p.noekkel)}
+                  {@render endreRaden(
+                    p.noekkel,
+                    `${id(`varselnavn-${p.noekkel}`)} ${id(`gjelder-${p.noekkel}`)}`
+                  )}
+                {/if}
+                {#if gittFoerRadene.includes(p.noekkel) && aapneRader.has(p.noekkel)}
                   <div class="varselvalgene">
                     {@render varseletGittFoer(
                       p.noekkel,
@@ -1879,6 +2004,13 @@
   }
   .brevet .dempet {
     font-size: 12px;
+  }
+  /* Trykkflaten på 44 px strekker seg over linja, så «Endre» står på linja med setningen. */
+  .endre-varselet {
+    margin-block: -12px;
+  }
+  .filnavn {
+    overflow-wrap: anywhere;
   }
   /* En virkning eller en opplysning som mangler, er ikke metadata (system.md, «Fire nivåer blekk»). */
   .virkning {
