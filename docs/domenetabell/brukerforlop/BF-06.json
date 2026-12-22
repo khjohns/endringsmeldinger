@@ -471,7 +471,15 @@
     "VS-U89",
     "VS-U97",
     "KT-U8",
-    "EO-U44"
+    "EO-U44",
+    "EO-U54",
+    "EO-U57",
+    "EO-U59",
+    "EO-U60",
+    "EO-U61",
+    "EO-U62",
+    "EO-U63",
+    "EO-U64"
   ],
   "venter_paa": [
     "#1525",
@@ -554,6 +562,11 @@
       "dato": "2026-12-16",
       "forhold": "#3009",
       "hva": "Svarene 16.12 er ført: ingen frist vises som følge av endringsordren, og regningsoppgavene sendes utenfor løsningen i første versjon (EO-U44)."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3182",
+      "hva": "Bestillingen viser til EO-U54, EO-U57 og EO-U59–EO-U64 for bestridelsen, kjeden, tillegget og tellingen, og gjengir ikke lenger den gamle regelen om tillegg."
     }
   ]
 }

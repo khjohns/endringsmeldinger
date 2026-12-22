@@ -347,6 +347,7 @@
     "EO-U59",
     "EO-U60",
     "EO-U61",
+    "EO-U64",
     "GFK-U35",
     "GR-U32",
     "LV-U41",
@@ -357,6 +358,7 @@
     "MM-U46",
     "MM-U72",
     "MM-U76",
+    "MM-U77",
     "RP-U1",
     "VS-U96",
     "VS-U97"
@@ -408,6 +410,11 @@
       "dato": "2026-12-22",
       "forhold": "Oppdragsgiver 22.12",
       "hva": "Versjon 6 er godkjent med to rettinger, som er ført: siden om regnemåten sier at en post uten beløp blir stående uten beløp, og arket har datoen for endringsordren. S-7 er besvart med A, og setningen om fakturaen sier at byggherren krever underlaget. Vedtaket om telling per post er ikke ført."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "EO-U64, MM-U77",
+      "hva": "Telling per post og grensen for fakturert beløp er vedtatt, og bestillingen viser til vedtakene. Skissen er uendret."
     }
   ]
 }

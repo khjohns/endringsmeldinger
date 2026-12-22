@@ -8,8 +8,7 @@
   Skisse for #3100, versjon 6 (22.12): rapporten for prosjektet som en endringslogg. Summene og
   sakene er én tabell: hvert forhold er en gruppe med delsummen i kolonnen den summerer, og hver
   sak har én rad. Punktene i data-spor står i bestillingen i BF-53. Versjon 6 teller
-  endringsordrene per post (oppdragsgiver 22.12, #3185). Vedtaket er ikke ført, og MM-U76 og
-  EO-U59 gjelder til da.
+  endringsordrene per post (EO-U64).
   Tokenene er de lyse fra src/lib/termino.css. Teksten er prototypetekst, og sakene, beløpene og
   datoene er eksempeldata. Summene, kjedene, linjene og arket regnes av postene og kravene i skriptet. «Med 60 saker» i prøvelinja legger
   til syntetiske saker. Ingenting sendes. Tilstandene: #saksliste, #rapport, #slik-regnes, #arket, #saken og #tomt.
@@ -667,7 +666,7 @@ if (new URLSearchParams(location.search).has('stress')) {
   SAKER.push({ kode: 'EO-031', erEo: true, dato: '18. des. 2026', tittel: 'Ny adkomst og omlegging av riggområdet', gruppe: 'flere', omfatter: [], f: { eo: '45 dager', harFrist: true }, poster: [{ id: 'V1', hva: 'Ny adkomst', form: 'Fast sum', belop: 87555000 }] });
 }
 
-/* ── Tellingen per post (#3185). Alt under regnes av postene i endringsordrene og kravene over. ── */
+/* ── Tellingen per post (EO-U64). Alt under regnes av postene i endringsordrene og kravene over. ── */
 const sak = kode => SAKER.find(s => s.kode === kode);
 const EO = SAKER.filter(s => s.erEo), POSTER = EO.flatMap(eo => eo.poster.map(p => Object.assign(p, { eo: eo.kode })));
 const posten = v => POSTER.find(p => p.eo === v.eo && p.id === v.post);
@@ -733,7 +732,7 @@ function summer(saker) {
     vu: krav.filter(s => s.v.utenBelop), vv: krav.filter(s => s.v.varslet),
     // Et krav som bestrider en endringsordre, står for seg til en ny endringsordre har gjort bestridelsen opp (EO-U59 regel 3 og 6).
     vb: krav.filter(aapenBestridelse), vbSum: sum(krav.filter(aapenBestridelse), s => differanse(s) ?? 0),
-    // Hver post med beløp som ikke er erstattet, telles, uansett de andre postene i endringsordren (#3185).
+    // Hver post med beløp som ikke er erstattet, telles, uansett de andre postene i endringsordren (EO-U64).
     p: eo.flatMap(s => s.v.telles), ve: eo.filter(s => s.v.telles.length), veSum: sum(eo, s => s.v.sum),
     pu: eo.flatMap(s => s.v.uten.filter(p => !p.fradrag)), pf: eo.flatMap(s => s.v.uten.filter(p => p.fradrag)),
     fk: krav.filter(s => s.f.teller), fv: krav.filter(s => s.f.varslet),
