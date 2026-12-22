@@ -96,6 +96,7 @@ import {
   type Rammetekst,
   type Referansefelt,
   type Journalrad,
+  type Kilde,
   type Krav,
   type Domenehendelse,
   type Kravpostvarselet,
@@ -1019,7 +1020,19 @@ function skriv(
     );
   }
   if (sendes) {
-    const avvik = tekstavvik(k, forhaandsvistBrev(rad));
+    const laget = forhaandsvistBrev(rad);
+    const foerHandlingen = new Set(foer.lest.map((h) => h.id));
+    const nye = new Set(
+      journal.filter((h) => !foerHandlingen.has(h.event_id)).flatMap((h) => idene(h))
+    );
+    const kjente = new Set(nye.size ? journal.flatMap((h) => idene(h)) : []);
+    const avvik =
+      nye.size && laget
+        ? tekstavvik(
+            medNyeKilder(k, (id) => !kjente.has(id)),
+            medNyeKilder(laget, (id) => nye.has(id))
+          )
+        : tekstavvik(k, laget);
     if (avvik) return { godtatt: false, feil: 'REGELBRUDD', avvisning: avvik };
   }
   // Kjernen må forstå det den selv skriver (MM-U2, 7.1.2 i designnotatet). Hver rad leses
@@ -1193,6 +1206,44 @@ export function tekstavvik(
     return avvik('Ordene rundt blanketten');
   if (!like(vist.inndeling, laget.inndeling)) return avvik('Oppbygningen av brevet');
   return null;
+}
+
+/** ID-ene i raden og elementene i den. */
+const idene = (rad: Journalrad): string[] => [rad.event_id, ...egneIder(rad.data)];
+
+/**
+ * Inndelingen der kildene til rader skrevet i samme handling, som varselet foran kravet (VS-U34),
+ * står som `ny#1` og oppover. ID-ene deres lages på nytt ved sendingen.
+ */
+function medNyeKilder<T extends Partial<ForhaandsvistBrev>>(
+  brev: T,
+  erNy: (id: string) => boolean
+): T {
+  if (!brev.inndeling) return brev;
+  const plass = new Map<string, string>();
+  const kilden = (id: unknown): unknown => {
+    if (typeof id !== 'string' || id === 'brevet' || id.startsWith('#') || !erNy(id)) return id;
+    if (!plass.has(id)) plass.set(id, `ny#${plass.size + 1}`);
+    return plass.get(id);
+  };
+  const lest = (verdi: unknown): unknown => {
+    if (Array.isArray(verdi)) return verdi.map(lest);
+    if (typeof verdi !== 'object' || verdi === null) return verdi;
+    return Object.fromEntries(
+      Object.entries(verdi).map(([felt, v]) => {
+        if (felt !== 'kilde' || typeof v !== 'object' || v === null) return [felt, lest(v)];
+        const { dokument, element } = v as Partial<Kilde>;
+        return [
+          felt,
+          {
+            dokument: kilden(dokument),
+            ...(element === undefined ? {} : { element: kilden(element) }),
+          },
+        ];
+      })
+    );
+  };
+  return { ...brev, inndeling: lest(brev.inndeling) as Avsnittsinndeling[] };
 }
 
 /** Datoen settes når brevet sendes og sammenliknes ikke. */
