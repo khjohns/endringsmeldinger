@@ -74,7 +74,7 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(document.body.textContent).toMatch(/angi og begrunne det antall dager/);
     expect(document.body.textContent).not.toMatch(/fastholder/);
     // U-3: uten innsigelser har brevet bare punktet med forespørselen (oppdragsgiver 15.12, #2654).
-    expect(punktlinjene()).toEqual(['1. Forespørselen']);
+    expect(punktlinjene()).toEqual(['1 Forespørselen']);
     expect(screen.getByRole('button', { name: 'Send til totalentreprenøren' })).toBeTruthy();
   });
 
@@ -101,13 +101,13 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(siden.getByText(/^Byggherren ba om dagene .*punkt 33\.6\.2 tredje ledd/)).toBeTruthy();
   });
 
-  it('variant B: etter innsigelsen mot varselet står handlingen fortsatt under varselet, og brevet har forbeholdet i punktet «2. Forbehold» (D-3, U-3, LV-U76, LV-U77)', async () => {
+  it('variant B: etter innsigelsen mot varselet står handlingen fortsatt under varselet, og brevet har forbeholdet i punktet «2 Forbehold» (D-3, U-3, LV-U76, LV-U77)', async () => {
     const { kjernesak } = await aapneFristen('bh-skal-be-om-dagene-etter-innsigelsen', 'BH');
     await vis(kjernesak);
     await fireEvent.click(within(brevraden(2)).getByRole('button', { name: BE_OM }));
     expect(document.body.textContent).toMatch(/fastholder/);
     // U-3: én linje for forespørselen og én for forbeholdet (oppdragsgiver 15.12, #2654).
-    expect(punktlinjene()).toEqual(['1. Forespørselen', '2. Forbehold']);
+    expect(punktlinjene()).toEqual(['1 Forespørselen', '2 Forbehold']);
   });
 
   it('U-6: når kjernen ikke lager forespørselen, står hindringen ved «Be om antall dager», og knappen viser til den (MM-U32)', async () => {

@@ -352,7 +352,7 @@ describe('flaten i svaret på fristkravet (GR-U43, GR-U44, U-9 i BF-08)', () => 
     await seBrevet();
     expect(kommandoen(sendt)).not.toHaveProperty('svart_utenfor_loesningen');
     expect(brevteksten(sendt)).toMatch(
-      /Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet\./
+      /Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet\./
     );
     expect(brevteksten(sendt)).not.toMatch(/ennå ikke svart/);
     expect(sendt[0]!.virkninger.join(' ')).toMatch(/Det er ikke registrert svar på påberopelsen\./);
