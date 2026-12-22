@@ -15,6 +15,7 @@ CREATE TABLE koe.webhookstatus (
 );
 GO
 
+-- `@i_orden` er NULL når statusen er ukjent. Da står det ingen rad.
 CREATE PROCEDURE koe_drift.sett_webhookstatus
   @prosjekt nvarchar(4000),
   @catenda_prosjekt uniqueidentifier,
@@ -23,6 +24,11 @@ AS
 BEGIN
   SET NOCOUNT ON;
   SET XACT_ABORT ON;
+  IF @i_orden IS NULL
+  BEGIN
+    DELETE koe.webhookstatus WHERE prosjekt_id = @prosjekt;
+    RETURN;
+  END
   BEGIN TRANSACTION;
   UPDATE koe.webhookstatus WITH (UPDLOCK, HOLDLOCK)
      SET catenda_project_id = @catenda_prosjekt, i_orden = @i_orden, kontrollert = SYSUTCDATETIME()

@@ -666,7 +666,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
         expect(svar.webhookfeil).toMatch(/^Catenda /);
         expect(hendelsene(p)).toEqual(['issue.created']);
         const foer = await oversikten(svar.prosjekt);
-        expect(foer.mangler).toEqual(['webhooker']);
+        expect(foer).toMatchObject({
+          mangler: ['webhooker'],
+          webhookerKontrollert: expect.any(Date),
+        });
         ingenSti(svar, foer);
 
         await registrerWebhooker(avhengigheter(), svar.prosjekt);
@@ -681,7 +684,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
       expect((await oversikten(prosjekt)).mangler).toEqual([]);
       feilFor = (linje) => (linje.endsWith('/webhooks/user') ? { status: 403 } : null);
       await expect(registrerWebhooker(avhengigheter(), prosjekt)).rejects.toThrow(/403/);
-      expect((await oversikten(prosjekt)).mangler).toEqual(['webhooker']);
+      expect(await oversikten(prosjekt)).toMatchObject({
+        mangler: ['webhooker'],
+        webhookerKontrollert: null,
+      });
 
       feilFor = () => null;
       await registrerWebhooker(avhengigheter(), prosjekt);

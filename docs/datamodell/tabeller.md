@@ -884,7 +884,7 @@ Hvor mange saker hver kontrakt har. En kontrakt uten saker har ingen rad. Radsik
 
 ### `koe.webhookstatus`
 
-Om webhookene for nye og endrede saker var på plass og slått på i Catenda-prosjektet da de sist ble lest, og når det var (G-9 i BF-54, #3249). `koe_drift.kontraktsoversikt` viser statusen bare når raden har Catenda-prosjektet kontrakten er koblet til nå, så et bytte gjør at webhookene mangler til de er registrert på nytt. Adressen til webhooken har den hemmelige stien og lagres ikke (INT-01).
+Om webhookene for nye og endrede saker var på plass og slått på i Catenda-prosjektet da de sist ble lest, og når det var (G-9 i BF-54, #3249). Kunne de ikke leses under en registrering, er statusen ukjent, og raden fjernes. `koe_drift.kontraktsoversikt` viser statusen bare når raden har Catenda-prosjektet kontrakten er koblet til nå, så et bytte gjør at webhookene mangler til de er registrert på nytt. Adressen til webhooken har den hemmelige stien og lagres ikke (INT-01).
 
 | Felt | Innhold |
 | --- | --- |

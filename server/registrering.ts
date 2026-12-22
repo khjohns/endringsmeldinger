@@ -745,7 +745,8 @@ async function lagreWebhookstatus(
   pool: Pool,
   prosjekt: string,
   catendaProsjekt: string,
-  iOrden: boolean
+  /** `null` når det er ukjent om webhookene er i orden. */
+  iOrden: boolean | null
 ): Promise<void> {
   await iDriften(
     utenKontekst(pool)
@@ -757,8 +758,8 @@ async function lagreWebhookstatus(
 }
 
 /**
- * Oppretter webhookene som mangler, og slår på dem som er slått av. Statusen er «ikke i orden»
- * til alt er gjort, så en forrige status ikke blir stående når noe feiler.
+ * Oppretter webhookene som mangler, og slår på dem som er slått av. Statusen er ukjent til
+ * Catenda har svart, så en forrige status ikke blir stående når lesingen feiler.
  */
 async function rettWebhooker(
   a: Avhengigheter,
@@ -768,8 +769,10 @@ async function rettWebhooker(
   catendaProsjekt: string
 ): Promise<void> {
   const { oauth, token } = catenda;
-  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, false);
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, null);
   const naa = await lesWebhooker(a, catenda, catendaProsjekt);
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, !naa.mangler.length);
+  if (!naa.mangler.length) return;
   for (const hendelse of naa.mangler) {
     const avslaatt = naa.finnes.find((w) => w.hendelse === hendelse);
     if (avslaatt) await oauth.aktiverWebhook(catendaProsjekt, avslaatt.id, token);

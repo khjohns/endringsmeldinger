@@ -1215,7 +1215,7 @@ FEILINNFOERINGER = [
      "appen for partene når ikke registreringen, valgene fra Catenda og oversikten"),
     ("S3249i", "den forrige statusen står når webhookene ikke kan leses (#3249)",
      "server/registrering.ts",
-     "  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, false);\n", "",
+     "  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, null);\n", "",
      "lar ikke den forrige statusen stå"),
     ("S3246a", "kjøretiden får lese oversikten over alle kontraktene (D-2, #3246)",
      "database/migrasjoner/20261222120000_kontraktsoversikt.sql",
