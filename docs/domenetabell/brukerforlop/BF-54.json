@@ -288,6 +288,11 @@
       "dato": "2026-12-22",
       "forhold": "#3012",
       "hva": "Prototypen versjon 12: registreringen har alle opplysningene, med standardverdier for biblioteket, mappen, boardet og teamene."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3012",
+      "hva": "Prototypen versjon 13: partene side om side, og fristene fra malen i kontraktsgrunnlaget ligger inne."
     }
   ]
 }
