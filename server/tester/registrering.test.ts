@@ -259,6 +259,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.flytt_kontrakt',
       'koe_driftsrolle EXECUTE koe_drift.koble_catenda_identitet',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsfrister',
+      'koe_driftsrolle EXECUTE koe_drift.kontraktsoversikt',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsparter',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsteam',
       'koe_driftsrolle EXECUTE koe_drift.kontroller_bytte',
