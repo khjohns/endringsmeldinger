@@ -5,6 +5,7 @@ import {
   forhaandsvistBrev,
   type Kontekst,
 } from '../../kjerne/kommandoer/skriving.ts';
+import { partensTekster } from '../../kjerne/format/blanketten.ts';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import type { ForhaandsvistBrev } from '../../kjerne/kommandoer/kommando.ts';
 import type { Journalrad } from '../../kjerne/typer.ts';
@@ -42,7 +43,7 @@ it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
     'K201',
     'Oppbygningen av brevet',
     ({ inndeling }) => {
-      const med = inndeling.find((a) => a.utdypning !== undefined);
+      const med = inndeling.find((a) => partensTekster({ ...a, laast: '' }).length > 0);
       if (!med) expect.fail('Forutsetning: påberopelsen har en begrunnelse');
       med.gjelder = 'brevet';
     },

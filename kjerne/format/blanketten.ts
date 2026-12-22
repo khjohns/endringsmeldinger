@@ -37,7 +37,8 @@ export type Blankettdel = string | string[][] | { ledetekst: null; partstekst: s
 export const tabelltekst = (rader: readonly string[][]): string =>
   rader.map((rad) => rad.join('\t')).join('\n');
 
-const medMellomrom = (...tekster: (string | undefined)[]) =>
+/** Tekstene som finnes, med mellomrom mellom. */
+export const medMellomrom = (...tekster: (string | undefined)[]) =>
   tekster.filter((t) => t !== undefined && t !== '').join(' ');
 
 const kolonnen = (k: Blankettkolonne) => k.overskrift + (k.merke ?? '');
@@ -139,6 +140,23 @@ function leddene(rute: Blankettrute): Blankettledd[] {
 const utdypningene = (ruter: readonly Blankettrute[]) =>
   ruter.flatMap(radruter).flatMap((r) => (r.art === 'utdypning' ? r.tekster : []));
 
+/** Partens egen tekst i et avsnitt. `noekkel` mangler for teksten for et element uten punkter. */
+export interface PartensTekst {
+  noekkel?: string;
+  tekst: string;
+}
+
+/**
+ * Partens egne tekster i avsnittet, i rekkefølgen i brevet: utdypningen under punktet, eller
+ * begrunnelsene i rutene i en blankett, med nøkkelen de har i kommandoen.
+ */
+export function partensTekster(a: Avsnitt): PartensTekst[] {
+  if (iBlankettform(a))
+    return utdypningene(a.oppbygning.ruter).map(({ noekkel, tekst }) => ({ noekkel, tekst }));
+  if (!a.utdypning) return [];
+  return [{ ...(a.punkt === undefined ? {} : { noekkel: a.punkt }), tekst: a.utdypning }];
+}
+
 /** Tallet slik det er skrevet, uten enheten og mellomrommene. */
 const tallet = (tekst: string) =>
   Number(
@@ -157,6 +175,13 @@ function avvikILeddet(l: Blankettledd): string | null {
 }
 
 const erTall = (l: Blankettledd) => l.art === 'beloep' || l.art === 'dager';
+
+/** Bestemmelsen innsigelsen bygger på, som `tillegg` til ledeteksten, og `hjemmelenI` leser den. */
+export const bestemmelsen = (hjemmel: string): string => `punkt ${hjemmel}`;
+
+/** Hjemmelen i et `tillegg` skrevet med `bestemmelsen`, eller `undefined`. */
+export const hjemmelenI = (tillegg: string | undefined): string | undefined =>
+  tillegg?.match(/^punkt\s(\d+(?:\.\d+)*)/)?.[1];
 
 /** Nøkkelen til begrunnelsen for `innsigelse` (hjemmelen) under kravposten eller fristen `rad`. */
 export const innsigelsesnoekkel = (rad: string, innsigelse: string): string =>

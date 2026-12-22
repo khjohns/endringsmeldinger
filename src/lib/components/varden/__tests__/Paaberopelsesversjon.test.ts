@@ -137,7 +137,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     // U-4, D-4 (LV-U56): brevet ordrett, med den låste delen og datoen.
     const vist = await laastTekst(/Påberopelse av irregulær endring/);
-    expect(vist.join(' ')).toMatch(/Pålegget ble mottatt 15\. september 2026\./);
+    expect(vist.join(' ')).toMatch(/Pålegget ble mottatt 15\. september 2026 /);
     expect(vist.join(' ')).not.toMatch(/erstatter/);
     // Teksten TE skrev står i avsnittene kjernen lager, slik brevet sendes (LV-U2, #1856).
     expect(
@@ -309,7 +309,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     const vist = await laastTekst(/Påberopelse av irregulær endring/);
     // LV-U56: den korrigerte datoen og den tidligere med brevet.
     expect(vist.join(' ')).toMatch(/Pålegget ble mottatt 20\. september 2026\./);
-    expect(vist.join(' ')).toMatch(/15\. september 2026 i brev K201-KOE-017-01/);
+    expect(vist.join(' ')).toMatch(/15\. september 2026 i brev 1 av/);
     const foer = demosak().journal().length;
     await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));

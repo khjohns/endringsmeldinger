@@ -42,8 +42,7 @@ import {
   I_SAKEN,
   KLAR_OVER,
   KOE_17,
-  MOTTATT_TEKST,
-  NAVNET,
+  MOTTATT_I_BLANKETTEN,
   PAABEROPELSE,
   PLAN,
   SAK,
@@ -360,7 +359,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
         'En oppdatert påberopelse kan ikke endre datoen pålegget ble mottatt. Totalentreprenørens siste opplysning er 25. september 2026. Datoen korrigeres i et eget brev.',
     });
     expect(laast(s.send('TE', PAABEROPELSE))[0], 'kontrollsak: samme dato').toContain(
-      MOTTATT_TEKST
+      MOTTATT_I_BLANKETTEN
     );
     s.send('TE', korrigering(s, 'paalegg_mottatt', '2026-09-20'));
     expect(s.avvist('TE', PAABEROPELSE), 'den tidligere datoen').toBe('DATOEN_KAN_IKKE_ENDRES');
@@ -369,7 +368,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
     });
     expect(laast(ny)).toEqual([
-      `Påberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1) for ${NAVNET}. Pålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev K201-KOE-017-01 av 2. oktober 2026.`,
+      '1 Forholdet\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
     ]);
     expect(s.u().datoopplysninger, 'gjengivelsen er ikke en ny opplysning').toHaveLength(2);
   });
@@ -392,7 +391,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-22' },
     });
     expect(laast(ny)[0]).toContain(
-      'Pålegget ble mottatt 22. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev K201-KOE-017-01 av 2. oktober 2026 og 20. september 2026 i brev K201-KOE-017-02 av 3. oktober 2026.'
+      'Pålegget ble mottatt 22. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026 og 20. september 2026 i brev 2 av 3. oktober 2026.'
     );
   });
 
@@ -421,7 +420,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
     });
     expect(laast(ny)[0]).toContain(
-      'Pålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev K201-KOE-017-01 av 2. oktober 2026 og 18. september 2026 i brev K201-KOE-017-02 av 3. oktober 2026.'
+      'Pålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026 og 18. september 2026 i brev 2 av 3. oktober 2026.'
     );
   });
 
@@ -1710,8 +1709,8 @@ describe('varselet etter § 32.2 er det første grunnlagskravet (VS-U86 punkt 6 
       v2!.id
     );
     expect(rettidigheten(rad).gjelder).toBe(v1!.id);
-    expect(laast(rad)[1]).toBe(
-      '1. Varselet etter punkt\u00a032.2\n\nPrinsipalt\n\nByggherren gjør gjeldende at totalentreprenørens varsel etter NS 8407 punkt\u00a032.2 i brev K201-KOE-017-01 av 2. oktober 2026 kom for sent.'
+    expect(laast(rad)[0]).toBe(
+      '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.'
     );
     // LV-U49: brevet rettidigheten gjelder, står under Deres ref.
     expect(rad.data.deres_ref).toContain('K201-KOE-017-01');

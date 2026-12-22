@@ -42,9 +42,13 @@ const V2B: Kjerne = {
 };
 export const VERSJONER: Record<string, Kjerne> = { v1: V1, v2a: V2A, v2b: V2B, v2c: KJERNE };
 
-/** Kravet etter `krav_eo`. Godtas i en sak kjernen forstår. */
-const FRIST: Handling = { handling: 'krav', spor: 'frist', dager: 30 };
 const VEDERLAG: Handling = { handling: 'krav', spor: 'vederlag', belop: 120000 };
+/** Saken før brevet versjonene skriver. V1 skriver den, siden blanketten krever format 5. */
+const SAKEN = ['krav_eo', VEDERLAG];
+const FRIST: Handling = { handling: 'krav', spor: 'frist', dager: 30 };
+/** Ordinære brev, som versjonene før format 5 kan skrive. Godtas i en sak kjernen forstår. */
+const TREKK_VEDERLAG: Handling = { handling: 'trekk', spor: 'vederlag' };
+const TREKK_FORHOLD: Handling = { handling: 'trekk', spor: 'forhold' };
 
 /** Suiten kjøres i minnet her og mot testbasen i `sprakprove/kjernelagring/`. */
 export function kompatibiliteten(lagBaner: () => Baner): void {
@@ -61,14 +65,15 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
       const skriver = VERSJONER[s];
       const leser = VERSJONER[l];
       const bane = await baner.bane();
-      const k = await bygg(bane, ['krav_eo'], skriver);
-      expect((await k.send(VEDERLAG))?.godtatt).toBe(true);
+      const k = await bygg(bane, SAKEN, V1);
+      k.kjerne = skriver;
+      expect((await k.send(TREKK_VEDERLAG))?.godtatt).toBe(true);
       const journal = await bane.journal();
       expect(journal.at(-1)!.format).toBe(skriver.format);
 
       const lest = await lesSak(bane.sakId, journal, baner.buffer(), leser);
       k.kjerne = leser;
-      const kommando = await k.prov(FRIST);
+      const kommando = await k.prov(TREKK_FORHOLD);
       if (forstaar(skriver, leser)) {
         expect(lest.kilde).toBe('utledet');
         // Leseren ser det skriveren så.
@@ -90,11 +95,11 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
 
     it('utrulling v1 → v2a → v2b og tilbakerulling til v2a lar saken gå, med formatene blandet', async () => {
       const bane = await baner.bane();
-      const k = await bygg(bane, ['krav_eo'], V1);
+      const k = await bygg(bane, SAKEN, V1);
       k.kjerne = V2A;
-      expect((await k.send(VEDERLAG))?.godtatt).toBe(true);
-      k.kjerne = V2B;
       expect((await k.send(FRIST))?.godtatt).toBe(true);
+      k.kjerne = V2B;
+      expect((await k.send(TREKK_VEDERLAG))?.godtatt).toBe(true);
       k.kjerne = V2A;
       const brev: Handling = {
         handling: 'brev',
@@ -110,12 +115,13 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
 
     it('tilbakerulling to trinn stopper bare sakene med format 2, og ingen rad skrives om', async () => {
       const ny = await baner.bane();
-      const a = await bygg(ny, ['krav_eo'], V2B);
-      expect((await a.send(VEDERLAG))?.godtatt).toBe(true);
+      const a = await bygg(ny, SAKEN, V1);
+      a.kjerne = V2B;
+      expect((await a.send(TREKK_VEDERLAG))?.godtatt).toBe(true);
       const gammel = await baner.bane();
       // Kontrollsak: skrevet av v2a, i format 1.
-      const b = await bygg(gammel, ['krav_eo'], V2A);
-      expect((await b.send(VEDERLAG))?.godtatt).toBe(true);
+      const b = await bygg(gammel, SAKEN, V2A);
+      expect((await b.send(TREKK_VEDERLAG))?.godtatt).toBe(true);
 
       const journalA = await ny.journal();
       const journalB = await gammel.journal();
@@ -123,9 +129,9 @@ export function kompatibiliteten(lagBaner: () => Baner): void {
       b.kjerne = V1;
       expect((await lesSak(ny.sakId, journalA, baner.buffer(), V1)).kilde).toBe('stoppet');
       expect((await lesSak(gammel.sakId, journalB, baner.buffer(), V1)).kilde).toBe('utledet');
-      const avvist = await a.prov(FRIST);
+      const avvist = await a.prov(TREKK_FORHOLD);
       expect(avvist.godtatt ? 'godtatt' : avvist.avvisning.regel).toBe('SAK_IKKE_FORSTAATT');
-      expect((await b.prov(FRIST)).godtatt).toBe(true);
+      expect((await b.prov(TREKK_FORHOLD)).godtatt).toBe(true);
       expect(await ny.journal()).toEqual(journalA);
       expect(await gammel.journal()).toEqual(journalB);
     });

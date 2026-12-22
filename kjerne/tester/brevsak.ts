@@ -297,6 +297,10 @@ export const tilbud = (beloep?: number, rest: Data = {}): Data => ({
 export const MOTTATT = { paalegg_mottatt: '2026-09-25' };
 export const KLAR_OVER = { klar_over_forholdet: '2026-09-25' };
 export const MOTTATT_TEKST = 'Pålegget ble mottatt 25. september 2026.';
+/** Datoen i et felt i blanketten: ledeteksten og datoen, uten punktum. */
+export const MOTTATT_I_BLANKETTEN = 'Pålegget ble mottatt 25. september 2026';
+export const KLAR_OVER_I_BLANKETTEN =
+  'Totalentreprenøren ble klar over forholdet 25. september 2026';
 export const KLAR_OVER_TEKST = 'Totalentreprenøren ble klar over forholdet 25. september 2026.';
 
 export const PAABEROPELSE = {
@@ -311,6 +315,12 @@ export const PAABEROPELSE = {
 };
 
 /** OV-U5: kravet registrerer varselet, så brevet med det ligger ved (arbeidsvalget i #909). */
+/** Et ordinært brev, som en kjerne før format 5 også kan skrive. Følger etter `PAABEROPELSE`. */
+export const TREKKET = { type: 'trekk', spor: 'forhold' };
+
+/** Et ordinært brev med tekst fra parten. `gjelder` settes i testen. */
+export const INNLEGGET = { type: 'innlegg', tittel: 'Framdriften', utdypning: 'Arbeidet pågår.' };
+
 export const VARSELBREVET = '7f1c2d3e-0000-4000-8000-000000003304';
 /** Et vedlegg ved kravet om fristforlengelse (#1823). */
 export const PLAN = '7f1c2d3e-0000-4000-8000-000000003361';

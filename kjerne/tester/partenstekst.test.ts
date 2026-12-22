@@ -97,11 +97,9 @@ describe('partens tekst under et punkt (V4 og V11 i brevform C)', () => {
     });
   });
 
-  it('beskrivelsen av forholdet i en påberopelse uten punkter er et vanlig avsnitt', () => {
-    const s = sak();
-    const avsnitt = tekst(s.send('TE', PAABEROPELSE));
-    expect(avsnitt[0].punkt).toBeUndefined();
-    expect(partensTekst(avsnitt[0])).toBeNull();
-    expect(deleneTilGjengivelse(avsnitt)).toEqual([avsnitt[0].laast, avsnitt[0].utdypning]);
+  it('utdypningen i et element uten punkter er et vanlig avsnitt', () => {
+    const avsnitt = [{ gjelder: 'k', laast: 'Den låste teksten.', utdypning: 'Beskrivelsen.' }];
+    expect(partensTekst(avsnitt[0]!)).toBeNull();
+    expect(deleneTilGjengivelse(avsnitt)).toEqual(['Den låste teksten.', 'Beskrivelsen.']);
   });
 });

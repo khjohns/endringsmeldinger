@@ -63,7 +63,8 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   serveren og visningen.
 - **Teksten står i tekstlaget**, delt i sammensetning og ordlyd (MM-U58, #2297).
   Sammensetningen er brevteksten i `frosset/brevtekst.ts`, byggeklossene den deler med teksten
-  i sporene i `frosset/brevdeler.ts`, titlene i `frosset/brevtittel.ts`, linjen for byggherrens
+  i sporene i `frosset/brevdeler.ts`, brevblanketten i `frosset/blankett.ts` med byggeklossene
+  i `frosset/blankettdeler.ts`, titlene i `frosset/brevtittel.ts`, linjen for byggherrens
   standpunkt i `frosset/linje.ts`, det de deler med visningen i `frosset/tekst.ts` og teksten
   som er sporets egen, i `spor/<spor>/tekst.ts`. Den gjør oppslagene i journalen, velger
   punktene, lagene og forbeholdene, avviser det som ikke kan uttrykkes, og kan lese regler.
