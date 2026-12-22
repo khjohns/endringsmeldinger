@@ -47299,7 +47299,7 @@ forhold = [
   { art = "presiserer", vedtak = "gfk-u38" },
 ]
 folge = '''
-Endrer EO-U59 regel 7, som sier at kravposten ikke får en egen post, for form 3. Presiserer EO-U63 for det som kan erstatte fradraget, EO-U58 for et krav med fast beløp etter EO-U65 og EO-U66, og GFK-U38 for nettobeløpet. I tråd med EO-U59 regel 1. Leses sammen med EO-U73, som sier at byggherren i tillegg kan avslå hele kravet, så fradraget står. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3253.'''
+Endrer EO-U59 regel 7, som sier at kravposten ikke får en egen post, for form 3. Presiserer EO-U63 for det som kan erstatte fradraget, EO-U58 for et krav med fast beløp etter EO-U65 og EO-U66, og GFK-U38 for nettobeløpet. I tråd med EO-U59 regel 1. Leses sammen med EO-U73, som sier at byggherren i tillegg kan avslå hele kravet, så fradraget står. Orkestratorens lesning 22.12, ikke oppdragsgivers ord: Regelen gjelder også når totalentreprenøren bestrider et avslag mot et fradrag uten beløp. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3253.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47341,7 +47341,7 @@ forhold = [
   { art = "utvider", vedtak = "eo-u72" },
 ]
 folge = '''
-«Svaret ditt på spørsmål 1» i ledd 2 er EO-U72. Endrer EO-U63 for et fradrag som skal stå, som byggherren etter EO-U63 fører på nytt. Endrer EO-U59 regel 1, 2, 4, 5 og 7, og EO-U61 der et avslag teller som 0 kr. Endrer EO-U64 der det bestridte er et avslag: uenigheten regnes mot posten eller fradraget som står, og kan ikke regnes når det er uten beløp. Utsagnet regel 6 tredje kulepunkt krever for hver bestridelse, kan være et avslag som lar posten, fradraget eller dagene stå. Endrer KA-U88 punkt 4 og designdelen, som sier at beløpet er 0 kr, for et krav mot det totalentreprenøren bestrider. Presiserer EO-U49 punkt 36, 39 og 40. Utvider EO-U72 med at byggherren kan avslå hele kravet mot et fradrag uten beløp. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280 og #3253.'''
+«Svaret ditt på spørsmål 1» i ledd 2 er EO-U72. Endrer EO-U63 for et fradrag som skal stå, som byggherren etter EO-U63 fører på nytt. Endrer EO-U59 regel 1, 2, 4, 5 og 7, og EO-U61 der et avslag teller som 0 kr. Endrer EO-U64 der det bestridte er et avslag: uenigheten regnes mot posten eller fradraget som står, og kan ikke regnes når det er uten beløp. Utsagnet regel 6 tredje kulepunkt krever for hver bestridelse, kan være et avslag som lar posten, fradraget eller dagene stå. Endrer KA-U88 punkt 4 og designdelen, som sier at beløpet er 0 kr, for et krav mot det totalentreprenøren bestrider. Presiserer EO-U49 punkt 36, 39 og 40. Utvider EO-U72 med at byggherren kan avslå hele kravet mot et fradrag uten beløp. Orkestratorens lesning 22.12, ikke oppdragsgivers ord: 0 kr eller 0 dager i et svar er det posten eller dagene skal bli, og er ikke et avslag. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280 og #3253.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47573,7 +47573,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u62" },
 ]
 folge = '''
-«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 om aksepten av et avslag på forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#beslutningstabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3254.'''
+«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 om aksepten av et avslag på forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. Orkestratorens lesning 22.12, ikke oppdragsgivers ord: I en lukket sak, og når kravet er trukket, står dokumentet som dokumentasjon. EO-U49 punkt 12 og KA-U51 punkt 11 står. OV-U118, OV-U121 og OV-U124 står, fordi de sier hva som er fullstendig, og hva dokumentet gjelder. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#beslutningstabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3254.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"

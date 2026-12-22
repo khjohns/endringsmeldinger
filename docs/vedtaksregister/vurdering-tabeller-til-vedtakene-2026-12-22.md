@@ -6,7 +6,7 @@ for [EO-U72](../plans/vedtak.md#eo-u72), [EO-U73](../plans/vedtak.md#eo-u73),
 
 **Teksten i vedtaket gjelder ved motstrid.** En rad viser bare det som følger av svaret eller et
 gjeldende vedtak, og kilden står i raden. En rad som ikke følger av noen av dem, er merket
-**Åpen** og står under [Åpne rader](#åpne-rader). Radene er grunnlaget for testene når vedtakene
+**Åpen** og står under [Åpne rader](#åpne-rader). Er den avgjort som orkestratorens lesning, sier raden det. Radene er grunnlaget for testene når vedtakene
 bygges, og testen viser til ID-en. Beløp og datoer er oppdiktet.
 
 ## <a id="regnetabellen"></a>Regnetabellen: oppgjøret av det som er bestridt
@@ -32,7 +32,7 @@ Posten er på 180 000 kr når raden ikke sier noe annet.
 | RT-05 | 300 000 kr | Godkjenner alt: ny post på 300 000 kr | 300 000 kr | +120 000 kr | EO-U73 ledd 2, EO-U49 punkt 40 |
 | RT-06 | 300 000 kr | Ny post på 150 000 kr | 150 000 kr | −30 000 kr | EO-U73 ledd 2, EO-U49 punkt 40 (en reduksjon) |
 | RT-07 | 300 000 kr | Ny post på 0 kr i en ny endringsordre | 0 kr | −180 000 kr | EO-U73 ledd 2. En post på 0 er en post, ikke et avslag (EO-U49 punkt 39) |
-| RT-08 | 300 000 kr | Svarer 0 kr på kravet i KOE-en, ikke avslag | **Åpen** | **Åpen** | [Å-1](#å-1) |
+| RT-08 | 300 000 kr | Svarer 0 kr på kravet i KOE-en, ikke avslag | 0 kr | −180 000 kr | EO-U73 ledd 2, orkestratorens lesning ([Å-1](#å-1)) |
 | RT-09 | 50 000 kr, mot en post på 200 000 kr. Totalentreprenøren mente 50 000 kr i tillegg | Løsningen viser at det er 150 000 kr mindre, og ber om en bekreftelse. Totalentreprenøren retter til 250 000 kr, og byggherren godkjenner alt | 250 000 kr | +50 000 kr | EO-U73 ledd 2 og 3. Eksempel 2 i utredningen |
 | RT-10 | Som RT-09, men totalentreprenøren bekrefter 50 000 kr | Godkjenner alt: ny post på 50 000 kr | 50 000 kr | −150 000 kr | EO-U73 ledd 2 og 3 |
 | RT-11 | 0 kr | Kravet tas ikke imot | 180 000 kr | 0 kr | HF-U35 punkt 5 |
@@ -120,7 +120,7 @@ Totalentreprenøren bestrider avslaget i en ny KOE.
 | RT-46 | Fradrag på 60 000 kr, etter et avslag mot et fradrag på 100 000 kr | Nytt fradrag på 60 000 kr | −60 000 kr | +40 000 kr | EO-U73 ledd 1 og 2 |
 | RT-47 | 80 000 kr, mot et avslag på et krav som aldri ga noen post | Avslår igjen | 0 kr | 0 kr | EO-U73 ledd 1: det sto ingen post før |
 | RT-48 | 90 000 kr, etter et avslag mot en post på regningsarbeid uten beløp. Uenigheten i rapporten | – | Posten på regningsarbeid står | Uenigheten kan ikke regnes | EO-U73, som endrer EO-U64 |
-| RT-49 | 40 000 kr i tillegg, etter et avslag mot et fradrag uten beløp for 400 m² | Post på 40 000 kr | **Åpen** | **Åpen** | [Å-4](#å-4) |
+| RT-49 | 40 000 kr i tillegg, etter et avslag mot et fradrag uten beløp for 400 m² | Post på 40 000 kr | 40 000 kr | Kan ikke regnes | EO-U72, orkestratorens lesning ([Å-4](#å-4)) |
 
 ### Uenigheten etter at partene er enige
 
@@ -154,16 +154,16 @@ Løsningen tolker det ikke.
 | DT-05 | Opplysningene er ikke fullstendige | Dokumentasjon. Løsningen sier hvorfor | OV-U143 |
 | DT-06 | Opplysningene motsier hverandre | Dokumentasjon. Løsningen sier hvorfor | OV-U143 |
 | DT-07 | Et svar fra byggherren mangler godkjenning etter fullmakten | Dokumentasjon til det er godkjent | OV-U143, OV-U123 punkt 6 |
-| DT-08 | Saken er lukket, eller kravet er trukket | **Åpen** | [Å-3](#å-3) |
+| DT-08 | Saken er lukket, eller kravet er trukket | Dokumentasjon. Lukkingen eller trekket står | OV-U143, EO-U49 punkt 12, KA-U51 punkt 11, orkestratorens lesning ([Å-3](#å-3)) |
 | DT-09 | En aksept av byggherrens siste avslag på forholdet, sendt etter en ny versjon av påberopelsen | Registreres, og saken lukkes | OV-U143, KA-U92 |
-| DT-10 | En aksept av et avslag på forholdet, sendt før en ny versjon av påberopelsen, men lagt til etter den | **Åpen** | [Å-6](#å-6) |
+| DT-10 | En aksept av et avslag på forholdet, sendt før en ny versjon av påberopelsen, men lagt til etter den | **Åpen**. Avgjøres i #3254 | [Å-6](#å-6) |
 | DT-11 | En aksept av et avslag på forholdet, sendt før byggherrens nye svar, men lagt til etter det | Registreres. Det nye svaret står, og saken lukkes ikke | OV-U143, HF-U35 punkt 11 |
 | DT-12 | En aksept av et svar som ikke var gjeldende da aksepten ble sendt | Dokumentasjon. Løsningen sier hvorfor | OV-U143, OV-U123 punkt 16 |
 | DT-13 | En aksept av et avslag på forholdet, uten at noe er sendt senere | Registreres, og saken lukkes | OV-U143, HF-U35 punkt 9 |
 | DT-14 | En aksept av et svar på vederlag eller frist som var gjeldende da aksepten ble sendt | Registreres. Et svar eller et krav som er sendt senere, står | OV-U143, OV-U123 punkt 16, KA-U52 punkt 5 |
 | DT-15 | Et svar på en eldre kravversjon, sendt etter at totalentreprenøren sendte en ny | Dokumentasjon. Løsningen sier hvorfor | OV-U123 punkt 16 |
 | DT-16 | Et svar sendt før byggherrens gjeldende svar på samme kravversjon | Registreres med datoen det ble sendt. Det gjeldende svaret står | OV-U143, OV-U123 punkt 16 |
-| DT-17 | Et krav, en påberopelse eller en endringsordre som OV-U118, OV-U121 eller OV-U124 ikke tar imot | **Åpen** | [Å-7](#å-7) |
+| DT-17 | Et krav, en påberopelse eller en endringsordre som OV-U118, OV-U121 eller OV-U124 ikke tar imot | Dokumentasjon, eller varsel der OV-U118 og OV-U121 åpner for det | OV-U118, OV-U121, OV-U124, orkestratorens lesning ([Å-7](#å-7)) |
 | DT-18 | Et krav sendt før totalentreprenørens siste krav | Registreres med datoen det ble sendt. Det siste kravet er fortsatt gjeldende | OV-U143, OV-U123 punkt 15 |
 | DT-19 | Et krav sendt etter en registrert enighet | Registreres som en ny versjon. Enigheten bevares | OV-U143, KA-U52 punkt 5 |
 | DT-20 | Et krav i en form løsningen ikke lar totalentreprenøren sende, for eksempel fast sum mot et fradrag uten beløp | Registreres med datoen det ble sendt | OV-U143, EO-U66 |
@@ -225,16 +225,7 @@ flowchart TD
 
 ## Åpne rader
 
-Alternativene er arbeidsforslag og er ikke stilt til oppdragsgiver.
-
-### <a id="å-1"></a>Å-1 (RT-08). Hva betyr 0 kr i et svar på kravet?
-
-Posten er på 180 000 kr. Byggherren skriver 0 kr i svaret i KOE-en. Etter KA-U88 punkt 4 er 0 kr
-«avslått», og da står posten på 180 000 kr. Etter EO-U73 ledd 2 oppgir byggherren det posten skal
-bli, og da blir den 0 kr. Det samme gjelder 0 dager.
-
-- **A (anbefalt):** Posten eller dagene blir 0. Avslag er et eget valg, og da står det som før.
-- **B:** 0 er et avslag, og posten eller dagene står som før.
+Alternativene er arbeidsforslag.
 
 ### <a id="å-2"></a>Å-2 (RT-50 og RT-51). Er partene fortsatt uenige om endringsordren når totalentreprenøren har godtatt svaret i KOE-en?
 
@@ -247,24 +238,7 @@ viser 120 000 kr i uenighet, og neste endringsordre må gjøre opp posten på ny
   endringsordre, men uenigheten er 0 kr.
 - **B:** Bestridelsen og uenigheten står til neste endringsordre.
 
-### <a id="å-3"></a>Å-3 (DT-08). Hva skjer med et krav, et svar eller en aksept som legges til i en lukket sak?
-
-En e-post med et krav fra 10. februar legges til etter at saken ble lukket 1. mars. OV-U143 sier at
-valget registreres uten å endre lukkingen eller trekket. EO-U49 punkt 12 avviser krav, svar og aksept
-i en sak som er lukket med endringsordre, og KA-U51 punkt 11 avviser et trukket krav.
-
-- **A (anbefalt):** Valget registreres med datoen, uten virkning på utfallet, og blir ikke gjeldende.
-  EO-U49 punkt 12 og KA-U51 punkt 11 gjelder det som sendes fra løsningen.
-- **B:** Dokumentet står som dokumentasjon.
-
-### <a id="å-4"></a>Å-4 (RT-49). Gjelder EO-U72 også når avslaget mot et fradrag uten beløp bestrides?
-
-Fradraget er på 400 m². Byggherren avslår i endringsordre 2, og totalentreprenøren bestrider avslaget
-i en ny KOE. Byggherren fører en post på 40 000 kr i endringsordre 3. Det bestridte er da avslaget
-og ikke fradraget (EO-U49 punkt 40), og EO-U72 nevner bare et bestridt fradrag.
-
-- **A (anbefalt):** Ja. Posten erstatter både avslaget og fradraget, og oppgjøret er 40 000 kr.
-- **B:** Nei. Posten kommer i tillegg til fradraget.
+**Åpen.** Stilles til oppdragsgiver som spørsmål 17.
 
 ### <a id="å-5"></a>Å-5 (RT-42). Hvilken post står når byggherren avslår én av flere kravposter i et svar?
 
@@ -277,6 +251,8 @@ hele gruppen (EO-U59 regel 6). I en endringsordre sier byggherren hva hvert utsa
 - **B:** Avslag lar bare postene stå når hele kravet i gruppen er avslått. Ellers føres det nye
   oppgjøret for hele gruppen.
 
+**Åpen.** Stilles til oppdragsgiver som spørsmål 18.
+
 ### <a id="å-6"></a>Å-6 (DT-10). Lukker en aksept saken når totalentreprenøren har sendt en ny versjon av påberopelsen etter aksepten?
 
 Totalentreprenøren godtar avslaget i en e-post 20. februar, sender en ny versjon av påberopelsen
@@ -288,6 +264,49 @@ har sendt et nytt svar.
   lukkes ikke.
 - **B:** Saken lukkes.
 
+**Åpen.** Avgjøres i #3254.
+
+## <a id="lesninger"></a>Rader orkestratoren har avgjort
+
+Radene var åpne og er avgjort 22.12 som orkestratorens lesning av svarene, ikke som oppdragsgivers ord.
+
+### <a id="å-1"></a>Å-1 (RT-08). Hva betyr 0 kr i et svar på kravet?
+
+Posten er på 180 000 kr. Byggherren skriver 0 kr i svaret i KOE-en. Etter KA-U88 punkt 4 er 0 kr
+«avslått», og da står posten på 180 000 kr. Etter EO-U73 ledd 2 oppgir byggherren det posten skal
+bli, og da blir den 0 kr. Det samme gjelder 0 dager.
+
+- **A (anbefalt):** Posten eller dagene blir 0. Avslag er et eget valg, og da står det som før.
+- **B:** 0 er et avslag, og posten eller dagene står som før.
+
+**Avgjort: A.** Det følger av EO-U73 ledd 2: 0 er det posten skal bli. Brevet viser forskjellen,
+«180 000 kr mindre enn før». Mot et krav om et mindre fradrag kan byggherren ikke svare 0 kr, fordi
+det er gunstigere for totalentreprenøren enn kravet (KA-U88 punkt 3).
+
+### <a id="å-3"></a>Å-3 (DT-08). Hva skjer med et krav, et svar eller en aksept som legges til i en lukket sak?
+
+En e-post med et krav fra 10. februar legges til etter at saken ble lukket 1. mars. OV-U143 sier at
+valget registreres uten å endre lukkingen eller trekket. EO-U49 punkt 12 avviser krav, svar og aksept
+i en sak som er lukket med endringsordre, og KA-U51 punkt 11 avviser et trukket krav.
+
+- **A:** Valget registreres med datoen, uten virkning på utfallet, og blir ikke gjeldende.
+  EO-U49 punkt 12 og KA-U51 punkt 11 gjelder det som sendes fra løsningen.
+- **B:** Dokumentet står som dokumentasjon.
+
+**Avgjort: B.** OV-U143 sier at registreringen ikke endrer en lukking eller et trekk, og at dokumentet
+ellers står som dokumentasjon. EO-U49 punkt 12 og KA-U51 punkt 11 står.
+
+### <a id="å-4"></a>Å-4 (RT-49). Gjelder EO-U72 også når avslaget mot et fradrag uten beløp bestrides?
+
+Fradraget er på 400 m². Byggherren avslår i endringsordre 2, og totalentreprenøren bestrider avslaget
+i en ny KOE. Byggherren fører en post på 40 000 kr i endringsordre 3. Det bestridte er da avslaget
+og ikke fradraget (EO-U49 punkt 40), og EO-U72 nevner bare et bestridt fradrag.
+
+- **A (anbefalt):** Ja. Posten erstatter både avslaget og fradraget, og oppgjøret er 40 000 kr.
+- **B:** Nei. Posten kommer i tillegg til fradraget.
+
+**Avgjort: A.** Det følger av EO-U72.
+
 ### <a id="å-7"></a>Å-7 (DT-17). Står OV-U118, OV-U121 og OV-U124 etter OV-U143?
 
 De sier når et eldre krav, en eldre påberopelse og en endringsordre lagt til som svar ikke tas imot.
@@ -298,6 +317,8 @@ dokumentasjon. OV-U143 registrerer valget når opplysningene er fullstendige.
 - **A (anbefalt):** Ja. De sier hva som er fullstendig, og hvilken sak eller hvilket krav dokumentet
   gjelder. De styrer ikke bare hva som kan sendes fra løsningen.
 - **B:** Nei. Valget registreres, og de tre postene gjelder ikke lenger for det.
+
+**Avgjort: A.** De tre postene sier hva som er fullstendig, og hva dokumentet gjelder.
 
 ## Verifikasjon og grenser
 
