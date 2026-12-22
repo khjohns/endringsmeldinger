@@ -1652,6 +1652,8 @@ const varselet = (hjemmel: Varselhjemmel): string =>
 
 /** Typen av varselet, kravet, svaret eller utsagnet i `d`, slik hodet i en blankett nevner den. */
 function typenAv({ id, varsel }: Henvisning, d: Dokument): string | null {
+  const utsagn = d.utsagn.find((u) => u.id === id);
+  if (utsagn?.art === 'varsel') return varselet(utsagn.hjemmel);
   if (varsel && varsel !== '32.2' && erVarselhjemmel(varsel)) return varselet(varsel);
   const krav = d.krav.find((k) => k.id === id);
   if (krav)
@@ -1660,8 +1662,6 @@ function typenAv({ id, varsel }: Henvisning, d: Dokument): string | null {
       : BLANKETTENS_ORDLYD.hode.paaberopelse;
   const svar = d.svar.find((s) => s.id === id);
   if (svar) return BLANKETTENS_ORDLYD.hode.byggherrensSvar(svaretGjelder(svar).del);
-  const utsagn = d.utsagn.find((u) => u.id === id);
-  if (utsagn?.art === 'varsel') return varselet(utsagn.hjemmel);
   return utsagn && harUtsagnstittel(utsagn.art) ? liten(UTSAGNSTITTEL[utsagn.art]) : null;
 }
 
