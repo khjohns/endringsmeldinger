@@ -188,7 +188,9 @@
       {/if}
     </div>
 
-    {#if inaktiv}<Melding art="info" levende={false}>{SAKEN.kontraktInaktiv}</Melding>{/if}
+    {#if inaktiv}<div class="melding">
+        <Melding art="info" levende={false}>{SAKEN.kontraktInaktiv}</Melding>
+      </div>{/if}
 
     <div class="faner" role="group" aria-label={SAKSLISTE.sakstype}>
       {#each FANENE as f (f)}
@@ -393,6 +395,9 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--spacing-3) var(--spacing-6);
+  }
+  .melding {
+    margin: var(--spacing-3) 0 var(--spacing-6);
   }
   h1 {
     font-size: 27px;
