@@ -12,6 +12,7 @@ import type {
   Rapportgruppe,
   Rapportsummer,
 } from '../../../kjerne/utledning/rapport.ts';
+import type { Enighetsvirkning } from '../../../kjerne/utledning/visning.ts';
 
 /** En sak i rapporten med det lagringen vet om den. */
 export interface SakIRapporten {
@@ -31,6 +32,30 @@ export type Rapportsvaret = Rapporten & {
 
 export const SVAR_IKKE_REGISTRERT = 'Svar ikke registrert';
 export const KAN_IKKE_REGNES = 'Kan ikke regnes';
+
+export const RESULTAT = {
+  godkjent: 'Godkjent',
+  delvis_godkjent: 'Delvis godkjent',
+  avslaatt: 'Avslått',
+};
+
+/** Hva leseren må vite om en registrert enighet (KA-U88 punkt 12 og 13). */
+const OM_ENIGHETEN: Record<Enighetsvirkning, string | null> = {
+  virksom: null,
+  betinget: 'Betinget til forholdet er avklart',
+  uten_virkning: 'Uten virkning',
+};
+export const omEnigheten = (
+  enigheter: readonly { virkning: Enighetsvirkning | null }[]
+): string[] =>
+  enigheter.flatMap(
+    ({ virkning }) =>
+      (virkning === null ? 'Gjelder et tidligere svar' : OM_ENIGHETEN[virkning]) ?? []
+  );
+
+/** De bestridte utsagnene i endringsordrene som gjelder vederlaget. De andre gjelder fristen. */
+export const bestridtOmVederlaget = (koe: Koerad) =>
+  new Set(koe.bestrider?.differansene.flatMap((d) => d.bestridt));
 
 /** Byggherrens svar på påberopelsen med kontraktens ord (GR-U32, LV-U41). */
 const FORHOLDSSVARET: Record<Hovedkategori, { godkjent: string; avslaatt: string }> = {

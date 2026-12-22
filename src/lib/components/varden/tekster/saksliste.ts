@@ -30,17 +30,8 @@ export const SAKSLISTE = haerdet({
   inngaarIEo: (kode: string) => `Inngår i ${kode}`,
   paaberopelsenTrukket: 'Påberopelsen trukket',
   avslagetGodtatt: 'Avslaget godtatt av totalentreprenøren',
-  // Nøkkeltallene
-  vederlagUtenforEo: 'Krevd vederlag utenfor EO',
-  fristkravUtenforEo: 'Fristkrav utenfor EO',
-  kravEksMva: (n: number) => `${n} krav eks. mva.`,
-  tallene: 'Tallene for kravene',
   vederlag: 'Vederlag',
   fristforlengelse: 'Fristforlengelse',
-  krevdUtenforEo: 'Krevd utenfor EO',
-  krav: (n: number) => `${n} krav`,
-  varsletAntall: (n: number) => `${n} varslet`,
-  utenBeloep: (n: number) => `${n} uten beløp`,
   // Verktøylinja
   sakstype: 'Sakstype',
   vis: 'Vis',

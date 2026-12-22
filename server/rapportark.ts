@@ -22,13 +22,15 @@ import type {
   Vederlagspostrad,
 } from '../kjerne/utledning/rapport.ts';
 import type { Stilling } from '../kjerne/utledning/telling.ts';
-import type { Enighetsvirkning } from '../kjerne/utledning/visning.ts';
 import {
+  bestridtOmVederlaget,
   forholdssvaret,
   GRUPPENES_NAVN,
   KAN_IKKE_REGNES,
+  omEnigheten,
   RAPPORTENS_FORBEHOLD,
   RAPPORTENS_SUMMER,
+  RESULTAT,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
   SVAR_IKKE_REGISTRERT,
@@ -44,7 +46,6 @@ interface Kolonne<R> {
 }
 
 const KR = '(kr eks. mva.)';
-const RESULTAT = { godkjent: 'Godkjent', delvis_godkjent: 'Delvis godkjent', avslaatt: 'Avslått' };
 const UKJENT = 'Ukjent';
 
 const FORMEN: Record<Oppgjoersform, string> = {
@@ -142,22 +143,6 @@ function fristlaget(lag: Fristlaget | null | undefined): Svarcellene {
     ukjent: dager === null ? 'Antall dager er ikke oppgitt' : null,
   };
 }
-
-/** Hva leseren må vite om en registrert enighet (KA-U88 punkt 12 og 13). */
-const OM_ENIGHETEN: Record<Enighetsvirkning, string | null> = {
-  virksom: null,
-  betinget: 'Betinget til forholdet er avklart',
-  uten_virkning: 'Uten virkning',
-};
-const omEnigheten = (enigheter: readonly { virkning: Enighetsvirkning | null }[]): string[] =>
-  enigheter.flatMap(
-    ({ virkning }) =>
-      (virkning === null ? 'Gjelder et tidligere svar' : OM_ENIGHETEN[virkning]) ?? []
-  );
-
-/** De bestridte utsagnene i endringsordrene som gjelder vederlaget. De andre gjelder fristen. */
-const bestridtOmVederlaget = (koe: Koerad) =>
-  new Set(koe.bestrider?.differansene.flatMap((d) => d.bestridt));
 
 /** Utsagnet i en endringsordre med koden til saken: «EO-2 V1», eller «EO-2, avslag». */
 type Navngi = (u: Utsagnsnavn) => string;

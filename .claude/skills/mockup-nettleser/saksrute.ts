@@ -1,7 +1,7 @@
 /**
  * Den ekte saksruta i Chromium, mot TS-serveren og testbasen i SQL Server (#1145).
  *
- *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--behold]
+ *   node .claude/skills/mockup-nettleser/saksrute.ts [--utdata <mappe>] [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--rapport] [--behold]
  *
  * Trenger `KOE_SQLSERVER_TILKOBLING` (sa), som oppstartshooken setter. Skriptet
  *
@@ -41,6 +41,9 @@
  * `tiden_gaar` skrives tilbakedatert i testbasen med eieren av basen, og stegene etter går gjennom
  * serveren (`tilbakedatertBane`, G-2 og G-3 i BF-46).
  *
+ * Med `--rapport` skrives eksempelprosjektet for BF-53 i testbasen, og bare rapportsiden kjøres
+ * (`rapportside.ts`, #3101): skjermbilder i tre bredder og begge temaene, axe og Excel-fila.
+ *
  * Med `--behold` står alt og kjører til Ctrl+C, med innlogging per side i nettleseren:
  * `http://localhost:5173/api/auth/catenda/login?return_to=/<prosjekt>/<sak>` med cookien
  * `bruker=te|bh` på den falske Catenda-adressen.
@@ -67,6 +70,7 @@ import { veggklokke, type Klokke } from '../../../kjerne/tester/testmiljoe.ts';
 import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
 import { globalPlaywright, startNettleser } from './nettleser.mjs';
+import { kjoerRapporten, skrivProsjektet } from './rapportside.ts';
 
 const { values } = parseArgs({
   options: {
@@ -78,6 +82,7 @@ const { values } = parseArgs({
     feil: { type: 'boolean', default: false },
     klokke: { type: 'boolean', default: false },
     stanset: { type: 'boolean', default: false },
+    rapport: { type: 'boolean', default: false },
     spor: { type: 'string' },
   },
 });
@@ -1009,6 +1014,25 @@ try {
 
   const OPPRETTES = !!FORLOEP?.utgangspunkt.opprettes;
   const te = await loggInn('te', `/${katalog.prosjekt}`);
+  if (values.rapport) {
+    const bhSiden = await loggInn('bh', `/${katalog.prosjekt}`);
+    const brukeren = async (epost: string) => {
+      const svar = await r()
+        .input('epost', epost)
+        .query<{ id: string }>('SELECT id FROM koe.app_users WHERE email = @epost');
+      return String(svar.recordset[0]!.id).toLowerCase();
+    };
+    await skrivProsjektet(base.pool, katalog.prosjekt, {
+      TE: { aktor: await brukeren(BRUKERE.te.email), team: hex(katalog.teTeam) },
+      BH: { aktor: await brukeren(BRUKERE.bh.email), team: hex(katalog.bhTeam) },
+    });
+    await kjoerRapporten({ te, bh: bhSiden }, `${FRONTEND}/${katalog.prosjekt}`, UT);
+    if (jsFeil.length) throw new Error(`JavaScript-feil i siden:\n${jsFeil.join('\n')}`);
+    console.log(`Skjermbilder i ${UT}. Rapporten: ${FRONTEND}/${katalog.prosjekt}/rapport`);
+    if (values.behold) await avbrudd;
+    await rydd();
+    process.exit();
+  }
   const tittel = FORLOEP?.tittel ?? TESTSAKEN?.tittel ?? 'Ny peling ved akse C';
   let sak = '';
   if (!OPPRETTES) {

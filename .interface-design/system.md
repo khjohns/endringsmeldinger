@@ -73,6 +73,10 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
     (oppdragsgiver 18.12). Prosjektvelgeren
     har ikke prosjektnavn. Har brukeren ett prosjekt, står navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
+  - **Fanene «Saker» og «Rapport»** står rett under topplinja på sakslisten og rapporten, 44 px høye
+    og med samme kant som topplinja, med streken på 3 px i `--brand` under siden leseren er på
+    (`varden/Prosjektfaner.svelte`, U-1 i [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#u-1),
+    #3101). Saken har dem ikke.
   - **Lenken «Saker»** med `ArrowLeft` står foran sakstittelen i saken og i «Ny sak», og går
     til sakslisten (#2987 valg 3, oppdragsgiver 15.12, #2992).
   - **Lenken til saken i Catenda** hører til saken og står til høyre på raden med «Saker», ikke i
