@@ -558,15 +558,30 @@ export class BrevetAvvises extends Error {
 export class UtdypningUtenPunkt extends Error {}
 
 /**
+ * Rettingen av datoen for det tidligere varselet (LV-U83, MM-U63), om omtalen av brevet har den
+ * rettede datoen (LV-U92), så datoen bare står der, og om brevet ligger ved det nye (VS-U51).
+ */
+export function varseletFoer(
+  varsel: string,
+  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
+) {
+  const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
+  const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
+  const rettet = saken.rettetDato[varsel];
+  return {
+    rettet,
+    iOmtalen: !!rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato,
+    vedlagt: dokumentet.length > 0 && dokumentet.every((v) => vedlagte.has(v.vedlegg_id)),
+  };
+}
+
+/**
  * Varselet gitt før kravet: «… ble gitt i» brevet det står i (VS-U55). Ligger dokumentet ved
  * kravet, er det lagt til i kravskjemaet, og brevet sier at det er vedlagt (VS-U51, VS-U53, #2857).
  * Ordlyden er design (U-14 i BF-14), og partene skrives fullt ut (`docs/sprak.md`, #1532).
  */
-export function gitt(
-  varsel: string,
-  om: string,
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-): string {
+export function gitt(varsel: string, om: string, t: Pick<Tekst, 'j' | 'saken' | 'nytt'>): string {
+  const { j } = t;
   const brevet = j.brevet(j.dokumentetTil(varsel));
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   const e = j.element(varsel);
@@ -574,18 +589,13 @@ export function gitt(
     e.art === 'utsagn' && e.utsagn.art === 'varsel'
       ? `${om}${medBeskrivelsen(e.utsagn.hjemmel, e.utsagn.arbeid)}`
       : om;
-  const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
-  const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
-  // LV-U83, endret av MM-U63: datoen som gjelder, med rettingen den kommer fra.
-  // Har omtalen av brevet den rettede datoen (LV-U92), står datoen bare der.
-  const rettet = saken.rettetDato[varsel];
-  const iOmtalen = rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato;
-  const gitt = VARSELET_GITT.gittI(iOmtalen ? j.brevet(rettet.dokument) : undefined);
+  const { rettet, iOmtalen, vedlagt } = varseletFoer(varsel, t);
+  const gitt = VARSELET_GITT.gittI(iOmtalen && rettet ? j.brevet(rettet.dokument) : undefined);
   const etter =
     rettet && !iOmtalen
       ? VARSELET_GITT.rettet(j.brevet(rettet.dokument), norskDato(rettet.dato))
       : '';
-  return dokumentet.length && dokumentet.every((v) => vedlagte.has(v.vedlegg_id))
+  return vedlagt
     ? VARSELET_GITT.vedlagt(hva, gitt, brevet, etter)
     : VARSELET_GITT.iBrevet(hva, gitt, brevet, etter);
 }
