@@ -696,7 +696,7 @@ describe('utkastet til påberopelsen i sakslisten (svaret 2A i #1450, #1508)', (
   const baandet = () => screen.getByRole('link', { name: /Utkast · ikke sendt/ });
 
   it('i en inaktiv kontrakt sier meldingen til totalentreprenøren at utkastet er lagret (DL-U17 punkt 10, #1508)', () => {
-    const lagret = /Utkastet ditt til et nytt krav er lagret/;
+    const lagret = /aktiv igjen\. Utkastet ditt til et nytt krav er lagret/;
     const te = vis({ inaktiv: true, utkast });
     expect(screen.getByText(lagret)).toBeInTheDocument();
     te.unmount();

@@ -190,8 +190,9 @@
 
     {#if inaktiv}<div class="melding">
         <Melding art="info" levende={false}
-          >{SAKEN.kontraktInaktiv}{#if part === 'TE' && utkast}
-            {SAKSLISTE.utkastInaktiv}{/if}</Melding
+          >{SAKEN.kontraktInaktiv}{part === 'TE' && utkast
+            ? ` ${SAKSLISTE.utkastInaktiv}`
+            : ''}</Melding
         >
       </div>{/if}
 
