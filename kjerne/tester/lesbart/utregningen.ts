@@ -609,4 +609,12 @@ export const UTREGNINGEN: Lesbar[] = [
   ['Dagvurdering', 'relasjon', 'gjelder'],
   ['Dagvurdering', 'utsagn', 'dager dager_maatte_forstaa'],
   ['spor/frist/frysing.ts', 'regelsett', 'fristvurderinger', ['spor/frist/kommando.ts']],
+  // #3280: oppgjøret av det som er bestridt (EO-U72–EO-U75).
+  ['Fristvurdering', 'utsagn', 'blir_null', ['regler/frist.ts']],
+  ['Postbeloep', 'regelsett', 'blir_null', ['regler/vederlag.ts']],
+  ['Dagvurdering', 'utsagn', 'blir_null', ['spor/frist/frysing.ts']],
+  ['Standpunkt', 'utsagn', 'blirNull', ['spor/frist/frysing.ts']],
+  ['spor/frist/frysing.ts:fristvurderinger(x)', 'utsagn', 'blir_null', ['spor/frist/frysing.ts']],
+  ['Kravpostvurdering', 'utsagn', 'blir_null', ['spor/vederlag/frysing.ts']],
+  ['Svarvurdering', 'utsagn', 'produktivitet_blir_null', ['spor/vederlag/frysing.ts']],
 ];

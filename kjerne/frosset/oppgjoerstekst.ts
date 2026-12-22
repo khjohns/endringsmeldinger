@@ -8,12 +8,12 @@ import { betegnelsen } from '../spor/frist/format.ts';
 import { fristMedDager } from '../spor/frist/ordlyd.ts';
 import {
   bestridtAvKravet,
-  dageneMotDetSomStaar,
-  kravetMotDetSomStaar,
+  dageneBlir,
+  posteneBlir,
   somStaar,
-  summenAv,
   vederlagskravetPerPost,
   type Dagene,
+  type Oppgjoersendring,
 } from '../utledning/oppgjoeret.ts';
 import type { BestridtUtsagn, Postfrist, StaaendePost } from '../typer.ts';
 import {
@@ -79,45 +79,14 @@ export function dagendringen({ frist, blir, forskjellen }: Dagene, kilden: Kilde
   }`;
 }
 
-/** En endring i det som står, med setningen om den og forskjellen i øre eller dager. */
-export interface Endringen {
-  forskjellen: Oere | number;
-  tekst: (kilden: Kilden) => string;
-}
-
-/**
- * Hva kravet, eller beløpene byggherren godkjenner i svaret på det, gjør postene det gjelder til.
- * Uten et beløp å regne med, eller uten en post som står, er det ingen endring å omtale.
- */
-export const posteneBlir = <
-  K extends { saerskilt?: 'produktivitet'; bestrider?: string; beloep: Oere | null },
->(
-  kravene: readonly K[],
-  bestridt: readonly BestridtUtsagn[]
-): Endringen[] =>
-  vederlagskravetPerPost(bestridt, kravene).flatMap(({ staar, krav }) => {
-    const { blir, forskjellen } = kravetMotDetSomStaar(summenAv(krav.map((k) => k.beloep)), staar);
-    if (!staar.length || blir === null || forskjellen === null) return [];
-    const endringen = {
-      blir,
-      foer: blir - forskjellen,
-      posten: liste(staar.map(omtalenAvPosten)),
-    };
-    return [{ forskjellen, tekst: (kilden) => beloepsendringen(endringen, kilden) }];
-  });
-
-/** Som `posteneBlir`, for dagene per frist. */
-export function dageneBlir(
-  frister: readonly Postfrist[],
-  bestridt: readonly BestridtUtsagn[]
-): Endringen[] {
-  const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
-  if (!staar.length) return [];
-  return dageneMotDetSomStaar(frister, staar).map((d) => ({
-    forskjellen: d.forskjellen,
-    tekst: (kilden) => dagendringen(d, kilden),
-  }));
-}
+/** Setningen om det kravet, eller byggherrens svar på det, gjør med det som står. */
+export const endringsteksten = (e: Oppgjoersendring, kilden: Kilden): string =>
+  e.spor === 'frist'
+    ? dagendringen(e, kilden)
+    : beloepsendringen(
+        { blir: e.blir, foer: e.foer, posten: liste(e.staar.map(omtalenAvPosten)) },
+        kilden
+      );
 
 /** Postene som står når byggherren avslår kravet mot dem (EO-U73 ledd 1). */
 const staarSomFoer = (staar: readonly StaaendePost[]): string[] =>
@@ -139,7 +108,7 @@ export const posteneEtterSvaret = (
   vederlagskravetPerPost(bestridt, svarene).flatMap(({ staar, krav }) =>
     krav.every((k) => k.avslaatt)
       ? staarSomFoer(staar)
-      : posteneBlir(krav, bestridt).map((x) => x.tekst('svar'))
+      : posteneBlir(krav, bestridt).map((x) => endringsteksten(x, 'svar'))
   );
 
 /** Hva byggherrens svar på fristkravet gjør dagene til. `null` er et svar som avslår kravet. */
@@ -148,5 +117,5 @@ export const dageneEtterSvaret = (
   bestridt: readonly BestridtUtsagn[]
 ): string[] =>
   frister
-    ? dageneBlir(frister, bestridt).map((x) => x.tekst('svar'))
+    ? dageneBlir(frister, bestridt).map((x) => endringsteksten(x, 'svar'))
     : staarSomFoer(somStaar(bestridtAvKravet(bestridt, { spor: 'frist' })));

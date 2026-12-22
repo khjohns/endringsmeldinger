@@ -13,7 +13,7 @@ import { innholdIFristen } from '../spor/frist/format.ts';
 import { innholdIVederlaget, kravposterI, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import { omtalen, type OmtaltBestridelse } from '../frosset/brevdeler.ts';
 import { BREVTEKSTENS_ORDLYD, ENDRINGSORDRENS_ORD } from '../frosset/ordlyd.ts';
-import { dageneBlir, posteneBlir } from '../frosset/oppgjoerstekst.ts';
+import { endringsteksten } from '../frosset/oppgjoerstekst.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   avvis,
@@ -37,7 +37,9 @@ import {
 } from '../utledning/endringsordre.ts';
 import {
   bestridtAvKravet,
+  dageneBlir,
   erFradrag,
+  posteneBlir,
   somStaar,
   utsagnetKravpostenBestrider,
 } from '../utledning/oppgjoeret.ts';
@@ -380,7 +382,7 @@ function kravetErLavere(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
   return mindre.length
     ? avvis(
         'KRAVET_ER_LAVERE',
-        `${mindre.map((x) => x.tekst('krav')).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
+        `${mindre.map((x) => endringsteksten(x, 'krav')).join(' ')} Rett kravet, eller bekreft at det skal være lavere.`
       )
     : null;
 }

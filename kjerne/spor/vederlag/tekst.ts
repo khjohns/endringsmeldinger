@@ -46,10 +46,11 @@ import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
 
 import {
-  posteneBlir,
+  endringsteksten,
   posteneEtterSvaret,
   type GodkjentIPosten,
 } from '../../frosset/oppgjoerstekst.ts';
+import { posteneBlir } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
 import { begrensningen } from './frysing.ts';
@@ -645,7 +646,9 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           ]
         : []),
       ...kravtabellen(k, poster, rigg, b),
-      ...posteneBlir(krevdIVederlaget(k), b.t.j.bestridt).map((x) => felt(ledd(x.tekst('krav')))),
+      ...posteneBlir(krevdIVederlaget(k), b.t.j.bestridt).map((x) =>
+        felt(ledd(endringsteksten(x, 'krav')))
+      ),
     ],
   };
   const begrunnelsen = b.heleBegrunnelsen(k.id, 'begrunnelse');

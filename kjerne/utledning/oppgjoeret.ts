@@ -110,12 +110,8 @@ export function kravetMotDetSomStaar(
   staar: readonly StaaendePost[]
 ): Oppgjoeret {
   const foer = beloepetSomStaar(staar);
-  return staar.some(erFradrag)
-    ? { blir: summenAv([foer, krevd]), forskjellen: krevd }
-    : {
-        blir: krevd,
-        forskjellen: krevd === null || foer === null ? null : krevd - foer,
-      };
+  const blir = staar.some(erFradrag) ? summenAv([foer, krevd]) : krevd;
+  return { blir, forskjellen: blir === null || foer === null ? null : blir - foer };
 }
 
 /** Dagene en frist skal bli, og forskjellen fra det som står. */
@@ -139,4 +135,37 @@ export function dageneMotDetSomStaar(
     dagene.set(k, { frist, blir: nye, forskjellen: forskjellen - dager });
   }
   return [...dagene.values()];
+}
+
+/** Det et krav eller et svar gjør med det som står: beløpet i øre for postene, eller dagene for én frist. */
+export type Oppgjoersendring =
+  | { spor: 'vederlag'; staar: StaaendePost[]; blir: Oere; foer: Oere; forskjellen: Oere }
+  | ({ spor: 'frist' } & Dagene);
+
+/**
+ * Hva kravet, eller beløpene byggherren godkjenner i svaret på det, gjør postene det gjelder til.
+ * Uten et beløp å regne med, eller uten en post som står, er det ingen endring.
+ */
+export const posteneBlir = <
+  K extends { saerskilt?: 'produktivitet'; bestrider?: string; beloep: Oere | null },
+>(
+  kravene: readonly K[],
+  bestridt: readonly BestridtUtsagn[]
+): Oppgjoersendring[] =>
+  vederlagskravetPerPost(bestridt, kravene).flatMap(({ staar, krav }) => {
+    const { blir, forskjellen } = kravetMotDetSomStaar(summenAv(krav.map((k) => k.beloep)), staar);
+    return staar.length && blir !== null && forskjellen !== null
+      ? [{ spor: 'vederlag', staar, blir, foer: blir - forskjellen, forskjellen }]
+      : [];
+  });
+
+/** Som `posteneBlir`, for dagene per frist. */
+export function dageneBlir(
+  frister: readonly Postfrist[],
+  bestridt: readonly BestridtUtsagn[]
+): Oppgjoersendring[] {
+  const staar = somStaar(bestridtAvKravet(bestridt, { spor: 'frist' }));
+  return staar.length
+    ? dageneMotDetSomStaar(frister, staar).map((d) => ({ spor: 'frist', ...d }))
+    : [];
 }

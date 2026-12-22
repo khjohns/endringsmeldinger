@@ -27,7 +27,8 @@ import {
 } from '../../frosset/blankettdeler.ts';
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
-import { dageneBlir, dageneEtterSvaret } from '../../frosset/oppgjoerstekst.ts';
+import { dageneEtterSvaret, endringsteksten } from '../../frosset/oppgjoerstekst.ts';
+import { dageneBlir } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
@@ -346,7 +347,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
             ledd(...BLANKETT.trukketFrist(betegnelsen(frist), !!frist.nummer, b.brevetMed(krav.id)))
           )
         ),
-        ...dageneBlir(frister, b.t.j.bestridt).map((x) => felt(ledd(x.tekst('krav')))),
+        ...dageneBlir(frister, b.t.j.bestridt).map((x) => felt(ledd(endringsteksten(x, 'krav')))),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {

@@ -325,14 +325,14 @@ export function innholdIVederlaget(krav: Pick<Krav, 'innhold'>): Vederlagsinnhol
   };
 }
 
+/** Kravet, lagret eller i kommandoen. */
+type MedInnhold = Pick<Krav, 'innhold'> & { id?: string };
+
 /**
  * Et krevd beløp i vederlagskravet, i øre, eller `null` når det ikke står i kravet. Et
  * beløp som ikke er et tall, kaster `Error` og ikke `UgyldigBeloep`: det står i kravet,
  * så det er en feil på serveren og ikke byggherrens ugyldige vurdering (#766).
  */
-/** Kravet, lagret eller i kommandoen. */
-type MedInnhold = Pick<Krav, 'innhold'> & { id?: string };
-
 function lesKrevd(krav: MedInnhold, verdi: number | undefined): Oere | null {
   try {
     return beloep(verdi);

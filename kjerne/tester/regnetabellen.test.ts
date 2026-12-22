@@ -334,6 +334,12 @@ describe('et fradrag uten beløp', () => {
     for (const p of r.endringsordrene[1].poster) expect(p.tillegg?.beloep ?? null).toBeNull();
   });
 
+  it('EO-U59 regel 4 og EO-U64: uenigheten kan ikke regnes mot et fradrag uten beløp, heller ikke når kravet har fast beløp', async () => {
+    const lagtTil = kravet(2, [{ belop: 40_000 }], { sendt: '2026-09-20' });
+    const r = await rapportFor(bestridt(fradragUtenBeloep('V1'), lagtTil));
+    expect(r.hele_prosjektet.uenighet).toEqual({ sum: 0, regnet: 0, kan_ikke_regnes: 1 });
+  });
+
   it('EO-U72: et fradrag med nettobeløpet står alene', async () => {
     const poster = [post('V3', -60_000, { erstatter: ['V1'] }), ny(40_000)];
     expect(await avvistAv([...steg, eo2(poster)])).toBe('FRADRAG_MED_BELOEP_OG_POST');
