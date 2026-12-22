@@ -8,7 +8,6 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { enighetsveien, handlinger, tilbudteLagtTil } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import type { Kravspor, Spor } from '../typer.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
@@ -17,18 +16,17 @@ import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
-  fastSum,
   FRISTKRAV,
   inngaarIEndringsordre,
   INNLEGGET,
-  KLAR_OVER,
   PAABEROPELSE,
   sak,
+  sakMedKrav,
   svar,
   tilbud,
   TREKKET,
   utenFelt,
-  vederlagskrav,
+  vederlagssvar,
 } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -70,31 +68,20 @@ function paaKravet(s: Sak, spor: Kravspor, vurderinger: Data): Data {
   return svar(spor, krav.id, vurderinger, r as Data);
 }
 
-/** Vurderingen av kravpostene med beløpet byggherren godkjenner for hver, i kravets rekkefølge. */
-const vederlaget = (s: Sak, beloep: number[], resten: Data = {}) =>
-  paaKravet(s, 'vederlag', {
-    kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p, i) => ({
-      gjelder: p.id,
-      vurdering: beloep[i] === 0 ? 'avslaatt' : beloep[i] === p.beloep ? 'godkjent' : 'delvis',
-      ...(beloep[i] === 0 ? {} : { godkjent_beloep: beloep[i] }),
-      aksepterer: true,
-    })),
-    ...resten,
-  });
-
-const fristen = (s: Sak, dager: number[], resten: Data = {}) =>
-  paaKravet(s, 'frist', {
-    frist_varsel_ok: true,
-    spesifisert_krav_ok: true,
-    vilkar_oppfylt: true,
-    frister: dager.map((d) => ({ dager: d })),
-    ...resten,
-  });
-
-const beloepskravet = (...poster: [string, number, string?][]) =>
-  vederlagskrav(
-    poster.map(([navn, beloep, id]) => ({ ...(id ? { id } : {}), ...fastSum(navn, beloep) }))
-  );
+/** Svaret på fristkravet med dagene for hver frist, begrunnet i punktet om fristen. */
+const fristen = (s: Sak, dager: number[], resten: Data = {}) => ({
+  ...utenFelt(
+    paaKravet(s, 'frist', {
+      frist_varsel_ok: true,
+      spesifisert_krav_ok: true,
+      vilkar_oppfylt: true,
+      frister: dager.map((d) => ({ dager: d })),
+      ...resten,
+    }),
+    'utdypning'
+  ),
+  utdypninger: Object.fromEntries(dager.map((_, i) => [id(s, i), 'Dagene er vurdert.'])),
+});
 
 const fristkravet = (frister: Data[], rest: Data = {}) => ({
   type: 'krav',
@@ -103,26 +90,16 @@ const fristkravet = (frister: Data[], rest: Data = {}) => ({
   utdypning: 'Pelingen tar lengre tid.',
 });
 
-/** Forslaget slik kravskjemaet sender det: serveren setter betegnelsen på kravposten. */
-function kravetEtter(s: Sak, spor: Kravspor): Data {
-  const vei = enighetsveien(s.u(), spor);
+/** Forslaget, sendt som et krav. */
+function kravetEtter(s: Sak): Data {
+  const vei = enighetsveien(s.u(), 'frist');
   if (vei?.art !== 'nytt_krav') return expect.fail(`Forutsetning: veien er ${vei?.art}`);
-  const { kravposter, ...resten } = vei.innhold as { kravposter?: Data[] };
-  return {
-    type: 'krav',
-    spor,
-    innhold: {
-      ...resten,
-      ...(kravposter ? { kravposter: kravposter.map((p) => utenFelt(p, 'betegnelse')) } : {}),
-    },
-    utdypning: 'Partene ble enige i møtet.',
-  };
+  const { frister, ...resten } = vei.innhold;
+  return fristkravet(frister as Data[], resten);
 }
 
-const id = (s: Sak, spor: Kravspor, plass = 0): string => {
-  const krav = s.u().spor[spor].gjeldendeKrav!;
-  return (spor === 'frist' ? innholdIFristen(krav).frister : kravposterI(krav))[plass]!.id;
-};
+const id = (s: Sak, plass = 0): string =>
+  innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[plass]!.id;
 
 describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter en ny versjon av påberopelsen (KA-U92)', () => {
   /** GT-20 til GT-22: påberopelsen 2. oktober, svaret 3. oktober og den nye versjonen 4. oktober. */
@@ -163,10 +140,16 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
   });
 
   it('GT-25: enigheten om vederlaget får ingen virkning når avslaget er godtatt', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', beloepskravet(['Peling', 300000]));
-    s.send('BH', brev(paaForholdet(s, 'avslaatt'), vederlaget(s, [300000])));
+    const s = sakMedKrav();
+    s.send(
+      'BH',
+      brev(
+        paaForholdet(s, 'avslaatt'),
+        vederlagssvar(s, {
+          P1: { vurdering: 'godkjent', godkjent_beloep: 125000, aksepterer: true },
+        })
+      )
+    );
     s.send('TE', PAABEROPELSE);
     expect(enighetensVirkning(s.u(), 'vederlag'), 'kontrollsak').toBe('betinget');
     s.send('TE', aksepten(s, 'forhold'));
@@ -297,162 +280,29 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
   });
 });
 
-describe('vederlag og frist: totalentreprenøren krever det byggherren godkjente (KA-U92)', () => {
-  /** GT-01 til GT-03 for vederlaget, med beløpene i svaret og postene i det nye kravet. */
-  function vederlagssak(svaret: (s: Sak) => Data, nytt: (s: Sak) => Data) {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', beloepskravet(['Peling', 300000]));
-    s.send('BH', brev(svaret(s)));
-    s.send('TE', nytt(s));
-    return s;
-  }
-  const nyttPaa = (beloep: number) => (s: Sak) =>
-    beloepskravet(['Peling', beloep, id(s, 'vederlag')]);
-  const med200 = () => vederlagssak((s) => vederlaget(s, [200000]), nyttPaa(280000));
-
-  it('GT-04: det forrige svaret på vederlaget kan ikke godtas etter den nye versjonen (KA-U52 punkt 3)', () => {
-    const s = med200();
-    expect(handlinger(s.u(), 'TE')).not.toContain('godta:vederlag');
-    expect(s.avvist('TE', aksepten(s, 'vederlag'))).toBe('IKKE_GJELDENDE_SVAR');
+describe('vederlag og frist: det forrige svaret kan ikke godtas etter en ny kravversjon (KA-U52 punkt 3)', () => {
+  it.each(['vederlag', 'frist'] as const)('GT-04: %s', (spor) => {
+    const s = sakMedKrav();
+    const svaret = () =>
+      spor === 'vederlag'
+        ? vederlagssvar(s, {
+            P1: { vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true },
+          })
+        : fristen(s, [12]);
+    const kravet =
+      spor === 'vederlag'
+        ? { type: 'krav', spor, innhold: tilbud(120000) }
+        : fristkravet([{ id: id(s), navn: 'Sluttfristen', dager: 18 }]);
+    s.send('BH', brev(svaret()));
+    expect(s.avvist('TE', aksepten(s, spor)), 'kontrollsak').toBeNull();
+    s.send('TE', kravet);
+    expect(handlinger(s.u(), 'TE')).not.toContain(`godta:${spor}`);
+    expect(s.avvist('TE', aksepten(s, spor))).toBe('IKKE_GJELDENDE_SVAR');
   });
+});
 
-  it('GT-05, GT-08 og GT-09: kravet på det godkjente beløpet gir enighet når byggherren godkjenner det, betinget av forholdet', () => {
-    const s = med200();
-    expect(enighetsveien(s.u(), 'vederlag')).toMatchObject({
-      art: 'nytt_krav',
-      svar: siste(s, 'vederlag'),
-      innhold: { kravposter: [{ id: id(s, 'vederlag'), beloep: 200000 }] },
-    });
-    s.send('TE', kravetEtter(s, 'vederlag'));
-    expect(s.u().spor.vederlag.enighet, 'ingen enighet før byggherren svarer').toBeNull();
-    expect(enighetsveien(s.u(), 'vederlag'), 'kravet er alt det byggherren godkjente').toBeNull();
-    s.send('BH', brev(vederlaget(s, [200000])));
-    expect(s.u().spor.vederlag.enighet?.grunnlag.kilde).toBe('sammenfall');
-    expect(enighetensVirkning(s.u(), 'vederlag')).toBe('betinget');
-    s.send('BH', brev(paaForholdet(s, 'godkjent')));
-    expect(enighetensVirkning(s.u(), 'vederlag')).toBe('virksom');
-  });
-
-  it('GT-05: posten på 0 kr og den nye posten trekkes, og en godkjent post totalentreprenøren har trukket, tas med igjen (OV-U115 punkt 21, KA-U75)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', beloepskravet(['Peling', 300000], ['Rigg', 50000], ['Spunt', 80000]));
-    const [p1, p2, p3] = [0, 1, 2].map((i) => id(s, 'vederlag', i));
-    s.send('BH', brev(vederlaget(s, [200000, 0, 60000])));
-    s.send('TE', {
-      ...vederlagskrav(
-        [
-          { id: p1, ...fastSum('Peling', 280000) },
-          { id: p2, ...fastSum('Rigg', 50000) },
-          fastSum('Grunnvann', 20000),
-        ],
-        { trekker: [p3] }
-      ),
-    });
-    const p4 = id(s, 'vederlag', 2);
-    expect(enighetsveien(s.u(), 'vederlag')).toMatchObject({
-      innhold: {
-        kravposter: [
-          { id: p1, beloep: 200000 },
-          { id: p3, beloep: 60000 },
-        ],
-        trekker: [p2, p4],
-      },
-    });
-    s.send('TE', kravetEtter(s, 'vederlag'));
-    s.send('BH', brev(vederlaget(s, [200000, 60000])));
-    expect(s.u().spor.vederlag.enighet?.grunnlag.utfall.beloep).toBe(260000);
-  });
-
-  it('GT-06: er alt avslått, trekkes kravet, og det kan ikke tas opp igjen', () => {
-    const s = vederlagssak((x) => vederlaget(x, [0]), nyttPaa(280000));
-    expect(enighetsveien(s.u(), 'vederlag')).toEqual({
-      art: 'trekk',
-      svar: siste(s, 'vederlag'),
-    });
-    s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(enighetsveien(s.u(), 'vederlag')).toBeNull();
-    expect(s.avvist('TE', beloepskravet(['Peling', 200000]))).toBe('KRAV_TRUKKET');
-  });
-
-  it('GT-07: uten et beløp sender byggherren et nytt svar først', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const regning = (postid?: string) =>
-      vederlagskrav([
-        {
-          ...(postid ? { id: postid } : {}),
-          beskrivelse: 'Peling',
-          oppgjoersform: 'regningsarbeid',
-        },
-      ]);
-    s.send('TE', regning());
-    s.send(
-      'BH',
-      brev(
-        paaKravet(s, 'vederlag', { kravposter: [{ gjelder: id(s, 'vederlag'), aksepterer: true }] })
-      )
-    );
-    s.send('TE', regning(id(s, 'vederlag')));
-    expect(enighetsveien(s.u(), 'vederlag')).toMatchObject({ art: 'nytt_svar' });
-  });
-
-  it('GT-07: sier byggherren at varselet om vederlaget kom for sent, og godkjenner subsidiært, sender byggherren et nytt svar først', () => {
-    const s = sak();
-    s.send('TE', {
-      ...PAABEROPELSE,
-      innhold: { hovedkategori: 'svikt', underkategori: 'grunnforhold', ...KLAR_OVER },
-    });
-    s.send('TE', beloepskravet(['Peling', 300000]));
-    s.send('BH', brev(vederlaget(s, [200000], { hovedkrav_varslet_i_tide: false })));
-    s.send('TE', nyttPaa(280000)(s));
-    expect(enighetsveien(s.u(), 'vederlag')).toMatchObject({ art: 'nytt_svar' });
-  });
-
-  it('GT-10: svarer byggherren noe annet, er det ingen enighet, og kravet står på det godkjente beløpet', () => {
-    const s = med200();
-    s.send('TE', kravetEtter(s, 'vederlag'));
-    s.send('BH', brev(vederlaget(s, [150000])));
-    expect(s.u().spor.vederlag.enighet).toBeNull();
-    expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.beloep).toBe(200000);
-    expect(handlinger(s.u(), 'TE')).toEqual(
-      expect.arrayContaining(['godta:vederlag', 'krav:vederlag'])
-    );
-    expect(
-      enighetsveien(s.u(), 'vederlag'),
-      'svaret er det gjeldende og godtas direkte'
-    ).toBeNull();
-  });
-
-  it.each([
-    ['GT-11: før byggherren har svart', false],
-    ['GT-12: etter enigheten, som bevares', true],
-  ])('%s, kan totalentreprenøren angre og sende et høyere krav', (_navn, enige) => {
-    const s = med200();
-    s.send('TE', kravetEtter(s, 'vederlag'));
-    if (enige) s.send('BH', brev(vederlaget(s, [200000])));
-    s.send('TE', nyttPaa(290000)(s));
-    const { vederlag } = s.u().spor;
-    expect(vederlag.enighet).toBeNull();
-    expect(vederlag.enigheterOmEldreSvar).toHaveLength(enige ? 1 : 0);
-    expect(enighetsveien(s.u(), 'vederlag')).toMatchObject({ art: 'nytt_krav' });
-  });
-
-  it('forslaget står bare mens den nye versjonen venter på svar, og ikke i en lukket sak', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', beloepskravet(['Peling', 300000]));
-    expect(enighetsveien(s.u(), 'vederlag'), 'uten svar').toBeNull();
-    s.send('BH', brev(paaForholdet(s, 'avslaatt'), vederlaget(s, [200000])));
-    expect(enighetsveien(s.u(), 'vederlag'), 'svaret er gjeldende').toBeNull();
-    s.send('TE', nyttPaa(280000)(s));
-    expect(enighetsveien(s.u(), 'vederlag'), 'kontrollsak').toMatchObject({ art: 'nytt_krav' });
-    s.send('TE', aksepten(s, 'forhold'));
-    expect(enighetsveien(s.u(), 'vederlag')).toBeNull();
-  });
-
-  /** Fristkravet på to frister, svaret og et nytt krav på den første fristen og en ny. */
+describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U92)', () => {
+  /** Kravet på to frister, svaret, og et nytt krav på dem og en ny frist (GT-01 til GT-03). */
   function fristsak(svaret: (s: Sak) => Data) {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -466,7 +316,7 @@ describe('vederlag og frist: totalentreprenøren krever det byggherren godkjente
       },
     });
     s.send('BH', brev(svaret(s)));
-    const [f1, f2] = [id(s, 'frist'), id(s, 'frist', 1)];
+    const [f1, f2] = [id(s), id(s, 1)];
     s.send(
       'TE',
       fristkravet([
@@ -475,43 +325,105 @@ describe('vederlag og frist: totalentreprenøren krever det byggherren godkjente
         { navn: 'Overtakelsen', dager: 5 },
       ])
     );
-    return { s, f1, f2, f3: id(s, 'frist', 2) };
+    return { s, f1, f2, f3: id(s, 2) };
+  }
+  /** Saken etter at totalentreprenøren har sendt forslaget på 12 dager (GT-05). */
+  function medForslaget() {
+    const x = fristsak((s) => fristen(s, [12, 0]));
+    x.s.send('TE', kravetEtter(x.s));
+    return x;
   }
 
-  it('GT-05 og GT-09: dagene byggherren godkjente kreves, resten av fristene trekkes, og godkjenningen gir enighet', () => {
+  it('GT-05: dagene kreves, og fristen på 0 dager og den nye fristen trekkes', () => {
     const { s, f1, f2, f3 } = fristsak((x) => fristen(x, [12, 0]));
     expect(enighetsveien(s.u(), 'frist')).toEqual({
       art: 'nytt_krav',
       svar: siste(s, 'frist'),
       innhold: { frister: [{ id: f1, navn: 'Sluttfristen', dager: 12 }], trekker: [f2, f3] },
     });
-    s.send('TE', kravetEtter(s, 'frist'));
+  });
+
+  it('GT-05: en godkjent frist totalentreprenøren har trukket, tas med igjen (KA-U76)', () => {
+    const { s, f1, f2, f3 } = fristsak((x) => fristen(x, [12, 6]));
+    s.send('TE', fristkravet([{ id: f1, navn: 'Sluttfristen', dager: 18 }], { trekker: [f2, f3] }));
+    s.send('TE', kravetEtter(s));
+    expect(innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister).toEqual([
+      { id: f1, navn: 'Sluttfristen', dager: 12 },
+      { id: f2, navn: 'Tett bygg', dager: 6 },
+    ]);
+  });
+
+  it('GT-08 og GT-09: enigheten registreres først når byggherren godkjenner, og er betinget av forholdet', () => {
+    const { s } = medForslaget();
+    expect(s.u().spor.frist.enighet, 'byggherren har ikke svart').toBeNull();
+    expect(enighetsveien(s.u(), 'frist'), 'kravet er alt det byggherren godkjente').toBeNull();
     s.send('BH', brev(fristen(s, [12])));
     expect(s.u().spor.frist.enighet?.grunnlag.kilde).toBe('sammenfall');
+    expect(enighetensVirkning(s.u(), 'frist')).toBe('betinget');
+    s.send('BH', brev(paaForholdet(s, 'godkjent')));
+    expect(enighetensVirkning(s.u(), 'frist')).toBe('virksom');
+  });
+
+  it('GT-10: svarer byggherren noe annet, er det ingen enighet, og kravet står på dagene i forslaget', () => {
+    const { s } = medForslaget();
+    s.send('BH', brev(fristen(s, [8])));
+    expect(s.u().spor.frist.enighet).toBeNull();
+    expect(innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[0]!.dager).toBe(12);
+    expect(handlinger(s.u(), 'TE')).toEqual(expect.arrayContaining(['godta:frist', 'krav:frist']));
+    expect(enighetsveien(s.u(), 'frist'), 'svaret godtas direkte').toBeNull();
   });
 
   it.each([
-    ['GT-06: alle dagene er avslått', [0, 0], {}, 'trekk'],
-    [
-      'GT-06: varselet kom for sent, og dagene er også avslått',
-      [0, 0],
-      { frist_varsel_ok: false },
-      'trekk',
-    ],
-    [
-      'GT-07: varselet kom for sent, og dagene er godkjent subsidiært',
-      [12, 0],
-      { frist_varsel_ok: false },
-      'nytt_svar',
-    ],
-    [
-      'GT-07: fremdriften ble ikke hindret, og dagene er godkjent subsidiært',
-      [12, 0],
-      { vilkar_oppfylt: false },
-      'nytt_svar',
-    ],
-  ])('%s', (_navn, dager, resten, art) => {
-    const { s } = fristsak((x) => fristen(x, dager, resten));
-    expect(enighetsveien(s.u(), 'frist')).toEqual({ art, svar: siste(s, 'frist') });
+    ['GT-11: før byggherren har svart', false],
+    ['GT-12: etter enigheten, som bevares', true],
+  ])('%s, kan totalentreprenøren angre og sende et høyere krav', (_navn, enige) => {
+    const { s, f1 } = medForslaget();
+    if (enige) s.send('BH', brev(fristen(s, [12])));
+    s.send('TE', fristkravet([{ id: f1, navn: 'Sluttfristen', dager: 19 }]));
+    expect(s.u().spor.frist.enighet).toBeNull();
+    expect(s.u().spor.frist.enigheterOmEldreSvar).toHaveLength(enige ? 1 : 0);
+    expect(enighetsveien(s.u(), 'frist')).toMatchObject({ art: 'nytt_krav' });
+  });
+
+  it.each([
+    ['alle dagene er avslått', {}],
+    ['varselet kom for sent, og dagene er også avslått', { frist_varsel_ok: false }],
+  ])('GT-06: %s, så kravet trekkes og kan ikke tas opp igjen', (_navn, resten) => {
+    const { s } = fristsak((x) => fristen(x, [0, 0], resten));
+    expect(enighetsveien(s.u(), 'frist')).toEqual({ art: 'trekk', svar: siste(s, 'frist') });
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    expect(enighetsveien(s.u(), 'frist')).toBeNull();
+    expect(s.avvist('TE', fristkravet([{ navn: 'Sluttfristen', dager: 5 }]))).toBe('KRAV_TRUKKET');
+  });
+
+  it.each([
+    ['varselet kom for sent, og dagene er godkjent subsidiært', { frist_varsel_ok: false }],
+    ['fremdriften ble ikke hindret, og dagene er godkjent subsidiært', { vilkar_oppfylt: false }],
+  ])('GT-07: %s, så byggherren sender et nytt svar først', (_navn, resten) => {
+    const { s } = fristsak((x) => fristen(x, [12, 0], resten));
+    expect(enighetsveien(s.u(), 'frist')).toEqual({
+      art: 'nytt_svar',
+      grunn: 'innsigelse',
+      svar: siste(s, 'frist'),
+    });
+  });
+
+  it('GT-07: svaret har tekst under «Forbehold», så byggherren sender et nytt svar først', () => {
+    const { s } = fristsak((x) => ({
+      ...fristen(x, [12, 0]),
+      utdypning: 'Forutsatt at dokumentasjonen leveres.',
+    }));
+    expect(enighetsveien(s.u(), 'frist')).toMatchObject({ art: 'nytt_svar', grunn: 'forbehold' });
+  });
+
+  it('det er ingen vei uten et svar, mens svaret er gjeldende, eller i en lukket sak', () => {
+    const s = sakMedKrav();
+    expect(enighetsveien(s.u(), 'frist'), 'uten svar').toBeNull();
+    s.send('BH', brev(paaForholdet(s, 'avslaatt'), fristen(s, [12])));
+    expect(enighetsveien(s.u(), 'frist'), 'svaret er gjeldende').toBeNull();
+    s.send('TE', fristkravet([{ id: id(s), navn: 'Sluttfristen', dager: 18 }]));
+    expect(enighetsveien(s.u(), 'frist'), 'kontrollsak').toMatchObject({ art: 'nytt_krav' });
+    s.send('TE', aksepten(s, 'forhold'));
+    expect(enighetsveien(s.u(), 'frist')).toBeNull();
   });
 });

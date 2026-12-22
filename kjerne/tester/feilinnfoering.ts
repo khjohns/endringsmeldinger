@@ -12311,7 +12311,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       ['|| avslaarForholdet(sisteSvar) ? sisteSvar : null', '|| sisteSvar ? sisteSvar : null'],
     ],
-    mal: ['GT-04: det forrige svaret', 'GT-29'],
+    mal: ['GT-04: frist', 'GT-29'],
   },
   {
     id: 'F1651c',
@@ -12346,7 +12346,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'fristen byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
     fil: `${K}/spor/frist/utledning.ts`,
-    endringer: [['svar.standpunkter.some(erInnsigelseIFristen) || ', '']],
+    endringer: [['svar.standpunkter.some(erInnsigelseIFristen)', 'svar.standpunkter.length === 0']],
     mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
   },
   {
@@ -12363,17 +12363,14 @@ const MUTASJONER: Mutasjon[] = [
       'kravpostene byggherren ikke godkjente, trekkes ikke i forslaget (GT-05, OV-U115 punkt 21)',
     fil: `${K}/spor/poster/utledning.ts`,
     endringer: [['filter((id) => !iNye.has(id))', 'filter(() => false)']],
-    mal: ['GT-05: posten på 0 kr'],
+    mal: ['GT-05: dagene kreves'],
   },
   {
     id: 'F1651i',
-    feilklasse:
-      'beløpet byggherren godkjente subsidiært etter et sent varsel, foreslås som et nytt krav (GT-07, KA-U92)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      ["(s) => erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && !s.iTide)", '() => false'],
-    ],
-    mal: ['GT-07: sier byggherren at varselet om vederlaget kom for sent'],
+    feilklasse: 'dagene foreslås som et nytt krav når svaret har tekst under «Forbehold» (KA-U92)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['a.punkt === FORBEHOLDET', 'a.punkt === undefined']],
+    mal: ['GT-07: svaret har tekst under «Forbehold»'],
   },
   {
     id: 'F3285a',

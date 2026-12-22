@@ -8,8 +8,6 @@
  */
 
 import {
-  beloepeneILagene,
-  erInnsigelseIVederlaget,
   harProduktivitetspost,
   innholdIVederlaget,
   produktivitetspostI,
@@ -25,7 +23,6 @@ import type {
   Bakover,
   Kunnskapsopplysning,
   LestVarsel,
-  Sporsenighetsvei,
   Sporskontroller,
   Sporutledning,
   Ugyldig,
@@ -48,7 +45,6 @@ import {
   type VarselIEtEldreKrav,
 } from '../../frosset/standpunkt.ts';
 import {
-  motForrigeVersjon,
   posteneStrider,
   trekketStrider,
   utelattUtenTrekk,
@@ -729,51 +725,3 @@ export function opplysningerOmKunnskapsdatoen(
 export const sisteKunnskapsdato = (
   u: Pick<Utledning, 'kunnskapsdatoer'>
 ): Kunnskapsopplysning | null => u.kunnskapsdatoer.filter((o) => o.blirSiste).at(-1) ?? null;
-
-const uten = <T extends object, F extends string>(x: T, felt: F): Omit<T, F> =>
-  Object.fromEntries(Object.entries(x).filter(([navn]) => navn !== felt)) as Omit<T, F>;
-
-/** Kravposten uten varselet den viste til, som står i den versjonen (VS-U54). */
-const utenVarselet = (post: Kravpost): Kravpost => uten(post, 'varsel');
-
-/**
- * Den særskilte posten i kravet med posten i standpunktet som ID (`postenIStandpunktet`), uten datoen
- * etter punkt 34.1.3, som ikke oppgis på nytt (VS-U86 punkt 12).
- */
-function produktivitetenI(krav: Krav): (Produktivitetspost & { id: 'produktivitet' })[] {
-  const post = produktivitetspostI(krav);
-  return post ? [{ id: 'produktivitet', ...uten(post, 'klar_over_utgiftene') }] : [];
-}
-
-/** KA-U92: `Sporsenighetsvei` i vederlaget. Postene byggherren satte til 0 kr, trekkes. */
-export const ENIGHETSVEI_I_VEDERLAGET: Sporsenighetsvei = (svar, besvart, gjeldende) => {
-  const beloepene = beloepeneILagene(svar.utregning);
-  if ([...beloepene.values()].every((lagene) => lagene.every((b) => b === 0)))
-    return { art: 'trekk' };
-  if (
-    svar.standpunkter.some(
-      (s) => erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && !s.iTide)
-    ) ||
-    [...beloepene.values()].some((lagene) => lagene[0] === null)
-  )
-    return { art: 'nytt_svar' };
-  const godkjent = (id: string) => beloepene.get(id)?.[0] ?? 0;
-  const kravposter = kravposterI(besvart)
-    .filter((p) => godkjent(p.id) > 0)
-    .map((p) => ({ ...utenVarselet(p), beloep: godkjent(p.id) }));
-  const saerskilt = produktivitetenI(besvart)
-    .filter((p) => godkjent(p.id) > 0)
-    .map((p) => ({ ...p, beloep: godkjent(p.id) }));
-  const postene = motForrigeVersjon(kravposter, kravposterI(gjeldende).map(utenVarselet));
-  const saerskilte = motForrigeVersjon(saerskilt, produktivitetenI(gjeldende));
-  if (postene.uendret && saerskilte.uendret) return null;
-  return {
-    art: 'nytt_krav',
-    innhold: {
-      ...(kravposter.length ? { kravposter } : {}),
-      ...(saerskilt.length ? { saerskilt: { produktivitet: uten(saerskilt[0]!, 'id') } } : {}),
-      ...(postene.trekker.length ? { trekker: postene.trekker } : {}),
-      ...(saerskilte.trekker.length ? { trekker_saerskilt: saerskilte.trekker } : {}),
-    },
-  };
-};

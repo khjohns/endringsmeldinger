@@ -472,8 +472,9 @@ export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = (svar, besvart, gjeldende
     dager: dagene.get(f.id)?.[0] ?? null,
   }));
   const frister = godkjent.filter((f): f is FristIKravet => f.dager !== null && f.dager > 0);
-  if (svar.standpunkter.some(erInnsigelseIFristen) || godkjent.some((f) => f.dager === null))
-    return { art: 'nytt_svar' };
+  if (svar.standpunkter.some(erInnsigelseIFristen))
+    return { art: 'nytt_svar', grunn: 'innsigelse' };
+  if (godkjent.some((f) => f.dager === null)) return { art: 'nytt_svar', grunn: 'uten_tall' };
   const { trekker, uendret } = motForrigeVersjon(frister, innholdIFristen(gjeldende).frister);
   if (uendret) return null;
   return { art: 'nytt_krav', innhold: { frister, ...(trekker.length ? { trekker } : {}) } };
