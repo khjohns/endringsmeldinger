@@ -114,6 +114,9 @@ export function erKravspor(spor: Spor): spor is Kravspor {
  */
 export type Hjemmel = '32.2' | '33.4' | '33.6.2' | '34.1.2' | '34.1.3' | Kravpostvarselhjemmel;
 
+/** Hjemlene for en innsigelse et senere svar leses med: også § 33.6.1 mot antall dager (VS-U96 punkt 2). */
+export type Innsigelseshjemmel = Hjemmel | '33.6.1';
+
 /**
  * TEs eget varsel: om fristforlengelse etter § 33.4, om vederlagsjustering etter § 34.1.2
  * (OV-U5), og det særskilte varselet etter § 34.1.3 tredje ledd for kravet etter annet ledd,
@@ -268,7 +271,7 @@ export type Standpunkt =
       gjelder: string;
       hjemmel: '33.6.1';
       iTide: boolean;
-      maatteForstaa?: { frist: string; dager: number }[];
+      maatteForstaa?: { frist: string; dager?: number }[];
     }
   /**
    * Dagene for fristen `gjelder` i kravet (KA-U74). `vurdert` er dagene byggherren har vurdert,
@@ -588,8 +591,9 @@ export interface Fristutregning {
 /** Utregningen for én frist (`gjelder`) i svaret på fristen. */
 export interface Fristrad {
   gjelder: string;
-  resultat: Fristresultat;
-  godkjent_dager: number;
+  /** Mangler med `godkjent_dager` når det første laget ikke har noe tall (VS-U88 punkt 11). */
+  resultat?: Fristresultat;
+  godkjent_dager?: number;
   subsidiaert_resultat?: Fristresultat;
   subsidiaert_godkjent_dager?: number;
   /**
@@ -602,7 +606,8 @@ export interface Fristrad {
 /** Ett lag i raden for en frist i utregningen: dagene fristen får når standpunktet i laget gjelder. */
 export interface Fristlag {
   lag: number;
-  dager: number;
+  /** Mangler i laget for § 33.6.1 når dagene byggherren måtte forstå, ikke er oppgitt (VS-U88 punkt 11). */
+  dager?: number;
 }
 
 /**
@@ -986,15 +991,15 @@ export interface Beslutningsgrunnlag {
    * noe om varselet (VS-U81). Varselet for hele kravet bare i et svar lagt til (VS-U119). Tom når
    * svaret ikke ble lest med noen.
    */
-  innsigelser_lest_med: { gjelder: string; hjemmel: Hjemmel }[];
+  innsigelser_lest_med: { gjelder: string; hjemmel: Innsigelseshjemmel }[];
 }
 
 export interface Utfall {
   beloep?: number;
   /** Kravpostene uten fast beløp i det første laget, som `beloep` ikke regner med (OV-U73). */
   uten_fast_beloep?: string[];
-  /** Dagene for hver frist i kravet (KA-U74). */
-  frister?: { gjelder: string; dager: number }[];
+  /** Dagene for hver frist i kravet (KA-U74), uten `dager` når det første laget ikke har noe tall. */
+  frister?: { gjelder: string; dager?: number }[];
 }
 
 /**

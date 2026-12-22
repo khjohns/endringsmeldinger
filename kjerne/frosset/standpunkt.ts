@@ -27,7 +27,7 @@ import { FRYSING_I_FRISTEN } from '../spor/frist/frysing.ts';
 import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel } from '../typer.ts';
 import type {
   Enighetsgrunnlag,
-  Hjemmel,
+  Innsigelseshjemmel,
   Kravpostvarselhjemmel,
   Krav,
   Kravpost,
@@ -75,7 +75,7 @@ export interface StandpunktTilVarselet {
  */
 export interface InnsigelseFoer {
   gjelder: string;
-  hjemmel: Hjemmel;
+  hjemmel: Innsigelseshjemmel;
   dokument: string;
 }
 
@@ -176,7 +176,8 @@ export function sisteStandpunktTilVarslene(
 
 /**
  * Et standpunkt i første lag avviser kravet uavhengig av beløpet eller dagene: en preklusjon
- * eller «ingen hindring». En begrensning etter § 34.1.3 avviser aldri hele kravet (VS-U5).
+ * eller «ingen hindring». En begrensning etter § 33.6.1 eller § 34.1.3 avviser aldri hele kravet
+ * (VS-U88 punkt 1, VS-U5).
  */
 function avvisesPrinsipalt(
   svar: Svarinnhold,
@@ -196,8 +197,8 @@ function avvisesPrinsipalt(
   });
 }
 
-const avviserHeleKravet = (hjemmel: Hjemmel): boolean =>
-  hjemmel === '34.1.2' || !hjemmel.startsWith('34');
+const avviserHeleKravet = (hjemmel: Innsigelseshjemmel): boolean =>
+  hjemmel === '34.1.2' || (hjemmel !== '33.6.1' && !hjemmel.startsWith('34'));
 
 /** Det svaret gir i sporet når standpunktene har denne virkningen. */
 function utfall(
@@ -245,7 +246,10 @@ export function innsigelserSvaretLesesMed(
   return innsigelserSomTies(
     taus,
     foer,
-    (h) => lagtTil !== null && hjemmelenGjelder(h, lagtTil.paaberopelse, lagtTil.regler)
+    (h) =>
+      lagtTil !== null &&
+      h !== '33.6.1' &&
+      hjemmelenGjelder(h, lagtTil.paaberopelse, lagtTil.regler)
   );
 }
 

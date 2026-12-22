@@ -67,6 +67,7 @@ import type {
   Dokument,
   Domenehendelse,
   Hjemmel,
+  Innsigelseshjemmel,
   Journalrad,
   Krav,
   Utsagn,
@@ -325,9 +326,9 @@ function innsigelserLestMed(
 }
 
 /** Varslene i hvert spor et svar kan leses med innsigelsen mot (`innsigelserLestMed`). */
-const LEST_MED_I_SPORET: Record<Spor, readonly Hjemmel[]> = {
+const LEST_MED_I_SPORET: Record<Spor, readonly Innsigelseshjemmel[]> = {
   forhold: ['32.2'],
-  frist: ['33.4', '33.6.2'],
+  frist: ['33.4', '33.6.2', '33.6.1'],
   vederlag: ['34.1.2', '34.1.3', '34.3.3', '34.4'],
 };
 

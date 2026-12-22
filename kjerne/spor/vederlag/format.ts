@@ -24,7 +24,7 @@ import {
   KORRESPONDANSETYPER,
   SENDEMAATER,
   type Beregningsregel,
-  type Hjemmel,
+  type Innsigelseshjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
@@ -762,7 +762,7 @@ function kontrollerUtregningenPerPost(
   utregning: Vederlagsutregning,
   virkninger: Standpunktsvirkning[],
   sti: string,
-  lestMed: readonly { hjemmel: Hjemmel }[]
+  lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
 ): void {
   const rader = utregning.poster;
   const beloepene = ut.filter((s) => s.art === 'beloep');
@@ -899,7 +899,7 @@ export const LESING_I_VEDERLAGET = {
     utregning: Record<string, unknown>,
     virkninger: Standpunktsvirkning[],
     sti: string,
-    lestMed: readonly { hjemmel: Hjemmel }[]
+    lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
   ) =>
     svaretGjelderEtVarsel({ standpunkter: ut })
       ? undefined
