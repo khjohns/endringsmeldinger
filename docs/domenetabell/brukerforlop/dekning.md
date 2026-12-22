@@ -102,6 +102,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U68](../../plans/vedtak.md#eo-u68) | — | — | BF-06 |
 | [EO-U69](../../plans/vedtak.md#eo-u69) | — | — | BF-06, BF-14 |
 | [EO-U70](../../plans/vedtak.md#eo-u70) | — | — | BF-06 |
+| [EO-U71](../../plans/vedtak.md#eo-u71) | — | — | BF-06 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -151,6 +152,7 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U43](../../plans/vedtak.md#gr-u43) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U44](../../plans/vedtak.md#gr-u44) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U45](../../plans/vedtak.md#gr-u45) | — | — | BF-55 |
+| [GR-U47](../../plans/vedtak.md#gr-u47) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [HF-U1](../../plans/vedtak.md#hf-u1) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret | BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |
 | [HF-U2](../../plans/vedtak.md#hf-u2) | — | — | BF-01V |
 | [HF-U3](../../plans/vedtak.md#hf-u3) | — | BF-03 te-har-sendt-innlegg | — |

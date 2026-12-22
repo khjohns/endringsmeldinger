@@ -1,7 +1,8 @@
 /**
  * Mottaket for webhooken fra Catenda (W-1a, #819): hendelsen lagres i
  * `koe.innkommende_hendelse` før svaret 200, og samme `event.id` lagres én gang
- * (INT-02). Jobbløkka behandler den (`server/hendelser.ts`).
+ * (INT-02). Jobbløkka behandler den (`server/hendelser.ts`). Av kroppen lagres bare feltene
+ * i `LAGREDE_FELT` (#940).
  *
  * Catenda signerer ikke kallet. Kontrollen er den hemmelige stien
  * `/webhook/catenda/{hemmelighet}`, som Python-stien bruker
@@ -12,7 +13,9 @@
 import { korrelasjonsId, loggAdvarsel, loggInfo } from './logg.ts';
 import type { IncomingMessage } from 'node:http';
 import type { AapenRute, Svar } from './rutetyper.ts';
-import { feilnummer, sql, utenKontekst, type Pool as Datalag } from './datalag.ts';
+import { erObjekt } from '../kjerne/format/skjema.ts';
+import { catendaId } from './autorisasjon.ts';
+import { sql, utenKontekst, type Pool as Datalag } from './datalag.ts';
 import { feilsvar, FOR_STOR, lesInntil, ugyldig } from './inngang.ts';
 import { likeIKonstantTid } from './sjekksum.ts';
 
@@ -125,9 +128,6 @@ const STI = /^\/webhook\/catenda\/([^/]+)$/;
 /** Samme svar som for en sti som ikke finnes, så en feil hemmelighet ikke skiller seg ut. */
 const ukjent = () => feilsvar(404, 'NOT_FOUND', 'Ukjent rute.');
 
-/** Basen avviste raden i en kontroll (547), for eksempel kroppen som ikke er JSON etter `ISJSON`. */
-const KONTROLL = 547;
-
 /** En ID eller type fra Catenda: synlige ASCII-tegn, som tegnklassen i tabellen krever. */
 const erKode = (v: unknown): v is string =>
   typeof v === 'string' && v.length > 0 && v.length <= 100 && /^[!-~]+$/.test(v);
@@ -150,17 +150,50 @@ export function hendelsen(tekst: string): { id: string; type: string } | { feil:
   return { id: event.id, type: event.type };
 }
 
-/** Lagrer hendelsen, og gir `true` når den er ny. */
+/** Feltene `behandle` i `server/hendelser.ts` leser av kroppen. */
+const LAGREDE_FELT = {
+  issue: ['id', 'guid', 'boardId'],
+  topic: ['id', 'guid', 'boardId'],
+  project: ['id'],
+} as const;
+
+/**
+ * Lagres i stedet for en verdi som ikke er en UUID, og som derfor kan være et navn. Feltet
+ * mangler ikke, så `behandle` gir `ugyldig_hendelse` som for den mottatte kroppen.
+ */
+const UGYLDIG_VERDI = '';
+
+const bareUuid = (verdi: unknown) => (verdi == null || catendaId(verdi) ? verdi : UGYLDIG_VERDI);
+
+/**
+ * Kroppen som lagres: hendelsen og ID-ene i `LAGREDE_FELT`. Et felt som ikke står der, lagres
+ * ikke, så navnet og e-postadressen til forfatteren og et nytt felt fra Catenda blir
+ * utelatt (#940).
+ */
+export function lagretKropp(hendelse: { id: string; type: string }, tekst: string): string {
+  const kropp = JSON.parse(tekst) as Record<string, unknown>;
+  const lagret: Record<string, unknown> = { event: { id: hendelse.id, type: hendelse.type } };
+  for (const [del, felter] of Object.entries(LAGREDE_FELT)) {
+    const verdi = kropp[del];
+    if (verdi == null) continue;
+    lagret[del] = erObjekt(verdi)
+      ? Object.fromEntries(felter.map((felt) => [felt, bareUuid(verdi[felt])]))
+      : UGYLDIG_VERDI;
+  }
+  return JSON.stringify(lagret);
+}
+
+/** Lagrer hendelsen med `lagretKropp`, og gir `true` når den er ny. */
 export async function mottaHendelse(
   datalag: Datalag,
   hendelse: { id: string; type: string },
-  kropp: string
+  tekst: string
 ): Promise<boolean> {
   const { output } = await utenKontekst(datalag)
     .input('kilde', sql.NVarChar(4000), 'catenda')
     .input('hendelse_id', sql.NVarChar(4000), hendelse.id)
     .input('hendelsestype', sql.NVarChar(4000), hendelse.type)
-    .input('kropp', sql.NVarChar(sql.MAX), kropp)
+    .input('kropp', sql.NVarChar(sql.MAX), lagretKropp(hendelse, tekst))
     .input('korrelasjons_id', sql.UniqueIdentifier, korrelasjonsId() ?? null)
     .output('ny', sql.Bit)
     .execute('koe_api.motta_hendelse');
@@ -190,13 +223,8 @@ async function taImot(
   }
   const hendelse = hendelsen(tekst);
   if ('feil' in hendelse) return ugyldig(hendelse.feil);
-  try {
-    const ny = await mottaHendelse(datalag, hendelse, tekst);
-    return [200, { success: true, status: ny ? 'mottatt' : 'allerede_mottatt' }];
-  } catch (feil) {
-    if (feilnummer(feil) === KONTROLL) return ugyldig('Basen avviste kroppen.');
-    throw feil;
-  }
+  const ny = await mottaHendelse(datalag, hendelse, tekst);
+  return [200, { success: true, status: ny ? 'mottatt' : 'allerede_mottatt' }];
 }
 
 export const WEBHOOKRUTER: readonly AapenRute[] = [

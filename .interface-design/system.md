@@ -412,7 +412,7 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   understrek og vanlig vekt, og får understreken ved pekeren og fokus. En lenke i løpende
   tekst, en lenke til en annen side og en handling under innholdet den gjelder, som «Korriger
   datoen», beholder understreken (oppdragsgiver 12.12, #2910). Det gjør også lenkene i en
-  informasjonsflate, som «Vis til et tidligere svar» og «Gå til forholdet» i svaret på vederlag og
+  informasjonsflate, som «Gå til forholdet» i svaret på vederlag og
   frist mens påberopelsen ikke er besvart (`SvaretUtenforLoesningen`, oppdragsgiver 19.12, #3141).
 
 - **Knappene i en gruppe står vannrett ved siden av hverandre**, venstrestilt, i
