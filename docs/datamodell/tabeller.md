@@ -748,20 +748,20 @@ Sakens topic i Catenda, med boardet og topicens løpenummer i prosjektet (`bimsy
 
 ### `koe.innkommende_hendelse`
 
-Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres rå, med kilden, `event.id` og `event.type`, før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805).
+Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilden, `event.id` og `event.type` før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Av kroppen lagres bare hendelsen og ID-ene til topicen, boardet og Catenda-prosjektet, etter listen `LAGREDE_FELT` i `server/webhook.ts` (#940). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805).
 
 | Felt | Innhold |
 | --- | --- |
 | Type | teknisk |
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | `koe_api.motta_hendelse`, kalt av webhooken i `server/webhook.ts`. |
-| Data fra Catenda | Ja, hele kroppen er Catendas. Dataflyt: fra Catenda i C21 (arket Dataflyt). |
+| Data fra Catenda | Ja, ID-ene og hendelsestypen er Catendas. Dataflyt: fra Catenda i C21 (arket Dataflyt). |
 | Relasjoner | Nøkler: primærnøkkel (id); unik indeks (kilde, hendelse_id). Vises til fra: koe.innkommende_behandling.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.innkommende_forsoek.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.toemmingsvern.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
-| Personopplysninger | Ja: kroppen har navnet og e-postadressen til den som laget topicen i Catenda. |
+| Personopplysninger | Nei. Navnet og e-postadressen til forfatteren i Catenda fjernes før lagringen (#940). |
 | Skrives av | database/migrasjoner/20261119180000_korrelasjon_i_driftsloggen.sql (`koe_api.motta_hendelse`, kalt fra `server/webhook.ts`) |
 | Funn | INT-01, INT-02 |
-| Belegg | L 19.10: migrasjonen. K 19.10: `server/tester/webhook.test.ts`. |
+| Belegg | L 19.10: migrasjonen. K 19.10 og 22.12: `server/tester/webhook.test.ts`. |
 
 ### `koe.innkommende_behandling`
 
