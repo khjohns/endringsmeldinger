@@ -10705,7 +10705,7 @@ const MUTASJONER: Mutasjon[] = [
         '      if (p.fradrag && p.gjelder.length)\n',
       ],
     ],
-    mal: ['F-3175-4b'],
+    mal: ['F-3175-4b', 'F-3185-7'],
   },
   {
     id: 'F3175f',
@@ -10743,8 +10743,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/telling.ts`,
     endringer: [
       [
-        '          else if (!erFradrag(x)) bestridt += oere(x);',
-        '          else bestridt += oere(x);',
+        "    else if (x.art === 'post' && !erFradrag(x)) sum -= oere(x);",
+        "    else if (x.art === 'post') sum -= oere(x);",
       ],
     ],
     mal: ['F-3175-4'],
@@ -10752,15 +10752,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175j',
     feilklasse:
-      'endringsordren med et fradrag med beløp som er erstattet av et fradrag uten beløp, er med i summen (EO-U59 regel 7, BM-5 B)',
+      'en post uten beløp holder de andre postene i endringsordren utenfor summen (EO-U64)',
     fil: `${K}/utledning/telling.ts`,
     endringer: [
       [
-        '    const medISummen = vederlag.every(harBeloep) && !fradragUtenBeloep;',
-        '    const medISummen = vederlag.every(harBeloep);',
+        '      telles: medBeloep.reduce((sum, p) => sum + oere(p), 0n),',
+        '      telles: utenBeloep.length ? 0n : medBeloep.reduce((sum, p) => sum + oere(p), 0n),',
       ],
     ],
-    mal: ['F-3175-4b'],
+    mal: ['F-3175-6', 'F-3185-8'],
   },
   {
     id: 'F3175k',
@@ -11660,6 +11660,78 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [['  !mangler(d) && !(typeof d', '  mangler(d) && !(typeof d']],
     mal: ['dagene byggherren måtte forstå er et svar kjernen ikke godtar'],
+  },
+  {
+    id: 'F3185a',
+    feilklasse:
+      'en bestridt post uten beløp teller som 0 kr i differansen, i stedet for at den ikke kan regnes (EO-U59 regel 4, EO-U64)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        "    if (sum === null || !x || (x.art === 'post' && !harBeloep(x))) sum = null;\n",
+        "    if (sum === null || !x) sum = null;\n    else if (x.art === 'post' && !harBeloep(x)) continue;\n",
+      ],
+    ],
+    mal: ['F-3185-1', 'F-3185-5'],
+  },
+  {
+    id: 'F3185b',
+    feilklasse: 'et fradrag uten beløp telles også blant postene uten beløp (EO-U64)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '        utenBeloep: ider(utenBeloep.filter((p) => !erFradrag(p))),',
+        '        utenBeloep: ider(utenBeloep),',
+      ],
+    ],
+    mal: ['F-3185-6'],
+  },
+  {
+    id: 'F3185c',
+    feilklasse:
+      'en kravpost uten fast beløp teller som 0 kr i differansen, i stedet for at den ikke kan regnes (EO-U59 regel 4)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        'sum = sum === null || krevd === null ? null : sum + krevd;',
+        'sum = sum === null ? null : sum + (krevd ?? 0n);',
+      ],
+    ],
+    mal: ['F-3185-2'],
+  },
+  {
+    id: 'F3185d',
+    feilklasse:
+      'en KOE der bestridelsen er opphevet, står blant KOE-ene som bestrider (EO-U59 regel 3 og 6)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['    if (!virker.length) continue;\n', '']],
+    mal: ['F-3185-9'],
+  },
+  {
+    id: 'F3185e',
+    feilklasse:
+      'en differanse som ikke kan regnes, tar den andre vederlagsgruppen i KOE-en ut av uenigheten (EO-U59 regel 4)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '        .flatMap((b) => b.differansene)\n',
+        '        .flatMap((b) => (b.differansene.some((d) => d.beloep === null) ? [] : b.differansene))\n',
+      ],
+    ],
+    mal: ['F-3185-5'],
+  },
+  {
+    id: 'F3186a',
+    feilklasse:
+      'en kravpost uten fast beløp telles ikke når kravet også har et fast beløp (MM-U45 punkt 2)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [
+      [
+        '        kravposterUtenBeloep += utenFastBeloep;',
+        '        if (sum === null) kravposterUtenBeloep += utenFastBeloep;',
+      ],
+    ],
+    mal: ['F-3186-1'],
   },
 ];
 /** En kopi av arbeidstreet. */

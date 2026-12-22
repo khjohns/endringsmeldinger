@@ -559,7 +559,15 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // #3175: bestridelsen av utsagn i en endringsordre, erstatningen og telleregelen.
   ['Bestridelsen', 'utsagn', 'utsagn', ['utledning/bestridelsen.ts']],
-  ['BestridendeKoe', 'predikat', 'differanse kanIkkeRegnes', ['utledning/telling.ts']],
+  ['BestridendeKoe', 'predikat', 'differansene', ['utledning/telling.ts']],
+  ['Differansen', 'predikat', 'beloep', ['utledning/telling.ts']],
+  [
+    'EndringsordrenITellingen.postene',
+    'predikat',
+    'fradragUtenBeloep utenBeloep',
+    ['utledning/telling.ts'],
+  ],
+  ['KrevdPost', 'predikat', 'krevd post', ['utledning/telling.ts']],
   ['BestridtUtsagn', 'frosset', 'saerskilt spor', ['utledning/bestridelsen.ts']],
   ['BestridtUtsagn', 'frosset', 'id', ['utledning/telling.ts']],
   ['Domenehendelse', 'brevtekst', 'henvisning', ['utledning/endringsordre.ts']],
@@ -567,7 +575,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'EndringsordrenITellingen',
     'predikat',
-    'girFristforlengelse medISummen sak telles',
+    'girFristforlengelse postene telles',
     ['utledning/telling.ts'],
   ],
   [
@@ -576,9 +584,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     'beloep frister id justert oppgjoersform spor',
     ['utledning/telling.ts'],
   ],
-  ['FasteBeloep', 'utsagn', 'sum', ['utledning/telling.ts']],
+  ['FasteBeloep', 'utsagn', 'sum utenFastBeloep', ['utledning/telling.ts']],
   ['Henvisning', 'relasjon', 'art fraHendelse fraSak utsagn', ['utledning/endringsordre.ts']],
-  ['Kravpost', 'relasjon', 'beloep oppgjoersform', ['utledning/telling.ts']],
   ['Postfrist', 'utsagn', 'dager', ['utledning/telling.ts']],
   ['SakITellingen', 'predikat', 'lest sakId u', ['utledning/telling.ts']],
   ['Utledning', 'utsagn', 'bestridelsen inngaarIEndringsordre', ['utledning/bestridelsen.ts']],
@@ -591,7 +598,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'spor/vederlag/format.ts',
     'utsagn',
-    'fasteBeloepIKravet kravposterI krevdIKravposten produktivitetspostI',
+    'fasteBeloepIKravet kravposterI krevdIKravposten krevdProduktivitet produktivitetspostI',
     ['utledning/telling.ts'],
   ],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['utledning/telling.ts']],
