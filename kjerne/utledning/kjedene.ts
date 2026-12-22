@@ -54,8 +54,8 @@ export interface Kjede {
   /** I rekkefølgen brevene er sendt, med høyst ett ledd per sak. */
   ledd: (Kravledd | Endringsordreledd)[];
   /**
-   * Uenigheten for hvert krav som bestrider nå, og ellers tilleggene ved postene og avslagene som
-   * ikke er erstattet. Tomt for fristen, og når et avslag bare erstatter et avslag (EO-U59 regel 8).
+   * Uenigheten for hvert krav som bestrider nå, og ellers tillegget for hver gruppe der en post
+   * eller et avslag som erstatter, ikke selv er erstattet. Tomt for fristen, og når et avslag bare erstatter et avslag (EO-U59 regel 8).
    */
   regnestykker: Regnestykke[];
 }
@@ -197,11 +197,15 @@ function regnestykkene(
   );
   if (uenighetene.length) return uenighetene;
   const erstattet = new Set([...utsagnene].flatMap((id) => utsagn.get(id)!.erstatter ?? []));
+  // Gruppen er alt som erstatter de samme utsagnene (EO-U61), og tillegget står bare ved ett av dem.
+  const staar = (t: TilleggetIGruppen) =>
+    [...utsagnene].some(
+      (id) => !erstattet.has(id) && utsagn.get(id)!.erstatter?.some((e) => t.erstattet.includes(e))
+    );
   const navnene = ledd.flatMap((l) => (l.art === 'endringsordre' ? l.utsagn : []));
   return navnene.flatMap(({ id }) => {
-    if (erstattet.has(id)) return [];
     const t = tilleggene.get(id);
-    if (!t) return [];
+    if (!t || !staar(t)) return [];
     return [
       {
         art: 'tillegg' as const,

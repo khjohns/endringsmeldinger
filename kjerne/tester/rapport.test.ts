@@ -789,6 +789,43 @@ describe('kjedene (U-18 i BF-53)', () => {
     ]);
   });
 
+  it.each([
+    ['den siste posten i gruppen', 'V4', 60_000],
+    ['den første posten i gruppen', 'V3', 50_000],
+  ])(
+    'tillegget for flere poster som erstatter én, står i kjeden når bare %s er erstattet (EO-U61)',
+    async (_navn, bestridt, foer) => {
+      const { kjedene } = await rapportFor([
+        paaberopelsen('KOE-17'),
+        vederlagskravet('KOE-17', [{ belop: 100_000 }]),
+        endringsordren('EO-1', ['KOE-17'], [posten(['KOE-17-v#P1'], 80_000, 'V1')]),
+        bestridelsen('KOE-18', 'EO-1', ['V1']),
+        vederlagskravet('KOE-18', [{ belop: 70_000 }, { belop: 70_000 }]),
+        endringsordren(
+          'EO-2',
+          ['KOE-18'],
+          [
+            { ...posten(['KOE-18-v#P1'], 50_000, 'V3'), erstatter: ['V1'] },
+            { ...posten(['KOE-18-v#P2'], 60_000, 'V4'), erstatter: ['V1'] },
+          ]
+        ),
+        bestridelsen('KOE-19', 'EO-2', [bestridt]),
+        vederlagskravet('KOE-19', [{ belop: 90_000 }]),
+        endringsordren(
+          'EO-3',
+          ['KOE-19'],
+          [{ ...posten(['KOE-19-v#P1'], 70_000, 'V5'), erstatter: [bestridt] }]
+        ),
+      ]);
+      expect(kjedene.map((k) => k.regnestykker)).toEqual([
+        [
+          { art: 'tillegg', ved: 'V4', nye: 110_000, erstattede: 80_000, tillegg: 30_000 },
+          { art: 'tillegg', ved: 'V5', nye: 70_000, erstattede: foer, tillegg: 70_000 - foer },
+        ],
+      ]);
+    }
+  );
+
   it('når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene, og tillegget kan ikke regnes (S-5 A)', async () => {
     const poster = await rapportFor(bevissaken('F-3175-1'), 6, 'KOE-20');
     expect(poster.kjedene.map(leddene)).toEqual([

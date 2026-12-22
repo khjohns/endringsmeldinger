@@ -11826,8 +11826,16 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3098s',
     feilklasse: 'kjeden viser tillegget ved en post som er erstattet (U-18 i BF-53)',
     fil: `${K}/utledning/kjedene.ts`,
-    endringer: [['if (erstattet.has(id)) return [];', '']],
+    endringer: [['if (!t || !staar(t)) return [];', 'if (!t) return [];']],
     mal: ['kjeden har tillegget ved hver post som ikke er erstattet'],
+  },
+  {
+    id: 'F3098t',
+    feilklasse:
+      'tillegget for en gruppe avhenger av om posten det står ved, er erstattet, og ikke av de andre postene i gruppen (EO-U61)',
+    fil: `${K}/utledning/kjedene.ts`,
+    endringer: [['if (!t || !staar(t)) return [];', 'if (!t || erstattet.has(id)) return [];']],
+    mal: ['tillegget for flere poster som erstatter én'],
   },
 ];
 /** En kopi av arbeidstreet. */
