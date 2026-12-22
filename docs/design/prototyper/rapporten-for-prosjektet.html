@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rapporten for prosjektet – skisse for #3100</title>
 <!--
-  Skisse for #3100, versjon 5 (21.12): rapporten for prosjektet som en endringslogg. Summene og
+  Skisse for #3100, versjon 6 (22.12): rapporten for prosjektet som en endringslogg. Summene og
   sakene er én tabell: hvert forhold er en gruppe med delsummen i kolonnen den summerer, og hver
-  sak har én rad. Punktene i data-spor står i bestillingen i BF-53. Versjon 4 fulgte EO-U59 med
-  tilleggene. Versjon 5 stiller de tre tallene for vederlag opp sammen, viser kjeden mellom
-  kravene og endringsordrene i raden, og har siden «Slik regner rapporten».
+  sak har én rad. Punktene i data-spor står i bestillingen i BF-53. Versjon 6 teller
+  endringsordrene per post (oppdragsgiver 22.12, #3185). Vedtaket er ikke ført, og MM-U76 og
+  EO-U59 gjelder til da.
   Tokenene er de lyse fra src/lib/termino.css. Teksten er prototypetekst, og sakene, beløpene og
-  datoene er eksempeldata. Summene regnes av radene i skriptet. «Med 60 saker» i prøvelinja legger
-  til syntetiske saker. Ingenting sendes. Tilstandene: #saksliste, #rapport, #slik-regnes, #saken og #tomt.
+  datoene er eksempeldata. Summene, kjedene, linjene og arket regnes av postene og kravene i skriptet. «Med 60 saker» i prøvelinja legger
+  til syntetiske saker. Ingenting sendes. Tilstandene: #saksliste, #rapport, #slik-regnes, #arket, #saken og #tomt.
 -->
 <style>
 :root {
@@ -98,6 +98,25 @@ h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
 .regning b, .formel b { font-weight: 600; color: var(--ink); }
 tr.kjederad td { padding: 12px 12px 16px 36px; background: var(--surface-warm); border-bottom: var(--rule-subtle); text-align: left; }
 .lkjede { padding: 8px 0 12px; }
+.kjede + .regning + .kjede { margin-top: 20px; }
+/* Linjene under et nøkkeltall. Fradraget uten beløp står i blekk, fordi summen er for høy til det har et beløp. */
+.under span { display: block; }
+.under .viktig, td small.viktig, tr.sum td small.viktig, tr.gruppe td small.viktig, .lsum dd small.viktig { color: var(--ink); font-weight: 500; }
+/* Arket i Excel-fila. Det ruller i sin egen ramme, fordi det er et regneark og ikke en visning i løsningen. */
+.ark { margin-top: 20px; border: var(--rule); overflow-x: auto; }
+.ark table { width: 100%; min-width: 1180px; table-layout: auto; font-size: 12px; }
+.ark th, .ark td { padding: 6px 8px; border-right: var(--rule-subtle); border-bottom: var(--rule-subtle); vertical-align: bottom; }
+.ark thead { position: static; }
+.ark thead th { background: var(--surface-inset); color: var(--ink); }
+.ark thead .bokstav th { padding: 2px 8px; font-weight: 400; color: var(--ink-3); text-align: center; }
+.ark tbody th { width: 32px; font-weight: 400; color: var(--ink-3); background: var(--surface-inset); text-align: center; }
+.ark td { white-space: nowrap; }
+.ark td.radnr { background: var(--surface-inset); color: var(--ink-3); text-align: center; font-weight: 400; }
+.ark td.tekst { white-space: normal; min-width: 180px; }
+.arkfaner { display: flex; flex-wrap: wrap; list-style: none; border: var(--rule); border-top: 0; background: var(--surface-inset); font-size: 12px; color: var(--ink-3); }
+.arkfaner li { padding: 6px 16px; border-right: var(--rule); }
+.arkfaner .valgt { background: var(--surface); color: var(--ink); font-weight: 600; }
+.arknotat { margin-top: 16px; max-width: 720px; color: var(--ink-2); text-wrap: pretty; }
 /* Siden «Slik regner rapporten» */
 .les { max-width: 720px; padding-bottom: 32px; }
 .les .tilbake { display: inline-block; margin-top: 24px; font-size: 12px; font-weight: 500; color: var(--ink-2); text-underline-offset: 3px; }
@@ -163,7 +182,7 @@ th[aria-sort=ascending] .sorter svg { transform: rotate(180deg); }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .kol-samlet col[class^=k-] { width: 15%; }
 .kol-frist col.k-fk { width: 15%; } .kol-frist col.k-fs { width: 20%; } .kol-frist col.k-fe, .kol-frist col.k-feo { width: 14%; }
-.kol-vederlag col.k-vk { width: 14%; } .kol-vederlag col.k-vs { width: 16%; } .kol-vederlag col.k-ve { width: 12%; } .kol-vederlag col.k-vbrev, .kol-vederlag col.k-veo { width: 12%; }
+.kol-vederlag col.k-vk { width: 14%; } .kol-vederlag col.k-vs { width: 16%; } .kol-vederlag col.k-ve { width: 12%; } .kol-vederlag col.k-vbrev { width: 14%; } .kol-vederlag col.k-veo { width: 13%; }
 .kol-alle col.k-vk { width: 128px; } .kol-alle col.k-vs { width: 164px; } .kol-alle col.k-ve { width: 116px; } .kol-alle col.k-vbrev { width: 100px; } .kol-alle col.k-veo { width: 100px; } .kol-alle col.k-fk { width: 96px; } .kol-alle col.k-fs { width: 140px; } .kol-alle col.k-fe { width: 92px; } .kol-alle col.k-feo { width: 84px; }
 th, td { text-align: left; vertical-align: top; padding: 10px 12px; }
 .n { text-align: right; }
@@ -174,6 +193,8 @@ thead tr.grupper th.eo-gruppe { text-align: right; font-size: 12px; color: var(-
 abbr { text-decoration: none; }
 .ikke, .stempel { white-space: nowrap; }
 .stempel.bryt { white-space: normal; }
+.stempel.bryt + .stempel.bryt { margin-top: 2px; }
+.nb { white-space: nowrap; }
 tr.sum th, tr.sum td { border-top: 2px solid var(--ink); padding-top: 12px; padding-bottom: 12px; font-weight: 600; }
 tr.sum td small { font-weight: 400; color: var(--ink-2); }
 .lsum.hele { margin: 0; padding: 12px 0; border-top: 2px solid var(--ink); }
@@ -264,6 +285,7 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
 
 @media (max-width: 1259px) {
   .visning .bred { display: none; }
+  .kol-vederlag col.k-vk, .kol-vederlag col.k-vbrev { width: 15.5%; } .kol-vederlag col.k-vs { width: 14%; } .kol-vederlag col.k-ve { width: 12.5%; } .kol-vederlag col.k-veo { width: 13.5%; }
   .arbeid { padding: 0 16px 48px; }
   .topp, .faner { padding: 0 16px; }
   th, td { padding-left: 8px; padding-right: 8px; }
@@ -279,7 +301,7 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
   .noekkel.tre .tall { border-left: 0; padding-left: 0; }
   .noekkel.tre .tall + .tall { border-top: var(--rule-subtle); }
   .kjede { grid-template-columns: max-content 1fr; }
-  .kjede .hva, .kjede .merk { grid-column: 1 / -1; }
+  .kjede .hva, .kjede .merk, .kjede .belop { grid-column: 1 / -1; text-align: left; }
   .les h2 { margin-top: 32px; }
   .tall { padding: 12px 12px 10px; }
   .tall:nth-child(odd) { border-left: 0; padding-left: 0; }
@@ -316,12 +338,13 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
 </head>
 <body>
 <div class="prove" role="region" aria-label="Prøven">
-  <strong>Versjon 5</strong>
+  <strong>Versjon 6</strong>
   <ul>
     <li><a href="#saksliste">Sakslisten</a></li>
     <li><a href="rapporten-for-prosjektet.html#rapport">Rapporten</a></li>
     <li><a href="rapporten-for-prosjektet.html?stress#rapport">Med 60 saker</a></li>
     <li><a href="#slik-regnes">Siden om regnemåten</a></li>
+    <li><a href="#arket">Arket med postene</a></li>
     <li><a href="#tomt">Prosjekt uten saker</a></li>
   </ul>
   <label><input type="checkbox" id="vis-spor"> Vis sporbarhet</label>
@@ -358,17 +381,18 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
     <div class="noekkel tre" id="noekkel" role="group" aria-labelledby="noekkel-t" data-spor="U-2 · S-2 · D-2 · D-4"></div>
     <div class="noekkel to" id="noekkel-frist" role="group" aria-label="Fristforlengelse"></div>
     <div id="regnestykke" role="status"></div>
-    <p class="forbehold">Beløpene er eks. mva. <span data-spor="S-9">De tre tallene for vederlag legges ikke sammen.</span> Summene er beregninger og viser ikke hva partene har avtalt. Krav uten beløp og varsler er ikke med i kronebeløpene.</p>
+    <p class="forbehold">Beløpene er eks. mva. <span data-spor="S-9">De tre tallene for vederlag legges ikke sammen.</span> Summene er beregninger og viser ikke hva partene har avtalt. Krav og poster uten beløp og varsler er ikke med i kronebeløpene.</p>
     <details class="forklaring" data-spor="U-4 · D-5 · D-6">
       <summary>Slik leses summene</summary>
       <dl>
         <div><dt>Hva er krevd?</dt><dd>«Vederlag krevd utenfor EO» er det totalentreprenøren krever nå i sakene som ingen endringsordre omfatter. Et krav som er erstattet av et nytt, telles bare med det nye beløpet. Kravet telles også når byggherren har svart.</dd></div>
-        <div><dt>Hva står i endringsordrene?</dt><dd>«Vederlag i endringsordrer» er postene i endringsordrene byggherren har sendt eller registrert, også i endringsordrer uten krav om endringsordre. Fradrag er trukket fra. En post som en senere endringsordre har erstattet, telles ikke. Kolonnen «I brevet» viser beløpet i endringsordren, og «Telles i summen» viser det som er med i summen. En faktura om vederlagsjustering må ha en endringsordre som underlag. Rapporten viser ikke hva som er fakturert.</dd></div>
-        <div><dt>Hva er uenigheten om endringsordrene?</dt><dd>Totalentreprenøren kan bestride en post i en endringsordre med et nytt krav. Kravet legges ikke til summen av kravene, fordi posten alt står i summen av endringsordrene. Eksempel: KOE-003 krever 420 000 kr, og posten i EO-002 er på 300 000 kr. Differansen er 120 000 kr. Linja «Uenighet om endringsordrer» viser summen av differansene. Den legges ikke til noen sum og sier ikke hva partene er enige om.</dd></div>
-        <div><dt>Hvorfor mangler noen beløp?</dt><dd>Et krav etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, har ikke et beløp ennå. Det telles for seg. Et ukjent beløp er ikke 0. En endringsordre der en post er uten beløp, har ikke et samlet beløp og er ikke med i summen. Beløpet i postene med beløp står ved antallet.</dd></div>
+        <div><dt>Hva står i endringsordrene?</dt><dd>En endringsordre er som en bestilling, og hver post er en ordrelinje. «Vederlag i endringsordrer» er summen av postene med beløp, også i endringsordrer uten krav om endringsordre. Fradrag med beløp er trukket fra. En post som en senere endringsordre har erstattet, telles ikke. Kolonnen «I brevet» viser beløpene i endringsordren, og «Telles i summen» viser det som er med i summen. En faktura om vederlagsjustering må ha en endringsordre som underlag. Rapporten viser ikke hva som er fakturert.</dd></div>
+        <div><dt>Hva er uenigheten om endringsordrene?</dt><dd>Totalentreprenøren kan bestride en post i en endringsordre med et nytt krav. Kravet legges ikke til summen av kravene, fordi posten alt står i summen av endringsordrene. Eksempel: KOE-003 krever 420 000 kr, og post V1 i EO-002 er på 300 000 kr. Differansen er 120 000 kr. «Uenighet om endringsordrer» er summen av differansene. Den legges ikke til noen sum og sier ikke hva partene er enige om.</dd></div>
+        <div><dt>Hvorfor mangler noen beløp?</dt><dd>Et krav eller en post etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, har ikke et beløp ennå. Et ukjent beløp er ikke 0. Det telles for seg. De andre postene i endringsordren er med i summen. Har byggherren oppgitt et overslag i endringsordren, står det ved siden av summen.</dd></div>
+        <div><dt>Hva betyr et fradrag uten beløp?</dt><dd>Byggherren har trukket noe ut av arbeidet, og beløpet er ikke regnet ut ennå. Fradraget er derfor ikke trukket fra, og summen er for høy til det har et beløp. De andre postene kan fortsatt være underlag for en faktura.</dd></div>
         <div><dt>Hvorfor er ikke svarene og enigheten lagt sammen?</dt><dd>Byggherrens svar og registrert enighet står ved hver sak. Et svar kan være subsidiært, og samme beløp kan stå både i et svar og i en enighet. Dagene med fristforlengelse legges heller ikke sammen. Rapporten teller antall krav og antall endringsordrer, og dagene står ved hver sak.</dd></div>
         <div><dt>Hvilke krav er ikke med i summene?</dt><dd>Krav i saker som inngår i en endringsordre, fordi de står i endringsordren. De står under endringsordren, i lysere skrift. Trukne krav og krav som bestrider en endringsordre, er heller ikke med.</dd></div>
-        <div><dt>Hva er tillegget?</dt><dd>Tillegget er det nye beløpet minus det gamle når en ny post erstatter en post med beløp. Det står ved endringsordren, så fakturaene kan stemmes mot det. Tillegget legges ikke til summen, fordi den nye posten telles med hele beløpet.</dd></div>
+        <div><dt>Hva er tillegget?</dt><dd>Tillegget er det nye beløpet minus det gamle når en ny post erstatter en post med beløp. Det står ved endringsordren og i Excel-fila, så fakturaene kan stemmes mot det. Tillegget legges ikke til summen, fordi den nye posten telles med hele beløpet.</dd></div>
         <div><dt>Hva sier rapporten ikke?</dt><dd>Rapporten viser brevene som er sendt eller registrert i løsningen. Den sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet. «Svar ikke registrert» viser datoen totalentreprenøren sendte kravet eller påberopelsen, og antall dager fra den datoen til i dag. Fristene står ved kravet i saken.</dd></div>
         <div><dt>Hva viser stolpen under et krevd beløp?</dt><dd>Beløpet mot det største kravet som teller i summen. Krav uten beløp, trukne krav, krav som bestrider en endringsordre, og krav som inngår i en endringsordre, har ingen stolpe.</dd></div>
       </dl>
@@ -409,7 +433,7 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
     <article class="les" data-spor="U-19 · S-8">
       <a class="tilbake" href="#rapport">Tilbake til rapporten</a>
       <h1>Slik regner rapporten</h1>
-      <p class="ingress">Rapporten har tre tall for vederlag. De svarer på tre spørsmål, og hver krone står ett sted.</p>
+      <p class="ingress">Rapporten har tre tall for vederlag. De svarer på tre spørsmål. Endringsordrene regnes post for post.</p>
 
       <h2>Tre spørsmål, tre tall</h2>
       <dl class="sporsmaal">
@@ -417,13 +441,27 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
           <dd>«Vederlag krevd utenfor EO» er det totalentreprenøren krever nå i sakene ingen endringsordre omfatter.</dd>
           <dd class="formel"><b>Krevd utenfor EO</b> = <span class="sum" aria-hidden="true">Σ</span><span class="skjult">summen av</span> kravene i saker uten endringsordre</dd></div>
         <div><dt>Hva står i en endringsordre?</dt>
-          <dd>«Vederlag i endringsordrer» er postene i byggherrens endringsordrer. En faktura om vederlagsjustering må ha en endringsordre som underlag. Rapporten viser ikke hva som er fakturert.</dd>
-          <dd class="formel"><b>I endringsordrer</b> = <span class="sum" aria-hidden="true">Σ</span><span class="skjult">summen av</span> postene som ikke er erstattet</dd></div>
+          <dd>«Vederlag i endringsordrer» er postene med beløp i byggherrens endringsordrer.</dd>
+          <dd class="formel"><b>I endringsordrer</b> = <span class="sum" aria-hidden="true">Σ</span><span class="skjult">summen av</span> postene med beløp som ikke er erstattet</dd></div>
         <div><dt>Hva er partene uenige om i endringsordrene?</dt>
           <dd>«Uenighet om endringsordrer» er det totalentreprenøren krever mer enn posten i endringsordren.</dd>
           <dd class="formel"><b>Uenighet</b> = <span class="sum" aria-hidden="true">Σ</span><span class="skjult">summen av</span> (kravet − posten kravet bestrider)</dd></div>
       </dl>
       <p>De tre tallene legges ikke sammen. Summen ville vært det totalentreprenøren høyst krever, og rapporten sier ikke hva partene har avtalt.</p>
+
+      <h2>Endringsordren er en bestilling, og posten er en ordrelinje</h2>
+      <p>En endringsordre kan ha flere poster. Rapporten teller hver post for seg, som linjene i en bestilling. Eksempel fra EO-016:</p>
+      <ol class="kjede" id="eksempelpostene" aria-label="Postene i EO-016"></ol>
+      <p class="formel" id="eksempelsummen"></p>
+      <p>En faktura om vederlagsjustering må ha en endringsordre som underlag. En post med beløp kan være underlag alene, også når en annen post i den samme endringsordren er uten beløp. Rapporten viser ikke hva som er fakturert.</p>
+
+      <h2>Når et beløp mangler</h2>
+      <dl class="sporsmaal">
+        <div><dt>En post uten beløp</dt><dd>En post etter regningsarbeid eller enhetspriser har ikke et beløp ennå. Rapporten teller den for seg. Et ukjent beløp er ikke 0. Har byggherren oppgitt et overslag i endringsordren, står det ved siden av summen og er ikke med i den.</dd></div>
+        <div><dt>Et fradrag uten beløp</dt><dd>Fradraget er ikke trukket fra, og summen er for høy til det har et beløp. Antallet står derfor ved summen.</dd></div>
+        <div><dt>Et krav som bestrider en post uten beløp</dt><dd>Differansen kan ikke regnes, og kravet telles for seg. Har byggherren avslått kravet i endringsordren, teller avslaget som 0 kr, og differansen er hele kravet.</dd></div>
+        <div><dt>Et krav uten beløp</dt><dd>Et krav etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, telles for seg.</dd></div>
+      </dl>
 
       <h2>Hvorfor rapporten følger brevene</h2>
       <p>Partene kan alltid sende et nytt krav eller en ny endringsordre. Derfor kan det samme arbeidet stå i flere brev. Eksempel:</p>
@@ -438,16 +476,29 @@ td .mangler { color: var(--ink-2); font-size: 12px; line-height: 1.75; display: 
       <p>Det nye kravet sier hvilken post det bestrider, og den nye endringsordren sier hvilken post den erstatter. Slik vet rapporten at de fire brevene gjelder det samme arbeidet. «Vis kjeden» ved en sak i rapporten viser brevene for den saken.</p>
 
       <h2>Tillegget</h2>
-      <p>Når en ny post erstatter en post med beløp, viser rapporten tillegget ved endringsordren. Fakturaene kan stemmes mot det.</p>
+      <p>Når en ny post erstatter en post med beløp, viser rapporten tillegget ved endringsordren. Bare tillegget er nytt.</p>
       <p class="formel"><b>Tillegget</b> = den nye posten − posten den erstatter = 380 000 − 300 000 = <b>80 000 kr</b></p>
-      <p>Tillegget legges ikke til summen, fordi den nye posten telles med hele beløpet.</p>
-
-      <h2>Når et beløp mangler</h2>
-      <p>Et krav etter regningsarbeid eller enhetspriser, og et krav som bare er varslet, har ikke et beløp ennå. En endringsordre der en post er uten beløp, har ikke et samlet beløp. Rapporten teller dem for seg. Et ukjent beløp er ikke 0. Bestrider et krav en post uten beløp, kan differansen ikke regnes.</p>
+      <p>Føres den nye posten som en ny ordrelinje ved siden av den gamle, blir bestillingen 680 000 kr i stedet for 380 000 kr. Excel-fila har derfor én rad per post, med posten den erstatter, og tillegget. Tillegget legges ikke til summen i rapporten, fordi den nye posten telles med hele beløpet.</p>
 
       <h2>Det rapporten ikke avgjør</h2>
       <p>Tallene er beregninger av brevene som er sendt eller registrert i løsningen. Rapporten sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet.</p>
     </article>
+  </main>
+</section>
+
+<!-- ───────────── Arket med postene i Excel-fila ───────────── -->
+<section class="tilstand" id="arket" aria-label="Arket med postene i Excel-fila">
+  <main class="arbeid" data-spor="U-20">
+    <div class="hode">
+      <div>
+        <h1>Arket «Poster» i Excel-fila</h1>
+        <p class="meta">Skissen viser arket i fila leseren laster ned. Det er ikke en side i løsningen. <a href="#rapport">Tilbake til rapporten</a></p>
+      </div>
+    </div>
+    <p class="arknotat">Arket har én rad per post om vederlag i endringsordrene, så postene kan føres som ordrelinjer. En post som er erstattet, står i arket med henvisning til den nye posten.</p>
+    <div class="ark" id="ark" role="region" aria-label="Arket med postene" tabindex="0"></div>
+    <ul class="arkfaner" aria-label="Arkene i fila"><li>Saker</li><li>Spor</li><li class="valgt">Poster<span class="skjult"> (vises)</span></li><li>Summer</li><li>Veiledning</li></ul>
+    <p class="arknotat" id="arksum"></p>
   </main>
 </section>
 
@@ -509,61 +560,70 @@ const SAKER = [
   { kode: 'KOE-002', tittel: 'Tilleggsisolering i taket', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent', eo: 'EO-002',
     v: { krevd: '180 000 kr', belop: 180000, svar: '180 000 kr', enig: '180 000 kr' }, f: {} },
   { kode: 'KOE-003', tittel: 'Uenighet om vederlaget i EO-002', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
-    v: { krevd: '420 000 kr', belop: 420000, ubesvart: ub('12. nov. 2026', '2026-11-12', 37) }, f: {},
-    bestrider: { eo: 'EO-002', post: 300000, differanse: 120000 } },
+    v: { krevd: '420 000 kr', belop: 420000, ubesvart: ub('12. nov. 2026', '2026-11-12', 37) }, f: {}, bestrider: { eo: 'EO-002', post: 'V1' } },
   { kode: 'KOE-004', tittel: 'Uforutsett fjell i byggegropen', gruppe: 'svikt', under: 'Uforutsette forhold ved grunnen', forhold: 'avslått',
-    v: { krevd: 'Regningsarbeid', utenBelop: true, ubesvart: ub('2. des. 2026', '2026-12-02', 17) }, f: { krevd: '15 dager', teller: true, svar: 'Avslått', sub: 'Subsidiært 10 dager' } },
+    v: { krevd: 'Regningsarbeid', utenBelop: true, ubesvart: ub('2. des. 2026', '2026-12-02', 17) }, f: { krevd: '15 dager', svar: 'Avslått', sub: 'Subsidiært 10 dager' } },
   { kode: 'KOE-005', tittel: 'Tegningene for ventilasjonen kom for sent', gruppe: 'svikt', under: 'Manglende medvirkning eller leveranser fra byggherren', forhold: 'godkjent',
-    v: { krevd: '640 000 kr', belop: 640000, teller: true, svar: 'Avslått', sub: 'Subsidiært 420 000 kr' }, f: { krevd: '20 dager', teller: true, svar: '12 dager', enig: '12 dager' } },
+    v: { krevd: '640 000 kr', belop: 640000, svar: 'Avslått', sub: 'Subsidiært 420 000 kr' }, f: { krevd: '20 dager', svar: '12 dager', enig: '12 dager' } },
   { kode: 'KOE-006', tittel: 'Økte gebyrer for byggesaken', gruppe: 'andre', under: 'Endrede offentlige gebyrer og avgifter', forhold: 'godkjent',
     v: { krevd: '45 000 kr', belop: 45000, trukket: true }, f: {} },
   { kode: 'KOE-007', tittel: 'Skade på stillaset ved inngangen', gruppe: 'andre', under: 'Skade forårsaket av byggherren eller byggherrens kontraktsmedhjelpere', forholdUbesvart: ub('15. des. 2026', '2026-12-15', 4),
-    v: { krevd: 'Varslet', varslet: true }, f: { krevd: 'Varslet', varslet: true, teller: true } },
+    v: { krevd: 'Varslet', varslet: true }, f: { krevd: 'Varslet', varslet: true } },
   { kode: 'KOE-008', tittel: 'Endret trasé for fjernvarmen', uforstaatt: true },
   { kode: 'KOE-009', tittel: 'Endret plassering av teknisk rom i plan 2', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent',
-    v: { krevd: '1 240 000 kr', belop: 1240000, teller: true, svar: 'Avslått', sub: 'Subsidiært 860 000 kr' }, f: { krevd: '12 dager', teller: true, svar: 'Avslått', sub: 'Subsidiært 6 dager' } },
+    v: { krevd: '1 240 000 kr', belop: 1240000, svar: 'Avslått', sub: 'Subsidiært 860 000 kr' }, f: { krevd: '12 dager', svar: 'Avslått', sub: 'Subsidiært 6 dager' } },
   { kode: 'KOE-010', tittel: 'Ekstra brannisolering av stålbjelker', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent',
-    v: { krevd: '385 000 kr', belop: 385000, teller: true, svar: '385 000 kr', enig: '385 000 kr' }, f: {} },
+    v: { krevd: '385 000 kr', belop: 385000, svar: '385 000 kr', enig: '385 000 kr' }, f: {} },
   { kode: 'KOE-011', tittel: 'Ny føringsvei for sprinkler i kjeller', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent', eo: 'EO-009',
     v: { krevd: '210 000 kr', belop: 210000, svar: '190 000 kr', enig: '190 000 kr' }, f: {} },
   { kode: 'KOE-012', tittel: 'Flytting av sjakt ved trapp B', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'avslått',
-    v: { krevd: '2 750 000 kr', belop: 2750000, teller: true, ubesvart: ub('20. nov. 2026', '2026-11-20', 29) }, f: { krevd: '25 dager', teller: true, ubesvart: ub('20. nov. 2026', '2026-11-20', 29) } },
+    v: { krevd: '2 750 000 kr', belop: 2750000, ubesvart: ub('20. nov. 2026', '2026-11-20', 29) }, f: { krevd: '25 dager', ubesvart: ub('20. nov. 2026', '2026-11-20', 29) } },
   { kode: 'KOE-013', tittel: 'Forsinkede arbeidstegninger for fasaden', gruppe: 'svikt', under: 'Forsinkede tegninger eller beskrivelser', forhold: 'godkjent',
-    v: { krevd: 'Regningsarbeid', utenBelop: true }, f: { krevd: '18 dager', teller: true, svar: '10 dager' } },
+    v: { krevd: 'Regningsarbeid', utenBelop: true }, f: { krevd: '18 dager', svar: '10 dager' } },
   { kode: 'KOE-014', tittel: 'Mangelfull koordinering fra sideentreprenøren for elektro', gruppe: 'svikt', under: 'Svikt ved byggherrens sideentreprenør', forholdUbesvart: ub('8. des. 2026', '2026-12-08', 11),
-    v: { krevd: 'Varslet', varslet: true }, f: { krevd: 'Varslet', varslet: true, teller: true } },
+    v: { krevd: 'Varslet', varslet: true }, f: { krevd: 'Varslet', varslet: true } },
   { kode: 'KOE-015', tittel: 'Forurenset masse i byggegropen', gruppe: 'svikt', under: 'Uforutsette forhold ved grunnen', forhold: 'godkjent',
-    v: { krevd: '4 800 000 kr', belop: 4800000, teller: true, svar: '3 100 000 kr' }, f: { krevd: '30 dager', teller: true, svar: '14 dager' } },
+    v: { krevd: '4 800 000 kr', belop: 4800000, svar: '3 100 000 kr' }, f: { krevd: '30 dager', svar: '14 dager' } },
   { kode: 'KOE-016', tittel: 'Feil i byggherrens innmåling av tomtegrensen', gruppe: 'svikt', under: 'Feil ved byggherrens prosjektering', forhold: 'godkjent', eo: 'EO-009',
     v: { krevd: '95 000 kr', belop: 95000, svar: '95 000 kr', enig: '95 000 kr' }, f: {} },
   { kode: 'KOE-017', tittel: 'Nye krav til universell utforming etter kontraktsinngåelsen', gruppe: 'andre', under: 'Endrede lover eller forskrifter', forhold: 'godkjent',
-    v: { krevd: '520 000 kr', belop: 520000, teller: true, svar: '520 000 kr' }, f: {} },
+    v: { krevd: '520 000 kr', belop: 520000, svar: '520 000 kr' }, f: {} },
   { kode: 'KOE-018', tittel: 'Streik hos leverandøren av heiser', gruppe: 'fm', under: 'Force majeure', forhold: 'godkjent',
-    v: {}, f: { krevd: '21 dager', teller: true, svar: '21 dager', enig: '21 dager' } },
+    v: {}, f: { krevd: '21 dager', svar: '21 dager', enig: '21 dager' } },
   { kode: 'KOE-019', tittel: 'Ekstraordinært snøfall i januar', gruppe: 'fm', under: 'Force majeure', forhold: 'avslått',
-    v: {}, f: { krevd: '6 dager', teller: true, svar: 'Avslått' } },
+    v: {}, f: { krevd: '6 dager', svar: 'Avslått' } },
   { kode: 'KOE-020', tittel: 'Endret overflate på gulv i fellesareal', gruppe: 'endringer', under: 'Irregulær endring', forhold: 'godkjent',
-    v: { krevd: '68 000 kr', belop: 68000, teller: true, ubesvart: ub('9. des. 2026', '2026-12-09', 10) }, f: {} },
+    v: { krevd: '68 000 kr', belop: 68000, ubesvart: ub('9. des. 2026', '2026-12-09', 10) }, f: {} },
   { kode: 'KOE-021', tittel: 'Tilleggsbestilling av sykkelparkering', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
     v: { krevd: 'Enhetspriser', utenBelop: true }, f: {} },
   { kode: 'KOE-022', tittel: 'Skade på ferdig membran fra byggherrens leverandør', gruppe: 'andre', under: 'Skade forårsaket av byggherren eller byggherrens kontraktsmedhjelpere', forhold: 'godkjent',
-    v: { krevd: '145 000 kr', belop: 145000, teller: true, svar: 'Avslått' }, f: { krevd: '4 dager', teller: true, svar: 'Avslått' } },
+    v: { krevd: '145 000 kr', belop: 145000, svar: 'Avslått' }, f: { krevd: '4 dager', svar: 'Avslått' } },
   { kode: 'KOE-023', tittel: 'Uenighet om vederlaget i EO-005', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent', eo: 'EO-014',
-    v: { krevd: '110 000 kr', belop: 110000, svar: '95 000 kr' }, f: {}, bestrider: { eo: 'EO-005', post: 75000, gjortOpp: true } },
-  { kode: 'KOE-024', tittel: 'Uenighet om oppgjøret i EO-016', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
-    v: { krevd: '90 000 kr', belop: 90000, ubesvart: ub('13. des. 2026', '2026-12-13', 6) }, f: {}, bestrider: { eo: 'EO-016', post: null } },
-  { kode: 'EO-002', erEo: true, tittel: 'Fundamentering og isolering', gruppe: 'endringer', omfatter: ['KOE-001', 'KOE-002'], bestridt: 'KOE-003',
-    v: { eo: '480 000 kr', belop: 480000 }, f: { eo: '8 dager', harFrist: true } },
-  { kode: 'EO-005', erEo: true, tittel: 'Flytting av porten mot gata', gruppe: 'uten', omfatter: [],
-    v: { eo: '75 000 kr', belop: 0 }, f: { eo: 'Ingen' }, linje: 'Posten på 75 000 kr er erstattet i <a href="#rapport" data-til="EO-014">EO-014</a>' },
-  { kode: 'EO-009', erEo: true, tittel: 'Sprinkler i kjeller og innmåling av tomtegrensen', gruppe: 'flere', omfatter: ['KOE-011', 'KOE-016'],
-    v: { eo: '285 000 kr', belop: 285000 }, f: { eo: 'Ingen' } },
-  { kode: 'EO-012', erEo: true, tittel: 'Ekstra ladepunkter for elbil i garasjen', gruppe: 'uten', omfatter: [],
-    v: { eo: '340 000 kr', belop: 340000 }, f: { eo: '5 dager', harFrist: true } },
-  { kode: 'EO-014', erEo: true, tittel: 'Nytt vederlag for flyttingen av porten', gruppe: 'endringer', omfatter: ['KOE-023'],
-    v: { eo: '95 000 kr', belop: 95000 }, f: { eo: 'Ingen' }, linje: 'Erstatter posten på 75 000 kr i <a href="#rapport" data-til="EO-005">EO-005</a>. Tillegg 20 000 kr' },
-  { kode: 'EO-016', erEo: true, tittel: 'Omlegging av overvannsledningen', gruppe: 'uten', omfatter: [], bestridt: 'KOE-024',
-    v: { eo: 'Uten samlet beløp', forSeg: true, kjent: 140000 }, f: { eo: 'Ingen' }, linje: 'Én post er uten beløp. 140 000 kr står i postene med beløp' },
+    v: { krevd: '110 000 kr', belop: 110000, svar: '95 000 kr' }, f: {}, bestrider: { eo: 'EO-005', post: 'V1' } },
+  { kode: 'KOE-024', tittel: 'Uenighet om grunnvannet i EO-016', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
+    v: { krevd: '160 000 kr', belop: 160000, ubesvart: ub('13. des. 2026', '2026-12-13', 6) }, f: {}, bestrider: { eo: 'EO-016', post: 'V3' } },
+  { kode: 'KOE-025', tittel: 'Uenighet om gravingen i EO-016', gruppe: 'endringer', under: 'Endringsordre', forhold: 'godkjent',
+    v: { krevd: '130 000 kr', belop: 130000, ubesvart: ub('16. des. 2026', '2026-12-16', 3) }, f: {}, bestrider: { eo: 'EO-016', post: 'V1' } },
+  { kode: 'EO-002', erEo: true, tittel: 'Fundamentering og isolering', gruppe: 'endringer', omfatter: ['KOE-001', 'KOE-002'], f: { eo: '8 dager', harFrist: true }, poster: [
+    { id: 'V1', hva: 'Endret fundamentering ved akse C', form: 'Fast sum', belop: 300000, svarer: ['KOE-001'] },
+    { id: 'V2', hva: 'Tilleggsisolering i taket', form: 'Fast sum', belop: 180000, svarer: ['KOE-002'] }] },
+  { kode: 'EO-005', erEo: true, tittel: 'Flytting av porten mot gata', gruppe: 'uten', omfatter: [], f: { eo: 'Ingen' }, poster: [
+    { id: 'V1', hva: 'Flytting av porten', form: 'Fast sum', belop: 75000 }] },
+  { kode: 'EO-009', erEo: true, tittel: 'Sprinkler i kjeller og innmåling av tomtegrensen', gruppe: 'flere', omfatter: ['KOE-011', 'KOE-016'], f: { eo: 'Ingen' }, poster: [
+    { id: 'V1', hva: 'Ny føringsvei for sprinkler', form: 'Fast sum', belop: 190000, svarer: ['KOE-011'] },
+    { id: 'V2', hva: 'Ny innmåling av tomtegrensen', form: 'Fast sum', belop: 95000, svarer: ['KOE-016'] }] },
+  { kode: 'EO-012', erEo: true, tittel: 'Ekstra ladepunkter for elbil i garasjen', gruppe: 'uten', omfatter: [], f: { eo: '5 dager', harFrist: true }, poster: [
+    { id: 'V1', hva: 'Åtte ladepunkter med kabling', form: 'Fast sum', belop: 365000 },
+    { id: 'V2', hva: 'Fradrag for stikkontakter som utgår', form: 'Fast sum', belop: -25000 }] },
+  { kode: 'EO-014', erEo: true, tittel: 'Nytt vederlag for flyttingen av porten', gruppe: 'endringer', omfatter: ['KOE-023'], f: { eo: 'Ingen' }, poster: [
+    { id: 'V1', hva: 'Flytting av porten', form: 'Fast sum', belop: 95000, erstatter: { eo: 'EO-005', post: 'V1' } }] },
+  { kode: 'EO-016', erEo: true, tittel: 'Omlegging av overvannsledningen', gruppe: 'uten', omfatter: [], f: { eo: 'Ingen' }, poster: [
+    { id: 'V1', hva: 'Graving og nye rør', form: 'Fast sum', belop: 80000 },
+    { id: 'V2', hva: 'Ny kum', form: 'Fast sum', belop: 60000 },
+    { id: 'V3', hva: 'Håndtering av grunnvann', form: 'Regningsarbeid', overslag: 120000 }] },
+  { kode: 'EO-018', erEo: true, tittel: 'Enklere overflater i tekniske rom', gruppe: 'uten', omfatter: [], f: { eo: 'Ingen' }, poster: [
+    { id: 'V1', hva: 'Maling av vegger', form: 'Fast sum', belop: 60000 },
+    { id: 'V2', hva: 'Fradrag for fliser som utgår', form: 'Enhetspriser', fradrag: true }] },
 ];
 
 /* «Med 60 saker» i prøvelinja: syntetiske saker med store beløp og lange titler, for å prøve skaleringen. */
@@ -571,36 +631,71 @@ if (new URLSearchParams(location.search).has('stress')) {
   const titler = ['Omprosjektering av bæresystemet i plan U2 etter revidert geoteknisk rapport og nye krav fra brannrådgiveren', 'Endret himling i korridor', 'Ekstra sprinkling i teknisk rom', 'Forsinket leveranse av fasadeelementer fra byggherrens sideentreprenør', 'Nytt adgangskontrollanlegg', 'Flytting av overvannsledning'];
   const grupper = ['endringer', 'endringer', 'svikt', 'andre', 'fm'];
   const under = { endringer: 'Irregulær endring', svikt: 'Forsinket leveranse fra byggherren', andre: 'Uforutsette forhold ved grunnen', fm: 'Force majeure' };
-  for (let i = 23; i <= 58; i++) {
+  for (let i = 26; i <= 61; i++) {
     const g = grupper[i % 5], belop = [14120000, 86500, 128640500, 2350000, 415000, 9800][i % 6], dager = (i * 7) % 61 + 2;
     const s = { kode: 'KOE-0' + i, tittel: titler[i % 6], gruppe: g, under: under[g], forhold: i % 4 ? 'godkjent' : 'avslått', v: {}, f: {} };
-    if (g !== 'fm') s.v = i % 9 === 0 ? { krevd: 'Enhetspriser', utenBelop: true } : { krevd: kr(belop), belop, teller: true };
+    if (g !== 'fm') s.v = i % 9 === 0 ? { krevd: 'Enhetspriser', utenBelop: true } : { krevd: kr(belop), belop };
     if (g !== 'fm' && i % 3 === 0) s.v.ubesvart = ub('3. nov. 2026', '2026-11-' + String(i % 28 + 1).padStart(2, '0'), dager);
     else if (g !== 'fm' && i % 9) { s.v.svar = i % 2 ? kr(Math.round(belop * 0.6 / 1000) * 1000) : 'Avslått'; if (i % 2 === 0) s.v.sub = 'Subsidiært ' + kr(Math.round(belop * 0.4 / 1000) * 1000); }
-    if (i % 2) s.f = { krevd: dager + ' dager', teller: true, svar: i % 4 === 1 ? 'Avslått' : Math.ceil(dager / 2) + ' dager' };
+    if (i % 2) s.f = { krevd: dager + ' dager', svar: i % 4 === 1 ? 'Avslått' : Math.ceil(dager / 2) + ' dager' };
     SAKER.splice(SAKER.findIndex(x => x.erEo), 0, s);
   }
-  SAKER.push({ kode: 'EO-031', erEo: true, tittel: 'Ny adkomst og omlegging av riggområdet', gruppe: 'flere', omfatter: [], v: { eo: '87 555 000 kr', belop: 87555000 }, f: { eo: '45 dager', harFrist: true } });
+  SAKER.push({ kode: 'EO-031', erEo: true, tittel: 'Ny adkomst og omlegging av riggområdet', gruppe: 'flere', omfatter: [], f: { eo: '45 dager', harFrist: true }, poster: [{ id: 'V1', hva: 'Ny adkomst', form: 'Fast sum', belop: 87555000 }] });
 }
 
+/* ── Tellingen per post (#3185). Alt under regnes av postene i endringsordrene og kravene over. ── */
+const sak = kode => SAKER.find(s => s.kode === kode);
+const EO = SAKER.filter(s => s.erEo), POSTER = EO.flatMap(eo => eo.poster.map(p => Object.assign(p, { eo: eo.kode })));
+const posten = v => POSTER.find(p => p.eo === v.eo && p.id === v.post);
+const harBelop = p => p.belop != null;
+for (const p of POSTER) if (p.erstatter) posten(p.erstatter).erstattetAv = p;
+for (const p of POSTER) {
+  p.staar = !p.erstattetAv;
+  p.telles = p.staar && harBelop(p);
+  // Tillegget regnes når begge postene har beløp og samme oppgjørsform (EO-U60).
+  const gammel = p.erstatter && posten(p.erstatter);
+  p.tillegg = gammel && harBelop(p) && harBelop(gammel) && p.form === gammel.form ? p.belop - gammel.belop : null;
+}
+const sum = (liste, verdi) => liste.reduce((a, x) => a + verdi(x), 0);
+for (const eo of EO) {
+  const p = eo.poster, medBelop = p.filter(harBelop);
+  eo.v = { telles: p.filter(x => x.telles), brevet: medBelop, uten: p.filter(x => x.staar && !harBelop(x)) };
+  eo.v.sum = sum(eo.v.telles, x => x.belop); eo.v.brevsum = sum(medBelop, x => x.belop);
+}
+/* En bestridelse er åpen til en post som erstatter, har gjort den opp. */
+const aapenBestridelse = s => !!s.bestrider && !s.v?.trukket && posten(s.bestrider).staar;
+/* Et krav mot et fradrag teller med hele beløpet (EO-U58). */
+const differanse = s => { const p = posten(s.bestrider); return s.v.belop == null || !harBelop(p) ? null : p.belop < 0 ? s.v.belop : s.v.belop - p.belop; };
+for (const s of SAKER) if (!s.erEo && !s.uforstaatt) {
+  const med = !s.eo && !s.v.trukket && !aapenBestridelse(s);
+  s.v.teller = med && s.v.belop != null;
+  s.f.teller = med && !!s.f.krevd;
+}
+const bestriderPosten = p => SAKER.filter(s => s.bestrider && posten(s.bestrider) === p);
 const STORST = Math.max(...SAKER.filter(s => s.v?.teller).map(s => s.v.belop));
-/* Kjedene: brevene som gjelder det samme arbeidet, i den rekkefølgen de er sendt. «teller» er leddet summen teller. */
-const KJEDER = [
-  { ledd: [{ kode: 'KOE-001', hva: 'Krav', belop: '420 000 kr', merk: 'Inngår i EO-002' }, { rel: 'inngår i', kode: 'EO-002', hva: 'Post i endringsordren', belop: '300 000 kr', merk: 'Telles i summen', teller: true },
-      { rel: 'bestridt i', kode: 'KOE-003', hva: 'Krav', belop: '420 000 kr', merk: 'Står for seg' }],
-    regning: '<b>Uenighet:</b> 420 000 kr − 300 000 kr = <b>120 000 kr</b>' },
-  { ledd: [{ kode: 'EO-005', hva: 'Post i endringsordren', belop: '75 000 kr', merk: 'Erstattet' }, { rel: 'bestridt i', kode: 'KOE-023', hva: 'Krav', belop: '110 000 kr', merk: 'Inngår i EO-014' },
-      { rel: 'inngår i', kode: 'EO-014', hva: 'Post som erstatter posten i EO-005', belop: '95 000 kr', merk: 'Telles i summen', teller: true }],
-    regning: '<b>Tillegg:</b> 95 000 kr − 75 000 kr = <b>20 000 kr</b>' },
-  { ledd: [{ kode: 'EO-016', hva: 'Post i endringsordren', belop: 'Uten beløp', merk: 'Ikke med i summen' }, { rel: 'bestridt i', kode: 'KOE-024', hva: 'Krav', belop: '90 000 kr', merk: 'Står for seg' }],
-    regning: 'Differansen kan ikke regnes, fordi posten er uten beløp.' },
-];
-const kjedeFor = kode => KJEDER.find(k => k.ledd.some(l => l.kode === kode));
-const leddet = (l, her) => `<li${l.teller ? ' class="telles"' : ''}>${l.rel ? `<span class="rel">${l.rel}</span>` : ''}<span class="hvem">${l.kode ? (l.kode === her ? l.kode : `<a href="#rapport" data-til="${l.kode}">${l.kode}</a>`) : l.navn}</span><span class="hva">${l.hva}</span><span class="belop">${l.belop}</span><span class="merk">${l.merk}</span></li>`;
-const kjeden = (k, her) => `<ol class="kjede" aria-label="Kjeden mellom kravene og endringsordrene">${k.ledd.map(l => leddet(l, her)).join('')}</ol><p class="regning">${k.regning}</p><p class="forbehold"><a href="#slik-regnes">Slik regner rapporten</a></p>`;
+const verdien = p => harBelop(p) ? kr(p.belop) : p.form;
+const til = kode => `<a href="#rapport" data-til="${kode}">${kode}</a>`;
+
+/* Kjedene: brevene som gjelder det samme arbeidet, i den rekkefølgen de er sendt, per post som er bestridt eller erstattet. */
+const merket = p => p.erstattetAv ? 'Erstattet' : p.telles ? 'Telles i summen' : p.fradrag ? 'Ikke trukket fra' : 'Ikke med i summen';
+const KJEDER = POSTER.filter(p => !p.erstatter && (p.erstattetAv || bestriderPosten(p).length)).map(rot => {
+  const ledd = (rot.svarer || []).map(k => ({ kode: k, hva: 'Krav', belop: sak(k).v.krevd, merk: `Inngår i ${rot.eo}` }));
+  let p = rot, regning = '';
+  for (let foer = null; p; foer = p, p = p.erstattetAv) {
+    ledd.push({ rel: ledd.length ? 'inngår i' : '', kode: p.eo, hva: foer ? `Post ${p.id}, erstatter ${foer.id} i ${foer.eo}` : `Post ${p.id}`, belop: verdien(p), merk: merket(p) + (p.overslag ? `, overslag ${kr(p.overslag)}` : ''), teller: p.telles });
+    if (p.erstatter) regning = p.tillegg == null ? 'Tillegget kan ikke regnes.' : `<b>Tillegg:</b> ${kr(p.belop)} − ${kr(posten(p.erstatter).belop)} = <b>${kr(p.tillegg)}</b>`;
+    for (const k of bestriderPosten(p)) {
+      ledd.push({ rel: 'bestridt i', kode: k.kode, hva: 'Krav', belop: k.v.krevd, merk: k.eo ? `Inngår i ${k.eo}` : 'Står for seg' });
+      if (aapenBestridelse(k)) regning = differanse(k) == null ? `Differansen kan ikke regnes, fordi post ${p.id} er uten beløp.` : `<b>Uenighet:</b> ${k.v.krevd} − ${kr(p.belop)} = <b>${kr(differanse(k))}</b>`;
+    }
+  }
+  return { navn: `${rot.id} i ${rot.eo}`, ledd, regning };
+});
+const kjederFor = kode => KJEDER.filter(k => k.ledd.some(l => l.kode === kode));
+const leddet = (l, her) => `<li${l.teller ? ' class="telles"' : ''}>${l.rel ? `<span class="rel">${l.rel}</span>` : ''}<span class="hvem">${l.kode === her ? l.kode : til(l.kode)}</span><span class="hva">${l.hva}</span><span class="belop">${l.belop}</span><span class="merk">${l.merk}</span></li>`;
+const kjeden = kode => kjederFor(kode).map(k => `<ol class="kjede" aria-label="Kjeden for post ${k.navn}">${k.ledd.map(l => leddet(l, kode)).join('')}</ol><p class="regning">${k.regning}</p>`).join('') + '<p class="forbehold"><a href="#slik-regnes">Slik regner rapporten</a></p>';
 const aapneKjeder = new Set();
-const kjedeknapp = s => kjedeFor(s.kode) ? `<span class="info"><button class="lenkeknapp" type="button" data-kjede="${s.kode}" aria-expanded="${aapneKjeder.has(s.kode)}">${aapneKjeder.has(s.kode) ? 'Skjul kjeden' : 'Vis kjeden'}<span class="skjult"> for ${s.kode}</span></button></span>` : '';
-const aapenBestridelse = s => !!s.bestrider && !s.bestrider.gjortOpp && !s.v?.trukket;
+const kjedeknapp = s => kjederFor(s.kode).length ? `<span class="info"><button class="lenkeknapp" type="button" data-kjede="${s.kode}" aria-expanded="${aapneKjeder.has(s.kode)}">${aapneKjeder.has(s.kode) ? 'Skjul kjeden' : 'Vis kjeden'}<span class="skjult"> for ${s.kode}</span></button></span>` : '';
 const eldsteUbesvart = s => [s.forholdUbesvart, s.v?.ubesvart, s.f?.ubesvart].filter(Boolean).sort((a, b) => a.iso.localeCompare(b.iso))[0];
 
 /* Summene regnes av radene, så en delsum alltid er summen av kravene som teller i gruppen. */
@@ -611,24 +706,31 @@ function summer(saker) {
     vk: medBelop, vkSum: medBelop.reduce((a, s) => a + s.v.belop, 0),
     vu: krav.filter(s => s.v.utenBelop), vv: krav.filter(s => s.v.varslet),
     // Et krav som bestrider en endringsordre, står for seg til en ny endringsordre har gjort bestridelsen opp (EO-U59 regel 3 og 6).
-    vb: krav.filter(aapenBestridelse), vbSum: krav.filter(s => aapenBestridelse(s) && s.bestrider.differanse != null).reduce((a, s) => a + s.bestrider.differanse, 0),
-    // En endringsordre uten samlet beløp står for seg, og en erstattet post telles ikke (regel 1 og 2).
-    ve: eo.filter(s => !s.v.forSeg), veSum: eo.filter(s => !s.v.forSeg).reduce((a, s) => a + s.v.belop, 0),
-    vf: eo.filter(s => s.v.forSeg), vfKjent: eo.filter(s => s.v.forSeg).reduce((a, s) => a + s.v.kjent, 0),
+    vb: krav.filter(aapenBestridelse), vbSum: sum(krav.filter(aapenBestridelse), s => differanse(s) ?? 0),
+    // Hver post med beløp som ikke er erstattet, telles, uansett de andre postene i endringsordren (#3185).
+    p: eo.flatMap(s => s.v.telles), ve: eo.filter(s => s.v.telles.length), veSum: sum(eo, s => s.v.sum),
+    pu: eo.flatMap(s => s.v.uten.filter(p => !p.fradrag)), pf: eo.flatMap(s => s.v.uten.filter(p => p.fradrag)),
     fk: krav.filter(s => s.f.teller), fv: krav.filter(s => s.f.varslet),
     fe: eo.filter(s => s.f.harFrist), antKrav: krav.length, antEo: eo.length,
   };
 }
 const HELE = summer(SAKER);
-const vNotat = (s, medBelop = 'krav') => [s.vk.length && flertall(s.vk.length, medBelop, medBelop), s.vu.length && s.vu.length + ' uten beløp', s.vv.length && s.vv.length + ' varslet', s.vb.length && s.vb.length + ' bestrider en EO'].filter(Boolean).join(' · ');
-const eNotat = (s, kort) => [flertall(s.ve.length, 'endringsordre', 'endringsordrer'), s.vf.length && `${s.vf.length} uten samlet beløp${kort ? '' : ` (${kr(s.vfKjent)} i poster med beløp)`}`].filter(Boolean).join(' · ');
+/* Et ledd som «1 uten beløp» brytes ikke, så linja deles mellom leddene. */
+const hele = ledd => ledd.replace(/ /g, '\u00a0');
+const vNotat = (s, medBelop = 'krav') => [s.vk.length && flertall(s.vk.length, medBelop, medBelop), s.vu.length && s.vu.length + ' uten beløp', s.vv.length && s.vv.length + ' varslet', s.vb.length && s.vb.length + ' bestrider en EO'].filter(Boolean).map(hele).join(' · ');
+/* Overslagene står ved siden av summen og er ikke med i den. Har bare noen av postene et overslag, står det for hvor mange. */
+const overslag = poster => { const med = poster.filter(p => p.overslag); return med.length ? `overslag ${kr(sum(med, p => p.overslag))}${med.length < poster.length ? ` for ${med.length} av dem` : ''}` : ''; };
+const postlinjene = s => [
+  s.p.length ? `${flertall(s.p.length, 'post med beløp', 'poster med beløp')} i ${flertall(s.ve.length, 'endringsordre', 'endringsordrer')}` : '',
+  s.pu.length ? [flertall(s.pu.length, 'post uten beløp', 'poster uten beløp'), overslag(s.pu)].filter(Boolean).join(' · ') : ''].filter(Boolean);
+const fradragslinja = s => s.pf.length ? `${flertall(s.pf.length, 'fradrag uten beløp', 'fradrag uten beløp')} er ikke trukket fra` : '';
 
 /* ── Nøkkeltallene ── */
 const noekkel = (klasse, navn, verdi, under, merk, knapp, sporet = '') => `<div class="tall ${klasse}"${sporet && ` data-spor="${sporet}"`}><span class="navn">${navn}</span><span class="verdi">${verdi}</span><span class="under">${under}</span><button class="vis" data-merk="${merk}" aria-pressed="false">${knapp}</button></div>`;
-const uRegnet = HELE.vb.filter(s => s.bestrider.differanse != null).length, uIkke = HELE.vb.length - uRegnet;
+const uRegnet = HELE.vb.filter(s => differanse(s) != null).length, uIkke = HELE.vb.length - uRegnet;
 document.querySelector('#noekkel').innerHTML =
   noekkel('', 'Vederlag krevd utenfor EO', kr(HELE.vkSum), vNotat(HELE, 'krav med beløp'), 'vk', 'Vis vederlagskravene') +
-  noekkel('', 'Vederlag i endringsordrer', kr(HELE.veSum), eNotat(HELE), 've', 'Vis endringsordrene med vederlag') +
+  noekkel('', 'Vederlag i endringsordrer', kr(HELE.veSum), postlinjene(HELE).map(l => `<span>${l}</span>`).join('') + (fradragslinja(HELE) && `<span class="viktig">${fradragslinja(HELE)}</span>`), 've', 'Vis endringsordrene med vederlag', 'U-16 · D-11') +
   noekkel('', 'Uenighet om endringsordrer', kr(HELE.vbSum), `Differansen i ${flertall(uRegnet, 'krav', 'krav')} som bestrider en post${uIkke ? ` · ${uIkke} der differansen ikke kan regnes` : ''}`, 'vb', 'Vis kravene som bestrider', 'U-15 · D-10');
 document.querySelector('#noekkel-frist').innerHTML =
   noekkel('frist', 'Fristforlengelse krevd utenfor EO', HELE.fk.length + ' krav', `${HELE.fk.length - HELE.fv.length} med dager · ${HELE.fv.length} varslet`, 'fk', 'Vis fristkravene') +
@@ -640,9 +742,9 @@ let kolonner = 'samlet', gruppert = true, vis = 'alle', finn = '', sorter = 'kod
 const FILTRE = {
   alle: ['Alle saker', () => true],
   ubesvart: ['Uten registrert svar', s => !!eldsteUbesvart(s)],
-  utenBelop: ['Uten beløp', s => !s.erEo && !s.uforstaatt && (!!s.v.utenBelop || !!s.v.varslet)],
-  utenfor: ['Ikke med i summene', s => !s.erEo && !s.uforstaatt && (!!s.eo || !!s.v.trukket || aapenBestridelse(s))],
-  kjede: ['Bestridt eller erstattet', s => !!kjedeFor(s.kode)],
+  utenBelop: ['Uten beløp', s => !s.uforstaatt && (s.erEo ? s.v.uten.length > 0 : !!s.v.utenBelop || !!s.v.varslet)],
+  utenfor: ['Ikke med i summene', s => !s.uforstaatt && (s.erEo ? s.poster.every(p => !p.staar) : !!s.eo || !!s.v.trukket || aapenBestridelse(s))],
+  kjede: ['Bestridt eller erstattet', s => kjederFor(s.kode).length > 0],
 };
 /* Krav uten tall å sortere på, som «Regningsarbeid» og «Ikke krevd», står alltid sist. */
 const sorteringsverdi = s => { const n = sorter === 'vk' ? s.v?.belop : sorter === 'fk' ? parseInt(s.f?.krevd) : NaN; return Number.isFinite(n) ? n : null; };
@@ -658,12 +760,11 @@ let lagret = null;
 function aapneForUtvalg() { if (!lagret) lagret = new Set(aapne); for (const [id] of GRUPPER) aapne.add(id); }
 function gjenopprett() { if (lagret) { aapne.clear(); for (const id of lagret) aapne.add(id); lagret = null; } }
 const DELSUM_FOR = { vk: 'vk', ve: 'veo', fk: 'fk', fe: 'feo', vb: '' };
-/* «Vederlag» og «Alle kolonner» har endringsordren i to kolonner, «I brevet» og «Telles i summen» (EO-U59 regel 8). «Samlet» har én, med beløpet i brevet under når de er ulike. */
+/* «Vederlag» og «Alle kolonner» har endringsordren i to kolonner, «I brevet» og «Telles i summen» (EO-U59 regel 8). «Samlet» har én, med beløpene i brevet under når de er ulike. */
 const KOLONNER = { samlet: ['vk', 'veo', 'fk', 'feo'], vederlag: ['vk', 'vs', 've', 'vbrev', 'veo'], frist: ['fk', 'fs', 'fe', 'feo'], alle: ['vk', 'vs', 've', 'vbrev', 'veo', 'fk', 'fs', 'fe', 'feo'] };
 const HODER = { vk: 'Krevd', vs: 'Byggherrens svar', ve: 'Registrert enighet', vbrev: 'I brevet', veo: '<abbr title="I endringsordre">I EO</abbr>', fk: 'Krevd', fs: 'Byggherrens svar', fe: 'Registrert enighet', feo: '<abbr title="I endringsordre">I EO</abbr>' };
 const iUtvalget = { vb: s => !s.erEo && aapenBestridelse(s) || s.erEo && SAKER.some(k => aapenBestridelse(k) && k.bestrider.eo === s.kode),
   vk: s => !s.erEo && (s.v?.teller || s.v?.utenBelop || s.v?.varslet), ve: s => s.erEo, fk: s => !s.erEo && s.f?.teller, fe: s => s.erEo && s.f.harFrist };
-const sak = kode => SAKER.find(s => s.kode === kode);
 function vises(s) {
   if (!FILTRE[vis][1](s)) return false;
   if (finn && !(s.kode + ' ' + s.tittel + ' ' + (s.under || '')).toLowerCase().includes(finn)) return false;
@@ -681,44 +782,52 @@ function krevdV(s, medSvar) {
   if (!v.krevd) return '<span class="ikke">Ikke krevd</span>';
   if (v.trukket) return `<span class="utenfor">${v.krevd}</span><small><span class="stempel">Trukket</span></small>`;
   if (aapenBestridelse(s)) {
-    const b = s.bestrider, mot = b.post == null ? 'Differansen kan ikke regnes' : KOLONNER[kolonner].includes('vbrev') ? `Differanse ${kr(b.differanse)}` : `Posten er på ${kr(b.post)} · differanse ${kr(b.differanse)}`;
-    return `<span class="utenfor">${v.krevd}</span><small><span class="stempel bryt">Bestrider ${b.eo}</span></small><small>${mot}</small>${medSvar && v.ubesvart ? `<small>Svar ikke registrert</small><small>${v.ubesvart.dager} dager</small>` : ''}`;
+    const b = s.bestrider, d = differanse(s), mot = d == null ? 'Differansen kan ikke regnes' : KOLONNER[kolonner].includes('vbrev') ? `Differanse ${kr(d)}` : `Posten er på ${kr(posten(b).belop)} · differanse ${kr(d)}`;
+    return `<span class="utenfor">${v.krevd}</span><small><span class="stempel bryt">Bestrider ${b.post} i <span class="nb">${b.eo}</span></span></small><small>${mot}</small>${medSvar && v.ubesvart ? `<small>Svar ikke registrert</small><small>${v.ubesvart.dager} dager</small>` : ''}`;
   }
   // Stolpen står bare ved kravene som teller i summen, så den aldri sammenligner noe som ikke summeres.
   const stolpe = v.teller ? `<span class="stolpe" style="width:${Math.max(3, Math.round(v.belop / STORST * 100))}%" aria-hidden="true"></span>` : '';
   return `<span class="${s.eo ? 'utenfor' : ''}">${v.krevd}</span>${stolpe}${medSvar && v.ubesvart ? `<small>Svar ikke registrert</small><small>${v.ubesvart.dager} dager</small>` : ''}`;
 }
 const krevdF = (s, medSvar) => s.f.krevd ? `<span class="${s.eo ? 'utenfor' : ''}">${s.f.krevd}</span>${medSvar && s.f.ubesvart ? `<small>Svar ikke registrert</small><small>${s.f.ubesvart.dager} dager</small>` : ''}` : '<span class="ikke">Ikke krevd</span>';
+/* Det som står i endringsordren og ikke er med i summen: postene uten beløp, og fradragene for seg. */
+const utenLinjer = s => s.v.uten.map(p => p.fradrag ? `<small class="viktig">Fradrag ${p.id} uten beløp</small>` : `<small>${p.id} uten beløp</small>`).join('');
+const bestridtI = (s, foran = '') => s.poster.flatMap(p => bestriderPosten(p).filter(aapenBestridelse).map(k => `${foran}<span class="stempel bryt">${p.id} bestridt i <span class="nb">${k.kode}</span></span>`)).join(foran ? '' : ' ');
+const tellerIEo = s => s.v.telles.length || !s.v.uten.length ? kr(s.v.sum) : 'Uten beløp';
 function celle(s, k) {
   const start = k === 'fk' || (k === 'vk') ? ' g-start' : '';
   if (s.erEo) {
-    const todelt = KOLONNER[kolonner].includes('vbrev'), bestridt = s.bestridt ? `<small><span class="stempel bryt">Bestridt i ${s.bestridt}</span></small>` : '';
-    const telles = s.v.forSeg ? '<span class="ikke">Ikke med</span>' : kr(s.v.belop), ulik = s.v.forSeg || s.v.belop !== parseInt(s.v.eo.replace(/\D/g, ''));
-    const verdi = k === 'vbrev' ? s.v.eo + bestridt
-      : k === 'veo' ? (todelt ? telles : (s.v.forSeg ? s.v.eo : telles) + (ulik ? `<small>${s.v.forSeg ? kr(s.v.kjent) + ' i poster med beløp' : 'I brevet ' + s.v.eo}</small>` : '') + bestridt)
+    const todelt = KOLONNER[kolonner].includes('vbrev'), merker = bestridtI(s), bestridt = merker && `<small>${merker}</small>`;
+    const verdi = k === 'vbrev' ? (s.v.brevet.length ? kr(s.v.brevsum) : '') + utenLinjer(s) + bestridt
+      : k === 'veo' ? tellerIEo(s) + (todelt ? '' : (s.v.sum !== s.v.brevsum ? `<small>I brevet ${kr(s.v.brevsum)}</small>` : '') + utenLinjer(s) + bestridt)
       : k === 'feo' ? s.f.eo : '';
-    const m = k === 'veo' && !s.v.forSeg ? 've' : (k === 'vbrev' || k === 'veo' && !todelt) && iUtvalget.vb(s) ? 'vb' : k === 'feo' && s.f.harFrist ? 'fe' : '';
+    const m = (k === 'vbrev' || k === 'veo' && !todelt) && utvalg === 'vb' && iUtvalget.vb(s) ? 'vb' : k === 'veo' && s.v.telles.length ? 've' : k === 'feo' && s.f.harFrist ? 'fe' : '';
     return `<td class="n${start}" data-m="${m}">${verdi}</td>`;
   }
   const samlet = kolonner === 'samlet';
-  const innhold = { vk: () => krevdV(s, samlet), vs: () => svar(s.v), ve: () => s.v.enig || '', vbrev: () => aapenBestridelse(s) && s.bestrider.post != null ? `<span class="utenfor">${kr(s.bestrider.post)}</span><small>Posten i ${s.bestrider.eo}</small>` : '', veo: () => '', fk: () => krevdF(s, samlet), fs: () => svar(s.f), fe: () => s.f.enig || '', feo: () => '' }[k]();
+  const innhold = { vk: () => krevdV(s, samlet), vs: () => svar(s.v), ve: () => s.v.enig || '', vbrev: () => aapenBestridelse(s) ? `<span class="utenfor">${verdien(posten(s.bestrider))}</span><small>${s.bestrider.post} i ${s.bestrider.eo}</small>` : '', veo: () => '', fk: () => krevdF(s, samlet), fs: () => svar(s.f), fe: () => s.f.enig || '', feo: () => '' }[k]();
   const m = k === 'vk' && aapenBestridelse(s) ? 'vb' : k === 'vk' && iUtvalget.vk(s) ? 'vk' : k === 'fk' && s.f.teller ? 'fk' : '';
   return `<td class="n${start}${k[1] === 's' ? ' svar' : k[1] === 'e' && k.length === 2 ? ' enig' : ''}" data-m="${m}">${innhold}</td>`;
 }
+/* Linja under tittelen forklarer forskjellen mellom brevet og summen, post for post. */
+const eoLinje = s => [s.omfatter.length ? 'Omfatter ' + s.omfatter.join(' og ') : 'Uten krav om endringsordre', ...s.poster.flatMap(p => [
+  p.erstattetAv && `${p.id} på ${verdien(p)} er erstattet av ${p.erstattetAv.id} i ${til(p.erstattetAv.eo)}`,
+  p.erstatter && `${p.id} erstatter ${p.erstatter.post} på ${verdien(posten(p.erstatter))} i ${til(p.erstatter.eo)}. ${p.tillegg == null ? 'Tillegget kan ikke regnes' : 'Tillegg ' + kr(p.tillegg)}`,
+  p.staar && !harBelop(p) && (p.fradrag ? `${p.id} er et fradrag uten beløp og er ikke trukket fra` : `${p.id} er ${p.form.toLowerCase()} uten beløp${p.overslag ? `, overslag ${kr(p.overslag)}` : ''}`)])].filter(Boolean).join(' · ');
 function sakscelle(s, medStempel, forstavelse) {
   const lenke = `<a class="kode" href="#saken" id="${forstavelse}${s.kode}" data-tittel="${s.tittel}">${s.kode}</a>`;
   if (s.uforstaatt) return lenke + s.tittel;
   let info;
-  if (s.erEo) info = [s.omfatter.length ? 'Omfatter ' + s.omfatter.join(' og ') : 'Uten krav om endringsordre', s.linje].filter(Boolean).join(' · ');
+  if (s.erEo) info = eoLinje(s);
   else {
     const f = s.forholdUbesvart ? `<b>Svar ikke registrert på påberopelsen</b>, sendt ${s.forholdUbesvart.dato} · ${s.forholdUbesvart.dager} dager` : `byggherren har ${s.forhold} forholdet`;
     info = [s.under, f, medStempel && s.eo && `<span class="stempel">Inngår i ${s.eo}</span>`].filter(Boolean).join(' · ');
   }
   return `${lenke}${s.tittel}<span class="info">${info}</span>${kjedeknapp(s)}`;
 }
-const SPOR = { 'KOE-004': 'U-7', 'EO-002': 'U-8', 'KOE-003': 'U-9 · S-4', 'KOE-008': 'U-10 · S-5 · D-7', 'EO-014': 'U-16 · D-11', 'EO-016': 'U-16' };
+const SPOR = { 'KOE-004': 'U-7', 'EO-002': 'U-8', 'KOE-003': 'U-9 · S-4', 'KOE-008': 'U-10 · S-5 · D-7', 'EO-014': 'U-16', 'EO-016': 'U-16', 'EO-018': 'U-16' };
 const spor = s => SPOR[s.kode] ? ` data-spor="${SPOR[s.kode]}"` : '';
-const kjederad = s => aapneKjeder.has(s.kode) ? `<tr class="kjederad" ><td colspan="${KOLONNER[kolonner].length + 1}">${kjeden(kjedeFor(s.kode), s.kode)}</td></tr>` : '';
+const kjederad = s => aapneKjeder.has(s.kode) ? `<tr class="kjederad" ><td colspan="${KOLONNER[kolonner].length + 1}">${kjeden(s.kode)}</td></tr>` : '';
 const rad = (s, barn) => s.uforstaatt
   ? `<tr class="sak"${spor(s)}><th scope="row">${sakscelle(s, false, 'r-')}</th><td colspan="${KOLONNER[kolonner].length}"></td></tr>`
   : `<tr class="sak${barn ? ' barn' : ''}"${spor(s)}><th scope="row">${barn ? `<span class="skjult">Inngår i ${s.eo}: </span>` : ''}${sakscelle(s, !barn, 'r-')}</th>${KOLONNER[kolonner].map(k => celle(s, k)).join('')}</tr>${kjederad(s)}`;
@@ -735,19 +844,19 @@ function hode() {
 function delsum(s, k) {
   const med = (verdi, notat) => (verdi || '') + (notat ? `<small>${notat}</small>` : '');
   if (k === 'vk') return med(s.vk.length ? kr(s.vkSum) : '', vNotat(s));
-  if (k === 'veo') return s.ve.length || s.vf.length ? med(s.ve.length ? kr(s.veSum) : '', s.ve.length ? eNotat(s, true) : `${s.vf.length} uten samlet beløp`) : '';
+  if (k === 'veo') return !s.antEo ? '' : med(s.p.length ? kr(s.veSum) : '', [s.p.length && flertall(s.p.length, 'post', 'poster'), s.pu.length && s.pu.length + ' uten beløp'].filter(Boolean).map(hele).join(' · ')) + (s.pf.length ? `<small class="viktig">${flertall(s.pf.length, 'fradrag uten beløp', 'fradrag uten beløp')}</small>` : '');
   if (k === 'fk') return s.fk.length ? med(flertall(s.fk.length, 'krav', 'krav'), s.fv.length ? s.fv.length + ' varslet' : '') : '';
   if (k === 'feo') return s.fe.length ? med(s.fe.length + '\u00a0<abbr title="endringsordre med fristforlengelse">EO</abbr>') : '';
   return '';
 }
 
 /* ── Listeformen (smal skjerm) ── */
-const lkjede = s => aapneKjeder.has(s.kode) ? `<div class="lkjede">${kjeden(kjedeFor(s.kode), s.kode)}</div>` : '';
+const lkjede = s => aapneKjeder.has(s.kode) ? `<div class="lkjede">${kjeden(s.kode)}</div>` : '';
 function lsak(s, barn) {
   const lenke = `<a class="kode" href="#saken" id="l-${s.kode}" data-tittel="${s.tittel}">${s.kode}</a>${s.tittel}`;
   if (s.uforstaatt) return `<li class="lsak">${lenke}</li>`;
-  if (s.erEo) return `<li class="lsak">${lenke}<div class="lfakta"><span data-m="${s.v.forSeg ? '' : 've'}"><span class="lnavn">Vederlag i endringsordren</span>${s.v.eo}${!s.v.forSeg && s.v.belop !== parseInt(s.v.eo.replace(/\D/g, '')) ? `<small>Telles i summen ${kr(s.v.belop)}</small>` : ''}</span><span data-m="${s.f.harFrist ? 'fe' : ''}"><span class="lnavn">Frist</span>${s.f.eo}</span></div>
-    <span class="info">${[s.omfatter.length ? 'Omfatter ' + s.omfatter.join(' og ') : 'Uten krav om endringsordre', s.linje].filter(Boolean).join(' · ')}${s.bestridt ? ` · <span class="stempel">Bestridt i ${s.bestridt}</span>` : ''}</span>${kjedeknapp(s)}${lkjede(s)}</li>`;
+  if (s.erEo) return `<li class="lsak">${lenke}<div class="lfakta"><span data-m="${utvalg === 'vb' && iUtvalget.vb(s) ? 'vb' : s.v.telles.length ? 've' : ''}"><span class="lnavn">Telles i summen</span>${tellerIEo(s)}${s.v.sum !== s.v.brevsum ? `<small>I brevet ${kr(s.v.brevsum)}</small>` : ''}</span><span data-m="${s.f.harFrist ? 'fe' : ''}"><span class="lnavn">Frist</span>${s.f.eo}</span></div>
+    <span class="info">${eoLinje(s)}${bestridtI(s, ' · ')}</span>${kjedeknapp(s)}${lkjede(s)}</li>`;
   const uten = [s.forholdUbesvart && ['påberopelsen', s.forholdUbesvart], s.v.ubesvart && ['vederlagskravet', s.v.ubesvart], s.f.ubesvart && ['fristkravet', s.f.ubesvart]].filter(Boolean);
   const linje = (navn, d) => d.svar || d.enig ? `<dt>${navn}</dt><dd>${d.svar || ''}${d.sub ? `<small>${d.sub}</small>` : ''}${d.enig ? `<small>Registrert enighet ${d.enig}</small>` : ''}</dd>` : '';
   const f = s.forholdUbesvart ? '' : ` · byggherren har ${s.forhold} forholdet`;
@@ -840,11 +949,14 @@ function regnestykke() {
       (utenom.length ? ` ${flertall(h.vu.length, 'krav uten beløp', 'krav uten beløp')} og ${flertall(h.vv.length, 'varsel', 'varsler')} vises også, men er ikke med i beløpet${liste(utenom, s => s.v.krevd.toLowerCase())}.` : '');
   }
   if (utvalg === 'vb') {
-    const regnet = h.vb.filter(s => s.bestrider.differanse != null), ikke = h.vb.filter(s => s.bestrider.differanse == null);
-    return `<b>${kr(h.vbSum)}</b> er differansen i ${ramse(regnet.map(s => `${lenke(s)}: kravet på ${s.v.krevd} minus posten på ${kr(s.bestrider.post)} i ${lenke(sak(s.bestrider.eo))}`))}.` +
-      (ikke.length ? ` I ${ramse(ikke.map(lenke))} kan differansen ikke regnes, fordi posten i ${ramse(ikke.map(s => lenke(sak(s.bestrider.eo))))} er uten beløp.` : '') + ' Beløpet legges ikke til noen sum.';
+    const regnet = h.vb.filter(s => differanse(s) != null), ikke = h.vb.filter(s => differanse(s) == null);
+    return `<b>${kr(h.vbSum)}</b> er differansen i ${ramse(regnet.map(s => `${lenke(s)} (${s.v.krevd} minus ${kr(posten(s.bestrider).belop)} i post ${s.bestrider.post} i ${til(s.bestrider.eo)})`))}.` +
+      ikke.map(s => ` Differansen i ${lenke(s)} kan ikke regnes, fordi post ${s.bestrider.post} i ${til(s.bestrider.eo)} er uten beløp.`).join('') + ' Beløpet legges ikke til noen sum.';
   }
-  if (utvalg === 've') return `<b>${kr(h.veSum)}</b> er summen av ${flertall(h.ve.length, 'endringsordre', 'endringsordrer')}${liste(h.ve, s => kr(s.v.belop))}.${h.vf.length ? ` ${ramse(h.vf.map(lenke))} er uten samlet beløp og er ikke med.` : ''} Kravene som inngår i en endringsordre, står under den og er ikke med i noen sum.`;
+  if (utvalg === 've') return `<b>${kr(h.veSum)}</b> er summen av ${postlinjene(h)[0]}${liste(h.ve, s => kr(s.v.sum))}.` +
+    h.pu.map(p => ` ${p.id} i ${til(p.eo)} er uten beløp og er ikke med${p.overslag ? `. Overslaget er ${kr(p.overslag)}` : ''}.`).join('') +
+    h.pf.map(p => ` ${p.id} i ${til(p.eo)} er et fradrag uten beløp og er ikke trukket fra. Summen er derfor for høy.`).join('') +
+    POSTER.filter(p => p.erstattetAv).map(p => ` ${p.id} i ${til(p.eo)} er erstattet og telles ikke.`).join('');
   if (utvalg === 'fk') return `<b>${h.fk.length} krav</b> om fristforlengelse${liste(h.fk, s => s.f.krevd.toLowerCase())}. Dagene legges ikke sammen.`;
   return `<b>${flertall(h.fe.length, 'endringsordre', 'endringsordrer')}</b> har fristforlengelse${liste(h.fe, s => s.f.eo)}.`;
 }
@@ -937,12 +1049,31 @@ tegn();
 /* ── Sakslisten: finn riktig sak. Det krevde står per sak, summene i rapporten. ── */
 function tegnSaksliste(ord = '') {
   const treff = [...SAKER].reverse().filter(s => (s.kode + ' ' + s.tittel + ' ' + (s.under || '')).toLowerCase().includes(ord.toLowerCase()));
-  const krevd = (d, navn) => `<span class="s"><span class="e">${navn} </span>${d?.krevd || (d && !d.eo ? '<span class="ikke">Ikke krevd</span>' : '')}</span>`;
-  document.querySelector('#rader').innerHTML = treff.map(s => `<li><a href="#saken"><span class="k">${s.kode}</span><span>${s.tittel}<small>${s.erEo ? 'Endringsordre' : s.under || ''}</small></span>${krevd(s.uforstaatt ? null : s.v, 'Krevd vederlag')}${krevd(s.uforstaatt ? null : s.f, 'Krevd frist')}${PIL}</a></li>`).join('');
+  const krevd = (d, navn) => `<span class="s"><span class="e">${navn} </span>${d?.krevd || (d ? '<span class="ikke">Ikke krevd</span>' : '')}</span>`;
+  document.querySelector('#rader').innerHTML = treff.map(s => `<li><a href="#saken"><span class="k">${s.kode}</span><span>${s.tittel}<small>${s.erEo ? 'Endringsordre' : s.under || ''}</small></span>${krevd(s.uforstaatt || s.erEo ? null : s.v, 'Krevd vederlag')}${krevd(s.uforstaatt || s.erEo ? null : s.f, 'Krevd frist')}${PIL}</a></li>`).join('');
   document.querySelector('#soktreff').textContent = ord ? flertall(treff.length, 'sak', 'saker') : '';
 }
 document.querySelector('#sok').addEventListener('input', h => tegnSaksliste(h.target.value));
 tegnSaksliste();
+
+/* ── Arket «Poster» i Excel-fila: én rad per post om vederlag. Et ukjent beløp er en tom celle. ── */
+const tall = n => n == null ? '' : n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0');
+const ARK = [
+  ['Endringsordre', p => p.eo], ['Post', p => p.id], ['Beskrivelse', p => p.hva, 'tekst'], ['Oppgjørsform', p => p.form],
+  ['Beløp', p => tall(p.belop), 'n'], ['Uten beløp', p => harBelop(p) ? '' : p.fradrag ? 'Fradrag' : 'Post'], ['Overslag', p => tall(p.overslag), 'n'],
+  ['Erstatter', p => p.erstatter ? `${p.erstatter.eo} ${p.erstatter.post}` : ''], ['Tillegg', p => p.erstatter ? tall(p.tillegg) || 'Kan ikke regnes' : '', 'n'],
+  ['Erstattet av', p => p.erstattetAv ? `${p.erstattetAv.eo} ${p.erstattetAv.id}` : ''], ['Telles i summen', p => !p.staar ? '0' : tall(p.belop), 'n'],
+];
+document.querySelector('#ark').innerHTML = `<table><thead><tr class="bokstav" aria-hidden="true"><th></th>${ARK.map((k, i) => `<th>${'ABCDEFGHIJKL'[i]}</th>`).join('')}</tr>
+  <tr><td class="radnr">1</td>${ARK.map(([navn, , klasse]) => `<th scope="col"${klasse === 'n' ? ' class="n"' : ''}>${navn}</th>`).join('')}</tr></thead>
+  <tbody>${POSTER.map((p, i) => `<tr><th scope="row">${i + 2}</th>${ARK.map(([, verdi, klasse = '']) => `<td class="${klasse}">${verdi(p)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+document.querySelector('#arksum').innerHTML = `Beløpene er i kroner eks. mva. Kolonnen «Telles i summen» gir til sammen <b>${kr(sum(POSTER.filter(p => p.telles), p => p.belop))}</b>, som «Vederlag i endringsordrer» i rapporten.`;
+
+/* Eksempelet på siden om regnemåten er EO-016 i eksempeldataene. */
+const eks = sak('EO-016');
+document.querySelector('#eksempelpostene').innerHTML = eks.poster.map(p => `<li${p.telles ? ' class="telles"' : ''}><span class="hvem">Post ${p.id}</span><span class="hva">${p.hva}</span><span class="belop">${verdien(p)}</span><span class="merk">${merket(p)}${p.overslag ? `, overslag ${kr(p.overslag)}` : ''}</span></li>`).join('');
+document.querySelector('#eksempelsummen').innerHTML = `<b>Det rapporten teller i EO-016:</b> ${eks.v.telles.map(p => tall(p.belop)).join(' + ')} = <b>${kr(eks.v.sum)}</b>`;
+
 const visSpor = document.querySelector('#vis-spor');
 visSpor.addEventListener('change', () => document.body.classList.toggle('vis-spor', visSpor.checked));
 </script>

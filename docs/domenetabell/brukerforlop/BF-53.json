@@ -1,11 +1,11 @@
 {
   "id": "BF-53",
   "tittel": "Prosjektlederen leser rapporten for prosjektet og tar den ut til Excel",
-  "brukerhistorie": "BH eller TE åpner rapporten med fanen «Rapport» i sakslisten. Øverst står nøkkeltallene for prosjektet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene i én tabell, gruppert etter forholdet, med delsummen i gruppehodet og én rad per sak: det som er krevd, byggherrens svar, den registrerte enigheten og det som står i en endringsordre, og datoen og antall dager for et krav uten registrert svar. Leseren undersøker en sum ved å velge et nøkkeltall, lese regnestykket og følge en lenke til saken, eller undersøker saker med søk, filter og sortering. En sak der en post er bestridt eller erstattet, viser kjeden av brevene som gjelder det samme arbeidet, og siden «Slik regner rapporten» forklarer regnestykkene. Tilbake fra en sak står leseren på samme rad. Excel omfatter hele prosjektet. Begge parter ser de samme tallene.",
+  "brukerhistorie": "BH eller TE åpner rapporten med fanen «Rapport» i sakslisten. Øverst står nøkkeltallene for prosjektet, og under dem en forklaring av hva hver sum betyr og hvorfor byggherrens svar, enigheten og dagene ikke er summert. Under står sakene i én tabell, gruppert etter forholdet, med delsummen i gruppehodet og én rad per sak: det som er krevd, byggherrens svar, den registrerte enigheten og det som står i en endringsordre, og datoen og antall dager for et krav uten registrert svar. Leseren undersøker en sum ved å velge et nøkkeltall, lese regnestykket og følge en lenke til saken, eller undersøker saker med søk, filter og sortering. En sak der en post er bestridt eller erstattet, viser kjeden av brevene som gjelder det samme arbeidet, og siden «Slik regner rapporten» forklarer regnestykkene. Tilbake fra en sak står leseren på samme rad. Excel omfatter hele prosjektet og har ett ark med én rad per post i endringsordrene. Begge parter ser de samme tallene.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "Prosjektet har 24 krav om endringsordre og seks endringsordrer, som i skissen. Sakene bærer tilfellene: én endringsordre omfatter to av sakene, én er sendt uten krav om endringsordre, én sak bestrider en post i en endringsordre, én bestrider en post uten beløp, én post er erstattet i en senere endringsordre, én endringsordre er uten samlet beløp, én sak har et krav etter regningsarbeid, én er trukket og én forstår ikke løsningen. De øvrige gir realistiske størrelser."
+    "beskrivelse": "Prosjektet har 25 krav om endringsordre og sju endringsordrer, som i skissen. Sakene bærer tilfellene: én endringsordre omfatter to av sakene, fire er sendt uten krav om endringsordre, én har poster med og uten beløp og et overslag i brevet, én har et fradrag uten beløp, én post er erstattet i en senere endringsordre, to saker bestrider en post med beløp og én en post uten beløp, én sak har et krav etter regningsarbeid, én er trukket og én forstår ikke løsningen. De øvrige gir realistiske størrelser."
   },
   "bestilling": "BF-53.md",
   "prototype": {
@@ -51,6 +51,12 @@
             "staar": "Uenighet om endringsordrer"
           },
           {
+            "staar": "10 poster med beløp i 6 endringsordrer"
+          },
+          {
+            "staar": "1 fradrag uten beløp er ikke trukket fra"
+          },
+          {
             "staar": "Regelversjon"
           },
           {
@@ -69,7 +75,7 @@
             "trykk": "Force majeure"
           },
           {
-            "staar": "Bestridt i KOE-003"
+            "staar": "V1 bestridt i KOE-003"
           },
           {
             "staar": "Trukket"
@@ -93,10 +99,24 @@
             "staar": "Tillegg 20 000 kr"
           },
           {
-            "staar": "Uten samlet beløp"
+            "staar": "V3 er regningsarbeid uten beløp, overslag 120 000 kr"
           },
           {
             "trykk": "Last ned som Excel"
+          },
+          {
+            "klikk": "Arket med postene",
+            "tilstand": "arket"
+          },
+          {
+            "staar": "Telles i summen"
+          },
+          {
+            "staar": "EO-005 V1"
+          },
+          {
+            "klikk": "Tilbake til rapporten",
+            "tilstand": "rapport"
           }
         ]
       },
@@ -114,7 +134,7 @@
             "staar": "har fristforlengelse"
           },
           {
-            "staar": "Viser 4 av 30 saker"
+            "staar": "Viser 4 av 32 saker"
           },
           {
             "trykk": "Lukk alle gruppene"
@@ -124,7 +144,7 @@
             "tilstand": "rapport"
           },
           {
-            "staar": "Bestridt i KOE-003"
+            "staar": "V1 bestridt i KOE-003"
           },
           {
             "klikk": "KOE-001",
@@ -142,6 +162,15 @@
           },
           {
             "staar": "Hele prosjektet"
+          },
+          {
+            "trykk": "Vis endringsordrene med vederlag"
+          },
+          {
+            "staar": "er summen av 10 poster med beløp i 6 endringsordrer"
+          },
+          {
+            "staar": "Summen er derfor for høy."
           }
         ]
       },
@@ -159,13 +188,16 @@
             "staar": "er differansen i"
           },
           {
-            "staar": "Bestrider EO-002"
+            "staar": "Bestrider V1 i EO-002"
+          },
+          {
+            "staar": "Bestrider V1 i EO-016"
           },
           {
             "staar": "Differansen kan ikke regnes"
           },
           {
-            "staar": "Viser 4 av 30 saker"
+            "staar": "Viser 5 av 32 saker"
           },
           {
             "trykk": "Fjern utvalget"
@@ -186,7 +218,7 @@
             "trykk": "Bestridt eller erstattet"
           },
           {
-            "staar": "Viser 8 av 30 saker"
+            "staar": "Viser 9 av 32 saker"
           },
           {
             "trykk": "Vis kjeden for KOE-003"
@@ -200,6 +232,9 @@
           {
             "klikk": "Slik regner rapporten",
             "tilstand": "slik-regnes"
+          },
+          {
+            "staar": "Endringsordren er en bestilling, og posten er en ordrelinje"
           },
           {
             "staar": "Alle brevene lagt sammen"
@@ -225,7 +260,7 @@
             "tekst": "fjell"
           },
           {
-            "staar": "Viser 1 av 30 saker"
+            "staar": "Viser 1 av 32 saker"
           },
           {
             "staar": "Uforutsett fjell i byggegropen"
@@ -238,7 +273,7 @@
             "trykk": "Uten registrert svar"
           },
           {
-            "staar": "Viser 7 av 30 saker"
+            "staar": "Viser 8 av 32 saker"
           },
           {
             "staar": "Svar ikke registrert"
@@ -259,7 +294,7 @@
             "staar": "er summen av 8 krav"
           },
           {
-            "staar": "Viser 13 av 30 saker"
+            "staar": "Viser 13 av 32 saker"
           }
         ]
       },
@@ -306,6 +341,7 @@
     "EO-U59",
     "EO-U60",
     "EO-U61",
+    "GFK-U35",
     "MM-U24",
     "MM-U40",
     "MM-U43",
@@ -354,6 +390,11 @@
       "dato": "2026-12-21",
       "forhold": "Oppdragsgiver 21.12",
       "hva": "Versjon 5 stiller de tre tallene for vederlag opp sammen, viser kjeden mellom kravene og endringsordrene ved saken, og har siden «Slik regner rapporten». S-8 og S-9 er besvart."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3185",
+      "hva": "Versjon 6 teller endringsordrene per post, etter modellen oppdragsgiver valgte 22.12. Vedtaket er ikke ført, og MM-U76 og EO-U59 gjelder til da. Poster og fradrag uten beløp telles for seg, overslaget står ved siden av summen, og skissen viser arket med én rad per post. S-6 faller bort."
     }
   ]
 }
