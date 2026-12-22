@@ -11,12 +11,22 @@ import { utledJournal } from '../../kjerne/kommandoer/skriving.ts';
 import type { Journalrad } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { bygg } from '../../kjerne/tester/baner.ts';
+import { minnebane } from '../../kjerne/tester/bane.ts';
+import { sakskodeFra } from '../../kjerne/tester/brukerforloep.ts';
 import { avvikFraFormatet, utenAvsnitt } from '../../kjerne/tester/formatprove.ts';
 import { Kjoering, kjoer, MAALMODELL } from '../../kjerne/tester/kjoerer.ts';
 import { Versjonskonflikt } from '../../server/lager.ts';
 import type { Foresp } from '../../server/tester/sqlserver_migrert.ts';
 import { lagOppsett, rydd, type Oppsett } from '../../server/tester/testbase.ts';
-import { basebane, GRENSER, journalen, skrivRader, somEier, SQLSERVER_TILKOBLING } from './bane.ts';
+import {
+  basebane,
+  GRENSER,
+  journalen,
+  nySak,
+  skrivRader,
+  somEier,
+  SQLSERVER_TILKOBLING,
+} from './bane.ts';
 
 vi.setConfig(GRENSER);
 
@@ -41,6 +51,31 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     expect(skrevet.flatMap(avvikFraFormatet)).toEqual([]);
     // LV-U3: hvert utsagn i et brev appen sendte, står i brevteksten.
     expect(skrevet.flatMap(utenAvsnitt)).toEqual([]);
+  });
+
+  // Kjøreren skriver endringsordren bare i minnet, så radene flyttes til en EO-sak i basen.
+  it('en endringsordre uten KOE og en post uten krav lagres med tomme lister, og leses igjen (EO-U49, #3181)', async () => {
+    const eo = minnebane({ sakskode: sakskodeFra('EO-14'), tom: true });
+    const k = await kjoer(MAALMODELL.forlop.find((f) => f.id === 'F-3181-1')!, minnebane(), {
+      saker: [eo],
+    });
+    const sakId = await nySak(o, 'endringsordre');
+    const rader = (await eo.journal())
+      .filter((r) => k.skrevet.includes(r.event_id))
+      .map((r) => ({
+        ...r,
+        sak_id: sakId,
+        aktor_id: r.aktor_rolle === 'TE' ? o.te.id : o.bh.id,
+      }));
+    await skrivRader(o, rader, 0);
+    const lest = await journalen(o, sakId);
+    expect(lest.map((r) => r.data)).toEqual(rader.map((r) => r.data));
+    expect(lest.find((r) => r.data.utsagn)?.data.utsagn).toEqual([
+      expect.objectContaining({ art: 'endringsordre', omfatter: [] }),
+      expect.objectContaining({ art: 'post', gjelder: [] }),
+    ]);
+    expect(lest.flatMap(avvikFraFormatet)).toEqual([]);
+    expect(utledJournal(lest, KJERNE).forstaatt).toBe(true);
   });
 
   /**
