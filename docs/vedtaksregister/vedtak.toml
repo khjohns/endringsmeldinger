@@ -47299,7 +47299,7 @@ forhold = [
   { art = "presiserer", vedtak = "gfk-u38" },
 ]
 folge = '''
-Endrer EO-U59 regel 7, som sier at kravposten ikke får en egen post, for form 3. Presiserer EO-U58 for et krav med fast beløp etter EO-U65 og EO-U66, og GFK-U38 for nettobeløpet. I tråd med EO-U59 regel 1. Leses sammen med EO-U72, som sier at byggherren i tillegg kan avslå hele kravet, så fradraget står. Bygges i #3253.'''
+Endrer EO-U59 regel 7, som sier at kravposten ikke får en egen post, for form 3. Presiserer EO-U58 for et krav med fast beløp etter EO-U65 og EO-U66, og GFK-U38 for nettobeløpet. I tråd med EO-U59 regel 1. Leses sammen med EO-U72, som sier at byggherren i tillegg kan avslå hele kravet, så fradraget står. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3253.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47340,7 +47340,7 @@ forhold = [
   { art = "utvider", vedtak = "eo-u71" },
 ]
 folge = '''
-«Svaret ditt på spørsmål 1» i ledd 2 er EO-U71. Endrer EO-U63 for et fradrag som skal stå, som byggherren etter EO-U63 fører på nytt. Endrer EO-U59 regel 1, 2, 4, 5 og 7, og EO-U61 der et avslag teller som 0 kr. Utsagnet regel 6 tredje kulepunkt krever for hver bestridelse, kan være et avslag som lar posten, fradraget eller dagene stå. Endrer KA-U88 punkt 4 og designdelen, som sier at beløpet er 0 kr, for et krav mot det totalentreprenøren bestrider. Presiserer EO-U49 punkt 36, 39 og 40. Utvider EO-U71 med at byggherren kan avslå hele kravet mot et fradrag uten beløp. Bygges i #3280 og #3253.'''
+«Svaret ditt på spørsmål 1» i ledd 2 er EO-U71. Endrer EO-U63 for et fradrag som skal stå, som byggherren etter EO-U63 fører på nytt. Endrer EO-U59 regel 1, 2, 4, 5 og 7, og EO-U61 der et avslag teller som 0 kr. Utsagnet regel 6 tredje kulepunkt krever for hver bestridelse, kan være et avslag som lar posten, fradraget eller dagene stå. Endrer KA-U88 punkt 4 og designdelen, som sier at beløpet er 0 kr, for et krav mot det totalentreprenøren bestrider. Presiserer EO-U49 punkt 36, 39 og 40. Utvider EO-U71 med at byggherren kan avslå hele kravet mot et fradrag uten beløp. [Regnetabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#regnetabellen) viser eksempler. Teksten her gjelder ved motstrid. Bygges i #3280 og #3253.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47377,7 +47377,7 @@ forhold = [
   { art = "endrer", vedtak = "gr-u40" },
 ]
 folge = '''
-Endrer KA-U52 punkt 3, HF-U23 punkt 9, KA-U88 punkt 7 og 8 og GR-U40 punkt 2 for forholdet. For vederlag og frist står de. KA-U90, GR-U41 og HF-U35 punkt 5 og 9 står. Svaret 06.11 om påberopelsen ([PR #1650](https://github.com/khjohns/endringsmeldinger/pull/1650)) er ikke ført som en egen post. Bygges i #1651.'''
+Endrer KA-U52 punkt 3, HF-U23 punkt 9, KA-U88 punkt 7 og 8 og GR-U40 punkt 2 for forholdet. For vederlag og frist står de. KA-U90, GR-U41 og HF-U35 punkt 5 og 9 står. Svaret 06.11 om påberopelsen ([PR #1650](https://github.com/khjohns/endringsmeldinger/pull/1650)) er ikke ført som en egen post. [Tegningen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#tegningen) viser gangen. Teksten her gjelder ved motstrid. Bygges i #1651.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -47537,7 +47537,7 @@ forhold = [
   { art = "presiserer", vedtak = "eo-u62" },
 ]
 folge = '''
-«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 for forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. Bygges i #3254.'''
+«Spørsmål 2» i siste setning er KA-U92. Endrer OV-U123 punkt 10, og punkt 16 for forholdet, og presiserer punkt 5. EO-U54, EO-U68, EO-U70, OV-U123 punkt 6, 11, 14 og 17, MM-U50 punkt 8 og 19 og MM-U2 står. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md#beslutningstabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3254.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
