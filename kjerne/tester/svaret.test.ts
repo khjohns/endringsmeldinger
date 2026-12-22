@@ -31,25 +31,17 @@ import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
   AVGJORT,
-  beloepene,
   BEGRUNNELSE,
   BESKRIVELSE,
   type Data,
   FORBEHOLD_FOR,
   FRISTKRAV,
   FRIST_FULLT,
-  HINDRET,
-  INNLEDNING_FRIST,
-  INNLEDNING_VEDERLAG,
   KLAR_OVER,
-  METODE_JA,
   PAABEROPELSE,
-  SPESIFISERING_JA,
   VEDERLAG_DELVIS,
-  iDelen,
   kr,
   laast,
-  iOrdinaerForm,
   sak,
   sakMedKrav,
   svar,
@@ -936,21 +928,6 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     ]);
   });
 
-  it('i et samlet svar i den ordinære formen står spesifiseringen i tide foran hindringen, som har et lag (LV-U89, LV-U85 punkt 2)', () => {
-    const s = sakMedKrav();
-    s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent', false)] });
-    const rad = iOrdinaerForm(() =>
-      s.send('BH', {
-        type: 'brev',
-        svar: [vederlag(s), svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
-      })
-    );
-    const temaene = tekst(rad).flatMap(
-      (a) => /(Spesifiseringen|Hindringen)/.exec(a.overskrift ?? '')?.[0] ?? []
-    );
-    expect(temaene).toEqual(['Spesifiseringen', 'Hindringen']);
-  });
-
   it.each([
     ['avslått', 'avslaatt', true, 'pålegget innebærer en endring (del 1)'],
     [
@@ -1108,25 +1085,13 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
  */
 describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
   type Sak = ReturnType<typeof sak>;
-  /** GR-U34 og GR-U43: forbeholdet i punktet «Forbehold» i et brev som også svarer på fristen. */
-  const forbeholdet =
-    'Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.';
   const medForbeholdet = [
     FORHOLDET_UBESVART,
     `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,
     '3 Forbehold\n\nByggherrens forbehold',
   ];
-  /**
-   * LV-U78: punktet for kravposten med metoden, nummer `n`, og LV-U97 punkt 1–3: tabellen med
-   * beløpet i punktet etter.
-   */
-  const punktene = (n: number, beloep = '100 000') => [
-    `${n}. P1 Ny fundamentering (punkt\u00a034.1.1)\n\n${METODE_JA}`,
-    beloepene(n + 1, ['Godkjent'], ['P1 Ny fundamentering', kr('125 000'), kr(beloep)]),
-  ];
   const vederlag = (s: Sak) =>
     svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]);
-  const frist = (s: Sak) => svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]);
   const forhold = (s: Sak, resultat: string) =>
     svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: true });
 
@@ -1159,24 +1124,6 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
       '3 Forbehold\n\nByggherrens forbehold',
     ]);
     expect(tekst.join('\n')).not.toMatch(/avsl/);
-  });
-
-  it('svar på vederlag og frist i den ordinære formen har forbeholdet én gang, i punktet «Forbehold» sist i brevet (LV-U81, arbeidsvalget S2 i #1239)', () => {
-    const s = sakMedKrav();
-    const rad = iOrdinaerForm(() => s.send('BH', { type: 'brev', svar: [vederlag(s), frist(s)] }));
-    // LV-U80: hvert svar begynner med en overskrift, og punktene er nummerert gjennom brevet.
-    // LV-U81: forbeholdet om forholdet først, så byggherrens forbehold for hvert svar i et eget
-    // avsnitt med ledeteksten sin.
-    expect(laast(rad)).toEqual([
-      iDelen('vederlag', INNLEDNING_VEDERLAG),
-      ...punktene(1),
-      iDelen('frist', INNLEDNING_FRIST),
-      HINDRET(3).replace('(punkt\u00a033.1)', '(NS 8407 punkt\u00a033.1)'),
-      `4. Spesifiseringen av kravet (punkt\u00a033.6.1)\n\n${SPESIFISERING_JA}`,
-      '5. Dagene for frist Sluttfristen\n\nFor frist Sluttfristen godkjenner byggherren 20 dager.',
-      `6. Forbehold\n\n${forbeholdet}\n\n${FORBEHOLD_FOR.vederlag}`,
-      FORBEHOLD_FOR.frist,
-    ]);
   });
 
   it('kontrollsak: med forholdet godkjent i samme brev har svaret ikke forbeholdet', () => {

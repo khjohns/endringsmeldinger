@@ -152,9 +152,6 @@ export const JOURNALRADEN: Lesbar[] = [
     'godkjent begrenset',
     ['spor/vederlag/format.ts:beloepILaget'],
   ],
-  // OV-U31, LV-U97: tabellen over beløpene leser beløpet per post og lag i utregningen i svaret.
-  ['Svar', 'frosset svar', 'utregning', ['frosset/brevtekst.ts:svarpunkter']],
-  ['spor/vederlag/format.ts', 'rad', 'beloepeneILagene', ['spor/vederlag/tekst.ts:oversikt']],
   // #2242: kommandoen og utregningen lager standpunktene i fristen av vurderingene likt.
   ['spor/frist/frysing.ts', 'rad', 'standpunkterIFristen', ['spor/frist/kommando.ts']],
   [

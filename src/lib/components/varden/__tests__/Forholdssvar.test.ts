@@ -205,7 +205,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     const varselet = screen.getByRole('heading', { name: 'Varselet om endring' });
     const varselpunktet = within(varselet.closest('section')!);
     await radio('Ja, varselet kom for sent');
-    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet etter punkt\s32\.2/ });
+    const grunn = varselpunktet.getByRole('textbox', { name: /Varselet punkt\s32\.2/ });
     await fireEvent.input(grunn, { target: { value: 'Varselet kom tre uker etter pålegget.' } });
     await radio('Enig');
     expect(screen.getByRole('textbox', { name: /Varselet punkt\s32\.2/ })).toHaveValue(

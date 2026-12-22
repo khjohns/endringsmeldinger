@@ -17,7 +17,7 @@ import { dokumenterI } from '#kjerne/format/leser.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { ikkeGittIBrevet, utenRegistrertVarselForPosten } from '#lib/kjernesak/vederlagskrav.ts';
+import { utenRegistrertVarselForPosten } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevet, paaberopteVarsler } from '#lib/components/varden/lesing.ts';
 import { STILLING } from '#lib/components/varden/tekster/handlingene.ts';
 import { oppgivelsestekst } from '#lib/components/varden/tekster/index.ts';
@@ -99,10 +99,8 @@ describe.each([
     );
     // Skjemaet: ordene før svaret sendes (`Vederlagssvar.svelte`).
     expect(utenRegistrertVarselForPosten(foer, krav, p1.id)).toBe(ordene === GITT);
-    // Visningen og oppgivelsen: ordene i brevet som er sendt.
-    expect(ikkeGittIBrevet(etter, svaret.dokument, 'P1')).toBe(true);
     // Aksepten (`Sporlesing.svelte`).
-    const paaberopt = paaberopteVarsler(svaret, etter.spor.vederlag.krav, etter);
+    const paaberopt = paaberopteVarsler(svaret, etter.spor.vederlag.krav);
     expect(paaberopt).toEqual([{ hjemmel: '34.4', ikkeGitt: true }]);
     expect(
       STILLING.omfatter(paaberopt[0]!.hjemmel, 'vederlag', paaberopt[0]!.ikkeGitt).replaceAll(
@@ -120,8 +118,7 @@ describe.each([
     expect(brevteksten(etter, oppgitt)).toMatch(
       /Byggherren gir opp innsigelsen i brev \d+ av \d+\. \p{L}+ \d{4} mot varselet før oppstart av regningsarbeidet\./u
     );
-    const ikkeGitt = ikkeGittIBrevet(medInnsigelsen, iBrevet, 'P1');
-    expect(oppgivelsestekst('34.4', brevet(etter, iBrevet)!, true, 'P1', ikkeGitt)).toMatch(
+    expect(oppgivelsestekst('34.4', brevet(etter, iBrevet)!, true, 'P1')).toMatch(
       new RegExp(`for P1 ${GITT}$`)
     );
   });

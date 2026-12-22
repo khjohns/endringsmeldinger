@@ -123,7 +123,11 @@ function cellen(e: Element): Blankettcelle {
     tekst: kopi.querySelector('[data-vis]')
       ? leddene(kopi, false)
       : e.matches('.sammendrag td') && kopi.querySelector('b')
-        ? leddene(kopi)
+        ? // Tallet er uthevet i prototypen og et eget ledd uten standpunkt i brevet (#3165).
+          leddene(kopi).flatMap((l) => {
+            const [verdi] = l.art === 'tekst' && l.standpunkt ? verdien(l.tekst) : [];
+            return verdi && verdi.art !== 'tekst' ? [verdi] : [l];
+          })
         : verdien(tekst),
     ...(merke ? { merke } : {}),
     ...(tillegg ? { tillegg: teksten(tillegg) } : {}),

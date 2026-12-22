@@ -42,6 +42,7 @@ import {
   svarMedPoster,
   svarMedToFrister,
   svarMedTreInnsigelser,
+  samletBrev,
   svarUtenGrunnlag,
 } from './blankettbrev.ts';
 
@@ -271,6 +272,7 @@ interface Tegnet {
   y: number;
   tekst: string;
   artefakt: boolean;
+  vekt: string;
 }
 
 /** Tegner brevet på et lerret der hvert tegn er halvparten så bredt som skriftstørrelsen. */
@@ -286,7 +288,15 @@ function plassert(rad: Journalrad, bunn = 80): Tegnet[] {
     stoerrelse: 10.5,
     maal: (t, stil) => [...t].length * stil.str * 0.5,
     tekst: (tekst, x, y, stil) =>
-      void ut.push({ side, x, y, tekst, artefakt, hoeyre: x + l.maal(tekst, stil) }),
+      void ut.push({
+        side,
+        x,
+        y,
+        tekst,
+        artefakt,
+        hoeyre: x + l.maal(tekst, stil),
+        vekt: stil.vekt,
+      }),
     flate: () => {},
     strek: () => {},
     skille: () => {},
@@ -333,6 +343,23 @@ describe('plasseringen av rutene på sidene', () => {
     );
     expect(new Set(krevd.map((t) => t.hoeyre.toFixed(2))).size).toBe(1);
     expect(finn(tegnet, '140 000 kr').x).toBeGreaterThan(krevd[0]!.hoeyre);
+  });
+
+  it('sammendraget av kravene har tallene uthevet til høyre, på linjen til fristen (BL-11, #3165)', () => {
+    const tegnet = plassert(samletBrev());
+    const [beloepet, dagene] = [finn(tegnet, '36 000 kr'), finn(tegnet, '3 dager')];
+    expect(dagene.hoeyre).toBeCloseTo(beloepet.hoeyre);
+    expect([beloepet.vekt, dagene.vekt]).toEqual(['halvfet', 'halvfet']);
+    const navnet = finn(tegnet, 'Ferdigstillelse');
+    expect(navnet.y).toBe(dagene.y);
+    expect(navnet.vekt).toBe('normal');
+  });
+
+  it('tabellen for fristene i kravet har dagene uthevet, og navnet i vanlig vekt (#3165)', () => {
+    const tegnet = plassert(samletBrev());
+    const vekten = (tekst: string) => tegnet.filter((t) => t.tekst.startsWith(tekst)).at(-1)!.vekt;
+    expect(vekten('3 dager')).toBe('halvfet');
+    expect(vekten('Ferdigstillelse')).toBe('normal');
   });
 
   it('setter hvert svar i raden til fristen, med vilkåret over kolonnen (BL-5)', () => {

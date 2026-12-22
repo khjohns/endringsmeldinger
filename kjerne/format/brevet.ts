@@ -17,9 +17,6 @@ export const FORBEHOLDET = 'forbehold';
 /** U-6 i BF-37: punktet for hvert varsel i et brev med flere varsler. */
 export const VARSELPUNKTET = 'varsel';
 
-/** U-3 i BF-47: punktet med forespørselen etter punkt 33.6.2. Forbeholdet står i `FORBEHOLDET`. */
-export const FORESPOERSELEN = 'foresporsel';
-
 /** EO-U49 punkt 20: punktene i brevet med endringsordren, i rekkefølgen i brevet. */
 export const ENDRINGSORDREPUNKTENE = [
   'endringen',

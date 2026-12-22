@@ -83,10 +83,15 @@
     type Vederlagsvarselhjemmel,
   } from './vederlagsvarsel';
   import Fristkrav from './Fristkrav.svelte';
-  import { startvalg as fristkravstart, type Fristkravvalg } from './fristkrav';
+  import {
+    kravetEtterVarselet,
+    tilKravet,
+    tilVarselet,
+    startvalg as fristkravstart,
+    type Fristkravvalg,
+  } from './fristkrav';
   import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
   import {
-    erTomKorrespondanse,
     leggTilISaken,
     svaretLagtTilErstatter,
     tomKorrespondanse,
@@ -751,8 +756,11 @@
   function sendt(k: Kontroll, s: Spor) {
     if (k.utkastet) tomtUtkast(k.utkastet);
     if (k.tilbake.art === 'varselsvar') tomtVarselsutkast(k.tilbake.gjelder);
-    else if (k.tilbake.art === 'vederlagskrav' && utkastene.vederlagskrav?.hva === 'varsel')
+    // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
+    else if (k.tilbake.art === 'vederlagskrav' && k.kommando.type === 'send_varsel')
       etterVarslene();
+    else if (k.tilbake.art === 'fristkrav' && k.kommando.type === 'send_varsel')
+      etterFristvarselet();
     else if (erUtkastnavn(k.tilbake.art)) {
       tom(k.tilbake.art);
       fjernSkjemautkast(s, k.tilbake.art);
@@ -1061,7 +1069,7 @@
     } else if (valgt === 'frist') {
       // `utenfor` i utkastet står; skjemaet ser bort fra det når kravet legges til.
       if (!eldreKrav(u, 'frist', lagtTil.valg.korrespondanse.dato))
-        utkastene.fristkrav = { ...(utkastene.fristkrav ?? fristkravstart(u)), hva: 'krav' };
+        utkastene.fristkrav = tilKravet(utkastene.fristkrav ?? fristkravstart(u));
       aapneUtkast({ art: 'fristkrav', fraKorrespondansen: true });
     } else {
       // Varslene i utkastet står; kravet lagt til fylles ut i kravskjemaet (BF-49).
@@ -1206,19 +1214,41 @@
     utkastene.vederlagskrav = { ...v, hva: 'varsel', varsling };
   }
   /**
-   * Varslene er sendt eller registrert. Har TE skrevet i kravet, står utkastet til kravet, og
-   * ellers forkastes det (U-1 i BF-37).
+   * Varslene er sendt, registrert eller forkastet. Har TE skrevet i kravet, står utkastet til
+   * kravet, og ellers forkastes det (U-1 i BF-37). Svaret er `true` når kravet står.
    */
-  function etterVarslene() {
+  function etterVarslene(): boolean {
     const v = utkastene.vederlagskrav;
     const kravet = (x: Kravvalg) =>
       JSON.stringify([x.poster, x.saerskilt, x.trekkerSaerskilt ?? false, x.forbehold]);
     if (v && u && kravet(v) !== kravet(vederlagskravstart(u))) {
       utkastene.vederlagskrav = { ...v, hva: 'krav', varsling: undefined };
-      return;
+      return true;
     }
     tom('vederlagskrav');
     fjernUtkast('vederlag', 'vederlagskrav');
+    return false;
+  }
+
+  /** Som `etterVarslene`, for varselet etter punkt 33.4 alene. */
+  function etterFristvarselet(forkastet = false): boolean {
+    const v = utkastene.fristkrav;
+    const kravet =
+      v && u ? kravetEtterVarselet(v, u, forkastet ? (v.utenforIKravet ?? null) : null) : null;
+    if (kravet) {
+      utkastene.fristkrav = kravet;
+      return true;
+    }
+    tom('fristkrav');
+    fjernUtkast('frist', 'fristkrav');
+    return false;
+  }
+
+  /** Varselet er forkastet. TE kommer tilbake til kravet når utkastet til det står (#3223). */
+  async function forkastVarselet(kravetStaar: boolean) {
+    if (!kravetStaar) return tilSaken(MOTTATT.forkastet, 'forkastet');
+    melding = { tekst: MOTTATT.varseletForkastet, art: 'forkastet' };
+    await fokuser(() => meldingen);
   }
 
   /**
@@ -1228,17 +1258,7 @@
   function fristskjema(hva: Fristkravvalg['hva'], registrer = false) {
     if (u) {
       const v = utkastene.fristkrav ?? fristkravstart(u);
-      utkastene.fristkrav = {
-        ...v,
-        hva,
-        // «Send varsel» sender fra løsningen, og registrerer ikke et varsel som er påbegynt.
-        // En registrering TE ikke har fylt ut, blir ikke et varsel gitt før i kravet.
-        utenfor: registrer
-          ? (v.utenfor ?? tomKorrespondanse())
-          : hva === 'varsel' || (v.utenfor && erTomKorrespondanse(v.utenfor))
-            ? null
-            : v.utenfor,
-      };
+      utkastene.fristkrav = hva === 'varsel' ? tilVarselet(v, registrer) : tilKravet(v);
     }
     aapneUtkast({ art: 'fristkrav' });
   }
@@ -1535,7 +1555,7 @@
       {kjernesak}
       {u}
       bind:valg={utkastene.vederlagskrav.varsling}
-      onforkast={() => forkastKravet('vederlag')}
+      onforkast={() => forkastVarselet(etterVarslene())}
       onbrevkontroll={(k) => tilKravkontroll('vederlag', k, true)}
       onregistrert={() => {
         etterVarslene();
@@ -1563,6 +1583,7 @@
         aapneUtkast({ art: 'kunnskapsdato', gjelder });
       }}
       onvarsle={(registrer, hjemmel = foersteVarsel(kjernesak.handlinger, registrer)) => {
+        melding = null;
         if (hjemmel) vederlagsvarsel(hjemmel, registrer);
       }}
     />
@@ -1570,29 +1591,34 @@
 {/snippet}
 
 {#snippet fristkrav(u: Utledning)}
-  <Fristkrav
-    {kjernesak}
-    {u}
-    {sakslenke}
-    ontilSporet={tilSporet}
-    lagtTil={lagtTilI('frist', 'krav')}
-    onavbrudd={() => leggTilUtenSkjemaet('frist', 'krav')}
-    onendre={tilKorrespondansen}
-    onlagttil={() =>
-      lagtTilKvittering(LEGG_TIL.lagtTil.krav, utkastetStaar('frist') ? null : 'frist')}
-    bind:valg={utkastene.fristkrav}
-    onforkast={() => forkastKravet('frist')}
-    onbrevkontroll={(k) => tilKravkontroll('frist', k)}
-    onregistrert={() => {
-      tom('fristkrav');
-      fjernUtkast('frist', 'fristkrav');
-      return tilSaken(FRISTKRAV.registrert, 'sendt');
-    }}
-    onrett={(gjelder) => {
-      melding = null;
-      aapneUtkast({ art: 'retting', gjelder });
-    }}
-  />
+  <!-- Feilene i varselet alene følger ikke med til kravet. -->
+  {#key utkastene.fristkrav?.hva ?? 'krav'}
+    <Fristkrav
+      {kjernesak}
+      {u}
+      {sakslenke}
+      ontilSporet={tilSporet}
+      lagtTil={lagtTilI('frist', 'krav')}
+      onavbrudd={() => leggTilUtenSkjemaet('frist', 'krav')}
+      onendre={tilKorrespondansen}
+      onlagttil={() =>
+        lagtTilKvittering(LEGG_TIL.lagtTil.krav, utkastetStaar('frist') ? null : 'frist')}
+      bind:valg={utkastene.fristkrav}
+      onforkast={() =>
+        utkastene.fristkrav?.hva === 'varsel' && !lagtTilI('frist', 'krav')
+          ? forkastVarselet(etterFristvarselet(true))
+          : forkastKravet('frist')}
+      onbrevkontroll={(k) => tilKravkontroll('frist', k)}
+      onregistrert={() => {
+        etterFristvarselet();
+        return tilSaken(FRISTKRAV.registrert, 'sendt');
+      }}
+      onrett={(gjelder) => {
+        melding = null;
+        aapneUtkast({ art: 'retting', gjelder });
+      }}
+    />
+  {/key}
 {/snippet}
 
 {#snippet forholdssvar(u: Utledning)}

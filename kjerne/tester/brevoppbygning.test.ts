@@ -10,18 +10,15 @@ import { utledJournal } from '../sakstyper/register.ts';
 import type { Avsnitt, Brevhode, Journalrad, Krav, Tittelopplysninger } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
-  FRIST_FULLT,
-  iOrdinaerForm,
   KOE_17,
   PAABEROPELSE,
   TREKKET,
   VEDERLAGSKRAVET,
-  VEDERLAG_DELVIS,
   sak,
   sakMedKrav,
-  svar,
   tekst,
 } from './brevsak.ts';
+import { lagretSamletSvar } from './lagretordinaert.ts';
 
 const tittelopplysninger: Tittelopplysninger = {
   sak: KOE_17,
@@ -118,21 +115,6 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     }
   );
 
-  /**
-   * Byggherrens svar på vederlaget og fristen i den ordinære formen, med tabellen over
-   * beløpene i punktet `oversikt` og kravposten i punktet `P1`.
-   */
-  const svarMedFristen = (s: ReturnType<typeof sakMedKrav>) =>
-    iOrdinaerForm(() =>
-      s.send('BH', {
-        type: 'brev',
-        svar: [
-          svar('vederlag', s.krav('vederlag'), ...VEDERLAG_DELVIS),
-          svar('frist', s.krav('frist'), ...FRIST_FULLT),
-        ],
-      })
-    );
-
   /** Et vederlagskrav med en kravpost etter regningsarbeid. */
   const kravMedRegning = () => {
     const s = sak();
@@ -169,8 +151,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     });
   });
 
-  it('skriver tabellen under overskriften i svaret fra samme kilde som låst tekst (MM-U57, LV-U2)', () => {
-    const brev = svarMedFristen(sakMedKrav());
+  it('leser tabellen under overskriften i et lagret svar i den ordinære formen (MM-U57, LV-U2)', () => {
+    const brev = lagretSamletSvar(sakMedKrav());
     const oversikt = tekst(brev).find((a) => a.punkt === 'oversikt')!;
     expect(oversikt.oppbygning?.art).toBe('tabell');
     expect(oversikt.laast.startsWith(`${oversikt.overskrift}\n\nPost\t`)).toBe(true);
@@ -284,12 +266,10 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     ).toMatchObject({ art: 'ukjent', grunn: expect.stringContaining('ulike saker') });
   });
 
-  it('leser kravpostens plass og tekst fra delene i et punkt med en del for kravposten (KA-U53, LV-U71)', () => {
-    const brev = svarMedFristen(sakMedKrav());
+  it('leser et lagret punkt med en del for kravposten (KA-U53)', () => {
+    const brev = lagretSamletSvar(sakMedKrav());
     const avsnittene = tekst(brev);
     const post = avsnittene.find((a) => a.punkt === 'P1')!;
-    // Brevet løsningen skriver nå, har posten i overskriften og ingen del for kravposten (#2857).
-    expect(punkteneMedBegrunnelse([post])[0]).not.toHaveProperty('kravpost');
     const utenOverskrift = { ...post };
     delete utenOverskrift.overskrift;
     const endret = medFormat2(brev, {
@@ -312,14 +292,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
           : a
       ) satisfies Avsnitt[],
     });
-    const lest = les(endret);
-    expect(lest.art).toBe('dokument');
-    if (lest.art !== 'dokument') return;
-    expect(punkteneMedBegrunnelse(lest.dokument.brevtekst!).find((p) => p.punkt === 'P1')).toEqual({
-      punkt: 'P1',
-      foerstIPunktet: 'Arbeidspost 1: Fundamentet endres.',
-      kravpost: 'Arbeidspost 1: Fundamentet endres.',
-    });
+    expect(les(endret).art).toBe('dokument');
   });
 
   /** Brevteksten med punktet for tabellen byttet ut med `ny` (LV-U97 punkt 1). */
@@ -327,7 +300,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
     tekst(brev).map((a) => (a.punkt === 'oversikt' ? ny : a));
 
   it('kontrollerer postnøklene mot de lagrede tabellradene (OV-U73)', () => {
-    const brev = svarMedFristen(sakMedKrav());
+    const brev = lagretSamletSvar(sakMedKrav());
     const [foerste] = tekst(brev);
     const rader = [
       ['Kravpost', 'Godkjent beløp'],
@@ -398,7 +371,7 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
 
   it('forstår saken med oversikt og kravposttekst uten oppbygning i format 1 (#2547)', () => {
     const s = sakMedKrav();
-    const brev = svarMedFristen(s);
+    const brev = lagretSamletSvar(s);
     // Kravet slik et brev i format 1 har det, med tabellen som låst tekst.
     const gjelder = s.krav('vederlag');
     const krav = somFormat1(s.journal[2]!);
@@ -443,11 +416,8 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       art: 'dokument',
       dokument: { brevtekst },
     });
-    // LV-U97 punkt 6: tabellen i kravet står uten oppbygning i format 1, og tar ingen begrunnelse.
+    // LV-U97 punkt 6: tabellen i kravet står uten oppbygning i format 1.
     expect(lest.journal[2]!.art).toBe('dokument');
-    const punktene = punkteneMedBegrunnelse(tekst(krav));
-    expect(punktene.map((p) => p.punkt)).toEqual(['beloepene', 'tilbud']);
-    expect(punktene[0]).not.toHaveProperty('kravpost');
   });
 
   it('i format 1: en overskrift som ikke står først, gjør saken ikke forstått (LV-U70, MM-U2)', () => {

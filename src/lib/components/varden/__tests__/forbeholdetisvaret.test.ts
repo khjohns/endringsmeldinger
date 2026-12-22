@@ -1,6 +1,5 @@
 /**
- * Forbeholdet om ubesvart forhold (GR-U34, GR-U45) leses likt av et brev i blankettform og et i
- * ordinær form, og partens eget forbehold er ikke det forbeholdet (BL-8, BL-10).
+ * Forbeholdet om ubesvart forhold (GR-U34, GR-U45) leses av forutsetningen i «Forholdet», og partens eget forbehold er ikke det forbeholdet (BL-8, BL-10).
  */
 import { expect, it } from 'vitest';
 import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
@@ -24,7 +23,6 @@ it.each<[string, Avsnitt, boolean]>([
   ['forutsetningen i «Forholdet» i en blankett', avsnitt(FORHOLDET, [FORUTSETNINGEN]), true],
   ['det tidligere svaret i «Forholdet» i en blankett', avsnitt(FORHOLDET, [TIDLIGERE_SVAR]), false],
   ['byggherrens eget forbehold i en blankett', avsnitt(FORBEHOLDET, [PARTENS]), false],
-  ['punktet med forbeholdet i den ordinære formen', avsnitt(FORBEHOLDET), true],
 ])('%s', (_, a, forventet) => {
   const u = { svar: { svar: { forholdssvaret: null } } } as unknown as Utledning;
   const svar = { id: 'svar', paaberopelse: 'krav' } as Svar;

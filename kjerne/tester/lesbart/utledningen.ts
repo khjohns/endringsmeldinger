@@ -340,13 +340,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'varseletForKravposten',
     ['utledning/utled.ts:utledSporene', 'spor/vederlag/kommando.ts:varselForKravposteneISvaret'],
   ],
-  // VS-U121: kravpostene i svaret på kravet uten registrert varsel.
-  [
-    'spor/vederlag/utledning.ts',
-    'relasjon',
-    'utenRegistrertVarselForPosten',
-    ['spor/vederlag/kommando.ts:utenRegistrertVarsel'],
-  ],
   ['utledning/kontroller.ts:kontrollerRettingene(elementer)', 'relasjon', '*'],
   [
     'utledning/typer.ts:Element',

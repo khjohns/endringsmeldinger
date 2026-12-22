@@ -7,7 +7,6 @@
 
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { etikett, plassene } from '#kjerne/frosset/byggeklosser.ts';
-import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
 import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
@@ -19,7 +18,7 @@ import {
   type InnsigelseIVederlaget,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
-import { BREVTEKSTEN_I_VEDERLAGET } from '#kjerne/spor/vederlag/tekst.ts';
+import { postenISvaret } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Avsnitt, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Brevet, Brevref } from './lesing';
@@ -210,7 +209,7 @@ export function lageneISvaret(
   const posteneI = (lag: number) =>
     svar.spor === 'vederlag'
       ? svar.standpunkter.flatMap((x) =>
-          plass.standpunkt(x.id).lag === lag ? [BREVTEKSTEN_I_VEDERLAGET.posten(x)] : []
+          plass.standpunkt(x.id).lag === lag ? [postenISvaret(x)] : []
         )
       : [];
   for (const l of lagene.slice(1)) {
@@ -227,7 +226,7 @@ export function lageneISvaret(
   if (svar.spor === 'vederlag')
     for (const l of lagene)
       for (const x of l.standpunkter) {
-        const v = vilkaaretFor(lagene, l.lag, BREVTEKSTEN_I_VEDERLAGET.posten(x.standpunkt));
+        const v = vilkaaretFor(lagene, l.lag, postenISvaret(x.standpunkt));
         const egne = v?.vilkaar.filter((i) => i.art !== 'beregningsregel') ?? [];
         if (egne.some((i) => !l.vilkaar.includes(i)))
           x.vilkaar = { vilkaar: egne, heller: v!.heller };
@@ -256,11 +255,11 @@ const innsigelseneI = (
   ...l.standpunkter.flatMap(({ standpunkt }) => innsigelsen(standpunkt, innsigelsenI, vederlag)),
 ];
 
-/** Forbeholdet om ubesvart forhold: et eget punkt, eller en forutsetning i «Forholdet» i en blankett (BL-10). */
+/** Forbeholdet om ubesvart forhold er en forutsetning i «Forholdet» (BL-10). */
 const harForbeholdet = ({ punkt, oppbygning }: Pick<Avsnitt, 'punkt' | 'oppbygning'>): boolean =>
-  oppbygning?.art === 'blankett'
-    ? punkt === FORHOLDET && oppbygning.ruter.some((r) => r.art === 'forutsetning')
-    : punkt === FORBEHOLDET;
+  punkt === FORHOLDET &&
+  oppbygning?.art === 'blankett' &&
+  oppbygning.ruter.some((r) => r.art === 'forutsetning');
 
 /**
  * Svaret ble gitt mens forholdet ikke var besvart, og brevet har punktet med forbeholdet (GR-U34):

@@ -12,7 +12,13 @@ import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
-import { korrespondansefeilene, registreringen, type Korrespondansevalg } from './korrespondansen';
+import {
+  erTomKorrespondanse,
+  korrespondansefeilene,
+  registreringen,
+  tomKorrespondanse,
+  type Korrespondansevalg,
+} from './korrespondansen';
 import { vedleggskart } from './nysak';
 import { FRISTKRAV } from './tekster';
 import type { Mangel } from './mangler';
@@ -38,6 +44,8 @@ export interface Fristkravvalg {
   hva: 'krav' | 'varsel';
   /** Varselet gitt før, utenfor løsningen (U-6), eller `null` når brevet er varselet. */
   utenfor: Korrespondansevalg | null;
+  /** `utenfor` i utkastet til kravet, mens skjemaet har varselet alene (#3223). */
+  utenforIKravet?: Korrespondansevalg | null;
   /** Svaret på forespørselen etter punkt 33.6.2: dagene (a) eller begrunnelsen (b) (U-11). */
   bokstav: 'a' | 'b';
   frister: Fristpostvalg[];
@@ -89,6 +97,63 @@ export function startvalg(u: Utledning, eldre: Eldrekrav | null = null): Fristkr
     })),
     begrunnelse: '',
   };
+}
+
+/** Det TE fyller ut i kravet. Uten fristtabell velger skjemaet `annen` for en tom frist. */
+const utfyllingen = (v: Fristkravvalg) =>
+  JSON.stringify([
+    v.frister.map((p) => [
+      p.id,
+      p.frist === 'annen' && !p.nummer && !p.navn ? null : p.frist,
+      p.nummer,
+      p.navn,
+      p.dager,
+      p.trukket,
+    ]),
+    v.bokstav,
+    v.begrunnelse,
+    v.grunnB,
+    v.forbehold,
+  ]);
+
+const skrevet = (x: Korrespondansevalg | null | undefined) =>
+  x && !erTomKorrespondanse(x) ? x : null;
+
+/**
+ * Utkastet med varselet alene i skjemaet. `registrer` gir feltene for et varsel sendt utenfor
+ * løsningen, og ellers registreres ikke et varsel som er påbegynt. Det kravet har om et varsel
+ * gitt før, tas vare på.
+ */
+export const tilVarselet = (v: Fristkravvalg, registrer: boolean): Fristkravvalg => ({
+  ...v,
+  hva: 'varsel',
+  utenforIKravet: skrevet(
+    v.hva === 'krav'
+      ? v.utenfor && { ...v.utenfor, vedlegg: [...v.utenfor.vedlegg] }
+      : v.utenforIKravet
+  ),
+  utenfor: registrer ? (v.utenfor ?? tomKorrespondanse()) : null,
+});
+
+/**
+ * Utkastet med kravet i skjemaet, med varselet gitt før. En registrering TE ikke har fylt ut,
+ * blir ikke et varsel gitt før i kravet.
+ */
+export const tilKravet = (v: Fristkravvalg): Fristkravvalg => ({
+  ...v,
+  hva: 'krav',
+  utenfor: skrevet(v.utenfor) ?? skrevet(v.utenforIKravet),
+  utenforIKravet: undefined,
+});
+
+/** Utkastet til kravet når varselet alene er sendt, registrert eller forkastet (#3223). */
+export function kravetEtterVarselet(
+  v: Fristkravvalg,
+  u: Utledning,
+  utenfor: Korrespondansevalg | null = null
+): Fristkravvalg | null {
+  if (!utenfor && utfyllingen(v) === utfyllingen(startvalg(u))) return null;
+  return { ...v, hva: 'krav', utenfor, utenforIKravet: undefined };
 }
 
 /** Fristene som står i kravet, uten dem TE trekker. */

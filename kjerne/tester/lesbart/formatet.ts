@@ -424,12 +424,7 @@ export const FORMATET: Lesbar[] = [
   ],
   // HF-U23: akseptfristen i svaret, som brevet ved aksepten sammenlikner med dagen den sendes.
   ['format/leser.ts', 'kontekst', 'registrertDato', ['frosset/brevtekst.ts:utsagnstekst']],
-  [
-    'Svar',
-    'utsagn',
-    'akseptfrist',
-    ['frosset/brevtekst.ts:utsagnstekst', 'frosset/brevtekst.ts:akseptfristpunktet'],
-  ],
+  ['Svar', 'utsagn', 'akseptfrist', ['frosset/brevtekst.ts:utsagnstekst']],
   [
     'regler/akseptfrist.ts',
     'regelsett',

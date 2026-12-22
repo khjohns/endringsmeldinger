@@ -200,7 +200,7 @@ function kontrollerSvar(
         paaberopelse,
         foresporsel: foresporselForFristsvar(u),
         // VS-U80, VS-U81, VS-U119: innsigelsene fra svarene før, som i frysingen (OV-U104).
-        staar: innsigelseneFoer(p, s.spor),
+        staar: innsigelseneFoer(p, s.spor, krav.id),
         lagtTil: sendt !== null,
       },
       regler
@@ -266,11 +266,11 @@ function kontrollerSvaretPaaVarselet(
  * predikatet, terskelen og teksten har ett hjem (#2821).
  */
 export function utenInnsigelseAvvisning(
-  svarene: readonly { spor: Spor; standpunkter: Standpunkt[] }[],
+  svarene: readonly { spor: Spor; gjelder?: string; standpunkter: Standpunkt[] }[],
   p: SakenPaaDagen
 ): Avvisning | null {
   return svarene.length &&
-    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x.spor, p)))
+    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x, p)))
     ? avvis(
         'INGEN_INNSIGELSE',
         'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
@@ -301,7 +301,11 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
  * justeringen etter § 34.3.3. «I tide» uten påberopelse før står ikke i brevet (VS-U108).
  * Eksportert for utkastflaten (`lag.ts`): den leser VS-U110-avvisningen før brevet lages.
  */
-export function sierNoeOmVarselet(st: Standpunkt, spor: Spor, p: SakenPaaDagen): boolean {
+export function sierNoeOmVarselet(
+  st: Standpunkt,
+  { spor, gjelder }: { spor: Spor; gjelder?: string },
+  p: SakenPaaDagen
+): boolean {
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
@@ -310,7 +314,7 @@ export function sierNoeOmVarselet(st: Standpunkt, spor: Spor, p: SakenPaaDagen):
       return innsigelsenMotFristvarselet(p, st.gjelder) !== null;
     case 'forhold':
     case 'vederlag':
-      return innsigelseneFoer(p, 'vederlag').some(
+      return innsigelseneFoer(p, 'vederlag', gjelder).some(
         (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
       );
     default:

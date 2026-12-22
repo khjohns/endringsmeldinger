@@ -44,6 +44,7 @@ import {
   type Standpunkt,
   type Svar,
 } from '../typer.ts';
+import { kravversjonenPaaDagen } from '../utledning/gjeldende.ts';
 import { KJERNE } from '../versjon.ts';
 import { kjoerBrukerforloep, kjoerbare, MAPPE } from './brukerforloep.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
@@ -67,6 +68,7 @@ function gammelStandpunkteneTilVarslene(
   const plass = new Map(dokumenter.map((d, i) => [d.id, i]));
   const eldre = varslerIEldreKrav(sakenPaaDagen(u, sendt));
   const vedSvaret = varslerIEldreKravVedSvarene(u);
+  const kravet = kravversjonenPaaDagen(sakenPaaDagen(u, sendt), 'vederlag')?.id;
   return sisteStandpunktTilVarslene(
     dokumenter
       .flatMap((d) =>
@@ -77,6 +79,7 @@ function gammelStandpunkteneTilVarslene(
             dag: dagenSendt({ id: s.id, dokument: d.id }, d) ?? '',
             lagtTil: erRegistrert(d.opplysninger),
             paaVarselet: paaVarsler.has(s.id),
+            paaKravet: s.gjelder === kravet,
           }))
       )
       .filter(
@@ -129,6 +132,7 @@ function gammelInnsigelsenFoerIVederlaget(
   t: GammelTekst
 ): string | undefined {
   const { j, nytt } = t;
+  const kravet = nytt.svar.find((x) => x.spor === 'vederlag')?.gjelder;
   const plass = new Map(j.dokumenter.map((d, i) => [d.id, i]));
   return sisteStandpunktTilVarslene(
     j.dokumenter
@@ -146,6 +150,7 @@ function gammelInnsigelsenFoerIVederlaget(
             dag: dagenSendt({ id: x.id, dokument: d.id }, d) ?? '',
             lagtTil: erRegistrert(d.opplysninger),
             paaVarselet: erSvarPaaVarselet(x, j),
+            paaKravet: x.gjelder === kravet,
           }))
       ),
     poster

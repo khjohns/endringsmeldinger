@@ -10,7 +10,6 @@
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
-    ikkeGittIBrevet,
     iKjedenTilVarslene,
     type VarseletIPosten,
     type VarsleneIVederlagskravet,
@@ -139,13 +138,9 @@
             l.standpunkt.gjelder === p.post.id
         )?.vilkaar ?? []);
 
-  // VS-U121, MM-U50: ordene i brevet med innsigelsen etter § 34.4, som `varseltekst` i kjernen.
-  const ikkeGittFoer = (post: string): boolean => {
-    const p = varslene.poster.find((x) => x.post.id === post);
-    return p?.foer?.iTide === false
-      ? ikkeGittIBrevet(u, p.foer.dokument, p.post.betegnelse)
-      : false;
-  };
+  /** Oppgivelsen gjengir ordene i innsigelsen etter § 34.4 (VS-U121, MM-U50). */
+  const harInnsigelsen = (post: string): boolean =>
+    varslene.poster.find((x) => x.post.id === post)?.foer?.iTide === false;
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
       if ('grunn' in l)
@@ -170,7 +165,7 @@
           undefined,
           undefined,
           false,
-          s.art === 'rettidighet' && s.iTide && ikkeGittFoer(s.gjelder)
+          s.art === 'rettidighet' && s.iTide && harInnsigelsen(s.gjelder)
         ),
         lag: l.lag,
         vilkaar: l.vilkaar,
@@ -258,7 +253,7 @@
     p.foer && {
       iTide: p.foer.iTide,
       brev: brevet(u, p.foer.dokument),
-      ikkeGitt: ikkeGittFoer(p.post.id),
+      ikkeGitt: !p.foer.iTide,
     };
   const virkninger: string[] = [];
   const tittel = $derived(VARSELSVARET.tittel(postenITittelen(valg, varslene.poster)));

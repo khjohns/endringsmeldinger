@@ -14,8 +14,6 @@ import type {
 const KRAVET_OM = 'justering av vederlaget';
 const SAERSKILT_JUSTERING = 'Særskilt vederlagsjustering';
 const SAERSKILT_POST = 'den særskilte vederlagsjusteringen';
-/** «eks. mva.» én gang i brevet: i innledningen til svaret (V12 i brevform C). */
-const BELOEPENE_EKS_MVA = 'Beløpene i brevet er eks. mva.';
 
 /** Det særskilte kravet etter § 34.1.3 annet ledd, med ordene i bestemmelsen. */
 export const PRODUKTIVITET =
@@ -30,64 +28,6 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
   riggbeloep: (beloep: string) => `${beloep} for rigg og drift`,
   kravetsBeloep: (deler: string[]) => (deler.length ? deler.join(' og ') : 'uten krevd beløp'),
 };
-
-/** Metoden byggherren mener vederlaget skal justeres etter, når tilbudet ikke er akseptert. */
-const METODEN = {
-  enhetspriser: 'etter enhetspriser (NS 8407 punkt 34.3)',
-  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',
-} as const satisfies Record<
-  NonNullable<Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']>,
-  string
->;
-
-/** Oppgjøret byggherren mener, når tilbudet om fast sum ikke er akseptert (#2588, V9 i brevform C). */
-const OPPGJOERET_BYGGHERREN_MENER = {
-  enhetspriser: 'etter enhetsprisene i kontrakten (NS 8407 punkt 34.3)',
-  regningsarbeid: 'som regningsarbeid (NS 8407 punkt 34.4)',
-} as const satisfies Record<keyof typeof METODEN, string>;
-
-/** TEs beregningsregel i standpunktet, etter hjemmelen. */
-const REGELEN = {
-  '34.3': METODEN.enhetspriser,
-  '34.4': METODEN.regningsarbeid,
-} as const;
-
-/**
- * Standpunktet til beregningsregelen for en kravpost (KA-U54, OV-U115 punkt 5) og kravet om
- * spesifisert tilbud (KA-U69, KA-U71). Ordlyden er design (prototype v3, `#svar`).
- */
-export function beregningsregeltekst(
-  hjemmel: keyof typeof REGELEN,
-  aksepterer: boolean,
-  oensket: keyof typeof METODEN | undefined,
-  kreverTilbud: boolean | undefined,
-  post: string | null,
-  ukjentPost: 'kravposten' | 'saerskilt'
-): string {
-  const forPosten = forKravpost(post);
-  const regelen = REGELEN[hjemmel];
-  if (aksepterer)
-    return `byggherren godtar at ${post ?? 'vederlaget'} gjøres opp ${regelen}. Byggherren godkjenner ikke mengder, priser, kostnader eller noe beløp.`;
-  const mener = oensket ? `, og mener det skal justeres ${METODEN[oensket]}` : '';
-  const tilbud = kreverTilbud
-    ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud for ${post ?? (ukjentPost === 'saerskilt' ? SAERSKILT_POST : 'kravposten')} (NS 8407 punkt 34.2.1 første ledd).`
-    : '';
-  return `byggherren godtar ikke at vederlaget${forPosten} justeres ${regelen}${mener}.${tilbud}`;
-}
-
-/**
- * Standpunktet til justeringen av enhetsprisene (KA-U68, OV-U115 punkt 5), for kravposten `post`,
- * eller i svaret på varselet etter § 34.3.3 når `post` er `null` (VS-U77 punkt 30). Standpunktet
- * godkjenner ingen priser, mengder eller beløp.
- */
-export function justeringstekst(godtar: boolean, post: string | null): string {
-  const forPosten = forKravpost(post);
-  if (godtar)
-    return `byggherren godtar at enhetsprisene${forPosten} justeres (NS 8407 punkt 34.3.2). Byggherren godkjenner ikke priser, mengder eller beløp.`;
-  return post
-    ? `byggherren bestrider at enhetsprisene for ${post} skal justeres (NS 8407 punkt 34.3.2), og mener ${post} skal gjøres opp etter kontraktens enhetspriser.`
-    : 'byggherren bestrider at enhetsprisene skal justeres (NS 8407 punkt 34.3.2).';
-}
 
 /** Varslene i vederlaget i svaret, og hjemmelen for hvert (LV-U34, V8 i brevform C). */
 const VARSELET_OG_HJEMMELEN = {
@@ -112,8 +52,6 @@ const medHjemmelen = <T extends Record<string, { varselet: string; hjemmel: stri
 
 export const VEDERLAGSSVARETS_ORDLYD = {
   svaretGjelder: () => `kravet om ${KRAVET_OM}`,
-  innledning: (brev: string) =>
-    `Byggherren svarer på totalentreprenørens krav om ${KRAVET_OM} i ${brev}. ${BELOEPENE_EKS_MVA}`,
   forholdet: 'Forholdet',
   varselet: 'Varselet om vederlagsjustering (punkt 34.1.2)',
   /** V5 i brevform C: overskriften er posten selv. */
@@ -121,35 +59,11 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   saerskiltOverskrift: `${SAERSKILT_JUSTERING} (punkt 34.1.3 annet ledd)`,
   enigI: 'beløpet',
   varseletISvaret: medHjemmelen(VARSELET_OG_HJEMMELEN),
-  /** V8 i brevform C: varselet uten hjemmelen, som står i parentes sist i setningen. */
-  varseletOgHjemmelen: VARSELET_OG_HJEMMELEN,
-  /**
-   * LV-U98 punkt 2: følgen byggherren gjør gjeldende, med «derfor» eller «derfor uansett» (V14 i
-   * brevform C). Punkt 34.4 har ingen følge (LV-U109). Ordene er arbeidsvalget 07.12 i #2737, etter kontraktsteksten.
-   */
-  foelgenAvSentVarsel: {
-    '34.1.2': (derfor: string) => `at kravet på vederlagsjustering ${derfor} er tapt`,
-    '34.1.3': (derfor: string) =>
-      `at totalentreprenøren ${derfor} har tapt retten til å påberope seg påløpte utgifter som grunnlag for krav på vederlagsjustering`,
-    '34.3.3': (derfor: string) =>
-      `at totalentreprenøren ${derfor} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
-  },
-  /** LV-U98 punkt 3: avslaget av forholdet, etter setningen om det (arbeidsvalget 07.12 i #2737). */
-  ikkeGrunnlag: 'Byggherren mener derfor at det ikke er grunnlag for kravet om vederlagsjustering.',
-  fastSum: (aksepterer: boolean, post: string | null, oensket?: keyof typeof METODEN) =>
-    aksepterer
-      ? `byggherren godkjenner oppgjør som fast sum${post ? ` for ${post}` : ''} med beløpet og forbeholdene som ellers fremgår av svaret i dette brevet.`
-      : `byggherren aksepterer ikke tilbudet${post ? ` for ${post}` : ''} (NS 8407 punkt 34.2.2 første ledd). Byggherren mener ${post ?? 'vederlaget'} skal gjøres opp ${OPPGJOERET_BYGGHERREN_MENER[oensket!]}.`,
-  oversiktPost: 'Post',
-  oversiktKrevd: 'Krevd',
-  /** V7 i brevform C: laget i overskriften, og uten lag bare «Godkjent». */
-  oversiktGodkjent: (laget: string | null) => (laget ? `Godkjent ${laget}` : 'Godkjent'),
-  oversiktSum: 'Sum',
   /** V10 i brevform C: oppgjørsformen i cellen for en post uten fast beløp. */
   oppgjoersformICellen: {
     regningsarbeid: 'Regningsarbeid',
     enhetspriser: 'Enhetspriser',
-  } satisfies Record<keyof typeof METODEN, string>,
+  } satisfies Record<Beregningsregelen, string>,
   /** LV-U97 punkt 5: posten har ikke noe standpunkt i laget, fordi en innsigelse rammer den. */
   ikkeILagetICellen: '–',
   /** KA-U69: byggherren krever et spesifisert tilbud for posten. */
@@ -184,7 +98,7 @@ export const VEDERLAGSLINJENS_ORDLYD = {
 
 // ---------- Blanketten (#3162) ----------
 
-type Beregningsregelen = keyof typeof METODEN;
+type Beregningsregelen = NonNullable<Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']>;
 
 /** Varselet i vederlaget slik det står etter «varsler» og «varslet», med bestemmelsen. */
 const VARSELET_GJELDER = {
@@ -336,10 +250,16 @@ export const VEDERLAGET_I_BLANKETTEN = {
   detSaerskilteVarselet: 'det særskilte varselet',
   ogsaaVarsel: (hjemmel: Vederlagsvarselhjemmel, arbeid: string | undefined) =>
     ` (${VARSELET_OG_HJEMMELEN[hjemmel].varselet}${medBeskrivelsen(hjemmel, arbeid)})`,
+  /**
+   * LV-U98 punkt 2: følgen byggherren gjør gjeldende, med «derfor» eller «derfor uansett» (V14 i
+   * brevform C). Punkt 34.4 har ingen følge (LV-U109). Ordene er arbeidsvalget 07.12 i #2737.
+   */
   foelgen: {
-    ...VEDERLAGSSVARETS_ORDLYD.foelgenAvSentVarsel,
+    '34.1.2': (derfor: string) => `at kravet på vederlagsjustering ${derfor} er tapt`,
     '34.1.3': (derfor: string) =>
       `at totalentreprenøren ${derfor} har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet`,
+    '34.3.3': (derfor: string) =>
+      `at totalentreprenøren ${derfor} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
   },
   godkjennerEtterDette: ' Byggherren godkjenner etter dette:',
   ledd: { '34.1.2': ' annet ledd', '34.1.3': ' tredje ledd', '34.3.3': ' første ledd' },
@@ -389,11 +309,12 @@ export const VEDERLAGET_I_BLANKETTEN = {
     }`,
   ],
   varselFoerOppstart: 'Varsel før oppstart',
-  /** LV-U109: standpunktet etter punkt 34.4 står uten følge. */
-  ikkeVarslet: (foer: Blankettledd | null): Setning => [
+  /** LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselbrevet` er et annet brev enn kravet (BL-14). */
+  ikkeVarslet: (foer: Blankettledd | null, varselbrevet: Blankettledd | null): Setning => [
     `Byggherren gjør gjeldende at ${IKKE_VARSLET}`,
     ...(foer ? [', jf. innsigelsen i ', foer] : []),
     '.',
+    ...(varselbrevet ? [' Innsigelsen gjelder varselet i ', varselbrevet, '.'] : []),
   ],
   /** VS-U63. */
   girOppIkkeVarslet: (foer: Blankettledd | null): Setning => [
@@ -425,6 +346,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
   nedenfor: ' nedenfor.',
   iDel: ' i del ',
 
+  /** Kravet om et spesifisert tilbud uten en oppgjørsform (KA-U69), i sammendraget (oppdragsgiver 22.12, #3162). */
+  kravOmTilbud: 'Krav om tilbud',
   enhetspriseneISammendraget: (justert: boolean) =>
     justert ? 'Justerte enhetspriser' : 'Kontraktens enhetspriser',
   varselISammendraget: {
