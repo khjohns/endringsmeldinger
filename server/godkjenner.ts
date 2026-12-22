@@ -203,7 +203,7 @@ export const GODKJENNERRUTER: readonly Godkjennerrute[] = [
   lesning(
     'saken',
     'saken',
-    iSaken((avh, k, sakId) => sakssvar(avh, k, sakId, null))
+    iSaken((avh, k, sakId) => sakssvar(avh, k, sakId, null, true))
   ),
   lesning(
     `brev/${RESSURS}`,
