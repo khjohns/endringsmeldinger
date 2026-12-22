@@ -5,8 +5,8 @@ import { closeSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, rmSy
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const NEDRE_GRENSE = 60_000;
-const STOPPGRENSE = 130_000;
+const NEDRE_GRENSE = 400_000;
+const STOPPGRENSE = 450_000;
 const GJENTAK = 25_000;
 const STANDARDVINDU = 400_000;
 const REGEL = '.claude/skills/arbeidsokt/SKILL.md, «Tid og kontekst»';
@@ -14,9 +14,10 @@ const REGEL = '.claude/skills/arbeidsokt/SKILL.md, «Tid og kontekst»';
 const FORSTE_UTSNITT = 256 * 1024;
 const STORSTE_UTSNITT = 64 * 1024 * 1024;
 
-/** Tokens i siste svar i hovedtråden, eller null. En avkuttet linje hoppes over. */
+/** Tokens i siste svar i hovedtråden etter siste komprimering, eller null. Hopper over en avkuttet linje. */
 function tokensISisteSvar(linjer) {
   for (let i = linjer.length - 1; i >= 0; i--) {
+    if (linjer[i].includes('"subtype":"compact_boundary"')) return null;
     if (!linjer[i].includes('"usage"')) continue;
     let post;
     try {
@@ -87,33 +88,38 @@ function forsteGang(mappe, trinn) {
   }
 }
 
+/** Mappa med trinnene økta har fått varsel om. */
+const varselmappe = ({ session_id }) =>
+  path.join(tmpdir(), 'kontekstvakt', path.basename(String(session_id)));
+
 function varselEtterKall(inn) {
   const tokens = maalKontekst(inn.transcript_path);
   if (tokens === null) return null;
   const { nedre, stopp } = grenser(inn);
-  const mappe = path.join(tmpdir(), 'kontekstvakt', path.basename(String(inn.session_id)));
-  if (tokens < nedre) {
-    rmSync(mappe, { recursive: true, force: true });
-    return null;
-  }
+  if (tokens < nedre) return null;
   const trinn = tokens < stopp ? 0 : 1 + Math.floor((tokens - stopp) / GJENTAK);
-  if (!forsteGang(mappe, trinn)) return null;
+  if (!forsteGang(varselmappe(inn), trinn)) return null;
   const tall = `kontekstvakt: konteksten er ${tokens} tokens`;
   return trinn === 0
     ? `${tall}, over ${nedre}. Vurder om økta skal overlevere. Regelen: ${REGEL}.`
     : `${tall}, over stoppgrensen ${stopp}. Push, skriv tilstanden i PR-en, meld fra og stopp. Regelen: ${REGEL}.`;
 }
 
-const ETTER_KOMPRIMERING =
-  'kontekstvakt: økta er komprimert. Les vedtakene, issuet og PR-beskrivelsen på nytt før du ' +
-  `fortsetter, og meld fra til orkestratoren hvis økta har en. Regelen: ${REGEL}.`;
+/** Tellingen begynner på nytt etter en komprimering. */
+function varselEtterKomprimering(inn) {
+  rmSync(varselmappe(inn), { recursive: true, force: true });
+  return (
+    'kontekstvakt: økta er komprimert. Les vedtakene, issuet og PR-beskrivelsen på nytt før du ' +
+    `fortsetter, og meld fra til orkestratoren hvis økta har en. Regelen: ${REGEL}.`
+  );
+}
 
 try {
   const inn = JSON.parse(readFileSync(0, 'utf8'));
   const tekst = inn.agent_id
     ? null
     : inn.hook_event_name === 'SessionStart'
-      ? inn.source === 'compact' && ETTER_KOMPRIMERING
+      ? inn.source === 'compact' && varselEtterKomprimering(inn)
       : varselEtterKall(inn);
   if (tekst)
     process.stdout.write(
