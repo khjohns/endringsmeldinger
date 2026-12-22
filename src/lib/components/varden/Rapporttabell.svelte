@@ -42,6 +42,14 @@
   const kolonner = $derived(KOLONNENE[valg]);
   const vederlaget = $derived(kolonner.filter(gjelderVederlaget));
   const todelt = $derived(kolonner.includes('iBrevet'));
+  /** Kolonnene i en `colgroup` per overskrift, så «Krevd» hører til vederlaget eller fristen. */
+  const kolonnegruppene = $derived(
+    [
+      vederlaget.slice(0, todelt ? -2 : undefined),
+      todelt ? vederlaget.slice(-2) : [],
+      kolonner.slice(vederlaget.length),
+    ].filter((g) => g.length)
+  );
   const fristen = $derived(kolonner.length - vederlaget.length);
 
   const HODENE: Record<Kolonne, string> = {
@@ -56,7 +64,7 @@
     fristIEo: RAPPORTEN.iEndringsordre,
   };
   const hodet = (k: Kolonne) => (k === 'telles' && !todelt ? RAPPORTEN.iEndringsordre : HODENE[k]);
-  const foerst = (k: Kolonne) => k === 'krevdVederlag' || k === 'krevdFrist';
+  const foerst = (k: Kolonne) => kolonnegruppene.some((g) => g[0] === k);
 </script>
 
 {#snippet sum(s: Rapportsummer)}
@@ -78,10 +86,12 @@
 {/snippet}
 
 <table class={valg} aria-labelledby="sakene">
-  <colgroup>
-    <col />
-    {#each kolonner as k (k)}<col class={k} />{/each}
-  </colgroup>
+  <colgroup><col class="sakene" /></colgroup>
+  {#each kolonnegruppene as g (g[0])}
+    <colgroup>
+      {#each g as k (k)}<col class={k} />{/each}
+    </colgroup>
+  {/each}
   <thead>
     <tr class="over">
       <td></td>
@@ -90,7 +100,8 @@
           >{RAPPORTEN.vederlag} <small>{RAPPORTEN.krEksMva}</small></th
         >
       {/if}
-      {#if todelt}<th scope="colgroup" class="eo" colspan="2">{RAPPORTEN.iEndringsordre}</th>{/if}
+      {#if todelt}<th scope="colgroup" class="foerst" colspan="2">{RAPPORTEN.iEndringsordre}</th
+        >{/if}
       {#if fristen}
         <th scope="colgroup" class="foerst" colspan={fristen}>{RAPPORTEN.fristforlengelse}</th>
       {/if}
@@ -135,7 +146,7 @@
     table-layout: fixed;
     font-size: 14px;
   }
-  .samlet col:not(:first-child) {
+  .samlet col:not(.sakene) {
     width: 15%;
   }
   .frist col.krevdFrist {
@@ -150,6 +161,9 @@
   .vederlag col {
     width: 14%;
   }
+  .vederlag col.krevdVederlag {
+    width: 15%;
+  }
   .vederlag col.svarVederlag {
     width: 16%;
   }
@@ -160,21 +174,27 @@
     width: 13%;
   }
   .alle col {
-    width: 116px;
+    width: 90px;
   }
   .alle col.krevdVederlag {
-    width: 128px;
-  }
-  .alle col.svarVederlag {
-    width: 160px;
-  }
-  .alle col:is(.iBrevet, .telles, .krevdFrist, .fristIEo) {
-    width: 100px;
-  }
-  .alle col.svarFrist {
     width: 136px;
   }
-  table col:first-child {
+  .alle col.svarVederlag {
+    width: 144px;
+  }
+  .alle col:is(.enighetVederlag, .iBrevet) {
+    width: 102px;
+  }
+  .alle col.telles {
+    width: 110px;
+  }
+  .alle col.svarFrist {
+    width: 130px;
+  }
+  .alle col.fristIEo {
+    width: 137px;
+  }
+  table col.sakene {
     width: auto;
   }
   th,
@@ -184,6 +204,9 @@
     text-align: right;
     vertical-align: top;
     overflow-wrap: break-word;
+  }
+  .alle :is(th, td) {
+    padding-inline: 8px;
   }
   tr > :first-child {
     text-align: left;
@@ -205,11 +228,6 @@
     color: var(--ink);
     font-size: 14px;
     text-align: left;
-  }
-  .over th.eo {
-    color: var(--ink-3);
-    font-size: 12px;
-    text-align: right;
   }
   small {
     margin-left: var(--spacing-1);

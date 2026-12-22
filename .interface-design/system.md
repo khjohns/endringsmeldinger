@@ -458,7 +458,9 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   forklaring per svar: «Ja» og «Nei, kravet er tapt», «Ja», «Nei» og «Ikke omtalt», «Fast sum»,
   «Enhetspriser» og «Regningsarbeid», «Hele», «Deler» og «Ingenting», «Alle», «Noen» og «Ingen»,
   og «Enig», «Avslår» og «Frafaller pålegget» (#3082). Svarene er korte, og spørsmålet sier hva de
-  gjelder: «Kan du beregne dagene nå?» har «Ja» og «Nei, ikke ennå». Et svar med mer enn en kort
+  gjelder: «Kan du beregne dagene nå?» har «Ja» og «Nei, ikke ennå». Rapporten bruker den også for
+  kolonnene i tabellen, med tre valg og et fjerde fra 1260 px (U-3 i
+  [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#u-3), #3101). Et svar med mer enn en kort
   tilføyelse, et svar med komma inne i en lang setning eller en forklaring per svar
   står som kort under hverandre. Raden er et spor i `--knapperad-spor` med kant i
   `--control-border-color`, og det valgte svaret er en brikke i `--surface` med kant i

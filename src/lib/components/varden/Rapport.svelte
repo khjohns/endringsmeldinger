@@ -58,9 +58,12 @@
 
   const visning = $derived(rapport && rapportvisning(rapport));
   const tomt = $derived(!!visning && !visning.grupper.length && !visning.utenforGruppene.length);
-  const FORKLARINGEN = [...SLIK_LESES_SUMMENE, RAPPORTEN.stolpen];
 
   const smal = medietreff('(max-width: 799px)');
+  // Lista på smal skjerm har ingen stolpe.
+  const forklaringen = $derived(
+    smal.treff ? SLIK_LESES_SUMMENE : [...SLIK_LESES_SUMMENE, RAPPORTEN.stolpen]
+  );
   const bred = medietreff('(min-width: 1260px)');
   let kolonnevalg = $state<Kolonnevalg | null>('samlet');
   // «Alle kolonner» får ikke plass under 1260 px, så et smalere vindu viser «Samlet» (U-3).
@@ -137,15 +140,15 @@
 
     {#if rapport && visning}
       <Rapportnoekkeltall summer={rapport.hele_prosjektet} />
+      <p class="forbehold">{RAPPORTENS_FORBEHOLD.join(' ')}</p>
       {#if tomt}
         <p class="tomt">{RAPPORTEN.tom}</p>
       {:else}
-        <p class="forbehold">{RAPPORTENS_FORBEHOLD.join(' ')}</p>
         <div class="leses">
           <Fold id="slik-leses" retning="hoeyre">
             {#snippet tittel()}{RAPPORTEN.slikLeses}{/snippet}
             <dl class="forklaring">
-              {#each FORKLARINGEN as f (f.spoersmaal)}
+              {#each forklaringen as f (f.spoersmaal)}
                 <div>
                   <dt>{f.spoersmaal}</dt>
                   <dd>{f.svar}</dd>

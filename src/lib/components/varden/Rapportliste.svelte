@@ -3,6 +3,7 @@
   ved siden av verdien, og hver sak har det krevde synlig og svarene bak «Svar og enighet».
 -->
 <script lang="ts">
+  import { ChevronRight } from 'lucide-svelte';
   import type { Rapportgruppe, Rapportsummer } from '#kjerne/utledning/rapport.ts';
   import Rapportcelle from './Rapportcelle.svelte';
   import Rapportgruppeknapp from './Rapportgruppeknapp.svelte';
@@ -42,11 +43,11 @@
     SVARENE.flatMap(([spor, navn, svar, enighet]) => [
       {
         navn: `${navn}: ${RAPPORTEN.svar.toLowerCase()}`,
-        verdier: r.koe?.[spor].uten_svar ? [] : visning.celle(r, svar, 'alle'),
+        verdier: r.koe?.[spor].uten_svar ? [] : visning.celle(r, svar, 'liste'),
       },
       {
         navn: `${navn}: ${RAPPORTEN.enighet.toLowerCase()}`,
-        verdier: visning.celle(r, enighet, 'alle'),
+        verdier: visning.celle(r, enighet, 'liste'),
       },
     ]).filter((s) => s.verdier.length);
 </script>
@@ -80,12 +81,8 @@
         {#each krevdeller as [navn, kolonne] (kolonne)}
           <div>
             <dt>{navn}</dt>
-            <!-- Kolonnen «Svar ikke registrert» står som setning under, så `valg` er ikke «Samlet» for et krav. -->
             <dd>
-              <Rapportcelle
-                stolpe={false}
-                verdier={visning.celle(r, kolonne, r.eo ? 'samlet' : 'alle')}
-              />
+              <Rapportcelle stolpe={false} verdier={visning.celle(r, kolonne, 'liste')} />
             </dd>
           </div>
         {/each}
@@ -96,7 +93,7 @@
       {#each visning.utenSvar(r.koe) as setning (setning)}<p class="uten">{setning}</p>{/each}
       {#if svar.length}
         <details>
-          <summary>{RAPPORTEN.svarOgEnighet}</summary>
+          <summary><ChevronRight size={16} aria-hidden="true" />{RAPPORTEN.svarOgEnighet}</summary>
           <dl class="fakta">
             {#each svar as s (s.navn)}
               <div>
@@ -181,6 +178,7 @@
     line-height: 21px;
   }
   .summer dd {
+    max-width: 55%;
     font-size: 14px;
     font-weight: 600;
     text-align: right;
@@ -211,12 +209,18 @@
   summary {
     display: inline-flex;
     align-items: center;
+    gap: var(--spacing-1);
     min-height: 44px;
     color: var(--brand);
     font-weight: 500;
+    cursor: pointer;
+  }
+  summary:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
-    cursor: pointer;
+  }
+  details[open] > summary :global(svg) {
+    rotate: 90deg;
   }
   summary::-webkit-details-marker {
     display: none;

@@ -54,6 +54,10 @@ export const KOLONNENE: Record<Kolonnevalg, Kolonne[]> = {
   frist: FRISTEN,
   alle: [...VEDERLAGET, ...FRISTEN],
 };
+/** Kolonnevalget i tabellen, eller lista på smal skjerm, der svarene som mangler, står som setninger. */
+export type Visningsvalg = Kolonnevalg | 'liste';
+/** Kolonnen «I brevet» står ikke, så det den sier, står i linjene under beløpet (U-15 og U-16). */
+const utenIBrevet = (valg: Visningsvalg) => valg === 'samlet' || valg === 'liste';
 export const gjelderVederlaget = (k: Kolonne) => VEDERLAGET.includes(k);
 
 /** En linje under verdien. `viktig` er mørkere, og `merke` er et stempel (U-2, U-8). */
@@ -106,7 +110,7 @@ export interface Rapportvisning {
   utenforGruppene: Rapportrad[];
   /** Hvor en sak som er med i en gruppe, står. */
   gruppeFor: ReadonlyMap<string, Rapportgruppe>;
-  celle: (rad: Rapportrad, kolonne: Kolonne, valg: Kolonnevalg) => Verdi[];
+  celle: (rad: Rapportrad, kolonne: Kolonne, valg: Visningsvalg) => Verdi[];
   /** «Svar ikke registrert» som setninger, for lista på smal skjerm (U-9, U-12). */
   utenSvar: (koe: Koerad) => string[];
 }
@@ -248,7 +252,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
   // Cellene
 
   /** Kravet uten svar i kortform under «Krevd», i «Samlet» (U-9). */
-  const utenSvarILinja = (u: UtenSvar | null, valg: Kolonnevalg) =>
+  const utenSvarILinja = (u: UtenSvar | null, valg: Visningsvalg) =>
     u && valg === 'samlet' ? linjer(SVAR_IKKE_REGISTRERT, dagene(u)) : [];
 
   const bestridelsen = (koe: Koerad, spor: 'vederlag' | 'frist') => {
@@ -258,20 +262,20 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     );
   };
 
-  function differansene(koe: Koerad, valg: Kolonnevalg): Linje[] {
+  function differansene(koe: Koerad, valg: Visningsvalg): Linje[] {
     const utsagn = new Map(koe.bestrider?.utsagn.map((u) => [u.id, u]));
     return (koe.bestrider?.differansene ?? []).map(({ bestridt, differanse }) => {
       if (differanse === null) return { tekst: T.differansenKanIkkeRegnes };
       const poster = bestridt.map((id) => utsagn.get(id)?.beloep ?? null);
       const postene =
-        valg === 'samlet' && poster.every((b) => b !== null)
+        utenIBrevet(valg) && poster.every((b) => b !== null)
           ? `${T.postenErPaa(poster.map(kroner))} · ${T.differanse(differanse).toLowerCase()}`
           : T.differanse(differanse);
       return { tekst: postene };
     });
   }
 
-  function stillingen(koe: Koerad, spor: 'vederlag' | 'frist', valg: Kolonnevalg): Linje[] {
+  function stillingen(koe: Koerad, spor: 'vederlag' | 'frist', valg: Visningsvalg): Linje[] {
     const { stilling } = koe[spor];
     if (stilling === 'trukket') return [merke(T.trukket)];
     if (stilling !== 'bestrider') return [];
@@ -283,7 +287,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     ];
   }
 
-  function krevdVederlag(koe: Koerad, valg: Kolonnevalg): Verdi[] {
+  function krevdVederlag(koe: Koerad, valg: Visningsvalg): Verdi[] {
     const { krav, stilling, uten_svar } = koe.vederlag;
     if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
     const former = [...new Set(krav?.uten_fast_beloep.map((f) => formnavn(f)))];
@@ -344,7 +348,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
       [frist.krav, frist.svar, ...frist.enigheter].flatMap((x) => x?.frister.map((f) => f.id) ?? [])
     ).size > 1;
 
-  function krevdFrist(koe: Koerad, valg: Kolonnevalg): Verdi[] {
+  function krevdFrist(koe: Koerad, valg: Visningsvalg): Verdi[] {
     const { krav, stilling, uten_svar } = koe.frist;
     if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
     const dempet = !STILLINGENE[stilling].telles;
@@ -423,15 +427,15 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
         ]
       : [{ ...ingen, linjer: omBrevet(eo) }];
 
-  function telles(eo: Endringsordrerad, valg: Kolonnevalg): Verdi[] {
-    const samlet = valg === 'samlet';
-    if (!eo.poster.length) return [{ ...ingen, linjer: samlet ? omBrevet(eo) : [] }];
+  function telles(eo: Endringsordrerad, valg: Visningsvalg): Verdi[] {
+    const medBrevet = utenIBrevet(valg);
+    if (!eo.poster.length) return [{ ...ingen, linjer: medBrevet ? omBrevet(eo) : [] }];
     const staaende = eo.poster.filter(staar);
     const ukjent = staaende.length > 0 && staaende.every(staarUtenBeloep);
     return [
       {
         tekst: ukjent ? T.beloepMangler : kroner(eo.telles),
-        linjer: samlet
+        linjer: medBrevet
           ? [
               ...linjer(
                 eo.i_brevet !== null &&
@@ -456,7 +460,7 @@ export function rapportvisning(r: Rapportsvaret): Rapportvisning {
     }));
   }
 
-  function celle({ koe, eo }: Rapportrad, kolonne: Kolonne, valg: Kolonnevalg): Verdi[] {
+  function celle({ koe, eo }: Rapportrad, kolonne: Kolonne, valg: Visningsvalg): Verdi[] {
     if (koe?.gruppe)
       switch (kolonne) {
         case 'krevdVederlag':

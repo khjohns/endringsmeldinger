@@ -69,7 +69,7 @@ export async function skrivProsjektet(
     }
 }
 
-const BREDDENE = [1440, 800, 390] as const;
+const BREDDENE = [1440, 1260, 800, 390] as const;
 
 /** Leser rapporten som begge parter, tar skjermbildene, henter fila og kjører axe. */
 export async function kjoerRapporten(

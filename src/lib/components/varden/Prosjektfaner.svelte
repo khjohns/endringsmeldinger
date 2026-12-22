@@ -75,4 +75,9 @@
     overflow: hidden;
     font-weight: 600;
   }
+  @media (max-width: 600px) {
+    .prosjektfaner {
+      padding: 0 var(--topplinje-kant, var(--spacing-4));
+    }
+  }
 </style>

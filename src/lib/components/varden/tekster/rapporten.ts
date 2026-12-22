@@ -2,11 +2,14 @@ import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
 import { NOEKKELTALLENE } from '#lib/kontroll/rapport.ts';
 import { dato, haerdet, kl, kortDatoMedAar, liten, oppramset } from './format';
 
-/** «1 post», «2 poster», med hardt mellomrom, så et ledd ikke deles over to linjer. */
-const antall = (n: number, en: string, flere = en) =>
-  `${n} ${n === 1 ? en : flere}`.replaceAll(' ', '\u00a0');
+/** Et ledd som ikke deles over to linjer. */
+const samlet = (tekst: string) => tekst.replaceAll(' ', '\u00a0');
+/** «1 post», «2 poster». */
+const antall = (n: number, en: string, flere = en) => samlet(`${n} ${n === 1 ? en : flere}`);
+const kortDato = (d: string) => samlet(kortDatoMedAar(d));
 
-const FRADRAG = 'fradrag uten beløp';
+/** Leddet kan deles etter «fradrag», så det får plass i en smal kolonne. */
+const fradrag = (n: number) => `${antall(n, 'fradrag')} uten beløp`;
 
 /** Rapporten for prosjektet (BF-53). Forklaringen av summene står i `src/lib/kontroll/rapport.ts`. */
 export const RAPPORTEN = haerdet({
@@ -29,7 +32,7 @@ export const RAPPORTEN = haerdet({
   summene: 'Summene for prosjektet',
   ...NOEKKELTALLENE,
   krav: (n: number) => antall(n, 'krav'),
-  kravOmEndringsordre: (n: number) => antall(n, 'krav om endringsordre'),
+  kravOmEndringsordre: (n: number) => `${antall(n, 'krav')} om endringsordre`,
   kravMedBeloep: (n: number) => antall(n, 'krav med beløp'),
   medBeloep: (n: number) => antall(n, 'med beløp'),
   utenBeloep: (n: number) => antall(n, 'uten beløp'),
@@ -42,8 +45,8 @@ export const RAPPORTEN = haerdet({
   /** Overslagene står ved siden av summen, og sier hvor mange poster de gjelder når noen mangler (T-14). */
   overslag: (sum: number, medOverslag: number, poster: number) =>
     `overslag ${kroner(sum)}${medOverslag < poster ? ` for ${medOverslag} av dem` : ''}`,
-  fradragUtenBeloep: (n: number) => antall(n, FRADRAG),
-  fradragIkkeTrukket: (n: number) => `${antall(n, FRADRAG)} er ikke trukket fra`,
+  fradragUtenBeloep: fradrag,
+  fradragIkkeTrukket: (n: number) => `${fradrag(n)} er ikke trukket fra`,
   differansenI: (n: number) => `Differansen i ${antall(n, 'krav')} som bestrider en post`,
   differansenMangler: (n: number) => `${n} der differansen ikke kan regnes`,
   slikLeses: 'Slik leses summene',
@@ -84,10 +87,10 @@ export const RAPPORTEN = haerdet({
   avslag: 'Avslag',
   kravposterUtenBeloep: (n: number) => antall(n, 'kravpost uten beløp', 'kravposter uten beløp'),
   subsidiaert: (verdi: string) => `Subsidiært ${/^\d/.test(verdi) ? verdi : liten(verdi)}`,
-  sendt: (d: string | null) => (d ? `Sendt ${kortDatoMedAar(d)}` : 'Datoen er ukjent'),
+  sendt: (d: string | null) => (d ? `Sendt ${kortDato(d)}` : 'Datoen er ukjent'),
   sendtIfoelge: (d: string | null, part: string) =>
-    `${d ? `Sendt ${kortDatoMedAar(d)}` : 'Ukjent dato'} ifølge ${part}`,
-  dager,
+    `${d ? `Sendt ${kortDato(d)}` : 'Ukjent dato'} ifølge ${part}`,
+  dager: (n: number) => samlet(dager(n)),
   /** Utsagnet i en endringsordre slik en annen rad viser til det: «V1 i EO-002». */
   utsagnI: (navn: string | null, kode: string) => `${navn ?? 'avslaget'} i ${kode}`,
   bestrider: (utsagn: string) => `Bestrider ${utsagn}`,

@@ -181,6 +181,15 @@ describe('rapportsiden (BF-53)', () => {
     expect(rad.merker).toEqual(['Påberopelsen trukket']);
   });
 
+  it('lista på smal skjerm har beløpet i posten og differansen, og ikke svaret som mangler (U-12, U-15)', () => {
+    const v = rapportvisning(rapport);
+    const rad = v.grupper.flatMap((g) => g.rader).find((r) => r.kode === 'KOE-3')!;
+    expect(v.celle(rad, 'krevdVederlag', 'liste')[0]!.linjer.map((l) => rent(l.tekst))).toEqual([
+      'Bestrider V1 i EO-1',
+      'Posten er på 300 000 kr · differanse 120 000 kr',
+    ]);
+  });
+
   it('kravet uten svar har datoen og dagene, og begge datoene med parten når de er ulike (U-9)', () => {
     expect(cellen('KOE-9', 'svarVederlag')).toEqual([
       ['Svar ikke registrert', 'Sendt 20. nov. 2026', '32 dager'],
@@ -197,7 +206,7 @@ describe('rapportsiden (BF-53)', () => {
       v
         .celle(rad, 'svarVederlag', 'alle')[0]!
         .linjer.slice(0, 2)
-        .map((l) => l.tekst)
+        .map((l) => rent(l.tekst))
     ).toEqual([
       'Sendt 12. nov. 2026 ifølge totalentreprenøren',
       'Sendt 14. nov. 2026 ifølge byggherren',
