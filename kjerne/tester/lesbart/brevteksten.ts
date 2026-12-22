@@ -560,6 +560,8 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Saken', 'relasjon', 'kravpostvarsler kravpostvarsler.*', ['spor/vederlag/tekst.ts']],
   ['Kravpostvarselet', 'relasjon', 'art varsel', ['spor/vederlag/tekst.ts']],
   ['Saken', 'relasjon', 'varsletFoer', ['spor/vederlag/tekst.ts', 'spor/frist/tekst.ts']],
+  // VS-U96 punkt 25: et varsel som ligger ved kravet, omtales også når det ikke er det første.
+  ['Saken', 'relasjon', 'registrerteVarsler', ['spor/vederlag/tekst.ts']],
   // VS-U113: kravet varselet for kravposten ble gitt i, for innledningen i svaret bare på varselet.
   [
     'Saken',

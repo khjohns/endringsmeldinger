@@ -12223,6 +12223,14 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['[...varseldokumentene(sak.foer), ...nye]', '[...varseldokumentene(sak)]']],
     mal: ['er ett vedlegg ved kravet, så den samme fila som eget vedlegg avvises'],
   },
+  {
+    id: 'F3224i',
+    feilklasse:
+      'kravet legger ved et varsel gitt før uten å vise til det, når et annet varsel er det første etter bestemmelsen (VS-U96 punkt 25)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['varseletFoer(eget, b.t).vedlagt ? eget : undefined', 'false ? eget : undefined']],
+    mal: ['også når et annet varsel med en tidligere dato er det første etter punkt 34.1.2'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
