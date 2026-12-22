@@ -89,7 +89,7 @@ export const FRISTEN = haerdet({
   forseringLinje: 'Forsering sendes som egen sak.',
   /** FO-U10 punkt 1, VS-U88 punkt 11. */
   avslaatteDagerIkkeOppgitt:
-    'Svaret oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå, så antallet avslåtte dager er ikke oppgitt.',
+    'Svaret oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå. Derfor er det ikke kjent hvor mange dager som er avslått.',
   /** Under forespørselen når totalentreprenøren hadde krevd dager før den (U-8 i BF-47, OV-U111). */
   kravFoerForesporselen: (krav: Brevref | null) =>
     `Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse${krav ? ` i ${brevref(krav)}` : ''}. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt 33.6.1 (punkt 33.6.2 første ledd).`,

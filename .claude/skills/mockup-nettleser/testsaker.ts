@@ -227,6 +227,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     async iNettleseren({ te, bh, saksrute, ut }) {
       const bildet = async (side: Side, navn: string) => {
+        await side.waitForTimeout(400); // Markøren i knapperaden glir til valget.
         await side.screenshot({ path: `${ut}/dager-${navn}.png`, fullPage: true });
         await side.setViewportSize({ width: 390, height: 844 });
         await side.screenshot({ path: `${ut}/dager-${navn}-390.png`, fullPage: true });
@@ -244,10 +245,10 @@ export const TESTSAKER: Record<string, Testsak> = {
         mimeType: 'application/pdf',
         buffer: Buffer.from('%PDF-1.4'),
       });
-      await bh.getByText('eposten.pdf').first().waitFor({ timeout: 30_000 });
+      await bh.getByRole('button', { name: /^Fjern/ }).waitFor({ timeout: 30_000 });
       await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Svar på kravet om dager');
-      await bh.getByRole('radio', { name: /svar/i }).first().check();
-      await bh.getByRole('button', { name: /^Gå videre/ }).click();
+      await bh.getByRole('radio', { name: /^Svar/ }).check();
+      await bh.getByRole('button', { name: 'Gå videre' }).click();
       await svar('Ble det varslet uten ugrunnet opphold?', 'Ja');
       await svar('Er fremdriften hindret av forholdet?', 'Ja');
       await bildet(bh, 'uten-valg-bh');
@@ -266,7 +267,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Antall dager er ikke oppgitt').first().waitFor({ timeout: 30_000 });
       await bildet(te, 'sak-te');
       await te.goto(saksrute.replace('spor=frist', 'spor=forhold'));
-      await te.waitForTimeout(1500);
+      await te.getByRole('button', { name: /Tilknyttede krav/ }).click({ timeout: 30_000 });
       await bildet(te, 'forhold-te');
       await te.goto(saksrute);
       await te.getByRole('main').getByRole('button', { name: /^Godta svaret/ }).click({ timeout: 30_000 });

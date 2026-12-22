@@ -5170,7 +5170,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        'mangler((r as Record<string, unknown>).dager_maatte_forstaa)',
+        '!erHeleDager((r as Record<string, unknown>).dager_maatte_forstaa)',
         '(r as Record<string, unknown>).dager_maatte_forstaa === null',
       ],
     ],
@@ -5183,7 +5183,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        'mangler((r as Record<string, unknown>).dager_maatte_forstaa)',
+        '!erHeleDager((r as Record<string, unknown>).dager_maatte_forstaa)',
         '(r as Record<string, unknown>).dager_maatte_forstaa === undefined',
       ],
     ],

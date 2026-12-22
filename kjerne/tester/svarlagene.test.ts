@@ -1288,10 +1288,10 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ugyldig(s, 'frist', { ...v, frister: [{ dager: 10, dager_maatte_forstaa: 10 }] })
     ).toEqual([]);
     // Et tall som ikke kan lagres, er ugyldig, og lagene står likevel (#3222).
-    for (const dager_maatte_forstaa of [NaN, 2.5, -1])
+    for (const dager of [NaN, 2.5, -1])
       expect(
-        ugyldig(s, 'frist', { ...v, frister: [{ dager: 10, dager_maatte_forstaa }] }),
-        String(dager_maatte_forstaa)
+        ugyldig(s, 'frist', { ...v, frister: [{ dager: 10, dager_maatte_forstaa: dager }] }),
+        String(dager)
       ).toEqual(['frist 1.dager_maatte_forstaa']);
     // Dagene som ikke kan leses, står for seg, ikke dagene byggherren måtte forstå.
     expect(
