@@ -506,6 +506,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
+      // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt.
+      'spor/vederlag/utledning.ts:standpunkteneISvarene',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],
   ],
@@ -971,6 +973,20 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/kommando.ts:som', 'spor/vederlag/kommando.ts:vedleggVedEtVarsel'],
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
+  // #3207: innsigelsene mot dagene i svarene før brevet, som teksten viser til.
+  [
+    'utledning/innsigelser.ts',
+    'relasjon',
+    'innsigelseneMotDagene',
+    ['kommandoer/skriving.ts:brevtekstFor'],
+  ],
+  // VS-U98, #3210: varselet i brevet som også er det første etter § 34.1.2.
+  [
+    'utledning/varslene.ts',
+    'relasjon',
+    'varselIBrevetOgsaaEtter3412',
+    ['kommandoer/skriving.ts:brevtekstFor'],
+  ],
   // VS-U77 punkt 9 og 12: innsigelsene fra svarene før, når svaret fryses (#2316, #2750).
   [
     'utledning/innsigelser.ts',
@@ -1030,7 +1046,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'utenInnsigelseAvvisning',
     ['kommandoer/lag.ts:lagForVarselsvaret'],
   ],
-  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter spor'],
+  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter'],
+  ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'relasjon', 'spor gjelder'],
   [
     'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',

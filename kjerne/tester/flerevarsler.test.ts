@@ -15,7 +15,7 @@ const FJERNVARME = 'Omlegging av fjernvarmerøret';
 const OGSAA_VARSEL_3412 =
   'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\u00a034.1.2.';
 const varselteksten = (arbeid: string) =>
-  `Totalentreprenøren varsler at arbeidet «${arbeid}» utføres som regningsarbeid etter NS 8407 punkt\u00a034.4. ${OGSAA_VARSEL_3412}`;
+  `Totalentreprenøren varsler at arbeidet «${arbeid}» utføres som regningsarbeid etter NS 8407 punkt\u00a034.4.`;
 /** Innledningen i svaret på varselet, med arbeidet. */
 const svaretGjelder = (arbeid: string) =>
   `Byggherren svarer på varselet om regningsarbeid for arbeidet «${arbeid}» i brev 2 av 3. oktober 2026.`;
@@ -62,7 +62,7 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
       ['34.4', FJERNVARME],
     ]);
     expect(laast(rad).slice(1)).toEqual([
-      `2 Varsler\n\n${varselteksten(GRAVING)}`,
+      `2 Varsler\n\n${varselteksten(GRAVING)} ${OGSAA_VARSEL_3412}`,
       varselteksten(FJERNVARME),
     ]);
     expect(s.u().spor.vederlag.kravpostvarsler.map((v) => v.dokument)).toEqual([
@@ -134,7 +134,7 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
     const s = paaberopt();
     const rad = s.send('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING }));
     expect(laast(rad).slice(1)).toEqual([
-      `2 Varsel før regningsarbeidet settes i gang\n\n${varselteksten(GRAVING)}`,
+      `2 Varsel før regningsarbeidet settes i gang\n\n${varselteksten(GRAVING)} ${OGSAA_VARSEL_3412}`,
     ]);
   });
 });

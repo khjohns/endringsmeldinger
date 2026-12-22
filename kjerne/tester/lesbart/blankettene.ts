@@ -47,6 +47,13 @@ export const BLANKETTENE: Lesbar[] = [
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'dager stor', ['spor/frist/tekst.ts']],
   ['spor/frist/ordlyd.ts', 'brevtekst', 'FRISTEN_I_BLANKETTEN', ['spor/frist/tekst.ts']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD', ['spor/frist/ordlyd.ts']],
+  [
+    'BLANKETTENS_ORDLYD',
+    'brevtekst',
+    'forSent girOpp gjoerIkkeGjeldende',
+    ['spor/frist/ordlyd.ts'],
+  ],
   [
     'spor/frist/ordlyd.ts:?',
     'brevtekst',

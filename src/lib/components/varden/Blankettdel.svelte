@@ -11,6 +11,7 @@
     Blankettradrute,
     Blankettrute,
   } from '#kjerne/typer.ts';
+  import { talletISammendraget, type Tallet } from '#kjerne/innganger/blankett.ts';
   import { boksene, delbar, erPostnummer, harTall, tallkolonnene } from './blanketten';
 
   import Samlettekst from './Samlettekst.svelte';
@@ -46,6 +47,11 @@
     >{/if}
   {@render leddene(c.tekst, true)}{c.merke ?? ''}
   {#if c.tillegg}<span class="tillegg"><Samlettekst tekst={c.tillegg} deles /></span>{/if}{/snippet}
+
+{#snippet tallinjen({ navn, tall }: Tallet)}<span class="tallinje"
+    ><span>{@render leddene(navn, true)}</span>
+    <b>{@render leddet(tall, true)}</b></span
+  >{/snippet}
 
 {#snippet ruten(r: Blankettradrute)}
   {#if r.art === 'tallrad'}
@@ -118,6 +124,7 @@
     class:nummerert
     class:poster={t.gjelder === 'kravpost'}
     class:sammendrag={t.gjelder === 'del'}
+    class:krevd={t.gjelder === 'frist' && t.kolonner.length === 2}
     aria-labelledby={navnet && boks === 0 ? `${uid}-tittel` : undefined}
   >
     <thead>
@@ -136,6 +143,10 @@
       {#each t.rader as rad, r (rad.noekkel)}
         <tr>
           {#each rad.celler as c, i (i)}
+            {@const tallet =
+              t.gjelder === 'del' && i === 1 && t.kolonner.length === 2
+                ? talletISammendraget(c.tekst)
+                : null}
             {@const beskrevet = c.merke === undefined ? undefined : fotnoten(c.merke, boks)}
             {#if i === navneplassen(rad.celler)}
               <th scope="row" id={`${uid}-rad-${boks}-${plass}-${r}`} aria-describedby={beskrevet}
@@ -145,7 +156,8 @@
               <td
                 class:tall={tall[i]}
                 class:uten-tall={tall[i] && !harTall(c.tekst)}
-                aria-describedby={beskrevet}>{@render cellen(c)}</td
+                aria-describedby={beskrevet}
+                >{#if tallet}{@render tallinjen(tallet)}{:else}{@render cellen(c)}{/if}</td
               >
             {/if}
           {/each}
@@ -382,6 +394,22 @@
   }
   .sammendrag th:first-child {
     width: 30%;
+  }
+  .tallinje {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-1);
+  }
+  .tallinje b {
+    flex: none;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .krevd tbody th {
+    font-weight: 400;
+  }
+  .krevd tbody td.tall {
+    font-weight: 600;
   }
   .fotnote {
     margin-top: var(--spacing-1);

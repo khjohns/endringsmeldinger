@@ -1,6 +1,12 @@
 /** Fristens ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { dager, opplistet, stor, VARSELET_ETTER_33_4 } from '../../frosset/ordlyd.ts';
+import {
+  BLANKETTENS_ORDLYD,
+  dager,
+  opplistet,
+  stor,
+  VARSELET_ETTER_33_4,
+} from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type { Blankettledd } from '../../typer.ts';
 
@@ -142,8 +148,12 @@ export const FRISTEN_I_BLANKETTEN = {
   utenHindring:
     'Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet.',
   avslaarKravet: ` Byggherren avslår derfor kravet om ${KRAVET_OM_FRIST}.`,
-  dageneITide: 'Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent.',
-  dageneForSent: 'Byggherren gjør gjeldende at kravet om antall dager kom for sent.',
+  dageneITide: (foer: Blankettledd | null): Setning =>
+    foer
+      ? BLANKETTENS_ORDLYD.girOpp(foer, ['kravet om antall dager'])
+      : BLANKETTENS_ORDLYD.gjoerIkkeGjeldende(['kravet om antall dager']),
+  dageneForSent: (foer: Blankettledd | null): Setning =>
+    BLANKETTENS_ORDLYD.forSent(['kravet om antall dager'], foer),
   maatteForstaa:
     ' Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.',
 

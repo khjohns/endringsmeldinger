@@ -5,7 +5,9 @@ export {
   innsigelsesnoekkel,
   medMellomrom,
   tabelltekst,
+  talletISammendraget,
   tekstenILeddene,
   visteDeler,
+  type Tallet,
 } from '../format/blanketten.ts';
 export { laastMedOppbygning } from '../format/brevet.ts';

@@ -54,6 +54,7 @@ import {
   omtalen,
   svaretPaaForholdet,
   utelates,
+  varseletIEtAnnetBrev,
   type Kravsporsbrevtekst,
   type Saken,
   type Sporsbrevtekst,
@@ -531,11 +532,15 @@ function brevetViserTil(
           bareIRef: !s.bareVarselet && j.dokumentMed(h.id) === j.dokumentMed(s.gjelder),
         }))
     ),
-    // VS-U113: brevet varselet for kravposten ble gitt i, som svaret bare på varselet nevner.
+    // VS-U113 og BL-14: brevet varselet for kravposten ble gitt i, som svaret bare på varselet nevner,
+    // og som svaret på kravet nevner når varselet bestrides.
     ...nytt.svar.flatMap((s) =>
       s.bareVarselet
         ? varseleneISvaret(s, saken).map((v) => ({ id: v.krav, varsel: v.hjemmel }))
-        : []
+        : s.standpunkter.flatMap((p) => {
+            const varselet = varseletIEtAnnetBrev(p, s, t);
+            return varselet && p.art === 'rettidighet' ? [{ id: varselet, varsel: p.hjemmel }] : [];
+          })
     ),
     ...nytt.utsagn.flatMap((x) =>
       SVARER_GODTAR_BESTRIDER.has(x.art) && 'gjelder' in x ? [x.gjelder].flat().map(id) : []

@@ -78,8 +78,8 @@ function fristenGodkjent(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
 
 /**
  * Varselet etter § 33.4 og svaret på forespørselen etter § 33.6.2 som et svar lagt til på kravet
- * ikke sier noe om (VS-U119). Spesifiseringen etter § 33.6.1 har ingen innsigelse som står mot et
- * senere svar (`innsigelseneFoer`), så den er ikke med.
+ * ikke sier noe om (VS-U119). Svaret leses ikke med en innsigelse mot spesifiseringen etter
+ * § 33.6.1, så den er ikke med (#3222).
  */
 function tausOmVarselet(svar: Svarinnhold, _krav: unknown, lagtTil: boolean): TaustVarsel[] {
   if (!lagtTil || svaretGjelderFristvarselet(svar)) return [];
@@ -426,21 +426,25 @@ export function foresporselsrelasjon(
 }
 
 /**
- * Brevet med den første påberopelsen etter `hjemmel` mot varselet `gjelder` som ikke er gitt opp
- * siden, i `svarene` i fristen med dagen hvert ble sendt, eller `undefined` (VS-U96 punkt 34,
+ * Brevet med den første påberopelsen etter `hjemmel` mot varselet eller kravet `gjelder` som ikke
+ * er gitt opp siden, i `svarene` i fristen med dagen hvert ble sendt, eller `undefined` (VS-U96 punkt 34,
  * VS-U88 punkt 9, samlevedtaket for varslene, versjon 4, punkt 6, 9 og 10). Svarene leses i
  * rekkefølgen de ble sendt, og svar fra samme dag i journalens rekkefølge. Innsamleren
  * (`innsigelseneFoer`) leser innsigelsen herfra, for kommandoen og brevteksten.
  */
 export function paaberopelsenSomStaar(
   svarene: readonly { dag: string; s: Pick<Svar, 'dokument' | 'standpunkter'> }[],
-  hjemmel: '32.2' | '33.4' | '33.6.2',
+  hjemmel: '32.2' | '33.4' | '33.6.2' | '33.6.1',
   gjelder: string
 ): string | undefined {
   let foerste: string | undefined;
   for (const { s } of [...svarene].sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0)))
     for (const q of s.standpunkter)
-      if (q.art === 'rettidighet' && q.hjemmel === hjemmel && q.gjelder === gjelder)
+      if (
+        (q.art === 'rettidighet' || q.art === 'spesifisering') &&
+        q.hjemmel === hjemmel &&
+        q.gjelder === gjelder
+      )
         foerste = q.iTide ? undefined : (foerste ?? s.dokument);
   return foerste;
 }

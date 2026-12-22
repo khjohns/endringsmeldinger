@@ -30,6 +30,7 @@ import {
   svar,
   tilbud,
   utenFelt,
+  laast,
 } from './brevsak.ts';
 
 const HODE: Brevhode = {
@@ -304,6 +305,101 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
     expect(viserTil(r)).toEqual([
       'Svarer på: Varsel om fristforlengelse i K201-KOE-017-02 av 3. oktober 2026',
     ]);
+  });
+
+  describe('varselet for en kravpost som bestrides i svaret på kravet (BL-14, #3209)', () => {
+    const foerOppstart =
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
+    const post = {
+      '34.4': { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
+      '34.3.3': { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
+    } as const;
+    type Bestemmelsen = keyof typeof post;
+    const kravet = (hjemmel: Bestemmelsen, h: Data = {}) => ({
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: { kravposter: [{ ...post[hjemmel], ...h }] },
+    });
+    const posten = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+    const svaret = (s: Sak, hjemmel: Bestemmelsen, iTide: boolean) => ({
+      type: 'brev',
+      svar: [
+        svar(
+          'vederlag',
+          s.krav('vederlag'),
+          {
+            kravposter: [
+              {
+                gjelder: posten(s),
+                aksepterer: true,
+                ...(iTide && hjemmel === '34.4' ? {} : { varslet_i_tide: iTide }),
+                ...(hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
+              },
+            ],
+          },
+          {
+            resultat: iTide || hjemmel === '34.4' ? 'godkjent' : 'delvis_godkjent',
+            godkjent_beloep: 0,
+          }
+        ),
+      ],
+    });
+    const teksten = (r: Journalrad) => laast(r).join('\n\n');
+    const kravetIBrev3 =
+      'Svarer på: Krav om vederlagsjustering i K201-KOE-017-03 av 4. oktober 2026';
+
+    it.each([
+      [
+        '34.4',
+        'Svarer på: Varsel om regningsarbeid i K201-KOE-017-02 av 3. oktober 2026',
+        `${foerOppstart} Innsigelsen gjelder varselet i K201-KOE-017-02 av 3. oktober 2026.`,
+      ],
+      [
+        '34.3.3',
+        'Svarer på: Varsel om justering av enhetsprisene i K201-KOE-017-02 av 3. oktober 2026',
+        'Byggherren gjør gjeldende at varselet i K201-KOE-017-02 av 3. oktober 2026 kom for sent',
+      ],
+    ] as const)(
+      'står varselet etter punkt %s i en tidligere kravversjon, viser hodet, Deres ref. og teksten til det brevet',
+      (hjemmel, linjen, setningen) => {
+        const s = medHodet();
+        s.send('TE', PAABEROPELSE);
+        s.send('TE', kravet(hjemmel));
+        s.send('TE', kravet(hjemmel, { id: posten(s), beskrivelse: 'Nytt omfang' }));
+        const r = s.send('BH', svaret(s, hjemmel, false));
+        expect(viserTil(r)).toEqual([linjen, kravetIBrev3]);
+        expect(r.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
+        expect(teksten(r).replaceAll('brev 2', 'K201-KOE-017-02')).toContain(setningen);
+      }
+    );
+
+    it.each(['34.4', '34.3.3'] as const)(
+      'uten innsigelse mot varselet etter punkt %s viser svaret bare til kravet',
+      (hjemmel) => {
+        const s = medHodet();
+        s.send('TE', PAABEROPELSE);
+        s.send('TE', kravet(hjemmel));
+        s.send('TE', kravet(hjemmel, { id: posten(s), beskrivelse: 'Nytt omfang' }));
+        const r = s.send('BH', svaret(s, hjemmel, true));
+        expect(viserTil(r)).toEqual([kravetIBrev3]);
+        expect(r.data.deres_ref).toEqual(['K201-KOE-017-03']);
+      }
+    );
+
+    it.each(['34.4', '34.3.3'] as const)(
+      'står varselet etter punkt %s i kravet svaret gjelder, viser svaret bare til kravet',
+      (hjemmel) => {
+        const s = medHodet();
+        s.send('TE', PAABEROPELSE);
+        s.send('TE', kravet(hjemmel));
+        const r = s.send('BH', svaret(s, hjemmel, false));
+        expect(viserTil(r)).toEqual([
+          'Svarer på: Krav om vederlagsjustering i K201-KOE-017-02 av 3. oktober 2026',
+        ]);
+        expect(r.data.deres_ref).toEqual(['K201-KOE-017-02']);
+        expect(teksten(r)).not.toMatch(/Innsigelsen gjelder|varselet i /);
+      }
+    );
   });
 
   it('svaret bare på varselet for kravposten viser til brevet varselet ble gitt i (VS-U113)', () => {
