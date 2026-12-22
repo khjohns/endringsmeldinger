@@ -76,8 +76,6 @@ const HINDRET_I_BLANKETTEN =
   'Årsakssammenheng punkt\u00a033.1 Byggherren legger til grunn at forholdet har hindret fremdriften.';
 const IKKE_HINDRET =
   'Årsakssammenheng punkt\u00a033.1 Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet. Byggherren avslår derfor kravet om fristforlengelse.';
-const DAGER_I_TIDE =
-  'Kravet om antall dager punkt\u00a033.6.1 Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent.';
 const DAGER_FOR_SENT =
   'Kravet om antall dager punkt\u00a033.6.1 Byggherren gjør gjeldende at kravet om antall dager kom for sent. Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.';
 const VARSELET_FOR_SENT =
@@ -511,11 +509,9 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       FORHOLDET_UBESVART,
       VARSELET_FOR_SENT,
       `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
-      // KA-U84: vurderingen av spesifiseringen følger innsigelsene, i samme lag som dagene.
-      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${DAGER_I_TIDE}`,
-      fristen(
+      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
         'Godkjent fristforlengelse hvis varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
-      ),
+      )}`,
       `5 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
     const dagene = s.u().spor.frist.gjeldendeSvar!.standpunkter.find((p) => p.art === 'dager')!;
@@ -563,8 +559,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       ],
     });
     // A2: fristen er subsidiær fordi forholdet er prekludert i samme brev, og forutsetningen nevner
-    // innsigelsen i svaret på forholdet (LV-U107). KA-U84 gjelder også vurderingen av
-    // spesifiseringen. LV-U81: forbeholdet sist.
+    // innsigelsen i svaret på forholdet (LV-U107). LV-U81: forbeholdet sist.
     const forholdet =
       'innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem';
     const [sammendraget, ...delene] = laast(rad);
@@ -576,10 +571,9 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       'Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 ikke fører frem.\n\nByggherrens svar Byggherren er enig i at pålegget innebærer en endring.\n\nByggherrens begrunnelse\n\nDel 2, 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 i del 1 ikke fører frem.',
       VARSELET_FOR_SENT,
       `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${forholdet} og ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
-      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${forholdet}, ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${DAGER_I_TIDE}`,
-      fristen(
+      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${forholdet}, ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
         'Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide, varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
-      ),
+      )}`,
       '5 Forbehold\n\nForbehold for svaret på kravet om fristforlengelse:',
     ]);
   });
@@ -614,7 +608,6 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     expect(laast(rad)).toEqual([
       FORHOLDET_UBESVART,
       `2 Fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`,
-      DAGER_I_TIDE,
       fristen('Godkjent fristforlengelse 20 dager'),
       `3 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
@@ -915,16 +908,14 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       svar: [svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
     });
     // OV-U32: forholdet fra det tidligere svaret står i del 1, og dagene i laget etter.
-    // LV-U85 punkt 11: hindringen står i samme lag som dagene. LV-U89: spesifiseringen uten lag
-    // står etter forholdet og foran hindringen.
+    // LV-U85 punkt 11: hindringen står i samme lag som dagene.
     const punktene = laast(rad);
     expect(punktene.join('\n\n')).not.toMatch(/33\.4|ikke gjeldende at varselet/);
     expect(punktene).toEqual([
       '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 svarte byggherren at pålegget innebærer en endring.',
-      `2 Kravet om antall dager\n\n${DAGER_I_TIDE}`,
-      `3 Fristforlengelse\n\nDel 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem.\n\n${HINDRET_I_BLANKETTEN}`,
+      `2 Fristforlengelse\n\nDel 2 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem.\n\n${HINDRET_I_BLANKETTEN}`,
       fristen('Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide 20 dager'),
-      `4 Forbehold\n\n${FORBEHOLD_BH}`,
+      `3 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
   });
 
@@ -955,7 +946,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       const punktene = laast(rad);
       expect(punktene).toContain(
         forutsetningen
-          ? `3 Fristforlengelse\n\nDel 3 gjelder bare dersom ${forutsetningen}.\n\n${HINDRET_I_BLANKETTEN}`
+          ? `2 Fristforlengelse\n\nDel 2 gjelder bare dersom ${forutsetningen}.\n\n${HINDRET_I_BLANKETTEN}`
           : `2 Fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`
       );
       // MM-U9: virkningen regnet på nytt med samme regler er den samme som i brevet.
@@ -964,16 +955,11 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
           e.startsWith('regel_endret')
         )
       ).toEqual([]);
-      // OV-U42, LV-U89: spesifiseringen i tide står uten forutsetning foran hindringen som har en,
-      // og ellers i temaenes rekkefølge. Varselet etter § 33.4 i tide står ikke (VS-U108).
+      // VS-U108: verken varselet etter § 33.4 i tide eller spesifiseringen i tide (VS-U119) står.
       const temaene = punktene.flatMap(
         (p) => /(Årsakssammenheng|Kravet om antall dager) punkt|33\.4/.exec(p)?.[0] ?? []
       );
-      expect(temaene).toEqual(
-        forutsetningen
-          ? ['Kravet om antall dager punkt', 'Årsakssammenheng punkt']
-          : ['Årsakssammenheng punkt', 'Kravet om antall dager punkt']
-      );
+      expect(temaene).toEqual(['Årsakssammenheng punkt']);
     }
   );
 

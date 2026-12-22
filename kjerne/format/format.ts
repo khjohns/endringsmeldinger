@@ -182,7 +182,9 @@ export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
       items: objekt(
         {
           gjelder: ID,
-          hjemmel: { enum: ['32.2', '33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+          hjemmel: {
+            enum: ['32.2', '33.4', '33.6.1', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'],
+          },
         },
         ['gjelder', 'hjemmel']
       ),

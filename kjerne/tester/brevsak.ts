@@ -80,7 +80,8 @@ export function sak(
   sakstittel = TITTEL,
   sakskode?: Sakskode,
   forkortelse: string | null = 'K201',
-  brevhode?: Brevhode
+  brevhode?: Brevhode,
+  kontraktsfrister: Kontekst['kontraktsfrister'] = []
 ) {
   // Driften kan endre kontraktsforkortelsen etter at saken har brev (`koe_drift.sett_kontraktsparter`).
   let kontraktsforkortelse = forkortelse;
@@ -110,7 +111,7 @@ export function sak(
       sakskode: sakskode ?? KOE_17,
       kontraktsforkortelse,
       brevhode,
-      kontraktsfrister: [],
+      kontraktsfrister,
       tidspunkt: () => tid,
       nyId: randomUUID,
     };

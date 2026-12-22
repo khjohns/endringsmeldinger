@@ -299,7 +299,7 @@ function varseletISvaret(hjemmel: Hjemmel): string {
  * leser bare innsigelsene i saken og sporet til svaret med `p`.
  */
 export function rettidighetenStaarIBrevet(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   spor: Spor,
   innsigelseneFoer: Saken['innsigelseneFoer']
 ): boolean {

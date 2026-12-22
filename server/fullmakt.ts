@@ -186,6 +186,8 @@ export function fullmaktsverdi(
     const fristId = new Map(innholdIFristen(krav).frister.map((f) => [f.id, f.frist_id]));
     for (const rad of (r.frister ?? []) as Fristrad[]) {
       const id = fristId.get(rad.gjelder);
+      if (rad.godkjent_dager === undefined)
+        throw new Error('Et svar fra løsningen oppgir dagene for fristen i det første laget');
       hoved += verdsett(id, rad.godkjent_dager, hovedlinjer);
       subsidiaert += verdsett(
         id,

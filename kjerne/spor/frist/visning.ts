@@ -48,7 +48,11 @@ export interface FristenISakslisten {
     subsidiaert: boolean;
     frister: (Fristdager & { resultat: Fristresultat; subsidiaert: boolean })[];
   } | null;
-  enighet: { frister: Fristdager[]; virkning: Enighetsvirkning } | null;
+  /** `dager` er `null` for en frist uten tall i det første laget i svaret (VS-U88 punkt 11). */
+  enighet: {
+    frister: { betegnelse: string; dager: number | null }[];
+    virkning: Enighetsvirkning;
+  } | null;
 }
 
 /** Betegnelsen i kontrakten for fristen med `id`, i den siste formen den hadde i sporet. */
@@ -118,7 +122,7 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
         ? {
             frister: (s.enighet.grunnlag.utfall.frister ?? []).map((f) => ({
               betegnelse: betegnelseFor(sist, f.gjelder),
-              dager: f.dager,
+              dager: f.dager ?? null,
             })),
             virkning,
           }

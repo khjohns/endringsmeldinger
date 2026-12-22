@@ -1,6 +1,7 @@
 <!--
   To korte svar på et spørsmål med virkning, som knapperad (#3016, #3018). I et svar lagt til står
-  et tredje svar, «Ikke omtalt», om at svaret ikke sier noe om spørsmålet (`taus`, VS-U119, #3082).
+  et tredje svar, «Ikke omtalt», om at svaret ikke sier noe om spørsmålet (`taus`, VS-U119, #3082),
+  og nei-svaret viser brevet innsigelsen sto i (`foer`), som i `Varselstandpunkt`.
 -->
 <script lang="ts" module>
   import { LEGG_TIL } from './tekster';
@@ -11,6 +12,7 @@
 
 <script lang="ts">
   import Knapperad from './Knapperad.svelte';
+  import type { Brevref } from './lesing';
 
   let {
     navn,
@@ -21,6 +23,7 @@
     lagtTil,
     feil = null,
     beskrevetAv,
+    foer = null,
   }: {
     navn: string;
     spoersmaal: string;
@@ -31,6 +34,8 @@
     lagtTil: boolean;
     feil?: string | null;
     beskrevetAv?: string;
+    /** Innsigelsen som står fra et svar før: linja over svarene, og brevet den sto i. */
+    foer?: { linje: string; brev: Brevref } | null;
   } = $props();
 </script>
 
@@ -39,7 +44,11 @@
     {navn}
     {spoersmaal}
     {beskrevetAv}
-    valg={[...valg, IKKE_OMTALT]}
+    hjelp={foer?.linje}
+    valg={[
+      ...valg.map((v) => (foer && !v.verdi ? { ...v, merke: LEGG_TIL.somI(foer.brev) } : v)),
+      IKKE_OMTALT,
+    ]}
     bind:verdi={
       () => (taus ? 'taus' : verdi),
       (x) => {
@@ -50,5 +59,5 @@
     {feil}
   />
 {:else}
-  <Knapperad {navn} {spoersmaal} {beskrevetAv} {valg} bind:verdi {feil} />
+  <Knapperad {navn} {spoersmaal} {beskrevetAv} {valg} hjelp={foer?.linje} bind:verdi {feil} />
 {/if}

@@ -17,7 +17,7 @@ import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { hindrerSvarPaaKravet } from '../spor/vederlag/kommando.ts';
-import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import type {
@@ -244,10 +244,12 @@ function svarutkast(
         {
           krav,
           paaberopelse: u.spor.forhold.gjeldendeKrav,
-          // VS-U80, VS-U81: innsigelsene som står, som serveren regner med (`kontrollerSvar`).
-          ...(spor === 'vederlag'
-            ? { staar: standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide) }
-            : {}),
+          // VS-U80, VS-U81, VS-U119: innsigelsene som står, som serveren regner med (`kontrollerSvar`).
+          staar:
+            spor === 'vederlag'
+              ? standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide)
+              : innsigelseneFoer(sakenPaaDagen(u, sendt), spor),
+          lagtTil: sendt !== null,
         },
         regler
       );

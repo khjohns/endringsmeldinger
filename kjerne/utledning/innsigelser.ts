@@ -11,7 +11,7 @@ import type { InnsigelseFoer, StandpunktTilVarselet } from '../frosset/standpunk
 import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { standpunkteneISvarene } from '../spor/vederlag/utledning.ts';
-import type { Hjemmel, Spor, Svar, Varselhjemmel } from '../typer.ts';
+import type { Innsigelseshjemmel, Spor, Svar, Varselhjemmel } from '../typer.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import { varseletFoerBrevet } from './varslene.ts';
@@ -26,9 +26,9 @@ export interface SvaretFoer {
   paaVarselet: boolean;
 }
 
-/** Bestemmelsene innsigelsen mot varselet leses etter i fristen og forholdet. */
-const PAABEROPELSENE: Record<'frist' | 'forhold', readonly Hjemmel[]> = {
-  frist: ['33.4', '33.6.2'],
+/** Bestemmelsene innsigelsen leses etter i fristen og forholdet. */
+const PAABEROPELSENE: Record<'frist' | 'forhold', readonly Innsigelseshjemmel[]> = {
+  frist: ['33.4', '33.6.2', '33.6.1'],
   forhold: ['32.2'],
 };
 
@@ -75,7 +75,8 @@ function tilOgMedDagen(
 /**
  * Byggherrens innsigelser mot varslene i sporet som står før brevet, med brevet hver først ble
  * gjort gjeldende i. `svaretGjelder` er det det nye svaret i vederlaget gjelder
- * (`standpunkteneISvarene`).
+ * (`standpunkteneISvarene`). Innsigelsen etter § 33.6.1 gjelder dagene i kravversjonen, så `gjelder`
+ * er kravet, og den står ikke mot en senere kravversjon (VS-U96 punkt 6 og 9, #3207).
  */
 export function innsigelseneFoer(
   p: SakenPaaDagen,
@@ -88,13 +89,17 @@ export function innsigelseneFoer(
       ({ gjelder, hjemmel, iTide, dokument }) => (iTide ? [] : [{ gjelder, hjemmel, dokument }])
     );
   const hjemler = PAABEROPELSENE[spor];
-  const varslene = new Map<string, { gjelder: string; hjemmel: Hjemmel }>();
+  const varslene = new Map<string, { gjelder: string; hjemmel: Innsigelseshjemmel }>();
   for (const { s } of svarene)
     for (const st of s.standpunkter)
-      if (st.art === 'rettidighet' && hjemler.includes(st.hjemmel))
+      if ((st.art === 'rettidighet' || st.art === 'spesifisering') && hjemler.includes(st.hjemmel))
         varslene.set(`${st.hjemmel} ${st.gjelder}`, { gjelder: st.gjelder, hjemmel: st.hjemmel });
   return [...varslene.values()].flatMap(({ gjelder, hjemmel }) => {
-    const dokument = paaberopelsenSomStaar(svarene, hjemmel as '32.2' | '33.4' | '33.6.2', gjelder);
+    const dokument = paaberopelsenSomStaar(
+      svarene,
+      hjemmel as Parameters<typeof paaberopelsenSomStaar>[1],
+      gjelder
+    );
     return dokument === undefined ? [] : [{ gjelder, hjemmel, dokument }];
   });
 }
@@ -127,22 +132,6 @@ export function standpunktetTilFristvarselet(
     .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0))
     .at(-1);
   return siste ? { iTide: true, dokument: siste.s.dokument } : null;
-}
-
-/**
- * Brevet byggherren først gjorde gjeldende i at kravet om antall dager kom for sent (§ 33.6.1), for
- * hver kravversjon der innsigelsen står. Innsigelsen gjelder dagene i kravversjonen, så den står
- * ikke mot en senere kravversjon, og brevteksten nevner den bare i et nytt svar på samme krav
- * (VS-U96 punkt 6 og 9, #3207).
- */
-export function innsigelseneMotDagene(p: SakenPaaDagen): Record<string, string> {
-  const svarene = svareneFoer(p, 'frist');
-  return Object.fromEntries(
-    [...new Set(svarene.map(({ s }) => s.gjelder))].flatMap((krav) => {
-      const dokument = paaberopelsenSomStaar(svarene, '33.6.1', krav);
-      return dokument === undefined ? [] : [[krav, dokument]];
-    })
-  );
 }
 
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */

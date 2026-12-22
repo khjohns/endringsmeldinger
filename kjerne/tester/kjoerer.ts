@@ -29,7 +29,8 @@ import { datoenSomGjelder } from '../utledning/dagene.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
-import { visning } from '../utledning/visning.ts';
+import { forlengelseneISaken } from '../spor/frist/utledning.ts';
+import { forseringKanVelges, visning } from '../utledning/visning.ts';
 import type { Bane } from './bane.ts';
 import { testklokke, tilfeldigeIder, type Klokke, type NyId } from './testmiljoe.ts';
 import {
@@ -826,6 +827,11 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       const h = u.journal.find((j) => j.id === hendelsenMed(id(hale[0]), u));
       return h?.art === 'dokument' ? erRegistrert(h.dokument.opplysninger) : null;
     }
+    // FO-U10 punkt 1, og dagene fristene flyttes med (VS-U88 punkt 15).
+    case 'kan_velge_forsering':
+      return forseringKanVelges(u);
+    case 'forlengelser':
+      return forlengelseneISaken(u, new Set()).tattMed.map((f) => f.dager);
     case 'kravene_avgjort':
       return kraveneErAvgjort(u);
     case 'kan_inngaa_i_eo':

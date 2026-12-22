@@ -178,6 +178,8 @@ export const JOURNALRADEN: Lesbar[] = [
     'hjemmel',
     ['format/leser.ts:innsigelserLestMed'],
   ],
+  // VS-U119: innsigelsen etter § 33.6.1 et svar lagt til ble lest med, står i laget foran dagene.
+  ['spor/frist/format.ts:dagerILaget', 'frosset', 'hjemmel', ['spor/frist/format.ts:dagerILaget']],
   // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til ble lest med, står i det første laget.
   [
     'spor/vederlag/format.ts:kontrollerUtregningenPerPost',
