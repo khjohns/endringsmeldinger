@@ -27,6 +27,7 @@ import {
   norskDato,
   tidligere,
   utelates,
+  varseletIEtAnnetBrev,
   varseletFoer,
   type Tema,
   type Kravsporsbrevtekst,
@@ -86,6 +87,7 @@ import type {
   Svar,
   Utsagn,
   Virkning,
+  Vederlagsvarselhjemmel,
 } from '../../typer.ts';
 
 // ---------- Brevteksten (LV-U4) ----------
@@ -516,6 +518,7 @@ function kravetISammendraget(krav: Krav): Blankettledd[] {
 
 /** Setningen om varselet gitt før kravet, med vedlegget og den rettede datoen (VS-U51, LV-U83). */
 function omVarseletFoer(
+  hjemmel: Vederlagsvarselhjemmel,
   varsel: string,
   setningen: (brevet: Blankettledd, tillegget: readonly Setning[]) => Setning,
   b: Blankettbygger
@@ -523,8 +526,11 @@ function omVarseletFoer(
   const { rettet, iOmtalen, vedlagt } = varseletFoer(varsel, b.t);
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   const element = b.t.j.element(varsel);
+  // VS-U100: varselet etter § 34.1.2 gjelder hele kravet, også når det er gitt i et annet varsel.
   const arbeid =
-    element.art === 'utsagn' && element.utsagn.art === 'varsel' ? element.utsagn.arbeid : undefined;
+    hjemmel !== '34.1.2' && element.art === 'utsagn' && element.utsagn.art === 'varsel'
+      ? element.utsagn.arbeid
+      : undefined;
   return setningen(b.brevetMed(varsel), [
     ...(arbeid === undefined ? [] : [[BLANKETT.varseletGjelder(arbeid)]]),
     ...(vedlagt ? [[BLANKETT.vedlagt]] : []),
@@ -558,7 +564,12 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
       tekst: [
         ...(foer === undefined
           ? [BLANKETT.varsler(hjemmel)]
-          : omVarseletFoer(foer, (brevet, til) => BLANKETT.varslet(hjemmel, brevet, til), b)),
+          : omVarseletFoer(
+              hjemmel,
+              foer,
+              (brevet, til) => BLANKETT.varslet(hjemmel, brevet, til),
+              b
+            )),
         ...(kunnskapsdato === undefined ? [] : [` ${kunnskapsdatoTekst(kunnskapsdato)}`]),
       ],
     });
@@ -574,6 +585,7 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
         varselet.art === 'kravet'
           ? [BLANKETT.varslerForPosten(hjemmel, p.betegnelse)]
           : omVarseletFoer(
+              hjemmel,
               varselet.varsel,
               (brevet, til) => BLANKETT.varsletForPosten(hjemmel, p.betegnelse, brevet, til),
               b
@@ -759,7 +771,7 @@ function varseletsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
   const { nytt, saken } = b.t;
   const varslene = nytt.utsagn.filter((x) => x.art === 'varsel');
   const ogsaa3412 =
-    varslerOgsaaEtter3412(hjemmel) && hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);
+    saken.varselOgsaaEtter3412 === u.id && hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);
   const overskrift = varslene.length > 1 ? BLANKETT.varslene : BLANKETT.varselnavn[hjemmel];
   return [
     {
@@ -1095,13 +1107,19 @@ function varselruten(
   subsidiaert: boolean,
   sammenhengen: Svarsammenhengen
 ): Blankettradrute[] {
-  const { krav, b } = sammenhengen;
+  const { s, krav, b } = sammenhengen;
+  const annet = varseletIEtAnnetBrev(x, s, b.t);
+  const varselbrevet = annet === null ? null : b.brevetMed(annet);
   switch (x.hjemmel) {
     case '34.4': {
       const foer = b.innsigelsen(x);
       return [
         felt(
-          standpunktsledd(...(x.iTide ? BLANKETT.girOppIkkeVarslet : BLANKETT.ikkeVarslet)(foer)),
+          standpunktsledd(
+            ...(x.iTide
+              ? BLANKETT.girOppIkkeVarslet(foer)
+              : BLANKETT.ikkeVarslet(foer, varselbrevet))
+          ),
           BLANKETT.varselFoerOppstart,
           bestemmelsen(x.hjemmel)
         ),
@@ -1110,7 +1128,7 @@ function varselruten(
     case '34.3.3': {
       const tekst = b.rettidigheten(
         x,
-        ['varselet'],
+        BLANKETT.varseletI('varselet', varselbrevet),
         BLANKETT.foelgen['34.3.3'](derfor(subsidiaert))
       );
       return tekst
@@ -1243,7 +1261,12 @@ function oppgjoeretISammendraget(x: Postsvaret): {
   svaret: Blankettledd[];
   forutsetter: '34.1.3' | '34.3.3' | null;
 } {
-  if (x.hvisITide) return { svaret: x.hvisITide, forutsetter: '34.1.3' };
+  const kreverTilbud = x.standpunkter.some(
+    (s) => s.art === 'oppgjoersform' && !s.aksepterer && !s.oensket
+  );
+  const tilbudet = kreverTilbud ? ledd(BLANKETT.kravOmTilbud) : null;
+  if (x.hvisITide) return { svaret: tilbudet ?? x.hvisITide, forutsetter: '34.1.3' };
+  if (tilbudet) return { svaret: tilbudet, forutsetter: null };
   const justeringen = x.standpunkter.find((s) => s.art === 'justering');
   const godtarRegelen = x.standpunkter.some((s) => s.art === 'oppgjoersform' && s.aksepterer);
   if (!justeringen || !godtarRegelen) return { svaret: x.svaret, forutsetter: null };
@@ -1258,8 +1281,8 @@ function oppgjoeretISammendraget(x: Postsvaret): {
 
 /**
  * Svaret i sammendraget (BL-11): summen av de godkjente beløpene, og oppgjøret for postene uten
- * fast sum. Et tilbud byggherren ikke aksepterer, står bare i tabellen når summen har beløpet for en
- * annen kravpost (eksempel 5). En post med et vilkår til har en egen setning.
+ * godkjent beløp, også et tilbud byggherren ikke aksepterer (oppdragsgiver 22.12, #3162). En post med
+ * et vilkår til har en egen setning.
  */
 function svaretISammendraget(
   svarene: readonly Postsvaret[],
@@ -1271,9 +1294,8 @@ function svaretISammendraget(
     ...svaret.map((l) => (!foerst && l.art === 'tekst' ? { ...l, tekst: liten(l.tekst) } : l)),
     ...ledd(BLANKETT.oppgjoeretFor('', postnavnet(x.p))),
   ];
-  const medKravpost = svarene.some((x) => x.beloep !== null && x.p.kravpost);
   const oppgjoerene = svarene
-    .filter((x) => x.hvisITide || (x.beloep === null && !(medKravpost && x.p.krevd !== null)))
+    .filter((x) => x.hvisITide || x.beloep === null)
     .map((x) => ({ x, ...oppgjoeretISammendraget(x) }));
   const utenVilkaar = oppgjoerene.filter((o) => o.forutsetter === null);
   const leddene = [

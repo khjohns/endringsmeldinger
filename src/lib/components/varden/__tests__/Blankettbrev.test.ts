@@ -198,6 +198,25 @@ describe('tallene, vilkårene og fotnotene (BL-3, BL-5, BL-22)', () => {
     ]);
   });
 
+  it('sammendraget av kravene har tallene uthevet for seg selv, med navnet på fristen foran (BL-11, #3165)', () => {
+    vis(brevet('10 krav'));
+    const tabell = screen.getByRole('table', { name: 'Sammendrag' });
+    const linjen = (navn: string) => {
+      const rad = within(tabell)
+        .getAllByRole('rowheader')
+        .find((e) => tekst(e) === navn)!.parentElement!;
+      return [...rad.querySelector('.tallinje')!.children].map((e) => [e.tagName, tekst(e)]);
+    };
+    expect(linjen('2 Vederlagsjustering')).toEqual([
+      ['SPAN', ''],
+      ['B', '36 000 kr'],
+    ]);
+    expect(linjen('3 Fristforlengelse')).toEqual([
+      ['SPAN', 'Ferdigstillelse'],
+      ['B', '3 dager'],
+    ]);
+  });
+
   it('ved én frist står tallene i ruten, uten tabell', () => {
     vis(brevet('5 svar'));
     const frist = screen.getByRole('group', { name: 'Ferdigstillelse' });

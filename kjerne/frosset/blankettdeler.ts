@@ -108,6 +108,8 @@ export interface Sporsblankett {
 }
 
 type Rettidighet = StandpunktIArt['rettidighet'];
+/** Et standpunkt som kan være en innsigelse: rettidigheten, eller kravet om antall dager (§ 33.6.1). */
+type Innsigelse = Rettidighet | StandpunktIArt['spesifisering'];
 type Brevhenvisning = Extract<Blankettledd, { art: 'brevhenvisning' }>;
 
 type Forutsetningsrute = Extract<Blankettrute, { art: 'forutsetning' }>;
@@ -215,14 +217,14 @@ export class Blankettbygger {
    * Brevet byggherren først gjorde gjeldende innsigelsen `p` gjentar eller gir opp, eller `null`.
    * Kilden er innsigelsen når brevet har én mot det samme varselet, ellers bare brevet.
    */
-  innsigelsen(p: Rettidighet): Brevhenvisning | null {
+  innsigelsen(p: Innsigelse): Brevhenvisning | null {
     const dokument = innsigelsenFoer(p, this.t);
     if (!dokument) return null;
     const like = this.t.j
       .dokumentMed(dokument)!
       .svar.flatMap((s) => s.standpunkter)
-      .filter((q) => q.art === 'rettidighet' && q.hjemmel === p.hjemmel && !q.iTide);
-    const samme = like.filter((q) => q.art === 'rettidighet' && q.gjelder === p.gjelder);
+      .filter((q): q is Innsigelse => q.art === p.art && q.hjemmel === p.hjemmel && !q.iTide);
+    const samme = like.filter((q) => q.gjelder === p.gjelder);
     const kilden = samme.length ? samme : like;
     return this.brevet(dokument, kilden.length === 1 ? kilden[0]!.id : undefined);
   }

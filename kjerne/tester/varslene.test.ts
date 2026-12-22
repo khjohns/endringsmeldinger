@@ -1065,6 +1065,8 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       subsidiaer: { vederlag: [], frist: [] },
       avklartVedFrafall: false,
       innsigelseneFoer: { forhold: [], vederlag: [], frist: [] },
+      innsigelseneMotDagene: {},
+      varselOgsaaEtter3412: undefined,
       kravpostvarsler: {},
       varseletISvaret: {},
       utenVirkning: [],
@@ -2190,6 +2192,40 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     expect(tekst).toContain('varslet i totalentreprenørens e-post av 28. september 2026');
     expect(handlinger(s.u(), 'BH'), 'punkt 33').not.toContain(`svare:${foerste}`);
   });
+
+  it.each([
+    ['et annet varsel', true],
+    ['det samme varselet', false],
+  ])(
+    'viser kravposten i en ny versjon til %s, følger innsigelsen etter punkt 34.4 bare med når varselet er det samme (VS-U96 punkt 7 og 23, #3207)',
+    (_, annet) => {
+      const s = paaberopt();
+      s.send('TE', sendVarsel('34.4'));
+      s.send('TE', registrertVarsel('34.4'));
+      const [foerste, andre] = varslene(s).map((v) => v.id);
+      const kravet = (varsel: string, betegnelse?: string) =>
+        vederlagskrav([{ ...regning, betegnelse, varsel: { art: 'gitt', varsel } }]);
+      const forSent = () => {
+        const krav = s.u().spor.vederlag.gjeldendeKrav!;
+        const kravposter = kravposterI(krav).map((p) => ({
+          gjelder: p.id,
+          aksepterer: true,
+          varslet_i_tide: false,
+        }));
+        const resultat = { resultat: 'godkjent', godkjent_beloep: 0 };
+        return {
+          type: 'brev',
+          svar: [svar('vederlag', krav.id, { kravposter }, resultat, null)],
+        };
+      };
+      s.send('TE', kravet(foerste!));
+      s.send('BH', forSent());
+      s.send('TE', kravet(annet ? andre! : foerste!, 'P1'));
+      const tekst = laast(s.send('BH', forSent())).join(' ');
+      expect(tekst).toContain('ikke varslet før arbeidet ble igangsatt');
+      expect(tekst.includes('jf. innsigelsen i')).toBe(!annet);
+    }
+  );
 
   it('en kravpost uten valg i forrige versjon kan ikke vise til et varsel i en ny versjon, fordi kravet var varselet (VS-U87 punkt 22 og 23)', () => {
     const s = paaberopt();

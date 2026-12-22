@@ -47,7 +47,7 @@ export function lageneIUtkastet(
   const staar = innsigelserSvaretLesesMed(
     svar,
     krav,
-    innsigelseneFoer(p, svar.spor),
+    innsigelseneFoer(p, svar.spor, krav.id),
     p.dag === null ? null : { paaberopelse, regler }
   );
   const virket: Standpunktsvirkning[] = virkninger(
@@ -67,7 +67,7 @@ export function lageneIUtkastet(
     virkning,
     lag,
     etikett: lag.map((l) => (l !== null && flereLag ? etikett(l) : null)),
-    iBrevet: iBrevet(svar, p),
+    iBrevet: iBrevet(svar, p, krav.id),
     // VS-U119, VS-U120: innsigelsene mot varslene svaret leses med, i laget de står i.
     lestMed: innsigelserLestMedILagene(virket, staar, svar.standpunkter).map((x) => ({
       hjemmel: x.hjemmel,
@@ -84,9 +84,13 @@ export function lageneIUtkastet(
  */
 export function iBrevet(
   svar: Pick<Svarinnhold, 'spor' | 'standpunkter'>,
-  p: SakenPaaDagen
+  p: SakenPaaDagen,
+  svaretGjelder?: string
 ): boolean[] {
-  const innsigelser = innsigelseneISporene(p);
+  const innsigelser = innsigelseneISporene(
+    p,
+    svaretGjelder === undefined ? [] : [{ spor: svar.spor, gjelder: svaretGjelder }]
+  );
   return svar.standpunkter.map(
     (s) => s.art !== 'rettidighet' || rettidighetenStaarIBrevet(s, svar.spor, innsigelser)
   );

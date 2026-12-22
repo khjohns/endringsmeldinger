@@ -539,7 +539,7 @@ export function feilIVurderingeneBarePaaVarselet(
   p: SakenPaaDagen
 ): Record<string, string> {
   const sendt = p.dag;
-  const staar = innsigelseneFoer(p, 'vederlag');
+  const staar = innsigelseneFoer(p, 'vederlag', krav.id);
   const v = s.vurderinger as Data;
   const ukjent = Object.keys(v).filter(
     (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
@@ -751,9 +751,11 @@ export function vurderingeneISvaretPaaVarselet(
  * VS-U63: kravpostene der byggherrens innsigelse mot varselet etter § 34.4 står, også fra et svar
  * sendt samme dag (OV-U123, som VS-U96 punkt 7 viser til).
  */
-const innsigelseneEtter344 = (p: SakenPaaDagen): Set<string> =>
+const innsigelseneEtter344 = (p: SakenPaaDagen, krav: Krav): Set<string> =>
   new Set(
-    innsigelseneFoer(p, 'vederlag').flatMap((x) => (x.hjemmel === '34.4' ? [x.gjelder] : []))
+    innsigelseneFoer(p, 'vederlag', krav.id).flatMap((x) =>
+      x.hjemmel === '34.4' ? [x.gjelder] : []
+    )
   );
 
 /**
@@ -763,8 +765,10 @@ const innsigelseneEtter344 = (p: SakenPaaDagen): Set<string> =>
  */
 function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
   const sendt = p.dag;
-  const staar = innsigelseneEtter344(p);
-  const forSent = new Set(innsigelseneFoer(p, 'vederlag').map((x) => `${x.hjemmel} ${x.gjelder}`));
+  const staar = innsigelseneEtter344(p, krav);
+  const forSent = new Set(
+    innsigelseneFoer(p, 'vederlag', krav.id).map((x) => `${x.hjemmel} ${x.gjelder}`)
+  );
   const feil = avvisteFelt(() => {
     for (const { post, svar } of kravpostvurderinger(s.vurderinger, krav)) {
       kontrollerOppgivelsenEtter344(post.betegnelse, svar, post, staar.has(post.id));
@@ -1172,17 +1176,25 @@ const vedleggIVarslene = (sak: LestSak): Set<string> =>
   );
 
 /**
- * VS-U113: for hver kravpost svaret bare på varselet kan gjelde, betegnelsen og kravet varselet ble
- * gitt i (`varseletForKravposten`): kravversjonen selv, den første versjonen med posten eller et
- * eldre krav. Svaret sendes fra løsningen, så saken leses nå (A2 i #2509).
+ * VS-U113, BL-14: for hver kravpost svaret kan gjelde varselet for, betegnelsen og det varselet ble
+ * gitt i (`varseletForKravposten`): kravversjonen selv, den første versjonen med posten, et eldre
+ * krav eller et eget varsel. Et svar på kravet har ikke med en post uten et registrert varsel. Svaret
+ * sendes fra løsningen, så saken leses nå (A2 i #2509).
  */
 function varselForKravposteneISvaret(
   s: Svar,
   u: Utledning
 ): Record<string, { betegnelse: string; krav: string }> {
-  const krav = s.bareVarselet ? u.spor.vederlag.krav.find((k) => k.id === s.gjelder) : undefined;
+  const krav = u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
   if (!krav) return {};
   const naa = sakenNaa(u);
+  if (!s.bareVarselet)
+    return Object.fromEntries(
+      kravposterI(krav).flatMap((p) => {
+        const varselet = varseletForKravposten(naa, krav, p.id);
+        return varselet === undefined ? [] : [[p.id, { betegnelse: p.betegnelse, krav: varselet }]];
+      })
+    );
   const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
   return Object.fromEntries(
     kravposteneSomVarsler(u, krav.id).map((p) => [
@@ -1420,7 +1432,7 @@ function ugyldigIVederlaget(
  * kravpost, etter kravpostens `id` (#2171, VS-U63).
  */
 const feilIOppgjoersformen = (v: Svarvurdering, krav: Krav, p: SakenPaaDagen) => {
-  const staar = innsigelseneEtter344(p);
+  const staar = innsigelseneEtter344(p, krav);
   const saerskilt = produktivitetspostI(krav);
   return new Map([
     ...kravpostvurderinger(v, krav).map(
@@ -1572,7 +1584,7 @@ export function lagIVederlaget(
     besvart,
     krav,
     hovedkategori,
-    innsigelseneFoer(p, 'vederlag'),
+    innsigelseneFoer(p, 'vederlag', krav.id),
     p.dag !== null
   ).svar;
   const { stilt, ubesvart } = spoersmaaleneIVederlaget(svaret, besvart, krav, regler);

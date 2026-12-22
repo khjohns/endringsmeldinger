@@ -8879,16 +8879,12 @@
                           "art": "tekst",
                           "tekst": "Totalentreprenøren varsler at arbeidet «Ekstra graving i grøften ved kum 4» utføres som regningsarbeid etter NS 8407 punkt 34.4.",
                           "standpunkt": true
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
                         }
                       ]
                     }
                   ]
                 },
-                "laast": "2 Varsler\n\nTotalentreprenøren varsler at arbeidet «Ekstra graving i grøften ved kum 4» utføres som regningsarbeid etter NS 8407 punkt 34.4. Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
+                "laast": "2 Varsler\n\nTotalentreprenøren varsler at arbeidet «Ekstra graving i grøften ved kum 4» utføres som regningsarbeid etter NS 8407 punkt 34.4."
               },
               {
                 "gjelder": "a77d5b1e-0000-4000-8000-000000000011",
@@ -8903,16 +8899,12 @@
                           "art": "tekst",
                           "tekst": "Totalentreprenøren varsler at arbeidet «Omlegging av fjernvarmerør langs fasade nord» utføres som regningsarbeid etter NS 8407 punkt 34.4.",
                           "standpunkt": true
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
                         }
                       ]
                     }
                   ]
                 },
-                "laast": "Totalentreprenøren varsler at arbeidet «Omlegging av fjernvarmerør langs fasade nord» utføres som regningsarbeid etter NS 8407 punkt 34.4. Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
+                "laast": "Totalentreprenøren varsler at arbeidet «Omlegging av fjernvarmerør langs fasade nord» utføres som regningsarbeid etter NS 8407 punkt 34.4."
               },
               {
                 "gjelder": "a77d5b1e-0000-4000-8000-000000000012",
@@ -8927,16 +8919,12 @@
                           "art": "tekst",
                           "tekst": "Totalentreprenøren varsler krav om justering av enhetsprisene («Økte mengder sprengstein i byggegropen, post 03.21») etter NS 8407 punkt 34.3.3 første ledd.",
                           "standpunkt": true
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
                         }
                       ]
                     }
                   ]
                 },
-                "laast": "Totalentreprenøren varsler krav om justering av enhetsprisene («Økte mengder sprengstein i byggegropen, post 03.21») etter NS 8407 punkt 34.3.3 første ledd. Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
+                "laast": "Totalentreprenøren varsler krav om justering av enhetsprisene («Økte mengder sprengstein i byggegropen, post 03.21») etter NS 8407 punkt 34.3.3 første ledd."
               }
             ],
             "brevtittel": "Varsler om regningsarbeid og justering av enhetsprisene i sak KOE-17",
@@ -11731,7 +11719,22 @@
                       "tekst": [
                         {
                           "art": "tekst",
-                          "tekst": "Byggherren gjør gjeldende at kravet om antall dager kom for sent.",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "kravet om antall dager",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
                           "standpunkt": true
                         },
                         {
@@ -13169,7 +13172,22 @@
                       "tekst": [
                         {
                           "art": "tekst",
-                          "tekst": "Byggherren gjør gjeldende at kravet om antall dager kom for sent.",
+                          "tekst": "Byggherren gjør gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "kravet om antall dager",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": ".",
                           "standpunkt": true
                         },
                         {
@@ -21258,7 +21276,16 @@
                               },
                               {
                                 "art": "tekst",
-                                "tekst": "varselet",
+                                "tekst": "varselet i ",
+                                "standpunkt": true
+                              },
+                              {
+                                "art": "brevhenvisning",
+                                "tekst": "totalentreprenørens e-post av 25. september 2026",
+                                "kilde": {
+                                  "dokument": "996bfbf3-0000-4000-8000-00000000001f",
+                                  "element": "996bfbf3-0000-4000-8000-000000000020"
+                                },
                                 "standpunkt": true
                               },
                               {
@@ -21317,7 +21344,7 @@
                     }
                   ]
                 },
-                "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tKrevd\tGodkjent\nP1\tKravposten i bevis-saken\tEtter enhetspriser\tEnhetspriser\nP2\tKravposten i bevis-saken\tEtter enhetspriser\tEnhetspriser\n\nP1\tKravposten i bevis-saken\tJusterte enhetspriser\tEtter enhetspriser\n\nOppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.\n\nJustering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.\n\nP2\tKravposten i bevis-saken\tJusterte enhetspriser\tEtter enhetspriser\n\nOppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.\n\nVarsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026, og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.\n\nSvaret nedenfor for P2 gjelder bare dersom varselet etter punkt 34.3.3 kom i tide.\n\nJustering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp."
+                "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tKrevd\tGodkjent\nP1\tKravposten i bevis-saken\tEtter enhetspriser\tEnhetspriser\nP2\tKravposten i bevis-saken\tEtter enhetspriser\tEnhetspriser\n\nP1\tKravposten i bevis-saken\tJusterte enhetspriser\tEtter enhetspriser\n\nOppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.\n\nJustering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.\n\nP2\tKravposten i bevis-saken\tJusterte enhetspriser\tEtter enhetspriser\n\nOppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.\n\nVarsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i totalentreprenørens e-post av 25. september 2026 kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026, og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.\n\nSvaret nedenfor for P2 gjelder bare dersom varselet etter punkt 34.3.3 kom i tide.\n\nJustering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp."
               },
               {
                 "gjelder": "996bfbf3-0000-4000-8000-00000000008a",
@@ -21424,6 +21451,20 @@
                         "kilde": {
                           "dokument": "996bfbf3-0000-4000-8000-000000000059",
                           "element": "996bfbf3-0000-4000-8000-00000000005a"
+                        }
+                      }
+                    ],
+                    [
+                      {
+                        "art": "tekst",
+                        "tekst": "Varsel om justering av enhetsprisene i "
+                      },
+                      {
+                        "art": "brevhenvisning",
+                        "tekst": "totalentreprenørens e-post av 25. september 2026",
+                        "kilde": {
+                          "dokument": "996bfbf3-0000-4000-8000-00000000001f",
+                          "element": "996bfbf3-0000-4000-8000-000000000020"
                         }
                       }
                     ]
@@ -22810,7 +22851,17 @@
                       "tekst": [
                         {
                           "art": "tekst",
-                          "tekst": "Byggherren gjør ikke gjeldende at kravet om antall dager kom for sent.",
+                          "tekst": "Byggherren gjør ikke gjeldende at ",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": "kravet om antall dager",
+                          "standpunkt": true
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " kom for sent.",
                           "standpunkt": true
                         }
                       ]
@@ -26795,16 +26846,12 @@
                           "art": "tekst",
                           "tekst": "Totalentreprenøren varsler krav om justering av enhetsprisene («Peling i akse C–F») etter NS 8407 punkt 34.3.3 første ledd.",
                           "standpunkt": true
-                        },
-                        {
-                          "art": "tekst",
-                          "tekst": " Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
                         }
                       ]
                     }
                   ]
                 },
-                "laast": "2 Varsel om justering av enhetsprisene\n\nTotalentreprenøren varsler krav om justering av enhetsprisene («Peling i akse C–F») etter NS 8407 punkt 34.3.3 første ledd. Dette er også et varsel om vederlagsjustering etter NS 8407 punkt 34.1.2."
+                "laast": "2 Varsel om justering av enhetsprisene\n\nTotalentreprenøren varsler krav om justering av enhetsprisene («Peling i akse C–F») etter NS 8407 punkt 34.3.3 første ledd."
               }
             ],
             "brevtittel": "Varsel om justering av enhetsprisene i sak KOE-17",

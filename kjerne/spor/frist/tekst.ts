@@ -476,8 +476,11 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
             ledetekst: BLANKETT.kravetOmDager,
             tillegg: bestemmelsen(p.hjemmel),
             tekst: p.iTide
-              ? standpunktsledd(BLANKETT.dageneITide)
-              : [...standpunktsledd(BLANKETT.dageneForSent), ...ledd(BLANKETT.maatteForstaa)],
+              ? standpunktsledd(...BLANKETT.dageneITide(b.innsigelsen(p)))
+              : [
+                  ...standpunktsledd(...BLANKETT.dageneForSent(b.innsigelsen(p))),
+                  ...ledd(BLANKETT.maatteForstaa),
+                ],
             ubetinget,
           },
         ];

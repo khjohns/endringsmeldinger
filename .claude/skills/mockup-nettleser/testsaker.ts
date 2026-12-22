@@ -132,6 +132,69 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/fristsvar-mottatt-te.png`, fullPage: true });
     },
   },
+  'blankett-samlet-svar': {
+    tittel: 'Omlegging av fundamenter, akse 4–7',
+    formaal:
+      '#3162, #3165: byggherrens samlede svar i blankettform som eksempel 5 i prototypen, med forholdet avslått, ett tilbud som ikke er akseptert og tallene i sammendraget, i brevkontrollen og brevtråden.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene viser fundamentene i feil høyde.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ belop: 180000 }, { belop: 60000 }],
+      },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }] },
+      {
+        handling: 'brev',
+        navn: 'D4',
+        svar: [
+          { spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt' },
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            utdypninger: { P1: '120 timer er tilstrekkelig.' },
+            kravposter: [
+              { post: 'P1', vurdering: 'delvis', godkjent_belop: 140000 },
+              { post: 'P2', metode_akseptert: false, oensket_metode: 'enhetspriser' },
+            ],
+          },
+          {
+            spor: 'frist',
+            navn: 'S-f1',
+            varsel_i_tide: true,
+            spesifisering_i_tide: true,
+            hindring: true,
+            dager: 4,
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      for (const [bredde, fil] of [
+        [1440, 'samlet-svar-te.png'],
+        [390, 'samlet-svar-te-390.png'],
+      ] as const) {
+        await te.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+        await te.goto(saksrute);
+        await te.getByRole('button', { name: /^.*Svar på påberopelsen/ }).first().click({ timeout: 30_000 });
+        const sammendraget = te.getByRole('heading', { name: 'Sammendrag' }).first();
+        await sammendraget.waitFor({ timeout: 30_000 });
+        await sammendraget.scrollIntoViewIfNeeded();
+        await te.screenshot({ path: `${ut}/${fil}` });
+      }
+      await te.setViewportSize({ width: 1440, height: 900 });
+    },
+  },
   'knappen-nederst': {
     tittel: 'Flytting av ventilasjonssjakten i plan 3',
     formaal:
@@ -640,7 +703,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         await te.goto(saksrute);
         await te
           .getByRole('navigation', { name: 'Forholdet og kravene i saken' })
-          .getByRole('button', { name: fane, exact: true })
+          .getByRole('button', { name: fane })
           .click({ timeout: 30_000 });
         await te.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
         await te.getByRole('button', { name: knapp }).click({ timeout: 30_000 });
@@ -659,7 +722,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await trekk('Vederlagsjustering', /^Trekk kravet/, 'trekk-vederlag');
       // #2642: siden for vederlaget sier at kravet er trukket, og i hvilket brev.
       await te.getByRole('note').filter({ hasText: /^Kravet er trukket i brev \d+\.$/ }).waitFor();
-      await trekk('Manglende medvirkning eller leveranser fra byggherren', /^Trekk saken/, 'trekk-forhold');
+      await trekk('Forholdet', /^Trekk saken/, 'trekk-forhold');
     },
   },
   'kortere-svar': {
@@ -1171,7 +1234,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await svar.click({ timeout: 30_000 });
       await bh.getByRole('heading', { name: /^Svar på varsel om justering av enhetsprisene/ }).waitFor();
       await bh.screenshot({ path: `${ut}/varselsvar-tomt.png`, fullPage: true });
-      await bh.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
+      await bh.getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await bh.getByRole('radio', { name: 'Bestrider justeringen' }).check();
       await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/varselsvar-bh.png`, fullPage: true });
@@ -1601,7 +1664,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const varselet3412 = bh
         .getByRole('heading', { name: /^1\. Varselet/ })
         .locator('xpath=ancestor::section[1]');
-      await varselet3412.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
+      await varselet3412.getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await bh.screenshot({ path: `${ut}/varselsvar-3412.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-3412-390.png`, fullPage: true });
@@ -1961,7 +2024,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('button', { name: 'Svar på varselet om fristforlengelse' }).click({ timeout: 30_000 });
       await bh.getByRole('heading', { name: /^Svar på varsel om fristforlengelse/ }).waitFor();
       await bh.screenshot({ path: `${ut}/varselsvar-334-tomt.png`, fullPage: true });
-      await bh.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
+      await bh.getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await bh.screenshot({ path: `${ut}/varselsvar-334.png`, fullPage: true });
       await bh.setViewportSize({ width: 390, height: 844 });
       await bh.screenshot({ path: `${ut}/varselsvar-334-390.png`, fullPage: true });
@@ -2042,7 +2105,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/bare-varslene-mangler.png`, fullPage: true });
       await bh.getByRole('button', { name: 'Varselet kom for sent' }).click();
       const p2 = bh.getByRole('region', { name: /P2 / });
-      await p2.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
+      await p2.getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await p2.getByRole('radio', { name: 'Godtar justeringen' }).check();
       await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();
       await bh.screenshot({ path: `${ut}/bare-varslene.png`, fullPage: true });
@@ -2091,7 +2154,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/bare-fristvarselet-handlingen.png`, fullPage: true });
       await svaret.click();
       await bh.getByRole('heading', { name: /^Svar på varsel om fristforlengelse/ }).waitFor();
-      await bh.getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
+      await bh.getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await bh.screenshot({ path: `${ut}/bare-fristvarselet.png`, fullPage: true });
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
@@ -2236,7 +2299,7 @@ export const TESTSAKER: Record<string, Testsak> = {
           .filter({ has: bh.getByRole('heading', { name: new RegExp(`^${nr}\\. Varselet`) }) })
           .last();
       await rad(2).getByRole('button', { name: 'Varselet kom for sent' }).click();
-      await rad(3).getByRole('radio', { name: /^Nei, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses|kostnadene begrenses)$/ }).first().check();
+      await rad(3).getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await rad(3).getByRole('radio', { name: 'Bestrider justeringen' }).check();
       await rad(2).getByRole('textbox', { name: /^Begrunnelse/ }).fill('Graving var i gang før varselet kom.');
       await bh.getByRole('button', { name: 'Subsidiært' }).first().waitFor();

@@ -95,6 +95,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'paaberopelsenSomStaar',
     [
       'utledning/innsigelser.ts:innsigelseneFoer',
+      'utledning/innsigelser.ts:innsigelseneMotDagene',
       'utledning/innsigelser.ts:standpunktetTilFristvarselet',
     ],
   ],
@@ -431,7 +432,11 @@ export const UTREGNINGEN: Lesbar[] = [
   ],
   // OV-U98: svarene med standpunktet til varselet etter § 34.3.3 og § 34.4 leses i rekkefølgen
   // de ble sendt.
-  ['frosset/standpunkt.ts:sisteStandpunktTilVarslene', 'relasjon', 's dag lagtTil paaVarselet'],
+  [
+    'frosset/standpunkt.ts:sisteStandpunktTilVarslene',
+    'relasjon',
+    's dag lagtTil paaVarselet paaKravet',
+  ],
   ['utledning/innsigelser.ts:tilOgMedDagen', 'relasjon', 'dag'],
   ['spor/frist/frysing.ts:paaberopelsenSomStaar', 'relasjon', 's dag'],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.

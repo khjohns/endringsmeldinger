@@ -74,13 +74,18 @@ function tilOgMedDagen(
 
 /**
  * Byggherrens innsigelser mot varslene i sporet som står før brevet, med brevet hver først ble
- * gjort gjeldende i.
+ * gjort gjeldende i. `svaretGjelder` er det det nye svaret i vederlaget gjelder
+ * (`standpunkteneISvarene`).
  */
-export function innsigelseneFoer(p: SakenPaaDagen, spor: Spor): InnsigelseFoer[] {
+export function innsigelseneFoer(
+  p: SakenPaaDagen,
+  spor: Spor,
+  svaretGjelder?: string
+): InnsigelseFoer[] {
   const svarene = svareneFoer(p, spor);
   if (spor === 'vederlag')
-    return standpunkteneISvarene(p, svarene).flatMap(({ gjelder, hjemmel, iTide, dokument }) =>
-      iTide ? [] : [{ gjelder, hjemmel, dokument }]
+    return standpunkteneISvarene(p, svarene, svaretGjelder).flatMap(
+      ({ gjelder, hjemmel, iTide, dokument }) => (iTide ? [] : [{ gjelder, hjemmel, dokument }])
     );
   const hjemler = PAABEROPELSENE[spor];
   const varslene = new Map<string, { gjelder: string; hjemmel: Hjemmel }>();
@@ -124,10 +129,29 @@ export function standpunktetTilFristvarselet(
   return siste ? { iTide: true, dokument: siste.s.dokument } : null;
 }
 
+/**
+ * Brevet byggherren først gjorde gjeldende i at kravet om antall dager kom for sent (§ 33.6.1), for
+ * hver kravversjon der innsigelsen står. Innsigelsen gjelder dagene i kravversjonen, så den står
+ * ikke mot en senere kravversjon, og brevteksten nevner den bare i et nytt svar på samme krav
+ * (VS-U96 punkt 6 og 9, #3207).
+ */
+export function innsigelseneMotDagene(p: SakenPaaDagen): Record<string, string> {
+  const svarene = svareneFoer(p, 'frist');
+  return Object.fromEntries(
+    [...new Set(svarene.map(({ s }) => s.gjelder))].flatMap((krav) => {
+      const dokument = paaberopelsenSomStaar(svarene, '33.6.1', krav);
+      return dokument === undefined ? [] : [[krav, dokument]];
+    })
+  );
+}
+
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
-export const innsigelseneISporene = (p: SakenPaaDagen): Record<Spor, InnsigelseFoer[]> => ({
+export const innsigelseneISporene = (
+  p: SakenPaaDagen,
+  svarene: readonly Pick<Svar, 'spor' | 'gjelder'>[]
+): Record<Spor, InnsigelseFoer[]> => ({
   forhold: innsigelseneFoer(p, 'forhold'),
-  vederlag: innsigelseneFoer(p, 'vederlag'),
+  vederlag: innsigelseneFoer(p, 'vederlag', svarene.find((s) => s.spor === 'vederlag')?.gjelder),
   frist: innsigelseneFoer(p, 'frist'),
 });
 

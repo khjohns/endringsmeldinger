@@ -25,6 +25,7 @@ import {
   svar,
   tilbud,
   type Data,
+  utenFelt,
 } from './brevsak.ts';
 
 const sendVarsel = (hjemmel: '34.3.3' | '34.4') => ({
@@ -502,8 +503,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       );
       const varselet = laast(s.journal.at(-1)!)[1];
       // LV-U98 punkt 2: følgen står i setningen.
-      const om =
-        'Varsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent';
+      const om = `Varsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gjør gjeldende at varselet i ${BREV_2} kom for sent`;
       expect(varselet).toContain(
         `${om}${medSvaret ? `, jf. innsigelsen i ${BREV_3},` : ''} og ${FOELGEN['34.3.3']()}.`
       );
@@ -903,6 +903,69 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
       `Byggherren gir opp innsigelsen i ${BREV_3} og gjør ikke gjeldende at ${omVarselet['34.1.2']} kom for sent.`
     );
     expect(brevet(s)).not.toContain('punkt\u00a05');
+  });
+
+  /** Et nytt svar på samme krav, som erstatter det gjeldende svaret. */
+  const nyttSvar = (s: ReturnType<typeof sak>, vurderinger: Data) => ({
+    type: 'revisjon',
+    erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
+    svar: svarPaaKravet(s, vurderinger).svar[0],
+  });
+
+  it.each(['34.1.2', '34.1.3'] as const)(
+    'etter punkt %s viser et nytt svar på samme krav til svaret innsigelsen først sto i, når den gjentas og når den gis opp (VS-U96 punkt 6, 9 og 10, VS-U108, #3207)',
+    (hjemmel) => {
+      const s = medInnsigelsen(hjemmel, false);
+      s.send('BH', svarPaaKravet(s, vurderingene(hjemmel, false)));
+      expect(brevet(s), 'kontrollsak: det første svaret').not.toContain('jf. innsigelsen');
+      const brev4 = 'brev 4 av 5. oktober 2026';
+      const gjentatt = `${ledeteksten[hjemmel]} Byggherren gjør gjeldende at ${omVarselet[hjemmel]} kom for sent, jf. innsigelsen i ${brev4}, og ${foelgen[hjemmel]}.`;
+      s.send('BH', nyttSvar(s, vurderingene(hjemmel, false)));
+      expect(brevet(s)).toContain(gjentatt);
+      s.send('BH', nyttSvar(s, vurderingene(hjemmel, false)));
+      expect(brevet(s), 'den andre gjentakelsen').toContain(gjentatt);
+      s.send('BH', nyttSvar(s, vurderingene(hjemmel, true)));
+      expect(brevet(s)).toContain(
+        `${ledeteksten[hjemmel]} Byggherren gir opp innsigelsen i ${brev4} og gjør ikke gjeldende at ${omVarselet[hjemmel]} kom for sent.`
+      );
+      s.send('BH', nyttSvar(s, vurderingene(hjemmel, true)));
+      expect(brevet(s), 'etter at den er gitt opp').not.toContain(ledeteksten[hjemmel]);
+    }
+  );
+
+  it('et svar lagt til på samme krav som ikke sier noe om varselet etter punkt 34.1.2, leses med innsigelsen fra svaret før, så kravet er avslått prinsipalt (VS-U96 punkt 9 og 12, VS-U119, #3207)', () => {
+    // Det tause svaret oppgir resultatet uten innsigelsen, og kjernen svarer med sitt eget.
+    const avvisningen = (iTideFoer: boolean) => {
+      const s = medInnsigelsen('34.1.2', false);
+      s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', iTideFoer)));
+      const taust = svarPaaKravet(s, vurderingene('34.1.2', true)).svar[0]!;
+      const uten = utenFelt(taust.vurderinger as Data, 'hovedkrav_varslet_i_tide');
+      const foerste = s.u().spor.vederlag.gjeldendeSvar!.id;
+      return s.avvisning('BH', lagtTil(dagen(s), [{ ...taust, vurderinger: uten }], foerste));
+    };
+    expect(avvisningen(false)?.melding).toBe(
+      'Serveren regner ut resultat=avslaatt, godkjent_beloep=0.'
+    );
+    expect(avvisningen(true), 'kontrollsak: varselet kom i tide').toBeNull();
+  });
+
+  it('gjaldt to kravversjoner samme dag, leses et svar lagt til på den første ikke med innsigelsen i svaret på den andre (E11 i VS-U96, OV-U104, #3207)', () => {
+    const s = medInnsigelsen('34.1.2', false);
+    const foerste = s.krav('vederlag');
+    const kravet = (beloep: number) => ({
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: tilbud(beloep),
+    });
+    const taust = svarPaaKravet(s, vurderingene('34.1.2', true)).svar[0]!;
+    s.send('TE', kravet(130000), true);
+    s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
+    const dagenForSvaret = dagen(s);
+    s.send('TE', kravet(140000));
+    const vurderinger = utenFelt(taust.vurderinger as Data, 'hovedkrav_varslet_i_tide');
+    const paa = (gjelder: string) =>
+      s.avvisning('BH', lagtTil(dagenForSvaret, [{ ...taust, gjelder, vurderinger }]));
+    expect(paa(foerste)).toBeNull();
   });
 
   it('en innsigelse som først står i svaret på kravet, leses ikke som innsigelsen i svaret på varselet (E11 i VS-U87)', () => {

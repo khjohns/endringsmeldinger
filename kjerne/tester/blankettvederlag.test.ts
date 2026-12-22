@@ -53,6 +53,7 @@ const PRODUKTIVITET = {
 };
 const DELVIS = { vurdering: 'delvis', godkjent_beloep: 140000, aksepterer: true };
 const ENHETSPRISER = { aksepterer: false, oensket_oppgjoersform: 'enhetspriser' };
+const KREVER_TILBUD = { aksepterer: false, krever_tilbud: true };
 const REGNING_FOR_SENT = { aksepterer: true, varslet_i_tide: false };
 const PRODUKTIVITET_FOR_SENT = {
   produktivitet_varslet_i_tide: false,
@@ -265,11 +266,34 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     ]);
   });
 
-  it('sammendraget har kravet og svaret med vilkårene (BL-19)', () => {
+  it('sammendraget har kravet og svaret med vilkårene, og oppgjøret for tilbudet som ikke er akseptert (BL-19, #3162)', () => {
     expect(linjene(samlet())).toContain(
-      '3 Vederlagsjustering\t240 000 kr\t140 000 kr hvis byggherren har risikoen og varselet etter punkt 34.1.2 kom i tide'
+      '3 Vederlagsjustering\t240 000 kr\t140 000 kr og enhetspriser for P2 hvis byggherren har risikoen og varselet etter punkt 34.1.2 kom i tide'
     );
   });
+
+  it.each([
+    ['140 000 kr og krav om tilbud for P2', [FAST_P1, REGNING], { P1: DELVIS, P2: KREVER_TILBUD }],
+    ['Krav om tilbud for P1', [REGNING], { P1: KREVER_TILBUD }],
+  ])(
+    'krever byggherren et tilbud uten å nevne en oppgjørsform, sier sammendraget «%s», og tabellen «Tilbud kreves» (KA-U69, #3162)',
+    (svaret, poster, vurderingene) => {
+      const { s } = medKravet(poster);
+      const r = s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' }),
+          vederlagssvar(s, vurderingene, { hovedkrav_varslet_i_tide: false }),
+        ],
+      });
+      expect(linjene(r).find((l) => l.startsWith('3 Vederlagsjustering'))).toMatch(
+        new RegExp(
+          `\\t${svaret} hvis byggherren har risikoen og varselet etter punkt 34\\.1\\.2 kom i tide$`
+        )
+      );
+      expect(delen(r, 'Vederlagsjustering').join('\n')).toContain('Tilbud kreves');
+    }
+  );
 
   it('sammendraget har postene uten fast sum og begge beløpene for den særskilte justeringen (BL-11, LV-U107)', () => {
     const { s } = medKravet([REGNING], PRODUKTIVITET);
