@@ -1,5 +1,7 @@
 /**
  * Metodeprøve: et konstruert prosjekt sendt gjennom kjernen og telleregelen (EO-U59, #3098).
+ * Skriptet regner etter regelen kjernen har i dag, der en endringsordre med en post uten beløp står
+ * for seg. Telling per post (#3185) står bare som en sammenligning nederst i rapporten.
  * Skriptet lager krav om endringsordre, endringsordrer, bestridelser og endringsordrer som
  * erstatter, fra et frø og andelene i `ANDELER`, og sender dem som kommandoer. Det skriver hva
  * kjernen avviste, hvor lange kjedene ble, og om tellingen stemmer med skriptets eget regnskap.
@@ -84,6 +86,7 @@ interface Arbeid {
 const krav: Krav[] = [];
 const utsagn: Utsagn[] = [];
 const endringsordrer = new Map<string, Utsagn[]>();
+const medFristpost = new Set<string>();
 const avvist = new Map<string, { antall: number; eksempel: string }>();
 let loepenummer = 0;
 let eoNummer = 0;
@@ -238,6 +241,7 @@ async function nyEndringsordre(omfatter: Krav[]): Promise<void> {
     if (x.bestrider) x.bestrider.erstattet = true;
   }
   for (const u of nye) if (u.arbeid) u.arbeid.brev++;
+  if (omfatter.some((x) => x.frist)) medFristpost.add(kode);
   utsagn.push(...nye);
   endringsordrer.set(kode, nye);
 }
@@ -293,7 +297,8 @@ const aapneBestridelser = krav.filter((x) => x.bestrider && !x.iEndringsordre &&
 const regnes = aapneBestridelser.filter(
   (x) =>
     x.beloep !== null &&
-    (x.bestrider!.avslag || (x.bestrider!.beloep !== null && !forSeg.has(x.bestrider!.eo)))
+    !forSeg.has(x.bestrider!.eo) &&
+    (x.bestrider!.avslag || x.bestrider!.beloep !== null)
 );
 const ventetUenighet = regnes.reduce((a, x) => a + x.beloep! - (x.bestrider!.beloep ?? 0), 0);
 
@@ -317,6 +322,12 @@ const antall: [string, number, number][] = [
     t.uenigheten.kanIkkeRegnes,
   ],
   ['Krav uten beløp', utenfor.filter((x) => x.beloep === null).length, t.kravUtenBeloep.length],
+  [
+    'Krav om fristforlengelse',
+    krav.filter((x) => x.frist && !x.bestrider && !x.iEndringsordre).length,
+    t.fristen.krav,
+  ],
+  ['Endringsordrer med fristforlengelse', medFristpost.size, t.fristen.endringsordrer],
 ];
 
 const ulike = t.bestridende

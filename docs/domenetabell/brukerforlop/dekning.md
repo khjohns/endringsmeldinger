@@ -125,7 +125,7 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U27](../../plans/vedtak.md#gr-u27) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-02A te-har-mottatt-svaret, BF-03 innlegg-etter-enigheten, BF-48 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-51 fristsporet-er-tomt | BF-06, BF-10 |
 | [GR-U28](../../plans/vedtak.md#gr-u28) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U31](../../plans/vedtak.md#gr-u31) | — | BF-05 start, BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | — |
-| [GR-U32](../../plans/vedtak.md#gr-u32) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
+| [GR-U32](../../plans/vedtak.md#gr-u32) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-53 |
 | [GR-U34](../../plans/vedtak.md#gr-u34) | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
 | [GR-U35](../../plans/vedtak.md#gr-u35) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U36](../../plans/vedtak.md#gr-u36) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
@@ -232,7 +232,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U35](../../plans/vedtak.md#lv-u35) | — | BF-02A te-har-mottatt-svaret, BF-05 start, BF-08 bh-har-mottatt-paaberopelsen | — |
 | [LV-U37](../../plans/vedtak.md#lv-u37) | — | BF-44 te-har-mottatt-svaret | — |
 | [LV-U39](../../plans/vedtak.md#lv-u39) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-47 te-har-mottatt-foresporselen | BF-01V |
-| [LV-U41](../../plans/vedtak.md#lv-u41) | — | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-05 start, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-10 |
+| [LV-U41](../../plans/vedtak.md#lv-u41) | — | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-05 start, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-10, BF-53 |
 | [LV-U42](../../plans/vedtak.md#lv-u42) | — | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 te-aapner-traaden, BF-49 bh-svarer-etter-det-eldre-kravet | BF-07, BF-14 |
 | [LV-U43](../../plans/vedtak.md#lv-u43) | — | BF-05 start | — |
 | [LV-U44](../../plans/vedtak.md#lv-u44) | — | — | BF-07 |

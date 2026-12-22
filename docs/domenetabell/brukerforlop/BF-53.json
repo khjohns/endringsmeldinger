@@ -170,7 +170,7 @@
             "staar": "er summen av 10 poster med beløp i 6 endringsordrer"
           },
           {
-            "staar": "Summen blir lavere når fradraget får et beløp."
+            "staar": "Det gjør summen for høy."
           }
         ]
       },
@@ -348,6 +348,8 @@
     "EO-U60",
     "EO-U61",
     "GFK-U35",
+    "GR-U32",
+    "LV-U41",
     "MM-U24",
     "MM-U40",
     "MM-U43",
@@ -401,6 +403,11 @@
       "dato": "2026-12-22",
       "forhold": "#3185",
       "hva": "Versjon 6 teller endringsordrene per post, etter modellen oppdragsgiver valgte 22.12. Vedtaket er ikke ført, og MM-U76 og EO-U59 gjelder til da. Poster og fradrag uten beløp telles for seg, overslaget står ved siden av summen, og skissen viser arket med én rad per post. S-6 faller bort."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "Oppdragsgiver 22.12",
+      "hva": "Versjon 6 er godkjent med to rettinger, som er ført: siden om regnemåten sier at en post uten beløp blir stående uten beløp, og arket har datoen for endringsordren. S-7 er besvart med A, og setningen om fakturaen sier at byggherren krever underlaget. Vedtaket om telling per post er ikke ført."
     }
   ]
 }
