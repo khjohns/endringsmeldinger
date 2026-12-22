@@ -3893,7 +3893,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et vedlegg ved vederlagskravet kan også være dokumentet med varselet for en kravpost (VS-U51, #1823)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['iInnholdet.has(vedleggsnoekkel(v))', 'false']],
+    endringer: [['vedKravet.size &&\n', 'false &&\n']],
     mal: ['et vedlegg ved vederlagskravet som også er dokumentet med varselet for en kravpost'],
   },
   {
@@ -6313,12 +6313,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et brev byggherren har lagt til med totalentreprenøren som avsender, hindrer fristkravet med samme brev (#2069, V1)',
     fil: `${K}/kommandoer/vedlegg.ts`,
-    endringer: [
-      [
-        "h.dokument.lagtTilAv === 'TE' && gjeldende.has(h.id)",
-        "h.dokument.avsender === 'TE' && gjeldende.has(h.id)",
-      ],
-    ],
+    endringer: [["(d) => d.lagtTilAv === 'TE'", "(d) => d.avsender === 'TE'"]],
     mal: ['totalentreprenørens brev som byggherren har lagt til som dokumentasjon'],
   },
   {

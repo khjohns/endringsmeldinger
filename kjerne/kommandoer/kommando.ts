@@ -454,18 +454,16 @@ const VARSELET_I_KRAVET = {
 };
 
 /** Varslene gitt før vederlagskravet, minst ett (`VarseletFoerKravet`). */
-const VARSLENE_FOER_KRAVET: Skjema = {
-  type: 'array',
-  minItems: 1,
-  items: objekt(
+const VARSLENE_FOER_KRAVET = liste(
+  objekt(
     {
       hjemmel: { enum: ['34.1.2', '34.1.3'] },
       klar_over_utgiftene: DATO,
       dokument: objekt(VARSELET_I_KRAVET, ['sendt', 'korrespondansetype', 'dokumentasjon']),
     },
     ['hjemmel', 'dokument']
-  ),
-};
+  )
+);
 
 /** OV-U80, OV-U98: feltene i et krav, et svar eller en aksept lagt til med datoen det ble sendt. */
 const REGISTRERING = { ...VARSELET_I_KRAVET, retter: ID };
@@ -807,30 +805,25 @@ const formenIKravet: Formkontroll = (kommando, type) => {
   feil.push(...innholdsfeil);
   if (!form.varselVedKravet && 'varsel' in k)
     feil.push('$.varsel: bare et fristkrav har varsel etter punkt 33.4');
-  if (k.varsler)
-    feil.push(
-      ...(form.varsleneFoerKravet
-        ? [
-            ...varselfeil({ type: 'varsel', varsler: k.varsler }),
-            ...(innholdsfeil.length
-              ? []
-              : form.varsleneFoerKravet(k.varsler, k.innhold as Innhold)),
-          ]
-        : ['$.varsler: bare et vederlagskrav har varsler etter punkt 34.1.2 og 34.1.3'])
-    );
-  // VS-U51: dokumentet med varselet for en kravpost ligger alt ved kravet.
-  const iInnholdet = new Set(
-    innholdsfeil.length || !k.dokumentasjon?.length
-      ? []
-      : form.vedleggIInnholdet(k.innhold as Innhold).map(vedleggsnoekkel)
-  );
-  if (k.dokumentasjon?.some((v) => iInnholdet.has(vedleggsnoekkel(v))))
+  if (k.varsler && !form.varsleneFoerKravet)
+    feil.push('$.varsler: bare et vederlagskrav har varsler etter punkt 34.1.2 og 34.1.3');
+  else if (k.varsler) {
+    feil.push(...varselfeil({ type: 'varsel', varsler: k.varsler }));
+    if (!innholdsfeil.length)
+      feil.push(...form.varsleneFoerKravet!(k.varsler, k.innhold as Innhold));
+  }
+  // VS-U51, VS-U125: dokumentene med varslene ligger alt ved kravet.
+  const vedKravet = new Set(k.dokumentasjon?.map(vedleggsnoekkel));
+  const liggerVed = (ider: string[]) => ider.some((id) => vedKravet.has(vedleggsnoekkel(id)));
+  if (
+    vedKravet.size &&
+    !innholdsfeil.length &&
+    liggerVed(form.vedleggIInnholdet(k.innhold as Innhold))
+  )
     feil.push(
       '$.dokumentasjon: vedlegget ved kravet er også dokumentet med varselet for en kravpost'
     );
-  // VS-U125.
-  const iVarslene = new Set(vedleggIVarsleneFoerKravet(k).map(vedleggsnoekkel));
-  if (k.dokumentasjon?.some((v) => iVarslene.has(vedleggsnoekkel(v))))
+  if (liggerVed(vedleggIVarsleneFoerKravet(k)))
     feil.push('$.dokumentasjon: vedlegget ved kravet er også dokumentet med et varsel gitt før');
   // KA-U82: forbeholdet gjelder ikke påberopelsen av forholdet.
   if (k.spor === 'forhold' && 'forbehold' in k)

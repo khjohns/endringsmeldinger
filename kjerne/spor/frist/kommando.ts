@@ -13,7 +13,14 @@ import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import { innsigelseneFoer, svarenePaaKravFoer } from '../../utledning/innsigelser.ts';
 import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
-import { avvis, type Avvisning, type Journalrad, type Krav, type Standpunkt } from '../../typer.ts';
+import {
+  avvis,
+  type Avvisning,
+  type Dokument,
+  type Journalrad,
+  type Krav,
+  type Standpunkt,
+} from '../../typer.ts';
 import type { Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
 import type { Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
@@ -61,7 +68,6 @@ import {
   innholdetIVedleggene,
   sammeDokument,
   somOmtalt,
-  type Brevet,
 } from '../../kommandoer/vedlegg.ts';
 import { maatteForstaaUbesvart } from '../../regler/svarkontroll.ts';
 import type { Utkastlag } from '../poster/kommando.ts';
@@ -636,10 +642,8 @@ function varseldokumentetISaken(
   // VS-U73. Et krav lagt til har datoen det ble sendt (`erRegistrering`).
   const vedKravetsBrev = varselet && k.sendt === undefined && !!k.dokumentasjon?.length;
   if (!vedlagte.size && !vedKravetsBrev) return null;
-  const brevene = brevLagtTil(foer);
-  const brevet = vedlagte.size
-    ? brevene.find((h) => sammeDokument(h.dokument, vedlagte))
-    : undefined;
+  const brevene = brevLagtTil(foer.u);
+  const brevet = vedlagte.size ? brevene.find((d) => sammeDokument(d, vedlagte)) : undefined;
   if (brevet)
     return varselet
       ? fjernBrevet(brevet)
@@ -647,16 +651,15 @@ function varseldokumentetISaken(
   const varselbrevet = vedKravetsBrev ? brevene.find((h) => h.id === varselet.dokument) : undefined;
   const vedleggene = innholdetIVedleggene(k.dokumentasjon ?? [], oppslag);
   // VS-U75.
-  return varselbrevet &&
-    [...innholdetIDokumentet(varselbrevet.dokument)].some((x) => vedleggene.has(x))
+  return varselbrevet && [...innholdetIDokumentet(varselbrevet)].some((x) => vedleggene.has(x))
     ? fjernBrevet(varselbrevet)
     : null;
 }
 
-const fjernBrevet = (h: Brevet) =>
+const fjernBrevet = (d: Dokument) =>
   avvis(
     'VARSEL_REGISTRERT',
-    `Brevet med varselet står alt i saken${somOmtalt(h)}, og kravet viser til varselet etter punkt 33.4 som står i saken. Fjern brevet og vedleggene ved varselet fra kravet. Begrunnelsen kan vise til dem.`
+    `Brevet med varselet står alt i saken${somOmtalt(d)}, og kravet viser til varselet etter punkt 33.4 som står i saken. Fjern brevet og vedleggene ved varselet fra kravet. Begrunnelsen kan vise til dem.`
   );
 
 /** Raden med varselet fra kravskjemaet som registrert varsel etter § 33.4 (`medVarselet`). */

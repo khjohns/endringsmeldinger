@@ -41,33 +41,21 @@ export function sammeDokument(
   return innholdet.size === vedlagte.size && [...innholdet].every((x) => vedlagte.has(x));
 }
 
-export type Brevet = Extract<Domenehendelse, { art: 'dokument' }>;
-
 /** Brevene totalentreprenøren har lagt til i saken, uten en registrering som er rettet. */
-export function brevLagtTil({
-  lest,
-  u,
-}: {
-  lest: readonly Domenehendelse[];
-  u: Utledning;
-}): Brevet[] {
-  const gjeldende = new Set(gjeldendeRegistreringer(u).map((d) => d.id));
-  return lest.filter(
-    (h): h is Brevet => h.art === 'dokument' && h.dokument.lagtTilAv === 'TE' && gjeldende.has(h.id)
-  );
-}
+export const brevLagtTil = (u: Utledning): Dokument[] =>
+  gjeldendeRegistreringer(u).filter((d) => d.lagtTilAv === 'TE');
 
 /** Brevet slik avvisningen omtaler det, med et mellomrom foran, eller tomt. */
-export function somOmtalt(h: Brevet): string {
-  const omtale = omtalen(h.dokument);
+export function somOmtalt(d: Dokument): string {
+  const omtale = omtalen(d);
   return omtale ? ` som ${omtale}` : '';
 }
 
-/** OV-U84: varselet, «etter punkt 33.4», velges for registreringen `h` i stedet for å registreres på nytt. */
-export const brevetMedVarseletStaarISaken = (h: Brevet, varselet: string): Avvisning =>
+/** OV-U84: varselet, «etter punkt 33.4», velges for registreringen `d` i stedet for å registreres på nytt. */
+export const brevetMedVarseletStaarISaken = (d: Dokument, varselet: string): Avvisning =>
   avvis(
     'VARSEL_REGISTRERT',
-    `Brevet med varselet står alt i saken${somOmtalt(h)}. Velg varselet ${varselet} for det brevet i stedet for å legge det ved kravet på nytt.`
+    `Brevet med varselet står alt i saken${somOmtalt(d)}. Velg varselet ${varselet} for det brevet i stedet for å legge det ved kravet på nytt.`
   );
 
 /** Bestemmelsene der et krav gjelder som varselet (VS-U74). */

@@ -335,9 +335,7 @@ function kravfeil(innhold: unknown): string[] {
 
 /** Dokumentene kravskjemaet legger til som varsel for en kravpost (VS-U51, VS-U53, `vedleggI`). */
 const vedleggIKravpostene = (innhold: Innhold): string[] =>
-  ((innhold.kravposter ?? []) as { varsel?: unknown }[]).flatMap(
-    (p) => dokumentvarselet(p)?.dokumentasjon ?? []
-  );
+  posteneI(innhold).flatMap((p) => dokumentvarselet(p)?.dokumentasjon ?? []);
 
 /** Formen på vederlagskravet (`formfeil`, `vedleggI`). */
 export const KRAVFORM_I_VEDERLAGET = {
@@ -1022,7 +1020,8 @@ function dokumentvarselet(p: { varsel?: unknown }): Dokumentvarsel | undefined {
 
 type Vederlagskrav = Extract<Kommando, { type: 'krav' }>;
 
-const posteneI = (k: Vederlagskrav) => (k.innhold.kravposter ?? []) as Data[];
+/** Kravpostene i kommandoen, før formen er kontrollert. */
+const posteneI = (innhold: Innhold) => (innhold.kravposter ?? []) as Data[];
 
 /**
  * Et varsel TE oppgir i kravet at er gitt før, med dokumentet: varselet etter § 34.1.2 eller
@@ -1036,7 +1035,7 @@ type OppgittVarsel = { dokument: Dokumentvarsel } & (
 /** Varslene i kravet med et dokument, i rekkefølgen utsagnene får i registreringen. */
 const oppgitteVarsler = (k: Vederlagskrav): OppgittVarsel[] => [
   ...(k.varsler ?? []),
-  ...posteneI(k).flatMap((p, post) => {
+  ...posteneI(k.innhold).flatMap((p, post) => {
     const dokument = dokumentvarselet(p);
     return dokument ? [{ post, dokument }] : [];
   }),
@@ -1129,7 +1128,7 @@ function medVarslene(
   const noekkel = dokumentnoekkel(dokumentet, skriving.oppslag);
   const gruppen = oppgitte.filter((v) => dokumentnoekkel(v.dokument, skriving.oppslag) === noekkel);
   const varsler: Varselposten[] = [];
-  const poster = posteneI(k);
+  const poster = posteneI(k.innhold);
   for (const v of gruppen) {
     if (!('post' in v)) {
       varsler.push({
@@ -1163,10 +1162,13 @@ function medVarslene(
         melding: `Varselet ${navnetPaa(gruppen)}: ${varselet.avvisning.melding}`,
       },
     };
-  const hinder = dokumentetISaken(gruppen, skriving, journal);
+  const hinder = dokumentetISaken(gruppen, skriving);
   if (hinder) return { godtatt: false, feil: 'REGELBRUDD', avvisning: hinder };
   const [rad] = varselet.hendelser;
   const utsagn = (rad!.data.utsagn as { id: string }[]).map((x) => x.id);
+  const forPosten = new Map(
+    gruppen.flatMap((v, n) => ('post' in v ? [[v.post, utsagn[n]!] as const] : []))
+  );
   const neste: Vederlagskrav = {
     ...k,
     varsler: k.varsler?.filter((v) => !gruppen.includes(v)),
@@ -1174,10 +1176,9 @@ function medVarslene(
       ...k.innhold,
       ...(poster.length
         ? {
-            kravposter: poster.map((p, j) => {
-              const n = gruppen.findIndex((v) => 'post' in v && v.post === j);
-              return n < 0 ? p : { ...p, varsel: { art: 'gitt', varsel: utsagn[n] } };
-            }),
+            kravposter: poster.map((p, j) =>
+              forPosten.has(j) ? { ...p, varsel: { art: 'gitt', varsel: forPosten.get(j) } } : p
+            ),
           }
         : {}),
     },
@@ -1194,19 +1195,19 @@ function medVarslene(
  * Det som hindrer at dokumentet varslene i `gruppen` står i, registreres nå, eller `null`. Hver
  * korrespondanse registreres én gang (OV-U80), og varselet velges for registreringen som finnes
  * (OV-U84), som i fristen (#2082). Et vedlegg ved et varsel for en kravpost i saken avvises også når
- * dokumentet er et annet (VS-U55, #1993, #2144). `journal` har ikke dokumentet.
+ * dokumentet er et annet (VS-U55, #1993, #2144). To dokumenter
+ * i samme krav er alt skilt fra hverandre (`medDokumentvarslene`), så saken er den før handlingen.
  */
 function dokumentetISaken(
   gruppen: readonly OppgittVarsel[],
-  skriving: Skrivesteg,
-  journal: Journalrad[]
+  skriving: Skrivesteg
 ): Avvisning | null {
   const dokumentet = gruppen[0]!.dokument;
   const innholdet = innholdetIVedleggene(dokumentet.dokumentasjon, skriving.oppslag);
-  const saken = skriving.saken(journal);
+  const saken = skriving.sakenFoer();
   const forKravet = gruppen.filter((v) => !('post' in v));
   const brevet = forKravet.length
-    ? brevLagtTil(saken).find((h) => sammeDokument(h.dokument, innholdet))
+    ? brevLagtTil(saken.u).find((d) => sammeDokument(d, innholdet))
     : undefined;
   if (brevet) return brevetMedVarseletStaarISaken(brevet, navnetPaa(forKravet));
   const iVarslene = vedleggIVarslene(saken);
@@ -1249,7 +1250,7 @@ function vedleggetErEtVarsel(k: Vederlagskrav, sak: Sakssperre): Avvisning | nul
   if (iSaken.has(varselet.id)) return vedleggVedEtVarsel('ved kravet', varselet.dokument);
   const { utsagn } = varselet.dokument;
   const ider = new Set(utsagn.map((x) => x.id));
-  const poster = posteneI(k).flatMap((p, i) =>
+  const poster = posteneI(k.innhold).flatMap((p, i) =>
     ider.has(varseletPostenViserTil(p as unknown as Kravpost) ?? '') ? [i] : []
   );
   const hjemler = utsagn.flatMap((x) =>

@@ -375,7 +375,7 @@ export interface Sporsskriving {
 /**
  * Det skrivingen gir sporet for en handling med flere rader (`Sporsskriving.handlingen`):
  * kontrollen av formen, én rad med kjernen og vedleggene i handlingen, hele handlingen
- * prøvd før den første raden gis, og saken slik `skriv` leser den.
+ * prøvd før den første raden gis, og saken før handlingen.
  */
 export interface Skrivesteg {
   formen(kommando: unknown): Utfall | null;
@@ -391,8 +391,6 @@ export interface Skrivesteg {
    * først, så en avvisning av en senere rad kommer før den første raden gis (VS-U51, VS-U53).
    */
   proevd(kjede: (kontekst: Kontekst, journal: Journalrad[]) => Utfall): Utfall;
-  /** Journalen lest og utledet, som `skriv` leser den. */
-  saken(journal: Journalrad[]): LestSak;
   /** Saken før handlingen, utledet én gang i handlingen. */
   sakenFoer(): LestSak;
   /** Vedleggene i mellomlageret, som `skriv` binder. */
@@ -411,7 +409,7 @@ export interface Sakssperre extends LestSak {
   oppslag: Vedleggsoppslag;
 }
 
-/** Journalen lest og utledet (`Skrivesteg.saken`). */
+/** Journalen lest og utledet. */
 export interface LestSak {
   lest: readonly Domenehendelse[];
   u: Utledning;
@@ -825,7 +823,6 @@ function handlingen(
       }
       return foerste;
     },
-    saken,
     sakenFoer: () => foer,
     oppslag: vedlegg,
   };
@@ -850,7 +847,7 @@ function skriv(
   foer: LestSak,
   vedKravet: readonly string[] = []
 ): Utfall {
-  // Saken kan være delt med de andre radene i handlingen (`Skrivesteg.saken`).
+  // Saken kan være delt med de andre radene i handlingen (`handlingen`).
   const lestSak = saken(journal);
   const lest = [...lestSak.lest];
   const { u } = lestSak;
