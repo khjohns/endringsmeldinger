@@ -233,7 +233,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
     });
   });
 
-  it('en frist som bare står i en eldre enighet, er ikke med i summene, og to frister med samme betegnelse har hver sin rad (KA-U79, MM-U50)', () => {
+  it('en frist som bare står i en eldre enighet, står ikke som med i summene, og to frister med samme betegnelse har hver sin rad (KA-U79, MM-U50)', () => {
     const koe = rapport.koene.find((k) => k.frist.krav)!;
     const fristene = lesArkene(
       rapportfila(
@@ -272,13 +272,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
     ).toEqual([
       ['2 Overtakelse', 10, 'Ja', null, null],
       ['2 Overtakelse', 12, 'Ja', null, null],
-      [
-        'Overlevering',
-        null,
-        'Nei, fristen er ikke med i kravet nå',
-        7,
-        'Gjelder et tidligere svar',
-      ],
+      ['Overlevering', null, null, 7, 'Gjelder et tidligere svar'],
     ]);
   });
 

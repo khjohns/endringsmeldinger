@@ -107,7 +107,8 @@ interface Kravraden {
   krav: 'Vederlag' | 'Fristforlengelse';
   frist: string | null;
   spor: Koerad['vederlag'] | Koerad['frist'];
-  med_i_summene: string;
+  /** `null` for en frist som ikke står med samme betegnelse i kravet nå. */
+  med_i_summene: string | null;
   krevd: Mengden;
   svar: Svarcellene;
   subsidiaert: Svarcellene;
@@ -245,10 +246,7 @@ function fristradene(koe: Koerad): Kravraden[] {
       krav: 'Fristforlengelse',
       frist: fristene.flatMap((m) => m.get(n)?.betegnelse ?? [])[0] ?? null,
       spor: f,
-      med_i_summene:
-        f.krav && !krevde.has(n)
-          ? 'Nei, fristen er ikke med i kravet nå'
-          : MED_I_SUMMENE[f.stilling],
+      med_i_summene: f.krav && !krevde.has(n) ? null : MED_I_SUMMENE[f.stilling],
       krevd: {
         kroner: null,
         dager: krevde.get(n)?.dager ?? null,
