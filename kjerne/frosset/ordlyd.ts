@@ -2,6 +2,7 @@ import type {
   Blankettledd,
   Dokumenttype,
   Hjemmel,
+  Innsigelseshjemmel,
   Korrespondansetype,
   Part,
   Spor,
@@ -133,12 +134,14 @@ export const etikett = (lag: number): string =>
   lag === 1 ? 'prinsipalt' : lag === 2 ? 'subsidiært' : 'videre subsidiært';
 
 export const VARSELET_ETTER_33_4 = 'varselet etter punkt 33.4';
+export const KRAVET_ETTER_33_6_1 = 'kravet om antall dager etter punkt 33.6.1';
 
 /** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
-export const SENT_I_LINJEN: Record<Hjemmel, string> = {
+export const SENT_I_LINJEN: Record<Innsigelseshjemmel, string> = {
   '32.2': 'varselet etter punkt 32.2',
   '33.4': VARSELET_ETTER_33_4,
   '33.6.2': 'svaret på forespørselen etter punkt 33.6.2',
+  '33.6.1': KRAVET_ETTER_33_6_1,
   '34.1.2': 'varselet etter punkt 34.1.2',
   '34.1.3': 'varselet etter punkt 34.1.3',
   '34.3.3': 'varselet etter punkt 34.3.3',
@@ -160,7 +163,7 @@ export const SOM_FOER = ', som gjort gjeldende i et tidligere svar';
 
 export const LINJENS_ORDLYD = {
   sent: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent`,
-  sentFoer: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent${SOM_FOER}`,
+  sentFoer: (hjemmel: Innsigelseshjemmel) => `${SENT_I_LINJEN[hjemmel]} kom for sent${SOM_FOER}`,
   etikettert: (lag: number, tekst: string) => `${etikett(lag)} ${tekst}`,
   linje: (ledd: string[]) => `Byggherrens standpunkt: ${ledd.join(', ')}.`,
 };

@@ -108,9 +108,9 @@
             <li>
               <Maalrad
                 navn={FRISTEN.radnavn(l.vilkaar, l.heller)}
-                verdi={dager(l.dager)}
+                verdi={l.dager === null ? FRISTEN.ikkeOppgitt : dager(l.dager)}
                 etter={ny ? FRISTEN.nyFrist(ny) : null}
-                andel={l.dager > 0 && l.dager !== f.lagene[i - 1]?.dager ? andel(l.dager) : null}
+                andel={l.dager && l.dager !== f.lagene[i - 1]?.dager ? andel(l.dager) : null}
                 aapen={k.svarbrev?.avsender === 'TE'}
                 kompakt
                 dempet={i > 0}

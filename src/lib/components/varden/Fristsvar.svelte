@@ -21,6 +21,7 @@
     foresporselenISvaret,
     fristpunktForSpoersmaal,
     fristspoersmaalForPunkt,
+    innsigelsenMotDagene,
     innsigelsenMotFristvarselet,
   } from '#lib/kjernesak/fristsvar.ts';
   import type { Forutsetning } from '#kjerne/spor/frist/kommando.ts';
@@ -43,6 +44,7 @@
   import {
     fristsvaret,
     godkjenteDager,
+    dageneMaatteForstaa,
     heleDager,
     fristvalget,
     iBrevetsRekkefoelge,
@@ -181,6 +183,12 @@
   const innsigelsesbrevet = $derived(innsigelsen && brevet(u, innsigelsen.dokument));
   // VS-U119: et svar lagt til gjentar ikke innsigelsen uten et valg.
   const varselITide = $derived(valg.varselITide ?? (innsigelsen && !lagtTil ? false : null));
+  // VS-U96 punkt 9: innsigelsen etter punkt 33.6.1 fra et svar før på samme kravversjon.
+  const dagsinnsigelsen = $derived(innsigelsenMotDagene(sakenPaaDagen(u, sendt), krav.id));
+  const dagsinnsigelsesbrevet = $derived(dagsinnsigelsen && brevet(u, dagsinnsigelsen));
+  const spesifisertITide = $derived(
+    valg.spesifisertITide ?? (dagsinnsigelsen && !lagtTil ? false : null)
+  );
   const hindringPunkt = $derived(hindringenEtter(paaDagen.paaberopelse));
 
   let valgtFrist = $state<string | null>(null);
@@ -188,7 +196,7 @@
   const fristerMedFeltfeil = new SvelteSet<string>();
   // Feilen fra «Ferdig» gjelder spesifiseringen byggherren valgte da.
   $effect(() => {
-    if (valg.spesifisertITide !== false) untrack(() => fristerMedFeltfeil.clear());
+    if (spesifisertITide !== false) untrack(() => fristerMedFeltfeil.clear());
   });
   // Valgene for hver frist i gjeldende krav finnes før skjemaet tegnes, også når kravet er nytt.
   $effect.pre(() => {
@@ -207,7 +215,7 @@
         foresporselITide: valg.foresporselITide,
         begrunnelseIkkeSvar: valg.begrunnelseIkkeSvar,
         hindret: valg.hindret,
-        spesifisertITide: valg.spesifisertITide,
+        spesifisertITide,
         taus: valg.taus,
         frister: valg.frister,
         begrunnelser: {},
@@ -328,14 +336,21 @@
                 l.standpunkt.hjemmel === '33.4' &&
                 l.standpunkt.iTide
               ? oppgivelsestekst('33.4', innsigelsesbrevet, true)
-              : standpunkttekst(l.standpunkt, true, f?.dager, f && flere ? f.navn : undefined) +
-                (l.standpunkt.art === 'spesifisering' && l.standpunkt.maatteForstaa
-                  ? FRISTSVAR.maatteForstaaPerFrist(
-                      l.standpunkt.maatteForstaa.map(
-                        (m) => `${dager(m.dager)} for ${fristen(m.frist)?.navn ?? m.frist}`
-                      )
-                    )
-                  : ''),
+              : dagsinnsigelsesbrevet && l.standpunkt.art === 'spesifisering' && l.standpunkt.iTide
+                ? FRISTSVAR.girOppInnsigelsen(dagsinnsigelsesbrevet)
+                : standpunkttekst(l.standpunkt, true, f?.dager, f && flere ? f.navn : undefined) +
+                  (l.standpunkt.art === 'spesifisering' && l.standpunkt.maatteForstaa
+                    ? l.standpunkt.maatteForstaa.every((m) => m.dager === undefined)
+                      ? FRISTSVAR.maatteForstaaIkkeOppgitt
+                      : FRISTSVAR.maatteForstaaPerFrist(
+                          l.standpunkt.maatteForstaa.map((m) =>
+                            FRISTSVAR.maatteForstaaIFristen(
+                              m.dager,
+                              fristen(m.frist)?.navn ?? m.frist
+                            )
+                          )
+                        )
+                    : ''),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -392,9 +407,11 @@
           : [valg.hindret ? FRISTSVAR.hindret : FRISTSVAR.ikkeHindret];
       case 'spesifisering':
         if (valg.taus.spesifisering) return [LEGG_TIL.tausOmSpesifiseringen];
-        return valg.spesifisertITide === null
+        if (spesifisertITide && dagsinnsigelsesbrevet)
+          return [FRISTSVAR.girOppInnsigelsen(dagsinnsigelsesbrevet)];
+        return spesifisertITide === null
           ? []
-          : [valg.spesifisertITide ? FRISTSVAR.spesifisertITide : FRISTSVAR.spesifisertForSent];
+          : [spesifisertITide ? FRISTSVAR.spesifisertITide : FRISTSVAR.spesifisertForSent];
       default: {
         const f = fristen(punkt);
         return f ? leselinje(f) : [];
@@ -468,11 +485,14 @@
   // byggherren har oppgitt dagene, prøver kjernen ikke tallet, og kravet er grensen.
   const avvistMotKravet = (f: Fristpost) => {
     try {
-      kontrollerSpesifiseringen({
-        spesifisert_krav_ok: false,
-        dager_maatte_forstaa: heleDager(fristvalget(valg, f.id).maatteForstaa),
-        dager: f.dager,
-      });
+      kontrollerSpesifiseringen(
+        {
+          spesifisert_krav_ok: false,
+          dager_maatte_forstaa: dageneMaatteForstaa(fristvalget(valg, f.id), !!lagtTil),
+          dager: f.dager,
+        },
+        !!lagtTil
+      );
       return false;
     } catch (feil) {
       if (feil instanceof UgyldigVurdering && feil.feil.dager_maatte_forstaa) return true;
@@ -480,8 +500,12 @@
     }
   };
   const maatteForstaaFeil = (f: Fristpost): string | null => {
-    if (valg.spesifisertITide !== false) return null;
-    if (ubesvart(lagene, 'dager_maatte_forstaa', f.id)) return FRISTSVAR.manglerMaatteForstaa;
+    if (spesifisertITide !== false) return null;
+    if (
+      ubesvart(lagene, 'dager_maatte_forstaa', f.id) ||
+      Number.isNaN(dageneMaatteForstaa(fristvalget(valg, f.id), !!lagtTil))
+    )
+      return FRISTSVAR.manglerMaatteForstaa;
     const grense = grenseForMaatteForstaa(f);
     const avvist =
       grense === undefined ? avvistMotKravet(f) : ugyldig(lagene, 'dager_maatte_forstaa', f.id);
@@ -609,7 +633,13 @@
   {utkast}
   medTekstene={(punktene) =>
     somNyttSvar(
-      fristsvaret({ ...valg, varselITide }, u, kjernesak.regler, punktene, sendt)!,
+      fristsvaret(
+        { ...valg, varselITide, spesifisertITide },
+        u,
+        kjernesak.regler,
+        punktene,
+        sendt
+      )!,
       valg.erstatter
     )}
   {lagtTil}
@@ -634,7 +664,7 @@
     {#snippet fristvalgene(f: Fristpost)}
       {@const v = valg.frister[f.id]}
       {#if v}
-        {#if valg.spesifisertITide === false}
+        {#if spesifisertITide === false}
           {@const id = maatteForstaaId(f)}
           {@const mFeil =
             feil(id) ??
@@ -650,11 +680,12 @@
             <Linjefelt
               {id}
               etikett={FRISTSVAR.maatteForstaaEtikett}
-              hjelp={FRISTSVAR.maatteForstaaHjelp(grenseForMaatteForstaa(f))}
+              hjelp={FRISTSVAR.maatteForstaaHjelp(grenseForMaatteForstaa(f), !!lagtTil)}
               enhet="dager"
               bredde="tall"
               inputmode="numeric"
-              paakrevd
+              paakrevd={!lagtTil}
+              valgfri={!!lagtTil}
               bind:verdi={v.maatteForstaa}
               feil={mFeil}
               foran={spesifiseringslagene.length ? [`${id}-forutsetninger`] : []}
@@ -670,7 +701,7 @@
           />
           <Knapperad
             navn={`${uid}-dager-${f.id}`}
-            spoersmaal={valg.spesifisertITide === false
+            spoersmaal={spesifisertITide === false
               ? FRISTSVAR.dagerSpoersmaalITide
               : FRISTSVAR.dagerSpoersmaal}
             beskrevetAv={dagforutsetninger.length
@@ -858,13 +889,19 @@
               ? `${uid}-spesifisert-forutsetninger`
               : undefined}
             valg={svarOmSpesifiseringen}
-            bind:verdi={valg.spesifisertITide}
+            bind:verdi={() => spesifisertITide, (x) => (valg.spesifisertITide = x)}
             bind:taus={valg.taus.spesifisering}
             lagtTil={!!lagtTil}
+            foer={dagsinnsigelsesbrevet
+              ? {
+                  linje: FRISTSVAR.innsigelsenStaar(dagsinnsigelsesbrevet),
+                  brev: dagsinnsigelsesbrevet,
+                }
+              : null}
             feil={feil(`${uid}-spesifisert`)}
           />
           <Subsidiaersetning
-            vis={(valg.spesifisertITide === false || valg.taus.spesifisering) &&
+            vis={(spesifisertITide === false || valg.taus.spesifisering) &&
               svareneUnderErSubsidiaere('33.6.1')}
           />
           {@render begrunnelse('spesifisering')}
@@ -912,7 +949,7 @@
         {leselinje}
         {kontrollerVedFerdig}
         foersteFelt={(f) =>
-          valg.spesifisertITide === false ? maatteForstaaId(f) : `${uid}-dager-${f.id}`}
+          spesifisertITide === false ? maatteForstaaId(f) : `${uid}-dager-${f.id}`}
         valgene={fristvalgene}
       />
     </Spoersmaal>

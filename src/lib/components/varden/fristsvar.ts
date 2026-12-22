@@ -88,6 +88,15 @@ export function heleDager(tekst: string): number | undefined {
 }
 
 /**
+ * Dagene BH måtte forstå, eller `undefined` når de ikke er besvart. Et svar lagt til kan la være å
+ * oppgi dem (VS-U88 punkt 11), så en tekst som ikke er et tall, er der `NaN`, som kjernen avviser.
+ */
+export function dageneMaatteForstaa(f: Fristvalg, lagtTil: boolean): number | undefined {
+  const n = heleDager(f.maatteForstaa);
+  return n === undefined && lagtTil && f.maatteForstaa.trim() ? NaN : n;
+}
+
+/**
  * Dagene BH godkjenner for fristen, eller `undefined` når de ikke er besvart. Under «Noen» blir
  * en tekst som ikke er et tall, `NaN`, så kjernen avviser den som ugyldig (#2234).
  */
@@ -134,7 +143,8 @@ function vurderingene(
   v: Fristsvarvalg,
   frister: readonly FristIKravet[],
   medForesporsel: boolean,
-  ikkeSvar: boolean
+  ikkeSvar: boolean,
+  lagtTil: boolean
 ): Svarvurdering {
   return definert({
     frist_varsel_ok: v.varselITide ?? undefined,
@@ -148,7 +158,7 @@ function vurderingene(
       return definert({
         dager: godkjenteDager(valgt, f.dager),
         dager_maatte_forstaa:
-          v.spesifisertITide === false ? heleDager(valgt.maatteForstaa) : undefined,
+          v.spesifisertITide === false ? dageneMaatteForstaa(valgt, lagtTil) : undefined,
       });
     }),
   });
@@ -173,7 +183,7 @@ export function fristsvaret(
   return svarbrevet(
     'frist',
     krav,
-    vurderingene(v, innholdIFristen(krav).frister, foresporsel !== null, ikkeSvar),
+    vurderingene(v, innholdIFristen(krav).frister, foresporsel !== null, ikkeSvar, sendt !== null),
     // VS-U119: et svar lagt til leses med innsigelsene det ikke sier noe om, som i kjernen.
     { paaberopelse, foresporsel, staar: innsigelseneIFristen(u, sendt), lagtTil: sendt !== null },
     v,

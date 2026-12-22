@@ -99,15 +99,18 @@ export const varseletRammer = (
 ): boolean => lister.some((l) => l.some((i) => i.art === 'varsel' && i.hjemmel === hjemmel));
 
 /**
- * Om standpunktet om rettidighet etter `hjemmel` i utkastet ikke står i brevet (`iBrevet` i
- * `Utkastlag`, VS-U108). Punktet har da ikke noe felt for begrunnelsen (#2736). `false` uten lag.
+ * Om standpunktet om rettidighet etter `punkt`, en hjemmel eller «spesifisering», i utkastet ikke
+ * står i brevet (`iBrevet` i `Utkastlag`, VS-U108). Punktet har da ikke noe felt for begrunnelsen (#2736). `false` uten lag.
  */
 export const utenforBrevet = (
   lag: { standpunkter: readonly { art: string; hjemmel?: string; iBrevet: boolean }[] } | null,
-  hjemmel: string
+  punkt: string
 ): boolean =>
-  lag?.standpunkter.some((s) => s.art === 'rettidighet' && s.hjemmel === hjemmel && !s.iBrevet) ??
-  false;
+  lag?.standpunkter.some(
+    (s) =>
+      !s.iBrevet &&
+      (s.art === 'rettidighet' ? s.hjemmel === punkt : s.art === 'spesifisering' && s.art === punkt)
+  ) ?? false;
 
 /** Lista over postene, så oppsummeringen kan åpne posten et felt står i (`Postliste`). */
 export interface Postvelger {
