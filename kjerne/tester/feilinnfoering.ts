@@ -7416,7 +7416,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på en senere kravversjon viser ikke til brevet med påberopelsen etter § 33.4 eller § 33.6.2 (VS-U88 punkt 9, LV-U4 punkt 5)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["  frist: ['33.4', '33.6.2', '33.6.1'],", '  frist: [],']],
+    endringer: [
+      ["Innsigelseshjemmel[] = ['33.4', '33.6.2', '33.6.1'];", 'Innsigelseshjemmel[] = [];'],
+    ],
     mal: ['VS-U88 punkt 9, LV-U4 punkt 5: svaret på en senere kravversjon gjentar påberopelsen'],
   },
   {
@@ -9415,7 +9417,12 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'svaret på forholdet finner ikke påberopelsen etter § 32.2 i et tidligere svar, og utelater oppgivelsen (VS-U108, #2731)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["  forhold: ['32.2'],", '  forhold: [],']],
+    endringer: [
+      [
+        "  if (spor === 'forhold') return innsigelsenIForholdet(p, svarene);",
+        "  if (spor === 'forhold') return [];",
+      ],
+    ],
     mal: ['VS-U108: revisjonen til frafall med «i tide» gir opp innsigelsen'],
   },
   {
@@ -11343,7 +11350,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     feilklasse:
       'et nytt svar på samme krav viser ikke til svaret innsigelsen etter § 33.6.1 først sto i (#3207)',
-    endringer: [["frist: ['33.4', '33.6.2', '33.6.1'],", "frist: ['33.4', '33.6.2'],"]],
+    endringer: [
+      [
+        "Innsigelseshjemmel[] = ['33.4', '33.6.2', '33.6.1'];",
+        "Innsigelseshjemmel[] = ['33.4', '33.6.2'];",
+      ],
+    ],
     mal: ['viser til svaret innsigelsen etter punkt 33.6.1 først sto i'],
   },
   {
