@@ -289,7 +289,9 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
     );
     const vilkaaret =
       'Hvis innsigelsen om at varselet etter punkt 34.1.2 kom for sent ikke fører frem';
-    expect(linjer.slice(0, 3)).toEqual([
+    expect(linjer.slice(0, 4)).toEqual([
+      // Forbeholdet om forholdet som ikke er besvart (GR-U45).
+      ['Står i brevet'],
       ['Du gjør gjeldende at varselet etter punkt 34.1.2 kom for sent'],
       [vilkaaret, 'Du godkjenner fast sum totalentreprenøren tilbyr'],
       // LV-U78: oppgjørsformen og beløpet står i samme punkt og lag, under ett vilkår.
