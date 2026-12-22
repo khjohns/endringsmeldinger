@@ -338,6 +338,23 @@ describe('valgene fra Catenda (G-8)', () => {
     ]);
   });
 
+  it('en mappe Catenda svarer med fra et annet bibliotek, finnes ikke i biblioteket', async () => {
+    const [mappe, bibliotek, annet] = [hex(), hex(), hex()];
+    const svarMed = (libraryId: string) => {
+      feilFor = () => ({
+        raa: JSON.stringify({ id: mappe, libraryId, document: { type: 'folder' } }),
+      });
+      const maal = {
+        catenda_project_id: randomUUID(),
+        library_id: medBindestreker(bibliotek),
+        folder_id: medBindestreker(mappe),
+      };
+      return avhengigheter().catenda().oauth.mappenFinnes(maal, 'token');
+    };
+    expect(await svarMed(bibliotek)).toBe(true);
+    expect(await svarMed(annet)).toBe(false);
+  });
+
   it('gir hele listen når Catenda deler den i sider', async () => {
     const p = falskt();
     const libraryId = p.biblioteker[1].id;
@@ -542,6 +559,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
       expect(await lesKontraktsoversikt(drift.pool)).toHaveLength(foer);
     });
 
+    it('en ny registrering uten mappen avvises når mappen som er registrert, er slettet i Catenda', async () => {
+      const p = falskt();
+      const k = await kontrakten(p);
+      const { prosjekt } = await registrer(k);
+      const igjen = { ...k, prosjekt, organisasjon: 'org-1', samleprosjekt: null, mappe: null };
+      await registrerKontrakt(avhengigheter(), igjen);
+      p.elementer[1].deleted = true;
+      await expect(registrerKontrakt(avhengigheter(), igjen)).rejects.toThrow(
+        /^Mappen finnes ikke/
+      );
+    });
+
     it('kontrolleres også uten board og team', async () => {
       const k = await kontrakten(falskt(), { board: null, team: null, mappe: randomUUID() });
       await expect(registrer(k)).rejects.toThrow(/^Mappen finnes ikke/);
@@ -645,6 +674,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
         expect((await oversikten(svar.prosjekt)).mangler).toEqual([]);
       }
     );
+
+    it('en ny registrering som ikke får lest webhookene, lar ikke den forrige statusen stå', async () => {
+      const p = falskt();
+      const { prosjekt } = await registrer(await kontrakten(p));
+      expect((await oversikten(prosjekt)).mangler).toEqual([]);
+      feilFor = (linje) => (linje.endsWith('/webhooks/user') ? { status: 403 } : null);
+      await expect(registrerWebhooker(avhengigheter(), prosjekt)).rejects.toThrow(/403/);
+      expect((await oversikten(prosjekt)).mangler).toEqual(['webhooker']);
+
+      feilFor = () => null;
+      await registrerWebhooker(avhengigheter(), prosjekt);
+      expect((await oversikten(prosjekt)).mangler).toEqual([]);
+      // En kontroll Catenda ikke svarer på, sier ingenting om webhookene.
+      feilFor = (linje) => (linje.endsWith('/webhooks/user') ? { status: 503 } : null);
+      await expect(kontrollerWebhooker(avhengigheter(), prosjekt)).rejects.toThrow(/503/);
+      expect((await oversikten(prosjekt)).mangler).toEqual([]);
+    });
 
     it('uten hemmeligheten i oppsettet er kontrakten lagret og merket, og webhookene leses ikke', async () => {
       const p = falskt();

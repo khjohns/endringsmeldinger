@@ -184,7 +184,7 @@ til = ["koe.webhookstatus"]
 endepunkt = "GET /v2/projects/{catenda_project_id}/webhooks/user"
 kode = [
     "server/registrering.ts:registrerKontrakt",
-    "server/registrering.ts:lesWebhooker",
+    "server/registrering.ts:lagreWebhookstatus",
 ]
 data = """
 ID-en, hendelsen og tilstanden for webhookene som kaller løsningen. Svaret har adressene med den

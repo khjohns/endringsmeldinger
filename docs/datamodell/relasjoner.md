@@ -686,7 +686,7 @@ flowchart LR
     t_appen -->|"C18.8 CatendaOAuth"| c_board
     c_dokument -->|"C18.9 CatendaOAuth"| t_appen
     c_dokument -->|"C18.10 CatendaOAuth"| t_appen
-    c_webhook -->|"C18.11 lesWebhooker"| t_koe_webhookstatus
+    c_webhook -->|"C18.11 lagreWebhookstatus"| t_koe_webhookstatus
     t_appen -->|"C18.12 CatendaOAuth"| c_webhook
     t_appen -->|"C18.13 CatendaOAuth"| c_webhook
     c_prosjekt -->|"C28.1 CatendaOAuth"| t_appen
@@ -777,7 +777,7 @@ Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `
 | C18.8 | Appen, lagres ikke | Catenda: topic board | POST og PUT og DELETE /opencde/bcf/3.0/projects/{topic_board_id}/extensions/statuses | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Statusene i `BOARDETS_OPPSETT` som mangler, opprettes (`name`, `type`, `color`), en med feil type eller farge endres (`existingName`, `type`, `color`), og de andre slettes (`name`). Catenda avviser slettingen av en status som er i bruk; den står igjen (#3050). |
 | C18.9 | Catenda: dokumenter i biblioteket | Appen, lagres ikke | GET /v2/projects/{catenda_project_id}/libraries (sidevis) | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Bibliotekene for dokumenter, for kontrollen av at det drift oppgir, finnes i Catenda-prosjektet (#3249). |
 | C18.10 | Catenda: dokumenter i biblioteket | Appen, lagres ikke | GET /v2/projects/{catenda_project_id}/libraries/{library_id}/items/{item_id} | [`registrerKontrakt`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Mappen drift oppgir, for kontrollen av at den finnes i biblioteket (#3249). |
-| C18.11 | Catenda: webhook-varsel | koe.webhookstatus | GET /v2/projects/{catenda_project_id}/webhooks/user | [`registrerKontrakt`](../../server/registrering.ts) → [`lesWebhooker`](../../server/registrering.ts) | ID-en, hendelsen og tilstanden for webhookene som kaller løsningen. Svaret har adressene med den hemmelige stien; klienten sammenligner dem og gir dem ikke videre (INT-01). Bare om webhookene er i orden, lagres (#3249). |
+| C18.11 | Catenda: webhook-varsel | koe.webhookstatus | GET /v2/projects/{catenda_project_id}/webhooks/user | [`registrerKontrakt`](../../server/registrering.ts) → [`lagreWebhookstatus`](../../server/registrering.ts) | ID-en, hendelsen og tilstanden for webhookene som kaller løsningen. Svaret har adressene med den hemmelige stien; klienten sammenligner dem og gir dem ikke videre (INT-01). Bare om webhookene er i orden, lagres (#3249). |
 | C18.12 | Appen, lagres ikke | Catenda: webhook-varsel | POST /v2/projects/{catenda_project_id}/webhooks/user | [`registrerKontrakt`](../../server/registrering.ts) → [`rettWebhooker`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Hendelsen (`issue.created` eller `issue.modified`) og adressen til webhooken, når den mangler (#3249). |
 | C18.13 | Appen, lagres ikke | Catenda: webhook-varsel | PUT /v2/projects/{catenda_project_id}/webhooks/user/{webhook_id} | [`registrerKontrakt`](../../server/registrering.ts) → [`rettWebhooker`](../../server/registrering.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Slår på igjen en webhook som er slått av (`state`), i stedet for å opprette en til (#3249). |
 

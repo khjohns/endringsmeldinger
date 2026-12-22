@@ -381,7 +381,11 @@ export class CatendaOAuth {
     const { svar } = funnet;
     if (!erObjekt(svar) || catendaId(svar.id) !== catendaId(maal.folder_id))
       throw new CatendaUtilgjengelig('Ugyldig mappe');
-    return erMappe(svar) && svar.deleted !== true;
+    return (
+      erMappe(svar) &&
+      svar.deleted !== true &&
+      catendaId(svar.libraryId) === catendaId(maal.library_id)
+    );
   }
 
   /**

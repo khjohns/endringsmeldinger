@@ -75,6 +75,7 @@ import {
   type Webhookabonnement,
 } from './catenda.ts';
 import { feilnummer, opprettPool, sql, utenKontekst, type Pool } from './datalag.ts';
+import { lesKontraktsoversikt } from './kontraktsoversikt.ts';
 import { loggFeil } from './logg.ts';
 import { webhookadresseFraMiljoe, WEBHOOKHENDELSER } from './webhook.ts';
 import { erKalenderdato } from '../kjerne/format/skjema.ts';
@@ -609,17 +610,26 @@ async function kontrollerBoard(
     throw new Registreringsfeil(`Boardet finnes ikke i Catenda-prosjektet: ${board}`);
 }
 
-/** Biblioteket og mappen må finnes i Catenda-prosjektet (D-5 i BF-54). */
-async function kontrollerMappe({ oauth, token }: Catendatilgang, r: Registrering): Promise<void> {
+/**
+ * Biblioteket og mappen må finnes i Catenda-prosjektet (D-5 i BF-54). Uten en oppgitt mappe
+ * beholder basen den som er registrert, og da kontrolleres den.
+ */
+async function kontrollerMappe(
+  pool: Pool,
+  { oauth, token }: Catendatilgang,
+  r: Registrering
+): Promise<void> {
   if (!(await oauth.bibliotekFinnes(r.catendaProsjekt, r.bibliotek, token)))
     throw new Registreringsfeil(`Biblioteket finnes ikke i Catenda-prosjektet: ${r.bibliotek}`);
+  const mappe =
+    r.mappe ?? (await lesKontraktsoversikt(pool)).find((k) => k.prosjekt === r.prosjekt)!.mappe!;
   const maal = {
     catenda_project_id: r.catendaProsjekt,
     library_id: r.bibliotek,
-    folder_id: r.mappe,
+    folder_id: mappe,
   };
-  if (r.mappe && !(await oauth.mappenFinnes(maal, token)))
-    throw new Registreringsfeil(`Mappen finnes ikke i biblioteket: ${r.mappe}`);
+  if (!(await oauth.mappenFinnes(maal, token)))
+    throw new Registreringsfeil(`Mappen finnes ikke i biblioteket: ${mappe}`);
 }
 
 /**
@@ -675,7 +685,7 @@ export async function registrerKontrakt(
   const catenda = await tilgangTilCatenda(a);
   if (team) await kontrollerTeam(catenda, r.catendaProsjekt, team, a.skriv);
   if (oppgittBoard) await kontrollerBoard(catenda, r.catendaProsjekt, oppgittBoard);
-  await kontrollerMappe(catenda, r);
+  await kontrollerMappe(pool, catenda, r);
   const opprettet = nyttBoard ? await opprettBoard(catenda, r.catendaProsjekt, nyttBoard) : null;
   if (opprettet) a.skriv(`Boardet «${nyttBoard}» er opprettet: ${opprettet}.`);
   const board = oppgittBoard ?? opprettet;
@@ -710,15 +720,12 @@ interface Webhooktilstand {
   finnes: Webhookabonnement[];
   /** Hendelsene uten en webhook som er slått på. */
   mangler: string[];
-  lagre: (iOrden: boolean) => Promise<unknown>;
 }
 
-/** Leser webhookene for `WEBHOOKHENDELSER` i Catenda-prosjektet og lagrer om de er i orden. */
+/** Leser webhookene for `WEBHOOKHENDELSER` i Catenda-prosjektet. */
 async function lesWebhooker(
   a: Avhengigheter,
-  pool: Pool,
   { oauth, token }: Catendatilgang,
-  prosjekt: string,
   catendaProsjekt: string
 ): Promise<Webhooktilstand> {
   let adresse: string;
@@ -727,23 +734,32 @@ async function lesWebhooker(
   } catch (feil) {
     throw new Registreringsfeil(`Adressen til webhooken mangler: ${(feil as Error).message}.`);
   }
-  const lagre = (iOrden: boolean) =>
-    iDriften(
-      utenKontekst(pool)
-        .input('prosjekt', sql.NVarChar(4000), prosjekt)
-        .input('catenda_prosjekt', sql.UniqueIdentifier, uuidMedBindestreker(catendaProsjekt))
-        .input('i_orden', sql.Bit, iOrden)
-        .execute('koe_drift.sett_webhookstatus')
-    );
   const finnes = await oauth.webhookene(catendaProsjekt, adresse, token);
   const mangler = Object.values(WEBHOOKHENDELSER).filter(
     (hendelse) => !finnes.some((w) => w.hendelse === hendelse && w.aktiv)
   );
-  await lagre(!mangler.length);
-  return { adresse, finnes, mangler, lagre };
+  return { adresse, finnes, mangler };
 }
 
-/** Oppretter webhookene som mangler, og slår på dem som er slått av. */
+async function lagreWebhookstatus(
+  pool: Pool,
+  prosjekt: string,
+  catendaProsjekt: string,
+  iOrden: boolean
+): Promise<void> {
+  await iDriften(
+    utenKontekst(pool)
+      .input('prosjekt', sql.NVarChar(4000), prosjekt)
+      .input('catenda_prosjekt', sql.UniqueIdentifier, uuidMedBindestreker(catendaProsjekt))
+      .input('i_orden', sql.Bit, iOrden)
+      .execute('koe_drift.sett_webhookstatus')
+  );
+}
+
+/**
+ * Oppretter webhookene som mangler, og slår på dem som er slått av. Statusen er «ikke i orden»
+ * til alt er gjort, så en forrige status ikke blir stående når noe feiler.
+ */
 async function rettWebhooker(
   a: Avhengigheter,
   pool: Pool,
@@ -752,23 +768,24 @@ async function rettWebhooker(
   catendaProsjekt: string
 ): Promise<void> {
   const { oauth, token } = catenda;
-  const naa = await lesWebhooker(a, pool, catenda, prosjekt, catendaProsjekt);
-  if (!naa.mangler.length) return;
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, false);
+  const naa = await lesWebhooker(a, catenda, catendaProsjekt);
   for (const hendelse of naa.mangler) {
     const avslaatt = naa.finnes.find((w) => w.hendelse === hendelse);
     if (avslaatt) await oauth.aktiverWebhook(catendaProsjekt, avslaatt.id, token);
     else await oauth.opprettWebhook(catendaProsjekt, hendelse, naa.adresse, token);
     a.skriv(`Webhooken for ${hendelse} er ${avslaatt ? 'slått på' : 'opprettet'}.`);
   }
-  await naa.lagre(true);
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, true);
 }
 
 /** Leser webhookene i Catenda, lagrer statusen og gir om de er i orden (G-9 i BF-54). */
 export async function kontrollerWebhooker(a: Avhengigheter, prosjekt: string): Promise<boolean> {
   const pool = await a.pool();
   const { catendaProsjekt } = await koblingen(pool, prosjekt);
-  const catenda = await tilgangTilCatenda(a);
-  return !(await lesWebhooker(a, pool, catenda, prosjekt, catendaProsjekt)).mangler.length;
+  const { mangler } = await lesWebhooker(a, await tilgangTilCatenda(a), catendaProsjekt);
+  await lagreWebhookstatus(pool, prosjekt, catendaProsjekt, !mangler.length);
+  return !mangler.length;
 }
 
 /** Registrerer webhookene som mangler for en kontrakt som er registrert (U-3 og G-9 i BF-54). */
