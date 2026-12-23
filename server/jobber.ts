@@ -97,8 +97,8 @@ const FORNYELSE_MS = (LEASETID_S * 1000) / 3;
  */
 const RESTTID_FOER_ENDRING_MS = 20_000;
 /**
- * Pausen før det andre forsøket på å registrere feilen. En flytting i Azure SQL varer
- * gjerne i sekunder, og leasen holder lenge nok (#877 p15, #926).
+ * Pausen før feilen registreres eller topicen kvitteres på nytt. En flytting i Azure SQL varer
+ * gjerne i sekunder, og leasen holder lenge nok (#877 p15, #926, #3378).
  */
 export const PAUSE_FOER_NY_REGISTRERING_MS = 5_000;
 const POLLEINTERVALL_MS = 10_000;
@@ -286,24 +286,44 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
   const lease = () => utenKontekst(avh.datalag).input('lease', sql.UniqueIdentifier, jobb.lease);
   // Neste forsøk av en levering avstemmes mot Catenda (`lever`); en topic gjør ikke det.
   const avstemmes = jobb.jobbtype === 'levering';
-  /** Kalleren sier om steget avstemmes, og da prøves en forbigående feil igjen som `feilet`. */
+  /**
+   * Kalleren sier om steget avstemmes. Da prøves en forbigående feil igjen som `feilet`. Ellers
+   * sendes den samme kvitteringen på nytt til leasen er ute (#3378).
+   */
   const kvittering =
     (stegetAvstemmes: boolean): Kvitter =>
     async (prosedyre, parametre) => {
-      try {
-        const foresp = lease();
-        for (const [navn, [type, verdi]] of Object.entries(parametre))
-          foresp.input(navn, type, verdi);
-        await foresp.execute(prosedyre);
-      } catch (feil) {
-        if (stegetAvstemmes && forbigaaendeISql(feil)) throw feil;
-        // Endringen finnes i Catenda uten kvittering; neste henting parkerer jobben som usikker.
-        loggFeil('Jobben fikk svar fra Catenda, men kvitteringen ble avvist', feil, 'error', {
-          catenda_svar: Object.fromEntries(
-            Object.entries(parametre).map(([navn, [, verdi]]) => [navn, verdi])
-          ),
-        });
-        throw new AvvistKvittering('Kvitteringen ble avvist', { cause: feil });
+      const catendaSvar = {
+        catenda_svar: Object.fromEntries(
+          Object.entries(parametre).map(([navn, [, verdi]]) => [navn, verdi])
+        ),
+      };
+      const leasenGjelder = (omMs = 0) => performance.now() + omMs - hentet < LEASETID_S * 1000;
+      for (let kanVaereLagret = false; ; kanVaereLagret = true) {
+        try {
+          const foresp = lease();
+          for (const [navn, [type, verdi]] of Object.entries(parametre))
+            foresp.input(navn, type, verdi);
+          await foresp.execute(prosedyre);
+          return;
+        } catch (feil) {
+          const gaarOver = forbigaaendeISql(feil);
+          if (stegetAvstemmes && gaarOver) throw feil;
+          // Før leasen er ute, er det bare en lagret kvittering som avslutter den.
+          if (kanVaereLagret && feilnummer(feil) === LEASEN_GJELDER_IKKE && leasenGjelder()) return;
+          if (!gaarOver || !leasenGjelder(PAUSE_FOER_NY_REGISTRERING_MS)) {
+            // Endringen finnes i Catenda uten kvittering; neste henting parkerer jobben som usikker.
+            loggFeil(
+              'Jobben fikk svar fra Catenda, men kvitteringen ble avvist',
+              feil,
+              'error',
+              catendaSvar
+            );
+            throw new AvvistKvittering('Kvitteringen ble avvist', { cause: feil });
+          }
+          loggFeil('Kvitteringen feilet og sendes på nytt', feil, 'warn', catendaSvar);
+          await pause(PAUSE_FOER_NY_REGISTRERING_MS);
+        }
       }
     };
   const flagg = { endringBedt: false };
