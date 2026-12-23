@@ -915,6 +915,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
           frist: spor([], null),
         },
         bortfalt: { forhold: spor([], null), vederlag: spor([], null), frist: spor([], null) },
+        bortfall: {},
       }) as unknown as Utledning;
     expect(oppfoelgingene(u('b1'), alle).has('b1')).toBe(false);
     // Kontrollsaken: uten påberopelsen i brevet er brev 1 oppdatert i brev 3.
