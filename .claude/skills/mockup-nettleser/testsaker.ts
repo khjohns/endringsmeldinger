@@ -71,6 +71,20 @@ async function brevetITraaden(
   await te.setViewportSize({ width: 1440, height: 900 });
 }
 
+/** Hele siden på 1440 og 390 px. */
+async function bilderIToBredder(side: Side, sti: string) {
+  for (const [width, height, slutt] of [
+    [1440, 900, ''],
+    [390, 844, '-390'],
+  ] as const) {
+    await side.setViewportSize({ width, height });
+    // Markøren i knapperadene flytter seg med en animasjon når bredden endres.
+    await side.waitForTimeout(500);
+    await side.screenshot({ path: `${sti}${slutt}.png`, fullPage: true });
+  }
+  await side.setViewportSize({ width: 1440, height: 900 });
+}
+
 /** Kontrollerer hvilke vedlegg TEs team har ubundne i mellomlageret i saken. */
 function mellomlageretFor(te: Side, saksrute: string) {
   return async (hva: string, forventet: string[]) => {
@@ -416,6 +430,91 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.goto(saksrute);
       await bh.getByText('Tegning A-204.pdf').first().waitFor({ timeout: 30_000 });
       await bh.screenshot({ path: `${ut}/vedlegg-sendt-bh.png`, fullPage: true });
+    },
+  },
+  'varselet-i-svaret': {
+    tittel: 'Leire i byggegropa',
+    formaal:
+      '#3284: datoene ved varselet i svaret på vederlagskravet og fristkravet når totalentreprenøren har lagt til et varsel etter punkt 34.1.2 og 33.4 sendt før kravene (VS-U86 punkt 7, 8 og 10).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        navn: 'K-g1',
+        utdypning: 'Grunnen er leire der rapporten viste fjell.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ belop: 120000 }],
+      },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }] },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        sendt: '2026-09-18',
+        korrespondansetype: 'e_post',
+        navn: 'V-v1',
+      },
+      {
+        handling: 'varsel',
+        spor: 'frist',
+        sendt: '2026-09-18',
+        korrespondansetype: 'e_post',
+        navn: 'V-f1',
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      for (const spor of ['vederlag', 'frist']) {
+        await bh.goto(saksrute.replace('spor=vederlag', `spor=${spor}`));
+        await bh.getByRole('button', { name: 'Svar på kravet' }).first().click({ timeout: 30_000 });
+        await bh.getByText('Tid til varselet').first().waitFor({ timeout: 30_000 });
+        await bilderIToBredder(bh, `${ut}/varselet-i-svaret-${spor}`);
+        await kontrollerAxe(bh, `svaret på ${spor}`);
+      }
+    },
+  },
+  'varselet-kreves-ikke': {
+    tittel: 'Endret fundamentering i akse 5',
+    formaal:
+      '#3298: kravet om vederlagsjustering i en sak om en endring, der punkt 34.1.2 ikke krever varsel (OV-U15): uten delen «Varslene», og med bare varselet for en kravpost på regning.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren ga pålegg om en annen fundamentering.',
+      },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      const varslene = te.getByRole('region', { name: 'Varslene' });
+      await te.goto(saksrute);
+      await te
+        .getByRole('button', { name: 'Send krav om vederlagsjustering' })
+        .first()
+        .click({ timeout: 30_000 });
+      await te.getByLabel('Beskrivelse av posten').fill('Omlegging av rør');
+      await te.getByRole('radio', { name: /^Regningsarbeid/ }).check();
+      await varslene.waitFor({ timeout: 30_000 });
+      await bilderIToBredder(te, `${ut}/varselet-kreves-ikke-regning`);
+      await kontrollerAxe(te, 'kravet med regningsarbeid');
+      await te.getByRole('radio', { name: /^Fast sum/ }).check();
+      await te.getByLabel('Beløpet du krever').fill('210 000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
+      await varslene.waitFor({ state: 'detached', timeout: 30_000 });
+      await bilderIToBredder(te, `${ut}/varselet-kreves-ikke-fast-sum`);
+      await kontrollerAxe(te, 'kravet med fast sum');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await te
+        .getByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+        .waitFor({ timeout: 30_000 });
+      await bilderIToBredder(te, `${ut}/varselet-kreves-ikke-brevet`);
     },
   },
   'varsel-32-2-utenfor': {

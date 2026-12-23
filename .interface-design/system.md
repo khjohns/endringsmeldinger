@@ -530,6 +530,9 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
 - **Datoene ved varselet står som rader** i svaret på vederlagskravet og fristkravet, og i
   kravskjemaene for vederlag og frist: navnet, datoen og kilden, og til slutt tiden brukt i
   kalenderdager (`varden/Datorader.svelte`, oppdragsgiver 16.12, #3016, #3017, #3018, #3019).
+  Gjelder svaret et annet varsel enn kravet eller påberopelsen selv, står varselet som «Varslet»,
+  og kravet eller påberopelsen har sin egen rad («Kravet sendt»). Tiden er da «Tid til varselet»
+  (#3284).
   At datoen er oppgitt av totalentreprenøren, eller rettet i et brev, står i kilden: «oppgitt i
   brev n» i kravskjemaet og «oppgitt av totalentreprenøren i brev n» i svaret. Totalentreprenørens
   vederlagskrav har radene ved varselet etter punkt 34.1.2 uten kilde, med «Varsles» før brevet er
@@ -899,6 +902,7 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   - I oppsummeringen følger virkningen rett under den summen den gjelder. Beløpene er
     høyrestilt.
   - «Varslene» åpnes blant annet ved første krav og når det er varsler til en post.
+    Uten noe varsel å vise faller delen og punktet i panelet bort (#3298).
     Et tomt forbehold er lagt sammen, i begge kravskjemaene (oppdragsgiver 14.12 i #2944) og i
     svarene på forholdet, vederlaget og fristen (#3142). Det åpnes fra panelet, og teksten står
     når det lukkes. Lenker

@@ -89,6 +89,7 @@ export const SKJEMA = haerdet({
     kravetSendt: 'Kravet sendt',
     tidBrukt: 'Tid brukt',
     tidTilKravet: 'Tid til kravet',
+    tidTilVarselet: 'Tid til varselet',
     ikkeOppgitt: 'Ikke oppgitt',
     oppgittI: (b: Brevref) => `oppgitt av totalentreprenøren i ${brevref(b)}`,
     rettetI: (b: Brevref) => `rettet i ${brevref(b)}`,
