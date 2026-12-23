@@ -89,11 +89,14 @@ gjenopprettede basen. Se etter dobbel levering i Catenda.
   for en utgivelse med en `…_fjerning.sql`.
 - **En gjenoppretting kan slette brev partene har sendt.** Catenda og e-posten har dem fortsatt,
   og brevene gjelder mellom partene uansett hva løsningen viser.
-- Hvem som avgjør en gjenoppretting, er lagt fram for oppdragsgiver (#3358). Til det er svart,
-  gjenopprettes ikke basen. Stopp løsningen, og ring oppdragsgiver.
+- **Oppdragsgiver avgjør om basen gjenopprettes**, etter å ha sett hvilke brev som går tapt
+  (#3358). Drift stopper løsningen med en gang, men gjenoppretter ikke på egen hånd. Partene i
+  hver berørt kontrakt får vite hvilke brev som mangler, og at de fortsatt gjelder. Hvem som er
+  stedfortreder for oppdragsgiver, er ikke bestemt.
 - Basen med feilen slettes ikke. Den er det eneste stedet i løsningen som har brevene.
-- Det finnes ikke noe verktøy som lister hendelsene etter et tidspunkt. Radsikkerheten skjuler
-  dem også for databaseeieren.
+- Listen over brev som går tapt, kan ikke lages i dag
+  ([#3364](https://github.com/khjohns/endringsmeldinger/issues/3364)). Radsikkerheten skjuler
+  brevene også for databaseeieren.
 
 ## Øvelse i testmiljøet
 
