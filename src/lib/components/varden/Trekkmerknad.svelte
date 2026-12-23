@@ -4,7 +4,7 @@
   påberopelsen trekker kravene (GR-U5).
 -->
 <script lang="ts">
-  import { erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { bortfalletISporet, erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Brevet } from './lesing';
@@ -12,16 +12,17 @@
 
   let { u, spor, brev }: { u: Utledning; spor: Spor; brev: Brevet[] } = $props();
 
-  const trekket = (s: Spor) => brev.findLast((b) => b.art === 'trekk' && b.spor.includes(s));
-  // Kravets eget trekk først. Ellers er kravet trukket med påberopelsen (GR-U5).
+  // Brevet kravet eller påberopelsen falt bort ved, ikke trekket av et tidligere krav (OV-U144).
   const tekst = $derived.by(() => {
     if (!erTrukket(u, spor)) return null;
-    if (spor === 'forhold') return FORHOLDET.trukket(trekket('forhold') ?? null);
-    const eget = trekket(spor);
-    const medPaaberopelsen = eget ? undefined : trekket('forhold');
-    return medPaaberopelsen
-      ? KRAVET_TRUKKET.medPaaberopelsen(medPaaberopelsen)
-      : KRAVET_TRUKKET.kravet(eget ?? null);
+    // Uten et sendt krav er det ingen krav å si er trukket (GR-U25).
+    const trekket = bortfalletISporet(u, spor);
+    if (!trekket) return null;
+    const brevet = brev.find((b) => b.id === trekket.dokument) ?? null;
+    if (spor === 'forhold') return FORHOLDET.trukket(brevet);
+    return trekket.spor === 'forhold' && brevet
+      ? KRAVET_TRUKKET.medPaaberopelsen(brevet)
+      : KRAVET_TRUKKET.kravet(brevet);
   });
 </script>
 

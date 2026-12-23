@@ -7,7 +7,7 @@
 import { erKravspor, type Spor, SPOR } from '../typer.ts';
 import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
 import { enighetensVirkning } from './predikater.ts';
-import type { Utledning } from './typer.ts';
+import type { Sporutledning, Utledning } from './typer.ts';
 
 const VIST = new WeakMap<Utledning, Utledning>();
 
@@ -17,24 +17,31 @@ export function slikDenVises(u: Utledning): Utledning {
   if (!vist) {
     const spor = { ...u.spor };
     const somBortfalt = SPOR.filter((n) => visesSomBortfalt(u, n));
-    for (const n of somBortfalt) spor[n] = u.bortfalt[n];
+    for (const n of somBortfalt) spor[n] = medVarslene(u.bortfalt[n], u.spor[n]);
     vist = somBortfalt.length ? { ...u, spor } : u;
     VIST.set(u, vist);
   }
   return vist;
 }
 
+/** Det som er falt bort, med varslene som står etter et trekk av kravet for seg (KA-U51 punkt 2). */
+const medVarslene = (falt: Sporutledning, staar: Sporutledning): Sporutledning => ({
+  ...falt,
+  varsler: { ...falt.varsler, ...staar.varsler },
+  kravpostvarsler: [...falt.kravpostvarsler, ...staar.kravpostvarsler],
+  tidligereVarsler: [...falt.tidligereVarsler, ...staar.tidligereVarsler],
+  svarPaaVarsler: [...falt.svarPaaVarsler, ...staar.svarPaaVarsler],
+  foresporsler: [...falt.foresporsler, ...staar.foresporsler],
+});
+
 /**
  * Visningen viser det som er falt bort i sporet: til forholdet er påberopt på nytt, eller til et nytt
  * krav er sendt etter et trekk av kravet i sporet.
  */
 export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
+  if (erKravspor(spor) && kravetErTrukketForSeg(u, spor)) return true;
   if (harInnhold(u.spor[spor]) || !harInnhold(u.bortfalt[spor])) return false;
-  return (
-    paaberopelsenErTrukket(u) ||
-    u.forholdAvvist ||
-    (erKravspor(spor) && kravetErTrukketForSeg(u, spor))
-  );
+  return paaberopelsenErTrukket(u) || u.forholdAvvist;
 }
 
 /**

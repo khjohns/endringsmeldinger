@@ -5,7 +5,7 @@
  * det parten også er autorisert for (`capabilities`).
  */
 
-import { beggeDelene } from '../utledning/bortfallet.ts';
+import { beggeDelene, varsleneI } from '../utledning/bortfallet.ts';
 import {
   forutsetninger,
   noekkel,
@@ -118,10 +118,9 @@ export function elementenesSpor(u: Utledning): Map<string, Spor> {
       ...s.svarUtenforRekken,
       // VS-U79, VS-U96 punkt 32: svaret på et varsel som står alene.
       ...s.svarPaaVarsler,
-      ...Object.values(s.varsler),
-      ...s.kravpostvarsler,
+      ...varsleneI(s),
     ])
-      if (e) sporet.set(e.id, spor);
+      sporet.set(e.id, spor);
     for (const f of s.foresporsler) {
       sporet.set(f.foresporsel, spor);
       if (f.svar) sporet.set(f.svar, spor);

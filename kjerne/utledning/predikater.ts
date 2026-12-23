@@ -6,7 +6,12 @@ import { erRegistrert } from '../format/leser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
-import { kravetErTrukketForSeg, paaberopelsenErTrukket, varsleneI } from './bortfallet.ts';
+import {
+  alleKravene,
+  kravetErTrukketForSeg,
+  paaberopelsenErTrukket,
+  varsleneI,
+} from './bortfallet.ts';
 import { svaretSomKanGodtas } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
@@ -55,8 +60,9 @@ export function paaberopelseFor(
   svar: Pick<Svar, 'spor' | 'gjelder'> & { paaberopelse?: string | null },
   u: Utledning
 ): Krav | null | undefined {
-  if (!erKravspor(svar.spor)) return u.spor.forhold.krav.find((k) => k.id === svar.gjelder);
-  if (svar.paaberopelse) return u.spor.forhold.krav.find((k) => k.id === svar.paaberopelse);
+  const id = erKravspor(svar.spor) ? svar.paaberopelse : svar.gjelder;
+  // Svaret står med påberopelsen det ble regnet mot, også når den er falt bort (OV-U144).
+  if (id) return alleKravene(u, 'forhold').find((k) => k.id === id);
   return u.spor.forhold.gjeldendeKrav;
 }
 

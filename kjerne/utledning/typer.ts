@@ -158,6 +158,11 @@ export interface Sporutledning {
    */
   kravpostvarsler: LestVarsel[];
   /**
+   * Varslene som falt bort før et nytt varsel etter samme bestemmelse også falt bort (OV-U144). Bare i
+   * `Utledning.bortfalt`, for ellers har saken høyst ett varsel per bestemmelse (SK-12).
+   */
+  tidligereVarsler: LestVarsel[];
+  /**
    * Byggherrens svar på et varsel i vederlaget som står alene, i rekkefølgen i journalen.
    * `gjelder` er varselet (VS-U87 punkt 30–35, VS-U79). Svarene på hvert
    * varsel er én kjede, som svarene på en kravversjon. Bare vederlaget har dem, og de står ikke i

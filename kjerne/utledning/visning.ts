@@ -49,7 +49,9 @@ import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   alleKravene,
+  beggeDelene,
   bortfalletISporet,
+  kravetErTrukketForSeg,
   harInnhold,
   kraveneI,
   paaberopelsenErTrukket,
@@ -89,7 +91,7 @@ import {
 } from '../typer.ts';
 
 // Inngangen for visningen (`kjernegrense.test.ts`).
-export { alleKravene, avsluttetAvTe, slikDenVises, varseletMedId };
+export { alleKravene, avsluttetAvTe, beggeDelene, bortfalletISporet, slikDenVises, varseletMedId };
 
 export type Statuskode =
   | 'kan_ikke_utledes'
@@ -271,12 +273,13 @@ export const kravetStaar = (u: Utledning, spor: Kravspor): boolean =>
 
 /**
  * Et varsel uten krav i sporet står: saken er forstått og ikke avsluttet av TE, sporet har et
- * varsel og ikke noe krav, og saken inngår ikke i en sendt endringsordre. Nøkkeltallene i
- * sakslisten teller det for seg (MM-U38).
+ * varsel og ikke noe krav, heller ikke et trukket, og saken inngår ikke i en sendt endringsordre.
+ * Nøkkeltallene i sakslisten teller det for seg (MM-U38).
  */
 export const varseletStaar = (u: Utledning, spor: Kravspor): boolean =>
   u.forstaatt &&
   u.spor[spor].gjeldendeKrav === null &&
+  !kravetErTrukketForSeg(u, spor) &&
   harVarsel(u, spor) &&
   !avsluttetAvTe(u) &&
   u.inngaarIEndringsordre === null;

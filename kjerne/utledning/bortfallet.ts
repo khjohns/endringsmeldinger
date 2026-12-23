@@ -33,6 +33,7 @@ interface Sporelement {
 export const varsleneI = (s: Sporutledning): LestVarsel[] => [
   ...Object.values(s.varsler).flatMap((v) => (v ? [v] : [])),
   ...s.kravpostvarsler,
+  ...s.tidligereVarsler,
 ];
 
 const elementene = (u: Utledning): Sporelement[] =>
@@ -245,6 +246,7 @@ export function del(
       svarPaaVarsler: s.svarPaaVarsler.filter((x) => ja(x.gjelder)),
       varsler: {},
       kravpostvarsler: [],
+      tidligereVarsler: [],
       foresporsler: [],
     };
   };

@@ -105,14 +105,15 @@ function fristsvaretISakslisten(
   u: Utledning,
   sist: ReadonlyMap<string, FristIKravet>
 ): FristenISakslisten['svar'] {
-  const frister = (slikDenVises(u).spor.frist.gjeldendeSvar?.standpunkter ?? []).flatMap((st) =>
+  const saken = slikDenVises(u);
+  const frister = (saken.spor.frist.gjeldendeSvar?.standpunkter ?? []).flatMap((st) =>
     st.art === 'dager'
       ? [
           {
             betegnelse: betegnelseFor(sist, st.gjelder),
             resultat: st.resultat,
             dager: st.vurdert,
-            subsidiaert: standpunktetErSubsidiaert(u, 'frist', st.id),
+            subsidiaert: standpunktetErSubsidiaert(saken, 'frist', st.id),
           },
         ]
       : []

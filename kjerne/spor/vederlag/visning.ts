@@ -185,13 +185,14 @@ const beloepene = (b: FasteBeloep): Beloepene => ({
  * beløp. Subsidiært når et av standpunktene til beløpene er det (`standpunktetErSubsidiaert`).
  */
 function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar'] {
-  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
+  const saken = slikDenVises(u);
+  const svar = saken.spor.vederlag.gjeldendeSvar;
   const poster = (svar?.standpunkter ?? []).filter((p) => p.art === 'beloep');
   if (!svar || !poster.length) return null;
   return {
     resultat: poster[0]!.resultat,
     ...beloepene(fasteBeloepISvaret(svar)),
-    subsidiaert: poster.some((p) => standpunktetErSubsidiaert(u, 'vederlag', p.id)),
+    subsidiaert: poster.some((p) => standpunktetErSubsidiaert(saken, 'vederlag', p.id)),
   };
 }
 

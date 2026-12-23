@@ -19,7 +19,7 @@ import {
   utregningIFristen,
 } from '#kjerne/spor/frist/format.ts';
 import type { Krav, Standpunkt, Svar } from '#kjerne/typer.ts';
-import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';
@@ -226,7 +226,7 @@ export function kravdagene(
   u: Utledning
 ): Map<string, { nummer: string | null; navn: string; dager: number }[]> {
   return new Map(
-    slikDenVises(u).spor.frist.krav.map((k) => [
+    alleKravene(u, 'frist').map((k) => [
       k.dokument,
       innholdIFristen(k).frister.map((f) => ({
         nummer: f.nummer ?? null,

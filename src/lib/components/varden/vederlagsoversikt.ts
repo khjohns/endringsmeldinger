@@ -27,7 +27,7 @@ import type {
   Svar,
   Vederlagsvarselhjemmel,
 } from '#kjerne/typer.ts';
-import { sakenNaa, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import { alleKravene, sakenNaa, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
 import { avsnitteneOm, svaretPaaGjeldende, type Brevet } from './lesing';
@@ -235,7 +235,7 @@ export const postIRaden = (k: KravetOgSvaret, r: number): Posten | undefined =>
 /** Summen av de faste beløpene i hvert krav i vederlaget, etter brevet med kravet (U-12). */
 export function kravbeloepene(u: Utledning): Map<string, number> {
   return new Map(
-    slikDenVises(u).spor.vederlag.krav.flatMap((k) => {
+    alleKravene(u, 'vederlag').flatMap((k) => {
       const sum = krevdSamlet(k);
       return sum > 0n ? [[k.dokument, tilTall(sum)] as const] : [];
     })

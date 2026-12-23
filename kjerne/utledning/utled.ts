@@ -119,6 +119,7 @@ const tomtSpor = (): Sporutledning => ({
   enigheterOmEldreSvar: [],
   varsler: {},
   kravpostvarsler: [],
+  tidligereVarsler: [],
   svarPaaVarsler: [],
   foresporsler: [],
   subsidiaer: [],

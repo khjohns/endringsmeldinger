@@ -5,16 +5,23 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { handlinger } from '../kommandoer/handlinger.ts';
+import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import type { Kravspor, Spor } from '../typer.ts';
-import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
+import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe, kanInngaaIEo, venterPaaSvar } from '../utledning/predikater.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
-import { forseringKanVelges, varsleneIVederlaget } from '../utledning/visning.ts';
+import {
+  erTrukket,
+  forseringKanVelges,
+  slikDenVises,
+  varseletStaar,
+  varsleneIVederlaget,
+  visning,
+} from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -374,6 +381,45 @@ describe('trekket (OV-U144 punkt 2 og 3, OV-U123 punkt 3)', () => {
     expect(s.u().utenVirkning).toEqual([]);
     expect(kravene(s, 'vederlag')).toMatchObject({ staar: [], bortfalt: { length: 2 } });
     expect(avsluttetAvTe(s.u())).toBe(true);
+  });
+});
+
+describe('visningen av det som er falt bort (OV-U144)', () => {
+  it('et trukket fristkrav vises som trukket når varselet etter punkt 33.4 står, til et nytt krav er sendt (KA-U51 punkt 2)', () => {
+    const s = sakMedKrav();
+    expect(s.u().spor.frist.varsler['33.4'], 'forutsetning').toBeDefined();
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    const u = s.u();
+    expect(u.spor.frist.varsler['33.4'], 'varselet står').toBeDefined();
+    expect(erTrukket(u, 'frist')).toBe(true);
+    expect(visning(u, KJERNE.regler).spor.frist.betegnelse).toBe('trukket');
+    expect(varseletStaar(u, 'frist'), 'teller ikke som varslet uten krav (MM-U38)').toBe(false);
+    expect(slikDenVises(u).spor.frist.varsler['33.4']).toBeDefined();
+    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    expect(visning(s.u(), KJERNE.regler).spor.frist.betegnelse).toBe('venter_paa_svar');
+  });
+
+  it('hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort (OV-U144 punkt 3 og 5)', () => {
+    const s = sak();
+    const varslene: string[] = [];
+    for (let i = 0; i < 2; i++) {
+      s.send('TE', PAABEROPELSE);
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+      varslene.push(s.u().spor.frist.varsler['33.4']!.id);
+      s.send('TE', { type: 'trekk', spor: 'forhold' });
+    }
+    const sporet = elementenesSpor(s.u());
+    expect(varslene.map((id) => sporet.get(id))).toEqual(['frist', 'frist']);
+    expect(varseletMedId(s.u(), 'frist', varslene[0])?.id).toBe(varslene[0]);
+  });
+
+  it('svaret leses med påberopelsen det gjaldt, så et trekk gir ikke etiketten om at regelen er endret (MM-U50)', () => {
+    const s = sakMedKrav();
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt', false)] });
+    const etiketter = () => visning(s.u(), KJERNE.regler).spor.forhold.etiketter;
+    expect(etiketter(), 'kontrollsak').not.toContain('regel_endret_etter_brevet');
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    expect(etiketter()).not.toContain('regel_endret_etter_brevet');
   });
 });
 

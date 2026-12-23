@@ -79,9 +79,15 @@ export function fyllSporene(
   varsler: readonly LestVarsel[],
   besvart: ForesporselOgSvar[]
 ): void {
-  for (const v of varsler)
-    if (erKravpostvarselhjemmel(v.hjemmel)) spor[VARSELSPOR[v.hjemmel]].kravpostvarsler.push(v);
-    else spor[VARSELSPOR[v.hjemmel]].varsler[v.hjemmel] = v;
+  for (const v of varsler) {
+    const s = spor[VARSELSPOR[v.hjemmel]];
+    if (erKravpostvarselhjemmel(v.hjemmel)) s.kravpostvarsler.push(v);
+    else {
+      const forrige = s.varsler[v.hjemmel];
+      if (forrige) s.tidligereVarsler.push(forrige);
+      s.varsler[v.hjemmel] = v;
+    }
+  }
   spor.frist.foresporsler = besvart;
   for (const n of SPOR) {
     const sp = spor[n];

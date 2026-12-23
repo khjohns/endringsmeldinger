@@ -9,6 +9,7 @@
     akseptfristen,
     avsluttetAvTeFoer,
     brevtraaden,
+    beggeDelene,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
@@ -87,7 +88,11 @@
     return id === null ? null : (brevMedUtsagn(u, id)?.id ?? null);
   });
   const svaretI = $derived(
-    new Map(saken.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
+    new Map(
+      beggeDelene(u, 'vederlag')
+        .flatMap((x) => x.svar)
+        .map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null])
+    )
   );
   $effect(() => {
     onoeverst?.(oeverst);

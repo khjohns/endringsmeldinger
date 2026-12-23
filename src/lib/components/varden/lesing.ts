@@ -65,6 +65,8 @@ import {
   type Kjernesakkontekst,
   sakenPaaDagen,
   sisteDatoopplysning,
+  alleKravene,
+  beggeDelene,
   slikDenVises,
   varseletMedId,
 } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -265,7 +267,7 @@ function lesBrevene(u: Utledning): Brevet[] {
   // Innlegget hører til sporene til brevet det viser til, som står før det i journalen (G-7 i BF-03).
   const brevetsSpor = new Map<string, Spor[]>();
   const varselsvar = new Set(
-    SPOR.flatMap((s) => slikDenVises(u).spor[s].svarPaaVarsler.map((x) => x.id))
+    SPOR.flatMap((n) => beggeDelene(u, n)).flatMap((s) => s.svarPaaVarsler.map((x) => x.id))
   );
   const dokumentene = new Map(
     u.journal.flatMap((h) => (h.art === 'dokument' ? [[h.dokument.id, h.dokument] as const] : []))
@@ -459,13 +461,15 @@ export function enighetsparet(deler: readonly BrevetISporet[], spor: Spor): Enig
  * `oppdatertI` i kjernens `brevtraaden`.
  */
 function oppfoelgingeneISporet(u: Utledning, spor: Spor, brev: Map<string, Brevet>) {
-  const krav = slikDenVises(u).spor[spor].krav;
   const vist = (id: string) => brev.get(id)?.vistI ?? id;
-  return krav.slice(0, -1).flatMap((k, i) => {
-    const dokument = vist(k.dokument);
-    const neste = brev.get(vist(krav[i + 1].dokument));
-    return neste && dokument !== neste.id ? [{ dokument, neste }] : [];
-  });
+  // Et nytt krav etter det som er falt bort, begynner en ny rekke (OV-U144 punkt 3).
+  return beggeDelene(u, spor).flatMap(({ krav }) =>
+    krav.slice(0, -1).flatMap((k, i) => {
+      const dokument = vist(k.dokument);
+      const neste = brev.get(vist(krav[i + 1].dokument));
+      return neste && dokument !== neste.id ? [{ dokument, neste }] : [];
+    })
+  );
 }
 
 export function oppfoelgingene(u: Utledning, alle: Brevet[]): Map<string, Brevref> {
@@ -1200,7 +1204,7 @@ export interface Brevinnholdet {
 
 /** Det som avgjør kontraktens ord for byggherrens standpunkt til forholdet i svaret. */
 function forholdsordeneISvaret(svar: Svar, u: Utledning): Forholdsordene {
-  const krav = slikDenVises(u).spor.forhold.krav.find((k) => k.id === svar.gjelder);
+  const krav = alleKravene(u, 'forhold').find((k) => k.id === svar.gjelder);
   if (!krav) throw new Error(`Påberopelsen ${svar.gjelder} som svaret gjelder, er ikke i saken`);
   return forholdsordene(svar.beslutningsgrunnlag, krav);
 }
@@ -1216,9 +1220,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
       .flatMap(partstekstene)
       .flatMap((t) => t.tekst.trim() || [])
       .join('\n\n') || null;
-  const kravbrev = new Map(
-    slikDenVises(u).spor.forhold.krav.map((k) => [k.id, brev.get(k.dokument)])
-  );
+  const kravbrev = new Map(alleKravene(u, 'forhold').map((k) => [k.id, brev.get(k.dokument)]));
   const opplysningene = datoopplysningene(u);
   const iBrevet = (dokument: string) =>
     opplysningene.findLast((o) => o.brev.id === dokument) ?? null;
@@ -1227,7 +1229,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
   const korrigertSenere = (o: Datoopplysningen) =>
     opplysningene.slice(opplysningene.indexOf(o) + 1).some((x) => x.hva === o.hva && x.korrigering);
   const ut = new Map<string, Brevinnholdet>();
-  for (const k of slikDenVises(u).spor.forhold.krav) {
+  for (const k of alleKravene(u, 'forhold')) {
     const innhold = innholdIForholdet(k);
     const kode = innhold.underkategori;
     const o = iBrevet(k.dokument);
@@ -1254,7 +1256,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
       sisteOpplysningVedSvaret: null,
       standpunkter: [],
     });
-  for (const s of slikDenVises(u).spor.forhold.svar) {
+  for (const s of beggeDelene(u, 'forhold').flatMap((x) => x.svar)) {
     const ordene = forholdsordeneISvaret(s, u);
     const daSvaretBleSendt = opplysningene.find((o) => o.id === u.svar[s.id]?.datoopplysning);
     ut.set(s.dokument, {
