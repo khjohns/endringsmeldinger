@@ -30,14 +30,13 @@ merge). Codex har heller ikke GitHub-tilgang og kan ikke skrive kommentarer i en
    gjør det ikke (403 fra proxyen). Verktøyøkta har sitt eget miljø med vertene
    (verktøyøkt-skillen). Prøven i PR-en som innførte skillen, gikk i et miljø med full
    nettverkstilgang, så det er ikke prøvd om Codex trenger flere verter.
-2. **Installasjonen.** Oppsettskriptet i miljøet for verktøyøkta installerer Codex i
-   `/opt/codex` når containeren bygges (29.11). Da er `$CODEX_MAPPE` `/opt/codex`. 23.12 var det
-   0.179.0, og profilen `review` ble prøvd med den. Ellers
-   installeres Codex i en egen mappe i scratchpad, `$CODEX_MAPPE`, ikke globalt:
-   `npm i @openai/codex@0.172.0`. Binæren ligger i `node_modules/.bin/codex`. Profilen og
-   kommandoen under er prøvd med 0.171.0 og 0.172.0. En nyere versjon tas i bruk når
-   profilen er prøvd med den. Auto-modus i Claude Code kan stoppe installasjonen av en annen
-   agent. Da godkjenner oppdragsgiver den i økta, eller bytter modus der.
+2. **Installasjonen.** Oppsettskriptet i miljøet for verktøyøkta installerer nyeste Codex i
+   `/opt/codex` når containeren bygges. Da er `$CODEX_MAPPE` `/opt/codex`. Ellers installeres
+   Codex i en egen mappe i scratchpad, `$CODEX_MAPPE`, ikke globalt: `npm i @openai/codex`.
+   Binæren ligger i `node_modules/.bin/codex`. Nyeste versjon brukes (oppdragsgiver 23.12).
+   Profilen kontrolleres før kallet (se under). Auto-modus i Claude Code kan stoppe
+   installasjonen av en annen agent. Da godkjenner oppdragsgiver den i økta, eller bytter
+   modus der.
 3. **Innloggingen.** Start `codex login --device-auth` i `tmux`, og gi oppdragsgiver
    lenken og engangskoden. Koden gjelder i 15 minutter. Er den gått ut, startes
    kommandoen på nytt, og oppdragsgiver får den nye koden. `codex login status` bekrefter
