@@ -481,6 +481,9 @@
           >{utdrag.etter}
         </p>
       {/if}
+      {#if levering.get(b.id)?.stanset}<div class="stanset">
+          <Stansetlevering avsender={b.avsender} />
+        </div>{/if}
       {#if registrert || i || datoene.has(b.id) || b.vedlegg.length || leveringen || nederst}
         <div class="innhold">
           {#if registrert}
@@ -571,9 +574,6 @@
           {@render nederst?.(b, aapen)}
         </div>
       {/if}
-      {#if levering.get(b.id)?.stanset}<div class="stanset">
-          <Stansetlevering avsender={b.avsender} />
-        </div>{/if}
       {#if valgt && smal && brevet}<div class="brevplass">{@render brevet(b)}</div>{/if}
       {#if handling && handlingerVed.includes(b.id)}<div class="handling">
           {@render handling(b.id)}
@@ -998,6 +998,10 @@
   }
   .stanset {
     padding-top: var(--spacing-2);
+  }
+  /* Som `underStatus` i `Melding`, og 3 px for kanten informasjonen ikke har i tråden. */
+  .stanset + .innhold > :global(.melding[data-art='info']:not(:has(> svg)) > .tekst) {
+    padding-left: calc(21px + var(--spacing-3));
   }
   .handling {
     display: flex;

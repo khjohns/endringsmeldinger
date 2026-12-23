@@ -606,7 +606,9 @@ flowchart LR
     c_kommentar -->|"C27.2 CatendaOAuth"| t_appen
     c_kommentar -->|"C27.4 kvitterBrevkommentar"| t_koe_brevkommentar
     c_kommentar -->|"C27.5 registrerBrevkommentarForsoek"| t_koe_brevkommentar_forsoek
-    c_topic -->|"C24.2 kjoerEnJobb"| t_koe_sak_catenda_topic
+    c_topic -->|"C24.1 CatendaOAuth"| t_appen
+    c_bruker -->|"C24.2 CatendaOAuth"| t_appen
+    c_topic -->|"C24.4 kjoerEnJobb"| t_koe_sak_catenda_topic
     c_dokument -->|"C25.1 CatendaOAuth"| t_appen
     c_dokumentreferanse -->|"C25.6 CatendaOAuth"| t_appen
     c_dokument -->|"C25.8 lever"| t_koe_vedleggskvittering
@@ -646,7 +648,7 @@ flowchart LR
     end
     t_koe_innkommende_behandling -->|"C23.3 CatendaOAuth"| c_kommentar
     t_koe_leveringsoppdrag -->|"C27.3 CatendaOAuth"| c_kommentar
-    t_koe_jobb -->|"C24.1 CatendaOAuth"| c_topic
+    t_koe_jobb -->|"C24.3 CatendaOAuth"| c_topic
     t_koe_leveringsoppdrag -->|"C25.2 CatendaOAuth"| c_dokument
     t_koe_leveringsoppdrag -->|"C25.3 CatendaOAuth"| c_dokument
     t_koe_brevdokument -->|"C25.4 CatendaOAuth"| c_dokument
@@ -873,14 +875,16 @@ Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når.
 
 **Retning:** inn og ut. **Utløses av:** Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typen `catenda_topic` med `koe_api.hent_jobb`.
 
-Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i `koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). En topic avstemmes ikke ved et nytt forsøk (#3382).
+Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i `koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). Først ser jobben etter en topic fra et tidligere forsøk: den integrasjonen har laget, med en beskrivelse som begynner med lenken til saken. Finnes den, kvitteres den. Finnes flere, eller svarer ikke Catenda, lages ingen (#3382).
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
-| C24.1 | koe.jobb | Catenda: topics | POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Tittelen (`title`), lenken til saken (`description`) og topictypen (`topic_type`). |
-| C24.2 | Catenda: topics | koe.sak_catenda_topic | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) | ID-en til topicen (`guid`), i samme form som topicene fra webhooken, og topicens nummer (`bimsync_issue_number`), som lenken til saken i Catenda bruker (U-15 i BF-44), med `koe_api.kvitter_topic`. |
+| C24.1 | Catenda: topics | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics?$search=… (sidevis) | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Beskrivelsen (`description`), forfatteren (`bimsync_creation_author`), ID-en og nummeret til topicene som treffer saks-ID-en. Lagres ikke, utenom ID-en og nummeret til den som kvitteres. |
+| C24.2 | Catenda: innlogget bruker | Appen, lagres ikke | GET /v2/user | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Integrasjonens egen Catenda-ID, som skiller topicen integrasjonen laget. Lagres ikke. |
+| C24.3 | koe.jobb | Catenda: topics | POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Tittelen (`title`), lenken til saken (`description`) og topictypen (`topic_type`). |
+| C24.4 | Catenda: topics | koe.sak_catenda_topic | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) | ID-en til topicen (`guid`), i samme form som topicene fra webhooken, og topicens nummer (`bimsync_issue_number`), som lenken til saken i Catenda bruker (U-15 i BF-44), med `koe_api.kvitter_topic`. |
 
-**Funn:** —. **Belegg:** L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`.
+**Funn:** —. **Belegg:** L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`. L 23.12: `finnTopic` i `server/catenda.ts`, prøvd mot Catenda (#3382).
 
 ### C25 Leveringen av brevet og vedleggene, fra jobbkjøreren i TS-serveren
 

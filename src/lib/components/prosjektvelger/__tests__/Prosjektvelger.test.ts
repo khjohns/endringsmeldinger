@@ -207,7 +207,7 @@ describe('prosjektvelgeren', () => {
   it('#2966: feil ved henting kan prøves igjen, og fokus går til overskriften', async () => {
     await aapne(new Error('nett'));
     expect(
-      screen.getByRole('heading', { name: 'Kunne ikke hente prosjektene' })
+      screen.getByRole('heading', { name: 'Prosjektene kunne ikke hentes' })
     ).toBeInTheDocument();
     listProjects.mockResolvedValueOnce(SJU);
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv igjen' }));

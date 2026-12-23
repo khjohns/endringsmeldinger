@@ -262,7 +262,6 @@ export const TRAADEN = {
  * den og får «du»; i tråden leser begge parter den og får avsenderen.
  */
 export const LEVERINGEN = haerdet({
-  overskrift: 'Levering til Catenda',
   ikkeBekreftet: 'Ikke bekreftet levert til Catenda ennå.',
   levert: (levert: string) => `Levert til Catenda ${dato(levert)} ${kl(levert)}.`,
   stanset: 'Leveringen til Catenda er stanset',

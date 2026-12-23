@@ -267,6 +267,9 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   ] as const)
     if (req.method === 'GET' && sti === `${prosjektsti}/teams/${hex(team)}/members`)
       return svarJson(res, side(url, [{ user: BRUKERE[navn] }]));
+  // Jobben ser etter en topic fra et tidligere forsøk først (`finnTopic`, #3382); her finnes ingen.
+  if (req.method === 'GET' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`)
+    return svarJson(res, []);
   if (req.method === 'POST' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`) {
     await lesKropp(req);
     return svarJson(res, { guid: randomUUID(), bimsync_issue_number: ++topicnummer });
@@ -1135,7 +1138,7 @@ try {
       await godta.first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
-      await te.getByText('Levering til Catenda').waitFor({ timeout: 30_000 });
+      await te.getByText(/evert til Catenda/).first().waitFor({ timeout: 30_000 });
       await te.waitForTimeout(500);
       await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
       await ventPaaOppdragene(

@@ -80,7 +80,7 @@
   {#if avbrudd}
     <h2 id={`${uid}-tittel`}>{LEGG_TIL.avbrudd.tittel(avbrudd.hva)}</h2>
     <p id={`${uid}-tekst`}>{LEGG_TIL.avbrudd.tekst(avbrudd.hva)}</p>
-    {#if hindring}<div class="hindring"><Melding art="feil">{hindring}</Melding></div>{/if}
+    {#if hindring}<div class="hindring"><Melding art="feil" tekst={hindring} /></div>{/if}
     <div class="knapper">
       <Knapp variant="primaer" {opptatt} onclick={() => leggTil(avbrudd)}
         >{LEGG_TIL.avbrudd.ja}</Knapp

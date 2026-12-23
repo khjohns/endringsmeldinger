@@ -251,11 +251,13 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
     await leggTil();
     await fyllUt('Det andre.', ETTER_KRAVET, LEGG_TIL.merke.krav);
     await trykk(LEGG_TIL.gaaVidere);
-    expect(
-      await screen.findByText(
-        /^Du holder på å legge til kravet i totalentreprenørens e-post av 16\.\s+oktober\s+2026\. Legg til eller forkast det først\. Det du har fylt ut her, blir stående\.$/
-      )
-    ).toBeInTheDocument();
+    const overskriften = await screen.findByText(
+      /^Du holder på å legge til kravet i totalentreprenørens e-post av 16\.\s+oktober\s+2026$/
+    );
+    // Lenken står til slutt i meldingen (system.md, «Meldingene har tre former», #3386).
+    expect(overskriften.nextElementSibling).toHaveTextContent(
+      /^Legg til eller forkast det først\. Det du har fylt ut her, blir stående\. Fortsett utkastet til kravet$/
+    );
     expect(beskrivelsen()).toHaveValue('Det andre.');
     await trykk('Fortsett utkastet til kravet');
     kravetLeggesTil();
@@ -373,10 +375,9 @@ describe('partens eget utkast når kravet eller svaret lagt til er blitt gjelden
     await screen.findByText(LEGG_TIL.lagtTil.krav);
     await trykk(FORTSETT);
     expect(
-      screen.getByText(
-        /^Utkastet er oppdatert med kravet i totalentreprenørens e-post av .*\. Det du selv har skrevet eller endret, står\.$/
-      )
-    ).toBeInTheDocument();
+      screen.getByText(/^Utkastet er oppdatert med kravet i totalentreprenørens e-post av .*\d$/)
+        .nextElementSibling
+    ).toHaveTextContent(/^Det du selv har skrevet eller endret, står\.$/);
     expect(screen.getAllByText('Montering').length).toBeGreaterThan(0);
     await trykk(HOVEDLINJER.seBrevet);
     expect(

@@ -54,10 +54,16 @@ describe('stempelet i kvitteringen', () => {
 });
 
 describe('leveringen i kvitteringen', () => {
-  it('står for seg som ikke bekreftet før leveringen er kvittert (D-3)', async () => {
+  it('står i meldingen som ikke bekreftet før leveringen er kvittert (D-3)', async () => {
     await vis({ levert: null, stanset: false });
-    expect(screen.getByText('Levering til Catenda')).toBeVisible();
-    expect(screen.getByText('Ikke bekreftet levert til Catenda ennå.')).toBeVisible();
+    const meldingen = screen.getByRole('status');
+    expect(meldingen).toHaveTextContent('Brevet er sendt til totalentreprenøren.');
+    // Over arket, så den synes uten å bla (system.md, oppdragsgiver 23.12, #3386).
+    expect(
+      meldingen.compareDocumentPosition(screen.getByRole('article')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(meldingen).toHaveTextContent('Ikke bekreftet levert til Catenda ennå.');
   });
 
   it('sier når brevet ble levert (D-3)', async () => {
@@ -79,7 +85,8 @@ describe('leveringen i kvitteringen', () => {
     );
     // Oppdragsgiver 04.12 (LV-U94): veiledningen sier ikke at løsningen ikke avgjør om brevet er et varsel med frist.
     expect(stanset.textContent).not.toMatch(/avgjør/);
-    expect(screen.queryByText('Levering til Catenda')).toBeNull();
+    // Én melding: den sier selv at brevet er sendt (#3386).
+    expect(screen.queryByText(/Brevet er sendt til totalentreprenøren/)).toBeNull();
   });
 
   it('sier ingenting om leveringen når brevet ikke har et leveringsoppdrag, som i demoruta (G-3)', async () => {

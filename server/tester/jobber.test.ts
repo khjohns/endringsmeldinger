@@ -7,12 +7,17 @@
 
 import type { Loggmottaker } from '../logg.ts';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import {
   CatendaAvvisning,
+  CatendaOAuth,
   CatendaUtilgjengelig,
+  Integrasjonsnokkel,
   merkEndring,
+  topicoppretter,
   UsikkertCatendautfall,
   type NyTopic,
 } from '../catenda.ts';
@@ -118,6 +123,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     kjoerEnJobb({
       datalag,
       catenda: {
+        finnTopic: async () => null,
         async opprettTopic(boardId, topic) {
           kall_.push({ boardId, topic });
           try {
@@ -654,6 +660,212 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     });
   });
 
+  // Kilde: de forventede resultatene i #3382. Den falske Catenda svarer som den ekte i prøven
+  // 23.12: `$search` treffer tittelen og beskrivelsen, og `%24search` overses.
+  describe('topicen fra et tidligere forsøk (#3382)', () => {
+    const INTEGRASJONEN = randomUUID();
+    interface Topicrad {
+      guid: string;
+      title: string;
+      description: string;
+      bimsync_issue_number: number;
+      bimsync_creation_author: { user: { ref: string } };
+    }
+    let catendaServer: Server;
+    let catenda: ReturnType<typeof topicoppretter>;
+    let topicer: Topicrad[];
+    let opprettelser: number;
+    let tapSvaret: boolean;
+    let oppslagsstatus: number;
+
+    const topicFra = (sakId: string, forfatter = INTEGRASJONEN): Topicrad => ({
+      guid: randomUUID(),
+      title: 'Skiva',
+      description: `Saken i Termino: https://app.example.no/${o.prosjekt.id}/${sakId}/kjerne`,
+      bimsync_issue_number: TOPICNUMMER,
+      bimsync_creation_author: { user: { ref: forfatter } },
+    });
+
+    beforeAll(async () => {
+      catendaServer = createServer(async (req, res) => {
+        let kropp = '';
+        for await (const del of req) kropp += del;
+        const send = (status: number, json: unknown) => {
+          res.writeHead(status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify(json));
+        };
+        const [sti, soek = ''] = req.url!.split('?');
+        if (sti === '/v2/user') return send(200, { id: INTEGRASJONEN, email: 'i@example.no' });
+        if (sti !== `/opencde/bcf/3.0/projects/${board}/topics`) return send(404, {});
+        if (req.method === 'GET') {
+          if (oppslagsstatus !== 200) return send(oppslagsstatus, {});
+          const ord = /(?:^|&)\$search=([^&]*)/.exec(soek)?.[1] ?? '';
+          return send(
+            200,
+            topicer.filter((t) => `${t.title} ${t.description}`.includes(decodeURIComponent(ord)))
+          );
+        }
+        opprettelser++;
+        const ny = { ...topicFra(''), ...JSON.parse(kropp) };
+        topicer.push(ny);
+        if (tapSvaret) return req.socket.destroy();
+        send(201, ny);
+      });
+      await new Promise<void>((ok) => catendaServer.listen(0, '127.0.0.1', ok));
+      const oppsett = {
+        klientId: 'klient',
+        klienthemmelighet: 'hemmelig',
+        tilbakekallsadresse: 'https://app.example.no/api/auth/catenda/callback',
+        grunnadresse: `http://127.0.0.1:${(catendaServer.address() as AddressInfo).port}`,
+      };
+      catenda = topicoppretter({
+        oauth: new CatendaOAuth(oppsett),
+        integrasjonsnokkel: new Integrasjonsnokkel(oppsett, 'token'),
+      });
+    });
+    afterAll(() => new Promise<void>((ok) => catendaServer.close(() => ok())));
+    beforeEach(() => {
+      topicer = [topicFra(randomUUID())];
+      opprettelser = 0;
+      tapSvaret = false;
+      oppslagsstatus = 200;
+    });
+
+    const kjoerMot = (datalag = o.datalag.kjoeretid.pool) =>
+      kjoerEnJobb({
+        datalag,
+        catenda,
+        dokumenter: utenDokumenter,
+        saksadresse: (p, s) => `https://app.example.no/${p}/${s}/kjerne`,
+        logg,
+      });
+    const startPaaNytt = async (sakId: string) =>
+      o.datalag.base.pool
+        .request()
+        .input('jobb_id', sql.UniqueIdentifier, (await jobben(sakId))[0].jobb_id)
+        .execute('koe_api.start_jobb_paa_nytt');
+    const sakensTopicer = (sakId: string) => topicer.filter((t) => t.description.includes(sakId));
+
+    it('gikk svaret på opprettelsen tapt, kvitterer en ny start topicen som finnes, med nummeret', async () => {
+      const sakId = await opprettKjernesak(o);
+      tapSvaret = true;
+      expect(await kjoerMot()).toBe(true);
+      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+      expect(await topicen(sakId)).toMatchObject({ topic_id: null });
+      await startPaaNytt(sakId);
+      expect(await kjoerMot()).toBe(true);
+      expect(opprettelser).toBe(1);
+      expect(await topicen(sakId)).toMatchObject({
+        topic_id: sakensTopicer(sakId)[0].guid,
+        topic_nummer: TOPICNUMMER,
+      });
+      expect((await jobben(sakId))[0].tilstand).toBe('utfoert');
+    });
+
+    it('kom kvitteringen aldri fram før leasen var ute, kvitterer en ny start topicen som finnes', async () => {
+      const sakId = await opprettKjernesak(o);
+      const utenKvittering = medRundt(o.datalag.kjoeretid.pool, 'koe_api.kvitter_topic', () =>
+        Promise.reject(Object.assign(new sql.RequestError('avvist', 'EREQUEST'), { number: 51422 }))
+      );
+      await expect(kjoerMot(utenKvittering)).rejects.toMatchObject({ number: 51422 });
+      await somKjoerer(
+        `UPDATE koe.jobb SET lease_startet = DATEADD(second, -200, SYSUTCDATETIME()),
+                lease_utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE sak_id = @sak`,
+        { sak: sakId }
+      );
+      expect(await kjoerMot()).toBe(false);
+      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+      await startPaaNytt(sakId);
+      expect(await kjoerMot()).toBe(true);
+      expect(opprettelser).toBe(1);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: sakensTopicer(sakId)[0].guid });
+    });
+
+    it('finnes ingen topic for saken, lages en', async () => {
+      const sakId = await opprettKjernesak(o);
+      expect(await kjoerMot()).toBe(true);
+      expect(opprettelser).toBe(1);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: sakensTopicer(sakId)[0].guid });
+    });
+
+    it('en topic noen andre har laget med samme lenke, brukes ikke', async () => {
+      const sakId = await opprettKjernesak(o);
+      const andres = topicFra(sakId, randomUUID());
+      topicer.push(andres);
+      expect(await kjoerMot()).toBe(true);
+      expect(opprettelser).toBe(1);
+      const vaar = sakensTopicer(sakId).find((t) => t !== andres)!;
+      expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
+    });
+
+    it('topicen for en annen sak, der noen har lagt inn lenken til saken, brukes ikke', async () => {
+      const annenSak = await opprettKjernesak(o);
+      expect(await kjoerMot()).toBe(true);
+      const andres = sakensTopicer(annenSak)[0];
+      const sakId = await opprettKjernesak(o);
+      andres.description += `\nSe også ${topicFra(sakId).description}`;
+      expect(await kjoerMot()).toBe(true);
+      const vaar = topicer.at(-1)!;
+      expect(vaar).not.toBe(andres);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
+    });
+
+    it('finnes flere topicer for saken, parkeres jobben med ID-ene og uten en ny topic', async () => {
+      const sakId = await opprettKjernesak(o);
+      const flere = [topicFra(sakId), topicFra(sakId)];
+      topicer.push(...flere);
+      expect(await kjoerMot()).toBe(true);
+      expect(opprettelser).toBe(0);
+      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+      expect(await forsoekene(sakId)).toEqual([
+        expect.objectContaining({
+          utfall: 'avvist',
+          melding: `Flere topicer i Catenda har lenken til saken: ${flere.map((t) => t.guid).join(', ')}`,
+        }),
+      ]);
+      topicer.splice(topicer.indexOf(flere[1]), 1);
+      await startPaaNytt(sakId);
+      expect(await kjoerMot()).toBe(true);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: flere[0].guid });
+    });
+
+    it('svarer ikke Catenda på oppslaget, lages ingen topic, og jobben prøves igjen', async () => {
+      const sakId = await opprettKjernesak(o);
+      oppslagsstatus = 503;
+      expect(await kjoerMot()).toBe(true);
+      expect(opprettelser).toBe(0);
+      expect((await jobben(sakId))[0].tilstand).toBe('venter');
+      expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['feilet']);
+    });
+
+    // Etter oppslaget kan tokenet måtte fornyes før topicen lages, med 15 s på hvert kall.
+    it.each([10, 30])(
+      'er det %i s igjen av leasen etter oppslaget, lages ingen topic, og jobben prøves igjen',
+      async (igjen) => {
+        const sakId = await opprettKjernesak(o);
+        const klokke = vi.spyOn(performance, 'now');
+        const ekte = catenda;
+        catenda = {
+          ...ekte,
+          async finnTopic(...a) {
+            const funnet = await ekte.finnTopic(...a);
+            klokke.mockReturnValue(performance.now() + (LEASETID_S - igjen) * 1000);
+            return funnet;
+          },
+        };
+        try {
+          expect(await kjoerMot()).toBe(true);
+        } finally {
+          klokke.mockRestore();
+          catenda = ekte;
+        }
+        expect(opprettelser).toBe(0);
+        expect((await jobben(sakId))[0].tilstand).toBe('venter');
+        expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['feilet']);
+      }
+    );
+  });
+
   it('6: en jobb som en annen kjører har låst, hoppes over uten å vente (READPAST, UPDLOCK)', async () => {
     const sakId = await opprettKjernesak(o);
     const annen = o.datalag.base.pool.transaction();
@@ -839,7 +1051,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     const loekke = startJobbkjoerer(
       {
         datalag: o.datalag.kjoeretid.pool,
-        catenda: { opprettTopic: async () => ({ guid: 'ubrukt', nummer: TOPICNUMMER }) },
+        catenda: {
+          finnTopic: async () => null,
+          opprettTopic: async () => ({ guid: 'ubrukt', nummer: TOPICNUMMER }),
+        },
         dokumenter: utenDokumenter,
         saksadresse: () => 'x',
         logg: {
@@ -885,7 +1100,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     const loekke = startJobbkjoerer(
       {
         datalag: o.datalag.kjoeretid.pool,
-        catenda: { opprettTopic: async () => ({ guid: await svar(), nummer: TOPICNUMMER }) },
+        catenda: {
+          finnTopic: async () => null,
+          opprettTopic: async () => ({ guid: await svar(), nummer: TOPICNUMMER }),
+        },
         dokumenter: utenDokumenter,
         saksadresse: () => 'x',
         logg,
