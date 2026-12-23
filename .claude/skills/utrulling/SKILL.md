@@ -33,12 +33,17 @@ Start ikke før hver linje er i orden. Noter det som er merket **noter**.
 
 ## Under
 
+Loggen i GitHub er offentlig og viser ikke navn, ID-er eller feilmeldingen fra Azure. Sist i
+steget står det hvor mange linjer som er holdt tilbake. Det er normalt.
+
 | Rekkefølge i loggen | Når det ikke kommer |
 | --- | --- |
-| 1. Innloggingen i Azure og miljøet: «Environment refresh completed» | Se «Når det stopper», rad 1 |
-| 2. «Run azd provision», og så ingenting i noen minutter. Da migreres basen og bildene bygges. Hooken skriver ikke filene til loggen når den lykkes | Vent. Ikke avbryt kjøringen mens basen migreres |
-| 3. «Creating/Updating resources» | Rad 2–4 |
-| 4. «SUCCESS: Your application was provisioned» | Rad 5 |
+| 1. «SUCCESS: Environment refresh completed» | Se «Når det stopper», rad 1 |
+| 2. «Anvender migrasjonene fra» commiten du ruller ut | Rad 1 |
+| 3. «Migreringen er fullført», med antallet og filene fra listen din | Rad 2 og 3. Ikke avbryt kjøringen mens basen migreres |
+| 4. «Bygger koe-web» og «Bygger koe-server», eller «finnes». Dette tar noen minutter | Rad 4 |
+| 5. «Creating/Updating resources» | Rad 5 |
+| 6. «SUCCESS: Your application was provisioned», eller «There are no changes to provision» når alt var rullet ut | Rad 5 |
 
 ## Etter
 
@@ -60,9 +65,9 @@ Etter den første reelle hendelsen sendes det ikke noe på prøve i en ekte sak.
 | --- | --- | --- | --- |
 | 1 | Før migreringen: innlogging, en variabel, `BILDETAG` eller feil base | Ingenting | Rett oppsettet, og start på nytt |
 | 2 | Migreringen sier «er anvendt, men finnes ikke i mappa» eller «er endret» | Ingenting | Du ruller ut feil commit. Finn den riktige |
-| 3 | Migreringen stoppet på en fil | Filene før den er anvendt. Meldingen sier om noe fra fila selv er lagret. Den gamle versjonen kjører, men innlogging og sending kan feile | Forbigående feil, som et brudd i forbindelsen: start på nytt. Data som ikke passer, eller noe som er lagret uten historikkrad: gjenopprett basen, rett årsaken, og start på nytt |
+| 3 | Migreringen stoppet på en fil | Filene før den er anvendt. `feilet_fil` er fila den stoppet på. Står det `uvisst_fil`, kan den fila også være anvendt, og historikken i basen viser det. Den gamle versjonen kjører, men innlogging og sending kan feile | Forbigående feil, som et brudd i forbindelsen: start på nytt. Data som ikke passer, eller noe som er lagret uten historikkrad: gjenopprett basen, rett årsaken, og start på nytt |
 | 4 | Byggingen av bildene | Alle filene er anvendt. Den gamle versjonen kjører | Start på nytt. Filene som er anvendt, hoppes over |
-| 5 | Bicep | Som rad 4 | Start på nytt. Feiler det igjen, les feilen fra Azure |
+| 5 | Bicep | Som rad 4 | Start på nytt. Feiler det igjen, les feilen i Azure, under «Deployments» i ressursgruppen |
 | 6 | Den nye versjonen starter ikke | Alle filene er anvendt | Les loggen fra serveren. «Serveren kan ikke bruke basen» har grunnen under `hindringer`. Rett på `main` og rull ut, eller gå tilbake |
 | 7 | Den nye versjonen kjører, men gjør feil | Alle filene er anvendt, og nye hendelser kan være skrevet | Rett på `main` og rull ut. Skriver den feil i basen, stopp løsningen og gå tilbake |
 
@@ -121,6 +126,7 @@ Skriv datoen og tiden gjenopprettingen tok, i tabellen under.
 | Migreringen og serveren avviser en base med nyere filer uten `_tillegg` | Prøvd i testbasen i skyøkta 23.12.2026 |
 | Den gamle versjonen starter mot en base på sin egen versjon | Prøvd i testbasen i skyøkta 23.12.2026 |
 | Utrulling fra GitHub | Kjørt i testmiljøet 21.12.2026 |
+| Loggen uten navn og ID-er | Prøvd med oppdiktede verdier 23.12.2026. Ikke kjørt i GitHub |
 | Gjenoppretting til en kopi | Ikke prøvd |
 | Å stoppe løsningen, bytte navn på basene og starte igjen | Ikke prøvd. Øvelsen dekker det ikke |
 | Å rulle ut en eldre commit lokalt | Ikke prøvd |

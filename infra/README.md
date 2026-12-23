@@ -124,9 +124,9 @@ az acr build --registry <ACR_NAVN> --image "koe-server:<TAG>" --file Dockerfile.
 Arbeidsflyten «Utrulling til Azure» (`.github/workflows/utrulling.yml`) kjører de samme
 stegene som `azd provision` lokalt, med `BILDETAG` lik commiten på `main`. Den startes bare
 for hånd, under Actions, og aldri ved push, merge eller PR. Den logger inn i Azure med en
-føderert identitet (OIDC), så ingen hemmelighet er lagret i GitHub, og går i GitHub-miljøet
+føderert identitet (OIDC), så ingen nøkkel er lagret i GitHub, og går i GitHub-miljøet
 med samme navn som azd-miljøet (`test`). azd-miljøet lages på nytt i hver kjøring fra
-variablene i GitHub-miljøet, og utdataene fra forrige provisjonering hentes med
+verdiene i GitHub-miljøet, og utdataene fra forrige provisjonering hentes med
 `azd env refresh`. Første gang, med `BILDETAG=start`, kjøres derfor lokalt.
 
 Oppsettet gjøres én gang per miljø, av noen med rettigheter i Entra, i abonnementet og i
@@ -211,20 +211,51 @@ repoet:
    `SQL_ADMIN_GRUPPE`, så migreringen kjører som `dbo` (A8 og A9 i #78).
 5. **GitHub-miljøet.** Under Settings, Environments, lag miljøet `test`. Sett «Required
    reviewers» til deg selv, og «Deployment branches and tags» til bare `main`. Legg inn
-   disse variablene i miljøet (ingen av dem er hemmeligheter):
+   disse verdiene i miljøet. Loggen fra arbeidsflyten er offentlig, og GitHub maskerer bare
+   hemmeligheter. Verdiene som peker ut abonnementet, leietakeren og ressursene, legges derfor
+   inn som hemmeligheter, og arbeidsflyten stopper når en av dem står som variabel:
 
-   | Variabel | Verdi |
-   | --- | --- |
-   | `AZURE_CLIENT_ID` | Klient-ID-en til identiteten |
-   | `AZURE_TENANT_ID` | Tenant-ID-en |
-   | `AZURE_SUBSCRIPTION_ID`, `AZURE_RESOURCE_GROUP` | Som i `azd env` |
-   | `SQL_ADMIN_GRUPPE`, `SQL_ADMIN_GRUPPE_ID`, `CATENDA_CLIENT_ID` | Som i `azd env`. Arbeidsflyten stopper når en av dem mangler |
-   | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `EGENDEFINERT_DOMENE`, `EGENDEFINERT_SERTIFIKAT`, `CATENDA_NETTADRESSE`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Som i `azd env` |
+   | Navn | Type | Verdi |
+   | --- | --- | --- |
+   | `AZURE_CLIENT_ID` | Hemmelighet | Klient-ID-en til identiteten |
+   | `AZURE_TENANT_ID` | Hemmelighet | Tenant-ID-en |
+   | `AZURE_SUBSCRIPTION_ID` | Hemmelighet | Som i `azd env` |
+   | `AZURE_RESOURCE_GROUP`, `SQL_ADMIN_GRUPPE`, `SQL_ADMIN_GRUPPE_ID` | Hemmelighet | Som i `azd env`. Arbeidsflyten stopper når en av dem mangler |
+   | `EGENDEFINERT_SERTIFIKAT`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Hemmelighet | Som i `azd env` |
+   | `CATENDA_CLIENT_ID` | Variabel | Som i `azd env`. Arbeidsflyten stopper når den mangler |
+   | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `EGENDEFINERT_DOMENE`, `CATENDA_NETTADRESSE` | Variabel | Som i `azd env` |
 
    Legg inn hver verdi som står i `.azure/test/.env` lokalt. azd-miljøet i arbeidsflyten
-   lages bare av disse variablene, så en variabel som mangler, får standardverdien i
+   lages bare av disse verdiene, så en verdi som mangler, får standardverdien i
    `main.parameters.json` og kan fjerne en innstilling fra appen som kjører, for eksempel
    egendefinert domene eller Entra-innloggingen.
+
+   Står verdiene fra før som variabler, flyttes de med `gh`. Variabelen slettes bare når
+   hemmeligheten er lagret. En variabel som ikke finnes, hoppes over:
+
+   ```sh
+   for navn in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP \
+     SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID EGENDEFINERT_SERTIFIKAT ENTRA_CLIENT_ID \
+     ENTRA_AUTHORITY HR_TENANT_ID EIER; do
+     verdi="$(gh variable get "$navn" --env test 2>/dev/null)" || continue
+     gh secret set "$navn" --env test --body "$verdi" && gh variable delete "$navn" --env test
+   done
+   ```
+
+   ```powershell
+   foreach ($navn in 'AZURE_CLIENT_ID', 'AZURE_TENANT_ID', 'AZURE_SUBSCRIPTION_ID',
+     'AZURE_RESOURCE_GROUP', 'SQL_ADMIN_GRUPPE', 'SQL_ADMIN_GRUPPE_ID', 'EGENDEFINERT_SERTIFIKAT',
+     'ENTRA_CLIENT_ID', 'ENTRA_AUTHORITY', 'HR_TENANT_ID', 'EIER') {
+     $verdi = gh variable get $navn --env test 2>$null
+     if ($LASTEXITCODE -ne 0 -or -not $verdi) { continue }
+     gh secret set $navn --env test --body $verdi
+     if ($LASTEXITCODE -eq 0) { gh variable delete $navn --env test }
+   }
+   ```
+
+   Utskriften fra azd og hooken går gjennom `.github/scripts/utrullingslogg.mjs`, som bare
+   viser kjente linjer. Feilmeldingen fra Azure vises ikke. Den står under «Deployments» i
+   ressursgruppen, og for et bygg i registeret under «Runs».
 
 Kjør så «Utrulling til Azure» fra Actions med «Run workflow» på `main`. Et nytt miljø får
 et nytt valg i `options` i arbeidsflyten og sitt eget GitHub-miljø og sin egen fødererte
