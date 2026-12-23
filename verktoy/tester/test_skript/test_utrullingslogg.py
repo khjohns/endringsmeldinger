@@ -108,6 +108,7 @@ def test_steget_viser_hooken_og_azd_og_beholder_utgangskoden(tmp_path: Path, kod
         f'sh {ROT}/infra/utrulling.sh foer >/dev/null 2>&1\ncat <<E\n{AZD}E\nexit {kode}\n'
     )
     hook.chmod(0o755)
+    (tmp_path / FILTER.name).write_text(FILTER.read_text())
     svar = subprocess.run(
         ["bash", "-e", "-c", _steg("Provisjoner med migrering og bygging i hooken")],
         cwd=ROT, capture_output=True, text=True,

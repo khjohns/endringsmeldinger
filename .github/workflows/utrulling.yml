@@ -15,6 +15,10 @@ on:
         options:
           - test
         default: test
+      commit:
+        description: Full SHA for en eldre commit i historikken til main. Tomt felt ruller ut main
+        type: string
+        required: false
 
 permissions: {}
 
@@ -25,7 +29,7 @@ concurrency:
 jobs:
   utrulling:
     name: Migrering og utrulling (${{ inputs.miljo }})
-    # En fork har ikke miljøet eller den fødererte legitimasjonen, og bare main rulles ut.
+    # En fork har ikke miljøet eller den fødererte legitimasjonen, og arbeidsflyten er alltid den på main.
     if: github.repository == 'khjohns/endringsmeldinger' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: ${{ inputs.miljo }}
@@ -60,6 +64,30 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      # Feltet er fritekst, så det leses som miljøvariabel og kontrolleres før innloggingen.
+      # Filteret for den offentlige loggen er det på main, ikke det i den eldre commiten.
+      - name: Sjekk ut commiten som rulles ut
+        id: utsjekk
+        env:
+          LC_ALL: C
+          ONSKET: ${{ inputs.commit }}
+        run: |
+          commit="${ONSKET:-$GITHUB_SHA}"
+          if ! [[ "$commit" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Feltet commit skal være en full SHA: 40 tegn, med små bokstaver og uten mellomrom."
+            exit 1
+          fi
+          if [ "$(git rev-parse --verify --quiet "$commit^{commit}")" != "$commit" ] ||
+            ! git merge-base --is-ancestor "$commit" "$GITHUB_SHA"; then
+            echo "::error::Commiten finnes ikke i historikken til main."
+            exit 1
+          fi
+          cp .github/scripts/utrullingslogg.mjs "$RUNNER_TEMP/utrullingslogg.mjs"
+          git checkout --quiet --detach "$commit"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "Ruller ut $commit."
 
       - uses: actions/setup-node@v4
         with:
@@ -84,6 +112,7 @@ jobs:
       - name: Opprett azd-miljøet fra GitHub-miljøet
         env:
           AZD_MILJO: ${{ inputs.miljo }}
+          BILDETAG: ${{ steps.utsjekk.outputs.commit }}
           AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'norwayeast' }}
           AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
@@ -123,11 +152,11 @@ jobs:
               azd env set "$navn" "$verdi"
             fi
           done
-          azd env set BILDETAG "$GITHUB_SHA"
+          azd env set BILDETAG "$BILDETAG"
           # Henter utdataene fra forrige provisjonering: registeret og SQL-serveren
           # som hooken trenger.
           set -o pipefail
-          azd env refresh --no-prompt 2>&1 | node .github/scripts/utrullingslogg.mjs
+          azd env refresh --no-prompt 2>&1 | node "$RUNNER_TEMP/utrullingslogg.mjs"
 
       - name: Provisjoner med migrering og bygging i hooken
         run: |
@@ -136,5 +165,5 @@ jobs:
           : > "$UTRULLINGSLOGG"
           azd provision --no-prompt >> "$UTRULLINGSLOGG" 2>&1 &
           azd=$!
-          tail -n +1 -f --pid="$azd" "$UTRULLINGSLOGG" | node .github/scripts/utrullingslogg.mjs || true
+          tail -n +1 -f --pid="$azd" "$UTRULLINGSLOGG" | node "$RUNNER_TEMP/utrullingslogg.mjs" || true
           wait "$azd"
