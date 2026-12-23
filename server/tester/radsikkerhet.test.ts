@@ -20,6 +20,7 @@ import { kopierMigrertTestbase } from './sqlserver_migrert.ts';
 
 const FIL = '20261223130000_radsikkerhet_utenfor_planene.sql';
 const BLOKKERT = 33504;
+const VRANGLAAS = 1205;
 
 /** `funksjon` for predikatet i policyen, uten å ta ned policyen eller predikatet. */
 const bytt = (p: Predikat, funksjon: string) =>
@@ -536,7 +537,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const iForsoek = (setning: string, hva: string, noekkel: string) =>
           `SAVE TRANSACTION foer; SET @n = -1;
          BEGIN TRY ${setning}; SET @n = @@ROWCOUNT; ROLLBACK TRANSACTION foer; END TRY
-         BEGIN CATCH SET @n = ERROR_NUMBER(); IF XACT_STATE() = 1 ROLLBACK TRANSACTION foer; END CATCH;
+         BEGIN CATCH IF ERROR_NUMBER() = ${VRANGLAAS} THROW; SET @n = ERROR_NUMBER(); IF XACT_STATE() = 1 ROLLBACK TRANSACTION foer; END CATCH;
          INSERT @svar VALUES (N'${hva}', ${noekkel}, @n);`;
         const sett = [
           ...['notat', 'jobb', 'kjernebuffer'].flatMap((t) => [
@@ -645,12 +646,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           );
           return await arbeid(tx, rolle.som ? `EXECUTE AS USER = N'${rolle.som}';` : '');
         } finally {
-          await tx.rollback();
+          // Basen kan ha avbrutt transaksjonen. Da er det feilen fra `arbeid` som skal vises.
+          await tx.rollback().catch(() => {});
         }
       }
 
-      /** Utfallene for rollen, som linjer. */
-      const utfallFor = (rolle: Rolle, tekst: string): Promise<string[]> =>
+      /**
+       * Utfallene for rollen, som linjer. Rollene endrer de samme radene samtidig og kan låse
+       * hverandre. Alt er rullet tilbake da, så rollen prøves på nytt.
+       */
+      async function utfallFor(rolle: Rolle, tekst: string, forsoek = 5): Promise<string[]> {
+        try {
+          return await proevRollen(rolle, tekst);
+        } catch (feil) {
+          if (feilnummer(feil) !== VRANGLAAS || forsoek <= 1) throw feil;
+          return utfallFor(rolle, tekst, forsoek - 1);
+        }
+      }
+
+      const proevRollen = (rolle: Rolle, tekst: string): Promise<string[]> =>
         iRollen(rolle, async (tx, som) => {
           const svar = await tx
             .request()
