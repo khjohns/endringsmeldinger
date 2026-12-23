@@ -293,16 +293,6 @@
      }
     ]
    },
-   "koe.entra_tenant": {
-    "kolonner": [
-     ["tenant_id", "uniqueidentifier", "NOT NULL"],
-     ["created_at", "datetime2(3)", "NOT NULL"]
-    ],
-    "primærnøkkel": ["tenant_id"],
-    "unike": [],
-    "unike_indekser": [],
-    "fremmednøkler": []
-   },
    "koe.godkjenningshandling": {
     "kolonner": [
      ["pakke_id", "uniqueidentifier", "NOT NULL"],
@@ -313,9 +303,6 @@
      ["aktor_id", "uniqueidentifier", "NOT NULL"],
      ["aktor_rolle", "nvarchar(2)", "NOT NULL"],
      ["aktor_team_id", "nvarchar(32)", "NOT NULL"],
-     ["fullmakt_tittel", "nvarchar(200)", "NULL"],
-     ["fullmakt_grense", "decimal(15,2)", "NULL"],
-     ["fullmakt_ubegrenset", "bit", "NULL"],
      ["begrunnelse", "nvarchar(4000)", "NULL"],
      ["tidspunkt", "datetime2(3)", "NOT NULL"]
     ],
@@ -453,35 +440,6 @@
       "kolonner": ["sak_id", "prosjekt_id"],
       "til": "koe.sak_metadata",
       "til_kolonner": ["sak_id", "prosjekt_id"],
-      "ved_sletting": "NO ACTION"
-     }
-    ]
-   },
-   "koe.hr_kopi": {
-    "kolonner": [
-     ["bruker_id", "uniqueidentifier", "NOT NULL"],
-     ["tenant_id", "uniqueidentifier", "NOT NULL"],
-     ["oid", "uniqueidentifier", "NOT NULL"],
-     ["rolle", "nvarchar(100)", "NULL"],
-     ["leder_oid", "uniqueidentifier", "NULL"],
-     ["hentet", "datetime2(3)", "NOT NULL"]
-    ],
-    "primærnøkkel": ["bruker_id"],
-    "unike": [
-     ["tenant_id", "oid"]
-    ],
-    "unike_indekser": [],
-    "fremmednøkler": [
-     {
-      "kolonner": ["bruker_id"],
-      "til": "koe.app_users",
-      "til_kolonner": ["id"],
-      "ved_sletting": "NO ACTION"
-     },
-     {
-      "kolonner": ["rolle"],
-      "til": "koe.rolle",
-      "til_kolonner": ["rolle"],
       "ved_sletting": "NO ACTION"
      }
     ]
@@ -947,16 +905,6 @@
     "unike_indekser": [],
     "fremmednøkler": []
    },
-   "koe.rolle": {
-    "kolonner": [
-     ["rolle", "nvarchar(100)", "NOT NULL"],
-     ["grense", "decimal(15,2)", "NULL"]
-    ],
-    "primærnøkkel": ["rolle"],
-    "unike": [],
-    "unike_indekser": [],
-    "fremmednøkler": []
-   },
    "koe.sak_aapen": {
     "kolonner": [
      ["sak_id", "nvarchar(36)", "NOT NULL"],
@@ -1164,24 +1112,6 @@
     "unike": [],
     "unike_indekser": [],
     "fremmednøkler": []
-   },
-   "koe.stillingstittel": {
-    "kolonner": [
-     ["stillingstittel", "nvarchar(200)", "NOT NULL"],
-     ["noekkel", "binary(32)", "NOT NULL"],
-     ["rolle", "nvarchar(100)", "NOT NULL"]
-    ],
-    "primærnøkkel": ["noekkel"],
-    "unike": [],
-    "unike_indekser": [],
-    "fremmednøkler": [
-     {
-      "kolonner": ["rolle"],
-      "til": "koe.rolle",
-      "til_kolonner": ["rolle"],
-      "ved_sletting": "NO ACTION"
-     }
-    ]
    },
    "koe.tilgangslogg": {
     "kolonner": [

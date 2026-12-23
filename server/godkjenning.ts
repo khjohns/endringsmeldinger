@@ -1,13 +1,10 @@
 /**
- * Datalaget for godkjenningspakkene (S-1a, #818) og kjeden fra hierarkiet i HR-kopien
- * (S-1c, #831), i `database/migrasjoner/20261019110000_godkjenning.sql` og
- * `20261020171000_hierarki_kjede.sql`, med tilgangen for godkjenneren i
- * `20261020190000_godkjenner_tilgang.sql`. Funksjonene kalles inne i `transaksjon`.
- * Saksbehandleren og teamet har byggherresiden og teamet i konteksten; uten team finnes
- * ingen pakke for dem (invarianten om utkast). Godkjenneren i kjeden har aktøren og
- * prosjektet, og når saken og pakken mens pakken er åpen, uten team (GFK-U9).
+ * Datalaget for godkjenningspakkene (S-1a, #818): saksbehandleren velger godkjenneren
+ * (GFK-U34). Funksjonene kalles inne i `transaksjon`. Saksbehandleren og teamet har
+ * byggherresiden og teamet i konteksten; uten team finnes ingen pakke for dem
+ * (invarianten om utkast). Godkjenneren har aktøren og prosjektet, og når saken og pakken
+ * mens pakken er åpen, uten team (GFK-U9).
  */
-import { loggFeil } from './logg.ts';
 import {
   BLOKKERT,
   feilnummer,
@@ -15,7 +12,6 @@ import {
   KONTRAKT_INAKTIV,
   NEKTET,
   sql,
-  tall,
   UGYLDIG,
   UNIK_INDEKS,
   UNIK_NOEKKEL,
@@ -25,42 +21,23 @@ import {
 } from './datalag.ts';
 import type { Brevverdi } from './fullmakt.ts';
 
-const INGEN_ROLLER = 52070;
-const KJEDEN_MANGLER = 52071;
-const ROLLEN_MISTET = 52072;
+const IKKE_LENGER_MEDLEM = 52072;
 
 export type Godkjenningshandling = 'godkjent' | 'returnert' | 'trukket';
 
 /** Pakken finnes ikke for aktøren, eller aktøren kan ikke gjøre handlingen. */
 export class PakkeNektet extends Error {}
 /**
- * Pakken er returnert, trukket eller godkjent i alle steg, den forrige pakken er alt
+ * Pakken er returnert, trukket eller godkjent, den forrige pakken er alt
  * erstattet, teamet har en åpen pakke i saken, eller lagringen brøt en unik indeks eller nøkkel,
  * som når en samtidig pakke eller handling kom først. Meldingen sier hvilket.
  */
 export class PakkeAvsluttet extends Error {}
 export class UgyldigPakke extends Error {}
-/** Driften har ikke registrert noen roller (GFK-U2). Driften varsles i loggen. */
-export class IngenRoller extends Error {}
-/**
- * Kjeden kan ikke avledes av en fersk HR-kopi: saksbehandleren eller en leder mangler
- * rolle, kopien er eldre enn 24 timer, eller ingen leder har en grense som dekker
- * verdien. Pakken kan ikke lages, og driften varsles (GFK-U10).
- */
-export class PakkeKanIkkeLages extends Error {}
-/** Godkjenneren har mistet rollen, eller som siste i kjeden grensen; pakken lages på nytt (GFK-U10). */
-export class RollenMistet extends Error {}
+/** Godkjenneren er ikke lenger medlem av prosjektet; pakken lages på nytt (GFK-U34 punkt 3). */
+export class IkkeLengerMedlem extends Error {}
 
-/**
- * Svaret får setningen fra basen, og loggen får også driftsdetaljene (GFK-U10).
- */
-function varsleDriften(hva: string, melding: string, feil: unknown): string {
-  const [aarsak, driftsdetaljer] = melding.split(' | ', 2);
-  loggFeil(hva, feil, 'warn', { aarsak, driftsdetaljer });
-  return aarsak;
-}
-
-async function kall<T>(arbeid: Promise<T>, hva = 'Godkjenningspakken kan ikke lages'): Promise<T> {
+async function kall<T>(arbeid: Promise<T>): Promise<T> {
   try {
     return await arbeid;
   } catch (feil) {
@@ -74,38 +51,9 @@ async function kall<T>(arbeid: Promise<T>, hva = 'Godkjenningspakken kan ikke la
         cause: feil,
       });
     if (nr === UGYLDIG) throw new UgyldigPakke(melding, { cause: feil });
-    if (nr === INGEN_ROLLER)
-      throw new IngenRoller(varsleDriften(hva, melding, feil), { cause: feil });
-    if (nr === KJEDEN_MANGLER)
-      throw new PakkeKanIkkeLages(varsleDriften(hva, melding, feil), { cause: feil });
-    if (nr === ROLLEN_MISTET) throw new RollenMistet(melding, { cause: feil });
+    if (nr === IKKE_LENGER_MEDLEM) throw new IkkeLengerMedlem(melding, { cause: feil });
     throw feil;
   }
-}
-
-export interface Godkjenner {
-  brukerId: string;
-  /** Rollen i HR-kopien (GFK-U6). */
-  rolle: string;
-  /** Kroner. `null` er ubegrenset. */
-  grense: number | null;
-}
-
-const verdi = (v: Brevverdi) => (f: Foresp) =>
-  f().input('beloep', sql.Decimal(15, 2), v.beloep).input('gulv', sql.Decimal(15, 2), v.gulv);
-
-/**
- * Godkjennerne svaret fra saksbehandleren i konteksten må gjennom, i kjedens
- * rekkefølge (GFK-U8). Tom liste når saksbehandlerens egen rolle dekker verdien (GFK-U4).
- */
-export async function lesGodkjenningskjede(foresp: Foresp, v: Brevverdi): Promise<Godkjenner[]> {
-  const r = await kall(
-    verdi(v)(foresp).execute('koe_api.godkjenningskjede'),
-    'Godkjenningskjeden kan ikke avledes'
-  );
-  return (
-    r.recordset as unknown as { godkjenner_id: string; rolle: string; grense: unknown }[]
-  ).map((g) => ({ brukerId: g.godkjenner_id, rolle: g.rolle, grense: tall(g.grense) }));
 }
 
 export interface NyPakke {
@@ -116,18 +64,23 @@ export interface NyPakke {
   brev: unknown;
   /** Det fullmakten ble regnet av: kravversjonene, verdien og satsen. */
   fullmaktsgrunnlag: unknown;
-  /** Verdien kjeden avledes av; kjeden fryses i pakken (GFK-U10). */
+  /** Verdien godkjenneren må ha fullmakt til (GFK-U34 punkt 1). */
   verdi: Brevverdi;
+  /** Godkjenneren saksbehandleren har valgt (GFK-U34 punkt 3), som `app_users.id`. */
+  godkjennerId: string;
 }
 
 export async function lagPakke(foresp: Foresp, p: NyPakke): Promise<void> {
   await kall(
-    verdi(p.verdi)(foresp)
+    foresp()
       .input('pakke_id', sql.UniqueIdentifier, p.pakkeId)
       .input('sak_id', sql.NVarChar(36), p.sakId)
       .input('forrige_pakke_id', sql.UniqueIdentifier, p.forrigePakkeId)
       .input('brev', sql.NVarChar(sql.MAX), JSON.stringify(p.brev))
       .input('fullmaktsgrunnlag', sql.NVarChar(sql.MAX), JSON.stringify(p.fullmaktsgrunnlag))
+      .input('beloep', sql.Decimal(15, 2), p.verdi.beloep)
+      .input('gulv', sql.Decimal(15, 2), p.verdi.gulv)
+      .input('godkjenner_id', sql.UniqueIdentifier, p.godkjennerId)
       .execute('koe_api.lag_godkjenningspakke')
   );
 }
@@ -151,8 +104,6 @@ export interface LagretHandling {
   handling: Godkjenningshandling;
   steg: number | null;
   aktorId: string;
-  /** Rollen og grensen godkjenneren hadde da godkjenningen ble gitt (B-04 punkt 2). */
-  fullmakt: { tittel: string; grense: number | null } | null;
   begrunnelse: string | null;
   tidspunkt: Date;
 }
@@ -166,20 +117,17 @@ export interface LagretPakke {
   brev: unknown;
   fullmaktsgrunnlag: unknown;
   opprettet: Date;
-  /** Stegene i kjeden med nummeret fra `koe.godkjenningssteg`, i rekkefølge. */
+  /** Stegene med nummeret fra `koe.godkjenningssteg`, i rekkefølge. */
   kjede: { steg: number; godkjennerId: string }[];
   handlinger: LagretHandling[];
 }
 
-const HANDLINGSFELT = `handling, steg, LOWER(CONVERT(nvarchar(36), aktor_id)) AS aktor_id,
-  fullmakt_tittel, fullmakt_grense, begrunnelse, tidspunkt`;
+const HANDLINGSFELT = `handling, steg, LOWER(CONVERT(nvarchar(36), aktor_id)) AS aktor_id, begrunnelse, tidspunkt`;
 
 interface Handlingsrad {
   handling: Godkjenningshandling;
   steg: number | null;
   aktor_id: string;
-  fullmakt_tittel: string | null;
-  fullmakt_grense: unknown;
   begrunnelse: string | null;
   tidspunkt: Date;
 }
@@ -188,17 +136,13 @@ const somHandling = (h: Handlingsrad): LagretHandling => ({
   handling: h.handling,
   steg: h.steg,
   aktorId: h.aktor_id,
-  fullmakt:
-    h.fullmakt_tittel === null
-      ? null
-      : { tittel: h.fullmakt_tittel, grense: tall(h.fullmakt_grense) },
   begrunnelse: h.begrunnelse,
   tidspunkt: h.tidspunkt,
 });
 
 /**
  * Pakken, eller `null` når den ikke finnes eller er skjult for aktøren: teamet som laget
- * den ser den, og godkjenneren i kjeden mens den er åpen (GFK-U9).
+ * den ser den, og godkjenneren mens den er åpen (GFK-U9).
  */
 export async function lesPakke(foresp: Foresp, pakkeId: string): Promise<LagretPakke | null> {
   const r = await foresp()
@@ -271,7 +215,7 @@ export function ventendeGodkjenner(p: LagretPakke): string | null {
   return p.kjede.find((s) => !godkjent.has(s.steg))?.godkjennerId ?? null;
 }
 
-/** Godkjent i hvert steg i kjeden, og verken returnert eller trukket. */
+/** Godkjent i hvert steg, og verken returnert eller trukket. */
 export const erGodkjent = (p: LagretPakke): boolean =>
   p.handlinger.every((h) => h.handling === 'godkjent') && ventendeGodkjenner(p) === null;
 
@@ -300,13 +244,13 @@ export interface VentendePakke {
   prosjektnavn: string;
   sakId: string;
   opprettet: Date;
-  /** Aktørens steg i kjeden, telt fra 1. */
+  /** Aktørens steg, telt fra 1. */
   steg: number;
   venterPaaDeg: boolean;
 }
 
 /**
- * De åpne pakkene der aktøren står i kjeden, på tvers av prosjektene (G2 i #831), fra
+ * De åpne pakkene der aktøren er godkjenneren, på tvers av prosjektene (G2 i #831), fra
  * `koe_api.ventende_pakker`. Aktøren kommer fra sesjonen.
  */
 export async function lesVentendePakker(pool: Pool, aktor: string): Promise<VentendePakke[]> {

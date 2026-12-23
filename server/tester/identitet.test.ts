@@ -7,7 +7,7 @@
  * `KOE_SQLSERVER_TILKOBLING`.
  */
 
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { CATENDA } from '../catenda.ts';
 import { opprettMigrertTestbase } from './sqlserver_migrert.ts';
@@ -99,6 +99,42 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
     expect(svar.recordset).toEqual([{ provider: 'catenda', issuer: 'https://api.catenda.com' }]);
   });
 
+  // Kilde: sikkerhetsinvariantene i CLAUDE.md: hver vei inn løser identiteten gjennom
+  // `koe.resolve_identity`, så samme person har én brukerrad (#3197).
+  it('bare koe.resolve_identity skriver brukerne og identitetene', async () => {
+    const svar = await base.pool.request().query<{ navn: string; definisjon: string }>(
+      `SELECT OBJECT_SCHEMA_NAME(object_id) + N'.' + OBJECT_NAME(object_id) AS navn,
+              definition AS definisjon FROM sys.sql_modules`
+    );
+    const SKRIVER =
+      /\b(INSERT(\s+INTO)?|UPDATE|MERGE(\s+INTO)?|DELETE(\s+FROM)?)\s+koe\.app_(users|identities)\b/i;
+    expect(svar.recordset.filter((m) => SKRIVER.test(m.definisjon)).map((m) => m.navn)).toEqual([
+      'koe.resolve_identity',
+    ]);
+  });
+
+  it('basen godtar bare Catenda som leverandør, og ingen Entra- eller HR-tabell finnes (#3197)', async () => {
+    const issuer = 'https://login.microsoftonline.com/00000000-0000-4000-8000-000000000001/v2.0';
+    const feil = await base.pool
+      .request()
+      .input('issuer', issuer)
+      .input('subjekt', randomUUID())
+      .query(
+        "DECLARE @u uniqueidentifier; EXEC koe.resolve_identity N'entra', @issuer, @subjekt, N'', N'', @u OUTPUT;"
+      )
+      .then(
+        () => undefined,
+        (e: unknown) => e
+      );
+    expect(String((feil as Error)?.message)).toContain('app_identities_provider');
+    const tabeller = await base.pool
+      .request()
+      .query(
+        "SELECT name FROM sys.tables WHERE name IN (N'hr_kopi', N'rolle', N'stillingstittel', N'entra_tenant')"
+      );
+    expect(tabeller.recordset).toEqual([]);
+  });
+
   // Kilde: sikkerhetsinvariantene i CLAUDE.md: samme issuer og samme normaliserte subjekt for
   // en Catenda-identitet. Modulene som nevner provideren, er en lukket liste, så en ny vei inn
   // må tas med her, og hver bruker issueren `CATENDA` i serveren og formen på subjektet (#2765).
@@ -108,20 +144,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
               definition AS definisjon
          FROM sys.sql_modules WHERE definition LIKE N'%N''catenda''%' ORDER BY navn`
     );
-    // Triggeren slipper bare gjennom slettingen `koble_catenda_identitet` gjør, og leser ingen
-    // issuer eller subjekt.
-    const BARE_SLETTINGEN = 'koe.app_identities_uforanderlig';
     expect(svar.recordset.map((m) => m.navn)).toEqual([
-      BARE_SLETTINGEN,
       'koe_api.catenda_identitet',
       'koe_api.deaktiver_ved_innlogging',
       'koe_api.synkroniser_medlemskap',
-      'koe_drift.koble_catenda_identitet',
     ]);
     const FORM =
       /(@?\w+) IS NULL OR DATALENGTH\(\1\) <> 64\s+OR \1 COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%\[\^0-9a-f\]%'/;
     for (const { navn, definisjon } of svar.recordset) {
-      if (navn === BARE_SLETTINGEN) continue;
       const issuere = [
         ...definisjon.matchAll(/N'catenda'(?:,\s*|\s+AND\s+issuer\s*=\s*)N'([^']*)'/g),
       ].map((t) => t[1]);
@@ -202,7 +232,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
   it.each([
     [
       'den generelle prosedyren',
-      "DECLARE @u uniqueidentifier; EXEC koe.resolve_identity N'entra', N'x', N'y', N'', N'', @u OUTPUT;",
+      "DECLARE @u uniqueidentifier; EXEC koe.resolve_identity N'catenda', N'x', N'y', N'', N'', @u OUTPUT;",
     ],
     ['brukerne', 'SELECT * FROM koe.app_users;'],
     ['identitetene', 'SELECT * FROM koe.app_identities;'],
@@ -285,8 +315,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
     // når innloggingens liste ble hentet, som kalleren oppgir (DL-U9), og når en
     // sesjon eller et innloggingsforsøk utløper, som prosedyren regner ut (#656),
     // når prosjektet ble hentet fra økonomisystemet, som er tomt uten kobling (#3244),
-    // når sesjonen sist ble brukt, som prosedyrene setter (#2499),
-    // og når HR-bildet ble hentet, som `koe_api.synkroniser_hr` setter for hele bildet (#831).
+    // og når sesjonen sist ble brukt, som prosedyrene setter (#2499).
     // En kalenderdato fra kontrakten er ikke et tidspunkt (DL-U3 gjelder tidspunktene).
     const DATOER = ['koe.kontraktsfrist.dato'];
     const UTEN_STANDARD = [
@@ -297,7 +326,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       'koe.app_sessions.expires_at',
       'koe.app_sessions.sist_brukt',
       'koe.hendelse.tidsstempel',
-      'koe.hr_kopi.hentet',
       'koe.jobb.lease_startet',
       'koe.jobb.lease_utloeper',
       'koe.jobbforsoek.avsluttet',

@@ -19,6 +19,9 @@
  * - `20261221120000_hentemerke_innlogging.sql` gir medlemskap som er inaktive, og fravær som er
  *   ført, et hentemerke, og lar et aktivt medlemskap stå uten (#3124).
  *
+ * - `20261223170000_fjern_hr_og_entra.sql` sletter en Entra-identitet og sesjonene til brukeren,
+ *   beholder brukeren og hendelsene i tilgangsloggen, og lar Catenda-brukeren stå (#3197).
+ *
  * Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
@@ -30,6 +33,7 @@ import { opprettTestbase, slettAlle, SQLSERVER_TILKOBLING, type Testbase } from 
 
 const GRENSE = '20261020000000';
 const BREVHODE = '20261129100000';
+const UTEN_ENTRA = '20261223170000';
 const TOM_ID = '00000000-0000-0000-0000-000000000000';
 const EKTE_ID = '6f1c2a8e-3b4d-4e5f-8a9b-0c1d2e3f4a5b';
 
@@ -74,6 +78,26 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       .input('totalentreprenor', 'Bygg AS')
       .input('kontraktsforkortelse', 'K201')
       .execute('koe_drift.sett_kontraktsparter');
+    anvendt.push(
+      ...(await migrer(
+        oppgradert.pool,
+        filer.filter((f) => f.versjon < UTEN_ENTRA)
+      ))
+    );
+    await oppgradert.pool.request().batch(`
+      DECLARE @tenant uniqueidentifier = '00000000-0000-4000-8000-000000000001',
+              @oid uniqueidentifier = NEWID(), @fra_entra uniqueidentifier, @fra_catenda uniqueidentifier;
+      INSERT koe.entra_tenant (tenant_id) VALUES (@tenant);
+      EXEC koe_drift.registrer_entra_identitet @tenant, @oid, N'', N'Fra Entra', @fra_entra OUTPUT;
+      EXEC koe_drift.sett_rolle N'direktoer', NULL;
+      EXEC koe_drift.sett_stillingstittel N'Direktør', N'direktoer';
+      INSERT koe.hr_kopi (bruker_id, tenant_id, oid, rolle, leder_oid, hentet)
+      VALUES (@fra_entra, @tenant, @oid, N'direktoer', NULL, SYSUTCDATETIME());
+      EXEC koe.resolve_identity N'catenda', N'https://api.catenda.com', N'cccccccccccccccccccccccccccccccc',
+        N'', N'Fra Catenda', @fra_catenda OUTPUT;
+      INSERT koe.app_sessions (token_hash, user_id, csrf_token, expires_at, sist_brukt)
+      VALUES (REPLICATE(N'1', 64), @fra_entra, REPLICATE(N'a', 43), DATEADD(hour, 1, SYSUTCDATETIME()), SYSUTCDATETIME()),
+             (REPLICATE(N'2', 64), @fra_catenda, REPLICATE(N'a', 43), DATEADD(hour, 1, SYSUTCDATETIME()), SYSUTCDATETIME());`);
     anvendt.push(...(await migrer(oppgradert.pool, filer)));
   }, 480_000);
   afterAll(async () => {
@@ -152,6 +176,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
     expect(fravaer).toHaveLength(2);
     const neste = (await hentemerke(oppgradert.pool)).merke;
     for (const { merke } of [medlemskap[1], ...fravaer]) expect(Number(merke)).toBeLessThan(neste);
+  });
+
+  it('sletter Entra-identiteten og sesjonen, og beholder brukerne, Catenda-identiteten og tilgangsloggen (#3197)', async () => {
+    const svar = await oppgradert.pool.request().query(`
+      SELECT u.name, i.provider, (SELECT COUNT(*) FROM koe.app_sessions s WHERE s.user_id = u.id) AS sesjoner
+        FROM koe.app_users u LEFT JOIN koe.app_identities i ON i.user_id = u.id
+       WHERE u.name LIKE N'Fra %' ORDER BY u.name;
+      SELECT hendelse FROM koe.tilgangslogg WHERE hendelse = 'entra_identitet_koblet';`);
+    expect(svar.recordsets).toEqual([
+      [
+        { name: 'Fra Catenda', provider: 'catenda', sesjoner: 1 },
+        { name: 'Fra Entra', provider: null, sesjoner: 0 },
+      ],
+      [{ hendelse: 'entra_identitet_koblet' }],
+    ]);
   });
 
   it('beholder prosjektene', async () => {

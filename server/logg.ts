@@ -67,9 +67,8 @@ type Loggfelter = {
   base?: string;
   ventet_tjener?: string;
   ventet_base?: string;
-  /** Setningen og driftsdetaljene fra basen, med ID-er og uten navn (GFK-U10). */
+  /** Hvorfor migreringen ble avvist. */
   aarsak?: string;
-  driftsdetaljer?: string;
 };
 
 function skrivLogg(

@@ -1,5 +1,5 @@
 /**
- * Inngangene for godkjenneren i kjeden til en godkjenningspakke (del 4 av #831). Godkjenneren
+ * Inngangene for godkjenneren i en godkjenningspakke (del 4 av #831). Godkjenneren
  * når pakken gjennom stien og aldri en sak hen oppgir selv. Konteksten har aktøren og
  * prosjektet, uten side og team, så basen slipper aktøren til pakken bare som godkjenner i en
  * åpen pakke (`koe_sikkerhet.godkjenner`, GFK-U9). Etterpå ser hen bare sine egne handlinger.
@@ -22,7 +22,7 @@ import {
   pakkensSak,
   PakkeNektet,
   registrerHandling,
-  RollenMistet,
+  IkkeLengerMedlem,
   lesVentendePakker,
   ventendeGodkjenner,
   type LagretHandling,
@@ -52,14 +52,13 @@ const handlingssvar = (h: LagretHandling) => ({
   handling: h.handling,
   steg: h.steg,
   aktor_id: h.aktorId,
-  fullmakt: h.fullmakt,
   begrunnelse: h.begrunnelse,
   tidspunkt: h.tidspunkt,
 });
 
 /**
  * Pakken mens den er åpen, eller godkjennerens egne handlinger når den er lukket og aktøren
- * står i kjeden (GFK-U9, kravet 20.10 i #831, punkt 2); `null` når aktøren ikke står i kjeden.
+ * er godkjenneren (GFK-U9, kravet 20.10 i #831, punkt 2); `null` når aktøren ikke er godkjenneren.
  */
 async function forGodkjenneren<T>(
   foresp: Foresp,
@@ -134,18 +133,18 @@ async function registrer(
     if (feil instanceof PakkeNektet)
       return feilsvar(403, 'PAKKE_VENTER_IKKE', 'Pakken venter ikke på din godkjenning.');
     if (feil instanceof PakkeAvsluttet) return lukket();
-    if (feil instanceof RollenMistet)
+    if (feil instanceof IkkeLengerMedlem)
       return feilsvar(
         409,
-        'ROLLEN_MISTET',
-        'Rollen eller grensen din dekker ikke lenger svaret, så pakken må lages på nytt.'
+        'IKKE_LENGER_MEDLEM',
+        'Du er ikke lenger medlem av prosjektet, så pakken må lages på nytt.'
       );
     throw feil;
   }
 }
 
 /**
- * En lesing i saken pakken gjelder, mens pakken er åpen og aktøren står i kjeden (G1 i #831).
+ * En lesing i saken pakken gjelder, mens pakken er åpen og aktøren er godkjenneren (G1 i #831).
  * Konteksten er den samme, så basen slipper aktøren til saken bare som godkjenner.
  */
 const iSaken =
@@ -170,7 +169,7 @@ const iSaken =
 const PAKKE = '([^/]+)';
 const RESSURS = '([^/]+)';
 const UTEN_MEDLEMSKAP =
-  'Godkjenneren i kjeden følger lederhierarkiet i HR-kopien (GFK-U8) og er typisk ikke medlem av prosjektet eller teamet. Prosjektet er det i `X-Project-ID`; basen slipper aktøren til pakken bare som godkjenner i en åpen pakke (`koe_sikkerhet.godkjenner`, GFK-U9), og en aktør i et team for totalentreprenøren avvises.';
+  'Godkjenneren når pakken som godkjenner, uten side og team i konteksten. Prosjektet er det i `X-Project-ID`; basen slipper aktøren til pakken bare som godkjenner i en åpen pakke (`koe_sikkerhet.godkjenner`, GFK-U9), og en aktør i et team for totalentreprenøren avvises.';
 
 const lesning = (
   sti: string,
@@ -261,7 +260,7 @@ export const VENTENDE_PAKKER: Sesjonsrute = {
   ...fast('/api/godkjenning/pakker'),
   tilgang: {
     utenProsjekt:
-      'Listen over de åpne pakkene der aktøren står i kjeden, på tvers av prosjektene (G2 i #831): godkjenneren er typisk ikke medlem av prosjektene (GFK-U8). `koe_api.ventende_pakker` filtrerer på aktøren fra sesjonen og på at pakken er åpen, og raden har bare saken, prosjektet og pakken. Pakkene i et prosjekt der aktøren er med i et team for totalentreprenøren, tas bort, som i godkjennerinngangen.',
+      'Listen over de åpne pakkene der aktøren er godkjenneren, på tvers av prosjektene (G2 i #831): pakkene er på tvers av prosjektene, så ingen har ett prosjekt å prøve medlemskapet mot. `koe_api.ventende_pakker` filtrerer på aktøren fra sesjonen og på at pakken er åpen, og raden har bare saken, prosjektet og pakken. Pakkene i et prosjekt der aktøren er med i et team for totalentreprenøren, tas bort, som i godkjennerinngangen.',
   },
   behandle: visVentendePakker,
 };

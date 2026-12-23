@@ -177,10 +177,9 @@ export interface Godkjennerforespoersel {
 }
 
 /**
- * En inngang for godkjenneren i kjeden til en pakke (GFK-U9, del 4 av #831): sesjon og
- * prosjektet i `X-Project-ID`, men uten krav om medlemskap eller kontraktsrolle, fordi
- * godkjenneren typisk står utenfor Catenda og teamene (GFK-U8). Første gruppe i stien er
- * pakken. Begrunnelsen står i registeret.
+ * En inngang for godkjenneren i en pakke (GFK-U9, del 4 av #831): sesjon og
+ * prosjektet i `X-Project-ID`, men uten krav om medlemskap eller kontraktsrolle, som
+ * basen prøver når pakken lages og godkjennes. Første gruppe i stien er pakken. Begrunnelsen står i registeret.
  */
 export interface Godkjennerrute extends Felles {
   metode: 'GET' | 'POST';

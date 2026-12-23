@@ -78,6 +78,19 @@ Et punkt fjernes når endringen er rullet ut og målt.
   de 12–15 og 3–4 sekunder. Stopper en av dem ved tidsgrensen, meld det der. Tidsgrensene heves
   ikke.
 
+**HR-kopien og Entra-identitetene fjernes fra basen
+([#3197](https://github.com/khjohns/endringsmeldinger/issues/3197)):**
+
+- **Data slettes.** HR-kopien, rollene, stillingstitlene, de godkjente Entra-tenantene og
+  Entra-identitetene er borte etterpå, og sesjonene til brukere med en Entra-identitet
+  avsluttes. Brukerne, sakene, brevene og tilgangsloggen står.
+- **Løsningen kan ikke byttes tilbake alene.** Den forrige versjonen starter ikke mot basen
+  etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
+- **Se etter etterpå:** innloggingen med Catenda virker, og navnet ditt står på en sak du har
+  skrevet i før.
+- **Rydd etterpå:** `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY` og `HR_TENANT_ID` i GitHub-miljøet og
+  `entra-client-secret` i Key Vault brukes ikke lenger, og kan slettes hvis de finnes.
+
 ## Når det stopper
 
 | Nr. | Hvor det stoppet | Hva som er endret | Hva du gjør |
