@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1608" width="720" height="1608" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>3. Vederlagsjusteringen</title>
+<rect width="720" height="1608" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">3. Vederlagsjusteringen</text>
+<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Punkt 34.1.2. Fjell der det skulle vært løsmasser.</text>
+<text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">Kravet om spunt trekkes.</text>
+<rect x="24" y="178" width="26" height="26" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="60" y="200" font-size="25" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
+<rect x="302" y="178" width="26" height="26" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="338" y="200" font-size="25" fill="#5b6470" text-anchor="start">Byggherren</text>
+<rect x="484" y="178" width="26" height="26" rx="4" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="520" y="200" font-size="25" fill="#5b6470" text-anchor="start">Det som skjer</text>
+<line x1="143" y1="246" x2="143" y2="698" stroke="#aab3bd" stroke-width="4"/>
+<text x="24" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">1. okt</text>
+<rect x="168" y="226" width="528" height="94" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<circle cx="143" cy="258" r="10" fill="#fff" stroke="#6c7580" stroke-width="4"/>
+<text x="186" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Totalentreprenøren blir klar over</text>
+<text x="186" y="302" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">fjellet</text>
+<text x="24" y="377" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">5. okt</text>
+<rect x="168" y="336" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="143" cy="368" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="377" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Varsler vederlagsjustering</text>
+<text x="186" y="412" font-size="28" fill="#16202c" text-anchor="start">Beløpet er ikke kjent ennå</text>
+<text x="24" y="487" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">26. okt</text>
+<rect x="168" y="446" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="143" cy="478" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="487" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Krever vederlagsjustering</text>
+<text x="186" y="522" font-size="28" fill="#16202c" text-anchor="start">Blant annet 80 000 kr for spunt</text>
+<text x="24" y="597" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">2. nov</text>
+<rect x="168" y="556" width="528" height="94" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<circle cx="143" cy="588" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="186" y="597" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Avslår spunten</text>
+<text x="186" y="632" font-size="28" fill="#16202c" text-anchor="start">Har ingen innsigelse mot varselet</text>
+<text x="24" y="707" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">16. nov</text>
+<rect x="168" y="666" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="143" cy="698" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="707" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Trekker spunten</text>
+<text x="186" y="742" font-size="28" fill="#16202c" text-anchor="start">Varselet av 5. oktober står</text>
+<rect x="24" y="786" width="672" height="164" rx="8" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="42" y="830" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Hvis varselet først kom 26. oktober</text>
+<text x="42" y="876" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Følge</text>
+<text x="176" y="876" font-size="28" fill="#16202c" text-anchor="start">byggherren kunne sagt at hele kravet</text>
+<text x="176" y="910" font-size="28" fill="#16202c" text-anchor="start">er tapt: 0 kr</text>
+<rect x="24" y="970" width="672" height="424" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1014" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Kontrakten</text>
+<text x="42" y="1060" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist fra</text>
+<text x="176" y="1060" font-size="28" fill="#16202c" text-anchor="start">totalentreprenøren er, eller burde</text>
+<text x="176" y="1094" font-size="28" fill="#16202c" text-anchor="start">vært, klar over forholdet</text>
+<text x="42" y="1142" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
+<text x="176" y="1142" font-size="28" fill="#16202c" text-anchor="start">hele kravet tapes</text>
+<text x="42" y="1190" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
+<text x="176" y="1190" font-size="28" fill="#16202c" text-anchor="start">byggherren trenger ikke svare på</text>
+<text x="176" y="1224" font-size="28" fill="#16202c" text-anchor="start">varselet</text>
+<text x="42" y="1272" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
+<text x="176" y="1272" font-size="28" fill="#16202c" text-anchor="start">alt vederlag for forholdet</text>
+<text x="42" y="1320" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Unntak</text>
+<text x="176" y="1320" font-size="28" fill="#16202c" text-anchor="start">gjelder ikke endringer. Der varsles</text>
+<text x="176" y="1354" font-size="28" fill="#16202c" text-anchor="start">det etter punkt 32.2</text>
+<rect x="24" y="1414" width="672" height="164" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1458" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Løsningen i dag</text>
+<text x="42" y="1504" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ulikt</text>
+<text x="176" y="1504" font-size="28" fill="#16202c" text-anchor="start">innsigelsen forsvinner når kravet</text>
+<text x="176" y="1538" font-size="28" fill="#16202c" text-anchor="start">kommer i ny versjon. Rettes i #3331</text>
+</svg>

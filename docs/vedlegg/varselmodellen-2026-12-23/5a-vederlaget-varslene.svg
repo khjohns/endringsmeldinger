@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1366" width="720" height="1366" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>5a. Vederlaget samlet: varslene</title>
+<rect width="720" height="1366" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">5a. Vederlaget samlet: varslene</text>
+<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Det som har skjedd, avgjør hva som må varsles.</text>
+<rect x="24" y="140" width="672" height="356" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="184" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Et pålegg fra byggherren</text>
+<text x="42" y="230" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Varsel</text>
+<text x="176" y="230" font-size="28" fill="#16202c" text-anchor="start">om endring (punkt 32.2)</text>
+<text x="42" y="278" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist fra</text>
+<text x="176" y="278" font-size="28" fill="#16202c" text-anchor="start">pålegget er mottatt</text>
+<text x="42" y="326" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
+<text x="176" y="326" font-size="28" fill="#16202c" text-anchor="start">kan ikke påberope endringen</text>
+<text x="42" y="374" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
+<text x="176" y="374" font-size="28" fill="#16202c" text-anchor="start">byggherren må svare. Ellers regnes</text>
+<text x="176" y="408" font-size="28" fill="#16202c" text-anchor="start">pålegget som en endring</text>
+<text x="42" y="456" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Vederlag</text>
+<text x="176" y="456" font-size="28" fill="#16202c" text-anchor="start">trenger ikke eget varsel</text>
+<rect x="24" y="516" width="672" height="178" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="560" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Svikt og andre forhold, som fjellet</text>
+<text x="42" y="606" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Varsel</text>
+<text x="176" y="606" font-size="28" fill="#16202c" text-anchor="start">om vederlagsjustering (punkt 34.1.2)</text>
+<text x="42" y="654" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
+<text x="176" y="654" font-size="28" fill="#16202c" text-anchor="start">hele kravet tapes</text>
+<rect x="24" y="714" width="672" height="226" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="758" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">I tillegg, i begge tilfeller</text>
+<text x="42" y="804" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Pris</text>
+<text x="176" y="804" font-size="28" fill="#16202c" text-anchor="start">justerte enhetspriser (34.3.3)</text>
+<text x="42" y="852" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Regning</text>
+<text x="176" y="852" font-size="28" fill="#16202c" text-anchor="start">før arbeidet starter (34.4)</text>
+<text x="42" y="900" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Særskilt</text>
+<text x="176" y="900" font-size="28" fill="#16202c" text-anchor="start">nedsatt produktivitet (34.1.3)</text>
+<rect x="24" y="960" width="672" height="376" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1004" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Slik virker de på hverandre</text>
+<text x="42" y="1050" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Brevet</text>
+<text x="200" y="1050" font-size="28" fill="#16202c" text-anchor="start">ett brev kan være flere varsler</text>
+<text x="42" y="1098" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Dekker</text>
+<text x="200" y="1098" font-size="28" fill="#16202c" text-anchor="start">de tre siste regnes også som</text>
+<text x="200" y="1132" font-size="28" fill="#16202c" text-anchor="start">varsel om vederlagsjustering</text>
+<text x="42" y="1180" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Dekker</text>
+<text x="42" y="1213" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">ikke</text>
+<text x="200" y="1180" font-size="28" fill="#16202c" text-anchor="start">varsel om vederlagsjustering er</text>
+<text x="200" y="1214" font-size="28" fill="#16202c" text-anchor="start">ikke nok for de tre siste</text>
+<text x="42" y="1262" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Innsigelse</text>
+<text x="200" y="1262" font-size="28" fill="#16202c" text-anchor="start">gjelder ett varsel. Bare den etter</text>
+<text x="200" y="1296" font-size="28" fill="#16202c" text-anchor="start">34.1.2 rammer alt vederlag</text>
+</svg>
