@@ -16,7 +16,8 @@ import {
 } from '#kjerne/regler/vederlag.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
-import type { Kjernevedlegg } from './nysak';
+import { vedleggsfelt, type Kjernevedlegg } from './nysak';
+import type { Utkastvedlegg } from './utkastvedlegg.svelte';
 import {
   VARSELSPOR,
   type Krav,
@@ -817,6 +818,7 @@ export function rettingen(v: Korrigeringsvalg, gjelder: string) {
 export interface Versjonsvalg {
   tekst: string;
   vedlegg: Kjernevedlegg[];
+  opplasting: Utkastvedlegg;
 }
 
 /**
@@ -827,7 +829,7 @@ export interface Versjonsvalg {
  */
 export function nyVersjonAvPaaberopelsen(
   u: Utledning,
-  { tekst, vedlegg }: Versjonsvalg = { tekst: '', vedlegg: [] }
+  { tekst, vedlegg }: Pick<Versjonsvalg, 'tekst' | 'vedlegg'> = { tekst: '', vedlegg: [] }
 ) {
   const gjeldende = u.spor.forhold.gjeldendeKrav?.innhold ?? {};
   const innhold: Record<string, unknown> = Object.fromEntries(
@@ -844,7 +846,7 @@ export function nyVersjonAvPaaberopelsen(
     spor: 'forhold' as const,
     innhold,
     ...(utdypning ? { utdypning } : {}),
-    ...(vedlegg.length ? { dokumentasjon: vedlegg.map((v) => v.vedlegg_id) } : {}),
+    ...vedleggsfelt(vedlegg),
   };
 }
 
@@ -866,5 +868,5 @@ export const innlegget = (v: Innleggsvalg) => ({
   gjelder: v.gjelder,
   tittel: v.tittel.trim(),
   utdypning: v.tekst.trim(),
-  ...(v.vedlegg.length ? { dokumentasjon: v.vedlegg.map((x) => x.vedlegg_id) } : {}),
+  ...vedleggsfelt(v.vedlegg),
 });

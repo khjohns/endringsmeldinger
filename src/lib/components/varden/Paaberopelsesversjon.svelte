@@ -30,9 +30,9 @@
   import { brevene, datoerISporet } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
-  import { vedleggsgrense, vedleggskart } from './nysak';
+  import { vedleggskart } from './nysak';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYSAK, NYVERSJON } from './tekster';
 
   let {
     kjernesak,
@@ -67,21 +67,15 @@
   const sporbrev = $derived(brev.filter((b) => b.spor.includes('forhold')));
   const lesbare = $derived(lesbareVedSkjemaet(u, ['forhold'], [kravbrev, svarbrevet]));
 
-  let laster = $state(false);
-  let forkastet = false;
-  const slett = (vedleggId: string) => kjernesak.slettVedlegg(vedleggId);
-  const grense = vedleggsgrense(async (fil) => {
-    const lastet = await kjernesak.lastOppVedlegg(fil);
-    if (!forkastet) return lastet;
-    // Opplastingen ble ferdig etter «Forkast utkast», så vedlegget hører ikke til noe utkast.
-    await slett(lastet.vedlegg_id);
-    throw new Error(NYVERSJON.utkastetErForkastet);
-  }, slett);
+  // Brevene med en tidligere påberopelse som har vedlegg, for vedleggene følger ikke med (U-8).
+  const medVedlegg = $derived(
+    brev.filter((b) => b.vedlegg.length && u.spor.forhold.krav.some((k) => k.dokument === b.id))
+  );
+  const laster = $derived(valg.opplasting.laster);
+  let ventet = $state(false);
 
   function forkast() {
-    forkastet = true;
-    // Et vedlegg som ikke lar seg slette, ligger ubundet i mellomlageret og ved ikke noe brev.
-    for (const v of valg.vedlegg) void slett(v.vedlegg_id).catch(() => {});
+    valg.opplasting.forkast(valg.vedlegg);
     onforkast();
   }
 
@@ -92,8 +86,9 @@
   // Begrunnelsen kreves; beskjeden står under feltet etter et forsøk (oppdragsgiver 07.11, MM-U32).
   const mangler = $derived(flyt.forsoekt && !valg.tekst.trim());
 
-  // Steget i stegviseren og Enter venter også på opplastingen, som knappen.
+  // Steget i stegviseren og Enter venter på opplastingen som knappen, og sier hvorfor.
   function tilForhaandsvisningen() {
+    ventet = laster;
     if (laster) return;
     return flyt.send({
       mangler: valg.tekst.trim() ? null : () => felt,
@@ -165,11 +160,11 @@
         <Filvalg
           id={id('vedlegg')}
           etikett={NYVERSJON.vedlegg}
-          hjelp={NYVERSJON.vedleggHjelp(kravbrev?.vedlegg.length ? kravbrev : null)}
-          {grense}
+          hjelp={NYVERSJON.vedleggHjelp(medVedlegg)}
+          grense={valg.opplasting.grense}
+          feil={ventet && laster ? NYSAK.ventPaaOpplastingen : null}
           valgfri
           bind:vedlegg={valg.vedlegg}
-          bind:laster
         />
       </div>
       <Skjemafot foer={kravbrev && svarbrevet ? paaminnelsen : undefined}>

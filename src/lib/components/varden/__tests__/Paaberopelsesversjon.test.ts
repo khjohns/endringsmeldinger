@@ -459,7 +459,7 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
   const oppdater = async () =>
     fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
   const velgFil = (navn: string) =>
-    fireEvent.change(screen.getByLabelText(/^Vedlegg/), {
+    fireEvent.change(screen.getByLabelText(/^Vedlegg/, { selector: 'input' }), {
       target: { files: [new File(['%PDF-1.4'], navn, { type: 'application/pdf' })] },
     });
   const lastOpp = async (navn: string) => {
@@ -513,6 +513,18 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
     const neste = await screen.findByRole('article', { name: /^Påberopelse av/ });
     expect(neste).not.toHaveTextContent('pålegget.pdf');
     expect(dokumentene().at(-1)).toBe(sendt);
+
+    // Brev 4 har også vedlegg, så brev 5 viser til begge brevene.
+    await fireEvent.click(screen.getByRole('link', { name: /Tilbake til utkastet/ }));
+    await lastOpp('tegning.pdf');
+    await seBrevet();
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    await oppdater();
+    expect(screen.getByText(/ De tidligere vedleggene står i brev 3 og brev 4\. /)).toBeTruthy();
     expect(slettVedlegg).not.toHaveBeenCalled();
   });
 
@@ -531,7 +543,7 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
     expect(screen.queryByRole('button', { name: /^Fjern / })).toBeNull();
   });
 
-  it('brevkontrollen venter på opplastingen, og et vedlegg som er lastet opp etter at utkastet er forkastet, slettes (#1653)', async () => {
+  it('brevkontrollen venter på opplastingen og sier hvorfor, også når TE har vært på oversikten, og et vedlegg som er lastet opp etter at utkastet er forkastet, slettes (MM-U32, #1653)', async () => {
     medDialog();
     const { demosak, lastOppVedlegg, slettVedlegg } = await aapneUtkastet();
     let ferdig = () => {};
@@ -540,7 +552,10 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
       return demosak.lastOppVedlegg(...arg);
     });
     await velgFil('sen.pdf');
+    await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til forholdet' }));
+    await oppdater();
     await fireEvent.submit(screen.getByRole('form'));
+    expect(screen.getByText('Vent til vedleggene er lastet opp.')).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
     await forkast();
     await oppdater();

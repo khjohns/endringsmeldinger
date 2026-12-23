@@ -1,4 +1,4 @@
-import { haerdet } from './format';
+import { haerdet, oppramset } from './format';
 import type { Brevref } from '../lesing';
 import { GRENSEN_FOR_VEDLEGG, brevref } from './felles';
 
@@ -10,10 +10,9 @@ export const NYVERSJON = haerdet({
   /** Begrunnelsen kreves (oppdragsgiver 07.11, PR 1650). Knappen er aktiv (MM-U32). */
   manglerTekst: 'Skriv en begrunnelse for å gå videre.',
   vedlegg: 'Vedlegg',
-  /** U-8 i BF-10: `forrige` er brevet som erstattes, når det har vedlegg. */
-  vedleggHjelp: (forrige: Brevref | null) =>
-    `${forrige ? `Legg ved det som er nytt. De tidligere vedleggene står i ${brevref(forrige)}. ` : ''}Hver fil kan være opptil ${GRENSEN_FOR_VEDLEGG}.`,
-  utkastetErForkastet: 'Utkastet er forkastet.',
+  /** U-8 i BF-10: `tidligere` er brevene med en tidligere påberopelse som har vedlegg. */
+  vedleggHjelp: (tidligere: Brevref[]) =>
+    `${tidligere.length ? `Legg ved det som er nytt. De tidligere vedleggene står i ${oppramset(tidligere.map(brevref))}. ` : ''}Hver fil kan være opptil ${GRENSEN_FOR_VEDLEGG}.`,
   /**
    * Brevrelasjonene i brevkontrollen: rekkefølgen og henvisningen, ikke hva brevene sier i forhold
    * til hverandre, og uten eier på TEs eget brev (oppdragsgiver 07.11, PR 1650; språkfila).

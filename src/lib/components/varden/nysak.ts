@@ -63,6 +63,10 @@ export type Paaberopelse = {
 export type Kjernevedlegg = Vedlegg & { stoerrelse: number };
 
 /** Vedleggene kommandoen viser til, med ID-en som nøkkel, så kjernen kan lage brevet (VS-U53). */
+/** Feltet kommandoen viser til vedleggene med. Uten vedlegg står det ikke. */
+export const vedleggsfelt = (vedlegg: readonly Kjernevedlegg[]) =>
+  vedlegg.length ? { dokumentasjon: vedlegg.map((v) => v.vedlegg_id) } : {};
+
 export const vedleggskart = (vedlegg: readonly Kjernevedlegg[]) =>
   new Map(
     vedlegg.map(({ vedlegg_id, filnavn, innhold_sha256 }) => [
@@ -81,13 +85,12 @@ export interface VedleggForNySak {
 }
 
 /**
- * Grensen for vedleggene i et skjema i en sak som finnes. Uten `slett` blir et vedlegg som ikke
- * bindes av kommandoen, liggende i mellomlageret.
+ * Grensen for vedleggene i et skjema i en sak som finnes. Et vedlegg i mellomlageret som ikke
+ * bindes av kommandoen, blir liggende (#3329).
  */
 export const vedleggsgrense = (
-  lastOpp: VedleggForNySak['lastOpp'],
-  slett: VedleggForNySak['slett'] = async () => {}
-): VedleggForNySak => ({ lastOpp, slett });
+  lastOpp: (fil: File) => Promise<Kjernevedlegg>
+): VedleggForNySak => ({ lastOpp, slett: async () => {} });
 
 /**
  * Grensen skjemaet sender gjennom, som `send?` i `lagKjernesak`. Den gir saken som ble
@@ -211,7 +214,7 @@ export function kommandoene(u: Utfylling, kjerne: Kjerne) {
         : {}),
     },
     ...(utdypning ? { utdypning } : {}),
-    ...(u.vedlegg.length ? { dokumentasjon: u.vedlegg.map((v) => v.vedlegg_id) } : {}),
+    ...vedleggsfelt(u.vedlegg),
   };
   return { opprettelse, paaberopelse };
 }

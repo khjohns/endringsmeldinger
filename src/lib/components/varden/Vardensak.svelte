@@ -128,6 +128,7 @@
     type Varselbrevvalg,
     type Versjonsvalg,
   } from './kommandoer';
+  import { utkastvedlegg } from './utkastvedlegg.svelte';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
     betegnelsene,
@@ -1318,6 +1319,7 @@
   const nyttVersjonsutkast = (u: Utledning, dokument: string): Versjonsvalg => ({
     tekst: brevinnholdene(u).get(dokument)?.utdypning ?? '',
     vedlegg: [],
+    opplasting: utkastvedlegg(kjernesak),
   });
 
   /**
