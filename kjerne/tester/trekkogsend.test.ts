@@ -647,9 +647,9 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       dag: string | null,
       lesning: (typeof lesningene)[number]
     ) => {
-      const versjonen = hendelser.findLast(
-        (h) => h.art !== 'svar' && (dag === null || h.dag <= dag)
-      );
+      const versjonen = hendelser
+        .filter((h) => h.art !== 'svar' && (dag === null || h.dag <= dag))
+        .at(-1);
       const postene = versjonen?.art === 'krav' ? versjonen.poster : [];
       const varslenes = new Set([...varslene.map((v) => v.varsel), ...Object.values(fellesvarsel)]);
       const lest = innsigelseneFoer(sakenPaaDagen(u, dag), 'vederlag').filter(
@@ -822,10 +822,9 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const krav = gjeldende(s);
       const standpunkt = () =>
         velg(['for sent', 'for sent', 'i tide', 'i tide', 'ikke nevnt'] as const);
-      const { poster } = hendelser.findLast((h) => h.art === 'krav' && h.id === krav.id) as Extract<
-        Hendelse,
-        { art: 'krav' }
-      >;
+      const { poster } = hendelser.flatMap((h) =>
+        h.art === 'krav' && h.id === krav.id ? [h] : []
+      )[0];
       const harSaerskilt = 'saerskilt' in krav.innhold && krav.innhold.saerskilt !== undefined;
       const x = poster.map(standpunkt);
       const hoved = standpunkt();
@@ -932,7 +931,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const avvik = [...avvikene]
         .filter(([k]) => k.startsWith(`${klasse}:`))
         .map(([k, forloep]) => {
-          const korteste = forloep.toSorted((a, b) => a.length - b.length)[0];
+          const korteste = [...forloep].sort((a, b) => a.length - b.length)[0];
           return `${k.slice(klasse.length + 2)} i ${forloep.length} av ${antall}, kortest ${korteste}`;
         });
       expect(avvik).toEqual([]);
