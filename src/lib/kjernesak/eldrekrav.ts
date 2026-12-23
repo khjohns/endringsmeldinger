@@ -1,8 +1,7 @@
 /**
  * Et krav lagt til, sendt før totalentreprenørens siste krav i sporet (OV-U118, OV-U119). Kjernen
  * avgjør hvilke kravversjoner det prøves mot (`kravversjoneneKravetProevesMot`), og skjemaet tar
- * utgangspunkt i den siste av dem, så det bare trekker det den versjonen hadde. Skjemaet har da et
- * eget utkast, så totalentreprenørens utkast til neste krav i sporet står.
+ * utgangspunkt i den siste av dem, så det bare trekker det den versjonen hadde.
  */
 
 import type { Krav, Kravspor } from '#kjerne/typer.ts';

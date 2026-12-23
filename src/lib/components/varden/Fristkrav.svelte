@@ -56,6 +56,7 @@
     type Fristkravvalg,
     type Fristpostvalg,
   } from './fristkrav';
+  import { fjernetFraUtkastet, oppdatertFristkrav } from './oppdatertkrav';
   import {
     gjeldendeFrist,
     kravetOgSvaretIFristen,
@@ -64,7 +65,7 @@
     type GjeldendeFrist,
   } from './fristoversikt';
   import { heleDager } from './fristsvar';
-  import { vedleggsgrense, vedleggskart } from './nysak';
+  import { vedleggskart, type VedleggForNySak } from './nysak';
   import {
     brevMedUtsagn,
     brevene,
@@ -90,6 +91,7 @@
 
   let {
     kjernesak,
+    grense,
     u,
     valg = $bindable(null),
     onbrevkontroll,
@@ -104,6 +106,8 @@
     onrett,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     /** Valgene står når TE går til brevkontrollen og tilbake. `null` fyller skjemaet fra saken. */
     valg?: Fristkravvalg | null;
@@ -137,10 +141,8 @@
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'frist', lagtTil?.dato));
   const utgangspunkt = $derived(utgangspunktet(u, 'frist', eldre));
-  // Et eget utkast for det, så TEs utkast til neste krav står (`eldrekrav.ts`).
-  const eldreValg = $state(untrack(() => (eldre ? startvalg(u, eldre) : null)));
-  if (!eldreValg && !untrack(() => valg)) valg = startvalg(untrack(() => u));
-  const v = $derived(eldreValg ?? valg!);
+  valg = untrack(() => (valg ? oppdatertFristkrav(valg, u, eldre) : startvalg(u, eldre)));
+  const v = $derived(valg!);
 
   const tabell = $derived(kjernesak.kontraktsfrister ?? []);
   // Uten tabell står feltene for fristen direkte (#2185). Kommer tabellen ved en ny lasting, må
@@ -157,6 +159,9 @@
       }
     }
   });
+  /** Bare en frist i forrige versjon kan trekkes. En annen fjernes fra utkastet. */
+  const iForrige = (p: Fristpostvalg) =>
+    utgangspunkt !== null && innholdIFristen(utgangspunkt).frister.some((f) => f.id === p.id);
   // En frist som var registrert i forrige versjon, er fast. En som ikke var det, kan byttes med en
   // frist i fristtabellen (`fristeneStrider` i kjernen).
   const fastFrist = (p: Fristpostvalg) =>
@@ -489,7 +494,6 @@
         : []),
     ];
   });
-  const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
   const fristdatoer = $derived(new Map(kjernesak.fristdatoer.map((d) => [d.fristId, d])));
   const datoFor = (p: Fristpostvalg) =>
     typeof p.frist === 'number' ? (fristdatoer.get(p.frist) ?? null) : null;
@@ -549,6 +553,7 @@
   async function fjern(p: Fristpostvalg) {
     const i = v.frister.indexOf(p);
     v.frister.splice(i, 1);
+    fjernetFraUtkastet(v, p.id);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
@@ -802,7 +807,7 @@
       )}
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
-        {#if p.id !== null}
+        {#if iForrige(p)}
           <Knapp variant="lenke" iFlukt dempet onclick={() => trekk(p)}
             >{FRISTKRAV.trekkTekst}</Knapp
           >
@@ -894,6 +899,15 @@
           ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
           : null}
   {lagtTil}
+  oppdatertMed={varsel
+    ? null
+    : brevMed(u.spor.frist.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
+  staarEndret={(v.staar ?? []).flatMap((x) => {
+    const p = v.frister.find((q) => q.id === x);
+    if (!p) return [];
+    const d = delene(p);
+    return [d.navn ? FRISTKRAV.omtale(d.nummer, d.navn) : navnet(p)];
+  })}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}

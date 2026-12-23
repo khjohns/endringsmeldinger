@@ -43,7 +43,7 @@
   import { manglerIRadene, type Varselrad } from './varselrader';
   import { brevet, sisteKunnskapsdatoen } from './lesing';
   import { fraLista, type Mangel } from './mangler';
-  import { vedleggsgrense, vedleggskart } from './nysak';
+  import { vedleggskart, type VedleggForNySak } from './nysak';
   import {
     dagensDato,
     KORRESPONDANSEN,
@@ -56,19 +56,28 @@
 
   let {
     kjernesak,
+    grense,
     u,
     spor,
     valg = $bindable(tomtLagtTil(spor)),
+    iGang = null,
+    oniGang,
     onneste,
     onlagttil,
     onavbryt,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     /** Sporet skjemaet er åpnet fra, som kravet, svaret og aksepten gjelder. */
     spor: Spor;
     /** Valgene står når parten går videre til krav- eller svarskjemaet og tilbake. */
     valg?: Lagttilvalg;
+    /** Kravet eller svaret som alt legges til i sporet, til det er lagt til eller forkastet. */
+    iGang?: { kategori: 'krav' | 'svar'; omtale: string } | null;
+    /** Åpner utkastet i `iGang`. */
+    oniGang?: () => void;
     /** Kravet eller svaret fylles ut i skjemaet for det (OV-U80). */
     onneste: (kategori: 'krav' | 'svar') => void;
     /** Dokumentasjonen, varslene, aksepten eller kravet om forholdet er lagt til. */
@@ -78,7 +87,6 @@
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
 
-  const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
   const iDag = dagensDato();
   // G-1: kjernen tilbyr kategoriene for datoen og avsenderen. Før datoen er oppgitt, leses tilbudet
   // på dagen i dag, og før avsenderen er valgt, som parten selv (U-2); kjernen avviser ved sendingen.
@@ -173,12 +181,14 @@
   const viderekategori = (k: Korrespondansekategori | null): k is 'krav' | 'svar' =>
     fyllesUtISkjemaet(k, spor);
 
+  const iGangTekst = $derived(iGang ? LEGG_TIL.iGang(iGang.kategori, iGang.omtale) : null);
   async function send() {
     if (!flyt.kontroller(mangler.length ? () => oppsummering : null)) return;
     const k = kategori;
-    if (viderekategori(k)) return onneste(k);
+    if (viderekategori(k)) return iGangTekst ? flyt.hindre(iGangTekst) : onneste(k);
     if (!kommando || k === null) return;
-    if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) onlagttil(k);
+    const ferdig = onlagttil;
+    if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) ferdig(k);
   }
 
   const smal = medietreff(SMAL);
@@ -323,7 +333,7 @@
 
   {#snippet hoeyre()}
     <Panelramme fast stegene={false} merke={LEGG_TIL.utkast}>
-      <div>
+      <div class="handling">
         {#snippet knapprad(knappen: Snippet)}
           <div class="knapper">
             {@render knappen()}
@@ -333,6 +343,11 @@
         <Sendeknapp {flyt} onclick={send} opptatt={kjernesak.sender} ramme={knapprad}
           >{viderekategori(kategori) ? LEGG_TIL.gaaVidere : LEGG_TIL.leggTil}</Sendeknapp
         >
+        {#if iGang && flyt.hindring === iGangTekst}
+          <div>
+            <Knapp variant="lenke" onclick={oniGang}>{LEGG_TIL.tilIGang[iGang.kategori]}</Knapp>
+          </div>
+        {/if}
       </div>
     </Panelramme>
   {/snippet}
@@ -401,6 +416,11 @@
     color: var(--ink-3);
     font-size: 14px;
     text-wrap: pretty;
+  }
+  /* Hindringen under raden har fokusramme, så den trenger luft til knappen. */
+  .handling {
+    display: grid;
+    gap: var(--spacing-4);
   }
   .knapper {
     display: flex;

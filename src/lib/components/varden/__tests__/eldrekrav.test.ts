@@ -6,7 +6,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -21,11 +21,17 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
+import { oppdatertVederlagskrav } from '../oppdatertkrav';
+import { startvalg as fristvalg, type Fristkravvalg } from '../fristkrav';
+import { nyKravpost, startvalg } from '../vederlagskrav';
+import { reaktiv } from './reaktiv.svelte.ts';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
-import { startvalg, type Kravvalg } from '#lib/components/varden/vederlagskrav.ts';
-import { LEGG_TIL } from '#lib/components/varden/tekster/index.ts';
+import type { Kravvalg } from '#lib/components/varden/vederlagskrav.ts';
+import { FRISTKRAV, LEGG_TIL } from '#lib/components/varden/tekster/index.ts';
 import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
 import { varslenePerKravpost } from '#lib/kjernesak/vederlagskrav.ts';
 
@@ -163,6 +169,7 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     const { kjernesak, tilServeren } = await saken(medVederlagskravene);
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       ...(valg ? { valg } : {}),
       onbrevkontroll: ingenKontroll,
@@ -255,34 +262,102 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     expect(innhold.kravposter.map((p) => p.id)).toEqual([riving!.id]);
   });
 
-  it('TEs utkast til neste krav står, og skjemaet tar utgangspunkt i kravet sendt før', async () => {
+  it('TEs utkast til neste krav står, og skjemaet tar utgangspunkt i kravet sendt før, også etter et bytte av spor', async () => {
     const { kjernesak } = await saken(medVederlagskravene);
-    const utkastet = startvalg(kjernesak.utledning!);
-    const skrevetTil: unknown[] = [];
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const trykk = async (navn: string | RegExp) =>
+      fireEvent.click((await screen.findAllByRole('button', { name: navn }))[0]!);
+    const beskrivelsen = () => screen.getByRole('textbox', { name: /Beskrivelse av posten/ });
+    const beskriv = async (tekst: string) => {
+      await trykk('Endre P1');
+      await fireEvent.input(beskrivelsen(), { target: { value: tekst } });
+    };
+    const vederlaget = /^Vederlagsjustering/;
+
+    await trykk(/^Oppdater kravet|^Krev /);
+    expect(betegnelsene()).toEqual(['P1 Riving', 'P3 Montering']);
+    await beskriv('Riving i neste krav');
+    await trykk(vederlaget);
+
+    await trykk(LEGG_TIL.tittel);
+    for (const valg of ['E-post', 'Totalentreprenøren', LEGG_TIL.merke.krav])
+      await fireEvent.click(screen.getByRole('radio', { name: valg }));
+    await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
+      target: { value: '2026-10-12' },
+    });
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['%PDF-1.4'], 'kravet.pdf')] },
+    });
+    await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
+      target: { value: 'Kravet.' },
+    });
+    await fireEvent.click(screen.getByRole('radio', { name: LEGG_TIL.merke.krav }));
+    await vi.waitFor(() => expect(document.querySelector('.filer .navn')).not.toBeNull());
+    await trykk(LEGG_TIL.gaaVidere);
+    expect(betegnelsene()).toEqual(['P1 Riving', 'P2 Stillas']);
+    await beskriv('Riving av vegg');
+
+    await trykk(/^Fristforlengelse/);
+    await trykk(vederlaget);
+    const utkastet = (navn: RegExp) =>
+      within(
+        screen
+          .getAllByRole('region', { name: 'Utkast' })
+          .find((x) => within(x).queryByRole('heading', { name: navn }))!
+      ).getByRole('button', { name: 'Fortsett utkastet' });
+    await fireEvent.click(utkastet(/ i totalentreprenørens e-post av 12\./));
+    expect(betegnelsene()).toEqual(['P1 Riving av vegg', 'P2 Stillas']);
+    await trykk(vederlaget);
+    await fireEvent.click(utkastet(/^Krav om vederlagsjustering$/));
+    expect(betegnelsene()).toEqual(['P1 Riving i neste krav', 'P3 Montering']);
+  });
+
+  it('endres datoen, følger postene TE ikke har rørt, kravversjonen den nye datoen tar utgangspunkt i, også når den forrige er utenfor rekken', () => {
+    const journal = skrevet(
+      medVederlagskravene,
+      'TE',
+      {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: {
+          kravposter: [
+            { id: riving!.id, beskrivelse: 'Riving', oppgjoersform: 'tilbud', beloep: 70000 },
+            { id: stillas!.id, beskrivelse: 'Stillas', oppgjoersform: 'tilbud', beloep: 15000 },
+          ],
+        },
+        ...lagtTilDen('2026-10-12'),
+      },
+      VEDLEGG
+    );
+    const u = utledJournal(journal, KJERNE);
+    const den = (dag: string) => eldreKrav(u, 'vederlag', dag);
+    const beloepene = (v: Kravvalg) => v.poster.map((p) => p.beloep.replace(/\s/g, ' '));
+    const etter = startvalg(u, den('2026-10-13'));
+    expect(beloepene(etter)).toEqual(['70 000', '15 000']);
+    const foer = startvalg(u, den('2026-10-11'));
+    expect(beloepene(foer)).not.toEqual(beloepene(etter));
+    expect(beloepene(oppdatertVederlagskrav(etter, u, den('2026-10-11')))).toEqual(beloepene(foer));
+  });
+
+  it('endres datoen til før det første kravet, står en tom kravpost, og en ny får sin egen nøkkel', () => {
+    const u = utledJournal(medVederlagskravene, KJERNE);
+    const v = oppdatertVederlagskrav(startvalg(u), u, eldreKrav(u, 'vederlag', '2026-10-09'));
+    expect(v.poster.map((p) => p.id)).toEqual([null]);
+    expect(nyKravpost(v).noekkel).not.toBe(v.poster[0]!.noekkel);
+  });
+
+  it('et krav som legges til, følger TEs eget krav sendt mens utkastet sto (code-review på #3342)', async () => {
+    const { kjernesak } = await saken(medVederlagskravene);
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
-      get valg() {
-        return utkastet;
-      },
-      set valg(v: Kravvalg | null) {
-        skrevetTil.push(v);
-      },
+      lagtTil: korrespondansen('2026-10-20'),
+      valg: startvalg(utledJournal(medFoersteVederlagskrav, KJERNE)),
       onbrevkontroll: ingenKontroll,
       onforkast: () => {},
-      lagtTil: korrespondansen('2026-10-12'),
-      onlagttil: () => {},
     });
-    expect(betegnelsene()).toEqual(['P1 Riving', 'P2 Stillas']);
-    await fireEvent.click(screen.getByRole('button', { name: 'Endre P1' }));
-    await fireEvent.input(screen.getByRole('textbox', { name: /Beskrivelse av posten/ }), {
-      target: { value: 'Riving av vegg' },
-    });
-    expect(skrevetTil).toEqual([]);
-    expect(utkastet.poster.map((p) => [p.id, p.beskrivelse])).toEqual([
-      [riving!.id, 'Riving'],
-      [montering.id, 'Montering'],
-    ]);
+    expect(betegnelsene()).toEqual(['P1 Riving', 'P3 Montering']);
   });
 
   it('et krav lagt til, sendt etter det siste, følger gjeldende krav som før', async () => {
@@ -328,6 +403,7 @@ describe('fristkravet sendt før det siste kravet i sporet (OV-U118)', () => {
     const { kjernesak, tilServeren } = await saken(medFristkravene);
     render(Fristkrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: ingenKontroll,
       onforkast: () => {},
@@ -350,5 +426,103 @@ describe('fristkravet sendt før det siste kravet i sporet (OV-U118)', () => {
       sendt: '2026-10-12',
       innhold: { frister: [{ id: sjette!.id, frist_id: 2, dager: 5 }], trekker: [femte!.id] },
     });
+  });
+});
+
+describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en post som er endret (svaret 23.12 i #3342)', () => {
+  const setningen = () =>
+    screen.queryByText(/men står i utkastet fordi du har endret/)?.textContent;
+
+  async function vederlaget(journal: Journalrad[], valg: Kravvalg) {
+    const { kjernesak } = await saken(journal);
+    render(Vederlagskrav, {
+      kjernesak,
+      grense: utkastgrensen(kjernesak),
+      u: kjernesak.utledning!,
+      valg: reaktiv(valg),
+      onbrevkontroll: () => {},
+      onforkast: () => {},
+    });
+  }
+  const paabegynt = () => {
+    const v = startvalg(utledJournal(medFoersteVederlagskrav, KJERNE));
+    v.poster[1]!.beloep = '12 000';
+    return v;
+  };
+
+  it('sier hvilken kravpost det er, til posten er fjernet, og ikke om den når den tas med igjen', async () => {
+    await vederlaget(medVederlagskravene, paabegynt());
+    expect(setningen()).toMatch(
+      /står\.\s+P2 er ikke med i kravet i brev \d+, men står i utkastet fordi du har endret den\.$/
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre P2' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
+    expect(setningen()).toBeUndefined();
+    await fireEvent.click(screen.getByRole('button', { name: /^Ta med igjen P2/ }));
+    expect(setningen()).toBeUndefined();
+  });
+
+  it('nevner alle kravpostene, og den særskilte vederlagsjusteringen', async () => {
+    const saerskilt = { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } };
+    const foer = skrevet(medPaaberopelsen, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { beskrivelse: 'Riving', oppgjoersform: 'tilbud', beloep: 60000 },
+          { beskrivelse: 'Stillas', oppgjoersform: 'tilbud', beloep: 10000 },
+        ],
+        saerskilt,
+      },
+    });
+    const u = utledJournal(foer, KJERNE);
+    const naa = skrevet(foer, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [{ beskrivelse: 'Montering', oppgjoersform: 'tilbud', beloep: 40000 }],
+        trekker: kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p) => p.id),
+        trekker_saerskilt: ['produktivitet'],
+      },
+    });
+    const v = startvalg(u);
+    for (const p of v.poster) p.beloep = '12 000';
+    v.saerskilt!.beloep = '7 000';
+    await vederlaget(naa, v);
+    expect(setningen()).toMatch(
+      /P1, P2 og den særskilte vederlagsjusteringen er ikke med i kravet i brev \d+, men står i utkastet fordi du har endret dem\.$/
+    );
+  });
+
+  it('sier ingenting når ingen slik post står', async () => {
+    await vederlaget(medVederlagskravene, startvalg(utledJournal(medFoersteVederlagskrav, KJERNE)));
+    expect(screen.getByText(/^Utkastet er oppdatert med kravet i/)).toBeInTheDocument();
+    expect(setningen()).toBeUndefined();
+  });
+
+  it('sier hvilken frist det er, og fristen fjernes i stedet for å trekkes, for den er ikke i det nye kravet (KA-U76)', async () => {
+    const { kjernesak } = await saken(medFristkravene);
+    const v: Fristkravvalg = fristvalg(utledJournal(medFoersteFristkrav, KJERNE));
+    v.frister[1]!.dager = '8';
+    render(Fristkrav, {
+      kjernesak,
+      grense: utkastgrensen(kjernesak),
+      u: kjernesak.utledning!,
+      valg: reaktiv(v),
+      onbrevkontroll: () => {},
+      onforkast: () => {},
+      onregistrert: () => {},
+    });
+    expect(setningen()).toMatch(
+      /Frist 6 \(overtakelse\) er ikke med i kravet i brev \d+, men står i utkastet fordi du har endret den\.$/
+    );
+    await fireEvent.click(screen.getByRole('button', { name: /^Endre 6/ }));
+    expect(screen.queryByRole('button', { name: 'Trekk fristen' })).not.toBeInTheDocument();
+    await fireEvent.click(screen.getByRole('button', { name: FRISTKRAV.fjern }));
+    expect(setningen()).toBeUndefined();
+    expect(screen.queryByRole('button', { name: /^Endre 6/ })).not.toBeInTheDocument();
+    // Fristen i det nye kravet trekkes fortsatt.
+    await fireEvent.click(screen.getByRole('button', { name: /^Endre 5/ }));
+    expect(screen.getByRole('button', { name: 'Trekk fristen' })).toBeInTheDocument();
   });
 });

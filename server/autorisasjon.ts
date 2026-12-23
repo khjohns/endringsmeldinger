@@ -41,6 +41,7 @@ import {
   type Medlem,
   type Synkronisering,
 } from './medlemskap.ts';
+import { heltallFraTekst } from './heltall.ts';
 import { lesSesjon, type Sesjon } from './sesjon.ts';
 import { likeIKonstantTid } from './sjekksum.ts';
 
@@ -199,9 +200,9 @@ export function sakerDetVisesTil(verdi: unknown): Set<string> {
 }
 
 function medlemskapsalder(): number {
-  const sekunder = Number(process.env.AUTH_MEMBERSHIP_MAX_AGE_SECONDS || '900');
-  if (!(Number.isSafeInteger(sekunder) && sekunder >= 60 && sekunder <= 3600))
-    throw new Error('Membership cache lifetime must be 60–3600 seconds');
+  const sekunder = heltallFraTekst(process.env.AUTH_MEMBERSHIP_MAX_AGE_SECONDS || '900');
+  if (sekunder === null || sekunder < 60 || sekunder > 3600)
+    throw new Error('AUTH_MEMBERSHIP_MAX_AGE_SECONDS må være et heltall fra 60 til 3600');
   return sekunder;
 }
 
@@ -238,8 +239,8 @@ const sisteVarsel = new Map<string, number>();
 function varselgrense(): number | null {
   const verdi = process.env.AUTH_MEMBERSHIP_ALERT_AGE_SECONDS;
   if (!verdi) return null;
-  const grense = Number(verdi);
-  if (!(Number.isSafeInteger(grense) && grense > 0))
+  const grense = heltallFraTekst(verdi);
+  if (grense === null || grense < 1)
     throw new Error('AUTH_MEMBERSHIP_ALERT_AGE_SECONDS må være et positivt heltall');
   return grense;
 }

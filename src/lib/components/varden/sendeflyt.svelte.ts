@@ -104,6 +104,7 @@ export function sendeflyt(kjernesak: () => Kjernesakkontekst, hindringId: string
     },
     kontroller,
     leggTil,
+    hindre,
     send,
   };
 }

@@ -1,0 +1,234 @@
+/**
+ * TEs påbegynte krav når et annet krav er blitt gjeldende (#3334). Forventningene er svaret på
+ * spørsmål 53 i #1065: «Poster og frister totalentreprenøren ikke har rørt, får verdiene fra kravet i
+ * e-posten, og nye poster kommer med. Det totalentreprenøren selv har skrevet eller endret, står.»
+ */
+import { describe, expect, it } from 'vitest';
+import type { Journalrad } from '#kjerne/typer.ts';
+import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
+import { medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { fristkravet, nyFristpost, startvalg as fristvalg } from '../fristkrav';
+import { oppdatertFristkrav, oppdatertVederlagskrav } from '../oppdatertkrav';
+import {
+  SAERSKILT,
+  nyKravpost,
+  startvalg as vederlagsvalg,
+  vederlagskravet,
+  type Kravvalg,
+} from '../vederlagskrav';
+
+const u = (j: Journalrad[]) => utledJournal(j, KJERNE);
+type Post = Record<string, unknown>;
+const vederlag = (j: Journalrad[], kravposter: Post[], resten: Post = {}) =>
+  skrevet(j, 'TE', { type: 'krav', spor: 'vederlag', innhold: { kravposter, ...resten } });
+const frist = (j: Journalrad[], frister: Post[], resten: Post = {}) =>
+  skrevet(j, 'TE', {
+    type: 'krav',
+    spor: 'frist',
+    innhold: { frister, ...resten },
+    utdypning: 'Begrunnelsen.',
+  });
+const tilbud = (beskrivelse: string, beloep: number, id?: string): Post => ({
+  ...(id ? { id } : {}),
+  beskrivelse,
+  oppgjoersform: 'tilbud',
+  beloep,
+});
+
+describe('det påbegynte vederlagskravet', () => {
+  const foer = vederlag(medGrunnlag, [tilbud('Riving', 60000), tilbud('Stillas', 10000)]);
+  const [p1, p2] = kravposterI(u(foer).spor.vederlag.gjeldendeKrav!).map((p) => p.id);
+  const postene = (v: Kravvalg) =>
+    v.poster.map((p) => [p.id, p.beskrivelse, p.beloep.replace(/\s/g, ' ')]);
+  /** Kjernen tar imot kravet i utkastet som den neste kravversjonen. */
+  const sendes = (j: Journalrad[], v: Kravvalg) =>
+    skrevet(j, 'TE', vederlagskravet(v, []) as Parameters<typeof skrevet>[2]);
+
+  it('en post TE ikke har rørt, får beløpet fra det nye kravet, og en ny post kommer med', () => {
+    const naa = vederlag(foer, [
+      tilbud('Riving', 80000, p1),
+      tilbud('Stillas', 10000, p2),
+      tilbud('Montering', 30000),
+    ]);
+    const v = oppdatertVederlagskrav(vederlagsvalg(u(foer)), u(naa));
+    expect(postene(v)).toEqual([
+      [p1, 'Riving', '80 000'],
+      [p2, 'Stillas', '10 000'],
+      [kravposterI(u(naa).spor.vederlag.gjeldendeKrav!)[2]!.id, 'Montering', '30 000'],
+    ]);
+    expect(v.oppdatertMed).toBe(u(naa).spor.vederlag.gjeldendeKrav!.id);
+  });
+
+  it('det TE har endret, står, også når det nye kravet har endret eller fjernet posten, og kravet kan sendes', () => {
+    const v = vederlagsvalg(u(foer));
+    v.poster[0]!.beloep = '75 000';
+    v.poster[1]!.beskrivelse = 'Stillas i to etasjer';
+    v.forbehold = 'Forbeholdet.';
+    const egen = nyKravpost(v);
+    Object.assign(egen, { beskrivelse: 'Pumping', form: 'tilbud', beloep: '5 000' });
+    v.poster.push(egen);
+    const naa = vederlag(foer, [tilbud('Riving av vegg', 80000, p1)], { trekker: [p2] });
+    const ny = oppdatertVederlagskrav(v, u(naa));
+    expect(postene(ny)).toEqual([
+      // Beskrivelsen er ikke rørt av TE, så den følger det nye kravet. Beløpet står.
+      [p1, 'Riving av vegg', '75 000'],
+      [p2, 'Stillas i to etasjer', '10 000'],
+      [null, 'Pumping', '5 000'],
+    ]);
+    expect(ny.forbehold).toBe('Forbeholdet.');
+    // Posten det nye kravet ikke har, og som står fordi TE har endret den (svaret 23.12 i #3342).
+    expect(ny.staar).toEqual([p2]);
+    const sendt = kravposterI(u(sendes(naa, ny)).spor.vederlag.gjeldendeKrav!);
+    expect(sendt.map((p) => p.beloep)).toEqual([75000, 10000, 5000]);
+    expect(sendt[1]!.id).toBe(p2);
+  });
+
+  it('en post TE ikke har rørt, og en post TE trekker, følger ikke med når det nye kravet har trukket den', () => {
+    const naa = vederlag(foer, [tilbud('Riving', 60000, p1)], { trekker: [p2] });
+    const uroert = vederlagsvalg(u(foer));
+    expect(postene(oppdatertVederlagskrav(uroert, u(naa)))).toEqual([[p1, 'Riving', '60 000']]);
+    expect(oppdatertVederlagskrav(uroert, u(naa)).staar).toEqual([]);
+    const trukket = vederlagsvalg(u(foer));
+    trukket.poster[1]!.trukket = true;
+    expect(postene(oppdatertVederlagskrav(trukket, u(naa)))).toEqual([[p1, 'Riving', '60 000']]);
+  });
+
+  it('trekket TE har valgt, står når posten fortsatt er i kravet', () => {
+    const v = vederlagsvalg(u(foer));
+    v.poster[1]!.trukket = true;
+    const naa = vederlag(foer, [tilbud('Riving', 60000, p1), tilbud('Stillas', 12000, p2)]);
+    const ny = oppdatertVederlagskrav(v, u(naa));
+    expect(ny.poster.map((p) => p.trukket)).toEqual([false, true]);
+  });
+
+  it('er det første kravet påbegynt, forsvinner den tomme posten, og en post TE har fylt ut, står', () => {
+    const naa = vederlag(medGrunnlag, [tilbud('Riving', 60000)]);
+    const tomt = vederlagsvalg(u(medGrunnlag));
+    expect(postene(oppdatertVederlagskrav(tomt, u(naa))).map((p) => p[1])).toEqual(['Riving']);
+    const utfylt = vederlagsvalg(u(medGrunnlag));
+    utfylt.poster[0]!.beskrivelse = 'Egen post';
+    expect(postene(oppdatertVederlagskrav(utfylt, u(naa))).map((p) => p[1])).toEqual([
+      'Riving',
+      'Egen post',
+    ]);
+  });
+
+  it('den særskilte vederlagsjusteringen følger det nye kravet når TE ikke har rørt den, og står ellers', () => {
+    const saerskilt = (beloep: number) => ({
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } },
+    });
+    const poster = [tilbud('Riving', 60000)];
+    const med = vederlag(medGrunnlag, poster, saerskilt(5000));
+    const id = kravposterI(u(med).spor.vederlag.gjeldendeKrav!)[0]!.id;
+    const naa = vederlag(med, [tilbud('Riving', 60000, id)], saerskilt(9000));
+    const v = vederlagsvalg(u(med));
+    expect(oppdatertVederlagskrav(v, u(naa)).saerskilt!.beloep).toMatch(/^9\s000$/);
+    v.saerskilt!.beloep = '7 000';
+    expect(oppdatertVederlagskrav(v, u(naa)).saerskilt!.beloep).toBe('7 000');
+  });
+
+  it('en post TE har tatt med igjen selv, er ikke en post TE har endret, og en post som står, står også etter neste krav (svaret 23.12 i #3342)', () => {
+    const uten2 = vederlag(foer, [tilbud('Riving', 60000, p1)], { trekker: [p2] });
+    const igjen = vederlagsvalg(u(uten2));
+    igjen.poster.push({ ...vederlagsvalg(u(foer)).poster[1]! });
+    const nestUten2 = vederlag(uten2, [tilbud('Riving', 70000, p1)]);
+    expect(oppdatertVederlagskrav(igjen, u(nestUten2)).staar).toEqual([]);
+
+    const v = vederlagsvalg(u(foer));
+    v.poster[1]!.beloep = '12 000';
+    const etterDetFoerste = oppdatertVederlagskrav(v, u(uten2));
+    expect(oppdatertVederlagskrav(etterDetFoerste, u(nestUten2)).staar).toEqual([p2]);
+  });
+
+  it('den særskilte vederlagsjusteringen TE har endret, står når det nye kravet ikke har den (svaret 23.12 i #3342)', () => {
+    const poster = [tilbud('Riving', 60000)];
+    const med = vederlag(medGrunnlag, poster, {
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } },
+    });
+    const id = kravposterI(u(med).spor.vederlag.gjeldendeKrav!)[0]!.id;
+    const naa = vederlag(med, [tilbud('Riving', 60000, id)], {
+      trekker_saerskilt: ['produktivitet'],
+    });
+    const v = vederlagsvalg(u(med));
+    v.saerskilt!.beloep = '7 000';
+    expect(oppdatertVederlagskrav(v, u(naa)).staar).toEqual([SAERSKILT]);
+  });
+
+  it('er gjeldende krav det samme, er utkastet uendret', () => {
+    const v = vederlagsvalg(u(foer));
+    expect(oppdatertVederlagskrav(v, u(foer))).toBe(v);
+  });
+});
+
+describe('det påbegynte fristkravet', () => {
+  const foer = frist(medGrunnlag, [
+    { navn: 'Tett bygg', dager: 10 },
+    { navn: 'Ferdigstillelse', dager: 20 },
+  ]);
+  const [f1, f2] = innholdIFristen(u(foer).spor.frist.gjeldendeKrav!).frister.map((f) => f.id);
+  const fristene = (v: ReturnType<typeof fristvalg>) =>
+    v.frister.map((p) => [p.id, p.navn, p.dager]);
+
+  it('en frist TE ikke har rørt, får dagene fra det nye kravet, og en ny frist kommer med', () => {
+    const naa = frist(foer, [
+      { id: f1, navn: 'Tett bygg', dager: 15 },
+      { id: f2, navn: 'Ferdigstillelse', dager: 20 },
+      { navn: 'Prøvedrift', dager: 5 },
+    ]);
+    const v = fristvalg(u(foer));
+    v.begrunnelse = 'Min begrunnelse.';
+    const ny = oppdatertFristkrav(v, u(naa));
+    expect(fristene(ny).map((f) => f.slice(1))).toEqual([
+      ['Tett bygg', '15'],
+      ['Ferdigstillelse', '20'],
+      ['Prøvedrift', '5'],
+    ]);
+    expect(ny.begrunnelse).toBe('Min begrunnelse.');
+  });
+
+  it('dagene TE har endret, står når det nye kravet har endret eller trukket fristen, og kravet kan sendes', () => {
+    const v = fristvalg(u(foer));
+    v.frister[0]!.dager = '12';
+    v.frister[1]!.dager = '25';
+    v.frister.push({ ...nyFristpost(), frist: 'annen', navn: 'Egen frist', dager: '3' });
+    v.begrunnelse = 'Min begrunnelse.';
+    const naa = frist(foer, [{ id: f1, navn: 'Tett bygg', dager: 15 }], { trekker: [f2] });
+    const ny = oppdatertFristkrav(v, u(naa));
+    expect(fristene(ny)).toEqual([
+      [f1, 'Tett bygg', '12'],
+      [f2, 'Ferdigstillelse', '25'],
+      [null, 'Egen frist', '3'],
+    ]);
+    expect(ny.staar).toEqual([f2]);
+    const sendt = u(skrevet(naa, 'TE', fristkravet(ny) as Parameters<typeof skrevet>[2]));
+    expect(innholdIFristen(sendt.spor.frist.gjeldendeKrav!).frister.map((f) => f.dager)).toEqual([
+      12, 25, 3,
+    ]);
+  });
+
+  it('er det første kravet påbegynt, forsvinner den tomme fristen skjemaet åpner med', () => {
+    const naa = frist(medGrunnlag, [{ navn: 'Tett bygg', dager: 10 }]);
+    const tomt = fristvalg(u(medGrunnlag));
+    // Uten fristtabell velger skjemaet «annen» selv.
+    tomt.frister[0]!.frist = 'annen';
+    expect(fristene(oppdatertFristkrav(tomt, u(naa))).map((f) => f[1])).toEqual(['Tett bygg']);
+  });
+
+  it('en frist TE har lagt til selv, og som også er i det nye kravet, står én gang med dagene TE har skrevet', () => {
+    const naa = frist(foer, [
+      { id: f1, navn: 'Tett bygg', dager: 10 },
+      { id: f2, navn: 'Ferdigstillelse', dager: 20 },
+      { navn: 'Prøvedrift', dager: 5 },
+    ]);
+    const v = fristvalg(u(foer));
+    v.frister.push({ ...nyFristpost(), frist: 'annen', navn: 'Prøvedrift', dager: '8' });
+    v.begrunnelse = 'Min begrunnelse.';
+    const ny = oppdatertFristkrav(v, u(naa));
+    const f3 = innholdIFristen(u(naa).spor.frist.gjeldendeKrav!).frister[2]!.id;
+    expect(fristene(ny)[2]).toEqual([f3, 'Prøvedrift', '8']);
+    expect(ny.frister).toHaveLength(3);
+  });
+});

@@ -1,0 +1,5 @@
+{
+  "extends": "../../../server/tsconfig.json",
+  "compilerOptions": { "allowJs": true },
+  "include": ["./*.ts"]
+}

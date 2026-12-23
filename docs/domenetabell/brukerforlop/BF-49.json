@@ -57,6 +57,16 @@
       "dato": "2026-12-13",
       "forhold": "#2932, U-16",
       "hva": "Forståelsen for U-10 og U-12 følger U-16: korrespondansen er en lukket rad, registreringene står i høyre kolonne, og «Legg til på nytt» heter «Rett registreringen» og står der."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "Svarene på spørsmål 52 og 53 i #1065, #3334",
+      "hva": "U-17 er ny: hvert spor har egne utkast av korrespondansen, partens eget utkast står for seg, og det påbegynte kravet følger med når kravet lagt til blir gjeldende, og skjemaet nevner postene det kravet ikke har, men som totalentreprenøren har endret."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "VS-U131, #3349",
+      "hva": "Forståelsen etter det eldre kravet sier hvorfor innsigelsen fra brev 4 ikke står ved P1: den gjelder varselet for den andre kravposten. Gjaldt den P1, ville den stått også mot det eldre kravet."
     }
   ],
   "steg": [
@@ -660,8 +670,9 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "BH ser ved P1 i svarskjemaet og i tråden at varselet er det eldre kravet, med brevet omtalt med parten, typen og datoen og datoen det ble sendt. Innsigelsen fra brev 4 står ved brevet den sto i, ikke ved P1 (U-15).",
+          "tekst": "BH ser ved P1 i svarskjemaet og i tråden at varselet er det eldre kravet, med brevet omtalt med parten, typen og datoen og datoen det ble sendt. Innsigelsen fra brev 4 gjelder varselet for den andre kravposten. Den står ved brevet den sto i, ikke ved P1 (U-15).",
           "kilde": [
+            "VS-U131",
             "OV-U120",
             "VS-U91",
             "OV-U119",

@@ -71,6 +71,44 @@ async function brevetITraaden(
   await te.setViewportSize({ width: 1440, height: 900 });
 }
 
+/** Kontrollerer hvilke vedlegg TEs team har ubundne i mellomlageret i saken. */
+function mellomlageretFor(te: Side, saksrute: string) {
+  return async (hva: string, forventet: string[]) => {
+    const sti = new URL(saksrute).pathname.split('/').filter(Boolean);
+    const svar = await te.evaluate(
+      async ([prosjekt, sak]: string[]) => {
+        const r = await fetch(`/api/kjerne/saker/${sak}/vedlegg`, {
+          headers: { 'X-Project-ID': prosjekt },
+        });
+        return { status: r.status, kropp: await r.json() };
+      },
+      sti
+    );
+    const ubundne = (
+      (svar.kropp.vedlegg ?? []) as { filnavn: string; bundet_av_event_id: string | null }[]
+    )
+      .filter((v) => !v.bundet_av_event_id)
+      .map((v) => v.filnavn)
+      .sort();
+    console.log(`TE  ubundne vedlegg ${hva}: ${svar.status} ${JSON.stringify(ubundne)}`);
+    if (svar.status !== 200 || JSON.stringify(ubundne) !== JSON.stringify(forventet))
+      throw new Error(`Mellomlageret ${hva}: ventet ${JSON.stringify(forventet)}`);
+  };
+}
+
+/** Venter til handlingen har slettet `antall` vedlegg fra mellomlageret. */
+function slettingerFor(te: Side) {
+  return async (antall: number, handling: () => Promise<void>) => {
+    let slettet = 0;
+    const ferdig = te.waitForResponse(
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (r: any) => r.request().method() === 'DELETE' && r.status() === 200 && ++slettet === antall,
+      { timeout: 30_000 }
+    );
+    await Promise.all([ferdig, handling()]);
+  };
+}
+
 export const TESTSAKER: Record<string, Testsak> = {
   'blankett-forholdet': {
     tittel: 'Manglende rydding av østfløyen',
@@ -113,6 +151,199 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/blankett-soek-te.png` });
     },
   },
+  'korrespondanse-per-spor': {
+    tittel: 'Omlegging av spunten i akse C',
+    formaal:
+      '#3334: hvert spor eier utkastene av korrespondansen, og kravet eller svaret som legges til, er bundet til korrespondansen (OV-U80), ved siden av partens eget utkast.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        sendt: '2026-09-01',
+        dato: '2026-08-25',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        sendt: '2026-09-05',
+        kravposter: [{ oppgjoersform: 'tilbud', belop: 60000 }],
+      },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        frister: [{ frist_id: 2, dager: 20 }],
+        navn: 'K-f1',
+        sendt: '2026-09-05',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const til = async (side: Side, spor: 'forhold' | 'vederlag' | 'frist') => {
+        const navn = { forhold: /^Forholdet/, vederlag: /^Vederlagsjustering/, frist: /^Fristforlengelse/ };
+        await side.getByRole('button', { name: navn[spor] }).first().click(vent);
+      };
+      const trykk = (side: Side, name: string | RegExp) =>
+        side.getByRole('button', { name }).first().click(vent);
+      const beskrivelsen = (side: Side) => side.getByRole('textbox', { name: /Kort beskrivelse/ });
+      const kontroller = async (hva: string, faktisk: unknown, forventet: unknown) => {
+        const [f, v] = [JSON.stringify(faktisk), JSON.stringify(forventet)];
+        console.log(`    ${hva}: ${f}`);
+        if (f !== v) throw new Error(`${hva}: ventet ${v}`);
+      };
+      const bilder = async (side: Side, navn: string) => {
+        await side.screenshot({ path: `${ut}/${navn}.png`, fullPage: true });
+        await side.setViewportSize({ width: 390, height: 844 });
+        await side.screenshot({ path: `${ut}/${navn}-390.png`, fullPage: true });
+        await side.setViewportSize({ width: 1440, height: 900 });
+      };
+      /** WCAG 2.1 A og AA med axe, som `uu.mjs` gjør i demoruta. */
+      const axe = async (side: Side, hva: string) => {
+        await side.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
+        const brudd = await side.evaluate(async () => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const r = await (window as any).axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+          });
+          return r.violations.map((v: { id: string }) => v.id);
+        });
+        await kontroller(`axe ${hva}`, brudd, []);
+      };
+      const fyllUt = async (
+        side: Side,
+        { fil, dato, tekst, hva }: { fil: string; dato: string; tekst: string; hva: string | RegExp }
+      ) => {
+        await side.getByRole('radio', { name: 'E-post', exact: true }).check(vent);
+        await side
+          .getByRole('radio', { name: side === te ? 'Totalentreprenøren' : 'Byggherren' })
+          .check();
+        await side.getByLabel('Datoen det ble sendt').fill(dato);
+        await side.locator('input[type=file]').setInputFiles({
+          name: fil,
+          mimeType: 'application/pdf',
+          buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+        });
+        await side.getByText(fil).waitFor(vent);
+        await beskrivelsen(side).fill(tekst);
+        await side.getByRole('radio', { name: hva, exact: typeof hva === 'string' }).check();
+      };
+      const kortene = async (side: Side) =>
+        (
+          await side.getByRole('region', { name: 'Utkast', exact: true }).getByRole('heading').allInnerTexts()
+        ).map((t: string) => t.replace(/\s+/g, ' ').trim());
+      /** «Fortsett utkastet» på kortet med tittelen. */
+      const fortsett = (side: Side, tittel: RegExp) =>
+        side
+          .getByRole('region', { name: 'Utkast', exact: true })
+          .filter({ has: side.getByRole('heading', { name: tittel }) })
+          .getByRole('button', { name: 'Fortsett utkastet' })
+          .click(vent);
+
+      // TE: utkastet i vederlaget står når korrespondanse åpnes og avbrytes i fristen.
+      await te.goto(saksrute);
+      await trykk(te, 'Legg til korrespondanse');
+      await fyllUt(te, {
+        fil: 'kravet.pdf',
+        dato: '2026-10-16',
+        tekst: 'Kravet om spunten.',
+        hva: /^Dokumentasjon/,
+      });
+      await til(te, 'frist');
+      await trykk(te, 'Legg til korrespondanse');
+      await kontroller('TE  beskrivelsen i fristen', await beskrivelsen(te).inputValue(), '');
+      await trykk(te, 'Avbryt');
+      await til(te, 'vederlag');
+      await kontroller('TE  utkastene i vederlaget', await kortene(te), [
+        'Legg til korrespondanse: totalentreprenørens e-post av 16. oktober 2026',
+      ]);
+      await bilder(te, 'korrespondanse-utkast-te');
+      await fortsett(te, /^Legg til korrespondanse/);
+      await kontroller('TE  beskrivelsen i vederlaget', await beskrivelsen(te).inputValue(), 'Kravet om spunten.');
+      await te.getByText('kravet.pdf').waitFor(vent);
+
+      // Kravet er bundet til korrespondansen, også etter «Endre korrespondansen» og «Avbryt».
+      await te.getByRole('radio', { name: 'Krav', exact: true }).check();
+      await trykk(te, 'Gå videre');
+      await te.getByRole('button', { name: 'Legg til kravet' }).first().waitFor(vent);
+      await bilder(te, 'korrespondanse-kravet-te');
+      await trykk(te, 'Endre korrespondansen');
+      await beskrivelsen(te).fill('Endret og avbrutt.');
+      await trykk(te, 'Avbryt');
+      await te.getByRole('button', { name: 'Legg til kravet' }).first().waitFor(vent);
+
+      // TEs eget krav åpnes ved siden av.
+      await til(te, 'vederlag');
+      await trykk(te, /^Oppdater krav/);
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().waitFor(vent);
+      await trykk(te, 'Endre P1');
+      await te.getByRole('textbox', { name: /^Beløpet du krever/ }).fill('75000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
+      await til(te, 'vederlag');
+      await kontroller('TE  utkastene ved siden av hverandre', (await kortene(te)).length, 2);
+      await bilder(te, 'korrespondanse-to-utkast-te');
+      await axe(te, 'på kortene');
+
+      // Et krav til i samme spor stopper til det første er lagt til eller forkastet.
+      await trykk(te, 'Legg til korrespondanse');
+      await fyllUt(te, { fil: 'enda-et-krav.pdf', dato: '2026-10-20', tekst: 'Et krav til.', hva: 'Krav' });
+      await trykk(te, 'Gå videre');
+      await te.getByText('Du holder på å legge til kravet i', { exact: false }).first().waitFor(vent);
+      await bilder(te, 'korrespondanse-hindret-te');
+      await axe(te, 'på hindringen');
+      await trykk(te, 'Fortsett utkastet til kravet');
+      await te.getByRole('button', { name: 'Legg til kravpost' }).click();
+      await te.getByRole('textbox', { name: /Beskrivelse av posten/ }).fill('Ekstra avstivning');
+      await te.getByRole('radio', { name: /^Fast sum/ }).check();
+      await te.getByRole('textbox', { name: /^Beløpet du krever/ }).fill('30000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
+      await trykk(te, 'Endre P1');
+      await te.getByRole('button', { name: 'Trekk P1' }).click();
+      await trykk(te, 'Legg til kravet');
+      await te.getByText('Kravet er lagt til.').waitFor(vent);
+      await kontroller('TE  utkastene etterpå', await kortene(te), [
+        'Krav om vederlagsjustering',
+        'Legg til korrespondanse: totalentreprenørens e-post av 20. oktober 2026',
+      ]);
+      await bilder(te, 'korrespondanse-lagt-til-te');
+      // TEs påbegynte krav følger kravet i e-posten og kan sendes (spørsmål 53 i #1065).
+      await fortsett(te, /^Krav om vederlagsjustering$/);
+      await te.getByText('Utkastet er oppdatert med kravet i', { exact: false }).waitFor(vent);
+      await te.getByText('Ekstra avstivning').first().waitFor(vent);
+      // P1 er trukket i e-posten og endret av TE (svaret 23.12 i #3342).
+      await te.getByText(/P1 er ikke med i kravet i .*, men står i utkastet/).waitFor(vent);
+      await bilder(te, 'korrespondanse-oppdatert-te');
+      await axe(te, 'på det oppdaterte kravet');
+      await trykk(te, 'Se brevet før sending');
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor(vent);
+
+      // BH: svaret som legges til i vederlaget, rører ikke BHs eget svar.
+      await bh.goto(saksrute);
+      await trykk(bh, /^Svar på kravet/);
+      const fastSum = () => bh.getByRole('radio', { name: /^Fast sum/ }).first();
+      await fastSum().check(vent);
+      await til(bh, 'vederlag');
+      await trykk(bh, 'Legg til korrespondanse');
+      await fyllUt(bh, { fil: 'svaret.pdf', dato: '2026-10-20', tekst: 'Svaret på kravet.', hva: 'Svar' });
+      await trykk(bh, 'Gå videre');
+      await bh.getByRole('button', { name: 'Legg til svaret' }).first().waitFor(vent);
+      await kontroller('BH  oppgjørsformen i svaret som legges til', await fastSum().isChecked(), false);
+      await til(bh, 'vederlag');
+      await kontroller('BH  utkastene i vederlaget', (await kortene(bh)).length, 2);
+      await bilder(bh, 'korrespondanse-to-utkast-bh');
+      await fortsett(bh, /e-post av 20\./);
+      await trykk(bh, 'Forkast utkast');
+      await trykk(bh, 'Ikke legg til');
+      await bh.getByText('er forkastet.').first().waitFor(vent);
+      await bilder(bh, 'korrespondanse-forkastet-bh');
+      await kontroller('BH  utkastene etterpå', (await kortene(bh)).length, 1);
+      await trykk(bh, 'Fortsett utkastet');
+      await fastSum().waitFor(vent);
+      await kontroller('BH  oppgjørsformen i det egne svaret', await fastSum().isChecked(), true);
+    },
+  },
   'vedlegg-ny-versjon': {
     tittel: 'Pålagt flytting av heissjakten',
     formaal:
@@ -133,27 +364,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         mimeType: 'application/pdf',
         buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
       });
-      const mellomlageret = async (hva: string, forventet: string[]) => {
-        const sti = new URL(saksrute).pathname.split('/').filter(Boolean);
-        const svar = await te.evaluate(
-          async ([prosjekt, sak]: string[]) => {
-            const r = await fetch(`/api/kjerne/saker/${sak}/vedlegg`, {
-              headers: { 'X-Project-ID': prosjekt },
-            });
-            return { status: r.status, kropp: await r.json() };
-          },
-          sti
-        );
-        const ubundne = (
-          (svar.kropp.vedlegg ?? []) as { filnavn: string; bundet_av_event_id: string | null }[]
-        )
-          .filter((v) => !v.bundet_av_event_id)
-          .map((v) => v.filnavn)
-          .sort();
-        console.log(`TE  ubundne vedlegg ${hva}: ${svar.status} ${JSON.stringify(ubundne)}`);
-        if (svar.status !== 200 || JSON.stringify(ubundne) !== JSON.stringify(forventet))
-          throw new Error(`Mellomlageret ${hva}: ventet ${JSON.stringify(forventet)}`);
-      };
+      const mellomlageret = mellomlageretFor(te, saksrute);
       const lastOpp = async (...navn: string[]) => {
         await te.locator('input[type=file]').setInputFiles(navn.map(pdf));
         for (const n of navn)
@@ -165,15 +376,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         await te.screenshot({ path: `${ut}/${navn}-390.png`, fullPage: true });
         await te.setViewportSize({ width: 1440, height: 900 });
       };
-      const slettinger = async (antall: number, handling: () => Promise<void>) => {
-        let slettet = 0;
-        const ferdig = te.waitForResponse(
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (r: any) => r.request().method() === 'DELETE' && r.status() === 200 && ++slettet === antall,
-          { timeout: 30_000 }
-        );
-        await Promise.all([ferdig, handling()]);
-      };
+      const slettinger = slettingerFor(te);
       const oppdater = () =>
         te.getByRole('button', { name: 'Oppdater påberopelse' }).first().click({ timeout: 30_000 });
 
@@ -2327,6 +2530,27 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await te.getByText('Skriv tittelen.').first().waitFor();
       await bilde(te, 'innlegg-te-mangler');
+      // #3329: «Fjern» og «Forkast utkast» sletter de ubundne vedleggene fra mellomlageret.
+      const mellomlageret = mellomlageretFor(te, saksrute);
+      const slettinger = slettingerFor(te);
+      await te.locator('input[type="file"]').setInputFiles(
+        ['Bilde 1.pdf', 'Bilde 2.pdf'].map((name) => ({
+          name,
+          mimeType: 'application/pdf',
+          buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+        }))
+      );
+      for (const n of ['Bilde 1.pdf', 'Bilde 2.pdf'])
+        await te.getByRole('button', { name: `Fjern ${n}` }).waitFor({ timeout: 30_000 });
+      await mellomlageret('etter opplastingen', ['Bilde 1.pdf', 'Bilde 2.pdf']);
+      await slettinger(1, () => te.getByRole('button', { name: 'Fjern Bilde 1.pdf' }).click());
+      await mellomlageret('etter «Fjern»', ['Bilde 2.pdf']);
+      await te.getByRole('button', { name: 'Forkast utkast' }).first().click();
+      await slettinger(1, () =>
+        te.getByRole('dialog').getByRole('button', { name: 'Forkast utkast' }).click()
+      );
+      await mellomlageret('etter «Forkast utkast»', []);
+      await te.getByRole('button', { name: 'Send innlegg' }).click();
       const t1 = 'Varselet om vederlagsjustering kom i tide';
       await te.getByLabel('Tittel').fill(t1);
       await te.getByLabel('Tekst').fill('Varselet ble sendt samme dag som tegningene kom.');
@@ -2761,7 +2985,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       // Overskriftene i skjemaet har ikke brevets nummer (LV-U89, svar A i #2719).
       const hindringenSomNr = (nr: number) =>
         bh.waitForFunction(
-          (i) => document.querySelectorAll('h3[id*="-sp-"]')[i]?.textContent?.trim() === 'Hindringen',
+          (i: number) => document.querySelectorAll('h3[id*="-sp-"]')[i]?.textContent?.trim() === 'Hindringen',
           nr - 1
         );
       await hindringen.getByRole('radio', { name: 'Ja' }).check();
@@ -3354,7 +3578,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       // Overskriften øverst, så kravene i posten og lenken til saken står i bildet (#3143).
       await bh
         .getByRole('heading', { level: 4, name: /V1/ })
-        .evaluate((e) => {
+        .evaluate((e: Element) => {
           e.scrollIntoView({ block: 'start' });
           window.scrollBy(0, -24);
         });

@@ -3,14 +3,15 @@
 # nginx-bildet og TS-serveren i registeret med `az acr build`, med taggen BILDETAG.
 #
 #   foer   kontrollerer at BILDETAG er lik HEAD og at arbeidstreet er rent, anvender
-#          migrasjonene med `npm run migrer` og bygger bildene som mangler, før Bicep
+#          migrasjonene med `npm run migrer:utrulling` og bygger bildene som mangler, før Bicep
 #          oppretter en ny revisjon med taggen. Feiler et steg, stopper azd.
 #   etter  hoppes over når taggen er «start» (førstegangsoppsett før hemmeligheter
 #          er lagt i Key Vault); ellers bygger den bildene som mangler.
 #
 # Tilkoblingsstrengen til migreringen er KOE_MIGRERING_TILKOBLING når den er satt,
 # ellers lages den av SQL_SERVER_FQDN og SQL_DATABASE fra utdataene, med Entra-
-# innlogging som identiteten som kjører. Den skrives ikke ut.
+# innlogging som identiteten som kjører. Den skrives ikke ut. Verktøyet skriver ut
+# tjeneren og basen, og stopper når strengen går til en annen base enn den i utdataene.
 #
 # FORHAANDSVISNING=1 hopper over begge fasene, for `azd provision --preview`.
 set -eu
@@ -61,16 +62,16 @@ kontroller_arbeidstre() {
 }
 
 migrer() {
+  if [ -z "${SQL_SERVER_FQDN:-}" ] || [ -z "${SQL_DATABASE:-}" ]; then
+    echo "SQL_SERVER_FQDN og SQL_DATABASE mangler i azd-miljøet. Kjør først med BILDETAG=start, eller hent utdataene med «azd env refresh»." >&2
+    exit 1
+  fi
   if [ -z "${KOE_MIGRERING_TILKOBLING:-}" ]; then
-    if [ -z "${SQL_SERVER_FQDN:-}" ] || [ -z "${SQL_DATABASE:-}" ]; then
-      echo "SQL_SERVER_FQDN og SQL_DATABASE mangler i azd-miljøet, og KOE_MIGRERING_TILKOBLING er ikke satt. Kjør først med BILDETAG=start, eller hent utdataene med «azd env refresh»." >&2
-      exit 1
-    fi
     KOE_MIGRERING_TILKOBLING="Server=tcp:${SQL_SERVER_FQDN},1433;Database=${SQL_DATABASE};Authentication=Active Directory Integrated;Encrypt=true"
   fi
-  export KOE_MIGRERING_TILKOBLING
+  export KOE_MIGRERING_TILKOBLING SQL_SERVER_FQDN SQL_DATABASE
   echo "Anvender migrasjonene fra $tag."
-  if ! npm run --silent migrer; then
+  if ! npm run --silent migrer:utrulling; then
     echo "Migreringen feilet. Utrullingen stopper før bildene bygges og taggen endres." >&2
     exit 1
   fi
