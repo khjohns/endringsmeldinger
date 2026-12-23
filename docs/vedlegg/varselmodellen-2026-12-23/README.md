@@ -1,0 +1,30 @@
+# Varselmodellen, tegnet del for del
+
+Tegningene til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.2026, lest på `5e55263`.
+De er en vurdering og ikke et vedtak. NS 8407 står med egne ord, sammen med vår tolkning.
+
+**Eksempelet er det samme i alle delene:** Totalentreprenøren finner fjell 1. oktober der det skulle vært
+løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgjør aldri om et varsel kom for sent.
+«For sent» er det byggherren gjør gjeldende.
+
+## 1. Justerte enhetspriser
+
+![Justerte enhetspriser](1-enhetspriser.png)
+
+## 2. Regningsarbeid
+
+![Regningsarbeid](2-regningsarbeid.png)
+
+## 3. Vederlagsjusteringen
+
+![Vederlagsjusteringen](3-vederlagsjustering.png)
+
+## 4. Det særskilte kravet
+
+![Det særskilte kravet](4-saerskilt-krav.png)
+
+## 5. Vederlaget samlet
+
+![Vederlaget samlet: varslene](5a-vederlaget-varslene.png)
+
+![Vederlaget samlet: eksempelet](5b-vederlaget-eksempelet.png)
