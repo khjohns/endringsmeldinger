@@ -452,7 +452,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
   it('sier hvilken kravpost det er, til posten er fjernet, og ikke om den når den tas med igjen', async () => {
     await vederlaget(medVederlagskravene, paabegynt());
     expect(setningen()).toMatch(
-      /står\. P2 er ikke med i kravet i brev \d+, men står i utkastet fordi du har endret den\.$/
+      /står\.\s+P2 er ikke med i kravet i brev \d+, men står i utkastet fordi du har endret den\.$/
     );
     await fireEvent.click(screen.getByRole('button', { name: 'Endre P2' }));
     await fireEvent.click(screen.getByRole('button', { name: 'Fjern posten' }));
