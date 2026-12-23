@@ -24,6 +24,7 @@ import {
   type Avhengigheter,
   type Kobling,
   type Kontraktsparter,
+  type Kontraktsteam,
   type NyFrist,
 } from '../registrering.ts';
 import { WEBHOOKHENDELSER } from '../webhook.ts';
@@ -353,13 +354,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
         nummer: 'E.1.2',
         navn: 'Tett bygg',
         dato: '2027-10-01',
+        fristtype: 'delfrist',
         dagmulktbelagt: true,
-        satsopplysninger: {
-          grunnlag: 'delens_verdi',
-          promille: 0.5,
-          minstebeloep: 1500,
-          delensVerdi: 4_000_000,
-        },
+        delensVerdi: 4_000_000,
       };
       const id = await settKontraktsfrist(drift.pool, k, ny, null);
       const [lest] = (await lesFristtabell(drift.pool, k)).frister;
@@ -375,11 +372,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
         .input('navn', 'Tett tak')
         .input('dato', '2027-10-01')
         .input('dagmulktbelagt', false)
-        .input('satsgrunnlag', null)
-        .input('promille', null)
-        .input('minstebeloep', null)
+        .input('fristtype', 'delfrist')
         .input('delens_verdi', null)
-        .input('beloep_per_dag', null)
         .execute('koe_drift.sett_kontraktsfrist');
       expect(await avvisning(utenLest)).toBe(ENDRET_AV_EN_ANNEN);
       expect((await lesFristtabell(drift.pool, k)).frister).toEqual([
@@ -536,7 +530,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
       await rettKobling(avhengigheter(), k, foerst.kobling, foerst.lest);
 
       const { lest, kobling } = await koblingen(k, { mappe: randomUUID(), team });
-      await endreKontraktsteam(avhengigheter(), k, { ...team, bh: [bh, nytt] });
+      await endreKontraktsteam(avhengigheter(), k, { ...team, bh: [bh, nytt] }, lest.team);
       expect(await nummeret(rettKobling(avhengigheter(), k, kobling, lest))).toBe(
         ENDRET_AV_EN_ANNEN
       );
@@ -547,11 +541,42 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('retting av det som er registrert (#3247)
       await rettKobling(avhengigheter(), k, { ...kobling, team: null }, lest);
       expect(await oversikten(k)).toMatchObject({ team: naa.team, mappe: kobling.mappe });
 
-      await endreKontraktsteam(avhengigheter(), k, team);
+      await endreKontraktsteam(avhengigheter(), k, team, naa.team);
       expect(await nummeret(rettKobling(avhengigheter(), k, kobling, naa))).toBe(
         ENDRET_AV_EN_ANNEN
       );
       expect((await oversikten(k)).team).toHaveLength(2);
+    });
+
+    // #3302: teamet den andre la til, skal ikke forsvinne, og et team den andre fjernet, skal ikke komme tilbake.
+    it.each([
+      ['lagt til et team', true],
+      ['fjernet et team', false],
+    ])('teamene endres ikke når en annen har %s siden de ble lest (#3302)', async (_, lagtTil) => {
+      const k = await kontrakt();
+      const [bh, te, nytt, andre] = Array.from({ length: 4 }, () => catendaId(randomUUID())!);
+      iCatenda = [bh, te, nytt, andre];
+      const lagre = (bhTeam: string[], lest: Kontraktsteam[]) =>
+        endreKontraktsteam(
+          avhengigheter(),
+          k,
+          { bh: bhTeam, te: [te], enTotalentreprenoer: true },
+          lest
+        );
+      await lagre(lagtTil ? [bh] : [bh, nytt], []);
+      const { team: lest } = await oversikten(k);
+      await lagre(lagtTil ? [bh, nytt] : [bh], lest);
+      const { team: naa } = await oversikten(k);
+
+      const avvist = lagtTil ? [bh, andre] : [bh, nytt, andre];
+      expect(await nummeret(lagre(avvist, lest))).toBe(ENDRET_AV_EN_ANNEN);
+      expect(await nummeret(lagre(avvist, []))).toBe(ENDRET_AV_EN_ANNEN);
+      expect((await oversikten(k)).team).toEqual(naa);
+      await lagre(
+        [...naa.filter((t) => t.contract_role === 'BH').map((t) => t.team_id), andre],
+        naa
+      );
+      expect((await oversikten(k)).team).toHaveLength(naa.length + 1);
     });
 
     it('endres den mens boardet opprettes, avvises lagringen med boardet som finnes', async () => {

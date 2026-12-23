@@ -280,6 +280,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
         frist_id: 7,
         navn: 'Tett bygg',
         dato: '2027-03-01',
+        fristtype: 'delfrist',
         dagmulktbelagt: false,
       })
     );

@@ -3,7 +3,7 @@
  * saker, for driften (G-3 i BF-54, #3246). Bare `koe_driftsrolle` kan kjøre prosedyren.
  */
 import { utenKontekst, type Pool } from './datalag.ts';
-import { fristtabell, type Fristrad, type Fristtabell } from './kontraktsfrister.ts';
+import { fristtabell, type Fristrad, type Fristtabell, type Satsrad } from './kontraktsfrister.ts';
 import type { Kontraktsparter, Kontraktsteam } from './registrering.ts';
 
 export type Oekonomistatus = 'aktiv' | 'parkert' | 'sperret' | 'avsluttet';
@@ -103,8 +103,13 @@ export interface Kontrakt {
 const navnPaa = <T extends string>(...par: [T, boolean][]): T[] =>
   par.filter(([, mangler]) => mangler).map(([navn]) => navn);
 
-function kontrakt(k: Kontraktrad, team: Kontraktsteam[], frister: Fristrad[]): Kontrakt {
-  const tabell = fristtabell([[{ kontraktssum: k.kontraktssum }], frister]);
+function kontrakt(
+  k: Kontraktrad,
+  team: Kontraktsteam[],
+  frister: Fristrad[],
+  satser: Satsrad[]
+): Kontrakt {
+  const tabell = fristtabell([[{ kontraktssum: k.kontraktssum }], satser, frister]);
   const utenTeam = (side: Kontraktsteam['contract_role']) =>
     !team.some((t) => t.contract_role === side);
   return {
@@ -159,10 +164,11 @@ function kontrakt(k: Kontraktrad, team: Kontraktsteam[], frister: Fristrad[]): K
 
 export async function lesKontraktsoversikt(pool: Pool): Promise<Kontrakt[]> {
   const svar = await utenKontekst(pool).execute('koe_drift.kontraktsoversikt');
-  const [kontrakter, team, frister] = svar.recordsets as unknown as [
+  const [kontrakter, team, frister, satser] = svar.recordsets as unknown as [
     Kontraktrad[],
     ({ prosjekt: string } & Kontraktsteam)[],
     ({ prosjekt: string } & Fristrad)[],
+    ({ prosjekt: string } & Satsrad)[],
   ];
   return kontrakter.map((k) =>
     kontrakt(
@@ -170,7 +176,8 @@ export async function lesKontraktsoversikt(pool: Pool): Promise<Kontrakt[]> {
       team
         .filter((t) => t.prosjekt === k.prosjekt)
         .map(({ team_id, contract_role }) => ({ team_id, contract_role })),
-      frister.filter((f) => f.prosjekt === k.prosjekt)
+      frister.filter((f) => f.prosjekt === k.prosjekt),
+      satser.filter((s) => s.prosjekt === k.prosjekt)
     )
   );
 }
