@@ -65,7 +65,7 @@
     type GjeldendeFrist,
   } from './fristoversikt';
   import { heleDager } from './fristsvar';
-  import { vedleggsgrense, vedleggskart } from './nysak';
+  import { vedleggskart, type VedleggForNySak } from './nysak';
   import {
     brevMedUtsagn,
     brevene,
@@ -91,6 +91,7 @@
 
   let {
     kjernesak,
+    grense,
     u,
     valg = $bindable(null),
     onbrevkontroll,
@@ -105,6 +106,8 @@
     onrett,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     /** Valgene står når TE går til brevkontrollen og tilbake. `null` fyller skjemaet fra saken. */
     valg?: Fristkravvalg | null;
@@ -491,7 +494,6 @@
         : []),
     ];
   });
-  const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
   const fristdatoer = $derived(new Map(kjernesak.fristdatoer.map((d) => [d.fristId, d])));
   const datoFor = (p: Fristpostvalg) =>
     typeof p.frist === 'number' ? (fristdatoer.get(p.frist) ?? null) : null;
