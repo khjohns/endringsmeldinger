@@ -240,6 +240,9 @@ export const TESTSAKER: Record<string, Testsak> = {
       await til(te, 'vederlag');
       await trykk(te, /^Oppdater krav/);
       await te.getByRole('button', { name: 'Se brevet før sending' }).first().waitFor(vent);
+      await trykk(te, 'Endre P1');
+      await te.getByRole('textbox', { name: /^Beløpet du krever/ }).fill('75000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
       await til(te, 'vederlag');
       await kontroller('TE  utkastene ved siden av hverandre', (await kortene(te)).length, 2);
       await bilder(te, 'korrespondanse-to-utkast-te');
@@ -258,17 +261,21 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('radio', { name: /^Fast sum/ }).check();
       await te.getByRole('textbox', { name: /^Beløpet du krever/ }).fill('30000');
       await te.getByRole('button', { name: 'Ferdig' }).click();
+      await trykk(te, 'Endre P1');
+      await te.getByRole('button', { name: 'Trekk P1' }).click();
       await trykk(te, 'Legg til kravet');
       await te.getByText('Kravet er lagt til.').waitFor(vent);
       await kontroller('TE  utkastene etterpå', await kortene(te), [
-        'Legg til korrespondanse: totalentreprenørens e-post av 20. oktober 2026',
         'Krav om vederlagsjustering',
+        'Legg til korrespondanse: totalentreprenørens e-post av 20. oktober 2026',
       ]);
       await bilder(te, 'korrespondanse-lagt-til-te');
       // TEs påbegynte krav følger kravet i e-posten og kan sendes (spørsmål 53 i #1065).
       await fortsett(te, /^Krav om vederlagsjustering$/);
       await te.getByText('Utkastet er oppdatert med kravet i', { exact: false }).waitFor(vent);
       await te.getByText('Ekstra avstivning').first().waitFor(vent);
+      // P1 er trukket i e-posten og endret av TE (svaret 23.12 i #3342).
+      await te.getByText(/P1 er ikke med i kravet i .*, men står i utkastet/).waitFor(vent);
       await bilder(te, 'korrespondanse-oppdatert-te');
       await axe(te, 'på det oppdaterte kravet');
       await trykk(te, 'Se brevet før sending');

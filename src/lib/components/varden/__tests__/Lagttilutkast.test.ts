@@ -210,7 +210,19 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
     await trykk(/^Oppdater kravet|^Krev /);
     expect(screen.getAllByRole('button', { name: HOVEDLINJER.seBrevet }).length).toBeGreaterThan(0);
     await til('vederlag');
-    expect(screen.getAllByRole('region', { name: 'Utkast' })).toHaveLength(2);
+    // TEs eget utkast står først, også når det er åpnet sist eller først.
+    const kortene = () =>
+      screen
+        .getAllByRole('region', { name: 'Utkast' })
+        .map((k) => within(k).getByRole('heading').textContent!.includes('e-post'));
+    expect(kortene()).toEqual([false, true]);
+    await fireEvent.click(
+      within(screen.getAllByRole('region', { name: 'Utkast' })[1]!).getByRole('button', {
+        name: FORTSETT,
+      })
+    );
+    await til('vederlag');
+    expect(kortene()).toEqual([false, true]);
     // Kvitteringen skiller TEs eget utkast fra kravet som legges til.
     await fireEvent.click(
       within(

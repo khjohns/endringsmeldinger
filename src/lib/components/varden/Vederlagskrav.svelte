@@ -131,7 +131,7 @@
     type Oppgjoersvalg,
     type Varselvalg,
   } from './vederlagskrav';
-  import { oppdatertVederlagskrav } from './oppdatertkrav';
+  import { fjernetFraUtkastet, oppdatertVederlagskrav } from './oppdatertkrav';
 
   let {
     kjernesak,
@@ -338,6 +338,7 @@
   async function fjernNy(p: Kravpostvalg) {
     if (!lagtTil) fjernVarselvalget(v, p.noekkel);
     v.poster = v.poster.filter((q) => q !== p);
+    fjernetFraUtkastet(v, p.id);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
@@ -375,6 +376,7 @@
   async function fjernSaerskilt() {
     if (!lagtTil) fjernVarselvalget(v, '34.1.3');
     v.saerskilt = null;
+    fjernetFraUtkastet(v, SAERSKILT);
     saerskiltAapen = false;
     await fokuser(() => document.getElementById(id('legg-til-saerskilt')));
   }
@@ -1282,6 +1284,11 @@
         : null}
   {lagtTil}
   oppdatertMed={brevMed(u.spor.vederlag.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
+  staarEndret={(v.staar ?? []).flatMap((x) => {
+    if (x === SAERSKILT) return [KRAVSKJEMA.saerskiltBestemt];
+    const p = v.poster.find((q) => q.id === x);
+    return p ? [navnet(p)] : [];
+  })}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}

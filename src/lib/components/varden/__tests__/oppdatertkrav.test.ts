@@ -13,6 +13,7 @@ import { medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { fristkravet, nyFristpost, startvalg as fristvalg } from '../fristkrav';
 import { oppdatertFristkrav, oppdatertVederlagskrav } from '../oppdatertkrav';
 import {
+  SAERSKILT,
   nyKravpost,
   startvalg as vederlagsvalg,
   vederlagskravet,
@@ -78,6 +79,8 @@ describe('det påbegynte vederlagskravet', () => {
       [null, 'Pumping', '5 000'],
     ]);
     expect(ny.forbehold).toBe('Forbeholdet.');
+    // Posten det nye kravet ikke har, og som står fordi TE har endret den (svaret 23.12 i #3342).
+    expect(ny.staar).toEqual([p2]);
     const sendt = kravposterI(u(sendes(naa, ny)).spor.vederlag.gjeldendeKrav!);
     expect(sendt.map((p) => p.beloep)).toEqual([75000, 10000, 5000]);
     expect(sendt[1]!.id).toBe(p2);
@@ -87,6 +90,7 @@ describe('det påbegynte vederlagskravet', () => {
     const naa = vederlag(foer, [tilbud('Riving', 60000, p1)], { trekker: [p2] });
     const uroert = vederlagsvalg(u(foer));
     expect(postene(oppdatertVederlagskrav(uroert, u(naa)))).toEqual([[p1, 'Riving', '60 000']]);
+    expect(oppdatertVederlagskrav(uroert, u(naa)).staar).toEqual([]);
     const trukket = vederlagsvalg(u(foer));
     trukket.poster[1]!.trukket = true;
     expect(postene(oppdatertVederlagskrav(trukket, u(naa)))).toEqual([[p1, 'Riving', '60 000']]);
@@ -124,6 +128,33 @@ describe('det påbegynte vederlagskravet', () => {
     expect(oppdatertVederlagskrav(v, u(naa)).saerskilt!.beloep).toMatch(/^9\s000$/);
     v.saerskilt!.beloep = '7 000';
     expect(oppdatertVederlagskrav(v, u(naa)).saerskilt!.beloep).toBe('7 000');
+  });
+
+  it('en post TE har tatt med igjen selv, er ikke en post TE har endret, og en post som står, står også etter neste krav (svaret 23.12 i #3342)', () => {
+    const uten2 = vederlag(foer, [tilbud('Riving', 60000, p1)], { trekker: [p2] });
+    const igjen = vederlagsvalg(u(uten2));
+    igjen.poster.push({ ...vederlagsvalg(u(foer)).poster[1]! });
+    const nestUten2 = vederlag(uten2, [tilbud('Riving', 70000, p1)]);
+    expect(oppdatertVederlagskrav(igjen, u(nestUten2)).staar).toEqual([]);
+
+    const v = vederlagsvalg(u(foer));
+    v.poster[1]!.beloep = '12 000';
+    const etterDetFoerste = oppdatertVederlagskrav(v, u(uten2));
+    expect(oppdatertVederlagskrav(etterDetFoerste, u(nestUten2)).staar).toEqual([p2]);
+  });
+
+  it('den særskilte vederlagsjusteringen TE har endret, står når det nye kravet ikke har den (svaret 23.12 i #3342)', () => {
+    const poster = [tilbud('Riving', 60000)];
+    const med = vederlag(medGrunnlag, poster, {
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } },
+    });
+    const id = kravposterI(u(med).spor.vederlag.gjeldendeKrav!)[0]!.id;
+    const naa = vederlag(med, [tilbud('Riving', 60000, id)], {
+      trekker_saerskilt: ['produktivitet'],
+    });
+    const v = vederlagsvalg(u(med));
+    v.saerskilt!.beloep = '7 000';
+    expect(oppdatertVederlagskrav(v, u(naa)).staar).toEqual([SAERSKILT]);
   });
 
   it('er gjeldende krav det samme, er utkastet uendret', () => {
@@ -171,6 +202,7 @@ describe('det påbegynte fristkravet', () => {
       [f2, 'Ferdigstillelse', '25'],
       [null, 'Egen frist', '3'],
     ]);
+    expect(ny.staar).toEqual([f2]);
     const sendt = u(skrevet(naa, 'TE', fristkravet(ny) as Parameters<typeof skrevet>[2]));
     expect(innholdIFristen(sendt.spor.frist.gjeldendeKrav!).frister.map((f) => f.dager)).toEqual([
       12, 25, 3,

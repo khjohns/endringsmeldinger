@@ -56,7 +56,7 @@
     type Fristkravvalg,
     type Fristpostvalg,
   } from './fristkrav';
-  import { oppdatertFristkrav } from './oppdatertkrav';
+  import { fjernetFraUtkastet, oppdatertFristkrav } from './oppdatertkrav';
   import {
     gjeldendeFrist,
     kravetOgSvaretIFristen,
@@ -156,6 +156,9 @@
       }
     }
   });
+  /** Bare en frist i forrige versjon kan trekkes. En annen fjernes fra utkastet. */
+  const iForrige = (p: Fristpostvalg) =>
+    utgangspunkt !== null && innholdIFristen(utgangspunkt).frister.some((f) => f.id === p.id);
   // En frist som var registrert i forrige versjon, er fast. En som ikke var det, kan byttes med en
   // frist i fristtabellen (`fristeneStrider` i kjernen).
   const fastFrist = (p: Fristpostvalg) =>
@@ -548,6 +551,7 @@
   async function fjern(p: Fristpostvalg) {
     const i = v.frister.indexOf(p);
     v.frister.splice(i, 1);
+    fjernetFraUtkastet(v, p.id);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
@@ -801,7 +805,7 @@
       )}
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
-        {#if p.id !== null}
+        {#if iForrige(p)}
           <Knapp variant="lenke" iFlukt dempet onclick={() => trekk(p)}
             >{FRISTKRAV.trekkTekst}</Knapp
           >
@@ -896,6 +900,12 @@
   oppdatertMed={varsel
     ? null
     : brevMed(u.spor.frist.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
+  staarEndret={(v.staar ?? []).flatMap((x) => {
+    const p = v.frister.find((q) => q.id === x);
+    if (!p) return [];
+    const d = delene(p);
+    return [d.navn ? FRISTKRAV.omtale(d.nummer, d.navn) : navnet(p)];
+  })}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}
