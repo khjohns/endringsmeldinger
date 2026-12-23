@@ -47739,6 +47739,71 @@ tekst = '''
 Som A, men bare når ingen saker er åpne.'''
 
 [[gruppe.vedtak]]
+id = "DL-U21"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3282"]
+klasse = "vedtak"
+beslutningsdel = "punkt 5, om beskjeden til brukeren og varselet til driften"
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12, ordrett ([8000609025](https://github.com/khjohns/endringsmeldinger/issues/3282#issuecomment-8000609025)):
+
+**I dag:** Løsningen spør Catenda om hvem som er på hvilken side, hver gang noen åpner eller sender noe i en sak. Svarer ikke Catenda, kan partene verken lese saken eller sende brev.
+
+**Hva skal gjelde når Catenda ikke svarer?**
+
+| | Løsningen gjør | Koster |
+| --- | --- | --- |
+| **A** | Ingenting, som i dag | En part med frist samme dag må varsle på annen måte, for eksempel e-post, og legge det til etterpå |
+| **B (anbefalt)** | Bruker den sist kjente siden i inntil 72 timer. Partene kan lese og sende varsler, krav og svar, men ikke aksept, trekk eller endringsordre | En som nettopp er fjernet, kan i den tiden lese nye brev og sende et varsel for sin gamle side |
+| **C** | Som B, men alt kan sendes | En som nettopp er fjernet, kan også binde parten, for eksempel med en aksept |
+| **D** | Bare lesing | Fristen kan fortsatt gå tapt |
+
+Hvorfor B: En tapt frist kan ikke rettes opp etterpå. Et varsel som ikke skulle vært sendt, kan spores og bestrides. En aksept, et trekk eller en endringsordre kan derimot stort sett vente til Catenda er oppe igjen.
+
+Dette gjelder uansett med B:
+- Den lagrede siden brukes bare når Catenda ikke svarer, aldri når Catenda har svart at personen ikke har tilgang.
+- Interne notater, utkast og intern godkjenning forblir stengt. De krever at teamet er bekreftet.
+- Brukeren får beskjed, og driften varsles.
+
+Det B ikke løser:
+- Den som må logge inn på nytt, kommer ikke inn, fordi innloggingen går gjennom Catenda. Det skjer etter 24 timer uten bruk. En kort rutine for å varsle på annen måte trengs derfor uansett.
+- Byggherrens svar som krever intern godkjenning, må også vente. Det rammer byggherren mer enn totalentreprenøren.
+
+Sterkest imot: En som fjernes på grunn av en konflikt, beholder tilgangen i inntil tre døgn hvis Catenda faller ut samtidig. De 72 timene er et skjønn som dekker en helg.
+
+B endrer et vedtak (DL-U17), som sier at ingenting vises når teamet ikke er bekreftet. Løsningen må også ha en egen sikkerhetsgjennomgang.
+
+Velger du A, B, C eller D? Er 72 timer en grei grense?'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «Catenda: B» ([8000609025](https://github.com/khjohns/endringsmeldinger/issues/3282#issuecomment-8000609025)). Grensen på 72 timer sto i alternativ B og er ikke kommentert for seg.'''
+forhold = [{ art = "endrer", vedtak = "dl-u17" }, { art = "snevrer inn", vedtak = "dl-u17" }]
+folge = '''
+**Endrer:** DL-U17 punkt 1, siste setning, om at ingenting vises når teamet ikke er bekreftet. Setningen gjelder fortsatt når Catenda avviser oppslaget, når de 72 timene er gått, og når Catenda aldri har bekreftet en side for personen. **Snevrer inn:** DL-U17 punkt 8, som etter ordlyden lar alle handle når synkroniseringen feiler. Svarer ikke Catenda på hvilken side personen er på, gjelder punkt 1–4 her. Punkt 8 står når bare medlemslisten ikke kan hentes. **Står:** DL-U17 punkt 6, 9 og 10 går foran: når løsningen har registrert at tilgangen er borte, når koblingen til Catenda er endret, og når kontrakten er inaktiv. DL-U4: Siden må være entydig, og brevet står uten team når teamet ikke er bekreftet. LV-U86 punkt 1 og 4: Brevet er sendt når det er lagret i løsningen. LV-U16 og LV-U94: Er leveringen til Catenda stanset, sier visningen at brevet bør sendes utenfor løsningen. Leserollen er ikke berørt. Hvor gammel medlemslisten kan bli, hører til B-09. **Lest ut av svaret, og ikke oppdragsgivers ord:** (a) Byggherrens svar på forholdet, vederlaget og fristen krever intern godkjenning etter GFK-U34 punkt 1 og 2. De kan derfor ikke sendes mens Catenda ikke svarer. (b) Nye vedlegg er en del av utkastet til de er sendt. (c) Å trekke en kravpost i en ny kravversjon (OV-U115 punkt 21) er et trekk. (d) Har Catenda avvist oppslaget og så sluttet å svare, er det fortsatt stengt, også når siden var bekreftet før det. (e) Har personen byttet side, og har Catenda bekreftet det, gjelder den nye siden. (f) Et krav med lavere beløp er et krav og ikke et trekk. En aksept, en endringsordre eller et svar som er sendt utenfor løsningen, kan ikke legges til. (g) Innsnevringen av DL-U17 punkt 8. **Ikke avgjort her:** når de 72 timene starter, innlegg, korrespondanse med registreringsbrevet, forespørselen etter punkt 33.6.2, retting av datoer og av et krav til dokumentasjon, og hva som skjer med et brev som ligger til intern godkjenning når varselet sendes på nytt. Handlingene som ikke er avgjort, krever at Catenda har bekreftet siden, som før. [Tabellen og tegningen](../vedtaksregister/vurdering-naar-catenda-ikke-svarer-2026-12-23.md) viser hva hver part kan gjøre. Vedtaksteksten gjelder ved motstrid. Bygges i #3282.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ingenting, som i dag. Koster: En part med frist samme dag må varsle på annen måte, for eksempel e-post, og legge det til etterpå.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+1. Svarer ikke Catenda når løsningen skal bekrefte hvilken side en person er på i et prosjekt, bruker løsningen den siden Catenda sist bekreftet for personen i prosjektet, i inntil 72 timer. 2. Personen kan da lese sakene og brevene og sende varsler, krav og svar for den siden, men ikke aksept, trekk eller endringsordre. En kravpost kan heller ikke trekkes. 3. Det siste Catenda svarte, går foran, også når Catenda så slutter å svare. Har Catenda svart at personen ikke har tilgang, eller er siden ikke entydig, vises ingenting, og ingenting kan sendes. Det samme gjelder når Catenda avviser oppslaget. 4. Interne notater, utkast, nye vedlegg og intern godkjenning er stengt til Catenda har bekreftet teamet. Et brev som ligger til intern godkjenning, kan heller ikke tas tilbake, og byggherrens svar som krever intern godkjenning, må vente. 5. Brukeren får beskjed om at Catenda ikke svarer, og driften varsles. 6. Ellers gjelder DL-U17, også punkt 6, 9 og 10.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Som B, men alt kan sendes. Koster: En som nettopp er fjernet, kan også binde parten, for eksempel med en aksept.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "D"
+tekst = '''
+Bare lesing. Koster: Fristen kan fortsatt gå tapt.'''
+
+[[gruppe.vedtak]]
 id = "EO-U70"
 dato = 2026-12-22
 hvem = "oppdragsgiver"
