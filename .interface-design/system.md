@@ -70,7 +70,8 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
     sakslisten, saken, «Ny sak» og skjemaene. Den har kombinasjonsmerket, en loddrett skillelinje og
     prosjektnavnet med `ArrowLeftRight` som går til prosjektvelgeren, og brukermenyen til høyre
     (#2966, #2967 valg 2, #2987, #2992). Den er 60 px høy, med en nedre kant på 1 px og ingen kant over
-    (oppdragsgiver 18.12). Prosjektvelgeren
+    (oppdragsgiver 18.12). Har brukeren ikke navn, står «Bruker uten navn», med `User` i ringen i
+    stedet for initialene (oppdragsgiver 23.12, #3372). Prosjektvelgeren
     har ikke prosjektnavn. Har brukeren ett prosjekt, står navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
     861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
   - **Fanene «Saker» og «Rapport»** står rett under topplinja på sakslisten og rapporten, 44 px høye

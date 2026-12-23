@@ -87,7 +87,6 @@
      ["project_id", "nvarchar(100)", "NOT NULL"],
      ["user_id", "uniqueidentifier", "NOT NULL"],
      ["catenda_subject", "nvarchar(32)", "NOT NULL"],
-     ["user_email", "nvarchar(320)", "NOT NULL"],
      ["display_name", "nvarchar(400)", "NOT NULL"],
      ["role", "nvarchar(10)", "NOT NULL"],
      ["viewer_override", "bit", "NOT NULL"],
@@ -141,7 +140,6 @@
    "koe.app_users": {
     "kolonner": [
      ["id", "uniqueidentifier", "NOT NULL"],
-     ["email", "nvarchar(320)", "NOT NULL"],
      ["name", "nvarchar(400)", "NOT NULL"],
      ["created_at", "datetime2(3)", "NOT NULL"]
     ],

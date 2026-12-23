@@ -32,17 +32,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
     await base?.slett();
   }, 60_000);
 
-  function catendaIdentitet(s: string | null, epost = '', navn = '', bruker?: string) {
+  function catendaIdentitet(s: string | null, navn = '', bruker?: string) {
     const r = base.pool
       .request()
       .input('subjekt', sql.NVarChar(400), s)
-      .input('epost', sql.NVarChar(320), epost)
       .input('navn', sql.NVarChar(400), navn)
       .output('bruker', sql.UniqueIdentifier);
     if (!bruker) return r.execute('koe_api.catenda_identitet');
     return r.query(
       `EXECUTE AS USER = '${bruker}';
-       BEGIN TRY EXEC koe_api.catenda_identitet @subjekt, @epost, @navn, @bruker OUTPUT; END TRY
+       BEGIN TRY EXEC koe_api.catenda_identitet @subjekt, @navn, @bruker OUTPUT; END TRY
        BEGIN CATCH REVERT; THROW; END CATCH;
        REVERT;`
     );
@@ -75,7 +74,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
     await tx.begin();
     const foerste = await new sql.Request(tx)
       .input('subjekt', sql.NVarChar(400), s)
-      .input('epost', sql.NVarChar(320), '')
       .input('navn', sql.NVarChar(400), '')
       .output('bruker', sql.UniqueIdentifier)
       .execute('koe_api.catenda_identitet');
@@ -120,7 +118,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       .input('issuer', issuer)
       .input('subjekt', randomUUID())
       .query(
-        "DECLARE @u uniqueidentifier; EXEC koe.resolve_identity N'entra', @issuer, @subjekt, N'', N'', @u OUTPUT;"
+        "DECLARE @u uniqueidentifier; EXEC koe.resolve_identity N'entra', @issuer, @subjekt, N'', @u OUTPUT;"
       )
       .then(
         () => undefined,
@@ -161,15 +159,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
     }
   });
 
-  it('en tom e-post eller et tomt navn skriver ikke over det som står', async () => {
+  it('basen har ingen kolonne og ingen parameter for e-posten til en bruker (#3372)', async () => {
+    const svar = await base.pool.request().query<{ navn: string }>(
+      `SELECT CONCAT(OBJECT_SCHEMA_NAME(o.object_id), N'.', o.name, N'.', x.name) AS navn
+         FROM sys.objects o
+         JOIN (SELECT object_id, name FROM sys.columns
+               UNION ALL SELECT object_id, name FROM sys.parameters) x ON x.object_id = o.object_id
+        WHERE o.is_ms_shipped = 0 AND (x.name LIKE N'%mail%' OR x.name LIKE N'%epost%')`
+    );
+    // Kontaktopplysningen for parten, ikke for en bruker.
+    expect(svar.recordset.map((r) => r.navn)).toEqual(['koe.partsopplysninger.epost']);
+  });
+
+  it('et tomt navn skriver ikke over det som står', async () => {
     const s = subjekt();
-    const { output } = await catendaIdentitet(s, 'a@b.no', 'Navn');
-    await catendaIdentitet(s, '', '');
+    const { output } = await catendaIdentitet(s, 'Navn');
+    await catendaIdentitet(s, '');
     const svar = await base.pool
       .request()
       .input('id', sql.UniqueIdentifier, output.bruker)
-      .query('SELECT email, name FROM koe.app_users WHERE id = @id');
-    expect(svar.recordset).toEqual([{ email: 'a@b.no', name: 'Navn' }]);
+      .query('SELECT name FROM koe.app_users WHERE id = @id');
+    expect(svar.recordset).toEqual([{ name: 'Navn' }]);
   });
 
   it.each([
@@ -215,7 +225,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
       .input('provider', sql.NVarChar(16), 'catenda')
       .input('issuer', sql.NVarChar(400), issuer)
       .input('subject', sql.NVarChar(400), s)
-      .input('email', sql.NVarChar(320), '')
       .input('name', sql.NVarChar(400), '')
       .output('user_id', sql.UniqueIdentifier)
       .execute('koe.resolve_identity')
@@ -225,21 +234,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('identiteten i SQL Server', () => {
 
   it('kjøretiden kan kalle den smale inngangen', async () => {
     const s = subjekt();
-    await catendaIdentitet(s, '', '', 'koe_runtime_prove');
+    await catendaIdentitet(s, '', 'koe_runtime_prove');
     expect(await antall(s)).toEqual({ identiteter: 1, brukere: 1 });
   });
 
   it.each([
     [
       'den generelle prosedyren',
-      "DECLARE @u uniqueidentifier; EXEC koe.resolve_identity N'catenda', N'x', N'y', N'', N'', @u OUTPUT;",
+      "DECLARE @u uniqueidentifier; EXEC koe.resolve_identity N'catenda', N'x', N'y', N'', @u OUTPUT;",
     ],
     ['brukerne', 'SELECT * FROM koe.app_users;'],
     ['identitetene', 'SELECT * FROM koe.app_identities;'],
     ['medlemskapet', 'SELECT * FROM koe.app_project_memberships;'],
     ['kontraktsteamene', 'SELECT * FROM koe.catenda_contract_teams;'],
     ['historikken', 'SELECT * FROM koe_migrering.historikk;'],
-    ['å skrive en bruker', "INSERT koe.app_users (id, email, name) VALUES (NEWID(), N'', N'');"],
+    ['å skrive en bruker', "INSERT koe.app_users (id, name) VALUES (NEWID(), N'');"],
   ])('kjøretiden avvises ved %s (229)', async (_, setning) => {
     const feil = await base.pool
       .request()

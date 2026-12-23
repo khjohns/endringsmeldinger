@@ -150,9 +150,9 @@ def test_vakta_melder_nokkelkolonne_uten_relasjon_eller_begrunnelse(kilder):
 
     endret = {
         **kilder["relasjoner"],
-        "uten_relasjon": _uten(kilder["relasjoner"]["uten_relasjon"], kolonne="koe.app_users.email"),
+        "uten_relasjon": _uten(kilder["relasjoner"]["uten_relasjon"], kolonne="koe.projects.organisasjon_id"),
     }
-    assert any(f.startswith("koe.app_users.email:") for f in rel.valider(endret, kilder["katalog"]))
+    assert any(f.startswith("koe.projects.organisasjon_id:") for f in rel.valider(endret, kilder["katalog"]))
 
 
 def test_vakta_melder_kolonne_som_ikke_finnes(kilder):

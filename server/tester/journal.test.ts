@@ -41,7 +41,7 @@ const LAGRET_BREV = 51002;
  * en ny tabell i `koe` får triggeren eller en linje her.
  */
 const UTEN_TRIGGER: Record<string, string> = {
-  app_users: 'E-post og navn oppdateres av koe.resolve_identity.',
+  app_users: 'Navnet oppdateres av koe.resolve_identity.',
   projects: 'Prosjektet kan bli inaktivt (is_active).',
   samleprosjekt: 'Driften retter opplysningene om prosjektet (#3244).',
   sak_aapen: 'Skrivingen oppdaterer om saken er åpen, for tallet drift ser (DL-U20, #3233).',
@@ -116,8 +116,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('journalen i SQL Server', () => {
         INSERT koe.projects (id, name, organisasjon_id, is_active)
         VALUES (@p1, N'P1', N'org', 1), (@p2, N'P2', N'org', 1);
         INSERT koe.app_project_memberships
-          (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
-        VALUES (@p1, @bruker, REPLICATE(N'b', 32), N'', N'', N'member', 0, 1);
+          (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
+        VALUES (@p1, @bruker, REPLICATE(N'b', 32), N'', N'member', 0, 1);
         INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
         VALUES (@p1, @team, N'TE');
         INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active)

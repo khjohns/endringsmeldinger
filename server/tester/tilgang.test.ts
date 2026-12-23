@@ -77,7 +77,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
     for (const navn of Object.keys(b) as (keyof typeof b)[])
       b[navn] = await catendaBruker(base.pool);
     const medlem = (p: string, u: string, leser = 0, aktiv = 1, rolle = 'member') =>
-      `(N'${p}', '${u}', N'${team()}', N'', N'', N'${rolle}', ${leser}, ${aktiv})`;
+      `(N'${p}', '${u}', N'${team()}', N'', N'${rolle}', ${leser}, ${aktiv})`;
     await base.pool.request().batch(`
       CREATE USER ${KJOERETID} WITHOUT LOGIN;
       ALTER ROLE koe_runtime ADD MEMBER ${KJOERETID};
@@ -89,7 +89,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       INSERT koe.samleprosjekt (id, registrert_navn) VALUES (@samleprosjekt, N'Felles');
       UPDATE koe.projects SET samleprosjekt_id = @samleprosjekt;
       INSERT koe.app_project_memberships
-        (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
+        (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
       VALUES ${[
         medlem(P1, b.te),
         medlem(P1, b.kollega),
@@ -1047,10 +1047,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       await base.pool.request().batch(`
         INSERT koe.projects (id, name, organisasjon_id, is_active) VALUES (N'${GP}', N'P4', N'org', 1);
         INSERT koe.app_project_memberships
-          (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
-        VALUES (N'${P1}', '${g.deaktiveres}', N'${team()}', N'', N'', N'member', 0, 1),
-               (N'${GP}', '${g.gp}', N'${team()}', N'', N'', N'member', 0, 1),
-               (N'${GP}', '${b.te}', N'${team()}', N'', N'', N'member', 0, 1);
+          (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
+        VALUES (N'${P1}', '${g.deaktiveres}', N'${team()}', N'', N'member', 0, 1),
+               (N'${GP}', '${g.gp}', N'${team()}', N'', N'member', 0, 1),
+               (N'${GP}', '${b.te}', N'${team()}', N'', N'member', 0, 1);
         INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
         VALUES (N'${GP}', N'${TE_GP}', N'TE');
         INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active) VALUES (N'${GP}', NEWID(), NEWID(), NEWID(), 1);`);

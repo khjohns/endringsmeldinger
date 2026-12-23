@@ -150,7 +150,6 @@ interface Medlemsrad {
   project_id: string;
   user_id: string;
   catenda_subject: string;
-  user_email: string;
   display_name: string;
   role: 'admin' | 'member';
   viewer_override: boolean;
@@ -163,7 +162,6 @@ const medlemmet = (m: Medlemsrad) => ({
   id: m.user_id.toLowerCase(),
   project_id: m.project_id,
   user_id: m.user_id.toLowerCase(),
-  user_email: m.user_email,
   display_name: m.display_name,
   created_at: m.created_at.toISOString(),
   updated_at: m.updated_at.toISOString(),

@@ -85,7 +85,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       medlemmer: async () =>
         [o.te, o.bh, o.utenTeam].map((b) => ({
           subjekt: catendaId(b.subjekt)!,
-          epost: `${b.id}@test.example`,
           navn: 'Testbruker',
           rolle: 'member' as const,
         })),
@@ -190,8 +189,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
 
   const brukerrader = async () =>
     (
-      await somEier<{ id: string; email: string; name: string; subject: string | null }>(
-        `SELECT LOWER(CONVERT(nvarchar(36), u.id)) AS id, u.email, u.name, i.subject
+      await somEier<{ id: string; name: string; subject: string | null }>(
+        `SELECT LOWER(CONVERT(nvarchar(36), u.id)) AS id, u.name, i.subject
            FROM koe.app_users u LEFT JOIN koe.app_identities i ON i.user_id = u.id
           ORDER BY u.id, i.subject`,
         {}
@@ -668,7 +667,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
           ...(await innboks.medlemmer(c)),
           ...nye.map((s) => ({
             subjekt: s,
-            epost: `${s}@test.example`,
             navn: 'Testbruker',
             rolle: 'member' as const,
           })),

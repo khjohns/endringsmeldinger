@@ -52,12 +52,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
     for (const navn of Object.keys(b) as (keyof typeof b)[])
       b[navn] = await catendaBruker(base.pool);
     const medlem = (p: string, u: string) =>
-      `(N'${p}', '${u}', N'${heks()}', N'', N'', N'member', 0, 1)`;
+      `(N'${p}', '${u}', N'${heks()}', N'', N'member', 0, 1)`;
     await base.pool.request().batch(`
       INSERT koe.projects (id, name, organisasjon_id, is_active)
       VALUES (N'${P1}', N'P1', N'org', 1), (N'${P2}', N'P2', N'org', 1);
       INSERT koe.app_project_memberships
-        (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
+        (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
       VALUES ${[medlem(P1, b.te), medlem(P1, b.bh), medlem(P2, b.p2)].join(', ')};
       INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
       VALUES (N'${P1}', N'${TE1}', N'TE'), (N'${P1}', N'${BH1}', N'BH'), (N'${P2}', N'${TE_P2}', N'TE');

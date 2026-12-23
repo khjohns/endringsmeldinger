@@ -21,8 +21,8 @@ const { default: Velger } = await import('../../../../routes/+page.svelte');
 const { load: prosjektLoad } = await import('../../../../routes/[prosjektId]/+layout.ts');
 const { default: Prosjektlayout } = await import('../../../../routes/[prosjektId]/+layout.svelte');
 
-const INGRID = { id: 'bruker-a', email: 'a@example.no', name: 'Ingrid Berg' };
-const ANDRE = { id: 'bruker-b', email: 'b@example.no', name: 'Ola Nordmann' };
+const INGRID = { id: 'bruker-a', name: 'Ingrid Berg' };
+const ANDRE = { id: 'bruker-b', name: 'Ola Nordmann' };
 
 function prosjekt(
   id: string,

@@ -64,7 +64,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
 
   async function medSesjon(navn: string): Promise<Testbruker> {
     const id = randomUUID();
-    await eier((r) => settInn(r, 'app_users', { id, email: `${id}@test.example`, name: navn }));
+    await eier((r) => settInn(r, 'app_users', { id, name: navn }));
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, id);
     return { id, subjekt: '', token: ny.token, csrf: ny.csrfToken };
   }
@@ -75,7 +75,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
         project_id: o.prosjekt.id,
         user_id: id,
         catenda_subject: catendaId(randomUUID()),
-        user_email: `${id}@test.example`,
         display_name: 'Godkjenner',
         role: 'member',
         viewer_override: false,
@@ -719,12 +718,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     const leser = randomUUID();
     const subjekt = randomUUID();
     await eier(async (r) => {
-      await settInn(r, 'app_users', { id: leser, email: `${leser}@test.example`, name: 'Leser' });
+      await settInn(r, 'app_users', { id: leser, name: 'Leser' });
       await settInn(r, 'app_project_memberships', {
         project_id: o.prosjekt.id,
         user_id: leser,
         catenda_subject: catendaId(subjekt),
-        user_email: `${leser}@test.example`,
         display_name: 'Leser',
         role: 'member',
         viewer_override: false,

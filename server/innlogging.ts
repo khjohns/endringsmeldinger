@@ -241,7 +241,6 @@ const utilgjengelig = (): Svar => [
 export async function catendaIdentitet(pool: Pool, bruker: CatendaBruker): Promise<string> {
   const svar = await utenKontekst(pool)
     .input('subjekt', sql.NVarChar(400), bruker.subjekt)
-    .input('epost', sql.NVarChar(320), bruker.epost)
     .input('navn', sql.NVarChar(400), bruker.navn)
     .output('bruker', sql.UniqueIdentifier)
     .execute('koe_api.catenda_identitet');

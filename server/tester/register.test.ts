@@ -177,12 +177,11 @@ describe('registeret over inngangene', () => {
 async function adminI(o: Oppsett, leser: boolean): Promise<Testbruker> {
   const b = { id: randomUUID(), subjekt: randomUUID(), token: randomUUID(), csrf: randomUUID() };
   const eier = () => o.datalag.base.pool.request();
-  await settInn(eier, 'app_users', { id: b.id, email: `${b.id}@test.example`, name: 'Admin' });
+  await settInn(eier, 'app_users', { id: b.id, name: 'Admin' });
   await settInn(eier, 'app_project_memberships', {
     project_id: o.prosjekt.id,
     user_id: b.id,
     catenda_subject: catendaId(b.subjekt),
-    user_email: `${b.id}@test.example`,
     display_name: 'Admin',
     role: 'admin',
     viewer_override: leser,

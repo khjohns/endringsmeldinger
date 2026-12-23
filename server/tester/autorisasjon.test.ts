@@ -195,13 +195,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       project_id: p.id,
       user_id: id,
       catenda_subject: subjekt,
-      user_email: `${subjekt.slice(0, 6)}@test.example`,
       display_name: 'Testbruker',
       role: valg.rolle ?? 'member',
       viewer_override: valg.leserolle ?? false,
       active: valg.aktiv ?? true,
     });
-    return { bruker: { id, email: '', name: '' }, subjekt };
+    return { bruker: { id, name: '' }, subjekt };
   }
 
   async function sak(p: Prosjekt, te: Medlem): Promise<string> {
@@ -451,7 +450,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
         const p = await prosjekt({ liste });
         const m = await medlem(p);
         const { catenda, kall } = catendaMed({}, async () => [
-          { subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' },
+          { subjekt: m.subjekt, navn: '', rolle: 'member' },
         ]);
         expect(await tilgang(m, p.id, { catenda }), liste).toBeTruthy();
         expect(kall, liste).toEqual(Array(forventet).fill(p.catenda));
@@ -472,7 +471,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       const p = await prosjekt({ liste: 'gammel' });
       const m = await medlem(p);
       const { catenda, kall } = catendaMed({}, async () => [
-        { subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' },
+        { subjekt: m.subjekt, navn: '', rolle: 'member' },
       ]);
       // De tre første svarene på alderen venter til alle tre har lest den, så hver
       // forespørsel har sett den gamle listen før en henting kan bli ferdig (#858).
@@ -494,7 +493,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       const p = await prosjekt({ liste: 'gammel' });
       const m = await medlem(p);
       const { catenda, kall } = catendaMed({}, async () => [
-        { subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' },
+        { subjekt: m.subjekt, navn: '', rolle: 'member' },
       ]);
       // Etter hentingen sier basen at listen er eldre enn den største alderen, slik
       // den gjør når hentingen og ventingen på låsen tar så lang tid.
@@ -518,7 +517,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       const p = await prosjekt({ liste: 'gammel' });
       const m = await medlem(p);
       const { catenda } = catendaMed({}, async () => [
-        { subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' },
+        { subjekt: m.subjekt, navn: '', rolle: 'member' },
       ]);
       let kallTilAlderen = 0;
       const pool = medRundt(kjoeretid.pool, 'koe_api.medlemsliste_alder', async (kjoer) => {
@@ -565,7 +564,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
           );
       });
       const { catenda, kall } = catendaMed({}, async () => [
-        { subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' },
+        { subjekt: m.subjekt, navn: '', rolle: 'member' },
       ]);
       const logg = vi.spyOn(console, 'error').mockImplementation(() => {});
       try {
@@ -594,7 +593,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
               WHERE internal_project_id = @prosjekt AND catenda_project_id <> @ny`
             );
           if (utfall === 'feil') throw new Error('Catenda er nede');
-          return [{ subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' }];
+          return [{ subjekt: m.subjekt, navn: '', rolle: 'member' }];
         });
         const logg = vi.spyOn(console, 'error').mockImplementation(() => {});
         try {
@@ -626,7 +625,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
                     hentemerke_etter = NEXT VALUE FOR koe.hentemerke
               WHERE project_id = @prosjekt`
           );
-        return [{ subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' }];
+        return [{ subjekt: m.subjekt, navn: '', rolle: 'member' }];
       });
       expect(await nektet(tilgang(m, p.id, { catenda }))).toEqual({
         status: 503,
@@ -766,7 +765,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsoppslagene i SQL Server', () => 
       vi.stubEnv('AUTH_MEMBERSHIP_ALERT_AGE_SECONDS', '60');
       try {
         const { catenda: virker, kall } = catendaMed({}, async () => [
-          { subjekt: m.subjekt, epost: '', navn: '', rolle: 'member' },
+          { subjekt: m.subjekt, navn: '', rolle: 'member' },
         ]);
         await tilgang(m, p.id, { catenda: virker });
         expect(kall).toEqual([p.catenda]);

@@ -73,7 +73,7 @@
      */
     prosjekter?: string | null;
     /** Den innloggede, i brukermenyen. */
-    bruker?: { name?: string; email?: string } | null;
+    bruker?: { name?: string } | null;
     /**
      * Dokumentkoden til den sendte endringsordren som omfatter KOE-saken (EO-U13, EO-U14).
      * Serveren gir den ikke før EO-saken og brevkoden er bygget (#1423, #1174).

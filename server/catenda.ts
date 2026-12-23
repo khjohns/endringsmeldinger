@@ -154,7 +154,6 @@ export interface CatendaOppsett {
 
 export interface CatendaBruker {
   subjekt: string;
-  epost: string;
   navn: string;
 }
 
@@ -307,7 +306,7 @@ export class CatendaOAuth {
     if (!erObjekt(bruker) || !subjekt) {
       throw new CatendaUtilgjengelig('Forventet en brukeridentitet');
     }
-    return { subjekt, epost: tekst(bruker.email), navn: tekst(bruker.name) };
+    return { subjekt, navn: tekst(bruker.name) };
   }
 
   /**
@@ -1122,7 +1121,6 @@ export function normaliserMedlemmer(rader: Rad[]): Medlem[] {
     if (!rolle) throw new CatendaUtilgjengelig('Ukjent rolle i Catenda');
     resultat.set(subjekt, {
       subjekt,
-      epost: tekst(bruker.email).trim().toLowerCase(),
       navn: tekst(bruker.name),
       rolle,
     });

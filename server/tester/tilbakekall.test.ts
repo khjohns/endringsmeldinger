@@ -67,7 +67,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hodene i tilbakekallet mot testbasene', 
       return 'brukertoken';
     },
     async bruker() {
-      return { subjekt: 'b'.repeat(32), epost: 'ola@test.example', navn: 'Ola' };
+      return { subjekt: 'b'.repeat(32), navn: 'Ola' };
     },
     async prosjekter() {
       return new Set<string>();
@@ -115,7 +115,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
     const oauth: Innloggingsleverandoer = {
       autorisasjonsadresse: (state) => `https://catenda.test/oauth2/authorize?state=${state}`,
       byttKode: async () => 'brukertoken',
-      bruker: async () => ({ subjekt: 'c'.repeat(32), epost: 'kari@test.example', navn: 'Kari' }),
+      bruker: async () => ({ subjekt: 'c'.repeat(32), navn: 'Kari' }),
       prosjekter: async () => new Set<string>(),
       async medlemmer() {
         throw new Error('Ingen koblede prosjekter i testen.');
@@ -205,7 +205,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('den stille innloggingen mot testbasene (
       if (kode !== 'god-kode') throw new Error('Catenda svarte med feil');
       return 'brukertoken';
     },
-    bruker: async () => ({ subjekt: 'd'.repeat(32), epost: 'per@test.example', navn: 'Per' }),
+    bruker: async () => ({ subjekt: 'd'.repeat(32), navn: 'Per' }),
     prosjekter: async () => new Set<string>(),
     async medlemmer() {
       throw new Error('Ingen koblede prosjekter i testen.');

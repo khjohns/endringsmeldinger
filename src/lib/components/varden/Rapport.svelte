@@ -67,7 +67,7 @@
     rapportside: string;
     /** Lenken til prosjektvelgeren, som i `Saksliste`. */
     prosjekter?: string | null;
-    bruker?: { name?: string; email?: string } | null;
+    bruker?: { name?: string } | null;
     /** Valgene leseren har gjort. Ruten holder dem i adressen (T-6). */
     valg?: Rapportvalg;
     /** Saken leseren kommer tilbake fra (U-5). */

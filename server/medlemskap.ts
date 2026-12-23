@@ -23,7 +23,6 @@ import { feilnummer, sql, utenKontekst, type Pool } from './datalag.ts';
 /** Ett medlem i Catenda-prosjektet. `subjekt` har `catendaId()`-formen. */
 export interface Medlem {
   subjekt: string;
-  epost: string;
   navn: string;
   rolle: 'admin' | 'member';
 }
@@ -238,7 +237,6 @@ export async function synkroniserMedlemskap(
 ): Promise<{ skrevet: boolean; uavklart: boolean; deaktivert: number }> {
   const medlemmer = liste.medlemmer.map((m) => ({
     subject: m.subjekt,
-    email: m.epost,
     name: m.navn,
     role: m.rolle,
   }));

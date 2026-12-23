@@ -5,6 +5,7 @@ export const TOPPLINJA = haerdet({
   merkenavn: 'Termino',
   byttProsjekt: ', bytt prosjekt',
   brukermenyFor: 'Brukermeny for',
+  utenNavn: 'Bruker uten navn',
   kilde: 'Logget inn med Catenda',
   utseende: 'Utseende',
   light: 'Lys',

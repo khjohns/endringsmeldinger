@@ -69,7 +69,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
         oauth: {
           autorisasjonsadresse: (state) => `https://catenda.test/?state=${state}`,
           byttKode: async () => 'token-som-ikke-skal-lagres',
-          bruker: async () => ({ subjekt: catendaId(catendaSubjekt)!, epost: '', navn: '' }),
+          bruker: async () => ({ subjekt: catendaId(catendaSubjekt)!, navn: '' }),
           prosjekter: async () => new Set(),
           medlemmer: async () => [],
         },
@@ -141,7 +141,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
         oauth: {
           autorisasjonsadresse: (state) => `https://catenda.test/?state=${state}`,
           byttKode: async () => 'token',
-          bruker: async () => ({ subjekt: catendaId(ukjent)!, epost: '', navn: '' }),
+          bruker: async () => ({ subjekt: catendaId(ukjent)!, navn: '' }),
           prosjekter: async () => new Set(),
           medlemmer: async () => [],
         },
@@ -273,10 +273,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
       catenda: {
         teammedlemmer: async () => new Set(),
         medlemmer: async () => [
-          { subjekt: catendaId(te.subjekt)!, epost: '', navn: '', rolle: 'admin' },
-          { subjekt: catendaId(o.leser.subjekt)!, epost: '', navn: '', rolle: 'member' },
+          { subjekt: catendaId(te.subjekt)!, navn: '', rolle: 'admin' },
+          { subjekt: catendaId(o.leser.subjekt)!, navn: '', rolle: 'member' },
           ...(medBh
-            ? [{ subjekt: catendaId(bh.subjekt)!, epost: '', navn: '', rolle: 'member' as const }]
+            ? [{ subjekt: catendaId(bh.subjekt)!, navn: '', rolle: 'member' as const }]
             : []),
         ],
       },
