@@ -32,7 +32,8 @@ uten at oppdraget gjentar det:
   skillen [`subagenter`](../subagenter/SKILL.md).
 - **Review.** Byggeøkta kjører reviewet selv, etter «Review i byggeøkta».
 - **Review fra verktøyøkta.** Sier oppdraget at PR-en skal ha review eller sparring fra
-  verktøyøkta, ber økta om det og vurderer svaret selv, etter
+  verktøyøkta, ber økta om det og vurderer svaret selv. Verktøyøkta sender ingen melding når
+  svaret er postet, så økta ser etter kommentaren mens den venter. Se
   [verktøyøkt-skillen](../verktoyokt/SKILL.md#bestillingen-fra-byggeøkta). Et review
   bestilles når commiten `/code-review` skal gjelde, er pushet, altså etter `/simplify`
   når den er bestilt. PR-en skriver at reviewet er «bestilt for `<sha>`» først når
