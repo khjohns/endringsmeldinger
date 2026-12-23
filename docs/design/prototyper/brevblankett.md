@@ -163,7 +163,8 @@ Eksempel 12 viser uttrykkelig opprettholdelse. Den siste formuleringen illustrer
 Oppdragsgiver 20.12: blankettformen gjelder krav, varsler og svar i alle tre spor, også
 samlet brev etter #3155. Innlegg og annen fri korrespondanse står som vanlige brev.
 Registreringsbrevet i #3171 følger den ordinære brevprofilen (LV-U110 og LV-U111).
-Endringsordren og forseringen vurderes for seg.
+Endringsordren og forseringen vurderes for seg. Utkastet for endringsordren står i
+[endringsordreblankett.md](endringsordreblankett.md).
 
 ## Vedtakene
 
