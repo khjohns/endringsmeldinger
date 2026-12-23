@@ -1,0 +1,75 @@
+Prøvene FR1 til FR5 bak fristen.md, kjørt på 5e55263 (`main`) og 55604ea (`claude/sperren-3324`). Legg koden som
+kjerne/tester/zz_fristen.test.ts, og kjør UT=/tmp/ut.txt npx vitest run --project node kjerne/tester/zz_fristen.test.ts
+Fjern den etterpå. Den skriver utfallet til UT og har ingen forventninger. Dagene i saken er en for hver rad, ikke
+datoene i eksempelet. «lag» er dagene i hvert lag i svaret, og «står» er innsigelsene som er samlet inn før neste brev.
+
+== Utfallet på main (5e55263)
+FR1 33.4 for sent, kravet er varselet | forstått true | står: 33.4 | lag [[0,10]] | enighet false | foresp []
+FR1b ny versjon, taust svar lagt til | forstått true | står: 33.4 | lag [[0,10]] | enighet false | foresp []
+FR2 33.6.1 for sent, 4 dager | forstått true | står: 33.6.1 | lag [[4,10]] | enighet false | foresp []
+FR2b samme dager i ny versjon, taust svar lagt til | forstått true | står: 33.6.1 | lag [[10]] | enighet true | foresp []
+FR3 nytt krav AVVIST KRAV_TRUKKET Kravet er trukket og kan ikke tas opp igjen.
+FR4 33.6.2 for sent | forstått true | står: 33.6.2 | lag [[0,10]] | enighet false | foresp [{"svar":true,"medKrav":true}]
+FR4b nytt krav AVVIST KRAV_TRUKKET Kravet er trukket og kan ikke tas opp igjen.
+FR5 svar 4 dager, innlegg om sent svar | forstått true | står: - | lag [[4]] | enighet false | foresp []
+
+== Utfallet på claude/sperren-3324 (55604ea)
+FR1 33.4 for sent, kravet er varselet | forstått true | står: 33.4 | lag [[0,10]] | enighet false | foresp []
+FR1b ny versjon, taust svar lagt til | forstått true | står: 33.4 | lag [[0,10]] | enighet false | foresp []
+FR2 33.6.1 for sent, 4 dager | forstått true | står: 33.6.1 | lag [[4,10]] | enighet false | foresp []
+FR2b samme dager i ny versjon, taust svar lagt til | forstått true | står: 33.6.1 | lag [[10]] | enighet true | foresp []
+FR3 nytt krav etter trekket | forstått true | står: - | lag  | enighet false | foresp []
+FR4 33.6.2 for sent | forstått true | står: 33.6.2 | lag [[0,10]] | enighet false | foresp [{"svar":true,"medKrav":true}]
+FR4b trekk, nytt krav, taust svar lagt til | forstått true | står: - | lag [[10]] | enighet true | foresp [{"svar":true,"medKrav":true}]
+FR5 svar 4 dager, innlegg om sent svar | forstått true | står: - | lag [[4]] | enighet false | foresp []
+
+== Koden
+import { it } from 'vitest';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
+import { KJERNE } from '../versjon.ts';
+import { randomUUID } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
+const logg = (...a: unknown[]) => appendFileSync(process.env.UT!, a.join(' ') + '\n');
+import { SOM_BREV } from './brevet.ts';
+import { type Data, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
+
+const krav = (dager: number, rest: Data = {}) => ({ type: 'krav', spor: 'frist', innhold: { frister: [{ navn: 'Sluttfristen', dager }] }, utdypning: 'Grunn.', ...rest });
+const dag = (s: any) => { const t = s.journal.at(-1).tidsstempel; return new Date(Date.parse(t)).toISOString().slice(0,10); };
+const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
+function svare(s: any, v: Data, til: string | null = null) {
+  const u = s.u(); const k = u.spor.frist.gjeldendeKrav!; const vv = medFristen(v);
+  const f = u.spor.frist.foresporsler;
+  let r: any = {};
+  try { r = regnUtSvar('frist', vv, { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav, foresporsel: undefined as any, staar: innsigelseneFoer(sakenNaa(u), 'frist'), lagtTil: til !== null } as any, KJERNE.regler);} catch (e: any) { r = { feil: JSON.stringify(e.feil ?? e.message) }; }
+  return { type: 'brev', ...(til ? lagtTil(til) : {}), svar: [svar('frist', k.id, vv, r, til ? null : undefined)] };
+}
+const vis = (s: any, navn: string) => {
+  const u = s.u(); const sp = u.spor.frist;
+  logg(navn, '| forstått', u.forstaatt, '| står:', innsigelseneFoer(sakenNaa(u), 'frist').map((i: any) => i.hjemmel).join(',') || '-', '| lag', JSON.stringify(sp.gjeldendeSvar?.utregning?.frister?.map((f: any) => f.lag?.map((l: any) => l.dager ?? null))), '| enighet', !!sp.enighet, '| foresp', JSON.stringify(sp.foresporsler?.map((f:any)=>({svar:!!f.svar,medKrav:f.medKrav}))));
+};
+const send = (s: any, p: string, k: any, navn: string) => { const a = s.avvisning(p, k); if (a) { logg(navn, 'AVVIST', a.regel, a.melding); return false; } s.send(p, k); return true; };
+const start = (varsel = true) => { const s = sak(); s.send('TE', PAABEROPELSE); if (varsel) s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] }); return s; };
+const TAUS = { vilkar_oppfylt: true };
+
+
+it('alle', () => {
+  const HELE = { frist_varsel_ok: true, spesifisert_krav_ok: true, dager: 10, vilkar_oppfylt: true };
+  let s = start(false); s.send('TE', krav(10));
+  send(s, 'BH', svare(s, { ...HELE, frist_varsel_ok: false }), 'FR1'); vis(s, 'FR1 33.4 for sent, kravet er varselet');
+  s.send('TE', krav(10)); send(s, 'BH', svare(s, { ...TAUS, dager: 10 }, dag(s)), 'FR1b'); vis(s, 'FR1b ny versjon, taust svar lagt til');
+  s = start(); s.send('TE', krav(10));
+  send(s, 'BH', svare(s, { ...HELE, spesifisert_krav_ok: false, dager_maatte_forstaa: 4 }), 'FR2'); vis(s, 'FR2 33.6.1 for sent, 4 dager');
+  s.send('TE', krav(10)); send(s, 'BH', svare(s, { ...TAUS, dager: 10 }, dag(s)), 'FR2b'); vis(s, 'FR2b samme dager i ny versjon, taust svar lagt til');
+  s = start(); s.send('TE', krav(10));
+  if (send(s, 'TE', { type: 'trekk', spor: 'frist' }, 'FR3 trekk') && send(s, 'TE', krav(10), 'FR3 nytt krav')) vis(s, 'FR3 nytt krav etter trekket');
+  s = start(); s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' }); s.send('TE', krav(10));
+  let k = s.u().spor.frist.gjeldendeKrav!;
+  const v = medFristen({ frist_varsel_ok: true, foresporsel_svar_ok: false, dager: 10, vilkar_oppfylt: true });
+  const r: any = regnUtSvar('frist', v, { krav: k, paaberopelse: s.u().spor.forhold.gjeldendeKrav, foresporsel: { art: 'svar', gjelder: k.id } } as any, KJERNE.regler);
+  send(s, 'BH', { type: 'brev', svar: [svar('frist', k.id, v, r)] }, 'FR4'); vis(s, 'FR4 33.6.2 for sent');
+  if (send(s, 'TE', { type: 'trekk', spor: 'frist' }, 'FR4b trekk') && send(s, 'TE', krav(10), 'FR4b nytt krav')) { send(s, 'BH', svare(s, { ...TAUS, dager: 10 }, dag(s)), 'FR4b'); vis(s, 'FR4b trekk, nytt krav, taust svar lagt til'); }
+  s = start(); s.send('TE', krav(10)); send(s, 'BH', svare(s, { ...HELE, dager: 4 }), 'FR5');
+  send(s, 'TE', { type: 'innlegg', tittel: 'Svaret kom for sent', utdypning: 'Punkt 33.7.', gjelder: s.u().spor.frist.gjeldendeSvar!.dokument }, 'FR5 innlegg'); vis(s, 'FR5 svar 4 dager, innlegg om sent svar');
+});
