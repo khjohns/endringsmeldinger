@@ -21,7 +21,7 @@ ikke bygget.
 - **Vises:** Innsigelsen gjelder noe annet og hindrer ikke noe. Løsningen viser den med datoen.
 
 Sier byggherren ja, står innsigelsen med den første datoen. Er varselet gitt etter innsigelsen, er svaret en innsigelse mot det varselet, med
-datoen for svaret (VS-U137 punkt 11, lesning). Sier byggherren nei for en kravpost, gjelder den ikke det nye, og den er ikke gitt
+datoen byggherren sier det (VS-U137 punkt 11, lesning). Sier byggherren nei for en kravpost, gjelder den ikke det nye, og den er ikke gitt
 opp for det den alt gjaldt. Etter de andre bestemmelsene er svaret at varselet kom i tide, og da er innsigelsen gitt opp (VS-U137 punkt 12). Løsningen avgjør aldri om varselet kom for sent.
 
 ## <a id="regelen"></a>Regelen
@@ -40,7 +40,7 @@ passer, gjelder.
 | IM-06 | Ellers | Det samme | Det samme | Står | Svar 1.1 |
 | IM-07 | Ellers | Det samme | Nytt, eller løsningen vet det ikke | Må ta stilling | Svar 2 A |
 | IM-08 | Ellers | Nytt | Det samme, eller ukjent for en kravpost innsigelsen gjelder | Må ta stilling | Svar 2 A. «Ukjent»: lesning |
-| IM-09 | Ellers | Nytt | Nytt, eller ukjent for en ny kravpost | Vises | Svar 2 A |
+| IM-09 | Ellers | Nytt | Nytt, eller ukjent for en kravpost innsigelsen ikke gjelder | Vises | Svar 2 A |
 
 ### <a id="listen"></a>Det som er ulikt for hver bestemmelse
 
@@ -94,7 +94,7 @@ Innsigelsen er gjort 2. november når raden ikke sier noe annet. De ti første f
 | IM-44 | 5 | 34.3.3: Vinterarbeid er en ny grunn for P1, varslet i en ny versjon 20. november | Står mot stein. Vises ved varselet om vinterarbeid | IM-06 og IM-09 |
 | IM-45 | 6a | 34.4: Pigging i felt 1 starter 15. oktober og varsles 19. oktober. Byggherren svarer bare på varselet. Felt 2 starter 10. november. Kravet 12. november har P1 (felt 1) og P2 (felt 2) og viser til varselet | Må ta stilling til P1 og P2, og kan svare ulikt. For P1: lesning | IM-07 |
 | IM-46 | 6b | Som 6a, men innsigelsen sto i svaret på kravet, for P1. Felt 2 kommer i neste versjon | Står mot P1. Må ta stilling til P2 | IM-06 og IM-07 |
-| IM-47 | 7a | 33.6.1: 10 dager er krevd 26. oktober. Byggherren mente dagene kom for sent, og at 4 dager måtte forstås. De samme 10 dagene sendes på nytt 9. november og godkjennes | Må ta stilling. For sent, med 4 dager: prinsipalt 4, subsidiært 10, med datoen for det nye svaret. I tide: 10 dager er godkjent | IM-08 |
+| IM-47 | 7a | 33.6.1: 10 dager er krevd 26. oktober. Byggherren mente dagene kom for sent, og at 4 dager måtte forstås. De samme 10 dagene sendes på nytt 9. november og godkjennes | Må ta stilling. For sent, med 4 dager: prinsipalt 4, subsidiært 10, med datoen byggherren sier det. I tide: 10 dager er godkjent | IM-08 |
 | IM-48 | 7b | Som 7a, men det nye kravet er på 14 dager, og 4 av dem er nye | Må ta stilling til kravet samlet. For sent, med 4 dager: prinsipalt 4, subsidiært 14 | IM-08. Lesning |
 | IM-49 | 8 | 34.1.2: Kravet trekkes 9. november. Det nye 10. november er selv varselet | Må ta stilling | IM-08 |
 | IM-50 | 9 | 34.4: Det samme arbeidet kommer som en ny kravpost med et nytt varsel | Vises. Løsningen vet ikke at arbeidet er det samme | IM-09 |

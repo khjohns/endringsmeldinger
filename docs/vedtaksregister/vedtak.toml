@@ -13482,7 +13482,8 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
    - Er varselet nytt, og det fristen regnes fra, er det samme, må byggherren ta stilling. Det samme gjelder
      når det er ukjent for en kravpost innsigelsen gjelder.
    - Er varselet nytt, og det fristen regnes fra, er nytt, gjelder innsigelsen ikke det nye. Det samme gjelder
-     når kravposten også er ny, og det er ukjent hva fristen regnes fra. Løsningen viser innsigelsen med datoen.
+     når kravposten også er ny, og det er ukjent hva fristen regnes fra, og for en eldre kravpost innsigelsen
+     ikke gjelder. Løsningen viser innsigelsen med datoen. (For den eldre kravposten: lesning)
 6. Regelen er den samme når kravet eller kravposten kommer i ny versjon, når den er trukket eller falt bort
    og sendes på nytt, når totalentreprenøren velger et annet varsel, når et eldre brev legges til og blir
    varselet, og når totalentreprenøren retter en dato så et annet brev blir varselet. (Svar 2; Å-21; VS-U132
@@ -13504,8 +13505,9 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
     lesning av svar 1)
 11. Svarer byggherren ja, står innsigelsen med datoen den først ble fremsatt, og brevet viser til brevet den
     sto i. (VS-U132 punkt 3; VS-U128; VS-U96 punkt 6; Å-21) Er det nye varselet gitt etter innsigelsen, er
-    svaret en innsigelse mot det varselet, med datoen for svaret. Brevet viser også til den første. (VS-U96
-    punkt 6; OV-U148 (d); lesning)
+    svaret en innsigelse mot det varselet, med datoen byggherren sier det. Sier et svar som legges til, det
+    selv, gjelder datoen det svaret ble sendt. Brevet viser også til den første innsigelsen. (VS-U96 punkt 6;
+    OV-U148 (d); lesning)
 12. Svarer byggherren nei for en kravpost etter punkt 34.3.3 eller 34.4, sier brevet at innsigelsen ikke
     gjelder den, og den er ikke gitt opp for det den alt gjaldt. (VS-U132 punkt 3) Blir det forrige varselet
     varselet igjen, står den derfor mot det. (Lesning) Etter de andre bestemmelsene sier byggherren at
@@ -13552,8 +13554,8 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
     løsningen enigheten. Den viser brevet ved siden av og sier ikke at innsigelsen er gitt opp. (Svar 1.5)
 21. Er partene ikke enige når byggherren legger til det eldre brevet, blir byggherren spurt, og det er fylt ut
     på forhånd at innsigelsen står. Resultatet er det samme som når svaret legges til etter brevet, så
-    rekkefølgen har ikke noe å si. (Å-20) Gir byggherren den opp, gjelder det fra dagen byggherren sier det.
-    (Lesning)
+    rekkefølgen har ikke noe å si. (Å-20) Gir byggherren den opp, er den gitt opp
+    fra datoen det gjeldende svaret ble sendt, som i punkt 15. (Lesning)
 
 ###### F. Kravpostene i et krav som sendes på nytt
 
@@ -13609,8 +13611,8 @@ Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1»
 - **E11 OV-U115 punkt 25, KA-U88 punkt 11 og GR-U38:** En innsigelse som står, hindrer enighet uten aksept
   også når svaret ikke nevner den. (Punkt 3 og 18)
 - **E12 MM-U64:** Innsigelsen står ikke lenger av seg selv når en rettet dato gjør et annet brev til varselet.
-  Byggherren tar stilling. Svarer byggherren ja, står den med den første datoen, som før. Spørsmålet gjaldt
-  punkt 34.4. At det gjelder alle bestemmelsene, er en lesning. (Punkt 5, 6 og 11)
+  Byggherren tar stilling. Svarer byggherren ja, og varselet er gitt før innsigelsen, står den med den første
+  datoen, som før. Spørsmålet gjaldt punkt 34.4. At det gjelder alle bestemmelsene, er en lesning. (Punkt 5, 6 og 11)
 - **E13 VS-U134:** Etter punkt 34.3.3 gjelder innsigelsen ikke av seg selv en kravpost med samme grunn når
   svaret er lagt til og bare nevner en annen kravpost, eller når kravposten viser til et annet varsel.
   Byggherren tar stilling. (Punkt 5 og 8)
@@ -19507,7 +19509,7 @@ forhold = [
   { art = "presiserer", vedtak = "mm-u63" },
 ]
 folge = '''
-Teksten står under tabellen, i [Samlevedtaket for innsigelsen mot et varsel](#samlevedtak-innsigelsen). **Endrer innholdet** i VS-U119, VS-U120, VS-U128, VS-U130, VS-U131, VS-U132 og MM-U64, og de gjelder ikke der de sier noe annet (E1 til E6 og E12). VS-U133 står, og VS-U132 punkt 1 er tatt med uendret. Overtar VS-U96 punkt 7, 9, 12, 34 og 37 for innsigelsen (E8), og endrer OV-U148 (d) (E9), OV-U123 punkt 16 og KA-U88 punkt 10 (E10). Punkt 33.6.2 står i [VS-U140](#vs-u140). Snevrer inn VS-U134 (E13). **Forholdene fra de samlede postene er ført videre:** OV-U89 punkt 8 for en innsigelse uten beløp (VS-U120), OV-U123 punkt 15 for et eldre brev og VS-U86 for det første varselet (VS-U128), VS-U108 for et nei, OV-U115 punkt 21 og OV-U144 punkt 3 for kravposter som tas med igjen, og VS-U96 punkt 8 om at «i tide» følger kravposten (VS-U132), og MM-U63 for en rettet dato (MM-U64). Postene er samlet og ikke opphevet i denne omgangen. Etter svar 4 A i #1534 skal forholdet være «opphever» når innholdet endres. Det føres i #3294. Svaret på spørsmål 5 i framleggingen er A, og har ingen egen post: Det følger av VS-U89, VS-U90 og VS-U97 punkt 5. Det føres i #3417. **Lest ut av svarene, og ikke oppdragsgivers ord,** er setningene merket «lesning». [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md) og [tegningen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg) viser tilfellene. Teksten i samlevedtaket gjelder ved motstrid. Bygges i #3294.'''
+Teksten står under tabellen, i [Samlevedtaket for innsigelsen mot et varsel](#samlevedtak-innsigelsen). **Endrer innholdet** i VS-U119, VS-U120, VS-U128, VS-U130, VS-U131, VS-U132 og MM-U64, og de gjelder ikke der de sier noe annet (E1 til E6 og E12). VS-U133 står, og VS-U132 punkt 1 er tatt med uendret. Overtar VS-U96 punkt 7, 9, 12, 34 og 37 for innsigelsen (E8), og endrer OV-U148 (d) (E9), OV-U123 punkt 16 og KA-U88 punkt 10 (E10). Presiserer når det blir enighet uten aksept, i OV-U115 punkt 25, KA-U88 punkt 11 og GR-U38 (E11). Punkt 33.6.2 står i [VS-U140](#vs-u140). Snevrer inn VS-U134 (E13). **Forholdene fra de samlede postene er ført videre:** OV-U89 punkt 8 for en innsigelse uten beløp (VS-U120), OV-U123 punkt 15 for et eldre brev og VS-U86 for det første varselet (VS-U128), VS-U108 for et nei, OV-U115 punkt 21 og OV-U144 punkt 3 for kravposter som tas med igjen, og VS-U96 punkt 8 om at «i tide» følger kravposten (VS-U132), og MM-U63 for en rettet dato (MM-U64). Postene er samlet og ikke opphevet i denne omgangen. Etter svar 4 A i #1534 skal forholdet være «opphever» når innholdet endres. Det føres i #3294. Svaret på spørsmål 5 i framleggingen er A, og har ingen egen post: Det følger av VS-U89, VS-U90 og VS-U97 punkt 5. Det føres i #3417. **Lest ut av svarene, og ikke oppdragsgivers ord,** er setningene merket «lesning». [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md) og [tegningen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg) viser tilfellene. Teksten i samlevedtaket gjelder ved motstrid. Bygges i #3294.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "1 rettet, 2 A, 6 A, Å-20 A, Å-21 A"
