@@ -356,8 +356,8 @@ describe('saken er tatt opp igjen (OV-U144 punkt 1 og 3)', () => {
 });
 
 describe('saken er åpen så lenge noe står (OV-U147)', () => {
-  const VARSELET = { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] };
-  const VARSELET_LAGT_TIL = lagtTil({ type: 'varsel', varsler: [{ hjemmel: '34.1.2' }] }, 7);
+  const varselet = { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] };
+  const varseletLagtTil = lagtTil({ type: 'varsel', varsler: [{ hjemmel: '34.1.2' }] }, 7);
   const summen = (s: Sak) =>
     telling([{ sakId: 'KOE', lest: s.u().journal, u: s.u() }]).summenAvKravene;
   /** Om saken er åpen, om den kan tas med i en endringsordre, og kravene i summene. */
@@ -366,8 +366,8 @@ describe('saken er åpen så lenge noe står (OV-U147)', () => {
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
     return { aapen: !avsluttetAvTe(u), iEo: kanInngaaIEo(u), summen: summen(s) };
   };
-  const AAPEN = { aapen: true, iEo: true, summen: 0n };
-  const AVSLUTTET = { aapen: false, iEo: false, summen: 0n };
+  const aapen = { aapen: true, iEo: true, summen: 0n };
+  const avsluttet = { aapen: false, iEo: false, summen: 0n };
   const paaNytt = (s: Sak, resultat: 'avslaatt' | 'godkjent' | 'paalegg_frafalt') =>
     s.send('BH', {
       type: 'revisjon',
@@ -389,26 +389,26 @@ describe('saken er åpen så lenge noe står (OV-U147)', () => {
 
   it('SL-27: kravet sendt etter aksepten holder saken åpen og er med i summene', () => {
     const s = medEposten(vederlagskravet(300000));
-    expect(tilstanden(s)).toEqual({ ...AAPEN, summen: 30000000n });
+    expect(tilstanden(s)).toEqual({ ...aapen, summen: 30000000n });
     expect(venterPaaSvar(s.u(), 'vederlag')).toBe(true);
   });
 
   it('SL-28: trekkes det siste kravet etter aksepten, er saken avsluttet', () => {
     const s = medEposten(vederlagskravet(300000));
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(tilstanden(s)).toEqual(AVSLUTTET);
+    expect(tilstanden(s)).toEqual(avsluttet);
   });
 
   it('SL-53: et eget varsel etter aksepten holder saken åpen når kravet trekkes', () => {
-    const s = medEposten(VARSELET, vederlagskravet(300000));
+    const s = medEposten(varselet, vederlagskravet(300000));
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(tilstanden(s)).toEqual(AAPEN);
+    expect(tilstanden(s)).toEqual(aapen);
   });
 
   it('SL-29: trekkes påberopelsen, faller kravet sendt etter aksepten bort', () => {
     const s = medEposten(vederlagskravet(300000));
     s.send('TE', { type: 'trekk', spor: 'forhold' });
-    expect(tilstanden(s)).toEqual(AVSLUTTET);
+    expect(tilstanden(s)).toEqual(avsluttet);
     expect(kravene(s, 'vederlag').staar).toEqual([]);
   });
 
@@ -416,37 +416,37 @@ describe('saken er åpen så lenge noe står (OV-U147)', () => {
     const s = medAvslag();
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
     s.send('TE', { type: 'trekk', spor: 'frist' });
-    expect(tilstanden(s)).toEqual(AAPEN);
+    expect(tilstanden(s)).toEqual(aapen);
   });
 
   it('SL-31: et varsel sendt etter aksepten holder saken åpen, uten beløp i summene', () => {
-    const s = medEposten(VARSELET);
+    const s = medEposten(varselet);
     expect(varseletStaar(s.u(), 'vederlag')).toBe(true);
-    expect(tilstanden(s)).toEqual(AAPEN);
+    expect(tilstanden(s)).toEqual(aapen);
   });
 
   it('SL-32: et varsel sendt før aksepten holder ikke saken åpen', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.send('TE', VARSELET);
+    s.send('TE', varselet);
     s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt')] });
     s.send('TE', aksepten(s, 'forhold'));
-    expect(tilstanden(s)).toEqual(AVSLUTTET);
+    expect(tilstanden(s)).toEqual(avsluttet);
   });
 
   it('SL-33: et varsel fra løsningen sendes først når forholdet er påberopt på nytt', () => {
     const s = medGodtattAvslag();
-    expect(s.avvist('TE', VARSELET)).toBe('FORHOLD_AVVIST');
+    expect(s.avvist('TE', varselet)).toBe('FORHOLD_AVVIST');
     s.send('TE', PAABEROPELSE);
-    s.send('TE', VARSELET);
-    expect(tilstanden(s)).toEqual(AAPEN);
+    s.send('TE', varselet);
+    expect(tilstanden(s)).toEqual(aapen);
   });
 
   it('SL-34: et varsel sendt etter aksepten og lagt til, åpner saken med datoen det ble sendt', () => {
     const s = medGodtattAvslag(); // aksepten 6. oktober
     for (let i = 0; i < 2; i++) enDagTil(s);
-    s.send('TE', VARSELET_LAGT_TIL);
-    expect(tilstanden(s)).toEqual(AAPEN);
+    s.send('TE', varseletLagtTil);
+    expect(tilstanden(s)).toEqual(aapen);
     const [varselet] = varsleneIVederlaget(s.u());
     expect(datoenDetBleSendt(s.u(), varselet)).toBe('2026-10-07');
   });
@@ -454,11 +454,11 @@ describe('saken er åpen så lenge noe står (OV-U147)', () => {
   it('SL-35, SL-36: godkjenningen åpner saken, og et nytt avslag avslutter den først når det godtas', () => {
     const s = medGodtattAvslag();
     paaNytt(s, 'godkjent');
-    expect(tilstanden(s), 'SL-35').toEqual(AAPEN);
+    expect(tilstanden(s), 'SL-35').toEqual(aapen);
     paaNytt(s, 'avslaatt');
-    expect(tilstanden(s), 'SL-36').toEqual(AAPEN);
+    expect(tilstanden(s), 'SL-36').toEqual(aapen);
     s.send('TE', aksepten(s, 'forhold'));
-    expect(tilstanden(s), 'SL-36: det nye avslaget er godtatt').toEqual(AVSLUTTET);
+    expect(tilstanden(s), 'SL-36: det nye avslaget er godtatt').toEqual(avsluttet);
   });
 
   it('SL-37: et nytt avslag etter aksepten tas imot, og saken er fortsatt avsluttet', () => {
@@ -466,7 +466,7 @@ describe('saken er åpen så lenge noe står (OV-U147)', () => {
     const godtatt = s.u().spor.forhold.sisteSvar!.id;
     paaNytt(s, 'avslaatt');
     expect(s.u().spor.forhold.sisteSvar!.id, 'svaret er tatt imot').not.toBe(godtatt);
-    expect(tilstanden(s)).toEqual(AVSLUTTET);
+    expect(tilstanden(s)).toEqual(avsluttet);
     s.send('TE', PAABEROPELSE);
     expect(kravene(s, 'forhold'), 'forholdet er påberopt på nytt').toMatchObject({
       staar: { length: 1 },
@@ -495,15 +495,15 @@ describe('saken er åpen så lenge noe står (OV-U147)', () => {
     const godkjenningen = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
     s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, godkjenningen)] });
     s.send('TE', { type: 'trekk', spor: 'forhold' });
-    expect(tilstanden(s)).toEqual(AVSLUTTET);
+    expect(tilstanden(s)).toEqual(avsluttet);
   });
 
   it('SL-39: frafallet av pålegget åpner saken for krav uten en ny påberopelse', () => {
     const s = medGodtattAvslag();
     paaNytt(s, 'paalegg_frafalt');
-    expect(tilstanden(s)).toEqual(AAPEN);
+    expect(tilstanden(s)).toEqual(aapen);
     s.send('TE', vederlagskravet(300000));
-    expect(tilstanden(s)).toEqual({ ...AAPEN, summen: 30000000n });
+    expect(tilstanden(s)).toEqual({ ...aapen, summen: 30000000n });
   });
 });
 

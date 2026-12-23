@@ -156,7 +156,8 @@ def _maal_med_kontroll(kilde):
     maal = copy.deepcopy(v.les_maalmodell())
     kontroll = {"etter": 0, "rolle": "mal", "kilde": kilde, "forventet": {"regel": "PAABEROPELSE_IKKE_SENDT"}}
     for f in maal["forlop"]:
-        f["kontroller"] = [k for k in f["kontroller"] if k["forventet"].get("regel") != "PAABEROPELSE_IKKE_SENDT"]
+        if {"KA-31", "VS-06"} & set(f["rader"]):
+            f["kontroller"] = [k for k in f["kontroller"] if k["forventet"].get("regel") != "PAABEROPELSE_IKKE_SENDT"]
     maal["forlop"].append({"id": "F-PROVE", "rader": ["KA-31", "VS-06"], "kontroller": [kontroll]})
     return maal
 
