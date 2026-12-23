@@ -157,13 +157,14 @@ s.forklaring()
 s.tidslinje([
  ('1. okt', '', ['Totalentreprenøren blir klar over fjellet']),
  ('5. okt', 'TE', ['Varsler vederlagsjustering', 'Beløpet er ikke kjent ennå']),
- ('26. okt', 'TE', ['Krever vederlagsjustering', 'Blant annet 80 000 kr for spunt']),
- ('2. nov', 'BH', ['Avslår spunten', 'Har ingen innsigelse mot varselet']),
+ ('26. okt', 'TE', ['Krever vederlagsjustering', 'Blant annet et tilbud om spunt på 80 000 kr']),
+ ('2. nov', 'BH', ['Avslår tilbudet om spunt', 'Har ingen innsigelse mot varselet']),
  ('16. nov', 'TE', ['Trekker spunten', 'Varselet av 5. oktober står']),
 ])
-s.regler('Hvis varselet først kom 26. oktober', [('Følge', 'byggherren kunne sagt at hele kravet er tapt: 0 kr')], '#fff', ROED)
-s.regler(K, [('Frist fra', 'totalentreprenøren er, eller burde vært, klar over forholdet'), ('For sent', 'hele kravet tapes'), ('Svar', 'byggherren trenger ikke svare på varselet'), ('Gjelder', 'alt vederlag for forholdet'), ('Unntak', 'gjelder ikke endringer. Der varsles det etter punkt 32.2')])
-s.regler(L + ' i dag', [('Ulikt', 'innsigelsen forsvinner når kravet kommer i ny versjon. Rettes i #3331')], GRAAFLATE)
+s.regler('Hvis varselet først kom 26. oktober', [('Følge', 'byggherren kunne sagt at hele kravet er tapt: 0 kr'), ('Frist', 'byggherren må si det uten ugrunnet opphold. Ellers regnes varselet som gitt i tide (punkt 5)')], '#fff', ROED)
+s.regler(K, [('Frist fra', 'totalentreprenøren er, eller burde vært, klar over forholdet'), ('For sent', 'hele kravet tapes'), ('Svar', 'byggherren trenger ikke svare på varselet'), ('Gjelder', 'alt vederlag for forholdet'), ('Unntak', 'gjelder ikke endringer. Et pålegg varsles etter punkt 32.2')])
+s.regler('Tilbudet om spunt (punkt 34.2.1)', [('Svar', 'byggherren skal ta stilling innen rimelig tid'), ('For sent', 'kontrakten sier ikke hva som skjer'), ('Pass på', 'uten aksept gjelder enhetspriser eller regning. Regning må varsles før arbeidet starter')])
+s.regler(L + ' i dag', [('Vedtatt', 'innsigelsen står til byggherren gir den opp'), ('Ulikt', 'står den i svaret på kravet, er den borte i neste versjon. Rettes i #3331'), ('Mangler', 'byggherrens to frister vises ikke'), ('Mangler', 'byggherren kan ikke alltid svare bare på varselet når kravet er varselet')], GRAAFLATE)
 s.lagre('3-vederlagsjustering')
 
 s = T('4. Det særskilte kravet', 'Punkt 34.1.3. Arbeidslaget mister tid på annet arbeid.')
@@ -173,16 +174,17 @@ s.tidslinje([
  ('16. nov', 'TE', ['Krever 40 000 kr', 'For nedsatt produktivitet. Kravet er også varselet']),
  ('20. nov', 'BH', ['!Varselet kom for sent', 'Godkjenner 10 000 kr. Ellers 40 000 kr']),
 ])
-s.regler(K, [('Frist fra', 'totalentreprenøren er, eller burde vært, klar over at utgiftene kommer'), ('For sent', 'utgiftene som er påløpt, kan ikke kreves'), ('Svar', 'byggherren trenger ikke svare på varselet'), ('Gjelder', 'bare de særskilte utgiftene'), ('Rigg og drift', 'krever ikke eget varsel. Kommunens kontraktsvilkår endrer standarden')])
-s.regler(L + ' i dag', [('Likt', 'datoen utgiftene ble kjent, kan oppgis'), ('Ulikt', 'innsigelsen forsvinner når kravet kommer i ny versjon. Rettes i #3331')], GRAAFLATE)
+s.regler('Hvorfor 10 000 kr?', [('Før', 'byggherren mener at 30 000 kr var påløpt da varselet kom, og er tapt'), ('Etter', '10 000 kr påløp etterpå, og kan kreves'), ('Usikkert', 'kontrakten sier ikke klart hvor grensen går. Byggherren oppgir beløpet')], '#fff', ROED)
+s.regler(K, [('Frist fra', 'totalentreprenøren er, eller burde vært, klar over at utgiftene kommer'), ('Særskilt', 'varselet av 5. oktober om vederlagsjustering er ikke nok'), ('For sent', 'utgiftene som er påløpt, kan ikke kreves'), ('Svar', 'byggherren trenger ikke svare på varselet, men må si fra uten ugrunnet opphold hvis det kom for sent (punkt 5)'), ('Gjelder', 'bare de særskilte utgiftene, både ved endring og ved svikt'), ('Rigg og drift', 'krever ikke eget varsel. Kommunens kontraktsvilkår endrer standarden')])
+s.regler(L + ' i dag', [('Likt', 'datoen utgiftene ble kjent, kan oppgis'), ('Vedtatt', 'er hele kravet tapt etter 34.1.2, er også dette tapt'), ('Ulikt', 'innsigelsen i svaret på kravet er borte i neste versjon. Rettes i #3331'), ('Mangler', 'byggherren kan ikke svare bare på varselet når kravet er varselet')], GRAAFLATE)
 s.lagre('4-saerskilt-krav')
 
 
 s = T('5a. Vederlaget samlet: varslene', 'Det som har skjedd, avgjør hva som må varsles.')
 s.regler('Et pålegg fra byggherren', [('Varsel', 'om endring (punkt 32.2)'), ('Frist fra', 'pålegget er mottatt'), ('For sent', 'kan ikke påberope endringen'), ('Svar', 'byggherren må svare. Ellers regnes pålegget som en endring'), ('Vederlag', 'trenger ikke eget varsel')])
-s.regler('Svikt og andre forhold, som fjellet', [('Varsel', 'om vederlagsjustering (punkt 34.1.2)'), ('For sent', 'hele kravet tapes')])
+s.regler('Svikt og andre forhold, som fjellet', [('Varsel', 'om vederlagsjustering (punkt 34.1.2)'), ('Frist fra', 'totalentreprenøren er, eller burde vært, klar over forholdet'), ('For sent', 'hele kravet tapes'), ('Svar', 'byggherren trenger ikke svare, men må si fra uten ugrunnet opphold hvis varselet kom for sent (punkt 5)')])
 s.regler('I tillegg, i begge tilfeller', [('Pris', 'justerte enhetspriser (34.3.3)'), ('Regning', 'før arbeidet starter (34.4)'), ('Særskilt', 'nedsatt produktivitet (34.1.3)')])
-s.regler('Slik virker de på hverandre', [('Brevet', 'ett brev kan være flere varsler'), ('Dekker', 'de tre siste regnes også som varsel om vederlagsjustering'), ('Dekker ikke', 'varsel om vederlagsjustering er ikke nok for de tre siste'), ('Innsigelse', 'gjelder ett varsel. Bare den etter 34.1.2 rammer alt vederlag')], GRAAFLATE, lab=158)
+s.regler('Slik virker de på hverandre', [('Brevet', 'ett brev kan være flere varsler. Det kan være i tide for ett og for sent for et annet'), ('Dekker', 'ved svikt og andre forhold regnes de tre siste også som varsel om vederlagsjustering. Det er vedtatt, og står ikke i kontrakten'), ('Dekker ikke', 'varsel om vederlagsjustering er ikke nok for de tre siste'), ('Innsigelse', 'gjelder ett varsel. Den etter 34.1.2, og den etter 32.2 ved pålegg, rammer alt vederlag')], GRAAFLATE, lab=158)
 s.lagre('5a-vederlaget-varslene')
 
 s = T('5b. Vederlaget samlet: eksempelet', 'Hvert varsel har sin egen frist. Streken går fra fristen til varselet.')

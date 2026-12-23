@@ -2,7 +2,8 @@
 
 Til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.2026. `main` er `5e55263`, og grenen er
 `claude/sperren-3324` på `55604ea` (#3331, utkast). Feltene står i [mal.md](mal.md). Tabellen er en vurdering og ikke et
-vedtak. **Kontrakten** er lest av meg og står med egne ord. Ingen andre har kontrollert lesningen.
+vedtak. **Kontrakten** er lest av meg og står med egne ord. Radene VJ og SK er
+kontrollert av en annen økt ([kontrollen](kontroll-vj-sk.md)). De andre er det ikke.
 
 Merkene: *kjørt* er prøvd i kjernen, *lest* er lest i koden eller vedtaket, og *IK* er ikke kontrollert.
 
@@ -36,24 +37,24 @@ Begge parter kan varsle etter 34.3.3. Byggherrens eget varsel er ikke bygget (OV
 
 | ID | Kontrakten | Vedtaket | Koden | Kontroll |
 | --- | --- | --- | --- | --- |
-| VM-VJ-01 | Når totalentreprenøren blir eller burde ha blitt klar over forholdet | VS-U86 punkt 1: datoen oppgis i påberopelsen | Påkrevd dato | Lest |
-| VM-VJ-02 | Alt vederlag for svikt og andre forhold byggherren har risikoen for. Ikke endringer (34.1.1) | VS-U86 punkt 8, OV-U89 punkt 13 | `varselEtter3412KrevesIkke` | Lest |
+| VM-VJ-01 | Når totalentreprenøren blir eller burde ha blitt klar over forholdet | VS-U86 punkt 1, 3 og 16: Datoen er det totalentreprenøren oppgir å ha visst. «Burde» gjør byggherren gjeldende i svaret | Påkrevd dato i påberopelsen | Lest av to |
+| VM-VJ-02 | Alt vederlag for svikt og andre forhold byggherren har risikoen for. Ikke endringer (34.1.1). At den særskilte justeringen også tapes, er tolkning | VS-U86 punkt 8, OV-U89 punkt 11 og 13 | `varselEtter3412KrevesIkke` | Kjørt |
 | VM-VJ-03 | Kravet tapes | LV-U98 | 0 kr prinsipalt og beløpet subsidiært | Kjørt |
-| VM-VJ-04 | Punkt 5 tredje ledd | VS-U130 og VS-U128 | `main`: borte i ny versjon, og et taust svar som legges til, gir enighet om 90 000 kr. Grenen: står | Kjørt |
-| VM-VJ-05 | Ingen svarplikt på varselet. Et spesifisert tilbud (34.2.1): innen rimelig tid, uten en følge i bestemmelsen | VS-U97 punkt 5: registreres og vises | IK | Kontrakten lest |
-| VM-VJ-06 | Ikke sagt | VS-U98: 34.1.3, 34.3.3 og 34.4 regnes også som dette. Ikke omvendt (tolkning) | `varseletFoerBrevet` | Lest |
+| VM-VJ-04 | Punkt 5 tredje ledd | VS-U130 og VS-U128 | Innsigelsen i svaret på kravet: borte i ny versjon på `main`, og et taust svar som legges til, gir enighet om 90 000 kr. Grenen: står. Innsigelsen i svaret på et eget varsel: står på begge. Et tidligere varsel som legges til (VS-U128): ikke bygget på noen av dem (#3294) | Kjørt |
+| VM-VJ-05 | Ingen svarplikt på varselet, men en frist for innsigelsen (punkt 5). Et spesifisert tilbud (34.2.1): innen rimelig tid, uten en følge i bestemmelsen | VS-U97 punkt 5 og 7. VS-U96 punkt 33: Byggherren kan svare bare på varselet | Ingen av de to fristene vises. Er kravet selv varselet, avvises et svar bare på varselet (`INGEN_VARSEL`), med mindre en kravpost er varselet etter 34.3.3 eller 34.4 | Fristene lest, avvisningen kjørt |
+| VM-VJ-06 | Ikke sagt. At ett brev er nok, er tolkning | VS-U98: 34.1.3, 34.3.3 og 34.4 regnes også som dette ved svikt og andre forhold. Ikke omvendt: 34.1.3 krever særskilt varsel, og de to andre gjelder pris og oppgjørsform | `varseletFoerBrevet`: ja ved svikt, nei ved endring | Kjørt for 34.1.3, lest for de andre |
 | VM-VJ-07 | – | VS-U130: etter et trekk står innsigelsen bare når kravet viser til det samme varselet | Er det nye kravet selv varselet, gir et taust svar enighet | Kjørt på grenen |
 
 ## Det særskilte kravet (34.1.3)
 
 | ID | Kontrakten | Vedtaket | Koden | Kontroll |
 | --- | --- | --- | --- | --- |
-| VM-SK-01 | Når totalentreprenøren blir eller burde ha blitt klar over at utgifter ville påløpe | VS-U86 punkt 12 til 14: datoen er valgfri | Valgfri dato | Lest |
-| VM-SK-02 | De særskilte utgiftene. Del II punkt B.2.16 krever varselet bare etter annet ledd, ikke for rigg og drift | OV-U89 punkt 1 og 2 | Ingen varsling for rigg og drift | Vedtaket lest. Koden: IK |
-| VM-SK-03 | Påløpte utgifter kan ikke påberopes | OV-U89 punkt 8 | Beløpet etter begrensningen og hele beløpet: 10 000 og 40 000 kr | Kjørt |
-| VM-SK-04 | Punkt 5 tredje ledd | VS-U130, VS-U120 | `main`: borte i ny versjon. Grenen: står, uten beløp prinsipalt | Kjørt |
-| VM-SK-05 | Ingen svarplikt på varselet | – | – | Lest |
-| VM-SK-06 | Gjelder både endringer og svikt | VS-U98 | Som EP | Lest |
+| VM-SK-01 | Når totalentreprenøren blir eller burde ha blitt klar over at utgifter ville påløpe | VS-U86 punkt 11 til 14: Datoen er valgfri og sier ikke noe om «burde» | Valgfri dato | Lest av to |
+| VM-SK-02 | De særskilte utgiftene. Del II punkt B.2.16 krever varselet bare etter annet ledd, ikke for rigg og drift | OV-U89 punkt 1, 2 og 5 | Bare et krav med nedsatt produktivitet regnes som varselet (`harProduktivitetspost`). Posten for rigg og drift er ikke i kjernen ennå | Del II og koden lest |
+| VM-SK-03 | Påløpte utgifter kan ikke påberopes. Hvilket tidspunkt de må være påløpt, står ikke uttrykkelig (tolkning, se [kontrollen](kontroll-vj-sk.md#hva-påløpte-utgifter-betyr)) | VS-U5, OV-U89 punkt 8 og 14: Byggherren oppgir beløpet | Beløpet etter begrensningen og hele beløpet: 10 000 og 40 000 kr. Ingen felt for før og etter varselet | Kjørt |
+| VM-SK-04 | Punkt 5 tredje ledd | VS-U130, VS-U120 | Innsigelsen i svaret på kravet: borte i ny versjon på `main`. Grenen: står, uten beløp prinsipalt. Posten trekkes og tas med igjen: borte på `main`, står på grenen | Kjørt |
+| VM-SK-05 | Ingen svarplikt på varselet, men en frist for innsigelsen (punkt 5) | VS-U96 punkt 33 | Fristen vises ikke. Er kravet selv varselet, avvises et svar bare på varselet | Fristen lest, avvisningen kjørt |
+| VM-SK-06 | Gjelder både endringer og svikt | VS-U98: Regnes også som varsel etter 34.1.2 ved svikt. VS-U86 punkt 9: Et varsel etter 34.1.2 er ikke det særskilte varselet | Som vedtaket | Kjørt |
 
 ## Varselet om endring (32.2)
 
