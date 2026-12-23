@@ -34,6 +34,23 @@ export type Testsak = {
   iNettleseren?: (n: { te: Side; bh: Side; saksrute: string; ut: string }) => Promise<void>;
 };
 
+/** WCAG 2.1 A og AA med axe på siden slik den står, som `uu.mjs` gjør i demoruta. */
+async function kontrollerAxe(side: Side, hva: string) {
+  await side.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
+  const brudd: string[] = await side.evaluate(async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const r = await (window as any).axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    });
+    return r.violations.map(
+      (v: { id: string; nodes: { target: unknown[] }[] }) =>
+        `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`
+    );
+  });
+  if (brudd.length) throw new Error(`axe på ${hva}: ${brudd.join('; ')}`);
+  console.log(`axe på ${hva}: ingen brudd`);
+}
+
 /** Bildene av et brev i brevtråden for sporet, som totalentreprenøren ser det. */
 async function brevetITraaden(
   { te, saksrute, ut }: { te: Side; saksrute: string; ut: string },
@@ -1296,7 +1313,17 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: /^Svar på forespørselen/ }).first().click({ timeout: 30_000 });
       const beregne = te.getByRole('group', { name: /^Kan du beregne dagene nå\?/ });
       await beregne.waitFor({ timeout: 30_000 });
+      // #3338: ingen av svarene er valgt på forhånd, og skjemaet sier fra når svaret mangler.
+      if (await beregne.locator('input:checked').count())
+        throw new Error('«Kan du beregne dagene nå?» er besvart på forhånd');
       await bilde(te, beregne, 'foresporselen-te');
+      await te.getByRole('button', { name: 'Se brevet før sending', exact: true }).click();
+      await beregne.getByText('Svar på om du kan beregne dagene nå.').waitFor();
+      await kontrollerAxe(te, 'fristkravet uten svar på spørsmålet');
+      await bilde(te, beregne, 'foresporselen-mangler-te');
+      await beregne.getByRole('radio', { name: 'Ja', exact: true }).check();
+      await kontrollerAxe(te, 'fristkravet med dagene');
+      await bilde(te, beregne, 'foresporselen-ja-te');
 
       // Punkt 3: varselet om vederlagsjustering sendes, og lenken åpner feltene.
       await sporet(te, 'Vederlagsjustering');
@@ -1315,6 +1342,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const prisene = te.getByRole('group', { name: /^Enhetsprisene/ });
       await prisene.waitFor({ timeout: 30_000 });
       await bilde(te, prisene, 'enhetsprisene-te');
+      await kontrollerAxe(te, 'kravposten med enhetspriser');
     },
   },
   foresporselen: {
@@ -1940,6 +1968,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.goto(saksrute);
       await te.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
       await te.getByRole('radio', { name: 'E-post' }).check();
+      await te.getByRole('radio', { name: 'Totalentreprenøren', exact: true }).check();
       await te.getByLabel('Datoen det ble sendt').fill('2026-09-10');
       await te.locator('input[type=file]').setInputFiles({
         name: 'kravet.pdf',
@@ -1964,16 +1993,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await samme.getByRole('radio', { name: /^Ja, P3 · / }).check();
       await te.getByRole('radio', { name: /^Fast sum/ }).check();
       await te.getByRole('textbox', { name: /^Beløpet du krever/ }).fill('30000');
-      // WCAG 2.1 A og AA med axe på skjemaet med valget, som `uu.mjs` gjør i demoruta.
-      await te.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
-      const brudd = await te.evaluate(async () => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const r = await (window as any).axe.run(document, {
-          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
-        });
-        return r.violations.map((v: { id: string; nodes: unknown[] }) => `${v.id} (${v.nodes.length})`);
-      });
-      console.log(`TE  axe på skjemaet: ${brudd.length ? brudd.join(', ') : 'ingen brudd'}`);
+      await kontrollerAxe(te, 'skjemaet med valget');
       await samme.scrollIntoViewIfNeeded();
       await te.screenshot({ path: `${ut}/eldre-krav-samme-kravpost.png`, fullPage: true });
       await te.setViewportSize({ width: 390, height: 844 });
@@ -2573,6 +2593,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await nytt.click();
       await bh.getByText('Svaret gjentar innsigelsen.').waitFor();
       await bh.screenshot({ path: `${ut}/varselsvar-334-nytt.png`, fullPage: true });
+      await kontrollerAxe(bh, 'det nye svaret med innsigelsen');
     },
   },
   'bare-varselet-i-kravet': {
