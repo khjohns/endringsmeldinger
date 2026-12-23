@@ -290,12 +290,6 @@
   let arbeid = $state<Arbeid>({ art: 'les' });
   let arbeidsflate = $state<HTMLElement | null>(null);
   const historikk = arbeidshistorikk<Visning>(({ spor, arbeid: neste }) => {
-    if (arbeid.art === 'kontroll' && neste.art !== 'kontroll') {
-      const kontrollen = arbeid;
-      historikk.oppdater((v) =>
-        v.arbeid === kontrollen ? { spor: v.spor, arbeid: kontrollen.tilbake } : v
-      );
-    }
     valgt = spor;
     arbeid = neste;
     melding = null;
@@ -308,12 +302,15 @@
     arbeidsflate?.querySelector<HTMLElement>('form[aria-labelledby] h2[tabindex="-1"]')?.focus();
   }
 
+  /** Historikken har skjemaet, aldri brevet: brevkontrollen bygges bare fra utkastet slik det står (#3352). */
+  const iHistorikken = (a: Arbeid) => (a.art === 'kontroll' ? a.tilbake : a);
+
   function tilArbeid(neste: Arbeid, s = valgt, erstatt = false) {
-    const forrige = { spor: valgt, arbeid };
+    const forrige = { spor: valgt, arbeid: iHistorikken(arbeid) };
     lukkKvittering();
     valgt = s;
     arbeid = neste;
-    historikk.lagre(forrige, { spor: s, arbeid }, erstatt);
+    historikk.lagre(forrige, { spor: s, arbeid: iHistorikken(arbeid) }, erstatt);
     if (neste.art !== 'les' && neste.art !== 'kontroll') void fokuserOverskriften();
   }
 
@@ -484,10 +481,7 @@
   function fjernUtkastene(s: Spor, treffer: (a: Arbeid) => boolean) {
     utkastArbeid[s] = utkastArbeid[s].filter((utkast) => !treffer(utkast));
     historikk.oppdater((v) =>
-      v.spor === s &&
-      (treffer(v.arbeid) || (v.arbeid.art === 'kontroll' && treffer(v.arbeid.tilbake)))
-        ? { spor: s, arbeid: { art: 'les' } }
-        : v
+      v.spor === s && treffer(v.arbeid) ? { spor: s, arbeid: { art: 'les' } } : v
     );
   }
 
@@ -909,7 +903,6 @@
       tom(k.tilbake.art);
       fjernSkjemautkast(s, k.tilbake.art);
     }
-    fjernUtkast(s, 'kontroll');
     const sammeBrevkontroll =
       valgt === s && arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (sammeBrevkontroll) tilArbeid({ art: 'les' }, s, true);
