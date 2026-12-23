@@ -330,6 +330,26 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
       expect(lest?.nummer).toEqual(expect.any(Number));
     });
 
+    // topic-api-openapi.yaml, GET …/topics med `$search`: treffer beskrivelsen. Jobben finner
+    // topicen fra et tidligere forsøk slik (#3382).
+    it('B1: finnTopic finner topicen integrasjonen har laget, på ID-en i beskrivelsen (#3382)', async () => {
+      const sakId = randomUUID();
+      const topics = topicoppretter(integrasjon);
+      expect(await topics.finnTopic(board, sakId)).toBeNull();
+      const tittel = `${PREFIKS}${randomUUID()}`;
+      const ny = await lag(`topic ${tittel}`, () =>
+        topics.opprettTopic(board, {
+          tittel,
+          beskrivelse: `Saken i Termino: https://app.example.no/p/${sakId}/kjerne`,
+        })
+      );
+      laget.push({
+        hva: `topic ${tittel}`,
+        sti: `/opencde/bcf/3.0/projects/${board}/topics/${ny.guid}`,
+      });
+      expect(await topics.finnTopic(board, sakId)).toEqual(ny);
+    });
+
     // topic-api-openapi.yaml, schema `comment`: `author`. Catenda setter den til `email` fra
     // `GET /v2/user`; `username` er null for integrasjonen (levende prøve 23.10). Kommentaren
     // kvitteres bare når forfatteren er integrasjonens e-post (#972). Kommentaren slettes med topicen.
@@ -532,6 +552,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
         const ekte = dokumentleverandoer(integrasjon);
         return {
           catenda: {
+            finnTopic: topics.finnTopic,
             opprettTopic: async (boardId, topic) => {
               const tittel = `${PREFIKS}${topic.tittel}`;
               const ny = await lag(`topic ${tittel}`, () =>

@@ -102,7 +102,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     };
     avh = {
       datalag: o.datalag.kjoeretid.pool,
-      catenda: { opprettTopic: async () => ({ guid: 'ingen', nummer: null }) },
+      catenda: {
+        finnTopic: async () => null,
+        opprettTopic: async () => ({ guid: 'ingen', nummer: null }),
+      },
       dokumenter: {} as Jobbavhengigheter['dokumenter'],
       innboks,
       saksadresse: (p, sak) => `https://app.example.no/${p}/${sak}/kjerne`,
