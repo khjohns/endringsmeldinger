@@ -1,6 +1,6 @@
 # Beslutningstabeller og regnetabell til vedtakene 23.12
 
-Tabellene til [OV-U144](../plans/vedtak.md#ov-u144), [EO-U76](../plans/vedtak.md#eo-u76) og
+Tabellene til [OV-U144](../plans/vedtak.md#ov-u144), [OV-U146](../plans/vedtak.md#ov-u146), [EO-U76](../plans/vedtak.md#eo-u76) og
 [GFK-U43](../plans/vedtak.md#gfk-u43). De fulgte spørsmålene i
 [#3314](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981802654) og
 [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719).
@@ -28,9 +28,11 @@ SL-01 til SL-07 er rad 1–7 i spørsmålet. «Punkt» er punktene i OV-U144.
 | SL-09 | Lagt til: Som SL-03, men e-posten legges til 1. mars, samme dag som kravet sendes | Kravet står. Det er datoen for aksepten som teller, ikke dagen den legges til | Punkt 4 |
 | SL-10 | Lagt til: Aksepten er registrert 20. februar. En e-post med et krav fra 10. februar legges til etterpå | Kravet registreres med datoen 10. februar og har falt bort | Punkt 2, OV-U143 |
 | SL-11 | Lagt til: Som SL-10, men e-posten er fra 1. mars | Som SL-03: Kravet registreres med datoen 1. mars og venter på svar. Rekkefølgen dokumentene legges til i, endrer ikke resultatet | Punkt 4, OV-U143. Lesning |
-| SL-12 | Lagt til: Byggherren svarer på nytt 1. mars. Aksepten fra 20. februar legges til 5. mars | Byggherrens svar står. **Åpen** for kravene fra før aksepten | Punkt 4. [Å-9](#å-9) |
-| SL-13 | Lagt til: Aksepten er registrert 20. februar. Byggherren godkjenner forholdet 1. mars | Svaret er ikke sperret. **Åpen** for virkningen | Punkt 1. [Å-10](#å-10) |
-| SL-14 | Lagt til: Byggherren vil ta en avsluttet sak med i en endringsordre | **Åpen** | [Å-11](#å-11) |
+| SL-12 | Lagt til: Kravet på 300 000 kr er sendt 1. februar. Byggherren godkjenner forholdet og 250 000 kr 1. mars. Aksepten av avslaget, fra 20. februar, legges til 5. mars | Aksepten registreres. Byggherrens nye svar står, og kravet på 300 000 kr står. Svaret gjelder forholdet, så ingen krav faller bort | OV-U146 punkt 1 ([Å-9](#å-9)) |
+| SL-25 | Lagt til: Som SL-12, men byggherren svarer 1. mars bare på vederlagskravet, og det er også sendt et fristkrav 1. februar | Vederlagskravet og svaret står. Fristkravet faller bort | OV-U146 punkt 1, OV-U144 punkt 2 |
+| SL-13 | Lagt til: Aksepten er registrert 20. februar. Byggherren godkjenner forholdet 1. mars | Svaret tas imot, og saken er åpen igjen. Totalentreprenøren trenger ikke påberope forholdet på nytt. Kravet på 300 000 kr og en enighet om det gjelder ikke igjen | OV-U146 punkt 2 ([Å-10](#å-10)) |
+| SL-26 | Lagt til: Påberopelsen er trukket. Byggherren vil godkjenne forholdet | Det er ikke noe å svare på, så svaret tas ikke imot | OV-U146 punkt 2 |
+| SL-14 | Lagt til: Byggherren vil ta en avsluttet sak med i en endringsordre | Saken kan først tas med når den er åpen igjen. Byggherren kan gi endringsordren uten å ta med saken | OV-U146 punkt 3 ([Å-11](#å-11)) |
 | SL-15 | Lagt til: Endringsordren som omfatter saken, er sendt 1. mars. Aksepten fra 20. februar legges til 5. mars | Dokumentasjon. Saken er sperret | Punkt 1, EO-U49 punkt 12 |
 | SL-16 | Lagt til: Saken er tatt opp igjen 1. mars. En endringsordre 10. mars omfatter den | Saken er sperret | Punkt 1, EO-U49 punkt 5 og 9 |
 | SL-17 | Lagt til: En forseringssak viser til avslaget på fristkravet. Totalentreprenøren vil godta avslaget på forholdet eller trekke påberopelsen | Avvises. En e-post med aksepten står som dokumentasjon | HF-U35 punkt 3, KA-U51 punkt 9, FO-U10 punkt 9. Lesning for e-posten |
@@ -83,9 +85,13 @@ Nina ser varselet i brevet, og Kari ser det i saken (orientering).
 
 ## Åpne rader
 
-Alternativene er arbeidsforslag. Nummereringen fortsetter fra
+Ingen.
+
+## Rader oppdragsgiver har avgjort
+
+Alternativene var arbeidsforslag. Nummereringen fortsetter fra
 [tabellene til svar 20–24](vurdering-tabeller-til-svar-20-24-2026-12-22.md#åpne-rader). De tre radene
-har samme rot: OV-U144 sier ikke hva byggherrens brev gjør når det kommer etter aksepten.
+hadde samme rot: OV-U144 sier ikke hva byggherrens brev gjør når det kommer etter aksepten.
 
 Eksempelet er felles. Totalentreprenøren krever 300 000 kr 1. februar. Byggherren avslår forholdet
 10. februar. Totalentreprenøren godtar avslaget 20. februar.
@@ -98,7 +104,7 @@ Eksempelet er felles. Totalentreprenøren krever 300 000 kr 1. februar. Byggherr
   også. Gjelder svaret forholdet, faller ingen krav bort. Det er resultatet etter HF-U35 punkt 11.
 - **B:** Byggherrens svar står, men kravet på 300 000 kr faller bort og må sendes på nytt.
 
-**Åpen.**
+**Avgjort: A.** Oppdragsgiver svarte «A på alle» 23.12, ført som [OV-U146](../plans/vedtak.md#ov-u146).
 
 ### <a id="å-10"></a>Å-10 (SL-13). Hva skjer når byggherren godkjenner forholdet i en avsluttet sak?
 
@@ -110,17 +116,17 @@ Aksepten er registrert 20. februar. Byggherren godkjenner forholdet 1. mars.
 - **B:** Svaret tas imot, men saken vises som avsluttet til totalentreprenøren påberoper forholdet på
   nytt.
 
-**Åpen.**
+**Avgjort: A.** Oppdragsgiver svarte «A på alle» 23.12, ført som [OV-U146](../plans/vedtak.md#ov-u146).
 
 ### <a id="å-11"></a>Å-11 (SL-14). Kan byggherren ta en avsluttet sak med i en endringsordre?
 
 - **A (anbefalt):** Saken kan først tas med når den er åpen igjen.
 - **B:** Saken kan tas med også mens den er avsluttet, og blir da sperret.
 
-**Åpen.**
+**Avgjort: A.** Oppdragsgiver svarte «A på alle» 23.12, ført som [OV-U146](../plans/vedtak.md#ov-u146).
 
 ## Verifikasjon og grenser
 
 Radene er lest ut av svarene 23.12 og vedtakene i registeret. En uavhengig subagent uten forkunnskap
-prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant de åpne radene, og ingen feil i
+prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant Å-9 til Å-11, og ingen feil i
 beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene.

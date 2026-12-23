@@ -229,7 +229,7 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U88](../../plans/vedtak.md#ka-u88) | — | — | BF-55 |
 | [KA-U90](../../plans/vedtak.md#ka-u90) | — | — | BF-14 |
 | [KA-U91](../../plans/vedtak.md#ka-u91) | — | — | BF-06 |
-| [KA-U92](../../plans/vedtak.md#ka-u92) | — | — | BF-10 |
+| [KA-U92](../../plans/vedtak.md#ka-u92) | — | — | BF-10, BF-14 |
 | [KT-U3](../../plans/vedtak.md#kt-u3) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U6](../../plans/vedtak.md#kt-u6) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |
@@ -424,6 +424,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U140](../../plans/vedtak.md#ov-u140) | — | — | BF-06 |
 | [OV-U144](../../plans/vedtak.md#ov-u144) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-10 |
 | [OV-U145](../../plans/vedtak.md#ov-u145) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
+| [OV-U146](../../plans/vedtak.md#ov-u146) | — | BF-08 te-har-mottatt-svaret | BF-06 |
 | [RP-U1](../../plans/vedtak.md#rp-u1) | — | — | BF-53 |
 | [VS-U1](../../plans/vedtak.md#vs-u1) | — | — | BF-14 |
 | [VS-U2](../../plans/vedtak.md#vs-u2) | — | — | BF-14, BF-20 |

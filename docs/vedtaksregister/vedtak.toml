@@ -48027,7 +48027,7 @@ forhold = [
   { art = "presiserer", vedtak = "mm-u45" },
 ]
 folge = '''
-Forslaget nevnte HF-U35, KA-U51, KA-U92, OV-U143 og EO-U49 som endret. De andre forholdene er funnet da teksten ble prøvd mot hele registeret 23.12. Punkt 11 i HF-U35 og punkt 11 i KA-U51 gjelder ikke lenger. Endrer HF-U35 punkt 3, 8 og 9, KA-U51 punkt 4 og 9, KA-U92 der saken lukkes, HF-U37 der saken lukkes, OV-U143 om lukkingen og trekket, EO-U49 punkt 8 og 11, HF-U36 punkt 3 siste setning, KA-U52 punkt 6, MM-U43 punkt 6, 7 og 9, MM-U59 punkt 20 og 22, MM-U62 punkt 5, OV-U115 punkt 21 om KA-U51 punkt 11, og OV-U123 punkt 10. Veiledningen i designdelen i KA-U51 om at kravet ikke kan tas opp igjen, faller bort. Presiserer GR-U34 punkt 12: en enighet som ikke fikk virkning, får det heller ikke når saken tas opp igjen. Presiserer MM-U45 punkt 8: en sak som er tatt opp igjen, er med i summene. «Lukket etter GR-U27» i EO-U49 punkt 68, MM-U59 punkt 24, MM-U63 og OV-U125 leses som avsluttet etter punkt 2, og rettingen av datoen godtas som før. Står: EO-U49 punkt 9, 12 og 52–57, MM-U50, FO-U5, FO-U10 og MM-U68. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Punkt 1 gjelder sperren for hele saken. Sperrene i KA-U51 punkt 7 og 8 og KA-U93, og sperren mens en forseringssak viser til avslaget, står. Et trekk i en e-post står fortsatt som dokumentasjon (OV-U123 punkt 3). Et krav, et svar og en aksept trenger noe å gjelde: er kravet falt bort, er det ikke noe å svare på. Når saken er tatt opp igjen, tar byggherren stilling til det nye varselet, og det tidligere varselet og innsigelsen mot det vises. Tre rader om byggherrens brev etter aksepten er åpne, også hvordan EO-U49 punkt 8 endres. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3314.'''
+Forslaget nevnte HF-U35, KA-U51, KA-U92, OV-U143 og EO-U49 som endret. De andre forholdene er funnet da teksten ble prøvd mot hele registeret 23.12. Punkt 11 i HF-U35 gjelder ikke lenger, og OV-U146 punkt 1 sier det samme. Punkt 11 i KA-U51 gjelder heller ikke lenger. Endrer HF-U35 punkt 3, 8 og 9, KA-U51 punkt 4 og 9, KA-U92 der saken lukkes, HF-U37 der saken lukkes, OV-U143 om lukkingen og trekket, EO-U49 punkt 8 og 11, HF-U36 punkt 3 siste setning, KA-U52 punkt 6, MM-U43 punkt 6, 7 og 9, MM-U59 punkt 20 og 22, MM-U62 punkt 5, OV-U115 punkt 21 om KA-U51 punkt 11, og OV-U123 punkt 10. Veiledningen i designdelen i KA-U51 om at kravet ikke kan tas opp igjen, faller bort. Presiserer GR-U34 punkt 12: en enighet som ikke fikk virkning, får det heller ikke når saken tas opp igjen. Presiserer MM-U45 punkt 8: en sak som er tatt opp igjen, er med i summene. «Lukket etter GR-U27» i EO-U49 punkt 68, MM-U59 punkt 24, MM-U63 og OV-U125 leses som avsluttet etter punkt 2, og rettingen av datoen godtas som før. Står: EO-U49 punkt 9, 12 og 52–57, MM-U50, FO-U5, FO-U10 og MM-U68. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Punkt 1 gjelder sperren for hele saken. Sperrene i KA-U51 punkt 7 og 8 og KA-U93, og sperren mens en forseringssak viser til avslaget, står. Punkt 4 endrer ikke OV-U123 punkt 3: et trekk i en e-post er fortsatt dokumentasjon og kan ikke registreres med virkning i ettertid, så trekket sendes fra løsningen. Et krav, et svar og en aksept trenger noe å gjelde: er kravet falt bort, er det ikke noe å svare på. Når saken er tatt opp igjen, tar byggherren stilling til det nye varselet, og det tidligere varselet og innsigelsen mot det vises. Hva byggherrens brev etter aksepten gjør, og hvordan EO-U49 punkt 8 endres, står i OV-U146. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3314.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
@@ -48102,4 +48102,42 @@ Ja, kommentarene leses fra Catenda og vises på siden.'''
 navn = "A"
 tekst = '''
 Nei, en lenke til saken i Catenda er nok i første versjon. Det gjelder også sidene for vederlag og frist.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "OV-U146"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3314"]
+klasse = "vedtak"
+designdel = '''
+at saken vises som åpen igjen (punkt 2)'''
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12, med tre punkter, i [7982171778](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7982171778). Bakgrunnen, ordrett: «Begge forslagene holder, men forslag 1 sier ikke hva byggherrens brev gjør når det kommer etter at totalentreprenøren har godtatt avslaget på forholdet.» Eksempelet, ordrett: «Totalentreprenøren krever 300 000 kr 1. februar. Byggherren avslår forholdet 10. februar. Totalentreprenøren godtar avslaget 20. februar.» Punktene, ordrett: «1. Byggherren har svart på nytt før aksepten legges til. 1. mars godkjenner byggherren forholdet og 250 000 kr. Totalentreprenøren legger til e-posten fra 20. februar først 5. mars. 2. Byggherren ombestemmer seg i en avsluttet sak. Aksepten er registrert 20. februar. 1. mars godkjenner byggherren forholdet likevel. 3. Byggherren vil ta en avsluttet sak med i en endringsordre.» Forslag 1 er OV-U144.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «A på alle» ([7982332406](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7982332406)). Lest som alternativ A i punkt 1, 2 og 3.'''
+forhold = [
+  { art = "presiserer", vedtak = "ov-u144" },
+  { art = "endrer", vedtak = "hf-u35" },
+  { art = "presiserer", vedtak = "eo-u49" },
+  { art = "presiserer", vedtak = "gr-u34" },
+]
+folge = '''
+Punktene er de tre i spørsmålet. Presiserer OV-U144 punkt 2–4. Punkt 1 gir samme resultat som HF-U35 punkt 11, som OV-U144 opphevet. KA-U88 punkt 13 står: enigheten om avslaget bevares, og løsningen avgjør ikke om den står. Punkt 2 presiserer GR-U34 punkt 12: en enighet som er falt bort, får ikke virkning av at forholdet senere godkjennes. Punkt 3 betyr at EO-U49 punkt 8 gjelder en sak som vises som avsluttet, til den er åpen igjen. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3314.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+1. Aksepten registreres, og byggherrens nye svar står. Kravet svaret gjelder, står også. Gjelder svaret forholdet, faller ingen krav bort. Det er resultatet i dag (HF-U35 punkt 11).
+2. Svaret tas imot, og saken er åpen igjen. Totalentreprenøren trenger ikke påberope forholdet på nytt. Krav og enighet som er falt bort, gjelder ikke igjen, så kravet på 300 000 kr må sendes på nytt. Er påberopelsen trukket, er det ikke noe å svare på.
+3. Saken kan først tas med når den er åpen igjen. Byggherren kan gi endringsordren uten å ta med saken. Som i dag.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+1. Byggherrens svar står, men kravet på 300 000 kr faller bort og må sendes på nytt. Totalentreprenøren mister et krav byggherren nettopp har godkjent, og får en senere dato på det nye.
+2. Svaret tas imot, men saken vises som avsluttet til totalentreprenøren påberoper forholdet på nytt. Godkjenningen kan være en endringsordre etter punkt 32.3, og da vises et bindende pålegg i en avsluttet sak.
+3. Saken kan tas med også mens den er avsluttet. Den blir da sperret, så totalentreprenøren må sende en ny KOE i stedet for å ta den opp igjen.'''
 forkastet = true
