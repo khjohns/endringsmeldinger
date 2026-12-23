@@ -28,6 +28,7 @@
   import Kravpunkter from './Kravpunkter.svelte';
   import { punktetISyne } from './punktetisyne.svelte';
   import Melding from './Melding.svelte';
+  import Oppdatersiden from './Oppdatersiden.svelte';
   import { fraLista, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Tidslinje from './Tidslinje.svelte';
@@ -504,11 +505,15 @@
   {/snippet}
   {#snippet tidslinje()}<Tidslinje brev={sporbrev} {datoer} />{/snippet}
 
-  {#if lagfeil}<Melding art="feil">{SKJEMA.lagfeil}</Melding>{/if}
-  {#if stopp !== null}
-    <div class="ikke-stoettet" role="note">
-      <p>{stopp}</p>
+  {#if lagfeil}
+    <div class="melding">
+      <Melding art="feil" tekst={SKJEMA.lagfeil}>
+        {#snippet handling()}<Oppdatersiden {kjernesak} fokus={`${uid}-tittel`} />{/snippet}
+      </Melding>
     </div>
+  {/if}
+  {#if stopp !== null}
+    <div class="melding"><Melding art="info" levende={false}>{stopp}</Melding></div>
   {:else}
     {#if tidligereForhold}
       <p class="fast-punkt" id={forholdetId}>
@@ -594,13 +599,8 @@
     font-weight: 700;
     color: var(--ink);
   }
-  /* En melding om prøven, ikke en feil og ikke et utkast: blekk i kanten, ingen farge (#1391). */
-  .ikke-stoettet {
+  .melding {
     margin: var(--spacing-5) 0;
-    padding: var(--spacing-4);
-    border-left: 3px solid var(--ink);
-    background: var(--surface-inset);
-    color: var(--ink);
   }
   .dempet {
     color: var(--ink-3);

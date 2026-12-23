@@ -49,29 +49,23 @@
     !!etter && etter.spor[spor].svarUtenforRekken.length > u.spor[spor].svarUtenforRekken.length
   );
   const sammeDag = $derived(etter ? sendtSammeDagSom(u, etter) : []);
+  const merknadene = $derived([
+    ...(kravUtenfor ? [LEGG_TIL.kravUtenforRekken(spor)] : []),
+    ...(svarUtenfor ? [LEGG_TIL.svarUtenforRekken] : []),
+    ...(sammeDag.length ? [LEGG_TIL.sammeDag(sammeDag)] : []),
+  ]);
 </script>
 
 <!-- Merknadene kommer når datoen er oppgitt, så de leses opp (uu-sjekk, `role="status"`). -->
-<div
-  class="merknader"
-  class:innfelt
-  class:tom={!kravUtenfor && !svarUtenfor && !sammeDag.length}
-  role="status"
->
-  {#if kravUtenfor}<Melding art="info" levende={false}>{LEGG_TIL.kravUtenforRekken(spor)}</Melding
-    >{/if}
-  {#if svarUtenfor}<Melding art="info" levende={false}>{LEGG_TIL.svarUtenforRekken}</Melding>{/if}
-  {#if sammeDag.length}
-    <Melding art="info" levende={false}>{LEGG_TIL.sammeDag(sammeDag)}</Melding>
+<div class="merknader" class:innfelt class:tom={!merknadene.length} role="status">
+  {#if merknadene.length}
+    <Melding art="info" levende={false}>
+      {#each merknadene as m (m)}<p>{m}</p>{/each}
+    </Melding>
   {/if}
 </div>
 
 <style>
-  .merknader {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-3);
-  }
   /* I skjemaene med kanter på seksjonene står merknadene inne i kortet. */
   .innfelt {
     padding: var(--spacing-4) 0 0;

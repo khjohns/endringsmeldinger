@@ -90,10 +90,30 @@ Den gjelder også eieren: uten kontekst ser ingen noe, så en test som leser
 saksdata, leser i en transaksjon med konteksten satt. En ny tabell med
 saksdata får filterpredikatet `medlem(prosjekt_id)` og et blokkpredikat for
 skrivingen; kjøretiden får rettigheter per objekt, aldri per skjema
-(arbeidsvalg 5 i #53). Policyen binder predikatene, så en migrasjon som endrer
-et predikat, tar policyen ned og legger den på igjen i samme fil.
+(arbeidsvalg 5 i #53).
 `server/tester/tilgang.test.ts` krever filterpredikatet på hver tabell
 kjøretiden kan lese, og nøyaktig rettighetene den har.
+
+**Regelen bygges ikke inn i planene** (#3373). Policyen kaller `predikat_<regel>`, som kaller
+den skalare funksjonen `slipper_<regel>` med `INLINE = OFF`, som kaller `<regel>`. Ellers får hver
+spørring oppslagene i regelen med i planen, og den første sendingen etter en utrulling når
+tidsgrensen. En ny regel i policyen får det samme paret. `server/tester/radsikkerhet.test.ts`
+krever det, og `server/tester/planer.test.ts` teller operatorene.
+
+- De tre funksjonene og policyen er bundet til hverandre. En migrasjon som endrer en regel, lager
+  den nye regelen med paret sitt ved siden av og bytter predikatet på plass med
+  `ALTER SECURITY POLICY … ALTER … PREDICATE`, så ingen tabell står uten predikat.
+- Reglene for godkjenneren leser tabeller som har de samme reglene i filteret. SQL Server avviser
+  en ny funksjon som kaller dem («contains a self-reference», 4429), så migrasjonen stenger filtrene
+  på de tabellene først, som `stengt_underveis` i
+  `20261223130000_radsikkerhet_utenfor_planene.sql`. En estimert plan gir samme feil når planen
+  for regelen ikke finnes fra før. Det gjelder også i portalen og i verktøyene, men ikke når
+  spørringen kjøres.
+- Funksjonen leser tilgangen slik den er når raden prøves, mens raden er slik den var da
+  spørringen begynte. Fjernes tilgangen mens en spørring leser, gir den bare radene den rakk. Gis den
+  underveis, kan den også gjelde en rad som er slettet etter at spørringen begynte.
+- Vilkårene i spørringen kan prøves på rader regelen skjuler. Et uttrykk som kan feile, som `CAST` og
+  divisjon, står derfor ikke i et vilkår over en tabell med radsikkerhet.
 
 **En anvendt migrasjon er uforanderlig — også kommentarene.**
 Summen i `koe_migrering.historikk` gjelder hele fila, kommentarer og alt. Retter du et ord i en fil som er kjørt, er fila ikke lenger det basen

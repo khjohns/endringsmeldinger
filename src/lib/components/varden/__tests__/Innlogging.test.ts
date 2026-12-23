@@ -55,9 +55,9 @@ describe('innloggingen', () => {
 
   it('#2965: etter avbrutt innlogging står feilen som varsel, og en ny prøve skjuler den og venter', async () => {
     aapne('/login?error=login_failed');
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Vi kunne ikke fullføre innloggingen. Prøv igjen med Catenda.'
-    );
+    const feilen = screen.getByRole('alert');
+    expect(feilen).toHaveTextContent('Vi kunne ikke fullføre innloggingen');
+    expect(feilen).toHaveTextContent('Prøv igjen med Catenda.');
     await fireEvent.click(screen.getByRole('button', { name: 'Logg inn med Catenda' }));
     expect(screen.queryByRole('alert')).toBeNull();
     expect(gaaTilInnlogging).toHaveBeenCalledWith('/');

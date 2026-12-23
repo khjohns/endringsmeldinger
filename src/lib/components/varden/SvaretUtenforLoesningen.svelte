@@ -66,7 +66,7 @@
 
 <section class="svaret-utenfor" aria-labelledby={`${uid}-ikke-registrert`}>
   <Melding art="info" levende={false}>
-    <p class="tittel" id={`${uid}-ikke-registrert`}>{SVARET_UTENFOR.ikkeRegistrert}</p>
+    <strong id={`${uid}-ikke-registrert`}>{SVARET_UTENFOR.ikkeRegistrert}</strong>
     <p>{SVARET_UTENFOR.forbeholdet}</p>
     <p class="lenkene">
       <!-- Én knapp som bytter navn, så fokuset blir stående (WCAG 2.4.3). -->
@@ -140,9 +140,6 @@
   }
   .svaret-utenfor p {
     margin: 0;
-  }
-  .tittel {
-    font-weight: 600;
   }
   .svaret-utenfor .lenkene {
     display: flex;

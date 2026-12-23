@@ -39,7 +39,7 @@
     saker,
     part,
     laster = false,
-    feil = null,
+    feil = false,
     prosjektNavn,
     sakslenke,
     nyttKrav,
@@ -57,7 +57,7 @@
     /** Rollen fra serveren (KT-U10), aldri fra klienten. */
     part: Part | null;
     laster?: boolean;
-    feil?: string | null;
+    feil?: boolean;
     prosjektNavn: string;
     sakslenke: (sakId: string) => string;
     /** Lenken til skjemaet for ny sak (#1481). */
@@ -83,7 +83,7 @@
     utkast?: Utfylling | null;
     /** Kontrakten er inaktiv, så ingen nye saker kan sendes (DL-U17 punkt 10). */
     inaktiv?: boolean;
-    onproevIgjen?: () => void;
+    onproevIgjen?: () => unknown;
   } = $props();
 
   const KOLONNE = {
@@ -184,8 +184,8 @@
       {#if feil}
         <Lastefeil
           tittel={SAKSLISTE.lastefeil}
-          beklager={SAKSLISTE.lastefeilBeklager}
-          {feil}
+          forklaring={SAKSLISTE.lastefeilBeklager}
+          ramme={false}
           {onproevIgjen}
         />
       {:else if laster}

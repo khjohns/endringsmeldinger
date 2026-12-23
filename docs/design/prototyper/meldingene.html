@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meldingene før og etter</title>
 <!--
-  Skisse av meldingene i visningen før og etter reglene i #3386, versjon 1. Tokenene kommer fra
+  Skisse av meldingene i visningen før og etter reglene i #3386, versjon 2. Tokenene kommer fra
   src/lib/termino.css. «Før» er tekstene og formen på main 23.12. Ankrene er #reglene, #status,
   #forklaring, #sammen og #siden. `?tema=mork` gir mørk visning. Ingenting sendes.
 -->
@@ -114,7 +114,7 @@ a:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
 <main>
   <header class="sidehode">
     <h1>Meldingene før og etter</h1>
-    <p>Skisse, versjon 1 (#3386). «Før» er main 23. desember.</p>
+    <p>Skisse, versjon 2 (#3386). «Før» er main 23. desember.</p>
   </header>
   <nav aria-label="Delene av skissen">
     <a href="#reglene">Reglene</a><a href="#status">Status</a><a href="#forklaring">Forklaringer</a><a href="#sammen">Flere sammen</a><a href="#siden">Hele siden</a>
@@ -187,7 +187,7 @@ const RADER = {
     ['Utkastet er oppdatert', 'Øverst i kravskjemaet, når et nyere krav er sendt.', LIKT, F('', 'Utkastet er oppdatert med kravet i brev 5. Det du selv har skrevet eller endret, står.'), M('info', true, 'Utkastet er oppdatert med kravet i brev 5', 'Det du selv har skrevet eller endret, står.')],
     ['Lesestatusen', '', LIKT, F('', `Lesestatusen kunne ikke lagres. ${L('Prøv igjen')}`), M('info', true, 'Lesestatusen kunne ikke lagres', L('Prøv igjen')), T],
     ['Leveringen er stanset', 'Ved arket og ved brevet i tråden.', LIKT, F('Leveringen til Catenda er stanset', ...STANSET), M('info', true, 'Leveringen til Catenda er stanset', ...STANSET)],
-    ['Saken kan ikke leses', '', LIKT, F('', `Saken har en hendelse som ikke kan leses. ${ULEST}`), M('info', true, 'Saken har en hendelse som ikke kan leses', ULEST), T],
+    ['Saken kan ikke leses', '', LIKT, F('', `Saken har en hendelse som ikke kan leses. ${ULEST}`), M('feil', true, 'Saken har en hendelse som ikke kan leses', ULEST), T],
     ['Fristtabellen, i fristkravet', 'Får lenken teksten ber om.', '«Last saken på nytt for å velge en frist fra den» blir «Du kan ikke velge en frist fra den nå», med lenken etter.', M('feil', true, '', 'Fristtabellen for prosjektet kunne ikke hentes. Last saken på nytt for å velge en frist fra den.'), M('feil', true, 'Fristtabellen for prosjektet kunne ikke hentes', `Du kan ikke velge en frist fra den nå. ${L('Oppdater siden')}`)],
     ['Vilkårene for svaret', 'Får lenken teksten ber om.', '«Prøv å laste saken på nytt» blir lenken «Oppdater siden».', M('feil', true, '', 'Vi kunne ikke beregne vilkårene for svaret. Prøv å laste saken på nytt.'), M('feil', true, 'Vi kunne ikke beregne vilkårene for svaret', L('Oppdater siden'))],
     ['Innloggingen', 'Samme form som de andre feilene. Knappen «Logg inn med Catenda» står rett under.', LIKT, '<p class="innloggingsfeil">Vi kunne ikke fullføre innloggingen. Prøv igjen med Catenda.</p>', M('feil', true, 'Vi kunne ikke fullføre innloggingen', 'Prøv igjen med Catenda.')],
@@ -199,11 +199,11 @@ const RADER = {
     ['Under et brev i tråden', 'I tråden har meldingen ingen kant. Gjelder også rettede og korrigerte datoer, og en lukket sak.', 'Uendret.', iTraaden(F('', 'Svaret i brev 4 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.')), null],
     ['Forespørselen om dagene', 'Under brevet i tråden.', 'Uendret.', iTraaden(F('', FORESPORSEL)), null],
     ['Det tidligere svaret', 'I svarskjemaene og i aksepten.', 'Uendret.', F('', 'Partene er enige om svaret i brev 4. Totalentreprenøren godtok det i brev 5. Svaret avviker fra denne enigheten.'), null],
-    ['Svaret er ikke tilgjengelig ennå', 'Egen form i dag. Får samme skrift og luft som de andre.', LIKT, '<p class="ikke-stoettet">Kravet har justerte enhetspriser. Svaret på det er ikke tilgjengelig ennå.</p>', F('', 'Kravet har justerte enhetspriser. Svaret på det er ikke tilgjengelig ennå.')],
+    ['Svaret er ikke tilgjengelig ennå', 'Egen form i dag. Får samme skrift og luft som de andre.', LIKT, '<p class="ikke-stoettet">Kravet har rigg og drift i forlenget byggetid. Svaret på det er ikke tilgjengelig ennå.</p>', F('', 'Kravet har rigg og drift i forlenget byggetid. Svaret på det er ikke tilgjengelig ennå.')],
     ['Kravet eller påberopelsen er trukket', 'Egen form i dag. Får samme form som de andre.', LIKT, '<p class="trekk">Påberopelsen er trukket i brev 6, og dermed også kravet.</p>', F('', 'Påberopelsen er trukket i brev 6, og dermed også kravet.'), T],
   ],
   sammen: [
-    ['Alle fire over saken', 'Det verste tilfellet: fire meldinger blir tre. Teksten begynner på samme sted.', LIKT, S(M('kvittering', true, '', 'Utkastet er forkastet.'), M('info', true, 'Siden er ikke oppdatert', KANENDRET), F('', `Saken har en hendelse som ikke kan leses. ${ULEST}`), F('', `Kontrakten er inaktiv. ${INAKTIV}`)), S(M('kvittering', true, 'Utkastet er forkastet', `Siden er ikke oppdatert. ${KANENDRET}`), M('info', true, 'Saken har en hendelse som ikke kan leses', ULEST), F('Kontrakten er inaktiv', INAKTIV)), T],
+    ['Alle fire over saken', 'Det verste tilfellet: fire meldinger blir tre, med feilen øverst. Teksten begynner på samme sted.', LIKT, S(M('kvittering', true, '', 'Utkastet er forkastet.'), M('info', true, 'Siden er ikke oppdatert', KANENDRET), F('', `Saken har en hendelse som ikke kan leses. ${ULEST}`), F('', `Kontrakten er inaktiv. ${INAKTIV}`)), S(M('feil', true, 'Saken har en hendelse som ikke kan leses', ULEST), M('kvittering', true, 'Utkastet er forkastet', `Siden er ikke oppdatert. ${KANENDRET}`), F('Kontrakten er inaktiv', INAKTIV)), T],
     ['Brevet er sendt, og siden er ikke oppdatert', 'Bygget i #3384. Dette er mønsteret for resten.', 'Uendret.', M('kvittering', true, 'Innlegget er sendt til byggherren', 'Svaret i brev 4 står uendret. Du kan fortsatt godta det eller oppdatere kravet.', `Siden er ikke oppdatert, så innlegget vises ikke her ennå. ${L('Oppdater siden')}`), null],
     ['Brevet er sendt, og leveringen er stanset', 'Meldingen om leveringen kommer i stedet for kvitteringen, i samme melding.', '«Brevet er sendt til byggherren» utgår. Meldingen sier at brevet er sendt.', ark('', '<div class="naken" style="margin-bottom:12px"><p>Brevet er sendt til byggherren.</p></div>' + F('Leveringen til Catenda er stanset', ...STANSET)), ark(M('info', true, 'Leveringen til Catenda er stanset', ...STANSET), '')],
     ['Et krav sendt utenfor løsningen legges til', 'To forklaringer på samme sted.', LIKT, S(F('', KRAVUTENFOR), F('', SAMMEDAG)), F('', KRAVUTENFOR, SAMMEDAG)],

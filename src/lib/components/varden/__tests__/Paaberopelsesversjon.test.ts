@@ -192,7 +192,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
     const kvittering = await screen.findByText(/Brevet er sendt til byggherren/);
     // #2188 punkt 4: brevet beholder plassen og får journalens tidspunkt i stempelet.
-    expect(kvittering).toHaveAttribute('role', 'status');
+    expect(kvittering.closest('[role="status"]')).not.toBeNull();
     expect(screen.getByTestId('stempel')).toHaveTextContent(/Sendt .+ kl\. \d{2}\.\d{2}/);
     expect(screen.queryByText('Utkast · ikke sendt')).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));

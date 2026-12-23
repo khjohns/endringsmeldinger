@@ -20,11 +20,7 @@
   saker={query.data?.saker ?? []}
   part={query.data?.part ?? null}
   laster={query.isLoading}
-  feil={query.isError
-    ? query.error instanceof Error
-      ? query.error.message
-      : 'Prøv igjen senere.'
-    : null}
+  feil={query.isError}
   onproevIgjen={() => query.refetch()}
   prosjektNavn={projectMeta.name}
   sakslenke={(sakId) => resolve('/[prosjektId]/[sakId]', { prosjektId, sakId })}

@@ -11,6 +11,7 @@
   import type { AuthUser } from '#lib/api/auth.ts';
   import { listProjects } from '#lib/api/projects.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
+  import Lastefeil from '#lib/components/varden/Lastefeil.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
   import fjord1100 from '#lib/assets/termino/fjord-1100.webp';
   import fjord2172 from '#lib/assets/termino/fjord-2172.webp';
@@ -184,14 +185,20 @@
           {/if}
         {/if}
 
+        {#if tilstand === 'feil'}
+          <div class="lastefeilen">
+            <Lastefeil
+              tittel="Prosjektene kunne ikke hentes"
+              forklaring="Kontroller tilkoblingen og prøv igjen."
+              onproevIgjen={provIgjen}
+              ramme={false}
+            />
+          </div>
+        {/if}
         <div class="tilstand" role="status">
           {#if tilstand === 'laster'}
             <h2>Henter prosjekter …</h2>
-          {:else if tilstand === 'feil'}
-            <h2>Kunne ikke hente prosjektene</h2>
-            <p>Kontroller tilkoblingen og prøv igjen.</p>
-            <Knapp variant="lenke" iFlukt onclick={provIgjen}>Prøv igjen</Knapp>
-          {:else if prosjekter.length === 0}
+          {:else if tilstand === 'feil'}{:else if prosjekter.length === 0}
             <h2>Ingen prosjekter ennå</h2>
             <p>Du har foreløpig ingen prosjekter i Termino med denne kontoen.</p>
           {:else if grupper.treff === 0}
@@ -381,6 +388,9 @@
     color: var(--ink-3);
     font-size: 14px;
     font-weight: 500;
+  }
+  .lastefeilen {
+    --lastefeil-luft: var(--spacing-3) 0;
   }
   .tilstand:not(:empty) {
     padding: 36px 0;
