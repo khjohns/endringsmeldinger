@@ -210,7 +210,7 @@ Kravpostene i det nye kravet viser til det samme varselet.
 | IV-42 | Varselet gjelder justerte enhetspriser etter punkt 34.3.3, og byggherren sa i svaret at det kom i tide for P2. P1 og P2 er tatt med | Den står mot P1. «I tide» følger P2 | VS-U132, VS-U96 punkt 8 |
 | IV-43 | Som IV-34, men innsigelsen sto i et svar bare på varselet | Den står mot P1, P2 og fyllingen | VS-U96 punkt 34, OV-U148 |
 | IV-44 | Gravingen og spuntingen, begge som nye kravposter | Den står mot begge, til P1 tas med igjen eller byggherren gir den opp | VS-U132 |
-| IV-45 | Som IV-41, og P1 tas med i neste versjon | Den står ikke mot P1. Byggherren har gitt den opp | VS-U132, VS-U96 punkt 10. Lesning |
+| IV-45 | Som IV-41, og P1 tas med i neste versjon | Den står ikke mot P1. Byggherren har gitt den opp | VS-U132, VS-U96 punkt 31. Lesning |
 
 ## Åpne rader
 
