@@ -37572,7 +37572,7 @@ forhold = [
   { art = "bygger på", vedtak = "gfk-u34" },
 ]
 folge = '''
-Orkestratorens lesning av «i noen tilfeller», ikke oppdragsgivers ord: totalentreprenøren velger selv når den interne godkjenningen brukes. GFK-U34 gjelder fortsatt bare byggherrens svar. Hvilke brev totalentreprenørens godkjenning gjelder, hvem som kan velges, og underskriftene i brevet avklares i skissen (#3038). Det som sier hvem som kan sende på vegne av totalentreprenøren, eller hva underskriften betyr, stilles som eget spørsmål. Interne notater og utkast er fortsatt skjermet per team. Bygges i #818.'''
+Orkestratorens lesning av «i noen tilfeller», ikke oppdragsgivers ord: totalentreprenøren velger selv når den interne godkjenningen brukes. GFK-U34 gjelder fortsatt bare byggherrens svar. GFK-U7, GFK-U9, GFK-U39 og GFK-U40 gjelder også bare byggherren. Dette avklares etter gjennomsynet av skissen (#3307, BF-56): hvilke brev godkjenningen gjelder, bekreftelsen uten verdi, hvem som kan velges, underskriverne og hvem som er avsender når brevet har to underskrifter (LV-U88 punkt 6), e-posten, tilgangen til brevet som venter, og hva som skjer når teksten eller byggherrens svar endres mens brevet venter. Det som sier hvem som kan sende på vegne av totalentreprenøren, eller hva underskriften betyr, stilles som eget spørsmål. Interne notater og utkast er fortsatt skjermet per team. Bygges i #818.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B"
@@ -37589,6 +37589,43 @@ forkastet = true
 navn = "C"
 tekst = '''
 Nei. Den som skriver brevet for totalentreprenøren, sender det, som i dag.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "GFK-U46"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#1065", "#818"]
+klasse = "beslutning"
+designdel = '''
+at påminnelsen er en knapp på saken'''
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12, som nr. 27 i [7971946719](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719), ordrett: «Skal saksbehandleren kunne minne godkjenneren om et brev som venter?» Eksempelet, ordrett: «Kari la fram et svar for Ola 6. oktober. 9. oktober venter det fortsatt.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «B - gjerne med et varsel på siden også. A, A» ([7980738769](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980738769)). Den første A-en er svaret på nr. 27. Lest som alternativ A.'''
+forhold = [
+  { art = "utvider", vedtak = "gfk-u39" },
+]
+folge = '''
+Utvider GFK-U39 med en e-post til. Innholdet i e-posten følger GFK-U39 og GFK-U42. Bygges i #818.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+anbefalt = true
+tekst = '''
+Ja, med en knapp på saken, som sender en påminnelse på e-post. Løsningen sender ingen påminnelse av seg selv.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Løsningen sender en påminnelse av seg selv etter et bestemt antall hverdager.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C"
+tekst = '''
+Ingen påminnelse. Saksbehandleren tar kontakt selv.'''
 forkastet = true
 
 [[gruppe]]
