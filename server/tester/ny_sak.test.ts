@@ -25,6 +25,7 @@ import {
   kall,
   type KjorendeServer,
   lagOppsett,
+  medByttetTeam,
   opprettKjernesak,
   type Oppsett,
   rydd,
@@ -211,6 +212,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(svar.status).toBe(400);
       expect(svar.kropp).toMatchObject({ error: 'REGELBRUDD', rule: 'FEIL_PART' });
       expect(await antall()).toEqual(foer);
+    });
+
+    // Kilde: forventet resultat 2 i #3380.
+    it('er brukeren flyttet til byggherrens team etter at saken er lagret, gir et nytt forsøk samme svar (#3380)', async () => {
+      const k = kropp();
+      const foerste = await send(k);
+      expect(foerste.status, JSON.stringify(foerste.kropp)).toBe(201);
+      const etter = await antall();
+      const { teTeam, bhTeam } = o.prosjekt;
+      const igjen = await medByttetTeam(o, o.te.subjekt, [teTeam, bhTeam], () => send(k));
+      expect([igjen.status, igjen.kropp]).toEqual([201, foerste.kropp]);
+      expect(await antall()).toEqual(etter);
     });
 
     it('samme kommando-ID med samme innhold gir samme svar uten ny sak; med et annet innhold avvises den (#418)', async () => {

@@ -35,7 +35,6 @@ import {
   KommandoIdBrukt,
   KontraktInaktiv,
   kommandosum,
-  KvittertBrevMangler,
   LaasIkkeGitt,
   lesNesteSakskode,
   LoepenummerTatt,
@@ -70,17 +69,7 @@ const regelavvisning = ({ feil, avvisning }: { feil: string; avvisning: Avvisnin
   { success: false, error: feil, rule: avvisning.regel, message: avvisning.melding },
 ];
 
-/**
- * Kommandoen kan være lagret. Klienten sender på nytt med samme kommando-ID og får
- * kvitteringen hvis den er det (#418). En annen feil enn `UsikkertUtfall` og
- * `LaasIkkeGitt` logges.
- */
-function usikkert(feil: unknown): Svar {
-  if (!(feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt))
-    loggFeil('Kommandoen feilet etter at skrivingen kan ha begynt', feil);
-  return utfallUsikkert();
-}
-
+/** Kommandoen kan være lagret. Klienten sender på nytt med samme kommando-ID og får kvitteringen (#418). */
 const utfallUsikkert = () =>
   feilsvar(
     503,
@@ -115,14 +104,6 @@ function skriveavvisning(feil: unknown): Svar {
   if (feil instanceof KommandoIdBrukt)
     return feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for en annen kommando.');
   if (feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt) return utfallUsikkert();
-  if (feil instanceof KvittertBrevMangler) {
-    loggFeil('Brevet i kvitteringen ble ikke lest tilbake', feil);
-    return feilsvar(
-      500,
-      'KVITTERT_BREV_MANGLER',
-      'Kommandoen er kvittert som lagret, men brevet kunne ikke leses tilbake.'
-    );
-  }
   loggFeil('Kommandoen ble ikke lagret', feil);
   return feilsvar(500, 'INTERNAL_ERROR', 'Kommandoen ble ikke lagret på grunn av en feil.');
 }
@@ -132,6 +113,15 @@ const kommandoId = (kropp: Record<string, unknown>): string | null =>
   typeof kropp.kommando_id === 'string' && UUID.test(kropp.kommando_id) ? kropp.kommando_id : null;
 const erHeltall = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0;
+
+/** Starter leveringen straks. Kommandoen er lagret, så en feil her gir ikke et annet svar (#3380). */
+function vekk(avh: Required<Avhengigheter>): void {
+  try {
+    avh.vekkJobbkjoereren();
+  } catch (feil) {
+    loggFeil('Jobbkjøreren ble ikke vekket; jobben tas i neste runde', feil);
+  }
+}
 
 /** Visningen av journalen, med versjonen den er regnet fra. */
 function sakenSomVises(journal: Journalrad[], kjerne: Kjerne) {
@@ -350,32 +340,10 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
     return skriveavvisning(feil);
   }
   if (!utfall.skriv) return regelavvisning(utfall.avvisning);
-  // Visningen leses av det basen lagret, så svaret også prøver gjenlesingen. Den
-  // regnes til og med brevet, så et gjentak får samme svar som det første, også om
-  // saken har fått nye hendelser siden (#418, avgjørelse 2 i #764).
-  try {
-    const { journal, oppdrag } = await lesSaken(
-      avh.datalag,
-      sesjonskontekst(bruker.id, prosjekt.prosjektId, side),
-      sakId
-    );
-    const tilBrevet = journal.filter((r) => r.versjon <= utfall.rad.versjon);
-    return lagret(
-      [
-        201,
-        {
-          success: true,
-          event_id: utfall.rad.event_id,
-          leveringsoppdrag: oppdrag.find((o) => o.event_id === utfall.rad.event_id)?.id ?? null,
-          ...sakenSomVises(tilBrevet, avh.kjerne),
-        },
-      ],
-      utfallUsikkert
-    );
-  } catch (feil) {
-    // Brevet er lagret; et nytt forsøk får kvitteringen og svaret.
-    return usikkert(feil);
-  }
+  // Saken leses ikke på nytt her: et lagret brev skal ikke få en feil som svar (#3380).
+  // Klienten henter den for seg, med tilgangskontrollen for lesingen.
+  const { event_id, versjon } = utfall.rad;
+  return lagret([201, { success: true, event_id, versjon }], utfallUsikkert);
 }
 
 /**
@@ -520,12 +488,7 @@ async function opprettMedPaaberopelse(
     return skriveavvisning(feil);
   }
   if (utfall.skriv === false) return regelavvisning(utfall.avvisning);
-  try {
-    avh.vekkJobbkjoereren();
-  } catch (feil) {
-    // Saken og påberopelsen er lagret; et nytt forsøk får kvitteringen og vekker igjen.
-    return usikkert(feil);
-  }
+  vekk(avh);
   // `versjon` er sakens, så klienten kan sende den som `expected_version` (#1507). Varselet
   // er skrevet etter påberopelsen i samme transaksjon, og kommandosummen omfatter det, så
   // også et gjentak fra kvitteringen har det. `event_id` er påberopelsens, som kvitteringen.
@@ -581,12 +544,7 @@ async function opprettNySak(
     return skriveavvisning(feil);
   }
   if ('avvisning' in utfall) return regelavvisning(utfall.avvisning);
-  try {
-    avh.vekkJobbkjoereren();
-  } catch (feil) {
-    // Saken er lagret; et nytt forsøk får kvitteringen og vekker igjen.
-    return usikkert(feil);
-  }
+  vekk(avh);
   return lagret(
     [201, { success: true, sak_id: utfall.sak_id, versjon: utfall.versjon }],
     utfallUsikkert
@@ -749,12 +707,7 @@ async function utstedEndringsordren(
     return skriveavvisning(feil);
   }
   if ('avvisning' in utfall) return regelavvisning(utfall.avvisning);
-  try {
-    avh.vekkJobbkjoereren();
-  } catch (feil) {
-    // Saken er lagret; et nytt forsøk får kvitteringen og vekker igjen.
-    return usikkert(feil);
-  }
+  vekk(avh);
   return lagret(
     [201, { success: true, sak_id: utfall.rad.sak_id, event_id: utfall.rad.event_id }],
     utfallUsikkert

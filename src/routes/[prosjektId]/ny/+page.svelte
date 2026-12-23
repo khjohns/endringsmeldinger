@@ -23,14 +23,14 @@
     lesUtkast,
   } from '#lib/components/varden/utkastet.ts';
   import {
-    erUsikkertUtfall,
     hentSaksmerkingForNySak,
     lastOppVedleggForNySak,
     nyKommandoId,
     sendNySak,
     slettVedleggForNySak,
   } from '#lib/api/kjerne.ts';
-  import { erKvittertBrevMangler, lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { kanVaereLagret } from '#lib/kjernesak/forsoek.ts';
+  import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 
   const prosjektId = $derived(page.params.prosjektId ?? '');
   // Det ventende utkastet følger den innloggede (#1678).
@@ -47,6 +47,7 @@
     }))
   );
   const send: SendNySak = $derived(async (nySak) => {
+    const gjentak = !!lesVentende(brukerId, prosjektId)?.forsok;
     lagreVentende(brukerId, prosjektId, { sakId, kommandoId, forsok: nySak });
     try {
       const svar = await sendNySak(prosjektId, kommandoId)(nySak);
@@ -54,13 +55,8 @@
       fjernUtkast(brukerId, prosjektId);
       return svar;
     } catch (feil) {
-      const utfall = erKvittertBrevMangler(feil)
-        ? 'lagret'
-        : erUsikkertUtfall(feil)
-          ? 'usikkert'
-          : 'avvist';
+      const utfall = kanVaereLagret(feil, gjentak) ? 'usikkert' : 'avvist';
       etterFeiletForsoek(brukerId, prosjektId, { sakId, kommandoId, forsok: nySak }, utfall);
-      if (utfall === 'lagret') fjernUtkast(brukerId, prosjektId);
       throw feil;
     }
   });

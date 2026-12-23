@@ -59,10 +59,4 @@ describe('den ventende opprettelsen etter et forsøk som feilet (#2188)', () => 
     sessionStorage.setItem('nysak:ventende:bruker-a:p1', JSON.stringify({ ...ventende, utkast }));
     expect(lesVentende('bruker-a', 'p1')).toEqual(ventende);
   });
-
-  it('en lagret sak uten lesbart brev fjerner opprettelsen', () => {
-    lagreVentende('bruker-a', 'p1', ventende);
-    etterFeiletForsoek('bruker-a', 'p1', ventende, 'lagret');
-    expect(lesVentende('bruker-a', 'p1')).toBeNull();
-  });
 });
