@@ -51,11 +51,12 @@ const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 const APPLAAS = 'koe_migrering';
 const LAASVENT = 60_000;
 /**
- * Den laveste tidsgrensen for runnerens forespørsler. Den er over låseventen, så
- * en runner som venter på applåsen, avvises med `MigreringAvvist` og ikke med
- * `ETIMEOUT` fra poolen, som har 15 s som standard (#564).
+ * Den laveste tidsgrensen for runnerens forespørsler, så en sats ikke stoppes av grensen i
+ * poolen, som har 15 s som standard (#564). En sats kan bruke mye prosessortid og ta flere
+ * minutter på et lavt nivå i Azure, og blir den avbrutt, rulles hele fila tilbake (#3357).
+ * Ventingen på applåsen har sin egen grense, `LAASVENT`, og avvises med `MigreringAvvist`.
  */
-const TIDSGRENSE = LAASVENT + 30_000;
+const TIDSGRENSE = 30 * 60_000;
 
 export interface Migrasjon {
   versjon: string;

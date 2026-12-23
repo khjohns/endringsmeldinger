@@ -199,11 +199,11 @@ describe('kontrollen mot historikken', () => {
 
   it.each([
     ['uten grense i poolen', 0, 0],
-    ['med standarden i mssql', undefined, 90_000],
-    ['med lavere grense i poolen', 1_000, 90_000],
-    ['med høyere grense i poolen', 600_000, 600_000],
+    ['med standarden i mssql', undefined, 1_800_000],
+    ['med lavere grense i poolen', 1_000, 1_800_000],
+    ['med høyere grense i poolen', 3_600_000, 3_600_000],
   ])(
-    'runnerens forbindelse har poolens tidsgrense, men minst 90 s (%s)',
+    'runnerens forbindelse har poolens tidsgrense, men minst 30 minutter (%s)',
     (_, grense, forventet) => {
       const pool = { config: { server: 's', requestTimeout: grense, pool: { max: 10 } } };
       expect(egenKonfig(pool as unknown as Parameters<typeof egenKonfig>[0])).toMatchObject({
@@ -220,10 +220,10 @@ describe('kontrollen mot historikken', () => {
     [
       'grensen i options foran den på toppnivå',
       { options: { requestTimeout: 1_000 }, requestTimeout: 0 },
-      90_000,
+      1_800_000,
     ],
-    ['en høyere grense i options', { options: { requestTimeout: 600_000 } }, 600_000],
-    ['grensen i timeout når requestTimeout mangler', { timeout: 120_000 }, 120_000],
+    ['en høyere grense i options', { options: { requestTimeout: 3_600_000 } }, 3_600_000],
+    ['grensen i timeout når requestTimeout mangler', { timeout: 2_400_000 }, 2_400_000],
     ['en negativ grense som uten grense', { requestTimeout: -1 }, 0],
     ['en uendelig grense i options som uten grense', { options: { requestTimeout: Infinity } }, 0],
   ])('runnerens tidsgrense leser %s', (_, config, forventet) => {
