@@ -13,38 +13,60 @@ Til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.202
 
 | | I dag | Etter |
 | --- | --- | --- |
-| Hva innsigelsen er knyttet til | Varselet, kravposten eller kravversjonen, etter hvilken bestemmelse det er | Alltid to ting: varselet og det fristen regnes fra |
+| Hva innsigelsen er knyttet til | Varselet, kravposten eller kravversjonen, etter hvilken bestemmelse det er | Varselet og det fristen regnes fra, og det byggherren selv har sagt om omfanget |
 | Hvem som regner det ut | Egen lesning for vederlaget, og en felles for forholdet og fristen med særregler. `innsigelser.ts` har vokst fra 170 til 661 linjer på #3331 | Én funksjon for alle bestemmelsene. Den svarer *står*, *ta stilling* eller *vis* |
 | Det som er ulikt per bestemmelse | Spredt i reglene | Én liste: hva fristen regnes fra, og om løsningen vet det |
-| Et svar som ikke nevner innsigelsen | Innsigelsen leses inn og fryses i svaret. 80 000 kr blir 0 kr | Svaret fryses slik det er. Innsigelsen vises ved siden av |
+| Et svar som ikke nevner innsigelsen | Innsigelsen leses inn og fryses i svaret. 80 000 kr blir 0 kr | Beløpet fryses slik det står. Svaret fryser også at innsigelsen sto uten å være nevnt |
 | Aksepten av et slikt svar | Gir enighet om 0 kr | Gir ikke enighet før byggherren har svart |
+
+## Regelen
+
+Først: Har byggherren alt svart for kravposten, eller avgrenset innsigelsen, gjelder det. Ellers:
+
+| | Fristen regnes fra det samme | Fristen regnes fra noe nytt, eller løsningen vet det ikke |
+| --- | --- | --- |
+| **Det samme varselet** | Står | Byggherren tar stilling |
+| **Et nytt varsel** | Byggherren tar stilling | Vises, men hindrer ikke noe |
+
+**Én forskjell blir igjen, med grunn i kontrakten:** Nevner byggherren bare P1 når P1 og P2 sto i det samme kravet, gjelder innsigelsen etter 34.4 ikke P2, og
+byggherren blir ikke spurt (VS-U133). Etter 34.3.3 er P2 ikke avklart (svar 6 A), fordi byggherren har svarplikt der.
+
+**Prøvd på papiret** mot de ti forløpene i [modeller.md](modeller.md#forløpene), VS-U133, Å-17 og Å-18. Utfallet stemmer med svarene i alle. For forløp 7b er det en
+forenkling: De fire nye dagene kan være beregnet senere, men byggherren tar stilling til kravet samlet.
 
 ## Listen per bestemmelse
 
-| Bestemmelsen | Fristen regnes fra | Når det er nytt |
+| Bestemmelsen | Fristen regnes fra | Når er det nytt? |
 | --- | --- | --- |
 | 32.2, 33.4 og 34.1.2 | Pålegget eller forholdet | Aldri i samme sak |
 | 34.1.3 | Utgiftene | Aldri i samme sak, så lenge saken har ett særskilt varsel |
-| 33.6.1 | Dagene kan beregnes | I hver ny kravversjon |
-| 33.6.2 | Forespørselen | Ved en ny forespørsel |
+| 33.6.1 | Dagene kan beregnes | Regnes som det samme i saken. Hver ny kravversjon er et nytt varsel om dagene, så byggherren tar stilling |
+| 33.6.2 | Forespørselen | Aldri i samme sak. Løsningen sender høyst én |
 | 34.3.3 | Grunnen | Når totalentreprenøren oppgir en ny. Ukjent når den mangler |
-| 34.4 | Arbeidet | Ukjent for en ny kravpost |
+| 34.4 | Arbeidet | Det samme for den samme kravposten. Ukjent for en ny |
 
 ## Slik virker svaret C
 
-Løsningen trenger ingen ny handling:
+Partene trenger ingen ny handling, men løsningen får en ny tilstand: *godtatt, og venter på om innsigelsen står*. Den må ha en rad i handlingsregisteret.
 
 1. Totalentreprenøren godtar. Aksepten sendes og lagres som i dag, men enigheten utledes ikke.
 2. Byggherren ser: «Står innsigelsen fra 2. november?», og svarer med et nytt svar på kravet.
-3. Gir byggherren den opp, og svaret godkjenner hele kravet, er partene enige med en gang. Er bare en del godkjent, må totalentreprenøren godta det nye svaret.
+3. Gir byggherren den opp, og svaret godkjenner hele kravet, er partene enige med en gang. Er bare en del godkjent, for eksempel 50 000 av 80 000 kr, må
+   totalentreprenøren godta en gang til.
 
 **Bedre for byggherren:** Skjemaet spør alt når e-posten legges til. Svarer byggherren da, trenger ikke totalentreprenøren vente.
 
 ## Det som ikke endres
 
-- **Journalen:** Ingen nye hendelsestyper. Sendte brev og lagrede svar beholdes. Feltet `innsigelser_lest_med` kan fortsatt leses, men skrives ikke lenger.
+- **Hendelsestypene:** Ingen nye. Sendte brev og lagrede svar beholdes, og de gamle leses som før.
 - **Regler som står:** Løsningen avgjør ikke om noe kom for sent, og taushet gir aldri opp en innsigelse.
 - **Skjemaene** for et svar fra løsningen: Byggherren tar stilling til varselet der, som i dag.
+
+## Det som endres i lagringen
+
+**Svaret må fortsatt fryse hvilke innsigelser som sto uten å være nevnt.** Ellers kunne et eldre brev som legges til senere, fjerne en enighet partene alt har. I dag betyr feltet
+`innsigelser_lest_med` at beløpet er lest med innsigelsen. Nå skal det bety at innsigelsen sto. Det må enten bli et nytt felt eller en uttrykkelig ny betydning, og vurderes
+etter «Lagrede navn er kontrakter» i `CLAUDE.md`.
 
 ## Rekkefølgen
 

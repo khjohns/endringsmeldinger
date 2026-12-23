@@ -78,10 +78,12 @@ if __name__ == '__main__':
     s = T('7c. Den nye regelen', 'Hva skjer med innsigelsen når totalentreprenøren endrer noe?')
     s.regler('En innsigelse sier alltid', [('Varselet', 'dette varselet kom for sent'), ('Regnet fra', 'dette: pålegget, forholdet, dagene, utgiftene, grunnen eller arbeidet')], lab=158)
     s.regler('Når noe endres', [
-        ('Begge er de samme', 'innsigelsen står. Den gjentas i neste brev, med henvisning til det første'),
-        ('Bare én, eller ukjent', 'byggherren sier ja eller nei til om den gjelder'),
-        ('Ingen', 'innsigelsen vises, men hindrer ikke noe'),
+        ('Alt er det samme', 'innsigelsen står. Den gjentas i neste brev, med henvisning til det første'),
+        ('Nytt arbeid eller ny grunn', 'viser den til det samme varselet, sier byggherren ja eller nei til om innsigelsen gjelder'),
+        ('Nytt varsel', 'gjelder det det samme forholdet eller arbeidet, sier byggherren også ja eller nei'),
+        ('Alt er nytt', 'innsigelsen vises, men hindrer ikke noe'),
     ], lab=170)
+    s.nb('Har byggherren alt svart eller avgrenset innsigelsen, gjelder det.')
     s.nb('Når en e-post ikke nevner innsigelsen:', 30, INK)
     s.forklaring()
     s.tidslinje([

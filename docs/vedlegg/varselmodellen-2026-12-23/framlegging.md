@@ -46,7 +46,8 @@ en e-post som ikke nevner varselet. Byggherren legger til e-posten, og totalentr
 - **A: Enighet om 80 000 kr.** Uten aksepten er det ikke enighet, og innsigelsen vises ved siden av svaret. Koster: Byggherren taper
   innsigelsen for beløpet når totalentreprenøren godtar. Det gjelder også når byggherren bare gjentok beløpet fra det subsidiære svaret, for eksempel 50 000 kr.
 - **B: Enighet om 0 kr, som i dag.** Koster: Verken e-posten eller aksepten sier 0 kr.
-- **C (anbefalt, og valgt): Ingen enighet før byggherren har sagt om innsigelsen står.** Koster: Totalentreprenøren må vente, også når godkjenningen var ment slik.
+- **C (anbefalt, og valgt): Ingen enighet før byggherren har sagt om innsigelsen står.** Koster: Totalentreprenøren må vente, også når godkjenningen var ment slik. Er bare en del
+  godkjent, må totalentreprenøren i tillegg godta en gang til.
 
 **A og C endrer tidligere svar**, der du valgte at svaret leses med innsigelsen: VS-U96 punkt 9, 12 og 36, VS-U120, VS-U128, VS-U130 og VS-U131. De gjelder
 bare svar som legges til. OV-U115 punkt 25 må si at innsigelsen hindrer enighet uten aksept. At taushet ikke gir opp innsigelsen, står.
