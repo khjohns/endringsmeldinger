@@ -39,3 +39,37 @@ export const feilFraBasen = (nummer: number) =>
 
 export const tidsavbrudd = () =>
   Object.assign(new Error('Timeout: Request failed to complete in 60000ms'), { code: 'ETIMEOUT' });
+
+/**
+ * Svaret på den første COMMIT etter at `lagret` er sann, går tapt etter at serveren har
+ * committet. Kalles funksjonen som returneres, får lånene etterpå forbindelsen urørt.
+ */
+export function tapSvaretNaarLagret(pool: Pool, lagret: () => Promise<boolean>): () => boolean {
+  const utlaan = pool as unknown as { acquire: (...a: unknown[]) => Promise<Forbindelse> };
+  const ekte = utlaan.acquire;
+  let tapt = false;
+  utlaan.acquire = (...a) => {
+    // Et lån med tilbakekall er en forespørsel utenfor en transaksjon.
+    if (typeof a.at(-1) === 'function') return ekte.apply(pool, a);
+    return ekte.apply(pool, a).then((f) => {
+      enGang(f, 'commitTransaction', (commit) => (cb, ...rest) => {
+        commit(
+          (feil) => {
+            if (feil || tapt) return cb(feil);
+            void lagret().then((ja) => {
+              if (!ja || tapt) return cb();
+              tapt = true;
+              cb(tidsavbrudd());
+            });
+          },
+          ...rest
+        );
+      });
+      return f;
+    });
+  };
+  return () => {
+    utlaan.acquire = ekte;
+    return tapt;
+  };
+}
