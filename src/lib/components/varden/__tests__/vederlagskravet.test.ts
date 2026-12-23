@@ -28,7 +28,7 @@ import {
 import type { Kjernevedlegg } from '../nysak';
 
 function valg(): Kravvalg {
-  const v: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
+  const v: Kravvalg = { bygger: null, poster: [], saerskilt: null, forbehold: '', nye: 0 };
   const p1 = nyKravpost(v);
   Object.assign(p1, { beskrivelse: ' Omlegging ', form: 'tilbud', beloep: '210 000', pns: '31' });
   const p2 = nyKravpost(v);
@@ -319,7 +319,7 @@ describe('varslene gitt før i utkastet til kravet (U-8 i BF-51)', () => {
     beskrivelse: 'Byggemøte 12',
   });
   function utkastet() {
-    const v: Kravvalg = { poster: [], saerskilt: null, forbehold: '', nye: 0 };
+    const v: Kravvalg = { bygger: null, poster: [], saerskilt: null, forbehold: '', nye: 0 };
     const p = nyKravpost(v);
     Object.assign(p, { beskrivelse: 'Graving', form: 'regningsarbeid' });
     v.poster = [p];

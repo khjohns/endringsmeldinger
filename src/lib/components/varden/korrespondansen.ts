@@ -20,7 +20,6 @@ import {
   svaretKunneGodtas,
   type Kjernesakkontekst,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { eldreKrav, utgangspunktet } from '#lib/kjernesak/eldrekrav.ts';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
 import { svareneISporet, type Brevet } from './lesing';
 import { varselposten, type Varselradene } from './varselrader';
@@ -230,23 +229,6 @@ export function svaretLagtTilErstatter(
   const tilbudt = kjernesak.tilbudteLagtTil(dato, kjernesak.part);
   const i = (type: string) => tilbudt.some((h) => h.type === type && h.spor === spor);
   return !i('svare') && i('revidere') ? u.spor[spor].gjeldendeSvar?.id : undefined;
-}
-
-/**
- * Det kravet eller svaret sendt `dato` bygger på: kravversjonen kravet tar utgangspunkt i (OV-U118),
- * eller byggherrens svar det erstatter. Utkastet begynner på nytt når det endres med datoen.
- */
-export function grunnlagetForLagtTil(
-  kjernesak: Kjernesakkontekst,
-  u: Utledning,
-  spor: Spor,
-  kategori: 'krav' | 'svar',
-  dato: string
-): string {
-  if (spor === 'forhold') return '';
-  if (kategori === 'svar') return svaretLagtTilErstatter(kjernesak, u, spor, dato) ?? '';
-  const eldre = eldreKrav(u, spor, dato);
-  return `${eldre ? 'eldre' : 'neste'}:${utgangspunktet(u, spor, eldre)?.id ?? ''}`;
 }
 
 /**

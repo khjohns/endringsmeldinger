@@ -22,6 +22,8 @@ import {
 import { vedleggskart } from './nysak';
 import { FRISTKRAV } from './tekster';
 import type { Mangel } from './mangler';
+import type { Krav } from '#kjerne/typer.ts';
+import type { Kravgrunnlag } from './oppdatertkrav';
 
 /** Én frist i kravet, som TE har fylt den ut. */
 export interface Fristpostvalg {
@@ -39,7 +41,7 @@ export interface Fristpostvalg {
   trukket: boolean;
 }
 
-export interface Fristkravvalg {
+export interface Fristkravvalg extends Kravgrunnlag {
   /** Kravet med dagene, eller bare varselet etter punkt 33.4 (U-13). */
   hva: 'krav' | 'varsel';
   /** Varselet gitt før, utenfor løsningen (U-6), eller `null` når brevet er varselet. */
@@ -76,15 +78,18 @@ export const nyFristpost = (): Fristpostvalg => ({
  * Valgene fra gjeldende krav, eller én tom frist i det første kravet (U-10). Et krav sendt før det
  * siste i sporet tar utgangspunkt i den siste kravversjonen det prøves mot (OV-U118).
  */
-export function startvalg(u: Utledning, eldre: Eldrekrav | null = null): Fristkravvalg {
+export const startvalg = (u: Utledning, eldre: Eldrekrav | null = null): Fristkravvalg =>
+  valgFraKravet(utgangspunktet(u, 'frist', eldre));
+
+export function valgFraKravet(krav: Krav | null): Fristkravvalg {
   const felles = {
+    bygger: krav?.id ?? null,
     hva: 'krav' as const,
     utenfor: null,
     bokstav: 'a' as const,
     grunnB: '',
     forbehold: '',
   };
-  const krav = utgangspunktet(u, 'frist', eldre);
   if (!krav) return { ...felles, frister: [nyFristpost()], begrunnelse: '' };
   return {
     ...felles,

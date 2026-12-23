@@ -27,7 +27,8 @@ Sikkerhetsinvariantene og resonneringsreglene står i `CLAUDE.md`. For hvert fun
    planlagt i et issue eller et vedtak, eller kontrakten til en funksjon PR-en skriver eller
    endrer, også før kalleren er koblet på.
 3. Finn kilden for at resultatet er feil: vedtaket, bestemmelsen i NS 8407,
-   sikkerhetsinvarianten eller en test.
+   sikkerhetsinvarianten eller en test. Tapt tekst, feil brev og feil beløp trenger ingen
+   egen kilde.
 4. Gi dommen. Etter prøvingen er nivået P0, P1 eller P3, aldri P2:
    - **holder**: du fant både scenariet og kilden. Et P0 eller P1 står, og et P2 blir P1.
      Er feilen der nå, i vanlig bruk, er nivået P0;

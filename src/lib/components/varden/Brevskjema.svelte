@@ -26,12 +26,13 @@
   import Forkastutkast from './Forkastutkast.svelte';
   import Lagttillinje from './Lagttillinje.svelte';
   import Manglene from './Manglene.svelte';
+  import Melding from './Melding.svelte';
   import Panelramme from './Panelramme.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Utkastkort from './Utkastkort.svelte';
-  import { LEGG_TIL, type Gjelderlinje } from './tekster';
+  import { KRAVSKJEMA, LEGG_TIL, type Gjelderlinje } from './tekster';
 
   let {
     id,
@@ -44,6 +45,7 @@
     onvedsiden,
     sendes = true,
     lagtTil = null,
+    oppdatertMed = null,
     avbrudd = null,
     part = null,
     onendre = () => {},
@@ -75,6 +77,8 @@
     sendes?: boolean;
     /** Korrespondansen kravet eller svaret legges til fra (OV-U80), eller `null`. */
     lagtTil?: Korrespondansevalg | null;
+    /** Brevet med kravet utkastet er oppdatert med (`oppdatertkrav.ts`), eller `null`. */
+    oppdatertMed?: Brevet | null;
     /** U-9 i BF-49: spørsmålet når skjemaet for kravet eller svaret lagt til lukkes. */
     avbrudd?: ComponentProps<typeof Forkastutkast>['avbrudd'];
     part?: Part | null;
@@ -182,6 +186,9 @@
         {/if}
         {#if lagtTil && part}
           <Lagttillinje {part} valg={lagtTil} {onendre} />
+        {/if}
+        {#if oppdatertMed}
+          <Melding art="info" levende={false}>{KRAVSKJEMA.oppdatertMed(oppdatertMed)}</Melding>
         {/if}
         {#if knapp && flyt.forsoekt && mangler.length}
           <Manglene

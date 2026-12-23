@@ -23,6 +23,8 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { utkastgrensen } from './utkastgrensen.ts';
+import { oppdatertVederlagskrav } from '../oppdatertkrav';
+import { nyKravpost, startvalg } from '../vederlagskrav';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
@@ -296,6 +298,54 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     await trykk(vederlaget);
     await fireEvent.click(utkastet(/^Krav om vederlagsjustering$/));
     expect(betegnelsene()).toEqual(['P1 Riving i neste krav', 'P3 Montering']);
+  });
+
+  it('endres datoen, følger postene TE ikke har rørt, kravversjonen den nye datoen tar utgangspunkt i, også når den forrige er utenfor rekken', () => {
+    const journal = skrevet(
+      medVederlagskravene,
+      'TE',
+      {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: {
+          kravposter: [
+            { id: riving!.id, beskrivelse: 'Riving', oppgjoersform: 'tilbud', beloep: 70000 },
+            { id: stillas!.id, beskrivelse: 'Stillas', oppgjoersform: 'tilbud', beloep: 15000 },
+          ],
+        },
+        ...lagtTilDen('2026-10-12'),
+      },
+      VEDLEGG
+    );
+    const u = utledJournal(journal, KJERNE);
+    const den = (dag: string) => eldreKrav(u, 'vederlag', dag);
+    const beloepene = (v: Kravvalg) => v.poster.map((p) => p.beloep.replace(/\s/g, ' '));
+    const etter = startvalg(u, den('2026-10-13'));
+    expect(beloepene(etter)).toEqual(['70 000', '15 000']);
+    const foer = startvalg(u, den('2026-10-11'));
+    expect(beloepene(foer)).not.toEqual(beloepene(etter));
+    expect(beloepene(oppdatertVederlagskrav(etter, u, den('2026-10-11')))).toEqual(beloepene(foer));
+  });
+
+  it('endres datoen til før det første kravet, står en tom kravpost, og en ny får sin egen nøkkel', () => {
+    const u = utledJournal(medVederlagskravene, KJERNE);
+    const v = oppdatertVederlagskrav(startvalg(u), u, eldreKrav(u, 'vederlag', '2026-10-09'));
+    expect(v.poster.map((p) => p.id)).toEqual([null]);
+    expect(nyKravpost(v).noekkel).not.toBe(v.poster[0]!.noekkel);
+  });
+
+  it('et krav som legges til, følger TEs eget krav sendt mens utkastet sto (code-review på #3342)', async () => {
+    const { kjernesak } = await saken(medVederlagskravene);
+    render(Vederlagskrav, {
+      kjernesak,
+      grense: utkastgrensen(kjernesak),
+      u: kjernesak.utledning!,
+      lagtTil: korrespondansen('2026-10-20'),
+      valg: startvalg(utledJournal(medFoersteVederlagskrav, KJERNE)),
+      onbrevkontroll: ingenKontroll,
+      onforkast: () => {},
+    });
+    expect(betegnelsene()).toEqual(['P1 Riving', 'P3 Montering']);
   });
 
   it('et krav lagt til, sendt etter det siste, følger gjeldende krav som før', async () => {
