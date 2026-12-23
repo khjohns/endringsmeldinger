@@ -64,7 +64,10 @@ ikke ført det som en feil. Oppdragsgiver må avgjøre det.
 
 I et svar fra løsningen må byggherren alltid ta stilling til 33.6.1. Spørsmålet gjelder derfor bare et svar som legges til.
 
-**Spørsmålet til oppdragsgiver:**
+**Erstattet:** Spørsmålet er tatt inn i spørsmål 1 og 2 i [framleggingen](framlegging.md). Anbefalingen der er at byggherren tar stilling på nytt, ikke at
+innsigelsen står av seg selv, fordi hvert nytt begrunnet krav gir en ny svarplikt (33.7).
+
+**Spørsmålet slik det først var formulert:**
 
 > Totalentreprenøren krever 10 dager 23. november. Byggherren svarer 30. november at dagene kom for sent: 4 dager, ellers 10.
 > 7. desember sender totalentreprenøren kravet på nytt, med 10 dager og bedre begrunnelse. Byggherren godkjenner så 10 dager i

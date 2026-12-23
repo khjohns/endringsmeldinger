@@ -94,7 +94,7 @@ valgte E i runde 1 og kombinasjonen i runde 2.
    løsningen ikke vet det. Er begge de samme, er innsigelsen fylt ut som gjentatt. Er ingen de samme, vises den bare.
 4. Har byggherren avgrenset innsigelsen, gjelder avgrensningen.
 
-**Vedtakene som endres:** VS-U96 punkt 9, 12, 34 og 36, VS-U120, VS-U128, VS-U130 og VS-U131. VS-U132 punkt 4 blir den alminnelige
-regelen. VS-U119 og VS-U132 til VS-U136 står ellers.
+**Vedtakene som endres:** VS-U96 punkt 9, 12, 34 og 36, VS-U120, VS-U128, VS-U130, VS-U131 og OV-U115 punkt 25. VS-U132 punkt 4 blir den alminnelige
+regelen. Det VS-U134 sier om hvilke punkter i VS-U96 som står, må følge med. VS-U119, VS-U133, VS-U135 og VS-U136 står.
 
-**Ikke prøvd:** Regelen er ikke bygget. For dagene er 0 dager etter en aksept lest ut av regelen for beløpet, og ikke kjørt.
+**Ikke prøvd:** Regelen er ikke bygget. Utfallet i dag for dagene (33.4) og for en delvis godkjenning er kjørt ([proever-aksept.txt](proever-aksept.txt), K1 og K3).
