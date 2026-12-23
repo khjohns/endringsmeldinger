@@ -148,6 +148,7 @@ describe('Tidslinje', () => {
       svarPaaVarsler: [],
       varsler: {},
       kravpostvarsler: [],
+      tidligereVarsler: [],
       foresporsler: [],
     };
     const u = {

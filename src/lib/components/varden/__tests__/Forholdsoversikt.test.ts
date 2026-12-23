@@ -905,6 +905,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       gjeldendeKrav: gjeldende ? { dokument: gjeldende } : null,
       varsler: {},
       kravpostvarsler: [],
+      tidligereVarsler: [],
     });
     const u = (forhold: string | null) =>
       ({
