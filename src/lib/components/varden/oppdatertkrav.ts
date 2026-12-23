@@ -84,7 +84,8 @@ const oppgjoeret = ({ form, beloep, anslag, overslag, justert }: Kravpostvalg) =
 const utfylt = (p: Kravpostvalg) => [p.beskrivelse, p.pns, oppgjoeret(p), p.varsel];
 
 function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
-  const uroertSaerskilt = !v.trekkerSaerskilt && lik(v.saerskilt, foer.saerskilt);
+  // Uten trekk er en post som mangler, ikke valgt bort: kravet den sto i, er falt bort.
+  const egenSaerskilt = v.saerskilt !== null && !lik(v.saerskilt, foer.saerskilt);
   return {
     ...v,
     poster: postrekka(v.poster, foer.poster, naa.poster, {
@@ -98,7 +99,7 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
         ...flett(oppgjoeret(p), f && oppgjoeret(f), oppgjoeret(n)),
       }),
     }),
-    saerskilt: uroertSaerskilt ? naa.saerskilt : v.saerskilt,
+    saerskilt: egenSaerskilt || v.trekkerSaerskilt ? v.saerskilt : naa.saerskilt,
     trekkerSaerskilt: v.trekkerSaerskilt && naa.saerskilt !== null,
     // Den tomme posten i `naa` har en nøkkel fra telleren.
     nye: Math.max(v.nye, naa.nye),
@@ -112,6 +113,8 @@ const fristen = (p: Fristpostvalg) => ({
   navn: p.navn,
 });
 
+const utfyltFrist = (p: Fristpostvalg) => [fristen(p), p.dager];
+
 const sammeFrist = (a: Fristpostvalg, b: Fristpostvalg) => {
   if (a.frist !== 'annen' || b.frist !== 'annen') return a.frist !== null && a.frist === b.frist;
   const navnet = (p: Fristpostvalg) => [p.nummer.trim(), p.navn.trim().toLowerCase()];
@@ -121,7 +124,7 @@ const sammeFrist = (a: Fristpostvalg, b: Fristpostvalg) => {
 const fristkravet = (v: Fristkravvalg, foer: Fristkravvalg, naa: Fristkravvalg): Fristkravvalg => ({
   ...v,
   frister: postrekka(v.frister, foer.frister, naa.frister, {
-    roert: (p, f) => !f || !lik([fristen(p), p.dager], [fristen(f), f.dager]),
+    roert: (p, f) => !f || !lik(utfyltFrist(p), utfyltFrist(f)),
     sammen: (p, f, n) => ({
       ...p,
       id: n.id,
@@ -144,15 +147,17 @@ function oppdater<V extends Kravgrunnlag>(
   fra: (krav: Krav | null) => V,
   flettet: (v: V, foer: V, naa: V) => V,
   idene: (v: V) => string[],
-  utenTrekkene: (v: V) => V
+  utenTrekkene: (v: V, nyttKrav: boolean) => V
 ): V {
   const naa = utgangspunktet(u, spor, eldre);
   if ((naa?.id ?? null) === v.bygger) return v;
-  // Er kravet falt bort uten et nytt, står utkastet, og det er ikke noe å trekke en post fra.
-  if (!naa && !eldre) return utenTrekkene(v);
+  // Er kravet falt bort (OV-U144), er det ikke noe å trekke en post fra. Uten et nytt krav står
+  // resten av utkastet.
+  const egne = v.bygger !== null && u.bortfall[v.bygger] ? utenTrekkene(v, naa !== null) : v;
+  if (!naa && !eldre) return egne;
   const foer = kravetMedId(u, spor, v.bygger);
   const [foerValg, naaValg] = [fra(foer), fra(naa)];
-  const ny = flettet(v, foerValg, naaValg);
+  const ny = flettet(egne, foerValg, naaValg);
   const fraFoer = [...idene(foerValg), ...(v.staar ?? [])];
   return {
     ...ny,
@@ -162,11 +167,12 @@ function oppdater<V extends Kravgrunnlag>(
   };
 }
 
-/** Postene TE ikke har trukket, eller den tomme posten skjemaet åpner med. */
-function staarIgjen<P extends { trukket: boolean }>(poster: P[], ny: () => P): P[] {
-  const staar = poster.filter((p) => !p.trukket);
-  return staar.length ? staar : [ny()];
-}
+/** Postene TE ikke har trukket. En tom post trengs ikke når det nye kravet har poster. */
+const staarIgjen = <P extends { id: string | null; trukket: boolean }>(
+  poster: readonly P[],
+  nyttKrav: boolean,
+  erTom: (p: P) => boolean
+): P[] => poster.filter((p) => !p.trukket && !(nyttKrav && p.id === null && erTom(p)));
 
 const idene = (poster: readonly { id: string | null }[]) =>
   poster.flatMap((p) => (p.id === null ? [] : [p.id]));
@@ -180,9 +186,11 @@ export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekr
     postene,
     vederlaget,
     (x) => [...idene(x.poster), ...(x.saerskilt ? [SAERSKILT] : [])],
-    (x) => {
-      const ny = { ...x, trekkerSaerskilt: false };
-      ny.poster = staarIgjen(x.poster, () => nyKravpost(ny));
+    (x, nyttKrav) => {
+      const tom = utfylt(nyKravpost({ ...x }));
+      const poster = staarIgjen(x.poster, nyttKrav, (p) => lik(utfylt(p), tom));
+      const ny = { ...x, poster, trekkerSaerskilt: false };
+      if (!poster.length && !x.saerskilt && !nyttKrav) ny.poster.push(nyKravpost(ny));
       return ny;
     }
   );
@@ -199,7 +207,11 @@ export const oppdatertFristkrav = (
     fristeneFra,
     fristkravet,
     (x) => idene(x.frister),
-    (x) => ({ ...x, frister: staarIgjen(x.frister, nyFristpost) })
+    (x, nyttKrav) => {
+      const tom = utfyltFrist(nyFristpost());
+      const frister = staarIgjen(x.frister, nyttKrav, (p) => lik(utfyltFrist(p), tom));
+      return { ...x, frister: frister.length || nyttKrav ? frister : [nyFristpost()] };
+    }
   );
 
 /** TE har fjernet posten. Tas den med igjen, står den ikke lenger fordi TE har endret den. */

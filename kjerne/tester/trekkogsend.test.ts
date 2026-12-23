@@ -388,8 +388,10 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       s.send('BH', svaretPaaKravet(s, ['for sent', 'i tide']));
       const [p1, p2] = idene(s).map((id) => ({ id, varsel }));
       s.send('TE', TREKKET);
-      s.send('TE', kravet(hjemmel, [p1, p2, { varsel }]));
-      expect(innsigelsene(s)).toEqual([brev, null, brev]);
+      s.send('TE', kravet(hjemmel, [p1, { varsel }]));
+      expect(innsigelsene(s)).toEqual([brev, brev]);
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0] }, { id: idene(s)[1] }, p2]));
+      expect(innsigelsene(s)).toEqual([brev, brev, null]);
     });
 
     it('er den gitt opp for alle kravpostene, står den ikke mot en ny kravpost, heller ikke uten et trekk (VS-U96 punkt 10 og 33)', () => {

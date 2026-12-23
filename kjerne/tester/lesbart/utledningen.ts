@@ -662,6 +662,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/innsigelser.ts'],
   ],
   ['Lesningen', 'relasjon', 'henvisninger standpunkter', ['utledning/innsigelser.ts']],
+  ['utledning/innsigelser.ts:utelatteMedInnsigelse', 'relasjon', 'erNy'],
   ['utledning/innsigelser.ts:gjelderIStandpunktet', 'relasjon', 'gjelder hjemmel foer'],
   // MM-U64.
   [STANDPUNKTENE, 'relasjon', 'naa vedSvaret'],

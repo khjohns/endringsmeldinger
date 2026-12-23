@@ -152,30 +152,30 @@ const henvisningeneI = (kravene: readonly SakenPaaDagen[]): Henvisning[] =>
     )
   );
 
-/** Kravposten står i kravet fram til og med versjonen. */
-const erTattMed = ({ henvisninger }: Lesningen, post: string, v: Versjonen): boolean =>
-  henvisninger.some((h) => h.post === post && h.krav === v.krav && h.versjon <= v.versjon);
-
 const sisteAv = (
   { standpunkter }: Lesningen,
   passer: (x: Standpunktet) => boolean
 ): Standpunktet | undefined => standpunkter.filter(passer).at(-1);
 
-/** VS-U132: `post` kom til etter at det siste kravet med `utelatt` før versjonen ble trukket. */
-const erNyEtter = (
+/** Kravpostene som har vist til varselet, til og med versjonen. */
+const posteneMed = (
   { henvisninger }: Lesningen,
-  post: string,
-  utelatt: string,
-  { krav }: Versjonen
-): boolean => {
-  const kravene = (id: string) => henvisninger.flatMap((h) => (h.post === id ? [h.krav] : []));
-  return Math.min(...kravene(post)) > Math.max(...kravene(utelatt).filter((x) => x < krav));
-};
+  v: Versjonen,
+  hjemmel: Kravpostvarselhjemmel,
+  varsel: string
+): string[] => [
+  ...new Set(
+    henvisninger
+      .filter((h) => h.hjemmel === hjemmel && h.varsel === varsel)
+      .filter((h) => h.krav < v.krav || (h.krav === v.krav && h.versjon <= v.versjon))
+      .map((h) => h.post)
+  ),
+];
 
 /**
  * Byggherrens siste standpunkt til varselet for kravposten i versjonen: det som er sagt om
- * kravposten, ellers det som er sagt om varselet (VS-U96 punkt 34) og innsigelsene for kravpostene
- * som ikke er tatt med igjen (VS-U132). Den første innsigelsen gjelder (VS-U96 punkt 6).
+ * kravposten, ellers det som er sagt om varselet (VS-U96 punkt 34) og innsigelsene for de utelatte
+ * kravpostene (VS-U132). Den første innsigelsen gjelder (VS-U96 punkt 6).
  */
 function standpunktetTil(
   l: Lesningen,
@@ -199,52 +199,80 @@ function standpunktetTil(
     return undefined;
   const paaVarselet = siste(varsel);
   const innsigelsene = [
-    ...innsigelserUtenPost(l, v, hjemmel, varsel).filter((x) => erNyEtter(l, post, x.gjelder, v)),
     ...(paaVarselet && !paaVarselet.iTide ? [paaVarselet] : []),
+    ...innsigelserFraUtelatte(l, v, hjemmel, post, varsel),
   ];
   return innsigelsene.length
     ? innsigelsene.reduce((a, b) => (b.foerst < a.foerst ? b : a))
     : paaVarselet;
 }
 
-/** Innsigelsene mot varselet for kravposter fra et trukket krav som ikke er tatt med igjen. */
-function innsigelserUtenPost(
-  l: Lesningen,
-  v: Versjonen,
-  hjemmel: Kravpostvarselhjemmel,
-  varsel: string
-): Standpunktet[] {
-  const siste = new Map(
-    l.standpunkter
-      .filter((x) => x.hjemmel === hjemmel && x.varsel === varsel && x.gjelder !== varsel)
-      .map((x) => [x.gjelder, x])
-  );
-  return [...siste.values()].filter((x) => !x.iTide && !erTattMed(l, x.gjelder, v));
-}
-
 /**
- * VS-U96 punkt 10 og 33, IV-45: byggherren har gitt opp innsigelsen mot varselet når den er gitt opp for
- * hver kravpost som har vist til det. Står det ingen, er innsigelsen for en kravpost som ikke er tatt med
- * igjen, gitt opp når den er gitt opp for hver ny kravpost den står mot.
+ * VS-U96 punkt 10 og 33: byggherren har gitt opp innsigelsen mot varselet når den er gitt opp for hver
+ * kravpost som har vist til det. Ellers står den, også for de utelatte kravpostene (VS-U132).
  */
 function giOppForVarselet(l: Lesningen, v: Versjonen, nytt: Standpunktet): void {
   const { hjemmel, varsel } = nytt;
   if (varsel === undefined || !erKravpostvarselhjemmel(hjemmel)) return;
-  const poster = new Set(
-    l.henvisninger
-      .filter((h) => h.hjemmel === hjemmel && h.varsel === varsel)
-      .filter((h) => h.krav < v.krav || (h.krav === v.krav && h.versjon <= v.versjon))
-      .map((h) => h.post)
-  );
   const paaVarselet = sisteAv(l, (x) => x.hjemmel === hjemmel && x.gjelder === varsel);
-  const staar =
-    paaVarselet && !paaVarselet.iTide ? [paaVarselet] : innsigelserUtenPost(l, v, hjemmel, varsel);
-  const oppgitt = staar.filter((x) => {
-    const mot = [...poster].filter((q) => x === paaVarselet || erNyEtter(l, q, x.gjelder, v));
-    return mot.length > 0 && mot.every((q) => standpunktetTil(l, v, hjemmel, q, varsel)?.iTide);
-  });
-  l.standpunkter.push(...oppgitt.map(({ gjelder }) => ({ ...nytt, gjelder })));
+  const erOppgitt = (post: string) => standpunktetTil(l, v, hjemmel, post, varsel)?.iTide === true;
+  const oppgitt =
+    paaVarselet && !paaVarselet.iTide
+      ? posteneMed(l, v, hjemmel, varsel).every(erOppgitt)
+        ? [varsel]
+        : []
+      : utelatteOppgitt(l, v, hjemmel, varsel, erOppgitt);
+  l.standpunkter.push(...oppgitt.map((gjelder) => ({ ...nytt, gjelder })));
 }
+
+// VS-U132 er relasjonen mellom en utelatt kravpost og de nye: de tre funksjonene under.
+
+/** Kravpostene fra et trukket krav som har en innsigelse og ikke er tatt med igjen i versjonen. */
+const utelatteMedInnsigelse = (
+  { henvisninger, standpunkter }: Lesningen,
+  v: Versjonen,
+  hjemmel: Kravpostvarselhjemmel,
+  varsel: string
+): (Standpunktet & { erNy: (post: string) => boolean })[] => {
+  const kravene = (post: string) => henvisninger.filter((h) => h.post === post);
+  const erTattMed = (post: string) =>
+    kravene(post).some((h) => h.krav === v.krav && h.versjon <= v.versjon);
+  const siste = new Map(
+    standpunkter
+      .filter((x) => x.hjemmel === hjemmel && x.varsel === varsel && x.gjelder !== varsel)
+      .map((x) => [x.gjelder, x])
+  );
+  return [...siste.values()]
+    .filter((x) => !x.iTide && !erTattMed(x.gjelder))
+    .map((x) => {
+      const trukketMed = kravene(x.gjelder)
+        .filter((h) => h.krav < v.krav)
+        .at(-1)!.krav;
+      return { ...x, erNy: (post) => kravene(post)[0].krav > trukketMed };
+    });
+};
+
+/** Innsigelsene en ny kravpost har fordi kravposten de gjaldt, ikke er tatt med igjen. */
+const innsigelserFraUtelatte = (
+  l: Lesningen,
+  v: Versjonen,
+  hjemmel: Kravpostvarselhjemmel,
+  post: string,
+  varsel: string
+): Standpunktet[] => utelatteMedInnsigelse(l, v, hjemmel, varsel).filter((x) => x.erNy(post));
+
+/** IV-45: kravpostene som har fått innsigelsen gitt opp fordi den er gitt opp for hver ny kravpost. */
+const utelatteOppgitt = (
+  l: Lesningen,
+  v: Versjonen,
+  hjemmel: Kravpostvarselhjemmel,
+  varsel: string,
+  erOppgitt: (post: string) => boolean
+): string[] =>
+  utelatteMedInnsigelse(l, v, hjemmel, varsel).flatMap(({ gjelder, erNy }) => {
+    const nye = posteneMed(l, v, hjemmel, varsel).filter(erNy);
+    return nye.length && nye.every(erOppgitt) ? [gjelder] : [];
+  });
 
 /**
  * Det standpunktet `st` i svaret gjelder, med det siste standpunktet før svaret: varselet etter § 34.1.2

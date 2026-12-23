@@ -227,11 +227,30 @@ describe('det påbegynte vederlagskravet', () => {
     expect(() => sendes(naa, ny)).not.toThrow();
   });
 
-  it('ville TE trekke alle postene i utkastet da hele kravet ble trukket, står én tom post', () => {
+  it('ville TE trekke alle postene i utkastet da hele kravet ble trukket, står én tom post til det nye kravet kommer', () => {
     const v = vederlagsvalg(u(foer));
     for (const p of v.poster) p.trukket = true;
-    const ny = oppdatertVederlagskrav(v, u(trekk(foer, 'vederlag')));
-    expect(postene(ny)).toEqual([[null, '', '']]);
+    const trukket = trekk(foer, 'vederlag');
+    const mellom = oppdatertVederlagskrav(v, u(trukket));
+    expect(postene(mellom)).toEqual([[null, '', '']]);
+    const naa = vederlag(trukket, [tilbud('Rigg', 30000)]);
+    for (const utkastet of [v, mellom])
+      expect(postene(oppdatertVederlagskrav(utkastet, u(naa))).map((p) => p.slice(1))).toEqual([
+        ['Rigg', '30 000'],
+      ]);
+  });
+
+  it('det TE har endret før hele kravet ble trukket, står ved siden av postene i det nye kravet (svaret på spørsmål 53)', () => {
+    const v = vederlagsvalg(u(foer));
+    v.poster[0]!.beloep = '70 000';
+    v.poster[1]!.trukket = true;
+    const naa = vederlag(trekk(foer, 'vederlag'), [tilbud('Rigg', 30000)]);
+    const ny = oppdatertVederlagskrav(v, u(naa));
+    expect(postene(ny).map((p) => p.slice(1))).toEqual([
+      ['Rigg', '30 000'],
+      ['Riving', '70 000'],
+    ]);
+    expect(() => sendes(naa, ny)).not.toThrow();
   });
 
   it('er gjeldende krav det samme, er utkastet uendret', () => {
