@@ -107,6 +107,7 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U73](../../plans/vedtak.md#eo-u73) | — | — | BF-06, BF-53 |
 | [EO-U74](../../plans/vedtak.md#eo-u74) | — | — | BF-53 |
 | [EO-U75](../../plans/vedtak.md#eo-u75) | — | — | BF-53 |
+| [EO-U76](../../plans/vedtak.md#eo-u76) | — | — | BF-06, BF-53 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |
@@ -228,7 +229,7 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U88](../../plans/vedtak.md#ka-u88) | — | — | BF-55 |
 | [KA-U90](../../plans/vedtak.md#ka-u90) | — | — | BF-14 |
 | [KA-U91](../../plans/vedtak.md#ka-u91) | — | — | BF-06 |
-| [KA-U92](../../plans/vedtak.md#ka-u92) | — | — | BF-10 |
+| [KA-U92](../../plans/vedtak.md#ka-u92) | — | — | BF-10, BF-14 |
 | [KT-U3](../../plans/vedtak.md#kt-u3) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U6](../../plans/vedtak.md#kt-u6) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |
@@ -409,7 +410,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U120](../../plans/vedtak.md#ov-u120) | BF-49 bh-har-svart-paa-kravet | BF-49 bh-svarer-etter-det-eldre-kravet, BF-49 bh-har-svart-paa-kravet | — |
 | [OV-U121](../../plans/vedtak.md#ov-u121) | — | BF-49 te-har-lagt-til-varselet | — |
 | [OV-U122](../../plans/vedtak.md#ov-u122) | — | BF-48 datoen-er-endret, BF-49 te-har-lagt-til-varselet | — |
-| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet, BF-51 sporene-er-tomme | BF-06 |
+| [OV-U123](../../plans/vedtak.md#ov-u123) | BF-49 bh-legger-til-fra-motparten, BF-49 skjemaet-er-ikke-fylt-ut | BF-03 innlegg-etter-enigheten, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten, BF-48 datoen-er-endret, BF-49 bh-legger-til-fra-motparten, BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 skjemaet-er-ikke-fylt-ut, BF-49 kravet-retter-dokumentasjonen, BF-49 begge-har-lagt-til-referatet, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 kravdatoen-er-rettet, BF-51 sporene-er-tomme | BF-06 |
 | [OV-U124](../../plans/vedtak.md#ov-u124) | BF-49 endringsordren-er-lagt-til | BF-49 endringsordren-er-lagt-til | BF-06 |
 | [OV-U125](../../plans/vedtak.md#ov-u125) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
 | [OV-U126](../../plans/vedtak.md#ov-u126) | — | BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | — |
@@ -421,6 +422,9 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U134](../../plans/vedtak.md#ov-u134) | — | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U135](../../plans/vedtak.md#ov-u135) | BF-52 te-har-mottatt-svaret | BF-37 te-skal-varsle, BF-52 te-har-mottatt-svaret | — |
 | [OV-U140](../../plans/vedtak.md#ov-u140) | — | — | BF-06 |
+| [OV-U144](../../plans/vedtak.md#ov-u144) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-10 |
+| [OV-U145](../../plans/vedtak.md#ov-u145) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
+| [OV-U146](../../plans/vedtak.md#ov-u146) | — | BF-08 te-har-mottatt-svaret | BF-06 |
 | [RP-U1](../../plans/vedtak.md#rp-u1) | — | — | BF-53 |
 | [VS-U1](../../plans/vedtak.md#vs-u1) | — | — | BF-14 |
 | [VS-U2](../../plans/vedtak.md#vs-u2) | — | — | BF-14, BF-20 |
@@ -491,3 +495,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U125](../../plans/vedtak.md#vs-u125) | — | BF-51 sporene-er-tomme | — |
 | [VS-U126](../../plans/vedtak.md#vs-u126) | — | BF-05 start | BF-55 |
 | [VS-U127](../../plans/vedtak.md#vs-u127) | — | — | BF-55 |
+| [VS-U129](../../plans/vedtak.md#vs-u129) | — | BF-05 start | — |
