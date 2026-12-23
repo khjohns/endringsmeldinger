@@ -2203,7 +2203,6 @@
     <p class="laster" role="status">{SAKEN.laster}</p>
   {:else}
     <main class="arbeid" bind:this={arbeidsflate}>
-      <input type="text" />
       <div
         class="melding"
         class:tom={!melding || !!kvittertBrev}
