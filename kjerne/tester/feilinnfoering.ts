@@ -4862,7 +4862,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F571',
     feilklasse: 'saken er ikke avsluttet når påberopelsen er trukket (OV-U144 punkt 2, #1779)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [['  paaberopelsenErTrukket(u) ||\n  (u.forholdAvvist', '  (u.forholdAvvist']],
+    endringer: [['  paaberopelsenErTrukket(u) || (u.forholdAvvist', '  (u.forholdAvvist']],
     mal: ['er saken avsluttet og ingen krav står'],
   },
   {
@@ -6076,7 +6076,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar som ikke sier noe om varselet etter § 34.4, gir opp innsigelsen (VS-U77 punkt 9 og 12, #2278)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['of sendt.entries()) {', 'of [...sendt.entries()].slice(-1)) {']],
+    endringer: [['of svarene.entries()) {', 'of [...svarene.entries()].slice(-1)) {']],
     mal: [
       'VS-U63: et svar lagt til som ikke sier noe om varselet etter punkt 34.4, gir ikke opp innsigelsen',
     ],

@@ -311,10 +311,8 @@ function lesStandpunktene(
     naa: varslerIEldreKrav(x),
     vedSvaret: varslerIEldreKravVedSvarene(x.saken),
   }));
-  for (const [nr, { s: svaret, dag, lagtTil, paaVarselet }] of svareneFoer(
-    p,
-    'vederlag'
-  ).entries()) {
+  const svarene = svareneFoer(p, 'vederlag');
+  for (const [nr, { s: svaret, dag, lagtTil, paaVarselet }] of svarene.entries()) {
     const besvart = l.henvisninger.find((h) => h.id === svaret.gjelder);
     if (!besvart && p.saken.bortfall[svaret.gjelder]) continue;
     const v = besvart ?? { krav: kravene.length - 1, versjon: Infinity };
