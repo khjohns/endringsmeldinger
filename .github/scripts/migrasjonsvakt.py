@@ -5,7 +5,8 @@ men bare mot en base med historikken. CI bygger basene fra tom og ser det ikke.
 Vakten sammenlikner derfor HEAD med BASE i git, for hver mappe i MAPPER:
 
 - en fil i BASE skal finnes i HEAD med samme innhold, byte for byte
-  (`.claude/rules/database.md`: også kommentarene er en del av fila);
+  (`.claude/rules/database.md`: også kommentarene er en del av fila), utenom
+  endringen i UNNTAK;
 - en ny fil skal ha formen ÅÅÅÅMMDDTTMMSS_navn.sql, et gyldig tidspunkt og en
   versjon som er høyere enn hver versjon i BASE, ellers ville runneren nekte å
   anvende den på en base som har den høyeste;
@@ -28,6 +29,15 @@ from datetime import datetime
 import tilleggsregel
 
 MAPPER = ("database/migrasjoner",)
+
+# En merget fil oppdragsgiver har godkjent at endres, med blob-ID-en før og etter. Bare det
+# ene innholdet godtas. Ingen delt base hadde kjørt fila (svaret 23.12 i #3357).
+UNNTAK = {
+    "20261222150000_inaktiv_kontrakt.sql": (
+        "5b3e878fcd2602c6f9acd7b1b84d0e0b3f8c8f80",
+        "fe747b6ff3651007419c05cd8fd1162dc037faed",
+    ),
+}
 FILNAVN = re.compile(r"^(\d{14})_[a-z0-9_]+\.sql$")
 # Den siste versjonen i database/migrasjoner/ før første ekte sak. None til den
 # er satt; da kontrolleres bare filene som er markert …_tillegg.sql (#1091).
@@ -80,7 +90,7 @@ def kontroller(base: str, mappe: str) -> list[str]:
     for navn, blob in sorted(for_.items()):
         if navn not in etter:
             funn.append(f"{mappe}/{navn} er merget, men er fjernet eller omdøpt.")
-        elif etter[navn] != blob:
+        elif etter[navn] != blob and UNNTAK.get(navn) != (blob, etter[navn]):
             funn.append(f"{mappe}/{navn} er merget, men er endret. Skriv en ny migrasjon i stedet.")
     hoyeste = max((m.group(1) for n in for_ if (m := FILNAVN.match(n))), default="")
     versjoner: dict[str, list[str]] = {}

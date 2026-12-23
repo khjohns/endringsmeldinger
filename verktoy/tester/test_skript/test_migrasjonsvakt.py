@@ -7,6 +7,7 @@ kjører uten å røre filene i dette repoet. Forventningene står i
 ny fil foran en anvendt.
 """
 
+import importlib.util
 import os
 import subprocess
 import sys
@@ -82,6 +83,25 @@ def test_endret_merget_migrasjon_feiler_ogsaa_kjoert_fra_en_undermappe(repo):
     sti, base = repo
     _skriv(sti, {f"{MSSQL}/20261020110000_b.sql": "-- kommentar rettet\nCREATE TABLE b (x int);\n"})
     _feiler_med(_kjor(sti, base, MSSQL), f"{MSSQL}/20261020110000_b.sql er merget, men er endret")
+
+
+def test_unntaket_gjelder_bare_det_godkjente_innholdet(repo, monkeypatch):
+    # Svaret fra oppdragsgiver 23.12 i #3357: ett unntak, for én fil og ett innhold.
+    rot, base = repo
+    monkeypatch.syspath_prepend(str(SKRIPT.parent))
+    spesifikasjon = importlib.util.spec_from_file_location("migrasjonsvakt", SKRIPT)
+    vakt = importlib.util.module_from_spec(spesifikasjon)
+    spesifikasjon.loader.exec_module(vakt)
+    monkeypatch.chdir(rot)
+    for navn in [n for n in os.environ if n.startswith("GIT_")]:
+        monkeypatch.delenv(navn)
+    fil = "20261020100000_a.sql"
+    _skriv(rot, {f"{MSSQL}/{fil}": "CREATE TABLE a (y int);\n"})
+    blober = tuple(_git(rot, "rev-parse", f"{r}:{MSSQL}/{fil}") for r in (base, "HEAD"))
+    monkeypatch.setattr(vakt, "UNNTAK", {fil: blober})
+    assert vakt.kontroller(base, MSSQL) == []
+    _skriv(rot, {f"{MSSQL}/{fil}": "CREATE TABLE a (z int);\n"})
+    assert "er merget, men er endret" in vakt.kontroller(base, MSSQL)[0]
 
 
 def test_fjernet_merget_migrasjon_feiler(repo):

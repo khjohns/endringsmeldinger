@@ -99,7 +99,8 @@ kjøretiden kan lese, og nøyaktig rettighetene den har.
 Summen i `koe_migrering.historikk` gjelder hele fila, kommentarer og alt. Retter du et ord i en fil som er kjørt, er fila ikke lenger det basen
 gjorde. Har innholdet blitt feil, skriv en ny migrasjon eller en datert merknad i
 `docs/` — ikke rediger historikken. CI-jobben `Migrasjoner` håndhever det; hva den kontrollerer, står i `.github/scripts/migrasjonsvakt.py`
-(#1057). `server/tester/oppgradering.test.ts` setter inn rader i
+(#1057). Et unntak krever svar fra oppdragsgiver og at ingen delt base har kjørt fila, og står i `UNNTAK` der (#3357).
+En migrasjon legger til ett predikat i radsikkerheten per sats: mange i én setning tar langt mer prosessortid enn summen (#3357). `server/tester/oppgradering.test.ts` setter inn rader i
 `koe.projects` og `koe.app_membership_sync` før
 `20261020000000_synkroniseringsgrense.sql` og kjører alle SQL Server-migrasjonene
 fra og med den over radene. En senere migrasjon som endrer rader i
