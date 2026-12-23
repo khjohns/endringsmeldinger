@@ -70,6 +70,7 @@
     onsendt,
     onavbrutt,
     onendret,
+    onvedlegg,
     onpanel,
     tillegg,
     saken = null,
@@ -96,6 +97,8 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
+    /** Vedleggene i skjemaet, også før forholdet er valgt. Ingen når skjemaet lukkes. */
+    onvedlegg?: (vedlegg: readonly Kjernevedlegg[]) => void;
     /**
      * Tittelen, forholdet og kontraktsforkortelsen hver gang de endres, til panelet til venstre
      * (U-13 i BF-05). Forkortelsen er lest med `hentMerking` (LV-U46).
@@ -188,6 +191,10 @@
   });
   $effect(() => {
     if (forhold) onendret?.($state.snapshot(utfylling()));
+  });
+  $effect(() => {
+    onvedlegg?.($state.snapshot(vedlegg));
+    return () => onvedlegg?.([]);
   });
   // Panelet viser forkortelsen før sendingen (#2813), også i et gjenopptatt forsøk. Brevet i
   // forsøket er det avsenderen så, og lesingen endrer det ikke (#2188 punkt 3).
