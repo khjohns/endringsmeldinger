@@ -12784,7 +12784,10 @@ const MUTASJONER: Mutasjon[] = [
       'et nytt fristkrav må vise til forespørselen det trukne kravet svarte på (OV-U144 punkt 3)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
-      ['          stod(k.id, f.foresporsel) &&\n', '          bakover(k.id, f.foresporsel) &&\n'],
+      [
+        '(f.svar === null || !bakover(k.id, f.svar)) &&',
+        '(f.svar === null || !stod(k.id, f.svar)) &&',
+      ],
     ],
     mal: [
       'etter trekket av fristkravet som svarte på en forespørsel, er det nok å sende et nytt krav',
