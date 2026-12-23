@@ -341,7 +341,7 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     );
     expect(s.u().spor.vederlag.svarPaaVarsler).toHaveLength(1);
     const [forrige] = s.u().spor.vederlag.svarPaaVarsler;
-    // Svaret lagt til tier om varselet for P2 og sier at varselet etter § 34.3.3 for P3 kom i tide.
+    // Svaret lagt til tier om varselet for P2 og sier at innsigelsen ikke gjelder P3 (VS-U132 punkt 3).
     s.send('BH', {
       type: 'revisjon',
       erstatter: forrige.id,
@@ -359,7 +359,10 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     });
     const { linje } = s.u().spor.vederlag.svarPaaVarsler.at(-1)!.beslutningsgrunnlag;
     expect(linje).toContain('kom for sent, som gjort gjeldende i et tidligere svar');
-    expect(linje).toContain('varselet etter punkt\u00a034.3.3 kom i tide');
+    expect(linje).toContain(
+      'innsigelsen mot varselet etter punkt\u00a034.3.3 gjelder ikke kravposten'
+    );
+    expect(linje).not.toContain('kom i tide');
   });
 
   it('en kravpost uten varselplikt eller som viser til et varsel i saken, er ikke med (punkt 38 og 23)', () => {

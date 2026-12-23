@@ -449,10 +449,15 @@ export const standpunktet = <A extends Standpunkt['art']>(
 /**
  * Valgene i skjemaet for et nytt svar, fylt ut med standpunktene i svaret det erstatter, så
  * byggherren endrer det byggherren vil (HF-U29). Svaret på varselet for kravposten fylles ut som
- * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). Begrunnelsene og
- * forbeholdet skrives på nytt.
+ * det ble sendt; en innsigelse som står, gjentas uansett (`varseletIValgene`). `gjelderIkke` er
+ * kravpostene svaret sa at innsigelsen for en annen ikke gjelder (VS-U132 punkt 3); der står valget
+ * tomt. Begrunnelsene og forbeholdet skrives på nytt.
  */
-export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
+export function valgFraSvaret(
+  svar: Svar,
+  krav: Krav,
+  gjelderIkke: ReadonlyMap<string, string>
+): Svarvalg {
   const finn = <A extends Standpunkt['art']>(
     art: A,
     hvis: (s: Extract<Standpunkt, { art: A }>) => boolean
@@ -472,7 +477,7 @@ export function valgFraSvaret(svar: Svar, krav: Krav): Svarvalg {
       beloep,
       delbeloep: beloep === 'deler' ? visKroner(godkjent) : '',
       kreverTilbud: !!form?.kreverTilbud,
-      varsletITide: hjemmel ? varselet(hjemmel, post.id) : null,
+      varsletITide: hjemmel && !gjelderIkke.has(post.id) ? varselet(hjemmel, post.id) : null,
       tausOmVarselet: false,
       godtarJustering: finn('justering', (s) => s.gjelder === post.id)?.godtar ?? null,
     };

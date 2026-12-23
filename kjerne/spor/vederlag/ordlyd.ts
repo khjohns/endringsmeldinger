@@ -88,6 +88,9 @@ export const VEDERLAGSLINJENS_ORDLYD = {
     `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent${SOM_FOER}`,
   iTide: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom i tide`,
   gittOpp: (hjemmel: Hjemmel) => `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gitt opp`,
+  /** VS-U132 punkt 3. */
+  gjelderIkke: (hjemmel: Hjemmel) =>
+    `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gjelder ikke kravposten`,
   justeringBestridt: (post?: string) =>
     `justeringen av enhetsprisene${forKravpost(post)} bestridt (punkt 34.3.2)`,
   justering: (godtar: boolean) =>

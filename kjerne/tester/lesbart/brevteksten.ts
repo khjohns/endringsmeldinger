@@ -466,7 +466,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'VEDERLAGSLINJENS_ORDLYD',
     'brevtekst',
-    'saerskilt justeringenEllers begrenset tilbudetIkkeAkseptert beregningsregelenIkkeGodtatt forSent forSentFoer iTide gittOpp justeringBestridt justering avslaatt godkjent',
+    'saerskilt justeringenEllers begrenset tilbudetIkkeAkseptert beregningsregelenIkkeGodtatt forSent forSentFoer iTide gittOpp gjelderIkke justeringBestridt justering avslaatt godkjent',
     ['spor/vederlag/tekst.ts'],
   ],
   ['Sporslinje', 'brevtekst', 'grunner egetLedd ledd', ['frosset/linje.ts']],
@@ -857,6 +857,13 @@ export const BREVTEKSTEN: Lesbar[] = [
     'relasjon',
     'gjelder hjemmel dokument',
     ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+  ],
+  // VS-U132 punkt 3: linja sier at innsigelsen for en annen kravpost ikke gjelder denne.
+  [
+    'InnsigelseFoer',
+    'relasjon',
+    'gjelder hjemmel',
+    ['spor/vederlag/tekst.ts:leddISvaretPaaVarselet'],
   ],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   [

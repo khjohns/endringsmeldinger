@@ -45,6 +45,7 @@ import {
 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
+import type { InnsigelseFoer } from '../../frosset/standpunkt.ts';
 
 import {
   endringsteksten,
@@ -280,14 +281,15 @@ function leddIVederlaget(
   v: Standpunktsvirkning[],
   kravet: Krav | null | undefined,
   forKravposten: ReadonlySet<string>,
-  staar: readonly VarselIKravet[]
+  staar: readonly VarselIKravet[],
+  uavklart: readonly InnsigelseFoer[]
 ): Linjeledd[] {
   const virkning = (id: string) => virkningen(v, id);
   // VS-U81: innsigelsen etter § 34.3.3 fra et svar før, som svaret ikke sier noe om.
   const forSentFoer = (gjelder: string | undefined) =>
     staar.some((x) => x.hjemmel === '34.3.3' && x.gjelder === gjelder);
   if (svaretGjelderEtVarsel(svar)) {
-    const ledd = leddISvaretPaaVarselet(svar, virkning, forSentFoer);
+    const ledd = leddISvaretPaaVarselet(svar, virkning, forSentFoer, uavklart);
     if (staar.some((x) => x.hjemmel === '34.1.2'))
       ledd.unshift({ tekst: linjeordlyd.forSentFoer('34.1.2'), virkning: 1 });
     return ledd;
@@ -392,12 +394,14 @@ function leddIVederlaget(
 /**
  * Linjen for svaret på et varsel etter § 34.3.3 eller § 34.4 som står alene (VS-U79): standpunktet
  * til varselet og til justeringen. Etter § 34.4 er «i tide» oppgivelsen av innsigelsen (VS-U77
- * punkt 31).
+ * punkt 31). Er innsigelsen gjort gjeldende for en annen kravpost (`uavklart`), er «i tide» at den ikke
+ * gjelder denne (VS-U132 punkt 3).
  */
 function leddISvaretPaaVarselet(
   svar: Svarinnhold,
   virkning: (id: string) => Virkning,
-  forSentFoer: (gjelder: string | undefined) => boolean
+  forSentFoer: (gjelder: string | undefined) => boolean,
+  uavklart: readonly InnsigelseFoer[]
 ): Linjeledd[] {
   // VS-U96 punkt 38: svaret bare på varselet i kravet har standpunktene for hver kravpost, så
   // innsigelsen som står, leses for justeringen til hver post.
@@ -425,9 +429,11 @@ function leddISvaretPaaVarselet(
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
     const tekst = !s.iTide
       ? linjeordlyd.forSent(s.hjemmel)
-      : s.hjemmel === '34.4'
-        ? linjeordlyd.gittOpp(s.hjemmel)
-        : linjeordlyd.iTide(s.hjemmel);
+      : uavklart.some((x) => x.gjelder === s.gjelder && x.hjemmel === s.hjemmel)
+        ? linjeordlyd.gjelderIkke(s.hjemmel)
+        : s.hjemmel === '34.4'
+          ? linjeordlyd.gittOpp(s.hjemmel)
+          : linjeordlyd.iTide(s.hjemmel);
     return [{ tekst, virkning: virkning(s.id) }];
   });
 }

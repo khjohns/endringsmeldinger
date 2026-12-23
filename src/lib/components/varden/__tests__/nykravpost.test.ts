@@ -12,7 +12,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
 import type { Part } from '#kjerne/typer.ts';
-import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
+import { uavklarteForPostene, varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import {
   HJEMLER,
   type Hjemmel,
@@ -225,6 +225,42 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
         screen.getByText('Du har svart i brev 6 at innsigelsen ikke gjelder P2.')
       ).toBeInTheDocument();
   });
+
+  it('i et nytt svar på det samme kravet er det svart én gang at innsigelsen ikke gjelder P2 (VS-U132 punkt 2 og 3)', async () => {
+    const { s, svarer } = medNyKravpost(hjemmel);
+    svarer('for sent', 'i tide');
+    const kjernesak = await kjernesaken(s, 'BH');
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(await screen.findByRole('button', { name: /^Send nytt svar/ }));
+    await fireEvent.click(
+      await screen.findByRole('button', { name: /^Svar på P2|^Endre svaret på P2|^P2/ })
+    );
+    expect(screen.queryByRole('group', { name: 'Gjelder innsigelsen også P2?' })).toBeNull();
+    if (hjemmel === '34.3.3') {
+      const varselet = screen.getByRole('group', { name: /^Ble det varslet/ });
+      expect(varselet).toHaveAccessibleDescription(
+        'Du har svart i brev 6 at innsigelsen ikke gjelder P2.'
+      );
+      for (const valg of within(varselet).getAllByRole('radio')) expect(valg).not.toBeChecked();
+    }
+    expect(punktene()).not.toContain('kom i tide');
+    await seBrevet();
+    expect(await screen.findByRole('region', { name: 'Sending' })).toBeInTheDocument();
+  });
+
+  // Etter punkt 34.4 er «i tide» bare at innsigelsen gis opp, og da er det ingen å gi opp.
+  it.each(hjemmel === '34.4' ? (['ikke nevnt'] as const) : (['ikke nevnt', 'i tide'] as const))(
+    'et nytt svar med varselet for P2 «%s» sier ikke noe om det i brevet, og byggherren blir ikke spurt igjen',
+    (sagt) => {
+      const { s, svarer, krav } = medNyKravpost(hjemmel);
+      svarer('for sent', 'i tide');
+      svarer('for sent', sagt);
+      const brevet = brevteksten(s);
+      expect(brevet.slice(brevet.lastIndexOf('P2'))).not.toMatch(/varselet|innsigelse/);
+      krav(0);
+      expect(uavklarteForPostene(s.u()).size).toBe(0);
+    }
+  );
 
   it('etter «nei» sier svarene fra forrige brev det samme når byggherren svarer på et nytt varsel (MM-U50)', async () => {
     const { s, svarer } = medNyKravpost(hjemmel);

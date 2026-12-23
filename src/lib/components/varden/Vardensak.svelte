@@ -46,6 +46,7 @@
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
+    innsigelsenGjelderIkke,
     varseletSvaretPaa,
     varsleneIBrevet,
     varsleneIVederlagskravet,
@@ -1153,7 +1154,11 @@
         erstatter: () => utkastene.vederlagssvar.erstatter,
         fyll: (f) =>
           (utkastene.vederlagssvar = f
-            ? valgFraSvaret(f, u!.spor.vederlag.gjeldendeKrav!)
+            ? valgFraSvaret(
+                f,
+                u!.spor.vederlag.gjeldendeKrav!,
+                innsigelsenGjelderIkke(u!, f.dokument)
+              )
             : tomtSvar()),
       }),
     },

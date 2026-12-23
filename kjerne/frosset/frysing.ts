@@ -53,7 +53,7 @@ export function beslutningsgrunnlag(
   return {
     regelversjon: regler.versjon,
     virkninger: v,
-    linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar),
+    linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar, uavklart),
     sammenfall: sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, uavklart),
     innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'

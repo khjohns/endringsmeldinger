@@ -418,14 +418,20 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
   const u = utledJournal(medSvar, KJERNE);
 
   it('skjemaet åpner med standpunktene i svaret det erstatter, og begrunnelsene skrives på nytt (prototypen `forholdssvar.html`: «Det forrige svaret er fylt ut, og du endrer det du vil»)', () => {
-    expect(valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!)).toEqual({
+    expect(
+      valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Map())
+    ).toEqual({
       ...foerste,
       erstatter: u.spor.vederlag.gjeldendeSvar!.id,
     });
   });
 
   it('det nye svaret er en revisjon av det gjeldende svaret, og kjernen tar det imot (HF-U29, VS-U65)', () => {
-    const fylt = valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!);
+    const fylt = valgFraSvaret(
+      u.spor.vederlag.gjeldendeSvar!,
+      u.spor.vederlag.gjeldendeKrav!,
+      new Map()
+    );
     const endret = {
       ...fylt,
       poster: { ...fylt.poster, P2: { ...fylt.poster.P2!, delbeloep: '35 000' } },
@@ -451,7 +457,11 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
   });
 
   it('et nytt svar fylt ut fra et svar som ikke lenger er det gjeldende, avvises av kjernen og erstatter ikke det nyere svaret (Codex-reviewet av #2374)', () => {
-    const fylt = valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!);
+    const fylt = valgFraSvaret(
+      u.spor.vederlag.gjeldendeSvar!,
+      u.spor.vederlag.gjeldendeKrav!,
+      new Map()
+    );
     const kollega = somNyttSvar(
       vederlagssvaret(
         {
@@ -511,7 +521,11 @@ describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
       KJERNE
     );
     expect(
-      valgFraSvaret(sendt.spor.vederlag.gjeldendeSvar!, sendt.spor.vederlag.gjeldendeKrav!)
+      valgFraSvaret(
+        sendt.spor.vederlag.gjeldendeSvar!,
+        sendt.spor.vederlag.gjeldendeKrav!,
+        new Map()
+      )
     ).toEqual({ ...svaret, erstatter: sendt.spor.vederlag.gjeldendeSvar!.id });
   });
 });
@@ -561,7 +575,9 @@ describe('posten etter § 34.1.3 annet ledd (#2422)', () => {
   });
 
   it('et nytt svar åpner med svaret på posten slik det ble sendt (HF-U29)', () => {
-    expect(valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!)).toEqual({
+    expect(
+      valgFraSvaret(u.spor.vederlag.gjeldendeSvar!, u.spor.vederlag.gjeldendeKrav!, new Map())
+    ).toEqual({
       ...valgene,
       erstatter: u.spor.vederlag.gjeldendeSvar!.id,
     });
