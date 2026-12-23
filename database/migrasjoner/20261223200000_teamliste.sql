@@ -48,6 +48,18 @@ CREATE TABLE koe.teamhenting (
 );
 GO
 
+-- Kontraktsteamene i prosjektet som ikke har fått svar fra Catenda.
+CREATE FUNCTION koe.team_uten_svar(@prosjekt nvarchar(100))
+RETURNS TABLE
+AS
+RETURN
+  SELECT t.team_id, t.created_at
+    FROM koe.catenda_contract_teams t
+   WHERE t.internal_project_id = @prosjekt
+     AND NOT EXISTS (SELECT 1 FROM koe.teamliste l
+                      WHERE l.prosjekt_id = t.internal_project_id AND l.team_id = t.team_id);
+GO
+
 CREATE TABLE koe.arbeidslease (
   oppgave nvarchar(200) NOT NULL CONSTRAINT arbeidslease_pk PRIMARY KEY
     CONSTRAINT arbeidslease_oppgave_tegnklasse
@@ -114,10 +126,7 @@ BEGIN
      WHERE EXISTS (SELECT 1 FROM koe.catenda_contract_teams t WHERE t.internal_project_id = c.internal_project_id)
        AND (h.forsoekt IS NULL
             OR h.forsoekt <= DATEADD(second, -@intervall_sekunder, @naa)
-            OR EXISTS (SELECT 1 FROM koe.catenda_contract_teams t
-                        WHERE t.internal_project_id = c.internal_project_id AND t.created_at > h.forsoekt
-                          AND NOT EXISTS (SELECT 1 FROM koe.teamliste l
-                                           WHERE l.prosjekt_id = t.internal_project_id AND l.team_id = t.team_id)))
+            OR EXISTS (SELECT 1 FROM koe.team_uten_svar(c.internal_project_id) u WHERE u.created_at > h.forsoekt))
        AND NOT EXISTS (SELECT 1 FROM koe.arbeidslease a
                         WHERE a.oppgave = CONCAT(N'teamliste:', c.internal_project_id) AND a.utloeper > @naa)
      ORDER BY h.forsoekt, c.internal_project_id;
@@ -232,11 +241,7 @@ BEGIN
 
   IF @uavklart = 0
   BEGIN
-    DECLARE @fullstendig bit = CASE WHEN EXISTS (
-      SELECT 1 FROM koe.catenda_contract_teams t
-       WHERE t.internal_project_id = @prosjekt
-         AND NOT EXISTS (SELECT 1 FROM koe.teamliste l WHERE l.prosjekt_id = @prosjekt AND l.team_id = t.team_id))
-      THEN 0 ELSE 1 END;
+    DECLARE @fullstendig bit = CASE WHEN EXISTS (SELECT 1 FROM koe.team_uten_svar(@prosjekt)) THEN 0 ELSE 1 END;
     IF NOT EXISTS (SELECT 1 FROM koe.teamhenting WHERE prosjekt_id = @prosjekt)
       INSERT koe.teamhenting (prosjekt_id, forsoekt, feilet, fullstendig, koblingsmerke)
       VALUES (@prosjekt, @hentet, @feilet, @fullstendig, 0);
@@ -292,15 +297,15 @@ BEGIN
      AND (@godkjenner = 1
           OR EXISTS (SELECT 1 FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor) m WHERE m.viewer_override = 0));
   SELECT CASE WHEN h.fullstendig = 1
-              THEN GREATEST(CAST(0 AS bigint), DATEDIFF_BIG(millisecond, a.eldste, @naa) / 1000) END AS alder_sekunder,
+              THEN CAST(GREATEST(0, DATEDIFF_BIG(millisecond, a.eldste, @naa) / 1000) AS int) END AS alder_sekunder,
          -- GREATEST hopper over NULL, og et prosjekt uten forsøk ville sett ut som nettopp hentet.
          CASE WHEN h.forsoekt IS NOT NULL
-              THEN GREATEST(CAST(0 AS bigint), DATEDIFF_BIG(millisecond, h.forsoekt, @naa) / 1000) END AS forsoekt_sekunder,
+              THEN CAST(GREATEST(0, DATEDIFF_BIG(millisecond, h.forsoekt, @naa) / 1000) AS int) END AS forsoekt_sekunder,
          h.feilet,
-         CAST(CASE WHEN a.nyeste_uten_svar > h.forsoekt THEN 1 ELSE 0 END AS bit) AS nytt_team
+         CAST(CASE WHEN EXISTS (SELECT 1 FROM koe.team_uten_svar(@prosjekt) u WHERE u.created_at > h.forsoekt)
+                   THEN 1 ELSE 0 END AS bit) AS nytt_team
     FROM koe.teamhenting h
-   CROSS APPLY (SELECT MIN(ISNULL(l.hentet, t.created_at)) AS eldste,
-                       MAX(CASE WHEN l.hentet IS NULL THEN t.created_at END) AS nyeste_uten_svar
+   CROSS APPLY (SELECT MIN(ISNULL(l.hentet, t.created_at)) AS eldste
                   FROM koe.catenda_contract_teams t
                   LEFT JOIN koe.teamliste l ON l.prosjekt_id = t.internal_project_id AND l.team_id = t.team_id
                  WHERE t.internal_project_id = h.prosjekt_id) a

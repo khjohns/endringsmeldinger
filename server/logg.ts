@@ -106,6 +106,21 @@ export function loggAdvarsel(sted: string, felt: Loggfelter = {}): void {
   skrivLogg('warn', sted, felt);
 }
 
+/** Et varsel om alderen, høyst ett per prosjekt per terskel, så et langt brudd ikke fyller loggen. */
+export function lagAldersvarsel(sted: string) {
+  const sisteVarsel = new Map<string, number>();
+  return (prosjekt: string, alderSekunder: number, terskelSekunder: number): void => {
+    const naa = Date.now();
+    if (
+      alderSekunder < terskelSekunder ||
+      naa - (sisteVarsel.get(prosjekt) ?? -Infinity) < terskelSekunder * 1000
+    )
+      return;
+    sisteVarsel.set(prosjekt, naa);
+    loggAdvarsel(sted, { prosjekt_id: prosjekt, alder_sekunder: alderSekunder });
+  };
+}
+
 /** En kode fra Node, `tedious` eller `mssql`, som `ETIMEOUT` eller `UND_ERR_SOCKET`. */
 const KODE = /^[A-Z][A-Z0-9_]{0,39}$/;
 

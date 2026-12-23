@@ -9,7 +9,8 @@ import type { Part as Rolle } from '../kjerne/typer.ts';
 import { catendaId, type Catenda, type Kontraktsteam } from './autorisasjon.ts';
 import { CatendaAvvisning } from './catenda.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
-import { loggAdvarsel, loggFeil, loggInfo, medLoggkontekst, type Loggmottaker } from './logg.ts';
+import { DeltHenting } from './delt_henting.ts';
+import { lagAldersvarsel, loggFeil, loggInfo, medLoggkontekst, type Loggmottaker } from './logg.ts';
 import { startLoekke, type Loekke } from './loekke.ts';
 import { FORSOEK_VED_UAVKLART, hentemerke, oversett, UavklartRekkefoelge } from './medlemskap.ts';
 
@@ -17,7 +18,7 @@ const POLLEINTERVALL_MS = 10_000;
 /** Med en runde hvert tiende sekund begynner neste henting innen fem minutter. */
 const HENTES_ETTER_S = 290;
 /** Så gammelt er forsøket når jobben ikke går, og da henter forespørselen lista selv. */
-const JOBBEN_STAAR_ETTER_S = 360;
+const JOBBEN_STAAR_ETTER_S = HENTES_ETTER_S + 70;
 /** Så lenge gjelder svaret for en som ikke står i lista, før Catenda spørres igjen. */
 const MELLOM_OPPSLAG_S = 30;
 /** Den eldste lista partene kan bruke (DL-U21 punkt 2). */
@@ -28,14 +29,12 @@ const SAMTIDIGE_PROSJEKTER = 4;
 
 /** Lista er for gammel, eller personen står ikke i den og Catenda svarer ikke. */
 export class TeamtilhoerighetUkjent extends Error {
-  readonly forGammel: boolean;
   constructor(forGammel: boolean) {
     super(
       forGammel
         ? 'Løsningen har ikke fått svar fra Catenda på over 72 timer, og vet derfor ikke sikkert hvem som er med i teamene. Ingenting kan vises eller sendes før Catenda svarer igjen. Haster det å varsle, må du gjøre det på en annen måte.'
         : 'Catenda svarer ikke, og løsningen kan derfor ikke kontrollere hvilket team du er med i. Prøv igjen om noen minutter. Haster det å varsle, må du gjøre det på en annen måte.'
     );
-    this.forGammel = forGammel;
   }
 }
 
@@ -45,7 +44,7 @@ interface Kobling {
 }
 
 type Teamoppslag = Pick<Catenda, 'teammedlemmer'>;
-type Teamsvar = { teamId: string; subjekter: string[] };
+type Teamsvar = { team_id: string; subjekter: string[] };
 
 /**
  * Svarene fra Catenda for teamene. Et team Catenda ikke finner, er tomt når Catenda svarer for
@@ -74,7 +73,7 @@ async function spoerCatenda(
         if (!medlemmer) return void finnesIkke.push(teamId);
         const subjekter = [...medlemmer].map(catendaId);
         if (subjekter.includes(null)) throw new Error('Et medlem i teamet har en ugyldig ID');
-        svar.push({ teamId, subjekter: [...new Set(subjekter as string[])] });
+        svar.push({ team_id: teamId, subjekter: [...new Set(subjekter as string[])] });
       } catch (feil) {
         uten(teamId, feil);
       }
@@ -82,7 +81,7 @@ async function spoerCatenda(
   );
   const tomme = svar.length > 0 && !feilet;
   for (const teamId of finnesIkke)
-    if (tomme) svar.push({ teamId, subjekter: [] });
+    if (tomme) svar.push({ team_id: teamId, subjekter: [] });
     else uten(teamId, new CatendaAvvisning(404));
   return { svar, feilet };
 }
@@ -101,11 +100,7 @@ async function hentOgLagre(
     const lagret = await utenKontekst(db)
       .input('prosjekt', sql.NVarChar(4000), kobling.prosjekt)
       .input('catenda_prosjekt', sql.UniqueIdentifier, kobling.catendaProsjekt)
-      .input(
-        'svar',
-        sql.NVarChar(sql.MAX),
-        JSON.stringify(svar.map(({ teamId, subjekter }) => ({ team_id: teamId, subjekter })))
-      )
+      .input('svar', sql.NVarChar(sql.MAX), JSON.stringify(svar))
       .input('hentet', sql.DateTime2(3), foer.hentet)
       .input('hentemerke_foer', sql.BigInt, foer.merke)
       .input('hentemerke_etter', sql.BigInt, etter.merke)
@@ -130,8 +125,7 @@ async function hentOgLagre(
   throw new UavklartRekkefoelge('Lista over teamene ble hentet samtidig med en annen hver gang');
 }
 
-/** Hentingene som pågår, per base og kobling, så samtidige forespørsler deler én. */
-const hentinger = new WeakMap<Pool, Map<string, Promise<boolean>>>();
+const hentinger = new DeltHenting<boolean>();
 
 /** Henter og lagrer lista for prosjektet. Usann, og logget, når den ikke ble hentet eller lagret. */
 function hentTeamliste(
@@ -140,28 +134,20 @@ function hentTeamliste(
   kobling: Kobling,
   team: readonly string[]
 ): Promise<boolean> {
-  let iBasen = hentinger.get(db);
-  if (!iBasen) hentinger.set(db, (iBasen = new Map()));
-  const paagaar = iBasen;
   const noekkel = JSON.stringify([kobling.prosjekt, kobling.catendaProsjekt, [...team].sort()]);
-  let henting = paagaar.get(noekkel);
-  if (!henting) {
-    henting = hentOgLagre(db, catenda, kobling, team)
-      .catch((feil: unknown) => {
-        loggFeil('Lista over teamene kunne ikke lagres', oversett(feil), 'error', {
-          prosjekt_id: kobling.prosjekt,
-        });
-        return false;
-      })
-      .finally(() => paagaar.delete(noekkel));
-    paagaar.set(noekkel, henting);
-  }
-  return henting;
+  return hentinger.hent(db, noekkel, () =>
+    hentOgLagre(db, catenda, kobling, team).catch((feil: unknown) => {
+      loggFeil('Lista over teamene kunne ikke lagres', oversett(feil), 'error', {
+        prosjekt_id: kobling.prosjekt,
+      });
+      return false;
+    })
+  ).henting;
 }
 
 interface Tilstand {
-  alder_sekunder: string | number | null;
-  forsoekt_sekunder: string | number | null;
+  alder_sekunder: number | null;
+  forsoekt_sekunder: number | null;
   feilet: boolean;
   nytt_team: boolean;
 }
@@ -188,31 +174,17 @@ async function les(db: Pool, aktor: string, prosjekt: string, godkjenner: boolea
   ];
   const team: Lest['team'] = { TE: new Set(), BH: new Set() };
   for (const rad of rader) team[rad.side].add(rad.team);
-  const tall = (verdi: string | number | null | undefined) =>
-    verdi == null ? null : Number(verdi);
   return {
     team,
     treff: rader.filter((r) => r.er_medlem).map((r) => [r.side, r.team]),
-    alder: tall(tilstand?.alder_sekunder),
-    forsoekt: tall(tilstand?.forsoekt_sekunder),
+    alder: tilstand?.alder_sekunder ?? null,
+    forsoekt: tilstand?.forsoekt_sekunder ?? null,
     feilet: tilstand?.feilet ?? false,
     nyttTeam: tilstand?.nytt_team ?? false,
   };
 }
 
-/** Når aldersvarselet sist ble skrevet for prosjektet, i millisekunder. */
-const sisteVarsel = new Map<string, number>();
-
-function varsleOmAlder(prosjekt: string, alder: number | null): void {
-  if (alder === null || alder < VARSEL_OM_ALDER_S) return;
-  const naa = Date.now();
-  if (naa - (sisteVarsel.get(prosjekt) ?? -Infinity) < VARSEL_OM_ALDER_S * 1000) return;
-  sisteVarsel.set(prosjekt, naa);
-  loggAdvarsel('Lista over teamene fra Catenda er utdatert', {
-    prosjekt_id: prosjekt,
-    alder_sekunder: alder,
-  });
-}
+const aldersvarsel = lagAldersvarsel('Lista over teamene fra Catenda er utdatert');
 
 /**
  * Prosjektets kontraktsteam, og de aktøren står i etter den siste lista. Teamene er tomme for en
@@ -250,7 +222,7 @@ export async function teamtilhoerighet(
     hentet = await hentTeamliste(db, catenda, kobling, alle);
     lest = await les(db, aktor, prosjekt, godkjenner);
   }
-  varsleOmAlder(prosjekt, lest.alder);
+  if (lest.alder !== null) aldersvarsel(prosjekt, lest.alder, VARSEL_OM_ALDER_S);
   if (forGammel(lest)) throw new TeamtilhoerighetUkjent(lest.alder !== null);
   if (!godkjenner && !lest.treff.length && (!hentet || lest.feilet))
     throw new TeamtilhoerighetUkjent(false);

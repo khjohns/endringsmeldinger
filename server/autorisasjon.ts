@@ -17,7 +17,8 @@
  * for den samme koblingen (B-04 punkt 4).
  */
 
-import { kjenteLoggfelter, loggAdvarsel, loggFeil } from './logg.ts';
+import { DeltHenting } from './delt_henting.ts';
+import { kjenteLoggfelter, lagAldersvarsel, loggFeil } from './logg.ts';
 import type { IncomingMessage } from 'node:http';
 import type { Part as Rolle } from '../kjerne/typer.ts';
 import type { Bruker } from './bruker.ts';
@@ -230,16 +231,14 @@ export async function medlemslistensAlder(
   }
 }
 
-/** Hentingene fra Catenda som pågår, per base og kobling, så samtidige forespørsler deler én (#726 punkt 3). */
-const hentinger = new WeakMap<Pool, Map<string, Promise<Synkronisering | null>>>();
+const hentinger = new DeltHenting<Synkronisering | null>();
 
 /** Så lenge brukes den lagrede listen etter en feil før Catenda spørres igjen, så forespørslene ikke venter på et tidsavbrudd hver (TL-17). */
 const PAUSE_ETTER_FEIL_MS = 60_000;
 /** Når hentingen sist feilet, per base og kobling, i millisekunder. */
 const sisteFeil = new WeakMap<Pool, Map<string, number>>();
 
-/** Når aldersvarselet sist ble skrevet for prosjektet, i millisekunder. */
-const sisteVarsel = new Map<string, number>();
+const aldersvarsel = lagAldersvarsel('Medlemslisten fra Catenda er utdatert');
 
 /** Alderen i sekunder som gir driftsvarselet, eller `null` når varselet ikke er satt opp. */
 function varselgrense(): number | null {
@@ -269,18 +268,9 @@ export function ugyldigMedlemslisteoppsett(): string[] {
   return ugyldig;
 }
 
-/** Høyst ett varsel per prosjekt per terskel, så et langt brudd ikke fyller loggen. */
 function varsleOmMedlemslistensAlder(prosjekt: string, alder: number): void {
   const grense = varselgrense();
-  if (grense === null) return;
-  const naa = Date.now();
-  if (alder >= grense && naa - (sisteVarsel.get(prosjekt) ?? -Infinity) >= grense * 1000) {
-    sisteVarsel.set(prosjekt, naa);
-    loggAdvarsel('Medlemslisten fra Catenda er utdatert', {
-      prosjekt_id: prosjekt,
-      alder_sekunder: alder,
-    });
-  }
+  if (grense !== null) aldersvarsel(prosjekt, alder, grense);
 }
 
 /**
@@ -313,27 +303,22 @@ async function oppdaterMedlemslisten(
     varsleOmMedlemslistensAlder(prosjekt, sist.alderSekunder);
     return null;
   }
-  let iBasen = hentinger.get(db);
-  if (!iBasen) hentinger.set(db, (iBasen = new Map()));
   const noekkel = JSON.stringify([prosjekt, catendaProsjekt]);
-  let feil = sisteFeil.get(db);
-  if (!feil) sisteFeil.set(db, (feil = new Map()));
-  const feilet = feil;
+  const feilet = sisteFeil.get(db) ?? new Map<string, number>();
+  sisteFeil.set(db, feilet);
   const nyligFeilet = Date.now() - (feilet.get(noekkel) ?? -Infinity) < PAUSE_ETTER_FEIL_MS;
-  let henting = nyligFeilet ? Promise.resolve(null) : iBasen.get(noekkel);
-  const egen = !henting;
-  if (!henting) {
-    const paagaar = iBasen;
-    henting = synkroniserKobling(db, { prosjekt, catendaProsjekt }, (c) => catenda.medlemmer(c))
-      .catch((feil: unknown) => {
-        if (feil instanceof FeilCatendaProsjekt) throw feil;
-        loggFeil('Medlemslisten fra Catenda kunne ikke synkroniseres', feil);
-        feilet.set(noekkel, Date.now());
-        return null;
-      })
-      .finally(() => paagaar.delete(noekkel));
-    iBasen.set(noekkel, henting);
-  }
+  const { henting, egen } = nyligFeilet
+    ? { henting: null, egen: false }
+    : hentinger.hent(db, noekkel, () =>
+        synkroniserKobling(db, { prosjekt, catendaProsjekt }, (c) => catenda.medlemmer(c)).catch(
+          (feil: unknown) => {
+            if (feil instanceof FeilCatendaProsjekt) throw feil;
+            loggFeil('Medlemslisten fra Catenda kunne ikke synkroniseres', feil);
+            feilet.set(noekkel, Date.now());
+            return null;
+          }
+        )
+      );
   const synkronisering = await henting;
   if (synkronisering === null) {
     if ((await prosjektkobling(db, prosjekt)) !== catendaProsjekt)
