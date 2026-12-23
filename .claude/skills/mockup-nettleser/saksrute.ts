@@ -63,7 +63,6 @@ import { settDagmulktsatser, settKontraktsfrist, type NyFrist } from '../../../s
 import { opprettelse } from '../../../kjerne/kommandoer/opprettelse.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../../kjerne/typer.ts';
 import { sakensKode } from '../../../kjerne/format/brevet.ts';
-import { BREVTEKSTENS_ORDLYD } from '../../../kjerne/frosset/ordlyd.ts';
 import type { Bane } from '../../../kjerne/tester/bane.ts';
 import { finn, kontrollpunkt, somForloep } from '../../../kjerne/tester/brukerforloep.ts';
 import { FRISTTABELLEN, kjoer } from '../../../kjerne/tester/kjoerer.ts';
@@ -986,18 +985,19 @@ try {
         await te.getByRole('heading', { name: tittel, level: 1 }).waitFor();
         await te.screenshot({ path: join(UT, 'ny-sak-sendt.png'), fullPage: true });
         const nye = (await lesJournal(sak)).filter((r) => r.versjon > forventet);
-        // Påberopelsen er kravet i dokumenthendelsen, med feltene TE fylte ut. Sakstittelen er
-        // navnet på forholdet i brevteksten, ikke et felt i kravet (LV-U43).
-        type Dokumentdata = { krav?: Record<string, unknown>[]; brevtekst?: { laast: string }[] };
+        // Påberopelsen er kravet i dokumenthendelsen, med feltene TE fylte ut. Sakstittelen står i
+        // rammen i brevet, ikke i kravet (LV-U43).
+        type Dokumentdata = { krav?: Record<string, unknown>[]; blankettramme?: { sak: { verdier: string[] } } };
         const dokument = nye
           .map((r) => r.data as Dokumentdata)
           .find((d) => d.krav?.some((x) => x.spor === 'forhold'));
         const krav = dokument?.krav?.find((x) => x.spor === 'forhold');
+        const saken = `${sakensKode(kode)} ${tittel.trim()}`;
         if (
           !krav ||
           krav.underkategori !== k.innhold.underkategori ||
           (dato && !Object.values(krav).includes(dato)) ||
-          !dokument?.brevtekst?.some((a) => a.laast.includes(BREVTEKSTENS_ORDLYD.sak(sakensKode(kode), tittel.trim())))
+          !dokument?.blankettramme?.sak.verdier.includes(saken)
         )
           throw new Error(`Journalen har ikke påberopelsen TE fylte ut: ${JSON.stringify(nye)}`);
         return nye;
