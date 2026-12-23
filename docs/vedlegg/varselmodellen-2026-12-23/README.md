@@ -4,6 +4,7 @@ Tegningene til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414)
 De er en vurdering og ikke et vedtak. NS 8407 står med egne ord, sammen med vår tolkning.
 
 Kildene og kontrollen for hvert felt står i [tabell.md](tabell.md), og malen for trådene i [mal.md](mal.md).
+Del 3, 4 og 5a er kontrollert mot kontrakten av en annen økt, i [kontroll-vj-sk.md](kontroll-vj-sk.md).
 
 **Eksempelet er det samme i alle delene:** Totalentreprenøren finner fjell 1. oktober der det skulle vært
 løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgjør aldri om et varsel kom for sent.

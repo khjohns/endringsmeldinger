@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1356" width="720" height="1356" font-family="Inter, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2086" width="720" height="2086" font-family="Inter, Arial, Helvetica, sans-serif">
 <title>4. Det særskilte kravet</title>
-<rect width="720" height="1356" fill="#fff"/>
+<rect width="720" height="2086" fill="#fff"/>
 <text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">4. Det særskilte kravet</text>
 <text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Punkt 34.1.3. Arbeidslaget mister tid på annet</text>
 <text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">arbeid.</text>
@@ -28,28 +28,52 @@
 <text x="186" y="522" font-size="28" fill="#b3261e" font-weight="700" text-anchor="start">Varselet kom for sent</text>
 <text x="186" y="557" font-size="28" fill="#16202c" text-anchor="start">Godkjenner 10 000 kr. Ellers</text>
 <text x="186" y="592" font-size="28" fill="#16202c" text-anchor="start">40 000 kr</text>
-<rect x="24" y="636" width="672" height="458" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
-<text x="42" y="680" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Kontrakten</text>
-<text x="42" y="726" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist fra</text>
-<text x="176" y="726" font-size="28" fill="#16202c" text-anchor="start">totalentreprenøren er, eller burde</text>
-<text x="176" y="760" font-size="28" fill="#16202c" text-anchor="start">vært, klar over at utgiftene kommer</text>
-<text x="42" y="808" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
-<text x="176" y="808" font-size="28" fill="#16202c" text-anchor="start">utgiftene som er påløpt, kan ikke</text>
+<rect x="24" y="636" width="672" height="362" rx="8" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="42" y="680" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Hvorfor 10 000 kr?</text>
+<text x="42" y="726" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Før</text>
+<text x="176" y="726" font-size="28" fill="#16202c" text-anchor="start">byggherren mener at 30 000 kr var</text>
+<text x="176" y="760" font-size="28" fill="#16202c" text-anchor="start">påløpt da varselet kom, og er tapt</text>
+<text x="42" y="808" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Etter</text>
+<text x="176" y="808" font-size="28" fill="#16202c" text-anchor="start">10 000 kr påløp etterpå, og kan</text>
 <text x="176" y="842" font-size="28" fill="#16202c" text-anchor="start">kreves</text>
-<text x="42" y="890" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
-<text x="176" y="890" font-size="28" fill="#16202c" text-anchor="start">byggherren trenger ikke svare på</text>
-<text x="176" y="924" font-size="28" fill="#16202c" text-anchor="start">varselet</text>
-<text x="42" y="972" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
-<text x="176" y="972" font-size="28" fill="#16202c" text-anchor="start">bare de særskilte utgiftene</text>
-<text x="42" y="1020" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Rigg og</text>
-<text x="42" y="1053" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">drift</text>
-<text x="176" y="1020" font-size="28" fill="#16202c" text-anchor="start">krever ikke eget varsel. Kommunens</text>
-<text x="176" y="1054" font-size="28" fill="#16202c" text-anchor="start">kontraktsvilkår endrer standarden</text>
-<rect x="24" y="1114" width="672" height="212" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
-<text x="42" y="1158" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Løsningen i dag</text>
-<text x="42" y="1204" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Likt</text>
-<text x="176" y="1204" font-size="28" fill="#16202c" text-anchor="start">datoen utgiftene ble kjent, kan oppgis</text>
-<text x="42" y="1252" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ulikt</text>
-<text x="176" y="1252" font-size="28" fill="#16202c" text-anchor="start">innsigelsen forsvinner når kravet</text>
-<text x="176" y="1286" font-size="28" fill="#16202c" text-anchor="start">kommer i ny versjon. Rettes i #3331</text>
+<text x="42" y="890" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Usikkert</text>
+<text x="176" y="890" font-size="28" fill="#16202c" text-anchor="start">kontrakten sier ikke klart hvor</text>
+<text x="176" y="924" font-size="28" fill="#16202c" text-anchor="start">grensen går. Byggherren oppgir</text>
+<text x="176" y="958" font-size="28" fill="#16202c" text-anchor="start">beløpet</text>
+<rect x="24" y="1018" width="672" height="642" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1062" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Kontrakten</text>
+<text x="42" y="1108" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist fra</text>
+<text x="176" y="1108" font-size="28" fill="#16202c" text-anchor="start">totalentreprenøren er, eller burde</text>
+<text x="176" y="1142" font-size="28" fill="#16202c" text-anchor="start">vært, klar over at utgiftene kommer</text>
+<text x="42" y="1190" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Særskilt</text>
+<text x="176" y="1190" font-size="28" fill="#16202c" text-anchor="start">varselet av 5. oktober om</text>
+<text x="176" y="1224" font-size="28" fill="#16202c" text-anchor="start">vederlagsjustering er ikke nok</text>
+<text x="42" y="1272" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
+<text x="176" y="1272" font-size="28" fill="#16202c" text-anchor="start">utgiftene som er påløpt, kan ikke</text>
+<text x="176" y="1306" font-size="28" fill="#16202c" text-anchor="start">kreves</text>
+<text x="42" y="1354" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
+<text x="176" y="1354" font-size="28" fill="#16202c" text-anchor="start">byggherren trenger ikke svare på</text>
+<text x="176" y="1388" font-size="28" fill="#16202c" text-anchor="start">varselet, men må si fra uten ugrunnet</text>
+<text x="176" y="1422" font-size="28" fill="#16202c" text-anchor="start">opphold hvis det kom for sent</text>
+<text x="176" y="1456" font-size="28" fill="#16202c" text-anchor="start">(punkt 5)</text>
+<text x="42" y="1504" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
+<text x="176" y="1504" font-size="28" fill="#16202c" text-anchor="start">bare de særskilte utgiftene, både ved</text>
+<text x="176" y="1538" font-size="28" fill="#16202c" text-anchor="start">endring og ved svikt</text>
+<text x="42" y="1586" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Rigg og</text>
+<text x="42" y="1619" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">drift</text>
+<text x="176" y="1586" font-size="28" fill="#16202c" text-anchor="start">krever ikke eget varsel. Kommunens</text>
+<text x="176" y="1620" font-size="28" fill="#16202c" text-anchor="start">kontraktsvilkår endrer standarden</text>
+<rect x="24" y="1680" width="672" height="376" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1724" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Løsningen i dag</text>
+<text x="42" y="1770" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Likt</text>
+<text x="176" y="1770" font-size="28" fill="#16202c" text-anchor="start">datoen utgiftene ble kjent, kan oppgis</text>
+<text x="42" y="1818" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Vedtatt</text>
+<text x="176" y="1818" font-size="28" fill="#16202c" text-anchor="start">er hele kravet tapt etter 34.1.2, er</text>
+<text x="176" y="1852" font-size="28" fill="#16202c" text-anchor="start">også dette tapt</text>
+<text x="42" y="1900" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ulikt</text>
+<text x="176" y="1900" font-size="28" fill="#16202c" text-anchor="start">innsigelsen i svaret på kravet er</text>
+<text x="176" y="1934" font-size="28" fill="#16202c" text-anchor="start">borte i neste versjon. Rettes i #3331</text>
+<text x="42" y="1982" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Mangler</text>
+<text x="176" y="1982" font-size="28" fill="#16202c" text-anchor="start">byggherren kan ikke svare bare på</text>
+<text x="176" y="2016" font-size="28" fill="#16202c" text-anchor="start">varselet når kravet er varselet</text>
 </svg>
