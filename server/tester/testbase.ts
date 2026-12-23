@@ -468,6 +468,22 @@ export async function sendKommando(
 }
 
 /**
+ * Oppretter en sak og sender et brev i det andre prosjektet, så SQL Server har planene for
+ * opprettelsen og sendingen. Hver testbase kompilerer sine egne, om lag 4 s alene og mer når
+ * filene går samtidig, og ellers belastes den første testen i fila (#3296). Kjøres i sin
+ * egen `beforeAll`, etter oppsettet. Saken og jobbene blir stående i det andre prosjektet,
+ * og svaret er saken der, med oppsettet som har det prosjektet som sitt eget.
+ */
+export async function varmOpp(o: Oppsett, url: string): Promise<{ sakId: string; annet: Oppsett }> {
+  const annet = { ...o, prosjekt: o.annetProsjekt, te: o.utenfor };
+  const sakId = await opprettKjernesak(annet);
+  const svar = await sendKommando(url, annet, sakId, { versjon: 1 });
+  if (svar.status !== 201)
+    throw new Error(`Oppvarmingen ble avvist: ${svar.status} ${JSON.stringify(svar.kropp)}`);
+  return { sakId, annet };
+}
+
+/**
  * Sender TEs kommando slik den er, med teksten fra `medLaastTekst` lest på forhånd. Da
  * kan to tekster leses før noen av dem sendes, som to brevkontroller åpne samtidig (#1609).
  */
