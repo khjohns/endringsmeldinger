@@ -6087,7 +6087,10 @@ const MUTASJONER: Mutasjon[] = [
       'innsigelsen etter § 34.4 i et svar lagt til utenfor rekken telles ikke (VS-U77 punkt 12, OV-U103, OV-U105, #2278)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['[...svareneI(s), ...s.svarPaaVarsler, ...falt]', '[...svar, ...svarPaaVarsler, ...falt]'],
+      [
+        '[...svareneI(s), ...s.svarPaaVarsler, ...falt]',
+        '[...s.svar, ...s.svarPaaVarsler, ...falt]',
+      ],
     ],
     mal: ['VS-U63: en innsigelse etter punkt 34.4 i et svar lagt til utenfor rekken'],
   },
@@ -7865,12 +7868,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innsigelsen mot varselet etter punkt 33.4 i svaret på varselet står ikke mot svaret på kravet (VS-U96 punkt 34, #2456)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        '[...svareneI(s), ...s.svarPaaVarsler, ...falt]',
-        '[...svar, ...svarUtenforRekken, ...falt]',
-      ],
-    ],
+    endringer: [['[...svareneI(s), ...s.svarPaaVarsler, ...falt]', '[...svareneI(s), ...falt]']],
     mal: ['innsigelsen i svaret på varselet står mot svaret på kravet, med brevet'],
   },
   {
@@ -12742,9 +12740,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en avsluttet sak kan tas med i en endringsordre før den er åpen igjen (OV-U146 punkt 3, SL-14)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [
-      ['  (u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));', '  false;'],
-    ],
+    endringer: [['(u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])))', 'false']],
     mal: ['SL-13, SL-14'],
   },
   {
