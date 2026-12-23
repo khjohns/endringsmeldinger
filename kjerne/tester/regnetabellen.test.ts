@@ -512,11 +512,9 @@ describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, 
   ];
 
   it('posten kan bestrides i en ny KOE når avslaget er godtatt', async () => {
-    const r = await rapportFor([
-      ...vederlaget,
-      bestridelsen(3, 1, ['V1']),
-      kravet(3, [{ belop: 250_000 }]),
-    ]);
+    const steg = [...vederlaget, bestridelsen(3, 1, ['V1'])];
+    expect(await avvistAv(steg)).toBeNull();
+    const r = await rapportFor([...steg, kravet(3, [{ belop: 250_000 }])]);
     expect(r.endringsordrene[0].poster[0].bestridt_i).toBe('KOE-3');
     expect(r.hele_prosjektet.uenighet).toEqual({ sum: 70_000, regnet: 1, kan_ikke_regnes: 0 });
   });
@@ -546,21 +544,24 @@ describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, 
   });
 
   it('en ny endringsordre omfatter KOE-en uten å ta stilling til kravet, og posten står', async () => {
+    expect(await avvistAv([...vederlaget, eo2([])])).toBeNull();
     expect(oppgjoeret(await rapportFor([...vederlaget, eo2([])]))).toBe(180_000);
     expect(await avvistAv([...vederlaget, eo2([ny(240_000)])])).toBe('KRAVET_ER_IKKE_I_SAKENE');
   });
 
-  it('GR-U7: godtar totalentreprenøren et subsidiært beløp mens forholdet er avslått, er posten fortsatt bestridt', async () => {
-    const betinget = svaret({
-      spor: 'vederlag',
-      vurdering: 'delvis',
-      godkjent_belop: 240_000,
-    });
-    (betinget.svar as Data[])[0].resultat = 'avslaatt';
-    const r = await rapportFor([...posten180(), betinget, aksepten('vederlag')]);
-    expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
-    expect(r.hele_prosjektet.uenighet.sum).toBe(120_000);
-  });
+  it.each([
+    ['et subsidiært beløp', { vurdering: 'delvis', godkjent_belop: 240_000 }],
+    ['avslaget på kravet', { vurdering: 'avslaatt' }],
+  ])(
+    'GR-U7: godtar totalentreprenøren %s mens forholdet er avslått, er posten fortsatt bestridt',
+    async (_, svar) => {
+      const betinget = svaret({ spor: 'vederlag', ...svar });
+      (betinget.svar as Data[])[0].resultat = 'avslaatt';
+      const r = await rapportFor([...posten180(), betinget, aksepten('vederlag')]);
+      expect(koe2(r).bestrider?.utsagn.map((u) => u.id)).toEqual(['V1']);
+      expect(r.hele_prosjektet.uenighet.sum).toBe(120_000);
+    }
+  );
 
   it('posten er fortsatt bestridt når byggherren godkjenner dager for en frist ingen post har', async () => {
     const r = await rapportFor([
@@ -642,6 +643,7 @@ describe('et fradrag bak to avslag (EO-U63)', () => {
       ]),
       endringsordren(3, ['KOE-3'], [post('V3', 20_000, { gjelder: ['K3-v#P1', 'K3-v#P2'] })]),
     ];
+    expect(await avvistAv(steg)).toBeNull();
     expect(await foerOgEtter(steg)).toMatchObject({ oppgjoeret: 20_000, forskjellen: 120_000 });
   });
 });

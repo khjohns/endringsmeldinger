@@ -12404,10 +12404,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3280l',
     feilklasse:
-      'posten er ikke lenger bestridt når totalentreprenøren bare er betinget enig i et subsidiært beløp (EO-U74, GR-U7)',
+      'posten er ikke lenger bestridt når totalentreprenøren bare er betinget enig i avslaget (EO-U74, GR-U7)',
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [[' || (siste.e.grunnlag.vilkaar !== null && !u.forholdAvklart)', '']],
-    mal: ['GR-U7: godtar totalentreprenøren et subsidiært beløp'],
+    mal: ['GR-U7: godtar totalentreprenøren avslaget på kravet'],
   },
   {
     id: 'F3280m',
