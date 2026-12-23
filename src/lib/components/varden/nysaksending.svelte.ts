@@ -8,7 +8,6 @@
 
 import { sendForsoek } from '#lib/kjernesak/forsoek.ts';
 import {
-  erKvittertBrevMangler,
   sendeavvisningFra,
   tekstenKanVaereUtdatert,
   type Sendeavvisning,
@@ -40,8 +39,8 @@ export class Nysaksending<F> {
     this.sender = true;
     this.fjernFeil();
     try {
-      const utfall = await sendForsoek(forsoek, this.send);
-      if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
+      const utfall = await sendForsoek(forsoek, this.send, this.ventende !== null);
+      if (utfall.lagret) {
         this.ventende = null;
         return true;
       }

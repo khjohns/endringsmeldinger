@@ -144,13 +144,11 @@ export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
   return feil instanceof ApiError && !erUsikkertUtfall(feil) ? { status: feil.status } : null;
 }
 
-/** Serveren har kvittert for lagringen, men kunne ikke lese tilbake brevet. */
-export function erKvittertBrevMangler(feil: unknown): boolean {
-  return (
-    feil instanceof ApiError &&
-    (feil.data as { error?: string } | undefined)?.error === 'KVITTERT_BREV_MANGLER'
-  );
-}
+/**
+ * Et lagret brev mangler i saken som vises (#3380): det siste, sendt herfra eller lagt til som
+ * korrespondanse, eller et tidligere når en senere sending ikke er lagret.
+ */
+export type Mangler = 'sendt' | 'lagtTil' | 'tidligere';
 
 export interface Kjernesakvalg {
   sakId: string;
@@ -278,7 +276,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   let ventende = $state<Ventende | null>(valg.ventende ?? null);
   // Saken som vises, er utdatert til den er lastet på nytt: `fordi` er et lagret brev eller en
   // sending serveren avviste mot saken slik den er lastet, og `aarsak` den siste lastefeilen.
-  let utdatert = $state<{ fordi: string; aarsak: string | null } | null>(null);
+  // `mangler` er det lagrede som ikke vises.
+  let utdatert = $state<{ fordi: string; aarsak: string | null; mangler?: Mangler } | null>(null);
   const utdatertAarsak = $derived(utdatert && melding(utdatert.fordi, utdatert.aarsak));
   const part = $derived(valg.part !== undefined ? valg.part : (sak?.part ?? null));
 
@@ -409,8 +408,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       else lasteutfall = status === 0 ? 'nettverk' : 'server';
       const aarsak = meldingFra(e, 'Saken kunne ikke hentes.');
       lastefeil = aarsak;
-      if (etterLagring || utdatert)
-        utdatert = { fordi: etterLagring ? IKKE_LASTET : utdatert!.fordi, aarsak };
+      if (etterLagring) utdatert = { fordi: IKKE_LASTET, aarsak };
+      else if (utdatert) utdatert = { ...utdatert, aarsak };
       feil = utdatertAarsak ?? aarsak;
       return false;
     }
@@ -594,20 +593,25 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     feil = null;
     sendeavvisning = null;
     try {
-      const utfall = await sendForsoek(forsoek, (f) =>
-        send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId)
+      const utfall = await sendForsoek(
+        forsoek,
+        (f) => send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId),
+        ventende?.kommandoId === forsoek.kommandoId
       );
-      if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
+      if (utfall.lagret) {
         ventende = null;
-        sistSendteHendelse = utfall.lagret ? utfall.svar.event_id : null;
+        sistSendteHendelse = utfall.svar.event_id;
         // Et nyere kall som feilet, gir utfallet uten å vite om lagringen.
         if (!(await last(true))) {
-          utdatert = { fordi: IKKE_LASTET, aarsak: lastefeil };
+          const medBrevtekst = BREVFELTENE.some((felt) => felt in forsoek.kommando);
+          const mangler = medBrevtekst ? 'sendt' : 'lagtTil';
+          utdatert = { fordi: IKKE_LASTET, aarsak: lastefeil, mangler };
           feil = utdatertAarsak;
         }
         return true;
       }
       ventende = utfall.ventende;
+      if (utdatert?.mangler) utdatert = { ...utdatert, mangler: 'tidligere' };
       const e = utfall.feil;
       sendeavvisning = sendeavvisningFra(e);
       const hva = ventende ? USIKKERT : IKKE_SENDT;
@@ -775,6 +779,9 @@ export function lagKjernesak(valg: Kjernesakvalg) {
      */
     get utdatert() {
       return utdatertAarsak !== null;
+    },
+    get manglerBrev() {
+      return utdatert?.mangler ?? null;
     },
     get lesteBrev() {
       return lesteBrev;
