@@ -563,10 +563,23 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(await sak.last()).toBe(false);
     const nyAarsak = 'Brevet er lagret, men saken kunne ikke lastes på nytt. Serveren svarte ikke.';
     expect(sak.utdatert).toBe(true);
-    expect(sak.manglerBrev).toBe('siste');
+    expect(sak.manglerBrev).toBe('sendt');
     expect(sak.feil).toBe(nyAarsak);
     sak.fjernFeil();
     expect(sak.feil).toBe(nyAarsak);
+  });
+
+  it('korrespondanse som er lagret uten brevtekst, er lagt til og ikke sendt (#3380)', async () => {
+    const send = vi.fn().mockResolvedValue({ event_id: 'e-2', versjon: 2 });
+    const hent = vi
+      .fn()
+      .mockResolvedValueOnce(svar([opprettet]))
+      .mockRejectedValue(new ApiError(500, 'Serveren svarte ikke.'));
+    const sak = lagKjernesak({ sakId: SAK, prosjektId: 'p-1', part: 'TE', hent, send });
+    await sak.last();
+    const utenBrevtekst = {} as Parameters<typeof sak.send>[1];
+    expect(await sak.send({ type: 'registrer_brev' }, utenBrevtekst)).toBe(true);
+    expect(sak.manglerBrev).toBe('lagtTil');
   });
 
   // Kilde: #719 p9. Hodet i saksrommet viser til årsaken i Kontrollrommet.

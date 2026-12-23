@@ -35,12 +35,16 @@ export const SAKEN = haerdet({
   lastefeilDetaljer: (aarsak: string) => `Teknisk melding: ${aarsak}`,
   sistForsoekt: (d: string) => `Sist forsøkt ${kl(d)}.`,
   manglerBrev: {
-    siste:
-      'Brevet er lagret, men vi fikk ikke hentet saken på nytt. Derfor vises det ikke her ennå.',
+    sendt: 'Brevet er sendt, men siden er ikke oppdatert. Derfor vises det ikke her ennå.',
+    lagtTil:
+      'Korrespondansen er lagt til, men siden er ikke oppdatert. Derfor vises den ikke her ennå.',
     tidligere:
-      'Et brev du sendte tidligere, er lagret, men vi fikk ikke hentet saken på nytt. Derfor vises det ikke her ennå.',
+      'Siden er ikke oppdatert, så et brev du sendte eller la til tidligere, vises ikke her ennå.',
   },
-  utdatert: 'Vi fikk ikke hentet saken på nytt, så den kan være endret siden du åpnet den.',
+  /** Under kvitteringen, som sier hva som er sendt eller lagt til. */
+  ikkeOppdatert: 'Siden er ikke oppdatert, så det vises ikke her ennå.',
+  utdatert: 'Siden er ikke oppdatert, så saken kan være endret siden du åpnet den.',
+  oppdater: 'Oppdater siden',
   proevIgjen: 'Prøv igjen',
   proever: 'Prøver igjen …',
   finnesIkke: 'Saken finnes ikke, eller du har ikke tilgang til den',

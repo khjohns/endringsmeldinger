@@ -865,6 +865,13 @@
     });
   }
 
+  // Kvitteringen gjelder brevet som mangler, så de står i samme melding (#3380).
+  const iKvitteringen = $derived(
+    melding?.art === 'sendt' &&
+      !kvittertBrev &&
+      (kjernesak.manglerBrev === 'sendt' || kjernesak.manglerBrev === 'lagtTil')
+  );
+
   function sendt(k: Kontroll, s: Spor) {
     if (k.utkastet) tomtUtkast(k.utkastet);
     if (k.tilbake.art === 'varselsvar') tomtVarselsutkast(k.tilbake.gjelder);
@@ -1489,6 +1496,13 @@
 </script>
 
 <!-- Skjemaene i `skjemaene`, med utkastet i `utkastene`. -->
+{#snippet ikkeOppdatert(tekst: string)}
+  <p class:under-kvitteringen={iKvitteringen}>
+    {tekst}
+    <Knapp variant="lenke" kompakt opptatt={proever} onclick={proevIgjen}>{SAKEN.oppdater}</Knapp>
+  </p>
+{/snippet}
+
 {#snippet korrigering(u: Utledning)}
   {#if arbeid.art === 'korrigering'}
     {@const gjelder = arbeid.gjelder}
@@ -2170,21 +2184,19 @@
       >
         {#if melding && !kvittertBrev}<Melding
             art={melding.art === 'endret' ? 'info' : 'kvittering'}
-            levende={false}>{melding.tekst}</Melding
+            levende={false}
+            >{melding.tekst}{#if iKvitteringen}{@render ikkeOppdatert(
+                SAKEN.ikkeOppdatert
+              )}{/if}</Melding
           >{/if}
       </div>
       <!-- Brevkontrollen viser selv feilen fra sendingen (#3380). -->
-      {#if kjernesak.utdatert && arbeid.art !== 'kontroll'}<div class="melding">
-          <Melding art="info">
-            <p>
-              {kjernesak.manglerBrev ? SAKEN.manglerBrev[kjernesak.manglerBrev] : SAKEN.utdatert}
-            </p>
-            <div class="lastehandlinger">
-              <Knapp opptatt={proever} onclick={proevIgjen}
-                >{proever ? SAKEN.proever : SAKEN.proevIgjen}</Knapp
-              >
-            </div>
-          </Melding>
+      {#if kjernesak.utdatert && !iKvitteringen && arbeid.art !== 'kontroll'}<div class="melding">
+          <Melding art="info"
+            >{@render ikkeOppdatert(
+              kjernesak.manglerBrev ? SAKEN.manglerBrev[kjernesak.manglerBrev] : SAKEN.utdatert
+            )}</Melding
+          >
         </div>{/if}
       <!-- MM-U2: en hendelse kjernen ikke forstår, gjør saken ikke forstått (#2079). -->
       {#if !u.forstaatt}<div class="melding">
@@ -2774,6 +2786,9 @@
     border-top: var(--rule);
     color: var(--ink-3);
     font-size: 12px;
+  }
+  .under-kvitteringen {
+    margin-top: var(--spacing-1);
   }
   .melding.tom {
     display: none;

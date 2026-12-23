@@ -138,6 +138,36 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(within(feil).getByRole('status').textContent).toBe(lagret);
   });
 
+  // Kilde: orkestratoren 23.12 etter oppdragsgiver (#3380): ett ikon og én flate når kvitteringen står.
+  it('står kvitteringen, sier den samme meldingen at siden ikke er oppdatert, og etter et sporbytte står beskjeden alene (#3380)', async () => {
+    const demosak = lagDemosak(START, 'te-har-mottatt-svaret', 'TE');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockRejectedValue(new ApiError(0, 'Nettbrudd.')),
+      send: vi.fn().mockResolvedValue({ event_id: 'brev-1', versjon: 9 }),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(screen.getAllByRole('button', { name: /^Godta svaret/ })[0]);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    const status = (await screen.findByText(SAKEN.ikkeOppdatert)).closest<HTMLElement>(
+      '[role="status"]'
+    );
+    expect(status).toHaveTextContent('Brevet er sendt til byggherren.');
+    expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
+
+    await fireEvent.click(screen.getByRole('button', { name: /^Fristforlengelse/ }));
+    expect(await screen.findByText(SAKEN.manglerBrev.sendt)).toBeVisible();
+    expect(screen.queryByText(SAKEN.ikkeOppdatert)).toBeNull();
+    expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
+  });
+
   it('avvises et nytt brev mens et lagret brev mangler i saken, sier saken at det er et tidligere brev som er lagret (#3380)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const kjernesak = lagKjernesak({
@@ -155,16 +185,16 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    const sett = {} as Parameters<typeof kjernesak.send>[1];
+    const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
-    expect(await screen.findByText(SAKEN.manglerBrev.siste)).toBeVisible();
+    expect(await screen.findByText(SAKEN.manglerBrev.sendt)).toBeVisible();
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(false);
     expect(await screen.findByText(SAKEN.manglerBrev.tidligere)).toBeVisible();
-    expect(screen.queryByText(SAKEN.manglerBrev.siste)).toBeNull();
+    expect(screen.queryByText(SAKEN.manglerBrev.sendt)).toBeNull();
   });
 
   // Kilde: oppdragsgiver 23.12 (#3380): får klienten ikke hentet saken, sier den det.
-  it('kan ikke saken hentes etter at brevet er sendt, sier saken at det er lagret, til «Prøv igjen» har hentet den (#3380)', async () => {
+  it('kan ikke saken hentes etter at brevet er sendt, sier saken at det er lagret, til «Oppdater siden» har hentet den (#3380)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     let feiler = false;
     const hent: typeof demosak.hent = async (...a) => {
@@ -180,16 +210,16 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    const melding = () => screen.queryByText(SAKEN.manglerBrev.siste);
+    const melding = () => screen.queryByText(SAKEN.manglerBrev.sendt);
     expect(melding()).toBeNull();
 
     feiler = true;
-    const sett = {} as Parameters<typeof kjernesak.send>[1];
+    const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
-    expect(await screen.findByText(SAKEN.manglerBrev.siste)).toBeVisible();
+    expect(await screen.findByText(SAKEN.manglerBrev.sendt)).toBeVisible();
 
     feiler = false;
-    const proevIgjen = screen.getByRole('button', { name: SAKEN.proevIgjen });
+    const proevIgjen = screen.getByRole('button', { name: SAKEN.oppdater });
     proevIgjen.focus();
     await fireEvent.click(proevIgjen);
     await vi.waitFor(() => expect(melding()).toBeNull());
@@ -212,10 +242,10 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    const sett = {} as Parameters<typeof kjernesak.send>[1];
+    const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(false);
     expect(await screen.findByText(SAKEN.utdatert)).toBeVisible();
-    expect(screen.queryByText(SAKEN.manglerBrev.siste)).toBeNull();
+    expect(screen.queryByText(SAKEN.manglerBrev.sendt)).toBeNull();
     expect(screen.queryByText(SAKEN.manglerBrev.tidligere)).toBeNull();
   });
 
