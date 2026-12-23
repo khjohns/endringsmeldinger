@@ -92,7 +92,11 @@ gjør tre ting i denne rekkefølgen, og stopper utrullingen når ett av dem feil
 3. Bygger bildene som mangler i ACR med den nye taggen.
 
 Deretter ruller Bicep ut en ny revisjon av Container App-en. Basen migreres altså før den
-nye koden tar over, og migrasjonene må tåle at den gamle revisjonen kjører en stund.
+nye koden tar over, og den gamle revisjonen kjører mot den nye basen mens bildene bygges.
+Bare en fil som heter `…_tillegg.sql`, er kontrollert for å tåle det
+([`database.md`](../.claude/rules/database.md)). Med andre filer kan innlogging og sending
+feile til den nye revisjonen kjører, og den gamle starter ikke på nytt.
+Sjekklisten for en utrulling står i [skillen `utrulling`](../.claude/skills/utrulling/SKILL.md).
 `azd deploy` brukes ikke, fordi bildene og taggen står i `main.bicep`.
 `azd provision --preview` viser hva som endres. Kjør den med `FORHAANDSVISNING=1`
 (`FORHAANDSVISNING=1 azd provision --preview`, i PowerShell `$env:FORHAANDSVISNING = '1'`
@@ -225,6 +229,106 @@ repoet:
 Kjør så «Utrulling til Azure» fra Actions med «Run workflow» på `main`. Et nytt miljø får
 et nytt valg i `options` i arbeidsflyten og sitt eget GitHub-miljø og sin egen fødererte
 legitimasjon.
+
+## Å gå tilbake
+
+Når hver del brukes, står i [skillen `utrulling`](../.claude/skills/utrulling/SKILL.md). Her
+står kommandoene. Verdiene i `<…>` hentes med `azd env get-values` og skrives ikke i repoet
+eller i et issue. Kommandoene er kontrollert mot hjelpeteksten i Azure CLI, men ikke kjørt i
+Azure.
+
+### Lese tilstanden
+
+```sh
+# Bildene som kjører. Taggen er commiten.
+az containerapp show --name <app> --resource-group <ressursgruppe> --query "properties.template.containers[].image" --output tsv
+# Revisjonene, også de som ikke er aktive
+az containerapp revision list --name <app> --resource-group <ressursgruppe> --all --query "[].{revisjon:name, aktiv:properties.active, laget:properties.createdTime}" --output table
+# Hvor langt tilbake basen kan gjenopprettes
+az sql db show --name <base> --server <tjener> --resource-group <ressursgruppe> --query earliestRestoreDate --output tsv
+# Klokka i UTC. I PowerShell: (Get-Date).ToUniversalTime().ToString("s")
+date -u +%Y-%m-%dT%H:%M:%S
+# Migrasjonene mellom versjonen som kjører, og den nye
+git diff --name-only --diff-filter=A <commit som kjører> <ny commit> -- database/migrasjoner
+# Loggen fra serveren i den nyeste revisjonen
+az containerapp logs show --name <app> --resource-group <ressursgruppe> --container serveren --tail 100
+```
+
+Spørringene kjøres mot basen som databaseeieren og endrer ingenting. Radsikkerheten skjuler
+sakene også for eieren, så radene telles i katalogen:
+
+```sql
+SELECT TOP (3) filnavn, anvendt FROM koe_migrering.historikk ORDER BY versjon DESC;
+
+SELECT t.name AS tabell, SUM(p.rows) AS rader
+  FROM sys.tables t JOIN sys.partitions p ON p.object_id = t.object_id AND p.index_id IN (0, 1)
+ WHERE t.schema_id = SCHEMA_ID(N'koe') AND t.name IN (N'projects', N'sak_metadata', N'hendelse', N'app_users')
+ GROUP BY t.name ORDER BY t.name;
+
+SELECT m.name FROM sys.database_role_members r
+  JOIN sys.database_principals m ON m.principal_id = r.member_principal_id
+ WHERE r.role_principal_id = USER_ID(N'koe_runtime');
+```
+
+### Bytte tilbake til den forrige versjonen av løsningen
+
+Det går bare når basen passer til den forrige versjonen: når hver migrasjon etter den heter
+`…_tillegg.sql`, eller når basen er gjenopprettet. Ellers avviser migreringen utrullingen, og
+serveren starter ikke. Arbeidsflyten i GitHub ruller bare ut `main` (#3361), så dette kjøres
+lokalt, med innlogging og brannmurregel som ved en lokal utrulling:
+
+```sh
+git fetch origin main
+git checkout --detach <forrige commit>
+npm ci
+azd env set BILDETAG <forrige commit>
+azd provision
+```
+
+### Gjenopprette basen
+
+Gjenopprettingen lager en ny base på samme tjener og overskriver ikke den gamle
+([gjenoppretting](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?view=azuresql)).
+Basen kan gjenopprettes 7 dager tilbake når ikke noe annet er satt
+([sikkerhetskopiene](https://learn.microsoft.com/en-us/azure/azure-sql/database/automated-backups-overview?view=azuresql)).
+Navnet på basen står i `main.bicep`, så kopien får navnet til basen den erstatter.
+
+1. Stopp løsningen, så ingen skriver mens basene bytter navn:
+
+   ```sh
+   az containerapp revision deactivate --name <app> --resource-group <ressursgruppe> --revision <aktiv revisjon>
+   ```
+
+2. Lag kopien. Tidspunktet er i UTC, på formen `2027-01-31T13:45:00`. Hjelpeteksten nevner
+   ikke tidssonen, så steg 3 er kontrollen:
+
+   ```sh
+   az sql db restore --name <base> --dest-name <kopi> --time <tidspunkt> --server <tjener> --resource-group <ressursgruppe>
+   ```
+
+3. Kontroller kopien med spørringene over.
+4. Bytt navnene. Den gamle basen beholdes:
+
+   ```sh
+   az sql db rename --name <base> --new-name <base med feilen> --server <tjener> --resource-group <ressursgruppe>
+   az sql db rename --name <kopi> --new-name <base> --server <tjener> --resource-group <ressursgruppe>
+   ```
+
+5. Start versjonen som passer til basen. Kjører den forrige versjonen fortsatt som nyeste
+   revisjon, fordi utrullingen stoppet før Bicep, aktiveres den igjen. Ellers brukes
+   «Bytte tilbake til den forrige versjonen av løsningen».
+
+   ```sh
+   az containerapp revision activate --name <app> --resource-group <ressursgruppe> --revision <forrige revisjon>
+   ```
+
+### Slette kopien etter en øvelse
+
+Les navnet én gang til før du svarer ja. Kommandoen spør, så ikke bruk `--yes`:
+
+```sh
+az sql db delete --name <kopi> --server <tjener> --resource-group <ressursgruppe>
+```
 
 ## Eget domene og sertifikat (#2684)
 
