@@ -808,7 +808,7 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
 });
 
 describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () => {
-  const TREKKET = { type: 'trekk', spor: 'vederlag' };
+  const trekket = { type: 'trekk', spor: 'vederlag' };
   const forstaatt = (s: Sak) => expect(s.u().begrensninger).toEqual([]);
   const saerskilt = (rest: Data = {}): Data => ({
     type: 'krav',
@@ -861,7 +861,7 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', saerskilt());
-    s.send('TE', TREKKET);
+    s.send('TE', trekket);
     s.send('TE', saerskilt({ klar_over_utgiftene: '2026-09-28' }));
     forstaatt(s);
     expect(s.u().kunnskapsdatoer.at(-1)?.dato).toBe('2026-09-28');
@@ -873,7 +873,7 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
     enDagTil(s);
     enDagTil(s);
     s.send('TE', vederlagskravet(1000));
-    s.send('TE', TREKKET);
+    s.send('TE', trekket);
     const krav = saerskilt({ klar_over_utgiftene: '2026-09-28' });
     s.send('TE', lagtTil(krav, 3));
     forstaatt(s);
@@ -893,7 +893,7 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
     };
     s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', vurderingen)] });
     expect(s.u().spor.vederlag.subsidiaer, 'forutsetning').toEqual([]);
-    s.send('TE', TREKKET);
+    s.send('TE', trekket);
     expect(s.u().bortfalt.vederlag.subsidiaer).toEqual([]);
   });
 
