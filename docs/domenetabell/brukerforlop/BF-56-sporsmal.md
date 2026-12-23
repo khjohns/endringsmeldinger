@@ -19,7 +19,7 @@ Svarene gjelder med rettelsene i [kontrollen](https://github.com/khjohns/endring
 | Knappene og meldingene i versjon 7 | «Ja, og som anbefalt» | [#3038](https://github.com/khjohns/endringsmeldinger/issues/3038#issuecomment-7983518421) |
 
 Spørsmål 26, 27 og 37 ble stilt med ordlyden i #1065 ([26 og 27](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719), [37](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756)). Svarene er
-ført som [GFK-U43](../../plans/vedtak.md#gfk-u43) (Å-8), [GFK-U46](../../plans/vedtak.md#gfk-u46) (S-4) og [GFK-U45](../../plans/vedtak.md#gfk-u45) (S-5).
+ført som [GFK-U43](../../plans/vedtak.md#gfk-u43) (Å-8), [GFK-U46](../../plans/vedtak.md#gfk-u46) (S-4) og [GFK-U45](../../plans/vedtak.md#gfk-u45) og [GFK-U47](../../plans/vedtak.md#gfk-u47) (S-5).
 
 **Senere svar, som retter svarene over** ([#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313), ordrett «23A (og sjekk om prototypen for fullmakt fortsatt er
 riktig da, for øvrig godkjenner jeg prototypen). 24A, 25A»):
