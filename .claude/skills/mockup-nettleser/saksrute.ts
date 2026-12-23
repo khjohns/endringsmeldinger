@@ -993,11 +993,12 @@ try {
           .map((r) => r.data as Dokumentdata)
           .find((d) => d.krav?.some((x) => x.spor === 'forhold'));
         const krav = dokument?.krav?.find((x) => x.spor === 'forhold');
+        const saken = BREVTEKSTENS_ORDLYD.sak(sakensKode(kode), tittel.trim());
         if (
           !krav ||
           krav.underkategori !== k.innhold.underkategori ||
           (dato && !Object.values(krav).includes(dato)) ||
-          !dokument?.brevtekst?.some((a) => a.laast.includes(BREVTEKSTENS_ORDLYD.sak(sakensKode(kode), tittel.trim())))
+          !dokument?.brevtekst?.some((a) => a.laast.includes(saken))
         )
           throw new Error(`Journalen har ikke påberopelsen TE fylte ut: ${JSON.stringify(nye)}`);
         return nye;

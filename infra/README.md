@@ -166,8 +166,8 @@ repoet:
    Administrator» (rolletildelingene i `main.bicep`). Den siste gis med vilkåret i
    [`vilkaar-rolletildeling.txt`](vilkaar-rolletildeling.txt), så identiteten bare kan tildele
    og fjerne rollene `AcrPull` og «Key Vault Secrets User». Uten vilkåret kan den gi seg selv
-   og andre en hvilken som helst rolle på ressursgruppen. Tildeler
-   `main.bicep` en ny rolle, legges ID-en inn i vilkåret, og rollen til identiteten gis på nytt.
+   og andre en hvilken som helst rolle på ressursgruppen. Tildeler `main.bicep` en ny rolle,
+   legges ID-en inn i vilkåret, og rollen til identiteten fjernes og gis på nytt før utrullingen.
 
    For en appregistrering opprettes tjenesteprinsipalen først (objekt-ID-en på
    applikasjonssiden i Entra er applikasjonens ID, ikke tjenesteprinsipalens):
@@ -185,9 +185,10 @@ repoet:
    az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --condition "$(cat infra/vilkaar-rolletildeling.txt)" --condition-version "2.0"
    ```
 
-   Er rollen alt gitt, viser denne kommandoen om den har vilkåret. En tom `vilkaar` betyr at
-   den er gitt uten. Fjern den da med `az role assignment delete --ids <id>`, og gi den på nytt
-   med kommandoen over:
+   Er rollen alt gitt, viser kommandoen under vilkåret den har. Er `vilkaar` tomt eller ulikt
+   fila, fjernes tildelingen med `az role assignment delete --ids <id>` før den gis på nytt med
+   kommandoen over. Kjør kommandoen under igjen etterpå, og kontroller at bare tildelingen med
+   vilkåret står igjen:
 
    ```sh
    az role assignment list --assignee <tjenesteprinsipal-objekt-ID> --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --include-inherited --query "[].{id:id, scope:scope, vilkaar:condition}"

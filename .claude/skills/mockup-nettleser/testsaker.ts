@@ -2734,7 +2734,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       // Overskriftene i skjemaet har ikke brevets nummer (LV-U89, svar A i #2719).
       const hindringenSomNr = (nr: number) =>
         bh.waitForFunction(
-          (i) => document.querySelectorAll('h3[id*="-sp-"]')[i]?.textContent?.trim() === 'Hindringen',
+          (i: number) => document.querySelectorAll('h3[id*="-sp-"]')[i]?.textContent?.trim() === 'Hindringen',
           nr - 1
         );
       await hindringen.getByRole('radio', { name: 'Ja' }).check();
@@ -3327,7 +3327,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       // Overskriften øverst, så kravene i posten og lenken til saken står i bildet (#3143).
       await bh
         .getByRole('heading', { level: 4, name: /V1/ })
-        .evaluate((e) => {
+        .evaluate((e: Element) => {
           e.scrollIntoView({ block: 'start' });
           window.scrollBy(0, -24);
         });
