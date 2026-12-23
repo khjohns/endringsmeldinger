@@ -27,10 +27,9 @@ Bestillingen til økta sier:
   kjørt, kjøres én `/code-review` til på endringene `/simplify` gjorde.
 - **Omfang:** bare kildefilene, ikke testene og `docs/`.
 - **Grenser:** atferden er uendret, og ingen lagrede navn, kontrakter eller predikater
-  endres. Et forslag ut over grensene gjennomføres ikke i PR-en; det er et funn etter
-  stoppregelen for funn i leveranseskillen, med kilden `/simplify` i «Funn og utfall».
-  Prioriteten settes etter tabellen der.
+  endres. Et forslag ut over grensene gjennomføres ikke i PR-en.
 - **Etterpå:** testene kjøres på nytt. Feilinnføringene for kjernen kjøres i CI, og for
   serveren de ID-ene som hører til endringen.
-- **PR-beskrivelsen** sier hva som ble endret, og «Funn og utfall» har forslagene som
-  ikke ble gjennomført.
+- **PR-beskrivelsen** sier hva som ble endret. Hva som meldes, og hvordan forslagene som
+  ikke ble gjennomført, føres, står i
+  [leveranseskillen, «Review og funn»](../leveranse/klar.md#review-og-funn).

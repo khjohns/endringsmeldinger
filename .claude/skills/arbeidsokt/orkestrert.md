@@ -47,7 +47,7 @@ uten at oppdraget gjentar det:
 - **PR-beskrivelsen er rapporten til orkestratoren:** hva som er endret,
   sjekkene som er kjørt med resultat, funn utenfor oppdraget med issuenummer,
   samleissuet med nummer når det finnes, og «Åpne spørsmål». Utfallet av reviewet står
-  i tabellen «Funn og utfall», med én rad per funn.
+  i tabellen «Funn og utfall».
 - **PR mot `main`** med `Closes #n`, eller «Del av #n» når bare en del leveres.
   Økta merger ikke.
 - **Meldinger og tekst i økta.** Meld fra med `send_message` til `@parent` bare når noe
