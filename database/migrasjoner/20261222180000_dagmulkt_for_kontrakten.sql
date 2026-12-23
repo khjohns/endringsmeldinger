@@ -75,11 +75,14 @@ CREATE TABLE koe.dagmulktsats (
     CONSTRAINT dagmulktsats_prosjekt FOREIGN KEY REFERENCES koe.projects (id)
     CONSTRAINT dagmulktsats_prosjekt_id_tegnklasse
       CHECK (NOT prosjekt_id COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
-  fristtype nvarchar(20) NOT NULL CONSTRAINT dagmulktsats_fristtype CHECK (koe.er_fristtype(fristtype) = 1),
+  fristtype nvarchar(20) NOT NULL
+    CONSTRAINT dagmulktsats_fristtype_tegnklasse
+      CHECK (NOT fristtype COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^!-~]%'),
   promille decimal(9, 4) NULL,
   minstebeloep decimal(15, 2) NULL,
   beloep_per_dag decimal(15, 2) NULL,
   CONSTRAINT dagmulktsats_pk PRIMARY KEY (prosjekt_id, fristtype),
+  CONSTRAINT dagmulktsats_fristtype CHECK (koe.er_fristtype(fristtype) = 1),
   CONSTRAINT dagmulktsats_sats CHECK (koe.satsen_passer(promille, minstebeloep, beloep_per_dag) = 1)
 );
 GO
