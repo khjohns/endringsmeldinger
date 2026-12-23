@@ -47,7 +47,6 @@ import {
   fristinnhold,
   innholdIFristen,
   innsigelsenIFristen,
-  type FristIKravet,
   type InnsigelseIFristen,
 } from './format.ts';
 import {
@@ -719,25 +718,22 @@ export const SKRIVING_I_FRISTEN = {
 } satisfies Sporsskriving;
 
 /**
- * KA-U92: `Sporsenighetsvei` i fristen. Fristene byggherren ikke ga dager for, trekkes. Når en frist
- * skal bli 0 dager (EO-U73 ledd 2), må byggherren svare på nytt, fordi et trekk lar posten stå.
- * Navnet og den registrerte fristen er fra den siste versjonen med fristen (VS-U88 punkt 13).
+ * Fristkravet byggherren godkjente (`Sporsenighetsvei.kravet`). Fristene byggherren ikke ga dager
+ * for, trekkes. Navnet og den registrerte fristen er fra den siste versjonen med fristen (VS-U88
+ * punkt 13).
  */
-export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = (svar, besvart, krav) => {
-  if (svar.standpunkter.some((s) => s.art === 'dager' && s.blirNull))
-    return { art: 'nytt_svar', grunn: 'blir_null' };
-  const dagene = dageneILagene(svar.utregning);
-  if ([...dagene.values()].every((lagene) => lagene.every((d) => d === 0))) return { art: 'trekk' };
-  if (svar.standpunkter.some(erInnsigelseIFristen))
-    return { art: 'nytt_svar', grunn: 'innsigelse' };
+const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) => {
   const { sist, forrige } = fristeneISporet(krav, []);
-  const godkjent = innholdIFristen(besvart).frister.map(({ id }) => ({
-    ...sist.get(id)!,
-    dager: dagene.get(id)?.[0] ?? null,
-  }));
-  if (godkjent.some((f) => f.dager === null)) return { art: 'nytt_svar', grunn: 'uten_tall' };
-  const frister = godkjent.filter((f): f is FristIKravet => f.dager !== null && f.dager > 0);
+  const frister = innholdIFristen(besvart).frister.flatMap(({ id }) =>
+    godkjent.has(id) ? [{ ...sist.get(id)!, dager: godkjent.get(id)! }] : []
+  );
   const { trekker, uendret } = motForrigeVersjon(frister, [...forrige.values()]);
-  if (uendret) return null;
-  return { art: 'nytt_krav', innhold: { frister, ...(trekker.length ? { trekker } : {}) } };
+  return uendret ? null : { frister, ...(trekker.length ? { trekker } : {}) };
+};
+
+/** KA-U92: `Sporsenighetsvei` i fristen. */
+export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = {
+  tallene: dageneILagene,
+  innsigelse: erInnsigelseIFristen,
+  kravet: godkjentFristkrav,
 };
