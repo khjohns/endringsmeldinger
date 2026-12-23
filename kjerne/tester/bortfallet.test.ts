@@ -39,7 +39,11 @@ const vederlagskravet = (beloep: number): Data => ({
   innhold: tilbud(beloep),
 });
 
-const svaretPaaForholdet = (s: Sak, resultat: 'avslaatt' | 'godkjent', iTide = true) => {
+const svaretPaaForholdet = (
+  s: Sak,
+  resultat: 'avslaatt' | 'godkjent' | 'paalegg_frafalt',
+  iTide = true
+) => {
   const { gjeldendeKrav: krav } = s.u().spor.forhold;
   const v = { resultat, grunnlag_varslet_i_tide: iTide };
   return svar(
@@ -150,6 +154,20 @@ describe('saken tas opp igjen etter et godtatt avslag eller et trekk (OV-U144)',
     });
     const u = s.u();
     expect([avsluttetAvTe(u), kanInngaaIEo(u)]).toEqual([false, true]);
+    expect([u.spor.vederlag.gjeldendeKrav, u.spor.frist.gjeldendeKrav]).toEqual([null, null]);
+    expect(s.avvist('TE', vederlagskravet(300000))).toBeNull();
+  });
+
+  it('byggherren frafaller pålegget, så saken er åpen igjen, og kravene gjelder ikke igjen (OV-U144)', () => {
+    const s = medGodtattAvslag();
+    s.send('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.forhold.gjeldendeSvar!.id,
+      svar: svaretPaaForholdet(s, 'paalegg_frafalt'),
+    });
+    const u = s.u();
+    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+    expect([u.frafalt, avsluttetAvTe(u), kanInngaaIEo(u)]).toEqual([true, false, true]);
     expect([u.spor.vederlag.gjeldendeKrav, u.spor.frist.gjeldendeKrav]).toEqual([null, null]);
     expect(s.avvist('TE', vederlagskravet(300000))).toBeNull();
   });
