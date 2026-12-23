@@ -19,6 +19,7 @@ import {
   type Journallinje,
   type Kjernevedlegg,
   type lastOppKjernevedlegg,
+  type slettKjernevedlegg,
   type NySakTilServeren,
   type sendKommando,
 } from '#lib/api/kjerne.ts';
@@ -449,12 +450,15 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
     },
     async slett(vedleggId: string) {
       mellomlager.delete(vedleggId);
+      return { success: true as const };
     },
   };
 
   // Vedlegget i saken legges i det samme mellomlageret i minnet, så et dokument fra kravskjemaet
   // kan legges ved (VS-U53, BF-14). Ingenting sendes.
   const lastOppVedlegg: typeof lastOppKjernevedlegg = (_sakId, fil) => vedleggForNySak.lastOpp(fil);
+  const slettVedlegg: typeof slettKjernevedlegg = (_sakId, vedleggId) =>
+    vedleggForNySak.slett(vedleggId);
 
   const demosak = {
     sakId,
@@ -470,6 +474,7 @@ export function lagDemosak(forloep: Startjournal, punktId: string, part: Part, a
     opprett,
     vedleggForNySak,
     lastOppVedlegg,
+    slettVedlegg,
     /** Journalen slik kjernen har skrevet den, med demoaktørene. */
     journal: (): Journalrad[] => structuredClone(rader),
     /** Klokka i demoen, også før saken finnes (G-11 i BF-46). */

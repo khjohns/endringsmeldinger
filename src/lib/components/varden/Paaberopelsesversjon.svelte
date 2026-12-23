@@ -18,32 +18,34 @@
   import Knapp from './Knapp.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import { utkastetsHode } from './utkastetsHode';
+  import Filvalg from './Filvalg.svelte';
   import Forkastutkast from './Forkastutkast.svelte';
   import Panelramme from './Panelramme.svelte';
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Tidslinje from './Tidslinje.svelte';
-  import { nyVersjonAvPaaberopelsen } from './kommandoer';
+  import { nyVersjonAvPaaberopelsen, type Versjonsvalg } from './kommandoer';
   import { brevetVedSiden } from './medie.svelte';
-  import { brevene, datoerISporet, brevinnholdene } from './lesing';
+  import { brevene, datoerISporet } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
+  import { vedleggskart } from './nysak';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYVERSJON } from './tekster';
+  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYSAK, NYVERSJON } from './tekster';
 
   let {
     kjernesak,
     u,
-    tekst = $bindable(null),
+    valg = $bindable(),
     onbrevkontroll,
     onforkast,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
-    /** Teksten TE har skrevet, `null` før TE har åpnet skjemaet. Den står mens TE er på oversikten. */
-    tekst?: string | null;
-    onbrevkontroll: (k: TilBrevkontrollen) => void;
+    /** Teksten og vedleggene i utkastet. De står mens TE er på oversikten. */
+    valg: Versjonsvalg;
+    onbrevkontroll: (k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggskart> }) => void;
     onforkast: () => void;
   } = $props();
   const uid = $props.id();
@@ -65,26 +67,39 @@
   const sporbrev = $derived(brev.filter((b) => b.spor.includes('forhold')));
   const lesbare = $derived(lesbareVedSkjemaet(u, ['forhold'], [kravbrev, svarbrevet]));
 
-  // Teksten står slik den sist ble sendt (S-3 B i BF-10).
-  $effect.pre(() => {
-    if (tekst === null) tekst = brevinnholdene(u).get(kravet.dokument)?.utdypning ?? '';
-  });
+  // Brevene med en tidligere påberopelse som har vedlegg, for vedleggene følger ikke med (U-8).
+  const medVedlegg = $derived(
+    brev.filter((b) => b.vedlegg.length && u.spor.forhold.krav.some((k) => k.dokument === b.id))
+  );
+  const laster = $derived(valg.opplasting.status.venter.length > 0);
+  let ventet = $state(false);
 
-  const kommando = $derived(nyVersjonAvPaaberopelsen(u, tekst ?? ''));
+  function forkast() {
+    valg.opplasting.forkast(valg.vedlegg);
+    onforkast();
+  }
+
+  const vedlegg = $derived(vedleggskart(valg.vedlegg));
+  const kommando = $derived(nyVersjonAvPaaberopelsen(u, valg));
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
 
   // Begrunnelsen kreves; beskjeden står under feltet etter et forsøk (oppdragsgiver 07.11, MM-U32).
-  const mangler = $derived(flyt.forsoekt && !(tekst ?? '').trim());
+  const mangler = $derived(flyt.forsoekt && !valg.tekst.trim());
 
+  // Steget i stegviseren og Enter venter på opplastingen som knappen, og sier hvorfor.
   function tilForhaandsvisningen() {
+    ventet = laster;
+    if (laster) return;
     return flyt.send({
-      mangler: (tekst ?? '').trim() ? null : () => felt,
+      mangler: valg.tekst.trim() ? null : () => felt,
       kommando,
+      vedlegg,
       kanIkkeLages: NYVERSJON.kanIkkeLages,
       tilBrevkontrollen: (brevet) =>
         onbrevkontroll({
           kommando,
           ...brevet,
+          vedlegg,
           virkninger: enig ? [NYVERSJON.enighet(svarbrevet!)] : [],
         }),
     });
@@ -132,22 +147,34 @@
             aria-controls={valgt ? id('brevet') : undefined}>{l.lenke}</Knapp
           >{l.etter}{/if}
       {/snippet}
-      <div class="begrunnelse">
+      <div class="felter">
         <Tekstomraade
           id={id('tekst')}
           etikett={NYVERSJON.tekst}
           vokser
           paakrevd
           feil={mangler ? NYVERSJON.manglerTekst : null}
-          bind:verdi={() => tekst ?? '', (v) => (tekst = v)}
+          bind:verdi={valg.tekst}
           bind:felt
+        />
+        <Filvalg
+          id={id('vedlegg')}
+          etikett={NYVERSJON.vedlegg}
+          hjelp={NYVERSJON.vedleggHjelp(medVedlegg)}
+          grense={valg.opplasting.grense}
+          status={valg.opplasting.status}
+          feil={ventet && laster ? NYSAK.ventPaaOpplastingen : null}
+          valgfri
+          bind:vedlegg={valg.vedlegg}
         />
       </div>
       <Skjemafot foer={kravbrev && svarbrevet ? paaminnelsen : undefined}>
         {#snippet knapp()}
-          <Sendeknapp {flyt} onclick={tilForhaandsvisningen}>{HOVEDLINJER.seBrevet}</Sendeknapp>
+          <Sendeknapp {flyt} opptatt={laster} onclick={tilForhaandsvisningen}
+            >{HOVEDLINJER.seBrevet}</Sendeknapp
+          >
         {/snippet}
-        <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
+        <Forkastutkast tekst={NYVERSJON.forkastTekst} onforkast={forkast} />
       </Skjemafot>
     </Utkastkort>
   {/snippet}
@@ -177,7 +204,10 @@
 
 <style>
   /* Som seksjonene og foten i `Brevskjema`. */
-  .begrunnelse {
+  .felter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
     padding: var(--spacing-6) 0;
   }
   .dempet {
