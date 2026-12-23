@@ -487,6 +487,51 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     }
   });
 
+  // Kontrollen av rettingene i #3416: ett prosjekt stengte lista for alle prosjektene.
+  it('DL-U21: kan løsningen ikke avgjøre tilgangen i ett prosjekt, mangler bare pakkene der, og svaret sier det', async () => {
+    const pakke = await nyPakke(TO);
+    const nytt = catendaId(randomUUID())!;
+    const liste = async () => {
+      const { status, kropp } = await kall(server.url, '/api/godkjenning/pakker', {
+        bruker: leder,
+        prosjektId: null,
+      });
+      const pakker = (kropp.pakker as { pakke_id: string }[]).map((p) => p.pakke_id);
+      return { status, ufullstendig: kropp.ufullstendig, medPakken: pakker.includes(pakke) };
+    };
+    expect(await liste()).toEqual({ status: 200, ufullstendig: false, medPakken: true });
+    await eier((r) =>
+      settInn(r, 'catenda_contract_teams', {
+        internal_project_id: o.prosjekt.id,
+        team_id: nytt,
+        contract_role: 'TE',
+      })
+    );
+    const ubesvart = await startServer(o, {
+      catenda: {
+        ...catendaFra(o.teammedlemmer),
+        async teammedlemmer(prosjekt, team) {
+          if (team === nytt) throw new Error('Catenda svarte ikke');
+          return catendaFra(o.teammedlemmer).teammedlemmer(prosjekt, team);
+        },
+      },
+    });
+    try {
+      const svar = await kall(ubesvart.url, '/api/godkjenning/pakker', {
+        bruker: leder,
+        prosjektId: null,
+      });
+      expect(svar.status).toBe(200);
+      expect(svar.kropp).toMatchObject({ ufullstendig: true, pakker: [] });
+    } finally {
+      await ubesvart.stopp();
+      await eier((r) =>
+        r().input('t', nytt).query('DELETE koe.catenda_contract_teams WHERE team_id = @t')
+      );
+      await glemTeamlista(o);
+    }
+  });
+
   it('svarer ikke Catenda om teamet, gir godkjennerinngangen 503 for et medlem', async () => {
     const pakke = await nyPakke(TO);
     const nede = await startServer(o, {

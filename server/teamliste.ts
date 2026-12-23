@@ -86,8 +86,7 @@ async function spoerCatenda(
   return { svar, feilet };
 }
 
-/** `mangler_svar`: noen av teamene er uten svar, og svarene for de andre er lagret. */
-type Hentingsutfall = 'hentet' | 'mangler_svar' | 'ikke_lagret';
+type Hentingsutfall = 'lagret' | 'ikke_lagret';
 
 async function hentOgLagre(
   db: Pool,
@@ -122,7 +121,7 @@ async function hentOgLagre(
     if (uavklart) continue;
     if (feilet_foer && !feilet)
       loggInfo('Lista over teamene kan hentes igjen', { prosjekt_id: kobling.prosjekt });
-    return feilet ? 'mangler_svar' : 'hentet';
+    return 'lagret';
   }
   throw new UavklartRekkefoelge('Lista over teamene ble hentet samtidig med en annen hver gang');
 }
@@ -130,15 +129,15 @@ async function hentOgLagre(
 const hentinger = new DeltHenting<Hentingsutfall>();
 
 /**
- * Henter og lagrer lista for prosjektet. En feil er logget, og kastes ikke. Med `delt` kan svaret
- * komme fra en henting som begynte før kallet.
+ * Henter og lagrer lista for prosjektet. En feil er logget, og kastes ikke. Svaret kan
+ * komme fra en henting som begynte før kallet, unntatt med `paaNytt`.
  */
 function hentTeamliste(
   db: Pool,
   catenda: Teamoppslag,
   kobling: Kobling,
   team: readonly string[],
-  delt = true
+  paaNytt = false
 ): Promise<Hentingsutfall> {
   const hent = () =>
     hentOgLagre(db, catenda, kobling, team).catch((feil: unknown) => {
@@ -147,9 +146,10 @@ function hentTeamliste(
       });
       return 'ikke_lagret' as const;
     });
-  if (!delt) return hent();
   const noekkel = JSON.stringify([kobling.prosjekt, kobling.catendaProsjekt, [...team].sort()]);
-  return hentinger.hent(db, noekkel, hent).henting;
+  return paaNytt
+    ? hentinger.hentPaaNytt(db, noekkel, hent)
+    : hentinger.hent(db, noekkel, hent).henting;
 }
 
 interface Tilstand {
@@ -194,8 +194,8 @@ async function les(db: Pool, aktor: string, prosjekt: string, godkjenner: boolea
   };
 }
 
-/** Når Catenda sist ble spurt fordi aktøren ikke sto i lista, per prosjekt og aktør. */
-const sisteOppslag = new Map<string, number>();
+/** Det siste oppslaget for en part som ikke sto i lista, per prosjekt og aktør. */
+const oppslagene = new Map<string, { begynt: number; henting: Promise<Hentingsutfall> }>();
 
 const aldersvarsel = lagAldersvarsel('Lista over teamene fra Catenda er utdatert');
 
@@ -205,9 +205,9 @@ const aldersvarsel = lagAldersvarsel('Lista over teamene fra Catenda er utdatert
  *
  * Lista hentes først når jobben ikke har gått, når driften har registrert et nytt team, og når
  * aktøren ikke står i den eller den er for gammel. De to siste prøves når det siste forsøket er
- * minst `MELLOM_OPPSLAG_S` gammelt. En part som ikke står i lista, utløser også et oppslag når
- * det ikke er gjort ett for hen i samme tid (TL-11). Med `endelig` hentes lista alltid når aktøren
- * ikke står i den, og i en egen henting, fordi kalleren ikke prøver igjen.
+ * minst `MELLOM_OPPSLAG_S` gammelt. En part som ikke står i lista, får svaret fra en henting som
+ * begynte etter kallet, uansett når lista ble hentet for andre (TL-11). Svaret gjelder for
+ * partens neste kall like lenge, men ikke med `endelig`, fordi kalleren da ikke prøver igjen.
  *
  * @throws TeamtilhoerighetUkjent når lista er eldre enn 72 timer eller aldri er hentet, og når en
  * part ikke står i den og Catenda ikke svarte for alle teamene. For en godkjenner gjelder det
@@ -226,30 +226,30 @@ export async function teamtilhoerighet(
   if (!alle.length) return lest;
   const forGammel = ({ alder }: Lest) => alder === null || alder >= ELDSTE_LISTE_S;
   const { forsoekt } = lest;
-  const utenTreff = !lest.treff.length;
-  const oppslag = JSON.stringify([prosjekt, aktor]);
-  const naa = Date.now();
-  const foersteOppslag =
-    utenTreff &&
-    !godkjenner &&
-    naa - (sisteOppslag.get(oppslag) ?? -Infinity) >= MELLOM_OPPSLAG_S * 1000;
-  let hentet = true;
-  if (
+  const maaHentes =
     forsoekt === null ||
     forsoekt > JOBBEN_STAAR_ETTER_S ||
     lest.nyttTeam ||
-    foersteOppslag ||
-    ((utenTreff || forGammel(lest)) && (endelig || forsoekt >= MELLOM_OPPSLAG_S))
-  ) {
-    if (utenTreff) sisteOppslag.set(oppslag, naa);
-    hentet = (await hentTeamliste(db, catenda, kobling, alle, !endelig)) === 'hentet';
-    lest = await les(db, aktor, prosjekt, godkjenner);
-  }
+    ((!lest.treff.length || forGammel(lest)) && forsoekt >= MELLOM_OPPSLAG_S);
+  let henting: Promise<Hentingsutfall> | null = null;
+  if (!lest.treff.length && !godkjenner) {
+    const noekkel = JSON.stringify([prosjekt, aktor]);
+    const siste = oppslagene.get(noekkel);
+    const begynt = Date.now();
+    if (siste && !endelig && !maaHentes && begynt - siste.begynt < MELLOM_OPPSLAG_S * 1000)
+      henting = siste.henting;
+    else {
+      henting = hentTeamliste(db, catenda, kobling, alle, true);
+      oppslagene.set(noekkel, { begynt, henting });
+    }
+  } else if (maaHentes) henting = hentTeamliste(db, catenda, kobling, alle);
+  const ikkeLagret = (await henting) === 'ikke_lagret';
+  if (henting) lest = await les(db, aktor, prosjekt, godkjenner);
   if (lest.alder !== null) aldersvarsel(prosjekt, lest.alder, VARSEL_OM_ALDER_S);
   if (forGammel(lest)) throw new TeamtilhoerighetUkjent(lest.alder !== null);
   const ukjent = godkjenner
     ? lest.utenSvar.has('TE') && !lest.treff.some(([side]) => side === 'TE')
-    : !lest.treff.length && (!hentet || lest.feilet);
+    : !lest.treff.length && (ikkeLagret || lest.feilet);
   if (ukjent) throw new TeamtilhoerighetUkjent(false);
   return lest;
 }

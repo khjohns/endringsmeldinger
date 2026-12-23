@@ -366,6 +366,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       expect(await utfall(nyKollega)).toBe(`TE ${teTeam}`);
     });
 
+    it('TL-11: to forespørsler samtidig fra en som er lagt til rett etter en henting, får samme svar', async () => {
+      const nyKollega = await nyttMedlem();
+      svar[bhTeam] = [o.bh.subjekt, nyKollega.subjekt];
+      let slipp!: () => void;
+      const venter = new Promise<void>((ok) => (slipp = ok));
+      foerSvar = () => venter;
+      const foerste = utfall(nyKollega);
+      await vi.waitFor(() => expect(kallene).toHaveLength(3));
+      const andre = utfall(nyKollega);
+      setTimeout(slipp, 200);
+      expect([await foerste, await andre]).toEqual([`BH ${bhTeam}`, `BH ${bhTeam}`]);
+      expect(kallene).toHaveLength(3);
+    });
+
     it('TL-11: et endelig oppslag spør Catenda også når personen nettopp er slått opp', async () => {
       const forfatter = await nyttMedlem();
       expect(await utfall(forfatter)).toBe(403);
@@ -375,7 +389,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
     });
 
     // Codex av #3416: det endelige utfallet for en topic kunne bygge på et svar fra før endringen.
-    it('TL-11: et endelig oppslag deler ikke en henting som begynte før personen ble lagt til', async () => {
+    it('TL-11: en som er lagt til mens en henting pågår, får svaret fra en ny henting', async () => {
       const forfatter = await nyttMedlem();
       await etter(300);
       let slipp!: () => void;
@@ -393,8 +407,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
         await vi.waitFor(() => expect(startet).toBe(3));
         svar[teTeam] = [o.te.subjekt, forfatter.subjekt];
         const oppslag = endelig(forfatter);
-        await vi.waitFor(() => expect(kallene).toHaveLength(3));
+        const aapning = utfall(forfatter);
+        slipp();
         expect((await oppslag).treff).toEqual([['TE', teTeam]]);
+        expect(await aapning).toBe(`TE ${teTeam}`);
       } finally {
         slipp();
         await eldre;
