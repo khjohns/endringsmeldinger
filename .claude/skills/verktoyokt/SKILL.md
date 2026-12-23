@@ -137,6 +137,10 @@ og hva du er usikker på.
 
 ## Svaret
 
+Er svaret postet som kommentar, er kommentaren leveransen, og verktøyøkta sender ingen melding
+til økta som bestilte (oppdragsgiver 22.12 og 23.12). Byggeøkta finner kommentaren selv
+([«I byggeøkta»](#i-byggeøkta)).
+
 **Bygging.** Verktøyøkta henter commitene fra klonen og kontrollerer endringen og sjekkene
 etter [gemini-skillen, «Kontrollen»](../gemini/SKILL.md#kontrollen). Verktøyøkta pusher
 grenen og åpner PR-en som utkast. Økta som bestilte byggingen, får lenken til utkastet
@@ -147,7 +151,7 @@ lenken og funnene på én linje hver. Da står svaret ikke to ganger i økta som
 når det leses og så i kallet som poster det. Økta gir agenten stien til svarfila, arten,
 nummeret, verktøyet med modellen og commiten.
 
-**Review** postes som kommentar i PR-en, og byggeøkta får en melding om det:
+**Review** postes som kommentar i PR-en:
 
 1. **Se etter tokener før svaret postes.** PR-en er like offentlig som repoet.
    `grep -c -E 'eyJ[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|ya29\.|_token\\?"[[:space:]]*:'`
@@ -159,10 +163,11 @@ nummeret, verktøyet med modellen og commiten.
    > **Ukontrollert review fra `<verktøy og modell>`, commit `<sha>`.** Funnene er påstander
    > til byggeøkta har vurdert dem. Utfallet står i «Funn og utfall» i beskrivelsen.
 
+   Gjelder reviewet en annen commit enn den bestilte, står begge i første linje: «commit
+   `<sha>` (bestilt `<sha>`)». Ellers finner ikke ventekommandoen i byggeøkta svaret.
+
    En kommentar tar høyst 65 536 tegn. Et lengre svar deles på flere kommentarer i
    rekkefølge, uten å kortes ned.
-3. **Meldingen** til byggeøkta er én linje: at reviewet av commiten er postet, med lenken,
-   og om commiten fortsatt er hodet i PR-en når kommentaren postes (#2675).
 
 **Sparring** om et issue postes som kommentar i issuet, med kontrollen for tokener i punkt 1
 først (oppdragsgiver 24.11). Kommentaren begynner med denne linja, og svaret følger ordrett:
@@ -170,14 +175,22 @@ først (oppdragsgiver 24.11). Kommentaren begynner med denne linja, og svaret f�
 > **Ukontrollert sparring fra `<verktøy og modell>`.** Teksten er modellens egen. Økta som
 > spurte, kontrollerer det de er uenige om.
 
-Økta som spurte, får én linje med lenken. Sparring som ikke gjelder et issue, sendes ordrett i
+Sparring som ikke gjelder et issue, sendes ordrett i
 en melding. En melding tar høyst 64 KiB. Et svar som er for langt for én kommentar eller én
 melding, deles på flere i rekkefølge, uten noe tillegg.
 
-Er svaret postet som kommentar, er kommentaren leveransen, og meldingen er et varsel. Avvises
-`send_message`, prøver ikke verktøyøkta en annen vei. Den skriver i økta at meldingen ikke er
-levert. Etter en omstart ser verktøyøkta etter om meldingen ble sendt, og sender den hvis ikke.
-En godkjenning som ventet, går tapt ved omstarten (#2337).
+**Kort dobbeltsjekk** av arkitektur eller nye vedtak er én runde med Gemini Neon, ikke full
+sparring (oppdragsgiver 23.12: «Det er også lav terskel for å spørre gemini neon high fra
+verktøyøkta for en dobbelsjekk av arkitektur eller nye vedtak - trenger ikke full
+sparringsrunde alltid»). Den kjøres som en kartlegging uten skriving, i en egen klon fra siste
+`origin/main`, og postes som sparring, med denne første linja:
+
+> **Ukontrollert dobbeltsjekk fra `<verktøy og modell>`, commit `<sha>`.** Teksten er
+> modellens egen. Økta som spurte, kontrollerer det de er uenige om.
+
+Avvises `send_message`, prøver ikke verktøyøkta en annen vei. Den skriver i økta at meldingen
+ikke er levert. Etter en omstart ser verktøyøkta etter om meldingen ble sendt, og sender den
+hvis ikke. En godkjenning som ventet, går tapt ved omstarten (#2337).
 
 **Feil**, som tidsavbrudd, tomt svar, en avvist kommando eller manglende innlogging, går bare
 som melding til økta som spurte, med de siste linjene i loggen, høyst 20. Verktøyøkta kjører
@@ -186,12 +199,38 @@ og reviewet kjøres med Gemini (codex-skillen, «Bruksgrensen», #2667).
 
 ## I byggeøkta
 
+Byggeøkta følger med selv, for kommentaren vekker den ikke. Rekkefølgen er:
+
+1. Vent på kommentaren mens PR-en er utkast, med kommandoen under og `run_in_background`, med
+   `timeout` 3000000.
+2. Vurder funnene.
+3. Marker PR-en klar.
+4. Vent på CI med `python3 docs/verktoy/pr_status.py <n> --vent`. CI kjører ikke på et utkast.
+
+```bash
+N=<PR eller issue>; FRA=<da bestillingen ble sendt, i UTC, f.eks. 2026-12-23T05:44:00Z>
+SHA=<kort SHA, tom ved sparring og dobbeltsjekk>
+for i in $(seq 45); do
+  id=$(gh api "repos/khjohns/endringsmeldinger/issues/$N/comments?since=$FRA&per_page=100" \
+    --jq "[.[]|select(.created_at >= \"$FRA\" and (.body[0:40]|contains(\"Ukontrollert\")) and (.body|contains(\"$SHA\")))|.id]|first // empty") || id=""
+  [ -n "$id" ] && { echo "SVAR $id"; exit 0; }
+  sleep 60
+done; echo "INTET SVAR"; exit 1
+```
+
+Gir den `INTET SVAR`, ser økta etter en feilmelding fra verktøyøkta. Finnes den ikke, spør den
+verktøyøkta én gang. Kommer det fortsatt ikke noe, melder den fra til orkestratoren, eller til
+oppdragsgiver i en direkte økt. Er et review bestilt, meldes PR-en ikke klar uten det, med
+mindre PR-en sier hvorfor det ikke er kjørt.
+
+Når svaret har kommet:
+
 - Byggeøkta vurderer funnene etter gemini-skillen, «Kontrollen», og stoppregelen i
   leveranseskillen. Hvert funn får en rad i «Funn og utfall» med kilden «Codex» eller
   «Gemini». Et P2 settes til P1 eller P3 før funnkontrollen godtar raden, med begge prioritetene («P2 → P3», leveranseskillen, «Review og funn»; #2256). Rettingene får ingen ny runde hos verktøyet (gemini-skillen, «Funn fra
   `/code-review`», punkt 6).
-- Kommer det ikke noe svar, eller mangler innloggingen, fortsetter byggeøkta og skriver i
-  PR-en at reviewet fra verktøyøkta ikke er kjørt. Vilkårene for merge i
+- Mangler innloggingen, eller kommer det ikke noe svar etter stegene over, fortsetter
+  byggeøkta og skriver i PR-en at reviewet fra verktøyøkta ikke er kjørt, og hvorfor. Vilkårene for merge i
   orkestreringsskillen er de samme.
 
 ## Verktøyøktas kontekst
