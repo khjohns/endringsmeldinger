@@ -36,7 +36,7 @@
   } = $props();
 </script>
 
-{#snippet overskrift()}<Valgfri>{tittel}</Valgfri>{/snippet}
+{#snippet overskrift()}<Valgfri iTittel={foldet}>{tittel}</Valgfri>{/snippet}
 
 {#if foldet}
   <section class="forbehold foldet" {id} aria-labelledby={`${id}-tittel`}>

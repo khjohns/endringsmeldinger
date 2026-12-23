@@ -106,7 +106,7 @@ describe('varslene gitt før i kravet om vederlagsjustering (#3224)', () => {
       rad.getByText('Varselet for P1 regnes også som varsel om vederlagsjustering.')
     ).toBeInTheDocument();
     expect(rad.queryByText('Gis i dette brevet.')).toBeNull();
-    expect(rad.queryByText('Kravet tapes hvis varselet kommer for sent.')).toBeNull();
+    expect(rad.queryByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeNull();
     expect(rad.getByText('Varslet').nextElementSibling).toHaveTextContent(
       /^20\.\s+september\s+2026$/
     );

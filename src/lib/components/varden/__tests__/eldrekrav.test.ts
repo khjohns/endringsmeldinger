@@ -218,6 +218,16 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
       .getAllByRole('radio')
       .map((r) => r.closest('label')?.textContent?.trim());
     expect(valgene).toEqual(['Nei, en ny kravpost', 'Ja, P3 · Montering']);
+    // #3338: den nye betegnelsen i overskriften leses opp, og ingenting før TE har valgt.
+    const opplest = () =>
+      [...document.querySelectorAll('[aria-live="polite"].visually-hidden')].map((e) =>
+        e.textContent!.trim()
+      );
+    expect(opplest()).toEqual(['']);
+    await fireEvent.click(within(sporsmaal).getByRole('radio', { name: 'Ja, P3 · Montering' }));
+    expect(opplest()).toEqual(['Kravposten heter nå P3.']);
+    await fireEvent.click(within(sporsmaal).getByRole('radio', { name: 'Nei, en ny kravpost' }));
+    expect(opplest()).toEqual(['Kravposten heter nå P4.']);
     await fireEvent.click(within(sporsmaal).getByRole('radio', { name: 'Ja, P3 · Montering' }));
     expect(screen.getByRole('textbox', { name: /Beskrivelse av posten/ })).toHaveValue('Montering');
     await fireEvent.click(screen.getByRole('radio', { name: /Fast sum/ }));

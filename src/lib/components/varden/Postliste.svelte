@@ -102,7 +102,7 @@
   lukkede raden navnet under kolonneoverskriften. -->
 {#snippet tittel(p: P, alene: boolean, overskrift?: string)}
   {@const b = beskrivelse?.(p)}
-  <h4>
+  <h4 id={`${prefiks}-postnavn-${p.id}`}>
     {#if overskrift}{overskrift}{:else}
       {#if !alene || !b}<span class="navn">{navn(p)}</span>{/if}
       {b}

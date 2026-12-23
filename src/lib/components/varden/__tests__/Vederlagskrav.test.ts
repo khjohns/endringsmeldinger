@@ -166,7 +166,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     expect(datoene.getByText('Tid brukt').nextElementSibling).toHaveTextContent(
       /^\d+ kalenderdager$/
     );
-    expect(within(rad).getByText('Kravet tapes hvis varselet kommer for sent.')).toBeTruthy();
+    expect(within(rad).getByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeTruthy();
     expect(rad).not.toHaveTextContent('etter at totalentreprenøren ble klar over');
     expect(
       within(rad).getByRole('button', {

@@ -950,6 +950,7 @@
         <Varselstandpunkt
           varselId={`${uid}-varsel-${p.betegnelse}`}
           justeringId={`${uid}-justering-${p.betegnelse}`}
+          overskrift={flere ? `${uid}-postnavn-${p.id}` : `${uid}-sp-post`}
           hjemmel={regel === 'regningsarbeid' ? '34.4' : '34.3.3'}
           foer={foer && {
             iTide: foer.iTide,
@@ -1002,6 +1003,7 @@
           <Varselstandpunkt
             varselId={`${uid}-itide`}
             justeringId={`${uid}-itide-justering`}
+            overskrift={`${uid}-sp-varsel`}
             hjemmel="34.1.2"
             foer={{ iTide: false, brev: brevet(u, hovedvarseletFoer.dokument), ikkeGitt: false }}
             bind:varsletITide={valg.iTide}

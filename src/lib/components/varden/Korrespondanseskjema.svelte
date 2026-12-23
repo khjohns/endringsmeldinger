@@ -392,6 +392,7 @@
     margin: 0;
   }
   .gruppe legend {
+    width: 100%;
     font-weight: 600;
     margin-bottom: var(--spacing-1);
   }
