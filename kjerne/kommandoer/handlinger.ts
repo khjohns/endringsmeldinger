@@ -236,7 +236,7 @@ export function handlinger(u: Utledning, part: Part): string[] {
 /**
  * KA-U92: det TE kan gjøre når partene er enige om byggherrens forrige svar i et kravspor: sende
  * `innhold` som en ny kravversjon, trekke kravet, eller vente på et nytt svar fra byggherren. Da
- * sier `grunn` det i svaret eller saken som er til hinder.
+ * sier `grunn` det i svaret eller saken som er til hinder. `innhold` har formen til et lagret krav.
  */
 export type Enighetsvei =
   | { art: 'nytt_krav'; innhold: Record<string, unknown> }
@@ -245,9 +245,13 @@ export type Enighetsvei =
 
 /**
  * `Enighetsvei` etter standpunktene i `svar` på kravversjonen `besvart`, eller `null` når det
- * gjeldende kravet alt er det byggherren godkjente.
+ * gjeldende kravet alt er det byggherren godkjente. `krav` er kravversjonene i sporet.
  */
-export type Sporsenighetsvei = (svar: Svar, besvart: Krav, gjeldende: Krav) => Enighetsvei | null;
+export type Sporsenighetsvei = (
+  svar: Svar,
+  besvart: Krav,
+  krav: readonly Krav[]
+) => Enighetsvei | null;
 
 /** Kravsporene med en vei til enighet. Vederlaget får sitt innslag i #1651. */
 const ENIGHETSVEI = {
@@ -269,7 +273,7 @@ export function enighetsveien(
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
   if (forutsetninger({ type: 'krav', spor }, 'TE', naa) !== null) return null;
   const besvart = krav.find((k) => k.id === sisteSvar.gjelder)!;
-  const vei = ENIGHETSVEI[spor](sisteSvar, besvart, gjeldendeKrav);
+  const vei = ENIGHETSVEI[spor](sisteSvar, besvart, krav);
   if (vei === null) return null;
   const nyttSvar = (grunn: Extract<Enighetsvei, { art: 'nytt_svar' }>['grunn']) =>
     ({ art: 'nytt_svar', grunn, svar: sisteSvar.id }) as const;
@@ -291,8 +295,10 @@ export function enighetsveien(
   return { ...vei, svar: sisteSvar.id };
 }
 
-/** Brevet med svaret har punktet «Forbehold», som gjelder hele svaret (KA-U87 punkt 1, LV-U81). */
+/** Svaret har punktet «Forbehold» i brevet, som gjelder hele svaret (KA-U87 punkt 1, LV-U81). */
 const harForbehold = (u: Utledning, svar: Svar): boolean =>
   [...dokumenterI(u.journal)].some(
-    (d) => d.id === svar.dokument && !!d.brevtekst?.some((a) => a.punkt === FORBEHOLDET)
+    (d) =>
+      d.id === svar.dokument &&
+      !!d.brevtekst?.some((a) => a.punkt === FORBEHOLDET && a.gjelder === svar.id)
   );

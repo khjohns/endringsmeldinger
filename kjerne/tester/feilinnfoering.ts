@@ -12440,7 +12440,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1651i',
     feilklasse: 'dagene foreslås som et nytt krav når svaret har tekst under «Forbehold» (KA-U92)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['a.punkt === FORBEHOLDET', 'a.punkt === undefined']],
+    endringer: [['a.punkt === FORBEHOLDET &&', 'a.punkt === undefined &&']],
     mal: ['GT-07: svaret har tekst under «Forbehold»'],
   },
   {
@@ -12458,6 +12458,35 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/handlinger.ts`,
     endringer: [['      bekrefter_lavere_krav: true,\n', '']],
     mal: ['dagene kan kreves når de er færre enn i posten'],
+  },
+  {
+    id: 'F1651l',
+    feilklasse:
+      'tekst under «Forbehold» i et annet svar i brevet er et vilkår for fristen (KA-U92, KA-U87 punkt 1)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['a.punkt === FORBEHOLDET && a.gjelder === svar.id', 'a.punkt === FORBEHOLDET']],
+    mal: ['i svaret på vederlaget er ikke et vilkår for fristen'],
+  },
+  {
+    id: 'F1651m',
+    feilklasse:
+      'forslaget har fristen slik den sto i versjonen byggherren svarte på (KA-U92, VS-U88 punkt 13)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [
+      [
+        'fristeneISporet(krav, [])',
+        '{ ...fristeneISporet(krav, []), sist: fristeneISporet([besvart], []).sist }',
+      ],
+    ],
+    mal: ['er byttet med en registrert frist', 'har fått navnet rettet'],
+  },
+  {
+    id: 'F1651n',
+    feilklasse:
+      'sporet har ingen betegnelse når avslaget på forholdet er godtatt etter en ny versjon (MM-U30, KA-U92)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [[" || (spor === 'forhold' && u.forholdAvvist)", '']],
+    mal: ['GT-25: aksepten av et svar'],
   },
   {
     id: 'F3285a',

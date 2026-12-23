@@ -11,7 +11,8 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import type { Kravspor, Spor } from '../typer.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
-import { saksbetegnelse } from '../utledning/visning.ts';
+import { forholdetIRapporten } from '../spor/forhold/visning.ts';
+import { betegnelse, saksbetegnelse } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -52,6 +53,9 @@ const innlegget = (s: Sak) => ({ ...INNLEGGET, gjelder: s.u().spor.forhold.krav[
 
 const brev = (...svarene: Data[]) => ({ type: 'brev', svar: svarene });
 
+/** Fristen «Sluttfristen», registrert i kontrakten med ID 1. */
+const REGISTRERT = [{ fristId: 1, nummer: null, navn: 'Sluttfristen' }];
+
 const paaForholdet = (s: Sak, resultat: string, iTide = true) =>
   svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: iTide });
 
@@ -90,12 +94,15 @@ const fristkravet = (frister: Data[], rest: Data = {}) => ({
   utdypning: 'Pelingen tar lengre tid.',
 });
 
-/** Forslaget, sendt som et krav. */
+/** Forslaget, sendt som et krav. Skjemaet sender ikke navnet på en registrert frist (KA-U79). */
 function kravetEtter(s: Sak): Data {
   const vei = enighetsveien(s.u(), 'frist');
   if (vei?.art !== 'nytt_krav') return expect.fail(`Forutsetning: veien er ${vei?.art}`);
   const { frister, ...resten } = vei.innhold;
-  return fristkravet(frister as Data[], resten);
+  return fristkravet(
+    (frister as Data[]).map((f) => (f.frist_id === undefined ? f : utenFelt(f, 'navn'))),
+    resten
+  );
 }
 
 const id = (s: Sak, plass = 0): string =>
@@ -129,6 +136,8 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
     expect(u.forholdAvvist).toBe(true);
     expect(saksbetegnelse(u)).toBe('avslaget_paa_forholdet_godtatt');
+    expect(betegnelse(u, 'forhold'), 'betegnelsen i sporet (MM-U30)').toBe('enige');
+    expect(forholdetIRapporten(u).svar).toEqual({ resultat: 'avslaatt', subsidiaert: !iTide });
     expect(handlinger(u, 'BH')).not.toContain('svare:forhold');
     for (const kommando of [
       PAABEROPELSE,
@@ -303,8 +312,8 @@ describe('vederlag og frist: det forrige svaret kan ikke godtas etter en ny krav
 
 describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U92)', () => {
   /** Kravet på to frister, svaret, og et nytt krav på dem og en ny frist (GT-01 til GT-03). */
-  function fristsak(svaret: (s: Sak) => Data) {
-    const s = sak();
+  function fristsak(svaret: (s: Sak) => Data, registrerte?: Parameters<typeof sak>[4]) {
+    const s = sak(undefined, undefined, undefined, undefined, registrerte);
     s.send('TE', PAABEROPELSE);
     s.send('TE', {
       ...FRISTKRAV,
@@ -415,6 +424,46 @@ describe('fristen: totalentreprenøren krever dagene byggherren godkjente (KA-U9
     }));
     expect(enighetsveien(s.u(), 'frist')).toMatchObject({ art: 'nytt_svar', grunn: 'forbehold' });
   });
+
+  it('GT-05: tekst under «Forbehold» i svaret på vederlaget er ikke et vilkår for fristen (KA-U87 punkt 1)', () => {
+    const s = sakMedKrav();
+    s.send(
+      'BH',
+      brev(
+        paaForholdet(s, 'godkjent'),
+        vederlagssvar(s, {
+          P1: { vurdering: 'godkjent', godkjent_beloep: 125000, aksepterer: true },
+        }),
+        fristen(s, [12])
+      )
+    );
+    expect(JSON.stringify(s.journal.at(-1)), 'kontrollsak').toContain('"punkt":"forbehold"');
+    s.send(
+      'TE',
+      fristkravet([{ ...innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[0], dager: 18 }])
+    );
+    expect(enighetsveien(s.u(), 'frist')).toMatchObject({ art: 'nytt_krav' });
+  });
+
+  it.each([
+    ['er byttet med en registrert frist', { frist_id: 1 }],
+    ['har fått navnet rettet', { navn: 'Sluttfristen for kontrakten' }],
+  ])(
+    'GT-05: fristen som %s i den nye versjonen, står slik i forslaget (VS-U88 punkt 13)',
+    (_navn, rad) => {
+      const { s, f1, f2, f3 } = fristsak((x) => fristen(x, [12, 0]), REGISTRERT);
+      s.send('TE', fristkravet([{ id: f1, ...rad, dager: 17 }], { trekker: [f2, f3] }));
+      const raden = innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[0]!;
+      expect(enighetsveien(s.u(), 'frist')).toMatchObject({
+        art: 'nytt_krav',
+        innhold: { frister: [{ ...raden, dager: 12 }] },
+      });
+      s.send('TE', kravetEtter(s));
+      expect(innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister).toEqual([
+        { ...raden, dager: 12 },
+      ]);
+    }
+  );
 
   it('det er ingen vei uten et svar, mens svaret er gjeldende, eller i en lukket sak', () => {
     const s = sakMedKrav();
