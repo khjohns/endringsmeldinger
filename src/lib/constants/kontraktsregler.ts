@@ -38,49 +38,49 @@ export const KONTRAKTSREGLER: Record<string, Kontraktsregel> = {
     regel:
       'Mottar totalentreprenøren pålegg uten endringsordre fra person med fullmakt eller via arbeidstegninger (punkt 32.1), skal den iverksette pålegget og varsle etter punkt 32.2 uten ugrunnet opphold dersom den mener det utgjør en endring.',
     konsekvens:
-      'Varsles det ikke i tide, tapes retten til å påberope at pålegget innebærer en endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
+      'Varsles det ikke i tide, kan totalentreprenøren tape retten til å påberope at pålegget innebærer en endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
   },
 
   '14.6': {
     regel:
       'Mottar totalentreprenøren pålegg som begrenser valgretten for materiale, utførelse eller løsning (punkt 14.6), må den varsle etter punkt 32.2 uten ugrunnet opphold dersom den mener dette utgjør en endring.',
     konsekvens:
-      'Varsles det ikke i tide, tapes retten til å påberope begrensningen som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
+      'Varsles det ikke i tide, kan totalentreprenøren tape retten til å påberope begrensningen som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
   },
 
   '24.2.2': {
     regel:
       'Mottar totalentreprenøren svar fra byggherren på varsel etter punkt 24.2.2 som innebærer en endring uten at endringsordre utstedes, må den varsle etter punkt 32.2 uten ugrunnet opphold.',
     konsekvens:
-      'Varsles det ikke i tide, tapes retten til å påberope at svaret innebærer en endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
+      'Varsles det ikke i tide, kan totalentreprenøren tape retten til å påberope at svaret innebærer en endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
   },
 
   '14.4': {
     regel:
       'Krever lovendring eller enkeltvedtak etter tilbudet endring av kontraktsgjenstanden (punkt 14.4), må totalentreprenøren varsle etter punkt 32.2 uten ugrunnet opphold dersom den mener dette utgjør en endring.',
     konsekvens:
-      'Varsles det ikke i tide, tapes retten til å påberope forholdet som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
+      'Varsles det ikke i tide, kan totalentreprenøren tape retten til å påberope forholdet som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
   },
 
   '15.2': {
     regel:
       'Krever lovendring eller enkeltvedtak etter tilbudet endring av avtalte prosesskrav (punkt 15.2), må totalentreprenøren varsle etter punkt 32.2 uten ugrunnet opphold dersom den mener dette utgjør en endring.',
     konsekvens:
-      'Varsles det ikke i tide, tapes retten til å påberope forholdet som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
+      'Varsles det ikke i tide, kan totalentreprenøren tape retten til å påberope forholdet som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
   },
 
   '26.3': {
     regel:
       'Endres offentlige gebyrer eller avgifter etter tilbudet (punkt 26.3), må totalentreprenøren varsle etter punkt 32.2 uten ugrunnet opphold dersom den mener dette utgjør en endring.',
     konsekvens:
-      'Varsles det ikke i tide, tapes retten til å påberope forholdet som endring. Vederlagsjustering er uten påslag for indirekte kostnader, risiko og fortjeneste. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
+      'Varsles det ikke i tide, kan totalentreprenøren tape retten til å påberope forholdet som endring. Vederlagsjustering er uten påslag for indirekte kostnader, risiko og fortjeneste. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
   },
 
   '21.4': {
     regel:
       'Medfører byggherrens koordinering omlegging utover det påregnelige etter kontrakten (punkt 21.4), må totalentreprenøren varsle etter punkt 32.2 uten ugrunnet opphold dersom den mener dette utgjør en endring.',
     konsekvens:
-      'Varsles det ikke i tide, tapes retten til å påberope forholdet som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
+      'Varsles det ikke i tide, kan totalentreprenøren tape retten til å påberope forholdet som endring. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5).',
   },
 
   // ========== SVIKT ==========
@@ -170,7 +170,7 @@ export const KONTRAKTSREGLER: Record<string, Kontraktsregel> = {
     regel:
       'Totalentreprenøren kan kreve særskilt justering av vederlaget for økte utgifter til kapitalytelser, rigging, drift og nedrigging som er en nødvendig følge av forhold etter punkt 34.1.1 eller punkt 34.1.2 (første ledd), og for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid som er en følge av slike forhold (annet ledd). Etter kontraktsgrunnlaget (Del II pkt. B.2.16) gjelder den særskilte varslingsplikten bare kravet etter annet ledd: det må varsles særskilt uten ugrunnet opphold etter at totalentreprenøren ble eller burde ha blitt klar over at utgiftene ville påløpe.',
     konsekvens:
-      'Varsles kravet etter annet ledd for sent, taper totalentreprenøren retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5). Kravet etter første ledd har ingen særskilt varslingsplikt etter punkt 34.1.3.',
+      'Varsles kravet etter annet ledd for sent, kan totalentreprenøren tape retten til å påberope seg påløpte utgifter som grunnlag for kravet. Byggherren må påberope sen varsling skriftlig uten ugrunnet opphold (punkt 5). Kravet etter første ledd har ingen særskilt varslingsplikt etter punkt 34.1.3.',
   },
 
   '34.4': {
@@ -193,7 +193,7 @@ export const KONTRAKTSREGLER: Record<string, Kontraktsregel> = {
     regel:
       'En part som vil kreve fristforlengelse etter punkt 33.1–33.3, skal skriftlig varsle motparten uten ugrunnet opphold, selv om kravet ennå ikke kan spesifiseres.',
     konsekvens:
-      'Ved sent varsel tapes fristkravet. Motparten må imidlertid gjøre forsinkelsen gjeldende skriftlig uten ugrunnet opphold; ellers anses varselet som rettidig (punkt 5).',
+      'Ved sent varsel kan fristkravet tapes. Motparten må imidlertid gjøre forsinkelsen gjeldende skriftlig uten ugrunnet opphold; ellers anses varselet som rettidig (punkt 5).',
   },
 
   '33.5': {

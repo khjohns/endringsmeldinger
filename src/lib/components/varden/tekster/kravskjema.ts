@@ -155,7 +155,7 @@ export const KRAVSKJEMA = haerdet({
     // Datoen heter etter det som skjer: varselet er ikke sendt før brevet sendes (språkfila).
     varsles: 'Varsles',
   },
-  virkningVarselet: 'Kravet tapes hvis varselet kommer for sent.',
+  virkningVarselet: 'Kravet kan tapes hvis varselet kommer for sent.',
   utenKravpost: (hjemmel: string) =>
     `Saken har et varsel etter ${punkt(hjemmel)} som ingen kravpost viser til.`,
   seVarselet: (post: string) => `Se på varselet for ${post}`,

@@ -22,7 +22,7 @@ Rådene under er med egne ord.
   ikke en påstand (oppdragsgiver 01.12). Unntaket er et vilkår som avgjør om leseren trenger
   instruksen. Det kan stå først, så leseren vet om instruksen gjelder: «Skriv i begrunnelsen hvilke
   deler av arbeidene forlengelsen gjelder, hvis den ikke gjelder alle.» En opplysning om en
-  virkning følger regelen: «Kravet tapes hvis varselet kommer for sent.» (oppdragsgiver 06.12, #1901)
+  virkning følger regelen: «Kravet kan tapes hvis varselet kommer for sent.» (oppdragsgiver 06.12, #1901)
 - Bestemt form bare når leseren vet hva som menes. Første gang noe nevnes, heter det det det
   er: «antall dager fristen skal forlenges», ikke «dagene» (#2163).
 - En dato heter etter det som skjedde: «datoen kravet ble sendt», «når pålegget ble mottatt».
