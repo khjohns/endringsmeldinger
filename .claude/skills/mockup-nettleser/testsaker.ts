@@ -34,6 +34,9 @@ export type Testsak = {
   iNettleseren?: (n: { te: Side; bh: Side; saksrute: string; ut: string }) => Promise<void>;
 };
 
+/** Knappen for innsigelsen mot varselet etter § 34.4 (LV-U109). */
+const IKKE_VARSLET_KNAPP = 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt';
+
 /** WCAG 2.1 A og AA med axe på siden slik den står, som `uu.mjs` gjør i demoruta. */
 async function kontrollerAxe(side: Side, hva: string) {
   await side.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
@@ -2096,7 +2099,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       },
     ],
     // BH svarer på varselet etter § 34.3.3: for sent, og subsidiært bestrides justeringen (VS-U4).
-    // Så svaret på varselet etter § 34.4, som bare kan si at varselet kom for sent (VS-U77 punkt 31).
+    // Så svaret på varselet etter § 34.4, som bare kan si at totalentreprenøren ikke varslet før arbeidet ble igangsatt
+    // (VS-U77 punkt 31, LV-U109).
     async iNettleseren({ bh, saksrute, ut }) {
       await bh.goto(saksrute);
       const svar = bh.getByRole('button', { name: 'Svar på varselet om justering av enhetsprisene' });
@@ -2115,7 +2119,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/varselsvar-brev.png`, fullPage: true });
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på varselet om regningsarbeid' }).click();
-      await bh.getByRole('button', { name: 'Varselet kom for sent' }).click();
+      await bh.getByRole('button', { name: IKKE_VARSLET_KNAPP }).click();
       await bh.screenshot({ path: `${ut}/varselsvar-344.png`, fullPage: true });
     },
   },
@@ -2990,7 +2994,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 1440, height: 900 });
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await bh.screenshot({ path: `${ut}/bare-varslene-mangler.png`, fullPage: true });
-      await bh.getByRole('button', { name: 'Varselet kom for sent' }).click();
+      await bh.getByRole('button', { name: IKKE_VARSLET_KNAPP }).click();
       const p2 = bh.getByRole('region', { name: /P2 / });
       await p2.getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await p2.getByRole('radio', { name: 'Godtar justeringen' }).check();
@@ -3185,7 +3189,7 @@ export const TESTSAKER: Record<string, Testsak> = {
           .locator('section')
           .filter({ has: bh.getByRole('heading', { name: new RegExp(`^${nr}\\. Varselet`) }) })
           .last();
-      await rad(2).getByRole('button', { name: 'Varselet kom for sent' }).click();
+      await rad(2).getByRole('button', { name: IKKE_VARSLET_KNAPP }).click();
       await rad(3).getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
       await rad(3).getByRole('radio', { name: 'Bestrider justeringen' }).check();
       await rad(2).getByRole('textbox', { name: /^Begrunnelse/ }).fill('Graving var i gang før varselet kom.');
@@ -3804,7 +3808,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, saksrute, ut }) {
       await te.goto(saksrute);
       await te.getByRole('main').getByRole('button', { name: /^Godta svaret/ }).click({ timeout: 30_000 });
-      const linja = te.getByText(/^Aksepten omfatter også at byggherren gjør gjeldende at varselet etter punkt.34\.4/);
+      const linja = te.getByText(/^Aksepten omfatter også at byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt \(punkt.34\.4\)/);
       await linja.waitFor({ timeout: 30_000 });
       await te.screenshot({ path: `${ut}/aksepten-innsigelsen-te.png`, fullPage: true });
       await te.setViewportSize({ width: 390, height: 844 });
