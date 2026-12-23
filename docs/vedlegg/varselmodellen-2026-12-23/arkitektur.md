@@ -16,8 +16,8 @@ Til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.202
 | Hva innsigelsen er knyttet til | Varselet, kravposten eller kravversjonen, etter hvilken bestemmelse det er | Varselet og det fristen regnes fra, og det byggherren selv har sagt om omfanget |
 | Hvem som regner det ut | Egen lesning for vederlaget, og en felles for forholdet og fristen med særregler. `innsigelser.ts` har vokst fra 170 til 661 linjer på #3331 | Én funksjon for alle bestemmelsene. Den svarer *står*, *ta stilling* eller *vis* |
 | Det som er ulikt per bestemmelse | Spredt i reglene | Én liste: hva fristen regnes fra, og om løsningen vet det |
-| Et svar som ikke nevner innsigelsen | Innsigelsen leses inn og fryses i svaret. 80 000 kr blir 0 kr | Beløpet fryses slik det står. Svaret fryser også at innsigelsen sto uten å være nevnt |
-| Aksepten av et slikt svar | Gir enighet om 0 kr | Gir ikke enighet før byggherren har svart |
+| En e-post som ikke nevner innsigelsen | Innsigelsen leses inn når svaret fryses. Byggherren blir ikke spurt | Byggherren bekrefter innsigelsen eller gir den opp når e-posten legges til |
+| Aksepten | Kan gi enighet om 0 kr uten at noen har skrevet det | Totalentreprenøren ser 0 kr, eller 80 000 kr hvis varselet kom i tide, før de godtar |
 
 ## Regelen
 
@@ -45,16 +45,13 @@ forenkling: De fire nye dagene kan være beregnet senere, men byggherren tar sti
 | 34.3.3 | Grunnen | Når totalentreprenøren oppgir en ny. Ukjent når den mangler |
 | 34.4 | Arbeidet | Det samme for den samme kravposten. Ukjent for en ny |
 
-## Slik virker svaret C
+## Når en e-post legges til
 
-Partene trenger ingen ny handling, men løsningen får en ny tilstand: *godtatt, og venter på om innsigelsen står*. Den må ha en rad i handlingsregisteret.
+Reglene står i [svaret på spørsmål 1](framlegging.md#svaret-på-spørsmål-1). Løsningen trenger ingen ny tilstand for aksepten:
 
-1. Totalentreprenøren godtar. Aksepten sendes og lagres som i dag, men enigheten utledes ikke.
-2. Byggherren ser: «Står innsigelsen fra 2. november?», og svarer med et nytt svar på kravet.
-3. Gir byggherren den opp, og svaret godkjenner hele kravet, er partene enige med en gang. Er bare en del godkjent, for eksempel 50 000 av 80 000 kr, må
-   totalentreprenøren godta en gang til.
-
-**Bedre for byggherren:** Skjemaet spør alt når e-posten legges til. Svarer byggherren da, trenger ikke totalentreprenøren vente.
+- Skjemaet spør om hver innsigelse som står, og om hver kravpost byggherren må ta stilling til. Kjernen avviser svaret uten det.
+- Bekreftelsen lagres som et eget utsagn med dagens dato, og brevet eller visningen viser til det første brevet.
+- En aksept totalentreprenøren har gitt på egen hånd før bekreftelsen, gir ikke enighet når innsigelsen står. Den vises som korrespondanse.
 
 ## Det som ikke endres
 
@@ -64,15 +61,15 @@ Partene trenger ingen ny handling, men løsningen får en ny tilstand: *godtatt,
 
 ## Det som endres i lagringen
 
-**Svaret må fortsatt fryse hvilke innsigelser som sto uten å være nevnt.** Ellers kunne et eldre brev som legges til senere, fjerne en enighet partene alt har. I dag betyr feltet
-`innsigelser_lest_med` at beløpet er lest med innsigelsen. Nå skal det bety at innsigelsen sto. Det må enten bli et nytt felt eller en uttrykkelig ny betydning, og vurderes
-etter «Lagrede navn er kontrakter» i `CLAUDE.md`.
+- **Byggherrens bekreftelse** må lagres slik at den ikke ser ut som noe e-posten sa. Om det blir et eget utsagn eller et felt på svaret, avgjøres i #3294, etter «Lagrede navn er
+  kontrakter» i `CLAUDE.md`.
+- **`innsigelser_lest_med`** trengs ikke for nye svar når byggherren alltid har svart. Lagrede svar med feltet leses som før.
 
 ## Rekkefølgen
 
 1. **#3331** bygges ferdig og merges. Spørsmålet til byggherren om en ny kravpost, som er bygget der, brukes videre.
 2. **#3415** merges, og svarene her føres i en egen vedtaks-PR.
-3. **#3294** får ny bestilling: den felles funksjonen, listen og aksepten. Den erstatter det issuet ber om i dag.
+3. **#3294** får ny bestilling: den felles funksjonen, listen og spørsmålet når en e-post legges til. Den erstatter det issuet ber om i dag.
 4. **#3413** (grunnen for enhetsprisene) bygges oppå den, og trenger da ingen egen regel for innsigelsen.
 5. **Fristene** vises ved varslene og svarene (spørsmål 5), i et eget issue.
 
@@ -84,4 +81,4 @@ og at IV- og EP-tabellene prøves mot den ene funksjonen.
 ## Ikke kontrollert
 
 - Forslaget er lest ut av koden og ikke prøvd med en prototype. Jeg vet derfor ikke hvor mye kode som faller bort.
-- Hvordan aksepten uten enighet virker på sperrene og statusen i visningen, er ikke undersøkt. Det må kartlegges først i #3294.
+- Hvordan en aksept gitt før bekreftelsen kan legges til uten å gi enighet, er ikke undersøkt. Det må kartlegges først i #3294.

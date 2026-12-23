@@ -88,9 +88,9 @@ if __name__ == '__main__':
     s.forklaring()
     s.tidslinje([
         ('2. nov', 'BH', ['Varselet kom for sent', 'Kravet er 80 000 kr']),
-        ('20. nov', 'BH', ['E-post: 80 000 kr godkjennes', 'Innsigelsen er ikke nevnt']),
-        ('24. nov', 'TE', ['Godtar', 'Ingen enighet ennå']),
-        ('26. nov', 'BH', ['Svarer på om innsigelsen står', 'Brevet viser til 2. november']),
+        ('20. nov', 'BH', ['E-post: 80 000 kr godkjennes', 'Innsigelsen er ikke nevnt, men den står']),
+        ('23. nov', 'BH', ['Legger til e-posten', '«Innsigelsen står» er fylt ut. Byggherren bekrefter eller gir den opp']),
+        ('24. nov', 'TE', ['Ser svaret, og godtar eller ikke']),
     ])
-    s.regler('Svaret 26. november', [('Gir opp', 'partene er enige om 80 000 kr'), ('Står', 'svaret er 0 kr, eller 80 000 kr hvis varselet kom i tide. Totalentreprenøren kan godta eller ikke')], GRAAFLATE)
+    s.regler('Det totalentreprenøren ser', [('Står', '0 kr, eller 80 000 kr hvis varselet kom i tide'), ('Gitt opp', '80 000 kr')], GRAAFLATE)
     s.lagre('7c-den-nye-regelen')

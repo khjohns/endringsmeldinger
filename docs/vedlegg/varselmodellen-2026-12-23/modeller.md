@@ -3,7 +3,7 @@
 Til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.2026. En vurdering og ikke et vedtak. Spørsmålene
 står i [framleggingen](framlegging.md).
 
-**Resultatet: Ingen av modellene holder alene. Anbefalingen er E for det tause svaret og D for når byggherren må ta stilling på nytt.**
+**Resultatet: Ingen av modellene holder alene. Etter samtalen med oppdragsgiver er resultatet D, der byggherren også bekrefter innsigelsen når en e-post legges til.**
 Modellene, forløpene og moteksemplene under er skrevet før svarene fra Codex var lest. Rettelsene etterpå står i
 [Det Codex endret](#det-codex-endret).
 
@@ -88,15 +88,14 @@ valgte E i runde 1 og kombinasjonen i runde 2.
 ## Regelen som anbefales
 
 1. Innsigelsen står til byggherren uttrykkelig gir den opp eller sier at varselet kom i tide. Etter punkt 34.4 kan byggherren bare gi den opp.
-2. Et svar som legges til og ikke nevner innsigelsen, betyr det det sier. Innsigelsen vises ved siden av og hindrer at svaret gir enighet
-   av seg selv. Godtar totalentreprenøren svaret, er de ikke enige før byggherren har sagt om innsigelsen står (1 C, rettet
-   etter samtalen med oppdragsgiver 23.12). Før det var anbefalingen at aksepten gjelder beløpet i svaret.
+2. Nevner ikke en e-post som legges til, innsigelsen, står den likevel. Byggherren bekrefter den eller gir den opp i skjemaet
+   ([svaret på spørsmål 1](framlegging.md#svaret-på-spørsmål-1)).
 3. Er bare varselet *eller* bare det fristen regnes fra det samme, må byggherren ta stilling i det neste svaret fra løsningen. Er begge de samme, er
    innsigelsen fylt ut som gjentatt. Er begge nye, vises den bare. Vet ikke løsningen hva fristen regnes fra, regnes det som nytt. Tabellen står i
    [arkitektur.md](arkitektur.md#regelen).
 4. Har byggherren avgrenset innsigelsen eller alt svart for kravposten, går det foran punkt 3.
 
-**Vedtakene som endres:** VS-U96 punkt 9, 12, 34 og 36, VS-U120, VS-U128, VS-U130, VS-U131 og OV-U115 punkt 25. Om VS-U132 punkt 4 også endres, er spørsmål 7 i
-framleggingen. Det VS-U134 sier om hvilke punkter i VS-U96 som står, må følge med. VS-U119, VS-U133, VS-U135 og VS-U136 står.
+**Vedtakene som endres:** VS-U119 og VS-U120 når en innsigelse står, og VS-U96 punkt 34, VS-U128, VS-U130 og VS-U131 der innsigelsen i dag følger med eller faller
+bort av seg selv. Listen må kontrolleres når vedtaket føres.
 
 **Ikke prøvd:** Regelen er ikke bygget. Utfallet i dag for dagene (33.4) og for en delvis godkjenning er kjørt ([proever-aksept.txt](proever-aksept.txt), K1 og K3).
