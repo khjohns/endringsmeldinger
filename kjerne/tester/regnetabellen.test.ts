@@ -619,29 +619,46 @@ describe('svaret «blir 0 dager» (EO-U73 ledd 2)', () => {
     expect(await avvistAv(steg({ dager: 0 }, nullet))).toBe('INGEN_POST_BLIR_NULL');
     expect(await avvistAv(steg(nullet, { dager: 0 }))).toBeNull();
   });
+});
+
+describe('partene er enige om svaret på fristen etter en ny kravversjon (KA-U92)', () => {
+  /** Veien etter et svar med `frister` på en KOE som bestrider en post på 20 dager. */
+  async function veien(frister: Data[]) {
+    const krevd = (dager: number) => ({
+      frister: frister.map((_, i) => ({ frist_id: i + 1, dager })),
+    });
+    // Uten utdypningen i punktet om hver frist setter klienten den under «Forbehold».
+    const utdypninger = Object.fromEntries(
+      ['Overtakelse', 'Mekanisk ferdigstillelse']
+        .slice(0, frister.length)
+        .map((navn) => [navn, 'Dagene er vurdert.'])
+    );
+    const k = await kjoert([
+      ...dagene20(40, krevd(40)),
+      svaret(fristsvaret({ frister, utdypninger })),
+      { ...fristkravet(2, 30, krevd(30)), navn: 'K2-f2' },
+    ]);
+    return enighetsveien(utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE), 'frist');
+  }
+  const nullet = { dager: 0, blir_null: true };
 
   it.each([
-    ['0 dager for den eneste fristen', [{ dager: 0, blir_null: true }], 'nytt_svar'],
-    ['0 dager og 10 dager', [{ dager: 0, blir_null: true }, { dager: 10 }], 'nytt_svar'],
-    ['avslag, som lar posten stå', [{ dager: 0 }], 'trekk'],
-  ])(
-    'KA-U92: er partene enige etter en ny kravversjon, og svaret er %s',
-    async (_, frister, art) => {
-      const krevd = (dager: number) => ({
-        frister: frister.map((_f, i) => ({ frist_id: i + 1, dager })),
-      });
-      const k = await kjoert([
-        ...dagene20(40, krevd(40)),
-        svaret(fristsvaret({ frister })),
-        { ...fristkravet(2, 30, krevd(30)), navn: 'K2-f2' },
-      ]);
-      const u = utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE);
-      expect(enighetsveien(u, 'frist')).toMatchObject({
-        art,
-        ...(art === 'nytt_svar' ? { grunn: 'blir_null' } : {}),
-      });
-    }
-  );
+    ['skal bli 0 dager', [nullet]],
+    ['skal bli 0 dager, og en annen frist er godkjent', [nullet, { dager: 10 }]],
+  ])('fristen %s, så byggherren sender et nytt svar først (EO-U73 ledd 2)', async (_, frister) => {
+    expect(await veien(frister)).toMatchObject({ art: 'nytt_svar', grunn: 'blir_null' });
+  });
+
+  it('avslaget lar posten stå, så kravet trekkes (EO-U73 ledd 1)', async () => {
+    expect(await veien([{ dager: 0 }])).toMatchObject({ art: 'trekk' });
+  });
+
+  it('dagene kan kreves når de er færre enn i posten, og bekreftes ved sendingen (EO-U73 ledd 3)', async () => {
+    expect(await veien([{ dager: 15 }])).toMatchObject({
+      art: 'nytt_krav',
+      innhold: { frister: [{ frist_id: 1, dager: 15 }] },
+    });
+  });
 });
 
 describe('et fradrag bak to avslag (EO-U63)', () => {

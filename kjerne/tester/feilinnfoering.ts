@@ -742,8 +742,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utfylling.ts`,
     endringer: [
       [
-        '    const fra = paaberopelseskjede.findIndex((k) => k.id === sistBesvart?.paaberopelse);',
-        '    const fra = paaberopelseskjede.findIndex((k) => k.id === (sistBesvart && spor.forhold.gjeldendeKrav?.id));',
+        '    const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);',
+        '    const fra = paaberopelseskjede.findIndex((k) => k.id === (sisteSvar && spor.forhold.gjeldendeKrav?.id));',
       ],
     ],
     mal: ['F-MM-S342'],
@@ -816,7 +816,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'subsidiariteten går tilbake til svaret på versjonen det ble regnet mot, når forholdet er besvart igjen (GR-U1, GR-U4)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['            .slice(fra)', '            .slice(fra, fra + 1)']],
+    endringer: [['paaberopelseskjede.slice(fra)', 'paaberopelseskjede.slice(fra, fra + 1)']],
     mal: ['F-MM-S342b'],
   },
   {
@@ -12457,7 +12457,15 @@ const MUTASJONER: Mutasjon[] = [
       'kravet foreslås trukket når byggherren mener at fristen skal bli 0 dager, så posten står (KA-U92, EO-U73 ledd 2)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [["s.art === 'dager' && s.blirNull", "s.art === 'dager' && false"]],
-    mal: ['KA-U92: er partene enige etter en ny kravversjon'],
+    mal: ['skal bli 0 dager, så byggherren sender'],
+  },
+  {
+    id: 'F1651k',
+    feilklasse:
+      'dagene kan ikke kreves når de er færre enn i posten, fordi kravet må bekreftes (KA-U92, EO-U73 ledd 3)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['      bekrefter_lavere_krav: true,\n', '']],
+    mal: ['dagene kan kreves når de er færre enn i posten'],
   },
   {
     id: 'F3285a',

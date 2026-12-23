@@ -279,8 +279,14 @@ export function enighetsveien(
     if (sisteSvar.beslutningsgrunnlag.innsigelser_lest_med.length) return nyttSvar('innsigelse');
     if (harForbehold(u, sisteSvar)) return nyttSvar('forbehold');
     const dag = datoenDetBleSendt(u, gjeldendeKrav) ?? '';
-    if (kravsperren({ type: 'krav', spor, innhold: vei.innhold }, naa, dag) !== null)
-      return nyttSvar('sperret');
+    // EO-U73 ledd 3: et lavere krav enn posten bekreftes når det sendes, og er ikke sperret.
+    const kravet = {
+      type: 'krav',
+      spor,
+      innhold: vei.innhold,
+      bekrefter_lavere_krav: true,
+    } as const;
+    if (kravsperren(kravet, naa, dag) !== null) return nyttSvar('sperret');
   }
   return { ...vei, svar: sisteSvar.id };
 }
