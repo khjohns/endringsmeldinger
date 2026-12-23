@@ -31,7 +31,8 @@ merge). Codex har heller ikke GitHub-tilgang og kan ikke skrive kommentarer i en
    (verktøyøkt-skillen). Prøven i PR-en som innførte skillen, gikk i et miljø med full
    nettverkstilgang, så det er ikke prøvd om Codex trenger flere verter.
 2. **Installasjonen.** Oppsettskriptet i miljøet for verktøyøkta installerer Codex i
-   `/opt/codex` når containeren bygges (29.11). Da er `$CODEX_MAPPE` `/opt/codex`. Ellers
+   `/opt/codex` når containeren bygges (29.11). Da er `$CODEX_MAPPE` `/opt/codex`. 23.12 var det
+   0.179.0, og profilen `review` ble prøvd med den. Ellers
    installeres Codex i en egen mappe i scratchpad, `$CODEX_MAPPE`, ikke globalt:
    `npm i @openai/codex@0.172.0`. Binæren ligger i `node_modules/.bin/codex`. Profilen og
    kommandoen under er prøvd med 0.171.0 og 0.172.0. En nyere versjon tas i bruk når
@@ -51,13 +52,13 @@ merge). Codex har heller ikke GitHub-tilgang og kan ikke skrive kommentarer i en
 
 ## Modellen
 
-Modellene og innsatsen for review og sparring er valgt av oppdragsgiver 24.11. Standardinnsatsen
-i katalogen er `low`, så modellen og innsatsen settes alltid i kommandoen
+Modellen og innsatsen for review er valgt av oppdragsgiver 23.12, for sparring 24.11.
+Standardinnsatsen i katalogen er `low`, så modellen og innsatsen settes alltid i kommandoen
 (`$MODELL` og `$INNSATS`).
 
 | Oppgave | Modell | Innsats |
 | --- | --- | --- |
-| Review | `gpt-6.2-sol` | `high` |
+| Review | `gpt-6.3-astra` | `medium` |
 | Sparring | `gpt-6.2-sol` | `medium` |
 | Sparring om arkitektur og andre sammensatte spørsmål | `gpt-6.2-astra` | `high` |
 | Bygging | `gpt-6.2-sol` | `medium` |
@@ -107,7 +108,16 @@ Sparring som kan få oppfølging, kjøres uten `--ephemeral` (se «Oppfølging i
   installasjonen av Codex, klonen og kjøremappa, og ingen skrivetilgang. Bruk ikke
   `--sandbox` sammen med profilen. Prøvd med `codex sandbox` i 0.171.0: hjemmemappa og
   passordfila til testbasen var usynlige, `git diff` og `rg` virket i klonen, og skriving i
-  klonen ble avvist. `codex exec` ber aldri om å kjøre en kommando utenfor sandkassen.
+  klonen ble avvist. Prøvd på nytt i `codex exec` med 0.179.0 (23.12): en fil utenfor
+  mappene i profilen og `~/.gemini` var usynlige, `~/.codex/auth.json` kunne ikke leses, og
+  skriving i klonen ble avvist. Loggen kan vise `approval: on-request` med en advarsel.
+  `codex exec` avviser da forespørselen selv.
+- **Klonen får ikke sette oppsettet.** En `.codex/config.toml` i en klon uten tillit slås av
+  med advarselen «Untrusted project-local configuration is disabled» (prøvd 23.12). Bruk aldri
+  `--trust`: det lagrer tilliten og slipper MCP-kommandoer ut av sandkassen. Bruk heller ikke
+  `--approve-for-me` eller `--dangerously-bypass-*`.
+- **`-c` er merket utgått** i hjelpen til 0.179.0, men virker (prøvd 23.12). Erstatningen er
+  `-p <navn>` med `$CODEX_HOME/<navn>.config.toml`, som ikke er prøvd.
 - **Kontroller profilen før kallet.** Kjør `codex debug prompt-input` med de to `-c`-flaggene
   for profilen fra blokken, og se at profilen `review` er valgt. `prompt-input` avviser `-m`,
   `--ephemeral`, `--output-schema` og `-o`, som bare `codex exec` tar. Prøvd 25.11 med blokken
@@ -188,6 +198,4 @@ Claude kontrollerer svaret etter gemini-skillen, «Kontrollen». Leveringen stå
 
 ## Ikke prøvd
 
-- Kontroll av lesesperren med profilen `review` i `codex exec`.
-- Om en `.codex/`-mappe i klonen kan endre sandkassen eller tillatelsene.
 - Oppfølging med `codex exec resume` av en sparring som er kjørt uten `--ephemeral`.

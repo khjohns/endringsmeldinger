@@ -48,11 +48,12 @@ Valgt av oppdragsgiver 24.11. Modellen settes med `--model`.
 | Oppgave | Modell |
 | --- | --- |
 | Review og kartlegging | Neon (`gemini-4-neon-high`) |
-| Sparring | Argon, eller Carbon når den er tilgjengelig |
+| Sparring | Carbon (`gemini-4-carbon-high`) |
 | Billig kartlegging | Hydrogen |
 
-`gemini-4-neon-high` og `gemini-4-argon-high` er prøvd i `--model`, Argon i sparringen 24.11
-(#2267, #2286). Navnene på de andre står i modellisten i `agy` (`agy models`). Argon brukes bare til sparring. Hydrogen prøves mot stikkprøver før den brukes alene,
+23.12 sto Argon ikke lenger i modellisten i `agy` (`agy models`), så sparringen går med Carbon
+(valget fra 24.11). `gemini-4-neon-high` og `gemini-4-carbon-high` er prøvd i `--model`. Navnene
+på de andre står i modellisten. Hydrogen prøves mot stikkprøver før den brukes alene,
 og resultatet føres i #2256.
 
 ## Arbeidsformen
@@ -144,7 +145,7 @@ stoppregelen i [leveranseskillen](../leveranse/klar.md#review-og-funn).
 
 ## Sparring
 
-Sparringen står i [sparring.md](sparring.md), som leses før en sparring med Argon.
+Sparringen står i [sparring.md](sparring.md), som leses før en sparring med Gemini.
 
 ## Bestillingen
 
