@@ -512,6 +512,16 @@ export function innsigelseneFoer(
 }
 
 /**
+ * Innsigelsene byggherren må ta stilling til om også gjelder kravposten `gjelder`, fordi de er gjort
+ * gjeldende mot det samme varselet for en annen kravpost (VS-U132 punkt 2). `dokument` er brevet
+ * innsigelsen først ble gjort gjeldende i.
+ */
+export const uavklarteInnsigelser = (
+  _p: SakenPaaDagen,
+  _svaretGjelder?: string
+): InnsigelseFoer[] => [];
+
+/**
  * Innsigelsen etter § 32.2 følger bestemmelsen (svaret 22.12 i #1600): den står mot varselet som er det
  * første før brevet, også når den ble gjort gjeldende mot et annet.
  */
