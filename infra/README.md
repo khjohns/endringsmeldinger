@@ -310,8 +310,9 @@ Det går bare når basen passer til den forrige versjonen: når hver migrasjon e
 serveren starter ikke.
 
 Kjør «Utrulling til Azure» fra Actions med «Run workflow» på `main`, og lim inn den forrige
-commiten i feltet `commit` (#3361). Feltet tar en full SHA på 40 tegn fra historikken til
-`main`. En annen verdi avvises før innloggingen i Azure.
+commiten i feltet `commit` (#3361). Feltet tar en full SHA på 40 tegn for en commit som har vært
+den nyeste på `main`: merge-commiten, ikke en commit fra en PR. Den må også ha hooken som
+migrerer basen, fra 17.12.2026. En annen verdi avvises før innloggingen i Azure.
 
 - Arbeidsflyten og filteret for loggen er de på `main`. Hooken, migreringen, Bicep-malen og
   Dockerfilene er de i den eldre commiten, så innstillinger i Azure som er kommet til i malen
@@ -319,8 +320,6 @@ commiten i feltet `commit` (#3361). Feltet tar en full SHA på 40 tegn fra histo
 - For en commit fra før `baeb031e5` (23.12.2026) viser ikke loggen linjene fra migreringen og
   byggingen. Stopper utrullingen der, står det bare at steget feilet. Historikken i basen
   viser hvilke filer som er anvendt.
-- En commit fra før `2f2f65fdc` (17.12.2026) har en hook som ikke migrerer. Da er det bare
-  serveren som avviser basen, etter at malen er rullet ut. Bruk ikke en så gammel commit.
 - Bruk ikke «Re-run» på en gammel kjøring. Den bruker arbeidsflyten slik den var da, og kan
   mangle kontrollene og filteret for loggen.
 

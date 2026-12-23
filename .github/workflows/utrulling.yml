@@ -79,9 +79,13 @@ jobs:
             echo "::error::Feltet commit skal være en full SHA: 40 tegn, med små bokstaver og uten mellomrom."
             exit 1
           fi
-          if [ "$(git rev-parse --verify --quiet "$commit^{commit}")" != "$commit" ] ||
-            ! git merge-base --is-ancestor "$commit" "$GITHUB_SHA"; then
-            echo "::error::Commiten finnes ikke i historikken til main."
+          # Bare første forelder: en mellomcommit i en merget PR kan ha en annen utgave av en migrasjon.
+          if ! git rev-list --first-parent "$GITHUB_SHA" | grep -Fx "$commit" > /dev/null; then
+            echo "::error::Commiten har ikke vært nyeste commit på main. Bruk merge-commiten, ikke en commit fra en PR."
+            exit 1
+          fi
+          if ! git cat-file -e "$commit:infra/utrulling.sh" 2> /dev/null; then
+            echo "::error::Commiten har ikke hooken som migrerer basen, og kan ikke rulles ut herfra."
             exit 1
           fi
           cp .github/scripts/utrullingslogg.mjs "$RUNNER_TEMP/utrullingslogg.mjs"

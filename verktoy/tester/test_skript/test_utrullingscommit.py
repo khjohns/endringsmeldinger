@@ -15,6 +15,7 @@ ROT = Path(__file__).resolve().parents[3]
 ARBEIDSFLYT = (ROT / ".github" / "workflows" / "utrulling.yml").read_text()
 UTSJEKK = "Sjekk ut commiten som rulles ut"
 FILTER = ".github/scripts/utrullingslogg.mjs"
+HOOK = "infra/utrulling.sh"
 
 
 def _steg(navn: str) -> str:
@@ -40,17 +41,27 @@ def _commit(repo: Path, tekst: str) -> str:
 
 @pytest.fixture
 def repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
-    """`main` med to commiter, og en gren som ikke er merget."""
+    """`main` med en commit fra før hooken, en eldre og en nyeste, en merget og en umerget gren."""
     rot = tmp_path / "repo"
     (rot / FILTER).parent.mkdir(parents=True)
     _git(rot, "init", "-q", "-b", "main")
-    eldre = _commit(rot, "eldre")
+    uten_hook = _commit(rot, "uten hook")
+    _git(rot, "checkout", "-q", "-b", "merget")
+    (rot / HOOK).parent.mkdir()
+    (rot / HOOK).write_text("")
+    mellomcommit = _commit(rot, "mellomcommit")
+    _commit(rot, "eldre")
+    _git(rot, "checkout", "-q", "main")
+    _git(rot, "merge", "-q", "--no-ff", "-m", "merge", "merget")
+    eldre = _git(rot, "rev-parse", "HEAD")
     _git(rot, "checkout", "-q", "-b", "gren")
     umerget = _commit(rot, "umerget")
     _git(rot, "checkout", "-q", "main")
     nyeste = _commit(rot, "nyeste")
     _git(rot, "tag", "-a", "utgave", "-m", "utgave", eldre)
     return rot, {
+        "uten_hook": uten_hook,
+        "mellomcommit": mellomcommit,
         "eldre": eldre,
         "umerget": umerget,
         "nyeste": nyeste,
@@ -126,12 +137,21 @@ def test_en_verdi_som_ikke_er_en_full_sha_avvises_uten_aa_kjoeres(repo, verdi: s
     assert not list(rot.parent.rglob("innbrudd"))
 
 
-@pytest.mark.parametrize("verdi", ["umerget", "tagg", "tre", "ukjent"])
-def test_en_sha_utenfor_historikken_til_main_avvises(repo, verdi: str):
+@pytest.mark.parametrize("verdi", ["umerget", "mellomcommit", "tagg", "tre", "ukjent"])
+def test_en_sha_som_aldri_har_vaert_main_avvises(repo, verdi: str):
     rot, sha = repo
     svar, utdata = _utsjekk(rot, sha.get(verdi, "f" * 40), sha["nyeste"])
     assert svar.returncode == 1
-    assert "finnes ikke i historikken til main" in svar.stdout
+    assert "har ikke vært nyeste commit på main" in svar.stdout
+    assert utdata == ""
+    assert _git(rot, "rev-parse", "HEAD") == sha["nyeste"]
+
+
+def test_en_commit_uten_hooken_som_migrerer_avvises(repo):
+    rot, sha = repo
+    svar, utdata = _utsjekk(rot, sha["uten_hook"], sha["nyeste"])
+    assert svar.returncode == 1
+    assert "har ikke hooken som migrerer basen" in svar.stdout
     assert utdata == ""
     assert _git(rot, "rev-parse", "HEAD") == sha["nyeste"]
 
