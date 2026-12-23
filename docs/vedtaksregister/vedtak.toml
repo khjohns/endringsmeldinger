@@ -48115,39 +48115,6 @@ Nei. En ny versjon av påberopelsen nevner ikke den forrige, som i dag. Henvisni
 forkastet = true
 
 [[gruppe.vedtak]]
-id = "LV-U120"
-dato = 2026-12-23
-hvem = "oppdragsgiver"
-kilde = ["#3171"]
-klasse = "vedtak"
-sporsmal = '''
-Stilt av orkestratoren i spørsmålsverktøyet 23.12, etter spørsmålet med bakgrunnen, tabellen, forløpene og alternativene i vedtaksform i [#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7992591482), ordrett derfra: «Kan registreringsbrevet vente på intern godkjenning hos totalentreprenøren?» Bakgrunnen var at LV-U110 sier at brevet sendes samtidig med at korrespondansen legges til, og at GFK-U47 lar totalentreprenøren velge intern godkjenning for alle brev. Alternativ A var anbefalt.'''
-valgt = "A"
-svar = '''
-Oppdragsgiver 23.12 valgte alternativ A, «A: Sendes alltid straks», i spørsmålsverktøyet ([7993123193](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7993123193)). Svaret er et valg av alternativ, uten egne ord.'''
-forhold = [{ art = "snevrer inn", vedtak = "gfk-u47" }, { art = "snevrer inn", vedtak = "lv-u88" }, { art = "presiserer", vedtak = "lv-u110" }]
-folge = '''
-Snevrer inn GFK-U47 («Alle brev») og LV-U88 punkt 6 om at totalentreprenøren velger én eller flere underskrivere, bare for registreringsbrevet. LV-U110 står. Lest ut av svaret, og ikke oppdragsgivers ord: Det presiserer LV-U110, fordi «samtidig» er i samme handling. Kostnaden sto i spørsmålet: Totalentreprenøren kan ikke bruke to underskrifter på dette brevet. Vil totalentreprenøren ha det, kan saken i stedet åpnes med en påberopelse fra løsningen, med varselet lagt til i samme forløp (VS-U38). Bygges i #3171.'''
-
-[[gruppe.vedtak.alternativ]]
-navn = "A"
-tekst = '''
-Registreringsbrevet sendes i samme handling som korrespondansen legges til, og kan ikke legges fram for intern godkjenning hos totalentreprenøren.'''
-anbefalt = true
-
-[[gruppe.vedtak.alternativ]]
-navn = "B"
-tekst = '''
-Velger totalentreprenøren intern godkjenning av registreringsbrevet, legges korrespondansen til når brevet er godkjent og sendt. Er det det første dokumentet, opprettes saken da.'''
-forkastet = true
-
-[[gruppe.vedtak.alternativ]]
-navn = "C"
-tekst = '''
-Korrespondansen legges til straks, og registreringsbrevet sendes når det er godkjent. Til da har saken ingen kode.'''
-forkastet = true
-
-[[gruppe.vedtak]]
 id = "GR-U46"
 dato = 2026-12-22
 hvem = "oppdragsgiver"
