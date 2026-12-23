@@ -962,6 +962,10 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
       true,
     ]);
     expect(tilbys(), 'etter varselet').toBe(false);
+    expect(
+      s.avvist('TE', vederlagskravet(300000)),
+      'forholdet må fortsatt påberopes på nytt (OV-U144 punkt 3)'
+    ).toBe('FORHOLD_AVVIST');
     expect(datoenDetBleSendt(s.u(), s.u().spor.forhold.varsler['32.2']!)).toBe(
       `2026-10-${String(dag).padStart(2, '0')}`
     );

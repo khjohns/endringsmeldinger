@@ -185,11 +185,14 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/predikater.ts',
     'predikat',
     'avsluttetAvTe',
-    [
-      'kommandoer/endringsordre.ts:hindrer',
-      'kommandoer/forutsetninger.ts:paaberopelsenMangler',
-      'utledning/telling.ts:stillingen',
-    ],
+    ['kommandoer/endringsordre.ts:hindrer', 'utledning/telling.ts:stillingen'],
+  ],
+  // OV-U144 punkt 3: forholdet må påberopes på nytt før et krav sendes fra løsningen.
+  [
+    'utledning/predikater.ts',
+    'predikat',
+    'maaPaaberopesPaaNytt',
+    ['kommandoer/forutsetninger.ts:paaberopelsenMangler'],
   ],
   // Utledningen (utled.ts).
   ['Utledning', 'predikat', 'forstaatt spor opplysninger forholdAvvist preklusjonGodtatt frafalt'],

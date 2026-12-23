@@ -4866,7 +4866,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F571',
     feilklasse: 'saken er ikke avsluttet når påberopelsen er trukket (OV-U144 punkt 2, #1779)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [['  paaberopelsenErTrukket(u) ||\n  (u.forholdAvvist', '  (u.forholdAvvist']],
+    endringer: [['paaberopelsenErTrukket(u) || (maaPaaberopesPaaNytt', '(maaPaaberopesPaaNytt']],
     mal: ['er saken avsluttet og ingen krav står'],
   },
   {
@@ -12724,12 +12724,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en avsluttet sak kan tas med i en endringsordre før den er åpen igjen (OV-U146 punkt 3, SL-14)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [
-      [
-        '(u.forholdAvvist && !varsletPaaNytt(u) && !KRAVSPOR.some((n) => harInnhold(u.spor[n])))',
-        'false',
-      ],
-    ],
+    endringer: [['(maaPaaberopesPaaNytt(u) && !varsletPaaNytt(u))', 'false']],
     mal: ['SL-13, SL-14'],
   },
   {
@@ -12737,7 +12732,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et krav tas imot i en avsluttet sak før forholdet er påberopt på nytt (OV-U144 punkt 3, SL-01)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [['  return fraLoesningen && avsluttetAvTe(u)', '  return false as boolean']],
+    endringer: [['  return fraLoesningen && maaPaaberopesPaaNytt(u)', '  return false as boolean']],
     mal: ['SL-01, SL-02, SL-05, SL-07'],
   },
   {
@@ -13247,7 +13242,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3324bc',
     feilklasse: 'et varsel etter punkt 32.2 sendt etter aksepten åpner ikke saken (OV-U147, SL-34)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [['u.forholdAvvist && !varsletPaaNytt(u) && ', 'u.forholdAvvist && ']],
+    endringer: [['maaPaaberopesPaaNytt(u) && !varsletPaaNytt(u)', 'maaPaaberopesPaaNytt(u)']],
     mal: ['SL-34: varselet etter punkt 32.2'],
   },
   {
@@ -13257,6 +13252,19 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bortfallet.ts`,
     endringer: [['iBrevet ? !lagtTil : sendtEtter(u, a, e.dokument)', 'iBrevet && !lagtTil']],
     mal: ['en påberopelse sendt fra løsningen samme dag som aksepten'],
+  },
+  {
+    id: 'F3324be',
+    feilklasse:
+      'et krav sendes uten at forholdet er påberopt på nytt når det bare er varslet etter punkt 32.2 (OV-U144 punkt 3)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
+    endringer: [
+      [
+        'return fraLoesningen && maaPaaberopesPaaNytt(u)',
+        'return fraLoesningen && maaPaaberopesPaaNytt(u) && !varsletPaaNytt(u)',
+      ],
+    ],
+    mal: ['SL-34: varselet etter punkt 32.2'],
   },
 ];
 /** En kopi av arbeidstreet. */

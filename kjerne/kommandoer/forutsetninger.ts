@@ -19,7 +19,7 @@ import {
   paaberopesPaaNytt,
   varsletPaaNytt,
 } from '../utledning/bortfallet.ts';
-import { avsluttetAvTe } from '../utledning/predikater.ts';
+import { maaPaaberopesPaaNytt } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kravSomVarsler } from '../utledning/varslene.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
@@ -208,7 +208,7 @@ function paaberopelsenMangler(
         );
   if (!u.spor.forhold.gjeldendeKrav)
     return avvis('PAABEROPELSE_IKKE_SENDT', `Påberopelsen må være sendt før du kan ${hva}.`);
-  return fraLoesningen && avsluttetAvTe(u)
+  return fraLoesningen && maaPaaberopesPaaNytt(u)
     ? avvis(
         'FORHOLD_AVVIST',
         `Totalentreprenøren har godtatt avslaget på forholdet. Forholdet må påberopes på nytt før du kan ${hva}.`
