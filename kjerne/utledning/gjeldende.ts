@@ -43,9 +43,9 @@ export function sendtFoerSisteKrav(
 
 /**
  * OV-U118, OV-U119: kravversjonene i sporet et krav sendt på dagen `dag` prøves mot (`tidligere`), i
- * rekkefølgen de ble sendt, og resten (`andre`), også de som er falt bort (OV-U144). For et krav sendt før det siste er `tidligere` de
- * sendt til og med `dag`, også utenfor rekken (OV-U104); ellers er det rekken. Kommandoen og
- * `kravetStrider` leser regelen herfra. `samme` får hver kravversjon sendt samme dag.
+ * rekkefølgen de ble sendt, og resten (`andre`), også de som er falt bort (OV-U144). For et krav
+ * sendt før det siste er `tidligere` de sendt til og med `dag`, også utenfor rekken (OV-U104);
+ * ellers er det rekken. Kommandoen og `kravetStrider` leser regelen herfra. `samme` får hver kravversjon sendt samme dag.
  */
 export function kravversjoneneKravetProevesMot(
   u: Utledning,

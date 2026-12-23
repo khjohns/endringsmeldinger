@@ -5,6 +5,7 @@
  */
 
 import { alleKravene } from '../utledning/bortfallet.ts';
+import { slikDenVises } from '../utledning/slikdenvises.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { createHash } from 'node:crypto';
 import type { Journalrad } from '../typer.ts';
@@ -25,7 +26,7 @@ import { innholdIFristen } from '../spor/frist/format.ts';
 import { hindrerSvarPaaKravet } from '../spor/vederlag/kommando.ts';
 import { innsigelseneFoer, standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { varseletFoerBrevet } from '../utledning/varslene.ts';
+import { varseletForKunnskapsdatoen } from '../spor/vederlag/kommando.ts';
 import type {
   Korrespondansetype,
   Krav,
@@ -439,12 +440,16 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
   }
   const forrige = u?.spor.vederlag.gjeldendeKrav;
   const p1 = forrige ? kravposterI(forrige)[0] : undefined;
+  const brukte = new Set(
+    (u ? alleKravene(u, 'vederlag') : []).flatMap((k) => kravposterI(k)).map((p) => p.betegnelse)
+  );
   const id = p1?.id ?? nyId?.();
   return {
     kravposter: [
       {
         ...(id ? { id } : {}),
-        ...(nyId ? { betegnelse: p1?.betegnelse ?? 'P1' } : {}),
+        // KA-U53: betegnelsen på en kravpost som er falt bort, brukes ikke på nytt.
+        ...(nyId ? { betegnelse: p1?.betegnelse ?? `P${brukte.size + 1}` } : {}),
         beskrivelse: 'Kravposten i bevis-saken',
         oppgjoersform: 'tilbud',
         beloep: h.belop,
@@ -672,7 +677,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
         gjelder:
           typeof h.gjelder === 'string'
             ? navn.id(h.gjelder)
-            : (varseletFoerBrevet(sakenNaa(u), '34.1.3') ?? 'ingen'),
+            : (varseletForKunnskapsdatoen(u) ?? 'ingen'),
         klar_over_utgiftene: h.klar_over_utgiftene as string,
         ...(typeof h.utdypning === 'string' ? { utdypning: h.utdypning } : {}),
       };
@@ -773,7 +778,7 @@ export function radFor(
     const standpunkter = standpunkterIUtkastet(
       { spor, vurderinger: v } as Svarutkast,
       krav,
-      sakenNaa(u),
+      sakenNaa(slikDenVises(u)),
       () => navn.nyId()
     );
     const svar: Record<string, unknown> = {

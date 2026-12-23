@@ -10,6 +10,7 @@
  */
 
 import { PARTEN } from '../frosset/ordlyd.ts';
+import { foerDagen } from '../format/leser.ts';
 import { enighetenOm } from '../utledning/aksepten.ts';
 import { sendtFoerGjeldendeSvar, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import {
@@ -188,15 +189,22 @@ function ingenKrav(u: Utledning, spor: Spor): Avvisning {
 
 /**
  * Avvisningen av `hva` før forholdet er påberopt, eller etter at saken er avsluttet, til forholdet er
- * påberopt på nytt (OV-U144 punkt 3). Et brev lagt til etter aksepten er alt sendt (OV-U143), så
- * bare det som sendes fra løsningen (`fraLoesningen`), krever det da.
+ * påberopt på nytt (OV-U144 punkt 3). Et brev lagt til er alt sendt (OV-U143). Er det sendt senest
+ * samme dag som trekket av påberopelsen, faller det bort med den, og etter aksepten av avslaget kreves
+ * påberopelsen bare for det som sendes fra løsningen (`fraLoesningen`).
  */
-function paaberopelsenMangler(u: Utledning, hva: string, fraLoesningen: boolean): Avvisning | null {
+function paaberopelsenMangler(
+  { saken: u, dag: sendt }: SakenPaaDagen,
+  hva: string,
+  fraLoesningen = sendt === null
+): Avvisning | null {
   if (paaberopelsenErTrukket(u))
-    return avvis(
-      'PAABEROPELSE_IKKE_SENDT',
-      `Totalentreprenøren har trukket påberopelsen. Forholdet må påberopes på nytt før du kan ${hva}.`
-    );
+    return sendt !== null && !foerDagen(bortfalletISporet(u, 'forhold')!.sendt, sendt)
+      ? null
+      : avvis(
+          'PAABEROPELSE_IKKE_SENDT',
+          `Totalentreprenøren har trukket påberopelsen. Forholdet må påberopes på nytt før du kan ${hva}.`
+        );
   if (!u.spor.forhold.gjeldendeKrav)
     return avvis('PAABEROPELSE_IKKE_SENDT', `Påberopelsen må være sendt før du kan ${hva}.`);
   return fraLoesningen && avsluttetAvTe(u)
@@ -296,14 +304,14 @@ export function forutsetninger(
   switch (h.type) {
     case 'krav':
       // MM-U34 punkt 9: også i et spor med registrert enighet, fram til endringsordren.
-      return erKravspor(h.spor) ? paaberopelsenMangler(u, 'sende krav', sendt === null) : null;
+      return erKravspor(h.spor) ? paaberopelsenMangler(p, 'sende krav') : null;
     case 'trekke':
       if (!s.gjeldendeKrav) return ingenKrav(u, h.spor);
       // KA-U22: et avtalt fradrag (KA-U9) avvises av formatet, og sperren bygges med det.
       return forutsetningerI(h.spor).trekket(u);
     case 'varsle':
     case 'sende_varsel': {
-      const mangler = paaberopelsenMangler(u, 'varsle', h.type === 'sende_varsel');
+      const mangler = paaberopelsenMangler(p, 'varsle', h.type === 'sende_varsel');
       if (mangler) return mangler;
       const hjemmel = 'hjemmel' in h ? h.hjemmel : VARSEL_I_SPORET[h.spor];
       // VS-U48, VS-U52: saken kan ha flere varsler etter § 34.3.3 og § 34.4, før og etter kravet.
@@ -336,7 +344,7 @@ export function forutsetninger(
     case 'sende_foresporsel': {
       const foresporsel = forutsetningerI(h.spor).foresporsel;
       if (!foresporsel) throw new Error(`${h.spor} har ingen forespørsel etter punkt 33.6.2.`);
-      return paaberopelsenMangler(u, 'sende forespørselen', true) ?? foresporsel.sende(u);
+      return paaberopelsenMangler(p, 'sende forespørselen') ?? foresporsel.sende(u);
     }
     case 'svare':
       if (!s.gjeldendeKrav) return ingenKrav(u, h.spor);
