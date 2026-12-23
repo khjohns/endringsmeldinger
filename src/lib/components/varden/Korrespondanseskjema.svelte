@@ -122,7 +122,7 @@
         : kategori === 'aksept' && svaret
           ? lagtTil(aksepten(spor, svaret, kjernesak.regelversjon), valg.korrespondanse)
           : kategori === 'krav' && spor === 'forhold'
-            ? lagtTil(nyVersjonAvPaaberopelsen(u, ''), valg.korrespondanse)
+            ? lagtTil(nyVersjonAvPaaberopelsen(u), valg.korrespondanse)
             : null
   );
   // Merknadene etter OV-U102–OV-U104 for det som legges til herfra (`Lagttilmerknader`).

@@ -28,7 +28,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Datorader`](../src/lib/components/varden/Datorader.svelte) | 5 | Datoene ved spørsmålet om varselet i svarskjemaene, som rader med navn, dato og kilde, og summen i kalenderdager (`system.md`, «Datoene ved varselet står som rader», #3016, #3018). |
 | [`Felt`](../src/lib/components/varden/Felt.svelte) | 4 | Rammen rundt et felt i skjemaene: labelen over, hjelpeteksten under labelen, feltet og feilmeldingen under (system.md, «Feltene står under hverandre», #2119). |
 | [`Feltetikett`](../src/lib/components/varden/Feltetikett.svelte) | 2 | Labelen over et felt i skjemaene, med «Valgfri» til høyre på linja (system.md, «Feltene står under hverandre» og «Høyst tre nivåer av flater», #2059). |
-| [`Filvalg`](../src/lib/components/varden/Filvalg.svelte) | 3 | Filvalget i Varden (F-7 i BF-05, #1037): nettleserens filvelger, som i skissen, med filene lastet opp etter hvert som de velges. |
+| [`Filvalg`](../src/lib/components/varden/Filvalg.svelte) | 4 | Filvalget i Varden (F-7 i BF-05, #1037): nettleserens filvelger, som i skissen, med filene lastet opp etter hvert som de velges. |
 | [`Fold`](../src/lib/components/varden/Fold.svelte) | 4 | En seksjon som kan foldes. |
 | [`Forbehold`](../src/lib/components/varden/Forbehold.svelte) | 3 | Forbeholdet sist i kravskjemaene og svarskjemaene (LV-U74, LV-U95, #2720): en egen valgfri seksjon med et felt som vokser med teksten. |
 | [`Forbeholdet`](../src/lib/components/varden/Forbeholdet.svelte) | 2 | Forbeholdet etter GR-U34 i kortet «Kravet og svaret», én gang: det svaret ble sendt med, og stillingen i forholdet nå (U-3 og D-3 i BF-44, D-11 i BF-45), med lenke til forholdet. |

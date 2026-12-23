@@ -28,6 +28,7 @@ import {
   hentBrevPdf,
   hentKjernesakMedMerking,
   lastOppKjernevedlegg,
+  slettKjernevedlegg,
   nyKommandoId,
   registrerLestBrev,
   sendKommando,
@@ -174,6 +175,7 @@ export interface Kjernesakvalg {
   hent?: typeof hentKjernesakMedMerking;
   send?: typeof sendKommando;
   lastOppVedlegg?: typeof lastOppKjernevedlegg;
+  slettVedlegg?: typeof slettKjernevedlegg;
   registrerLesing?: typeof registrerLestBrev;
   kjerne?: Kjerne;
   /** Kommandoen med usikkert utfall fra et tidligere forsøk, som i utkastet for opprettelsen. */
@@ -797,6 +799,9 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     /** Laster opp filen til mellomlageret i saken, i prosjektet fra ruta (#743). */
     lastOppVedlegg: (fil: File) =>
       (valg.lastOppVedlegg ?? lastOppKjernevedlegg)(sakId, fil, valg.prosjektId),
+    /** Sletter et ubundet vedlegg fra mellomlageret i saken. Serveren avviser et bundet. */
+    slettVedlegg: (vedleggId: string) =>
+      (valg.slettVedlegg ?? slettKjernevedlegg)(sakId, vedleggId, valg.prosjektId),
     provIgjen,
     fjernFeil,
   };

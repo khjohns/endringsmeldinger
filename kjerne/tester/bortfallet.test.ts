@@ -167,7 +167,7 @@ describe('saken tas opp igjen etter et godtatt avslag eller et trekk (OV-U144)',
     expect(s.avvist('TE', vederlagskravet(300000))).toBeNull();
   });
 
-  it('byggherren frafaller pålegget, så saken er åpen igjen, og kravene gjelder ikke igjen (OV-U144)', () => {
+  it('byggherren frafaller pålegget, så saken er åpen igjen, og kravene gjelder ikke igjen (OV-U147)', () => {
     const s = medGodtattAvslag();
     s.send('BH', {
       type: 'revisjon',
@@ -309,7 +309,7 @@ describe('saken er tatt opp igjen (OV-U144 punkt 1 og 3)', () => {
   it('SL-18: totalentreprenøren kan velge forsering på grunnlag av det nye avslaget', () => {
     const s = medGodtattAvslag();
     s.send('TE', PAABEROPELSE);
-    // Varselbrevet i `FRISTKRAV` står alt i saken. Henvisningen til det er spørsmål 39 i #3326.
+    // Varselbrevet i `FRISTKRAV` står alt i saken. Henvisningen til det (OV-U148) bygges i #3326.
     s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     expect(forseringKanVelges(s.u()), 'kontrollsak: før det nye avslaget').toBe(false);
     const avslaget = {

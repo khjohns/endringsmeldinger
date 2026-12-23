@@ -58,6 +58,8 @@ import { basename, join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { iTransaksjon, kopierMigrertTestbase, settInn } from '../../../server/tester/sqlserver_migrert.ts';
 import { opprettKjoeretid, slettAlle, sql } from '../../../server/tester/sqlserver.ts';
+import type { Dagmulktsatser } from '../../../server/kontraktsfrister.ts';
+import { settDagmulktsatser, settKontraktsfrist, type NyFrist } from '../../../server/registrering.ts';
 import { opprettelse } from '../../../kjerne/kommandoer/opprettelse.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../../kjerne/typer.ts';
 import { sakensKode } from '../../../kjerne/format/brevet.ts';
@@ -545,34 +547,25 @@ try {
       contract_role: side,
     });
   // Fristene i kjøringen i minnet, så en sak med fristkrav (BF-45) har de samme fristene i basen
-  // (#2299). Driften setter dem med samme prosedyre (`server/registrering.ts`), og den gir ID-ene
-  // i rekkefølgen de settes inn. Datoene er de i demoruta (`src/lib/kjernesak/demosak.ts`), uten
-  // forlengelsen fra en annen sak der. Satsen er valgt her, fordi en dagmulktbelagt frist må ha en.
-  const datoer: Record<number, { dato: string; dagmulktbelagt: boolean }> = {
-    1: { dato: '2027-08-16', dagmulktbelagt: true },
-    2: { dato: '2027-06-01', dagmulktbelagt: false },
+  // (#2299), satt som i driften. Prosedyren gir ID-ene i rekkefølgen de settes inn. Datoene er de i
+  // demoruta (`src/lib/kjernesak/demosak.ts`), uten forlengelsen fra en annen sak der. Satsen er
+  // valgt her, fordi en dagmulktbelagt frist må ha en.
+  const satser: Dagmulktsatser = { overtakelsesfrist: { beloepPerDag: 1000 }, delfrist: null };
+  await settDagmulktsatser(base.pool, katalog.prosjekt, satser, {
+    overtakelsesfrist: null,
+    delfrist: null,
+  });
+  const oppgitte: Record<number, Pick<NyFrist, 'dato' | 'fristtype' | 'dagmulktbelagt'>> = {
+    1: { dato: '2027-08-16', fristtype: 'overtakelsesfrist', dagmulktbelagt: true },
+    2: { dato: '2027-06-01', fristtype: 'delfrist', dagmulktbelagt: false },
   };
-  for (const frist of FRISTTABELLEN) {
-    const oppgitt = datoer[frist.fristId];
-    if (!oppgitt) throw new Error(`Fristen «${frist.navn}» i FRISTTABELLEN har ingen dato i saksruta`);
-    const { dato, dagmulktbelagt } = oppgitt;
-    const svar = await r()
-      .input('prosjekt', katalog.prosjekt)
-      .input('frist_id', null)
-      .input('nummer', frist.nummer)
-      .input('navn', frist.navn)
-      .input('dato', dato)
-      .input('dagmulktbelagt', dagmulktbelagt)
-      .input('satsgrunnlag', dagmulktbelagt ? 'fast_beloep' : null)
-      .input('promille', null)
-      .input('minstebeloep', null)
-      .input('delens_verdi', null)
-      .input('beloep_per_dag', dagmulktbelagt ? 1000 : null)
-      .execute<{ frist_id: number }>('koe_drift.sett_kontraktsfrist');
-    if (svar.recordset[0]!.frist_id !== frist.fristId)
-      throw new Error(
-        `Fristen «${frist.navn}» fikk ID ${svar.recordset[0]!.frist_id} i basen, ikke ${frist.fristId} som i FRISTTABELLEN`
-      );
+  for (const { fristId, nummer, navn } of FRISTTABELLEN) {
+    const oppgitt = oppgitte[fristId];
+    if (!oppgitt) throw new Error(`Fristen «${navn}» i FRISTTABELLEN har ingen dato i saksruta`);
+    const frist: NyFrist = { nummer, navn, ...oppgitt, delensVerdi: null };
+    const id = await settKontraktsfrist(base.pool, katalog.prosjekt, frist, null);
+    if (id !== fristId)
+      throw new Error(`Fristen «${navn}» fikk ID ${id} i basen, ikke ${fristId} som i FRISTTABELLEN`);
   }
   kjoeretid = await opprettKjoeretid(base);
 
