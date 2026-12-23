@@ -97,7 +97,9 @@ enn rettingen tar, eller når det som er skrevet i basen, er feil.
 
 1. **Er alle filene etter den forrige versjonen `…_tillegg.sql`, eller er det ingen nye filer?**
    Bytt tilbake til den forrige versjonen av løsningen. Basen blir stående, og ingen hendelser
-   går tapt. En sak med en ny type hendelse kan vises som ikke forstått.
+   går tapt. En sak med en ny type hendelse kan vises som ikke forstått. Start «Utrulling til
+   Azure» på `main` med commiten du noterte, i feltet `commit`
+   ([grensene for feltet](../../../infra/README.md#bytte-tilbake-til-den-forrige-versjonen-av-løsningen)).
 2. **Ellers:** gjenopprett basen til tidspunktet du noterte, og start den forrige versjonen.
    Alt som er skrevet etter tidspunktet, forsvinner fra løsningen.
 3. Gå gjennom «Etter» med den forrige commiten.
@@ -148,5 +150,6 @@ Skriv datoen og tiden gjenopprettingen tok, i tabellen under.
 | Loggen uten navn og ID-er | Prøvd med oppdiktede verdier 23.12.2026. Ikke kjørt i GitHub |
 | Gjenoppretting til en kopi | Ikke prøvd |
 | Å stoppe løsningen, bytte navn på basene og starte igjen | Ikke prøvd. Øvelsen dekker det ikke |
-| Å rulle ut en eldre commit lokalt | Ikke prøvd |
+| Å rulle ut en eldre commit fra GitHub, med feltet `commit` | Stegene er prøvd i skyøkta 23.12.2026 mot testbasen, uten Azure. Ikke kjørt i GitHub eller i testmiljøet |
+| Å rulle ut en eldre commit fra en egen maskin | Ikke prøvd |
 | Påstandene om Azure | Kontrollert mot utdrag fra dokumentasjonen. Sidene er ikke lest i sin helhet |
