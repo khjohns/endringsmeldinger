@@ -13,9 +13,9 @@ import { catendaId } from '../autorisasjon.ts';
 import { CatendaOAuth, CatendaUtilgjengelig } from '../catenda.ts';
 import { hentCatendaprosjekter, hentCatendavalg, hentMapper } from '../catendavalg.ts';
 import { feilnummer, type Pool } from '../datalag.ts';
+import { kjoer } from '../driftsskript.ts';
 import { lesKontraktsoversikt } from '../kontraktsoversikt.ts';
 import {
-  kjoer,
   kontrollerWebhooker,
   registrerKontrakt,
   registrerNyKontrakt,

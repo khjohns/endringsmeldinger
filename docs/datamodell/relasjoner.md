@@ -785,9 +785,9 @@ flowchart LR
 
 ### C18 Prosjekt registreres av drift
 
-**Retning:** inn. **Utløses av:** `server/registrering.ts registrer`; teamene med `--bh`, `--te` og `--en-totalentreprenoer`.
+**Retning:** inn. **Utløses av:** `server/driftsskript.ts registrer`; teamene med `--bh`, `--te` og `--en-totalentreprenoer`.
 
-Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `server/registrering.ts registrer` registrerer prosjektet mot `koe_drift.registrer_kontrakt` i SQL Server (F-1, #820), som også tar prosjektet kontrakten hører til, partene, kontraktssummen og fristene, og lagrer alt i én transaksjon (#3245). Det henter ikke navnet fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836). Med `--opprett-board` oppretter det boardet i Catenda-prosjektet. Begge setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre som ikke er i bruk (#3050). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer` avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`. Biblioteket og mappen kontrolleres mot Catenda-prosjektet før noe endres (D-5 i BF-54). Etter at kontrakten er lagret, opprettes webhookene for nye og endrede saker som mangler, og statusen lagres. `server/registrering.ts webhooker` gjør bare det siste (#3249).
+Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet `server/driftsskript.ts registrer` registrerer prosjektet mot `koe_drift.registrer_kontrakt` i SQL Server (F-1, #820), som også tar prosjektet kontrakten hører til, partene, kontraktssummen og fristene, og lagrer alt i én transaksjon (#3245). Det henter ikke navnet fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836). Med `--opprett-board` oppretter det boardet i Catenda-prosjektet. Begge setter opp typene og statusene i `BOARDETS_OPPSETT` og sletter de andre som ikke er i bruk (#3050). Kontraktsteamene kontrolleres mot Catenda, og uten `--en-totalentreprenoer` avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytte av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`. Biblioteket og mappen kontrolleres mot Catenda-prosjektet før noe endres (D-5 i BF-54). Etter at kontrakten er lagret, opprettes webhookene for nye og endrede saker som mangler, og statusen lagres. `server/driftsskript.ts webhooker` gjør bare det siste (#3249).
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
@@ -825,7 +825,7 @@ Listene drift velger fra, med navn og ID, og standardverdiene i `STANDARDVALG` s
 
 ### C19 Kontraktsteam endres av drift
 
-**Retning:** inn. **Utløses av:** `server/registrering.ts kontraktsteam` med `--bh`, `--te` og `--en-totalentreprenoer`.
+**Retning:** inn. **Utløses av:** `server/driftsskript.ts kontraktsteam` med `--bh`, `--te` og `--en-totalentreprenoer`.
 
 Driftsskriptet kontrollerer teamene mot Catenda-prosjektet og kaller `koe_drift.sett_kontraktsteam`; har prosjektet saker, kan teamene bare få nye team (F-1, #820). Uten `--en-totalentreprenoer` avvises teamene (DL-U14).
 
