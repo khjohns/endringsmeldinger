@@ -2604,16 +2604,39 @@
     outline: none;
   }
   .uten-paaberopelse {
-    max-width: var(--varden-ramme);
-    margin: 0 auto;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--spacing-3);
   }
+  /* Bredden på midtpanelet følger kolonnene i Arbeidsflate og Brevkontroll (system.md,
+     «Meldinger over arbeidet», #3313). */
+  .melding,
+  .uten-paaberopelse,
+  .arbeid > .knyttet {
+    max-width: var(--midtpanel, 100%);
+  }
   .melding {
-    max-width: var(--varden-ramme);
-    margin: 0 auto var(--spacing-4);
+    margin-bottom: var(--spacing-4);
+  }
+  /* Uten Arbeidsflate står meldingen rett på bakgrunnen, som i brevkontrollen. */
+  .arbeid:not(:has(:global(.sporlesing), :global(.skjemaflate)))
+    > :is(.melding, .uten-paaberopelse) {
+    --meldingsflate: var(--surface);
+  }
+  .arbeid:has(:global(.kvittering)) {
+    --midtpanel: var(--varden-ark);
+  }
+  @media (min-width: 1181px) {
+    .arbeid {
+      --midtpanel: min(var(--varden-ark), 100% - var(--varden-panelbredde) - var(--varden-sporrom));
+    }
+    .arbeid:has(:global(.tospaltet.leser:not(.sporlesing))) {
+      --midtpanel: calc((100% - var(--spacing-12)) / 2);
+    }
+    .arbeid:has(:global(.sporlesing)) {
+      --midtpanel: calc((100% - var(--varden-sporrom)) / 2);
+    }
   }
   .melding:focus {
     outline: none;

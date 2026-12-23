@@ -425,6 +425,11 @@
       "dato": "2026-12-22",
       "forhold": "#3155, VS-U126",
       "hva": "Kravene kan sendes i samme brev som påberopelsen (M-5 og U-14). Forståelsen i startpunktet sier det. Skjemaet for det er BF-55, og stegene her er uendret."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "VS-U129, #2084",
+      "hva": "Opplysningen om kapittel B sier at prosjekthotellet skal brukes der prosjektet har det. Bygges i #2084."
     }
   ],
   "steg": [
@@ -536,6 +541,7 @@
           "kilde": [
             "VS-U34",
             "VS-U39",
+            "VS-U129",
             "VS-U38",
             "OV-U5",
             "OV-U79",

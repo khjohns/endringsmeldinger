@@ -215,6 +215,14 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
   har en knapp med `aria-expanded`, og hele hoderaden er treffflaten. VoiceOver i Safari flater ut
   en overskrift i `<summary>` (WCAG 1.3.1). Det gjelder «Tilknyttede krav», «Varslene» i
   vederlagskravet og forbeholdet i begge kravskjemaene. «Varsler og datoer» har ingen overskrift og beholder `<details>`.
+- **Meldinger over arbeidet holder seg i midtpanelet.** En kvittering, en beskjed om saken eller
+  kontrakten og «Knyttet til» øverst på siden har samme kanter som kolonnen med arbeidet, på siden
+  for et spor, i skjemaet og i brevkontrollen, og går aldri inn over panelet til høyre.
+  `--surface-inset` og `--canvas` er for like til å skille meldingen fra panelet. Meldingen har
+  derfor `--surface-inset` på hvit arbeidsflate og `--surface` der siden ligger på `--canvas`, som
+  i brevkontrollen. Brevet følger overskriften i arbeidet, så de to begynner på samme høyde også
+  når en melding står over. På 1180 px og smalere, der kolonnene står under hverandre, fyller
+  meldingen bredden (`Vardensak`, #3313).
 - **Skjema og brevkontroll.** I skjemaet er mellomrommet 48 px. Skjemapanelet i
   `Arbeidsflate` kan bruke inntil 500 px (`--varden-skjemapanel`). I brevkontrollen står arket
   der skjemaet sto og panelet der oppsummeringen av utkastet sto, med samme bredde og
