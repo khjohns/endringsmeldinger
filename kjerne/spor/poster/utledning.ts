@@ -126,3 +126,21 @@ export function utelattUtenTrekk<P extends Pick<Post, 'id'>>(
     ? `mangler ${mangler.map(betegnelse).join(', ')} uten at ${mangler.length > 1 ? 'de er trukket' : 'den er trukket'}`
     : null;
 }
+
+/**
+ * Postene i en ny kravversjon mot postene i forrige versjon: de som må trekkes fordi den nye ikke har
+ * dem (KA-U56, KA-U76), og om de ellers er like.
+ */
+export function motForrigeVersjon<P extends Pick<Post, 'id'>>(
+  nye: readonly P[],
+  forrige: readonly P[]
+): { trekker: string[]; uendret: boolean } {
+  const feltene = (p: P) => JSON.stringify(Object.entries(p).sort(([a], [b]) => (a < b ? -1 : 1)));
+  const iForrige = new Map(forrige.map((p) => [p.id, feltene(p)]));
+  const iNye = new Set(nye.map((p) => p.id));
+  const trekker = [...iForrige.keys()].filter((id) => !iNye.has(id));
+  return {
+    trekker,
+    uendret: !trekker.length && nye.every((p) => iForrige.get(p.id) === feltene(p)),
+  };
+}

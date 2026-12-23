@@ -228,6 +228,7 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U88](../../plans/vedtak.md#ka-u88) | — | — | BF-55 |
 | [KA-U90](../../plans/vedtak.md#ka-u90) | — | — | BF-14 |
 | [KA-U91](../../plans/vedtak.md#ka-u91) | — | — | BF-06 |
+| [KA-U92](../../plans/vedtak.md#ka-u92) | — | — | BF-10 |
 | [KT-U3](../../plans/vedtak.md#kt-u3) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U6](../../plans/vedtak.md#kt-u6) | — | BF-05 paaberopelsen-er-sendt | — |
 | [KT-U7](../../plans/vedtak.md#kt-u7) | — | BF-05 start | — |

@@ -10,7 +10,8 @@
  */
 
 import { PARTEN } from '../frosset/ordlyd.ts';
-import { sendtFoerGjeldendeSvar } from '../utledning/gjeldende.ts';
+import { enighetenOm } from '../utledning/aksepten.ts';
+import { sendtFoerGjeldendeSvar, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kravSomVarsler } from '../utledning/varslene.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
@@ -322,13 +323,14 @@ export function forutsetninger(
         return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på gjeldende krav å revidere.');
       // MM-U34 punkt 11, EO-U12: også et svar TE har godtatt eller som stemmer med kravet.
       return forutsetningerI(h.spor).svaret(p);
-    case 'godta':
+    case 'godta': {
       if (s.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
       // OV-U98, OV-U103: en aksept lagt til gjelder svaret den godtar, og om det var byggherrens
       // gjeldende svar da aksepten ble sendt, avgjør `registreringenStrider`, og enigheten (GR-U8)
       // og frafallet (GR-U9) i det svaret prøver `utsagnetStrider`.
       if (sendt !== null) return null;
-      if (!s.gjeldendeSvar)
+      const svaret = svaretSomKanGodtas(u, h.spor);
+      if (!svaret)
         return avvis(
           'IKKE_GJELDENDE_SVAR',
           s.svar.length > 0
@@ -336,11 +338,12 @@ export function forutsetninger(
             : `Byggherren har ikke svart på ${kravet(h.spor)}.`
         );
       // GR-U8: enigheten er alt registrert, også når byggherren har godkjent hele kravet.
-      if (s.enighet)
+      if (enighetenOm(s, svaret))
         return avvis(
           'ENIGHET_I_SPORET',
           `Enigheten om svaret på ${kravet(h.spor)} er allerede registrert.`
         );
       return forutsetningerI(h.spor).aksepten(u);
+    }
   }
 }

@@ -116,6 +116,8 @@ export interface Sporutledning {
    */
   svarUtenforRekken: Svar[];
   gjeldendeSvar: Svar | null;
+  /** Byggherrens siste svar i sporet: `gjeldendeSvar`, ellers svaret på den siste besvarte versjonen. */
+  sisteSvar: Svar | null;
   /** Enigheten om gjeldende svar (2.5). Om den har virkning, avgjør `enighetHarVirkning`. */
   enighet: Enighet | null;
   /**
@@ -368,7 +370,7 @@ export interface Sporskontroller {
   svaretBarePaaVarselet(s: Svar, krav: Krav, ugyldig: Ugyldig): void;
   /** Svaret leser TEs opplysning om datoen (`Svarberegning.datoopplysning`). */
   leserDatoen: boolean;
-  /** TE kan godta byggherrens gjeldende svar i sporet (`svarIkkeGodtatt`). */
+  /** TE kan godta svaret i sporet som ellers kan godtas (`svarIkkeGodtatt`). */
   svaretKanGodtas(u: Utledning): boolean;
   /** Lesereglene i 4.2 for utsagnene i saken som er sporets egne, som forespørselen i fristen. */
   saken(s: Saksutsagn, bakover: Bakover, ugyldig: Ugyldig): void;

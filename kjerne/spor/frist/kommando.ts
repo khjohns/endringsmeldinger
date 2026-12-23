@@ -23,6 +23,7 @@ import {
 } from '../../typer.ts';
 import type { Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
 import type { Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
+import type { Sporsenighetsvei } from '../../kommandoer/handlinger.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
 import type { Sporsstandpunkter, Svaretsvarsel } from '../../kommandoer/standpunkter.ts';
 import type {
@@ -41,9 +42,12 @@ import {
   fristnoekkel,
 } from './utledning.ts';
 import {
+  dageneILagene,
+  erInnsigelseIFristen,
   fristinnhold,
   innholdIFristen,
   innsigelsenIFristen,
+  type FristIKravet,
   type InnsigelseIFristen,
 } from './format.ts';
 import {
@@ -71,6 +75,7 @@ import {
 } from '../../kommandoer/vedlegg.ts';
 import { maatteForstaaUbesvart } from '../../regler/svarkontroll.ts';
 import type { Utkastlag } from '../poster/kommando.ts';
+import { motForrigeVersjon } from '../poster/utledning.ts';
 import {
   avvisteFelt,
   avvisteVurderinger,
@@ -712,3 +717,27 @@ export const SKRIVING_I_FRISTEN = {
   saksperre: varseldokumentetISaken,
   handlingen: medVarselet,
 } satisfies Sporsskriving;
+
+/**
+ * KA-U92: `Sporsenighetsvei` i fristen. Fristene byggherren ikke ga dager for, trekkes. Når en frist
+ * skal bli 0 dager (EO-U73 ledd 2), må byggherren svare på nytt, fordi et trekk lar posten stå.
+ * Navnet og den registrerte fristen er fra den siste versjonen med fristen (VS-U88 punkt 13).
+ */
+export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = (svar, besvart, krav) => {
+  if (svar.standpunkter.some((s) => s.art === 'dager' && s.blirNull))
+    return { art: 'nytt_svar', grunn: 'blir_null' };
+  const dagene = dageneILagene(svar.utregning);
+  if ([...dagene.values()].every((lagene) => lagene.every((d) => d === 0))) return { art: 'trekk' };
+  if (svar.standpunkter.some(erInnsigelseIFristen))
+    return { art: 'nytt_svar', grunn: 'innsigelse' };
+  const { sist, forrige } = fristeneISporet(krav, []);
+  const godkjent = innholdIFristen(besvart).frister.map(({ id }) => ({
+    ...sist.get(id)!,
+    dager: dagene.get(id)?.[0] ?? null,
+  }));
+  if (godkjent.some((f) => f.dager === null)) return { art: 'nytt_svar', grunn: 'uten_tall' };
+  const frister = godkjent.filter((f): f is FristIKravet => f.dager !== null && f.dager > 0);
+  const { trekker, uendret } = motForrigeVersjon(frister, [...forrige.values()]);
+  if (uendret) return null;
+  return { art: 'nytt_krav', innhold: { frister, ...(trekker.length ? { trekker } : {}) } };
+};

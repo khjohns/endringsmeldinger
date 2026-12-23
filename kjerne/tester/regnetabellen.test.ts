@@ -6,7 +6,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { enighetsveien } from '../kommandoer/handlinger.ts';
+import { utledJournal } from '../sakstyper/register.ts';
 import { rapporten, type Rapporten } from '../utledning/rapport.ts';
+import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, type Kjoering } from './kjoerer.ts';
@@ -127,6 +130,13 @@ const svaret = (svar: Data): Handling => ({
     { spor: 'forhold', navn: 'S2-g', resultat: 'godkjent' },
     { navn: 'S2-x', ...svar },
   ],
+});
+const fristsvaret = (mer: Data): Data => ({
+  spor: 'frist',
+  varsel_i_tide: true,
+  spesifisering_i_tide: true,
+  hindring: true,
+  ...mer,
 });
 const aksepten = (spor: string): Handling => ({
   handling: 'aksept',
@@ -498,13 +508,6 @@ describe('bestridelsen etter at totalentreprenøren har godtatt svaret (EO-U74, 
     svaret({ spor: 'vederlag', vurdering: 'avslaatt' }),
     aksepten('vederlag'),
   ];
-  const fristsvaret = (mer: Data): Data => ({
-    spor: 'frist',
-    varsel_i_tide: true,
-    spesifisering_i_tide: true,
-    hindring: true,
-    ...mer,
-  });
   const fristen: Handling[] = [
     ...dagene20(40),
     svaret(fristsvaret({ dager: 0 })),
@@ -610,17 +613,51 @@ describe('svaret «blir 0 dager» (EO-U73 ledd 2)', () => {
           { frist_id: 2, dager: 10 },
         ],
       }),
-      svaret({
-        spor: 'frist',
-        varsel_i_tide: true,
-        spesifisering_i_tide: true,
-        hindring: true,
-        frister: [foerste, andre],
-      }),
+      svaret(fristsvaret({ frister: [foerste, andre] })),
     ];
     const nullet = { dager: 0, blir_null: true };
     expect(await avvistAv(steg({ dager: 0 }, nullet))).toBe('INGEN_POST_BLIR_NULL');
     expect(await avvistAv(steg(nullet, { dager: 0 }))).toBeNull();
+  });
+});
+
+describe('partene er enige om svaret på fristen etter en ny kravversjon (KA-U92)', () => {
+  /** Veien etter et svar med `frister` på en KOE som bestrider en post på 20 dager. */
+  async function veien(frister: Data[]) {
+    const krevd = (dager: number) => ({
+      frister: frister.map((_, i) => ({ frist_id: i + 1, dager })),
+    });
+    // Uten utdypningen i punktet om hver frist setter klienten den under «Forbehold».
+    const utdypninger = Object.fromEntries(
+      ['Overtakelse', 'Mekanisk ferdigstillelse']
+        .slice(0, frister.length)
+        .map((navn) => [navn, 'Dagene er vurdert.'])
+    );
+    const k = await kjoert([
+      ...dagene20(40, krevd(40)),
+      svaret(fristsvaret({ frister, utdypninger })),
+      { ...fristkravet(2, 30, krevd(30)), navn: 'K2-f2' },
+    ]);
+    return enighetsveien(utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE), 'frist');
+  }
+  const nullet = { dager: 0, blir_null: true };
+
+  it.each([
+    ['skal bli 0 dager', [nullet]],
+    ['skal bli 0 dager, og en annen frist er godkjent', [nullet, { dager: 10 }]],
+  ])('fristen %s, så byggherren sender et nytt svar først (EO-U73 ledd 2)', async (_, frister) => {
+    expect(await veien(frister)).toMatchObject({ art: 'nytt_svar', grunn: 'blir_null' });
+  });
+
+  it('avslaget lar posten stå, så kravet trekkes (EO-U73 ledd 1)', async () => {
+    expect(await veien([{ dager: 0 }])).toMatchObject({ art: 'trekk' });
+  });
+
+  it('dagene kan kreves når de er færre enn i posten, og bekreftes ved sendingen (EO-U73 ledd 3)', async () => {
+    expect(await veien([{ dager: 15 }])).toMatchObject({
+      art: 'nytt_krav',
+      innhold: { frister: [{ frist_id: 1, dager: 15 }] },
+    });
   });
 });
 

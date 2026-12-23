@@ -4,6 +4,7 @@
  */
 
 import type { Forholdsresultat } from '../../regler/typer.ts';
+import type { Svar } from '../../typer.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { Sporsvisning } from '../../utledning/visning.ts';
 import { preklusjonPaaberopt } from './frysing.ts';
@@ -21,17 +22,21 @@ export const VISNING_I_FORHOLDET = {
   kravetErEtterspurt: () => false,
 } satisfies Sporsvisning;
 
-/** Byggherrens gjeldende svar på forholdet i sakslisten (#1022). */
+/** Byggherrens gjeldende svar på forholdet, eller avslaget som er godtatt etter en ny versjon (KA-U92). */
+const svaretSomGjelder = (u: Utledning): Svar | null =>
+  u.spor.forhold.gjeldendeSvar ?? (u.forholdAvvist ? u.spor.forhold.sisteSvar : null);
+
+/** Svaret på forholdet i sakslisten (`svaretSomGjelder`, #1022). */
 export interface ForholdetISakslisten {
   svar: { resultat: Forholdsresultat } | null;
 }
 
 export function forholdetISakslisten(u: Utledning): ForholdetISakslisten {
-  const g = u.spor.forhold.gjeldendeSvar?.standpunkter.find((p) => p.art === 'forhold');
+  const g = svaretSomGjelder(u)?.standpunkter.find((p) => p.art === 'forhold');
   return { svar: g?.art === 'forhold' ? { resultat: g.resultat } : null };
 }
 
-/** Byggherrens gjeldende svar på forholdet i rapporten (#3098, U-7 i BF-53). */
+/** Svaret på forholdet i rapporten (`svaretSomGjelder`, #3098, U-7 i BF-53). */
 export interface ForholdetIRapporten {
   /**
    * `subsidiaert` når byggherren prinsipalt påberoper at varselet etter punkt 32.2 kom for sent, så
@@ -42,7 +47,7 @@ export interface ForholdetIRapporten {
 
 export function forholdetIRapporten(u: Utledning): ForholdetIRapporten {
   const { svar } = forholdetISakslisten(u);
-  const g = u.spor.forhold.gjeldendeSvar;
+  const g = svaretSomGjelder(u);
   return {
     svar:
       svar && g

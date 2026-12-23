@@ -9,6 +9,7 @@
   },
   "kilder": [
     "KA-U52",
+    "KA-U92",
     "MM-U52",
     "MM-U59",
     "MM-U34",
@@ -53,6 +54,11 @@
       "dato": "2026-11-16",
       "forhold": "#1988, LV-U75",
       "hva": "LV-U52 er tatt ut av kildene, fordi LV-U75 opphever den. LV-U56 tok setningen om standpunktet bort for påberopelsen."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "KA-U92, #1651",
+      "hva": "D-1: totalentreprenøren kan godta byggherrens siste avslag også etter den nye versjonen, og saken lukkes. Visningen er ikke bygget (#3305)."
     }
   ],
   "bestilling": "BF-10.md"

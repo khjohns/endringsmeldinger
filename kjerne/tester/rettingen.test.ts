@@ -12,7 +12,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { datoenDetBleSendt, datoenSomGjelder } from '../utledning/dagene.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { varseletForNyttSvar } from '../utledning/varslene.ts';
+import { varseletFoerBrevet, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
 import { laastTekst } from '../kommandoer/skriving.ts';
@@ -605,6 +605,26 @@ describe('VS-U38: varselet etter punkt 32.2 er ikke senere enn påberopelsen ett
         'Den nye datoen for påberopelsen av forholdet, 27. september 2026, er før varselet etter punkt 32.2, som er oppgitt sendt 28. september 2026. Varselet kan ikke være sendt etter påberopelsen.',
     });
     expect(s.avvist('TE', retting(paaberopelsen, '2026-09-28'))).toBeNull();
+  });
+
+  it('en eldre påberopelse kan rettes til en dag før varselet, og er da det første varselet (#3285, MM-U63, VS-U86 punkt 6)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const varselet = utsagnet(s.send('TE', registrer('32.2', '2026-09-28')));
+    const lagtTil = (sendt: string) => ({
+      type: 'krav',
+      spor: 'forhold',
+      innhold: PAABEROPELSE.innhold,
+      sendt,
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    const eldre = kravet(s.send('TE', lagtTil('2026-09-27')));
+    expect(s.u().spor.forhold.kravUtenforRekken.map((k) => k.id)).toEqual([eldre]);
+    s.send('TE', retting(eldre, '2026-09-30'));
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '32.2')).toBe(varselet);
+    s.send('TE', retting(eldre, '2026-09-26'));
+    expect(varseletFoerBrevet(sakenNaa(s.u()), '32.2')).toBe(eldre);
   });
 
   it('brevet med rettingen av en påberopelse lagt til kaller den påberopelsen, ikke kravet (LV-U92, docs/sprak.md)', () => {
