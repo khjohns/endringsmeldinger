@@ -437,6 +437,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     const { kjernesak } = await saken(journal);
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       valg: reaktiv(valg),
       onbrevkontroll: () => {},
@@ -505,6 +506,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     v.frister[1]!.dager = '8';
     render(Fristkrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       valg: reaktiv(v),
       onbrevkontroll: () => {},
