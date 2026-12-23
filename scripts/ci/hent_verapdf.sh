@@ -7,7 +7,7 @@ set -euo pipefail
 
 versjon=1.28.2
 sum=687d4d8bcfec48c9f7e931cf78ed061f1eeccfba55d4cdc000ba9b4d8aa46ce6
-mappe="${VERAPDF_MAPPE:-$HOME/.cache/verapdf}"
+mappe="$HOME/.cache/verapdf"
 jar="$mappe/verapdf-$versjon.jar"
 kilde="https://repo1.maven.org/maven2/org/verapdf/apps/greenfield-apps/$versjon/greenfield-apps-$versjon.jar"
 

@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFHexString, PDFName, PDFString, type PDFDocument } from 'pdf-lib';
 import { sha256 } from './sjekksum.ts';
+import { iXml } from './xml.ts';
 
 /**
  * sRGB fra Little CMS 2.14 (`cmsCreate_sRGBProfile`), skrevet som ICC 4.2, den nyeste utgaven
@@ -24,11 +25,10 @@ export function fargeprofil(): Uint8Array {
   return (lestProfil = bytes);
 }
 
-const iXml = (tekst: string) =>
-  tekst.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const PROGRAM = 'Endringsmeldinger';
 
 /** Metadataene i XMP, med de samme verdiene som i `Info`. */
-function xmp(tittel: string, tidspunkt: Date, program: string): string {
+function xmp(tittel: string, tidspunkt: Date): string {
   const tid = tidspunkt.toISOString().replace(/\.\d+Z$/, 'Z');
   return `<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <x:xmpmeta xmlns:x="adobe:ns:meta/">
@@ -42,10 +42,10 @@ function xmp(tittel: string, tidspunkt: Date, program: string): string {
 <pdfaid:conformance>U</pdfaid:conformance>
 <dc:format>application/pdf</dc:format>
 <dc:title><rdf:Alt><rdf:li xml:lang="x-default">${iXml(tittel)}</rdf:li></rdf:Alt></dc:title>
-<xmp:CreatorTool>${iXml(program)}</xmp:CreatorTool>
+<xmp:CreatorTool>${PROGRAM}</xmp:CreatorTool>
 <xmp:CreateDate>${tid}</xmp:CreateDate>
 <xmp:ModifyDate>${tid}</xmp:ModifyDate>
-<pdf:Producer>${iXml(program)}</pdf:Producer>
+<pdf:Producer>${PROGRAM}</pdf:Producer>
 </rdf:Description>
 </rdf:RDF>
 </x:xmpmeta>
@@ -58,21 +58,22 @@ function xmp(tittel: string, tidspunkt: Date, program: string): string {
  */
 export async function lagreSomPdfA(
   pdf: PDFDocument,
-  { tittel, tidspunkt, program }: { tittel: string; tidspunkt: Date; program: string }
+  tittel: string,
+  tidspunkt: Date
 ): Promise<Uint8Array> {
   pdf.setTitle(tittel);
-  pdf.setProducer(program);
-  pdf.setCreator(program);
+  pdf.setProducer(PROGRAM);
+  pdf.setCreator(PROGRAM);
   pdf.setCreationDate(tidspunkt);
   pdf.setModificationDate(tidspunkt);
   const { context, catalog } = pdf;
   // XMP står ukomprimert, så et arkivsystem kan lese merkingen uten å pakke ut strømmen.
-  const metadata = context.stream(new TextEncoder().encode(xmp(tittel, tidspunkt, program)), {
+  const metadata = context.stream(new TextEncoder().encode(xmp(tittel, tidspunkt)), {
     Type: 'Metadata',
     Subtype: 'XML',
   });
   catalog.set(PDFName.of('Metadata'), context.register(metadata));
-  const profil = context.register(context.flateStream(fargeprofil(), { N: 3 }));
+  const profil = context.register(context.stream(fargeprofil(), { N: 3 }));
   catalog.set(
     PDFName.of('OutputIntents'),
     context.obj([

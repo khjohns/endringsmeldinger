@@ -80,6 +80,8 @@ type Skriftfil = {
   bytes: Uint8Array;
   /** Om skriften bygges inn som delmengde. */
   delmengde: boolean;
+  /** CFF-programmet i en skrift som bygges inn hel, når den har et. */
+  cff?: Uint8Array;
   tegnsett: ReturnType<typeof fontkit.create>;
 };
 
@@ -324,11 +326,20 @@ export function fraWoff(woff: Uint8Array): Uint8Array {
   return ut;
 }
 
-const les = (fil: URL, delmengde: boolean) => {
+type Tabeller = Partial<Record<string, { offset: number; length: number }>>;
+
+/** Tabellkatalogen fontkit har lest. Den står ikke i typene. */
+const tabellene = (font: fontkit.Font) =>
+  (font as unknown as { directory: { tables: Tabeller } }).directory.tables;
+
+const les = (fil: URL, delmengde: boolean): Skriftfil => {
   const filbytes = readFileSync(fil);
   const navn = filnavnI(fil);
   const bytes = navn.endsWith('.woff') ? fraWoff(filbytes) : filbytes;
-  return { fil: navn, sum: sha256(filbytes), bytes, delmengde, tegnsett: fontkit.create(bytes) };
+  const tegnsett = fontkit.create(bytes);
+  const tabell = delmengde ? undefined : tabellene(tegnsett)['CFF '];
+  const cff = tabell && bytes.subarray(tabell.offset, tabell.offset + tabell.length);
+  return { fil: navn, sum: sha256(filbytes), bytes, delmengde, tegnsett, cff };
 };
 
 let lesteReserver: Skrift[] | undefined;
@@ -439,7 +450,7 @@ type Delmengde = { glyf: Uint8Array[]; offset: number; _addGlyph(gid: number): n
  * del av fontkit, så delmengden kaster hvis den ikke finnes.
  */
 function medPartallsglyfer(font: fontkit.Font) {
-  if (!('glyf' in (font as unknown as { directory: { tables: object } }).directory.tables)) return;
+  if (!tabellene(font).glyf) return;
   const lag = font.createSubset.bind(font);
   font.createSubset = () => {
     const delmengde = lag() as unknown as Delmengde;
@@ -1197,23 +1208,8 @@ export async function settBrevPdf(
     ...Object.entries(tykke).map(([v, f]) => [alle[0].vekter[v as Skriftvekt], f] as const),
   ];
   for (const [s, innbygget] of hele)
-    if (s && innbygget && !s.delmengde && erOpenTypeMedCff(s.bytes))
-      medCffProgrammet(pdf, innbygget, s.bytes);
-  return lagreSomPdfA(pdf, { tittel, tidspunkt, program: 'Endringsmeldinger' });
-}
-
-const erOpenTypeMedCff = (bytes: Uint8Array) =>
-  bytes[0] === 0x4f && bytes[1] === 0x54 && bytes[2] === 0x54 && bytes[3] === 0x4f;
-
-/** Tabellen `CFF ` i et skriftprogram i OpenType. */
-function cffTabellen(program: Uint8Array): Uint8Array {
-  const v = new DataView(program.buffer, program.byteOffset, program.byteLength);
-  for (let p = 12; p < 12 + 16 * v.getUint16(4); p += 16)
-    if (v.getUint32(p) === 0x43464620) {
-      const fra = v.getUint32(p + 8);
-      return program.subarray(fra, fra + v.getUint32(p + 12));
-    }
-  throw new Error('OpenType-programmet har ingen CFF-tabell');
+    if (innbygget && s?.cff) medCffProgrammet(pdf, innbygget, s.cff);
+  return lagreSomPdfA(pdf, tittel, tidspunkt);
 }
 
 /**
@@ -1222,7 +1218,7 @@ function cffTabellen(program: Uint8Array): Uint8Array {
  * fontkit og skriver formen for TrueType (#1689). Hele OpenType-programmet er også lov, men
  * veraPDF 1.28.2 slår da opp glyfene med koden i StandardEncoding og melder at «t» mangler (#3318).
  */
-function medCffProgrammet(pdf: PDFDocument, skrift: PDFFont, bytes: Uint8Array) {
+function medCffProgrammet(pdf: PDFDocument, skrift: PDFFont, cff: Uint8Array) {
   const navn = PDFName.of;
   const type0 = pdf.context.lookup(skrift.ref, PDFDict);
   const cid = type0.lookup(navn('DescendantFonts'), PDFArray).lookup(0, PDFDict);
@@ -1234,10 +1230,7 @@ function medCffProgrammet(pdf: PDFDocument, skrift: PDFFont, bytes: Uint8Array) 
   cid.delete(navn('CIDToGIDMap'));
   beskrivelse.delete(navn('FontFile2'));
   beskrivelse.set(navn('FontFile3'), program);
-  pdf.context.assign(
-    program,
-    pdf.context.flateStream(cffTabellen(bytes), { Subtype: 'CIDFontType0C' })
-  );
+  pdf.context.assign(program, pdf.context.flateStream(cff, { Subtype: 'CIDFontType0C' }));
 }
 
 const latin1 = new TextDecoder('latin1');
