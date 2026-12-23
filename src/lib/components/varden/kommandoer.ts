@@ -813,13 +813,22 @@ export function rettingen(v: Korrigeringsvalg, gjelder: string) {
   };
 }
 
+/** Utkastet til den nye versjonen av påberopelsen (BF-10). */
+export interface Versjonsvalg {
+  tekst: string;
+  vedlegg: Kjernevedlegg[];
+}
+
 /**
  * TEs nye versjon av påberopelsen (BF-10, KA-U52): kategoriene og endringsordren står som i
  * gjeldende versjon (GR-U40 punkt 7), datoen er TEs siste opplysning, også etter en korrigering
  * (MM-U59 punkt 10, #1617), og teksten er utdypningen (S-3 i BF-10). Kjernen avviser en annen
  * dato og en annen kategori.
  */
-export function nyVersjonAvPaaberopelsen(u: Utledning, tekst: string) {
+export function nyVersjonAvPaaberopelsen(
+  u: Utledning,
+  { tekst, vedlegg }: Versjonsvalg = { tekst: '', vedlegg: [] }
+) {
   const gjeldende = u.spor.forhold.gjeldendeKrav?.innhold ?? {};
   const innhold: Record<string, unknown> = Object.fromEntries(
     Object.entries(gjeldende).filter(([felt]) =>
@@ -835,6 +844,7 @@ export function nyVersjonAvPaaberopelsen(u: Utledning, tekst: string) {
     spor: 'forhold' as const,
     innhold,
     ...(utdypning ? { utdypning } : {}),
+    ...(vedlegg.length ? { dokumentasjon: vedlegg.map((v) => v.vedlegg_id) } : {}),
   };
 }
 

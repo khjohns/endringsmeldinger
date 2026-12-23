@@ -81,12 +81,13 @@ export interface VedleggForNySak {
 }
 
 /**
- * Grensen for vedleggene i et skjema i en sak som finnes. Et vedlegg i mellomlageret som ikke
- * bindes av kommandoen, blir liggende til det ryddes.
+ * Grensen for vedleggene i et skjema i en sak som finnes. Uten `slett` blir et vedlegg som ikke
+ * bindes av kommandoen, liggende i mellomlageret.
  */
 export const vedleggsgrense = (
-  lastOpp: (fil: File) => Promise<Kjernevedlegg>
-): VedleggForNySak => ({ lastOpp, slett: async () => {} });
+  lastOpp: VedleggForNySak['lastOpp'],
+  slett: VedleggForNySak['slett'] = async () => {}
+): VedleggForNySak => ({ lastOpp, slett });
 
 /**
  * Grensen skjemaet sender gjennom, som `send?` i `lagKjernesak`. Den gir saken som ble

@@ -126,6 +126,7 @@
     type Varselsvalg,
     type Varslenesvalg,
     type Varselbrevvalg,
+    type Versjonsvalg,
   } from './kommandoer';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
@@ -137,6 +138,7 @@
     brevene,
     ulesteBrev,
     brevet,
+    brevinnholdene,
     brevITraaden,
     type Brevet,
     datoopplysningene,
@@ -339,7 +341,7 @@
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     retting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
-    nyversjon: (): string | null => null,
+    nyversjon: (): Versjonsvalg | null => null,
     paaberopelse: (): Utfylling | null => null,
     // Ett utkast per varsel som står alene, med varselet som nøkkel (G-9 i BF-14).
     varselsvar: (): Record<string, Varselsvalg> => ({}),
@@ -904,10 +906,14 @@
     nyversjon: {
       noekler: ['krav:forhold'],
       // Uten påberopelse i saken er det den første, i skjemaet `paaberopelse` (#2680).
-      aapne: () =>
-        aapneUtkast({ art: u?.spor.forhold.gjeldendeKrav ? 'nyversjon' : 'paaberopelse' }),
+      aapne: () => {
+        const krav = u?.spor.forhold.gjeldendeKrav;
+        if (u && krav) utkastene.nyversjon ??= nyttVersjonsutkast(u, krav.dokument);
+        aapneUtkast({ art: krav ? 'nyversjon' : 'paaberopelse' });
+      },
       vises: (a) =>
         a.art === 'nyversjon' &&
+        !!utkastene.nyversjon &&
         valgt === 'forhold' &&
         kjernesak.handlinger.includes('krav:forhold') &&
         !!u?.spor.forhold.gjeldendeKrav,
@@ -1308,6 +1314,12 @@
     return { gjelder: b?.id ?? '', tittel: '', tekst: '', vedlegg: [] };
   }
 
+  /** Teksten står slik den sist ble sendt (S-3 B i BF-10), og vedleggene følger ikke med (U-8). */
+  const nyttVersjonsutkast = (u: Utledning, dokument: string): Versjonsvalg => ({
+    tekst: brevinnholdene(u).get(dokument)?.utdypning ?? '',
+    vedlegg: [],
+  });
+
   /**
    * Svaret innlegget ikke endrer, og det parten fortsatt kan gjøre (U-3, D-4, D-10). Svaret er det
    * gjeldende i sporet til brevet innlegget viser til (G-7), det første sporet som har et svar.
@@ -1442,33 +1454,37 @@
 {/snippet}
 
 {#snippet nyversjon(u: Utledning)}
-  <Paaberopelsesversjon
-    {kjernesak}
-    {u}
-    bind:tekst={utkastene.nyversjon}
-    onforkast={() => forkastUtkast('nyversjon')}
-    onbrevkontroll={(k) => {
-      const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
-      const kravet = brev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument);
-      melding = null;
-      tilArbeid({
-        art: 'kontroll',
-        versjon: kjernesak.versjon,
-        ...k,
-        sendTekst: NYVERSJON.sendTekst,
-        tilbakeTil: NYVERSJON.tilbakeTil,
-        svarerPaa: svaret ?? null,
-        henvisning: BREVKONTROLL.viserTil,
-        relasjoner: [
-          ...(kravet ? [forrigeBrev(NYVERSJON.forrigeBrevet(kravet), kravet)] : []),
-          ...(svaret ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }] : []),
-        ],
-        kvittering: NYVERSJON.kvittering,
-        tilbake: { art: 'nyversjon' },
-        utkastet: null,
-      });
-    }}
-  />
+  {#if utkastene.nyversjon}
+    <Paaberopelsesversjon
+      {kjernesak}
+      {u}
+      bind:valg={utkastene.nyversjon}
+      onforkast={() => forkastUtkast('nyversjon')}
+      onbrevkontroll={(k) => {
+        const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
+        const kravet = brev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument);
+        melding = null;
+        tilArbeid({
+          art: 'kontroll',
+          versjon: kjernesak.versjon,
+          ...k,
+          sendTekst: NYVERSJON.sendTekst,
+          tilbakeTil: NYVERSJON.tilbakeTil,
+          svarerPaa: svaret ?? null,
+          henvisning: BREVKONTROLL.viserTil,
+          relasjoner: [
+            ...(kravet ? [forrigeBrev(NYVERSJON.forrigeBrevet(kravet), kravet)] : []),
+            ...(svaret
+              ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }]
+              : []),
+          ],
+          kvittering: NYVERSJON.kvittering,
+          tilbake: { art: 'nyversjon' },
+          utkastet: null,
+        });
+      }}
+    />
+  {/if}
 {/snippet}
 
 {#snippet paaberopelse(u: Utledning)}

@@ -80,6 +80,7 @@
       hent: demosak.hent,
       send: demosak.send,
       lastOppVedlegg: demosak.lastOppVedlegg,
+      slettVedlegg: demosak.slettVedlegg,
     });
     void kjernesak.last();
     return kjernesak;
