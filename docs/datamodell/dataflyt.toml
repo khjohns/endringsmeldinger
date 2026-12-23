@@ -334,7 +334,9 @@ i samme transaksjon, uten jobb for en ny topic. En topic fra BH gir ingen sak
 (KT-U7). Hver hendelse får ett utfall i `koe.innkommende_behandling`, med boardet
 topicen ble slått opp på. Svarer ikke Catenda eller basen, lagres forsøket i
 `koe.innkommende_forsoek`, og hendelsen venter før neste forsøk, lenger for hvert
-forsøk (#963). Kommentaren tilbake til topicen er C23."""
+forsøk (#963). En uventet feil prøves igjen på samme måte, og gir utfallet `feilet` når
+forsøkene er brukt opp. Driften kan da starte hendelsen på nytt (#3407). Kommentaren
+tilbake til topicen er C23."""
 funn = []
 belegg = "L 19.10: `server/hendelser.ts`, `server/jobber.ts`, `database/migrasjoner/20261020130000_innkommende_behandling.sql` og `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. L 22.10: `database/migrasjoner/20261022180000_tittel_kan_ikke_vises.sql`. L 08.11: `medToken` og `Integrasjonsnokkel` i `server/catenda.ts`."
 
@@ -455,7 +457,9 @@ beskrivelse = """
 Utfallet `sak_opprettet` gir en kommentar om at saken er opprettet, med lenke til saken (KT-U12).
 `topic_fra_bh` (KT-U7) og `sakstype_ikke_stoettet` (arbeidsvalget under OV-U1 i #819)
 gir en kommentar om hvorfor ingen sak er opprettet. `tittel_kan_ikke_vises` gir en
-kommentar med tegnene som må endres, men ikke når topicen har fått en sak (#1138). Kommentarene på topicen leses
+kommentar med tegnene som må endres, men ikke når topicen har fått en sak (#1138). `feilet` gir
+en kommentar om at saken ikke er opprettet på grunn av en teknisk feil, med samme unntak
+(#3407). Kommentarene på topicen leses
 først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny; da gir et
 nytt forsøk etter et tapt svar én kommentar. Forfatteren må være integrasjonens
 e-post, så en annen kan ikke hindre kommentaren ved å skrive teksten først. Uten

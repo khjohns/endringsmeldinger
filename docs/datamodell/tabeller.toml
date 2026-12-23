@@ -843,12 +843,14 @@ tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen re
 den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes.
 Hendelsene behandles av `server/hendelser.ts`, og utfallet står i
 `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene
-til forespørselen som først la hendelsen i innboksen (#1805)."""
-lagres_fra = "`koe_api.motta_hendelse`, kalt av webhooken i `server/webhook.ts`."
+til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med
+utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til:
+`opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til driften (#3407)."""
+lagres_fra = "`koe_api.motta_hendelse`, kalt av webhooken i `server/webhook.ts`, og `koe_api.start_innkommende_paa_nytt`, kalt av driften."
 fra_catenda = "Ja, ID-ene og hendelsestypen er Catendas."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Nei. Navnet og e-postadressen til forfatteren i Catenda fjernes før lagringen (#940)."
-skrivere = ["database/migrasjoner/20261119180000_korrelasjon_i_driftsloggen.sql (`koe_api.motta_hendelse`, kalt fra `server/webhook.ts`)"]
+skrivere = ["database/migrasjoner/20261119180000_korrelasjon_i_driftsloggen.sql (`koe_api.motta_hendelse`, kalt fra `server/webhook.ts`)", "database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.start_innkommende_paa_nytt`, kalt av driften)"]
 funn = ["INT-01", "INT-02"]
 belegg = "L 19.10: migrasjonen. K 19.10 og 22.12: `server/tester/webhook.test.ts`."
 
@@ -873,14 +875,15 @@ endres eller slettes; kommentaren tilbake til topicen (W-1b.2) står i
 tittelen som PDF-en av brevet ikke kan vise, får `tittel_kan_ikke_vises` med tegnene i
 `melding`, og en senere endring av topicen er da et nytt forsøk på opprettelsen,
 til topicen har fått en sak (`koe_api.tittel_avvist_for_topic`, arbeidsvalgene 22.10
-i #1138)."""
+i #1138). `feilet` lagres først ved uventet feil nummer 24, om lag 17 timer etter den første;
+de før er forsøk i `koe.innkommende_forsoek`. Driften kan da starte hendelsen på nytt (#3407)."""
 lagres_fra = "`koe_api.registrer_behandling`, kalt av `behandleEnHendelse` i `server/jobber.ts` med utfallet fra `server/hendelser.ts`."
 fra_catenda = "Delvis. ID-en til topicen er Catendas."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Nei. `melding` er en fast feiltekst fra serveren, for `tittel_kan_ikke_vises` med tegnene fra topicens tittel."
-skrivere = ["database/migrasjoner/20261023120000_behandlingens_board.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`)"]
+skrivere = ["database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`)"]
 funn = []
-belegg = "L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`."
+belegg = "L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`. L 23.12: `database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql`."
 
 [[tabell]]
 navn = "koe.innkommende_forsoek"
@@ -893,14 +896,16 @@ Forsøkene uten utfall for en hendelse i innboksen (W-1b.2, #819), med steget:
 Hendelsen venter da før neste forsøk, lenger for hvert forsøk (30 s, dobbelt for
 hvert, høyst en time), og løkka går videre, så én hendelse ikke stenger innboksen
 (#963). `topic_ikke_funnet` merker forsøkene der Catenda ikke fant topicen; bare de
-teller mot grensen for `ugyldig_hendelse`. `koe_api.neste_innkommende` og
+teller mot grensen for `ugyldig_hendelse`. `uventet` merker forsøkene som feilet av en annen grunn
+enn Catenda eller basen, og teller mot grensen for `feilet` (#3407). `koe_api.neste_innkommende` og
 `koe_api.neste_kommentar` hopper over en hendelse som venter. Kjøretiden har ingen
-rett på tabellen og skriver med `koe_api.registrer_innkommende_forsoek`. Raden kan ikke endres eller slettes."""
-lagres_fra = "`koe_api.registrer_innkommende_forsoek`, kalt av `behandleEnHendelse` og `skrivEnKommentar` i `server/jobber.ts`."
+rett på tabellen og skriver med `koe_api.registrer_innkommende_forsoek` og, for en uventet feil,
+`koe_api.registrer_behandling`. Raden kan ikke endres eller slettes."""
+lagres_fra = "`koe_api.registrer_innkommende_forsoek`, kalt av `behandleEnHendelse` og `skrivEnKommentar` i `server/jobber.ts`, og `koe_api.registrer_behandling`, kalt av `behandleEnHendelse`."
 fra_catenda = "Delvis. `melding` kan være feilmeldingen fra Catenda."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata."
-skrivere = ["database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`)"]
+skrivere = ["database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`)", "database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`)"]
 funn = []
 belegg = "L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`."
 

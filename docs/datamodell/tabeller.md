@@ -696,24 +696,24 @@ Sakens topic i Catenda, med boardet og topicens løpenummer i prosjektet (`bimsy
 
 ### `koe.innkommende_hendelse`
 
-Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilden, `event.id` og `event.type` før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Av kroppen lagres bare hendelsen og ID-ene til topicen, boardet og Catenda-prosjektet, etter listen `LAGREDE_FELT` i `server/webhook.ts` (#940). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805).
+Innboksen for webhooken fra Catenda (W-1a, #819). Hver hendelse lagres med kilden, `event.id` og `event.type` før svaret 200, og samme ID fra samme kilde lagres én gang (INT-02). Av kroppen lagres bare hendelsen og ID-ene til topicen, boardet og Catenda-prosjektet, etter listen `LAGREDE_FELT` i `server/webhook.ts` (#940). Prosjektet og saken er ikke avgjort ved mottaket, så tabellen har ingen `prosjekt_id` og ingen radsikkerhet; kjøretiden har ingen rett på den og skriver med `koe_api.motta_hendelse`. Raden kan ikke endres eller slettes. Hendelsene behandles av `server/hendelser.ts`, og utfallet står i `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til: `opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til driften (#3407).
 
 | Felt | Innhold |
 | --- | --- |
 | Type | teknisk |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe_api.motta_hendelse`, kalt av webhooken i `server/webhook.ts`. |
+| Hvor fra appen lagres og redigeres | `koe_api.motta_hendelse`, kalt av webhooken i `server/webhook.ts`, og `koe_api.start_innkommende_paa_nytt`, kalt av driften. |
 | Data fra Catenda | Ja, ID-ene og hendelsestypen er Catendas. Dataflyt: fra Catenda i C21 (arket Dataflyt). |
-| Relasjoner | Nøkler: primærnøkkel (id); unik indeks (kilde, hendelse_id). Vises til fra: koe.innkommende_behandling.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.innkommende_forsoek.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.toemmingsvern.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (id); unik indeks (kilde, hendelse_id). Viser til: opprinnelig_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.innkommende_behandling.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.innkommende_forsoek.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION); koe.toemmingsvern.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. Navnet og e-postadressen til forfatteren i Catenda fjernes før lagringen (#940). |
-| Skrives av | database/migrasjoner/20261119180000_korrelasjon_i_driftsloggen.sql (`koe_api.motta_hendelse`, kalt fra `server/webhook.ts`) |
+| Skrives av | database/migrasjoner/20261119180000_korrelasjon_i_driftsloggen.sql (`koe_api.motta_hendelse`, kalt fra `server/webhook.ts`); database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.start_innkommende_paa_nytt`, kalt av driften) |
 | Funn | INT-01, INT-02 |
 | Belegg | L 19.10: migrasjonen. K 19.10 og 22.12: `server/tester/webhook.test.ts`. |
 
 ### `koe.innkommende_behandling`
 
-Utfallet for hver hendelse i innboksen, én rad når behandlingen er ferdig (W-1b.1, #819). En hendelse uten rad er ikke behandlet. Bare en ny topic laget av TE gir en sak, med topicens tittel (KT-U6); en topic fra BH gir ingen sak (KT-U7), og heller ikke en topic som alt hører til en sak eller er laget av integrasjonen (#741 punkt 17). Saken og prosjektet står bare når utfallet er `sak_opprettet`, og prosjektet når koblingen til Catenda-prosjektet og boardet ga det. Kjøretiden har ingen rett på tabellen og skriver med `koe_api.registrer_behandling`. Boardet topicen ble slått opp på, står med utfallet, så kommentaren skrives på samme board; prosedyren godtar bare topicboardet til prosjektet med utfallet, eller boardet i topickoblingen til saken med utfallet (punkt 8 i #972). Raden kan ikke endres eller slettes; kommentaren tilbake til topicen (W-1b.2) står i `koe.topic_kommentar` og endrer ikke utfallet. En topic fra TE med et tegn i tittelen som PDF-en av brevet ikke kan vise, får `tittel_kan_ikke_vises` med tegnene i `melding`, og en senere endring av topicen er da et nytt forsøk på opprettelsen, til topicen har fått en sak (`koe_api.tittel_avvist_for_topic`, arbeidsvalgene 22.10 i #1138).
+Utfallet for hver hendelse i innboksen, én rad når behandlingen er ferdig (W-1b.1, #819). En hendelse uten rad er ikke behandlet. Bare en ny topic laget av TE gir en sak, med topicens tittel (KT-U6); en topic fra BH gir ingen sak (KT-U7), og heller ikke en topic som alt hører til en sak eller er laget av integrasjonen (#741 punkt 17). Saken og prosjektet står bare når utfallet er `sak_opprettet`, og prosjektet når koblingen til Catenda-prosjektet og boardet ga det. Kjøretiden har ingen rett på tabellen og skriver med `koe_api.registrer_behandling`. Boardet topicen ble slått opp på, står med utfallet, så kommentaren skrives på samme board; prosedyren godtar bare topicboardet til prosjektet med utfallet, eller boardet i topickoblingen til saken med utfallet (punkt 8 i #972). Raden kan ikke endres eller slettes; kommentaren tilbake til topicen (W-1b.2) står i `koe.topic_kommentar` og endrer ikke utfallet. En topic fra TE med et tegn i tittelen som PDF-en av brevet ikke kan vise, får `tittel_kan_ikke_vises` med tegnene i `melding`, og en senere endring av topicen er da et nytt forsøk på opprettelsen, til topicen har fått en sak (`koe_api.tittel_avvist_for_topic`, arbeidsvalgene 22.10 i #1138). `feilet` lagres først ved uventet feil nummer 24, om lag 17 timer etter den første; de før er forsøk i `koe.innkommende_forsoek`. Driften kan da starte hendelsen på nytt (#3407).
 
 | Felt | Innhold |
 | --- | --- |
@@ -724,24 +724,24 @@ Utfallet for hver hendelse i innboksen, én rad når behandlingen er ferdig (W-1
 | Relasjoner | Nøkler: primærnøkkel (innkommende_hendelse_id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION); (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_behandling_id (fremmednøkkel, ON DELETE NO ACTION); koe.topic_kommentar.innkommende_hendelse_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er en fast feiltekst fra serveren, for `tittel_kan_ikke_vises` med tegnene fra topicens tittel. |
-| Skrives av | database/migrasjoner/20261023120000_behandlingens_board.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, innført i `20261020130000_innkommende_behandling.sql`, kalt fra `server/jobber.ts`) |
 | Funn | — |
-| Belegg | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`. |
+| Belegg | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`, `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql` og `server/hendelser.ts`. L 23.10: `database/migrasjoner/20261023120000_behandlingens_board.sql`. L 23.12: `database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql`. |
 
 ### `koe.innkommende_forsoek`
 
-Forsøkene uten utfall for en hendelse i innboksen (W-1b.2, #819), med steget: `behandling` eller `kommentar`. Et forsøk lagres når Catenda eller basen ikke svarte. Hendelsen venter da før neste forsøk, lenger for hvert forsøk (30 s, dobbelt for hvert, høyst en time), og løkka går videre, så én hendelse ikke stenger innboksen (#963). `topic_ikke_funnet` merker forsøkene der Catenda ikke fant topicen; bare de teller mot grensen for `ugyldig_hendelse`. `koe_api.neste_innkommende` og `koe_api.neste_kommentar` hopper over en hendelse som venter. Kjøretiden har ingen rett på tabellen og skriver med `koe_api.registrer_innkommende_forsoek`. Raden kan ikke endres eller slettes.
+Forsøkene uten utfall for en hendelse i innboksen (W-1b.2, #819), med steget: `behandling` eller `kommentar`. Et forsøk lagres når Catenda eller basen ikke svarte. Hendelsen venter da før neste forsøk, lenger for hvert forsøk (30 s, dobbelt for hvert, høyst en time), og løkka går videre, så én hendelse ikke stenger innboksen (#963). `topic_ikke_funnet` merker forsøkene der Catenda ikke fant topicen; bare de teller mot grensen for `ugyldig_hendelse`. `uventet` merker forsøkene som feilet av en annen grunn enn Catenda eller basen, og teller mot grensen for `feilet` (#3407). `koe_api.neste_innkommende` og `koe_api.neste_kommentar` hopper over en hendelse som venter. Kjøretiden har ingen rett på tabellen og skriver med `koe_api.registrer_innkommende_forsoek` og, for en uventet feil, `koe_api.registrer_behandling`. Raden kan ikke endres eller slettes.
 
 | Felt | Innhold |
 | --- | --- |
 | Type | teknisk |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe_api.registrer_innkommende_forsoek`, kalt av `behandleEnHendelse` og `skrivEnKommentar` i `server/jobber.ts`. |
+| Hvor fra appen lagres og redigeres | `koe_api.registrer_innkommende_forsoek`, kalt av `behandleEnHendelse` og `skrivEnKommentar` i `server/jobber.ts`, og `koe_api.registrer_behandling`, kalt av `behandleEnHendelse`. |
 | Data fra Catenda | Delvis. `melding` kan være feilmeldingen fra Catenda. Dataflyt: fra Catenda i C22, C23 (arket Dataflyt). |
 | Relasjoner | Nøkler: primærnøkkel (id). Viser til: innkommende_hendelse_id → koe.innkommende_hendelse.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.innkommende_forsoek_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Nei. `melding` er feilklassen og meldingen fra Catenda eller basen, uten saksdata. |
-| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql (`koe_api.registrer_innkommende_forsoek`, kalt fra `server/jobber.ts`); database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql (`koe_api.registrer_behandling`, kalt fra `server/jobber.ts`) |
 | Funn | — |
 | Belegg | L 19.10: migrasjonen, `server/hendelser.ts` og `server/jobber.ts`. |
 
