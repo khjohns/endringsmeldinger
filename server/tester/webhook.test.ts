@@ -105,7 +105,7 @@ describe('oppsettet av webhooken', () => {
     };
     expect(grense()).toBe(100);
     expect(grense('3')).toBe(3);
-    for (const ugyldig of ['0', '-1', '2.5', 'mange', ''])
+    for (const ugyldig of ['0', '-1', '2.5', 'mange', '', '0x3C', '1e3', ' 60', '+60'])
       expect(() => grense(ugyldig)).toThrow(/RATE_LIMIT_WEBHOOK/);
   });
 });

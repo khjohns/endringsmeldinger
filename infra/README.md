@@ -81,11 +81,14 @@ gjør tre ting i denne rekkefølgen, og stopper utrullingen når ett av dem feil
 
 1. Kontrollerer at `BILDETAG` er lik `HEAD` og at arbeidstreet er rent, så basen og bildene
    svarer til samme commit. Det gjelder også en ny provisjonering der bildene finnes.
-2. Anvender migrasjonene med `npm run migrer` (krever `npm ci` og Node 22.19 eller nyere).
+2. Anvender migrasjonene med `npm run migrer:utrulling` (krever `npm ci` og Node 22.19 eller nyere).
    Tilkoblingsstrengen lages av `SQL_SERVER_FQDN` og `SQL_DATABASE` i `azd env`, med
    `Authentication=Active Directory Integrated`, så `mssql` logger inn som identiteten som
    kjører (`DefaultAzureCredential`). Den inneholder ingen hemmelighet og skrives ikke ut. En
-   annen streng kan settes med `azd env set KOE_MIGRERING_TILKOBLING ...`.
+   annen streng, for eksempel med en annen innlogging, kan settes med
+   `azd env set KOE_MIGRERING_TILKOBLING ...`. Tjeneren og basen skrives ut før migreringen.
+   Går strengen til en annen tjener eller base enn `SQL_SERVER_FQDN` og `SQL_DATABASE`,
+   stopper utrullingen.
 3. Bygger bildene som mangler i ACR med den nye taggen.
 
 Deretter ruller Bicep ut en ny revisjon av Container App-en. Basen migreres altså før den
@@ -160,8 +163,11 @@ repoet:
 
 3. **Rollene i Azure** for tjenesteprinsipalen til identiteten, på ressursgruppen:
    «Contributor» (ressursene og `az acr build`) og «Role Based Access Control
-   Administrator» (rolletildelingene i `main.bicep`). Begrens gjerne den siste til rollene
-   `AcrPull` og «Key Vault Secrets User».
+   Administrator» (rolletildelingene i `main.bicep`). Den siste gis med vilkåret i
+   [`vilkaar-rolletildeling.txt`](vilkaar-rolletildeling.txt), så identiteten bare kan tildele
+   og fjerne rollene `AcrPull` og «Key Vault Secrets User». Uten vilkåret kan den gi seg selv
+   og andre en hvilken som helst rolle på ressursgruppen. Tildeler
+   `main.bicep` en ny rolle, legges ID-en inn i vilkåret, og rollen til identiteten gis på nytt.
 
    For en appregistrering opprettes tjenesteprinsipalen først (objekt-ID-en på
    applikasjonssiden i Entra er applikasjonens ID, ikke tjenesteprinsipalens):
@@ -176,7 +182,15 @@ repoet:
 
    ```sh
    az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role Contributor --scope <ressursgruppens ID>
-   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID>
+   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --condition "$(cat infra/vilkaar-rolletildeling.txt)" --condition-version "2.0"
+   ```
+
+   Er rollen alt gitt, viser denne kommandoen om den har vilkåret. En tom `vilkaar` betyr at
+   den er gitt uten. Fjern den da med `az role assignment delete --ids <id>`, og gi den på nytt
+   med kommandoen over:
+
+   ```sh
+   az role assignment list --assignee <tjenesteprinsipal-objekt-ID> --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --include-inherited --query "[].{id:id, scope:scope, vilkaar:condition}"
    ```
 
 4. **Basen.** Legg tjenesteprinsipalen (`<tjenesteprinsipal-objekt-ID>`) inn i

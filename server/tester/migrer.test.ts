@@ -159,6 +159,74 @@ describe('kommandolinjeverktøyet uten SQL Server (#2683)', () => {
     expect(p.utdata()).not.toContain(hemmelighet);
   }, 30_000);
 
+  describe('ved en utrulling (#3335)', () => {
+    const TJENER = 'sql-koe-test.database.windows.net';
+    const hemmelighet = 'HemmeligUtrulling31';
+    const kjoerUtrulling = (tilkobling: string, tillegg: Record<string, string> = {}) =>
+      kjoer(
+        ['--utrulling', lagMappe({ '20260101000000_a.sql': 'SELECT 1' })],
+        rentMiljoe({
+          SQL_SERVER_FQDN: TJENER,
+          SQL_DATABASE: 'koe',
+          KOE_MIGRERING_TILKOBLING: `${tilkobling};User Id=migrering;Password=${hemmelighet};Encrypt=false`,
+          ...tillegg,
+        })
+      );
+
+    it.each([
+      ['en annen base', `Server=tcp:${TJENER},1433;Database=koe-prod`, TJENER, 'koe-prod'],
+      [
+        'en annen tjener',
+        'Data Source=sql-prod.database.windows.net;Initial Catalog=koe',
+        'sql-prod.database.windows.net',
+        'koe',
+      ],
+      ['en annen port', `Server=${TJENER},1434;Database=koe`, `${TJENER},1434`, 'koe'],
+      ['ingen base', `Server=${TJENER}`, TJENER, ''],
+    ])(
+      'stopper før tilkoblingen når strengen går til %s',
+      async (_, tilkobling, tjener, base) => {
+        const p = kjoerUtrulling(tilkobling);
+        expect((await p.avsluttet).kode).toBe(1);
+        const linjer = logglinjer(p.utdata());
+        expect(linjer).toHaveLength(1);
+        expect(linjer[0]).toMatchObject({
+          nivaa: 'warn',
+          sted: 'KOE_MIGRERING_TILKOBLING går til en annen base enn den som rulles ut',
+          tjener,
+          base,
+          ventet_tjener: TJENER,
+          ventet_base: 'koe',
+        });
+        expect(p.utdata()).not.toContain(hemmelighet);
+      },
+      30_000
+    );
+
+    it('stopper når tjeneren og basen som rulles ut, ikke er kjent', async () => {
+      const p = kjoerUtrulling(`Server=${TJENER};Database=koe`, { SQL_SERVER_FQDN: '' });
+      expect((await p.avsluttet).kode).toBe(1);
+      expect(logglinjer(p.utdata()).map((l) => l.sted)).toEqual([
+        'SQL_SERVER_FQDN og SQL_DATABASE må være satt ved en utrulling',
+      ]);
+    }, 30_000);
+
+    // Den ukrypterte forbindelsen avvises etter kontrollen, så testen kobler ikke til noe.
+    it('skriver tjeneren og basen og går videre når strengen går til basen som rulles ut', async () => {
+      const p = kjoerUtrulling(`Server=tcp:${TJENER.toUpperCase()},1433;Database=KOE`);
+      expect((await p.avsluttet).kode).toBe(1);
+      const linjer = logglinjer(p.utdata());
+      expect(linjer[0]).toMatchObject({
+        nivaa: 'info',
+        sted: 'Migrerer basen som rulles ut',
+        tjener: TJENER.toUpperCase(),
+        base: 'KOE',
+      });
+      expect(linjer[1]).toMatchObject({ sted: 'Forbindelsen til SQL Server er ikke sikret' });
+      expect(p.utdata()).not.toContain(hemmelighet);
+    }, 30_000);
+  });
+
   it('lekker ikke en ugyldig tilkoblingsstreng når den avvises av parseren', async () => {
     const m = lagMappe({ '20260101000000_a.sql': 'SELECT 1' });
     const hemmelighet = 'UgyldigStrengHemmelighet77';

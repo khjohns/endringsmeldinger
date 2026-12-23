@@ -22,7 +22,8 @@
 		"format": "prettier --write .",
 		"prepare": "husky",
 		"server": "node server/start.ts",
-		"migrer": "node server/migrer.ts"
+		"migrer": "node server/migrer.ts",
+		"migrer:utrulling": "node server/migrer.ts --utrulling"
 	},
 	"lint-staged": {
 		"*": "prettier --write --ignore-unknown"
