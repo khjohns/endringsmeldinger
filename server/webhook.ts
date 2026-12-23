@@ -16,6 +16,7 @@ import type { AapenRute, Svar } from './rutetyper.ts';
 import { erObjekt } from '../kjerne/format/skjema.ts';
 import { catendaId } from './autorisasjon.ts';
 import { sql, utenKontekst, type Pool as Datalag } from './datalag.ts';
+import { heltallFraTekst } from './heltall.ts';
 import { feilsvar, FOR_STOR, lesInntil, ugyldig } from './inngang.ts';
 import { likeIKonstantTid } from './sjekksum.ts';
 
@@ -79,8 +80,8 @@ function hemmelighetFra(miljoe: NodeJS.ProcessEnv, variabel: string): string {
  */
 export function webhookFraMiljoe(miljoe: NodeJS.ProcessEnv = process.env): Webhook {
   const hemmelighet = hemmelighetFra(miljoe, 'WEBHOOK_SECRET_PATH');
-  const perMinutt = Number(miljoe.RATE_LIMIT_WEBHOOK ?? '100');
-  if (!Number.isInteger(perMinutt) || perMinutt < 1)
+  const perMinutt = heltallFraTekst(miljoe.RATE_LIMIT_WEBHOOK ?? '100');
+  if (perMinutt === null || perMinutt < 1)
     throw new Error('RATE_LIMIT_WEBHOOK må være et heltall ≥ 1');
   let forrige: Webhook['forrige'];
   if (miljoe.WEBHOOK_SECRET_PATH_FORRIGE)

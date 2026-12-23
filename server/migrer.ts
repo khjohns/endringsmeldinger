@@ -3,6 +3,11 @@
  *
  *   KOE_MIGRERING_TILKOBLING=… npm run migrer
  *   KOE_MIGRERING_TILKOBLING=… node server/migrer.ts [mappe]
+ *   npm run migrer:utrulling
+ *
+ * Med `--utrulling`, som hookene i `infra/` bruker, skrives tjeneren og basen ut før
+ * migreringen, og verktøyet stopper når de ikke er `SQL_SERVER_FQDN` og `SQL_DATABASE`
+ * fra utdataene til utrullingen (#3335).
  *
  * `KOE_MIGRERING_TILKOBLING` er tilkoblingsstrengen til basen som skal migreres,
  * som databaseeieren `dbo` (#564). Med `Authentication=Active Directory Integrated`
@@ -51,8 +56,46 @@ function migreringsfelter(feil: MigreringAvvist, filnavnPerVersjon: Map<string, 
   };
 }
 
+const STANDARDPORT = 1433;
+
+/** Tjeneren tilkoblingen går til, med porten og instansen når de ikke er standard. */
+function tjeneren({ server, port, options }: sql.config): string {
+  const instans = options?.instanceName ? `\\${options.instanceName}` : '';
+  const avvikendePort = port !== undefined && port !== STANDARDPORT ? `,${port}` : '';
+  return `${server}${instans}${avvikendePort}`;
+}
+
+/** Et navn til loggen. En skrivefeil i strengen kan gjøre passordet til en del av navnet. */
+const loggnavn = (navn: string): string =>
+  /^[\w.\\,-]*$/.test(navn) ? navn : '(ikke et gyldig navn)';
+
+/** Om tilkoblingen går til basen som rulles ut. Skriver tjeneren og basen til loggen. */
+function erBasenSomRullesUt(konfig: sql.config, miljoe: NodeJS.ProcessEnv): boolean {
+  const ventet = { tjener: miljoe.SQL_SERVER_FQDN?.trim(), base: miljoe.SQL_DATABASE?.trim() };
+  if (!ventet.tjener || !ventet.base) {
+    loggFeil('SQL_SERVER_FQDN og SQL_DATABASE må være satt ved en utrulling', undefined);
+    return false;
+  }
+  const tjener = tjeneren(konfig);
+  const base = konfig.database ?? '';
+  if (
+    tjener.toLowerCase() !== ventet.tjener.toLowerCase() ||
+    base.toLowerCase() !== ventet.base.toLowerCase()
+  ) {
+    loggAdvarsel('KOE_MIGRERING_TILKOBLING går til en annen base enn den som rulles ut', {
+      tjener: loggnavn(tjener),
+      base: loggnavn(base),
+      ventet_tjener: ventet.tjener,
+      ventet_base: ventet.base,
+    });
+    return false;
+  }
+  loggInfo('Migrerer basen som rulles ut', { tjener, base });
+  return true;
+}
+
 /**
- * Leser migrasjonene i `argv[0]` (eller `MIGRASJONSMAPPE`), kobler til basen i
+ * Leser migrasjonene i mappen i `argv` (eller `MIGRASJONSMAPPE`), kobler til basen i
  * `KOE_MIGRERING_TILKOBLING` og anvender filene som ikke er anvendt. Returnerer
  * 0 når basen er oppdatert, ellers 1.
  */
@@ -60,8 +103,10 @@ export async function kjoerMigrering(
   miljoe: NodeJS.ProcessEnv = process.env,
   argv: string[] = process.argv.slice(2)
 ): Promise<number> {
-  if (argv.length > 1) {
-    loggAdvarsel('For mange argumenter til migreringsverktøyet', { antall: argv.length });
+  const utrulling = argv.includes('--utrulling');
+  const mapper = argv.filter((a) => a !== '--utrulling');
+  if (mapper.length > 1) {
+    loggAdvarsel('For mange argumenter til migreringsverktøyet', { antall: mapper.length });
     return 1;
   }
 
@@ -71,7 +116,7 @@ export async function kjoerMigrering(
     return 1;
   }
 
-  const mappe = argv[0] ?? MIGRASJONSMAPPE;
+  const mappe = mapper[0] ?? MIGRASJONSMAPPE;
   let filer;
   try {
     filer = lesMigrasjoner(mappe);
@@ -94,6 +139,7 @@ export async function kjoerMigrering(
     loggFeil('Tilkoblingsstrengen til migreringen er ugyldig', feil);
     return 1;
   }
+  if (utrulling && !erBasenSomRullesUt(konfig, miljoe)) return 1;
 
   const filnavnPerVersjon = new Map(filer.map((f) => [f.versjon, f.filnavn]));
   let pool: Pool | null = null;
