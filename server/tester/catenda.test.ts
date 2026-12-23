@@ -721,13 +721,15 @@ describe('topicen for en sak fra appen (#741)', () => {
   // Kilde: #3382 og prøven mot Catenda 23.12.
   describe('topicen fra et tidligere forsøk (#3382)', () => {
     const SAK = '0f9e8d7c-6b5a-4c3d-8e1f-0a9b8c7d6e5f';
-    const rad = (nr: number, beskrivelse = `Saken: https://app.example.no/p/${SAK}/kjerne`) => ({
+    const BESKRIVELSE = `Saken: https://app.example.no/p/${SAK}/kjerne`;
+    const rad = (nr: number, beskrivelse = BESKRIVELSE) => ({
       guid: uuid(nr),
       description: beskrivelse,
       bimsync_issue_number: nr,
       bimsync_creation_author: { user: { ref: BRUKER } },
     });
-    const finn = () => new CatendaOAuth(oppsett()).finnTopic(BOARD, SAK, hex(BRUKER), 'i');
+    const finn = () =>
+      new CatendaOAuth(oppsett()).finnTopic(BOARD, SAK, BESKRIVELSE, hex(BRUKER), 'i');
 
     it('søker med ukodet `$` i navnene på parameterne, og leser alle sidene', async () => {
       const alle = [...Array(100).keys()].map((n) => rad(n + 1, 'en annen sak')).concat(rad(101));
@@ -751,6 +753,11 @@ describe('topicen for en sak fra appen (#741)', () => {
     it('en topic med lenken i tittelen, ikke i beskrivelsen, er ikke topicen for saken', async () => {
       svar = () => ({ json: [{ ...rad(1, ''), title: SAK }] });
       expect(await finn()).toBeNull();
+    });
+
+    it('en topic der noen har skrevet mer etter lenken, er fortsatt topicen for saken', async () => {
+      svar = () => ({ json: [rad(1, `${BESKRIVELSE}\nMer fra en bruker`)] });
+      expect(await finn()).toEqual({ guid: uuid(1), nummer: 1 });
     });
 
     it('mangler et treff forfatteren, er det et varig avvik', async () => {

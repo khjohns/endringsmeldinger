@@ -327,17 +327,16 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
   try {
     if (jobb.jobbtype === 'catenda_topic') {
       const board = jobb.catenda_board_id!;
+      const beskrivelse = `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`;
       // Et tidligere forsøk kan ha laget topicen uten at basen fikk vite det (#3382).
-      const funnet = await avh.catenda.finnTopic(board, jobb.sak_id);
-      if (!funnet && !leasenGjelder(RESTTID_FOER_ENDRING_MS))
+      const funnet = await avh.catenda.finnTopic(board, jobb.sak_id, beskrivelse);
+      // Tokenet kan måtte fornyes først, så det er opptil to kall før kvitteringen.
+      if (!funnet && !leasenGjelder(2 * RESTTID_FOER_ENDRING_MS))
         throw new UfornyetLease('Leasen kan være ute før topicen er laget');
       const topic =
         funnet ??
         (await medEndringsflagg(flagg, () =>
-          avh.catenda.opprettTopic(board, {
-            tittel: jobb.tittel!,
-            beskrivelse: `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
-          })
+          avh.catenda.opprettTopic(board, { tittel: jobb.tittel!, beskrivelse })
         ));
       // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
       const topicId = uuidMedBindestreker(topic.guid) ?? topic.guid;

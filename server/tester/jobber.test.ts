@@ -681,7 +681,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
     const topicFra = (sakId: string, forfatter = INTEGRASJONEN): Topicrad => ({
       guid: randomUUID(),
       title: 'Skiva',
-      description: `Saken i Termino: https://app.example.no/p/${sakId}/kjerne`,
+      description: `Saken i Termino: https://app.example.no/${o.prosjekt.id}/${sakId}/kjerne`,
       bimsync_issue_number: TOPICNUMMER,
       bimsync_creation_author: { user: { ref: forfatter } },
     });
@@ -798,6 +798,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
     });
 
+    it('topicen for en annen sak, der noen har lagt inn lenken til saken, brukes ikke', async () => {
+      const annenSak = await opprettKjernesak(o);
+      expect(await kjoerMot()).toBe(true);
+      const andres = sakensTopicer(annenSak)[0];
+      const sakId = await opprettKjernesak(o);
+      andres.description += `\nSe også ${topicFra(sakId).description}`;
+      expect(await kjoerMot()).toBe(true);
+      const vaar = topicer.at(-1)!;
+      expect(vaar).not.toBe(andres);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: vaar.guid });
+    });
+
     it('finnes flere topicer for saken, parkeres jobben med ID-ene og uten en ny topic', async () => {
       const sakId = await opprettKjernesak(o);
       const flere = [topicFra(sakId), topicFra(sakId)];
@@ -826,28 +838,32 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['feilet']);
     });
 
-    it('har oppslaget brukt opp leasen, lages ingen topic, og jobben prøves igjen', async () => {
-      const sakId = await opprettKjernesak(o);
-      const klokke = vi.spyOn(performance, 'now');
-      const ekte = catenda;
-      catenda = {
-        ...ekte,
-        async finnTopic(...a) {
-          const funnet = await ekte.finnTopic(...a);
-          klokke.mockReturnValue(performance.now() + (LEASETID_S - 10) * 1000);
-          return funnet;
-        },
-      };
-      try {
-        expect(await kjoerMot()).toBe(true);
-      } finally {
-        klokke.mockRestore();
-        catenda = ekte;
+    // Etter oppslaget kan tokenet måtte fornyes før topicen lages, med 15 s på hvert kall.
+    it.each([10, 30])(
+      'er det %i s igjen av leasen etter oppslaget, lages ingen topic, og jobben prøves igjen',
+      async (igjen) => {
+        const sakId = await opprettKjernesak(o);
+        const klokke = vi.spyOn(performance, 'now');
+        const ekte = catenda;
+        catenda = {
+          ...ekte,
+          async finnTopic(...a) {
+            const funnet = await ekte.finnTopic(...a);
+            klokke.mockReturnValue(performance.now() + (LEASETID_S - igjen) * 1000);
+            return funnet;
+          },
+        };
+        try {
+          expect(await kjoerMot()).toBe(true);
+        } finally {
+          klokke.mockRestore();
+          catenda = ekte;
+        }
+        expect(opprettelser).toBe(0);
+        expect((await jobben(sakId))[0].tilstand).toBe('venter');
+        expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['feilet']);
       }
-      expect(opprettelser).toBe(0);
-      expect((await jobben(sakId))[0].tilstand).toBe('venter');
-      expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['feilet']);
-    });
+    );
   });
 
   it('6: en jobb som en annen kjører har låst, hoppes over uten å vente (READPAST, UPDLOCK)', async () => {

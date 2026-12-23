@@ -875,7 +875,7 @@ Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når.
 
 **Retning:** inn og ut. **Utløses av:** Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typen `catenda_topic` med `koe_api.hent_jobb`.
 
-Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i `koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). Først ser jobben etter en topic fra et tidligere forsøk: den integrasjonen har laget, med saks-ID-en i beskrivelsen. Finnes den, kvitteres den. Finnes flere, eller svarer ikke Catenda, lages ingen (#3382).
+Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i `koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). Først ser jobben etter en topic fra et tidligere forsøk: den integrasjonen har laget, med en beskrivelse som begynner med lenken til saken. Finnes den, kvitteres den. Finnes flere, eller svarer ikke Catenda, lages ingen (#3382).
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
