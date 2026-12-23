@@ -848,6 +848,11 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await fireEvent.click(within(beregne).getByRole('radio', { name: 'Ja' }));
     expect(screen.getByRole('region', { name: /^Begrunnelse/ })).toBeInTheDocument();
     expect(within(beregne).queryByText('Svar på om du kan beregne dagene nå.')).toBeNull();
+    // Feltene som vises først nå, har ingen feil før neste forsøk.
+    expect(screen.queryByText('Skriv begrunnelsen for kravet.')).toBeNull();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.getAllByText('Skriv begrunnelsen for kravet.').length).toBeGreaterThan(0);
     await fireEvent.click(within(beregne).getByRole('radio', { name: 'Nei, ikke ennå' }));
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();
     await seBrevet();

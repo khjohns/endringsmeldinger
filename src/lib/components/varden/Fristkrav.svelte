@@ -947,7 +947,13 @@
         spoersmaal={FRISTKRAV.kanBeregne}
         hjemmel={['33.6.2 annet ledd']}
         valg={FRISTKRAV.bokstavValg}
-        bind:verdi={v.bokstav}
+        bind:verdi={
+          () => v.bokstav,
+          (x) => {
+            if (v.bokstav === null) flyt.nullstillForsoeket();
+            v.bokstav = x;
+          }
+        }
         feil={feil('bokstav')}
       />
     </Spoersmaal>
