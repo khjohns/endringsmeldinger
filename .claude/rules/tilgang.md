@@ -65,7 +65,7 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   er `GET /api/godkjenning/pakker` uten prosjekt; `koe_api.ventende_pakker` kjører som
   `koe_godkjenneroppslag` og filtrerer selv på aktøren fra sesjonen (G2), og serveren tar
   bort pakkene i et prosjekt der aktøren er i et TE-team. `koe_api.godkjenner_i_pakken`
-  kjører som samme bruker, så en pakke som er lukket, vises som lukket for kjeden. TE-teamene
+  kjører som samme bruker, så en pakke som er lukket, vises som lukket for godkjenneren. TE-teamene
   leses med `koe_api.kontraktsteam` og `@med_leserolle`, også med leserollen.
 - **Serverstemplede felt.** En kommando har ingen aktør, ID eller tidspunkt.
   Kroppen avvises med ukjente felt, og kjernens skjema avviser ukjente felt i
@@ -89,10 +89,11 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   `koe_sikkerhet.skriver` stopper en rad i et annet prosjekt.
   `koe_api.skriv_hendelse` kontrollerer og stempler prosjektet fra konteksten i
   tillegg.
-- **Identiteten.** `koe_api.catenda_identitet` og `koe_api.synkroniser_medlemskap` kaller
-  `koe.resolve_identity`. Entra-innloggingen (`koe_api.entra_identitet`) slår opp
-  identiteten selv og oppretter aldri en bruker. `koe_api.synkroniser_hr` og
-  prosedyrene i `koe_drift` skriver `koe.app_users` og `koe.app_identities` direkte.
+- **Identiteten.** Catenda er den eneste innloggingen. `koe_api.catenda_identitet` og
+  `koe_api.synkroniser_medlemskap` kaller `koe.resolve_identity`, som er den eneste skriveren
+  av `koe.app_users` og `koe.app_identities`. `koe.app_identities` godtar bare leverandøren
+  Catenda med låst issuer og normalisert subjekt, og er unik på de tre. Triggeren avviser
+  endring og sletting. Derfor får samme person én brukerrad.
 
 ## Det TS-serveren mangler
 

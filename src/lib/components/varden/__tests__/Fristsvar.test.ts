@@ -188,7 +188,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
   it('viser feil ved beregning av lagene før byggherren ber om brevet (#2234)', async () => {
     await svarskjemaet(medFristkrav, undefined, true);
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Vi kunne ikke beregne vilkårene for svaret.'
+      'Vi kunne ikke beregne vilkårene for svaret'
     );
   });
 

@@ -387,8 +387,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const opplastet = await lastOpp();
         expect(opplastet.status, JSON.stringify(opplastet.kropp)).toBe(201);
         const v = opplastet.vedlegg!;
+        const sendt = iDag();
         const k = medVedlegg([v], {
-          sendt: iDag(),
+          sendt,
           korrespondansetype: 'brev' as const,
           sendemaate: 'post' as const,
           beskrivelse: 'Brevet ble sendt utenfor løsningen.',
@@ -407,7 +408,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         expect(varselet.dokumentasjon).toEqual([v]);
         // OV-U79: sendemåten for brevet lagres med varselet.
         expect(varselet.sendemaate).toBe('post');
-        expect(hendelser[2].data).toContain(`"${iDag()}"`);
+        expect(hendelser[2].data).toContain(`"${sendt}"`);
         // Svaret har sakens versjon etter varselet, og påberopelsen i kvitteringen (#1507).
         expect(svar.kropp).toMatchObject({
           sak_id: k.ny_sak_id,

@@ -1,15 +1,14 @@
 /**
  * Tidsavbruddet ved inaktivitet og tilbakekallingen av sesjonen (#1806, forventet
  * resultat 2 og 3), over HTTP mot en base bygget fra migrasjonene. Tilbakekallingen
- * prøves gjennom prosedyrene kjøretiden kaller: medlemssynkroniseringen,
- * deaktiveringen ved innlogging og HR-synkroniseringen. Krever `KOE_SQLSERVER_TILKOBLING`.
+ * prøves gjennom prosedyrene kjøretiden kaller: medlemssynkroniseringen og
+ * deaktiveringen ved innlogging. Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId, sesjonsnavn } from '../autorisasjon.ts';
 import { sha256 } from '../sjekksum.ts';
-import { synkroniserHr } from '../hrdata.ts';
 import { synkroniserMedlemskap, type Medlem } from '../medlemskap.ts';
 import { opprettSesjon } from '../sesjon.ts';
 import { basensKlokkeEtter, catendaBruker, nyeHentemerker, settInn } from './sqlserver_migrert.ts';
@@ -62,7 +61,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling 
 
   const som = (b: Testbruker): Medlem => ({
     subjekt: catendaId(b.subjekt)!,
-    epost: `${b.id}@test.example`,
     navn: 'Testbruker',
     rolle: 'member',
   });
@@ -137,64 +135,5 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling 
     });
     expect(await sesjonen(o.utenTeam.token)).toBe(401);
     expect(await sesjonen(sesjon.token)).toBe(200);
-  });
-
-  describe('HR-synkroniseringen', () => {
-    const tenant = randomUUID();
-    const oid = { bh: randomUUID(), te: randomUUID(), utenTeam: randomUUID() };
-    const person = (oid: string, aktiv = true) => ({
-      oid,
-      stillingstittel: 'HR-tittel',
-      leder: null,
-      aktiv,
-      epost: '',
-      navn: '',
-    });
-    const synk = (personer: ReturnType<typeof person>[]) =>
-      synkroniserHr(kjoeretid(), { tenant, personerMedTittel: async () => personer });
-
-    beforeAll(async () => {
-      await settInn(() => eier().request(), 'entra_tenant', { tenant_id: tenant });
-      for (const [id, bruker] of [
-        [oid.bh, o.bh],
-        [oid.te, o.te],
-        [oid.utenTeam, o.utenTeam],
-      ] as const)
-        await eier()
-          .request()
-          .input('tenant', sql.UniqueIdentifier, tenant)
-          .input('oid', sql.UniqueIdentifier, id)
-          .input('epost', '')
-          .input('navn', '')
-          .output('bruker', sql.UniqueIdentifier, bruker.id)
-          .execute('koe_drift.registrer_entra_identitet');
-      await eier().request().query(`EXEC koe_drift.sett_rolle N'hr_rolle', 5000;
-        EXEC koe_drift.sett_stillingstittel N'HR-tittel', N'hr_rolle';`);
-    });
-
-    it('sletter sesjonene til en person som mister rollen fordi den er borte fra bildet fra Graph, også med medlemskap', async () => {
-      await synk([person(oid.bh), person(oid.te)]);
-      expect(await sesjonen(o.bh.token)).toBe(200);
-      await synk([person(oid.te)]);
-      expect(await sesjonen(o.bh.token)).toBe(401);
-      // Kontroll: personen som fortsatt har rollen, beholder sesjonen.
-      expect(await sesjonen(o.te.token)).toBe(200);
-    });
-
-    it('logger ikke ut på nytt en person som alt er uten rolle', async () => {
-      await synk([person(oid.bh), person(oid.te)]);
-      await synk([person(oid.te)]);
-      const ny = await opprettSesjon(kjoeretid(), o.bh.id);
-      await synk([person(oid.te)]);
-      expect(await sesjonen(ny.token)).toBe(200);
-    });
-
-    it('sletter sesjonene til en person som er deaktivert i Entra uten å ha hatt rolle', async () => {
-      const ny = await opprettSesjon(kjoeretid(), o.utenTeam.id);
-      expect(await sesjonen(ny.token)).toBe(200);
-      await synk([person(oid.te), person(oid.utenTeam, false)]);
-      expect(await sesjonen(ny.token)).toBe(401);
-      expect(await sesjonen(o.te.token)).toBe(200);
-    });
   });
 });

@@ -143,15 +143,17 @@
   {#if brev.rettetAv}<p class="om erstattet">{REGISTRERT.erstattet(brev.rettetAv)}</p>{/if}
   {#if stansede}
     <div class="melding">
-      <Melding art="info" levende={false} data-stanset>
-        <p><strong>{LEVERINGEN.stanset}</strong></p>
+      <Melding art="info" ikon levende={false} data-stanset>
+        <strong>{LEVERINGEN.stanset}</strong>
         <p>{REGISTRERT.stanset(stansede, antall)}</p>
       </Melding>
     </div>
   {/if}
   {#if sammeDag.length}
     <div class="melding">
-      <Melding art="info" levende={false}>{LEGG_TIL.sammeDag(sammeDag)}</Melding>
+      <Melding art="info" levende={false} underStatus={Boolean(stansede)}
+        >{LEGG_TIL.sammeDag(sammeDag)}</Melding
+      >
     </div>
   {/if}
 </article>
@@ -312,8 +314,8 @@
   .melding {
     margin-top: var(--spacing-5);
   }
-  .melding p + p {
-    margin-top: var(--spacing-1);
+  .melding + .melding {
+    margin-top: var(--spacing-2);
   }
   @media (max-width: 560px) {
     .registreringene {

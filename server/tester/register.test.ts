@@ -43,12 +43,11 @@ import { RUTER } from '../app.ts';
 import { BREVRUTER } from '../brev.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { sha256 } from '../sjekksum.ts';
-import { entraIdentitet, entraIssuer } from '../entra.ts';
-import type { EntraLeverandoer, Innloggingsleverandoer } from '../innlogging.ts';
+import type { Innloggingsleverandoer } from '../innlogging.ts';
 import { fast } from '../inngang.ts';
 import { opprettSesjon } from '../sesjon.ts';
 import { settInn } from './sqlserver_migrert.ts';
-import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
   kall,
   lagOppsett,
@@ -77,8 +76,6 @@ const UKJENT_FELT = { aktor_id: '00000000-0000-4000-8000-000000000000' };
 const UTEN_SESJON = [
   'GET /api/auth/catenda/login',
   'GET /api/auth/catenda/callback',
-  'GET /api/auth/entra/login',
-  'GET /api/auth/entra/callback',
   'POST /webhook/catenda/<hemmelighet>',
 ];
 const UTEN_PROSJEKT = [
@@ -180,12 +177,11 @@ describe('registeret over inngangene', () => {
 async function adminI(o: Oppsett, leser: boolean): Promise<Testbruker> {
   const b = { id: randomUUID(), subjekt: randomUUID(), token: randomUUID(), csrf: randomUUID() };
   const eier = () => o.datalag.base.pool.request();
-  await settInn(eier, 'app_users', { id: b.id, email: `${b.id}@test.example`, name: 'Admin' });
+  await settInn(eier, 'app_users', { id: b.id, name: 'Admin' });
   await settInn(eier, 'app_project_memberships', {
     project_id: o.prosjekt.id,
     user_id: b.id,
     catenda_subject: catendaId(b.subjekt),
-    user_email: `${b.id}@test.example`,
     display_name: 'Admin',
     role: 'admin',
     viewer_override: leser,
@@ -209,35 +205,6 @@ const CATENDA: Innloggingsleverandoer = {
   medlemmer: () => Promise.reject(new Error('Ingen medlemmer i registertesten.')),
 };
 
-const ENTRA: EntraLeverandoer = {
-  autorisasjonsadresse: (state) => `https://entra.test/authorize?state=${state}`,
-  byttKode: () => Promise.reject(new Error('Ingen kode i registertesten.')),
-  valider: () => Promise.reject(new Error('Ikke noe ID-token i registertesten.')),
-};
-
-/** En innlogget bruker med en Entra-identitet driften har registrert, uten medlemskap (#831). */
-async function entraBruker(o: Oppsett): Promise<Testbruker> {
-  const tenant = randomUUID();
-  await settInn(() => o.datalag.base.pool.request(), 'entra_tenant', { tenant_id: tenant });
-  const oid = randomUUID();
-  await o.datalag.base.pool
-    .request()
-    .input('tenant', tenant)
-    .input('oid', oid)
-    .output('bruker', sql.UniqueIdentifier)
-    .query(
-      "EXEC koe_drift.registrer_entra_identitet @tenant, @oid, N'leder@test.example', N'Leder', @bruker OUTPUT"
-    );
-  const id = await entraIdentitet(o.datalag.kjoeretid.pool, {
-    issuer: entraIssuer(tenant),
-    subjekt: oid,
-    epost: '',
-    navn: '',
-  });
-  const ny = await opprettSesjon(o.datalag.kjoeretid.pool, id);
-  return { id, subjekt: '', token: ny.token, csrf: ny.csrfToken };
-}
-
 describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene', () => {
   let o: Oppsett;
   let server: KjorendeServer;
@@ -249,15 +216,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
   // Admin i prosjektet, med og uten leserolle, for inngangene som krever admin.
   let admin: Testbruker;
   let leserAdmin: Testbruker;
-  let entra: Testbruker;
 
   beforeAll(async () => {
     o = await lagOppsett();
     [admin, leserAdmin] = [await adminI(o, false), await adminI(o, true)];
-    entra = await entraBruker(o);
     server = await startServer(o);
     medInnlogging = await startServer(o, {
-      innlogging: { frontend: 'https://app.example.no', oauth: CATENDA, entra: ENTRA },
+      innlogging: { frontend: 'https://app.example.no', oauth: CATENDA },
     });
     sak = await opprettKjernesak(o);
     annenSak = await opprettKjernesak(o, o.annetProsjekt);
@@ -332,16 +297,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
   });
 
   const utenSak = RUTER.filter(erUtenSak).map((r) => [navn(r), r] as const);
-
-  it.each(utenSak)('%s: en Entra-sesjon uten medlemskap gir 403', async (_n, r) => {
-    const svar = await kall(server.url, r.eksempel(o.prosjekt.id), {
-      bruker: entra,
-      prosjektId: o.prosjekt.id,
-      kropp: kropp(r),
-      metode: r.metode,
-    });
-    expect(svar.status).toBe(403);
-  });
 
   it.each(utenSak)('%s: uten sesjon gir 401', async (_n, r) => {
     const svar = await kall(server.url, r.eksempel(o.prosjekt.id), {
@@ -501,8 +456,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
   const OMDIRIGERING: Record<string, string> = {
     'GET /api/auth/catenda/login': 'https://catenda.test/oauth2/authorize?state=',
     'GET /api/auth/catenda/callback': 'https://app.example.no/login?error=login_failed',
-    'GET /api/auth/entra/login': 'https://entra.test/authorize?state=',
-    'GET /api/auth/entra/callback': 'https://app.example.no/login?error=login_failed',
   };
   // Åpne ruter som prøves over HTTP i en annen fil, med fila (#942).
   const PROEVD_I_ANDRE_FILER: Record<string, string> = {
@@ -573,18 +526,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
       }
     }
   );
-
-  // Entra-sesjonen gir ingen prosjekttilgang før unntaket for godkjenneren (GFK-U5, opphevet av GFK-U34; del 4 i #831).
-  it.each(hver)('%s: en Entra-sesjon uten medlemskap gir 403', async (_n, r) => {
-    const svar = await kall(server.url, r.eksempel(sak), {
-      bruker: entra,
-      prosjektId: o.prosjekt.id,
-      kropp: kropp(r),
-      metode: r.metode,
-    });
-    expect(svar.status).toBe(403);
-    expect(svar.kropp.error).toBe('FORBIDDEN');
-  });
 
   it.each(hver)('%s: kontraktsrollen', async (_n, r) => {
     const svar = await kall(server.url, r.eksempel(sak), {
@@ -938,6 +879,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
     expect(svar.status).toBe(404);
     expect(svar.kropp.error).toBe('SAK_FINNES_IKKE');
   });
+
+  // Kilde: svaret fra oppdragsgiver 21.12 i #3197, «Kun Catenda innlogging».
+  it.each(['/api/auth/entra/login', '/api/auth/entra/callback?state=x&code=y'])(
+    'innloggingen med Entra ID finnes ikke: %s gir 404 uten kapsel',
+    async (sti) => {
+      const svar = await fetch(`${medInnlogging.url}${sti}`, { redirect: 'manual' });
+      expect(svar.status).toBe(404);
+      expect(svar.headers.getSetCookie()).toEqual([]);
+    }
+  );
 
   it('en sti som ikke står i registeret, gir 404', async () => {
     for (const [metode, sti] of [

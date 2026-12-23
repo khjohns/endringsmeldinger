@@ -70,7 +70,8 @@ const VARDEN = [
     vei: iVarden('bh-har-mottatt-vederlagskravet', async (page) => {
       await bhSvarer(page);
       await page
-        .getByRole('textbox', { name: /Varselet om vederlagsjustering/ })
+        .getByRole('region', { name: /^Varselet om vederlagsjustering/ })
+        .getByRole('textbox', { name: /^Begrunnelse/ })
         .fill('Varselet kom for sent.');
       await page.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await page.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor();
@@ -243,33 +244,46 @@ const { chromium, start } = globalPlaywright();
 const vite = await startVite(`${arg.url}/demo`);
 let browser;
 let brudd = 0;
+let kontrollert = 0;
+const ikkeKontrollert = [];
 
 try {
   browser = await startNettleser(chromium, start);
-  for (const oppsett of [...OPPSETT, ...MØRK]) {
+  console.log(`Nettleseren: Chromium ${browser.version()}`);
+  // Oppsettene går samtidig, så en feil som stopper alle tilstandene, koster 15 s per tilstand
+  // og ikke per tilstand og oppsett.
+  const proevOppsettet = async (oppsett) => {
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
+      const tittel = `${oppsett.navn} · ${tilstand.navn}`;
       const kontekst = await browser.newContext({
         colorScheme: oppsett.colorScheme,
         viewport: oppsett.viewport,
       });
-      const page = await kontekst.newPage();
-      page.setDefaultTimeout(15000);
-      const feil = [];
-      page.on('pageerror', (e) => feil.push(e.message));
-      await tilstand.vei(page);
-      const mørk = await page.evaluate(() => document.documentElement.classList.contains('dark'));
-      if (mørk !== (oppsett.colorScheme === 'dark'))
-        throw new Error(`${oppsett.navn}: <html> har ikke ventet tema (dark=${mørk}).`);
-      await page.addScriptTag({ path: axeSti });
-      const resultat = await page.evaluate(
-        (tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }),
-        REGLER
-      );
-      await kontekst.close();
-      if (feil.length)
-        throw new Error(`${oppsett.navn} · ${tilstand.navn}: JavaScript-feil i siden:\n${feil.join('\n')}`);
+      let resultat;
+      try {
+        const page = await kontekst.newPage();
+        page.setDefaultTimeout(15000);
+        const feil = [];
+        page.on('pageerror', (e) => feil.push(e.message));
+        await tilstand.vei(page);
+        const mørk = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        if (mørk !== (oppsett.colorScheme === 'dark'))
+          throw new Error(`<html> har ikke ventet tema (dark=${mørk}).`);
+        await page.addScriptTag({ path: axeSti });
+        resultat = await page.evaluate(
+          (tags) => window.axe.run(document, { runOnly: { type: 'tag', values: tags } }),
+          REGLER
+        );
+        if (feil.length) throw new Error(`JavaScript-feil i siden:\n${feil.join('\n')}`);
+      } catch (e) {
+        ikkeKontrollert.push(tittel);
+        console.log(`\n${tittel}: IKKE KONTROLLERT\n  ${e.message}`);
+        continue;
+      } finally {
+        await kontekst.close();
+      }
+      kontrollert++;
 
-      const tittel = `${oppsett.navn} · ${tilstand.navn}`;
       console.log(
         `\n${tittel}: regler brutt ${resultat.violations.length}, til kontroll for hånd ${resultat.incomplete.length}`
       );
@@ -285,11 +299,15 @@ try {
       for (const v of resultat.incomplete)
         console.log(`  kontroller ${v.id} (${v.nodes.length} steder): ${v.help}`);
     }
-  }
+  };
+  await Promise.all([...OPPSETT, ...MØRK].map(proevOppsettet));
+  console.log(`\nKontrollert ${kontrollert} av ${kontrollert + ikkeKontrollert.length} tilstander, summert over oppsettene.`);
+  if (ikkeKontrollert.length)
+    console.log(`AVVIK: ikke kontrollert:\n${ikkeKontrollert.sort().map((t) => `  ${t}`).join('\n')}`);
   console.log(
-    `\n${brudd ? `AVVIK: ${brudd} regelbrudd på WCAG 2.1 A eller AA, summert over oppsettene.` : 'OK: ingen brudd på WCAG 2.1 A eller AA.'} axe finner bare en del av feilene; resten står i uu-sjekk.`
+    `${brudd ? `AVVIK: ${brudd} regelbrudd på WCAG 2.1 A eller AA, summert over oppsettene.` : `${ikkeKontrollert.length ? 'Ingen' : 'OK: ingen'} brudd på WCAG 2.1 A eller AA i det som er kontrollert.`} axe finner bare en del av feilene; resten står i uu-sjekk.`
   );
-  if (brudd) process.exitCode = 1;
+  if (brudd || ikkeKontrollert.length) process.exitCode = 1;
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;

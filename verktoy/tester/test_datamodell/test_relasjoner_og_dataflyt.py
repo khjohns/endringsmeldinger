@@ -150,9 +150,9 @@ def test_vakta_melder_nokkelkolonne_uten_relasjon_eller_begrunnelse(kilder):
 
     endret = {
         **kilder["relasjoner"],
-        "uten_relasjon": _uten(kilder["relasjoner"]["uten_relasjon"], kolonne="koe.app_users.email"),
+        "uten_relasjon": _uten(kilder["relasjoner"]["uten_relasjon"], kolonne="koe.projects.organisasjon_id"),
     }
-    assert any(f.startswith("koe.app_users.email:") for f in rel.valider(endret, kilder["katalog"]))
+    assert any(f.startswith("koe.projects.organisasjon_id:") for f in rel.valider(endret, kilder["katalog"]))
 
 
 def test_vakta_melder_kolonne_som_ikke_finnes(kilder):
@@ -345,7 +345,7 @@ def test_vakta_melder_en_sti_den_ikke_kan_avgjoere(kilder):
 def test_vakta_melder_fetch_utenfor_klienten(kilder, kilde):
     """Code-review av #1718: `globalThis.fetch` og et alias gikk forbi."""
     assert df.kall_uten_pil(kilder["dataflyt"], _serverfiler(ny__ts=kilde)) == [
-        "server/ny.ts: fetch utenfor forespoersel i server/catenda.ts og utenfor ANDRE_TJENESTER"
+        "server/ny.ts: fetch utenfor forespoersel i server/catenda.ts"
     ]
 
 

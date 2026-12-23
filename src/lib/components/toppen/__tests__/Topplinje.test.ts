@@ -14,7 +14,7 @@ vi.mock('#lib/api/auth.ts', () => ({ logout: vi.fn() }));
 
 const { default: Rotlayout } = await import('../../../../routes/+layout.svelte');
 
-const BRUKER = { id: 'bruker-a', name: 'Ingrid Berg', email: 'a@example.no' };
+const BRUKER = { id: 'bruker-a', name: 'Ingrid Berg' };
 
 afterEach(cleanup);
 
@@ -43,6 +43,23 @@ describe('prosjektet i topplinja', () => {
       topplinja.getByRole('link', { name: 'Fjordbyen skole, bytt prosjekt' }),
     ]);
     expect(topplinja.getAllByRole('button')).toHaveLength(1);
+  });
+});
+
+describe('navnet i brukermenyen', () => {
+  it.each(['', '  '])('#3372: mangler navnet («%s»), står reserven i knappen og menyen', (name) => {
+    render(Topplinje, { bruker: { name } });
+    const knapp = screen.getByRole('button', { name: 'Brukermeny for Bruker uten navn' });
+    expect(knapp.querySelector('.initialer')?.textContent?.trim()).toBe('');
+    expect(knapp.querySelector('svg.lucide-user')).not.toBeNull();
+    expect(document.querySelector('.menynavn')).toHaveTextContent('Bruker uten navn');
+  });
+
+  it('med navn står initialene og navnet, uten reserven', () => {
+    render(Topplinje, { bruker: BRUKER });
+    const knapp = screen.getByRole('button', { name: /Brukermeny for Ingrid Berg/ });
+    expect(knapp.querySelector('.initialer')).toHaveTextContent('IB');
+    expect(knapp.querySelector('svg.lucide-user')).toBeNull();
   });
 });
 

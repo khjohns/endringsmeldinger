@@ -21,8 +21,8 @@ const { default: Velger } = await import('../../../../routes/+page.svelte');
 const { load: prosjektLoad } = await import('../../../../routes/[prosjektId]/+layout.ts');
 const { default: Prosjektlayout } = await import('../../../../routes/[prosjektId]/+layout.svelte');
 
-const INGRID = { id: 'bruker-a', email: 'a@example.no', name: 'Ingrid Berg' };
-const ANDRE = { id: 'bruker-b', email: 'b@example.no', name: 'Ola Nordmann' };
+const INGRID = { id: 'bruker-a', name: 'Ingrid Berg' };
+const ANDRE = { id: 'bruker-b', name: 'Ola Nordmann' };
 
 function prosjekt(
   id: string,
@@ -207,7 +207,7 @@ describe('prosjektvelgeren', () => {
   it('#2966: feil ved henting kan prøves igjen, og fokus går til overskriften', async () => {
     await aapne(new Error('nett'));
     expect(
-      screen.getByRole('heading', { name: 'Kunne ikke hente prosjektene' })
+      screen.getByRole('heading', { name: 'Prosjektene kunne ikke hentes' })
     ).toBeInTheDocument();
     listProjects.mockResolvedValueOnce(SJU);
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv igjen' }));

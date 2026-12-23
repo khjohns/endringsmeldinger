@@ -78,6 +78,70 @@ Et punkt fjernes når endringen er rullet ut og målt.
   de 12–15 og 3–4 sekunder. Stopper en av dem ved tidsgrensen, meld det der. Tidsgrensene heves
   ikke.
 
+**HR-kopien og Entra-identitetene fjernes fra basen
+([#3197](https://github.com/khjohns/endringsmeldinger/issues/3197)):**
+
+- **Kjør denne spørringen i basen før utrullingen.** Den leser bare:
+
+  ```sql
+  SELECT COUNT(*) AS bare_entra
+    FROM koe.app_identities e
+   WHERE e.provider = N'entra'
+     AND NOT EXISTS (SELECT 1 FROM koe.app_identities c
+                      WHERE c.user_id = e.user_id AND c.provider = N'catenda');
+  ```
+
+  Er svaret 0, som ventet, gjelder ikke neste punkt.
+- **Migreringen kan stoppe.** Er en bruker med bare en Entra-identitet vist til fra for eksempel
+  en hendelse, stopper den med «En bruker med bare en Entra-identitet er vist til fra rader som
+  skal bestå». Ingenting i fila er da anvendt. Meld det i #3197. Hvem brukeren er i Catenda, må
+  avklares før neste forsøk.
+- **Data slettes, og det kan bare angres ved å gjenopprette basen.** HR-kopien, rollene,
+  stillingstitlene, de godkjente Entra-tenantene og Entra-identitetene er borte etterpå. En
+  bruker som bare har en Entra-identitet, og som ingenting viser til, slettes også. Brukere med en
+  Entra-identitet logges ut. Sakene, brevene og tilgangsloggen står.
+- **Løsningen kan ikke byttes tilbake alene.** Den forrige versjonen starter ikke mot basen
+  etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
+- **Se etter etterpå:** innloggingen med Catenda virker, og navnet ditt står på en sak du har
+  skrevet i før.
+- **Rydd etterpå:** `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY` og `HR_TENANT_ID` i GitHub-miljøet og
+  `entra-client-secret` i Key Vault brukes ikke lenger, og kan slettes hvis de finnes.
+
+**E-posten til brukerne fjernes fra basen
+([#3372](https://github.com/khjohns/endringsmeldinger/issues/3372)):**
+
+- **Kjør denne spørringen i basen før utrullingen.** Den leser bare:
+
+  ```sql
+  SELECT COUNT(*) AS uten_navn FROM koe.app_users WHERE LEN(name) = 0;
+  ```
+
+  Brukerne den teller, har etterpå bare Catenda-ID-en å kjennes igjen på til Catenda oppgir
+  navnet ved neste innlogging eller synkronisering. Det stopper ikke utrullingen. Er tallet
+  høyt, kontroller navnene i Catenda først.
+- **Data slettes, og det kan bare angres ved å gjenopprette basen.** E-posten i `koe.app_users`
+  og kopien i `koe.app_project_memberships` er borte etterpå. Brukerne, navnene, medlemskapene,
+  sakene, brevene og kontaktopplysningene for partene står. Sikkerhetskopiene fra før
+  utrullingen har e-posten til de er utløpt.
+- **Ingen må opprette saker i Catenda mens det rulles ut.** Fra basen er migrert til den nye
+  versjonen kjører, sender den gamle fortsatt e-posten, og basen avviser kallet. En ny topic fra
+  det tidsrommet blir aldri en sak i løsningen, og Catenda viser ingen feil. Innlogging feiler
+  også så lenge. Endringen stopper ikke dem som alt er logget inn.
+- **Kjør denne spørringen når den nye versjonen kjører**, med tidspunktet utrullingen startet, i
+  UTC. Den leser bare:
+
+  ```sql
+  SELECT h.mottatt, h.hendelsestype, JSON_VALUE(h.kropp, '$.issue.id') AS topic
+    FROM koe.innkommende_behandling b
+    JOIN koe.innkommende_hendelse h ON h.id = b.innkommende_hendelse_id
+   WHERE b.utfall = N'feilet' AND b.behandlet >= '<ÅÅÅÅ-MM-DDTTT:MM:SS>';
+  ```
+
+  Er en topic med `issue.created` i svaret, må totalentreprenøren opprette den på nytt i Catenda.
+- **Løsningen kan ikke byttes tilbake alene.** Den forrige versjonen starter ikke mot basen
+  etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
+- **Se etter etterpå:** logg ut og inn igjen, og se at navnet ditt står i topplinja.
+
 ## Når det stopper
 
 | Nr. | Hvor det stoppet | Hva som er endret | Hva du gjør |

@@ -362,7 +362,6 @@ export async function catendaBruker(
   const svar = await pool
     .request()
     .input('subjekt', sql.NVarChar(400), subjekt)
-    .input('epost', sql.NVarChar(320), '')
     .input('navn', sql.NVarChar(400), '')
     .output('bruker', sql.UniqueIdentifier)
     .execute('koe_api.catenda_identitet');

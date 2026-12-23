@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { afterNavigate, refreshAll } from '$app/navigation';
   import { Tooltip } from 'bits-ui';
   import '#lib/termino.css';
   import '../app.css';
@@ -6,11 +7,16 @@
   import { logout } from '#lib/api/auth.ts';
   import { brukermenyen } from '#lib/components/toppen/brukermenyen.svelte.ts';
   import { foelgTema } from '#lib/components/toppen/tema.svelte.ts';
-  import { TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
+  import Feilside from '#lib/components/varden/Feilside.svelte';
+  import { FEILSIDEN, TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
   let { children, data } = $props();
   let logoutError = $state('');
   let loggingOut = $state(false);
   $effect(foelgTema);
+  // Svaret kan være hentet da pekeren gikk over lenken, lenge før klikket, så det hentes på nytt.
+  afterNavigate(({ type }) => {
+    if (type !== 'enter' && data.innloggingenSvarerIkke) void refreshAll();
+  });
   async function signOut() {
     loggingOut = true;
     try {
@@ -23,7 +29,15 @@
 </script>
 
 <Tooltip.Provider delayDuration={300}>
-  {@render children()}
+  {#if data.innloggingenSvarerIkke}
+    <Feilside
+      tittel={FEILSIDEN.innloggingen}
+      forklaring={FEILSIDEN.innloggingenForklaring}
+      onproevIgjen={() => location.reload()}
+    />
+  {:else}
+    {@render children()}
+  {/if}
   <!-- Utloggingen står i brukermenyen i topplinja (#2966), og her bare på sidene uten den. -->
   {#if data.user && !brukermenyen.vises}
     <div class="session-control">

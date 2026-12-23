@@ -115,8 +115,6 @@ const TESTER = join(SERVER, 'tester');
 const PAKKER = new Set<string>();
 const TESTPAKKER = new Set(['vitest', '@typescript/native/ast', '@typescript/native/sync']);
 const PDF = new Set(['pdf-lib', '@pdf-lib/fontkit']);
-/** JWKS og JWT for innloggingen med Entra ID, bare i `entra.ts` og testen av den (#831). */
-const OIDC = new Set(['jose']);
 /** Zip-arkivet i Excel-fila for rapporten, bare i `xlsx.ts` og leseren i testene (#3099). */
 const ZIP = new Set(['fflate']);
 
@@ -144,10 +142,6 @@ export function forbudteImporter(fil: string, kilde: string): string[] {
         (i === 'mssql' && datalaget(fil)) ||
         (PDF.has(i) && relative(SERVER, fil) === 'brevpdf.ts') ||
         (i === 'pdf-lib' && relative(SERVER, fil) === 'pdfa.ts') ||
-        (OIDC.has(i) &&
-          ['entra.ts', 'tester/entra.test.ts'].includes(
-            relative(SERVER, fil).split(sep).join('/')
-          )) ||
         (ZIP.has(i) &&
           ['xlsx.ts', 'tester/xlsxleser.ts'].includes(
             relative(SERVER, fil).split(sep).join('/')

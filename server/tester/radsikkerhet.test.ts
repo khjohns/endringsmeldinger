@@ -390,7 +390,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         );
         rader = await lagRader(base);
         const medlem = (prosjekt: string, id: string, { leserolle = 0, aktiv = 1 } = {}) =>
-          `(N'${prosjekt}', '${id}', N'${hex()}', N'${id}@test.example', N'Test', N'member', ${leserolle}, ${aktiv})`;
+          `(N'${prosjekt}', '${id}', N'${hex()}', N'Test', N'member', ${leserolle}, ${aktiv})`;
         const satser = [
           `INSERT koe.projects (id, name, organisasjon_id, is_active) VALUES
            ${PROSJEKTER.map((p) => `(N'${p}', N'${p}', N'org', ${p === INAKTIVT ? 0 : 1})`).join(', ')}`,
@@ -398,10 +398,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
            ${PROSJEKTER.map((p) => `(N'${p}', NEWID(), NEWID(), NEWID(), ${p === UKOBLET ? 0 : 1})`).join(', ')}`,
           `INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES
            ${PROSJEKTER.flatMap((p) => LAG.map((t) => `(N'${p}', N'${t}', N'${siden(t)}')`)).join(', ')}`,
-          `INSERT koe.app_users (id, email, name) VALUES
-           ${[te, kollega, te2, bh, raadgiver, leser, inaktiv, utenLag, p2, steg1, steg2].map((id) => `('${id}', N'${id}@test.example', N'Test')`).join(', ')}`,
+          `INSERT koe.app_users (id, name) VALUES
+           ${[te, kollega, te2, bh, raadgiver, leser, inaktiv, utenLag, p2, steg1, steg2].map((id) => `('${id}', N'Test')`).join(', ')}`,
           `INSERT koe.app_project_memberships
-           (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active) VALUES
+           (project_id, user_id, catenda_subject, display_name, role, viewer_override, active) VALUES
            ${[
              ...[P1, INAKTIVT, UKOBLET].flatMap((p) => [te, bh].map((id) => medlem(p, id))),
              ...[kollega, te2, raadgiver, utenLag].map((id) => medlem(P1, id)),

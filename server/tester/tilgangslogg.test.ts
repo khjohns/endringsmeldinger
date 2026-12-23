@@ -1,9 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { catendaId, sesjonsnavn } from '../autorisasjon.ts';
-import { entraIssuer } from '../entra.ts';
-import { synkroniserHr } from '../hrdata.ts';
-import { medLoggkontekst } from '../logg.ts';
 import { medRundt } from './rundt.ts';
 import { avvisning, nyeHentemerker, settInn } from './sqlserver_migrert.ts';
 import { opprettKjoeretid, sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
@@ -12,8 +9,6 @@ import { lagOppsett, rydd, startServer, type Oppsett } from './testbase.ts';
 describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS-02)', () => {
   let o: Oppsett;
   let drift: Awaited<ReturnType<typeof opprettKjoeretid>>;
-  const tenant = randomUUID();
-  const oid = randomUUID();
   const fremmedKorrelasjon = randomUUID();
   const catendaSubjekt = randomUUID();
   const eier = () => o.datalag.base.pool;
@@ -22,15 +17,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
   beforeAll(async () => {
     o = await lagOppsett();
     drift = await opprettKjoeretid(o.datalag.base, { rolle: 'koe_driftsrolle' });
-    await settInn(() => eier().request(), 'entra_tenant', { tenant_id: tenant });
-    await eier()
-      .request()
-      .input('tenant', sql.UniqueIdentifier, tenant)
-      .input('oid', sql.UniqueIdentifier, oid)
-      .input('epost', '')
-      .input('navn', '')
-      .output('bruker', sql.UniqueIdentifier, o.te.id)
-      .execute('koe_drift.registrer_entra_identitet');
     for (const bruker of [o.te, o.leser]) {
       await settInn(() => eier().request(), 'app_identities', {
         id: randomUUID(),
@@ -76,131 +62,88 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
       ?.split(';', 1)[0]
       .slice(navn.length + 1);
 
-  it.each(['catenda', 'entra'] as const)(
-    '%s-innlogging logger gjennomført og avvist forsøk med serverens korrelasjon',
-    async (leverandoer) => {
-      const ukjentOid = randomUUID();
-      let entraOid = oid;
-      const server = await startServer(o, {
-        innlogging: {
-          frontend: 'https://app.example.no',
-          oauth: {
-            autorisasjonsadresse: (state) => `https://catenda.test/?state=${state}`,
-            byttKode: async () => 'token-som-ikke-skal-lagres',
-            bruker: async () => ({ subjekt: catendaId(catendaSubjekt)!, epost: '', navn: '' }),
-            prosjekter: async () => new Set(),
-            medlemmer: async () => [],
-          },
-          entra: {
-            autorisasjonsadresse: (state) => `https://entra.test/?state=${state}`,
-            byttKode: async () => 'id-token-som-ikke-skal-lagres',
-            valider: async () => ({
-              issuer: entraIssuer(tenant),
-              subjekt: entraOid,
-              epost: '',
-              navn: '',
-            }),
-          },
+  it('innloggingen logger gjennomført og avvist forsøk med serverens korrelasjon', async () => {
+    const server = await startServer(o, {
+      innlogging: {
+        frontend: 'https://app.example.no',
+        oauth: {
+          autorisasjonsadresse: (state) => `https://catenda.test/?state=${state}`,
+          byttKode: async () => 'token-som-ikke-skal-lagres',
+          bruker: async () => ({ subjekt: catendaId(catendaSubjekt)!, navn: '' }),
+          prosjekter: async () => new Set(),
+          medlemmer: async () => [],
         },
+      },
+    });
+    try {
+      const sti = `${server.url}/api/auth/catenda`;
+      const forsoek = await fetch(`${sti}/login`, { redirect: 'manual' });
+      const state = new URL(forsoek.headers.get('Location')!).searchParams.get('state');
+      const kapselnavn = `${sesjonsnavn()}_login`;
+      const hoder = { 'X-Correlation-ID': fremmedKorrelasjon };
+      const avvist = await fetch(`${sti}/callback?state=${state}&code=hemmelig-kode`, {
+        redirect: 'manual',
+        headers: hoder,
       });
-      try {
-        const sti = `${server.url}/api/auth/${leverandoer}`;
-        const forsoek = await fetch(`${sti}/login`, { redirect: 'manual' });
-        const state = new URL(forsoek.headers.get('Location')!).searchParams.get('state');
-        const kapselnavn = sesjonsnavn() + (leverandoer === 'entra' ? '_entra_login' : '_login');
-        const hoder = { 'X-Correlation-ID': fremmedKorrelasjon };
-        const avvist = await fetch(`${sti}/callback?state=${state}&code=hemmelig-kode`, {
-          redirect: 'manual',
-          headers: hoder,
-        });
-        expect(avvist.headers.get('Location')).toContain('login_failed');
-        expect(await hendelser(avvist)).toMatchObject([
-          {
-            hendelse: `innlogging_${leverandoer}`,
-            utfall: 'avvist',
-            grunn: 'ugyldig_forsoek',
-            aktor_id: null,
-            prosjekt_id: null,
-          },
-        ]);
-        const godtatt = await fetch(`${sti}/callback?state=${state}&code=hemmelig-kode`, {
-          redirect: 'manual',
-          headers: { ...hoder, Cookie: `${kapselnavn}=${verdi(forsoek, kapselnavn)}` },
-        });
-        expect(godtatt.headers.get('Location')).toBe('https://app.example.no/');
-        const bruker = await fetch(`${server.url}/api/auth/session`, {
-          headers: { Cookie: `${sesjonsnavn()}=${verdi(godtatt, sesjonsnavn())}` },
-        });
-        const { user } = await bruker.json();
-        const rader = await hendelser(godtatt);
-        expect(rader.filter((rad) => rad.hendelse.startsWith('innlogging_'))).toMatchObject([
-          {
-            hendelse: `innlogging_${leverandoer}`,
-            utfall: 'gjennomfoert',
-            grunn: null,
-            aktor_id: user.id,
-            prosjekt_id: null,
-            tidspunkt: expect.any(Date),
-          },
-        ]);
-        if (leverandoer === 'catenda') {
-          expect(
-            rader
-              .filter((rad) => rad.hendelse === 'medlem_fravaer')
-              .map((rad) => rad.prosjekt_id)
-              .sort()
-          ).toEqual([o.prosjekt.id, o.annetProsjekt.id].sort());
-        } else {
-          entraOid = ukjentOid;
-          const nytt = await fetch(`${sti}/login`, { redirect: 'manual' });
-          const nyState = new URL(nytt.headers.get('Location')!).searchParams.get('state');
-          const avvistIdentitet = await fetch(
-            `${sti}/callback?state=${nyState}&code=hemmelig-kode`,
-            {
-              redirect: 'manual',
-              headers: { Cookie: `${kapselnavn}=${verdi(nytt, kapselnavn)}` },
-            }
-          );
-          expect(avvistIdentitet.headers.get('Location')).toContain('login_failed');
-          expect(await hendelser(avvistIdentitet)).toMatchObject([
-            {
-              hendelse: 'innlogging_entra',
-              grunn: 'identitet_eller_medlemskap',
-              aktor_id: null,
-              forsoekt_subjekt: ukjentOid,
-              forsoekt_tenant: tenant,
-            },
-          ]);
-        }
-      } finally {
-        await server.stopp();
-      }
+      expect(avvist.headers.get('Location')).toContain('login_failed');
+      expect(await hendelser(avvist)).toMatchObject([
+        {
+          hendelse: 'innlogging_catenda',
+          utfall: 'avvist',
+          grunn: 'ugyldig_forsoek',
+          aktor_id: null,
+          prosjekt_id: null,
+        },
+      ]);
+      const godtatt = await fetch(`${sti}/callback?state=${state}&code=hemmelig-kode`, {
+        redirect: 'manual',
+        headers: { ...hoder, Cookie: `${kapselnavn}=${verdi(forsoek, kapselnavn)}` },
+      });
+      expect(godtatt.headers.get('Location')).toBe('https://app.example.no/');
+      const bruker = await fetch(`${server.url}/api/auth/session`, {
+        headers: { Cookie: `${sesjonsnavn()}=${verdi(godtatt, sesjonsnavn())}` },
+      });
+      const { user } = await bruker.json();
+      const rader = await hendelser(godtatt);
+      expect(rader.filter((rad) => rad.hendelse.startsWith('innlogging_'))).toMatchObject([
+        {
+          hendelse: 'innlogging_catenda',
+          utfall: 'gjennomfoert',
+          grunn: null,
+          aktor_id: user.id,
+          prosjekt_id: null,
+          tidspunkt: expect.any(Date),
+        },
+      ]);
+      expect(
+        rader
+          .filter((rad) => rad.hendelse === 'medlem_fravaer')
+          .map((rad) => rad.prosjekt_id)
+          .sort()
+      ).toEqual([o.prosjekt.id, o.annetProsjekt.id].sort());
+    } finally {
+      await server.stopp();
     }
-  );
+  });
 
   it('avvisningene uten sesjon strupes til én rad per grunn og minutt, og en avvisning med forsøkt identitet strupes ikke (#2251)', async () => {
     let naa = new Date('2026-11-24T12:00:10Z');
     let ukjent = randomUUID();
+    // Uten en identitet i basen er brukeren ikke kjent, så avvisningen har bare den forsøkte.
+    const datalag = medRundt(kjoeretid(), 'koe_api.catenda_identitet', async () => {
+      throw new Error('Identiteten kan ikke avgjøres');
+    });
     const server = await startServer(o, {
+      datalag,
       tidspunkt: () => naa,
       innlogging: {
         frontend: 'https://app.example.no',
         oauth: {
           autorisasjonsadresse: (state) => `https://catenda.test/?state=${state}`,
           byttKode: async () => 'token',
-          bruker: async () => ({ subjekt: catendaId(catendaSubjekt)!, epost: '', navn: '' }),
+          bruker: async () => ({ subjekt: catendaId(ukjent)!, navn: '' }),
           prosjekter: async () => new Set(),
           medlemmer: async () => [],
-        },
-        entra: {
-          autorisasjonsadresse: (state) => `https://entra.test/?state=${state}`,
-          byttKode: async () => 'id-token',
-          valider: async () => ({
-            issuer: entraIssuer(tenant),
-            subjekt: ukjent,
-            epost: '',
-            navn: '',
-          }),
         },
       },
     });
@@ -209,28 +152,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
     const feil = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const tilbakekall = (url: string) =>
-        fetch(`${url}/api/auth/entra/callback?state=x&code=y`, { redirect: 'manual' });
+        fetch(`${url}/api/auth/catenda/callback?state=x&code=y`, { redirect: 'manual' });
       const radene = async (svar: Promise<Response>) => hendelser(await svar);
 
       // Første avvisning per grunn i minuttet skrives, de neste ikke.
       expect(await radene(tilbakekall(server.url))).toMatchObject([
-        { hendelse: 'innlogging_entra', grunn: 'ugyldig_forsoek' },
+        { hendelse: 'innlogging_catenda', grunn: 'ugyldig_forsoek' },
       ]);
       expect(await radene(tilbakekall(server.url))).toEqual([]);
       expect(await radene(tilbakekall(server.url))).toEqual([]);
       // En annen grunn i samme minutt har sin egen rad.
       expect(await radene(tilbakekall(uten.url))).toMatchObject([
-        { hendelse: 'innlogging_entra', grunn: 'utilgjengelig' },
+        { hendelse: 'innlogging_catenda', grunn: 'utilgjengelig' },
       ]);
       expect(await radene(tilbakekall(uten.url))).toEqual([]);
 
       // En avvisning med forsøkt identitet skrives hver gang.
-      const kapselnavn = sesjonsnavn() + '_entra_login';
+      const kapselnavn = `${sesjonsnavn()}_login`;
       for (let i = 0; i < 2; i++) {
         ukjent = randomUUID();
-        const forsoek = await fetch(`${server.url}/api/auth/entra/login`, { redirect: 'manual' });
+        const forsoek = await fetch(`${server.url}/api/auth/catenda/login`, { redirect: 'manual' });
         const state = new URL(forsoek.headers.get('Location')!).searchParams.get('state');
-        const avvist = fetch(`${server.url}/api/auth/entra/callback?state=${state}&code=y`, {
+        const avvist = fetch(`${server.url}/api/auth/catenda/callback?state=${state}&code=y`, {
           redirect: 'manual',
           headers: { Cookie: `${kapselnavn}=${verdi(forsoek, kapselnavn)}` },
         });
@@ -243,13 +186,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
       // Neste minutt skrives en ny rad, og antallet som ble utelatt, går til driftsloggen.
       naa = new Date('2026-11-24T12:01:00Z');
       expect(await radene(tilbakekall(server.url))).toMatchObject([
-        { hendelse: 'innlogging_entra', grunn: 'ugyldig_forsoek' },
+        { hendelse: 'innlogging_catenda', grunn: 'ugyldig_forsoek' },
       ]);
       expect(advarsel).toHaveBeenCalledOnce();
       expect(JSON.parse(String(advarsel.mock.calls[0][0]))).toMatchObject({
         sted: 'Avvisninger uten sesjon ble ikke skrevet i tilgangsloggen',
         antall: 2,
-        utfall: 'innlogging_entra:ugyldig_forsoek',
+        utfall: 'innlogging_catenda:ugyldig_forsoek',
       });
     } finally {
       advarsel.mockRestore();
@@ -273,11 +216,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       const tilbakekall = () =>
-        fetch(`${server.url}/api/auth/entra/callback?state=x&code=y`, { redirect: 'manual' });
+        fetch(`${server.url}/api/auth/catenda/callback?state=x&code=y`, { redirect: 'manual' });
       expect(await hendelser(await tilbakekall())).toEqual([]);
       expect(JSON.parse(String(error.mock.calls.at(-1)![0]))).toMatchObject({
         sted: 'Tilgangsavvisningen kunne ikke logges',
-        utfall: 'innlogging_entra:utilgjengelig',
+        utfall: 'innlogging_catenda:utilgjengelig',
       });
       expect(await hendelser(await tilbakekall())).toEqual([]);
       expect(error).toHaveBeenCalledOnce();
@@ -330,10 +273,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
       catenda: {
         teammedlemmer: async () => new Set(),
         medlemmer: async () => [
-          { subjekt: catendaId(te.subjekt)!, epost: '', navn: '', rolle: 'admin' },
-          { subjekt: catendaId(o.leser.subjekt)!, epost: '', navn: '', rolle: 'member' },
+          { subjekt: catendaId(te.subjekt)!, navn: '', rolle: 'admin' },
+          { subjekt: catendaId(o.leser.subjekt)!, navn: '', rolle: 'member' },
           ...(medBh
-            ? [{ subjekt: catendaId(bh.subjekt)!, epost: '', navn: '', rolle: 'member' as const }]
+            ? [{ subjekt: catendaId(bh.subjekt)!, navn: '', rolle: 'member' as const }]
             : []),
         ],
       },
@@ -448,35 +391,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
     ]);
   });
 
-  it('HR-synkronisering logger korrelasjon uten person eller prosjekt for systemkallet', async () => {
-    const korrelasjon = randomUUID();
-    await eier().request().query(`EXEC koe_drift.sett_rolle N'hr_rolle', 5000;
-      EXEC koe_drift.sett_stillingstittel N'HR-tittel', N'hr_rolle';`);
-    await medLoggkontekst(
-      () =>
-        synkroniserHr(kjoeretid(), {
-          tenant,
-          personerMedTittel: async () => [
-            { oid, stillingstittel: 'HR-tittel', leder: null, aktiv: true, epost: '', navn: '' },
-          ],
-        }),
-      { korrelasjons_id: korrelasjon }
-    );
-    const kopi = await eier()
-      .request()
-      .input('bruker', sql.UniqueIdentifier, o.te.id)
-      .query('SELECT rolle FROM koe.hr_kopi WHERE bruker_id = @bruker');
-    expect(kopi.recordset).toEqual([{ rolle: 'hr_rolle' }]);
-    expect(await raderFor(korrelasjon)).toMatchObject([
-      {
-        hendelse: 'hr_synk',
-        utfall: 'gjennomfoert',
-        aktor_id: null,
-        prosjekt_id: null,
-      },
-    ]);
-  });
-
   it('tilbakeføring av leserollen fjerner både endringen og den synlige loggraden', async () => {
     const { prosjekt, te, leser } = o;
     const korrelasjon = randomUUID();
@@ -502,9 +416,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
     expect(await raderFor(korrelasjon)).toEqual([]);
   });
 
-  it('driftsrollen logger rolle, team og prosjektkobling, og ytre tilbakeføring fjerner både endring og loggrad', async () => {
+  it('driftsrollen logger team og prosjektkobling, og ytre tilbakeføring fjerner både endring og loggrad', async () => {
     const p = `logg-${randomUUID()}`;
-    const role = 'tilgangstest_rolle';
     const team = JSON.stringify([
       { team_id: 'a'.repeat(32), contract_role: 'BH' },
       { team_id: 'b'.repeat(32), contract_role: 'TE' },
@@ -518,7 +431,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
       drift.pool
         .request()
         .input('p', p)
-        .input('rolle', role)
         .input('team', team)
         .input('catenda', sql.UniqueIdentifier, catenda)
         .input('bibliotek', sql.UniqueIdentifier, bibliotek)
@@ -534,57 +446,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
           'SELECT hendelse, prosjekt_id FROM koe.tilgangslogg WHERE driftsidentitet = @navn ORDER BY id'
         );
 
-    await kommando(
-      `BEGIN TRANSACTION; EXEC koe_drift.sett_rolle @rolle, 5000; ${registrer} ROLLBACK;`
-    );
+    await kommando(`BEGIN TRANSACTION; ${registrer} ROLLBACK;`);
     expect((await logg()).recordset).toEqual([]);
     expect(
-      (
-        await eier()
-          .request()
-          .input('p', p)
-          .input('rolle', role)
-          .query(
-            'SELECT id FROM koe.projects WHERE id = @p; SELECT rolle FROM koe.rolle WHERE rolle = @rolle;'
-          )
-      ).recordsets
-    ).toEqual([[], []]);
+      (await eier().request().input('p', p).query('SELECT id FROM koe.projects WHERE id = @p;'))
+        .recordset
+    ).toEqual([]);
 
-    await kommando(`EXEC koe_drift.sett_rolle @rolle, 5000;
-      EXEC koe_drift.sett_stillingstittel N'Testtittel', @rolle;
-      ${registrer}
-      EXEC koe_drift.fjern_stillingstittel N'Testtittel';
-      EXEC koe_drift.fjern_rolle @rolle;`);
+    await kommando(registrer);
     expect((await logg()).recordset).toEqual([
-      { hendelse: 'rolle_satt', prosjekt_id: null },
-      { hendelse: 'stillingstittel_satt', prosjekt_id: null },
       { hendelse: 'prosjektkobling', prosjekt_id: p },
       { hendelse: 'kontraktsteam', prosjekt_id: p },
-      { hendelse: 'stillingstittel_fjernet', prosjekt_id: null },
-      { hendelse: 'rolle_fjernet', prosjekt_id: null },
-    ]);
-  });
-
-  it('endringer i identitetskobling logger driftsaktør og berørt bruker, og gjentakelse gir ingen rad', async () => {
-    const nyOid = randomUUID();
-    const subjekt = catendaId(randomUUID())!;
-    const kall = () =>
-      drift.pool
-        .request()
-        .input('tenant', sql.UniqueIdentifier, tenant)
-        .input('oid', sql.UniqueIdentifier, nyOid)
-        .input('subjekt', subjekt).query(`DECLARE @bruker uniqueidentifier;
-        EXEC koe_drift.registrer_entra_identitet @tenant, @oid, NULL, NULL, @bruker OUTPUT;
-        EXEC koe_drift.koble_catenda_identitet @subjekt, @bruker;
-        SELECT @bruker AS bruker;`);
-    const { bruker } = (await kall()).recordset[0];
-    await kall();
-    const rader = await eier().request().input('bruker', sql.UniqueIdentifier, bruker)
-      .query(`SELECT hendelse, driftsidentitet FROM koe.tilgangslogg
-               WHERE beroert_bruker_id = @bruker ORDER BY id`);
-    expect(rader.recordset).toEqual([
-      { hendelse: 'entra_identitet_koblet', driftsidentitet: expect.any(String) },
-      { hendelse: 'catenda_identitet_koblet', driftsidentitet: expect.any(String) },
     ]);
   });
 

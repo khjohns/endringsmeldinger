@@ -41,7 +41,7 @@ const LAGRET_BREV = 51002;
  * en ny tabell i `koe` får triggeren eller en linje her.
  */
 const UTEN_TRIGGER: Record<string, string> = {
-  app_users: 'E-post og navn oppdateres av koe.resolve_identity.',
+  app_users: 'Navnet oppdateres av koe.resolve_identity.',
   projects: 'Prosjektet kan bli inaktivt (is_active).',
   samleprosjekt: 'Driften retter opplysningene om prosjektet (#3244).',
   sak_aapen: 'Skrivingen oppdaterer om saken er åpen, for tallet drift ser (DL-U20, #3233).',
@@ -79,12 +79,6 @@ const UTEN_TRIGGER: Record<string, string> = {
   partsopplysninger:
     'Driften setter og retter opplysningene om partene; et sendt brev fryser avsenderens (#2937, LV-U88).',
   kontraktssum: 'Driften setter og retter kontraktssummen (GFK-U16, GFK-U22).',
-  entra_tenant: 'Driften godkjenner og fjerner tenantene for innloggingen med Entra ID (#831).',
-  rolle: 'Driften registrerer og endrer grensen per rolle (GFK-U6, GFK-U11).',
-  stillingstittel:
-    'Driften registrerer og fjerner hvilken stillingstittel som gir hvilken rolle (S3 i #831).',
-  hr_kopi:
-    'Hver HR-synkronisering skriver over rollen, lederen og tidspunktet; bare det siste bildet gjelder (#831).',
   jobb: 'Leasen, tilstanden og neste forsøk endres av jobbkjøreren; hvert forsøk står i jobbforsoek (#741).',
   toemmingsvern:
     'Tabellen kan ikke ha rader (toemmingsvern_tom). Fremmednøklene fra den stopper TRUNCATE av tabellene de viser til (#582).',
@@ -122,8 +116,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('journalen i SQL Server', () => {
         INSERT koe.projects (id, name, organisasjon_id, is_active)
         VALUES (@p1, N'P1', N'org', 1), (@p2, N'P2', N'org', 1);
         INSERT koe.app_project_memberships
-          (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
-        VALUES (@p1, @bruker, REPLICATE(N'b', 32), N'', N'', N'member', 0, 1);
+          (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
+        VALUES (@p1, @bruker, REPLICATE(N'b', 32), N'', N'member', 0, 1);
         INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
         VALUES (@p1, @team, N'TE');
         INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active)
