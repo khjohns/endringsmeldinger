@@ -372,12 +372,24 @@ describe('teammedlemmene', () => {
     ).rejects.toBeInstanceOf(CatendaUtilgjengelig);
   });
 
-  it('TL-15 i DL-U21: et team Catenda ikke finner (404), er ikke en feil, og det er et team Catenda avviser (403)', async () => {
-    svar = () => ({ status: 404, json: { code: 20 } });
-    const oauth = new CatendaOAuth(oppsett());
-    expect(await oauth.teammedlemmer(PROSJEKT, TEAM, 't')).toBeNull();
-    svar = () => ({ status: 403, json: { code: 21 } });
-    await expect(oauth.teammedlemmer(PROSJEKT, TEAM, 't')).rejects.toMatchObject({ status: 403 });
+  it('TL-15 i DL-U21: svarer Catenda at teamet ikke finnes (404 med kode 20), er det ingen feil', async () => {
+    svar = () => ({
+      status: 404,
+      json: { error: { code: 20, message: 'Resource was not found' } },
+    });
+    expect(await new CatendaOAuth(oppsett()).teammedlemmer(PROSJEKT, TEAM, 't')).toBeNull();
+  });
+
+  it.each([
+    ['404 uten kropp', { status: 404 }],
+    ['404 uten koden fra Catenda', { status: 404, json: { feil: 'ukjent sti' } }],
+    ['404 med en annen kode', { status: 404, json: { error: { code: 21 } } }],
+    ['403', { status: 403, json: { error: { code: 20 } } }],
+  ])('TL-15 i DL-U21: %s sier ikke at teamet er borte, og er en feil', async (_, avvist) => {
+    svar = () => avvist;
+    await expect(
+      new CatendaOAuth(oppsett()).teammedlemmer(PROSJEKT, TEAM, 't')
+    ).rejects.toMatchObject({ status: avvist.status });
   });
 
   it('en ugyldig team-ID kaller ikke Catenda', async () => {
