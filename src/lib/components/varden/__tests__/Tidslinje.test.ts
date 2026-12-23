@@ -89,6 +89,40 @@ describe('Tidslinje', () => {
     });
   });
 
+  it.each([
+    ['34.3.3', true, 'kom for sent'],
+    ['34.4', true, 'ikke ble gitt eller kom for sent'],
+    ['34.4', false, 'kom for sent'],
+  ] as const)(
+    'innsigelsen etter punkt %s som ikke står mot noen kravpost, står med datoen og brevet (IV-32, VS-U121)',
+    (hjemmel, ikkeGitt, ordene) => {
+      const brev = { id: 'brev-4', nummer: 4, registrert: '2026-10-20', sendt: null, art: 'svar' };
+      render(Tidslinje, {
+        brev: [],
+        datoer: [],
+        innsigelser: [
+          {
+            noekkel: 'i',
+            naar: '2026-10-20',
+            hjemmel,
+            ikkeGitt,
+            arbeid: 'Graving',
+            brev: { ...brev, avsnitt: ['Tekst'] } as unknown as Brevet,
+          },
+        ],
+        onles: vi.fn(),
+      });
+      expect(
+        screen.getByText(`Byggherren gjorde gjeldende at varselet etter punkt ${hjemmel} ${ordene}`)
+      ).toBeInTheDocument();
+      expect(screen.getByText('20. oktober 2026')).toBeInTheDocument();
+      expect(screen.getByText('Graving')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'brev 4' }).closest('p')).toHaveTextContent(
+        'Gjelder ingen kravpost i kravet nå. Fremsatt i brev 4'
+      );
+    }
+  );
+
   it('en oppgitt dato står med parten skrevet fullt ut, ikke forkortelsen (språkfila, «Partene»)', () => {
     const d = {
       dato: '2026-10-01',

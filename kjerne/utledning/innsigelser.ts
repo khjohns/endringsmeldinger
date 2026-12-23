@@ -384,6 +384,53 @@ function standpunkteneIVederlaget(
   ].map(({ gjelder, hjemmel, iTide, dokument }) => ({ gjelder, hjemmel, iTide, dokument }));
 }
 
+/** En innsigelse mot varselet etter § 34.3.3 eller § 34.4 som ikke står mot noen kravpost. */
+export interface InnsigelseUtenKravpost {
+  hjemmel: Kravpostvarselhjemmel;
+  /** Varselet innsigelsen gjelder, også et krav som selv var varselet. */
+  varsel: string;
+  /** Brevet den først ble gjort gjeldende i. */
+  dokument: string;
+  /** Den ble gjort gjeldende for en kravpost, og ikke bare i svaret på varselet (VS-U121). */
+  forKravpost: boolean;
+}
+
+/**
+ * Innsigelsene byggherren ikke har gitt opp, som ikke står mot noen kravpost i det gjeldende
+ * vederlagskravet (IV-25, IV-32 og IV-39). Bare visningen leser dem.
+ */
+export function innsigelserUtenKravpost(saken: SakenPaaDagen): InnsigelseUtenKravpost[] {
+  const kravet = saken.saken.spor.vederlag.gjeldendeKrav;
+  if (!kravet) return [];
+  const kravene = vederlagskravene(saken);
+  const l = lesStandpunktene(saken, kravene, kravet);
+  const v = {
+    krav: kravene.length - 1,
+    versjon: saken.saken.spor.vederlag.krav.findIndex((k) => k.id === kravet.id),
+  };
+  const noekkel = (x: Standpunktet) => `${x.hjemmel} ${x.varsel} ${x.dokument}`;
+  const staar = new Set(
+    l.henvisninger
+      .filter((h) => h.id === kravet.id)
+      .flatMap((h) => {
+        const x = h.hjemmel && standpunktetTil(l, v, h.hjemmel, h.post, h.varsel);
+        return x && !x.iTide ? [noekkel(x)] : [];
+      })
+  );
+  const siste = new Map(
+    l.standpunkter.map((x) => [`${x.hjemmel} ${x.gjelder} ${x.varsel}`, x] as const)
+  );
+  const uten = [...siste.values()].filter((x) => !x.iTide && !staar.has(noekkel(x)));
+  const ut = new Map<string, InnsigelseUtenKravpost>();
+  for (const x of uten) {
+    const { hjemmel, varsel, dokument } = x;
+    if (varsel === undefined || !erKravpostvarselhjemmel(hjemmel)) continue;
+    const forKravpost = uten.some((y) => noekkel(y) === noekkel(x) && y.gjelder !== varsel);
+    ut.set(noekkel(x), { hjemmel, varsel, dokument, forKravpost });
+  }
+  return [...ut.values()];
+}
+
 /**
  * Svarene på kravene i sporet som står før brevet: svarene med virkning på et krav, sendt til og
  * med dagen (OV-U98), i rekkefølgen i journalen. Sperren for svaret på varselet leser dem (VS-U96

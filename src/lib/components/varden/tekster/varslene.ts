@@ -5,6 +5,7 @@ import { SAKSDELEN, brevref } from './felles';
 import { haerdet, hjemmelsmerke } from './format';
 import { LEGG_TIL } from './korrespondansen';
 import { liten } from './fristkrav';
+import { innsigelsesordene } from './svaret';
 
 const VARSLENE_GITT = {
   kravet: 'Gitt med kravet i',
@@ -42,6 +43,11 @@ export const VARSLENE = haerdet({
    */
   gittI: (hjemmel: Varselhjemmel, gitt: VarseletErGitt) =>
     hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
+  /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (VS-U121, VS-U131). */
+  innsigelse: (hjemmel: '34.3.3' | '34.4', ikkeGitt: boolean) =>
+    `Byggherren gjorde gjeldende at varselet etter punkt ${hjemmel} ${innsigelsesordene(hjemmel, ikkeGitt)}`,
+  /** Før lenken til brevet. */
+  innsigelsenUtenKravpost: 'Gjelder ingen kravpost i kravet nå. Fremsatt i',
   /** Lenken til brevet i tråden. */
   brev: brevref,
   akseptfrist: 'Akseptfrist for byggherrens svar',

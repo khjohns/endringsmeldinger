@@ -3458,6 +3458,73 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/krav-paa-nytt-svaret-bh.png`, fullPage: true });
     },
   },
+  'innsigelsen-uten-kravpost': {
+    tittel: 'Graving i akse D',
+    formaal:
+      '#3324: byggherren gjør gjeldende at varselet for P1 kom for sent, og P1 viser til et annet varsel i neste versjon av kravet (IV-26). «Varsler og datoer» viser innsigelsen med datoen og brevet.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene for fundamentet i akse D er endret.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Ekstra graving i akse D',
+        navn: 'V-1',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Graving og bortkjøring i akse D',
+        navn: 'V-2',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ oppgjoersform: 'regningsarbeid', varsel: 'V-1' }],
+        navn: 'K-v1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D5',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            kravposter: [{ post: 'P1', varslet_i_tide: false }],
+            utdypning: 'Varselet kom etter at gravingen var i gang.',
+          },
+        ],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ post: 'P1', oppgjoersform: 'regningsarbeid', varsel: 'V-2' }],
+        navn: 'K-v2',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      for (const [side, navn] of [
+        [te, 'te'],
+        [bh, 'bh'],
+      ] as const) {
+        await side.goto(saksrute);
+        await side.getByText('Varsler og datoer').first().click({ timeout: 30_000 });
+        await side.getByText(/^Byggherren gjorde gjeldende at varselet/).waitFor();
+        await side.screenshot({ path: `${ut}/innsigelsen-uten-kravpost-${navn}.png`, fullPage: true });
+      }
+      await kontrollerAxe(te, 'tidslinja med innsigelsen');
+    },
+  },
   'innsigelsen-fra-tidligere-svar': {
     tittel: 'Pumping i byggegropa',
     formaal:

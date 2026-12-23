@@ -10,7 +10,7 @@
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
-  import type { Varsellinje } from './varsellinjene';
+  import type { Innsigelseslinje, Varsellinje } from './varsellinjene';
   import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl } from './tekster';
 
   let {
@@ -19,6 +19,7 @@
     utfylt = [],
     frister = [],
     varsler = [],
+    innsigelser = [],
     onles,
     tittel = TIDSLINJE.tittel,
     aapen = true,
@@ -32,6 +33,8 @@
     frister?: { noekkel: string; naar: string; hva: string; kilde: string; krevd: boolean }[];
     /** Varslene som er gitt, med brevet (U-3 i BF-52). */
     varsler?: Varsellinje[];
+    /** Innsigelsene som ikke står mot noen kravpost, med brevet. */
+    innsigelser?: Innsigelseslinje[];
     /**
      * Åpner brevet i tråden fra lenken ved et varsel, som lenken i datolinja i tråden: brevet
      * vises og lukkes ikke om det alt vises (`beholdFokus`).
@@ -85,6 +88,17 @@
           arbeid: v.arbeid,
           kilde: VARSLENE.gittI(v.hjemmel, v.gitt),
           brev: v.brev,
+        })
+      ),
+      ...innsigelser.map(
+        (i): Oppfoering => ({
+          noekkel: i.noekkel,
+          naar: i.naar,
+          merke: i.brev.art === 'registrert' ? 'registrert' : 'sendt',
+          hva: VARSLENE.innsigelse(i.hjemmel, i.ikkeGitt),
+          arbeid: i.arbeid,
+          kilde: VARSLENE.innsigelsenUtenKravpost,
+          brev: i.brev,
         })
       ),
       ...brev.map(

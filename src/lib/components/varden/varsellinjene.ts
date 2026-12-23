@@ -11,6 +11,7 @@ import {
   akseptfristen,
   datoenSomGjelder,
   datoEtterRettingene,
+  innsigelserUtenKravpost,
   sakenNaa,
   slikDenVises,
   type VarseletErGitt,
@@ -58,6 +59,38 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
         ]
       : [];
   });
+}
+
+/** Linja for en innsigelse som ikke står mot noen kravpost (VS-U131). */
+export interface Innsigelseslinje {
+  noekkel: string;
+  naar: string;
+  hjemmel: '34.3.3' | '34.4';
+  /** Innsigelsen sier også at varselet ikke ble gitt (VS-U121). */
+  ikkeGitt: boolean;
+  arbeid: string | null;
+  brev: Brevet;
+}
+
+/** Innsigelsene som ikke står mot noen kravpost i det gjeldende kravet (`innsigelserUtenKravpost`). */
+export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsigelseslinje[] {
+  const varslene = varsleneIVederlaget(u);
+  return innsigelserUtenKravpost(sakenNaa(u)).flatMap(
+    ({ hjemmel, varsel, dokument, forKravpost }) => {
+      const brev = alle.find((b) => b.id === dokument);
+      if (!brev) return [];
+      return [
+        {
+          noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,
+          naar: brev.sendt ?? brev.registrert,
+          hjemmel,
+          ikkeGitt: forKravpost,
+          arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
+          brev,
+        },
+      ];
+    }
+  );
 }
 
 /** Kravet i sporet med ID-en, i rekken eller utenfor den. */

@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, innsigelserUtenKravpost } from '../utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -776,5 +776,59 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         Object.entries(proevd).filter(([x]) => x.startsWith(hva)),
         `${hva} er prøvd`
       ).not.toEqual([]);
+  });
+});
+
+describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost', (hjemmel) => {
+  const utenKravpost = (s: Sak) => innsigelserUtenKravpost(sakenNaa(s.u()));
+
+  it('vises når kravposten viser til et annet varsel i en ny versjon (IV-26)', () => {
+    const { s, varsler } = medVarsler(hjemmel, 2);
+    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+    const dokument = s.send('BH', svaretPaaKravet(s, ['for sent'])).event_id;
+    expect(utenKravpost(s), 'forutsetning').toEqual([]);
+    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
+    expect(utenKravpost(s)).toEqual([{ hjemmel, varsel: varsler[0], dokument, forKravpost: true }]);
+  });
+
+  it('vises når den sto i svaret bare på varselet, og kravposten viser til et annet (IV-25)', () => {
+    const { s, varsler } = medVarsler(hjemmel, 2);
+    const dokument = s.send('BH', svaretPaaVarselet(hjemmel, varsler[0], 'for sent')).event_id;
+    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+    expect(utenKravpost(s), 'forutsetning').toEqual([]);
+    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
+    expect(utenKravpost(s)).toEqual([
+      { hjemmel, varsel: varsler[0], dokument, forKravpost: false },
+    ]);
+  });
+
+  it('vises når kravet er trukket og sendt på nytt, og det nye kravet selv er varselet (IV-32)', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+    const dokument = s.send('BH', svaretPaaKravet(s, ['for sent'])).event_id;
+    s.send('TE', TREKKET);
+    expect(utenKravpost(s), 'uten et krav').toEqual([]);
+    s.send('TE', kravet(hjemmel, [{ kravetErVarselet: true }]));
+    expect(utenKravpost(s)).toEqual([{ hjemmel, varsel: varsler[0], dokument, forKravpost: true }]);
+  });
+
+  it('vises ikke når den står mot en annen kravpost som viser til det samme varselet', () => {
+    const { s, varsler } = medVarsler(hjemmel, 2);
+    const post = { varsel: varsler[0] };
+    s.send('TE', kravet(hjemmel, [post, post]));
+    s.send('BH', svaretPaaKravet(s, ['for sent', 'for sent']));
+    const [p1, p2] = idene(s);
+    s.send('TE', kravet(hjemmel, [{ id: p1, varsel: varsler[1] }, { id: p2 }]));
+    expect(utenKravpost(s)).toEqual([]);
+  });
+
+  it('vises ikke når byggherren har gitt den opp (VS-U96 punkt 10)', () => {
+    const { s, varsler } = medVarsler(hjemmel, 2);
+    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+    s.send('BH', svaretPaaKravet(s, ['for sent']));
+    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[0] }]));
+    s.send('BH', svaretPaaKravet(s, ['i tide']));
+    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
+    expect(utenKravpost(s)).toEqual([]);
   });
 });
