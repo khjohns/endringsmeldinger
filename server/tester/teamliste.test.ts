@@ -408,7 +408,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
         svar[teTeam] = [o.te.subjekt, forfatter.subjekt];
         const oppslag = endelig(forfatter);
         const aapning = utfall(forfatter);
-        slipp();
+        // Begge oppslagene skal ha kommet til hentingen før den eldre blir ferdig.
+        setTimeout(slipp, 500);
         expect((await oppslag).treff).toEqual([['TE', teTeam]]);
         expect(await aapning).toBe(`TE ${teTeam}`);
       } finally {
