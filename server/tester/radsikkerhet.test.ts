@@ -15,42 +15,11 @@ import {
   SQLSERVER_TILKOBLING,
   type Testbase,
 } from './sqlserver.ts';
+import { lagRader, lest, type Predikat, predikater, spoer } from './predikatrader.ts';
 import { kopierMigrertTestbase } from './sqlserver_migrert.ts';
 
 const FIL = '20261223130000_radsikkerhet_utenfor_planene.sql';
 const BLOKKERT = 33504;
-
-interface Predikat {
-  tabell: string;
-  type: 'FILTER' | 'BLOCK';
-  operasjon: string;
-  funksjon: string;
-  argumenter: string;
-}
-
-type Kilde = Pick<Testbase, 'pool'> | { pool: sql.Transaction };
-
-const spoer = async <T>(kilde: Kilde, tekst: string): Promise<T[]> =>
-  (await (kilde.pool as sql.ConnectionPool).request().query<T>(tekst)).recordset;
-
-async function predikater(kilde: Kilde): Promise<Predikat[]> {
-  const rader = await spoer<{
-    tabell: string;
-    type: 'FILTER' | 'BLOCK';
-    operasjon: string;
-    definisjon: string;
-  }>(
-    kilde,
-    `SELECT OBJECT_NAME(target_object_id) AS tabell, predicate_type_desc AS type,
-            ISNULL(operation_desc, N'') AS operasjon, predicate_definition AS definisjon
-       FROM sys.security_predicates
-      ORDER BY tabell, type, operasjon`
-  );
-  return rader.map(({ definisjon, ...rest }) => {
-    const [, funksjon, argumenter] = /^\(\[koe_sikkerhet\]\.\[(\w+)\]\((.*)\)\)$/.exec(definisjon)!;
-    return { ...rest, funksjon, argumenter };
-  });
-}
 
 /** `funksjon` for predikatet i policyen, uten å ta ned policyen eller predikatet. */
 const bytt = (p: Predikat, funksjon: string) =>
@@ -68,6 +37,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       const MODULER = `SELECT CONCAT(OBJECT_SCHEMA_NAME(object_id), N'.', OBJECT_NAME(object_id)) AS navn,
                             definition AS definisjon FROM sys.sql_modules ORDER BY navn`;
       const migrasjoner = lesMigrasjoner();
+      /** Filtrene på disse er stengt mens funksjonene lages. */
+      const GODKJENNING = ['godkjenningspakke', 'godkjenningssteg', 'godkjenningshandling'];
       beforeAll(async () => {
         base = await opprettTestbase('radsikkerhet_foer', { maks: 3 });
         await migrer(
@@ -76,13 +47,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         );
         foer = await predikater(base);
         modulerFoer = await spoer(base, MODULER);
-        const p = 'p-rader';
-        const bruker = randomUUID();
-        await base.pool.request().batch(
-          `INSERT koe.projects (id, name, organisasjon_id, is_active) VALUES (N'${p}', N'P', N'org', 1);
-         INSERT koe.app_users (id, email, name) VALUES ('${bruker}', N'a@test.example', N'A');
-         EXEC sp_set_session_context N'koe_prosjekt', NULL;`
-        );
+        const rader = await lagRader(base);
+        for (const sats of [
+          ...rader.utenVern,
+          ...GODKJENNING.map((t) => rader.rad(t)),
+          rader.medRadsikkerhet,
+        ])
+          await base.pool.request().batch(sats);
       }, 120_000);
       afterAll(() => base?.slett(), 60_000);
 
@@ -106,6 +77,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
             ).toEqual([{ is_enabled: true, is_schema_bound: true }]);
             for (const [n, x] of naa.entries())
               if (x.funksjon !== foer[n].funksjon) byttet.add(x.tabell);
+            expect(
+              await spoer(
+                { pool: tx },
+                `SELECT ${GODKJENNING.map((t) => `(SELECT COUNT(*) FROM koe.${t}) AS ${t}`).join(', ')}`
+              ),
+              `sats ${i + 1} uten kontekst`
+            ).toEqual([Object.fromEntries(GODKJENNING.map((t) => [t, 0]))]);
           }
           for (const tabell of byttet)
             expect(
@@ -379,64 +357,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         { navn: 'kjøretiden uten kontekst', som: 'kjoeretid_proeve' },
       ];
 
-      interface Kolonne {
-        tabell: string;
-        navn: string;
-        type: string;
-        lengde: number;
-        noekkel: boolean;
-      }
-      let kolonner: Kolonne[];
-      let tabeller: string[];
+      let rader: Awaited<ReturnType<typeof lagRader>>;
       /** Kolonnene blokkpredikatet på tabellen leser ved innsetting, som `tabell.kolonne`. */
       let lestVedInnsetting: Set<string>;
-      const literal = (v: unknown) =>
-        v === null ? 'NULL' : typeof v === 'number' ? String(v) : `N'${String(v)}'`;
-      let teller = 0;
-      /** En rad med verdiene som er gitt, og en unik verdi i hver annen påkrevd kolonne. */
-      function innsetting(tabell: string, gitt: Record<string, unknown>, somUttrykk = literal) {
-        const felt = kolonner
-          .filter((k) => k.tabell === tabell)
-          .map((k) => {
-            if (k.navn in gitt) return [k.navn, somUttrykk(gitt[k.navn])];
-            if (k.type === 'uniqueidentifier') return [k.navn, 'NEWID()'];
-            if (k.type === 'nvarchar')
-              return [
-                k.navn,
-                `LEFT(REPLACE(CAST(NEWID() AS nvarchar(36)), N'-', N''), ${k.lengde})`,
-              ];
-            if (k.type === 'varbinary') return [k.navn, '0x01'];
-            if (k.type.startsWith('datetime')) return [k.navn, 'SYSUTCDATETIME()'];
-            return [k.navn, k.type === 'tinyint' ? '1' : String(++teller)];
-          });
-        return {
-          felt: felt.map((f) => f[0]).join(', '),
-          verdier: felt.map((f) => f[1]).join(', '),
-        };
-      }
 
       beforeAll(async () => {
         base = await kopierMigrertTestbase('radsikkerhet_likt', { maks: 6 });
         const liste = await predikater(base);
-        tabeller = [...new Set(liste.map((p) => p.tabell))];
-        const lest = (p: Predikat) =>
-          [...p.argumenter.matchAll(/\[(\w+)\]/g)].map((m) => `${p.tabell}.${m[1]}`);
         lestVedInnsetting = new Set(
           liste.filter((p) => p.operasjon === 'AFTER INSERT').flatMap(lest)
         );
-        const argumenter = liste.flatMap(lest);
-        kolonner = await spoer<Kolonne>(
-          base,
-          `SELECT t.name AS tabell, c.name AS navn, TYPE_NAME(c.user_type_id) AS type,
-                IIF(c.max_length < 0, 32, c.max_length / 2) AS lengde,
-                CAST(ISNULL((SELECT 1 FROM sys.indexes i JOIN sys.index_columns ic
-                               ON ic.object_id = i.object_id AND ic.index_id = i.index_id
-                              WHERE i.object_id = t.object_id AND i.is_primary_key = 1 AND ic.column_id = c.column_id), 0) AS bit) AS noekkel
-           FROM sys.tables t JOIN sys.columns c ON c.object_id = t.object_id
-          WHERE t.object_id IN (SELECT target_object_id FROM sys.security_predicates)
-            AND ((c.is_nullable = 0 AND (c.default_object_id = 0 OR c.name LIKE N'%_id'))
-                 OR CONCAT(t.name, N'.', c.name) IN (${argumenter.map(literal).join(', ')}))`
-        );
+        rader = await lagRader(base);
         const medlem = (prosjekt: string, id: string, { leserolle = 0, aktiv = 1 } = {}) =>
           `(N'${prosjekt}', '${id}', N'${hex()}', N'${id}@test.example', N'Test', N'member', ${leserolle}, ${aktiv})`;
         const satser = [
@@ -457,16 +388,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
              medlem(P1, inaktiv, { aktiv: 0 }),
              medlem(P2, p2),
            ].join(', ')}`,
-          'ALTER SECURITY POLICY koe_sikkerhet.tilgang WITH (STATE = OFF)',
-          // Radene varierer bare i kolonnene predikatene leser, så de er ikke gyldige saker.
-          ...tabeller.map(
-            (t) => `ALTER TABLE koe.${t} NOCHECK CONSTRAINT ALL; DISABLE TRIGGER ALL ON koe.${t}`
-          ),
+          ...rader.utenVern,
         ];
-        const legg = (tabell: string, gitt: Record<string, unknown>) => {
-          const { felt, verdier } = innsetting(tabell, gitt);
-          satser.push(`INSERT koe.${tabell} (${felt}) VALUES (${verdier})`);
-        };
+        const legg = (tabell: string, gitt: Record<string, unknown>) =>
+          satser.push(rader.rad(tabell, gitt));
         for (const p of pakker) {
           const felles = {
             pakke_id: p.pakke,
@@ -532,7 +457,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           }
         }
         satser.push(
-          'ALTER SECURITY POLICY koe_sikkerhet.tilgang WITH (STATE = ON)',
+          rader.medRadsikkerhet,
           'CREATE USER kjoeretid_proeve WITHOUT LOGIN; ALTER ROLE koe_runtime ADD MEMBER kjoeretid_proeve',
           ...[
             'kjoeretid_proeve',
@@ -547,7 +472,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       afterAll(() => base?.slett(), 60_000);
 
       const noekkelen = (t: string) =>
-        `CONCAT_WS(N'|', N'', ${kolonner
+        `CONCAT_WS(N'|', N'', ${rader.kolonner
           .filter((k) => k.tabell === t && k.noekkel)
           .map((k) => k.navn)
           .join(', ')})`;
@@ -617,16 +542,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           aktor uniqueidentifier, side nvarchar(4), lag nvarchar(32), hendelsestype nvarchar(100), data nvarchar(max));
         DECLARE @rader TABLE (i int IDENTITY PRIMARY KEY, tabell sysname, noekkel nvarchar(900));
         INSERT @forsoek VALUES ${forsoek.join(',\n')};
-        ${tabeller.map((t) => `INSERT @rader SELECT N'${t}', ${noekkelen(t)} FROM koe.${t};`).join('\n')}
+        ${rader.tabeller.map((t) => `INSERT @rader SELECT N'${t}', ${noekkelen(t)} FROM koe.${t};`).join('\n')}
         INSERT @svar SELECT CONCAT(N'SELECT ', tabell), noekkel, 1 FROM @rader;
         SET @i = 1;
         WHILE @i <= ${forsoek.length} BEGIN
-          ${tabeller
+          ${rader.tabeller
             .map((t) => {
-              const { felt, verdier } = innsetting(
+              const { felt, verdier } = rader.innsetting(
                 t,
                 Object.fromEntries(
-                  kolonner
+                  rader.kolonner
                     .filter(
                       (k) =>
                         lestVedInnsetting.has(`${t}.${k.navn}`) && k.tabell === t && VARIERT[k.navn]
@@ -675,8 +600,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         SELECT hva, noekkel, utfall FROM @svar ORDER BY hva, noekkel;`;
       };
 
-      /** Utfallene for rollen, som linjer. */
-      async function utfallFor(rolle: Rolle, tekst: string): Promise<string[]> {
+      /** `arbeid` i en transaksjon med konteksten til rollen, som rulles tilbake. */
+      async function iRollen<T>(
+        rolle: Rolle,
+        arbeid: (tx: sql.Transaction, som: string) => Promise<T>
+      ): Promise<T> {
         const tx = base.pool.transaction();
         await tx.begin();
         try {
@@ -693,22 +621,61 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
               .map((k) => `EXEC sp_set_session_context N'${k}', @${k};`)
               .join('\n') +
               `DECLARE @tx bigint = CURRENT_TRANSACTION_ID() - ${rolle.gammelTransaksjon ? 1 : 0};
-             EXEC sp_set_session_context N'koe_tx', @tx;`
+               EXEC sp_set_session_context N'koe_tx', @tx;`
           );
-          const som = rolle.som ? `EXECUTE AS USER = N'${rolle.som}';` : '';
+          return await arbeid(tx, rolle.som ? `EXECUTE AS USER = N'${rolle.som}';` : '');
+        } finally {
+          await tx.rollback();
+        }
+      }
+
+      /** Utfallene for rollen, som linjer. */
+      const utfallFor = (rolle: Rolle, tekst: string): Promise<string[]> =>
+        iRollen(rolle, async (tx, som) => {
           const svar = await tx
             .request()
             .input('aktor', sql.UniqueIdentifier, rolle.aktor ?? steg1)
             .input('side', sql.NVarChar(4), rolle.side ?? 'BH')
             .input('lag', sql.NVarChar(32), rolle.lag ?? BH1)
             .query<{ hva: string; noekkel: string; utfall: number }>(
-              `${som} ${tekst} ${som ? 'REVERT;' : ''}`
+              `${som} ${tekst} ${som && 'REVERT;'}`
             );
           return svar.recordset.map((x) => `${x.hva} ${x.noekkel} → ${x.utfall}`);
-        } finally {
-          await tx.rollback();
+        });
+
+      // Regelen for godkjenneren leser tabeller som har den samme regelen i filteret. SQL Server
+      // godtar det bare i en plan som lages for policyen.
+      it('planene for reglene kan lages på nytt mens flere leser, uten at svaret endres', async () => {
+        const lesing = `SELECT ${rader.tabeller.map((t) => `(SELECT COUNT(*) FROM koe.${t}) AS ${t}`).join(', ')}
+            FOR JSON PATH, WITHOUT_ARRAY_WRAPPER`;
+        const lesere = roller.filter((r) =>
+          ['BH i teamet som laget pakken', 'godkjenner i steg 1', 'godkjenneroppslaget'].includes(
+            r.navn
+          )
+        );
+        const les = () =>
+          Promise.all(
+            [...lesere, ...lesere.slice(0, 2)].map((r) =>
+              iRollen(r, async (tx, som) => {
+                const svar = await tx
+                  .request()
+                  .query<
+                    Record<string, string>
+                  >(`${som} SELECT (${lesing}) AS svar; ${som && 'REVERT;'}`);
+                return svar.recordset[0].svar;
+              })
+            )
+          );
+        const foerste = await les();
+        expect(new Set(foerste).size).toBe(lesere.length);
+        for (let i = 0; i < 5; i++) {
+          const [svar] = await Promise.all([
+            les(),
+            base.pool.request().batch('ALTER DATABASE SCOPED CONFIGURATION CLEAR PROCEDURE_CACHE'),
+          ]);
+          expect(svar).toEqual(foerste);
         }
-      }
+      }, 60_000);
 
       it('hver rolle leser de samme radene og får samme svar på hver innsetting, endring og sletting', async () => {
         const liste = await predikater(base);
