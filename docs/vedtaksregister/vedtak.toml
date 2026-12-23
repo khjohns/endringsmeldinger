@@ -35486,6 +35486,47 @@ tekst = '''
 La det være. Løsningen fortsetter å gjenskape hva som sto før brevet, hver gang det trengs.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "OV-U149"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3353"]
+klasse = "vedtak"
+designdel = "at skjemaet ber om en bekreftelse før noe legges til som krav"
+sporsmal = '''
+Stilt av orkestratoren i spørsmålsverktøyet 23.12, som spørsmål 2 i [#3353](https://github.com/khjohns/endringsmeldinger/issues/3353#issuecomment-7991929993), ordrett: «Skal et krav som ble lagt til ved en feil, kunne rettes i første versjon? Eksempel: Totalentreprenøren legger til et overslag på 300 000 kr som «Krav», oppå et krav på 100 000 kr byggherren alt har godkjent. Omfanget er lite i kjernen og middels samlet, mest i skjemaet. Det gjelder bare vederlagskrav og fristkrav som er lagt til, ikke påberopelser, varsler, svar eller aksepter.» Alternativene sto med etikettene «A: Ja, og bekreftelse», «Bare bekreftelsen» og «B: Nei, det venter».'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 23.12 valgte alternativ A, «A: Ja, og bekreftelse», i spørsmålsverktøyet ([7991380496](https://github.com/khjohns/endringsmeldinger/issues/3353#issuecomment-7991380496)). Svaret er et valg av alternativ, uten egne ord.'''
+forhold = [
+  { art = "snevrer inn", vedtak = "mm-u65" },
+  { art = "endrer", vedtak = "ov-u99" },
+  { art = "snevrer inn", vedtak = "ov-u123" },
+  { art = "presiserer", vedtak = "ov-u123" },
+  { art = "presiserer", vedtak = "ka-u52" },
+  { art = "bygger på", vedtak = "mm-u67" },
+]
+folge = '''
+Gjelder vederlagskrav og fristkrav som er lagt til (spørsmålet). Påberopelser, varsler, svar og aksepter følger fortsatt MM-U65. Snevrer inn MM-U65: Et slikt krav rettes i løsningen og ikke med et innlegg, og løsningen bruker da ikke lenger det første valget. Kan kravet ikke rettes slik, gjelder MM-U65. Endrer OV-U99 punkt 1: Rettingen er en ny handling i første versjon, ved siden av rettingen av datoene. OV-U99 punkt 2 står: Var det likevel et krav, legges korrespondansen til på nytt med henvisning til den første. Snevrer inn OV-U123 punkt 17: Rettes det gjeldende kravet, er kravet før det gjeldende igjen. Presiserer OV-U123 punkt 23: Et krav kan rettes til dokumentasjon før valget etter OV-U84 er bygget. Presiserer KA-U52 punkt 1, 2, 3 og 5: Et krav som er rettet til dokumentasjon, er ikke en kravversjon, så løsningen leser igjen svaret og enigheten på kravet før. Den avgjør fortsatt ikke om enigheten står mellom partene (KA-U52 punkt 5). Bygger på MM-U67: Rettingen gjelder straks, uten byggherrens aksept. MM-U59 punkt 9 og 17 og MM-U63 står. Et registreringsbrev som er sendt, står (LV-U110). Lest ut av [forklaringen av regelen før spørsmålet ble stilt](https://github.com/khjohns/endringsmeldinger/issues/3353#issuecomment-7990392263) og vedtakene, og ikke oppdragsgivers ord: (a) Noe bygger på kravet når et senere krav, svar, varsel, aksept eller trekk viser til kravet, en kravpost eller varselet i det, eller når en endringsordre omfatter saken (OV-U144 punkt 1). (b) Et svar byggherren har begynt på eller har til godkjenning, hindrer ikke rettingen, og det kan ikke sendes etterpå. (c) Et eldre krav som legges til etterpå, hindrer ikke rettingen. (d) Hvem som helst på totalentreprenørens side kan rette, uten godkjenning, som for dokumentasjon (OV-U17). (e) Rettingen er en ny registrering med henvisning til den første, ikke et brev (MM-U59 punkt 17). Posten avgjør ikke om totalentreprenørens egen retting av datoen for kravet hindrer rettingen, eller om et krav med en senere dato, som alt sto i saken da kravet ble lagt til, gjør det. Handlingen er rad U11 i [handlingsregisteret](../datamodell/handlinger.toml). Bygges i #3370.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Totalentreprenøren kan rette kravet til dokumentasjon så lenge ingenting i saken bygger på det. Saken leses da som om det aldri var lagt til som krav, så enigheten om 100 000 kr gjelder igjen. Har byggherren svart på det, eller er et nyere krav sendt eller lagt til i samme spor, kan det ikke rettes slik. Det første valget og rettingen står i historikken. I tillegg ber skjemaet om en bekreftelse før noe legges til som krav. Koster: Mer å bygge, og byggherren kan ha begynt på et svar på et krav som faller bort. Snevrer inn MM-U65.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Bare bekreftelsen"
+tekst = '''
+Skjemaet ber om en bekreftelse før noe legges til som krav, for eksempel «Dette blir et krav på 300 000 kr». Lite å bygge. Koster: Skjer feilen likevel, må totalentreprenøren sende et nytt krav på 100 000 kr, og byggherren må svare på nytt.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Ingenting bygges i første versjon. Totalentreprenøren sier fra i et innlegg, og sender et riktig krav eller trekker kravet. Koster: Det samme som over, og ingenting forebygger feilen.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Fullmakt og intern godkjenning"
 etter = '''
@@ -38292,6 +38333,26 @@ navn = "6 B"
 tekst = '''
 Som A, men B-20 opphever B-17, B-18 og B-19, fordi E9 tar ut overgangsreglene for Python.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "KT-U13"
+dato = 2026-12-21
+hvem = "oppdragsgiver"
+kilde = ["#3171"]
+klasse = "beslutning"
+sporsmal = '''
+Stilt 21.12 om saksmappen i en sak uten kode ([#3171](https://github.com/khjohns/endringsmeldinger/issues/3171#issuecomment-7908225411)). Spørsmål 1, ordrett: «Skal saken få kode før det første brevet fra løsningen?» Bakgrunnen sa at totalentreprenøren kan opprette en sak med påberopelsen sendt utenfor løsningen og lagt til med datoen, og at saken da lagres uten kode. Oppdragsgiver svarte ikke med et av alternativene, men med to egne muligheter, og gikk inn for den andre. Registreringsbrevet i svaret er ført i LV-U110. Her føres den delen av svaret som gjelder når saken opprettes. Vedtaksteksten er skrevet fra svaret.'''
+valgt = "2"
+svar = '''
+Oppdragsgiver 21.12, ordrett: «Saksmappen: 1: Denne må tenkes litt over. Enten så må 1) brukeren hindres fra å legge til første dokument som korrespondanse sendt utenfor løsningen eller 2) kan legge til, men et enkelt brev sendes samtidig. I så fall må løsningens løpenummer gjelde, og brevet sier dette. Er ikke 2 en grei løsning?» Samme dag, om hvem som sender brevet, ordrett: «1. Det er TE. Det er kun TE som kan opprette ny sak.»'''
+forhold = [{ art = "endrer", vedtak = "kt-u12" }, { art = "bygger på", vedtak = "lv-u110" }]
+folge = '''
+Endrer beslutningsdelen i KT-U12, der det står: «En sak totalentreprenøren oppretter i løsningen, opprettes når den første påberopelsen sendes, og ikke før.» Resten av KT-U12 står, også at det ikke finnes noen sak når totalentreprenøren avbryter. VS-U38 står for et varsel som legges til i samme forløp som påberopelsen. LV-U110 sier når registreringsbrevet sendes, men ikke at en sak kan opprettes med korrespondanse. Lest ut av svaret, og ikke oppdragsgivers ord: «Første dokument» gjelder også et varsel uten en påberopelse. Hvilke valg som godtas for dokumentet, følger OV-U123 og OV-U143. Bygges i #3171.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "2"
+tekst = '''
+Totalentreprenøren kan også opprette en sak ved å legge til det første dokumentet i den som korrespondanse sendt utenfor løsningen, for eksempel et varsel. Saken opprettes da når dokumentet legges til, og registreringsbrevet sendes samtidig (LV-U110). Ellers opprettes saken når den første påberopelsen sendes, som før.'''
 
 [[gruppe]]
 tittel = "Arkitektur, språk og overgang"
