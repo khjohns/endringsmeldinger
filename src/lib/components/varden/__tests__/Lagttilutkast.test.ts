@@ -16,6 +16,7 @@ import {
   medVederlag,
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { HOVEDLINJER, LEGG_TIL } from '#lib/components/varden/tekster/index.ts';
 
@@ -72,9 +73,16 @@ const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio
 const datoen = () => screen.getByLabelText('Datoen det ble sendt') as HTMLInputElement;
 const beskrivelsen = () => screen.getByRole('textbox', { name: /Kort beskrivelse/ });
 
-async function fyllUt(beskrivelse: string, dato: string, kategori: string | RegExp) {
+const beloepet = () =>
+  screen.getByRole<HTMLInputElement>('textbox', { name: /^Beløpet du krever/ });
+async function fyllUt(
+  beskrivelse: string,
+  dato: string,
+  kategori: string | RegExp,
+  avsender = 'Totalentreprenøren'
+) {
   await radio('E-post');
-  await radio('Totalentreprenøren');
+  await radio(avsender);
   await fireEvent.input(datoen(), { target: { value: dato } });
   await fireEvent.change(document.querySelector('input[type=file]')!, {
     target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
@@ -276,5 +284,96 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
     await trykk(LEGG_TIL.avbryt);
     await trykk(FORTSETT);
     expect(beskrivelsen()).toHaveValue('Avklaring om pelingen.');
+  });
+
+  it('TEs påbegynte krav står for seg når et krav legges til, også når det forkastes (svaret på spørsmål 52 i #1065)', async () => {
+    await aapneSaken();
+    await trykk(/^Oppdater kravet/);
+    await trykk('Endre P1');
+    await fireEvent.input(beloepet(), { target: { value: '310000' } });
+    await til('vederlag');
+    await leggTil();
+    await fyllUt('Kravet om pelingen.', ETTER_KRAVET, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await trykk('Endre P1');
+    expect(beloepet().value.replace(/\s/g, ' ')).toBe('250 000');
+    await trykk('Forkast utkast');
+    await trykk(LEGG_TIL.avbrudd.nei);
+    await screen.findByText(/er forkastet\.$/);
+    await trykk(FORTSETT);
+    expect(screen.getAllByText(/310\s000 kr/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('partens eget utkast når kravet eller svaret lagt til er blitt gjeldende', () => {
+  /** Saken i minnet, der kjernen skriver det som legges til. `iDag` er klokka i den. */
+  async function sakenIMinnet(punkt: string, part: Part) {
+    const demosak = lagDemosak(finnForloep('BF-01')!, punkt, part);
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part,
+      hent: demosak.hent,
+      send: demosak.send,
+      lastOppVedlegg: (sak, fil) => demosak.lastOppVedlegg(sak, fil, 'demo'),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await screen.findByRole('heading', { level: 1 });
+    return { kjernesak, iDag: demosak.klokke().slice(0, 10) };
+  }
+
+  it('TEs påbegynte krav følger kravet lagt til, sier hvilket brev det er oppdatert med, og kan sendes (svaret på spørsmål 53 i #1065)', async () => {
+    const { iDag } = await sakenIMinnet('bh-har-mottatt-vederlagskravet', 'TE');
+    await trykk(/^Oppdater kravet/);
+    await til('vederlag');
+    await leggTil();
+    await fyllUt('Kravet i e-posten.', iDag, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await trykk('Legg til kravpost');
+    await fireEvent.input(screen.getByRole('textbox', { name: /Beskrivelse av posten/ }), {
+      target: { value: 'Montering' },
+    });
+    await radio(/^Fast sum/);
+    await fireEvent.input(beloepet(), { target: { value: '30000' } });
+    await trykk(LEGG_TIL.leggTilKravet);
+    await screen.findByText(LEGG_TIL.lagtTil.krav);
+    await trykk(FORTSETT);
+    expect(
+      screen.getByText(
+        /^Utkastet er oppdatert med kravet i totalentreprenørens e-post av .*\. Det du selv har skrevet eller endret, står\.$/
+      )
+    ).toBeInTheDocument();
+    expect(screen.getAllByText('Montering').length).toBeGreaterThan(0);
+    await trykk(HOVEDLINJER.seBrevet);
+    expect(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    ).toBeTruthy();
+  });
+
+  it('byggherrens påbegynte svar står for seg, og er et nytt svar når svaret lagt til er gjeldende (svaret på spørsmål 52 i #1065, HF-U29)', async () => {
+    const { iDag, kjernesak } = await sakenIMinnet('bh-har-mottatt-vederlagskravet', 'BH');
+    const besvar = async () => {
+      for (const navn of [/^Ja$/, /^Fast sum/, /^Hele$/])
+        for (const r of screen.queryAllByRole('radio', { name: navn })) await fireEvent.click(r);
+    };
+    await trykk(/^Svar på kravet/);
+    await besvar();
+    await til('vederlag');
+    await leggTil();
+    await fyllUt('Svaret i e-posten.', iDag, LEGG_TIL.merke.svar, 'Byggherren');
+    await trykk(LEGG_TIL.gaaVidere);
+    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false);
+    await besvar();
+    await trykk(LEGG_TIL.leggTilSvaret);
+    await screen.findByText(LEGG_TIL.lagtTil.svar);
+    const svaret = kjernesak.utledning!.spor.vederlag.gjeldendeSvar!;
+    expect(svaret).not.toBeNull();
+    await trykk(FORTSETT);
+    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(true);
+    await trykk(HOVEDLINJER.seBrevet);
+    expect(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    ).toBeTruthy();
   });
 });

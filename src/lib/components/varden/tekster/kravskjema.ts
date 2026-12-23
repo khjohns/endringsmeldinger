@@ -105,6 +105,9 @@ export const KRAVSKJEMA = haerdet({
   sumFaste: 'Sum faste beløp i kravpostene',
   leggTil: 'Legg til kravpost',
   taMedIgjen: (post: string, beskrivelse: string) => `Ta med igjen ${post} ${beskrivelse}`,
+  /** Utkastet når et annet krav er blitt gjeldende mens det sto (svaret på spørsmål 53 i #1065). */
+  oppdatertMed: (brev: Brevref) =>
+    `Utkastet er oppdatert med kravet i ${brevref(brev)}. Det du selv har skrevet eller endret, står.`,
   // OV-U118 og OV-U119: et krav lagt til, sendt før det siste kravet i saken.
   eldre: (forrige: Brevref | null, sendt: string) =>
     forrige

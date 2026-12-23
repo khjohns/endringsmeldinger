@@ -131,6 +131,7 @@
     type Oppgjoersvalg,
     type Varselvalg,
   } from './vederlagskrav';
+  import { oppdatertVederlagskrav } from './oppdatertkrav';
 
   let {
     kjernesak,
@@ -170,7 +171,7 @@
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'vederlag', lagtTil?.dato));
   // svelte-ignore state_referenced_locally
-  if (valg === null) valg = startvalg(u, eldre);
+  valg = valg === null ? startvalg(u, eldre) : lagtTil ? valg : oppdatertVederlagskrav(valg, u);
   const v = $derived(valg!);
 
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
@@ -1272,6 +1273,7 @@
         ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
         : null}
   {lagtTil}
+  oppdatertMed={brevMed(u.spor.vederlag.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}

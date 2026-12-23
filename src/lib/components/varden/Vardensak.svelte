@@ -69,7 +69,7 @@
   import Fristsvar from './Fristsvar.svelte';
   import { tomtFristsvar, valgFraFristsvaret } from './fristsvar';
   import Forholdssvar from './Forholdssvar.svelte';
-  import { tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
+  import { erTomtForholdssvar, tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
   import Vederlagskrav from './Vederlagskrav.svelte';
   import Vederlagsvarsel from './Vederlagsvarsel.svelte';
   import {
@@ -90,7 +90,6 @@
     startvalg as fristkravstart,
     type Fristkravvalg,
   } from './fristkrav';
-  import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
   import {
     grunnlagetForLagtTil,
     leggTilISaken,
@@ -1154,12 +1153,16 @@
     const valg = her.skjemaene[gjelder];
     if (!valg || !u) return;
     const foer = gjelder === ENDRES ? her.lagtTil : null;
-    const grunnlag = grunnlagetForLagtTil(kjernesak, u, valgt, kategori, valg.korrespondanse.dato);
+    const { dato } = valg.korrespondanse;
+    const grunnlag = grunnlagetForLagtTil(kjernesak, u, valgt, kategori, dato);
     her.lagtTil =
       foer?.kategori === kategori && foer.grunnlag === grunnlag
         ? { ...foer, valg }
-        : { kategori, valg, grunnlag, utkast: nyttUtkast(u, valgt, kategori, valg, foer) };
+        : { kategori, valg, grunnlag, utkast: nyttUtkast(u, valgt, kategori, dato) };
     lukkKorrespondansen(gjelder);
+    // Svarskjemaet byggherren kom fra, er ikke et påbegynt svar når det er tomt.
+    if (gjelder === SVARET_FOER && erTomtForholdssvar(utkastene.forholdssvar))
+      tomtUtkast('forhold');
     aapneUtkast(lagtTilArbeid(valgt, kategori));
   }
   const lagtTilArbeid = (s: Spor, kategori: 'krav' | 'svar'): Skjemaarbeid => ({
@@ -1167,45 +1170,17 @@
     lagtTil: true,
   });
   /**
-   * Utkastet til kravet eller svaret som legges til. Partens eget utkast til svaret på forholdet og
-   * til det neste kravet følger med dit, for det er det samme brevet. Et krav sendt før det siste i
-   * sporet har et eget utkast, så TEs utkast til det neste kravet står (OV-U118). Svaret i vederlaget
-   * og fristen starter tomt, så ingenting er forhåndsvalgt fra et svar fra løsningen (U-7 i BF-49).
+   * Utkastet til kravet eller svaret som legges til. Det starter uten partens eget utkast, som står
+   * for seg (svaret på spørsmål 52 i #1065), så ingenting er forhåndsvalgt fra det (U-7 i BF-49).
    */
-  function nyttUtkast(
-    u: Utledning,
-    s: Spor,
-    kategori: 'krav' | 'svar',
-    { korrespondanse: { dato } }: Lagttilvalg,
-    foer: Lagttil | null
-  ): Skjemautkast {
+  function nyttUtkast(u: Utledning, s: Spor, kategori: 'krav' | 'svar', dato: string) {
     const utkast: Skjemautkast = alleTomme();
-    if (s === 'forhold') {
-      utkast.forholdssvar = utkastene.forholdssvar;
-      tomtUtkast(s);
-    } else if (kategori === 'svar') {
+    if (kategori === 'svar' && s !== 'forhold') {
       const erstatter = svaretLagtTilErstatter(kjernesak, u, s, dato);
       utkast.vederlagssvar.erstatter = erstatter;
       utkast.fristsvar.erstatter = erstatter;
-    } else if (eldreKrav(u, s, dato)) {
-      if (foer) giTilbake(s, foer.utkast);
-    } else flyttKravet(s, utkast);
+    }
     return utkast;
-  }
-  /** Utkastet til varselet alene står; bare utkastet til kravet flyttes. */
-  function flyttKravet(s: Kravspor, til: Skjemautkast) {
-    if (s === 'vederlag') til.vederlagskrav = utkastene.vederlagskrav;
-    else if (utkastene.fristkrav?.hva === 'krav') til.fristkrav = utkastene.fristkrav;
-    else return;
-    tom(kravetI[s]);
-    fjernUtkast(s, kravetI[s]);
-  }
-  /** Viser datoen at kravet er sendt før det siste, får TE tilbake utkastet til det neste kravet. */
-  function giTilbake(s: Kravspor, fra: Skjemautkast) {
-    if (utkastene[kravetI[s]] !== null || fra[kravetI[s]] === null) return;
-    if (s === 'vederlag') utkastene.vederlagskrav = fra.vederlagskrav;
-    else utkastene.fristkrav = fra.fristkrav;
-    utkastArbeid[s] = [{ art: kravetI[s] }, ...utkastArbeid[s]];
   }
   /**
    * D-13 og U-12 i BF-49: skjemaet for korrespondansen, utfylt fra dokumentasjonen `b` og med
@@ -1275,7 +1250,17 @@
   /** Kravet eller svaret, eller korrespondansen det er bundet til, er lagt til i sporet. */
   function lagtTilKvittering(tekst: string, s = valgt) {
     tomtLagttil(s);
+    egetSvarFoelger(s);
     return tilSaken(tekst, 'sendt');
+  }
+  /**
+   * Byggherrens påbegynte svar står når et svar er lagt til i sporet. Er svaret lagt til gjeldende,
+   * er det påbegynte et nytt svar som erstatter det (HF-U29).
+   */
+  function egetSvarFoelger(s: Spor) {
+    const kan = (h: 'svare' | 'revidere') => kjernesak.handlinger.includes(`${h}:${s}`);
+    if (harSvarutkast(s) && kan('revidere') && !kan('svare'))
+      utkastene[svaretI[s]].erstatter = u?.spor[s].gjeldendeSvar?.id;
   }
   const skjemaetErLagtTil = () =>
     lagtTilKvittering(LEGG_TIL.lagtTil[korrespondansene[valgt].lagtTil?.kategori ?? 'krav']);

@@ -56,6 +56,7 @@
     type Fristkravvalg,
     type Fristpostvalg,
   } from './fristkrav';
+  import { oppdatertFristkrav } from './oppdatertkrav';
   import {
     gjeldendeFrist,
     kravetOgSvaretIFristen,
@@ -137,7 +138,9 @@
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'frist', lagtTil?.dato));
   const utgangspunkt = $derived(utgangspunktet(u, 'frist', eldre));
-  if (!untrack(() => valg)) valg = untrack(() => startvalg(u, eldre));
+  valg = untrack(() =>
+    !valg ? startvalg(u, eldre) : lagtTil ? valg : oppdatertFristkrav(valg, u)
+  );
   const v = $derived(valg!);
 
   const tabell = $derived(kjernesak.kontraktsfrister ?? []);
@@ -869,6 +872,9 @@
           ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
           : null}
   {lagtTil}
+  oppdatertMed={varsel
+    ? null
+    : brevMed(u.spor.frist.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}

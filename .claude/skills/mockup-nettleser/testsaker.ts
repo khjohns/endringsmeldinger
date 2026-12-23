@@ -222,6 +222,11 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Du holder på å legge til kravet i', { exact: false }).first().waitFor(vent);
       await bilder(te, 'korrespondanse-hindret-te');
       await trykk(te, 'Fortsett utkastet til kravet');
+      await te.getByRole('button', { name: 'Legg til kravpost' }).click();
+      await te.getByRole('textbox', { name: /Beskrivelse av posten/ }).fill('Ekstra avstivning');
+      await te.getByRole('radio', { name: /^Fast sum/ }).check();
+      await te.getByRole('textbox', { name: /^Beløpet du krever/ }).fill('30000');
+      await te.getByRole('button', { name: 'Ferdig' }).click();
       await trykk(te, 'Legg til kravet');
       await te.getByText('Kravet er lagt til.').waitFor(vent);
       await kontroller('TE  utkastene etterpå', await kortene(te), [
@@ -229,6 +234,13 @@ export const TESTSAKER: Record<string, Testsak> = {
         'Krav om vederlagsjustering',
       ]);
       await bilder(te, 'korrespondanse-lagt-til-te');
+      // TEs påbegynte krav følger kravet i e-posten og kan sendes (spørsmål 53 i #1065).
+      await fortsett(te, /^Krav om vederlagsjustering$/);
+      await te.getByText('Utkastet er oppdatert med kravet i', { exact: false }).waitFor(vent);
+      await te.getByText('Ekstra avstivning').first().waitFor(vent);
+      await bilder(te, 'korrespondanse-oppdatert-te');
+      await trykk(te, 'Se brevet før sending');
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor(vent);
 
       // BH: svaret som legges til i vederlaget, rører ikke BHs eget svar.
       await bh.goto(saksrute);
