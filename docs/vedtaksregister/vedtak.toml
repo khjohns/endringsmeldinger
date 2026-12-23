@@ -19051,32 +19051,86 @@ forkastet = true
 id = "VS-U132"
 dato = 2026-12-23
 hvem = "oppdragsgiver"
-kilde = ["#3324", "#3331"]
+kilde = ["#3324", "#3388"]
 klasse = "vedtak"
-designdel = "at løsningen viser innsigelsen med datoen når den ikke står mot noen kravpost"
+designdel = "at skjemaet og løsningen viser innsigelsen med datoen, også når den ikke gjelder noen kravpost i kravet"
 sporsmal = '''
-Stilt i tekst av orkestratoren 23.12, kortet ned, med lenke til spørsmålet med eksempelet, tabellen og alternativene i vedtaksform ([7992592348](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-7992592348)), ordrett: «Kravet er trukket og sendt på nytt. Hvilke kravposter står innsigelsen mot det sene varselet mot?» Avgrensningen, ordrett: «Gjelder bare når ett varsel etter punkt 34.3.3 eller 34.4 dekker flere kravposter, og byggherren i svaret på kravet har gjort innsigelse for noen av dem, men ikke alle.» Alternativ C var anbefalt.'''
-valgt = "C"
+Stilt i tekst av orkestratoren 23.12 som spørsmål 1, ordrett ([7999957180](https://github.com/khjohns/endringsmeldinger/issues/3388#issuecomment-7999957180)):
+
+Eksempel:
+- 12. oktober: Totalentreprenøren varsler graving og spunting i ett brev (punkt 34.4).
+- 16. oktober: Totalentreprenøren krever graving (P1) og spunting (P2) som regningsarbeid.
+- 20. oktober: Byggherren svarer at varselet kom for sent for gravingen.
+- 28. oktober: Gravingen kommer som en ny kravpost (P3) med det samme varselet.
+
+Hva skal skje med innsigelsen?
+
+**A. Byggherren må ta stilling (anbefalt).** Skjemaet viser innsigelsen. Byggherren må si om den også gjelder P3 før svaret på kravet kan sendes. Svarer byggherren nei, sier brevet det, og innsigelsen er ikke gitt opp for P1.
+- Byggherren får spørsmålet også når arbeidet er helt nytt, én gang for hver ny kravpost.
+- Totalentreprenøren får ikke enighet om kravet før det er avklart, eller før totalentreprenøren godtar svaret. Det gjelder også når byggherren har svart i en e-post som ikke nevner varselet.
+- Godtar totalentreprenøren et slikt svar, registreres enigheten uten innsigelsen.
+
+**B. Innsigelsen flyttes til P3.** Dette er svaret ditt fra tidligere i dag.
+- Den rammer også helt nytt arbeid, som byggherren aldri har uttalt seg om.
+- Slik koden er nå, flyttes den bare når hele kravet er trukket. Trekkes bare gravingen, kan byggherren godkjenne P3 uten å bli minnet på varselet.
+
+**C. Innsigelsen bare vises.**
+- Overser byggherren den, regnes P3 som godkjent uten innsigelse.
+
+Hvorfor A: Den gir samme svar uansett hvordan gravingen kommer tilbake, og løsningen gjetter ikke hva byggherren mente. A endrer svaret ditt fra tidligere i dag. Den avgjør også de to lignende tilfellene: når kravet falt bort etter en aksept, og når kravet selv var varselet.
+
+Sterkest imot: Byggherren kan måtte svare på noe som er opplagt nytt arbeid. Hvor ofte det skjer, vet vi ikke.
+
+Dette løser ingen av dem: Legges gravingen inn i P2 i stedet, blir byggherren ikke spurt.
+
+Det tidligere spørsmålet, stilt samme dag, ordrett: «Kravet er trukket og sendt på nytt. Hvilke kravposter står innsigelsen mot det sene varselet mot?» Avgrensningen, ordrett: «Gjelder bare når ett varsel etter punkt 34.3.3 eller 34.4 dekker flere kravposter, og byggherren i svaret på kravet har gjort innsigelse for noen av dem, men ikke alle.» ([7992592348](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-7992592348)) Alternativene der er ført under med navnene «#3324 A», «#3324 B» og «#3324 C».'''
+valgt = "1A"
 svar = '''
-Oppdragsgiver 23.12, ordrett: «C.» ([7992901377](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-7992901377)). Den korte teksten om C som sto i spørsmålet, ordrett: «Skjemaet tilbyr postene fra det trukne kravet, og innsigelsen følger posten når den tas med igjen og viser til samme varsel.»'''
-forhold = [{ art = "presiserer", vedtak = "vs-u96" }, { art = "utvider", vedtak = "ov-u115" }, { art = "presiserer", vedtak = "ov-u148" }]
+Oppdragsgiver 23.12, ordrett: «1A» ([7999957180](https://github.com/khjohns/endringsmeldinger/issues/3388#issuecomment-7999957180)). Oppdragsgiver spurte også, ordrett: «1A blir tegnet eller liknende ifb vedtaksføring?» Svaret erstatter svaret på det tidligere spørsmålet samme dag, som ordrett var «C.» ([7992901377](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-7992901377)) og aldri ble merget.'''
+forhold = [
+  { art = "snevrer inn", vedtak = "vs-u96" },
+  { art = "presiserer", vedtak = "vs-u96" },
+  { art = "snevrer inn", vedtak = "vs-u108" },
+  { art = "utvider", vedtak = "ov-u115" },
+  { art = "snevrer inn", vedtak = "ov-u115" },
+  { art = "presiserer", vedtak = "ov-u144" },
+  { art = "presiserer", vedtak = "ov-u148" },
+]
 folge = '''
-Regelen om innsigelsen gjelder når bare vederlagskravet er trukket og sendt på nytt med det samme varselet, ett varsel etter punkt 34.3.3 eller 34.4 dekker flere kravposter, og byggherren i svaret på kravet har gjort innsigelse for noen av dem, men ikke alle. Presiserer VS-U96 punkt 7 og 8 om innsigelsen og standpunktet om at varselet kom i tide. Utvider OV-U115 punkt 21, som lar en kravpost som er trukket for seg, tas med igjen med samme betegnelse, til kravpostene i et trukket krav. Trekket av hele vederlagskravet er fortsatt et avkall på det kravet (OV-U115 punkt 21 og KA-U51 punkt 2). VS-U96 punkt 34 står, slik OV-U148 snevrer det inn: En innsigelse i et svar bare på varselet står mot hver kravpost som viser til varselet. Etter punkt 34.4 kan byggherren bare gi opp innsigelsen (VS-U96 punkt 31). Presiserer OV-U148, som lar et krav som sendes på nytt, vise til det samme varselet. Følge der sier under (d) at byggherrens standpunkt til varselet da står mot det nye kravet, og denne posten sier hvilke kravposter det gjelder. Lest ut av vedtakene, og ikke oppdragsgivers ord: (a) At en kravpost kan tas med igjen, gjelder hvert trukket vederlagskrav, også når det ikke er noen innsigelse. (b) Løsningen avgjør ikke hva det betyr at kravposten tas med igjen (OV-U115 punkt 21 og OV-U144 punkt 5). Posten avgjør ikke hva som gjelder for et krav som er falt bort fordi totalentreprenøren godtok avslaget (OV-U144 punkt 2), eller når det trukne kravet selv var varselet for kravpostene (VS-U96 punkt 22). [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#innsigelsen-trukket-krav) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324.'''
+Snevrer inn VS-U96 punkt 7: En innsigelse i svaret på kravet står bare mot kravposten den gjaldt, ikke mot alle kravpostene som viser til varselet. Snevrer inn VS-U96 punkt 31, som sier at brevet ellers ikke sier noe om varselet etter punkt 34.4: Gjelder innsigelsen ikke en annen kravpost, sier brevet det. Snevrer inn VS-U108: Brevet sier da at innsigelsen ikke gjelder kravposten, ikke at den er gitt opp. Snevrer inn OV-U115 punkt 25: Løsningen registrerer heller ikke enighet uten aksept når byggherren ikke har tatt stilling etter punkt 2. Utvider OV-U115 punkt 21, som gjelder en kravpost som er trukket for seg, til kravpostene i et krav som er trukket eller falt bort. Presiserer VS-U96 punkt 8 på samme måte som punkt 7, og punkt 22 for en kravpost som viser til et tidligere krav som varsel. Presiserer OV-U144 punkt 3 og OV-U148 (d): hvilke kravposter byggherrens standpunkt gjelder når kravet sendes på nytt. Står: VS-U96 punkt 6, 9, 10, 12, 13, 23, 33, 34 og 36, VS-U119, VS-U128, VS-U130, VS-U131, MM-U64 og LV-U118. En innsigelse i et svar bare på et eget varsel står derfor mot hver kravpost som viser til varselet (punkt 34), og et svar bare på varselet kan sendes uten at byggherren har tatt stilling etter punkt 2 her (punkt 33 og 39). Innsigelsen følger fortsatt med når et eldre krav legges til eller en dato rettes, så et annet brev blir varselet (VS-U131 og MM-U64). Trekket av hele vederlagskravet er fortsatt et avkall på det kravet (OV-U115 punkt 21 og KA-U51 punkt 2). Lest ut av spørsmålet, prøvingen og vedtakene, og ikke oppdragsgivers ord: (a) Datoen i punkt 3 følger av VS-U96 punkt 6. Brevet har sin egen dato, og løsningen avgjør ikke om innsigelsen kom i tide for den andre kravposten (VS-U96 punkt 4). (b) At innsigelsen ikke gjelder kravposten, er ikke et standpunkt om at varselet kom i tide. Gjør byggherren den gjeldende for kravposten senere, er det et nytt utsagn med ny dato (VS-U96 punkt 6 og 13). (c) Unntaket for en kravpost byggherren alt har svart på, i punkt 2. (d) Er påberopelsen trukket, kan varselet ikke vises til (OV-U148), så innsigelsen følger ikke med. (e) Løsningen avgjør ikke hva det betyr at kravposten tas med igjen (OV-U115 punkt 21 og OV-U144 punkt 5). [Tegningen og beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#innsigelsen-trukket-krav) viser gangen og tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "C"
+navn = "1A"
 tekst = '''
-Totalentreprenøren kan ta med en kravpost fra et tidligere trukket krav med samme betegnelse. Innsigelsen eller standpunktet som gjaldt kravposten, følger den når den viser til det samme varselet. Er kravposten med innsigelsen ikke tatt med igjen, står innsigelsen mot de nye kravpostene som viser til varselet, til kravposten tas med igjen, eller byggherren uttrykkelig gir den opp eller, etter punkt 34.3.3, sier at varselet kom i tide. Står innsigelsen ikke mot noen kravpost, viser løsningen den med datoen. Koster: Sender totalentreprenøren bare spuntingen, og som ny post, står innsigelsen mot den til totalentreprenøren velger P2, eller byggherren gir den opp. Legger totalentreprenøren gravingen inn i P2, må byggherren selv si fra. Forhold: Presiserer VS-U96 punkt 7, og utvider OV-U115 punkt 21 til kravposter i et trukket krav.'''
+1. Sender totalentreprenøren et vederlagskrav på nytt, kan totalentreprenøren ta med én eller flere av kravpostene fra et tidligere krav med samme betegnelse, også i en senere versjon. Det gjelder enten kravet er trukket eller falt bort. Det byggherren har sagt om varselet for kravposten, følger den når den viser til det samme varselet. 2. Har byggherren gjort innsigelse mot varselet etter punkt 34.3.3 eller 34.4 for én kravpost, gjelder innsigelsen ikke av seg selv en annen kravpost som viser til det samme varselet. Byggherren må da ta stilling til om den også gjelder den andre kravposten, før svaret på kravet kan sendes fra løsningen. Byggherren gjør det én gang for hver kravpost. Det trengs ikke når innsigelsen er gitt opp, eller når byggherren svarte på kravposten med det samme varselet før innsigelsen eller i det svaret den først sto i. 3. Gjelder innsigelsen også den andre kravposten, står den mot den med datoen den først ble fremsatt. Gjelder den ikke, sier brevet det, og innsigelsen er ikke gitt opp for den første kravposten. 4. Sier et svar som er lagt til, ikke noe om varselet for en kravpost byggherren må ta stilling til, er det fortsatt ikke avklart. Løsningen registrerer da enighet bare når totalentreprenøren godtar svaret, og enigheten om den kravposten er uten innsigelsen. 5. Regelen er den samme enten hele kravet, bare kravposten eller ingenting er trukket, og enten varselet var et eget brev eller et tidligere krav. Gjelder innsigelsen ingen kravpost i kravet, viser løsningen den med datoen.'''
 anbefalt = true
 
 [[gruppe.vedtak.alternativ]]
-navn = "A"
+navn = "1B"
+tekst = '''
+Innsigelsen flyttes til P3. Dette er svaret ditt fra tidligere i dag. Den rammer også helt nytt arbeid, som byggherren aldri har uttalt seg om. Slik koden er nå, flyttes den bare når hele kravet er trukket. Trekkes bare gravingen, kan byggherren godkjenne P3 uten å bli minnet på varselet.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "1C"
+tekst = '''
+Innsigelsen bare vises. Overser byggherren den, regnes P3 som godkjent uten innsigelse.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "#3324 C"
+tekst = '''
+Totalentreprenøren kan ta med en kravpost fra et tidligere trukket krav med samme betegnelse. Innsigelsen eller standpunktet som gjaldt kravposten, følger den når den viser til det samme varselet. Er kravposten med innsigelsen ikke tatt med igjen, står innsigelsen mot de nye kravpostene som viser til varselet, til kravposten tas med igjen, eller byggherren uttrykkelig gir den opp eller, etter punkt 34.3.3, sier at varselet kom i tide. Står innsigelsen ikke mot noen kravpost, viser løsningen den med datoen. Koster: Sender totalentreprenøren bare spuntingen, og som ny post, står innsigelsen mot den til totalentreprenøren velger P2, eller byggherren gir den opp. Legger totalentreprenøren gravingen inn i P2, må byggherren selv si fra. Forhold: Presiserer VS-U96 punkt 7, og utvider OV-U115 punkt 21 til kravposter i et trukket krav.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "#3324 A"
 tekst = '''
 Har byggherren gjort innsigelse mot varselet for minst én kravpost i det trukne kravet, står den mot alle kravpostene i det nye kravet som viser til varselet, til byggherren uttrykkelig gir den opp eller, etter punkt 34.3.3, sier at varselet kom i tide. Koster: Byggherren får en innsigelse mot spuntingen som aldri er fremsatt, og som kan være tapt etter punkt 5. Har byggherren sagt at varselet kom i tide for spuntingen, settes det til side. Forhold: Presiserer VS-U96 punkt 7 og endrer punkt 8.'''
 forkastet = true
 
 [[gruppe.vedtak.alternativ]]
-navn = "B"
+navn = "#3324 B"
 tekst = '''
 Har byggherren gjort innsigelse for noen, men ikke alle kravpostene, følger ingen av standpunktene med. Byggherren tar stilling på nytt. Koster: Byggherren må gjenta innsigelsen for gravingen. Uteblir den, risikerer byggherren at varselet regnes som rettidig etter punkt 5. Forhold: Snevrer inn VS-U96 punkt 7.'''
 forkastet = true
