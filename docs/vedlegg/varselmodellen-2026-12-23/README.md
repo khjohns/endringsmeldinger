@@ -3,6 +3,8 @@
 Tegningene til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.2026, lest på `5e55263`.
 De er en vurdering og ikke et vedtak. NS 8407 står med egne ord, sammen med vår tolkning.
 
+**Start med [7a](#7-alt-samlet)**, som viser alle varslene på ett bilde.
+
 Kildene og kontrollen for hvert felt står i [tabell.md](tabell.md), og malen for trådene i [mal.md](mal.md).
 Del 3, 4 og 5a er kontrollert mot kontrakten av en annen økt, i [kontroll-vj-sk.md](kontroll-vj-sk.md).
 
@@ -47,3 +49,9 @@ løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgj
 ![Byggherrens svarplikt](6c-byggherrens-svarplikt.png)
 
 [Tabellen og vurderingen av fristen](fristen.md)
+
+## 7. Alt samlet
+
+![Alle varslene](7a-alle-varslene.png)
+
+![Eksempelet samlet](7b-eksempelet-samlet.png)
