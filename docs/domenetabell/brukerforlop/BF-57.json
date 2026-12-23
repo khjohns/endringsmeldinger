@@ -67,6 +67,12 @@
             "staar": "Saken åpnes igjen"
           },
           {
+            "staar": "Byggherren ser at avslaget ble godtatt"
+          },
+          {
+            "staar": "Tegningene kom tre uker etter avtalt tid."
+          },
+          {
             "klikk": "Tilbake til utkastet",
             "tilstand": "skjema"
           },
@@ -125,7 +131,7 @@
             "tilstand": "vederlag-avsluttet"
           },
           {
-            "staar": "Et nytt krav kan sendes når forholdet er påberopt på nytt."
+            "staar": "Et nytt krav kan sendes når saken er åpen igjen."
           },
           {
             "klikk": "Gå til forholdet",
@@ -139,23 +145,27 @@
       {
         "id": "trekket",
         "dekker": [
-          "2b"
+          "2b",
+          "3"
         ],
         "start": "trekk",
         "handlinger": [
           {
-            "staar": "Trekket er et avkall på kravene"
+            "staar": "Kravene må sendes på nytt hvis forholdet senere påberopes på nytt."
           },
           {
             "klikk": "Send til byggherren",
             "tilstand": "trukket"
           },
           {
-            "staar": "Totalentreprenøren trakk påberopelsen av forholdet"
+            "staar": "trakk totalentreprenøren påberopelsen av forholdet"
           },
           {
             "klikk": "Påberop forholdet på nytt",
-            "tilstand": "skjema"
+            "tilstand": "skjema-trekk"
+          },
+          {
+            "staar": "De falt bort da saken ble trukket."
           }
         ]
       },
@@ -167,7 +177,7 @@
         "start": "krav-trukket",
         "handlinger": [
           {
-            "staar": "Totalentreprenøren trakk kravet i"
+            "staar": "trakk totalentreprenøren kravet"
           },
           {
             "trykk": "Send nytt krav"
@@ -183,14 +193,14 @@
         "start": "bh-brev",
         "handlinger": [
           {
-            "staar": "Totalentreprenøren godtok avslaget i"
+            "staar": "godtok totalentreprenøren avslaget på forholdet"
           },
           {
             "klikk": "Svar på påberopelsen",
             "tilstand": "bh-svar"
           },
           {
-            "staar": "Avslaget er godtatt før"
+            "staar": "Totalentreprenøren har godtatt et tidligere avslag"
           },
           {
             "velg": "Avslår"
@@ -226,6 +236,9 @@
           },
           {
             "staar": "falt bort med aksepten 20. feb."
+          },
+          {
+            "staar": "sendt 20. februar 2027"
           }
         ]
       },
@@ -249,6 +262,20 @@
           {
             "klikk": "Tilbake til forholdet",
             "tilstand": "bh-avsluttet"
+          },
+          {
+            "klikk": "Send nytt svar",
+            "tilstand": "bh-godkjenner"
+          },
+          {
+            "klikk": "Send til totalentreprenøren",
+            "tilstand": "bh-godkjent"
+          },
+          {
+            "staar": "byggherren er enig i"
+          },
+          {
+            "staar": "Kravet i brev 2 har falt bort og må sendes på nytt"
           }
         ]
       }
@@ -258,7 +285,8 @@
     "OV-U144",
     "OV-U146",
     "MM-U30",
-    "MM-U31"
+    "MM-U31",
+    "KA-U22"
   ],
   "venter_paa": [
     "#3324",
@@ -271,6 +299,11 @@
       "dato": "2026-12-23",
       "forhold": "OV-U144, OV-U146 (#3326)",
       "hva": "Bestillingen, skissen versjon 1 og spørsmålene S-1 og S-2."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "#3326",
+      "hva": "Skissen versjon 2 etter den kognitive gjennomgangen."
     }
   ]
 }
