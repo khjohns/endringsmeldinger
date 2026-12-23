@@ -35,6 +35,10 @@ export type Testsak = {
 };
 
 /** Knappen for innsigelsen mot varselet etter § 34.4 (LV-U109). */
+/** Dagen i Oslo, som løsningen regner med, `dager` fra i dag. */
+const dagenIOslo = (dager = 0): string =>
+  new Date(Date.now() + dager * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' });
+
 const IKKE_VARSLET_KNAPP = 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt';
 
 /** WCAG 2.1 A og AA med axe på siden slik den står, som `uu.mjs` gjør i demoruta. */
@@ -916,7 +920,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
       await bh.getByRole('radio', { name: 'E-post' }).check();
       await bh.getByRole('radio', { name: 'Byggherren' }).check();
-      await bh.getByLabel('Datoen det ble sendt').fill(new Date().toISOString().slice(0, 10));
+      await bh.getByLabel('Datoen det ble sendt').fill(dagenIOslo());
       await bh.locator('input[type=file]').setInputFiles({
         name: 'eposten.pdf',
         mimeType: 'application/pdf',
@@ -1011,8 +1015,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       },
     ],
     async iNettleseren({ te, bh, saksrute, ut }) {
-      const iDag = new Date().toISOString().slice(0, 10);
-      const iGaar = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+      const iDag = dagenIOslo();
+      const iGaar = dagenIOslo(-1);
       const smalt = async (fil: string) => {
         await te.screenshot({ path: `${ut}/${fil}.png`, fullPage: true });
         await te.setViewportSize({ width: 390, height: 844 });
@@ -3656,7 +3660,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('button', { name: 'Legg til korrespondanse' }).click(vent);
       await bh.getByRole('radio', { name: 'E-post' }).check();
       await bh.getByRole('radio', { name: 'Byggherren' }).check();
-      await bh.getByLabel('Datoen det ble sendt').fill(new Date().toISOString().slice(0, 10));
+      await bh.getByLabel('Datoen det ble sendt').fill(dagenIOslo());
       await bh.locator('input[type=file]').setInputFiles({
         name: 'eposten.pdf',
         mimeType: 'application/pdf',
@@ -3700,6 +3704,66 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.goto(saksrute);
       await te.getByText(/gjelder ikke P2/).first().waitFor(vent);
       await linja(te, 'etter-svaret-te');
+    },
+  },
+  'innsigelsen-ikke-for-p2': {
+    tittel: 'Graving og spunting i akse D',
+    formaal:
+      '#3324: kravet er selv varselet for P1 og P2 etter punkt 34.3.3. Byggherren svarer bare på varselet at det kom for sent for P1, og i et nytt svar at innsigelsen ikke gjelder P2. Skjemaet og brevet sier det samme (VS-U132 punkt 3).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Fundamentet i akse D er flyttet.',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true, varsel: 'kravet' },
+          { beskrivelse: 'Spunting', oppgjoersform: 'enhetspriser', justert: true, varsel: 'kravet' },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const bilde = (navn: string) => bh.screenshot({ path: `${ut}/ikke-for-p2-${navn}.png`, fullPage: true });
+      const posten = (navn: string) => bh.getByRole('region', { name: new RegExp(`${navn} `) });
+      const send = async () => {
+        await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+        await bilde('brevet');
+        await bh.getByRole('button', { name: 'Send til totalentreprenøren' }).click();
+        await bh.getByText('Brevet er sendt til totalentreprenøren.').waitFor(vent);
+      };
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på varslene i kravet' }).click(vent);
+      await posten('P1').getByRole('radio', { name: 'Nei, justeringen begrenses' }).check(vent);
+      await posten('P1').getByRole('radio', { name: 'Godtar justeringen' }).check();
+      await send();
+
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: /varslene i kravet/ }).first().click(vent);
+      const valget = bh.getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
+      await valget.waitFor(vent);
+      await bilde('spoersmaalet');
+      await kontrollerAxe(bh, 'spørsmålet om innsigelsen i svaret bare på varselet');
+      await valget.getByRole('radio', { name: 'Nei, innsigelsen gjelder ikke P2' }).check();
+      for (const navn of ['P1', 'P2'])
+        await posten(navn).getByRole('radio', { name: 'Godtar justeringen' }).check();
+      await bh.getByText(/^Innsigelsen i brev \d+ gjelder ikke P2/).first().waitFor();
+      await bilde('nei');
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bilde('nei-390');
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await send();
+      await te.goto(saksrute);
+      await te.getByText(/gjelder ikke P2/).first().waitFor(vent);
     },
   },
   'innsigelsen-mot-varselet': {
