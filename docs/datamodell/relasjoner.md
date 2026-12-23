@@ -886,7 +886,7 @@ Løsningen henter hvem som er i kontraktsteamene, og tilgangskontrollen bruker d
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
 | C29.1 | Catenda: tilgangstoken | Appen, lagres ikke | POST /oauth2/token | [`startTeamhenting`](../../server/teamliste.ts) → [`integrasjonen`](../../server/catenda.ts) → [`Integrasjonsnokkel`](../../server/catenda.ts) | Integrasjonens token, som i C22. Lagres ikke. |
-| C29.2 | Catenda: team og teammedlemmer | koe.teamliste, koe.teammedlem, koe.teamhenting | GET /v2/projects/{catenda_project_id}/teams/{team_id}/members (sidevis), for hvert kontraktsteam | [`startTeamhenting`](../../server/teamliste.ts) → [`integrasjonen`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) → [`hentOgLagre`](../../server/teamliste.ts) | Catenda-ID-ene til medlemmene i teamet. 404 er et team som ikke finnes, og det regnes som tomt når de andre teamene har svart. |
+| C29.2 | Catenda: team og teammedlemmer | koe.teamliste, koe.teammedlem, koe.teamhenting | GET /v2/projects/{catenda_project_id}/teams/{team_id}/members (sidevis), for hvert kontraktsteam | [`startTeamhenting`](../../server/teamliste.ts) → [`integrasjonen`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) → [`hentOgLagre`](../../server/teamliste.ts) | Catenda-ID-ene til medlemmene i teamet. 404 med kode 20 er et team som ikke finnes, og det regnes som tomt når de andre teamene har svart. |
 
 **Funn:** —. **Belegg:** K 23.12: `server/tester/teamliste.test.ts`, med Catenda erstattet i testen.
 

@@ -480,7 +480,7 @@ kode = [
     "server/catenda.ts:CatendaOAuth",
     "server/teamliste.ts:hentOgLagre",
 ]
-data = "Catenda-ID-ene til medlemmene i teamet. 404 er et team som ikke finnes, og det regnes som tomt når de andre teamene har svart."
+data = "Catenda-ID-ene til medlemmene i teamet. 404 med kode 20 er et team som ikke finnes, og det regnes som tomt når de andre teamene har svart."
 
 [[flyt]]
 id = "C23"
