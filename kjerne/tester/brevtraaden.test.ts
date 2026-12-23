@@ -260,8 +260,8 @@ describe('brevtråden: tilstanden og relasjonene per spor (#2560)', () => {
       brevet('D3', fristen({ dager: 3 })),
       { handling: 'trekk', spor: 'frist' },
     ]);
-    expect(del(u, u.spor.frist.gjeldendeKrav!.dokument, 'frist').tilstand).toBeNull();
-    expect(del(u, u.spor.frist.gjeldendeSvar!.dokument, 'frist').tilstand).toBeNull();
+    expect(del(u, u.bortfalt.frist.gjeldendeKrav!.dokument, 'frist').tilstand).toBeNull();
+    expect(del(u, u.bortfalt.frist.gjeldendeSvar!.dokument, 'frist').tilstand).toBeNull();
   });
 
   it('en aksept lagt til som begge sider har registrert, står i raden tråden viser, med relasjonene dit (OV-U132, KA-U1, funn fra Codex i #2636)', () => {

@@ -1953,6 +1953,20 @@
       "dato": "2026-12-22",
       "ref": "../plans/vedtak.md#ov-u143",
       "radetikett": "OV-U143: Ja. Et dokument som er lagt til, er alt sendt, og prøves ikke mot regler som bare styrer hva som kan sendes fra løsningen"
+    },
+    {
+      "id": "OV-U144",
+      "type": "vedtak",
+      "dato": "2026-12-23",
+      "ref": "../plans/vedtak.md#ov-u144",
+      "radetikett": "OV-U144: 1. Bare en endringsordre som omfatter saken, sperrer for nye krav, svar, aksepter og trekk i den"
+    },
+    {
+      "id": "OV-U146",
+      "type": "vedtak",
+      "dato": "2026-12-23",
+      "ref": "../plans/vedtak.md#ov-u146",
+      "radetikett": "OV-U146: 1. Aksepten registreres, og byggherrens nye svar står"
     }
   ],
   "rader": [
@@ -2112,7 +2126,7 @@
     {
       "id": "KA-10",
       "tilfelle": "TE godtar et grunnlagssvar som påberoper at grunnlaget er varslet for sent (§ 32.2).",
-      "forventet": "Avslår byggherren grunnlaget subsidiært, er aksepten også en aksept av avslaget: saken lukkes, og EO kan ikke utstedes (HF-U35 punkt 9, HF-U37). Godkjenner byggherren grunnlaget subsidiært, gir aksepten enighet om preklusjonen, og enigheten om vederlag og frist får ingen virkning, men saken lukkes ikke og kan tas med i en EO (HF-U35 punkt 10).",
+      "forventet": "Avslår byggherren grunnlaget subsidiært, er aksepten også en aksept av avslaget: kravene faller bort, og saken er avsluttet og kan ikke tas med i en EO før den er åpen igjen (HF-U35 punkt 9, HF-U37, OV-U144 punkt 2, OV-U146 punkt 3). Godkjenner byggherren grunnlaget subsidiært, gir aksepten enighet om preklusjonen, og enigheten om vederlag og frist får ingen virkning, men saken er ikke avsluttet og kan tas med i en EO (HF-U35 punkt 10).",
       "bh_standpunkt": "Prinsipalt prekludert, subsidiært avslått eller godkjent grunnlag.",
       "rettslig_virkning": "Godtatt avslag, eller enighet om preklusjonen.",
       "rettidighet": "Byggherrens vurdering av grunnlagsvarselet: for sent.",
@@ -2121,7 +2135,9 @@
         "HF-U35",
         "HF-U37",
         "KA-U1",
-        "NS-32.2-1"
+        "NS-32.2-1",
+        "OV-U144",
+        "OV-U146"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
@@ -2170,14 +2186,14 @@
     },
     {
       "id": "KA-14",
-      "tilfelle": "TE oppdaterer et krav som er trukket.",
-      "forventet": "Oppdateringen avvises, og journalen er uendret. Et nytt krav om samme forhold går i en ny sak.",
+      "tilfelle": "TE sender et nytt krav i vederlag eller frist etter å ha trukket hele kravet.",
+      "forventet": "Det nye kravet godtas i samme sak, uten at forholdet påberopes på nytt, og venter på svar. Det trukne kravet gjelder ikke igjen (OV-U144 punkt 3).",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Et trukket krav kan ikke tas opp igjen.",
+      "rettslig_virkning": "Løsningen avgjør ikke om TE er bundet av trekket, eller om det nye kravet kommer i tide (OV-U144 punkt 5).",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "V-TRUKKET"
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning"
     },
@@ -2610,7 +2626,7 @@
     {
       "id": "GR-06",
       "tilfelle": "TE godtar byggherrens siste avslag av grunnlaget etter en ny kravversjon av grunnlaget med uendret underkategori.",
-      "forventet": "Aksepten godtas, og saken lukkes. Har byggherren svart på den nye versjonen, gjelder aksepten bare det nye svaret.",
+      "forventet": "Aksepten godtas, kravene faller bort, og saken er avsluttet uten å være sperret (OV-U144 punkt 2). Har byggherren svart på den nye versjonen, gjelder aksepten bare det nye svaret.",
       "bh_standpunkt": "Ingen svar på gjeldende versjon.",
       "rettslig_virkning": "Enighet om avslaget. TE gir opp påberopelsen, og kravene om vederlag og frist faller bort.",
       "rettidighet": "—",
@@ -2618,7 +2634,8 @@
       "kilder": [
         "KA-U92",
         "HF-U35",
-        "KA-U52"
+        "KA-U52",
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -2670,28 +2687,28 @@
     {
       "id": "GR-09",
       "tilfelle": "TE trekker grunnlaget før vederlag eller frist er sendt.",
-      "forventet": "Grunnlaget er trukket, og vederlag og frist regnes som trukket. TE kan ikke sende krav i noe spor, og visningen viser saken som avsluttet ved trekk.",
+      "forventet": "Grunnlaget er trukket, og vederlag og frist regnes som trukket. TE kan påberope forholdet på nytt i saken, og først deretter sende krav (OV-U144 punkt 3). Til da viser visningen saken som avsluttet ved trekk.",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Kravet er trukket. Spor som ikke er sendt, regnes som trukket.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
         "V-SD02",
-        "V-TRUKKET"
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#utledSporene",
+        "kjerne/utledning/bortfallet.ts#bortfalletVed",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
       ],
       "regelkoder": [
-        "KRAV_TRUKKET"
+        "PAABEROPELSE_IKKE_SENDT"
       ]
     },
     {
       "id": "GR-10",
       "tilfelle": "TE trekker grunnlaget når bare vederlaget er sendt.",
-      "forventet": "Grunnlaget og vederlaget er trukket, og fristen regnes som trukket. TE kan ikke sende krav i noe spor, og visningen viser saken som avsluttet ved trekk.",
+      "forventet": "Grunnlaget og vederlaget er trukket, og fristen regnes som trukket. TE kan påberope forholdet på nytt i saken, og først deretter sende krav (OV-U144 punkt 3). Til da viser visningen saken som avsluttet ved trekk.",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Fristen er ikke sendt og regnes som trukket.",
       "rettidighet": "—",
@@ -2699,15 +2716,15 @@
       "kilder": [
         "V-SD02",
         "GR-U5",
-        "V-TRUKKET"
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#utledSporene",
+        "kjerne/utledning/bortfallet.ts#bortfalletVed",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
       ],
       "regelkoder": [
-        "KRAV_TRUKKET"
+        "PAABEROPELSE_IKKE_SENDT"
       ]
     },
     {
@@ -2719,35 +2736,33 @@
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "GR-U5"
+        "GR-U5",
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/utledning/utled.ts#utledSporene",
+        "kjerne/utledning/bortfallet.ts#bortfalletVed",
         "kjerne/utledning/predikater.ts#enighetensVirkning"
       ],
       "regelkoder": [
-        "KRAV_TRUKKET"
+        "PAABEROPELSE_IKKE_SENDT"
       ]
     },
     {
       "id": "GR-12",
-      "tilfelle": "TE oppdaterer grunnlaget etter å ha trukket det, før vederlag eller frist er sendt.",
-      "forventet": "Oppdateringen avvises, og journalen er uendret.",
+      "tilfelle": "TE påberoper forholdet på nytt etter å ha trukket påberopelsen, før vederlag eller frist er sendt.",
+      "forventet": "Påberopelsen godtas i samme sak med dagens dato, og byggherren får den til svar som i en ny sak (OV-U144 punkt 3 og 5).",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Et trukket krav kan ikke tas opp igjen. Saken er lukket.",
+      "rettslig_virkning": "Saken er åpen igjen. Løsningen avgjør ikke om TE er bundet av trekket.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
-        "V-TRUKKET",
+        "OV-U144",
         "V-SD02"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger"
-      ],
-      "regelkoder": [
-        "KRAV_TRUKKET"
       ]
     },
     {
@@ -3454,7 +3469,7 @@
     {
       "id": "EO-28",
       "tilfelle": "Byggherren utsteder en endringsordre i en ny EO-sak med én beskrivelse og ingen, én eller flere hele KOE-saker i prosjektet. En av sakene inngår alt i en sendt endringsordre, eller to utstedelser med samme sak sendes samtidig.",
-      "forventet": "EO-saken opprettes med `sak_opprettet` og brevet med endringsordren, og hver KOE-sak får henvisningsraden, samlet. En sak som alt inngår i en endringsordre, avvises med `INNGAAR_ALLEREDE_I_ENDRINGSORDRE`, og meldingen nevner endringsordren. Ved samtidige utstedelser skrives bare den ene. En sak som er lukket, ikke er forstått, ikke har påberopelsen eller har en påberopelse brevet ikke kan vise til, avvises. En sak om svikt eller et annet forhold som ikke er en endring, tas med.",
+      "forventet": "EO-saken opprettes med `sak_opprettet` og brevet med endringsordren, og hver KOE-sak får henvisningsraden, samlet. En sak som alt inngår i en endringsordre, avvises med `INNGAAR_ALLEREDE_I_ENDRINGSORDRE`, og meldingen nevner endringsordren. Ved samtidige utstedelser skrives bare den ene. En sak som er avsluttet og ikke åpen igjen (OV-U146 punkt 3), ikke er forstått, ikke har påberopelsen eller har en påberopelse brevet ikke kan vise til, avvises. En sak om svikt eller et annet forhold som ikke er en endring, tas med.",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Sakene inngår i endringsordren fra den er sendt, og en sak inngår i høyst én (EO-U49 punkt 5–8). Forholdet som ikke er besvart eller er avslått, omtales med at byggherren er enig i det slik endringsordren beskriver og omfatter det. En sak om svikt eller et annet forhold som ikke er en endring, får den faste teksten om at endringsordren ikke betyr at byggherren mener forholdet er en endring (EO-U49 punkt 19).",
       "rettidighet": "—",
@@ -3838,8 +3853,8 @@
     },
     {
       "id": "KA-35",
-      "tilfelle": "En hendelse som ikke er registrert korrespondanse, strider mot en enighet eller mot at saken er lukket: en ny kravversjon i et trukket spor, en aksept av et frafall, noe som endrer utfallet etter at kravene er avgjort eller avslaget av grunnlaget er godtatt, eller et sammenfall som ikke stemmer med standpunktene i brevet.",
-      "forventet": "Saken er ikke forstått, og hendelsen vises som ikke tolket. Kontrollsaken uten enigheten eller lukkingen er forstått.",
+      "tilfelle": "En hendelse som ikke er registrert korrespondanse, strider mot en enighet, mot at et krav er falt bort, eller mot en endringsordre som omfatter saken: et svar på eller en aksept om et krav som er falt bort, en aksept av et frafall, noe som endrer utfallet i en sak som inngår i en sendt endringsordre, eller et sammenfall som ikke stemmer med standpunktene i brevet.",
+      "forventet": "Saken er ikke forstått, og hendelsen vises som ikke tolket. Kontrollsaken uten enigheten, trekket eller endringsordren er forstått. Et nytt krav etter et trekk eller et godtatt avslag er forstått og står, og en godkjenning av forholdet etter et godtatt avslag åpner saken igjen (OV-U144 punkt 1, OV-U146 punkt 2).",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Kontrollen gjelder at dataene henger sammen, ikke en rettslig avgjørelse om gyldighet.",
       "rettidighet": "—",
@@ -3851,8 +3866,9 @@
         "GR-U10",
         "GR-U9",
         "KA-U11",
-        "V-SK01",
-        "MM-U34"
+        "MM-U34",
+        "OV-U144",
+        "OV-U146"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -3885,8 +3901,8 @@
     },
     {
       "id": "KA-37",
-      "tilfelle": "TE registrerer sitt eget brev med en ny kravversjon i et spor med enighet, i et trukket spor, eller med en aksept av et frafall, en aksept av et svar partene alt er enige om, eller et trekk etter at kravene er avgjort.",
-      "forventet": "Saken er forstått. En kravversjon i et spor med enighet har samme virkning som en ny versjon fra appen og blir gjeldende krav ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98)). En kravversjon i et trukket spor, og aksepten av et frafall eller av et svar partene alt er enige om, strider mot journalen og står uten virkning (MM-U43 punkt 9). Trekket er dokumentasjon etter [OV-U98](../plans/vedtak.md#ov-u98) og sendes fra appen. Trekket står, og ingenting sperres.",
+      "tilfelle": "TE registrerer sitt eget brev med en ny kravversjon i et spor med enighet, i et spor der hele kravet er trukket, eller med en aksept av et frafall, en aksept av et svar partene alt er enige om, eller et trekk etter at kravene er avgjort.",
+      "forventet": "Saken er forstått. En kravversjon i et spor med enighet har samme virkning som en ny versjon fra appen og blir gjeldende krav ([OV-U80](../plans/vedtak.md#ov-u80), [OV-U98](../plans/vedtak.md#ov-u98)). Et krav sendt senere enn trekket er et nytt krav og venter på svar. Et krav sendt senest samme dag er falt bort ([OV-U144](../plans/vedtak.md#ov-u144) punkt 4). Aksepten av et frafall eller av et svar partene alt er enige om, strider mot journalen og står uten virkning (MM-U43 punkt 9). Trekket er dokumentasjon etter [OV-U98](../plans/vedtak.md#ov-u98) og sendes fra appen. Ingenting sperres.",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Et registrert brev endrer ikke enigheten eller trekket. Appen avgjør ikke tvisten.",
       "rettidighet": "—",
@@ -3901,7 +3917,8 @@
         "GR-U9",
         "GR-U8",
         "OV-U80",
-        "OV-U98"
+        "OV-U98",
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -3913,7 +3930,7 @@
       "tilfelle": "En hendelse som ikke er registrert korrespondanse, har et svar fra byggherren på et krav etter at TE har trukket det, eller TEs aksept, etter trekket, av et svar i sporet. Trekket kan gjelde sporet eller grunnlaget, som rammer alle sporene.",
       "forventet": "Saken er ikke forstått, og hendelsen vises som ikke tolket. Kontrollsakene uten trekket er forstått. Kommandoene avviser svaret og aksepten (KRAV_TRUKKET). Et registrert brev i samme klasse står i KA-40.",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Kontrollen gjelder at dataene henger sammen, ikke en rettslig avgjørelse om gyldighet. Et trekk lukker sporet.",
+      "rettslig_virkning": "Kontrollen gjelder at dataene henger sammen, ikke en rettslig avgjørelse om gyldighet. Kravet er falt bort, så det er ikke noe å svare på.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
@@ -3922,7 +3939,8 @@
         "MM-U18",
         "MM-U2",
         "GR-U5",
-        "KA-U12"
+        "KA-U12",
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
@@ -4002,17 +4020,16 @@
     {
       "id": "VS-05",
       "tilfelle": "Partene har inngått en enighet i et spor, også en betinget enighet, ved aksept eller ved sammenfall, eller kravene er avgjort, og en part sender en kommando.",
-      "forventet": "At kravene er avgjort, sperrer ingen kommando (MM-U34 punkt 12). Når TE har godtatt avslaget av grunnlaget, avvises kommandoer som kan endre utfallet (GR-U27, KA-U29).",
+      "forventet": "At kravene er avgjort, sperrer ingen kommando (MM-U34 punkt 12). Når TE har godtatt avslaget av grunnlaget, er kravene falt bort, og et nytt krav fra løsningen avvises til forholdet er påberopt på nytt. Bare en endringsordre som omfatter saken, sperrer den (OV-U144).",
       "bh_standpunkt": "—",
-      "rettslig_virkning": "Utsagnet har ingen virkning på utfallet.",
+      "rettslig_virkning": "Enigheten bevares. Et krav som er falt bort, må sendes på nytt.",
       "rettidighet": "—",
       "tidsakse": "registrering",
       "kilder": [
         "MM-U34",
-        "GR-U27",
-        "KA-U29",
         "KA-U11",
-        "MM-U7"
+        "MM-U7",
+        "OV-U144"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [

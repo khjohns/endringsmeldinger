@@ -812,7 +812,7 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       expect(grunner(s)).toContain('en aksept av et svar med registrert enighet (GR-U8)');
     });
 
-    it('en aksept av et svar i et spor etter at kravet er trukket (MM-U43, GR-U5)', () => {
+    it('en aksept av et svar på et krav som er falt bort (MM-U43, OV-U144)', () => {
       const s = sakMedKrav();
       s.send('BH', {
         type: 'brev',
@@ -822,7 +822,7 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       s.send('TE', { type: 'trekk', spor: 'vederlag' });
       raaAksept(s, svaret);
       expect(grunner(s)).toEqual([
-        'en aksept av et svar i et spor etter at kravet er trukket (MM-U43, GR-U5)',
+        'en aksept av et svar på et krav etter at det er falt bort (OV-U144)',
       ]);
     });
 
@@ -910,7 +910,7 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
 
     it('en revisjon av et svar uten virkning (MM-U43 punkt 6)', () => {
       const { s, id } = endringsordreUtenVirkning();
-      const krav = s.u().spor.forhold.krav[0].id;
+      const krav = s.u().bortfalt.forhold.krav[0].id;
       s.rad('BH', {
         svar: [
           {
@@ -1648,14 +1648,14 @@ describe('det som foreligger i et lukket spor og etter et frafall (#1050, #1067)
     }
   });
 
-  it('GR-U27: etter at TE har godtatt avslaget av forholdet, sier meldingen påberopelsen og forholdet (språkfila, #1953)', () => {
+  it('OV-U144: etter at TE har godtatt avslaget på forholdet, sier meldingen at kravet er falt bort (språkfila, #1953)', () => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [utregnet(s, 'forhold', avslag)] });
     godtar(s, 'forhold');
     expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toEqual({
       regel: 'FORHOLD_AVVIST',
       melding:
-        'Totalentreprenøren har godtatt svaret på påberopelsen, som avslår forholdet, og saken er lukket.',
+        'Totalentreprenøren har godtatt avslaget på forholdet, så kravet om fristforlengelse er falt bort.',
     });
   });
 

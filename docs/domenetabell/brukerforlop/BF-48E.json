@@ -1,11 +1,11 @@
 {
   "id": "BF-48E",
-  "tittel": "Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak",
-  "brukerhistorie": "BH har avslått forholdet, og TE har godtatt svaret, så saken er lukket. TE oppgir datoen TE ble klar over at økte utgifter etter punkt 34.1.3 annet ledd ville påløpe, i et eget brev. Brevet godtas, saken står lukket, utfallet endres ikke, og BH kan ta stilling til datoen i et innlegg.",
+  "tittel": "Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak",
+  "brukerhistorie": "BH har avslått forholdet, og TE har godtatt svaret, så saken er avsluttet. TE oppgir datoen TE ble klar over at økte utgifter etter punkt 34.1.3 annet ledd ville påløpe, i et eget brev. Brevet godtas, saken er fortsatt avsluttet, utfallet endres ikke, og BH kan ta stilling til datoen i et innlegg.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
-    "beskrivelse": "Variant E i bestillingen BF-48.md. TE har påberopt forholdet i brev 1 og krevd vederlaget med den særskilte vederlagsjusteringen i brev 2, uten datoen. BH har avslått forholdet i brev 3, og TE har godtatt svaret i brev 4, så saken er lukket etter GR-U27."
+    "beskrivelse": "Variant E i bestillingen BF-48.md. TE har påberopt forholdet i brev 1 og krevd vederlaget med den særskilte vederlagsjusteringen i brev 2, uten datoen. BH har avslått forholdet i brev 3, og TE har godtatt svaret i brev 4, så saken er avsluttet etter OV-U144."
   },
   "steg": [
     {
@@ -51,18 +51,19 @@
     {
       "id": "saken-er-lukket",
       "etter": 4,
-      "beskrivelse": "TE har godtatt avslaget på forholdet, og saken er lukket. TE har ikke oppgitt datoen.",
+      "beskrivelse": "TE har godtatt avslaget på forholdet, og saken er avsluttet. TE har ikke oppgitt datoen.",
       "kontroller": [
         {
           "rolle": "forutsetning",
           "kilde": [
-            "GR-U27",
+            "OV-U144",
             "VS-U84"
           ],
           "forventet": {
             "forhold_avvist": true,
             "handlinger.TE": {
               "inneholder": [
+                "krav:forhold",
                 "oppgi_kunnskapsdato:K-v1"
               ]
             }
@@ -86,10 +87,10 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE finner «Oppgi datoen» ved varselet i den lukkede saken, og skjemaet sier at saken står lukket og at brevet ikke endrer utfallet.",
+          "tekst": "TE finner «Oppgi datoen» ved varselet i den avsluttede saken, og skjemaet sier at brevet ikke endrer utfallet.",
           "kilde": [
             "VS-U84",
-            "GR-U27",
+            "OV-U144",
             "VS-U86"
           ]
         }
@@ -98,13 +99,13 @@
     {
       "id": "datoen-er-oppgitt-i-en-lukket-sak",
       "etter": 5,
-      "beskrivelse": "TE har oppgitt 28.09.2026 i brev 5, og saken står lukket.",
+      "beskrivelse": "TE har oppgitt 28.09.2026 i brev 5, og saken er fortsatt avsluttet.",
       "kontroller": [
         {
           "rolle": "mal",
           "kilde": [
             "VS-U84",
-            "GR-U27"
+            "OV-U144"
           ],
           "forventet": {
             "forhold_avvist": true,
@@ -134,10 +135,10 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE ser i kvitteringen, og BH ved varselet, at datoen er oppgitt, at saken står lukket og at utfallet ikke endres. BH kan ta stilling til datoen i et innlegg.",
+          "tekst": "TE ser i kvitteringen, og BH ved varselet, at datoen er oppgitt, og at utfallet ikke endres. BH kan ta stilling til datoen i et innlegg.",
           "kilde": [
             "VS-U84",
-            "GR-U27"
+            "OV-U144"
           ]
         }
       ]
@@ -153,6 +154,11 @@
       "dato": "2026-11-28",
       "forhold": "#2012",
       "hva": "Variant E i BF-48 er registrert som eget kjørbart forløp, som BF-02D for BF-02A."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "#3324",
+      "hva": "Saken er avsluttet uten å være sperret, så totalentreprenøren kan også påberope forholdet på nytt (OV-U144)."
     }
   ]
 }

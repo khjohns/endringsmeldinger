@@ -48,7 +48,16 @@ import { kravversjonenPaaDagen } from '../utledning/gjeldende.ts';
 import { KJERNE } from '../versjon.ts';
 import { kjoerBrukerforloep, kjoerbare, MAPPE } from './brukerforloep.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { FRISTKRAV, KLAR_OVER, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
+import {
+  FRISTKRAV,
+  inngaarIEndringsordre,
+  KLAR_OVER,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  type Data,
+} from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 
 type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
@@ -467,30 +476,16 @@ describe('kjeden over `erstatter` i sammenligningen (#2750, forventet resultat 4
     ]);
   });
 
-  it('et svar i kjeden uten virkning gir ikke opp innsigelsen; kommandoene avviser svarene etter at saken er lukket (MM-U43 punkt 9, HF-U35 punkt 9)', () => {
+  it('et svar i kjeden uten virkning gir ikke opp innsigelsen; kommandoene avviser svarene etter at saken inngår i en endringsordre (MM-U43 punkt 9, OV-U144 punkt 1)', () => {
     const { s, varsel } = medVarselet('33.4');
     s.send('BH', { type: 'brev', svar: [svaretPaaVarselet('frist', varsel, false)] });
     const foerste = s.journal.at(-1)!.event_id;
-    // Byggherren avslår forholdet og påberoper at det er varslet for sent, og TE godtar svaret.
-    const u = s.u();
-    const paaberopelse = u.spor.forhold.gjeldendeKrav!;
-    const avslag = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
-    const r = regnUtSvar('forhold', avslag, { krav: paaberopelse, paaberopelse }, KJERNE.regler);
-    s.send('BH', {
-      type: 'brev',
-      svar: [svar('forhold', paaberopelse.id, avslag, r as unknown as Data)],
-    });
-    s.send('TE', {
-      type: 'aksept',
-      spor: 'forhold',
-      svar: s.u().spor.forhold.gjeldendeSvar!.id,
-      regelversjon: KJERNE.regler.versjon,
-    });
-    expect(s.u().forholdAvvist, 'forutsetning: saken er lukket').toBe(true);
+    const paaberopelse = s.u().spor.forhold.gjeldendeKrav!;
+    inngaarIEndringsordre(s);
     expect(
       s.avvist('BH', nyttSvar(s, 'frist', varsel, true, lagtTil('2026-10-07'))),
       'kommandoen avviser oppgivelsen lagt til'
-    ).toBe('FORHOLD_AVVIST');
+    ).toBe('INNGAAR_I_ENDRINGSORDRE');
     // Registrert korrespondanse skrives utenfor kommandoene (`frysBrev`).
     const registrert = (erstatter: string, iTide: boolean, dato: string) => {
       const id = randomUUID();
@@ -531,7 +526,7 @@ describe('kjeden over `erstatter` i sammenligningen (#2750, forventet resultat 4
         svar: svaretPaaVarselet('frist', varsel, false),
       }),
       'kommandoen avviser et svar fra løsningen som erstatter svaret uten virkning'
-    ).toBe('FORHOLD_AVVIST');
+    ).toBe('INNGAAR_I_ENDRINGSORDRE');
     registrert(oppgivelsen, true, '2026-10-08');
     ingenAvvik(s.journal);
     expect(
