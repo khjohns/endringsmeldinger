@@ -22,6 +22,7 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
 import { oppdatertVederlagskrav } from '../oppdatertkrav';
 import { startvalg as fristvalg, type Fristkravvalg } from '../fristkrav';
 import { nyKravpost, startvalg } from '../vederlagskrav';
@@ -168,6 +169,7 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     const { kjernesak, tilServeren } = await saken(medVederlagskravene);
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       ...(valg ? { valg } : {}),
       onbrevkontroll: ingenKontroll,
@@ -348,6 +350,7 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     const { kjernesak } = await saken(medVederlagskravene);
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       lagtTil: korrespondansen('2026-10-20'),
       valg: startvalg(utledJournal(medFoersteVederlagskrav, KJERNE)),
@@ -400,6 +403,7 @@ describe('fristkravet sendt før det siste kravet i sporet (OV-U118)', () => {
     const { kjernesak, tilServeren } = await saken(medFristkravene);
     render(Fristkrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: ingenKontroll,
       onforkast: () => {},
@@ -433,6 +437,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     const { kjernesak } = await saken(journal);
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       valg: reaktiv(valg),
       onbrevkontroll: () => {},
@@ -501,6 +506,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     v.frister[1]!.dager = '8';
     render(Fristkrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       valg: reaktiv(v),
       onbrevkontroll: () => {},

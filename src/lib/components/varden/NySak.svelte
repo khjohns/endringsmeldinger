@@ -56,7 +56,6 @@
     type Kjernevedlegg,
     type Utfylling,
     type VedleggForNySak,
-    vedleggsgrense,
     vedleggskart,
   } from './nysak';
   import { NYSAK, dagensDato, haerdet, punkt } from './tekster';
@@ -71,6 +70,7 @@
     onsendt,
     onavbrutt,
     onendret,
+    onvedlegg,
     onpanel,
     tillegg,
     saken = null,
@@ -97,6 +97,8 @@
     onavbrutt: () => void;
     /** Skjemaet hver gang det endres, når forholdet er valgt (#1508). */
     onendret?: (utkast: Utfylling) => void;
+    /** Vedleggene i skjemaet, også før forholdet er valgt. Ingen når skjemaet lukkes. */
+    onvedlegg?: (vedlegg: readonly Kjernevedlegg[]) => void;
     /**
      * Tittelen, forholdet og kontraktsforkortelsen hver gang de endres, til panelet til venstre
      * (U-13 i BF-05). Forkortelsen er lest med `hentMerking` (LV-U46).
@@ -140,9 +142,6 @@
     saken
       ? utkastetsHode(saken.u, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.iSaken.tittel)
       : utkastetsHode(null, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.tittel, true)
-  );
-  const vedleggsgrensen = $derived(
-    saken ? vedleggsgrense((fil) => saken.kjernesak.lastOppVedlegg(fil)) : vedleggForNySak!
   );
   const iDag = dagensDato();
   // Panelet og tidslinja står fast når de får plass i vinduet, som panelet i vederlagssvaret.
@@ -192,6 +191,10 @@
   });
   $effect(() => {
     if (forhold) onendret?.($state.snapshot(utfylling()));
+  });
+  $effect(() => {
+    onvedlegg?.($state.snapshot(vedlegg));
+    return () => onvedlegg?.([]);
   });
   // Panelet viser forkortelsen før sendingen (#2813), også i et gjenopptatt forsøk. Brevet i
   // forsøket er det avsenderen så, og lesingen endrer det ikke (#2188 punkt 3).
@@ -520,7 +523,7 @@
             etikett={NYSAK.vedlegg}
             valgfri
             hjelp={NYSAK.vedleggHjelp}
-            grense={vedleggsgrensen}
+            grense={vedleggForNySak!}
             bind:vedlegg
             bind:laster={
               () => lasterOpp,
