@@ -19001,7 +19001,7 @@ forhold = [
   { art = "utvider", vedtak = "vs-u96" },
 ]
 folge = '''
-Utvider VS-U96 punkt 7, som bare hadde regelen for innsigelsen i svaret på kravet etter punkt 33.4 og 34.3.3, og avgjør det E11 i VS-U96 lot stå åpent. VS-U96 punkt 6, 9, 10, 12 og 13 gjelder for innsigelsen: den beholder tidspunktet, et svar som ikke sier noe om varselet, leses med den, og byggherren kan gi den opp. VS-U128 gjelder når et annet brev er blitt det første varselet. Andre setning er den samme regelen som i SL-48 og SL-49 (OV-U148). Lest ut av vedtakene, og ikke oppdragsgivers ord: Et eget varsel som fortsatt står når bare kravet er trukket, regnes som vist til, fordi det nye kravet viser til det uten et valg (VS-U96 punkt 25). [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#innsigelsen-ny-versjon) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3294.'''
+Utvider VS-U96 punkt 7, som bare hadde regelen for innsigelsen i svaret på kravet etter punkt 33.4 og 34.3.3, og avgjør det E11 i VS-U96 lot stå åpent. VS-U96 punkt 6, 9, 10, 12 og 13 gjelder for innsigelsen: den beholder tidspunktet, et svar som ikke sier noe om varselet, leses med den, og byggherren kan gi den opp. VS-U128 gjelder når et annet brev er blitt det første varselet. Andre setning er den samme regelen som i SL-48 og SL-49 (OV-U148). Lest ut av vedtakene, og ikke oppdragsgivers ord: Et eget varsel som fortsatt står når bare kravet er trukket, regnes som vist til, fordi det nye kravet viser til det uten et valg (VS-U96 punkt 25). Er påberopelsen trukket, kan ingen tidligere varsler vises til (OV-U148, KA-U51 punkt 4), så innsigelsen står ikke mot en ny påberopelse eller kravene etter den. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#innsigelsen-ny-versjon) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3294.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -19028,6 +19028,8 @@ svar = '''
 Oppdragsgiver 23.12 valgte alternativ A, «Innsigelsen står», i spørsmålsverktøyet ([7988789759](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7988789759)). Svaret er valg av alternativ, uten egne ord.'''
 forhold = [
   { art = "endrer", vedtak = "vs-u96" },
+  { art = "utvider", vedtak = "vs-u96" },
+  { art = "snevrer inn", vedtak = "vs-u96" },
   { art = "endrer", vedtak = "vs-u128" },
 ]
 folge = '''

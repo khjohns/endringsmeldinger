@@ -158,6 +158,7 @@ sent. Totalentreprenøren øker kravet til 350 000 kr 25. oktober. Alle svarene 
 | IV-15 | Vederlagskravet trekkes 1. november. Et nytt krav sendes 3. november og viser til kravet av 16. oktober som varsel | Den står, med tidspunktet 20. oktober | VS-U130, OV-U148 |
 | IV-16 | Som IV-15, men det nye kravet viser ikke til kravet av 16. oktober | Den står ikke mot det nye kravet. Løsningen viser den med datoen, og byggherren tar stilling til det nye varselet | VS-U130, OV-U148 |
 | IV-17 | Totalentreprenøren ga et eget varsel 5. oktober, og innsigelsen gjelder det. Bare vederlagskravet trekkes, og et nytt sendes | Varselet står, og det nye kravet viser til det uten et valg. Innsigelsen står | VS-U130, OV-U148, VS-U96 punkt 25. Lesning |
+| IV-33 | Påberopelsen trekkes 1. november. Forholdet påberopes på nytt 3. november, og kravet sendes på nytt | Den står ikke. Varslene fra før trekket kan ikke vises til, som i SL-44 | VS-U130, OV-U148, KA-U51 punkt 4. Lesning |
 
 ## <a id="innsigelsen-kravposten"></a>Innsigelsen mot varselet for en kravpost (VS-U131)
 
@@ -166,7 +167,7 @@ Når raden ikke sier noe annet: Totalentreprenøren krever justerte enhetspriser
 varselet kom for sent. Totalentreprenøren legger 22. oktober til et eldre krav av 5. oktober med P1, som blir
 varselet for P1. I IV-25 til IV-28 er V1 og V2 varsler etter punkt 34.3.3 som totalentreprenøren har gitt
 for seg, V1 om graving 1. oktober og V2 om riving 3. oktober. P1 gjelder riving, og kravet viser først til
-V1 ved en feil.
+V1 ved en feil. I IV-25 til IV-28, IV-31 og IV-32 legges det ikke til et eldre krav.
 
 | ID | Hva som skjer | Hva som skjer med innsigelsen | Følger av |
 | --- | --- | --- | --- |
@@ -178,12 +179,12 @@ V1 ved en feil.
 | IV-23 | Byggherren sa i brev 2 at varselet kom i tide | «I tide» gjelder kravet av 16. oktober og følger ikke med til det eldre kravet | VS-U96 punkt 37 |
 | IV-24 | Det eldre kravet legges ikke til. Datoen for et krav som alt er lagt til, rettes, så et annet brev blir varselet for P1 | Den står, med tidspunktet 20. oktober | MM-U64 |
 | IV-25 | Byggherren svarer bare på V1 at det kom for sent. Totalentreprenøren retter P1 til V2 i en ny versjon | Den står mot V1, men ikke mot P1. Byggherren har ikke uttalt seg om V2 | VS-U131, VS-U96 punkt 23 og 34 |
-| IV-26 | Som IV-25, men innsigelsen står i svaret på kravet, for P1 | Den står ikke mot P1 etter at P1 viser til V2 | VS-U131, VS-U96 punkt 23 |
+| IV-26 | Som IV-25, men innsigelsen står i svaret på kravet, for P1 | Den står ikke mot P1 etter at P1 viser til V2 | VS-U131, VS-U96 punkt 7 og 23 |
 | IV-27 | Som IV-25, men byggherren har gjort innsigelse mot V2 og gitt den opp. Et svar som godtar justeringen for P1 og ikke nevner varselet, legges til | Det er ingen innsigelse mot P1. Innsigelsen mot V1 rammer den ikke | VS-U131, VS-U96 punkt 34 |
 | IV-28 | Som IV-25, og en ny kravpost P2 om graving viser til V1 | Innsigelsen mot V1 står mot P2 | VS-U96 punkt 34 |
 | IV-29 | P1 skifter fra justerte enhetspriser til regningsarbeid i en ny versjon. Det eldre kravet legges ikke til | Innsigelsen etter punkt 34.3.3 blir ikke en innsigelse etter punkt 34.4. P1 varsles for seg | VS-U96 punkt 2 og 22. Lesning |
 | IV-30 | Byggherren gir opp innsigelsen på grunn av det eldre kravet. Totalentreprenøren retter så datoen for det til 18. oktober, så kravet av 16. oktober er varselet igjen | Den er gitt opp og må fremsettes på nytt, med ny dato | VS-U96 punkt 6 og 13, som IV-06. Lesning |
-| IV-31 | Totalentreprenøren ga varselet for P1 for seg, og innsigelsen står i svaret på kravet. Bare vederlagskravet trekkes. P1 sendes på nytt og viser til det samme varselet | Den står mot P1 | OV-U148, VS-U96 punkt 34. Lesning |
+| IV-31 | Totalentreprenøren ga varselet for P1 for seg, og innsigelsen står i svaret på kravet. Bare vederlagskravet trekkes. P1 sendes på nytt og viser til det samme varselet | Den står mot P1 | OV-U148, VS-U96 punkt 7. Lesning |
 | IV-32 | Som IV-31, men P1 i det nye kravet er selv varselet | Den står ikke mot P1. Løsningen viser den med datoen | OV-U148. Lesning |
 
 ## Åpne rader
@@ -250,4 +251,7 @@ var nei.
 Radene er lest ut av svarene 23.12 og vedtakene i registeret. En uavhengig subagent uten forkunnskap
 prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant Å-9 til Å-11, og ingen feil i
 beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene. SL-27 til SL-58 er lest ut av svarene
-på spørsmål 38, 39, 46 og 47 og kontrollert av en annen uavhengig subagent samme dag.
+på spørsmål 38, 39, 46 og 47 og kontrollert av en annen uavhengig subagent samme dag. IV-08 til IV-33 er
+lest ut av svarene på spørsmål 61 og 62. En uavhengig subagent kontrollerte IV-08 til IV-32 mot vedtakene og
+NS 8407 samme dag. IV-33 kom til etter den kontrollen. Tilfellet der bare den særskilte posten trekkes og tas
+med igjen, er ikke dekket.
