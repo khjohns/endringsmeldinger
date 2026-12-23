@@ -50,11 +50,11 @@ export const VARSLENE = haerdet({
    */
   gittI: (hjemmel: Varselhjemmel, gitt: VarseletErGitt) =>
     hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
-  /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (VS-U121, VS-U131). */
-  innsigelse: (hjemmel: '34.3.3' | '34.4', ikkeGitt: boolean) =>
+  /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (LV-U109, VS-U131). */
+  innsigelse: (hjemmel: '34.3.3' | '34.4') =>
     ({
       foer: 'Byggherren gjorde gjeldende i',
-      etter: ` at varselet etter punkt ${hjemmel} ${innsigelsesordene(hjemmel, ikkeGitt)}`,
+      etter: ` at ${innsigelsesordene(hjemmel, { henvisning: true })}`,
     }) satisfies Lenketekst,
   /** Det innsigelsen gjaldt da den ble fremsatt: kravpostene i kravet, ellers arbeidet i varselet. */
   innsigelsenGjaldt: (kravposter: string[], arbeid: string | null) =>

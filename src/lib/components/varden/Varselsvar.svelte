@@ -102,8 +102,6 @@
     varselet.foer && {
       iTide: varselet.foer.iTide,
       brev: brevet(u, varselet.foer.dokument),
-      // VS-U121: ordene i svaret på varselet.
-      ikkeGitt: false,
     }
   );
   const hovedvarseletFoer = $derived(
@@ -111,7 +109,6 @@
       ? {
           iTide: varselet.hovedvarseletFoer.iTide,
           brev: brevet(u, varselet.hovedvarseletFoer.dokument),
-          ikkeGitt: false,
         }
       : null
   );
@@ -182,8 +179,8 @@
       const s = l.standpunkt;
       const tekst =
         s.art === 'rettidighet' && s.hjemmel === hjemmel && oppgir
-          ? oppgivelsestekst(hjemmel, oppgir.brev!, true, undefined, oppgir.ikkeGitt)
-          : standpunkttekst(s, true, undefined, undefined, false, false);
+          ? oppgivelsestekst(hjemmel, oppgir.brev!, true)
+          : standpunkttekst(s, true);
       return {
         punkt: s.art === 'rettidighet' ? s.hjemmel : 'justering',
         tekst,
@@ -291,7 +288,6 @@
       p,
       VEDERLAGET.lagetVilkaar,
       varseletFoerBrevet(u, p, f.brev.id)?.iTide === false,
-      true,
       annen ? gjelderIkkeTekst(brevet(u, annen)!, p.betegnelse) : null
     );
   };
@@ -416,7 +412,6 @@
         {foer}
         bind:varsletITide={valg.varsletITide}
         bind:godtarJustering={valg.godtarJustering}
-        ikkeGitt={false}
         {varselValgfri}
         varselFeil={feil(`${uid}-varsel`)}
         {justeringValgfri}
@@ -449,7 +444,6 @@
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }
           godtarJustering={null}
-          ikkeGitt={false}
           varselValgfri={hovedvarselValgfri}
           varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}

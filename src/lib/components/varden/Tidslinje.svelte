@@ -102,7 +102,7 @@
           noekkel: i.noekkel,
           naar: i.naar,
           merke: i.brev.art === 'registrert' ? 'registrert' : 'sendt',
-          hva: { ...VARSLENE.innsigelse(i.hjemmel, i.ikkeGitt), brev: i.brev },
+          hva: { ...VARSLENE.innsigelse(i.hjemmel), brev: i.brev },
           gjaldt: VARSLENE.innsigelsenGjaldt(i.kravposter, i.arbeid),
           aarsaker: i.aarsaker.map((a) => ({
             ...VARSLENE.aarsaken(a.art, a.post),

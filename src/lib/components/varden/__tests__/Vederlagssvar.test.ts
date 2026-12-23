@@ -306,7 +306,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
    * Byggherren har gjort gjeldende i brev 3 at varselet for kravposten kom for sent, og
    * totalentreprenøren har sendt et nytt krav med samme kravpost. Kravet er varselet for posten.
    * Etter punkt 34.4 sier brev 3 at totalentreprenøren ikke varslet før arbeidet ble igangsatt, og
-   * skjemaet sier at varselet ikke ble gitt eller kom for sent (LV-U109, MM-U50).
+   * skjemaet sier det samme (LV-U109).
    */
   const etterInnsigelsen = (post: Record<string, unknown>, svaret: Record<string, unknown>) => {
     const krav = (id?: string) => ({
@@ -353,7 +353,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
     expect(varselet()).toContain(
-      'Du har gjort gjeldende i brev 3 at varselet ikke ble gitt eller kom for sent. Svaret gjentar innsigelsen.'
+      'Du har gjort gjeldende i brev 3 at totalentreprenøren ikke varslet før arbeidet ble igangsatt. Svaret gjentar innsigelsen.'
     );
     expect(screen.queryByText('Ingen innsigelse.')).toBeNull();
     await radio(/^Regningsarbeid, krevd/);
@@ -371,7 +371,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
     // Innsigelsen i brev 3 er at totalentreprenøren ikke varslet før arbeidet ble igangsatt, og
     // panelet bruker ordene som dekker begge deler (oppdragsgiver 24.11 i #2314, LV-U109).
     expect(punktene()).toContain(
-      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt\u00a034.4 ikke ble gitt eller kom for sent'
+      'Du gir opp innsigelsen i brev 3 om at totalentreprenøren ikke varslet før arbeidet ble igangsatt'
     );
     await seBrevet();
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });
@@ -486,24 +486,24 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U132 punkt 2 og 3)'
   const aapneP2 = () => fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
 
   it.each([
-    ['34.4', 'ikke ble gitt eller kom for sent'],
-    ['34.3.3', 'kom for sent'],
+    [
+      '34.4',
+      'totalentreprenøren ikke varslet før arbeidet med P1 Graving ble igangsatt',
+      'totalentreprenøren varslet ikke før arbeidet med P2 ble igangsatt',
+    ],
+    ['34.3.3', 'varselet kom for sent for P1 Graving', 'varselet kom for sent for P2'],
   ] as const)(
     'etter punkt %s spør skjemaet om innsigelsen også gjelder P2, uten forhåndsvalg',
-    async (hjemmel, ordene) => {
+    async (hjemmel, ordene, ja) => {
       await svarskjemaet(medNyKravpost(hjemmel));
       await aapneP2();
       const gruppen = screen.getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
       expect(gruppen).toHaveAccessibleDescription(
-        expect.stringMatching(
-          new RegExp(
-            `Du har gjort gjeldende i brev 4 av .* at varselet ${ordene} for P1 Graving\\s*\\.|Du har gjort gjeldende i brev 4 at varselet ${ordene} for P1 Graving\\s*\\.`
-          )
-        )
+        expect.stringContaining(`Du har gjort gjeldende i brev 4 at ${ordene}.`)
       );
       const valgene = within(gruppen).getAllByRole('radio');
       expect(valgene.map((x) => x.closest('label')!.textContent!.trim())).toEqual([
-        'Ja, varselet kom for sent for P2',
+        `Ja, ${ja}`,
         'Nei, innsigelsen gjelder ikke P2',
       ]);
       for (const x of valgene) expect(x).not.toBeChecked();

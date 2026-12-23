@@ -9,8 +9,12 @@ import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import type { Journalrad } from '../typer.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
+import type { Svarutkast } from '../kommandoer/kommando.ts';
+import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -137,32 +141,89 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     });
   });
 
-  it('byggherren kan svare på et nytt fristkrav når det trukne kravet svarte på forespørselen (VS-U88 punkt 9, OV-U144 punkt 3)', () => {
-    const { s } = medForesporsel();
-    const krevDager = () => s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    const svaret = () => {
+  describe('et nytt fristkrav etter at kravet som svarte på forespørselen er trukket (VS-U88 punkt 9, OV-U144 punkt 3)', () => {
+    const vurderingen = { frist_varsel_ok: true, vilkar_oppfylt: true, dager: 20 };
+    /** Svaret på fristkravet, fra løsningen eller lagt til med `sendt`. */
+    const svaret = (s: ReturnType<typeof sak>, vurderinger: Data, sendt: string | null = null) => {
       const { gjeldendeKrav: krav } = s.u().spor.frist;
-      const v = medFristen({
-        frist_varsel_ok: true,
-        foresporsel_svar_ok: false,
-        vilkar_oppfylt: true,
-        dager: 20,
-      });
+      const v = medFristen(vurderinger);
       const kontekst = {
         krav: krav!,
         paaberopelse: s.u().spor.forhold.gjeldendeKrav,
         foresporsel: foresporselForFristsvar(s.u()),
+        staar: innsigelseneFoer(sakenPaaDagen(s.u(), sendt), 'frist'),
+        lagtTil: sendt !== null,
       };
+      const utregning = regnUtSvar('frist', v, kontekst, KJERNE.regler) as unknown as Data;
       return {
         type: 'brev',
-        svar: [svar('frist', krav!.id, v, regnUtSvar('frist', v, kontekst, KJERNE.regler) as Data)],
+        ...(sendt ? { sendt, ...SOM_BREV, dokumentasjon: [randomUUID()] } : {}),
+        svar: [svar('frist', krav!.id, v, utregning, sendt ? null : undefined)],
       };
     };
-    krevDager();
-    s.send('BH', svaret());
-    s.send('TE', { type: 'trekk', spor: 'frist' });
-    krevDager();
-    expect(() => s.send('BH', svaret())).not.toThrow();
+    /** Det nye kravet etter innsigelsen i brev 4. `dag` er dagen etter at det ble sendt. */
+    const medNyttKrav = (svarteITide = false) => {
+      const { s } = medForesporsel();
+      const krevDager = () => s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+      krevDager();
+      s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: svarteITide }));
+      s.send('TE', { type: 'trekk', spor: 'frist' });
+      const dag = krevDager().tidsstempel.slice(0, 10);
+      return { s, dag };
+    };
+    const innsigelsene = (s: ReturnType<typeof sak>) =>
+      innsigelseneFoer(sakenNaa(s.u()), 'frist').map((x) => x.hjemmel);
+    const dagene = (s: ReturnType<typeof sak>) =>
+      s.u().spor.frist.gjeldendeSvar!.utregning as unknown;
+
+    it('brevet med svaret på det nye kravet viser til brevet innsigelsen først sto i', () => {
+      const { s } = medNyttKrav();
+      const rad = s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: false }));
+      expect(
+        laast(rad)
+          .join('\n\n')
+          .match(/jf\. innsigelsen i brev 4 av/g)
+      ).toHaveLength(1);
+    });
+
+    it('byggherren kan gi opp innsigelsen, og brevet viser til brevet den sto i', () => {
+      const { s } = medNyttKrav();
+      const rad = s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: true }));
+      expect(
+        laast(rad)
+          .join('\n\n')
+          .match(/gir opp innsigelsen i brev 4 av/g)
+      ).toHaveLength(1);
+      expect(innsigelsene(s)).toEqual([]);
+    });
+
+    it('et svar lagt til som ikke nevner svaret på forespørselen, leses med innsigelsen, og den står', () => {
+      const { s, dag } = medNyttKrav();
+      expect(innsigelsene(s), 'forutsetning').toEqual(['33.6.2']);
+      const utkast = lagForUtkastet(
+        svar('frist', s.krav('frist'), medFristen(vurderingen)) as Svarutkast & { spor: 'frist' },
+        sakenPaaDagen(s.u(), dag),
+        KJERNE.regler
+      );
+      expect(utkast.standpunkter.find((x) => x.art === 'dager')?.forutsetninger).toEqual([
+        { innsigelse: '33.6.2' },
+      ]);
+      s.send('BH', svaret(s, vurderingen, dag));
+      expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([
+        expect.objectContaining({ hjemmel: '33.6.2' }),
+      ]);
+      expect(dagene(s)).toMatchObject({
+        frister: [{ godkjent_dager: 0, subsidiaert_godkjent_dager: 20 }],
+      });
+      expect(innsigelsene(s)).toEqual(['33.6.2']);
+    });
+
+    it('kontrollsak: uten innsigelse før påberoper det samme svaret ingenting', () => {
+      const { s, dag } = medNyttKrav(true);
+      s.send('BH', svaret(s, vurderingen, dag));
+      expect(dagene(s)).toMatchObject({ frister: [{ godkjent_dager: 20 }] });
+      expect(innsigelsene(s)).toEqual([]);
+    });
   });
 
   it('VS-U19: forespørselen avvises når TE har krevd dager, og bare BH kan sende den', () => {

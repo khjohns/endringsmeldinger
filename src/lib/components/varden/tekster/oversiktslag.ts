@@ -57,7 +57,7 @@ const standpunktrad = haerdet(
             s.hjemmel === '34.4'
               ? s.iTide
                 ? 'Gir opp innsigelsen'
-                : 'Ikke gitt eller for sent'
+                : 'Ikke varslet før arbeidet ble igangsatt'
               : s.iTide
                 ? 'I tide'
                 : 'For sent',

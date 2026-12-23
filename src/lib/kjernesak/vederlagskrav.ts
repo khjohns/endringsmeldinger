@@ -50,10 +50,7 @@ import { svaretsVarsel } from '#kjerne/kommandoer/standpunkter.ts';
 
 /** Om vederlagskravet sendt dagen `sendt` gir det særskilte varselet etter § 34.1.3 (#2425). */
 export { kravetErDetFoersteVarselet } from '#kjerne/spor/vederlag/kommando.ts';
-export {
-  utenRegistrertVarselForPosten,
-  varseletForKravposten,
-} from '#kjerne/spor/vederlag/utledning.ts';
+export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
 /** MM-U71: opplysningen om kunnskapsdatoen et nytt svar leses med, slik kjernen leser den. */
 export { kunnskapsdatoenPaaDagen } from '#kjerne/utledning/dagene.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';

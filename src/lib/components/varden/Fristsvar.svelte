@@ -761,12 +761,11 @@
             justeringId={`${uid}-justering`}
             overskrift={`${uid}-sp-varsel`}
             hjemmel="33.4"
-            foer={{ iTide: false, brev: innsigelsesbrevet, ikkeGitt: false }}
+            foer={{ iTide: false, brev: innsigelsesbrevet }}
             bind:varsletITide={valg.varselITide}
             bind:taus={valg.taus.varsel}
             lagtTil={!!lagtTil}
             godtarJustering={null}
-            ikkeGitt={false}
             justeringValgfri
             vis="varselet"
           />

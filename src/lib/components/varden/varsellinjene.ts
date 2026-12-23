@@ -76,8 +76,6 @@ export interface Innsigelseslinje {
   noekkel: string;
   naar: string;
   hjemmel: '34.3.3' | '34.4';
-  /** Innsigelsen sier også at varselet ikke ble gitt (VS-U121). */
-  ikkeGitt: boolean;
   /** Navnet på kravpostene den gjaldt da den ble fremsatt. Tom når den bare gjaldt varselet. */
   kravposter: string[];
   /** Hvorfor den ikke står mot noen kravpost, med brevet det følger av. */
@@ -119,7 +117,6 @@ export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsi
         noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,
         naar: brev.sendt ?? brev.registrert,
         hjemmel,
-        ikkeGitt: kravposter.length > 0,
         kravposter: kravposter.map((p) => p.navn),
         aarsaker,
         uavklartFor: uavklartFor.length ? oppramset(uavklartFor) : null,

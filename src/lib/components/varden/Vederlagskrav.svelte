@@ -1017,7 +1017,7 @@
     valgt.art === 'ingen'
       ? KRAVSKJEMA.brevetSierKravet(navnet(p), velges.length)
       : brevet
-        ? KRAVSKJEMA.brevetSierGitt(navnet(p), brevet)
+        ? KRAVSKJEMA.brevetSierGitt(navnet(p), brevet, hjemmel)
         : null}
   <div class="varselvalg" id={id(`varselvalg-${n}`)}>
     <Valg

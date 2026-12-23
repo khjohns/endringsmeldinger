@@ -6,8 +6,8 @@
   setning med en lenke (`system.md`, «Normalsvaret er en setning, unntaket en lenke»), og en innsigelse fra et tidligere svar gjentas til byggherren
   gir den opp (VS-U77 punkt 9, 10 og 12). I svaret på varselet står varselet og justeringen i
   hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort. I et svar lagt
-  til gjentas ikke en innsigelse som står, uten et valg: svaret kan si at varselet kom for sent, at
-  det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49). Spørsmålet og valgene: #3022.
+  til gjentas ikke en innsigelse som står, uten et valg: svaret kan gjenta innsigelsen, gi den
+  opp eller ikke si noe om varselet (`taus`, U-7 i BF-49). Spørsmålet og valgene: #3022.
   Er innsigelsen gjort gjeldende mot det samme varselet for en annen kravpost, tar byggherren stilling
   til om den også gjelder denne (`uavklart`, VS-U132 punkt 2 til 4).
 -->
@@ -32,7 +32,6 @@
     godtarJustering = $bindable(null),
     taus = $bindable(false),
     lagtTil = false,
-    ikkeGitt,
     varselValgfri = true,
     varselFeil = null,
     justeringValgfri,
@@ -56,14 +55,12 @@
     overskrift: string;
     hjemmel: SvarbarVarselhjemmel;
     /**
-     * Byggherrens siste standpunkt til varselet før svaret, med brevet det står i, og om
-     * innsigelsen etter § 34.4 der var at varselet ikke ble gitt (`ikkeGitt`). `gjaldtIkke` er
+     * Byggherrens siste standpunkt til varselet før svaret, med brevet det står i. `gjaldtIkke` er
      * betegnelsen på kravposten når brevet sa at innsigelsen for en annen ikke gjelder den (VS-U132 punkt 3).
      */
     foer: {
       iTide: boolean;
       brev: Brevref | null;
-      ikkeGitt: boolean;
       gjaldtIkke?: string | null;
     } | null;
     /**
@@ -77,8 +74,6 @@
     taus?: boolean;
     /** Svaret legges til med datoen det ble sendt (OV-U80). */
     lagtTil?: boolean;
-    /** Innsigelsen etter § 34.4 i dette svaret er at varselet ikke ble gitt (VS-U77 punkt 31). */
-    ikkeGitt: boolean;
     /** Svaret på varselet etter § 34.1.2 og § 34.1.3 som står alene, har bare standpunktet til det. */
     varselValgfri?: boolean;
     varselFeil?: string | null;
@@ -126,7 +121,7 @@
   <div class="setning">
     <p id={`${varselId}-standpunkt`} aria-live="polite">
       {#if varselTittel}<strong>{varselTittel}</strong>{/if}
-      {#if foer?.brev}{SKJEMA.innsigelsenStaar(foer.brev, hjemmel, foer.ikkeGitt)}{/if}
+      {#if foer?.brev}{SKJEMA.innsigelsenStaar(foer.brev, hjemmel)}{/if}
       {varsletITide === true ? SKJEMA.girOppInnsigelsen : SKJEMA.gjentarInnsigelsen}
     </p>
     <Knapp
@@ -147,7 +142,7 @@
     navn={varselId}
     spoersmaal={varselvalget.spoersmaal}
     feil={varselFeil}
-    hjelp={foer?.brev ? SKJEMA.innsigelsenStaar(foer.brev, hjemmel, foer.ikkeGitt) : undefined}
+    hjelp={foer?.brev ? SKJEMA.innsigelsenStaar(foer.brev, hjemmel) : undefined}
     beskrevetAv={beskrevetAvVarselet}
     valg={[
       { verdi: 'i_tide', tekst: SKJEMA.ja },
@@ -169,11 +164,12 @@
 {/snippet}
 
 {#snippet uavklartValget(x: NonNullable<typeof uavklart>)}
+  {@const innsigelsen = SKJEMA.uavklart.innsigelsen(x.brev, hjemmel)}
   <div class="setning">
     <p id={`${varselId}-innsigelsen`}>
       {#if varselTittel}<strong>{varselTittel}</strong>{/if}
-      {SKJEMA.uavklart.innsigelsen(x.brev, hjemmel)}
-      <em>{SKJEMA.uavklart.kravposter(x.kravposter)}</em>.
+      {innsigelsen.foer}
+      <em>{SKJEMA.uavklart.kravposter(x.kravposter)}</em>{innsigelsen.etter}
     </p>
   </div>
   <Valg
@@ -184,7 +180,7 @@
     lett
     stablet
     valg={[
-      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(x.post) },
+      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(x.post, hjemmel) },
       { verdi: 'nei', tekst: SKJEMA.uavklart.nei(x.post) },
       ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
     ]}
@@ -212,11 +208,7 @@
   <div class="setning">
     <p id={`${varselId}-standpunkt`} aria-live="polite">
       {#if varselTittel}<strong>{varselTittel}</strong>{/if}
-      {varsletITide === false
-        ? ikkeGitt
-          ? SKJEMA.ikkeGittEllerForSent
-          : SKJEMA.varseletKomForSent
-        : SKJEMA.ingenInnsigelse}
+      {varsletITide === false ? SKJEMA.gjoerGjeldende(hjemmel) : SKJEMA.ingenInnsigelse}
     </p>
     <Knapp
       id={varselId}
@@ -224,11 +216,7 @@
       iFlukt
       aria-describedby={beskrivelsen}
       onclick={() => (varsletITide = varsletITide === false ? null : false)}
-      >{varsletITide === false
-        ? SKJEMA.ingenInnsigelseLikevel
-        : ikkeGitt
-          ? SKJEMA.gjoerGjeldendeVarsel
-          : SKJEMA.gjoerGjeldendeForSent}</Knapp
+      >{varsletITide === false ? SKJEMA.ingenInnsigelseLikevel : SKJEMA.ikkeVarsletKnapp}</Knapp
     >
   </div>
   {@render etterVarselet?.()}

@@ -31,7 +31,6 @@
     standpunktTilHovedvarseletFoer,
     varseleneIEldreKrav,
     varseletFoer as varseletFoerIdag,
-    utenRegistrertVarselForPosten,
     varseletForKravposten,
     varselhjemmelFor,
   } from '#lib/kjernesak/vederlagskrav.ts';
@@ -154,8 +153,6 @@
   const paaDagen = $derived(sakenPaaDagen(u, sendt));
   const varseletForPosten = (p: Kravpost) => varseletForKravposten(paaDagen, krav, p.id) ?? krav.id;
   const varseletFoer = (u: Utledning, post: Kravpost) => varseletFoerIdag(u, post, sendt);
-  // VS-U121: ordene for innsigelsen etter § 34.4 i svaret.
-  const ikkeGittFor = (p: Kravpost): boolean => utenRegistrertVarselForPosten(u, krav, p.id);
   // U-15 i BF-49, OV-U120: kravpostene der et eldre krav er varselet, med brevet.
   const iEldreKrav = $derived(
     new Map(
@@ -185,7 +182,7 @@
     if (uavklarte.has(p.id)) return LEGG_TIL.tausOmVarselet;
     const foer = varseletFoer(u, p);
     const b = foer?.iTide === false ? brevet(u, foer.dokument) : null;
-    return b ? LEGG_TIL.forSentSomFoer(b, navnet(p)) : null;
+    return b ? LEGG_TIL.forSentSomFoer(b, varselhjemmelFor(p)!, navnet(p)) : null;
   };
   const poster = $derived(kravposterI(krav));
   const flere = $derived(poster.length > 1);
@@ -375,9 +372,7 @@
                     l.standpunkt.art === 'beloep' && !l.standpunkt.saerskilt && post
                       ? krevdI(post)
                       : undefined,
-                    post && flere ? post.betegnelse : undefined,
-                    false,
-                    !post || ikkeGittFor(post)
+                    post && flere ? post.betegnelse : undefined
                   ))),
         lag: l.lag,
         vilkaar: l.vilkaar,
@@ -393,7 +388,6 @@
       p,
       VEDERLAGET.lagetVilkaar,
       varseletFoer(u, p)?.iTide === false,
-      ikkeGittFor(p),
       gjelderIkke(p)
     );
     if (fra.length) return fra;
@@ -973,7 +967,6 @@
           foer={foer && {
             iTide: foer.iTide,
             brev: brevet(u, foer.dokument),
-            ikkeGitt: !foer.iTide || ikkeGittFor(p),
             gjaldtIkke: innsigelsenGjelderIkke(u, foer.dokument).has(p.id) ? p.betegnelse : null,
           }}
           uavklart={uavklart && {
@@ -986,7 +979,6 @@
           lagtTil={!!lagtTil}
           varselFeil={feil(`${uid}-varsel-${p.betegnelse}`)}
           bind:godtarJustering={v.godtarJustering}
-          ikkeGitt={ikkeGittFor(p)}
           justeringValgfri={v.form !== 'godtar'}
           justeringFeil={feil(`${uid}-justering-${p.betegnelse}`)}
           {foranVarselet}
@@ -1029,14 +1021,13 @@
             justeringId={`${uid}-itide-justering`}
             overskrift={`${uid}-sp-varsel`}
             hjemmel="34.1.2"
-            foer={{ iTide: false, brev: brevet(u, hovedvarseletFoer.dokument), ikkeGitt: false }}
+            foer={{ iTide: false, brev: brevet(u, hovedvarseletFoer.dokument) }}
             bind:varsletITide={valg.iTide}
             bind:taus={
               () => valg.tausOmHovedvarselet ?? false, (x) => (valg.tausOmHovedvarselet = x)
             }
             lagtTil={!!lagtTil}
             godtarJustering={null}
-            ikkeGitt={false}
             justeringValgfri={true}
             vis="varselet"
           />

@@ -138,9 +138,6 @@
             l.standpunkt.gjelder === p.post.id
         )?.vilkaar ?? []);
 
-  /** Oppgivelsen gjengir ordene i innsigelsen etter § 34.4 (VS-U121, MM-U50). */
-  const harInnsigelsen = (post: string): boolean =>
-    varslene.poster.find((x) => x.post.id === post)?.foer?.iTide === false;
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
       if ('grunn' in l)
@@ -159,14 +156,7 @@
             : 'gjelder' in s
               ? s.gjelder
               : '',
-        tekst: standpunkttekst(
-          s,
-          true,
-          undefined,
-          undefined,
-          false,
-          s.art === 'rettidighet' && s.iTide && harInnsigelsen(s.gjelder)
-        ),
+        tekst: standpunkttekst(s, true),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -190,7 +180,6 @@
       ? {
           iTide: varslene.hovedvarseletFoer.iTide,
           brev: brevet(u, varslene.hovedvarseletFoer.dokument),
-          ikkeGitt: false,
         }
       : null
   );
@@ -253,7 +242,6 @@
     p.foer && {
       iTide: p.foer.iTide,
       brev: brevet(u, p.foer.dokument),
-      ikkeGitt: !p.foer.iTide,
     };
   const virkninger: string[] = [];
   const tittel = $derived(VARSELSVARET.tittel(postenITittelen(valg, varslene.poster)));
@@ -297,7 +285,6 @@
             () => valg.hovedvarseletITide ?? null, (x) => (valg.hovedvarseletITide = x)
           }
           godtarJustering={null}
-          ikkeGitt={false}
           varselValgfri={valgfri(lag, 'hovedkrav_varslet_i_tide')}
           varselFeil={feil(`${uid}-hovedvarsel`)}
           justeringValgfri={true}
@@ -373,7 +360,6 @@
             () => v.godtarJustering,
             (x) => (valg.poster = { ...valg.poster, [p.post.id]: { ...v, godtarJustering: x } })
           }
-          ikkeGitt={false}
           varselValgfri={valgfri(lag, 'varslet_i_tide', p.post.id)}
           varselFeil={feil(`${id}-varsel`)}
           justeringValgfri={valgfri(lag, 'godtar_justering', p.post.id)}

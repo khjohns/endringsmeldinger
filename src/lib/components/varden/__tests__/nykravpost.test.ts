@@ -128,8 +128,19 @@ const seBrevet = () =>
   fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
 const punktene = () => tekst(screen.getByRole('region', { name: 'Punktene i brevet' }));
 const tekst = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
-const ORDENE = { '34.3.3': 'kom for sent', '34.4': 'ikke ble gitt eller kom for sent' } as const;
-const JA = 'Ja, varselet kom for sent for P2';
+/** Innsigelsen i «Varsler og datoer» og i «Punktene i brevet», og svaret «ja» i skjemaet. */
+const ORDENE = {
+  '34.3.3': {
+    datolinja: 'varselet etter punkt 34.3.3 kom for sent',
+    forP2: 'varselet etter punkt 34.3.3 for P2 kom for sent',
+    ja: 'Ja, varselet kom for sent for P2',
+  },
+  '34.4': {
+    datolinja: 'totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4)',
+    forP2: 'totalentreprenøren ikke varslet før arbeidet med P2 ble igangsatt',
+    ja: 'Ja, totalentreprenøren varslet ikke før arbeidet med P2 ble igangsatt',
+  },
+} as const;
 const NEI = 'Nei, innsigelsen gjelder ikke P2';
 
 const brevteksten = (s: Sak) =>
@@ -152,10 +163,8 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
   it('svaret «ja» gjør innsigelsen gjeldende for P2 i brevet', async () => {
     const { s } = medNyKravpost(hjemmel);
     const { sendt } = await svarskjemaet(s, hjemmel);
-    await radio(JA);
-    expect(punktene()).toContain(
-      `Du gjør gjeldende at varselet etter punkt ${hjemmel} for P2 kom for sent`
-    );
+    await radio(ORDENE[hjemmel].ja);
+    expect(punktene()).toContain(`Du gjør gjeldende at ${ORDENE[hjemmel].forP2}`);
     await seBrevet();
     expect(sendt[0]!.kommando).toMatchObject({
       svar: [
@@ -182,7 +191,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(
       [ja!, nei!, taus!].map((x) => [tekst(x.closest('label')!), (x as HTMLInputElement).checked])
     ).toEqual([
-      [JA, false],
+      [ORDENE[hjemmel].ja, false],
       [NEI, false],
       ['Svaret sier ikke noe om varselet', false],
     ]);
@@ -249,10 +258,8 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     it('sier at byggherren ikke har tatt stilling for P2, til byggherren svarer', () => {
       const { s, svarer } = medNyKravpost(hjemmel);
       expect(linja(s)).toEqual([
-        expect.stringMatching(
-          new RegExp(
-            `Byggherren gjorde gjeldende i brev 4 at varselet etter punkt ${hjemmel} ${ORDENE[hjemmel]} For kravpost: P1 Arbeid 1 Byggherren har ikke tatt stilling til om innsigelsen også gjelder P2$`
-          )
+        expect.stringContaining(
+          `Byggherren gjorde gjeldende i brev 4 at ${ORDENE[hjemmel].datolinja} For kravpost: P1 Arbeid 1 Byggherren har ikke tatt stilling til om innsigelsen også gjelder P2`
         ),
       ]);
       cleanup();

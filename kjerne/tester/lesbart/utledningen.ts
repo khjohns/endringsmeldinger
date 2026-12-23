@@ -463,8 +463,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
       // VS-U113: svaret bare på varselet sendes fra løsningen.
       'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
-      // VS-U121: svaret på kravet sendes fra løsningen.
-      'spor/vederlag/utledning.ts:utenRegistrertVarselForPosten',
       // EO-U68: en kravversjon fra løsningen sendes nå.
       'spor/vederlag/utledning.ts:kraveneEtterDatoen',
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',

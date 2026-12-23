@@ -1,6 +1,7 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { brevref } from './felles';
+import { innsigelsesordene } from './svaret';
 import { dato, oppramset, punkt, haerdet } from './format';
 import type { Spor } from '#kjerne/typer.ts';
 
@@ -96,9 +97,9 @@ export const STILLING = haerdet({
   // Etter § 34.3.3 står justeringen subsidiært, ikke beløpet (VS-U4, KA-U64), og i fristen
   // dagene (#2346). Punkt 33.6.2 gjelder svaret på forespørselen, ikke et varsel.
   // K-1 i #1290, KA-U64, VS-U63.
-  omfatter: (hjemmel: string, spor: Spor, ikkeGitt = false) =>
+  omfatter: (hjemmel: string, spor: Spor) =>
     hjemmel === '34.4'
-      ? `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('34.4')} ${ikkeGitt ? 'ikke ble gitt eller ' : ''}kom for sent. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
+      ? `Aksepten omfatter også at byggherren gjør gjeldende at ${innsigelsesordene('34.4', { henvisning: true })}. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
       : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
   /** GR-U38, VS-U88 punkt 11 og 15: `fristene` er dem svaret ikke oppgir dagene for, når kravet har flere. */
   utenDager: (b: Brevref, fristene: readonly string[]) =>

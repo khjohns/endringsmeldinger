@@ -126,7 +126,11 @@ it('svaret bare på varselet i kravet kan ta stilling etter punkt 34.1.2 (VS-U10
     screen.getByText(/Varselet gjelder også som varsel om vederlagsjustering/)
   ).toBeInTheDocument();
   await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
-  await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
+  await fireEvent.click(
+    screen.getByRole('button', {
+      name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+    })
+  );
   await seBrevet();
   expect(sendt[0]?.kommando).toMatchObject({
     type: 'brev',
@@ -163,7 +167,11 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     const journal = medVederlagskravet();
     const { id, poster } = kravet(journal);
     const sendt = await skjemaet(journal);
-    await fireEvent.click(posten('P1').getByRole('button', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(
+      posten('P1').getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
     await fireEvent.click(
       posten('P2').getByRole('radio', {
         name: 'Nei, justeringen begrenses',
@@ -262,7 +270,7 @@ describe('svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt
     const sendt = await skjemaet(besvart);
     expect(
       posten('P1').getByText(
-        /at varselet ikke ble gitt eller kom for sent\. Svaret gjentar innsigelsen\.$/
+        /at totalentreprenøren ikke varslet før arbeidet ble igangsatt\. Svaret gjentar innsigelsen\.$/
       )
     ).toBeInTheDocument();
     await seBrevet();
@@ -324,7 +332,11 @@ describe('funnene fra /code-review av #2488', () => {
     expect(
       screen.getByRole('heading', { name: /^Svar på varslene i krav om vederlagsjustering/ })
     ).toBeInTheDocument();
-    await fireEvent.click(posten('P1').getByRole('button', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(
+      posten('P1').getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
     expect(screen.queryByRole('heading', { name: /^Svar på varslene/ })).toBeNull();
     expect(screen.getByRole('heading', { name: /^Svar på varsel / })).toBeInTheDocument();
   });

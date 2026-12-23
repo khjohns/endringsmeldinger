@@ -143,7 +143,9 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
   it('de like knappene beskrives av varselet og setningen de gjelder (#3338)', async () => {
     await svarskjemaet(toRegningsarbeid());
     const knappen = (nr: number) =>
-      raden(nr).getByRole('button', { name: 'Varselet kom for sent' });
+      raden(nr).getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      });
     expect(knappen(1)).toHaveAccessibleDescription(/^1\. Varselet .+ Ingen innsigelse\.$/);
     expect(knappen(2)).toHaveAccessibleDescription(/^2\. Varselet .+ Ingen innsigelse\.$/);
   });
@@ -152,7 +154,11 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     const journal = toRegningsarbeid();
     const [, fjernvarme] = varsleneI(journal);
     const sendt = await svarskjemaet(journal);
-    await fireEvent.click(raden(2).getByRole('button', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(
+      raden(2).getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(kommandoen(sendt[0]!)).toMatchObject({
@@ -166,8 +172,16 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     const journal = toRegningsarbeid();
     const [graving, fjernvarme] = varsleneI(journal);
     const sendt = await svarskjemaet(journal);
-    await fireEvent.click(raden(1).getByRole('button', { name: 'Varselet kom for sent' }));
-    await fireEvent.click(raden(2).getByRole('button', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(
+      raden(1).getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
+    await fireEvent.click(
+      raden(2).getByRole('button', {
+        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
+      })
+    );
     await fireEvent.input(raden(2).getByRole('textbox', { name: /^Begrunnelse/ }), {
       target: { value: 'Arbeidet var i gang.' },
     });

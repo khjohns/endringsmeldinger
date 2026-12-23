@@ -310,6 +310,7 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U105](../../plans/vedtak.md#lv-u105) | — | — | BF-54 |
 | [LV-U106](../../plans/vedtak.md#lv-u106) | — | — | BF-54 |
 | [LV-U107](../../plans/vedtak.md#lv-u107) | — | — | BF-55 |
+| [LV-U109](../../plans/vedtak.md#lv-u109) | — | — | BF-14 |
 | [LV-U110](../../plans/vedtak.md#lv-u110) | — | — | BF-58 |
 | [LV-U113](../../plans/vedtak.md#lv-u113) | — | — | BF-54 |
 | [LV-U114](../../plans/vedtak.md#lv-u114) | — | — | BF-54 |
@@ -504,7 +505,6 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U108](../../plans/vedtak.md#vs-u108) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [VS-U109](../../plans/vedtak.md#vs-u109) | — | BF-37 te-har-varslet | BF-14, BF-20 |
 | [VS-U110](../../plans/vedtak.md#vs-u110) | — | BF-37 te-har-varslet | BF-14, BF-20 |
-| [VS-U121](../../plans/vedtak.md#vs-u121) | — | — | BF-14 |
 | [VS-U122](../../plans/vedtak.md#vs-u122) | BF-50 te-har-lagt-til-varselet-og-kravet | — | — |
 | [VS-U123](../../plans/vedtak.md#vs-u123) | — | BF-05 start | BF-55 |
 | [VS-U124](../../plans/vedtak.md#vs-u124) | — | BF-05 start | BF-55 |

@@ -26,15 +26,9 @@ export const grunntekst = haerdet((grunn: Subsidiaergrunn, du: boolean, brev: Br
 /**
  * Standpunktet i den lukkede kravposten, kort og uten kravposten, som raden navngir (prototype v3,
  * `leselinje`). Bare standpunktene til oppgjørsformen, beløpet, varselet etter § 34.3.3 eller
- * § 34.4 og justeringen gjelder én kravpost; ellers `null`. `ikkeGitt` er at innsigelsen etter
- * § 34.4 i svaret sier «ikke ble gitt eller kom for sent» (`utenRegistrertVarselForPosten`, VS-U121).
+ * § 34.4 og justeringen gjelder én kravpost; ellers `null`.
  */
-function kortStandpunkt(
-  s: Standpunkt,
-  krevd: number | undefined,
-  oppgir: boolean,
-  ikkeGitt: boolean
-): string | null {
+function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolean): string | null {
   switch (s.art) {
     case 'oppgjoersform': {
       const f = oppgjoersformEtter(s.hjemmel);
@@ -52,17 +46,13 @@ function kortStandpunkt(
     // Byggherrens standpunkt, ikke løsningens konklusjon.
     case 'rettidighet':
       // VS-U63: etter punkt 34.4 er «i tide» at byggherren gir opp innsigelsen.
-      if (s.hjemmel === '34.4')
-        return s.iTide
-          ? `Gir opp innsigelsen om at varselet etter punkt 34.4 ${innsigelsesordene('34.4')}`
-          : `Gjør gjeldende at varselet etter punkt 34.4 ${innsigelsesordene('34.4', ikkeGitt)}`;
-      if (s.hjemmel !== '34.3.3') return null;
+      if (s.hjemmel !== '34.3.3' && s.hjemmel !== '34.4') return null;
+      if (!s.iTide)
+        return `Gjør gjeldende at ${innsigelsesordene(s.hjemmel, { henvisning: true })}`;
       // VS-U77 punkt 10: «i tide» etter en innsigelse som står, er at innsigelsen gis opp.
-      if (s.iTide && oppgir)
-        return 'Gir opp innsigelsen om at varselet etter punkt 34.3.3 kom for sent';
-      return s.iTide
-        ? 'Godkjenner at varselet etter punkt 34.3.3 kom i tide'
-        : 'Gjør gjeldende at varselet etter punkt 34.3.3 kom for sent';
+      return s.hjemmel === '34.4' || oppgir
+        ? `Gir opp innsigelsen om at ${innsigelsesordene(s.hjemmel, { henvisning: true })}`
+        : 'Godkjenner at varselet etter punkt 34.3.3 kom i tide';
     case 'justering':
       return s.godtar ? 'Godtar justeringen' : 'Bestrider justeringen';
     case 'beloep':
@@ -85,7 +75,6 @@ function leselinjeneMedVanligeMellomrom(
   post: Kravpost,
   vilkaar: (innsigelser: Innsigelsen[], heller?: boolean) => string,
   innsigelsenStaar = false,
-  ikkeGitt = true,
   gjelderIkke: string | null = null
 ): string[] {
   // Vilkåret står én gang for standpunktene i samme lag (#2182), med innsigelsene som rammer
@@ -103,8 +92,7 @@ function leselinjeneMedVanligeMellomrom(
         : kortStandpunkt(
             s,
             s.art === 'beloep' && !s.saerskilt ? (post.beloep ?? 0) : undefined,
-            innsigelsenStaar,
-            ikkeGitt
+            innsigelsenStaar
           );
     if (!t) return [];
     const nytt = l.vilkaar !== forrige;
@@ -129,11 +117,9 @@ function standpunkttekstMedVanligeMellomrom(
   du: boolean,
   krevd?: number,
   post?: string,
-  etterLeddsetning = false,
-  ikkeGitt = true
+  etterLeddsetning = false
 ): string {
   const forPosten = post ? ` for ${post}` : '';
-  const sent344 = innsigelsesordene('34.4', ikkeGitt);
   const hvemLiten = du ? 'du' : PARTEN.BH;
   const hvem = stor(hvemLiten);
   const sier = (verb: string, resten: string) =>
@@ -141,10 +127,12 @@ function standpunkttekstMedVanligeMellomrom(
   switch (s.art) {
     case 'rettidighet':
       // VS-U63: etter punkt 34.4 er «i tide» at byggherren gir opp innsigelsen.
-      if (s.hjemmel === '34.4')
+      if (s.hjemmel === '34.4') {
+        const ordene = innsigelsesordene('34.4', { post, henvisning: !du });
         return s.iTide
-          ? sier('gir', `opp innsigelsen om at varselet etter punkt 34.4${forPosten} ${sent344}`)
-          : sier('gjør', `gjeldende at varselet etter punkt 34.4${forPosten} ${sent344}`);
+          ? sier('gir', `opp innsigelsen om at ${ordene}`)
+          : sier('gjør', `gjeldende at ${ordene}`);
+      }
       if (s.hjemmel === '33.6.2')
         return s.iTide
           ? sier('godkjenner', `at svaret på forespørselen etter punkt 33.6.2 kom i tide`)
@@ -285,8 +273,8 @@ export const leselinjene = haerdet(leselinjeneMedVanligeMellomrom);
  * samme ord som brevet (oppdragsgiver 24.11 i #2314).
  */
 export const oppgivelsestekst = haerdet(
-  (hjemmel: SvarbarVarselhjemmel, brev: Brevref, du: boolean, post?: string, ikkeGitt = true) =>
-    `${du ? 'Du' : stor(PARTEN.BH)} gir opp innsigelsen i ${brevref(brev)} om at varselet etter punkt ${hjemmel}${post ? ` for ${post}` : ''} ${innsigelsesordene(hjemmel, ikkeGitt)}`
+  (hjemmel: SvarbarVarselhjemmel, brev: Brevref, du: boolean, post?: string) =>
+    `${du ? 'Du' : stor(PARTEN.BH)} gir opp innsigelsen i ${brevref(brev)} om at ${innsigelsesordene(hjemmel, { post, henvisning: !du || hjemmel !== '34.4' })}`
 );
 /** VS-U132 punkt 3: innsigelsen fra `brev` for en annen kravpost gjelder ikke `post`. */
 export const gjelderIkkeTekst = haerdet(

@@ -90,16 +90,26 @@ describe('Tidslinje', () => {
   });
 
   it.each([
-    ['34.3.3', ['P1 Graving'], 'kom for sent', 'For kravpost: P1 Graving'],
+    [
+      '34.3.3',
+      ['P1 Graving'],
+      'varselet etter punkt 34.3.3 kom for sent',
+      'For kravpost: P1 Graving',
+    ],
     [
       '34.4',
       ['P1 Graving', 'P2 Spunting'],
-      'ikke ble gitt eller kom for sent',
+      'totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4)',
       'For kravpostene: P1 Graving og P2 Spunting',
     ],
-    ['34.4', [], 'kom for sent', 'Arbeidet varselet gjelder: Arbeid ved akse D'],
+    [
+      '34.4',
+      [],
+      'totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4)',
+      'Arbeidet varselet gjelder: Arbeid ved akse D',
+    ],
   ] as const)(
-    'innsigelsen etter punkt %s mot %j som ikke står mot noen kravpost, står med datoen, det den gjaldt og brevet (IV-32, VS-U121)',
+    'innsigelsen etter punkt %s mot %j som ikke står mot noen kravpost, står med datoen, det den gjaldt og brevet (IV-32, LV-U109)',
     (hjemmel, kravposter, ordene, gjaldt) => {
       const brev = { id: 'brev-4', nummer: 4, registrert: '2026-10-20', sendt: null, art: 'svar' };
       render(Tidslinje, {
@@ -110,7 +120,6 @@ describe('Tidslinje', () => {
             noekkel: 'i',
             naar: '2026-10-20',
             hjemmel,
-            ikkeGitt: kravposter.length > 0,
             kravposter: [...kravposter],
             uavklartFor: null,
             aarsaker: kravposter.length
@@ -136,7 +145,7 @@ describe('Tidslinje', () => {
       });
       const raden = screen.getByRole('listitem');
       expect(raden).toHaveTextContent(
-        `20. oktober 2026 Byggherren gjorde gjeldende i brev 4 at varselet etter punkt ${hjemmel} ${ordene} ${gjaldt} ${kravposter.length ? 'Kravposten viser nå til varselet i brev 3' : 'Ingen kravpost i kravet i brev 6 viser til varselet'}`
+        `20. oktober 2026 Byggherren gjorde gjeldende i brev 4 at ${ordene} ${gjaldt} ${kravposter.length ? 'Kravposten viser nå til varselet i brev 3' : 'Ingen kravpost i kravet i brev 6 viser til varselet'}`
       );
       expect(screen.getByRole('button', { name: 'brev 4' })).toBeInTheDocument();
     }

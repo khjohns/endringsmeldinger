@@ -7666,19 +7666,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['byggherren svarer bare på varselet for postene, og svaret er ikke et svar på kravet'],
   },
   {
-    id: 'F2863b',
-    feilklasse:
-      'skrivingen fører kravpostene med et registrert varsel som poster uten varsel (VS-U121, VS-U96 punkt 22, #2863)',
-    fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [
-      [
-        'varseletForKravposten(sakenNaa(u), k, post) === undefined',
-        'varseletForKravposten(sakenNaa(u), k, post) !== undefined',
-      ],
-    ],
-    mal: ['uten registrert varsel for P1 sier svaret at totalentreprenøren ikke varslet'],
-  },
-  {
     id: 'F2456n',
     feilklasse:
       'svaret bare på varselet for en kravpost tas imot etter at byggherren har svart på kravversjonen med posten (VS-U96 punkt 33 og 38, #2456)',
@@ -13201,9 +13188,28 @@ const MUTASJONER: Mutasjon[] = [
       'byggherren kan ikke svare på et nytt fristkrav når det trukne kravet svarte på forespørselen (VS-U88 punkt 9, OV-U144 punkt 3)',
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [['!medBortfalt(s.id, p.gjelder)', '!bakover(s.id, p.gjelder)']],
-    mal: [
-      'byggherren kan svare på et nytt fristkrav når det trukne kravet svarte på forespørselen',
+    mal: ['brevet med svaret på det nye kravet viser til brevet innsigelsen først sto i'],
+  },
+  {
+    id: 'F3324ax',
+    feilklasse:
+      'et svar lagt til som ikke nevner svaret på forespørselen, leses uten innsigelsen etter punkt 33.6.2 som står (VS-U119, VS-U88 punkt 9)',
+    fil: `${K}/spor/frist/frysing.ts`,
+    endringer: [["(['33.4', '33.6.2'] as const).flatMap", "(['33.4'] as const).flatMap"]],
+    mal: ['et svar lagt til som ikke nevner svaret på forespørselen, leses med innsigelsen'],
+  },
+  {
+    id: 'F3324ay',
+    feilklasse:
+      'innsigelsen etter punkt 33.6.2 faller bort når kravet trekkes, og svaret på det nye kravet viser ikke til den (VS-U88 punkt 9, OV-U144 punkt 3)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        "Innsigelseshjemmel[] = ['33.4', '33.6.2', '33.6.1'];",
+        "Innsigelseshjemmel[] = ['33.4', '33.6.1'];",
+      ],
     ],
+    mal: ['brevet med svaret på det nye kravet viser til brevet innsigelsen først sto i'],
   },
 ];
 /** En kopi av arbeidstreet. */

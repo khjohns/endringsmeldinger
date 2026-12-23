@@ -138,15 +138,12 @@
     v.foer && {
       iTide: v.foer.iTide,
       brev: brevet(u, v.foer.dokument),
-      // VS-U121: ordene i svaret på varselet.
-      ikkeGitt: false,
     };
   const hovedvarseletFoerI = (v: VarseletAlene) =>
     v.hovedvarseletFoer
       ? {
           iTide: v.hovedvarseletFoer.iTide,
           brev: brevet(u, v.hovedvarseletFoer.dokument),
-          ikkeGitt: false,
         }
       : null;
   const besvart = (v: VarseletAlene) => harStandpunkt(varselvalget(valg, v.id), v);
@@ -199,9 +196,7 @@
             : s.art === 'rettidighet' && s.hjemmel !== v.hjemmel
               ? `${v.id}-hovedvarsel`
               : v.id,
-        tekst: oppgir
-          ? oppgivelsestekst(v.hjemmel, oppgir.brev!, true, undefined, oppgir.ikkeGitt)
-          : standpunkttekst(s, true, undefined, undefined, false, false),
+        tekst: oppgir ? oppgivelsestekst(v.hjemmel, oppgir.brev!, true) : standpunkttekst(s, true),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -445,7 +440,6 @@
               () => x.hovedvarseletITide ?? null, (y) => oppdater(v.id, { hovedvarseletITide: y })
             }
             godtarJustering={null}
-            ikkeGitt={false}
             varselValgfri={valgfriI(v, 'hovedkrav_varslet_i_tide')}
             varselFeil={feil(`${id}-hovedvarsel`)}
             justeringValgfri={true}
@@ -468,7 +462,6 @@
           bind:godtarJustering={
             () => x.godtarJustering, (y) => oppdater(v.id, { godtarJustering: y })
           }
-          ikkeGitt={false}
           varselValgfri={valgfriI(v, 'varslet_i_tide')}
           varselFeil={feil(`${id}-varsel`)}
           justeringValgfri={valgfriI(v, 'godtar_justering')}
