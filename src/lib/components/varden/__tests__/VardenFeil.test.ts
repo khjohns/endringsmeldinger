@@ -5,6 +5,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ApiError } from '#lib/api/client.ts';
 import { registrerOppsett, BF, START } from './vardenOppsett.ts';
+import { SAKEN } from '#lib/components/varden/tekster/index.ts';
 
 registrerOppsett();
 
@@ -135,6 +136,36 @@ describe('Varden med brukerforløpet BF-01', () => {
       })
     ).toBeTruthy();
     expect(within(feil).getByRole('status').textContent).toBe(lagret);
+  });
+
+  // Kilde: oppdragsgiver 23.12 (#3380): får klienten ikke hentet saken, sier den det.
+  it('kan ikke saken hentes etter at brevet er sendt, sier saken at brevet kan mangle, til «Prøv igjen» har hentet den (#3380)', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    let feiler = false;
+    const hent: typeof demosak.hent = async (...a) => {
+      if (feiler) throw new ApiError(500, 'Uventet feil.', { error: 'INTERNAL_ERROR' });
+      return demosak.hent(...a);
+    };
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent,
+      send: async () => ({ event_id: 'brev-1', versjon: 9 }),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const melding = () => screen.queryByText(SAKEN.utdatert);
+    expect(melding()).toBeNull();
+
+    feiler = true;
+    const sett = {} as Parameters<typeof kjernesak.send>[1];
+    expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
+    expect(await screen.findByText(SAKEN.utdatert)).toBeVisible();
+
+    feiler = false;
+    await fireEvent.click(screen.getByRole('button', { name: SAKEN.proevIgjen }));
+    await vi.waitFor(() => expect(melding()).toBeNull());
   });
 
   it.each([403, 404])('viser samme vei til sakslisten ved HTTP %i (#2188)', async (status) => {

@@ -2156,6 +2156,17 @@
             levende={false}>{melding.tekst}</Melding
           >{/if}
       </div>
+      <!-- Brevkontrollen viser selv feilen fra sendingen (#3380). -->
+      {#if kjernesak.utdatert && arbeid.art !== 'kontroll'}<div class="melding">
+          <Melding art="info">
+            <p>{SAKEN.utdatert}</p>
+            <div class="lastehandlinger">
+              <Knapp opptatt={proever} onclick={proevIgjen}
+                >{proever ? SAKEN.proever : SAKEN.proevIgjen}</Knapp
+              >
+            </div>
+          </Melding>
+        </div>{/if}
       <!-- MM-U2: en hendelse kjernen ikke forstår, gjør saken ikke forstått (#2079). -->
       {#if !u.forstaatt}<div class="melding">
           <Melding art="info" levende={false}>{SAKEN.ikkeForstaatt}</Melding>
