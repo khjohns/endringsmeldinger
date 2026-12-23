@@ -29,6 +29,7 @@ import {
   type Kravspor,
   type Part,
   type Spor,
+  type Standpunkt,
   type Svar,
   type Varselhjemmel,
 } from '../typer.ts';
@@ -242,22 +243,56 @@ export function handlinger(u: Utledning, part: Part): string[] {
 export type Enighetsvei =
   | { art: 'nytt_krav'; innhold: Record<string, unknown> }
   | { art: 'trekk' }
-  | { art: 'nytt_svar'; grunn: 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 'sperret' };
+  | { art: 'nytt_svar'; grunn: Nyttsvargrunn };
 
-/**
- * `Enighetsvei` etter standpunktene i `svar` på kravversjonen `besvart`, eller `null` når det
- * gjeldende kravet alt er det byggherren godkjente. `krav` er kravversjonene i sporet.
- */
-export type Sporsenighetsvei = (
-  svar: Svar,
-  besvart: Krav,
-  krav: readonly Krav[]
-) => Enighetsvei | null;
+type Nyttsvargrunn = 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 'sperret';
+
+/** Det som er sporets eget i veien til enighet (`veienEtterSvaret`). */
+export interface Sporsenighetsvei {
+  /** Beløpet eller dagene byggherren godkjente for hver post, ett tall per lag. */
+  tallene: (utregning: Record<string, unknown>) => ReadonlyMap<string, readonly (number | null)[]>;
+  /** Byggherren har en innsigelse, for eksempel at varselet kom for sent. */
+  innsigelse: (s: Standpunkt) => boolean;
+  /**
+   * Innholdet i det nye kravet, eller `null` når det gjeldende kravet alt er det byggherren
+   * godkjente. `godkjent` er postene med et tall over 0, `besvart` kravversjonen svaret gjelder, og
+   * `krav` kravversjonene i sporet.
+   */
+  kravet: (
+    godkjent: ReadonlyMap<string, number>,
+    besvart: Krav,
+    krav: readonly Krav[]
+  ) => Record<string, unknown> | null;
+}
 
 const ENIGHETSVEI: Record<Kravspor, Sporsenighetsvei> = {
   vederlag: ENIGHETSVEI_I_VEDERLAGET,
   frist: ENIGHETSVEI_I_FRISTEN,
 };
+
+/**
+ * `Enighetsvei` etter det siste svaret i sporet, uten det i saken som er til hinder. Når en post skal
+ * bli 0 (EO-U73 ledd 2), må byggherren svare på nytt, fordi et trekk lar posten stå.
+ */
+function veienEtterSvaret(
+  { tallene, innsigelse, kravet }: Sporsenighetsvei,
+  svar: Svar,
+  krav: readonly Krav[]
+): Enighetsvei | null {
+  const nyttSvar = (grunn: Nyttsvargrunn) => ({ art: 'nytt_svar', grunn }) as const;
+  if (svar.standpunkter.some((s) => (s.art === 'beloep' || s.art === 'dager') && s.blirNull))
+    return nyttSvar('blir_null');
+  const lagene = [...tallene(svar.utregning)];
+  if (lagene.every(([, tall]) => tall.every((n) => n === 0))) return { art: 'trekk' };
+  if (svar.standpunkter.some(innsigelse)) return nyttSvar('innsigelse');
+  const godkjent = new Map<string, number>();
+  for (const [id, [prinsipalt]] of lagene) {
+    if (prinsipalt === null) return nyttSvar('uten_tall');
+    if (prinsipalt > 0) godkjent.set(id, prinsipalt);
+  }
+  const innhold = kravet(godkjent, krav.find((k) => k.id === svar.gjelder)!, krav);
+  return innhold && { art: 'nytt_krav', innhold };
+}
 
 /**
  * KA-U92: det TE kan gjøre når partene er enige om byggherrens siste svar i sporet etter at TE har
@@ -273,10 +308,9 @@ export function enighetsveien(
   const naa = sakenNaa(u);
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
   if (forutsetninger({ type: 'krav', spor }, 'TE', naa) !== null) return null;
-  const besvart = krav.find((k) => k.id === sisteSvar.gjelder)!;
-  const vei = ENIGHETSVEI[spor](sisteSvar, besvart, krav);
+  const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav);
   if (vei === null) return null;
-  const nyttSvar = (grunn: Extract<Enighetsvei, { art: 'nytt_svar' }>['grunn']) =>
+  const nyttSvar = (grunn: Nyttsvargrunn) =>
     ({ art: 'nytt_svar', grunn, svar: sisteSvar.id }) as const;
   if (vei.art === 'trekk' && forutsetninger({ type: 'trekke', spor }, 'TE', naa) !== null)
     return nyttSvar('sperret');

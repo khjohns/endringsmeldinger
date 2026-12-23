@@ -1292,69 +1292,29 @@ export const KOMMANDOENE: Lesbar[] = [
     'datoenDetBleSendt',
     ['kommandoer/handlinger.ts:enighetsveien'],
   ],
+  ['Svar', 'frosset svar', 'utregning', ['kommandoer/handlinger.ts:veienEtterSvaret']],
   [
-    'Svar',
-    'frosset svar',
-    'utregning',
-    [
-      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
-      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
-    ],
-  ],
-  [
-    'spor/frist/format.ts',
-    'frosset svar',
-    'dageneILagene',
-    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
-  ],
-  [
-    'spor/frist/format.ts',
+    'Sporsenighetsvei',
     'predikat',
-    'erInnsigelseIFristen',
-    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+    'tallene innsigelse kravet',
+    ['kommandoer/handlinger.ts:veienEtterSvaret'],
   ],
-  [
-    'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
-    'frosset svar',
-    'dager',
-    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
-  ],
+  ['spor/frist/format.ts', 'frosset svar', 'dageneILagene', ['spor/frist/kommando.ts']],
+  ['spor/frist/format.ts', 'predikat', 'erInnsigelseIFristen', ['spor/frist/kommando.ts']],
   [
     'spor/poster/utledning.ts',
     'predikat',
     'motForrigeVersjon',
-    [
-      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
-      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
-    ],
+    ['spor/frist/kommando.ts:godkjentFristkrav', 'spor/vederlag/kommando.ts:godkjentVederlagskrav'],
   ],
   [
     'spor/poster/utledning.ts:motForrigeVersjon',
     'predikat',
     'trekker uendret',
-    [
-      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
-      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
-    ],
+    ['spor/frist/kommando.ts:godkjentFristkrav', 'spor/vederlag/kommando.ts:godkjentVederlagskrav'],
   ],
-  [
-    'spor/vederlag/format.ts',
-    'frosset svar',
-    'beloepeneILagene',
-    ['spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET'],
-  ],
-  [
-    'spor/vederlag/format.ts',
-    'predikat',
-    'erInnsigelseIVederlaget',
-    ['spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET'],
-  ],
-  [
-    'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
-    'frosset svar',
-    'beloep',
-    ['spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET'],
-  ],
+  ['spor/vederlag/format.ts', 'frosset svar', 'beloepeneILagene', ['spor/vederlag/kommando.ts']],
+  ['spor/vederlag/format.ts', 'predikat', 'erInnsigelseIVederlaget', ['spor/vederlag/kommando.ts']],
   // § 33.6.2 (VS-U19, VS-U31, HF-U1): utsagnene i saken lesereglene for forespørselen leser,
   // gjennom `Sporskontroller.saken` (#1783).
   [
@@ -1414,7 +1374,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/frist/tekst.ts',
       'spor/frist/frysing.ts',
       'spor/frist/utledning.ts',
-      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
+      'spor/frist/kommando.ts:godkjentFristkrav',
       'spor/frist/kommando.ts:lagIFristen',
       'spor/frist/kommando.ts:ugyldigIFristen',
     ],
@@ -1690,7 +1650,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'beloep',
     [
       'spor/vederlag/kommando.ts:motFradragUtenBeloep',
-      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
+      'spor/vederlag/kommando.ts:godkjentVederlagskrav',
     ],
   ],
   [
