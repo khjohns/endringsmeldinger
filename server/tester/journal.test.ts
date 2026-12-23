@@ -79,12 +79,6 @@ const UTEN_TRIGGER: Record<string, string> = {
   partsopplysninger:
     'Driften setter og retter opplysningene om partene; et sendt brev fryser avsenderens (#2937, LV-U88).',
   kontraktssum: 'Driften setter og retter kontraktssummen (GFK-U16, GFK-U22).',
-  entra_tenant: 'Driften godkjenner og fjerner tenantene for innloggingen med Entra ID (#831).',
-  rolle: 'Driften registrerer og endrer grensen per rolle (GFK-U6, GFK-U11).',
-  stillingstittel:
-    'Driften registrerer og fjerner hvilken stillingstittel som gir hvilken rolle (S3 i #831).',
-  hr_kopi:
-    'Hver HR-synkronisering skriver over rollen, lederen og tidspunktet; bare det siste bildet gjelder (#831).',
   jobb: 'Leasen, tilstanden og neste forsøk endres av jobbkjøreren; hvert forsøk står i jobbforsoek (#741).',
   toemmingsvern:
     'Tabellen kan ikke ha rader (toemmingsvern_tom). Fremmednøklene fra den stopper TRUNCATE av tabellene de viser til (#582).',

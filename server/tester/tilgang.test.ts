@@ -308,7 +308,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.synkroniser_medlemskap': 'skriver medlemskapet',
         'koe_api.sett_leserolle': 'skriver leserollen; kalleren prøves med aktivt_medlemskap',
         'koe_api.medlemmer': 'lister medlemmene; kalleren prøves med medlemskap',
-        'koe_drift.koble_catenda_identitet': 'flytter medlemskapene til brukeren',
       };
       const moduler = (moenster: string) =>
         base.pool
@@ -782,11 +781,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.brukerens_prosjekter',
         'GRANT EXECUTE koe_api.catenda_identitet',
         'GRANT EXECUTE koe_api.deaktiver_ved_innlogging',
-        'GRANT EXECUTE koe_api.entra_identitet',
         'GRANT EXECUTE koe_api.flytt_vedlegg_til_sak',
         'GRANT EXECUTE koe_api.forny_lease',
         'GRANT EXECUTE koe_api.godkjenner_i_pakken',
-        'GRANT EXECUTE koe_api.godkjenningskjede',
         'GRANT EXECUTE koe_api.hent_jobb',
         'GRANT EXECUTE koe_api.hentemerke',
         'GRANT EXECUTE koe_api.innboksens_sak',
@@ -843,8 +840,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.slett_vedlegg',
         'GRANT EXECUTE koe_api.slett_vedlegg_uten_sak',
         'GRANT EXECUTE koe_api.stansede_leveringer',
-        'GRANT EXECUTE koe_api.stillingstitler',
-        'GRANT EXECUTE koe_api.synkroniser_hr',
         'GRANT EXECUTE koe_api.synkroniser_medlemskap',
         'GRANT EXECUTE koe_api.tittel_avvist_for_topic',
         'GRANT EXECUTE koe_api.topicens_prosjekt',
