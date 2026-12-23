@@ -14,6 +14,9 @@ grunnlaget for testene når vedtakene bygges, og testen viser til ID-en. Beløpe
 
 ## <a id="innsigelsen"></a>Innsigelsen når et annet brev er blitt det første varselet (VS-U128)
 
+> **Merknad 23.12:** [VS-U137](../plans/vedtak.md#vs-u137) endrer noen av radene. Hvilke, og hva utfallet er nå, står i
+> [tabellen for innsigelsen](vurdering-tabeller-innsigelsen-2026-12-23.md#iv-radene).
+
 Totalentreprenøren sender påberopelsen i brev 1. Byggherren sier i brev 2 at varselet etter punkt 32.2
 kom for sent. Totalentreprenøren legger etterpå til en e-post med et varsel. Punkt 33.4, 34.1.2 og
 34.1.3 følger de samme radene. Etter punkt 34.1.3 gjelder innsigelsen bare kravet om nedsatt

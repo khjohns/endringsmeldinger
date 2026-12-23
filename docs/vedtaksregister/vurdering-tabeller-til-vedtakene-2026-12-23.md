@@ -73,6 +73,9 @@ endringsordre, og kravene i den er med i summene (OV-U147). En avsluttet sak kan
 
 ### <a id="varselet-fra-foer"></a>Varselet fra før saken ble avsluttet (OV-U148)
 
+> **Merknad 23.12:** [VS-U137](../plans/vedtak.md#vs-u137) endrer noen av radene. Hvilke, og hva utfallet er nå, står i
+> [tabellen for innsigelsen](vurdering-tabeller-innsigelsen-2026-12-23.md#iv-radene).
+
 Regelen er én: et varsel kan vises til helt til påberopelsen er trukket. Radene viser hva den gir.
 
 Når raden ikke sier noe annet, varsler totalentreprenøren om vederlagsjustering 20. januar, byggherren
@@ -143,6 +146,9 @@ Nina ser varselet i brevet, og Kari ser det i saken (orientering).
 
 ## <a id="innsigelsen-ny-versjon"></a>Innsigelsen når kravet kommer i ny versjon (VS-U130)
 
+> **Merknad 23.12:** [VS-U137](../plans/vedtak.md#vs-u137) endrer noen av radene. Hvilke, og hva utfallet er nå, står i
+> [tabellen for innsigelsen](vurdering-tabeller-innsigelsen-2026-12-23.md#iv-radene).
+
 Radene fortsetter fra [IV-01 til IV-07](vurdering-tabeller-til-svar-20-24-2026-12-22.md#innsigelsen).
 Når raden ikke sier noe annet: Saken gjelder svikt. Totalentreprenøren krever 300 000 kr 16. oktober, og
 kravet er selv varselet etter punkt 34.1.2. Byggherren sier i brev 2 av 20. oktober at varselet kom for
@@ -163,6 +169,9 @@ sent. Totalentreprenøren øker kravet til 350 000 kr 25. oktober. Alle svarene 
 | IV-33 | Påberopelsen trekkes 1. november. Forholdet påberopes på nytt 3. november, og kravet sendes på nytt | Den står ikke. Varslene fra før trekket kan ikke vises til, som i SL-44 | VS-U130, OV-U148, KA-U51 punkt 4. Lesning |
 
 ## <a id="innsigelsen-kravposten"></a>Innsigelsen mot varselet for en kravpost (VS-U131)
+
+> **Merknad 23.12:** [VS-U137](../plans/vedtak.md#vs-u137) endrer noen av radene. Hvilke, og hva utfallet er nå, står i
+> [tabellen for innsigelsen](vurdering-tabeller-innsigelsen-2026-12-23.md#iv-radene).
 
 Når raden ikke sier noe annet: Totalentreprenøren krever justerte enhetspriser for riving i P1
 16. oktober, og kravet er selv varselet etter punkt 34.3.3. Byggherren sier i brev 2 av 20. oktober at
@@ -190,6 +199,9 @@ V1 ved en feil. I IV-25 til IV-28, IV-31 og IV-32 legges det ikke til et eldre k
 | IV-32 | Som IV-31, men P1 i det nye kravet er selv varselet | Den står ikke mot P1. Løsningen viser den med datoen | OV-U148. Lesning |
 
 ## <a id="innsigelsen-trukket-krav"></a>Innsigelsen mot ett varsel for flere kravposter (VS-U132 og VS-U133)
+
+> **Merknad 23.12:** [VS-U137](../plans/vedtak.md#vs-u137) endrer noen av radene. Hvilke, og hva utfallet er nå, står i
+> [tabellen for innsigelsen](vurdering-tabeller-innsigelsen-2026-12-23.md#iv-radene).
 
 Innsigelsen gjelder varselet etter punkt 34.3.3 eller 34.4. En annen kravpost enn den innsigelsen
 gjaldt, får den ikke av seg selv.

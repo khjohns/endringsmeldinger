@@ -2,8 +2,9 @@
 
 Grunnlaget for testene av den felles regelen i [#3294](https://github.com/khjohns/endringsmeldinger/issues/3294). Den er laget etter
 [svarene fra oppdragsgiver 23.12](../vedlegg/varselmodellen-2026-12-23/framlegging.md#svarene) i
-[#3414](https://github.com/khjohns/endringsmeldinger/issues/3414). **Vedtakene er ikke ført ennå. Når de er ført, gjelder vedtaksteksten ved
-motstrid.** Testen viser til ID-en i raden.
+[#3414](https://github.com/khjohns/endringsmeldinger/issues/3414). De er ført som
+[VS-U137](../plans/vedtak.md#vs-u137), [VS-U138](../plans/vedtak.md#vs-u138) og [VS-U139](../plans/vedtak.md#vs-u139). **Teksten i vedtakene
+gjelder ved motstrid.** Testen viser til ID-en i raden.
 
 **Kildene:** «Svar 1.2» er punkt 2 i svaret på spørsmål 1, og «Svar 2 A» er alternativ A på spørsmål 2. «Lesning» betyr at raden er lest ut av
 svarene og vedtakene, og ikke er oppdragsgivers ord. «Åpen» betyr at oppdragsgiver må svare først. Radene er ikke kjørt, for regelen er
@@ -19,8 +20,8 @@ ikke bygget.
 - **Gjelder ikke:** Byggherren har svart, og blir ikke spurt igjen.
 - **Vises:** Innsigelsen gjelder noe annet og hindrer ikke noe. Løsningen viser den med datoen.
 
-Sier byggherren ja, står innsigelsen med den første datoen. Sier byggherren nei, gjelder den ikke det nye, og den er ikke gitt opp for det
-den alt gjaldt (VS-U132 punkt 3). Løsningen avgjør aldri om varselet kom for sent.
+Sier byggherren ja, står innsigelsen med den første datoen. Sier byggherren nei for en kravpost, gjelder den ikke det nye, og den er ikke gitt
+opp for det den alt gjaldt. Etter de andre bestemmelsene er svaret at varselet kom i tide, og da er innsigelsen gitt opp (VS-U137 punkt 12). Løsningen avgjør aldri om varselet kom for sent.
 
 ## <a id="regelen"></a>Regelen
 
@@ -128,9 +129,9 @@ P1 og P2 bygger på stein. Byggherrens e-post av 2. november sier at varselet fo
 | IM-72 | Totalentreprenøren godtar e-posten før P2 er avklart | Enighet om svaret slik det står: med innsigelsen for P1 og uten for P2 | VS-U132 punkt 4. Lesning |
 | IM-73 | P3 kommer med samme grunn før P2 er avklart | Må ta stilling til P2 og P3. Byggherren har ikke sagt om innsigelsen gjelder hele grunnen | Svar 6 A. Lesning |
 
-## <a id="ep-radene"></a>EP-radene som får et annet utfall
+## <a id="ep-radene"></a>EP-radene som fikk et annet utfall
 
-De andre [EP-radene](vurdering-tabeller-enhetsprisene-2026-12-23.md) står.
+Radene er rettet i [tabellen](vurdering-tabeller-enhetsprisene-2026-12-23.md). De andre står.
 
 | Rad | Før | Etter |
 | --- | --- | --- |
@@ -143,6 +144,8 @@ De andre [EP-radene](vurdering-tabeller-enhetsprisene-2026-12-23.md) står.
 EP-34 står: Varselet er igjen det samme som byggherren gjorde innsigelse mot (IM-06).
 
 ## <a id="iv-radene"></a>IV-radene som får et annet utfall
+
+Radene i de eldre tabellene er ikke skrevet om. Kolonnen «Etter» gjelder.
 
 **IV-34 til IV-82: 11 av 49 rader endres.** De andre 38 står.
 
