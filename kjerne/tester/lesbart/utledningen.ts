@@ -22,7 +22,8 @@ const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
 /** VS-U96 punkt 6 og 7: innsigelsen mot et varsel som står, når bare kravet er trukket. */
 const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
 const SVARENE_FOER = 'utledning/innsigelser.ts:svareneFoer';
-const FALT_PAA_DAGEN = 'utledning/innsigelser.ts:varFaltBort';
+const UAVHENGIG = 'utledning/innsigelser.ts:uavhengigAvKravet';
+const SLIK_DEN_STO = 'utledning/slikdensto.ts';
 const KRAVENE = 'utledning/innsigelser.ts:vederlagskravene';
 const STANDPUNKTENE = 'utledning/innsigelser.ts:lesStandpunktene';
 const HENVISNINGENE = 'utledning/innsigelser.ts:henvisningeneI';
@@ -54,7 +55,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['Avslutning', 'utsagn', 'art sendt', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
   // OV-U98: om kravet var trukket den dagen saken leses.
-  ['Avslutning', 'utsagn', 'sendt', [FALT_PAA_DAGEN]],
+  ['Avslutning', 'relasjon', 'spor', [SVARENE_FOER]],
+  ['Bortfall', 'relasjon', 'fra', [SLIK_DEN_STO]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
   ['Sporelement', 'relasjon', 'id dokument spor', [BORTFALLET]],
@@ -70,7 +72,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
       'utledning/bestridelsen.ts',
       'utledning/telling.ts:stillingen',
-      'utledning/innsigelser.ts:svarPaaKravTrukketForSeg',
+      SLIK_DEN_STO,
       KRAVENE,
       // VS-U84: kunnskapsdatoen kan oppgis i en avsluttet sak.
       'spor/vederlag/kommando.ts:varseletForKunnskapsdatoen',
@@ -82,9 +84,25 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'bortfall',
     // OV-U144 punkt 3: det før aksepten faller bort når forholdet er tatt opp igjen.
-    [...FALT_BORT, `${BORTFALLET}:tattOppIgjen`, TRUKKET_FOR_SEG, FALT_PAA_DAGEN, KRAVENE],
+    [
+      ...FALT_BORT,
+      `${BORTFALLET}:tattOppIgjen`,
+      TRUKKET_FOR_SEG,
+      KRAVENE,
+      SVARENE_FOER,
+      UAVHENGIG,
+      STANDPUNKTENE,
+      SLIK_DEN_STO,
+    ],
   ],
-  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, FALT_PAA_DAGEN]],
+  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, STANDPUNKTENE]],
+  [`${SVARENE_FOER}(bortfall)`, 'relasjon', '*', [SVARENE_FOER]],
+  [`${UAVHENGIG}(bortfall)`, 'relasjon', '*', [UAVHENGIG]],
+  // MM-U43 punkt 9: et svar uten virkning gir ikke opp en innsigelse.
+  ['Utledning', 'relasjon', 'utenVirkning', [SVARENE_FOER]],
+  ['Utledning.utenVirkning', 'relasjon', 'element', [SVARENE_FOER]],
+  ['utledning/slikdensto.ts', 'relasjon', 'slikDenSto', ['utledning/innsigelser.ts']],
+  ['utledning/utfylling.ts', 'relasjon', 'fyllSporene', [SLIK_DEN_STO]],
   [`${BORTFALLET}:tattOppIgjen(bortfall)`, 'relasjon', '*', [`${BORTFALLET}:tattOppIgjen`]],
   [`${KRAVENE}(bortfall)`, 'relasjon', '*', [KRAVENE]],
   // Aksepten av avslaget på forholdet, uten et sammenfall (HF-U35 punkt 9, KA-U92).
@@ -109,15 +127,10 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['spor/forhold/utledning.ts', 'predikat', 'avslaarForholdet', [BORTFALLET]],
   ['spor/forhold/utledning.ts', 'relasjon', 'godtattAvslag', [AKSEPTEN]],
   [`${TRUKKET_FOR_SEG}(bortfall)`, 'relasjon', '*', [TRUKKET_FOR_SEG]],
-  [
-    BORTFALLET,
-    'relasjon',
-    'falletVedEgetTrekk',
-    ['utledning/innsigelser.ts:svarPaaKravTrukketForSeg', KRAVENE],
-  ],
+  [BORTFALLET, 'relasjon', 'falletVedEgetTrekk', [KRAVENE]],
   [BORTFALLET, 'relasjon', 'svareneI', ['utledning/innsigelser.ts']],
   ['format/leser.ts', 'kontekst', 'dagenSendt', [BORTFALLET]],
-  ['utledning/dagene.ts', 'relasjon', 'datoenDetBleSendt', [BORTFALLET]],
+  ['utledning/dagene.ts', 'relasjon', 'datoenDetBleSendt', [BORTFALLET, SLIK_DEN_STO]],
   [
     'spor/vederlag/kommando.ts',
     'relasjon',
@@ -127,13 +140,15 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Dokument', 'relasjon', 'id', [BORTFALLET]],
   ['Krav', 'relasjon', 'dokument', [BORTFALLET]],
   ['Utsagn', 'relasjon', 'dokument', [BORTFALLET]],
-  [BORTFALLET, 'relasjon', 'avslutningeneI bortfalletVed del', ['utledning/utled.ts']],
-  [`${BORTFALLET}:del`, 'relasjon', 'staar bortfalt', ['utledning/utled.ts']],
+  [BORTFALLET, 'relasjon', 'avslutningeneI bortfalletVed', ['utledning/utled.ts']],
+  [BORTFALLET, 'relasjon', 'del', ['utledning/utled.ts', SLIK_DEN_STO]],
+  [`${BORTFALLET}:del`, 'relasjon', 'staar bortfalt', ['utledning/utled.ts', SLIK_DEN_STO]],
   [
     BORTFALLET,
     'relasjon',
     'beggeDelene alleKravene alleKraveneMedEldre harInnhold kraveneI varseletMedId varsleneI',
     [
+      SLIK_DEN_STO,
       // EO-U55: bestridelsen står i den første påberopelsen.
       'kommandoer/bestridelse.ts:bestridelsen',
       'kommandoer/handlinger.ts',

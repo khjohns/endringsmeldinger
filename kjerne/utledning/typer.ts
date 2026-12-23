@@ -119,6 +119,11 @@ export interface Avslutning {
 /** Det et element falt bort ved, og saksversjonen det falt bort i. */
 export interface Bortfall extends Avslutning {
   versjon: number;
+  /**
+   * Dagen elementet falt bort: dagen for trekket eller aksepten, og for påberopelsen og varselet før en
+   * aksept dagen forholdet ble påberopt eller varslet på nytt (OV-U144 punkt 3).
+   */
+  fra: string | null;
 }
 
 export interface Sporutledning {

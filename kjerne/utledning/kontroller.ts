@@ -91,6 +91,7 @@ export function kontrollerSvarene(
   varsler: readonly LestVarsel[],
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
+  medBortfalt: Bakover,
   sendt: GjaldtVedSvaret,
   regler: Regelsett,
   ugyldig: Ugyldig
@@ -122,7 +123,18 @@ export function kontrollerSvarene(
       const ekstraStandpunkt =
         p.art === 'rettidighet' && p.hjemmel === '34.1.2' && varselet?.hjemmel !== p.hjemmel;
       if (!varselet || ekstraStandpunkt)
-        kontrollerStandpunktet(s, p, spor, varsler, besvart, bakover, sendt, regler, ugyldig);
+        kontrollerStandpunktet(
+          s,
+          p,
+          spor,
+          varsler,
+          besvart,
+          bakover,
+          medBortfalt,
+          sendt,
+          regler,
+          ugyldig
+        );
     }
     if (varselet) continue;
     const krav = alleKrav.get(s.gjelder);
@@ -188,6 +200,7 @@ function kontrollerStandpunktet(
   varsler: readonly LestVarsel[],
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
+  medBortfalt: Bakover,
   sendt: GjaldtVedSvaret,
   regler: Regelsett,
   ugyldig: Ugyldig
@@ -219,7 +232,9 @@ function kontrollerStandpunktet(
   }
   // VS-U17, VS-U29: rettidigheten av svaret på en forespørsel gjelder kravet eller begrunnelsen som svarte.
   if (p.hjemmel === '33.6.2') {
-    if (!besvart.some((f) => f.svar === p.gjelder) || !bakover(s.id, p.gjelder))
+    // Kravet som svarte, kan være trukket: innsigelsen gjelder svaret på forespørselen (VS-U88 punkt 9).
+    const svarte = besvart.some((f) => f.svar === p.gjelder && bakover(s.id, f.foresporsel));
+    if (!svarte || !medBortfalt(s.id, p.gjelder))
       ugyldig(
         s.id,
         'påberopelsen etter § 33.6.2 viser ikke til et svar på en forespørsel før svaret'

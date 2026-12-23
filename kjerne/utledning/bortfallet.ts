@@ -18,7 +18,7 @@ import {
 } from '../typer.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import type { Avslutning, LestVarsel, Sporutledning, Utledning } from './typer.ts';
+import type { Avslutning, Bortfall, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav eller et varsel i et spor. */
 interface Sporelement {
@@ -145,17 +145,20 @@ export function bortfalletVed(
   tidligere: readonly Avslutning[],
   harVirkning: (id: string) => boolean,
   samme: (element: string, med: string) => void
-): Map<string, Avslutning> {
-  const falt = new Map<string, Avslutning>();
+): Map<string, Omit<Bortfall, 'versjon'>> {
+  const falt = new Map<string, Omit<Bortfall, 'versjon'>>();
+  const bort = (id: string, a: Avslutning, fra = a.sendt) => falt.set(id, { ...a, fra });
   const gjeldende = nye.find((a) => a.art === 'aksept') ?? akseptenAvAvslaget(u);
   if (!nye.length && !tidligere.length && !gjeldende) return falt;
   const lagtTil = erRegistrert(d.opplysninger);
   const egne = elementeneI(d).filter((e) => harVirkning(e.id));
+  const dagenFor = (e: Pick<Sporelement, 'id' | 'dokument'>) =>
+    e.dokument === d.id ? dagenSendt(e, d) : datoenDetBleSendt(u, e);
   /** Elementet er sendt en senere dag enn `a`. Ett av dem står i `d`. */
   const senere = (a: Avslutning, e: Pick<Sporelement, 'id' | 'dokument'>): boolean => {
     const iBrevet = e.dokument === d.id;
     if (iBrevet && !lagtTil) return true;
-    const dag = iBrevet ? dagenSendt(e, d) : datoenDetBleSendt(u, e);
+    const dag = dagenFor(e);
     const med = iBrevet ? [e.id, a.utsagn] : [a.utsagn, e.id];
     return foerDagen(a.sendt, dag, () => lagtTil && samme(med[0], med[1]));
   };
@@ -168,13 +171,13 @@ export function bortfalletVed(
   for (const a of nye) {
     const besvartSenere = (id: string) => svarene.some((s) => gjelder(s, id) && senere(a, s));
     for (const e of saken)
-      if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) falt.set(e.id, a);
+      if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);
     for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])
-      if (!foerDagen(a.sendt, f.sendt)) falt.set(f.foresporsel, a);
+      if (!foerDagen(a.sendt, f.sendt)) bort(f.foresporsel, a);
   }
   for (const e of egne) {
     const a = [...tidligere, ...nye].find((x) => omfatter(x, e) && !senere(x, e));
-    if (a) falt.set(e.id, a);
+    if (a) bort(e.id, a);
   }
 
   // OV-U144 punkt 3: påberopes forholdet på nytt, eller varsles det på nytt etter punkt 32.2, faller
@@ -185,10 +188,11 @@ export function bortfalletVed(
   ]) {
     const forholdet = [...saken, ...egne].filter((e) => e.spor === 'forhold' && !falt.has(e.id));
     const paaNytt = new Set(forholdet.filter((e) => senere(aksepten, e)));
-    const medKrav = [...paaNytt].some((e) => e.erKrav);
-    if (paaNytt.size)
-      for (const e of forholdet)
-        if (!paaNytt.has(e) && (medKrav || !e.erKrav)) falt.set(e.id, aksepten);
+    const foerst = (nye: readonly Sporelement[]) => nye.map(dagenFor).sort()[0];
+    for (const e of forholdet) {
+      const nye = [...paaNytt].filter((x) => x.erKrav || !e.erKrav);
+      if (nye.length && !paaNytt.has(e)) bort(e.id, aksepten, foerst(nye));
+    }
   }
   return falt;
 }

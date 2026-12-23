@@ -174,6 +174,7 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
   const [varsel] = varsler;
   s.send('TE', kravet('34.3.3', [{ varsel }, { varsel }]));
   const [p1, p2] = idene(s);
+  const gjortGjeldendeFor = [p2];
   s.send('TE', kravet('34.3.3', [{ id: p1, hjemmel: '34.4', kravetErVarselet: true }, { id: p2 }]));
   const brev = s.send('BH', svaretPaaKravet(s, ['for sent', 'for sent'])).event_id;
   s.send('TE', TREKKET);
@@ -181,7 +182,7 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
   expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag')).toEqual([]);
   // Innsigelsen etter § 34.3.3 gjaldt P2, og byggherren har ikke svart på P1 med den oppgjørsformen.
   expect(uavklarteInnsigelser(sakenNaa(s.u()))).toEqual(
-    idene(s).map((gjelder) => ({ gjelder, hjemmel: '34.3.3', dokument: brev }))
+    idene(s).map((gjelder) => ({ gjelder, hjemmel: '34.3.3', dokument: brev, gjortGjeldendeFor }))
   );
 });
 
@@ -199,7 +200,7 @@ it('et svar om et annet varsel og en annen bestemmelse avklarer ikke innsigelsen
   s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], varsel }, p1]));
   expect(innsigelsene(s)[1]).toBe(brev);
   expect(uavklarteInnsigelser(sakenNaa(s.u()))).toEqual([
-    { gjelder: idene(s)[0], hjemmel: '34.3.3', dokument: brev },
+    { gjelder: idene(s)[0], hjemmel: '34.3.3', dokument: brev, gjortGjeldendeFor: [p1.id] },
   ]);
 });
 
@@ -464,7 +465,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     const viserTil = (): Omit<Valgt, 'id'> => {
       const x = n(12);
       if (x === 0) return { hjemmel: null, varsel: null, velger: false };
-      if (x <= 2) return { hjemmel: velg(HJEMLER), varsel: null, velger: true };
+      if (x <= 4) return { hjemmel: velg(HJEMLER), varsel: null, velger: true };
       return { ...(n(6) ? vanlig : velg(varslene)), velger: true };
     };
     const send = (
@@ -717,7 +718,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       sendSvaret('svar på kravet', kommando, { krav: krav.id, uttalelser }, dag);
     };
     for (let steg = 0; steg < 14; steg++) {
-      const valg = n(staarKravet ? 12 : 6);
+      const valg = n(staarKravet ? 14 : 6);
       if (valg === 0) svarPaaVarselet();
       else if (!staarKravet) {
         // Kravpostene fra de trukne kravene kan tas med igjen, og nye kan komme til (VS-U132).
@@ -750,7 +751,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         const { id } = velg(naa);
         send('trekk av en kravpost', uendret(naa.filter((q) => q.id !== id)), medSaerskilt, [id]);
       } else if (valg === 7) send('samme krav i ny versjon', uendret(naa), medSaerskilt);
-      else if (valg === 8) svarBarePaaVarselet();
+      else if (valg <= 10) svarBarePaaVarselet();
       else trekk();
     }
   }

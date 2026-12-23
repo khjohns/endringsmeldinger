@@ -472,6 +472,7 @@ function utledSporene(
     varsler,
     besvart,
     stod,
+    bakover,
     gjaldtVedSvaret,
     regler,
     ugyldig
