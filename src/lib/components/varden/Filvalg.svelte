@@ -8,7 +8,7 @@
   import Feltetikett from './Feltetikett.svelte';
   import Knapp from './Knapp.svelte';
   import { NYSAK } from './tekster';
-  import type { Kjernevedlegg, VedleggForNySak } from './nysak';
+  import type { Kjernevedlegg, Opplastingsstatus, VedleggForNySak } from './nysak';
   import { STOERSTE_VEDLEGG } from './vedlegg';
 
   let {
@@ -18,6 +18,7 @@
     grense,
     vedlegg = $bindable([]),
     laster = $bindable(false),
+    status,
     feil = null,
     valgfri = false,
   }: {
@@ -30,14 +31,16 @@
     vedlegg?: Kjernevedlegg[];
     /** Sann mens en fil lastes opp, så skjemaet kan vente med brevet. */
     laster?: boolean;
+    /** Statusen når den hører til utkastet, så den står når skjemaet åpnes igjen. */
+    status?: Opplastingsstatus;
     /** Feilen skjemaet viser ved feltet. */
     feil?: string | null;
   } = $props();
 
   let velger: HTMLInputElement;
-  let venter = $state<string[]>([]);
-  let opplastingsfeil = $state<string[]>([]);
-  const feilene = $derived([...(feil ? [feil] : []), ...opplastingsfeil]);
+  const egenStatus = $state<Opplastingsstatus>({ venter: [], feil: [] });
+  const opplastingen = $derived(status ?? egenStatus);
+  const feilene = $derived([...(feil ? [feil] : []), ...opplastingen.feil]);
 
   const stoerrelse = (b: number) =>
     b < 1024 * 1024
@@ -47,23 +50,26 @@
   async function velg(e: Event & { currentTarget: HTMLInputElement }) {
     const filer = [...(e.currentTarget.files ?? [])];
     e.currentTarget.value = '';
-    opplastingsfeil = [];
+    // Utkastet kan forkastes og et nytt åpnes underveis. Alle filene hører til utkastet de er valgt i.
+    const til = grense;
+    const o = opplastingen;
+    o.feil = [];
     for (const fil of filer) {
       if (fil.size > STOERSTE_VEDLEGG) {
-        opplastingsfeil = [...opplastingsfeil, NYSAK.forStorFil(fil.name)];
+        o.feil = [...o.feil, NYSAK.forStorFil(fil.name)];
         continue;
       }
-      venter = [...venter, fil.name];
+      o.venter = [...o.venter, fil.name];
       laster = true;
       try {
-        const lastet = await grense.lastOpp(fil);
+        const lastet = await til.lastOpp(fil);
         vedlegg = [...vedlegg, lastet];
       } catch (f) {
         const melding = f instanceof Error ? f.message : String(f);
-        opplastingsfeil = [...opplastingsfeil, NYSAK.vedleggFeilet(fil.name, melding)];
+        o.feil = [...o.feil, NYSAK.vedleggFeilet(fil.name, melding)];
       } finally {
-        venter = venter.filter((n, i) => i !== venter.indexOf(fil.name));
-        laster = venter.length > 0;
+        o.venter = o.venter.filter((n, i) => i !== o.venter.indexOf(fil.name));
+        laster = o.venter.length > 0;
       }
     }
   }
@@ -100,7 +106,7 @@
        står i én rute i rutenettet, så de tomme beholderne ikke gir ekstra avstand. -->
   <div class="status">
     <div aria-live="polite">
-      {#if vedlegg.length || venter.length}
+      {#if vedlegg.length || opplastingen.venter.length}
         <ul class="filer">
           {#each vedlegg as v (v.vedlegg_id)}
             <li>
@@ -115,7 +121,7 @@
               </Knapp>
             </li>
           {/each}
-          {#each venter as navn, i (`${navn}-${i}`)}
+          {#each opplastingen.venter as navn, i (`${navn}-${i}`)}
             <li class="venter">{NYSAK.lasterOpp(navn)}</li>
           {/each}
         </ul>

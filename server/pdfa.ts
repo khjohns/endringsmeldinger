@@ -54,14 +54,15 @@ function xmp(tittel: string, tidspunkt: Date): string {
 
 /**
  * PDF-en med merkingen, fargeprofilen og en identitet regnet av innholdet, så samme brev gir
- * samme fil. Setter også `Info`. Skriftene må være ferdig satt inn.
+ * samme fil. Setter også språket, tittelen og resten av `Info`. Skriftene må være ferdig satt inn.
  */
 export async function lagreSomPdfA(
   pdf: PDFDocument,
   tittel: string,
   tidspunkt: Date
 ): Promise<Uint8Array> {
-  pdf.setTitle(tittel);
+  pdf.setTitle(tittel, { showInWindowTitleBar: true });
+  pdf.setLanguage('nb');
   pdf.setProducer(PROGRAM);
   pdf.setCreator(PROGRAM);
   pdf.setCreationDate(tidspunkt);
