@@ -320,7 +320,7 @@ Sakens kode fra `koe.kodeliste` og løpenummeret for koden i prosjektet (LV-U88 
 | Relasjoner | Nøkler: primærnøkkel (sak_id); unik (prosjekt_id, kode, loepenummer). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION); kode → koe.kodeliste.kode (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.sak_kode_sak_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Nummeret står i de sendte brevene. |
 | Personopplysninger | Nei. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, kalt fra `server/kommandoer.ts`) |
 | Funn | — |
 | Belegg | L 04.11: `database/migrasjoner/20261104100000_sakskode.sql`. K 04.11: `server/tester/sakskode.test.ts` mot testbasen. L 07.12: `database/migrasjoner/20261207100000_sakskode_etter_oppretteren.sql`. K 07.12: de samme testene. L 15.12: `database/migrasjoner/20261215110000_sakstype_og_kodeliste.sql`. K 15.12: de samme testene. |
 
@@ -388,7 +388,7 @@ Relasjonsprojeksjonen etter B-01 (a) (#2998): én rad per henvisningsrad (`henvi
 | Relasjoner | Nøkler: primærnøkkel (event_id); unik indeks (sak_id) WHERE ([art]=N'inngaar_i_endringsordre'). Viser til: (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); (fra_sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); art → koe.relasjonsart.art (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.sakrelasjon_event_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, fra journalen gjennom `koe.sakrelasjon_fra_journalen`. |
 | Personopplysninger | Nei. |
-| Skrives av | koe_api.skriv_hendelse (database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql) |
+| Skrives av | koe_api.skriv_hendelse (database/migrasjoner/20261223120000_journallaasen.sql) |
 | Funn | — |
 | Belegg | L 16.12: `database/migrasjoner/20261216100000_henvisning_fra_sak.sql`. K 16.12: `server/tester/henvisning.test.ts` mot testbasen. |
 
@@ -405,7 +405,7 @@ Journalen: ett dokument per brev, med teksten og brevhodet slik de ble sendt (LV
 | Relasjoner | Nøkler: primærnøkkel (event_id); unik (event_id, sak_id, prosjekt_id); unik (sak_id, versjon). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel); refererer_til_event_id → koe.hendelse.event_id (uten fremmednøkkel). Vises til fra: koe.brevlesing.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.kvittering.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringsoppdrag.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.notat.refererer_til_event_id (uten fremmednøkkel); koe.sakrelasjon.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedlegg.(bundet_av_event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Journalen er kilden alt annet regnes fra. |
 | Personopplysninger | `aktor_id` peker på en bruker. Brevhodet fryser navnene på avsenderen, mottakeren og kopimottakerne (LV-U88). Fritekst i `data` kan også inneholde personopplysninger. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`); database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`); server/kommandoer.ts |
+| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, innført i `20261016120000_kommandoer.sql`); database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`); server/kommandoer.ts |
 | Funn | — |
 | Belegg | L 16.10: migrasjonene og `server/kommandoer.ts`. K 16.10: `server/tester/kommandoer.test.ts`. L 20.10: `20261020180000_saksliste.sql`. K 20.10: `server/tester/saksliste.test.ts` mot testbasen. |
 
@@ -490,7 +490,7 @@ Leveringsoppdraget for et brev (LV-U1, B-03), frosset i samme transaksjon som br
 | Relasjoner | Nøkler: primærnøkkel (id); unik (dokumentnoekkel); unik (event_id); unik (id, prosjekt_id). Viser til: (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.brevdokument.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.brevkommentar.leveringsoppdrag_id (fremmednøkkel, ON DELETE NO ACTION); koe.brevkommentar_forsoek.leveringsoppdrag_id (fremmednøkkel, ON DELETE NO ACTION); koe.jobb.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedleggskvittering.(leveringsoppdrag_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Innholdet er brevet og kan inneholde personopplysninger. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`) |
 | Funn | — |
 | Belegg | L 16.10: migrasjonene og `server/kommandoer.ts`. K 16.10: `server/tester/kommandoer.test.ts`. |
 
@@ -507,7 +507,7 @@ Kvitteringen per kommando (invariant 4, #418): kommando-ID-en klienten gir, summ
 | Relasjoner | Nøkler: primærnøkkel (prosjekt_id, aktor_id, kommando_id); unik (event_id). Viser til: aktor_id → koe.app_users.id (uten fremmednøkkel); (event_id, sak_id, prosjekt_id) → koe.hendelse.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.(kvittering_prosjekt_id, kvittering_aktor_id, kvittering_kommando_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Aktørens `app_users.id`. |
-| Skrives av | database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, kalt fra `server/kommandoer.ts`) |
+| Skrives av | database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`, kalt fra `server/kommandoer.ts`); database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.opprett_sak`, kalt fra `server/kommandoer.ts`) |
 | Funn | — |
 | Belegg | L 18.10: migrasjonen og `server/kommandoer.ts`. K 18.10: `server/tester/kommandoer.test.ts`. |
 
@@ -915,7 +915,7 @@ Om saken er åpen, for antallet drift ser før en kontrakt gjøres inaktiv (DL-U
 | Relasjoner | Nøkler: primærnøkkel (sak_id). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, fra journalen med kjernen. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (triggeren `koe.sak_metadata_aapen`); database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.skriv_hendelse`) |
+| Skrives av | database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (triggeren `koe.sak_metadata_aapen`); database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`) |
 | Funn | — |
 | Belegg | K 22.12: `server/tester/kontraktsstatus.test.ts`. |
 
@@ -966,7 +966,7 @@ Tidspunktet basen ga for skrivingen i en transaksjon, med økt-ID-en som nøkkel
 | Relasjoner | Nøkler: primærnøkkel (oekt). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | ja. Raden brukes bare i transaksjonen som førte den. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261016170000_kommandoform.sql (`koe_api.skrivetidspunkt`); database/migrasjoner/20261222160000_kjerneutgave_paa_raden.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`) |
+| Skrives av | database/migrasjoner/20261016170000_kommandoform.sql (`koe_api.skrivetidspunkt`); database/migrasjoner/20261223120000_journallaasen.sql (`koe_api.skriv_hendelse`, innført i `20261016120000_kommandoer.sql`) |
 | Funn | — |
 | Belegg | L 16.10: migrasjonen. K 16.10: `server/tester/kommandoer.test.ts`. K 18.10: `server/tester/skrivetidspunkt.test.ts` (grensen på 30 sekunder). |
 
