@@ -440,7 +440,7 @@ Følgende er verifisert live mot `Endringsmeldinger_group` (`norwayeast`, med Az
 
 Gjenstår å verifisere:
 
-- Prosjektregistrering med `server/registrering.ts` mot testbasen.
+- Prosjektregistrering med `server/driftsskript.ts` mot testbasen.
 - Bytte av `OFFENTLIG_ADRESSE`, tilbakekallsadresse og webhook i Catenda til eget domene når
   `*.termino.no` er åpnet i Microsoft Defender SmartScreen (#2684).
 - Ende-til-ende-kjøring av arbeidsflyten «Utrulling til Azure» og migreringen i hooken når

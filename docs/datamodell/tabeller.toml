@@ -161,14 +161,14 @@ og ingen andre handlinger. `server/prosjekter.ts` leser prosjektene aktøren er
 aktivt medlem i med `koe_api.brukerens_prosjekter`, og ett av dem med
 `koe_api.prosjekt` (#660), også når kontrakten er inaktiv."""
 lagres_fra = """
-Driften registrerer prosjektet med skriptet `server/registrering.ts`, som kaller
+Driften registrerer prosjektet med skriptet `server/driftsskript.ts`, som kaller
 `koe_drift.registrer_prosjekt`; bare `koe_driftsrolle` kan kjøre den (F-1, #820).
 En ny registrering skriver over navnet og beskrivelsen, men endrer ikke virksomheten eller om
 kontrakten er aktiv. Det siste gjør bare `koe_drift.sett_kontrakt_aktiv`, kalt fra
 `server/kontraktsstatus.ts` (DL-U20, #3233). Skriptet sier fra når `--organisasjon` er en annen
 (#836). Prosedyren kan ta imot prosjektet kontrakten hører til, og `koe_drift.flytt_kontrakt`
 bytter det. Skriptet bruker ikke dem ennå (#3245)."""
-fra_catenda = "Nei. Navnet oppgis av driften med `--navn` til `server/registrering.ts`."
+fra_catenda = "Nei. Navnet oppgis av driften med `--navn` til `server/driftsskript.ts`."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Ingen kjente."
 skrivere = ["database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`)", "database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.rett_prosjektnavn`, kalt fra `server/registrering.ts`)", "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_drift.sett_kontrakt_aktiv`)", "database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`)"]
@@ -246,7 +246,7 @@ Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har
 leser prosjektets kontraktsteam med `koe_api.kontraktsteam`, bare for en aktør
 med aktivt medlemskap uten leserollen (#658)."""
 lagres_fra = """
-Driften setter teamene med skriptet `server/registrering.ts`, som kontrollerer
+Driften setter teamene med skriptet `server/driftsskript.ts`, som kontrollerer
 dem mot Catenda-prosjektet og kaller `koe_drift.sett_kontraktsteam`, eller ved
 registreringen `koe_drift.registrer_prosjekt` (F-1, #820). Teamene avvises når en
 annen har endret dem siden de ble lest (#3302). Begge sider må ha minst
@@ -284,7 +284,7 @@ før den leses, så en ny sak og en ny registrering eller nye kontraktsteam skri
 etter hverandre (#868). Triggeren
 `koe.catenda_project_configs_endret` setter `updated_at` ved hver endring (#618)."""
 lagres_fra = """
-Driften registrerer koblingen med skriptet `server/registrering.ts`, som kaller
+Driften registrerer koblingen med skriptet `server/driftsskript.ts`, som kaller
 `koe_drift.registrer_prosjekt` (F-1, #820). En ny registrering skriver over
 Catenda-prosjektet og biblioteket og gjør koblingen aktiv. Mappen og boardet
 skrives over når de er oppgitt. Ellers står de hvis Catenda-prosjektet er det
@@ -685,7 +685,7 @@ en teknisk nøkkel; brevet viser fristen med kontraktens nummer og navnet (KA-U7
 retter fristene etter bestilling fra byggherren, og fjerner en frist bare så
 lenge prosjektet ikke har saker. Begge parter og leserollen leser dem (GFK-U25). Dagmulkten i
 kroner regnes i `server/kontraktsfrister.ts`."""
-lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsfrister`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`."
+lagres_fra = "Driftsskriptet `server/driftsskript.ts kontraktsfrister`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Kontrakten er kilden."
 personopplysninger = "Ingen."
@@ -707,7 +707,7 @@ Satsen for dagmulkten i kontrakten, én rad for overtakelsesfristene og én for 
 er av kontraktssummen for en overtakelsesfrist og av verdien av delen for en delfrist. Uten rad
 er satsen ikke registrert (GFK-U3). Driften setter satsene. Har prosjektet saker, kan en
 sats som er registrert, ikke endres (T-2 i BF-54). Begge parter og leserollen leser dem (GFK-U25)."""
-lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsfrister <prosjekt> dagmulktsats`, og registreringen av kontrakten. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`."
+lagres_fra = "Driftsskriptet `server/driftsskript.ts kontraktsfrister <prosjekt> dagmulktsats`, og registreringen av kontrakten. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Kontrakten er kilden."
 personopplysninger = "Ingen."
@@ -724,7 +724,7 @@ beskrivelse = """
 Kontraktssummen i prosjektet, som promillen for overtakelsesfristene regnes av
 (GFK-U16, § 40.3 a). Uten rad kan den dagmulkten ikke regnes (GFK-U3). Driften
 setter og retter den (GFK-U22)."""
-lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsfrister <prosjekt> kontraktssum`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`."
+lagres_fra = "Driftsskriptet `server/driftsskript.ts kontraktsfrister <prosjekt> kontraktssum`. Lest av `koe_api.kontraktsfrister` fra `server/kontraktsfrister.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Kontrakten er kilden."
 personopplysninger = "Ingen."
@@ -746,7 +746,7 @@ representant med navn og stilling kan føres her (LV-U88). Endringer gjelder nye
 To kontrakter kan ikke ha samme forkortelse, og triggeren
 `koe.kontraktsparter_forkortelsen_laast` avviser en ny når kontrakten står i
 `koe.prosjekt_med_brev` (LV-U113, #3247)."""
-lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`. `koe_api.kontraktsparter` leser opplysningene for prosjektinnstillingene og brevhodet."
+lagres_fra = "Driftsskriptet `server/driftsskript.ts kontraktsparter`. `koe_api.kontraktsparter` leser opplysningene for prosjektinnstillingene og brevhodet."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Kontrakten er kilden."
 personopplysninger = "Representantenes navn og stillinger. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet."
@@ -762,7 +762,7 @@ status = "i bruk"
 beskrivelse = """
 Én rad per plass i kopilisten for en kontraktsside i prosjektet. Nye brev
 fryser navnet og organisasjonen for hver mottaker på avsenderens liste (LV-U88)."""
-lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`."
+lagres_fra = "Driftsskriptet `server/driftsskript.ts kontraktsparter`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Drift fører listen."
 personopplysninger = "Kopimottakernes navn og organisasjoner."
@@ -780,7 +780,7 @@ Opplysningene om en kontraktspart i prosjektet, etter feltene i Enhetsregisteret
 næringskoden (#2937): organisasjonsnummer, organisasjonsform, forretningsadresse,
 postadresse, e-post og telefon. Én rad per side. En opplysning som mangler, er NULL.
 Endringer gjelder nye brev."""
-lagres_fra = "Driftsskriptet `server/registrering.ts kontraktsparter`, skrevet inn for hånd. `koe_api.kontraktsparter` leser opplysningene for brevhodet."
+lagres_fra = "Driftsskriptet `server/driftsskript.ts kontraktsparter`, skrevet inn for hånd. `koe_api.kontraktsparter` leser opplysningene for brevhodet."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei. Drift fører opplysningene."
 personopplysninger = "E-post og telefon kan høre til en person. Et enkeltpersonforetak har innehaverens navn i foretaksnavnet og adressen."
