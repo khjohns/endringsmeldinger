@@ -45,7 +45,7 @@ versjon av kravet.
 | --- | --- | --- | --- |
 | EP-01 | Byggherren svarer én gang, 18. oktober | Gjelder P1 og P2. Krevd 260 000 og 130 000 kr, prinsipalt 220 000 og 110 000 kr | VS-U134 |
 | EP-02 | Byggherren sier at innsigelsen bare gjelder P1 | Gjelder P1, prinsipalt 220 000 kr. Gjelder ikke P2, der 130 000 kr er krevd | VS-U134 |
-| EP-03 | Som EP-01. P3, 50 tonn, legges til 1. desember med samme grunn | Gjelder også P3, med datoen 18. oktober. Krevd 65 000 kr, prinsipalt 55 000 kr. Byggherren må ikke ta stilling på nytt | VS-U134. Datoen er en lesning av VS-U96 punkt 6 |
+| EP-03 | Som EP-01. P3, 50 tonn, legges til 1. desember med samme grunn | Gjelder også P3, med datoen 18. oktober. Krevd 65 000 kr, prinsipalt 55 000 kr. Byggherren trenger ikke ta stilling på nytt | VS-U134. Datoen er en lesning av VS-U96 punkt 6 |
 | EP-04 | Som EP-02, og P3 legges til 1. desember med samme grunn | Gjelder bare P1. Byggherren kan gjøre en ny innsigelse for P3, med ny dato | VS-U134, VS-U96 punkt 6. Lesning |
 | EP-05 | P3 viser til varselet om stein. Byggherren mener at P3 gjelder kabler i grunnen | Byggherren kan gjøre gjeldende at det ikke er varslet for P3, også når byggherren aldri har sagt at varselet om stein kom for sent. Følgen er den samme som når varselet kom for sent. Løsningen avgjør ikke hvem som har rett | VS-U134, VS-U96 punkt 4 |
 | EP-06 | Byggherren gir 25. oktober opp innsigelsen for P2 | Gjelder P1, med datoen 18. oktober. Gjelder ikke P2, og brevet sier at den er gitt opp for P2 | VS-U134, VS-U96 punkt 10 |
