@@ -190,12 +190,6 @@
         {#if lagtTil && part}
           <Lagttillinje {part} valg={lagtTil} {onendre} />
         {/if}
-        {#if oppdatertMed}
-          <Melding art="info" levende={false}>
-            {KRAVSKJEMA.oppdatertMed(oppdatertMed)}
-            {staarEndret.length ? KRAVSKJEMA.staarEndret(oppdatertMed, staarEndret) : ''}
-          </Melding>
-        {/if}
         {#if knapp && flyt.forsoekt && mangler.length}
           <Manglene
             tittel={lagtTil ? LEGG_TIL.mangler : manglerTittel}
@@ -203,6 +197,11 @@
             {ongaa}
             bind:element={oppsummering}
           />
+        {/if}
+        {#if oppdatertMed}
+          <Melding art="info" ikon levende={false} tekst={KRAVSKJEMA.oppdatertMed(oppdatertMed)}>
+            {#if staarEndret.length}<p>{KRAVSKJEMA.staarEndret(oppdatertMed, staarEndret)}</p>{/if}
+          </Melding>
         {/if}
         {@render children()}
         <Skjemafot knapp={knapp ? sendeknapp : undefined}>

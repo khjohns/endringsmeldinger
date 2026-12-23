@@ -2,7 +2,11 @@
 // for information about these interfaces
 declare global {
   namespace App {
-    // interface Error {}
+    interface Error {
+      message: string;
+      /** Hva som hindret prosjektet i å bli hentet, for feilsiden (#3386). */
+      art?: 'prosjektet' | 'prosjektet-nett' | 'prosjektet-finnes-ikke';
+    }
     // interface Locals {}
     // interface PageData {}
     interface PageState {
