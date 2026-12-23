@@ -87,7 +87,7 @@ status = "grunnsett"
 noekler = ["krav:vederlag", "krav:frist"]
 kommandoer = ["krav"]
 skjema = ["krav:vederlag", "krav:frist"]
-mangler = "Forslaget til den nye versjonen etter KA-U92 finnes i kjernen bare for fristen (#1651) og ikke i Varden (#3305)."
+mangler = "Forslaget til den nye versjonen etter KA-U92 finnes i kjernen, men ikke i Varden (#3305)."
 
 [[handling]]
 id = "G4"
