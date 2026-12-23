@@ -47,7 +47,7 @@ Et varsel etter en annen bestemmelse er aldri det samme varselet, og innsigelsen
 | IM-10 | 32.2, 33.4 og 34.1.2 | Pålegget eller forholdet | Aldri i samme sak. Trekkes påberopelsen, begynner det på nytt (IM-55) |
 | IM-11 | 34.1.3 | Utgiftene | Aldri i samme sak, for hver særskilt post |
 | IM-12 | 33.6.1 | Dagene kan beregnes | Regnes som det samme. Hver ny versjon av kravet er et nytt varsel om dagene, så IM-08 gjelder |
-| IM-13 | 33.6.2 | Forespørselen | Aldri i samme sak |
+| IM-13 | 33.6.2 | Forespørselen | Aldri i samme sak. Varselet er her det første svaret på forespørselen. Et senere fristkrav er ikke et nytt svar på den, så IM-06 gjelder |
 | IM-14 | 34.3.3 | Grunnen | Når totalentreprenøren oppgir en ny. Ukjent når den mangler |
 | IM-15 | 34.4 | Arbeidet | Det samme for den samme kravposten. Ukjent for en ny kravpost |
 
@@ -97,7 +97,8 @@ Innsigelsen er gjort 2. november når raden ikke sier noe annet. De ti første f
 | IM-49 | 8 | 34.1.2: Kravet trekkes 9. november. Det nye 10. november er selv varselet | Må ta stilling | IM-08 |
 | IM-50 | 9 | 34.4: Det samme arbeidet kommer som en ny kravpost med et nytt varsel | Vises. Løsningen vet ikke at arbeidet er det samme | IM-09 |
 | IM-51 | – | 32.2: Påberopelsen kommer i ny versjon, og varselet er det samme | Står | IM-06 |
-| IM-52 | – | 33.6.2: Svaret på forespørselen kom for sent, og fristkravet kommer i ny versjon | Står | IM-06 |
+| IM-52 | – | 33.6.2: Byggherren ber om antall dager 3. oktober, og kravet på 20 dager kommer 20. oktober. Byggherren sier 26. oktober at svaret kom for sent. Kravet trekkes 2. november, og 20 dager kreves på nytt 9. november | Står. Brevet med svaret på det nye kravet viser til 26. oktober. Det samme gjelder når kravet bare kommer i ny versjon | IM-06, [svaret 23.12](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-8009558322). Ny versjon: lesning |
+| IM-58 | – | Som IM-52. Byggherren legger til en e-post som godkjenner 20 dager og ikke nevner svaret på forespørselen | Innsigelsen er ikke gitt opp. Byggherren bekrefter den eller gir den opp i skjemaet, som i IM-20. Bekreftes den: prinsipalt 0 dager, subsidiært 20 dager | Svar 1.1 og 1.2, VS-U88 punkt 9 |
 | IM-53 | – | 34.1.3: Kravet om nedsatt produktivitet økes fra 40 000 til 60 000 kr | Står, uten beløp etter begrensningen | IM-06, VS-U120 |
 | IM-54 | – | 33.4: Det samme forholdet gir et nytt hinder senere | Står. Kontrakten sier ikke uttrykkelig hva fristen regnes fra. **Ikke løst** | IM-06 |
 | IM-55 | – | Påberopelsen trekkes, og forholdet påberopes på nytt | Vises, som i IV-33 og IV-62. Varslene fra før er trukket | KA-U51 punkt 4. Lesning |
