@@ -65,6 +65,19 @@ Den kjøres før `/code-review`, slik at reviewet ser den endelige koden.
 `/design-deslop`, `/design-review`, sammenligning mot bestillingen og kjøring av
 `saksrute.ts`.
 
+**Hva reviewet melder** (oppdragsgiver 23.12, #3339). Punktene følger med i bestillingen av
+`/code-review`, `/simplify` og de andre reviewene. P0, P1 og funn om tapt tekst,
+feil brev eller feil beløp meldes alltid, også utenfor diffen. Er det tvil mellom P2 og P3, er
+funnet P2. Ellers meldes ikke, og får ingen rad i «Funn og utfall»:
+
+- et funn om atferd uten stegene eller inndataene som gir tilstanden;
+- ytelse uten måling;
+- et funn som bare rammer data skrevet før PR-en, uansett prioritet. Slike data finnes ikke
+  før den første reelle hendelsen er skrevet (B-17), og da faller punktet bort. En feil som
+  også rammer det som skrives senere, meldes;
+- P3 utenfor diffen. Et designpunkt som synes i en visning PR-en endrer, hører til diffen,
+  også når stilen står i en felles komponent.
+
 **Stoppregelen for funn.** Den gjelder alle funnene fra reviewene i dette avsnittet, også
 forslagene fra `/simplify` som ikke gjennomføres. En modell som blir bedt om å finne feil,
 finner alltid noe, så hvert funn får en prioritet før det får et utfall. Prioriteten
@@ -76,7 +89,11 @@ tenkes (#1958).
 | **P0** | Gir feil resultat nå i vanlig bruk, eller bryter et vedtak, kontrakten eller en sikkerhetsinvariant i `CLAUDE.md` | Rettes i PR-en |
 | **P1** | Gir feil i vanlig bruk når en endring som er planlagt i et issue eller et vedtak, kommer. Eller en funksjon, prosedyre eller modul PR-en skriver eller endrer, gir feil resultat for gyldig inndata etter sin egen kontrakt, også før kalleren er koblet på. Eller en regel eller verdi står to steder og kan gli fra hverandre: en domeneregel, en lagret verdi, en kontrakt eller konstant som deles mellom serveren, kjernen og visningen, eller visningen eller serveren som avgjør noe kjernen eier | Rettes i PR-en når det gjelder koden PR-en skriver eller endrer. Ellers føres det videre (under) |
 | **P2** | Et konkret scenario utenfor vanlig bruk: et kanttilfelle, en sjelden inndata eller en feilsti, med inndata eller steg som kan beskrives | Prøves. Kan scenariet inntreffe med gyldig tilstand og inndata, og gir det feil resultat etter en kilde, blir det P1. Ellers P3. P2 er aldri det endelige nivået |
-| **P3** | Alt annet: kode ingen kaller treffer, som PR-en ikke skriver eller endrer, stil, navn, docstringer, ytelse uten måling, duplisering av kode i samme lag, små designpunkter, og testkode, verktøy, hooks og dokumentasjon som verken kan gjøre en test grønn for feil atferd i produktkoden eller skjule en feil der | Avvises med én linje. Duplisering PR-en selv innfører, rettes |
+| **P3** | Alt annet: kode ingen kaller treffer, som PR-en ikke skriver eller endrer, stil, navn, docstringer, duplisering av kode i samme lag, små designpunkter, og testkode, verktøy, hooks og dokumentasjon som verken kan gjøre en test grønn for feil atferd i produktkoden eller skjule en feil der | Avvises med én linje. Duplisering PR-en selv innfører, rettes |
+
+**Tapt tekst, feil brev og feil beløp** er minst P2 og prøves, uansett hvor lite funnet
+virker. Kan det inntreffe med gyldig tilstand, trengs ingen egen kilde for at det er feil, og
+«som før» er ingen grunn til å avvise det.
 
 **Prøvingen.** Funnene med P0–P2 prøves én gang per review av agenten
 [`funnprove`](../../agents/funnprove.md) i ny kontekst med funnene og diffen, uten
@@ -96,25 +113,42 @@ Et funn med P0 eller P1 rettes ikke i PR-en, når
   oppfølgingsissue per PR, med etiketten `review-oppfølging` og en sjekkliste. Ett issue
   per funn lages ikke (#649).
 
-Et P3 parkeres med raden i «Funn og utfall» og føres ikke i noe issue. Det kan rettes
-når rettingen er noen få linjer i PR-ens egen kode. At fila eies av en annen økt, er
-ingen grunn til å avvise et funn.
+Et P3 parkeres med raden i «Funn og utfall» og føres ikke i noe issue, unntatt når det er
+meldt i to andre PR-er (under). Det kan rettes når rettingen er noen få linjer i PR-ens egen
+kode. At fila eies av en annen økt, er ingen grunn til å avvise et funn.
 
 Overleveringen og en omtale i PR-beskrivelsen er ikke noe utfall. Det som bare står
 der, blir glemt. Tabellen «Funn og utfall» i PR-beskrivelsen har én rad per funn med
-prioriteten og utfallet: rettet med commit, lenke til kommentaren eller
-oppfølgingsissuet, spørsmålet under «Åpne spørsmål», eller avvisningen med begrunnelsen.
+fila eller komponenten, prioriteten og utfallet: rettet med commit, lenke til kommentaren
+eller oppfølgingsissuet, spørsmålet under «Åpne spørsmål», eller avvisningen med begrunnelsen.
 Utfallet viser til issuet eller kommentaren der funnet følges opp, ikke til et issue eller
 en PR som lukkes før denne PR-en merges, for da blir raden rød i funnkontrollen (#2661,
 #2672). Et arbeidsvalg vises til med lenke til kommentaren, ikke med nummeret til en PR.
 Et funn prøvingen satte ned, har begge prioritetene, for eksempel «P2 → P3». Finner flere
-reviewer samme funn, får det én rad med alle kildene, så det ikke får to utfall.
+reviewer samme funn, får det én rad med alle kildene, så det ikke får to utfall. P3-forslagene
+fra `/simplify` som ikke tas, står samlet i én rad med en kort grunn for hvert.
 
 **Søk før du fører.** Søk i de åpne `review-oppfølging`-issuene først. Står punktet der
 alt, skriver du en kommentar der i stedet for et nytt punkt. Oppfølgingsissuet får samme
 milepæl som issuet PR-en hører til. En PR som løser punkter, skriver «Del av
 #n». Orkestratoren krysser av punktene når PR-en er merget, og lukker issuet når alle er
 krysset av. PR-ene krysser ikke av selv, og ingen skriver `Closes` for et oppfølgingsissue.
+
+**Samme funn i en tredje PR vurderes ved roten** (oppdragsgiver 23.12, #3339). Før utfallene
+settes, søker økta én gang etter alle funnene i radene fra om lag den siste måneden, med
+komponenten eller et nøkkelord for hvert:
+
+```bash
+export ORD='valgfri|utkast.*overskriv|overskriv.*utkast'
+for s in {1..7}; do gh api "repos/khjohns/endringsmeldinger/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=$s" --jq '.[] | select(.merged_at) | .number as $n | .body // "" | split("\n")[] | select(startswith("|") and test("P[0-3]") and test(env.ORD; "i")) | "#\($n) \(.)"'; done
+```
+
+Samme funn er samme feil i samme komponent eller regel, ikke samme type feil. Står det i to
+andre PR-er, finner økta årsaken og retter den i PR-en når det er noen få linjer. Ellers
+fører den årsaken i et eget issue med de tre PR-ene, også for et P3, som da får utfallet
+«Avvist her: årsaken er ført i #n». Orkestratoren, eller oppdragsgiver i en direkte økt,
+avgjør når det bygges. Ligger årsaken i modellen, følges
+[arkitekturskillen](../arkitektur/SKILL.md).
 
 **Kontrollen av rettingene.** Reviewet kjøres én gang, og kontrollen av rettingene én gang.
 Den gjelder bare rettingsdiffen og kjøres bare når et P0 eller P1 er rettet i `kjerne/`,

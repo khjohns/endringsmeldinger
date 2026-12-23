@@ -371,6 +371,8 @@ def _med_prioritet(prioritet: str, utfall: str) -> str:
         ("P2 → P3", "Avvist: ingen kaller treffer det"),
         ("**P3**", "Avvist: stil"),
         ("P3", "Rettet i `1fc3849e`"),
+        ("P3", "Avvist: `Valg` (større endring); `kategoriAv` (ulike spørsmål)"),
+        ("P3", "Avvist her: årsaken er ført i #1905"),
     ],
 )
 def test_prioritet_som_stoppregelen_tillater_holder(prioritet, utfall):
