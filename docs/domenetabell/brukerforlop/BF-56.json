@@ -1227,7 +1227,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Brevet krever nå høyere fullmakt."
+            "staar": "Brevet er ikke sendt. Det krever nå høyere fullmakt."
           },
           {
             "trykk": "Bytt side"
@@ -1242,7 +1242,7 @@
             "trykk": "Bytt side"
           },
           {
-            "staar": "Brevet krever nå høyere fullmakt."
+            "staar": "Brevet er ikke sendt. Det krever nå høyere fullmakt."
           }
         ]
       },
@@ -1266,7 +1266,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Brevet krever nå lavere fullmakt."
+            "staar": "Det krever nå lavere fullmakt."
           },
           {
             "kryss": "Jeg mener at anslaget"
@@ -1288,7 +1288,18 @@
         ],
         "handlinger": [
           {
-            "staar": "Brevet krever nå ubegrenset fullmakt."
+            "staar": "Det krever nå ubegrenset fullmakt."
+          },
+          {
+            "klikk": "Se det nye kravet",
+            "tilstand": "tidligere-brev"
+          },
+          {
+            "staar": "Etter regning"
+          },
+          {
+            "klikk": "Tilbake til brevet til godkjenning",
+            "tilstand": "godkjenner-forholdet"
           },
           {
             "klikk": "Returner brevet hvis du ikke har fullmakten",
@@ -1336,7 +1347,7 @@
         ],
         "handlinger": [
           {
-            "velg": "En annen skal godkjenne det først"
+            "velg": "En annen godkjenner og sender det"
           },
           {
             "staar": "Brevet blir ikke sendt før godkjenneren har godkjent det."
@@ -1573,6 +1584,60 @@
           },
           {
             "staar": "er til godkjenning hos Ola Berg"
+          }
+        ]
+      },
+      {
+        "id": "te-kan-ikke-ta-stilling",
+        "start": "te-les",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Returner til Per Moen",
+            "tilstand": "returner"
+          },
+          {
+            "velg": "Jeg kan ikke ta stilling nå"
+          },
+          {
+            "klikk": "Returner brevet",
+            "tilstand": "returnert-kvittering"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Liv Strand kan ikke ta stilling nå"
+          },
+          {
+            "klikk": "Velg hvem som skal sende",
+            "tilstand": "legg-fram"
+          }
+        ]
+      },
+      {
+        "id": "byggherren-mottar",
+        "start": "te-sendt",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Brevet er sendt til byggherren"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Kari Lund, Byggherren KF"
           }
         ]
       }
