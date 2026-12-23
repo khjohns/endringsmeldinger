@@ -65,6 +65,10 @@ function tjeneren({ server, port, options }: sql.config): string {
   return `${server}${instans}${avvikendePort}`;
 }
 
+/** Et navn til loggen. En skrivefeil i strengen kan gjøre passordet til en del av navnet. */
+const loggnavn = (navn: string): string =>
+  /^[\w.\\,-]*$/.test(navn) ? navn : '(ikke et gyldig navn)';
+
 /** Om tilkoblingen går til basen som rulles ut. Skriver tjeneren og basen til loggen. */
 function erBasenSomRullesUt(konfig: sql.config, miljoe: NodeJS.ProcessEnv): boolean {
   const ventet = { tjener: miljoe.SQL_SERVER_FQDN?.trim(), base: miljoe.SQL_DATABASE?.trim() };
@@ -79,8 +83,8 @@ function erBasenSomRullesUt(konfig: sql.config, miljoe: NodeJS.ProcessEnv): bool
     base.toLowerCase() !== ventet.base.toLowerCase()
   ) {
     loggAdvarsel('KOE_MIGRERING_TILKOBLING går til en annen base enn den som rulles ut', {
-      tjener,
-      base,
+      tjener: loggnavn(tjener),
+      base: loggnavn(base),
       ventet_tjener: ventet.tjener,
       ventet_base: ventet.base,
     });

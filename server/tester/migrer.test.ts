@@ -203,6 +203,20 @@ describe('kommandolinjeverktøyet uten SQL Server (#2683)', () => {
       30_000
     );
 
+    it.each([
+      ['basen', `Server=${TJENER};Database=koe Password=${hemmelighet}`],
+      ['tjeneren', `Server=;Password=${hemmelighet};Database=koe`],
+    ])(
+      'skriver ikke passordet når en skrivefeil gjør det til en del av %s',
+      async (_, tilkobling) => {
+        const p = kjoerUtrulling(tilkobling);
+        expect((await p.avsluttet).kode).toBe(1);
+        expect(p.utdata()).toContain('går til en annen base enn den som rulles ut');
+        expect(p.utdata()).not.toContain(hemmelighet);
+      },
+      30_000
+    );
+
     it('stopper når tjeneren og basen som rulles ut, ikke er kjent', async () => {
       const p = kjoerUtrulling(`Server=${TJENER};Database=koe`, { SQL_SERVER_FQDN: '' });
       expect((await p.avsluttet).kode).toBe(1);
