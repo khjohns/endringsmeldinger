@@ -1,7 +1,7 @@
 export const ssr = false;
 export const prerender = false;
 
-import { redirect, error } from '@sveltejs/kit';
+import { redirect } from '@sveltejs/kit';
 import { getSession } from '#lib/api/auth.ts';
 import { ApiError } from '#lib/api/client.ts';
 import { fjernAndresVentende } from '#lib/components/varden/ventende.ts';
@@ -24,6 +24,7 @@ export const load: LayoutLoad = async ({ url }) => {
     if (err instanceof ApiError && err.status === 401) {
       redirect(303, `/login?return_to=${encodeURIComponent(url.pathname + url.search)}`);
     }
-    error(503, 'Innlogging er midlertidig utilgjengelig. Prøv igjen senere.');
+    // Oppsettet viser feilsiden i stedet for siden, også når siden selv feiler.
+    return { user: null, innloggingenSvarerIkke: true };
   }
 };

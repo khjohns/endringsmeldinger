@@ -645,20 +645,40 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   `--ink-3`. Til høyre står `Sun`, `Moon` og `SunMoon` fra Lucide i 16 px, med navnet på
   hvert valg på radioknappen. Sporet og brikken følger knapperaden. På berøringsskjerm
   er hver trefflate 44 × 44 px.
+- **Meldingene har tre former** (oppdragsgiver 23.12, #3386, skissen
+  [meldingene.html](../docs/design/prototyper/meldingene.html)):
+  - **En status** sier at noe har skjedd, eller at noe er i veien nå. Den har ikon og
+    overskrift, og overskriften er den første setningen (`tekst` i `Melding`). Den har hake når
+    det gikk bra, og er rød når en feil eller en mangel stopper det brukeren gjør. Den leses opp
+    når den kommer.
+  - **En forklaring** forklarer det som står på siden. Den har ikke ikon, og har overskrift bare når
+    den gjelder hele saken eller sakslisten, eller har to lenker. Den leses ikke opp av seg selv.
+    Kommer den av det brukeren fyller ut, står den i en levende region som finnes fra før.
+  - **Hele siden** står når innholdet ikke kunne hentes (`Lastefeil`). Den har ikke ikon eller
+    rød kant, er venstrestilt og viser klokkeslettet for siste forsøk, ikke feilkoden.
+  - **Handlingen er en lenke** til slutt i meldingen, etter teksten, og høyst to. Lista over det
+    som mangler, har en lenke til hvert felt. Handlingen er en knapp bare når meldingen er hele
+    siden eller hele listen. Ber teksten brukeren gjøre noe siden kan gjøre, har meldingen lenken.
+    Står knappen rett ved meldingen fra før, gjentas den ikke.
+  - **Flere meldinger:** Det som nettopp skjedde, er én melding, med det siste som skjedde som
+    overskrift. To forklaringer på samme sted er én melding med et avsnitt til hver. En status og
+    en forklaring slås ikke sammen: statusen står øverst, en feil først, med 8 px mellom, og
+    teksten begynner på samme sted i begge (`underStatus`).
 - **En feil har én form** (oppdragsgiver 17.11, #2163, skissen
   [feilmeldingene.html](../docs/design/prototyper/feilmeldingene.html)). Det gjelder lista over det
   som mangler og en sending som feiler:
   - Kanten til venstre og ikonet er i `--danger`. Flaten er nøytral. Ikonet gjør at fargen aldri
-    står alene. En statusmelding har ikon, og en forklaring har det ikke (oppdragsgiver 23.12,
-    #3386).
+    står alene.
   - Tittelen i halvfet sier hva som skjedde, som «Brevet ble ikke sendt». Linja under sier hvorfor,
     og så hva parten kan gjøre, som en lenke eller et råd.
   - Visningen eier teksten for hver feilkode, og viser ikke serverens melding direkte.
   - Et usikkert utfall er ikke en feil. Kanten er i blekk, tittelen er «Vi vet ikke om brevet ble
     sendt», og knappen er «Prøv å sende igjen». Skjemaet for ny sak har egen tittel og tekst, om
     at saken kan være opprettet (U-12 i BF-05).
-  - Når brevet er sendt, står «Sendt <dato> kl. <tid>» over arket, ved lenken tilbake til saken,
-    og én linje under bekrefter det ([LV-U102](../docs/plans/vedtak.md#lv-u102)).
+  - Når brevet er sendt, står «Sendt <dato> kl. <tid>» over arket, ved lenken tilbake til saken
+    ([LV-U102](../docs/plans/vedtak.md#lv-u102)). Kvitteringen står under den og over arket, så
+    den synes uten å bla, og leveringen til Catenda står i samme melding (oppdragsgiver 23.12,
+    #3386).
   - En sak som ikke kan hentes, står på arket, innenfor kantene til arbeidsflaten, uten rød kant og
     uten ikon, som i skissen (oppdragsgiver 18.11). Arket er hele siden, så tittelen bærer beskjeden.
     Kan saken ikke leses fordi den ikke finnes eller parten ikke har tilgang, sier siden begge
@@ -1154,5 +1174,5 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   sakslisten, for TE, og ikke i topplinja, heller ikke i saken, skjemaene og brevkontrollen
   (#2992, i stedet for oppdragsgiver 13.11: «topplinja»).
 - **En melding om prøven**, som at et svar ikke kan gis i Varden, har en kant i
-  blekk (`--ink`) på `--surface-inset`, uten ikon («En feil har én form»). Den er ikke gul, fordi gult betyr utkast, og
+  blekk (`--ink`) på `--surface-inset`, uten ikon («Meldingene har tre former»). Den er ikke gul, fordi gult betyr utkast, og
   ikke rød, fordi den ikke er en feil.

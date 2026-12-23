@@ -57,3 +57,4 @@ export * from './innlegget';
 export * from './tidligeresvar';
 export * from './endringsordre';
 export * from './rapporten';
+export * from './feilsiden';

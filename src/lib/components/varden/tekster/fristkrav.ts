@@ -140,7 +140,7 @@ export const FRISTKRAV = haerdet({
   /** KA-U76, KA-U79: kjernens grunn når avvisningen av fristene ikke gjelder én rad (#2763 4b). */
   fristeneStrider: (grunn: string) => `Kravet ${grunn}. Rett fristene før du sender.`,
   ingenFristtabell:
-    'Fristtabellen for prosjektet kunne ikke hentes. Last saken på nytt for å velge en frist fra den.',
+    'Fristtabellen for prosjektet kunne ikke hentes. Du kan ikke velge en frist fra den nå.',
   manglerNavn: 'Skriv navnet kontrakten gir fristen.',
   manglerDager: 'Skriv et helt antall dager.',
   nullDager: 'Et krav på 0 dager er ikke et krav. Skriv dagene du krever.',

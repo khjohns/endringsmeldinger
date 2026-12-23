@@ -346,7 +346,7 @@ describe('rapportsiden (BF-53)', () => {
     expect(await screen.findByText(/Excel-fila ble ikke hentet/)).toBeTruthy();
     cleanup();
     const onproevIgjen = vi.fn();
-    vis({ rapport: null, feil: 'Fikk ikke svar', onproevIgjen });
+    vis({ rapport: null, feil: true, onproevIgjen });
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv igjen' }));
     expect(onproevIgjen).toHaveBeenCalledOnce();
   });

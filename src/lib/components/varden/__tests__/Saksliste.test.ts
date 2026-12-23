@@ -52,7 +52,7 @@ describe('Sakslisten i Varden', () => {
   });
 
   it('i en inaktiv kontrakt står meldingen, og ingen av partene får lenken til en ny sak (DL-U17 punkt 10)', () => {
-    const melding = /^Kontrakten er inaktiv\./;
+    const melding = 'Kontrakten er inaktiv';
     for (const part of ['TE', 'BH'] as const) {
       const vist = vis({ part, inaktiv: true, nyEndringsordre: '/p1/endringsordre' });
       expect(screen.getByText(melding)).toBeInTheDocument();
@@ -142,10 +142,10 @@ describe('Sakslisten i Varden', () => {
     cleanup();
 
     const proevIgjen = vi.fn();
-    vis({ feil: 'Serveren svarte med feilkode 500.', saker: [], onproevIgjen: proevIgjen });
+    vis({ feil: true, saker: [], onproevIgjen: proevIgjen });
     const feil = screen.getByRole('alert');
-    expect(within(feil).getByRole('heading', { name: 'Sakene kunne ikke lastes' })).toBeTruthy();
-    expect(feil.textContent).toContain('Teknisk melding: Serveren svarte med feilkode 500.');
+    expect(within(feil).getByRole('heading', { name: 'Sakene kunne ikke hentes' })).toBeTruthy();
+    expect(within(feil).getByText(/^Sist forsøkt kl\.\s\d{2}\.\d{2}\.$/)).toBeTruthy();
     await fireEvent.click(within(feil).getByRole('button', { name: 'Prøv igjen' }));
     expect(proevIgjen).toHaveBeenCalledOnce();
     cleanup();

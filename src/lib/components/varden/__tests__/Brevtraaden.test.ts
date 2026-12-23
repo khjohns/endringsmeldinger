@@ -280,6 +280,36 @@ describe('raden i tråden (#2560)', () => {
     expect(traad.queryByText(/[ad]\.pdf/)).toBeNull();
   });
 
+  // Kilde: system.md, «Meldingene har tre former»: statusen står øverst og forklaringen under (#3386).
+  it('den stansede leveringen står over forklaringen av en rettet dato', async () => {
+    const u = await utledning([PAABEROPELSE, FRISTKRAVET]);
+    const brev = brevene(u);
+    const { id } = brev[0]!;
+    const vedSvaret = [
+      {
+        det: { art: 'krav' as const, spor: 'frist' as Spor },
+        dato: '2026-10-08',
+        brev: brev[0]!,
+        rettetI: brev[1]!,
+      },
+    ];
+    render(Brevtraad, {
+      brev,
+      spor: 'frist' as Spor,
+      deler: brevtraaden(u),
+      dokumentasjon: [],
+      onles: () => {},
+      vist: null,
+      levering: new Map([[id, { levert: null, stanset: true }]]),
+      datoene: new Map([
+        [id, { lagtTil: [], flereVarslerEllerKrav: false, vedSvaret, retting: null }],
+      ]),
+    });
+    const stanset = screen.getByText('Leveringen til Catenda er stanset');
+    const forklaringen = screen.getByText(/^Da byggherren sendte svaret/);
+    expect(stanset.compareDocumentPosition(forklaringen)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('en rad viser antall vedlegg og ikke filnavnene, også når brevet er åpent (#2932, #3106)', async () => {
     const lukket = await traaden(() => null);
     expect(lukket.queryByRole('list', { name: /^Vedlegg/ })).toBeNull();

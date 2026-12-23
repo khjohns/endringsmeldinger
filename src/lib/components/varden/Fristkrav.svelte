@@ -28,6 +28,7 @@
   import { feltfeil, fokuser, iGruppen, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Melding from './Melding.svelte';
+  import Oppdatersiden from './Oppdatersiden.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Varselmaaten from './Varselmaaten.svelte';
@@ -982,7 +983,9 @@
     >
       <p class="dempet">{FRISTKRAV.fristerHjelp}</p>
       {#if kjernesak.kontraktsfrister === null}
-        <Melding art="feil" levende={false}>{FRISTKRAV.ingenFristtabell}</Melding>
+        <Melding art="feil" levende={false} tekst={FRISTKRAV.ingenFristtabell}>
+          {#snippet handling()}<Oppdatersiden {kjernesak} fokus={id('sp-frister')} />{/snippet}
+        </Melding>
       {/if}
       {#if forrige}<p class="dempet">{FRISTKRAV.trekkHjelp}</p>{/if}
       <!-- Ved fristene, ikke i hodet: trekket gjelder dem (oppdragsgiver 17.12 i #3064). -->
