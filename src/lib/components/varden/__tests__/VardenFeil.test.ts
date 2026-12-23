@@ -168,6 +168,39 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
   });
 
+  // Kilde: code-review 23.12 (#3384). Brevet i kontrollen er laget mot saken slik den er lastet, og
+  // skal ikke sendes mot en nyere versjon parten ikke har sett.
+  it('står en annen brevkontroll åpen når kvitteringen kommer, kan saken ikke lastes på nytt under den (#3380)', async () => {
+    const demosak = lagDemosak(START, 'te-har-mottatt-svaret', 'TE');
+    let svar!: (v: { event_id: string; versjon: number }) => void;
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockRejectedValue(new ApiError(0, 'Nettbrudd.')),
+      send: () => new Promise((ferdig) => (svar = ferdig)),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(screen.getAllByRole('button', { name: /^Godta svaret/ })[0]);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await fireEvent.click(screen.getByRole('button', { name: /^Manglende medvirkning/ }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Send innlegg' }));
+    await fireEvent.input(screen.getByLabelText('Tittel'), { target: { value: 'Et innlegg' } });
+    await fireEvent.input(screen.getByLabelText('Tekst'), { target: { value: 'Teksten.' } });
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]);
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+
+    svar({ event_id: 'brev-1', versjon: 9 });
+    expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: SAKEN.oppdater })).toBeNull();
+  });
+
   it('avvises et nytt brev mens et lagret brev mangler i saken, sier saken at det er et tidligere brev som er lagret (#3380)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     const kjernesak = lagKjernesak({

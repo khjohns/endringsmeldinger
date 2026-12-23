@@ -868,6 +868,7 @@
   // Kvitteringen gjelder brevet som mangler, så de står i samme melding (#3380).
   const iKvitteringen = $derived(
     melding?.art === 'sendt' &&
+      arbeid.art !== 'kontroll' &&
       !kvittertBrev &&
       (kjernesak.manglerBrev === 'sendt' || kjernesak.manglerBrev === 'lagtTil')
   );
