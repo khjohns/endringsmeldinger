@@ -12,12 +12,25 @@ import {
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
 import { akseptenStrider } from '../utledning/aksepten.ts';
-import { kravversjonenPaaDagen, svaretGjaldt } from '../utledning/gjeldende.ts';
+import { kravversjonenPaaDagen, svaretKunneGodtas } from '../utledning/gjeldende.ts';
+import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import type { Utledning } from '../utledning/typer.ts';
+import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
+import { FORBEHOLDET } from '../format/brevet.ts';
+import { dokumenterI } from '../format/leser.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
-import { foerDatoenIPaaberopelsen, varseletsDato } from './nyttelast.ts';
+import { foerDatoenIPaaberopelsen, kravsperren, varseletsDato } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { KRAVSPOR, SPOR, type Part, type Spor, type Varselhjemmel } from '../typer.ts';
+import {
+  KRAVSPOR,
+  SPOR,
+  type Krav,
+  type Kravspor,
+  type Part,
+  type Spor,
+  type Svar,
+  type Varselhjemmel,
+} from '../typer.ts';
 import { varsleneOgKraveneI } from './rettingen.ts';
 import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
 
@@ -198,14 +211,14 @@ export function tilbudteLagtTil(
 }
 
 /**
- * D-9 i BF-49, OV-U98: et svar i sporet var byggherrens gjeldende svar på dagen `dag`, og en aksept
+ * D-9 i BF-49, OV-U98: et svar i sporet kunne godtas på dagen `dag` (`svaretKunneGodtas`), og en aksept
  * av det strider ikke mot journalen (GR-U8, GR-U9). Utledningen leser det samme
  * (`registreringenStrider` og `akseptenStrider`).
  */
 const svarSomKanGodtas = (u: Utledning, spor: Spor, dag: string): boolean => {
   const utenVirkning = (id: string | null) => u.utenVirkning.some((x) => x.element === id);
   return [...u.spor[spor].svar, ...u.spor[spor].svarUtenforRekken].some(
-    (s) => svaretGjaldt(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null
+    (s) => svaretKunneGodtas(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null
   );
 };
 
@@ -219,3 +232,73 @@ const kravversjonGjaldt = (p: SakenPaaDagen, spor: Spor): boolean =>
 export function handlinger(u: Utledning, part: Part): string[] {
   return tilbudte(u, part).map((h) => h.noekkel);
 }
+
+/**
+ * KA-U92: det TE kan gjøre når partene er enige om byggherrens forrige svar i et kravspor: sende
+ * `innhold` som en ny kravversjon, trekke kravet, eller vente på et nytt svar fra byggherren. Da
+ * sier `grunn` det i svaret eller saken som er til hinder. `innhold` har formen til et lagret krav.
+ */
+export type Enighetsvei =
+  | { art: 'nytt_krav'; innhold: Record<string, unknown> }
+  | { art: 'trekk' }
+  | { art: 'nytt_svar'; grunn: 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 'sperret' };
+
+/**
+ * `Enighetsvei` etter standpunktene i `svar` på kravversjonen `besvart`, eller `null` når det
+ * gjeldende kravet alt er det byggherren godkjente. `krav` er kravversjonene i sporet.
+ */
+export type Sporsenighetsvei = (
+  svar: Svar,
+  besvart: Krav,
+  krav: readonly Krav[]
+) => Enighetsvei | null;
+
+/** Kravsporene med en vei til enighet. Vederlaget får sitt innslag i #1651. */
+const ENIGHETSVEI = {
+  frist: ENIGHETSVEI_I_FRISTEN,
+} satisfies Partial<Record<Kravspor, Sporsenighetsvei>>;
+
+/**
+ * KA-U92: det TE kan gjøre når partene er enige om byggherrens siste svar i sporet etter at TE har
+ * sendt en ny kravversjon, eller `null` når det ikke er noe slikt svar. Tekst under «Forbehold» i
+ * svarbrevet er et vilkår, og teksten tolkes ikke. Kan ikke kravet sendes eller trekkes, for
+ * eksempel fordi en forseringssak viser til avslaget (KA-U51 punkt 9), sender byggherren et nytt svar.
+ */
+export function enighetsveien(
+  u: Utledning,
+  spor: keyof typeof ENIGHETSVEI
+): (Enighetsvei & { svar: string }) | null {
+  const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
+  const naa = sakenNaa(u);
+  if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
+  if (forutsetninger({ type: 'krav', spor }, 'TE', naa) !== null) return null;
+  const besvart = krav.find((k) => k.id === sisteSvar.gjelder)!;
+  const vei = ENIGHETSVEI[spor](sisteSvar, besvart, krav);
+  if (vei === null) return null;
+  const nyttSvar = (grunn: Extract<Enighetsvei, { art: 'nytt_svar' }>['grunn']) =>
+    ({ art: 'nytt_svar', grunn, svar: sisteSvar.id }) as const;
+  if (vei.art === 'trekk' && forutsetninger({ type: 'trekke', spor }, 'TE', naa) !== null)
+    return nyttSvar('sperret');
+  if (vei.art === 'nytt_krav') {
+    if (sisteSvar.beslutningsgrunnlag.innsigelser_lest_med.length) return nyttSvar('innsigelse');
+    if (harForbehold(u, sisteSvar)) return nyttSvar('forbehold');
+    const dag = datoenDetBleSendt(u, gjeldendeKrav) ?? '';
+    // EO-U73 ledd 3: et lavere krav enn posten bekreftes når det sendes, og er ikke sperret.
+    const kravet = {
+      type: 'krav',
+      spor,
+      innhold: vei.innhold,
+      bekrefter_lavere_krav: true,
+    } as const;
+    if (kravsperren(kravet, naa, dag) !== null) return nyttSvar('sperret');
+  }
+  return { ...vei, svar: sisteSvar.id };
+}
+
+/** Svaret har punktet «Forbehold» i brevet, som gjelder hele svaret (KA-U87 punkt 1, LV-U81). */
+const harForbehold = (u: Utledning, svar: Svar): boolean =>
+  [...dokumenterI(u.journal)].some(
+    (d) =>
+      d.id === svar.dokument &&
+      !!d.brevtekst?.some((a) => a.punkt === FORBEHOLDET && a.gjelder === svar.id)
+  );

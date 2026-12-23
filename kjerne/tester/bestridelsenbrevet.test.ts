@@ -43,6 +43,21 @@ const avsnittene = (journal: readonly Journalrad[]): string[] =>
     ((r.data.brevtekst ?? []) as { laast?: string }[]).flatMap((a) => (a.laast ? [a.laast] : []))
   );
 
+const linjene = (journalene: ReadonlyMap<string, readonly Journalrad[]>, sak: string): string[] =>
+  avsnittene(journalene.get(sak)!).flatMap((a) => a.split('\n'));
+
+const bevissaken = (id: string): Forloep => MAALMODELL.forlop.find((f) => f.id === id)!;
+
+/** Forløpet med feltene i `endret` i hver post i endringsordren i steg `TIL_EO_20`. */
+const medSisteEndringsordre = (forloep: Forloep, endret: Record<string, unknown>): Forloep => ({
+  ...forloep,
+  steg: forloep.steg.map((s, i) =>
+    i === TIL_EO_20 - 1
+      ? { ...s, poster: (s.poster as Record<string, unknown>[]).map((p) => ({ ...p, ...endret })) }
+      : s
+  ),
+});
+
 describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
   it('brevet med påberopelsen meddeler utsagnet KOE-en bestrider, og brevet med endringsordren det står i (EO-U54, EO-U55)', async () => {
     const j = await kjeden();
@@ -51,101 +66,325 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
     );
   });
 
-  it('posten som erstatter, sier hva den erstatter og tillegget mot det (EO-U57)', async () => {
-    const tekst = avsnittene((await kjeden()).get('EO-20')!).join('\n');
-    expect(tekst).toContain(
-      'Posten erstatter V1 i endringsordre EO-14, som totalentreprenøren bestrider i sak KOE-20.'
+  it('posten som erstatter, sier hva den erstatter, hva den blir og forskjellen (EO-U57, EO-U73 ledd 2)', async () => {
+    const linjer = linjene(await kjeden(), 'EO-20');
+    expect(linjer).toContain(
+      'Posten erstatter V1 i endringsordre EO-14. Totalentreprenøren bestrider det i sak KOE-20.'
     );
-    expect(tekst).toContain('Tillegget mot det posten erstatter, er 60\u00a0000\u00a0kr.');
+    expect(linjer).toContain(
+      'Posten blir 240\u00a0000\u00a0kr. Det er 60\u00a0000\u00a0kr mer enn før.'
+    );
   });
 
-  it('posten som erstatter med en annen oppgjørsform, sier hva den erstatter, men ikke noe tillegg (EO-U57, EO-U60)', async () => {
-    const steg = KJEDEN.steg.map((s, i) =>
-      i === TIL_EO_20 - 1 && s.handling === 'utstede_endringsordre'
-        ? {
-            ...s,
-            poster: (s.poster as Record<string, unknown>[]).map((p) => ({
-              ...p,
-              oppgjoersform: 'enhetspriser',
-            })),
-          }
-        : s
+  it('posten som erstatter med en annen oppgjørsform, sier hva den erstatter, men ikke forskjellen (EO-U57, EO-U60)', async () => {
+    const linjer = linjene(
+      await kjeden(medSisteEndringsordre(KJEDEN, { oppgjoersform: 'enhetspriser' })),
+      'EO-20'
     );
-    const tekst = avsnittene((await kjeden({ ...KJEDEN, steg })).get('EO-20')!).join('\n');
-    expect(tekst).toContain(
-      'Posten erstatter V1 i endringsordre EO-14, som totalentreprenøren bestrider i sak KOE-20.'
+    expect(linjer).toContain(
+      'Posten erstatter V1 i endringsordre EO-14. Totalentreprenøren bestrider det i sak KOE-20.'
     );
-    expect(tekst).not.toContain('Tillegget');
+    expect(linjer.join('\n')).not.toContain('enn før');
   });
 
-  describe('tillegget for gruppen når flere poster eller avslag erstatter (EO-U61)', () => {
-    /** Linjene i brevet med EO-2, siste steg i bevis-saken. */
-    const eo2 = async (id: string) => {
-      const forloep = MAALMODELL.forlop.find((f) => f.id === id)!;
-      return avsnittene((await kjeden(forloep, forloep.steg.length)).get('EO-2')!).flatMap((a) =>
-        a.split('\n')
+  it('posten om fristen som erstatter, sier dagene per frist og forskjellen (EO-U73 ledd 2)', async () => {
+    const forloep = bevissaken('F-3175-K7');
+    expect(linjene(await kjeden(forloep, forloep.steg.length), 'EO-30')).toContain(
+      'Fristforlengelsen blir 25 dager for frist 2 Overtakelse. Det er 5 dager mer enn før.'
+    );
+  });
+
+  describe('det samlede oppgjøret når flere poster erstatter (EO-U61, EO-U73 ledd 2)', () => {
+    /** Det brevet med EO-2, siste steg i bevis-saken, sier at postene blir. */
+    const blir = async (id: string) =>
+      linjene(await kjeden(bevissaken(id), bevissaken(id).steg.length), 'EO-2').filter((a) =>
+        / (blir|står som før)/.test(a)
       );
+
+    it('to poster på 160 000 og 70 000 kr erstatter V1 på 180 000 kr (F-3175-K3)', async () => {
+      expect(await blir('F-3175-K3')).toEqual([
+        'Det samlede oppgjøret for V1 i endringsordre EO-1 blir 230\u00a0000\u00a0kr. Det er 50\u00a0000\u00a0kr mer enn før.',
+      ]);
+    });
+
+    it('en post på 160 000 kr og et avslag mot V1 på 180 000 kr: posten blir 20 000 kr mindre, og brevet sier ikke at V1 står (F-3175-K8)', async () => {
+      expect(await blir('F-3175-K8')).toEqual([
+        'Posten blir 160\u00a0000\u00a0kr. Det er 20\u00a0000\u00a0kr mindre enn før.',
+      ]);
+    });
+
+    it('en post uten samlet beløp gir ikke noe samlet oppgjør (F-3175-K9)', async () => {
+      expect(await blir('F-3175-K9')).toEqual([]);
+    });
+
+    it('V7 erstatter V1 og V2, og V8 erstatter V2: 210 000 mot 180 000 kr (F-3175-K10)', async () => {
+      expect(await blir('F-3175-K10')).toEqual([
+        'Det samlede oppgjøret for V1 i endringsordre EO-1 og V2 i endringsordre EO-1 blir 210\u00a0000\u00a0kr. Det er 30\u00a0000\u00a0kr mer enn før.',
+      ]);
+    });
+  });
+
+  describe('endringsordren som gjør opp et bestridt fradrag på 100 000 kr (EO-U63, EO-U73)', () => {
+    const fradraget = bevissaken('F-3175-4');
+    const eo41 = async (forloep: Forloep) => linjene(await kjeden(forloep), 'EO-41');
+
+    it.each([
+      [
+        100_000,
+        'Fradraget blir 100\u00a0000\u00a0kr. Det er det samme som før, og ikke et nytt fradrag.',
+      ],
+      [70_000, 'Fradraget blir 70\u00a0000\u00a0kr. Det er 30\u00a0000\u00a0kr mindre enn før.'],
+      [120_000, 'Fradraget blir 120\u00a0000\u00a0kr. Det er 20\u00a0000\u00a0kr større enn før.'],
+    ])('et nytt fradrag på %i kr sier hva det blir og forskjellen', async (beloep, setningen) => {
+      expect(await eo41(medSisteEndringsordre(fradraget, { beloep: -beloep }))).toContain(
+        setningen
+      );
+    });
+
+    it('et avslag sier at fradraget står', async () => {
+      const linjer = await eo41({
+        ...fradraget,
+        steg: fradraget.steg.map((s, i) =>
+          i === TIL_EO_20 - 1
+            ? { ...s, poster: undefined, avslag: [{ navn: 'A8', gjelder: 'K7-v#P1' }] }
+            : s
+        ),
+      });
+      expect(linjer).toContain('V2 i endringsordre EO-40 står som før.');
+    });
+  });
+
+  describe('kravet og svaret på det mot postene som står (EO-U73 ledd 1 og 2)', () => {
+    const post = (navn: string, beloep: number | null, mer = {}) => ({
+      spor: 'vederlag',
+      gjelder: [],
+      oppgjoersform: 'tilbud',
+      omtale: `Arbeidet i ${navn}.`,
+      navn,
+      ...(beloep === null ? {} : { beloep }),
+      ...mer,
+    });
+    const v1 = post('V1', 180_000);
+    const f1 = {
+      spor: 'frist',
+      gjelder: [],
+      frister: [{ frist_id: 1, dager: 20 }],
+      omtale: 'Arbeidet i F1.',
+      navn: 'F1',
+    };
+    const utstedt = (sak: string, omfatter: string[], poster: object[]) => ({
+      handling: 'utstede_endringsordre',
+      sak,
+      sakstittel: `Endringsordren ${sak}`,
+      omfatter,
+      beskrivelse: 'Endringen byggherren pålegger.',
+      poster,
+    });
+    const bestridelsen = (utsagn: string[]) => ({
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'forhold',
+      navn: 'K2-g',
+      underkategori: 'endringsordre',
+      bestrider: { sak: 'EO-1', utsagn },
+    });
+    const vederlaget = (...kravposter: object[]) => ({ spor: 'vederlag', kravposter });
+    const fristkravet = { spor: 'frist', frister: [{ frist_id: 1, dager: 40 }] };
+    const dagene = (dager: number) => ({
+      spor: 'frist',
+      varsel_i_tide: true,
+      spesifisering_i_tide: true,
+      hindring: true,
+      dager,
+    });
+
+    it('to fristposter som erstatter den samme posten, har én setning per frist, med summen av dagene (EO-U59 regel 8)', async () => {
+      const frist = (fristId: number, dager: number) => ({ frist_id: fristId, dager });
+      const steg = [
+        utstedt('EO-1', [], [{ ...f1, frister: [frist(1, 20), frist(2, 5)] }]),
+        bestridelsen(['F1']),
+        {
+          handling: 'krav',
+          sak: 'KOE-2',
+          navn: 'K2-x',
+          spor: 'frist',
+          frister: [frist(1, 40), frist(2, 5)],
+        },
+        utstedt(
+          'EO-2',
+          ['KOE-2'],
+          [
+            { ...f1, navn: 'F2', gjelder: ['K2-x'], frister: [frist(1, 25)] },
+            { ...f1, navn: 'F3', erstatter: ['F1'], frister: [frist(1, 10), frist(2, 5)] },
+          ]
+        ),
+      ] as Forloep['steg'];
+      const saker = ['EO-1', 'KOE-2', 'EO-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
+      const linjer = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'EO-2');
+      const setning = (dager: number, navn: string, forskjellen: string) =>
+        `Det samlede oppgjøret for F1 i endringsordre EO-1 blir ${dager} dager for frist ${navn}. ${forskjellen}`;
+      expect(linjer.filter((l) => / blir /.test(l))).toEqual([
+        setning(35, '2 Overtakelse', 'Det er 15 dager mer enn før.'),
+        setning(5, '3 Mekanisk ferdigstillelse', 'Det er det samme som før.'),
+      ]);
+    });
+
+    it('kravposten uten beløp sier hvilken av de bestridte postene den gjelder (EO-U75)', async () => {
+      const regning = { oppgjoersform: 'regningsarbeid' };
+      const steg = [
+        utstedt('EO-1', [], [v1, post('V2', 50_000)]),
+        bestridelsen(['V1', 'V2']),
+        {
+          handling: 'krav',
+          sak: 'KOE-2',
+          navn: 'K2-x',
+          ...vederlaget({ bestrider: 'V1', ...regning }, { bestrider: 'V2', ...regning }),
+        },
+      ] as Forloep['steg'];
+      const saker = ['EO-1', 'KOE-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
+      const teksten = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'KOE-2').join(
+        '\n'
+      );
+      expect(teksten).toMatch(
+        /P1[^]*Gjelder\s+V1 i endringsordre EO-1[^]*P2[^]*Gjelder\s+V2 i endringsordre EO-1/
+      );
+    });
+
+    /** Setningene i kravet og svaret i KOE-2, som bestrider `poster` i EO-1. */
+    const setningene = async (poster: { navn: string }[], krav: object, svar: object) => {
+      const steg = [
+        utstedt('EO-1', [], poster),
+        bestridelsen(poster.map((p) => p.navn)),
+        { handling: 'krav', sak: 'KOE-2', navn: 'K2-x', ...krav },
+        {
+          handling: 'brev',
+          sak: 'KOE-2',
+          navn: 'S2',
+          svar: [
+            { spor: 'forhold', navn: 'S2-g', resultat: 'godkjent' },
+            { navn: 'S2-x', ...svar },
+          ],
+        },
+      ] as Forloep['steg'];
+      const saker = ['EO-1', 'KOE-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
+      const linjer = linjene(await kjeden({ ...KJEDEN, saker, steg }, steg.length), 'KOE-2');
+      return linjer.filter((l) => /^Med .+ blir | står som før\.$/.test(l));
     };
 
-    it('to poster på 160 000 og 70 000 kr som erstatter V1 på 180 000 kr, gir ett tillegg på 50 000 kr for gruppen (F-3175-K3)', async () => {
-      const tekst = await eo2('F-3175-K3');
-      expect(tekst.filter((a) => a.startsWith('Tillegget'))).toEqual([
-        'Tillegget samlet for det som erstatter V1 i endringsordre EO-1, er 50\u00a0000\u00a0kr.',
+    const kravetsSetning =
+      'Med kravet blir V1 i endringsordre EO-1 300\u00a0000\u00a0kr. Det er 120\u00a0000\u00a0kr mer enn før.';
+
+    it.each([
+      ['avslag', { vurdering: 'avslaatt' }, 'V1 i endringsordre EO-1 står som før.'],
+      [
+        '240 000 kr',
+        { vurdering: 'delvis', godkjent_belop: 240_000 },
+        'Med byggherrens svar blir V1 i endringsordre EO-1 240\u00a0000\u00a0kr. Det er 60\u00a0000\u00a0kr mer enn før.',
+      ],
+      [
+        'at posten skal bli 0 kr',
+        { vurdering: 'delvis', godkjent_belop: 0, blir_null: true },
+        'Med byggherrens svar blir V1 i endringsordre EO-1 0\u00a0kr. Det er 180\u00a0000\u00a0kr mindre enn før.',
+      ],
+    ])('krav på 300 000 kr mot V1 på 180 000 kr, og svaret er %s', async (_, svar, setningen) => {
+      expect(
+        await setningene([v1], vederlaget({ belop: 300_000 }), { spor: 'vederlag', ...svar })
+      ).toEqual([kravetsSetning, setningen]);
+    });
+
+    it('krav på 40 000 kr mot et fradrag på 100 000 kr er det som kommer i tillegg (EO-U58)', async () => {
+      const svar = { spor: 'vederlag', vurdering: 'delvis', godkjent_belop: 20_000 };
+      expect(await setningene([post('V1', -100_000)], vederlaget({ belop: 40_000 }), svar)).toEqual(
+        [
+          'Med kravet blir fradraget i V1 i endringsordre EO-1 60\u00a0000\u00a0kr. Det er 40\u00a0000\u00a0kr mindre enn før.',
+          'Med byggherrens svar blir fradraget i V1 i endringsordre EO-1 80\u00a0000\u00a0kr. Det er 20\u00a0000\u00a0kr mindre enn før.',
+        ]
+      );
+    });
+
+    it.each([
+      ['F1', 'F2', 'F2 i endringsordre EO-1 står som før.'],
+      [
+        'F1',
+        null,
+        'Med byggherrens svar blir fristforlengelsen 5 dager for frist 3 Mekanisk ferdigstillelse. Det er det samme som før.',
+      ],
+    ])(
+      'kravet om den ene fristen er avslått, og dagene i %s og %s står (EO-U73 ledd 1)',
+      async (_, egenPost, siste) => {
+        const frist = (fristId: number, dager: number) => ({ frist_id: fristId, dager });
+        const poster = egenPost
+          ? [f1, { ...f1, navn: egenPost, frister: [frist(2, 5)] }]
+          : [{ ...f1, frister: [frist(1, 20), frist(2, 5)] }];
+        const krav = { spor: 'frist', frister: [frist(1, 40), frist(2, 10)] };
+        const svar = { ...dagene(0), frister: [{ dager: 30 }, { dager: 0 }] };
+        expect((await setningene(poster, krav, svar)).slice(-2)).toEqual([
+          'Med byggherrens svar blir fristforlengelsen 30 dager for frist 2 Overtakelse. Det er 10 dager mer enn før.',
+          siste,
+        ]);
+      }
+    );
+
+    it('to poster får hver sin setning, og posten der kravet er avslått, står (EO-U75)', async () => {
+      const kravposter = [
+        { belop: 300_000, bestrider: 'V1' },
+        { belop: 80_000, bestrider: 'V2' },
+      ];
+      const svar = {
+        spor: 'vederlag',
+        kravposter: [
+          { post: 'P1', vurdering: 'godkjent' },
+          { post: 'P2', vurdering: 'avslaatt' },
+        ],
+      };
+      expect(await setningene([v1, post('V2', 50_000)], vederlaget(...kravposter), svar)).toEqual([
+        kravetsSetning,
+        'Med kravet blir V2 i endringsordre EO-1 80\u00a0000\u00a0kr. Det er 30\u00a0000\u00a0kr mer enn før.',
+        'Med byggherrens svar blir V1 i endringsordre EO-1 300\u00a0000\u00a0kr. Det er 120\u00a0000\u00a0kr mer enn før.',
+        'V2 i endringsordre EO-1 står som før.',
       ]);
     });
 
-    it('et avslag i gruppen teller 0 kr: en post på 160 000 kr og et avslag mot V1 på 180 000 kr gir −20 000 kr (F-3175-K8)', async () => {
-      const tekst = await eo2('F-3175-K8');
-      expect(tekst.filter((a) => a.startsWith('Tillegget'))).toEqual([
-        'Tillegget samlet for det som erstatter V1 i endringsordre EO-1, er −20\u00a0000\u00a0kr.',
+    it('en post på regningsarbeid har ikke noe beløp å regne fra, og står når kravet avslås', async () => {
+      const uten = post('V1', null, { oppgjoersform: 'regningsarbeid' });
+      expect(
+        await setningene([uten], vederlaget({ belop: 90_000 }), {
+          spor: 'vederlag',
+          vurdering: 'avslaatt',
+        })
+      ).toEqual(['V1 i endringsordre EO-1 står som før.']);
+    });
+
+    it('et svar som avslår prinsipalt og godkjenner 250 000 kr subsidiært, sier at posten står (KA-U88)', async () => {
+      const svar = {
+        spor: 'vederlag',
+        produktivitet: {
+          varslet_i_tide: false,
+          begrenset_belop: 0,
+          vurdering: 'delvis',
+          godkjent_belop: 250_000,
+        },
+      };
+      expect(
+        await setningene(
+          [{ ...v1, saerskilt: 'produktivitet' } as typeof v1],
+          { spor: 'vederlag', produktivitet: 300_000 },
+          svar
+        )
+      ).toEqual([kravetsSetning, 'V1 i endringsordre EO-1 står som før.']);
+    });
+
+    it.each([
+      [
+        30,
+        'Med byggherrens svar blir fristforlengelsen 30 dager for frist 2 Overtakelse. Det er 10 dager mer enn før.',
+      ],
+      [0, 'F1 i endringsordre EO-1 står som før.'],
+    ])('krav på 40 dager mot F1 på 20 dager, og svaret er %i dager', async (dager, setningen) => {
+      expect(await setningene([f1], fristkravet, dagene(dager))).toEqual([
+        'Med kravet blir fristforlengelsen 40 dager for frist 2 Overtakelse. Det er 20 dager mer enn før.',
+        setningen,
       ]);
-    });
-
-    it('en post uten samlet beløp i gruppen gir ikke noe tillegg (F-3175-K9)', async () => {
-      const tekst = (await eo2('F-3175-K9')).join('\n');
-      expect(tekst).toContain(
-        'Posten erstatter V1 i endringsordre EO-1, som totalentreprenøren bestrider i sak KOE-2.'
-      );
-      expect(tekst).not.toContain('Tillegget');
-    });
-
-    it('grupper som overlapper, slås sammen: V7 erstatter V1 og V2, V8 erstatter V2, og tillegget er 210 000 mot 180 000 kr (F-3175-K10)', async () => {
-      const tekst = await eo2('F-3175-K10');
-      expect(tekst.filter((a) => a.startsWith('Tillegget'))).toEqual([
-        'Tillegget samlet for det som erstatter V1 i endringsordre EO-1 og V2 i endringsordre EO-1, er 30\u00a0000\u00a0kr.',
-      ]);
-    });
-  });
-
-  describe('fradraget som erstatter et bestridt fradrag (EO-U63)', () => {
-    const fradraget = MAALMODELL.forlop.find((f) => f.id === 'F-3175-4')!;
-    /** Linjene i brevet med EO-41 når fradraget som erstatter, har `beloep`. */
-    const eo41 = async (beloep: number) => {
-      const steg = fradraget.steg.map((s, i) =>
-        i === 5 && s.handling === 'utstede_endringsordre'
-          ? {
-              ...s,
-              poster: (s.poster as Record<string, unknown>[]).map((p) => ({ ...p, beloep })),
-            }
-          : s
-      );
-      return avsnittene(
-        (await kjeden({ ...fradraget, steg }, fradraget.steg.length)).get('EO-41')!
-      ).flatMap((a) => a.split('\n'));
-    };
-
-    it('et fradrag med samme beløp som det bestridte, sier at fradraget står og ikke er et nytt fradrag', async () => {
-      const linjer = await eo41(-100000);
-      expect(linjer).toContain(
-        'Fradraget i V2 i endringsordre EO-40 står. Dette er ikke et nytt fradrag.'
-      );
-      expect(linjer).toContain('Tillegget mot det posten erstatter, er 0\u00a0kr.');
-    });
-
-    it('et fradrag med et annet beløp sier ikke at fradraget står', async () => {
-      const linjer = await eo41(-70000);
-      expect(linjer.join('\n')).not.toContain('står.');
-      expect(linjer).toContain('Tillegget mot det posten erstatter, er 30\u00a0000\u00a0kr.');
     });
   });
 

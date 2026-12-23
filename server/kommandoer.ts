@@ -205,6 +205,12 @@ export interface Kommando {
 /** Summen av innholdet, uavhengig av rekkefølgen på nøklene: samme sum som oppdragene (#792 punkt 4). */
 export const kommandosum = sjekksum;
 
+/** Utgaven av kjernen og reglene serveren skriver raden med (#3283). */
+const medKjerneutgaven = (r: sql.Request): sql.Request =>
+  r
+    .input('projeksjonsversjon', sql.Int, KJERNE.projeksjonsversjon)
+    .input('regelversjon', sql.Int, KJERNE.regler.versjon);
+
 /** Innholdet i `sak_opprettet` som kjernen har godtatt. */
 export interface Innhold {
   format: number;
@@ -341,7 +347,7 @@ export async function opprettSak<A>(
         throw new SkrivingAvvist('Bare totalentreprenøren oppretter en sak.');
       const { format } = vurdert;
       const data = JSON.stringify(vurdert.data);
-      const svar = await foresp()
+      const svar = await medKjerneutgaven(foresp())
         .input('format', sql.Int, format)
         .input('data', sql.NVarChar(sql.MAX), data)
         .input('kommando_id', sql.NVarChar(4000), kommando.id)
@@ -781,7 +787,7 @@ async function skrivSakOpprettet(
   kommando: Kommando,
   opprettet: Journalrad
 ): Promise<void> {
-  await foresp()
+  await medKjerneutgaven(foresp())
     .input('format', sql.Int, opprettet.format)
     .input('data', sql.NVarChar(sql.MAX), JSON.stringify(opprettet.data))
     .input('kommando_id', sql.NVarChar(4000), kommando.id)
@@ -982,7 +988,7 @@ async function skrivHenvisningene(
       KJERNE
     );
     kontrollerRad(rad, null, kontekst, h.sakId, forventet, tidspunkt);
-    await foresp()
+    await medKjerneutgaven(foresp())
       .input('sak_id', sql.NVarChar(36), h.sakId)
       .input('forventet_versjon', sql.Int, forventet)
       .input('event_id', sql.NVarChar(4000), rad.event_id)
@@ -1022,7 +1028,7 @@ async function skrivOgBind(
   const harKode = sakskode.tildelt || loepenummerFor(rad, sakskode) !== null;
   const oppdrag = godtatt.oppdrag({ ...maal, mapper: saksmapper(sakskode, harKode) });
   kontrollerRad(rad, oppdrag, kontekst, sakId, forventet, tidspunkt);
-  await foresp()
+  await medKjerneutgaven(foresp())
     .input('sak_id', sql.NVarChar(36), sakId)
     .input('forventet_versjon', sql.Int, forventet)
     .input('event_id', sql.NVarChar(4000), rad.event_id)

@@ -5,9 +5,9 @@ export const FORHOLDSSVAR = haerdet({
   // endring», med henvisningen dempet. Brevet har kjernens overskrift.
   varselTittel: 'Varselet om endring (punkt 32.2)',
   forholdTittel: 'Forholdet',
-  // Radene ved varselet når varselet har en egen rettet dato (`SKJEMA.datorader`).
+  // Radene ved varselet når varselet er et annet enn påberopelsen svaret gjelder (`SKJEMA.datorader`).
   paaberopelsenSendt: 'Påberopelsen sendt',
-  tidTilPaaberopelsen: 'Tid til påberopelsen',
+  tidTilVarselet: 'Tid til varselet',
   varselSpoersmaal: 'Gjør du gjeldende at varselet kom for sent?',
   varselNei: 'Nei',
   varselJa: 'Ja, varselet kom for sent',

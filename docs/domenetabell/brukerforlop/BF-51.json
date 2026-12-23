@@ -277,6 +277,11 @@
       "dato": "2026-12-22",
       "forhold": "#3224",
       "hva": "Kjernen tar imot varslene etter punkt 34.1.2 og 34.1.3 i kravet (G-14, G-15). Vederlagskravet i forløpet oppgir et varsel etter punkt 34.1.2 gitt før."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3224, #3228",
+      "hva": "Skjemaet i saksruta sender varslene gitt før i kravet (G-14–G-16), og ?varsler i demoruta er fjernet. Varselet alene og kravet i vederlaget har hvert sitt utkast (U-8)."
     }
   ]
 }

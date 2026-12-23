@@ -96,6 +96,61 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/blankett-soek-te.png` });
     },
   },
+  'varsel-32-2-utenfor': {
+    tittel: 'Endret fundamentering i akse 4',
+    formaal:
+      '#1600: svaret på forholdet når totalentreprenøren har lagt til et varsel etter punkt 32.2 sendt utenfor løsningen (VS-U86 punkt 6 og 10): datoene i skjemaet, og varselet i brevkontrollen og i det sendte svaret.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren ga pålegg om en annen fundamentering.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'forhold',
+        sendt: '2026-09-18',
+        korrespondansetype: 'e_post',
+        navn: 'V1',
+      },
+    ],
+    async iNettleseren({ bh, saksrute, ut }) {
+      const omVarselet = /varselet i totalentreprenørens e-post av 18\. september 2026 kom for sent/;
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'Ja, varselet kom for sent' }).check();
+      await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
+      await bh.getByRole('textbox', { name: /Varselet punkt\s32\.2/ }).fill('E-posten kom for sent.');
+      await bh.getByRole('textbox', { name: /Byggherrens svar/ }).fill('Arbeidet er en del av kontrakten.');
+      await bh.screenshot({ path: `${ut}/varsel-32-2-skjema-bh.png`, fullPage: true });
+      await bh.setViewportSize({ width: 390, height: 844 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-skjema-bh-390.png`, fullPage: true });
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor({ timeout: 30_000 });
+      await bh.getByText(omVarselet).first().waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-kontroll-bh.png`, fullPage: true });
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).click({ timeout: 30_000 });
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: /^Send nytt svar/ }).first().click({ timeout: 30_000 });
+      await bh.getByRole('radio', { name: 'Nei', exact: true }).check();
+      await bh.getByRole('radio', { name: 'Avslår', exact: true }).check();
+      await bh.getByRole('textbox', { name: /Byggherrens svar/ }).fill('Arbeidet er en del av kontrakten.');
+      await bh.screenshot({ path: `${ut}/varsel-32-2-revisjon-skjema-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await bh.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-revisjon-kontroll-bh.png`, fullPage: true });
+      await bh.getByRole('button', { name: 'Send til totalentreprenøren', exact: true }).click();
+      await bh.getByRole('button', { name: 'Tilbake til saken' }).click({ timeout: 30_000 });
+      await bh.getByRole('button', { name: /^Send nytt svar/ }).first().waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/varsel-32-2-revisjon-sendt-bh.png`, fullPage: true });
+    },
+  },
   'blankett-fristen': {
     tittel: 'Endret fundamentering i akse E',
     formaal:
@@ -498,6 +553,102 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
       await skjemaet('Oppdater påberopelse', 'ny-paaberopelse-te');
       await skjemaet(/^Korriger datoen/, 'korrigering-te');
+    },
+  },
+  'varslene-gitt-foer': {
+    tittel: 'Forsinkede tegninger for kabelbroen i plan 2',
+    formaal:
+      '#3224: totalentreprenøren oppgir i kravskjemaet at varslene etter punkt 34.1.2, 34.1.3 og 34.4 er gitt før, retter samme fil oppgitt med to datoer, og sender kravet med dokumentene.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Byggherren leverte tegningene for kabelbroen i plan 2 tre uker etter avtalt tid.',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const iDag = new Date().toISOString().slice(0, 10);
+      const iGaar = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+      const smalt = async (fil: string) => {
+        await te.screenshot({ path: `${ut}/${fil}.png`, fullPage: true });
+        await te.setViewportSize({ width: 390, height: 844 });
+        await te.screenshot({ path: `${ut}/${fil}-390.png`, fullPage: true });
+        await te.setViewportSize({ width: 1440, height: 900 });
+      };
+      const varslene = te.getByRole('region', { name: 'Varslene' });
+      const raden = (navn: string) =>
+        varslene.getByRole('listitem').filter({ has: te.getByRole('heading', { name: navn }) });
+      const hoved = raden('Varsel om vederlagsjustering');
+      const saerskilt = raden('Varsel om særskilt vederlagsjustering');
+      const regning = raden('Varsel før regningsarbeidet settes i gang');
+      const ferdig = (hvor: Side) => hvor.getByRole('button', { name: 'Ferdig' }).click();
+      const gittFoer = (hvor: Side) =>
+        hvor.getByRole('button', { name: 'Varselet er gitt før' }).click();
+      async function dokumentet(hvor: Side, type: string, dato: string, fil: string) {
+        await hvor.getByRole('radio', { name: type, exact: true }).check();
+        await hvor.getByLabel('Datoen det ble sendt').fill(dato);
+        await hvor.getByLabel('Kort beskrivelse av varselet').fill(`Varslet i ${fil}`);
+        await hvor.locator('input[type=file]').setInputFiles({
+          name: fil,
+          mimeType: 'application/pdf',
+          buffer: Buffer.from(`%PDF-1.4\n% ${fil}\n%%EOF\n`),
+        });
+        await hvor.getByRole('button', { name: new RegExp(fil) }).first().waitFor();
+      }
+
+      await te.goto(saksrute);
+      await te
+        .getByRole('button', { name: 'Send krav om vederlagsjustering' })
+        .click({ timeout: 30_000 });
+      await te.getByLabel('Beskrivelse av posten').fill('Flytting av kabelbroen');
+      await te.getByRole('radio', { name: /^Regningsarbeid/ }).check();
+      await te.getByRole('button', { name: 'Ferdig' }).first().click();
+      await te.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' }).click();
+      const posten = te.getByRole('region', { name: /^Særskilt vederlagsjustering/ });
+      await posten.getByRole('radio', { name: /^Fast sum/ }).check();
+      await posten.getByRole('textbox').first().fill('40000');
+      await ferdig(posten);
+
+      await gittFoer(regning);
+      await dokumentet(regning, 'Møtereferat', iDag, 'referat.pdf');
+      await smalt('varselet-aapent-te');
+      await ferdig(regning);
+      await hoved.getByText(/regnes også som varsel/).waitFor();
+      await smalt('varselet-ferdig-te');
+
+      // Samme fil med en annen dato: kjernen avviser det, og skjemaet sier det ved dokumentet.
+      await gittFoer(saerskilt);
+      await saerskilt.getByRole('radio', { name: 'I et annet dokument' }).check();
+      await dokumentet(saerskilt, 'Møtereferat', iGaar, 'referat.pdf');
+      await ferdig(saerskilt);
+      await saerskilt.getByText(/^Dokumentet er også oppgitt/).waitFor();
+      await smalt('samme-fil-ulik-dato-te');
+      await saerskilt.getByRole('radio', { name: /^Møtereferatet av/ }).check();
+      await ferdig(saerskilt);
+      await hoved.getByRole('button', { name: 'Varselet er gitt i et annet dokument' }).click();
+      await hoved.getByRole('radio', { name: 'I et annet dokument' }).check();
+      await dokumentet(hoved, 'E-post', iDag, 'epost.pdf');
+      await ferdig(hoved);
+      await smalt('varslene-ferdige-te');
+
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      const kontrollert = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+      await kontrollert.waitFor({ timeout: 30_000 });
+      await smalt('varslene-brevet-te');
+      await kontrollert.check();
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor({ timeout: 30_000 });
+      await smalt('varslene-sendt-te');
+      await te.goto(saksrute);
+      await te.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
+      await smalt('varslene-traaden-te');
+      await bh.goto(saksrute);
+      await bh.getByRole('list', { name: /^Brevene/ }).waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/varslene-traaden-bh.png`, fullPage: true });
     },
   },
   'fristen-faar-nytt-navn': {

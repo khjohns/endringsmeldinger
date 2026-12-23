@@ -258,6 +258,8 @@ export type Kommando = (
       forbehold?: string;
       /** EO-U54, EO-U55: utsagnene i en endringsordre den første påberopelsen bestrider. */
       bestrider?: Bestrider;
+      /** EO-U73 ledd 3: kravet skal være lavere enn posten eller dagene som står. */
+      bekrefter_lavere_krav?: true;
     } & Registrering)
   | ({ type: 'brev'; svar: Svarutkast[] } & Registrering & Endringsordren & SvaretUtenforLoesningen)
   | ({ type: 'revisjon'; erstatter: string; svar: Svarutkast } & Registrering &
@@ -483,6 +485,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
         'endringsordre',
         'utsagn',
       ]),
+      bekrefter_lavere_krav: { const: true },
       ...BREVFELT,
       ...REGISTRERING,
     },

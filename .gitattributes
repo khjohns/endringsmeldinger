@@ -1,1 +1,2 @@
 database/migrasjoner/*.sql -text
+docs/domenetabell/journalsett/*.jsonl -text -diff linguist-generated

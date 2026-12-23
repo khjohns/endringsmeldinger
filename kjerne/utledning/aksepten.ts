@@ -6,7 +6,14 @@
 import { dokumenterI } from '../format/leser.ts';
 import type { Svar } from '../typer.ts';
 import { frafaller } from '../spor/forhold/utledning.ts';
-import type { Bakover, Ugyldig, Utledning, Utsagn } from './typer.ts';
+import type { Bakover, Enighet, Sporutledning, Ugyldig, Utledning, Utsagn } from './typer.ts';
+
+/** Enigheten om svaret `svar`, også når det ikke er det gjeldende (OV-U110), eller `null`. */
+export const enighetenOm = (
+  { enighet, enigheterOmEldreSvar }: Pick<Sporutledning, 'enighet' | 'enigheterOmEldreSvar'>,
+  svar: Pick<Svar, 'id'>
+): Enighet | null =>
+  [enighet, ...enigheterOmEldreSvar].find((e) => e?.grunnlag.svar === svar.id) ?? null;
 
 /**
  * Hvorfor en aksept av svaret strider mot journalen, eller `null`. Tilbudet av en aksept lagt

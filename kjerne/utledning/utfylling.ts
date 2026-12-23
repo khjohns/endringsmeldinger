@@ -23,7 +23,7 @@ import {
 import { sakenNaa } from './rettingen.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { datoenDetBleSendt, datoenSomGjelder, kunnskapsdatoenSendtTil } from './dagene.ts';
-import { forholdssvaretPaaDagen, ikkeErstattet } from './gjeldende.ts';
+import { forholdssvaretPaaDagen, sisteSvaret } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type {
   Datoopplysning,
@@ -89,9 +89,8 @@ export function fyllSporene(
   for (const n of SPOR) {
     const sp = spor[n];
     sp.gjeldendeKrav = sp.krav.at(-1) ?? null;
-    sp.gjeldendeSvar = sp.gjeldendeKrav
-      ? (ikkeErstattet(sp.svar, sp.gjeldendeKrav.id)[0] ?? null)
-      : null;
+    sp.sisteSvar = sisteSvaret(sp.krav, sp.svar);
+    sp.gjeldendeSvar = sp.sisteSvar?.gjelder === sp.gjeldendeKrav?.id ? sp.sisteSvar : null;
     sp.trukket = trekk.some((t) => alleKrav.get(t.gjelder)?.spor === n);
   }
   for (const n of KRAVSPOR) spor[n].trukket ||= spor.forhold.trukket;
@@ -237,20 +236,10 @@ export function settSubsidiaer(
   const gSvar = spor.forhold.gjeldendeSvar;
   const paaberopelseskjede = spor.forhold.krav;
   for (const n of KRAVSPOR) {
-    const sistBesvart = [...spor[n].krav]
-      .reverse()
-      .map((k) => ikkeErstattet(spor[n].svar, k.id)[0])
-      .find((x) => x !== undefined);
-    const fra = paaberopelseskjede.findIndex((k) => k.id === sistBesvart?.paaberopelse);
+    const { sisteSvar } = spor[n];
+    const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);
     const kilde =
-      gSvar ??
-      (fra < 0
-        ? null
-        : (paaberopelseskjede
-            .slice(fra)
-            .reverse()
-            .map((k) => ikkeErstattet(spor.forhold.svar, k.id)[0])
-            .find((x) => x !== undefined) ?? null));
+      gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), spor.forhold.svar));
     spor[n].subsidiaer = kilde
       ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
       : [];

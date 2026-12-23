@@ -20,7 +20,6 @@
     type Demosak,
     type Startjournal,
   } from '#lib/kjernesak/demosak.ts';
-  import { medVarsleneIKravet, sendMedVarslene } from '#lib/kjernesak/varsleneikravet.ts';
   import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
   import { dato } from '#lib/components/varden/tekster/format.ts';
   import { dokumenterI, lesJournal } from '#kjerne/format/leser.ts';
@@ -32,12 +31,12 @@
     punkt,
     Skjema = NySak,
     panel = true,
-    varsleneIKravet = false,
     onpunkt,
     onstart,
     nySakLenke,
     sak,
     sakslenke,
+    saksliste = '/demo',
   }: {
     forloep: Startjournal;
     punkt: string;
@@ -45,10 +44,10 @@
     sak?: string;
     /** Lenken til en annen sak i forløpet, fra «Knyttet til» (#3057). */
     sakslenke?: (sakId: string) => string;
+    /** Siden «Saker» fører til, over sakstittelen. */
+    saksliste?: string;
     Skjema?: typeof NySak;
     panel?: boolean;
-    /** Prøver kravet med varslene gitt før (#3224). */
-    varsleneIKravet?: boolean;
     onpunkt: (punkt: string) => void;
     /** Kalles med saken hver gang forløpet starter, så en test kan lese journalen. */
     onstart?: (demosak: Demosak, kjernesak: Kjernesak) => void;
@@ -79,11 +78,11 @@
       prosjektId: DEMOPROSJEKT,
       part: demosak.part,
       hent: demosak.hent,
-      send: varsleneIKravet ? sendMedVarslene(demosak) : demosak.send,
+      send: demosak.send,
       lastOppVedlegg: demosak.lastOppVedlegg,
     });
     void kjernesak.last();
-    return varsleneIKravet ? medVarsleneIKravet(kjernesak, demosak) : kjernesak;
+    return kjernesak;
   }
 
   /** G-12 i BF-46. En aksept eller et trekk har sporet til kravet eller svaret det gjelder. */
@@ -174,7 +173,7 @@
       {kvittering}
       spor={aapen.spor}
       endringsordre={kontrollpunkt.endringsordre}
-      saksliste="/demo"
+      {saksliste}
       {nySakLenke}
       oppslag={forloep.saker?.length ? aapen.demosak.oppslag : undefined}
       {sakslenke}

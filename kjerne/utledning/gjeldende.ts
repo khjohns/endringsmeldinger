@@ -1,10 +1,11 @@
 /**
  * Hva som var gjeldende på en dag: kravversjonen, svaret og svaret på forholdet et svar regnes
- * mot (OV-U98, OV-U102–OV-U104).
+ * mot (OV-U98, OV-U102–OV-U104), og svaret en aksept kan gjelde (KA-U92).
  */
 
 import { foerDagen } from '../format/leser.ts';
 import type { Krav, Spor, Svar } from '../typer.ts';
+import { avslaarForholdet } from '../spor/forhold/utledning.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Utledning } from './typer.ts';
@@ -14,6 +15,15 @@ export function ikkeErstattet(svar: Svar[], kravId: string): Svar[] {
   const paaKravet = svar.filter((s) => s.gjelder === kravId);
   const erstattet = new Set(paaKravet.map((s) => s.erstatter).filter((e) => e !== null));
   return paaKravet.filter((s) => !erstattet.has(s.id));
+}
+
+/** Byggherrens siste svar i sporet: svaret på den siste kravversjonen byggherren har svart på. */
+export function sisteSvaret(krav: readonly Krav[], svar: Svar[]): Svar | null {
+  for (const k of [...krav].reverse()) {
+    const [siste] = ikkeErstattet(svar, k.id);
+    if (siste) return siste;
+  }
+  return null;
 }
 
 /**
@@ -171,22 +181,38 @@ export function kravversjonenGjaldt(
 }
 
 /**
- * OV-U98: svaret `s` var byggherrens gjeldende svar på dagen `dag`: det gjaldt en kravversjon som
- * var gjeldende den dagen, og svaret sto da (`svaretStod`). Visningen tilbyr en aksept lagt til
- * bare for et slikt svar (G-7 i BF-49). `samme` får elementet som ble sendt samme dag (OV-U104).
+ * KA-U88 punkt 7, KA-U92: svaret TE kan godta i sporet, eller `null`. Det er byggherrens siste
+ * svar når det gjelder gjeldende krav, og etter en ny kravversjon bare når det avslår forholdet.
  */
-export function svaretGjaldt(
+export function svaretSomKanGodtas(u: Utledning, spor: Spor): Svar | null {
+  const { gjeldendeKrav, sisteSvar } = u.spor[spor];
+  if (sisteSvar === null) return null;
+  return sisteSvar.gjelder === gjeldendeKrav?.id || avslaarForholdet(sisteSvar) ? sisteSvar : null;
+}
+
+/**
+ * OV-U98, OV-U143: regelen i `svaretSomKanGodtas` på dagen `dag` en aksept lagt til ble sendt.
+ * Visningen tilbyr en aksept lagt til bare for et slikt svar (G-7 i BF-49). `samme` får elementet
+ * som ble sendt samme dag (OV-U104).
+ */
+export function svaretKunneGodtas(
   u: Utledning,
   s: Svar,
   dag: string,
   samme: (med: string) => void = () => {}
 ): boolean {
   const { krav: kjede, svar: rekken, svarUtenforRekken: utenforRekken } = u.spor[s.spor];
-  const krav = kjede.find((k) => k.id === s.gjelder);
+  const i = kjede.findIndex((k) => k.id === s.gjelder);
+  if (i < 0) return false;
+  const sendt = (x: Svar) => datoenDetBleSendt(u, x);
+  const senere = new Set(kjede.slice(i + 1).map((k) => k.id));
+  const varSiste = () =>
+    [...rekken, ...utenforRekken]
+      .filter((r) => senere.has(r.gjelder))
+      .every((r) => !foerDagen(sendt(r), dag, () => samme(r.id)));
   return (
-    krav !== undefined &&
-    kravversjonenGjaldt(u, krav, dag, samme) &&
-    svaretStod(s, rekken, utenforRekken, dag, (x) => datoenDetBleSendt(u, x), samme)
+    (kravversjonenGjaldt(u, kjede[i], dag, samme) || (avslaarForholdet(s) && varSiste())) &&
+    svaretStod(s, rekken, utenforRekken, dag, sendt, samme)
   );
 }
 

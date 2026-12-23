@@ -154,7 +154,7 @@ export const DOKUMENTENE: Lesbar[] = [
   [
     'Kravpost',
     'utsagn',
-    'beskrivelse pns justert anslag kostnadsoverslag',
+    'anslag beskrivelse bestrider justert kostnadsoverslag pns',
     ['spor/vederlag/tekst.ts'],
   ],
   // OV-U89 punkt 17: rigg og drift i forlenget byggetid, utenfor kravpostene.

@@ -348,6 +348,9 @@
     "EO-U60",
     "EO-U61",
     "EO-U64",
+    "EO-U73",
+    "EO-U74",
+    "EO-U75",
     "GFK-U35",
     "GR-U32",
     "KT-U12",
@@ -426,6 +429,11 @@
       "dato": "2026-12-22",
       "forhold": "#3101",
       "hva": "En sak der påberopelsen er trukket eller avslaget på den er godtatt, har merket for det også når saken ikke har noe krav (U-8, MM-U45 punkt 8)."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "EO-U73, EO-U74, EO-U75, #3280",
+      "hva": "Et avslag lar posten stå, og uenigheten regnes av den (U-18 og D-10). Uenigheten er 0 kr når partene er enige om svaret på kravet. Skissen er uendret."
     }
   ]
 }

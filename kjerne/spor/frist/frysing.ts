@@ -131,9 +131,11 @@ export interface Dagvurdering {
   gjelder: string;
   dager?: unknown;
   dager_maatte_forstaa?: unknown;
+  /** Med 0 dager: fristen skal bli 0 dager (EO-U73 ledd 2). */
+  blir_null?: unknown;
 }
 
-const DAGVURDERINGEN: ReadonlySet<string> = new Set(['dager', 'dager_maatte_forstaa']);
+const DAGVURDERINGEN: ReadonlySet<string> = new Set(['dager', 'dager_maatte_forstaa', 'blir_null']);
 
 /**
  * Vurderingene for fristene i kravet, én per frist og i kravets rekkefølge (KA-U74). Svaret
@@ -155,6 +157,7 @@ export function fristvurderinger(v: Svarvurdering, krav: Krav): Dagvurdering[] {
       gjelder: frister[i]!.id,
       dager: r.dager,
       dager_maatte_forstaa: r.dager_maatte_forstaa,
+      blir_null: r.blir_null,
     };
   });
 }
@@ -186,6 +189,7 @@ export const vurderingenAvFristen = (v: Svarvurdering, f: Dagvurdering): Fristvu
   begrunnelse_ikke_svar: v.begrunnelse_ikke_svar as boolean | undefined,
   vilkar_oppfylt: v.vilkar_oppfylt as boolean | undefined,
   godkjent_dager: f.dager,
+  blir_null: f.blir_null,
 });
 
 /**
@@ -263,7 +267,13 @@ export function standpunkterIFristen(
           }),
     });
   // KA-U74: dagene for hver frist i kravet.
-  for (const f of frister) ut.push({ id: nyId(), art: 'dager', gjelder: f.gjelder });
+  for (const f of frister)
+    ut.push({
+      id: nyId(),
+      art: 'dager',
+      gjelder: f.gjelder,
+      ...(f.blir_null === true ? { blir_null: true } : {}),
+    });
   return ut;
 }
 
@@ -295,14 +305,16 @@ function regnUtFristen(
   const dager = Array.from({ length: lagIGrunnlaget(virkninger) }, (_, n) =>
     dagerILaget(standpunkter, virkninger, d, n + 1, lestMed)
   );
-  const resultat = (x: number) => resultatAvDager(true, krevd, x);
+  // Et lag før det siste har færre dager på grunn av en innsigelse, så 0 dager der er et avslag.
+  const resultat = (i: number) =>
+    resultatAvDager(true, krevd, dager[i]!, d.blirNull && i === dager.length - 1);
   const ut: Record<string, unknown> = { gjelder: d.gjelder };
   if (dager[0] !== undefined) {
-    ut.resultat = resultat(dager[0]);
+    ut.resultat = resultat(0);
     ut.godkjent_dager = dager[0];
   }
   if (dager.length > 1) {
-    ut.subsidiaert_resultat = resultat(dager.at(-1)!);
+    ut.subsidiaert_resultat = resultat(dager.length - 1);
     ut.subsidiaert_godkjent_dager = dager.at(-1);
   }
   ut.lag = dager.map((x, i) => ({ lag: i + 1, ...(x === undefined ? {} : { dager: x }) }));
@@ -343,7 +355,7 @@ function regnUtFrist(
   );
   const rader = fristene.map((f, i) => ({
     gjelder: f.gjelder,
-    resultat: resultatAvDager(true, krevd[i]!, f.dager as number),
+    resultat: resultatAvDager(true, krevd[i]!, f.dager as number, f.blir_null === true),
     godkjent_dager: f.dager,
   }));
   const standpunkter = lest(() =>
@@ -455,8 +467,8 @@ export function foresporselsrelasjon(
 }
 
 /**
- * Brevet med den første påberopelsen etter `hjemmel` mot varselet eller kravet `gjelder` som ikke
- * er gitt opp siden, i `svarene` i fristen med dagen hvert ble sendt, eller `undefined` (VS-U96 punkt 34,
+ * Brevet med den første påberopelsen etter `hjemmel` mot varselet eller kravet `gjelder`, eller uansett
+ * hvilket når `gjelder` er `null`, som ikke er gitt opp siden, i `svarene` i fristen med dagen hvert ble sendt, eller `undefined` (VS-U96 punkt 34,
  * VS-U88 punkt 9, samlevedtaket for varslene, versjon 4, punkt 6, 9 og 10). Svarene leses i
  * rekkefølgen de ble sendt, og svar fra samme dag i journalens rekkefølge. Innsamleren
  * (`innsigelseneFoer`) leser innsigelsen herfra, for kommandoen og brevteksten.
@@ -464,7 +476,7 @@ export function foresporselsrelasjon(
 export function paaberopelsenSomStaar(
   svarene: readonly { dag: string; s: Pick<Svar, 'dokument' | 'standpunkter'> }[],
   hjemmel: '32.2' | '33.4' | '33.6.2' | '33.6.1',
-  gjelder: string
+  gjelder: string | null
 ): string | undefined {
   let foerste: string | undefined;
   for (const { s } of [...svarene].sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0)))
@@ -472,7 +484,7 @@ export function paaberopelsenSomStaar(
       if (
         (q.art === 'rettidighet' || q.art === 'spesifisering') &&
         q.hjemmel === hjemmel &&
-        q.gjelder === gjelder
+        (gjelder === null || q.gjelder === gjelder)
       )
         foerste = q.iTide ? undefined : (foerste ?? s.dokument);
   return foerste;
