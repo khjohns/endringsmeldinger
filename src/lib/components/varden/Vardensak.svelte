@@ -237,6 +237,8 @@
     utkast: string | null;
     /** Sakens versjon da brevkontrollen ble åpnet. */
     versjon: number | null;
+    /** Valgene i utkastet da brevet ble laget. Er de endret når brevet er sendt, står utkastet. */
+    valgene?: string;
     /** Vedleggene kommandoen viser til, som kjernen trenger for brevet (VS-U53). */
     vedlegg?: ReadonlyMap<string, { vedlegg_id: string; filnavn: string; innhold_sha256: string }>;
   };
@@ -288,11 +290,13 @@
     arbeidsflate?.querySelector<HTMLElement>('form[aria-labelledby] h2[tabindex="-1"]')?.focus();
   }
 
+  const valgeneI = (id: string | null) => JSON.stringify(utkastene.find((x) => x.id === id)?.valg);
+
   function tilArbeid(neste: Arbeid, s = valgt, erstatt = false) {
     const forrige = { spor: valgt, arbeid: iHistorikken(arbeid) };
     lukkKvittering();
     valgt = s;
-    arbeid = neste;
+    arbeid = neste.art === 'kontroll' ? { ...neste, valgene: valgeneI(neste.utkast) } : neste;
     historikk.lagre(forrige, { spor: s, arbeid: iHistorikken(neste) }, erstatt);
     if (neste.art === 'utkast') void fokuserOverskriften();
   }
@@ -810,7 +814,7 @@
     const x = utkastene.find((y) => y.id === k.utkast);
     // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
     if (x?.art === 'fristkrav' && k.kommando.type === 'send_varsel') etterFristvarselet(x);
-    else if (x) fjern(x);
+    else if (x && valgeneI(x.id) === k.valgene) fjern(x);
     const sammeBrevkontroll =
       valgt === s && arbeid.art === 'kontroll' && arbeid.kommando === k.kommando;
     if (sammeBrevkontroll) tilArbeid({ art: 'les' }, s, true);
