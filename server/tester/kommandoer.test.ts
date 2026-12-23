@@ -37,7 +37,7 @@ import {
   Versjonskonflikt,
   type Skriveutfall,
 } from '../kommandoer.ts';
-import type { Oppdragsrad } from '../lager.ts';
+import { lesJournal, type Oppdragsrad } from '../lager.ts';
 import { sjekksum } from '../sjekksum.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import {
@@ -119,6 +119,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       format: 1,
       data: SAK_OPPRETTET,
     });
+
+  /** `'ferdig'` når løftet er ferdig innen `ms`, ellers `'venter'`. */
+  const innen = (loefte: Promise<unknown>, ms = 3000) =>
+    Promise.race([
+      loefte.then(
+        () => 'ferdig',
+        () => 'ferdig'
+      ),
+      new Promise((ok) => setTimeout(() => ok('venter'), ms)),
+    ]);
 
   /** Basens klokke, lest av eieren. */
   async function klokka(): Promise<number> {
@@ -775,6 +785,43 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       expect(kalt).toBe(skrives ? 1 : 0);
       expect((await lagret(sak.sak_id)).hendelser).toHaveLength(skrives ? 2 : 1);
     });
+
+    // Kilde: #3286. En lås på et område av journalen omfatter nabosakene i indeksen, eller hele
+    // journalen når optimalisatoren skanner den.
+    it('#3286: en sak som er låst for skriving, stopper ikke brev i sakene ved siden av eller en ny sak i samme kontrakt', async () => {
+      const [foer, laast, etter] = [await nySak(), await nySak(), await nySak()]
+        .map((s) => s.sak_id)
+        .sort();
+      // Planene er kompilert før låsen, så bare ventingen på låsen teller.
+      for (const id of [foer, etter])
+        await skrivHendelse(kjoeretid.pool, te, id, 1, ny(), medOppdrag());
+      let arbeidet: Promise<unknown> = Promise.resolve();
+      let utfall: unknown;
+      await transaksjon(kjoeretid.pool, te, async (f) => {
+        expect(await lesJournal(f, laast, true)).toHaveLength(1);
+        arbeidet = Promise.all([
+          skrivHendelse(kjoeretid.pool, te, foer, 2, ny(), medOppdrag()),
+          skrivHendelse(kjoeretid.pool, te, etter, 2, ny(), medOppdrag()),
+          nySak(),
+        ]);
+        utfall = await innen(arbeidet, 10_000);
+      });
+      await arbeidet;
+      expect(utfall).toBe('ferdig');
+    });
+
+    it('#3286: den som leser journalen med lås, venter på den som holder saken', async () => {
+      const { sak_id: sak } = await nySak();
+      let lesingen: Promise<Journalrad[]> = Promise.resolve([]);
+      let utfall: unknown;
+      await transaksjon(kjoeretid.pool, te, async (f) => {
+        await lesJournal(f, sak, true);
+        lesingen = transaksjon(kjoeretid.pool, te, (g) => lesJournal(g, sak, true));
+        utfall = await innen(lesingen, 1000);
+      });
+      expect(utfall).toBe('venter');
+      expect(await lesingen).toHaveLength(1);
+    });
   });
 
   describe('basen avviser det lageret ikke skal kunne sende (koe_api.skriv_hendelse)', () => {
@@ -959,6 +1006,26 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         melding: 'Versjonskonflikt: journalen har versjon 1',
       });
       expect((await lagret(sak.sak_id)).hendelser).toHaveLength(1);
+    });
+
+    it('#3286: av to skrivinger rett i basen med samme versjon lagres én, og den som ventet, får versjonen den første skrev (51409)', async () => {
+      const { sak_id: sak } = await nySak();
+      let begge: Promise<unknown[]> = Promise.resolve([]);
+      let utfall: unknown;
+      await transaksjon(kjoeretid.pool, te, async (f) => {
+        await lesJournal(f, sak, true);
+        begge = Promise.all(
+          [1, 2].map(() => avvisningMedMelding(direkte(sak)).catch(() => 'lagret'))
+        );
+        utfall = await innen(begge, 1000);
+      });
+      expect(utfall).toBe('venter');
+      const svar = await begge;
+      expect(svar).toContainEqual({
+        nummer: 51409,
+        melding: 'Versjonskonflikt: journalen har versjon 2',
+      });
+      expect((await lagret(sak)).hendelser).toHaveLength(2);
     });
 
     it.each<[string, (id: string) => string]>([
@@ -1363,16 +1430,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       expect(feil).toBeInstanceOf(KommandoIdBrukt);
       expect(await sakerIP1()).toBe(foer);
     });
-
-    /** `'ferdig'` når løftet er ferdig innen tre sekunder, ellers `'venter'`. */
-    const innen = (loefte: Promise<unknown>) =>
-      Promise.race([
-        loefte.then(
-          () => 'ferdig',
-          () => 'ferdig'
-        ),
-        new Promise((ok) => setTimeout(() => ok('venter'), 3000)),
-      ]);
 
     const slaaOpp = (f: () => sql.Request, kommandoId: string) =>
       f()

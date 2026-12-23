@@ -773,6 +773,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.kvitter_vedlegg',
         'GRANT EXECUTE koe_api.kvittering',
         'GRANT EXECUTE koe_api.kvittert_sak',
+        'GRANT EXECUTE koe_api.laas_journalen',
         'GRANT EXECUTE koe_api.lag_godkjenningspakke',
         'GRANT EXECUTE koe_api.lagre_brevdokument',
         'GRANT EXECUTE koe_api.lagre_vedlegg',

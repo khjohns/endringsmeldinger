@@ -33,6 +33,30 @@ jobs:
       contents: read
       id-token: write
     steps:
+      # Loggen er offentlig, og GitHub skriver variablene øverst i hvert steg. Verdiene som
+      # peker ut abonnementet, leietakeren og ressursene, er derfor hemmeligheter, som
+      # GitHub maskerer.
+      - name: Kontroller at verdiene fra Azure er hemmeligheter
+        env:
+          VARIABLER: >-
+            ${{ vars.AZURE_CLIENT_ID != '' && 'AZURE_CLIENT_ID' || '' }}
+            ${{ vars.AZURE_TENANT_ID != '' && 'AZURE_TENANT_ID' || '' }}
+            ${{ vars.AZURE_SUBSCRIPTION_ID != '' && 'AZURE_SUBSCRIPTION_ID' || '' }}
+            ${{ vars.AZURE_RESOURCE_GROUP != '' && 'AZURE_RESOURCE_GROUP' || '' }}
+            ${{ vars.SQL_ADMIN_GRUPPE != '' && 'SQL_ADMIN_GRUPPE' || '' }}
+            ${{ vars.SQL_ADMIN_GRUPPE_ID != '' && 'SQL_ADMIN_GRUPPE_ID' || '' }}
+            ${{ vars.EGENDEFINERT_SERTIFIKAT != '' && 'EGENDEFINERT_SERTIFIKAT' || '' }}
+            ${{ vars.ENTRA_CLIENT_ID != '' && 'ENTRA_CLIENT_ID' || '' }}
+            ${{ vars.ENTRA_AUTHORITY != '' && 'ENTRA_AUTHORITY' || '' }}
+            ${{ vars.HR_TENANT_ID != '' && 'HR_TENANT_ID' || '' }}
+            ${{ vars.EIER != '' && 'EIER' || '' }}
+        run: |
+          navn="$(echo $VARIABLER)"
+          if [ -n "$navn" ]; then
+            echo "::error::Flytt til hemmeligheter i GitHub-miljøet (infra/README.md): $navn"
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -46,44 +70,44 @@ jobs:
       - run: npm ci --ignore-scripts
 
       # OIDC: GitHub utsteder et token for miljøet, og Azure veksler det mot et token
-      # for appregistreringen. Ingen hemmelighet er lagret i GitHub.
+      # for appregistreringen. Ingen nøkkel er lagret i GitHub.
       - uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - uses: Azure/setup-azd@v2
 
       # azd bruker innloggingen til az. Migreringen logger inn med
       # DefaultAzureCredential, som også finner den.
-      - name: Opprett azd-miljøet fra variablene i GitHub-miljøet
+      - name: Opprett azd-miljøet fra GitHub-miljøet
         env:
           AZD_MILJO: ${{ inputs.miljo }}
-          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
           AZURE_LOCATION: ${{ vars.AZURE_LOCATION || 'norwayeast' }}
-          AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-          SQL_ADMIN_GRUPPE: ${{ vars.SQL_ADMIN_GRUPPE }}
-          SQL_ADMIN_GRUPPE_ID: ${{ vars.SQL_ADMIN_GRUPPE_ID }}
+          AZURE_RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+          SQL_ADMIN_GRUPPE: ${{ secrets.SQL_ADMIN_GRUPPE }}
+          SQL_ADMIN_GRUPPE_ID: ${{ secrets.SQL_ADMIN_GRUPPE_ID }}
           SQL_SKU: ${{ vars.SQL_SKU }}
           SQL_LOCATION: ${{ vars.SQL_LOCATION }}
           MIN_REPLICAS: ${{ vars.MIN_REPLICAS }}
           MAX_REPLICAS: ${{ vars.MAX_REPLICAS }}
           OFFENTLIG_ADRESSE: ${{ vars.OFFENTLIG_ADRESSE }}
           EGENDEFINERT_DOMENE: ${{ vars.EGENDEFINERT_DOMENE }}
-          EGENDEFINERT_SERTIFIKAT: ${{ vars.EGENDEFINERT_SERTIFIKAT }}
+          EGENDEFINERT_SERTIFIKAT: ${{ secrets.EGENDEFINERT_SERTIFIKAT }}
           CATENDA_CLIENT_ID: ${{ vars.CATENDA_CLIENT_ID }}
           CATENDA_NETTADRESSE: ${{ vars.CATENDA_NETTADRESSE }}
-          ENTRA_CLIENT_ID: ${{ vars.ENTRA_CLIENT_ID }}
-          ENTRA_AUTHORITY: ${{ vars.ENTRA_AUTHORITY }}
-          HR_TENANT_ID: ${{ vars.HR_TENANT_ID }}
-          EIER: ${{ vars.EIER }}
+          ENTRA_CLIENT_ID: ${{ secrets.ENTRA_CLIENT_ID }}
+          ENTRA_AUTHORITY: ${{ secrets.ENTRA_AUTHORITY }}
+          HR_TENANT_ID: ${{ secrets.HR_TENANT_ID }}
+          EIER: ${{ secrets.EIER }}
         run: |
           set -eu
           # Uten disse ville provisjoneringen fjerne grunnoppsettet eller innloggingen.
           for navn in AZURE_RESOURCE_GROUP SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID CATENDA_CLIENT_ID; do
             if [ -z "$(printenv "$navn" || true)" ]; then
-              echo "::error::Variabelen $navn mangler i GitHub-miljøet $AZD_MILJO (infra/README.md)."
+              echo "::error::$navn mangler i GitHub-miljøet $AZD_MILJO (infra/README.md)."
               exit 1
             fi
           done
@@ -102,7 +126,15 @@ jobs:
           azd env set BILDETAG "$GITHUB_SHA"
           # Henter utdataene fra forrige provisjonering: registeret og SQL-serveren
           # som hooken trenger.
-          azd env refresh --no-prompt
+          set -o pipefail
+          azd env refresh --no-prompt 2>&1 | node .github/scripts/utrullingslogg.mjs
 
       - name: Provisjoner med migrering og bygging i hooken
-        run: azd provision --no-prompt
+        run: |
+          # azd viser ikke utskriften fra hooken, så hooken skriver til den samme fila.
+          export UTRULLINGSLOGG="$RUNNER_TEMP/utrulling.log"
+          : > "$UTRULLINGSLOGG"
+          azd provision --no-prompt >> "$UTRULLINGSLOGG" 2>&1 &
+          azd=$!
+          tail -n +1 -f --pid="$azd" "$UTRULLINGSLOGG" | node .github/scripts/utrullingslogg.mjs || true
+          wait "$azd"

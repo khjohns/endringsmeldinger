@@ -150,6 +150,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     o = await lagOppsett();
     server = await startServer(o);
   });
+  // Den nye testbasen kompilerer planene for sendingen, vedleggene, topicen, leveringen og
+  // kommentaren første gang, om lag 12 s alene, så det gjøres før testene (#3296).
+  let oppvarmet: string;
+  beforeAll(async () => {
+    oppvarmet = (await sakMedBrev()).sakId;
+  });
+  beforeAll(async () => {
+    await registrerVarsel(oppvarmet, 2, '33.4');
+    while (await kjoerEnJobb(avh()));
+    await skrivAlle();
+  });
   afterAll(async () => {
     await server?.stopp();
     if (o) await rydd(o);
