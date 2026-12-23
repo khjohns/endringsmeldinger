@@ -11,7 +11,7 @@
 # flere rader, og en rad kan ha flere former.
 #
 # Feltene i en handling:
-#   id          G1–G5 er grunnsettet og U1–U10 det som er utover det, som i vurderingsfila.
+#   id          G1–G5 er grunnsettet og U1–U11 det som er utover det, som i vurderingsfila.
 #               I1–I5 sendes som innlegg, O1–O3 er opphevet og V1–V4 venter.
 #   part        TE, BH eller «TE og BH».
 #   spor        forhold, vederlag og frist, eller tom for saken.
@@ -212,7 +212,7 @@ part = "TE"
 spor = ["forhold", "vederlag", "frist"]
 kilde = ["MM-U59", "OV-U98", "OV-U99"]
 finnes = "Delvis. Korrigeringen av datoen i påberopelsen (punkt 10) og kunnskapsdatoen etter punkt 34.1.3 (punkt 12) finnes. Rettingen av varseldatoen og kravdatoen (punkt 8 og 18, BF-50) finnes i kjernen og i Varden."
-form = "Strukturert. Den manuelle korrigeringsprosessen tar andre rettinger."
+form = "Strukturert. Den manuelle korrigeringsprosessen tar andre rettinger, unntatt rettingen av et krav til dokumentasjon (U11)."
 naar = "Nå for datoene i beslutningsdelen i MM-U59."
 tilstander = "Ingen. Rettingen av varseldatoen og kravdatoen gjelder straks, også til en tidligere dato (MM-U63)."
 status = "naa"
@@ -226,8 +226,8 @@ id = "U8"
 navn = "Godkjenning med fullmakt"
 part = "TE og BH"
 spor = []
-kilde = ["GFK-U2", "GFK-U14", "GFK-U34", "GFK-U45", "GFK-U46", "GFK-U47", "OV-U80"]
-finnes = "Ikke et utsagn til motparten. Partens organisering av fullmakten. Påminnelsen til godkjenneren er en e-post og en del av denne raden (GFK-U46)."
+kilde = ["GFK-U2", "GFK-U14", "GFK-U34", "GFK-U45", "GFK-U46", "GFK-U47", "LV-U120", "OV-U80"]
+finnes = "Ikke et utsagn til motparten. Partens organisering av fullmakten. Påminnelsen til godkjenneren er en e-post og en del av denne raden (GFK-U46). Registreringsbrevet kan ikke legges fram for godkjenning (LV-U120)."
 form = "Ingen."
 naar = "Før første ekte sak etter gjeldende vedtak."
 tilstander = "Ingen."
@@ -242,9 +242,9 @@ id = "U10"
 navn = "Registreringsbrevet"
 part = "TE"
 spor = []
-kilde = ["LV-U110", "LV-U111", "LV-U88", "OV-U97"]
+kilde = ["LV-U110", "LV-U111", "LV-U120", "LV-U88", "KT-U13", "OV-U97"]
 finnes = "Ja. Et vedtak begrunner et organisatorisk behov: saken får koden bare fra et brev fra løsningen (LV-U88, beslutningsdelen), og koden trengs for merkingen i dokumentnavnet (LV-U88 punkt 8)."
-form = "Strukturert, egen. Sendes samtidig med korrespondansen totalentreprenøren legger til i en KOE-sak uten kode. Prosa, ikke blankett. Brevet er ikke et varsel, et krav eller et svar."
+form = "Strukturert, egen. Sendes samtidig med korrespondansen totalentreprenøren legger til i en KOE-sak uten kode, også når saken opprettes med den. Sendes alltid straks, uten intern godkjenning (LV-U120). Prosa, ikke blankett. Brevet er ikke et varsel, et krav eller et svar."
 naar = "Nå. Uten brevet får saken ingen kode før et brev sendes, og løsningen har ingen annen vei til koden."
 tilstander = "Ingen. Ingen frist regnes fra brevet."
 status = "naa"
@@ -252,6 +252,22 @@ noekler = []
 kommandoer = []
 skjema = []
 mangler = "Regelen i kjernen og brevmalen (#3171)."
+
+[[handling]]
+id = "U11"
+navn = "Retting av et krav til dokumentasjon"
+part = "TE"
+spor = ["vederlag", "frist"]
+kilde = ["OV-U149", "MM-U59", "MM-U67", "OV-U17", "OV-U97"]
+finnes = "Ja. Rettingen avgjør hvilket krav løsningen leser som gjeldende, og hvilken enighet sporet viser (OV-U149)."
+form = "Strukturert, egen. Korrespondansen lagt til som krav blir dokumentasjon, med henvisning til den første registreringen (OV-U17). Bare når ingenting i saken bygger på kravet. En retting av datoen for kravet faller bort sammen med det."
+naar = "Nå (OV-U149). Et nytt krav fra løsningen gir ikke enigheten tilbake uten at byggherren svarer på nytt."
+tilstander = "Ingen egne. Sporet leses som om kravet aldri var lagt til."
+status = "naa"
+noekler = []
+kommandoer = []
+skjema = []
+mangler = "Rettingen i kjernen og siden i Varden (#3370)."
 
 # ---------------------------------------------------------------------------
 # Venter (OV-U99 punkt 2 og 5)
