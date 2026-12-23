@@ -489,7 +489,8 @@ function kontrollerKravpostvarslene(
       (v) => erKravpostvarselhjemmel(v.hjemmel) && bakover(k.id, v.id) && sendtFoerKravet(v, k)
     );
   krav.forEach((k, i) => {
-    const strid = kravpostvarseletStrider(k, krav.slice(0, i), foer(k), eldre(k));
+    const iRekken = krav.slice(0, i).filter((x) => bakover(k.id, x.id));
+    const strid = kravpostvarseletStrider(k, iRekken, foer(k), eldre(k));
     if (strid) ugyldig(k.id, strid);
   });
   // VS-U50 og VS-U114 gjelder også et krav lagt til utenfor rekken.

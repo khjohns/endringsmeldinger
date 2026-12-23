@@ -30,6 +30,7 @@ import { KONTROLLER_I_FORHOLDET } from '../spor/forhold/utledning.ts';
 import type {
   Bakover,
   Element,
+  FaltFoer,
   GjaldtVedSvaret,
   Henvisning,
   LestVarsel,
@@ -61,20 +62,22 @@ export const kontrollerI = (spor: Spor): Sporskontroller => iSporet(KONTROLLER, 
 
 /**
  * Kravversjonene i hvert spor er én kjede: den første erstatter ingenting, og hver
- * neste erstatter den forrige (KA-U2). Etter at kravene i sporet er falt bort (`falt`), begynner en ny
- * kjede (OV-U144 punkt 3). Den første i den kan erstatte et krav som senere falt bort.
+ * neste erstatter den forrige (KA-U2). Etter at kravene i sporet er falt bort, begynner en ny kjede
+ * (OV-U144 punkt 3).
  */
 export function kontrollerKravkjedene(
   spor: Record<Spor, Sporutledning>,
-  falt: ReadonlyMap<string, unknown>,
+  faltFoer: FaltFoer,
   ugyldig: Ugyldig
 ): void {
   for (const n of SPOR) {
-    const staar = spor[n].krav.filter((k) => !falt.has(k.id));
-    staar.forEach((k, i) => {
-      const forrige = staar[i - 1]?.id ?? null;
-      const erFoerste = forrige === null && k.erstatter !== null && falt.has(k.erstatter);
-      if (k.erstatter !== forrige && !erFoerste)
+    spor[n].krav.forEach((k, i, krav) => {
+      const forrige =
+        krav
+          .slice(0, i)
+          .filter((x) => !faltFoer(k.id, x.id))
+          .at(-1)?.id ?? null;
+      if (k.erstatter !== forrige)
         ugyldig(k.id, 'kravversjonene i sporet er ikke én kjede der hver erstatter den forrige');
     });
   }
@@ -402,10 +405,15 @@ export function kontrollerRettingene(
 }
 
 /** SK-12: høyst ett varsel per hjemmel, utenom § 34.3.3 og § 34.4 (VS-U48, VS-U52). */
-export function kontrollerVarslene(varsler: readonly LestVarsel[], ugyldig: Ugyldig): void {
+export function kontrollerVarslene(
+  varsler: readonly LestVarsel[],
+  faltFoer: FaltFoer,
+  ugyldig: Ugyldig
+): void {
   for (const hjemmel of Object.keys(VARSELSPOR) as Varselhjemmel[]) {
     if (erKravpostvarselhjemmel(hjemmel)) continue;
-    const andre = varsler.filter((v) => v.hjemmel === hjemmel)[1];
+    const varslene = varsler.filter((v) => v.hjemmel === hjemmel);
+    const andre = varslene.find((v, i) => varslene.slice(0, i).some((x) => !faltFoer(v.id, x.id)));
     if (andre) ugyldig(andre.id, `saken har to varsler etter § ${hjemmel} (SK-12)`);
   }
 }

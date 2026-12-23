@@ -358,6 +358,11 @@ export type Henvisning = Utsagn<'foresporselssvar' | 'innlegg'>;
 export type Ugyldig = (id: string, grunn: string) => void;
 /** `fra` viser til `til` med lavere saksversjon. */
 export type Bakover = (fra: string, til: string) => boolean;
+/**
+ * `til` var falt bort før `fra` ble skrevet, eller falt bort med brevet `fra` står i, som når
+ * forholdet påberopes på nytt (OV-U144). For trekket og aksepten den falt bort ved, sto den.
+ */
+export type FaltFoer = (fra: string, til: string) => boolean;
 /** Dagen som gjaldt for varselet eller kravet `v` da svaret `svar` ble sendt (`datoEtterRettingene`). */
 export type GjaldtVedSvaret = (
   v: Pick<Krav, 'id' | 'dokument'>,
@@ -413,6 +418,4 @@ export interface Saksutsagn {
   /** Hvert krav i saken, også de uten virkning (MM-U43 punkt 9). */
   kravMedUten: ReadonlyMap<string, Krav>;
   besvart: readonly ForesporselOgSvar[];
-  /** Forespørslene uten svar som et fristkrav svarer på: de som ikke er falt bort (OV-U144). */
-  ubesvart: readonly ForesporselOgSvar[];
 }

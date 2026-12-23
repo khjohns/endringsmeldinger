@@ -193,6 +193,12 @@ export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
 export const alleKraveneMedEldre = (u: Utledning, spor: Spor): Krav[] =>
   beggeDelene(u, spor).flatMap((s) => [...s.krav, ...s.kravUtenforRekken]);
 
+/** Varselet i sporet med id-en, også når det er falt bort: et krav som står, kan vise til det. */
+export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel | undefined =>
+  beggeDelene(u, spor)
+    .flatMap(varsleneI)
+    .find((v) => v.id === id);
+
 /** Totalentreprenøren har trukket påberopelsen og ikke påberopt forholdet på nytt. */
 export const paaberopelsenErTrukket = (u: Utledning): boolean =>
   trekketISporet(u, 'forhold') !== null;

@@ -1320,7 +1320,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Saksutsagn',
     'relasjon',
-    'dokumenter foresporsler henvisninger elementer kravMedUten besvart ubesvart',
+    'dokumenter foresporsler henvisninger elementer kravMedUten besvart',
     ['spor/frist/utledning.ts'],
   ],
   // Det utledningen leser av forholdet (#1783), som var i utled.ts før flyttingen.

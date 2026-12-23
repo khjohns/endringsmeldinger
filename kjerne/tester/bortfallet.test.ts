@@ -13,7 +13,8 @@ import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe, kanInngaaIEo, venterPaaSvar } from '../utledning/predikater.ts';
 import { sakenNaa } from '../utledning/rettingen.ts';
 import { enighetenVises } from '../utledning/slikdenvises.ts';
-import { forseringKanVelges } from '../utledning/visning.ts';
+import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
+import { forseringKanVelges, varsleneIVederlaget } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -373,5 +374,65 @@ describe('trekket (OV-U144 punkt 2 og 3, OV-U123 punkt 3)', () => {
     expect(s.u().utenVirkning).toEqual([]);
     expect(kravene(s, 'vederlag')).toMatchObject({ staar: [], bortfalt: { length: 2 } });
     expect(avsluttetAvTe(s.u())).toBe(true);
+  });
+});
+
+describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4)', () => {
+  const forstaatt = (s: Sak) => {
+    const u = s.u();
+    expect(u.begrensninger).toEqual([]);
+    expect(u.forstaatt).toBe(true);
+    return u;
+  };
+
+  it('kravet viser til et varsel som falt bort da aksepten ble lagt til senere', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE); // 2. oktober
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt')] });
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Graving' }] }); // 4.
+    const [varselet] = s.u().spor.vederlag.kravpostvarsler;
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          {
+            betegnelse: 'P1',
+            beskrivelse: 'Graving',
+            oppgjoersform: 'regningsarbeid',
+            varsel: { art: 'gitt', varsel: varselet.id },
+          },
+        ],
+      },
+    }); // 5.
+    const nytt = s.krav('vederlag');
+    s.send('TE', lagtTil(aksepten(s, 'forhold'), 4));
+    const u = forstaatt(s);
+    expect(u.bortfall[varselet.id]).toMatchObject({ art: 'aksept' });
+    expect(kravene(s, 'vederlag').staar).toEqual([nytt]);
+    expect(varsleneIVederlaget(u).map((v) => v.id)).toContain(varselet.id);
+    expect(kravposteneSomVarsler(u, nytt), 'kravet er ikke selv varselet').toEqual([]);
+    expect(handlinger(u, 'BH')).toContain('svare:vederlag');
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svaretPaaKravet(s, 'vederlag', {
+          kravposter: [{ gjelder: 'P1', aksepterer: true, varslet_i_tide: false }],
+        }),
+      ],
+    });
+    forstaatt(s);
+  });
+
+  it('varselet etter punkt 33.4 gis på nytt når saken er tatt opp igjen', () => {
+    const varsel = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', varsel);
+    expect(s.avvist('TE', varsel), 'kontrollsak: før trekket').not.toBeNull();
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', varsel);
+    expect(forstaatt(s).spor.frist.varsler['33.4']).toBeDefined();
   });
 });

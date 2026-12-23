@@ -47,12 +47,17 @@ import {
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { utled } from '../sakstyper/register.ts';
-import { bortfalletISporet, harInnhold, paaberopelsenErTrukket } from './bortfallet.ts';
+import {
+  bortfalletISporet,
+  harInnhold,
+  paaberopelsenErTrukket,
+  varseletMedId,
+} from './bortfallet.ts';
 import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
 import { enighetenVises, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
 
 // Inngangen for visningen (`kjernegrense.test.ts`).
-export { avsluttetAvTe, slikDenVises };
+export { avsluttetAvTe, slikDenVises, varseletMedId };
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
   harVarsel,
@@ -292,7 +297,17 @@ export interface VarselISporet {
  */
 export function varsleneISporet(u: Utledning, spor: Kravspor): VarselISporet[] {
   const s = slikDenVises(u).spor[spor];
-  const varsler = [...Object.values(s.varsler), ...s.kravpostvarsler];
+  // OV-U144 punkt 4: et krav som står, kan vise til et varsel som falt bort etter at det ble sendt.
+  const henviste = [...s.krav, ...s.kravUtenforRekken]
+    .flatMap(kravposterI)
+    .map(varseletPostenViserTil);
+  const varsler = [
+    ...Object.values(s.varsler),
+    ...s.kravpostvarsler,
+    ...u.bortfalt[spor].kravpostvarsler.filter(
+      (v) => henviste.includes(v.id) && !s.kravpostvarsler.includes(v)
+    ),
+  ];
   return [...dokumenterI(u.journal)].flatMap((d) =>
     varsler
       .filter((v) => v.dokument === d.id)
@@ -354,7 +369,7 @@ export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
   const egne = varsleneISporet(saken, 'vederlag').flatMap((v): VarseletIVederlaget[] => {
     if (!iVederlaget(v.hjemmel)) return [];
     const arbeid =
-      s.kravpostvarsler.find((x) => x.id === v.id)?.arbeid ||
+      varseletMedId(saken, 'vederlag', v.id)?.arbeid ||
       [...krav.values()].flatMap(kravposterI).find((p) => varseletPostenViserTil(p) === v.id)
         ?.beskrivelse;
     return [

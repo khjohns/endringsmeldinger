@@ -73,6 +73,7 @@ import type {
   Bakover,
   Bortfall,
   Element,
+  FaltFoer,
   GjaldtVedSvaret,
   Henvisning,
   InngaarIEndringsordre,
@@ -392,11 +393,13 @@ function utledSporene(
     begrensninger.push({ hendelse: plass.get(id)?.hendelse ?? id, grunn });
   const bakover: Bakover = (fra, til) =>
     (plass.get(til)?.versjon ?? Infinity) < (plass.get(fra)?.versjon ?? -Infinity);
-  // OV-U144: et svar kontrolleres mot det som sto da det ble skrevet, også når noe av det senere
+  const faltFoer: FaltFoer = (fra, til) => {
+    const b = falt.get(til);
+    return !!b && b.utsagn !== fra && b.versjon <= (plass.get(fra)?.versjon ?? -Infinity);
+  };
+  // OV-U144: et brev kontrolleres mot det som sto da det ble skrevet, også når noe av det senere
   // falt bort, og ikke mot det som var falt bort før det.
-  const stod: Bakover = (fra, til) =>
-    bakover(fra, til) &&
-    (falt.get(til)?.versjon ?? Infinity) >= (plass.get(fra)?.versjon ?? Infinity);
+  const stod: Bakover = (fra, til) => bakover(fra, til) && !faltFoer(fra, til);
   for (const id of dobbelt) ugyldig(id, 'to elementer i saken har samme ID');
   const dokumenter = new Map(
     journal.flatMap((h) => (h.art === 'dokument' ? [[h.id, h.dokument] as const] : []))
@@ -411,7 +414,7 @@ function utledSporene(
   // VS-U17, VS-U19: hver forespørsel og det som svarte på den.
   const besvart = svarPaaForesporsler(dokumenter.values());
 
-  kontrollerKravkjedene(spor, falt, ugyldig);
+  kontrollerKravkjedene(spor, faltFoer, ugyldig);
   // Lesingen kaster ikke for en dato den ikke kan lese; uten dato gjelder det egne varselet.
   const dokumentet = new Map([...dokumenter.values()].map((d) => [d.id, d]));
   const sendt = (v: Pick<Krav, 'id' | 'dokument'>): string | null => {
@@ -441,7 +444,7 @@ function utledSporene(
   for (const n of SPOR) {
     const eldre = (k: Krav) =>
       spor[n].kravUtenforRekken
-        .filter((e) => bakover(k.id, e.id) && foerDagen(gjaldtVedSvaret(e, k), sendt(k)))
+        .filter((e) => stod(k.id, e.id) && foerDagen(gjaldtVedSvaret(e, k), sendt(k)))
         .sort((a, b) => (gjaldtVedSvaret(a, k) ?? '').localeCompare(gjaldtVedSvaret(b, k) ?? ''));
     // VS-U114: et krav kan bare vise til et varsel sendt samme dag eller før.
     // MM-U70, VS-U116: datoen for varselet etter TEs rettinger, og rekkefølgen avgjør sperren, så
@@ -452,10 +455,10 @@ function utledSporene(
         sisteRettingFor(rettingene, v.id, (r) => bakover(k.id, r.id))?.dato ?? sendt(v)
       );
     kontrollerI(n).kravene(
-      spor[n].krav.filter((k) => !falt.has(k.id)),
-      spor[n].kravUtenforRekken.filter((k) => !falt.has(k.id)),
-      varsler.filter((v) => !falt.has(v.id)),
-      bakover,
+      spor[n].krav,
+      spor[n].kravUtenforRekken,
+      varsler,
+      stod,
       ugyldig,
       eldre,
       sendtFoerKravet
@@ -474,9 +477,9 @@ function utledSporene(
   );
   kontrollerSvarkjedene(spor, ugyldig);
   kontrollerAksepter(aksepter, alleSvar, bakover, ugyldig);
-  kontrollerTrekk(trekk, alleKrav, spor, bakover, ugyldig);
+  kontrollerTrekk(trekk, alleKrav, spor, stod, ugyldig);
   kontrollerEndringsordrene(opplysninger, dokumenter, ugyldig);
-  kontrollerHenvisningene(henvisninger, elementer, besvart, bakover, ugyldig);
+  kontrollerHenvisningene(henvisninger, elementer, besvart, stod, ugyldig);
   kontrollerHenvisningeneTilSvar(
     henvisningerTilSvar,
     kravMedUten,
@@ -492,13 +495,9 @@ function utledSporene(
     elementer,
     kravMedUten,
     besvart,
-    ubesvart: besvart.filter((f) => f.svar === null && !falt.has(f.foresporsel)),
   };
-  for (const n of SPOR) kontrollerI(n).saken(saken, bakover, ugyldig);
-  kontrollerVarslene(
-    varsler.filter((v) => !falt.has(v.id)),
-    ugyldig
-  );
+  for (const n of SPOR) kontrollerI(n).saken(saken, stod, ugyldig);
+  kontrollerVarslene(varsler, faltFoer, ugyldig);
   kontrollerKorrigeringene(korrigeringer, kravMedUten, elementer, bakover, ugyldig);
   kontrollerRettingene(rettinger, elementer, dokumenter, bakover, ugyldig);
   kontrollerKunnskapsdatoene(
@@ -560,8 +559,7 @@ function utledSporene(
   const datoerVedSvar: Utledning['datoerVedSvar'] = {};
   // A3 i #2509: saken slik den var da svaret ble sendt, med kravene og rettingene før det.
   const sakenForSvaret = (s: Svar) => {
-    const foer = <T extends { id: string }>(xs: readonly T[]) =>
-      xs.filter((x) => bakover(s.id, x.id));
+    const foer = <T extends { id: string }>(xs: readonly T[]) => xs.filter((x) => stod(s.id, x.id));
     return sakenPaaDagen(
       {
         journal,

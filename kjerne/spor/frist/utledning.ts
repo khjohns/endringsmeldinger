@@ -61,7 +61,6 @@ export const KONTROLLER_I_FRISTEN = {
       fristkrav,
       s.elementer,
       s.besvart,
-      s.ubesvart,
       bakover,
       ugyldig
     );
@@ -98,7 +97,6 @@ function kontrollerSvaretPaaForesporselen(
   fristkrav: readonly Krav[],
   elementer: Record<string, Element>,
   besvart: readonly ForesporselOgSvar[],
-  ubesvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
   ugyldig: Ugyldig
 ): void {
@@ -112,7 +110,7 @@ function kontrollerSvaretPaaForesporselen(
   for (const k of fristkrav)
     if (
       k.gjelder === undefined &&
-      [...besvart.filter((f) => f.svar !== null), ...ubesvart].some(
+      besvart.some(
         (f) =>
           bakover(k.id, f.foresporsel) &&
           (f.svar === null || !bakover(k.id, f.svar)) &&

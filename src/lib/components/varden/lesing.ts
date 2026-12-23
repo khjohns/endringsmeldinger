@@ -58,7 +58,7 @@ import type {
 } from '#kjerne/typer.ts';
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
-import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import { slikDenVises, varseletMedId } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
@@ -817,8 +817,7 @@ function lesDatorettingene(u: Utledning, gjelder: string): Datorettingene | null
             hjemmel: d.hjemmel,
             arbeid:
               brev.varselhjemler.filter((h) => h === d.hjemmel).length > 1
-                ? slikDenVises(u).spor.vederlag.kravpostvarsler.find((v) => v.id === gjelder)
-                    ?.arbeid
+                ? varseletMedId(u, 'vederlag', gjelder)?.arbeid
                 : undefined,
           }
         : { art: 'krav', spor: d.element.spor },

@@ -6,7 +6,7 @@
  * besvart (OV-U32, OV-U33, arbeidsvalget S1-A og S2-A i #1400, 30.10).
  */
 
-import { alleKraveneMedEldre, beggeDelene } from '../../utledning/bortfallet.ts';
+import { alleKraveneMedEldre, beggeDelene, varseletMedId } from '../../utledning/bortfallet.ts';
 import { liste } from '../../frosset/ordlyd.ts';
 import { kroner } from '../../frosset/tekst.ts';
 import { HJEMMEL } from '../../format/format.ts';
@@ -577,11 +577,10 @@ export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIK
   const sporet = u.spor.vederlag;
   const krav = sporet.krav.find((k) => k.id === gjelder);
   if (!krav) return [];
-  const varslene = new Set(sporet.kravpostvarsler.map((v) => v.id));
   return kravposterI(krav).flatMap((p): VarseletIKravposten[] => {
     const hjemmel = varselhjemmel(p);
     const viserTil = varseletPostenGjelder(u, krav, p.id);
-    return hjemmel && (viserTil === undefined || !varslene.has(viserTil))
+    return hjemmel && (viserTil === undefined || !varseletMedId(u, 'vederlag', viserTil))
       ? [{ id: p.id, hjemmel }]
       : [];
   });

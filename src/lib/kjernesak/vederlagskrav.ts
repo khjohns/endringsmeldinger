@@ -20,7 +20,7 @@ import {
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
-import { slikDenVises } from '#kjerne/utledning/visning.ts';
+import { slikDenVises, varseletMedId } from '#kjerne/utledning/visning.ts';
 import { varseletForKunnskapsdatoen } from '#kjerne/spor/vederlag/kommando.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
@@ -114,7 +114,7 @@ export function varslenePerKravpost(
 
 /** Brevet med varselet: et registrert varsel, eller et krav utenfor rekken (OV-U120). */
 const dokumentet = (u: Utledning, varsel: string) =>
-  slikDenVises(u).spor.vederlag.kravpostvarsler.find((v) => v.id === varsel)?.dokument ??
+  varseletMedId(u, 'vederlag', varsel)?.dokument ??
   slikDenVises(u).spor.vederlag.kravUtenforRekken.find((k) => k.id === varsel)?.dokument ??
   varsel;
 
@@ -137,7 +137,7 @@ export const varsleneISaken = (u: Utledning): Kravpostvarsel[] =>
 
 /** Arbeidet varselet `id` etter § 34.3.3 eller § 34.4 gjelder (VS-U87 punkt 27), eller `undefined`. */
 export const arbeidetI = (u: Utledning, id: string): string | undefined =>
-  slikDenVises(u).spor.vederlag.kravpostvarsler.find((v) => v.id === id)?.arbeid;
+  varseletMedId(u, 'vederlag', id)?.arbeid;
 
 /**
  * VS-U114: varslene i saken et krav kan vise til. For et krav lagt til, sendt dagen `sendt`, bare
