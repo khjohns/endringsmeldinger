@@ -11,11 +11,13 @@ export type Forsoeksutfall<F, T> =
 
 /**
  * Avslaget kommer etter at serveren har lest kvitteringen, så kommandoen er ikke lagret: 409, eller
- * en regel i kjernen. Tilgangen (401, 403 og 404), forespørselen og hastighetsgrenser prøves før.
+ * en regel i kjernen. Tilgangen (401, 403 og 404), forespørselen og hastighetsgrenser prøves før,
+ * og `FEIL_PART` kan komme uten at kvitteringen er lest (`opprettSak` i `server/kommandoer.ts`).
  */
-const avslaattEtterKvitteringen = (feil: ApiError): boolean =>
-  feil.status === 409 ||
-  typeof (feil.data as { rule?: unknown } | null | undefined)?.rule === 'string';
+const avslaattEtterKvitteringen = (feil: ApiError): boolean => {
+  const regel = (feil.data as { rule?: unknown } | null | undefined)?.rule;
+  return feil.status === 409 || (typeof regel === 'string' && regel !== 'FEIL_PART');
+};
 
 /**
  * Om kommandoen kan være lagret etter feilen. På et gjentak kan det første forsøket være lagret,

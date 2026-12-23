@@ -844,12 +844,21 @@
 
   async function proevIgjen() {
     proever = true;
+    let hentet = false;
     try {
-      await kjernesak.last();
+      hentet = await kjernesak.last();
     } finally {
       proever = false;
       sistForsoekt = new Date().toISOString();
     }
+    // Knappen forsvinner når saken er hentet. Har brukeren flyttet fokus imens, blir det der.
+    await tick();
+    if (!hentet || (document.activeElement && document.activeElement !== document.body)) return;
+    await fokuser(() =>
+      melding && !kvittertBrev
+        ? meldingen
+        : arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]')
+    );
   }
 
   function sendt(k: Kontroll, s: Spor) {
@@ -2113,6 +2122,10 @@
     {@const utilgjengelig = kjernesak.lasteutfall === 'utilgjengelig'}
     {@const ugyldig = kjernesak.lasteutfall === 'ugyldig'}
     <main class="arbeid">
+      <!-- Saken er opprettet og brevet sendt, selv om saken ikke kan hentes (#3380). -->
+      {#if visNySakKvittering && melding}<div class="melding" role="status">
+          <Melding art="kvittering" levende={false}>{melding.tekst}</Melding>
+        </div>{/if}
       <div class="lastefeil" role="alert">
         <h1>{utilgjengelig ? SAKEN.finnesIkke : SAKEN.lastefeil}</h1>
         <p>
@@ -2124,9 +2137,8 @@
                 ? SAKEN.lastefeilNett
                 : SAKEN.lastefeilBeklager}
         </p>
-        <!-- Et brev som er sendt før lastingen feilet, står som sendt (review av #2202, #3380). -->
-        {#if kjernesak.utdatert && kjernesak.feil}<p role="status">{kjernesak.feil}</p>
-        {:else if visNySakKvittering && kvittering}<p role="status">{kvittering}</p>{/if}
+        <!-- Et brev som er sendt før lastingen feilet, står som sendt (review av #2202). -->
+        {#if kjernesak.utdatert && kjernesak.feil}<p role="status">{kjernesak.feil}</p>{/if}
         <div class="lastehandlinger">
           {#if !utilgjengelig && !ugyldig}
             <Knapp opptatt={proever} onclick={proevIgjen}
@@ -2160,7 +2172,7 @@
       <!-- Brevkontrollen viser selv feilen fra sendingen (#3380). -->
       {#if kjernesak.utdatert && arbeid.art !== 'kontroll'}<div class="melding">
           <Melding art="info">
-            <p>{SAKEN.utdatert}</p>
+            <p>{kjernesak.lagretMenIkkeVist ? SAKEN.lagretMenIkkeVist : SAKEN.utdatert}</p>
             <div class="lastehandlinger">
               <Knapp opptatt={proever} onclick={proevIgjen}
                 >{proever ? SAKEN.proever : SAKEN.proevIgjen}</Knapp

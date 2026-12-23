@@ -371,10 +371,11 @@ describe('sakskonteksten for en TS-sak', () => {
     ['kroppen avvises før behandlingen', 400, 'UGYLDIG_FORESPOERSEL'],
     ['ID-en er alt brukt', 422, 'KOMMANDO_ID_BRUKT'],
     ['en mellomtjener avviser', 429, undefined],
+    ['brukeren har byttet side', 400, 'REGELBRUDD', 'FEIL_PART'],
   ])(
     'kan være lagret når et gjentak stopper før kvitteringen er lest: %s (#3380)',
-    (_hva, status, error) => {
-      expect(kanVaereLagret(new ApiError(status, '', { error }), true)).toBe(true);
+    (_hva, status, error, rule?: string) => {
+      expect(kanVaereLagret(new ApiError(status, '', { error, rule }), true)).toBe(true);
     }
   );
 
@@ -563,6 +564,7 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(await sak.last()).toBe(false);
     const nyAarsak = 'Brevet er lagret, men saken kunne ikke lastes på nytt. Serveren svarte ikke.';
     expect(sak.utdatert).toBe(true);
+    expect(sak.lagretMenIkkeVist).toBe(true);
     expect(sak.feil).toBe(nyAarsak);
     sak.fjernFeil();
     expect(sak.feil).toBe(nyAarsak);
@@ -616,6 +618,8 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(sak.feil).toBe('Brevet ble ikke sendt. Saken er endret. Serveren svarte ikke.');
     sak.fjernFeil();
     expect(sak.utdatert).toBe(true);
+    // Det siste brevet er det avviste, så saken sier ikke at det er lagret (#3380).
+    expect(sak.lagretMenIkkeVist).toBe(false);
     expect(sak.feil).toBe(
       'Brevet er lagret, men saken kunne ikke lastes på nytt. Serveren svarte ikke.'
     );

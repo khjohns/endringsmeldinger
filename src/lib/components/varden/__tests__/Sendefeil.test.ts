@@ -80,6 +80,7 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     await screen.findByRole('link', { name: 'Logg inn på nytt i en ny fane' });
     const melding = screen.getByRole('alert');
     expect(melding).toHaveTextContent('Vi vet ikke om brevet ble sendt');
+    expect(melding).toHaveTextContent('Beklager, du har ikke tilgang til å sende brev i saken nå.');
     expect(melding).toHaveTextContent(
       'Mangler du tilgang, kontakt den som administrerer prosjektet.'
     );

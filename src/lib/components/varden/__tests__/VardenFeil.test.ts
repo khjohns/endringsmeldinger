@@ -139,7 +139,7 @@ describe('Varden med brukerforløpet BF-01', () => {
   });
 
   // Kilde: oppdragsgiver 23.12 (#3380): får klienten ikke hentet saken, sier den det.
-  it('kan ikke saken hentes etter at brevet er sendt, sier saken at brevet kan mangle, til «Prøv igjen» har hentet den (#3380)', async () => {
+  it('kan ikke saken hentes etter at brevet er sendt, sier saken at det er lagret, til «Prøv igjen» har hentet den (#3380)', async () => {
     const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
     let feiler = false;
     const hent: typeof demosak.hent = async (...a) => {
@@ -155,17 +155,42 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    const melding = () => screen.queryByText(SAKEN.utdatert);
+    const melding = () => screen.queryByText(SAKEN.lagretMenIkkeVist);
     expect(melding()).toBeNull();
 
     feiler = true;
     const sett = {} as Parameters<typeof kjernesak.send>[1];
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
-    expect(await screen.findByText(SAKEN.utdatert)).toBeVisible();
+    expect(await screen.findByText(SAKEN.lagretMenIkkeVist)).toBeVisible();
 
     feiler = false;
-    await fireEvent.click(screen.getByRole('button', { name: SAKEN.proevIgjen }));
+    const proevIgjen = screen.getByRole('button', { name: SAKEN.proevIgjen });
+    proevIgjen.focus();
+    await fireEvent.click(proevIgjen);
     await vi.waitFor(() => expect(melding()).toBeNull());
+    await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+  });
+
+  it('avvises en sending, og saken ikke kan hentes på nytt, sier saken ikke at brevet er lagret (kontrollsak til #3380)', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockRejectedValue(new ApiError(0, 'Nettbrudd.')),
+      send: vi
+        .fn()
+        .mockRejectedValue(new ApiError(409, 'Saken er endret.', { error: 'VERSJONSKONFLIKT' })),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const sett = {} as Parameters<typeof kjernesak.send>[1];
+    expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(false);
+    expect(await screen.findByText(SAKEN.utdatert)).toBeVisible();
+    expect(screen.queryByText(SAKEN.lagretMenIkkeVist)).toBeNull();
   });
 
   // Kilde: forventet resultat 1 i #3380.
@@ -184,8 +209,8 @@ describe('Varden med brukerforløpet BF-01', () => {
       });
       await kjernesak.last();
       render(Vardensak, { kjernesak, kvittering: NYSAK.kvittering });
-      const lastefeil = screen.getByRole('alert');
-      expect(within(lastefeil).getByRole('status')).toHaveTextContent(NYSAK.kvittering);
+      expect(screen.getByRole('status')).toHaveTextContent(NYSAK.kvittering);
+      expect(screen.getByRole('alert')).toHaveTextContent(SAKEN.lastefeil);
 
       await fireEvent.click(screen.getByRole('button', { name: SAKEN.proevIgjen }));
       await vi.waitFor(() => expect(screen.queryByText(SAKEN.lastefeil)).toBeNull());

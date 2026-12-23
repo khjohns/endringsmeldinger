@@ -160,7 +160,6 @@
   );
   const avvisning = $derived.by(() => {
     if (nummerEndret) return SENDEFEIL.nyttNummer;
-    if (avvisningsstatus === 403) return SENDEFEIL.ingenTilgang;
     if (avvisningsstatus !== undefined && avvisningsstatus >= 500) return SENDEFEIL.serverfeil;
     return null;
   });
@@ -240,7 +239,8 @@
   }
 </script>
 
-{#snippet tilgangsraad()}
+{#snippet utenTilgang()}
+  <p>{SENDEFEIL.ingenTilgang}</p>
   <p>{SENDEFEIL.kontaktAdministrator}</p>
   <p><a href={innlogging} target="_blank" rel="noopener">{SENDEFEIL.loggInn}</a></p>
 {/snippet}
@@ -354,17 +354,17 @@
         <Melding art="info" role="alert">
           <strong>{usikkert.tittel}</strong>
           <p>{usikkert.forklaring}</p>
-          {#if avvisningsstatus === 403}{@render tilgangsraad()}{/if}
+          {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
         </Melding>
       {:else if harSendt && kjernesak.feil && !kjernesak.sender}
         <Melding art="feil">
           <strong>{SENDEFEIL.tittel}</strong>
-          {#if avvisning}
+          {#if avvisningsstatus === 403}
+            {@render utenTilgang()}
+          {:else if avvisning}
             <p>{avvisning}</p>
             {#if nummerEndret}
               <p><a href={`#${uid}-brevet`}>{SENDEFEIL.seOverBrevet}</a></p>
-            {:else if avvisningsstatus === 403}
-              {@render tilgangsraad()}
             {:else if avvisning === SENDEFEIL.serverfeil}
               <p>{SENDEFEIL.proevSenere}</p>
             {/if}
