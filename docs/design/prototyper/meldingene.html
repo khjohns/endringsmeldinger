@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meldingene før og etter</title>
+<!--
+  Skisse av meldingene i visningen før og etter reglene i #3386, versjon 1. Tokenene kommer fra
+  src/lib/termino.css. «Før» er tekstene og formen på main 23.12. Ankrene er #reglene, #status,
+  #forklaring, #sammen og #siden. `?tema=mork` gir mørk visning. Ingenting sendes.
+-->
+<link rel="stylesheet" href="../../../src/lib/termino.css">
+<style>
+:root{--spacing-1:4px;--spacing-2:8px;--spacing-3:12px;--spacing-4:16px;--spacing-5:20px;--spacing-6:24px;--spacing-8:32px;--spacing-12:48px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--surface);color:var(--ink);font:14px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+main{max-width:1392px;margin:0 auto;padding:var(--spacing-8) var(--spacing-6) var(--spacing-12)}
+.sidehode h1{font-size:24px;letter-spacing:var(--sperring-24)}
+.sidehode p{color:var(--ink-2);max-width:72ch;margin-top:var(--spacing-1)}
+nav{display:flex;flex-wrap:wrap;gap:var(--spacing-1) var(--spacing-5);margin:var(--spacing-3) 0 var(--spacing-8)}
+nav a{color:var(--brand);text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
+section[hidden]{display:none}
+section>h2{font-size:20px;letter-spacing:var(--sperring-20)}
+section>p{color:var(--ink-2);max-width:72ch;margin-top:var(--spacing-1)}
+.kolonner,.rad{display:grid;grid-template-columns:300px minmax(0,1fr) minmax(0,1fr);gap:var(--spacing-8)}
+.kolonner{margin-top:var(--spacing-6);padding-bottom:var(--spacing-2);border-bottom:var(--rule-strong);font-weight:600}
+.rad{padding:var(--spacing-6) 0;border-bottom:var(--rule);align-items:start}
+.om h3{font-size:14px;font-weight:600}
+.om p{color:var(--ink-3);font-size:13px;margin-top:var(--spacing-1)}
+.om .ordlyd{color:var(--ink)}
+.om .venter{display:inline-block;margin-top:var(--spacing-2);padding:0 7px;border:var(--rule-strong);border-radius:var(--r-merke);font-size:12px;color:var(--ink-2)}
+.merke{display:none;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:var(--spacing-2)}
+.uendret{color:var(--ink-3)}
+
+/* Melding.svelte på main */
+.melding{display:flex;gap:var(--spacing-3);padding:var(--spacing-3) var(--spacing-4);border-left:3px solid var(--ink);background:var(--surface-inset);font-size:14px}
+.melding[data-art=feil]{border-left-color:var(--danger)}
+.melding[data-art=feil]>svg{color:var(--danger)}
+.melding>svg{flex:none;margin-top:1px}
+.melding .tekst{min-width:0}
+.melding strong{font-weight:600;display:block}
+.melding strong~p{margin-top:var(--spacing-1)}
+.melding p+p{margin-top:var(--spacing-1)}
+.melding ul{margin-top:var(--spacing-2);padding-left:var(--spacing-5)}
+.melding a{display:inline-block;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.melding .lenker{margin-top:var(--spacing-1);display:flex;flex-wrap:wrap;gap:var(--spacing-1) var(--spacing-4)}
+.stabel{display:grid;gap:var(--spacing-4)}
+.etter .stabel{gap:var(--spacing-2)}
+/* Etter: en forklaring under en status begynner på samme sted som teksten i statusen. */
+.etter .stabel:has(svg)>.melding:not(:has(>svg)) .tekst{padding-left:30px}
+
+/* I tråden har en melding i blekk ingen kant (Brevtraad.svelte). */
+.traad .melding[data-art=info]{border-left:0}
+
+/* Formene som ikke bruker Melding i dag */
+.innloggingsfeil{padding:var(--spacing-3) var(--spacing-4);border-left:3px solid var(--danger);background:var(--danger-bg)}
+.ikke-stoettet{padding:var(--spacing-4);border-left:3px solid var(--ink);background:var(--surface-inset);font-size:16px}
+.trekk{padding:var(--spacing-2) var(--spacing-3);background:var(--surface-inset);border-radius:var(--r-innfelt);color:var(--ink-2)}
+.naken{color:var(--ink-2)}
+.naken p+p{margin-top:var(--spacing-1)}
+.under{margin-top:var(--spacing-3)}
+.under a{color:var(--brand);font-weight:500;text-underline-offset:3px}
+.lerret{background:var(--canvas);padding:var(--spacing-5);border-radius:var(--r-kort)}
+.etter .lerret .melding{background:var(--surface)}
+.linje{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--spacing-2);margin-bottom:var(--spacing-3)}
+.stempel{border:1px solid var(--ink);background:var(--surface);border-radius:var(--r-merke);padding:0 7px;font-size:12px}
+.ark{background:var(--surface);border:var(--rule);border-radius:var(--r-kort);padding:var(--spacing-5) var(--spacing-6);font-family:var(--font-brev)}
+.ark b{display:block;font-size:16px}
+.ark i{font-style:normal;display:block;height:1px;background:var(--rule-color);margin:var(--spacing-4) 0}
+.lerret .melding,.lerret>.naken{margin-bottom:var(--spacing-3)}
+.lerret>.naken,.lerret .ark~.melding{margin:var(--spacing-3) 0 0}
+
+/* Hele siden */
+.side{background:var(--surface);border:var(--rule);border-radius:var(--r-kort);padding:var(--spacing-6) var(--spacing-8)}
+.side h4{font-size:20px;font-weight:700;line-height:1.3}
+.side p{color:var(--ink-2);margin-top:var(--spacing-2);max-width:56ch}
+.side .gjoer{display:flex;flex-wrap:wrap;align-items:center;gap:var(--spacing-4);margin-top:var(--spacing-4)}
+.side .gjoer a{color:var(--brand);font-weight:500;text-underline-offset:3px}
+.side .sist{padding-top:var(--spacing-3);border-top:var(--rule);font-size:12px;color:var(--ink-3);max-width:none;margin-top:var(--spacing-4)}
+.side.midt{text-align:center;padding:40px 16px}
+.side.midt .gjoer{justify-content:center;margin-top:var(--spacing-2)}
+.side .detalj{font-size:12px}
+.knapp{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:1.5px solid var(--ink);border-radius:var(--r-knapp);background:var(--surface);color:var(--ink);font:500 14px var(--font-sans)}
+.raa{background:var(--canvas);padding:var(--spacing-3);min-height:96px;font-size:16px}
+
+/* Reglene */
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--spacing-8);margin-top:var(--spacing-6)}
+.tre h3{font-size:16px;margin-bottom:var(--spacing-3)}
+.tre dl{margin-top:var(--spacing-4);display:grid;gap:var(--spacing-2)}
+.tre dt{font-weight:600}
+.tre dd{color:var(--ink-2);margin:0}
+ol.regler{margin-top:var(--spacing-3);padding-left:var(--spacing-5);display:grid;gap:var(--spacing-2);max-width:80ch}
+ol.regler b{font-weight:600}
+#reglene h2+ol{margin-bottom:var(--spacing-8)}
+#reglene h2:not(:first-child){margin-top:var(--spacing-8)}
+a:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+@media (max-width:900px){
+  main{padding:var(--spacing-5) var(--spacing-4)}
+  .kolonner{display:none}
+  .rad{grid-template-columns:minmax(0,1fr);gap:var(--spacing-4)}
+  .tre{grid-template-columns:minmax(0,1fr)}
+  .merke{display:block}
+  .side{padding:var(--spacing-5)}
+  .lerret{padding:var(--spacing-3)}
+}
+</style>
+</head>
+<body class="termino">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="feil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+    <symbol id="kvittering" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+</svg>
+<main>
+  <header class="sidehode">
+    <h1>Meldingene før og etter</h1>
+    <p>Skisse, versjon 1 (#3386). «Før» er main 23. desember.</p>
+  </header>
+  <nav aria-label="Delene av skissen">
+    <a href="#reglene">Reglene</a><a href="#status">Status</a><a href="#forklaring">Forklaringer</a><a href="#sammen">Flere sammen</a><a href="#siden">Hele siden</a>
+  </nav>
+
+  <section id="reglene">
+    <h2>Tre former</h2>
+    <div class="tre">
+      <div data-eks="status"><h3>Status</h3></div>
+      <div data-eks="forklaring"><h3>Forklaring</h3></div>
+      <div data-eks="siden"><h3>Hele siden</h3></div>
+    </div>
+    <h2>Handlingen</h2>
+    <ol class="regler">
+      <li><b>En handling i en melding er en lenke.</b> Den står til slutt, etter teksten. Den er en knapp bare når meldingen er hele siden eller hele listen.</li>
+      <li><b>Høyst to lenker.</b> Unntaket er lista over det som mangler, med en lenke til hvert felt.</li>
+      <li><b>Handlingen står i meldingen, ikke under den.</b> Ber teksten brukeren gjøre noe siden kan gjøre, har meldingen lenken. Står knappen for handlingen rett ved meldingen fra før, gjentas den ikke.</li>
+    </ol>
+    <h2>Flere meldinger</h2>
+    <ol class="regler">
+      <li><b>Det som nettopp skjedde, er én melding.</b> Det siste som skjedde, er overskriften, og resten står under.</li>
+      <li><b>To forklaringer på samme sted er én melding</b>, med et avsnitt til hver.</li>
+      <li><b>En status og en forklaring slås ikke sammen.</b> Statusen står øverst, og teksten begynner på samme sted i begge.</li>
+    </ol>
+  </section>
+
+  <section id="status"><h2>Status</h2><p>Noe har skjedd, eller noe er i veien nå. Meldingen har ikon og overskrift.</p></section>
+  <section id="forklaring"><h2>Forklaringer</h2><p>Meldingen forklarer det brukeren ser. Den har ikke ikon. Den har overskrift når den gjelder hele saken eller sakslisten, eller når den har to lenker.</p></section>
+  <section id="sammen"><h2>Flere sammen</h2><p>Meldingene som kan stå over hverandre.</p></section>
+  <section id="siden"><h2>Hele siden</h2><p>Meldingen står i stedet for innholdet. Den har ikke ikon eller kant, og handlingen er en knapp.</p></section>
+</main>
+<script>
+const L = (t) => `<a href="#" onclick="return false">${t}</a>`;
+const I = (n) => `<svg width="18" height="18" aria-hidden="true"><use href="#${n}"/></svg>`;
+/** Melding: art, om den har ikon, overskrift og avsnitt. */
+const M = (art, ikon, tittel, ...p) =>
+  `<div class="melding" data-art="${art}">${ikon ? I(art) : ''}<div class="tekst">${tittel ? `<strong>${tittel}</strong>` : ''}${p.map((x) => (x.startsWith('<ul') || x.startsWith('<div') ? x : `<p>${x}</p>`)).join('')}</div></div>`;
+const S = (...m) => `<div class="stabel">${m.join('')}</div>`;
+const F = (t, ...p) => M('info', false, t, ...p);
+const ark = (over, under) => `<div class="lerret"><div class="linje"><span>← Tilbake til saken</span><span class="stempel">Sendt 23. desember 2026 kl. 10.05</span></div>${over}<div class="ark"><b>Veidekke Entreprenør AS</b>Totalentreprenøren<i></i><b>Aksept av svaret i sak KOE-17</b>Totalentreprenøren godtar byggherrens svar på kravet …</div>${under}</div>`;
+const side = (t, p, knapper, sist = '') => `<div class="side"><h4>${t}</h4>${p.map((x) => `<p>${x}</p>`).join('')}<div class="gjoer">${knapper}</div>${sist ? `<p class="sist">${sist}</p>` : ''}</div>`;
+const midt = (t, p, knapper, detalj = '') => `<div class="side midt"><h4>${t}</h4><p style="margin-inline:auto">${p}</p>${detalj ? `<p class="detalj" style="margin-inline:auto">${detalj}</p>` : ''}<div class="gjoer">${knapper}</div></div>`;
+const K = (t) => `<span class="knapp">${t}</span>`;
+const iTraaden = (h) => `<div class="traad">${h}</div>`;
+const LIKT = 'Samme tekst.';
+const T = '#3331';
+
+const INAKTIV = 'Sakene og brevene kan leses, men partene kan bare sende innlegg herfra. Fristene løper likevel. Et varsel med frist må sendes på en annen avtalt måte. Det kan legges til i saken med datoen det ble sendt, når kontrakten er aktiv igjen.';
+const ULEST = 'Kravene, svarene og fristene i saken vises derfor ikke. Brev kan ikke sendes herfra. Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «Legg til korrespondanse».';
+const KANENDRET = `Saken kan være endret siden du åpnet den. ${L('Oppdater siden')}`;
+const STANSET = ['Brevet er sendt herfra, men ikke levert til Catenda. Ingenting er sperret, og du kan sende flere brev i saken.', 'Kontrakten kan ha en frist for brevet. Send det derfor også på annen måte, og legg det til i saken etterpå med «Legg til korrespondanse».'];
+const FORESPORSEL = 'Byggherren ba om dagene 1. desember 2026, for 22 dager siden. Svarer totalentreprenøren ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).';
+const KRAVFOER = 'Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse i brev 3. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt 33.6.1 (punkt 33.6.2 første ledd).';
+const KRAVUTENFOR = 'Kravet er sendt før totalentreprenørens siste krav om vederlagsjustering. Det blir ikke gjeldende krav, men kravet om vederlagsjustering ble først sendt med det.';
+const SAMMEDAG = 'Sendt samme dag som brev 4. Rekkefølgen er ikke kjent. Det er ikke avgjort hvilket brev som kom først, eller hvem som er bundet.';
+
+/** [sted, hva som er nytt, ordlyden, før, etter, venter] */
+const RADER = {
+  status: [
+    ['Brevet er sendt, over saken', 'Etter et innlegg, en korrigering eller en ny sak.', LIKT, M('kvittering', true, '', 'Innlegget er sendt til byggherren. Svaret i brev 4 står uendret. Du kan fortsatt godta det eller oppdatere kravet.'), M('kvittering', true, 'Innlegget er sendt til byggherren', 'Svaret i brev 4 står uendret. Du kan fortsatt godta det eller oppdatere kravet.'), T],
+    ['Brevet er sendt, ved arket', 'Over arket i stedet for under (spørsmål 1), så den synes uten å bla. Leveringen står i samme melding.', '«Levering til Catenda» utgår. Ellers samme tekst.', ark('', '<div class="naken"><p>Brevet er sendt til byggherren.</p><p style="margin-top:12px"><strong>Levering til Catenda</strong></p><p>Ikke bekreftet levert til Catenda ennå.</p></div>'), ark(M('kvittering', true, 'Brevet er sendt til byggherren', 'Ikke bekreftet levert til Catenda ennå.'), '')],
+    ['Utkastet er forkastet', '', LIKT, M('kvittering', true, '', 'Utkastet er forkastet.'), M('kvittering', true, 'Utkastet er forkastet'), T],
+    ['Siden er ikke oppdatert', 'Bygget i #3384.', 'Uendret.', M('info', true, 'Siden er ikke oppdatert', KANENDRET), null],
+    ['Saken er endret før sendingen', 'Rød, som når sendingen feiler. Overskriften er den samme.', 'Delt i to setninger. «Fordi» utgår.', F('', 'Brevet ble ikke sendt, fordi saken er endret siden du åpnet kontrollen av brevet. Se over saken og brevet på nytt før du sender.'), M('feil', true, 'Brevet ble ikke sendt', 'Saken er endret siden du åpnet kontrollen av brevet. Se over saken og brevet på nytt før du sender.'), T],
+    ['Sendingen feilet', 'Står under sendeknappen.', 'Uendret.', M('feil', true, 'Brevet ble ikke sendt', 'Beklager, du har ikke tilgang til å sende brev i saken nå. Mangler du tilgang, kontakt den som administrerer prosjektet.', L('Logg inn på nytt i en ny fane')), null],
+    ['Usikkert utfall', 'Får ikon. Knappen over heter «Prøv å sende igjen», så meldingen har ingen lenke.', LIKT, F('Vi vet ikke om brevet ble sendt', 'Brevet sendes ikke to ganger.'), M('info', true, 'Vi vet ikke om brevet ble sendt', 'Brevet sendes ikke to ganger.')],
+    ['Det som mangler i et skjema', '', 'Uendret.', M('feil', true, 'Dette mangler før brevet kan lages:', `<ul><li>${L('Velg oppgjørsformen.')}</li><li>${L('Velg hvor mye av beløpet du godkjenner.')}</li></ul>`), null],
+    ['Handlingen kan ikke gjøres', 'Ved sendeknappen, handlingene i saken og i dialogen. Lenken flyttes inn i meldingen.', LIKT, M('feil', true, '', 'Du holder på å legge til kravet i totalentreprenørens e-post av 3. oktober 2026. Legg til eller forkast det først. Det du har fylt ut her, blir stående.') + `<p class="under">${L('Fortsett utkastet til kravet')}</p>`, M('feil', true, 'Du holder på å legge til kravet i totalentreprenørens e-post av 3. oktober 2026', `Legg til eller forkast det først. Det du har fylt ut her, blir stående. ${L('Fortsett utkastet til kravet')}`), T + ' (meldingen i saken)'],
+    ['Påberopelsen er trukket', 'Et utkast til svar som ikke kan sendes. Lenken flyttes inn.', 'Delt i to setninger.', F('', 'Totalentreprenøren har trukket påberopelsen, så svaret kan ikke sendes. Utkastet står til du forkaster det.') + `<p class="under">${L('Forkast utkast')}</p>`, M('info', true, 'Totalentreprenøren har trukket påberopelsen', `Svaret kan ikke sendes. Utkastet står til du forkaster det. ${L('Forkast utkast')}`), T],
+    ['Utkastet er oppdatert', 'Øverst i kravskjemaet, når et nyere krav er sendt.', LIKT, F('', 'Utkastet er oppdatert med kravet i brev 5. Det du selv har skrevet eller endret, står.'), M('info', true, 'Utkastet er oppdatert med kravet i brev 5', 'Det du selv har skrevet eller endret, står.')],
+    ['Lesestatusen', '', LIKT, F('', `Lesestatusen kunne ikke lagres. ${L('Prøv igjen')}`), M('info', true, 'Lesestatusen kunne ikke lagres', L('Prøv igjen')), T],
+    ['Leveringen er stanset', 'Ved arket og ved brevet i tråden.', LIKT, F('Leveringen til Catenda er stanset', ...STANSET), M('info', true, 'Leveringen til Catenda er stanset', ...STANSET)],
+    ['Saken kan ikke leses', '', LIKT, F('', `Saken har en hendelse som ikke kan leses. ${ULEST}`), M('info', true, 'Saken har en hendelse som ikke kan leses', ULEST), T],
+    ['Fristtabellen, i fristkravet', 'Får lenken teksten ber om.', '«Last saken på nytt for å velge en frist fra den» blir «Du kan ikke velge en frist fra den nå», med lenken etter.', M('feil', true, '', 'Fristtabellen for prosjektet kunne ikke hentes. Last saken på nytt for å velge en frist fra den.'), M('feil', true, 'Fristtabellen for prosjektet kunne ikke hentes', `Du kan ikke velge en frist fra den nå. ${L('Oppdater siden')}`)],
+    ['Vilkårene for svaret', 'Får lenken teksten ber om.', '«Prøv å laste saken på nytt» blir lenken «Oppdater siden».', M('feil', true, '', 'Vi kunne ikke beregne vilkårene for svaret. Prøv å laste saken på nytt.'), M('feil', true, 'Vi kunne ikke beregne vilkårene for svaret', L('Oppdater siden'))],
+    ['Innloggingen', 'Samme form som de andre feilene. Knappen «Logg inn med Catenda» står rett under.', LIKT, '<p class="innloggingsfeil">Vi kunne ikke fullføre innloggingen. Prøv igjen med Catenda.</p>', M('feil', true, 'Vi kunne ikke fullføre innloggingen', 'Prøv igjen med Catenda.')],
+  ],
+  forklaring: [
+    ['Kontrakten er inaktiv', 'I saken og i sakslisten. Den gjelder hele siden, så den får overskrift.', LIKT, F('', `Kontrakten er inaktiv. ${INAKTIV}`), F('Kontrakten er inaktiv', INAKTIV), T + ' (i saken)'],
+    ['Svaret på forholdet er ikke registrert', 'To lenker, så den har overskrift.', LIKT, F('Det er ikke registrert svar på påberopelsen.', 'Brevet får et forbehold om at forholdet gir grunnlag for kravet.', `<div class="lenker">${L('Vis til et tidligere svar')} ${L('Gå til forholdet')}</div>`), F('Det er ikke registrert svar på påberopelsen', 'Brevet får et forbehold om at forholdet gir grunnlag for kravet.', `<div class="lenker">${L('Vis til et tidligere svar')} ${L('Gå til forholdet')}</div>`)],
+    ['Forbeholdet i svaret', '', 'Uendret.', F('', `Svaret i brev 4 gis under forutsetning av at forholdet gir grunnlag for kravet. Svar på forholdet er ikke registrert. ${L('Gå til forholdet')}`), null],
+    ['Under et brev i tråden', 'I tråden har meldingen ingen kant. Gjelder også rettede og korrigerte datoer, og en lukket sak.', 'Uendret.', iTraaden(F('', 'Svaret i brev 4 står som før. Byggherren kan ta stilling til den nye datoen i et senere svar.')), null],
+    ['Forespørselen om dagene', 'Under brevet i tråden.', 'Uendret.', iTraaden(F('', FORESPORSEL)), null],
+    ['Det tidligere svaret', 'I svarskjemaene og i aksepten.', 'Uendret.', F('', 'Partene er enige om svaret i brev 4. Totalentreprenøren godtok det i brev 5. Svaret avviker fra denne enigheten.'), null],
+    ['Svaret er ikke tilgjengelig ennå', 'Egen form i dag. Får samme skrift og luft som de andre.', LIKT, '<p class="ikke-stoettet">Kravet har justerte enhetspriser. Svaret på det er ikke tilgjengelig ennå.</p>', F('', 'Kravet har justerte enhetspriser. Svaret på det er ikke tilgjengelig ennå.')],
+    ['Kravet eller påberopelsen er trukket', 'Egen form i dag. Får samme form som de andre.', LIKT, '<p class="trekk">Påberopelsen er trukket i brev 6, og dermed også kravet.</p>', F('', 'Påberopelsen er trukket i brev 6, og dermed også kravet.'), T],
+  ],
+  sammen: [
+    ['Alle fire over saken', 'Det verste tilfellet: fire meldinger blir tre. Teksten begynner på samme sted.', LIKT, S(M('kvittering', true, '', 'Utkastet er forkastet.'), M('info', true, 'Siden er ikke oppdatert', KANENDRET), F('', `Saken har en hendelse som ikke kan leses. ${ULEST}`), F('', `Kontrakten er inaktiv. ${INAKTIV}`)), S(M('kvittering', true, 'Utkastet er forkastet', `Siden er ikke oppdatert. ${KANENDRET}`), M('info', true, 'Saken har en hendelse som ikke kan leses', ULEST), F('Kontrakten er inaktiv', INAKTIV)), T],
+    ['Brevet er sendt, og siden er ikke oppdatert', 'Bygget i #3384. Dette er mønsteret for resten.', 'Uendret.', M('kvittering', true, 'Innlegget er sendt til byggherren', 'Svaret i brev 4 står uendret. Du kan fortsatt godta det eller oppdatere kravet.', `Siden er ikke oppdatert, så innlegget vises ikke her ennå. ${L('Oppdater siden')}`), null],
+    ['Brevet er sendt, og leveringen er stanset', 'Meldingen om leveringen kommer i stedet for kvitteringen, i samme melding.', '«Brevet er sendt til byggherren» utgår. Meldingen sier at brevet er sendt.', ark('', '<div class="naken" style="margin-bottom:12px"><p>Brevet er sendt til byggherren.</p></div>' + F('Leveringen til Catenda er stanset', ...STANSET)), ark(M('info', true, 'Leveringen til Catenda er stanset', ...STANSET), '')],
+    ['Et krav sendt utenfor løsningen legges til', 'To forklaringer på samme sted.', LIKT, S(F('', KRAVUTENFOR), F('', SAMMEDAG)), F('', KRAVUTENFOR, SAMMEDAG)],
+    ['Forespørselen kom etter kravet', 'To forklaringer under samme brev i tråden.', LIKT, iTraaden(S(F('', KRAVFOER), F('', FORESPORSEL))), iTraaden(F('', KRAVFOER, FORESPORSEL)), T],
+    ['En registrering er stanset', 'En status og en forklaring under samme registrering.', LIKT, S(F('Leveringen til Catenda er stanset', 'Vedleggene er lagt til her, men ikke levert til Catenda.'), F('', SAMMEDAG)), S(M('info', true, 'Leveringen til Catenda er stanset', 'Vedleggene er lagt til her, men ikke levert til Catenda.'), F('', SAMMEDAG))],
+    ['Utkastet er oppdatert, og noe mangler', 'Feilen står øverst.', LIKT, S(F('', 'Utkastet er oppdatert med kravet i brev 5. Det du selv har skrevet eller endret, står.'), M('feil', true, 'Dette mangler før brevet kan lages:', `<ul><li>${L('Velg oppgjørsformen.')}</li></ul>`)), S(M('feil', true, 'Dette mangler før brevet kan lages:', `<ul><li>${L('Velg oppgjørsformen.')}</li></ul>`), M('info', true, 'Utkastet er oppdatert med kravet i brev 5', 'Det du selv har skrevet eller endret, står.'))],
+  ],
+  siden: [
+    ['Saken', 'Mønsteret for de andre.', 'Uendret.', side('Saken kunne ikke hentes', ['Beklager, serveren svarte med en feil. Prøv igjen om litt.'], K('Prøv igjen') + L('Til sakslisten'), 'Sist forsøkt kl. 10.05.'), null],
+    ['Sakslisten', 'Venstrestilt, som saken.', '«Lastes» blir «hentes». «Teknisk melding» utgår (spørsmål 2), og «Sist forsøkt» kommer til.', midt('Sakene kunne ikke lastes', 'Beklager, sakene ble ikke hentet. Prøv igjen om litt.', K('Prøv igjen'), 'Teknisk melding: Serveren svarte med feilkode 500 uten forklaring.'), side('Sakene kunne ikke hentes', ['Beklager, sakene ble ikke hentet. Prøv igjen om litt.'], K('Prøv igjen'), 'Sist forsøkt kl. 10.05.')],
+    ['Rapporten', 'Venstrestilt, som saken.', '«Teknisk melding» utgår (spørsmål 2), og «Sist forsøkt» kommer til.', midt('Rapporten kunne ikke hentes', 'Beklager, rapporten ble ikke hentet. Prøv igjen om litt.', K('Prøv igjen'), 'Teknisk melding: Serveren svarte med feilkode 500 uten forklaring.'), side('Rapporten kunne ikke hentes', ['Beklager, rapporten ble ikke hentet. Prøv igjen om litt.'], K('Prøv igjen'), 'Sist forsøkt kl. 10.05.')],
+    ['Prosjektene', 'Lenken blir en knapp, som i de andre.', '«Kunne ikke hente prosjektene» blir «Prosjektene kunne ikke hentes». «Sist forsøkt» kommer til.', midt('Kunne ikke hente prosjektene', 'Kontroller tilkoblingen og prøv igjen.', L('Prøv igjen')), side('Prosjektene kunne ikke hentes', ['Kontroller tilkoblingen og prøv igjen.'], K('Prøv igjen'), 'Sist forsøkt kl. 10.05.')],
+    ['Prosjektet kunne ikke hentes', 'Siden har ingen egen feilside i dag.', 'Ny tekst.', '<div class="raa">500<br>Internal Error</div>', side('Prosjektet kunne ikke hentes', ['Beklager, serveren svarte med en feil. Prøv igjen om litt.'], K('Prøv igjen') + L('Til prosjektene'), 'Sist forsøkt kl. 10.05.')],
+    ['Innloggingen svarer ikke', 'Siden har ingen egen feilside i dag.', '«Innlogging» blir «Innloggingen», og setningene deles i overskrift og tekst.', '<div class="raa" style="background:var(--surface);border:var(--rule)">503 | Innlogging er midlertidig utilgjengelig. Prøv igjen senere.</div>', side('Innloggingen er midlertidig utilgjengelig', ['Prøv igjen senere.'], K('Prøv igjen'), 'Sist forsøkt kl. 10.05.')],
+  ],
+};
+
+for (const [id, rader] of Object.entries(RADER)) {
+  document.getElementById(id).insertAdjacentHTML('beforeend',
+    '<div class="kolonner" aria-hidden="true"><span>Meldingen</span><span>Før</span><span>Etter</span></div>' +
+    rader.map(([sted, hva, ordlyd, foer, etter, venter]) =>
+      `<div class="rad"><div class="om"><h3>${sted}</h3>${hva ? `<p>${hva}</p>` : ''}${etter === null ? '' : `<p class="ordlyd">${ordlyd}</p>`}${venter ? `<span class="venter">Venter på ${venter}</span>` : ''}</div>` +
+      `<div class="foer"><p class="merke">Før</p>${foer}</div>` +
+      `<div class="etter"><p class="merke">Etter</p>${etter ?? '<p class="uendret">Uendret</p>'}</div></div>`).join(''));
+}
+const dl = (r) => `<dl>${r.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+const eks = (n, h) => document.querySelector(`[data-eks=${n}]`).insertAdjacentHTML('beforeend', h);
+eks('status', M('info', true, 'Siden er ikke oppdatert', KANENDRET) + dl([['Når', 'Noe har skjedd, eller noe er i veien nå.'], ['Ikon', 'Alltid. Hake når det gikk bra. Rødt når en feil eller en mangel stopper det brukeren gjør.'], ['Overskrift', 'Alltid. Den er den første setningen.'], ['Skjermleser', 'Leses opp når den kommer.']]));
+eks('forklaring', F('', `Svaret i brev 4 gis under forutsetning av at forholdet gir grunnlag for kravet. Svar på forholdet er ikke registrert. ${L('Gå til forholdet')}`) + dl([['Når', 'Teksten forklarer det som står på siden.'], ['Ikon', 'Aldri.'], ['Overskrift', 'Når den gjelder hele saken eller sakslisten, eller når den har to lenker.'], ['Skjermleser', 'Leses ikke opp av seg selv. Unntaket er en forklaring som kommer av det brukeren fyller ut.']]));
+eks('siden', side('Saken kunne ikke hentes', ['Beklager, serveren svarte med en feil. Prøv igjen om litt.'], K('Prøv igjen') + L('Til sakslisten')) + dl([['Når', 'Innholdet kunne ikke hentes.'], ['Ikon', 'Nei. Tittelen bærer beskjeden.'], ['Handling', 'En knapp, og en lenke til siden over når det finnes en.'], ['Skjermleser', 'Leses opp.']]));
+
+if (new URLSearchParams(location.search).get('tema') === 'mork') document.documentElement.classList.add('dark');
+const vis = () => { const a = location.hash.slice(1); for (const s of document.querySelectorAll('section')) s.hidden = Boolean(a) && s.id !== a; };
+addEventListener('hashchange', vis); vis();
+</script>
+</body>
+</html>
