@@ -1012,14 +1012,6 @@ belegg = "L 19.11: `20261119180000_korrelasjon_i_driftsloggen.sql` (#1805)."
 # ---------------------------------------------------------------------------
 
 [[uten_relasjon]]
-kolonne = "koe.app_users.email"
-begrunnelse = "Brukerens egen e-post. Personen er `id`."
-
-[[uten_relasjon]]
-kolonne = "koe.app_project_memberships.user_email"
-begrunnelse = "Kopi av e-posten i medlemslisten fra Catenda. Personen er `user_id`."
-
-[[uten_relasjon]]
 kolonne = "koe.projects.organisasjon_id"
 begrunnelse = "Virksomheten prosjektet tilhører. Det finnes ingen tabell for virksomheter (MS-10)."
 

@@ -232,7 +232,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
     if (o) await rydd(o);
   });
   beforeEach(() => {
-    catenda = { subjekt: 'a'.repeat(32), epost: 'kari@test.example', navn: 'Kari' };
+    catenda = { subjekt: 'a'.repeat(32), navn: 'Kari' };
     catendaProsjekter = new Set();
     underHentingen = undefined;
     medlemslister = {};
@@ -385,7 +385,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
     });
     expect(sesjon.status).toBe(200);
     expect(sesjon.kropp).toEqual({
-      user: { id: bruker, email: 'kari@test.example', name: 'Kari' },
+      user: { id: bruker, name: 'Kari' },
       csrfToken: expect.stringMatching(/^[\w-]{43}$/),
     });
   });
@@ -397,7 +397,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
   });
 
   it('samme Catenda-identitet gir samme bruker ved neste innlogging', async () => {
-    catenda = { subjekt: 'b'.repeat(32), epost: 'ola@test.example', navn: 'Ola' };
+    catenda = { subjekt: 'b'.repeat(32), navn: 'Ola' };
     await loggInn();
     await loggInn();
     expect(await identiteter('b'.repeat(32))).toHaveLength(1);
@@ -410,7 +410,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
     const foer = await telling();
     catenda = {
       subjekt: 'AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA',
-      epost: 'x@test.example',
       navn: 'X',
     };
     const svar = await loggInn();
@@ -515,14 +514,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
 
     const som = (b: CatendaBruker): Medlem => ({
       subjekt: b.subjekt,
-      epost: b.epost,
       navn: b.navn,
       rolle: 'member',
     });
 
     beforeEach(() => {
       const s = randomBytes(16).toString('hex');
-      catenda = { subjekt: s, epost: `${s.slice(0, 6)}@test.example`, navn: 'Ny' };
+      catenda = { subjekt: s, navn: 'Ny' };
     });
 
     it('listen hentes for hvert koblet prosjekt brukeren er med i, og gir medlemskapet', async () => {
@@ -542,7 +540,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('innloggingsinngangene mot testbasene', (
       const bruker = catenda as CatendaBruker;
       const annen: Medlem = {
         subjekt: randomBytes(16).toString('hex'),
-        epost: '',
         navn: '',
         rolle: 'member',
       };

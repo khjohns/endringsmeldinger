@@ -2,7 +2,6 @@ import { API_BASE_URL, apiFetch, ApiError, clearCsrfToken } from './client';
 
 export interface AuthUser {
   id: string;
-  email: string;
   name: string;
 }
 

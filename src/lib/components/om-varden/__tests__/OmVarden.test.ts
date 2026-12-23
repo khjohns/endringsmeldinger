@@ -14,9 +14,7 @@ import { load } from '../../../../routes/+layout';
 import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
 import { ApiError } from '#lib/api/client.ts';
 
-const getSession = vi.hoisted(() =>
-  vi.fn(() => Promise.resolve({ id: 'u1', email: 'e', name: 'n' }))
-);
+const getSession = vi.hoisted(() => vi.fn(() => Promise.resolve({ id: 'u1', name: 'n' })));
 vi.mock('#lib/api/auth.ts', () => ({ getSession, gaaTilInnlogging: vi.fn() }));
 const adresse = vi.hoisted(() => ({ url: new URL('http://localhost/login') }));
 vi.mock('$app/state', () => ({
@@ -84,7 +82,7 @@ describe('siden «Om Termino»', () => {
   });
 
   it('#2965: med sesjon har toppen ingen lenke til innloggingen', async () => {
-    getSession.mockResolvedValue({ id: 'u1', email: 'e', name: 'n' });
+    getSession.mockResolvedValue({ id: 'u1', name: 'n' });
     render(OmVarden);
     await Promise.resolve();
     await Promise.resolve();

@@ -328,7 +328,7 @@ topic-ID-en, boardet og Catenda-prosjektet, og prosjektet tas fra koblingen mell
 to. Forfatteren, typen og tittelen leses fra topicen i Catenda, og en topic Catenda
 ikke finner på boardet, gir ingen sak. En topic laget av integrasjonen selv gir ingen
 sak (#741 punkt 17). Identiteten løses først når forfatteren står i medlemslisten fra
-Catenda, med navnet og e-posten derfra, og siden avgjøres med kontraktsteamene i Catenda. En
+Catenda, med navnet derfra, og siden avgjøres med kontraktsteamene i Catenda. En
 topic fra TE gir en sak med bare topicens tittel (KT-U6), og saken kobles til topicen
 i samme transaksjon, uten jobb for en ny topic. En topic fra BH gir ingen sak
 (KT-U7). Hver hendelse får ett utfall i `koe.innkommende_behandling`, med boardet
@@ -391,7 +391,7 @@ kode = [
     "server/catenda.ts:CatendaOAuth",
 ]
 data = """
-Om forfatteren er medlem av prosjektet, og navnet og e-posten som sendes til
+Om forfatteren er medlem av prosjektet, og navnet som sendes til
 `koe_api.catenda_identitet`. Uten medlemskap løses ingen identitet."""
 
 [[flyt.steg]]
@@ -420,7 +420,7 @@ data = """
 Topicens tittel blir sakstittelen i `sak_opprettet`, og topicen, boardet og topicens
 nummer blir koblingen i `koe.sak_catenda_topic`, skrevet av `koe_api.koble_topic` fra
 `koe_api.opprett_sak`. Kvitteringen i `koe.kvittering` har en kommando-ID avledet
-av hendelsen i innboksen. Forfatteren løses til en brukerrad med navnet og e-posten
+av hendelsen i innboksen. Forfatteren løses til en brukerrad med navnet
 fra medlemslisten, som ved medlemssynkroniseringen, og bare for et medlem."""
 
 [[flyt.steg]]
@@ -820,9 +820,9 @@ kode = [
     "server/innlogging.ts:catendaIdentitet",
 ]
 data = """
-Subjektet i `catendaId()`-formen, e-posten og navnet, til `koe_api.catenda_identitet`,
-som løser identiteten med `koe.resolve_identity`. Brukerraden får navnet og
-e-posten. Ved avvist innlogging kan tilgangsloggen få det verifiserte subjektet
+Subjektet i `catendaId()`-formen og navnet, til `koe_api.catenda_identitet`,
+som løser identiteten med `koe.resolve_identity`. Brukerraden får navnet.
+Ved avvist innlogging kan tilgangsloggen få det verifiserte subjektet
 når en intern bruker-ID mangler."""
 
 [[flyt.steg]]
@@ -858,7 +858,7 @@ kode = [
     "server/medlemskap.ts:synkroniserMedlemskap",
 ]
 data = """
-Hele medlemslisten med subjekt, e-post, navn og rolle, til
+Hele medlemslisten med subjekt, navn og rolle, til
 `koe_api.synkroniser_medlemskap`. Prosedyren løser identiteten for hvert medlem med
 `koe.resolve_identity`, skriver medlemskapet og tidspunktet for listen, og gjør
 medlemmene som ikke står der, inaktive."""

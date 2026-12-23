@@ -61,7 +61,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sesjonens tidsavbrudd og tilbakekalling 
 
   const som = (b: Testbruker): Medlem => ({
     subjekt: catendaId(b.subjekt)!,
-    epost: `${b.id}@test.example`,
     navn: 'Testbruker',
     rolle: 'member',
   });

@@ -23,6 +23,9 @@
  *   som bare har en Entra-identitet. Den stopper uten å endre noe når noe viser til en slik bruker,
  *   så samme person ikke får to brukerrader. Kilde: invarianten i CLAUDE.md og #3197.
  *
+ * - `20261223180000_fjern_epost.sql` fjerner e-posten til brukerne, også fra datasidene, og
+ *   beholder navnet, medlemskapet og ID-en. Kilde: #3372.
+ *
  * Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
@@ -62,10 +65,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       VALUES (N'p_markoer', @tom, '2026-10-19T12:00:00.000'),
              (N'p_koblet', @ekte, '2026-10-19T13:00:00.000');
       DECLARE @aktiv uniqueidentifier = NEWID(), @inaktiv uniqueidentifier = NEWID();
-      INSERT koe.app_users (id, email, name) VALUES (@aktiv, N'', N''), (@inaktiv, N'', N'');
+      INSERT koe.app_users (id, email, name) VALUES (@aktiv, N'aktiv@test.example', N'Aktiv'), (@inaktiv, N'', N'');
       INSERT koe.app_project_memberships
         (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active, deactivated_at)
-      VALUES (N'p_koblet', @aktiv, REPLICATE(N'a', 32), N'', N'', N'member', 0, 1, NULL),
+      VALUES (N'p_koblet', @aktiv, REPLICATE(N'a', 32), N'aktiv@test.example', N'Aktiv', N'member', 0, 1, NULL),
              (N'p_koblet', @inaktiv, REPLICATE(N'b', 32), N'', N'', N'member', 0, 0, '2026-10-19T13:00:00.000');
       INSERT koe.app_membership_absences (project_id, user_id, observed_at)
       VALUES (N'p_markoer', @aktiv, '2026-10-19T12:00:00.000'),
@@ -217,6 +220,32 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
         { name: 'Fra begge', provider: 'catenda', sesjoner: 0 },
       ],
       [{ n: 3 }],
+    ]);
+  });
+
+  it('fjerner e-posten til brukerne og beholder navnet og medlemskapet (#3372)', async () => {
+    const svar = await oppgradert.pool.request().query(`
+      SELECT u.*, m.catenda_subject, m.display_name, m.active
+        FROM koe.app_users u JOIN koe.app_project_memberships m ON m.user_id = u.id
+       WHERE m.catenda_subject = REPLICATE(N'a', 32);
+      SELECT COUNT(*) AS n
+        FROM sys.system_internals_partition_columns c
+        JOIN sys.partitions p ON p.partition_id = c.partition_id
+       WHERE c.is_dropped = 1
+         AND p.object_id IN (OBJECT_ID(N'koe.app_users'), OBJECT_ID(N'koe.app_project_memberships'));`);
+    expect(svar.recordsets).toEqual([
+      [
+        {
+          id: expect.any(String),
+          name: 'Aktiv',
+          created_at: expect.any(Date),
+          catenda_subject: 'a'.repeat(32),
+          display_name: 'Aktiv',
+          active: true,
+        },
+      ],
+      // En kolonne som er fjernet uten at tabellen er bygget på nytt, står med verdiene på datasidene.
+      [{ n: 0 }],
     ]);
   });
 

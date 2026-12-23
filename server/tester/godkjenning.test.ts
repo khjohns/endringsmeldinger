@@ -91,12 +91,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningspakkene i SQL Server', () =>
         contract_role: 'BH',
       });
       for (const id of [leder, raadgiver]) {
-        await settInn(r, 'app_users', { id, email: `${id}@test.example`, name: 'Testbruker' });
+        await settInn(r, 'app_users', { id, name: 'Testbruker' });
         await settInn(r, 'app_project_memberships', {
           project_id: o.prosjekt.id,
           user_id: id,
           catenda_subject: randomBytes(16).toString('hex'),
-          user_email: `${id}@test.example`,
           display_name: 'Testbruker',
           role: 'member',
           viewer_override: false,
@@ -131,12 +130,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningspakkene i SQL Server', () =>
   const nyttMedlem = async (viewer_override: boolean) => {
     const id = randomUUID();
     await eier(async (r) => {
-      await settInn(r, 'app_users', { id, email: `${id}@test.example`, name: 'Testbruker' });
+      await settInn(r, 'app_users', { id, name: 'Testbruker' });
       await settInn(r, 'app_project_memberships', {
         project_id: o.prosjekt.id,
         user_id: id,
         catenda_subject: randomBytes(16).toString('hex'),
-        user_email: `${id}@test.example`,
         display_name: 'Testbruker',
         role: 'member',
         viewer_override,

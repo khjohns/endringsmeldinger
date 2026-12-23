@@ -39,7 +39,6 @@ async function lagreSaker(
     project_id: k.prosjekt,
     user_id: bruker,
     catenda_subject: teamId(),
-    user_email: '',
     display_name: '',
     role: 'member',
     viewer_override: 0,

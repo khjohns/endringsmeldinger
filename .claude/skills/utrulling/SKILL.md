@@ -107,6 +107,29 @@ Et punkt fjernes når endringen er rullet ut og målt.
 - **Rydd etterpå:** `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY` og `HR_TENANT_ID` i GitHub-miljøet og
   `entra-client-secret` i Key Vault brukes ikke lenger, og kan slettes hvis de finnes.
 
+**E-posten til brukerne fjernes fra basen
+([#3372](https://github.com/khjohns/endringsmeldinger/issues/3372)):**
+
+- **Kjør denne spørringen i basen før utrullingen.** Den leser bare:
+
+  ```sql
+  SELECT COUNT(*) AS uten_navn FROM koe.app_users WHERE LEN(name) = 0;
+  ```
+
+  Brukerne den teller, har etterpå bare Catenda-ID-en å kjennes igjen på til Catenda oppgir
+  navnet ved neste innlogging eller synkronisering. Det stopper ikke utrullingen. Er tallet
+  høyt, kontroller navnene i Catenda først.
+- **Data slettes, og det kan bare angres ved å gjenopprette basen.** E-posten i `koe.app_users`
+  og kopien i `koe.app_project_memberships` er borte etterpå. Brukerne, navnene, medlemskapene,
+  sakene, brevene og kontaktopplysningene for partene står. Sikkerhetskopiene fra før
+  utrullingen har e-posten til de er utløpt.
+- **Innlogging feiler fra basen er migrert til den nye versjonen kjører**, fordi den gamle sender
+  e-posten til basen. En ny sak fra Catenda venter så lenge. Endringen stopper ikke dem som alt er
+  logget inn.
+- **Løsningen kan ikke byttes tilbake alene.** Den forrige versjonen starter ikke mot basen
+  etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
+- **Se etter etterpå:** logg ut og inn igjen, og se at navnet ditt står i topplinja.
+
 ## Når det stopper
 
 | Nr. | Hvor det stoppet | Hva som er endret | Hva du gjør |

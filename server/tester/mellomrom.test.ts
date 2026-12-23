@@ -680,8 +680,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
       .input('t', sql.NVarChar(32), TE1).batch(`
         INSERT koe.projects (id, name, organisasjon_id, is_active) VALUES (@p, N'P1', N'org', 1);
         INSERT koe.app_project_memberships
-          (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
-        VALUES (@p, @u, @s, N'', N'', N'member', 0, 1);
+          (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
+        VALUES (@p, @u, @s, N'', N'member', 0, 1);
         INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES (@p, @t, N'TE');
         INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active) VALUES (@p, NEWID(), NEWID(), NEWID(), 1);`);
   }, 240_000);
@@ -984,8 +984,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
         .input('s', sql.NVarChar(32), team())
         .input('t', sql.NVarChar(32), team()).query(`
           INSERT koe.app_project_memberships
-            (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
-          VALUES (@p, @u, @s, N'', N'', N'member', 0, 1);
+            (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
+          VALUES (@p, @u, @s, N'', N'member', 0, 1);
           INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES (@p, @t, N'TE');
         INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active) VALUES (@p, NEWID(), NEWID(), NEWID(), 1);`);
     });
@@ -1019,8 +1019,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
             .input('s', sql.NVarChar(32), team())
             .input('r', sql.NVarChar(10), rolle).query(`
             INSERT koe.app_project_memberships
-              (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
-            VALUES (@p, @u, @s, N'', N'', @r, 0, 1);`)
+              (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
+            VALUES (@p, @u, @s, N'', @r, 0, 1);`)
         );
         expect(feil?.nummer).toBe(CHECK_BRUDD);
         expect(feil?.melding).toContain(begrensning);
@@ -1088,7 +1088,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
         .input('provider', sql.NVarChar(16), provider)
         .input('issuer', sql.NVarChar(400), issuer)
         .input('subject', sql.NVarChar(400), subject)
-        .input('email', sql.NVarChar(320), '')
         .input('name', sql.NVarChar(400), '')
         .output('user_id', sql.UniqueIdentifier)
         .execute('koe.resolve_identity');
