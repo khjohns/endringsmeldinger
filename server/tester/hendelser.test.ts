@@ -812,6 +812,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     expect(await behandleEnHendelse(alltidSamtidig)).toBe(true);
     expect(teller.hentinger).toBe(1 + FORSOEK_VED_UAVKLART);
     expect(await utfallFor(id)).toEqual([]);
+    expect(await uventedeForsoek(id)).toEqual([]);
     expect(await sakerForTopic(topic)).toEqual([]);
     expect(await behandleEnHendelse(senere(1, medNye))).toBe(true);
     expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
@@ -833,11 +834,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
 
   it('når Catenda ikke svarer, lagres ikke noe utfall, og et senere forsøk behandler hendelsen', async () => {
     const topic = randomUUID();
-    await mottaHendelse(
-      avh.datalag,
-      { id: randomUUID(), type: 'issue.created' },
-      JSON.stringify(kropp(topic))
-    );
+    const id = await motta(kropp(topic));
     const nede = {
       ...avh,
       innboks: {
@@ -849,6 +846,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     };
     await glemTeamlista(o);
     expect(await behandleEnHendelse(nede)).toBe(true);
+    expect(await uventedeForsoek(id)).toEqual([]);
     expect(await sakerForTopic(topic)).toEqual([]);
     await glemTeamlista(o);
     expect(await behandleEnHendelse(senere(1))).toBe(true);

@@ -86,13 +86,15 @@ async function spoerCatenda(
   return { svar, feilet };
 }
 
-/** Henter lista fra Catenda og lagrer den. Sann når alle teamene fikk svar og lista er lagret. */
+/** `mangler_svar`: noen av teamene er uten svar, og svarene for de andre er lagret. */
+type Hentingsutfall = 'hentet' | 'mangler_svar' | 'ikke_lagret';
+
 async function hentOgLagre(
   db: Pool,
   catenda: Teamoppslag,
   kobling: Kobling,
   team: readonly string[]
-): Promise<boolean> {
+): Promise<Hentingsutfall> {
   for (let forsoek = 1; forsoek <= FORSOEK_VED_UAVKLART; forsoek++) {
     const foer = await hentemerke(db);
     const { svar, feilet } = await spoerCatenda(catenda, kobling, team);
@@ -120,27 +122,27 @@ async function hentOgLagre(
     if (uavklart) continue;
     if (feilet_foer && !feilet)
       loggInfo('Lista over teamene kan hentes igjen', { prosjekt_id: kobling.prosjekt });
-    return !feilet;
+    return feilet ? 'mangler_svar' : 'hentet';
   }
   throw new UavklartRekkefoelge('Lista over teamene ble hentet samtidig med en annen hver gang');
 }
 
-const hentinger = new DeltHenting<boolean>();
+const hentinger = new DeltHenting<Hentingsutfall>();
 
-/** Henter og lagrer lista for prosjektet. Usann, og logget, når den ikke ble hentet eller lagret. */
+/** Henter og lagrer lista for prosjektet. En feil er logget, og kastes ikke. */
 function hentTeamliste(
   db: Pool,
   catenda: Teamoppslag,
   kobling: Kobling,
   team: readonly string[]
-): Promise<boolean> {
+): Promise<Hentingsutfall> {
   const noekkel = JSON.stringify([kobling.prosjekt, kobling.catendaProsjekt, [...team].sort()]);
   return hentinger.hent(db, noekkel, () =>
     hentOgLagre(db, catenda, kobling, team).catch((feil: unknown) => {
       loggFeil('Lista over teamene kunne ikke lagres', oversett(feil), 'error', {
         prosjekt_id: kobling.prosjekt,
       });
-      return false;
+      return 'ikke_lagret' as const;
     })
   ).henting;
 }
@@ -219,7 +221,7 @@ export async function teamtilhoerighet(
     lest.nyttTeam ||
     (uavklart && (endelig || forsoekt >= MELLOM_OPPSLAG_S))
   ) {
-    hentet = await hentTeamliste(db, catenda, kobling, alle);
+    hentet = (await hentTeamliste(db, catenda, kobling, alle)) === 'hentet';
     lest = await les(db, aktor, prosjekt, godkjenner);
   }
   if (lest.alder !== null) aldersvarsel(prosjekt, lest.alder, VARSEL_OM_ALDER_S);
@@ -238,7 +240,8 @@ interface Teamoppdrag {
 
 /**
  * Henter lista for det prosjektet det er lengst siden, når tiden er inne. Leasen fra basen gjør
- * at bare én instans henter. Usann når ingen prosjekter venter.
+ * at bare én instans henter. Ble svaret ikke lagret, er prosjektet fortsatt det som har ventet
+ * lengst, og det venter til leasen er ute. Usann når ingen prosjekter venter.
  */
 export async function hentNesteTeamliste(db: Pool, catenda: Teamoppslag): Promise<boolean> {
   const svar = await utenKontekst(db)
@@ -249,10 +252,11 @@ export async function hentNesteTeamliste(db: Pool, catenda: Teamoppslag): Promis
   if (!oppdrag) return false;
   const { prosjekt, catenda_prosjekt: catendaProsjekt, lease } = oppdrag;
   const team = (JSON.parse(oppdrag.team) as { team_id: string }[]).map((t) => t.team_id);
-  await hentTeamliste(db, catenda, { prosjekt, catendaProsjekt }, team);
-  await utenKontekst(db)
-    .input('lease', sql.UniqueIdentifier, lease)
-    .execute('koe_api.slipp_arbeidslease');
+  const utfall = await hentTeamliste(db, catenda, { prosjekt, catendaProsjekt }, team);
+  if (utfall !== 'ikke_lagret')
+    await utenKontekst(db)
+      .input('lease', sql.UniqueIdentifier, lease)
+      .execute('koe_api.slipp_arbeidslease');
   return true;
 }
 

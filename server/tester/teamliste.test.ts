@@ -581,6 +581,31 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       expect(await utfall(o.te)).toBe(403);
     });
 
+    // Funnet i /simplify av #3416: prosjektet var forfalt med en gang, og løkka hentet på nytt uten pause.
+    it('kan svaret ikke lagres, hentes lista ikke igjen før leasen er ute', async () => {
+      await etter(300);
+      const rettighet = (hva: string) =>
+        o.datalag.base.pool
+          .request()
+          .batch(`${hva} EXECUTE ON koe_api.lagre_teamliste TO koe_runtime`);
+      await rettighet('DENY');
+      try {
+        expect(await hent()).toBe(true);
+        expect(kallene).toHaveLength(3);
+        expect(logg.filter((l) => l.includes('Lista over teamene kunne ikke lagres'))).toHaveLength(
+          1
+        );
+        expect(await hent()).toBe(false);
+        expect(kallene).toHaveLength(3);
+      } finally {
+        await rettighet('GRANT');
+      }
+      await etter(121);
+      expect(await hent()).toBe(true);
+      expect(kallene).toHaveLength(6);
+      expect(await utfall(o.te)).toBe(`TE ${teTeam}`);
+    });
+
     it('logger bare endringer og feil', async () => {
       logg = [];
       await femMinutterSenere();
