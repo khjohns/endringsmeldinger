@@ -290,6 +290,7 @@
         <Varselstandpunkt
           varselId={`${uid}-hovedvarsel`}
           justeringId={`${uid}-hovedvarsel-justering`}
+          overskrift={`${uid}-sp-hovedvarsel`}
           hjemmel="34.1.2"
           foer={hovedvarseletFoer}
           bind:varsletITide={
@@ -361,6 +362,7 @@
         <Varselstandpunkt
           varselId={`${id}-varsel`}
           justeringId={`${id}-justering`}
+          overskrift={`${id}-sp`}
           hjemmel={p.hjemmel}
           foer={foerI(p)}
           bind:varsletITide={

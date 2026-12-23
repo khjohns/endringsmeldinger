@@ -48,8 +48,11 @@ export interface Fristkravvalg {
   utenforIKravet?: Korrespondansevalg | null;
   /** Det TE fylte ut om varselet gitt før, når valget er angret (U-8 i BF-51). Sendes ikke. */
   utenforBeholdt?: Korrespondansevalg | null;
-  /** Svaret på forespørselen etter punkt 33.6.2: dagene (a) eller begrunnelsen (b) (U-11). */
-  bokstav: 'a' | 'b';
+  /**
+   * Svaret på forespørselen etter punkt 33.6.2: dagene (a) eller begrunnelsen (b) (U-11), eller
+   * `null` før TE har valgt (#3338).
+   */
+  bokstav: 'a' | 'b' | null;
   frister: Fristpostvalg[];
   /** Begrunnelsen, som kjernen krever (`BEGRUNNELSE_MANGLER`). */
   begrunnelse: string;
@@ -80,7 +83,7 @@ export function startvalg(u: Utledning, eldre: Eldrekrav | null = null): Fristkr
   const felles = {
     hva: 'krav' as const,
     utenfor: null,
-    bokstav: 'a' as const,
+    bokstav: null,
     grunnB: '',
     forbehold: '',
   };
@@ -233,6 +236,10 @@ export function manglerIFristkravet(
   };
   if (v.hva === 'varsel') {
     varselet();
+    return ut;
+  }
+  if (foresporsel && v.bokstav === null) {
+    legg('bokstav', FRISTKRAV.manglerKanBeregne);
     return ut;
   }
   if (foresporsel && v.bokstav === 'b') {

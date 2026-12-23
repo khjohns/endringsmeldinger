@@ -113,6 +113,7 @@ export const KRAVSKJEMA = haerdet({
   sammeKravpost: 'Er dette en kravpost i et annet krav i saken?',
   sammeKravpostHjelp: 'Da får den samme betegnelse, og byggherren ser at det er samme kravpost.',
   sammeNy: 'Nei, en ny kravpost',
+  nyttNavn: (post: string) => `Kravposten heter nå ${post}.`,
   sammeSom: (post: string, beskrivelse: string) => `Ja, ${post} · ${beskrivelse}`,
   // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U106, OV-U115 punkt 3).
   saerskilt: 'Særskilt vederlagsjustering',
@@ -155,7 +156,7 @@ export const KRAVSKJEMA = haerdet({
     // Datoen heter etter det som skjer: varselet er ikke sendt før brevet sendes (språkfila).
     varsles: 'Varsles',
   },
-  virkningVarselet: 'Kravet tapes hvis varselet kommer for sent.',
+  virkningVarselet: 'Kravet kan tapes hvis varselet kommer for sent.',
   utenKravpost: (hjemmel: string) =>
     `Saken har et varsel etter ${punkt(hjemmel)} som ingen kravpost viser til.`,
   seVarselet: (post: string) => `Se på varselet for ${post}`,

@@ -140,6 +140,14 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     ).toBeInTheDocument();
   });
 
+  it('de like knappene beskrives av varselet og setningen de gjelder (#3338)', async () => {
+    await svarskjemaet(toRegningsarbeid());
+    const knappen = (nr: number) =>
+      raden(nr).getByRole('button', { name: 'Varselet kom for sent' });
+    expect(knappen(1)).toHaveAccessibleDescription(/^1\. Varselet .+ Ingen innsigelse\.$/);
+    expect(knappen(2)).toHaveAccessibleDescription(/^2\. Varselet .+ Ingen innsigelse\.$/);
+  });
+
   it('svaret på det ene varselet er ett svar i brevet, med det varselet i `gjelder` (VS-U96 punkt 32)', async () => {
     const journal = toRegningsarbeid();
     const [, fjernvarme] = varsleneI(journal);

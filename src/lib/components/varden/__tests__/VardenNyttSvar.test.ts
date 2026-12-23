@@ -129,7 +129,7 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
     expect(tekst).toMatch(
       /Svaret godkjenner videre subsidiært 10 dager for 2 Overtakelse, mot 14 dager i brev \d+\./
     );
-    expect(tekst).toContain('Innsigelser som kommer for sent, tapes (punkt 33.7 annet ledd).');
+    expect(tekst).toContain('Innsigelser som kommer for sent, kan tapes (punkt 33.7 annet ledd).');
     expect(tekst).toMatch(
       /Partene er enige om svaret i brev \d+\. Totalentreprenøren godtok det i brev \d+, etter akseptfristen\. Svaret avviker fra denne enigheten\./
     );
