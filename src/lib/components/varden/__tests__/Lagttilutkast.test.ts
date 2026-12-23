@@ -1,0 +1,224 @@
+/**
+ * Utkastene av korrespondanse lagt til i Varden (#3334, OV-U80): hvert spor har sitt eget, og kravet
+ * som legges til, er bundet til korrespondansen til det er lagt til eller forkastet. Saken er i
+ * minnet, med et krav om vederlagsjustering.
+ */
+
+import '@testing-library/jest-dom/vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Journalrad, Part, Spor } from '#kjerne/typer.ts';
+import {
+  MERKING,
+  SAK,
+  linje,
+  medVederlag,
+  skrevet,
+} from '#lib/kjernesak/__tests__/provejournal.ts';
+import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import { HOVEDLINJER, LEGG_TIL } from '#lib/components/varden/tekster/index.ts';
+
+const BREVET = { vedlegg_id: 'v-1', filnavn: 'brevet.pdf', innhold_sha256: '0'.repeat(64) };
+
+async function aapneSaken(journal: Journalrad[] = medVederlag, part: Part = 'TE') {
+  const sendt: Record<string, unknown>[] = [];
+  const kjernesak = lagKjernesak({
+    sakId: SAK,
+    prosjektId: 'p-1',
+    part,
+    hent: async () => ({
+      versjon: journal.at(-1)!.versjon,
+      part,
+      visning: null as never,
+      journal: journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+    send: async (_sak, versjon, _id, kommando) => {
+      sendt.push(kommando as Record<string, unknown>);
+      return { event_id: 'e-x', leveringsoppdrag: 'l-1', versjon: versjon + 1 };
+    },
+    lastOppVedlegg: async (_sak, fil) => ({ ...BREVET, filnavn: fil.name, stoerrelse: 8 }),
+  });
+  await kjernesak.last();
+  render(Vardensak, { kjernesak, spor: 'vederlag' });
+  await screen.findByRole('button', { name: LEGG_TIL.tittel });
+  return { sendt };
+}
+
+const SPORET: Record<Exclude<Spor, 'forhold'>, RegExp> = {
+  vederlag: /^Vederlagsjustering/,
+  frist: /^Fristforlengelse/,
+};
+const til = (s: keyof typeof SPORET) =>
+  fireEvent.click(screen.getAllByRole('button', { name: SPORET[s] })[0]!);
+const trykk = async (navn: string | RegExp) =>
+  fireEvent.click((await screen.findAllByRole('button', { name: navn }))[0]!);
+const leggTil = () => trykk(LEGG_TIL.tittel);
+const radio = (navn: string | RegExp) => fireEvent.click(screen.getByRole('radio', { name: navn }));
+const datoen = () => screen.getByLabelText('Datoen det ble sendt') as HTMLInputElement;
+const beskrivelsen = () => screen.getByRole('textbox', { name: /Kort beskrivelse/ });
+
+async function fyllUt(beskrivelse: string, dato: string, kategori: string | RegExp) {
+  await radio('E-post');
+  await radio('Totalentreprenøren');
+  await fireEvent.input(datoen(), { target: { value: dato } });
+  await fireEvent.change(document.querySelector('input[type=file]')!, {
+    target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
+  });
+  await screen.findByText('eposten.pdf');
+  await fireEvent.input(beskrivelsen(), { target: { value: beskrivelse } });
+  await radio(kategori);
+}
+const dokumentasjonen = new RegExp(`^${LEGG_TIL.merke.dokumentasjon}`);
+/** Kravet i saken er sendt før denne datoen, så kravet lagt til blir gjeldende. */
+const ETTER_KRAVET = '2026-10-16';
+const kravetLeggesTil = () => {
+  expect(screen.getAllByRole('button', { name: LEGG_TIL.leggTilKravet }).length).toBeGreaterThan(0);
+  expect(screen.queryByRole('button', { name: HOVEDLINJER.seBrevet })).toBeNull();
+};
+const FORTSETT = 'Fortsett utkastet';
+
+beforeEach(() => {
+  // jsdom har ikke den modale dialogen.
+  vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (
+    this: HTMLDialogElement
+  ) {
+    this.setAttribute('open', '');
+  });
+  vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (
+    this: HTMLDialogElement
+  ) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
+  it('utkastet i vederlaget står når korrespondanse åpnes og avbrytes i fristen', async () => {
+    await aapneSaken();
+    await leggTil();
+    await fyllUt('Avklaring om pelingen.', ETTER_KRAVET, dokumentasjonen);
+    await til('frist');
+    await leggTil();
+    expect(beskrivelsen()).toHaveValue('');
+    await trykk(LEGG_TIL.avbryt);
+    await til('vederlag');
+    await leggTil();
+    expect(beskrivelsen()).toHaveValue('Avklaring om pelingen.');
+    expect(datoen()).toHaveValue(ETTER_KRAVET);
+    expect(screen.getByText('eposten.pdf')).toBeInTheDocument();
+  });
+
+  it('et krav som legges til, står som krav lagt til når korrespondanse åpnes og avbrytes i fristen, og sendes med datoen (OV-U80)', async () => {
+    const { sendt } = await aapneSaken();
+    await leggTil();
+    await fyllUt('Kravet om pelingen.', ETTER_KRAVET, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    kravetLeggesTil();
+    await til('frist');
+    await leggTil();
+    await trykk(LEGG_TIL.avbryt);
+    await til('vederlag');
+    await trykk(FORTSETT);
+    kravetLeggesTil();
+    await trykk(LEGG_TIL.leggTilKravet);
+    await vi.waitFor(() => expect(sendt).toHaveLength(1));
+    expect(sendt[0]).toMatchObject({
+      type: 'krav',
+      spor: 'vederlag',
+      sendt: ETTER_KRAVET,
+      beskrivelse: 'Kravet om pelingen.',
+    });
+  });
+
+  it('siden viser utkastet av korrespondansen, og kravet som legges til, med korrespondansen det står i (#3334)', async () => {
+    await aapneSaken();
+    await leggTil();
+    await fyllUt('Kravet om pelingen.', ETTER_KRAVET, LEGG_TIL.merke.krav);
+    await til('frist');
+    expect(document.querySelectorAll('.merke-utkast').length).toBeGreaterThan(0);
+    await til('vederlag');
+    const utkastet = () => within(screen.getByRole('region', { name: 'Utkast' }));
+    expect(utkastet().getByRole('heading', { name: LEGG_TIL.tittel })).toBeInTheDocument();
+    await trykk(FORTSETT);
+    await trykk(LEGG_TIL.gaaVidere);
+    await til('vederlag');
+    expect(
+      utkastet().getByRole('heading', {
+        name: /^Krav om vederlagsjustering i totalentreprenørens e-post av 16\.\s+oktober\s+2026$/,
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('«Endre korrespondansen» og «Avbryt» gir tilbake kravet som legges til, og et eget krav åpnes tomt ved siden av (OV-U80)', async () => {
+    await aapneSaken();
+    await leggTil();
+    await fyllUt('Kravet om pelingen.', ETTER_KRAVET, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await trykk(LEGG_TIL.endre);
+    expect(beskrivelsen()).toHaveValue('Kravet om pelingen.');
+    await trykk(LEGG_TIL.avbryt);
+    kravetLeggesTil();
+    await til('vederlag');
+    await trykk(/^Oppdater kravet|^Krev /);
+    expect(screen.getAllByRole('button', { name: HOVEDLINJER.seBrevet }).length).toBeGreaterThan(0);
+    await til('vederlag');
+    expect(screen.getAllByRole('region', { name: 'Utkast' })).toHaveLength(2);
+  });
+
+  it('et annet krav i sporet kan ikke legges til før det første er lagt til eller forkastet, og utkastene står (MM-U32)', async () => {
+    await aapneSaken();
+    await leggTil();
+    await fyllUt('Det første.', ETTER_KRAVET, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await til('vederlag');
+    await leggTil();
+    await fyllUt('Det andre.', ETTER_KRAVET, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    expect(await screen.findByText(LEGG_TIL.iGang.krav)).toBeInTheDocument();
+    expect(beskrivelsen()).toHaveValue('Det andre.');
+    await trykk(LEGG_TIL.avbryt);
+    await trykk(FORTSETT);
+    kravetLeggesTil();
+    await trykk('Forkast utkast');
+    await trykk(LEGG_TIL.avbrudd.nei);
+    expect(await screen.findByText('Utkastet er forkastet.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: FORTSETT })).toBeNull();
+  });
+
+  it('«Rett registreringen» lar utkastet av ny korrespondanse stå (U-12 i BF-49)', async () => {
+    const medDokumentasjon = skrevet(
+      medVederlag,
+      'TE',
+      {
+        type: 'registrert_brev',
+        spor: ['vederlag'],
+        sendt: '2026-10-05',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'Eldre e-post.',
+        dokumentasjon: ['v-1'],
+      },
+      new Map([['v-1', BREVET]])
+    );
+    await aapneSaken(medDokumentasjon);
+    await leggTil();
+    await fyllUt('Avklaring om pelingen.', ETTER_KRAVET, dokumentasjonen);
+    await til('vederlag');
+    await trykk(/^Eldre e-post/);
+    await trykk(/^Rett registreringen/);
+    expect(beskrivelsen()).toHaveValue('Eldre e-post.');
+    await trykk(LEGG_TIL.avbryt);
+    await trykk(FORTSETT);
+    expect(beskrivelsen()).toHaveValue('Avklaring om pelingen.');
+  });
+});

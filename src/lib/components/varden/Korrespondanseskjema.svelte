@@ -59,6 +59,7 @@
     u,
     spor,
     valg = $bindable(tomtLagtTil(spor)),
+    iGang = null,
     onneste,
     onlagttil,
     onavbryt,
@@ -69,6 +70,8 @@
     spor: Spor;
     /** Valgene står når parten går videre til krav- eller svarskjemaet og tilbake. */
     valg?: Lagttilvalg;
+    /** Kravet eller svaret som alt legges til i sporet, til det er lagt til eller forkastet. */
+    iGang?: 'krav' | 'svar' | null;
     /** Kravet eller svaret fylles ut i skjemaet for det (OV-U80). */
     onneste: (kategori: 'krav' | 'svar') => void;
     /** Dokumentasjonen, varslene, aksepten eller kravet om forholdet er lagt til. */
@@ -176,7 +179,7 @@
   async function send() {
     if (!flyt.kontroller(mangler.length ? () => oppsummering : null)) return;
     const k = kategori;
-    if (viderekategori(k)) return onneste(k);
+    if (viderekategori(k)) return iGang ? flyt.hindre(LEGG_TIL.iGang[iGang]) : onneste(k);
     if (!kommando || k === null) return;
     if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) onlagttil(k);
   }

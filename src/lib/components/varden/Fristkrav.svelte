@@ -137,10 +137,8 @@
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'frist', lagtTil?.dato));
   const utgangspunkt = $derived(utgangspunktet(u, 'frist', eldre));
-  // Et eget utkast for det, så TEs utkast til neste krav står (`eldrekrav.ts`).
-  const eldreValg = $state(untrack(() => (eldre ? startvalg(u, eldre) : null)));
-  if (!eldreValg && !untrack(() => valg)) valg = startvalg(untrack(() => u));
-  const v = $derived(eldreValg ?? valg!);
+  if (!untrack(() => valg)) valg = untrack(() => startvalg(u, eldre));
+  const v = $derived(valg!);
 
   const tabell = $derived(kjernesak.kontraktsfrister ?? []);
   // Uten tabell står feltene for fristen direkte (#2185). Kommer tabellen ved en ny lasting, må

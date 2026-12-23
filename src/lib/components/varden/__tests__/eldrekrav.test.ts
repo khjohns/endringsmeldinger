@@ -6,7 +6,7 @@
  */
 
 import '@testing-library/jest-dom/vitest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -21,10 +21,11 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
-import { startvalg, type Kravvalg } from '#lib/components/varden/vederlagskrav.ts';
+import type { Kravvalg } from '#lib/components/varden/vederlagskrav.ts';
 import { LEGG_TIL } from '#lib/components/varden/tekster/index.ts';
 import { eldreKrav } from '#lib/kjernesak/eldrekrav.ts';
 import { varslenePerKravpost } from '#lib/kjernesak/vederlagskrav.ts';
@@ -245,34 +246,54 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     expect(innhold.kravposter.map((p) => p.id)).toEqual([riving!.id]);
   });
 
-  it('TEs utkast til neste krav står, og skjemaet tar utgangspunkt i kravet sendt før', async () => {
+  it('TEs utkast til neste krav står, og skjemaet tar utgangspunkt i kravet sendt før, også etter et bytte av spor', async () => {
     const { kjernesak } = await saken(medVederlagskravene);
-    const utkastet = startvalg(kjernesak.utledning!);
-    const skrevetTil: unknown[] = [];
-    render(Vederlagskrav, {
-      kjernesak,
-      u: kjernesak.utledning!,
-      get valg() {
-        return utkastet;
-      },
-      set valg(v: Kravvalg | null) {
-        skrevetTil.push(v);
-      },
-      onbrevkontroll: ingenKontroll,
-      onforkast: () => {},
-      lagtTil: korrespondansen('2026-10-12'),
-      onlagttil: () => {},
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const trykk = async (navn: string | RegExp) =>
+      fireEvent.click((await screen.findAllByRole('button', { name: navn }))[0]!);
+    const beskrivelsen = () => screen.getByRole('textbox', { name: /Beskrivelse av posten/ });
+    const beskriv = async (tekst: string) => {
+      await trykk('Endre P1');
+      await fireEvent.input(beskrivelsen(), { target: { value: tekst } });
+    };
+    const vederlaget = /^Vederlagsjustering/;
+
+    await trykk(/^Oppdater kravet|^Krev /);
+    expect(betegnelsene()).toEqual(['P1 Riving', 'P3 Montering']);
+    await beskriv('Riving i neste krav');
+    await trykk(vederlaget);
+
+    await trykk(LEGG_TIL.tittel);
+    for (const valg of ['E-post', 'Totalentreprenøren', LEGG_TIL.merke.krav])
+      await fireEvent.click(screen.getByRole('radio', { name: valg }));
+    await fireEvent.input(screen.getByLabelText('Datoen det ble sendt'), {
+      target: { value: '2026-10-12' },
     });
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['%PDF-1.4'], 'kravet.pdf')] },
+    });
+    await fireEvent.input(screen.getByRole('textbox', { name: /Kort beskrivelse/ }), {
+      target: { value: 'Kravet.' },
+    });
+    await fireEvent.click(screen.getByRole('radio', { name: LEGG_TIL.merke.krav }));
+    await vi.waitFor(() => expect(document.querySelector('.filer .navn')).not.toBeNull());
+    await trykk(LEGG_TIL.gaaVidere);
     expect(betegnelsene()).toEqual(['P1 Riving', 'P2 Stillas']);
-    await fireEvent.click(screen.getByRole('button', { name: 'Endre P1' }));
-    await fireEvent.input(screen.getByRole('textbox', { name: /Beskrivelse av posten/ }), {
-      target: { value: 'Riving av vegg' },
-    });
-    expect(skrevetTil).toEqual([]);
-    expect(utkastet.poster.map((p) => [p.id, p.beskrivelse])).toEqual([
-      [riving!.id, 'Riving'],
-      [montering.id, 'Montering'],
-    ]);
+    await beskriv('Riving av vegg');
+
+    await trykk(/^Fristforlengelse/);
+    await trykk(vederlaget);
+    const utkastet = (navn: RegExp) =>
+      within(
+        screen
+          .getAllByRole('region', { name: 'Utkast' })
+          .find((x) => within(x).queryByRole('heading', { name: navn }))!
+      ).getByRole('button', { name: 'Fortsett utkastet' });
+    await fireEvent.click(utkastet(/ i totalentreprenørens e-post av 12\./));
+    expect(betegnelsene()).toEqual(['P1 Riving av vegg', 'P2 Stillas']);
+    await trykk(vederlaget);
+    await fireEvent.click(utkastet(/^Krav om vederlagsjustering$/));
+    expect(betegnelsene()).toEqual(['P1 Riving i neste krav', 'P3 Montering']);
   });
 
   it('et krav lagt til, sendt etter det siste, følger gjeldende krav som før', async () => {

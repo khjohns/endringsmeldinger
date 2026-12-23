@@ -169,11 +169,9 @@
 
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'vederlag', lagtTil?.dato));
-  // Et eget utkast for det, så TEs utkast til neste krav står (`eldrekrav.ts`).
-  const eldreValg = $state(untrack(() => (eldre ? startvalg(u, eldre) : null)));
   // svelte-ignore state_referenced_locally
-  if (!eldreValg && valg === null) valg = startvalg(u);
-  const v = $derived(eldreValg ?? valg!);
+  if (valg === null) valg = startvalg(u, eldre);
+  const v = $derived(valg!);
 
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
   const foerste = $derived(!lagtTil && nesteKravErDetFoerste(u, 'vederlag'));

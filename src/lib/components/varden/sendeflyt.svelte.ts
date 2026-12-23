@@ -100,6 +100,7 @@ export function sendeflyt(kjernesak: () => Kjernesakkontekst, hindringId: string
     feil: (m: Mangel | undefined) => (t.forsoekt ? feltfeil(m) : null),
     kontroller,
     leggTil,
+    hindre,
     send,
   };
 }

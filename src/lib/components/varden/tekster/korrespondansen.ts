@@ -179,6 +179,13 @@ export const LEGG_TIL = haerdet({
   fraHjelp:
     'Det lages ingen brevtekst. Der skjemaet og dokumentet spriker, er det dokumentet som er sendt.',
   endre: 'Endre korrespondansen',
+  /** Et krav eller svar er bundet til korrespondansen sin, så sporet har ett om gangen (#3334). */
+  iGang: {
+    krav: 'Du legger alt til et annet krav. Legg det til eller forkast utkastet først.',
+    svar: 'Du legger alt til et annet svar. Legg det til eller forkast utkastet først.',
+  },
+  /** Utkastet på siden, med korrespondansen kravet eller svaret står i. */
+  utkasttittel: (tittel: string, korrespondansen: string) => `${tittel} i ${korrespondansen}`,
   utkast: 'Utkast · ikke lagt til',
   ikkeLagtTilFeil: 'Korrespondansen ble ikke lagt til.',
   mangler: 'Dette mangler før det kan legges til:',
