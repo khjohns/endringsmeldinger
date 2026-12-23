@@ -1,4 +1,4 @@
-Prøvene FR1 til FR5 bak fristen.md, kjørt på 5e55263 (`main`) og 55604ea (`claude/sperren-3324`). Legg koden som
+Prøvene FR1 til FR5 bak fristen.md, kjørt på 5e55263 (`main`), 55604ea og 7a8135a (`claude/sperren-3324`). Legg koden som
 kjerne/tester/zz_fristen.test.ts, og kjør UT=/tmp/ut.txt npx vitest run --project node kjerne/tester/zz_fristen.test.ts
 Fjern den etterpå. Den skriver utfallet til UT og har ingen forventninger. Dagene i saken er en for hver rad, ikke
 datoene i eksempelet. «lag» er dagene i hvert lag i svaret, og «står» er innsigelsene som er samlet inn før neste brev.
@@ -21,6 +21,16 @@ FR2b samme dager i ny versjon, taust svar lagt til | forstått true | står: 33.
 FR3 nytt krav etter trekket | forstått true | står: - | lag  | enighet false | foresp []
 FR4 33.6.2 for sent | forstått true | står: 33.6.2 | lag [[0,10]] | enighet false | foresp [{"svar":true,"medKrav":true}]
 FR4b trekk, nytt krav, taust svar lagt til | forstått true | står: - | lag [[10]] | enighet true | foresp [{"svar":true,"medKrav":true}]
+FR5 svar 4 dager, innlegg om sent svar | forstått true | står: - | lag [[4]] | enighet false | foresp []
+
+== Utfallet på claude/sperren-3324 (7a8135a), der bare FR4b er endret
+FR1 33.4 for sent, kravet er varselet | forstått true | står: 33.4 | lag [[0,10]] | enighet false | foresp []
+FR1b ny versjon, taust svar lagt til | forstått true | står: 33.4 | lag [[0,10]] | enighet false | foresp []
+FR2 33.6.1 for sent, 4 dager | forstått true | står: 33.6.1 | lag [[4,10]] | enighet false | foresp []
+FR2b samme dager i ny versjon, taust svar lagt til | forstått true | står: 33.6.1 | lag [[10]] | enighet true | foresp []
+FR3 nytt krav etter trekket | forstått true | står: - | lag  | enighet false | foresp []
+FR4 33.6.2 for sent | forstått true | står: 33.6.2 | lag [[0,10]] | enighet false | foresp [{"svar":true,"medKrav":true}]
+FR4b trekk, nytt krav, taust svar lagt til | forstått true | står: 33.6.2 | lag [[0,10]] | enighet false | foresp [{"svar":true,"medKrav":true}]
 FR5 svar 4 dager, innlegg om sent svar | forstått true | står: - | lag [[4]] | enighet false | foresp []
 
 == Koden

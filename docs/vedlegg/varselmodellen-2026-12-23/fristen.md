@@ -1,16 +1,15 @@
 # 6. Fristen
 
 Til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.2026, etter [malen](mal.md). `main` er `5e55263`, og
-grenen er `claude/sperren-3324` på `55604ea` (#3331, utkast). Dette er en vurdering og ikke et vedtak. NS 8407 og
+grenen er `claude/sperren-3324` på `7a8135a` (#3331, utkast). Dette er en vurdering og ikke et vedtak. NS 8407 og
 kontraktsgrunnlaget del II er lest og står med egne ord.
 
 **Kort sagt:** Varselet om fristen (33.4) følger samme mønster som varselet om vederlagsjustering (34.1.2). Fristen har i
 tillegg regler vederlaget ikke har: en egen frist for å oppgi dagene, en forespørsel fra byggherren og en svarplikt med følge.
 
-Jeg fant to steder der innsigelsen i fristen behandles ulikt uten grunn i kontrakten:
-
-1. **Dagene (33.6.1):** Innsigelsen faller bort når kravet kommer i ny versjon.
-2. **Forespørselen (33.6.2):** Innsigelsen faller bort når fristkravet trekkes og sendes på nytt. Det gjelder bare grenen.
+**Ett sted er fristen ulik uten grunn i kontrakten:** Innsigelsen mot dagene (33.6.1) faller bort når kravet kommer i ny versjon.
+Innsigelsen etter forespørselen (33.6.2) falt bort på grenen når fristkravet ble trukket og sendt på nytt. Det er rettet i
+`7a8135a`.
 
 ![Varselet om fristen](6a-varselet-om-fristen.png)
 
@@ -37,7 +36,7 @@ punkt 33.4, dagene er punkt 33.6.1, og forespørselen er punkt 33.6.2.
 | VM-FR-03 forespørselen | Fristkravet tapes når totalentreprenøren verken oppgir dagene eller begrunner. Oppgis dagene, kan byggherren ikke bruke 33.6.1 | VS-U88 punkt 4, 6 og 8, og VS-U95 | Påberopelsen gir 0 dager. 33.6.1 avvises når kravet svarer på forespørselen | Kjørt (FR4). Avvisningen er kjørt, men ikke tatt vare på |
 | VM-FR-04 varselet | Punkt 5 tredje ledd. Ny versjon er ikke nevnt | VS-U96 punkt 7, 9, 10 og 34 | Står i ny versjon, også når et svar som legges til, ikke nevner den | Kjørt (FR1b) |
 | VM-FR-04 dagene | Punkt 5 nevner varsel og svar, ikke krav. 33.7 dekker innsigelser mot kravet | Ikke avgjort, se under | Borte i ny versjon. Et svar som legges til uten å nevne den, gir enighet om 10 dager | Kjørt (FR2b) |
-| VM-FR-04 forespørselen | Som dagene | VS-U88 punkt 9 for begrunnelsen etter bokstav b. At det samme gjelder et krav som svarte for sent, er min lesning | Står i ny versjon. På grenen er den borte etter et trekk og et nytt krav | Kjørt (FR4b for trekket). Meldt til økta for #3331 |
+| VM-FR-04 forespørselen | Som dagene | VS-U88 punkt 9 for begrunnelsen etter bokstav b. At det samme gjelder et krav som svarte for sent, er en lesning som orkestratoren er spurt om | Står i ny versjon. På grenen står den også etter et trekk og et nytt krav | Kjørt (FR4b for trekket). Var borte på `55604ea`, rettet i `7a8135a` |
 | VM-FR-05 varselet | Ingen svarplikt. Byggherren må likevel si fra uten ugrunnet opphold hvis det kom for sent (punkt 5) | VS-U96 punkt 31 og 39 | Byggherren kan svare bare på varselet | Lest |
 | VM-FR-05 kravet | Svar uten ugrunnet opphold etter et begrunnet krav med antall dager. Ellers tapes innsigelsene (33.7) | VS-U97 punkt 5: vises, og ingen følge utledes. VS-U89: totalentreprenøren bruker et innlegg | Innlegget viser til svaret og endrer det ikke | Kjørt (FR5) |
 | VM-FR-06 samme brev | Varslene kan stå i samme brev | VS-U123 og VS-U127: samme brev er tillatt, både når saken opprettes og senere. De er nyere enn VS-U96, beslutningsdelen | Varsler om frist og vederlag i samme brev fra løsningen avvises. Vedtatt å endre | Kjørt, ikke tatt vare på |
@@ -113,7 +112,7 @@ si det strukturert.
 | Svarplikten på kravet | Når dagene er oppgitt og begrunnet (33.7) | Bare etter 34.3.3, og kontroll av oppgavene etter 30.3 | Ja |
 | Datoen utgiftene eller dagene ble kjent | Finnes ikke | Valgfri for 34.1.3 | Nei, men løsningen avgjør uansett ikke om fristen er holdt |
 | Innsigelsen i ny versjon | Står for 33.4 og 33.6.2. **Borte for 33.6.1** | Står (VS-U96 punkt 7 og VS-U130). For 34.1.2 og 34.1.3 er det bare bygget på grenen | **Nei** |
-| Innsigelsen etter trekk og nytt krav, på grenen | 33.4: står når varselet var et eget brev. **33.6.2: borte** | Står når kravet viser til det samme varselet | **Nei** |
+| Innsigelsen etter trekk og nytt krav, på grenen | 33.4: står når varselet var et eget brev. 33.6.2: står | Står når kravet viser til det samme varselet | Likt nå |
 | Varsler i samme brev fra løsningen | Eget brev i dag. Skal kunne stå sammen med vederlaget (VS-U127) | Flere varsler i samme brev | Nei, og det er vedtatt å fjerne forskjellen |
 | Et varsel som også teller som et annet | Aldri | 34.1.3, 34.3.3 og 34.4 teller som 34.1.2 (VS-U98) | Ja, etter vår tolkning. Et varsel om penger sier ikke noe om tid |
 
