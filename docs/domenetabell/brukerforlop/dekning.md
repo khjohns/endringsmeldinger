@@ -104,6 +104,9 @@ på kilden, men har ingen kontroller ennå.
 | [EO-U69](../../plans/vedtak.md#eo-u69) | — | — | BF-06, BF-14 |
 | [EO-U70](../../plans/vedtak.md#eo-u70) | — | — | BF-06 |
 | [EO-U71](../../plans/vedtak.md#eo-u71) | — | — | BF-06 |
+| [EO-U73](../../plans/vedtak.md#eo-u73) | — | — | BF-53 |
+| [EO-U74](../../plans/vedtak.md#eo-u74) | — | — | BF-53 |
+| [EO-U75](../../plans/vedtak.md#eo-u75) | — | — | BF-53 |
 | [FO-U1](../../plans/vedtak.md#fo-u1) | — | BF-45 te-har-mottatt-svaret | — |
 | [FO-U5](../../plans/vedtak.md#fo-u5) | — | BF-45 te-har-mottatt-svaret, BF-46 te-etter-akseptfristen | — |
 | [FO-U6](../../plans/vedtak.md#fo-u6) | — | BF-47 bh-skal-be-om-dagene | — |

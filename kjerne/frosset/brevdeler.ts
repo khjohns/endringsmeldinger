@@ -12,6 +12,7 @@ import { kroner } from './tekst.ts';
 import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN } from './ordlyd.ts';
 import { erKravspor, erVarselhjemmel } from '../typer.ts';
 import type {
+  BestridtUtsagn,
   Dokument,
   Domenehendelse,
   Krav,
@@ -208,6 +209,13 @@ export class Journalen {
     for (const opplysning of d.opplysninger)
       this.elementer.set(opplysning.id, { art: 'opplysning', opplysning });
     for (const id of this.elementer.keys()) if (!this.iDokument.has(id)) this.iDokument.set(id, d);
+  }
+
+  /** Utsagnene i endringsordren saken bestrider (EO-U54), eller ingen. */
+  get bestridt(): BestridtUtsagn[] {
+    return this.dokumenter.flatMap((d) =>
+      d.utsagn.flatMap((u) => (u.art === 'bestridelse_av_utsagn' ? u.utsagn : []))
+    );
   }
 
   /** Dokumentet elementet står i, eller dokumentet selv; `undefined` når det ikke finnes. */

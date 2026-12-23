@@ -156,6 +156,22 @@ describe('utvalget bak et nøkkeltall (U-5)', () => {
     expect(cellene.map(Boolean)).toEqual([true, false, false, false]);
   });
 
+  it('regnestykket for uenigheten sier at partene er enige, også når posten er uten beløp (EO-U74)', () => {
+    const enige = { ...rapport, koene: rapport.koene.map((k) => ({ ...k })) };
+    for (const k of enige.koene)
+      if (k.bestrider)
+        k.bestrider = {
+          ...k.bestrider,
+          differansene:
+            koden(k.sak_id) === 'KOE-14'
+              ? k.bestrider.differansene.map((d) => ({ ...d, differanse: 0, enige: true }))
+              : [],
+        };
+    expect(setningen('uenighet', enige)).toMatch(
+      /^180 000 kr er differansen i KOE-14 \(partene er enige om svaret på kravet\)\. /
+    );
+  });
+
   it('uenigheten viser kolonnene for vederlaget uten sumrad, og «Fjern utvalget» gir fokus tilbake (U-15)', async () => {
     vis();
     await fireEvent.click(knapp('Vis kravene som bestrider'));

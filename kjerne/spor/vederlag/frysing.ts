@@ -476,6 +476,7 @@ const VEDERLAGSVURDERINGER = new Set<string>([
   'kravposter',
   'produktivitet_vurdering',
   'produktivitet_godkjent_beloep',
+  'produktivitet_blir_null',
   'produktivitet_varslet_i_tide',
   'produktivitet_begrenset_beloep',
   'produktivitet_aksepterer',
@@ -492,6 +493,8 @@ export interface Kravpostvurdering {
   gjelder?: unknown;
   vurdering?: unknown;
   godkjent_beloep?: unknown;
+  /** Med vurderingen «delvis» og 0 kr: posten skal bli 0 kr (EO-U73 ledd 2). */
+  blir_null?: unknown;
   /** Om byggherren aksepterer tilbudet eller godtar beregningsregelen (KA-U57 (d), KA-U54). */
   aksepterer?: unknown;
   oensket_oppgjoersform?: unknown;
@@ -507,6 +510,7 @@ const KRAVPOSTVURDERINGER = new Set<string>([
   'gjelder',
   'vurdering',
   'godkjent_beloep',
+  'blir_null',
   'aksepterer',
   'oensket_oppgjoersform',
   'krever_tilbud',
@@ -606,7 +610,7 @@ export function svaretFraVurderingene(
     for (const [i, ut] of Object.entries(felter)) felt.set(`${navn}.${i}`, ut);
   };
   for (const { post, svar } of kravpostvurderinger(v, krav)) {
-    for (const f of ['vurdering', 'godkjent_beloep', 'aksepterer'])
+    for (const f of ['vurdering', 'godkjent_beloep', 'blir_null', 'aksepterer'])
       felt.set(`${post.id}.${f}`, `${post.betegnelse}.${f}`);
     const regel = beregningsregelen(
       post,
@@ -619,18 +623,20 @@ export function svaretFraVurderingene(
       krevd: tilTall(krevdIKravposten(krav, post) ?? 0n),
       vurdering: svar.vurdering as Beloepsvurdering | undefined,
       godkjent_beloep: svar.godkjent_beloep as number | undefined,
+      blir_null: svar.blir_null === true,
       aksepterer: svar.aksepterer as boolean | undefined,
       ...(regel ? { beregningsregel: regel } : {}),
     });
   }
   const produktivitet = produktivitetspostI(krav);
   if (produktivitet) {
-    knytt('produktivitet', PRODUKTIVITETSFELT);
+    knytt('produktivitet', { ...PRODUKTIVITETSFELT, blir_null: 'produktivitet_blir_null' });
     poster.push({
       saerskilt: 'produktivitet',
       krevd: tilTall(krevdProduktivitet(krav) ?? 0n),
       vurdering: v.produktivitet_vurdering as Beloepsvurdering | undefined,
       godkjent_beloep: v.produktivitet_godkjent_beloep as number | undefined,
+      blir_null: v.produktivitet_blir_null === true,
       varslet_i_tide: v.produktivitet_varslet_i_tide as boolean | undefined,
       begrenset_beloep: v.produktivitet_begrenset_beloep as number | undefined,
       ...(lagtTil && staarMot('34.1.3') ? { paaberopt_foer: true } : {}),

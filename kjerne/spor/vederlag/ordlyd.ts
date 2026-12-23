@@ -214,6 +214,8 @@ export const VEDERLAGET_I_BLANKETTEN = {
   saerskiltTillegg: 'Særskilt vederlagsjustering, punkt 34.1.3 annet ledd',
   rigg: 'Rigg og drift i forlenget byggetid',
   pns: (nummer: string) => `PNS ${nummer}`,
+  /** EO-U75. */
+  gjelderPosten: 'Gjelder',
   anslag: 'Anslag',
   kostnadsoverslag: 'Kostnadsoverslag',
   sumKrevd: 'Sum krevd med fast beløp',

@@ -285,7 +285,8 @@
                   "betegnelse": "P1",
                   "beskrivelse": "Kravposten i bevis-saken",
                   "oppgjoersform": "tilbud",
-                  "beloep": 60000
+                  "beloep": 60000,
+                  "bestrider": "61005738-0000-4000-8000-00000000005b"
                 }
               ]
             }
@@ -1845,7 +1846,17 @@
                   "utsagn": [
                     {
                       "id": "61005738-0000-4000-8000-000000000058",
-                      "spor": "vederlag"
+                      "spor": "vederlag",
+                      "staar": [
+                        {
+                          "id": "61005738-0000-4000-8000-000000000058",
+                          "navn": "V1",
+                          "endringsordre": "EO-1",
+                          "spor": "vederlag",
+                          "oppgjoersform": "tilbud",
+                          "beloep": 300000
+                        }
+                      ]
                     }
                   ]
                 }
@@ -2033,7 +2044,8 @@
                       "betegnelse": "P1",
                       "beskrivelse": "Kravposten i bevis-saken",
                       "oppgjoersform": "tilbud",
-                      "beloep": 420000
+                      "beloep": 420000,
+                      "bestrider": "61005738-0000-4000-8000-000000000058"
                     }
                   ]
                 }
@@ -2141,10 +2153,19 @@
                             ]
                           }
                         ]
+                      },
+                      {
+                        "art": "felt",
+                        "tekst": [
+                          {
+                            "art": "tekst",
+                            "tekst": "Med kravet blir V1 i endringsordre EO-1 420 000 kr. Det er 120 000 kr mer enn før."
+                          }
+                        ]
                       }
                     ]
                   },
-                  "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tKravposten i bevis-saken\tSpesifisert tilbud punkt 34.2.1\t420 000 kr"
+                  "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tKravposten i bevis-saken\tSpesifisert tilbud punkt 34.2.1\t420 000 kr\n\nMed kravet blir V1 i endringsordre EO-1 420 000 kr. Det er 120 000 kr mer enn før."
                 }
               ],
               "brevtittel": "Krav om vederlagsjustering i sak KOE-3",
@@ -8001,7 +8022,17 @@
                   "utsagn": [
                     {
                       "id": "61005738-0000-4000-8000-000000000127",
-                      "spor": "vederlag"
+                      "spor": "vederlag",
+                      "staar": [
+                        {
+                          "id": "61005738-0000-4000-8000-000000000127",
+                          "navn": "V1",
+                          "endringsordre": "EO-3",
+                          "spor": "vederlag",
+                          "oppgjoersform": "tilbud",
+                          "beloep": 75000
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8189,7 +8220,8 @@
                       "betegnelse": "P1",
                       "beskrivelse": "Kravposten i bevis-saken",
                       "oppgjoersform": "tilbud",
-                      "beloep": 110000
+                      "beloep": 110000,
+                      "bestrider": "61005738-0000-4000-8000-000000000127"
                     }
                   ]
                 }
@@ -8297,10 +8329,19 @@
                             ]
                           }
                         ]
+                      },
+                      {
+                        "art": "felt",
+                        "tekst": [
+                          {
+                            "art": "tekst",
+                            "tekst": "Med kravet blir V1 i endringsordre EO-3 110 000 kr. Det er 35 000 kr mer enn før."
+                          }
+                        ]
                       }
                     ]
                   },
-                  "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tKravposten i bevis-saken\tSpesifisert tilbud punkt 34.2.1\t110 000 kr"
+                  "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tKravposten i bevis-saken\tSpesifisert tilbud punkt 34.2.1\t110 000 kr\n\nMed kravet blir V1 i endringsordre EO-3 110 000 kr. Det er 35 000 kr mer enn før."
                 }
               ],
               "brevtittel": "Krav om vederlagsjustering i sak KOE-13",
@@ -8457,7 +8498,16 @@
                   "utsagn": [
                     {
                       "id": "61005738-0000-4000-8000-000000000149",
-                      "spor": "vederlag"
+                      "spor": "vederlag",
+                      "staar": [
+                        {
+                          "id": "61005738-0000-4000-8000-000000000149",
+                          "navn": "V3",
+                          "endringsordre": "EO-5",
+                          "spor": "vederlag",
+                          "oppgjoersform": "regningsarbeid"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8645,7 +8695,8 @@
                       "betegnelse": "P1",
                       "beskrivelse": "Kravposten i bevis-saken",
                       "oppgjoersform": "tilbud",
-                      "beloep": 160000
+                      "beloep": 160000,
+                      "bestrider": "61005738-0000-4000-8000-000000000149"
                     }
                   ]
                 }
@@ -11756,7 +11807,7 @@
                   "gjelder": "61005738-0000-4000-8000-00000000013e",
                   "punkt": "vederlag",
                   "overskrift": "Vederlagsjustering",
-                  "laast": "Vederlagsjustering\n\nV1: 95 000 kr som fast sum etter NS 8407 punkt 34.2.1.\n\nPosten svarer på kravposten «P1» i sak KOE-13 («Uenighet om vederlaget i EO-3»).\n\nPosten erstatter V1 i endringsordre EO-3, som totalentreprenøren bestrider i sak KOE-13.\n\nTillegget mot det posten erstatter, er 20 000 kr.\n\nPostene er byggherrens tilbud."
+                  "laast": "Vederlagsjustering\n\nV1: 95 000 kr som fast sum etter NS 8407 punkt 34.2.1.\n\nPosten svarer på kravposten «P1» i sak KOE-13 («Uenighet om vederlaget i EO-3»).\n\nPosten erstatter V1 i endringsordre EO-3. Totalentreprenøren bestrider det i sak KOE-13.\n\nPosten blir 95 000 kr. Det er 20 000 kr mer enn før.\n\nPostene er byggherrens tilbud."
                 }
               ],
               "brevtittel": "Endringsordre EO-4",

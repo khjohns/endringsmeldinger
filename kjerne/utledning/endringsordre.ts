@@ -13,11 +13,14 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import {
   ENDRINGSORDRE,
+  KRAVSPOR,
   type Dokument,
   type Domenehendelse,
+  type Krav,
   type Kravet,
   type Utsagn,
 } from '../typer.ts';
+import { bestridtAvKravet } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 import { ikkeForstaatt } from './utled.ts';
 
@@ -30,16 +33,9 @@ export function endringsordrebrevet(journal: readonly Domenehendelse[]): Dokumen
 /** En post eller et avslag i endringsordren. */
 export type UtsagnIEndringsordren = Extract<Utsagn, { art: 'post' | 'avslag' }>;
 
-/**
- * Et fradrag: en post om vederlag under 0 kr, eller uten beløp etter enhetsprisene (GFK-U37,
- * GFK-U38). Et avslag har ikke spor og er aldri et fradrag.
- */
-export const erFradrag = (
-  p: UtsagnIEndringsordren | { spor: string; fradrag?: boolean; beloep?: number }
-): boolean =>
-  'spor' in p &&
-  p.spor === 'vederlag' &&
-  (p.fradrag === true || (p.beloep !== undefined && p.beloep < 0));
+/** Det utsagnet erstatter. Et avslag erstatter ingenting (EO-U73 ledd 1). */
+export const erstatter = (x: UtsagnIEndringsordren): string[] =>
+  x.art === 'post' ? (x.erstatter ?? []) : [];
 
 /** Postene og avslagene i brevet med endringsordren, etter ID. */
 export const utsagneneIEndringsordren = (d: Dokument): Map<string, UtsagnIEndringsordren> =>
@@ -58,19 +54,32 @@ export function postensNavn(
 
 /**
  * Kravene og kravpostene i KOE-en en endringsordre tar stilling til (EO-U49 punkt 69): kravpostene
- * og produktivitetsposten i vederlagskravet, og fristkravet, når kravet ikke er trukket.
+ * og produktivitetsposten i vederlagskravet, og fristkravet, når kravet ikke er trukket, med de
+ * bestridte utsagnene hvert krav står mot (EO-U75).
  */
-export function gjeldendeKravene(u: Utledning): Kravet[] {
-  const { vederlag: v, frist: f } = u.spor;
+export const gjeldendeKravene = (u: Utledning): Kravet[] =>
+  KRAVSPOR.flatMap((n) => {
+    const { trukket, gjeldendeKrav } = u.spor[n];
+    return !trukket && gjeldendeKrav ? kraveneIVersjonen(u, gjeldendeKrav) : [];
+  });
+
+/** Kravene i én versjon av kravet, med de bestridte utsagnene hvert av dem står mot (EO-U75). */
+export function kraveneIVersjonen(u: Utledning, krav: Krav): Kravet[] {
   const kravene: Kravet[] = [];
-  if (!v.trukket && v.gjeldendeKrav) {
-    const innhold = innholdIVederlaget(v.gjeldendeKrav);
+  const legg = (kravet: Kravet, bestrider?: string) => {
+    const bestridt = bestridtAvKravet(u.bestridelsen?.utsagn ?? [], kravet, bestrider).map(
+      (b) => b.id
+    );
+    kravene.push({ ...kravet, ...(bestridt.length ? { bestrider: bestridt } : {}) });
+  };
+  if (krav.spor === 'vederlag') {
+    const innhold = innholdIVederlaget(krav);
     for (const p of innhold.kravposter)
-      kravene.push({ spor: 'vederlag', gjelder: p.id, betegnelse: p.betegnelse });
+      legg({ spor: 'vederlag', gjelder: p.id, betegnelse: p.betegnelse }, p.bestrider);
     if (innhold.saerskilt.produktivitet)
-      kravene.push({ spor: 'vederlag', gjelder: v.gjeldendeKrav.id, saerskilt: 'produktivitet' });
+      legg({ spor: 'vederlag', gjelder: krav.id, saerskilt: 'produktivitet' });
   }
-  if (!f.trukket && f.gjeldendeKrav) kravene.push({ spor: 'frist', gjelder: f.gjeldendeKrav.id });
+  if (krav.spor === 'frist') legg({ spor: 'frist', gjelder: krav.id });
   return kravene;
 }
 

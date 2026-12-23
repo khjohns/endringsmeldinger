@@ -27,11 +27,14 @@ import {
 } from '../../frosset/blankettdeler.ts';
 import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
+import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
+import { dageneBlir, dageneEtterSvaret } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
 import {
   betegnelsen,
+  dagsvarene,
   hindringenEtter,
   innholdIFristen,
   svaretGjelderFristvarselet,
@@ -335,6 +338,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
             ledd(...BLANKETT.trukketFrist(betegnelsen(frist), !!frist.nummer, b.brevetMed(krav.id)))
           )
         ),
+        ...dageneBlir(frister, b.t.j.bestridt).map((x) => felt(ledd(endringsteksten(x, 'krav')))),
         ...b.heleBegrunnelsen(k.id, 'begrunnelse'),
       ],
       sammendrag: {
@@ -683,6 +687,12 @@ function svaretISammendraget(
   );
 }
 
+/** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
+function dageneISvaret(s: Svar, krav: Krav, j: Journalen): string[] {
+  const { staar, endringer } = dageneEtterSvaret(dagsvarene(krav, s), j.bestridt);
+  return [...endringer.map((x) => endringsteksten(x, 'svar')), ...staarSomFoer(staar)];
+}
+
 /** Standpunktet i `v` med begrunnelsen. */
 const utenOverskrift = (s: Svar, v: Vilkaarsdel, b: Blankettbygger): Blankettdel => ({
   gjelder: v.gjelder,
@@ -782,5 +792,6 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
           ),
         ],
   };
+  dagsdelen.ruter.push(...dageneISvaret(s, j.krav(s.gjelder), j).map((x) => felt(ledd(x))));
   return [...foerst, ...medForutsetningeneForan(innledende, b), ...vilkaarsdelene, dagsdelen];
 }

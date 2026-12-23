@@ -224,29 +224,31 @@ function omUenigheten(r: Rapportsvaret, lenken: Lenken): Tekstledd[] {
 
   const stykket = ({ koe, d }: (typeof differansene)[number]): Tekstledd[] => [
     lenken(koe.sak_id),
-    ` (${T.minus(kroner(d.krevd!), kroner(d.i_endringsordren!))} `,
-    ...ramset(
-      utsagnene(koe, d).map((u) => [
-        u.navn === null ? T.forAvslagetI : T.iPosten(u.navn),
-        lenken(u.sak_id),
-      ])
-    ),
-    ')',
+    ...(d.enige
+      ? [T.parteneErEnige]
+      : [
+          ` (${T.minus(kroner(d.etter_kravet!), kroner(d.i_endringsordren!))} `,
+          ...ramset(
+            (d.staar.length ? d.staar : utsagnene(koe, d)).map((u) => [
+              u.navn === null ? T.forAvslagetI : T.iPosten(u.navn),
+              lenken(u.sak_id),
+            ])
+          ),
+          ')',
+        ]),
   ];
   const hvorforIkke = ({ koe, d }: (typeof differansene)[number]): Tekstledd[] => [
     T.differansenISaken,
     lenken(koe.sak_id),
     T.kanIkkeRegnesFordi,
-    ...(d.krevd === null
-      ? [T.kravetErUtenBeloep]
-      : [
+    ...(d.kravet_har_beloep
+      ? [
           ...ramset(
-            utsagnene(koe, d)
-              .filter((u) => u.navn !== null && u.beloep === null)
-              .map((u) => [`${u.navn} i `, lenken(u.sak_id)])
+            d.staar.filter((p) => p.beloep === null).map((p) => [`${p.navn} i `, lenken(p.sak_id)])
           ),
           T.erUtenBeloepet,
-        ]),
+        ]
+      : [T.kravetErUtenBeloep]),
   ];
   return [
     ...(regnet.length

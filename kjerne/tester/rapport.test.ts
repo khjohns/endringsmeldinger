@@ -411,7 +411,15 @@ describe('kjeden av KOE og endringsordre (F-3175-1)', () => {
     expect(rad.bestrider).toEqual({
       utsagn: [{ id: 'V1', sak_id: 'EO-14', navn: 'V1', beloep: 180_000 }],
       differansene: [
-        { bestridt: ['V1'], krevd: 300_000, i_endringsordren: 180_000, differanse: 120_000 },
+        {
+          bestridt: ['V1'],
+          staar: [{ id: 'V1', sak_id: 'EO-14', navn: 'V1', beloep: 180_000 }],
+          etter_kravet: 300_000,
+          kravet_har_beloep: true,
+          i_endringsordren: 180_000,
+          differanse: 120_000,
+          enige: false,
+        },
       ],
     });
     expect(eoen(r, 'EO-14').poster[0]).toMatchObject({ bestridt_i: 'KOE-20', telles: 180_000 });
@@ -524,30 +532,6 @@ describe('raden for en endringsordre', () => {
     expect(r.hele_prosjektet.frist).toMatchObject({ krav: 0, endringsordrer: 1 });
   });
 
-  it('et avslag som alene erstatter en post med beløp, har tillegget, og brevet oppgir det samme (EO-U59 regel 8, EO-U61)', async () => {
-    const steg = bevissaken('F-3175-1');
-    const { poster, ...siste } = steg[5];
-    const [{ gjelder, erstatter }] = poster as { gjelder: string[]; erstatter: string[] }[];
-    const forloep = [
-      ...steg.slice(0, 5),
-      {
-        ...siste,
-        poster: [],
-        avslag: [{ gjelder: gjelder[0], navn: 'A1', erstatter }],
-      },
-    ];
-    const r = await rapportFor(forloep);
-    expect(eoen(r, siste.sak as string).avslag).toMatchObject([
-      { tillegg: { beloep: -180_000, erstattet: [{ id: 'V1' }] } },
-    ]);
-    const k = await kjoert(forloep);
-    const sakene = await k.sakene();
-    const brevet = JSON.stringify(sakene.map((s) => s.lest)).replaceAll('\u00a0', ' ');
-    expect(brevet.match(/Tillegget [^"\\]*/g)).toEqual([
-      'Tillegget samlet for det som erstatter V1 i endringsordre EO-14, er −180 000 kr.',
-    ]);
-  });
-
   it('tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)', async () => {
     const steg = bevissaken('F-3175-1');
     const siste = steg[5];
@@ -652,7 +636,7 @@ describe('kjedene (U-18 i BF-53)', () => {
       {
         art: 'uenighet',
         sak_id: 'KOE-30',
-        krevd: 300_000,
+        etter_kravet: 300_000,
         i_endringsordren: 240_000,
         differanse: 60_000,
       },
@@ -770,7 +754,10 @@ describe('kjedene (U-18 i BF-53)', () => {
     const steg = [
       ...toPosterIEo1,
       bestridelsen('KOE-18', 'EO-1', ['V1', 'V2']),
-      vederlagskravet('KOE-18', [{ belop: 120_000 }, { belop: 200_000 }]),
+      vederlagskravet('KOE-18', [
+        { belop: 120_000, bestrider: 'V1' },
+        { belop: 200_000, bestrider: 'V2' },
+      ]),
       endringsordren(
         'EO-2',
         ['KOE-18'],
@@ -860,10 +847,17 @@ describe('kjedene (U-18 i BF-53)', () => {
       spor: 'vederlag',
       regnestykker: [{ nye: null, erstattede: null, tillegg: null }],
     });
-    const avslag = await rapportFor(bevissaken('F-3175-3b'), 6, 'KOE-3');
-    expect(avslag.kjedene.map((k) => [k.spor, ...leddene(k)])).toEqual([
-      ['vederlag', ['KOE-17', 80_000], ['EO-14', null], ['EO-21', null]],
+  });
+
+  it('et avslag på et bestridt avslag henger bare sammen med det gjennom kravet, for et avslag erstatter ingenting (EO-U73 ledd 1)', async () => {
+    const steg = bevissaken('F-3175-3b');
+    const { kjedene } = await rapportFor(steg);
+    expect(kjedene.map((k) => [k.spor, ...leddene(k)])).toEqual([
+      ['vederlag', ['KOE-17', 80_000], ['EO-14', null], ['KOE-3', 80_000], ['EO-21', null]],
     ]);
+    expect(kjedene[0].regnestykker).toEqual([]);
+    const utenKravet = await rapportFor(steg, 6, 'KOE-3');
+    expect(utenKravet.kjedene, 'kjernen forstår ikke KOE-3').toEqual([]);
   });
 
   it('en sak der ingen post er bestridt eller erstattet, har ingen kjede', async () => {

@@ -14,7 +14,8 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
-import type { Oere } from '../regler/beloep.ts';
+import { beloepsendringen, dagendringen, type Beloepsendringen } from './oppgjoerstekst.ts';
+import type { Dagene } from '../utledning/oppgjoeret.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
 import { betegnelsen } from '../spor/frist/format.ts';
 import { deleneIBlanketten, tabelltekst } from '../format/blanketten.ts';
@@ -29,7 +30,6 @@ import {
   BLANKETTENS_ORDLYD,
   BREVTEKSTENS_ORDLYD as ORD,
   ENDRINGSORDRENS_ORD,
-  kronerAvOere,
   liste,
   liten,
   medHardeMellomrom,
@@ -770,20 +770,24 @@ export interface OmfattetSak {
 }
 
 /**
- * Det en post eller et avslag erstatter, omtalt, med sakene som bestrider det, og tillegget i øre
- * når det regnes (EO-U57, EO-U60), etter ID-en til posten eller avslaget.
+ * Det en post erstatter, omtalt, med sakene som bestrider det, og det postene blir: beløpet når det
+ * regnes (EO-U57, EO-U60), eller dagene per frist.
  */
-export type Erstattet = ReadonlyMap<string, ErstattetUtsagn>;
-
-/** Det én post eller ett avslag erstatter, i `Erstattet`. */
-export type ErstattetUtsagn = {
+export interface Erstatningen {
   utsagn: string[];
   saker: string[];
-  tillegg: Oere | null;
-  gruppen?: string[];
-  /** EO-U63: fradraget som erstatter, har samme beløp som det bestridte fradraget. */
-  fradragetStaar?: true;
-};
+  /** Utsagnene, omtalt, når flere poster erstatter dem, og beløpet eller dagene er summen. */
+  samletFor?: string[];
+  beloepet?: Beloepsendringen;
+  dager?: Dagene[];
+}
+
+/** Virkningen av postene og avslagene på det som er bestridt, etter ID-en til hver av dem. */
+export interface Oppgjoersomtaler {
+  erstatning: ReadonlyMap<string, Erstatningen>;
+  /** Postene som står etter et avslag (EO-U73 ledd 1). */
+  staar: ReadonlyMap<string, string[]>;
+}
 
 /** Tittelen på brevet med endringsordren, med sakens kode (EO-U49 punkt 1). */
 export const endringsordretittel = (sakskode: Sakskode): string =>
@@ -798,7 +802,7 @@ export function endringsordretekst(
   sakene: readonly OmfattetSak[],
   poster: readonly Endringsordrepost[],
   avslag: readonly Extract<Utsagn, { art: 'avslag' }>[],
-  erstattet: Erstattet = new Map()
+  omtaler: Oppgjoersomtaler = { erstatning: new Map(), staar: new Map() }
 ): Avsnitt[] {
   const [endringen, sakpunktet, konsekvensene, vederlagspunktet, fristpunktet] =
     ENDRINGSORDREPUNKTENE;
@@ -872,20 +876,14 @@ export function endringsordretekst(
         : ordene.kravpost(k.betegnelse ?? '', sak);
   };
   const p = ord.poster;
-  // EO-U49 punkt 39 og 40, EO-U57: det utsagnet erstatter, og tillegget når det regnes.
-  const erstatterLinjer = (id: string, hva: 'Posten' | 'Avslaget'): string[] => {
-    const e = erstattet.get(id);
+  // EO-U49 punkt 39 og 40, EO-U73 ledd 2: det posten erstatter, og det den blir.
+  const erstatterLinjer = (id: string): string[] => {
+    const e = omtaler.erstatning.get(id);
     if (!e) return [];
     return [
-      ord.erstatter.linje(hva, e.utsagn, e.saker),
-      ...(e.tillegg === null
-        ? []
-        : [
-            e.gruppen
-              ? ord.erstatter.tilleggForGruppen(e.gruppen, kronerAvOere(e.tillegg))
-              : ord.erstatter.tillegg(kronerAvOere(e.tillegg)),
-          ]),
-      ...(e.fradragetStaar ? [ord.erstatter.fradragetStaar(e.utsagn)] : []),
+      ord.erstatter.linje(e.utsagn, e.saker),
+      ...(e.beloepet ? [beloepsendringen(e.beloepet, null, e.samletFor)] : []),
+      ...(e.dager ?? []).map((d) => dagendringen(d, null, e.samletFor)),
     ];
   };
   for (const [spor, punktet] of [
@@ -927,16 +925,19 @@ export function endringsordretekst(
         x.spor === 'frist' && x.gjengir
           ? [p.gjengir(kravet(x.gjelder[0]).enigheten?.brevet ?? '')]
           : [];
-      return [...foerst, ...kravlinjer, ...gjengitt, ...erstatterLinjer(x.id, 'Posten')];
+      return [...foerst, ...kravlinjer, ...gjengitt, ...erstatterLinjer(x.id)];
     });
     // Punkt 21: en post som gjengir en enighet, er ikke et tilbud.
     const gjengitt = iSporet.filter((x) => x.spor === 'frist' && x.gjengir).length;
     const tilbud =
       gjengitt === iSporet.length ? [] : [gjengitt ? p.tilbudUtenomGjengivelsen : p.tilbud];
-    const avslagene = avslaatt.flatMap((a) => [
-      linjen(p.avslag, a.gjelder, a.saerskilt),
-      ...erstatterLinjer(a.id, 'Avslaget'),
-    ]);
+    const avslagene = avslaatt.flatMap((a) => {
+      const staar = omtaler.staar.get(a.id) ?? [];
+      return [
+        linjen(p.avslag, a.gjelder, a.saerskilt),
+        ...(staar.length ? [ord.avslagetEndrerIkke(staar)] : []),
+      ];
+    });
     avsnitt.push(punkt(punktet, p.overskrift[spor], [...linjer, ...tilbud, ...avslagene]));
   }
   const k = e.konsekvenser;

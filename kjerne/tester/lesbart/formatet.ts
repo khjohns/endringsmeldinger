@@ -510,4 +510,24 @@ export const FORMATET: Lesbar[] = [
     'iEndringsordren etterEndringsordren',
     ['format/leser.ts', 'utledning/utled.ts', 'utledning/endringsordre.ts'],
   ],
+  // #3280: oppgjøret av det som er bestridt (EO-U72–EO-U75).
+  ['VEDERLAG_I_POSTEN', 'skjema', 'beloep fradrag justert oppgjoersform', ['format/format.ts']],
+  ['spor/frist/format.ts:standpunktIFristen(e)', 'rad', 'blir_null', ['spor/frist/format.ts']],
+  ['Kravpost', 'relasjon', 'bestrider', ['spor/vederlag/format.ts']],
+  ['MedInnhold', 'relasjon', 'id', ['spor/vederlag/format.ts']],
+  ['Standpunkt', 'utsagn', 'blirNull', ['spor/vederlag/format.ts:vederlagskravetErAvslaatt']],
+  ['Svar', 'frosset svar', 'utregning', ['spor/vederlag/format.ts:vederlagskravetErAvslaatt']],
+  [
+    'spor/vederlag/format.ts:standpunktIVederlaget(e)',
+    'rad',
+    'blir_null',
+    ['spor/vederlag/format.ts'],
+  ],
+  [
+    'spor/vederlag/format.ts:vederlagskravetErAvslaatt',
+    'relasjon',
+    'saerskilt',
+    ['spor/vederlag/format.ts'],
+  ],
+  ['Svar', 'frosset svar', 'utregning', ['spor/frist/format.ts']],
 ];
