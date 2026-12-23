@@ -1549,6 +1549,11 @@ FEILINNFOERINGER = [
      "SELECT 1 AS tilgang WHERE koe_sikkerhet.slipper_medlem(@prosjekt_id) = 1;",
      "SELECT 1 AS tilgang WHERE ISNULL(koe_sikkerhet.slipper_medlem(@prosjekt_id), 1) = 1;",
      "hvert predikat kaller regelen gjennom en skalar funksjon"),
+    ("S3373f", "prosjekt-ID-en kuttes før regelen for sakene (#3373)",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "CREATE FUNCTION koe_sikkerhet.slipper_sak_synlig(@prosjekt_id nvarchar(100),",
+     "CREATE FUNCTION koe_sikkerhet.slipper_sak_synlig(@prosjekt_id nvarchar(99),",
+     "hvert predikat kaller regelen gjennom en skalar funksjon"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

@@ -143,6 +143,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
            FROM sys.sql_modules m JOIN sys.objects o ON o.object_id = m.object_id
           WHERE o.schema_id = SCHEMA_ID(N'koe_sikkerhet')`
         );
+        const signaturer = await spoer<{
+          funksjon: string;
+          navn: string;
+          type: string;
+          lengde: number;
+        }>(
+          base,
+          `SELECT OBJECT_NAME(object_id) AS funksjon, name AS navn, TYPE_NAME(user_type_id) AS type,
+                  max_length AS lengde
+             FROM sys.parameters
+            WHERE OBJECT_SCHEMA_NAME(object_id) = N'koe_sikkerhet' AND parameter_id > 0
+            ORDER BY funksjon, parameter_id`
+        );
         const finn = (navn: string) => funksjoner.find((f) => f.navn === navn);
         const flat = (s: string | undefined) =>
           s?.replace(/--.*$/gm, '').replace(/\s+/g, ' ').trim();
@@ -152,9 +165,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           expect(p.funksjon, `${p.tabell} ${p.type}`).toMatch(/^predikat_/);
           const regel = regelen(p);
           const skalar = finn(`slipper_${regel}`);
-          const parametre = [
-            ...(flat(finn(regel)?.definisjon)?.split('RETURNS')[0] ?? '').matchAll(/@\w+/g),
-          ].join(', ');
+          const signatur = (navn: string) =>
+            signaturer
+              .filter((x) => x.funksjon === navn)
+              .map(({ navn: parameter, type, lengde }) => ({ parameter, type, lengde }));
+          const typene = signatur(regel);
+          // En kortere type i paret ville kuttet verdien, så en rad ble prøvd mot et annet prosjekt.
+          for (const navn of [p.funksjon, `slipper_${regel}`])
+            expect(signatur(navn), navn).toEqual(typene);
+          expect(typene.length, regel).toBeGreaterThan(0);
+          const parametre = typene.map((x) => x.parameter).join(', ');
           expect(flat(finn(p.funksjon)?.definisjon), p.funksjon).toMatch(
             new RegExp(
               `AS RETURN SELECT 1 AS tilgang WHERE koe_sikkerhet\\.slipper_${regel}\\(${parametre}\\) = 1;?$`

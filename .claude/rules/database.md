@@ -109,6 +109,11 @@ krever det, og `server/tester/planer.test.ts` teller operatorene.
   `20261223130000_radsikkerhet_utenfor_planene.sql`. En estimert plan gir samme feil når planen
   for regelen ikke finnes fra før. Det gjelder også i portalen og i verktøyene, men ikke når
   spørringen kjøres.
+- Funksjonen leser tilgangen slik den er når raden prøves, mens raden er slik den var da
+  spørringen begynte. Fjernes tilgangen mens en spørring leser, gir den bare radene den rakk. Gis den
+  underveis, kan den også gjelde en rad som er slettet etter at spørringen begynte.
+- Vilkårene i spørringen kan prøves på rader regelen skjuler. Et uttrykk som kan feile, som `CAST` og
+  divisjon, står derfor ikke i et vilkår over en tabell med radsikkerhet.
 
 **En anvendt migrasjon er uforanderlig — også kommentarene.**
 Summen i `koe_migrering.historikk` gjelder hele fila, kommentarer og alt. Retter du et ord i en fil som er kjørt, er fila ikke lenger det basen
