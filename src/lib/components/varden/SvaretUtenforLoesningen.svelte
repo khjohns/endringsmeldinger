@@ -138,9 +138,6 @@
     flex-direction: column;
     gap: var(--spacing-5);
   }
-  .svaret-utenfor p {
-    margin: 0;
-  }
   .svaret-utenfor .lenkene {
     display: flex;
     flex-wrap: wrap;

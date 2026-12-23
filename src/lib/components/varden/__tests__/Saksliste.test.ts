@@ -52,7 +52,7 @@ describe('Sakslisten i Varden', () => {
   });
 
   it('i en inaktiv kontrakt står meldingen, og ingen av partene får lenken til en ny sak (DL-U17 punkt 10)', () => {
-    const melding = /^Kontrakten er inaktiv\./;
+    const melding = 'Kontrakten er inaktiv';
     for (const part of ['TE', 'BH'] as const) {
       const vist = vis({ part, inaktiv: true, nyEndringsordre: '/p1/endringsordre' });
       expect(screen.getByText(melding)).toBeInTheDocument();

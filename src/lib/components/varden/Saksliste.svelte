@@ -164,11 +164,12 @@
     </div>
 
     {#if inaktiv}<div class="melding">
-        <Melding art="info" levende={false}
-          >{SAKEN.kontraktInaktiv}{part === 'TE' && utkast
-            ? ` ${SAKSLISTE.utkastInaktiv}`
-            : ''}</Melding
-        >
+        <Melding
+          art="info"
+          levende={false}
+          tekst={SAKEN.kontraktInaktiv +
+            (part === 'TE' && utkast ? ` ${SAKSLISTE.utkastInaktiv}` : '')}
+        />
       </div>{/if}
 
     <div class="faner" role="group" aria-label={SAKSLISTE.sakstype}>

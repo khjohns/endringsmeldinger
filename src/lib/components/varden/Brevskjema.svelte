@@ -126,6 +126,7 @@
     () => leser,
     () => onvedsiden
   );
+  const manglerVises = $derived(knapp && flyt.forsoekt && mangler.length > 0);
   const sendesHerfra = $derived(sendes && !lagtTil);
   const merke = $derived(sendesHerfra ? undefined : LEGG_TIL.utkast);
   // Steget gjør det samme som knappen, også ventingen mens et vedlegg lastes opp (`Knapp`, `opptatt`).
@@ -190,7 +191,7 @@
         {#if lagtTil && part}
           <Lagttillinje {part} valg={lagtTil} {onendre} />
         {/if}
-        {#if knapp && flyt.forsoekt && mangler.length}
+        {#if manglerVises}
           <Manglene
             tittel={lagtTil ? LEGG_TIL.mangler : manglerTittel}
             {mangler}
@@ -199,9 +200,13 @@
           />
         {/if}
         {#if oppdatertMed}
-          <Melding art="info" ikon levende={false} tekst={KRAVSKJEMA.oppdatertMed(oppdatertMed)}>
-            {#if staarEndret.length}<p>{KRAVSKJEMA.staarEndret(oppdatertMed, staarEndret)}</p>{/if}
-          </Melding>
+          <div class="oppdatert" class:under={manglerVises}>
+            <Melding art="info" ikon levende={false} tekst={KRAVSKJEMA.oppdatertMed(oppdatertMed)}>
+              {#if staarEndret.length}<p>
+                  {KRAVSKJEMA.staarEndret(oppdatertMed, staarEndret)}
+                </p>{/if}
+            </Melding>
+          </div>
         {/if}
         {@render children()}
         <Skjemafot knapp={knapp ? sendeknapp : undefined}>
@@ -243,6 +248,12 @@
   }
   .brevskjema {
     display: contents;
+  }
+  .oppdatert {
+    margin-top: var(--spacing-5);
+  }
+  .oppdatert.under {
+    margin-top: var(--spacing-2);
   }
   /* Linja over foten skiller skjemaet fra knappen, så punktet over har ingen egen (#3075). */
   .brevskjema :global(*:has(+ .skjemafot)) {
