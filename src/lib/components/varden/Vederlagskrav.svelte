@@ -131,6 +131,7 @@
     type Oppgjoersvalg,
     type Varselvalg,
   } from './vederlagskrav';
+  import { fjernetFraUtkastet, oppdatertVederlagskrav } from './oppdatertkrav';
 
   let {
     kjernesak,
@@ -169,11 +170,9 @@
 
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'vederlag', lagtTil?.dato));
-  // Et eget utkast for det, så TEs utkast til neste krav står (`eldrekrav.ts`).
-  const eldreValg = $state(untrack(() => (eldre ? startvalg(u, eldre) : null)));
   // svelte-ignore state_referenced_locally
-  if (!eldreValg && valg === null) valg = startvalg(u);
-  const v = $derived(eldreValg ?? valg!);
+  valg = valg === null ? startvalg(u, eldre) : oppdatertVederlagskrav(valg, u, eldre);
+  const v = $derived(valg!);
 
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.
   const foerste = $derived(!lagtTil && nesteKravErDetFoerste(u, 'vederlag'));
@@ -339,6 +338,7 @@
   async function fjernNy(p: Kravpostvalg) {
     if (!lagtTil) fjernVarselvalget(v, p.noekkel);
     v.poster = v.poster.filter((q) => q !== p);
+    fjernetFraUtkastet(v, p.id);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
@@ -376,6 +376,7 @@
   async function fjernSaerskilt() {
     if (!lagtTil) fjernVarselvalget(v, '34.1.3');
     v.saerskilt = null;
+    fjernetFraUtkastet(v, SAERSKILT);
     saerskiltAapen = false;
     await fokuser(() => document.getElementById(id('legg-til-saerskilt')));
   }
@@ -1282,6 +1283,12 @@
         ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
         : null}
   {lagtTil}
+  oppdatertMed={brevMed(u.spor.vederlag.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
+  staarEndret={(v.staar ?? []).flatMap((x) => {
+    if (x === SAERSKILT) return [KRAVSKJEMA.saerskiltBestemt];
+    const p = v.poster.find((q) => q.id === x);
+    return p ? [navnet(p)] : [];
+  })}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}

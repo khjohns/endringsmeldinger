@@ -50,6 +50,14 @@ export const tomtForholdssvar = (): Forholdssvarvalg => ({
   forbehold: '',
 });
 
+/** Byggherren har verken valgt eller skrevet noe i svaret. */
+export const erTomtForholdssvar = (v: Forholdssvarvalg): boolean =>
+  v.forSent === null &&
+  !v.tausOmVarselet &&
+  v.resultat === null &&
+  !v.erstatter &&
+  ![v.forbehold, ...Object.values(v.begrunnelser)].some((x) => x?.trim());
+
 /**
  * Valgene for et nytt svar, fylt ut med standpunktene i svaret det erstatter (HF-U29, U-13 i
  * BF-08). Begrunnelsene og forbeholdet skrives på nytt, som i vederlaget og fristen.

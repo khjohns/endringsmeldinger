@@ -207,6 +207,16 @@ describe('forlengelsene i saken (GFK-U26)', () => {
     ).toEqual([]);
   });
 
+  it('en enighet uten virkning gir ingen forlengelse: den påberopte preklusjonen er godtatt, og fristkravet står (GR-U34 punkt 12)', async () => {
+    const preklusjon = { ...forholdet('godkjent'), varslet_i_tide: false };
+    const steg = [PAABEROPELSE, FRISTKRAVET, brevet(preklusjon, fristen({ dager: 3 }))];
+    expect((await lesingen(steg)).ikkeTattMed, 'kontrollsak: før aksepten').toHaveLength(2);
+    expect(await lesingen([...steg, { handling: 'aksept', spor: 'forhold', navn: 'A0' }])).toEqual({
+      tattMed: [],
+      ikkeTattMed: [],
+    });
+  });
+
   it('avslaget av forholdet er godtatt, men ikke fristsvaret: dagene har ingen virkning og er ikke et åpent spørsmål (GR-U7, KA-U6)', async () => {
     expect(
       await lesingen([

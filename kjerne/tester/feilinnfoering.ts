@@ -1057,13 +1057,11 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F137',
-    feilklasse: 'aksepten kontrolleres mot et annet spor enn svaret den gjelder (MM-U43 punkt 6)',
+    feilklasse:
+      'aksepten kontrolleres mot svaret, og ikke mot kravet svaret gjelder (MM-U43 punkt 6, OV-U144)',
     fil: `${K}/utledning/aksepten.ts`,
     endringer: [
-      [
-        '  const sporet = svaret?.spor;',
-        "  const sporet = svaret ? ('forhold' as const) : undefined;",
-      ],
+      ['  if (svaret && u.bortfall[svaret.gjelder])', '  if (svaret && u.bortfall[svaret.id])'],
     ],
     mal: ['F-MM-U20b'],
   },
@@ -5055,7 +5053,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'en enighet uten virkning forlenger fristen (GR-U7, KA-U6)',
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [['  if (forholdetErAvvistVedEnighet(u)) return { tattMed, ikkeTattMed };', '']],
-    mal: ['en enighet uten virkning gir ingen forlengelse'],
+    mal: ['den påberopte preklusjonen er godtatt, og fristkravet står'],
   },
   {
     id: 'F596',
