@@ -6,6 +6,7 @@
   (`Korrigering.svelte`, U-5). Kjernen lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
+  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import { avsluttetAvTe, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { UTSAGNSTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { utkastetsHode } from './utkastetsHode';
@@ -37,12 +38,14 @@
     /** TE har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
   } = $props();
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(slikDenVises(u));
   const uid = $props.id();
 
   const siste = $derived(sisteKunnskapsdatoen(u));
   const varselbrevet = $derived(brevMedElement(u, gjelder)!);
   const svarbrevet = $derived.by(() => {
-    const s = u.spor.vederlag.gjeldendeSvar;
+    const s = saken.spor.vederlag.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
   const lukket = $derived(avsluttetAvTe(u));

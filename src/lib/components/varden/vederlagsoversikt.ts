@@ -27,6 +27,7 @@ import type {
   Svar,
   Vederlagsvarselhjemmel,
 } from '#kjerne/typer.ts';
+import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { sakenNaa } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
@@ -147,7 +148,7 @@ const UTEN_HENVISNING = / \((?:NS[\s\u00a0]8407[\s\u00a0])?punkt[\s\u00a0][^)]*\
  * brevene i saken (`brevene(u)`).
  */
 export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | null {
-  const s = u.spor.vederlag;
+  const s = slikDenVises(u).spor.vederlag;
   const krav = s.gjeldendeKrav;
   if (!krav) return null;
   const brev = (id: string) => alle.find((b) => b.id === id) ?? null;
@@ -235,7 +236,7 @@ export const postIRaden = (k: KravetOgSvaret, r: number): Posten | undefined =>
 /** Summen av de faste beløpene i hvert krav i vederlaget, etter brevet med kravet (U-12). */
 export function kravbeloepene(u: Utledning): Map<string, number> {
   return new Map(
-    u.spor.vederlag.krav.flatMap((k) => {
+    slikDenVises(u).spor.vederlag.krav.flatMap((k) => {
       const sum = krevdSamlet(k);
       return sum > 0n ? [[k.dokument, tilTall(sum)] as const] : [];
     })
@@ -256,7 +257,7 @@ export function varsleneIKravene(
   for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
     const id = varseletFoerKravet(u, hjemmel);
     const brev = alle.find((b) => b.id === id);
-    if (!brev || !u.spor.vederlag.krav.some((k) => k.dokument === brev.id)) continue;
+    if (!brev || !slikDenVises(u).spor.vederlag.krav.some((k) => k.dokument === brev.id)) continue;
     if (!brev.avsnitt?.some((a) => a.punkt === hjemmel)) continue;
     ut.set(brev.id, [...(ut.get(brev.id) ?? []), hjemmel]);
   }

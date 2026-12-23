@@ -5,6 +5,7 @@
   i tide.
 -->
 <script lang="ts">
+  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { medRettingenePaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
   import { brevMedElement, klarOverForholdet, rettetDato, type Brevet } from './lesing';
@@ -46,6 +47,8 @@
     medDatoen?: boolean;
     id?: string;
   } = $props();
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(slikDenVises(u));
   const R = SKJEMA.datorader;
 
   const paaDagen = $derived(sakenPaaDagen(u, svaretSendt));
@@ -54,7 +57,7 @@
   // Datoene for kravet, som linjene og radene viser hver på sin måte. `null` ved et enkelt valg.
   const kravet = $derived.by(() => {
     if (!spor || !sendt) return null;
-    const kravId = krav ?? u.spor[spor].gjeldendeKrav?.id;
+    const kravId = krav ?? saken.spor[spor].gjeldendeKrav?.id;
     const kravbrevet = (kravId ? brevMedElement(u, kravId) : null) ?? kravbrevetI(u, spor);
     const klarOver = klarOverForholdet(u);
     const { krav: kravetRettet, varsel: varseletRettet } = rettedeDatoer(

@@ -156,6 +156,7 @@ describe('Tidslinje', () => {
       sammeKorrespondanse: [],
       datoopplysninger: [],
       spor: { forhold: tomt, vederlag: tomt, frist: tomt },
+      bortfalt: { forhold: tomt, vederlag: tomt, frist: tomt },
     } as unknown as Utledning;
     const brev = brevene(u);
     expect(brev.map((b) => b.nummer)).toEqual([1, null, 2]);

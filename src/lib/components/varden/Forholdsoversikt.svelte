@@ -8,6 +8,7 @@
   et varsel sendes fra siden for kravet det gjelder.
 -->
 <script lang="ts">
+  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import { avsluttetAvTe, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Knapp from './Knapp.svelte';
@@ -50,6 +51,8 @@
     vedleggslevering,
     onverktoy,
   }: Sideprops = $props();
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(slikDenVises(u));
 
   const alle = $derived(brevene(u));
   const traad = $derived(brevITraaden(alle, 'forhold'));
@@ -83,7 +86,7 @@
     {vedleggslevering}
     deler={brevtraaden(u)}
     {innhold}
-    paaberopelse={u.spor.forhold.gjeldendeKrav?.dokument}
+    paaberopelse={saken.spor.forhold.gjeldendeKrav?.dokument}
     {fulgtOpp}
     dokumentasjon={u.ikkeVurderteBrev}
     {vist}

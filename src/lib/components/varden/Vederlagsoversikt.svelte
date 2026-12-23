@@ -5,6 +5,7 @@
   samme som på siden for forholdet (#1898).
 -->
 <script lang="ts">
+  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
@@ -61,6 +62,8 @@
     varselblokk,
     forslag,
   }: Sideprops = $props();
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(slikDenVises(u));
 
   const alle = $derived(brevene(u));
   const traad = $derived(brevITraaden(alle, 'vederlag'));
@@ -80,7 +83,7 @@
     return id === null ? null : (brevMedUtsagn(u, id)?.id ?? null);
   });
   const svaretI = $derived(
-    new Map(u.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
+    new Map(saken.spor.vederlag.svar.map((s) => [s.dokument, u.svar[s.id]?.kunnskapsdato ?? null]))
   );
   $effect(() => {
     onoeverst?.(oeverst);

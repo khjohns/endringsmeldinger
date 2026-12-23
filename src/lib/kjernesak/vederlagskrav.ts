@@ -20,6 +20,8 @@ import {
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
+import { slikDenVises } from '#kjerne/utledning/visning.ts';
+import { varseletForKunnskapsdatoen } from '#kjerne/spor/vederlag/kommando.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
 import {
@@ -112,8 +114,8 @@ export function varslenePerKravpost(
 
 /** Brevet med varselet: et registrert varsel, eller et krav utenfor rekken (OV-U120). */
 const dokumentet = (u: Utledning, varsel: string) =>
-  u.spor.vederlag.kravpostvarsler.find((v) => v.id === varsel)?.dokument ??
-  u.spor.vederlag.kravUtenforRekken.find((k) => k.id === varsel)?.dokument ??
+  slikDenVises(u).spor.vederlag.kravpostvarsler.find((v) => v.id === varsel)?.dokument ??
+  slikDenVises(u).spor.vederlag.kravUtenforRekken.find((k) => k.id === varsel)?.dokument ??
   varsel;
 
 /** Et varsel etter § 34.3.3 eller § 34.4 i saken, med brevet det står i. */
@@ -127,7 +129,7 @@ export interface Kravpostvarsel {
 
 /** Varslene etter § 34.3.3 og § 34.4 i saken, i rekkefølgen i journalen (VS-U48, VS-U52). */
 export const varsleneISaken = (u: Utledning): Kravpostvarsel[] =>
-  u.spor.vederlag.kravpostvarsler.flatMap((v) =>
+  slikDenVises(u).spor.vederlag.kravpostvarsler.flatMap((v) =>
     v.hjemmel === '34.3.3' || v.hjemmel === '34.4'
       ? [{ id: v.id, hjemmel: v.hjemmel, dokument: v.dokument, arbeid: v.arbeid }]
       : []
@@ -135,7 +137,7 @@ export const varsleneISaken = (u: Utledning): Kravpostvarsel[] =>
 
 /** Arbeidet varselet `id` etter § 34.3.3 eller § 34.4 gjelder (VS-U87 punkt 27), eller `undefined`. */
 export const arbeidetI = (u: Utledning, id: string): string | undefined =>
-  u.spor.vederlag.kravpostvarsler.find((v) => v.id === id)?.arbeid;
+  slikDenVises(u).spor.vederlag.kravpostvarsler.find((v) => v.id === id)?.arbeid;
 
 /**
  * VS-U114: varslene i saken et krav kan vise til. For et krav lagt til, sendt dagen `sendt`, bare
@@ -156,7 +158,7 @@ export function varsleneKravetKanViseTil(
  * punkt 23), blant dem et krav sendt dagen `sendt` kan vise til (`varsleneKravetKanViseTil`).
  */
 export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): Kravpostvarsel[] {
-  const { krav, kravUtenforRekken } = u.spor.vederlag;
+  const { krav, kravUtenforRekken } = slikDenVises(u).spor.vederlag;
   const brukt = new Set(
     [...krav, ...kravUtenforRekken].flatMap(kravposterI).map(varseletPostenViserTil)
   );

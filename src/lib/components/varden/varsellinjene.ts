@@ -7,6 +7,7 @@
 import { gjelderVarslingsplikten } from '#kjerne/frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Krav, Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
+import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   akseptfristen,
@@ -72,7 +73,7 @@ export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) 
  * det er varselet etter punkt 33.4 (`varseletFoerBrevet`, VS-U20).
  */
 export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Varsellinje[] {
-  const s = u.spor.frist;
+  const s = slikDenVises(u).spor.frist;
   const egne = varsleneISporet(u, 'frist').map(
     (v): Varselet => ({
       ...v,
@@ -107,7 +108,7 @@ function varsellinjeneIForholdet(
   alle: readonly Brevet[],
   regler: Regelsett = GJELDENDE_REGLER
 ): Varsellinje[] {
-  const s = u.spor.forhold;
+  const s = slikDenVises(u).spor.forhold;
   const id = varseletFoerBrevet(sakenNaa(u), '32.2');
   const registrert = s.varsler['32.2'];
   const k = kravet(s, id);

@@ -19,9 +19,11 @@
 </script>
 
 <script lang="ts">
+  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     akseptfristen,
     avsluttetAvTe,
+    erTrukket,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { ENDRINGSORDRE, VARSELSPOR, type Krav, type Spor, type Svar } from '#kjerne/typer.ts';
@@ -513,6 +515,8 @@
   let sistForsoekt = $state<string | null>(null);
 
   const u = $derived(kjernesak.utledning);
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(u && slikDenVises(u));
   const levering = $derived(leveringene(kjernesak.sak?.leveringsoppdrag ?? []));
   const erEndringsordre = $derived(
     !!u?.journal.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE)
@@ -584,12 +588,12 @@
     // Ved «Enige» står de to brevene enigheten i kjernen bygger på: kravet og svaret ved
     // sammenfall, svaret og aksepten ved aksept (KA-U1, `Enighet` i kjernen).
     const enigeI = (s: Spor): Brevet[] => {
-      const e = u?.spor[s].enighet;
+      const e = saken?.spor[s].enighet;
       if (!u || !e) return [];
       const svaret = brevMedElement(u, e.grunnlag.svar);
       const foer =
         e.grunnlag.kilde === 'sammenfall'
-          ? u.spor[s].gjeldendeKrav && brevMedElement(u, u.spor[s].gjeldendeKrav.id)
+          ? saken!.spor[s].gjeldendeKrav && brevMedElement(u, saken!.spor[s].gjeldendeKrav.id)
           : svaret;
       const holder = u.journal.find((h) => h.id === e.holder);
       const etter =
@@ -610,7 +614,7 @@
         ? brevForLinja(
             brev.filter((x) => x.art !== 'innlegg'),
             s,
-            u.spor[s].trukket
+            erTrukket(u, s)
           )
         : undefined;
       const sist = brev.filter((x) => x.spor.includes(s)).at(-1);
@@ -668,7 +672,7 @@
 
   // Brevkontrollen for BHs svar i sporet, som svarer på gjeldende krav.
   function tilSvarkontroll(s: Spor, k: TilBrevkontrollen) {
-    const krav = brev.find((b) => b.id === u?.spor[s].gjeldendeKrav?.dokument);
+    const krav = brev.find((b) => b.id === saken?.spor[s].gjeldendeKrav?.dokument);
     melding = null;
     tilArbeid({
       art: 'kontroll',
@@ -718,8 +722,8 @@
   ) {
     const brevetMed = (x: Krav | Svar | null | undefined) =>
       skjema === kravetI[s] ? brev.find((b) => b.id === x?.dokument) : undefined;
-    const kravet = brevetMed(u?.spor[s].gjeldendeKrav);
-    const svaret = brevetMed(u?.spor[s].gjeldendeSvar);
+    const kravet = brevetMed(saken?.spor[s].gjeldendeKrav);
+    const svaret = brevetMed(saken?.spor[s].gjeldendeSvar);
     melding = null;
     tilArbeid({
       art: 'kontroll',
@@ -1061,7 +1065,8 @@
     foersteVisningVurdert = true;
     untrack(() => {
       if (kjernesak.part !== 'TE' || arbeid.art !== 'les' || valgt !== startspor) return;
-      if (u.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold')) return;
+      if (saken?.spor.forhold.gjeldendeKrav || !kjernesak.handlinger.includes('krav:forhold'))
+        return;
       const neste = { art: 'paaberopelse' } as const;
       utkastArbeid.forhold = [neste, ...utkastArbeid.forhold];
       tilArbeid(neste, 'forhold', true);
@@ -1075,7 +1080,7 @@
    * valget om å forkaste det (#2104).
    */
   const utenPaaberopelsen = () =>
-    !!u?.spor.forhold.trukket && (!!lagtTilI('forhold', 'svar') || harSvarutkast('forhold'));
+    !!u && erTrukket(u, 'forhold') && (!!lagtTilI('forhold', 'svar') || harSvarutkast('forhold'));
   /** Kravet eller svaret lagt til fylles ut i skjemaet for det (OV-U80). */
   function videreFraKorrespondansen(kategori: 'krav' | 'svar') {
     if (!lagtTil || !u) return;
@@ -1448,8 +1453,8 @@
     bind:tekst={utkastene.nyversjon}
     onforkast={() => forkastUtkast('nyversjon')}
     onbrevkontroll={(k) => {
-      const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
-      const kravet = brev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument);
+      const svaret = brev.find((b) => b.id === saken!.spor.forhold.gjeldendeSvar?.dokument);
+      const kravet = brev.find((b) => b.id === saken!.spor.forhold.gjeldendeKrav?.dokument);
       melding = null;
       tilArbeid({
         art: 'kontroll',
@@ -2129,7 +2134,7 @@
               leggTilPaaNytt(u, b);
             }}
             onakseptbrev={(k) => {
-              const svaret = brev.find((b) => b.id === u.spor[valgt].gjeldendeSvar?.dokument);
+              const svaret = brev.find((b) => b.id === saken!.spor[valgt].gjeldendeSvar?.dokument);
               melding = null;
               tilArbeid({
                 art: 'kontroll',
@@ -2144,7 +2149,7 @@
             }}
             ontrekkbrev={(k) => {
               // Trekket viser til det gjeldende kravet i sporet det trekker (KA-U22).
-              const kravet = brev.find((b) => b.id === u.spor[valgt].gjeldendeKrav?.dokument);
+              const kravet = brev.find((b) => b.id === saken!.spor[valgt].gjeldendeKrav?.dokument);
               melding = null;
               tilArbeid({
                 art: 'kontroll',

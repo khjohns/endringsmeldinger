@@ -9,6 +9,7 @@ import { betegnelsen, dageneILagene, innholdIFristen } from '#kjerne/spor/frist/
 import { beloepeneILagene } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Krav, Spor, Svar } from '#kjerne/typer.ts';
+import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { EnighetOmEldreSvar, Senkning } from '#kjerne/utledning/visning.ts';
 import { forskyvningIBrevet } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -44,9 +45,9 @@ export function senkningslinjer(
   s: Senkning | null,
   svaret: string
 ): string[] {
-  const ny = u.spor[spor].gjeldendeSvar;
+  const ny = slikDenVises(u).spor[spor].gjeldendeSvar;
   const tidligere = brevMedElement(u, s?.tidligereSvar ?? '');
-  const krav = u.spor[spor].krav.find((k) => k.id === ny?.gjelder);
+  const krav = slikDenVises(u).spor[spor].krav.find((k) => k.id === ny?.gjelder);
   if (!s || !ny || !tidligere || !krav) return [];
   const navn = navnene(spor, krav);
   const forskyvning = forskyvningIBrevet(ny, u);

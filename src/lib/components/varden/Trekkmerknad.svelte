@@ -4,6 +4,7 @@
   påberopelsen trekker kravene (GR-U5).
 -->
 <script lang="ts">
+  import { erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Brevet } from './lesing';
@@ -14,11 +15,8 @@
   const trekket = (s: Spor) => brev.findLast((b) => b.art === 'trekk' && b.spor.includes(s));
   // Kravets eget trekk først. Ellers er kravet trukket med påberopelsen (GR-U5).
   const tekst = $derived.by(() => {
-    if (!u.spor[spor].trukket) return null;
+    if (!erTrukket(u, spor)) return null;
     if (spor === 'forhold') return FORHOLDET.trukket(trekket('forhold') ?? null);
-    // Trekket av påberopelsen trekker kravene som er sendt (GR-U5, GR-U25). Uten krav i sporet
-    // er det ingen krav å si er trukket.
-    if (u.spor[spor].krav.length === 0) return null;
     const eget = trekket(spor);
     const medPaaberopelsen = eget ? undefined : trekket('forhold');
     return medPaaberopelsen

@@ -50,6 +50,9 @@ import { utled } from '../sakstyper/register.ts';
 import { bortfalletISporet, harInnhold, paaberopelsenErTrukket } from './bortfallet.ts';
 import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
 import { enighetenVises, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
+
+// Inngangen for visningen (`kjernegrense.test.ts`).
+export { avsluttetAvTe, slikDenVises };
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
   harVarsel,
@@ -233,7 +236,7 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
 };
 
 /** Kravet i sporet, eller påberopelsen som bærer det, er trukket, og det er ikke sendt noe nytt. */
-function erTrukket(u: Utledning, spor: Spor): boolean {
+export function erTrukket(u: Utledning, spor: Spor): boolean {
   if (!visesSomBortfalt(u, spor)) return false;
   return paaberopelsenErTrukket(u) || bortfalletISporet(u, spor)?.art === 'trekk';
 }

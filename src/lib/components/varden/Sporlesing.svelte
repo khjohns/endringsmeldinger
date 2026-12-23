@@ -7,6 +7,7 @@
   og byggherrens forespørsel etter punkt 33.6.2, med det totalentreprenøren skal svare (BF-47).
 -->
 <script lang="ts">
+  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import { ArrowRight } from 'lucide-svelte';
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -138,6 +139,8 @@
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (BF-45 U-5). */
     sakslenke?: (sakId: string) => string;
   } = $props();
+  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
+  const saken = $derived(slikDenVises(u));
   const uid = $props.id();
 
   const part = $derived(kjernesak.part as Part);
@@ -146,7 +149,7 @@
   const iSporet = $derived(handlingerISporet(kjernesak.tilbudte, spor));
   const noekler = $derived(iSporet.map((h) => h.noekkel));
   const handlingen = (n: string) => iSporet.find((h) => h.noekkel === n);
-  const svaret = $derived(u.spor[spor].gjeldendeSvar);
+  const svaret = $derived(saken.spor[spor].gjeldendeSvar);
   const kanGodta = $derived(svaret !== null && noekler.includes(`godta:${spor}`));
   const svarbrevet = $derived(svaret ? sporbrev.find((b) => b.id === svaret.dokument) : undefined);
   const Side = $derived(SIDENE[spor]);
@@ -544,7 +547,7 @@
   const akseptkommando = $derived(
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
-  const paaberopt = $derived(svaret ? paaberopteVarsler(svaret, u.spor[spor].krav) : []);
+  const paaberopt = $derived(svaret ? paaberopteVarsler(svaret, saken.spor[spor].krav) : []);
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
@@ -592,12 +595,12 @@
       ...(enighet?.grunnlag.utfall.beloep !== undefined
         ? STILLING.beloepet(
             enighet.grunnlag.utfall.beloep,
-            kravposterUtenFastBeloep(enighet.grunnlag.utfall, u.spor[spor].krav),
+            kravposterUtenFastBeloep(enighet.grunnlag.utfall, saken.spor[spor].krav),
             svarbrevet
           )
         : []),
       ...(svaret && fristerUtenDager(svaret).length
-        ? [STILLING.utenDager(svarbrevet, fristnavnUtenDager(svaret, u.spor[spor].krav))]
+        ? [STILLING.utenDager(svarbrevet, fristnavnUtenDager(svaret, saken.spor[spor].krav))]
         : []),
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
@@ -636,7 +639,7 @@
   function trekketsVirkning(): string[] {
     if (spor === 'forhold') {
       const krav = (['vederlag', 'frist'] as const).flatMap((s) =>
-        u.spor[s].gjeldendeKrav && !u.spor[s].trukket
+        u.spor[s].gjeldendeKrav
           ? [{ spor: s, brev: gjeldendeKravbrev(s), besvart: !!u.spor[s].gjeldendeSvar }]
           : []
       );
@@ -832,7 +835,7 @@
   {#if handlinger.includes(FORSERING)}
     <p class="dempet">
       {virkningen(FORSERING)}
-      {#if svaret && !u.spor.frist.subsidiaer.length && fristerUtenDager(svaret).length}
+      {#if svaret && !saken.spor.frist.subsidiaer.length && fristerUtenDager(svaret).length}
         {FRISTEN.avslaatteDagerIkkeOppgitt}
       {/if}
     </p>

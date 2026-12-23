@@ -903,6 +903,8 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     const spor = (krav: string[], gjeldende: string | null) => ({
       krav: krav.map((dokument) => ({ dokument })),
       gjeldendeKrav: gjeldende ? { dokument: gjeldende } : null,
+      varsler: {},
+      kravpostvarsler: [],
     });
     const u = (forhold: string | null) =>
       ({
@@ -911,6 +913,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
           vederlag: spor(['b1', 'b3'], 'b3'),
           frist: spor([], null),
         },
+        bortfalt: { forhold: spor([], null), vederlag: spor([], null), frist: spor([], null) },
       }) as unknown as Utledning;
     expect(oppfoelgingene(u('b1'), alle).has('b1')).toBe(false);
     // Kontrollsaken: uten påberopelsen i brevet er brev 1 oppdatert i brev 3.
