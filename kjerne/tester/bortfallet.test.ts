@@ -5,7 +5,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
+import { elementenesSpor, handlinger, tilbudteLagtTil } from '../kommandoer/handlinger.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import type { Krav, Kravspor, Spor } from '../typer.ts';
@@ -904,12 +904,17 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
     enDagTil(s);
     enDagTil(s);
     const varselet = (d: number) => lagtTil({ type: 'varsel', varsler: [{ hjemmel: '32.2' }] }, d);
+    const tilbys = () =>
+      tilbudteLagtTil(s.u(), 'TE', `2026-10-0${dag + 1}`, 'TE', KJERNE.regler).some(
+        (h) => h.type === 'varsle' && h.hjemmel === '32.2'
+      );
+    expect(tilbys(), 'før varselet').toBe(true);
     s.send('TE', varselet(dag));
     forstaatt(s);
+    expect(tilbys(), 'etter varselet').toBe(false);
     expect(datoenDetBleSendt(s.u(), s.u().spor.forhold.varsler['32.2']!)).toBe(
       `2026-10-${String(dag).padStart(2, '0')}`
     );
-    expect(() => s.avvisning('TE', varselet(dag + 1)), 'saken er forstått').not.toThrow();
     expect(s.avvisning('TE', varselet(dag + 1))).toMatchObject({ regel: 'VARSEL_REGISTRERT' });
   });
 });

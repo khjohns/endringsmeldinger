@@ -1591,7 +1591,7 @@
       onforkast={() => forkastUtkast('nyversjon')}
       onbrevkontroll={(k) => {
         const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
-        const kravet = brev.find((b) => b.id === saken!.spor.forhold.gjeldendeKrav?.dokument);
+        const kravet = brev.find((b) => b.id === u.spor.forhold.gjeldendeKrav?.dokument);
         melding = null;
         tilArbeid({
           art: 'kontroll',

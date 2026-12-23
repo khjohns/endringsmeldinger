@@ -13013,7 +13013,8 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3324aj',
-    feilklasse: 'forholdet varsles på nytt to ganger etter den samme aksepten',
+    feilklasse:
+      'løsningen tilbyr et varsel til etter punkt 32.2 når forholdet alt er varslet på nytt etter aksepten (INV-MM-1)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [[' && !varsletPaaNytt(u)', '']],
     mal: ['SL-34: varselet etter punkt 32.2 sendt etter aksepten legges til, og bare ett'],
