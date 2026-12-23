@@ -1285,41 +1285,32 @@ describe('brevprofilen fryser skriften og logoen med brevet (#1177, LV-U26)', ()
 });
 
 describe('Oslo Sans bygges inn hel, ikke som delmengde (#1670)', () => {
-  /** `numGlyphs` i `maxp`, fra tabellkatalogen i et skriftprogram (OpenType). */
-  const glyferISfnt = (b: Buffer) => {
-    for (let i = 0; i < b.readUInt16BE(4); i++)
-      if (b.toString('latin1', 12 + 16 * i, 16 + 16 * i) === 'maxp')
-        return b.readUInt16BE(b.readUInt32BE(20 + 16 * i) + 4);
-    throw new Error('skriftprogrammet har ingen maxp');
-  };
-  /** `numGlyphs` i `maxp`, fra tabellkatalogen i en woff-fil (WOFF 1.0). */
-  const glyferIWoff = (b: Buffer) => {
+  /** Tabellen `CFF ` i en woff-fil (WOFF 1.0). */
+  const cffIWoff = (b: Buffer) => {
     for (let i = 0; i < b.readUInt16BE(12); i++)
-      if (b.toString('latin1', 44 + 20 * i, 48 + 20 * i) === 'maxp') {
+      if (b.toString('latin1', 44 + 20 * i, 48 + 20 * i) === 'CFF ') {
         const [fra, lengde, utpakket] = [4, 8, 12].map((d) => b.readUInt32BE(44 + 20 * i + d));
         const tabell = b.subarray(fra, fra + lengde);
-        return (lengde < utpakket ? inflateSync(tabell) : tabell).readUInt16BE(4);
+        return lengde < utpakket ? inflateSync(tabell) : tabell;
       }
-    throw new Error('woff-fila har ingen maxp');
+    throw new Error('woff-fila har ingen CFF-tabell');
   };
   // Kilde: #1670. Delmengden fontkit lager av CFF-skriften, kan ikke leses av poppler, så
-  // byggherrens brev skal ha hele skriftprogrammet fra pakken, med alle glyfene.
-  it('byggherrens brev har Oslo Sans som OpenType med like mange glyfer som skriften i pakken', async () => {
+  // byggherrens brev skal ha hele CFF-programmet fra pakken, med alle glyfene.
+  it('byggherrens brev har Oslo Sans med hele CFF-programmet fra skriften i pakken', async () => {
     const pdf = (await brevdokument(oppdrag([{ gjelder: 'a', laast: 'Æ, ø og å.' }], 'BH'), 'n'))
       .innhold;
-    const programmer = [...latin1(pdf).matchAll(/\/FlateDecode[^]*?stream\r?\n([^]*?)endstream/g)]
-      .map((m) => inflateSync(Buffer.from(m[1], 'latin1')))
-      .filter((b) => b.subarray(0, 4).toString('latin1') === 'OTTO');
-    expect(programmer, 'ett skriftprogram i OpenType med CFF').toHaveLength(1);
-    const program = programmer[0];
+    const programmer = [...objekter(pdf).values()].filter((o) =>
+      o.ordbok.includes('/Subtype /CIDFontType0C')
+    );
+    expect(programmer, 'ett skriftprogram i CFF').toHaveLength(1);
     const woff = readFileSync(
       new URL(
         '../../node_modules/@oslokommune/punkt-assets/dist/fonts/OsloSans-Regular.woff',
         import.meta.url
       )
     );
-    expect(glyferISfnt(program)).toBe(glyferIWoff(woff));
-    expect(glyferIWoff(woff), 'forutsetningen: skriften har glyfer').toBeGreaterThan(100);
+    expect(Buffer.from(programmer[0].stroem!).equals(cffIWoff(woff))).toBe(true);
   });
 
   // Kilde: OpenType-spesifikasjonen, `head`: summen av hele skriftprogrammet, regnet som
@@ -1358,7 +1349,7 @@ describe('skriftobjektene har typen skriftprogrammet har (#1689)', () => {
   const cidSkrifter = (pdf: Uint8Array) => {
     const alle = objekter(pdf);
     return [...alle.values()]
-      .filter((o) => /\/Subtype \/CIDFontType/.test(o.ordbok))
+      .filter((o) => /\/Subtype \/CIDFontType\d\b/.test(o.ordbok))
       .map((o) => {
         const beskrivelse = alle.get(Number(/\/FontDescriptor (\d+) 0 R/.exec(o.ordbok)![1]))!;
         const [, nokkel, nr] = /\/(FontFile\d?) (\d+) 0 R/.exec(beskrivelse.ordbok)!;
@@ -1379,11 +1370,11 @@ describe('skriftobjektene har typen skriftprogrammet har (#1689)', () => {
     { gjelder: 'a', laast: 'Fundamentering\u00adsarbeidet tar 3 uker → 21 dager.' },
   ];
 
-  // Kilde: ISO 32000-1, 9.7.4 og tabell 126. Et OpenType-program med CFF står i `FontFile3`
-  // med `/Subtype /OpenType` under en `CIDFontType0`, og `CIDToGIDMap` hører bare til
+  // Kilde: ISO 32000-1, 9.7.4 og tabell 126. Et CFF-program står i `FontFile3` med
+  // `/Subtype /CIDFontType0C` under en `CIDFontType0`, og `CIDToGIDMap` hører bare til
   // `CIDFontType2`. Et TrueType-program står i `FontFile2` under en `CIDFontType2`; merket er
-  // 0x00010000, eller `true`, som fontkit skriver i delmengden. `OTTO` er 0x4f54544f.
-  it('byggherrens brev har Oslo Sans som CIDFontType0 med OpenType i FontFile3, og Noto som TrueType', async () => {
+  // 0x00010000, eller `true`, som fontkit skriver i delmengden. CFF 1.0 begynner med 0x0100.
+  it('byggherrens brev har Oslo Sans som CIDFontType0 med CFF i FontFile3, og Noto som TrueType', async () => {
     const pdf = (await brevdokument(oppdrag(MED_RESERVETEGN, 'BH'), 'n')).innhold;
     const trueType = {
       type: 'CIDFontType2',
@@ -1400,8 +1391,8 @@ describe('skriftobjektene har typen skriftprogrammet har (#1689)', () => {
         type: 'CIDFontType0',
         cidTilGid: false,
         nokkel: 'FontFile3',
-        programtype: 'OpenType',
-        merke: '4f54544f',
+        programtype: 'CIDFontType0C',
+        merke: expect.stringMatching(/^0100/),
       },
     ]);
   });
