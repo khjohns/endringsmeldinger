@@ -1,0 +1,309 @@
+{
+  "id": "BF-57",
+  "tittel": "En avsluttet sak tas opp igjen",
+  "brukerhistorie": "TE har godtatt avslaget på forholdet eller trukket saken. TE ser at saken er avsluttet og hvorfor, påberoper forholdet på nytt i samme sak, og ser hvilke krav som må sendes på nytt. Legger TE til en aksept i ettertid, ser TE hva som faller bort før den legges til. BH ser aksepten eller trekket med datoen ved det nye brevet og svarer på det.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "TE har påberopt manglende medvirkning og krevd 300 000 kr og 12 dager. BH har avslått forholdet. Alle data er fiktive."
+  },
+  "bestilling": "BF-57.md",
+  "prototype": {
+    "fil": "../../design/prototyper/avsluttet-sak.html",
+    "klikkstier": [
+      {
+        "id": "godta-og-ta-opp-igjen",
+        "dekker": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "start": "godta",
+        "handlinger": [
+          {
+            "staar": "Saken avsluttes."
+          },
+          {
+            "staar": "Kravene må sendes på nytt hvis forholdet senere påberopes på nytt."
+          },
+          {
+            "kryss": "Jeg har kontrollert brevet"
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "avsluttet"
+          },
+          {
+            "staar": "Saken er avsluttet"
+          },
+          {
+            "staar": "Kravene om vederlagsjustering og fristforlengelse falt bort."
+          },
+          {
+            "klikk": "Påberop forholdet på nytt",
+            "tilstand": "skjema"
+          },
+          {
+            "staar": "Kravene må sendes på nytt"
+          },
+          {
+            "staar": "300 000 kr"
+          },
+          {
+            "staar": "12 dager"
+          },
+          {
+            "fyll": "Begrunnelse",
+            "tekst": "Tegningene kom tre uker etter avtalt tid."
+          },
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "kontroll"
+          },
+          {
+            "staar": "Saken åpnes igjen"
+          },
+          {
+            "staar": "Byggherren ser at avslaget ble godtatt"
+          },
+          {
+            "staar": "Tegningene kom tre uker etter avtalt tid."
+          },
+          {
+            "klikk": "Tilbake til utkastet",
+            "tilstand": "skjema"
+          },
+          {
+            "klikk": "Se brevet før sending",
+            "tilstand": "kontroll"
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "tatt-opp"
+          },
+          {
+            "staar": "Brevet er sendt til byggherren. Kravene må sendes på nytt."
+          },
+          {
+            "staar": "Ny påberopelse"
+          },
+          {
+            "klikk": "Gå til vederlagsjusteringen",
+            "tilstand": "vederlag"
+          },
+          {
+            "staar": "Kravet i brev 2 har falt bort"
+          },
+          {
+            "trykk": "Send kravet på nytt"
+          }
+        ]
+      },
+      {
+        "id": "valget-av-plassering",
+        "dekker": [
+          "2"
+        ],
+        "start": "plasseringer",
+        "handlinger": [
+          {
+            "staar": "A. Ved aksepten (anbefalt)"
+          },
+          {
+            "klikk": "Se den anbefalte siden",
+            "tilstand": "avsluttet"
+          }
+        ]
+      },
+      {
+        "id": "fra-kravsiden",
+        "dekker": [
+          "2",
+          "2a"
+        ],
+        "start": "avsluttet",
+        "handlinger": [
+          {
+            "klikk": "Åpne vederlagsjustering",
+            "tilstand": "vederlag-avsluttet"
+          },
+          {
+            "staar": "Et nytt krav kan sendes når saken er åpen igjen."
+          },
+          {
+            "klikk": "Gå til forholdet",
+            "tilstand": "avsluttet"
+          },
+          {
+            "staar": "Påberop forholdet på nytt"
+          }
+        ]
+      },
+      {
+        "id": "trekket",
+        "dekker": [
+          "2b",
+          "3"
+        ],
+        "start": "trekk",
+        "handlinger": [
+          {
+            "staar": "Kravene må sendes på nytt hvis forholdet senere påberopes på nytt."
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "trukket"
+          },
+          {
+            "staar": "trakk totalentreprenøren påberopelsen av forholdet"
+          },
+          {
+            "klikk": "Påberop forholdet på nytt",
+            "tilstand": "skjema-trekk"
+          },
+          {
+            "staar": "De falt bort da saken ble trukket."
+          }
+        ]
+      },
+      {
+        "id": "bare-kravet",
+        "dekker": [
+          "2c"
+        ],
+        "start": "krav-trukket",
+        "handlinger": [
+          {
+            "staar": "trakk totalentreprenøren kravet"
+          },
+          {
+            "trykk": "Send nytt krav"
+          }
+        ]
+      },
+      {
+        "id": "byggherren-svarer",
+        "dekker": [
+          "7",
+          "8"
+        ],
+        "start": "bh-brev",
+        "handlinger": [
+          {
+            "staar": "godtok totalentreprenøren avslaget på forholdet"
+          },
+          {
+            "klikk": "Svar på påberopelsen",
+            "tilstand": "bh-svar"
+          },
+          {
+            "staar": "Totalentreprenøren har godtatt et tidligere avslag"
+          },
+          {
+            "velg": "Avslår"
+          },
+          {
+            "klikk": "Tilbake til forholdet",
+            "tilstand": "bh-brev"
+          }
+        ]
+      },
+      {
+        "id": "aksept-i-ettertid",
+        "dekker": [
+          "9"
+        ],
+        "start": "legg-til",
+        "handlinger": [
+          {
+            "staar": "Ett krav faller bort:"
+          },
+          {
+            "staar": "Ett krav står:"
+          },
+          {
+            "staar": "så saken er fortsatt åpen"
+          },
+          {
+            "klikk": "Legg til",
+            "tilstand": "lagt-til"
+          },
+          {
+            "staar": "gjeldende krav"
+          },
+          {
+            "staar": "falt bort med aksepten 20. feb."
+          },
+          {
+            "staar": "sendt 20. februar 2027"
+          }
+        ]
+      },
+      {
+        "id": "byggherren-godkjenner",
+        "dekker": [
+          "10"
+        ],
+        "start": "bh-avsluttet",
+        "handlinger": [
+          {
+            "staar": "Saken er avsluttet"
+          },
+          {
+            "klikk": "Send nytt svar",
+            "tilstand": "bh-godkjenner"
+          },
+          {
+            "staar": "Saken åpnes igjen."
+          },
+          {
+            "klikk": "Tilbake til forholdet",
+            "tilstand": "bh-avsluttet"
+          },
+          {
+            "klikk": "Send nytt svar",
+            "tilstand": "bh-godkjenner"
+          },
+          {
+            "klikk": "Send til totalentreprenøren",
+            "tilstand": "bh-godkjent"
+          },
+          {
+            "staar": "byggherren er enig i"
+          },
+          {
+            "staar": "Kravet i brev 2 har falt bort og må sendes på nytt"
+          }
+        ]
+      }
+    ]
+  },
+  "kilder": [
+    "OV-U144",
+    "OV-U146",
+    "MM-U30",
+    "MM-U31",
+    "KA-U22"
+  ],
+  "venter_paa": [
+    "#3324",
+    "#3326"
+  ],
+  "visninger": [],
+  "bevis_saker": [],
+  "endringer": [
+    {
+      "dato": "2026-12-23",
+      "forhold": "OV-U144, OV-U146 (#3326)",
+      "hva": "Bestillingen, skissen versjon 1 og spørsmålene S-1 og S-2."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "#3326",
+      "hva": "Skissen versjon 2 etter den kognitive gjennomgangen."
+    }
+  ]
+}

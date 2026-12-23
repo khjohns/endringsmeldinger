@@ -31,7 +31,7 @@ import {
   type PDFFont,
   PDFName,
   PDFOperator,
-  PDFStream,
+  PDFRef,
   PDFOperatorNames,
   type PDFPage,
   rgb,
@@ -51,6 +51,7 @@ import {
   tegnBlanketten,
   type Tekststil,
 } from './blankettpdf.ts';
+import { fargeprofil, lagreSomPdfA } from './pdfa.ts';
 import { sha256 } from './sjekksum.ts';
 
 const A4 = [595.28, 841.89] as const;
@@ -79,6 +80,8 @@ type Skriftfil = {
   bytes: Uint8Array;
   /** Om skriften bygges inn som delmengde. */
   delmengde: boolean;
+  /** CFF-programmet i en skrift som bygges inn hel, når den har et. */
+  cff?: Uint8Array;
   tegnsett: ReturnType<typeof fontkit.create>;
 };
 
@@ -323,11 +326,20 @@ export function fraWoff(woff: Uint8Array): Uint8Array {
   return ut;
 }
 
-const les = (fil: URL, delmengde: boolean) => {
+type Tabeller = Partial<Record<string, { offset: number; length: number }>>;
+
+/** Tabellkatalogen fontkit har lest. Den står ikke i typene. */
+const tabellene = (font: fontkit.Font) =>
+  (font as unknown as { directory: { tables: Tabeller } }).directory.tables;
+
+const les = (fil: URL, delmengde: boolean): Skriftfil => {
   const filbytes = readFileSync(fil);
   const navn = filnavnI(fil);
   const bytes = navn.endsWith('.woff') ? fraWoff(filbytes) : filbytes;
-  return { fil: navn, sum: sha256(filbytes), bytes, delmengde, tegnsett: fontkit.create(bytes) };
+  const tegnsett = fontkit.create(bytes);
+  const tabell = delmengde ? undefined : tabellene(tegnsett)['CFF '];
+  const cff = tabell && bytes.subarray(tabell.offset, tabell.offset + tabell.length);
+  return { fil: navn, sum: sha256(filbytes), bytes, delmengde, tegnsett, cff };
 };
 
 let lesteReserver: Skrift[] | undefined;
@@ -438,7 +450,7 @@ type Delmengde = { glyf: Uint8Array[]; offset: number; _addGlyph(gid: number): n
  * del av fontkit, så delmengden kaster hvis den ikke finnes.
  */
 function medPartallsglyfer(font: fontkit.Font) {
-  if (!('glyf' in (font as unknown as { directory: { tables: object } }).directory.tables)) return;
+  if (!tabellene(font).glyf) return;
   const lag = font.createSubset.bind(font);
   font.createSubset = () => {
     const delmengde = lag() as unknown as Delmengde;
@@ -495,12 +507,13 @@ const fontkitMedBindestrek: Parameters<PDFDocument['registerFontkit']>[0] = {
 };
 
 /**
- * Kalles av `start.ts` før serveren lytter, så en skrift eller en logo som ikke kan brukes,
- * stopper oppstarten.
+ * Kalles av `start.ts` før serveren lytter, så en skrift, en logo eller en fargeprofil som ikke
+ * kan brukes, stopper oppstarten.
  */
 export function kontrollerSkrifter(): void {
   try {
     logo();
+    fargeprofil();
     if (!reserver()[0].setter(MYKT_BINDESTREK))
       throw new Error('den første reserveskriften har ikke myk bindestrek');
     for (const navn of skriftnavn)
@@ -842,11 +855,6 @@ export async function settBrevPdf(
   if (!blanketthode !== !setting.blankett)
     throw new Error('blankettens hode og blankettens profil hører sammen');
   const pdf = await PDFDocument.create();
-  pdf.setTitle(tittel);
-  pdf.setProducer('Endringsmeldinger');
-  pdf.setCreator('Endringsmeldinger');
-  pdf.setCreationDate(tidspunkt);
-  pdf.setModificationDate(tidspunkt);
   pdf.registerFontkit(fontkitMedBindestrek);
   const deler = (typeof innhold === 'string' ? [innhold] : innhold).map((del) =>
     typeof del === 'string'
@@ -1200,32 +1208,29 @@ export async function settBrevPdf(
     ...Object.entries(tykke).map(([v, f]) => [alle[0].vekter[v as Skriftvekt], f] as const),
   ];
   for (const [s, innbygget] of hele)
-    if (s && innbygget && !s.delmengde && erOpenTypeMedCff(s.bytes))
-      somOpenTypeMedCff(pdf, innbygget);
-  return pdf.save({ useObjectStreams: false });
+    if (innbygget && s?.cff) medCffProgrammet(pdf, innbygget, s.cff);
+  return lagreSomPdfA(pdf, tittel, tidspunkt);
 }
 
-const erOpenTypeMedCff = (bytes: Uint8Array) =>
-  bytes[0] === 0x4f && bytes[1] === 0x54 && bytes[2] === 0x54 && bytes[3] === 0x4f;
-
 /**
- * Gir en hel innbygd OpenType-skrift med CFF formen i ISO 32000-1, 9.7.4 og tabell 126.
- * pdf-lib 1.17.1 kjenner ikke CFF-en igjen fra fontkit og skriver formen for TrueType (#1689).
- * En delmengde er et rent CFF-program og har en annen form.
+ * Gir en hel innbygd OpenType-skrift med CFF formen i ISO 32000-1, 9.7.4 og tabell 126:
+ * `CIDFontType0` med CFF-tabellen alene som program. pdf-lib 1.17.1 kjenner ikke CFF-en igjen fra
+ * fontkit og skriver formen for TrueType (#1689). Hele OpenType-programmet er også lov, men
+ * veraPDF 1.28.2 slår da opp glyfene med koden i StandardEncoding og melder at «t» mangler (#3318).
  */
-function somOpenTypeMedCff(pdf: PDFDocument, skrift: PDFFont) {
+function medCffProgrammet(pdf: PDFDocument, skrift: PDFFont, cff: Uint8Array) {
   const navn = PDFName.of;
   const type0 = pdf.context.lookup(skrift.ref, PDFDict);
   const cid = type0.lookup(navn('DescendantFonts'), PDFArray).lookup(0, PDFDict);
   const beskrivelse = cid.lookup(navn('FontDescriptor'), PDFDict);
   const program = beskrivelse.get(navn('FontFile2'));
-  if (cid.get(navn('Subtype')) !== navn('CIDFontType2') || !program)
+  if (cid.get(navn('Subtype')) !== navn('CIDFontType2') || !(program instanceof PDFRef))
     throw new Error('pdf-lib bygger ikke lenger inn OpenType med CFF som TrueType');
   cid.set(navn('Subtype'), navn('CIDFontType0'));
   cid.delete(navn('CIDToGIDMap'));
   beskrivelse.delete(navn('FontFile2'));
   beskrivelse.set(navn('FontFile3'), program);
-  pdf.context.lookup(program, PDFStream).dict.set(navn('Subtype'), navn('OpenType'));
+  pdf.context.assign(program, pdf.context.flateStream(cff, { Subtype: 'CIDFontType0C' }));
 }
 
 const latin1 = new TextDecoder('latin1');
