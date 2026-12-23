@@ -140,7 +140,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenP
         const foresporsel = forutsetningerI(spor).foresporsel;
         if (!foresporsel)
           throw new Error(`${spor} har en forespørsel, men ingen forutsetninger for den.`);
-        return foresporsel.svare(u, f, sperret(u));
+        return foresporsel.svare(f) ?? sperret(u);
       }
       return avvis(
         'INGEN_FORESPORSEL',
@@ -237,11 +237,8 @@ export interface Sporsforutsetninger {
 export interface Foresporselsforutsetninger {
   /** Det som hindrer byggherren i å sende forespørselen. */
   sende(u: Utledning): Avvisning | null;
-  /**
-   * Det som hindrer TEs begrunnelse på forespørselen `f`. `sperren` er avvisningen når saken inngår
-   * i en sendt endringsordre (EO-U49 punkt 12).
-   */
-  svare(u: Utledning, f: ForesporselOgSvar, sperren: Avvisning | null): Avvisning | null;
+  /** Det som hindrer TEs begrunnelse på forespørselen `f`. */
+  svare(f: ForesporselOgSvar): Avvisning | null;
 }
 
 /** Forutsetningene i hvert spor. */

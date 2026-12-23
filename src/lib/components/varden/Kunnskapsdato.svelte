@@ -6,8 +6,11 @@
   (`Korrigering.svelte`, U-5). Kjernen lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { avsluttetAvTe, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    avsluttetAvTe,
+    type Kjernesakkontekst,
+    slikDenVises,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { UTSAGNSTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { utkastetsHode } from './utkastetsHode';
   import type { Utledning } from '#kjerne/utledning/typer.ts';

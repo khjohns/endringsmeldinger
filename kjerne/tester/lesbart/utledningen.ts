@@ -20,11 +20,6 @@ const VED_SVARENE = 'spor/vederlag/utledning.ts:varslerIEldreKravVedSvarene';
 const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
 
 /** Stedene som skiller et trekk av kravet i sporet fra et trekk av påberopelsen. */
-const AVSLUTNINGENS_SPOR = [
-  'kommandoer/forutsetninger.ts:ingenKrav',
-  'utledning/predikater.ts:kraveneErAvgjort',
-  'utledning/telling.ts:stillingen',
-];
 const FALT_BORT = [
   'utledning/bortfallet.ts:bortfalletISporet',
   'utledning/aksepten.ts:akseptenStrider',
@@ -38,7 +33,11 @@ export const UTLEDNINGEN: Lesbar[] = [
     'Avslutning',
     'relasjon',
     'utsagn spor',
-    [BORTFALLET, 'utledning/utled.ts:utledSporene.faltFoer', ...AVSLUTNINGENS_SPOR],
+    [
+      BORTFALLET,
+      'utledning/utled.ts:utledSporene.faltFoer',
+      'kommandoer/forutsetninger.ts:ingenKrav',
+    ],
   ],
   ['Avslutning', 'utsagn', 'art sendt', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
@@ -84,21 +83,23 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     BORTFALLET,
     'relasjon',
-    'beggeDelene alleKravene alleKraveneMedEldre harInnhold varseletMedId',
+    'beggeDelene alleKravene alleKraveneMedEldre harInnhold kraveneI varseletMedId varsleneI',
     [
       'kommandoer/handlinger.ts',
-      'kommandoer/rettingen.ts:detSomRettes',
+      'kommandoer/rettingen.ts',
       'kommandoer/skriving.ts',
       'spor/forhold/kommando.ts:kategorisperre',
       'spor/frist/kommando.ts',
       'spor/vederlag/kommando.ts',
+      'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
+      'utledning/predikater.ts:harVarsel',
       'utledning/telling.ts:stillingen',
     ],
   ],
   [
     BORTFALLET,
     'predikat',
-    'bortfalletISporet paaberopelsenErTrukket paaberopesPaaNytt',
+    'bortfalletISporet kravetErTrukketForSeg paaberopelsenErTrukket paaberopesPaaNytt',
     [
       'kommandoer/endringsordre.ts:hindrer',
       'kommandoer/forutsetninger.ts',

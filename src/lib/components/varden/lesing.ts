@@ -58,18 +58,19 @@ import type {
 } from '#kjerne/typer.ts';
 import { SPOR } from '#kjerne/typer.ts';
 import type { Korrespondansekategori } from './tekster/typer';
-import { slikDenVises, varseletMedId } from '#lib/kjernesak/kontekst.svelte.ts';
-import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
-import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
-import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import {
   datoenDetBleSendt,
   detSomRettes,
   elementenesSpor,
+  type Kjernesakkontekst,
   sakenPaaDagen,
   sisteDatoopplysning,
-  type Kjernesakkontekst,
+  slikDenVises,
+  varseletMedId,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
+import { kunnskapsdatoenPaaDagen } from '#lib/kjernesak/vederlagskrav.ts';
+import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';

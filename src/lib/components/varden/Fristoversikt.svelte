@@ -8,7 +8,7 @@
   angitt (U-9).
 -->
 <script lang="ts">
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { akseptfristen, brevtraaden, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
@@ -27,7 +27,6 @@
   } from './lesing';
   import { FRISTEN, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
-  import { akseptfristen, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
   import { erUbesvart } from '#kjerne/spor/frist/frysing.ts';
 
   let {

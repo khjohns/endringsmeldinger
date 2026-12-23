@@ -1042,10 +1042,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F135',
     feilklasse:
-      'et svar på et krav som er falt bort, i en rad som ikke er registrert, er ikke en strid (MM-U43 punkt 6, OV-U144)',
+      'et svar på et krav som er falt bort, lagt til i ettertid, er ikke en strid (MM-U43 punkt 6, OV-U144)',
     fil: `${K}/utledning/registreringen.ts`,
     endringer: [['  if (u.bortfall[s.gjelder]) return', '  if (false) return']],
-    mal: ['F-MM-U20a', 'F-MM-U20c', 'F-MM-U20d'],
+    mal: ['F-MM-U20f', 'F-MM-U20g', 'F-MM-U20h'],
   },
   {
     id: 'F136',
@@ -2139,10 +2139,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'kravene er avgjort uten et sendt vederlags- eller fristkrav (OV-U3, #493)',
     fil: `${K}/utledning/predikater.ts`,
     endringer: [
-      [
-        '    KRAVSPOR.some((n) => staar(n) || bortfalletISporet(u, n)?.spor === n) &&',
-        '    true &&',
-      ],
+      ['    KRAVSPOR.some((n) => staar(n) || kravetErTrukketForSeg(u, n)) &&', '    true &&'],
     ],
     mal: ['uten et sendt vederlags- eller fristkrav er kravene ikke avgjort'],
   },
@@ -2231,17 +2228,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F344',
     feilklasse:
-      'en ubesvart forespørsel etter § 33.6.2 gir betegnelsen etter at forholdet er trukket (MM-U31, #1137)',
-    fil: `${K}/utledning/visning.ts`,
+      'en ubesvart forespørsel etter § 33.6.2 faller ikke bort med påberopelsen, så et nytt fristkrav må svare på den (OV-U144 punkt 2 og 3)',
+    fil: `${K}/utledning/bortfallet.ts`,
     endringer: [
       [
-        '    !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
-        '    !u.forholdAvvist && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
+        "for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])",
+        'for (const f of [] as typeof u.spor.frist.foresporsler)',
       ],
     ],
-    mal: [
-      'en ubesvart forespørsel etter § 33.6.2 gir ingen betegnelse etter at forholdet er trukket',
-    ],
+    mal: ['forespørselen etter punkt 33.6.2 faller bort med påberopelsen'],
   },
   {
     id: 'F313',
@@ -4949,12 +4944,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F580',
     feilklasse: 'kroken i fristen godtar hver begrunnelse på forespørselen etter § 33.6.2 (#1783)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [
-      [
-        '    svare: (_, f, sperren) => {\n',
-        '    svare: (_, f, sperren) => {\n      if (f) return null;\n',
-      ],
-    ],
+    endringer: [['    svare: (f) => {\n', '    svare: (f) => {\n      if (f) return null;\n']],
     mal: ['KA-U1, VS-U27: én begrunnelse per forespørsel'],
   },
   {
@@ -5514,9 +5504,7 @@ const MUTASJONER: Mutasjon[] = [
         "      const sisteSvar = u.svar[x.gjelder]?.svar;\n      return sisteSvar?.spor === 'forhold' && avslaarForholdet(sisteSvar)",
       ],
     ],
-    mal: [
-      'en aksept av et avslag på grunnlaget, lagt til etter byggherrens nye svar, lukker ikke saken',
-    ],
+    mal: ['SL-12'],
   },
   {
     id: 'F686',

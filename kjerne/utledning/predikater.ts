@@ -6,7 +6,7 @@ import { erRegistrert } from '../format/leser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
-import { bortfalletISporet, paaberopelsenErTrukket } from './bortfallet.ts';
+import { kravetErTrukketForSeg, paaberopelsenErTrukket, varsleneI } from './bortfallet.ts';
 import { svaretSomKanGodtas } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
@@ -38,7 +38,7 @@ export function kraveneErAvgjort(u: Utledning): boolean {
   const staar = (n: Kravspor) => u.spor[n].krav.length > 0;
   return (
     u.forholdAvklart &&
-    KRAVSPOR.some((n) => staar(n) || bortfalletISporet(u, n)?.spor === n) &&
+    KRAVSPOR.some((n) => staar(n) || kravetErTrukketForSeg(u, n)) &&
     KRAVSPOR.every((n) => !staar(n) || enighetensVirkning(u, n) === 'virksom')
   );
 }
@@ -81,8 +81,7 @@ export function vurdertVedRegistreringen(u: Utledning, svarId: string): boolean 
 }
 
 /** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
-export const harVarsel = (u: Utledning, spor: Spor): boolean =>
-  Object.keys(u.spor[spor].varsler).length > 0 || u.spor[spor].kravpostvarsler.length > 0;
+export const harVarsel = (u: Utledning, spor: Spor): boolean => varsleneI(u.spor[spor]).length > 0;
 
 /**
  * MM-U34 punkt 20: byggherren kan la en endringsordre omfatte hele KOE-saken når

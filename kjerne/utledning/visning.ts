@@ -48,18 +48,20 @@ import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
+  alleKravene,
   bortfalletISporet,
   harInnhold,
+  kraveneI,
   paaberopelsenErTrukket,
   varseletMedId,
+  varsleneI,
 } from './bortfallet.ts';
 import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
 import { enighetenVises, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
 
-// Inngangen for visningen (`kjernegrense.test.ts`).
-export { avsluttetAvTe, slikDenVises, varseletMedId };
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
+  enighetensVirkning,
   harVarsel,
   paaberopelseFor,
   kraveneErAvgjort,
@@ -85,6 +87,9 @@ import {
   type Varselhjemmel,
   erKravspor,
 } from '../typer.ts';
+
+// Inngangen for visningen (`kjernegrense.test.ts`).
+export { alleKravene, avsluttetAvTe, slikDenVises, varseletMedId };
 
 export type Statuskode =
   | 'kan_ikke_utledes'
@@ -298,12 +303,9 @@ export interface VarselISporet {
 export function varsleneISporet(u: Utledning, spor: Kravspor): VarselISporet[] {
   const s = slikDenVises(u).spor[spor];
   // OV-U144 punkt 4: et krav som står, kan vise til et varsel som falt bort etter at det ble sendt.
-  const henviste = [...s.krav, ...s.kravUtenforRekken]
-    .flatMap(kravposterI)
-    .map(varseletPostenViserTil);
+  const henviste = kraveneI(s).flatMap(kravposterI).map(varseletPostenViserTil);
   const varsler = [
-    ...Object.values(s.varsler),
-    ...s.kravpostvarsler,
+    ...varsleneI(s),
     ...u.bortfalt[spor].kravpostvarsler.filter(
       (v) => henviste.includes(v.id) && !s.kravpostvarsler.includes(v)
     ),
@@ -857,7 +859,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   for (const [spor, s] of sporene) {
     const falt = s === u.bortfalt[spor];
     const kravdokument = new Map(s.krav.map((k) => [k.id, vist(k.dokument)]));
-    const varsler = [...Object.values(s.varsler), ...s.kravpostvarsler];
+    const varsler = varsleneI(s);
     const varseldokument = new Map(varsler.map((v) => [v.id, vist(v.dokument)]));
     for (const v of varsler) {
       const d = delen(v.dokument, spor, 'varsel');
@@ -890,7 +892,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
         d.oppdatertI = vist(erstattet.dokument);
     }
     if (!aapen || falt) continue;
-    const virkning = enighetenVises(u, spor);
+    const virkning = enighetensVirkning(u, spor);
     if (virkning === 'uten_virkning') continue;
     const enige = virkning === 'virksom' ? (s.enighet?.grunnlag.kilde ?? null) : null;
     if (s.gjeldendeKrav && enige !== 'aksept')

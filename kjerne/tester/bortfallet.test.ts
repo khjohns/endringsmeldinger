@@ -28,6 +28,7 @@ import {
   sakMedKrav,
   svar,
   tilbud,
+  utenFelt,
   VEDERLAG_DELVIS,
 } from './brevsak.ts';
 import { medKravpostIder } from './klient.ts';
@@ -302,8 +303,7 @@ describe('saken er tatt opp igjen (OV-U144 punkt 1 og 3)', () => {
     const s = medGodtattAvslag();
     s.send('TE', PAABEROPELSE);
     // Varselbrevet i `FRISTKRAV` står alt i saken. Henvisningen til det er spørsmål 39 i #3326.
-    const { varsel: _, ...utenVarsel } = FRISTKRAV;
-    s.send('TE', utenVarsel);
+    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     expect(forseringKanVelges(s.u()), 'kontrollsak: før det nye avslaget').toBe(false);
     const avslaget = {
       frist_varsel_ok: true,
@@ -422,6 +422,20 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
       ],
     });
     forstaatt(s);
+  });
+
+  it('forespørselen etter punkt 33.6.2 faller bort med påberopelsen, så et nytt fristkrav svarer ikke på den', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', FRISTKRAV);
+    const u = forstaatt(s);
+    expect(u.spor.frist.gjeldendeKrav?.gjelder).toBeUndefined();
+    expect([u.spor.frist.foresporsler.length, u.bortfalt.frist.foresporsler.length]).toEqual([
+      0, 1,
+    ]);
   });
 
   it('varselet etter punkt 33.4 gis på nytt når saken er tatt opp igjen', () => {

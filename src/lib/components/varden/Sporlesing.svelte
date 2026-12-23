@@ -7,12 +7,15 @@
   og byggherrens forespørsel etter punkt 33.6.2, med det totalentreprenøren skal svare (BF-47).
 -->
 <script lang="ts">
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    forseringKanVelges,
+    nesteKravErDetFoerste,
+    slikDenVises,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { ArrowRight } from 'lucide-svelte';
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { fristerUtenDager, fristnavnUtenDager } from './fristoversikt';
-  import { forseringKanVelges, nesteKravErDetFoerste } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     erVederlagsvarselhjemmel,
     KRAVSPOR,

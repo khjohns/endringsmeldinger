@@ -5,8 +5,7 @@
   svaret er subsidiært til forholdet (vedtaket 05.10). «Åpne» fører til kravet.
 -->
 <script lang="ts">
-  import { erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { erTrukket, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';

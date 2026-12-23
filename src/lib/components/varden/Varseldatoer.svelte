@@ -5,9 +5,12 @@
   i tide.
 -->
 <script lang="ts">
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    medRettingenePaaDagen,
+    sakenPaaDagen,
+    slikDenVises,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { medRettingenePaaDagen, sakenPaaDagen } from '#lib/kjernesak/kontekst.svelte.ts';
   import { brevMedElement, klarOverForholdet, rettetDato, type Brevet } from './lesing';
   import { kravbrevetI, kravetSendt, rettedeDatoer } from './svarskjema';
   import Datoer from './Datoer.svelte';

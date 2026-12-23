@@ -945,11 +945,10 @@ export function kravetErDetFoersteVarselet(u: Utledning, sendt: string | null): 
 
 /** Dagen varselet etter § 34.1.3 med id-en `varselet` ble sendt: det registrerte eller et krav. */
 function datoenForVarselet(u: Utledning, varselet: string): string | null {
-  const kandidater = beggeDelene(u, 'vederlag').flatMap((s) => [
-    s.varsler['34.1.3'],
-    ...s.krav,
-    ...s.kravUtenforRekken,
-  ]);
+  const kandidater = [
+    ...beggeDelene(u, 'vederlag').map((s) => s.varsler['34.1.3']),
+    ...alleKraveneMedEldre(u, 'vederlag'),
+  ];
   const funnet = kandidater.find((x) => x?.id === varselet);
   return funnet ? datoenSomGjelder(u, funnet) : null;
 }

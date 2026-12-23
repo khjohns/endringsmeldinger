@@ -8,8 +8,12 @@
   et varsel sendes fra siden for kravet det gjelder.
 -->
 <script lang="ts">
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { avsluttetAvTe, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    avsluttetAvTe,
+    avsluttetAvTeFoer,
+    brevtraaden,
+    slikDenVises,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Knapp from './Knapp.svelte';
   import Sporside from './Sporside.svelte';

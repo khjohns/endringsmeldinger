@@ -5,7 +5,12 @@
   samme som på siden for forholdet (#1898).
 -->
 <script lang="ts">
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    akseptfristen,
+    avsluttetAvTeFoer,
+    brevtraaden,
+    slikDenVises,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
@@ -33,7 +38,6 @@
     varsleneIBrevene,
     varsleneIKravene,
   } from './vederlagsoversikt';
-  import { akseptfristen, avsluttetAvTeFoer, brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 
   let {
     u,

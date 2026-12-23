@@ -4,8 +4,8 @@
  * utledningen selv.
  */
 
-import { type Spor, SPOR } from '../typer.ts';
-import { bortfalletISporet, harInnhold, paaberopelsenErTrukket } from './bortfallet.ts';
+import { erKravspor, type Spor, SPOR } from '../typer.ts';
+import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
 import { enighetensVirkning } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
@@ -16,8 +16,9 @@ export function slikDenVises(u: Utledning): Utledning {
   let vist = VIST.get(u);
   if (!vist) {
     const spor = { ...u.spor };
-    for (const n of SPOR) if (visesSomBortfalt(u, n)) spor[n] = u.bortfalt[n];
-    vist = { ...u, spor };
+    const somBortfalt = SPOR.filter((n) => visesSomBortfalt(u, n));
+    for (const n of somBortfalt) spor[n] = u.bortfalt[n];
+    vist = somBortfalt.length ? { ...u, spor } : u;
     VIST.set(u, vist);
   }
   return vist;
@@ -29,7 +30,11 @@ export function slikDenVises(u: Utledning): Utledning {
  */
 export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
   if (harInnhold(u.spor[spor]) || !harInnhold(u.bortfalt[spor])) return false;
-  return paaberopelsenErTrukket(u) || u.forholdAvvist || bortfalletISporet(u, spor)?.spor === spor;
+  return (
+    paaberopelsenErTrukket(u) ||
+    u.forholdAvvist ||
+    (erKravspor(spor) && kravetErTrukketForSeg(u, spor))
+  );
 }
 
 /**

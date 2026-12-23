@@ -168,7 +168,7 @@ export const FORUTSETNINGER_I_FRISTEN = {
         );
       return null;
     },
-    svare: (_, f, sperren) => {
+    svare: (f) => {
       // KA-U1: én begrunnelse, og ikke etter at et krav har svart.
       if (f.svar !== null)
         return avvis('FORESPORSEL_BESVART', 'Forespørselen er allerede besvart.');
@@ -178,7 +178,7 @@ export const FORUTSETNINGER_I_FRISTEN = {
           'KRAV_FOER_FORESPORSELEN',
           'Totalentreprenøren hadde sendt et krav om dager før forespørselen.'
         );
-      return sperren;
+      return null;
     },
   },
 } satisfies Sporsforutsetninger;

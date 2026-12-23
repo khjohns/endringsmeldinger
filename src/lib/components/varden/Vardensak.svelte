@@ -19,12 +19,12 @@
 </script>
 
 <script lang="ts">
-  import { slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     akseptfristen,
     avsluttetAvTe,
     erTrukket,
     type Kjernesakkontekst,
+    slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { ENDRINGSORDRE, VARSELSPOR, type Krav, type Spor, type Svar } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
