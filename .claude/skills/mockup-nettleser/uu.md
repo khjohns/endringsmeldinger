@@ -17,6 +17,10 @@ showcasen kjøres som egne stier (`/demo/komponenter/ramme?…`). Det skriver re
 brutt, med inntil `--vis` steder hver og forholdstallet for kontrast, og det axe ikke kan
 avgjøre («kontroller»). Et brudd gir exit 1.
 
+En tilstand som ikke nås, eller en JavaScript-feil i siden, stopper ikke resten. Tilstanden
+skrives som «IKKE KONTROLLERT» og står i lista til slutt, og kjøringen gir exit 1. Er
+skjemaet endret med hensikt, rettes steget for tilstanden i `uu.mjs` i samme PR.
+
 axe finner bare en del av feilene. Resten, og den ekte saksruta med innlogging og
 feiltilstandene fra `saksrute.ts --feil`, kontrolleres for hånd etter skillen
 [`uu-sjekk`](../uu-sjekk/SKILL.md). Det er ingen CI-jobb for skriptet (#1187).
