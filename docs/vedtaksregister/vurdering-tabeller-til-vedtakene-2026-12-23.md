@@ -1,6 +1,7 @@
 # Beslutningstabeller og regnetabell til vedtakene 23.12
 
-Tabellene til [OV-U144](../plans/vedtak.md#ov-u144), [OV-U146](../plans/vedtak.md#ov-u146), [EO-U76](../plans/vedtak.md#eo-u76) og
+Tabellene til [OV-U144](../plans/vedtak.md#ov-u144), [OV-U146](../plans/vedtak.md#ov-u146),
+[OV-U147](../plans/vedtak.md#ov-u147), [OV-U148](../plans/vedtak.md#ov-u148), [EO-U76](../plans/vedtak.md#eo-u76) og
 [GFK-U43](../plans/vedtak.md#gfk-u43). De fulgte spørsmålene i
 [#3314](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981802654) og
 [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719).
@@ -44,6 +45,51 @@ SL-01 til SL-07 er rad 1–7 i spørsmålet. «Punkt» er punktene i OV-U144.
 | SL-23 | Lagt til: Som SL-22, men KOE-3 bestrider post 1 i mellomtiden | Kravet om post 1 avvises i KOE-2 | EO-U76 ledd 4, EO-U49 punkt 38 |
 | SL-24 | Lagt til: Byggherren påberopte i januar at varselet kom for sent. Saken er tatt opp igjen med et nytt varsel | Byggherren tar stilling til det nye varselet, som i en ny sak. Det tidligere varselet og innsigelsen vises. Løsningen avgjør ikke hva de betyr | Punkt 5. Lesning |
 
+### <a id="naar-saken-er-avsluttet"></a>Når saken er avsluttet, og når den er åpen (OV-U147)
+
+Byggherren har avslått forholdet 10. februar når raden ikke sier noe annet. En åpen sak kan tas med i en
+endringsordre, og kravene i den er med i summene (OV-U147). En avsluttet sak kan ikke tas med før den er
+åpen igjen (OV-U146 punkt 3), og er ikke med i summene (MM-U45 punkt 8).
+
+| ID | Hva som skjer | Resultat | Følger av |
+| --- | --- | --- | --- |
+| SL-27 | Som SL-03: Avslaget godtas i en e-post 20. februar, et krav på 300 000 kr sendes 1. mars, og e-posten legges til 5. mars | Saken er åpen. Kravet venter på svar, og de 300 000 kr er med i summene | OV-U147 |
+| SL-28 | Som SL-27, og totalentreprenøren trekker kravet på 300 000 kr 10. mars. Det er det siste kravet | Saken er avsluttet. Påberopelsen avslaget gjelder, holder den ikke åpen | OV-U147. Lesning for påberopelsen |
+| SL-29 | Som SL-27, og påberopelsen trekkes 10. mars | Kravet faller bort, og saken er avsluttet | OV-U147, OV-U144 punkt 2 |
+| SL-30 | Avslaget er ikke godtatt. Totalentreprenøren trekker det siste kravet, men ikke påberopelsen | Saken er åpen, for påberopelsen står | OV-U147 |
+| SL-31 | Avslaget godtas i en e-post 20. februar. Totalentreprenøren sender bare et varsel om vederlagsjustering 1. mars, uten et krav. E-posten legges til 5. mars | Saken er åpen, for varselet står. Det har ikke noe beløp i summene | OV-U147, OV-U144 punkt 4, MM-U45 punkt 2 |
+| SL-32 | Varselet om vederlagsjustering er sendt 20. januar, og avslaget godtas 20. februar. Ingenting er sendt etterpå | Saken er avsluttet. Varselet holder den ikke åpen | OV-U147 |
+| SL-33 | Aksepten er registrert 20. februar. Totalentreprenøren vil sende bare et varsel fra løsningen 1. mars | Forholdet må først påberopes på nytt, som for et krav. Da er saken åpen | OV-U144 punkt 3. Lesning |
+| SL-34 | Aksepten er registrert 20. februar. En e-post med bare et varsel, sendt 1. mars, legges til | Varselet registreres med datoen 1. mars, og saken er åpen, som i SL-11 | OV-U147, OV-U143. Lesning |
+| SL-35 | Aksepten er registrert 20. februar. Byggherren godkjenner forholdet 1. mars, og ingen krav er sendt på nytt | Saken er åpen. Summene har ikke noe beløp fra den | OV-U147, OV-U146 punkt 2 |
+| SL-36 | Som SL-35, men byggherren avslår forholdet igjen 10. mars | Saken er fortsatt åpen, for påberopelsen gjelder igjen. Totalentreprenøren kan godta det nye avslaget, og da er saken avsluttet | OV-U146 punkt 2, OV-U144 punkt 2. Lesning |
+| SL-37 | Aksepten er registrert 20. februar. Byggherren sender et nytt avslag 1. mars | Saken er fortsatt avsluttet. Bare en godkjenning åpner den | OV-U147. Lesning |
+| SL-38 | Byggherren godkjente forholdet 10. februar, og godkjenningen er ikke en endringsordre. Totalentreprenøren trekker påberopelsen 10. mars | Saken er avsluttet. Godkjenningen av en påberopelse som er trukket, holder den ikke åpen | OV-U144 punkt 2, OV-U146 punkt 2. Lesning |
+| SL-39 | Aksepten er registrert 20. februar. Byggherren frafaller pålegget 1. mars (punkt 32.3 første ledd c) | **Åpen** | [Å-12](#å-12) |
+
+### <a id="varselet-fra-foer"></a>Varselet fra før saken ble avsluttet (OV-U148)
+
+Totalentreprenøren varsler om vederlagsjustering 20. januar, byggherren avslår forholdet 10. februar, og
+totalentreprenøren godtar avslaget 20. februar og påberoper forholdet på nytt 1. mars, når raden ikke sier
+noe annet. Radene gjelder på samme måte for varselet om fristforlengelse. Løsningen avgjør aldri om et
+varsel kom i tide, eller hva aksepten betyr for det (OV-U144 punkt 5).
+
+| ID | Hva som skjer | Resultat | Følger av |
+| --- | --- | --- | --- |
+| SL-40 | Totalentreprenøren krever 300 000 kr 1. mars og velger det tidligere varselet | Kravet viser til varselet fra 20. januar. Byggherren ser det og aksepten og tar stilling på nytt | OV-U148 |
+| SL-41 | Som SL-40, men totalentreprenøren velger ikke det tidligere varselet og gir ikke et nytt | Det nye kravet er det første varselet, med datoen 1. mars | OV-U148, VS-U86 punkt 7 og 8. Lesning |
+| SL-42 | Det er ikke gitt et eget varsel. Det første kravet, fra 20. januar, var selv varselet | Skjemaet viser kravet fra 20. januar som varselet, og det nye kravet kan vise til det. Kravet fra 20. januar gjelder ikke igjen | OV-U148, OV-U144 punkt 3 |
+| SL-43 | Verken et varsel eller et krav ble gitt før aksepten | Det er ikke noe tidligere varsel å velge. Det nye kravet er varselet, eller totalentreprenøren legger til et varsel sendt utenfor løsningen | VS-U86 punkt 8, VS-U87 punkt 24. Lesning |
+| SL-44 | Påberopelsen er trukket, ikke avslaget godtatt. Forholdet påberopes på nytt | Varselet er trukket med påberopelsen og kan ikke velges. Det må varsles på nytt i eller før det nye kravet | OV-U148, KA-U51 punkt 4 |
+| SL-45 | Avslaget godtas, og saken tas opp igjen 1. mars. Påberopelsen trekkes 10. mars, og forholdet påberopes på nytt 12. mars | Trekket omfatter alle varslene i saken, også det fra 20. januar. Ingen av dem kan velges | OV-U148, KA-U51 punkt 4. Lesning |
+| SL-46 | Avslaget er ikke godtatt. Bare vederlagskravet trekkes, og totalentreprenøren ga et eget varsel 20. januar. Et nytt krav sendes | Varselet står, fordi trekket bare gjelder kravet. Det nye kravet viser til det | KA-U51 punkt 2, VS-U87 punkt 25. Lesning |
+| SL-47 | Som SL-46, men det ble ikke gitt et eget varsel. Det trukne kravet var selv varselet | **Åpen** | [Å-13](#å-13) |
+| SL-48 | Byggherren gjorde gjeldende i januar at varselet kom for sent. Det nye kravet viser til det samme varselet | Innsigelsen vises med datoen og står mot det nye kravet til byggherren gir den opp. Svaret gjentar den som utgangspunkt, og byggherren kan endre standpunktet | OV-U148, VS-U87 punkt 6, 7, 9, 10 og 34. Lesning |
+| SL-49 | Som SL-48, men totalentreprenøren gir et nytt varsel i stedet | Som SL-24: Innsigelsen vises, men gjelder det tidligere varselet. Byggherren tar stilling til det nye | OV-U144 punkt 5. Lesning |
+| SL-50 | Byggherren sa ikke i januar at varselet kom for sent, eller sa at det kom i tide. Det nye kravet viser til varselet | Byggherren kan gjøre gjeldende at varselet kom for sent, eller at det er gjort opp med aksepten. Løsningen sier ikke at en ny frist for det begynner å løpe | OV-U148, VS-U87 punkt 4, 6, 13 og 20. Lesning |
+| SL-51 | Som SL-13: Byggherren godkjenner forholdet 1. mars i den avsluttede saken, og totalentreprenøren sender kravet på nytt uten å påberope forholdet på nytt | Kravet kan vise til varselet fra 20. januar, som i SL-40 | OV-U148, OV-U146 punkt 2. Lesning |
+| SL-52 | Totalentreprenøren varslet om forholdet etter punkt 32.2 10. januar. Den nye påberopelsen 1. mars skal vise til det varselet | **Åpen** | [Å-14](#å-14) |
+
 ## <a id="regnetabellen"></a>Regnetabellen: bestridelsen følger posten (EO-U76)
 
 BP-01 til BP-06 er rad 1–6 i spørsmålet. «Ledd» er leddene i EO-U76. Endringsordre 1 gir post 1 på
@@ -85,11 +131,34 @@ Nina ser varselet i brevet, og Kari ser det i saken (orientering).
 
 ## Åpne rader
 
-Ingen.
+Å-12 til Å-14 kom fram da OV-U147 og OV-U148 ble ført, og er sendt orkestratoren 23.12. Alternativene er
+arbeidsforslag.
+
+### <a id="å-12"></a>Å-12 (SL-39). Er en avsluttet sak åpen igjen når byggherren frafaller pålegget?
+
+- **A (anbefalt):** Ja, som ved en godkjenning. Forholdet er avklart ved frafallet, og krav for arbeid som
+  er utført, behandles i saken ([GR-U41](../plans/vedtak.md#gr-u41) punkt 3 og 5).
+- **B:** Nei. Saken er avsluttet til forholdet påberopes på nytt.
+
+### <a id="å-13"></a>Å-13 (SL-47). Kan et nytt krav vise til et trukket krav som selv var varselet?
+
+Avslaget er ikke godtatt, så OV-U148 gjelder ikke.
+
+- **A (anbefalt):** Nei. Varselet er trukket med kravet, slik varslene er trukket når påberopelsen trekkes
+  (KA-U51 punkt 4). Det nye kravet er varselet.
+- **B:** Ja. Trekket er bare avkall på kravet, og byggherren må selv si hva det betyr for varselet.
+
+### <a id="å-14"></a>Å-14 (SL-52). Kan den nye påberopelsen vise til varselet etter punkt 32.2 fra før aksepten?
+
+OV-U148 gjelder kravene, ikke påberopelsen.
+
+- **A (anbefalt):** Ja, på samme måte som for kravene. I en ny sak kan totalentreprenøren alt oppgi brevet
+  i den gamle saken som varselet etter punkt 32.2 (VS-U86 punkt 6).
+- **B:** Nei. Den nye påberopelsen er varselet.
 
 ## Rader oppdragsgiver har avgjort
 
-Alternativene var arbeidsforslag. Nummereringen fortsetter fra
+Å-9 til Å-11. Alternativene var arbeidsforslag. Nummereringen fortsetter fra
 [tabellene til svar 20–24](vurdering-tabeller-til-svar-20-24-2026-12-22.md#åpne-rader). De tre radene
 hadde samme rot: OV-U144 sier ikke hva byggherrens brev gjør når det kommer etter aksepten.
 
@@ -129,4 +198,5 @@ Aksepten er registrert 20. februar. Byggherren godkjenner forholdet 1. mars.
 
 Radene er lest ut av svarene 23.12 og vedtakene i registeret. En uavhengig subagent uten forkunnskap
 prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant Å-9 til Å-11, og ingen feil i
-beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene.
+beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene. SL-27 til SL-52 er lest ut av svarene
+på spørsmål 38 og 39 og kontrollert av en annen uavhengig subagent samme dag.
