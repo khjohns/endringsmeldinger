@@ -21,7 +21,12 @@ import { HOVEDLINJER, LEGG_TIL } from '#lib/components/varden/tekster/index.ts';
 
 const BREVET = { vedlegg_id: 'v-1', filnavn: 'brevet.pdf', innhold_sha256: '0'.repeat(64) };
 
-async function aapneSaken(journal: Journalrad[] = medVederlag, part: Part = 'TE') {
+async function aapneSaken(
+  journal: Journalrad[] = medVederlag,
+  part: Part = 'TE',
+  /** Opplastingen venter på dette, så en fil kan bli ferdig etter at parten har byttet spor. */
+  ferdig: Promise<unknown> = Promise.resolve()
+) {
   const sendt: Record<string, unknown>[] = [];
   const kjernesak = lagKjernesak({
     sakId: SAK,
@@ -43,7 +48,10 @@ async function aapneSaken(journal: Journalrad[] = medVederlag, part: Part = 'TE'
       sendt.push(kommando as Record<string, unknown>);
       return { event_id: 'e-x', leveringsoppdrag: 'l-1', versjon: versjon + 1 };
     },
-    lastOppVedlegg: async (_sak, fil) => ({ ...BREVET, filnavn: fil.name, stoerrelse: 8 }),
+    lastOppVedlegg: async (_sak, fil) => {
+      await ferdig;
+      return { ...BREVET, filnavn: fil.name, stoerrelse: 8 };
+    },
   });
   await kjernesak.last();
   render(Vardensak, { kjernesak, spor: 'vederlag' });
@@ -117,6 +125,23 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
     expect(beskrivelsen()).toHaveValue('Avklaring om pelingen.');
     expect(datoen()).toHaveValue(ETTER_KRAVET);
     expect(screen.getByText('eposten.pdf')).toBeInTheDocument();
+  });
+
+  it('en fil som er ferdig lastet opp etter bytte av spor, står i utkastet den ble valgt i', async () => {
+    let bliFerdig = () => {};
+    await aapneSaken(medVederlag, 'TE', new Promise<void>((ja) => (bliFerdig = ja)));
+    await leggTil();
+    await fireEvent.change(document.querySelector('input[type=file]')!, {
+      target: { files: [new File(['%PDF-1.4'], 'eposten.pdf', { type: 'application/pdf' })] },
+    });
+    await til('frist');
+    await leggTil();
+    bliFerdig();
+    await new Promise((ja) => setTimeout(ja, 20));
+    expect(screen.queryByText('eposten.pdf')).toBeNull();
+    await til('vederlag');
+    await leggTil();
+    expect(await screen.findByText('eposten.pdf')).toBeInTheDocument();
   });
 
   it('et krav som legges til, står som krav lagt til når korrespondanse åpnes og avbrytes i fristen, og sendes med datoen (OV-U80)', async () => {
