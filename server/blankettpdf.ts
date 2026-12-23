@@ -161,22 +161,22 @@ const paaLinjer = (tekst: string) => normaliser(tekst).split('\n');
 
 const ord = (tekst: string) => paaLinjer(tekst).join(' ');
 
+type Tegnet = { tekst: string; stil: Tekststil };
+
+const bredden = (l: Lerret, biter: readonly Tegnet[]) =>
+  sum(biter.map((b) => l.maal(b.tekst, b.stil)));
+
 /**
- * Bitene brutt i linjer innenfor `bredde`, på mellomrommene. Et ord kan gå over flere biter, som
- * «(del 1)». Et ord som er bredere enn linjen, deles, og linjen er da `delt`.
+ * Ordene i avsnittet, med stilen på mellomrommet foran hvert av dem. Et ord kan gå over flere
+ * biter, som «(del 1)». En samlet bit er ett ord når den får plass innenfor `bredde`.
  */
-function bryt(l: Lerret, a: Avsnittet, bredde: number): Linje[] {
-  const str = a.str ?? l.stoerrelse;
-  type Tegnet = { tekst: string; stil: Tekststil };
+function ordeneI(l: Lerret, a: Avsnittet, bredde: number) {
   const stilen = (b: Bit): Tekststil => ({
-    str,
+    str: a.str ?? l.stoerrelse,
     vekt: b.vekt ?? 'normal',
     graa: b.graa ?? a.graa ?? SVART,
     ...(a.kursiv ? { kursiv: true } : {}),
   });
-  const maal = (biter: Tegnet[]) => sum(biter.map((b) => l.maal(b.tekst, b.stil)));
-
-  /** Ordene, med stilen på mellomrommet foran hvert av dem. */
   const ordene: { biter: Tegnet[]; foran: Tekststil | null }[] = [];
   let mellomrom: Tekststil | null = null;
   let aapent = false;
@@ -189,7 +189,7 @@ function bryt(l: Lerret, a: Avsnittet, bredde: number): Linje[] {
   for (const b of a.biter) {
     const stil = stilen(b);
     const tekst = ord(b.tekst);
-    const samlet = b.samlet && maal([{ tekst, stil }]) <= bredde;
+    const samlet = b.samlet && l.maal(tekst, stil) <= bredde;
     for (const del of samlet ? [tekst] : tekst.split(/( +)/)) {
       if (!del) continue;
       if (!samlet && /^ +$/.test(del)) {
@@ -198,7 +198,16 @@ function bryt(l: Lerret, a: Avsnittet, bredde: number): Linje[] {
       } else leggTil(del, stil);
     }
   }
+  return ordene;
+}
 
+/**
+ * Avsnittet brutt i linjer innenfor `bredde`, på mellomrommene. Et ord som er bredere enn linjen,
+ * deles, og linjen er da `delt`.
+ */
+function bryt(l: Lerret, a: Avsnittet, bredde: number): Linje[] {
+  const str = a.str ?? l.stoerrelse;
+  const maal = (biter: Tegnet[]) => bredden(l, biter);
   const linjer: Linje[] = [];
   let linje: Tegnet[] = [];
   let naa = 0;
@@ -216,7 +225,7 @@ function bryt(l: Lerret, a: Avsnittet, bredde: number): Linje[] {
     linje = [];
     naa = 0;
   };
-  for (const { biter, foran } of ordene) {
+  for (const { biter, foran } of ordeneI(l, a, bredde)) {
     let rest = biter;
     const b = maal(rest);
     const luft = foran && linje.length ? l.maal(' ', foran) : 0;
@@ -375,6 +384,28 @@ function radene(l: Lerret) {
     Math.max(0, ...avsnitt.flatMap((a) => bryt(l, a, Infinity)).map((x) => x.bredde)) +
     2 * POLSTRING[1] +
     0.5;
+
+  /** Bredden en kolonne trenger for at ingen ord i den deles. */
+  const minste = (avsnitt: Avsnittet[]) =>
+    Math.max(
+      0,
+      ...avsnitt.flatMap((a) => ordeneI(l, a, Infinity)).map(({ biter }) => bredden(l, biter))
+    ) +
+    2 * POLSTRING[1] +
+    0.01;
+
+  /**
+   * Breddene der ingen kolonne er smalere enn i `minst`. Det som mangler, tas fra de andre etter
+   * hvor mye de har å gå på. Får ikke alle plass ved siden av hverandre, står breddene som før.
+   */
+  function medPlass(bredder: number[], minst: number[]): number[] {
+    const mangler = sum(bredder.map((b, i) => Math.max(0, minst[i]! - b)));
+    const ledig = sum(bredder.map((b, i) => Math.max(0, b - minst[i]!)));
+    if (!mangler || mangler > ledig) return bredder;
+    return bredder.map((b, i) =>
+      b < minst[i]! ? minst[i]! : b - ((b - minst[i]!) * mangler) / ledig
+    );
+  }
 
   /** Bredden på en høyrestilt kolonne med innholdet, høyst `andel` av bredden. */
   const tallbredde = (avsnitt: Avsnittet[], andel = 0.3) =>
@@ -550,9 +581,11 @@ function radene(l: Lerret) {
       // Den særskilte vederlagsjusteringen har ikke noe nummer.
       t.rader.every((r) => !r.celler[0]!.tekst.length || erNummeret(r.celler[0]!, r.noekkel));
 
-    const maalt = t.kolonner.map((_, i) =>
-      Math.max(naturlig(navnene[i]!), ...innhold.map((celler) => naturlig(celler[i] ?? [])))
-    );
+    const iKolonnene = (maal: (avsnitt: Avsnittet[]) => number) =>
+      t.kolonner.map((_, i) =>
+        Math.max(maal(navnene[i]!), ...innhold.map((celler) => maal(celler[i] ?? [])))
+      );
+    const maalt = iKolonnene(naturlig);
     const andel = Math.min(0.3, 0.7 / Math.max(1, tallkolonne.filter(Boolean).length));
     const faste = maalt.map((b, i): number | null =>
       tallkolonne[i]
@@ -569,7 +602,10 @@ function radene(l: Lerret) {
     if (!faste.includes(null)) faste[0] = null;
     const rest = l.bredde - sum(faste.map((b) => b ?? 0));
     const frie = sum(maalt.filter((_, i) => faste[i] === null));
-    const bredder = faste.map((b, i) => b ?? (rest * maalt[i]!) / frie);
+    const bredder = medPlass(
+      faste.map((b, i) => b ?? (rest * maalt[i]!) / frie),
+      iKolonnene(minste)
+    );
 
     const hode = rad(bredder, navnene, { ramme, grunn: GRAA_HODE });
     const kropp = innhold.flatMap((celler, i): Rad[] => {

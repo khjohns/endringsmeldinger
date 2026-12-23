@@ -442,6 +442,69 @@ describe('plasseringen av rutene på sidene', () => {
     expect(lesBrevPdf(await pdfAv(rad)).split('Subsidiært*')).toHaveLength(2);
   });
 
+  type Tabell = Extract<Blankettdel['ruter'][number], { art: 'tabell' }>;
+  const medTabellen = (gjelder: Tabell['gjelder'], kolonner: string[], rader: string[][]) =>
+    plassert(
+      blankettrad('BH', 'K201-KOE-017-04', 'Svar', [
+        delen('s', 'sammendrag', 'Tabellen', [
+          {
+            art: 'tabell',
+            gjelder,
+            kolonner: kolonner.map((overskrift) => ({ overskrift })),
+            rader: rader.map((celler, i) => ({
+              noekkel: gjelder === 'kravpost' ? celler[0]! : `r${i}`,
+              celler: celler.map((tekst) => ({ tekst: [t(tekst)] })),
+            })),
+          },
+        ]),
+      ])
+    );
+  const LANGT_SVAR = 'Byggherren gjør gjeldende at varselet kom for sent. '.repeat(6).trim();
+
+  it.each<[string, Tabell['gjelder'], string[], string[][]]>([
+    [
+      'sammendraget',
+      'del',
+      ['Del', 'Totalentreprenørens krav', 'Byggherrens svar'],
+      [
+        ['1 Forholdet', 'Irregulær endring (punkt 32.1)', LANGT_SVAR],
+        ['2 Fristforlengelse', 'Sluttfristen', 'Byggherren avslår kravet.'],
+      ],
+    ],
+    [
+      'kravpostene, i kolonnen med fast bredde',
+      'kravpost',
+      ['Nr.', 'Kravpost', 'Oppgjør', 'Krevd'],
+      [['P1', LANGT_SVAR, 'Kontraktsenhetsprisoppgjør', 'Etter regning']],
+    ],
+    [
+      'fristene, i kolonnen til høyre',
+      'frist',
+      ['Frist', 'Krevd', 'Godkjent fristforlengelsesberegningsgrunnlag'],
+      [[LANGT_SVAR, 'Ti', 'Ti']],
+    ],
+  ])('deler ingen ord i %s når de får plass (#3321)', (_, gjelder, kolonner, rader) => {
+    const tegnede = new Set(
+      medTabellen(gjelder, kolonner, rader).flatMap(({ tekst }) => tekst.split(' '))
+    );
+    const ordene = [...kolonner, ...rader.flat()].flatMap((tekst) => tekst.split(' '));
+    expect(ordene.filter((o) => !tegnede.has(o))).toEqual([]);
+  });
+
+  it('deler et ord som ikke får plass ved siden av de andre, uten å miste tegn (#3321)', () => {
+    const langt = 'abcdefghij'.repeat(12);
+    const tegnet = medTabellen(
+      'del',
+      ['Del', 'Krav', 'Byggherrens svar'],
+      [['1 Forholdet', langt, 'Byggherren avslår kravet.']]
+    );
+    const bitene = tegnet.filter(({ tekst }) => tekst.length > 5 && langt.includes(tekst));
+    expect(bitene.map(({ tekst }) => tekst).join('')).toBe(langt);
+    expect(Math.max(...bitene.map(({ hoeyre }) => hoeyre))).toBeLessThan(
+      finn(tegnet, 'Byggherrens').x
+    );
+  });
+
   it('setter et kort brev på én side', () => {
     expect(plassert(svarUtenGrunnlag()).at(-1)!.side).toBe(1);
   });
