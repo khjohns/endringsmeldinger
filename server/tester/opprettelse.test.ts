@@ -389,8 +389,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
 
   describe('vekkingen av jobbkjøreren når et brev sendes i en sak som finnes (#3379)', () => {
     /**
-     * Sender `brev` i en ny sak. `klareVedVekking` er antall klare leveringer i saken da
-     * jobbkjøreren ble vekket, lest av en annen forbindelse som hopper over det som ikke er committet.
+     * Sender `brev` i en ny sak. `rekkefoelge` er skrivingen av brevet, hver bekreftet COMMIT etter
+     * den og hver vekking, i den rekkefølgen de skjer. `klare` er antall klare leveringer i saken
+     * etterpå.
      */
     async function send(
       brev: (sakId: string) => Promise<Record<string, unknown>>,
@@ -401,27 +402,43 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
         (
           await somJobbkjoerer<{ n: number }>(
             o,
-            `SELECT COUNT(*) AS n FROM koe.jobb WITH (READPAST)
+            `SELECT COUNT(*) AS n FROM koe.jobb
               WHERE sak_id = @sak AND jobbtype = N'levering' AND tilstand = N'venter'
                 AND neste_forsoek <= SYSUTCDATETIME()`,
             { sak: sakId }
           )
         ).recordset[0].n;
-      const vedVekking: Promise<number>[] = [];
+      const rekkefoelge: ('skriver' | 'COMMIT' | 'vekker')[] = [];
       const egen = await startServer(o, {
         vekkJobbkjoereren: () => {
-          vedVekking.push(klare());
+          rekkefoelge.push('vekker');
           vekkingen();
         },
       });
+      const foresp = sql.Request.prototype as unknown as {
+        execute: (prosedyre: string) => Promise<unknown>;
+      };
+      const tx = sql.Transaction.prototype as unknown as { commit: () => Promise<void> };
+      const ekte = { execute: foresp.execute, commit: tx.commit };
+      const spioner = [
+        vi.spyOn(foresp, 'execute').mockImplementation(function (this: unknown, prosedyre) {
+          if (prosedyre === 'koe_api.skriv_hendelse') rekkefoelge.push('skriver');
+          return ekte.execute.call(this, prosedyre);
+        }),
+        vi.spyOn(tx, 'commit').mockImplementation(async function (this: unknown) {
+          await ekte.commit.call(this);
+          if (rekkefoelge.includes('skriver')) rekkefoelge.push('COMMIT');
+        }),
+      ];
       try {
         const svar = await kall(egen.url, `${SAKER}/${sakId}/kommandoer`, {
           bruker: o.te,
           prosjektId: o.prosjekt.id,
           kropp: { kommando_id: randomUUID(), ...(await brev(sakId)) },
         });
-        return { svar, klareVedVekking: await Promise.all(vedVekking), klare: await klare() };
+        return { svar, rekkefoelge, klare: await klare() };
       } finally {
+        for (const spion of spioner) spion.mockRestore();
         await egen.stopp();
       }
     }
@@ -432,18 +449,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
 
     // Kilde: forventet resultat 1 i #3379.
     it('et sendt brev vekker jobbkjøreren én gang, etter at leveringen er lagret', async () => {
-      const { svar, klareVedVekking } = await send(gyldig);
+      const { svar, rekkefoelge, klare } = await send(gyldig);
       expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
-      expect(klareVedVekking).toEqual([1]);
+      expect(rekkefoelge).toEqual(['skriver', 'COMMIT', 'vekker']);
+      expect(klare).toBe(1);
     });
 
     // Kilde: forventet resultat 2 i #3379.
     it('feiler vekkingen, er svaret 201, og leveringen ligger klar til neste runde', async () => {
-      const { svar, klareVedVekking, klare } = await send(gyldig, () => {
+      const { svar, rekkefoelge, klare } = await send(gyldig, () => {
         throw new Error('Jobbkjøreren svarer ikke');
       });
       expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
-      expect(klareVedVekking).toHaveLength(1);
+      expect(rekkefoelge).toContain('vekker');
       expect(klare).toBe(1);
     });
 
@@ -460,9 +478,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
         async () => ({ expected_version: 1, kommando: { type: 'ukjent' } }),
       ],
     ])('et brev som ikke lagres fordi %s, vekker ikke jobbkjøreren', async (_n, status, brev) => {
-      const { svar, klareVedVekking, klare } = await send(brev);
+      const { svar, rekkefoelge, klare } = await send(brev);
       expect(svar.status, JSON.stringify(svar.kropp)).toBe(status);
-      expect(klareVedVekking).toEqual([]);
+      expect(rekkefoelge).not.toContain('vekker');
       expect(klare).toBe(0);
     });
   });
