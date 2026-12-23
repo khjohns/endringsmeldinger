@@ -54,7 +54,6 @@ const CHECK_BRUDD = 547;
 const subjekt = () => randomBytes(16).toString('hex');
 const medlem = (s = subjekt(), rolle: Medlem['rolle'] = 'member'): Medlem => ({
   subjekt: s,
-  epost: `${s.slice(0, 6)}@eksempel.no`,
   navn: `Medlem ${s.slice(0, 6)}`,
   rolle,
 });
@@ -589,27 +588,26 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemssynkroniseringen i SQL Server', (
     expect(await medlemslistensAlder(kjoeretid.pool, p.id)).not.toBeNull();
   });
 
-  it('uten e-post og navn på listen beholder medlemskapet dem, og et nytt medlem får tomme verdier (#615)', async () => {
+  it('uten navn på listen beholder medlemskapet navnet, og et nytt medlem får et tomt navn (#615)', async () => {
     const p = await prosjekt();
     const a = medlem();
     await synk(p, [a], sekunder(-20));
     await synk(
       p,
       [
-        { ...a, epost: '', navn: '' },
-        { ...medlem(), epost: '', navn: '' },
+        { ...a, navn: '' },
+        { ...medlem(), navn: '' },
       ],
       sekunder(-10)
     );
     const svar = await base.pool.request().input('p', sql.NVarChar(100), p.id).query<{
       catenda_subject: string;
-      user_email: string;
       display_name: string;
-    }>(`SELECT catenda_subject, user_email, display_name FROM koe.app_project_memberships WHERE project_id = @p`);
+    }>(`SELECT catenda_subject, display_name FROM koe.app_project_memberships WHERE project_id = @p`);
     const rader = Object.fromEntries(svar.recordset.map((r) => [r.catenda_subject, r]));
-    expect(rader[a.subjekt]).toMatchObject({ user_email: a.epost, display_name: a.navn });
+    expect(rader[a.subjekt]).toMatchObject({ display_name: a.navn });
     expect(Object.values(rader).filter((r) => r.catenda_subject !== a.subjekt)).toMatchObject([
-      { user_email: '', display_name: '' },
+      { display_name: '' },
     ]);
   });
 

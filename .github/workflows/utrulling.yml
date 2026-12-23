@@ -50,9 +50,6 @@ jobs:
             ${{ vars.SQL_ADMIN_GRUPPE != '' && 'SQL_ADMIN_GRUPPE' || '' }}
             ${{ vars.SQL_ADMIN_GRUPPE_ID != '' && 'SQL_ADMIN_GRUPPE_ID' || '' }}
             ${{ vars.EGENDEFINERT_SERTIFIKAT != '' && 'EGENDEFINERT_SERTIFIKAT' || '' }}
-            ${{ vars.ENTRA_CLIENT_ID != '' && 'ENTRA_CLIENT_ID' || '' }}
-            ${{ vars.ENTRA_AUTHORITY != '' && 'ENTRA_AUTHORITY' || '' }}
-            ${{ vars.HR_TENANT_ID != '' && 'HR_TENANT_ID' || '' }}
             ${{ vars.EIER != '' && 'EIER' || '' }}
         run: |
           navn="$(echo $VARIABLER)"
@@ -131,9 +128,6 @@ jobs:
           EGENDEFINERT_SERTIFIKAT: ${{ secrets.EGENDEFINERT_SERTIFIKAT }}
           CATENDA_CLIENT_ID: ${{ vars.CATENDA_CLIENT_ID }}
           CATENDA_NETTADRESSE: ${{ vars.CATENDA_NETTADRESSE }}
-          ENTRA_CLIENT_ID: ${{ secrets.ENTRA_CLIENT_ID }}
-          ENTRA_AUTHORITY: ${{ secrets.ENTRA_AUTHORITY }}
-          HR_TENANT_ID: ${{ secrets.HR_TENANT_ID }}
           EIER: ${{ secrets.EIER }}
         run: |
           set -eu
@@ -149,8 +143,7 @@ jobs:
           # En tom variabel settes ikke, så standardverdien i main.parameters.json gjelder.
           for navn in AZURE_RESOURCE_GROUP SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID SQL_SKU \
             SQL_LOCATION MIN_REPLICAS MAX_REPLICAS OFFENTLIG_ADRESSE EGENDEFINERT_DOMENE \
-            EGENDEFINERT_SERTIFIKAT CATENDA_CLIENT_ID CATENDA_NETTADRESSE ENTRA_CLIENT_ID \
-            ENTRA_AUTHORITY HR_TENANT_ID EIER; do
+            EGENDEFINERT_SERTIFIKAT CATENDA_CLIENT_ID CATENDA_NETTADRESSE EIER; do
             verdi="$(printenv "$navn" || true)"
             if [ -n "$verdi" ]; then
               azd env set "$navn" "$verdi"

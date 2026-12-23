@@ -32,7 +32,6 @@ export const SAKEN = haerdet({
   lastefeilBeklager: 'Beklager, serveren svarte med en feil. Prøv igjen om litt.',
   lastefeilNett:
     'Beklager, vi fikk ikke svar fra serveren. Kontroller nettforbindelsen, og prøv igjen.',
-  lastefeilDetaljer: (aarsak: string) => `Teknisk melding: ${aarsak}`,
   sistForsoekt: (d: string) => `Sist forsøkt ${kl(d)}.`,
   /** Meldingen når saken ikke kunne hentes på nytt etter en sending (#3380). */
   ikkeOppdatert: {

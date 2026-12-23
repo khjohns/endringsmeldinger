@@ -175,14 +175,12 @@ export async function lagOppsett(
       for (const b of brukere) {
         await settInn(r, 'app_users', {
           id: b.id,
-          email: `${b.id}@test.example`,
           name: 'Testbruker',
         });
         await settInn(r, 'app_project_memberships', {
           project_id: prosjekt.id,
           user_id: b.id,
           catenda_subject: catendaId(b.subjekt),
-          user_email: `${b.id}@test.example`,
           display_name: 'Testbruker',
           role: 'member',
           viewer_override: b === leser,

@@ -30,6 +30,7 @@ interface Mottatt {
   metode: string;
   sti: string;
   parametre: URLSearchParams;
+  soek: string;
   autorisasjon: string | undefined;
   kropp: URLSearchParams;
   raa: string;
@@ -63,6 +64,7 @@ beforeAll(async () => {
       metode: req.method ?? '',
       sti: adresse.pathname,
       parametre: adresse.searchParams,
+      soek: adresse.search,
       autorisasjon: req.headers.authorization,
       kropp: new URLSearchParams(raa),
       raa,
@@ -183,11 +185,10 @@ describe('OAuth med brukerens token', () => {
     await expect(oauth.bruker('t')).rejects.toBeInstanceOf(CatendaUtilgjengelig);
   });
 
-  it('brukeroppslaget sender tokenet som Bearer og normaliserer subjektet', async () => {
+  it('brukeroppslaget sender tokenet som Bearer, normaliserer subjektet og tar ikke med e-posten (#3372)', async () => {
     svar = () => ({ json: { id: BRUKER, type: 'user', email: 'Kari@Example.no', name: 'K' } });
     expect(await new CatendaOAuth(oppsett()).bruker('brukertoken')).toEqual({
       subjekt: hex(BRUKER),
-      epost: 'Kari@Example.no',
       navn: 'K',
     });
     expect(mottatt[0]).toMatchObject({
@@ -197,11 +198,10 @@ describe('OAuth med brukerens token', () => {
     });
   });
 
-  it('brukeroppslaget gir tom e-post og tomt navn når Catenda ikke har dem', async () => {
+  it('brukeroppslaget gir tomt navn når Catenda ikke har navn eller e-post', async () => {
     svar = () => ({ json: { id: BRUKER, type: 'user', email: null } });
     expect(await new CatendaOAuth(oppsett()).bruker('t')).toEqual({
       subjekt: hex(BRUKER),
-      epost: '',
       navn: '',
     });
   });
@@ -317,13 +317,13 @@ describe('samlingene sidevis', () => {
 });
 
 describe('medlemmene i prosjektet', () => {
-  it('normaliseres som normalize_members: e-post trimmet med små bokstaver, rollene avbildet', async () => {
+  it('normaliseres med subjektet, navnet og rollen, uten e-posten fra Catenda (#3372)', async () => {
     svar = () => ({ json: [medlem(1, 'owner'), medlem(2, 'administrator'), medlem(3, 'member')] });
     const medlemmer = await new CatendaOAuth(oppsett()).medlemmer(PROSJEKT.toUpperCase(), 't');
     expect(medlemmer).toEqual([
-      { subjekt: hex(uuid(1)), epost: 'bruker1@example.no', navn: 'B 1', rolle: 'admin' },
-      { subjekt: hex(uuid(2)), epost: 'bruker2@example.no', navn: 'B 2', rolle: 'admin' },
-      { subjekt: hex(uuid(3)), epost: 'bruker3@example.no', navn: 'B 3', rolle: 'member' },
+      { subjekt: hex(uuid(1)), navn: 'B 1', rolle: 'admin' },
+      { subjekt: hex(uuid(2)), navn: 'B 2', rolle: 'admin' },
+      { subjekt: hex(uuid(3)), navn: 'B 3', rolle: 'member' },
     ]);
     expect(mottatt[0].sti).toBe(`/v2/projects/${hex(PROSJEKT)}/members`);
     expect(mottatt[0].parametre.get('userType')).toBe('user');
@@ -714,6 +714,54 @@ describe('topicen for en sak fra appen (#741)', () => {
     await expect(oauth.opprettTopic(BOARD, topic, 't')).rejects.toBeInstanceOf(
       UsikkertCatendautfall
     );
+  });
+
+  // Kilde: #3382 og prøven mot Catenda 23.12.
+  describe('topicen fra et tidligere forsøk (#3382)', () => {
+    const SAK = '0f9e8d7c-6b5a-4c3d-8e1f-0a9b8c7d6e5f';
+    const BESKRIVELSE = `Saken: https://app.example.no/p/${SAK}/kjerne`;
+    const rad = (nr: number, beskrivelse = BESKRIVELSE) => ({
+      guid: uuid(nr),
+      description: beskrivelse,
+      bimsync_issue_number: nr,
+      bimsync_creation_author: { user: { ref: BRUKER } },
+    });
+    const finn = () =>
+      new CatendaOAuth(oppsett()).finnTopic(BOARD, SAK, BESKRIVELSE, hex(BRUKER), 'i');
+
+    it('søker med ukodet `$` i navnene på parameterne, og leser alle sidene', async () => {
+      const alle = [...Array(100).keys()].map((n) => rad(n + 1, 'en annen sak')).concat(rad(101));
+      svar = (m) => {
+        const fra = Number(m.parametre.get('$skip'));
+        return { json: alle.slice(fra, fra + Number(m.parametre.get('$top'))) };
+      };
+      expect(await finn()).toEqual({ guid: uuid(101), nummer: 101 });
+      expect(mottatt.map((m) => [m.sti, m.soek])).toEqual([
+        [`/opencde/bcf/3.0/projects/${BOARD}/topics`, `?$search=${SAK}&$top=100&$skip=0`],
+        [`/opencde/bcf/3.0/projects/${BOARD}/topics`, `?$search=${SAK}&$top=100&$skip=100`],
+      ]);
+    });
+
+    it('en side som kommer igjen, gir feil og ikke «finnes ikke»', async () => {
+      const side = [...Array(100).keys()].map((n) => rad(n + 1, 'en annen sak'));
+      svar = () => ({ json: side });
+      await expect(finn()).rejects.toBeInstanceOf(CatendaUtilgjengelig);
+    });
+
+    it('en topic med lenken i tittelen, ikke i beskrivelsen, er ikke topicen for saken', async () => {
+      svar = () => ({ json: [{ ...rad(1, ''), title: SAK }] });
+      expect(await finn()).toBeNull();
+    });
+
+    it('en topic der noen har skrevet mer etter lenken, er fortsatt topicen for saken', async () => {
+      svar = () => ({ json: [rad(1, `${BESKRIVELSE}\nMer fra en bruker`)] });
+      expect(await finn()).toEqual({ guid: uuid(1), nummer: 1 });
+    });
+
+    it('mangler et treff forfatteren, er det et varig avvik', async () => {
+      svar = () => ({ json: [{ ...rad(1), bimsync_creation_author: undefined }] });
+      await expect(finn()).rejects.toBeInstanceOf(VarigCatendaavvik);
+    });
   });
 
   it('en ugyldig board-ID kaller ikke Catenda', async () => {

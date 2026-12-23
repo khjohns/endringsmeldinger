@@ -195,6 +195,68 @@ jobs:
       - name: Lint
         run: npm run lint
 
+  # #3395: axe mot Varden i demoruta. Jobben er ikke påkrevd i regelsettet for main, så en
+  # rød jobb er synlig uten å blokkere merge. Stiene avgjøres i et steg og ikke med
+  # `paths`, fordi en påkrevd jobb i en arbeidsflyt som ikke starter, blir stående og vente.
+  uu:
+    name: Universell utforming (axe)
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUSKY: 0
+      # Versjonen av den globale pakken i skyøkta da linjen ble skrevet. Når den endres,
+      # står i uu.md i skillen mockup-nettleser.
+      PLAYWRIGHT_VERSJON: '1.63.0'
+    steps:
+      # Forelderen til flettecommiten er basegrenen.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Rører PR-en visningen, kjernen eller kontrollen?
+        id: roerer
+        run: |
+          filer="$(git diff --name-only HEAD^1 HEAD -- src kjerne static \
+            docs/domenetabell/brukerforlop package.json package-lock.json vite.config.ts \
+            .claude/skills/mockup-nettleser/uu.mjs \
+            .claude/skills/mockup-nettleser/nettleser.mjs .github/workflows/ci.yml)"
+          if [[ -n "$filer" ]]; then
+            echo "kjoer=ja" >> "$GITHUB_OUTPUT"
+          else
+            echo 'Ikke kjørt: PR-en rører ikke visningen, kjernen eller kontrollen.' | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.roerer.outputs.kjoer
+        with:
+          node-version: '22'
+          cache: npm
+
+      - if: steps.roerer.outputs.kjoer
+        run: npm ci
+
+      # nettleser.mjs bruker den globale pakken, og Chrome på maskinen når
+      # PLAYWRIGHT_BROWSERS_PATH mangler.
+      - name: Installer nettleseren utenfor repoet
+        if: steps.roerer.outputs.kjoer
+        run: |
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/nettlesere" >> "$GITHUB_ENV"
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/nettlesere"
+          npm install --global --ignore-scripts "playwright@$PLAYWRIGHT_VERSJON"
+          playwright install --only-shell chromium
+
+      - name: Kjør axe i alle tilstandene
+        id: axe
+        if: steps.roerer.outputs.kjoer
+        shell: bash
+        run: node .claude/skills/mockup-nettleser/uu.mjs | tee "$RUNNER_TEMP/uu.txt"
+
+      - name: Vis resultatet i sammendraget
+        if: always() && steps.axe.outcome != 'skipped'
+        run: |
+          { echo '```text'; cat "$RUNNER_TEMP/uu.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
   # #269 punkt 3, avgjort 17.10: høy eller kritisk sårbarhet med rettet versjon
   # i kjøretidsavhengighetene i TS blokkerer, med unntak i
   # scripts/ci/avhengighetsunntak.toml. Utviklingsavhengighetene og vaktene i Python

@@ -41,8 +41,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('skrivetidspunktet i SQL Server', () => {
     await base.pool.request().batch(`
       INSERT koe.projects (id, name, organisasjon_id, is_active) VALUES (N'${P1}', N'P1', N'org', 1);
       INSERT koe.app_project_memberships
-        (project_id, user_id, catenda_subject, user_email, display_name, role, viewer_override, active)
-      VALUES (N'${P1}', '${bruker}', N'${heks()}', N'', N'', N'member', 0, 1);
+        (project_id, user_id, catenda_subject, display_name, role, viewer_override, active)
+      VALUES (N'${P1}', '${bruker}', N'${heks()}', N'', N'member', 0, 1);
       INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role)
       VALUES (N'${P1}', N'${TE1}', N'TE');
       INSERT koe.catenda_project_configs (internal_project_id, catenda_project_id, library_id, topic_board_id, is_active)

@@ -351,7 +351,7 @@
         </Knapp>
       </div>
       {#if proevIgjen && !kjernesak.sender}
-        <Melding art="info" role="alert">
+        <Melding art="info" ikon role="alert">
           <strong>{usikkert.tittel}</strong>
           <p>{usikkert.forklaring}</p>
           {#if avvisningsstatus === 403}{@render utenTilgang()}{/if}
@@ -381,9 +381,6 @@
 </div>
 
 <style>
-  strong {
-    font-weight: 600;
-  }
   .kontroll {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, var(--varden-ark)));

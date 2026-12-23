@@ -25,11 +25,7 @@
   tilbakeTil={adresse.tilbakeTil}
   rapport={query.data ?? null}
   laster={query.isLoading}
-  feil={query.isError
-    ? query.error instanceof Error
-      ? query.error.message
-      : 'Prøv igjen senere.'
-    : null}
+  feil={query.isError}
   onproevIgjen={() => query.refetch()}
   hentExcel={() => hentRapportenSomExcel(prosjektId)}
   prosjektNavn={projectMeta.name}

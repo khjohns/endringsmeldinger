@@ -6,7 +6,7 @@
   som hører til én sak (#2987, #2992, #2994).
 -->
 <script lang="ts">
-  import { ArrowLeftRight, ChevronDown } from 'lucide-svelte';
+  import { ArrowLeftRight, ChevronDown, User } from 'lucide-svelte';
   import Temavelger from './Temavelger.svelte';
   import { resolve } from '$app/paths';
   import { logout } from '#lib/api/auth.ts';
@@ -20,7 +20,7 @@
     bruker = null,
     prosjekt = null,
   }: {
-    bruker?: { name?: string; email?: string } | null;
+    bruker?: { name?: string } | null;
     /**
      * Prosjektet siden hører til. Lenken går til prosjektvelgeren. Uten lenke, når brukeren har
      * ett prosjekt, står navnet uten pil (#2987 valg 2).
@@ -38,7 +38,8 @@
   let menyknapp = $state<HTMLButtonElement>();
   let meny = $state<HTMLElement>();
 
-  const brukernavn = $derived(bruker?.name?.trim() || bruker?.email || '');
+  const navnet = $derived(bruker?.name?.trim());
+  const brukernavn = $derived(navnet || TOPPLINJA.utenNavn);
 
   function lukkMeny(tilKnappen = false) {
     if (!menyAapen) return;
@@ -98,7 +99,9 @@
         aria-controls="brukermeny"
         onclick={() => (menyAapen = !menyAapen)}
       >
-        <span class="initialer">{initialer(brukernavn)}</span>
+        <span class="initialer">
+          {#if navnet}{initialer(navnet)}{:else}<User size={16} aria-hidden="true" />{/if}
+        </span>
         <span class="visually-hidden">{TOPPLINJA.brukermenyFor}</span>
         <span class="brukernavn">{brukernavn}</span>
         <ChevronDown size={16} aria-hidden="true" />

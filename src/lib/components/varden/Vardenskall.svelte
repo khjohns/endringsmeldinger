@@ -44,7 +44,7 @@
      * Den innloggede, med navnet fra sesjonen. Firmanavnet venter på at serveren leser teamet i
      * Catenda: kontraktssiden er ikke organisasjonen (CLAUDE.md, «Domenet»).
      */
-    bruker?: { name?: string; email?: string } | null;
+    bruker?: { name?: string } | null;
     /** Prosjektet og partene i demoruta. Ellers leses de av prosjektet (#1398). */
     kontrakt?: Kontrakt;
     visKontrakten?: boolean;

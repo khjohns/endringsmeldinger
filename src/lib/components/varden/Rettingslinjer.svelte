@@ -59,10 +59,13 @@
   </p>
 {/if}
 
-{#each bareRettet ? [] : linjene.vedSvaret as d, i (i)}
-  <Melding art="info" levende={false}>{RETTING.vedSvaret(d.det, d.dato, d.brev, d.rettetI)}</Melding
-  >
-{/each}
+{#if !bareRettet && linjene.vedSvaret.length}
+  <Melding art="info" levende={false}>
+    {#each linjene.vedSvaret as d, i (i)}
+      <p>{RETTING.vedSvaret(d.det, d.dato, d.brev, d.rettetI)}</p>
+    {/each}
+  </Melding>
+{/if}
 
 <style>
   .datolinje {

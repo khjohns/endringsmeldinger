@@ -27,24 +27,29 @@ const INGEN_RETT = 229;
 const OVERSIKTEN = '20261222120000';
 const teamId = () => randomBytes(16).toString('hex');
 
-/** Lagrer saker i kontrakten som et medlem på totalentreprenørens side. */
-async function lagreSaker(
-  pool: Pool,
-  k: { prosjekt: string; te: string },
-  antall: number,
-  etter: (r: Foresp) => Promise<void> = async () => {}
-) {
+async function nyttMedlem(pool: Pool, prosjekt: string): Promise<string> {
   const bruker = await catendaBruker(pool);
   await settInn(() => pool.request(), 'app_project_memberships', {
-    project_id: k.prosjekt,
+    project_id: prosjekt,
     user_id: bruker,
     catenda_subject: teamId(),
-    user_email: '',
     display_name: '',
     role: 'member',
     viewer_override: 0,
     active: 1,
   });
+  return bruker;
+}
+
+/** Lagrer saker i kontrakten som et medlem på totalentreprenørens side. */
+async function lagreSaker(
+  pool: Pool,
+  k: { prosjekt: string; te: string },
+  antall: number,
+  etter: (r: Foresp) => Promise<void> = async () => {},
+  medlem?: string
+) {
+  const bruker = medlem ?? (await nyttMedlem(pool, k.prosjekt));
   const kontekst = { aktor: bruker, prosjekt: k.prosjekt, side: 'TE', team: k.te };
   await iTransaksjon(pool, kontekst, async (r) => {
     for (let i = 0; i < antall; i++)
@@ -428,7 +433,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgraderingen til oversikten', () => {
         contract_role: 'TE',
       });
     }
-    await lagreSaker(base.pool, a!, 2);
+    // Skjemaet før `OVERSIKTEN` har kolonnene for e-posten, som er fjernet senere (#3372).
+    const fraFoer = randomUUID();
+    const r = () => base.pool.request();
+    await settInn(r, 'app_users', { id: fraFoer, email: '', name: '' });
+    await settInn(r, 'app_project_memberships', {
+      project_id: a!.prosjekt,
+      user_id: fraFoer,
+      catenda_subject: teamId(),
+      user_email: '',
+      display_name: '',
+      role: 'member',
+      viewer_override: 0,
+      active: 1,
+    });
+    await lagreSaker(base.pool, a!, 2, undefined, fraFoer);
     await migrer(base.pool, filer);
     await lagreSaker(base.pool, a!, 1);
 

@@ -5,6 +5,5 @@
 
 export interface Bruker {
   id: string;
-  email: string;
   name: string;
 }

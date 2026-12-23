@@ -317,10 +317,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
     );
     expect(svar.recordset.map((r) => `${r.rolle} ${r.rett}`).sort()).toEqual([
       'koe_driftsrolle EXECUTE koe_drift.fjern_kontraktsfrist',
-      'koe_driftsrolle EXECUTE koe_drift.fjern_rolle',
-      'koe_driftsrolle EXECUTE koe_drift.fjern_stillingstittel',
       'koe_driftsrolle EXECUTE koe_drift.flytt_kontrakt',
-      'koe_driftsrolle EXECUTE koe_drift.koble_catenda_identitet',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsfrister',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsoversikt',
       'koe_driftsrolle EXECUTE koe_drift.kontraktsparter',
@@ -328,7 +325,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.kontraktsteam',
       'koe_driftsrolle EXECUTE koe_drift.kontroller_bytte',
       'koe_driftsrolle EXECUTE koe_drift.kontroller_mappe',
-      'koe_driftsrolle EXECUTE koe_drift.registrer_entra_identitet',
       'koe_driftsrolle EXECUTE koe_drift.registrer_kontrakt',
       'koe_driftsrolle EXECUTE koe_drift.registrer_prosjekt',
       'koe_driftsrolle EXECUTE koe_drift.registrer_samleprosjekt',
@@ -342,8 +338,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen mot SQL Server', () => {
       'koe_driftsrolle EXECUTE koe_drift.sett_kontraktsparter',
       'koe_driftsrolle EXECUTE koe_drift.sett_kontraktssum',
       'koe_driftsrolle EXECUTE koe_drift.sett_kontraktsteam',
-      'koe_driftsrolle EXECUTE koe_drift.sett_rolle',
-      'koe_driftsrolle EXECUTE koe_drift.sett_stillingstittel',
       'koe_driftsrolle EXECUTE koe_drift.sett_webhookstatus',
     ]);
     // 229: EXECUTE er nektet.
