@@ -100,7 +100,7 @@
     utenSkjemaet,
     type Lagttilvalg,
   } from './korrespondansen';
-  import { vedleggskart, type Utfylling } from './nysak';
+  import { vedleggskart, type Kjernevedlegg, type Utfylling } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import Innlegg from './Innlegg.svelte';
@@ -129,7 +129,7 @@
     type Varselbrevvalg,
     type Versjonsvalg,
   } from './kommandoer';
-  import { utkastvedlegg } from './utkastvedlegg.svelte';
+  import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, kontraktsrader, type Kontrakt } from './kontrakt';
   import {
     betegnelsene,
@@ -365,8 +365,10 @@
   const alleTomme = () =>
     Object.fromEntries(Object.entries(tommeUtkast).map(([n, tomt]) => [n, tomt()])) as Utkastene;
   let utkastene = $state(alleTomme());
+  /** Utkastet er sendt eller forkastet. Det kan ha vedlegg brevet ikke fikk med, som i et varsel parten har angret. */
   function tom<N extends Utkastnavn>(n: N) {
     utkastene[n] = tommeUtkast[n]() as Utkastene[N];
+    vedleggene.rydd();
   }
   const svaretI = {
     forhold: 'forholdssvar',
@@ -459,6 +461,26 @@
         !erLagtTil(a) &&
         (gjelder === undefined || ('gjelder' in a && a.gjelder === gjelder))
     );
+  /** Vedleggene i den åpne påberopelsen, også før forholdet er valgt og utkastet finnes. */
+  let paaberopelsesvedlegg = $state.raw<readonly Kjernevedlegg[]>([]);
+  const vedleggene = utkastvedlegg(
+    untrack(() => kjernesak),
+    () => [utkastene, korrespondansene, paaberopelsesvedlegg, u?.journal]
+  );
+  // Innlegget er ett i saken.
+  const vedleggsnoekkel = $derived(
+    arbeid.art === 'innlegg' ? 'innlegg' : `${valgt}:${utkastnoekkel(arbeid)}`
+  );
+  // Et nytt utkast med samme nøkkel får en ny grense.
+  let forkastede = $state(0);
+  const grense = $derived.by(() => {
+    void forkastede;
+    return vedleggene.grense(vedleggsnoekkel);
+  });
+  function forkastVedleggene() {
+    vedleggene.forkast(vedleggsnoekkel);
+    forkastede += 1;
+  }
   function fjernUtkastene(s: Spor, treffer: (a: Arbeid) => boolean) {
     utkastArbeid[s] = utkastArbeid[s].filter((utkast) => !treffer(utkast));
     historikk.oppdater((v) =>
@@ -734,6 +756,7 @@
   }
   function lukkKorrespondansen(gjelder: string, s = valgt) {
     delete korrespondansene[s].skjemaene[gjelder];
+    vedleggene.rydd();
     fjernUtkast(s, 'korrespondanse', gjelder);
   }
 
@@ -869,6 +892,7 @@
       (typeof svaretI)[Spor] | 'varselsvar' | 'varslenesvar' | 'varselbrevsvar'
     >
   ) {
+    forkastVedleggene();
     tom(n);
     fjernSkjemautkast(valgt, n);
     const tekst =
@@ -1239,6 +1263,7 @@
   /** Tilbake til skjemaet korrespondansen ble åpnet fra, uten å legge den til. */
   function avbrytKorrespondansen(gjelder: string) {
     const { lagtTil } = korrespondansene[valgt];
+    forkastVedleggene();
     lukkKorrespondansen(gjelder);
     if (gjelder === ENDRES && lagtTil) tilbakeTil(lagtTilArbeid(valgt, lagtTil.kategori));
     else tilbakeTil(harSvarutkast(valgt) ? { art: 'svar' } : { art: 'les' });
@@ -1296,6 +1321,7 @@
   function forkastLagtTil() {
     const { lagtTil } = korrespondansene[valgt];
     const omtale = omtalen(lagtTil?.valg);
+    forkastVedleggene();
     tomtLagttil(valgt);
     return forkastetISporet(
       lagtTil && omtale ? LEGG_TIL.forkastet(lagtTil.kategori, omtale) : MOTTATT.forkastet
@@ -1337,6 +1363,7 @@
       v && u ? kravetEtterVarselet(v, u, forkastet ? (v.utenforIKravet ?? null) : null) : null;
     if (kravet) {
       utkastene.fristkrav = kravet;
+      vedleggene.rydd();
       return true;
     }
     tom('fristkrav');
@@ -1345,8 +1372,9 @@
   }
 
   /** Varselet er forkastet. TE kommer tilbake til kravet når utkastet til det står (#3223). */
-  async function forkastVarselet(kravetStaar: boolean) {
-    if (!kravetStaar) return tilSaken(MOTTATT.forkastet, 'forkastet');
+  async function forkastVarselet() {
+    forkastVedleggene();
+    if (!etterFristvarselet(true)) return tilSaken(MOTTATT.forkastet, 'forkastet');
     melding = { tekst: MOTTATT.varseletForkastet, art: 'forkastet' };
     await fokuser(() => meldingen);
   }
@@ -1414,7 +1442,7 @@
   const nyttVersjonsutkast = (u: Utledning, dokument: string): Versjonsvalg => ({
     tekst: brevinnholdene(u).get(dokument)?.utdypning ?? '',
     vedlegg: [],
-    opplasting: utkastvedlegg(kjernesak),
+    opplasting: { venter: [], feil: [] },
   });
 
   /**
@@ -1447,6 +1475,7 @@
 
   function forkast() {
     if (aapentLagtTil) return forkastLagtTil();
+    forkastVedleggene();
     tomtUtkast(valgt);
     return forkastetISporet(MOTTATT.svaretForkastet);
   }
@@ -1555,6 +1584,7 @@
   {#if utkastene.nyversjon}
     <Paaberopelsesversjon
       {kjernesak}
+      {grense}
       {u}
       bind:valg={utkastene.nyversjon}
       onforkast={() => forkastUtkast('nyversjon')}
@@ -1590,6 +1620,8 @@
     utkast={utkastene.paaberopelse}
     onendret={(utfylling) => (utkastene.paaberopelse = utfylling)}
     onavbrutt={() => forkastUtkast('paaberopelse')}
+    vedleggForNySak={grense}
+    onvedlegg={(v) => (paaberopelsesvedlegg = v)}
     saken={{
       kjernesak,
       u,
@@ -1622,6 +1654,7 @@
     {#key gjelder}
       <Korrespondanseskjema
         {kjernesak}
+        {grense}
         {u}
         spor={valgt}
         bind:valg={skjemaene[gjelder]}
@@ -1641,6 +1674,7 @@
   {#if utkastene.innlegg}
     <Innlegg
       {kjernesak}
+      {grense}
       {u}
       spor={valgt}
       bind:valg={utkastene.innlegg}
@@ -1668,6 +1702,7 @@
 {#snippet vederlagskrav(u: Utledning)}
   <Vederlagskrav
     {kjernesak}
+    {grense}
     {u}
     lagtTil={korrespondansen}
     onavbrudd={leggTilUtenSkjemaet}
@@ -1687,6 +1722,7 @@
   {#if utkastene.vederlagsvarsel}
     <Vederlagsvarsel
       {kjernesak}
+      {grense}
       {u}
       bind:valg={utkastene.vederlagsvarsel}
       onforkast={() => forkastUtkast('vederlagsvarsel')}
@@ -1709,6 +1745,7 @@
   {#key skjemautkast.fristkrav?.hva ?? 'krav'}
     <Fristkrav
       {kjernesak}
+      {grense}
       {u}
       {sakslenke}
       ontilSporet={tilSporet}
@@ -1721,7 +1758,7 @@
         aapentLagtTil
           ? forkastLagtTil()
           : utkastene.fristkrav?.hva === 'varsel'
-            ? forkastVarselet(etterFristvarselet(true))
+            ? forkastVarselet()
             : forkastUtkast('fristkrav')}
       onbrevkontroll={(k) => tilKravkontroll('frist', k)}
       onregistrert={() => {

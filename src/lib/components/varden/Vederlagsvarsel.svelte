@@ -31,7 +31,7 @@
     kunnskapsdatoTilbudt,
   } from './lesing';
   import type { Mangel } from './mangler';
-  import { vedleggsgrense } from './nysak';
+  import type { VedleggForNySak } from './nysak';
   import { sendeflyt } from './sendeflyt.svelte';
   import { korrespondansenoekkel, tomKorrespondanse } from './korrespondansen';
   import {
@@ -57,6 +57,7 @@
 
   let {
     kjernesak,
+    grense,
     u,
     valg = $bindable(),
     onbrevkontroll,
@@ -65,6 +66,8 @@
     onkunnskapsdato,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     valg: Varslingsvalg;
     onbrevkontroll: (
@@ -111,7 +114,6 @@
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
   const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
   let oppsummering = $state<HTMLElement | null>(null);
-  const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
 
   let radene = $state<Varselrader<Vederlagsvarselhjemmel> | null>(null);
 
