@@ -142,6 +142,37 @@ Et punkt fjernes når endringen er rullet ut og målt.
   etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
 - **Se etter etterpå:** logg ut og inn igjen, og se at navnet ditt står i topplinja.
 
+**Hendelser fra Catenda prøves igjen
+([#3407](https://github.com/khjohns/endringsmeldinger/issues/3407)):**
+
+- Når den er rullet ut, strykes «og ingen oppretter topics i Catenda» i «Før». Fram til da gjelder
+  rådet.
+
+## En topic som ikke ble en sak
+
+Gjelder når #3407 er rullet ut. Feiler behandlingen av en topic uventet, også fordi basen er
+migrert før den nye versjonen kjører, prøver løsningen igjen i om lag 17 timer. Etter en utrulling
+kommer saken av seg selv, senest en time etter at den nye versjonen kjører.
+
+Varer feilen lenger, får hendelsen utfallet `feilet` og en feil i loggen, og topicen en kommentar
+om at saken ikke er opprettet. Denne spørringen finner
+dem som ikke er startet på nytt. Den leser bare:
+
+```sql
+SELECT h.id, h.mottatt, h.hendelsestype, JSON_VALUE(h.kropp, '$.issue.id') AS topic
+  FROM koe.innkommende_behandling b
+  JOIN koe.innkommende_hendelse h ON h.id = b.innkommende_hendelse_id
+ WHERE b.utfall = N'feilet'
+   AND NOT EXISTS (SELECT 1 FROM koe.innkommende_hendelse n
+                    WHERE n.opprinnelig_id = ISNULL(h.opprinnelig_id, h.id) AND n.id > h.id);
+```
+
+1. Rett årsaken først. Loggen har `innkommende_hendelse_id` og feilen.
+2. Se om totalentreprenøren har opprettet saken på nytt. Da startes ikke hendelsen, for det gir to
+   saker.
+3. Kjør `EXEC koe_api.start_innkommende_paa_nytt @innkommende_hendelse_id = <id>;` som eieren av
+   basen. Det blir høyst én sak for topicen, også når den første behandlingen rakk å lagre den.
+
 ## Når det stopper
 
 | Nr. | Hvor det stoppet | Hva som er endret | Hva du gjør |

@@ -14,10 +14,10 @@
  * sak. Når TE har rettet tittelen, er endringen av topicen et nytt forsøk på opprettelsen;
  * andre endringer av en topic behandles ikke (arbeidsvalgene 22.10 i #1138).
  *
- * Etter at utfallet er lagret, skriver løkka en kommentar på topicen for fire av utfallene:
+ * Etter at utfallet er lagret, skriver løkka en kommentar på topicen for fem av utfallene:
  * lenken til saken når saken er opprettet, og hvorfor ingen sak er opprettet for en
- * topic fra BH (KT-U7), en type appen ikke behandler (arbeidsvalget under OV-U127 i #819) og
- * en tittel med tegn som må endres (#1138).
+ * topic fra BH (KT-U7), en type appen ikke behandler (arbeidsvalget under OV-U127 i #819),
+ * en tittel med tegn som må endres (#1138) og en uventet feil (#3407).
  * Teksten er fast for utfallet og saken, så et nytt forsøk finner kommentaren på topicen
  * og skriver ingen til (W-1b.2).
  *
@@ -94,6 +94,8 @@ export interface Innkommende {
   korrelasjons_id?: string | null;
   /** `bigint`, som tekst fra mssql. */
   id: string;
+  /** Raden Catenda sendte; en annen enn `id` når driften har startet behandlingen på nytt. */
+  opprinnelig_id: string;
   hendelse_id: string;
   hendelsestype: string;
   kropp: string;
@@ -188,15 +190,19 @@ export async function nesteInnkommende(datalag: Pool, naa?: Date): Promise<Innko
     .input('naa', sql.DateTime2(3), naa ?? null)
     .execute<Innkommende>('koe_api.neste_innkommende');
   const rad = svar.recordset[0];
-  return rad ? { ...rad, id: String(rad.id) } : null;
+  return rad ? { ...rad, id: String(rad.id), opprinnelig_id: String(rad.opprinnelig_id) } : null;
 }
 
+/**
+ * Utfallet hendelsen har etterpå, eller null når den prøves igjen: basen lagrer `feilet` som et
+ * forsøk til forsøkene er brukt opp (#3407).
+ */
 export async function registrerBehandling(
   datalag: Pool,
   rad: Innkommende,
   { utfall, prosjektId, sakId, topicId, boardId, melding }: Behandling
-): Promise<void> {
-  await utenKontekst(datalag)
+): Promise<Behandlingsutfall | null> {
+  const svar = await utenKontekst(datalag)
     .input('innkommende_hendelse_id', sql.BigInt, rad.id)
     .input('utfall', sql.NVarChar(40), utfall)
     .input('prosjekt_id', sql.NVarChar(100), prosjektId ?? null)
@@ -204,7 +210,8 @@ export async function registrerBehandling(
     .input('catenda_topic_id', sql.NVarChar(100), topicId ?? null)
     .input('catenda_board_id', sql.NVarChar(100), boardId ?? null)
     .input('melding', sql.NVarChar(400), melding?.slice(0, 400) ?? null)
-    .execute('koe_api.registrer_behandling');
+    .execute<{ utfall: Behandlingsutfall | null }>('koe_api.registrer_behandling');
+  return svar.recordset[0].utfall;
 }
 
 /** Et forsøk uten utfall. Hendelsen venter da før neste forsøk, og løkka går videre. */
@@ -281,6 +288,11 @@ export function kommentartekst(
       return ikkeOpprettet(
         `${somTekst(rad.melding)} Endre tittelen, så opprettes saken i ${PRODUKTNAVN}.`
       );
+    case 'feilet':
+      return ikkeOpprettet(
+        `Det skyldes en teknisk feil. Totalentreprenøren kan opprette saken i ${PRODUKTNAVN}. ` +
+          `Denne saken i Catenda er ikke et varsel eller krav i ${PRODUKTNAVN}.`
+      );
     default:
       return null;
   }
@@ -298,21 +310,23 @@ export const appensKommentar = (kommentar: Kommentar, tekst: string, epost: stri
   kommentar.tekst.replace(/\s+/g, '') === tekst.replace(/\s+/g, '');
 
 /**
- * Kommando-ID-en for opprettelsen er avledet av raden i innboksen, så et nytt forsøk
- * etter et avbrudd får saken fra kvitteringen i stedet for en sak til.
+ * Kommando-ID-en for opprettelsen er avledet av den opprinnelige raden i innboksen, så et nytt
+ * forsøk etter et avbrudd eller en ny start får saken fra kvitteringen i stedet for en sak til.
  */
 function kommandoId(rad: Innkommende): string {
-  const hex = sha256(`catenda-innboks:${rad.id}`);
+  const hex = sha256(`catenda-innboks:${rad.opprinnelig_id}`);
   return uuidMedBindestreker(hex.slice(0, 32))!;
 }
 
 /**
  * Utfallet for hendelsen. Kaster når utfallet ikke kan avgjøres nå, som når Catenda eller
- * basen ikke svarer; da prøver løkka igjen.
+ * basen ikke svarer; da prøver løkka igjen. `sted` fylles ut når hendelsen kan gi en sak, så
+ * topicen er kjent også når behandlingen kaster.
  */
 export async function behandle(
   avh: Behandlingsavhengigheter,
-  rad: Innkommende
+  rad: Innkommende,
+  sted: Pick<Behandling, 'prosjektId' | 'topicId' | 'boardId'> = {}
 ): Promise<Behandling> {
   const endret = ENDRET_TOPIC.has(rad.hendelsestype);
   if (!NY_TOPIC.has(rad.hendelsestype) && !endret) return { utfall: 'ikke_behandlet_type' };
@@ -396,6 +410,7 @@ export async function behandle(
   // Før Catenda spørres og siden avgjøres (#2858, del B).
   if (oppslag.recordset[0].prosjekt_aktivt !== true) return ut('prosjekt_ikke_aktivt');
 
+  if (!sakenFinnes) Object.assign(sted, { prosjektId, topicId, boardId: board });
   const topic = await avh.catenda.topic(board, topicId);
   if (!topic)
     throw new TopicenFinnesIkke(ut('ugyldig_hendelse', 'Catenda finner ikke topicen på boardet.'));
