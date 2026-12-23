@@ -104,6 +104,12 @@ import {
   kravversjonenPaaDagen,
   varselEtter3412KrevesIkke,
 } from '../../utledning/gjeldende.ts';
+import {
+  beloepetSomStaar,
+  erFradrag,
+  somStaar,
+  utsagnetKravpostenBestrider,
+} from '../../utledning/oppgjoeret.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
 import {
@@ -182,6 +188,9 @@ export const STANDPUNKTER_I_VEDERLAGET: Sporsstandpunkter = (v, krav, p, nyId) =
       id: nyId(),
       art: 'beloep',
       ...(post.godkjent === null ? {} : { beloep: post.godkjent }),
+      ...(('gjelder' in post ? post.svar.blir_null : v.produktivitet_blir_null) === true
+        ? { blir_null: true }
+        : {}),
       ...('gjelder' in post ? { gjelder: post.gjelder } : { saerskilt: post.saerskilt }),
     });
   }
@@ -360,8 +369,8 @@ function kravetMotFradraget(
   k: Extract<Kommando, { type: 'krav' }>,
   { saken: u, dag }: SakenPaaDagen
 ): Avvisning | null {
-  const fradrag = u.bestridelsen?.utsagn.find((x) => x.fradrag)?.fradrag;
-  if (!fradrag || dag !== null) return null;
+  const staar = somStaar(u.bestridelsen?.utsagn ?? []);
+  if (!staar.some(erFradrag) || dag !== null) return null;
   // OV-U115 punkt 19: reglene for kravpostene gjelder den særskilte vederlagsjusteringen. Et
   // fradrag i den har alltid et beløp (EO-U67).
   const saerskilt = produktivitetspostI({ innhold: k.innhold });
@@ -375,7 +384,7 @@ function kravetMotFradraget(
     const foer = sisteUtgaveAvKravposten(u, p.id);
     const posten = foer ? `kravposten ${foer.betegnelse}` : `kravpost nr. ${i + 1}`;
     const hinder =
-      fradrag === 'med_beloep'
+      beloepetSomStaar(staar) !== null
         ? motFradragMedBeloep(p, foer, posten)
         : motFradragUtenBeloep(p, foer, posten, u);
     if (hinder) return hinder;
@@ -1001,10 +1010,16 @@ function medKravposter(
   );
   const brukte = brukteBetegnelser(tidligere.map(kravposterI));
   const kravposter = (innhold.kravposter as Record<string, unknown>[]).map((p) => {
-    if (typeof p.id === 'string') return { ...p, betegnelse: betegnelsen.get(p.id)! };
+    // EO-U75: med ett bestridt utsagn i gruppen gjelder kravposten det.
+    const bestrider = utsagnetKravpostenBestrider(
+      u.bestridelsen?.utsagn ?? [],
+      p.bestrider as string | undefined
+    );
+    const mot = bestrider === undefined ? {} : { bestrider };
+    if (typeof p.id === 'string') return { ...p, betegnelse: betegnelsen.get(p.id)!, ...mot };
     const betegnelse = nesteBetegnelse(brukte);
     brukte.add(betegnelse);
-    return { id: nyId(), betegnelse, ...p };
+    return { id: nyId(), betegnelse, ...p, ...mot };
   });
   return { ...innhold, kravposter };
 }

@@ -6,28 +6,29 @@
  */
 
 import { beloep, tilTall, type Oere } from '../regler/beloep.ts';
-import {
-  fasteBeloepIKravet,
-  kravposterI,
-  krevdIKravposten,
-  krevdProduktivitet,
-  produktivitetspostI,
-} from '../spor/vederlag/format.ts';
+import { fasteBeloepIKravet, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import {
   ENDRINGSORDRE,
   type Bestridelsesgruppe,
+  type BestridtUtsagn,
   type Domenehendelse,
+  type Endringsordrepost,
   type Kravspor,
 } from '../typer.ts';
-import { gjortOpp, gruppen, virksommeBestridelser } from './bestridelsen.ts';
+import {
+  gjortOpp,
+  godtattAvslaatt,
+  kraveneSomStaar,
+  virksommeBestridelser,
+} from './bestridelsen.ts';
 import {
   endringsordrebrevet,
-  erFradrag,
   gjeldendeKravene,
   utsagneneIEndringsordren,
   type UtsagnIEndringsordren,
 } from './endringsordre.ts';
-import { harVarsel } from './predikater.ts';
+import { erFradrag, gruppen, kravetMotDetSomStaar, somStaar, summenAv } from './oppgjoeret.ts';
+import { enighetensVirkning, harVarsel } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
 type PostIEndringsordren = Extract<UtsagnIEndringsordren, { art: 'post' }>;
@@ -43,7 +44,7 @@ export interface SakITellingen {
 /** En endringsordre i telleregelen. */
 export interface EndringsordrenITellingen {
   sak: string;
-  /** Postene og avslagene som ikke er erstattet (EO-U59 regel 1). */
+  /** Postene og avslagene ingen post erstatter (EO-U59 regel 1, EO-U73 ledd 1). */
   blad: string[];
   /** Det som erstatter hvert utsagn som er erstattet, etter ID-en (EO-U59 regel 8). */
   erstattetAv: Record<string, string[]>;
@@ -53,7 +54,7 @@ export interface EndringsordrenITellingen {
   postene: { medBeloep: string[]; utenBeloep: string[]; fradragUtenBeloep: string[] };
   /** Overslagene i `postene.utenBeloep` (EO-U49 punkt 24), i øre. */
   overslagene: Oere[];
-  /** Tilleggene (EO-U61), etter ID-en til posten eller avslaget tillegget står ved. */
+  /** Tilleggene (EO-U61), etter ID-en til posten tillegget står ved. */
   tilleggene: Map<string, TilleggetIGruppen>;
   /** Minst én post om fristen som ikke er erstattet, gir flere enn 0 dager (EO-U59 regel 5). */
   girFristforlengelse: boolean;
@@ -68,15 +69,24 @@ export interface Differansen {
   bestridt: string[];
   /** Kravpostene, eller vederlagskravet med `saerskilt` for den særskilte vederlagsjusteringen. */
   kravposter: { gjelder: string; saerskilt?: 'produktivitet' }[];
-  /** Kravet i gruppen i øre, eller `null` når en kravpost er uten fast beløp eller kravet mangler. */
-  krevd: Oere | null;
+  /** Postene som står bak de bestridte utsagnene. Tomt når det ikke sto noen post før avslaget. */
+  staar: string[];
   /**
-   * Det som trekkes fra kravet, i øre: beløpene i de bestridte postene. Et avslag og et fradrag
-   * teller som 0 kr (EO-U58). `null` når en bestridt post er uten beløp.
+   * Det totalentreprenøren krever at postene skal bli, i øre, eller `null` når en kravpost er uten
+   * fast beløp, kravet mangler, eller det bestridte er et fradrag uten beløp.
    */
+  etterKravet: Oere | null;
+  /** Alle kravpostene har fast beløp. */
+  kravetHarBeloep: boolean;
+  /** Beløpet som står bak de bestridte utsagnene, i øre, eller `null` når en post er uten beløp. */
   iEndringsordren: Oere | null;
-  /** Kravet minus det som trekkes fra, i øre, eller `null` når differansen ikke kan regnes. */
+  /**
+   * Det totalentreprenøren krever mer enn det som står, i øre: 0 når partene er enige om svaret på
+   * kravet (EO-U74), og `null` når differansen ikke kan regnes.
+   */
   beloep: Oere | null;
+  /** Partene er enige om svaret på kravet (EO-U74). */
+  enige: boolean;
 }
 
 /**
@@ -104,8 +114,9 @@ export interface KoenITellingen {
   telles: Oere;
   /** Kravpostene uten fast beløp når kravet telles, også når det har et fast beløp i tillegg. */
   kravposterUtenBeloep: number;
-  /** De bestridte utsagnene som virker, når KOE-en står for seg (EO-U59 regel 3 og 4). */
+  /** Når KOE-en står for seg (EO-U59 regel 3 og 4). */
   bestridelse: {
+    /** Utsagnene som er bestridt, unntatt der totalentreprenøren har godtatt avslaget (EO-U74). */
     bestridt: string[];
     differansene: Differansen[];
     /** KOE-en har et fristkrav som står. */
@@ -159,35 +170,31 @@ const harBeloep = (p: PostIEndringsordren): p is Vederlagspost & { beloep: numbe
 
 const oere = (p: { beloep?: number }): Oere => beloep(p.beloep)!;
 
-/** En post eller et avslag i gruppen for tillegget: det som erstatter, eller det som er erstattet. */
-export type IGruppenForTillegget =
-  | { art: 'avslag' }
-  | {
-      art: 'post';
-      spor: 'vederlag' | 'frist';
-      oppgjoersform?: string;
-      justert?: true;
-      beloep?: number;
-    };
+/** En post i gruppen for tillegget: den som erstatter, eller den som er erstattet. */
+interface IGruppenForTillegget {
+  spor: 'vederlag' | 'frist';
+  oppgjoersform?: string;
+  justert?: true;
+  beloep?: number;
+}
 
 type Tilleggsregnestykket = Pick<TilleggetIGruppen, 'nye' | 'erstattede' | 'tillegg'>;
 
 const UTEN_TILLEGG: Tilleggsregnestykket = { nye: null, erstattede: null, tillegg: null };
 
 /**
- * Tillegget for gruppen etter EO-U61, eller `UTEN_TILLEGG` når det ikke regnes. Gruppen er postene og
- * avslagene som erstatter, og utsagnene de erstatter, med grupper som overlapper slått sammen. Hver
- * post i gruppen er om vederlag og har samlet beløp og samme oppgjørsform, og et avslag teller som
- * 0 kr. `sammeOmfang` er at postene som erstatter, bare gjelder kravpostene i KOE-ene som bestrider
- * (EO-U57).
+ * Tillegget for gruppen etter EO-U61, eller `UTEN_TILLEGG` når det ikke regnes. Gruppen er postene som
+ * erstatter, og postene de erstatter, med grupper som overlapper slått sammen. Hver post i gruppen er
+ * om vederlag og har samlet beløp og samme oppgjørsform. `sammeOmfang` er at postene som erstatter,
+ * bare gjelder kravpostene i KOE-ene som bestrider (EO-U57).
  */
 function tilleggetForGruppen(
   nye: readonly IGruppenForTillegget[],
   erstattede: readonly IGruppenForTillegget[],
   sammeOmfang: boolean
 ): Tilleggsregnestykket {
-  if (!sammeOmfang || !erstattede.length) return UTEN_TILLEGG;
-  const poster = [...nye, ...erstattede].flatMap((x) => (x.art === 'post' ? [x] : []));
+  if (!sammeOmfang) return UTEN_TILLEGG;
+  const poster = [...nye, ...erstattede];
   const [forste] = poster;
   for (const p of poster)
     if (
@@ -197,111 +204,89 @@ function tilleggetForGruppen(
       Boolean(p.justert) !== Boolean(forste.justert)
     )
       return UTEN_TILLEGG;
-  const sum = (xs: readonly IGruppenForTillegget[]) =>
-    xs.reduce((s, x) => s + (x.art === 'post' ? oere(x) : 0n), 0n);
+  const sum = (xs: readonly IGruppenForTillegget[]) => xs.reduce((s, x) => s + oere(x), 0n);
   const [avDeNye, avDeErstattede] = [sum(nye), sum(erstattede)];
   return { nye: avDeNye, erstattede: avDeErstattede, tillegg: avDeNye - avDeErstattede };
 }
 
-/** En post eller et avslag i endringsordren, med det det gjelder og det det erstatter. */
-export type NyttUtsagn = IGruppenForTillegget & {
-  gjelder: string | readonly string[];
-  erstatter?: readonly string[];
-};
-
-/** Tillegget for en gruppe (EO-U61): de erstattede utsagnene og antallet som erstatter dem. */
+/** Tillegget for en gruppe (EO-U61): de erstattede utsagnene og postene som erstatter dem. */
 export interface TilleggetIGruppen {
   /** I øre, eller `null` når tillegget ikke kan regnes. */
   tillegg: Oere | null;
-  /** Summen av postene og avslagene som erstatter, i øre, eller `null` som for `tillegg`. */
+  /** Summen av postene som erstatter, i øre, eller `null` som for `tillegg`. */
   nye: Oere | null;
-  /** Summen av postene og avslagene som er erstattet, i øre, eller `null` som for `tillegg`. */
+  /** Summen av postene som er erstattet, i øre, eller `null` som for `tillegg`. */
   erstattede: Oere | null;
   erstattet: string[];
-  antallNye: number;
+  /** Postene som erstatter, i rekkefølgen i endringsordren. */
+  poster: string[];
 }
 
-/** Utsagnet svarer på minst ett krav, og bare på krav i `kravene` (EO-U57). */
-function gjelderBare(kravene: ReadonlySet<string>, { gjelder }: NyttUtsagn): boolean {
-  const ider = [gjelder].flat();
-  return ider.length > 0 && ider.every((k) => kravene.has(k));
-}
+/** Posten svarer på minst ett krav, og bare på krav i `kravene` (EO-U57). */
+const gjelderBare = (kravene: ReadonlySet<string>, { gjelder }: Endringsordrepost): boolean =>
+  gjelder.length > 0 && gjelder.every((k) => kravene.has(k));
 
-/** De bestridte utsagnene etter ID-en, med kravene og kravpostene i KOE-en som bestred dem. */
-type Bestridt = ReadonlyMap<string, { utsagn: IGruppenForTillegget; kravene: readonly string[] }>;
+/** Et bestridt utsagn, med kravene og kravpostene i KOE-en som bestrider det. */
+export interface BestridtMedKravene {
+  b: BestridtUtsagn;
+  kravene: readonly string[];
+}
 
 /**
- * Tilleggene i endringsordren etter EO-U61, etter plassen til utsagnet tillegget står ved: den siste
- * posten i gruppen, eller det siste avslaget når bare avslag erstatter en post om vederlag (EO-U59
- * regel 8). Utsagnene som erstatter, og det de erstatter, står i grupper, og grupper som overlapper,
- * slås sammen.
+ * Tilleggene i endringsordren etter EO-U61, etter ID-en til posten tillegget står ved: den siste i
+ * gruppen (EO-U59 regel 8). Postene som erstatter, og det de erstatter, står i grupper, og grupper
+ * som overlapper, slås sammen.
  */
 export function tilleggeneIEndringsordren(
-  nye: readonly NyttUtsagn[],
-  bestridt: Bestridt
-): Map<number, TilleggetIGruppen> {
-  const grupper: { nye: number[]; erstattet: Set<string> }[] = [];
-  nye.forEach(({ erstatter = [] }, i) => {
-    if (!erstatter.length) return;
+  nye: readonly Endringsordrepost[],
+  bestridt: readonly BestridtMedKravene[]
+): Map<string, TilleggetIGruppen> {
+  const plassen = new Map(nye.map((p, i) => [p.id, i]));
+  const grupper: { nye: Endringsordrepost[]; erstattet: Set<string> }[] = [];
+  for (const post of nye) {
+    const { erstatter = [] } = post;
+    if (!erstatter.length) continue;
     const treff = grupper.filter((g) => erstatter.some((id) => g.erstattet.has(id)));
     for (const g of treff) grupper.splice(grupper.indexOf(g), 1);
     grupper.push({
-      nye: [...treff.flatMap((g) => g.nye), i].sort((a, b) => a - b),
+      nye: [...treff.flatMap((g) => g.nye), post].sort(
+        (a, b) => plassen.get(a.id)! - plassen.get(b.id)!
+      ),
       erstattet: new Set([...treff.flatMap((g) => [...g.erstattet]), ...erstatter]),
     });
-  });
-  const tilleggene = new Map<number, TilleggetIGruppen>();
+  }
+  const tilleggene = new Map<string, TilleggetIGruppen>();
   for (const g of grupper) {
-    const erstattede = [...g.erstattet].flatMap((id) => bestridt.get(id) ?? []);
-    const erstatterVederlag = erstattede.some(
-      ({ utsagn: x }) => x.art === 'post' && x.spor === 'vederlag'
-    );
-    const siste =
-      g.nye.filter((i) => nye[i].art === 'post').at(-1) ??
-      (erstatterVederlag ? g.nye.at(-1) : undefined);
-    if (siste === undefined) continue;
+    const erstattede = bestridt.filter(({ b }) => g.erstattet.has(b.id));
     const kravene = new Set(erstattede.flatMap((e) => e.kravene));
-    const utsagnene = g.nye.map((i) => nye[i]);
-    tilleggene.set(siste, {
-      ...(erstattede.length === g.erstattet.size
-        ? tilleggetForGruppen(
-            utsagnene,
-            erstattede.map((e) => e.utsagn),
-            utsagnene.every((x) => x.art === 'avslag' || gjelderBare(kravene, x))
-          )
-        : UTEN_TILLEGG),
+    tilleggene.set(g.nye.at(-1)!.id, {
+      ...tilleggetForGruppen(
+        g.nye,
+        somStaar(erstattede.map((e) => e.b)),
+        g.nye.every((x) => gjelderBare(kravene, x))
+      ),
       erstattet: [...g.erstattet],
-      antallNye: g.nye.length,
+      poster: g.nye.map((x) => x.id),
     });
   }
   return tilleggene;
 }
 
 /** Det KOE-ene bestred før en endringsordre gjorde det opp, etter saken til endringsordren. */
-function bestridelseneGjortOpp(
-  koene: readonly SakITellingen[],
-  alle: ReadonlyMap<string, UtsagnIEndringsordren>
-): Map<string, Bestridt> {
-  const etterSak = new Map<
-    string,
-    [string, { utsagn: UtsagnIEndringsordren; kravene: string[] }][]
-  >();
+function bestridelseneGjortOpp(koene: readonly SakITellingen[]): Map<string, BestridtMedKravene[]> {
+  const etterSak = new Map<string, BestridtMedKravene[]>();
   for (const { u } of koene) {
     const eo = u.inngaarIEndringsordre?.sak;
     if (!eo) continue;
     const kravene = gjeldendeKravene(u).map((k) => k.gjelder);
-    for (const { id } of gjortOpp(u)) {
-      const utsagn = alle.get(id);
-      if (utsagn) etterSak.set(eo, [...(etterSak.get(eo) ?? []), [id, { utsagn, kravene }]]);
-    }
+    etterSak.set(eo, [...(etterSak.get(eo) ?? []), ...gjortOpp(u).map((b) => ({ b, kravene }))]);
   }
-  return new Map([...etterSak].map(([eo, bestridt]) => [eo, new Map(bestridt)]));
+  return etterSak;
 }
 
-const tilleggeneEtterPost = (utsagnene: readonly UtsagnIEndringsordren[], bestridt: Bestridt) =>
-  new Map(
-    [...tilleggeneIEndringsordren(utsagnene, bestridt)].map(([i, t]) => [utsagnene[i].id, t])
-  );
+/** Postene i brevet med endringsordren. */
+const posteneI = (utsagn: Iterable<UtsagnIEndringsordren>): PostIEndringsordren[] =>
+  [...utsagn].flatMap((x) => (x.art === 'post' ? [x] : []));
 
 /** En kravpost i en vederlagsgruppe, med det krevde beløpet i øre, eller `null` uten fast beløp. */
 interface KrevdPost {
@@ -313,42 +298,32 @@ interface KrevdPost {
 function kravetIGruppen(u: Utledning, g: Exclude<Bestridelsesgruppe, 'frist'>): KrevdPost[] {
   const krav = u.spor.vederlag.gjeldendeKrav;
   if (!krav || u.spor.vederlag.trukket) return [];
-  if (g === 'produktivitet')
-    return produktivitetspostI(krav)
-      ? [
-          {
-            post: { gjelder: krav.id, saerskilt: 'produktivitet' },
-            krevd: krevdProduktivitet(krav),
-          },
-        ]
-      : [];
-  return kravposterI(krav).map((p) => ({
-    post: { gjelder: p.id },
-    krevd: krevdIKravposten(krav, p),
-  }));
+  return krevdIVederlaget(krav)
+    .filter((k) => gruppen({ spor: 'vederlag', saerskilt: k.saerskilt }) === g)
+    .map(({ gjelder, saerskilt, beloep: krevd }) => ({
+      post: saerskilt ? { gjelder: krav.id, saerskilt } : { gjelder: gjelder! },
+      krevd,
+    }));
 }
 
-/** Differansen mellom kravpostene og utsagnene de bestrider, etter EO-U59 regel 4 og EO-U64. */
+/** Differansen mellom kravpostene og det som står, etter EO-U59 regel 4, EO-U64 og EO-U74. */
 function differansen(
   kravposter: readonly KrevdPost[],
-  bestridt: readonly string[],
-  alle: ReadonlyMap<string, UtsagnIEndringsordren>
+  bestridt: readonly BestridtUtsagn[],
+  enige: boolean
 ): Differansen {
   const krevd = krevdSamlet(kravposter.map((k) => k.krevd));
-  const iEndringsordren = summenAv(
-    bestridt.map((id) => {
-      const x = alle.get(id);
-      if (!x || (x.art === 'post' && !harBeloep(x))) return null;
-      // Et avslag teller som 0 kr, og et krav mot et fradrag teller med hele beløpet (EO-U58).
-      return x.art === 'post' && !erFradrag(x) ? oere(x) : 0n;
-    })
-  );
+  const staar = somStaar(bestridt);
+  const { foer, blir, forskjellen } = kravetMotDetSomStaar(krevd, staar);
   return {
-    bestridt: [...bestridt],
+    bestridt: bestridt.map((b) => b.id),
     kravposter: kravposter.map((k) => k.post),
-    krevd,
-    iEndringsordren,
-    beloep: krevd === null || iEndringsordren === null ? null : krevd - iEndringsordren,
+    staar: staar.map((p) => p.id),
+    etterKravet: blir,
+    kravetHarBeloep: krevd !== null,
+    iEndringsordren: foer,
+    beloep: enige ? 0n : forskjellen,
+    enige,
   };
 }
 
@@ -369,10 +344,6 @@ export function krevdFor(u: Utledning, gjelder: readonly string[]): Oere | null 
 /** Beløpet i kroner for en rad, eller `null` når det er ukjent. */
 export const kroner = (oere: Oere | null): number | null => (oere === null ? null : tilTall(oere));
 
-/** Summen, eller `null` når et av beløpene er ukjent. */
-const summenAv = (beloepene: readonly (Oere | null)[]): Oere | null =>
-  beloepene.reduce<Oere | null>((sum, b) => (sum === null || b === null ? null : sum + b), 0n);
-
 /**
  * Hvordan sporet i en KOE teller, eller hvorfor det ikke teller (MM-U45 punkt 2, 8 og 9, EO-U59
  * regel 3). Et trukket krav var ikke med i endringsordren saken inngår i.
@@ -390,16 +361,18 @@ function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling 
   return spor === 'vederlag' && fasteBeloepIKravet(krav).sum === null ? 'uten_beloep' : 'krevd';
 }
 
-/** KOE-en i telleregelen. `alle` er utsagnene i endringsordrene, etter ID-en. */
-function koen(
-  { sakId: sak, u }: SakITellingen,
-  alle: ReadonlyMap<string, UtsagnIEndringsordren>
-): KoenITellingen {
+/** KOE-en i telleregelen. */
+function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
   // EO-U59 regel 3, 4 og 6: KOE-en står for seg så lenge en bestridelse virker, og differansen
   // regnes per vederlagsgruppe.
-  const virker = virksommeBestridelser(u);
-  const vederlag = stillingen(u, 'vederlag', virker.length > 0);
-  const frist = stillingen(u, 'frist', virker.length > 0);
+  const bestridt = virksommeBestridelser(u);
+  // EO-U74: kravet som er avslått ved enighet, gjelder fortsatt det endringsordren har gjort opp.
+  const bestrider = bestridt.length > 0 || godtattAvslaatt(u).length > 0;
+  const vederlag = stillingen(u, 'vederlag', bestrider);
+  const frist = stillingen(u, 'frist', bestrider);
+  const kravene = new Set(kraveneSomStaar(u).map((k) => k.gjelder));
+  // GR-U7: en betinget enighet er ikke nok, fordi forholdet da fortsatt er omtvistet.
+  const enige = enighetensVirkning(u, 'vederlag') === 'virksom';
   const krav = u.spor.vederlag.gjeldendeKrav;
   const { sum, utenFastBeloep } =
     krav && (vederlag === 'krevd' || vederlag === 'uten_beloep')
@@ -411,14 +384,18 @@ function koen(
     frist,
     telles: sum ?? 0n,
     kravposterUtenBeloep: utenFastBeloep,
-    bestridelse: virker.length
+    bestridelse: bestrider
       ? {
-          bestridt: virker.map((b) => b.id),
+          bestridt: bestridt.map((b) => b.id),
           differansene: (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) => {
-            const iGruppen = virker.filter((b) => gruppen(b) === g).map((b) => b.id);
-            return iGruppen.length ? [differansen(kravetIGruppen(u, g), iGruppen, alle)] : [];
+            const iGruppen = bestridt.filter((b) => gruppen(b) === g);
+            const krav = kravetIGruppen(u, g).filter((k) => kravene.has(k.post.gjelder));
+            return iGruppen.length ? [differansen(krav, iGruppen, enige)] : [];
           }),
-          fristkrav: frist === 'bestrider' && u.spor.frist.gjeldendeKrav !== null,
+          fristkrav:
+            bestridt.some((b) => b.spor === 'frist') &&
+            !u.spor.frist.trukket &&
+            u.spor.frist.gjeldendeKrav !== null,
         }
       : null,
   };
@@ -472,31 +449,22 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
   const erEoSak = (s: SakITellingen) =>
     s.lest.some((h) => h.art === 'sak' && h.sakstype === ENDRINGSORDRE);
   const eoSaker = saker.filter((s) => s.u.forstaatt && erEoSak(s));
-  // EO-U59 regel 1: hvert utsagn og det som erstatter det, i alle endringsordrene.
+  // EO-U59 regel 1: hvert utsagn og postene som erstatter det, i alle endringsordrene.
   const brevene = eoSaker.flatMap((s) => {
     const brevet = endringsordrebrevet(s.lest);
     return brevet ? [{ sak: s.sakId, utsagn: utsagneneIEndringsordren(brevet) }] : [];
   });
   const erstattetAv = new Map<string, string[]>();
-  const alle = new Map<string, UtsagnIEndringsordren>();
   for (const b of brevene)
-    for (const [id, x] of b.utsagn) {
-      alle.set(id, x);
-      for (const e of x.erstatter ?? []) {
-        const av = erstattetAv.get(e);
-        if (av) av.push(id);
-        else erstattetAv.set(e, [id]);
-      }
-    }
+    for (const { id, erstatter = [] } of posteneI(b.utsagn.values()))
+      for (const e of erstatter) erstattetAv.set(e, [...(erstattetAv.get(e) ?? []), id]);
   const erBlad = (id: string) => !erstattetAv.has(id);
   const forstaatteKoer = saker.filter((s) => s.u.forstaatt && !erEoSak(s));
-  const gjortOppI = bestridelseneGjortOpp(forstaatteKoer, alle);
+  const gjortOppI = bestridelseneGjortOpp(forstaatteKoer);
 
   const endringsordrene: EndringsordrenITellingen[] = brevene.map(({ sak, utsagn }) => {
     const blad = [...utsagn.keys()].filter(erBlad);
-    const bladposter = blad
-      .map((id) => utsagn.get(id)!)
-      .filter((x): x is PostIEndringsordren => x.art === 'post');
+    const bladposter = posteneI(blad.map((id) => utsagn.get(id)!));
     const vederlag = bladposter.filter((p) => p.spor === 'vederlag');
     const medBeloep = vederlag.filter(harBeloep);
     const utenBeloep = vederlag.filter((p) => !harBeloep(p));
@@ -514,13 +482,13 @@ export function telling(saker: readonly SakITellingen[]): Tellingen {
         fradragUtenBeloep: ider(utenBeloep.filter(erFradrag)),
       },
       overslagene: utenBeloep.flatMap((p) => beloep(p.overslag) ?? []),
-      tilleggene: tilleggeneEtterPost([...utsagn.values()], gjortOppI.get(sak) ?? new Map()),
+      tilleggene: tilleggeneIEndringsordren(posteneI(utsagn.values()), gjortOppI.get(sak) ?? []),
       girFristforlengelse: bladposter.some(
         (p) => p.spor === 'frist' && p.frister.some((f) => f.dager > 0)
       ),
     };
   });
 
-  const koene = forstaatteKoer.map((s) => koen(s, alle));
+  const koene = forstaatteKoer.map(koen);
   return { ...summene(koene, endringsordrene), koene, endringsordrene };
 }

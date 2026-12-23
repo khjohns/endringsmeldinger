@@ -109,6 +109,7 @@ export const RAPPORTEN = haerdet({
   summenForHoey: 'Det gjør summen for høy.',
   erErstattetTellesIkke: ' er erstattet og telles ikke.',
   antallErstattetTellesIkke: (n: number) => `${n} poster er erstattet og telles ikke.`,
+  parteneErEnige: ' (partene er enige om svaret på kravet)',
   minus: (krevd: string, iEo: string) => `${krevd} minus ${iEo}`,
   iPosten: (navn: string) => `i ${navn} i `,
   forAvslagetI: 'for avslaget i ',

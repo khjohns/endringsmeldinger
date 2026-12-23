@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "dato": "2026-12-22",
+    "issue": "#3280",
+    "grunn": "et avslag erstatter ingenting, og formatet for svaret på en bestridt post er endret (EO-U72 til EO-U75)"
+  }
+]

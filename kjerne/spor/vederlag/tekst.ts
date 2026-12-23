@@ -45,6 +45,13 @@ import {
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
 
+import {
+  endringsteksten,
+  omtalenAvPosten,
+  posteneEtterSvaret,
+  type GodkjentIPosten,
+} from '../../frosset/oppgjoerstekst.ts';
+import { bestridtAvKravet, gruppen, posteneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
 import { begrensningen } from './frysing.ts';
@@ -53,7 +60,10 @@ import {
   innsigelsenIVederlaget,
   innholdIVederlaget,
   krevdIKravposten,
+  krevdIVederlaget,
   krevdProduktivitet,
+  beloepeneILagene,
+  vederlagskravetErAvslaatt,
   postenIStandpunktet,
   produktivitetspostI,
   type Produktivitetspost,
@@ -73,6 +83,7 @@ import {
 } from './ordlyd.ts';
 import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel } from '../../typer.ts';
 import type {
+  BestridtUtsagn,
   Beregningsregel,
   Blankettcelle,
   Blankettkolonne,
@@ -637,6 +648,9 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           ]
         : []),
       ...kravtabellen(k, poster, rigg, b),
+      ...posteneBlir(krevdIVederlaget(k), b.t.j.bestridt).map((x) =>
+        felt(ledd(endringsteksten(x, 'krav')))
+      ),
     ],
   };
   const begrunnelsen = b.heleBegrunnelsen(k.id, 'begrunnelse');
@@ -699,6 +713,7 @@ function kravtabellen(
           noekkel: p.post,
           celler: [nummercellen(p), navnecellen(p), formcellen(formen(p)), krevdcellen(p)],
           ...medRuter([
+            ...postenKravetGjelder(p.kravpost, b.t.j.bestridt),
             ...overslaget(p.kravpost ?? produktivitetspostI(k)),
             ...b.begrunnelse(k.id, p.post),
           ]),
@@ -726,6 +741,19 @@ function kravtabellen(
     },
     ...(setningene.length ? [felt(ledd(setningene.join(' ')))] : []),
   ];
+}
+
+/** EO-U75: posten i endringsordren kravposten gjelder, når KOE-en bestrider flere. */
+function postenKravetGjelder(
+  p: Kravpost | null,
+  bestridt: readonly BestridtUtsagn[]
+): Blankettradrute[] {
+  const mot = p?.bestrider && bestridtAvKravet(bestridt, { spor: 'vederlag' }, p.bestrider);
+  const staar = somStaar(mot || []);
+  const iGruppen = bestridt.filter((b) => gruppen(b) === 'vederlagsjustering');
+  return staar.length && somStaar(iGruppen).length > 1
+    ? [felt(ledd(liste(staar.map(omtalenAvPosten))), BLANKETT.gjelderPosten)]
+    : [];
 }
 
 /** Anslaget eller kostnadsoverslaget totalentreprenøren har oppgitt (KA-U66). */
@@ -917,6 +945,9 @@ function vederlagsdelene(
           ? [svartabellen(svarene, egenDel ? kravpostene : null, felles, b)]
           : []),
         ...(egenDel ? [] : postrutene),
+        ...posteneEtterSvaret(godkjentPrinsipalt(s, krav), b.t.j.bestridt).map((x) =>
+          felt(ledd(x))
+        ),
       ],
       sammendrag: {
         krav: kravetISammendraget(krav),
@@ -926,6 +957,16 @@ function vederlagsdelene(
     ...(egenDel ? [{ ...kravpostene, overskrift: BLANKETT.kravpostene, ruter: postrutene }] : []),
   ];
 }
+
+/** Det byggherren godkjenner prinsipalt for hver kravpost og den særskilte posten. */
+const godkjentPrinsipalt = (s: Svar, krav: Krav): GodkjentIPosten[] => {
+  const lagene = beloepeneILagene(s.utregning);
+  return krevdIVederlaget(krav).map((k) => ({
+    ...k,
+    beloep: beloep(lagene.get(postenIStandpunktet(k))?.[0]),
+    avslaatt: vederlagskravetErAvslaatt(s, k),
+  }));
+};
 
 /** Ruten for én post i svaret: kravlinjen med det krevde, og standpunktene under (BL-1, BL-22). */
 const postruten = (p: PostenIOversikten, ruter: Blankettradrute[]): Blankettrute => ({

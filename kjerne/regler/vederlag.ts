@@ -36,6 +36,8 @@ interface Postbeloep {
   krevd: Tall;
   vurdering?: Beloepsvurdering | null;
   godkjent_beloep?: Tall | null;
+  /** 0 kr er det posten skal bli, og ikke et avslag (EO-U73 ledd 2). */
+  blir_null?: boolean;
 }
 
 /**
@@ -382,15 +384,15 @@ export function erBeloepetGodkjentFullt(krevd: Oere, godkjent: Oere): boolean {
 /**
  * B-13, HF-U5: «godkjent» bare når hele beløpet er godkjent og tilbudet akseptert (§ 34.2.2).
  * Et lag der en kravpost ikke har et fast beløp, avslår ikke kravet, også når summen er 0
- * (OV-U73, KA-U72).
+ * (OV-U73, KA-U72), og heller ikke et lag der byggherren mener at posten skal bli 0 kr.
  */
 function resultatAvBeloep(
   krevd: Oere,
   godkjent: Oere,
   metodeendring: boolean,
-  utenFastBeloep = false
+  ikkeAvslag: boolean
 ): Vederlagsresultat {
-  if (godkjent === NULL_OERE && !utenFastBeloep) return 'avslaatt';
+  if (godkjent === NULL_OERE && !ikkeAvslag) return 'avslaatt';
   if (erBeloepetGodkjentFullt(krevd, godkjent) && !metodeendring) return 'godkjent';
   return 'delvis_godkjent';
 }
@@ -428,6 +430,8 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
       if (godkjent !== null && godkjent !== undefined) feil[felt] = ikkeAkseptertMen;
       return;
     }
+    if (p.blir_null && !(vurd === 'delvis' && godkjent !== null && beloep(godkjent) === NULL_OERE))
+      feil[`${navn}.blir_null`] = 'gjelder bare vurderingen «delvis» med 0 kr';
     if (ubesvart(p, 'vurdering')) {
       feil[`${navn}.vurdering`] = 'mangler';
       return;
@@ -454,7 +458,8 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
       if (g < NULL_OERE) feil[felt] = 'kan ikke være negativt';
       else if (g > k) feil[felt] = 'er høyere enn det krevde beløpet';
       // KA-U42: for et positivt tilleggskrav er «delvis» mer enn 0 og mindre enn det krevde.
-      else if (k > NULL_OERE && (g === k || g === NULL_OERE))
+      // Skal posten bli 0 kr, er 0 et eget oppgjør (EO-U73 ledd 2).
+      else if (k > NULL_OERE && (g === k || (g === NULL_OERE && !p.blir_null)))
         feil[felt] =
           `er ${String(godkjent)}, men vurderingen «delvis» gjelder mer enn 0 og mindre enn det krevde beløpet, ${String(krevd)}`;
     }
@@ -523,6 +528,9 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
     const r = regelen(post);
     return ikkeAkseptert(post) || (r !== undefined && (r.varselForSent || r.justering === false));
   });
+  // Med påberopelsen etter § 34.1.3 er 0 kr for den særskilte posten i det første laget et avslag.
+  const skalBliNull = (begrenset: boolean) =>
+    svar.poster.some((post) => post.blir_null && !(begrenset && erProduktivitet(post)));
   const visSubsidiaert = lagene(p, svar).antall > 1;
   const uten = sum(siste.map((b) => b ?? NULL_OERE));
   return {
@@ -530,13 +538,13 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
       krevd,
       totalGodkjent,
       metodeendring,
-      foerste.includes(null)
+      foerste.includes(null) || skalBliNull(p.produktivitet)
     ),
     total_godkjent_beloep: totalGodkjent,
     total_krevd_beloep: krevd,
     poster: alle,
     subsidiaer_resultat: visSubsidiaert
-      ? resultatAvBeloep(krevd, uten, metodeendring, siste.includes(null))
+      ? resultatAvBeloep(krevd, uten, metodeendring, siste.includes(null) || skalBliNull(false))
       : null,
     subsidiaer_godkjent_beloep: visSubsidiaert ? uten : null,
     preklusjon: p,
