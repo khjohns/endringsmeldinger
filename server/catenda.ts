@@ -51,10 +51,21 @@ export class UsikkertCatendautfall extends CatendaUtilgjengelig {}
  */
 export class CatendaAvvisning extends CatendaUtilgjengelig {
   readonly status: number;
-  constructor(status: number) {
+  /** Koden Catenda selv ga med en 404. En 404 fra et ledd foran Catenda har ingen. */
+  readonly kode: unknown;
+  constructor(status: number, kode?: unknown) {
     super(`Catenda avviste forespørselen med status ${status}`);
     this.status = status;
+    this.kode = kode;
   }
+}
+
+/** Koden i `{"error":{"code":20,…}}` når Catenda ikke finner ressursen (levende prøve 23.12, #3282). */
+const FINNES_IKKE = 20;
+
+async function feilkode(svar: Response): Promise<unknown> {
+  const kropp: unknown = await svar.json().catch(() => null);
+  return erObjekt(kropp) && erObjekt(kropp.error) ? kropp.error.code : undefined;
 }
 
 /** Catenda godtok ikke tokenet (401). Integrasjonsnøkkelen forkaster det (#783 punkt 5). */
@@ -230,11 +241,11 @@ async function forespoersel(
     throw new CatendaUtilgjengelig('Catenda svarte ikke');
   }
   if (svar.status !== 200 && !(endring && (svar.status === 201 || svar.status === 204))) {
-    await forkastKropp(svar);
+    const kode = svar.status === 404 ? await feilkode(svar) : await forkastKropp(svar);
     const melding = `Catenda svarte med status ${svar.status}`;
     if (endring && !avvistUtenEndring(svar.status)) throw new UsikkertCatendautfall(melding);
     if (endring && flagg) flagg.endringBedt = endretFoer;
-    if (varigAvvist(svar.status)) throw new CatendaAvvisning(svar.status);
+    if (varigAvvist(svar.status)) throw new CatendaAvvisning(svar.status, kode);
     if (svar.status === 401) throw new CatendaUautorisert(melding);
     throw new CatendaUtilgjengelig(melding);
   }
@@ -463,7 +474,7 @@ export class CatendaOAuth {
     return normaliserMedlemmer(await this.samling(sti, token, { userType: 'user' }));
   }
 
-  /** Subjektene i teamet, eller `null` når Catenda ikke finner det (404). */
+  /** Subjektene i teamet, eller `null` når Catenda svarer at det ikke finnes. */
   async teammedlemmer(
     catendaProsjektId: string,
     teamId: string,
@@ -475,7 +486,7 @@ export class CatendaOAuth {
     try {
       rader = await this.samling(sti, token);
     } catch (feil) {
-      if (feil instanceof CatendaAvvisning && feil.status === 404) return null;
+      if (feil instanceof CatendaAvvisning && feil.kode === FINNES_IKKE) return null;
       throw feil;
     }
     for (const rad of rader) {
