@@ -6,7 +6,7 @@
 
 import { getContext, setContext } from 'svelte';
 import { createSubscriber, SvelteSet } from 'svelte/reactivity';
-import { ApiError } from '#lib/api/client.ts';
+import { ApiError, teamhindring } from '#lib/api/client.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import {
   brevFor,
@@ -273,6 +273,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   let sistSendteHendelse = $state<string | null>(null);
   let finnes = $state<boolean | null>(null);
   let lasteutfall = $state<'utilgjengelig' | 'ugyldig' | 'nettverk' | 'server' | null>(null);
+  let hindring = $state<string | null>(null);
   let ventende = $state<Ventende | null>(valg.ventende ?? null);
   // Saken som vises, er utdatert til den er lastet på nytt: `fordi` er et lagret brev eller en
   // sending serveren avviste mot saken slik den er lastet, og `aarsak` den siste lastefeilen.
@@ -407,6 +408,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       } else if (status === 400 || status === 422) lasteutfall = 'ugyldig';
       else lasteutfall = status === 0 ? 'nettverk' : 'server';
       const aarsak = meldingFra(e, 'Saken kunne ikke hentes.');
+      hindring = teamhindring(e);
       lastefeil = aarsak;
       if (etterLagring) utdatert = { fordi: IKKE_LASTET, aarsak };
       else if (utdatert) utdatert = { ...utdatert, aarsak };
@@ -738,6 +740,10 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     kunnskapsdatoEtterBrevet,
     get lasteutfall() {
       return lasteutfall;
+    },
+    /** Forklaringen når lista over teamene hindret den siste lastingen (DL-U21). */
+    get teamhindring() {
+      return hindring;
     },
     /**
      * `false` når saken ikke er en TS-sak i prosjektet: serveren svarte 404. `null`

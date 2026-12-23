@@ -16,7 +16,7 @@ import {
 } from '../autorisasjon.ts';
 import { CatendaAvvisning, CatendaOppsettfeil, CatendaUtilgjengelig } from '../catenda.ts';
 import { ELDSTE_LISTE_S, hentNesteTeamliste, startTeamhenting } from '../teamliste.ts';
-import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { settInn } from './sqlserver_migrert.ts';
 import {
   glemTeamlista,
@@ -393,7 +393,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
         await eier()
           .input('c', til)
           .query(
-            `UPDATE koe.catenda_project_configs SET catenda_project_id = @c WHERE internal_project_id = @p;
+            `UPDATE koe.catenda_contract_teams SET created_at = DATEADD(minute, -1, SYSUTCDATETIME()) WHERE internal_project_id = @p;
+             UPDATE koe.catenda_project_configs SET catenda_project_id = @c WHERE internal_project_id = @p;
              UPDATE koe.app_project_memberships SET active = 1, deactivated_at = NULL, deaktivert_hentemerke = NULL WHERE project_id = @p;`
           );
         catendaProsjekt = til;
@@ -531,7 +532,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       await vi.waitFor(() => expect(treg.n).toBe(3));
       svar[teTeam] = [];
       // Oppslaget for personen går utenom jobben, som det gjør fra en annen instans.
-      const { sql } = await import('./sqlserver.ts');
       const m = async () =>
         Number((await db().request().execute('koe_api.hentemerke')).recordset[0].merke);
       const foer = await m();
@@ -553,6 +553,31 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       slipp();
       expect(await jobben).toBe(true);
       expect(treg.n).toBe(6);
+      expect(await utfall(o.te)).toBe(403);
+    });
+
+    it('DL-U17 punkt 7: en eldre henting skriver ikke over en nyere', async () => {
+      const merke = async () =>
+        (await db().request().execute<{ hentet: Date; merke: string }>('koe_api.hentemerke'))
+          .recordset[0];
+      const [foer, slutt] = [await merke(), await merke()];
+      svar[teTeam] = [];
+      await femMinutterSenere();
+      const gammel = await db()
+        .request()
+        .input('prosjekt', o.prosjekt.id)
+        .input('catenda_prosjekt', sql.UniqueIdentifier, catendaProsjekt)
+        .input('svar', JSON.stringify([{ team_id: teTeam, subjekter: [catendaId(o.te.subjekt)] }]))
+        .input('hentet', sql.DateTime2(3), foer.hentet)
+        .input('hentemerke_foer', sql.BigInt, foer.merke)
+        .input('hentemerke_etter', sql.BigInt, slutt.merke)
+        .input('feilet', false)
+        .output('uavklart', sql.Bit)
+        .output('lagt_til', sql.Int)
+        .output('fjernet', sql.Int)
+        .output('feilet_foer', sql.Bit)
+        .execute('koe_api.lagre_teamliste');
+      expect(gammel.output).toMatchObject({ uavklart: false, lagt_til: 0 });
       expect(await utfall(o.te)).toBe(403);
     });
 

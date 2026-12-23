@@ -43,6 +43,7 @@
     rapport,
     laster = false,
     feil = false,
+    teamhindring = null,
     onproevIgjen,
     hentExcel,
     prosjektNavn,
@@ -57,6 +58,8 @@
     rapport: Rapportsvaret | null;
     laster?: boolean;
     feil?: boolean;
+    /** Forklaringen når lista over teamene hindrer tilgangen (DL-U21). */
+    teamhindring?: string | null;
     onproevIgjen?: () => unknown;
     /** `null` i demoen, som ikke har serveren som lager fila. */
     hentExcel: (() => Promise<Blob>) | null;
@@ -331,7 +334,7 @@
     {:else if feil}
       <Lastefeil
         tittel={RAPPORTEN.lastefeil}
-        forklaring={RAPPORTEN.lastefeilBeklager}
+        forklaring={teamhindring ?? RAPPORTEN.lastefeilBeklager}
         {onproevIgjen}
       />
     {:else if laster}
