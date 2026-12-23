@@ -81,11 +81,14 @@ gjør tre ting i denne rekkefølgen, og stopper utrullingen når ett av dem feil
 
 1. Kontrollerer at `BILDETAG` er lik `HEAD` og at arbeidstreet er rent, så basen og bildene
    svarer til samme commit. Det gjelder også en ny provisjonering der bildene finnes.
-2. Anvender migrasjonene med `npm run migrer` (krever `npm ci` og Node 22.19 eller nyere).
+2. Anvender migrasjonene med `npm run migrer:utrulling` (krever `npm ci` og Node 22.19 eller nyere).
    Tilkoblingsstrengen lages av `SQL_SERVER_FQDN` og `SQL_DATABASE` i `azd env`, med
    `Authentication=Active Directory Integrated`, så `mssql` logger inn som identiteten som
    kjører (`DefaultAzureCredential`). Den inneholder ingen hemmelighet og skrives ikke ut. En
-   annen streng kan settes med `azd env set KOE_MIGRERING_TILKOBLING ...`.
+   annen streng, for eksempel med en annen innlogging, kan settes med
+   `azd env set KOE_MIGRERING_TILKOBLING ...`. Tjeneren og basen skrives ut før migreringen.
+   Går strengen til en annen tjener eller base enn `SQL_SERVER_FQDN` og `SQL_DATABASE`,
+   stopper utrullingen.
 3. Bygger bildene som mangler i ACR med den nye taggen.
 
 Deretter ruller Bicep ut en ny revisjon av Container App-en. Basen migreres altså før den
@@ -160,8 +163,11 @@ repoet:
 
 3. **Rollene i Azure** for tjenesteprinsipalen til identiteten, på ressursgruppen:
    «Contributor» (ressursene og `az acr build`) og «Role Based Access Control
-   Administrator» (rolletildelingene i `main.bicep`). Begrens gjerne den siste til rollene
-   `AcrPull` og «Key Vault Secrets User».
+   Administrator» (rolletildelingene i `main.bicep`). Den siste gis med vilkåret i
+   [`vilkaar-rolletildeling.txt`](vilkaar-rolletildeling.txt), så identiteten bare kan tildele
+   og fjerne rollene `AcrPull` og «Key Vault Secrets User». Uten vilkåret kan den gi seg selv
+   og andre en hvilken som helst rolle på ressursgruppen. Tildeler `main.bicep` en ny rolle,
+   legges ID-en inn i vilkåret, og rollen til identiteten fjernes og gis på nytt før utrullingen.
 
    For en appregistrering opprettes tjenesteprinsipalen først (objekt-ID-en på
    applikasjonssiden i Entra er applikasjonens ID, ikke tjenesteprinsipalens):
@@ -176,7 +182,25 @@ repoet:
 
    ```sh
    az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role Contributor --scope <ressursgruppens ID>
-   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID>
+   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --condition "$(cat infra/vilkaar-rolletildeling.txt)" --condition-version "2.0"
+   ```
+
+   Den siste kommandoen er for bash. I PowerShell på Windows er `az` en `.cmd`-fil, som kan
+   kutte argumentet ved et linjeskift. Der settes vilkåret på én linje først:
+
+   ```powershell
+   $vilkaar = ((Get-Content -Raw infra/vilkaar-rolletildeling.txt) -replace '\r?\n', ' ').Trim()
+   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --condition $vilkaar --condition-version "2.0"
+   ```
+
+   Er rollen alt gitt, viser kommandoen under vilkåret den har. Er `vilkaar` tomt eller ulikt
+   fila, fjernes tildelingen med `az role assignment delete --ids <id>` før den gis på nytt med
+   kommandoen over. Les alltid vilkåret tilbake med kommandoen under etterpå. Kontroller at hele
+   vilkåret er likt fila, bortsett fra linjeskiftene, og at bare tildelingen med vilkåret står
+   igjen:
+
+   ```sh
+   az role assignment list --assignee <tjenesteprinsipal-objekt-ID> --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --include-inherited --query "[].{id:id, scope:scope, vilkaar:condition}"
    ```
 
 4. **Basen.** Legg tjenesteprinsipalen (`<tjenesteprinsipal-objekt-ID>`) inn i

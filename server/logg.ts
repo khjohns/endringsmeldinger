@@ -62,6 +62,11 @@ type Loggfelter = {
   feilet_fil?: string;
   /** Filnavnet der historikkraden feilet og utfallet ikke kunne leses (#2683). */
   uvisst_fil?: string;
+  /** Tjeneren og basen migreringen går til, og de som rulles ut (#3335). */
+  tjener?: string;
+  base?: string;
+  ventet_tjener?: string;
+  ventet_base?: string;
   /** Setningen og driftsdetaljene fra basen, med ID-er og uten navn (GFK-U10). */
   aarsak?: string;
   driftsdetaljer?: string;

@@ -18,6 +18,7 @@ import type { Innloggingshendelse } from './tilgangslogg.ts';
 import { randomBytes } from 'node:crypto';
 
 import type { Bruker } from './bruker.ts';
+import { heltallFraTekst } from './heltall.ts';
 import { sha256 } from './sjekksum.ts';
 import { feilnummer, sql, utenKontekst, type Pool } from './datalag.ts';
 
@@ -80,8 +81,8 @@ export class UgyldigSesjonsvarighet extends Error {
 
 function minutter(miljoe: NodeJS.ProcessEnv, variabel: Sesjonsvariabel, standard: number): number {
   const verdi = miljoe[variabel] || String(standard);
-  const tall = /^\d+$/.test(verdi) ? Number(verdi) : NaN;
-  if (!(Number.isSafeInteger(tall) && tall >= 1 && tall <= STOERSTE_LEVETID_MINUTTER))
+  const tall = heltallFraTekst(verdi);
+  if (tall === null || tall < 1 || tall > STOERSTE_LEVETID_MINUTTER)
     throw new UgyldigSesjonsvarighet(
       variabel,
       `må være et heltall fra 1 til ${STOERSTE_LEVETID_MINUTTER} minutter`
