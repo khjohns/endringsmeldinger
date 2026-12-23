@@ -1614,8 +1614,10 @@ def kontroller_ankre(rot: Path, valgt: set[str]) -> list[str]:
 
 def kjoer(rot: Path, mutert: bool = False) -> subprocess.CompletedProcess:
     return subprocess.run(
-        # De levende Catenda-testene (#902) hoppes alltid over her, og ville stoppet kontrollen.
-        ["npx", "vitest", "run", "server/tester", "--exclude", "server/tester/catenda.live.test.ts"],
+        # De levende Catenda-testene (#902) og testene med veraPDF (#3318) hoppes over uten
+        # miljøvariabelen sin, og ville stoppet kontrollen.
+        ["npx", "vitest", "run", "server/tester", "--exclude", "server/tester/catenda.live.test.ts",
+         "--exclude", "server/tester/verapdf.test.ts"],
         cwd=rot,
         capture_output=True,
         text=True,

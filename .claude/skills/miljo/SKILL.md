@@ -44,12 +44,12 @@ JSON som et verktøy skriver (som `regler.json`), tsconfig-filene og `docs/`: de
 prettier og verktøyet skrevet om hverandres form. `ruff format` er ikke en port fordi
 repoet aldri er formatert med den.
 
-**PDF/A.** `server/tester/pdfa.test.ts` kontrollerer brevene med veraPDF og hoppes over uten
+**PDF/A.** `server/tester/verapdf.test.ts` kontrollerer brevene med veraPDF og hoppes over uten
 `VERAPDF_JAR` (#3318). CI henter programmet. Lokalt, med Java, når `server/brevpdf.ts`,
 `server/blankettpdf.ts` eller `server/pdfa.ts` er endret:
 
 ```bash
-VERAPDF_JAR="$(scripts/ci/hent_verapdf.sh)" npx vitest run server/tester/pdfa.test.ts
+VERAPDF_JAR="$(scripts/ci/hent_verapdf.sh)" npx vitest run server/tester/verapdf.test.ts
 ```
 
 Lenkekontrollen og vakttesten for brukerforløpene kjører i CI. For hånd, når en

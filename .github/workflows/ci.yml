@@ -121,7 +121,7 @@ jobs:
           path: ~/.cache/verapdf
           key: verapdf-${{ hashFiles('scripts/ci/hent_verapdf.sh') }}
 
-      # server/tester/pdfa.test.ts hoppes over uten VERAPDF_JAR (#3318).
+      # server/tester/verapdf.test.ts hoppes over uten VERAPDF_JAR (#3318).
       - name: Hent veraPDF
         run: |
           jar="$(scripts/ci/hent_verapdf.sh)"

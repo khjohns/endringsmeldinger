@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Henter veraPDF, som server/tester/pdfa.test.ts kontrollerer brevene med (#3318), og skriver
+# Henter veraPDF, som server/tester/verapdf.test.ts kontrollerer brevene med (#3318), og skriver
 # stien. Krever Java. Lisensen er GPLv3 eller MPL 2.0; programmet kjøres bare i testene.
 #
 #   export VERAPDF_JAR="$(scripts/ci/hent_verapdf.sh)"
