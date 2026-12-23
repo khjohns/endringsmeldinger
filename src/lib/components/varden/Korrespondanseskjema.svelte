@@ -326,7 +326,7 @@
 
   {#snippet hoeyre()}
     <Panelramme fast stegene={false} merke={LEGG_TIL.utkast}>
-      <div>
+      <div class="handling">
         {#snippet knapprad(knappen: Snippet)}
           <div class="knapper">
             {@render knappen()}
@@ -403,6 +403,11 @@
     color: var(--ink-3);
     font-size: 14px;
     text-wrap: pretty;
+  }
+  /* Hindringen under raden har fokusramme, så den trenger luft til knappen. */
+  .handling {
+    display: grid;
+    gap: var(--spacing-4);
   }
   .knapper {
     display: flex;
