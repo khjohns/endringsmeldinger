@@ -263,7 +263,7 @@ export const harInnhold = (s: Sporutledning): boolean =>
 
 /**
  * Kravene og svarene i sporet, delt i det som står, og det som er falt bort. Varslene, forespørslene og
- * enighetene fylles inn i hver del etterpå (`fyllSporene`).
+ * enighetene fylles inn i hver del etterpå (`delSporene`).
  */
 export function del(
   s: Sporutledning,

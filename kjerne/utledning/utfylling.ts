@@ -19,6 +19,7 @@ import {
   VARSELSPOR,
   erKravspor,
 } from '../typer.ts';
+import { del } from './bortfallet.ts';
 import { sakenNaa } from './rettingen.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { datoenDetBleSendt, datoenSomGjelder, kunnskapsdatoenSendtTil } from './dagene.ts';
@@ -73,8 +74,33 @@ export function settAnnetVarsel(
     b.gjaldtEtAnnetVarsel = b.svar.standpunkter.filter(annet(b.svar)).map((p) => p.id);
 }
 
+/**
+ * OV-U144: sporene delt i det som står, og det som er falt bort (`falt`), med varslene, forespørslene og
+ * gjeldende krav og svar i hver del.
+ */
+export function delSporene(
+  sporene: Record<Spor, Sporutledning>,
+  falt: ReadonlyMap<string, unknown>,
+  varsler: readonly LestVarsel[],
+  foresporsler: readonly ForesporselOgSvar[]
+): { staar: Record<Spor, Sporutledning>; bortfalt: Record<Spor, Sporutledning> } {
+  const staar = { ...sporene };
+  const bortfalt = { ...sporene };
+  for (const n of SPOR) ({ staar: staar[n], bortfalt: bortfalt[n] } = del(sporene[n], falt));
+  for (const [delen, med] of [
+    [staar, false],
+    [bortfalt, true],
+  ] as const)
+    fyllSporene(
+      delen,
+      varsler.filter((v) => falt.has(v.id) === med),
+      foresporsler.filter((f) => falt.has(f.foresporsel) === med)
+    );
+  return { staar, bortfalt };
+}
+
 /** Varslene, forespørslene og gjeldende krav og svar. */
-export function fyllSporene(
+function fyllSporene(
   spor: Record<Spor, Sporutledning>,
   varsler: readonly LestVarsel[],
   besvart: ForesporselOgSvar[]

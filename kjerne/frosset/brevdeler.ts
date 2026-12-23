@@ -354,7 +354,7 @@ export const erSvarPaaVarselet = (
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
  * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller sier om også gjelder
- * kravposten (`tilAnnenKravpost`), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
+ * kravposten (`gjelderAnnenKravpost`), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
  * sporet svaret er i.
  */
 export function innsigelsenFoer(

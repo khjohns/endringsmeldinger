@@ -13,7 +13,6 @@ import {
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
-  erKravpostvarselhjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
@@ -21,15 +20,14 @@ import {
   type SvarbarVarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
-import { datoForDokumentet, kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
-import { utledKravOmEndringsordre } from '#kjerne/utledning/utled.ts';
-import { KJERNE } from '#kjerne/versjon.ts';
+import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
 import {
   alleKraveneMedEldre,
-  beggeDelene,
+  innsigelsenGjelderIkke as innsigelsenGjelderIkkeIBrevet,
   kraveneI,
   slikDenVises,
   varseletMedId,
+  vederlagssvaretIBrevet,
 } from '#kjerne/utledning/visning.ts';
 import { varseletForKunnskapsdatoen } from '#kjerne/spor/vederlag/kommando.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -254,7 +252,7 @@ export const uavklarteForPostene = (
  * kravversjonen med den når byggherren først senere sa at innsigelsen også gjelder den.
  */
 function kravpostenIBrevet(u: Utledning, id: string, dokument: string): Kravpost {
-  const svaret = svaretIBrevet(u, dokument);
+  const svaret = vederlagssvaretIBrevet(u, dokument);
   const kravene = alleKraveneMedEldre(u, 'vederlag');
   const posten = (k: Krav | undefined) => k && kravposterI(k).find((p) => p.id === id);
   return (
@@ -265,35 +263,21 @@ function kravpostenIBrevet(u: Utledning, id: string, dokument: string): Kravpost
 
 const navnet = (p: Kravpost) => `${p.betegnelse} ${p.beskrivelse}`;
 
-/** Byggherrens svar i vederlaget i brevet `dokument`. */
-const svaretIBrevet = (u: Utledning, dokument: string): Svar | undefined =>
-  beggeDelene(u, 'vederlag')
-    .flatMap((s) => [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler])
-    .find((s) => s.dokument === dokument);
+const gjelderIkkePerUtledning = new WeakMap<
+  Utledning,
+  Map<string, ReturnType<typeof innsigelsenGjelderIkkeIBrevet>>
+>();
 
-/**
- * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder
- * (VS-U132 punkt 3), med brevet innsigelsen står i, lest av saken slik den var da brevet ble laget
- * (MM-U50).
- */
+/** `innsigelsenGjelderIkke` i kjernen, lest én gang per brev, fordi hver kravpost slår opp i den. */
 export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string
 ): ReadonlyMap<string, string> {
-  const svar = svaretIBrevet(u, dokument);
-  const iTide = (svar?.standpunkter ?? []).flatMap((x) =>
-    x.art === 'rettidighet' && x.iTide && erKravpostvarselhjemmel(x.hjemmel) ? [x.gjelder] : []
-  );
-  const i = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokument);
-  const brevet = u.journal[i];
-  if (!svar || !iTide.length || brevet?.art !== 'dokument') return new Map();
-  const foer = utledKravOmEndringsordre(u.journal.slice(0, i), KJERNE.regler);
-  const sendt = datoForDokumentet(brevet.dokument.opplysninger, 'sendt')?.dato ?? null;
-  return new Map(
-    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), svar.gjelder)
-      .filter((x) => iTide.includes(x.gjelder))
-      .map((x) => [x.gjelder, x.dokument])
-  );
+  const brevene = gjelderIkkePerUtledning.get(u) ?? new Map();
+  gjelderIkkePerUtledning.set(u, brevene);
+  const lest = brevene.get(dokument) ?? innsigelsenGjelderIkkeIBrevet(u, dokument);
+  brevene.set(dokument, lest);
+  return lest;
 }
 
 /** Hvorfor en innsigelse ikke står mot kravposten den gjaldt, med brevet det følger av. */
@@ -319,8 +303,8 @@ function aarsaken(
   id: string,
   { hjemmel, varsel }: Pick<InnsigelseUtenKravpost, 'hjemmel' | 'varsel'>
 ): Aarsaken | null {
-  const { krav, gjeldendeKrav } = u.spor.vederlag;
-  if (!gjeldendeKrav) return null;
+  const { krav } = u.spor.vederlag;
+  const gjeldendeKrav = u.spor.vederlag.gjeldendeKrav!;
   const naa = kravposterI(gjeldendeKrav).find((p) => p.id === id);
   if (!naa) {
     const siste = krav.findLastIndex((k) => kravposterI(k).some((p) => p.id === id));
@@ -347,7 +331,7 @@ function aarsaken(
 export const innsigelserUtenKravpost = (u: Utledning) =>
   innsigelseneUtenKravpost(sakenNaa(u)).flatMap(({ poster, viserTil, uavklartFor, ...i }) => {
     // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
-    const besvart = svaretIBrevet(u, i.dokument)?.gjelder;
+    const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
     const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;

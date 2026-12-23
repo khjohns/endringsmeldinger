@@ -5,11 +5,11 @@
 
 import { foerDagen } from '../format/leser.ts';
 import { type Krav, type Spor, SPOR, type Svar } from '../typer.ts';
-import { beggeDelene, del, varsleneI } from './bortfallet.ts';
+import { beggeDelene, varsleneI } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import type { LestVarsel, Sporutledning } from './typer.ts';
-import { fyllSporene } from './utfylling.ts';
+import type { LestVarsel } from './typer.ts';
+import { delSporene } from './utfylling.ts';
 
 /**
  * Saken der `spor` har kravene, svarene, varslene og forespørslene som var sendt og sto på dagen, og
@@ -23,11 +23,10 @@ export function slikDenSto(p: SakenPaaDagen): SakenPaaDagen {
   if (falt.size === alt.length) return p;
 
   const varSendt = (x: Krav | Svar | LestVarsel) => !foerDagen(dag, datoenDetBleSendt(u, x));
-  const spor = { ...u.spor };
-  const bortfalt = { ...u.bortfalt };
+  const alle = { ...u.spor };
   for (const n of SPOR) {
     const delene = beggeDelene(u, n);
-    const alle: Sporutledning = {
+    alle[n] = {
       ...u.spor[n],
       krav: delene.flatMap((s) => s.krav).filter(varSendt),
       kravUtenforRekken: delene.flatMap((s) => s.kravUtenforRekken).filter(varSendt),
@@ -35,20 +34,11 @@ export function slikDenSto(p: SakenPaaDagen): SakenPaaDagen {
       svarUtenforRekken: delene.flatMap((s) => s.svarUtenforRekken).filter(varSendt),
       svarPaaVarsler: delene.flatMap((s) => s.svarPaaVarsler).filter(varSendt),
     };
-    ({ staar: spor[n], bortfalt: bortfalt[n] } = del(alle, falt));
   }
   const varslene = SPOR.flatMap((n: Spor) => beggeDelene(u, n).flatMap(varsleneI)).filter(varSendt);
   const foresporslene = beggeDelene(u, 'frist')
     .flatMap((s) => s.foresporsler)
     .filter((f) => !foerDagen(dag, f.sendt));
-  for (const [sporene, med] of [
-    [spor, false],
-    [bortfalt, true],
-  ] as const)
-    fyllSporene(
-      sporene,
-      varslene.filter((v) => falt.has(v.id) === med),
-      foresporslene.filter((f) => falt.has(f.foresporsel) === med)
-    );
-  return { ...p, saken: { ...u, spor, bortfalt, bortfall: Object.fromEntries(falt) } };
+  const { staar, bortfalt } = delSporene(alle, falt, varslene, foresporslene);
+  return { ...p, saken: { ...u, spor: staar, bortfalt, bortfall: Object.fromEntries(falt) } };
 }

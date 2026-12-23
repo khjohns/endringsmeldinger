@@ -192,9 +192,7 @@ src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/dagene.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/innsigelser.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/kontroller.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/rettingen.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/utled.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/utledning/varslene.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/versjon.ts
 src/lib/kjernesak/vederlagssvar.ts → kjerne/spor/forhold/frysing.ts
 src/lib/kontroll/kroppsfelt.ts → kjerne/format/skjema.ts
 src/lib/kontroll/nysak.ts → kjerne/format/skjema.ts

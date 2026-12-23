@@ -78,6 +78,7 @@
     nyttSvarIUtkastet,
     kunnskapsdatoenSvaretLesesMed,
     standpunktene,
+    standpunktetMedBrevet,
   } from './lesing';
   import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
   import {
@@ -344,36 +345,28 @@
     const x = uavklarte.get(post.id);
     return x ? gjelderIkkeTekst(brevet(u, x.dokument)!, post.betegnelse) : null;
   };
+  const standpunktteksten = (s: Standpunkt): string => {
+    const post = postenFor(s);
+    const navn = post && navnet(post);
+    if (post && s.art === 'rettidighet' && s.iTide) {
+      const annen = gjelderIkke(post);
+      if (annen) return annen;
+      const oppgitt = oppgittI(s, post);
+      if (oppgitt)
+        return oppgivelsestekst(varselhjemmelFor(post)!, brevet(u, oppgitt.dokument)!, true, navn);
+    }
+    const krevd = s.art === 'beloep' && !s.saerskilt && post ? krevdI(post) : undefined;
+    return standpunkttekst(s, true, krevd, navn);
+  };
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
-      const s = 'standpunkt' in l ? l.standpunkt : undefined;
-      const post = s && postenFor(s);
-      const ikkePosten = post && s.art === 'rettidighet' && s.iTide ? gjelderIkke(post) : null;
       return {
         punkt:
           'grunn' in l
             ? FORHOLDET
             : (svarpunktet(l.standpunkt, krav) ??
               (l.standpunkt.art === 'rettidighet' ? l.standpunkt.hjemmel : undefined)),
-        tekst:
-          'grunn' in l
-            ? grunntekst(l.grunn, true, l.brev)
-            : (ikkePosten ??
-              (post && oppgittI(l.standpunkt, post)
-                ? oppgivelsestekst(
-                    varselhjemmelFor(post)!,
-                    brevet(u, oppgittI(l.standpunkt, post)!.dokument)!,
-                    true,
-                    flere ? post.betegnelse : undefined
-                  )
-                : standpunkttekst(
-                    l.standpunkt,
-                    true,
-                    l.standpunkt.art === 'beloep' && !l.standpunkt.saerskilt && post
-                      ? krevdI(post)
-                      : undefined,
-                    post && flere ? post.betegnelse : undefined
-                  ))),
+        tekst: 'grunn' in l ? grunntekst(l.grunn, true, l.brev) : standpunktteksten(l.standpunkt),
         lag: l.lag,
         vilkaar: l.vilkaar,
         heller: l.heller,
@@ -965,8 +958,7 @@
           overskrift={flere ? `${uid}-postnavn-${p.id}` : `${uid}-sp-post`}
           hjemmel={regel === 'regningsarbeid' ? '34.4' : '34.3.3'}
           foer={foer && {
-            iTide: foer.iTide,
-            brev: brevet(u, foer.dokument),
+            ...standpunktetMedBrevet(u, foer)!,
             gjaldtIkke: innsigelsenGjelderIkke(u, foer.dokument).has(p.id) ? p.betegnelse : null,
           }}
           uavklart={uavklart && {

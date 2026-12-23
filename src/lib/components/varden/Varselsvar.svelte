@@ -38,7 +38,14 @@
     varseletISvaret,
     type Varselsvalg,
   } from './kommandoer';
-  import { brevMedUtsagn, brevene, brevet, rettetDato, standpunktene } from './lesing';
+  import {
+    brevMedUtsagn,
+    brevene,
+    brevet,
+    rettetDato,
+    standpunktene,
+    standpunktetMedBrevet,
+  } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -98,20 +105,8 @@
   const rettet = $derived(rettetDato(u, varselet.id));
   // Brevet svaret gjelder: kravversjonen når kravet selv er varselet (VS-U96 punkt 38).
   const varselbrevet = $derived(brevMedUtsagn(u, varselet.kravversjon ?? varselet.id));
-  const foer = $derived(
-    varselet.foer && {
-      iTide: varselet.foer.iTide,
-      brev: brevet(u, varselet.foer.dokument),
-    }
-  );
-  const hovedvarseletFoer = $derived(
-    varselet.hovedvarseletFoer
-      ? {
-          iTide: varselet.hovedvarseletFoer.iTide,
-          brev: brevet(u, varselet.hovedvarseletFoer.dokument),
-        }
-      : null
-  );
+  const foer = $derived(standpunktetMedBrevet(u, varselet.foer));
+  const hovedvarseletFoer = $derived(standpunktetMedBrevet(u, varselet.hovedvarseletFoer));
   const utkast = $derived(varselsvaret(utenTekster(valg), varselet, kjernesak.regler));
   const nyttSvarI = (k: Record<string, unknown>) => {
     const etter = kjernesak.forhaandsvist(k);

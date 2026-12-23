@@ -810,11 +810,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'frosset/byggeklosser.ts',
     'relasjon',
     'innsigelserSomTies',
-    [
-      'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
-      'frosset/standpunkt.ts:tierOmUavklart',
-      'spor/frist/frysing.ts:regnUtFrist',
-    ],
+    ['frosset/standpunkt.ts:innsigelserSvaretLesesMed', 'spor/frist/frysing.ts:regnUtFrist'],
   ],
   ['TaustVarsel', 'relasjon', 'gjelder hjemmel', ['frosset/byggeklosser.ts:innsigelserSomTies']],
   // VS-U119: laget hver innsigelse svaret leses med står i, til linjen og lagene i utkastet.

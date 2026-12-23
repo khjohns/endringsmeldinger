@@ -194,15 +194,14 @@
   />
 {/snippet}
 
-{#snippet innsigelsenSomStaar()}
-  {#if lagtTil}{@render tauseValget()}{:else}{@render gjentarInnsigelsen()}{/if}
+{#snippet innsigelsenFraFoer()}
+  {#if uavklart}{@render uavklartValget(uavklart)}
+  {:else if lagtTil}{@render tauseValget()}
+  {:else}{@render gjentarInnsigelsen()}{/if}
 {/snippet}
 
-{#if hjemmel === '34.4' && uavklart}
-  {@render uavklartValget(uavklart)}
-  {@render etterVarselet?.()}
-{:else if hjemmel === '34.4' && staar}
-  {@render innsigelsenSomStaar()}
+{#if hjemmel === '34.4' && (uavklart || staar)}
+  {@render innsigelsenFraFoer()}
   {@render etterVarselet?.()}
 {:else if hjemmel === '34.4'}
   <div class="setning">
@@ -225,10 +224,8 @@
     <div class="betinget">
       {@render foranVarselet?.()}
       {#if ogsaa3412}<p id={`${varselId}-hjelp`}>{VARSELSVARET.ogsaa3412}</p>{/if}
-      {#if uavklart}
-        {@render uavklartValget(uavklart)}
-      {:else if staar}
-        {@render innsigelsenSomStaar()}
+      {#if uavklart || staar}
+        {@render innsigelsenFraFoer()}
       {:else}
         <Knapperad
           navn={varselId}

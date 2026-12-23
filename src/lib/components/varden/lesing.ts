@@ -504,6 +504,12 @@ const ref = ({ id, nummer, registrert, omtale, art }: Brevref): Brevref => ({
 /** Brevet med dokumentet `id`. */
 export const brevet = (u: Utledning, id: string) => brevene(u).find((b) => b.id === id) ?? null;
 
+/** Byggherrens standpunkt til varselet fra et svar før, med brevet det står i. */
+export const standpunktetMedBrevet = (
+  u: Utledning,
+  foer: { iTide: boolean; dokument: string } | null | undefined
+) => (foer ? { iTide: foer.iTide, brev: brevet(u, foer.dokument) } : null);
+
 const elementenePerUtledning = new WeakMap<Utledning, Map<string, Brevet>>();
 
 /** Brevet med kravet, svaret eller utsagnet `id`, slått opp én gang per utledning. */

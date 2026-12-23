@@ -8396,8 +8396,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        'plass !== -1 && avsluttetAvTe(utled(u.journal.slice(0, plass), regler))',
-        'plass !== -1 && avsluttetAvTe(utled(u.journal, regler))',
+        'plass === -1 ? null : utled(u.journal.slice(0, plass), regler)',
+        'plass === -1 ? null : utled(u.journal, regler)',
       ],
     ],
     mal: ['leser journalen før dokumentet ved'],

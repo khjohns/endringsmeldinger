@@ -34,7 +34,7 @@
     varslenesvaret,
     type Varslenesvalg,
   } from './kommandoer';
-  import { brevMedUtsagn, brevet, standpunktene } from './lesing';
+  import { brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -175,14 +175,7 @@
       linjer: svar.length ? svar : [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
     };
   });
-  const hovedvarseletFoer = $derived(
-    varslene.hovedvarseletFoer
-      ? {
-          iTide: varslene.hovedvarseletFoer.iTide,
-          brev: brevet(u, varslene.hovedvarseletFoer.dokument),
-        }
-      : null
-  );
+  const hovedvarseletFoer = $derived(standpunktetMedBrevet(u, varslene.hovedvarseletFoer));
   // Brevet har ett punkt per kravpost, med betegnelsen som nøkkel (`brevtekst.ts`).
   const postpunktene = $derived(
     varslene.poster.map((p) => {
@@ -238,11 +231,6 @@
       ]),
     ])
   );
-  const foerI = (p: VarseletIPosten) =>
-    p.foer && {
-      iTide: p.foer.iTide,
-      brev: brevet(u, p.foer.dokument),
-    };
   const virkninger: string[] = [];
   const tittel = $derived(VARSELSVARET.tittel(postenITittelen(valg, varslene.poster)));
 </script>
@@ -351,7 +339,7 @@
           justeringId={`${id}-justering`}
           overskrift={`${id}-sp`}
           hjemmel={p.hjemmel}
-          foer={foerI(p)}
+          foer={standpunktetMedBrevet(u, p.foer)}
           bind:varsletITide={
             () => v.varsletITide,
             (x) => (valg.poster = { ...valg.poster, [p.post.id]: { ...v, varsletITide: x } })

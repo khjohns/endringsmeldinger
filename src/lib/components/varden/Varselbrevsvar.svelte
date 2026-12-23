@@ -32,7 +32,7 @@
     type Varselbrevvalg,
     type Varselsvalg,
   } from './kommandoer';
-  import { brevMedUtsagn, brevet, standpunktene } from './lesing';
+  import { brevMedUtsagn, standpunktene, standpunktetMedBrevet } from './lesing';
   import type { Innsigelsen } from './svarlagene';
   import {
     manglene,
@@ -134,18 +134,6 @@
             (l.standpunkt.art !== 'rettidighet' || l.standpunkt.hjemmel === v.hjemmel)
         )?.vilkaar ?? []);
 
-  const foerI = (v: VarseletAlene) =>
-    v.foer && {
-      iTide: v.foer.iTide,
-      brev: brevet(u, v.foer.dokument),
-    };
-  const hovedvarseletFoerI = (v: VarseletAlene) =>
-    v.hovedvarseletFoer
-      ? {
-          iTide: v.hovedvarseletFoer.iTide,
-          brev: brevet(u, v.hovedvarseletFoer.dokument),
-        }
-      : null;
   const besvart = (v: VarseletAlene) => harStandpunkt(varselvalget(valg, v.id), v);
   // Hva som stilles, er påkrevd og valgfritt i svaret på hvert varsel, lest av kjernen med de
   // samme kontrollene som sendingen (#2840, som `Varselsvar`). Et varsel uten standpunkt har
@@ -180,7 +168,7 @@
           heller: l.heller,
         };
       const s = l.standpunkt;
-      const foer = foerI(v);
+      const foer = standpunktetMedBrevet(u, v.foer);
       const oppgir =
         s.art === 'rettidighet' &&
         s.hjemmel === v.hjemmel &&
@@ -368,8 +356,8 @@
     {#each varslene as v (v.id)}
       {@const id = `${uid}-${v.id}`}
       {@const x = varselvalget(valg, v.id)}
-      {@const foer = foerI(v)}
-      {@const hovedvarseletFoer = hovedvarseletFoerI(v)}
+      {@const foer = standpunktetMedBrevet(u, v.foer)}
+      {@const hovedvarseletFoer = standpunktetMedBrevet(u, v.hovedvarseletFoer)}
       {@const varseletGjelderHvis = gjelderHvis(v, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(v, 'justering')}
       {#snippet vilkaaret(i: Innsigelsen)}

@@ -72,7 +72,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
       'utledning/bestridelsen.ts',
       'utledning/telling.ts:stillingen',
-      SLIK_DEN_STO,
       KRAVENE,
       // VS-U84: kunnskapsdatoen kan oppgis i en avsluttet sak.
       'spor/vederlag/kommando.ts:varseletForKunnskapsdatoen',
@@ -102,7 +101,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Utledning', 'relasjon', 'utenVirkning', [SVARENE_FOER]],
   ['Utledning.utenVirkning', 'relasjon', 'element', [SVARENE_FOER]],
   ['utledning/slikdensto.ts', 'relasjon', 'slikDenSto', ['utledning/innsigelser.ts']],
-  ['utledning/utfylling.ts', 'relasjon', 'fyllSporene', [SLIK_DEN_STO]],
   [`${BORTFALLET}:tattOppIgjen(bortfall)`, 'relasjon', '*', [`${BORTFALLET}:tattOppIgjen`]],
   [`${KRAVENE}(bortfall)`, 'relasjon', '*', [KRAVENE]],
   // Aksepten av avslaget på forholdet, uten et sammenfall (HF-U35 punkt 9, KA-U92).
@@ -141,8 +139,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Krav', 'relasjon', 'dokument', [BORTFALLET]],
   ['Utsagn', 'relasjon', 'dokument', [BORTFALLET]],
   [BORTFALLET, 'relasjon', 'avslutningeneI bortfalletVed', ['utledning/utled.ts']],
-  [BORTFALLET, 'relasjon', 'del', ['utledning/utled.ts', SLIK_DEN_STO]],
-  [`${BORTFALLET}:del`, 'relasjon', 'staar bortfalt', ['utledning/utled.ts', SLIK_DEN_STO]],
+  [BORTFALLET, 'relasjon', 'del', ['utledning/utfylling.ts:delSporene']],
+  [`${BORTFALLET}:del`, 'relasjon', 'staar bortfalt', ['utledning/utfylling.ts:delSporene']],
   [
     BORTFALLET,
     'relasjon',
@@ -766,7 +764,13 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/registreringen.ts', 'predikat', 'registreringer', ['utledning/utled.ts']],
   ['utledning/registreringen.ts', 'predikat', 'strid', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'dagene', ['utledning/utled.ts']],
-  ['utledning/utfylling.ts', 'predikat', 'fyllSporene', ['utledning/utled.ts']],
+  ['utledning/utfylling.ts', 'relasjon', 'delSporene', ['utledning/utled.ts', SLIK_DEN_STO]],
+  [
+    'utledning/utfylling.ts:delSporene',
+    'relasjon',
+    'staar bortfalt',
+    ['utledning/utled.ts', SLIK_DEN_STO],
+  ],
   ['utledning/utfylling.ts', 'predikat', 'settAnnetVarsel', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'settDatoopplysningene', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'settEnighetene', ['utledning/utled.ts']],

@@ -458,19 +458,18 @@ export function innsigelserUtenKravpost(saken: SakenPaaDagen): InnsigelseUtenKra
   if (!kravet) return [];
   const { l, v } = lestFor(saken, kravet.id);
   const noekkel = (x: Standpunktet) => `${x.hjemmel} ${x.varsel} ${x.dokument}`;
+  const iKravet = l.henvisninger.filter((h) => h.id === kravet.id);
   const staar = new Set(
-    l.henvisninger
-      .filter((h) => h.id === kravet.id)
-      .flatMap((h) => {
-        const x = h.hjemmel && standpunktetTil(l, v, h.hjemmel, h.post, h.varsel);
-        return x && !x.iTide ? [noekkel(x)] : [];
-      })
+    iKravet.flatMap((h) => {
+      const x = h.hjemmel && standpunktetTil(l, v, h.hjemmel, h.post, h.varsel);
+      return x && !x.iTide ? [noekkel(x)] : [];
+    })
   );
   const siste = new Map(
     l.standpunkter.map((x) => [`${x.hjemmel} ${x.gjelder} ${x.varsel}`, x] as const)
   );
-  const uavklarte = l.henvisninger.flatMap(({ id, hjemmel, post, varsel }) => {
-    const x = id === kravet.id && !enighet && hjemmel && uavklartFor(l, v, hjemmel, post, varsel);
+  const uavklarte = iKravet.flatMap(({ hjemmel, post, varsel }) => {
+    const x = !enighet && hjemmel && uavklartFor(l, v, hjemmel, post, varsel);
     return x ? [{ post, innsigelsen: noekkel(x) }] : [];
   });
   const uavklartI = (x: Standpunktet) =>
@@ -485,8 +484,8 @@ export function innsigelserUtenKravpost(saken: SakenPaaDagen): InnsigelseUtenKra
     const poster = uten.flatMap((y) =>
       noekkel(y) === noekkel(x) && y.gjelder !== varsel ? [y.gjelder] : []
     );
-    const viserTil = l.henvisninger
-      .filter((h) => h.id === kravet.id && h.hjemmel === hjemmel && h.varsel === varsel)
+    const viserTil = iKravet
+      .filter((h) => h.hjemmel === hjemmel && h.varsel === varsel)
       .map(({ post }) => {
         const sagt = l.standpunkter.filter(
           (y) => y.hjemmel === hjemmel && y.gjelder === post && y.varsel === varsel

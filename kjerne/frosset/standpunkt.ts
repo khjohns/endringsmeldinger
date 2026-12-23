@@ -207,8 +207,7 @@ export function tierOmUavklart(
   krav: Krav | null | undefined,
   uavklart: readonly InnsigelseFoer[]
 ): boolean {
-  const taus = frysingI(svar.spor).tausOmVarselet?.(svar, krav, false) ?? [];
-  return innsigelserSomTies(taus, uavklart, () => false).length > 0;
+  return innsigelserSvaretLesesMed(svar, krav, uavklart).length > 0;
 }
 
 /**

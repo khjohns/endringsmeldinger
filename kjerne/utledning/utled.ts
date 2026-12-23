@@ -49,7 +49,7 @@ import {
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed, del } from './bortfallet.ts';
+import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -87,7 +87,7 @@ import type {
 } from './typer.ts';
 import {
   dagene,
-  fyllSporene,
+  delSporene,
   settAnnetVarsel,
   settDatoopplysningene,
   settEnighetene,
@@ -539,18 +539,8 @@ function utledSporene(
     dageneISaken
   );
   // OV-U144: det som står, og det som er falt bort, hver for seg.
-  const staar = tommeSpor();
-  const bortfalt = tommeSpor();
-  for (const n of SPOR) ({ staar: staar[n], bortfalt: bortfalt[n] } = del(spor[n], falt));
-  for (const [sporene, med] of [
-    [staar, false],
-    [bortfalt, true],
-  ] as const) {
-    fyllSporene(
-      sporene,
-      varsler.filter((v) => falt.has(v.id) === med),
-      besvart.filter((f) => falt.has(f.foresporsel) === med)
-    );
+  const { staar, bortfalt } = delSporene(spor, falt, varsler, besvart);
+  for (const sporene of [staar, bortfalt]) {
     settEnighetene(
       sporene,
       aksepter,

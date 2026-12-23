@@ -895,11 +895,12 @@ const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
 function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
   const sendt = p.dag;
   const innsigelsene = innsigelseneFoer(p, 'vederlag', krav.id);
-  const iTide = kanSvareITide(p, krav);
+  const uavklarte = uavklarteInnsigelser(p, krav.id);
+  const iTide = etter344([...innsigelsene, ...uavklarte]);
   const noeklene = (liste: readonly InnsigelseFoer[]) =>
     new Set(liste.map((x) => `${x.hjemmel} ${x.gjelder}`));
   const forSent = noeklene(innsigelsene);
-  const uavklart = noeklene(uavklarteInnsigelser(p, krav.id));
+  const uavklart = noeklene(uavklarte);
   const feil = avvisteFelt(() => {
     for (const { post, svar } of kravpostvurderinger(s.vurderinger, krav)) {
       kontrollerOppgivelsenEtter344(post.betegnelse, svar, post, iTide.has(post.id));
