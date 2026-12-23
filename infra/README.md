@@ -40,11 +40,10 @@ plassholder-container — uten å kreve bilder i ACR eller hemmeligheter i Key V
 
 Deretter gjøres disse tre stegene før første ordentlige utrulling:
 
-1. **Hemmelighetene** legges i Key Vault med disse navnene: `catenda-client-secret`,
-   `webhook-secret-path` og, med Entra-innloggingen, `entra-client-secret`. Den som
-   legger dem inn, trenger rollen «Key Vault Secrets Officer». Registrer også
-   tilbakekallsadressen (`<APP_URL>/api/auth/catenda/callback`, og ev.
-   `<APP_URL>/api/auth/entra/callback`) og sett `CATENDA_CLIENT_ID` i `azd env`.
+1. **Hemmelighetene** legges i Key Vault med disse navnene: `catenda-client-secret` og
+   `webhook-secret-path`. Den som legger dem inn, trenger rollen «Key Vault Secrets
+   Officer». Registrer også tilbakekallsadressen (`<APP_URL>/api/auth/catenda/callback`)
+   og sett `CATENDA_CLIENT_ID` i `azd env`.
 2. **Migrasjonene** anvendes for hånd denne første gangen, med `server/migrer.ts`, fordi
    brukeren i steg 3 trenger rollen `koe_runtime` som migrasjonene lager. Identiteten som
    migrerer, må være `dbo` i basen, altså medlem av `SQL_ADMIN_GRUPPE` (A8 og A9 i #78):
@@ -222,22 +221,21 @@ repoet:
    | `AZURE_TENANT_ID` | Hemmelighet | Tenant-ID-en |
    | `AZURE_SUBSCRIPTION_ID` | Hemmelighet | Som i `azd env` |
    | `AZURE_RESOURCE_GROUP`, `SQL_ADMIN_GRUPPE`, `SQL_ADMIN_GRUPPE_ID` | Hemmelighet | Som i `azd env`. Arbeidsflyten stopper når en av dem mangler |
-   | `EGENDEFINERT_SERTIFIKAT`, `ENTRA_CLIENT_ID`, `ENTRA_AUTHORITY`, `HR_TENANT_ID`, `EIER` | Hemmelighet | Som i `azd env` |
+   | `EGENDEFINERT_SERTIFIKAT`, `EIER` | Hemmelighet | Som i `azd env` |
    | `CATENDA_CLIENT_ID` | Variabel | Som i `azd env`. Arbeidsflyten stopper når den mangler |
    | `AZURE_LOCATION`, `SQL_SKU`, `SQL_LOCATION`, `MIN_REPLICAS`, `MAX_REPLICAS`, `OFFENTLIG_ADRESSE`, `EGENDEFINERT_DOMENE`, `CATENDA_NETTADRESSE` | Variabel | Som i `azd env` |
 
    Legg inn hver verdi som står i `.azure/test/.env` lokalt. azd-miljøet i arbeidsflyten
    lages bare av disse verdiene, så en verdi som mangler, får standardverdien i
    `main.parameters.json` og kan fjerne en innstilling fra appen som kjører, for eksempel
-   egendefinert domene eller Entra-innloggingen.
+   det egendefinerte domenet.
 
    Står verdiene fra før som variabler, flyttes de med `gh`. Variabelen slettes bare når
    hemmeligheten er lagret. En variabel som ikke finnes, hoppes over:
 
    ```sh
    for navn in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP \
-     SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID EGENDEFINERT_SERTIFIKAT ENTRA_CLIENT_ID \
-     ENTRA_AUTHORITY HR_TENANT_ID EIER; do
+     SQL_ADMIN_GRUPPE SQL_ADMIN_GRUPPE_ID EGENDEFINERT_SERTIFIKAT EIER; do
      verdi="$(gh variable get "$navn" --env test 2>/dev/null)" || continue
      gh secret set "$navn" --env test --body "$verdi" && gh variable delete "$navn" --env test
    done
@@ -246,7 +244,7 @@ repoet:
    ```powershell
    foreach ($navn in 'AZURE_CLIENT_ID', 'AZURE_TENANT_ID', 'AZURE_SUBSCRIPTION_ID',
      'AZURE_RESOURCE_GROUP', 'SQL_ADMIN_GRUPPE', 'SQL_ADMIN_GRUPPE_ID', 'EGENDEFINERT_SERTIFIKAT',
-     'ENTRA_CLIENT_ID', 'ENTRA_AUTHORITY', 'HR_TENANT_ID', 'EIER') {
+     'EIER') {
      $verdi = gh variable get $navn --env test 2>$null
      if ($LASTEXITCODE -ne 0 -or -not $verdi) { continue }
      gh secret set $navn --env test --body $verdi
@@ -427,11 +425,9 @@ TLS-sertifikat (*Managed Certificate*) i Azure Container Apps.
    azd provision
    ```
 
-   Oppdater samtidig i Catenda (og i Entra dersom `ENTRA_CLIENT_ID` er satt):
+   Oppdater samtidig i Catenda:
    - Tilbakekallsadressen i Catenda-applikasjonen: `https://<domene>/api/auth/catenda/callback`
    - Webhook-adressen på prosjektet: `https://<domene>/webhook/catenda/<webhook-secret-path>`
-   - Tilbakekallsadressen i Entra-appregistreringen (bare når Entra-innloggingen er slått på):
-     `https://<domene>/api/auth/entra/callback`
 
 ## Verifisert i testmiljøet og det som gjenstår
 

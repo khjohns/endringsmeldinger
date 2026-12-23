@@ -38,8 +38,8 @@ ikke er det forventede:
 3. Starter TS-serveren (`server/start.ts`) med en egen innlogging i rollen
    `koe_runtime`, som oppstartskontrollen krever, og `APP_ENV=development`.
    Innloggingen er ekte: ingen `DISABLE_AUTH`, og sesjonen, CSRF-tokenet,
-   prosjekttilgangen og kontraktsrollen avgjøres av serveren. De ekte `CATENDA_*`-
-   og `ENTRA_*`-variablene i skyøkta fjernes fra miljøet, så ingenting når Catenda.
+   prosjekttilgangen og kontraktsrollen avgjøres av serveren. De ekte `CATENDA_*`-variablene
+   i skyøkta fjernes fra miljøet, så ingenting når Catenda.
    Så starter `vite dev` på 5173, som `AUTH_FRONTEND_URL` og proxyen forutsetter.
 4. Logger inn TE og BH i hver sin nettleserkontekst gjennom
    `/api/auth/catenda/login`. Den falske Catenda velger brukeren etter cookien
@@ -137,5 +137,5 @@ Det skriptet ikke dekker:
 - Ekte Catenda: OAuth-flyten, medlemslistene og teamene er den falske leverandørens
   svar, så de prøver serverens tolkning, ikke Catendas. Kontraktstestene mot ekte
   Catenda står i [miljø-skillen](../miljo/SKILL.md).
-- Webhooken, levering av brev og vedlegg til Catenda, og Entra-innloggingen.
+- Webhooken, og levering av brev og vedlegg til Catenda.
 - Leserollen, godkjennere og en bruker uten team.

@@ -64,7 +64,6 @@ import {
   type Sakslenke,
 } from './catenda.ts';
 import { opprettPool, sql, UkryptertForbindelse } from './datalag.ts';
-import { graphFraMiljoe, type Graph } from './hrdata.ts';
 import { innloggingFraMiljoe, type Innlogging } from './innlogging.ts';
 import { webhookFraMiljoe, type Webhook } from './webhook.ts';
 import { startJobbkjoerer, type Jobbkjoerer } from './jobber.ts';
@@ -165,12 +164,6 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
   } catch (feil) {
     loggFeil('Webhooken fra Catenda er ikke satt opp', feil, 'warn');
   }
-  let hr: Graph | null = null;
-  try {
-    hr = graphFraMiljoe(process.env);
-  } catch (feil) {
-    loggFeil('HR-synkroniseringen er ikke satt opp', feil, 'warn');
-  }
   // Uten verten har saken og brevet ingen lenke til Catenda (U-15 i BF-44, K1 i #1444).
   let sakslenke: Sakslenke | null = null;
   let dokumentlenke: Dokumentlenke | null = null;
@@ -207,7 +200,6 @@ async function startMedDatalag(datalag: sql.ConnectionPool): Promise<void> {
       catenda: topicoppretter(klient),
       dokumenter: dokumentleverandoer(klient),
       innboks: innboksintegrasjon(klient),
-      hr: hr ?? undefined,
       dokumentlenke: dokumentlenke ?? undefined,
       saksadresse: (prosjektId, sakId) =>
         `${frontend}/${encodeURIComponent(prosjektId)}/${encodeURIComponent(sakId)}`,
