@@ -74,3 +74,21 @@ if __name__ == '__main__':
     ])
     s.nb('For regning viser ruten når fristen går ut. Varselet må komme før den. Hva som er for sent, er tenkt.')
     s.lagre('7b-eksempelet-samlet')
+
+    s = T('7c. Den nye regelen', 'Hva skjer med innsigelsen når totalentreprenøren endrer noe?')
+    s.regler('En innsigelse sier alltid', [('Varselet', 'dette varselet kom for sent'), ('Regnet fra', 'dette: pålegget, forholdet, dagene, utgiftene, grunnen eller arbeidet')], lab=158)
+    s.regler('Når noe endres', [
+        ('Begge er de samme', 'innsigelsen står. Den gjentas i neste brev, med henvisning til det første'),
+        ('Bare én, eller ukjent', 'byggherren sier ja eller nei til om den gjelder'),
+        ('Ingen', 'innsigelsen vises, men hindrer ikke noe'),
+    ], lab=170)
+    s.nb('Når en e-post ikke nevner innsigelsen:', 30, INK)
+    s.forklaring()
+    s.tidslinje([
+        ('2. nov', 'BH', ['Varselet kom for sent', 'Kravet er 80 000 kr']),
+        ('20. nov', 'BH', ['E-post: 80 000 kr godkjennes', 'Innsigelsen er ikke nevnt']),
+        ('24. nov', 'TE', ['Godtar', 'Ingen enighet ennå']),
+        ('26. nov', 'BH', ['Svarer på om innsigelsen står', 'Brevet viser til 2. november']),
+    ])
+    s.regler('Svaret 26. november', [('Gir opp', 'partene er enige om 80 000 kr'), ('Står', 'svaret er 0 kr, eller 80 000 kr hvis varselet kom i tide. Totalentreprenøren kan godta eller ikke')], GRAAFLATE)
+    s.lagre('7c-den-nye-regelen')

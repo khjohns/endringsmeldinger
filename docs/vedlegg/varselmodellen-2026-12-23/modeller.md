@@ -89,12 +89,13 @@ valgte E i runde 1 og kombinasjonen i runde 2.
 
 1. Innsigelsen står til byggherren uttrykkelig gir den opp eller sier at varselet kom i tide. Etter punkt 34.4 kan byggherren bare gi den opp.
 2. Et svar som legges til og ikke nevner innsigelsen, betyr det det sier. Innsigelsen vises ved siden av og hindrer at svaret gir enighet
-   av seg selv. Godtar totalentreprenøren svaret, er partene enige om det svaret sier, og innsigelsen er avsluttet for det.
+   av seg selv. Godtar totalentreprenøren svaret, er de ikke enige før byggherren har sagt om innsigelsen står (1 C, rettet
+   etter samtalen med oppdragsgiver 23.12). Før det var anbefalingen at aksepten gjelder beløpet i svaret.
 3. Er bare varselet *eller* bare det fristen regnes fra det samme, må byggherren ta stilling i det neste svaret fra løsningen. Det samme gjelder når
    løsningen ikke vet det. Er begge de samme, er innsigelsen fylt ut som gjentatt. Er ingen de samme, vises den bare.
 4. Har byggherren avgrenset innsigelsen, gjelder avgrensningen.
 
-**Vedtakene som endres:** VS-U96 punkt 9, 12, 34 og 36, VS-U120, VS-U128, VS-U130, VS-U131 og OV-U115 punkt 25. VS-U132 punkt 4 blir den alminnelige
-regelen. Det VS-U134 sier om hvilke punkter i VS-U96 som står, må følge med. VS-U119, VS-U133, VS-U135 og VS-U136 står.
+**Vedtakene som endres:** VS-U96 punkt 9, 12, 34 og 36, VS-U120, VS-U128, VS-U130, VS-U131 og OV-U115 punkt 25. Om VS-U132 punkt 4 også endres, er spørsmål 7 i
+framleggingen. Det VS-U134 sier om hvilke punkter i VS-U96 som står, må følge med. VS-U119, VS-U133, VS-U135 og VS-U136 står.
 
 **Ikke prøvd:** Regelen er ikke bygget. Utfallet i dag for dagene (33.4) og for en delvis godkjenning er kjørt ([proever-aksept.txt](proever-aksept.txt), K1 og K3).

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1649" width="720" height="1649" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>7c. Den nye regelen</title>
+<rect width="720" height="1649" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">7c. Den nye regelen</text>
+<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Hva skjer med innsigelsen når totalentreprenøren</text>
+<text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">endrer noe?</text>
+<rect x="24" y="174" width="672" height="212" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="218" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">En innsigelse sier alltid</text>
+<text x="42" y="264" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Varselet</text>
+<text x="200" y="264" font-size="28" fill="#16202c" text-anchor="start">dette varselet kom for sent</text>
+<text x="42" y="312" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Regnet fra</text>
+<text x="200" y="312" font-size="28" fill="#16202c" text-anchor="start">dette: pålegget, forholdet, dagene,</text>
+<text x="200" y="346" font-size="28" fill="#16202c" text-anchor="start">utgiftene, grunnen eller arbeidet</text>
+<rect x="24" y="406" width="672" height="362" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="450" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Når noe endres</text>
+<text x="42" y="496" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Begge er de</text>
+<text x="42" y="529" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">samme</text>
+<text x="212" y="496" font-size="28" fill="#16202c" text-anchor="start">innsigelsen står. Den gjentas i</text>
+<text x="212" y="530" font-size="28" fill="#16202c" text-anchor="start">neste brev, med henvisning til det</text>
+<text x="212" y="564" font-size="28" fill="#16202c" text-anchor="start">første</text>
+<text x="42" y="612" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Bare én,</text>
+<text x="42" y="645" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">eller ukjent</text>
+<text x="212" y="612" font-size="28" fill="#16202c" text-anchor="start">byggherren sier ja eller nei til om</text>
+<text x="212" y="646" font-size="28" fill="#16202c" text-anchor="start">den gjelder</text>
+<text x="42" y="694" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ingen</text>
+<text x="212" y="694" font-size="28" fill="#16202c" text-anchor="start">innsigelsen vises, men hindrer</text>
+<text x="212" y="728" font-size="28" fill="#16202c" text-anchor="start">ikke noe</text>
+<text x="24" y="814" font-size="30" fill="#16202c" text-anchor="start">Når en e-post ikke nevner innsigelsen:</text>
+<rect x="24" y="841" width="26" height="26" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="60" y="863" font-size="25" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
+<rect x="302" y="841" width="26" height="26" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="338" y="863" font-size="25" fill="#5b6470" text-anchor="start">Byggherren</text>
+<rect x="484" y="841" width="26" height="26" rx="4" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="520" y="863" font-size="25" fill="#5b6470" text-anchor="start">Det som skjer</text>
+<line x1="143" y1="909" x2="143" y2="1251" stroke="#aab3bd" stroke-width="4"/>
+<text x="24" y="930" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">2. nov</text>
+<rect x="168" y="889" width="528" height="94" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<circle cx="143" cy="921" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="186" y="930" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Varselet kom for sent</text>
+<text x="186" y="965" font-size="28" fill="#16202c" text-anchor="start">Kravet er 80 000 kr</text>
+<text x="24" y="1040" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">20. nov</text>
+<rect x="168" y="999" width="528" height="94" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<circle cx="143" cy="1031" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="186" y="1040" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">E-post: 80 000 kr godkjennes</text>
+<text x="186" y="1075" font-size="28" fill="#16202c" text-anchor="start">Innsigelsen er ikke nevnt</text>
+<text x="24" y="1150" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">24. nov</text>
+<rect x="168" y="1109" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="143" cy="1141" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="1150" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Godtar</text>
+<text x="186" y="1185" font-size="28" fill="#16202c" text-anchor="start">Ingen enighet ennå</text>
+<text x="24" y="1260" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">26. nov</text>
+<rect x="168" y="1219" width="528" height="94" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<circle cx="143" cy="1251" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="186" y="1260" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Svarer på om innsigelsen står</text>
+<text x="186" y="1295" font-size="28" fill="#16202c" text-anchor="start">Brevet viser til 2. november</text>
+<rect x="24" y="1339" width="672" height="280" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1383" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Svaret 26. november</text>
+<text x="42" y="1429" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gir opp</text>
+<text x="176" y="1429" font-size="28" fill="#16202c" text-anchor="start">partene er enige om 80 000 kr</text>
+<text x="42" y="1477" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Står</text>
+<text x="176" y="1477" font-size="28" fill="#16202c" text-anchor="start">svaret er 0 kr, eller 80 000 kr hvis</text>
+<text x="176" y="1511" font-size="28" fill="#16202c" text-anchor="start">varselet kom i tide.</text>
+<text x="176" y="1545" font-size="28" fill="#16202c" text-anchor="start">Totalentreprenøren kan godta eller</text>
+<text x="176" y="1579" font-size="28" fill="#16202c" text-anchor="start">ikke</text>
+</svg>

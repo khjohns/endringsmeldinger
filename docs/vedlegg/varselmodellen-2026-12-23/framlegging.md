@@ -1,7 +1,7 @@
 # Henger varselmodellen sammen?
 
 Til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.2026. [Alle varslene på ett bilde](7a-alle-varslene.png) ·
-[Eksempelet](7b-eksempelet-samlet.png) · [Delene](README.md) · [Modellene som er prøvd](modeller.md), også av Codex
+[Eksempelet](7b-eksempelet-samlet.png) · [Delene](README.md) · [Modellene som er prøvd](modeller.md), også av Codex · [Den nye modellen og arkitekturen](arkitektur.md)
 
 **Ja, i hovedsak. Behold varslene slik de er, men erstatt reglene om hvor lenge en innsigelse gjelder, med én regel.**
 
@@ -13,8 +13,29 @@ Til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.202
 **Den nye regelen:** Innsigelsen står til byggherren gir den opp, men løsningen legger den ikke inn i et svar som ikke nevner den. Er varselet
 eller det fristen regnes fra nytt, tar byggherren stilling på nytt.
 
-**Det sterkeste argumentet mot:** Byggherren kan ha skrevet tidligere at alle senere godkjenninger er subsidiære. Godtar totalentreprenøren en kort
-e-post på 80 000 kr, registrerer løsningen likevel enighet om 80 000 kr. Skjemaet må derfor advare byggherren før e-posten legges til.
+**Det sterkeste argumentet mot:** Totalentreprenøren må vente på byggherren etter en aksept, også når godkjenningen var ment slik den sto. Skjemaet bør derfor
+spørre byggherren alt når e-posten legges til.
+
+## Svarene
+
+Oppdragsgiver 23.12, ordrett:
+
+> «Mulig jeg misforstår 1. i utgangspunktet følger jo innsigelsen "typen" for varselet, feks arbeidet for regning eller forhold for enhetspriser. Hvorfor må
+> inndigelsen nevnes på nytt?»
+
+> «C passer vel også slik brev/blanketter er bygd opp. De viser jo til tidligere varsel i brev x selv om det nå sendes brev x+2? Eller tar jeg feil?»
+
+Etter spørsmålet «Skal jeg føre C på spørsmål 1 i framleggingen, og er du enig i A på spørsmål 2 til 6?»:
+
+> «Ja. Og den nye modellen - legger du frem også? Endring i arkitekturen?»
+
+**Svarene er altså 1 C og 2 A til 6 A.** De er ikke vedtak før de er ført i vedtaksregisteret. Anbefalingen på spørsmål 1 var først A, og ble endret til C før svaret.
+
+**Åpent etter svarene, spørsmål 7:** Byggherren har ikke sagt om innsigelsen gjelder den nye kravposten, og skriver en e-post som godkjenner den uten å nevne det.
+Totalentreprenøren godtar. Skal også dette vente på byggherren?
+
+- **A (anbefalt): Ja,** som i 1 C. Da er det én regel for aksepten. Koster: Totalentreprenøren må vente også når arbeidet er helt nytt. Endrer VS-U132 punkt 4.
+- **B: Nei.** Partene er enige uten innsigelsen, som VS-U132 punkt 4 sier. Koster: to regler for den samme e-posten når den gjelder både en gammel og en ny kravpost.
 
 ## Spørsmålene
 
@@ -22,11 +43,10 @@ e-post på 80 000 kr, registrerer løsningen likevel enighet om 80 000 kr. Skjem
 Totalentreprenøren krever 80 000 kr 26. oktober. Byggherren svarer 2. november at varselet kom for sent. 20. november godkjenner byggherren 80 000 kr i
 en e-post som ikke nevner varselet. Byggherren legger til e-posten, og totalentreprenøren godtar den. Hva skal løsningen registrere?
 
-- **A (anbefalt): Enighet om 80 000 kr.** Uten aksepten er det ikke enighet, og innsigelsen vises ved siden av svaret. Koster: Byggherren taper
+- **A: Enighet om 80 000 kr.** Uten aksepten er det ikke enighet, og innsigelsen vises ved siden av svaret. Koster: Byggherren taper
   innsigelsen for beløpet når totalentreprenøren godtar. Det gjelder også når byggherren bare gjentok beløpet fra det subsidiære svaret, for eksempel 50 000 kr.
 - **B: Enighet om 0 kr, som i dag.** Koster: Verken e-posten eller aksepten sier 0 kr.
-- **C: Ingen enighet før byggherren har sagt om innsigelsen står.** Koster: Totalentreprenøren må vente, også når godkjenningen var ment slik.
-  C passer hvis det er viktigst at byggherren aldri taper en innsigelse ved en forglemmelse.
+- **C (anbefalt, og valgt): Ingen enighet før byggherren har sagt om innsigelsen står.** Koster: Totalentreprenøren må vente, også når godkjenningen var ment slik.
 
 **A og C endrer tidligere svar**, der du valgte at svaret leses med innsigelsen: VS-U96 punkt 9, 12 og 36, VS-U120, VS-U128, VS-U130 og VS-U131. De gjelder
 bare svar som legges til. OV-U115 punkt 25 må si at innsigelsen hindrer enighet uten aksept. At taushet ikke gir opp innsigelsen, står.
@@ -42,7 +62,7 @@ Pigging i felt 1 starter 15. oktober og varsles 19. oktober. Byggherren svarer b
 
 **A endrer** VS-U96 punkt 34 for regningsarbeid, og VS-U128, VS-U130 og VS-U131, der innsigelsen i dag følger med eller faller bort av seg selv.
 
-**Spørsmål 1 og 2 henger sammen.** A på 1 virker fullt ut bare med A på 2. Med B på 2 gir en e-post som ikke nevner innsigelsen, fortsatt enighet
+**Spørsmål 1 og 2 henger sammen.** C på 1 virker fullt ut bare med A på 2. Med B på 2 gir en e-post som ikke nevner innsigelsen, fortsatt enighet
 med en gang når dagene er sendt på nytt.
 
 **3. Kan byggherren svare bare på varselet når vederlagskravet selv er varselet (34.1.2 og 34.1.3)?**
@@ -79,7 +99,7 @@ P1 og P2 bygger på den samme grunnen, stein. Byggherren legger til en e-post so
 
 ## Vedtaks-PR-en for enhetsprisene (#3415)
 
-**Den kan merges nå.** Svarene i VS-U134 til VS-U136 trenger ikke endres. Svarer du A på spørsmål 1, må det nye vedtaket endre det VS-U134 sier om hvilke
+**Den kan merges nå.** Svarene i VS-U134 til VS-U136 trenger ikke endres. Med C på spørsmål 1 må det nye vedtaket endre det VS-U134 sier om hvilke
 punkter i VS-U96 som står.
 
 | Åpent i #3415 | Hva som skjer |

@@ -55,3 +55,7 @@ løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgj
 ![Alle varslene](7a-alle-varslene.png)
 
 ![Eksempelet samlet](7b-eksempelet-samlet.png)
+
+![Den nye regelen](7c-den-nye-regelen.png)
+
+[Den nye modellen og endringen i arkitekturen](arkitektur.md)
