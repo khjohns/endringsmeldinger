@@ -12415,18 +12415,24 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1651f',
     feilklasse:
-      'fristen byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['svar.standpunkter.some(erInnsigelseIFristen)', 'svar.standpunkter.length === 0']],
-    mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
+      'det byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['svar.standpunkter.some(innsigelse)', 'svar.standpunkter.length === 0']],
+    mal: [
+      'GT-07: varselet kom for sent, og dagene er godkjent subsidiært',
+      'GT-07: varselet kom for sent, og beløpet er godkjent subsidiært',
+    ],
   },
   {
     id: 'F1651g',
     feilklasse:
-      'kravet foreslås trukket når dagene bare er avslått i det første laget (GT-06, KA-U92)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['lagene.every((d) => d === 0)', 'lagene[0] === 0']],
-    mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
+      'kravet foreslås trukket når det bare er avslått i det første laget (GT-06, KA-U92)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['tall.every((n) => !n) && tall.at(-1) === 0', 'tall[0] === 0']],
+    mal: [
+      'GT-07: varselet kom for sent, og dagene er godkjent subsidiært',
+      'GT-07: varselet kom for sent, og beløpet er godkjent subsidiært',
+    ],
   },
   {
     id: 'F1651h',
@@ -12446,10 +12452,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F1651j',
     feilklasse:
-      'kravet foreslås trukket når byggherren mener at fristen skal bli 0 dager, så posten står (KA-U92, EO-U73 ledd 2)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [["s.art === 'dager' && s.blirNull", "s.art === 'dager' && false"]],
-    mal: ['skal bli 0 dager, så byggherren sender'],
+      'kravet foreslås trukket når byggherren mener at posten eller fristen skal bli 0, så den står (KA-U92, EO-U73 ledd 2)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [["s.art === 'dager') && s.blirNull", "s.art === 'dager') && false"]],
+    mal: ['skal bli 0 dager, så byggherren sender', 'posten skal bli 0 kr, så byggherren sender'],
   },
   {
     id: 'F1651k',
@@ -12487,6 +12493,79 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [[" || (spor === 'forhold' && u.forholdAvvist)", '']],
     mal: ['GT-25: aksepten av et svar'],
+  },
+  {
+    id: 'F1651o',
+    feilklasse:
+      'beløpene foreslås som et nytt krav når byggherren ikke har godkjent et beløp for alle postene (GT-07, KA-U92)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [["    if (prinsipalt === null) return nyttSvar('uten_tall');\n", '']],
+    mal: ['GT-07: kravposten på regningsarbeid har ikke noe beløp, så'],
+  },
+  {
+    id: 'F1651p',
+    feilklasse:
+      'at varselet etter punkt 34.4 kom for sent, regnes ikke som en innsigelse (KA-U92, KA-U64)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [
+      [
+        "erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && !s.iTide)",
+        'erInnsigelseIVederlaget(s)',
+      ],
+    ],
+    mal: ['varselet etter punkt 34.4 kom for sent, så byggherren'],
+  },
+  {
+    id: 'F1651q',
+    feilklasse:
+      'beløpet foreslås for kravposten i den nye versjonen, ikke den byggherren godkjente det for (KA-U92, KA-U16, EO-U75)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['kravposterI(besvart).flatMap(', 'kravposterI(gjeldende).flatMap(']],
+    mal: [
+      'kravposten har beskrivelsen byggherren svarte på',
+      'kravposten gjelder den posten byggherren svarte på',
+    ],
+  },
+  {
+    id: 'F1651r',
+    feilklasse:
+      'en avslått særskilt vederlagsjustering trekkes ikke i forslaget (GT-05, OV-U115 punkt 21)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['foer !== undefined && beloep === undefined', 'false']],
+    mal: ['GT-05: er den avslått, trekkes den'],
+  },
+  {
+    id: 'F1651s',
+    feilklasse:
+      'det er ingen vei til enighet når bare beløpet for den særskilte vederlagsjusteringen er endret (KA-U92)',
+    fil: `${K}/spor/vederlag/kommando.ts`,
+    endringer: [['!trekkerSaerskilt && foer?.beloep === beloep', '!trekkerSaerskilt']],
+    mal: ['GT-05: er bare beløpet for den endret'],
+  },
+  {
+    id: 'F1651t',
+    feilklasse: 'forslaget tar inn igjen et trukket krav serveren avviser (KA-U92, EO-U59 regel 6)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [
+      ["    if (kravsperren(kravet, naa, dag) !== null) return nyttSvar('sperret');\n", ''],
+    ],
+    mal: ['er trukket og kan ikke tas inn igjen, så byggherren'],
+  },
+  {
+    id: 'F1651u',
+    feilklasse:
+      'kravet foreslås ikke trukket når alt er avslått i et svar som leses med innsigelsen fra svaret før (GT-06, KA-U92, VS-U120)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['tall.every((n) => !n) && tall.at(-1) === 0', 'tall.every((n) => n === 0)']],
+    mal: ['GT-06: alt i svaret er avslått, så kravet trekkes'],
+  },
+  {
+    id: 'F1651v',
+    feilklasse:
+      'innsigelsen fra svaret før er ikke grunnen til at byggherren må svare på nytt (GT-07, KA-U92, VS-U120)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['svar.beslutningsgrunnlag.innsigelser_lest_med.length', 'false']],
+    mal: ['GT-07: beløpene er godkjent, så innsigelsen er grunnen'],
   },
   {
     id: 'F3285a',

@@ -45,7 +45,9 @@ import {
 } from '../../regler/vederlag.ts';
 import type { Svarvurdering } from '../../frosset/byggeklosser.ts';
 import {
+  beloepeneILagene,
   denAndreRegelen,
+  erInnsigelseIVederlaget,
   harProduktivitetspost,
   produktivitetspostI,
   innsigelsenIVederlaget,
@@ -61,7 +63,7 @@ import {
 } from './format.ts';
 import { erKalenderdato, erObjekt, feilI, objekt } from '../../format/skjema.ts';
 import { UgyldigVurdering } from '../../regler/feil.ts';
-import { brukteBetegnelser, nesteBetegnelse } from '../poster/utledning.ts';
+import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
   varseletPostenGjelder,
   kravposteneStrider,
@@ -148,6 +150,7 @@ import {
   utenom,
 } from '../../kommandoer/utkastlag.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
+import type { Sporsenighetsvei } from '../../kommandoer/handlinger.ts';
 import type { Sporsstandpunkter, Svaretsvarsel } from '../../kommandoer/standpunkter.ts';
 
 type Data = Record<string, unknown>;
@@ -1926,4 +1929,37 @@ const utenFastBeloepIKravposten = (krav: Krav, gjelder: string | undefined): boo
   if (gjelder === undefined) return false;
   const post = kravposten(krav, gjelder);
   return post === undefined || etterBeregningsregel(post);
+};
+
+/**
+ * Vederlagskravet byggherren godkjente (`Sporsenighetsvei.kravet`). Postene byggherren satte til
+ * 0 kr, og postene byggherren ikke har svart på, trekkes (GT-05). Kravposten er den fra versjonen
+ * byggherren svarte på: beløpet er godkjent for den beskrivelsen og det bestridte utsagnet (KA-U16,
+ * EO-U75). Datoen etter punkt 34.1.3 oppgis ikke på nytt (VS-U86 punkt 12).
+ */
+const godkjentVederlagskrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) => {
+  const gjeldende = krav.at(-1)!;
+  const kravposter = kravposterI(besvart).flatMap((p) =>
+    godkjent.has(p.id) ? [{ ...p, beloep: godkjent.get(p.id)! }] : []
+  );
+  const { trekker, uendret } = motForrigeVersjon(kravposter, kravposterI(gjeldende));
+  const beloep = godkjent.get('produktivitet');
+  const foer = produktivitetspostI(gjeldende);
+  const trekkerSaerskilt = foer !== undefined && beloep === undefined;
+  if (uendret && !trekkerSaerskilt && foer?.beloep === beloep) return null;
+  return {
+    ...(kravposter.length ? { kravposter } : {}),
+    ...(beloep ? { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } } } : {}),
+    ...(trekker.length ? { trekker } : {}),
+    ...(trekkerSaerskilt ? { trekker_saerskilt: ['produktivitet'] } : {}),
+  };
+};
+
+/** KA-U92: `Sporsenighetsvei` i vederlaget. */
+export const ENIGHETSVEI_I_VEDERLAGET: Sporsenighetsvei = {
+  tallene: beloepeneILagene,
+  // KA-U64: varselet etter punkt 34.4 har ingen virkning på beløpet, men byggherren sier at det kom
+  // for sent.
+  innsigelse: (s) => erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && !s.iTide),
+  kravet: godkjentVederlagskrav,
 };
