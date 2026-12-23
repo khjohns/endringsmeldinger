@@ -965,7 +965,9 @@ describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost
     const dokument = s.send('BH', svaretPaaKravet(s, ['for sent'])).event_id;
     expect(utenKravpost(s), 'forutsetning').toEqual([]);
     s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
-    expect(utenKravpost(s)).toEqual([{ hjemmel, varsel: varsler[0], dokument, poster: idene(s) }]);
+    expect(utenKravpost(s)).toEqual([
+      { hjemmel, varsel: varsler[0], dokument, poster: idene(s), viserTil: [] },
+    ]);
   });
 
   it('vises når den sto i svaret bare på varselet, og kravposten viser til et annet (IV-25)', () => {
@@ -974,7 +976,9 @@ describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost
     s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
     expect(utenKravpost(s), 'forutsetning').toEqual([]);
     s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
-    expect(utenKravpost(s)).toEqual([{ hjemmel, varsel: varsler[0], dokument, poster: [] }]);
+    expect(utenKravpost(s)).toEqual([
+      { hjemmel, varsel: varsler[0], dokument, poster: [], viserTil: [] },
+    ]);
   });
 
   it('vises når kravet er trukket og sendt på nytt, og det nye kravet selv er varselet (IV-32)', () => {
@@ -985,7 +989,9 @@ describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost
     s.send('TE', TREKKET);
     expect(utenKravpost(s), 'uten et krav').toEqual([]);
     s.send('TE', kravet(hjemmel, [{ kravetErVarselet: true }]));
-    expect(utenKravpost(s)).toEqual([{ hjemmel, varsel: varsler[0], dokument, poster }]);
+    expect(utenKravpost(s)).toEqual([
+      { hjemmel, varsel: varsler[0], dokument, poster, viserTil: [] },
+    ]);
   });
 
   it('vises ikke når den står mot en annen kravpost som viser til det samme varselet', () => {

@@ -393,6 +393,11 @@ export interface InnsigelseUtenKravpost {
   dokument: string;
   /** Kravpostene den er gjort gjeldende for uten å være gitt opp. Tom når den bare gjelder varselet. */
   poster: string[];
+  /**
+   * Kravpostene i det gjeldende kravet som viser til varselet, med svaret byggherren ga opp innsigelsen
+   * for dem i (VS-U96 punkt 34), eller `null` når en annen innsigelse står mot dem.
+   */
+  viserTil: { post: string; gittOppI: string | null }[];
 }
 
 /**
@@ -428,7 +433,16 @@ export function innsigelserUtenKravpost(saken: SakenPaaDagen): InnsigelseUtenKra
     const poster = uten.flatMap((y) =>
       noekkel(y) === noekkel(x) && y.gjelder !== varsel ? [y.gjelder] : []
     );
-    ut.set(noekkel(x), { hjemmel, varsel, dokument, poster });
+    const viserTil = l.henvisninger
+      .filter((h) => h.id === kravet.id && h.hjemmel === hjemmel && h.varsel === varsel)
+      .map(({ post }) => {
+        const sagt = l.standpunkter.filter(
+          (y) => y.hjemmel === hjemmel && y.gjelder === post && y.varsel === varsel
+        );
+        const gittOpp = sagt[sagt.map((y) => y.iTide).lastIndexOf(false) + 1];
+        return { post, gittOppI: gittOpp?.dokument ?? null };
+      });
+    ut.set(noekkel(x), { hjemmel, varsel, dokument, poster, viserTil });
   }
   return [...ut.values()];
 }

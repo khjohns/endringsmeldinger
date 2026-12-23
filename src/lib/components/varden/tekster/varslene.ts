@@ -80,6 +80,14 @@ export const VARSLENE = haerdet({
         return { foer: `${posten} fikk en annen oppgjørsform i`, etter: '' };
       case 'ingen_kravpost':
         return { foer: 'Ingen kravpost i kravet i', etter: ' viser til varselet' };
+      // Linja for det siste brevet sier at ingen andre kravposter viser til varselet.
+      case 'gitt_opp_i_flere_brev':
+        return { foer: `Byggherren har gitt opp innsigelsen for ${posten} i`, etter: '' };
+      case 'gitt_opp':
+        return {
+          foer: `Byggherren har gitt opp innsigelsen for ${posten} i`,
+          etter: ', og ingen andre kravposter viser til varselet',
+        };
     }
   },
   /** Lenken til brevet i tråden. */

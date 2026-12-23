@@ -21,7 +21,7 @@ import {
 import { innsigelserUtenKravpost, type Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
-import { VARSLENE } from './tekster';
+import { VARSLENE, oppramset } from './tekster';
 
 /** En linje i tidslinja: et varsel som er gitt, med brevet (U-3 i BF-52). */
 export interface Varsellinje {
@@ -88,7 +88,8 @@ export interface Innsigelseslinje {
 export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsigelseslinje[] {
   const varslene = varsleneIVederlaget(u);
   const kravet = alle.find((b) => b.id === u.spor.vederlag.gjeldendeKrav?.dokument);
-  return innsigelserUtenKravpost(u).flatMap(({ hjemmel, varsel, dokument, kravposter }) => {
+  return innsigelserUtenKravpost(u).flatMap((i) => {
+    const { hjemmel, varsel, dokument, kravposter, gittOppFor } = i;
     const brev = alle.find((b) => b.id === dokument);
     if (!brev) return [];
     const aarsaker = kravposter.flatMap(({ betegnelse, aarsak }): Aarsakslinje[] => {
@@ -97,8 +98,17 @@ export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsi
         ? [{ art: aarsak.art, post: kravposter.length > 1 ? betegnelse : null, brev: b }]
         : [];
     });
-    if (!kravposter.length && kravet)
+    if (!kravposter.length && kravet && !gittOppFor.length)
       aarsaker.push({ art: 'ingen_kravpost', post: null, brev: kravet });
+    if (!kravposter.length) {
+      const brevene = [...Map.groupBy(gittOppFor, (p) => p.dokument)];
+      for (const [nr, [id, poster]] of brevene.entries()) {
+        const b = alle.find((x) => x.id === id);
+        const post = oppramset(poster.map((p) => p.betegnelse));
+        const art = nr < brevene.length - 1 ? 'gitt_opp_i_flere_brev' : 'gitt_opp';
+        if (b) aarsaker.push({ art, post, brev: b });
+      }
+    }
     return [
       {
         noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,

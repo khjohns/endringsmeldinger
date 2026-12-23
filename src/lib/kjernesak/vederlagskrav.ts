@@ -226,7 +226,14 @@ export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
 
 /** Hvorfor en innsigelse ikke står mot kravposten den gjaldt, med brevet det følger av. */
 export interface Aarsaken {
-  art: 'fjernet' | 'ikke_med' | 'annet_varsel' | 'annen_oppgjoersform' | 'ingen_kravpost';
+  art:
+    | 'fjernet'
+    | 'ikke_med'
+    | 'annet_varsel'
+    | 'annen_oppgjoersform'
+    | 'ingen_kravpost'
+    | 'gitt_opp'
+    | 'gitt_opp_i_flere_brev';
   dokument: string;
 }
 
@@ -265,7 +272,7 @@ function aarsaken(
  * dem gjeldende for, slik de sto i kravet det svarte på, og det som har skjedd med dem.
  */
 export const innsigelserUtenKravpost = (u: Utledning) =>
-  innsigelseneUtenKravpost(sakenNaa(u)).map(({ poster, ...i }) => {
+  innsigelseneUtenKravpost(sakenNaa(u)).flatMap(({ poster, viserTil, ...i }) => {
     const svaret = beggeDelene(u, 'vederlag')
       .flatMap((s) => [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler])
       .find((s) => s.dokument === i.dokument);
@@ -275,15 +282,27 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
         (x) => x.art === 'rettidighet' && x.hjemmel === i.hjemmel && !x.iTide && x.gjelder === id
       );
     const krav = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === svaret?.gjelder);
+    const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+    const kravposter = (krav ? kravposterI(krav) : [])
+      .filter((p) => gjaldt(p.id))
+      .map((p) => ({
+        betegnelse: p.betegnelse,
+        navn: `${p.betegnelse} ${p.beskrivelse}`,
+        aarsak: aarsaken(u, p.id, i),
+      }));
+    // Innsigelsen mot varselet er vist der en annen innsigelse mot det samme varselet står.
+    if (!kravposter.length && viserTil.some((x) => x.gittOppI === null)) return [];
     return {
       ...i,
-      kravposter: (krav ? kravposterI(krav) : [])
-        .filter((p) => gjaldt(p.id))
-        .map((p) => ({
-          betegnelse: p.betegnelse,
-          navn: `${p.betegnelse} ${p.beskrivelse}`,
-          aarsak: aarsaken(u, p.id, i),
-        })),
+      kravposter,
+      gittOppFor: viserTil.flatMap(({ post, gittOppI }) =>
+        gittOppI === null
+          ? []
+          : {
+              betegnelse: naa.find((p) => p.id === post)!.betegnelse,
+              dokument: gittOppI,
+            }
+      ),
     };
   });
 
