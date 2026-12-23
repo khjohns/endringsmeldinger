@@ -7,12 +7,15 @@ import { createRawSnippet } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 
-const { getSession, getProject, sidetilstand } = vi.hoisted(() => ({
+const { afterNavigate, refreshAll, getSession, getProject, sidetilstand } = vi.hoisted(() => ({
+  afterNavigate: vi.fn(),
+  refreshAll: vi.fn(),
   getSession: vi.fn(),
   getProject: vi.fn(),
   sidetilstand: { status: 200, error: null as App.Error | null, data: {} },
 }));
 vi.mock('$app/state', () => ({ page: sidetilstand }));
+vi.mock('$app/navigation', () => ({ afterNavigate, refreshAll }));
 vi.mock('#lib/api/auth.ts', () => ({ getSession, logout: vi.fn() }));
 vi.mock('#lib/api/projects.ts', () => ({ getProject, listProjects: async () => [] }));
 
@@ -41,6 +44,23 @@ describe('innloggingen svarer ikke', () => {
     expect(screen.getByRole('button', { name: 'Prøv igjen' })).toBeVisible();
     expect(screen.queryByText('Sakene i prosjektet')).toBeNull();
   });
+
+  // SvelteKit laster siden når pekeren går over lenken, og beholder resultatet til klikket.
+  it.each([
+    ['link', true, 1],
+    ['enter', true, 0],
+    ['link', undefined, 0],
+  ])(
+    'etter en navigering av typen %s, der innloggingenSvarerIkke er %s, hentes sesjonen på nytt %i ganger',
+    (type, innloggingenSvarerIkke, ganger) => {
+      render(Rotlayout, {
+        data: { user: null, innloggingenSvarerIkke } as never,
+        children: createRawSnippet(() => ({ render: () => '<p>Siden</p>' })),
+      });
+      afterNavigate.mock.calls[0][0]({ type });
+      expect(refreshAll).toHaveBeenCalledTimes(ganger);
+    }
+  );
 });
 
 describe('prosjektet kan ikke hentes', () => {

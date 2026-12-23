@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { afterNavigate, refreshAll } from '$app/navigation';
   import { Tooltip } from 'bits-ui';
   import '#lib/termino.css';
   import '../app.css';
@@ -12,6 +13,10 @@
   let logoutError = $state('');
   let loggingOut = $state(false);
   $effect(foelgTema);
+  // Svaret kan være hentet da pekeren gikk over lenken, lenge før klikket, så det hentes på nytt.
+  afterNavigate(({ type }) => {
+    if (type !== 'enter' && data.innloggingenSvarerIkke) void refreshAll();
+  });
   async function signOut() {
     loggingOut = true;
     try {
