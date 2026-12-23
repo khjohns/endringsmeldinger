@@ -26,6 +26,12 @@ describe('varselet sendt utenfor løsningen, i den felles komponenten (OV-U79)',
     expect(KORRESPONDANSEN.sendemaater.map((t) => t.verdi)).toEqual([...SENDEMAATER]);
   });
 
+  it('opplysningen om kapittel B krever prosjekthotellet der prosjektet bruker det, og ellers post eller PDF i e-post til avtalt adresse (VS-U129)', () => {
+    expect(KORRESPONDANSEN.kapittelB).toBe(
+      'Etter kapittel B i kontraktsgrunnlaget skal varsel om endring sendes på byggherrens skjema. I prosjekter som bruker byggherrens prosjekthotell, skal skjemaet sendes der. Ellers sendes det per post eller som PDF i e-post til avtalt adresse. En e-post alene eller et møtereferat er ikke nok.'
+    );
+  });
+
   it('et brev sendes med typen, sendemåten, datoen, dokumentet og beskrivelsen uten mellomrom rundt', () => {
     expect(registreringen(fylt())).toEqual({
       sendt: '2026-10-05',

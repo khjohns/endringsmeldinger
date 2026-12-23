@@ -67,9 +67,9 @@ export const KORRESPONDANSEN = haerdet({
     tekst:
       verdi === 'notat' ? 'Notat eller annet dokument' : stor(KORRESPONDANSETYPEN[verdi].ubestemt),
   })),
-  // VS-U39 ved varselet etter punkt 32.2, og VS-U72 ved varsler og krav etter kapittel 33 og 34.
+  // VS-U129 ved varselet etter punkt 32.2, og VS-U72 ved varsler og krav etter kapittel 33 og 34.
   kapittelB:
-    'Etter kapittel B i kontraktsgrunnlaget skal varsel om endring sendes på byggherrens skjema, som brev, som PDF i e-post eller i prosjekthotellet når prosjektet bruker det. En e-post alene eller et møtereferat er ikke nok.',
+    'Etter kapittel B i kontraktsgrunnlaget skal varsel om endring sendes på byggherrens skjema. I prosjekter som bruker byggherrens prosjekthotell, skal skjemaet sendes der. Ellers sendes det per post eller som PDF i e-post til avtalt adresse. En e-post alene eller et møtereferat er ikke nok.',
   sendemaaten: 'Hvordan ble brevet sendt?',
   sendemaater: [
     { verdi: 'post', tekst: 'Per post' },
