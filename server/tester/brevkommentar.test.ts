@@ -28,7 +28,6 @@ import {
   sendKommando,
   somJobbkjoerer,
   startServer,
-  varmOpp,
 } from './testbase.ts';
 
 const INTEGRASJONENS_EPOST = 'integrasjonen@test.example';
@@ -151,13 +150,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     o = await lagOppsett();
     server = await startServer(o);
   });
-  let oppvarmet: Awaited<ReturnType<typeof varmOpp>>;
+  // Den nye testbasen kompilerer planene for sendingen, vedleggene, topicen, leveringen og
+  // kommentaren første gang, om lag 12 s alene, så det gjøres før testene (#3296).
+  let oppvarmet: string;
   beforeAll(async () => {
-    oppvarmet = await varmOpp(o, server.url);
+    oppvarmet = (await sakMedBrev()).sakId;
   });
-  // Vedleggene, topicen, leveringen og kommentaren har også egne planer (#3296).
   beforeAll(async () => {
-    await registrerVarsel(oppvarmet.sakId, 2, '33.4', oppvarmet.annet);
+    await registrerVarsel(oppvarmet, 2, '33.4');
     while (await kjoerEnJobb(avh()));
     await skrivAlle();
   });
@@ -195,10 +195,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
   });
 
   /** Et varsel sendt utenfor løsningen, lagt til med brevet som vedlegg. */
-  async function registrerVarsel(sakId: string, versjon: number, hjemmel: string, fra = o) {
+  async function registrerVarsel(sakId: string, versjon: number, hjemmel: string) {
     const vedlegg = await lastOppVedlegg(server.url, {
-      bruker: fra.te,
-      prosjektId: fra.prosjekt.id,
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
       sakId,
       innhold: new TextEncoder().encode(`%PDF-1.4 varselet ${hjemmel}`),
       filnavn: `varsel-${hjemmel}.pdf`,
@@ -206,8 +206,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     if (vedlegg.status !== 201) throw new Error(`Vedlegget ble avvist: ${vedlegg.status}`);
     const vedleggId = (vedlegg.kropp as { vedlegg: { vedlegg_id: string } }).vedlegg.vedlegg_id;
     const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
-      bruker: fra.te,
-      prosjektId: fra.prosjekt.id,
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
       kropp: {
         expected_version: versjon,
         kommando_id: randomUUID(),
