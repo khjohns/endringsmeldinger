@@ -21,6 +21,7 @@
   import Kravpunkter from './Kravpunkter.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2 } from './datoene';
   import Varselrader from './Varselrader.svelte';
   import {
     brevet,
@@ -245,7 +246,7 @@
     />
   {/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
+    <Tidslinje linjer={datolinjene2(u, 'vederlag', kjernesak.regler)} brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
   {/snippet}
 
   <Spoersmaal anker={id('varslene')} id={id('varslene-tittel')} tittel={VEDERLAGSVARSEL.varslene}>

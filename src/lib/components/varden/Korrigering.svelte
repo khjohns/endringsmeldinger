@@ -15,6 +15,7 @@
   import Datobrev from './Datobrev.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2 } from './datoene';
   import { korrigeringen, type Korrigeringsvalg } from './kommandoer';
   import { brevene, datoerISporet, datoopplysningene } from './lesing';
   import { FORHOLDET, KORRIGERING, dagensDato } from './tekster';
@@ -96,7 +97,7 @@
   <Sendeknapp {flyt} onclick={seBrevet}>{KORRIGERING.seBrevet}</Sendeknapp>
 {/snippet}
 {#snippet tidslinje()}
-  <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'forhold')} />
+  <Tidslinje linjer={datolinjene2(u, 'forhold', kjernesak.regler)} brev={sporbrev} datoer={datoerISporet(u, 'forhold')} />
 {/snippet}
 
 <Datobrev

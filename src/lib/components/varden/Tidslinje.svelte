@@ -10,6 +10,7 @@
 <script lang="ts">
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
+  import type { Datolinje } from './datoene';
   import type { Varsellinje } from './varsellinjene';
   import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl } from './tekster';
 
@@ -20,6 +21,7 @@
     frister = [],
     varsler = [],
     onles,
+    linjer,
     tittel = TIDSLINJE.tittel,
     aapen = true,
     fasteFrister = false,
@@ -37,6 +39,7 @@
      * vises og lukkes ikke om det alt vises (`beholdFokus`).
      */
     onles?: (id: string, beholdFokus?: boolean) => void;
+    linjer?: readonly Datolinje[];
     tittel?: string;
     aapen?: boolean;
     fasteFrister?: boolean;
@@ -52,9 +55,16 @@
     arbeid?: string | null;
     /** Brevet kilden lenker til. */
     brev?: Brevet;
+    hoved?: boolean;
   };
 
   const oppfoeringer = $derived<Oppfoering[]>(
+    linjer
+      ? [
+          ...linjer.map((l): Oppfoering => ({ ...l, arbeid: l.tillegg })),
+          ...utfylt.map((d, i): Oppfoering => ({ noekkel: `utfylt-${i}`, merke: 'oppgitt', hoved: true, ...d })),
+        ].sort((a, b) => a.naar.slice(0, 10).localeCompare(b.naar.slice(0, 10)))
+      :
     [
       // To parter kan oppgi samme dato i samme brev, så datoene skilles på plassen (#1393).
       // Datoen avsenderen oppgir for registrert korrespondanse står én gang, på brevet (OV-U85).
@@ -102,6 +112,11 @@
       ),
     ].sort((a, b) => a.naar.localeCompare(b.naar))
   );
+  let alle = $state(false);
+  const skjulte = $derived(
+    linjer && oppfoeringer.length > 10 ? oppfoeringer.filter((o) => !o.hoved).length : 0
+  );
+  const viste = $derived(skjulte && !alle ? oppfoeringer.filter((o) => o.hoved) : oppfoeringer);
   const uid = $props.id();
   const fristene = $derived([...frister].sort((a, b) => a.naar.localeCompare(b.naar)));
 </script>
@@ -129,13 +144,13 @@
       <summary class="hode">
         <span class="tittel">{tittel}</span>
         {#if oppfoeringer.length}
-          <span class="antall">{TIDSLINJE.oppfoeringer(oppfoeringer.length)}</span>
+          <span class="antall">{skjulte && !alle ? `${viste.length} av ${oppfoeringer.length} oppføringer` : TIDSLINJE.oppfoeringer(oppfoeringer.length)}</span>
         {/if}
         <ChevronRight size={16} aria-hidden="true" />
       </summary>
       {#if oppfoeringer.length}
         <ol class="liste">
-          {#each oppfoeringer as o (o.noekkel)}
+          {#each viste as o (o.noekkel)}
             <li class="rad">
               <span class="merke merke-{o.merke}" aria-hidden="true"></span>
               <div>
@@ -159,6 +174,11 @@
             </li>
           {/each}
         </ol>
+        {#if skjulte}
+          <button type="button" class="brevlenke alle" onclick={() => (alle = !alle)}
+            >{alle ? 'Vis færre' : `Vis alle ${oppfoeringer.length}`}</button
+          >
+        {/if}
       {/if}
       {#if !fasteFrister}{@render fristliste()}{/if}
     </details>
@@ -286,6 +306,12 @@
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
+  }
+  .alle {
+    display: block;
+    min-height: 24px;
+    margin: 0 0 var(--spacing-5) calc(12px + var(--spacing-3));
+    font-size: 14px;
   }
   .brevlenke:hover {
     color: var(--ink);

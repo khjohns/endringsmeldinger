@@ -34,6 +34,7 @@
   import Varselveien from './Varselveien.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2 } from './datoene';
   import Valg from './Valg.svelte';
   import Knapperad from './Knapperad.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
@@ -939,7 +940,7 @@
     />
   {/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} {datoer} frister={fristeneITidslinja} />
+    <Tidslinje linjer={datolinjene2(u, 'frist', kjernesak.regler)} brev={sporbrev} {datoer} frister={fristeneITidslinja} utfylt={lagtTil ? [] : [{ naar: iDag, hva: varsel ? 'Varselet sendes' : 'Kravet sendes', kilde: 'I dag når du sender' }]} />
   {/snippet}
 
   {#if kanVarsle && !varsel && ontilSporet}

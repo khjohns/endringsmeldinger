@@ -1,0 +1,407 @@
+{
+  "id": "BF-91",
+  "tittel": "Lang sak",
+  "brukerhistorie": "TE ser på siden for vederlagsjusteringen brevene i tråden, varslene som er gitt og datoene i tidslinja «Varsler og datoer», og varslene som kan sendes i en egen blokk, hvert med navnet etter hva det gjelder. Kravet står i tråden med hovedhandlingen. BH ser tidslinja, ikke blokken. Et særskilt varsel gitt i kravet rettes med «Endre datoen» eller et innlegg, ikke med et nytt varsel. Ved datoen for det særskilte varselet sier teksten hvilke utgifter datoen gjelder. Det samme gjelder siden for fristforlengelsen, og siden for forholdet har tidslinja for hele saken.",
+  "status": "kjørbar",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "Samme sak som i skissen og i BF-44: TE har påberopt forholdet i brev 1, krevd vederlagsjustering i brev 2 og oppdatert kravet i brev 3 med den særskilte vederlagsjusteringen, uten datoen utgiftene ble kjent. Varselet etter punkt 34.1.2 er gitt med kravet i brev 2 og varselet etter punkt 34.1.3 med kravet i brev 3. BH har svart i brev 4. I brev 5 sender TE varselet om justering av enhetsprisene. Kontrollpunktet etter brev 1 er det tomme vederlagssporet."
+  },
+  "bestilling": "BF-52.md",
+  "venter_paa": [],
+  "bevis_saker": [],
+  "visninger": [
+    "demoruta",
+    "saksruta",
+    "varden"
+  ],
+  "endringer": [
+    {
+      "dato": "2026-12-17",
+      "forhold": "#2593",
+      "hva": "Forløpet er registrert som planlagt, med bestillingen og skissen versjon 2 etter svarene på S-4 og S-5."
+    },
+    {
+      "dato": "2026-12-17",
+      "forhold": "#2593",
+      "hva": "Svarene på S-6 og S-7: tidslinja under tråden, blokken bare med varslene som kan sendes, og retting i stedet for nytt særskilt varsel. Skissen versjon 3."
+    },
+    {
+      "dato": "2026-12-17",
+      "forhold": "#2593",
+      "hva": "U-8 og U-9: fristen og siden for forholdet følger de samme prinsippene, uten egen prototype."
+    },
+    {
+      "dato": "2026-12-17",
+      "forhold": "#2599",
+      "hva": "Forløpet er kjørbart med stegene fra BF-44 og varselet om justering av enhetsprisene i brev 5. D-1, D-4 og D-5 er kontroller ved det tomme sporet, etter svaret og etter varselet."
+    },
+    {
+      "dato": "2026-12-17",
+      "forhold": "#2599",
+      "hva": "U-7: datoen heter «Klar over utgiftene ved produktivitetstap», som i U-2 i BF-48. Antallet i hodet på tidslinja teller ikke fristene, og plasseringen og skriftstørrelsene er Vardens, ikke skissens."
+    },
+    {
+      "dato": "2026-12-17",
+      "forhold": "#2628",
+      "hva": "U-3: varselet etter punkt 34.1.3, 34.3.3 eller 34.4 som er det første varselet etter punkt 34.1.2, står også som «Varsel om vederlagsjustering» med samme brev. Ved te-har-sendt-varselet er det varselet i brev 5, ikke kravet i brev 2."
+    },
+    {
+      "dato": "2026-12-17",
+      "forhold": "#2601",
+      "hva": "U-9: påberopelsen står som varsel etter punkt 32.2 i tidslinja der punktet gjelder etter kategorien (svar B)."
+    }
+  ],
+  "steg": [
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-02"
+    },
+    {
+      "handling": "krav",
+      "spor": "forhold",
+      "hovedkategori": "svikt",
+      "underkategori": "grunnforhold",
+      "dato": "2026-09-29",
+      "navn": "K-g1",
+      "utdypning": "Grunnen er leire der rapporten viste fjell."
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-05"
+    },
+    {
+      "handling": "varsel",
+      "spor": "frist",
+      "navn": "V-f"
+    },
+    {
+      "handling": "varsel",
+      "spor": "vederlag",
+      "navn": "V-v"
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-12"
+    },
+    {
+      "handling": "brev",
+      "navn": "A",
+      "svar": [
+        {
+          "spor": "forhold",
+          "navn": "S-gA",
+          "resultat": "godkjent",
+          "utdypning": "Byggherren er enig i at grunnen avviker fra rapporten."
+        }
+      ]
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-19"
+    },
+    {
+      "handling": "krav",
+      "spor": "frist",
+      "frister": [
+        {
+          "frist_id": 1,
+          "dager": 10
+        }
+      ],
+      "navn": "K-f1",
+      "utdypning": "Pelingen tar lengre tid."
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "kravposter": [
+        {
+          "belop": 120000
+        }
+      ],
+      "navn": "K-v1"
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-26"
+    },
+    {
+      "handling": "brev",
+      "navn": "B",
+      "svar": [
+        {
+          "spor": "frist",
+          "navn": "S-fB",
+          "varsel_i_tide": true,
+          "spesifisering_i_tide": true,
+          "hindring": true,
+          "frister": [
+            {
+              "dager": 4
+            }
+          ],
+          "akseptfrist": "2027-01-15",
+          "utdypning": "Byggherren regner med færre dager."
+        }
+      ]
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-28"
+    },
+    {
+      "handling": "brev",
+      "navn": "C",
+      "svar": [
+        {
+          "spor": "vederlag",
+          "navn": "S-vC",
+          "varslet_i_tide": true,
+          "kravposter": [
+            {
+              "post": "P1",
+              "vurdering": "delvis",
+              "godkjent_belop": 60000
+            }
+          ],
+          "utdypning": "Byggherren godtar en del av beløpet."
+        }
+      ]
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-10-30"
+    },
+    {
+      "handling": "innlegg",
+      "part": "TE",
+      "gjelder": "B",
+      "navn": "I1",
+      "tittel": "Dagene i fremdriftsplanen",
+      "utdypning": "Vi viser til brevet."
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-11-03"
+    },
+    {
+      "handling": "innlegg",
+      "part": "BH",
+      "gjelder": "I1",
+      "navn": "I2",
+      "tittel": "Kritisk linje",
+      "utdypning": "Vi viser til brevet."
+    },
+    {
+      "handling": "registrert_brev",
+      "part": "BH",
+      "sporene": [
+        "frist"
+      ],
+      "sendt": "2026-11-02",
+      "korrespondansetype": "moetereferat",
+      "beskrivelse": "Referat fra byggemøte 11",
+      "navn": "R1"
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-11-09"
+    },
+    {
+      "handling": "krav",
+      "spor": "frist",
+      "frister": [
+        {
+          "frist_id": 1,
+          "dager": 14
+        }
+      ],
+      "navn": "K-f2",
+      "utdypning": "Pelingen tar lengre tid."
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-11-16"
+    },
+    {
+      "handling": "brev",
+      "navn": "D",
+      "svar": [
+        {
+          "spor": "frist",
+          "navn": "S-fD",
+          "varsel_i_tide": true,
+          "spesifisering_i_tide": true,
+          "hindring": true,
+          "frister": [
+            {
+              "dager": 6
+            }
+          ],
+          "akseptfrist": "2027-01-15",
+          "utdypning": "Byggherren regner med færre dager."
+        }
+      ]
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-11-18"
+    },
+    {
+      "handling": "korrigering",
+      "navn": "KO",
+      "dato": "2026-09-28"
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-11-23"
+    },
+    {
+      "handling": "registrert_brev",
+      "part": "TE",
+      "sporene": [
+        "frist"
+      ],
+      "sendt": "2026-11-20",
+      "korrespondansetype": "e_post",
+      "beskrivelse": "Revidert fremdriftsplan",
+      "navn": "R2"
+    },
+    {
+      "handling": "innlegg",
+      "part": "TE",
+      "gjelder": "D",
+      "navn": "I3",
+      "tittel": "Revidert fremdriftsplan",
+      "utdypning": "Vi viser til brevet."
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-11-30"
+    },
+    {
+      "handling": "innlegg",
+      "part": "BH",
+      "gjelder": "I3",
+      "navn": "I4",
+      "tittel": "Merknader til fremdriftsplanen",
+      "utdypning": "Vi viser til brevet."
+    },
+    {
+      "handling": "registrert_brev",
+      "part": "BH",
+      "sporene": [
+        "frist"
+      ],
+      "sendt": "2026-11-27",
+      "korrespondansetype": "moetereferat",
+      "beskrivelse": "Referat fra byggemøte 13",
+      "navn": "R3"
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-12-07"
+    },
+    {
+      "handling": "krav",
+      "spor": "frist",
+      "frister": [
+        {
+          "frist_id": 1,
+          "dager": 18
+        }
+      ],
+      "navn": "K-f3",
+      "utdypning": "Pelingen tar lengre tid."
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "kravposter": [
+        {
+          "post": "P1",
+          "belop": 150000
+        }
+      ],
+      "navn": "K-v2"
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-12-14"
+    },
+    {
+      "handling": "brev",
+      "navn": "E",
+      "svar": [
+        {
+          "spor": "frist",
+          "navn": "S-fE",
+          "varsel_i_tide": true,
+          "spesifisering_i_tide": true,
+          "hindring": true,
+          "frister": [
+            {
+              "dager": 8
+            }
+          ],
+          "akseptfrist": "2027-01-15",
+          "utdypning": "Byggherren regner med færre dager."
+        }
+      ]
+    },
+    {
+      "handling": "innlegg",
+      "part": "TE",
+      "gjelder": "E",
+      "navn": "I5",
+      "tittel": "Dagene ved kritisk linje",
+      "utdypning": "Vi viser til brevet."
+    },
+    {
+      "handling": "tiden_gaar",
+      "til": "2026-12-21"
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "kravposter": [
+        {
+          "post": "P1",
+          "belop": 160000
+        }
+      ],
+      "navn": "K-v3"
+    },
+    {
+      "handling": "krav",
+      "spor": "frist",
+      "frister": [
+        {
+          "frist_id": 1,
+          "dager": 20
+        }
+      ],
+      "navn": "K-f4",
+      "utdypning": "Pelingen tar lengre tid."
+    }
+  ],
+  "kontrollpunkter": [
+    {
+      "id": "alt",
+      "etter": 40,
+      "beskrivelse": "Alt er sendt.",
+      "part": "BH",
+      "kontroller": [],
+      "forstaaelse": []
+    },
+    {
+      "id": "te",
+      "etter": 40,
+      "beskrivelse": "Alt er sendt.",
+      "part": "TE",
+      "kontroller": [],
+      "forstaaelse": []
+    }
+  ]
+}

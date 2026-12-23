@@ -1,0 +1,23 @@
+--- a/src/lib/components/varden/datoene.ts
++++ b/src/lib/components/varden/datoene.ts
+@@ -62,6 +62,12 @@
+       siste('trekk', s),
+     ]),
+   ]);
++  const falt = (b: Brevet) => {
++    const ider = Object.keys(u.elementer).filter((id) => u.elementer[id]?.hendelse === b.id);
++    const f = ider.map((id) => u.bortfall[id]).find((x) => x);
++    const i = f && alle.find((x) => x.id === f.dokument);
++    return f && i ? { tillegg: b.art === 'krav' ? `Trukket i ${brevref(i)}` : undefined } : {};
++  };
+   const oppgitte: Datolinje[] = [
+     ...datoopplysningene(u),
+     ...(spor === 'vederlag'
+@@ -108,6 +114,7 @@
+             ? TIDSLINJE.registrert(b.lagtTilAv, b.registrert)
+             : TIDSLINJE.sendt(b.avsender, b),
+         hoved: hoved.has(b.id),
++        ...falt(b),
+       };
+     }),
+   ].sort((a, b) => a.naar.slice(0, 10).localeCompare(b.naar.slice(0, 10)));

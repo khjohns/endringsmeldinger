@@ -25,6 +25,7 @@
   import Skjemasteg from './Skjemasteg.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2 } from './datoene';
   import { nyVersjonAvPaaberopelsen, type Versjonsvalg } from './kommandoer';
   import { brevetVedSiden } from './medie.svelte';
   import { brevene, datoerISporet } from './lesing';
@@ -194,7 +195,7 @@
       <div class="stoette kolonnegruppe">
         <!-- Panelet har bare stegviseren og stempelet, som står over arket under 1181 px. -->
         {#if !side.smal}<Panelramme stegene onkontroll={tilForhaandsvisningen} />{/if}
-        <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'forhold')} aapen={false} />
+        <Tidslinje linjer={datolinjene2(u, 'forhold', kjernesak.regler)} brev={sporbrev} datoer={datoerISporet(u, 'forhold')} aapen={false} />
       </div>
     {/if}
   {/snippet}

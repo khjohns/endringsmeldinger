@@ -31,6 +31,7 @@
   import { fraLista, type Mangel } from './mangler';
   import { sendeflyt } from './sendeflyt.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2, fristlinjene } from './datoene';
   import Tekstomraade from './Tekstomraade.svelte';
   import { brevene, datoerISporet } from './lesing';
   import {
@@ -62,7 +63,11 @@
     verdien,
     type SvaretUtenfor,
   } from './svaretutenfor';
-  import { dagensDato } from './tekster';
+  import { dagensDato, dato } from './tekster';
+  import { dager } from '#kjerne/frosset/tekst.ts';
+  import { fristtabellen } from './lesing';
+  import { gjeldendeFrist, nyFrist } from './fristoversikt';
+  import { betegnelsen, innholdIFristen } from '#kjerne/spor/frist/format.ts';
 
   let {
     kjernesak,
@@ -203,6 +208,17 @@
         : 'krav'
       : null
   );
+  const kontraktsfristene = $derived.by(() => {
+    if (spor !== 'frist' || !u.spor.frist.gjeldendeKrav) return [];
+    const tabell = fristtabellen(kjernesak);
+    return innholdIFristen(u.spor.frist.gjeldendeKrav).frister.flatMap((f) => {
+      const g = f.frist_id === undefined ? null : gjeldendeFrist(f.frist_id, tabell);
+      const ny = nyFrist(g, f.dager);
+      return ny && g?.art === 'kjent'
+        ? [{ noekkel: f.id, naar: g.dato, hva: betegnelsen(f), kilde: `krevd forlenget ${dager(f.dager)}, til ${dato(ny)}`, krevd: false }]
+        : [];
+    });
+  });
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
   const datoer = $derived(datoerISporet(u, spor));
 
@@ -502,7 +518,7 @@
       levende
     />
   {/snippet}
-  {#snippet tidslinje()}<Tidslinje brev={sporbrev} {datoer} />{/snippet}
+  {#snippet tidslinje()}<Tidslinje brev={sporbrev} {datoer} linjer={datolinjene2(u, spor, kjernesak.regler)} frister={[...kontraktsfristene, ...fristlinjene(u, spor)]} utfylt={lagtTil ? [] : [{ naar: dagensDato(), hva: 'Svaret sendes', kilde: 'I dag når du sender' }]} />{/snippet}
 
   {#if lagfeil}<Melding art="feil">{SKJEMA.lagfeil}</Melding>{/if}
   {#if stopp !== null}

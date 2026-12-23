@@ -60,6 +60,7 @@
   import Linjefelt from './Linjefelt.svelte';
   import Oppgjoersfelt from './Oppgjoersfelt.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2 } from './datoene';
   import Valg from './Valg.svelte';
   import { beloepet } from './kommandoer';
   import { vedleggskart, type VedleggForNySak } from './nysak';
@@ -1347,7 +1348,7 @@
     </Kravpunkter>
   {/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
+    <Tidslinje linjer={datolinjene2(u, 'vederlag', kjernesak.regler)} brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
   {/snippet}
 
   <Spoersmaal

@@ -15,6 +15,7 @@
   import Linjefelt from './Linjefelt.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2 } from './datoene';
   import { innlegget, type Innleggsvalg } from './kommandoer';
   import { brevene, datoerISporet, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
@@ -116,7 +117,7 @@
 >
   {#snippet panel()}{/snippet}
   {#snippet tidslinje()}
-    <Tidslinje brev={sporbrev} datoer={datoerISporet(u, spor)} aapen={false} />
+    <Tidslinje linjer={datolinjene2(u, spor, kjernesak.regler)} brev={sporbrev} datoer={datoerISporet(u, spor)} aapen={false} />
   {/snippet}
 
   <div class="felter">

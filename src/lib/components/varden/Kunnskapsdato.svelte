@@ -15,6 +15,7 @@
   import Datobrev from './Datobrev.svelte';
   import Sendeknapp from './Sendeknapp.svelte';
   import Tidslinje from './Tidslinje.svelte';
+  import { datolinjene2 } from './datoene';
   import { kunnskapsdatoen, type Korrigeringsvalg } from './kommandoer';
   import { brevMedElement, brevene, datoerISporet, sisteKunnskapsdatoen } from './lesing';
   import { KUNNSKAPSDATO, OPPGITT, dagensDato } from './tekster';
@@ -109,7 +110,7 @@
   <Sendeknapp {flyt} onclick={seBrevet}>{KUNNSKAPSDATO.seBrevet}</Sendeknapp>
 {/snippet}
 {#snippet tidslinje()}
-  <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
+  <Tidslinje linjer={datolinjene2(u, 'vederlag', kjernesak.regler)} brev={sporbrev} datoer={datoerISporet(u, 'vederlag')} {utfylt} />
 {/snippet}
 
 <Datobrev
