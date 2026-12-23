@@ -416,11 +416,11 @@ async function svarer(url: string) {
   }
 }
 
-/** Miljøet uten de ekte Catenda- og Entra-variablene i skyøkta. */
+/** Miljøet uten de ekte Catenda-variablene i skyøkta. */
 function rentMiljoe(): NodeJS.ProcessEnv {
   return Object.fromEntries(
     Object.entries(process.env).filter(
-      ([k]) => !/^(CATENDA_|ENTRA_|AUTH_|KOE_DATALAG|DISABLE_AUTH)/.test(k)
+      ([k]) => !/^(CATENDA_|AUTH_|KOE_DATALAG|DISABLE_AUTH)/.test(k)
     )
   );
 }
