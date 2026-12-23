@@ -224,10 +224,10 @@ mangler = "Ingenting for punkt 8, 10, 12 og 18. Varden åpner skjemaene for korr
 [[handling]]
 id = "U8"
 navn = "Godkjenning med fullmakt"
-part = "BH"
+part = "TE og BH"
 spor = []
-kilde = ["GFK-U2", "GFK-U14", "GFK-U34", "OV-U80"]
-finnes = "Ikke et utsagn til motparten. Byggherrens organisering av fullmakten."
+kilde = ["GFK-U2", "GFK-U14", "GFK-U34", "GFK-U45", "GFK-U46", "OV-U80"]
+finnes = "Ikke et utsagn til motparten. Partens organisering av fullmakten. Påminnelsen til godkjenneren er en e-post og en del av denne raden (GFK-U46)."
 form = "Ingen."
 naar = "Før første ekte sak etter gjeldende vedtak."
 tilstander = "Ingen."
@@ -235,7 +235,7 @@ status = "naa"
 noekler = []
 kommandoer = []
 skjema = []
-mangler = "Ruten i serveren og skjemaet. Datalaget finnes (K5)."
+mangler = "Ruten i serveren og skjemaet. Datalaget finnes for byggherren (K5). Totalentreprenørens godkjenning og påminnelsen mangler."
 
 [[handling]]
 id = "U10"

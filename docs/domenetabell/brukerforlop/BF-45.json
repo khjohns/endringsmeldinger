@@ -280,6 +280,13 @@
             "VS-U15",
             "MM-U25"
           ]
+        },
+        {
+          "tekst": "TE ser kommentarene fra saken i Catenda på siden, skilt fra brevene, og forstår at en kommentar ikke er et brev i løsningen. Bygges i #1627.",
+          "kilde": [
+            "OV-U145",
+            "OV-U123"
+          ]
         }
       ]
     },
@@ -387,6 +394,11 @@
       "dato": "2026-12-06",
       "forhold": "#2720, LV-U95",
       "hva": "Den nye kravversjonen har forbeholdet sist i skjemaet og brevet, og ikke feltet «Ditt standpunkt til svaret i brev …» (LV-U74, LV-U95)."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "OV-U145, #1627",
+      "hva": "Kommentarene i Catenda skal vises på siden. Bygges i #1627."
     }
   ],
   "prototype": {

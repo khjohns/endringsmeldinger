@@ -389,11 +389,12 @@
           ]
         },
         {
-          "tekst": "TE ser at en ny versjon av påberopelsen har samme hjemmel, og at trekket av påberopelsen også trekker kravene om vederlag og frist (T-6).",
+          "tekst": "TE ser at en ny versjon av påberopelsen har samme hjemmel, og at trekket av påberopelsen også trekker kravene om vederlag og frist (T-6). Saken vises da som avsluttet, men TE kan ta den opp igjen ved å påberope forholdet på nytt (D-13).",
           "kilde": [
             "GR-U22",
             "GR-U1",
-            "KA-U51"
+            "KA-U51",
+            "OV-U144"
           ]
         },
         {
@@ -402,7 +403,8 @@
             "HF-U29",
             "LV-U73",
             "EO-U49",
-            "MM-U34"
+            "MM-U34",
+            "OV-U146"
           ]
         },
         {
@@ -539,6 +541,11 @@
       "dato": "2026-12-22",
       "forhold": "GR-U47, #1065, #3153",
       "hva": "BH viser ikke lenger til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist (D-10). Forståelsen ved «bh-har-mottatt-paaberopelsen» sier det, og D-15 er utgått."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "OV-U144, #3314",
+      "hva": "Et trekk eller et godtatt avslag sperrer ikke saken. TE kan påberope forholdet på nytt. Bygges i #3314."
     }
   ]
 }

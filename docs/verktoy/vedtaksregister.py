@@ -1615,7 +1615,7 @@ def mot_grunnlag(
     for id_, gammel in gamle_nye.items():
         if id_ not in naa:
             feil.append(f"{id_}: posten er fjernet fra registeret")
-        elif _innholdet(gammel) != _innholdet(naa[id_]):
+        elif _innholdet(gammel) != _innholdet(naa[id_]) and not _felt_rettet(id_, gammel, naa[id_]):
             feil.append(
                 f"{id_}: spørsmålet, alternativene, svaret eller et annet felt enn folge, "
                 "forholdene og klassen er endret etter merge"
@@ -1629,6 +1629,28 @@ def _innholdet(post: dict) -> dict:
     """Feltene i en ny post som står etter merge. `folge` kan endres, og klassen kan rettes
     etter en uavhengig kontroll (svar 8 04.11 i #1534)."""
     return {k: v for k, v in post.items() if k not in KLASSEFELT | {"folge", "forhold"}}
+
+
+# Feltet oppdragsgiver har bestemt at en merget post skal få rettet, med sjekksummen (SHA-256) av
+# den nye teksten og kilden. Unntaket gjelder bare den ene teksten i det ene feltet.
+FELT_RETTET_ETTER_MERGE = {
+    "lv-u44": (
+        "sporsmal",
+        "33d940b1e8df7e20ebf2a6f3c391dda8d763435ee76baee0bbfd3d2d7f772a60",
+        "svar 35 23.12, #1540",
+    ),
+}
+
+
+def _felt_rettet(id_: str, gammel: dict, naa: dict) -> bool:
+    """Det eneste som er endret i posten, er feltet i FELT_RETTET_ETTER_MERGE, og det har den
+    bestemte teksten."""
+    if id_.lower() not in FELT_RETTET_ETTER_MERGE:
+        return False
+    felt, sjekksum, _ = FELT_RETTET_ETTER_MERGE[id_.lower()]
+    foer, etter = _innholdet(gammel), _innholdet(naa)
+    endret = {k for k in foer.keys() | etter.keys() if foer.get(k) != etter.get(k)}
+    return endret == {felt} and hashlib.sha256(etter.get(felt, "").encode()).hexdigest() == sjekksum
 
 
 # Forhold oppdragsgiver har bestemt at en merget post skal få, som (posten, arten, vedtaket),

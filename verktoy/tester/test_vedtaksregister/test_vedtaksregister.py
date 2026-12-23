@@ -11,6 +11,7 @@ mangler, også i CI. De kjøres lokalt før en PR som fører et vedtak (#424).
 
 import copy
 import datetime
+import hashlib
 import os
 import pathlib
 
@@ -689,6 +690,26 @@ def test_en_merget_ny_post_har_ledig_id_og_kan_bare_endre_folge(
     assert vr.mot_grunnlag(grunnregister, gammel_plan, merget) == [
         "XX-U1: posten er fjernet fra registeret"
     ]
+
+
+def test_et_felt_oppdragsgiver_har_bestemt_kan_rettes_etter_merge(grunnregister, monkeypatch):
+    """Svar 35 23.12 i #1540: unntaket gjelder bare den ene teksten i det ene feltet."""
+    merget = med(grunnregister, ny_post())
+    gammel_plan = vr.logisk(merget)
+
+    def feilene(**felt):
+        endret = copy.deepcopy(merget)
+        endret["gruppe"][0]["vedtak"][-1].update(felt)
+        return vr.mot_grunnlag(endret, gammel_plan, merget)
+
+    rettet = "Den rettede teksten"
+    assert len(feilene(sporsmal=rettet)) == 1
+    sjekksum = hashlib.sha256(rettet.encode()).hexdigest()
+    monkeypatch.setattr(vr, "FELT_RETTET_ETTER_MERGE", {"xx-u1": ("sporsmal", sjekksum, "#1")})
+    assert feilene(sporsmal=rettet) == []
+    assert len(feilene(sporsmal="En annen tekst")) == 1
+    assert len(feilene(svar="«B»")) == 1
+    assert len(feilene(sporsmal=rettet, svar="«B»")) == 1
 
 
 def test_ns_8407_kan_leses_fra_den_private_kilden():
