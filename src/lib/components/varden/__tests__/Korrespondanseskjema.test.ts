@@ -21,6 +21,7 @@ import {
 import { KJERNE } from '#kjerne/versjon.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import Korrespondanseskjema from '#lib/components/varden/Korrespondanseskjema.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
 import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
@@ -105,6 +106,7 @@ async function skjemaet(journal: Journalrad[], part: Part, spor: Spor) {
   const lagtTil: string[] = [];
   render(Korrespondanseskjema, {
     kjernesak,
+    grense: utkastgrensen(kjernesak),
     u: kjernesak.utledning!,
     spor,
     onneste: (k: string) => neste.push(k),
@@ -368,6 +370,7 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
     let lagtTil = false;
     render(Fristkrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: () => {
         throw new Error('Et krav lagt til går ikke til brevkontrollen');
@@ -403,6 +406,7 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
     const { kjernesak, tilServeren } = await saken(medVederlag, 'TE');
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: () => {
         throw new Error('Et krav lagt til går ikke til brevkontrollen');
@@ -434,6 +438,7 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
     expect(klarOver.dato).toBe('2026-10-01');
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: () => {},
       onforkast: () => {},
@@ -732,6 +737,7 @@ describe('vederlagskravet lagt til, sendt før det registrerte varselet etter pu
     const { kjernesak } = await saken(medVarselet, 'TE');
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: () => {},
       onforkast: () => {},
@@ -770,6 +776,7 @@ describe('vederlagskravet lagt til, sendt før det registrerte varselet etter pu
     const { kjernesak } = await saken(medDatoen, 'TE');
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: () => {},
       onforkast: () => {},
@@ -967,6 +974,7 @@ describe('avsenderen og varslene i korrespondansen lagt til (BF-49)', () => {
     const { kjernesak, tilServeren } = await saken(journal, 'TE');
     render(Korrespondanseskjema, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       spor: 'vederlag',
       valg: {

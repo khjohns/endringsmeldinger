@@ -56,7 +56,6 @@
     type Kjernevedlegg,
     type Utfylling,
     type VedleggForNySak,
-    vedleggsgrense,
     vedleggskart,
   } from './nysak';
   import { NYSAK, dagensDato, haerdet, punkt } from './tekster';
@@ -105,6 +104,8 @@
     /** Saken påberopelsen sendes i, og brevkontrollen i den. `onsendt` brukes ikke da. */
     saken?: {
       kjernesak: Kjernesakkontekst;
+      /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+      grense: VedleggForNySak;
       u: Utledning;
       onbrevkontroll: (k: TilBrevkontrollen & { vedlegg: ReturnType<typeof vedleggskart> }) => void;
     } | null;
@@ -141,9 +142,7 @@
       ? utkastetsHode(saken.u, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.iSaken.tittel)
       : utkastetsHode(null, valgt ? paaberopelsenAv(valgt.navn) : NYSAK.tittel, true)
   );
-  const vedleggsgrensen = $derived(
-    saken ? vedleggsgrense((fil) => saken.kjernesak.lastOppVedlegg(fil)) : vedleggForNySak!
-  );
+  const vedleggsgrensen = $derived(saken ? saken.grense : vedleggForNySak!);
   const iDag = dagensDato();
   // Panelet og tidslinja står fast når de får plass i vinduet, som panelet i vederlagssvaret.
   // Ellers står bare panelet fast, og tidslinja ruller under det (oppdragsgiver 02.11).

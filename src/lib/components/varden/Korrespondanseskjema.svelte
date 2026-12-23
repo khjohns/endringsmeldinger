@@ -43,7 +43,7 @@
   import { manglerIRadene, type Varselrad } from './varselrader';
   import { brevet, sisteKunnskapsdatoen } from './lesing';
   import { fraLista, type Mangel } from './mangler';
-  import { vedleggsgrense, vedleggskart } from './nysak';
+  import { vedleggskart, type VedleggForNySak } from './nysak';
   import {
     dagensDato,
     KORRESPONDANSEN,
@@ -56,6 +56,7 @@
 
   let {
     kjernesak,
+    grense,
     u,
     spor,
     valg = $bindable(tomtLagtTil(spor)),
@@ -66,6 +67,8 @@
     onavbryt,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     /** Sporet skjemaet er åpnet fra, som kravet, svaret og aksepten gjelder. */
     spor: Spor;
@@ -84,7 +87,6 @@
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
 
-  const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
   const iDag = dagensDato();
   // G-1: kjernen tilbyr kategoriene for datoen og avsenderen. Før datoen er oppgitt, leses tilbudet
   // på dagen i dag, og før avsenderen er valgt, som parten selv (U-2); kjernen avviser ved sendingen.

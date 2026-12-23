@@ -22,6 +22,7 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
@@ -164,6 +165,7 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     const { kjernesak, tilServeren } = await saken(medVederlagskravene);
     render(Vederlagskrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       ...(valg ? { valg } : {}),
       onbrevkontroll: ingenKontroll,
@@ -339,6 +341,7 @@ describe('fristkravet sendt før det siste kravet i sporet (OV-U118)', () => {
     const { kjernesak, tilServeren } = await saken(medFristkravene);
     render(Fristkrav, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: ingenKontroll,
       onforkast: () => {},

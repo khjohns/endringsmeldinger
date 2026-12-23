@@ -36,6 +36,7 @@ import {
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
 import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
 import {
@@ -104,6 +105,7 @@ async function kravskjemaet(
   const sendt: TilBrevkontrollen[] = [];
   render(Fristkrav, {
     kjernesak,
+    grense: utkastgrensen(kjernesak),
     u: kjernesak.utledning!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
