@@ -72,7 +72,7 @@ versjon av kravet.
 | EP-21 | Vinterarbeid gjelder også en annen sak | Varselet sendes eller registreres i hver sak. Innsigelsen i den ene saken gjelder ikke i den andre | VS-U96, beslutningsdelen. Lesning |
 | EP-32 | 1. november legges et eldre krav av 5. oktober til. Det krever justering for P1 på grunn av stein | Det eldre kravet er varselet om stein for P1. Byggherren må ta stilling til om innsigelsen av 18. oktober også gjelder det | VS-U137 punkt 5 og 6. Lesning |
 | EP-33 | Som EP-32, men det eldre kravet oppgir bare vinterarbeid som grunn | Det eldre kravet er varselet om vinterarbeid, ikke om stein. Innsigelsen mot stein står ikke mot det | VS-U134, VS-U135. Lesning |
-| EP-34 | Som EP-32, og totalentreprenøren retter så datoen for det eldre kravet til 17. oktober, så kravet av 16. oktober igjen er varselet om stein | Innsigelsen står, med datoen 18. oktober | VS-U134, MM-U64. Lesning |
+| EP-34 | Som EP-32, og totalentreprenøren retter så datoen for det eldre kravet til 17. oktober, så kravet av 16. oktober igjen er varselet om stein | Innsigelsen står, med datoen 18. oktober. Varselet er igjen det byggherren gjorde innsigelse mot | VS-U134, VS-U137 punkt 5. Lesning |
 
 ### Grunnen og enhetsprisen i kravet
 

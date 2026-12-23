@@ -13438,14 +13438,16 @@ til dem i andre poster gjelder F1, også «der VS-U3 sier det» i VS-U96 punkt 3
 
 ##### <a id="samlevedtak-innsigelsen"></a>Samlevedtaket for innsigelsen mot et varsel (VS-U137)
 
-Teksten under er samlevedtaket [VS-U137](#vs-u137), etter svarene fra oppdragsgiver 23.12 (#3414, #3324).
-Det samler VS-U119, VS-U120, VS-U128, VS-U130, VS-U131, VS-U132 og VS-U133, og overtar punkt 7, 9, 12, 34
-og 37 i [VS-U96](#vs-u96) for innsigelsen. **Der postene det samler, eller de punktene i VS-U96, sier noe
+Teksten under er samlevedtaket [VS-U137](#vs-u137), etter svarene fra oppdragsgiver 23.12 (#3414).
+Det samler VS-U119, VS-U120, VS-U128, VS-U130, VS-U131, VS-U132, VS-U133 og MM-U64, og overtar punkt 7, 9,
+12, 34 og 37 i [VS-U96](#vs-u96) for innsigelsen. **Der postene det samler, eller de punktene i VS-U96, sier noe
 annet, gjelder de ikke.** Endringene står under «Endret innhold».
 
 Samlevedtaket er et *vedtak* med designdel. Kildene står i parentes. «Svar 1» til «Svar 6» er svarene i
-[framleggingen](../vedlegg/varselmodellen-2026-12-23/framlegging.md#svarene), «Svar 1.2» er punkt 2 i svar 1,
-og «Svar 33.6.2» er [svaret i #3324](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-8009558322).
+[framleggingen](../vedlegg/varselmodellen-2026-12-23/framlegging.md#svarene), og «Svar 1.2» er punkt 2 i svar 1.
+«Å-20» og «Å-21» er svarene i #3415
+([8009777199](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8009777199) og
+[8009838298](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8009838298)).
 *Lesning* betyr at setningen er lest ut av svarene og vedtakene, og ikke er oppdragsgivers ord.
 «Innsigelsen» er byggherrens innsigelse i et svar om at et varsel kom for sent, det VS-U96 kaller påberopelsen.
 
@@ -13459,7 +13461,8 @@ og «Svar 33.6.2» er [svaret i #3324](https://github.com/khjohns/endringsmeldin
    - punkt 33.6.1: når dagene kan beregnes. Det regnes som det samme i hele saken, men hver ny versjon av
      fristkravet er et nytt varsel om dagene.
    - punkt 33.6.2: forespørselen. Den er den samme i hele saken. Varselet er her det første svaret på
-     forespørselen, og et senere fristkrav er ikke et nytt svar på den. (Svar 33.6.2)
+     forespørselen, enten det er et krav med dager eller en begrunnelse uten dager. Et senere fristkrav er
+     ikke et nytt svar på den. ([VS-U140](#vs-u140); VS-U88 punkt 9; lesning)
    - punkt 34.3.3 første ledd: grunnen til justeringen. Den er ny når totalentreprenøren oppgir en ny, og
      ukjent når totalentreprenøren ikke har oppgitt den.
    - punkt 34.4: arbeidet. Det er det samme for den samme kravposten, og ukjent for en ny kravpost.
@@ -13478,8 +13481,9 @@ og «Svar 33.6.2» er [svaret i #3324](https://github.com/khjohns/endringsmeldin
    - Er varselet nytt, og det fristen regnes fra, er nytt eller ukjent, gjelder innsigelsen ikke det nye.
      Løsningen viser den med datoen.
 6. Regelen er den samme når kravet eller kravposten kommer i ny versjon, når den er trukket eller falt bort
-   og sendes på nytt, når totalentreprenøren velger et annet varsel, og når et eldre brev legges til og blir
-   varselet. (Svar 2; VS-U132 punkt 5; lesning) Er påberopelsen trukket, kan varslene fra før trekket ikke
+   og sendes på nytt, når totalentreprenøren velger et annet varsel, når et eldre brev legges til og blir
+   varselet, og når totalentreprenøren retter en dato så et annet brev blir varselet. (Svar 2; Å-21; VS-U132
+   punkt 5; for det eldre brevet: lesning) Er påberopelsen trukket, kan varslene fra før trekket ikke
    vises til, og innsigelsen gjelder ikke det nye. (OV-U148; KA-U51 punkt 4; VS-U130; lesning)
 7. Etter punkt 34.4 gjelder innsigelsen ikke en kravpost som sto i kravet med det varselet, når byggherren
    bare gjorde innsigelse for en annen kravpost. Byggherren blir ikke spurt om den. (VS-U132 punkt 2; VS-U133)
@@ -13487,9 +13491,7 @@ og «Svar 33.6.2» er [svaret i #3324](https://github.com/khjohns/endringsmeldin
    lagt til, bare nevner en annen kravpost og ikke sier at innsigelsen er avgrenset til den. Byggherren tar
    stilling i neste svar. (Svar 6) Godtar totalentreprenøren svaret før det er avklart, er enigheten om den
    kravposten uten innsigelsen. (VS-U132 punkt 4; lesning)
-9. Innsigelsen om at svaret på forespørselen etter punkt 33.6.2 kom for sent, står også mot et nytt
-   fristkrav når kravet som var svaret, er trukket. Brevet med svaret på det nye kravet viser til brevet
-   innsigelsen først sto i. (Svar 33.6.2)
+9. Innsigelsen om at svaret på forespørselen etter punkt 33.6.2 kom for sent, følger [VS-U140](#vs-u140).
 
 ###### C. Når byggherren må ta stilling
 
@@ -13502,7 +13504,9 @@ og «Svar 33.6.2» er [svaret i #3324](https://github.com/khjohns/endringsmeldin
     gjelder den, og den er ikke gitt opp for det den alt gjaldt. (VS-U132 punkt 3) Etter de andre
     bestemmelsene sier byggherren at varselet kom i tide, og da er innsigelsen gitt opp. (VS-U128) Rettes
     datoen senere, må en innsigelse som er gitt opp, fremsettes på nytt med ny dato. (VS-U128)
-13. Et sendt brev står uendret. Innsigelsen regnes mot det nye først i det neste svaret. (VS-U128; VS-U131)
+13. Et sendt brev står uendret. Byggherren tar først stilling til det nye i det neste svaret. (VS-U128;
+    VS-U131) Om et svar som er lagt til, er sendt før en retting, regnes etter dagen det ble sendt. Et svar
+    sendt fra løsningen regnes etter rekkefølgen i saken. (MM-U64)
 
 ###### D. Et svar som legges til
 
@@ -13532,20 +13536,19 @@ og «Svar 33.6.2» er [svaret i #3324](https://github.com/khjohns/endringsmeldin
     bekreftelsen. (Lesning)
 20. Legger byggherren til et eldre brev med en innsigelse etter at enighet er registrert, sletter ikke
     løsningen enigheten. Den viser brevet ved siden av og sier ikke at innsigelsen er gitt opp. (Svar 1.5)
+21. Er partene ikke enige når byggherren legger til det eldre brevet, blir byggherren spurt, og det er fylt ut
+    på forhånd at innsigelsen står. Resultatet er det samme som når svaret legges til etter brevet, så
+    rekkefølgen har ikke noe å si. (Å-20)
 
 ###### F. Kravpostene i et krav som sendes på nytt
 
-21. Sender totalentreprenøren et vederlagskrav på nytt, kan totalentreprenøren ta med én eller flere av
+22. Sender totalentreprenøren et vederlagskrav på nytt, kan totalentreprenøren ta med én eller flere av
     kravpostene fra et tidligere krav med samme betegnelse, også i en senere versjon. Det gjelder enten
     kravet er trukket eller falt bort. Det byggherren har sagt om varselet for kravposten, følger den når den
     viser til det samme varselet etter den samme bestemmelsen. (VS-U132 punkt 1)
 
 ###### Ikke avgjort
 
-- **[Å-20](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md#å-20):** om byggherren får spørsmålet
-  når et eldre brev med en innsigelse legges til før partene er enige.
-- **[Å-21](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md#å-21):** om byggherren tar stilling på
-  nytt når en rettet dato gjør et annet brev til varselet. [MM-U64](#mm-u64) gjelder til det er avgjort.
 - **Et nytt hinder senere fra det samme forholdet (punkt 33.4):** Innsigelsen står etter punkt 5. Kontrakten
   sier ikke uttrykkelig hva fristen regnes fra.
 
@@ -13583,8 +13586,9 @@ og «Svar 33.6.2» er [svaret i #3324](https://github.com/khjohns/endringsmeldin
   innsigelsen står. (Punkt 19)
 - **E11 OV-U115 punkt 25:** En innsigelse som står, hindrer enighet uten aksept også når svaret ikke nevner
   den. (Punkt 3 og 18)
-- **E12 VS-U88 punkt 9:** Regelen gjelder også når et fristkrav, og ikke en begrunnelse, var svaret på
-  forespørselen, og når det er trukket. (Punkt 9)
+- **E12 MM-U64:** Innsigelsen står ikke lenger av seg selv når en rettet dato gjør et annet brev til varselet.
+  Byggherren tar stilling. Svarer byggherren ja, står den med den første datoen, som før. Det gjelder alle
+  bestemmelsene. (Punkt 5, 6 og 11)
 
 **Lagrede svar leses som før** (MM-U50). Endringene gjelder nye svar.
 '''
@@ -19421,11 +19425,11 @@ forkastet = true
 id = "VS-U137"
 dato = 2026-12-23
 hvem = "oppdragsgiver"
-kilde = ["#3414", "#3324"]
+kilde = ["#3414", "#3415"]
 klasse = "vedtak"
 designdel = "avsnittet «Designdel» i samlevedtaket"
 sporsmal = '''
-Fire spørsmål, stilt i tekst 23.12. Spørsmål 1, 2 og 6 står ordrett i [framleggingen](../vedlegg/varselmodellen-2026-12-23/framlegging.md#spørsmålene-slik-de-ble-stilt) for #3414, og spørsmålet om punkt 33.6.2 i [8009558322](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-8009558322).
+Fem spørsmål, stilt i tekst 23.12. Spørsmål 1, 2 og 6 står ordrett i [framleggingen](../vedlegg/varselmodellen-2026-12-23/framlegging.md#spørsmålene-slik-de-ble-stilt) for #3414, og Å-20 og Å-21 i #3415 ([8009777199](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8009777199) og [8009838298](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8009838298)).
 
 **Spørsmål 1**, ordrett: «Hva betyr et svar som ikke nevner innsigelsen?» Eksempelet, ordrett: «Totalentreprenøren krever 80 000 kr 26. oktober. Byggherren svarer 2. november at varselet kom for sent. 20. november godkjenner byggherren 80 000 kr i en e-post som ikke nevner varselet. Byggherren legger til e-posten, og totalentreprenøren godtar den. Hva skal løsningen registrere?» Ingen av alternativene A, B og C ble valgt til slutt. Oppdragsgiver svarte på et rettet forslag i fem punkter, stilt med spørsmålet, ordrett: «Stemmer dette med slik du ser det?»
 
@@ -19433,10 +19437,12 @@ Fire spørsmål, stilt i tekst 23.12. Spørsmål 1, 2 og 6 står ordrett i [fram
 
 **Spørsmål 6**, ordrett: «Gjelder innsigelsen P2 når e-posten bare nevner P1 (34.3.3)?» Eksempelet, ordrett: «P1 og P2 bygger på den samme grunnen, stein. Byggherren legger til en e-post som sier at varselet for P1 kom for sent. Den sier ikke noe om P2.»
 
-**Punkt 33.6.2**, stilt av orkestratoren i #3324, ordrett: «3. oktober: Byggherren ber om antall dager. 20. oktober: Totalentreprenøren krever 20 dager. 26. oktober: Byggherren sier at svaret kom for sent. 2. november: Totalentreprenøren trekker kravet. 9. november: Totalentreprenøren krever 20 dager på nytt.» Det sterkeste argumentet mot A, ordrett: «Byggherren har svarplikt på det nye kravet, og innsigelser som kommer for sent, tapes (punkt 33.7). Det kan bety at innsigelsen må gjentas.»
+**Å-20**, eksempelet, ordrett: «**2. november:** Byggherren sier i et brev at varselet kom for sent. Brevet ligger ikke i løsningen. **20. november:** Byggherren godkjenner 80 000 kr i en e-post, som legges til i løsningen. **25. november:** Byggherren legger til brevet fra 2. november. Totalentreprenøren har ikke godtatt ennå.» Ordrett: «Det som ikke er avklart, er om byggherren skal bekrefte det når brevet legges til.» Det sterkeste argumentet mot A, ordrett: «Totalentreprenøren kan ha innrettet seg etter e-posten i fem dager, og så endres det de ser.»
 
-Alternativ A var anbefalt på spørsmål 2, 6 og om punkt 33.6.2.'''
-valgt = "1 rettet, 2 A, 6 A, 33.6.2 A"
+**Å-21**, ordrett: «Står innsigelsen også mot e-posten av 4. oktober?» Eksempelet, ordrett: «**10. oktober:** Totalentreprenøren sender en e-post om regningsarbeid for graving. Den legges til og regnes som varselet. **14. oktober:** Totalentreprenøren sender en e-post til om det samme arbeidet. Den legges også til. **20. oktober:** Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt. Innsigelsen gjelder e-posten av 10. oktober. **1. november:** Totalentreprenøren oppdager feil dato på den andre e-posten. Den ble sendt 4. oktober, og er dermed det første varselet.» Det sterkeste argumentet mot A, ordrett: «Totalentreprenøren kan gjøre innsigelsen uavklart ved å rette en dato. Den er likevel ikke gitt opp, og byggherren kan svare ja med den opprinnelige datoen 20. oktober.»
+
+Alternativ A var anbefalt på spørsmål 2 og 6, Å-20 og Å-21.'''
+valgt = "1 rettet, 2 A, 6 A, Å-20 A, Å-21 A"
 svar = '''
 Oppdragsgiver 23.12, ordrett, til alternativ C på spørsmål 1: «Mulig jeg misforstår 1. i utgangspunktet følger jo innsigelsen "typen" for varselet, feks arbeidet for regning eller forhold for enhetspriser. Hvorfor må inndigelsen nevnes på nytt?» og «C passer vel også slik brev/blanketter er bygd opp. De viser jo til tidligere varsel i brev x selv om det nå sendes brev x+2? Eller tar jeg feil?»
 
@@ -19448,9 +19454,9 @@ Til forslaget om at en aksept alltid står, også når innsigelsen var gjort fø
 
 Til det rettede forslaget på spørsmål 1, ordrett: «Ja da er vi enig»
 
-Til spørsmålet om punkt 33.6.2, ordrett: «A. Argumentet mot: avhjelpes ved at blankettene viser til opprinnelig innsigelse, hvis BH svarer på siste krav»
+Til Å-20, ordrett: «A». Til Å-21, ordrett: «A».
 
-Valgt samlet: 1 rettet, 2 A, 6 A, 33.6.2 A.'''
+Valgt samlet: 1 rettet, 2 A, 6 A, Å-20 A, Å-21 A.'''
 forhold = [
   { art = "samler", vedtak = "vs-u119" },
   { art = "samler", vedtak = "vs-u120" },
@@ -19459,6 +19465,7 @@ forhold = [
   { art = "samler", vedtak = "vs-u131" },
   { art = "samler", vedtak = "vs-u132" },
   { art = "samler", vedtak = "vs-u133" },
+  { art = "samler", vedtak = "mm-u64" },
   { art = "bygger på", vedtak = "vs-u134" },
   { art = "endrer", vedtak = "vs-u96" },
   { art = "endrer", vedtak = "ov-u148" },
@@ -19470,15 +19477,15 @@ forhold = [
   { art = "snevrer inn", vedtak = "ov-u115" },
   { art = "presiserer", vedtak = "ov-u144" },
   { art = "presiserer", vedtak = "vs-u86" },
-  { art = "presiserer", vedtak = "vs-u88" },
+  { art = "presiserer", vedtak = "mm-u63" },
 ]
 folge = '''
-Teksten står under tabellen, i [Samlevedtaket for innsigelsen mot et varsel](#samlevedtak-innsigelsen). **Endrer innholdet** i VS-U119, VS-U120, VS-U128, VS-U130, VS-U131 og VS-U132, og de gjelder ikke der de sier noe annet (E1 til E6). VS-U133 står, og VS-U132 punkt 1 er tatt med uendret. Overtar VS-U96 punkt 7, 9, 12, 34 og 37 for innsigelsen (E8), og endrer OV-U148 (d) (E9), OV-U123 punkt 16 og KA-U88 punkt 10 (E10). Presiserer VS-U88 punkt 9 (E12). Forholdene i VS-U120, VS-U128 og VS-U132 til poster utenfor er ført videre. Postene er samlet og ikke opphevet, fordi koden fortsatt viser til dem. Etter svar 4 A i #1534 skal forholdet være «opphever» når innholdet endres, og det rettes i #3294 når den gamle koden er fjernet. **Lest ut av svarene, og ikke oppdragsgivers ord,** er setningene merket «lesning». Oppdragsgiver har ikke svart på det som står under «Ikke avgjort». [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md) og [tegningen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg) viser tilfellene. Teksten i samlevedtaket gjelder ved motstrid. Bygges i #3294.'''
+Teksten står under tabellen, i [Samlevedtaket for innsigelsen mot et varsel](#samlevedtak-innsigelsen). **Endrer innholdet** i VS-U119, VS-U120, VS-U128, VS-U130, VS-U131, VS-U132 og MM-U64, og de gjelder ikke der de sier noe annet (E1 til E6 og E12). VS-U133 står, og VS-U132 punkt 1 er tatt med uendret. Overtar VS-U96 punkt 7, 9, 12, 34 og 37 for innsigelsen (E8), og endrer OV-U148 (d) (E9), OV-U123 punkt 16 og KA-U88 punkt 10 (E10). Punkt 33.6.2 står i [VS-U140](#vs-u140). Forholdene i VS-U120, VS-U128, VS-U132 og MM-U64 til poster utenfor er ført videre. Postene er samlet og ikke opphevet, fordi koden fortsatt viser til dem. Etter svar 4 A i #1534 skal forholdet være «opphever» når innholdet endres, og det rettes i #3294 når den gamle koden er fjernet. **Lest ut av svarene, og ikke oppdragsgivers ord,** er setningene merket «lesning». [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md) og [tegningen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg) viser tilfellene. Teksten i samlevedtaket gjelder ved motstrid. Bygges i #3294.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "1 rettet, 2 A, 6 A, 33.6.2 A"
+navn = "1 rettet, 2 A, 6 A, Å-20 A, Å-21 A"
 tekst = '''
-Spørsmål 1: 1. Innsigelsen står til byggherren uttrykkelig gir den opp. Taushet i en e-post endrer ikke det. 2. Når byggherren legger til e-posten, er «Innsigelsen fra 2. november står» fylt ut på forhånd. Byggherren bekrefter eller gir den opp. Det er for å unngå tvil, og ikke fordi innsigelsen må gjentas. 3. Totalentreprenøren ser det før de godtar: 0 kr, eller 80 000 kr hvis varselet kom i tide. 4. Har totalentreprenøren alt godtatt e-posten på egen hånd, registrerer ikke løsningen enighet av seg selv når innsigelsen står. Den viser innsigelsen, e-posten og aksepten, og partene avklarer hva de mente. 5. Legger byggherren til et eldre brev med en innsigelse etter at enighet er registrert, sletter ikke løsningen enigheten. Den viser brevet ved siden av og sier ikke at innsigelsen er gitt opp. Spørsmål 2: Når bare varselet, eller bare det fristen regnes fra, er det samme. Byggherren sier ja eller nei til om innsigelsen gjelder. Det gjelder også når et annet varsel blir brukt, når kravet om dager kommer på nytt, når et trukket krav sendes igjen med et annet varsel, og når løsningen ikke vet om det er det samme. Koster: noen flere spørsmål til byggherren. Er både kravposten og varselet nye, spør ikke løsningen, men viser den gamle innsigelsen. Spørsmål 6: Ikke avklart. Byggherren tar stilling til P2 i neste svar. Koster: ett spørsmål til byggherren. Punkt 33.6.2: Innsigelsen står også mot det nye kravet, til byggherren gir den opp. Forespørselen er den samme, og et nytt krav gjør ikke svaret mer rettidig. Det stemmer med det du sa i dag om at en innsigelse ikke må gjentas.'''
+Spørsmål 1: 1. Innsigelsen står til byggherren uttrykkelig gir den opp. Taushet i en e-post endrer ikke det. 2. Når byggherren legger til e-posten, er «Innsigelsen fra 2. november står» fylt ut på forhånd. Byggherren bekrefter eller gir den opp. Det er for å unngå tvil, og ikke fordi innsigelsen må gjentas. 3. Totalentreprenøren ser det før de godtar: 0 kr, eller 80 000 kr hvis varselet kom i tide. 4. Har totalentreprenøren alt godtatt e-posten på egen hånd, registrerer ikke løsningen enighet av seg selv når innsigelsen står. Den viser innsigelsen, e-posten og aksepten, og partene avklarer hva de mente. 5. Legger byggherren til et eldre brev med en innsigelse etter at enighet er registrert, sletter ikke løsningen enigheten. Den viser brevet ved siden av og sier ikke at innsigelsen er gitt opp. Spørsmål 2: Når bare varselet, eller bare det fristen regnes fra, er det samme. Byggherren sier ja eller nei til om innsigelsen gjelder. Det gjelder også når et annet varsel blir brukt, når kravet om dager kommer på nytt, når et trukket krav sendes igjen med et annet varsel, og når løsningen ikke vet om det er det samme. Koster: noen flere spørsmål til byggherren. Er både kravposten og varselet nye, spør ikke løsningen, men viser den gamle innsigelsen. Spørsmål 6: Ikke avklart. Byggherren tar stilling til P2 i neste svar. Koster: ett spørsmål til byggherren. Å-20: Byggherren blir spurt, med «Innsigelsen fra 2. november står» fylt ut på forhånd. Det blir likt som når e-posten legges til etter brevet, så rekkefølgen har ikke noe å si. Totalentreprenøren ser da 0 kr, eller 80 000 kr hvis varselet kom i tide, før de godtar. Koster: ett spørsmål til byggherren. Å-21: Byggherren blir spurt og svarer ja eller nei. Det er samme regel som når totalentreprenøren viser til et annet varsel. Koster: Byggherren må svare fordi totalentreprenøren rettet en feil. Det endrer svaret ditt fra 28. november (MM-U64).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "1 A"
@@ -19517,9 +19524,15 @@ Nei. Koster: Glemte byggherren P2, gjelder innsigelsen ikke P2.'''
 forkastet = true
 
 [[gruppe.vedtak.alternativ]]
-navn = "33.6.2 B"
+navn = "Å-20 B"
 tekst = '''
-Innsigelsen faller bort med kravet, og byggherren må gjøre den gjeldende på nytt. Da kan totalentreprenøren bli kvitt innsigelsen ved å trekke kravet og sende det igjen, hvis byggherren glemmer den.'''
+Innsigelsen står uten at noen blir spurt, og vises for begge. Koster: Det kan være uklart om e-posten var ment som en godkjenning uten forbehold.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "Å-21 B"
+tekst = '''
+Innsigelsen står av seg selv, som i dag, og byggherren kan gi den opp senere. Koster: Den står mot et brev som kan ha kommet i tide, uten at byggherren har vurdert den datoen. Regelen får også et unntak.'''
 forkastet = true
 
 [[gruppe.vedtak]]
@@ -19577,6 +19590,33 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Bare når kravet uttrykkelig sa at det var varselet, som i dag. Koster: Et varsel gitt i tide kan ikke brukes i skjemaet.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U140"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3324"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12 ([8009558322](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-8009558322)). Eksempelet, ordrett: «3. oktober: Byggherren ber om antall dager. 20. oktober: Totalentreprenøren krever 20 dager. 26. oktober: Byggherren sier at svaret kom for sent. 2. november: Totalentreprenøren trekker kravet. 9. november: Totalentreprenøren krever 20 dager på nytt.» Det sterkeste argumentet mot A, ordrett: «Byggherren har svarplikt på det nye kravet, og innsigelser som kommer for sent, tapes (punkt 33.7). Det kan bety at innsigelsen må gjentas.» Alternativ A var anbefalt.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «A. Argumentet mot: avhjelpes ved at blankettene viser til opprinnelig innsigelse, hvis BH svarer på siste krav»'''
+forhold = [{ art = "presiserer", vedtak = "vs-u88" }]
+folge = '''
+Gjelder innsigelsen etter punkt 33.6.2 om at svaret på forespørselen kom for sent. Presiserer VS-U88 punkt 9, som bare nevner begrunnelsen: Regelen gjelder også når et fristkrav med dager var svaret, og når det kravet er trukket. **Fra svaret:** Svarer byggherren på det nye kravet, viser brevet til brevet innsigelsen først sto i. **Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord:** (a) Det første svaret på forespørselen er varselet, enten det er et krav med dager eller en begrunnelse uten dager, og et senere fristkrav er ikke et nytt svar på den. (b) Det samme gjelder når kravet bare kommer i ny versjon. (c) Et svar som legges til og ikke nevner innsigelsen, følger [VS-U137](#vs-u137) punkt 14. **Ulikt punkt 33.6.1 og 34.1.2:** Kommer dagene på nytt, eller er det nye vederlagskravet selv varselet, må byggherren ta stilling (VS-U137 punkt 5). [IM-52 og IM-58](../vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md#forloepene) viser tilfellene. Bygges i #3324.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Innsigelsen står også mot det nye kravet, til byggherren gir den opp. Forespørselen er den samme, og et nytt krav gjør ikke svaret mer rettidig. Det stemmer med det du sa i dag om at en innsigelse ikke må gjentas.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Innsigelsen faller bort med kravet, og byggherren må gjøre den gjeldende på nytt. Da kan totalentreprenøren bli kvitt innsigelsen ved å trekke kravet og sende det igjen, hvis byggherren glemmer den.'''
 forkastet = true
 
 [[gruppe]]

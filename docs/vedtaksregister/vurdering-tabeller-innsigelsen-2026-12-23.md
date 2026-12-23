@@ -3,11 +3,11 @@
 Grunnlaget for testene av den felles regelen i [#3294](https://github.com/khjohns/endringsmeldinger/issues/3294). Den er laget etter
 [svarene fra oppdragsgiver 23.12](../vedlegg/varselmodellen-2026-12-23/framlegging.md#svarene) i
 [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414). De er ført som
-[VS-U137](../plans/vedtak.md#vs-u137), [VS-U138](../plans/vedtak.md#vs-u138) og [VS-U139](../plans/vedtak.md#vs-u139). **Teksten i vedtakene
+[VS-U137](../plans/vedtak.md#vs-u137) til [VS-U140](../plans/vedtak.md#vs-u140). **Teksten i vedtakene
 gjelder ved motstrid.** Testen viser til ID-en i raden.
 
 **Kildene:** «Svar 1.2» er punkt 2 i svaret på spørsmål 1, og «Svar 2 A» er alternativ A på spørsmål 2. «Lesning» betyr at raden er lest ut av
-svarene og vedtakene, og ikke er oppdragsgivers ord. «Åpen» betyr at oppdragsgiver må svare først. Radene er ikke kjørt, for regelen er
+svarene og vedtakene, og ikke er oppdragsgivers ord. Radene er ikke kjørt, for regelen er
 ikke bygget.
 
 ![Den nye regelen](../vedlegg/varselmodellen-2026-12-23/7c-den-nye-regelen.svg)
@@ -48,7 +48,7 @@ Et varsel etter en annen bestemmelse er aldri det samme varselet, og innsigelsen
 | IM-10 | 32.2, 33.4 og 34.1.2 | Pålegget eller forholdet | Aldri i samme sak. Trekkes påberopelsen, begynner det på nytt (IM-55) |
 | IM-11 | 34.1.3 | Utgiftene | Aldri i samme sak, for hver særskilt post |
 | IM-12 | 33.6.1 | Dagene kan beregnes | Regnes som det samme. Hver ny versjon av kravet er et nytt varsel om dagene, så IM-08 gjelder |
-| IM-13 | 33.6.2 | Forespørselen | Aldri i samme sak. Varselet er her det første svaret på forespørselen. Et senere fristkrav er ikke et nytt svar på den, så IM-06 gjelder |
+| IM-13 | 33.6.2 | Forespørselen | Aldri i samme sak. Varselet er her det første svaret på forespørselen, også når det er en begrunnelse uten dager. Et senere fristkrav er ikke et nytt svar på den, så IM-06 gjelder |
 | IM-14 | 34.3.3 | Grunnen | Når totalentreprenøren oppgir en ny. Ukjent når den mangler |
 | IM-15 | 34.4 | Arbeidet | Det samme for den samme kravposten. Ukjent for en ny kravpost |
 
@@ -73,7 +73,7 @@ byggherren 80 000 kr i en e-post som ikke nevner varselet. Den legges til 23. no
 | IM-30 | Byggherren bekreftet ved en feil | Byggherren sender et nytt svar som gir den opp. Bekreftelsen står i tidslinja | Svar 1.1, MM-U50 |
 | IM-31 | Løsningen kjenner ingen innsigelse | Byggherren kan velge at svaret ikke sier noe om varselet. 80 000 kr er godkjent, og partene er enige | VS-U119, VS-U96 punkt 4 |
 | IM-32 | Som IM-31. 5. desember legger byggherren til et brev av 2. november, som sier at varselet kom for sent | Enigheten står. Brevet vises ved siden av, og løsningen sier ikke at innsigelsen er gitt opp | Svar 1.5 |
-| IM-33 | Som IM-32, men e-posten godkjente 50 000 kr, så partene er ikke enige 5. desember | **Åpen** ([Å-20](#å-20)) | – |
+| IM-33 | Kravet er på 100 000 kr. E-posten av 20. november godkjente 80 000 kr, så partene er ikke enige. Byggherren legger til brevet av 2. november 25. november | Byggherren blir spurt, og «Innsigelsen fra 2. november står» er fylt ut. Bekreftes den: prinsipalt 0 kr, subsidiært 80 000 kr. Godkjente e-posten hele kravet, var partene alt enige, og IM-32 gjelder | VS-U137 punkt 20 og 21 (Å-20). Siste setning: lesning av OV-U115 punkt 25 |
 | IM-34 | Punkt 33.4: 10 dager er krevd, og e-posten godkjenner 10. Byggherren bekrefter | Prinsipalt 0 dager, subsidiært 10 dager. Ikke enighet | Svar 1.1 og 1.2 |
 | IM-35 | Punkt 34.1.3: 40 000 kr for nedsatt produktivitet er krevd og godkjennes. Byggherren bekrefter | Prinsipalt begrensningen uten beløp, subsidiært 40 000 kr. Oppgir byggherren beløpet på nytt, står det | Svar 1.2, VS-U120 |
 | IM-36 | Punkt 34.4: P1 er regningsarbeid, anslått til 80 000 kr, og e-posten godtar oppgjørsformen. Byggherren bekrefter | Innsigelsen står uten en utledet følge. Ikke enighet uten at totalentreprenøren godtar | Svar 1.1, OV-U115 punkt 11 og 25 |
@@ -98,12 +98,12 @@ Innsigelsen er gjort 2. november når raden ikke sier noe annet. De ti første f
 | IM-49 | 8 | 34.1.2: Kravet trekkes 9. november. Det nye 10. november er selv varselet | Må ta stilling | IM-08 |
 | IM-50 | 9 | 34.4: Det samme arbeidet kommer som en ny kravpost med et nytt varsel | Vises. Løsningen vet ikke at arbeidet er det samme | IM-09 |
 | IM-51 | – | 32.2: Påberopelsen kommer i ny versjon, og varselet er det samme | Står | IM-06 |
-| IM-52 | – | 33.6.2: Byggherren ber om antall dager 3. oktober, og kravet på 20 dager kommer 20. oktober. Byggherren sier 26. oktober at svaret kom for sent. Kravet trekkes 2. november, og 20 dager kreves på nytt 9. november | Står. Brevet med svaret på det nye kravet viser til 26. oktober. Det samme gjelder når kravet bare kommer i ny versjon | IM-06, [svaret 23.12](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-8009558322). Ny versjon: lesning |
-| IM-58 | – | Som IM-52. Byggherren legger til en e-post som godkjenner 20 dager og ikke nevner svaret på forespørselen | Innsigelsen er ikke gitt opp. Byggherren bekrefter den eller gir den opp i skjemaet, som i IM-20. Bekreftes den: prinsipalt 0 dager, subsidiært 20 dager | Svar 1.1 og 1.2, VS-U88 punkt 9 |
+| IM-52 | – | 33.6.2: Byggherren ber om antall dager 3. oktober, og kravet på 20 dager kommer 20. oktober. Byggherren sier 26. oktober at svaret kom for sent. Kravet trekkes 2. november, og 20 dager kreves på nytt 9. november | Står. Brevet med svaret på det nye kravet viser til 26. oktober. Det samme gjelder når kravet bare kommer i ny versjon | IM-06, VS-U140. Ny versjon: lesning |
+| IM-58 | – | Som IM-52. Byggherren legger til en e-post som godkjenner 20 dager og ikke nevner svaret på forespørselen | Innsigelsen er ikke gitt opp. Byggherren bekrefter den eller gir den opp i skjemaet, som i IM-20. Bekreftes den: prinsipalt 0 dager, subsidiært 20 dager | Svar 1.1 og 1.2, VS-U140 |
 | IM-53 | – | 34.1.3: Kravet om nedsatt produktivitet økes fra 40 000 til 60 000 kr | Står, uten beløp etter begrensningen | IM-06, VS-U120 |
 | IM-54 | – | 33.4: Det samme forholdet gir et nytt hinder senere | Står. Kontrakten sier ikke uttrykkelig hva fristen regnes fra. **Ikke løst** | IM-06 |
 | IM-55 | – | Påberopelsen trekkes, og forholdet påberopes på nytt | Vises, som i IV-33 og IV-62. Varslene fra før er trukket | KA-U51 punkt 4. Lesning |
-| IM-56 | – | Totalentreprenøren retter en dato, så et annet brev blir varselet | **Åpen** ([Å-21](#å-21)) | – |
+| IM-56 | – | 34.4: E-poster av 10. og 14. oktober om graving er lagt til, og den første er varselet. Innsigelsen er gjort 20. oktober. 1. november retter totalentreprenøren datoen for den andre til 4. oktober, så den blir varselet | Må ta stilling. Svarer byggherren ja, står den med datoen 20. oktober | IM-08, VS-U137 punkt 6 (Å-21) |
 | IM-57 | – | Som IM-41, og byggherren sier ja. Så retter totalentreprenøren kravet til 85 000 kr | Står, med datoen 2. november. Byggherren blir ikke spurt igjen | IM-02 |
 
 ### Svar bare på varselet, og et varsel som var glemt
@@ -171,22 +171,14 @@ Radene i de eldre tabellene er ikke skrevet om. Kolonnen «Etter» gjelder.
 | IV-04 og IV-18 | Innsigelsen regnes mot det nye varselet i det neste svaret | Byggherren sier i det neste svaret om den gjelder det (IM-08) |
 | IV-08 og IV-12 | Leses inn i svaret som legges til | Byggherren bekrefter eller gir opp (IM-20) |
 | IV-16, IV-32, SL-24 og SL-49 | Vises. Byggherren tar stilling til det nye varselet | Må i tillegg si om innsigelsen gjelder, også når et svar legges til (IM-08) |
-| IV-05 og IV-24 | Står når en dato er rettet | **Åpen** ([Å-21](#å-21)) |
+| IV-05 og IV-24 | Står når en rettet dato gjør et annet brev til varselet | Må ta stilling (IM-08) |
 
-## <a id="åpne-rader"></a>Åpne rader
+## <a id="åpne-rader"></a>Rader oppdragsgiver har avgjort
 
-### <a id="å-20"></a>Å-20 (IM-33). Får byggherren spørsmålet når et eldre brev legges til før partene er enige?
-
-- **A (anbefalt):** Ja. Byggherren sier om innsigelsen i det eldre brevet står eller er gitt opp. Koster: ett spørsmål til når brevet legges til.
-- **B:** Nei. Innsigelsen står, og byggherren får spørsmålet i neste svar. Koster: Totalentreprenøren ser et svar uten innsigelse og et
-  eldre brev med en, og vet ikke hva som gjelder.
-
-### <a id="å-21"></a>Å-21 (IM-56, IV-05 og IV-24). Tar byggherren stilling på nytt når en rettet dato gjør et annet brev til varselet?
-
-- **A (anbefalt):** Ja, som når et annet varsel blir brukt ellers. Koster: Endrer MM-U64. Byggherren får et spørsmål fordi
-  totalentreprenøren rettet en feil.
-- **B:** Nei, innsigelsen står, som i dag. Koster: Regelen får et unntak, og innsigelsen står mot et brev byggherren kanskje ikke har
-  uttalt seg om.
+- <a id="å-20"></a>**Å-20 (IM-33): A.** Byggherren får spørsmålet også når et eldre brev legges til før partene er enige
+  ([svaret](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8009777199)).
+- <a id="å-21"></a>**Å-21 (IM-56, IV-05 og IV-24): A.** Byggherren tar stilling på nytt når en rettet dato gjør et annet brev til varselet
+  ([svaret](https://github.com/khjohns/endringsmeldinger/pull/3415#issuecomment-8009838298)).
 
 ## Ikke kontrollert
 
