@@ -67,6 +67,7 @@ import {
   sisteDatoopplysning,
   alleKravene,
   beggeDelene,
+  nesteIRekken,
   slikDenVises,
   varseletMedId,
 } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -462,11 +463,11 @@ export function enighetsparet(deler: readonly BrevetISporet[], spor: Spor): Enig
  */
 function oppfoelgingeneISporet(u: Utledning, spor: Spor, brev: Map<string, Brevet>) {
   const vist = (id: string) => brev.get(id)?.vistI ?? id;
-  // Et nytt krav etter det som er falt bort, begynner en ny rekke (OV-U144 punkt 3).
   return beggeDelene(u, spor).flatMap(({ krav }) =>
-    krav.slice(0, -1).flatMap((k, i) => {
+    krav.flatMap((k, i) => {
       const dokument = vist(k.dokument);
-      const neste = brev.get(vist(krav[i + 1].dokument));
+      const oppfoelgingen = nesteIRekken(u, krav, i);
+      const neste = oppfoelgingen && brev.get(vist(oppfoelgingen.dokument));
       return neste && dokument !== neste.id ? [{ dokument, neste }] : [];
     })
   );

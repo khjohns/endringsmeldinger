@@ -59,7 +59,7 @@ import {
   varsleneI,
 } from './bortfallet.ts';
 import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
-import { enighetenVises, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
+import { enighetenVises, nesteIRekken, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
 
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
@@ -91,7 +91,15 @@ import {
 } from '../typer.ts';
 
 // Inngangen for visningen (`kjernegrense.test.ts`).
-export { alleKravene, avsluttetAvTe, beggeDelene, bortfalletISporet, slikDenVises, varseletMedId };
+export {
+  alleKravene,
+  avsluttetAvTe,
+  beggeDelene,
+  bortfalletISporet,
+  nesteIRekken,
+  slikDenVises,
+  varseletMedId,
+};
 
 export type Statuskode =
   | 'kan_ikke_utledes'
@@ -878,7 +886,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
     }
     s.krav.forEach((k, i) => {
       const d = delen(k.dokument, spor, 'krav');
-      const neste = s.krav[i + 1];
+      const neste = nesteIRekken(u, s.krav, i);
       if (neste && vist(neste.dokument) !== vist(k.dokument)) d.oppdatertI = vist(neste.dokument);
       const svaret = [...s.svar].reverse().find((x) => x.gjelder === k.id && !x.bareVarselet);
       if (svaret) {

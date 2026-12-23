@@ -107,6 +107,7 @@ export {
   alleKravene,
   beggeDelene,
   bortfalletISporet,
+  nesteIRekken,
   slikDenVises,
   varseletMedId,
 } from '#kjerne/utledning/visning.ts';

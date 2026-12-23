@@ -17,9 +17,15 @@ import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { innsigelsenIForholdet } from '#kjerne/spor/forhold/format.ts';
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
+import { brevtraaden } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { kravdagene } from '#lib/components/varden/fristoversikt.ts';
-import { brevene, brevinnholdene, standpunktene } from '#lib/components/varden/lesing.ts';
+import {
+  brevene,
+  brevinnholdene,
+  oppfoelgingene,
+  standpunktene,
+} from '#lib/components/varden/lesing.ts';
 import Trekkmerknad from '#lib/components/varden/Trekkmerknad.svelte';
 import { lageneISvaret } from '#lib/components/varden/svarlagene.ts';
 import { kravbeloepene } from '#lib/components/varden/vederlagsoversikt.ts';
@@ -108,6 +114,28 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     expect(etter.innhold).toEqual(expect.arrayContaining(foer.innhold));
     expect(etter.beloep).toEqual(expect.arrayContaining(foer.beloep));
     expect(etter.dager).toEqual(foer.dager);
+  });
+
+  it('et krav som er trukket, vises ikke som fulgt opp av det neste, også når det neste er trukket (OV-U144 punkt 3)', () => {
+    const s = sakMedKrav();
+    const foerste = s.u().spor.forhold.gjeldendeKrav!.dokument;
+    const paaberop = (utdypning: string) => {
+      s.send('TE', { ...PAABEROPELSE, utdypning });
+      return s.u().spor.forhold.gjeldendeKrav!.dokument;
+    };
+    const trekk = () => s.send('TE', { type: 'trekk', spor: 'forhold' });
+    trekk();
+    const andre = paaberop('Pålegget om å flytte porten.');
+    const tredje = paaberop('Pålegget om å flytte porten og gjerdet.');
+    trekk();
+    const fulgtOpp = oppfoelgingene(s.u(), brevene(s.u()));
+    expect(fulgtOpp.get(foerste)).toBeUndefined();
+    expect(fulgtOpp.get(andre)?.id, 'kontrollsak: en ny versjon').toBe(tredje);
+    const oppdatertI = (id: string) =>
+      brevtraaden(s.u())
+        .get(id)!
+        .find((d) => d.art === 'krav')!.oppdatertI;
+    expect([oppdatertI(foerste), oppdatertI(andre)]).toEqual([null, tredje]);
   });
 
   it('merknaden sier ikke at kravet er trukket når totalentreprenøren bare hadde varslet (GR-U25)', () => {

@@ -17,6 +17,7 @@ import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { telling } from '../utledning/telling.ts';
 import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
 import {
+  brevtraaden,
   erTrukket,
   forseringKanVelges,
   slikDenVises,
@@ -613,6 +614,24 @@ describe('visningen av det som er falt bort (OV-U144)', () => {
     expect(slikDenVises(u).spor.frist.varsler['33.4']).toBeDefined();
     s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
     expect(visning(s.u(), KJERNE.regler).spor.frist.betegnelse).toBe('venter_paa_svar');
+  });
+
+  it('et trukket krav er ikke fulgt opp av det neste, også når det neste er trukket (OV-U144 punkt 3)', () => {
+    const s = sak();
+    const paaberop = (utdypning: string) => {
+      s.send('TE', { ...PAABEROPELSE, utdypning });
+      return s.u().spor.forhold.gjeldendeKrav!.dokument;
+    };
+    const foerste = paaberop('Pålegget om å flytte porten.');
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    const andre = paaberop('Pålegget om å flytte porten.');
+    const tredje = paaberop('Pålegget om å flytte porten og gjerdet.');
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    const oppdatertI = (id: string) =>
+      brevtraaden(s.u())
+        .get(id)!
+        .find((d) => d.art === 'krav')!.oppdatertI;
+    expect([oppdatertI(foerste), oppdatertI(andre)]).toEqual([null, tredje]);
   });
 
   it('hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort (OV-U144 punkt 3 og 5)', () => {

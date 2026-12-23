@@ -4,7 +4,7 @@
  * utledningen selv.
  */
 
-import { erKravspor, type Spor, SPOR } from '../typer.ts';
+import { erKravspor, type Krav, type Spor, SPOR } from '../typer.ts';
 import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
 import { enighetensVirkning } from './predikater.ts';
 import type { Sporutledning, Utledning } from './typer.ts';
@@ -22,6 +22,19 @@ export function slikDenVises(u: Utledning): Utledning {
     VIST.set(u, vist);
   }
   return vist;
+}
+
+/**
+ * Kravet som følger opp krav nummer `i` i `krav`. Et nytt krav etter det som er falt bort, begynner en
+ * ny rekke (OV-U144 punkt 3), også når det nye er falt bort senere.
+ */
+export function nesteIRekken(
+  { bortfall }: Pick<Utledning, 'bortfall'>,
+  krav: readonly Krav[],
+  i: number
+): Krav | undefined {
+  const neste = krav.at(i + 1);
+  return neste && bortfall[krav[i].id]?.utsagn === bortfall[neste.id]?.utsagn ? neste : undefined;
 }
 
 /** Det som er falt bort, med varslene som står etter et trekk av kravet for seg (KA-U51 punkt 2). */

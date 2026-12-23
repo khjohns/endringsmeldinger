@@ -12841,6 +12841,19 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['var det nye avslaget alt sendt da aksepten av det forrige ble lagt til'],
   },
+  {
+    id: 'F3324q',
+    feilklasse:
+      'et trukket krav vises som fulgt opp av det neste når det neste også er trukket (OV-U144 punkt 3)',
+    fil: `${K}/utledning/slikdenvises.ts`,
+    endringer: [
+      [
+        'neste && bortfall[krav[i].id]?.utsagn === bortfall[neste.id]?.utsagn ? neste : undefined',
+        'neste',
+      ],
+    ],
+    mal: ['et trukket krav er ikke fulgt opp av det neste, også når det neste er trukket'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
