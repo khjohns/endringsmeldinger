@@ -38,9 +38,8 @@
   let menyknapp = $state<HTMLButtonElement>();
   let meny = $state<HTMLElement>();
 
-  const UTEN_NAVN = 'Bruker uten navn';
   const navnet = $derived(bruker?.name?.trim());
-  const brukernavn = $derived(navnet || UTEN_NAVN);
+  const brukernavn = $derived(navnet || TOPPLINJA.utenNavn);
 
   function lukkMeny(tilKnappen = false) {
     if (!menyAapen) return;
