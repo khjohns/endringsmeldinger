@@ -37572,7 +37572,7 @@ forhold = [
   { art = "bygger på", vedtak = "gfk-u34" },
 ]
 folge = '''
-Fullmaktshaveren bekrefter selv fullmakten. Bekreftelsen er «Jeg har fullmakt til å sende dette brevet for ‹virksomheten›», og godkjenneren står som avsender, etter svaret på skissen 23.12 ([7982778703](https://github.com/khjohns/endringsmeldinger/issues/3038#issuecomment-7982778703)). At totalentreprenøren selv velger om brevet har én eller flere underskrivere, står i LV-U88 punkt 6. GFK-U34 gjelder fortsatt bare byggherrens svar. Orkestratorens lesninger, ikke oppdragsgivers ord: Totalentreprenøren velger selv når den interne godkjenningen brukes («i noen tilfeller»). GFK-U7, GFK-U39 og GFK-U40 gjelder bare byggherren, selv om GFK-U39 ikke nevner noen side. Posten avgjør ikke hvilke brev godkjenningen gjelder, om godkjenningen sender brevet med det samme, hvem som kan velges, e-posten, tilgangen til brevet som venter, eller hva som skjer når teksten eller byggherrens svar endres mens brevet venter. Interne notater og utkast er fortsatt skjermet per team. Bygges i #818. Det posten ikke avgjør, står i GFK-U47.'''
+Fullmaktshaveren bekrefter selv fullmakten. Bekreftelsen er «Jeg har fullmakt til å sende dette brevet for ‹virksomheten›», og godkjenneren står som avsender, etter svaret på skissen 23.12 ([7982778703](https://github.com/khjohns/endringsmeldinger/issues/3038#issuecomment-7982778703)). At totalentreprenøren selv velger om brevet har én eller flere underskrivere, står i LV-U88 punkt 6. GFK-U34 gjelder fortsatt bare byggherrens svar. Orkestratorens lesninger, ikke oppdragsgivers ord: Totalentreprenøren velger selv når den interne godkjenningen brukes («i noen tilfeller»). GFK-U7, GFK-U39 og GFK-U40 gjelder bare byggherren, selv om GFK-U39 ikke nevner noen side. Posten avgjør ikke hvilke brev godkjenningen gjelder, om godkjenningen sender brevet med det samme, hvem som kan velges, e-posten, tilgangen til brevet som venter, eller hva som skjer når teksten eller byggherrens svar endres mens brevet venter. Interne notater og utkast er fortsatt skjermet per team. Bygges i #818. Det posten ikke avgjør, står i GFK-U47, unntatt tilgangen til brevet som venter.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B"
@@ -37645,9 +37645,11 @@ svar = '''
 Oppdragsgiver 23.12 valgte alternativ A, «Alle brev», i spørsmålsverktøyet. Svaret er valget av alternativet, uten egne ord ([7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838), nr. 40).'''
 forhold = [
   { art = "utvider", vedtak = "gfk-u45" },
+  { art = "utvider", vedtak = "gfk-u39" },
+  { art = "utvider", vedtak = "gfk-u46" },
 ]
 folge = '''
-Avgjør punktene GFK-U45 lar stå åpne. Gjelder også totalentreprenøren: LV-U86 punkt 1 om datoen, LV-U88 punkt 4 om nummeret, og LV-U88 punkt 6 om at totalentreprenøren selv velger om brevet har én eller flere underskrivere. E-posten og påminnelsen har innholdet i GFK-U39, GFK-U42 og GFK-U46. Gjelder fortsatt bare byggherren: GFK-U7, GFK-U33, GFK-U34, GFK-U40, reglene om verdien fullmakten regnes av (GFK-U29, GFK-U36, GFK-U41 og GFK-U43), FO-U10 punkt 11 og EO-U49 punkt 1–3 og beslutningsdelen om godkjenningen av endringsordren. Et forseringsvarsel fra totalentreprenøren følger FO-U10 punkt 3, som før. Sperren i OV-U144 punkt 1 og EO-U49 punkt 12 gjelder et brev som venter, som andre brev. Lest ut av den lengre versjonen av spørsmålet og skissen, og ikke av alternativet: «Medlem på totalentreprenørens side» er medlem av et kontraktsteam på den siden i prosjektet, «teamet» er teamet som skrev brevet, brevet går tilbake til den som la det fram, og e-posten sier «Ny sak» i stedet for koden når brevet starter en ny sak. Et innlegg går også tilbake når en endringsordre sperrer saken, men kan sendes etterpå, fordi sperren ikke gjelder innlegg (EO-U49 punkt 12). Interne notater og utkast er fortsatt skjermet per team. Bygges i #818.'''
+Avgjør punktene GFK-U45 lar stå åpne, unntatt tilgangen til brevet som venter: Ingen gjeldende post sier hva en godkjenner fra et annet team ser. Sikkerhetsinvarianten i `CLAUDE.md` er at godkjenneren ser pakken mens den er åpen, aldri notatene, og BF-56 D-7 har det som arbeidsvalg. Utvider GFK-U39 og GFK-U46 til totalentreprenøren. Gjelder også totalentreprenøren: LV-U86 punkt 1 om datoen, LV-U88 punkt 4 om nummeret, og LV-U88 punkt 6 om at totalentreprenøren selv velger om brevet har én eller flere underskrivere. E-posten og påminnelsen har innholdet i GFK-U39 og GFK-U42. Gjelder fortsatt bare byggherren: GFK-U7, GFK-U33, GFK-U34, GFK-U40, reglene om verdien fullmakten regnes av (GFK-U29, GFK-U36, GFK-U41 og GFK-U43), FO-U10 punkt 11 og EO-U49 punkt 1–3 og beslutningsdelen om godkjenningen av endringsordren. Et forseringsvarsel fra totalentreprenøren følger FO-U10 punkt 3, som før. Sperren i OV-U144 punkt 1 og EO-U49 punkt 12 gjelder et brev som venter, som andre brev. Lest ut av den lengre versjonen av spørsmålet og skissen, og ikke av alternativet: «Medlem på totalentreprenørens side» er medlem av et kontraktsteam på den siden i prosjektet, «teamet» er teamet som skrev brevet, brevet går tilbake til den som la det fram, og e-posten sier «Ny sak» i stedet for koden når brevet starter en ny sak. Et innlegg går også tilbake når en endringsordre sperrer saken, men kan sendes etterpå, fordi sperren ikke gjelder innlegg (EO-U49 punkt 12). Interne notater og utkast er fortsatt skjermet per team. Bygges i #818.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -48227,28 +48229,34 @@ at skjermbildene viser saken som åpen eller avsluttet'''
 beslutningsdel = '''
 at beløpet er med i summene'''
 sporsmal = '''
-Stilt av orkestratoren i spørsmålsverktøyet 23.12, som nr. 38 i [7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838), ordrett: «Når er en sak avsluttet?» Eksempelet, ordrett: «Totalentreprenøren godtar avslaget på forholdet i en e-post 20. februar, men sender et krav på 300 000 kr 1. mars. E-posten legges til i løsningen 5. mars. Etter OV-U144 står kravet og venter på svar. Vedtaket sier ikke om saken da er åpen eller avsluttet.» En lengre versjon, med forholdet til vedtakene, står i [7983912238](https://github.com/khjohns/endringsmeldinger/issues/3326#issuecomment-7983912238).'''
+To spørsmål stilt av orkestratoren i spørsmålsverktøyet 23.12. Nr. 38 i [7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838), ordrett: «Når er en sak avsluttet?» Eksempelet, ordrett: «Totalentreprenøren godtar avslaget på forholdet i en e-post 20. februar, men sender et krav på 300 000 kr 1. mars. E-posten legges til i løsningen 5. mars. Etter OV-U144 står kravet og venter på svar. Vedtaket sier ikke om saken da er åpen eller avsluttet.» Nr. 47 i [7984897023](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984897023), ordrett: «Er saken åpen igjen når byggherren frafaller pålegget etter at totalentreprenøren har godtatt avslaget?» Eksempelet, ordrett: «Avslaget godtas 20. februar. 1. mars frafaller byggherren pålegget (punkt 32.3 første ledd c). I spørsmål 38 svarte du at saken er åpen når byggherren godkjenner forholdet, men frafall var ikke nevnt.» Alternativene er ordrett. Ordene foran hvert svar, som sier hva svaret gjelder, er tatt fra spørsmålene. En lengre versjon av nr. 38 står i [7983912238](https://github.com/khjohns/endringsmeldinger/issues/3326#issuecomment-7983912238).'''
 valgt = "A"
 svar = '''
-Oppdragsgiver 23.12 valgte alternativ A, «Åpen når noe står», i spørsmålsverktøyet. Svaret er valget av alternativet, uten egne ord ([7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838), nr. 38).'''
+Oppdragsgiver 23.12 valgte alternativ A i begge spørsmålene, «Åpen når noe står» i nr. 38 ([7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838)) og «Ja, åpen igjen» i nr. 47 ([7984897023](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984897023)), i spørsmålsverktøyet. Svarene er valg av alternativ, uten egne ord.'''
 forhold = [
   { art = "presiserer", vedtak = "ov-u144" },
   { art = "presiserer", vedtak = "ov-u146" },
-  { art = "presiserer", vedtak = "mm-u45" },
+  { art = "snevrer inn", vedtak = "mm-u45" },
 ]
 folge = '''
-Presiserer OV-U144 punkt 2 og 4 og OV-U146 punkt 2 og 3. En sak er avsluttet når ikke noe av det alternativet nevner, står i den. «Avsluttet» i OV-U144 og OV-U146, også der OV-U144 leser «lukket etter GR-U27» slik, har denne betydningen. Presiserer MM-U45 punkt 8: en sak der avslaget er godtatt, er med i summene når den er åpen. En sak en endringsordre omfatter, er sperret etter OV-U144 punkt 1, uansett hva som står i den. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Påberopelsen totalentreprenøren har godtatt avslaget på, holder ikke saken åpen, for da ble ingen sak avsluttet av en aksept. Den gjør det igjen når byggherren har godkjent forholdet etter aksepten (OV-U146 punkt 2). Er påberopelsen trukket, holder en tidligere godkjenning av den ikke saken åpen. Et nytt avslag i en avsluttet sak åpner den ikke. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#naar-saken-er-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324 og #3326.'''
+Svarene på nr. 38 og 47 står i én post, fordi de avgjør det samme. Presiserer OV-U144 punkt 2 og 4 og OV-U146 punkt 2 og 3. En sak er avsluttet når ikke noe av det svarene nevner, står i den. «Avsluttet» i OV-U144 og OV-U146, også der OV-U144 leser «lukket etter GR-U27» slik, har denne betydningen. Snevrer inn MM-U45 punkt 8: en sak der avslaget er godtatt, er med i summene når den er åpen. En sak en endringsordre omfatter, er sperret etter OV-U144 punkt 1, uansett hva som står i den. Lest ut av svarene og vedtakene da de ble ført, og ikke oppdragsgivers ord: Påberopelsen totalentreprenøren har godtatt avslaget på, holder ikke saken åpen, for ellers ble ingen sak avsluttet av en aksept. Den gjør det igjen når byggherren har godkjent forholdet eller frafalt pålegget etter aksepten. Er påberopelsen trukket, er det ikke noe å godkjenne eller frafalle (OV-U146 punkt 2), og en tidligere godkjenning holder ikke saken åpen. Et nytt avslag i en avsluttet sak tas imot, men åpner den ikke. Krav som er falt bort, må sendes på nytt også etter et frafall, som etter en godkjenning. Et krav som var selve varselet og er trukket, holder ikke saken åpen, selv om et nytt krav kan vise til det (OV-U148). [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#naar-saken-er-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324 og #3326.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
 anbefalt = true
 tekst = '''
-Åpen når noe står. Saken er åpen så lenge det står et krav, en påberopelse eller et varsel som ikke er falt bort, eller byggherren har godkjent forholdet. Et varsel fra før aksepten holder ikke saken åpen. Byggherren kan ta saken med i en endringsordre, og beløpet er med i summene.'''
+Når en sak er avsluttet (spørsmål 38): Åpen når noe står. Saken er åpen så lenge det står et krav, en påberopelse eller et varsel som ikke er falt bort, eller byggherren har godkjent forholdet. Et varsel fra før aksepten holder ikke saken åpen. Byggherren kan ta saken med i en endringsordre, og beløpet er med i summene. Når byggherren frafaller pålegget etter at totalentreprenøren har godtatt avslaget (spørsmål 47): Ja, åpen igjen. Som ved en godkjenning. Totalentreprenøren kan sende krav for arbeid som alt er utført, uten å påberope forholdet på nytt. Det følger regelen om at slike krav behandles i saken (GR-U41 punkt 5).'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "B"
+navn = "B (spørsmål 38)"
 tekst = '''
 Avsluttet fra aksepten. Saken er avsluttet fra 20. februar, og kravet på 300 000 kr står ubesvart i den. Byggherren kan da ikke ta saken med i en endringsordre, og beløpet faller ut av summene i sakslisten og rapporten.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B (spørsmål 47)"
+tekst = '''
+Nei, fortsatt avsluttet. Totalentreprenøren må påberope forholdet på nytt for å kreve noe for utført arbeid. Det blir et ekstra brev, om et pålegg byggherren selv har frafalt.'''
 forkastet = true
 
 [[gruppe.vedtak]]
@@ -48260,26 +48268,39 @@ klasse = "vedtak"
 designdel = '''
 at skjemaet viser det tidligere varselet'''
 sporsmal = '''
-Stilt av orkestratoren i spørsmålsverktøyet 23.12, som nr. 39 i [7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838), ordrett: «Kan et krav som sendes på nytt, vise til et varsel fra før saken ble avsluttet?» Eksempelet, ordrett: «Totalentreprenøren varsler om vederlagsjustering 20. januar og godtar avslaget 20. februar. 1. mars påberopes forholdet på nytt med et krav på 300 000 kr. Kontrollert mot vedtakene, men ikke mot ordlyden i NS 8407.» En lengre versjon, med forholdet til vedtakene, står i [7983912238](https://github.com/khjohns/endringsmeldinger/issues/3326#issuecomment-7983912238).'''
+To spørsmål stilt av orkestratoren i spørsmålsverktøyet 23.12. Nr. 39 i [7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838), ordrett: «Kan et krav som sendes på nytt, vise til et varsel fra før saken ble avsluttet?» Eksempelet, ordrett: «Totalentreprenøren varsler om vederlagsjustering 20. januar og godtar avslaget 20. februar. 1. mars påberopes forholdet på nytt med et krav på 300 000 kr. Kontrollert mot vedtakene, men ikke mot ordlyden i NS 8407.» Nr. 46 i [7984897023](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984897023), ordrett: «Skal regelen fra spørsmål 39 gjelde alle varsler?», «Svaret ditt gjaldt krav som sendes på nytt etter en aksept. To tilfeller står igjen.», «Kan de nye brevene vise til brevene fra januar som varsel? NS 8407 sier ikke at et varsel faller bort når avslaget godtas.» Alternativene er ordrett. De to tilfellene i nr. 46 er tatt inn ordrett foran svaret, og ordene foran hvert svar sier hva det gjelder. En lengre versjon av nr. 39 står i [7983912238](https://github.com/khjohns/endringsmeldinger/issues/3326#issuecomment-7983912238).'''
 valgt = "A"
 svar = '''
-Oppdragsgiver 23.12 valgte alternativ A, «Ja, etter aksept», i spørsmålsverktøyet. Svaret er valget av alternativet, uten egne ord ([7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838), nr. 39).'''
+Oppdragsgiver 23.12 valgte alternativ A i begge spørsmålene, «Ja, etter aksept» i nr. 39 ([7984723838](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984723838)) og «Ja, i begge» i nr. 46 ([7984897023](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7984897023)), i spørsmålsverktøyet. Svarene er valg av alternativ, uten egne ord.'''
 forhold = [
   { art = "presiserer", vedtak = "ov-u144" },
+  { art = "presiserer", vedtak = "ka-u51" },
   { art = "presiserer", vedtak = "vs-u86" },
-  { art = "presiserer", vedtak = "vs-u87" },
+  { art = "presiserer", vedtak = "vs-u96" },
 ]
 folge = '''
-Presiserer OV-U144 punkt 3 og 5. Kontrollert mot NS 8407 punkt 5, 32.2, 33.4 og 34.1.3 da det ble ført: Kontrakten sier når det må varsles, og at den andre parten må si fra om et sent varsel. Den sier ikke at et varsel faller bort når avslaget på forholdet godtas. Løsningen avgjør ikke hva det tidligere varselet betyr (OV-U144 punkt 5). Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord: Presiserer VS-U86 punkt 7–9: velger totalentreprenøren ikke det tidligere varselet, og er det ikke gitt et nytt, er det nye kravet det første varselet. Presiserer VS-U87 punkt 7, 25 og 34: et krav som viser til det tidligere varselet, har det med datoen, og en innsigelse byggherren har fremsatt mot varselet, står også mot det nye kravet til byggherren gir den opp. VS-U87 punkt 6 og 13 står: en gjentakelse gir ingen ny frist, og byggherren kan påberope at varselet kom for sent også når byggherren ikke gjorde det før. Er bare vederlagskravet eller fristkravet trukket, står et eget varsel (KA-U51 punkt 2). «Tidligere brev som varsel» i alternativ B er regelen i GR-U40 punkt 11. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#varselet-fra-foer) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324 og #3326.'''
+Svarene på nr. 39 og 46 står i én post, fordi de er samme regel: et varsel kan vises til helt til påberopelsen er trukket. Presiserer OV-U144 punkt 3 og 5 og KA-U51 punkt 2. Kontrollert mot NS 8407 punkt 5, 32.2, 32.3, 33.4, 33.6.1, 33.7, 34.1.2, 34.1.3 og 35.2 da posten ble ført: Kontrakten sier når det må varsles, og at den andre parten må si fra om et sent varsel. Den sier ikke at et varsel faller bort når avslaget på forholdet godtas. Regelen gir ikke noen av partene en ny frist etter kontrakten. Løsningen avgjør ikke hva det tidligere varselet betyr (OV-U144 punkt 5). «Tidligere brev som varsel» i alternativ B er regelen i GR-U40 punkt 11 om varselet etter punkt 32.2. Lest ut av svarene og vedtakene, og ikke oppdragsgivers ord: (a) Presiserer VS-U86 punkt 6–10: en påberopelse eller et krav som er falt bort eller trukket, regnes ikke av seg selv som det første varselet løsningen kjenner, men bare når totalentreprenøren viser til det. Det samme gjelder et eget varsel fra før aksepten. Viser det nye brevet ikke til et tidligere varsel, og er det ikke gitt et nytt, er det nye brevet varselet. (b) Valget gjøres for hver bestemmelse, og brevet sendes ikke før det er gjort, som for kravpostene (VS-U96 punkt 23). (c) Er bare kravet trukket, står et eget varsel, og det nye kravet viser til det uten et valg (VS-U96 punkt 25). (d) Presiserer VS-U96 punkt 7, 8 og 34: byggherrens standpunkt til et varsel står mot det nye kravet når kravet viser til det varselet, til byggherren endrer det. Er det gitt et nytt varsel, eller er det nye kravet varselet, vises det tidligere standpunktet, men det gjelder ikke det nye varselet. VS-U128 gjelder et varsel som legges til, og ikke dette. (e) VS-U96 punkt 4, 6 og 13 står: taushet er ikke et standpunkt, en gjentatt innsigelse gir ingen ny frist, og byggherren kan endre et uttrykkelig «i tide». [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#varselet-fra-foer) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324 og #3326.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
 anbefalt = true
 tekst = '''
-Ja, etter aksept. Skjemaet viser det tidligere varselet, også når det første kravet selv var varselet, og totalentreprenøren velger om kravet viser til det. Er påberopelsen trukket, er varslene også trukket (KA-U51 punkt 4) og kan ikke velges. Byggherren tar stilling på nytt. Imot: Byggherren må selv si det hvis varselet anses gjort opp med aksepten.'''
+Krav som sendes på nytt etter en aksept (spørsmål 39): Ja, etter aksept. Skjemaet viser det tidligere varselet, også når det første kravet selv var varselet, og totalentreprenøren velger om kravet viser til det. Er påberopelsen trukket, er varslene også trukket (KA-U51 punkt 4) og kan ikke velges. Byggherren tar stilling på nytt. Imot: Byggherren må selv si det hvis varselet anses gjort opp med aksepten. Alle varsler (spørsmål 46), i to tilfeller til: (1) Totalentreprenøren varslet om forholdet 10. januar, godtok avslaget 20. februar og påberoper forholdet på nytt 1. mars. (2) Fristkravet 20. januar var også varselet. Bare fristkravet trekkes 10. mars, og et nytt sendes 12. mars. Ja, i begge. Én regel: Et varsel kan vises til helt til påberopelsen er trukket. Trekk av et krav er bare avkall på det kravet (KA-U51 punkt 2). Byggherren ser datoene og tar stilling. Imot: I tilfelle 2 kan byggherren mene at varselet ble trukket med kravet, og må si det selv.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "B"
+navn = "B (spørsmål 39)"
 tekst = '''
 Nei, varsle på nytt. Varselet må gis på nytt i eller før det nye kravet. Løsningen avgjør da i praksis at det tidligere varselet ikke gjelder. Det er strengere enn i en ny sak, der totalentreprenøren kan oppgi et tidligere brev som varsel.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B (spørsmål 46)"
+tekst = '''
+Ja i 1, nei i 2. Trekkes et krav som også var varselet, er varselet trukket med det. Det nye kravet 12. mars er da varselet. Totalentreprenøren kan miste en tidlig varslingsdato ved å trekke et krav for å rette det.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "C (spørsmål 46)"
+tekst = '''
+Nei, i ingen av dem. Svar 39 gjelder bare krav etter en aksept. Den nye påberopelsen og det nye fristkravet er varselet. Det er strengere enn i en ny sak, der brevet fra 10. januar kan oppgis som varsel.'''
 forkastet = true
