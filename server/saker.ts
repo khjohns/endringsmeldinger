@@ -340,6 +340,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
     return skriveavvisning(feil);
   }
   if (!utfall.skriv) return regelavvisning(utfall.avvisning);
+  vekk(avh);
   // Saken leses ikke på nytt her: et lagret brev skal ikke få en feil som svar (#3380).
   // Klienten henter den for seg, med tilgangskontrollen for lesingen.
   const { event_id, versjon } = utfall.rad;

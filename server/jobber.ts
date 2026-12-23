@@ -2,7 +2,7 @@
  * Jobbkjøreren (L-1a, #741): løkka som gjør jobbene i `koe.jobb` etter commit.
  * Drivmekanismen er arbeidsvalget 18.10 for B-07 i #741: `koe_api.hent_jobb` henter
  * med `READPAST, UPDLOCK` og gir jobben en lease, og løkka i serverprosessen poller.
- * `vekk()` etter en opprettelse korter ventetiden, men det er pollingen som sikrer
+ * `vekk()` etter en ny sak eller et brev korter ventetiden, men det er pollingen som sikrer
  * at jobben blir gjort. Løkka krever en instans som alltid kjører (B-07, B-12).
  *
  * Jobbene er topicen for en ny sak og leveringen av et brev med vedleggene (L-1b, #371;
@@ -792,7 +792,7 @@ async function lever(catenda: Dokumentleverandoer, jobb: Jobbrad, lager: Leverin
 }
 
 export interface Jobbkjoerer {
-  /** Kjører neste runde straks, for eksempel etter en opprettelse. */
+  /** Kjører neste runde straks, for eksempel etter en ny sak eller et brev. */
   vekk(): void;
   /** Stopper etter runden som pågår. */
   stopp(): Promise<void>;
