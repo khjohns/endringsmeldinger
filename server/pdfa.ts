@@ -1,0 +1,92 @@
+/**
+ * Brevet som PDF/A-2u (ISO 19005-2, nivå U), så det kan arkiveres som det er (#3318): merkingen
+ * i XMP, fargeprofilen skjermfargene gjelder for, og identiteten i traileren.
+ */
+
+import { readFileSync } from 'node:fs';
+import { PDFHexString, PDFName, PDFString, type PDFDocument } from 'pdf-lib';
+import { sha256 } from './sjekksum.ts';
+
+/**
+ * sRGB fra Little CMS 2.14 (`cmsCreate_sRGBProfile`), skrevet som ICC 4.2, den nyeste utgaven
+ * ISO 19005-2 godtar. Profilen er merket «No copyright, use freely».
+ */
+const FARGEPROFIL = new URL('./farge/sRGB.icc', import.meta.url);
+
+let lestProfil: Uint8Array | undefined;
+
+/** Kaster når fila mangler eller ikke er en ICC-profil for RGB. */
+export function fargeprofil(): Uint8Array {
+  if (lestProfil) return lestProfil;
+  const bytes = readFileSync(FARGEPROFIL);
+  if (bytes.toString('latin1', 36, 40) !== 'acsp' || bytes.toString('latin1', 16, 20) !== 'RGB ')
+    throw new Error('fargeprofilen er ikke en ICC-profil for RGB');
+  return (lestProfil = bytes);
+}
+
+const iXml = (tekst: string) =>
+  tekst.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Metadataene i XMP, med de samme verdiene som i `Info`. */
+function xmp(tittel: string, tidspunkt: Date, program: string): string {
+  const tid = tidspunkt.toISOString().replace(/\.\d+Z$/, 'Z');
+  return `<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description rdf:about=""
+ xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"
+ xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:xmp="http://ns.adobe.com/xap/1.0/"
+ xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
+<pdfaid:part>2</pdfaid:part>
+<pdfaid:conformance>U</pdfaid:conformance>
+<dc:format>application/pdf</dc:format>
+<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${iXml(tittel)}</rdf:li></rdf:Alt></dc:title>
+<xmp:CreatorTool>${iXml(program)}</xmp:CreatorTool>
+<xmp:CreateDate>${tid}</xmp:CreateDate>
+<xmp:ModifyDate>${tid}</xmp:ModifyDate>
+<pdf:Producer>${iXml(program)}</pdf:Producer>
+</rdf:Description>
+</rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+}
+
+/**
+ * PDF-en med merkingen, fargeprofilen og en identitet regnet av innholdet, så samme brev gir
+ * samme fil. Setter også `Info`. Skriftene må være ferdig satt inn.
+ */
+export async function lagreSomPdfA(
+  pdf: PDFDocument,
+  { tittel, tidspunkt, program }: { tittel: string; tidspunkt: Date; program: string }
+): Promise<Uint8Array> {
+  pdf.setTitle(tittel);
+  pdf.setProducer(program);
+  pdf.setCreator(program);
+  pdf.setCreationDate(tidspunkt);
+  pdf.setModificationDate(tidspunkt);
+  const { context, catalog } = pdf;
+  // XMP står ukomprimert, så et arkivsystem kan lese merkingen uten å pakke ut strømmen.
+  const metadata = context.stream(new TextEncoder().encode(xmp(tittel, tidspunkt, program)), {
+    Type: 'Metadata',
+    Subtype: 'XML',
+  });
+  catalog.set(PDFName.of('Metadata'), context.register(metadata));
+  const profil = context.register(context.flateStream(fargeprofil(), { N: 3 }));
+  catalog.set(
+    PDFName.of('OutputIntents'),
+    context.obj([
+      {
+        Type: 'OutputIntent',
+        S: 'GTS_PDFA1',
+        OutputConditionIdentifier: PDFString.of('sRGB'),
+        Info: PDFString.of('sRGB'),
+        DestOutputProfile: profil,
+      },
+    ])
+  );
+  const lagre = () => pdf.save({ useObjectStreams: false });
+  const identitet = PDFHexString.of(sha256(await lagre()).slice(0, 32));
+  context.trailerInfo.ID = context.obj([identitet, identitet]);
+  return lagre();
+}
