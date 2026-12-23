@@ -37514,7 +37514,7 @@ forhold = [
   { art = "presiserer", vedtak = "gfk-u34" },
 ]
 folge = '''
-Presiserer GFK-U34 punkt 1 og 4: godkjenneren bekrefter fullmakten til det nye beløpet. GFK-U7 og GFK-U40 står: kan brevet ikke sendes, eller er teksten endret, går det tilbake til saksbehandleren. Lagt fram for oppdragsgiver til orientering 23.12, uten innvending, og ikke oppdragsgivers ord ([7980935756](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756)): Varselet på siden vises for godkjenneren i brevet og for saksbehandleren i saken. Regelen gjelder også når beløpet synker, og når verdien ikke lenger kan regnes, og da kreves ubegrenset fullmakt. Har godkjenneren siden åpen når beløpet endres, sendes ingenting før det nye beløpet er vist og bekreftet. En endringsordre i en EO-sak følger EO-U49 og går tilbake til saksbehandleren, også når den sendes samlet med svaret på forholdet. [Tabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#fullmakten-endres) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #818.'''
+Presiserer GFK-U34 punkt 1 og 4: godkjenneren bekrefter fullmakten til det nye beløpet. Mangler godkjenneren den, returneres brevet, slik tabellen i spørsmålet sier. GFK-U7 og GFK-U40 står: kan brevet ikke sendes, eller er teksten endret, går det tilbake til saksbehandleren. Lagt fram for oppdragsgiver til orientering 23.12, uten innvending, og ikke oppdragsgivers ord ([7980935756](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756)): Varselet på siden vises for godkjenneren i brevet og for saksbehandleren i saken. Regelen gjelder også når beløpet synker, og når verdien ikke lenger kan regnes, og da kreves ubegrenset fullmakt. Har godkjenneren siden åpen når beløpet endres, sendes ingenting før det nye beløpet er vist og bekreftet. En endringsordre i en EO-sak følger EO-U49 og går tilbake til saksbehandleren, også når den sendes samlet med svaret på forholdet. [Tabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#fullmakten-endres) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #818.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "B"
@@ -37535,10 +37535,10 @@ hvem = "oppdragsgiver"
 kilde = ["#1065", "#2486"]
 klasse = "beslutning"
 sporsmal = '''
-Stilt i tekst av orkestratoren 23.12, som nr. 36 i [7980935756](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756), ordrett: «Kan beslutningen 18.09 om bruker-ID i fullmaktsoppsettet oppheves?» Bakgrunnen, ordrett: «Oppsettet er ikke lenger i bruk. Etter GFK-U34 bekrefter godkjenneren selv fullmakten, og driften registrerer ingen grenser.»'''
-valgt = "Ja"
+Stilt i tekst av orkestratoren 23.12, som nr. 36 i [7980935756](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756), ordrett: «Kan beslutningen 18.09 om bruker-ID i fullmaktsoppsettet oppheves?» Bakgrunnen, ordrett: «Oppsettet er ikke lenger i bruk. Etter GFK-U34 bekrefter godkjenneren selv fullmakten, og driften registrerer ingen grenser.» Alternativ A var «Ja.», og setningen etter det er tatt fra spørsmålet.'''
+valgt = "A"
 svar = '''
-Oppdragsgiver 23.12, ordrett: «36 ja» ([7981349655](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981349655)). Ja er alternativ A.'''
+Oppdragsgiver 23.12, ordrett: «36 ja» ([7981349655](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981349655)). Lest som alternativ A.'''
 forhold = [
   { art = "opphever", vedtak = "policy-bruker-id" },
 ]
@@ -37546,13 +37546,13 @@ folge = '''
 Beslutningen gjaldt nøkkelen i oppsettet, ikke identiteten i journalen: aktøren er fortsatt bruker-ID-en. Restansen i RV-03 faller bort.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "Ja"
+navn = "A"
 anbefalt = true
 tekst = '''
 Ja. Beslutningen 18.09 om bruker-ID i fullmaktsoppsettet oppheves.'''
 
 [[gruppe.vedtak.alternativ]]
-navn = "Nei"
+navn = "B"
 tekst = '''
 Nei.'''
 forkastet = true
@@ -37567,7 +37567,7 @@ sporsmal = '''
 Stilt i tekst av orkestratoren 23.12, som nr. 37 i [7980935756](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756), ordrett: «Skal totalentreprenøren også kunne ha intern godkjenning?» Merknaden i spørsmålet, ordrett: «Vurderingen er orkestratorens og er ikke kontrollert mot vedtakene.» Alternativ A var anbefalt. Oppdragsgiver ba først om fordelene og ulempene ved alternativene ([7981349655](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981349655)).'''
 valgt = "B"
 svar = '''
-Oppdragsgiver 23.12, ordrett: «37 jeg heller mot B. Tenker det er åpenbart at TE vil i noen tilfeller ønske to signaturer. Modellen vår er såpass enkel at den passer for TE også - utpek fullmaktshaver og den bekrefter selv å ha fullmakt. Det er en digitalisering av vanlig praksis.» ([7981489786](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981489786)).'''
+Oppdragsgiver 23.12, ordrett: «37 jeg heller mot B. Tenker det er åpenbart at TE vil i noen tilfeller ønske to signaturer. Modellen vår er såpass enkel at den passer for TE også - utpek fullmaktshaver og den bekrefter selv å ha fullmakt. Det er en digitalisering av vanlig praksis.» ([7981489786](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981489786)). Lest som alternativ B.'''
 forhold = [
   { art = "bygger på", vedtak = "gfk-u34" },
 ]
@@ -48005,7 +48005,7 @@ klasse = "vedtak"
 designdel = '''
 at saken vises som avsluttet, og hvordan aksepten eller trekket vises for byggherren'''
 sporsmal = '''
-Stilt i tekst av orkestratoren 23.12, som forslag 1, «Bare en endringsordre sperrer saken», i [7981802654](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981802654). Spørsmålet, ordrett: «Er forslag 1 og 2 i orden?», med anbefalingen ja på begge ([7981891146](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981891146)). Forslaget ble lagt fram med forholdet til vedtakene og en tabell, som står i kommentaren. Oppdragsgiver fikk opplyst at forslaget endrer svaret fra 22.12 om at saken lukkes når avslaget godtas (KA-U92).'''
+Stilt i tekst av orkestratoren 23.12, som forslag 1, «Bare en endringsordre sperrer saken», i [7981802654](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981802654). Spørsmålet, ordrett: «Er forslag 1 og 2 i orden?», med anbefalingen ja på begge ([7981891146](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981891146)). Forslaget ble lagt fram med forholdet til vedtakene og en tabell, som står i kommentaren. Oppdragsgiver fikk opplyst at forslaget endrer svaret fra 22.12 om at saken lukkes når avslaget godtas (KA-U92), og at det går tilbake til oppdragsgiver hvis prøvingen mot hele registeret finner noe som endrer innholdet. Det den fant, er OV-U146.'''
 valgt = "Ja"
 svar = '''
 Oppdragsgiver 23.12, ordrett: «Ja da høres det bra ut.» ([7981891146](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981891146)).'''
@@ -48022,12 +48022,12 @@ forhold = [
   { art = "endrer", vedtak = "mm-u59" },
   { art = "endrer", vedtak = "mm-u62" },
   { art = "endrer", vedtak = "ov-u115" },
-  { art = "endrer", vedtak = "ov-u123" },
+  { art = "presiserer", vedtak = "ov-u123" },
   { art = "presiserer", vedtak = "gr-u34" },
   { art = "presiserer", vedtak = "mm-u45" },
 ]
 folge = '''
-Forslaget nevnte HF-U35, KA-U51, KA-U92, OV-U143 og EO-U49 som endret. De andre forholdene er funnet da teksten ble prøvd mot hele registeret 23.12. Punkt 11 i HF-U35 gjelder ikke lenger, og OV-U146 punkt 1 sier det samme. Punkt 11 i KA-U51 gjelder heller ikke lenger. Endrer HF-U35 punkt 3, 8 og 9, KA-U51 punkt 4 og 9, KA-U92 der saken lukkes, HF-U37 der saken lukkes, OV-U143 om lukkingen og trekket, EO-U49 punkt 8 og 11, HF-U36 punkt 3 siste setning, KA-U52 punkt 6, MM-U43 punkt 6, 7 og 9, MM-U59 punkt 20 og 22, MM-U62 punkt 5, OV-U115 punkt 21 om KA-U51 punkt 11, og OV-U123 punkt 10. Veiledningen i designdelen i KA-U51 om at kravet ikke kan tas opp igjen, faller bort. Presiserer GR-U34 punkt 12: en enighet som ikke fikk virkning, får det heller ikke når saken tas opp igjen. Presiserer MM-U45 punkt 8: en sak som er tatt opp igjen, er med i summene. «Lukket etter GR-U27» i EO-U49 punkt 68, MM-U59 punkt 24, MM-U63 og OV-U125 leses som avsluttet etter punkt 2, og rettingen av datoen godtas som før. Står: EO-U49 punkt 9, 12 og 52–57, MM-U50, FO-U5, FO-U10 og MM-U68. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Punkt 1 gjelder sperren for hele saken. Sperrene i KA-U51 punkt 7 og 8 og KA-U93, og sperren mens en forseringssak viser til avslaget, står. Punkt 4 endrer ikke OV-U123 punkt 3: et trekk i en e-post er fortsatt dokumentasjon og kan ikke registreres med virkning i ettertid, så trekket sendes fra løsningen. Et krav, et svar og en aksept trenger noe å gjelde: er kravet falt bort, er det ikke noe å svare på. Når saken er tatt opp igjen, tar byggherren stilling til det nye varselet, og det tidligere varselet og innsigelsen mot det vises. Hva byggherrens brev etter aksepten gjør, og hvordan EO-U49 punkt 8 endres, står i OV-U146. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3314.'''
+Forslaget nevnte HF-U35, KA-U51, KA-U92, OV-U143 og EO-U49 som endret. De andre forholdene er funnet da teksten ble prøvd mot hele registeret 23.12. Punkt 11 i HF-U35 gjelder ikke lenger, og OV-U146 punkt 1 gjelder i stedet. Punkt 11 i KA-U51 gjelder heller ikke lenger. Endrer HF-U35 punkt 3, 8 og 9, og punkt 10 der trekket lukker saken. Punkt 8 følger trekket, så «ingen krav» sperrer ikke sporet; det bygges ikke i første versjon. Endrer KA-U51 punkt 4 og 9, KA-U92 der saken lukkes, HF-U37 der saken lukkes, OV-U143 om lukkingen og trekket, EO-U49 punkt 8, 11 og 50 siste setning, HF-U36 punkt 3 siste setning, KA-U52 punkt 6, MM-U43 punkt 6, 7 og 9, MM-U59 punkt 20 og 22, MM-U62 punkt 5, og OV-U115 punkt 21 om KA-U51 punkt 11. Presiserer OV-U123 punkt 10. Veiledningen i designdelen i KA-U51 om at kravet ikke kan tas opp igjen, faller bort. Presiserer GR-U34 punkt 12: en enighet som ikke fikk virkning, får det heller ikke når saken tas opp igjen. Presiserer MM-U45 punkt 8: en sak som er tatt opp igjen, er med i summene. «Lukket etter GR-U27» i EO-U49 punkt 68, MM-U59 punkt 24, MM-U63 og OV-U125 leses som avsluttet etter punkt 2, og rettingen av datoen godtas som før. At nye svar avvises, og at saken står lukket, gjelder der bare en sak en endringsordre omfatter. Står: EO-U49 punkt 9, 12 og 52–57, MM-U50, FO-U5, FO-U10 og MM-U68. Lest ut av svaret og vedtakene da det ble ført, og ikke oppdragsgivers ord: Punkt 1 gjelder sperren for hele saken. Sperrene i KA-U51 punkt 7 og 8 og KA-U93, og sperren mens en forseringssak viser til avslaget, står. Punkt 4 endrer ikke OV-U123 punkt 3: et trekk i en e-post er fortsatt dokumentasjon og kan ikke registreres med virkning i ettertid, så trekket sendes fra løsningen. Et krav, et svar og en aksept trenger noe å gjelde: er kravet falt bort, er det ikke noe å svare på. Når saken er tatt opp igjen, tar byggherren stilling til det nye varselet, og det tidligere varselet og innsigelsen mot det vises. Hva byggherrens brev etter aksepten gjør, og hvordan EO-U49 punkt 8 endres, står i OV-U146. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3314.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
@@ -48045,6 +48045,10 @@ dato = 2026-12-23
 hvem = "oppdragsgiver"
 kilde = ["#3314", "#1065"]
 klasse = "vedtak"
+designdel = '''
+at en bestridt post uten krav vises uten beløp (ledd 3)'''
+beslutningsdel = '''
+hvordan rapporten summerer uenigheten for postene (ledd 3)'''
 sporsmal = '''
 Stilt i tekst av orkestratoren 23.12, som forslag 2, «Bestridelsen følger posten», i [7981802654](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981802654). Spørsmålet, ordrett: «Er forslag 1 og 2 i orden?», med anbefalingen ja på begge ([7981891146](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981891146)). Forslaget ble lagt fram med forholdet til vedtakene og en tabell, som står i kommentaren. Forslaget følger svaret 28 A 23.12 om at bestridelsen følger hver enkelt post i stedet for hele gruppen, ordrett: «B - gjerne med et varsel på siden også. A, A» ([7980738769](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980738769)), der den siste A-en er svaret på nr. 28.'''
 valgt = "Ja"
@@ -48124,7 +48128,7 @@ forhold = [
   { art = "presiserer", vedtak = "gr-u34" },
 ]
 folge = '''
-Punktene er de tre i spørsmålet. Presiserer OV-U144 punkt 2–4. Punkt 1 gir samme resultat som HF-U35 punkt 11, som OV-U144 opphevet. KA-U88 punkt 13 står: enigheten om avslaget bevares, og løsningen avgjør ikke om den står. Punkt 2 presiserer GR-U34 punkt 12: en enighet som er falt bort, får ikke virkning av at forholdet senere godkjennes. Punkt 3 betyr at EO-U49 punkt 8 gjelder en sak som vises som avsluttet, til den er åpen igjen. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3314.'''
+Punktene er de tre i spørsmålet. Presiserer OV-U144 punkt 2–4. Punkt 1 gir samme resultat som HF-U35 punkt 11 når svaret gjelder forholdet. Det endrer HF-U35 punkt 9 for et krav byggherren har svart på etter aksepten. KA-U88 punkt 13 står: enigheten om avslaget bevares, og løsningen avgjør ikke om den står. Punkt 2 gjelder at byggherren godkjenner forholdet, og sier ikke hva et nytt avslag gjør. Punkt 2 presiserer GR-U34 punkt 12: en enighet som er falt bort, får ikke virkning av at forholdet senere godkjennes. Punkt 3 betyr at EO-U49 punkt 8 gjelder en sak som vises som avsluttet, til den er åpen igjen. Det samme gjelder «lukket sak» i punkt 53, for en endringsordre som registreres. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3314.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
