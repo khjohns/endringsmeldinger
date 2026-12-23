@@ -3,6 +3,9 @@
 Del av [vedtaksskillen](SKILL.md). Leses før et spørsmål til oppdragsgiver stilles.
 
 
+- **Se etter roten først.** Er dette det tredje spørsmålet om samme tema, eller trenger en
+  regel et unntak til, vurderes modellen etter [arkitekturskillen](../arkitektur/SKILL.md) før
+  spørsmålet stilles.
 - **Kontroller belegget før du spør.** Sitater fra vedtak og NS 8407 skal være
   ordrette og hele setninger, og de føres som `sitat` i registeret
   ([vakttestene](../../../docs/vedtaksregister/README.md#vakttestene)). NS 8407-teksten er opphavsrettsbeskyttet og ligger

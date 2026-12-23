@@ -72,6 +72,8 @@ CI, et review eller oppdragsgiver.
 - **Spørsmål og vedtak:** [vedtaksskillen](../vedtak/SKILL.md) før en spørsmålsrunde,
   [kontroller.md](../vedtak/kontroller.md) før et spørsmål stilles, og
   [vedtaks-pr.md](../vedtak/vedtaks-pr.md) før en vedtaks-PR føres.
+- **Mange spørsmål om samme tema:** [arkitekturskillen](../arkitektur/SKILL.md), før det
+  neste spørsmålet stilles.
 - **Milepæler og etiketter:** [GitHub-skillen](../github/SKILL.md). Unntak fra
   rekkefølgen i AF-06 står i hovedplanen, ikke i issuet.
 
