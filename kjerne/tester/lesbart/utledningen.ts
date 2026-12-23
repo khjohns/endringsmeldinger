@@ -22,11 +22,11 @@ const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
 /** VS-U96 punkt 6 og 7: innsigelsen mot et varsel som står, når bare kravet er trukket. */
 const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
 const SVARENE_FOER = 'utledning/innsigelser.ts:svareneFoer';
-const OM_VARSELET = 'utledning/innsigelser.ts:omVarselSomStaar';
+const FALT_PAA_DAGEN = 'utledning/innsigelser.ts:varFaltBort';
 const KRAVENE = 'utledning/innsigelser.ts:vederlagskravene';
 const STANDPUNKTENE = 'utledning/innsigelser.ts:lesStandpunktene';
 const HENVISNINGENE = 'utledning/innsigelser.ts:henvisningeneI';
-const I_VEDERLAGET = 'utledning/innsigelser.ts:standpunkteneIVederlaget';
+const I_VEDERLAGET = 'utledning/innsigelser.ts:lestFor';
 
 /** Stedene som skiller et trekk av kravet i sporet fra et trekk av påberopelsen. */
 const FALT_BORT = [
@@ -54,7 +54,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['Avslutning', 'utsagn', 'art sendt', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
   // OV-U98: om kravet var trukket den dagen saken leses.
-  ['Avslutning', 'utsagn', 'sendt', [KRAVENE]],
+  ['Avslutning', 'utsagn', 'sendt', [FALT_PAA_DAGEN]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
   ['Sporelement', 'relasjon', 'id dokument spor', [BORTFALLET]],
@@ -82,16 +82,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'bortfall',
     // OV-U144 punkt 3: det før aksepten faller bort når forholdet er tatt opp igjen.
-    [
-      ...FALT_BORT,
-      `${BORTFALLET}:tattOppIgjen`,
-      TRUKKET_FOR_SEG,
-      OM_VARSELET,
-      KRAVENE,
-      STANDPUNKTENE,
-    ],
+    [...FALT_BORT, `${BORTFALLET}:tattOppIgjen`, TRUKKET_FOR_SEG, FALT_PAA_DAGEN, KRAVENE],
   ],
-  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, OM_VARSELET, STANDPUNKTENE]],
+  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, FALT_PAA_DAGEN]],
   [`${BORTFALLET}:tattOppIgjen(bortfall)`, 'relasjon', '*', [`${BORTFALLET}:tattOppIgjen`]],
   [`${KRAVENE}(bortfall)`, 'relasjon', '*', [KRAVENE]],
   // Aksepten av avslaget på forholdet, uten et sammenfall (HF-U35 punkt 9, KA-U92).
@@ -659,7 +652,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['SvaretFoer', 'relasjon', 's'],
   // OV-U123: «i tide» i svaret som ble sendt sist, som visningen viser.
   ['SvaretFoer', 'relasjon', 'dag', [SVARENE_FOER, STANDPUNKTENE]],
-  ['SvaretFoer', 'relasjon', 'lagtTil paaVarselet', [STANDPUNKTENE]],
+  ['SvaretFoer', 'relasjon', 'lagtTil', [STANDPUNKTENE]],
   // VS-U132: kravpostene i hvert krav med varselet de viser til, og standpunktene til varslene.
   ['utledning/innsigelser.ts:Henvisning', 'relasjon', 'krav versjon id post hjemmel varsel'],
   [
@@ -668,11 +661,12 @@ export const UTLEDNINGEN: Lesbar[] = [
     'hjemmel gjelder varsel krav iTide dokument foerst dag lagtTil',
     ['utledning/innsigelser.ts'],
   ],
-  ['Lesningen', 'relasjon', 'henvisninger standpunkter', ['utledning/innsigelser.ts']],
-  ['utledning/innsigelser.ts:utelatteMedInnsigelse', 'relasjon', 'erNy'],
+  ['Lesningen', 'relasjon', 'besvart henvisninger standpunkter', ['utledning/innsigelser.ts']],
   ['utledning/innsigelser.ts:gjelderIStandpunktet', 'relasjon', 'gjelder hjemmel foer'],
   // MM-U64.
-  [STANDPUNKTENE, 'relasjon', 'naa vedSvaret'],
+  [STANDPUNKTENE, 'relasjon', 'id krav versjon naa vedSvaret'],
+  [I_VEDERLAGET, 'relasjon', 'l v varslene'],
+  ['utledning/innsigelser.ts:innsigelserUtenKravpost', 'relasjon', 'innsigelsen post'],
   [
     'spor/vederlag/utledning.ts',
     'relasjon',

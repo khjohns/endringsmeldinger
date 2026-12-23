@@ -507,7 +507,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
       },
     ]);
     expect(brevteksten(etter[3]!)).toMatch(
-      /Byggherren gir opp innsigelsen i brev 5 av 28\. september 2026 mot varselet før oppstart av regningsarbeidet\./
+      /Byggherren gir opp innsigelsen i brev 5 av 28\. september 2026 mot varselet før oppstart av regningsarbeidet for P1\./
     );
   });
 
@@ -531,7 +531,7 @@ describe('et eldre vederlagskrav som varsel for en kravpost (OV-U120)', () => {
     expect(varseletForP1(u), 'det eldre kravet tar bort varselet for P1').toBeUndefined();
     const tekst = brevteksten(etter[3]!);
     expect(tekst).toMatch(
-      /Byggherren gir opp innsigelsen i brev 5 av 27\. september 2026 mot varselet før oppstart av regningsarbeidet\./
+      /Byggherren gir opp innsigelsen i brev 5 av 27\. september 2026 mot varselet før oppstart av regningsarbeidet for P1\./
     );
     expect(tekst).not.toContain(IKKE_VARSLET);
   });

@@ -26,6 +26,7 @@ import {
   kunnskapsdatoTekst,
   norskDato,
   tidligere,
+  gjelderAnnenKravpost,
   utelates,
   varseletIEtAnnetBrev,
   varseletFoer,
@@ -1120,7 +1121,7 @@ function standpunktsruten(
     ];
   if (x.art !== 'rettidighet')
     throw new KanIkkeUttrykkes(`standpunktet ${x.art} hører ikke til svaret på vederlaget`);
-  return varselruten(x, subsidiaert, sammenhengen);
+  return varselruten(x, navn, subsidiaert, sammenhengen);
 }
 
 function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
@@ -1147,23 +1148,35 @@ function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
   };
 }
 
-/** Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). */
+/**
+ * Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). `navn`
+ * er posten, eller `null` i svaret på et varsel som står alene.
+ */
 function varselruten(
   x: Rettidighet,
+  navn: string | null,
   subsidiaert: boolean,
   sammenhengen: Svarsammenhengen
 ): Blankettradrute[] {
   const { s, krav, b } = sammenhengen;
   const annet = varseletIEtAnnetBrev(x, s, b.t);
   const varselbrevet = annet === null ? null : b.brevetMed(annet);
+  const foer = b.innsigelsen(x);
+  if (x.iTide && foer && navn && erKravpostvarselhjemmel(x.hjemmel) && gjelderAnnenKravpost(x, b.t))
+    return [
+      felt(
+        standpunktsledd(...BLANKETT.innsigelsenGjelderIkke(foer, x.hjemmel, navn)),
+        x.hjemmel === '34.4' ? BLANKETT.varselFoerOppstart : BLANKETT.varselOmEnhetspriser,
+        `${bestemmelsen(x.hjemmel)}${x.hjemmel === '34.4' ? '' : BLANKETT.ledd['34.3.3']}`
+      ),
+    ];
   switch (x.hjemmel) {
     case '34.4': {
-      const foer = b.innsigelsen(x);
       return [
         felt(
           standpunktsledd(
             ...(x.iTide
-              ? BLANKETT.girOppIkkeVarslet(foer)
+              ? BLANKETT.girOppIkkeVarslet(foer, navn)
               : BLANKETT.ikkeVarslet(foer, varselbrevet))
           ),
           BLANKETT.varselFoerOppstart,
@@ -1175,7 +1188,8 @@ function varselruten(
       const tekst = b.rettidigheten(
         x,
         BLANKETT.varseletI('varselet', varselbrevet),
-        BLANKETT.foelgen['34.3.3'](derfor(subsidiaert))
+        BLANKETT.foelgen['34.3.3'](derfor(subsidiaert)),
+        navn ?? undefined
       );
       return tekst
         ? [
@@ -1488,7 +1502,7 @@ function varselsvaretISammendraget(
   { s, felles, b }: Svarsammenhengen,
   poster: readonly PostenIOversikten[]
 ): Blankettledd[] {
-  const { rettidigheten, justeringen, ingen } = BLANKETT.varselISammendraget;
+  const { rettidigheten, gjelderIkke, justeringen, ingen } = BLANKETT.varselISammendraget;
   const ordene = (standpunkter: readonly Standpunkt[]) => {
     const forSent = standpunkter.some(
       (x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide
@@ -1498,7 +1512,11 @@ function varselsvaretISammendraget(
       if (x.art === 'justering')
         return [justeringen(x.godtar, x.godtar && vilkaarene.length ? b.hvis(vilkaarene) : null)];
       if (x.art !== 'rettidighet' || utelates(x, b.t)) return [];
-      return [rettidigheten(x.hjemmel, x.iTide)];
+      return [
+        x.iTide && gjelderAnnenKravpost(x, b.t)
+          ? gjelderIkke(x.hjemmel)
+          : rettidigheten(x.hjemmel, x.iTide),
+      ];
     });
   };
   const iPosten = (p: PostenIOversikten) => (x: Standpunkt) =>

@@ -11,7 +11,7 @@ import {
   innsigelserUtenKravpost,
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Posten } from './innsigelsesfasit.ts';
 import {
@@ -353,8 +353,11 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.svar({}, true);
     expect(f.enighet()).toBe(false);
     f.gir({ P2: IKKE, P3: maa });
+    const vist = () => innsigelserUtenKravpost(sakenNaa(f.s.u())).map((i) => i.uavklartFor.length);
+    expect(vist(), 'innsigelsen vises med P3, som ikke er avklart').toEqual([1]);
     f.godta();
     expect(f.enighet()).toBe(true);
+    expect(vist(), 'enige: innsigelsen vises uten et spørsmål, som i IV-55').toEqual([0]);
   });
 
   it('IV-50: byggherren svarer nei for P3 etter godkjenningen som er lagt til', () => {
@@ -622,4 +625,17 @@ it('IV-73: kravet i IV-72 trekkes før byggherren har svart på det', () => {
   f.trekk();
   f.krav({ P1: 'første krav', P2: 'første krav' });
   f.gir({ P1: { staar: brev }, P2: IKKE });
+});
+
+it('innsigelsen i svaret bare på varselet i kravet står i lesningen av saken på en dag før kravet ble trukket (VS-U96 punkt 38, OV-U144 punkt 4)', () => {
+  const f = forloep('34.4');
+  f.krav({ P1: 'kravet' });
+  const [post] = idene(f.s);
+  const dokument = f.svarPaaVarselet({ P1: 'for sent' });
+  const dag = dagenTil(f.s);
+  const paaDagen = () => innsigelseneFoer(sakenPaaDagen(f.s.u(), dag), 'vederlag');
+  const innsigelsen = [{ gjelder: post, hjemmel: '34.4', dokument }];
+  expect(paaDagen(), 'forutsetning').toEqual(innsigelsen);
+  f.trekk();
+  expect(paaDagen()).toEqual(innsigelsen);
 });

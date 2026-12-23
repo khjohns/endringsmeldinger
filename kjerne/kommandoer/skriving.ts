@@ -32,7 +32,7 @@ import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys } from '../frosset/frysing.ts';
-import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
+import type { InnsigelseneISporene } from '../frosset/standpunkt.ts';
 import { standpunkter, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
 import {
   forbeholdetBestrider,
@@ -283,7 +283,7 @@ function frysSvarene(
   p: SakenPaaDagen,
   paaberopelse: (s: Data) => Krav | null | undefined,
   kravet: (s: Data) => Krav | undefined,
-  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  foer: InnsigelseneISporene,
   kjerne: Kjerne,
   lagtTil: boolean
 ): void {
@@ -300,16 +300,26 @@ function frysSvarene(
     const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
     const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
     s.beslutningsgrunnlag = lagret(
-      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer[s.spor as Spor], lagtTil)
+      frys(
+        s,
+        paaberopelse(s),
+        kjerne.regler,
+        forskyvning,
+        kravet(s),
+        foer[s.spor as Spor],
+        lagtTil,
+        foer.uavklart
+      )
     );
   }
 }
 
 /** Innsigelsene for et dokument uten svar. */
-const INGEN_INNSIGELSER: Record<Spor, readonly InnsigelseFoer[]> = {
+const INGEN_INNSIGELSER: InnsigelseneISporene = {
   forhold: [],
   vederlag: [],
   frist: [],
+  uavklart: [],
 };
 
 /**
@@ -320,7 +330,7 @@ function frosneSvar(
   svarene: Data[],
   p: SakenPaaDagen,
   kjerne: Kjerne,
-  foer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  foer: InnsigelseneISporene,
   lagtTil: boolean
 ): Data[] {
   const u = p.saken;
@@ -496,7 +506,7 @@ function dokument(
   utdypninger: Utdypninger,
   bygde: Bygde,
   bundne: Vedlegg[],
-  innsigelser: Readonly<Record<Spor, readonly InnsigelseFoer[]>>
+  innsigelser: InnsigelseneISporene
 ): Data {
   const nyId = kontekst.nyId;
   const { saken: u, dag: sendt } = p;
@@ -1372,7 +1382,7 @@ function brevtekstFor(
   u: Utledning,
   kjerne: Kjerne,
   utdypninger: Utdypninger,
-  innsigelser: Readonly<Record<Spor, readonly InnsigelseFoer[]>>,
+  innsigelser: InnsigelseneISporene,
   {
     sakskode,
     bestridelsen: bestridt,

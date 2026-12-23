@@ -77,6 +77,14 @@ export interface InnsigelseFoer {
   dokument: string;
 }
 
+/**
+ * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
+ * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U132 punkt 2).
+ */
+export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
+  readonly uavklart: readonly InnsigelseFoer[];
+}
+
 /** OV-U120: kravposten `gjelder` har det eldre kravet i dokumentet `dokument` som varsel. */
 export interface VarselIEtEldreKrav {
   gjelder: string;
@@ -188,6 +196,19 @@ export function innsigelserSvaretLesesMed(
       h !== '33.6.1' &&
       hjemmelenGjelder(h, lagtTil.paaberopelse, lagtTil.regler)
   );
+}
+
+/**
+ * VS-U132 punkt 4: svaret sier ikke noe om varselet for en kravpost byggherren må ta stilling til
+ * (`uavklart`), så den er fortsatt ikke avklart.
+ */
+export function tierOmUavklart(
+  svar: Svarinnhold,
+  krav: Krav | null | undefined,
+  uavklart: readonly InnsigelseFoer[]
+): boolean {
+  const taus = frysingI(svar.spor).tausOmVarselet?.(svar, krav, false) ?? [];
+  return innsigelserSomTies(taus, uavklart, () => false).length > 0;
 }
 
 /**

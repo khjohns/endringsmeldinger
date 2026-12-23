@@ -11,6 +11,7 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import {
   innsigelserSvaretLesesMed,
   sammenfallet,
+  tierOmUavklart,
   virkninger,
   type InnsigelseFoer,
 } from './standpunkt.ts';
@@ -28,7 +29,9 @@ type Data = Record<string, unknown>;
  * kravet svaret gjelder, som linjen navngir kravpostene i. `foer` er byggherrens innsigelser mot
  * varslene som står før brevet (`innsigelseneFoer`). Svaret leses med innsigelsene der som det
  * ikke sier noe om, og virkningen fryses med svaret (VS-U81). `lagtTil` er et svar lagt til, som
- * også leses med innsigelsen mot varselet for hele kravet (VS-U119).
+ * også leses med innsigelsen mot varselet for hele kravet (VS-U119). `uavklart` er innsigelsene byggherren
+ * må ta stilling til for en annen kravpost. Tier svaret om en av dem, godkjenner det ikke hele kravet
+ * (VS-U132 punkt 4).
  */
 export function beslutningsgrunnlag(
   svar: Svarinnhold,
@@ -37,7 +40,8 @@ export function beslutningsgrunnlag(
   forskyvning: number,
   kravet?: Krav | null,
   foer: readonly InnsigelseFoer[] = [],
-  lagtTil = false
+  lagtTil = false,
+  uavklart: readonly InnsigelseFoer[] = []
 ): Beslutningsgrunnlag {
   const staar = innsigelserSvaretLesesMed(
     svar,
@@ -50,7 +54,7 @@ export function beslutningsgrunnlag(
     regelversjon: regler.versjon,
     virkninger: v,
     linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar),
-    sammenfall: sammenfallet(svar, v, staar),
+    sammenfall: sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, uavklart),
     innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'
       ? { varslingsplikt: gjelderVarslingsplikten(paaberopelse, regler) }
@@ -73,7 +77,8 @@ export function frys(
   forskyvning: number,
   kravet?: Krav | null,
   foer: readonly InnsigelseFoer[] = [],
-  lagtTil = false
+  lagtTil = false,
+  uavklart: readonly InnsigelseFoer[] = []
 ) {
   const spor = svar.spor as Spor;
   const innhold = {
@@ -81,7 +86,16 @@ export function frys(
     standpunkter: standpunkterISvaret(spor, svar),
     utregning: (svar.utregning ?? {}) as Data,
   };
-  return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer, lagtTil);
+  return beslutningsgrunnlag(
+    innhold,
+    paaberopelse,
+    regler,
+    forskyvning,
+    kravet,
+    foer,
+    lagtTil,
+    uavklart
+  );
 }
 
 /**

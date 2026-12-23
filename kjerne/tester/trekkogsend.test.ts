@@ -90,8 +90,9 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     const { s, varsler } = medVarsler(hjemmel, 2);
     s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
     s.send('BH', svaretPaaKravet(s, ['for sent']));
+    const [post] = idene(s);
     s.send('TE', TREKKET);
-    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]), true);
+    s.send('TE', kravet(hjemmel, [{ id: post, varsel: varsler[0] }]), true);
     const foerste = gjeldende(s);
     s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
     const dagen = sakenPaaDagen(s.u(), s.journal.at(-1)!.tidsstempel.slice(0, 10));
@@ -104,9 +105,10 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     const { s, varsler } = medVarsler(hjemmel, 2);
     s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
     const brev = s.send('BH', svaretPaaKravet(s, ['for sent'])).event_id;
-    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
+    const [post] = idene(s);
+    s.send('TE', kravet(hjemmel, [{ id: post, varsel: varsler[1] }]));
     s.send('TE', TREKKET);
-    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+    s.send('TE', kravet(hjemmel, [{ id: post, varsel: varsler[0] }]));
     expect(innsigelsene(s)).toEqual([brev]);
   });
 
@@ -115,12 +117,13 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     const post = { varsel: varsler[0] };
     s.send('TE', kravet(hjemmel, [post, post]));
     const dag = s.journal.at(-1)!.tidsstempel.slice(0, 10);
-    const eldre = svaretPaaKravet(s, ['ikke nevnt', 'for sent']);
+    const eldre = svaretPaaKravet(s, ['for sent', 'for sent']);
     s.send('TE', innlegget(s));
     s.send('BH', svaretPaaKravet(s, ['for sent', 'ikke nevnt']));
     const brev = s.send('BH', lagtTil(utenUtdypning(eldre), dag)).event_id;
+    const poster = idene(s).map((id) => ({ id, ...post }));
     s.send('TE', TREKKET);
-    s.send('TE', kravet(hjemmel, [post, post]));
+    s.send('TE', kravet(hjemmel, poster));
     expect(innsigelsene(s)).toEqual([brev, brev]);
   });
 
@@ -176,9 +179,10 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
   s.send('TE', TREKKET);
   s.send('TE', kravet('34.3.3', [{ varsel }, { id: p1, varsel }]));
   expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag')).toEqual([]);
-  expect(uavklarteInnsigelser(sakenNaa(s.u()))).toEqual([
-    { gjelder: idene(s)[0], hjemmel: '34.3.3', dokument: brev },
-  ]);
+  // Innsigelsen etter § 34.3.3 gjaldt P2, og byggherren har ikke svart på P1 med den oppgjørsformen.
+  expect(uavklarteInnsigelser(sakenNaa(s.u()))).toEqual(
+    idene(s).map((gjelder) => ({ gjelder, hjemmel: '34.3.3', dokument: brev }))
+  );
 });
 
 it('et svar om et annet varsel og en annen bestemmelse avklarer ikke innsigelsen for den nye kravposten (IV-29, IV-69)', () => {
@@ -218,8 +222,9 @@ it('innsigelsen etter § 34.3.3 som er gitt opp i svaret bare på varselet etter
   const post = { varsel: varsler[0] };
   s.send('TE', kravet('34.3.3', [post]));
   s.send('BH', svaretPaaKravet(s, ['for sent']));
+  const [id] = idene(s);
   s.send('TE', TREKKET);
-  s.send('TE', kravet('34.3.3', [post]));
+  s.send('TE', kravet('34.3.3', [{ id, ...post }]));
   expect(innsigelsene(s), 'forutsetning').not.toEqual([null]);
   s.send('BH', svaretPaaVarselet('34.3.3', varsler[0], 'i tide'));
   expect(innsigelsene(s), 'forutsetning').toEqual([null]);
@@ -804,7 +809,7 @@ describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost
     expect(utenKravpost(s), 'forutsetning').toEqual([]);
     s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
     expect(utenKravpost(s)).toEqual([
-      { hjemmel, varsel: varsler[0], dokument, poster: idene(s), viserTil: [] },
+      { hjemmel, varsel: varsler[0], dokument, poster: idene(s), viserTil: [], uavklartFor: [] },
     ]);
   });
 
@@ -815,7 +820,7 @@ describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost
     expect(utenKravpost(s), 'forutsetning').toEqual([]);
     s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
     expect(utenKravpost(s)).toEqual([
-      { hjemmel, varsel: varsler[0], dokument, poster: [], viserTil: [] },
+      { hjemmel, varsel: varsler[0], dokument, poster: [], viserTil: [], uavklartFor: [] },
     ]);
   });
 
@@ -828,7 +833,7 @@ describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost
     expect(utenKravpost(s), 'uten et krav').toEqual([]);
     s.send('TE', kravet(hjemmel, [{ kravetErVarselet: true }]));
     expect(utenKravpost(s)).toEqual([
-      { hjemmel, varsel: varsler[0], dokument, poster, viserTil: [] },
+      { hjemmel, varsel: varsler[0], dokument, poster, viserTil: [], uavklartFor: [] },
     ]);
   });
 

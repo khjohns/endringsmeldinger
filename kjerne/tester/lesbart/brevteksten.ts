@@ -835,12 +835,28 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtittel.ts'],
   ],
   ['LINJENS_ORDLYD', 'brevtekst', 'sent sentFoer etikettert linje', ['frosset/linje.ts']],
-  ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/brevdeler.ts:innsigelsenFoer']],
+  [
+    'Saken',
+    'relasjon',
+    'innsigelseneFoer',
+    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
+  ],
+  // VS-U132: innsigelsen for en annen kravpost, som brevet sier om også gjelder denne.
+  [
+    'InnsigelseneISporene',
+    'relasjon',
+    'uavklart',
+    [
+      'frosset/brevdeler.ts:innsigelsenFoer',
+      'frosset/brevdeler.ts:gjelderAnnenKravpost',
+      'kommandoer/skriving.ts:frysSvarene',
+    ],
+  ],
   [
     'InnsigelseFoer',
     'relasjon',
     'gjelder hjemmel dokument',
-    ['frosset/brevdeler.ts:innsigelsenFoer'],
+    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
   ],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   [

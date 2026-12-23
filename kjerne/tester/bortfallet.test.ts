@@ -610,7 +610,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       const [innsigelsen] = mot(s);
       expect(innsigelsen?.hjemmel, 'forutsetning').toBe(varselet.hjemmel);
       s.send('TE', { type: 'trekk', spor: 'vederlag' });
-      return { s, varsel, innsigelsen };
+      return { s, varsel, innsigelsen, id: innsigelsen.gjelder };
     };
 
     it.each([
@@ -619,11 +619,11 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
     ])(
       'IV-31, punkt %s: den står når posten viser til det samme varselet, også i en ny versjon',
       (_h, x) => {
-        const { s, varsel, innsigelsen } = medInnsigelsen(x);
-        s.send('TE', kravet(x.post, { art: 'gitt', varsel }));
+        const { s, varsel, innsigelsen, id } = medInnsigelsen(x);
+        s.send('TE', kravet({ ...x.post, id }, { art: 'gitt', varsel }));
         const { hjemmel, dokument } = innsigelsen;
         expect(mot(s)).toMatchObject([{ hjemmel, dokument }]);
-        s.send('TE', kravet({ ...x.post, betegnelse: 'P2', beskrivelse: 'Graving ved porten' }));
+        s.send('TE', kravet({ ...x.post, beskrivelse: 'Graving ved porten' }));
         expect(mot(s), 'ny versjon').toMatchObject([{ hjemmel, dokument }]);
       }
     );
@@ -632,15 +632,15 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       ['34.4', regningsarbeid],
       ['34.3.3', enhetspriser],
     ])('IV-32, SL-49, punkt %s: den står ikke når kravet selv er varselet', (_h, x) => {
-      const { s } = medInnsigelsen(x);
-      s.send('TE', kravet(x.post, { art: 'kravet' }));
+      const { s, id } = medInnsigelsen(x);
+      s.send('TE', kravet({ ...x.post, id }, { art: 'kravet' }));
       expect(mot(s)).toEqual([]);
     });
 
     it('SL-49: den står ikke når posten viser til et annet varsel', () => {
-      const { s } = medInnsigelsen(regningsarbeid);
+      const { s, id } = medInnsigelsen(regningsarbeid);
       const nytt = varselMed(s, regningsarbeid.varselet);
-      s.send('TE', kravet(regningsarbeid.post, { art: 'gitt', varsel: nytt }));
+      s.send('TE', kravet({ ...regningsarbeid.post, id }, { art: 'gitt', varsel: nytt }));
       expect(mot(s)).toEqual([]);
     });
   });

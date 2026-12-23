@@ -26,7 +26,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   [
     'VEDERLAGET_I_BLANKETTEN',
     'brevtekst',
-    'aksepterIkkeTilbudet anslag bestriderJusteringen datoenErRettet detSaerskilteVarselet enhetspriseneISammendraget foelgen formen girOppIkkeVarslet godkjennerEtterDette godkjennerFastSum godkjent godkjentBeloep godtarIkkeRegelen godtarJusteringen godtarRegelen hovedforutsetningen hvisInnsigelsene hvisSaerskiltITide iDel iTillegg ikkeFrem ikkeTilbud ikkeVarslet innsigelser justering kolonner komITide kostnadsoverslag kravOmTilbud kravpostene krever kreverITillegg ledd leggesTilGrunn nedenfor ogsaaEtter3412 ogsaaVarsel oppgjoer oppgjoeretFor overskrift pns resten rettet rigg saerskiltITillegg saerskiltNavn saerskiltTillegg saerskiltVarsel subsidiaert sum sumKrevd svarerBarePaaVarselet svarerPaaVarselet svarerPaaVarslenePerPost trekker trekkerSaerskilt utenBeloep utsagnet varselFoerOppstart varselISammendraget varselOmEnhetspriser varselet varseletForPostene varseletGjelder varseletI varselnavn varslene varsler varslerForPosten varslerVederlag varslet varsletForPosten vedlagt',
+    'aksepterIkkeTilbudet anslag bestriderJusteringen datoenErRettet detSaerskilteVarselet enhetspriseneISammendraget foelgen formen girOppIkkeVarslet innsigelsenGjelderIkke godkjennerEtterDette godkjennerFastSum godkjent godkjentBeloep godtarIkkeRegelen godtarJusteringen godtarRegelen hovedforutsetningen hvisInnsigelsene hvisSaerskiltITide iDel iTillegg ikkeFrem ikkeTilbud ikkeVarslet innsigelser justering kolonner komITide kostnadsoverslag kravOmTilbud kravpostene krever kreverITillegg ledd leggesTilGrunn nedenfor ogsaaEtter3412 ogsaaVarsel oppgjoer oppgjoeretFor overskrift pns resten rettet rigg saerskiltITillegg saerskiltNavn saerskiltTillegg saerskiltVarsel subsidiaert sum sumKrevd svarerBarePaaVarselet svarerPaaVarselet svarerPaaVarslenePerPost trekker trekkerSaerskilt utenBeloep utsagnet varselFoerOppstart varselISammendraget varselOmEnhetspriser varselet varseletForPostene varseletGjelder varseletI varselnavn varslene varsler varslerForPosten varslerVederlag varslet varsletForPosten vedlagt',
     TEKSTEN,
   ],
   ['VEDERLAGET_I_BLANKETTEN.foelgen', 'brevtekst', '34.1.2 34.1.3 34.3.3', TEKSTEN],
@@ -45,13 +45,13 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   [
     'VEDERLAGET_I_BLANKETTEN.varselISammendraget',
     'brevtekst',
-    'ingen justeringen rettidigheten',
+    'gjelderIkke ingen justeringen rettidigheten',
     TEKSTEN,
   ],
   ['VEDERLAGET_I_BLANKETTEN.varselnavn', 'brevtekst', '34.1.2 34.1.3 34.3.3 34.4', TEKSTEN],
   ['format/blanketten.ts', 'brevtekst', 'innsigelsesnoekkel', TEKSTEN],
   ['format/brevet.ts', 'brevtekst', 'VARSELPUNKTET', TEKSTEN],
-  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet utelates', TEKSTEN],
+  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet gjelderAnnenKravpost utelates', TEKSTEN],
   // BL-14, #3209.
   ['frosset/brevdeler.ts', 'relasjon', 'varseletIEtAnnetBrev', TEKSTEN],
   ['frosset/brevdeler.ts:Element', 'brevtekst', 'art krav utsagn', TEKSTEN],

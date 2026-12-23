@@ -299,7 +299,7 @@ export const UTREGNINGEN: Lesbar[] = [
     [
       'spor/vederlag/frysing.ts',
       'utledning/innsigelser.ts:henvisningeneI',
-      'utledning/innsigelser.ts:standpunkteneIVederlaget',
+      'utledning/innsigelser.ts:lestFor',
     ],
   ],
   [
@@ -435,6 +435,19 @@ export const UTREGNINGEN: Lesbar[] = [
     'regler/vederlag.ts:kontrollerInnsigelsenSomStaar',
     'utsagn',
     'varslet_i_tide hovedkrav_varslet_i_tide',
+  ],
+  // VS-U132 punkt 2.
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'kontrollerInnsigelsenForAnnenKravpost',
+    ['spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse'],
+  ],
+  [
+    'regler/vederlag.ts:kontrollerInnsigelsenForAnnenKravpost',
+    'utsagn',
+    'varslet_i_tide',
+    ['regler/vederlag.ts:kontrollerInnsigelsenForAnnenKravpost'],
   ],
   ['utledning/innsigelser.ts:tilOgMedDagen', 'relasjon', 'dag'],
   ['spor/frist/frysing.ts:paaberopelsenSomStaar', 'relasjon', 's dag'],

@@ -22,7 +22,6 @@ import type {
   Opplysning,
   Hjemmel,
   Sakskode,
-  Spor,
   Standpunkt,
   Standpunktsart,
   Svar,
@@ -30,7 +29,7 @@ import type {
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
 import type { Sporsblankett } from './blankettdeler.ts';
-import type { InnsigelseFoer } from './standpunkt.ts';
+import type { InnsigelseneISporene } from './standpunkt.ts';
 
 /**
  * Saken slik den var før brevet: sakens kode (LV-U44, S3 i #1497) og sakstittelen (KA-U22), gjeldende
@@ -81,10 +80,10 @@ export interface Saken {
   /** Elementene uten virkning (MM-U43 punkt 9): et svar blant dem gir ikke opp en innsigelse. */
   utenVirkning: readonly string[];
   /**
-   * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneFoer` i
+   * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneISporene` i
    * utledningen, #2750). Skrivingen gir frysingen de samme.
    */
-  innsigelseneFoer: Readonly<Record<Spor, readonly InnsigelseFoer[]>>;
+  innsigelseneFoer: InnsigelseneISporene;
   /**
    * EO-U54: utsagnene en ny KOE bestrider, omtalt, med endringsordren og brevet den står i, når
    * brevet har bestridelsen (`omtaleneIBestridelsen`).
@@ -354,8 +353,9 @@ export const erSvarPaaVarselet = (
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
- * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller `undefined`.
- * Innsigelsen står i `saken.innsigelseneFoer` for sporet svaret er i.
+ * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller sier om også gjelder
+ * kravposten (`tilAnnenKravpost`), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
+ * sporet svaret er i.
  */
 export function innsigelsenFoer(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
@@ -363,10 +363,20 @@ export function innsigelsenFoer(
 ): string | undefined {
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
-  return saken.innsigelseneFoer[svaret.spor].find(
+  return [...saken.innsigelseneFoer[svaret.spor], ...saken.innsigelseneFoer.uavklart].find(
     (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel
   )?.dokument;
 }
+
+/**
+ * VS-U132 punkt 3: standpunktet `p` sier om innsigelsen for en annen kravpost også gjelder denne, så «i
+ * tide» er ikke at byggherren gir den opp.
+ */
+export const gjelderAnnenKravpost = (
+  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
+  { saken }: Pick<Tekst, 'saken'>
+): boolean =>
+  saken.innsigelseneFoer.uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
 
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
