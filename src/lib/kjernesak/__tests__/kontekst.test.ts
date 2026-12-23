@@ -17,6 +17,7 @@ import {
   tekstenKanVaereUtdatert,
   PROGRAMFEIL,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import { kanVaereLagret } from '#lib/kjernesak/forsoek.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { handlinger } from '#kjerne/kommandoer/handlinger.ts';
 import { visning, type Visning } from '#kjerne/utledning/visning.ts';
@@ -330,6 +331,7 @@ describe('sakskonteksten for en TS-sak', () => {
   it.each([
     ['INTERNAL_ERROR', 500],
     ['ACCESS_UNAVAILABLE', 503],
+    ['FORBIDDEN', 403],
   ])(
     'svarer serveren %s på et gjentak etter et usikkert utfall, er utfallet fortsatt usikkert, og neste forsøk har samme ID (#3380)',
     async (error, status) => {
@@ -352,18 +354,53 @@ describe('sakskonteksten for en TS-sak', () => {
       expect(sak.feil).toBe(
         'Det er usikkert om brevet ble lagret. Prøv igjen: det lagres ikke to ganger.'
       );
-      expect(sak.sendeavvisning).toBeNull();
       expect(await sak.provIgjen()).toBe(true);
       expect(new Set(send.mock.calls.map((k) => k[2])).size).toBe(1);
       expect(sak.sistSendteHendelse).toBe('brev-1');
     }
   );
 
+  it.each([
+    ['nettet er brutt igjen', 0, undefined],
+    ['sesjonen er borte', 401, 'UNAUTHORIZED'],
+    ['tilgangen er borte', 403, 'FORBIDDEN'],
+    ['kontraktssiden er borte', 403, 'CONTRACT_ROLE_REQUIRED'],
+    ['CSRF-tokenet avvises', 403, 'CSRF validation failed'],
+    ['saken finnes ikke for brukeren', 404, 'SAK_FINNES_IKKE'],
+    ['ruteren avviser størrelsen', 413, 'PAYLOAD_TOO_LARGE'],
+    ['kroppen avvises før behandlingen', 400, 'UGYLDIG_FORESPOERSEL'],
+    ['ID-en er alt brukt', 422, 'KOMMANDO_ID_BRUKT'],
+    ['en mellomtjener avviser', 429, undefined],
+  ])(
+    'kan være lagret når et gjentak stopper før kvitteringen er lest: %s (#3380)',
+    (_hva, status, error) => {
+      expect(kanVaereLagret(new ApiError(status, '', { error }), true)).toBe(true);
+    }
+  );
+
+  it.each([
+    ['VERSJONSKONFLIKT', 409, {}],
+    ['LOEPENUMMER_TATT', 409, {}],
+    ['KONTRAKT_INAKTIV', 409, {}],
+    ['REGELBRUDD', 400, { rule: 'ANNEN_BREVTEKST' }],
+  ])(
+    'er ikke lagret når et gjentak avslås etter at kvitteringen er lest: %s (#3380)',
+    (error, status, data) => {
+      expect(kanVaereLagret(new ApiError(status, '', { error, ...data }), true)).toBe(false);
+    }
+  );
+
+  it('er ikke lagret når det første forsøket avslås på tilgangen (kontrollsak til #3380)', () => {
+    expect(kanVaereLagret(new ApiError(403, '', { error: 'FORBIDDEN' }), false)).toBe(false);
+  });
+
   it('avvises gjentaket av kjernen, er brevet ikke sendt, og ingenting venter (kontrollsak til #3380)', async () => {
     const send = vi
       .fn()
       .mockRejectedValueOnce(new ApiError(0, 'Nettbrudd.'))
-      .mockRejectedValueOnce(new ApiError(400, 'Kravet er avvist.', { error: 'REGELBRUDD' }));
+      .mockRejectedValueOnce(
+        new ApiError(400, 'Kravet er avvist.', { error: 'REGELBRUDD', rule: 'KRAV_AVVIST' })
+      );
     const sak = lagKjernesak({
       sakId: SAK,
       prosjektId: 'p-1',

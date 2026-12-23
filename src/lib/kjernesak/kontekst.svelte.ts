@@ -603,7 +603,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       }
       ventende = utfall.ventende;
       const e = utfall.feil;
-      sendeavvisning = ventende ? null : sendeavvisningFra(e);
+      sendeavvisning = sendeavvisningFra(e);
       const hva = ventende ? USIKKERT : IKKE_SENDT;
       const aarsak = ventende ? null : meldingFra(e, null);
       // Saken er endret siden den ble lastet, eller en annen sak har fått nummeret i teksten

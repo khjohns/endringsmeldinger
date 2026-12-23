@@ -71,6 +71,22 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     expect(kjernesak.sendeavvisning).toBeNull();
   });
 
+  // Kilde: forventet resultat 1 i #3380: det første forsøket kan være lagret.
+  it('403 på et nytt forsøk etter et usikkert utfall sier fortsatt at vi ikke vet om brevet ble sendt, med rådene om tilgang (#3380)', async () => {
+    const { send } = await sendeforsok(new ApiError(0, 'Nettbrudd.'));
+    expect(screen.queryByRole('link', { name: 'Logg inn på nytt i en ny fane' })).toBeNull();
+    send.mockRejectedValue(new ApiError(403, 'Du har ikke tilgang.', { error: 'FORBIDDEN' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
+    await screen.findByRole('link', { name: 'Logg inn på nytt i en ny fane' });
+    const melding = screen.getByRole('alert');
+    expect(melding).toHaveTextContent('Vi vet ikke om brevet ble sendt');
+    expect(melding).toHaveTextContent(
+      'Mangler du tilgang, kontakt den som administrerer prosjektet.'
+    );
+    expect(melding).not.toHaveTextContent('Brevet ble ikke sendt');
+    expect(screen.getByRole('button', { name: 'Prøv å sende igjen' })).toBeEnabled();
+  });
+
   it('500 med sikker feilkode viser beklagelse og rådet om å prøve senere', async () => {
     const { kjernesak, melding } = await sendeforsok(
       new ApiError(500, 'Kommandoen ble ikke lagret: INTERN SERVERFEIL', {

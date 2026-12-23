@@ -240,6 +240,11 @@
   }
 </script>
 
+{#snippet tilgangsraad()}
+  <p>{SENDEFEIL.kontaktAdministrator}</p>
+  <p><a href={innlogging} target="_blank" rel="noopener">{SENDEFEIL.loggInn}</a></p>
+{/snippet}
+
 <div class="kontroll" style:--sendeknappens-hoeyde={`${sendeknappensHoeyde}px`}>
   <!-- Lenken står over begge kolonnene, så brevet og sendepanelet begynner på samme høyde. -->
   {#if visTilbake && !proevIgjen}<p class="tilbake">
@@ -349,6 +354,7 @@
         <Melding art="info" role="alert">
           <strong>{usikkert.tittel}</strong>
           <p>{usikkert.forklaring}</p>
+          {#if avvisningsstatus === 403}{@render tilgangsraad()}{/if}
         </Melding>
       {:else if harSendt && kjernesak.feil && !kjernesak.sender}
         <Melding art="feil">
@@ -358,8 +364,7 @@
             {#if nummerEndret}
               <p><a href={`#${uid}-brevet`}>{SENDEFEIL.seOverBrevet}</a></p>
             {:else if avvisningsstatus === 403}
-              <p>{SENDEFEIL.kontaktAdministrator}</p>
-              <p><a href={innlogging} target="_blank" rel="noopener">{SENDEFEIL.loggInn}</a></p>
+              {@render tilgangsraad()}
             {:else if avvisning === SENDEFEIL.serverfeil}
               <p>{SENDEFEIL.proevSenere}</p>
             {/if}

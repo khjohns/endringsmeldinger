@@ -10,11 +10,20 @@ export type Forsoeksutfall<F, T> =
   | { lagret: false; feil: unknown; ventende: F | null };
 
 /**
- * Om forsøket kan være lagret etter feilen. En serverfeil på et gjentak sier bare at dette
- * forsøket ikke lagret noe; det første kan være lagret (#3380).
+ * Avslaget kommer etter at serveren har lest kvitteringen, så kommandoen er ikke lagret: 409, eller
+ * en regel i kjernen. Tilgangen (401, 403 og 404), forespørselen og hastighetsgrenser prøves før.
+ */
+const avslaattEtterKvitteringen = (feil: ApiError): boolean =>
+  feil.status === 409 ||
+  typeof (feil.data as { rule?: unknown } | null | undefined)?.rule === 'string';
+
+/**
+ * Om kommandoen kan være lagret etter feilen. På et gjentak kan det første forsøket være lagret,
+ * til serveren har sett etter kvitteringen (#3380).
  */
 export const kanVaereLagret = (feil: unknown, gjentak: boolean): boolean =>
-  erUsikkertUtfall(feil) || (gjentak && feil instanceof ApiError && feil.status >= 500);
+  erUsikkertUtfall(feil) ||
+  (gjentak && feil instanceof ApiError && !avslaattEtterKvitteringen(feil));
 
 /**
  * Sender forsøket. Ved et usikkert utfall er forsøket ventende, og et nytt forsøk sender

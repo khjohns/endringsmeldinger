@@ -46,7 +46,7 @@ export class Nysaksending<F> {
       }
       this.ventende = utfall.ventende;
       const e = utfall.feil;
-      this.sendeavvisning = this.ventende ? null : sendeavvisningFra(e);
+      this.sendeavvisning = sendeavvisningFra(e);
       this.feil = e instanceof Error ? e.message : String(e);
       if (tekstenKanVaereUtdatert(e)) this.nummerEndret = await this.nyttBrev();
       return false;
