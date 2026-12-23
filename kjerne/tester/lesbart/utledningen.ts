@@ -512,7 +512,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/dagene.ts', 'relasjon', 'datoenPaaDagen', ['utledning/varslene.ts']],
   ['utledning/dagene.ts', 'relasjon', 'kunnskapsdatoenSendtTil', ['utledning/utfylling.ts']],
   ['utledning/gjeldende.ts', 'relasjon', 'forholdssvaretPaaDagen', ['utledning/utfylling.ts']],
-  ['utledning/gjeldende.ts', 'relasjon', 'ikkeErstattet sisteSvaret', ['utledning/utfylling.ts']],
+  ['utledning/gjeldende.ts', 'relasjon', 'sisteSvaret', ['utledning/utfylling.ts']],
   ['utledning/gjeldende.ts', 'predikat', 'kravversjonenGjaldt', ['utledning/registreringen.ts']],
   // KA-U92: svaret TE kan godta, og avslaget på forholdet TE har godtatt etter en ny versjon.
   [
@@ -520,6 +520,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'sisteSvar',
     [
+      'utledning/utfylling.ts',
       'utledning/gjeldende.ts:svaretSomKanGodtas',
       'spor/forhold/utledning.ts:godtattForholdssvar',
       'spor/forhold/utledning.ts:forholdssvaretsVirkning',

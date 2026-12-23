@@ -100,22 +100,6 @@ export interface Enighet {
   holder: string;
 }
 
-/**
- * KA-U92: det TE kan gjøre når partene er enige om byggherrens forrige svar i et kravspor: sende
- * `innhold` som en ny kravversjon, trekke kravet, eller vente på et nytt svar fra byggherren. Da
- * sier `grunn` det i svaret eller saken som er til hinder.
- */
-export type Enighetsvei =
-  | { art: 'nytt_krav'; innhold: Record<string, unknown> }
-  | { art: 'trekk' }
-  | { art: 'nytt_svar'; grunn: 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 'sperret' };
-
-/**
- * `Enighetsvei` etter standpunktene i `svar` på kravversjonen `besvart`, eller `null` når det
- * gjeldende kravet alt er det byggherren godkjente.
- */
-export type Sporsenighetsvei = (svar: Svar, besvart: Krav, gjeldende: Krav) => Enighetsvei | null;
-
 export interface Sporutledning {
   krav: Krav[];
   /**

@@ -390,8 +390,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        '    ...forholdssvaretsVirkning(spor, svar, dokumenter, dagene(journal).dagen),',
-        "    ...forholdssvaretsVirkning(spor, svar, dokumenter, dagene(journal).dagen),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
+        '    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),',
+        "    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
       ],
     ],
     mal: ['F-MM-G15'],
@@ -12401,12 +12401,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1651c',
     feilklasse: 'en aksept av avslaget sendt før den nye versjonen lukker saken (DT-10)',
     fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      [
-        'aksepten && !foerDagen(dagen({ id: aksepten.id, dokument: holder! }), dagen(gjeldendeKrav))',
-        'aksepten',
-      ],
-    ],
+    endringer: [['foerDagen(sendt, dagen(gjeldendeKrav)) ? null : sisteSvar', 'sisteSvar']],
     mal: ['DT-10: sendt før den nye versjonen'],
   },
   {
@@ -12429,7 +12424,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1651f',
     feilklasse:
       'fristen byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/spor/frist/kommando.ts`,
     endringer: [['svar.standpunkter.some(erInnsigelseIFristen)', 'svar.standpunkter.length === 0']],
     mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
   },
@@ -12437,7 +12432,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1651g',
     feilklasse:
       'kravet foreslås trukket når dagene bare er avslått i det første laget (GT-06, KA-U92)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/spor/frist/kommando.ts`,
     endringer: [['lagene.every((d) => d === 0)', 'lagene[0] === 0']],
     mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
   },
@@ -12460,7 +12455,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F1651j',
     feilklasse:
       'kravet foreslås trukket når byggherren mener at fristen skal bli 0 dager, så posten står (KA-U92, EO-U73 ledd 2)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/spor/frist/kommando.ts`,
     endringer: [["s.art === 'dager' && s.blirNull", "s.art === 'dager' && false"]],
     mal: ['KA-U92: er partene enige etter en ny kravversjon'],
   },

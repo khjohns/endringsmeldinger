@@ -10,7 +10,6 @@ import type {
   Bakover,
   Element,
   Henvisning,
-  Sporsenighetsvei,
   Sporskontroller,
   Ugyldig,
   Utledning,
@@ -23,15 +22,8 @@ import {
   type ForesporselOgSvar,
   type Foresporselsrelasjon,
 } from './frysing.ts';
-import {
-  betegnelsen,
-  dageneILagene,
-  erInnsigelseIFristen,
-  innholdIFristen,
-  utregningIFristen,
-  type FristIKravet,
-} from './format.ts';
-import { motForrigeVersjon, trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
+import { betegnelsen, innholdIFristen, utregningIFristen, type FristIKravet } from './format.ts';
+import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../forhold/utledning.ts';
 
 /**
@@ -462,25 +454,3 @@ export function stridenIFristene(
   const utelatt = utelattUtenTrekk(forrige, (id) => med.has(id) || trukket.has(id), betegnelsen);
   return utelatt === null ? null : { grunn: utelatt, toGanger: null };
 }
-
-/**
- * KA-U92: `Sporsenighetsvei` i fristen. Fristene byggherren ikke ga dager for, trekkes. Når en frist
- * skal bli 0 dager (EO-U73 ledd 2), må byggherren svare på nytt, fordi et trekk lar posten stå.
- */
-export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = (svar, besvart, gjeldende) => {
-  if (svar.standpunkter.some((s) => s.art === 'dager' && s.blirNull))
-    return { art: 'nytt_svar', grunn: 'blir_null' };
-  const dagene = dageneILagene(svar.utregning);
-  if ([...dagene.values()].every((lagene) => lagene.every((d) => d === 0))) return { art: 'trekk' };
-  const godkjent = innholdIFristen(besvart).frister.map((f) => ({
-    ...f,
-    dager: dagene.get(f.id)?.[0] ?? null,
-  }));
-  const frister = godkjent.filter((f): f is FristIKravet => f.dager !== null && f.dager > 0);
-  if (svar.standpunkter.some(erInnsigelseIFristen))
-    return { art: 'nytt_svar', grunn: 'innsigelse' };
-  if (godkjent.some((f) => f.dager === null)) return { art: 'nytt_svar', grunn: 'uten_tall' };
-  const { trekker, uendret } = motForrigeVersjon(frister, innholdIFristen(gjeldende).frister);
-  if (uendret) return null;
-  return { art: 'nytt_krav', innhold: { frister, ...(trekker.length ? { trekker } : {}) } };
-};

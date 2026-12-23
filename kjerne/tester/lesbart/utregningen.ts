@@ -618,7 +618,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'Standpunkt',
     'utsagn',
     'blirNull',
-    ['spor/frist/frysing.ts', 'spor/frist/utledning.ts:ENIGHETSVEI_I_FRISTEN'],
+    ['spor/frist/frysing.ts', 'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
   ],
   ['spor/frist/frysing.ts:fristvurderinger(x)', 'utsagn', 'blir_null', ['spor/frist/frysing.ts']],
   ['Kravpostvurdering', 'utsagn', 'blir_null', ['spor/vederlag/frysing.ts']],

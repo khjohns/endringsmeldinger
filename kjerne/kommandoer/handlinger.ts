@@ -14,8 +14,8 @@ import {
 import { akseptenStrider } from '../utledning/aksepten.ts';
 import { kravversjonenPaaDagen, svaretKunneGodtas } from '../utledning/gjeldende.ts';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
-import type { Enighetsvei, Sporsenighetsvei, Utledning } from '../utledning/typer.ts';
-import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/utledning.ts';
+import type { Utledning } from '../utledning/typer.ts';
+import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
@@ -24,6 +24,7 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import {
   KRAVSPOR,
   SPOR,
+  type Krav,
   type Kravspor,
   type Part,
   type Spor,
@@ -231,6 +232,22 @@ const kravversjonGjaldt = (p: SakenPaaDagen, spor: Spor): boolean =>
 export function handlinger(u: Utledning, part: Part): string[] {
   return tilbudte(u, part).map((h) => h.noekkel);
 }
+
+/**
+ * KA-U92: det TE kan gjøre når partene er enige om byggherrens forrige svar i et kravspor: sende
+ * `innhold` som en ny kravversjon, trekke kravet, eller vente på et nytt svar fra byggherren. Da
+ * sier `grunn` det i svaret eller saken som er til hinder.
+ */
+export type Enighetsvei =
+  | { art: 'nytt_krav'; innhold: Record<string, unknown> }
+  | { art: 'trekk' }
+  | { art: 'nytt_svar'; grunn: 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 'sperret' };
+
+/**
+ * `Enighetsvei` etter standpunktene i `svar` på kravversjonen `besvart`, eller `null` når det
+ * gjeldende kravet alt er det byggherren godkjente.
+ */
+export type Sporsenighetsvei = (svar: Svar, besvart: Krav, gjeldende: Krav) => Enighetsvei | null;
 
 /** Kravsporene med en vei til enighet. Vederlaget får sitt innslag i #1651. */
 const ENIGHETSVEI = {

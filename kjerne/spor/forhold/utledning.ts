@@ -168,13 +168,14 @@ function godtattForholdssvar(
 ): Svar | null {
   if (gjeldendeSvar) return enighet?.grunnlag.kilde === 'aksept' ? gjeldendeSvar : null;
   if (!sisteSvar || !gjeldendeKrav || !avslaarForholdet(sisteSvar)) return null;
-  const holder = enigheterOmEldreSvar.find((e) => e.grunnlag.svar === sisteSvar.id)?.holder;
-  const aksepten = holder
-    ? dokumenter.get(holder)!.utsagn.find((x) => x.art === 'aksept' && x.gjelder === sisteSvar.id)
-    : undefined;
-  return aksepten && !foerDagen(dagen({ id: aksepten.id, dokument: holder! }), dagen(gjeldendeKrav))
-    ? sisteSvar
-    : null;
+  const eldre = enigheterOmEldreSvar.find((e) => e.grunnlag.svar === sisteSvar.id);
+  if (!eldre) return null;
+  const aksepten = dokumenter
+    .get(eldre.holder)!
+    .utsagn.find((x) => x.art === 'aksept' && x.gjelder === sisteSvar.id);
+  if (!aksepten) return null;
+  const sendt = dagen({ id: aksepten.id, dokument: eldre.holder });
+  return foerDagen(sendt, dagen(gjeldendeKrav)) ? null : sisteSvar;
 }
 
 /**
