@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError, apiFetch } from '../client';
-import { hentBrevPdf, hentKjernesakMedMerking, hentSaksmerkingForNySak } from '../kjerne';
+import {
+  hentBrevPdf,
+  hentKjernesakMedMerking,
+  hentSaksmerkingForNySak,
+  slettKjernevedlegg,
+} from '../kjerne';
 
 vi.mock('../client', async (original) => ({
   ...(await original<typeof import('../client')>()),
@@ -91,4 +96,13 @@ it('henter det sendte brevet som PDF i prosjektet fra ruta og avviser andre svar
   } finally {
     hent.mockRestore();
   }
+});
+
+it('vedlegget slettes i saken og prosjektet det ble lastet opp i (#1653)', async () => {
+  vi.mocked(apiFetch).mockReset().mockResolvedValueOnce({ success: true });
+  await slettKjernevedlegg('s-1', 'v-1', 'p-1');
+  expect(apiFetch).toHaveBeenCalledWith('/api/kjerne/saker/s-1/vedlegg/v-1', {
+    method: 'DELETE',
+    headers: { 'X-Project-ID': 'p-1' },
+  });
 });

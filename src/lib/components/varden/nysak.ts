@@ -63,6 +63,10 @@ export type Paaberopelse = {
 export type Kjernevedlegg = Vedlegg & { stoerrelse: number };
 
 /** Vedleggene kommandoen viser til, med ID-en som nøkkel, så kjernen kan lage brevet (VS-U53). */
+/** Feltet kommandoen viser til vedleggene med. Uten vedlegg står det ikke. */
+export const vedleggsfelt = (vedlegg: readonly Kjernevedlegg[]) =>
+  vedlegg.length ? { dokumentasjon: vedlegg.map((v) => v.vedlegg_id) } : {};
+
 export const vedleggskart = (vedlegg: readonly Kjernevedlegg[]) =>
   new Map(
     vedlegg.map(({ vedlegg_id, filnavn, innhold_sha256 }) => [
@@ -80,9 +84,15 @@ export interface VedleggForNySak {
   slett(vedleggId: string): Promise<unknown>;
 }
 
+/** Filnavnene som lastes opp, og feilene fra den siste opplastingen, slik filvalget viser dem. */
+export interface Opplastingsstatus {
+  venter: string[];
+  feil: string[];
+}
+
 /**
  * Grensen for vedleggene i et skjema i en sak som finnes. Et vedlegg i mellomlageret som ikke
- * bindes av kommandoen, blir liggende til det ryddes.
+ * bindes av kommandoen, blir liggende (#3329).
  */
 export const vedleggsgrense = (
   lastOpp: (fil: File) => Promise<Kjernevedlegg>
@@ -210,7 +220,7 @@ export function kommandoene(u: Utfylling, kjerne: Kjerne) {
         : {}),
     },
     ...(utdypning ? { utdypning } : {}),
-    ...(u.vedlegg.length ? { dokumentasjon: u.vedlegg.map((v) => v.vedlegg_id) } : {}),
+    ...vedleggsfelt(u.vedlegg),
   };
   return { opprettelse, paaberopelse };
 }
