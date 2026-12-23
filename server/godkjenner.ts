@@ -13,7 +13,14 @@ import {
   utilgjengelig,
   type Bruker,
 } from './autorisasjon.ts';
-import { transaksjon, Tilbakerulling, UUID, type Foresp, type Kontekst } from './datalag.ts';
+import {
+  transaksjon,
+  Tilbakerulling,
+  UsikkertUtfall,
+  UUID,
+  type Foresp,
+  type Kontekst,
+} from './datalag.ts';
 import {
   godkjennerIPakken,
   lesEgneHandlinger,
@@ -121,14 +128,33 @@ async function registrer(
   if (typeof begrunnelse === 'string' && begrunnelse.length > LENGSTE_BEGRUNNELSE)
     return ugyldig(`Begrunnelsen kan ha høyst ${LENGSTE_BEGRUNNELSE} tegn.`);
   if (!UUID.test(pakkeId)) return ingenPakke();
+  const k = kontekst(bruker, prosjektId);
+  const lagret: Svar = [200, { success: true, handling }];
+  /** Et nytt forsøk finner handlingen fra det forrige, som lukket pakken (#3389). */
+  const erLagret = (egne: LagretHandling[]) =>
+    egne.some((h) => h.handling === handling && h.begrunnelse === (begrunnelse || null));
   try {
-    return await transaksjon(avh.datalag, kontekst(bruker, prosjektId), async (foresp) => {
+    return await transaksjon(avh.datalag, k, async (foresp) => {
       const lest = await forGodkjenneren(foresp, pakkeId, pakkensSak);
-      if (!lest || 'egne' in lest) return new Tilbakerulling(lest ? lukket() : ingenPakke());
+      if (!lest) return new Tilbakerulling(ingenPakke());
+      if ('egne' in lest) return new Tilbakerulling(erLagret(lest.egne) ? lagret : lukket());
       await registrerHandling(foresp, pakkeId, handling, begrunnelse || null);
-      return [200, { success: true, handling }] satisfies Svar;
+      return lagret;
     });
   } catch (feil) {
+    if (feil instanceof UsikkertUtfall)
+      return feilsvar(
+        503,
+        'UTFALL_USIKKERT',
+        'Det er usikkert om handlingen ble lagret. Prøv igjen.'
+      );
+    // Et samtidig forsøk kan ha lukket pakken mens dette ventet på låsen.
+    if (feil instanceof PakkeNektet || feil instanceof PakkeAvsluttet) {
+      const egne = await transaksjon(avh.datalag, k, (foresp) =>
+        lesEgneHandlinger(foresp, pakkeId)
+      );
+      if (erLagret(egne)) return lagret;
+    }
     // Meldingene fra basen er ikke med i svaret; `cause` kan ha driftsopplysninger (#831, 20.10).
     if (feil instanceof PakkeNektet)
       return feilsvar(403, 'PAKKE_VENTER_IKKE', 'Pakken venter ikke på din godkjenning.');
