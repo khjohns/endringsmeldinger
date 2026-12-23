@@ -81,9 +81,25 @@ Et punkt fjernes når endringen er rullet ut og målt.
 **HR-kopien og Entra-identitetene fjernes fra basen
 ([#3197](https://github.com/khjohns/endringsmeldinger/issues/3197)):**
 
-- **Data slettes.** HR-kopien, rollene, stillingstitlene, de godkjente Entra-tenantene og
-  Entra-identitetene er borte etterpå, og sesjonene til brukere med en Entra-identitet
-  avsluttes. Brukerne, sakene, brevene og tilgangsloggen står.
+- **Kjør denne spørringen i basen før utrullingen.** Den leser bare:
+
+  ```sql
+  SELECT COUNT(*) AS bare_entra
+    FROM koe.app_identities e
+   WHERE e.provider = N'entra'
+     AND NOT EXISTS (SELECT 1 FROM koe.app_identities c
+                      WHERE c.user_id = e.user_id AND c.provider = N'catenda');
+  ```
+
+  Er svaret 0, som ventet, gjelder ikke neste punkt.
+- **Migreringen kan stoppe.** Er en bruker med bare en Entra-identitet vist til fra for eksempel
+  en hendelse, stopper den med «En bruker med bare en Entra-identitet er vist til fra rader som
+  skal bestå». Ingenting i fila er da anvendt. Meld det i #3197. Hvem brukeren er i Catenda, må
+  avklares før neste forsøk.
+- **Data slettes, og det kan bare angres ved å gjenopprette basen.** HR-kopien, rollene,
+  stillingstitlene, de godkjente Entra-tenantene og Entra-identitetene er borte etterpå. En
+  bruker som bare har en Entra-identitet, og som ingenting viser til, slettes også. Brukere med en
+  Entra-identitet logges ut. Sakene, brevene og tilgangsloggen står.
 - **Løsningen kan ikke byttes tilbake alene.** Den forrige versjonen starter ikke mot basen
   etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
 - **Se etter etterpå:** innloggingen med Catenda virker, og navnet ditt står på en sak du har

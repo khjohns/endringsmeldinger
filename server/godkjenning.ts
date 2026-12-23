@@ -34,7 +34,7 @@ export class PakkeNektet extends Error {}
  */
 export class PakkeAvsluttet extends Error {}
 export class UgyldigPakke extends Error {}
-/** Godkjenneren er ikke lenger medlem av prosjektet; pakken lages på nytt (GFK-U34 punkt 3). */
+/** Godkjenneren er ikke lenger medlem av prosjektet; teamet trekker pakken (GFK-U34 punkt 3). */
 export class IkkeLengerMedlem extends Error {}
 
 async function kall<T>(arbeid: Promise<T>): Promise<T> {

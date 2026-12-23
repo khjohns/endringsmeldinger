@@ -19,8 +19,9 @@
  * - `20261221120000_hentemerke_innlogging.sql` gir medlemskap som er inaktive, og fravær som er
  *   ført, et hentemerke, og lar et aktivt medlemskap stå uten (#3124).
  *
- * - `20261223170000_fjern_hr_og_entra.sql` sletter en Entra-identitet og sesjonene til brukeren,
- *   beholder brukeren og hendelsene i tilgangsloggen, og lar Catenda-brukeren stå (#3197).
+ * - `20261223170000_fjern_hr_og_entra.sql` sletter Entra-identitetene med sesjonene, og en bruker
+ *   som bare har en Entra-identitet. Den stopper uten å endre noe når noe viser til en slik bruker,
+ *   så samme person ikke får to brukerrader. Kilde: invarianten i CLAUDE.md og #3197.
  *
  * Krever `KOE_SQLSERVER_TILKOBLING`.
  */
@@ -41,6 +42,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
   let oppgradert: Testbase;
   let fraTom: Testbase;
   let anvendt: string[];
+  let stoppet: unknown;
+  let etterStopp: unknown;
 
   beforeAll(async () => {
     const filer = lesMigrasjoner();
@@ -95,9 +98,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
       VALUES (@fra_entra, @tenant, @oid, N'direktoer', NULL, SYSUTCDATETIME());
       EXEC koe.resolve_identity N'catenda', N'https://api.catenda.com', N'cccccccccccccccccccccccccccccccc',
         N'', N'Fra Catenda', @fra_catenda OUTPUT;
+      DECLARE @begge uniqueidentifier, @i_bruk uniqueidentifier, @oid2 uniqueidentifier = NEWID(),
+              @oid3 uniqueidentifier = NEWID();
+      EXEC koe_drift.registrer_entra_identitet @tenant, @oid2, N'', N'Fra begge', @begge OUTPUT;
+      EXEC koe_drift.koble_catenda_identitet N'dddddddddddddddddddddddddddddddd', @begge;
+      EXEC koe_drift.registrer_entra_identitet @tenant, @oid3, N'', N'Fra Entra i bruk', @i_bruk OUTPUT;
+      INSERT koe.app_membership_absences (project_id, user_id, observed_at)
+      VALUES (N'p_koblet', @i_bruk, '2026-10-19T12:00:00.000');
       INSERT koe.app_sessions (token_hash, user_id, csrf_token, expires_at, sist_brukt)
       VALUES (REPLICATE(N'1', 64), @fra_entra, REPLICATE(N'a', 43), DATEADD(hour, 1, SYSUTCDATETIME()), SYSUTCDATETIME()),
              (REPLICATE(N'2', 64), @fra_catenda, REPLICATE(N'a', 43), DATEADD(hour, 1, SYSUTCDATETIME()), SYSUTCDATETIME());`);
+    stoppet = await migrer(oppgradert.pool, filer).catch((feil: unknown) => feil);
+    etterStopp = (
+      await oppgradert.pool.request()
+        .query(`SELECT (SELECT COUNT(*) FROM koe.app_identities WHERE provider = N'entra') AS entra,
+                       (SELECT COUNT(*) FROM koe.hr_kopi) AS hr_kopi,
+                       (SELECT COUNT(*) FROM koe.app_sessions) AS sesjoner`)
+    ).recordset[0];
+    // Avklart: raden som viste til brukeren, er borte før neste forsøk.
+    await oppgradert.pool.request().query(
+      `DELETE a FROM koe.app_membership_absences a JOIN koe.app_users u ON u.id = a.user_id
+        WHERE u.name = N'Fra Entra i bruk'`
+    );
     anvendt.push(...(await migrer(oppgradert.pool, filer)));
   }, 480_000);
   afterAll(async () => {
@@ -178,18 +200,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oppgradering av en base med data', () =>
     for (const { merke } of [medlemskap[1], ...fravaer]) expect(Number(merke)).toBeLessThan(neste);
   });
 
-  it('sletter Entra-identiteten og sesjonen, og beholder brukerne, Catenda-identiteten og tilgangsloggen (#3197)', async () => {
+  it('stopper uten å endre noe når noe viser til en bruker med bare en Entra-identitet (#3197)', () => {
+    expect(String((stoppet as Error)?.message)).toMatch(/bare en Entra-identitet er vist til/);
+    expect(etterStopp).toEqual({ entra: 3, hr_kopi: 1, sesjoner: 2 });
+  });
+
+  it('sletter Entra-identitetene, sesjonene og brukerne uten Catenda-identitet, og beholder resten og tilgangsloggen (#3197)', async () => {
     const svar = await oppgradert.pool.request().query(`
       SELECT u.name, i.provider, (SELECT COUNT(*) FROM koe.app_sessions s WHERE s.user_id = u.id) AS sesjoner
         FROM koe.app_users u LEFT JOIN koe.app_identities i ON i.user_id = u.id
        WHERE u.name LIKE N'Fra %' ORDER BY u.name;
-      SELECT hendelse FROM koe.tilgangslogg WHERE hendelse = 'entra_identitet_koblet';`);
+      SELECT COUNT(*) AS n FROM koe.tilgangslogg WHERE hendelse = 'entra_identitet_koblet';`);
     expect(svar.recordsets).toEqual([
       [
         { name: 'Fra Catenda', provider: 'catenda', sesjoner: 1 },
-        { name: 'Fra Entra', provider: null, sesjoner: 0 },
+        { name: 'Fra begge', provider: 'catenda', sesjoner: 0 },
       ],
-      [{ hendelse: 'entra_identitet_koblet' }],
+      [{ n: 3 }],
     ]);
   });
 

@@ -4,7 +4,7 @@
  * - GFK-U9: godkjenneren ser bare pakken der hen er godkjenneren, mens pakken er åpen,
  *   etterpå bare sin egen handling;
  * - GFK-U34 punkt 1 og 3: saksbehandleren velger én godkjenner, som er medlem av prosjektet;
- *   er godkjenneren ikke lenger medlem, avvises godkjenningen, men returen går;
+ *   er godkjenneren ikke lenger medlem, avvises både godkjenningen og returen;
  * - kravene 20.10 i #831: en aktør i et team for totalentreprenøren avvises, en pakke som er
  *   lukket mens godkjenneren hadde den, vises som lukket og ikke som manglende tilgang, og
  *   driftsopplysningene i `cause` når ikke klienten;
@@ -290,21 +290,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     expect((await handle(leder, pakke, { handling: 'godkjent' })).kropp.error).toBe('PAKKE_LUKKET');
   });
 
-  it('GFK-U34 punkt 3: en godkjenner som ikke lenger er medlem, kan ikke godkjenne, men kan returnere', async () => {
+  it('GFK-U34 punkt 3: en godkjenner som ikke lenger er medlem, kan verken godkjenne eller returnere', async () => {
     const pakke = await nyPakke(TO);
     await endreMedlem(leder.id, 'active = 0');
     try {
       // Sesjonen slettes når det siste medlemskapet blir inaktivt (#1806), så godkjenneren logger inn igjen.
       const ny = await opprettSesjon(o.datalag.kjoeretid.pool, leder.id);
       const igjen = { ...leder, token: ny.token, csrf: ny.csrfToken };
-      const svar = await handle(igjen, pakke, { handling: 'godkjent' });
-      expect(svar.status).toBe(409);
-      expect(svar.kropp).toEqual({
-        success: false,
-        error: 'IKKE_LENGER_MEDLEM',
-        message: 'Du er ikke lenger medlem av prosjektet, så pakken må lages på nytt.',
-      });
-      expect((await handle(igjen, pakke, { handling: 'returnert' })).status).toBe(200);
+      for (const handling of ['godkjent', 'returnert']) {
+        const svar = await handle(igjen, pakke, { handling });
+        expect(svar.status, handling).toBe(409);
+        expect(svar.kropp).toEqual({
+          success: false,
+          error: 'IKKE_LENGER_MEDLEM',
+          message:
+            'Du er ikke lenger medlem av prosjektet, så teamet må trekke pakken og lage en ny.',
+        });
+      }
       leder = igjen;
     } finally {
       await endreMedlem(leder.id, 'active = 1');

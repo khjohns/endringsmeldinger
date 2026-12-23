@@ -137,7 +137,7 @@ async function registrer(
       return feilsvar(
         409,
         'IKKE_LENGER_MEDLEM',
-        'Du er ikke lenger medlem av prosjektet, så pakken må lages på nytt.'
+        'Du er ikke lenger medlem av prosjektet, så teamet må trekke pakken og lage en ny.'
       );
     throw feil;
   }

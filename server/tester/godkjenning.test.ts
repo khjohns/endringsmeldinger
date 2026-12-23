@@ -19,6 +19,9 @@
  *   når pakken lages, fordi godkjenneren ikke leser fristtabellen.
  */
 import { randomBytes, randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import { feilnummer, transaksjon, type Kontekst } from '../datalag.ts';
@@ -142,6 +145,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningspakkene i SQL Server', () =>
     });
     return id;
   };
+
+  // Kilde: vilkåret i #818 og #3197: basen kan ikke prøve teamet og fullmakten (GFK-U34 punkt 3 og
+  // 4), så ingen kode i serveren lager en pakke før #818 bygger kontrollen.
+  it('ingen kode i serveren lager en godkjenningspakke', () => {
+    const mappe = fileURLToPath(new URL('..', import.meta.url));
+    const kallere = readdirSync(mappe)
+      .filter((f) => f.endsWith('.ts'))
+      .filter((f) => /lagPakke|lag_godkjenningspakke/.test(readFileSync(join(mappe, f), 'utf8')));
+    expect(kallere).toEqual(['godkjenning.ts']);
+  });
 
   it('en leser kan ikke lage en pakke', async () => {
     const leser = await nyttMedlem(true);
@@ -340,7 +353,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningspakkene i SQL Server', () =>
       await i(som(o.bh.id), (f) => lagPakke(f, { ...p, sakId: annenSak }));
       await utenMedlemskap();
       expect(await synlig(godkjenner(leder))).toEqual([0, 0, 0]);
+      await medMedlemskap();
       await i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, 'returnert'));
+      await utenMedlemskap();
       expect(await i(godkjenner(leder), (f) => lesPakke(f, p.pakkeId))).toBe(null);
       expect(await egneHandlinger(godkjenner(leder), p.pakkeId)).toEqual(['returnert']);
     } finally {
@@ -360,17 +375,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningspakkene i SQL Server', () =>
     ).toEqual([raadgiver]);
   });
 
-  it('GFK-U34 punkt 3: en godkjenner som ikke lenger er medlem eller har fått leserolle, kan returnere, men ikke godkjenne', async () => {
+  it('GFK-U34 punkt 3: en godkjenner som ikke lenger er medlem eller har fått leserolle, kan verken godkjenne eller returnere, og teamet kan trekke pakken', async () => {
     for (const setning of ['active = 0', 'viewer_override = 1']) {
       const p = { ...pakke(EN), sakId: await opprettKjernesak(o) };
       await i(som(o.bh.id), (f) => lagPakke(f, p));
       try {
         await endre(`UPDATE koe.app_project_memberships SET ${setning} WHERE user_id = '${leder}'`);
-        await expect(
-          i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent')),
-          setning
-        ).rejects.toThrow(IkkeLengerMedlem);
-        await i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, 'returnert'));
+        for (const handling of ['godkjent', 'returnert'] as const)
+          await expect(
+            i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, handling)),
+            `${handling} ${setning}`
+          ).rejects.toThrow(IkkeLengerMedlem);
+        await i(som(o.bh.id), (f) => registrerHandling(f, p.pakkeId, 'trukket'));
       } finally {
         await endre(`UPDATE koe.app_project_memberships SET active = 1, viewer_override = 0
                       WHERE user_id = '${leder}'`);

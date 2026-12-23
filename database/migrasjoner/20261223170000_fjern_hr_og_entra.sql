@@ -71,7 +71,7 @@ BEGIN
 END
 GO
 
--- Godkjenneren må fortsatt være medlem når godkjenningen gis (GFK-U34 punkt 3).
+-- Godkjenneren må fortsatt være medlem når pakken godkjennes eller returneres (GFK-U34 punkt 3).
 CREATE OR ALTER PROCEDURE koe_api.registrer_godkjenningshandling
   @pakke_id uniqueidentifier, @handling nvarchar(20), @begrunnelse nvarchar(4000)
 AS
@@ -117,9 +117,8 @@ BEGIN
       THROW 51409, N'Pakken er godkjent i alle steg', 1;
     IF @aktor IS DISTINCT FROM @godkjenner
       THROW 51403, N'Pakken venter ikke på deg', 1;
-    IF @handling = N'godkjent' AND NOT EXISTS (
-         SELECT 1 FROM koe_sikkerhet.aktivt_medlemskap(@prosjekt, @aktor) WHERE viewer_override = 0)
-      THROW 52072, N'Du er ikke lenger medlem av prosjektet, så pakken må lages på nytt', 1;
+    IF NOT EXISTS (SELECT 1 FROM koe_sikkerhet.aktivt_medlemskap(@prosjekt, @aktor) WHERE viewer_override = 0)
+      THROW 52072, N'Du er ikke lenger medlem av prosjektet, så teamet må trekke pakken og lage en ny', 1;
   END
   ELSE
     THROW 51422, N'Ukjent handling', 1;
@@ -145,13 +144,27 @@ ALTER TABLE koe.godkjenningshandling ADD CONSTRAINT godkjenningshandling_godkjen
   CHECK (handling <> N'godkjent' OR steg IS NOT NULL);
 GO
 
--- En Entra-identitet kan ikke lenger brukes. Brukeren blir stående, for journalen viser til den,
--- men sesjonene avsluttes.
+-- Har brukeren også en Catenda-identitet, slettes bare Entra-identiteten. Ellers slettes brukeren
+-- også, så personen får én brukerrad ved innlogging med Catenda. Fremmednøklene avgjør om noe
+-- viser til brukeren, fordi radsikkerheten skjuler radene for en lesing herfra.
+DECLARE @bare_entra TABLE (id uniqueidentifier NOT NULL PRIMARY KEY);
+INSERT @bare_entra
+SELECT DISTINCT user_id FROM koe.app_identities e
+ WHERE provider = N'entra'
+   AND NOT EXISTS (SELECT 1 FROM koe.app_identities c WHERE c.user_id = e.user_id AND c.provider = N'catenda');
 DELETE s FROM koe.app_sessions s
  WHERE EXISTS (SELECT 1 FROM koe.app_identities i WHERE i.user_id = s.user_id AND i.provider = N'entra');
 DISABLE TRIGGER koe.app_identities_uforanderlig ON koe.app_identities;
 DELETE koe.app_identities WHERE provider = N'entra';
 ENABLE TRIGGER koe.app_identities_uforanderlig ON koe.app_identities;
+BEGIN TRY
+  DELETE koe.app_users WHERE id IN (SELECT id FROM @bare_entra);
+END TRY
+BEGIN CATCH
+  IF ERROR_NUMBER() = 547
+    THROW 52101, N'En bruker med bare en Entra-identitet er vist til fra rader som skal bestå. Ingenting i filen er anvendt. Avklar hvem brukeren er i Catenda før filen kjøres igjen (#3197)', 1;
+  THROW;
+END CATCH;
 ALTER TABLE koe.app_identities DROP CONSTRAINT app_identities_entra_form;
 ALTER TABLE koe.app_identities DROP CONSTRAINT app_identities_provider;
 ALTER TABLE koe.app_identities ADD CONSTRAINT app_identities_provider CHECK (provider = N'catenda');
