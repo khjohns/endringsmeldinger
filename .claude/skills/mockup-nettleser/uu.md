@@ -28,7 +28,10 @@ feiltilstandene fra `saksrute.ts --feil`, kontrolleres for hånd etter skillen
 **I CI** kjører jobben «Universell utforming (axe)» i `ci.yml` alle tilstandene når PR-en
 rører visningen, kjernen eller kontrollen (#3395). Bruddene og tilstandene som ikke er
 kontrollert, står i loggen og i sammendraget av kjøringen. Jobben er ikke påkrevd ennå, men
-en rød jobb rettes i PR-en som gjorde den rød, eller føres i et issue. Jobben installerer
-Playwright i versjonen `PLAYWRIGHT_VERSJON` og påvirkes ikke av at skyøkta får en ny. Er
-resultatet et annet i CI enn i skyøkta, sammenlign linjen «Nettleseren», og sett
-`PLAYWRIGHT_VERSJON` til versjonen i skyøkta i en egen PR.
+en rød jobb rettes i PR-en som gjorde den rød, eller føres i et issue. Når den blir påkrevd,
+står i #3401.
+
+Jobben installerer Playwright i versjonen `PLAYWRIGHT_VERSJON` med nettleseren som hører til,
+og påvirkes ikke av at skyøkta endres. Skyøkta kan ha en nyere Chromium med samme Playwright,
+så linjen «Nettleseren» øverst i loggen kan være ulik. Får skyøkta en ny Playwright
+(`playwright --version`), settes `PLAYWRIGHT_VERSJON` til den i en egen PR.

@@ -205,7 +205,7 @@ jobs:
     timeout-minutes: 10
     env:
       HUSKY: 0
-      # Samme versjon som den globale pakken i skyøkta da den ble satt. Når den endres her,
+      # Versjonen av den globale pakken i skyøkta da linjen ble skrevet. Når den endres,
       # står i uu.md i skillen mockup-nettleser.
       PLAYWRIGHT_VERSJON: '1.63.0'
     steps:
