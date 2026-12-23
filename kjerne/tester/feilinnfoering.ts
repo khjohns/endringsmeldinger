@@ -9825,6 +9825,7 @@ const MUTASJONER: Mutasjon[] = [
       'standpunktet til varselet etter § 33.4 før et nytt svar leser innsigelsen i journalens rekkefølge, ikke i rekkefølgen svarene ble sendt (OV-U123, VS-U96 punkt 34)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
+      ['\n    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));', ';'],
       [
         "const innsigelsen = paaberopelsenSomStaar(svarene, '33.4', gjelder);",
         "const innsigelsen = paaberopelsenSomStaar(svarene.map((x) => ({ ...x, dag: '' })), '33.4', gjelder);",
