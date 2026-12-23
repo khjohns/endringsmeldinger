@@ -4,6 +4,7 @@
  * Regelsettet `n+1` er en kontrollert regelendring i prøven, ikke et vedtak.
  */
 
+import { alleKravene } from '../utledning/bortfallet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { createHash } from 'node:crypto';
 import type { Journalrad } from '../typer.ts';
@@ -747,7 +748,7 @@ export function radFor(
   const byggSvar = (s: Handling): Record<string, unknown> => {
     const spor = s.spor as Spor;
     const gjelder = ref(s.gjelder as string);
-    const krav = u.spor[spor].krav.find((k) => k.id === gjelder) ?? {
+    const krav = alleKravene(u, spor).find((k) => k.id === gjelder) ?? {
       id: gjelder,
       spor,
       dokument: gjelder,
@@ -787,7 +788,7 @@ export function radFor(
             paaberopelse:
               typeof s.paaberopelse === 'string'
                 ? ref(s.paaberopelse)
-                : (u.spor.forhold.gjeldendeKrav?.id ??
+                : (alleKravene(u, 'forhold').at(-1)?.id ??
                   (() => {
                     throw new Error('Bevis-saken mangler en påberopelse for svaret');
                   })()),
@@ -798,7 +799,7 @@ export function radFor(
       svar.utregning = regnUtSvar(
         spor,
         v,
-        { krav, paaberopelse: u.spor.forhold.gjeldendeKrav },
+        { krav, paaberopelse: alleKravene(u, 'forhold').at(-1) ?? null },
         GJELDENDE_REGLER
       );
     return svar;

@@ -5,12 +5,7 @@
  * rettslig har avtalt (EO-U59). Rapporten (#3098) leser dem.
  */
 
-import {
-  bortfalletISporet,
-  harInnhold,
-  paaberopelsenErTrukket,
-  slikDenVises,
-} from './bortfallet.ts';
+import { bortfalletISporet, harInnhold, paaberopelsenErTrukket } from './bortfallet.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import { beloep, tilTall, type Oere } from '../regler/beloep.ts';
 import { fasteBeloepIKravet, krevdIVederlaget } from '../spor/vederlag/format.ts';
@@ -358,12 +353,12 @@ export const kroner = (oere: Oere | null): number | null => (oere === null ? nul
 function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling {
   const s = u.spor[spor];
   const { gjeldendeKrav: krav } = s;
-  if (!krav) {
-    if (!harInnhold(slikDenVises(u).spor[spor])) return 'ikke_krevd';
+  if (!krav && harInnhold(u.bortfalt[spor])) {
     if (paaberopelsenErTrukket(u)) return 'paaberopelsen_trukket';
     if (avsluttetAvTe(u)) return 'avslaget_paa_forholdet_godtatt';
     if (bortfalletISporet(u, spor)?.spor === spor) return 'trukket';
   }
+  if (!harInnhold(s)) return 'ikke_krevd';
   if (u.inngaarIEndringsordre) return 'inngaar_i_endringsordre';
   if (bestrider) return 'bestrider';
   if (!krav) return 'varslet';

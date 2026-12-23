@@ -9,12 +9,13 @@
  *   med i en endringsordre (HF-U35 punkt 10, MM-U62).
  */
 
+import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { describe, expect, it } from 'vitest';
 import { dokumenterI } from '../format/leser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
-import { avsluttetAvTe, enighetensVirkning, enighetenVises } from '../utledning/predikater.ts';
+import { avsluttetAvTe, enighetensVirkning } from '../utledning/predikater.ts';
 import { avsluttetAvTeFoer, forseringKanVelges, saksbetegnelse } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';

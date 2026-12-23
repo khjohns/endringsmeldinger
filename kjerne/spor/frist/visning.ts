@@ -3,13 +3,9 @@
  * `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
-import { slikDenVises } from '../../utledning/bortfallet.ts';
+import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import type { Fristresultat } from '../../regler/typer.ts';
-import {
-  enighetenVises,
-  lageneISvaret,
-  standpunktetErSubsidiaert,
-} from '../../utledning/predikater.ts';
+import { lageneISvaret, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {

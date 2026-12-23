@@ -98,7 +98,8 @@ export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
 export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
 /** Lukkingen nå og ved et sendt brev, for Varden (GR-U27, MM-U50). */
-export { avsluttetAvTe, avsluttetAvTeFoer } from '#kjerne/utledning/visning.ts';
+export { avsluttetAvTe } from '#kjerne/utledning/predikater.ts';
+export { avsluttetAvTeFoer } from '#kjerne/utledning/visning.ts';
 
 /** Om TE kan anse byggherrens avslag som pålegg om forsering, for Varden (FO-U1, #2120). */
 export { forseringKanVelges } from '#kjerne/utledning/visning.ts';

@@ -6,7 +6,7 @@ import { erRegistrert } from '../format/leser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
-import { bortfalletISporet, paaberopelsenErTrukket, visesSomBortfalt } from './bortfallet.ts';
+import { bortfalletISporet, paaberopelsenErTrukket } from './bortfallet.ts';
 import { svaretSomKanGodtas } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
@@ -25,15 +25,6 @@ export function enighetensVirkning(
   if (erKravspor(spor) && forholdetErAvvistVedEnighet(u)) return 'uten_virkning';
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
-
-/**
- * Virkningen visningen viser for enigheten i sporet (`slikDenVises`): enigheten om et krav som er
- * falt bort, har ingen virkning (KA-U51 punkt 3, GR-U34 punkt 12).
- */
-export const enighetenVises = (u: Utledning, spor: Spor): ReturnType<typeof enighetensVirkning> =>
-  visesSomBortfalt(u, spor)
-    ? u.bortfalt[spor].enighet && 'uten_virkning'
-    : enighetensVirkning(u, spor);
 
 /**
  * OV-U3: kravene er avgjort når forholdet er avklart etter GR-U7, TE har sendt minst

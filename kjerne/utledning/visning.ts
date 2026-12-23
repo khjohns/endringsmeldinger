@@ -47,21 +47,15 @@ import {
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { utled } from '../sakstyper/register.ts';
-import {
-  bortfalletISporet,
-  harInnhold,
-  paaberopelsenErTrukket,
-  slikDenVises,
-  visesSomBortfalt,
-} from './bortfallet.ts';
+import { bortfalletISporet, harInnhold, paaberopelsenErTrukket } from './bortfallet.ts';
 import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
+import { enighetenVises, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
   harVarsel,
   paaberopelseFor,
   kraveneErAvgjort,
   avsluttetAvTe,
-  enighetenVises,
   svarIkkeGodtatt,
   venterPaaSvar,
   vurdertVedRegistreringen,

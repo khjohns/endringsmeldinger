@@ -3,7 +3,8 @@
  * `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
-import { paaberopelsenErTrukket, slikDenVises } from '../../utledning/bortfallet.ts';
+import { paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
+import { slikDenVises } from '../../utledning/slikdenvises.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import type { Svar } from '../../typer.ts';
 import type { Utledning } from '../../utledning/typer.ts';

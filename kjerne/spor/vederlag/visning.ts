@@ -3,7 +3,7 @@
  * varselet etter § 34.1.2. `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
-import { slikDenVises } from '../../utledning/bortfallet.ts';
+import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../../regler/beloep.ts';
@@ -11,7 +11,6 @@ import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
-  enighetenVises,
   lageneISvaret,
   standpunktetErSubsidiaert,
   vurdertVedRegistreringen,

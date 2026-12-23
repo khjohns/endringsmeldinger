@@ -5,6 +5,7 @@
  * målet meldes gjennom `paastand`. Et avvist steg skal la journalen stå uendret.
  */
 
+import { enighetenVises, slikDenVises } from '../utledning/slikdenvises.ts';
 import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { AssertionError } from 'node:assert';
 import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { type: 'json' };
@@ -28,7 +29,7 @@ import {
   type Utfall,
 } from '../kommandoer/skriving.ts';
 import { datoenSomGjelder } from '../utledning/dagene.ts';
-import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
+import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
@@ -803,7 +804,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
         null
       );
     case 'enighet': {
-      const e = u.spor[hale[0] as 'forhold'].enighet;
+      const e = slikDenVises(u).spor[hale[0] as 'forhold'].enighet;
       if (hale.length === 1 || e === null) return e === null ? null : 'finnes';
       const felt = hale[1];
       // KA-U74: dagene står per frist, og bevis-sakene har én frist.
@@ -813,7 +814,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       if (felt === 'virkning' && hale.length === 3)
         return e.grunnlag.virkninger.find((p) => p.art === hale[2])?.virkning ?? null;
       if (felt === 'svar' || felt === 'kilde' || felt === 'regelversjon') return e.grunnlag[felt];
-      if (felt === 'virkning') return enighetensVirkning(u, hale[0] as 'forhold');
+      if (felt === 'virkning') return enighetenVises(u, hale[0] as 'forhold');
       return e[felt as 'holder'];
     }
     // OV-U110: svarene med en registrert enighet som ikke er det gjeldende svaret.

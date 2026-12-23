@@ -18,7 +18,7 @@ import {
 import { enighetenOm } from './aksepten.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import type { Avslutning, Sporutledning, Utledning } from './typer.ts';
+import type { Avslutning, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav eller et varsel i et spor. */
 interface Sporelement {
@@ -28,22 +28,31 @@ interface Sporelement {
   erKrav: boolean;
 }
 
+const varsleneI = (s: Sporutledning): LestVarsel[] => [
+  ...Object.values(s.varsler).flatMap((v) => (v ? [v] : [])),
+  ...s.kravpostvarsler,
+];
+
 const elementene = (u: Utledning): Sporelement[] =>
   SPOR.flatMap((spor) => {
     const s = u.spor[spor];
-    const varsler = [...Object.values(s.varsler), ...s.kravpostvarsler];
     return [
-      ...[...s.krav, ...s.kravUtenforRekken].map((k) => ({ k, erKrav: true })),
-      ...varsler.flatMap((k) => (k ? [{ k, erKrav: false }] : [])),
-    ].map(({ k, erKrav }) => ({ id: k.id, dokument: k.dokument, spor, erKrav }));
+      ...[...s.krav, ...s.kravUtenforRekken].map((k) => sporelement(k.id, k.dokument, spor, true)),
+      ...varsleneI(s).map((v) => sporelement(v.id, v.dokument, spor, false)),
+    ];
   });
 
+const sporelement = (id: string, dokument: string, spor: Spor, erKrav: boolean): Sporelement => ({
+  id,
+  dokument,
+  spor,
+  erKrav,
+});
+
 const elementeneI = (d: Dokument): Sporelement[] => [
-  ...d.krav.map((k) => ({ id: k.id, dokument: d.id, spor: k.spor, erKrav: true })),
+  ...d.krav.map((k) => sporelement(k.id, d.id, k.spor, true)),
   ...d.utsagn.flatMap((x) =>
-    x.art === 'varsel'
-      ? [{ id: x.id, dokument: d.id, spor: VARSELSPOR[x.hjemmel], erKrav: false }]
-      : []
+    x.art === 'varsel' ? [sporelement(x.id, d.id, VARSELSPOR[x.hjemmel], false)] : []
   ),
 ];
 
@@ -189,35 +198,9 @@ export function bortfalletISporet(u: Utledning, spor: Spor): Avslutning | null {
   return siste ? u.bortfall[siste.id] : null;
 }
 
-/**
- * Saken slik visningen viser den: det som står, og i en avsluttet sak og etter et trekk av kravet i et
- * spor, det som er falt bort i det (GR-U25, KA-U51 designdelen). Ingen regel leser den, og
- * predikatene for hva partene kan gjøre, leses av saken selv.
- */
-export function slikDenVises(u: Utledning): Utledning {
-  let vist = VIST.get(u);
-  if (!vist) {
-    const spor = { ...u.spor };
-    for (const n of SPOR) if (visesSomBortfalt(u, n)) spor[n] = u.bortfalt[n];
-    vist = { ...u, spor };
-    VIST.set(u, vist).set(vist, vist);
-  }
-  return vist;
-}
-const VIST = new WeakMap<Utledning, Utledning>();
-
-/** Visningen viser det som er falt bort i sporet (`slikDenVises`). */
-export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
-  if (harInnhold(u.spor[spor]) && (spor === 'forhold' || u.spor[spor].krav.length)) return false;
-  return (
-    harInnhold(u.bortfalt[spor]) &&
-    (paaberopelsenErTrukket(u) || u.forholdAvvist || bortfalletISporet(u, spor)?.spor === spor)
-  );
-}
-
 /** Sporet har et krav eller et varsel. */
 export const harInnhold = (s: Sporutledning): boolean =>
-  s.krav.length > 0 || Object.keys(s.varsler).length > 0 || s.kravpostvarsler.length > 0;
+  s.krav.length > 0 || varsleneI(s).length > 0;
 
 const trekketISporet = (u: Utledning, spor: Spor): Avslutning | null => {
   const a = bortfalletISporet(u, spor);
