@@ -363,8 +363,10 @@
   const alleTomme = () =>
     Object.fromEntries(Object.entries(tommeUtkast).map(([n, tomt]) => [n, tomt()])) as Utkastene;
   let utkastene = $state(alleTomme());
+  /** Utkastet er sendt eller forkastet. Det kan ha vedlegg brevet ikke fikk med, som i et varsel parten har angret. */
   function tom<N extends Utkastnavn>(n: N) {
     utkastene[n] = tommeUtkast[n]() as Utkastene[N];
+    vedleggene.rydd();
   }
   const svaretI = {
     forhold: 'forholdssvar',
@@ -738,6 +740,7 @@
   }
   function lukkKorrespondansen(gjelder: string, s = valgt) {
     delete korrespondansene[s].skjemaene[gjelder];
+    vedleggene.rydd();
     fjernUtkast(s, 'korrespondanse', gjelder);
   }
 
@@ -1176,8 +1179,6 @@
     her.lagtTil =
       foer?.kategori === kategori ? { ...foer, valg } : { kategori, valg, utkast: alleTomme() };
     lukkKorrespondansen(gjelder);
-    // «Endre korrespondansen» kan ha fjernet et vedlegg.
-    vedleggene.rydd();
     // Svarskjemaet byggherren kom fra, er ikke et påbegynt svar når det er tomt.
     if (gjelder === SVARET_FOER && erTomtForholdssvar(utkastene.forholdssvar))
       tomtUtkast('forhold');
@@ -1344,6 +1345,7 @@
       v && u ? kravetEtterVarselet(v, u, forkastet ? (v.utenforIKravet ?? null) : null) : null;
     if (kravet) {
       utkastene.fristkrav = kravet;
+      vedleggene.rydd();
       return true;
     }
     tom('fristkrav');
@@ -1357,7 +1359,6 @@
       forkastVedleggene();
       return tilSaken(MOTTATT.forkastet, 'forkastet');
     }
-    vedleggene.rydd();
     melding = { tekst: MOTTATT.varseletForkastet, art: 'forkastet' };
     await fokuser(() => meldingen);
   }
@@ -1603,9 +1604,9 @@
     utkast={utkastene.paaberopelse}
     onendret={(utfylling) => (utkastene.paaberopelse = utfylling)}
     onavbrutt={() => forkastUtkast('paaberopelse')}
+    vedleggForNySak={grense}
     saken={{
       kjernesak,
-      grense,
       u,
       onbrevkontroll: (k) => {
         melding = null;

@@ -10,7 +10,7 @@ import type { VedleggForNySak } from './nysak';
 import { MOTTATT } from './tekster';
 
 /** ID-ene til vedleggene i `verdi`, uansett hvor de står. */
-export function vedleggeneI(verdi: unknown, funnet = new Set<string>()): Set<string> {
+function vedleggeneI(verdi: unknown, funnet = new Set<string>()): Set<string> {
   if (typeof verdi !== 'object' || verdi === null) return funnet;
   if ('vedlegg_id' in verdi && typeof verdi.vedlegg_id === 'string') funnet.add(verdi.vedlegg_id);
   for (const x of Object.values(verdi)) vedleggeneI(x, funnet);
@@ -36,7 +36,7 @@ export function utkastvedlegg(
 ): Utkastvedlegg {
   // Bare det som er lastet opp her, slettes; et utkast kan også vise vedlegg som er bundet av et brev.
   const lastetOpp = new Set<string>();
-  const utkastene = new Map<string, { grense: VedleggForNySak; forkastet: boolean }>();
+  const utkastene = new Map<string, VedleggForNySak>();
 
   async function slettUbrukte(vedlegg: Iterable<string>) {
     // Skjemaet for den første påberopelsen gir utkastet videre i en effekt.
@@ -48,39 +48,35 @@ export function utkastvedlegg(
     await Promise.allSettled(ubrukte.map((id) => kjernesak.slettVedlegg(id)));
   }
 
-  function nyttUtkast() {
-    const utkast = {
-      forkastet: false,
-      grense: {
-        async lastOpp(fil: File) {
-          kontroller();
-          const lastet = await kjernesak.lastOppVedlegg(fil);
-          lastetOpp.add(lastet.vedlegg_id);
-          if (utkast.forkastet) void slettUbrukte([lastet.vedlegg_id]);
-          kontroller();
-          return lastet;
-        },
-        slett: (vedleggId: string) => slettUbrukte([vedleggId]),
-      },
-    };
+  function nyGrense(noekkel: string) {
+    const forkastet = () => utkastene.get(noekkel) !== grense;
     // Feilen hindrer at filvalget legger vedlegget i et utkast som er borte.
     const kontroller = () => {
-      if (utkast.forkastet) throw new Error(MOTTATT.forkastet);
+      if (forkastet()) throw new Error(MOTTATT.forkastet);
     };
-    return utkast;
+    const grense: VedleggForNySak = {
+      async lastOpp(fil) {
+        kontroller();
+        const lastet = await kjernesak.lastOppVedlegg(fil);
+        lastetOpp.add(lastet.vedlegg_id);
+        if (forkastet()) void slettUbrukte([lastet.vedlegg_id]);
+        kontroller();
+        return lastet;
+      },
+      slett: (vedleggId) => slettUbrukte([vedleggId]),
+    };
+    return grense;
   }
 
   const rydd = () => void slettUbrukte(lastetOpp);
   return {
     rydd,
     grense(noekkel) {
-      const utkast = utkastene.get(noekkel) ?? nyttUtkast();
-      utkastene.set(noekkel, utkast);
-      return utkast.grense;
+      const grense = utkastene.get(noekkel) ?? nyGrense(noekkel);
+      utkastene.set(noekkel, grense);
+      return grense;
     },
     forkast(noekkel) {
-      const utkast = utkastene.get(noekkel);
-      if (utkast) utkast.forkastet = true;
       utkastene.delete(noekkel);
       rydd();
     },

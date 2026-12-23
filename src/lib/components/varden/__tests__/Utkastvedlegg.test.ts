@@ -152,3 +152,29 @@ describe('vedleggene i korrespondansen (#3329)', () => {
     expect(slettVedlegg).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('et vedlegg i et varsel som er angret (#3329)', () => {
+  it('slettes når kravet er sendt, for brevet har det ikke', async () => {
+    const { filene, slettVedlegg } = await vis('BF-51', 'sporene-er-tomme', 'frist');
+    await trykk('Send krav om fristforlengelse');
+    await trykk(VARSELET);
+    await lastOpp('varselet.pdf');
+    await trykk('Gi varselet i dette brevet');
+    expect(filene()).toEqual(['varselet.pdf']);
+    expect(slettVedlegg).not.toHaveBeenCalled();
+    await fireEvent.click(screen.getByRole('radio', { name: /Overtakelse/ }));
+    await fireEvent.input(screen.getByRole('textbox', { name: /^Antall dager/ }), {
+      target: { value: '10' },
+    });
+    await fireEvent.input(screen.getByRole('textbox', { name: 'Begrunnelse' }), {
+      target: { value: 'Tegningene kom for sent.' },
+    });
+    await trykk('Se brevet før sending');
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    expect(filene()).toEqual(['varselet.pdf']);
+    await trykk('Send til byggherren');
+    await waitFor(() => expect(filene()).toEqual([]));
+  });
+});
