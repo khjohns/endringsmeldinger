@@ -31,9 +31,7 @@ GO
 ALTER TABLE koe.innkommende_hendelse ADD
   CONSTRAINT innkommende_hendelse_startet_av
     CHECK ((opprinnelig_id IS NULL AND startet_av IS NULL)
-           OR (opprinnelig_id IS NOT NULL AND startet_av IS NOT NULL)),
-  CONSTRAINT innkommende_hendelse_startet_av_tegnklasse
-    CHECK (NOT startet_av COLLATE Latin1_General_100_BIN2_UTF8 LIKE N'%[^ -~]%');
+           OR (opprinnelig_id IS NOT NULL AND startet_av IS NOT NULL));
 GO
 
 CREATE OR ALTER PROCEDURE koe_api.neste_innkommende
@@ -58,7 +56,42 @@ BEGIN
 END
 GO
 
--- Gir utfallet hendelsen har etter kallet, eller NULL når den prøves igjen.
+-- Driften starter behandlingen på nytt når siste utfall for hendelsen er `feilet`. Kjøretiden har
+-- ingen rett på prosedyren, som `koe_api.start_jobb_paa_nytt`.
+CREATE PROCEDURE koe_api.start_innkommende_paa_nytt
+  @innkommende_hendelse_id bigint
+WITH EXECUTE AS N'koe_jobbkjoerer'
+AS
+BEGIN
+  SET NOCOUNT ON;
+  SET XACT_ABORT ON;
+  DECLARE @opprinnelig bigint,
+          @driften nvarchar(400) = ISNULL(N'sid:' + CONVERT(nvarchar(200), SUSER_SID(ORIGINAL_LOGIN()), 1),
+                                          N'driften uten SID');
+  SELECT @opprinnelig = ISNULL(opprinnelig_id, id)
+    FROM koe.innkommende_hendelse WHERE id = @innkommende_hendelse_id;
+  BEGIN TRANSACTION;
+  -- Låsen på den opprinnelige gjør at to starter samtidig gir én ny rad. Den tas i en egen setning,
+  -- for kontrollen under leser et øyeblikksbilde fra da setningen begynte.
+  SELECT @opprinnelig = id FROM koe.innkommende_hendelse WITH (UPDLOCK, ROWLOCK) WHERE id = @opprinnelig;
+  IF @opprinnelig IS NULL
+     OR EXISTS (SELECT 1 FROM koe.innkommende_hendelse i
+                  LEFT JOIN koe.innkommende_behandling b ON b.innkommende_hendelse_id = i.id
+                 WHERE (i.id = @opprinnelig OR i.opprinnelig_id = @opprinnelig)
+                   AND (b.utfall IS NULL OR b.utfall <> N'feilet'))
+    THROW 54004, N'Hendelsen finnes ikke, venter på behandling eller har et annet utfall enn feilet', 1;
+  INSERT koe.innkommende_hendelse
+    (kilde, hendelse_id, hendelsestype, kropp, korrelasjons_id, opprinnelig_id, startet_av)
+  SELECT kilde, N'omstart:' + LOWER(CONVERT(nvarchar(36), NEWID())), hendelsestype, kropp,
+         korrelasjons_id, id, @driften
+    FROM koe.innkommende_hendelse WHERE id = @opprinnelig;
+  COMMIT;
+END
+GO
+
+-- Gir utfallet hendelsen har etter kallet, eller NULL når den prøves igjen. Har en annen kjører
+-- lagret `feilet` mens denne opprettet saken, startes hendelsen på nytt, og den nye raden får saken
+-- fra kvitteringen.
 CREATE OR ALTER PROCEDURE koe_api.registrer_behandling
   @innkommende_hendelse_id bigint,
   @utfall nvarchar(40),
@@ -99,6 +132,13 @@ BEGIN
           WHERE innkommende_hendelse_id = @innkommende_hendelse_id);
     END
   END
+  IF @utfall = N'sak_opprettet'
+     AND EXISTS (SELECT 1 FROM koe.innkommende_behandling
+                  WHERE innkommende_hendelse_id = @innkommende_hendelse_id AND utfall = N'feilet')
+     AND NOT EXISTS (SELECT 1 FROM koe.innkommende_hendelse n
+                       JOIN koe.innkommende_hendelse i ON n.opprinnelig_id = ISNULL(i.opprinnelig_id, i.id)
+                      WHERE i.id = @innkommende_hendelse_id AND n.id > i.id)
+    EXEC koe_api.start_innkommende_paa_nytt @innkommende_hendelse_id;
   SELECT (SELECT utfall FROM koe.innkommende_behandling
            WHERE innkommende_hendelse_id = @innkommende_hendelse_id) AS utfall;
 END
@@ -128,36 +168,5 @@ BEGIN
      AND (f.antall = 0
           OR f.siste <= DATEADD(second, -IIF(f.antall >= 8, 3600, 30 * POWER(2, f.antall - 1)), @naa))
    ORDER BY b.innkommende_hendelse_id;
-END
-GO
-
--- Driften starter behandlingen på nytt når siste utfall for hendelsen er `feilet`. Kjøretiden har
--- ingen rett på prosedyren, som `koe_api.start_jobb_paa_nytt`.
-CREATE PROCEDURE koe_api.start_innkommende_paa_nytt
-  @innkommende_hendelse_id bigint
-WITH EXECUTE AS N'koe_jobbkjoerer'
-AS
-BEGIN
-  SET NOCOUNT ON;
-  SET XACT_ABORT ON;
-  DECLARE @opprinnelig bigint,
-          @driften nvarchar(400) = ISNULL(N'sid:' + CONVERT(nvarchar(200), SUSER_SID(ORIGINAL_LOGIN()), 1),
-                                          N'driften uten SID');
-  SELECT @opprinnelig = ISNULL(opprinnelig_id, id)
-    FROM koe.innkommende_hendelse WHERE id = @innkommende_hendelse_id;
-  BEGIN TRANSACTION;
-  -- Låsen på den opprinnelige gjør at to starter samtidig gir én ny rad.
-  IF NOT EXISTS (SELECT 1 FROM koe.innkommende_hendelse WITH (UPDLOCK, ROWLOCK) WHERE id = @opprinnelig)
-     OR EXISTS (SELECT 1 FROM koe.innkommende_hendelse i
-                  LEFT JOIN koe.innkommende_behandling b ON b.innkommende_hendelse_id = i.id
-                 WHERE (i.id = @opprinnelig OR i.opprinnelig_id = @opprinnelig)
-                   AND (b.utfall IS NULL OR b.utfall <> N'feilet'))
-    THROW 54004, N'Hendelsen finnes ikke, venter på behandling eller har et annet utfall enn feilet', 1;
-  INSERT koe.innkommende_hendelse
-    (kilde, hendelse_id, hendelsestype, kropp, korrelasjons_id, opprinnelig_id, startet_av)
-  SELECT kilde, N'omstart:' + LOWER(CONVERT(nvarchar(36), NEWID())), hendelsestype, kropp,
-         korrelasjons_id, id, @driften
-    FROM koe.innkommende_hendelse WHERE id = @opprinnelig;
-  COMMIT;
 END
 GO

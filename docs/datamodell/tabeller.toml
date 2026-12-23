@@ -845,7 +845,9 @@ Hendelsene behandles av `server/hendelser.ts`, og utfallet står i
 `koe.innkommende_behandling` (W-1b.1). `korrelasjons_id` knytter forsøkene
 til forespørselen som først la hendelsen i innboksen (#1805). Starter driften en hendelse med
 utfallet `feilet` på nytt, legger `koe_api.start_innkommende_paa_nytt` den inn en gang til:
-`opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til driften (#3407)."""
+`opprinnelig_id` viser til raden Catenda sendte, og `startet_av` er SID-en til innloggingen (#3407).
+`koe_api.registrer_behandling` gjør det samme når saken er opprettet, men en annen kjører alt har
+lagret `feilet`."""
 lagres_fra = "`koe_api.motta_hendelse`, kalt av webhooken i `server/webhook.ts`, og `koe_api.start_innkommende_paa_nytt`, kalt av driften."
 fra_catenda = "Ja, ID-ene og hendelsestypen er Catendas."
 kan_gjenoppbygges = "nei"

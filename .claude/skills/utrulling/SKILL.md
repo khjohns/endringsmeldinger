@@ -154,7 +154,8 @@ Gjelder når #3407 er rullet ut. Feiler behandlingen av en topic uventet, også 
 migrert før den nye versjonen kjører, prøver løsningen igjen i om lag 17 timer. Etter en utrulling
 kommer saken av seg selv, senest en time etter at den nye versjonen kjører.
 
-Varer feilen lenger, får hendelsen utfallet `feilet` og en feil i loggen. Denne spørringen finner
+Varer feilen lenger, får hendelsen utfallet `feilet` og en feil i loggen, og topicen en kommentar
+om at saken ikke er opprettet. Denne spørringen finner
 dem som ikke er startet på nytt. Den leser bare:
 
 ```sql

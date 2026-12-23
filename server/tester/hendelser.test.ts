@@ -30,6 +30,7 @@ import {
 import {
   CommitIkkeSendt,
   FristUtloept,
+  sql,
   TransaksjonAvbrutt,
   transaksjon,
   type Forbindelse,
@@ -998,9 +999,26 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     const id = await motta(kropp(topic));
     expect(await avvisning(startPaaNytt(id))).toBe(IKKE_FEILET);
     await brukOppForsoekene(id);
-    // To starter samtidig gir én.
-    const svar = await Promise.all([startPaaNytt(id), startPaaNytt(id)].map((s) => avvisning(s)));
-    expect(svar.sort()).toEqual([IKKE_FEILET, undefined]);
+    // To starter samtidig gir én: den andre venter på låsen til den første er lagret.
+    const foerste = new sql.Transaction(o.datalag.base.pool);
+    await foerste.begin();
+    await foerste
+      .request()
+      .input('innkommende_hendelse_id', id)
+      .execute('koe_api.start_innkommende_paa_nytt');
+    const andre = avvisning(startPaaNytt(id));
+    await expect
+      .poll(async () => {
+        const svar = await somEier<{ antall: number }>(
+          `SELECT COUNT(*) AS antall FROM sys.dm_exec_requests
+            WHERE database_id = DB_ID() AND blocking_session_id <> 0`,
+          {}
+        );
+        return svar.recordset[0].antall;
+      })
+      .toBe(1);
+    await foerste.commit();
+    expect(await andre).toBe(IKKE_FEILET);
     expect(await behandleEnHendelse(avh)).toBe(true);
     expect(await behandleEnHendelse(senere(100))).toBe(false);
     expect(await sakerForTopic(topic)).toHaveLength(1);
@@ -1240,14 +1258,63 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     ]);
   });
 
+  it('#3407: gir en ny start saken før kommentaren om den tekniske feilen er skrevet, skrives bare kommentaren om saken', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    await brukOppForsoekene(id);
+    await startPaaNytt(id);
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    await skrivKommentarene();
+    expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
+      expect.stringMatching(SAKEN_ER_OPPRETTET),
+    ]);
+  });
+
+  // Kilde: KT-U12 punkt 4. To kjørere samtidig, som under et revisjonsbytte (Codex-reviewet av #3408).
+  it('#3407: lagrer en annen kjører feilet mens saken opprettes, får topicen likevel kommentaren med lenken til saken', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    for (let i = 1; i < FORSOEK; i++) await behandleEnHendelse(senere(i, medFeil()));
+    const samtidig = {
+      ...avh,
+      innboks: {
+        ...innboks,
+        medlemmer: async (p: string) => {
+          await registrerBehandling(avh.datalag, { id } as Innkommende, { utfall: 'feilet' });
+          return innboks.medlemmer(p);
+        },
+      },
+    };
+    expect(await behandleEnHendelse(senere(FORSOEK, samtidig))).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'feilet' })]);
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    expect(await behandleEnHendelse(senere(100))).toBe(false);
+    await skrivKommentarene();
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+    expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
+      expect.stringMatching(SAKEN_ER_OPPRETTET),
+    ]);
+  });
+
   // Kilde: svar A 23.12 i #3407 gjelder en topic som ikke ble en sak.
   it.each<[string, (topic: string) => Promise<string>]>([
     [
-      'topicen alt har en sak',
+      'topicen alt har en sak, også når topicboardet er byttet',
       async (topic) => {
         expect((await behandleKropp(kropp(topic))).utfall).toBe('sak_opprettet');
         const id = await motta(kropp(topic));
-        await brukOppForsoekene(id);
+        const settBoard = (b: string) =>
+          somEier(
+            'UPDATE koe.catenda_project_configs SET topic_board_id = @b WHERE internal_project_id = @p',
+            { b, p: o.prosjekt.id }
+          );
+        await settBoard(randomUUID());
+        try {
+          await brukOppForsoekene(id);
+        } finally {
+          await settBoard(board);
+        }
         return id;
       },
     ],
