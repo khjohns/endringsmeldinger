@@ -77,10 +77,10 @@ id = "C18"
 drift = true
 navn = "Prosjekt registreres av drift"
 retning = "inn"
-utloses_av = "`server/registrering.ts registrer`; teamene med `--bh`, `--te` og `--en-totalentreprenoer`."
+utloses_av = "`server/driftsskript.ts registrer`; teamene med `--bh`, `--te` og `--en-totalentreprenoer`."
 beskrivelse = """
 Drift oppgir Catenda-prosjekt, bibliotek, mappe, board og navn. Driftsskriptet
-`server/registrering.ts registrer` registrerer prosjektet mot
+`server/driftsskript.ts registrer` registrerer prosjektet mot
 `koe_drift.registrer_kontrakt` i SQL Server (F-1, #820), som også tar prosjektet kontrakten
 hører til, partene, kontraktssummen og fristene, og lagrer alt i én transaksjon (#3245). Det henter ikke navnet
 fra Catenda, men kontrollerer et oppgitt board mot Catenda-prosjektet (#836).
@@ -91,7 +91,7 @@ avvises de (DL-U14). Hva en ny registrering gjør med mappen, boardet og et bytt
 av Catenda-prosjekt, står ved `koe.catenda_project_configs` i `tabeller.toml`.
 Biblioteket og mappen kontrolleres mot Catenda-prosjektet før noe endres (D-5 i BF-54).
 Etter at kontrakten er lagret, opprettes webhookene for nye og endrede saker som mangler,
-og statusen lagres. `server/registrering.ts webhooker` gjør bare det siste (#3249)."""
+og statusen lagres. `server/driftsskript.ts webhooker` gjør bare det siste (#3249)."""
 funn = []
 belegg = "L 20.10: teamene gjennom `registrerKontrakt` i `server/registrering.ts` (#1072)."
 
@@ -268,7 +268,7 @@ id = "C19"
 drift = true
 navn = "Kontraktsteam endres av drift"
 retning = "inn"
-utloses_av = "`server/registrering.ts kontraktsteam` med `--bh`, `--te` og `--en-totalentreprenoer`."
+utloses_av = "`server/driftsskript.ts kontraktsteam` med `--bh`, `--te` og `--en-totalentreprenoer`."
 beskrivelse = """
 Driftsskriptet kontrollerer teamene mot Catenda-prosjektet og kaller
 `koe_drift.sett_kontraktsteam`; har prosjektet saker, kan teamene bare få nye
@@ -608,8 +608,9 @@ Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typ
 beskrivelse = """
 Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med
 sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i
-`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). En topic
-avstemmes ikke ved et nytt forsøk."""
+`koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke
+basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). En topic
+avstemmes ikke ved et nytt forsøk (#3382)."""
 funn = []
 belegg = "L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`."
 

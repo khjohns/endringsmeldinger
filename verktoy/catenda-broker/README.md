@@ -44,7 +44,7 @@ hindrer at en økt gir en annens topic prefikset og så sletter den.
 
 ## Boardene, typene og statusene
 
-Driftsskriptet `server/registrering.ts` setter opp typene og statusene i et topic board
+Driftsskriptet `server/driftsskript.ts` setter opp typene og statusene i et topic board
 (C18, #3050). Brokeren slipper gjennom:
 
 - GET på `extensions/types` og `extensions/statuses` på det faste testboardet

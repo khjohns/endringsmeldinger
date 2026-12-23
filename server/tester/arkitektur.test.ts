@@ -432,7 +432,12 @@ describe('grensene rundt TS-serveren', () => {
   );
 
   it('appen for partene når ikke registreringen, valgene fra Catenda og oversikten, som er for drift (#3249)', () => {
-    const FOR_DRIFT = ['catendavalg.ts', 'kontraktsoversikt.ts', 'registrering.ts'];
+    const FOR_DRIFT = [
+      'catendavalg.ts',
+      'driftsskript.ts',
+      'kontraktsoversikt.ts',
+      'registrering.ts',
+    ];
     const naadd = new Set<string>();
     const koe = [join(SERVER, 'start.ts')];
     for (let fil = koe.pop(); fil; fil = koe.pop()) {

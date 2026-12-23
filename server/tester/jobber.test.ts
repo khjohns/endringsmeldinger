@@ -17,9 +17,15 @@ import {
   type NyTopic,
 } from '../catenda.ts';
 import { transaksjon } from '../datalag.ts';
-import { kjoerEnJobb, LEASETID_S, startJobbkjoerer } from '../jobber.ts';
+import {
+  kjoerEnJobb,
+  LEASETID_S,
+  PAUSE_FOER_NY_REGISTRERING_MS,
+  startJobbkjoerer,
+} from '../jobber.ts';
 import { lesSakensMaal } from '../lager.ts';
 import { kontraktsteamSomJson } from '../kommandoer.ts';
+import { medRundt } from './rundt.ts';
 import { opprettKjoeretid, sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { avvisning } from './sqlserver_migrert.ts';
 import {
@@ -108,9 +114,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
       { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' as const },
       sakId
     );
-  const kjoer = (mottaker = logg) =>
+  const kjoer = (mottaker = logg, datalag = o.datalag.kjoeretid.pool) =>
     kjoerEnJobb({
-      datalag: o.datalag.kjoeretid.pool,
+      datalag,
       catenda: {
         async opprettTopic(boardId, topic) {
           kall_.push({ boardId, topic });
@@ -527,6 +533,125 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('jobbkjøreren og topicen i Catenda (#741
         catenda_svar: expect.objectContaining({ topic_id: 'topic-uten-kvittering' }),
       })
     );
+  });
+
+  describe('kvitteringen av topicen når basen ikke svarer (#3378)', () => {
+    const tidsavbrudd = () =>
+      new sql.RequestError('Timeout: Request failed to complete', 'ETIMEOUT');
+    /** Kjører jobben med `kvitteringen` rundt hvert kall til `koe_api.kvitter_topic`, uten pausene. */
+    const kjoerMed = async (
+      kvitteringen: (send: () => Promise<unknown>, nummer: number) => Promise<unknown>
+    ) => {
+      let sendt = 0;
+      const datalag = medRundt(
+        o.datalag.kjoeretid.pool,
+        'koe_api.kvitter_topic',
+        <T>(send: () => Promise<T>) => kvitteringen(send, ++sendt) as Promise<T>
+      );
+      const ekte = globalThis.setTimeout;
+      const uten = vi
+        .spyOn(globalThis, 'setTimeout')
+        .mockImplementation(((gjoer: () => void, ms?: number) =>
+          ekte(gjoer, ms === PAUSE_FOER_NY_REGISTRERING_MS ? 0 : ms)) as typeof setTimeout);
+      const warn = vi.fn();
+      const error = vi.fn();
+      let feil: unknown;
+      try {
+        await kjoer({ ...logg, warn, error }, datalag);
+      } catch (kastet) {
+        feil = kastet;
+      } finally {
+        uten.mockRestore();
+      }
+      return { sendt, feil, warn, error };
+    };
+    const loepUtLeasen = (sakId: string) =>
+      somKjoerer(
+        `UPDATE koe.jobb SET lease_startet = DATEADD(second, -200, SYSUTCDATETIME()),
+                lease_utloeper = DATEADD(second, -1, SYSUTCDATETIME()) WHERE sak_id = @sak`,
+        { sak: sakId }
+      );
+
+    it('5c: tidsavbrudd før basen lagret kvitteringen, sender den på nytt med den samme topicen', async () => {
+      const sakId = await opprettKjernesak(o);
+      svar = async () => 'topic-foer-lagring';
+      const { sendt, feil, warn } = await kjoerMed(async (send, nummer) => {
+        if (nummer <= 2) throw tidsavbrudd();
+        return send();
+      });
+      expect(feil).toBeUndefined();
+      expect(sendt).toBe(3);
+      expect(kall_).toHaveLength(1);
+      expect(await topicen(sakId)).toMatchObject({
+        topic_id: 'topic-foer-lagring',
+        topic_nummer: TOPICNUMMER,
+      });
+      expect((await jobben(sakId))[0].tilstand).toBe('utfoert');
+      expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['utfoert']);
+      // Stopper prosessen før neste forsøk, finner driften topicen i loggen.
+      expect(JSON.parse(String(warn.mock.calls[0][0]))).toMatchObject({
+        catenda_svar: { topic_id: 'topic-foer-lagring' },
+      });
+    });
+
+    it('5d: tidsavbrudd etter at basen lagret kvitteringen, gir ingen feil og ingen topic til', async () => {
+      const sakId = await opprettKjernesak(o);
+      svar = async () => 'topic-etter-lagring';
+      const { sendt, feil, error } = await kjoerMed(async (send, nummer) => {
+        await send();
+        if (nummer === 1) throw tidsavbrudd();
+      });
+      expect(feil).toBeUndefined();
+      expect(sendt).toBe(2);
+      expect(error).not.toHaveBeenCalled();
+      expect(kall_).toHaveLength(1);
+      expect(await topicen(sakId)).toMatchObject({ topic_id: 'topic-etter-lagring' });
+      expect((await jobben(sakId))[0].tilstand).toBe('utfoert');
+      expect((await forsoekene(sakId)).map((f) => f.utfall)).toEqual(['utfoert']);
+      expect(await kjoer()).toBe(false);
+    });
+
+    it('5e: en kvittering basen avviser, sendes ikke på nytt, og jobben parkeres når leasen er ute', async () => {
+      const foerst = await opprettKjernesak(o);
+      svar = async () => 'topic-i-annen-sak';
+      expect(await kjoer()).toBe(true);
+      const sakId = await opprettKjernesak(o);
+      const { sendt, feil, error } = await kjoerMed((send) => send());
+      expect(feil).toMatchObject({ number: UNIK });
+      expect(sendt).toBe(1);
+      expect(error).toHaveBeenCalledOnce();
+      expect(await topicen(foerst)).toMatchObject({ topic_id: 'topic-i-annen-sak' });
+      expect(await topicen(sakId)).toMatchObject({ topic_id: null });
+      await loepUtLeasen(sakId);
+      expect(await kjoer()).toBe(false);
+      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+    });
+
+    it('5f: er leasen ute når kvitteringen sendes på nytt, logges topicen som ukvittert, og jobben parkeres', async () => {
+      const sakId = await opprettKjernesak(o);
+      svar = async () => 'topic-etter-leasen';
+      const start = performance.now();
+      const klokke = vi.spyOn(performance, 'now');
+      try {
+        const { sendt, feil, error } = await kjoerMed(async (send, nummer) => {
+          if (nummer === 1) throw tidsavbrudd();
+          await loepUtLeasen(sakId);
+          klokke.mockReturnValue(start + LEASETID_S * 1000 + 60_000);
+          return send();
+        });
+        expect(feil).toMatchObject({ number: LEASE_UGYLDIG });
+        expect(sendt).toBe(2);
+        expect(JSON.parse(String(error.mock.calls[0][0]))).toMatchObject({
+          sted: 'Jobben fikk svar fra Catenda, men kvitteringen ble avvist',
+          catenda_svar: { topic_id: 'topic-etter-leasen' },
+        });
+      } finally {
+        klokke.mockRestore();
+      }
+      expect(await topicen(sakId)).toMatchObject({ topic_id: null });
+      expect(await kjoer()).toBe(false);
+      expect((await jobben(sakId))[0].tilstand).toBe('parkert');
+    });
   });
 
   it('6: en jobb som en annen kjører har låst, hoppes over uten å vente (READPAST, UPDLOCK)', async () => {
