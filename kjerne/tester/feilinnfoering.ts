@@ -12428,7 +12428,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'kravet foreslås trukket når det bare er avslått i det første laget (GT-06, KA-U92)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [['tall.every((n) => n === 0)', 'tall[0] === 0']],
+    endringer: [['tall.every((n) => !n) && tall.at(-1) === 0', 'tall[0] === 0']],
     mal: [
       'GT-07: varselet kom for sent, og dagene er godkjent subsidiært',
       'GT-07: varselet kom for sent, og beløpet er godkjent subsidiært',
@@ -12550,6 +12550,22 @@ const MUTASJONER: Mutasjon[] = [
       ["    if (kravsperren(kravet, naa, dag) !== null) return nyttSvar('sperret');\n", ''],
     ],
     mal: ['er trukket og kan ikke tas inn igjen, så byggherren'],
+  },
+  {
+    id: 'F1651u',
+    feilklasse:
+      'kravet foreslås ikke trukket når alt er avslått i et svar som leses med innsigelsen fra svaret før (GT-06, KA-U92, VS-U120)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['tall.every((n) => !n) && tall.at(-1) === 0', 'tall.every((n) => n === 0)']],
+    mal: ['GT-06: alt i svaret er avslått, så kravet trekkes'],
+  },
+  {
+    id: 'F1651v',
+    feilklasse:
+      'innsigelsen fra svaret før er ikke grunnen til at byggherren må svare på nytt (GT-07, KA-U92, VS-U120)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['svar.beslutningsgrunnlag.innsigelser_lest_med.length', 'false']],
+    mal: ['GT-07: beløpene er godkjent, så innsigelsen er grunnen'],
   },
   {
     id: 'F3285a',
