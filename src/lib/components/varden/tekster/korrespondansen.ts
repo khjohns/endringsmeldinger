@@ -181,8 +181,8 @@ export const LEGG_TIL = haerdet({
   endre: 'Endre korrespondansen',
   /** Et krav eller svar er bundet til korrespondansen sin, så sporet har ett om gangen (#3334). */
   iGang: {
-    krav: 'Du legger alt til et annet krav. Legg det til eller forkast utkastet først.',
-    svar: 'Du legger alt til et annet svar. Legg det til eller forkast utkastet først.',
+    krav: 'Du holder på å legge til et annet krav. Legg det til, eller forkast utkastet, før du går videre.',
+    svar: 'Du holder på å legge til et annet svar. Legg det til, eller forkast utkastet, før du går videre.',
   },
   /** Utkastet på siden, med korrespondansen kravet eller svaret står i. */
   utkasttittel: (tittel: string, korrespondansen: string) => `${tittel} i ${korrespondansen}`,
