@@ -269,6 +269,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
             .input('event_type', sql.NVarChar(100), 'dokument_registrert')
             .input('tidsstempel', sql.DateTime2(3), await tid(f))
             .input('format', sql.Int, 1)
+            .input('projeksjonsversjon', sql.Int, 1)
+            .input('regelversjon', sql.Int, 1)
             .input('data', sql.NVarChar(sql.MAX), '{"prove":"brev"}')
             .input('oppdrag_id', sql.NVarChar(36), randomUUID())
             .input('dokumentnoekkel', sql.NVarChar(100), `dok-${brevId}`)
@@ -288,6 +290,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('henvisningen fra en annen sak i SQL Serv
           .input('event_type', sql.NVarChar(100), 'henvisning_fra_sak')
           .input('tidsstempel', sql.DateTime2(3), await tid(f))
           .input('format', sql.Int, 1)
+          .input('projeksjonsversjon', sql.Int, 1)
+          .input('regelversjon', sql.Int, 1)
           .input('data', sql.NVarChar(sql.MAX), JSON.stringify(data))
           .input('kommando_id', sql.NVarChar(36), randomUUID())
           .input('kommando_sha256', sql.NVarChar(64), heks() + heks());

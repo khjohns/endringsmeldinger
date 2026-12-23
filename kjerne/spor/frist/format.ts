@@ -21,6 +21,7 @@ import type {
   Hjemmel,
   Innsigelseshjemmel,
   Krav,
+  Postfrist,
   Standpunkt,
   Standpunktsart,
   Standpunktsvirkning,
@@ -166,7 +167,11 @@ export const STANDPUNKT_I_FRISTEN: Record<
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),
   // KA-U74: ett standpunkt om dagene for hver frist i kravet.
-  dager: objekt({ ...artfelt('dager'), gjelder: ID }, ['id', 'art', 'gjelder']),
+  dager: objekt({ ...artfelt('dager'), gjelder: ID, blir_null: { const: true } }, [
+    'id',
+    'art',
+    'gjelder',
+  ]),
 };
 
 const FRISTRESULTAT: Skjema = { enum: [...FRISTRESULTATER] };
@@ -260,6 +265,23 @@ export const godkjennerDagerIEtLag = (utregning: Record<string, unknown>): boole
   'frister' in utregning &&
   [...dageneILagene(utregning).values()].some((lagene) => lagene.some((d) => d !== null && d > 0));
 
+/**
+ * Det svaret prinsipalt sier om en frist i kravet. `avslaatt` er at kravet om fristen er avslått,
+ * også når varselet kom for sent (EO-U73 ledd 1), og `dager` er `null` når dagene er ukjent.
+ */
+export type Dagsvaret = Omit<Postfrist, 'dager'> & { dager: number | null; avslaatt: boolean };
+
+/** Dagsvarene i svaret på kravversjonen, i kravets rekkefølge. Tomt uten en utregning. */
+export function dagsvarene(krav: Krav, { utregning }: Pick<Svar, 'utregning'>): Dagsvaret[] {
+  if (!('frister' in utregning)) return [];
+  const lagene = dageneILagene(utregning);
+  return innholdIFristen(krav).frister.map((f) => ({
+    ...f,
+    dager: lagene.get(f.id)?.[0] ?? null,
+    avslaatt: radenFor(utregning, f.id, 'svaret').resultat === 'avslaatt',
+  }));
+}
+
 type Data = Record<string, unknown>;
 
 /** Raden for fristen `gjelder` i utregningen. */
@@ -309,6 +331,7 @@ function standpunktIFristen(e: Data, utregning: Data, sti: string): Standpunkt |
         gjelder,
         resultat: (rad.subsidiaert_resultat ?? rad.resultat) as Fristresultat,
         vurdert: (rad.subsidiaert_godkjent_dager ?? rad.godkjent_dager) as number,
+        ...(e.blir_null ? { blirNull: true } : {}),
       };
     }
     default:

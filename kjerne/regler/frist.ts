@@ -31,6 +31,7 @@ export interface Fristvurdering {
   begrunnelse_ikke_svar?: boolean | null;
   vilkar_oppfylt?: boolean | null;
   godkjent_dager?: unknown;
+  blir_null?: unknown;
 }
 
 export function beregnSynlighet(krav: Fristkrav) {
@@ -50,11 +51,17 @@ export function beregnSynlighet(krav: Fristkrav) {
   };
 }
 
-export function resultatAvDager(hindring: boolean, krevd: number, godkjent: number): Fristresultat {
+/** `blirNull`: 0 dager er det fristen skal bli, og ikke et avslag (EO-U73 ledd 2). */
+export function resultatAvDager(
+  hindring: boolean,
+  krevd: number,
+  godkjent: number,
+  blirNull = false
+): Fristresultat {
   if (!hindring) return 'avslaatt';
   if (krevd === 0) return 'godkjent';
   // Oppdragsgiver 04.10: 0 dager er «avslått», som 0 kr for vederlag.
-  if (godkjent === 0) return 'avslaatt';
+  if (godkjent === 0 && !blirNull) return 'avslaatt';
   // B-13 (24.09): «godkjent» bare når hele kravet er godkjent.
   if (godkjent >= krevd) return 'godkjent';
   return 'delvis_godkjent';
@@ -137,6 +144,7 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav, lagtTil = false):
   else if (!erHeltall(dager)) feil.godkjent_dager = 'er ikke et helt antall dager';
   else if (dager < 0) feil.godkjent_dager = 'kan ikke være negativt';
   else if (dager > krav.krevd_dager) feil.godkjent_dager = 'er flere enn de krevde dagene';
+  if (v.blir_null === true && dager !== 0) feil.blir_null = 'gjelder bare 0 dager';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 

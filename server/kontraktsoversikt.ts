@@ -58,6 +58,7 @@ interface Kontraktrad extends Partene {
   webhooker_kontrollert: Date | null;
   kontraktssum: unknown;
   antall_saker: number;
+  har_brev: boolean;
 }
 
 export interface Kontrakt {
@@ -93,6 +94,8 @@ export interface Kontrakt {
   team: Kontraktsteam[];
   fristtabell: Fristtabell;
   antallSaker: number;
+  /** Kontrakten har et sendt brev, så kontraktsforkortelsen er låst (LV-U113). */
+  harBrev: boolean;
   mangler: Mangel[];
   uregistrert: Uregistrert[];
 }
@@ -134,6 +137,7 @@ function kontrakt(k: Kontraktrad, team: Kontraktsteam[], frister: Fristrad[]): K
     team,
     fristtabell: tabell,
     antallSaker: k.antall_saker,
+    harBrev: k.har_brev,
     mangler: navnPaa<Mangel>(
       ['parter', k.kontraktsforkortelse === null],
       ['catenda_prosjekt', k.catenda_prosjekt === null],

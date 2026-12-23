@@ -108,7 +108,7 @@ export interface Enighet {
 export type Enighetsvei =
   | { art: 'nytt_krav'; innhold: Record<string, unknown> }
   | { art: 'trekk' }
-  | { art: 'nytt_svar'; grunn: 'innsigelse' | 'uten_tall' | 'forbehold' | 'sperret' };
+  | { art: 'nytt_svar'; grunn: 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 'sperret' };
 
 /**
  * `Enighetsvei` etter standpunktene i `svar` på kravversjonen `besvart`, eller `null` når det

@@ -170,6 +170,7 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
         ? {
             produktivitet_vurdering: p.vurdering,
             produktivitet_godkjent_beloep: p.godkjent_belop,
+            produktivitet_blir_null: p.blir_null,
             produktivitet_varslet_i_tide: p.varslet_i_tide,
             produktivitet_begrenset_beloep: p.begrenset_belop,
             // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
@@ -182,6 +183,7 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
         gjelder,
         vurdering: s.vurdering,
         godkjent_beloep: s.godkjent_belop,
+        blir_null: s.blir_null,
         aksepterer: s.metode_akseptert ?? true,
         oensket_oppgjoersform: s.oensket_metode,
         // Varselet for kravposten står bare i `kravposter`; ellers er `varslet_i_tide` § 34.1.2.
@@ -208,6 +210,7 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
       return {
         dager: egen?.dager ?? h.dager ?? f.dager,
         dager_maatte_forstaa: egen?.maatte_forstaa ?? h.maatte_forstaa,
+        blir_null: egen?.blir_null ?? h.blir_null,
       };
     }),
   };
@@ -411,6 +414,8 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
         oppgjoersform: p.oppgjoersform ?? 'tilbud',
         ...(p.justert === undefined ? {} : { justert: p.justert }),
         ...(p.belop === undefined ? {} : { beloep: p.belop }),
+        // EO-U75: etiketten til utsagnet i endringsordren.
+        ...(typeof p.bestrider === 'string' ? { bestrider: navn!.id(p.bestrider) } : {}),
         // VS-U87 punkt 23: etiketten til et varsel i saken, `kravet` når kravet er varselet, eller
         // et dokument fra kravskjemaet med datoen (VS-U53), som får et vedlegg.
         ...(p.varsel === 'kravet'
@@ -552,6 +557,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
               : INNHOLD.frist(h, u),
         ...(typeof h.varsel_sendt === 'string' ? { varsel: varselIKravet(h.varsel_sendt, u) } : {}),
         ...varsleneFoerKravet(h, navn),
+        ...(h.bekrefter_lavere_krav ? { bekrefter_lavere_krav: true } : {}),
         // OV-U80, OV-U98: med `sendt` er kravet lagt til, uten tekst fra løsningen.
         ...(erLagtTil(h) ? registreringI(h, navn) : spor === 'vederlag' ? {} : utdypning(h)),
       };

@@ -124,6 +124,13 @@ export function registreringen(v: Korrespondansevalg) {
   };
 }
 
+/** Registreringen har feltene i `korrespondansemangler`, unntatt beskrivelsen. */
+export const kanRegistreres = (r: ReturnType<typeof registreringen>): boolean =>
+  !!r.sendt &&
+  !!r.korrespondansetype &&
+  (r.korrespondansetype !== 'brev' || !!r.sendemaate) &&
+  r.dokumentasjon.length > 0;
+
 /**
  * OV-U131: korrespondansen motparten har lagt til fra avsenderen, som ikke er rettet, og som parten
  * kan oppgi er samme korrespondanse. Kjernen avviser en annen (`sammeKorrespondansen`).

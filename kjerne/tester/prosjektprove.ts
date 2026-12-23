@@ -76,13 +76,23 @@ interface Utsagn {
   avslag: boolean;
   fradrag: boolean;
   erstattet: boolean;
+  /** En ny endringsordre har tatt stilling til bestridelsen, så bare det som står der, bestrides. */
+  gjortOpp: boolean;
+  /** Postene som gjelder: posten selv, eller for et avslag postene det lot stå (EO-U73 ledd 1). */
+  staar: Utsagn[];
   arbeid: Arbeid | null;
+}
+/** En kravpost, med utsagnet den gjelder i en KOE som bestrider (EO-U75). */
+interface Kravpost {
+  beloep: number | null;
+  mot: Utsagn | null;
 }
 /** Et krav om endringsordre, slik skriptet fører det. */
 interface Krav {
   kode: string;
   /** De faste beløpene i kroner, `null` når ingen kravpost har det. */
   beloep: number | null;
+  kravposter: Kravpost[];
   /** Kravpostene uten fast beløp. */
   utenBeloep: number;
   frist: number;
@@ -104,6 +114,13 @@ const avvist = new Map<string, { antall: number; eksempel: string }>();
 let loepenummer = 0;
 let eoNummer = 0;
 let navnenummer = 0;
+const gjelderFradrag = (u: Utsagn): boolean => u.staar.some((s) => s.fradrag);
+/** Beløpet som står bak utsagnet, `null` når det er uten beløp. */
+const beloepetBak = (u: Utsagn): number | null =>
+  u.staar.reduce<number | null>(
+    (sum, s) => (sum === null || s.beloep === null ? null : sum + s.beloep),
+    0
+  );
 const nyttNavn = (forstavelse: string): string => `${forstavelse}${++navnenummer}`;
 
 const foerste = minnebane({ sakskode: sakskodeFra('KOE-1'), sakstittel: 'KOE-1' });
@@ -159,23 +176,31 @@ async function nyttKrav(
   });
   if (!paaberopelse) return null;
   const utenBeloep = {
-    oppgjoersform: bestrider.some((u) => u.fradrag) ? 'enhetspriser' : 'regningsarbeid',
+    oppgjoersform: bestrider.some(gjelderFradrag) ? 'enhetspriser' : 'regningsarbeid',
   };
+  // EO-U75: hver bestridt post har sin kravpost, med en like stor del av beløpet.
+  const mot = bestrider.length ? bestrider : [null];
+  const del = beloep === null ? null : tusen(beloep / mot.length);
+  const kravposter: Kravpost[] = mot.map((u) => ({ beloep: del, mot: u }));
+  if (ogsaaUtenBeloep) kravposter.push({ beloep: null, mot: mot[0] });
   const sendt = await send({
     handling: 'krav',
     sak: kode,
     spor: 'vederlag',
     navn: `${kode}-v`,
-    kravposter: [
-      beloep === null ? utenBeloep : { belop: beloep },
-      ...(ogsaaUtenBeloep ? [utenBeloep] : []),
-    ],
+    kravposter: kravposter.map((p) => ({
+      ...(p.beloep === null ? utenBeloep : { belop: p.beloep }),
+      ...(p.mot ? { bestrider: p.mot.navn } : {}),
+    })),
+    // EO-U73 ledd 3: kravene i prøven kan være lavere enn det som står.
+    ...(bestrider.length ? { bekrefter_lavere_krav: true } : {}),
   });
   if (!sendt) return null;
   const nytt: Krav = {
     kode,
-    beloep,
-    utenBeloep: (beloep === null ? 1 : 0) + (ogsaaUtenBeloep ? 1 : 0),
+    beloep: del === null ? null : del * mot.length,
+    kravposter,
+    utenBeloep: kravposter.filter((p) => p.beloep === null).length,
     frist: 0,
     trukket: false,
     iEndringsordre: false,
@@ -223,47 +248,70 @@ async function nyEndringsordre(omfatter: Krav[]): Promise<void> {
   ): void => {
     const navn = nyttNavn('V');
     poster.push({ spor: 'vederlag', gjelder: [], navn, ...formen(beloep, fradrag), ...resten });
-    nye.push({ navn, eo: kode, beloep, avslag: false, fradrag, erstattet: false, arbeid });
+    const post: Utsagn = {
+      navn,
+      eo: kode,
+      beloep,
+      avslag: false,
+      fradrag,
+      erstattet: false,
+      gjortOpp: false,
+      staar: [],
+      arbeid,
+    };
+    post.staar.push(post);
+    nye.push(post);
   };
+  const erstattes = new Set<Utsagn>();
   for (const x of omfatter) {
-    const erstatter = x.bestrider.length ? { erstatter: x.bestrider.map((u) => u.navn) } : {};
-    const gjelder = [`${x.kode}-v#P1`];
+    const noekkel = (p: Kravpost): string => `${x.kode}-v#P${x.kravposter.indexOf(p) + 1}`;
+    // Kravposten uten beløp ved siden av de andre får alltid en egen post.
+    const ekstra = x.beloep !== null ? x.kravposter.filter((p) => p.beloep === null) : [];
+    const resten = x.kravposter.filter((p) => !ekstra.includes(p));
+    const gjelder = resten.map(noekkel);
     const [bestridt] = x.bestrider;
-    if (bestridt?.fradrag) {
-      // EO-U63: et fradrag, eller en post når det nye beløpet er 0 kr eller mer.
-      const fra = bestridt.beloep ?? -tusen(mellom(5, 80) * 1000);
-      const beloep = skjer(bestridt.beloep === null ? 0.5 : ANDELER.postUtenBeloep)
-        ? null
-        : fra + Math.round(((x.beloep ?? 0) * r()) / 1000) * 1000;
-      nyPost(beloep, beloep === null || beloep < 0, x.arbeid, { gjelder, ...erstatter });
-    } else if (skjer(ANDELER.avslagIEndringsordren)) {
-      const navn = nyttNavn('A');
-      avslag.push({ navn, gjelder: gjelder[0], ...erstatter });
-      nye.push({
-        navn,
-        eo: kode,
-        beloep: 0,
-        avslag: true,
-        fradrag: false,
-        erstattet: false,
-        arbeid: x.arbeid,
-      });
-    } else {
-      const utenBeloep = x.beloep === null || skjer(ANDELER.postUtenBeloep);
-      // Posten som gjør opp en bestridelse, ligger mellom det den erstatter og kravet.
-      const fra = bestridt
-        ? x.bestrider.reduce((sum, u) => sum + (u.beloep ?? 0), 0)
-        : (x.beloep ?? 0) * 0.6;
-      const beloep = utenBeloep ? null : tusen(fra + r() * ((x.beloep ?? 0) - fra));
-      nyPost(beloep, false, x.arbeid, { gjelder, ...erstatter });
-      if (bestridt && skjer(ANDELER.erstattesAvTo))
-        nyPost(tusen(mellom(5, 60) * 1000), false, x.arbeid, {
-          omtale: 'Arbeid i tillegg til kravposten.',
-          ...erstatter,
+    for (const p of ekstra) if (p.mot) erstattes.add(p.mot);
+    if (skjer(ANDELER.avslagIEndringsordren))
+      for (const p of resten) {
+        const navn = nyttNavn('A');
+        avslag.push({ navn, gjelder: noekkel(p) });
+        nye.push({
+          navn,
+          eo: kode,
+          beloep: 0,
+          avslag: true,
+          fradrag: false,
+          erstattet: false,
+          gjortOpp: false,
+          staar: p.mot && !erstattes.has(p.mot) ? [...p.mot.staar] : [],
+          arbeid: x.arbeid,
         });
+      }
+    else {
+      for (const u of x.bestrider) erstattes.add(u);
+      const staar = x.bestrider.reduce((sum, u) => sum + (beloepetBak(u) ?? 0), 0);
+      if (bestridt && gjelderFradrag(bestridt)) {
+        // EO-U63: et fradrag, eller en post når det nye beløpet er 0 kr eller mer.
+        const ukjent = beloepetBak(bestridt) === null;
+        const fra = ukjent ? -tusen(mellom(5, 80) * 1000) : staar;
+        const beloep = skjer(ukjent ? 0.5 : ANDELER.postUtenBeloep)
+          ? null
+          : fra + Math.round(((x.beloep ?? 0) * r()) / 1000) * 1000;
+        nyPost(beloep, beloep === null || beloep < 0, x.arbeid, { gjelder });
+      } else {
+        const utenBeloep = x.beloep === null || skjer(ANDELER.postUtenBeloep);
+        // Posten som gjør opp en bestridelse, ligger mellom det den erstatter og kravet.
+        const fra = bestridt ? staar : (x.beloep ?? 0) * 0.6;
+        const beloep = utenBeloep ? null : tusen(fra + r() * ((x.beloep ?? 0) - fra));
+        nyPost(beloep, false, x.arbeid, { gjelder });
+        if (bestridt && skjer(ANDELER.erstattesAvTo))
+          nyPost(tusen(mellom(5, 60) * 1000), false, x.arbeid, {
+            omtale: 'Arbeid i tillegg til kravposten.',
+            erstatter: x.bestrider.map((u) => u.navn),
+          });
+      }
     }
-    if (x.beloep !== null && x.utenBeloep)
-      nyPost(null, false, x.arbeid, { gjelder: [`${x.kode}-v#P2`] });
+    for (const p of ekstra) nyPost(null, false, x.arbeid, { gjelder: [noekkel(p)] });
     if (x.frist)
       poster.push({
         spor: 'frist',
@@ -292,8 +340,9 @@ async function nyEndringsordre(omfatter: Krav[]): Promise<void> {
   if (!godtatt) return;
   for (const x of omfatter) {
     x.iEndringsordre = true;
-    for (const u of x.bestrider) u.erstattet = true;
+    for (const u of x.bestrider) u.gjortOpp = true;
   }
+  for (const u of erstattes) for (const v of [u, ...u.staar]) v.erstattet = true;
   for (const arbeid of new Set(nye.map((u) => u.arbeid))) if (arbeid) arbeid.brev++;
   if (omfatter.some((x) => x.frist)) medFristpost.add(kode);
   utsagn.push(...nye);
@@ -330,28 +379,32 @@ const bestrides = (u: Utsagn): boolean =>
   krav.some((x) => !x.trukket && x.bestrider.some((b) => b === u));
 
 for (let runde = 0; runde < RUNDER; runde++) {
-  const aapne = utsagn.filter((u) => u.arbeid && !u.erstattet && !bestrides(u));
+  const aapne = utsagn.filter((u) => u.arbeid && !u.erstattet && !u.gjortOpp && !bestrides(u));
   const nye: Krav[] = [];
   for (const u of aapne) {
     if (bestrides(u) || !skjer(ANDELER.bestrides)) continue;
     // EO-U58: et krav som bestrider et fradrag, bestrider bare fradraget.
-    const andre = aapne.find((x) => x !== u && x.eo === u.eo && !x.fradrag && !bestrides(x));
-    const valgt = !u.fradrag && andre && skjer(ANDELER.toBestridesSamlet) ? [u, andre] : [u];
+    const andre = aapne.find(
+      (x) => x !== u && x.eo === u.eo && !gjelderFradrag(x) && !bestrides(x)
+    );
+    const valgt =
+      !gjelderFradrag(u) && andre && skjer(ANDELER.toBestridesSamlet) ? [u, andre] : [u];
     // Det opprinnelige kravet for hvert arbeid postene gjelder, én gang.
     const krevde = [...new Set(valgt.map((x) => x.arbeid))].map(
       (arbeid) => krav.find((x) => x.arbeid === arbeid)?.beloep ?? null
     );
-    const beloep = u.fradrag
-      ? u.beloep === null
+    const bak = beloepetBak(u);
+    const beloep = gjelderFradrag(u)
+      ? bak === null
         ? null
-        : tusen(-u.beloep * (0.1 + r() * 1.2))
+        : tusen(-bak * (0.1 + r() * 1.2))
       : krevde.some((b) => b === null)
         ? null
         : krevde.reduce<number>((sum, b) => sum + b!, 0);
     const nytt = await nyttKrav(
       u.arbeid!,
       beloep,
-      !u.fradrag && beloep !== null && skjer(ANDELER.kravpostUtenBeloepITillegg),
+      !gjelderFradrag(u) && beloep !== null && skjer(ANDELER.kravpostUtenBeloepITillegg),
       valgt
     );
     if (!nytt) continue;
@@ -371,10 +424,11 @@ const utenfor = krav.filter((x) => !x.bestrider.length && !x.trukket && !x.iEndr
 const ventetKrav = utenfor.reduce((a, x) => a + (x.beloep ?? 0), 0);
 const aapneBestridelser = krav.filter((x) => x.bestrider.length && !x.iEndringsordre && !x.trukket);
 const regnes = aapneBestridelser.filter(
-  (x) => x.beloep !== null && !x.utenBeloep && x.bestrider.every((u) => u.beloep !== null)
+  (x) => x.beloep !== null && !x.utenBeloep && x.bestrider.every((u) => beloepetBak(u) !== null)
 );
 const ventetUenighet = regnes.reduce(
-  (a, x) => a + x.beloep! - x.bestrider.reduce((b, u) => b + (u.fradrag ? 0 : u.beloep!), 0),
+  (a, x) =>
+    a + x.beloep! - x.bestrider.reduce((b, u) => b + (gjelderFradrag(u) ? 0 : beloepetBak(u)!), 0),
   0
 );
 
@@ -465,11 +519,14 @@ const avRadene: [string, number, number][] = [
 const harBestridt = new Set(
   krav.filter((x) => x.bestrider.length && !x.trukket).map((x) => x.kode)
 );
+const varBestridt = new Set(
+  krav.filter((x) => !x.trukket).flatMap((x) => x.bestrider.map((u) => k.navn.id(u.navn)))
+);
 const iKjedeneEtterRadene = rapport.endringsordrene
   .flatMap((e) => [...e.poster, ...e.fristposter, ...e.avslag])
   .filter(
     (x) =>
-      x.bestridt_i ||
+      varBestridt.has(x.id) ||
       x.erstattet_av.length ||
       x.erstatter.length ||
       x.svarer_paa.some((s) => s.spor === 'vederlag' && harBestridt.has(k.kodeFor(s.sak_id)))

@@ -463,8 +463,13 @@ export function stridenIFristene(
   return utelatt === null ? null : { grunn: utelatt, toGanger: null };
 }
 
-/** KA-U92: `Sporsenighetsvei` i fristen. Fristene byggherren ikke ga dager for, trekkes. */
+/**
+ * KA-U92: `Sporsenighetsvei` i fristen. Fristene byggherren ikke ga dager for, trekkes. Når en frist
+ * skal bli 0 dager (EO-U73 ledd 2), må byggherren svare på nytt, fordi et trekk lar posten stå.
+ */
 export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = (svar, besvart, gjeldende) => {
+  if (svar.standpunkter.some((s) => s.art === 'dager' && s.blirNull))
+    return { art: 'nytt_svar', grunn: 'blir_null' };
   const dagene = dageneILagene(svar.utregning);
   if ([...dagene.values()].every((lagene) => lagene.every((d) => d === 0))) return { art: 'trekk' };
   const godkjent = innholdIFristen(besvart).frister.map((f) => ({

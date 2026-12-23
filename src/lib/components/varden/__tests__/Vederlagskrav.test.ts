@@ -309,10 +309,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ).toEqual(['Kontraktens', 'Justerte']);
     await fireEvent.click(within(prisene).getByRole('radio', { name: 'Justerte' }));
     await fireEvent.click(knapp('Ferdig'));
-    await fireEvent.click(knapp('Endre varselet for P2'));
-    await fireEvent.click(
-      screen.getByRole('radio', { name: 'I et brev, en e-post eller et referat' })
-    );
+    await fireEvent.click(knapp('Varselet er gitt før'));
 
     // D-19, OV-U79: kravet sendes ikke uten typen, datoen, dokumentet og beskrivelsen.
     await fireEvent.click(knapp('Se brevet før sending'));
