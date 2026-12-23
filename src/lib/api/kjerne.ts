@@ -313,18 +313,15 @@ export const sendKommando = (
   kommando: unknown,
   prosjektId: string
 ) =>
-  apiFetch<{ event_id: string; leveringsoppdrag: string; versjon: number }>(
-    `${sti(sakId)}/kommandoer`,
-    {
-      method: 'POST',
-      headers: prosjekthode(prosjektId),
-      body: JSON.stringify({
-        expected_version: expectedVersion,
-        kommando_id: kommandoId,
-        kommando,
-      }),
-    }
-  );
+  apiFetch<{ event_id: string; versjon: number }>(`${sti(sakId)}/kommandoer`, {
+    method: 'POST',
+    headers: prosjekthode(prosjektId),
+    body: JSON.stringify({
+      expected_version: expectedVersion,
+      kommando_id: kommandoId,
+      kommando,
+    }),
+  });
 
 /** Vedlegget i mellomlageret, ubundet til det sendes med et brev (LV-U14). */
 export type Kjernevedlegg = Vedlegg & { stoerrelse: number };

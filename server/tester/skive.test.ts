@@ -193,17 +193,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(foerste.status, JSON.stringify(foerste.kropp)).toBe(201);
       const igjen = await sendSom(sakId, forhold);
       expect(igjen.status, JSON.stringify(igjen.kropp)).toBe(201);
-      expect(igjen.kropp).toMatchObject({
-        event_id: foerste.kropp.event_id,
-        leveringsoppdrag: foerste.kropp.leveringsoppdrag,
-        versjon: 2,
-      });
+      expect(igjen.kropp).toEqual({ success: true, event_id: foerste.kropp.event_id, versjon: 2 });
 
       const vederlag = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
       const [a, b] = [await sendSom(sakId, vederlag), await sendSom(sakId, vederlag)];
       expect([a.status, b.status]).toEqual([201, 201]);
-      expect(b.kropp.event_id).toBe(a.kropp.event_id);
-      expect(b.kropp.leveringsoppdrag).toBe(a.kropp.leveringsoppdrag);
+      expect(b.kropp).toEqual(a.kropp);
 
       expect((await journalen(sakId)).map((r) => r.versjon)).toEqual([1, 2, 3]);
       expect(await oppdragene(sakId)).toHaveLength(2);
@@ -275,10 +270,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       // B-03: ett oppdrag og ett dokument per brev. LV-U1: det frosne er brevet slik det ble lagret.
       const oppdrag = await oppdragene(sakId);
       expect(oppdrag.map((x) => x.event_id)).toEqual([g.event_id, v.event_id]);
-      expect(oppdrag.map((x) => x.id)).toEqual([
-        forhold.kropp.leveringsoppdrag,
-        vederlag.kropp.leveringsoppdrag,
-      ]);
+      expect([forhold.kropp.event_id, vederlag.kropp.event_id]).toEqual([g.event_id, v.event_id]);
       for (const [x, rad] of [
         [oppdrag[0], g],
         [oppdrag[1], v],
@@ -323,13 +315,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       }
 
       // Tilbake til visningen: det skjemaet leser etter innsendingen.
-      const lest = await kall(server.url, `/api/kjerne/saker/${sakId}`, {
-        bruker: o.bh,
-        prosjektId: o.prosjekt.id,
-      });
+      const les = () =>
+        kall(server.url, `/api/kjerne/saker/${sakId}`, {
+          bruker: o.bh,
+          prosjektId: o.prosjekt.id,
+        });
+      const lest = await les();
       expect(lest.status).toBe(200);
       expect(lest.kropp.versjon).toBe(3);
-      expect(lest.kropp.visning).toEqual(vederlag.kropp.visning);
       // MM-U22: saken har ingen samlet status mens kravene venter på svar, og oppdraget fryser det.
       expect((lest.kropp.visning as { status: unknown }).status).toBeNull();
       expect(oppdrag.map((x) => x.innhold.status)).toEqual([null, null]);
@@ -346,7 +339,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         kommando: { type: 'trekk', spor: 'forhold' },
       });
       expect(trekk.status, JSON.stringify(trekk.kropp)).toBe(201);
-      const status = (trekk.kropp.visning as { status: { kode: string } | null }).status;
+      const status = ((await les()).kropp.visning as { status: { kode: string } | null }).status;
       expect(status?.kode).toBe('avsluttet_trukket');
       const etterTrekk = await oppdragene(sakId);
       expect(etterTrekk.map((x) => x.event_id).at(-1)).toBe(trekk.kropp.event_id);

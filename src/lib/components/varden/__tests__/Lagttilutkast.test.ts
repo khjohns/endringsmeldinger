@@ -421,7 +421,12 @@ describe('partens eget utkast når kravet eller svaret lagt til er blitt gjelden
     await trykk(LEGG_TIL.gaaVidere);
     await besvar();
     await trykk(LEGG_TIL.leggTilSvaret);
-    await screen.findByText(LEGG_TIL.lagtTil.svar);
+    // Kilde: formen oppdragsgiver valgte 23.12 (#3380, #3386): første setning er overskrift, og
+    // samme melding sier at siden ikke er oppdatert.
+    const overskrift = await screen.findByText('Svaret er lagt til');
+    expect(overskrift.closest('[role="status"]')).toHaveTextContent(
+      'Siden er ikke oppdatert, så svaret vises ikke her ennå.'
+    );
     await kjernesak.last();
     await trykk(FORTSETT);
     expect(erBesvart()).toBe(true);

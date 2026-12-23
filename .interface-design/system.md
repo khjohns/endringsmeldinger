@@ -649,7 +649,8 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
   [feilmeldingene.html](../docs/design/prototyper/feilmeldingene.html)). Det gjelder lista over det
   som mangler og en sending som feiler:
   - Kanten til venstre og ikonet er i `--danger`. Flaten er nøytral. Ikonet gjør at fargen aldri
-    står alene. En informasjonsmelding har ikke ikon.
+    står alene. En statusmelding har ikon, og en forklaring har det ikke (oppdragsgiver 23.12,
+    #3386).
   - Tittelen i halvfet sier hva som skjedde, som «Brevet ble ikke sendt». Linja under sier hvorfor,
     og så hva parten kan gjøre, som en lenke eller et råd.
   - Visningen eier teksten for hver feilkode, og viser ikke serverens melding direkte.

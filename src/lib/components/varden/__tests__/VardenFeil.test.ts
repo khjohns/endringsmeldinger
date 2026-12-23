@@ -5,6 +5,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ApiError } from '#lib/api/client.ts';
 import { registrerOppsett, BF, START } from './vardenOppsett.ts';
+import { NYSAK, SAKEN } from '#lib/components/varden/tekster/index.ts';
 
 registrerOppsett();
 
@@ -136,6 +137,181 @@ describe('Varden med brukerforløpet BF-01', () => {
     ).toBeTruthy();
     expect(within(feil).getByRole('status').textContent).toBe(lagret);
   });
+
+  // Kilde: orkestratoren 23.12 etter oppdragsgiver (#3380): ett ikon og én flate når kvitteringen står, og substantivet fra kvitteringen.
+  it('står kvitteringen, sier den samme meldingen at siden ikke er oppdatert, og etter et sporbytte står beskjeden alene (#3380)', async () => {
+    const demosak = lagDemosak(START, 'te-har-mottatt-svaret', 'TE');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockRejectedValue(new ApiError(0, 'Nettbrudd.')),
+      send: vi.fn().mockResolvedValue({ event_id: 'brev-1', versjon: 9 }),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(screen.getByRole('button', { name: 'Send innlegg' }));
+    await fireEvent.input(screen.getByLabelText('Tittel'), { target: { value: 'Et innlegg' } });
+    await fireEvent.input(screen.getByLabelText('Tekst'), { target: { value: 'Teksten.' } });
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]);
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    const overskrift = await screen.findByText('Innlegget er sendt til byggherren');
+    const status = overskrift.closest<HTMLElement>('[role="status"]');
+    expect(status).toHaveTextContent('Svaret i brev 4 står uendret.');
+    expect(status).toHaveTextContent('Siden er ikke oppdatert, så innlegget vises ikke her ennå.');
+    expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
+
+    await fireEvent.click(screen.getByRole('button', { name: /^Fristforlengelse/ }));
+    expect(await screen.findByText('Brevet er sendt')).toBeVisible();
+    expect(screen.getByText(/så brevet vises ikke her ennå/)).toBeVisible();
+    expect(screen.queryByText('Innlegget er sendt til byggherren')).toBeNull();
+    expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
+  });
+
+  // Kilde: code-review 23.12 (#3384). Brevet i kontrollen er laget mot saken slik den er lastet, og
+  // skal ikke sendes mot en nyere versjon parten ikke har sett.
+  it('står en annen brevkontroll åpen når kvitteringen kommer, kan saken ikke lastes på nytt under den (#3380)', async () => {
+    const demosak = lagDemosak(START, 'te-har-mottatt-svaret', 'TE');
+    let svar!: (v: { event_id: string; versjon: number }) => void;
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockRejectedValue(new ApiError(0, 'Nettbrudd.')),
+      send: () => new Promise((ferdig) => (svar = ferdig)),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    await fireEvent.click(screen.getAllByRole('button', { name: /^Godta svaret/ })[0]);
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await fireEvent.click(screen.getByRole('button', { name: /^Manglende medvirkning/ }));
+    await fireEvent.click(screen.getByRole('button', { name: 'Send innlegg' }));
+    await fireEvent.input(screen.getByLabelText('Tittel'), { target: { value: 'Et innlegg' } });
+    await fireEvent.input(screen.getByLabelText('Tekst'), { target: { value: 'Teksten.' } });
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]);
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+
+    svar({ event_id: 'brev-1', versjon: 9 });
+    expect(await screen.findByText('Brevet er sendt til byggherren.')).toBeVisible();
+    expect(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: SAKEN.oppdater })).toBeNull();
+  });
+
+  it('avvises et nytt brev mens et lagret brev mangler i saken, sier saken at det er et tidligere brev som er lagret (#3380)', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockRejectedValue(new ApiError(0, 'Nettbrudd.')),
+      send: vi
+        .fn()
+        .mockResolvedValueOnce({ event_id: 'brev-1', versjon: 9 })
+        .mockRejectedValue(new ApiError(409, 'Saken er endret.', { error: 'VERSJONSKONFLIKT' })),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
+    expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
+    expect(await screen.findByText(SAKEN.ikkeOppdatert.sendt)).toBeVisible();
+    expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(false);
+    expect(await screen.findByText(new RegExp(SAKEN.ikkeOppdatert.tidligere))).toBeVisible();
+    expect(screen.queryByText(SAKEN.ikkeOppdatert.sendt)).toBeNull();
+  });
+
+  // Kilde: oppdragsgiver 23.12 (#3380): får klienten ikke hentet saken, sier den det.
+  it('kan ikke saken hentes etter at brevet er sendt, sier saken at det er lagret, til «Oppdater siden» har hentet den (#3380)', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    let feiler = false;
+    const hent: typeof demosak.hent = async (...a) => {
+      if (feiler) throw new ApiError(500, 'Uventet feil.', { error: 'INTERNAL_ERROR' });
+      return demosak.hent(...a);
+    };
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent,
+      send: async () => ({ event_id: 'brev-1', versjon: 9 }),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const melding = () => screen.queryByText(SAKEN.ikkeOppdatert.sendt);
+    expect(melding()).toBeNull();
+
+    feiler = true;
+    const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
+    expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
+    expect(await screen.findByText(SAKEN.ikkeOppdatert.sendt)).toBeVisible();
+
+    feiler = false;
+    const proevIgjen = screen.getByRole('button', { name: SAKEN.oppdater });
+    proevIgjen.focus();
+    await fireEvent.click(proevIgjen);
+    await vi.waitFor(() => expect(melding()).toBeNull());
+    await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+  });
+
+  it('avvises en sending, og saken ikke kan hentes på nytt, sier saken ikke at brevet er lagret (kontrollsak til #3380)', async () => {
+    const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'BH',
+      hent: vi
+        .fn(demosak.hent)
+        .mockImplementationOnce(demosak.hent)
+        .mockRejectedValue(new ApiError(0, 'Nettbrudd.')),
+      send: vi
+        .fn()
+        .mockRejectedValue(new ApiError(409, 'Saken er endret.', { error: 'VERSJONSKONFLIKT' })),
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
+    expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(false);
+    expect(await screen.findByText(new RegExp(SAKEN.ikkeOppdatert.kanVaereEndret))).toBeVisible();
+    expect(screen.queryByText(SAKEN.ikkeOppdatert.sendt)).toBeNull();
+    expect(screen.queryByText(new RegExp(SAKEN.ikkeOppdatert.tidligere))).toBeNull();
+  });
+
+  // Kilde: forventet resultat 1 i #3380.
+  it.each([
+    ['tjenesten svarer ikke', new ApiError(503, 'Tidsavbrudd.', { error: 'ACCESS_UNAVAILABLE' })],
+    ['nettet er brutt', new ApiError(0, 'Nettbrudd.')],
+  ])(
+    'kan en ny sak ikke hentes etter at den er sendt, står kvitteringen sammen med lastefeilen, når %s (#3380)',
+    async (_hva, feil) => {
+      const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+      const kjernesak = lagKjernesak({
+        sakId: demosak.sakId,
+        prosjektId: 'demo',
+        part: 'BH',
+        hent: vi.fn().mockRejectedValueOnce(feil).mockImplementation(demosak.hent),
+      });
+      await kjernesak.last();
+      render(Vardensak, { kjernesak, kvittering: NYSAK.kvittering });
+      expect(screen.getByRole('status')).toHaveTextContent(NYSAK.kvittering);
+      expect(screen.getByRole('alert')).toHaveTextContent(SAKEN.lastefeil);
+
+      await fireEvent.click(screen.getByRole('button', { name: SAKEN.proevIgjen }));
+      await vi.waitFor(() => expect(screen.queryByText(SAKEN.lastefeil)).toBeNull());
+      await vi.waitFor(() => expect(document.activeElement?.tagName).toBe('H2'));
+    }
+  );
 
   it.each([403, 404])('viser samme vei til sakslisten ved HTTP %i (#2188)', async (status) => {
     const kjernesak = lagKjernesak({

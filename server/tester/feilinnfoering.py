@@ -79,9 +79,9 @@ FEILINNFOERINGER = [
      "      FROM koe.jobb j WITH (UPDLOCK, READPAST, ROWLOCK)",
      "      FROM koe.jobb j WITH (UPDLOCK, ROWLOCK)",
      "en annen kjører har låst"),
-    ("S17", "et medlem kan skrive topicen utenom kjøreveien", "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
-     "  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT;",
-     "  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT;",
+    ("S17", "et medlem kan skrive topicen utenom kjøreveien", "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER BLOCK PREDICATE koe_sikkerhet.predikat_jobbkjoerer(prosjekt_id)\n  ON koe.sak_catenda_topic AFTER INSERT;",
+     "  ALTER BLOCK PREDICATE koe_sikkerhet.predikat_jobbkjoerer_eller_medlem(prosjekt_id)\n  ON koe.sak_catenda_topic AFTER INSERT;",
      "et medlem kan ikke skrive topicen"),
     ("S18", "et usikkert utfall prøves igjen i stedet for å parkeres", "server/jobber.ts",
      "if (feil instanceof UsikkertCatendautfall)\n    return { utfall: avstemmes ? 'feilet' : 'usikkert', melding };",
@@ -115,10 +115,11 @@ FEILINNFOERINGER = [
      "failOnDocumentExists: true,\n      ...(maal.folder_id", "failOnDocumentExists: false,\n      ...(maal.folder_id",
      "failOnDocumentExists"),
     ("S27", "et nytt forsøk med samme kommando skriver et nytt brev (#418)", "server/kommandoer.ts",
-     "if (kvittering) return { skriv: 'gjentatt'", "if (false) return { skriv: 'gjentatt'",
+     "if (kvittering) return { skriv: 'gjentatt', rad: kvittering };\n      // Løpenumrene",
+     "if (false) return { skriv: 'gjentatt', rad: kvittering! };\n      // Løpenumrene",
      "samme kommando to ganger gir ett brev"),
     ("S28", "et nytt forsøk med samme kommando oppretter en ny sak (#418)", "server/kommandoer.ts",
-     "      if (kvittering)\n        return kvittertRad(", "      if (false)\n        return kvittertRad(",
+     "if (kvittering) return kvittering;", "if (false) return kvittering!;",
      "for opprettelsen: et nytt forsøk med samme kommando gir samme sak"),
     ("S29", "samme kommando-ID med et annet innhold godtas (#418)", "database/migrasjoner/20261020110000_laasfeil.sql",
      "  IF @sum IS NOT NULL AND @sum <> @kommando_sha256", "  IF 1 = 0",
@@ -219,8 +220,8 @@ FEILINNFOERINGER = [
      "        if (false) return new Tilbakerulling(utfall);\n        // Etter `lag`",
      "avviser kjernen påberopelsen"),
     ("S57", "et nytt forsøk med samme kommando oppretter saken på nytt (#418, #1487)", "server/kommandoer.ts",
-     "        if (kvittering)\n          return {\n            skriv: 'gjentatt',",
-     "        if (false)\n          return {\n            skriv: 'gjentatt',",
+     "if (kvittering) return { skriv: 'gjentatt', rad: kvittering };\n        // Før tidspunktet",
+     "if (false) return { skriv: 'gjentatt', rad: kvittering! };\n        // Før tidspunktet",
      "samme kommando-ID med samme innhold gir samme svar uten ny sak"),
     ("S58", "summen for den nye saken utelater saks-ID-en (#418, #1487)", "server/saker.ts",
      "      rute: 'ny_sak',\n      ny_sak_id: sakId,\n", "      rute: 'ny_sak',\n",
@@ -504,9 +505,9 @@ FEILINNFOERINGER = [
      "  IF 1 = 0",
      "opprett_sak med saks-ID-en fra klienten"),
     ("S202", "godkjenneren i en åpen pakke får ikke den lagrede PDF-en (#2765)",
-     "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
-     "  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.brevdokument;",
-     "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.brevdokument;",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_leveringskvittering_synlig(prosjekt_id, leveringsoppdrag_id)\n  ON koe.brevdokument;",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_jobbkjoerer_eller_medlem(prosjekt_id)\n  ON koe.brevdokument;",
      "godkjenneren i en åpen pakke får den lagrede PDF-en"),
     ("S124", "ukjente felt i kroppen til godkjenneren godtas",
      "server/godkjenner.ts",
@@ -868,9 +869,9 @@ FEILINNFOERINGER = [
      "                           WHERE 1 = 0",
      "venter på en topic som ikke kommer"),
     ("S197", "godkjenneren ser ikke at leveringen er stanset (#1046, GFK-U9)",
-     "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
-     "  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id,sak_id) ON koe.jobb;",
-     "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.jobb;",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_oppdrag_synlig(prosjekt_id, sak_id)\n  ON koe.jobb;",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_jobbkjoerer_eller_medlem(prosjekt_id)\n  ON koe.jobb;",
      "godkjenneren ser at leveringen er stanset"),
     ("S203", "sidevilkåret for godkjenneren slipper gjennom entreprenørsiden (#2800)",
      "database/migrasjoner/20261209100000_godkjennerens_vilkaar.sql",
@@ -1022,9 +1023,9 @@ FEILINNFOERINGER = [
      "      ON k.vedlegg_id = b.vedlegg_id AND k.prosjekt_id = o.prosjekt_id",
      "gir vedlegget i et registrert brev som levert"),
     ("S2028b", "godkjenneren ser ikke at vedlegget er levert (#2028, GFK-U9)",
-     "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
-     "  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.vedleggskvittering",
-     "  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.vedleggskvittering",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_leveringskvittering_synlig(prosjekt_id, leveringsoppdrag_id)\n  ON koe.vedleggskvittering;",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_jobbkjoerer_eller_medlem(prosjekt_id)\n  ON koe.vedleggskvittering;",
      "godkjenneren i en åpen pakke ser at vedlegget"),
     ("S2902a", "sendingen avvises når kjernen får appserverens klokke og den viser en annen dag enn basen (#2902, DL-U3)",
      "server/saker.ts",
@@ -1123,9 +1124,9 @@ FEILINNFOERINGER = [
      "    if (false)\n      throw new SakFinnesIkke(`Saken ${id}",
      "en berørt sak i et annet prosjekt gir avvisning"),
     ("S2998d", "relasjonene mellom sakene leses uten filterpredikatet (RV-07, #2998)",
-     "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
-     "ALTER SECURITY POLICY koe_sikkerhet.tilgang\n  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id,sak_id) ON koe.sakrelasjon;\nGO\n",
-     "",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_sak_synlig(prosjekt_id, sak_id)\n  ON koe.sakrelasjon;",
+     "  DROP FILTER PREDICATE ON koe.sakrelasjon;",
      "hver tabell kjøretiden kan lese, har et filterpredikat i policyen"),
     ("S2998e", "henvisningsraden godtas uten en hendelse i samme transaksjon (#2998)",
      "database/migrasjoner/20261223120000_journallaasen.sql",
@@ -1539,6 +1540,36 @@ FEILINNFOERINGER = [
     ("S3286c", "serveren leser journalen før skrivingen uten å låse saken", "server/lager.ts",
      "laas ? 'EXEC koe_api.laas_journalen @sak_id;' : ''", "''",
      "den som leser journalen med lås, venter på den som holder saken"),
+    ("S3373a", "regelen for notatene kalles ikke, så alle slipper gjennom (#3373)",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  RETURN IIF(EXISTS (SELECT 1 FROM koe_sikkerhet.notat_synlig(@prosjekt_id, @aktor_team_id)), 1, 0);",
+     "  RETURN 1;",
+     "hver rolle leser de samme radene og får samme svar"),
+    ("S3373b", "leserollen kan endre bufferen, fordi predikatet kaller en videre regel (#3373)",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER BLOCK PREDICATE koe_sikkerhet.predikat_kontraktsmedlem(prosjekt_id)\n  ON koe.kjernebuffer AFTER UPDATE;",
+     "  ALTER BLOCK PREDICATE koe_sikkerhet.predikat_medlem(prosjekt_id)\n  ON koe.kjernebuffer AFTER UPDATE;",
+     "gir hver tabell og operasjon den samme regelen"),
+    ("S3373c", "regelen for sakene bygges inn i planene igjen (#3373)",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.predikat_sak_synlig(prosjekt_id, sak_id)\n  ON koe.hendelse;",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id, sak_id)\n  ON koe.hendelse;",
+     "ingen setning og ingen prosedyre i koe_api og koe_drift har flere operatorer enn grensen"),
+    ("S3373d", "radsikkerheten slås av mens funksjonene lages (#3373)",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "  ALTER FILTER PREDICATE koe_sikkerhet.stengt_underveis(prosjekt_id) ON koe.godkjenningssteg;",
+     "  WITH (STATE = OFF);",
+     "etter hver sats har de samme tabellene de samme predikatene"),
+    ("S3373e", "en regel som svarer NULL, slipper raden gjennom (#3373)",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "SELECT 1 AS tilgang WHERE koe_sikkerhet.slipper_medlem(@prosjekt_id) = 1;",
+     "SELECT 1 AS tilgang WHERE ISNULL(koe_sikkerhet.slipper_medlem(@prosjekt_id), 1) = 1;",
+     "hvert predikat kaller regelen gjennom en skalar funksjon"),
+    ("S3373f", "prosjekt-ID-en kuttes før regelen for sakene (#3373)",
+     "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
+     "CREATE FUNCTION koe_sikkerhet.slipper_sak_synlig(@prosjekt_id nvarchar(100),",
+     "CREATE FUNCTION koe_sikkerhet.slipper_sak_synlig(@prosjekt_id nvarchar(99),",
+     "hvert predikat kaller regelen gjennom en skalar funksjon"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.
@@ -1561,7 +1592,8 @@ NYTT_NAVN = re.compile(r"\bsp_rename\s+(?:@objname\s*=\s*)?N?'([^']+)'", re.IGNO
 GO = re.compile(r"^[ \t]*GO[ \t]*$", re.MULTILINE | re.IGNORECASE)
 PREDIKAT = re.compile(rf"\b(FILTER|BLOCK)\s+PREDICATE\b.*?\bON\s+{NAVN}", re.IGNORECASE | re.DOTALL)
 POLICY_SLETTES = re.compile(r"^\s*DROP\s+SECURITY\s+POLICY\b", re.MULTILINE | re.IGNORECASE)
-PREDIKAT_SLETTES = re.compile(rf"\bDROP\s+(FILTER|BLOCK)\s+PREDICATE\s+ON\s+{NAVN}", re.IGNORECASE)
+PREDIKAT_ERSTATTES = re.compile(
+    rf"\b(?:DROP|ALTER)\s+(FILTER|BLOCK)\s+PREDICATE\b[^;]*?\bON\s+{NAVN}", re.IGNORECASE)
 
 
 def objektnavn(navn: str) -> str:
@@ -1602,9 +1634,9 @@ def ankerfeil(rot: Path, fil: str, fra: str) -> str | None:
             tekst = f.read_text()
             if POLICY_SLETTES.search(tekst) or any(
                 m.group(1).upper() == art_p and objektnavn(m.group(2)) == tabell_p
-                for m in PREDIKAT_SLETTES.finditer(tekst)
+                for m in PREDIKAT_ERSTATTES.finditer(tekst)
             ):
-                return f"predikatet på {tabell_p} legges på igjen i {f.name}"
+                return f"predikatet på {tabell_p} erstattes i {f.name}"
         return None
     definisjon = next(
         (m for m in OBJEKT.finditer(kilde, start, slutt) if m.group(1).upper() != "DROP"), None
