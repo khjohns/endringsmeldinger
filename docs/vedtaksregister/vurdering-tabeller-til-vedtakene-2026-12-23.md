@@ -2,10 +2,12 @@
 
 Tabellene til [OV-U144](../plans/vedtak.md#ov-u144), [OV-U146](../plans/vedtak.md#ov-u146),
 [OV-U147](../plans/vedtak.md#ov-u147), [OV-U148](../plans/vedtak.md#ov-u148), [EO-U76](../plans/vedtak.md#eo-u76),
-[GFK-U43](../plans/vedtak.md#gfk-u43), [VS-U130](../plans/vedtak.md#vs-u130) og
-[VS-U131](../plans/vedtak.md#vs-u131). De fulgte spørsmålene i
+[GFK-U43](../plans/vedtak.md#gfk-u43), [VS-U130](../plans/vedtak.md#vs-u130),
+[VS-U131](../plans/vedtak.md#vs-u131) og [VS-U132](../plans/vedtak.md#vs-u132). De fulgte spørsmålene i
 [#3314](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981802654) og
 [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719).
+Tabellen til VS-U132 er lest ut etter at svaret i
+[#3324](https://github.com/khjohns/endringsmeldinger/issues/3324#issuecomment-7992592348) kom.
 
 **Teksten i vedtaket gjelder ved motstrid.** En rad viser bare det som følger av svaret eller et
 gjeldende vedtak, og kilden står i raden. En rad som ikke gjør det, er merket **Åpen** og står under
@@ -187,6 +189,29 @@ V1 ved en feil. I IV-25 til IV-28, IV-31 og IV-32 legges det ikke til et eldre k
 | IV-31 | Totalentreprenøren ga varselet for P1 for seg, og innsigelsen står i svaret på kravet. Bare vederlagskravet trekkes. P1 sendes på nytt og viser til det samme varselet | Den står mot P1 | OV-U148, VS-U96 punkt 7. Lesning |
 | IV-32 | Som IV-31, men P1 i det nye kravet er selv varselet | Den står ikke mot P1. Løsningen viser den med datoen | OV-U148. Lesning |
 
+## <a id="innsigelsen-trukket-krav"></a>Innsigelsen mot ett varsel for flere kravposter når kravet er trukket (VS-U132)
+
+Når raden ikke sier noe annet: Totalentreprenøren sender 12. oktober ett varsel etter punkt 34.4 om graving og
+spunting. Kravet av 16. oktober har P1 graving, 80 000 kr, og P2 spunting, 50 000 kr, og begge viser til
+varselet. Byggherren sier i svaret på kravet 20. oktober at varselet kom for sent for P1, og har ingen
+innsigelse for P2. Totalentreprenøren trekker vederlagskravet 25. oktober og sender det på nytt 28. oktober.
+Kravpostene i det nye kravet viser til det samme varselet.
+
+| ID | Det nye kravet | Hva som skjer med innsigelsen | Følger av |
+| --- | --- | --- | --- |
+| IV-34 | P1 og P2 er tatt med, og fylling, 20 000 kr, er ny | Den står mot P1, og ikke mot P2 eller fyllingen | VS-U132 |
+| IV-35 | Bare spuntingen, som ny kravpost | Den står mot spuntingen | VS-U132 |
+| IV-36 | Bare spuntingen, tatt med som P2 | Den står ikke mot P2. Løsningen viser den med datoen | VS-U132 |
+| IV-37 | P2 er tatt med, og fyllingen er ny | Den står mot fyllingen, og ikke mot P2 | VS-U132 |
+| IV-38 | Som IV-37, og P1 tas med i neste versjon | Den står mot P1, og ikke lenger mot fyllingen | VS-U132 |
+| IV-39 | P1 er tatt med, men viser til et annet varsel. P2 er tatt med | Den står verken mot P1 eller P2. Løsningen viser den med datoen | VS-U132, VS-U96 punkt 23, VS-U131. Lesning |
+| IV-40 | P2 er tatt med, og gravingen er lagt inn i P2 | Den står ikke mot P2. Byggherren må selv si fra | VS-U132 |
+| IV-41 | Som IV-35, og byggherren gir uttrykkelig opp innsigelsen | Den står ikke lenger | VS-U132, VS-U96 punkt 31 |
+| IV-42 | Varselet gjelder justerte enhetspriser etter punkt 34.3.3, og byggherren sa i svaret at det kom i tide for P2. P1 og P2 er tatt med | Den står mot P1. «I tide» følger P2 | VS-U132, VS-U96 punkt 8 |
+| IV-43 | Som IV-34, men innsigelsen sto i et svar bare på varselet | Den står mot P1, P2 og fyllingen | VS-U96 punkt 34, OV-U148 |
+| IV-44 | Gravingen og spuntingen, begge som nye kravposter | Den står mot begge, til P1 tas med igjen eller byggherren gir den opp | VS-U132 |
+| IV-45 | Som IV-41, og P1 tas med i neste versjon | Den står ikke mot P1. Byggherren har gitt den opp | VS-U132, VS-U96 punkt 10. Lesning |
+
 ## Åpne rader
 
 Ingen.
@@ -253,5 +278,7 @@ prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant Å-9 til Å-
 beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene. SL-27 til SL-58 er lest ut av svarene
 på spørsmål 38, 39, 46 og 47 og kontrollert av en annen uavhengig subagent samme dag. IV-08 til IV-33 er
 lest ut av svarene på spørsmål 61 og 62. En uavhengig subagent kontrollerte IV-08 til IV-32 mot vedtakene og
-NS 8407 samme dag. IV-33 kom til etter den kontrollen. Tilfellet der bare den særskilte posten trekkes og tas
+NS 8407 samme dag. IV-33 kom til etter den kontrollen. IV-34 til IV-45 er lest ut
+av alternativ C i VS-U132 og vedtakene i radene. En uavhengig subagent kontrollerte IV-34 til IV-43, og IV-44
+og IV-45 kom til etter den kontrollen. Tilfellet der bare den særskilte posten trekkes og tas
 med igjen, er ikke dekket.

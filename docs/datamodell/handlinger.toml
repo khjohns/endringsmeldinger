@@ -78,16 +78,16 @@ id = "G3"
 navn = "Krav om vederlagsjustering eller fristforlengelse, med ny versjon"
 part = "TE"
 spor = ["vederlag", "frist"]
-kilde = ["GR-U40", "KA-U52", "OV-U115", "OV-U99", "KA-U92"]
+kilde = ["GR-U40", "KA-U52", "OV-U115", "OV-U99", "KA-U92", "VS-U132"]
 finnes = "Ja."
-form = "Strukturert. Ny versjon, også trekk av en kravpost, er en form av kravet. «Krev det byggherren godkjente» er en ny versjon løsningen fyller ut etter byggherrens forrige svar (KA-U92, `enighetsveien` i kjernen)."
+form = "Strukturert. Ny versjon, også trekk av en kravpost, er en form av kravet. «Krev det byggherren godkjente» er en ny versjon løsningen fyller ut etter byggherrens forrige svar (KA-U92, `enighetsveien` i kjernen). Et nytt krav etter at vederlagskravet er trukket, kan ta med kravpostene fra det trukne kravet med samme betegnelse (VS-U132)."
 naar = "Nå."
 tilstander = "Åpner «venter på svar»."
 status = "grunnsett"
 noekler = ["krav:vederlag", "krav:frist"]
 kommandoer = ["krav"]
 skjema = ["krav:vederlag", "krav:frist"]
-mangler = "Forslaget til den nye versjonen etter KA-U92 finnes i kjernen, men ikke i Varden (#3305)."
+mangler = "Forslaget til den nye versjonen etter KA-U92 finnes i kjernen, men ikke i Varden (#3305). Kravpostene fra et trukket krav kan ikke tas med igjen (VS-U132, #3324)."
 
 [[handling]]
 id = "G4"
