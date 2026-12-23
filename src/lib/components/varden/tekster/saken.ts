@@ -34,16 +34,15 @@ export const SAKEN = haerdet({
     'Beklager, vi fikk ikke svar fra serveren. Kontroller nettforbindelsen, og prøv igjen.',
   lastefeilDetaljer: (aarsak: string) => `Teknisk melding: ${aarsak}`,
   sistForsoekt: (d: string) => `Sist forsøkt ${kl(d)}.`,
-  manglerBrev: {
-    sendt: 'Brevet er sendt, men siden er ikke oppdatert. Derfor vises det ikke her ennå.',
-    lagtTil:
-      'Korrespondansen er lagt til, men siden er ikke oppdatert. Derfor vises den ikke her ennå.',
-    tidligere:
-      'Siden er ikke oppdatert, så et brev du sendte eller la til tidligere, vises ikke her ennå.',
+  /** Meldingen når saken ikke kunne hentes på nytt etter en sending (#3380). */
+  ikkeOppdatert: {
+    overskrift: 'Siden er ikke oppdatert',
+    kanVaereEndret: 'Saken kan være endret siden du åpnet den.',
+    tidligere: 'Et brev du sendte eller la til tidligere, vises ikke her ennå.',
+    sendt: 'Brevet er sendt',
+    lagtTil: 'Korrespondansen er lagt til',
+    vises: (hva: string) => `Siden er ikke oppdatert, så ${hva} vises ikke her ennå.`,
   },
-  /** Under kvitteringen, som sier hva som er sendt eller lagt til. */
-  ikkeOppdatert: 'Siden er ikke oppdatert, så det vises ikke her ennå.',
-  utdatert: 'Siden er ikke oppdatert, så saken kan være endret siden du åpnet den.',
   oppdater: 'Oppdater siden',
   proevIgjen: 'Prøv igjen',
   proever: 'Prøver igjen …',

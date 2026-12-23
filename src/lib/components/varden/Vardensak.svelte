@@ -865,13 +865,34 @@
     });
   }
 
-  // Kvitteringen gjelder brevet som mangler, så de står i samme melding (#3380).
-  const iKvitteringen = $derived(
-    melding?.art === 'sendt' &&
-      arbeid.art !== 'kontroll' &&
-      !kvittertBrev &&
-      (kjernesak.manglerBrev === 'sendt' || kjernesak.manglerBrev === 'lagtTil')
-  );
+  /**
+   * Meldingen når saken ikke kunne hentes på nytt (#3380). Står kvitteringen for brevet som
+   * mangler, er den i samme melding, med første setning som overskrift. Brevkontrollen er laget mot
+   * saken slik den er lastet, så saken oppdateres ikke under den.
+   */
+  const ikkeOppdatert = $derived.by(() => {
+    if (!kjernesak.utdatert || arbeid.art === 'kontroll') return null;
+    const { manglerBrev } = kjernesak;
+    const T = SAKEN.ikkeOppdatert;
+    if (manglerBrev !== 'sendt' && manglerBrev !== 'lagtTil')
+      return {
+        sendt: false,
+        iKvitteringen: false,
+        overskrift: T.overskrift,
+        resten: '',
+        tekst: manglerBrev ? T.tidligere : T.kanVaereEndret,
+      };
+    const kvitteringen = melding?.art === 'sendt' && !kvittertBrev ? melding.tekst : null;
+    const [foerste, ...resten] = (kvitteringen ?? `${T[manglerBrev]}.`).split(/(?<=\.) /);
+    const overskrift = foerste.replace(/\.$/, '');
+    return {
+      sendt: true,
+      iKvitteringen: kvitteringen !== null,
+      overskrift,
+      resten: resten.join(' '),
+      tekst: T.vises(overskrift.split(' ', 1)[0].toLowerCase()),
+    };
+  });
 
   function sendt(k: Kontroll, s: Spor) {
     if (k.utkastet) tomtUtkast(k.utkastet);
@@ -1497,11 +1518,17 @@
 </script>
 
 <!-- Skjemaene i `skjemaene`, med utkastet i `utkastene`. -->
-{#snippet ikkeOppdatert(tekst: string)}
-  <p class:under-kvitteringen={iKvitteringen}>
-    {tekst}
-    <Knapp variant="lenke" kompakt opptatt={proever} onclick={proevIgjen}>{SAKEN.oppdater}</Knapp>
-  </p>
+{#snippet ikkeOppdatertMelding(m: NonNullable<typeof ikkeOppdatert>)}
+  <Melding art={m.sendt ? 'kvittering' : 'info'} ikon levende={!m.iKvitteringen}>
+    <strong>{m.overskrift}</strong>
+    {#if m.resten}<p>{m.resten}</p>{/if}
+    <p>
+      {m.tekst}
+      <Knapp variant="lenke" kompakt opptatt={proever} onclick={proevIgjen}
+        >{proever ? SAKEN.proever : SAKEN.oppdater}</Knapp
+      >
+    </p>
+  </Melding>
 {/snippet}
 
 {#snippet korrigering(u: Utledning)}
@@ -2183,21 +2210,15 @@
         tabindex="-1"
         bind:this={meldingen}
       >
-        {#if melding && !kvittertBrev}<Melding
+        {#if ikkeOppdatert?.iKvitteringen}{@render ikkeOppdatertMelding(
+            ikkeOppdatert
+          )}{:else if melding && !kvittertBrev}<Melding
             art={melding.art === 'endret' ? 'info' : 'kvittering'}
-            levende={false}
-            >{melding.tekst}{#if iKvitteringen}{@render ikkeOppdatert(
-                SAKEN.ikkeOppdatert
-              )}{/if}</Melding
+            levende={false}>{melding.tekst}</Melding
           >{/if}
       </div>
-      <!-- Brevkontrollen viser selv feilen fra sendingen (#3380). -->
-      {#if kjernesak.utdatert && !iKvitteringen && arbeid.art !== 'kontroll'}<div class="melding">
-          <Melding art="info"
-            >{@render ikkeOppdatert(
-              kjernesak.manglerBrev ? SAKEN.manglerBrev[kjernesak.manglerBrev] : SAKEN.utdatert
-            )}</Melding
-          >
+      {#if ikkeOppdatert && !ikkeOppdatert.iKvitteringen}<div class="melding">
+          {@render ikkeOppdatertMelding(ikkeOppdatert)}
         </div>{/if}
       <!-- MM-U2: en hendelse kjernen ikke forstår, gjør saken ikke forstått (#2079). -->
       {#if !u.forstaatt}<div class="melding">
@@ -2788,7 +2809,10 @@
     color: var(--ink-3);
     font-size: 12px;
   }
-  .under-kvitteringen {
+  .melding strong {
+    font-weight: 600;
+  }
+  .melding strong ~ p {
     margin-top: var(--spacing-1);
   }
   .melding.tom {

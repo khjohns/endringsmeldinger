@@ -138,7 +138,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     expect(within(feil).getByRole('status').textContent).toBe(lagret);
   });
 
-  // Kilde: orkestratoren 23.12 etter oppdragsgiver (#3380): ett ikon og én flate når kvitteringen står.
+  // Kilde: orkestratoren 23.12 etter oppdragsgiver (#3380): ett ikon og én flate når kvitteringen står, og substantivet fra kvitteringen.
   it('står kvitteringen, sier den samme meldingen at siden ikke er oppdatert, og etter et sporbytte står beskjeden alene (#3380)', async () => {
     const demosak = lagDemosak(START, 'te-har-mottatt-svaret', 'TE');
     const kjernesak = lagKjernesak({
@@ -153,18 +153,24 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    await fireEvent.click(screen.getAllByRole('button', { name: /^Godta svaret/ })[0]);
-    await fireEvent.click(screen.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
-    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
-    const status = (await screen.findByText(SAKEN.ikkeOppdatert)).closest<HTMLElement>(
-      '[role="status"]'
+    await fireEvent.click(screen.getByRole('button', { name: 'Send innlegg' }));
+    await fireEvent.input(screen.getByLabelText('Tittel'), { target: { value: 'Et innlegg' } });
+    await fireEvent.input(screen.getByLabelText('Tekst'), { target: { value: 'Teksten.' } });
+    await fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]);
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
     );
-    expect(status).toHaveTextContent('Brevet er sendt til byggherren.');
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    const overskrift = await screen.findByText('Innlegget er sendt til byggherren');
+    const status = overskrift.closest<HTMLElement>('[role="status"]');
+    expect(status).toHaveTextContent('Svaret i brev 4 står uendret.');
+    expect(status).toHaveTextContent('Siden er ikke oppdatert, så innlegget vises ikke her ennå.');
     expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
 
     await fireEvent.click(screen.getByRole('button', { name: /^Fristforlengelse/ }));
-    expect(await screen.findByText(SAKEN.manglerBrev.sendt)).toBeVisible();
-    expect(screen.queryByText(SAKEN.ikkeOppdatert)).toBeNull();
+    expect(await screen.findByText('Brevet er sendt')).toBeVisible();
+    expect(screen.getByText(/så brevet vises ikke her ennå/)).toBeVisible();
+    expect(screen.queryByText('Innlegget er sendt til byggherren')).toBeNull();
     expect(screen.getAllByRole('button', { name: SAKEN.oppdater })).toHaveLength(1);
   });
 
@@ -220,10 +226,10 @@ describe('Varden med brukerforløpet BF-01', () => {
     render(Vardensak, { kjernesak, spor: 'vederlag' });
     const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
-    expect(await screen.findByText(SAKEN.manglerBrev.sendt)).toBeVisible();
+    expect(await screen.findByText(SAKEN.ikkeOppdatert.sendt)).toBeVisible();
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(false);
-    expect(await screen.findByText(SAKEN.manglerBrev.tidligere)).toBeVisible();
-    expect(screen.queryByText(SAKEN.manglerBrev.sendt)).toBeNull();
+    expect(await screen.findByText(new RegExp(SAKEN.ikkeOppdatert.tidligere))).toBeVisible();
+    expect(screen.queryByText(SAKEN.ikkeOppdatert.sendt)).toBeNull();
   });
 
   // Kilde: oppdragsgiver 23.12 (#3380): får klienten ikke hentet saken, sier den det.
@@ -243,13 +249,13 @@ describe('Varden med brukerforløpet BF-01', () => {
     });
     await kjernesak.last();
     render(Vardensak, { kjernesak, spor: 'vederlag' });
-    const melding = () => screen.queryByText(SAKEN.manglerBrev.sendt);
+    const melding = () => screen.queryByText(SAKEN.ikkeOppdatert.sendt);
     expect(melding()).toBeNull();
 
     feiler = true;
     const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(true);
-    expect(await screen.findByText(SAKEN.manglerBrev.sendt)).toBeVisible();
+    expect(await screen.findByText(SAKEN.ikkeOppdatert.sendt)).toBeVisible();
 
     feiler = false;
     const proevIgjen = screen.getByRole('button', { name: SAKEN.oppdater });
@@ -277,9 +283,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     render(Vardensak, { kjernesak, spor: 'vederlag' });
     const sett = { brevtekst: [] } as unknown as Parameters<typeof kjernesak.send>[1];
     expect(await kjernesak.send({ type: 'innlegg' }, sett)).toBe(false);
-    expect(await screen.findByText(SAKEN.utdatert)).toBeVisible();
-    expect(screen.queryByText(SAKEN.manglerBrev.sendt)).toBeNull();
-    expect(screen.queryByText(SAKEN.manglerBrev.tidligere)).toBeNull();
+    expect(await screen.findByText(new RegExp(SAKEN.ikkeOppdatert.kanVaereEndret))).toBeVisible();
+    expect(screen.queryByText(SAKEN.ikkeOppdatert.sendt)).toBeNull();
+    expect(screen.queryByText(new RegExp(SAKEN.ikkeOppdatert.tidligere))).toBeNull();
   });
 
   // Kilde: forventet resultat 1 i #3380.

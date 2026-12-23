@@ -4,11 +4,12 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { CircleAlert, CircleCheck } from 'lucide-svelte';
+  import { CircleAlert, CircleCheck, Info } from 'lucide-svelte';
 
   let {
     art,
     levende = true,
+    ikon = false,
     element = $bindable(null),
     children,
     ...rest
@@ -17,6 +18,8 @@
     art: 'feil' | 'kvittering' | 'info';
     /** `false` når meldingen står i en levende region som finnes fra før, så den ikke leses to ganger. */
     levende?: boolean;
+    /** Info-ikonet på en statusmelding. En forklaring har ikke ikon (system.md, #3386). */
+    ikon?: boolean;
     element?: HTMLElement | null;
     children: Snippet;
     [k: string]: unknown;
@@ -34,6 +37,8 @@
     <CircleAlert size={18} aria-hidden="true" />
   {:else if art === 'kvittering'}
     <CircleCheck size={18} aria-hidden="true" />
+  {:else if ikon}
+    <Info size={18} aria-hidden="true" />
   {/if}
   <div class="tekst">{@render children()}</div>
 </div>
