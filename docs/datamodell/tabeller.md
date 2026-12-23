@@ -921,18 +921,18 @@ Når lista over teamene i prosjektet sist ble forsøkt hentet, om noen av teamen
 
 ### `koe.arbeidslease`
 
-Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `topickommentar:` og topicen i Catenda. Er leasen ute, kan en annen instans ta oppgaven.
+Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `kommentarer` for alle kommentarene i Catenda. Er leasen ute, kan en annen instans ta oppgaven.
 
 | Felt | Innhold |
 | --- | --- |
 | Type | teknisk |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste`, `koe_api.neste_kommentar` og `koe_api.neste_brevkommentar`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort. |
+| Hvor fra appen lagres og redigeres | `koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste` og `koe_api.ta_kommentarlease`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort. |
 | Data fra Catenda | Nei Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (oppgave); unik (lease). Ingen relasjoner til andre tabeller. |
 | Kan bygges opp igjen | ja. En tapt lease gjør at oppgaven kan tas på nytt. |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/jobber.ts`) |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/arbeidslease.ts`) |
 | Funn | — |
 | Belegg | K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`. |
 

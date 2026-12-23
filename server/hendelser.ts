@@ -240,17 +240,10 @@ export interface Kommentarrad {
   catenda_board_id: string;
   catenda_topic_id: string;
   melding: string | null;
-  /** Leasen på topicen. Bare den som har den, skriver kommentarer der (#3409). */
-  lease: string;
 }
 
-export async function nesteKommentar(
-  datalag: Pool,
-  leasetidSekunder: number,
-  naa?: Date
-): Promise<Kommentarrad | null> {
+export async function nesteKommentar(datalag: Pool, naa?: Date): Promise<Kommentarrad | null> {
   const svar = await utenKontekst(datalag)
-    .input('leasetid_sekunder', sql.Int, leasetidSekunder)
     .input('naa', sql.DateTime2(3), naa ?? null)
     .execute<Kommentarrad>('koe_api.neste_kommentar');
   const rad = svar.recordset[0];

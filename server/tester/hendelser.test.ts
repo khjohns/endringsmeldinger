@@ -1230,7 +1230,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
           ...innboks,
           kommentarer: async (b, t) => {
             const lest = await innboks.kommentarer(b, t);
-            klokke.mockImplementation(() => klokka() + 101_000);
+            klokke.mockImplementation(() => klokka() + 81_000);
             return lest;
           },
         },
