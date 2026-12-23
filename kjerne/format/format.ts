@@ -258,8 +258,37 @@ export const POSTFRIST_I_KOMMANDOEN = {
   ],
 };
 
-/** EO-U49 punkt 39 og 40, EO-U59 regel 1: utsagnene i en tidligere endringsordre et utsagn erstatter. */
+/** EO-U49 punkt 39 og 40, EO-U59 regel 1: utsagnene i tidligere endringsordrer en post erstatter. */
 const ERSTATTER = { type: 'array', minItems: 1, items: ID };
+
+/** En post som står bak et bestridt utsagn (`StaaendePost`). */
+const STAAENDE_POST = {
+  anyOf: [
+    objekt(
+      {
+        id: ID,
+        navn: TEKST,
+        endringsordre: TEKST,
+        spor: { const: 'vederlag' },
+        oppgjoersform: VEDERLAG_I_POSTEN.oppgjoersform,
+        justert: VEDERLAG_I_POSTEN.justert,
+        beloep: VEDERLAG_I_POSTEN.beloep,
+        fradrag: VEDERLAG_I_POSTEN.fradrag,
+      },
+      ['id', 'navn', 'endringsordre', 'spor', 'oppgjoersform']
+    ),
+    objekt(
+      {
+        id: ID,
+        navn: TEKST,
+        endringsordre: TEKST,
+        spor: { const: 'frist' },
+        frister: { type: 'array', minItems: 1, items: POSTFRIST },
+      },
+      ['id', 'navn', 'endringsordre', 'spor', 'frister']
+    ),
+  ],
+};
 
 /** Konsekvensene av endringen i endringsordren (BF-06), i utsagnet og i kommandoen. */
 export const KONSEKVENSER = objekt(
@@ -406,7 +435,6 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       ...artfelt('avslag'),
       gjelder: ID,
       saerskilt: { const: 'produktivitet' },
-      erstatter: ERSTATTER,
     },
     ['id', 'art', 'gjelder']
   ),
@@ -423,7 +451,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
             id: ID,
             spor: { enum: ['vederlag', 'frist'] },
             saerskilt: { const: 'produktivitet' },
-            fradrag: { enum: ['med_beloep', 'uten_beloep'] },
+            staar: { type: 'array', minItems: 1, items: STAAENDE_POST },
           },
           ['id', 'spor']
         ),

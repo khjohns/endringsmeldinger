@@ -438,6 +438,15 @@ funn = []
 belegg = "L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen."
 
 [[relasjon]]
+fra = "koe.toemmingsvern.prosjekt_med_brev_id"
+til = "koe.prosjekt_med_brev.prosjekt_id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = "Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad."
+funn = []
+belegg = "K 22.12: katalogen."
+
+[[relasjon]]
 fra = "koe.toemmingsvern.prosjekt_med_saker_id"
 til = "koe.prosjekt_med_saker.prosjekt_id"
 art = "fremmednøkkel"
@@ -591,6 +600,15 @@ til = "koe.projects.id"
 art = "fremmednøkkel"
 antall = "én til én"
 beskrivelse = "Kontrakten sakene er telt for. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3246)."
+funn = []
+belegg = "K 22.12: katalogen."
+
+[[relasjon]]
+fra = "koe.prosjekt_med_brev.prosjekt_id"
+til = "koe.projects.id"
+art = "fremmednøkkel"
+antall = "én til én"
+beskrivelse = "Kontrakten som har et sendt brev. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3247)."
 funn = []
 belegg = "K 22.12: katalogen."
 
@@ -830,6 +848,16 @@ beskrivelse = """
 Prosjektet fristen gjelder i. ID-en, kontraktens nummer og navnet er hver unike i prosjektet (GFK-U18, #721)."""
 funn = []
 belegg = "L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`."
+
+[[relasjon]]
+fra = "koe.dagmulktsats.prosjekt_id"
+til = "koe.projects.id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Prosjektet satsen gjelder i, med høyst én rad for hver type frist (GFK-U29, #3248)."""
+funn = []
+belegg = "L 22.12: migrasjonen. K 22.12: `server/tester/registrering.test.ts`."
 
 [[relasjon]]
 fra = "koe.kontraktssum.prosjekt_id"

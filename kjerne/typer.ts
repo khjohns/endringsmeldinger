@@ -60,9 +60,21 @@ export interface BestridtUtsagn {
   id: string;
   spor: Kravspor;
   saerskilt?: 'produktivitet';
-  /** EO-U58: utsagnet er et fradrag, med beløp eller uten beløp etter enhetsprisene. */
-  fradrag?: 'med_beloep' | 'uten_beloep';
+  /**
+   * Postene som gjelder til et nytt oppgjør erstatter dem (EO-U73 ledd 1): posten selv, eller for
+   * et avslag postene det lot stå. Mangler når avslaget gjelder et krav som aldri ga noen post.
+   */
+  staar?: StaaendePost[];
 }
+
+/** En post som står, slik den var da bestridelsen ble sendt, med navnet og koden til endringsordren. */
+export type StaaendePost = { id: string; navn: string; endringsordre: string } & (
+  | Pick<
+      Extract<Endringsordrepost, { spor: 'vederlag' }>,
+      'spor' | 'oppgjoersform' | 'justert' | 'beloep' | 'fradrag'
+    >
+  | Pick<Extract<Endringsordrepost, { spor: 'frist' }>, 'spor' | 'frister'>
+);
 
 /**
  * Sakens kode i kontrakten og løpenummeret for koden i prosjektet (LV-U44, LV-U46): koden
@@ -229,6 +241,8 @@ export type Standpunkt =
       art: 'beloep';
       resultat: Vederlagsresultat;
       godkjent?: number;
+      /** Byggherren mener at posten skal bli 0 kr, og avslår ikke kravet (EO-U73 ledd 2). */
+      blirNull?: true;
       gjelder?: string;
       saerskilt?: 'produktivitet';
     }
@@ -277,7 +291,15 @@ export type Standpunkt =
    * Dagene for fristen `gjelder` i kravet (KA-U74). `vurdert` er dagene byggherren har vurdert,
    * også når de står subsidiært.
    */
-  | { id: string; art: 'dager'; gjelder: string; resultat: Fristresultat; vurdert: number };
+  | {
+      id: string;
+      art: 'dager';
+      gjelder: string;
+      resultat: Fristresultat;
+      vurdert: number;
+      /** Byggherren mener at fristen skal bli 0 dager, og avslår ikke kravet (EO-U73 ledd 2). */
+      blirNull?: true;
+    };
 
 export type Standpunktsart = Standpunkt['art'];
 
@@ -363,7 +385,6 @@ export type Utsagn =
       art: 'avslag';
       gjelder: string;
       saerskilt?: 'produktivitet';
-      erstatter?: string[];
     }
   /**
    * EO-U54, EO-U55: utsagnene i endringsordren i EO-saken `endringsordre` som en ny KOE bestrider,
@@ -384,6 +405,8 @@ export interface Kravet {
   saerskilt?: 'produktivitet';
   /** Kravpostens betegnelse i vederlaget. */
   betegnelse?: string;
+  /** De bestridte utsagnene kravet står mot, i en KOE som bestrider (EO-U75). */
+  bestrider?: string[];
 }
 
 /** En frist i kontrakten i en post om fristen, med dagene, i samme form som i fristkravet (VS-U88). */
@@ -422,8 +445,8 @@ export type Endringsordrepost =
       /** Overslaget ved regningsarbeid, en opplysning og ikke et tilbud (punkt 24). */
       overslag?: number;
       /**
-       * Utsagnene i en tidligere endringsordre som posten erstatter (EO-U49 punkt 39 og 40, EO-U59
-       * regel 1): bestridte utsagn i en KOE endringsordren omfatter.
+       * Utsagnene i tidligere endringsordrer som posten erstatter (EO-U49 punkt 39 og 40, EO-U59
+       * regel 1): de bestridte utsagnene og postene som sto bak dem (`BestridtUtsagn.staar`).
        */
       erstatter?: string[];
     }
@@ -496,6 +519,8 @@ export interface Kravpost {
   beskrivelse: string;
   oppgjoersform: Oppgjoersform;
   pns?: string;
+  /** Det bestridte utsagnet kravposten gjelder, i en KOE som bestrider (EO-U75). */
+  bestrider?: string;
   /** Det krevde beløpet i en kravpost med fast sum. */
   beloep?: number;
   /** Justerte enhetspriser etter § 34.3.2 (KA-U68). */

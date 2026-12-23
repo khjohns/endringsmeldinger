@@ -3,13 +3,13 @@
  * summene, klassifiseringen og differansene, og her velges bare ordene og plassen.
  */
 import type {
-  Avslagsrad,
   Endringsordrerad,
   Fristpostrad,
   Koerad,
   Rapportgruppe,
   Rapportsummer,
   Utsagnsnavn,
+  Utsagnsrad,
   UtenSvar,
   Vederlagspostrad,
 } from '#kjerne/utledning/rapport.ts';
@@ -229,7 +229,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
 
   /** Hva utsagnet erstatter og er erstattet av, med tillegget der det står (U-16). */
   function erstatningen(
-    x: Vederlagspostrad | Fristpostrad | Avslagsrad,
+    x: Vederlagspostrad | Fristpostrad | Utsagnsrad,
     navn: string,
     beloep: number | null
   ): Tekstledd[][] {

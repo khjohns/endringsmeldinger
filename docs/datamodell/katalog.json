@@ -273,6 +273,26 @@
      }
     ]
    },
+   "koe.dagmulktsats": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["fristtype", "nvarchar(20)", "NOT NULL"],
+     ["promille", "decimal(9,4)", "NULL"],
+     ["minstebeloep", "decimal(15,2)", "NULL"],
+     ["beloep_per_dag", "decimal(15,2)", "NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id", "fristtype"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
    "koe.entra_tenant": {
     "kolonner": [
      ["tenant_id", "uniqueidentifier", "NOT NULL"],
@@ -412,7 +432,9 @@
      ["format", "int", "NULL"],
      ["data", "nvarchar(max)", "NOT NULL"],
      ["transaksjon", "bigint", "NOT NULL"],
-     ["skriving", "uniqueidentifier", "NOT NULL"]
+     ["skriving", "uniqueidentifier", "NOT NULL"],
+     ["projeksjonsversjon", "int", "NULL"],
+     ["regelversjon", "int", "NULL"]
     ],
     "primærnøkkel": ["event_id"],
     "unike": [
@@ -638,11 +660,8 @@
      ["navn", "nvarchar(200)", "NOT NULL"],
      ["dato", "date", "NOT NULL"],
      ["dagmulktbelagt", "bit", "NOT NULL"],
-     ["satsgrunnlag", "nvarchar(20)", "NULL"],
-     ["promille", "decimal(9,4)", "NULL"],
-     ["minstebeloep", "decimal(15,2)", "NULL"],
      ["delens_verdi", "decimal(15,2)", "NULL"],
-     ["beloep_per_dag", "decimal(15,2)", "NULL"]
+     ["fristtype", "nvarchar(20)", "NOT NULL"]
     ],
     "primærnøkkel": ["prosjekt_id", "frist_id"],
     "unike": [
@@ -674,7 +693,9 @@
      ["totalentreprenor_representant_stilling", "nvarchar(400)", "NULL"]
     ],
     "primærnøkkel": ["prosjekt_id"],
-    "unike": [],
+    "unike": [
+     ["kontraktsforkortelse"]
+    ],
     "unike_indekser": [],
     "fremmednøkler": [
      {
@@ -878,6 +899,23 @@
      {
       "kolonner": ["samleprosjekt_id"],
       "til": "koe.samleprosjekt",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
+   "koe.prosjekt_med_brev": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["created_at", "datetime2(3)", "NOT NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
       "til_kolonner": ["id"],
       "ved_sletting": "NO ACTION"
      }
@@ -1190,7 +1228,8 @@
      ["sakstype_sakstype", "nvarchar(40)", "NULL"],
      ["sakrelasjon_event_id", "nvarchar(36)", "NULL"],
      ["brevkommentar_forsoek_id", "bigint", "NULL"],
-     ["brevkommentar_id", "uniqueidentifier", "NULL"]
+     ["brevkommentar_id", "uniqueidentifier", "NULL"],
+     ["prosjekt_med_brev_id", "nvarchar(100)", "NULL"]
     ],
     "primærnøkkel": [],
     "unike": [],
@@ -1254,6 +1293,12 @@
       "kolonner": ["leveringskvittering_oppdrag_id", "leveringskvittering_operasjon"],
       "til": "koe.leveringskvittering",
       "til_kolonner": ["leveringsoppdrag_id", "operasjon"],
+      "ved_sletting": "NO ACTION"
+     },
+     {
+      "kolonner": ["prosjekt_med_brev_id"],
+      "til": "koe.prosjekt_med_brev",
+      "til_kolonner": ["prosjekt_id"],
       "ved_sletting": "NO ACTION"
      },
      {

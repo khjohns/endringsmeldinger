@@ -66,6 +66,10 @@ erDiagram
         nvarchar_100 internal_project_id PK, FK
         uniqueidentifier catenda_project_id UK
     }
+    koe_dagmulktsats {
+        nvarchar_100 prosjekt_id PK, FK
+        nvarchar_20 fristtype PK
+    }
     koe_entra_tenant {
         uniqueidentifier tenant_id PK
     }
@@ -145,6 +149,7 @@ erDiagram
     }
     koe_kontraktsparter {
         nvarchar_100 prosjekt_id PK, FK
+        nvarchar_20 kontraktsforkortelse UK
     }
     koe_kontraktssum {
         nvarchar_100 prosjekt_id PK, FK
@@ -190,6 +195,9 @@ erDiagram
     koe_projects {
         nvarchar_100 id PK
         uniqueidentifier samleprosjekt_id FK
+    }
+    koe_prosjekt_med_brev {
+        nvarchar_100 prosjekt_id PK, FK
     }
     koe_prosjekt_med_saker {
         nvarchar_100 prosjekt_id PK, FK
@@ -276,6 +284,7 @@ erDiagram
         nvarchar_36 sakrelasjon_event_id FK
         bigint brevkommentar_forsoek_id FK
         uniqueidentifier brevkommentar_id FK
+        nvarchar_100 prosjekt_med_brev_id FK
     }
     koe_topic_kommentar {
         bigint innkommende_hendelse_id PK, FK
@@ -347,6 +356,7 @@ erDiagram
     koe_innkommende_behandling |o--o{ koe_toemmingsvern : "innkommende_behandling_id"
     koe_innkommende_forsoek |o--o{ koe_toemmingsvern : "innkommende_forsoek_id"
     koe_topic_kommentar |o--o{ koe_toemmingsvern : "topic_kommentar_id"
+    koe_prosjekt_med_brev |o--o{ koe_toemmingsvern : "prosjekt_med_brev_id"
     koe_prosjekt_med_saker |o--o{ koe_toemmingsvern : "prosjekt_med_saker_id"
     koe_sak_catenda_topic |o--o{ koe_toemmingsvern : "sak_catenda_topic_sak_id"
     koe_vedlegg |o--o{ koe_toemmingsvern : "vedlegg_id"
@@ -363,6 +373,7 @@ erDiagram
     koe_sak_metadata ||--o| koe_sak_aapen : "(sak_id, prosjekt_id)"
     koe_projects ||--o| koe_webhookstatus : "prosjekt_id"
     koe_projects ||--o| koe_saksantall : "prosjekt_id"
+    koe_projects ||--o| koe_prosjekt_med_brev : "prosjekt_id"
     koe_projects ||--o| koe_prosjekt_med_saker : "prosjekt_id"
     koe_sak_metadata ||--o| koe_kjernebuffer : "(sak_id, prosjekt_id)"
     koe_catenda_contract_teams |o..o{ koe_hendelse : "aktor_team_id"
@@ -387,6 +398,7 @@ erDiagram
     koe_app_users ||--o{ koe_vedlegg_uten_sak : "lastet_opp_av"
     koe_catenda_contract_teams |o..o{ koe_vedlegg_uten_sak : "lastet_opp_team"
     koe_projects ||--o{ koe_kontraktsfrist : "prosjekt_id"
+    koe_projects ||--o{ koe_dagmulktsats : "prosjekt_id"
     koe_projects ||--o| koe_kontraktssum : "prosjekt_id"
     koe_samleprosjekt |o--o{ koe_projects : "samleprosjekt_id"
     koe_projects ||--o| koe_kontraktsparter : "prosjekt_id"
@@ -457,6 +469,7 @@ erDiagram
 | `koe.toemmingsvern.innkommende_behandling_id` | `koe.innkommende_behandling.innkommende_hendelse_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`. K 19.10: katalogen. |
 | `koe.toemmingsvern.innkommende_forsoek_id` | `koe.innkommende_forsoek.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen. |
 | `koe.toemmingsvern.topic_kommentar_id` | `koe.topic_kommentar.innkommende_hendelse_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | L 19.10: `database/migrasjoner/20261020140000_innkommende_forsoek_og_kommentar.sql`. K 19.10: katalogen. |
+| `koe.toemmingsvern.prosjekt_med_brev_id` | `koe.prosjekt_med_brev.prosjekt_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 22.12: katalogen. |
 | `koe.toemmingsvern.prosjekt_med_saker_id` | `koe.prosjekt_med_saker.prosjekt_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 18.10: katalogen. |
 | `koe.toemmingsvern.sak_catenda_topic_sak_id` | `koe.sak_catenda_topic.sak_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 18.10: katalogen. |
 | `koe.toemmingsvern.vedlegg_id` | `koe.vedlegg.vedlegg_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader, så nøkkelen viser aldri til en rad. | — | K 18.10: katalogen. |
@@ -473,6 +486,7 @@ erDiagram
 | `koe.sak_aapen.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Saken raden gjelder. `sak_id` er primærnøkkelen. Sammensatt med `prosjekt_id`, så saken telles i kontrakten den hører til (#3233). | — | K 22.12: katalogen. |
 | `koe.webhookstatus.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Kontrakten webhookene er lest for. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3249). | — | K 22.12: katalogen. |
 | `koe.saksantall.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Kontrakten sakene er telt for. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3246). | — | K 22.12: katalogen. |
+| `koe.prosjekt_med_brev.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Kontrakten som har et sendt brev. `prosjekt_id` er primærnøkkelen, så hver kontrakt står høyst én gang (#3247). | — | K 22.12: katalogen. |
 | `koe.prosjekt_med_saker.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet som har saker. `prosjekt_id` er primærnøkkelen, så hvert prosjekt står høyst én gang (F-1, #820). | — | K 18.10: katalogen. |
 | `koe.kjernebuffer.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | én til én | Saken bufferen er regnet for. `sak_id` er primærnøkkel, så én buffer per sak. Sammensatt med `prosjekt_id`. | — | K 16.10: katalogen. |
 | `koe.hendelse.aktor_team_id` | `koe.catenda_contract_teams.team_id` | uten fremmednøkkel | mange til én | Teamet avsenderen satt i, i `catenda_id()`-formen. Tom når teamet ikke var entydig (DL-U4). | — | L 16.10: migrasjonen. |
@@ -497,6 +511,7 @@ erDiagram
 | `koe.vedlegg_uten_sak.lastet_opp_av` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Den som lastet opp vedlegget, `app_users.id` (CLAUDE.md). Bare den samme aktøren kan flytte det inn i en sak. | — | K 02.11: katalogen. |
 | `koe.vedlegg_uten_sak.lastet_opp_team` | `koe.catenda_contract_teams.team_id` | uten fremmednøkkel | mange til én | Teamet som ser og sletter vedlegget til saken er opprettet. Basen avviser et vedlegg uten team (CLAUDE.md). | — | L 02.11: migrasjonen. |
 | `koe.kontraktsfrist.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet fristen gjelder i. ID-en, kontraktens nummer og navnet er hver unike i prosjektet (GFK-U18, #721). | — | L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`. |
+| `koe.dagmulktsats.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet satsen gjelder i, med høyst én rad for hver type frist (GFK-U29, #3248). | — | L 22.12: migrasjonen. K 22.12: `server/tester/registrering.test.ts`. |
 | `koe.kontraktssum.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet kontraktssummen gjelder i. Uten rad kan satsen av kontraktssummen ikke regnes (GFK-U3). | — | L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`. |
 | `koe.projects.samleprosjekt_id` | `koe.samleprosjekt.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Prosjektet kontrakten hører til. Uten verdi er kontrakten ikke ført på et prosjekt (#3244). | — | K 22.12: katalogen og `server/tester/samleprosjekt.test.ts`. |
 | `koe.kontraktsparter.prosjekt_id` | `koe.projects.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Prosjektet navnene gjelder i. Uten rad har prosjektet ingen navn på partene (#1398). | — | L 30.10: migrasjonen. K 30.10: `server/tester/prosjekter.test.ts`. |
@@ -737,6 +752,7 @@ flowchart LR
 | `koe.vedlegg` | — | C25 | — |
 | `koe.vedlegg_uten_sak` | — | — | — |
 | `koe.kontraktsfrist` | — | — | — |
+| `koe.dagmulktsats` | — | — | — |
 | `koe.kontraktssum` | — | — | — |
 | `koe.kontraktsparter` | — | — | — |
 | `koe.kopimottaker` | — | — | — |
@@ -753,6 +769,7 @@ flowchart LR
 | `koe.topic_kommentar` | C23 | — | — |
 | `koe.brevkommentar_forsoek` | C27 | — | — |
 | `koe.brevkommentar` | C27 | — | — |
+| `koe.prosjekt_med_brev` | — | — | — |
 | `koe.prosjekt_med_saker` | — | — | — |
 | `koe.sak_aapen` | — | — | — |
 | `koe.saksantall` | — | — | — |

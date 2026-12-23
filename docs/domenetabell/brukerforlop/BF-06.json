@@ -486,7 +486,8 @@
     "EO-U68",
     "EO-U69",
     "EO-U70",
-    "EO-U71"
+    "EO-U71",
+    "EO-U73"
   ],
   "venter_paa": [
     "#1525",
@@ -584,6 +585,11 @@
       "dato": "2026-12-22",
       "forhold": "#3156",
       "hva": "BH svarer i skjemaet på om endringsordren også pålegger en endring, når ingen av sakene gjelder en endring (EO-U71)."
+    },
+    {
+      "dato": "2026-12-22",
+      "forhold": "#3156",
+      "hva": "Avslår byggherren hele kravet, står posten, fradraget eller dagene som før (EO-U73)."
     }
   ]
 }

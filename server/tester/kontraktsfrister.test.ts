@@ -4,6 +4,7 @@
  *   eller et avtalt fast beløp per dag; mangler opplysningene, gjelder GFK-U3;
  * - GFK-U18: hver frist har sin sats, og en delfrist regnes av verdien av delen
  *   (§ 40.3 b); en frist som ikke er dagmulktbelagt, har ingen dagmulkt (GFK-U20);
+ * - U-12 og D-8 i BF-54 (#3248): satsen registreres én gang for hver type frist;
  * - GFK-U23: begge parter leser fristtabellen, og leserollen leser det saken viser
  *   (DL-U15); prosjektgrensen i CLAUDE.md;
  * - GFK-U25: inngangen gir fristtabellen til begge parter og leserollen, så kravskjemaet
@@ -23,7 +24,7 @@ import { betegnelsen as betegnelse } from '../../kjerne/spor/frist/format.ts';
 import {
   lesKontraktsfrister,
   regnSats,
-  STANDARDSATS,
+  STANDARDSATSER,
   type Fristtabell,
 } from '../kontraktsfrister.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
@@ -40,44 +41,33 @@ import {
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 describe('regnSats', () => {
-  const a = (promille: number, minstebeloep: number) =>
-    ({ grunnlag: 'kontraktssum', promille, minstebeloep }) as const;
+  const a = (promille: number, minstebeloep: number) => ({ promille, minstebeloep });
 
-  it('GFK-U16: satsen er promillen av kontraktssummen når den er over minstebeløpet', () => {
-    expect(regnSats(a(1, 3000), 120_000_000)).toBe(120_000);
-  });
+  // #3248 resultat 1 og 2, og D-8 i BF-54.
+  it.each([
+    ['overtakelsesfrist', 186_500_000, 186_500],
+    ['overtakelsesfrist', 2_000_000, 3000],
+    ['delfrist', 42_000_000, 42_000],
+    ['delfrist', 1_000_000, 1500],
+  ] as const)(
+    'GFK-U29 punkt 4: standardsatsen for en %s er med grunnlaget %i kr %i kr per dag',
+    (type, grunnlag, dagmulkten) => {
+      expect(regnSats(STANDARDSATSER[type], grunnlag)).toBe(dagmulkten);
+    }
+  );
 
-  it('GFK-U16: satsen er minstebeløpet når promillen av kontraktssummen er lavere', () => {
+  it('GFK-U16: satsen er minstebeløpet når promillen av kontraktssummen er lavere eller lik', () => {
     expect(regnSats(a(1, 3000), 2_000_000)).toBe(3000);
     expect(regnSats(a(1, 3000), 3_000_000)).toBe(3000);
   });
 
-  it('GFK-U3: satsen av kontraktssummen kan ikke regnes uten kontraktssummen', () => {
+  it('GFK-U3: en promille kan ikke regnes uten kontraktssummen eller verdien av delen', () => {
     expect(regnSats(a(1, 3000), null)).toBeNull();
   });
 
-  it('GFK-U18: satsen for en delfrist regnes av verdien av delen, ikke kontraktssummen', () => {
-    expect(
-      regnSats(
-        { grunnlag: 'delens_verdi', promille: 1, minstebeloep: 1000, delensVerdi: 40_000_000 },
-        null
-      )
-    ).toBe(40_000);
-    expect(
-      regnSats(
-        { grunnlag: 'delens_verdi', promille: 1, minstebeloep: 1000, delensVerdi: 400_000 },
-        120_000_000
-      )
-    ).toBe(1000);
-  });
-
-  it('GFK-U16: standardsatsen er 1 ‰ av kontraktssummen, men minst 3000 kr', () => {
-    expect(regnSats(STANDARDSATS, 120_000_000)).toBe(120_000);
-    expect(regnSats(STANDARDSATS, 1_000_000)).toBe(3000);
-  });
-
-  it('GFK-U16: et avtalt fast beløp per dag er satsen, uavhengig av kontraktssummen', () => {
-    expect(regnSats({ grunnlag: 'fast_beloep', beloepPerDag: 7500 }, 120_000_000)).toBe(7500);
+  it('GFK-U29 punkt 4: et avtalt fast beløp per dag gjelder i stedet for promillen', () => {
+    expect(regnSats({ beloepPerDag: 7500 }, 120_000_000)).toBe(7500);
+    expect(regnSats({ beloepPerDag: 7500 }, null)).toBe(7500);
   });
 
   it('satsen avrundes til nærmeste øre, halve øre opp, uten flyttallsfeil', () => {
@@ -126,8 +116,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
         nummer: 'E.1',
         navn: 'Sluttfrist',
         dato: '2027-06-30',
+        fristtype: 'overtakelsesfrist',
         dagmulktbelagt: true,
-        satsgrunnlag: 'kontraktssum',
+      });
+      await settInn(r, 'dagmulktsats', {
+        prosjekt_id: o.prosjekt.id,
+        fristtype: 'overtakelsesfrist',
         promille: 1,
         minstebeloep: 3000,
       });
@@ -136,20 +130,24 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
         frist_id: 2,
         navn: 'Tett bygg',
         dato: '2026-12-15',
+        fristtype: 'delfrist',
         dagmulktbelagt: false,
       });
       await settInn(r, 'kontraktsfrist', {
         prosjekt_id: o.prosjekt.id,
         frist_id: 3,
-        navn: 'Overtakelse av utomhus',
+        navn: 'Delfrist A',
         dato: '2027-09-01',
+        fristtype: 'delfrist',
         dagmulktbelagt: true,
+        delens_verdi: 400_000,
       });
       await settInn(r, 'kontraktsfrist', {
         prosjekt_id: o.annetProsjekt.id,
         frist_id: 1,
         navn: 'Sluttfrist i det andre prosjektet',
         dato: '2028-01-31',
+        fristtype: 'overtakelsesfrist',
         dagmulktbelagt: true,
       });
     });
@@ -160,6 +158,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
 
   const tabellen: Fristtabell = {
     kontraktssum: 120_000_000,
+    satser: { overtakelsesfrist: { promille: 1, minstebeloep: 3000 }, delfrist: null },
     frister: [
       {
         fristId: 1,
@@ -167,7 +166,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
         navn: 'Sluttfrist',
         dato: '2027-06-30',
         dagmulktbelagt: true,
-        satsopplysninger: { grunnlag: 'kontraktssum', promille: 1, minstebeloep: 3000 },
+        fristtype: 'overtakelsesfrist',
+        delensVerdi: null,
         sats: 120_000,
       },
       {
@@ -175,18 +175,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
         nummer: null,
         navn: 'Tett bygg',
         dato: '2026-12-15',
+        fristtype: 'delfrist',
         dagmulktbelagt: false,
-        satsopplysninger: null,
+        delensVerdi: null,
         sats: null,
       },
       // Dagmulktbelagt, men satsen er ikke registrert (GFK-U3).
       {
         fristId: 3,
         nummer: null,
-        navn: 'Overtakelse av utomhus',
+        navn: 'Delfrist A',
         dato: '2027-09-01',
+        fristtype: 'delfrist',
         dagmulktbelagt: true,
-        satsopplysninger: null,
+        delensVerdi: 400_000,
         sats: null,
       },
     ],
@@ -201,7 +203,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
     expect(await les({ aktor: o.leser.id, prosjekt: o.prosjekt.id })).toEqual(tabellen);
   });
 
-  const tom: Fristtabell = { kontraktssum: null, frister: [] };
+  const tom: Fristtabell = {
+    kontraktssum: null,
+    satser: { overtakelsesfrist: null, delfrist: null },
+    frister: [],
+  };
 
   it('et medlem uten kontraktsteam, et team som ikke er prosjektets, og et medlem av et annet prosjekt leser ingenting', async () => {
     expect(await les({ aktor: o.utenTeam.id, prosjekt: o.prosjekt.id })).toEqual(tom);
@@ -221,6 +227,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
     for (const sql of [
       'SELECT * FROM koe.kontraktsfrist',
       'SELECT * FROM koe.kontraktssum',
+      'SELECT * FROM koe.dagmulktsats',
+      'UPDATE koe.dagmulktsats SET promille = 1',
       "UPDATE koe.kontraktsfrist SET navn = N'x'",
     ])
       await expect(o.datalag.kjoeretid.pool.request().query(sql)).rejects.toThrow(
@@ -275,7 +283,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristtabellen i SQL Server', () => {
             {
               frist_id: 3,
               nummer: null,
-              navn: 'Overtakelse av utomhus',
+              navn: 'Delfrist A',
               dato: '2027-09-01',
               dagmulktbelagt: true,
               ...utenForlengelser('2027-09-01'),

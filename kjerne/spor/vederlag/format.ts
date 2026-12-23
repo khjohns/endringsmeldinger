@@ -139,6 +139,8 @@ function kravpost(lagret: boolean): Skjema {
     ...(lagret ? { betegnelse: { type: 'string', pattern: BETEGNELSE } } : {}),
     beskrivelse: TEKST,
     pns: TEKST,
+    // EO-U75. I kommandoen bare når KOE-en bestrider flere utsagn i gruppen.
+    bestrider: ID,
     // VS-U87 punkt 23 og beslutningsdelen: varselet for kravposten etter § 34.3.3 eller § 34.4,
     // gitt før kravet, eller at kravet er varselet. I kommandoen kan det gitte varselet også være
     // dokumentet TE legger til i kravskjemaet (VS-U51, VS-U53).
@@ -226,6 +228,7 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
     {
       ...artfelt('beloep'),
       beloep: { type: 'number', minimum: 0 },
+      blir_null: { const: true },
       gjelder: ID,
       saerskilt: { enum: [...SAERSKILTE] },
     },
@@ -322,17 +325,22 @@ export function innholdIVederlaget(krav: Pick<Krav, 'innhold'>): Vederlagsinnhol
   };
 }
 
+/** Kravet, lagret eller i kommandoen. */
+type MedInnhold = Pick<Krav, 'innhold'> & { id?: string };
+
 /**
  * Et krevd beløp i vederlagskravet, i øre, eller `null` når det ikke står i kravet. Et
  * beløp som ikke er et tall, kaster `Error` og ikke `UgyldigBeloep`: det står i kravet,
  * så det er en feil på serveren og ikke byggherrens ugyldige vurdering (#766).
  */
-function lesKrevd(krav: Krav, verdi: number | undefined): Oere | null {
+function lesKrevd(krav: MedInnhold, verdi: number | undefined): Oere | null {
   try {
     return beloep(verdi);
   } catch (feil) {
     if (!(feil instanceof UgyldigBeloep)) throw feil;
-    throw new Error(`Det krevde beløpet i kravet ${krav.id} kan ikke leses: ${feil.message}.`);
+    throw new Error(
+      `Det krevde beløpet i kravet ${krav.id ?? ''} kan ikke leses: ${feil.message}.`
+    );
   }
 }
 
@@ -366,8 +374,28 @@ export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
   r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser';
 
 /** Det krevde beløpet i en kravpost med fast sum, i øre, eller `null` etter en beregningsregel. */
-export const krevdIKravposten = (krav: Krav, post: Kravpost): Oere | null =>
+export const krevdIKravposten = (krav: MedInnhold, post: Kravpost): Oere | null =>
   post.oppgjoersform === 'tilbud' ? lesKrevd(krav, post.beloep) : null;
+
+/** Kravet eller svaret på det for en kravpost eller den særskilte posten, i øre. */
+export interface BeloepIPosten {
+  gjelder?: string;
+  saerskilt?: 'produktivitet';
+  bestrider?: string;
+  beloep: Oere | null;
+}
+
+/** Det krevde per kravpost med utsagnet den bestrider, og for den særskilte posten når kravet har den. */
+export const krevdIVederlaget = (krav: Pick<Krav, 'innhold'>): BeloepIPosten[] => [
+  ...kravposterI(krav).map((p) => ({
+    gjelder: p.id,
+    bestrider: p.bestrider,
+    beloep: krevdIKravposten(krav, p),
+  })),
+  ...(produktivitetspostI(krav)
+    ? [{ saerskilt: 'produktivitet' as const, beloep: krevdProduktivitet(krav) }]
+    : []),
+];
 
 /** Det krevde beløpet for rigg og drift i forlenget byggetid, i øre, eller `null` uten posten (OV-U89 punkt 17). */
 export const krevdRigg = (krav: Krav): Oere | null =>
@@ -388,7 +416,7 @@ export const produktivitetspostI = (krav: Pick<Krav, 'innhold'>): Produktivitets
  * Det krevde beløpet i posten etter § 34.1.3 annet ledd, i øre, eller `null` uten posten eller
  * når posten følger en beregningsregel (OV-U106).
  */
-export const krevdProduktivitet = (krav: Krav): Oere | null => {
+export const krevdProduktivitet = (krav: MedInnhold): Oere | null => {
   const post = produktivitetspostI(krav);
   return post?.oppgjoersform === 'tilbud' ? lesKrevd(krav, post.beloep) : null;
 };
@@ -462,6 +490,28 @@ export function beloepILaget(
 /** Utregningen i et svar på vederlaget. */
 export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederlagsutregning =>
   utregning as unknown as Vederlagsutregning;
+
+/**
+ * Svaret avslår prinsipalt hele kravposten eller den særskilte posten, også når varselet kom for
+ * sent (EO-U73 ledd 1).
+ */
+export function vederlagskravetErAvslaatt(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  kravet: { gjelder?: string; saerskilt?: 'produktivitet' }
+): boolean {
+  if (!('poster' in svar.utregning)) return false;
+  const posten = postenIStandpunktet(kravet);
+  if (beloepeneILagene(svar.utregning).get(posten)?.[0] !== 0) return false;
+  const forSent = svar.standpunkter.some(
+    (s) => kravet.saerskilt && s.art === 'rettidighet' && s.hjemmel === '34.1.3' && !s.iTide
+  );
+  return (
+    forSent ||
+    !svar.standpunkter.some(
+      (s) => s.art === 'beloep' && s.blirNull && postenIStandpunktet(s) === posten
+    )
+  );
+}
 
 /**
  * Beløpet byggherren godkjente for hver post i svaret, ett per lag fra det første. `null` der
@@ -566,6 +616,7 @@ function standpunktIVederlaget(
         art,
         resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat,
         ...('beloep' in e ? { godkjent: e.beloep as number } : {}),
+        ...(e.blir_null ? { blirNull: true } : {}),
         ...postenIElementet(e),
       };
     default:

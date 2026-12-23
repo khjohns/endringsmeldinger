@@ -22,7 +22,7 @@ import { type Oppgjoersform, type Part, type Spor } from '../typer.ts';
 import { datoenSomGjelder } from './dagene.ts';
 import {
   endringsordrebrevet,
-  erFradrag,
+  erstatter,
   gjeldendeKravene,
   postensNavn,
   utsagneneIEndringsordren,
@@ -40,6 +40,7 @@ import {
   type SakITellingen,
   type Stilling,
 } from './telling.ts';
+import { erFradrag } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 import { enighetene, sakslinjen, type Sakslinje } from './visning.ts';
 
@@ -68,9 +69,15 @@ export interface UtenSvar {
 /** Differansen i kroner (`Differansen` i `telling.ts`). */
 export interface Differanserad {
   bestridt: string[];
-  krevd: number | null;
+  /** Postene som står bak det bestridte. */
+  staar: Utsagnsnavn[];
+  /** Det totalentreprenøren krever at postene skal bli. */
+  etter_kravet: number | null;
+  kravet_har_beloep: boolean;
   i_endringsordren: number | null;
+  /** 0 når partene er enige om svaret på kravet (EO-U74). */
   differanse: number | null;
+  enige: boolean;
 }
 
 /** Raden for en KOE. */
@@ -117,7 +124,7 @@ export interface Kravhenvisning {
   beskrivelse: string | null;
 }
 
-interface Utsagnsrad {
+export interface Utsagnsrad {
   id: string;
   svarer_paa: Kravhenvisning[];
   erstatter: Utsagnsnavn[];
@@ -128,16 +135,12 @@ interface Utsagnsrad {
 }
 
 /**
- * Tillegget for gruppen av utsagn som erstatter (EO-U61). Det står ved den siste posten i gruppen,
- * eller ved avslaget når ingen post erstatter. `beloep` er `null` når tillegget ikke kan regnes.
+ * Tillegget for gruppen av poster som erstatter (EO-U61). Det står ved den siste posten i gruppen.
+ * `beloep` er `null` når tillegget ikke kan regnes.
  */
 export interface Tillegget {
   beloep: number | null;
   erstattet: Utsagnsnavn[];
-}
-
-export interface Avslagsrad extends Utsagnsrad {
-  tillegg: Tillegget | null;
 }
 
 /** Raden for en post om vederlag, også i arket «Poster» i Excel-fila (U-16, U-20). */
@@ -178,7 +181,7 @@ export interface Endringsordrerad {
   gir_fristforlengelse: boolean;
   poster: Vederlagspostrad[];
   fristposter: Fristpostrad[];
-  avslag: Avslagsrad[];
+  avslag: Utsagnsrad[];
 }
 
 /** Summene og antallene for prosjektet eller en gruppe. Ingen sum av svarene, enighetene eller dagene. */
@@ -242,11 +245,14 @@ function utenSvar(u: Utledning, spor: Spor, dato: string): UtenSvar | null {
   };
 }
 
-const differanserad = (d: Differansen): Differanserad => ({
+const differanserad = (d: Differansen, navn: ReadonlyMap<string, Utsagnsnavn>): Differanserad => ({
   bestridt: d.bestridt,
-  krevd: kroner(d.krevd),
+  staar: d.staar.flatMap((id) => navn.get(id) ?? []),
+  etter_kravet: kroner(d.etterKravet),
+  kravet_har_beloep: d.kravetHarBeloep,
   i_endringsordren: kroner(d.iEndringsordren),
   differanse: kroner(d.beloep),
+  enige: d.enige,
 });
 
 /** En endringsordre med brevet, lest for radene. */
@@ -347,7 +353,7 @@ function koerad(
       : null,
     bestrider: telt.bestridelse && {
       utsagn: telt.bestridelse.bestridt.flatMap((id) => navn.get(id) ?? []),
-      differansene: telt.bestridelse.differansene.map(differanserad),
+      differansene: telt.bestridelse.differansene.map((d) => differanserad(d, navn)),
     },
   };
 }
@@ -409,7 +415,7 @@ function endringsordrerad(
   const rad = (x: UtsagnIEndringsordren): Utsagnsrad => ({
     id: x.id,
     svarer_paa: [x.gjelder].flat().flatMap((id) => kravene.get(id) ?? []),
-    erstatter: navnene(x.erstatter),
+    erstatter: navnene(erstatter(x)),
     erstattet_av: navnene(telt.erstattetAv[x.id]),
     bestridt_i: bestridtI.get(x.id) ?? null,
   });
@@ -419,10 +425,10 @@ function endringsordrerad(
   };
   const poster: Vederlagspostrad[] = [];
   const fristposter: Fristpostrad[] = [];
-  const avslag: Avslagsrad[] = [];
+  const avslag: Utsagnsrad[] = [];
   for (const x of eo.utsagn.values()) {
     if (x.art === 'avslag') {
-      avslag.push({ ...rad(x), tillegg: tillegget(x.id) });
+      avslag.push(rad(x));
       continue;
     }
     const felles = { ...rad(x), navn: navn.get(x.id)!.navn!, omtale: x.omtale ?? null };

@@ -474,6 +474,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
     pool = drift.pool;
   });
 
+  /** To kontrakter kan ikke ha samme forkortelse (#3247). */
+  let kontrakter = 0;
   async function kontrakten(p: Falskt, endring: Partial<NyKontrakt> = {}): Promise<NyKontrakt> {
     const { forslag } = await hentCatendavalg(avhengigheter(), p.id);
     kall = [];
@@ -495,7 +497,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
       parter: {
         byggherre_navn: 'Byggherren KF',
         totalentreprenor_navn: 'Entreprenøren AS',
-        kontraktsforkortelse: 'KB1',
+        kontraktsforkortelse: `KB${++kontrakter}`,
         kontraktsnavn: 'K201 Totalentreprise',
         websak_saksnummer: null,
         byggherre_representant_navn: null,
@@ -508,6 +510,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
         te_opplysninger: null,
       },
       kontraktssum: null,
+      satser: null,
       frister: [],
       ...endring,
     };
@@ -582,7 +585,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
       const p = falskt();
       const k = await kontrakten(p);
       const { prosjekt } = await registrer(k);
-      const igjen = { ...k, prosjekt, organisasjon: 'org-1', samleprosjekt: null, mappe: null };
+      const igjen = {
+        ...k,
+        prosjekt,
+        organisasjon: 'org-1',
+        samleprosjekt: null,
+        parter: null,
+        mappe: null,
+      };
       await registrerKontrakt(avhengigheter(), igjen);
       p.elementer[1].deleted = true;
       await expect(registrerKontrakt(avhengigheter(), igjen)).rejects.toThrow(
@@ -615,6 +625,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
         prosjekt,
         organisasjon: 'org-1',
         samleprosjekt: null,
+        parter: null,
       });
       expect(igjen.webhookfeil).toBeNull();
       expect(hendelsene(p)).toEqual(BEGGE);
@@ -658,6 +669,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('registreringen med mappen og webhookene'
         prosjekt,
         organisasjon: 'org-1',
         samleprosjekt: null,
+        parter: null,
       });
       expect(svar.webhookfeil).toBeNull();
       expect(hendelsene(nytt)).toEqual(BEGGE);

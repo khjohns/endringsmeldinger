@@ -153,12 +153,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektene som samler kontraktene', () 
   describe('prosjektnummeret (#3244 resultat 2)', () => {
     it('et nummer som er registrert, avvises med navnet på prosjektet, også med små bokstaver', async () => {
       const n = `${nummer()}AB`;
-      await registrer({ navn: 'Solenga skole', nummer: n });
+      await registrer({ navn: 'Solenga 100% skole', nummer: n });
       for (const likt of [n, n.toLowerCase()]) {
         const feil = await avvisningMedMelding(registrer({ navn: 'En til', nummer: likt }));
         expect(feil).toMatchObject({
           nummer: NUMMERET_I_BRUK,
-          melding: expect.stringContaining('«Solenga skole»'),
+          melding: expect.stringContaining('«Solenga 100% skole»'),
         });
       }
       const annet = await registrer({ navn: 'Et annet', nummer: nummer() });

@@ -5,6 +5,8 @@
 import { erRegistrert } from '../format/leser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
 import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
+import { enighetenOm } from './aksepten.ts';
+import { svaretSomKanGodtas } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
 
@@ -92,15 +94,16 @@ export function venterPaaSvar(u: Utledning, spor: Spor): boolean {
 }
 
 /**
- * MM-U24: byggherrens gjeldende svar i sporet står uten enighet, kravet er ikke trukket,
- * og sporet er ikke lukket, så TE kan fortsatt godta det, og svaret er et TE kan godta
- * (`Sporskontroller.svaretKanGodtas`).
+ * MM-U24, KA-U92: svaret TE kan godta i sporet (`svaretSomKanGodtas`), står uten enighet, kravet er
+ * ikke trukket, og sporet er ikke lukket, så TE kan fortsatt godta det, og svaret er et TE kan
+ * godta (`Sporskontroller.svaretKanGodtas`).
  */
 export function svarIkkeGodtatt(u: Utledning, spor: Spor): boolean {
   const s = u.spor[spor];
+  const svaret = svaretSomKanGodtas(u, spor);
   return (
-    s.gjeldendeSvar !== null &&
-    s.enighet === null &&
+    svaret !== null &&
+    enighetenOm(s, svaret) === null &&
     !s.trukket &&
     !sporetErLukket(u) &&
     kontrollerI(spor).svaretKanGodtas(u)

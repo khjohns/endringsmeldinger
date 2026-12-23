@@ -390,8 +390,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        '    ...forholdssvaretsVirkning(spor, svar, dokumenter),',
-        "    ...forholdssvaretsVirkning(spor, svar, dokumenter),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
+        '    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),',
+        "    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
       ],
     ],
     mal: ['F-MM-G15'],
@@ -742,8 +742,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utfylling.ts`,
     endringer: [
       [
-        '    const fra = paaberopelseskjede.findIndex((k) => k.id === sistBesvart?.paaberopelse);',
-        '    const fra = paaberopelseskjede.findIndex((k) => k.id === (sistBesvart && spor.forhold.gjeldendeKrav?.id));',
+        '    const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);',
+        '    const fra = paaberopelseskjede.findIndex((k) => k.id === (sisteSvar && spor.forhold.gjeldendeKrav?.id));',
       ],
     ],
     mal: ['F-MM-S342'],
@@ -816,7 +816,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'subsidiariteten går tilbake til svaret på versjonen det ble regnet mot, når forholdet er besvart igjen (GR-U1, GR-U4)',
     fil: `${K}/utledning/utfylling.ts`,
-    endringer: [['            .slice(fra)', '            .slice(fra, fra + 1)']],
+    endringer: [['paaberopelseskjede.slice(fra)', 'paaberopelseskjede.slice(fra, fra + 1)']],
     mal: ['F-MM-S342b'],
   },
   {
@@ -3178,7 +3178,9 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F419',
     feilklasse: '«delvis» med hele det krevde beløpet godtas (#1301, KA-U42)',
     fil: `${K}/regler/vederlag.ts`,
-    endringer: [['(g === k || g === NULL_OERE)', '(false || g === NULL_OERE)']],
+    endringer: [
+      ['(g === k || (g === NULL_OERE && !p.blir_null))', '(g === NULL_OERE && !p.blir_null)'],
+    ],
     mal: [
       '«kravposten» vurdert «delvis» med 150000 kr avvises',
       '«produktivitet» vurdert «delvis» med 40000 kr avvises',
@@ -3190,7 +3192,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F420',
     feilklasse: '«delvis» med 0 kr godtas (#1301, KA-U42)',
     fil: `${K}/regler/vederlag.ts`,
-    endringer: [['(g === k || g === NULL_OERE)', '(g === k || false)']],
+    endringer: [['(g === k || (g === NULL_OERE && !p.blir_null))', '(g === k)']],
     mal: [
       '«kravposten» vurdert «delvis» med 0 kr avvises',
       '«produktivitet» vurdert «delvis» med 0 kr avvises',
@@ -3270,8 +3272,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        'const sisteSvar = spor.forhold.svar.at(-1);',
-        'const sisteSvar = spor.forhold.svar\n    .filter((s) => !erRegistrert(dokumenter.get(s.dokument)!.opplysninger))\n    .at(-1);',
+        'const { sisteSvar } = spor.forhold;',
+        'const sisteSvar = spor.forhold.svar\n    .filter((s) => !erRegistrert(dokumenter.get(s.dokument)!.opplysninger))\n    .at(-1) ?? null;',
       ],
     ],
     mal: ['en registrert endringsordre som godkjenner versjon 2 og en ny versjon 3'],
@@ -5592,7 +5594,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et svar lagt til fryses bare med svarene på forholdet i rekken, ikke med svaret utenfor rekken som var gjeldende da det ble sendt (OV-U103, #2090)',
     fil: `${K}/utledning/gjeldende.ts`,
-    endringer: [['[...rekken, ...utenforRekken]', '[...rekken]']],
+    endringer: [['const sto = [...rekken, ...utenforRekken]', 'const sto = [...rekken]']],
     mal: [
       'et avslag utenfor rekken og en godkjenning i rekken',
       'en godkjenning utenfor rekken med preklusjon påberopt prinsipalt',
@@ -7299,8 +7301,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        "    forholdAvvist: godtatt && standpunktet(gBrev.svar, 'forhold')?.resultat === 'avslaatt',",
-        '    forholdAvvist: godtatt && !forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag),',
+        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),',
+        'forholdAvvist: godtatt !== null && !forholdetErAvklart(godtatt, godtatt.beslutningsgrunnlag),',
       ],
     ],
     mal: ['HF-U35 punkt 10: med forholdet godkjent subsidiært lukkes saken ikke'],
@@ -7312,8 +7314,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        "?.resultat === 'avslaatt',",
-        "?.resultat === 'avslaatt' && !preklusjonPaaberopt(gBrev.svar, gBrev.svar.beslutningsgrunnlag),",
+        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),',
+        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt) && !preklusjonPaaberopt(godtatt, godtatt.beslutningsgrunnlag),',
       ],
     ],
     mal: ['HF-U37: med forholdet avslått subsidiært er aksepten også en aksept av avslaget'],
@@ -7962,8 +7964,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/handlinger.ts`,
     endringer: [
       [
-        'svaretGjaldt(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null',
-        'svaretGjaldt(u, s, dag)',
+        'svaretKunneGodtas(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null',
+        'svaretKunneGodtas(u, s, dag)',
       ],
     ],
     mal: ['aksepten tilbys ikke for et svar partene er enige om'],
@@ -10665,7 +10667,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et utsagn som en annen KOE bestrider, kan bestrides på nytt (sperren, EO-U49 punkt 38)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['  if (ikkeOpphevet(u).some((b) => b.id === id))\n', '  if (false)\n']],
+    endringer: [['  if (ikkeOpphevet(u).some(detSamme))\n', '  if (false)\n']],
     mal: ['F-3175-1', 'F-3175-K1'],
   },
   {
@@ -10694,10 +10696,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175d',
     feilklasse:
-      'endringsordren sendes uten et utsagn som erstatter et bestridt utsagn som virker (EO-U49 punkt 39, EO-U59 regel 6)',
+      'endringsordren sendes uten en post som erstatter et bestridt utsagn uten krav mot seg (EO-U49 punkt 39, EO-U59 regel 6)',
     fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['    if (!erstattetAv.has(id))\n', '    if (false)\n']],
-    mal: ['F-3175-4', 'F-3175-7', 'F-3175-K2'],
+    endringer: [['    if (!erstatterne.length && !mot.length)\n', '    if (false)\n']],
+    mal: ['F-3175-K2'],
   },
   {
     id: 'F3175e',
@@ -10705,20 +10707,17 @@ const MUTASJONER: Mutasjon[] = [
       'et fradrag uten beløp som erstatter et bestridt fradrag, kan ikke gjelde kravpostene i KOE-en som bestrider det (EO-U59 regel 7, BM-6)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [
-      [
-        '      if (p.fradrag && p.gjelder.length && !svarerPaaFradraget(p, bestridt))\n',
-        '      if (p.fradrag && p.gjelder.length)\n',
-      ],
+      ['!p.gjelder.every((g) => kravetGjelderEtFradrag(g, kravene, bestridt))', 'p.gjelder.length'],
     ],
     mal: ['F-3175-4b', 'F-3185-7'],
   },
   {
     id: 'F3175f',
     feilklasse:
-      'en kravpost i KOE-en som bestrider fradraget, får en egen post ved siden av fradraget som erstatter (EO-U59 regel 7, BM-6)',
+      'en post erstatter et fradrag med beløp når kravet er mindre enn fradraget (EO-U63)',
     fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['    if (utenfor)\n', '    if (false)\n']],
-    mal: ['F-3175-4'],
+    endringer: [['andre.length && blir !== null && blir < 0n', 'false']],
+    mal: ['F-3175-4', 'RT-22'],
   },
   {
     id: 'F3175g',
@@ -10744,14 +10743,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175i',
     feilklasse:
-      'et bestridt fradrag trekkes fra kravet i differansen, i stedet for at kravet teller med hele beløpet (EO-U59 regel 4, EO-U58)',
-    fil: `${K}/utledning/telling.ts`,
-    endringer: [
-      [
-        "      return x.art === 'post' && !erFradrag(x) ? oere(x) : 0n;",
-        "      return x.art === 'post' ? oere(x) : 0n;",
-      ],
-    ],
+      'kravet mot et bestridt fradrag regnes som det fradraget skal bli, i stedet for det totalentreprenøren krever i tillegg (EO-U58, EO-U59 regel 4)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['staar.some(erFradrag) ? summenAv([foer, krevd]) : krevd', 'krevd']],
     mal: ['F-3175-4'],
   },
   {
@@ -10778,16 +10772,18 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3175l',
     feilklasse: 'en KOE bestrider et fradrag sammen med andre utsagn (EO-U58)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [['  if (valgt.length > 1 && valgt.some(erFradrag))\n', '  if (false)\n']],
+    endringer: [['(staar.length > 1 || bestridt.some((b) => !b.staar))', 'false']],
     mal: ['F-3175-4'],
   },
   {
     id: 'F3175m',
     feilklasse:
-      'brevet med posten som erstatter, sier ikke tillegget når det regnes (EO-U57, EO-U61)',
+      'brevet med posten som erstatter, sier ikke hva posten blir og forskjellen når de regnes (EO-U57, EO-U73 ledd 2)',
     fil: `${K}/frosset/brevtekst.ts`,
-    endringer: [['      ...(e.tillegg === null\n', '      ...(e.tillegg === null || true\n']],
-    mal: ['sier hva den erstatter og tillegget mot det'],
+    endringer: [
+      ['      ...(e.beloepet ? [beloepsendringen(e.beloepet, null, e.samletFor)] : []),\n', ''],
+    ],
+    mal: ['sier hva den erstatter, hva den blir og forskjellen'],
   },
   {
     id: 'F3175n',
@@ -10812,34 +10808,23 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175p',
     feilklasse:
-      'bestridelsen fryser et fradrag med beløp som et fradrag uten beløp, så kravet mot det ikke prøves (EO-U58, DM-06)',
+      'bestridelsen fryser et fradrag med beløp uten beløpet, så kravet mot det ikke prøves (EO-U58, DM-06)',
     fil: `${K}/kommandoer/bestridelse.ts`,
-    endringer: [
-      [
-        "          ? 'uten_beloep'\n          : 'med_beloep'\n",
-        "          ? 'uten_beloep'\n          : 'uten_beloep'\n",
-      ],
-    ],
+    endringer: [['    ...(beloep === undefined ? {} : { beloep }),\n', '']],
     mal: ['F-3175-4'],
-    forutsetninger: [
-      { test: 'F-3175-4b', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
-      { test: 'F-3175-4c', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
-      { test: 'F-3185-7', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
-      { test: 'F-3185-8', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
-    ],
   },
   {
     id: 'F3175q',
     feilklasse:
-      'en annen post enn fradraget som erstatter, svarer på kravposten i KOE-en som bestrider fradraget (EO-U59 regel 7, BM-6)',
+      'en post erstatter det som er bestridt, når byggherren avslår hvert krav mot det (EO-U73 ledd 1)',
     fil: `${K}/kommandoer/poster.ts`,
     endringer: [
       [
-        'const svarene = fradragene.length ? fradragene : erstatterne;',
-        'const svarene = erstatterne;',
+        '      mot.every((k) => avslaatt.has(kravetsNoekkel(k.gjelder, k.saerskilt)))\n',
+        '      false\n',
       ],
     ],
-    mal: ['F-3175-4'],
+    mal: ['F-3175-4', 'F-3280-1'],
   },
   {
     id: 'F3175r',
@@ -10859,7 +10844,7 @@ const MUTASJONER: Mutasjon[] = [
         'grupper.filter(() => false)',
       ],
     ],
-    mal: ['grupper som overlapper, slås sammen'],
+    mal: ['V7 erstatter V1 og V2, og V8 erstatter V2'],
   },
   {
     id: 'F3175t',
@@ -10884,25 +10869,24 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3175v',
     feilklasse:
-      'et avslag eller en post uten beløp erstatter et bestridt fradrag (EO-U59 regel 7, EO-U63)',
-    fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['      !svarene.length ||\n', '      false ||\n']],
-    mal: ['F-3175-4'],
+      'posten som svarer på et bestridt avslag, erstatter ikke posten bak avslaget, så begge telles (EO-U73 ledd 1 og 2)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['[...bestridt, ...somStaar(bestridt)]', '[...bestridt]']],
+    mal: ['RT-43', 'F-3280-1'],
   },
   {
     id: 'F3175w',
     feilklasse: 'en post uten beløp erstatter et bestridt fradrag (EO-U63)',
     fil: `${K}/kommandoer/poster.ts`,
-    endringer: [["(p.spor !== 'vederlag' || p.beloep === undefined)", "p.spor !== 'vederlag'"]],
+    endringer: [["andre.some((p) => p.spor !== 'vederlag' || p.beloep === undefined)", 'false']],
     mal: ['F-3175-4'],
   },
   {
     id: 'F3175x',
-    feilklasse:
-      'brevet sier ikke at fradraget står når fradraget som erstatter, har samme beløp (EO-U63)',
-    fil: `${K}/kommandoer/poster.ts`,
-    endringer: [['      p.beloep === forrige.beloep;', '      p.beloep === forrige.beloep + 1;']],
-    mal: ['sier at fradraget står'],
+    feilklasse: 'brevet med et avslag sier ikke at posten står som før (EO-U73 ledd 1)',
+    fil: `${K}/frosset/brevtekst.ts`,
+    endringer: [['        ...(staar.length ? [ord.avslagetEndrerIkke(staar)] : []),\n', '']],
+    mal: ['et avslag sier at fradraget står'],
   },
   {
     id: 'F3160a',
@@ -11681,11 +11665,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3185a',
     feilklasse:
       'en bestridt post uten beløp teller som 0 kr i differansen, i stedet for at den ikke kan regnes (EO-U59 regel 4, EO-U64)',
-    fil: `${K}/utledning/telling.ts`,
+    fil: `${K}/utledning/oppgjoeret.ts`,
     endringer: [
       [
-        "      if (!x || (x.art === 'post' && !harBeloep(x))) return null;\n",
-        "      if (!x) return null;\n      if (x.art === 'post' && !harBeloep(x)) return 0n;\n",
+        'blir === null || foer === null ? null : blir - foer',
+        'blir === null ? null : blir - (foer ?? 0n)',
       ],
     ],
     mal: ['F-3185-1', 'F-3185-5'],
@@ -11720,7 +11704,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en KOE der bestridelsen er opphevet, står blant KOE-ene som bestrider (EO-U59 regel 3 og 6)',
     fil: `${K}/utledning/telling.ts`,
-    endringer: [['    bestridelse: virker.length\n', '    bestridelse: u.bestridelsen\n']],
+    endringer: [['    bestridelse: bestrider\n', '    bestridelse: u.bestridelsen\n']],
     mal: ['F-3185-9'],
   },
   {
@@ -11857,16 +11841,16 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'tillegget regnes når en post som erstatter, ikke gjelder noen kravpost (EO-U57, EO-U61)',
     fil: `${K}/utledning/telling.ts`,
-    endringer: [['ider.length > 0 && ', '']],
+    endringer: [['gjelder.length > 0 && ', '']],
     mal: ['tillegget kan ikke regnes når en post som erstatter, ikke gjelder noen kravpost'],
   },
   {
     id: 'F3098m',
     feilklasse:
-      'et avslag som alene erstatter en post med beløp, mangler tillegget (EO-U59 regel 8, EO-U61)',
-    fil: `${K}/utledning/telling.ts`,
-    endringer: [['(erstatterVederlag ? g.nye.at(-1) : undefined)', 'undefined']],
-    mal: ['et avslag som alene erstatter en post med beløp, har tillegget'],
+      'uenigheten om et bestridt avslag regnes uten posten avslaget lot stå (EO-U73 ledd 1, EO-U59 regel 4)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['        : kravet!.staar;\n', '        : [];\n']],
+    mal: ['RT-45', 'F-3280-1'],
   },
   {
     id: 'F3098u',
@@ -11902,14 +11886,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/telling.ts`,
     endringer: [['gjelder.map((id) => krevd.get(id) ?? null)', '[...krevd.values()]']],
     mal: ['kravet har bare beløpet for det postene i kjeden svarer på'],
-  },
-  {
-    id: 'F3098q',
-    feilklasse:
-      'kjeden mangler når kjernen ikke forstår kravet som bestrider, og avslagene ikke sier hvilket spor de gjelder (S-5 A i BF-53)',
-    fil: `${K}/utledning/kjedene.ts`,
-    endringer: [['...kravIKjeden.map((k) => kravene.get(k)!.spor),', '']],
-    mal: ['når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene'],
   },
   {
     id: 'F3098r',
@@ -11983,7 +11959,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3231c',
     feilklasse: 'et krav lagt til prøves mot regelen om formen og beløpet (EO-U66)',
     fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['if (!fradrag || dag !== null) return null;', 'if (!fradrag) return null;']],
+    endringer: [
+      [
+        'if (!staar.some(erFradrag) || dag !== null) return null;',
+        'if (!staar.some(erFradrag)) return null;',
+      ],
+    ],
     mal: ['F-3231-3'],
     forutsetninger: [
       { test: 'F-3231-5', melding: 'avvist: KRAV_MOT_FRADRAGET_MED_BELOEP' },
@@ -12253,6 +12234,101 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['varseletFoer(eget, b.t).vedlagt ? eget : undefined', 'false ? eget : undefined']],
     mal: ['også når et annet varsel med en tidligere dato er det første etter punkt 34.1.2'],
   },
+  {
+    id: 'F3280a',
+    feilklasse:
+      'kravposten gjelder alle de bestridte postene i gruppen, i stedet for den totalentreprenøren oppgir (EO-U75)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['? utsagnene.filter((b) => b.id === id)', '? utsagnene']],
+    mal: ['RT-39', 'F-3280-1'],
+    forutsetninger: [{ test: 'F-3175-K2', melding: 'avvist: KRAVET_ER_LAVERE' }],
+  },
+  {
+    id: 'F3280b',
+    feilklasse: 'et krav som er lavere enn det som står, sendes uten bekreftelse (EO-U73 ledd 3)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['endringene.filter((x) => x.forskjellen < 0)', 'endringene.filter(() => false)']],
+    mal: ['RT-09', 'RT-35', 'F-3280-1'],
+  },
+  {
+    id: 'F3280c',
+    feilklasse: 'en kravpost sendes uten å si hvilken av de bestridte postene den gjelder (EO-U75)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      [
+        "if (!b.utsagn.some((x) => x.id === id && gruppen(x) === 'vederlagsjustering'))",
+        'if (false)',
+      ],
+    ],
+    mal: ['F-3280-1'],
+  },
+  {
+    id: 'F3280d',
+    feilklasse:
+      'posten er fortsatt bestridt når totalentreprenøren har godtatt at hele kravet er avslått (EO-U74)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [[' && !godtatt.has(b)', '']],
+    mal: ['RT-03 og RT-50', 'RT-32: varselet kom for sent'],
+  },
+  {
+    id: 'F3280e',
+    feilklasse: 'uenigheten er kravet minus posten når partene er enige om et beløp (EO-U74)',
+    fil: `${K}/utledning/telling.ts`,
+    endringer: [['enige ? 0n : ', '']],
+    mal: ['RT-51'],
+  },
+  {
+    id: 'F3280f',
+    feilklasse: 'et svar om at posten skal bli 0 kr, leses som et avslag (EO-U73 ledd 2)',
+    fil: `${K}/spor/vederlag/format.ts`,
+    endringer: [
+      ['    forSent ||\n    !svar.standpunkter.some(', '    true ||\n    !svar.standpunkter.some('],
+    ],
+    mal: ['RT-08: byggherren svarer at posten skal bli 0 kr'],
+  },
+  {
+    id: 'F3280g',
+    feilklasse: 'et fradrag med nettobeløpet står sammen med en post til (EO-U72)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [['    foer === null &&\n    erstatterne.length > 1 &&', '    false &&']],
+    mal: ['et fradrag med nettobeløpet står alene', 'F-3280-2'],
+  },
+  {
+    id: 'F3280h',
+    feilklasse:
+      'en post en ny endringsordre har gjort opp, bestrides på nytt (EO-U49 punkt 40, EO-U73 ledd 1)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['  if (gjortOpp(u).some(detSamme))\n', '  if (false)\n']],
+    mal: ['F-3175-1', 'F-3280-1'],
+  },
+  {
+    id: 'F3280i',
+    feilklasse:
+      'byggherren svarer at posten skal bli 0 kr når kravet ikke gjelder en post som står (EO-U73 ledd 2)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['some((staar) => !staar.length || staar.some(erFradrag))', 'some(() => false)']],
+    mal: ['RT-08: 0 kr mot et krav om et mindre fradrag', 'F-3280-1'],
+  },
+  {
+    id: 'F3280j',
+    feilklasse:
+      'svaret på kravet sier hva posten blir, i stedet for at den står, når hele kravet er avslått (EO-U73 ledd 1)',
+    fil: `${K}/frosset/oppgjoerstekst.ts`,
+    endringer: [['krav.every((k) => k.avslaatt)', 'krav.every(() => false)']],
+    mal: ['et svar som avslår prinsipalt og godkjenner', 'to poster får hver sin setning'],
+  },
+  {
+    id: 'F3280k',
+    feilklasse: 'et krav lagt til må bekreftes når det er lavere enn det som står (OV-U143)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      [
+        'if (k.bekrefter_lavere_krav || (erRegistrering(k) && k.sendt !== undefined)) return null;',
+        'if (k.bekrefter_lavere_krav) return null;',
+      ],
+    ],
+    mal: ['OV-U143: et lavere krav lagt til'],
+  },
   // #1600: varselet etter § 32.2 leses etter samme regel som de andre varslene (VS-U86 punkt 6–10).
   {
     id: 'F1600a',
@@ -12295,6 +12371,220 @@ const MUTASJONER: Mutasjon[] = [
       'et nytt svar med «i tide» etter at varselet er lagt til, gir opp innsigelsen',
       'et nytt svar med «for sent» etter at varselet er lagt til, gjentar innsigelsen',
     ],
+  },
+  {
+    id: 'F1651a',
+    feilklasse:
+      'avslaget på forholdet kan ikke godtas etter en ny versjon av påberopelsen (KA-U92)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [['|| avslaarForholdet(sisteSvar) ? sisteSvar : null', '? sisteSvar : null']],
+    mal: ['GT-23 og GT-24'],
+  },
+  {
+    id: 'F1651b',
+    feilklasse: 'ethvert siste svar kan godtas etter en ny kravversjon (KA-U52 punkt 3, KA-U92)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [
+      ['|| avslaarForholdet(sisteSvar) ? sisteSvar : null', '|| sisteSvar ? sisteSvar : null'],
+    ],
+    mal: ['GT-04: frist', 'GT-29'],
+  },
+  {
+    id: 'F1651c',
+    feilklasse: 'en aksept av avslaget sendt før den nye versjonen lukker saken (DT-10)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [['foerDagen(sendt, dagen(gjeldendeKrav)) ? null : sisteSvar', 'sisteSvar']],
+    mal: ['DT-10: sendt før den nye versjonen'],
+  },
+  {
+    id: 'F1651d',
+    feilklasse:
+      'en aksept lagt til kan gjelde et avslag byggherren alt hadde svart på nytt etter (DT-12)',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [['(avslaarForholdet(s) && varSiste())', 'avslaarForholdet(s)']],
+    mal: ['DT-12: sendt etter byggherrens svar'],
+  },
+  {
+    id: 'F1651e',
+    feilklasse:
+      'det siste svaret er det som sist ble lagt til, ikke svaret på den siste besvarte versjonen',
+    fil: `${K}/utledning/gjeldende.ts`,
+    endringer: [['for (const k of [...krav].reverse()) {', 'for (const k of krav) {']],
+    mal: ['et svar på en eldre versjon som legges til senere'],
+  },
+  {
+    id: 'F1651f',
+    feilklasse:
+      'fristen byggherren godkjente subsidiært etter en innsigelse, foreslås som et nytt krav (GT-07, KA-U92)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [['svar.standpunkter.some(erInnsigelseIFristen)', 'svar.standpunkter.length === 0']],
+    mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
+  },
+  {
+    id: 'F1651g',
+    feilklasse:
+      'kravet foreslås trukket når dagene bare er avslått i det første laget (GT-06, KA-U92)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [['lagene.every((d) => d === 0)', 'lagene[0] === 0']],
+    mal: ['GT-07: varselet kom for sent, og dagene er godkjent subsidiært'],
+  },
+  {
+    id: 'F1651h',
+    feilklasse:
+      'kravpostene byggherren ikke godkjente, trekkes ikke i forslaget (GT-05, OV-U115 punkt 21)',
+    fil: `${K}/spor/poster/utledning.ts`,
+    endringer: [['filter((id) => !iNye.has(id))', 'filter(() => false)']],
+    mal: ['GT-05: dagene kreves'],
+  },
+  {
+    id: 'F1651i',
+    feilklasse: 'dagene foreslås som et nytt krav når svaret har tekst under «Forbehold» (KA-U92)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['a.punkt === FORBEHOLDET &&', 'a.punkt === undefined &&']],
+    mal: ['GT-07: svaret har tekst under «Forbehold»'],
+  },
+  {
+    id: 'F1651j',
+    feilklasse:
+      'kravet foreslås trukket når byggherren mener at fristen skal bli 0 dager, så posten står (KA-U92, EO-U73 ledd 2)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [["s.art === 'dager' && s.blirNull", "s.art === 'dager' && false"]],
+    mal: ['skal bli 0 dager, så byggherren sender'],
+  },
+  {
+    id: 'F1651k',
+    feilklasse:
+      'dagene kan ikke kreves når de er færre enn i posten, fordi kravet må bekreftes (KA-U92, EO-U73 ledd 3)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['      bekrefter_lavere_krav: true,\n', '']],
+    mal: ['dagene kan kreves når de er færre enn i posten'],
+  },
+  {
+    id: 'F1651l',
+    feilklasse:
+      'tekst under «Forbehold» i et annet svar i brevet er et vilkår for fristen (KA-U92, KA-U87 punkt 1)',
+    fil: `${K}/kommandoer/handlinger.ts`,
+    endringer: [['a.punkt === FORBEHOLDET && a.gjelder === svar.id', 'a.punkt === FORBEHOLDET']],
+    mal: ['i svaret på vederlaget er ikke et vilkår for fristen'],
+  },
+  {
+    id: 'F1651m',
+    feilklasse:
+      'forslaget har fristen slik den sto i versjonen byggherren svarte på (KA-U92, VS-U88 punkt 13)',
+    fil: `${K}/spor/frist/kommando.ts`,
+    endringer: [
+      [
+        'fristeneISporet(krav, [])',
+        '{ ...fristeneISporet(krav, []), sist: fristeneISporet([besvart], []).sist }',
+      ],
+    ],
+    mal: ['er byttet med en registrert frist', 'har fått navnet rettet'],
+  },
+  {
+    id: 'F1651n',
+    feilklasse:
+      'sporet har ingen betegnelse når avslaget på forholdet er godtatt etter en ny versjon (MM-U30, KA-U92)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [[" || (spor === 'forhold' && u.forholdAvvist)", '']],
+    mal: ['GT-25: aksepten av et svar'],
+  },
+  {
+    id: 'F3285a',
+    feilklasse:
+      'en eldre påberopelse kan ikke rettes til en dag før det egne varselet (MM-U63, VS-U86 punkt 6)',
+    fil: `${K}/kommandoer/nyttelast.ts`,
+    endringer: [
+      [
+        "const varselet = krav.some((x) => x.id === d.element.id) ? varsler['32.2'] : undefined;",
+        "const varselet = d.element.spor === 'forhold' && krav ? varsler['32.2'] : undefined;",
+      ],
+    ],
+    mal: ['en eldre påberopelse kan rettes til en dag før varselet'],
+  },
+  {
+    id: 'F1058a',
+    feilklasse:
+      'en sakstype skifter navn i både skriveren og leseren, så lagrede saker ikke blir forstått (MM-U43 punkt 1)',
+    fil: `${K}/typer.ts`,
+    endringer: [["= 'krav_om_endringsordre' as const;", "= 'krav_om_eo' as const;"]],
+    mal: ['utledningen sier det samme om sakene som før'],
+  },
+  {
+    id: 'F1058b',
+    feilklasse:
+      'et felt som kan mangle i svaret, blir påkrevd, så svar lagret uten det ikke blir forstått (B-10)',
+    fil: `${K}/format/format.ts`,
+    endringer: [
+      [
+        "['regelversjon', 'virkninger', 'linje', 'sammenfall']",
+        "['regelversjon', 'virkninger', 'linje', 'sammenfall', 'varslingsplikt']",
+      ],
+    ],
+    mal: ['utledningen sier det samme om sakene som før'],
+  },
+  {
+    id: 'F3280l',
+    feilklasse:
+      'posten er ikke lenger bestridt når totalentreprenøren bare er betinget enig i avslaget (EO-U74, GR-U7)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [[' || (siste.e.grunnlag.vilkaar !== null && !u.forholdAvklart)', '']],
+    mal: ['GR-U7: godtar totalentreprenøren avslaget på kravet'],
+  },
+  {
+    id: 'F3280m',
+    feilklasse:
+      'kravet kan tas inn igjen i den samme KOE-en etter at avslaget er godtatt (EO-U74, EO-U59 regel 6)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [
+      ['  if (!mot.length) return null;\n  const staar', '  if (mot) return null;\n  const staar'],
+    ],
+    mal: ['kan ikke tas inn igjen i den samme KOE-en'],
+  },
+  {
+    id: 'F3280n',
+    feilklasse:
+      'to fristposter som erstatter den samme posten, regnes ikke sammen (EO-U73 ledd 2, EO-U59 regel 8)',
+    fil: `${K}/kommandoer/poster.ts`,
+    endringer: [
+      ["x.spor === 'frist' && t.poster.includes(x.id)", "x.spor === 'frist' && x.id === p.id"],
+    ],
+    mal: ['to fristposter som erstatter den samme posten'],
+  },
+  {
+    id: 'F3280o',
+    feilklasse:
+      'kravet om en frist er ikke avslått når byggherren godkjenner dager for en annen (EO-U73 ledd 1, EO-U75)',
+    fil: `${K}/utledning/oppgjoeret.ts`,
+    endringer: [['(beroert.length ? beroert : svarene)', 'svarene']],
+    mal: ['bare posten der byggherren godkjente dager', 'kravet om den ene fristen er avslått'],
+  },
+  {
+    id: 'F3280p',
+    feilklasse: 'byggherren kan svare at en frist uten dager skal bli 0 dager (EO-U73 ledd 2)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [['postene.filter((p) => gjelderFristen(p, f))', 'postene']],
+    mal: ['gjelder bare en frist posten har dager for'],
+  },
+  {
+    id: 'F3280q',
+    feilklasse: 'kravet mot et fradrag bak to avslag regnes for hvert avslag (EO-U63)',
+    fil: `${K}/kommandoer/endringsordre.ts`,
+    endringer: [['erstattesMed([x]).some((id) => bak.has(id))', 'x.id === b.id']],
+    mal: ['erstattes av en post når kravene mot det samlet'],
+  },
+  {
+    id: 'F3280r',
+    feilklasse: 'kravposten uten beløp sier ikke hvilken bestridt post den gjelder (EO-U75)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [['somStaar(iGruppen).length > 1', 'somStaar(iGruppen).length > 9']],
+    mal: ['kravposten uten beløp sier hvilken'],
+  },
+  {
+    id: 'F3280s',
+    feilklasse: 'endringsordren må ta stilling til et krav der avslaget er godtatt (EO-U74)',
+    fil: `${K}/utledning/bestridelsen.ts`,
+    endringer: [['!k.bestrider.every((id) => godtatt.has(id))', 'k']],
+    mal: ['en ny endringsordre omfatter KOE-en uten å ta stilling', 'RT-42'],
   },
 ];
 /** En kopi av arbeidstreet. */

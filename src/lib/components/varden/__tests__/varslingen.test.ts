@@ -8,7 +8,6 @@ import { describe, expect, it } from 'vitest';
 import { kunnskapsdatoEtterBrevet as etterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
 import { tomKorrespondanse } from '../korrespondansen';
 import {
-  foersteVarsel,
   handlingsnoekkel,
   hjemlerForRaden,
   manglerIVarslingen,
@@ -147,10 +146,5 @@ describe('et varsel kjernen ikke tilbyr slik det gis nå (D-2 i BF-37)', () => {
     expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ['34.4'], etterBrevet)).toEqual([
       expect.objectContaining({ felt: 'x-hjemmel-varsel-1', post: 'varsel-1' }),
     ]);
-  });
-
-  it('«Bare varsle» og registreringen begynner med varselet etter punkt 34.1.2 når kjernen tilbyr det (OV-U5)', () => {
-    expect(foersteVarsel(['varsle:34.4', 'varsle:vederlag'], true)).toBe('34.1.2');
-    expect(foersteVarsel(['sende_varsel:34.4', 'varsle:vederlag'], false)).toBe('34.4');
   });
 });

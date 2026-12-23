@@ -24,7 +24,7 @@
     avsluttetAvTe,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { ENDRINGSORDRE, VARSELSPOR, type Spor, type Svar } from '#kjerne/typer.ts';
+  import { ENDRINGSORDRE, VARSELSPOR, type Krav, type Spor, type Svar } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import { page } from '$app/state';
@@ -73,13 +73,13 @@
   import Vederlagskrav from './Vederlagskrav.svelte';
   import Vederlagsvarsel from './Vederlagsvarsel.svelte';
   import {
-    foersteVarsel,
     fraHandlingsnoekkel,
     hjemlerForRaden,
     kanVarsle,
     nyVarselrad,
     startvarsling,
     tilbudteHjemler,
+    type Varslingsvalg,
     type Vederlagsvarselhjemmel,
   } from './vederlagsvarsel';
   import Fristkrav from './Fristkrav.svelte';
@@ -110,11 +110,7 @@
     varsel: new Set(['sende_varsel', 'varsle']),
     krav: new Set(['krav', 'svare_paa_foresporsel']),
   };
-  import {
-    harVarselIUtkastet,
-    startvalg as vederlagskravstart,
-    type Kravvalg,
-  } from './vederlagskrav';
+  import { type Kravvalg } from './vederlagskrav';
   import Korrigering from './Korrigering.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Retting from './Retting.svelte';
@@ -252,6 +248,7 @@
     | { art: 'nyversjon' }
     | { art: 'paaberopelse' }
     | { art: 'vederlagskrav'; fraKorrespondansen?: true }
+    | { art: 'vederlagsvarsel' }
     | { art: 'fristkrav'; fraKorrespondansen?: true }
     | { art: 'korrespondanse' }
     | { art: 'innlegg' }
@@ -337,6 +334,7 @@
     vederlagssvar: tomtSvar,
     fristsvar: tomtFristsvar,
     vederlagskrav: (): Kravvalg | null => null,
+    vederlagsvarsel: (): Varslingsvalg | null => null,
     fristkrav: (): Fristkravvalg | null => null,
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
@@ -399,9 +397,18 @@
   const kanSvarePaaVarselet = (gjelder: string) =>
     kjernesak.handlinger.includes(`svare:${gjelder}`) ||
     kjernesak.handlinger.includes(`revidere:${gjelder}`);
-  // Et utkast til svaret på et varsel en kravpost har tatt opp, kan ikke sendes og teller ikke.
+  /** Kjernen tilbyr et varsel i vederlaget, sendt herfra eller registrert (`kanVarsle`). */
+  const kanVarsleIVederlaget = $derived(
+    Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean)
+  );
+  // Et utkast til svaret på et varsel en kravpost har tatt opp, eller til et varsel kjernen ikke
+  // lenger tilbyr, kan ikke sendes og teller ikke.
   const harUtkast = (s: Spor) =>
-    utkastArbeid[s].some((a) => a.art !== 'varselsvar' || kanSvarePaaVarselet(a.gjelder));
+    utkastArbeid[s].some((a) =>
+      a.art === 'varselsvar'
+        ? kanSvarePaaVarselet(a.gjelder)
+        : a.art !== 'vederlagsvarsel' || kanVarsleIVederlaget
+    );
   const harSvarutkast = (s: Spor) => utkastArbeid[s].some((utkast) => utkast.art === 'svar');
 
   /** Utkastet arbeidet står i: ett per skjema, og for svaret på et varsel ett per varsel. */
@@ -461,12 +468,10 @@
         ],
       nyversjon: FORHOLDET.oppdater,
       paaberopelse: NYSAK.iSaken.tittel,
-      vederlagskrav:
-        utkastene.vederlagskrav?.hva !== 'varsel'
-          ? KRAVTITTEL.vederlag
-          : utkastene.vederlagskrav.varsling?.utenfor
-            ? VEDERLAGSVARSEL.tittelRegistrert
-            : VEDERLAGSVARSEL.tittel,
+      vederlagskrav: KRAVTITTEL.vederlag,
+      vederlagsvarsel: utkastene.vederlagsvarsel?.utenfor
+        ? VEDERLAGSVARSEL.tittelRegistrert
+        : VEDERLAGSVARSEL.tittel,
       fristkrav: KRAVTITTEL.frist,
       korrespondanse: LEGG_TIL.tittel,
       innlegg: utkastene.innlegg?.tittel.trim() || INNLEGGET.tittel,
@@ -702,19 +707,19 @@
     ...(b.avsnitt ? { lenke: { tekst: brevref(b), brev: b } } : {}),
   });
 
-  /** Brevkontrollen for TEs krav i sporet, med forrige krav og svaret på det som relasjoner. */
-  /** `varsel`: brevet har bare varsler og er ikke en ny versjon av kravet (BF-37). */
+  /**
+   * Brevkontrollen for TEs krav i sporet, med forrige krav og svaret på det som relasjoner. Et brev
+   * med bare varsler, fra `skjema` for dem, er ikke en ny versjon av kravet (BF-37).
+   */
   function tilKravkontroll(
     s: Kravspor,
     k: TilBrevkontrollen & Pick<Kontroll, 'vedlegg'>,
-    varsel = false
+    skjema: (typeof kravetI)[Kravspor] | 'vederlagsvarsel' = kravetI[s]
   ) {
-    const kravet = varsel
-      ? undefined
-      : brev.find((b) => b.id === u?.spor[s].gjeldendeKrav?.dokument);
-    const svaret = varsel
-      ? undefined
-      : brev.find((b) => b.id === u?.spor[s].gjeldendeSvar?.dokument);
+    const brevetMed = (x: Krav | Svar | null | undefined) =>
+      skjema === kravetI[s] ? brev.find((b) => b.id === x?.dokument) : undefined;
+    const kravet = brevetMed(u?.spor[s].gjeldendeKrav);
+    const svaret = brevetMed(u?.spor[s].gjeldendeSvar);
     melding = null;
     tilArbeid({
       art: 'kontroll',
@@ -728,7 +733,7 @@
         ...(svaret ? [{ hva: BREVKONTROLL.viserTil, brev: NYVERSJON.viserTilBrev(svaret) }] : []),
       ],
       kvittering: KRAVSKJEMA.kvittering,
-      tilbake: { art: kravetI[s] },
+      tilbake: { art: skjema },
       utkastet: null,
     });
   }
@@ -761,8 +766,6 @@
     if (k.utkastet) tomtUtkast(k.utkastet);
     if (k.tilbake.art === 'varselsvar') tomtVarselsutkast(k.tilbake.gjelder);
     // Utkastet kan ha byttet mellom kravet og varselet siden brevkontrollen ble åpnet.
-    else if (k.tilbake.art === 'vederlagskrav' && k.kommando.type === 'send_varsel')
-      etterVarslene();
     else if (k.tilbake.art === 'fristkrav' && k.kommando.type === 'send_varsel')
       etterFristvarselet();
     else if (erUtkastnavn(k.tilbake.art)) {
@@ -797,7 +800,14 @@
   ) {
     tom(n);
     fjernSkjemautkast(valgt, n);
-    return tilSaken(MOTTATT.forkastet, 'forkastet');
+    // Når et annet utkast står i sporet, sier meldingen hvilket som er forkastet.
+    const tekst =
+      n === 'vederlagsvarsel'
+        ? MOTTATT.varseletForkastet
+        : n === 'vederlagskrav'
+          ? MOTTATT.kravetForkastet
+          : MOTTATT.forkastet;
+    return tilSaken(harUtkast(valgt) ? tekst : MOTTATT.forkastet, 'forkastet');
   }
 
   /**
@@ -941,9 +951,17 @@
       skjema: innlegg,
     },
     vederlagskrav: {
-      // U-1 i BF-37: varselet uten krav står i skjemaet for kravet.
+      noekler: ['krav:vederlag'],
+      aapne: () => aapneUtkast({ art: 'vederlagskrav' }),
+      vises: (a) =>
+        a.art === 'vederlagskrav' &&
+        valgt === 'vederlag' &&
+        kjernesak.handlinger.includes('krav:vederlag'),
+      skjema: vederlagskrav,
+    },
+    vederlagsvarsel: {
+      // U-1 i BF-37: varslene uten krav.
       noekler: [
-        'krav:vederlag',
         'sende_varsel:vederlag',
         'sende_varsel:34.1.3',
         'sende_varsel:34.3.3',
@@ -954,20 +972,16 @@
         'varsle:34.4',
       ],
       aapne: (n) => {
-        if (n !== 'krav:vederlag' && u) {
-          const [type, hjemmel] = fraHandlingsnoekkel(n);
-          vederlagsvarsel(hjemmel, type === 'varsle');
-        }
-        if (n === 'krav:vederlag' && utkastene.vederlagskrav) utkastene.vederlagskrav.hva = 'krav';
-        aapneUtkast({ art: 'vederlagskrav' });
+        const [type, hjemmel] = fraHandlingsnoekkel(n);
+        vederlagsvarsel(hjemmel, type === 'varsle');
+        aapneUtkast({ art: 'vederlagsvarsel' });
       },
       vises: (a) =>
-        a.art === 'vederlagskrav' &&
+        a.art === 'vederlagsvarsel' &&
         valgt === 'vederlag' &&
-        (utkastene.vederlagskrav?.hva === 'varsel'
-          ? Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean)
-          : kjernesak.handlinger.includes('krav:vederlag')),
-      skjema: vederlagskrav,
+        !!utkastene.vederlagsvarsel &&
+        kanVarsleIVederlaget,
+      skjema: vederlagsvarselet,
     },
     fristkrav: {
       // U-13: varselet etter punkt 33.4 alene, i skjemaet for kravet (BF-20 steg 4).
@@ -1076,10 +1090,6 @@
         utkastene.fristkrav = tilKravet(utkastene.fristkrav ?? fristkravstart(u));
       aapneUtkast({ art: 'fristkrav', fraKorrespondansen: true });
     } else {
-      // Varslene i utkastet står; kravet lagt til fylles ut i kravskjemaet (BF-49).
-      const v = utkastene.vederlagskrav;
-      if (v?.hva === 'varsel' && !eldreKrav(u, 'vederlag', lagtTil.valg.korrespondanse.dato))
-        v.hva = 'krav';
       aapneUtkast({ art: 'vederlagskrav', fraKorrespondansen: true });
     }
   }
@@ -1190,23 +1200,19 @@
     return tilSaken(tekst, 'sendt');
   }
   /**
-   * «Bare varsle» i skjemaet for vederlaget (U-1 i BF-37), med en rad for `hjemmel` når skjemaet
-   * ikke har varsler ennå, og som registrering når `registrer`. Utkastet til kravet står.
+   * Skjemaet for varslene i vederlaget alene (U-1 i BF-37), med en rad for `hjemmel` når skjemaet
+   * ikke har varselet, og som registrering når `registrer`. Utkastet er et annet enn utkastet til
+   * kravet, så hvert av dem står til det selv er sendt eller forkastet (#3228).
    */
   function vederlagsvarsel(hjemmel: Vederlagsvarselhjemmel, registrer: boolean) {
-    if (!u) return;
-    const v = utkastene.vederlagskrav ?? vederlagskravstart(u);
-    if (!v.varsling?.rader.length) {
-      utkastene.vederlagskrav = {
-        ...v,
-        hva: 'varsel',
-        varsling: startvarsling(hjemmel, registrer),
-      };
+    const forrige = utkastene.vederlagsvarsel;
+    if (!forrige?.rader.length) {
+      utkastene.vederlagsvarsel = startvarsling(hjemmel, registrer);
       return;
     }
     const varsling = {
-      ...v.varsling,
-      utenfor: registrer ? (v.varsling.utenfor ?? tomKorrespondanse()) : null,
+      ...forrige,
+      utenfor: registrer ? (forrige.utenfor ?? tomKorrespondanse()) : null,
     };
     // Varselet TE åpnet fra handlingene, får en rad når skjemaet ikke har det.
     const tilbudt = tilbudteHjemler(kjernesak.handlinger, registrer);
@@ -1215,26 +1221,13 @@
       hjemlerForRaden(varsling, null, tilbudt).includes(hjemmel)
     )
       varsling.rader = [...varsling.rader, nyVarselrad(varsling, hjemmel)];
-    utkastene.vederlagskrav = { ...v, hva: 'varsel', varsling };
-  }
-  /**
-   * Varslene er sendt, registrert eller forkastet. Har TE skrevet i kravet, står utkastet til
-   * kravet, og ellers forkastes det (U-1 i BF-37). Svaret er `true` når kravet står.
-   */
-  function etterVarslene(): boolean {
-    const v = utkastene.vederlagskrav;
-    const kravet = (x: Kravvalg) =>
-      JSON.stringify([x.poster, x.saerskilt, x.trekkerSaerskilt ?? false, x.forbehold]);
-    if (v && u && (harVarselIUtkastet(v) || kravet(v) !== kravet(vederlagskravstart(u)))) {
-      utkastene.vederlagskrav = { ...v, hva: 'krav', varsling: undefined };
-      return true;
-    }
-    tom('vederlagskrav');
-    fjernUtkast('vederlag', 'vederlagskrav');
-    return false;
+    utkastene.vederlagsvarsel = varsling;
   }
 
-  /** Som `etterVarslene`, for varselet etter punkt 33.4 alene. */
+  /**
+   * Varselet etter punkt 33.4 alene er sendt, registrert eller forkastet. Har TE skrevet i kravet,
+   * står utkastet til kravet, og ellers forkastes det. Svaret er `true` når kravet står.
+   */
   function etterFristvarselet(forkastet = false): boolean {
     const v = utkastene.fristkrav;
     const kravet =
@@ -1554,41 +1547,40 @@
 {/snippet}
 
 {#snippet vederlagskrav(u: Utledning)}
-  {#if utkastene.vederlagskrav?.hva === 'varsel' && utkastene.vederlagskrav.varsling && !lagtTilI('vederlag', 'krav')}
+  <Vederlagskrav
+    {kjernesak}
+    {u}
+    lagtTil={lagtTilI('vederlag', 'krav')}
+    onavbrudd={() => leggTilUtenSkjemaet('vederlag', 'krav')}
+    onendre={tilKorrespondansen}
+    onlagttil={() =>
+      lagtTilKvittering(LEGG_TIL.lagtTil.krav, utkastetStaar('vederlag') ? null : 'vederlag')}
+    bind:valg={utkastene.vederlagskrav}
+    onforkast={() => forkastKravet('vederlag')}
+    onbrevkontroll={(k) => tilKravkontroll('vederlag', k)}
+    onkunnskapsdato={(gjelder) => {
+      melding = null;
+      aapneUtkast({ art: 'kunnskapsdato', gjelder });
+    }}
+  />
+{/snippet}
+
+{#snippet vederlagsvarselet(u: Utledning)}
+  {#if utkastene.vederlagsvarsel}
     <Vederlagsvarsel
       {kjernesak}
       {u}
-      bind:valg={utkastene.vederlagskrav.varsling}
-      onforkast={() => forkastVarselet(etterVarslene())}
-      onbrevkontroll={(k) => tilKravkontroll('vederlag', k, true)}
+      bind:valg={utkastene.vederlagsvarsel}
+      onforkast={() => forkastUtkast('vederlagsvarsel')}
+      onbrevkontroll={(k) => tilKravkontroll('vederlag', k, 'vederlagsvarsel')}
       onregistrert={() => {
-        etterVarslene();
+        tom('vederlagsvarsel');
+        fjernUtkast('vederlag', 'vederlagsvarsel');
         return tilSaken(VEDERLAGSVARSEL.registrert, 'sendt');
       }}
       onkunnskapsdato={(gjelder) => {
         melding = null;
         aapneUtkast({ art: 'kunnskapsdato', gjelder });
-      }}
-    />
-  {:else}
-    <Vederlagskrav
-      {kjernesak}
-      {u}
-      lagtTil={lagtTilI('vederlag', 'krav')}
-      onavbrudd={() => leggTilUtenSkjemaet('vederlag', 'krav')}
-      onendre={tilKorrespondansen}
-      onlagttil={() =>
-        lagtTilKvittering(LEGG_TIL.lagtTil.krav, utkastetStaar('vederlag') ? null : 'vederlag')}
-      bind:valg={utkastene.vederlagskrav}
-      onforkast={() => forkastKravet('vederlag')}
-      onbrevkontroll={(k) => tilKravkontroll('vederlag', k)}
-      onkunnskapsdato={(gjelder) => {
-        melding = null;
-        aapneUtkast({ art: 'kunnskapsdato', gjelder });
-      }}
-      onvarsle={(registrer, hjemmel = foersteVarsel(kjernesak.handlinger, registrer)) => {
-        melding = null;
-        if (hjemmel) vederlagsvarsel(hjemmel, registrer);
       }}
     />
   {/if}
@@ -1759,8 +1751,12 @@
 {#snippet utkastkortene()}
   {#each utkastArbeid[valgt].filter(kanAapnes) as utkast (utkastnoekkel(utkast))}
     <section class="utkastkort" aria-label={SAKEN.utkast}>
-      <h2>{utkasttittel(utkast)}</h2>
-      <Knapp variant="primaer" onclick={() => aapneUtkast(utkast)}>{SAKEN.fortsettUtkastet}</Knapp>
+      <h2 id={`${uid}-utkast-${utkastnoekkel(utkast)}`}>{utkasttittel(utkast)}</h2>
+      <Knapp
+        variant="primaer"
+        aria-describedby={`${uid}-utkast-${utkastnoekkel(utkast)}`}
+        onclick={() => aapneUtkast(utkast)}>{SAKEN.fortsettUtkastet}</Knapp
+      >
     </section>
   {/each}
 {/snippet}

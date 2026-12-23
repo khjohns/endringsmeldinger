@@ -5,7 +5,7 @@
  * regelversjonen; innholdet står i brevet (KA-U10 (opphevet av MM-U50)).
  */
 
-import { kravetIBestridelsen } from './bestridelse.ts';
+import { kravetIBestridelsen, nulletISvaret } from './bestridelse.ts';
 import { opplistet, PARTEN, PARTENS, stor } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
@@ -47,6 +47,7 @@ import {
   kravversjonenPaaDagen,
   sendtFoerGjeldendeSvar,
   varselEtter3412KrevesIkke,
+  svaretSomKanGodtas,
 } from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
 import {
@@ -211,7 +212,7 @@ function kontrollerSvar(
       return avvis('UGYLDIG_VURDERING', `Vurderingene kan ikke regnes ut: ${feil.message}.`);
     throw feil;
   }
-  const sperre = nyttelastI(s.spor).svarsperre(s, krav, p);
+  const sperre = nyttelastI(s.spor).svarsperre(s, krav, p) ?? nulletISvaret(s, krav, u);
   if (sperre) return sperre;
   // #520: et felt som ikke gjelder kategorien, avvises av utregningen før dette. Skrivingen
   // registrerer standpunktene og utregningen for brevet her (#814).
@@ -528,8 +529,10 @@ function kontrollerRettingen(
       ? (varseletFoerGrunnlagsdatoen(d.hjemmel, ny, u) ??
           (d.hjemmel === '32.2' ? varseletEtter322(ny, u, regler) : null))
       : null;
-  // VS-U38: varselet etter § 32.2 kan ikke være senere enn påberopelsen, også etter rettingen.
-  const varselet = d.element.spor === 'forhold' ? u.spor.forhold.varsler['32.2'] : undefined;
+  // VS-U38: varselet etter § 32.2 kan ikke være senere enn påberopelsen, også etter rettingen. En
+  // eldre påberopelse kan være sendt før det, og er da det første varselet (VS-U86 punkt 6, OV-U102).
+  const { krav, varsler } = u.spor.forhold;
+  const varselet = krav.some((x) => x.id === d.element.id) ? varsler['32.2'] : undefined;
   const varslet = varselet ? datoenSomGjelder(u, varselet) : null;
   if (varslet !== null && ny < varslet)
     return avvis(
@@ -944,6 +947,13 @@ function fellesHindre(
   return null;
 }
 
+/** Det i kravet som strider mot bestridelsen eller kravversjonene før (`Sporsnyttelast.kravsperre`). */
+export const kravsperren = (
+  k: Extract<Kommando, { type: 'krav' }>,
+  p: SakenPaaDagen,
+  dag: string
+): Avvisning | null => kravetIBestridelsen(k, p.saken) ?? nyttelastI(k.spor).kravsperre(k, p, dag);
+
 function kravetsNyttelast(
   k: Extract<Kommando, { type: 'krav' }>,
   p: SakenPaaDagen,
@@ -952,8 +962,7 @@ function kravetsNyttelast(
   utdypningKreves: boolean
 ): Avvisning | null {
   const { saken: u, dag: sendt } = p;
-  const sperre =
-    kravetIBestridelsen(k, u) ?? nyttelastI(k.spor).kravsperre(k, p, sendt ?? brevetsDato);
+  const sperre = kravsperren(k, p, sendt ?? brevetsDato);
   if (sperre) return sperre;
   const foerGrunnlaget = erRegistrering(k) ? kravetsDato(k.spor, k.sendt, u) : null;
   if (foerGrunnlaget) return foerGrunnlaget;
@@ -1065,11 +1074,11 @@ function aksepten(
   u: SakenPaaDagen['saken'],
   regler: Regelsett
 ): Avvisning | null {
-  // KA-U1, KT-U1: aksepten gjelder sporets gjeldende svar. En aksept som legges til, gjelder
+  // KA-U88 punkt 7, KA-U92: aksepten gjelder svaret `svaretSomKanGodtas` gir. En aksept som legges til, gjelder
   // svaret som var gjeldende da den ble sendt, og det prøver utledningen (OV-U98).
   // OV-U103: også et svar sendt før byggherrens gjeldende svar.
   const svaretFinnes = u.svar[k.svar]?.svar.spor === k.spor;
-  if (k.sendt !== undefined ? !svaretFinnes : k.svar !== u.spor[k.spor].gjeldendeSvar?.id)
+  if (k.sendt !== undefined ? !svaretFinnes : k.svar !== svaretSomKanGodtas(u, k.spor)?.id)
     return avvis(
       'IKKE_GJELDENDE_SVAR',
       svaretFinnes ? ELDRE_SVAR : 'Aksepten gjelder ikke et svar byggherren har sendt på kravet.'

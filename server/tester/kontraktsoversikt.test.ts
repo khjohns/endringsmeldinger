@@ -101,12 +101,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
     await settWebhooker(felt.prosjekt, felt.catenda_prosjekt, true);
     return { ...felt, bh, te };
   }
+  let kontrakter = 0;
   const settParter = (prosjekt: string, felt: Record<string, unknown> = {}) =>
     kall('sett_kontraktsparter', {
       prosjekt,
       byggherre: 'Byggherren KF',
       totalentreprenor: 'Bygg AS',
-      kontraktsforkortelse: 'LB1',
+      kontraktsforkortelse: `LB${++kontrakter}`,
       ...felt,
     });
 
@@ -146,6 +147,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
       totalentreprenor_representant_navn: 'Ola Prøve',
     });
     await kall('sett_kontraktssum', { prosjekt: k.prosjekt, kontraktssum: 10_000_000 });
+    await kall('sett_dagmulktsatser', {
+      prosjekt: k.prosjekt,
+      satser: '[{"fristtype":"overtakelsesfrist","promille":1,"minstebeloep":3000}]',
+    });
     await kall('sett_kontraktsfrist', {
       prosjekt: k.prosjekt,
       frist_id: null,
@@ -153,11 +158,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
       navn: 'Overtakelse',
       dato: '2027-06-01',
       dagmulktbelagt: true,
-      satsgrunnlag: 'kontraktssum',
-      promille: 1,
-      minstebeloep: 3000,
+      fristtype: 'overtakelsesfrist',
       delens_verdi: null,
-      beloep_per_dag: null,
     });
     const andre = await kontrakt();
 
@@ -177,7 +179,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
       oekonomistatusVedRegistrering: 'aktiv',
       byggherre: 'Byggherren KF',
       totalentreprenoer: 'Bygg AS',
-      kontraktsforkortelse: 'LB1',
+      kontraktsforkortelse: `LB${kontrakter}`,
       kontraktsnavn: 'Totalentreprise',
       websakSaksnummer: '22/2',
       catendaProsjekt: k.catenda_prosjekt,
@@ -191,6 +193,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
       ],
       fristtabell: {
         kontraktssum: 10_000_000,
+        satser: { overtakelsesfrist: { promille: 1, minstebeloep: 3000 }, delfrist: null },
         frister: [
           {
             fristId: 1,
@@ -198,19 +201,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('oversikten over kontraktene', () => {
             navn: 'Overtakelse',
             dato: '2027-06-01',
             dagmulktbelagt: true,
-            satsopplysninger: { grunnlag: 'kontraktssum', promille: 1, minstebeloep: 3000 },
+            fristtype: 'overtakelsesfrist',
+            delensVerdi: null,
             sats: 10_000,
           },
         ],
       },
       antallSaker: 0,
+      harBrev: false,
       mangler: [],
       uregistrert: [],
     });
     // Teamene og fristene følger kontrakten de er registrert på.
     expect(await les(andre.prosjekt)).toMatchObject({
       team: [{ team_id: andre.bh }, { team_id: andre.te }],
-      fristtabell: { kontraktssum: null, frister: [] },
+      fristtabell: {
+        kontraktssum: null,
+        satser: { overtakelsesfrist: null, delfrist: null },
+        frister: [],
+      },
       samleprosjekt: null,
     });
   });

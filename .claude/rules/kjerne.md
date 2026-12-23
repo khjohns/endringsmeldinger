@@ -29,6 +29,27 @@ filene i én push ([orkestreringsskillen](../skills/orkestrering/merge.md#4-merg
 ikke en konflikt i `REGELVERSJON` eller `PROJEKSJONSVERSJON` ved å ta grenens tall: det
 nye tallet må være høyere enn det `main` har.
 
+## De faste journalene
+
+`docs/domenetabell/journalsett/` har saker slik kjernen har skrevet dem, og hver ny utgave
+skal lese dem (#1058). Settet kan bare utvides, og `.github/scripts/journalvakt.py` håndhever det.
+
+- **En sak blir ikke forstått** (`journalsett.test.ts`): rett kjernen, ikke settet. Et felt som
+  skifter navn eller blir påkrevd, må fortsatt kunne leses slik det er lagret.
+- **Et nytt krav til innholdet prøves når brevet sendes**, i `kommandoer/`, og ikke når et lagret
+  brev leses (MM-U43 punkt 8). Leseren og `utledning/kontroller.ts` avviser bare det som gjør
+  at dataene ikke henger sammen.
+- **Utledningen sier noe annet om en sak**: er det meningen, kjør
+  `node kjerne/tester/journalsett.ts --les-paa-nytt`. Skriv i PR-en hvilke saker som leses
+  annerledes, og hvorfor (MM-U60 punkt 12).
+- **En ny form mangler i settet** (`journalsettformene.test.ts`): kjør
+  `node kjerne/tester/journalsett.ts --legg-til <issuenummer>`. Hver PR får sin egen fil.
+- **Settet kan lages på nytt** fram til første ekte sak, for eksempel når formatet endres og de
+  gamle radene ikke skal leses:
+  `node kjerne/tester/journalsett.ts --lag-paa-nytt <issuenummer> "<grunn>"`. Kommandoen fører
+  grunnen i `omstarter.json`. Etter første ekte sak er settet låst av `FOERSTE_EKTE_SAK` i
+  `.github/scripts/migrasjonsvakt.py`.
+
 ## ID-en til en ny feilinnføring
 
 En ny feilinnføring i `kjerne/tester/feilinnfoering.ts` får nummeret til issuet den hører
@@ -88,7 +109,7 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   | `tekst.ts` | `BREVTEKST` (`Sporsbrevtekst` og `Kravsporsbrevtekst`) og standpunktene (`frosset/brevtekst.ts`), `LINJE` (`Sporslinje`, `frosset/linje.ts`) |
   | `utledning.ts` | `KONTROLLER` (`Sporskontroller`, `utledning/kontroller.ts`) |
   | `visning.ts` | `VISNING` (`Sporsvisning`, `utledning/visning.ts`) |
-  | `kommando.ts` | `KRAVFORM` (`Kravform`), `FORUTSETNINGER` (`Sporsforutsetninger`), `NYTTELAST` (`Sporsnyttelast`), `SKRIVING` (`Sporsskriving`), `STANDPUNKTER` (`Sporsstandpunkter`) og `LAG` (`Sporslag`, med `lagI<Sporet>`) i `kommandoer/` |
+  | `kommando.ts` | `KRAVFORM` (`Kravform`), `FORUTSETNINGER` (`Sporsforutsetninger`), `NYTTELAST` (`Sporsnyttelast`), `SKRIVING` (`Sporsskriving`), `STANDPUNKTER` (`Sporsstandpunkter`), `ENIGHETSVEI` (`Sporsenighetsvei`, bare i kravsporene) og `LAG` (`Sporslag`, med `lagI<Sporet>`) i `kommandoer/` |
 
   `ordlyd.ts` fyller ingen felles tabell; ordene leses av `tekst.ts` i sporet. En ny regel i ett
   spor legges i rollefilen og i typen den fyller, ikke som en gren på sporet i den felles

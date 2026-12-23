@@ -66,7 +66,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak og registreringen av prosjekte
       .input('kontraktsteam', kontraktsteamSomJson(kontraktsteamI(o.prosjekt)))
       .batch(
         `DECLARE @sak_id nvarchar(36), @event_id nvarchar(36), @tidsstempel datetime2(3);
-         EXEC koe_api.opprett_sak @format = @format, @data = @data, @kommando_id = @kommando_id,
+         EXEC koe_api.opprett_sak @format = @format, @projeksjonsversjon = 1, @regelversjon = 1,
+           @data = @data, @kommando_id = @kommando_id,
            @kommando_sha256 = @kommando_sha256, @catenda_board_id = NULL,
            @catenda_topic_id = NULL, @catenda_topic_nummer = NULL, @kontraktsteam = @kontraktsteam,
            @sak_id = @sak_id OUTPUT,
@@ -94,12 +95,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak og registreringen av prosjekte
     r()
       .input('prosjekt', o.prosjekt.id)
       .input('team', team(randomUUID(), o.prosjekt.bhTeam))
+      .input('lest', team(o.prosjekt.teTeam, o.prosjekt.bhTeam))
       .execute('koe_drift.sett_kontraktsteam');
   /** De samme kontraktsteamene på nytt, som `sett_kontraktsteam` lager radene for igjen. */
   const sammeTeam = (r: Foresp) =>
     r()
       .input('prosjekt', o.prosjekt.id)
       .input('team', team(o.prosjekt.teTeam, o.prosjekt.bhTeam))
+      .input('lest', team(o.prosjekt.teTeam, o.prosjekt.bhTeam))
       .execute('koe_drift.sett_kontraktsteam');
   /** Et nytt kontraktsteam for byggherren ved siden av de to. */
   const nyttBhTeam = (r: Foresp) =>
@@ -112,6 +115,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en ny sak og registreringen av prosjekte
           { team_id: catendaId(randomUUID()), contract_role: 'BH' },
         ])
       )
+      .input('lest', team(o.prosjekt.teTeam, o.prosjekt.bhTeam))
       .execute('koe_drift.sett_kontraktsteam');
   const eier = () => o.datalag.base.pool.request();
 
