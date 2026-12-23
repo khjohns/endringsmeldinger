@@ -6,6 +6,7 @@
 
 import type { Krav, Kravspor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { valgFraKravet as fristeneFra, type Fristkravvalg, type Fristpostvalg } from './fristkrav';
 import { valgFraKravet as postene, type Kravpostvalg, type Kravvalg } from './vederlagskrav';
 
@@ -26,27 +27,37 @@ const flett = <T>(egen: T, foer: T | undefined, naa: T): T =>
 /**
  * Postene i `egne` med verdiene fra `naa` der TE ikke har rørt dem. En post TE har endret, står
  * også når det nye kravet ikke har den: den tas da med igjen med samme betegnelse (KA-U75).
+ * `foer` har den tomme posten skjemaet åpner med, uten ID, i det første kravet.
  */
 function postrekka<P extends { id: string | null; trukket: boolean }>(
   egne: readonly P[],
   foer: readonly P[],
   naa: readonly P[],
-  roert: (p: P, foer: P | undefined) => boolean,
-  sammen: (p: P, foer: P | undefined, naa: P) => P
+  {
+    roert,
+    sammen,
+    sammeNye = () => false,
+  }: {
+    roert: (p: P, foer: P | undefined) => boolean;
+    sammen: (p: P, foer: P | undefined, naa: P) => P;
+    /** Posten TE har lagt til selv, er den samme som posten i det nye kravet. */
+    sammeNye?: (p: P, naa: P) => boolean;
+  }
 ): P[] {
-  const finn = (poster: readonly P[], id: string | null) =>
-    id === null ? undefined : poster.find((p) => p.id === id);
-  // Den tomme posten skjemaet åpner med i det første kravet, har ingen ID.
-  const tom = foer.find((p) => p.id === null);
+  const foerDen = (p: P) => foer.find((f) => f.id === p.id);
+  const iNaa = (p: P) =>
+    naa.find((n) => n.id !== null && (p.id === null ? sammeNye(p, n) : p.id === n.id));
+  const staar = egne.filter(
+    (p) => !iNaa(p) && !(p.trukket && p.id) && (roert(p, foerDen(p)) || (!p.id && !foerDen(p)))
+  );
   return [
-    ...naa.map((n) => {
-      const p = finn(egne, n.id);
-      return p ? sammen(p, finn(foer, n.id), n) : n;
+    ...naa.flatMap((n) => {
+      const p = egne.find((x) => iNaa(x) === n);
+      // Den tomme posten står bare når ingen andre gjør det.
+      if (n.id === null) return staar.length ? [] : [n];
+      return p ? sammen(p, foerDen(p), n) : [n];
     }),
-    ...egne.filter((p) => {
-      if (p.id === null) return !tom || roert(p, tom);
-      return !finn(naa, p.id) && !p.trukket && roert(p, finn(foer, p.id));
-    }),
+    ...staar,
   ];
 }
 
@@ -63,20 +74,17 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
   const uroertSaerskilt = !v.trekkerSaerskilt && lik(v.saerskilt, foer.saerskilt);
   return {
     ...v,
-    poster: postrekka(
-      v.poster,
-      foer.poster,
-      naa.poster,
-      (p, f) => !f || !lik(utfylt(p), utfylt(f)),
-      (p, f, n) => ({
+    poster: postrekka(v.poster, foer.poster, naa.poster, {
+      roert: (p, f) => !f || !lik(utfylt(p), utfylt(f)),
+      sammen: (p, f, n) => ({
         ...p,
         betegnelse: n.betegnelse,
         beskrivelse: flett(p.beskrivelse, f?.beskrivelse, n.beskrivelse),
         pns: flett(p.pns, f?.pns, n.pns),
         // Oppgjørsformen og beløpene hører sammen.
         ...flett(oppgjoeret(p), f && oppgjoeret(f), oppgjoeret(n)),
-      })
-    ),
+      }),
+    }),
     saerskilt: uroertSaerskilt ? naa.saerskilt : v.saerskilt,
     trekkerSaerskilt: v.trekkerSaerskilt && naa.saerskilt !== null,
   };
@@ -89,36 +97,53 @@ const fristen = (p: Fristpostvalg) => ({
   navn: p.navn,
 });
 
+const sammeFrist = (a: Fristpostvalg, b: Fristpostvalg) => {
+  if (a.frist !== 'annen' || b.frist !== 'annen') return a.frist !== null && a.frist === b.frist;
+  const navnet = (p: Fristpostvalg) => [p.nummer.trim(), p.navn.trim().toLowerCase()];
+  return lik(navnet(a), navnet(b));
+};
+
 const fristkravet = (v: Fristkravvalg, foer: Fristkravvalg, naa: Fristkravvalg): Fristkravvalg => ({
   ...v,
-  frister: postrekka(
-    v.frister,
-    foer.frister,
-    naa.frister,
-    (p, f) => !f || !lik([fristen(p), p.dager], [fristen(f), f.dager]),
-    (p, f, n) => ({
+  frister: postrekka(v.frister, foer.frister, naa.frister, {
+    roert: (p, f) => !f || !lik([fristen(p), p.dager], [fristen(f), f.dager]),
+    sammen: (p, f, n) => ({
       ...p,
-      ...flett(fristen(p), f && fristen(f), fristen(n)),
-      dager: flett(p.dager, f?.dager, n.dager),
-    })
-  ),
+      id: n.id,
+      ...(p.id === null ? fristen(n) : flett(fristen(p), f && fristen(f), fristen(n))),
+      dager: p.id === null && !p.dager.trim() ? n.dager : flett(p.dager, f?.dager, n.dager),
+    }),
+    sammeNye: sammeFrist,
+  }),
 });
 
-/** Utkastet slik det står når et annet krav enn det `bygger` på, er blitt gjeldende. */
+/**
+ * Utkastet slik det står når et annet krav enn det `bygger` på, er blitt gjeldende. For et krav lagt
+ * til, sendt før det siste i sporet, er det kravversjonen det tar utgangspunkt i (OV-U118).
+ */
 function oppdater<V extends Kravgrunnlag>(
   v: V,
   u: Utledning,
   spor: Kravspor,
+  eldre: Eldrekrav | null,
   fra: (krav: Krav | null) => V,
   flettet: (v: V, foer: V, naa: V) => V
 ): V {
-  const naa = u.spor[spor].gjeldendeKrav;
-  if (!naa || naa.id === v.bygger) return v;
+  const naa = utgangspunktet(u, spor, eldre);
+  // Er kravet trukket uten et nytt, står utkastet.
+  if ((naa?.id ?? null) === v.bygger || (!naa && !eldre)) return v;
   const foer = u.spor[spor].krav.find((k) => k.id === v.bygger) ?? null;
-  return { ...flettet(v, fra(foer), fra(naa)), bygger: naa.id, oppdatertMed: naa.id };
+  return {
+    ...flettet(v, fra(foer), fra(naa)),
+    bygger: naa?.id ?? null,
+    oppdatertMed: naa?.id,
+  };
 }
 
-export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning) =>
-  oppdater(v, u, 'vederlag', postene, vederlaget);
-export const oppdatertFristkrav = (v: Fristkravvalg, u: Utledning) =>
-  oppdater(v, u, 'frist', fristeneFra, fristkravet);
+export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekrav | null = null) =>
+  oppdater(v, u, 'vederlag', eldre, postene, vederlaget);
+export const oppdatertFristkrav = (
+  v: Fristkravvalg,
+  u: Utledning,
+  eldre: Eldrekrav | null = null
+) => oppdater(v, u, 'frist', eldre, fristeneFra, fristkravet);

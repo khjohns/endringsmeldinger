@@ -185,7 +185,8 @@
     const k = kategori;
     if (viderekategori(k)) return iGangTekst ? flyt.hindre(iGangTekst) : onneste(k);
     if (!kommando || k === null) return;
-    if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) onlagttil(k);
+    const ferdig = onlagttil;
+    if (await flyt.leggTil(kommando, vedlegg, LEGG_TIL.ikkeLagtTilFeil)) ferdig(k);
   }
 
   const smal = medietreff(SMAL);

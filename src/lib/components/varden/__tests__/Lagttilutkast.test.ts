@@ -307,21 +307,42 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
 
 describe('partens eget utkast når kravet eller svaret lagt til er blitt gjeldende', () => {
   /** Saken i minnet, der kjernen skriver det som legges til. `iDag` er klokka i den. */
-  async function sakenIMinnet(punkt: string, part: Part) {
+  async function sakenIMinnet(
+    punkt: string,
+    part: Part,
+    spor: Spor = 'vederlag',
+    /** Venter før serveren svarer, og feiler lastingen etterpå når den gir `true`. */
+    foerSvaret: () => Promise<boolean | void> = async () => {}
+  ) {
+    let feiler = false;
     const demosak = lagDemosak(finnForloep('BF-01')!, punkt, part);
     const kjernesak = lagKjernesak({
       sakId: demosak.sakId,
       prosjektId: 'demo',
       part,
-      hent: demosak.hent,
-      send: demosak.send,
+      hent: async (...a) => {
+        if (!feiler) return demosak.hent(...a);
+        feiler = false;
+        throw new Error('Saken ble ikke lastet.');
+      },
+      send: async (...a) => {
+        const svar = await demosak.send(...a);
+        feiler = (await foerSvaret()) === true;
+        return svar;
+      },
       lastOppVedlegg: (sak, fil) => demosak.lastOppVedlegg(sak, fil, 'demo'),
     });
     await kjernesak.last();
-    render(Vardensak, { kjernesak, spor: 'vederlag' });
+    render(Vardensak, { kjernesak, spor });
     await screen.findByRole('heading', { level: 1 });
     return { kjernesak, iDag: demosak.klokke().slice(0, 10) };
   }
+
+  const besvar = async () => {
+    for (const navn of [/^Ja$/, /^Fast sum/, /^Hele$/])
+      for (const r of screen.queryAllByRole('radio', { name: navn })) await fireEvent.click(r);
+  };
+  const erBesvart = () => screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked);
 
   it('TEs påbegynte krav følger kravet lagt til, sier hvilket brev det er oppdatert med, og kan sendes (svaret på spørsmål 53 i #1065)', async () => {
     const { iDag } = await sakenIMinnet('bh-har-mottatt-vederlagskravet', 'TE');
@@ -353,27 +374,105 @@ describe('partens eget utkast når kravet eller svaret lagt til er blitt gjelden
 
   it('byggherrens påbegynte svar står for seg, og er et nytt svar når svaret lagt til er gjeldende (svaret på spørsmål 52 i #1065, HF-U29)', async () => {
     const { iDag, kjernesak } = await sakenIMinnet('bh-har-mottatt-vederlagskravet', 'BH');
-    const besvar = async () => {
-      for (const navn of [/^Ja$/, /^Fast sum/, /^Hele$/])
-        for (const r of screen.queryAllByRole('radio', { name: navn })) await fireEvent.click(r);
-    };
     await trykk(/^Svar på kravet/);
     await besvar();
     await til('vederlag');
     await leggTil();
     await fyllUt('Svaret i e-posten.', iDag, LEGG_TIL.merke.svar, 'Byggherren');
     await trykk(LEGG_TIL.gaaVidere);
-    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false);
+    expect(erBesvart()).toBe(false);
     await besvar();
     await trykk(LEGG_TIL.leggTilSvaret);
     await screen.findByText(LEGG_TIL.lagtTil.svar);
     const svaret = kjernesak.utledning!.spor.vederlag.gjeldendeSvar!;
     expect(svaret).not.toBeNull();
     await trykk(FORTSETT);
-    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(true);
+    expect(erBesvart()).toBe(true);
     await trykk(HOVEDLINJER.seBrevet);
     expect(
       await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
     ).toBeTruthy();
+  });
+
+  it('byggherrens påbegynte svar står også når saken ikke ble lastet på nytt etter at svaret ble lagt til', async () => {
+    const { iDag, kjernesak } = await sakenIMinnet(
+      'bh-har-mottatt-vederlagskravet',
+      'BH',
+      'vederlag',
+      async () => true
+    );
+    await trykk(/^Svar på kravet/);
+    await besvar();
+    await til('vederlag');
+    await leggTil();
+    await fyllUt('Svaret i e-posten.', iDag, LEGG_TIL.merke.svar, 'Byggherren');
+    await trykk(LEGG_TIL.gaaVidere);
+    await besvar();
+    await trykk(LEGG_TIL.leggTilSvaret);
+    await screen.findByText(LEGG_TIL.lagtTil.svar);
+    await kjernesak.last();
+    await trykk(FORTSETT);
+    expect(erBesvart()).toBe(true);
+    await trykk(HOVEDLINJER.seBrevet);
+    expect(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    ).toBeTruthy();
+  });
+
+  it('bytter parten spor før serveren svarer, er det utkastet i sporet det ble lagt til i, som er borte', async () => {
+    let svar: (() => void) | null = null;
+    const { iDag } = await sakenIMinnet(
+      'bh-har-mottatt-vederlagskravet',
+      'TE',
+      'vederlag',
+      () => new Promise<void>((ja) => (svar = ja))
+    );
+    await til('frist');
+    await leggTil();
+    await fyllUt('Kravet om fristforlengelse.', iDag, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await til('vederlag');
+    await leggTil();
+    await fyllUt('Kravet om vederlagsjustering.', iDag, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await trykk(LEGG_TIL.leggTilKravet);
+    await til('frist');
+    await vi.waitFor(() => expect(svar).not.toBeNull());
+    svar!();
+    await screen.findByText(LEGG_TIL.lagtTil.krav);
+    expect(screen.getByRole('button', { name: FORTSETT })).toBeInTheDocument();
+    await til('vederlag');
+    expect(screen.queryByRole('button', { name: FORTSETT })).toBeNull();
+  });
+
+  it('en påbegynt endring av korrespondansen står når parten går til et annet spor og fortsetter', async () => {
+    const { iDag } = await sakenIMinnet('bh-har-mottatt-vederlagskravet', 'TE');
+    await leggTil();
+    await fyllUt('Kravet i e-posten.', iDag, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await trykk(LEGG_TIL.endre);
+    await fireEvent.input(beskrivelsen(), { target: { value: 'Rettet beskrivelse.' } });
+    await til('frist');
+    await til('vederlag');
+    await trykk(FORTSETT);
+    expect(beskrivelsen()).toHaveValue('Rettet beskrivelse.');
+    await trykk(LEGG_TIL.gaaVidere);
+    kravetLeggesTil();
+  });
+
+  it('et varsel om fristforlengelse TE ikke har fylt ut, står ikke når kravet er lagt til', async () => {
+    const { iDag } = await sakenIMinnet('bh-har-mottatt-vederlagskravet', 'TE', 'frist');
+    await trykk('Send varsel om fristforlengelse');
+    await til('frist');
+    await leggTil();
+    await fyllUt('Kravet om fristforlengelse.', iDag, LEGG_TIL.merke.krav);
+    await trykk(LEGG_TIL.gaaVidere);
+    await radio(/^2 Overtakelse/);
+    await fireEvent.input(screen.getByLabelText('Antall dager du krever'), {
+      target: { value: '12' },
+    });
+    await trykk(LEGG_TIL.leggTilKravet);
+    await screen.findByText(LEGG_TIL.lagtTil.krav);
+    expect(screen.queryByRole('button', { name: FORTSETT })).toBeNull();
   });
 });

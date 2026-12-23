@@ -171,7 +171,7 @@
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'vederlag', lagtTil?.dato));
   // svelte-ignore state_referenced_locally
-  valg = valg === null ? startvalg(u, eldre) : lagtTil ? valg : oppdatertVederlagskrav(valg, u);
+  valg = valg === null ? startvalg(u, eldre) : oppdatertVederlagskrav(valg, u, eldre);
   const v = $derived(valg!);
 
   // U-3 i BF-51: det første kravet i sporet sier det i linjene under brevtittelen.

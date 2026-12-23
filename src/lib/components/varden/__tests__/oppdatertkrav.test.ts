@@ -184,4 +184,19 @@ describe('det påbegynte fristkravet', () => {
     tomt.frister[0]!.frist = 'annen';
     expect(fristene(oppdatertFristkrav(tomt, u(naa))).map((f) => f[1])).toEqual(['Tett bygg']);
   });
+
+  it('en frist TE har lagt til selv, og som også er i det nye kravet, står én gang med dagene TE har skrevet', () => {
+    const naa = frist(foer, [
+      { id: f1, navn: 'Tett bygg', dager: 10 },
+      { id: f2, navn: 'Ferdigstillelse', dager: 20 },
+      { navn: 'Prøvedrift', dager: 5 },
+    ]);
+    const v = fristvalg(u(foer));
+    v.frister.push({ ...nyFristpost(), frist: 'annen', navn: 'Prøvedrift', dager: '8' });
+    v.begrunnelse = 'Min begrunnelse.';
+    const ny = oppdatertFristkrav(v, u(naa));
+    const f3 = innholdIFristen(u(naa).spor.frist.gjeldendeKrav!).frister[2]!.id;
+    expect(fristene(ny)[2]).toEqual([f3, 'Prøvedrift', '8']);
+    expect(ny.frister).toHaveLength(3);
+  });
 });

@@ -138,9 +138,7 @@
   // OV-U118: et krav lagt til, sendt før det siste i sporet, tar utgangspunkt i kravversjonen før det.
   const eldre = $derived(eldreKrav(u, 'frist', lagtTil?.dato));
   const utgangspunkt = $derived(utgangspunktet(u, 'frist', eldre));
-  valg = untrack(() =>
-    !valg ? startvalg(u, eldre) : lagtTil ? valg : oppdatertFristkrav(valg, u)
-  );
+  valg = untrack(() => (valg ? oppdatertFristkrav(valg, u, eldre) : startvalg(u, eldre)));
   const v = $derived(valg!);
 
   const tabell = $derived(kjernesak.kontraktsfrister ?? []);

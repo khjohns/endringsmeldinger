@@ -22,6 +22,7 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
+import { startvalg } from '../vederlagskrav';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
@@ -294,6 +295,19 @@ describe('vederlagskravet sendt før det siste kravet i sporet (OV-U118, OV-U119
     await trykk(vederlaget);
     await fireEvent.click(utkastet(/^Krav om vederlagsjustering$/));
     expect(betegnelsene()).toEqual(['P1 Riving i neste krav', 'P3 Montering']);
+  });
+
+  it('et krav som legges til, følger TEs eget krav sendt mens utkastet sto (code-review på #3342)', async () => {
+    const { kjernesak } = await saken(medVederlagskravene);
+    render(Vederlagskrav, {
+      kjernesak,
+      u: kjernesak.utledning!,
+      lagtTil: korrespondansen('2026-10-20'),
+      valg: startvalg(utledJournal(medFoersteVederlagskrav, KJERNE)),
+      onbrevkontroll: ingenKontroll,
+      onforkast: () => {},
+    });
+    expect(betegnelsene()).toEqual(['P1 Riving', 'P3 Montering']);
   });
 
   it('et krav lagt til, sendt etter det siste, følger gjeldende krav som før', async () => {
