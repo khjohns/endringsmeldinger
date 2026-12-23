@@ -13,6 +13,7 @@
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     iKjedenTil,
+    innsigelsenGjelderIkke,
     varseletFoerBrevet,
     type VarseletAlene,
   } from '#lib/kjernesak/vederlagskrav.ts';
@@ -48,6 +49,7 @@
     varseletRammer,
   } from './svarskjema';
   import {
+    gjelderIkkeTekst,
     grunntekst,
     HANDLINGENE,
     leselinjene,
@@ -282,13 +284,17 @@
   });
 
   /** Svaret på kravposten, etter standpunktet før (MM-U50). */
-  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) =>
-    leselinjene(
+  const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) => {
+    const annen = innsigelsenGjelderIkke(u, f.brev.id).get(p.id);
+    return leselinjene(
       f.linjer,
       p,
       VEDERLAGET.lagetVilkaar,
-      varseletFoerBrevet(u, p, f.brev.id)?.iTide === false
+      varseletFoerBrevet(u, p, f.brev.id)?.iTide === false,
+      true,
+      annen ? gjelderIkkeTekst(brevet(u, annen)!, p.betegnelse) : null
     );
+  };
   // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
   const virkninger: string[] = [];
 </script>

@@ -137,12 +137,13 @@ export const SKJEMA = haerdet({
       `Du har gjort gjeldende i ${brevref(b)} at varselet ${innsigelsesordene(hjemmel)} for`,
     kravposter: (navn: string[]) => oppramset(navn),
     spoersmaal: (post: string) => `Gjelder innsigelsen også ${post}?`,
-    ja: (hjemmel: SvarbarVarselhjemmel, post: string) =>
-      hjemmel === '34.4'
-        ? `Ja, varselet ble ikke gitt eller kom for sent for ${post}`
-        : `Ja, varselet kom for sent for ${post}`,
+    // Varselet er alltid registrert her, så svaret sier bare «kom for sent» (VS-U121).
+    ja: (post: string) => `Ja, varselet kom for sent for ${post}`,
     nei: (post: string) => `Nei, innsigelsen gjelder ikke ${post}`,
-    mangler: (post: string) => `Velg om innsigelsen også gjelder ${post}.`,
+    mangler: 'Velg om innsigelsen også gjelder kravposten.',
+    /** Svaret i et tidligere brev, når byggherren svarer på nytt. */
+    gjaldtIkke: (b: Brevref, post: string) =>
+      `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,
   },
   // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
   varseletITideFoer: (b: Brevref) => `Du har godkjent i ${brevref(b)} at varselet kom i tide.`,

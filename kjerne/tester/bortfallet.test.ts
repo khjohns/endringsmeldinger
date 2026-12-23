@@ -13,7 +13,7 @@ import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.t
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import { avsluttetAvTe, kanInngaaIEo, venterPaaSvar } from '../utledning/predikater.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
+import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { telling } from '../utledning/telling.ts';
 import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
@@ -441,6 +441,21 @@ describe('saken er åpen så lenge noe står (OV-U147)', () => {
     s.send('TE', PAABEROPELSE);
     s.send('TE', varselet);
     expect(tilstanden(s)).toEqual(aapen);
+  });
+
+  it('påberopelsen før aksepten står til dagen forholdet påberopes på nytt, og innsigelsen etter § 32.2 leses med den til da (OV-U144 punkt 3 og 4, OV-U146 punkt 2)', () => {
+    const s = sakMedKrav();
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt', false)] });
+    s.send('TE', aksepten(s, 'forhold'));
+    enDagTil(s);
+    const dagen = s.journal.at(-1)!.tidsstempel.slice(0, 10);
+    enDagTil(s);
+    const paaDagen = () =>
+      innsigelseneFoer(sakenPaaDagen(s.u(), dagen), 'forhold').map((i) => i.hjemmel);
+    expect(paaDagen(), 'forutsetning: før forholdet er påberopt på nytt').toEqual(['32.2']);
+    s.send('TE', PAABEROPELSE);
+    expect(paaDagen()).toEqual(['32.2']);
+    expect(innsigelseneFoer(sakenNaa(s.u()), 'forhold'), 'nå').toEqual([]);
   });
 
   it('SL-34: et varsel sendt etter aksepten og lagt til, åpner saken med datoen det ble sendt', () => {

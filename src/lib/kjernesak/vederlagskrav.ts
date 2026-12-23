@@ -275,22 +275,28 @@ const svaretIBrevet = (u: Utledning, dokument: string): Svar | undefined =>
     .find((s) => s.dokument === dokument);
 
 /**
- * Kravpostene svaret sier at innsigelsen for en annen kravpost ikke gjelder (VS-U132 punkt 3), lest av
- * saken slik den var da brevet ble laget (MM-U50).
+ * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder
+ * (VS-U132 punkt 3), med brevet innsigelsen står i, lest av saken slik den var da brevet ble laget
+ * (MM-U50).
  */
-export function innsigelsenGjelderIkke(u: Utledning, svar: Svar): ReadonlySet<string> {
-  const iTide = svar.standpunkter.flatMap((x) =>
+export function innsigelsenGjelderIkke(
+  u: Utledning,
+  dokument: string
+): ReadonlyMap<string, string> {
+  const svar = svaretIBrevet(u, dokument);
+  const iTide = (svar?.standpunkter ?? []).flatMap((x) =>
     x.art === 'rettidighet' && x.iTide && erKravpostvarselhjemmel(x.hjemmel) ? [x.gjelder] : []
   );
-  const i = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === svar.dokument);
+  const i = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokument);
   const brevet = u.journal[i];
-  if (!iTide.length || brevet?.art !== 'dokument') return new Set();
+  if (!svar || !iTide.length || brevet?.art !== 'dokument') return new Map();
   const foer = utledKravOmEndringsordre(u.journal.slice(0, i), KJERNE.regler);
   const sendt = datoForDokumentet(brevet.dokument.opplysninger, 'sendt')?.dato ?? null;
-  const uavklarte = new Set(
-    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), svar.gjelder).map((x) => x.gjelder)
+  return new Map(
+    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), svar.gjelder)
+      .filter((x) => iTide.includes(x.gjelder))
+      .map((x) => [x.gjelder, x.dokument])
   );
-  return new Set(iTide.filter((id) => uavklarte.has(id)));
 }
 
 /** Hvorfor en innsigelse ikke står mot kravposten den gjaldt, med brevet det følger av. */

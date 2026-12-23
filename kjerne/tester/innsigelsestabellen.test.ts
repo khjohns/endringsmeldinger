@@ -1,6 +1,6 @@
 /**
  * Innsigelsen mot ett varsel for flere kravposter (VS-U132 og VS-U133). Hver test er en rad i
- * beslutningstabellen IV-34 til IV-82 i `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md`.
+ * beslutningstabellen IV-34 til IV-83 i `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md`.
  * Utfallet prøves mot raden for både fasiten (`innsigelsesfasit.ts`) og kjernen. Rader med en
  * henvisning kjernen ikke tar imot ennå (#3347), prøver bare fasiten.
  */
@@ -543,6 +543,17 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.krav(med('P2', 'P3', 'P1'));
     f.krav(med('P2', 'P3'));
     f.gir({ P2: IKKE, P3: maa });
+  });
+
+  it('IV-83: byggherren svarer også bare på varselet etter trekket, og P1 og P2 kommer i neste versjon', () => {
+    const { f, staar } = trukket();
+    const senere = { staar: f.svarPaaVarselet() };
+    f.krav(med('spunting'));
+    f.gir({ spunting: senere });
+    expect(f.vises(), 'innsigelsen i svaret på kravet').toBe(true);
+    f.krav(med('spunting', 'P1', 'P2'));
+    f.gir({ spunting: senere, P1: staar, P2: senere });
+    expect(f.vises()).toBe(false);
   });
 
   it('IV-79: innsigelsen i svaret bare på varselet er gitt opp for alle kravpostene', () => {

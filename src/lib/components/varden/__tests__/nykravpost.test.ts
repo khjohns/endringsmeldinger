@@ -1,0 +1,276 @@
+/**
+ * Byggherren har gjort innsigelse mot varselet for P1, og en ny kravpost viser til det samme varselet
+ * (VS-U132, VS-U133, #3324). Skjemaet spør om innsigelsen også gjelder den, og svaret, visningen av svaret og
+ * linja i «Varsler og datoer» sier det byggherren har svart. Radene er IV-34 til IV-83 i
+ * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md`.
+ */
+
+import '@testing-library/jest-dom/vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { dokumenterI } from '#kjerne/format/leser.ts';
+import type { Part } from '#kjerne/typer.ts';
+import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  HJEMLER,
+  type Hjemmel,
+  idene,
+  kravet,
+  medVarsler,
+  type Sak,
+  type Standpunkt,
+  svaretPaaKravet,
+} from '#kjerne/tester/innsigelsessak.ts';
+import type { TilBrevkontrollen } from '../Brevkontroll.svelte';
+import type { Korrespondansevalg } from '../korrespondansen';
+import { brevene } from '../lesing';
+import Vardensak from '../Vardensak.svelte';
+import Varselsvar from '../Varselsvar.svelte';
+import VarslerOgDatoer from '../VarslerOgDatoer.svelte';
+import Vederlagssvar from '../Vederlagssvar.svelte';
+
+afterEach(cleanup);
+
+/** Innsigelsen mot P1 står i brev 4, og P2 er ny i brev 5 med det samme varselet (IV-34). */
+function medNyKravpost(hjemmel: Hjemmel) {
+  const { s, varsler } = medVarsler(hjemmel);
+  const krav = (nye: number) => {
+    const ider = s.u().spor.vederlag.gjeldendeKrav ? idene(s) : [];
+    s.send(
+      'TE',
+      kravet(hjemmel, [
+        ...ider.map((id) => ({ id })),
+        ...Array.from({ length: nye }, () => ({ varsel: varsler[0] })),
+      ])
+    );
+  };
+  const svarer = (...standpunkter: Standpunkt[]) => {
+    const { gjeldendeSvar } = s.u().spor.vederlag;
+    const kommando = svaretPaaKravet(s, standpunkter);
+    s.send(
+      'BH',
+      gjeldendeSvar
+        ? { type: 'revisjon', erstatter: gjeldendeSvar.id, svar: (kommando.svar as unknown[])[0] }
+        : kommando
+    );
+  };
+  krav(1);
+  svarer('for sent');
+  krav(1);
+  return { s, varsler, krav, svarer };
+}
+
+async function kjernesaken(s: Sak, part: Part) {
+  const kjernesak = lagKjernesak({
+    sakId: SAK,
+    prosjektId: 'p-1',
+    part,
+    hent: async () => ({
+      versjon: s.journal.at(-1)!.versjon,
+      part,
+      visning: null as never,
+      journal: s.journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+    }),
+  });
+  await kjernesak.last();
+  return kjernesak;
+}
+
+const EPOSTEN: Korrespondansevalg = {
+  type: 'e_post',
+  sendemaate: null,
+  dato: '',
+  vedlegg: [],
+  beskrivelse: 'Svar på kravet',
+};
+
+/** Svarskjemaet der P1 er besvart og P2 er åpen, i et svar fra løsningen eller et som legges til. */
+async function svarskjemaet(s: Sak, hjemmel: Hjemmel, lagtTil = false) {
+  const kjernesak = await kjernesaken(s, 'BH');
+  const sendt: TilBrevkontrollen[] = [];
+  render(Vederlagssvar, {
+    kjernesak,
+    u: kjernesak.utledning!,
+    onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
+    onforkast: () => {},
+    ...(lagtTil
+      ? {
+          lagtTil: { ...EPOSTEN, dato: s.journal.at(-1)!.tidsstempel.slice(0, 10) },
+          onendre: () => {},
+          onlagttil: () => {},
+        }
+      : {}),
+  });
+  const godta = async () => {
+    await fireEvent.click(
+      screen.getAllByRole('radio', { name: /^(Regningsarbeid|Enhetspriser), krevd/ })[0]!
+    );
+    if (hjemmel === '34.3.3') await radio('Godtar justeringen');
+  };
+  await godta();
+  await fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
+  await godta();
+  return { sendt };
+}
+
+const radio = (navn: string | RegExp) =>
+  fireEvent.click(screen.getAllByRole('radio', { name: navn }).at(-1)!);
+const valget = () => screen.getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
+const seBrevet = () =>
+  fireEvent.click(screen.getAllByRole('button', { name: 'Se brevet før sending' })[0]!);
+const punktene = () => tekst(screen.getByRole('region', { name: 'Punktene i brevet' }));
+const tekst = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
+const ORDENE = { '34.3.3': 'kom for sent', '34.4': 'ikke ble gitt eller kom for sent' } as const;
+const JA = 'Ja, varselet kom for sent for P2';
+const NEI = 'Nei, innsigelsen gjelder ikke P2';
+
+const brevteksten = (s: Sak) =>
+  [...dokumenterI(s.u().journal)]
+    .at(-1)!
+    .brevtekst!.map((a) => a.laast)
+    .join('\n')
+    .replace(/\u00a0/g, ' ');
+
+describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (hjemmel) => {
+  it('uten et valg sendes ikke svaret, og feilmeldingen sier hva som mangler', async () => {
+    const { sendt } = await svarskjemaet(medNyKravpost(hjemmel).s, hjemmel);
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(valget()).toHaveAccessibleDescription(
+      expect.stringContaining('P2: Velg om innsigelsen også gjelder kravposten.')
+    );
+  });
+
+  it('svaret «ja» gjør innsigelsen gjeldende for P2 i brevet', async () => {
+    const { s } = medNyKravpost(hjemmel);
+    const { sendt } = await svarskjemaet(s, hjemmel);
+    await radio(JA);
+    expect(punktene()).toContain(
+      `Du gjør gjeldende at varselet etter punkt ${hjemmel} for P2 kom for sent`
+    );
+    await seBrevet();
+    expect(sendt[0]!.kommando).toMatchObject({
+      svar: [
+        { vurderinger: { kravposter: [{ varslet_i_tide: false }, { varslet_i_tide: false }] } },
+      ],
+    });
+  });
+
+  it('svaret «nei» sier i brevet at innsigelsen ikke gjelder P2, og ikke at den er gitt opp (VS-U132 punkt 3)', async () => {
+    const { s } = medNyKravpost(hjemmel);
+    const { sendt } = await svarskjemaet(s, hjemmel);
+    await radio(NEI);
+    expect(punktene()).toContain('Innsigelsen i brev 4 gjelder ikke P2');
+    expect(punktene()).not.toMatch(/gir opp|kom i tide/);
+    await seBrevet();
+    s.send('BH', sendt[0]!.kommando as Parameters<Sak['send']>[1]);
+    expect(brevteksten(s)).toMatch(/Byggherrens innsigelse i .* gjelder ikke P2/);
+  });
+
+  it('i et svar som legges til, kan byggherren si at svaret ikke sier noe om varselet (VS-U132 punkt 4)', async () => {
+    const { s } = medNyKravpost(hjemmel);
+    await svarskjemaet(s, hjemmel, true);
+    const [ja, nei, taus] = within(valget()).getAllByRole('radio');
+    expect(
+      [ja!, nei!, taus!].map((x) => [tekst(x.closest('label')!), (x as HTMLInputElement).checked])
+    ).toEqual([
+      [JA, false],
+      [NEI, false],
+      ['Svaret sier ikke noe om varselet', false],
+    ]);
+    await fireEvent.click(taus!);
+    expect(punktene()).toContain('Svaret sier ikke noe om varselet');
+    expect(punktene()).not.toContain('gjelder ikke P2');
+  });
+
+  it.each(['TE', 'BH'] as const)(
+    'etter «nei» sier siden for vederlaget at innsigelsen ikke gjelder P2, og ikke at den er gitt opp, for %s',
+    async (part) => {
+      const { s, svarer } = medNyKravpost(hjemmel);
+      svarer('for sent', 'i tide');
+      render(Vardensak, { kjernesak: await kjernesaken(s, part), spor: 'vederlag' });
+      await vi.waitFor(() =>
+        expect(document.body).toHaveTextContent(/Byggherrens innsigelse i .* gjelder ikke P2\./)
+      );
+      expect(document.body).not.toHaveTextContent(/gir opp innsigelsen/i);
+    }
+  );
+
+  it('i neste svar sier skjemaet at innsigelsen ikke gjelder P2, og ikke at varselet er godkjent (MM-U50)', async () => {
+    const { s, svarer, krav } = medNyKravpost(hjemmel);
+    svarer('for sent', 'i tide');
+    krav(0);
+    await svarskjemaet(s, hjemmel);
+    expect(screen.queryByRole('group', { name: 'Gjelder innsigelsen også P2?' })).toBeNull();
+    expect(document.body).not.toHaveTextContent('Du har godkjent i brev 6 at varselet kom i tide.');
+    if (hjemmel === '34.3.3')
+      expect(
+        screen.getByText('Du har svart i brev 6 at innsigelsen ikke gjelder P2.')
+      ).toBeInTheDocument();
+  });
+
+  it('etter «nei» sier svarene fra forrige brev det samme når byggherren svarer på et nytt varsel (MM-U50)', async () => {
+    const { s, svarer } = medNyKravpost(hjemmel);
+    svarer('for sent', 'i tide');
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Pumping' }] });
+    const kjernesak = await kjernesaken(s, 'BH');
+    render(Varselsvar, {
+      kjernesak,
+      u: kjernesak.utledning!,
+      varselet: varseletSvaretPaa(
+        kjernesak.utledning!,
+        s.u().spor.vederlag.kravpostvarsler.at(-1)!.id
+      )!,
+      onbrevkontroll: () => {},
+      onforkast: () => {},
+    });
+    const svarene = tekst(screen.getByRole('region', { name: /^Svarene på kravet i brev/ }));
+    expect(svarene).toContain('Innsigelsen i brev 4 gjelder ikke P2');
+    expect(svarene).not.toMatch(/Gir opp|i tide/);
+  });
+
+  describe('linja i «Varsler og datoer»', () => {
+    const linja = (s: Sak) => {
+      const u = s.u();
+      const { container } = render(VarslerOgDatoer, { u, alle: brevene(u), spor: 'vederlag' });
+      return [...container.querySelectorAll('li')]
+        .map(tekst)
+        .filter((x) => x.includes('gjorde gjeldende'));
+    };
+
+    it('sier at byggherren ikke har tatt stilling for P2, til byggherren svarer', () => {
+      const { s, svarer } = medNyKravpost(hjemmel);
+      expect(linja(s)).toEqual([
+        expect.stringMatching(
+          new RegExp(
+            `Byggherren gjorde gjeldende i brev 4 at varselet etter punkt ${hjemmel} ${ORDENE[hjemmel]} For kravpost: P1 Arbeid 1 Byggherren har ikke tatt stilling til om innsigelsen også gjelder P2$`
+          )
+        ),
+      ]);
+      cleanup();
+      svarer('for sent', 'i tide');
+      expect(linja(s)).toEqual([]);
+    });
+
+    it('sier det for P3 når innsigelsen er gitt opp for P1 og gjelder P2 (IV-74)', () => {
+      const { s, krav, svarer } = medNyKravpost(hjemmel);
+      svarer('for sent', 'for sent');
+      svarer('i tide', 'for sent');
+      krav(1);
+      const [linjen, ...andre] = linja(s);
+      expect(andre).toEqual([]);
+      expect(linjen).toMatch(
+        /Byggherren har ikke tatt stilling til om innsigelsen også gjelder P3$/
+      );
+      expect(linjen).not.toContain('ingen andre kravposter viser til varselet');
+    });
+  });
+});

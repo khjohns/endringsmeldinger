@@ -38,7 +38,7 @@ const OENSKET = { enhetspriser: 'Enhetspriser', regningsarbeid: 'Regningsarbeid'
 
 const standpunktrad = haerdet(
   (
-    { standpunkt: s, brev, gjelderIkke }: Svarlaget['standpunkter'][number],
+    { standpunkt: s, brev }: Svarlaget['standpunkter'][number],
     poster: readonly Posten[]
   ): Standpunktrad | null => {
     const post = poster.find((p) => p.kravpost && 'gjelder' in s && p.kravpost.id === s.gjelder);
@@ -53,9 +53,8 @@ const standpunktrad = haerdet(
             : `Varselet etter ${hjemmel}${forPosten}`;
         return {
           tema: brev ? `${tema}, ${brevref(brev)}` : tema,
-          standpunkt: gjelderIkke
-            ? 'Innsigelsen gjelder ikke'
-            : s.hjemmel === '34.4'
+          standpunkt:
+            s.hjemmel === '34.4'
               ? s.iTide
                 ? 'Gir opp innsigelsen'
                 : 'Ikke gitt eller for sent'

@@ -57,9 +57,15 @@
     hjemmel: SvarbarVarselhjemmel;
     /**
      * Byggherrens siste standpunkt til varselet før svaret, med brevet det står i, og om
-     * innsigelsen etter § 34.4 der var at varselet ikke ble gitt (`ikkeGitt`).
+     * innsigelsen etter § 34.4 der var at varselet ikke ble gitt (`ikkeGitt`). `gjaldtIkke` er
+     * betegnelsen på kravposten når brevet sa at innsigelsen for en annen ikke gjelder den (VS-U132 punkt 3).
      */
-    foer: { iTide: boolean; brev: Brevref | null; ikkeGitt: boolean } | null;
+    foer: {
+      iTide: boolean;
+      brev: Brevref | null;
+      ikkeGitt: boolean;
+      gjaldtIkke?: string | null;
+    } | null;
     /**
      * Brevet innsigelsen sto i først, navnet på kravpostene den er gjort gjeldende for, og betegnelsen
      * på denne.
@@ -93,6 +99,13 @@
   } = $props();
 
   const staar = $derived(foer?.iTide === false);
+  const sagtFoer = $derived(
+    foer?.brev
+      ? foer.gjaldtIkke
+        ? SKJEMA.uavklart.gjaldtIkke(foer.brev, foer.gjaldtIkke)
+        : SKJEMA.varseletITideFoer(foer.brev)
+      : undefined
+  );
   const beskrivelsen = $derived(`${overskrift} ${varselId}-standpunkt`);
   const egetPunkt = $derived(vis !== 'begge');
   const varselvalget = $derived(SKJEMA.varselvalget(hjemmel));
@@ -171,7 +184,7 @@
     lett
     stablet
     valg={[
-      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(hjemmel, x.post) },
+      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(x.post) },
       { verdi: 'nei', tekst: SKJEMA.uavklart.nei(x.post) },
       ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
     ]}
@@ -234,7 +247,7 @@
           spoersmaal={varselvalget.spoersmaal}
           valgfri={varselValgfri}
           feil={varselFeil}
-          hjelp={foer?.brev ? SKJEMA.varseletITideFoer(foer.brev) : undefined}
+          hjelp={sagtFoer}
           beskrevetAv={ogsaa3412 ? `${varselId}-hjelp` : beskrevetAvVarselet}
           valg={[
             { verdi: true, tekst: SKJEMA.ja },

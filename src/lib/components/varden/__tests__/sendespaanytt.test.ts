@@ -301,6 +301,7 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
           paaVarselet,
           send,
           svarPaaKravet,
+          linjene,
           aarsakene,
           krav: () => send(navn.map((n) => ({ navn: n }))),
         };
@@ -346,16 +347,21 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
         ]);
       });
 
-      it('står ikke når en tidligere innsigelse mot det samme varselet står mot en kravpost (VS-U96 punkt 6, VS-U132)', () => {
-        const { s, paaVarselet, krav, send, svarPaaKravet, aarsakene } = medKravposter('34.4', [
-          'Graving',
-        ]);
+      it('står for innsigelsen i svaret på kravet når bare en ny kravpost er med, også når byggherren etterpå svarte bare på varselet (IV-83, VS-U132 punkt 5)', () => {
+        const { s, paaVarselet, krav, send, svarPaaKravet, linjene, aarsakene } = medKravposter(
+          '34.4',
+          ['Graving']
+        );
         krav();
-        svarPaaKravet(false);
+        const foerste = svarPaaKravet(false);
         s.send('TE', TREKKET);
         paaVarselet();
         send([{ navn: 'Spunting' }]);
-        expect(aarsakene()).toEqual([]);
+        const nyttKrav = s.u().spor.vederlag.gjeldendeKrav!.dokument;
+        expect(linjene().map((l) => [l.brev.id, l.kravposter])).toEqual([
+          [foerste, ['P1 Graving']],
+        ]);
+        expect(aarsakene()).toEqual([[['ikke_med', null, nyttKrav]]]);
       });
     });
   });

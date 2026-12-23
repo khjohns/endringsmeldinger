@@ -22,7 +22,6 @@ import { postenISvaret } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Avsnitt, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { alleKravene } from '#lib/kjernesak/kontekst.svelte.ts';
-import { innsigelsenGjelderIkke } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Brevet, Brevref } from './lesing';
 
 /**
@@ -66,13 +65,7 @@ export interface Svarlaget {
    * innsigelsen bare rammer kravposten standpunktet gjelder (`vilkaaretFor`, OV-U117), uten
    * beregningsregelen, som står ved posten (svar A 24.11 i #2242).
    */
-  standpunkter: {
-    standpunkt: Standpunkt;
-    brev: Brevref | null;
-    vilkaar?: Vilkaaret;
-    /** Innsigelsen mot varselet for en annen kravpost gjelder ikke denne (VS-U132 punkt 3). */
-    gjelderIkke?: boolean;
-  }[];
+  standpunkter: { standpunkt: Standpunkt; brev: Brevref | null; vilkaar?: Vilkaaret }[];
 }
 
 /**
@@ -181,7 +174,6 @@ export function lageneISvaret(
     );
     return h?.art === 'dokument' ? brev(h.dokument.id) : null;
   };
-  const gjelderIkke = innsigelsenGjelderIkke(u, svar);
   const lagene: Svarlaget[] = Array.from({ length: antall }, (_, i) => {
     const lag = i + 1;
     return {
@@ -197,7 +189,6 @@ export function lageneISvaret(
         .map((x) => ({
           standpunkt: x,
           brev: x.art === 'rettidighet' && 'gjelder' in x ? paaberopt(x.gjelder) : null,
-          ...(x.art === 'rettidighet' && gjelderIkke.has(x.gjelder) ? { gjelderIkke: true } : {}),
         })),
     };
   });

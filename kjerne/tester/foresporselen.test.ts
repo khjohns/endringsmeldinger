@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import type { Journalrad } from '../typer.ts';
 import { partensTekster } from '../format/blanketten.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { visning } from '../utledning/visning.ts';
@@ -21,6 +22,7 @@ import {
   PAABEROPELSE,
   fristforlengelse,
   laast,
+  medFristen,
   sak,
   svar,
   tekst,
@@ -133,6 +135,34 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       ).toEqual(['1 Forespørselen']);
       expect(setningenEtterLvU18(rad)).not.toContain('fastholder');
     });
+  });
+
+  it('byggherren kan svare på et nytt fristkrav når det trukne kravet svarte på forespørselen (VS-U88 punkt 9, OV-U144 punkt 3)', () => {
+    const { s } = medForesporsel();
+    const krevDager = () => s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    const svaret = () => {
+      const { gjeldendeKrav: krav } = s.u().spor.frist;
+      const v = medFristen({
+        frist_varsel_ok: true,
+        foresporsel_svar_ok: false,
+        vilkar_oppfylt: true,
+        dager: 20,
+      });
+      const kontekst = {
+        krav: krav!,
+        paaberopelse: s.u().spor.forhold.gjeldendeKrav,
+        foresporsel: foresporselForFristsvar(s.u()),
+      };
+      return {
+        type: 'brev',
+        svar: [svar('frist', krav!.id, v, regnUtSvar('frist', v, kontekst, KJERNE.regler) as Data)],
+      };
+    };
+    krevDager();
+    s.send('BH', svaret());
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    krevDager();
+    expect(() => s.send('BH', svaret())).not.toThrow();
   });
 
   it('VS-U19: forespørselen avvises når TE har krevd dager, og bare BH kan sende den', () => {

@@ -26,6 +26,7 @@
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import {
     innsigelseneSomStaar,
+    innsigelsenGjelderIkke,
     uavklarteForPostene,
     standpunktTilHovedvarseletFoer,
     varseleneIEldreKrav,
@@ -663,7 +664,7 @@
             post: p.id,
             tekst: i(
               ubesvart(lagene, 'varslet_i_tide', p.id)
-                ? SKJEMA.uavklart.mangler(p.betegnelse)
+                ? SKJEMA.uavklart.mangler
                 : lagtTil &&
                     stilt(lagene, 'varslet_i_tide', p.id) &&
                     (innsigelsenStaar(innsigelsene, p) || uavklarte.has(p.id)) &&
@@ -973,6 +974,7 @@
             iTide: foer.iTide,
             brev: brevet(u, foer.dokument),
             ikkeGitt: !foer.iTide || ikkeGittFor(p),
+            gjaldtIkke: innsigelsenGjelderIkke(u, foer.dokument).has(p.id) ? p.betegnelse : null,
           }}
           uavklart={uavklart && {
             brev: brevet(u, uavklart.dokument)!,
