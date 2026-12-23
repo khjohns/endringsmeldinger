@@ -3,6 +3,8 @@
 Tegningene til [#3414](https://github.com/khjohns/endringsmeldinger/issues/3414), 23.12.2026, lest på `5e55263`.
 De er en vurdering og ikke et vedtak. NS 8407 står med egne ord, sammen med vår tolkning.
 
+Kildene og kontrollen for hvert felt står i [tabell.md](tabell.md), og malen for trådene i [mal.md](mal.md).
+
 **Eksempelet er det samme i alle delene:** Totalentreprenøren finner fjell 1. oktober der det skulle vært
 løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgjør aldri om et varsel kom for sent.
 «For sent» er det byggherren gjør gjeldende.
