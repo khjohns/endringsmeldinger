@@ -23,7 +23,6 @@ import {
 } from '../format/leser.ts';
 import { Journalen } from '../frosset/brevdeler.ts';
 import {
-  sisteStandpunktTilVarslene,
   utenStandpunkterForanEldreKrav,
   type StandpunktTilVarselet,
 } from '../frosset/standpunkt.ts';
@@ -37,6 +36,7 @@ import type { Utledning } from '../utledning/typer.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import {
   erKravpostvarselhjemmel,
+  erVederlagsvarselhjemmel,
   type Dokument,
   type Journalrad,
   type Kravpost,
@@ -78,7 +78,7 @@ function gammelStandpunkteneTilVarslene(
   const eldre = varslerIEldreKrav(sakenPaaDagen(u, sendt));
   const vedSvaret = varslerIEldreKravVedSvarene(u);
   const kravet = kravversjonenPaaDagen(sakenPaaDagen(u, sendt), 'vederlag')?.id;
-  return sisteStandpunktTilVarslene(
+  return gammelSisteStandpunkt(
     dokumenter
       .flatMap((d) =>
         d.svar
@@ -143,7 +143,7 @@ function gammelInnsigelsenFoerIVederlaget(
   const { j, nytt } = t;
   const kravet = nytt.svar.find((x) => x.spor === 'vederlag')?.gjelder;
   const plass = new Map(j.dokumenter.map((d, i) => [d.id, i]));
-  return sisteStandpunktTilVarslene(
+  return gammelSisteStandpunkt(
     j.dokumenter
       .filter((d) => d.id !== nytt.id)
       .flatMap((d) =>
@@ -164,6 +164,56 @@ function gammelInnsigelsenFoerIVederlaget(
       ),
     poster
   ).find((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && !x.iTide)?.dokument;
+}
+
+/** Lesningen av svarene før kravene som er trukket for seg, ble med (#3324). */
+function gammelSisteStandpunkt(
+  svarene: {
+    s: Pick<Svar, 'dokument' | 'standpunkter'>;
+    dag: string;
+    lagtTil: boolean;
+    paaVarselet: boolean;
+    paaKravet: boolean;
+  }[],
+  poster: readonly Pick<Kravpost, 'id' | 'varsel'>[]
+): StandpunktTilVarselet[] {
+  const siste = new Map<string, StandpunktTilVarselet & { dag: string; lagtTil: boolean }>();
+  const sendt = [...svarene].sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
+  for (const { s, dag, lagtTil, paaVarselet, paaKravet } of sendt)
+    for (const p of s.standpunkter) {
+      if (p.art !== 'rettidighet' || !erVederlagsvarselhjemmel(p.hjemmel)) continue;
+      const kravpost = erKravpostvarselhjemmel(p.hjemmel);
+      const gjelder = [
+        p.gjelder,
+        ...(kravpost
+          ? poster.flatMap((x) =>
+              x.varsel?.art === 'gitt' && x.varsel.varsel === p.gjelder ? [x.id] : []
+            )
+          : []),
+      ];
+      for (const g of gjelder) {
+        const noekkel = `${p.hjemmel} ${g}`;
+        const foer = siste.get(noekkel);
+        if (foer && !foer.iTide && foer.dag === dag && (foer.lagtTil || lagtTil)) continue;
+        // VS-U77 punkt 6.
+        const gjentatt = foer && !foer.iTide && !p.iTide;
+        if (!kravpost && !paaVarselet && !paaKravet && !p.iTide && !gjentatt) continue;
+        siste.set(noekkel, {
+          gjelder: g,
+          hjemmel: p.hjemmel,
+          iTide: p.iTide,
+          dokument: gjentatt ? foer.dokument : s.dokument,
+          dag,
+          lagtTil,
+        });
+      }
+    }
+  return [...siste.values()].map(({ gjelder, hjemmel, iTide, dokument }) => ({
+    gjelder,
+    hjemmel,
+    iTide,
+    dokument,
+  }));
 }
 
 /** `paaberopelsenFoerIFristen` i `spor/frist/tekst.ts` og `paaberopelsenFoerIForholdet` i `spor/forhold/tekst.ts`. */

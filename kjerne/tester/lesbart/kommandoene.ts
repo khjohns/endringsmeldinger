@@ -493,9 +493,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       // D-7 i BF-49: forhåndsvisningen leser påberopelsen på dagen, som kontrollen.
       'spor/vederlag/kommando.ts:lagIVederlaget',
-      // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt.
-      'spor/vederlag/utledning.ts:standpunkteneISvarene',
-      // IV-31: posten i det nye kravet som viser til det samme varselet.
+      // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt. IV-31: posten i det
+      // nye kravet som viser til det samme varselet.
       'utledning/innsigelser.ts:standpunkteneIVederlaget',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],

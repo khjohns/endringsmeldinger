@@ -79,14 +79,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'preklusjonPaaberopt',
     ['spor/forhold/utledning.ts:forholdssvaretsVirkning'],
   ],
-  // VS-U77 punkt 8–12: byggherrens siste standpunkt til varselet for en kravpost, likt i
-  // kommandoen, skjemaet og brevteksten.
-  [
-    'frosset/standpunkt.ts',
-    'relasjon',
-    'sisteStandpunktTilVarslene',
-    ['spor/vederlag/utledning.ts:standpunkteneISvarene'],
-  ],
   // VS-U96 punkt 34: byggherrens innsigelse mot varselet etter § 33.4 som står, likt i skjemaet og
   // brevteksten.
   [
@@ -176,7 +168,12 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/vederlag/format.ts',
     'predikat',
     'varselhjemmel',
-    ['spor/vederlag/kommando.ts', 'spor/vederlag/utledning.ts', 'spor/vederlag/frysing.ts'],
+    [
+      'spor/vederlag/kommando.ts',
+      'spor/vederlag/utledning.ts',
+      'spor/vederlag/frysing.ts',
+      'utledning/innsigelser.ts:henvisningeneI',
+    ],
   ],
   // KA-U57 (d), KA-U54: hjemmelen i standpunktet til oppgjørsformen etter TEs oppgjørsform.
   [
@@ -301,8 +298,8 @@ export const UTREGNINGEN: Lesbar[] = [
     'kravposterI',
     [
       'spor/vederlag/frysing.ts',
-      'utledning/innsigelser.ts:fraTrukneKrav',
-      'utledning/innsigelser.ts:medStandpunktene',
+      'utledning/innsigelser.ts:henvisningeneI',
+      'utledning/innsigelser.ts:standpunkteneIVederlaget',
     ],
   ],
   [
@@ -438,13 +435,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'regler/vederlag.ts:kontrollerInnsigelsenSomStaar',
     'utsagn',
     'varslet_i_tide hovedkrav_varslet_i_tide',
-  ],
-  // OV-U98: svarene med standpunktet til varselet etter § 34.3.3 og § 34.4 leses i rekkefølgen
-  // de ble sendt.
-  [
-    'frosset/standpunkt.ts:sisteStandpunktTilVarslene',
-    'relasjon',
-    's dag lagtTil paaVarselet paaKravet',
   ],
   ['utledning/innsigelser.ts:tilOgMedDagen', 'relasjon', 'dag'],
   ['spor/frist/frysing.ts:paaberopelsenSomStaar', 'relasjon', 's dag'],
@@ -585,7 +575,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'Dokument',
     'relasjon',
     'id',
-    ['utledning/innsigelser.ts:tilOgMedDagen', 'spor/vederlag/utledning.ts:standpunkteneISvarene'],
+    ['utledning/innsigelser.ts:tilOgMedDagen', 'utledning/innsigelser.ts:lesStandpunktene'],
   ],
   ['regler/svarkontroll.ts:kontrollerForholdet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],
   // D-7, #2035: når svaret på forholdet må ha en begrunnelse, og punktene den kan stå i.
