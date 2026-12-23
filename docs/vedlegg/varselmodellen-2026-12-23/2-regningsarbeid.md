@@ -13,8 +13,10 @@ Ingen kode og ingen vedtak er endret.
 - **Kontrakten sier ikke hva som skjer når varselet mangler eller kommer for sent**, og byggherren har
   ingen plikt til å svare på det. Trådens forskjeller fra enhetsprisene (punkt 34.3.3) har derfor grunn
   i kontrakten.
-- **Modellen kan beholdes.** Koden gjør det vedtakene sier. Ett punkt er ulikt uten grunn i kontrakten:
-  hva en innsigelse mot varselet betyr for nytt arbeid ([spørsmålet](#spørsmålet-til-oppdragsgiver)).
+- **Modellen kan beholdes.** Koden gjør det vedtakene sier, unntatt feilen i #3411 og det som bygges i
+  #3331. To ting er uten grunn i kontrakten: hva en innsigelse mot varselet betyr for nytt arbeid
+  ([spørsmål 1](#spørsmålene-til-oppdragsgiver)), og at et glemt varsel ikke alltid kan legges til
+  (spørsmål 2).
 
 ## Hva kontrollen av utkastet ga
 
@@ -55,7 +57,7 @@ Dette er vedtatt (VS-U132) og bygges i #3331. På `main` avvises det nye kravet.
 | Hva som utløser varselet | Vederlaget skal justeres, det finnes ingen anvendelig enhetspris, og byggherren har ikke akseptert et tilbud | Kontrakten: 34.4 første ledd, 34.2.2 første ledd | Ja. Hver kravpost med regningsarbeid trenger varselet |
 | Datoen fristen regnes fra | Dagen arbeidet settes i gang. Varselet må komme før | Kontrakten: 34.4 første ledd | Løsningen har ikke oppstartsdatoen og avgjør ikke om varselet kom i tide (VS-U96 punkt 21) |
 | Hva varselet gjelder | Arbeidet som skal utføres | Kontrakten: 34.4 første ledd | Ja. Ett varsel for hvert arbeid, med en beskrivelse (VS-U96 punkt 27). Løsningen leser ikke beskrivelsen. Kravposten viser til varselet (punkt 23) |
-| Kravet som varsel | Viser kravposten ikke til et varsel, er kravet selv varselet for den. Det gjelder også når posten går over fra fast sum eller enhetspriser | Vedtak: VS-U96 punkt 22 | Ja, prøvd for fast sum |
+| Kravet som varsel | Viser kravposten ikke til et varsel, er kravet selv varselet for den. Det gjelder også når posten går over fra fast sum eller enhetspriser | Vedtak: VS-U96 punkt 22 | Ja for fast sum. For enhetspriser finner løsningen i noen tilfeller feil varsel (#3411). Begge er prøvd |
 | Hvem som må svare, og når | Ingen. Kontrakten har ingen svarplikt | Kontrakten: 34.4 er taus. Vedtak: VS-U96 punkt 31, VS-U133 | Ja. Ingen svarfrist vises |
 | Byggherrens innsigelse | Skal sendes skriftlig uten ugrunnet opphold etter at varselet er mottatt. Ellers regnes varselet som gitt i tide | Kontrakten: 5 tredje ledd | Byggherren kan svare bare på varselet, også når kravet er varselet (VS-U96 punkt 33 og 38). Løsningen avgjør ikke om innsigelsen kom i tide |
 | Følgen når varselet er sent eller mangler | Kontrakten sier det ikke. Byggherren må selv skrive hva byggherren mener | Kontrakten: taus. Vedtak: LV-U109, OV-U115 punkt 11 | Ja. Brevet nevner ingen følge, og innsigelsen endrer ikke beløpet |
@@ -115,6 +117,48 @@ rammer byggherren.
 | Byggherren kan si «i tide» | Nei, bare gi opp en innsigelse | Ja | Følger av svarplikten |
 | Innsigelsen i et svar bare på varselet følger med til nytt arbeid | Ja | Ja | **Nei for 34.4** |
 
+## Kontroll av radene VM-RA
+
+Radene står i [tabell.md](tabell.md), kontrollert mot min lesning av kontrakten og prøvene mine.
+
+| ID | Utfall | Hva som bør rettes |
+| --- | --- | --- |
+| VM-RA-01 | Stemmer | Kontrollen er kjørt: Kommandoene har ikke noe felt for dagen arbeidet starter |
+| VM-RA-02 | Stemmer | Ingenting |
+| VM-RA-03 | Stemmer | Kontrollen er kjørt: Brevet nevner ingen følge |
+| VM-RA-04 | Stemmer | Legg til at byggherren må gjenta innsigelsen eller gi den opp for den nye posten. Legg også til punkt 39.2, under |
+| VM-RA-05 | Stemmer | Legg til at byggherren har 14 dager til å be om mer dokumentasjon (30.3.1), og unntakene i 30.3.2 |
+| VM-RA-06 | Stemmer | Legg til at det ikke gjelder i en sak om en endring. Kjørt begge veier |
+| VM-RA-07 | Stemmer, men er bredere | Kjørt, se under. Feilen når også brevet fra byggherren |
+
+**VM-RA-07, feilen i #3411:** Går en kravpost fra justerte enhetspriser til regningsarbeid, og byggherren gjør
+innsigelse etter punkt 34.4, kan brevet si at innsigelsen gjelder varselet om enhetsprisene. Riktig er det nye
+kravet.
+
+| Posten i det første kravet | Varselet løsningen finner |
+| --- | --- |
+| Justerte enhetspriser, og viser til et eget varsel | Feil: varselet om enhetsprisene |
+| Justerte enhetspriser, og totalentreprenøren har uttrykkelig valgt at kravet er varselet | Feil: det første kravet |
+| Justerte enhetspriser, uten et valg | Riktig: det nye kravet |
+| Fast sum | Riktig: det nye kravet |
+
+**Hvor lenge innsigelsen står:** Etter punkt 39.2 må byggherren gjenta tidligere innsigelser mot
+sluttoppstillingen innen betalingsfristen, hvis de opprettholdes. Kontrakten setter altså en ytre grense.
+Sluttoppgjøret føres utenfor løsningen (KT-U8). Til da er det vedtakene som sier at innsigelsen står til den
+gis opp.
+
+**Punkt 3 under «Ulikheter»** er spørsmål 1 under. **Punkt 4, den glemte e-posten,** er kjørt for punkt 34.4:
+
+| Det første kravet | Ny versjon viser til e-posten med det tidligere varselet |
+| --- | --- |
+| Sier ikke noe om varselet, så kravet er varselet (VS-U96 punkt 22) | Avvises |
+| Sier uttrykkelig at kravet er varselet | Tas imot |
+
+Avvisningen kan leses ut av VS-U96 punkt 23, så jeg har ikke ført den som en feil. Utfallet avhenger av om
+skjemaet hadde et varsel å spørre om da det første kravet ble sendt. Det har ingen grunn i kontrakten. Etter
+min tolkning er et varsel som ble gitt før oppstart, gitt i tide, også når det først legges til i løsningen
+senere. Et eldre krav som legges til, blir derimot varselet av seg selv (OV-U120).
+
 ## Kontroll av de to påstandene i utkastet
 
 **«Nytt arbeid kan få en innsigelse byggherren gjorde før arbeidet var nevnt»: Stemmer, men bare når
@@ -138,7 +182,9 @@ ingen regel i løsningen ville lest den, fordi løsningen ikke avgjør om varsel
 For enhetsprisene er det vedtatt at varselet ikke har en slik dato (VS-U106). Jeg fant ikke et tilsvarende
 vedtak for punkt 34.4. Er partene uenige, kan de skrive dagen i begrunnelsen.
 
-## Spørsmålet til oppdragsgiver
+## Spørsmålene til oppdragsgiver
+
+**1. Innsigelsen og nytt arbeid**
 
 > Piggingen i felt 1 starter 15. oktober, og varselet kommer 19. oktober. Byggherren svarer 22. oktober, bare
 > på varselet, at det kom for sent. 2. november starter pigging i felt 2. Totalentreprenøren krever det som en
@@ -152,6 +198,20 @@ vedtak for punkt 34.4. Er partene uenige, kan de skrive dagen i begrunnelsen.
 
 Det haster ikke. Innsigelsen endrer ikke beløpet, men den står i brevet og hindrer at enighet registreres
 uten at totalentreprenøren godtar svaret. Spørsmålet hører sammen med spørsmålene i #3388, før #3294.
+
+**2. Varselet som var glemt**
+
+> Totalentreprenøren krever pigging som regningsarbeid 26. oktober, og kravet regnes som varselet. Byggherren
+> sier at varselet kom for sent. 10. desember finner totalentreprenøren en e-post av 9. oktober som varslet
+> piggingen, og legger den til. Kan neste versjon av kravet vise til den?
+>
+> - **Ja, alltid (anbefalt).** Byggherren tar stilling til det nye varselet i neste svar, og sendte brev står
+>   uendret. Koster: Byggherren må svare om varselet på nytt.
+> - **Bare når kravet uttrykkelig sa at det var varselet, som i dag.** Koster: Totalentreprenøren får ikke
+>   vist til et varsel som er gitt i tide, og må skrive det i begrunnelsen.
+
+Spørsmålet gjelder også punkt 34.3.3, og bør stilles én gang for begge. Hva som skjer med innsigelsen, hører
+til spørsmål 2 i #3388.
 
 ## Der #3331 gjør noe annet enn `main`
 
@@ -168,7 +228,7 @@ Begge gjelder grenen `claude/sperren-3324` ved `55604ea`. De er lest i PR-en og 
   overgangen fra fast sum, den særskilte posten som regningsarbeid og et trukket krav. De 240 testene i
   `varselsvar`, `varselforkravposten`, `varsel3412`, `flerevarsler`, `barevarselet` og `enighetsveien`
   er grønne.
-- **Prøven av de to påstandene** ble kjørt på samme måte og er også slettet. I `varselsvar.test.ts`
+- **Prøvene av de to påstandene, #3411 og den glemte e-posten** ble kjørt på samme måte og er også slettet. I `varselsvar.test.ts`
   (punkt 34) gjelder varselet graving og kravposten pumping, og innsigelsen står likevel mot kravposten.
 - **Bare lest:** skjemaene i visningen. De er ikke åpnet i nettleseren.
 - **Ikke vurdert:** juridisk litteratur om følgen av et manglende varsel, regningsarbeid i en
