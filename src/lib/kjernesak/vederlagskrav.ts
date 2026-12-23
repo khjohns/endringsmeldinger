@@ -9,6 +9,7 @@ import {
   varslerSendtTilOgMed,
   kravpostvarslene,
   varslerIEldreKrav,
+  varseletForKravposten,
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
@@ -32,6 +33,7 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
 import {
   innsigelserUtenKravpost as innsigelseneUtenKravpost,
+  type InnsigelseUtenKravpost,
   standpunkteneTilVarslene,
   standpunktetTilFristvarselet,
   varseletGjelderOgsaa3412,
@@ -222,9 +224,45 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
+/** Hvorfor en innsigelse ikke står mot kravposten den gjaldt, med brevet det følger av. */
+export interface Aarsaken {
+  art: 'fjernet' | 'ikke_med' | 'annet_varsel' | 'annen_oppgjoersform' | 'ingen_kravpost';
+  dokument: string;
+}
+
 /**
- * Innsigelsene som ikke står mot noen kravpost, for tidslinja (VS-U131), med navnet på kravpostene
- * brevet gjorde dem gjeldende for, slik de sto i kravet det svarte på.
+ * Det som har skjedd med kravposten `id` i det gjeldende kravet, eller `null` når den fortsatt viser
+ * til varselet. Kravposten er fjernet i en ny versjon av kravet, eller ikke med i et nytt krav etter
+ * et trekk.
+ */
+function aarsaken(
+  u: Utledning,
+  id: string,
+  { hjemmel, varsel }: Pick<InnsigelseUtenKravpost, 'hjemmel' | 'varsel'>
+): Aarsaken | null {
+  const { krav, gjeldendeKrav } = u.spor.vederlag;
+  if (!gjeldendeKrav) return null;
+  const naa = kravposterI(gjeldendeKrav).find((p) => p.id === id);
+  if (!naa) {
+    const siste = krav.findLastIndex((k) => kravposterI(k).some((p) => p.id === id));
+    const { dokument } = krav[siste + 1];
+    return { art: siste < 0 ? 'ikke_med' : 'fjernet', dokument };
+  }
+  if (varselhjemmel(naa) !== hjemmel) {
+    const siste = krav.findLastIndex((k) =>
+      kravposterI(k).some((p) => p.id === id && varselhjemmel(p) === hjemmel)
+    );
+    return { art: 'annen_oppgjoersform', dokument: krav[siste + 1].dokument };
+  }
+  const gjelder = varseletForKravposten(sakenNaa(u), gjeldendeKrav, id);
+  if (gjelder === undefined || gjelder === varsel) return null;
+  const somKrav = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === gjelder);
+  return { art: 'annet_varsel', dokument: somKrav?.dokument ?? dokumentet(u, gjelder) };
+}
+
+/**
+ * Innsigelsene som ikke står mot noen kravpost, for tidslinja (VS-U131), med kravpostene brevet gjorde
+ * dem gjeldende for, slik de sto i kravet det svarte på, og det som har skjedd med dem.
  */
 export const innsigelserUtenKravpost = (u: Utledning) =>
   innsigelseneUtenKravpost(sakenNaa(u)).map(({ poster, ...i }) => {
@@ -241,7 +279,11 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       ...i,
       kravposter: (krav ? kravposterI(krav) : [])
         .filter((p) => gjaldt(p.id))
-        .map((p) => `${p.betegnelse} ${p.beskrivelse}`),
+        .map((p) => ({
+          betegnelse: p.betegnelse,
+          navn: `${p.betegnelse} ${p.beskrivelse}`,
+          aarsak: aarsaken(u, p.id, i),
+        })),
     };
   });
 

@@ -1,11 +1,18 @@
 import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { VarseletErGitt } from '#lib/kjernesak/kontekst.svelte.ts';
+import type { Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Brevref } from '../lesing';
 import { SAKSDELEN, brevref } from './felles';
 import { haerdet, hjemmelsmerke, oppramset } from './format';
 import { LEGG_TIL } from './korrespondansen';
 import { liten } from './fristkrav';
 import { innsigelsesordene } from './svaret';
+
+/** Teksten før og etter lenken til et brev. */
+export interface Lenketekst {
+  foer: string;
+  etter: string;
+}
 
 const VARSLENE_GITT = {
   kravet: 'Gitt med kravet i',
@@ -45,7 +52,10 @@ export const VARSLENE = haerdet({
     hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
   /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (VS-U121, VS-U131). */
   innsigelse: (hjemmel: '34.3.3' | '34.4', ikkeGitt: boolean) =>
-    `Byggherren gjorde gjeldende at varselet etter punkt ${hjemmel} ${innsigelsesordene(hjemmel, ikkeGitt)}`,
+    ({
+      foer: 'Byggherren gjorde gjeldende i',
+      etter: ` at varselet etter punkt ${hjemmel} ${innsigelsesordene(hjemmel, ikkeGitt)}`,
+    }) satisfies Lenketekst,
   /** Det innsigelsen gjaldt da den ble fremsatt: kravpostene i kravet, ellers arbeidet i varselet. */
   innsigelsenGjaldt: (kravposter: string[], arbeid: string | null) =>
     kravposter.length
@@ -56,8 +66,22 @@ export const VARSLENE = haerdet({
       : arbeid
         ? { etikett: 'Arbeidet varselet gjelder:', navn: arbeid }
         : null,
-  /** Før lenken til brevet. */
-  innsigelsenUtenKravpost: 'Gjelder ingen kravpost i kravet nå. Fremsatt i',
+  /** Hvorfor innsigelsen ikke står mot kravposten, eller mot noen kravpost når den bare gjaldt varselet. */
+  aarsaken: (art: Aarsaken['art'], post: string | null): Lenketekst => {
+    const posten = post ?? 'Kravposten';
+    switch (art) {
+      case 'fjernet':
+        return { foer: `${posten} er fjernet fra kravet i`, etter: '' };
+      case 'ikke_med':
+        return { foer: `${posten} er ikke med i det nye kravet i`, etter: '' };
+      case 'annet_varsel':
+        return { foer: `${posten} viser nå til varselet i`, etter: '' };
+      case 'annen_oppgjoersform':
+        return { foer: `${posten} fikk en annen oppgjørsform i`, etter: '' };
+      case 'ingen_kravpost':
+        return { foer: 'Ingen kravpost i kravet i', etter: ' viser til varselet' };
+    }
+  },
   /** Lenken til brevet i tråden. */
   brev: brevref,
   akseptfrist: 'Akseptfrist for byggherrens svar',

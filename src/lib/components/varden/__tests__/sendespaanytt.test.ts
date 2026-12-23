@@ -138,36 +138,97 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
     }
   );
 
-  it('innsigelsen som ikke gjelder noen kravpost, har navnet på kravposten slik den sto i kravet brevet svarte på', () => {
-    const s = medPaaberopelsen('34.4');
-    const varsel = s.u().spor.vederlag.kravpostvarsler[0].id;
-    s.send('TE', {
-      type: 'send_varsel',
-      varsler: [{ hjemmel: '34.4', arbeid: 'Bortkjøring' }],
-    });
-    const nytt = s.u().spor.vederlag.kravpostvarsler[1].id;
-    const krav = (beskrivelse: string, valgt: string, id?: string) => ({
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: {
-        kravposter: [
-          {
-            ...(id ? { id } : {}),
-            beskrivelse,
-            oppgjoersform: 'regningsarbeid',
-            varsel: { art: 'gitt', varsel: valgt },
+  describe('innsigelsen som ikke gjelder noen kravpost', () => {
+    type Post = { id?: string; navn: string; varsel?: string | 'kravet' };
+
+    /** P1 Graving viser til det første varselet, og byggherren gjør gjeldende at det kom for sent. */
+    function medInnsigelsen(antall = 1) {
+      const s = medPaaberopelsen('34.4');
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Bortkjøring' }] });
+      const [varsel, nytt] = s.u().spor.vederlag.kravpostvarsler;
+      const send = (poster: Post[], trekker: string[] = []) => {
+        s.send('TE', {
+          type: 'krav',
+          spor: 'vederlag',
+          innhold: {
+            ...(trekker.length ? { trekker } : {}),
+            kravposter: poster.map(({ id, navn, varsel: v }) => ({
+              ...(id ? { id } : {}),
+              beskrivelse: navn,
+              ...(v
+                ? {
+                    oppgjoersform: 'regningsarbeid',
+                    varsel: v === 'kravet' ? { art: 'kravet' } : { art: 'gitt', varsel: v },
+                  }
+                : { oppgjoersform: 'tilbud', beloep: 1000 }),
+            })),
           },
-        ],
-      },
+        });
+        return s.u().spor.vederlag.gjeldendeKrav!;
+      };
+      const krav = send(
+        ['Graving', 'Spunting'].slice(0, antall).map((navn) => ({ navn, varsel: varsel.id }))
+      );
+      const ider = kravposterI(krav).map((p) => p.id);
+      const v = {
+        kravposter: ider.map((gjelder) => ({ gjelder, aksepterer: true, varslet_i_tide: false })),
+      };
+      const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
+      const resultat = regnUtSvar('vederlag', v, { krav, paaberopelse }, KJERNE.regler);
+      s.send('BH', { type: 'brev', svar: [svar('vederlag', krav.id, v, resultat)] });
+      return { s, send, ider, nytt };
+    }
+    const aarsakene = (s: Sak) =>
+      innsigelserUtenKravpost(s.u()).flatMap((i) => i.kravposter.map((p) => [p.navn, p.aarsak]));
+
+    it('har navnet kravposten hadde i kravet brevet svarte på, og sier hvilket varsel den viser til nå (IV-26)', () => {
+      const { s, send, ider, nytt } = medInnsigelsen();
+      send([{ id: ider[0], navn: 'Graving og bortkjøring', varsel: nytt.id }]);
+      send([{ id: ider[0], navn: 'Graving, rettet', varsel: nytt.id }]);
+      expect(aarsakene(s)).toEqual([
+        ['P1 Graving', { art: 'annet_varsel', dokument: nytt.dokument }],
+      ]);
     });
-    s.send('TE', krav('Graving', varsel));
-    const gjeldende = s.u().spor.vederlag.gjeldendeKrav!;
-    const [{ id }] = kravposterI(gjeldende);
-    const v = { kravposter: [{ gjelder: id, aksepterer: true, varslet_i_tide: false }] };
-    const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
-    const resultat = regnUtSvar('vederlag', v, { krav: gjeldende, paaberopelse }, KJERNE.regler);
-    s.send('BH', { type: 'brev', svar: [svar('vederlag', gjeldende.id, v, resultat)] });
-    s.send('TE', krav('Graving og bortkjøring', nytt, id));
-    expect(innsigelserUtenKravpost(s.u())).toMatchObject([{ varsel, kravposter: ['P1 Graving'] }]);
+
+    it('sier hvilken versjon av kravet kravposten er fjernet i', () => {
+      const { s, send, ider, nytt } = medInnsigelsen();
+      const andre = send([
+        { id: ider[0], navn: 'Graving' },
+        { navn: 'Rør', varsel: nytt.id },
+      ]);
+      const roer = kravposterI(andre)[1].id;
+      const uten = send([{ id: roer, navn: 'Rør', varsel: nytt.id }], [ider[0]]);
+      send([{ id: roer, navn: 'Rør og kummer', varsel: nytt.id }]);
+      expect(aarsakene(s)).toEqual([['P1 Graving', { art: 'fjernet', dokument: uten.dokument }]]);
+    });
+
+    it('sier at kravposten ikke er med i det nye kravet etter et trekk', () => {
+      const { s, send, nytt } = medInnsigelsen();
+      s.send('TE', TREKKET);
+      expect(aarsakene(s), 'uten et krav').toEqual([]);
+      const krav = send([{ navn: 'Rør', varsel: nytt.id }]);
+      expect(aarsakene(s)).toEqual([['P1 Graving', { art: 'ikke_med', dokument: krav.dokument }]]);
+    });
+
+    it('viser til kravet når det selv er varselet for kravposten nå (IV-32)', () => {
+      const { s, send, ider } = medInnsigelsen();
+      s.send('TE', TREKKET);
+      const krav = send([{ id: ider[0], navn: 'Graving', varsel: 'kravet' }]);
+      expect(aarsakene(s)).toEqual([
+        ['P1 Graving', { art: 'annet_varsel', dokument: krav.dokument }],
+      ]);
+    });
+
+    it('har en årsak for hver kravpost, også når oppgjørsformen er endret', () => {
+      const { s, send, ider, nytt } = medInnsigelsen(2);
+      const krav = send([
+        { id: ider[0], navn: 'Graving' },
+        { id: ider[1], navn: 'Spunting', varsel: nytt.id },
+      ]);
+      expect(aarsakene(s)).toEqual([
+        ['P1 Graving', { art: 'annen_oppgjoersform', dokument: krav.dokument }],
+        ['P2 Spunting', { art: 'annet_varsel', dokument: nytt.dokument }],
+      ]);
+    });
   });
 });

@@ -18,7 +18,7 @@ import {
   varsleneISporet,
   varsleneIVederlaget,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { innsigelserUtenKravpost } from '#lib/kjernesak/vederlagskrav.ts';
+import { innsigelserUtenKravpost, type Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
 import { VARSLENE } from './tekster';
@@ -61,6 +61,13 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
   });
 }
 
+/** Årsaken for én kravpost, med betegnelsen når innsigelsen gjaldt flere. */
+export interface Aarsakslinje {
+  art: Aarsaken['art'];
+  post: string | null;
+  brev: Brevet;
+}
+
 /** Linja for en innsigelse som ikke står mot noen kravpost (VS-U131). */
 export interface Innsigelseslinje {
   noekkel: string;
@@ -68,8 +75,10 @@ export interface Innsigelseslinje {
   hjemmel: '34.3.3' | '34.4';
   /** Innsigelsen sier også at varselet ikke ble gitt (VS-U121). */
   ikkeGitt: boolean;
-  /** Kravpostene den gjaldt da den ble fremsatt. Tom når den bare gjaldt varselet. */
+  /** Navnet på kravpostene den gjaldt da den ble fremsatt. Tom når den bare gjaldt varselet. */
   kravposter: string[];
+  /** Hvorfor den ikke står mot noen kravpost, med brevet det følger av. */
+  aarsaker: Aarsakslinje[];
   /** Arbeidet varselet gjelder. */
   arbeid: string | null;
   brev: Brevet;
@@ -78,16 +87,26 @@ export interface Innsigelseslinje {
 /** Innsigelsene som ikke står mot noen kravpost i det gjeldende kravet (`innsigelserUtenKravpost`). */
 export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsigelseslinje[] {
   const varslene = varsleneIVederlaget(u);
+  const kravet = alle.find((b) => b.id === u.spor.vederlag.gjeldendeKrav?.dokument);
   return innsigelserUtenKravpost(u).flatMap(({ hjemmel, varsel, dokument, kravposter }) => {
     const brev = alle.find((b) => b.id === dokument);
     if (!brev) return [];
+    const aarsaker = kravposter.flatMap(({ betegnelse, aarsak }): Aarsakslinje[] => {
+      const b = aarsak && alle.find((x) => x.id === aarsak.dokument);
+      return b
+        ? [{ art: aarsak.art, post: kravposter.length > 1 ? betegnelse : null, brev: b }]
+        : [];
+    });
+    if (!kravposter.length && kravet)
+      aarsaker.push({ art: 'ingen_kravpost', post: null, brev: kravet });
     return [
       {
         noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,
         naar: brev.sendt ?? brev.registrert,
         hjemmel,
         ikkeGitt: kravposter.length > 0,
-        kravposter,
+        kravposter: kravposter.map((p) => p.navn),
+        aarsaker,
         arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
         brev,
       },

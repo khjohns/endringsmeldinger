@@ -112,6 +112,21 @@ describe('Tidslinje', () => {
             hjemmel,
             ikkeGitt: kravposter.length > 0,
             kravposter: [...kravposter],
+            aarsaker: kravposter.length
+              ? [
+                  {
+                    art: 'annet_varsel',
+                    post: null,
+                    brev: { ...brev, id: 'b3', nummer: 3 } as unknown as Brevet,
+                  },
+                ]
+              : [
+                  {
+                    art: 'ingen_kravpost',
+                    post: null,
+                    brev: { ...brev, id: 'b6', nummer: 6 } as unknown as Brevet,
+                  },
+                ],
             arbeid: 'Arbeid ved akse D',
             brev: { ...brev, avsnitt: ['Tekst'] } as unknown as Brevet,
           },
@@ -120,7 +135,7 @@ describe('Tidslinje', () => {
       });
       const raden = screen.getByRole('listitem');
       expect(raden).toHaveTextContent(
-        `20. oktober 2026 Byggherren gjorde gjeldende at varselet etter punkt ${hjemmel} ${ordene} ${gjaldt} Gjelder ingen kravpost i kravet nå. Fremsatt i brev 4`
+        `20. oktober 2026 Byggherren gjorde gjeldende i brev 4 at varselet etter punkt ${hjemmel} ${ordene} ${gjaldt} ${kravposter.length ? 'Kravposten viser nå til varselet i brev 3' : 'Ingen kravpost i kravet i brev 6 viser til varselet'}`
       );
       expect(screen.getByRole('button', { name: 'brev 4' })).toBeInTheDocument();
     }

@@ -11,7 +11,7 @@
   import { ChevronRight } from 'lucide-svelte';
   import type { Brevet, OppgittDato } from './lesing';
   import type { Innsigelseslinje, Varsellinje } from './varsellinjene';
-  import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl } from './tekster';
+  import { OPPGITT, TIDSLINJE, VARSLENE, dato, kl, type Lenketekst } from './tekster';
 
   let {
     brev,
@@ -49,12 +49,15 @@
     noekkel: string;
     naar: string;
     merke: 'oppgitt' | 'sendt' | 'registrert';
-    hva: string;
-    kilde: string;
+    /** Hva som skjedde, med brevet i setningen for en innsigelse. */
+    hva: string | (Lenketekst & { brev: Brevet });
+    kilde?: string;
     /** Arbeidet et varsel gjelder, under navnet. */
     arbeid?: string | null;
     /** Det en innsigelse gjaldt da den ble fremsatt. */
     gjaldt?: { etikett: string; navn: string } | null;
+    /** Hvorfor innsigelsen ikke står mot noen kravpost, med brevet det følger av. */
+    aarsaker?: (Lenketekst & { brev: Brevet })[];
     /** Brevet kilden lenker til. */
     brev?: Brevet;
   };
@@ -97,10 +100,12 @@
           noekkel: i.noekkel,
           naar: i.naar,
           merke: i.brev.art === 'registrert' ? 'registrert' : 'sendt',
-          hva: VARSLENE.innsigelse(i.hjemmel, i.ikkeGitt),
+          hva: { ...VARSLENE.innsigelse(i.hjemmel, i.ikkeGitt), brev: i.brev },
           gjaldt: VARSLENE.innsigelsenGjaldt(i.kravposter, i.arbeid),
-          kilde: VARSLENE.innsigelsenUtenKravpost,
-          brev: i.brev,
+          aarsaker: i.aarsaker.map((a) => ({
+            ...VARSLENE.aarsaken(a.art, a.post),
+            brev: a.brev,
+          })),
         })
       ),
       ...brev.map(
@@ -121,6 +126,13 @@
   const uid = $props.id();
   const fristene = $derived([...frister].sort((a, b) => a.naar.localeCompare(b.naar)));
 </script>
+
+{#snippet medBrevet({ foer, brev: b, etter }: Lenketekst & { brev: Brevet })}
+  {foer}
+  {#if onles && b.avsnitt}<button type="button" class="brevlenke" onclick={() => onles(b.id, true)}
+      >{VARSLENE.brev(b)}</button
+    >{:else}{VARSLENE.brev(b)}{/if}{etter}
+{/snippet}
 
 {#snippet fristliste()}
   {#if fristene.length}
@@ -156,20 +168,19 @@
               <span class="merke merke-{o.merke}" aria-hidden="true"></span>
               <div>
                 <p class="naar">{dato(o.naar)}</p>
-                <p class="hva">{o.hva}</p>
+                <p class="hva">
+                  {#if typeof o.hva === 'string'}{o.hva}{:else}{@render medBrevet(o.hva)}{/if}
+                </p>
                 {#if o.arbeid}<p class="arbeid">{o.arbeid}</p>{/if}
                 {#if o.gjaldt}<p class="arbeid">{o.gjaldt.etikett} <em>{o.gjaldt.navn}</em></p>{/if}
+                {#each o.aarsaker ?? [] as a, nr (nr)}<p class="kilde">
+                    {@render medBrevet(a)}
+                  </p>{/each}
                 {#if o.brev}
-                  {@const b = o.brev}
                   <p class="kilde">
-                    {o.kilde}
-                    {#if onles && b.avsnitt}<button
-                        type="button"
-                        class="brevlenke"
-                        onclick={() => onles(b.id, true)}>{VARSLENE.brev(b)}</button
-                      >{:else}{VARSLENE.brev(b)}{/if}
+                    {@render medBrevet({ foer: o.kilde ?? '', etter: '', brev: o.brev })}
                   </p>
-                {:else}
+                {:else if o.kilde}
                   <p class="kilde">{o.kilde}</p>
                 {/if}
               </div>

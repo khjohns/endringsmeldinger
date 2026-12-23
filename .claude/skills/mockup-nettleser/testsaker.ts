@@ -133,7 +133,7 @@ const visInnsigelsen =
     ] as const) {
       await side.goto(saksrute);
       await side.getByText('Varsler og datoer').first().click({ timeout: 30_000 });
-      await side.getByText(/^Byggherren gjorde gjeldende at varselet/).waitFor();
+      await side.getByText(/^\s*Byggherren gjorde gjeldende i/).waitFor();
       await side.screenshot({ path: `${ut}/${navn}-${part}.png`, fullPage: true });
     }
     await kontrollerAxe(te, 'tidslinja med innsigelsen');
@@ -3529,6 +3529,62 @@ export const TESTSAKER: Record<string, Testsak> = {
       },
     ],
     iNettleseren: visInnsigelsen('innsigelsen-uten-kravpost'),
+  },
+  'innsigelsen-kravposten-fjernet': {
+    tittel: 'Graving i akse D',
+    formaal:
+      '#3324: byggherren gjør gjeldende at varselet for P1 kom for sent, og P1 er fjernet i neste versjon av kravet. «Varsler og datoer» viser innsigelsen med brevet kravposten ble fjernet i.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene for fundamentet i akse D er endret.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Graving ved akse D',
+        navn: 'V-1',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Graving og bortkjøring i akse D',
+        navn: 'V-2',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [{ beskrivelse: 'Ekstra graving i akse D', oppgjoersform: 'regningsarbeid', varsel: 'V-1' }, { beskrivelse: 'Bortkjøring av masser', belop: 40000 }],
+        navn: 'K-v1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D5',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            kravposter: [{ post: 'P1', varslet_i_tide: false }, { post: 'P2', aksepterer: true, vurdering: 'godkjent' }],
+            utdypning: 'Varselet kom etter at gravingen var i gang.',
+          },
+        ],
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        trekker: ['P1'], kravposter: [{ post: 'P2', beskrivelse: 'Bortkjøring av masser', belop: 40000 }],
+        navn: 'K-v2',
+      },
+    ],
+    iNettleseren: visInnsigelsen('innsigelsen-kravposten-fjernet'),
   },
   'innsigelsen-mot-varselet': {
     tittel: 'Graving i akse D',
