@@ -1,7 +1,7 @@
 /**
  * Fristtabellen fra kontrakten og satsene for dagmulkten (GFK-U29), i
  * `database/migrasjoner/20261222180000_dagmulkt_for_kontrakten.sql`. Driften registrerer
- * dem med `kontraktsfrister` i `server/registrering.ts`. Begge parter og
+ * dem med `kontraktsfrister` i `server/driftsskript.ts`. Begge parter og
  * leserollen leser dem (GFK-U23) med `lesKontraktsfrister` inne i `transaksjon`.
  * Satsen i kroner regnes her, ikke i kjernen.
  */

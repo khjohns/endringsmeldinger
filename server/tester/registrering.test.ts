@@ -8,16 +8,18 @@
  * primærnøkkelen på `catenda_contract_teams`, begge i `supabase/migrations/` (RV-07).
  */
 
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { catendaId, uuidMedBindestreker } from '../autorisasjon.ts';
 import { CatendaAvvisning, TOPICTYPE, type Boardstatus, type CatendaOAuth } from '../catenda.ts';
 import { feilnummer, type Pool } from '../datalag.ts';
+import { kjoer, teamutgave } from '../driftsskript.ts';
 import {
   BoardFinnes,
   BOARDETS_OPPSETT,
   endreKontraktsteam,
-  kjoer,
   kontraktsteamFra,
   lesFristtabell,
   lesKontraktsparter,
@@ -26,7 +28,6 @@ import {
   Registreringsfeil,
   settDagmulktsatser,
   settKontraktsfrist,
-  teamutgave,
   type Avhengigheter,
   type Kontraktsteam,
   type NyKontrakt,
@@ -52,6 +53,15 @@ describe('kontraktsteamFra', () => {
     expect(() => kontraktsteamFra([], [team()])).toThrow(Registreringsfeil);
   });
 
+  it.each([
+    [[team()], []],
+    [[], [team()]],
+  ])('sier hvilke team som mangler, uten å nevne flagg i driftsskriptet (#3350)', (bh, te) => {
+    expect(() => kontraktsteamFra(bh, te)).toThrow(
+      'Kontrakten må ha minst ett team for byggherren og minst ett for totalentreprenøren.'
+    );
+  });
+
   it('avviser samme team på begge sider og en ID som ikke er en Catenda-ID', () => {
     const t = team();
     expect(() => kontraktsteamFra([t], [t])).toThrow(/både BH og TE/);
@@ -69,6 +79,21 @@ describe('argumentene til kontraktsteam, før basen og Catenda brukes', () => {
       webhookadresse: () => '',
       skriv: () => {},
     });
+
+  it.each(['--bh', '--te'])('bare %s avvises med flaggene som mangler', async (flagg) => {
+    await expect(
+      skript('kontraktsteam', 'p-1', flagg, team(), '--en-totalentreprenoer')
+    ).rejects.toThrow('Både --bh og --te må oppgis for å sette kontraktsteamene.');
+  });
+
+  it('den gamle kommandoen avvises og viser til den nye (#3350)', () => {
+    const svar = spawnSync('node', ['server/registrering.ts', 'webhooker', 'p-1'], {
+      cwd: fileURLToPath(new URL('../../', import.meta.url)),
+      encoding: 'utf8',
+    });
+    expect(svar.status).toBe(1);
+    expect(svar.stderr).toContain('node server/driftsskript.ts');
+  });
 
   it('både prosjektargument og --prosjekt avvises, så et ekstra team-ID ikke blir prosjektet', async () => {
     await expect(skript('kontraktsteam', '--prosjekt', 'p-1', team())).rejects.toThrow(
