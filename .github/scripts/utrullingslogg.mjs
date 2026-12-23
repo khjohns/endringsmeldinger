@@ -10,6 +10,8 @@ const HEL_FIL = new RegExp(`^${FIL}$`);
 const LINJER = [
   [/^SUCCESS: Environment refresh completed$/],
   [/^(SUCCESS: Your application was provisioned in Azure)( in [\d a-z]+)?\.?$/],
+  [/^SUCCESS: There are no changes to provision for your application\.$/],
+  [/^\(-\) (Skipped: Didn't find new changes\.)$/, '$1'],
   [/^(Initialize bicep provider|Provisioning Azure resources) *(\(azd provision\))?$/],
   [
     /^(Creating a deployment plan|Comparing deployment state|Validating deployment|Creating\/Updating resources)$/,
@@ -32,12 +34,18 @@ const SETNINGER = new RegExp(
     `${FIL} er anvendt, men finnes ikke i mappa\\.`,
     `${FIL} er endret etter at den ble anvendt\\.`,
     `${FIL} er ikke anvendt og kommer foran \\d{14}, som er anvendt\\.`,
+    `${FIL} er anvendt og bare legger til, men finnes ikke i mappa og kommer foran \\d{14}\\.`,
+    'Fikk ikke applåsen for migreringen på \\d+ s\\.',
+    'ikke som databaseeieren dbo\\.',
     'Ingenting fra fila er lagret\\.',
     'Fila committet runnerens transaksjon, så det den gjorde før COMMIT, er lagret uten historikkrad\\.',
     'Tilstanden etter feilen kunne ikke leses, så det fila gjorde før en COMMIT, kan være lagret\\.',
   ].join('|'),
   'g'
 );
+
+/** En kode som `SkuNotAvailable`, foran et kolon eller etter ordet «code». */
+const FEILKODE = /(?:^|[\s:(]|\b[Cc]ode"?: *"?)((?:[A-Z][a-z]+){2,8}|Conflict)(?=:|"|,|\)|$)/;
 
 /** Feltene fra `server/logg.ts` som kan vises. */
 function fraServeren(post) {
@@ -66,9 +74,11 @@ function vis(linje) {
   }
   for (const [moenster, vist] of LINJER)
     if (moenster.test(tekst)) return vist === undefined ? tekst : tekst.replace(moenster, vist);
-  if (/^ERROR\b/.test(tekst)) return 'ERROR: Steget feilet. Detaljene vises ikke her og står i Azure.';
-  const kode = /\bcode"?: *"?([A-Z][A-Za-z]{2,60})\b/i.exec(tekst);
-  return kode ? `Feilkode fra Azure: ${kode[1]}` : undefined;
+  const kode = FEILKODE.exec(tekst)?.[1];
+  const feilkode = kode && `Feilkode fra Azure: ${kode}`;
+  if (/^ERROR\b/.test(tekst))
+    return ['ERROR: Steget feilet. Detaljene vises ikke her.', feilkode].filter(Boolean).join(' ');
+  return feilkode;
 }
 
 let skjult = 0;

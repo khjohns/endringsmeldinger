@@ -133,3 +133,44 @@ def test_hver_hemmelighet_kontrolleres_og_leses_aldri_som_variabel():
     assert hemmelige == set(re.findall(r"vars\.(\w+) != '' &&", ARBEIDSFLYT))
     lest = set(re.findall(r"vars\.(\w+)(?! != '' &&)\b", ARBEIDSFLYT))
     assert not hemmelige & lest
+
+
+def test_en_utrulling_uten_endringer_vises_som_vellykket():
+    ut = _filtrer("  (-) Skipped: Didn't find new changes.\nSUCCESS: There are no changes to provision for your application.\n")
+    assert ut.splitlines() == [
+        "Skipped: Didn't find new changes.",
+        "SUCCESS: There are no changes to provision for your application.",
+    ]
+
+
+@pytest.mark.parametrize(
+    "linje",
+    [
+        f"InvalidTemplateDeployment: the template {SUFFIKS} is not valid",
+        f"ERROR: deployment failed: {GRUPPE}: InvalidTemplateDeployment: {SUFFIKS}",
+        f"Code: InvalidTemplateDeployment, target {GRUPPE}",
+    ],
+)
+def test_feilkoden_vises_i_formene_azd_bruker(linje: str):
+    ut = _filtrer(linje + "\n")
+    _uten_skjulte(ut)
+    assert "Feilkode fra Azure: InvalidTemplateDeployment" in ut
+
+
+def test_et_navn_etter_ordet_code_vises_ikke():
+    ut = _filtrer("error code: kontrakt-x not found\nCode: Oppdiktet-Abonnement\n")
+    assert "kontrakt" not in ut and "Oppdiktet" not in ut
+
+
+@pytest.mark.parametrize(
+    ("aarsak", "vist"),
+    [
+        (f"{FIL} er anvendt og bare legger til, men finnes ikke i mappa og kommer foran 20270102120000.", None),
+        ("Migreringen stoppet utenfor en fil: Fikk ikke applåsen for migreringen på 60 s.", "Fikk ikke applåsen for migreringen på 60 s."),
+        (f"Runneren kjøres som {GRUPPE}, ikke som databaseeieren dbo.", "ikke som databaseeieren dbo."),
+    ],
+)
+def test_grunnen_til_en_avvisning_vises(aarsak: str, vist: str | None):
+    ut = _filtrer(_post("Migreringen ble avvist", aarsak=aarsak))
+    _uten_skjulte(ut)
+    assert json.loads(ut)["aarsak"] == (vist or aarsak)

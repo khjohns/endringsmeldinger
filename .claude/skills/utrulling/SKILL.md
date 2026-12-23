@@ -43,7 +43,7 @@ steget står det hvor mange linjer som er holdt tilbake. Det er normalt.
 | 3. «Migreringen er fullført», med antallet og filene fra listen din | Rad 2 og 3. Ikke avbryt kjøringen mens basen migreres |
 | 4. «Bygger koe-web» og «Bygger koe-server», eller «finnes». Dette tar noen minutter | Rad 4 |
 | 5. «Creating/Updating resources» | Rad 5 |
-| 6. «SUCCESS: Your application was provisioned» | Rad 5 |
+| 6. «SUCCESS: Your application was provisioned», eller «There are no changes to provision» når alt var rullet ut | Rad 5 |
 
 ## Etter
 
