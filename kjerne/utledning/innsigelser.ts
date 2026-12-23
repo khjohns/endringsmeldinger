@@ -25,7 +25,6 @@ import {
 } from '../typer.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import { kravversjonenPaaDagen, varselEtter3412KrevesIkke } from './gjeldende.ts';
-import type { Bortfall } from './typer.ts';
 import { varseletFoerBrevet } from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
@@ -75,22 +74,33 @@ function omVarselSomStaar({ saken }: SakenPaaDagen, x: SvaretFoer): SvaretFoer[]
   return standpunkter.length ? [{ ...x, s: { ...x.s, standpunkter } }] : [];
 }
 
-/** Standpunktet til et varsel fra kravpostene i et vederlagskrav som er trukket for seg. */
-interface FraTrukketKrav {
+/** Et standpunkt til varselet for en kravpost, med svaret det står i og det det er regnet til og med. */
+interface Foerstandpunkt {
   /** Svaret, bare med standpunktet til varselet. */
   svaret: SvaretFoer;
-  trekket: Bortfall;
+  /** Trekket, eller svaret når det gjelder et krav som står. Svarene etterpå kommer i tillegg. */
+  tilOgMed: { dokument: string; sendt: string | null };
+}
+
+/** Standpunktene fra vederlagskrav som er trukket for seg, etter kravposten og varselet. */
+type FraTrukneKrav = ReadonlyMap<string, ReadonlyMap<string, Foerstandpunkt | null>>;
+
+/** Kravversjonene en kravpost leses i, fram til den svaret gjelder, og svarene i vederlaget. */
+interface Rekken {
+  p: SakenPaaDagen;
+  versjonene: readonly Krav[];
+  fra: FraTrukneKrav;
+  svarene: readonly SvaretFoer[];
 }
 
 /**
- * Byggherrens siste standpunkt til varselet for kravpostene da vederlagskravet ble trukket for seg,
- * etter varselet. Kravpostene i den siste versjonen teller. Løsningen vet ikke hvilken kravpost i et
- * nytt krav som svarer til hvilken i det trukne. Sto innsigelsen mot én av dem, er det den. Er kravet
- * trukket flere ganger, er standpunktene regnet videre i hvert krav.
+ * Byggherrens siste standpunkt til varslene for kravpostene da vederlagskravet ble trukket for seg
+ * (VS-U132). Hvert varsel en kravpost har vist til, er med. Er kravet trukket flere ganger, er
+ * standpunktene regnet videre i hvert krav.
  */
-function fraTrukneKrav(p: SakenPaaDagen): Map<string, FraTrukketKrav> {
+function fraTrukneKrav(p: SakenPaaDagen): FraTrukneKrav {
   const { bortfall, bortfalt, spor } = p.saken;
-  const ut = new Map<string, FraTrukketKrav>();
+  const ut = new Map<string, Map<string, Foerstandpunkt | null>>();
   const trukne = new Map<string, Krav[]>();
   for (const k of bortfalt.vederlag.krav) {
     const { spor: trukket, utsagn } = bortfall[k.id];
@@ -98,111 +108,178 @@ function fraTrukneKrav(p: SakenPaaDagen): Map<string, FraTrukketKrav> {
   }
   if (!trukne.size) return ut;
   const paaVarsler = spor.vederlag.svarPaaVarsler;
-  const svarene = tilOgMedDagen(
+  const alle = tilOgMedDagen(
     p,
     [...svarPaaKravTrukketForSeg(p, 'vederlag'), ...paaVarsler],
     paaVarsler
   );
   for (const krav of trukne.values()) {
-    const siste = krav.at(-1)!;
-    const trekket = bortfall[siste.id];
+    const trekket = bortfall[krav[0].id];
     if (p.dag !== null && foerDagen(p.dag, trekket.sendt)) continue;
     const daKravetSto: SakenPaaDagen = {
       ...p,
       saken: { ...p.saken, spor: { ...spor, vederlag: { ...bortfalt.vederlag, krav } } },
     };
-    const standpunktene = medStandpunktene(
-      daKravetSto,
-      siste,
-      ut,
-      svarene.filter(
-        (x) =>
-          sendtFoerTrekket(p, trekket, x) &&
-          (x.paaVarselet || bortfall[x.s.gjelder].utsagn === trekket.utsagn)
-      )
-    ).filter((x) => erKravpostvarselhjemmel(x.hjemmel));
-    const perVarsel = new Map<string, StandpunktTilVarselet[]>();
-    for (const { id } of kravposterI(siste)) {
-      const varsel = varseletForKravposten(daKravetSto, siste, id);
-      if (varsel === undefined || bortfall[varsel]) continue;
-      const egne = standpunktene.filter((x) => x.gjelder === id);
-      perVarsel.set(varsel, [...(perVarsel.get(varsel) ?? []), ...egne]);
-    }
-    for (const [varsel, egne] of perVarsel) {
-      ut.delete(varsel);
-      const innsigelsene = egne.filter((x) => !x.iTide);
-      const iRekkefoelge = svarene.flatMap((svaret) => {
-        const x = (innsigelsene.length ? innsigelsene : egne).find(
-          (y) => y.dokument === svaret.s.dokument
-        );
-        const st = svaret.s.standpunkter.find(
-          (y) => y.art === 'rettidighet' && y.hjemmel === x?.hjemmel
-        );
-        return st?.art === 'rettidighet'
-          ? [{ ...svaret, s: { ...svaret.s, standpunkter: [{ ...st, iTide: x!.iTide }] } }]
-          : [];
-      });
-      const svaret = innsigelsene.length ? iRekkefoelge[0] : iRekkefoelge.at(-1);
-      if (svaret) ut.set(varsel, { svaret, trekket });
-    }
+    const svarene = alle.filter(
+      (x) =>
+        sendtTilOgMed(p, trekket, x) &&
+        (x.paaVarselet || bortfall[x.s.gjelder].utsagn === trekket.utsagn)
+    );
+    const nye: [string, string, Foerstandpunkt | null][] = [];
+    krav.forEach((k, i) => {
+      const rekken = { p: daKravetSto, versjonene: krav.slice(0, i + 1), fra: ut, svarene };
+      for (const { id } of kravposterI(k)) {
+        const varsel = varseletForKravposten(daKravetSto, k, id);
+        if (varsel === undefined || bortfall[varsel]) continue;
+        const x = standpunktetForPosten(rekken, id, varsel);
+        nye.push([id, varsel, x && { ...x, tilOgMed: trekket }]);
+      }
+    });
+    // IV-45: er innsigelsen gitt opp mot de nye kravpostene, er den gitt opp for kravposten den gjaldt.
+    const tattMed = new Set(krav.flatMap(kravposterI).map((q) => q.id));
+    const rekken = { p: daKravetSto, versjonene: krav, fra: ut, svarene };
+    for (const [id, varslene] of ut)
+      for (const varsel of tattMed.has(id) ? [] : varslene.keys()) {
+        const x = fraTrukketKrav(rekken, id, varsel);
+        nye.push([id, varsel, x && { ...x, tilOgMed: trekket }]);
+      }
+    for (const [id, varsel, x] of nye) ut.set(id, new Map([...(ut.get(id) ?? []), [varsel, x]]));
   }
   return ut;
 }
 
-/** Svaret ble sendt før trekket, samme dag etter rekkefølgen i journalen (OV-U104). */
-function sendtFoerTrekket({ saken }: SakenPaaDagen, trekket: Bortfall, { s, dag }: SvaretFoer) {
+/** Svaret ble sendt før `grensen`, samme dag etter rekkefølgen i journalen (OV-U104). */
+function sendtTilOgMed(
+  { saken }: SakenPaaDagen,
+  grensen: Foerstandpunkt['tilOgMed'],
+  { s, dag }: SvaretFoer
+): boolean {
   const dokumentene = [...dokumenterI(saken.journal)].map((d) => d.id);
   return (
-    foerDagen(dag, trekket.sendt) ||
-    (!foerDagen(trekket.sendt, dag) &&
-      dokumentene.indexOf(s.dokument) < dokumentene.indexOf(trekket.dokument))
+    foerDagen(dag, grensen.sendt) ||
+    (!foerDagen(grensen.sendt, dag) &&
+      dokumentene.indexOf(s.dokument) < dokumentene.indexOf(grensen.dokument))
   );
 }
 
+/** Standpunktet til varselet for kravposten i den siste versjonen, eller `null` uten noe standpunkt. */
+function standpunktetForPosten(rekken: Rekken, id: string, varsel: string): Foerstandpunkt | null {
+  const { p, versjonene, svarene } = rekken;
+  const foer = fraTrukketKrav(rekken, id, varsel);
+  const x = standpunkteneISvarene(
+    p,
+    foer
+      ? [
+          { ...foer.svaret, s: medStandpunktetTil(foer.svaret.s, id) },
+          ...svarene.filter((y) => !sendtTilOgMed(p, foer.tilOgMed, y)),
+        ]
+      : svarene,
+    versjonene.at(-1)!.id
+  ).find((y) => y.gjelder === id && erKravpostvarselhjemmel(y.hjemmel));
+  if (!x) return null;
+  const svaret = [...(foer ? [foer.svaret] : []), ...svarene].find(
+    (y) => y.s.dokument === x.dokument
+  )!;
+  const st = svaret.s.standpunkter.find(
+    (y) => y.art === 'rettidighet' && y.hjemmel === x.hjemmel
+  ) as Extract<Standpunkt, { art: 'rettidighet' }>;
+  return {
+    svaret: { ...svaret, s: { ...svaret.s, standpunkter: [{ ...st, iTide: x.iTide }] } },
+    tilOgMed: { dokument: svaret.s.dokument, sendt: svaret.dag },
+  };
+}
+
+const medStandpunktetTil = (s: Svar, id: string): Svar => ({
+  ...s,
+  standpunkter: s.standpunkter.map((st) => ({ ...st, gjelder: id }) as Standpunkt),
+});
+
 /**
- * Byggherrens siste standpunkt til varslene i `svarene`, og for hver kravpost i `kravet` som viser til
- * et varsel i `fra`, standpunktet der og svarene etter trekket (IV-31).
+ * VS-U132: standpunktet kravposten har med seg fra et trukket krav. Det følger kravposten når den tas
+ * med igjen. Er kravposten med innsigelsen ikke tatt med, står innsigelsen mot de nye kravpostene som
+ * viser til varselet. Er den gitt opp mot dem, følger den ikke kravposten når den tas med senere.
  */
-function medStandpunktene(
-  p: SakenPaaDagen,
-  kravet: Krav | null,
-  fra: ReadonlyMap<string, FraTrukketKrav>,
-  svarene: SvaretFoer[]
-): StandpunktTilVarselet[] {
-  const alle = standpunkteneISvarene(p, svarene, kravet?.id);
-  if (!kravet || !fra.size) return alle;
-  const overfoert = new Map<string, StandpunktTilVarselet[]>();
-  for (const { id } of kravposterI(kravet)) {
-    const varsel = varseletForKravposten(p, kravet, id);
-    const x = varsel === undefined ? undefined : fra.get(varsel);
-    if (!x) continue;
-    const { s } = x.svaret;
-    const standpunkter = s.standpunkter.map((st) => ({ ...st, gjelder: id }) as Standpunkt);
-    const senere = svarene.filter((y) => !sendtFoerTrekket(p, x.trekket, y));
-    overfoert.set(
-      id,
-      standpunkteneISvarene(
-        p,
-        [{ ...x.svaret, s: { ...s, standpunkter } }, ...senere],
-        kravet.id
-      ).filter((y) => y.gjelder === id)
+function fraTrukketKrav(rekken: Rekken, id: string, varsel: string): Foerstandpunkt | null {
+  const { p, versjonene, fra, svarene } = rekken;
+  const medPosten = (q: string) =>
+    versjonene.findIndex((k) => kravposterI(k).some((x) => x.id === q));
+  if (!fra.has(id)) {
+    // Gjentok byggherren innsigelsen før kravposten den gjaldt, ble tatt med, står den med brevet den
+    // først ble gjort gjeldende i (VS-U96 punkt 6).
+    const besvart = versjonene.findIndex((k) =>
+      svarene.some(
+        ({ s }) =>
+          s.gjelder === k.id &&
+          s.standpunkter.some((st) => st.art === 'rettidighet' && st.gjelder === id)
+      )
+    );
+    const gjelder = (q: string) =>
+      medPosten(q) === -1 || (besvart !== -1 && besvart < medPosten(q));
+    return samlet(
+      p,
+      [...fra].flatMap(([q, x]) => (gjelder(q) ? (x.get(varsel) ?? []) : []))
     );
   }
-  return [...alle.filter((x) => !overfoert.has(x.gjelder)), ...[...overfoert.values()].flat()];
+  const egen = fra.get(id)!.get(varsel) ?? null;
+  if (!egen || iTide(egen)) return egen;
+  const uten = {
+    ...rekken,
+    versjonene: medPosten(id) === -1 ? versjonene : versjonene.slice(0, medPosten(id)),
+  };
+  const kravet = uten.versjonene.at(-1);
+  if (!kravet) return egen;
+  const motNye = kravposterI(kravet).flatMap((q) =>
+    !fra.has(q.id) && varseletForKravposten(p, kravet, q.id) === varsel
+      ? (standpunktetForPosten(uten, q.id, varsel) ?? [])
+      : []
+  );
+  return motNye.length && motNye.every(iTide) ? samlet(p, motNye) : egen;
+}
+
+const iTide = ({ svaret }: Foerstandpunkt): boolean =>
+  svaret.s.standpunkter.some((st) => st.art === 'rettidighet' && st.iTide);
+
+/** Den første innsigelsen, ellers det siste standpunktet, i rekkefølgen svarene ble sendt (OV-U104). */
+function samlet(p: SakenPaaDagen, alle: readonly Foerstandpunkt[]): Foerstandpunkt | null {
+  const innsigelsene = alle.filter((x) => !iTide(x));
+  const foerst = (a: Foerstandpunkt, b: Foerstandpunkt) =>
+    sendtTilOgMed(p, { dokument: b.svaret.s.dokument, sendt: b.svaret.dag }, a.svaret) ? a : b;
+  if (innsigelsene.length) return innsigelsene.reduce(foerst);
+  return alle.length ? alle.reduce((a, b) => (foerst(a, b) === a ? b : a)) : null;
 }
 
 /**
  * Byggherrens siste standpunkt til varslene i vederlaget før brevet. `svaretGjelder` er kravversjonen
- * det nye svaret gjelder, ellers den som var gjeldende på dagen.
+ * det nye svaret gjelder, ellers den som var gjeldende på dagen. En kravpost med et standpunkt fra et
+ * trukket krav leses med det (`fraTrukketKrav`).
  */
 function standpunkteneIVederlaget(
   p: SakenPaaDagen,
   svaretGjelder?: string
 ): StandpunktTilVarselet[] {
-  const kravet =
-    p.saken.spor.vederlag.krav.find((k) => k.id === svaretGjelder) ??
-    kravversjonenPaaDagen(p, 'vederlag');
-  return medStandpunktene(p, kravet, fraTrukneKrav(p), svareneFoer(p, 'vederlag'));
+  const { krav } = p.saken.spor.vederlag;
+  const kravet = krav.find((k) => k.id === svaretGjelder) ?? kravversjonenPaaDagen(p, 'vederlag');
+  const svarene = svareneFoer(p, 'vederlag');
+  const alle = standpunkteneISvarene(p, svarene, kravet?.id);
+  const fra = fraTrukneKrav(p);
+  if (!kravet || !fra.size) return alle;
+  const rekken = { p, versjonene: krav.slice(0, krav.indexOf(kravet) + 1), fra, svarene };
+  const poster = kravposterI(kravet).flatMap(({ id }) => {
+    const varsel = varseletForKravposten(p, kravet, id);
+    if (varsel === undefined || !fraTrukketKrav(rekken, id, varsel)) return [];
+    return [{ id, x: standpunktetForPosten(rekken, id, varsel) }];
+  });
+  const lest = new Set(poster.map(({ id }) => id));
+  return [
+    ...alle.filter((x) => !lest.has(x.gjelder)),
+    ...poster.flatMap(({ id, x }) =>
+      (x?.svaret.s.standpunkter ?? []).flatMap((st) =>
+        st.art === 'rettidighet' && erKravpostvarselhjemmel(st.hjemmel)
+          ? [{ gjelder: id, hjemmel: st.hjemmel, iTide: st.iTide, dokument: x!.svaret.s.dokument }]
+          : []
+      )
+    ),
+  ];
 }
 
 /**

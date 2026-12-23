@@ -9,9 +9,11 @@ import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { varslenePerKravpost, varslerUtenKravpost } from '#lib/kjernesak/vederlagskrav.ts';
 import {
+  fraKravpost,
   gjeldendeVarselvalg,
   postene,
   startvalg,
+  trukneKravposter,
   vederlagskravet,
   type Kravvalg,
 } from '../vederlagskrav';
@@ -82,6 +84,21 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
       }
     }
   );
+
+  it('kravposten i det trukne kravet kan tas med igjen med samme betegnelse (VS-U132)', () => {
+    const s = medPaaberopelsen('34.4');
+    sendFraSkjemaet(s, '34.4');
+    const [foer] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    s.send('TE', TREKKET);
+    const [trukket, ...andre] = trukneKravposter(s.u());
+    expect([trukket.id, andre]).toEqual([foer.id, []]);
+    const v = { ...startvalg(s.u()), poster: [fraKravpost(trukket)] };
+    s.send('TE', vederlagskravet(v, varslene(s, v)) as Parameters<Sak['send']>[1]);
+    expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)).toMatchObject([
+      { id: foer.id, betegnelse: 'P1', varsel: foer.varsel },
+    ]);
+    expect(trukneKravposter(s.u())).toEqual([]);
+  });
 
   it.each(['34.3.3', '34.4'] as const)(
     '§ %s: etter et godtatt avslag og en ny påberopelse kan kravet sendes fra skjemaet',
