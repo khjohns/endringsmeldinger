@@ -108,7 +108,10 @@ export interface LagretRad {
   data: string;
 }
 
-/** Journalen i saken, i versjonsrekkefølge. Med `laas` holder transaksjonen saken til den er ferdig. */
+/**
+ * Journalen i saken, i versjonsrekkefølge. Med `laas` holder transaksjonen saken til den er
+ * ferdig, med samme lås som `koe_api.skriv_hendelse`; andre saker låses ikke (#3286).
+ */
 export async function lesJournal(
   foresp: Foresp,
   sakId: string,
@@ -117,9 +120,10 @@ export async function lesJournal(
   const svar = await foresp()
     .input('sak_id', sql.NVarChar(36), sakId)
     .query<LagretRad>(
-      `SELECT event_id, sak_id, event_type, versjon, tidsstempel, aktor_id, aktor_rolle, aktor_team_id,
+      `${laas ? 'EXEC koe_api.laas_journalen @sak_id;' : ''}
+       SELECT event_id, sak_id, event_type, versjon, tidsstempel, aktor_id, aktor_rolle, aktor_team_id,
               refererer_til_event_id, format, data
-         FROM koe.hendelse ${laas ? 'WITH (UPDLOCK, HOLDLOCK)' : ''}
+         FROM koe.hendelse
         WHERE sak_id = @sak_id ORDER BY versjon`
     );
   return svar.recordset.map(journalrad);
