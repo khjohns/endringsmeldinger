@@ -189,9 +189,11 @@ export const TESTSAKER: Record<string, Testsak> = {
       await kontroller('TE  beskrivelsen i fristen', await beskrivelsen(te).inputValue(), '');
       await trykk(te, 'Avbryt');
       await til(te, 'vederlag');
-      await kontroller('TE  utkastene i vederlaget', await kortene(te), ['Legg til korrespondanse']);
+      await kontroller('TE  utkastene i vederlaget', await kortene(te), [
+        'Legg til korrespondanse: totalentreprenørens e-post av 16. oktober 2026',
+      ]);
       await bilder(te, 'korrespondanse-utkast-te');
-      await fortsett(te, /^Legg til korrespondanse$/);
+      await fortsett(te, /^Legg til korrespondanse/);
       await kontroller('TE  beskrivelsen i vederlaget', await beskrivelsen(te).inputValue(), 'Kravet om spunten.');
       await te.getByText('kravet.pdf').waitFor(vent);
 
@@ -217,14 +219,15 @@ export const TESTSAKER: Record<string, Testsak> = {
       await trykk(te, 'Legg til korrespondanse');
       await fyllUt(te, { fil: 'enda-et-krav.pdf', dato: '2026-10-20', tekst: 'Et krav til.', hva: 'Krav' });
       await trykk(te, 'Gå videre');
-      await te.getByText('Du holder på å legge til et annet krav.', { exact: false }).first().waitFor(vent);
+      await te.getByText('Du holder på å legge til kravet i', { exact: false }).first().waitFor(vent);
       await bilder(te, 'korrespondanse-hindret-te');
-      await trykk(te, 'Avbryt');
-      await til(te, 'vederlag');
-      await fortsett(te, /e-post av 16\./);
+      await trykk(te, 'Fortsett utkastet til kravet');
       await trykk(te, 'Legg til kravet');
       await te.getByText('Kravet er lagt til.').waitFor(vent);
-      await kontroller('TE  utkastene etterpå', await kortene(te), ['Krav om vederlagsjustering']);
+      await kontroller('TE  utkastene etterpå', await kortene(te), [
+        'Legg til korrespondanse: totalentreprenørens e-post av 20. oktober 2026',
+        'Krav om vederlagsjustering',
+      ]);
       await bilder(te, 'korrespondanse-lagt-til-te');
 
       // BH: svaret som legges til i vederlaget, rører ikke BHs eget svar.

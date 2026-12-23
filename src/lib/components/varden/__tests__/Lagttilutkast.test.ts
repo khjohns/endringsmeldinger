@@ -149,7 +149,11 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
     expect(document.querySelectorAll('.merke-utkast').length).toBeGreaterThan(0);
     await til('vederlag');
     const utkastet = () => within(screen.getByRole('region', { name: 'Utkast' }));
-    expect(utkastet().getByRole('heading', { name: LEGG_TIL.tittel })).toBeInTheDocument();
+    expect(
+      utkastet().getByRole('heading', {
+        name: /^Legg til korrespondanse: totalentreprenørens e-post av 16\.\s+oktober\s+2026$/,
+      })
+    ).toBeInTheDocument();
     await trykk(FORTSETT);
     await trykk(LEGG_TIL.gaaVidere);
     await til('vederlag');
@@ -174,6 +178,23 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
     expect(screen.getAllByRole('button', { name: HOVEDLINJER.seBrevet }).length).toBeGreaterThan(0);
     await til('vederlag');
     expect(screen.getAllByRole('region', { name: 'Utkast' })).toHaveLength(2);
+    // Kvitteringen skiller TEs eget utkast fra kravet som legges til.
+    await fireEvent.click(
+      within(
+        screen
+          .getByRole('heading', { name: 'Krav om vederlagsjustering' })
+          .closest<HTMLElement>('section')!
+      ).getByRole('button', { name: FORTSETT })
+    );
+    await trykk('Forkast utkast');
+    await fireEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Forkast utkast' })
+    );
+    expect(
+      await screen.findByText(
+        /^Utkastet til kravet er forkastet\. Utkastet til kravet i totalentreprenørens e-post av 16\.\s+oktober\s+2026 står\.$/
+      )
+    ).toBeInTheDocument();
   });
 
   it('et annet krav i sporet kan ikke legges til før det første er lagt til eller forkastet, og utkastene står (MM-U32)', async () => {
@@ -185,15 +206,25 @@ describe('utkastet av korrespondansen i hvert spor (#3334)', () => {
     await leggTil();
     await fyllUt('Det andre.', ETTER_KRAVET, LEGG_TIL.merke.krav);
     await trykk(LEGG_TIL.gaaVidere);
-    expect(await screen.findByText(LEGG_TIL.iGang.krav)).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        /^Du holder på å legge til kravet i totalentreprenørens e-post av 16\.\s+oktober\s+2026\. Legg til eller forkast det først\. Det du har fylt ut her, blir stående\.$/
+      )
+    ).toBeInTheDocument();
     expect(beskrivelsen()).toHaveValue('Det andre.');
-    await trykk(LEGG_TIL.avbryt);
-    await trykk(FORTSETT);
+    await trykk('Fortsett utkastet til kravet');
     kravetLeggesTil();
     await trykk('Forkast utkast');
     await trykk(LEGG_TIL.avbrudd.nei);
-    expect(await screen.findByText('Utkastet er forkastet.')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: FORTSETT })).toBeNull();
+    expect(
+      await screen.findByText(
+        /^Utkastet til kravet i totalentreprenørens e-post av 16\.\s+oktober\s+2026 er forkastet\.$/
+      )
+    ).toBeInTheDocument();
+    await trykk(FORTSETT);
+    expect(beskrivelsen()).toHaveValue('Det andre.');
+    await trykk(LEGG_TIL.gaaVidere);
+    kravetLeggesTil();
   });
 
   it('«Rett registreringen» lar utkastet av ny korrespondanse stå (U-12 i BF-49)', async () => {

@@ -162,6 +162,7 @@
     NYVERSJON,
     NYSAK,
     FORHOLDET,
+    FORHOLDSSVAR,
     INNLEGGET,
     SAKEN,
     SAKSLISTE,
@@ -484,13 +485,24 @@
     } else fjernUtkast(s, n);
   }
   function utkasttittel(utkast: Skjemaarbeid) {
-    const k = erLagtTil(utkast) ? korrespondansene[valgt].lagtTil?.valg.korrespondanse : null;
-    return k?.type && kjernesak.part
-      ? LEGG_TIL.utkasttittel(
-          skjematittel(utkast),
-          omtalenAvKorrespondansen(kjernesak.part, k.type, k.dato)
-        )
-      : skjematittel(utkast);
+    const { skjemaene, lagtTil } = korrespondansene[valgt];
+    const tittel = skjematittel(utkast);
+    if (utkast.art === 'korrespondanse') {
+      const omtale = omtalen(skjemaene[utkast.gjelder]);
+      return omtale ? LEGG_TIL.korrespondansetittel(tittel, omtale) : tittel;
+    }
+    const omtale = erLagtTil(utkast) ? omtalen(lagtTil?.valg) : null;
+    return omtale ? LEGG_TIL.utkasttittel(tittel, omtale) : tittel;
+  }
+  /** Korrespondansen slik kortene og kvitteringene viser til den, når parten har fylt ut nok. */
+  const omtalen = (v: Lagttilvalg | undefined) =>
+    v?.avsender && v.korrespondanse.type && v.korrespondanse.dato
+      ? omtalenAvKorrespondansen(v.avsender, v.korrespondanse.type, v.korrespondanse.dato)
+      : null;
+  function korrespondansetittelen(gjelder: string) {
+    if (gjelder === ENDRES) return LEGG_TIL.endre;
+    if (gjelder === SVARET_FOER) return FORHOLDSSVAR.leggTilSvar;
+    return gjelder === NY ? LEGG_TIL.tittel : LEGG_TIL.tittelPaaNytt;
   }
   const skjematittel = (utkast: Skjemaarbeid) =>
     ({
@@ -515,10 +527,7 @@
         : VEDERLAGSVARSEL.tittel,
       fristkrav: KRAVTITTEL.frist,
       korrespondanse:
-        utkast.art === 'korrespondanse' &&
-        korrespondansene[valgt].skjemaene[utkast.gjelder]?.korrespondanse.retter
-          ? LEGG_TIL.tittelPaaNytt
-          : LEGG_TIL.tittel,
+        utkast.art === 'korrespondanse' ? korrespondansetittelen(utkast.gjelder) : LEGG_TIL.tittel,
       innlegg: utkastene.innlegg?.tittel.trim() || INNLEGGET.tittel,
       varselsvar: varselsvartittel(utkast),
     })[utkast.art];
@@ -857,14 +866,20 @@
   ) {
     tom(n);
     fjernSkjemautkast(valgt, n);
-    // Når et annet utkast står i sporet, sier meldingen hvilket som er forkastet.
     const tekst =
       n === 'vederlagsvarsel'
         ? MOTTATT.varseletForkastet
-        : n === 'vederlagskrav'
+        : n === 'vederlagskrav' || n === 'fristkrav'
           ? MOTTATT.kravetForkastet
           : MOTTATT.forkastet;
-    return tilSaken(harUtkast(valgt) ? tekst : MOTTATT.forkastet, 'forkastet');
+    return forkastetISporet(tekst);
+  }
+  /** Når et annet utkast står i sporet, sier meldingen hvilket som er forkastet, og hva som legges til. */
+  function forkastetISporet(tekst: string) {
+    const { lagtTil } = korrespondansene[valgt];
+    const omtale = omtalen(lagtTil?.valg);
+    const staar = lagtTil && omtale ? ` ${LEGG_TIL.staar(lagtTil.kategori, omtale)}` : '';
+    return tilSaken(harUtkast(valgt) ? tekst + staar : MOTTATT.forkastet, 'forkastet');
   }
 
   /**
@@ -1272,10 +1287,11 @@
   }
   /** Kravet eller svaret som legges til, er forkastet. Partens eget utkast står. */
   function forkastLagtTil() {
+    const { lagtTil } = korrespondansene[valgt];
+    const omtale = omtalen(lagtTil?.valg);
     tomtLagttil(valgt);
-    return tilSaken(
-      harUtkast(valgt) && arbeid.art !== 'svar' ? MOTTATT.kravetForkastet : MOTTATT.forkastet,
-      'forkastet'
+    return forkastetISporet(
+      lagtTil && omtale ? LEGG_TIL.forkastet(lagtTil.kategori, omtale) : MOTTATT.forkastet
     );
   }
   /**
@@ -1424,7 +1440,7 @@
   function forkast() {
     if (aapentLagtTil) return forkastLagtTil();
     tomtUtkast(valgt);
-    return tilSaken(MOTTATT.forkastet, 'forkastet');
+    return forkastetISporet(MOTTATT.svaretForkastet);
   }
 </script>
 
@@ -1601,7 +1617,10 @@
         {u}
         spor={valgt}
         bind:valg={skjemaene[gjelder]}
-        iGang={gjelder === ENDRES ? null : lagtTil?.kategori}
+        iGang={gjelder !== ENDRES && lagtTil
+          ? { kategori: lagtTil.kategori, omtale: omtalen(lagtTil.valg) ?? '' }
+          : null}
+        oniGang={() => lagtTil && aapneUtkast(lagtTilArbeid(valgt, lagtTil.kategori))}
         onneste={(k) => videreFraKorrespondansen(gjelder, k)}
         onlagttil={(k) => korrespondansenErLagtTil(gjelder, LEGG_TIL.lagtTil[k])}
         onavbryt={() => avbrytKorrespondansen(gjelder)}
@@ -2623,6 +2642,15 @@
     color: var(--ink);
     font-size: 16px;
     font-weight: 600;
+    text-wrap: balance;
+  }
+  @media (min-width: 1181px) {
+    .utkastkort {
+      flex-wrap: nowrap;
+    }
+    .utkastkort > :global(button) {
+      flex: none;
+    }
   }
   .tilbake {
     margin-bottom: var(--spacing-3);
