@@ -11,7 +11,6 @@ import {
   type Domenehendelse,
   erKravpostvarselhjemmel,
   erVarselhjemmel,
-  type Krav,
   KRAVSPOR,
   type Spor,
   SPOR,
@@ -74,13 +73,11 @@ export function settAnnetVarsel(
     b.gjaldtEtAnnetVarsel = b.svar.standpunkter.filter(annet(b.svar)).map((p) => p.id);
 }
 
-/** Varslene, forespørslene, gjeldende krav og svar, og om sporet er trukket. */
+/** Varslene, forespørslene og gjeldende krav og svar. */
 export function fyllSporene(
   spor: Record<Spor, Sporutledning>,
   varsler: readonly LestVarsel[],
-  besvart: ForesporselOgSvar[],
-  trekk: readonly Utsagn<'trekk'>[],
-  alleKrav: Map<string, Krav>
+  besvart: ForesporselOgSvar[]
 ): void {
   for (const v of varsler)
     if (erKravpostvarselhjemmel(v.hjemmel)) spor[VARSELSPOR[v.hjemmel]].kravpostvarsler.push(v);
@@ -91,9 +88,7 @@ export function fyllSporene(
     sp.gjeldendeKrav = sp.krav.at(-1) ?? null;
     sp.sisteSvar = sisteSvaret(sp.krav, sp.svar);
     sp.gjeldendeSvar = sp.sisteSvar?.gjelder === sp.gjeldendeKrav?.id ? sp.sisteSvar : null;
-    sp.trukket = trekk.some((t) => alleKrav.get(t.gjelder)?.spor === n);
   }
-  for (const n of KRAVSPOR) spor[n].trukket ||= spor.forhold.trukket;
 }
 
 export function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Svarberegning> {
@@ -207,9 +202,14 @@ export function settEnighetene(
   const aksepten = new Map(aksepter.map((a) => [a.gjelder, a]));
   const enighetOm = (s: Svar): Enighet | null => {
     const aksept = aksepten.get(s.id);
-    if (aksept) return { grunnlag: enighetsgrunnlag(s, 'aksept'), holder: hendelsen(aksept.id) };
+    if (aksept)
+      return {
+        grunnlag: enighetsgrunnlag(s, 'aksept'),
+        holder: hendelsen(aksept.id),
+        aksept: aksept.id,
+      };
     if (s.beslutningsgrunnlag.sammenfall)
-      return { grunnlag: enighetsgrunnlag(s, 'sammenfall'), holder: s.id };
+      return { grunnlag: enighetsgrunnlag(s, 'sammenfall'), holder: s.id, aksept: null };
     return null;
   };
   for (const n of SPOR) {
@@ -231,15 +231,16 @@ export function settEnighetene(
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
+  forhold: Sporutledning,
   svar: Record<string, Svarberegning>
 ): void {
-  const gSvar = spor.forhold.gjeldendeSvar;
-  const paaberopelseskjede = spor.forhold.krav;
+  const gSvar = forhold.gjeldendeSvar;
+  const paaberopelseskjede = forhold.krav;
   for (const n of KRAVSPOR) {
     const { sisteSvar } = spor[n];
     const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);
     const kilde =
-      gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), spor.forhold.svar));
+      gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), forhold.svar));
     spor[n].subsidiaer = kilde
       ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
       : [];

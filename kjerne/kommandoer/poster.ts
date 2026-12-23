@@ -48,13 +48,13 @@ export const kravetsNoekkel = (gjelder: string, saerskilt?: 'produktivitet'): st
 
 /**
  * Kravene og kravpostene i saken byggherren må ta stilling til (punkt 69): fristkravet, og
- * kravpostene og produktivitetsposten i vederlagskravet, når kravet ikke er trukket
+ * kravpostene og produktivitetsposten i vederlagskravet
  * (`kraveneSomStaar`). Et krav om rigg og drift avvises, fordi løsningen ennå ikke svarer på det
  * (MM-U2, arbeidsvalget 18.12 i #2999).
  */
 export function kraveneISaken(u: Utledning, omtalt: string): Kravet[] | Avvisning {
   const v = u.spor.vederlag;
-  if (!v.trukket && v.gjeldendeKrav && innholdIVederlaget(v.gjeldendeKrav).saerskilt.rigg_og_drift)
+  if (v.gjeldendeKrav && innholdIVederlaget(v.gjeldendeKrav).saerskilt.rigg_og_drift)
     return avvis(
       'IKKE_I_FOERSTE_VERSJON',
       `Vederlagskravet i ${omtalt} har en post om rigg og drift, og en endringsordre kan ennå ikke svare på den.`

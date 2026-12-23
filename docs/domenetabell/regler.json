@@ -2540,7 +2540,7 @@
         "kjerne/spor/forhold/kommando.ts#kategorisperre",
         "kjerne/utledning/utled.ts#utledSporene",
         "kjerne/spor/forhold/frysing.ts#grunnerFraForholdet",
-        "kjerne/spor/forhold/utledning.ts#kanInngaaIEo"
+        "kjerne/utledning/predikater.ts#kanInngaaIEo"
       ],
       "regelkoder": [
         "ANNEN_HJEMMEL",
@@ -2786,7 +2786,7 @@
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
-        "kjerne/spor/forhold/utledning.ts#kanInngaaIEo",
+        "kjerne/utledning/predikater.ts#kanInngaaIEo",
         "kjerne/utledning/predikater.ts#kraveneErAvgjort",
         "kjerne/spor/forhold/frysing.ts#forholdetErAvklart"
       ]
@@ -2808,7 +2808,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/utledning/predikater.ts#kraveneErAvgjort",
-        "kjerne/spor/forhold/utledning.ts#kanInngaaIEo"
+        "kjerne/utledning/predikater.ts#kanInngaaIEo"
       ]
     },
     {
@@ -2900,7 +2900,7 @@
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
         "kjerne/utledning/predikater.ts#enighetensVirkning",
-        "kjerne/spor/forhold/utledning.ts#kanInngaaIEo"
+        "kjerne/utledning/predikater.ts#kanInngaaIEo"
       ]
     },
     {
@@ -3444,7 +3444,7 @@
       "funksjoner": [
         "kjerne/utledning/utled.ts#utledSporene",
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
-        "kjerne/spor/forhold/utledning.ts#kanInngaaIEo",
+        "kjerne/utledning/predikater.ts#kanInngaaIEo",
         "kjerne/utledning/visning.ts#kravetStaar"
       ],
       "regelkoder": [
@@ -3465,7 +3465,7 @@
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [
         "kjerne/kommandoer/endringsordre.ts#utstedelse",
-        "kjerne/spor/forhold/utledning.ts#kanInngaaIEo",
+        "kjerne/utledning/predikater.ts#kanInngaaIEo",
         "kjerne/spor/forhold/utledning.ts#forholdetErIkkeBesvartEllerAvslaatt"
       ],
       "regelkoder": [

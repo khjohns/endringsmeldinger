@@ -61,13 +61,20 @@ export const kontrollerI = (spor: Spor): Sporskontroller => iSporet(KONTROLLER, 
 
 /**
  * Kravversjonene i hvert spor er én kjede: den første erstatter ingenting, og hver
- * neste erstatter den forrige (KA-U2).
+ * neste erstatter den forrige (KA-U2). Etter at kravene i sporet er falt bort (`falt`), begynner en ny
+ * kjede (OV-U144 punkt 3). Den første i den kan erstatte et krav som senere falt bort.
  */
-export function kontrollerKravkjedene(spor: Record<Spor, Sporutledning>, ugyldig: Ugyldig): void {
+export function kontrollerKravkjedene(
+  spor: Record<Spor, Sporutledning>,
+  falt: ReadonlyMap<string, unknown>,
+  ugyldig: Ugyldig
+): void {
   for (const n of SPOR) {
-    spor[n].krav.forEach((k, i) => {
-      const forrige = spor[n].krav[i - 1]?.id ?? null;
-      if (k.erstatter !== forrige)
+    const staar = spor[n].krav.filter((k) => !falt.has(k.id));
+    staar.forEach((k, i) => {
+      const forrige = staar[i - 1]?.id ?? null;
+      const erFoerste = forrige === null && k.erstatter !== null && falt.has(k.erstatter);
+      if (k.erstatter !== forrige && !erFoerste)
         ugyldig(k.id, 'kravversjonene i sporet er ikke én kjede der hver erstatter den forrige');
     });
   }

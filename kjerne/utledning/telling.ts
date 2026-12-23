@@ -5,6 +5,13 @@
  * rettslig har avtalt (EO-U59). Rapporten (#3098) leser dem.
  */
 
+import {
+  bortfalletISporet,
+  harInnhold,
+  paaberopelsenErTrukket,
+  slikDenVises,
+} from './bortfallet.ts';
+import { avsluttetAvTe } from './predikater.ts';
 import { beloep, tilTall, type Oere } from '../regler/beloep.ts';
 import { fasteBeloepIKravet, krevdIVederlaget } from '../spor/vederlag/format.ts';
 import {
@@ -28,7 +35,7 @@ import {
   type UtsagnIEndringsordren,
 } from './endringsordre.ts';
 import { erFradrag, gruppen, kravetMotDetSomStaar, somStaar, summenAv } from './oppgjoeret.ts';
-import { enighetensVirkning, harVarsel } from './predikater.ts';
+import { enighetensVirkning } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 
 type PostIEndringsordren = Extract<UtsagnIEndringsordren, { art: 'post' }>;
@@ -297,7 +304,7 @@ interface KrevdPost {
 /** Kravpostene i gruppen i det gjeldende vederlagskravet. */
 function kravetIGruppen(u: Utledning, g: Exclude<Bestridelsesgruppe, 'frist'>): KrevdPost[] {
   const krav = u.spor.vederlag.gjeldendeKrav;
-  if (!krav || u.spor.vederlag.trukket) return [];
+  if (!krav) return [];
   return krevdIVederlaget(krav)
     .filter((k) => gruppen({ spor: 'vederlag', saerskilt: k.saerskilt }) === g)
     .map(({ gjelder, saerskilt, beloep: krevd }) => ({
@@ -346,15 +353,17 @@ export const kroner = (oere: Oere | null): number | null => (oere === null ? nul
 
 /**
  * Hvordan sporet i en KOE teller, eller hvorfor det ikke teller (MM-U45 punkt 2, 8 og 9, EO-U59
- * regel 3). Et trukket krav var ikke med i endringsordren saken inngår i.
+ * regel 3). Et krav som var falt bort, var ikke med i endringsordren saken inngår i.
  */
 function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling {
   const s = u.spor[spor];
   const { gjeldendeKrav: krav } = s;
-  if (!krav && !harVarsel(u, spor)) return 'ikke_krevd';
-  if (u.spor.forhold.trukket) return 'paaberopelsen_trukket';
-  if (u.forholdAvvist) return 'avslaget_paa_forholdet_godtatt';
-  if (s.trukket) return 'trukket';
+  if (!krav) {
+    if (!harInnhold(slikDenVises(u).spor[spor])) return 'ikke_krevd';
+    if (paaberopelsenErTrukket(u)) return 'paaberopelsen_trukket';
+    if (avsluttetAvTe(u)) return 'avslaget_paa_forholdet_godtatt';
+    if (bortfalletISporet(u, spor)?.spor === spor) return 'trukket';
+  }
   if (u.inngaarIEndringsordre) return 'inngaar_i_endringsordre';
   if (bestrider) return 'bestrider';
   if (!krav) return 'varslet';
@@ -393,9 +402,7 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
             return iGruppen.length ? [differansen(krav, iGruppen, enige)] : [];
           }),
           fristkrav:
-            bestridt.some((b) => b.spor === 'frist') &&
-            !u.spor.frist.trukket &&
-            u.spor.frist.gjeldendeKrav !== null,
+            bestridt.some((b) => b.spor === 'frist') && u.spor.frist.gjeldendeKrav !== null,
         }
       : null,
   };

@@ -3,6 +3,7 @@
  * varselet etter § 34.1.2. `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
+import { slikDenVises } from '../../utledning/bortfallet.ts';
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../../regler/beloep.ts';
@@ -10,7 +11,7 @@ import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
-  enighetensVirkning,
+  enighetenVises,
   lageneISvaret,
   standpunktetErSubsidiaert,
   vurdertVedRegistreringen,
@@ -76,7 +77,7 @@ export function vederlagssvaret(u: Utledning, svar: Svar): Vederlagssvaret {
     hendelse: element.hendelse,
     part: element.part,
     kravversjon: svar.gjelder,
-    eldreKravversjon: svar.gjelder !== u.spor.vederlag.gjeldendeKrav?.id,
+    eldreKravversjon: svar.gjelder !== slikDenVises(u).spor.vederlag.gjeldendeKrav?.id,
     vurdertVedRegistreringen: vurdertVedRegistreringen(u, svar.id),
     ...postlisten(svar, svar.beslutningsgrunnlag.virkninger, forskyvningIBrevet(svar, u)),
   };
@@ -133,7 +134,9 @@ export interface VarseletIEtEldreKrav extends VarselIEtEldreKrav {
 export function varseleneIEldreKrav(p: SakenPaaDagen): VarseletIEtEldreKrav[] {
   const u = p.saken;
   return varslerIEldreKrav(p).map((v) => {
-    const krav = u.spor.vederlag.kravUtenforRekken.find((k) => k.dokument === v.dokument)!;
+    const krav = slikDenVises(u).spor.vederlag.kravUtenforRekken.find(
+      (k) => k.dokument === v.dokument
+    )!;
     const retting = sisteRettingFor(p.rettinger, krav.id);
     return {
       ...v,
@@ -183,7 +186,7 @@ const beloepene = (b: FasteBeloep): Beloepene => ({
  * beløp. Subsidiært når et av standpunktene til beløpene er det (`standpunktetErSubsidiaert`).
  */
 function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar'] {
-  const svar = u.spor.vederlag.gjeldendeSvar;
+  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
   const poster = (svar?.standpunkter ?? []).filter((p) => p.art === 'beloep');
   if (!svar || !poster.length) return null;
   return {
@@ -202,8 +205,8 @@ const beloepeneIEnigheten = (
 });
 
 export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
-  const s = u.spor.vederlag;
-  const virkning = enighetensVirkning(u, 'vederlag');
+  const s = slikDenVises(u).spor.vederlag;
+  const virkning = enighetenVises(u, 'vederlag');
   return {
     krav: s.gjeldendeKrav ? beloepene(fasteBeloepIKravet(s.gjeldendeKrav)) : null,
     svar: vederlagssvaretISakslisten(u),
@@ -252,7 +255,7 @@ function beloepeneILaget(svar: Svar, lag: 0 | -1): Beloepene {
 }
 
 function vederlagssvaretIRapporten(u: Utledning): VederlagetIRapporten['svar'] {
-  const svar = u.spor.vederlag.gjeldendeSvar;
+  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
   if (!svar?.standpunkter.some((s) => s.art === 'beloep')) return null;
   const { resultat, subsidiaert_resultat: iSisteLag } = utregningIVederlaget(svar.utregning);
   return lageneISvaret<Vederlagslaget>(
@@ -268,7 +271,7 @@ export function vederlagetIRapporten(
   u: Utledning,
   enigheter: readonly EnighetIRapporten[]
 ): VederlagetIRapporten {
-  const s = u.spor.vederlag;
+  const s = slikDenVises(u).spor.vederlag;
   const krav = s.gjeldendeKrav;
   return {
     krav: krav && {

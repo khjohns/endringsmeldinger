@@ -49,6 +49,7 @@ import {
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
 import { kontrollerAksepter } from './aksepten.ts';
+import { avslutningeneI, bortfalletVed, del } from './bortfallet.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -68,6 +69,7 @@ import {
   strid,
 } from './registreringen.ts';
 import type {
+  Avslutning,
   Bakover,
   Element,
   GjaldtVedSvaret,
@@ -113,7 +115,6 @@ const tomtSpor = (): Sporutledning => ({
   sisteSvar: null,
   enighet: null,
   enigheterOmEldreSvar: [],
-  trukket: false,
   varsler: {},
   kravpostvarsler: [],
   svarPaaVarsler: [],
@@ -149,6 +150,8 @@ export function ikkeForstaatt(
     datoerVedSvar: {},
     utenVirkning: [],
     spor: tommeSpor(),
+    bortfalt: tommeSpor(),
+    bortfall: {},
     forholdAvklart: false,
     forholdAvvist: false,
     inngaarIEndringsordre: null,
@@ -172,6 +175,8 @@ export function ikkeForstaatt(
 export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Regelsett): Utledning {
   const uten = new Map<string, { hendelse: string; grunn: string }>();
   const utenforRekken = new Set<string>();
+  const avslutninger: Avslutning[] = [];
+  const falt = new Map<string, Avslutning>();
   const sendtSammeDag: Utledning['sendtSammeDag'] = [];
   const konflikter: Utledning['begrensninger'] = [];
   const dokumenter: Dokument[] = [];
@@ -182,14 +187,15 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
     if (!kan) continue;
     // Kontrollen trenger saken slik den var før dokumentet, så prefikset utledes for
     // hvert dokument som kan endre utfallet. Kostnaden er målt i #400.
-    const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken);
+    const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken, falt);
     if (!foer.forstaatt) break;
     const registrert = erRegistrert(h.dokument.opplysninger);
     const dokumentasjon = dokumentasjonIBrevet(h.dokument);
-    const stridene = strid(h.dokument, foer, uten, (element, med) => {
+    const samme = (element: string, med: string) => {
       if (!sendtSammeDag.some((x) => x.element === element && x.med === med))
         sendtSammeDag.push({ element, med });
-    });
+    };
+    const stridene = strid(h.dokument, foer, uten, samme);
     for (const x of stridene) {
       if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
       else if (dokumentasjon.has(x.element)) continue;
@@ -197,8 +203,13 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
       else uten.set(x.element, { hendelse: h.id, grunn: x.grunn });
     }
     if (konflikter.length) break;
+    const harVirkning = (id: string) => !uten.has(id) && !dokumentasjon.has(id);
+    const nye = avslutningeneI(h.dokument, foer, harVirkning);
+    for (const [id, a] of bortfalletVed(h.dokument, foer, nye, avslutninger, harVirkning, samme))
+      falt.set(id, a);
+    avslutninger.push(...nye);
   }
-  const u = utledSporene(journal, regler, uten, utenforRekken);
+  const u = utledSporene(journal, regler, uten, utenforRekken, falt);
   const ut = konflikter.length
     ? ikkeForstaatt(journal, regler, [...u.begrensninger, ...konflikter])
     : u;
@@ -216,13 +227,15 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
 /**
  * Utledningen med elementene i `uten` og dokumentasjonen i registrerte brev uten virkning:
  * de plasseres, men leses ikke inn i sporene. Kravene og svarene i `utenforRekken` leses inn
- * utenfor rekken av kravversjoner (OV-U102) og svar (OV-U103).
+ * utenfor rekken av kravversjoner (OV-U102) og svar (OV-U103). Det som er falt bort (`falt`), er
+ * kontrollert mot journalen før det falt bort, og leses inn i `bortfalt`.
  */
 function utledSporene(
   journal: Domenehendelse[],
   regler: Regelsett,
   uten: Map<string, { hendelse: string; grunn: string }>,
-  utenforRekken: ReadonlySet<string>
+  utenforRekken: ReadonlySet<string>,
+  falt: ReadonlyMap<string, Avslutning>
 ): Utledning {
   const begrensninger: Utledning['begrensninger'] = [];
   const spor = tommeSpor();
@@ -392,7 +405,7 @@ function utledSporene(
   // VS-U17, VS-U19: hver forespørsel og det som svarte på den.
   const besvart = svarPaaForesporsler(dokumenter.values());
 
-  kontrollerKravkjedene(spor, ugyldig);
+  kontrollerKravkjedene(spor, falt, ugyldig);
   // Lesingen kaster ikke for en dato den ikke kan lese; uten dato gjelder det egne varselet.
   const dokumentet = new Map([...dokumenter.values()].map((d) => [d.id, d]));
   const sendt = (v: Pick<Krav, 'id' | 'dokument'>): string | null => {
@@ -433,9 +446,9 @@ function utledSporene(
         sisteRettingFor(rettingene, v.id, (r) => bakover(k.id, r.id))?.dato ?? sendt(v)
       );
     kontrollerI(n).kravene(
-      spor[n].krav,
-      spor[n].kravUtenforRekken,
-      varsler,
+      spor[n].krav.filter((k) => !falt.has(k.id)),
+      spor[n].kravUtenforRekken.filter((k) => !falt.has(k.id)),
+      varsler.filter((v) => !falt.has(v.id)),
       bakover,
       ugyldig,
       eldre,
@@ -473,9 +486,13 @@ function utledSporene(
     elementer,
     kravMedUten,
     besvart,
+    ubesvart: besvart.filter((f) => f.svar === null && !falt.has(f.foresporsel)),
   };
   for (const n of SPOR) kontrollerI(n).saken(saken, bakover, ugyldig);
-  kontrollerVarslene(varsler, ugyldig);
+  kontrollerVarslene(
+    varsler.filter((v) => !falt.has(v.id)),
+    ugyldig
+  );
   kontrollerKorrigeringene(korrigeringer, kravMedUten, elementer, bakover, ugyldig);
   kontrollerRettingene(rettinger, elementer, dokumenter, bakover, ugyldig);
   kontrollerKunnskapsdatoene(
@@ -490,7 +507,6 @@ function utledSporene(
   begrensninger.push(...registreringer(journal).feil);
   if (begrensninger.length) return ikkeForstaatt(journal, regler, begrensninger);
 
-  fyllSporene(spor, varsler, besvart, trekk, alleKrav);
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);
   const svar = svarberegninger(alleSvar);
   settDatoopplysningene(svar, datoopplysninger, (id) => plass.get(id)!.versjon);
@@ -514,13 +530,27 @@ function utledSporene(
     (id) => plass.get(id)!.versjon,
     dageneISaken
   );
-  settEnighetene(
-    spor,
-    aksepter,
-    (id) => plass.get(id)!.hendelse,
-    (id) => plass.get(id)!.versjon
-  );
-  settSubsidiaer(spor, svar);
+  // OV-U144: det som står, og det som er falt bort, hver for seg.
+  const staar = tommeSpor();
+  const bortfalt = tommeSpor();
+  for (const n of SPOR) ({ staar: staar[n], bortfalt: bortfalt[n] } = del(spor[n], falt));
+  for (const [sporene, med] of [
+    [staar, false],
+    [bortfalt, true],
+  ] as const) {
+    fyllSporene(
+      sporene,
+      varsler.filter((v) => falt.has(v.id) === med),
+      besvart.filter((f) => falt.has(f.foresporsel) === med)
+    );
+    settEnighetene(
+      sporene,
+      aksepter,
+      (id) => plass.get(id)!.hendelse,
+      (id) => plass.get(id)!.versjon
+    );
+    settSubsidiaer(sporene, sporene.forhold.krav.length ? sporene.forhold : staar.forhold, svar);
+  }
   const datoerVedSvar: Utledning['datoerVedSvar'] = {};
   // A3 i #2509: saken slik den var da svaret ble sendt, med kravene og rettingene før det.
   const sakenForSvaret = (s: Svar) => {
@@ -583,8 +613,10 @@ function utledSporene(
     datoerVedSvar,
     utenVirkning: [...uten].map(([element, x]) => ({ element, ...x })),
     opplysninger: opplysninger.map((o) => ({ opplysning: o })),
-    spor,
-    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),
+    spor: staar,
+    bortfalt,
+    bortfall: Object.fromEntries(falt),
+    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar, dokumenter),
     inngaarIEndringsordre,
     bestridelsen,
     paaberopelserUtenVarsel3412: spor.forhold.krav

@@ -3,9 +3,10 @@
  * `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
+import { slikDenVises } from '../../utledning/bortfallet.ts';
 import type { Fristresultat } from '../../regler/typer.ts';
 import {
-  enighetensVirkning,
+  enighetenVises,
   lageneISvaret,
   standpunktetErSubsidiaert,
 } from '../../utledning/predikater.ts';
@@ -25,10 +26,10 @@ import { erUbesvart } from './frysing.ts';
 export const VISNING_I_FRISTEN = {
   paaleggFrafalt: () => false,
   // § 33.6.2: til forespørselen er besvart, eller kravet sendt før den er lagt til (OV-U109).
-  kravetErEtterspurt: (u) => u.spor.frist.foresporsler.some(erUbesvart),
+  kravetErEtterspurt: (u) => slikDenVises(u).spor.frist.foresporsler.some(erUbesvart),
   // Oppdragsgiver 22.10 (#1126): bare før kravet, som er varselet når sporet ikke har noe.
   varseletikett: (u) =>
-    !u.spor.frist.varsler['33.4'] && u.spor.frist.krav.length === 0
+    !slikDenVises(u).spor.frist.varsler['33.4'] && slikDenVises(u).spor.frist.krav.length === 0
       ? 'varsel_ikke_registrert'
       : null,
   // HF-U29 punkt 8, HF-U31 og HF-U32: dagene for hver frist, og punkt 33.7 annet ledd.
@@ -108,7 +109,7 @@ function fristsvaretISakslisten(
   u: Utledning,
   sist: ReadonlyMap<string, FristIKravet>
 ): FristenISakslisten['svar'] {
-  const frister = (u.spor.frist.gjeldendeSvar?.standpunkter ?? []).flatMap((st) =>
+  const frister = (slikDenVises(u).spor.frist.gjeldendeSvar?.standpunkter ?? []).flatMap((st) =>
     st.art === 'dager'
       ? [
           {
@@ -153,10 +154,10 @@ const utenId = <D>({ betegnelse, dager }: { betegnelse: string; dager: D }) => (
 });
 
 export function fristenISakslisten(u: Utledning): FristenISakslisten {
-  const s = u.spor.frist;
+  const s = slikDenVises(u).spor.frist;
   const { sist } = fristeneISporet(s.krav, []);
   const krav = s.gjeldendeKrav;
-  const virkning = enighetensVirkning(u, 'frist');
+  const virkning = enighetenVises(u, 'frist');
   return {
     krav: krav && { frister: fristeneIKravet(krav).map(utenId) },
     svar: fristsvaretISakslisten(u, sist),
@@ -201,7 +202,7 @@ function fristsvaretIRapporten(
   u: Utledning,
   sist: ReadonlyMap<string, FristIKravet>
 ): FristenIRapporten['svar'] {
-  const svar = u.spor.frist.gjeldendeSvar;
+  const svar = slikDenVises(u).spor.frist.gjeldendeSvar;
   if (!svar?.standpunkter.some((s) => s.art === 'dager')) return null;
   return {
     frister: utregningIFristen(svar.utregning).frister.map((f) => ({
@@ -224,7 +225,7 @@ export function fristenIRapporten(
   u: Utledning,
   enigheter: readonly EnighetIRapporten[]
 ): FristenIRapporten {
-  const { krav: alle, kravUtenforRekken, gjeldendeKrav: krav } = u.spor.frist;
+  const { krav: alle, kravUtenforRekken, gjeldendeKrav: krav } = slikDenVises(u).spor.frist;
   const { sist } = fristeneISporet(alle, kravUtenforRekken);
   return {
     krav: krav && { frister: fristeneIKravet(krav) },

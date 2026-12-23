@@ -5,6 +5,7 @@
  * målet meldes gjennom `paastand`. Et avvist steg skal la journalen stå uendret.
  */
 
+import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { AssertionError } from 'node:assert';
 import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { type: 'json' };
 import { handlinger } from '../kommandoer/handlinger.ts';
@@ -29,7 +30,7 @@ import {
 import { datoenSomGjelder } from '../utledning/dagene.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
+import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
 import type { Bane } from './bane.ts';
@@ -863,7 +864,9 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'inngaar_i_endringsordre':
       return u.inngaarIEndringsordre !== null;
     case 'trukket':
-      return u.spor[hale[0] as 'forhold'].trukket;
+      return (
+        paaberopelsenErTrukket(u) || bortfalletISporet(u, hale[0] as 'forhold')?.art === 'trekk'
+      );
     case 'varsel':
       // Varselet i sporet: § 33.4 i fristen, § 34.1.2 i vederlaget.
       return hale[0] === 'frist'

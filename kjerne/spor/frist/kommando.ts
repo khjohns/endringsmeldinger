@@ -137,13 +137,6 @@ export const NYTTELAST_I_FRISTEN = {
   oppgittDatoIKravet: () => null,
 } satisfies Sporsnyttelast;
 
-/** Et utsagn i fristen som ikke er et krav, når sporet er lukket (GR-U27, GR-U5). */
-function fristenErLukket(u: Utledning, avslaget: Avvisning | null): Avvisning | null {
-  if (avslaget) return avslaget;
-  if (u.spor.frist.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
-  return null;
-}
-
 /** Forutsetningene i fristen (`FORUTSETNINGER`). */
 export const FORUTSETNINGER_I_FRISTEN = {
   svaret: () => null,
@@ -151,13 +144,7 @@ export const FORUTSETNINGER_I_FRISTEN = {
   trekket: () => null,
   aksepten: () => null,
   foresporsel: {
-    sende: (u, paaberopelseSendt) => {
-      if (!paaberopelseSendt)
-        return avvis(
-          'PAABEROPELSE_IKKE_SENDT',
-          'Påberopelsen må være sendt før du kan sende forespørselen.'
-        );
-      if (u.spor.frist.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
+    sende: (u) => {
       // VS-U19, VS-U88 punkt 3: fra appen så lenge TE ikke har krevd dager.
       if (fristkravErFremmet(u))
         return avvis(
@@ -165,21 +152,22 @@ export const FORUTSETNINGER_I_FRISTEN = {
           'Totalentreprenøren har krevd dager her, så forespørselen etter punkt 33.6.2 kan ikke sendes.'
         );
       // VS-U30: ingen ny forespørsel fra appen etter TEs begrunnelse etter annet ledd b.
-      if (u.spor.frist.foresporsler.some((f) => f.svar !== null && !f.medKrav))
+      const foresporsler = [...u.bortfalt.frist.foresporsler, ...u.spor.frist.foresporsler];
+      if (foresporsler.some((f) => f.svar !== null && !f.medKrav))
         return avvis(
           'FORESPORSEL_BEGRUNNET',
           'Totalentreprenøren har svart på en forespørsel med en begrunnelse etter punkt 33.6.2 annet ledd b, så en ny forespørsel kan ikke sendes herfra.'
         );
       // VS-U31: høyst én forespørsel fra appen i saken. En registrert forespørsel gjør saken
       // uforstått (format/leser.ts); et brev registrert som dokumentasjon teller ikke (OV-U4).
-      if (u.spor.frist.foresporsler.length)
+      if (foresporsler.length)
         return avvis(
           'FORESPORSEL_SENDT',
           'Forespørselen etter punkt 33.6.2 er alt sendt herfra. En ny forespørsel sendes på annen måte.'
         );
       return null;
     },
-    svare: (u, f, avslaget) => {
+    svare: (_, f, sperren) => {
       // KA-U1: én begrunnelse, og ikke etter at et krav har svart.
       if (f.svar !== null)
         return avvis('FORESPORSEL_BESVART', 'Forespørselen er allerede besvart.');
@@ -189,7 +177,7 @@ export const FORUTSETNINGER_I_FRISTEN = {
           'KRAV_FOER_FORESPORSELEN',
           'Totalentreprenøren hadde sendt et krav om dager før forespørselen.'
         );
-      return fristenErLukket(u, avslaget);
+      return sperren;
     },
   },
 } satisfies Sporsforutsetninger;
@@ -270,7 +258,6 @@ export function hindrerSvaretPaaFristvarselet(
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
   const sporet = p.saken.spor.frist;
-  if (sporet.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
   // VS-U96 punkt 33 og 38: svarene bare på varselet i kravet er én kjede (`svarkjeden`).
   const bare = sporet.krav.some((k) => k.id === gjelder);
   const forrige = sporet.svarPaaVarsler.some((x) =>
@@ -553,7 +540,11 @@ function fristeneSomLagres(
   u: Utledning,
   kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>
 ): Record<string, unknown> {
-  const { eier } = fristeneISporet(u.spor.frist.krav, u.spor.frist.kravUtenforRekken);
+  const { eier } = fristeneISporet(u.spor.frist.krav, [
+    ...u.bortfalt.frist.krav,
+    ...u.bortfalt.frist.kravUtenforRekken,
+    ...u.spor.frist.kravUtenforRekken,
+  ]);
   const frister = (innhold.frister as Record<string, unknown>[]).map((p) => {
     const id = (p.id as string | undefined) ?? eier.get(fristnoekkel(p)) ?? kontekst.nyId();
     const f = registrertFrist(p.frist_id, kontekst.kontraktsfrister);

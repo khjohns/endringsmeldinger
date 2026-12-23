@@ -225,7 +225,7 @@ export { varseleneIEldreKrav } from '#kjerne/spor/vederlag/visning.ts';
  * kjernen), eller `null`.
  */
 export const foersteVarsel3413 = (u: Utledning): string | null =>
-  foersteVarselFoerBrevet(sakenNaa(u), '34.1.3') ?? null;
+  varseletForKunnskapsdatoen(u) ?? null;
 
 /**
  * Byggherrens standpunkt til varselet for kravposten slik det sto før brevet `dokument`, som

@@ -3,6 +3,7 @@
  * `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
+import { paaberopelsenErTrukket, slikDenVises } from '../../utledning/bortfallet.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import type { Svar } from '../../typer.ts';
 import type { Utledning } from '../../utledning/typer.ts';
@@ -16,7 +17,7 @@ export const VISNING_I_FORHOLDET = {
     const ut: string[] = [];
     if (u.frafalt) ut.push('paalegg_frafalt');
     if (u.forholdAvvist) ut.push('avslaatt');
-    if (virkning && !u.spor.forhold.trukket) ut.push('enige');
+    if (virkning && !paaberopelsenErTrukket(u)) ut.push('enige');
     return ut;
   },
   kravetErEtterspurt: () => false,
@@ -24,7 +25,8 @@ export const VISNING_I_FORHOLDET = {
 
 /** Byggherrens gjeldende svar på forholdet, eller avslaget som er godtatt etter en ny versjon (KA-U92). */
 const svaretSomGjelder = (u: Utledning): Svar | null =>
-  u.spor.forhold.gjeldendeSvar ?? (u.forholdAvvist ? u.spor.forhold.sisteSvar : null);
+  slikDenVises(u).spor.forhold.gjeldendeSvar ??
+  (u.forholdAvvist ? slikDenVises(u).spor.forhold.sisteSvar : null);
 
 /** Svaret på forholdet i sakslisten (`svaretSomGjelder`, #1022). */
 export interface ForholdetISakslisten {

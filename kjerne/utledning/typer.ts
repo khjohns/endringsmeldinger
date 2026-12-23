@@ -98,6 +98,22 @@ export interface Enighet {
   grunnlag: Enighetsgrunnlag;
   /** Hendelsen som holder enighetsgrunnlaget: aksepten, eller svaret ved sammenfall. */
   holder: string;
+  /** Aksepten, eller `null` ved sammenfall. */
+  aksept: string | null;
+}
+
+/**
+ * Trekket av et krav eller av påberopelsen, eller aksepten av byggherrens avslag på forholdet, som
+ * noe i saken falt bort ved (OV-U144 punkt 2).
+ */
+export interface Avslutning {
+  utsagn: string;
+  dokument: string;
+  /** Dagen det ble sendt (OV-U98). */
+  sendt: string | null;
+  art: 'trekk' | 'aksept';
+  /** Sporet til kravet som er trukket, og forholdet for aksepten. */
+  spor: Spor;
 }
 
 export interface Sporutledning {
@@ -126,8 +142,6 @@ export interface Sporutledning {
    * `enighet`.
    */
   enigheterOmEldreSvar: Enighet[];
-  /** TE har trukket kravet, eller forholdet som bærer det (GR-U5, SD-02). */
-  trukket: boolean;
   /**
    * De registrerte varslene i sporet, ett per hjemmel (SK-12): § 32.2 i forholdet (VS-U34),
    * § 33.4 i fristen, § 34.1.2 og § 34.1.3 i vederlaget (OV-U5, OV-U25).
@@ -260,7 +274,15 @@ export interface Utledning {
    * appens vurdering, atskilt fra det parten sa (HF-U2, MM-U12 (opphevet av MM-U50)).
    */
   utenVirkning: { element: string; hendelse: string; grunn: string }[];
+  /** Sporene med det som står. Det som er falt bort, står i `bortfalt` (OV-U144). */
   spor: Record<Spor, Sporutledning>;
+  /**
+   * OV-U144 punkt 2: kravene, varslene og svarene som er falt bort, med enighetene om dem. Ingen regel
+   * regner et nytt krav eller svar av dem; visningen viser dem.
+   */
+  bortfalt: Record<Spor, Sporutledning>;
+  /** Trekket eller aksepten hvert element i `bortfalt` falt bort ved, etter ID-en. */
+  bortfall: Record<string, Avslutning>;
   /**
    * GR-U7: byggherren har godkjent forholdet uten virksom preklusjon etter
    * § 32.2, eller frafalt pålegget, etter brevet eller enigheten om det. Venter en ny
@@ -269,8 +291,8 @@ export interface Utledning {
    */
   forholdAvklart: boolean;
   /**
-   * HF-U35 punkt 9, HF-U37: TE har godtatt et svar på påberopelsen som avslår forholdet, også
-   * subsidiært til en påberopt preklusjon. Saken er lukket.
+   * HF-U35 punkt 9, HF-U37: TE har godtatt byggherrens siste svar på påberopelsen, og det avslår
+   * forholdet, også subsidiært til en påberopt preklusjon. Det sperrer ikke for nye brev (OV-U144).
    */
   forholdAvvist: boolean;
   /**
@@ -386,4 +408,6 @@ export interface Saksutsagn {
   /** Hvert krav i saken, også de uten virkning (MM-U43 punkt 9). */
   kravMedUten: ReadonlyMap<string, Krav>;
   besvart: readonly ForesporselOgSvar[];
+  /** Forespørslene uten svar som et fristkrav svarer på: de som ikke er falt bort (OV-U144). */
+  ubesvart: readonly ForesporselOgSvar[];
 }

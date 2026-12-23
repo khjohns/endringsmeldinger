@@ -6,6 +6,7 @@
  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
  */
 
+import { alleKravene, paaberopesPaaNytt } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
@@ -335,7 +336,7 @@ function frosneSvar(
         },
         u
       ),
-    (s) => u.spor[s.spor as Spor].krav.find((k) => k.id === s.gjelder),
+    (s) => alleKravene(u, s.spor as Spor).find((k) => k.id === s.gjelder),
     foer,
     kjerne,
     lagtTil
@@ -502,7 +503,10 @@ function dokument(
   switch (k.type) {
     case 'krav': {
       // OV-U102: et krav lagt til, sendt før det siste, står utenfor rekken og erstatter ikke det.
-      const forrige = sendtFoerSisteKrav(u, k.spor, sendt) ? null : u.spor[k.spor].gjeldendeKrav;
+      // OV-U144 punkt 3: en påberopelse på nytt etter aksepten av avslaget erstatter heller ikke den før.
+      const paaNytt = k.spor === 'forhold' && paaberopesPaaNytt(p);
+      const forrige =
+        paaNytt || sendtFoerSisteKrav(u, k.spor, sendt) ? null : u.spor[k.spor].gjeldendeKrav;
       const id = nyId();
       if (k.utdypning !== undefined || k.utdypninger || k.forbehold !== undefined)
         utdypninger.set(id, {
@@ -1345,7 +1349,7 @@ function avvikIBrevhodet(vist: Brevhode | undefined, laget: Brevhode | undefined
 /** U-3 i BF-50: om rettingen gjelder et varsel eller et krav, for tittelen. */
 /** #1635: sporet til kravet trekket gjelder, for brevtittelen. */
 function trukket(u: Utledning, gjelder: string): Spor {
-  const spor = SPOR.find((s) => u.spor[s].krav.some((k) => k.id === gjelder));
+  const spor = SPOR.find((s) => alleKravene(u, s).some((k) => k.id === gjelder));
   if (!spor) throw new Skrivefeil(`Trekket viser til ${gjelder}, som ikke er et krav i saken.`);
   return spor;
 }

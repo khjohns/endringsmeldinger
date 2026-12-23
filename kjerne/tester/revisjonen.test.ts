@@ -19,7 +19,7 @@ import {
   svarIkkeGodtatt,
   venterPaaSvar,
 } from '../utledning/predikater.ts';
-import { kanInngaaIEo } from '../spor/forhold/utledning.ts';
+import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { harIkkeVurdertBrev, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';

@@ -533,7 +533,7 @@ export interface VarseletIKravposten {
 
 /**
  * Det som hindrer svaret på varselet `gjelder` eller revisjonen av det i kjeden av svar på varselet
- * (`hva`): kravet er trukket, eller byggherren har svart (VS-U96 punkt 33).
+ * (`hva`): byggherren har svart (VS-U96 punkt 33).
  */
 function hindrerSvaretIKjeden(
   u: Utledning,
@@ -541,7 +541,6 @@ function hindrerSvaretIKjeden(
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
   const sporet = u.spor.vederlag;
-  if (sporet.trukket) return avvis('KRAV_TRUKKET', 'Kravet er trukket.');
   // VS-U96 punkt 33 og 38: svarene bare på varselet i kravet er én kjede (`svarkjeden`).
   const bare = sporet.krav.some((k) => k.id === gjelder);
   const forrige = sporet.svarPaaVarsler.some((x) =>
@@ -947,10 +946,23 @@ export function kravetErDetFoersteVarselet(u: Utledning, sendt: string | null): 
 /** Dagen varselet etter § 34.1.3 med id-en `varselet` ble sendt: det registrerte eller et krav. */
 function datoenForVarselet(u: Utledning, varselet: string): string | null {
   const v = u.spor.vederlag;
-  const kandidater = [v.varsler['34.1.3'], ...v.krav, ...v.kravUtenforRekken];
+  const falt = u.bortfalt.vederlag;
+  const kandidater = [v, falt].flatMap((s) => [
+    s.varsler['34.1.3'],
+    ...s.krav,
+    ...s.kravUtenforRekken,
+  ]);
   const funnet = kandidater.find((x) => x?.id === varselet);
   return funnet ? datoenSomGjelder(u, funnet) : null;
 }
+
+/**
+ * Det første varselet etter § 34.1.3 det egne utsagnet kan vise til. Er kravet falt bort, er det
+ * varselet før det, fordi brevet også godtas i en avsluttet sak (VS-U84, OV-U144).
+ */
+export const varseletForKunnskapsdatoen = (u: Utledning): string | undefined =>
+  varseletFoerBrevet(sakenNaa(u), '34.1.3') ??
+  varseletFoerBrevet(sakenNaa({ ...u, spor: u.bortfalt }), '34.1.3');
 
 /**
  * VS-U86 punkt 14 (VS-U82, VS-U84): det egne utsagnet viser til varselet etter § 34.1.3 saken har,
@@ -958,7 +970,7 @@ function datoenForVarselet(u: Utledning, varselet: string): string | null {
  * saken gjelder ikke (VS-U84).
  */
 export function kunnskapsdatoen(gjelder: string, u: Utledning): Avvisning | null {
-  const varselet = varseletFoerBrevet(sakenNaa(u), '34.1.3');
+  const varselet = varseletForKunnskapsdatoen(u);
   if (varselet === undefined)
     return avvis(
       'INGEN_VARSEL',
@@ -1007,7 +1019,10 @@ function medKravposter(
 ): Record<string, unknown> {
   if (!innhold.kravposter) return innhold;
   // OV-U119.
-  const tidligere = [...u.spor.vederlag.krav, ...u.spor.vederlag.kravUtenforRekken];
+  const tidligere = [u.bortfalt.vederlag, u.spor.vederlag].flatMap((s) => [
+    ...s.krav,
+    ...s.kravUtenforRekken,
+  ]);
   const betegnelsen = new Map(
     tidligere.flatMap((k) => kravposterI(k)).map((p) => [p.id, p.betegnelse])
   );

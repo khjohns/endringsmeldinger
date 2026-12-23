@@ -61,6 +61,7 @@ export const KONTROLLER_I_FRISTEN = {
       fristkrav,
       s.elementer,
       s.besvart,
+      s.ubesvart,
       bakover,
       ugyldig
     );
@@ -97,6 +98,7 @@ function kontrollerSvaretPaaForesporselen(
   fristkrav: readonly Krav[],
   elementer: Record<string, Element>,
   besvart: readonly ForesporselOgSvar[],
+  ubesvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
   ugyldig: Ugyldig
 ): void {
@@ -110,7 +112,7 @@ function kontrollerSvaretPaaForesporselen(
   for (const k of fristkrav)
     if (
       k.gjelder === undefined &&
-      besvart.some(
+      [...besvart.filter((f) => f.svar !== null), ...ubesvart].some(
         (f) =>
           bakover(k.id, f.foresporsel) &&
           (f.svar === null || !bakover(k.id, f.svar)) &&
@@ -221,7 +223,7 @@ export function forlengelseneISaken(
   const s = u.spor.frist;
   const tattMed: Forlengelse[] = [];
   const ikkeTattMed: Forlengelse[] = [];
-  if (s.trukket || !s.gjeldendeKrav || !s.gjeldendeSvar) return { tattMed, ikkeTattMed };
+  if (!s.gjeldendeKrav || !s.gjeldendeSvar) return { tattMed, ikkeTattMed };
   // EO-U49 beslutningsdelen (EO-U41) og EO-U50: en KOE-sak i en sendt endringsordre er tatt ut for
   // fullmakten, og helt når endringsordren gjengir enigheten. Ellers teller enigheten i datoen.
   if (u.inngaarIEndringsordre) {
@@ -231,7 +233,7 @@ export function forlengelseneISaken(
     return { tattMed, ikkeTattMed };
   }
   // GR-U7, KA-U6, GR-U34 punkt 12: er forholdet avvist ved enighet, har dagene ingen virkning,
-  // med eller uten enighet i fristen (`enighetensVirkning`; et trukket krav er alt ute).
+  // med eller uten enighet i fristen (`enighetensVirkning`).
   if (forholdetErAvvistVedEnighet(u)) return { tattMed, ikkeTattMed };
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const fristId = (gjelder: string) => frister.get(gjelder)?.frist_id;
@@ -271,7 +273,7 @@ export function enighetenOmDagene(
   u: Utledning
 ): { holder: string; dager: ReadonlyMap<string, number> } | null {
   const s = u.spor.frist;
-  if (s.trukket || !s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
+  if (!s.gjeldendeKrav || !s.gjeldendeSvar || !s.enighet) return null;
   if (forholdetErAvvistVedEnighet(u)) return null;
   const frister = new Map(innholdIFristen(s.gjeldendeKrav).frister.map((f) => [f.id, f]));
   const dager = new Map<string, number>();
