@@ -221,7 +221,7 @@ function regnestykkene(
 
 export function kjedene(grunnlag: KjedenesGrunnlag): Kjede[] {
   const { utsagn, navn, kravene, datoer } = grunnlag;
-  return sammenhengende(grunnlag).flatMap((gruppe) => {
+  return sammenhengende(grunnlag).map((gruppe) => {
     const ider = new Set(gruppe.filter((n) => typeof n === 'string'));
     const bestridelser = gruppe.filter((n) => typeof n !== 'string');
     const besvarte = (id: string) =>
@@ -230,16 +230,15 @@ export function kjedene(grunnlag: KjedenesGrunnlag): Kjede[] {
       ...bestridelser.flatMap((b) => b.kravene),
       ...[...ider].flatMap(besvarte),
     ]);
-    // Et avslag har ikke sporet, og en KOE kjernen ikke forstår, er ikke med i gruppen.
+    // Et avslag har ikke sporet, men erstatter ingenting (EO-U73 ledd 1), så hver kjede har en post
+    // eller en bestridelse.
     const [spor] = [
       ...bestridelser.map((b) => b.spor),
       ...[...ider].flatMap((id) => {
         const x = utsagn.get(id)!;
         return x.art === 'post' ? [x.spor] : [];
       }),
-      ...kravIKjeden.map((k) => kravene.get(k)!.spor),
     ];
-    if (!spor) return [];
     // En KOE som bestrider, har et ledd også før kravet er sendt.
     const koene = unike([
       ...bestridelser.map((b) => b.sak.sakId),
@@ -271,12 +270,10 @@ export function kjedene(grunnlag: KjedenesGrunnlag): Kjede[] {
         };
       }),
     ]);
-    return [
-      {
-        spor,
-        ledd,
-        regnestykker: spor === 'vederlag' ? regnestykkene(ledd, ider, grunnlag) : [],
-      },
-    ];
+    return {
+      spor,
+      ledd,
+      regnestykker: spor === 'vederlag' ? regnestykkene(ledd, ider, grunnlag) : [],
+    };
   });
 }

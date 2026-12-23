@@ -11888,14 +11888,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['kravet har bare beløpet for det postene i kjeden svarer på'],
   },
   {
-    id: 'F3098q',
-    feilklasse:
-      'kjeden mangler når kjernen ikke forstår kravet som bestrider, og avslagene ikke sier hvilket spor de gjelder (S-5 A i BF-53)',
-    fil: `${K}/utledning/kjedene.ts`,
-    endringer: [['...kravIKjeden.map((k) => kravene.get(k)!.spor),', '']],
-    mal: ['når kjernen ikke forstår kravet som bestrider, har kjeden de andre brevene'],
-  },
-  {
     id: 'F3098r',
     feilklasse:
       'en KOE som bestrider uten å kreve noe, mangler som grunnlag for endringsordren den inngår i (T-12 i BF-53)',
