@@ -58,6 +58,8 @@
     gjaldt?: { etikett: string; navn: string } | null;
     /** Hvorfor innsigelsen ikke står mot noen kravpost, med brevet det følger av. */
     aarsaker?: (Lenketekst & { brev: Brevet })[];
+    /** Kravpostene byggherren ikke har tatt stilling til innsigelsen for (VS-U132). */
+    uavklart?: string | null;
     /** Brevet kilden lenker til. */
     brev?: Brevet;
   };
@@ -106,6 +108,7 @@
             ...VARSLENE.aarsaken(a.art, a.post),
             brev: a.brev,
           })),
+          uavklart: i.uavklartFor && VARSLENE.uavklartInnsigelse(i.uavklartFor),
         })
       ),
       ...brev.map(
@@ -176,6 +179,7 @@
                 {#each o.aarsaker ?? [] as a, nr (nr)}<p class="kilde">
                     {@render medBrevet(a)}
                   </p>{/each}
+                {#if o.uavklart}<p class="kilde">{o.uavklart}</p>{/if}
                 {#if o.brev}
                   <p class="kilde">
                     {@render medBrevet({ foer: o.kilde ?? '', etter: '', brev: o.brev })}

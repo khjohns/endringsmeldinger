@@ -14,7 +14,7 @@ import type {
 import type { Regel } from '../kommandoer';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefStor, formnavn } from './felles';
-import { dato, kl, haerdet } from './format';
+import { dato, kl, haerdet, oppramset } from './format';
 
 /** Forutsetningen om et sent varsel i svarskjemaene (#2183, G-2). */
 export const innsigelsenOmVarselet = haerdet(
@@ -131,6 +131,19 @@ export const SKJEMA = haerdet({
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
   girOppInnsigelsenKnapp: 'Gi opp innsigelsen',
   gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
+  /** VS-U132 punkt 2 og 3: om innsigelsen for en annen kravpost også gjelder denne. */
+  uavklart: {
+    innsigelsen: (b: Brevref, hjemmel: SvarbarVarselhjemmel) =>
+      `Du har gjort gjeldende i ${brevref(b)} at varselet ${innsigelsesordene(hjemmel)} for`,
+    kravposter: (navn: string[]) => oppramset(navn),
+    spoersmaal: (post: string) => `Gjelder innsigelsen også ${post}?`,
+    ja: (hjemmel: SvarbarVarselhjemmel, post: string) =>
+      hjemmel === '34.4'
+        ? `Ja, varselet ble ikke gitt eller kom for sent for ${post}`
+        : `Ja, varselet kom for sent for ${post}`,
+    nei: (post: string) => `Nei, innsigelsen gjelder ikke ${post}`,
+    mangler: (post: string) => `Velg om innsigelsen også gjelder ${post}.`,
+  },
   // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
   varseletITideFoer: (b: Brevref) => `Du har godkjent i ${brevref(b)} at varselet kom i tide.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',

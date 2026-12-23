@@ -68,7 +68,10 @@ export interface Aarsakslinje {
   brev: Brevet;
 }
 
-/** Linja for en innsigelse som ikke står mot noen kravpost (VS-U131). */
+/**
+ * Linja for en innsigelse som ikke står mot noen kravpost (VS-U131), eller som byggherren må ta stilling
+ * til om også gjelder en annen kravpost (VS-U132).
+ */
 export interface Innsigelseslinje {
   noekkel: string;
   naar: string;
@@ -79,17 +82,19 @@ export interface Innsigelseslinje {
   kravposter: string[];
   /** Hvorfor den ikke står mot noen kravpost, med brevet det følger av. */
   aarsaker: Aarsakslinje[];
+  /** Kravpostene i kravet byggherren ikke har tatt stilling til innsigelsen for, eller `null`. */
+  uavklartFor: string | null;
   /** Arbeidet varselet gjelder. */
   arbeid: string | null;
   brev: Brevet;
 }
 
-/** Innsigelsene som ikke står mot noen kravpost i det gjeldende kravet (`innsigelserUtenKravpost`). */
+/** Linjene for innsigelsene fra `innsigelserUtenKravpost`. */
 export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsigelseslinje[] {
   const varslene = varsleneIVederlaget(u);
   const kravet = alle.find((b) => b.id === u.spor.vederlag.gjeldendeKrav?.dokument);
   return innsigelserUtenKravpost(u).flatMap((i) => {
-    const { hjemmel, varsel, dokument, kravposter, gittOppFor } = i;
+    const { hjemmel, varsel, dokument, kravposter, gittOppFor, uavklartFor } = i;
     const brev = alle.find((b) => b.id === dokument);
     if (!brev) return [];
     const aarsaker = kravposter.flatMap(({ betegnelse, aarsak }): Aarsakslinje[] => {
@@ -117,6 +122,7 @@ export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsi
         ikkeGitt: kravposter.length > 0,
         kravposter: kravposter.map((p) => p.navn),
         aarsaker,
+        uavklartFor: uavklartFor.length ? oppramset(uavklartFor) : null,
         arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
         brev,
       },

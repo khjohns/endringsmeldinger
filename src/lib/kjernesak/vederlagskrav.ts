@@ -13,6 +13,7 @@ import {
 } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
+  erKravpostvarselhjemmel,
   type Krav,
   type Kravpost,
   type Kravpostvarselhjemmel,
@@ -20,7 +21,9 @@ import {
   type SvarbarVarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
-import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
+import { datoForDokumentet, kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
+import { utledKravOmEndringsordre } from '#kjerne/utledning/utled.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
 import {
   alleKraveneMedEldre,
   beggeDelene,
@@ -36,6 +39,7 @@ import {
   type InnsigelseUtenKravpost,
   standpunkteneTilVarslene,
   standpunktetTilFristvarselet,
+  uavklarteInnsigelser,
   varseletGjelderOgsaa3412,
 } from '#kjerne/utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '#kjerne/utledning/rettingen.ts';
@@ -224,6 +228,71 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
+/** Innsigelsen byggherren må ta stilling til om også gjelder kravposten (VS-U132 punkt 2). */
+export interface UavklartInnsigelse {
+  dokument: string;
+  /** Navnet på kravpostene den er gjort gjeldende for. */
+  kravposter: string[];
+}
+
+/** `UavklartInnsigelse` for hver kravpost den gjelder, for et svar sendt `sendt` (`innsigelseneSomStaar`). */
+export const uavklarteForPostene = (
+  u: Utledning,
+  sendt: string | null = null
+): Map<string, UavklartInnsigelse> =>
+  new Map(
+    uavklarteInnsigelser(sakenPaaDagen(u, sendt)).map(
+      ({ gjelder, dokument, gjortGjeldendeFor }) => [
+        gjelder,
+        {
+          dokument,
+          kravposter: gjortGjeldendeFor.map((id) => navnet(kravpostenIBrevet(u, id, dokument))),
+        },
+      ]
+    )
+  );
+
+/**
+ * Kravposten `id` slik den sto i kravet svaret i brevet `dokument` gjaldt, eller i den siste
+ * kravversjonen med den når byggherren først senere sa at innsigelsen også gjelder den.
+ */
+function kravpostenIBrevet(u: Utledning, id: string, dokument: string): Kravpost {
+  const svaret = svaretIBrevet(u, dokument);
+  const kravene = alleKraveneMedEldre(u, 'vederlag');
+  const posten = (k: Krav | undefined) => k && kravposterI(k).find((p) => p.id === id);
+  return (
+    posten(kravene.find((k) => k.id === svaret?.gjelder)) ??
+    posten(kravene.findLast((k) => !!posten(k)))!
+  );
+}
+
+const navnet = (p: Kravpost) => `${p.betegnelse} ${p.beskrivelse}`;
+
+/** Byggherrens svar i vederlaget i brevet `dokument`. */
+const svaretIBrevet = (u: Utledning, dokument: string): Svar | undefined =>
+  beggeDelene(u, 'vederlag')
+    .flatMap((s) => [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler])
+    .find((s) => s.dokument === dokument);
+
+/**
+ * Kravpostene svaret sier at innsigelsen for en annen kravpost ikke gjelder (VS-U132 punkt 3), lest av
+ * saken slik den var da brevet ble laget (MM-U50).
+ */
+export function innsigelsenGjelderIkke(u: Utledning, svar: Svar): ReadonlySet<string> {
+  const iTide = svar.standpunkter.flatMap((x) =>
+    x.art === 'rettidighet' && x.iTide && erKravpostvarselhjemmel(x.hjemmel) ? [x.gjelder] : []
+  );
+  const i = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === svar.dokument);
+  const brevet = u.journal[i];
+  if (!iTide.length || brevet?.art !== 'dokument') return new Set();
+  const foer = utledKravOmEndringsordre(u.journal.slice(0, i), KJERNE.regler);
+  const sendt = datoForDokumentet(brevet.dokument.opplysninger, 'sendt')?.dato ?? null;
+  const uavklarte = new Set(
+    uavklarteInnsigelser(sakenPaaDagen(foer, sendt), svar.gjelder).map((x) => x.gjelder)
+  );
+  return new Set(iTide.filter((id) => uavklarte.has(id)));
+}
+
 /** Hvorfor en innsigelse ikke står mot kravposten den gjaldt, med brevet det følger av. */
 export interface Aarsaken {
   art:
@@ -268,26 +337,22 @@ function aarsaken(
 }
 
 /**
- * Innsigelsene som ikke står mot noen kravpost, for tidslinja (VS-U131), med kravpostene brevet gjorde
- * dem gjeldende for, slik de sto i kravet det svarte på, og det som har skjedd med dem.
+ * Innsigelsene som ikke står mot noen kravpost, og dem byggherren må ta stilling til for en annen
+ * kravpost, for tidslinja (VS-U131, VS-U132), med kravpostene de er gjort gjeldende for
+ * (`kravpostenIBrevet`), og det som har skjedd med dem.
  */
 export const innsigelserUtenKravpost = (u: Utledning) =>
-  innsigelseneUtenKravpost(sakenNaa(u)).flatMap(({ poster, viserTil, ...i }) => {
-    const svaret = beggeDelene(u, 'vederlag')
-      .flatMap((s) => [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler])
-      .find((s) => s.dokument === i.dokument);
-    const gjaldt = (id: string) =>
-      poster.includes(id) &&
-      !!svaret?.standpunkter.some(
-        (x) => x.art === 'rettidighet' && x.hjemmel === i.hjemmel && !x.iTide && x.gjelder === id
-      );
-    const krav = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === svaret?.gjelder);
+  innsigelseneUtenKravpost(sakenNaa(u)).flatMap(({ poster, viserTil, uavklartFor, ...i }) => {
+    // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
+    const besvart = svaretIBrevet(u, i.dokument)?.gjelder;
+    const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
-    const kravposter = (krav ? kravposterI(krav) : [])
-      .filter((p) => gjaldt(p.id))
+    const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
+    const kravposter = (gjaldtVarselet ? [] : poster)
+      .map((id) => kravpostenIBrevet(u, id, i.dokument))
       .map((p) => ({
         betegnelse: p.betegnelse,
-        navn: `${p.betegnelse} ${p.beskrivelse}`,
+        navn: navnet(p),
         aarsak: aarsaken(u, p.id, i),
       }));
     // Innsigelsen mot varselet er vist der en annen innsigelse mot det samme varselet står.
@@ -296,13 +361,9 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       ...i,
       kravposter,
       gittOppFor: viserTil.flatMap(({ post, gittOppI }) =>
-        gittOppI === null
-          ? []
-          : {
-              betegnelse: naa.find((p) => p.id === post)!.betegnelse,
-              dokument: gittOppI,
-            }
+        gittOppI === null ? [] : { betegnelse: betegnelsen(post), dokument: gittOppI }
       ),
+      uavklartFor: uavklartFor.map(betegnelsen),
     };
   });
 

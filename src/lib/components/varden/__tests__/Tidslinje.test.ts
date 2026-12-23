@@ -112,6 +112,7 @@ describe('Tidslinje', () => {
             hjemmel,
             ikkeGitt: kravposter.length > 0,
             kravposter: [...kravposter],
+            uavklartFor: null,
             aarsaker: kravposter.length
               ? [
                   {

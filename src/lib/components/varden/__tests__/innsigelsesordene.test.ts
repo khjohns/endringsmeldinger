@@ -116,7 +116,7 @@ describe.each([
     const iBrevet = medInnsigelsen.spor.vederlag.gjeldendeSvar!.dokument;
     const oppgitt = etter.spor.vederlag.gjeldendeSvar!.dokument;
     expect(brevteksten(etter, oppgitt)).toMatch(
-      /Byggherren gir opp innsigelsen i brev \d+ av \d+\. \p{L}+ \d{4} mot varselet før oppstart av regningsarbeidet\./u
+      /Byggherren gir opp innsigelsen i brev \d+ av \d+\. \p{L}+ \d{4} mot varselet før oppstart av regningsarbeidet for P1\./u
     );
     expect(oppgivelsestekst('34.4', brevet(etter, iBrevet)!, true, 'P1')).toMatch(
       new RegExp(`for P1 ${GITT}$`)

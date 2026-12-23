@@ -45,6 +45,7 @@ import {
 } from '#kjerne/spor/vederlag/format.ts';
 import {
   innsigelseneSomStaar,
+  uavklarteForPostene,
   standpunktTilHovedvarseletFoer,
   varselhjemmelFor,
   type VarseletAlene,
@@ -156,7 +157,8 @@ export const tomtSvar = (): Svarvalg => ({
  * en innsigelse som står, gjentas når byggherren ikke har valgt noe (VS-U77 punkt 9), og etter
  * § 34.4 er «i tide» bare oppgivelsen av en innsigelse som står (VS-U63). Utgangspunktet lagres
  * ikke i valgene, så det følger ikke med til et annet varsel når kravposten skifter
- * oppgjørsform (VS-U77 punkt 14). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
+ * oppgjørsform (VS-U77 punkt 14). Er kravposten blant `uavklarte`, er «i tide» at innsigelsen ikke
+ * gjelder den (VS-U132 punkt 3). Et svar lagt til, sendt `sendt`, leser innsigelsen på dagen og
  * gjentar den ikke uten et valg: det kan si ingenting om varselet (`tausOmVarselet`, U-7 i BF-49).
  */
 export const varseletIValgene = (
@@ -164,11 +166,13 @@ export const varseletIValgene = (
   post: Kravpost,
   v: Postvalg,
   sendt: string | null = null,
-  innsigelsene = innsigelseneSomStaar(u, sendt)
+  innsigelsene = innsigelseneSomStaar(u, sendt),
+  uavklarte: ReadonlyMap<string, unknown> = uavklarteForPostene(u, sendt)
 ): boolean | null => {
   const staar = innsigelsenStaar(innsigelsene, post);
   if (sendt !== null && staar) return v.tausOmVarselet ? null : v.varsletITide;
-  return standpunktetIValget(v.varsletITide, staar, regelen(post) === 'regningsarbeid');
+  const bareOppgivelse = regelen(post) === 'regningsarbeid' && !uavklarte.has(post.id);
+  return standpunktetIValget(v.varsletITide, staar, bareOppgivelse);
 };
 
 /**
@@ -278,12 +282,13 @@ function kravpostsvaret(
   p: Postvalg,
   u: Utledning,
   sendt: string | null,
-  innsigelsene: ReturnType<typeof innsigelseneSomStaar>
+  innsigelsene: ReturnType<typeof innsigelseneSomStaar>,
+  uavklarte: ReturnType<typeof uavklarteForPostene>
 ) {
   const beloep = beloepsvalget(p, post);
   const stilt = stiltIPosten(p, post);
   const varslet = stilt.includes('varslet_i_tide')
-    ? varseletIValgene(u, post, p, sendt, innsigelsene)
+    ? varseletIValgene(u, post, p, sendt, innsigelsene, uavklarte)
     : null;
   return definert({
     gjelder: post.id,
@@ -354,6 +359,7 @@ function vurderingene(
 ): Svarvurdering {
   const poster = kravposterI(krav);
   const saerskilt = produktivitetspostI(krav);
+  const uavklarte = uavklarteForPostene(u, sendt);
   const innsigelsenStaar =
     hovedvarselet && sendt === null && standpunktTilHovedvarseletFoer(u, sendt)?.iTide === false;
   return definert({
@@ -363,7 +369,7 @@ function vurderingene(
     ...(saerskilt ? saerskiltsvaret(v.saerskilt ?? tomtSaerskilt(), saerskilt) : {}),
     kravposter: poster.length
       ? poster.map((post) =>
-          kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene)
+          kravpostsvaret(post, postvalget(v, post.betegnelse), u, sendt, innsigelsene, uavklarte)
         )
       : undefined,
   });

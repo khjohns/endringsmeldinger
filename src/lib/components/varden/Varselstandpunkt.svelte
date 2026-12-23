@@ -8,6 +8,8 @@
   hvert sitt punkt i brevet (`vis`), med punktet som overskrift og spørsmålet kort. I et svar lagt
   til gjentas ikke en innsigelse som står, uten et valg: svaret kan si at varselet kom for sent, at
   det kom i tide, eller ingenting om det (`taus`, U-7 i BF-49). Spørsmålet og valgene: #3022.
+  Er innsigelsen gjort gjeldende mot det samme varselet for en annen kravpost, tar byggherren stilling
+  til om den også gjelder denne (`uavklart`, VS-U132 punkt 2 til 4).
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -15,6 +17,7 @@
   import Knapp from './Knapp.svelte';
   import Knapperad from './Knapperad.svelte';
   import { IKKE_OMTALT } from './Kortsvar.svelte';
+  import Valg from './Valg.svelte';
   import type { Brevref } from './lesing';
   import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
 
@@ -24,6 +27,7 @@
     overskrift,
     hjemmel,
     foer,
+    uavklart = null,
     varsletITide = $bindable(null),
     godtarJustering = $bindable(null),
     taus = $bindable(false),
@@ -56,6 +60,11 @@
      * innsigelsen etter § 34.4 der var at varselet ikke ble gitt (`ikkeGitt`).
      */
     foer: { iTide: boolean; brev: Brevref | null; ikkeGitt: boolean } | null;
+    /**
+     * Brevet innsigelsen sto i først, navnet på kravpostene den er gjort gjeldende for, og betegnelsen
+     * på denne.
+     */
+    uavklart?: { brev: Brevref; kravposter: string[]; post: string } | null;
     varsletITide: boolean | null;
     godtarJustering: boolean | null;
     /** Svaret lagt til sier ikke noe om varselet (U-7 i BF-49). */
@@ -146,11 +155,44 @@
   />
 {/snippet}
 
+{#snippet uavklartValget(x: NonNullable<typeof uavklart>)}
+  <div class="setning">
+    <p id={`${varselId}-innsigelsen`}>
+      {#if varselTittel}<strong>{varselTittel}</strong>{/if}
+      {SKJEMA.uavklart.innsigelsen(x.brev, hjemmel)}
+      <em>{SKJEMA.uavklart.kravposter(x.kravposter)}</em>.
+    </p>
+  </div>
+  <Valg
+    navn={varselId}
+    spoersmaal={SKJEMA.uavklart.spoersmaal(x.post)}
+    feil={varselFeil}
+    beskrevetAv={[`${varselId}-innsigelsen`, beskrevetAvVarselet].filter(Boolean).join(' ')}
+    lett
+    stablet
+    valg={[
+      { verdi: 'ja', tekst: SKJEMA.uavklart.ja(hjemmel, x.post) },
+      { verdi: 'nei', tekst: SKJEMA.uavklart.nei(x.post) },
+      ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
+    ]}
+    bind:verdi={
+      () => (taus ? 'taus' : varsletITide === null ? null : varsletITide ? 'nei' : 'ja'),
+      (v) => {
+        taus = v === 'taus';
+        varsletITide = v === 'ja' ? false : v === 'nei' ? true : null;
+      }
+    }
+  />
+{/snippet}
+
 {#snippet innsigelsenSomStaar()}
   {#if lagtTil}{@render tauseValget()}{:else}{@render gjentarInnsigelsen()}{/if}
 {/snippet}
 
-{#if hjemmel === '34.4' && staar}
+{#if hjemmel === '34.4' && uavklart}
+  {@render uavklartValget(uavklart)}
+  {@render etterVarselet?.()}
+{:else if hjemmel === '34.4' && staar}
   {@render innsigelsenSomStaar()}
   {@render etterVarselet?.()}
 {:else if hjemmel === '34.4'}
@@ -182,7 +224,9 @@
     <div class="betinget">
       {@render foranVarselet?.()}
       {#if ogsaa3412}<p id={`${varselId}-hjelp`}>{VARSELSVARET.ogsaa3412}</p>{/if}
-      {#if staar}
+      {#if uavklart}
+        {@render uavklartValget(uavklart)}
+      {:else if staar}
         {@render innsigelsenSomStaar()}
       {:else}
         <Knapperad

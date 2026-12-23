@@ -90,6 +90,9 @@ export const VARSLENE = haerdet({
         };
     }
   },
+  /** VS-U132 punkt 2: innsigelsen er gjort gjeldende mot det samme varselet for en annen kravpost. */
+  uavklartInnsigelse: (poster: string) =>
+    `Byggherren har ikke tatt stilling til om innsigelsen også gjelder ${poster}`,
   /** Lenken til brevet i tråden. */
   brev: brevref,
   akseptfrist: 'Akseptfrist for byggherrens svar',

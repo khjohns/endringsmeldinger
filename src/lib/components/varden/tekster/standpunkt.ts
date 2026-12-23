@@ -76,13 +76,17 @@ function kortStandpunkt(
   }
 }
 
-/** Leselinjene for kravposten med vilkåret for hvert standpunkt. */
+/**
+ * Leselinjene for kravposten med vilkåret for hvert standpunkt. `gjelderIkke` er teksten når svaret sier
+ * at innsigelsen for en annen kravpost ikke gjelder denne (`gjelderIkkeTekst`).
+ */
 function leselinjeneMedVanligeMellomrom(
   linjer: Standpunktet[],
   post: Kravpost,
   vilkaar: (innsigelser: Innsigelsen[], heller?: boolean) => string,
   innsigelsenStaar = false,
-  ikkeGitt = true
+  ikkeGitt = true,
+  gjelderIkke: string | null = null
 ): string[] {
   // Vilkåret står én gang for standpunktene i samme lag (#2182), med innsigelsene som rammer
   // kravposten (`vilkaaretFor`). Bare et vilkår etter et annet for posten sier «heller ikke»
@@ -93,12 +97,15 @@ function leselinjeneMedVanligeMellomrom(
     if (!('standpunkt' in l)) return [];
     const s = l.standpunkt;
     if (!('gjelder' in s) || s.gjelder !== post.id) return [];
-    const t = kortStandpunkt(
-      s,
-      s.art === 'beloep' && !s.saerskilt ? (post.beloep ?? 0) : undefined,
-      innsigelsenStaar,
-      ikkeGitt
-    );
+    const t =
+      gjelderIkke !== null && s.art === 'rettidighet' && s.iTide
+        ? gjelderIkke
+        : kortStandpunkt(
+            s,
+            s.art === 'beloep' && !s.saerskilt ? (post.beloep ?? 0) : undefined,
+            innsigelsenStaar,
+            ikkeGitt
+          );
     if (!t) return [];
     const nytt = l.vilkaar !== forrige;
     forrige = l.vilkaar;
@@ -280,5 +287,9 @@ export const leselinjene = haerdet(leselinjeneMedVanligeMellomrom);
 export const oppgivelsestekst = haerdet(
   (hjemmel: SvarbarVarselhjemmel, brev: Brevref, du: boolean, post?: string, ikkeGitt = true) =>
     `${du ? 'Du' : stor(PARTEN.BH)} gir opp innsigelsen i ${brevref(brev)} om at varselet etter punkt ${hjemmel}${post ? ` for ${post}` : ''} ${innsigelsesordene(hjemmel, ikkeGitt)}`
+);
+/** VS-U132 punkt 3: innsigelsen fra `brev` for en annen kravpost gjelder ikke `post`. */
+export const gjelderIkkeTekst = haerdet(
+  (brev: Brevref, post: string) => `Innsigelsen i ${brevref(brev)} gjelder ikke ${post}`
 );
 export const standpunkttekst = haerdet(standpunkttekstMedVanligeMellomrom);

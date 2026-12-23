@@ -430,6 +430,87 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
   });
 });
 
+describe('innsigelsen mot varselet for en annen kravpost (VS-U132 punkt 2 og 3)', () => {
+  const POSTEN = {
+    '34.4': { oppgjoersform: 'regningsarbeid' },
+    '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
+  } as const;
+  type Bestemmelsen = keyof typeof POSTEN;
+
+  /** Byggherren har gjort innsigelsen gjeldende for P1 i brev 4, og P2 er ny med det samme varselet. */
+  const medNyKravpost = (hjemmel: Bestemmelsen) => {
+    const justering = hjemmel === '34.3.3' ? { godtar_justering: true } : {};
+    const varslet = skrevet(medGrunnlag, 'TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel, arbeid: 'Graving og spunting' }],
+    });
+    const varsel = utledJournal(varslet, KJERNE).spor.vederlag.kravpostvarsler[0]!.id;
+    const krav = (poster: { id?: string; beskrivelse: string }[]) => ({
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: poster.map((x) => ({
+          ...x,
+          ...POSTEN[hjemmel],
+          varsel: { art: 'gitt', varsel },
+        })),
+      },
+      utdypning: 'Kravet.',
+    });
+    const medKrav = skrevet(varslet, 'TE', krav([{ beskrivelse: 'Graving' }]));
+    const u = utledJournal(medKrav, KJERNE);
+    const k = u.spor.vederlag.gjeldendeKrav!;
+    const id = kravposterI(k)[0]!.id;
+    const vurderinger = {
+      kravposter: [{ gjelder: id, aksepterer: true, varslet_i_tide: false, ...justering }],
+    };
+    const { resultat, godkjent_beloep } = regnUtSvar(
+      'vederlag',
+      vurderinger,
+      { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav },
+      KJERNE.regler
+    );
+    const svaret = {
+      spor: 'vederlag',
+      gjelder: k.id,
+      regelversjon: KJERNE.regler.versjon,
+      vurderinger,
+      resultat: { resultat, godkjent_beloep },
+    };
+    return skrevet(
+      skrevet(medKrav, 'BH', { type: 'brev', svar: [svaret] }),
+      'TE',
+      krav([{ id, beskrivelse: 'Graving' }, { beskrivelse: 'Spunting' }])
+    );
+  };
+  const aapneP2 = () => fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
+
+  it.each([
+    ['34.4', 'ikke ble gitt eller kom for sent', 'varselet ble ikke gitt eller kom for sent'],
+    ['34.3.3', 'kom for sent', 'varselet kom for sent'],
+  ] as const)(
+    'etter punkt %s spør skjemaet om innsigelsen også gjelder P2, uten forhåndsvalg',
+    async (hjemmel, ordene, svaret) => {
+      await svarskjemaet(medNyKravpost(hjemmel));
+      await aapneP2();
+      const gruppen = screen.getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
+      expect(gruppen).toHaveAccessibleDescription(
+        expect.stringMatching(
+          new RegExp(
+            `Du har gjort gjeldende i brev 4 av .* at varselet ${ordene} for P1 Graving\\s*\\.|Du har gjort gjeldende i brev 4 at varselet ${ordene} for P1 Graving\\s*\\.`
+          )
+        )
+      );
+      const valgene = within(gruppen).getAllByRole('radio');
+      expect(valgene.map((x) => x.closest('label')!.textContent!.trim())).toEqual([
+        `Ja, ${svaret} for P2`,
+        'Nei, innsigelsen gjelder ikke P2',
+      ]);
+      for (const x of valgene) expect(x).not.toBeChecked();
+    }
+  );
+});
+
 describe('nytt svar på kravet (`revidere:vederlag`, #2365)', () => {
   const besvart = skrevet(
     svikt,
