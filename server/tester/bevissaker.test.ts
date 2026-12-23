@@ -26,7 +26,7 @@ import { vedleggI, type Kommando } from '../../kjerne/kommandoer/kommando.ts';
 import { minnebane, type Bane } from '../../kjerne/tester/bane.ts';
 import { kjoer, MAALMODELL, type Forloep } from '../../kjerne/tester/kjoerer.ts';
 import { partFor } from '../../kjerne/tester/klient.ts';
-import { veggklokke } from '../../kjerne/tester/testmiljoe.ts';
+import { dagklokke, veggklokke, type Klokke } from '../../kjerne/tester/testmiljoe.ts';
 import type { Brevhode, Journalrad, Part, Sakskode } from '../../kjerne/typer.ts';
 import { utledJournal } from '../../kjerne/sakstyper/register.ts';
 import { visning } from '../../kjerne/utledning/visning.ts';
@@ -165,6 +165,44 @@ function stegUtenforHttp(f: Forloep): string[] {
 }
 
 const SAKSTITTEL = 'Målmodellen';
+
+/**
+ * En bane i minnet og klokka for den: hver rad får tidspunktet raden med samme plass har i
+ * `journal`, så brevene får samme dato selv om dagen skifter underveis (#3202).
+ */
+function gjentakAv(
+  journal: readonly Journalrad[],
+  felter: Partial<Bane> = {}
+): { bane: Bane; klokke: Klokke } {
+  const minne = minnebane({ opprettet: journal[0].tidsstempel, sakstittel: SAKSTITTEL });
+  let skrevet = 1;
+  const naa = () => new Date((journal[skrevet] ?? journal.at(-1)!).tidsstempel);
+  return {
+    bane: {
+      ...minne,
+      ...felter,
+      async skriv(hendelser, forventet) {
+        await minne.skriv(hendelser, forventet);
+        skrevet += hendelser.length;
+      },
+    },
+    klokke: { naa, neste: naa },
+  };
+}
+
+it('gjentaket i minnet får de samme brevene når dagen skifter mellom stegene (#3202)', async () => {
+  const f = MAALMODELL.forlop.find((x) => x.id === 'F-MM-K7')!;
+  const foerste = minnebane({ sakstittel: SAKSTITTEL });
+  await kjoer(f, foerste, { valg: { klokke: dagklokke() } });
+  const journal = await foerste.journal();
+  expect(new Set(journal.map((r) => r.tidsstempel.slice(0, 10))).size).toBe(journal.length);
+
+  const { bane, klokke } = gjentakAv(journal);
+  await kjoer(f, bane, { valg: { klokke } });
+  const innholdet = (rader: Journalrad[]) =>
+    rader.map(({ event_type, versjon, data }) => ({ event_type, versjon, data }));
+  expect(normalisert(innholdet(await bane.journal()))).toEqual(normalisert(innholdet(journal)));
+});
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#933)', () => {
   let o: Oppsett;
@@ -399,14 +437,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
     for (const [id, kjoererens] of bane.kjoererensId)
       fraServeren = fraServeren.replaceAll(id, kjoererens);
 
-    const minne = {
-      ...minnebane({ opprettet: new Date().toISOString(), sakstittel: SAKSTITTEL }),
-      sakskode: bane.sakskode,
-      brevhode: bane.brevhode,
-      aktor: bane.aktor,
-    };
-    await kjoer(f, minne, { valg: { klokke: veggklokke } });
-    const journal = await minne.journal();
+    const { sakskode, brevhode, aktor } = bane;
+    const gjentak = gjentakAv(await bane.journal(), { sakskode, brevhode, aktor });
+    await kjoer(f, gjentak.bane, { valg: { klokke: gjentak.klokke } });
+    const journal = await gjentak.bane.journal();
     const iMinnet = {
       journal: radene(journal),
       visning: visning(utledJournal(journal, KJERNE), KJERNE.regler),
