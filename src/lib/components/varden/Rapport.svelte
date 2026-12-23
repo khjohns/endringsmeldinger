@@ -42,7 +42,7 @@
   let {
     rapport,
     laster = false,
-    feil = null,
+    feil = false,
     onproevIgjen,
     hentExcel,
     prosjektNavn,
@@ -56,8 +56,8 @@
   }: {
     rapport: Rapportsvaret | null;
     laster?: boolean;
-    feil?: string | null;
-    onproevIgjen?: () => void;
+    feil?: boolean;
+    onproevIgjen?: () => unknown;
     /** `null` i demoen, som ikke har serveren som lager fila. */
     hentExcel: (() => Promise<Blob>) | null;
     prosjektNavn: string;
@@ -331,8 +331,7 @@
     {:else if feil}
       <Lastefeil
         tittel={RAPPORTEN.lastefeil}
-        beklager={RAPPORTEN.lastefeilBeklager}
-        {feil}
+        forklaring={RAPPORTEN.lastefeilBeklager}
         {onproevIgjen}
       />
     {:else if laster}

@@ -217,7 +217,7 @@ export const SKJEMA = haerdet({
   forholdspunktet: 'Forholdet',
   forbeholdHjelp: 'Skriv forbehold som ikke står andre steder i skjemaet.',
   mangler: 'Dette mangler før brevet kan lages:',
-  lagfeil: 'Vi kunne ikke beregne vilkårene for svaret. Prøv å laste saken på nytt.',
+  lagfeil: 'Vi kunne ikke beregne vilkårene for svaret.',
   manglerForm: 'Velg oppgjørsformen.',
   manglerJustering: 'Velg om du godtar justeringen av enhetsprisene.',
   manglerBeloep: 'Velg hvor mye av beløpet du godkjenner.',

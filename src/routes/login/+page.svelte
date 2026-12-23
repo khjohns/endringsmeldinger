@@ -8,6 +8,7 @@
   import { resolve } from '$app/paths';
   import { gaaTilInnlogging } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
+  import Melding from '#lib/components/varden/Melding.svelte';
   import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
   import Terminomerke from '#lib/components/varden/Terminomerke.svelte';
   import illustrasjon480 from '#lib/assets/termino/innlogging-480.webp';
@@ -71,9 +72,12 @@
           : 'Logg inn med Catenda for å gå tilbake til prosjektet.'}
       </p>
       {#if visFeil}
-        <p class="feil" role="alert">
-          Vi kunne ikke fullføre innloggingen. Prøv igjen med Catenda.
-        </p>
+        <div class="feil">
+          <Melding
+            art="feil"
+            tekst="Vi kunne ikke fullføre innloggingen. Prøv igjen med Catenda."
+          />
+        </div>
       {/if}
       <div class="handling">
         <Knapp variant="primaer" opptatt={aapner} onclick={loggInn}>
@@ -188,12 +192,6 @@
   }
   .feil {
     margin-bottom: var(--spacing-4);
-    padding: var(--spacing-3) var(--spacing-4);
-    border-left: 3px solid var(--danger);
-    background: var(--danger-bg);
-    color: var(--ink);
-    font-size: 14px;
-    line-height: 1.5;
   }
   .handling :global(.knapp) {
     width: 100%;
