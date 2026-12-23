@@ -867,6 +867,21 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
     expect(s.u().kunnskapsdatoer.at(-1)?.dato).toBe('2026-09-28');
   });
 
+  it('SL-10: et krav med datoen for når utgiftene ble kjent, sendt før trekket og lagt til etterpå, registreres og er falt bort', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE); // 2. oktober
+    enDagTil(s);
+    enDagTil(s);
+    s.send('TE', vederlagskravet(1000));
+    s.send('TE', TREKKET);
+    const krav = saerskilt({ klar_over_utgiftene: '2026-09-28' });
+    s.send('TE', lagtTil(krav, 3));
+    forstaatt(s);
+    expect([kravene(s, 'vederlag').staar.length, kravene(s, 'vederlag').bortfalt.length]).toEqual([
+      0, 2,
+    ]);
+  });
+
   it('et trukket krav er ikke subsidiært når byggherren godkjente den nye påberopelsen (GR-U1)', () => {
     const s = medGodtattAvslag();
     s.send('TE', PAABEROPELSE);

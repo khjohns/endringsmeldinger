@@ -628,7 +628,7 @@ export function kontrollerKunnskapsdatoene(
   }
   // OV-U144 punkt 3: kravet som var falt bort da `k` ble sendt, er ikke det første.
   const foerste = (k: Krav) =>
-    vederlag.krav.find((x) => harProduktivitetspost(x) && !faltFoer(k.id, x.id));
+    vederlag.krav.find((x) => harProduktivitetspost(x) && (x === k || !faltFoer(k.id, x.id)));
   for (const k of vederlag.krav)
     if (kunnskapsdatoIKravet(k) !== undefined && k !== foerste(k))
       ugyldig(

@@ -12988,7 +12988,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3324ag',
     feilklasse: 'kunnskapsdatoen i et nytt krav regnes mot det trukne kravet (VS-U86 punkt 14)',
     fil: `${K}/spor/vederlag/utledning.ts`,
-    endringer: [['harProduktivitetspost(x) && !faltFoer(k.id, x.id)', 'harProduktivitetspost(x)']],
+    endringer: [
+      [
+        'harProduktivitetspost(x) && (x === k || !faltFoer(k.id, x.id))',
+        'harProduktivitetspost(x)',
+      ],
+    ],
     mal: ['datoen for når utgiftene ble kjent, står i det første kravet som ikke er falt bort'],
   },
   {
