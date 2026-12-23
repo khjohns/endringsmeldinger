@@ -2124,8 +2124,9 @@
                 ? SAKEN.lastefeilNett
                 : SAKEN.lastefeilBeklager}
         </p>
-        <!-- Et brev som er sendt før lastingen feilet, står som sendt (review av #2202). -->
-        {#if kjernesak.utdatert && kjernesak.feil}<p role="status">{kjernesak.feil}</p>{/if}
+        <!-- Et brev som er sendt før lastingen feilet, står som sendt (review av #2202, #3380). -->
+        {#if kjernesak.utdatert && kjernesak.feil}<p role="status">{kjernesak.feil}</p>
+        {:else if visNySakKvittering && kvittering}<p role="status">{kvittering}</p>{/if}
         <div class="lastehandlinger">
           {#if !utilgjengelig && !ugyldig}
             <Knapp opptatt={proever} onclick={proevIgjen}

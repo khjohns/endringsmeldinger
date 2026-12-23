@@ -5,7 +5,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ApiError } from '#lib/api/client.ts';
 import { registrerOppsett, BF, START } from './vardenOppsett.ts';
-import { SAKEN } from '#lib/components/varden/tekster/index.ts';
+import { NYSAK, SAKEN } from '#lib/components/varden/tekster/index.ts';
 
 registrerOppsett();
 
@@ -167,6 +167,30 @@ describe('Varden med brukerforløpet BF-01', () => {
     await fireEvent.click(screen.getByRole('button', { name: SAKEN.proevIgjen }));
     await vi.waitFor(() => expect(melding()).toBeNull());
   });
+
+  // Kilde: forventet resultat 1 i #3380.
+  it.each([
+    ['tjenesten svarer ikke', new ApiError(503, 'Tidsavbrudd.', { error: 'ACCESS_UNAVAILABLE' })],
+    ['nettet er brutt', new ApiError(0, 'Nettbrudd.')],
+  ])(
+    'kan en ny sak ikke hentes etter at den er sendt, står kvitteringen sammen med lastefeilen, når %s (#3380)',
+    async (_hva, feil) => {
+      const demosak = lagDemosak(START, 'bh-har-mottatt-vederlagskravet', 'BH');
+      const kjernesak = lagKjernesak({
+        sakId: demosak.sakId,
+        prosjektId: 'demo',
+        part: 'BH',
+        hent: vi.fn().mockRejectedValueOnce(feil).mockImplementation(demosak.hent),
+      });
+      await kjernesak.last();
+      render(Vardensak, { kjernesak, kvittering: NYSAK.kvittering });
+      const lastefeil = screen.getByRole('alert');
+      expect(within(lastefeil).getByRole('status')).toHaveTextContent(NYSAK.kvittering);
+
+      await fireEvent.click(screen.getByRole('button', { name: SAKEN.proevIgjen }));
+      await vi.waitFor(() => expect(screen.queryByText(SAKEN.lastefeil)).toBeNull());
+    }
+  );
 
   it.each([403, 404])('viser samme vei til sakslisten ved HTTP %i (#2188)', async (status) => {
     const kjernesak = lagKjernesak({
