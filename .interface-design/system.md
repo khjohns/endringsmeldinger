@@ -502,8 +502,9 @@ i [MM-U25](#mm-u25) og [MM-U32](#mm-u32). Tilgjengeligheten kontrolleres etter
     normalsvar, er det en lenke i stedet (se «Normalsvaret er en setning, unntaket en lenke»).
   - Mange alternativer får en velger med søk og grupper, som forholdene.
 - **Et valgfritt felt har «Valgfri» til høyre på linja med labelen**, som dempet tekst i 14 px
-  (`varden/Valgfri.svelte`, som `Feltetikett` og `Valg` bruker, oppdragsgiver 16.11). Ordet
-  står ikke i labelen, og skjermleseren leser «<label>, Valgfri». Obligatoriske felt har
+  (`varden/Valgfri.svelte`, som `Feltetikett` og `Valg` bruker, oppdragsgiver 16.11). Får ordet
+  ikke plass til høyre, står det rett etter det siste ordet i labelen (oppdragsgiver 23.12,
+  #3338). Ordet står ikke i labelen, og skjermleseren leser «<label>, Valgfri». Obligatoriske felt har
   `aria-required="true"` uten synlig merke. Appen bruker bare denne ene merkingen.
 - **Forbeholdet er den siste seksjonen i skjemaet**, i kravskjemaene og svarskjemaene for
   vederlag og frist, som i brevet ([LV-U74](../docs/plans/vedtak.md#lv-u74),

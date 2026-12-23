@@ -113,6 +113,7 @@ export const KRAVSKJEMA = haerdet({
   sammeKravpost: 'Er dette en kravpost i et annet krav i saken?',
   sammeKravpostHjelp: 'Da får den samme betegnelse, og byggherren ser at det er samme kravpost.',
   sammeNy: 'Nei, en ny kravpost',
+  nyttNavn: (post: string) => `Kravposten heter nå ${post}.`,
   sammeSom: (post: string, beskrivelse: string) => `Ja, ${post} · ${beskrivelse}`,
   // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U106, OV-U115 punkt 3).
   saerskilt: 'Særskilt vederlagsjustering',

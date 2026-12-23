@@ -836,6 +836,18 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
         .getAllByRole('radio')
         .map((r) => r.closest('label')!.textContent!.trim())
     ).toEqual(['Ja', 'Nei, ikke ennå']);
+    // #3338: ingen av svarene er valgt på forhånd, og skjemaet sier fra når svaret mangler.
+    expect(within(beregne).queryByRole('radio', { checked: true })).toBeNull();
+    expect(screen.queryByRole('region', { name: /^Begrunnelse/ })).not.toBeInTheDocument();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(within(beregne).getByText('Svar på om du kan beregne dagene nå.')).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: 'Svar på om du kan beregne dagene nå.' })
+    ).toHaveAttribute('href', `#${beregne.id}`);
+    await fireEvent.click(within(beregne).getByRole('radio', { name: 'Ja' }));
+    expect(screen.getByRole('region', { name: /^Begrunnelse/ })).toBeInTheDocument();
+    expect(within(beregne).queryByText('Svar på om du kan beregne dagene nå.')).toBeNull();
     await fireEvent.click(within(beregne).getByRole('radio', { name: 'Nei, ikke ennå' }));
     expect(screen.queryByLabelText('Antall dager du krever')).not.toBeInTheDocument();
     await seBrevet();
@@ -854,6 +866,18 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt[0]!.virkninger).toEqual([
       'Svaret er en begrunnelse etter punkt\u00a033.6.2 annet ledd b. For kravet du sender senere, gjelder punkt\u00a033.6.1 (punkt\u00a033.6.2 femte ledd).',
     ]);
+  });
+
+  it('et utkast der TE har svart på om dagene kan beregnes, beholder svaret (#3338)', async () => {
+    await kravskjemaet(medForesporsel, [], [], FRISTTABELLEN, 'krav', (u) => ({
+      ...startvalg(u),
+      bokstav: 'b',
+    }));
+    const beregne = screen.getByRole('group', { name: /^Kan du beregne dagene nå\?/ });
+    expect(within(beregne).getByRole('radio', { name: 'Nei, ikke ennå' })).toBeChecked();
+    expect(
+      screen.getByRole('textbox', { name: 'Hvorfor du ennå ikke kan beregne dagene' })
+    ).toBeInTheDocument();
   });
 
   describe('Gjeldende frist og ny dato (U-2, U-5, D-9, KA-U77, KA-U79)', () => {
