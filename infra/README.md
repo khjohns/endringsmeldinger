@@ -185,10 +185,19 @@ repoet:
    az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --condition "$(cat infra/vilkaar-rolletildeling.txt)" --condition-version "2.0"
    ```
 
+   Den siste kommandoen er for bash. I PowerShell på Windows er `az` en `.cmd`-fil, som kan
+   kutte argumentet ved et linjeskift. Der settes vilkåret på én linje først:
+
+   ```powershell
+   $vilkaar = ((Get-Content -Raw infra/vilkaar-rolletildeling.txt) -replace '\r?\n', ' ').Trim()
+   az role assignment create --assignee-object-id <tjenesteprinsipal-objekt-ID> --assignee-principal-type ServicePrincipal --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --condition $vilkaar --condition-version "2.0"
+   ```
+
    Er rollen alt gitt, viser kommandoen under vilkåret den har. Er `vilkaar` tomt eller ulikt
    fila, fjernes tildelingen med `az role assignment delete --ids <id>` før den gis på nytt med
-   kommandoen over. Kjør kommandoen under igjen etterpå, og kontroller at bare tildelingen med
-   vilkåret står igjen:
+   kommandoen over. Les alltid vilkåret tilbake med kommandoen under etterpå. Kontroller at hele
+   vilkåret er likt fila, bortsett fra linjeskiftene, og at bare tildelingen med vilkåret står
+   igjen:
 
    ```sh
    az role assignment list --assignee <tjenesteprinsipal-objekt-ID> --role "Role Based Access Control Administrator" --scope <ressursgruppens ID> --include-inherited --query "[].{id:id, scope:scope, vilkaar:condition}"
