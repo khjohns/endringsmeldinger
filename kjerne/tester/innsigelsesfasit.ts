@@ -1,6 +1,6 @@
 /**
  * Fasiten for byggherrens innsigelser mot varslene om vederlagsjustering i de tilfeldige forløpene.
- * Den er skrevet ut fra vedtakene, særlig VS-U96, VS-U130, VS-U132, OV-U104 og OV-U144, og leser
+ * Den er skrevet ut fra vedtakene, særlig VS-U96, VS-U130, OV-U104 og OV-U144, og svaret i #3388, og leser
  * ingenting fra kjernen.
  */
 
@@ -44,6 +44,8 @@ export interface Innsigelse {
   gjelder: string;
   /** Brevet innsigelsen først ble gjort gjeldende i. */
   brev: string;
+  /** Innsigelsen gjaldt en annen kravpost, og byggherren må ta stilling til den for denne. */
+  maaTaStilling?: true;
 }
 
 /** Kravposten med varselet den gjelder. */
@@ -62,7 +64,7 @@ export interface Versjon {
   varslede: readonly VarsletPost[];
 }
 
-/** Det uavklarte om nye kravposter som viser til samme varsel (VS-U132, #3388). */
+/** Regelen for en annen kravpost som viser til samme varsel (#3388). */
 export interface RegelenForNyePoster {
   /**
    * Om innsigelsen byggherren gjorde gjeldende for kravposten `fra`, også står mot kravposten `til`,
@@ -72,7 +74,19 @@ export interface RegelenForNyePoster {
   overfoeres(fra: string, til: string, versjoner: readonly Versjon[]): boolean;
   /** Om innsigelsen for `fra` er gitt opp, når den er gitt opp for disse av dem den er overført til. */
   gittOppForFra(oppgitt: readonly boolean[]): boolean;
+  /** Om byggherren må ta stilling for en kravpost byggherren ikke har svart på. */
+  maaTaStilling: boolean;
 }
+
+/**
+ * Svaret fra oppdragsgiver 23.12 i #3388 (A): innsigelsen følger bare kravposten den gjaldt, og byggherren
+ * må ta stilling for en annen kravpost som viser til samme varsel.
+ */
+export const BYGGHERREN_TAR_STILLING: RegelenForNyePoster = {
+  overfoeres: () => false,
+  gittOppForFra: () => false,
+  maaTaStilling: true,
+};
 
 /** IV-34 til IV-45: `fra` er ikke tatt med i kravet, og `til` er ny etter det siste kravet med `fra`. */
 export const ETTER_VS_U132: RegelenForNyePoster = {
@@ -85,12 +99,7 @@ export const ETTER_VS_U132: RegelenForNyePoster = {
     );
   },
   gittOppForFra: (oppgitt) => oppgitt.length > 0 && oppgitt.every(Boolean),
-};
-
-/** Innsigelsen følger bare kravposten den gjaldt. */
-export const UTEN_OVERFOERING: RegelenForNyePoster = {
-  overfoeres: () => false,
-  gittOppForFra: () => false,
+  maaTaStilling: false,
 };
 
 /** VS-U96 punkt 22 og 23: varselet hver kravpost gjelder. `tidligere` er versjonene av samme krav. */
@@ -134,7 +143,7 @@ type Svar = Extract<Hendelse, { art: 'svar' }>;
 export function innsigelseneEtterVedtakene(
   hendelser: readonly Hendelse[],
   dag: string | null,
-  regel: RegelenForNyePoster = ETTER_VS_U132
+  regel: RegelenForNyePoster = BYGGHERREN_TAR_STILLING
 ): Innsigelse[] {
   const sendt = hendelser
     .filter((h) => dag === null || h.dag <= dag)
@@ -181,6 +190,24 @@ export function innsigelseneEtterVedtakene(
       .sort((a, b) => a.innsigelse!.nummer - b.innsigelse!.nummer)[0];
   };
 
+  /** Kravpostene byggherren har svart på, med varselet de viste til. */
+  const besvarte = new Set<string>();
+  const noekkel = (q: VarsletPost) => `${q.id} ${q.hjemmel} ${q.varsel}`;
+  /** Standpunktet for en annen kravpost, med innsigelsen byggherren må ta stilling til for `q`. */
+  const stillingen = (q: VarsletPost, til: readonly Versjon[]): Standpunkt | undefined =>
+    regel.maaTaStilling &&
+    !eget(q.id, q.hjemmel, q.varsel) &&
+    !staarMot(q, til) &&
+    !besvarte.has(noekkel(q))
+      ? omVarselet(q.hjemmel, q.varsel)
+          .filter((s) => s.innsigelse && s.post !== null)
+          .sort(
+            (a, b) =>
+              a.innsigelse!.nummer - b.innsigelse!.nummer ||
+              (a.dag < b.dag ? 1 : a.dag > b.dag ? -1 : 0)
+          )[0]
+      : undefined;
+
   const uttal = (
     svar: Svar,
     om: Pick<Standpunkt, 'post' | 'hjemmel' | 'varsel'>,
@@ -208,6 +235,16 @@ export function innsigelseneEtterVedtakene(
     const til = versjoner.slice(0, svar.krav === null ? antallSendt : besvart + 1);
     const gittOpp: { hjemmel: Hjemmel; varsel: string }[] = [];
 
+    // Svaret leses mot det som sto før det, også for flere kravposter i samme svar.
+    const iVersjonen = svar.krav === null ? [] : til[til.length - 1].varslede;
+    const foer = new Map(
+      iVersjonen.map((q) => {
+        const staar = staarMot(q, til) ?? stillingen(q, til);
+        return [noekkel(q), staar && { ...staar }] as const;
+      })
+    );
+    const uavklarte = iVersjonen.filter((q) => stillingen(q, til));
+
     for (const u of svar.uttalelser) {
       if (u.post !== undefined) {
         const q = til[til.length - 1]?.varslede.find(
@@ -215,7 +252,7 @@ export function innsigelseneEtterVedtakene(
         );
         if (!q) throw new Error(`Kravposten ${u.post} har ikke varsel etter ${u.hjemmel}`);
         const om = { post: q.id, hjemmel: q.hjemmel, varsel: q.varsel };
-        uttal(svar, om, u.iTide, staarMot(q, til));
+        uttal(svar, om, u.iTide, foer.get(noekkel(q)));
         if (u.iTide) gittOpp.push(om);
       } else {
         if (u.varsel === null) throw new Error('Uttalelsen har verken kravpost eller varsel');
@@ -227,6 +264,12 @@ export function innsigelseneEtterVedtakene(
           uttal(svar, { post, ...varselet }, u.iTide, forrige?.innsigelse ? forrige : undefined);
         }
       }
+    }
+
+    // Et svar lagt til som ikke nevner varselet for kravposten, avklarer den ikke.
+    for (const q of iVersjonen) {
+      const nevnt = svar.uttalelser.some((u) => u.post === q.id);
+      if (!nevnt && !(svar.lagtTil && uavklarte.includes(q))) besvarte.add(noekkel(q));
     }
 
     // Punkt 10, 12 og 33: innsigelsen er gitt opp når den er det for hver kravpost den sto mot.
@@ -258,8 +301,15 @@ export function innsigelseneEtterVedtakene(
   );
   if (!kravetStaar) return motVarslene;
   const motPostene = versjoner[versjoner.length - 1].varslede.flatMap((q) => {
-    const brev = staarMot(q, versjoner)?.innsigelse?.brev;
-    return brev === undefined ? [] : [{ hjemmel: q.hjemmel, gjelder: q.id, brev }];
+    const rad = (s: Standpunkt) => ({
+      hjemmel: q.hjemmel,
+      gjelder: q.id,
+      brev: s.innsigelse!.brev,
+    });
+    const staar = staarMot(q, versjoner);
+    if (staar) return [rad(staar)];
+    const stilling = stillingen(q, versjoner);
+    return stilling ? [{ ...rad(stilling), maaTaStilling: true as const }] : [];
   });
   return [...motVarslene, ...motPostene];
 }

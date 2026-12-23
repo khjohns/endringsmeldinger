@@ -592,7 +592,12 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
   const lesningene = ['nå', 'på en dag før et trekk', 'på en annen dag'] as const;
   const bestemmelsene = ['34.1.2', '34.1.3', '34.3.3', '34.4'] as const;
   type Klasse = `§ ${(typeof bestemmelsene)[number]} ${(typeof lesningene)[number]}`;
-  type Utfall = 'innsigelsen mangler' | 'innsigelsen står uten grunn' | 'feil brev';
+  type Utfall =
+    | 'innsigelsen mangler'
+    | 'innsigelsen står uten grunn'
+    | 'feil brev'
+    | 'byggherren må ta stilling, og innsigelsen står'
+    | 'byggherren må ta stilling, og kjernen sier ingenting';
   /** Det første avviket i hvert forløp, for hver bestemmelse, lesning og utfall. */
   const avvikene = new Map<`${Klasse}: ${Utfall}`, string[]>();
   const proevd = new Set<string>();
@@ -666,16 +671,20 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
           lest.filter((i) => i.hjemmel === hjemmel).map((i) => [i.gjelder, i.dokument])
         );
         const vedtakene = new Map(
-          fasit.filter((i) => i.hjemmel === hjemmel).map((i) => [i.gjelder, i.brev])
+          fasit.filter((i) => i.hjemmel === hjemmel).map((i) => [i.gjelder, i])
         );
         for (const id of new Set([...kjernen.keys(), ...vedtakene.keys()])) {
           const [k, v] = [kjernen.get(id), vedtakene.get(id)];
-          if (k === v) continue;
-          const utfall: Utfall = !k
-            ? 'innsigelsen mangler'
-            : v
-              ? 'feil brev'
-              : 'innsigelsen står uten grunn';
+          if (k === v?.brev && !v?.maaTaStilling) continue;
+          const utfall: Utfall = v?.maaTaStilling
+            ? k
+              ? 'byggherren må ta stilling, og innsigelsen står'
+              : 'byggherren må ta stilling, og kjernen sier ingenting'
+            : !k
+              ? 'innsigelsen mangler'
+              : v
+                ? 'feil brev'
+                : 'innsigelsen står uten grunn';
           const klasse = `§ ${hjemmel} ${lesning}: ${utfall}` as const;
           if (avvikIForloepet.has(klasse)) continue;
           avvikIForloepet.add(klasse);
