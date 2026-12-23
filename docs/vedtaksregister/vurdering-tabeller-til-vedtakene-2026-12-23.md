@@ -1,8 +1,9 @@
 # Beslutningstabeller og regnetabell til vedtakene 23.12
 
 Tabellene til [OV-U144](../plans/vedtak.md#ov-u144), [OV-U146](../plans/vedtak.md#ov-u146),
-[OV-U147](../plans/vedtak.md#ov-u147), [OV-U148](../plans/vedtak.md#ov-u148), [EO-U76](../plans/vedtak.md#eo-u76) og
-[GFK-U43](../plans/vedtak.md#gfk-u43). De fulgte spørsmålene i
+[OV-U147](../plans/vedtak.md#ov-u147), [OV-U148](../plans/vedtak.md#ov-u148), [EO-U76](../plans/vedtak.md#eo-u76),
+[GFK-U43](../plans/vedtak.md#gfk-u43), [VS-U130](../plans/vedtak.md#vs-u130) og
+[VS-U131](../plans/vedtak.md#vs-u131). De fulgte spørsmålene i
 [#3314](https://github.com/khjohns/endringsmeldinger/issues/3314#issuecomment-7981802654) og
 [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719).
 
@@ -137,6 +138,53 @@ krever fullmakt til 690 000 kr. «Orientering» er det oppdragsgiver fikk lagt f
 | NB-09 | Lagt til: Kravet brevet svarer på, er endret | Brevet kan ikke sendes, og godkjenningen avvises | GFK-U7 |
 
 Nina ser varselet i brevet, og Kari ser det i saken (orientering).
+
+## <a id="innsigelsen-ny-versjon"></a>Innsigelsen når kravet kommer i ny versjon (VS-U130)
+
+Radene fortsetter fra [IV-01 til IV-07](vurdering-tabeller-til-svar-20-24-2026-12-22.md#innsigelsen).
+Når raden ikke sier noe annet: Saken gjelder svikt. Totalentreprenøren krever 300 000 kr 16. oktober, og
+kravet er selv varselet etter punkt 34.1.2. Byggherren sier i brev 2 av 20. oktober at varselet kom for
+sent. Totalentreprenøren øker kravet til 350 000 kr 25. oktober. Alle svarene godkjenner beløpet.
+
+| ID | Hva som skjer | Hva som skjer med innsigelsen | Følger av |
+| --- | --- | --- | --- |
+| IV-08 | Byggherrens svar av 27. oktober legges til og nevner ikke varselet | Den står. Prinsipalt er kravet tapt, og subsidiært godkjennes 350 000 kr. Partene er ikke enige | VS-U130, VS-U96 punkt 9 og 12, VS-U119 |
+| IV-09 | Kontrollsak: Som IV-08, men byggherren har aldri sagt at varselet kom for sent | Det er ingen innsigelse, og svaret godkjenner 350 000 kr | VS-U96 punkt 4, VS-U119 |
+| IV-10 | Byggherren svarer fra løsningen at varselet kom i tide | Den er gitt opp, og brevet sier at innsigelsen i brev 2 er gitt opp | VS-U130, VS-U96 punkt 10, VS-U108 |
+| IV-11 | Byggherren svarer fra løsningen at varselet kom for sent | Den gjentas, viser til brev 2 og beholder tidspunktet 20. oktober | VS-U130, VS-U96 punkt 6 og 9 |
+| IV-12 | Innsigelsen i brev 2 gjelder det særskilte varselet etter punkt 34.1.3, for et krav om nedsatt produktivitet på 40 000 kr. Den nye versjonen øker det til 60 000 kr. Svaret av 27. oktober nevner ikke varselet | Den står mot den særskilte justeringen og ikke mot kravpostene. Svaret leses uten beløp etter begrensningen | VS-U130, VS-U120 |
+| IV-13 | Den nye versjonen krever nedsatt produktivitet på 40 000 kr for første gang | Innsigelsen etter punkt 34.1.2 står mot vederlagskravet. Det er ingen innsigelse etter punkt 34.1.3 | VS-U130, VS-U86 punkt 9. Lesning |
+| IV-14 | Innsigelsen i brev 2 gjelder varselet etter punkt 32.2, og totalentreprenøren sender en ny versjon av påberopelsen | Den står | VS-U130 |
+| IV-15 | Vederlagskravet trekkes 1. november. Et nytt krav sendes 3. november og viser til kravet av 16. oktober som varsel | Den står, med tidspunktet 20. oktober | VS-U130, OV-U148 |
+| IV-16 | Som IV-15, men det nye kravet viser ikke til kravet av 16. oktober | Den står ikke mot det nye kravet. Løsningen viser den med datoen, og byggherren tar stilling til det nye varselet | VS-U130, OV-U148 |
+| IV-17 | Totalentreprenøren ga et eget varsel 5. oktober, og innsigelsen gjelder det. Bare vederlagskravet trekkes, og et nytt sendes | Varselet står, og det nye kravet viser til det uten et valg. Innsigelsen står | VS-U130, OV-U148, VS-U96 punkt 25. Lesning |
+
+## <a id="innsigelsen-kravposten"></a>Innsigelsen mot varselet for en kravpost (VS-U131)
+
+Når raden ikke sier noe annet: Totalentreprenøren krever justerte enhetspriser for riving i P1
+16. oktober, og kravet er selv varselet etter punkt 34.3.3. Byggherren sier i brev 2 av 20. oktober at
+varselet kom for sent. Totalentreprenøren legger 22. oktober til et eldre krav av 5. oktober med P1, som blir
+varselet for P1. I IV-25 til IV-28 er V1 og V2 varsler etter punkt 34.3.3 som totalentreprenøren har gitt
+for seg, V1 om graving 1. oktober og V2 om riving 3. oktober. P1 gjelder riving, og kravet viser først til
+V1 ved en feil.
+
+| ID | Hva som skjer | Hva som skjer med innsigelsen | Følger av |
+| --- | --- | --- | --- |
+| IV-18 | Byggherren har ikke svart på nytt | Brev 2 står uendret. Innsigelsen regnes mot det eldre kravet først i det neste svaret | VS-U131, MM-U50 |
+| IV-19 | Byggherren svarer fra løsningen at varselet kom i tide | Den er gitt opp, og brevet sier at innsigelsen i brev 2 er gitt opp | VS-U131, VS-U96 punkt 10, VS-U108 |
+| IV-20 | Byggherren svarer fra løsningen at varselet kom for sent | Den gjentas, viser til brev 2 og beholder tidspunktet 20. oktober | VS-U131, VS-U96 punkt 6 |
+| IV-21 | Byggherrens svar av 27. oktober legges til, godtar justeringen og nevner ikke varselet | Den står. Prinsipalt har totalentreprenøren bare krav på den justeringen byggherren måtte forstå, og subsidiært godtas justeringen | VS-U131, VS-U96 punkt 9, 12 og 36 |
+| IV-22 | P1 er regningsarbeid på 80 000 kr, og innsigelsen gjelder varselet etter punkt 34.4. Byggherren gir den opp fra løsningen | Den er gitt opp, og svaret tas imot | VS-U131, VS-U96 punkt 31 |
+| IV-23 | Byggherren sa i brev 2 at varselet kom i tide | «I tide» gjelder kravet av 16. oktober og følger ikke med til det eldre kravet | VS-U96 punkt 37 |
+| IV-24 | Det eldre kravet legges ikke til. Datoen for et krav som alt er lagt til, rettes, så et annet brev blir varselet for P1 | Den står, med tidspunktet 20. oktober | MM-U64 |
+| IV-25 | Byggherren svarer bare på V1 at det kom for sent. Totalentreprenøren retter P1 til V2 i en ny versjon | Den står mot V1, men ikke mot P1. Byggherren har ikke uttalt seg om V2 | VS-U131, VS-U96 punkt 23 og 34 |
+| IV-26 | Som IV-25, men innsigelsen står i svaret på kravet, for P1 | Den står ikke mot P1 etter at P1 viser til V2 | VS-U131, VS-U96 punkt 23 |
+| IV-27 | Som IV-25, men byggherren har gjort innsigelse mot V2 og gitt den opp. Et svar som godtar justeringen for P1 og ikke nevner varselet, legges til | Det er ingen innsigelse mot P1. Innsigelsen mot V1 rammer den ikke | VS-U131, VS-U96 punkt 34 |
+| IV-28 | Som IV-25, og en ny kravpost P2 om graving viser til V1 | Innsigelsen mot V1 står mot P2 | VS-U96 punkt 34 |
+| IV-29 | P1 skifter fra justerte enhetspriser til regningsarbeid i en ny versjon. Det eldre kravet legges ikke til | Innsigelsen etter punkt 34.3.3 blir ikke en innsigelse etter punkt 34.4. P1 varsles for seg | VS-U96 punkt 2 og 22. Lesning |
+| IV-30 | Byggherren gir opp innsigelsen på grunn av det eldre kravet. Totalentreprenøren retter så datoen for det til 18. oktober, så kravet av 16. oktober er varselet igjen | Den er gitt opp og må fremsettes på nytt, med ny dato | VS-U96 punkt 6 og 13, som IV-06. Lesning |
+| IV-31 | Totalentreprenøren ga varselet for P1 for seg, og innsigelsen står i svaret på kravet. Bare vederlagskravet trekkes. P1 sendes på nytt og viser til det samme varselet | Den står mot P1 | OV-U148, VS-U96 punkt 34. Lesning |
+| IV-32 | Som IV-31, men P1 i det nye kravet er selv varselet | Den står ikke mot P1. Løsningen viser den med datoen | OV-U148. Lesning |
 
 ## Åpne rader
 
