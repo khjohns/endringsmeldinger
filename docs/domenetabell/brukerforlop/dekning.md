@@ -38,6 +38,7 @@ Formatet og arbeidsregelen står i [README](README.md).
 | [BF-54](BF-54.json) Drift registrerer en entreprisekontrakt og gjør den klar til bruk | Den som drifter Termino, får en bestilling fra et prosjekt og registrerer entreprisekontrakten. Drift finner prosjektet på byggherrens prosjektnummer, skriver inn kontrakten og velger Catenda-prosjektet. Biblioteket, mappen, boardet og teamene er fylt ut med standardverdier som kan endres. Termino foreslår kontraktsforkortelsen. Siden for kontrakten viser hva som mangler før partene kan bruke den, og drift retter det der. Prosjektopplysningene kommer fra økonomisystemet når de finnes, og ellers registrerer drift dem og kobler prosjektet senere. Blir prosjektet sperret i økonomisystemet, kan kontrakten flyttes til et annet nummer. Brevene som er sendt, endres ikke. | planlagt | — | #3012, #2982 | — | [BF-54.md](BF-54.md) |
 | [BF-55](BF-55.json) En part krever eller svarer i flere spor i ett brev | Totalentreprenøren påberoper forholdet og tar kravene om vederlagsjustering og fristforlengelse med i samme brev. Byggherren svarer på forholdet og tar svarene på kravene med i samme brev, også subsidiært når forholdet avslås. Hver del kan tas ut og sendes senere, og motparten svarer på delene samlet eller hver for seg. | planlagt | — | #3155, #2807, #3224, #818 | — | [BF-55.md](BF-55.md) |
 | [BF-56](BF-56.json) Godkjenneren finner, leser og godkjenner et brev før det sendes | Saksbehandleren hos byggherren legger fram et brev og velger en godkjenner. Godkjenneren kjenner ikke saken og bruker løsningen sjelden. Godkjenneren finner brevet fra e-posten eller topplinja, leser det og brevene det bygger på, bekrefter fullmakten og sender brevet til totalentreprenøren. Flere brev kan godkjennes samlet, og et brev kan returneres til saksbehandleren. Totalentreprenøren velger selv for hvert brev om en annen skal godkjenne det. | planlagt | — | #3038, #818 | — | [BF-56.md](BF-56.md) |
+| [BF-57](BF-57.json) En avsluttet sak tas opp igjen | TE har godtatt avslaget på forholdet eller trukket saken. TE ser at saken er avsluttet og hvorfor, påberoper forholdet på nytt i samme sak, og ser hvilke krav som må sendes på nytt. Legger TE til en aksept i ettertid, ser TE hva som faller bort før den legges til. BH ser aksepten eller trekket med datoen ved det nye brevet og svarer på det. | planlagt | — | #3324, #3326 | — | [BF-57.md](BF-57.md) |
 
 ## Kildene
 
@@ -192,7 +193,7 @@ på kilden, men har ingen kontroller ennå.
 | [KA-U10](../../plans/vedtak.md#ka-u10) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-01 te-har-godtatt-svaret | BF-01V, BF-07 |
 | [KA-U16](../../plans/vedtak.md#ka-u16) | — | BF-50 varseldatoen-er-rettet-til-en-senere-dato | BF-01V |
 | [KA-U19](../../plans/vedtak.md#ka-u19) | — | — | BF-01V, BF-10 |
-| [KA-U22](../../plans/vedtak.md#ka-u22) | — | BF-45 te-har-mottatt-svaret | BF-20 |
+| [KA-U22](../../plans/vedtak.md#ka-u22) | — | BF-45 te-har-mottatt-svaret | BF-20, BF-57 |
 | [KA-U24](../../plans/vedtak.md#ka-u24) | — | — | BF-01V |
 | [KA-U31](../../plans/vedtak.md#ka-u31) | — | — | BF-01V |
 | [KA-U33](../../plans/vedtak.md#ka-u33) | — | — | BF-20 |
@@ -320,7 +321,8 @@ på kilden, men har ingen kontroller ennå.
 | [MM-U24](../../plans/vedtak.md#mm-u24) | — | BF-46 te-etter-akseptfristen, BF-46 bh-har-mottatt-aksepten | BF-53 |
 | [MM-U25](../../plans/vedtak.md#mm-u25) | BF-52 te-skal-kreve-vederlaget | BF-45 te-skal-kreve-fristen, BF-45 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | BF-01V |
 | [MM-U28](../../plans/vedtak.md#mm-u28) | — | — | BF-01V |
-| [MM-U30](../../plans/vedtak.md#mm-u30) | — | BF-03 te-har-sendt-innlegg, BF-46 bh-har-mottatt-aksepten, BF-51 sporene-er-tomme | — |
+| [MM-U30](../../plans/vedtak.md#mm-u30) | — | BF-03 te-har-sendt-innlegg, BF-46 bh-har-mottatt-aksepten, BF-51 sporene-er-tomme | BF-57 |
+| [MM-U31](../../plans/vedtak.md#mm-u31) | — | — | BF-57 |
 | [MM-U32](../../plans/vedtak.md#mm-u32) | — | — | BF-01V |
 | [MM-U33](../../plans/vedtak.md#mm-u33) | — | — | BF-01V, BF-14 |
 | [MM-U34](../../plans/vedtak.md#mm-u34) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-01 te-har-mottatt-svaret, BF-02C te-vil-sende-ny-versjon, BF-03 bh-har-sendt-innlegg, BF-08 te-har-mottatt-svaret, BF-37 te-skal-varsle, BF-44 te-har-mottatt-svaret | BF-01V, BF-02B, BF-10, BF-14 |
@@ -429,9 +431,9 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U134](../../plans/vedtak.md#ov-u134) | — | BF-49 begge-har-lagt-til-referatet | — |
 | [OV-U135](../../plans/vedtak.md#ov-u135) | BF-52 te-har-mottatt-svaret | BF-37 te-skal-varsle, BF-52 te-har-mottatt-svaret | — |
 | [OV-U140](../../plans/vedtak.md#ov-u140) | — | — | BF-06 |
-| [OV-U144](../../plans/vedtak.md#ov-u144) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-10 |
+| [OV-U144](../../plans/vedtak.md#ov-u144) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-10, BF-57 |
 | [OV-U145](../../plans/vedtak.md#ov-u145) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
-| [OV-U146](../../plans/vedtak.md#ov-u146) | — | BF-08 te-har-mottatt-svaret | BF-06 |
+| [OV-U146](../../plans/vedtak.md#ov-u146) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-57 |
 | [RP-U1](../../plans/vedtak.md#rp-u1) | — | — | BF-53 |
 | [VS-U1](../../plans/vedtak.md#vs-u1) | — | — | BF-14 |
 | [VS-U2](../../plans/vedtak.md#vs-u2) | — | — | BF-14, BF-20 |
