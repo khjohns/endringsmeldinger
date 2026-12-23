@@ -396,14 +396,21 @@ function radene(l: Lerret) {
 
   /**
    * Breddene der ingen kolonne er smalere enn i `minst`. Det som mangler, tas fra de andre etter
-   * hvor mye de har å gå på. Får ikke alle plass ved siden av hverandre, står breddene som før.
+   * hvor mye de har å gå på. Får ikke alle plass ved siden av hverandre, deler de bredeste det de
+   * andre ikke trenger.
    */
   function medPlass(bredder: number[], minst: number[]): number[] {
-    const mangler = sum(bredder.map((b, i) => Math.max(0, minst[i]! - b)));
-    const ledig = sum(bredder.map((b, i) => Math.max(0, b - minst[i]!)));
-    if (!mangler || mangler > ledig) return bredder;
+    const stigende = [...minst].sort((a, b) => a - b);
+    // Når alle får plass, er taket minst like bredt som det bredeste.
+    const tak = Math.max(
+      ...stigende.map((_, i) => (sum(bredder) - sum(stigende.slice(0, i))) / (minst.length - i))
+    );
+    const krav = minst.map((m) => Math.min(m, tak));
+    const mangler = sum(bredder.map((b, i) => Math.max(0, krav[i]! - b)));
+    const ledig = sum(bredder.map((b, i) => Math.max(0, b - krav[i]!)));
+    if (!mangler || !ledig) return bredder;
     return bredder.map((b, i) =>
-      b < minst[i]! ? minst[i]! : b - ((b - minst[i]!) * mangler) / ledig
+      b < krav[i]! ? krav[i]! : b - ((b - krav[i]!) * mangler) / ledig
     );
   }
 

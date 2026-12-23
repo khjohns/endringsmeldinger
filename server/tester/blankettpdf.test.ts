@@ -491,15 +491,16 @@ describe('plasseringen av rutene på sidene', () => {
     expect(ordene.filter((o) => !tegnede.has(o))).toEqual([]);
   });
 
-  it('deler et ord som ikke får plass ved siden av de andre, uten å miste tegn (#3321)', () => {
+  it('deler bare ordet som ikke får plass ved siden av de andre, uten å miste tegn (#3321)', () => {
     const langt = 'abcdefghij'.repeat(12);
     const tegnet = medTabellen(
       'del',
       ['Del', 'Krav', 'Byggherrens svar'],
-      [['1 Forholdet', langt, 'Byggherren avslår kravet.']]
+      [['1 Forholdet', langt, 'Fristforlengelsen avslås.']]
     );
     const bitene = tegnet.filter(({ tekst }) => tekst.length > 5 && langt.includes(tekst));
     expect(bitene.map(({ tekst }) => tekst).join('')).toBe(langt);
+    expect(tegnet.map(({ tekst }) => tekst)).toContain('Fristforlengelsen');
     expect(Math.max(...bitene.map(({ hoeyre }) => hoeyre))).toBeLessThan(
       finn(tegnet, 'Byggherrens').x
     );
