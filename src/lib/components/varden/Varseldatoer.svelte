@@ -57,13 +57,23 @@
     const kravId = krav ?? u.spor[spor].gjeldendeKrav?.id;
     const kravbrevet = (kravId ? brevMedElement(u, kravId) : null) ?? kravbrevetI(u, spor);
     const klarOver = klarOverForholdet(u);
-    const { krav: kravetRettet, varsel: varseletRettet } = rettedeDatoer(
-      paaDagen,
-      kravId,
-      spor === 'frist' ? '33.4' : '34.1.2'
-    );
+    const {
+      krav: kravetRettet,
+      varsel: varseletRettet,
+      egetVarsel,
+    } = rettedeDatoer(paaDagen, kravId, spor === 'frist' ? '33.4' : '34.1.2');
     const kravSendt = kravetRettet?.dato ?? kravetSendt(kravbrevet);
-    return { kravbrevet, klarOver, kravetRettet, varseletRettet, kravSendt };
+    // VS-U86 punkt 6–10: varselet svaret gjelder, når det ikke er kravet selv.
+    const varselbrevet = egetVarsel ? brevMedElement(u, egetVarsel) : null;
+    const varslet = varseletRettet?.dato ?? (varselbrevet && kravetSendt(varselbrevet));
+    return {
+      kravbrevet,
+      klarOver,
+      kravetRettet,
+      varseletRettet,
+      kravSendt,
+      varselet: varselbrevet && varslet ? { brev: varselbrevet, dato: varslet } : null,
+    };
   });
   const varseletRettetDato = $derived(kravet ? null : rettet(gjelder));
 
@@ -104,10 +114,9 @@
         ...(b && sendtDato ? [{ navn: R.varslet, verdi: dato(sendtDato), kilde: brevref(b) }] : []),
       ];
     }
-    const { kravbrevet, klarOver, kravetRettet, varseletRettet, kravSendt } = kravet;
-    // Med en egen rettet dato for varselet, og i fristen, måles tiden til kravet, som i linja
-    // «… til kravet ble sendt» (#3018).
-    const tilKravet = Boolean(varseletRettet) || spor === 'frist';
+    const { kravbrevet, klarOver, kravetRettet, varseletRettet, kravSendt, varselet } = kravet;
+    const tilKravet = spor === 'frist';
+    const maaltTil = varselet?.dato ?? kravSendt;
     return [
       ...foerst,
       ...(klarOver
@@ -119,25 +128,25 @@
             },
           ]
         : []),
-      ...(varseletRettet
+      ...(varselet
         ? [
             {
               navn: R.varslet,
-              verdi: dato(varseletRettet.dato),
-              kilde: R.rettetI(varseletRettet.brev),
+              verdi: dato(varselet.dato),
+              kilde: varseletRettet ? R.rettetI(varseletRettet.brev) : brevref(varselet.brev),
             },
           ]
         : []),
       {
-        navn: tilKravet ? R.kravetSendt : R.varslet,
+        navn: varselet || tilKravet ? R.kravetSendt : R.varslet,
         verdi: dato(kravSendt ?? kravbrevet.registrert),
         kilde: kravetRettet ? R.rettetI(kravetRettet.brev) : brevref(kravbrevet),
       },
-      ...(klarOver && kravSendt
+      ...(klarOver && maaltTil
         ? [
             {
-              navn: tilKravet ? R.tidTilKravet : R.tidBrukt,
-              verdi: R.kalenderdager(kalenderdager(klarOver.dato, kravSendt)),
+              navn: varselet ? R.tidTilVarselet : tilKravet ? R.tidTilKravet : R.tidBrukt,
+              verdi: R.kalenderdager(kalenderdager(klarOver.dato, maaltTil)),
               sum: true,
             },
           ]

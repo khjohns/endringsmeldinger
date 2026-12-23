@@ -25,6 +25,8 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import {
     nesteKravErDetFoerste,
+    sakenNaa,
+    varselEtter3412KrevesIkke,
     varsleneISporet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -226,7 +228,9 @@
     lagtTil
       ? []
       : KRAVETS_VARSLER.filter((h) =>
-          h === '34.1.2' ? vederlagsvarselet === null : !!v.saerskilt && girSaerskilt
+          h === '34.1.2'
+            ? kreverVederlagsvarsel && !vederlagsvarselet
+            : !!v.saerskilt && girSaerskilt
         )
   );
   const foerKravet = $derived(varsleneFoerKravet(v, kanVaereGittFoer));
@@ -536,7 +540,15 @@
     return b.art === 'krav' ? KRAVSKJEMA.gittMedKravet(b) : KRAVSKJEMA.gittI(b);
   };
   const klarOver = $derived(klarOverForholdet(u));
-  const vederlagsvarselet = $derived(varseletFoerKravet(u, '34.1.2'));
+  // OV-U15: gjelder saken en endring, krever ikke punkt 34.1.2 varsel, og et krav er da ikke varselet.
+  // Et eget varsel i saken vises likevel.
+  const kreverVederlagsvarsel = $derived(!varselEtter3412KrevesIkke(sakenNaa(u)));
+  const vederlagsvarselet = $derived.by(() => {
+    if (kreverVederlagsvarsel) return varseletFoerKravet(u, '34.1.2');
+    const eget = u.spor.vederlag.varsler['34.1.2'];
+    return eget ? (u.elementer[eget.id]?.hendelse ?? null) : null;
+  });
+  const harVederlagsvarsel = $derived(kreverVederlagsvarsel || vederlagsvarselet !== null);
   const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
   // Et varsel TE velger for en post i skjemaet, står ved posten og ikke som et varsel uten post.
   const utenKravpost = $derived(
@@ -654,7 +666,10 @@
     untrack(() => uten.forEach((rad) => beholdDokumentet(v, rad)));
   });
   const antallVarsler = $derived(
-    1 + (v.saerskilt || saerskiltFraFoer ? 1 : 0) + postvarsler.length + utenKravpost.length
+    (harVederlagsvarsel ? 1 : 0) +
+      (v.saerskilt || saerskiltFraFoer ? 1 : 0) +
+      postvarsler.length +
+      utenKravpost.length
   );
   // U-3 i BF-51: i det første kravet står datoen hvert varsel ble sendt, oppgitt eller rettet.
   const sporvarslene = $derived(foerste ? varsleneISporet(u, 'vederlag') : []);
@@ -667,7 +682,7 @@
   const sendtLinjeFor = (hjemmel: '34.1.2' | '34.1.3') =>
     sendtLinje(sporvarslene.find((x) => x.hjemmel === hjemmel));
   const iBrevet = $derived(
-    (vederlagsvarselet === null && !vederlagsvarseletErGitt ? 1 : 0) +
+    (kreverVederlagsvarsel && !vederlagsvarselet && !vederlagsvarseletErGitt ? 1 : 0) +
       (v.saerskilt && girSaerskilt && !gittFoer('34.1.3') ? 1 : 0) +
       postvarsler.filter(
         ({ p, vs }) =>
@@ -724,11 +739,15 @@
           },
         ]
       : []),
-    {
-      id: id('varslene'),
-      tittel: KRAVSKJEMA.varslene,
-      status: varselstatus,
-    },
+    ...(antallVarsler
+      ? [
+          {
+            id: id('varslene'),
+            tittel: KRAVSKJEMA.varslene,
+            status: varselstatus,
+          },
+        ]
+      : []),
     // OV-U80: et krav lagt til har ikke noe forbehold.
     ...(lagtTil
       ? []
@@ -1462,224 +1481,228 @@
     </section>
   {/if}
 
-  <section
-    id={id('varslene')}
-    class="seksjon fold"
-    class:venter={ventendePunkt === id('varslene')}
-    aria-labelledby={id('varslene-tittel')}
-  >
-    <Fold
-      id={id('varslene-tittel')}
-      status={varselstatus}
-      bind:aapen={() => varsleneAapne, (x) => (varsleneValgt = x)}
+  {#if antallVarsler}
+    <section
+      id={id('varslene')}
+      class="seksjon fold"
+      class:venter={ventendePunkt === id('varslene')}
+      aria-labelledby={id('varslene-tittel')}
     >
-      {#snippet tittel()}{KRAVSKJEMA.varslene}{/snippet}
-      <div class="varselinnhold">
-        <div class="kolonner varselkolonner" aria-hidden="true">
-          {#each varselkolonner as k (k)}<span>{k}</span>{/each}
-          <span></span>
-        </div>
-        <ul class="varsler">
-          <li class="varselrad" id={id('varsel-34.1.2')}>
-            <span class="punkt">34.1.2</span>
-            <div class="hva">
-              <h4 id={id('varselnavn-34.1.2')}>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
-              <p class="dempet">{KRAVSKJEMA.gjelderHele}</p>
-            </div>
-            <div class="brevet">
-              <span class="visually-hidden">{varselkolonner[2]}:</span>
-              {#if vederlagsvarseletErGitt}
-                <p>
-                  {gittFoerTekst(regnesOgsaa?.valgt ?? vederlagsvalg)}
-                </p>
-                {#if regnesOgsaa}
-                  <p class="dempet">{KRAVSKJEMA.regnesOgsaa(regnesOgsaa.hva)}</p>
-                {/if}
+      <Fold
+        id={id('varslene-tittel')}
+        status={varselstatus}
+        bind:aapen={() => varsleneAapne, (x) => (varsleneValgt = x)}
+      >
+        {#snippet tittel()}{KRAVSKJEMA.varslene}{/snippet}
+        <div class="varselinnhold">
+          <div class="kolonner varselkolonner" aria-hidden="true">
+            {#each varselkolonner as k (k)}<span>{k}</span>{/each}
+            <span></span>
+          </div>
+          <ul class="varsler">
+            {#if harVederlagsvarsel}
+              <li class="varselrad" id={id('varsel-34.1.2')}>
+                <span class="punkt">34.1.2</span>
+                <div class="hva">
+                  <h4 id={id('varselnavn-34.1.2')}>{KRAVSKJEMA.varselnavn['34.1.2']}</h4>
+                  <p class="dempet">{KRAVSKJEMA.gjelderHele}</p>
+                </div>
+                <div class="brevet">
+                  <span class="visually-hidden">{varselkolonner[2]}:</span>
+                  {#if vederlagsvarseletErGitt}
+                    <p>
+                      {gittFoerTekst(regnesOgsaa?.valgt ?? vederlagsvalg)}
+                    </p>
+                    {#if regnesOgsaa}
+                      <p class="dempet">{KRAVSKJEMA.regnesOgsaa(regnesOgsaa.hva)}</p>
+                    {/if}
+                    {#if gittFoer('34.1.2')}
+                      {#if regnesOgsaa && vederlagsvalg.type && vederlagsvalg.dato}
+                        <p>{KRAVSKJEMA.ogsaaGittI(vederlagsvalg.type, vederlagsvalg.dato)}</p>
+                      {/if}
+                      {@render registrertPaaRaden('34.1.2', vederlagsvalg)}
+                    {/if}
+                  {:else}
+                    <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
+                  {/if}
+                  {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
+                    <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
+                  {/if}
+                  <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
+                  {#if vederlagsvarselet === null && klarOver && vederlagsvarselDato && klarOver.dato <= vederlagsvarselDato}
+                    <Datorader
+                      rader={[
+                        {
+                          navn: KRAVSKJEMA.datorader.klarOverForholdet,
+                          verdi: dato(klarOver.dato),
+                        },
+                        {
+                          navn:
+                            lagtTil || vederlagsvarseletErGitt
+                              ? KRAVSKJEMA.datorader.varslet
+                              : KRAVSKJEMA.datorader.varsles,
+                          verdi: dato(vederlagsvarselDato),
+                        },
+                        {
+                          navn: KRAVSKJEMA.datorader.tidBrukt,
+                          verdi: KRAVSKJEMA.datorader.kalenderdager(
+                            kalenderdager(klarOver.dato, vederlagsvarselDato)
+                          ),
+                          sum: true,
+                        },
+                      ]}
+                    />
+                  {/if}
+                  {#if vederlagsvarselet === null && !lagtTil && !vederlagsvarseletErGitt}
+                    <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
+                  {/if}
+                  {#if kanVaereGittFoer.includes('34.1.2') && !gittFoer('34.1.2')}
+                    {@render erGittFoer(
+                      '34.1.2',
+                      id('varselnavn-34.1.2'),
+                      regnesOgsaa ? KRAVSKJEMA.gittIAnnet : undefined
+                    )}
+                  {/if}
+                </div>
                 {#if gittFoer('34.1.2')}
-                  {#if regnesOgsaa && vederlagsvalg.type && vederlagsvalg.dato}
-                    <p>{KRAVSKJEMA.ogsaaGittI(vederlagsvalg.type, vederlagsvalg.dato)}</p>
-                  {/if}
-                  {@render registrertPaaRaden('34.1.2', vederlagsvalg)}
+                  {@render gittFoerRaden('34.1.2', id('varselnavn-34.1.2'))}
                 {/if}
-              {:else}
-                <p>{varselI(vederlagsvarselet, vederlagsvarselet === null)}</p>
-              {/if}
-              {#if vederlagsvarselet !== null && sendtLinjeFor('34.1.2')}
-                <p class="dempet">{sendtLinjeFor('34.1.2')}</p>
-              {/if}
-              <!-- Et dokument datert før datoen TE ble klar over forholdet, gir ingen dager. -->
-              {#if vederlagsvarselet === null && klarOver && vederlagsvarselDato && klarOver.dato <= vederlagsvarselDato}
-                <Datorader
-                  rader={[
-                    {
-                      navn: KRAVSKJEMA.datorader.klarOverForholdet,
-                      verdi: dato(klarOver.dato),
-                    },
-                    {
-                      navn:
-                        lagtTil || vederlagsvarseletErGitt
-                          ? KRAVSKJEMA.datorader.varslet
-                          : KRAVSKJEMA.datorader.varsles,
-                      verdi: dato(vederlagsvarselDato),
-                    },
-                    {
-                      navn: KRAVSKJEMA.datorader.tidBrukt,
-                      verdi: KRAVSKJEMA.datorader.kalenderdager(
-                        kalenderdager(klarOver.dato, vederlagsvarselDato)
-                      ),
-                      sum: true,
-                    },
-                  ]}
-                />
-              {/if}
-              {#if vederlagsvarselet === null && !lagtTil && !vederlagsvarseletErGitt}
-                <p class="virkning">{KRAVSKJEMA.virkningVarselet}</p>
-              {/if}
-              {#if kanVaereGittFoer.includes('34.1.2') && !gittFoer('34.1.2')}
-                {@render erGittFoer(
-                  '34.1.2',
-                  id('varselnavn-34.1.2'),
-                  regnesOgsaa ? KRAVSKJEMA.gittIAnnet : undefined
-                )}
-              {/if}
-            </div>
-            {#if gittFoer('34.1.2')}
-              {@render gittFoerRaden('34.1.2', id('varselnavn-34.1.2'))}
+              </li>
             {/if}
-          </li>
-          {#if saerskiltFraFoer && saerskiltvarselet}
-            <li class="varselrad" id={id('varsel-34.1.3')}>
-              <span class="punkt">34.1.3</span>
-              <div class="hva">
-                <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
-                <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
-              </div>
-              <div class="brevet">
-                <span class="visually-hidden">{varselkolonner[2]}:</span>
-                <p>{varselI(saerskiltvarselet)}</p>
-                {#if sendtLinjeFor('34.1.3')}<p class="dempet">{sendtLinjeFor('34.1.3')}</p>{/if}
-              </div>
-            </li>
-          {:else if v.saerskilt}
-            <li class="varselrad" id={id('varsel-34.1.3')}>
-              <span class="punkt">34.1.3</span>
-              <div class="hva">
-                <h4 id={id('varselnavn-34.1.3')}>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
-                <p class="dempet">{KRAVSKJEMA.gjelderSaerskilt}</p>
-              </div>
-              <div class="brevet">
-                <span class="visually-hidden">{varselkolonner[2]}:</span>
+            {#if saerskiltFraFoer && saerskiltvarselet}
+              <li class="varselrad" id={id('varsel-34.1.3')}>
+                <span class="punkt">34.1.3</span>
+                <div class="hva">
+                  <h4>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
+                  <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
+                </div>
+                <div class="brevet">
+                  <span class="visually-hidden">{varselkolonner[2]}:</span>
+                  <p>{varselI(saerskiltvarselet)}</p>
+                  {#if sendtLinjeFor('34.1.3')}<p class="dempet">{sendtLinjeFor('34.1.3')}</p>{/if}
+                </div>
+              </li>
+            {:else if v.saerskilt}
+              <li class="varselrad" id={id('varsel-34.1.3')}>
+                <span class="punkt">34.1.3</span>
+                <div class="hva">
+                  <h4 id={id('varselnavn-34.1.3')}>{KRAVSKJEMA.varselnavn['34.1.3']}</h4>
+                  <p class="dempet">{KRAVSKJEMA.gjelderSaerskilt}</p>
+                </div>
+                <div class="brevet">
+                  <span class="visually-hidden">{varselkolonner[2]}:</span>
+                  {#if gittFoer('34.1.3')}
+                    <p>{gittFoerTekst(saerskiltvalg)}</p>
+                    {@render registrertPaaRaden('34.1.3', saerskiltvalg)}
+                    {#if kanOppgiDatoen && v.saerskilt?.klarOver && !radene.erAapen('34.1.3')}
+                      <p class="dempet">{KRAVSKJEMA.klarOverUtgiftene(v.saerskilt.klarOver)}</p>
+                    {/if}
+                  {:else}
+                    <p>{varselI(saerskiltI, saerskiltI === null)}</p>
+                    {#if kanVaereGittFoer.includes('34.1.3')}
+                      {@render erGittFoer('34.1.3', id('varselnavn-34.1.3'))}
+                    {/if}
+                  {/if}
+                  {#if !kanOppgiDatoen}
+                    <p class={sisteKunnskapsdato ? 'dempet' : 'virkning'}>
+                      {KUNNSKAPSDATO.fast(sisteKunnskapsdato)}
+                    </p>
+                    {#if kunnskapsdatoVarselet && onkunnskapsdato}
+                      <Knapp
+                        variant="lenke"
+                        iFlukt
+                        onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
+                        >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
+                      >
+                    {/if}
+                  {/if}
+                </div>
                 {#if gittFoer('34.1.3')}
-                  <p>{gittFoerTekst(saerskiltvalg)}</p>
-                  {@render registrertPaaRaden('34.1.3', saerskiltvalg)}
-                  {#if kanOppgiDatoen && v.saerskilt?.klarOver && !radene.erAapen('34.1.3')}
-                    <p class="dempet">{KRAVSKJEMA.klarOverUtgiftene(v.saerskilt.klarOver)}</p>
-                  {/if}
-                {:else}
-                  <p>{varselI(saerskiltI, saerskiltI === null)}</p>
-                  {#if kanVaereGittFoer.includes('34.1.3')}
-                    {@render erGittFoer('34.1.3', id('varselnavn-34.1.3'))}
-                  {/if}
+                  {@render gittFoerRaden(
+                    '34.1.3',
+                    id('varselnavn-34.1.3'),
+                    [],
+                    kanOppgiDatoen ? klarOverFelt : undefined
+                  )}
+                {:else if kanOppgiDatoen && v.saerskilt}
+                  <div class="varselvalgene">
+                    {@render klarOverFelt()}
+                  </div>
                 {/if}
-                {#if !kanOppgiDatoen}
-                  <p class={sisteKunnskapsdato ? 'dempet' : 'virkning'}>
-                    {KUNNSKAPSDATO.fast(sisteKunnskapsdato)}
+              </li>
+            {/if}
+            {#each postvarsler as { p, vs } (p.noekkel)}
+              {@const navn = `${id(`varselnavn-${p.noekkel}`)} ${id(`gjelder-${p.noekkel}`)}`}
+              <li class="varselrad" id={id(`varselrad-${p.noekkel}`)}>
+                <span class="punkt">{vs.hjemmel}</span>
+                <div class="hva">
+                  <h4 id={id(`varselnavn-${p.noekkel}`)}>{KRAVSKJEMA.varselnavn[vs.hjemmel]}</h4>
+                  <p class="dempet" id={id(`gjelder-${p.noekkel}`)}>
+                    {KRAVSKJEMA.gjelderPost(navnet(p))}
                   </p>
-                  {#if kunnskapsdatoVarselet && onkunnskapsdato}
-                    <Knapp
-                      variant="lenke"
-                      iFlukt
-                      onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
-                      >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
-                    >
+                </div>
+                <div class="brevet">
+                  <span class="visually-hidden">{varselkolonner[2]}:</span>
+                  <p>{postvarseltekst(p, vs)}</p>
+                  {#if vs.art === 'kravet' && gjeldendeVarselvalg(v, p, vs).art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel)}
+                    <p class="dempet">{KRAVSKJEMA.utenKravpost(vs.hjemmel)}</p>
                   {/if}
-                {/if}
-              </div>
-              {#if gittFoer('34.1.3')}
-                {@render gittFoerRaden(
-                  '34.1.3',
-                  id('varselnavn-34.1.3'),
-                  [],
-                  kanOppgiDatoen ? klarOverFelt : undefined
-                )}
-              {:else if kanOppgiDatoen && v.saerskilt}
-                <div class="varselvalgene">
-                  {@render klarOverFelt()}
+                  {#if gittFoer(p.noekkel)}
+                    {@render registrertPaaRaden(p.noekkel, gjeldendeVarselvalg(v, p, vs))}
+                  {:else if postenKanVaereGittFoer(vs)}
+                    {@render erGittFoer(p.noekkel, navn)}
+                  {/if}
                 </div>
-              {/if}
-            </li>
-          {/if}
-          {#each postvarsler as { p, vs } (p.noekkel)}
-            {@const navn = `${id(`varselnavn-${p.noekkel}`)} ${id(`gjelder-${p.noekkel}`)}`}
-            <li class="varselrad" id={id(`varselrad-${p.noekkel}`)}>
-              <span class="punkt">{vs.hjemmel}</span>
-              <div class="hva">
-                <h4 id={id(`varselnavn-${p.noekkel}`)}>{KRAVSKJEMA.varselnavn[vs.hjemmel]}</h4>
-                <p class="dempet" id={id(`gjelder-${p.noekkel}`)}>
-                  {KRAVSKJEMA.gjelderPost(navnet(p))}
-                </p>
-              </div>
-              <div class="brevet">
-                <span class="visually-hidden">{varselkolonner[2]}:</span>
-                <p>{postvarseltekst(p, vs)}</p>
-                {#if vs.art === 'kravet' && gjeldendeVarselvalg(v, p, vs).art === 'kravet' && utenKravpost.some((x) => x.hjemmel === vs.hjemmel)}
-                  <p class="dempet">{KRAVSKJEMA.utenKravpost(vs.hjemmel)}</p>
+                {#if vs.art === 'kravet' && vs.velges?.length}
+                  <div class="varselvalgene">
+                    {@render hvilketAvVarslene(p, vs.hjemmel, vs.velges)}
+                  </div>
+                {:else if gittFoer(p.noekkel)}
+                  {@render gittFoerRaden(
+                    p.noekkel,
+                    navn,
+                    kanViseTil.filter((x) => x.hjemmel === vs.hjemmel)
+                  )}
+                {:else if lagtTil && vs.art === 'kravet' && aapentVarsel === p.noekkel}
+                  <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>
+                {:else if lagtTil && vs.art === 'kravet'}
+                  <Knapp
+                    variant="lenke"
+                    dempet
+                    aria-label={KRAVSKJEMA.endreVarselet(navnet(p))}
+                    onclick={async () => {
+                      aapentVarsel = p.noekkel;
+                      await fokuser(() =>
+                        document.querySelector<HTMLInputElement>(
+                          `#${CSS.escape(id(`varsel-${p.noekkel}`))} input`
+                        )
+                      );
+                    }}>{KRAVSKJEMA.endre}</Knapp
+                  >
                 {/if}
-                {#if gittFoer(p.noekkel)}
-                  {@render registrertPaaRaden(p.noekkel, gjeldendeVarselvalg(v, p, vs))}
-                {:else if postenKanVaereGittFoer(vs)}
-                  {@render erGittFoer(p.noekkel, navn)}
-                {/if}
-              </div>
-              {#if vs.art === 'kravet' && vs.velges?.length}
-                <div class="varselvalgene">
-                  {@render hvilketAvVarslene(p, vs.hjemmel, vs.velges)}
+              </li>
+            {/each}
+            {#each utenKravpost as x (x.id)}
+              <li class="varselrad">
+                <span class="punkt">{x.hjemmel}</span>
+                <div class="hva">
+                  <h4>{KRAVSKJEMA.varselnavn[x.hjemmel]}</h4>
+                  {#if arbeidetI(u, x.id)}<p class="dempet">{arbeidetI(u, x.id)}</p>{/if}
+                  <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
                 </div>
-              {:else if gittFoer(p.noekkel)}
-                {@render gittFoerRaden(
-                  p.noekkel,
-                  navn,
-                  kanViseTil.filter((x) => x.hjemmel === vs.hjemmel)
-                )}
-              {:else if lagtTil && vs.art === 'kravet' && aapentVarsel === p.noekkel}
-                <div class="varselvalgene">{@render varselvalgene(p, vs.hjemmel)}</div>
-              {:else if lagtTil && vs.art === 'kravet'}
-                <Knapp
-                  variant="lenke"
-                  dempet
-                  aria-label={KRAVSKJEMA.endreVarselet(navnet(p))}
-                  onclick={async () => {
-                    aapentVarsel = p.noekkel;
-                    await fokuser(() =>
-                      document.querySelector<HTMLInputElement>(
-                        `#${CSS.escape(id(`varsel-${p.noekkel}`))} input`
-                      )
-                    );
-                  }}>{KRAVSKJEMA.endre}</Knapp
-                >
-              {/if}
-            </li>
-          {/each}
-          {#each utenKravpost as x (x.id)}
-            <li class="varselrad">
-              <span class="punkt">{x.hjemmel}</span>
-              <div class="hva">
-                <h4>{KRAVSKJEMA.varselnavn[x.hjemmel]}</h4>
-                {#if arbeidetI(u, x.id)}<p class="dempet">{arbeidetI(u, x.id)}</p>{/if}
-                <p class="dempet">{KRAVSKJEMA.ingenPostViserTil}</p>
-              </div>
-              <div class="brevet">
-                <p>{varselI(x.dokument)}</p>
-                {#if sendtLinje(sporvarslene.find((y) => y.id === x.id))}
-                  <p class="dempet">{sendtLinje(sporvarslene.find((y) => y.id === x.id))}</p>
-                {/if}
-              </div>
-            </li>
-          {/each}
-        </ul>
-      </div>
-    </Fold>
-  </section>
+                <div class="brevet">
+                  <p>{varselI(x.dokument)}</p>
+                  {#if sendtLinje(sporvarslene.find((y) => y.id === x.id))}
+                    <p class="dempet">{sendtLinje(sporvarslene.find((y) => y.id === x.id))}</p>
+                  {/if}
+                </div>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      </Fold>
+    </section>
+  {/if}
 
   {#if kommandoLagtTil}
     <Lagttilmerknader

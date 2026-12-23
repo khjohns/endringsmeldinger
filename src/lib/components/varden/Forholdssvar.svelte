@@ -162,7 +162,7 @@
       ...(oppgitt && (varslet ?? sendt)
         ? [
             {
-              navn: varslet ? FORHOLDSSVAR.tidTilVarselet : R.tidBrukt,
+              navn: varslet ? R.tidTilVarselet : R.tidBrukt,
               verdi: R.kalenderdager(kalenderdager(oppgitt, (varslet ?? sendt)!)),
               sum: true,
             },
