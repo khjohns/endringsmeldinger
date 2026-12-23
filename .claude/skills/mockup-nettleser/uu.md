@@ -23,4 +23,12 @@ skjemaet endret med hensikt, rettes steget for tilstanden i `uu.mjs` i samme PR.
 
 axe finner bare en del av feilene. Resten, og den ekte saksruta med innlogging og
 feiltilstandene fra `saksrute.ts --feil`, kontrolleres for hånd etter skillen
-[`uu-sjekk`](../uu-sjekk/SKILL.md). Det er ingen CI-jobb for skriptet (#1187).
+[`uu-sjekk`](../uu-sjekk/SKILL.md).
+
+**I CI** kjører jobben «Universell utforming (axe)» i `ci.yml` alle tilstandene når PR-en
+rører visningen, kjernen eller kontrollen (#3395). Bruddene og tilstandene som ikke er
+kontrollert, står i loggen og i sammendraget av kjøringen. Jobben er ikke påkrevd ennå, men
+en rød jobb rettes i PR-en som gjorde den rød, eller føres i et issue. Jobben installerer
+Playwright i versjonen `PLAYWRIGHT_VERSJON` og påvirkes ikke av at skyøkta får en ny. Er
+resultatet et annet i CI enn i skyøkta, sammenlign linjen «Nettleseren», og sett
+`PLAYWRIGHT_VERSJON` til versjonen i skyøkta i en egen PR.

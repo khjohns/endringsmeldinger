@@ -249,6 +249,7 @@ const ikkeKontrollert = [];
 
 try {
   browser = await startNettleser(chromium, start);
+  console.log(`Nettleseren: Chromium ${browser.version()}`);
   for (const oppsett of [...OPPSETT, ...MØRK]) {
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
       const tittel = `${oppsett.navn} · ${tilstand.navn}`;
