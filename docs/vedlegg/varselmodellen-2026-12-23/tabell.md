@@ -12,16 +12,18 @@ Merkene: *kjørt* er prøvd i kjernen, *lest* er lest i koden eller vedtaket, og
 | ID | Kontrakten | Vedtaket | Koden | Kontroll |
 | --- | --- | --- | --- | --- |
 | VM-EP-01 | Når det foreligger noe som gir grunnlag for justering. Kunnskap er ikke nevnt | VS-U106: ingen dato i varselet | Ingen dato | Lest |
-| VM-EP-02 | Grunnen til justeringen (tolkning) | VS-U105, og 1 A i #3410 | Kravposten | Lest |
-| VM-EP-03 | Bare det den andre parten måtte forstå | VS-U96 punkt 30, LV-U98 | Lik. Løsningen regner ikke ut beløpet | Lest |
-| VM-EP-04 | Punkt 5 tredje ledd, se under | 1 A i #3410: alle postene som bygger på grunnen. VS-U96 punkt 7 før det | Hver kravpost, på begge grenene | Lest |
-| VM-EP-05 | Svar uten ugrunnet opphold, ellers tapes innsigelsene mot kravet | VS-U96 punkt 30 og 39. Totalentreprenøren bruker et innlegg (VS-U89) | Skjemaet nevner svarplikten. Ingen følge utledes | Lest. Hva totalentreprenøren ser: IK |
-| VM-EP-06 | Ikke sagt | VS-U98: regnes også som varsel etter 34.1.2 | `varsleneOgsaaEtter3412` | Lest |
-| VM-EP-07 | – | 2 A i #3410: en ny grunn kan varsles i en ny versjon | Avvises (`KRAVPOSTVARSELET`), på begge grenene | Kjørt |
+| VM-EP-02 | Grunnen til justeringen (tolkning) | VS-U105 og VS-U134: ett varsel for hver grunn | Et eget varsel har én grunn. Er kravet varselet, er det kravposten | Lest |
+| VM-EP-03 | Bare den justeringen den andre parten måtte forstå. Følgen måles for enhetsprisen | VS-U96 punkt 30, LV-U98 | Lik. Løsningen regner ikke ut beløpet | Lest |
+| VM-EP-04 | Punkt 5 tredje ledd, se under | VS-U134: alle kravpostene som bygger på grunnen, når byggherren ikke avgrenser | I svaret på et eget varsel: alle postene som viser til det. I svaret på kravet: én kravpost | Lest |
+| VM-EP-05 | Svar uten ugrunnet opphold, ellers tapes innsigelsene mot kravet. Er svaret sent, må totalentreprenøren si fra (punkt 5) | VS-U96 punkt 30 og 39. Totalentreprenøren bruker et innlegg (VS-U89) | Teksten om svarplikten vises bare når et nytt svar senker det forrige. Ingen følge utledes | Lest |
+| VM-EP-06 | Ikke sagt | VS-U98: regnes også som varsel etter 34.1.2 ved svikt og andre forhold. Virker ikke på 34.4 (VS-U96 punkt 2 og 22) | `varsleneOgsaaEtter3412` | Lest |
+| VM-EP-07 | – | VS-U135: en ny grunn kan varsles i en ny versjon, og en kravpost kan bygge på flere grunner | Avvises (`KRAVPOSTVARSELET`), på begge grenene. Bygges i #3413. Feil varsel når posten skifter til regningsarbeid (#3411), og feil ord om grunnen (#3412) | Kjørt og lest |
 
 Begge parter kan varsle etter 34.3.3. Byggherrens eget varsel er ikke bygget (OV-U1, #2714).
 
 ## Regningsarbeid (34.4)
+
+En lengre tabell og prøvene står i [2-regningsarbeid.md](2-regningsarbeid.md).
 
 | ID | Kontrakten | Vedtaket | Koden | Kontroll |
 | --- | --- | --- | --- | --- |
@@ -29,9 +31,9 @@ Begge parter kan varsle etter 34.3.3. Byggherrens eget varsel er ikke bygget (OV
 | VM-RA-02 | Regningsarbeidet (tolkning) | VS-U96 punkt 27 | Fritekst om arbeidet, som løsningen ikke leser | Lest |
 | VM-RA-03 | Ingen følge i bestemmelsen | OV-U115 punkt 11, LV-U109 (endret LV-U98) | Ingen følge i brevet | Vedtaket og språkfila lest. Brevet: IK |
 | VM-RA-04 | Punkt 5 tredje ledd | VS-U132 og VS-U133 for kravposten. VS-U96 punkt 34: en innsigelse i svaret bare på varselet gjelder alle poster som viser til det | Lik vedtakene på grenen. En ny post, «Fylling», fikk innsigelsen byggherren gjorde 14.10 mot varselet om pigging | Kjørt, på begge grenene |
-| VM-RA-05 | Ingen svarplikt på varselet. Ukeoppgavene (30.3) skal kontrolleres innen 14 dager, ellers legges de til grunn | VS-U133. OV-U115 punkt 12: følgene i 30.3 avgjøres ikke | Oppgavene føres ikke | Vedtaket lest. Koden: IK |
-| VM-RA-06 | Ikke sagt | VS-U98 | Som EP | Lest |
-| VM-RA-07 | – | VS-U96 punkt 22 | Feil varsel når posten skifter oppgjørsform (#3411) | Ikke kjørt av meg |
+| VM-RA-05 | Ingen svarplikt på varselet. Ukeoppgavene (30.3.2) skal kontrolleres innen 14 dager, ellers legges de til grunn, med unntak. Byggherren kan be om mer dokumentasjon innen 14 dager (30.3.1) | VS-U133. OV-U115 punkt 12: følgene i 30.3 avgjøres ikke | Oppgavene føres ikke | Vedtaket lest. Koden: IK |
+| VM-RA-06 | Ikke sagt | VS-U98. Gjelder ikke i en sak om en endring | Som EP | Kjørt av økta for regningsarbeid |
+| VM-RA-07 | – | VS-U96 punkt 22 | Feil varsel når posten skifter oppgjørsform (#3411). Når også byggherrens brev | Kjørt av øktene for enhetspriser og regningsarbeid |
 
 ## Vederlagsjusteringen (34.1.2)
 
@@ -58,27 +60,21 @@ Begge parter kan varsle etter 34.3.3. Byggherrens eget varsel er ikke bygget (OV
 
 ## Varselet om endring (32.2)
 
+Tegningen er [0-forholdet](0-forholdet.png), og prøvene F1 til F4 står i [proever-forholdet.txt](proever-forholdet.txt).
+
 | ID | Kontrakten | Vedtaket | Koden | Kontroll |
 | --- | --- | --- | --- | --- |
-| VM-FO-01 | Når pålegget er mottatt | VS-U86 punkt 1 | Påkrevd dato | Lest |
-| VM-FO-02 | Pålegget som endring. Vederlaget trenger da ikke varsel etter 34.1.2, men de særskilte varslene gjelder | VS-U86 punkt 8 og 9 | Lik | Lest |
-| VM-FO-03 | Retten til å påberope endringen tapes | GR-U11 | Prinsipalt avslag | Lest |
-| VM-FO-04 | Punkt 5 tredje ledd | VS-U128, VS-U130 | Følger bestemmelsen, også til et annet første varsel | Lest |
-| VM-FO-05 | Svar uten ugrunnet opphold, ellers anses pålegget som en endring | VS-U90: innlegg, ingen utledning | Vises | Lest, delvis: IK |
+| VM-FO-01 | Uten ugrunnet opphold etter at pålegget er mottatt. Gjelder også pålegg fra offentlig myndighet | VS-U86 punkt 1 | Datoen pålegget ble mottatt, er påkrevd | Lest |
+| VM-FO-02 | Pålegget som endring. Vederlaget trenger da ikke varsel etter 34.1.2 (34.1.1), men fristen og de særskilte varslene gjelder | VS-U86 punkt 4, 8 og 9, GR-U11 | Lik | Lest |
+| VM-FO-03 | Retten til å påberope endringen tapes | GR-U11, VS-U97 punkt 2 | Prinsipalt at varselet kom for sent, subsidiært svaret på forholdet | Kjørt (F1) |
+| VM-FO-04 | Punkt 5 tredje ledd | VS-U128 og VS-U130 | Står i ny versjon og følger med til et tidligere varsel som legges til. Et svar som legges til og ikke nevner den, leses med den | Kjørt på begge grenene (F1 og F2) |
+| VM-FO-04 trekket | Ikke nevnt | VS-U130: står bare når det vises til det samme varselet | `main` avviser en ny påberopelse. Grenen godtar den, og da er den nye påberopelsen varselet og innsigelsen borte | Kjørt (F3) |
+| VM-FO-05 | Endringsordre, avslag eller frafall uten ugrunnet opphold. Ellers anses pålegget som en endring. Et avslag begrunnes uten ugrunnet opphold. Kommer svaret sent, må totalentreprenøren si fra (punkt 5). Kommer det ikke noe svar, er det ikke noe å si fra om etter punkt 5, og følgen i 32.3 gjelder likevel (tolkning) | VS-U90: innlegg, ingen utledning. VS-U97, designdelen: fristen vises | Innlegget godtas og endrer ikke svaret. Jeg fant ingen tekst om fristen eller om at et sent svar må sies fra om | Innlegget kjørt (F4). Visningen lest |
 | VM-FO-06 | Et forhold etter 25.1.2 har et eget varsel, der følgen er erstatning og ikke tap av kravet | Bare veiledning | `kontraktsregler.ts` | Lest |
 
-## Fristen (33.4 og 33.6), det som er rukket
+## Fristen (33.4 og 33.6)
 
-| ID | Kontrakten | Vedtaket | Koden | Kontroll |
-| --- | --- | --- | --- | --- |
-| VM-FR-01 | 33.4: uten ugrunnet opphold, uten et uttrykkelig startpunkt. 33.6.1: når det er grunnlag for å beregne dagene. 33.6.2: når byggherren spør | VS-U88 | IK | Kontrakten lest |
-| VM-FR-02 | 33.4: fristkravet. 33.6.1: antall dager | VS-U88 punkt 2 | To standpunkter | Lest |
-| VM-FR-03 | 33.4: kravet tapes. 33.6.1: bare det den andre måtte forstå. 33.6.2: kravet tapes når det ikke svares | VS-U88 punkt 1, 4 og 16 | 0 og 10 dager, og 4 og 10 dager | Kjørt for 33.4 og 33.6.1 |
-| VM-FR-04 | Punkt 5 tredje ledd nevner varsel og svar, ikke krav. 33.7 har en egen regel for innsigelser mot kravet | VS-U96 punkt 7 for 33.4. Ingen uttrykkelig regel funnet for 33.6.1 | 33.4 står i ny versjon. 33.6.1 er borte, og et taust svar gir enighet om 12 dager, på begge grenene | Kjørt |
-| VM-FR-05 | 33.7: svar uten ugrunnet opphold på et begrunnet krav med dager, ellers tapes innsigelsene | VS-U97 punkt 5 | Skjemaet nevner svarplikten | Lest. Hva totalentreprenøren ser: IK |
-| VM-FR-06 | 33.8: byggherren varsles om kostnaden før forsering | – | IK | Kontrakten lest |
-
-33.2, 33.3 og 33.5 er lest i kontrakten, men ikke vurdert.
+Radene VM-FR står i [fristen.md](fristen.md#tabellen).
 
 ## Felles for trådene
 

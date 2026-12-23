@@ -10,6 +10,10 @@ Del 3, 4 og 5a er kontrollert mot kontrakten av en annen økt, i [kontroll-vj-sk
 løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgjør aldri om et varsel kom for sent.
 «For sent» er det byggherren gjør gjeldende.
 
+## 0. Forholdet
+
+![Forholdet](0-forholdet.png)
+
 ## 1. Justerte enhetspriser
 
 ![Justerte enhetspriser](1-enhetspriser.png)
@@ -33,3 +37,13 @@ løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgj
 ![Vederlaget samlet: varslene](5a-vederlaget-varslene.png)
 
 ![Vederlaget samlet: eksempelet](5b-vederlaget-eksempelet.png)
+
+## 6. Fristen
+
+![Varselet om fristen](6a-varselet-om-fristen.png)
+
+![Dagene](6b-dagene.png)
+
+![Byggherrens svarplikt](6c-byggherrens-svarplikt.png)
+
+[Tabellen og vurderingen av fristen](fristen.md)

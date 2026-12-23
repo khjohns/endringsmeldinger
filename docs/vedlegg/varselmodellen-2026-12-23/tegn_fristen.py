@@ -21,7 +21,7 @@ s.tidslinje([
 ])
 s.regler('Hvis varselet først kom 23. november', [('Følge', 'byggherren kunne sagt at hele fristkravet er tapt: 0 dager. Ellers 10 dager'), ('Videre', 'innsigelsen står også når kravet kommer i ny versjon')], '#fff', ROED)
 s.regler(K, [('Frist fra', 'står ikke i punkt 33.4. Vår tolkning: forholdet er, eller burde vært, kjent'), ('For sent', 'hele fristkravet tapes'), ('Svar', 'byggherren trenger ikke svare på varselet, men må si fra hvis det kom for sent'), ('Gjelder', 'all fristforlengelse for forholdet, også ved endringer')])
-s.regler(L + ' i dag', [('Likt', 'innsigelsen står til byggherren gir den opp'), ('Ulikt', 'varselet må sendes i et eget brev. Kontrakten krever ikke det'), ('Ulikt', 'etter et trekk avvises et nytt fristkrav. Endres i #3331')], GRAAFLATE)
+s.regler(L + ' i dag', [('Likt', 'innsigelsen står til byggherren gir den opp'), ('Ulikt', 'varselet kan ikke sendes i samme brev som vederlaget. Vedtatt, men ikke bygget'), ('Ulikt', 'etter et trekk avvises et nytt fristkrav. Endres i #3331')], GRAAFLATE)
 s.lagre('6a-varselet-om-fristen')
 
 s = T('6b. Dagene', 'Punkt 33.6. Varselet kom i tide, men dagene kommer for sent.')

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1799" width="720" height="1799" font-family="Inter, Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1833" width="720" height="1833" font-family="Inter, Arial, Helvetica, sans-serif">
 <title>6a. Varselet om fristen</title>
-<rect width="720" height="1799" fill="#fff"/>
+<rect width="720" height="1833" fill="#fff"/>
 <text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">6a. Varselet om fristen</text>
 <text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Punkt 33.4. Fjell der det skulle vært løsmasser.</text>
 <text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">Fristkravet trekkes.</text>
@@ -55,15 +55,16 @@
 <text x="42" y="1347" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
 <text x="176" y="1347" font-size="28" fill="#16202c" text-anchor="start">all fristforlengelse for forholdet,</text>
 <text x="176" y="1381" font-size="28" fill="#16202c" text-anchor="start">også ved endringer</text>
-<rect x="24" y="1441" width="672" height="328" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
+<rect x="24" y="1441" width="672" height="362" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
 <text x="42" y="1485" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Løsningen i dag</text>
 <text x="42" y="1531" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Likt</text>
 <text x="176" y="1531" font-size="28" fill="#16202c" text-anchor="start">innsigelsen står til byggherren gir</text>
 <text x="176" y="1565" font-size="28" fill="#16202c" text-anchor="start">den opp</text>
 <text x="42" y="1613" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ulikt</text>
-<text x="176" y="1613" font-size="28" fill="#16202c" text-anchor="start">varselet må sendes i et eget brev.</text>
-<text x="176" y="1647" font-size="28" fill="#16202c" text-anchor="start">Kontrakten krever ikke det</text>
-<text x="42" y="1695" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ulikt</text>
-<text x="176" y="1695" font-size="28" fill="#16202c" text-anchor="start">etter et trekk avvises et nytt</text>
-<text x="176" y="1729" font-size="28" fill="#16202c" text-anchor="start">fristkrav. Endres i #3331</text>
+<text x="176" y="1613" font-size="28" fill="#16202c" text-anchor="start">varselet kan ikke sendes i samme</text>
+<text x="176" y="1647" font-size="28" fill="#16202c" text-anchor="start">brev som vederlaget. Vedtatt, men</text>
+<text x="176" y="1681" font-size="28" fill="#16202c" text-anchor="start">ikke bygget</text>
+<text x="42" y="1729" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ulikt</text>
+<text x="176" y="1729" font-size="28" fill="#16202c" text-anchor="start">etter et trekk avvises et nytt</text>
+<text x="176" y="1763" font-size="28" fill="#16202c" text-anchor="start">fristkrav. Endres i #3331</text>
 </svg>

@@ -115,7 +115,7 @@ def merke(s, cx, my, m):
 
 
 K, L = 'Kontrakten', 'Løsningen'
-s = T('0. Forholdet', 'Punkt 32.2 og 32.3. Et pålegg fra byggherren uten endringsordre. Ikke fjellet: det er svikt.')
+s = T('0. Forholdet', 'Punkt 32.2 og 32.3. Et pålegg fra byggherren uten endringsordre. Fjellet er svikt og følger punkt 34.1.2.')
 s.forklaring()
 s.tidslinje([
  ('1. okt', '', ['Totalentreprenøren mottar pålegget', 'Om en annen fundamentering']),
@@ -131,26 +131,16 @@ s.lagre('0-forholdet')
 s = T('1. Justerte enhetspriser', 'Punkt 34.3.3. Graving, 200 tonn. Prisen i kontrakten er 1 000 kr per tonn.')
 s.forklaring()
 s.tidslinje([
- ('8. okt', '', ['Stein i massen', 'Det finnes en grunn til ny pris']),
+ ('8. okt', '', ['Stein i massen', 'Det finnes en grunn til å justere prisen']),
  ('26. okt', 'TE', ['Krever 1 300 kr per tonn', '260 000 kr. Kravet er også varselet']),
- ('2. nov', 'BH', ['!Varselet kom for sent', 'Måtte bare forstå 1 100 kr per tonn: 220 000 kr. Ellers godtas 260 000 kr']),
+ ('2. nov', 'BH', ['!Varselet kom for sent', 'Måtte bare forstå 1 100 kr per tonn: 220 000 kr. Kom det i tide, godtas det at prisen justeres']),
 ])
-s.regler(K, [('Frist fra', 'grunnen til justeringen finnes'), ('For sent', 'bare det byggherren måtte forstå'), ('Svar', 'byggherren må svare. Ellers tapes innsigelsene'), ('Gjelder', 'grunnen, og alle kravpostene den berører')])
-s.regler(L + ' i dag', [('Ulikt', 'innsigelsen gjøres for hver kravpost'), ('Ulikt', 'en ny grunn kan ikke varsles i neste versjon av kravet'), ('Status', 'begge er avgjort 23. desember (#3410), men ikke bygget')], GRAAFLATE)
+s.regler(K, [('Frist', 'uten ugrunnet opphold etter at grunnen finnes'), ('For sent', 'bare justeringen byggherren måtte forstå'), ('Svar', 'byggherren må svare uten ugrunnet opphold. Ellers tapes innsigelsene'), ('Sent svar', 'totalentreprenøren må si fra uten ugrunnet opphold (punkt 5). Ellers regnes svaret som gitt i tide')])
+s.regler('Avgjort 23. desember (#3410)', [('Gjelder', 'innsigelsen gjelder grunnen og alle kravpostene som bygger på den, når byggherren ikke avgrenser'), ('Ny grunn', 'kan varsles i neste versjon av kravet'), ('Flere', 'en kravpost kan bygge på flere grunner')])
+s.regler(L + ' i dag', [('Ulikt', 'det som er avgjort, er ikke bygget. Innsigelsen i svaret på kravet gjelder én kravpost'), ('Mangler', 'ingen av partene får vite om fristen for svaret')], GRAAFLATE)
 s.lagre('1-enhetspriser')
 
-s = T('2. Regningsarbeid', 'Punkt 34.4. Pigging av fjell. Det finnes ingen enhetspris.')
-s.forklaring()
-s.tidslinje([
- ('12. okt', 'TE', ['Varsler regningsarbeid', 'Varselet gjelder piggingen']),
- ('15. okt', '', ['Piggingen starter', 'Fristen er ute']),
- ('26. okt', 'TE', ['Krever regningsarbeid', 'Overslag: 90 000 kr']),
- ('2. nov', 'BH', ['Godtar regningsarbeid', 'Har ingen innsigelse mot varselet']),
- ('Siden', 'TE', ['Sender oppgaver hver uke', 'Byggherren kontrollerer dem innen 14 dager']),
-])
-s.regler(K, [('Frist til', 'arbeidet settes i gang'), ('For sent', 'kontrakten sier ikke hva som skjer'), ('Svar', 'byggherren trenger ikke svare på varselet'), ('Gjelder', 'arbeidet')])
-s.regler(L + ' i dag', [('Likt', 'brevet nevner ingen følge når varselet mangler'), ('Mangler', 'dagen arbeidet startet står ikke i varselet eller kravet'), ('Ulikt', 'nytt arbeid kan få en innsigelse byggherren gjorde før arbeidet var nevnt')], GRAAFLATE)
-s.lagre('2-regningsarbeid')
+# Tegning 2 er tegnet for seg. SVG-en er kilden.
 
 s = T('3. Vederlagsjusteringen', 'Punkt 34.1.2. Fjell der det skulle vært løsmasser. Kravet om spunt trekkes.')
 s.forklaring()
@@ -197,7 +187,7 @@ matrise(s, [('Hele|kravet', '34.1.2'), ('Regnings-|arbeid', '34.4'), ('Enhets-|p
  ('15. okt', 'Piggingen starter', '', {1: 'start'}),
  ('20. okt', 'Arbeidslaget mister tid', '', {3: 'start'}),
  ('26. okt', 'Krav: graving 260 000 kr, pigging etter regning og spunt 80 000 kr', 'TE', {2: 'sent'}),
- ('2. nov', 'Svar: graving 220 000 kr, pigging godtatt og spunt avslått', 'BH', {2: 'mot'}),
+ ('2. nov', 'Svar: graving 220 000 kr, ellers justert pris. Pigging godtatt, spunt avslått', 'BH', {2: 'mot'}),
  ('16. nov', 'Ny versjon: Spunten trekkes. Tapt tid, 40 000 kr, er ny', 'TE', {3: 'sent'}),
  ('20. nov', 'Svar: 10 000 kr for tapt tid', 'BH', {3: 'mot'}),
 ])

@@ -40,7 +40,7 @@ punkt 33.4, dagene er punkt 33.6.1, og forespørselen er punkt 33.6.2.
 | VM-FR-04 forespørselen | Som dagene | VS-U88 punkt 9 for begrunnelsen etter bokstav b. At det samme gjelder et krav som svarte for sent, er min lesning | Står i ny versjon. På grenen er den borte etter et trekk og et nytt krav | Kjørt (FR4b for trekket). Meldt til økta for #3331 |
 | VM-FR-05 varselet | Ingen svarplikt. Byggherren må likevel si fra uten ugrunnet opphold hvis det kom for sent (punkt 5) | VS-U96 punkt 31 og 39 | Byggherren kan svare bare på varselet | Lest |
 | VM-FR-05 kravet | Svar uten ugrunnet opphold etter et begrunnet krav med antall dager. Ellers tapes innsigelsene (33.7) | VS-U97 punkt 5: vises, og ingen følge utledes. VS-U89: totalentreprenøren bruker et innlegg | Innlegget viser til svaret og endrer det ikke | Kjørt (FR5) |
-| VM-FR-06 samme brev | Varslene kan stå i samme brev | VS-U96, beslutningsdelen: varselet om fristen sendes i et eget brev. Et brev sendt utenfor løsningen kan ha begge | Varsler om frist og vederlag i samme brev fra løsningen avvises | Kjørt, ikke tatt vare på |
+| VM-FR-06 samme brev | Varslene kan stå i samme brev | VS-U123 og VS-U127: samme brev er tillatt, både når saken opprettes og senere. De er nyere enn VS-U96, beslutningsdelen | Varsler om frist og vederlag i samme brev fra løsningen avvises. Vedtatt å endre | Kjørt, ikke tatt vare på |
 | VM-FR-06 kravet som varsel | Ikke sagt | VS-U86 punkt 4 og 7: påberopelsen er ikke varselet, men det første fristkravet er det når det ikke finnes et annet. VS-U16: et nytt varsel fra løsningen etter kravet avvises | Lik | Kjørt, ikke tatt vare på |
 | VM-FR-06 andre punkter | 33.8: byggherren varsles om kostnaden før forsering. 33.3: fristforlengelse ved force majeure gir ikke vederlag. Del II B.2.16: rigg og drift regnes av forlengelsen | FO-U10, KA-U23 og OV-U89 punkt 17 | Forsering er ikke bygget | Lest |
 | VM-FR-07 byggherrens krav | 33.2 og 33.3: også byggherren kan kreve fristforlengelse, og må da varsle | Fant ikke noe vedtak. BF-20 holder det utenfor | Avvises. Bare totalentreprenøren kan gjøre det | Kjørt, ikke tatt vare på |
@@ -114,7 +114,7 @@ si det strukturert.
 | Datoen utgiftene eller dagene ble kjent | Finnes ikke | Valgfri for 34.1.3 | Nei, men løsningen avgjør uansett ikke om fristen er holdt |
 | Innsigelsen i ny versjon | Står for 33.4 og 33.6.2. **Borte for 33.6.1** | Står (VS-U96 punkt 7 og VS-U130). For 34.1.2 og 34.1.3 er det bare bygget på grenen | **Nei** |
 | Innsigelsen etter trekk og nytt krav, på grenen | 33.4: står når varselet var et eget brev. **33.6.2: borte** | Står når kravet viser til det samme varselet | **Nei** |
-| Varsler i samme brev fra løsningen | Alltid eget brev | Flere varsler i samme brev | Nei. Det er en beslutning om løsningen (VS-U96) |
+| Varsler i samme brev fra løsningen | Eget brev i dag. Skal kunne stå sammen med vederlaget (VS-U127) | Flere varsler i samme brev | Nei, og det er vedtatt å fjerne forskjellen |
 | Et varsel som også teller som et annet | Aldri | 34.1.3, 34.3.3 og 34.4 teller som 34.1.2 (VS-U98) | Ja, etter vår tolkning. Et varsel om penger sier ikke noe om tid |
 
 ## Til helheten
