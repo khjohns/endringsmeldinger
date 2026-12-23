@@ -2,8 +2,7 @@
  * Verdien fullmakten for byggherrens svar regnes av (GFK-06 med presiseringen 24.09 og
  * GFK-U3). Kravene er kjernens kravversjoner (KA-U2, DT-02), og svarets beløp og dager
  * er kjernens utregning (B-13). Fristdagene verdsettes per frist med satsen og datoen i
- * fristtabellen (`server/kontraktsfrister.ts`), og kjeden avledes av hierarkiet (GFK-U8) i
- * `server/godkjenning.ts`.
+ * fristtabellen (`server/kontraktsfrister.ts`).
  */
 import { regnUtSvar } from '../kjerne/frosset/utregning.ts';
 import { innholdIFristen } from '../kjerne/spor/frist/format.ts';
@@ -23,8 +22,8 @@ import type { Sporutledning, Utledning } from '../kjerne/utledning/typer.ts';
 
 /**
  * Verdien brevet gir byggherren ansvar for, i kroner. `beloep` er `null` når noe i
- * brevet ikke kan verdsettes; da kreves hele kjeden, og kjeden må dekke `gulv`, det
- * som lar seg verdsette (vedtaket 23.09 om ubegrenset fullmakt, GFK-U4).
+ * brevet ikke kan verdsettes; da må godkjenneren ha ubegrenset fullmakt (GFK-U34
+ * punkt 1). `gulv` er det som lar seg verdsette.
  */
 export interface Brevverdi {
   beloep: number | null;

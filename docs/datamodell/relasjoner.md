@@ -70,9 +70,6 @@ erDiagram
         nvarchar_100 prosjekt_id PK, FK
         nvarchar_20 fristtype PK
     }
-    koe_entra_tenant {
-        uniqueidentifier tenant_id PK
-    }
     koe_godkjenningshandling {
         uniqueidentifier pakke_id PK, FK
         int loepenr PK
@@ -104,12 +101,6 @@ erDiagram
         uniqueidentifier aktor_id FK
         nvarchar_32 aktor_team_id "uten fremmednøkkel"
         nvarchar_36 refererer_til_event_id "uten fremmednøkkel"
-    }
-    koe_hr_kopi {
-        uniqueidentifier bruker_id PK, FK
-        uniqueidentifier tenant_id UK
-        uniqueidentifier oid UK
-        nvarchar_100 rolle FK
     }
     koe_innkommende_behandling {
         bigint innkommende_hendelse_id PK, FK
@@ -205,9 +196,6 @@ erDiagram
     koe_relasjonsart {
         nvarchar_40 art PK
     }
-    koe_rolle {
-        nvarchar_100 rolle PK
-    }
     koe_sak_aapen {
         nvarchar_36 sak_id PK, FK
         nvarchar_100 prosjekt_id FK
@@ -248,10 +236,6 @@ erDiagram
     }
     koe_skrivetidspunkt {
         smallint oekt PK
-    }
-    koe_stillingstittel {
-        binary_32 noekkel PK
-        nvarchar_100 rolle FK
     }
     koe_tilgangslogg {
         bigint id PK
@@ -414,9 +398,6 @@ erDiagram
     koe_godkjenningssteg |o--o{ koe_godkjenningshandling : "(pakke_id, steg)"
     koe_app_users ||--o{ koe_godkjenningshandling : "aktor_id"
     koe_app_users |o..o{ koe_jobb : "logg_aktor_id"
-    koe_rolle ||--o{ koe_stillingstittel : "rolle"
-    koe_app_users ||--o| koe_hr_kopi : "bruker_id"
-    koe_rolle |o--o{ koe_hr_kopi : "rolle"
     koe_tilgangslogg |o--o{ koe_toemmingsvern : "tilgangslogg_id"
     koe_app_users |o..o{ koe_tilgangslogg : "aktor_id"
     koe_app_users |o..o{ koe_tilgangslogg : "beroert_bruker_id"
@@ -527,9 +508,6 @@ erDiagram
 | `koe.godkjenningshandling.(pakke_id, steg)` | `koe.godkjenningssteg.(pakke_id, steg)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Steget som er godkjent eller returnert. En trekking har ikke steg. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningshandling.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Den som godkjente, returnerte eller trakk pakken. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.jobb.logg_aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Aktøren fra skrivekonteksten da jobben ble opprettet. Brukes i driftsloggen. | — | L 19.11: `20261119180000_korrelasjon_i_driftsloggen.sql` (#1805). |
-| `koe.stillingstittel.rolle` | `koe.rolle.rolle` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Rollen stillingstittelen gir (S3 i #831). | — | L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts`. |
-| `koe.hr_kopi.bruker_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Brukeren HR-kopien gjelder. Synkroniseringen registrerer Entra-identiteten når den mangler (svaret 20.10 i #831). | — | L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts`. |
-| `koe.hr_kopi.rolle` | `koe.rolle.rolle` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Rollen personen har etter siste synkronisering, eller ingen. | — | L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts`. |
 | `koe.toemmingsvern.tilgangslogg_id` | `koe.tilgangslogg.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader. | OBS-01 | K 19.11: katalogen. |
 | `koe.tilgangslogg.aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Aktøren fra verifisert identitet eller sesjon. ID-en bevares også når brukeren slettes ved identitetsflytting. | OBS-01, OBS-02 | L 19.11: tilgangsloggen og innloggingsinngangene. |
 | `koe.tilgangslogg.beroert_bruker_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Brukeren endringen gjelder. ID-en bevares også når brukeren slettes ved identitetsflytting. | OBS-01 | L 19.11: tilgangsloggmigrasjonen. |
@@ -562,15 +540,12 @@ Kolonner som ser ut som en nøkkel eller en personreferanse, men som ikke viser 
 | `koe.app_membership_sync.catenda_project_id` | Catenda-prosjektet listen ble hentet fra (DL-U7). Sammenliknes med koblingen i `koe.catenda_project_configs` når alderen leses, men er ikke en fremmednøkkel: koblingen kan endres etter at listen er skrevet. |
 | `koe.leveringskvittering.catenda_id` | ID-en Catenda ga dokumentet eller referansen. Den finnes bare i Catenda. |
 | `koe.vedleggskvittering.catenda_id` | ID-en Catenda ga dokumentet eller referansen. Den finnes bare i Catenda. |
-| `koe.hr_kopi.tenant_id` | Tenanten i Entra ID bildet er hentet fra. Synkroniseringen krever at den står i `koe.entra_tenant`, men raden blir stående når driften fjerner tenanten, og blir da for gammel (GFK-U10). |
-| `koe.hr_kopi.oid` | Personens `oid` i Entra ID, det samme som subjektet i `koe.app_identities` for Entra-identiteten til `bruker_id`. |
-| `koe.hr_kopi.leder_oid` | Lederens `oid` i Entra ID, fra `manager` i Graph. Lederen trenger ikke ha en rolle og har da ingen rad i HR-kopien. |
 | `koe.kontraktsfrist.frist_id` | Fristens ID i prosjektet, tildelt av `koe_drift.sett_kontraktsfrist`. Et krav viser til fristen med den; hendelsen i journalen har ingen fremmednøkkel hit (#721). |
 | `koe.jobb.korrelasjons_id` | ID-en til forespørselen som opprettet jobben. Forespørselen er en oppføring i driftsloggen. |
 | `koe.innkommende_hendelse.korrelasjons_id` | ID-en til forespørselen som først lagret hendelsen. Forespørselen er en oppføring i driftsloggen. |
 | `koe.tilgangslogg.korrelasjons_id` | Serverens ID for forespørselen eller jobben kan brukes til oppslag i driftsloggen. |
 | `koe.tilgangslogg.forsoekt_subjekt` | Verifisert subjekt hos innloggingsleverandøren. Det trenger ingen registrert bruker. |
-| `koe.tilgangslogg.forsoekt_tenant` | Tenanten fra det validerte Entra-tokenet kan være ukjent for appen. |
+| `koe.tilgangslogg.forsoekt_tenant` | Skrives ikke lenger. Raden fra før #3197 viser tenanten fra et validert Entra-token. |
 
 ## Dataflyt mot Catenda
 
@@ -724,10 +699,6 @@ flowchart LR
 | --- | --- | --- | --- |
 | `koe.app_users` | C26 | — | — |
 | `koe.app_identities` | C26 | — | — |
-| `koe.entra_tenant` | — | — | — |
-| `koe.rolle` | — | — | — |
-| `koe.stillingstittel` | — | — | — |
-| `koe.hr_kopi` | — | — | — |
 | `koe.projects` | — | — | — |
 | `koe.samleprosjekt` | — | — | — |
 | `koe.app_project_memberships` | C26 | — | — |

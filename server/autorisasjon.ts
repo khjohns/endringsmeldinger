@@ -739,7 +739,7 @@ export const GODKJENNER_PAA_TE =
 
 /**
  * Tilgangen til en godkjennerinngang (GFK-U9, del 4 av #831): sesjonen og et aktivt prosjekt i
- * `X-Project-ID`, uten krav om medlemskap. Om aktøren står i kjeden til pakken, avgjør
+ * `X-Project-ID`, uten krav om medlemskap. Om aktøren er godkjenner i pakken, avgjør
  * predikatet `koe_sikkerhet.godkjenner` i basen. Konteksten har ingen side, og predikatet
  * slipper da gjennom; derfor avvises her en aktør i et team for totalentreprenøren
  * (`hindringForGodkjenner`). Et oppslag som feiler, gir 503.
