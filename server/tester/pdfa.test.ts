@@ -1,5 +1,5 @@
 /**
- * Identiteten og fargeprofilen i PDF-en av brevet (#3318). Nivået kontrolleres av
+ * Identiteten, fargeprofilen, språket og tittelen i PDF-en av brevet (#3318, #3333). Nivået kontrolleres av
  * `verapdf.test.ts`.
  */
 
@@ -7,7 +7,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { settBrevPdf } from '../brevpdf.ts';
+import { brevdokument, lagOppdrag } from '../levering.ts';
 import { fargeprofil } from '../pdfa.ts';
+import { KJERNE } from '../../kjerne/versjon.ts';
+import { kravMedPoster } from './blankettbrev.ts';
 
 const TIDSPUNKT = new Date('2026-10-01T10:00:00.000Z');
 
@@ -35,5 +38,40 @@ describe('merkingen av brevet som PDF/A (#3318)', () => {
     expect(readFileSync(new URL('../farge/sRGB.icc', import.meta.url), 'utf8')).toContain(
       'N\0o\0 \0c\0o\0p\0y\0r\0i\0g\0h\0t'
     );
+  });
+});
+
+// Kilde: resultat 1 i #3333, og ISO 32000-1, 14.9.2 om `Lang` og tabell 150 om `DisplayDocTitle`.
+describe('språket og tittelen i PDF-en (#3333)', () => {
+  const lest = async (brevtittel: string | undefined) => {
+    const rad = kravMedPoster();
+    const { innhold } = lagOppdrag(rad, {} as never, 'sendt' as never, KJERNE, () => 'o1');
+    (innhold.brev as { dokument: object }).dokument = { ...rad.data, brevtittel };
+    const pdf = Buffer.from((await brevdokument(innhold, 'n')).innhold);
+    const raa = pdf.toString('latin1');
+    const heks = /\/Title <FEFF([0-9A-F]+)>/i.exec(raa)![1];
+    return {
+      spraak: /\/Lang \(([^)]*)\)/.exec(raa)?.[1],
+      viserTittelen: raa.includes('/DisplayDocTitle true'),
+      info: Buffer.from(heks, 'hex').swap16().toString('utf16le'),
+      xmp: /<dc:title>.*?<rdf:li [^>]*>(.*?)<\/rdf:li>/.exec(pdf.toString('utf8'))?.[1],
+    };
+  };
+
+  it('har bokmål som språk og brevets tittel, og visningsprogrammet viser tittelen', async () => {
+    const tittel = 'Krav om vederlagsjustering i sak KOE-17';
+    expect(await lest(tittel)).toEqual({
+      spraak: 'nb',
+      viserTittelen: true,
+      info: tittel,
+      xmp: tittel,
+    });
+  });
+
+  it('har filnavnet som tittel når brevet ikke har noen', async () => {
+    expect(await lest(undefined)).toMatchObject({
+      info: 'K201-KOE-017-03.pdf',
+      xmp: 'K201-KOE-017-03.pdf',
+    });
   });
 });
