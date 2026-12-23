@@ -15,6 +15,8 @@ løsmasser. Dagene, beløpene og hva som kom for sent, er tenkt. Løsningen avgj
 
 ![Regningsarbeid](2-regningsarbeid.png)
 
+[Tabellen bak tegningen](2-regningsarbeid.md)
+
 ## 3. Vederlagsjusteringen
 
 ![Vederlagsjusteringen](3-vederlagsjustering.png)

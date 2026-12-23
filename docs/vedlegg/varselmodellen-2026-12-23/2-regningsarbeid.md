@@ -16,6 +16,17 @@ Ingen kode og ingen vedtak er endret.
 - **Modellen kan beholdes.** Koden gjør det vedtakene sier. Ett punkt er ulikt uten grunn i kontrakten:
   hva en innsigelse mot varselet betyr for nytt arbeid ([spørsmålet](#spørsmålet-til-oppdragsgiver)).
 
+## Hva kontrollen av utkastet ga
+
+Utkastet i `4381db1ca` stemmer med kontrakten for fristen, følgen, svarplikten og hva varselet gjelder. Dette er
+endret i tegningen:
+
+- Et varsel som kommer for sent, er lagt til. Byggherren må si fra etter punkt 5, også når det ikke er
+  svarplikt på varselet.
+- Følgen av at byggherren ikke kontrollerer oppgavene innen 14 dager, er lagt til (punkt 30.3.2).
+- «Mangler: dagen arbeidet startet» er tatt ut. Det er ikke en mangel.
+- «Nytt arbeid kan få en innsigelse» er presisert: Det gjelder et svar bare på varselet.
+
 ## Eksempelet
 
 Det er fjell der det skulle vært løsmasser. Kontrakten har ingen enhetspris for pigging. Varselet om
@@ -104,25 +115,43 @@ rammer byggherren.
 | Byggherren kan si «i tide» | Nei, bare gi opp en innsigelse | Ja | Følger av svarplikten |
 | Innsigelsen i et svar bare på varselet følger med til nytt arbeid | Ja | Ja | **Nei for 34.4** |
 
+## Kontroll av de to påstandene i utkastet
+
+**«Nytt arbeid kan få en innsigelse byggherren gjorde før arbeidet var nevnt»: Stemmer, men bare når
+byggherren har svart bare på varselet.** Prøvd i kjernen på `main`, med ett varsel om pigging i felt 1 og en
+ny kravpost om felt 2 som viser til det:
+
+| Innsigelsen står i | Hva som skjer med felt 2 |
+| --- | --- |
+| Et svar bare på varselet | Svaret fra løsningen avvises til byggherren gjentar innsigelsen eller gir den opp. En e-post som legges til og ikke nevner varselet, gir ikke enighet |
+| Svaret på kravet, for felt 1 | Innsigelsen følger ikke med, og byggherren blir ikke spurt. Med #3331 må byggherren ta stilling (VS-U132) |
+| Ingen steder, eller felt 2 har sitt eget varsel (kontroll) | Svaret tas imot uten at varselet nevnes |
+
+Det er ikke en feil i koden. Den følger VS-U96 punkt 34 og IV-43. Vedtaket er bevisst om at innsigelsen
+følger varselet. Jeg fant ikke at noen har vurdert at det nye arbeidet kan starte etter varselet. Den
+nærmeste måten å si «den gjelder ikke felt 2» på er å gi den opp for felt 2. Brevet sier da «Byggherren
+gir opp innsigelsen i brev 3», enda byggherren aldri mente den om felt 2.
+
+**«Dagen arbeidet startet står ikke i varselet eller kravet»: Stemmer, men er ikke en mangel.** Kommandoene
+har ikke noe felt for den, og avviser et ukjent felt. Kontrakten krever ikke at varselet oppgir dagen, og
+ingen regel i løsningen ville lest den, fordi løsningen ikke avgjør om varselet kom i tide (VS-U96 punkt 21).
+For enhetsprisene er det vedtatt at varselet ikke har en slik dato (VS-U106). Jeg fant ikke et tilsvarende
+vedtak for punkt 34.4. Er partene uenige, kan de skrive dagen i begrunnelsen.
+
 ## Spørsmålet til oppdragsgiver
 
-> Piggingen starter 15. oktober, og varselet kommer 19. oktober. Byggherren svarer 22. oktober, bare på
-> varselet, at det kom for sent. 2. november starter pigging i et nytt felt. Totalentreprenøren krever
-> det som en ny kravpost og viser til det samme varselet. Skal innsigelsen også stå mot det nye feltet?
+> Piggingen i felt 1 starter 15. oktober, og varselet kommer 19. oktober. Byggherren svarer 22. oktober, bare
+> på varselet, at det kom for sent. 2. november starter pigging i felt 2. Totalentreprenøren krever det som en
+> ny kravpost og viser til det samme varselet. Hva skal byggherren gjøre med innsigelsen for felt 2?
 >
-> - **Byggherren må ta stilling (anbefalt).** Byggherren svarer ja eller nei for det nye feltet, som når
->   innsigelsen står i svaret på kravet (VS-U132). Etter kontrakten regnes fristen fra når arbeidet
->   starter, og for det nye feltet kom varselet før oppstart. Koster: Byggherren får spørsmålet også når
->   det samme arbeidet er delt i to kravposter.
-> - **Innsigelsen følger med, som i dag** (VS-U96 punkt 34, IV-43). Koster: Den står mot arbeid som er
->   varslet før oppstart, til byggherren gir den opp.
+> - **Si om den gjelder felt 2 (anbefalt).** Byggherren svarer ja eller nei, som når innsigelsen står i
+>   svaret på kravet (VS-U132). Etter kontrakten regnes fristen fra når arbeidet starter, og for felt 2 kom
+>   varselet før oppstart. Koster: Regelen om svar bare på varselet (VS-U96 punkt 34) må endres.
+> - **Gjenta den eller gi den opp, som i dag.** Koster: Den står mot felt 2 til byggherren gir den opp, også
+>   når varselet kom før oppstart.
 
 Det haster ikke. Innsigelsen endrer ikke beløpet, men den står i brevet og hindrer at enighet registreres
 uten at totalentreprenøren godtar svaret. Spørsmålet hører sammen med spørsmålene i #3388, før #3294.
-
-**Ikke et spørsmål:** Løsningen bør ikke kreve oppstartsdatoen. Kontrakten krever ikke at varselet
-oppgir den, og ingen regel i løsningen ville lest den. Er partene uenige, kan de skrive datoen i
-begrunnelsen.
 
 ## Der #3331 gjør noe annet enn `main`
 
@@ -139,8 +168,8 @@ Begge gjelder grenen `claude/sperren-3324` ved `55604ea`. De er lest i PR-en og 
   overgangen fra fast sum, den særskilte posten som regningsarbeid og et trukket krav. De 240 testene i
   `varselsvar`, `varselforkravposten`, `varsel3412`, `flerevarsler`, `barevarselet` og `enighetsveien`
   er grønne.
-- **Nytt arbeid:** I `varselsvar.test.ts` (punkt 34) gjelder varselet graving og kravposten pumping, og
-  innsigelsen står likevel mot kravposten.
+- **Prøven av de to påstandene** ble kjørt på samme måte og er også slettet. I `varselsvar.test.ts`
+  (punkt 34) gjelder varselet graving og kravposten pumping, og innsigelsen står likevel mot kravposten.
 - **Bare lest:** skjemaene i visningen. De er ikke åpnet i nettleseren.
 - **Ikke vurdert:** juridisk litteratur om følgen av et manglende varsel, regningsarbeid i en
   endringsordre fra byggherren, og fradrag etter 34.4 annet ledd. Bestemmelsen om fradrag har ingen
