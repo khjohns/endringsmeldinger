@@ -240,6 +240,7 @@ export const JOURNALRADEN: Lesbar[] = [
       'utledning/innsigelser.ts:tilOgMedDagen',
       'utledning/innsigelser.ts:lesStandpunktene',
       'utledning/bortfallet.ts:akseptenAvAvslaget',
+      'utledning/bortfallet.ts:sendtEtter',
       'spor/vederlag/kommando.ts:besvarteVederlagskrav',
       'utledning/aksepten.ts',
       'utledning/dagene.ts',

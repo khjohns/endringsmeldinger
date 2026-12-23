@@ -34,9 +34,10 @@ import {
 
 /**
  * Varselet kravposten viser til: brevet av 12. oktober, et annet varsel, et tidligere krav eller kravet
- * selv. En kravpost med fast sum trenger ikke varsel.
+ * selv. «Uendret» sier ikke noe om varselet, så valget fra forrige versjon står. En kravpost med fast sum
+ * trenger ikke varsel.
  */
-type Valg = 'varselet' | 'annet varsel' | 'første krav' | 'kravet' | 'fast sum';
+type Valg = 'uendret' | 'varselet' | 'annet varsel' | 'første krav' | 'kravet' | 'fast sum';
 type Kravposter = Record<string, Valg>;
 type Utfall = 'gjelder ikke' | { staar: string } | { maaTaStilling: string };
 
@@ -53,7 +54,7 @@ function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
   let nr = 10;
   const dagen = () => (bareFasiten ? `2026-10-${++nr}` : dagenTil(s));
   const varselet = (valg: Valg): Posten['valg'] =>
-    valg === 'fast sum'
+    valg === 'fast sum' || valg === 'uendret'
       ? undefined
       : valg === 'kravet'
         ? 'kravet'
@@ -78,11 +79,13 @@ function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
             const valg = varselet(poster[x]);
             return {
               id: ider.get(x),
-              ...(valg === undefined
-                ? { hjemmel: null }
-                : valg === 'kravet'
-                  ? { kravetErVarselet: true }
-                  : { varsel: valg.varsel }),
+              ...(poster[x] === 'uendret'
+                ? {}
+                : valg === undefined
+                  ? { hjemmel: null }
+                  : valg === 'kravet'
+                    ? { kravetErVarselet: true }
+                    : { varsel: valg.varsel }),
             };
           }),
           trekker
@@ -97,7 +100,7 @@ function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
       id,
       poster: navn.map((x) => {
         const valg = varselet(poster[x]);
-        return { id: ider.get(x)!, hjemmel: valg === undefined ? null : hjemmel, valg };
+        return { id: ider.get(x)!, hjemmel: poster[x] === 'fast sum' ? null : hjemmel, valg };
       }),
     });
     versjoner.push({ id, navn });
@@ -627,6 +630,46 @@ it('IV-72 og IV-82: innsigelsen etter § 34.4 sto i svaret bare på varselet i k
   expect(f.hindrer({ P1: 'for sent' }), 'svaret på kravet trenger ikke nevne P2').toBeNull();
   const nytt = f.svar({ P1: 'for sent', P2: 'for sent' });
   f.gir({ P1: staar, P2: { staar: nytt } });
+});
+
+it('IV-72 når kravet er kommet i en ny versjon før svaret bare på varselet: P2 sto i varselbrevet (VS-U133, VS-U113)', () => {
+  const f = forloep('34.4');
+  f.krav({ P1: 'kravet', P2: 'kravet' });
+  f.krav({ P1: 'uendret', P2: 'uendret' });
+  const staar = { staar: f.svarPaaVarselet({ P1: 'for sent' }) };
+  f.gir({ P1: staar, P2: IKKE });
+  expect(f.hindrer({ P1: 'for sent' }), 'svaret på kravet trenger ikke nevne P2').toBeNull();
+});
+
+describe.each(HJEMLER)('to svar samme dag, og ett er lagt til (§ %s, OV-U104)', (hjemmel) => {
+  it.each(['for sent', 'i tide'] as const)(
+    'svaret «%s» for P2 står, også når innsigelsen for P1 ble gjort gjeldende samme dag (VS-U132 punkt 3)',
+    (sagt) => {
+      const { s, varsler } = medVarsler(hjemmel);
+      const [varsel] = varsler;
+      s.send('TE', kravet(hjemmel, [{ varsel }]));
+      const [p1] = idene(s);
+      const foerste = gjeldende(s);
+      s.send('TE', kravet(hjemmel, [{ id: p1 }, { varsel }]), true);
+      const dag = dagenTil(s);
+      s.send(
+        'BH',
+        lagtTil(utenUtdypning(svaretPaaKravet(s, ['for sent'], foerste, dag)), dag),
+        true
+      );
+      const p = () => sakenNaa(s.u());
+      expect(
+        uavklarteInnsigelser(p()).map((i) => i.gjelder),
+        'forutsetning'
+      ).toEqual([idene(s)[1]]);
+      s.send('BH', svaretPaaKravet(s, ['for sent', sagt]));
+      expect(dagenTil(s), 'forutsetning: samme dag').toBe(dag);
+      expect(uavklarteInnsigelser(p())).toEqual([]);
+      expect(innsigelseneFoer(p(), 'vederlag').map((i) => i.gjelder)).toEqual(
+        sagt === 'for sent' ? idene(s) : [p1]
+      );
+    }
+  );
 });
 
 it('IV-73: kravet i IV-72 trekkes før byggherren har svart på det', () => {

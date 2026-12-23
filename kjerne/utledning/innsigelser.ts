@@ -55,18 +55,20 @@ const PAABEROPELSENE_I_FRISTEN: readonly Innsigelseshjemmel[] = ['33.4', '33.6.2
  * Svarene i sporet som står før brevet, lest av journalen: svarene med virkning, sendt til og med dagen, i
  * rekkefølgen de ble sendt, og samme dag i rekkefølgen i journalen (OV-U98, OV-U104). Svarene på et varsel
  * som står alene, er med, også kjeden over `erstatter` (VS-U96 punkt 33). Er påberopelsen falt bort, er
- * svaret ikke med. Er bare kravet trukket, er det svaret sier uavhengig av kravet, med
- * (`uavhengigAvKravet`). Et svar uten virkning gir ikke opp en innsigelse (MM-U43 punkt 9). `p` er saken
- * slik den sto på dagen (`slikDenSto`).
+ * svaret bare med når det gjelder et varsel et krav som står, viser til (OV-U144 punkt 4). Er bare
+ * kravet trukket, er det svaret sier uavhengig av kravet, med (`uavhengigAvKravet`). Et svar uten
+ * virkning gir ikke opp en innsigelse (MM-U43 punkt 9). `p` er saken slik den sto på dagen
+ * (`slikDenSto`).
  */
 function svareneFoer(p: SakenPaaDagen, spor: Spor): SvaretFoer[] {
   const { forstaatt, bortfall, utenVirkning } = p.saken;
   if (!forstaatt) return [];
   const uten = new Set(utenVirkning.map((x) => x.element));
+  const vistTil = new Set(spor === 'vederlag' ? henvisningeneI([p]).map((h) => h.varsel) : []);
   return tilOgMedDagen(p, (s) => s.spor === spor && !uten.has(s.id))
     .flatMap((x) => {
       const falt = bortfall[x.s.gjelder];
-      if (!falt) return [x];
+      if (!falt || vistTil.has(x.s.gjelder)) return [x];
       return falt.spor === 'forhold' ? [] : [{ ...x, s: uavhengigAvKravet(p, x.s) }];
     })
     .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
@@ -183,14 +185,21 @@ const posteneMed = (
   ),
 ];
 
-/** Kravposten har vist til varselet i en kravversjon. */
+/** Kravposten har vist til varselet i en kravversjon, eller i versjonen `id`. */
 const viserTil = (
   { henvisninger }: Lesningen,
   hjemmel: Kravpostvarselhjemmel,
   post: string,
-  varsel: string
+  varsel: string,
+  id?: string
 ): boolean =>
-  henvisninger.some((h) => h.post === post && h.varsel === varsel && h.hjemmel === hjemmel);
+  henvisninger.some(
+    (h) =>
+      h.post === post &&
+      h.varsel === varsel &&
+      h.hjemmel === hjemmel &&
+      (id === undefined || h.id === id)
+  );
 
 /**
  * Byggherrens siste standpunkt til varselet for kravposten i versjonen: det som er sagt om
@@ -283,7 +292,8 @@ function avklartUtenStandpunkt(l: Lesningen, v: Versjonen, svaret: Svar): string
     );
   return l.henvisninger.flatMap(({ id, post, hjemmel, varsel }) => {
     if (id !== svaret.gjelder || !hjemmel || varsel === undefined || sagt(post, hjemmel)) return [];
-    if (svaret.bareVarselet && (hjemmel !== '34.4' || varsel !== id)) return [];
+    if (svaret.bareVarselet && !(hjemmel === '34.4' && viserTil(l, hjemmel, post, varsel, varsel)))
+      return [];
     return uavklartFor(l, v, hjemmel, post, varsel) ? [] : [besvartMed(post, hjemmel, varsel)];
   });
 }
@@ -343,7 +353,8 @@ function lesStandpunktene(
   const svarene = svareneFoer(p, 'vederlag');
   for (const [nr, { s: svaret, dag, lagtTil }] of svarene.entries()) {
     const besvart = versjonene.find((x) => x.id === svaret.gjelder);
-    if (!besvart && p.saken.bortfall[svaret.gjelder]) continue;
+    const omEtVarsel = l.henvisninger.some((h) => h.varsel === svaret.gjelder);
+    if (!besvart && !omEtVarsel && p.saken.bortfall[svaret.gjelder]) continue;
     const v = besvart ?? { krav: kravene.length - 1, versjon: Infinity };
     const { naa, vedSvaret } = eldre[v.krav];
     const s = utenStandpunkterForanEldreKrav(svaret, naa, plass, vedSvaret[svaret.id]);
@@ -358,7 +369,8 @@ function lesStandpunktene(
       return gjelderIStandpunktet(l, v, svaret, { hjemmel, gjelder: st.gjelder }).flatMap(
         ({ gjelder, varsel, foer }) => {
           const staar = foer && !foer.iTide ? foer : undefined;
-          if (staar?.dag === dag && (staar.lagtTil || lagtTil)) return [];
+          const forKravposten = staar && (staar.gjelder === gjelder || staar.gjelder === varsel);
+          if (forKravposten && staar.dag === dag && (staar.lagtTil || lagtTil)) return [];
           // VS-U77 punkt 6.
           const gjentatt = iTide ? undefined : staar;
           if (iSenereVersjon && !iTide && !gjentatt) return [];

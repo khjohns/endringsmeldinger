@@ -12,6 +12,7 @@ import {
   kravetErTrukketForSeg,
   paaberopelsenErTrukket,
   varsleneI,
+  varsletPaaNytt,
 } from './bortfallet.ts';
 import { svaretSomKanGodtas } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
@@ -69,11 +70,13 @@ export function paaberopelseFor(
 
 /**
  * OV-U144 punkt 2: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet, og
- * verken et krav eller et varsel sendt en senere dag står. Det sperrer ikke for nye brev, men
- * forholdet må påberopes på nytt før totalentreprenøren sender et krav (punkt 3).
+ * verken et krav eller et varsel sendt en senere dag står, heller ikke varselet etter punkt 32.2
+ * (OV-U147). Det sperrer ikke for nye brev, men forholdet må påberopes på nytt før
+ * totalentreprenøren sender et krav (punkt 3).
  */
 export const avsluttetAvTe = (u: Utledning): boolean =>
-  paaberopelsenErTrukket(u) || (u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));
+  paaberopelsenErTrukket(u) ||
+  (u.forholdAvvist && !varsletPaaNytt(u) && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));
 
 /**
  * Svaret er registrert korrespondanse. Beslutningsgrunnlaget er da appens vurdering

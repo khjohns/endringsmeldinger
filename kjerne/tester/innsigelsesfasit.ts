@@ -174,7 +174,8 @@ export function innsigelseneEtterVedtakene(
     staar: Standpunkt | undefined
   ) => {
     // OV-U104 og VS-U112: er rekkefølgen samme dag ukjent, står innsigelsen.
-    const sammeDag = staar?.dag === svar.dag;
+    // Innsigelsen for en annen kravpost (`stillingen`) sier ikke noe om rekkefølgen for denne.
+    const sammeDag = staar?.dag === svar.dag && [om.post, null].includes(staar.post);
     if (iTide && sammeDag && (staar.lagtTil || svar.lagtTil)) return;
     const nytt: Standpunkt = {
       ...om,
@@ -230,7 +231,11 @@ export function innsigelseneEtterVedtakene(
       // VS-U132 punkt 4: et svar lagt til som ikke nevner varselet for kravposten, avklarer den ikke.
       if (!svar.bareVarselet) {
         if (!(svar.lagtTil && uavklarte.includes(q))) besvarte.add(noekkel(q));
-      } else if (q.hjemmel === '34.4' && q.varsel === svar.krav && !uavklarte.includes(q))
+      } else if (
+        q.hjemmel === '34.4' &&
+        versjoner.some((v) => v.id === q.varsel && v.poster.includes(q.id)) &&
+        !uavklarte.includes(q)
+      )
         // VS-U133: kravposten sto i brevet som er varselet, og innsigelsen gjaldt en annen. Etter
         // punkt 34.3.3 er det ikke avgjort (Å-16), og VS-U132 punkt 2 gjelder.
         besvarte.add(noekkel(q));

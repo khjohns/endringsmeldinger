@@ -37,6 +37,7 @@ const FALT_BORT = [
 ];
 const BORTFALLET = 'utledning/bortfallet.ts';
 const AKSEPTEN = `${BORTFALLET}:akseptenAvAvslaget`;
+const SENDT_ETTER = `${BORTFALLET}:sendtEtter`;
 
 export const UTLEDNINGEN: Lesbar[] = [
   // OV-U144 punkt 2–4 og OV-U146: trekket eller aksepten noe er falt bort ved, og det som er falt bort.
@@ -56,6 +57,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Avslutning', 'utsagn', 'art sendt', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
   // OV-U98: om kravet var trukket den dagen saken leses.
   ['Avslutning', 'relasjon', 'spor', [SVARENE_FOER]],
+  // OV-U104: rekkefølgen for brevene fra løsningen samme dag er rekkefølgen i journalen.
+  ['Avslutning', 'relasjon', 'dokument', [SENDT_ETTER]],
   ['Bortfall', 'relasjon', 'fra', [SLIK_DEN_STO]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
@@ -277,6 +280,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/innsigelser.ts:tilOgMedDagen',
       STANDPUNKTENE,
       AKSEPTEN,
+      SENDT_ETTER,
       'spor/vederlag/kommando.ts:besvarteVederlagskrav',
     ],
   ],

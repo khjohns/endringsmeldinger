@@ -43,6 +43,7 @@ import {
   utenFelt,
   VEDERLAG_DELVIS,
 } from './brevsak.ts';
+import { idene, kravet, medVarsler, svaretPaaVarselet } from './innsigelsessak.ts';
 import { medKravpostIder } from './klient.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -145,6 +146,18 @@ describe('saken tas opp igjen etter et godtatt avslag eller et trekk (OV-U144)',
       art: 'aksept',
       sendt: '2026-10-06',
     });
+  });
+
+  it('en påberopelse sendt fra løsningen samme dag som aksepten, står når den kommer i en ny versjon', () => {
+    const s = medAvslag();
+    s.send('TE', aksepten(s, 'forhold'), true);
+    s.send('TE', PAABEROPELSE);
+    const nytt = s.krav('forhold');
+    s.send('TE', PAABEROPELSE);
+    const u = s.u();
+    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+    expect(u.spor.forhold.krav.map((k) => k.id)).toEqual([nytt, s.krav('forhold')]);
+    expect(u.bortfall[nytt]).toBeUndefined();
   });
 
   it('SL-04: en trukket påberopelse kan påberopes på nytt i saken', () => {
@@ -795,6 +808,23 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
     forstaatt(s);
   });
 
+  it('innsigelsen i svaret bare på varselet står mot kravet som viser til det, også når aksepten legges til senere (VS-U96 punkt 6 og 34)', () => {
+    const { s, varsler } = medVarsler('34.4'); // 3. oktober
+    const [varsel] = varsler;
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt')] }); // 4.
+    const { event_id: dokument } = s.send('BH', svaretPaaVarselet('34.4', varsel, 'for sent')); // 5.
+    enDagTil(s);
+    s.send('TE', kravet('34.4', [{ varsel }])); // 7.
+    const [post] = idene(s);
+    const motKravposten = () =>
+      innsigelseneFoer(sakenNaa(s.u()), 'vederlag').filter((i) => i.gjelder === post);
+    const innsigelsen = [{ gjelder: post, hjemmel: '34.4', dokument }];
+    expect(motKravposten(), 'forutsetning').toEqual(innsigelsen);
+    s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
+    expect(forstaatt(s).bortfall[varsel], 'forutsetning').toMatchObject({ art: 'aksept' });
+    expect(motKravposten()).toEqual(innsigelsen);
+  });
+
   it('forespørselen etter punkt 33.6.2 faller bort med påberopelsen, så et nytt fristkrav svarer ikke på den', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -924,8 +954,13 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
         (h) => h.type === 'varsle' && h.hjemmel === '32.2'
       );
     expect(tilbys(), 'før varselet').toBe(true);
+    expect(avsluttetAvTe(s.u()), 'før varselet').toBe(true);
     s.send('TE', varselet(dag));
     forstaatt(s);
+    expect([avsluttetAvTe(s.u()), kanInngaaIEo(s.u())], 'saken er åpen (OV-U147)').toEqual([
+      false,
+      true,
+    ]);
     expect(tilbys(), 'etter varselet').toBe(false);
     expect(datoenDetBleSendt(s.u(), s.u().spor.forhold.varsler['32.2']!)).toBe(
       `2026-10-${String(dag).padStart(2, '0')}`
