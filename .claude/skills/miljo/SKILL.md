@@ -25,11 +25,12 @@ npx tsc -p kjerne/tsconfig.json      # svelte-check ser ikke kjerne/
 npx tsc -p sprakprove/tsconfig.json  # eller sprakprove/
 npx tsc -p sprakprove/skrivesti/tsconfig.json  # skrivestien, som CI også kjører (#1469)
 npx tsc -p server/tsconfig.json      # eller server/
+npx tsc -p .claude/skills/mockup-nettleser/tsconfig.json  # saksrute.ts, testsaker.ts og rapportside.ts (#3335)
 python3 server/tester/feilinnfoering.py --ankre  # ankrene for serveren, som CI kjører (#1469)
 ruff check verktoy/tester/           # porten, skal være 0
 ```
 
-`svelte-check` ser ikke `kjerne/`, `sprakprove/` og `server/`, så de har hver sin
+`svelte-check` ser ikke `kjerne/`, `sprakprove/`, `server/` og nettleserskriptene, så de har hver sin
 `tsc -p`-kommando. `npx tsc` og `svelte-check --tsgo` er TypeScript 7.1 fra `@typescript/native`;
 pakken `typescript` er `@typescript/typescript6`, TypeScript 6 med kommandoen `tsc6`, som
 typescript-eslint krever (#2969). Vaktene bruker

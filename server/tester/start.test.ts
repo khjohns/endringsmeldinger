@@ -144,8 +144,10 @@ describe('oppstarten med en ugyldig verdi for medlemslisten (#2262)', () => {
   it.each([
     ['AUTH_MEMBERSHIP_ALERT_AGE_SECONDS', '1h'],
     ['AUTH_MEMBERSHIP_ALERT_AGE_SECONDS', '0'],
+    ['AUTH_MEMBERSHIP_ALERT_AGE_SECONDS', '1e3'],
     ['AUTH_MEMBERSHIP_MAX_AGE_SECONDS', '30'],
     ['AUTH_MEMBERSHIP_MAX_AGE_SECONDS', '60.5'],
+    ['AUTH_MEMBERSHIP_MAX_AGE_SECONDS', '0x3C'],
   ])(
     '%s=%s stopper oppstarten med navnet på variabelen, før tilkoblingen leses',
     async (navn, verdi) => {

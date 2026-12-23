@@ -52,15 +52,15 @@ function Kontroller-Arbeidstre {
 }
 
 function Migrer-Basen {
+  if (-not $env:SQL_SERVER_FQDN -or -not $env:SQL_DATABASE) {
+    Write-Error 'SQL_SERVER_FQDN og SQL_DATABASE mangler i azd-miljøet. Kjør først med BILDETAG=start, eller hent utdataene med «azd env refresh».'
+    exit 1
+  }
   if (-not $env:KOE_MIGRERING_TILKOBLING) {
-    if (-not $env:SQL_SERVER_FQDN -or -not $env:SQL_DATABASE) {
-      Write-Error 'SQL_SERVER_FQDN og SQL_DATABASE mangler i azd-miljøet, og KOE_MIGRERING_TILKOBLING er ikke satt. Kjør først med BILDETAG=start, eller hent utdataene med «azd env refresh».'
-      exit 1
-    }
     $env:KOE_MIGRERING_TILKOBLING = "Server=tcp:$($env:SQL_SERVER_FQDN),1433;Database=$($env:SQL_DATABASE);Authentication=Active Directory Integrated;Encrypt=true"
   }
   Write-Host "Anvender migrasjonene fra $tag."
-  npm run --silent migrer
+  npm run --silent migrer:utrulling
   if ($LASTEXITCODE -ne 0) {
     Write-Error 'Migreringen feilet. Utrullingen stopper før bildene bygges og taggen endres.'
     exit 1
