@@ -608,20 +608,6 @@ describe('skjemaet for ny sak (BF-05)', () => {
     expect(screen.queryByText('Intern feilmelding.')).toBeNull();
   });
 
-  it('går til den lagrede saken ved KVITTERT_BREV_MANGLER (#2188)', async () => {
-    const { onsendt } = aapne(
-      vi
-        .fn<SendNySak>()
-        .mockRejectedValue(
-          new ApiError(500, 'Brevet kunne ikke leses tilbake.', { error: 'KVITTERT_BREV_MANGLER' })
-        )
-    );
-    await fyllIrregulaerEndring();
-    await sendBrevet();
-    await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith('ny-sak'));
-    expect(screen.queryByText(SENDEFEIL.tittel)).toBeNull();
-  });
-
   it.each([
     ['brudd i forbindelsen', new ApiError(0, 'Fikk ikke svar fra serveren.')],
     ['UTFALL_USIKKERT', new ApiError(503, 'Usikkert.', { error: 'UTFALL_USIKKERT' })],
@@ -654,6 +640,23 @@ describe('skjemaet for ny sak (BF-05)', () => {
     await vi.waitFor(() => expect(onsendt).toHaveBeenCalledWith('ny-sak'));
     expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[1]).toEqual(send.mock.calls[0]);
+  });
+
+  // Kilde: forventet resultat 1 i #3380.
+  it('feiler et nytt forsøk på serveren, kan saken fortsatt være opprettet, og forsøket venter (#3380)', async () => {
+    const send = vi
+      .fn<SendNySak>()
+      .mockRejectedValueOnce(new ApiError(0, 'Forbindelsen ble brutt.'))
+      .mockRejectedValueOnce(new ApiError(500, 'Uventet feil.', { error: 'INTERNAL_ERROR' }));
+    aapne(send);
+    await fyllIrregulaerEndring();
+    await sendBrevet();
+    await screen.findByText(NYSAK.usikkert.tittel);
+    await fireEvent.click(screen.getByRole('button', { name: 'Prøv å sende igjen' }));
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText(NYSAK.usikkert.tittel)).toBeVisible();
+    expect(screen.queryByText(SENDEFEIL.tittel)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Prøv å sende igjen' })).toBeEnabled();
   });
 
   it('gjenopptar samme forhåndsvisning og innhold etter ny montering (#2188 punkt 3)', async () => {

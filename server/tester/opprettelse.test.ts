@@ -346,9 +346,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
     );
   }
 
-  // Kilde: oppdragsgiver 19.10 i #816 p1: serveren svarer UTFALL_USIKKERT for hver feil
-  // etter at skrivingen kan ha begynt, og et nytt forsøk med samme ID får kvitteringen.
-  it('en feil etter at saken er lagret gir 503 UTFALL_USIKKERT, og et nytt forsøk med samme ID får saken (#816 p1)', async () => {
+  // Kilde: forventet resultat 1 og 2 i #3380: det er lagret, og brukeren får vite det.
+  it('en feil etter at saken er lagret gir 201, og et nytt forsøk med samme ID får samme svar (#3380)', async () => {
     const feilende = await medFeil(new Error('Jobbkjøreren svarer ikke'), 'vekkJobbkjoereren');
     try {
       const kommando_id = randomUUID();
@@ -360,14 +359,54 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
           kropp: { kommando_id, kommando: OPPRETT },
         });
       const svar = await ny();
-      expect(svar.status, JSON.stringify(svar.kropp)).toBe(503);
-      expect(svar.kropp.error).toBe('UTFALL_USIKKERT');
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
       const igjen = await ny();
-      expect(igjen.status, JSON.stringify(igjen.kropp)).toBe(201);
+      expect([igjen.status, igjen.kropp]).toEqual([201, svar.kropp]);
       expect((await antall()).saker).toBe(foer.saker + 1);
     } finally {
       await feilende.stopp();
     }
+  });
+
+  // Kilde: forventet resultat 1–3 i #3380. Lesingen av saken får tidsavbrudd, som på en base
+  // uten planene (#3373): i `koe_api.stansede_leveringer`, og for gjentaket også i journalen.
+  it('får lesingen av saken tidsavbrudd etter at brevet er lagret, er svaret 201, også for et gjentak (#3380)', async () => {
+    const sakId = (await opprett({ kommando: OPPRETT })).kropp.sak_id as string;
+    const kropp = {
+      expected_version: 1,
+      kommando_id: randomUUID(),
+      kommando: await medLaastTekst(o, sakId),
+    };
+    const som = { bruker: o.te, prosjektId: o.prosjekt.id };
+    const send = () => kall(server.url, `${SAKER}/${sakId}/kommandoer`, { ...som, kropp });
+    const tidsavbrudd = () =>
+      Promise.reject(
+        Object.assign(new sql.RequestError('Timeout: Request failed'), { code: 'ETIMEOUT' })
+      );
+    type Kall = (setning: string) => Promise<unknown>;
+    const foresp = sql.Request.prototype as unknown as { execute: Kall; query: Kall };
+    /** Tidsavbrudd i hvert kall `metode` der teksten har `treff`. */
+    const stopp = (metode: 'execute' | 'query', treff: string) => {
+      const ekte = foresp[metode];
+      return vi.spyOn(foresp, metode).mockImplementation(function (this: unknown, setning) {
+        return setning.includes(treff) ? tidsavbrudd() : ekte.call(this, setning);
+      });
+    };
+    const spioner = [stopp('execute', 'koe_api.stansede_leveringer')];
+    const foer = await antall();
+    try {
+      const svar = await send();
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+      expect(svar.kropp).toEqual({ success: true, event_id: expect.any(String), versjon: 2 });
+      spioner.push(stopp('query', 'FROM koe.hendelse'));
+      const igjen = await send();
+      expect([igjen.status, igjen.kropp]).toEqual([201, svar.kropp]);
+      // Kontrollsak: feilen er framkalt, så saken kan ikke leses.
+      expect((await kall(server.url, `${SAKER}/${sakId}`, som)).status).toBe(500);
+    } finally {
+      for (const spion of spioner) spion.mockRestore();
+    }
+    expect((await antall()).hendelser).toBe(foer.hendelser + 1);
   });
 
   // Kilde: oppdragsgiver 19.10, svar 3 i #764 (#877 #893-1): en kjent programfeil gir 500 med en
@@ -405,7 +444,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
   // ha begynt, også når svaret ikke kan skrives etter COMMIT (reservesvaret i ruteren).
   it.each([
     ['opprettelsen', 'sak_id'],
-    ['et brev', 'leveringsoppdrag'],
+    ['et brev', 'event_id'],
   ])(
     'kan ikke svaret på %s skrives etter COMMIT, er svaret 503 UTFALL_USIKKERT, og et nytt forsøk med samme ID gir én hendelse (#816 p1)',
     async (_, kjennetegn) => {

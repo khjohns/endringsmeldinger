@@ -144,14 +144,6 @@ export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
   return feil instanceof ApiError && !erUsikkertUtfall(feil) ? { status: feil.status } : null;
 }
 
-/** Serveren har kvittert for lagringen, men kunne ikke lese tilbake brevet. */
-export function erKvittertBrevMangler(feil: unknown): boolean {
-  return (
-    feil instanceof ApiError &&
-    (feil.data as { error?: string } | undefined)?.error === 'KVITTERT_BREV_MANGLER'
-  );
-}
-
 export interface Kjernesakvalg {
   sakId: string;
   /** Prosjektet fra ruta, for lesingen og kommandoene (#743). */
@@ -594,12 +586,14 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     feil = null;
     sendeavvisning = null;
     try {
-      const utfall = await sendForsoek(forsoek, (f) =>
-        send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId)
+      const utfall = await sendForsoek(
+        forsoek,
+        (f) => send(sakId, f.versjon, f.kommandoId, f.kommando, valg.prosjektId),
+        ventende?.kommandoId === forsoek.kommandoId
       );
-      if (utfall.lagret || erKvittertBrevMangler(utfall.feil)) {
+      if (utfall.lagret) {
         ventende = null;
-        sistSendteHendelse = utfall.lagret ? utfall.svar.event_id : null;
+        sistSendteHendelse = utfall.svar.event_id;
         // Et nyere kall som feilet, gir utfallet uten å vite om lagringen.
         if (!(await last(true))) {
           utdatert = { fordi: IKKE_LASTET, aarsak: lastefeil };
@@ -609,7 +603,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
       }
       ventende = utfall.ventende;
       const e = utfall.feil;
-      sendeavvisning = sendeavvisningFra(e);
+      sendeavvisning = ventende ? null : sendeavvisningFra(e);
       const hva = ventende ? USIKKERT : IKKE_SENDT;
       const aarsak = ventende ? null : meldingFra(e, null);
       // Saken er endret siden den ble lastet, eller en annen sak har fått nummeret i teksten

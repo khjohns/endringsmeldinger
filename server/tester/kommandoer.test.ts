@@ -229,6 +229,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       return { skriv: true, rad, aapen: true, oppdrag: () => oppdragFor(rad) };
     };
 
+  /** Det et gjentak får av raden det første forsøket skrev (#3380). */
+  const kvittert = (utfall: unknown) => {
+    const { sak_id, event_id, versjon } = (utfall as { rad: Journalrad }).rad;
+    return { sak_id, event_id, versjon };
+  };
+
   describe('opprett sak', () => {
     it('kontrollsak: saken og sak_opprettet som versjon 1, med aktøren, siden, teamet og basens klokke', async () => {
       const foer = await klokka();
@@ -236,9 +242,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       const etter = await klokka();
       expect(rad.sak_id).toMatch(UUID_SMAA);
       expect(rad.event_id).toMatch(UUID_SMAA);
-      const tid = Date.parse(rad.tidsstempel);
-      expect(tid).toBeGreaterThanOrEqual(foer);
-      expect(tid).toBeLessThanOrEqual(etter);
       const { sak, hendelser } = await lagret(rad.sak_id);
       expect(sak).toEqual([
         {
@@ -258,7 +261,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         aktor_team_id: TE1,
         ...KJERNEUTGAVEN,
       });
-      expect(hendelser[0].tidsstempel.toISOString()).toBe(rad.tidsstempel);
+      const tid = hendelser[0].tidsstempel.getTime();
+      expect(tid).toBeGreaterThanOrEqual(foer);
+      expect(tid).toBeLessThanOrEqual(etter);
       expect(JSON.parse(hendelser[0].data)).toEqual(SAK_OPPRETTET);
     });
 
@@ -269,7 +274,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
 
     it('uten team i konteksten står saken uten team (DL-U4)', async () => {
       const rad = await nySak({ ...te, team: undefined });
-      expect(rad.aktor_team_id).toBeNull();
+      expect((await lagret(rad.sak_id)).hendelser[0].aktor_team_id).toBeNull();
     });
 
     it.each<[string, () => Kontekst]>([
@@ -1275,7 +1280,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         return medOppdrag()(g);
       });
       expect(foerste.skriv).toBe(true);
-      expect(igjen).toEqual({ skriv: 'gjentatt', rad: (foerste as { rad: Journalrad }).rad });
+      expect(igjen).toEqual({ skriv: 'gjentatt', rad: kvittert(foerste) });
       expect(kalt).toBe(false);
       expect((await lagret(sak.sak_id)).hendelser).toHaveLength(2);
     });
@@ -1413,7 +1418,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
         data: SAK_OPPRETTET,
       });
       expect(igjen2).toEqual(igjen);
-      expect(igjen).toMatchObject({ event_type: 'sak_opprettet', versjon: 1 });
+      expect(igjen.versjon).toBe(1);
       expect(await sakerIP1()).toBe(foer + 1);
     });
 
@@ -1512,7 +1517,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
       expect(utfall).toBe('ferdig');
       expect(await gjentak).toEqual({
         skriv: 'gjentatt',
-        rad: (foerste as { rad: Journalrad }).rad,
+        rad: kvittert(foerste),
       });
     });
 

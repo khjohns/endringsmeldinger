@@ -219,11 +219,11 @@ export interface Innhold {
   skriv?: never;
 }
 
-/** Saken og brevet fra kvitteringen, eller `null` når kommandoen ikke er skrevet. */
-async function lesKvittering(
-  foresp: Foresp,
-  kommando: Kommando
-): Promise<{ sak_id: string; event_id: string } | null> {
+/** Det svaret på en lagret kommando trenger. Et gjentak får det fra kvitteringen (#3380). */
+export type Kvittertrad = Pick<Journalrad, 'sak_id' | 'event_id' | 'versjon'>;
+
+/** Saken, raden og versjonen fra kvitteringen, eller `null` når kommandoen ikke er skrevet. */
+async function lesKvittering(foresp: Foresp, kommando: Kommando): Promise<Kvittertrad | null> {
   const svar = await foresp()
     .input('kommando_id', sql.NVarChar(4000), kommando.id)
     .input('kommando_sha256', sql.NVarChar(4000), kommando.sha256)
@@ -231,8 +231,8 @@ async function lesKvittering(
     .output('event_id', sql.NVarChar(36))
     .output('versjon', sql.Int)
     .execute('koe_api.kvittering');
-  const { sak_id, event_id } = svar.output as { sak_id: string | null; event_id: string | null };
-  return sak_id && event_id ? { sak_id, event_id } : null;
+  const { sak_id, event_id, versjon } = svar.output as Record<keyof Kvittertrad, unknown>;
+  return sak_id === null ? null : ({ sak_id, event_id, versjon } as Kvittertrad);
 }
 
 /**
@@ -262,16 +262,6 @@ export async function kvittertSak(
   } catch (feil) {
     throw oversett(feil, null);
   }
-}
-
-/** Kommandoen har en kvittering, men brevet den viser til, ble ikke lest tilbake (#924). */
-export class KvittertBrevMangler extends Error {}
-
-/** Brevet kvitteringen viser til, lest i transaksjonen. */
-function kvittertRad(journal: Journalrad[], eventId: string): Journalrad {
-  const rad = journal.find((r) => r.event_id === eventId);
-  if (!rad) throw new KvittertBrevMangler('Brevet i kvitteringen ble ikke lest tilbake.');
-  return rad;
 }
 
 /**
@@ -319,28 +309,27 @@ export function opprettSak(
   kommando: Kommando,
   innhold: Innhold,
   valg?: Opprettelsesvalg
-): Promise<Journalrad>;
+): Promise<Kvittertrad>;
 export function opprettSak<A>(
   pool: Pool,
   kontekst: Opprettelseskontekst,
   kommando: Kommando,
   innhold: () => Innhold | Avvist<A>,
   valg?: Opprettelsesvalg
-): Promise<Journalrad | Avvist<A>>;
+): Promise<Kvittertrad | Avvist<A>>;
 export async function opprettSak<A>(
   pool: Pool,
   kontekst: Opprettelseskontekst,
   kommando: Kommando,
   innhold: Innhold | (() => Innhold | Avvist<A>),
   { topic }: Opprettelsesvalg = {}
-): Promise<Journalrad | Avvist<A>> {
+): Promise<Kvittertrad | Avvist<A>> {
   const lag = typeof innhold === 'function' ? innhold : () => innhold;
   try {
-    return await transaksjon<Journalrad | Avvist<A>>(pool, kontekst, async (foresp) => {
+    return await transaksjon<Kvittertrad | Avvist<A>>(pool, kontekst, async (foresp) => {
       // Etter at transaksjon() har prøvd konteksten, som i skrivHendelse (#596).
       const kvittering = kontekst.side === 'TE' ? await lesKvittering(foresp, kommando) : null;
-      if (kvittering)
-        return kvittertRad(await lesJournal(foresp, kvittering.sak_id, false), kvittering.event_id);
+      if (kvittering) return kvittering;
       const vurdert = lag();
       if (vurdert.skriv === false) return new Tilbakerulling(vurdert);
       if (kontekst.side !== 'TE')
@@ -361,25 +350,8 @@ export async function opprettSak<A>(
         .output('event_id', sql.NVarChar(36))
         .output('tidsstempel', sql.DateTime2(3))
         .execute('koe_api.opprett_sak');
-      const { sak_id, event_id, tidsstempel } = svar.output as {
-        sak_id: string;
-        event_id: string;
-        tidsstempel: Date;
-      };
-      // Raden basen skrev: ID-ene og tidspunktet fra prosedyren, resten fra konteksten (#597).
-      return {
-        event_id,
-        sak_id,
-        event_type: 'sak_opprettet',
-        versjon: 1,
-        tidsstempel: tidsstempel.toISOString(),
-        aktor_id: kontekst.aktor.toLowerCase(),
-        aktor_rolle: kontekst.side,
-        aktor_team_id: kontekst.team ?? null,
-        refererer_til_event_id: null,
-        format,
-        data: JSON.parse(data) as Record<string, unknown>,
-      };
+      const { sak_id, event_id } = svar.output as { sak_id: string; event_id: string };
+      return { sak_id, event_id, versjon: 1 };
     });
   } catch (feil) {
     throw oversett(feil, null);
@@ -525,7 +497,7 @@ export type Skriveutfall<A> =
   | Avvist<A>;
 
 /** Kommandoen er skrevet før; brevet fra kvitteringen. */
-export type Gjentatt = { skriv: 'gjentatt'; rad: Journalrad };
+export type Gjentatt = { skriv: 'gjentatt'; rad: Kvittertrad };
 
 /**
  * Skriver én rad, og oppdraget for den, i én transaksjon. Saken låses og
@@ -584,23 +556,20 @@ export async function skrivHendelse<A>(
       if (sakene.size !== berorte.length + 1)
         throw new UgyldigKommando('Samme sak er berørt to ganger.');
       // Kvitteringen låses før saken, i samme rekkefølge som opprettelsen.
+      // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
       const kvittering = await lesKvittering(foresp, kommando);
+      if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
       // Løpenumrene låses før saken, som i opprettelsen. Ellers kan to saker uten kode
       // låse hver sin journal og vente på hverandre (vranglås, 1205).
       const sakskode = await lesSakskode(foresp, sakId, null);
       // Sakene låses i stigende `sak_id`: de berørte foran saken, saken, så de etter (#2998).
       const [foer, etter] = iRekkefoelge(sakId, berorte);
-      const journaler = kvittering
-        ? new Map<string, Journalrad[]>()
-        : await lesJournalene(foresp, foer);
-      // En sak uten journal er ikke skrevet av kjernen (#739, #597). Et gjentak skriver
-      // ingenting, så journalen låses ikke (#792 punkt 3).
-      const journal = await lesJournal(foresp, sakId, !kvittering);
+      const journaler = await lesJournalene(foresp, foer);
+      // En sak uten journal er ikke skrevet av kjernen (#739, #597).
+      const journal = await lesJournal(foresp, sakId, true);
       // Samme skille som lesingen, så GET og POST svarer likt for saken (#716 punkt 1).
       if (!skrevetAvKjernen(journal))
         throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
-      // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
-      if (kvittering) return { skriv: 'gjentatt', rad: kvittertRad(journal, kvittering.event_id) };
       for (const [id, j] of await lesJournalene(foresp, etter)) journaler.set(id, j);
       // Målet før versjonen, så klienten hører om det som hindrer (#763 punkt 1).
       const maal = await lesLeveringsmaal(foresp, sakId);
@@ -716,14 +685,7 @@ export async function opprettSakMedPaaberopelse<A>(
         if (typeof sakId !== 'string' || !UUID.test(sakId))
           throw new UgyldigKommando('Saks-ID-en er ikke en UUID med små bokstaver.');
         const kvittering = kontekst.side === 'TE' ? await lesKvittering(foresp, kommando) : null;
-        if (kvittering)
-          return {
-            skriv: 'gjentatt',
-            rad: kvittertRad(
-              await lesJournal(foresp, kvittering.sak_id, false),
-              kvittering.event_id
-            ),
-          };
+        if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
         // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
         const vedlegg = await lesVedleggUtenSak(foresp, kontekst, vedleggider);
         // Bare TE oppretter en sak; for en annen side avvises kommandoen etter `lag`. Kjernen
@@ -867,10 +829,7 @@ export async function utstedEndringsordre<A>(
         if (new Set(berorte.map((b) => b.sakId)).size !== berorte.length)
           throw new UgyldigKommando('Samme sak er berørt to ganger.');
         const kvittering = kontekst.side === 'BH' ? await lesKvittering(foresp, kommando) : null;
-        if (kvittering) {
-          const kvittert = await lesJournal(foresp, kvittering.sak_id, false);
-          return { skriv: 'gjentatt', rad: kvittertRad(kvittert, kvittering.event_id) };
-        }
+        if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
         // Løpenumrene låses før sakene, som i `skrivHendelse` (vranglås, 1205).
         const sakskode = await lesSakskode(foresp, sakId, ENDRINGSORDRE);
         const journaler = await lesJournalene(foresp, berorte.map((b) => b.sakId).sort());
