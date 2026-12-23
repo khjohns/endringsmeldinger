@@ -12,7 +12,16 @@ import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, FRISTKRAV, medFristen, PAABEROPELSE, sak, svar, utenFelt } from './brevsak.ts';
+import {
+  type Data,
+  FRISTKRAV,
+  INNLEGGET,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  utenFelt,
+} from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
 type Hjemmel = '34.3.3' | '34.4';
@@ -63,6 +72,18 @@ const lagtTil = (kommando: Data, dag: string): Data => ({
   ...SOM_BREV,
   sendt: dag,
   dokumentasjon: [randomUUID()],
+});
+
+/** Et svar lagt til har ingen tekst fra løsningen. */
+const utenUtdypning = (brev: Data): Data => ({
+  ...brev,
+  svar: (brev.svar as Data[]).map((x) => utenFelt(x, 'utdypning')),
+});
+
+/** En dag går uten at noe i sporet endres. */
+const innlegget = (s: Sak): Data => ({
+  ...INNLEGGET,
+  gjelder: s.u().journal.find((h) => h.art === 'dokument')!.id,
 });
 
 const gjeldende = (s: Sak) => s.u().spor.vederlag.gjeldendeKrav!;
@@ -177,6 +198,30 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     expect([mot(foerste.id), mot(gjeldende(s).id)]).toEqual([true, false]);
   });
 
+  it('står når den siste versjonen før trekket viste til et annet varsel, og det nye kravet viser til det første (VS-U96 punkt 7)', () => {
+    const { s, varsler } = medVarsler(hjemmel, 2);
+    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+    const brev = s.send('BH', svaretPaaKravet(s, hjemmel, ['for sent'])).event_id;
+    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[1] }]));
+    s.send('TE', TREKKET);
+    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
+    expect(innsigelsene(s)).toEqual([brev]);
+  });
+
+  it('viser til brevet som ble sendt først, også når det ble lagt til sist (VS-U96 punkt 6)', () => {
+    const { s, varsler } = medVarsler(hjemmel);
+    const post = { varsel: varsler[0] };
+    s.send('TE', kravet(hjemmel, [post, post]));
+    const dag = s.journal.at(-1)!.tidsstempel.slice(0, 10);
+    const eldre = svaretPaaKravet(s, hjemmel, ['ikke nevnt', 'for sent']);
+    s.send('TE', innlegget(s));
+    s.send('BH', svaretPaaKravet(s, hjemmel, ['for sent', 'ikke nevnt']));
+    const brev = s.send('BH', lagtTil(utenUtdypning(eldre), dag)).event_id;
+    s.send('TE', TREKKET);
+    s.send('TE', kravet(hjemmel, [post, post]));
+    expect(innsigelsene(s)).toEqual([brev, brev]);
+  });
+
   it.each<[Standpunkt, Standpunkt]>([
     ['for sent', 'i tide'],
     ['i tide', 'for sent'],
@@ -254,7 +299,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet', () => {
     let proevd = 0;
     for (let seed = fra; seed < fra + antall; seed++) {
       const n = tilfeldig(seed * 7919);
-      const { s, varsler } = medVarsler(hjemmel, 1 + n(2));
+      const { s, varsler } = medVarsler(hjemmel, n(4) ? 2 : 1);
       const logg: string[] = [];
       const standpunkt = () => (['for sent', 'i tide', 'ikke nevnt'] as const)[n(3)];
       const proev = (navn: string, part: 'TE' | 'BH', kommando: Data, sammeDag = n(3) === 0) => {
@@ -291,7 +336,28 @@ describe('tilfeldige forløp med trekk av vederlagskravet', () => {
           return brev.sort((a, b) => plass(a) - plass(b))[0] ?? null;
         });
       };
+      /** Et trekk og et nytt krav gir det samme som en ny versjon som retter posten til varselet. */
+      const sammeSomRettet = () => {
+        const rad = s.journal.length;
+        const kanVelges = varsler.filter(
+          (varsel) => !s.avvisning('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel }]))
+        );
+        const utfall = kanVelges.map((varsel) =>
+          [kravet(hjemmel, [{ id: idene(s)[0], varsel }]), kravet(hjemmel, [{ varsel }])].map(
+            (nytt, i) => {
+              if (i) s.send('TE', TREKKET, true);
+              s.send('TE', nytt, true);
+              const [x] = innsigelsene(s);
+              s.journal.length = rad;
+              return x;
+            }
+          )
+        );
+        for (const [rettet, sendtPaaNytt] of utfall)
+          expect(sendtPaaNytt, `seed ${seed}: ${logg.join(' | ')}`).toBe(rettet);
+      };
       for (let steg = 0; steg < 9; steg++) {
+        if (s.u().spor.vederlag.gjeldendeKrav && idene(s).length === 1) sammeSomRettet();
         const harKrav = s.u().spor.vederlag.gjeldendeKrav !== null;
         const v = varsler[n(varsler.length)];
         const valg = n(harKrav ? 7 : 3);
@@ -307,16 +373,26 @@ describe('tilfeldige forløp med trekk av vederlagskravet', () => {
               lagtTil(svaret, dag)
             );
         } else if (!harKrav) {
-          const nyePoster = 1 + n(3);
+          const nyePoster = n(2) ? 1 : 2 + n(2);
           const post = (): Post =>
             n(4) ? { varsel: varsler[n(varsler.length)] } : { kravetErVarselet: true };
           proev('krav', 'TE', kravet(hjemmel, Array.from({ length: nyePoster }, post)));
         } else if (valg <= 2) {
           const x = idene(s).map(standpunkt);
-          proev(`svar på kravet: ${x.join(', ')}`, 'BH', svaretPaaKravet(s, hjemmel, x));
+          const svaret = svaretPaaKravet(s, hjemmel, x);
+          const [krav] = s.journal.filter((r) => r.event_id === gjeldende(s).dokument);
+          const dag = krav.tidsstempel.slice(0, 10);
+          if (n(3)) proev(`svar på kravet: ${x.join(', ')}`, 'BH', svaret);
+          else
+            proev(
+              `lagt til svar på kravet: ${x.join(', ')}`,
+              'BH',
+              lagtTil(utenUtdypning(svaret), dag)
+            );
         } else if (valg === 3) {
           const nye = poster(false);
-          nye[n(nye.length)].varsel = v;
+          const i = n(nye.length);
+          nye[i].varsel = varsler.find((x) => x !== varselet(idene(s)[i])) ?? v;
           proev('retter varselet', 'TE', kravet(hjemmel, nye));
         } else if (valg === 4) {
           proev('ny post', 'TE', kravet(hjemmel, [...poster(false), { varsel: v }]));

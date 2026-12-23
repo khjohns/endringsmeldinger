@@ -190,6 +190,43 @@ describe('det påbegynte vederlagskravet', () => {
     expect(() => sendes(naa, oppdatertVederlagskrav(v, u(naa)))).not.toThrow();
   });
 
+  describe('ville TE trekke den særskilte vederlagsjusteringen fra et krav som er falt bort, følger utkastet det nye kravet', () => {
+    const saerskilt = (beloep: number) => ({
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } },
+    });
+    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000)], saerskilt(5000));
+    const trukket = trekk(med, 'vederlag');
+    const naa = vederlag(trukket, [tilbud('Riving', 60000)], saerskilt(7000));
+    const utkastet = () => ({
+      ...vederlagsvalg(u(med)),
+      saerskilt: null,
+      trekkerSaerskilt: true,
+    });
+    it.each([
+      ['når det åpnes først etter det nye kravet', () => utkastet()],
+      ['når det er åpnet mellom', () => oppdatertVederlagskrav(utkastet(), u(trukket))],
+    ])('%s', (_navn, v) => {
+      const ny = oppdatertVederlagskrav(v(), u(naa));
+      expect([ny.trekkerSaerskilt, ny.saerskilt?.beloep.replace(/\s/g, ' ')]).toEqual([
+        false,
+        '7 000',
+      ]);
+      expect(() => sendes(naa, ny)).not.toThrow();
+    });
+  });
+
+  it('har utkastet bare den særskilte vederlagsjusteringen når kravet trekkes, får det ingen tom kravpost', () => {
+    const med = skrevet(medGrunnlag, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } } },
+    });
+    const naa = trekk(med, 'vederlag');
+    const ny = oppdatertVederlagskrav(vederlagsvalg(u(med)), u(naa));
+    expect(ny.poster).toEqual([]);
+    expect(() => sendes(naa, ny)).not.toThrow();
+  });
+
   it('ville TE trekke alle postene i utkastet da hele kravet ble trukket, står én tom post', () => {
     const v = vederlagsvalg(u(foer));
     for (const p of v.poster) p.trukket = true;
