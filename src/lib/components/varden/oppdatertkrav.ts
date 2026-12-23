@@ -6,9 +6,15 @@
 
 import type { Krav, Kravspor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
-import { valgFraKravet as fristeneFra, type Fristkravvalg, type Fristpostvalg } from './fristkrav';
+import { kravetMedId, utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import {
+  nyFristpost,
+  valgFraKravet as fristeneFra,
+  type Fristkravvalg,
+  type Fristpostvalg,
+} from './fristkrav';
+import {
+  nyKravpost,
   SAERSKILT,
   valgFraKravet as postene,
   type Kravpostvalg,
@@ -137,13 +143,14 @@ function oppdater<V extends Kravgrunnlag>(
   eldre: Eldrekrav | null,
   fra: (krav: Krav | null) => V,
   flettet: (v: V, foer: V, naa: V) => V,
-  idene: (v: V) => string[]
+  idene: (v: V) => string[],
+  utenTrekkene: (v: V) => V
 ): V {
   const naa = utgangspunktet(u, spor, eldre);
-  // Er kravet trukket uten et nytt, står utkastet.
-  if ((naa?.id ?? null) === v.bygger || (!naa && !eldre)) return v;
-  const { krav, kravUtenforRekken } = u.spor[spor];
-  const foer = [...krav, ...kravUtenforRekken].find((k) => k.id === v.bygger) ?? null;
+  if ((naa?.id ?? null) === v.bygger) return v;
+  // Er kravet falt bort uten et nytt, står utkastet, og det er ikke noe å trekke en post fra.
+  if (!naa && !eldre) return utenTrekkene(v);
+  const foer = kravetMedId(u, spor, v.bygger);
   const [foerValg, naaValg] = [fra(foer), fra(naa)];
   const ny = flettet(v, foerValg, naaValg);
   const fraFoer = [...idene(foerValg), ...(v.staar ?? [])];
@@ -155,19 +162,45 @@ function oppdater<V extends Kravgrunnlag>(
   };
 }
 
+/** Postene TE ikke har trukket, eller den tomme posten skjemaet åpner med. */
+function staarIgjen<P extends { trukket: boolean }>(poster: P[], ny: () => P): P[] {
+  const staar = poster.filter((p) => !p.trukket);
+  return staar.length ? staar : [ny()];
+}
+
 const idene = (poster: readonly { id: string | null }[]) =>
   poster.flatMap((p) => (p.id === null ? [] : [p.id]));
 
 export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekrav | null = null) =>
-  oppdater(v, u, 'vederlag', eldre, postene, vederlaget, (x) => [
-    ...idene(x.poster),
-    ...(x.saerskilt ? [SAERSKILT] : []),
-  ]);
+  oppdater(
+    v,
+    u,
+    'vederlag',
+    eldre,
+    postene,
+    vederlaget,
+    (x) => [...idene(x.poster), ...(x.saerskilt ? [SAERSKILT] : [])],
+    (x) => {
+      const ny = { ...x, trekkerSaerskilt: false };
+      ny.poster = staarIgjen(x.poster, () => nyKravpost(ny));
+      return ny;
+    }
+  );
 export const oppdatertFristkrav = (
   v: Fristkravvalg,
   u: Utledning,
   eldre: Eldrekrav | null = null
-) => oppdater(v, u, 'frist', eldre, fristeneFra, fristkravet, (x) => idene(x.frister));
+) =>
+  oppdater(
+    v,
+    u,
+    'frist',
+    eldre,
+    fristeneFra,
+    fristkravet,
+    (x) => idene(x.frister),
+    (x) => ({ ...x, frister: staarIgjen(x.frister, nyFristpost) })
+  );
 
 /** TE har fjernet posten. Tas den med igjen, står den ikke lenger fordi TE har endret den. */
 export function fjernetFraUtkastet(v: Kravgrunnlag, id: string | null) {

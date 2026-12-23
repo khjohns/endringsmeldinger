@@ -31,6 +31,8 @@ const frist = (j: Journalrad[], frister: Post[], resten: Post = {}) =>
     innhold: { frister, ...resten },
     utdypning: 'Begrunnelsen.',
   });
+const trekk = (j: Journalrad[], spor: 'vederlag' | 'frist') =>
+  skrevet(j, 'TE', { type: 'trekk', spor });
 const tilbud = (beskrivelse: string, beloep: number, id?: string): Post => ({
   ...(id ? { id } : {}),
   beskrivelse,
@@ -157,6 +159,44 @@ describe('det påbegynte vederlagskravet', () => {
     expect(oppdatertVederlagskrav(v, u(naa)).staar).toEqual([SAERSKILT]);
   });
 
+  it('sendes det samme kravet på nytt etter et trekk, står posten én gang i utkastet (OV-U144 punkt 3)', () => {
+    const trukket = trekk(foer, 'vederlag');
+    const naa = vederlag(trukket, [tilbud('Riving', 60000), tilbud('Stillas', 10000)]);
+    for (const v of [
+      vederlagsvalg(u(foer)),
+      oppdatertVederlagskrav(vederlagsvalg(u(foer)), u(trukket)),
+    ])
+      expect(postene(oppdatertVederlagskrav(v, u(naa))).map((p) => p.slice(1))).toEqual([
+        ['Riving', '60 000'],
+        ['Stillas', '10 000'],
+      ]);
+  });
+
+  it('er hele kravet trukket, kan utkastet sendes uten posten TE ville trekke (OV-U144 punkt 3)', () => {
+    const v = vederlagsvalg(u(foer));
+    v.poster[1]!.trukket = true;
+    const naa = trekk(foer, 'vederlag');
+    const ny = oppdatertVederlagskrav(v, u(naa));
+    expect(postene(ny)).toEqual([[p1, 'Riving', '60 000']]);
+    expect(() => sendes(naa, ny)).not.toThrow();
+  });
+
+  it('ville TE trekke den særskilte vederlagsjusteringen da hele kravet ble trukket, kan utkastet sendes', () => {
+    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000)], {
+      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } },
+    });
+    const v = { ...vederlagsvalg(u(med)), saerskilt: null, trekkerSaerskilt: true };
+    const naa = trekk(med, 'vederlag');
+    expect(() => sendes(naa, oppdatertVederlagskrav(v, u(naa)))).not.toThrow();
+  });
+
+  it('ville TE trekke alle postene i utkastet da hele kravet ble trukket, står én tom post', () => {
+    const v = vederlagsvalg(u(foer));
+    for (const p of v.poster) p.trukket = true;
+    const ny = oppdatertVederlagskrav(v, u(trekk(foer, 'vederlag')));
+    expect(postene(ny)).toEqual([[null, '', '']]);
+  });
+
   it('er gjeldende krav det samme, er utkastet uendret', () => {
     const v = vederlagsvalg(u(foer));
     expect(oppdatertVederlagskrav(v, u(foer))).toBe(v);
@@ -206,6 +246,22 @@ describe('det påbegynte fristkravet', () => {
     const sendt = u(skrevet(naa, 'TE', fristkravet(ny) as Parameters<typeof skrevet>[2]));
     expect(innholdIFristen(sendt.spor.frist.gjeldendeKrav!).frister.map((f) => f.dager)).toEqual([
       12, 25, 3,
+    ]);
+  });
+
+  it('er hele kravet trukket, kan utkastet sendes uten fristen TE ville trekke, og et nytt krav gir hver frist én gang (OV-U144 punkt 3)', () => {
+    const v = fristvalg(u(foer));
+    v.frister[1]!.trukket = true;
+    v.begrunnelse = 'Min begrunnelse.';
+    const trukket = trekk(foer, 'frist');
+    const ny = oppdatertFristkrav(v, u(trukket));
+    expect(fristene(ny)).toEqual([[f1, 'Tett bygg', '10']]);
+    expect(() =>
+      skrevet(trukket, 'TE', fristkravet(ny) as Parameters<typeof skrevet>[2])
+    ).not.toThrow();
+    const naa = frist(trukket, [{ navn: 'Tett bygg', dager: 10 }]);
+    expect(fristene(oppdatertFristkrav(ny, u(naa))).map((f) => f.slice(1))).toEqual([
+      ['Tett bygg', '10'],
     ]);
   });
 

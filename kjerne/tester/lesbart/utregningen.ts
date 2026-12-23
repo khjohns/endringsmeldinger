@@ -299,7 +299,11 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/vederlag/format.ts',
     'regelsett',
     'kravposterI',
-    ['spor/vederlag/frysing.ts', 'utledning/innsigelser.ts:posteneMedSammeVarsel'],
+    [
+      'spor/vederlag/frysing.ts',
+      'utledning/innsigelser.ts:fraTrukneKrav',
+      'utledning/innsigelser.ts:medStandpunktene',
+    ],
   ],
   [
     'Svarvurdering',

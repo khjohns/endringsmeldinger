@@ -20,7 +20,7 @@ import {
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
-import { slikDenVises, varseletMedId } from '#kjerne/utledning/visning.ts';
+import { kraveneI, slikDenVises, varseletMedId } from '#kjerne/utledning/visning.ts';
 import { varseletForKunnskapsdatoen } from '#kjerne/spor/vederlag/kommando.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
@@ -153,15 +153,12 @@ export function varsleneKravetKanViseTil(
 }
 
 /**
- * Varslene i saken som ingen kravpost i et krav viser til, så skjemaet kan si at saken har dem
+ * Varslene i saken som ingen kravpost i et krav som står, viser til, så skjemaet kan si at saken har dem
  * (U-12 i BF-14, oppdragsgiver 09.11) og spørre hvilket varsel en kravpost gjelder (VS-U87
  * punkt 23), blant dem et krav sendt dagen `sendt` kan vise til (`varsleneKravetKanViseTil`).
  */
 export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): Kravpostvarsel[] {
-  const { krav, kravUtenforRekken } = slikDenVises(u).spor.vederlag;
-  const brukt = new Set(
-    [...krav, ...kravUtenforRekken].flatMap(kravposterI).map(varseletPostenViserTil)
-  );
+  const brukt = new Set(kraveneI(u.spor.vederlag).flatMap(kravposterI).map(varseletPostenViserTil));
   return varsleneKravetKanViseTil(u, sendt).filter((v) => !brukt.has(v.id));
 }
 

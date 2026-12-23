@@ -49,6 +49,7 @@ import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   alleKravene,
+  alleKraveneMedEldre,
   beggeDelene,
   bortfalletISporet,
   kravetErTrukketForSeg,
@@ -93,9 +94,11 @@ import {
 // Inngangen for visningen (`kjernegrense.test.ts`).
 export {
   alleKravene,
+  alleKraveneMedEldre,
   avsluttetAvTe,
   beggeDelene,
   bortfalletISporet,
+  kraveneI,
   nesteIRekken,
   slikDenVises,
   varseletMedId,

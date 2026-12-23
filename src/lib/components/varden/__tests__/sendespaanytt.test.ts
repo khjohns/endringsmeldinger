@@ -1,0 +1,106 @@
+/**
+ * Et krav som er falt bort, kan sendes på nytt fra skjemaet (OV-U144 punkt 3, OV-U148, #3324):
+ * kjernen tar imot kravet slik skjemaet lager det, og skjemaet spør om det kjernen krever svar på.
+ */
+import { describe, expect, it } from 'vitest';
+import { KJERNE } from '#kjerne/versjon.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { varslenePerKravpost, varslerUtenKravpost } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  gjeldendeVarselvalg,
+  postene,
+  startvalg,
+  vederlagskravet,
+  type Kravvalg,
+} from '../vederlagskrav';
+
+type Sak = ReturnType<typeof sak>;
+
+const POSTEN = {
+  tilbud: { form: 'tilbud', beloep: '60 000' },
+  '34.3.3': { form: 'enhetspriser', justert: true },
+  '34.4': { form: 'regningsarbeid' },
+} as const;
+type Postart = keyof typeof POSTEN;
+const TREKKET = { type: 'trekk', spor: 'vederlag' };
+
+const varslene = (s: Sak, v: Kravvalg) => {
+  const u = s.u();
+  const poster = vederlagskravet(v, []).innhold.kravposter as unknown;
+  type Poster = Parameters<typeof varslenePerKravpost>[2];
+  return varslenePerKravpost(u, u.spor.vederlag.krav, poster as Poster, null, '2026-10-30');
+};
+
+/** Skjemaet fylt ut med én post, der varselet er valgt når skjemaet spør om det. */
+function sendFraSkjemaet(s: Sak, art: Postart, varsel: 'gitt' | 'ingen' = 'gitt') {
+  const v = startvalg(s.u());
+  Object.assign(postene(v)[0], { beskrivelse: 'Graving', ...POSTEN[art] });
+  const [vs] = varslene(s, v);
+  const spurt = vs?.art === 'kravet' && vs.velges !== undefined;
+  if (spurt && varsel === 'ingen') postene(v)[0].varsel = { ...postene(v)[0].varsel, art: 'ingen' };
+  const valgt = gjeldendeVarselvalg(v, postene(v)[0], vs);
+  s.send('TE', vederlagskravet(v, varslene(s, v)) as Parameters<Sak['send']>[1]);
+  return { spurt, valgt: valgt.art };
+}
+
+function medPaaberopelsen(varsel?: Postart) {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  if (varsel)
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: varsel, arbeid: 'Graving' }] });
+  return s;
+}
+
+const viserTil = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsel;
+
+describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: skjemaet spør om posten gjelder varselet i saken, som første gang',
+    (art) => {
+      const s = medPaaberopelsen(art);
+      const varsel = s.u().spor.vederlag.kravpostvarsler[0].id;
+      for (const runde of ['første gang', 'etter trekket', 'etter to trekk']) {
+        expect(sendFraSkjemaet(s, art), runde).toEqual({ spurt: true, valgt: 'saken' });
+        expect(viserTil(s), runde).toEqual({ art: 'gitt', varsel });
+        expect(varslerUtenKravpost(s.u()), runde).toEqual([]);
+        s.send('TE', TREKKET);
+      }
+      sendFraSkjemaet(s, art, 'ingen');
+      expect(viserTil(s), 'kravet er varselet').toEqual({ art: 'kravet' });
+    }
+  );
+
+  it.each(['tilbud', '34.3.3', '34.4'] as const)(
+    'uten et eget varsel: posten med %s sendes på nytt uten spørsmål',
+    (art) => {
+      const s = medPaaberopelsen();
+      for (const runde of ['første gang', 'etter trekket']) {
+        expect(sendFraSkjemaet(s, art).spurt, runde).toBe(false);
+        s.send('TE', TREKKET);
+      }
+    }
+  );
+
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: etter et godtatt avslag og en ny påberopelse kan kravet sendes fra skjemaet',
+    (art) => {
+      const s = medPaaberopelsen(art);
+      sendFraSkjemaet(s, art);
+      const krav = s.u().spor.forhold.gjeldendeKrav!;
+      const v = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
+      const resultat = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
+      s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, resultat)] });
+      s.send('TE', {
+        type: 'aksept',
+        spor: 'forhold',
+        svar: s.u().spor.forhold.sisteSvar!.id,
+        regelversjon: KJERNE.regler.versjon,
+      });
+      s.send('TE', PAABEROPELSE);
+      sendFraSkjemaet(s, art);
+      expect(s.u().spor.vederlag.krav).toHaveLength(1);
+    }
+  );
+});

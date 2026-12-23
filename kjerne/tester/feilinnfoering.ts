@@ -6088,8 +6088,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'tilOgMedDagen(p, [...svar, ...svarUtenforRekken, ...svarPaaVarsler], svarPaaVarsler)',
-        'tilOgMedDagen(p, [...svar, ...svarPaaVarsler], svarPaaVarsler)',
+        '[...svar, ...svarUtenforRekken, ...svarPaaVarsler, ...falt]',
+        '[...svar, ...svarPaaVarsler, ...falt]',
       ],
     ],
     mal: ['VS-U63: en innsigelse etter punkt 34.4 i et svar lagt til utenfor rekken'],
@@ -6367,8 +6367,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '[...kravUtenforRekken, ...krav].flatMap(kravposterI).map((p) => [p.id, p])',
-        '[].map((p: Kravpost) => [p.id, p] as const)',
+        '[...kravUtenforRekken, ...krav, ...(kravet ? [kravet] : [])].flatMap(',
+        '([] as Krav[]).flatMap(',
       ],
     ],
     mal: ['viser til innsigelsen i svaret på varselet (punkt 34)'],
@@ -6424,8 +6424,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '[...kravUtenforRekken, ...krav].flatMap(kravposterI)',
-        '(u.spor.vederlag.gjeldendeKrav ? kravposterI(u.spor.vederlag.gjeldendeKrav) : [])',
+        '[...kravUtenforRekken, ...krav, ...(kravet ? [kravet] : [])].flatMap(',
+        '(u.spor.vederlag.gjeldendeKrav ? [u.spor.vederlag.gjeldendeKrav] : []).flatMap(',
       ],
     ],
     mal: ['står mot kravposten som er trukket i den gjeldende versjonen'],
@@ -7873,8 +7873,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'tilOgMedDagen(p, [...svar, ...svarUtenforRekken, ...svarPaaVarsler], svarPaaVarsler)',
-        'tilOgMedDagen(p, [...svar, ...svarUtenforRekken], svarPaaVarsler)',
+        '[...svar, ...svarUtenforRekken, ...svarPaaVarsler, ...falt]',
+        '[...svar, ...svarUtenforRekken, ...falt]',
       ],
     ],
     mal: ['innsigelsen i svaret på varselet står mot svaret på kravet, med brevet'],
@@ -12796,7 +12796,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innsigelsen mot et varsel som står, forsvinner når bare kravet trekkes (VS-U96 punkt 6 og 7)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['    ...svarOmVarselSomStaar(p, spor),\n', '']],
+    endringer: [
+      ['(iFalt.has(x.s.id) ? omVarselSomStaar(p, x) : [x])', '(iFalt.has(x.s.id) ? [] : [x])'],
+    ],
     mal: ['innsigelsen mot varselet etter punkt 33.4 står når bare fristkravet er trukket'],
   },
   {
@@ -12860,8 +12862,91 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'innsigelsen mot varselet for en kravpost forsvinner når bare kravet trekkes og sendes på nytt med samme varsel (IV-31, VS-U96 punkt 7)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['        ? posteneMedSammeVarsel(p, x.s, st.gjelder)\n', '        ? []\n']],
+    endringer: [['fraTrukneKrav(p), svareneFoer', 'new Map(), svareneFoer']],
     mal: ['IV-31, punkt 34.4', 'IV-31, punkt 34.3.3'],
+  },
+  {
+    id: 'F3324s',
+    feilklasse:
+      'innsigelsen i svaret bare på varselet forsvinner når kravet kommer i ny versjon uten at varselet velges på nytt (VS-U96 punkt 23 og 34)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        '      const varsel = varseletPostenGjelder(u, k, id);\n      return varsel',
+        '      const varsel = varseletPostenViserTil(kravposterI(k).find((q) => q.id === id)!);\n      return varsel',
+      ],
+    ],
+    mal: ['i svaret bare på varselet står når kravet kommer i ny versjon'],
+  },
+  {
+    id: 'F3324t',
+    feilklasse:
+      'svarene på et krav som er trukket, leses før de andre svarene fra samme dag (OV-U104)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        '  ).flatMap((x) => (iFalt.has(x.s.id)',
+        '  )\n    .sort((a, b) => Number(iFalt.has(b.s.id)) - Number(iFalt.has(a.s.id)))\n    .flatMap((x) => (iFalt.has(x.s.id)',
+      ],
+    ],
+    mal: ['innsigelsen etter § 33.4 er gitt opp i det siste av to svar samme dag'],
+  },
+  {
+    id: 'F3324u',
+    feilklasse:
+      'innsigelsen regnes mot den siste kravversjonen og ikke den svaret gjelder (OV-U123 punkt 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['    p.saken.spor.vederlag.krav.find((k) => k.id === svaretGjelder) ??\n', '']],
+    mal: ['regnes mot kravversjonen svaret gjelder'],
+  },
+  {
+    id: 'F3324v',
+    feilklasse:
+      'rekkefølgen på kravpostene avgjør om innsigelsen står etter et trekk, når den sto mot én av flere poster med samme varsel (#3324)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'const innsigelsene = egne.filter((x) => !x.iTide);',
+        'const innsigelsene: StandpunktTilVarselet[] = [];',
+      ],
+    ],
+    mal: [
+      'mot én av to kravposter med det samme varselet etter punkt 34.3.3 («i tide» og «for sent»)',
+    ],
+  },
+  {
+    id: 'F3324w',
+    feilklasse:
+      'en innsigelse byggherren har gitt opp, kommer tilbake når kravet trekkes og sendes på nytt (VS-U96 punkt 10)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['svarene.filter((y) => !sendtFoerTrekket(p, x.trekket, y))', 'svarene']],
+    mal: ['er gitt opp i det siste av to svar samme dag, også etter et trekk'],
+  },
+  {
+    id: 'F3324x',
+    feilklasse:
+      'et trukket vederlagskrav kan ikke sendes på nytt, fordi skjemaet ikke spør om posten gjelder varselet i saken (OV-U144 punkt 3)',
+    fil: 'src/lib/kjernesak/vederlagskrav.ts',
+    endringer: [
+      ['kraveneI(u.spor.vederlag).flatMap(', 'kraveneI(slikDenVises(u).spor.vederlag).flatMap('],
+    ],
+    mal: ['skjemaet spør om posten gjelder varselet i saken, som første gang'],
+  },
+  {
+    id: 'F3324y',
+    feilklasse:
+      'utkastet trekker en post fra et krav som er falt bort, så kravet ikke kan sendes (OV-U144 punkt 3)',
+    fil: 'src/lib/components/varden/oppdatertkrav.ts',
+    endringer: [['return utenTrekkene(v);', 'return v;']],
+    mal: ['er hele kravet trukket, kan utkastet sendes uten posten TE ville trekke'],
+  },
+  {
+    id: 'F3324z',
+    feilklasse:
+      'utkastet får hver kravpost to ganger når kravet det bygger på, er trukket og sendt på nytt (OV-U144 punkt 3)',
+    fil: 'src/lib/kjernesak/eldrekrav.ts',
+    endringer: [['alleKraveneMedEldre(u, spor).find(', 'u.spor[spor].krav.find(']],
+    mal: ['sendes det samme kravet på nytt etter et trekk, står posten én gang i utkastet'],
   },
 ];
 /** En kopi av arbeidstreet. */
@@ -12901,6 +12986,8 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
         'src/lib/components/varden/__tests__/Varslenesvar.test.ts',
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
+        'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
+        'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
         // vitest 5 leser filene statisk og ser ikke testene hjelpefunksjonene registrerer.
         '--staticParse=false',
         `--json=${ut}`,

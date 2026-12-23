@@ -644,12 +644,18 @@ export function standpunkteneISvarene(
       };
     }),
     // VS-U77 punkt 34: også en kravpost som er trukket i en senere versjon, for et svar på en
-    // eldre versjon (OV-U103). Kravposten har samme id i alle versjonene.
+    // eldre versjon (OV-U103). Kravposten har samme id i alle versjonene, og varselet er det den viser
+    // til i kravet svaret gjelder (VS-U96 punkt 23 og 34).
     [
       ...new Map(
-        [...kravUtenforRekken, ...krav].flatMap(kravposterI).map((p) => [p.id, p])
-      ).values(),
-    ]
+        [...kravUtenforRekken, ...krav, ...(kravet ? [kravet] : [])].flatMap((k) =>
+          kravposterI(k).map((q) => [q.id, k] as const)
+        )
+      ),
+    ].map(([id, k]) => {
+      const varsel = varseletPostenGjelder(u, k, id);
+      return varsel === undefined ? { id } : { id, varsel: { art: 'gitt' as const, varsel } };
+    })
   );
 }
 

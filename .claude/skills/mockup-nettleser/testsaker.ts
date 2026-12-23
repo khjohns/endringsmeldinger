@@ -3249,6 +3249,116 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.setViewportSize({ width: 1440, height: 900 });
     },
   },
+  'krav-paa-nytt-etter-trekk': {
+    tittel: 'Graving og fundament i akse D',
+    formaal:
+      '#3324: bare vederlagskravet trekkes, og kravpostene sendes på nytt fra skjemaet med de samme varslene etter punkt 34.4 og 34.3.3 (OV-U144 punkt 3). Byggherrens innsigelse mot varselet står mot dem (IV-31).',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene for fundamentet i akse D er endret.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Ekstra graving i akse D',
+        navn: 'V-1',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.3.3',
+        arbeid: 'Armering i akse D',
+        navn: 'V-2',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [
+          { oppgjoersform: 'regningsarbeid', varsel: 'V-1' },
+          { oppgjoersform: 'enhetspriser', justert: true, varsel: 'V-2' },
+        ],
+        navn: 'K-v1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D5',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            varslet_i_tide: true,
+            kravposter: [
+              { post: 'P1', varslet_i_tide: false },
+              { post: 'P2', varslet_i_tide: false, godtar_justering: true },
+            ],
+            utdypning: 'Varslene kom for sent.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const sporet = async (side: Side) => {
+        await side.goto(saksrute);
+        await side
+          .getByRole('navigation', { name: 'Forholdet og kravene i saken' })
+          .getByRole('button', { name: 'Vederlagsjustering' })
+          .click(vent);
+        await side.getByRole('list', { name: /^Brevene/ }).waitFor(vent);
+      };
+      await sporet(te);
+      await te.getByRole('button', { name: /^Trekk kravet/ }).click(vent);
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+      await te.getByRole('button', { name: 'Send til byggherren' }).click();
+      await te.getByText('Brevet er sendt til byggherren.').waitFor(vent);
+
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Send krav om vederlagsjustering' }).click(vent);
+      const post = async (beskrivelse: string, form: RegExp, justert: boolean) => {
+        await te.getByLabel('Beskrivelse av posten', { exact: true }).fill(beskrivelse);
+        await te.getByRole('radio', { name: form }).check();
+        if (justert) await te.getByRole('radio', { name: /[Jj]ustert/ }).check();
+        await te.getByRole('button', { name: 'Ferdig' }).click();
+      };
+      await post('Ekstra graving', /^Regningsarbeid/, false);
+      await te.getByRole('button', { name: /^Legg til/ }).first().click();
+      await post('Armering', /[Ee]nhetspriser/, true);
+      await te.screenshot({ path: `${ut}/krav-paa-nytt-valget-te.png`, fullPage: true });
+      await te.setViewportSize({ width: 390, height: 844 });
+      await te.screenshot({ path: `${ut}/krav-paa-nytt-valget-te-390.png`, fullPage: true });
+      await te.setViewportSize({ width: 1440, height: 900 });
+      await kontrollerAxe(te, 'kravskjemaet etter trekket');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+      await te.screenshot({ path: `${ut}/krav-paa-nytt-brevet-te.png`, fullPage: true });
+      const [svar] = await Promise.all([
+        te.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.url().endsWith('/kommandoer') && r.request().method() === 'POST'
+        ),
+        te.getByRole('button', { name: 'Send til byggherren', exact: true }).click(),
+      ]);
+      const sendt = JSON.parse(svar.request().postData() ?? '{}');
+      const poster = (sendt.kommando ?? sendt).innhold?.kravposter ?? [];
+      const arter = poster.map((p: { varsel?: { art?: string } }) => p.varsel?.art);
+      console.log(`TE  POST kommandoer (kravet på nytt): ${svar.status()}, varslene ${arter}`);
+      if (svar.status() !== 201) throw new Error(`Kravet ble ikke sendt: ${await svar.text()}`);
+      if (arter.join() !== 'gitt,gitt') throw new Error('Kravpostene viser ikke til varslene');
+
+      await sporet(bh);
+      await bh.screenshot({ path: `${ut}/krav-paa-nytt-sporet-bh.png`, fullPage: true });
+      await bh.getByRole('main').getByRole('button', { name: /^Svar på kravet/ }).first().click(vent);
+      await bh.waitForLoadState('networkidle');
+      await bh.screenshot({ path: `${ut}/krav-paa-nytt-svaret-bh.png`, fullPage: true });
+    },
+  },
   'innsigelsen-fra-tidligere-svar': {
     tittel: 'Pumping i byggegropa',
     formaal:
