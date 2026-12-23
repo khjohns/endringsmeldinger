@@ -54,8 +54,8 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   Catenda hvert femte minutt, og `teamtilhoerighet` leser den for alle inngangene. Ikke spør
   Catenda om et team noe annet sted. En som er fjernet fra et team, har derfor tilgang til
   lista er hentet på nytt. En forespørsel henter lista selv når løkka ikke har gått, når
-  personen ikke står i den, og når den er eldre enn 72 timer, og de to siste høyst hvert halve
-  minutt per prosjekt. Svarer Catenda bare for noen av teamene, gjelder svarene for dem straks.
+  personen ikke står i den, og når den er eldre enn 72 timer. Det nest siste skjer høyst hvert
+  halve minutt per person, og det siste høyst hvert halve minutt per prosjekt. Svarer Catenda bare for noen av teamene, gjelder svarene for dem straks.
   Endres koblingen til Catenda-prosjektet, slettes lista, og ingen part slipper inn før
   Catenda har svart for alle teamene. Leserollen følger ikke lista.
 - **En inaktiv kontrakt** (DL-U17 punkt 10): `koe.projects.is_active` er 0, og koblingen til Catenda
@@ -76,7 +76,8 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   bort pakkene i et prosjekt der aktøren er i et TE-team. `koe_api.godkjenner_i_pakken`
   kjører som samme bruker, så en pakke som er lukket, vises som lukket for godkjenneren. TE-teamene
   leses fra lista med `koe_api.teamtilhoerighet` og `@godkjenner`, også med leserollen og uten
-  medlemskap i prosjektet. Har Catenda aldri svart for et av dem, gir inngangen 503.
+  medlemskap i prosjektet. Har Catenda aldri svart for et av dem, gir inngangen 503. Medlemslisten
+  gjøres fersk først, fordi godkjenneren må være medlem når pakken godkjennes.
 - **Serverstemplede felt.** En kommando har ingen aktør, ID eller tidspunkt.
   Kroppen avvises med ukjente felt, og kjernens skjema avviser ukjente felt i
   kommandoen. Aktøren er `app_users.id` fra sesjonen.

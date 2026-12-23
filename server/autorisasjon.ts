@@ -651,7 +651,9 @@ async function kontraktsside(
  * Hvorfor aktøren ikke kan godkjenne i prosjektet, eller `null` når hen kan: prosjektet er
  * ukjent, eller aktøren står i et av prosjektets team for totalentreprenøren i den siste lista,
  * også med leserollen og uten medlemskap i prosjektet (kravet 20.10 i #831, punkt 1). Når Catenda
- * ikke svarer, gjelder lista som for partene (DL-U21). Et oppslag som feiler, kaster.
+ * ikke svarer, gjelder lista som for partene (DL-U21). Medlemslisten gjøres fersk først, fordi
+ * basen krever at godkjenneren er medlem (GFK-U34 punkt 3), og feiler det, gjelder den lagrede
+ * (DL-U17 punkt 8). Et oppslag som feiler, kaster.
  */
 export async function hindringForGodkjenner(
   db: Pool,
@@ -662,6 +664,7 @@ export async function hindringForGodkjenner(
   const oppsett = await lesKobling(db, prosjektId);
   // Godkjenneren leser og godkjenner bare når kontrakten er aktiv, også uten medlemskap (GFK-U9).
   if (!oppsett?.kontraktAktiv) return 'ukjent_prosjekt';
+  await oppdaterMedlemslisten(db, catenda, prosjektId, oppsett.catendaProsjekt);
   const { treff } = await teamtilhoerighet(
     db,
     catenda,

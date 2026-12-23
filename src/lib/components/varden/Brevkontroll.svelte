@@ -160,6 +160,7 @@
   );
   const avvisning = $derived.by(() => {
     if (nummerEndret) return SENDEFEIL.nyttNummer;
+    if (kjernesak.sendeavvisning?.teamhindring) return kjernesak.sendeavvisning.teamhindring;
     if (avvisningsstatus !== undefined && avvisningsstatus >= 500) return SENDEFEIL.serverfeil;
     return null;
   });

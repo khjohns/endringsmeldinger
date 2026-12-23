@@ -15,7 +15,12 @@ import {
   type Prosjekttilgang,
 } from '../autorisasjon.ts';
 import { CatendaAvvisning, CatendaOppsettfeil, CatendaUtilgjengelig } from '../catenda.ts';
-import { ELDSTE_LISTE_S, hentNesteTeamliste, startTeamhenting } from '../teamliste.ts';
+import {
+  ELDSTE_LISTE_S,
+  hentNesteTeamliste,
+  startTeamhenting,
+  teamtilhoerighet,
+} from '../teamliste.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { settInn } from './sqlserver_migrert.ts';
 import {
@@ -89,6 +94,32 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       oppsett: { catendaProsjekt, kontraktAktiv: true },
       medlemskap: { rolle: 'member', leserolle: false, subjekt: catendaId(bruker.subjekt)! },
     } satisfies Prosjekttilgang);
+  /** Oppslaget for forfatteren av en topic. */
+  const endelig = ({ id }: Pick<Testbruker, 'id'>) =>
+    teamtilhoerighet(
+      db(),
+      catenda,
+      id,
+      { prosjekt: o.prosjekt.id, catendaProsjekt },
+      { endelig: true }
+    );
+  /** Et medlem av prosjektet ingen har slått opp før. */
+  const nyttMedlem = async (): Promise<Testbruker> => {
+    const id = randomUUID();
+    const subjekt = catendaId(randomUUID())!;
+    const r = () => o.datalag.base.pool.request();
+    await settInn(r, 'app_users', { id, name: 'Testbruker' });
+    await settInn(r, 'app_project_memberships', {
+      project_id: o.prosjekt.id,
+      user_id: id,
+      catenda_subject: subjekt,
+      display_name: 'Testbruker',
+      role: 'member',
+      viewer_override: false,
+      active: true,
+    });
+    return { ...o.utenTeam, id, subjekt };
+  };
   const utfall = async (bruker: Testbruker) => {
     try {
       const { rolle, teamId } = await siden(bruker);
@@ -171,7 +202,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       nede = new CatendaUtilgjengelig('Catenda svarte ikke');
       await etter(ELDSTE_LISTE_S - 60);
       expect(await utfall(o.te)).toBe(`TE ${teTeam}`);
-      await etter(61);
+      await etter(60);
       expect(await utfall(o.te)).toBe(503);
     });
 
@@ -326,6 +357,48 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       nede = new CatendaUtilgjengelig('Catenda svarte ikke');
       await etter(8 * 60);
       expect(await utfall(o.utenTeam)).toBe(`TE ${teTeam}`);
+    });
+
+    // Codex av #3416: bremsen gjaldt prosjektet, så hentingen for en annen stoppet oppslaget.
+    it('TL-11: en som er lagt til rett etter en henting, får tilgang med en gang', async () => {
+      const nyKollega = await nyttMedlem();
+      svar[teTeam] = [o.te.subjekt, nyKollega.subjekt];
+      expect(await utfall(nyKollega)).toBe(`TE ${teTeam}`);
+    });
+
+    it('TL-11: et endelig oppslag spør Catenda også når personen nettopp er slått opp', async () => {
+      const forfatter = await nyttMedlem();
+      expect(await utfall(forfatter)).toBe(403);
+      svar[teTeam] = [o.te.subjekt, forfatter.subjekt];
+      expect(await utfall(forfatter)).toBe(403);
+      expect((await endelig(forfatter)).treff).toEqual([['TE', teTeam]]);
+    });
+
+    // Codex av #3416: det endelige utfallet for en topic kunne bygge på et svar fra før endringen.
+    it('TL-11: et endelig oppslag deler ikke en henting som begynte før personen ble lagt til', async () => {
+      const forfatter = await nyttMedlem();
+      await etter(300);
+      let slipp!: () => void;
+      const venter = new Promise<void>((ok) => (slipp = ok));
+      let startet = 0;
+      const eldre = hentNesteTeamliste(db(), {
+        async teammedlemmer(_prosjekt, teamId) {
+          const foerEndringen = new Set(svar[teamId] as string[]);
+          startet++;
+          await venter;
+          return foerEndringen;
+        },
+      });
+      try {
+        await vi.waitFor(() => expect(startet).toBe(3));
+        svar[teTeam] = [o.te.subjekt, forfatter.subjekt];
+        const oppslag = endelig(forfatter);
+        await vi.waitFor(() => expect(kallene).toHaveLength(3));
+        expect((await oppslag).treff).toEqual([['TE', teTeam]]);
+      } finally {
+        slipp();
+        await eldre;
+      }
     });
 
     it('en som ikke står i et team, utløser ikke et oppslag for hvert kall', async () => {

@@ -135,13 +135,17 @@ const USIKKERT = usikkertUtfall('brevet ble lagret', 'det lagres ikke to ganger'
 const IKKE_LASTET = 'Brevet er lagret, men saken kunne ikke lastes på nytt.';
 const KAN_VAERE_UTDATERT = 'Saken som vises, kan være utdatert, og den kunne ikke lastes på nytt.';
 
-/** HTTP-statusen når serveren bekrefter at forsøket ble avvist. */
+/** Når serveren bekrefter at forsøket ble avvist. */
 export interface Sendeavvisning {
   status: number;
+  /** Forklaringen når lista over teamene hindret sendingen (DL-U21). */
+  teamhindring?: string;
 }
 
 export function sendeavvisningFra(feil: unknown): Sendeavvisning | null {
-  return feil instanceof ApiError && !erUsikkertUtfall(feil) ? { status: feil.status } : null;
+  return feil instanceof ApiError && !erUsikkertUtfall(feil)
+    ? { status: feil.status, teamhindring: teamhindring(feil) ?? undefined }
+    : null;
 }
 
 /**

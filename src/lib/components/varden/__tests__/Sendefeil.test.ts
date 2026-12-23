@@ -104,6 +104,20 @@ describe('sendefeil i et eksisterende brev (#2188, E-2)', () => {
     expect(kjernesak.ventende).toBeNull();
   });
 
+  // Kilde: DL-U21 punkt 2, og «Brukeren får vite at Catenda ikke svarer» i #3282.
+  it('hindrer lista over teamene sendingen, står forklaringen fra serveren, ikke at feilen er hos oss', async () => {
+    const forklaring =
+      'Løsningen har ikke fått svar fra Catenda på over 72 timer. Haster det å varsle, må du gjøre det på en annen måte.';
+    const { kjernesak, melding } = await sendeforsok(
+      new ApiError(503, forklaring, { error: 'CONTRACT_ACCESS_UNAVAILABLE' })
+    );
+    expect(melding).toHaveTextContent('Brevet ble ikke sendt');
+    expect(melding).toHaveTextContent(forklaring);
+    expect(melding).not.toHaveTextContent('Beklager, det oppstod en feil hos oss.');
+    expect(melding).not.toHaveTextContent('Prøv igjen om litt.');
+    expect(kjernesak.ventende).toBeNull();
+  });
+
   it('409 med nytt nummer ber avsenderen kontrollere brevet på nytt (LV-U46)', async () => {
     const { melding } = await sendeforsok(
       new ApiError(409, 'Intern nummerkonflikt.', { error: 'LOEPENUMMER_TATT' }),

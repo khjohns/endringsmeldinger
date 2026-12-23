@@ -350,4 +350,13 @@ describe('rapportsiden (BF-53)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Prøv igjen' }));
     expect(onproevIgjen).toHaveBeenCalledOnce();
   });
+
+  // Codex av #3416: spørringen beholdt rapporten, så verken feilen eller forklaringen sto på siden.
+  it('hindrer lista over teamene en ny henting, står forklaringen i stedet for den forrige rapporten (DL-U21 punkt 2)', () => {
+    const teamhindring = 'Løsningen har ikke fått svar fra Catenda på over 72 timer.';
+    vis({ feil: true, teamhindring });
+    expect(screen.getByText(teamhindring)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Summene for prosjektet' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Last ned/ })).toBeNull();
+  });
 });

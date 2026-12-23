@@ -19,7 +19,7 @@ const POLLEINTERVALL_MS = 10_000;
 const HENTES_ETTER_S = 290;
 /** Så gammelt er forsøket når jobben ikke går, og da henter forespørselen lista selv. */
 const JOBBEN_STAAR_ETTER_S = HENTES_ETTER_S + 70;
-/** Så lenge gjelder svaret for en som ikke står i lista, før Catenda spørres igjen. */
+/** Så lenge gjelder svaret for en som ikke står i lista, før Catenda spørres igjen for personen. */
 const MELLOM_OPPSLAG_S = 30;
 /** Den eldste lista partene kan bruke (DL-U21 punkt 2). */
 export const ELDSTE_LISTE_S = 72 * 3600;
@@ -129,22 +129,27 @@ async function hentOgLagre(
 
 const hentinger = new DeltHenting<Hentingsutfall>();
 
-/** Henter og lagrer lista for prosjektet. En feil er logget, og kastes ikke. */
+/**
+ * Henter og lagrer lista for prosjektet. En feil er logget, og kastes ikke. Med `delt` kan svaret
+ * komme fra en henting som begynte før kallet.
+ */
 function hentTeamliste(
   db: Pool,
   catenda: Teamoppslag,
   kobling: Kobling,
-  team: readonly string[]
+  team: readonly string[],
+  delt = true
 ): Promise<Hentingsutfall> {
-  const noekkel = JSON.stringify([kobling.prosjekt, kobling.catendaProsjekt, [...team].sort()]);
-  return hentinger.hent(db, noekkel, () =>
+  const hent = () =>
     hentOgLagre(db, catenda, kobling, team).catch((feil: unknown) => {
       loggFeil('Lista over teamene kunne ikke lagres', oversett(feil), 'error', {
         prosjekt_id: kobling.prosjekt,
       });
       return 'ikke_lagret' as const;
-    })
-  ).henting;
+    });
+  if (!delt) return hent();
+  const noekkel = JSON.stringify([kobling.prosjekt, kobling.catendaProsjekt, [...team].sort()]);
+  return hentinger.hent(db, noekkel, hent).henting;
 }
 
 interface Tilstand {
@@ -189,6 +194,9 @@ async function les(db: Pool, aktor: string, prosjekt: string, godkjenner: boolea
   };
 }
 
+/** Når Catenda sist ble spurt fordi aktøren ikke sto i lista, per prosjekt og aktør. */
+const sisteOppslag = new Map<string, number>();
+
 const aldersvarsel = lagAldersvarsel('Lista over teamene fra Catenda er utdatert');
 
 /**
@@ -196,9 +204,10 @@ const aldersvarsel = lagAldersvarsel('Lista over teamene fra Catenda er utdatert
  * part uten aktivt medlemskap eller med leserollen.
  *
  * Lista hentes først når jobben ikke har gått, når driften har registrert et nytt team, og når
- * aktøren ikke står i den eller den er for gammel. De to siste prøves høyst én gang per
- * `MELLOM_OPPSLAG_S` for prosjektet, så én person ikke kan utløse et oppslag per kall. Med
- * `endelig` hentes lista alltid når aktøren ikke står i den, fordi kalleren ikke prøver igjen.
+ * aktøren ikke står i den eller den er for gammel. De to siste prøves når det siste forsøket er
+ * minst `MELLOM_OPPSLAG_S` gammelt. En part som ikke står i lista, utløser også et oppslag når
+ * det ikke er gjort ett for hen i samme tid (TL-11). Med `endelig` hentes lista alltid når aktøren
+ * ikke står i den, og i en egen henting, fordi kalleren ikke prøver igjen.
  *
  * @throws TeamtilhoerighetUkjent når lista er eldre enn 72 timer eller aldri er hentet, og når en
  * part ikke står i den og Catenda ikke svarte for alle teamene. For en godkjenner gjelder det
@@ -215,17 +224,25 @@ export async function teamtilhoerighet(
   let lest = await les(db, aktor, prosjekt, godkjenner);
   const alle = [...lest.team.TE, ...lest.team.BH];
   if (!alle.length) return lest;
-  const forGammel = ({ alder }: Lest) => alder === null || alder > ELDSTE_LISTE_S;
+  const forGammel = ({ alder }: Lest) => alder === null || alder >= ELDSTE_LISTE_S;
   const { forsoekt } = lest;
-  const uavklart = !lest.treff.length || forGammel(lest);
+  const utenTreff = !lest.treff.length;
+  const oppslag = JSON.stringify([prosjekt, aktor]);
+  const naa = Date.now();
+  const foersteOppslag =
+    utenTreff &&
+    !godkjenner &&
+    naa - (sisteOppslag.get(oppslag) ?? -Infinity) >= MELLOM_OPPSLAG_S * 1000;
   let hentet = true;
   if (
     forsoekt === null ||
     forsoekt > JOBBEN_STAAR_ETTER_S ||
     lest.nyttTeam ||
-    (uavklart && (endelig || forsoekt >= MELLOM_OPPSLAG_S))
+    foersteOppslag ||
+    ((utenTreff || forGammel(lest)) && (endelig || forsoekt >= MELLOM_OPPSLAG_S))
   ) {
-    hentet = (await hentTeamliste(db, catenda, kobling, alle)) === 'hentet';
+    if (utenTreff) sisteOppslag.set(oppslag, naa);
+    hentet = (await hentTeamliste(db, catenda, kobling, alle, !endelig)) === 'hentet';
     lest = await les(db, aktor, prosjekt, godkjenner);
   }
   if (lest.alder !== null) aldersvarsel(prosjekt, lest.alder, VARSEL_OM_ALDER_S);
