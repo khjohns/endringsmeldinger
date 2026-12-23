@@ -71,6 +71,7 @@ import {
 import type {
   Avslutning,
   Bakover,
+  Bortfall,
   Element,
   GjaldtVedSvaret,
   Henvisning,
@@ -176,7 +177,7 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
   const uten = new Map<string, { hendelse: string; grunn: string }>();
   const utenforRekken = new Set<string>();
   const avslutninger: Avslutning[] = [];
-  const falt = new Map<string, Avslutning>();
+  const falt = new Map<string, Bortfall>();
   const sendtSammeDag: Utledning['sendtSammeDag'] = [];
   const konflikter: Utledning['begrensninger'] = [];
   const dokumenter: Dokument[] = [];
@@ -206,7 +207,7 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
     const harVirkning = (id: string) => !uten.has(id) && !dokumentasjon.has(id);
     const nye = avslutningeneI(h.dokument, foer, harVirkning);
     for (const [id, a] of bortfalletVed(h.dokument, foer, nye, avslutninger, harVirkning, samme))
-      falt.set(id, a);
+      falt.set(id, { ...a, versjon: h.versjon });
     avslutninger.push(...nye);
   }
   const u = utledSporene(journal, regler, uten, utenforRekken, falt);
@@ -235,7 +236,7 @@ function utledSporene(
   regler: Regelsett,
   uten: Map<string, { hendelse: string; grunn: string }>,
   utenforRekken: ReadonlySet<string>,
-  falt: ReadonlyMap<string, Avslutning>
+  falt: ReadonlyMap<string, Bortfall>
 ): Utledning {
   const begrensninger: Utledning['begrensninger'] = [];
   const spor = tommeSpor();
@@ -391,6 +392,11 @@ function utledSporene(
     begrensninger.push({ hendelse: plass.get(id)?.hendelse ?? id, grunn });
   const bakover: Bakover = (fra, til) =>
     (plass.get(til)?.versjon ?? Infinity) < (plass.get(fra)?.versjon ?? -Infinity);
+  // OV-U144: et svar kontrolleres mot det som sto da det ble skrevet, også når noe av det senere
+  // falt bort, og ikke mot det som var falt bort før det.
+  const stod: Bakover = (fra, til) =>
+    bakover(fra, til) &&
+    (falt.get(til)?.versjon ?? Infinity) >= (plass.get(fra)?.versjon ?? Infinity);
   for (const id of dobbelt) ugyldig(id, 'to elementer i saken har samme ID');
   const dokumenter = new Map(
     journal.flatMap((h) => (h.art === 'dokument' ? [[h.id, h.dokument] as const] : []))
@@ -461,7 +467,7 @@ function utledSporene(
     spor,
     varsler,
     besvart,
-    bakover,
+    stod,
     gjaldtVedSvaret,
     regler,
     ugyldig

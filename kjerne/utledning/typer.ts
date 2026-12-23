@@ -116,6 +116,11 @@ export interface Avslutning {
   spor: Spor;
 }
 
+/** Det et element falt bort ved, og saksversjonen det falt bort i. */
+export interface Bortfall extends Avslutning {
+  versjon: number;
+}
+
 export interface Sporutledning {
   krav: Krav[];
   /**
@@ -282,7 +287,7 @@ export interface Utledning {
    */
   bortfalt: Record<Spor, Sporutledning>;
   /** Trekket eller aksepten hvert element i `bortfalt` falt bort ved, etter ID-en. */
-  bortfall: Record<string, Avslutning>;
+  bortfall: Record<string, Bortfall>;
   /**
    * GR-U7: byggherren har godkjent forholdet uten virksom preklusjon etter
    * § 32.2, eller frafalt pålegget, etter brevet eller enigheten om det. Venter en ny

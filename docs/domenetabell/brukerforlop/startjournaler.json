@@ -14569,7 +14569,7 @@
             "TE finner «Oppgi datoen» ved varselet i tråden, ser skjemaet med varselet det gjelder og at datoen ikke er oppgitt, og ser brevet før sending.",
             "TE ser at forklaringen er valgfri og står i brevet under den faste teksten.",
             "TE ser i kvitteringen hvilken dato som står i saken.",
-            "TE ser at datoen også kan oppgis når saken er lukket, og at det ikke endrer utfallet."
+            "TE ser at datoen også kan oppgis når saken er avsluttet, og at det ikke endrer utfallet."
           ],
           "neste": {
             "part": "TE",
@@ -17920,8 +17920,8 @@
     },
     {
       "id": "BF-48E",
-      "tittel": "Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak",
-      "brukerhistorie": "BH har avslått forholdet, og TE har godtatt svaret, så saken er lukket. TE oppgir datoen TE ble klar over at økte utgifter etter punkt 34.1.3 annet ledd ville påløpe, i et eget brev. Brevet godtas, saken står lukket, utfallet endres ikke, og BH kan ta stilling til datoen i et innlegg.",
+      "tittel": "Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak",
+      "brukerhistorie": "BH har avslått forholdet, og TE har godtatt svaret, så saken er avsluttet. TE oppgir datoen TE ble klar over at økte utgifter etter punkt 34.1.3 annet ledd ville påløpe, i et eget brev. Brevet godtas, saken er fortsatt avsluttet, utfallet endres ikke, og BH kan ta stilling til datoen i et innlegg.",
       "aktoerer": {
         "TE": {
           "aktor_id": "te",
@@ -17936,10 +17936,10 @@
       "kontrollpunkter": [
         {
           "id": "saken-er-lukket",
-          "beskrivelse": "TE har godtatt avslaget på forholdet, og saken er lukket. TE har ikke oppgitt datoen.",
+          "beskrivelse": "TE har godtatt avslaget på forholdet, og saken er avsluttet. TE har ikke oppgitt datoen.",
           "versjon": 5,
           "forstaaelse": [
-            "TE finner «Oppgi datoen» ved varselet i den lukkede saken, og skjemaet sier at saken står lukket og at brevet ikke endrer utfallet."
+            "TE finner «Oppgi datoen» ved varselet i den avsluttede saken, og skjemaet sier at brevet ikke endrer utfallet."
           ],
           "neste": {
             "part": "TE",
@@ -17948,10 +17948,10 @@
         },
         {
           "id": "datoen-er-oppgitt-i-en-lukket-sak",
-          "beskrivelse": "TE har oppgitt 28.09.2026 i brev 5, og saken står lukket.",
+          "beskrivelse": "TE har oppgitt 28.09.2026 i brev 5, og saken er fortsatt avsluttet.",
           "versjon": 6,
           "forstaaelse": [
-            "TE ser i kvitteringen, og BH ved varselet, at datoen er oppgitt, at saken står lukket og at utfallet ikke endres. BH kan ta stilling til datoen i et innlegg."
+            "TE ser i kvitteringen, og BH ved varselet, at datoen er oppgitt, og at utfallet ikke endres. BH kan ta stilling til datoen i et innlegg."
           ],
           "neste": null
         }
@@ -17969,7 +17969,7 @@
           "refererer_til_event_id": null,
           "format": 1,
           "data": {
-            "sakstittel": "Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak",
+            "sakstittel": "Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak",
             "sakstype": "krav_om_endringsordre"
           }
         },
@@ -18079,7 +18079,7 @@
               "sak": {
                 "etikett": "Sak",
                 "verdier": [
-                  "KOE-17 Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak"
+                  "KOE-17 Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak"
                 ]
               },
               "brev": {
@@ -18412,7 +18412,7 @@
               "sak": {
                 "etikett": "Sak",
                 "verdier": [
-                  "KOE-17 Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak"
+                  "KOE-17 Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak"
                 ]
               },
               "brev": {
@@ -18569,7 +18569,7 @@
               "sak": {
                 "etikett": "Sak",
                 "verdier": [
-                  "KOE-17 Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en lukket sak"
+                  "KOE-17 Totalentreprenøren oppgir datoen utgiftene etter punkt 34.1.3 ble kjent, i en avsluttet sak"
                 ]
               },
               "brev": {
@@ -21712,10 +21712,10 @@
         },
         {
           "id": "datoen-er-rettet-i-en-lukket-sak",
-          "beskrivelse": "Variant E: saken er lukket etter GR-U27, og TE har rettet varseldatoen til 09.10.2026.",
+          "beskrivelse": "Variant E: saken er avsluttet etter OV-U144, og TE har rettet varseldatoen til 09.10.2026.",
           "versjon": 23,
           "forstaaelse": [
-            "TE ser at rettingen godtas i en lukket sak, og at utfallet ikke endres."
+            "TE ser at rettingen godtas i en avsluttet sak, og at utfallet ikke endres."
           ],
           "neste": null,
           "klokke": "2026-10-26T08:13:00.000Z"

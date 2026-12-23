@@ -36,6 +36,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   // OV-U144 punkt 2–4 og OV-U146: trekket eller aksepten noe er falt bort ved, og det som er falt bort.
   ['Avslutning', 'relasjon', 'utsagn spor', [BORTFALLET, ...AVSLUTNINGENS_SPOR]],
   ['Avslutning', 'utsagn', 'art sendt', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
+  // Et svar kontrolleres mot det som sto da det ble skrevet.
+  ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.stod']],
   ['Sporelement', 'relasjon', 'id dokument spor', [BORTFALLET]],
   ['Sporelement', 'utsagn', 'erKrav', [BORTFALLET]],
   // Et nytt krav regnes ikke av det som er falt bort: betegnelsene og fristene brukes ikke på nytt

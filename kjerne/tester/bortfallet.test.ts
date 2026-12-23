@@ -3,12 +3,33 @@
  * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md`.
  */
 
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
+import type { Kravspor, Spor } from '../typer.ts';
 import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe, kanInngaaIEo, venterPaaSvar } from '../utledning/predikater.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
+import { enighetenVises } from '../utledning/slikdenvises.ts';
+import { forseringKanVelges } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, PAABEROPELSE, sak, sakMedKrav, svar, tilbud } from './brevsak.ts';
+import { SOM_BREV } from './brevet.ts';
+import {
+  type Data,
+  FRISTKRAV,
+  inngaarIEndringsordre,
+  INNLEGGET,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  sakMedKrav,
+  svar,
+  tilbud,
+  VEDERLAG_DELVIS,
+} from './brevsak.ts';
+import { medKravpostIder } from './klient.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -18,9 +39,9 @@ const vederlagskravet = (beloep: number): Data => ({
   innhold: tilbud(beloep),
 });
 
-const svaretPaaForholdet = (s: Sak, resultat: 'avslaatt' | 'godkjent') => {
+const svaretPaaForholdet = (s: Sak, resultat: 'avslaatt' | 'godkjent', iTide = true) => {
   const { gjeldendeKrav: krav } = s.u().spor.forhold;
-  const v = { resultat, grunnlag_varslet_i_tide: true };
+  const v = { resultat, grunnlag_varslet_i_tide: iTide };
   return svar(
     'forhold',
     krav!.id,
@@ -29,22 +50,67 @@ const svaretPaaForholdet = (s: Sak, resultat: 'avslaatt' | 'godkjent') => {
   );
 };
 
-/** Vederlagskravet på 125 000 kr og fristkravet er sendt, og avslaget på forholdet er godtatt. */
-function medGodtattAvslag(): Sak {
+/** Svaret på det gjeldende kravet i sporet, med resultatet kjernen regner ut. */
+function svaretPaaKravet(s: Sak, spor: Kravspor, vurderinger: Data): Data {
+  const u = s.u();
+  const krav = u.spor[spor].gjeldendeKrav!;
+  const v = medFristen(medKravpostIder(vurderinger, krav));
+  return svar(
+    spor,
+    krav.id,
+    v,
+    regnUtSvar(spor, v, { krav, paaberopelse: u.spor.forhold.gjeldendeKrav }, KJERNE.regler)
+  );
+}
+
+const aksepten = (s: Sak, spor: Spor, svaret = s.u().spor[spor].sisteSvar!.id): Data => ({
+  type: 'aksept',
+  spor,
+  svar: svaret,
+  regelversjon: KJERNE.regler.versjon,
+});
+
+/** Brevet er sendt utenfor løsningen den `dag`. oktober og lagt til. */
+const lagtTil = (kommando: Data, dag: number): Data => ({
+  ...kommando,
+  ...SOM_BREV,
+  sendt: `2026-10-${String(dag).padStart(2, '0')}`,
+  dokumentasjon: [randomUUID()],
+});
+
+/** Dagen går uten at noe i sporene endres. */
+const enDagTil = (s: Sak) =>
+  s.send('TE', { ...INNLEGGET, gjelder: s.u().journal.find((h) => h.art === 'dokument')!.id });
+
+/**
+ * Påberopelsen 2., vederlagskravet på 125 000 kr 3. og fristkravet 4. oktober. Byggherren avslår
+ * forholdet 5. oktober.
+ */
+function medAvslag(): Sak {
   const s = sakMedKrav();
   s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt')] });
-  s.send('TE', {
-    type: 'aksept',
-    spor: 'forhold',
-    svar: s.u().spor.forhold.gjeldendeSvar!.id,
-    regelversjon: KJERNE.regler.versjon,
-  });
+  return s;
+}
+
+/** Kravene i sporet: de som står, og de som er falt bort. */
+const kravene = (s: Sak, spor: Spor): { staar: string[]; bortfalt: string[] } => {
+  const u = s.u();
+  return {
+    staar: u.spor[spor].krav.map((k) => k.id),
+    bortfalt: u.bortfalt[spor].krav.map((k) => k.id),
+  };
+};
+
+/** Vederlagskravet på 125 000 kr og fristkravet er sendt, og avslaget på forholdet er godtatt. */
+function medGodtattAvslag(): Sak {
+  const s = medAvslag();
+  s.send('TE', aksepten(s, 'forhold'));
   expect(avsluttetAvTe(s.u()), 'forutsetning: saken er avsluttet').toBe(true);
   return s;
 }
 
 describe('saken tas opp igjen etter et godtatt avslag eller et trekk (OV-U144)', () => {
-  it('SL-01, SL-05: forholdet påberopes på nytt i samme sak, og bare det nye kravet gjelder', () => {
+  it('SL-01, SL-02, SL-05, SL-07: forholdet påberopes på nytt i samme sak, og bare det nye kravet gjelder', () => {
     const s = medGodtattAvslag();
     expect(s.avvist('TE', vederlagskravet(300000)), 'før påberopelsen').toBe('FORHOLD_AVVIST');
     s.send('TE', PAABEROPELSE);
@@ -56,6 +122,11 @@ describe('saken tas opp igjen etter et godtatt avslag eller et trekk (OV-U144)',
     expect(u.spor.forhold.krav).toHaveLength(1);
     expect(u.spor.vederlag.krav).toHaveLength(1);
     expect([venterPaaSvar(u, 'forhold'), venterPaaSvar(u, 'vederlag')]).toEqual([true, true]);
+    const [falt] = u.bortfalt.vederlag.krav;
+    expect(u.bortfall[falt.id], 'aksepten med datoen').toMatchObject({
+      art: 'aksept',
+      sendt: '2026-10-06',
+    });
   });
 
   it('SL-04: en trukket påberopelse kan påberopes på nytt i saken', () => {
@@ -100,5 +171,189 @@ describe('saken tas opp igjen etter et godtatt avslag eller et trekk (OV-U144)',
     expect(s.avvist('BH', brevet), 'kontrollsak: før trekket').toBeNull();
     s.send('TE', { type: 'trekk', spor: 'forhold' });
     expect(s.avvist('BH', brevet)).toBe('KRAV_TRUKKET');
+  });
+});
+
+describe('aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 punkt 1)', () => {
+  it('SL-03: et krav sendt en senere dag enn aksepten står og venter på svar', () => {
+    const s = medAvslag();
+    enDagTil(s);
+    s.send('TE', vederlagskravet(300000)); // 7. oktober
+    const nytt = s.krav('vederlag');
+    s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
+    const u = s.u();
+    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+    expect(u.utenVirkning).toEqual([]);
+    expect(kravene(s, 'vederlag').staar).toEqual([nytt]);
+    expect(kravene(s, 'frist').staar, 'fristkravet er sendt før aksepten').toEqual([]);
+    expect(venterPaaSvar(u, 'vederlag')).toBe(true);
+    expect(avsluttetAvTe(u)).toBe(false);
+  });
+
+  it('SL-08: et krav sendt samme dag som aksepten faller bort', () => {
+    const s = medAvslag();
+    s.send('TE', vederlagskravet(300000)); // 6. oktober
+    s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
+    expect(kravene(s, 'vederlag').staar).toEqual([]);
+    expect(avsluttetAvTe(s.u())).toBe(true);
+  });
+
+  it('SL-09: datoen for aksepten teller, ikke dagen den legges til', () => {
+    const s = medAvslag();
+    enDagTil(s);
+    s.send('TE', lagtTil(aksepten(s, 'forhold'), 6)); // lagt til 7. oktober
+    s.send('TE', lagtTil(vederlagskravet(300000), 7));
+    expect(kravene(s, 'vederlag').staar).toHaveLength(1);
+    expect(avsluttetAvTe(s.u())).toBe(false);
+  });
+
+  it.each([
+    ['SL-10: sendt før aksepten, er kravet registrert og falt bort', 5, false],
+    ['SL-11: sendt etter aksepten, står kravet og venter på svar', 7, true],
+  ])('et krav lagt til etter aksepten. %s', (_navn, dag, staar) => {
+    const s = medAvslag();
+    s.send('TE', aksepten(s, 'forhold')); // 6. oktober
+    for (let i = 0; i < 2; i++) enDagTil(s);
+    s.send('TE', lagtTil(vederlagskravet(300000), dag));
+    const u = s.u();
+    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+    expect(u.utenVirkning).toEqual([]);
+    expect(kravene(s, 'vederlag').staar).toHaveLength(staar ? 1 : 0);
+    expect(kravene(s, 'vederlag').bortfalt).toHaveLength(staar ? 1 : 2);
+    expect([venterPaaSvar(u, 'vederlag'), avsluttetAvTe(u)]).toEqual([staar, !staar]);
+  });
+
+  it('SL-12: har byggherren svart på forholdet på nytt etter aksepten, faller ingen krav bort', () => {
+    const s = medAvslag();
+    const avslaget = s.u().spor.forhold.sisteSvar!.id;
+    enDagTil(s);
+    s.send('BH', {
+      type: 'revisjon',
+      erstatter: avslaget,
+      svar: svaretPaaForholdet(s, 'godkjent'),
+    });
+    s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0])] });
+    const foer = s.u();
+    s.send('TE', lagtTil(aksepten(s, 'forhold', avslaget), 6));
+    const u = s.u();
+    expect(u.utenVirkning).toEqual([]);
+    expect(u.bortfall).toEqual({});
+    for (const spor of ['vederlag', 'frist'] as const)
+      expect(u.spor[spor].gjeldendeKrav).toEqual(foer.spor[spor].gjeldendeKrav);
+    expect([u.forholdAvvist, u.forholdAvklart]).toEqual([false, true]);
+    expect(u.spor.vederlag.gjeldendeSvar).toEqual(foer.spor.vederlag.gjeldendeSvar);
+  });
+
+  it('SL-25: har byggherren bare svart på vederlagskravet, står det med svaret, og fristkravet faller bort', () => {
+    const s = medAvslag();
+    enDagTil(s);
+    s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0])] });
+    const vederlaget = s.krav('vederlag');
+    s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
+    const u = s.u();
+    expect(kravene(s, 'vederlag').staar).toEqual([vederlaget]);
+    expect(u.spor.vederlag.gjeldendeSvar).not.toBeNull();
+    expect(kravene(s, 'frist')).toMatchObject({ staar: [], bortfalt: [expect.any(String)] });
+  });
+
+  it('SL-15: er endringsordren sendt, avvises aksepten og kan bare legges til som dokumentasjon', () => {
+    const s = medAvslag();
+    inngaarIEndringsordre(s);
+    enDagTil(s);
+    expect(s.avvist('TE', lagtTil(aksepten(s, 'forhold'), 6))).toBe('INNGAAR_I_ENDRINGSORDRE');
+    s.send('TE', lagtTil({ type: 'registrert_brev' }, 6));
+    const u = s.u();
+    expect([u.forstaatt, u.forholdAvvist, avsluttetAvTe(u)]).toEqual([true, false, false]);
+    expect(kravene(s, 'vederlag').staar).toHaveLength(1);
+  });
+});
+
+describe('saken er tatt opp igjen (OV-U144 punkt 1 og 3)', () => {
+  it('SL-06, SL-16: den kan tas med i en endringsordre, og da er den sperret', () => {
+    const s = medGodtattAvslag();
+    s.send('TE', PAABEROPELSE);
+    expect(kanInngaaIEo(s.u())).toBe(true);
+    expect(s.avvist('TE', vederlagskravet(300000)), 'kontrollsak').toBeNull();
+    inngaarIEndringsordre(s);
+    for (const kommando of [PAABEROPELSE, vederlagskravet(300000)])
+      expect(s.avvist('TE', kommando)).toBe('INNGAAR_I_ENDRINGSORDRE');
+  });
+
+  it('SL-18: totalentreprenøren kan velge forsering på grunnlag av det nye avslaget', () => {
+    const s = medGodtattAvslag();
+    s.send('TE', PAABEROPELSE);
+    // Varselbrevet i `FRISTKRAV` står alt i saken. Henvisningen til det er spørsmål 39 i #3326.
+    const { varsel: _, ...utenVarsel } = FRISTKRAV;
+    s.send('TE', utenVarsel);
+    expect(forseringKanVelges(s.u()), 'kontrollsak: før det nye avslaget').toBe(false);
+    const avslaget = {
+      frist_varsel_ok: true,
+      spesifisert_krav_ok: true,
+      vilkar_oppfylt: false,
+      dager: 0,
+    };
+    s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'frist', avslaget)] });
+    expect(forseringKanVelges(s.u())).toBe(true);
+  });
+
+  it('SL-20: enigheten om vederlaget får ikke virkning igjen', () => {
+    const s = medAvslag();
+    s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0])] });
+    s.send('TE', aksepten(s, 'vederlag'));
+    expect(s.u().spor.vederlag.enighet, 'forutsetning').not.toBeNull();
+    s.send('TE', aksepten(s, 'forhold'));
+    expect(enighetenVises(s.u(), 'vederlag')).toBe('uten_virkning');
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'godkjent')] });
+    const u = s.u();
+    expect(u.forholdAvklart).toBe(true);
+    expect([u.spor.vederlag.enighet, u.spor.vederlag.gjeldendeKrav]).toEqual([null, null]);
+  });
+
+  it('SL-24: byggherren tar stilling til det nye varselet, og den tidligere innsigelsen står ikke mot det', () => {
+    const s = sakMedKrav();
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt', false)] });
+    expect(innsigelseneFoer(sakenNaa(s.u()), 'forhold'), 'forutsetning').toHaveLength(1);
+    s.send('TE', aksepten(s, 'forhold'));
+    s.send('TE', PAABEROPELSE);
+    const u = s.u();
+    expect(innsigelseneFoer(sakenNaa(u), 'forhold')).toEqual([]);
+    expect(u.bortfalt.forhold.svar, 'innsigelsen kan vises').toHaveLength(1);
+    expect(handlinger(u, 'BH')).toContain('svare:forhold');
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'godkjent')] });
+    expect([s.u().forholdAvklart, s.u().preklusjonGodtatt]).toEqual([true, false]);
+  });
+});
+
+describe('trekket (OV-U144 punkt 2 og 3, OV-U123 punkt 3)', () => {
+  it('SL-21: et trekk i en e-post er dokumentasjon, og påberopelsen står', () => {
+    const s = sakMedKrav();
+    enDagTil(s);
+    s.rad('TE', {
+      utsagn: [{ id: randomUUID(), art: 'trekk', gjelder: s.krav('forhold') }],
+      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-05' }],
+      ...SOM_BREV,
+    });
+    const u = s.u();
+    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+    expect(paaberopelsenErTrukket(u)).toBe(false);
+    expect(u.bortfall).toEqual({});
+  });
+
+  it.each([
+    ['sendt før trekket, er kravet registrert og falt bort (DT-08, SL-10)', 5, null],
+    ['sendt etter trekket, må forholdet være påberopt på nytt først', 7, 'PAABEROPELSE_IKKE_SENDT'],
+  ])('et krav lagt til etter trekket av påberopelsen: %s', (_navn, dag, regel) => {
+    const s = sakMedKrav();
+    enDagTil(s);
+    s.send('TE', { type: 'trekk', spor: 'forhold' }); // 6. oktober
+    for (let i = 0; i < 2; i++) enDagTil(s);
+    const kravet = lagtTil(vederlagskravet(300000), dag);
+    expect(s.avvist('TE', kravet)).toBe(regel);
+    if (regel) return;
+    s.send('TE', kravet);
+    expect(s.u().utenVirkning).toEqual([]);
+    expect(kravene(s, 'vederlag')).toMatchObject({ staar: [], bortfalt: { length: 2 } });
+    expect(avsluttetAvTe(s.u())).toBe(true);
   });
 });
