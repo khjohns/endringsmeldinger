@@ -137,6 +137,10 @@ og hva du er usikker på.
 
 ## Svaret
 
+Er svaret postet som kommentar, er kommentaren leveransen, og verktøyøkta sender ingen melding
+til økta som bestilte (oppdragsgiver 22.12 og 23.12). Byggeøkta finner kommentaren selv
+([«I byggeøkta»](#i-byggeøkta)).
+
 **Bygging.** Verktøyøkta henter commitene fra klonen og kontrollerer endringen og sjekkene
 etter [gemini-skillen, «Kontrollen»](../gemini/SKILL.md#kontrollen). Verktøyøkta pusher
 grenen og åpner PR-en som utkast. Økta som bestilte byggingen, får lenken til utkastet
@@ -147,7 +151,7 @@ lenken og funnene på én linje hver. Da står svaret ikke to ganger i økta som
 når det leses og så i kallet som poster det. Økta gir agenten stien til svarfila, arten,
 nummeret, verktøyet med modellen og commiten.
 
-**Review** postes som kommentar i PR-en, og byggeøkta får en melding om det:
+**Review** postes som kommentar i PR-en:
 
 1. **Se etter tokener før svaret postes.** PR-en er like offentlig som repoet.
    `grep -c -E 'eyJ[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9_-]{20,}|ya29\.|_token\\?"[[:space:]]*:'`
@@ -161,23 +165,19 @@ nummeret, verktøyet med modellen og commiten.
 
    En kommentar tar høyst 65 536 tegn. Et lengre svar deles på flere kommentarer i
    rekkefølge, uten å kortes ned.
-3. **Meldingen** til byggeøkta er én linje: at reviewet av commiten er postet, med lenken,
-   og om commiten fortsatt er hodet i PR-en når kommentaren postes (#2675).
-
 **Sparring** om et issue postes som kommentar i issuet, med kontrollen for tokener i punkt 1
 først (oppdragsgiver 24.11). Kommentaren begynner med denne linja, og svaret følger ordrett:
 
 > **Ukontrollert sparring fra `<verktøy og modell>`.** Teksten er modellens egen. Økta som
 > spurte, kontrollerer det de er uenige om.
 
-Økta som spurte, får én linje med lenken. Sparring som ikke gjelder et issue, sendes ordrett i
+Sparring som ikke gjelder et issue, sendes ordrett i
 en melding. En melding tar høyst 64 KiB. Et svar som er for langt for én kommentar eller én
 melding, deles på flere i rekkefølge, uten noe tillegg.
 
-Er svaret postet som kommentar, er kommentaren leveransen, og meldingen er et varsel. Avvises
-`send_message`, prøver ikke verktøyøkta en annen vei. Den skriver i økta at meldingen ikke er
-levert. Etter en omstart ser verktøyøkta etter om meldingen ble sendt, og sender den hvis ikke.
-En godkjenning som ventet, går tapt ved omstarten (#2337).
+Avvises `send_message`, prøver ikke verktøyøkta en annen vei. Den skriver i økta at meldingen
+ikke er levert. Etter en omstart ser verktøyøkta etter om meldingen ble sendt, og sender den
+hvis ikke. En godkjenning som ventet, går tapt ved omstarten (#2337).
 
 **Feil**, som tidsavbrudd, tomt svar, en avvist kommando eller manglende innlogging, går bare
 som melding til økta som spurte, med de siste linjene i loggen, høyst 20. Verktøyøkta kjører
@@ -186,6 +186,9 @@ og reviewet kjøres med Gemini (codex-skillen, «Bruksgrensen», #2667).
 
 ## I byggeøkta
 
+- Byggeøkta følger med selv. Kommentaren vekker den ikke, og CI kjører ikke på et utkast.
+  Ventekommandoen ser derfor etter kommentaren som begynner med «Ukontrollert review fra»
+  eller «Ukontrollert sparring fra», i tillegg til sjekkene.
 - Byggeøkta vurderer funnene etter gemini-skillen, «Kontrollen», og stoppregelen i
   leveranseskillen. Hvert funn får en rad i «Funn og utfall» med kilden «Codex» eller
   «Gemini». Et P2 settes til P1 eller P3 før funnkontrollen godtar raden, med begge prioritetene («P2 → P3», leveranseskillen, «Review og funn»; #2256). Rettingene får ingen ny runde hos verktøyet (gemini-skillen, «Funn fra

@@ -46,9 +46,34 @@ merge). Codex har heller ikke GitHub-tilgang og kan ikke skrive kommentarer i en
    ikke legg den i en klon. Svarer Codex «device code login is not enabled», må
    innloggingen med engangskode slås på i sikkerhetsinnstillingene i ChatGPT, eller av
    administratoren for arbeidsområdet ([OpenAI](https://developers.openai.com/codex/auth)).
-4. **Datainnsamlingen** er ikke kartlagt. Hva Codex deler med OpenAI, og om det kan slås av,
-   må kontrolleres før saksdata eller annet sensitivt går gjennom den. Gi den ingenting
-   `agy` heller ikke skulle få.
+4. **Datainnsamlingen** slås av i `~/.codex/config.toml` før første kjøring:
+
+   ```toml
+   [analytics]
+   enabled = false
+
+   [feedback]
+   enabled = false
+
+   [history]
+   persistence = "none"
+
+   [otel]
+   exporter = "none"
+   trace_exporter = "none"
+   metrics_exporter = "none"
+   log_user_prompt = false
+   ```
+
+   Analysen og de innebygde målingene er på uten `[analytics]`, og OTel-loggen er av
+   ([OpenAI](https://learn.chatgpt.com/docs/config-file/config-advanced)). Prøvd 23.12 med
+   0.179.0: `--strict-config` godtok nøklene, og kallet til `ab.chatgpt.com` forsvant.
+   Sesjonsfilene i `~/.codex/sessions` skrives fortsatt uten `--ephemeral`, og `resume`
+   virker. **Trening på innholdet styres ikke herfra.** Med en personlig ChatGPT-konto slår
+   oppdragsgiver av «Improve the model for everyone» under Settings og Data controls i
+   ChatGPT på web. Business, Enterprise og Edu brukes ikke til trening som standard
+   ([OpenAI](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt)). Gi Codex
+   uansett ingenting `agy` ikke skulle få.
 
 ## Modellen
 
@@ -85,15 +110,27 @@ til første commit fra `pulls/<n>/commits`. Hent `origin/main` rett før diffen,
 at antallet filer i diffen er det samme som i `pulls/<n>/files` før kjøringen. En diff mot en
 gammel `origin/main` ga Codex 44 filer for en PR med 15, og et P0-funn utenfor PR-en (#2653).
 
+Modellen, innsatsen og tillatelsene står i en profilfil per oppdrag, `~/.codex/<oppdrag>.config.toml`,
+som `-p <oppdrag>` legger oppå `config.toml`. Stiene i fila skrives ut i full lengde.
+
 ```bash
 git -C "$KLON" diff "$BASE...$SHA" > "$KJOERING/diff.patch"
+cat > ~/.codex/"$OPPDRAG".config.toml <<EOF
+model = "$MODELL"
+model_reasoning_effort = "$INNSATS"
+default_permissions = "review"
+approval_policy = "never"
+
+[permissions.review.filesystem]
+":minimal" = "read"
+"$CODEX_MAPPE" = "read"
+"$KLON" = "read"
+"$KJOERING" = "read"
+EOF
 cd "$KLON" && env -i HOME="$HOME" PATH="$PATH" TERM=xterm \
   HTTPS_PROXY="$HTTPS_PROXY" https_proxy="$https_proxy" NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" \
   SSL_CERT_FILE="$SSL_CERT_FILE" NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS" \
-  timeout 1500 "$CODEX_MAPPE/node_modules/.bin/codex" exec \
-  -m "$MODELL" -c "model_reasoning_effort=\"$INNSATS\"" \
-  -c 'default_permissions="review"' \
-  -c "permissions.review.filesystem={\":minimal\"=\"read\",\"$CODEX_MAPPE\"=\"read\",\"$KLON\"=\"read\",\"$KJOERING\"=\"read\"}" \
+  timeout 1500 "$CODEX_MAPPE/node_modules/.bin/codex" exec -p "$OPPDRAG" --strict-config \
   --ephemeral \
   --output-schema "$KJOERING/skjema.json" -o "$KJOERING/svar.json" \
   "$(cat "$KJOERING/bestilling.md")" \
@@ -116,17 +153,12 @@ Sparring som kan få oppfølging, kjøres uten `--ephemeral` (se «Oppfølging i
   med advarselen «Untrusted project-local configuration is disabled» (prøvd 23.12). Bruk aldri
   `--trust`: det lagrer tilliten og slipper MCP-kommandoer ut av sandkassen. Bruk heller ikke
   `--approve-for-me` eller `--dangerously-bypass-*`.
-- **`-c` er merket utgått** i hjelpen til 0.179.0, men virker (prøvd 23.12). Erstatningen er
-  `-p <navn>` med `$CODEX_HOME/<navn>.config.toml`, som ikke er prøvd.
-- **Kontroller profilen før kallet.** Kjør `codex debug prompt-input` med de to `-c`-flaggene
-  for profilen fra blokken, og se at profilen `review` er valgt. `prompt-input` avviser `-m`,
-  `--ephemeral`, `--output-schema` og `-o`, som bare `codex exec` tar. Prøvd 25.11 med blokken
-  over (#2256). Loggen viser `sandbox: read-only` både med og uten profilen, så den skiller ikke.
-  Kontroller i stedet at oppføringene i `<permission_profile>` bare gir lesing til klonen og
-  kjøremappa, i tillegg til systemmappene og installasjonen. Oppføringen under
-  `/root/.codex/tmp/arg0-linux/`, én per kjøring, er Codex' egen og ikke et avvik (#2658). Kopier hele kallet
-  med alle flaggene. Det gjelder også `resume`. En variabel med flaggene kan miste
-  `-c 'default_permissions="review"'` (#2337).
+- **Kontroller profilen før kallet.** Kjør `codex -p "$OPPDRAG" debug prompt-input`, og se at
+  oppføringene i `<permission_profile>` bare gir lesing til klonen og kjøremappa, i tillegg
+  til systemmappene og installasjonen. Oppføringen under `/root/.codex/tmp/arg0-linux/`, én
+  per kjøring, er Codex' egen og ikke et avvik (#2658). Loggen viser `sandbox: read-only` både
+  med og uten profilen, så den skiller ikke. `-p` må stå i hvert kall, også ved `resume`
+  (#2337).
 - **`< /dev/null` er påkrevd.** Med `run_in_background` har kommandoen en åpen stdin-pipe, og
   Codex står og venter på den («Reading additional input from stdin...», tom logg).
 - **Skjemaet** (`--output-schema`) må være strengt: `additionalProperties: false` og alle
@@ -175,11 +207,12 @@ Sparring som kan få oppfølging, kjøres uten `--ephemeral` (se «Oppfølging i
 
 ### Oppfølging i samme samtale
 
-Bruk `codex exec resume <id>` med sesjons-ID-en fra «session id» i loggen. Ved bygging
-kopierer du hele byggekallet og bytter `exec` til `exec resume <id>`. Behold `-o` og alle
-`-c`-flaggene, også de tre for `bygg`. Prøvd i #2546. Kopier hvert flagg i sin helhet.
-Ikke samle flaggene i en variabel. Bruk oppfølgingen som bestilling. En samtale som ble
-kjørt med `--ephemeral`, kan ikke fortsettes.
+Sesjons-ID-en står under «session id» i loggen. For review og sparring:
+`codex exec -p <oppdrag> resume <id> -o <fil> "<oppfølging>"`, med samme `env -i` og
+`< /dev/null`. `-p` står foran `resume`. Prøvd 23.12: samtalen huskes, og profilen gjelder.
+Ved bygging kopierer du hele byggekallet og bytter `exec` til `exec resume <id>`. Behold `-o`
+og alle `-c`-flaggene, også de tre for `bygg`. Prøvd i #2546. Kopier hvert flagg i sin
+helhet. En samtale som ble kjørt med `--ephemeral`, kan ikke fortsettes.
 
 ## Bestillingen
 
