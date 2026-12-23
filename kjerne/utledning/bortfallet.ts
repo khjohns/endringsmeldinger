@@ -4,8 +4,8 @@
  * `Utledning.bortfalt` og ikke i `Utledning.spor`, så reglene leser et nytt krav som i en ny sak.
  */
 
-import { dagenSendt, erRegistrert, foerDagen } from '../format/leser.ts';
-import { avslaarForholdet } from '../spor/forhold/utledning.ts';
+import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/leser.ts';
+import { avslaarForholdet, godtattAvslag } from '../spor/forhold/utledning.ts';
 import {
   type Dokument,
   type Krav,
@@ -16,10 +16,9 @@ import {
   type Svar,
   VARSELSPOR,
 } from '../typer.ts';
-import { enighetenOm } from './aksepten.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import type { Avslutning, Enighet, LestVarsel, Sporutledning, Utledning } from './typer.ts';
+import type { Avslutning, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav eller et varsel i et spor. */
 interface Sporelement {
@@ -101,8 +100,10 @@ export function avslutningeneI(
 function akseptenAvAvslaget(u: Utledning): Avslutning | null {
   const { forhold } = u.spor;
   if (!u.forholdAvvist) return null;
-  const godtatte = forhold.svar.flatMap((s) => enighetenOm(forhold, s) ?? []);
-  const enighet: Enighet | undefined = godtatte.filter((e: Enighet) => e.aksept).at(-1);
+  const enighet = godtattAvslag(
+    forhold,
+    new Map([...dokumenterI(u.journal)].map((d) => [d.id, d]))
+  );
   if (!enighet?.aksept) return null;
   const aksepten = { id: enighet.aksept, dokument: enighet.holder };
   return {
@@ -155,7 +156,7 @@ export function bortfalletVed(
   const saken = elementene(u);
   const svarene = KRAVSPOR.flatMap((n) => {
     const s = u.spor[n];
-    return [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler];
+    return [...svareneI(s), ...s.svarPaaVarsler];
   });
   for (const a of nye) {
     const besvartSenere = (id: string) => svarene.some((s) => gjelder(s, id) && senere(a, s));
@@ -208,6 +209,9 @@ export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
 /** Kravene i sporet, også dem utenfor rekken (OV-U102). */
 export const kraveneI = (s: Sporutledning): Krav[] => [...s.krav, ...s.kravUtenforRekken];
 
+/** Svarene på kravene i sporet, også dem utenfor rekken (OV-U103). */
+export const svareneI = (s: Sporutledning): Svar[] => [...s.svar, ...s.svarUtenforRekken];
+
 /** `alleKravene`, og kravene utenfor rekken. */
 export const alleKraveneMedEldre = (u: Utledning, spor: Spor): Krav[] =>
   beggeDelene(u, spor).flatMap(kraveneI);
@@ -221,6 +225,13 @@ export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel 
 /** Totalentreprenøren har trukket påberopelsen og ikke påberopt forholdet på nytt. */
 export const paaberopelsenErTrukket = (u: Utledning): boolean =>
   bortfalletISporet(u, 'forhold')?.art === 'trekk';
+
+/** Kravet `id` falt bort da totalentreprenøren trakk kravet i sporet, og ikke påberopelsen. */
+export const falletVedEgetTrekk = (
+  { bortfall }: Pick<Utledning, 'bortfall'>,
+  spor: Kravspor,
+  id: string
+): boolean => bortfall[id]?.spor === spor;
 
 /** Totalentreprenøren har trukket kravet i sporet for seg, ikke påberopelsen, og ikke sendt et nytt. */
 export const kravetErTrukketForSeg = (u: Utledning, spor: Kravspor): boolean =>

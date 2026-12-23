@@ -7,7 +7,7 @@
 import type { Krav, Kravspor } from '#kjerne/typer.ts';
 import { kravversjoneneKravetProevesMot, sendtFoerSisteKrav } from '#kjerne/utledning/gjeldende.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { alleKravene, alleKraveneMedEldre } from '#kjerne/utledning/visning.ts';
+import { alleKravene, alleKraveneMedEldre, falletVedEgetTrekk } from '#kjerne/utledning/visning.ts';
 
 /** Kravversjonene kravet prøves mot (`tidligere`), de andre i sporet (`andre`), og den siste av dem
  * kravet prøves mot (`utgangspunkt`). */
@@ -43,5 +43,5 @@ export const kravetMedId = (u: Utledning, spor: Kravspor, id: string | null): Kr
 /** Vederlagskravene som står, og dem totalentreprenøren har trukket for seg (VS-U132). */
 export const kraveneMedTrukne = (u: Utledning): Krav[] =>
   alleKravene(u, 'vederlag').filter(
-    ({ id }) => (u.bortfall[id]?.spor ?? 'vederlag') === 'vederlag'
+    ({ id }) => !u.bortfall[id] || falletVedEgetTrekk(u, 'vederlag', id)
   );

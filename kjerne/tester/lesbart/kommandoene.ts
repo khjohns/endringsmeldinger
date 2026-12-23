@@ -1002,7 +1002,7 @@ export const KOMMANDOENE: Lesbar[] = [
       // Leserne i kommandoen før flyttingen til utledningen (VS-U81).
       'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
       'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
-      'spor/vederlag/kommando.ts:innsigelseneEtter344',
+      'spor/vederlag/kommando.ts:feilIOppgjoersformen',
       'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
       'spor/vederlag/kommando.ts:lagIVederlaget',
       // VS-U81: utregningen og lagene i utkastet leser innsigelsene som frysingen.

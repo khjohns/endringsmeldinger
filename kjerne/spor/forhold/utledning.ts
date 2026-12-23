@@ -11,6 +11,7 @@ import type {
   Bakover,
   Datoopplysning,
   Element,
+  Enighet,
   Sporskontroller,
   Sporutledning,
   Svarberegning,
@@ -166,12 +167,15 @@ function godtattForholdssvar(forhold: Sporutledning): Svar | null {
 }
 
 /**
- * Avslaget på forholdet TE har godtatt (HF-U35 punkt 9, KA-U92), eller `null`. Avslår byggherren
+ * Enigheten der TE har godtatt avslaget på forholdet (HF-U35 punkt 9, KA-U92), eller `null`. Avslår byggherren
  * forholdet igjen etter aksepten, er forholdet fortsatt avvist, til byggherren godkjenner det eller
  * frafaller pålegget (OV-U147). Var det nye avslaget alt i saken da aksepten ble lagt til, gjelder
  * aksepten ikke det (OV-U146 punkt 1). `dokumenter` er i rekkefølgen i journalen.
  */
-function godtattAvslag(forhold: Sporutledning, dokumenter: Map<string, Dokument>): Svar | null {
+export function godtattAvslag(
+  forhold: Sporutledning,
+  dokumenter: Map<string, Dokument>
+): Enighet | null {
   const rekkefoelgen = [...dokumenter.keys()];
   let neste: Svar | null = null;
   for (const svar of [...forhold.svar].reverse()) {
@@ -179,7 +183,7 @@ function godtattAvslag(forhold: Sporutledning, dokumenter: Map<string, Dokument>
     const enighet = enighetenOm(forhold, svar);
     if (enighet?.aksept)
       return !neste || rekkefoelgen.indexOf(enighet.holder) < rekkefoelgen.indexOf(neste.dokument)
-        ? svar
+        ? enighet
         : null;
     neste = svar;
   }

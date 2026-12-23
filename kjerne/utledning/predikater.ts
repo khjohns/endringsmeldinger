@@ -8,6 +8,7 @@ import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
   alleKravene,
+  harInnhold,
   kravetErTrukketForSeg,
   paaberopelsenErTrukket,
   varsleneI,
@@ -72,8 +73,7 @@ export function paaberopelseFor(
  * forholdet må påberopes på nytt før totalentreprenøren sender et krav (punkt 3).
  */
 export const avsluttetAvTe = (u: Utledning): boolean =>
-  paaberopelsenErTrukket(u) ||
-  (u.forholdAvvist && KRAVSPOR.every((n) => !u.spor[n].krav.length && !harVarsel(u, n)));
+  paaberopelsenErTrukket(u) || (u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));
 
 /**
  * Svaret er registrert korrespondanse. Beslutningsgrunnlaget er da appens vurdering

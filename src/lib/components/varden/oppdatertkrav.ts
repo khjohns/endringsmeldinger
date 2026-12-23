@@ -9,6 +9,7 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kravetMedId, utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import {
   nyFristpost,
+  valgtFrist,
   valgFraKravet as fristeneFra,
   type Fristkravvalg,
   type Fristpostvalg,
@@ -106,14 +107,7 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
   };
 }
 
-/** Uten fristtabell velger skjemaet `annen` for en tom frist. */
-const fristen = (p: Fristpostvalg) => ({
-  frist: p.frist === 'annen' && !p.nummer && !p.navn ? null : p.frist,
-  nummer: p.nummer,
-  navn: p.navn,
-});
-
-const utfyltFrist = (p: Fristpostvalg) => [fristen(p), p.dager];
+const utfyltFrist = (p: Fristpostvalg) => [valgtFrist(p), p.dager];
 
 const sammeFrist = (a: Fristpostvalg, b: Fristpostvalg) => {
   if (a.frist !== 'annen' || b.frist !== 'annen') return a.frist !== null && a.frist === b.frist;
@@ -128,7 +122,7 @@ const fristkravet = (v: Fristkravvalg, foer: Fristkravvalg, naa: Fristkravvalg):
     sammen: (p, f, n) => ({
       ...p,
       id: n.id,
-      ...(p.id === null ? fristen(n) : flett(fristen(p), f && fristen(f), fristen(n))),
+      ...(p.id === null ? valgtFrist(n) : flett(valgtFrist(p), f && valgtFrist(f), valgtFrist(n))),
       dager: p.id === null && !p.dager.trim() ? n.dager : flett(p.dager, f?.dager, n.dager),
     }),
     sammeNye: sammeFrist,

@@ -1,7 +1,7 @@
 /**
- * Innsamleren for byggherrens innsigelser mot varslene som sto før brevet (#2750, MM-U60 punkt 3
- * og 19, VS-U81). Den velger svarene innsigelsene leses av, og gir dem til regelen i sporet:
- * `sisteStandpunktTilVarslene` i vederlaget og `paaberopelsenSomStaar` i fristen og forholdet.
+ * Byggherrens innsigelser mot varslene som sto før brevet (#2750, MM-U60 punkt 3 og 19, VS-U81), og
+ * svarene de leses av. Regelen for vederlaget står her (`lesStandpunktene`), og for fristen og
+ * forholdet i `paaberopelsenSomStaar`.
  * Skrivingen regner den én gang per svar og gir den til frysingen og brevteksten. Kommandoen,
  * utkastlaget og nyttelasten leser den samme.
  */
@@ -34,6 +34,7 @@ import {
   type Varselhjemmel,
   type Vederlagsvarselhjemmel,
 } from '../typer.ts';
+import { falletVedEgetTrekk, svareneI } from './bortfallet.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import { kravversjonenPaaDagen, varselEtter3412KrevesIkke } from './gjeldende.ts';
 import { varseletFoerBrevet } from './varslene.ts';
@@ -52,26 +53,22 @@ export interface SvaretFoer {
 const PAABEROPELSENE_I_FRISTEN: readonly Innsigelseshjemmel[] = ['33.4', '33.6.2', '33.6.1'];
 
 /**
- * Svarene i sporet som står før brevet: svarene med virkning, sendt til og med dagen (OV-U104), i
- * rekkefølgen i journalen. Svarene på et varsel som står alene, er med, også kjeden over
+ * Svarene i sporet som står før brevet: svarene med virkning, sendt til og med dagen, i rekkefølgen de
+ * ble sendt, og samme dag i rekkefølgen i journalen (OV-U98, OV-U104). Svarene på et varsel som står alene, er med, også kjeden over
  * `erstatter` (VS-U96 punkt 33), og det svarene på et krav som er trukket for seg, sier om varsler
  * som står (punkt 6 og 7). Et svar uten virkning gir ikke opp en innsigelse (MM-U43 punkt 9).
  */
-export function svareneFoer(p: SakenPaaDagen, spor: Spor): SvaretFoer[] {
-  const { svar, svarUtenforRekken, svarPaaVarsler } = p.saken.spor[spor];
+function svareneFoer(p: SakenPaaDagen, spor: Spor): SvaretFoer[] {
+  const s = p.saken.spor[spor];
   const falt = spor === 'forhold' ? [] : svarPaaKravTrukketForSeg(p, spor);
   const iFalt = new Set(falt.map((s) => s.id));
-  return tilOgMedDagen(
-    p,
-    [...svar, ...svarUtenforRekken, ...svarPaaVarsler, ...falt],
-    svarPaaVarsler
-  ).flatMap((x) => (iFalt.has(x.s.id) ? omVarselSomStaar(p, x) : [x]));
+  return tilOgMedDagen(p, [...svareneI(s), ...s.svarPaaVarsler, ...falt], s.svarPaaVarsler)
+    .flatMap((x) => (iFalt.has(x.s.id) ? omVarselSomStaar(p, x) : [x]))
+    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
 }
 
-const svarPaaKravTrukketForSeg = ({ saken }: SakenPaaDagen, spor: Kravspor): Svar[] => {
-  const { svar, svarUtenforRekken } = saken.bortfalt[spor];
-  return [...svar, ...svarUtenforRekken].filter((s) => saken.bortfall[s.gjelder]?.spor === spor);
-};
+const svarPaaKravTrukketForSeg = ({ saken }: SakenPaaDagen, spor: Kravspor): Svar[] =>
+  svareneI(saken.bortfalt[spor]).filter((s) => falletVedEgetTrekk(saken, spor, s.gjelder));
 
 /** Svaret med det det sier om varslene som står. */
 function omVarselSomStaar({ saken }: SakenPaaDagen, x: SvaretFoer): SvaretFoer[] {
@@ -124,9 +121,9 @@ function vederlagskravene(p: SakenPaaDagen): SakenPaaDagen[] {
   const { bortfall, bortfalt, spor } = p.saken;
   const trukne = new Map<string, Krav[]>();
   for (const k of bortfalt.vederlag.krav) {
+    if (!falletVedEgetTrekk(p.saken, 'vederlag', k.id)) continue;
     const trekket = bortfall[k.id];
-    if (trekket.spor !== 'vederlag' || (p.dag !== null && foerDagen(p.dag, trekket.sendt)))
-      continue;
+    if (p.dag !== null && foerDagen(p.dag, trekket.sendt)) continue;
     trukne.set(trekket.utsagn, [...(trukne.get(trekket.utsagn) ?? []), k]);
   }
   return [
@@ -314,10 +311,10 @@ function lesStandpunktene(
     naa: varslerIEldreKrav(x),
     vedSvaret: varslerIEldreKravVedSvarene(x.saken),
   }));
-  const sendt = svareneFoer(p, 'vederlag').sort((a, b) =>
-    a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0
-  );
-  for (const [nr, { s: svaret, dag, lagtTil, paaVarselet }] of sendt.entries()) {
+  for (const [nr, { s: svaret, dag, lagtTil, paaVarselet }] of svareneFoer(
+    p,
+    'vederlag'
+  ).entries()) {
     const besvart = l.henvisninger.find((h) => h.id === svaret.gjelder);
     if (!besvart && p.saken.bortfall[svaret.gjelder]) continue;
     const v = besvart ?? { krav: kravene.length - 1, versjon: Infinity };
@@ -395,8 +392,7 @@ function standpunkteneIVederlaget(
  * punkt 33), og svarene på et varsel som står alene, er ikke med.
  */
 export const svarenePaaKravFoer = (p: SakenPaaDagen, spor: Spor): SvaretFoer[] => {
-  const { svar, svarUtenforRekken } = p.saken.spor[spor];
-  return tilOgMedDagen(p, [...svar, ...svarUtenforRekken], []);
+  return tilOgMedDagen(p, svareneI(p.saken.spor[spor]), []);
 };
 
 function tilOgMedDagen(
@@ -422,7 +418,7 @@ function tilOgMedDagen(
 /**
  * Byggherrens innsigelser mot varslene i sporet som står før brevet, med brevet hver først ble
  * gjort gjeldende i. `svaretGjelder` er det det nye svaret i vederlaget gjelder
- * (`standpunkteneISvarene`). Innsigelsen etter § 33.6.1 gjelder dagene i kravversjonen, så `gjelder`
+ * (`standpunkteneIVederlaget`). Innsigelsen etter § 33.6.1 gjelder dagene i kravversjonen, så `gjelder`
  * er kravet, og den står ikke mot en senere kravversjon (VS-U96 punkt 6 og 9, #3207).
  */
 export function innsigelseneFoer(
@@ -467,7 +463,7 @@ function innsigelsenIForholdet(p: SakenPaaDagen, svarene: readonly SvaretFoer[])
 
 /**
  * Byggherrens siste standpunkt til hvert varsel i vederlaget før brevet, også «i tide», som
- * visningen viser (`standpunkteneISvarene`). Svarene velges som i `svareneFoer`.
+ * visningen viser (`standpunkteneIVederlaget`). Svarene velges som i `svareneFoer`.
  */
 export const standpunkteneTilVarslene = (p: SakenPaaDagen): StandpunktTilVarselet[] =>
   standpunkteneIVederlaget(p);
@@ -490,7 +486,6 @@ export function standpunktetTilFristvarselet(
         (x) => x.art === 'rettidighet' && x.hjemmel === '33.4' && x.gjelder === gjelder
       )
     )
-    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0))
     .at(-1);
   return siste ? { iTide: true, dokument: siste.s.dokument } : null;
 }

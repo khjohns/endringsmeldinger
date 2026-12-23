@@ -45,6 +45,7 @@ import {
   type Vederlagssvar,
 } from '../../regler/vederlag.ts';
 import type { Svarvurdering } from '../../frosset/byggeklosser.ts';
+import type { InnsigelseFoer } from '../../frosset/standpunkt.ts';
 import {
   beloepeneILagene,
   denAndreRegelen,
@@ -869,12 +870,8 @@ export function vurderingeneISvaretPaaVarselet(
  * VS-U63: kravpostene der byggherrens innsigelse mot varselet etter § 34.4 står, også fra et svar
  * sendt samme dag (OV-U123, som VS-U96 punkt 7 viser til).
  */
-const innsigelseneEtter344 = (p: SakenPaaDagen, krav: Krav): Set<string> =>
-  new Set(
-    innsigelseneFoer(p, 'vederlag', krav.id).flatMap((x) =>
-      x.hjemmel === '34.4' ? [x.gjelder] : []
-    )
-  );
+const etter344 = (innsigelsene: readonly InnsigelseFoer[]): Set<string> =>
+  new Set(innsigelsene.flatMap((x) => (x.hjemmel === '34.4' ? [x.gjelder] : [])));
 
 /**
  * Det i svaret som strider mot byggherrens tidligere svar i vederlaget (`svarsperre`): en
@@ -883,10 +880,9 @@ const innsigelseneEtter344 = (p: SakenPaaDagen, krav: Krav): Set<string> =>
  */
 function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
   const sendt = p.dag;
-  const staar = innsigelseneEtter344(p, krav);
-  const forSent = new Set(
-    innsigelseneFoer(p, 'vederlag', krav.id).map((x) => `${x.hjemmel} ${x.gjelder}`)
-  );
+  const innsigelsene = innsigelseneFoer(p, 'vederlag', krav.id);
+  const staar = etter344(innsigelsene);
+  const forSent = new Set(innsigelsene.map((x) => `${x.hjemmel} ${x.gjelder}`));
   const feil = avvisteFelt(() => {
     for (const { post, svar } of kravpostvurderinger(s.vurderinger, krav)) {
       kontrollerOppgivelsenEtter344(post.betegnelse, svar, post, staar.has(post.id));
@@ -1610,7 +1606,7 @@ function ugyldigIVederlaget(
  * kravpost, etter kravpostens `id` (#2171, VS-U63).
  */
 const feilIOppgjoersformen = (v: Svarvurdering, krav: Krav, p: SakenPaaDagen) => {
-  const staar = innsigelseneEtter344(p, krav);
+  const staar = etter344(innsigelseneFoer(p, 'vederlag', krav.id));
   const saerskilt = produktivitetspostI(krav);
   return new Map([
     ...kravpostvurderinger(v, krav).map(

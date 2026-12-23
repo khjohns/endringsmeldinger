@@ -6099,14 +6099,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'byggherrens siste standpunkt etter § 34.4 leses i rekkefølgen svarene ble lagt til, ikke sendt (OV-U98, VS-U77 punkt 12, #2278)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        `svareneFoer(p, 'vederlag').sort((a, b) =>
-    a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0
-  );`,
-        `svareneFoer(p, 'vederlag');`,
-      ],
-    ],
+    endringer: [['\n    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));', ';']],
     mal: ['VS-U63: byggherrens siste standpunkt etter punkt 34.4 er det sist sendte'],
   },
   {
@@ -9855,9 +9848,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       '«i tide» før et nytt svar på varselet etter § 33.4 står med det siste svaret i journalen, ikke det som ble sendt sist (OV-U123)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      ['.sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0))\n    .at(-1);', '.at(-1);'],
-    ],
+    endringer: [['\n    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));', ';']],
     mal: ['#2763 1: innsigelsen gitt opp i S2'],
   },
   {
@@ -12755,10 +12746,7 @@ const MUTASJONER: Mutasjon[] = [
       'en avsluttet sak kan tas med i en endringsordre før den er åpen igjen (OV-U146 punkt 3, SL-14)',
     fil: `${K}/utledning/predikater.ts`,
     endringer: [
-      [
-        '  (u.forholdAvvist && KRAVSPOR.every((n) => !u.spor[n].krav.length && !harVarsel(u, n)));',
-        '  false;',
-      ],
+      ['  (u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));', '  false;'],
     ],
     mal: ['SL-13, SL-14'],
   },
@@ -12848,8 +12836,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        '      return !neste || rekkefoelgen.indexOf(enighet.holder) < rekkefoelgen.indexOf(neste.dokument)\n        ? svar\n        : null;\n',
-        '      return svar;\n',
+        '      return !neste || rekkefoelgen.indexOf(enighet.holder) < rekkefoelgen.indexOf(neste.dokument)\n        ? enighet\n        : null;\n',
+        '      return enighet;\n',
       ],
     ],
     mal: ['var det nye avslaget alt sendt da aksepten av det forrige ble lagt til'],
@@ -12900,8 +12888,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        '  ).flatMap((x) => (iFalt.has(x.s.id)',
-        '  )\n    .sort((a, b) => Number(iFalt.has(b.s.id)) - Number(iFalt.has(a.s.id)))\n    .flatMap((x) => (iFalt.has(x.s.id)',
+        '\n    .flatMap((x) => (iFalt.has(x.s.id)',
+        '\n    .sort((a, b) => Number(iFalt.has(b.s.id)) - Number(iFalt.has(a.s.id)))\n    .flatMap((x) => (iFalt.has(x.s.id)',
       ],
     ],
     mal: ['innsigelsen etter § 33.4 er gitt opp i det siste av to svar samme dag'],

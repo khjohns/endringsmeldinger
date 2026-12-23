@@ -52,6 +52,7 @@ import {
   alleKraveneMedEldre,
   beggeDelene,
   bortfalletISporet,
+  falletVedEgetTrekk,
   kravetErTrukketForSeg,
   harInnhold,
   kraveneI,
@@ -98,6 +99,7 @@ export {
   avsluttetAvTe,
   beggeDelene,
   bortfalletISporet,
+  falletVedEgetTrekk,
   kraveneI,
   nesteIRekken,
   slikDenVises,
@@ -374,7 +376,7 @@ export interface VarseletIVederlaget {
 export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
   const u = slikDenVises(saken);
   const s = u.spor.vederlag;
-  const krav = new Map([...s.krav, ...s.kravUtenforRekken].map((k) => [k.id, k]));
+  const krav = new Map(kraveneI(s).map((k) => [k.id, k]));
   const iKravet = (k: Krav) => ({
     id: k.id,
     dokument: k.dokument,
@@ -942,15 +944,11 @@ export interface EnighetIRapporten {
 
 /** De registrerte enighetene i sporet, om det gjeldende svaret først (D-8 i BF-53). */
 export function enighetene(u: Utledning, spor: Spor): EnighetIRapporten[] {
-  const {
-    enighet,
-    enigheterOmEldreSvar: eldre,
-    krav,
-    kravUtenforRekken,
-  } = slikDenVises(u).spor[spor];
+  const s = slikDenVises(u).spor[spor];
+  const { enighet, enigheterOmEldreSvar: eldre } = s;
   const svaretOgKravet = (e: Enighet) => {
     const { svar } = u.svar[e.grunnlag.svar];
-    return { svar, kravet: [...krav, ...kravUtenforRekken].find((k) => k.id === svar.gjelder)! };
+    return { svar, kravet: kraveneI(s).find((k) => k.id === svar.gjelder)! };
   };
   return [
     ...(enighet
