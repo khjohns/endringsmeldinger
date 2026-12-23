@@ -238,11 +238,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
     let samtidig = 0;
     let flest = 0;
     let hentinger = 0;
+    let slipp!: () => void;
+    const treHarStartet = new Promise<void>((ok) => (slipp = ok));
+    // Grensen gjør testen rød, ikke hengende, når færre enn tre går samtidig.
+    const grense = setTimeout(slipp, 5_000);
     const catenda: Catenda = {
       ...catendaFra(o.teammedlemmer),
       async medlemmer() {
-        hentinger++;
         flest = Math.max(flest, ++samtidig);
+        if (++hentinger === 3) slipp();
+        await treHarStartet;
+        // En fjerde henting rekker å starte her hvis serveren slipper den til.
         await new Promise((ferdig) => setTimeout(ferdig, 200));
         samtidig--;
         return [];
@@ -254,6 +260,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
       expect(hentinger).toBe(5);
       expect(flest).toBe(3);
     } finally {
+      clearTimeout(grense);
       await egen.stopp();
     }
   });
