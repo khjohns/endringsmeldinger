@@ -1,11 +1,10 @@
 /**
  * Inngangene for godkjenneren (del 4 av #831) over HTTP mot en base bygget fra
  * migrasjonene. Forventningene har kilde i:
- * - GFK-U9: godkjenneren ser bare pakken der hen står i kjeden, mens pakken er åpen,
+ * - GFK-U9: godkjenneren ser bare pakken der hen er godkjenneren, mens pakken er åpen,
  *   etterpå bare sin egen handling;
- * - GFK-U8: kjeden følger lederhierarkiet, og lederne er ikke medlem av prosjektet;
- * - GFK-U10 og svaret 20.10 i #831 (punkt 6): en godkjenner uten rolle avvises ved
- *   godkjenning, men kan returnere;
+ * - GFK-U34 punkt 1 og 3: saksbehandleren velger én godkjenner, som er medlem av prosjektet;
+ *   er godkjenneren ikke lenger medlem, avvises både godkjenningen og returen;
  * - kravene 20.10 i #831: en aktør i et team for totalentreprenøren avvises, en pakke som er
  *   lukket mens godkjenneren hadde den, vises som lukket og ikke som manglende tilgang, og
  *   driftsopplysningene i `cause` når ikke klienten;
@@ -16,7 +15,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Kontekst } from '../datalag.ts';
-import { lagPakke } from '../godkjenning.ts';
+import { lagPakke, registrerHandling } from '../godkjenning.ts';
 import { GODKJENNERRUTER } from '../godkjenner.ts';
 import type { Brevverdi } from '../fullmakt.ts';
 import {
@@ -49,12 +48,9 @@ const handlinger = (pakke: string) => `${sti(pakke)}/handlinger`;
 describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbasen', () => {
   let o: Oppsett;
   let server: KjorendeServer;
-  // Lederen og direktøren står i HR-kopien og har en sesjon, men er ikke medlem av prosjektet.
+  // Lederen er medlem av prosjektet og er godkjenneren i pakkene; de to andre er ikke valgt.
   let leder: Testbruker;
-  let direktoer: Testbruker;
-  let utenforKjeden: Testbruker;
-  const tenant = randomUUID();
-  const oid = { bh: randomUUID(), leder: randomUUID(), direktoer: randomUUID(), te: randomUUID() };
+  let ikkeValgt: Testbruker;
 
   const eier = <T>(arbeid: Parameters<typeof iTransaksjon<T>>[2]) =>
     iTransaksjon(o.datalag.base.pool, null, arbeid);
@@ -72,36 +68,28 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     return { id, subjekt: '', token: ny.token, csrf: ny.csrfToken };
   }
 
-  /** Hierarkiet i HR-kopien: saksbehandleren `bh` har lederen `lederAv`, som har direktøren. */
-  const registrerHierarki = (
-    lederAv: { id: string; oid: string } = { id: leder.id, oid: oid.leder }
-  ) =>
-    eier(async (r) => {
-      await r().query('DELETE koe.hr_kopi; DELETE koe.rolle;');
-      for (const [rolle, grense] of [
-        ['saksbehandler', 200000],
-        ['seksjonsleder', 1500000],
-        ['direktoer', null],
-      ] as const)
-        await settInn(r, 'rolle', { rolle, grense });
-      const naa = new Date();
-      for (const [bruker_id, egen, rolle, leder_oid] of [
-        [o.bh.id, oid.bh, 'saksbehandler', lederAv.oid],
-        [lederAv.id, lederAv.oid, 'seksjonsleder', oid.direktoer],
-        [direktoer.id, oid.direktoer, 'direktoer', null],
-      ] as const)
-        await settInn(r, 'hr_kopi', {
-          bruker_id,
-          tenant_id: tenant,
-          oid: egen,
-          rolle,
-          leder_oid,
-          hentet: naa,
-        });
-    });
+  const meldInn = (id: string) =>
+    eier((r) =>
+      settInn(r, 'app_project_memberships', {
+        project_id: o.prosjekt.id,
+        user_id: id,
+        catenda_subject: catendaId(randomUUID()),
+        user_email: `${id}@test.example`,
+        display_name: 'Godkjenner',
+        role: 'member',
+        viewer_override: false,
+        active: true,
+      })
+    );
+  const endreMedlem = (id: string, setning: string) =>
+    eier((r) =>
+      r()
+        .input('id', id)
+        .query(`UPDATE koe.app_project_memberships SET ${setning} WHERE user_id = @id`)
+    );
 
-  /** En pakke fra saksbehandleren i en ny sak, med kjeden fra hierarkiet. */
-  async function nyPakke(verdi: Brevverdi): Promise<string> {
+  /** En pakke fra saksbehandleren i en ny sak til godkjenneren hen har valgt. */
+  async function nyPakke(verdi: Brevverdi, godkjennerId = leder.id): Promise<string> {
     const sakId = await opprettKjernesak(o);
     const pakkeId = randomUUID();
     await transaksjon(o.datalag.kjoeretid.pool, somBh(), (f) =>
@@ -112,6 +100,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
         brev: { svar: [], tekst: 'Svaret som skal godkjennes' },
         fullmaktsgrunnlag: { beloep: verdi.beloep },
         verdi,
+        godkjennerId,
       })
     );
     return pakkeId;
@@ -137,13 +126,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
 
   beforeAll(async () => {
     o = await lagOppsett();
-    await eier((r) => settInn(r, 'entra_tenant', { tenant_id: tenant }));
-    [leder, direktoer, utenforKjeden] = [
-      await medSesjon('Leder'),
-      await medSesjon('Direktør'),
-      await medSesjon('Utenfor kjeden'),
-    ];
-    await registrerHierarki();
+    [leder, ikkeValgt] = [await medSesjon('Leder'), await medSesjon('Ikke valgt')];
+    await meldInn(leder.id);
     server = await startServer(o);
   }, 240_000);
   afterAll(async () => {
@@ -151,7 +135,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     if (o) await rydd(o);
   }, 60_000);
 
-  it('GFK-U9: lederen i kjeden leser den åpne pakken uten å være medlem av prosjektet', async () => {
+  it('GFK-U9: godkjenneren leser den åpne pakken uten side og team', async () => {
     const pakke = await nyPakke(TO);
     const svar = await les(leder, pakke);
     expect(svar.status).toBe(200);
@@ -161,17 +145,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
         pakke_id: pakke,
         saksbehandler_id: o.bh.id,
         brev: { tekst: 'Svaret som skal godkjennes' },
-        kjede: [
-          { steg: 1, godkjenner_id: leder.id },
-          { steg: 2, godkjenner_id: direktoer.id },
-        ],
+        kjede: [{ steg: 1, godkjenner_id: leder.id }],
         handlinger: [],
         venter_paa_deg: true,
       },
     });
-    const senere = await les(direktoer, pakke);
-    expect(senere.status).toBe(200);
-    expect((senere.kropp.pakke as { venter_paa_deg: boolean }).venter_paa_deg).toBe(false);
   });
 
   it('i en inaktiv kontrakt er pakken ikke tilgjengelig for godkjenneren, drift ser den, og den er åpen når kontrakten blir aktiv igjen (GFK-U9, DL-U17 punkt 10, DL-U20)', async () => {
@@ -210,10 +188,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     }
   });
 
-  it('GFK-U9: en bruker utenfor kjeden, også saksbehandlerens team, får samme 404 som for en pakke som ikke finnes', async () => {
+  it('GFK-U9: en bruker som ikke er valgt, også saksbehandlerens team, får samme 404 som for en pakke som ikke finnes', async () => {
     const pakke = await nyPakke(TO);
     for (const [bruker, id] of [
-      [utenforKjeden, pakke],
+      [ikkeValgt, pakke],
       [o.bh, pakke],
       [o.utenTeam, pakke],
       [leder, randomUUID()],
@@ -223,7 +201,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
       expect(svar.status, bruker.id).toBe(404);
       expect(svar.kropp.error).toBe('PAKKE_FINNES_IKKE');
     }
-    const post = await handle(utenforKjeden, pakke, { handling: 'godkjent' });
+    const post = await handle(ikkeValgt, pakke, { handling: 'godkjent' });
     expect(post.status).toBe(404);
   });
 
@@ -272,40 +250,22 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     expect((await les(leder, pakke)).kropp.pakke).toMatchObject({ handlinger: [] });
   });
 
-  it('GFK-U8 og GFK-U9: kjeden godkjenner i rekkefølge, og etterpå ser godkjenneren bare sin egen handling', async () => {
+  it('GFK-U9: etter godkjenningen ser godkjenneren bare sin egen handling', async () => {
     const pakke = await nyPakke(TO);
-    const forTidlig = await handle(direktoer, pakke, { handling: 'godkjent' });
-    expect(forTidlig.status).toBe(403);
-    expect(forTidlig.kropp.error).toBe('PAKKE_VENTER_IKKE');
-
     expect((await handle(leder, pakke, { handling: 'godkjent' })).status).toBe(200);
-    const mellom = await les(direktoer, pakke);
-    expect(mellom.kropp.pakke).toMatchObject({
-      venter_paa_deg: true,
-      handlinger: [
-        {
-          handling: 'godkjent',
-          steg: 1,
-          aktor_id: leder.id,
-          fullmakt: { tittel: 'seksjonsleder', grense: 1500000 },
-        },
-      ],
-    });
-
-    expect((await handle(direktoer, pakke, { handling: 'godkjent' })).status).toBe(200);
-    const etter = await les(direktoer, pakke);
+    const etter = await les(leder, pakke);
     expect(etter.status).toBe(200);
     expect(etter.kropp.status).toBe('lukket');
     expect(etter.kropp.pakke).toBeUndefined();
     expect(etter.kropp.egne_handlinger).toMatchObject([
-      { handling: 'godkjent', steg: 2, aktor_id: direktoer.id },
+      { handling: 'godkjent', steg: 1, aktor_id: leder.id },
     ]);
-    const igjen = await handle(direktoer, pakke, { handling: 'godkjent' });
+    const igjen = await handle(leder, pakke, { handling: 'godkjent' });
     expect(igjen.status).toBe(409);
     expect(igjen.kropp.error).toBe('PAKKE_LUKKET');
   });
 
-  it('GFK-U9: etter en retur ser den som returnerte, sin handling, og den neste i kjeden ser pakken som lukket', async () => {
+  it('GFK-U9: etter en retur ser den som returnerte, bare sin handling', async () => {
     const pakke = await nyPakke(TO);
     const retur = await handle(leder, pakke, {
       handling: 'returnert',
@@ -316,68 +276,72 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
       status: 'lukket',
       egne_handlinger: [{ handling: 'returnert', steg: 1, begrunnelse: 'Se på beløpet' }],
     });
-    // Kravet 20.10 punkt 2: den neste i kjeden ser pakken som lukket, ikke som manglende tilgang.
-    expect((await les(direktoer, pakke)).kropp).toMatchObject({
+  });
+
+  it('kravet 20.10 i #831 punkt 2: trekker teamet pakken, ser godkjenneren den som lukket, ikke som manglende tilgang', async () => {
+    const pakke = await nyPakke(TO);
+    await transaksjon(o.datalag.kjoeretid.pool, somBh(), (f) =>
+      registrerHandling(f, pakke, 'trukket')
+    );
+    expect((await les(leder, pakke)).kropp).toMatchObject({
       status: 'lukket',
       egne_handlinger: [],
     });
-    expect((await handle(direktoer, pakke, { handling: 'godkjent' })).kropp.error).toBe(
-      'PAKKE_LUKKET'
-    );
+    expect((await handle(leder, pakke, { handling: 'godkjent' })).kropp.error).toBe('PAKKE_LUKKET');
   });
 
-  it('GFK-U10 og svaret 20.10 (punkt 6): uten rolle avvises godkjenningen uten driftsopplysninger, men returen går', async () => {
+  it('GFK-U34 punkt 3: en godkjenner som ikke lenger er medlem, kan verken godkjenne eller returnere', async () => {
     const pakke = await nyPakke(TO);
-    await eier((r) => r().input('id', leder.id).query('DELETE koe.hr_kopi WHERE bruker_id = @id'));
+    await endreMedlem(leder.id, 'active = 0');
     try {
-      const svar = await handle(leder, pakke, { handling: 'godkjent' });
-      expect(svar.status).toBe(409);
-      expect(svar.kropp).toEqual({
-        success: false,
-        error: 'ROLLEN_MISTET',
-        message: 'Rollen eller grensen din dekker ikke lenger svaret, så pakken må lages på nytt.',
-      });
-      expect((await handle(leder, pakke, { handling: 'returnert' })).status).toBe(200);
+      // Sesjonen slettes når det siste medlemskapet blir inaktivt (#1806), så godkjenneren logger inn igjen.
+      const ny = await opprettSesjon(o.datalag.kjoeretid.pool, leder.id);
+      const igjen = { ...leder, token: ny.token, csrf: ny.csrfToken };
+      for (const handling of ['godkjent', 'returnert']) {
+        const svar = await handle(igjen, pakke, { handling });
+        expect(svar.status, handling).toBe(409);
+        expect(svar.kropp).toEqual({
+          success: false,
+          error: 'IKKE_LENGER_MEDLEM',
+          message:
+            'Du er ikke lenger medlem av prosjektet, så teamet må trekke pakken og lage en ny.',
+        });
+      }
+      leder = igjen;
     } finally {
-      await registrerHierarki();
+      await endreMedlem(leder.id, 'active = 1');
     }
   });
 
   it('kravet 20.10 i #831 punkt 1: en godkjenner i et team for totalentreprenøren avvises, og uten teamet kommer hen fram', async () => {
-    await registrerHierarki({ id: o.te.id, oid: oid.te });
-    try {
-      const pakke = await nyPakke(EN);
-      const svar = await les(o.te, pakke);
-      expect(svar.status).toBe(403);
-      expect(svar.kropp.message).toMatch(/team for totalentreprenøren/);
-      const post = await handle(o.te, pakke, { handling: 'godkjent' });
-      expect(post.status).toBe(403);
-      // Kontrollsaken: samme bruker og pakke, men Catenda har ikke brukeren i TE-teamet.
-      const utenTeam = await startServer(o, {
-        catenda: catendaFra({ ...o.teammedlemmer, [o.prosjekt.teTeam]: [] }),
-      });
-      try {
-        const kontroll = await kall(utenTeam.url, sti(pakke), {
-          bruker: o.te,
-          prosjektId: o.prosjekt.id,
-        });
-        expect(kontroll.status).toBe(200);
-        expect(kontroll.kropp.status).toBe('aapen');
-      } finally {
-        await utenTeam.stopp();
-      }
-    } finally {
-      await registrerHierarki();
-    }
-  });
-
-  it('kravet 20.10 i #831 punkt 1: listen over pakkene har ingen pakke i et prosjekt der aktøren er i et team for totalentreprenøren', async () => {
-    await registrerHierarki({ id: o.te.id, oid: oid.te });
+    const pakke = await nyPakke(EN, o.te.id);
+    const svar = await les(o.te, pakke);
+    expect(svar.status).toBe(403);
+    expect(svar.kropp.message).toMatch(/team for totalentreprenøren/);
+    const post = await handle(o.te, pakke, { handling: 'godkjent' });
+    expect(post.status).toBe(403);
+    // Kontrollsaken: samme bruker og pakke, men Catenda har ikke brukeren i TE-teamet.
     const utenTeam = await startServer(o, {
       catenda: catendaFra({ ...o.teammedlemmer, [o.prosjekt.teTeam]: [] }),
     });
     try {
-      const pakke = await nyPakke(EN);
+      const kontroll = await kall(utenTeam.url, sti(pakke), {
+        bruker: o.te,
+        prosjektId: o.prosjekt.id,
+      });
+      expect(kontroll.status).toBe(200);
+      expect(kontroll.kropp.status).toBe('aapen');
+    } finally {
+      await utenTeam.stopp();
+    }
+  });
+
+  it('kravet 20.10 i #831 punkt 1: listen over pakkene har ingen pakke i et prosjekt der aktøren er i et team for totalentreprenøren', async () => {
+    const utenTeam = await startServer(o, {
+      catenda: catendaFra({ ...o.teammedlemmer, [o.prosjekt.teTeam]: [] }),
+    });
+    try {
+      const pakke = await nyPakke(EN, o.te.id);
       const liste = (url: string) =>
         kall(url, '/api/godkjenning/pakker', { bruker: o.te, prosjektId: null }).then((s) =>
           (s.kropp.pakker as { pakke_id: string }[]).map((p) => p.pakke_id)
@@ -387,7 +351,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
       expect(await liste(utenTeam.url)).toContain(pakke);
     } finally {
       await utenTeam.stopp();
-      await registrerHierarki();
     }
   });
 
@@ -576,9 +539,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
   });
 
   // Kilde: MM-U50 og arbeidsvalget 08.12 i #2765: godkjenneren i en åpen pakke i saken får den
-  // lagrede PDF-en, med samme vilkår som leveringsoppdraget. Utenfor kjeden, og med en åpen
+  // lagrede PDF-en, med samme vilkår som leveringsoppdraget. Ikke valgt, og med en åpen
   // pakke bare i en annen sak, når godkjenneren den ikke.
-  it('G1: godkjenneren i en åpen pakke får den lagrede PDF-en; utenfor kjeden, og med en åpen pakke bare i en annen sak, når den ikke brevdokumentet', async () => {
+  it('G1: godkjenneren i en åpen pakke får den lagrede PDF-en; ikke valgt, og med en åpen pakke bare i en annen sak, når den ikke brevdokumentet', async () => {
     const pakke = await nyPakke(TO);
     const sakId = await sakenTil(pakke);
     const { eventId } = await medBrevOgVedlegg(sakId);
@@ -612,8 +575,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     });
     expect(pdf.status).toBe(200);
     expect(Buffer.compare(Buffer.from(await pdf.arrayBuffer()), lagret)).toBe(0);
-    expect(await brevdokumentet(leder.id), 'kontrollsak: i kjeden, pakken er åpen').toBe(1);
-    expect(await brevdokumentet(utenforKjeden.id)).toBe(0);
+    expect(await brevdokumentet(leder.id), 'kontrollsak: valgt, pakken er åpen').toBe(1);
+    expect(await brevdokumentet(ikkeValgt.id)).toBe(0);
     // Lederen står også i en åpen pakke i en annen sak; den gir ikke denne sakens brevdokument.
     await nyPakke(TO);
     expect((await handle(leder, pakke, { handling: 'returnert' })).status).toBe(200);
@@ -640,7 +603,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     expect(await stanset()).toEqual([true]);
   });
 
-  it('G1: et brev eller vedlegg i en annen sak hentes ikke gjennom stien til pakken, også når godkjenneren står i kjeden der', async () => {
+  it('G1: et brev eller vedlegg i en annen sak hentes ikke gjennom stien til pakken, også når godkjenneren er valgt der', async () => {
     const [pakkeA, pakkeB] = [await nyPakke(TO), await nyPakke(TO)];
     const { bundet, eventId } = await medBrevOgVedlegg(await sakenTil(pakkeB));
     const hent = (pakke: string, ressurs: string) =>
@@ -654,16 +617,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     expect(await hent(pakkeB, `brev/${eventId}`)).toBe(200);
   });
 
-  it('G1: utenfor kjeden, og etter at pakken er lukket, når godkjenneren ikke saken', async () => {
+  it('G1: ikke valgt, og etter at pakken er lukket, når godkjenneren ikke saken', async () => {
     const pakke = await nyPakke(TO);
     for (const ressurs of ['saken', 'vedlegg', `brev/${randomUUID()}`])
-      expect((await les(utenforKjeden, `${pakke}/${ressurs}`)).status, ressurs).toBe(404);
+      expect((await les(ikkeValgt, `${pakke}/${ressurs}`)).status, ressurs).toBe(404);
     expect((await handle(leder, pakke, { handling: 'returnert' })).status).toBe(200);
     for (const ressurs of ['saken', 'vedlegg'])
       expect((await les(leder, `${pakke}/${ressurs}`)).status, ressurs).toBe(404);
   });
 
-  it('G2: listen har de åpne pakkene der aktøren står i kjeden, på tvers av prosjektene, og ingen lukkede', async () => {
+  it('G2: listen har de åpne pakkene der aktøren er godkjenneren, på tvers av prosjektene, og ingen lukkede', async () => {
     const aapen = await nyPakke(TO);
     const lukket = await nyPakke(TO);
     expect((await handle(leder, lukket, { handling: 'returnert' })).status).toBe(200);
@@ -681,8 +644,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
       venter_paa_deg: true,
     });
     expect(forLeder.map((p) => p.pakke_id)).not.toContain(lukket);
-    expect((await liste(direktoer)).find((p) => p.pakke_id === aapen)?.venter_paa_deg).toBe(false);
-    expect(await liste(utenforKjeden)).toEqual([]);
+    expect(await liste(ikkeValgt)).toEqual([]);
     expect(await liste(o.bh)).toEqual([]);
   });
 
@@ -698,22 +660,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
         user_email: `${leser}@test.example`,
         display_name: 'Leser',
         role: 'member',
-        viewer_override: true,
+        viewer_override: false,
         active: true,
       });
     });
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, leser);
     const bruker = { id: leser, subjekt, token: ny.token, csrf: ny.csrfToken };
     o.teammedlemmer[o.prosjekt.teTeam].push(subjekt);
-    await registrerHierarki({ id: leser, oid: randomUUID() });
     try {
-      const pakke = await nyPakke(EN);
+      const pakke = await nyPakke(EN, leser);
+      await endreMedlem(leser, 'viewer_override = 1');
       const svar = await les(bruker, pakke);
       expect(svar.status).toBe(403);
       expect(svar.kropp.message).toMatch(/team for totalentreprenøren/);
     } finally {
       o.teammedlemmer[o.prosjekt.teTeam].pop();
-      await registrerHierarki();
     }
   });
 

@@ -1,7 +1,6 @@
 /**
  * Verdien fullmakten for byggherrens svar regnes av (S-1a, #818). Forventningene er
  * GFK-06 med presiseringen 24.09 og GFK-U3, og for fristdagene GFK-U17–GFK-U21 og GFK-U24.
- * Kjeden prøves mot hierarkiet i `godkjenning.test.ts` (GFK-U8).
  * Kravene skrives gjennom kjernens `vurder`, så de er kjernens kravversjoner (KA-U2),
  * og beløpene og dagene i svaret er kjernens utregning (B-13).
  */
@@ -58,7 +57,7 @@ const FORHOLD_GODKJENT = { spor: 'forhold', resultat: 'godkjent', varslet_i_tide
 const SATS = 5000;
 const { regler } = KJERNE;
 
-/** Summen og gulvet i verdien for fullmakten, som kjeden avledes av (GFK-U8). */
+/** Summen og gulvet i verdien for fullmakten, som godkjenneren må ha fullmakt til (GFK-U34 punkt 1). */
 const brevverdi = (...a: Parameters<typeof fullmaktsverdi>) => {
   const { beloep, gulv } = fullmaktsverdi(...a);
   return { beloep, gulv };
