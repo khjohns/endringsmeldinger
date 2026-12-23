@@ -1269,9 +1269,14 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Utledning', 'rad', 'journal', ['kommandoer/handlinger.ts:harForbehold']],
   ['format/leser.ts', 'rad', 'dokumenterI', ['kommandoer/handlinger.ts:harForbehold']],
   ['format/brevet.ts', 'brevtekst', 'FORBEHOLDET', ['kommandoer/handlinger.ts:harForbehold']],
-  ['ENIGHETSVEI', 'predikat', 'frist', ['kommandoer/handlinger.ts:enighetsveien']],
   ['Avsnitt', 'brevtekst', 'punkt', ['kommandoer/handlinger.ts:harForbehold']],
   ['spor/frist/kommando.ts', 'predikat', 'ENIGHETSVEI_I_FRISTEN', ['kommandoer/handlinger.ts']],
+  [
+    'spor/vederlag/kommando.ts',
+    'predikat',
+    'ENIGHETSVEI_I_VEDERLAGET',
+    ['kommandoer/handlinger.ts'],
+  ],
   ['Sporutledning', 'relasjon', 'sisteSvar', ['kommandoer/handlinger.ts:enighetsveien']],
   ['Enighetsvei', 'predikat', 'art innhold', ['kommandoer/handlinger.ts:enighetsveien']],
   ['utledning/rettingen.ts', 'relasjon', 'sakenNaa', ['kommandoer/handlinger.ts:enighetsveien']],
@@ -1287,7 +1292,15 @@ export const KOMMANDOENE: Lesbar[] = [
     'datoenDetBleSendt',
     ['kommandoer/handlinger.ts:enighetsveien'],
   ],
-  ['Svar', 'frosset svar', 'utregning', ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN']],
+  [
+    'Svar',
+    'frosset svar',
+    'utregning',
+    [
+      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
+      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
+    ],
+  ],
   [
     'spor/frist/format.ts',
     'frosset svar',
@@ -1310,13 +1323,37 @@ export const KOMMANDOENE: Lesbar[] = [
     'spor/poster/utledning.ts',
     'predikat',
     'motForrigeVersjon',
-    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+    [
+      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
+      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
+    ],
   ],
   [
     'spor/poster/utledning.ts:motForrigeVersjon',
     'predikat',
     'trekker uendret',
-    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+    [
+      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
+      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
+    ],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'frosset svar',
+    'beloepeneILagene',
+    ['spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'predikat',
+    'erInnsigelseIVederlaget',
+    ['spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET'],
+  ],
+  [
+    'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
+    'frosset svar',
+    'beloep',
+    ['spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET'],
   ],
   // § 33.6.2 (VS-U19, VS-U31, HF-U1): utsagnene i saken lesereglene for forespørselen leser,
   // gjennom `Sporskontroller.saken` (#1783).
@@ -1647,7 +1684,15 @@ export const KOMMANDOENE: Lesbar[] = [
     'justert oppgjoersform',
     ['spor/vederlag/kommando.ts:motFradragMedBeloep'],
   ],
-  ['Kravpost', 'utsagn', 'beloep', ['spor/vederlag/kommando.ts:motFradragUtenBeloep']],
+  [
+    'Kravpost',
+    'utsagn',
+    'beloep',
+    [
+      'spor/vederlag/kommando.ts:motFradragUtenBeloep',
+      'spor/vederlag/kommando.ts:ENIGHETSVEI_I_VEDERLAGET',
+    ],
+  ],
   [
     'spor/vederlag/utledning.ts',
     'predikat',

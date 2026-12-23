@@ -16,6 +16,7 @@ import { kravversjonenPaaDagen, svaretKunneGodtas } from '../utledning/gjeldende
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
+import { ENIGHETSVEI_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
@@ -253,10 +254,10 @@ export type Sporsenighetsvei = (
   krav: readonly Krav[]
 ) => Enighetsvei | null;
 
-/** Kravsporene med en vei til enighet. Vederlaget får sitt innslag i #1651. */
-const ENIGHETSVEI = {
+const ENIGHETSVEI: Record<Kravspor, Sporsenighetsvei> = {
+  vederlag: ENIGHETSVEI_I_VEDERLAGET,
   frist: ENIGHETSVEI_I_FRISTEN,
-} satisfies Partial<Record<Kravspor, Sporsenighetsvei>>;
+};
 
 /**
  * KA-U92: det TE kan gjøre når partene er enige om byggherrens siste svar i sporet etter at TE har
@@ -266,7 +267,7 @@ const ENIGHETSVEI = {
  */
 export function enighetsveien(
   u: Utledning,
-  spor: keyof typeof ENIGHETSVEI
+  spor: Kravspor
 ): (Enighetsvei & { svar: string }) | null {
   const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
   const naa = sakenNaa(u);
