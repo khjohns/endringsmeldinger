@@ -56,6 +56,7 @@ import {
   registrerForsoek,
   TopicenFinnesIkke,
   type Behandling,
+  type Innkommende,
 } from './hendelser.ts';
 import { PRODUKTNAVN } from './catendatekst.ts';
 import {
@@ -461,7 +462,9 @@ export const FORSOEK_UTEN_TOPIC = 10;
  * ble tatt, eller Catenda ikke finner topicen, lagres forsøket. Hendelsen venter da før
  * neste forsøk, og løkka går videre til neste hendelse, så én hendelse ikke stenger
  * innboksen (#963). En topic Catenda ikke har funnet i `FORSOEK_UTEN_TOPIC` forsøk, gir
- * `ugyldig_hendelse`. En annen feil gir utfallet `feilet`, som blir stående.
+ * `ugyldig_hendelse`. En annen feil prøves også igjen, til basen lagrer utfallet `feilet`
+ * (#3407). Da venter hendelsen på at driften starter den på nytt med
+ * `koe_api.start_innkommende_paa_nytt`.
  */
 export async function behandleEnHendelse(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
@@ -474,13 +477,11 @@ export async function behandleEnHendelse(avh: Jobbavhengigheter): Promise<boolea
   );
 }
 
-async function utfoerHendelse(
-  avh: Jobbavhengigheter,
-  rad: NonNullable<Awaited<ReturnType<typeof nesteInnkommende>>>
-): Promise<boolean> {
+async function utfoerHendelse(avh: Jobbavhengigheter, rad: Innkommende): Promise<boolean> {
   let behandling: Behandling;
+  const sted: Partial<Behandling> = {};
   try {
-    behandling = await behandle({ datalag: avh.datalag, catenda: avh.innboks! }, rad);
+    behandling = await behandle({ datalag: avh.datalag, catenda: avh.innboks! }, rad, sted);
   } catch (feil) {
     // Etter et usikkert utfall kan saken være lagret; et nytt forsøk med samme kommando-ID
     // finner den i kvitteringen.
@@ -505,21 +506,43 @@ async function utfoerHendelse(
       );
       return true;
     } else {
-      loggFeil('Hendelsen i innboksen kunne ikke behandles', feil, 'error');
-      behandling = { utfall: 'feilet', melding: 'Uventet feil i behandlingen' };
+      await registrerUventetFeil(avh.datalag, rad, sted, feil);
+      return true;
     }
   }
   try {
     await registrerBehandling(avh.datalag, rad, behandling);
   } catch (feil) {
     // Koblingen er endret etter oppslaget. Et nytt forsøk slår opp prosjektet på nytt.
-    if (feilnummer(feil) !== ANNET_BOARD) throw feil;
+    if (feilnummer(feil) !== ANNET_BOARD) {
+      if (forbigaaende(feil)) throw feil;
+      await registrerUventetFeil(avh.datalag, rad, sted, feil);
+      return true;
+    }
     loggFeil('Hendelsen i innboksen prøves igjen senere', feil, 'warn');
     await registrerForsoek(avh.datalag, rad.id, 'behandling', feilmelding(feil), false);
     return true;
   }
   loggInfo('Hendelsen i innboksen er behandlet', { utfall: behandling.utfall });
   return true;
+}
+
+/** Meldingen lagres uten feilteksten, som kan ha saksdata når feilen ikke er kjent. */
+async function registrerUventetFeil(
+  datalag: Pool,
+  rad: Innkommende,
+  sted: Partial<Behandling>,
+  feil: unknown
+) {
+  loggFeil('Hendelsen i innboksen feilet uventet', feil, 'warn');
+  const utfall = await registrerBehandling(datalag, rad, {
+    ...sted,
+    utfall: 'feilet',
+    melding: 'Uventet feil i behandlingen',
+  });
+  if (utfall === 'feilet')
+    loggFeil('Hendelsen i innboksen har brukt opp forsøkene og venter på driften', feil, 'error');
+  else if (!utfall) loggInfo('Hendelsen i innboksen prøves igjen', undefined);
 }
 
 /** Klassen og meldingen, uten stakken; meldingene fra Catenda og basen har ikke saksdata. */
