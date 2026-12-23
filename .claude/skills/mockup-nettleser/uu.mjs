@@ -250,7 +250,9 @@ const ikkeKontrollert = [];
 try {
   browser = await startNettleser(chromium, start);
   console.log(`Nettleseren: Chromium ${browser.version()}`);
-  for (const oppsett of [...OPPSETT, ...MØRK]) {
+  // Oppsettene går samtidig, så en feil som stopper alle tilstandene, koster 15 s per tilstand
+  // og ikke per tilstand og oppsett.
+  const proevOppsettet = async (oppsett) => {
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
       const tittel = `${oppsett.navn} · ${tilstand.navn}`;
       const kontekst = await browser.newContext({
@@ -297,10 +299,11 @@ try {
       for (const v of resultat.incomplete)
         console.log(`  kontroller ${v.id} (${v.nodes.length} steder): ${v.help}`);
     }
-  }
+  };
+  await Promise.all([...OPPSETT, ...MØRK].map(proevOppsettet));
   console.log(`\nKontrollert ${kontrollert} av ${kontrollert + ikkeKontrollert.length} tilstander, summert over oppsettene.`);
   if (ikkeKontrollert.length)
-    console.log(`AVVIK: ikke kontrollert:\n${ikkeKontrollert.map((t) => `  ${t}`).join('\n')}`);
+    console.log(`AVVIK: ikke kontrollert:\n${ikkeKontrollert.sort().map((t) => `  ${t}`).join('\n')}`);
   console.log(
     `${brudd ? `AVVIK: ${brudd} regelbrudd på WCAG 2.1 A eller AA, summert over oppsettene.` : `${ikkeKontrollert.length ? 'Ingen' : 'OK: ingen'} brudd på WCAG 2.1 A eller AA i det som er kontrollert.`} axe finner bare en del av feilene; resten står i uu-sjekk.`
   );
