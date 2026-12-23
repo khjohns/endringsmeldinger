@@ -41,6 +41,7 @@ export const FRISTKRAV = haerdet({
   // #3082: «Ja» angir og begrunner dagene (annet ledd a), «Nei, ikke ennå» begrunner hvorfor
   // de ikke kan beregnes (annet ledd b).
   kanBeregne: 'Kan du beregne dagene nå?',
+  manglerKanBeregne: 'Svar på om du kan beregne dagene nå.',
   bokstavValg: [
     { verdi: 'a' as const, tekst: 'Ja' },
     { verdi: 'b' as const, tekst: 'Nei, ikke ennå' },

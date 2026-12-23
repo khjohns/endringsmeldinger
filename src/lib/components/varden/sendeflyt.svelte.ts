@@ -98,6 +98,10 @@ export function sendeflyt(kjernesak: () => Kjernesakkontekst, hindringId: string
     hindringId,
     /** Feilen ved feltet etter et forsøk. */
     feil: (m: Mangel | undefined) => (t.forsoekt ? feltfeil(m) : null),
+    /** Felt som vises først nå, får ikke feil før neste forsøk (#3338). */
+    nullstillForsoeket: () => {
+      t.forsoekt = false;
+    },
     kontroller,
     leggTil,
     send,

@@ -803,7 +803,11 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
 
   it('«Gi opp innsigelsen» sender varselet i tide, og panelet sier at innsigelsen i brevet er gitt opp (punkt 10)', async () => {
     const sendt = await svarskjemaet(kravEtter(paaVarselet(false)));
-    await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
+    const knappen = screen.getByRole('button', { name: 'Gi opp innsigelsen' });
+    expect(knappen).toHaveAccessibleDescription(
+      /^Varselet om fristforlengelse .*Svaret gjentar innsigelsen\.$/
+    );
+    await fireEvent.click(knappen);
     expect(standpunktet().textContent?.trim()).toMatch(/Du gir opp innsigelsen\.$/);
     const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
     const oppgitt =

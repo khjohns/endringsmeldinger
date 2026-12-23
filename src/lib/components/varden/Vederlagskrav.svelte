@@ -315,8 +315,11 @@
   );
   let aapentVarsel = $state<string | null>(null);
 
+  /** Kravposten der svaret på om den er samme kravpost, sist ga den en annen betegnelse. */
+  let byttet = $state<string | null>(null);
   async function aapne(p: Kravpostvalg, felt = 'beskrivelse') {
     aapen = p.noekkel;
+    byttet = null;
     await fokuser(() => document.getElementById(id(`${felt}-${p.noekkel}`)));
   }
   async function lukk(p: Kravpostvalg) {
@@ -866,10 +869,15 @@
             if (!q && foer && p.beskrivelse === foer.beskrivelse) p.beskrivelse = '';
             p.id = q?.id ?? null;
             p.betegnelse = q?.betegnelse ?? null;
+            byttet = n;
             if (q && !p.beskrivelse.trim()) p.beskrivelse = q.beskrivelse;
           }
         }
       />
+      <!-- Overskriften over spørsmålet bytter betegnelse, og det leses opp her. -->
+      <p class="visually-hidden" aria-live="polite">
+        {byttet === n ? KRAVSKJEMA.nyttNavn(navnet(p)) : ''}
+      </p>
     {/if}
     <Linjefelt
       id={id(`beskrivelse-${n}`)}

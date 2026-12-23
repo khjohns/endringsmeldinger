@@ -178,6 +178,10 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio(/^Regningsarbeid, krevd/));
     expect(screen.getByText('Ingen innsigelse.')).toBeInTheDocument();
+    // #3338: kravposten og setningen beskriver knappen, som er lik for hver kravpost.
+    expect(
+      screen.getByRole('button', { name: 'Varselet kom for sent' })
+    ).toHaveAccessibleDescription(/^P1 .+ Ingen innsigelse\.$/);
     expect(kravpostvarselet('Ja')).toBeUndefined();
     await fireEvent.click(screen.getByRole('button', { name: 'Varselet kom for sent' }));
     expect(screen.getByText('Du gjør gjeldende at varselet kom for sent.')).toBeInTheDocument();

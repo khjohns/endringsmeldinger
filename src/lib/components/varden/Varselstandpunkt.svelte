@@ -21,6 +21,7 @@
   let {
     varselId,
     justeringId,
+    overskrift,
     hjemmel,
     foer,
     varsletITide = $bindable(null),
@@ -44,6 +45,11 @@
     /** Navnet på valget om varselet; standpunktet står i `${varselId}-standpunkt`. */
     varselId: string;
     justeringId: string;
+    /**
+     * Id-en til overskriften med kravposten eller varselet. Den beskriver knappen sammen med
+     * setningen, så flere like knapper skilles for skjermleseren (#3338).
+     */
+    overskrift: string;
     hjemmel: SvarbarVarselhjemmel;
     /**
      * Byggherrens siste standpunkt til varselet før svaret, med brevet det står i, og om
@@ -78,6 +84,7 @@
   } = $props();
 
   const staar = $derived(foer?.iTide === false);
+  const beskrivelsen = $derived(`${overskrift} ${varselId}-standpunkt`);
   const egetPunkt = $derived(vis !== 'begge');
   const varselvalget = $derived(SKJEMA.varselvalget(hjemmel));
   const varselTittel = $derived(
@@ -100,7 +107,11 @@
       {#if foer?.brev}{SKJEMA.innsigelsenStaar(foer.brev, hjemmel, foer.ikkeGitt)}{/if}
       {varsletITide === true ? SKJEMA.girOppInnsigelsen : SKJEMA.gjentarInnsigelsen}
     </p>
-    <Knapp variant="lenke" iFlukt onclick={() => (varsletITide = varsletITide !== true)}
+    <Knapp
+      variant="lenke"
+      iFlukt
+      aria-describedby={beskrivelsen}
+      onclick={() => (varsletITide = varsletITide !== true)}
       >{varsletITide === true
         ? SKJEMA.gjentaInnsigelsenKnapp
         : SKJEMA.girOppInnsigelsenKnapp}</Knapp
@@ -156,6 +167,7 @@
       id={varselId}
       variant="lenke"
       iFlukt
+      aria-describedby={beskrivelsen}
       onclick={() => (varsletITide = varsletITide === false ? null : false)}
       >{varsletITide === false
         ? SKJEMA.ingenInnsigelseLikevel
