@@ -803,8 +803,9 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
     «Forhåndsvis brevet» ytterst til høyre, så handlingen står ved brevet den gjelder. Det gule er
     raden, ikke utkastet. Raden står øverst, der «Tilbake til utkastet» står i brevkontrollen.
   - Utkastet står til venstre, som i kravskjemaene (#2946): emnet,
-    «Begrunnelse», som kreves og vokser med teksten, og «Forkast utkast» nederst
-    (`Forkastutkast`). Mangler begrunnelsen, står beskjeden rett under feltet, uten lista øverst,
+    «Begrunnelse», som kreves og vokser med teksten, «Vedlegg» (`Filvalg`), som er valgfritt og
+    starter tomt ([U-8 i BF-10](../docs/domenetabell/brukerforlop/BF-10.md#u-8)), og «Forkast
+    utkast» nederst (`Forkastutkast`). Mangler begrunnelsen, står beskjeden rett under feltet, uten lista øverst,
     siden feltet er alene (PR 1650).
   - Brevene TE bygger på, står til høyre, i verktøylinja og arket fra sporsiden (`Brevpanel`),
     som i «Lesing ved siden av». Byggherrens svar er åpent fra start, og «erstatter brev N» under
