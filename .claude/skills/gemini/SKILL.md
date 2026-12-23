@@ -49,6 +49,7 @@ Valgt av oppdragsgiver 24.11. Modellen settes med `--model`.
 | --- | --- |
 | Review og kartlegging | Neon (`gemini-4-neon-high`) |
 | Sparring | Carbon (`gemini-4-carbon-high`) |
+| Kort dobbeltsjekk av arkitektur eller nye vedtak, én runde ([verktøyøkt-skillen, «Svaret»](../verktoyokt/SKILL.md#svaret)) | Neon (`gemini-4-neon-high`) |
 | Billig kartlegging | Hydrogen |
 
 23.12 sto Argon ikke lenger i modellisten i `agy` (`agy models`), så sparringen går med Carbon
