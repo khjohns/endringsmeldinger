@@ -15,6 +15,7 @@ Svarene gjelder med rettelsene i [kontrollen](https://github.com/khjohns/endring
 | Å-8 (spørsmål 26) | «B - gjerne med et varsel på siden også.» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980738769) |
 | S-4 (spørsmål 27) | «A» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980738769) |
 | S-5 (spørsmål 37) | «37 jeg heller mot B. Tenker det er åpenbart at TE vil i noen tilfeller ønske to signaturer. Modellen vår er såpass enkel at den passer for TE også - utpek fullmaktshaver og den bekrefter selv å ha fullmakt. Det er en digitalisering av vanlig praksis.» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981489786) |
+| S-6 (fem punkter om skissen) | «Ellers ja på spørsmål om skissen» | [#3038](https://github.com/khjohns/endringsmeldinger/issues/3038#issuecomment-7982778703) |
 
 Spørsmål 26, 27 og 37 ble stilt med ordlyden i #1065 ([26 og 27](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719), [37](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756)). Svarene er
 ikke ført i vedtaksregisteret ennå.
@@ -155,3 +156,13 @@ totalentreprenøren velge én eller flere underskrivere.
 - **C:** Nei. Den som skriver brevet for totalentreprenøren, sender det, som i dag.
 
 **Skissen.** B er valgt og tegnet i steg 13 og 14 i bestillingen.
+
+## S-6. Fem punkter om skissen, versjon 6
+
+Forslagene slik de står ved svaret i [#3038](https://github.com/khjohns/endringsmeldinger/issues/3038#issuecomment-7982778703). Svaret er ja til alle fem.
+
+1. **Bekreftelsen hos totalentreprenøren:** «Jeg har fullmakt til å sende dette brevet for ‹virksomheten›». Godkjenneren står som avsender, som hos byggherren.
+2. **Varselet mens brevet venter:** «tapes» endres til «kan tapes», fordi kravet ikke går tapt hvis byggherren lar være å si fra i tide om at varselet kom for sent.
+3. **Returen (G-06)** er tydelig nok.
+4. **Avslag uten beløp (G-04):** ordlyden «fullmakt til å godkjenne avslaget» står.
+5. **Når fullmakten mangler (G-07):** listen viser hvem som har svart at fullmakten mangler, og ikke hvem som har den.
