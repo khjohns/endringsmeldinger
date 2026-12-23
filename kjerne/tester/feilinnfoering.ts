@@ -4929,8 +4929,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/utledning.ts`,
     endringer: [
       [
-        '  saken: (s, bakover, ugyldig) => {\n',
-        '  saken: (s, bakover, ugyldig) => {\n    if (s) return;\n',
+        '  saken: (s, bakover, stod, ugyldig) => {\n',
+        '  saken: (s, bakover, stod, ugyldig) => {\n    if (s) return;\n',
       ],
     ],
     mal: [
@@ -7299,7 +7299,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),',
+        'forholdAvvist: godtattAvslag(spor.forhold, dokumenter) !== null,',
         'forholdAvvist: godtatt !== null && !forholdetErAvklart(godtatt, godtatt.beslutningsgrunnlag),',
       ],
     ],
@@ -7312,7 +7312,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/utledning.ts`,
     endringer: [
       [
-        'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),',
+        'forholdAvvist: godtattAvslag(spor.forhold, dokumenter) !== null,',
         'forholdAvvist: godtatt !== null && avslaarForholdet(godtatt) && !preklusjonPaaberopt(godtatt, godtatt.beslutningsgrunnlag),',
       ],
     ],
@@ -10322,8 +10322,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/spor/forhold/kommando.ts',
     endringer: [
       [
-        'if (siste === null) return sendtFoerEgenDato(k, felt, sendt);',
-        'if (siste === null) return null;',
+        'paaberopesPaaNytt({ saken: u, dag: sendt }))\n    return sendtFoerEgenDato(k, felt, sendt);',
+        'paaberopesPaaNytt({ saken: u, dag: sendt }))\n    return null;',
       ],
     ],
     mal: ['den første påberopelsen oppgitt sendt dagen før pålegget ble mottatt'],
@@ -12777,6 +12777,69 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utfylling.ts`,
     endringer: [['      if (forrige) s.tidligereVarsler.push(forrige);\n', '']],
     mal: ['hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort'],
+  },
+  {
+    id: 'F3324k',
+    feilklasse:
+      'et nytt fristkrav må vise til forespørselen det trukne kravet svarte på (OV-U144 punkt 3)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [
+      ['          stod(k.id, f.foresporsel) &&\n', '          bakover(k.id, f.foresporsel) &&\n'],
+    ],
+    mal: [
+      'etter trekket av fristkravet som svarte på en forespørsel, er det nok å sende et nytt krav',
+    ],
+  },
+  {
+    id: 'F3324l',
+    feilklasse:
+      'innsigelsen mot et varsel som står, forsvinner når bare kravet trekkes (VS-U96 punkt 6 og 7)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['    ...svarOmVarselSomStaar(p, spor),\n', '']],
+    mal: ['innsigelsen mot varselet etter punkt 33.4 står når bare fristkravet er trukket'],
+  },
+  {
+    id: 'F3324m',
+    feilklasse:
+      'en påberopelse sendt før aksepten og lagt til etter at saken er tatt opp igjen, står (OV-U143, OV-U144 punkt 3)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [['    ...tidligere.filter((a) => tattOppIgjen(u, a)),\n', '']],
+    mal: ['en påberopelse sendt før aksepten og lagt til etter at saken er tatt opp igjen'],
+  },
+  {
+    id: 'F3324n',
+    feilklasse: 'datoen kan ikke oppgis på nytt når forholdet påberopes på nytt (OV-U144 punkt 3)',
+    fil: `${K}/spor/forhold/kommando.ts`,
+    endringer: [
+      [
+        'if (siste === null || paaberopelsenErTrukket(u) || paaberopesPaaNytt({ saken: u, dag: sendt }))',
+        'if (siste === null)',
+      ],
+    ],
+    mal: [
+      'datoen pålegget ble mottatt, oppgis på nytt når forholdet påberopes på nytt etter trekket',
+      'datoen pålegget ble mottatt, oppgis på nytt når forholdet påberopes på nytt etter aksepten',
+    ],
+  },
+  {
+    id: 'F3324o',
+    feilklasse: 'et nytt avslag etter aksepten åpner saken igjen (OV-U147, SL-37)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [['    neste = svar;\n', '    return null;\n']],
+    mal: ['SL-37'],
+  },
+  {
+    id: 'F3324p',
+    feilklasse:
+      'aksepten av et avslag gjelder også et nytt avslag som alt var sendt da den ble lagt til (OV-U146 punkt 1)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [
+      [
+        '      return !neste || rekkefoelgen.indexOf(enighet.holder) < rekkefoelgen.indexOf(neste.dokument)\n        ? svar\n        : null;\n',
+        '      return svar;\n',
+      ],
+    ],
+    mal: ['var det nye avslaget alt sendt da aksepten av det forrige ble lagt til'],
   },
 ];
 /** En kopi av arbeidstreet. */

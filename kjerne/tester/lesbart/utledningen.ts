@@ -19,6 +19,9 @@ const I_KRAVVERSJONEN = 'spor/vederlag/utledning.ts:varsleneIKravversjonen';
 const VED_SVARENE = 'spor/vederlag/utledning.ts:varslerIEldreKravVedSvarene';
 const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
 
+/** VS-U96 punkt 6 og 7: innsigelsen mot et varsel som står, når bare kravet er trukket. */
+const SVAR_OM_VARSELET = 'utledning/innsigelser.ts:svarOmVarselSomStaar';
+
 /** Stedene som skiller et trekk av kravet i sporet fra et trekk av påberopelsen. */
 const FALT_BORT = [
   'utledning/bortfallet.ts:bortfalletISporet',
@@ -37,6 +40,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       BORTFALLET,
       'utledning/utled.ts:utledSporene.faltFoer',
       'kommandoer/forutsetninger.ts:ingenKrav',
+      SVAR_OM_VARSELET,
     ],
   ],
   ['Avslutning', 'utsagn', 'art sendt', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
@@ -55,16 +59,34 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
       'utledning/bestridelsen.ts',
       'utledning/telling.ts:stillingen',
+      SVAR_OM_VARSELET,
       // VS-U84: kunnskapsdatoen kan oppgis i en avsluttet sak.
       'spor/vederlag/kommando.ts:varseletForKunnskapsdatoen',
     ],
   ],
   // Det er ikke noe å svare på eller godta når kravet er falt bort.
-  ['Utledning', 'relasjon', 'bortfall', FALT_BORT],
+  [
+    'Utledning',
+    'relasjon',
+    'bortfall',
+    // OV-U144 punkt 3: det før aksepten faller bort når forholdet er tatt opp igjen.
+    [...FALT_BORT, `${BORTFALLET}:tattOppIgjen`, SVAR_OM_VARSELET],
+  ],
   ['Utledning.bortfall', 'relasjon', '*', FALT_BORT],
+  [`${BORTFALLET}:tattOppIgjen(bortfall)`, 'relasjon', '*', [`${BORTFALLET}:tattOppIgjen`]],
+  [`${SVAR_OM_VARSELET}(bortfall)`, 'relasjon', '*', [SVAR_OM_VARSELET]],
   // Aksepten av avslaget på forholdet, uten et sammenfall (HF-U35 punkt 9, KA-U92).
-  ['Enighet', 'utsagn', 'aksept', [BORTFALLET, 'spor/forhold/utledning.ts:godtattForholdssvar']],
-  ['Enighet', 'relasjon', 'holder', [BORTFALLET]],
+  [
+    'Enighet',
+    'utsagn',
+    'aksept',
+    [
+      BORTFALLET,
+      'spor/forhold/utledning.ts:godtattForholdssvar',
+      'spor/forhold/utledning.ts:godtattAvslag',
+    ],
+  ],
+  ['Enighet', 'relasjon', 'holder', [BORTFALLET, 'spor/forhold/utledning.ts:godtattAvslag']],
   ['Sporutledning', 'relasjon', 'sisteSvar', [BORTFALLET]],
   [
     'Sporutledning',
@@ -112,6 +134,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/skriving.ts',
       // MM-U68: datoen korrigeres ikke etter at påberopelsen er trukket.
       'spor/forhold/kommando.ts:korrigering',
+      // OV-U144 punkt 3: datoen oppgis på nytt når forholdet påberopes på nytt.
+      'spor/forhold/kommando.ts:datosperre',
       'utledning/predikater.ts',
       'utledning/telling.ts:stillingen',
     ],
@@ -647,6 +671,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/predikater.ts:svarIkkeGodtatt',
       'kommandoer/forutsetninger.ts:forutsetninger',
       'spor/forhold/utledning.ts:godtattForholdssvar',
+      'spor/forhold/utledning.ts:godtattAvslag',
       BORTFALLET,
     ],
   ],

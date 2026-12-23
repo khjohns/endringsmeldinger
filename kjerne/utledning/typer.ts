@@ -301,8 +301,9 @@ export interface Utledning {
    */
   forholdAvklart: boolean;
   /**
-   * HF-U35 punkt 9, HF-U37: TE har godtatt byggherrens siste svar på påberopelsen, og det avslår
-   * forholdet, også subsidiært til en påberopt preklusjon. Det sperrer ikke for nye brev (OV-U144).
+   * HF-U35 punkt 9, HF-U37: TE har godtatt byggherrens avslag på forholdet, også subsidiært til en
+   * påberopt preklusjon, og byggherren har ikke svart noe annet enn avslag etterpå. Det sperrer ikke
+   * for nye brev (OV-U144).
    */
   forholdAvvist: boolean;
   /**
