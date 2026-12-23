@@ -115,6 +115,19 @@ def merke(s, cx, my, m):
 
 
 K, L = 'Kontrakten', 'Løsningen'
+s = T('0. Forholdet', 'Punkt 32.2 og 32.3. Et pålegg fra byggherren uten endringsordre. Ikke fjellet: det er svikt.')
+s.forklaring()
+s.tidslinje([
+ ('1. okt', '', ['Totalentreprenøren mottar pålegget', 'Om en annen fundamentering']),
+ ('5. okt', 'TE', ['Varsler at pålegget er en endring', 'Krever endringsordre']),
+ ('9. okt', 'BH', ['Avslår kravet på endringsordre', 'Må også begrunne avslaget']),
+])
+s.regler('Hvis varselet først kom 26. oktober', [('Følge', 'byggherren kan si at retten til å påberope endringen er tapt'), ('Ellers', 'svarer byggherren subsidiært på om pålegget er en endring')], '#fff', ROED)
+s.regler('Hvis svaret først kom 14. desember', [('Følge', 'pålegget regnes som en endring'), ('Men', 'totalentreprenøren må selv si fra skriftlig uten ugrunnet opphold (punkt 5). Ellers regnes svaret som gitt i tide')], '#fff', ROED)
+s.regler(K, [('Frist', 'uten ugrunnet opphold etter at pålegget er mottatt'), ('Gjelder', 'pålegget'), ('For sent', 'retten til å påberope endringen tapes'), ('Svar', 'byggherren må utstede endringsordre, avslå eller frafalle pålegget, uten ugrunnet opphold'), ('Innsigelse', 'skriftlig uten ugrunnet opphold (punkt 5)'), ('Videre', 'vederlaget trenger ikke eget varsel. Fristen og de særskilte kravene gjør det')], lab=158)
+s.regler(L + ' i dag', [('Likt', 'innsigelsen står i ny versjon og følger med til et tidligere varsel'), ('Likt', 'totalentreprenøren sier i et innlegg at svaret kom for sent'), ('Mangler', 'ingen av partene får vite om fristen for svaret, eller at et sent svar må påtales')], GRAAFLATE)
+s.lagre('0-forholdet')
+
 s = T('1. Justerte enhetspriser', 'Punkt 34.3.3. Graving, 200 tonn. Prisen i kontrakten er 1 000 kr per tonn.')
 s.forklaring()
 s.tidslinje([

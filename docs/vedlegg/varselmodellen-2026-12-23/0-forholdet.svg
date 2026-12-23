@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 2187" width="720" height="2187" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>0. Forholdet</title>
+<rect width="720" height="2187" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">0. Forholdet</text>
+<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Punkt 32.2 og 32.3. Et pålegg fra byggherren uten</text>
+<text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">endringsordre. Ikke fjellet: det er svikt.</text>
+<rect x="24" y="178" width="26" height="26" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="60" y="200" font-size="25" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
+<rect x="302" y="178" width="26" height="26" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="338" y="200" font-size="25" fill="#5b6470" text-anchor="start">Byggherren</text>
+<rect x="484" y="178" width="26" height="26" rx="4" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="520" y="200" font-size="25" fill="#5b6470" text-anchor="start">Det som skjer</text>
+<line x1="143" y1="246" x2="143" y2="513" stroke="#aab3bd" stroke-width="4"/>
+<text x="24" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">1. okt</text>
+<rect x="168" y="226" width="528" height="129" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<circle cx="143" cy="258" r="10" fill="#fff" stroke="#6c7580" stroke-width="4"/>
+<text x="186" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Totalentreprenøren mottar</text>
+<text x="186" y="302" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">pålegget</text>
+<text x="186" y="337" font-size="28" fill="#16202c" text-anchor="start">Om en annen fundamentering</text>
+<text x="24" y="412" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">5. okt</text>
+<rect x="168" y="371" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<circle cx="143" cy="403" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="186" y="412" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Varsler at pålegget er en endring</text>
+<text x="186" y="447" font-size="28" fill="#16202c" text-anchor="start">Krever endringsordre</text>
+<text x="24" y="522" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">9. okt</text>
+<rect x="168" y="481" width="528" height="94" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<circle cx="143" cy="513" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="186" y="522" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Avslår kravet på endringsordre</text>
+<text x="186" y="557" font-size="28" fill="#16202c" text-anchor="start">Må også begrunne avslaget</text>
+<rect x="24" y="601" width="672" height="246" rx="8" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="42" y="645" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Hvis varselet først kom 26. oktober</text>
+<text x="42" y="691" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Følge</text>
+<text x="176" y="691" font-size="28" fill="#16202c" text-anchor="start">byggherren kan si at retten til å</text>
+<text x="176" y="725" font-size="28" fill="#16202c" text-anchor="start">påberope endringen er tapt</text>
+<text x="42" y="773" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ellers</text>
+<text x="176" y="773" font-size="28" fill="#16202c" text-anchor="start">svarer byggherren subsidiært på om</text>
+<text x="176" y="807" font-size="28" fill="#16202c" text-anchor="start">pålegget er en endring</text>
+<rect x="24" y="867" width="672" height="280" rx="8" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="42" y="911" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Hvis svaret først kom 14. desember</text>
+<text x="42" y="957" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Følge</text>
+<text x="176" y="957" font-size="28" fill="#16202c" text-anchor="start">pålegget regnes som en endring</text>
+<text x="42" y="1005" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Men</text>
+<text x="176" y="1005" font-size="28" fill="#16202c" text-anchor="start">totalentreprenøren må selv si fra</text>
+<text x="176" y="1039" font-size="28" fill="#16202c" text-anchor="start">skriftlig uten ugrunnet opphold</text>
+<text x="176" y="1073" font-size="28" fill="#16202c" text-anchor="start">(punkt 5). Ellers regnes svaret som</text>
+<text x="176" y="1107" font-size="28" fill="#16202c" text-anchor="start">gitt i tide</text>
+<rect x="24" y="1167" width="672" height="608" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1211" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Kontrakten</text>
+<text x="42" y="1257" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist</text>
+<text x="200" y="1257" font-size="28" fill="#16202c" text-anchor="start">uten ugrunnet opphold etter at</text>
+<text x="200" y="1291" font-size="28" fill="#16202c" text-anchor="start">pålegget er mottatt</text>
+<text x="42" y="1339" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
+<text x="200" y="1339" font-size="28" fill="#16202c" text-anchor="start">pålegget</text>
+<text x="42" y="1387" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
+<text x="200" y="1387" font-size="28" fill="#16202c" text-anchor="start">retten til å påberope endringen</text>
+<text x="200" y="1421" font-size="28" fill="#16202c" text-anchor="start">tapes</text>
+<text x="42" y="1469" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
+<text x="200" y="1469" font-size="28" fill="#16202c" text-anchor="start">byggherren må utstede</text>
+<text x="200" y="1503" font-size="28" fill="#16202c" text-anchor="start">endringsordre, avslå eller frafalle</text>
+<text x="200" y="1537" font-size="28" fill="#16202c" text-anchor="start">pålegget, uten ugrunnet opphold</text>
+<text x="42" y="1585" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Innsigelse</text>
+<text x="200" y="1585" font-size="28" fill="#16202c" text-anchor="start">skriftlig uten ugrunnet opphold</text>
+<text x="200" y="1619" font-size="28" fill="#16202c" text-anchor="start">(punkt 5)</text>
+<text x="42" y="1667" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Videre</text>
+<text x="200" y="1667" font-size="28" fill="#16202c" text-anchor="start">vederlaget trenger ikke eget</text>
+<text x="200" y="1701" font-size="28" fill="#16202c" text-anchor="start">varsel. Fristen og de særskilte</text>
+<text x="200" y="1735" font-size="28" fill="#16202c" text-anchor="start">kravene gjør det</text>
+<rect x="24" y="1795" width="672" height="362" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1839" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Løsningen i dag</text>
+<text x="42" y="1885" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Likt</text>
+<text x="176" y="1885" font-size="28" fill="#16202c" text-anchor="start">innsigelsen står i ny versjon og</text>
+<text x="176" y="1919" font-size="28" fill="#16202c" text-anchor="start">følger med til et tidligere varsel</text>
+<text x="42" y="1967" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Likt</text>
+<text x="176" y="1967" font-size="28" fill="#16202c" text-anchor="start">totalentreprenøren sier i et innlegg at</text>
+<text x="176" y="2001" font-size="28" fill="#16202c" text-anchor="start">svaret kom for sent</text>
+<text x="42" y="2049" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Mangler</text>
+<text x="176" y="2049" font-size="28" fill="#16202c" text-anchor="start">ingen av partene får vite om fristen</text>
+<text x="176" y="2083" font-size="28" fill="#16202c" text-anchor="start">for svaret, eller at et sent svar må</text>
+<text x="176" y="2117" font-size="28" fill="#16202c" text-anchor="start">påtales</text>
+</svg>
