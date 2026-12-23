@@ -29,6 +29,7 @@ export function aapneSak(punkt: string, part: Part, feil?: Serverfeil | null) {
     hent: feil === 'lasting' ? feilkode500 : demosak.hent,
     send: feil === 'sending' ? feilkode500 : feil === 'konflikt' ? konflikt : demosak.send,
     lastOppVedlegg: demosak.lastOppVedlegg,
+    slettVedlegg: demosak.slettVedlegg,
   });
   void kjernesak.last();
   return kjernesak;

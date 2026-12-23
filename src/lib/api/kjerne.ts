@@ -344,6 +344,13 @@ export const lastOppKjernevedlegg = (sakId: string, fil: File, prosjektId: strin
     body: fil,
   }).then((s) => s.vedlegg);
 
+/** Sletter et vedlegg teamet har lastet opp i saken, og som ingen hendelse har bundet. */
+export const slettKjernevedlegg = (sakId: string, vedleggId: string, prosjektId: string) =>
+  apiFetch<{ success: true }>(`${sti(sakId)}/vedlegg/${encodeURIComponent(vedleggId)}`, {
+    method: 'DELETE',
+    headers: prosjekthode(prosjektId),
+  });
+
 const VEDLEGG_FOR_NY_SAK = '/api/kjerne/vedlegg';
 
 /**
