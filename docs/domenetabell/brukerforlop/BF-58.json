@@ -1,0 +1,40 @@
+{
+  "id": "BF-58",
+  "tittel": "En sak som har gått på e-post, legges inn i løsningen",
+  "brukerhistorie": "TE og BH har skrevet om et forhold på e-post før saken opprettes i løsningen, og legger brevene til etterpå. Når BH legger til et svar, spør skjemaet om BH har sendt et annet svar før. BH legger da til svaret som ble sendt først, og får det godkjent før det neste. Begge parter ser etterpå det brevene sa, også når BH begynte med det nyeste.",
+  "status": "planlagt",
+  "utgangspunkt": {
+    "start": null,
+    "beskrivelse": "TE påberopte svikt 1. september 2026 og krevde 20 dager 10. september og 25 dager 20. september. BH godkjente forholdet 5. september, svarte 15. september at varselet kom for sent, og godkjente 25 dager 25. september uten å nevne varselet. Alt gikk på e-post. Alle data er fiktive."
+  },
+  "bestilling": "BF-58.md",
+  "kilder": [
+    "OV-U123",
+    "OV-U142",
+    "OV-U143",
+    "LV-U110",
+    "VS-U96",
+    "GFK-U7",
+    "GFK-U40",
+    "OV-U97"
+  ],
+  "venter_paa": [
+    "#3353",
+    "#3254",
+    "#818"
+  ],
+  "visninger": [],
+  "bevis_saker": [],
+  "endringer": [
+    {
+      "dato": "2026-12-23",
+      "forhold": "#3353",
+      "hva": "Utkast til bestillingen og skissen, før oppdragsgiver har valgt."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "#3353 (svar 1)",
+      "hva": "Skrevet om for ett spørsmål når BH legger til et svar. Lista er tatt ut."
+    }
+  ]
+}
