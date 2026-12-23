@@ -48,8 +48,8 @@ export const TIDLIGERE_SVAR = haerdet({
   /** HF-U29 punkt 8: bestemmelsen med fristen, uten konklusjonen. */
   bestemmelse: (b: '33.7' | '34.3.3') =>
     b === '33.7'
-      ? `Byggherren skal svare på kravet om fristforlengelse uten ugrunnet opphold. Innsigelser som kommer for sent, tapes (${punkt('33.7')} annet ledd).`
-      : `Byggherren skal svare på varselet om justering av enhetsprisene uten ugrunnet opphold. Innsigelser som kommer for sent, tapes (${punkt('34.3.3')} annet ledd).`,
+      ? `Byggherren skal svare på kravet om fristforlengelse uten ugrunnet opphold. Innsigelser som kommer for sent, kan tapes (${punkt('33.7')} annet ledd).`
+      : `Byggherren skal svare på varselet om justering av enhetsprisene uten ugrunnet opphold. Innsigelser som kommer for sent, kan tapes (${punkt('34.3.3')} annet ledd).`,
   /** OV-U110: enigheten om et svar som ikke er byggherrens siste. */
   enighet: (svar: Brevref, holder: Brevref | null, etterFristen: boolean, forholdet: boolean) =>
     holder
