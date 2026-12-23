@@ -148,6 +148,9 @@ Sparring som kan få oppfølging, kjøres uten `--ephemeral` (se «Oppfølging i
   mappene i profilen og `~/.gemini` var usynlige, `~/.codex/auth.json` kunne ikke leses, og
   skriving i klonen ble avvist. Loggen kan vise `approval: on-request` med en advarsel.
   `codex exec` avviser da forespørselen selv.
+- **Nettsøk er på** i `codex exec`, og lesesperren stopper det ikke (sett 23.12). Det er i
+  orden (oppdragsgiver 23.12). Søketeksten går ut av containeren, så regelen om hva Codex får,
+  gjelder også her («Datainnsamlingen» under «Oppsett»).
 - **Klonen får ikke sette oppsettet.** En `.codex/config.toml` i en klon uten tillit slås av
   med advarselen «Untrusted project-local configuration is disabled» (prøvd 23.12). Bruk aldri
   `--trust`: det lagrer tilliten og slipper MCP-kommandoer ut av sandkassen. Bruk heller ikke

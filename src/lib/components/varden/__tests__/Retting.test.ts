@@ -296,7 +296,7 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     expect(rader).toContainEqual(expect.stringMatching(/^Kravet sendt /));
   });
 
-  it('i fristen står kravet som «Kravet sendt», og tiden måles til kravet som «Tid til kravet» (#3018)', async () => {
+  it('i fristen står kravet som «Kravet sendt», og tiden måles til varselet når saken har et eget (#3018, #3284, VS-U86 punkt 7 og 10)', async () => {
     const steg = finn('BF-45').steg!.slice(0, 3) as Handling[];
     const k = await kjoer(
       { id: 'bf45-rader', rader: [], start: null, steg, kontroller: [] },
@@ -309,8 +309,9 @@ describe('TE retter datoen for et varsel eller et krav lagt til, i Varden (BF-50
     );
     expect(rader).toEqual([
       expect.stringMatching(/^Klar over forholdet /),
-      expect.stringMatching(/^Kravet sendt /),
-      expect.stringMatching(/^Tid til kravet \d+ kalenderdager$/),
+      expect.stringMatching(/^Varslet .*brev 2$/),
+      expect.stringMatching(/^Kravet sendt .*brev 3$/),
+      expect.stringMatching(/^Tid til varselet \d+ kalenderdager$/),
     ]);
   });
 
