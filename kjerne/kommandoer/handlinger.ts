@@ -5,6 +5,7 @@
  * det parten også er autorisert for (`capabilities`).
  */
 
+import { beggeDelene } from '../utledning/bortfallet.ts';
 import {
   forutsetninger,
   noekkel,
@@ -95,7 +96,7 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   if (varselet !== undefined) ut.push({ type: 'oppgi_kunnskapsdato', gjelder: varselet });
   // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): rettingen viser til et
   // varsel eller et krav, og forutsetningen avgjør hvilke (D-1 og D-2 i BF-50).
-  for (const s of SPOR.flatMap((n) => [u.spor[n], u.bortfalt[n]]))
+  for (const s of SPOR.flatMap((n) => beggeDelene(u, n)))
     for (const e of varsleneOgKraveneI(s)) ut.push({ type: 'rette_datoen', gjelder: e.id });
   return ut;
 }
@@ -107,10 +108,7 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
  */
 export function elementenesSpor(u: Utledning): Map<string, Spor> {
   const sporet = new Map<string, Spor>();
-  for (const [spor, s] of SPOR.flatMap((n) => [
-    [n, u.spor[n]] as const,
-    [n, u.bortfalt[n]] as const,
-  ])) {
+  for (const [spor, s] of SPOR.flatMap((n) => beggeDelene(u, n).map((x) => [n, x] as const))) {
     // OV-U102, OV-U103: også et krav eller svar utenfor rekken, så et brev som viser til det,
     // som en aksept, får sporet.
     for (const e of [

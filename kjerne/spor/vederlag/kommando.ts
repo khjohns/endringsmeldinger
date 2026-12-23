@@ -6,6 +6,7 @@
  * besvart (OV-U32, OV-U33, arbeidsvalget S1-A og S2-A i #1400, 30.10).
  */
 
+import { alleKraveneMedEldre, beggeDelene } from '../../utledning/bortfallet.ts';
 import { liste } from '../../frosset/ordlyd.ts';
 import { kroner } from '../../frosset/tekst.ts';
 import { HJEMMEL } from '../../format/format.ts';
@@ -945,9 +946,7 @@ export function kravetErDetFoersteVarselet(u: Utledning, sendt: string | null): 
 
 /** Dagen varselet etter § 34.1.3 med id-en `varselet` ble sendt: det registrerte eller et krav. */
 function datoenForVarselet(u: Utledning, varselet: string): string | null {
-  const v = u.spor.vederlag;
-  const falt = u.bortfalt.vederlag;
-  const kandidater = [v, falt].flatMap((s) => [
+  const kandidater = beggeDelene(u, 'vederlag').flatMap((s) => [
     s.varsler['34.1.3'],
     ...s.krav,
     ...s.kravUtenforRekken,
@@ -1019,10 +1018,7 @@ function medKravposter(
 ): Record<string, unknown> {
   if (!innhold.kravposter) return innhold;
   // OV-U119.
-  const tidligere = [u.bortfalt.vederlag, u.spor.vederlag].flatMap((s) => [
-    ...s.krav,
-    ...s.kravUtenforRekken,
-  ]);
+  const tidligere = alleKraveneMedEldre(u, 'vederlag');
   const betegnelsen = new Map(
     tidligere.flatMap((k) => kravposterI(k)).map((p) => [p.id, p.betegnelse])
   );

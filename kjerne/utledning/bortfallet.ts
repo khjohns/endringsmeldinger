@@ -179,11 +179,19 @@ export function bortfalletVed(
 const gjelder = (s: Svar, id: string): boolean =>
   s.gjelder === id || s.standpunkter.some((p) => 'gjelder' in p && p.gjelder === id);
 
+/** Det som er falt bort i sporet, og det som står. */
+export const beggeDelene = (
+  { bortfalt, spor }: Pick<Utledning, 'bortfalt' | 'spor'>,
+  n: Spor
+): Sporutledning[] => [bortfalt[n], spor[n]];
+
 /** Alle kravene i rekken i sporet, også de som er falt bort. */
-export const alleKravene = (u: Utledning, spor: Spor): Krav[] => [
-  ...u.bortfalt[spor].krav,
-  ...u.spor[spor].krav,
-];
+export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
+  beggeDelene(u, spor).flatMap((s) => s.krav);
+
+/** `alleKravene`, og kravene utenfor rekken (OV-U102). */
+export const alleKraveneMedEldre = (u: Utledning, spor: Spor): Krav[] =>
+  beggeDelene(u, spor).flatMap((s) => [...s.krav, ...s.kravUtenforRekken]);
 
 /** Totalentreprenøren har trukket påberopelsen og ikke påberopt forholdet på nytt. */
 export const paaberopelsenErTrukket = (u: Utledning): boolean =>

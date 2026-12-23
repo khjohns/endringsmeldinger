@@ -11,6 +11,7 @@ import type { Regelsett } from '../../regler/regelsett.ts';
 import { kravversjoneneKravetProevesMot } from '../../utledning/gjeldende.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
+import { alleKraveneMedEldre, beggeDelene } from '../../utledning/bortfallet.ts';
 import { innsigelseneFoer, svarenePaaKravFoer } from '../../utledning/innsigelser.ts';
 import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
 import {
@@ -152,7 +153,7 @@ export const FORUTSETNINGER_I_FRISTEN = {
           'Totalentreprenøren har krevd dager her, så forespørselen etter punkt 33.6.2 kan ikke sendes.'
         );
       // VS-U30: ingen ny forespørsel fra appen etter TEs begrunnelse etter annet ledd b.
-      const foresporsler = [...u.bortfalt.frist.foresporsler, ...u.spor.frist.foresporsler];
+      const foresporsler = beggeDelene(u, 'frist').flatMap((s) => s.foresporsler);
       if (foresporsler.some((f) => f.svar !== null && !f.medKrav))
         return avvis(
           'FORESPORSEL_BEGRUNNET',
@@ -540,11 +541,7 @@ function fristeneSomLagres(
   u: Utledning,
   kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>
 ): Record<string, unknown> {
-  const { eier } = fristeneISporet(u.spor.frist.krav, [
-    ...u.bortfalt.frist.krav,
-    ...u.bortfalt.frist.kravUtenforRekken,
-    ...u.spor.frist.kravUtenforRekken,
-  ]);
+  const { eier } = fristeneISporet(u.spor.frist.krav, alleKraveneMedEldre(u, 'frist'));
   const frister = (innhold.frister as Record<string, unknown>[]).map((p) => {
     const id = (p.id as string | undefined) ?? eier.get(fristnoekkel(p)) ?? kontekst.nyId();
     const f = registrertFrist(p.frist_id, kontekst.kontraktsfrister);

@@ -1320,7 +1320,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Saksutsagn',
     'relasjon',
-    'dokumenter foresporsler henvisninger elementer kravMedUten besvart',
+    'dokumenter foresporsler henvisninger elementer kravMedUten besvart ubesvart',
     ['spor/frist/utledning.ts'],
   ],
   // Det utledningen leser av forholdet (#1783), som var i utled.ts før flyttingen.
@@ -1546,9 +1546,10 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'spor/forhold/utledning.ts',
     'predikat',
-    'kanInngaaIEo forholdetErEnEndring forholdetErIkkeBesvartEllerAvslaatt',
+    'forholdetErEnEndring forholdetErIkkeBesvartEllerAvslaatt',
     ['kommandoer/endringsordre.ts:hindrer'],
   ],
+  ['utledning/predikater.ts', 'predikat', 'kanInngaaIEo', ['kommandoer/endringsordre.ts:hindrer']],
   ['Utledning', 'relasjon', 'inngaarIEndringsordre', ['kommandoer/endringsordre.ts:hindrer']],
   ['InngaarIEndringsordre', 'relasjon', 'sak', ['kommandoer/endringsordre.ts:hindrer']],
   ['Utledning', 'predikat', 'begrensninger', ['kommandoer/endringsordre.ts:utstedelse']],

@@ -6,6 +6,7 @@
 
 import { dokumenterI, erRegistrert } from '../format/leser.ts';
 import { avvis, SPOR, type Avvisning, type Krav, type Spor, type Varselhjemmel } from '../typer.ts';
+import { beggeDelene } from '../utledning/bortfallet.ts';
 import type { Utledning } from '../utledning/typer.ts';
 
 /** Varselet eller kravet en retting gjelder, med hjemmelen for et varsel. */
@@ -19,7 +20,7 @@ export type DetSomRettes =
  * datoen i et krav sendt fra løsningen rettes ikke (punkt 15 og 18).
  */
 export function detSomRettes(u: Utledning, id: string): DetSomRettes | undefined {
-  for (const s of SPOR.flatMap((n) => [u.spor[n], u.bortfalt[n]])) {
+  for (const s of SPOR.flatMap((n) => beggeDelene(u, n))) {
     const krav = [...s.krav, ...s.kravUtenforRekken].find((k) => k.id === id);
     if (krav) return lagtTil(u).has(krav.dokument) ? { art: 'krav', element: krav } : undefined;
     const varsel = [...Object.values(s.varsler), ...s.kravpostvarsler].find((v) => v?.id === id);
