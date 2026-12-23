@@ -1571,7 +1571,8 @@ NYTT_NAVN = re.compile(r"\bsp_rename\s+(?:@objname\s*=\s*)?N?'([^']+)'", re.IGNO
 GO = re.compile(r"^[ \t]*GO[ \t]*$", re.MULTILINE | re.IGNORECASE)
 PREDIKAT = re.compile(rf"\b(FILTER|BLOCK)\s+PREDICATE\b.*?\bON\s+{NAVN}", re.IGNORECASE | re.DOTALL)
 POLICY_SLETTES = re.compile(r"^\s*DROP\s+SECURITY\s+POLICY\b", re.MULTILINE | re.IGNORECASE)
-PREDIKAT_SLETTES = re.compile(rf"\bDROP\s+(FILTER|BLOCK)\s+PREDICATE\s+ON\s+{NAVN}", re.IGNORECASE)
+PREDIKAT_ERSTATTES = re.compile(
+    rf"\b(?:DROP|ALTER)\s+(FILTER|BLOCK)\s+PREDICATE\b[^;]*?\bON\s+{NAVN}", re.IGNORECASE)
 
 
 def objektnavn(navn: str) -> str:
@@ -1612,9 +1613,9 @@ def ankerfeil(rot: Path, fil: str, fra: str) -> str | None:
             tekst = f.read_text()
             if POLICY_SLETTES.search(tekst) or any(
                 m.group(1).upper() == art_p and objektnavn(m.group(2)) == tabell_p
-                for m in PREDIKAT_SLETTES.finditer(tekst)
+                for m in PREDIKAT_ERSTATTES.finditer(tekst)
             ):
-                return f"predikatet på {tabell_p} legges på igjen i {f.name}"
+                return f"predikatet på {tabell_p} erstattes i {f.name}"
         return None
     definisjon = next(
         (m for m in OBJEKT.finditer(kilde, start, slutt) if m.group(1).upper() != "DROP"), None
