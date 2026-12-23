@@ -517,6 +517,17 @@ funn = []
 belegg = "L 19.10: `database/migrasjoner/20261020130000_innkommende_behandling.sql`. K 19.10: katalogen."
 
 [[relasjon]]
+fra = "koe.innkommende_hendelse.opprinnelig_id"
+til = "koe.innkommende_hendelse.id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Raden Catenda sendte, når driften har startet behandlingen på nytt (#3407). Kommando-ID-en for
+opprettelsen er avledet av den, så en ny start gir høyst én sak."""
+funn = []
+belegg = "L 23.12: `database/migrasjoner/20261223190000_innboksen_proeves_igjen.sql`. K 23.12: katalogen."
+
+[[relasjon]]
 fra = "koe.innkommende_forsoek.innkommende_hendelse_id"
 til = "koe.innkommende_hendelse.id"
 art = "fremmednøkkel"
@@ -1037,6 +1048,10 @@ begrunnelse = "Mappen i biblioteket. Samme som `library_id`."
 [[uten_relasjon]]
 kolonne = "koe.innkommende_hendelse.hendelse_id"
 begrunnelse = "`event.id` fra Catenda, unik per kilde. Ingen tabell har Catendas hendelser."
+
+[[uten_relasjon]]
+kolonne = "koe.innkommende_hendelse.startet_av"
+begrunnelse = "SID-en til innloggingen i SQL Server som startet hendelsen på nytt (#3407). Den er ikke en bruker i `koe.app_users`."
 
 [[uten_relasjon]]
 kolonne = "koe.innkommende_behandling.catenda_topic_id"
