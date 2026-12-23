@@ -1,15 +1,20 @@
 <!--
-  Feil, kvittering eller informasjon på nøytral flate (system.md, «En feil har én form»).
-  Feil har kant og ikon i --danger. Informasjon har kant i blekk. Kalleren eier teksten.
+  En status eller en forklaring på nøytral flate (system.md, «Meldingene har tre former»). En status har ikon og
+  overskrift, og en forklaring har ikke ikon. En feil har kant og ikon i --danger. Kalleren eier
+  teksten.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { CircleAlert, CircleCheck, Info } from 'lucide-svelte';
+  import { delt } from './meldingstekst';
 
   let {
     art,
     levende = true,
     ikon = false,
+    tekst,
+    handling,
+    underStatus = false,
     element = $bindable(null),
     children,
     ...rest
@@ -20,14 +25,22 @@
     levende?: boolean;
     /** Info-ikonet på en statusmelding. En forklaring har ikke ikon (system.md, #3386). */
     ikon?: boolean;
+    /** Teksten med den første setningen som overskrift. Uten den eier `children` hele innholdet. */
+    tekst?: string;
+    /** Lenken til slutt i `tekst`. */
+    handling?: Snippet;
+    /** En forklaring rett under en status: teksten begynner på samme sted i begge. */
+    underStatus?: boolean;
     element?: HTMLElement | null;
-    children: Snippet;
+    children?: Snippet;
     [k: string]: unknown;
   } = $props();
+  const deler = $derived(tekst === undefined ? null : delt(tekst));
 </script>
 
 <div
   class="melding"
+  class:under-status={underStatus}
   role={levende ? (art === 'feil' ? 'alert' : 'status') : undefined}
   data-art={art}
   bind:this={element}
@@ -40,7 +53,13 @@
   {:else if ikon}
     <Info size={18} aria-hidden="true" />
   {/if}
-  <div class="tekst">{@render children()}</div>
+  <div class="tekst">
+    {#if deler}
+      <strong>{deler.overskrift}</strong>
+      {#if deler.resten || handling}<p>{deler.resten} {@render handling?.()}</p>{/if}
+    {/if}
+    {@render children?.()}
+  </div>
 </div>
 
 <style>
@@ -69,6 +88,17 @@
   }
   .tekst {
     min-width: 0;
+  }
+  /* Ikonet er 18 px. */
+  .under-status .tekst {
+    padding-left: calc(18px + var(--spacing-3));
+  }
+  .tekst > :global(strong) {
+    display: block;
+    font-weight: 600;
+  }
+  .tekst > :global(* + p) {
+    margin-top: var(--spacing-1);
   }
   /* En lenke i meldingen skilles fra teksten med understrek, ikke bare med farge (WCAG 1.4.1). */
   .tekst :global(a) {

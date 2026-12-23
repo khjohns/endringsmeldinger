@@ -55,7 +55,7 @@ export const SAKSLISTE = haerdet({
   visAlle: 'Vis alle sakene',
   // Tilstandene
   laster: 'Laster sakene …',
-  lastefeil: 'Sakene kunne ikke lastes',
+  lastefeil: 'Sakene kunne ikke hentes',
   lastefeilBeklager: 'Beklager, sakene ble ikke hentet. Prøv igjen om litt.',
   tomKoe: 'Ingen krav om endringsordre ennå.',
   tomKoeTe: 'Ingen krav om endringsordre ennå. Et nytt krav begynner med påberopelsen.',
