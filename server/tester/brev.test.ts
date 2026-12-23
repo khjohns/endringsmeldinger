@@ -28,7 +28,9 @@ import {
   type Testbruker,
   lastOppVedlegg,
 } from './testbase.ts';
+import { tapSvaretNaarLagret } from './forbindelse.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
+import { iTransaksjon } from './sqlserver_migrert.ts';
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', () => {
   let o: Oppsett;
@@ -138,6 +140,34 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', ()
     expect((await les(o.utenTeam)).kropp.leste_brev).toEqual([]);
     expect((await merk(o.te, krav.event_id)).status).toBe(200);
     expect((await les(o.te)).kropp.leste_brev).toEqual([]);
+  });
+
+  // Kilde: de forventede resultatene 1 og 2 i #3389.
+  it('går svaret på COMMIT tapt når lesingen er lagret, svarer serveren at den er lagret (#3389)', async () => {
+    const krav = (await lest()).journal[1]!.event_id;
+    const { pool } = o.datalag.kjoeretid;
+    const somLeseren = { aktor: o.utenTeam.id, prosjekt: o.prosjekt.id, side: 'BH', team: null };
+    const antall = () =>
+      iTransaksjon(
+        o.datalag.base.pool,
+        somLeseren,
+        async (r) =>
+          (
+            await r()
+              .input('id', krav)
+              .query('SELECT 1 AS n FROM koe.brevlesing WHERE event_id = @id')
+          ).recordset.length
+      );
+    expect(await antall()).toBe(0);
+    const tapt = tapSvaretNaarLagret(pool, async () => (await antall()) > 0);
+    const svar = await kall(server.url, `/api/kjerne/saker/${sak}/brev/${krav}/lest`, {
+      bruker: o.utenTeam,
+      prosjektId: o.prosjekt.id,
+      kropp: {},
+    });
+    expect(tapt()).toBe(true);
+    expect([svar.status, svar.kropp]).toEqual([200, { success: true }]);
+    expect(await antall()).toBe(1);
   });
 
   it('et registrert brev er sendt utenfor appen og gir 409 uten PDF', async () => {

@@ -12,7 +12,7 @@
  *   felt i kroppen avvises.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Kontekst } from '../datalag.ts';
 import { lagPakke, registrerHandling } from '../godkjenning.ts';
@@ -24,6 +24,7 @@ import {
   lesKontraktsstatus,
 } from '../kontraktsstatus.ts';
 import { opprettSesjon } from '../sesjon.ts';
+import { tapSvaretNaarLagret } from './forbindelse.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
   catendaFra,
@@ -260,9 +261,75 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     expect(etter.kropp.egne_handlinger).toMatchObject([
       { handling: 'godkjent', steg: 1, aktor_id: leder.id },
     ]);
-    const igjen = await handle(leder, pakke, { handling: 'godkjent' });
-    expect(igjen.status).toBe(409);
-    expect(igjen.kropp.error).toBe('PAKKE_LUKKET');
+  });
+
+  // Kilde: de forventede resultatene 1 og 2 i #3389.
+  describe('et nytt forsøk når handlingen er lagret (#3389)', () => {
+    const lagrede = (pakke: string) =>
+      iTransaksjon(
+        o.datalag.base.pool,
+        { ...somBh(), side: 'BH', team: somBh().team! },
+        async (r) =>
+          (
+            await r().input('id', pakke).query<{
+              handling: string;
+            }>('SELECT handling FROM koe.godkjenningshandling WHERE pakke_id = @id')
+          ).recordset.map((h) => h.handling)
+      );
+
+    it.each([{ handling: 'godkjent' }, { handling: 'returnert', begrunnelse: 'Se på beløpet' }])(
+      'går svaret på COMMIT tapt når handlingen er lagret, er utfallet usikkert, og det nye forsøket sier at den er lagret: $handling',
+      async (kropp) => {
+        const pakke = await nyPakke(TO);
+        const tapt = tapSvaretNaarLagret(
+          o.datalag.kjoeretid.pool,
+          async () => (await lagrede(pakke)).length > 0
+        );
+        const foerste = await handle(leder, pakke, kropp);
+        expect(tapt()).toBe(true);
+        expect([foerste.status, foerste.kropp.error]).toEqual([503, 'UTFALL_USIKKERT']);
+        const igjen = await handle(leder, pakke, kropp);
+        expect([igjen.status, igjen.kropp]).toEqual([
+          200,
+          { success: true, handling: kropp.handling },
+        ]);
+        expect(await lagrede(pakke)).toEqual([kropp.handling]);
+      }
+    );
+
+    it('to like forsøk samtidig lagrer handlingen én gang, og det som ventet på låsen, får vite at den er lagret', async () => {
+      const pakke = await nyPakke(TO);
+      const blokkerte = async () =>
+        (
+          await o.datalag.base.pool.request().query<{
+            n: number;
+          }>('SELECT COUNT(*) AS n FROM sys.dm_exec_requests WHERE blocking_session_id <> 0 AND database_id = DB_ID()')
+        ).recordset[0]!.n;
+      let ventende: ReturnType<typeof handle> | undefined;
+      await transaksjon(
+        o.datalag.kjoeretid.pool,
+        { aktor: leder.id, prosjekt: o.prosjekt.id },
+        async (f) => {
+          await registrerHandling(f, pakke, 'godkjent');
+          ventende = handle(leder, pakke, { handling: 'godkjent' });
+          await vi.waitFor(async () => expect(await blokkerte()).toBe(1), { timeout: 8000 });
+        }
+      );
+      const svar = await ventende!;
+      expect([svar.status, svar.kropp]).toEqual([200, { success: true, handling: 'godkjent' }]);
+      expect(await lagrede(pakke)).toEqual(['godkjent']);
+    });
+
+    it.each([
+      { handling: 'returnert', begrunnelse: 'Se på beløpet' },
+      { handling: 'godkjent', begrunnelse: 'En annen begrunnelse' },
+    ])('en annen handling eller begrunnelse enn den lagrede avvises: %o', async (kropp) => {
+      const pakke = await nyPakke(TO);
+      expect((await handle(leder, pakke, { handling: 'godkjent' })).status).toBe(200);
+      const svar = await handle(leder, pakke, kropp);
+      expect([svar.status, svar.kropp.error]).toEqual([409, 'PAKKE_LUKKET']);
+      expect(await lagrede(pakke)).toEqual(['godkjent']);
+    });
   });
 
   it('GFK-U9: etter en retur ser den som returnerte, bare sin handling', async () => {
