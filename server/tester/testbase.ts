@@ -468,6 +468,22 @@ export async function sendKommando(
 }
 
 /**
+ * Oppretter en sak og sender et brev i det andre prosjektet, så SQL Server har planene for
+ * opprettelsen og sendingen. Hver testbase kompilerer sine egne, om lag 4 s alene og mer når
+ * filene går samtidig, og ellers belastes den første testen i fila (#3296). Kjøres i sin
+ * egen `beforeAll`, etter oppsettet. Feiler sendingen, viser testen som prøver den, det:
+ * feilinnføringene finner testen på navnet, og en feil her ville hoppet over den.
+ */
+export async function varmOpp(o: Oppsett, url: string): Promise<void> {
+  const annet = { ...o, prosjekt: o.annetProsjekt, te: o.utenfor };
+  try {
+    await sendKommando(url, annet, await opprettKjernesak(annet), { versjon: 1 });
+  } catch {
+    // Testene i fila prøver opprettelsen og sendingen selv.
+  }
+}
+
+/**
  * Sender TEs kommando slik den er, med teksten fra `medLaastTekst` lest på forhånd. Da
  * kan to tekster leses før noen av dem sendes, som to brevkontroller åpne samtidig (#1609).
  */

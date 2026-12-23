@@ -30,18 +30,21 @@
   import { brevene, datoerISporet } from './lesing';
   import { lesbareVedSkjemaet } from './lesbare';
   import { fokuser } from './mangler';
-  import { vedleggskart } from './nysak';
+  import { vedleggskart, type VedleggForNySak } from './nysak';
   import Tekstomraade from './Tekstomraade.svelte';
   import { HODET, HOVEDLINJER, KRAVSKJEMA, NYSAK, NYVERSJON } from './tekster';
 
   let {
     kjernesak,
+    grense,
     u,
     valg = $bindable(),
     onbrevkontroll,
     onforkast,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     /** Teksten og vedleggene i utkastet. De står mens TE er på oversikten. */
     valg: Versjonsvalg;
@@ -71,13 +74,8 @@
   const medVedlegg = $derived(
     brev.filter((b) => b.vedlegg.length && u.spor.forhold.krav.some((k) => k.dokument === b.id))
   );
-  const laster = $derived(valg.opplasting.status.venter.length > 0);
+  const laster = $derived(valg.opplasting.venter.length > 0);
   let ventet = $state(false);
-
-  function forkast() {
-    valg.opplasting.forkast(valg.vedlegg);
-    onforkast();
-  }
 
   const vedlegg = $derived(vedleggskart(valg.vedlegg));
   const kommando = $derived(nyVersjonAvPaaberopelsen(u, valg));
@@ -161,8 +159,8 @@
           id={id('vedlegg')}
           etikett={NYVERSJON.vedlegg}
           hjelp={NYVERSJON.vedleggHjelp(medVedlegg)}
-          grense={valg.opplasting.grense}
-          status={valg.opplasting.status}
+          {grense}
+          status={valg.opplasting}
           feil={ventet && laster ? NYSAK.ventPaaOpplastingen : null}
           valgfri
           bind:vedlegg={valg.vedlegg}
@@ -174,7 +172,7 @@
             >{HOVEDLINJER.seBrevet}</Sendeknapp
           >
         {/snippet}
-        <Forkastutkast tekst={NYVERSJON.forkastTekst} onforkast={forkast} />
+        <Forkastutkast tekst={NYVERSJON.forkastTekst} {onforkast} />
       </Skjemafot>
     </Utkastkort>
   {/snippet}

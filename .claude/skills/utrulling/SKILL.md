@@ -1,0 +1,133 @@
+---
+name: utrulling
+description: Sjekklisten for å rulle ut endringsmeldinger til Azure og for å gå tilbake når noe er galt. Hva som kontrolleres før, under og etter, hva som er endret når utrullingen stopper, når det holder å bytte versjon av løsningen, når basen også må gjenopprettes, og en øvelse i testmiljøet. Brukes av en økt eller en person før en utrulling startes, når en utrulling har stoppet eller løsningen feiler etter en, og når gjenopprettingen skal øves på.
+---
+
+# Utrulling og veien tilbake
+
+Kommandoene står i [`infra/README.md`](../../../infra/README.md): utrullingen i «Utrulling og
+skalering» og «Utrulling fra GitHub», resten i
+[«Å gå tilbake»](../../../infra/README.md#å-gå-tilbake). En skyøkt har ikke tilgang til Azure.
+Den kan gjøre stegene i git og GitHub, og en person gjør resten.
+
+**Tre regler:**
+
+- Feil i basen rettes aldri for hånd. Rett med en ny migrasjon, eller gjenopprett.
+- Er du i tvil: stopp og noter klokka i UTC. En halvferdig utrulling kan vente.
+- Skriv ikke navn på ressurser, ID-er eller saksdata i et issue eller en PR.
+
+## Før
+
+Start ikke før hver linje er i orden. Noter det som er merket **noter**.
+
+| Steg | Det du skal se | Når du ikke ser det |
+| --- | --- | --- |
+| Les hvor langt tilbake basen kan gjenopprettes | En dato før i dag | Stopp. Du har ingen vei tilbake |
+| Les bildene som kjører. **Noter** commiten og den aktive revisjonen | Samme commit på begge bildene | Stopp, og finn ut hva som kjører |
+| List migrasjonene mellom den commiten og den nye. **Noter** antallet | Filene du venter | Feil commit. Finn den riktige |
+| Se om alle filene heter `…_tillegg.sql` | Ja: løsningen kan byttes tilbake alene | Nei: veien tilbake krever at basen gjenopprettes, og innlogging og sending kan feile i noen minutter |
+| Se etter filer som kan stoppe på data som finnes: `UNIQUE`, `CHECK`, `NOT NULL` og `THROW` utenfor prosedyrene. Lag en lesespørring for hver, og kjør den mot basen | Ingen treff | Rett opplysningene med driftsskriptet fra versjonen som kjører, før utrullingen |
+| Finn PR-en som sist ble merget til `main` | Grønn CI på PR-en. CI kjører ikke på `main` etterpå | Vent til feilen er rettet |
+| Si fra til dem som bruker løsningen | Ingen er inne, og ingen oppretter topics i Catenda | Vent |
+| **Noter** klokka i UTC rett før du starter | Tidspunktet basen kan gjenopprettes til | Ikke start uten |
+
+## Under
+
+Loggen i GitHub er offentlig og viser ikke navn, ID-er eller feilmeldingen fra Azure. Sist i
+steget står det hvor mange linjer som er holdt tilbake. Det er normalt.
+
+| Rekkefølge i loggen | Når det ikke kommer |
+| --- | --- |
+| 1. «SUCCESS: Environment refresh completed» | Se «Når det stopper», rad 1 |
+| 2. «Anvender migrasjonene fra» commiten du ruller ut | Rad 1 |
+| 3. «Migreringen er fullført», med antallet og filene fra listen din | Rad 2 og 3. Ikke avbryt kjøringen mens basen migreres |
+| 4. «Bygger koe-web» og «Bygger koe-server», eller «finnes». Dette tar noen minutter | Rad 4 |
+| 5. «Creating/Updating resources» | Rad 5 |
+| 6. «SUCCESS: Your application was provisioned», eller «There are no changes to provision» når alt var rullet ut | Rad 5 |
+
+## Etter
+
+| Steg | Det du skal se | Når du ikke ser det |
+| --- | --- | --- |
+| Les bildene som kjører | Den nye commiten på begge | Rad 5 |
+| Les revisjonene | Bare den nye er aktiv. Den gamle svarer til den nye er klar | Rad 6 |
+| Les de siste filene i historikken i basen | Den siste fila i listen din | Rad 3 |
+| Åpne `/api/auth/session` uten å være logget inn | `401`. `/health` holder ikke, for den svarer `200` også når serveren er nede | Rad 6 |
+| Logg inn | Prosjektene dine | Rad 7 |
+| Åpne en sak som fantes før utrullingen | Tidslinjen og brevene | Rad 7 |
+| Send et varsel i en prøvesak | Det står i tidslinjen, og kommer til Catenda | Rad 7 |
+
+Etter den første reelle hendelsen sendes det ikke noe på prøve i en ekte sak.
+
+## Når det stopper
+
+| Nr. | Hvor det stoppet | Hva som er endret | Hva du gjør |
+| --- | --- | --- | --- |
+| 1 | Før migreringen: innlogging, en variabel, `BILDETAG` eller feil base | Ingenting | Rett oppsettet, og start på nytt |
+| 2 | Migreringen sier «er anvendt, men finnes ikke i mappa» eller «er endret» | Ingenting | Du ruller ut feil commit. Finn den riktige |
+| 3 | Migreringen stoppet på en fil | Filene før den er anvendt. `feilet_fil` er fila den stoppet på. Står det `uvisst_fil`, kan den fila også være anvendt, og historikken i basen viser det. Den gamle versjonen kjører, men innlogging og sending kan feile | Forbigående feil, som et brudd i forbindelsen: start på nytt. Data som ikke passer, eller noe som er lagret uten historikkrad: gjenopprett basen, rett årsaken, og start på nytt |
+| 4 | Byggingen av bildene | Alle filene er anvendt. Den gamle versjonen kjører | Start på nytt. Filene som er anvendt, hoppes over |
+| 5 | Bicep | Som rad 4 | Start på nytt. Feiler det igjen, les feilen i Azure, under «Deployments» i ressursgruppen |
+| 6 | Den nye versjonen starter ikke | Alle filene er anvendt | Les loggen fra serveren. «Serveren kan ikke bruke basen» har grunnen under `hindringer`. Rett på `main` og rull ut, eller gå tilbake |
+| 7 | Den nye versjonen kjører, men gjør feil | Alle filene er anvendt, og nye hendelser kan være skrevet | Rett på `main` og rull ut. Skriver den feil i basen, stopp løsningen og gå tilbake |
+
+## Å gå tilbake
+
+Å rette feilen på `main` og rulle ut på nytt er førstevalget. Gå tilbake når det haster mer
+enn rettingen tar, eller når det som er skrevet i basen, er feil.
+
+1. **Er alle filene etter den forrige versjonen `…_tillegg.sql`, eller er det ingen nye filer?**
+   Bytt tilbake til den forrige versjonen av løsningen. Basen blir stående, og ingen hendelser
+   går tapt. En sak med en ny type hendelse kan vises som ikke forstått.
+2. **Ellers:** gjenopprett basen til tidspunktet du noterte, og start den forrige versjonen.
+   Alt som er skrevet etter tidspunktet, forsvinner fra løsningen.
+3. Gå gjennom «Etter» med den forrige commiten.
+4. Behold basen med feilen til årsaken er funnet. Den koster som en vanlig base til den slettes.
+
+En jobb som sto i kø ved tidspunktet, og som ble levert etterpå, står i kø igjen i den
+gjenopprettede basen. Se etter dobbel levering i Catenda.
+
+## Etter den første reelle hendelsen
+
+- Hver ny migrasjon heter `…_tillegg.sql` eller `…_fjerning.sql`
+  ([DL-U16](../../../docs/plans/vedtak.md#dl-u16)). Punkt 1 over er da veien tilbake, unntatt
+  for en utgivelse med en `…_fjerning.sql`.
+- **En gjenoppretting kan slette brev partene har sendt.** Catenda og e-posten har dem fortsatt,
+  og brevene gjelder mellom partene uansett hva løsningen viser.
+- **Oppdragsgiver avgjør om basen gjenopprettes**, etter å ha sett hvilke brev som går tapt
+  (#3358). Drift stopper løsningen med en gang, men gjenoppretter ikke på egen hånd. Partene i
+  hver berørt kontrakt får vite hvilke brev som mangler, og at de fortsatt gjelder. Hvem som er
+  stedfortreder for oppdragsgiver, er ikke bestemt.
+- Basen med feilen slettes ikke. Den er det eneste stedet i løsningen som har brevene.
+- Listen over brev som går tapt, kan ikke lages i dag
+  ([#3364](https://github.com/khjohns/endringsmeldinger/issues/3364)). Radsikkerheten skjuler
+  brevene også for databaseeieren.
+
+## Øvelse i testmiljøet
+
+Øvelsen tar om lag en halv time og rører ikke basen som er i bruk. Oppdragsgiver kjører den.
+Den er ikke kjørt ennå. Øv samme dag som en utrulling med migrasjoner, mens ingen bruker
+løsningen. Da viser den siste fila i kopien at tidspunktet ble lest som UTC.
+
+| Steg | Det du skal se | Når du ikke ser det |
+| --- | --- | --- |
+| Kjør de tre spørringene mot basen, og **noter** svarene | Siste fil, antall rader og brukeren til løsningen | Du er ikke logget inn som databaseeieren |
+| **Noter** et tidspunkt i UTC som er 15–45 minutter etter at utrullingen var ferdig | Det er minst et kvarter siden | Vent |
+| Lag en kopi til det tidspunktet. **Noter** hvor lang tid det tar | En ny base med navnet du ga den | Er tidspunktet for nytt, vent noen minutter og prøv igjen |
+| Kjør de tre spørringene mot kopien | De samme svarene | Mangler de nyeste filene, ble tidspunktet ikke lest som UTC. Skriv hva som er ulikt. Kopien kan ikke brukes før det er forklart |
+| Slett kopien. Les navnet to ganger | Bare den vanlige basen står igjen | Kopien koster penger til den er slettet |
+
+Skriv datoen og tiden gjenopprettingen tok, i tabellen under.
+
+## Hva som er prøvd
+
+| Del | Status |
+| --- | --- |
+| Migreringen og serveren avviser en base med nyere filer uten `_tillegg` | Prøvd i testbasen i skyøkta 23.12.2026 |
+| Den gamle versjonen starter mot en base på sin egen versjon | Prøvd i testbasen i skyøkta 23.12.2026 |
+| Utrulling fra GitHub | Kjørt i testmiljøet 21.12.2026 |
+| Loggen uten navn og ID-er | Prøvd med oppdiktede verdier 23.12.2026. Ikke kjørt i GitHub |
+| Gjenoppretting til en kopi | Ikke prøvd |
+| Å stoppe løsningen, bytte navn på basene og starte igjen | Ikke prøvd. Øvelsen dekker det ikke |
+| Å rulle ut en eldre commit lokalt | Ikke prøvd |
+| Påstandene om Azure | Kontrollert mot utdrag fra dokumentasjonen. Sidene er ikke lest i sin helhet |

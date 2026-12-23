@@ -11,7 +11,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId, medlemslistensAlder } from '../autorisasjon.ts';
 import {
   CatendaUtilgjengelig,
@@ -45,7 +45,7 @@ import {
 } from '../hendelser.ts';
 import { lesJournal } from '../lager.ts';
 import { FORSOEK_VED_UAVKLART, hentemerke, synkroniserMedlemskap } from '../medlemskap.ts';
-import { nyeHentemerker } from './sqlserver_migrert.ts';
+import { basensKlokkeEtter, nyeHentemerker } from './sqlserver_migrert.ts';
 import { mottaHendelse } from '../webhook.ts';
 import { catendaFra, lagOppsett, rydd, somJobbkjoerer, type Oppsett } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
@@ -131,6 +131,22 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
            VALUES (NEWID(), @u, N'catenda', N'https://api.catenda.com', @s)`
         );
   }, 120_000);
+
+  // Behandlingen tar den eldste hendelsen, så en test som feiler før utfallet er lagret,
+  // ville ellers gitt neste test sin hendelse (#3269).
+  afterEach(async () => {
+    const { recordset } = await somEier<{ id: string }>(
+      `SELECT CONVERT(nvarchar(20), i.id) AS id FROM koe.innkommende_hendelse i
+        WHERE NOT EXISTS (SELECT 1 FROM koe.innkommende_behandling b
+                           WHERE b.innkommende_hendelse_id = i.id)`,
+      {}
+    );
+    for (const { id } of recordset)
+      await registrerBehandling(avh.datalag, { id } as Innkommende, {
+        utfall: 'feilet',
+        melding: 'Uten utfall da testen var ferdig',
+      });
+  });
 
   afterAll(async () => {
     if (o) await rydd(o);
@@ -1270,12 +1286,22 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     }
   });
 
-  /** Triggeren på koblingen deaktiverer medlemskapene; testene som endrer koblingen, setter dem tilbake. */
-  const gjenopprettMedlemskapene = () =>
-    somEier(
+  /**
+   * Triggeren på koblingen deaktiverer medlemskapene og setter `synced_at` til basens klokke;
+   * testene som endrer koblingen, setter medlemskapene tilbake. Under last kan klokka stå
+   * stille, og da skrives ikke neste medlemsliste (#3269).
+   */
+  const gjenopprettMedlemskapene = async () => {
+    await somEier(
       'UPDATE koe.app_project_memberships SET active = 1, deactivated_at = NULL WHERE project_id = @p',
       { p: o.prosjekt.id }
     );
+    const { recordset } = await somEier<{ synced_at: Date }>(
+      'SELECT synced_at FROM koe.app_membership_sync WHERE project_id = @p',
+      { p: o.prosjekt.id }
+    );
+    await basensKlokkeEtter(o.datalag.base.pool, recordset[0].synced_at);
+  };
 
   // Kilde: #1210 og idempotensen i behandlingen (#963): et nytt forsøk etter en lagret sak
   // gir saken fra kvitteringen og kommentaren med lenken, også når koblingen er deaktivert.

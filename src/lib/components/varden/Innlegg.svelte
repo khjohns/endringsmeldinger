@@ -18,12 +18,13 @@
   import { innlegget, type Innleggsvalg } from './kommandoer';
   import { brevene, datoerISporet, type Brevet } from './lesing';
   import type { Mangel } from './mangler';
-  import { vedleggsgrense, vedleggskart } from './nysak';
+  import { vedleggskart, type VedleggForNySak } from './nysak';
   import { sendeflyt } from './sendeflyt.svelte';
   import { HODET, INNLEGGET } from './tekster';
 
   let {
     kjernesak,
+    grense,
     u,
     spor,
     valg = $bindable(),
@@ -32,6 +33,8 @@
     onforkast,
   }: {
     kjernesak: Kjernesakkontekst;
+    /** Grensen for vedleggene i utkastet (`utkastvedlegg`). */
+    grense: VedleggForNySak;
     u: Utledning;
     /** Siden innlegget er åpnet fra, som gir tidslinja. */
     spor: Spor;
@@ -54,7 +57,6 @@
   const sporene = $derived(viserTil?.spor.length ? viserTil.spor : [spor]);
   const sporbrev = $derived(alle.filter((b) => b.spor.includes(spor)));
 
-  const grense = vedleggsgrense((fil) => kjernesak.lastOppVedlegg(fil));
   let laster = $state(false);
   const vedlegg = $derived(vedleggskart(valg.vedlegg));
   const kommando = $derived(innlegget(valg));

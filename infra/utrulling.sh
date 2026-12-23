@@ -14,7 +14,14 @@
 # tjeneren og basen, og stopper når strengen går til en annen base enn den i utdataene.
 #
 # FORHAANDSVISNING=1 hopper over begge fasene, for `azd provision --preview`.
+#
+# UTRULLINGSLOGG er fila utskriften legges til i, når den er satt. Arbeidsflyten i GitHub
+# bruker den og viser bare det som kan stå i en offentlig logg.
 set -eu
+
+if [ -n "${UTRULLINGSLOGG:-}" ]; then
+  exec >>"$UTRULLINGSLOGG" 2>&1
+fi
 
 fase="${1:?foer eller etter}"
 tag="${BILDETAG:-}"
