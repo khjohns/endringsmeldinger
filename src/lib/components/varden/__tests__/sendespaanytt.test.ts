@@ -120,4 +120,17 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
       expect(s.u().spor.vederlag.krav).toHaveLength(1);
     }
   );
+
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: varselet som falt bort med påberopelsen, tilbys ikke i kravet (OV-U148)',
+    (art) => {
+      const s = medPaaberopelsen(art);
+      expect(varslerUtenKravpost(s.u()), 'forutsetning').toHaveLength(1);
+      s.send('TE', { type: 'trekk', spor: 'forhold' });
+      s.send('TE', PAABEROPELSE);
+      sendFraSkjemaet(s, 'tilbud');
+      s.send('TE', TREKKET);
+      expect(varslerUtenKravpost(s.u())).toEqual([]);
+    }
+  );
 });

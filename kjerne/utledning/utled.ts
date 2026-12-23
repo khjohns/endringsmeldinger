@@ -476,7 +476,7 @@ function utledSporene(
     regler,
     ugyldig
   );
-  kontrollerSvarkjedene(spor, ugyldig);
+  kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
   kontrollerAksepter(aksepter, alleSvar, bakover, ugyldig);
   kontrollerTrekk(trekk, alleKrav, spor, stod, ugyldig);
   kontrollerEndringsordrene(opplysninger, dokumenter, ugyldig);
@@ -507,6 +507,7 @@ function utledSporene(
     varsler,
     kravMedUten,
     bakover,
+    faltFoer,
     ugyldig
   );
 
@@ -555,7 +556,7 @@ function utledSporene(
       (id) => plass.get(id)!.hendelse,
       (id) => plass.get(id)!.versjon
     );
-    settSubsidiaer(sporene, sporene.forhold.krav.length ? sporene.forhold : staar.forhold, svar);
+    settSubsidiaer(sporene, staar.forhold, svar);
   }
   const datoerVedSvar: Utledning['datoerVedSvar'] = {};
   // A3 i #2509: saken slik den var da svaret ble sendt, med kravene og rettingene før det.

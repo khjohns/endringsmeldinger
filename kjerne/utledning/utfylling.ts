@@ -233,17 +233,20 @@ export function settEnighetene(
  * forholdet. Venter forholdet på svar på en ny versjon, forblir det subsidiært
  * til svaret på påberopelsen som sist gjaldt: svaret på den seneste besvarte versjonen i
  * kravkjeden, fra og med versjonen det ble regnet mot, også når det svaret er
- * revidert. Relasjonen leses av `påberopelse` og kravkjeden, ikke av rekkefølgen.
+ * revidert. Relasjonen leses av `påberopelse` og kravkjeden, ikke av rekkefølgen. Et krav kan være
+ * falt bort når påberopelsen svaret gjaldt, står (`staaende`, OV-U144).
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
-  forhold: Sporutledning,
+  staaende: Sporutledning,
   svar: Record<string, Svarberegning>
 ): void {
-  const gSvar = forhold.gjeldendeSvar;
-  const paaberopelseskjede = forhold.krav;
   for (const n of KRAVSPOR) {
     const { sisteSvar } = spor[n];
+    const gjaldtDetStaaende = staaende.krav.some((k) => k.id === sisteSvar?.paaberopelse);
+    const forhold = gjaldtDetStaaende || !spor.forhold.krav.length ? staaende : spor.forhold;
+    const gSvar = forhold.gjeldendeSvar;
+    const paaberopelseskjede = forhold.krav;
     const fra = paaberopelseskjede.findIndex((k) => k.id === sisteSvar?.paaberopelse);
     const kilde =
       gSvar ?? (fra < 0 ? null : sisteSvaret(paaberopelseskjede.slice(fra), forhold.svar));

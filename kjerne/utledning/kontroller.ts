@@ -266,17 +266,27 @@ function kontrollerStandpunktet(
  * svar, og hver revisjon erstatter det forrige. To første svar eller en forgrening gjør det tvetydig
  * hvilket svar som gjelder.
  */
-export function kontrollerSvarkjedene(spor: Record<Spor, Sporutledning>, ugyldig: Ugyldig): void {
+export function kontrollerSvarkjedene(
+  spor: Record<Spor, Sporutledning>,
+  bortfaltVed: (id: string) => string | undefined,
+  ugyldig: Ugyldig
+): void {
+  // OV-U144 punkt 3: svarene på det som er falt bort, er en egen kjede.
+  const kjeden = (s: Parameters<typeof svarkjeden>[0]) =>
+    `${svarkjeden(s)} ${bortfaltVed(s.gjelder) ?? ''}`;
   for (const n of SPOR) {
     // Kravpostvarslene fylles i sporet etter kontrollene, så varslene leses av svarene. Svarene
     // bare på varselet i en kravversjon er en egen kjede (VS-U96 punkt 38).
-    const varslene = new Set(spor[n].svarPaaVarsler.map(svarkjeden));
+    const varslene = new Set(spor[n].svarPaaVarsler.map(kjeden));
     const kjedene = [
-      ...spor[n].krav.map((k) => ({ gjelder: k.id, svarene: spor[n].svar })),
+      ...spor[n].krav.map((k) => ({
+        gjelder: kjeden({ spor: n, gjelder: k.id, bareVarselet: false }),
+        svarene: spor[n].svar,
+      })),
       ...[...varslene].map((v) => ({ gjelder: v, svarene: spor[n].svarPaaVarsler })),
     ];
     for (const { gjelder, svarene } of kjedene) {
-      const paaKravet = svarene.filter((s) => svarkjeden(s) === gjelder);
+      const paaKravet = svarene.filter((s) => kjeden(s) === gjelder);
       if (!paaKravet.length) continue;
       const foerste = paaKravet.filter((s) => s.erstatter === null);
       const kjede = new Set<string>();

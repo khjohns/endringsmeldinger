@@ -21,6 +21,7 @@ import {
 } from './format.ts';
 import type {
   Bakover,
+  FaltFoer,
   Kunnskapsopplysning,
   LestVarsel,
   Sporskontroller,
@@ -610,6 +611,7 @@ export function kontrollerKunnskapsdatoene(
   varsler: readonly LestVarsel[],
   kravMedUten: Map<string, Krav>,
   bakover: Bakover,
+  faltFoer: FaltFoer,
   ugyldig: Ugyldig
 ): void {
   const etter3413 = new Set(varsler.filter((v) => v.hjemmel === '34.1.3').map((v) => v.id));
@@ -624,9 +626,11 @@ export function kontrollerKunnskapsdatoene(
         'opplysningen om kunnskapsdatoen viser ikke til et varsel etter § 34.1.3 før den'
       );
   }
-  const foerste = vederlag.krav.find(harProduktivitetspost);
+  // OV-U144 punkt 3: kravet som var falt bort da `k` ble sendt, er ikke det første.
+  const foerste = (k: Krav) =>
+    vederlag.krav.find((x) => harProduktivitetspost(x) && !faltFoer(k.id, x.id));
   for (const k of vederlag.krav)
-    if (k !== foerste && kunnskapsdatoIKravet(k) !== undefined)
+    if (kunnskapsdatoIKravet(k) !== undefined && k !== foerste(k))
       ugyldig(
         k.id,
         'kunnskapsdatoen etter § 34.1.3 står i en kravversjon som ikke er den første med posten etter annet ledd'

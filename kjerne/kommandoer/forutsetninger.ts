@@ -17,6 +17,7 @@ import {
   bortfalletISporet,
   paaberopelsenErTrukket,
   paaberopesPaaNytt,
+  varsletPaaNytt,
 } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -315,7 +316,9 @@ export function forutsetninger(
       if (erKravpostvarselhjemmel(hjemmel)) return null;
       // SK-12 og MM-U1: et registrert varsel kan ikke flyttes. Et utledet varsel er ikke registrert.
       // OV-U144 punkt 3: et varsel etter punkt 32.2 på nytt, etter aksepten av avslaget, er et annet.
-      if (s.varsler[hjemmel] && !(sendt !== null && hjemmel === '32.2' && paaberopesPaaNytt(p)))
+      const paaNytt =
+        sendt !== null && hjemmel === '32.2' && paaberopesPaaNytt(p) && !varsletPaaNytt(u);
+      if (s.varsler[hjemmel] && !paaNytt)
         return avvis('VARSEL_REGISTRERT', 'Varselet er registrert og kan ikke flyttes.');
       // OV-U135: har et krav gitt det særskilte varselet, sendes ikke et nytt fra løsningen.
       if (

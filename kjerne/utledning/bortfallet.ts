@@ -124,6 +124,13 @@ export function paaberopesPaaNytt({ saken, dag }: Pick<SakenPaaDagen, 'saken' | 
   return aksepten !== null && (dag === null || foerDagen(aksepten.sendt, dag));
 }
 
+/** Forholdet er varslet på nytt etter punkt 32.2 etter at totalentreprenøren godtok avslaget på det. */
+export function varsletPaaNytt(saken: Utledning): boolean {
+  const aksepten = akseptenAvAvslaget(saken);
+  const varselet = saken.spor.forhold.varsler['32.2'];
+  return !!aksepten && !!varselet && foerDagen(aksepten.sendt, datoenDetBleSendt(saken, varselet));
+}
+
 /**
  * Det som faller bort med dokumentet `d`, mot saken `u` før det: ID-en, og trekket eller aksepten det
  * falt bort ved. `nye` er trekkene og aksepten i dokumentet, og `tidligere` de før det. Det som er

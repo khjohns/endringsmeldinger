@@ -127,9 +127,9 @@ export interface Kravpostvarsel {
   arbeid?: string;
 }
 
-/** Varslene etter § 34.3.3 og § 34.4 i saken, i rekkefølgen i journalen (VS-U48, VS-U52). */
+/** Varslene etter § 34.3.3 og § 34.4 et krav kan vise til, i rekkefølgen i journalen (VS-U48, VS-U52). */
 export const varsleneISaken = (u: Utledning): Kravpostvarsel[] =>
-  slikDenVises(u).spor.vederlag.kravpostvarsler.flatMap((v) =>
+  u.spor.vederlag.kravpostvarsler.flatMap((v) =>
     v.hjemmel === '34.3.3' || v.hjemmel === '34.4'
       ? [{ id: v.id, hjemmel: v.hjemmel, dokument: v.dokument, arbeid: v.arbeid }]
       : []

@@ -163,4 +163,17 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     expect(screen.getByRole('note').textContent).not.toBe(egenTekst);
     expect(screen.getByRole('note').textContent).toContain(`brev ${alle.at(-1)!.nummer}`);
   });
+
+  it('merknaden viser til trekket av påberopelsen når kravet alt var falt bort med aksepten', () => {
+    const { s } = besvart();
+    const aksepten = s.send('TE', godta(s)).event_id;
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    const alle = brevene(s.u());
+    const nummer = (id: string) => alle.find((b) => b.id === id)!.nummer;
+    render(Trekkmerknad, { u: s.u(), spor: 'vederlag', brev: alle });
+    expect(nummer(aksepten), 'forutsetning').not.toBe(alle.at(-1)!.nummer);
+    expect(screen.getByRole('note')).toHaveTextContent(
+      new RegExp(`^Påberopelsen er trukket i brev ${alle.at(-1)!.nummer}\\.$`)
+    );
+  });
 });

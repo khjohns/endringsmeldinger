@@ -20,6 +20,11 @@
     if (!trekket) return null;
     const brevet = brev.find((b) => b.id === trekket.dokument) ?? null;
     if (spor === 'forhold') return FORHOLDET.trukket(brevet);
+    // Kravet falt bort med aksepten av avslaget, og påberopelsen er trukket etterpå.
+    if (trekket.art === 'aksept') {
+      const paaberopelsen = bortfalletISporet(u, 'forhold');
+      return FORHOLDET.trukket(brev.find((b) => b.id === paaberopelsen?.dokument) ?? null);
+    }
     return trekket.spor === 'forhold' && brevet
       ? KRAVET_TRUKKET.medPaaberopelsen(brevet)
       : KRAVET_TRUKKET.kravet(brevet);

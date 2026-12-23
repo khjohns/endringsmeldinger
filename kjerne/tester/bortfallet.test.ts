@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import type { Kravspor, Spor } from '../typer.ts';
+import type { Krav, Kravspor, Spor } from '../typer.ts';
 import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
@@ -804,5 +804,96 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
     s.send('TE', PAABEROPELSE);
     s.send('TE', varsel);
     expect(forstaatt(s).spor.frist.varsler['33.4']).toBeDefined();
+  });
+});
+
+describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () => {
+  const TREKKET = { type: 'trekk', spor: 'vederlag' };
+  const forstaatt = (s: Sak) => expect(s.u().begrensninger).toEqual([]);
+  const saerskilt = (rest: Data = {}): Data => ({
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000, ...rest } } },
+  });
+
+  it.each([
+    [
+      'vederlag',
+      {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: { kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' }] },
+      },
+    ],
+    ['frist', utenFelt(FRISTKRAV, 'varsel')],
+  ] as const)(
+    'byggherren svarer bare på varselet i kravet om %s som er sendt på nytt (VS-U96 punkt 33 og 38)',
+    (spor, krav) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const vurderingen = (k: Krav): Data =>
+        spor === 'frist'
+          ? { varslet_i_tide: false }
+          : { kravposter: kravposterI(k).map((p) => ({ gjelder: p.id, varslet_i_tide: false })) };
+      const svarBarePaaVarselet = () => {
+        const { gjeldendeKrav } = s.u().spor[spor];
+        s.send('BH', {
+          type: 'brev',
+          svar: [
+            {
+              ...svar(spor, gjeldendeKrav!.id, vurderingen(gjeldendeKrav!), {}, null),
+              bare_varselet: true,
+            },
+          ],
+        });
+      };
+      s.send('TE', krav);
+      svarBarePaaVarselet();
+      s.send('TE', { type: 'trekk', spor });
+      s.send('TE', krav);
+      svarBarePaaVarselet();
+      forstaatt(s);
+      expect(s.u().spor[spor].svarPaaVarsler).toHaveLength(1);
+    }
+  );
+
+  it('datoen for når utgiftene ble kjent, står i det første kravet som ikke er falt bort (VS-U86 punkt 14)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', saerskilt());
+    s.send('TE', TREKKET);
+    s.send('TE', saerskilt({ klar_over_utgiftene: '2026-09-28' }));
+    forstaatt(s);
+    expect(s.u().kunnskapsdatoer.at(-1)?.dato).toBe('2026-09-28');
+  });
+
+  it('et trukket krav er ikke subsidiært når byggherren godkjente den nye påberopelsen (GR-U1)', () => {
+    const s = medGodtattAvslag();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'godkjent')] });
+    s.send('TE', vederlagskravet(80000));
+    const [post] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    const vurderingen = {
+      kravposter: [{ gjelder: post.id, vurdering: 'godkjent', aksepterer: true }],
+    };
+    s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', vurderingen)] });
+    expect(s.u().spor.vederlag.subsidiaer, 'forutsetning').toEqual([]);
+    s.send('TE', TREKKET);
+    expect(s.u().bortfalt.vederlag.subsidiaer).toEqual([]);
+  });
+
+  it('SL-34: varselet etter punkt 32.2 sendt etter aksepten legges til, og bare ett', () => {
+    const s = medGodtattAvslag();
+    const dag = Number(s.journal.at(-1)!.tidsstempel.slice(8, 10)) + 1;
+    enDagTil(s);
+    enDagTil(s);
+    enDagTil(s);
+    const varselet = (d: number) => lagtTil({ type: 'varsel', varsler: [{ hjemmel: '32.2' }] }, d);
+    s.send('TE', varselet(dag));
+    forstaatt(s);
+    expect(datoenDetBleSendt(s.u(), s.u().spor.forhold.varsler['32.2']!)).toBe(
+      `2026-10-${String(dag).padStart(2, '0')}`
+    );
+    expect(s.avvisning('TE', varselet(dag + 1))).toMatchObject({ regel: 'VARSEL_REGISTRERT' });
   });
 });
