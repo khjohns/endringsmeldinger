@@ -267,6 +267,9 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   ] as const)
     if (req.method === 'GET' && sti === `${prosjektsti}/teams/${hex(team)}/members`)
       return svarJson(res, side(url, [{ user: BRUKERE[navn] }]));
+  // Jobben ser etter en topic fra et tidligere forsøk først (`finnTopic`, #3382); her finnes ingen.
+  if (req.method === 'GET' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`)
+    return svarJson(res, []);
   if (req.method === 'POST' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`) {
     await lesKropp(req);
     return svarJson(res, { guid: randomUUID(), bimsync_issue_number: ++topicnummer });
