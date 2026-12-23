@@ -469,53 +469,142 @@ GO
 -- Som i katalogen før denne fila, men blokkpredikatene på `koe.hendelse`, `koe.vedlegg`,
 -- `koe.sakrelasjon`, `koe.godkjenningssteg` og `koe.vedlegg_uten_sak` er byttet. Oppdraget,
 -- kvitteringen og sakskoden krever hendelsen i samme transaksjon, så de følger den.
+-- Ett predikat per sats: alle i én setning brukte om lag 13 s prosessortid, mot under 1 s nå (#3357).
 CREATE SECURITY POLICY koe_sikkerhet.tilgang
-  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.brevdokument AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.brevdokument,
-  ADD BLOCK PREDICATE koe_sikkerhet.egen_brevlesing(prosjekt_id,aktor_id) ON koe.brevlesing AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.egen_brevlesing(prosjekt_id,aktor_id) ON koe.brevlesing,
-  ADD BLOCK PREDICATE koe_sikkerhet.handling_skriver(prosjekt_id,pakke_id,steg,aktor_id,aktor_rolle,aktor_team_id) ON koe.godkjenningshandling AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.handling_synlig_eller_oppslag(prosjekt_id,aktor_team_id,pakke_id,aktor_id) ON koe.godkjenningshandling,
-  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.godkjenningspakke AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.pakke_synlig_eller_oppslag(prosjekt_id,aktor_team_id,pakke_id) ON koe.godkjenningspakke,
-  ADD BLOCK PREDICATE koe_sikkerhet.teamet_i_aktivt_prosjekt(prosjekt_id,aktor_team_id) ON koe.godkjenningssteg AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.pakke_synlig_eller_oppslag(prosjekt_id,aktor_team_id,pakke_id) ON koe.godkjenningssteg,
-  ADD BLOCK PREDICATE koe_sikkerhet.hendelse_skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,event_type,data) ON koe.hendelse AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id,sak_id) ON koe.hendelse,
-  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer_eller_kontraktsmedlem(prosjekt_id) ON koe.jobb AFTER INSERT,
-  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.jobb AFTER UPDATE,
-  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id,sak_id) ON koe.jobb,
-  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.kjernebuffer AFTER INSERT,
-  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.kjernebuffer AFTER UPDATE,
-  ADD FILTER PREDICATE koe_sikkerhet.medlem(prosjekt_id) ON koe.kjernebuffer,
-  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.kvittering AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.medlem_grenseoppslag_eller_innboksoppslag(prosjekt_id) ON koe.kvittering,
-  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.leveringskvittering AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.leveringskvittering,
-  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.leveringsoppdrag AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id,sak_id) ON koe.leveringsoppdrag,
-  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat AFTER INSERT,
-  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat AFTER UPDATE,
-  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat BEFORE DELETE,
-  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat BEFORE UPDATE,
-  ADD FILTER PREDICATE koe_sikkerhet.notat_synlig(prosjekt_id,aktor_team_id) ON koe.notat,
-  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.sak_catenda_topic,
-  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.sak_kode AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id,sak_id) ON koe.sak_kode,
-  ADD BLOCK PREDICATE koe_sikkerhet.oppretter(prosjekt_id,created_by) ON koe.sak_metadata AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig_eller_grenseoppslag(prosjekt_id,sak_id) ON koe.sak_metadata,
-  ADD BLOCK PREDICATE koe_sikkerhet.aktivt_kontraktsmedlem(prosjekt_id) ON koe.sakrelasjon AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id,sak_id) ON koe.sakrelasjon,
-  ADD BLOCK PREDICATE koe_sikkerhet.skriver_ogsaa_inaktiv(prosjekt_id,lastet_opp_av,lastet_opp_side,lastet_opp_team,(1)) ON koe.vedlegg AFTER INSERT,
-  ADD BLOCK PREDICATE koe_sikkerhet.notat_synlig(prosjekt_id,lastet_opp_team) ON koe.vedlegg BEFORE DELETE,
-  ADD FILTER PREDICATE koe_sikkerhet.vedlegg_synlig_for_godkjenner(prosjekt_id,lastet_opp_team,bundet_av_event_id,sak_id) ON koe.vedlegg,
-  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,lastet_opp_av,lastet_opp_side,lastet_opp_team,(1)) ON koe.vedlegg_uten_sak AFTER INSERT,
-  ADD BLOCK PREDICATE koe_sikkerhet.teamet_i_aktivt_prosjekt(prosjekt_id,lastet_opp_team) ON koe.vedlegg_uten_sak BEFORE DELETE,
-  ADD FILTER PREDICATE koe_sikkerhet.notat_synlig(prosjekt_id,lastet_opp_team) ON koe.vedlegg_uten_sak,
-  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.vedleggskvittering AFTER INSERT,
-  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.vedleggskvittering
+  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.brevdokument AFTER INSERT
   WITH (STATE = ON, SCHEMABINDING = ON);
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.brevdokument;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.egen_brevlesing(prosjekt_id,aktor_id) ON koe.brevlesing AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.egen_brevlesing(prosjekt_id,aktor_id) ON koe.brevlesing;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.handling_skriver(prosjekt_id,pakke_id,steg,aktor_id,aktor_rolle,aktor_team_id) ON koe.godkjenningshandling AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.handling_synlig_eller_oppslag(prosjekt_id,aktor_team_id,pakke_id,aktor_id) ON koe.godkjenningshandling;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.godkjenningspakke AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.pakke_synlig_eller_oppslag(prosjekt_id,aktor_team_id,pakke_id) ON koe.godkjenningspakke;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.teamet_i_aktivt_prosjekt(prosjekt_id,aktor_team_id) ON koe.godkjenningssteg AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.pakke_synlig_eller_oppslag(prosjekt_id,aktor_team_id,pakke_id) ON koe.godkjenningssteg;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.hendelse_skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,event_type,data) ON koe.hendelse AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id,sak_id) ON koe.hendelse;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer_eller_kontraktsmedlem(prosjekt_id) ON koe.jobb AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.jobb AFTER UPDATE;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id,sak_id) ON koe.jobb;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.kjernebuffer AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.kjernebuffer AFTER UPDATE;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.medlem(prosjekt_id) ON koe.kjernebuffer;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.kvittering AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.medlem_grenseoppslag_eller_innboksoppslag(prosjekt_id) ON koe.kvittering;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.leveringskvittering AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.leveringskvittering;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.leveringsoppdrag AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.oppdrag_synlig(prosjekt_id,sak_id) ON koe.leveringsoppdrag;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat AFTER UPDATE;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat BEFORE DELETE;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,aktor_id,aktor_rolle,aktor_team_id,(1)) ON koe.notat BEFORE UPDATE;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.notat_synlig(prosjekt_id,aktor_team_id) ON koe.notat;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.sak_catenda_topic AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.jobbkjoerer_eller_medlem(prosjekt_id) ON koe.sak_catenda_topic;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.kontraktsmedlem(prosjekt_id) ON koe.sak_kode AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id,sak_id) ON koe.sak_kode;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.oppretter(prosjekt_id,created_by) ON koe.sak_metadata AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig_eller_grenseoppslag(prosjekt_id,sak_id) ON koe.sak_metadata;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.aktivt_kontraktsmedlem(prosjekt_id) ON koe.sakrelasjon AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.sak_synlig(prosjekt_id,sak_id) ON koe.sakrelasjon;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.skriver_ogsaa_inaktiv(prosjekt_id,lastet_opp_av,lastet_opp_side,lastet_opp_team,(1)) ON koe.vedlegg AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.notat_synlig(prosjekt_id,lastet_opp_team) ON koe.vedlegg BEFORE DELETE;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.vedlegg_synlig_for_godkjenner(prosjekt_id,lastet_opp_team,bundet_av_event_id,sak_id) ON koe.vedlegg;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.skriver(prosjekt_id,lastet_opp_av,lastet_opp_side,lastet_opp_team,(1)) ON koe.vedlegg_uten_sak AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.teamet_i_aktivt_prosjekt(prosjekt_id,lastet_opp_team) ON koe.vedlegg_uten_sak BEFORE DELETE;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.notat_synlig(prosjekt_id,lastet_opp_team) ON koe.vedlegg_uten_sak;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD BLOCK PREDICATE koe_sikkerhet.jobbkjoerer(prosjekt_id) ON koe.vedleggskvittering AFTER INSERT;
+GO
+ALTER SECURITY POLICY koe_sikkerhet.tilgang
+  ADD FILTER PREDICATE koe_sikkerhet.leveringskvittering_synlig(prosjekt_id,leveringsoppdrag_id) ON koe.vedleggskvittering;
 GO
 
 -- Låser statusen til transaksjonen er ferdig, og avviser en handling i en inaktiv kontrakt (51413).
