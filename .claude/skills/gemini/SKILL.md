@@ -100,6 +100,8 @@ kommando per kall og om skript i en fil. Lesing gjennom symlenken til `node_modu
 `~/.gemini/antigravity-cli/brain/<conversation_id>/.system_generated/logs/transcript_full.jsonl`.
 Fortsett samtalen med `--conversation <id>` og en utvidet liste, så går ikke arbeidet tapt.
 `--dangerously-skip-permissions` stoppes av auto-modus i Claude Code.
+Tegnene `<` og `>` i et søkemønster uten anførselstegn gir samme avvisning (23.12, to ganger). Be
+i bestillingen om å søke på vedtaks-ID-en alene, uten `<a id=…>` eller `</a>`.
 
 Svaret fra `agy` er en JSON-streng i feltet `response`. Med `--json-schema` står det samme
 svaret også ferdig tolket i `structured_output` (#2836). Pakk den ut med `json.loads` før
