@@ -63,11 +63,11 @@ svaret 185 000 kr. Brevet svarer ikke på fristkravet.
 | FV-08 | Lagt til: Som FV-02, men fristkravet er trukket | 185 000 + 0 = 185 000 kr | GFK-U41, GFK-U29 punkt 2 |
 | FV-09 | Lagt til: Avslår forholdet og svarer ikke på noen av kravene | 0 kr. Brevet må likevel godkjennes | GFK-U41, GFK-U29 punkt 1, GFK-U34 punkt 1 |
 | FV-10 | Lagt til: Som FV-01, og forholdet er godkjent i et tidligere brev | 185 000 kr | GFK-U41 |
-| FV-11 | Lagt til: Som FV-05, og totalentreprenøren hever vederlagskravet til 500 000 kr mens brevet venter | **Åpen**: 750 000 kr, men gangen er ikke avgjort | [Å-8](#å-8) |
+| FV-11 | Lagt til: Som FV-05, og totalentreprenøren hever vederlagskravet til 500 000 kr mens brevet venter | 750 000 kr. Godkjenneren ser det nye beløpet og bekrefter det | GFK-U41, GFK-U43 ([Å-8](#å-8), [NB-01](vurdering-tabeller-til-vedtakene-2026-12-23.md#fullmakten-endres)) |
 
 ## Åpne rader
 
-Alternativene er arbeidsforslag. Nummereringen fortsetter fra
+Ingen. Å-8 er avgjort 23.12. Alternativene var arbeidsforslag. Nummereringen fortsetter fra
 [tabellene til svarene 1–18](vurdering-tabeller-til-vedtakene-2026-12-22.md#åpne-rader).
 
 ### <a id="å-8"></a>Å-8 (FV-11). Hva skjer når et krav brevet ikke svarer på, endres mens brevet venter?
@@ -86,4 +86,5 @@ inngår»). Ingen vedtak sier det samme om et svar i KOE-saken.
   Mangler godkjenneren fullmakten, returneres brevet. Kostnaden er en annen regel enn for
   endringsordren.
 
-**Åpen.**
+**Avgjort 23.12: B.** Oppdragsgiver svarte 26 B, ført som [GFK-U43](../plans/vedtak.md#gfk-u43).
+Anbefalingen var endret til B da spørsmålet ble stilt.

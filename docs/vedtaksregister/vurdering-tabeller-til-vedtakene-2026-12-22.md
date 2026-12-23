@@ -10,6 +10,11 @@ gjeldende vedtak, og kilden står i raden. En rad som ikke følger av noen av de
 **Åpen** og står under [Åpne rader](#åpne-rader). Er den avgjort som orkestratorens lesning, sier raden det. Radene er grunnlaget for testene når vedtakene
 bygges, og testen viser til ID-en. Beløp og datoer er oppdiktet.
 
+> **Merknad 23.12.** [OV-U144](../plans/vedtak.md#ov-u144) og [EO-U76](../plans/vedtak.md#eo-u76)
+> endrer når en sak er lukket, og hva en bestridelse gjelder. Radene som ikke lenger gjelder, er
+> merket med «Endret 23.12» og viser til raden som gjelder i
+> [tabellene 23.12](vurdering-tabeller-til-vedtakene-2026-12-23.md). Den gamle teksten står som historikk og er ikke grunnlag for tester.
+
 ## <a id="regnetabellen"></a>Regnetabellen: oppgjøret av det som er bestridt
 
 **Teksten i EO-U72, EO-U73, EO-U74 og EO-U75 gjelder ved motstrid.**
@@ -155,12 +160,12 @@ Løsningen tolker det ikke.
 | DT-05 | Opplysningene er ikke fullstendige | Dokumentasjon. Løsningen sier hvorfor | OV-U143 |
 | DT-06 | Opplysningene motsier hverandre | Dokumentasjon. Løsningen sier hvorfor | OV-U143 |
 | DT-07 | Et svar fra byggherren mangler godkjenning etter fullmakten | Dokumentasjon til det er godkjent | OV-U143, OV-U123 punkt 6 |
-| DT-08 | Saken er lukket, eller kravet er trukket | Dokumentasjon. Lukkingen eller trekket står | EO-U49 punkt 12, KA-U51 punkt 11, orkestratorens lesning av OV-U143 ([Å-3](#å-3)) |
-| DT-09 | En aksept av byggherrens siste avslag på forholdet, sendt etter en ny versjon av påberopelsen | Registreres, og saken lukkes | OV-U143, KA-U92 |
-| DT-10 | En aksept av et avslag på forholdet, sendt før en ny versjon av påberopelsen, men lagt til etter den | **Åpen**. Avgjøres i #3254 | [Å-6](#å-6) |
-| DT-11 | En aksept av et avslag på forholdet, sendt før byggherrens nye svar, men lagt til etter det | Registreres. Det nye svaret står, og saken lukkes ikke | OV-U143, HF-U35 punkt 11 |
+| DT-08 | Saken er lukket, eller kravet er trukket | **Endret 23.12:** gjelder bare en sak en endringsordre omfatter ([SL-15](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet)). Er avslaget godtatt eller noe trukket, gjelder [SL-10](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet), [SL-11](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet). Før: Dokumentasjon. Lukkingen eller trekket står | EO-U49 punkt 12, KA-U51 punkt 11, orkestratorens lesning av OV-U143 ([Å-3](#å-3)) |
+| DT-09 | En aksept av byggherrens siste avslag på forholdet, sendt etter en ny versjon av påberopelsen | **Endret 23.12:** aksepten registreres, og saken vises som avsluttet uten å være sperret (OV-U144 punkt 2). Før: Registreres, og saken lukkes | OV-U143, KA-U92 |
+| DT-10 | En aksept av et avslag på forholdet, sendt før en ny versjon av påberopelsen, men lagt til etter den | **Endret 23.12:** avgjort, se [SL-03](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet), [SL-05](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet) og [Å-6](#å-6). Før: **Åpen**. Avgjøres i #3254 | [Å-6](#å-6) |
+| DT-11 | En aksept av et avslag på forholdet, sendt før byggherrens nye svar, men lagt til etter det | **Endret 23.12:** aksepten registreres og det nye svaret står. Kravene fra før aksepten er åpne ([Å-9](vurdering-tabeller-til-vedtakene-2026-12-23.md#å-9)). Før: Registreres. Det nye svaret står, og saken lukkes ikke | OV-U143, HF-U35 punkt 11 |
 | DT-12 | En aksept av et svar som ikke var gjeldende da aksepten ble sendt | Dokumentasjon. Løsningen sier hvorfor | OV-U143, OV-U123 punkt 16 |
-| DT-13 | En aksept av et avslag på forholdet, uten at noe er sendt senere | Registreres, og saken lukkes | OV-U143, HF-U35 punkt 9 |
+| DT-13 | En aksept av et avslag på forholdet, uten at noe er sendt senere | **Endret 23.12:** aksepten registreres, og saken vises som avsluttet uten å være sperret (OV-U144 punkt 2). Før: Registreres, og saken lukkes | OV-U143, HF-U35 punkt 9 |
 | DT-14 | En aksept av et svar på vederlag eller frist som var gjeldende da aksepten ble sendt | Registreres. Et svar eller et krav som er sendt senere, står | OV-U143, OV-U123 punkt 16, KA-U52 punkt 5 |
 | DT-15 | Et svar på en eldre kravversjon, sendt etter at totalentreprenøren sendte en ny | Dokumentasjon. Løsningen sier hvorfor | OV-U123 punkt 16 |
 | DT-16 | Et svar sendt før byggherrens gjeldende svar på samme kravversjon | Registreres med datoen det ble sendt. Det gjeldende svaret står | OV-U143, OV-U123 punkt 16 |
@@ -194,14 +199,14 @@ flowchart TD
 | ID | Hva som skjer | Følger av |
 | --- | --- | --- |
 | GT-05 | Kravposter byggherren satte til 0 kr, trekkes. En kravpost som er ny i GT-03, trekkes også, fordi byggherren ikke har godkjent den | KA-U92, OV-U115 punkt 21 |
-| GT-06 | Kravet kan ikke tas opp igjen i saken. Et nytt krav går i en ny sak | KA-U92, KA-U51 punkt 11 |
+| GT-06 | **Endret 23.12:** et nytt krav kan sendes i samme sak ([SL-19](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet)). Før: Kravet kan ikke tas opp igjen i saken. Et nytt krav går i en ny sak | KA-U92, KA-U51 punkt 11 |
 | GT-13 | Viser en forseringssak til avslaget på fristkravet, er trekket i GT-06 sperret. Byggherren kan sende et nytt svar | KA-U51 punkt 9, FO-U10 punkt 6 |
 | GT-07 | Totalentreprenøren godtar det nye svaret på vanlig måte | KA-U92, KA-U88 punkt 6 og 7 |
 | GT-09 | Er forholdet ikke avklart, er enigheten betinget | KA-U92, KA-U88 punkt 11 og 12 |
 | GT-10 | Totalentreprenøren kan godta det nye svaret eller sende en ny versjon | KA-U92, KA-U88 punkt 6, KA-U52 punkt 1 |
 | GT-11 | Den nye versjonen kan være på et høyere beløp. Løsningen avgjør ikke om totalentreprenøren er bundet av kravet på 200 000 kr | KA-U52 punkt 1 og 8 |
 | GT-12 | Angrer totalentreprenøren etter GT-09, kan totalentreprenøren sende en ny versjon. Enigheten bevares | KA-U52 punkt 5 |
-| GT-14 | I en KOE som bestrider en endringsordre, kan en vederlagsgruppe som er trukket i GT-05, ikke tas inn igjen i samme KOE | EO-U59 regel 6 |
+| GT-14 | **Endret 23.12:** totalentreprenøren kan kreve noe for posten igjen i samme KOE ([BP-03](vurdering-tabeller-til-vedtakene-2026-12-23.md#regnetabellen)). Før: I en KOE som bestrider en endringsordre, kan en vederlagsgruppe som er trukket i GT-05, ikke tas inn igjen i samme KOE | EO-U59 regel 6 |
 
 ### Forholdet
 
@@ -215,32 +220,22 @@ flowchart TD
   F4 -->|"Byggherren svarer noe annet"| F7["GT-26 Det nye svaret gjelder"]
 ```
 
+**Endret 23.12:** I GT-23 til GT-25 kan totalentreprenøren fortsatt godta avslaget, men saken blir ikke
+sperret i GT-25. Den vises som avsluttet, og totalentreprenøren kan påberope forholdet på nytt
+([SL-01](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet)).
+
 | ID | Hva som skjer | Følger av |
 | --- | --- | --- |
 | GT-24 | Byggherren trenger ikke gjøre noe | KA-U92 |
-| GT-25 | Angrer totalentreprenøren, er saken fortsatt lukket. Innlegg og dokumentasjon godtas | KA-U92, HF-U35 punkt 9 |
+| GT-25 | **Endret 23.12:** saken vises som avsluttet, og totalentreprenøren kan ta den opp igjen ([SL-01](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet), [SL-02](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet)). Før: Angrer totalentreprenøren, er saken fortsatt lukket. Innlegg og dokumentasjon godtas | KA-U92, HF-U35 punkt 9 |
 | GT-26 | Har byggherren avslått på nytt, kan totalentreprenøren godta det avslaget. Er byggherren enig, er det ikke noe avslag å godta | KA-U92, KA-U88 punkt 11 |
-| GT-27 | Byggherren ga endringsordre fra løsningen før avslaget. Totalentreprenøren kan godta avslaget, og saken lukkes. Trekket er fortsatt sperret | KA-U92, HF-U35 punkt 9, KA-U93 |
+| GT-27 | **Endret 23.12:** saken lukkes ikke av aksepten, men vises som avsluttet. Trekket er fortsatt sperret. Før: Byggherren ga endringsordre fra løsningen før avslaget. Totalentreprenøren kan godta avslaget, og saken lukkes. Trekket er fortsatt sperret | KA-U92, HF-U35 punkt 9, KA-U93 |
 | GT-28 | En endringsordre i en EO-sak omfatter saken. Aksepten tas ikke imot | EO-U49 punkt 12 |
 | GT-29 | Byggherren mener at varselet kom for sent, men er subsidiært enig i forholdet. Det er ikke et avslag, så svaret kan ikke godtas etter en ny versjon | KA-U92, KA-U52 punkt 3 |
 
 ## Åpne rader
 
-Alternativene er arbeidsforslag.
-
-### <a id="å-6"></a>Å-6 (DT-10). Lukker en aksept saken når totalentreprenøren har sendt en ny versjon av påberopelsen etter aksepten?
-
-Totalentreprenøren godtar avslaget i en e-post 20. februar, sender en ny versjon av påberopelsen
-1. mars og legger til e-posten 5. mars. HF-U35 punkt 9 lukker saken. Etter KA-U52 punkt 3 og 5
-bevares enigheten, og den nye versjonen venter på svar. KA-U92 endrer punkt 3 og lar en aksept lukke
-saken også når den er sendt etter den nye versjonen. HF-U35 punkt 11 gjelder bare når byggherren
-har sendt et nytt svar.
-
-- **A (anbefalt):** Som HF-U35 punkt 11: aksepten registreres, den nye versjonen står, og saken
-  lukkes ikke.
-- **B:** Saken lukkes, som etter KA-U92.
-
-**Åpen.** Avgjøres i #3254.
+Ingen. Å-6 er avgjort 23.12.
 
 ## Rader oppdragsgiver har avgjort
 
@@ -270,6 +265,22 @@ hele gruppen (EO-U59 regel 6). I en endringsordre sier byggherren hva hvert utsa
 
 **Avgjort: A.** Oppdragsgiver svarte 18A 22.12, ført som [EO-U75](../plans/vedtak.md#eo-u75).
 
+### <a id="å-6"></a>Å-6 (DT-10). Lukker en aksept saken når totalentreprenøren har sendt en ny versjon av påberopelsen etter aksepten?
+
+Totalentreprenøren godtar avslaget i en e-post 20. februar, sender en ny versjon av påberopelsen
+1. mars og legger til e-posten 5. mars. HF-U35 punkt 9 lukker saken. Etter KA-U52 punkt 3 og 5
+bevares enigheten, og den nye versjonen venter på svar. KA-U92 endrer punkt 3 og lar en aksept lukke
+saken også når den er sendt etter den nye versjonen. HF-U35 punkt 11 gjelder bare når byggherren
+har sendt et nytt svar.
+
+- **A (anbefalt):** Som HF-U35 punkt 11: aksepten registreres, den nye versjonen står, og saken
+  lukkes ikke.
+- **B:** Saken lukkes, som etter KA-U92.
+
+**Avgjort 23.12** av [OV-U144](../plans/vedtak.md#ov-u144), som svarer med en annen regel enn A og B.
+Den nye versjonen av påberopelsen står, fordi den er sendt en senere dag enn aksepten, og saken er
+ikke sperret. Kravene fra før aksepten faller bort ([SL-03](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet), [SL-05](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet)).
+
 ## <a id="lesninger"></a>Rader orkestratoren har avgjort
 
 Radene var åpne og er avgjort 22.12 som orkestratorens lesning av svarene, ikke som oppdragsgivers ord.
@@ -296,6 +307,9 @@ i en sak som er lukket med endringsordre, og KA-U51 punkt 11 avviser et trukket 
 - **A:** Valget registreres med datoen, uten virkning på utfallet, og blir ikke gjeldende.
   EO-U49 punkt 12 og KA-U51 punkt 11 gjelder det som sendes fra løsningen.
 - **B:** Dokumentet står som dokumentasjon.
+
+**Endret 23.12:** Avgjørelsen gjelder nå bare en sak en endringsordre omfatter. KA-U51 punkt 11 gjelder
+ikke lenger, og et krav i en avsluttet sak registreres med datoen ([SL-10](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet), [SL-11](vurdering-tabeller-til-vedtakene-2026-12-23.md#aapen-og-avsluttet)).
 
 **Avgjort: B.** EO-U49 punkt 12 og KA-U51 punkt 11 står, og de godtar bare dokumentasjon. OV-U143 sier
 ikke uttrykkelig hvordan dokumentet står i en lukket sak, bare at lukkingen og trekket ikke endres.
