@@ -15,6 +15,7 @@
     opptatt = false,
     medHindring = true,
     ramme,
+    handling,
     children,
   }: {
     flyt: Pick<ReturnType<typeof sendeflyt>, 'hindring' | 'hindringId'>;
@@ -24,6 +25,8 @@
     medHindring?: boolean;
     /** Raden knappen står i, med knappen som argument. */
     ramme?: Snippet<[knapp: Snippet]>;
+    /** Lenken til slutt i hindringen, når noe annet må gjøres først. */
+    handling?: Snippet;
     children: Snippet;
   } = $props();
 </script>
@@ -39,5 +42,12 @@
 
 {#if ramme}{@render ramme(knappen)}{:else}{@render knappen()}{/if}
 {#if medHindring && flyt.hindring}
-  <Melding art="feil" levende={false} id={flyt.hindringId} tabindex="-1">{flyt.hindring}</Melding>
+  <Melding
+    art="feil"
+    levende={false}
+    id={flyt.hindringId}
+    tabindex="-1"
+    tekst={flyt.hindring}
+    {handling}
+  />
 {/if}

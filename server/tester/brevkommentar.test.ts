@@ -73,7 +73,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     }) as unknown as Innboksoppslag;
   const avh = (ekstra: Partial<Jobbavhengigheter> = {}): Jobbavhengigheter => ({
     datalag: o.datalag.kjoeretid.pool,
-    catenda: { opprettTopic: async () => ({ guid: `topic-${randomUUID()}`, nummer: null }) },
+    catenda: {
+      finnTopic: async () => null,
+      opprettTopic: async () => ({ guid: `topic-${randomUUID()}`, nummer: null }),
+    },
     dokumenter: bibliotek(),
     innboks: innboks(),
     saksadresse: (p, s) => `${ADRESSE}/${p}/${s}`,

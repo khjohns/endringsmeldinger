@@ -70,9 +70,6 @@ erDiagram
         nvarchar_100 prosjekt_id PK, FK
         nvarchar_20 fristtype PK
     }
-    koe_entra_tenant {
-        uniqueidentifier tenant_id PK
-    }
     koe_godkjenningshandling {
         uniqueidentifier pakke_id PK, FK
         int loepenr PK
@@ -104,12 +101,6 @@ erDiagram
         uniqueidentifier aktor_id FK
         nvarchar_32 aktor_team_id "uten fremmednøkkel"
         nvarchar_36 refererer_til_event_id "uten fremmednøkkel"
-    }
-    koe_hr_kopi {
-        uniqueidentifier bruker_id PK, FK
-        uniqueidentifier tenant_id UK
-        uniqueidentifier oid UK
-        nvarchar_100 rolle FK
     }
     koe_innkommende_behandling {
         bigint innkommende_hendelse_id PK, FK
@@ -205,9 +196,6 @@ erDiagram
     koe_relasjonsart {
         nvarchar_40 art PK
     }
-    koe_rolle {
-        nvarchar_100 rolle PK
-    }
     koe_sak_aapen {
         nvarchar_36 sak_id PK, FK
         nvarchar_100 prosjekt_id FK
@@ -248,10 +236,6 @@ erDiagram
     }
     koe_skrivetidspunkt {
         smallint oekt PK
-    }
-    koe_stillingstittel {
-        binary_32 noekkel PK
-        nvarchar_100 rolle FK
     }
     koe_tilgangslogg {
         bigint id PK
@@ -414,9 +398,6 @@ erDiagram
     koe_godkjenningssteg |o--o{ koe_godkjenningshandling : "(pakke_id, steg)"
     koe_app_users ||--o{ koe_godkjenningshandling : "aktor_id"
     koe_app_users |o..o{ koe_jobb : "logg_aktor_id"
-    koe_rolle ||--o{ koe_stillingstittel : "rolle"
-    koe_app_users ||--o| koe_hr_kopi : "bruker_id"
-    koe_rolle |o--o{ koe_hr_kopi : "rolle"
     koe_tilgangslogg |o--o{ koe_toemmingsvern : "tilgangslogg_id"
     koe_app_users |o..o{ koe_tilgangslogg : "aktor_id"
     koe_app_users |o..o{ koe_tilgangslogg : "beroert_bruker_id"
@@ -527,9 +508,6 @@ erDiagram
 | `koe.godkjenningshandling.(pakke_id, steg)` | `koe.godkjenningssteg.(pakke_id, steg)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Steget som er godkjent eller returnert. En trekking har ikke steg. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningshandling.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Den som godkjente, returnerte eller trakk pakken. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.jobb.logg_aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Aktøren fra skrivekonteksten da jobben ble opprettet. Brukes i driftsloggen. | — | L 19.11: `20261119180000_korrelasjon_i_driftsloggen.sql` (#1805). |
-| `koe.stillingstittel.rolle` | `koe.rolle.rolle` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Rollen stillingstittelen gir (S3 i #831). | — | L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts`. |
-| `koe.hr_kopi.bruker_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Brukeren HR-kopien gjelder. Synkroniseringen registrerer Entra-identiteten når den mangler (svaret 20.10 i #831). | — | L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts`. |
-| `koe.hr_kopi.rolle` | `koe.rolle.rolle` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Rollen personen har etter siste synkronisering, eller ingen. | — | L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts`. |
 | `koe.toemmingsvern.tilgangslogg_id` | `koe.tilgangslogg.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Vernet mot TRUNCATE (#582). `koe.toemmingsvern` har ingen rader. | OBS-01 | K 19.11: katalogen. |
 | `koe.tilgangslogg.aktor_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Aktøren fra verifisert identitet eller sesjon. ID-en bevares også når brukeren slettes ved identitetsflytting. | OBS-01, OBS-02 | L 19.11: tilgangsloggen og innloggingsinngangene. |
 | `koe.tilgangslogg.beroert_bruker_id` | `koe.app_users.id` | uten fremmednøkkel | mange til én | Brukeren endringen gjelder. ID-en bevares også når brukeren slettes ved identitetsflytting. | OBS-01 | L 19.11: tilgangsloggmigrasjonen. |
@@ -541,8 +519,6 @@ Kolonner som ser ut som en nøkkel eller en personreferanse, men som ikke viser 
 
 | Kolonne | Begrunnelse |
 | --- | --- |
-| `koe.app_users.email` | Brukerens egen e-post. Personen er `id`. |
-| `koe.app_project_memberships.user_email` | Kopi av e-posten i medlemslisten fra Catenda. Personen er `user_id`. |
 | `koe.projects.organisasjon_id` | Virksomheten prosjektet tilhører. Det finnes ingen tabell for virksomheter (MS-10). |
 | `koe.catenda_project_configs.catenda_project_id` | ID-en til prosjektet i Catenda, unik per kobling. Ingen tabell i SQL Server har Catenda-prosjektene. |
 | `koe.webhookstatus.catenda_project_id` | Catenda-prosjektet webhookene ble lest i. Sammenliknes med koblingen i `koe.catenda_project_configs` når oversikten leses, men er ikke en fremmednøkkel: koblingen kan endres etter at statusen er lagret (#3249). |
@@ -562,15 +538,12 @@ Kolonner som ser ut som en nøkkel eller en personreferanse, men som ikke viser 
 | `koe.app_membership_sync.catenda_project_id` | Catenda-prosjektet listen ble hentet fra (DL-U7). Sammenliknes med koblingen i `koe.catenda_project_configs` når alderen leses, men er ikke en fremmednøkkel: koblingen kan endres etter at listen er skrevet. |
 | `koe.leveringskvittering.catenda_id` | ID-en Catenda ga dokumentet eller referansen. Den finnes bare i Catenda. |
 | `koe.vedleggskvittering.catenda_id` | ID-en Catenda ga dokumentet eller referansen. Den finnes bare i Catenda. |
-| `koe.hr_kopi.tenant_id` | Tenanten i Entra ID bildet er hentet fra. Synkroniseringen krever at den står i `koe.entra_tenant`, men raden blir stående når driften fjerner tenanten, og blir da for gammel (GFK-U10). |
-| `koe.hr_kopi.oid` | Personens `oid` i Entra ID, det samme som subjektet i `koe.app_identities` for Entra-identiteten til `bruker_id`. |
-| `koe.hr_kopi.leder_oid` | Lederens `oid` i Entra ID, fra `manager` i Graph. Lederen trenger ikke ha en rolle og har da ingen rad i HR-kopien. |
 | `koe.kontraktsfrist.frist_id` | Fristens ID i prosjektet, tildelt av `koe_drift.sett_kontraktsfrist`. Et krav viser til fristen med den; hendelsen i journalen har ingen fremmednøkkel hit (#721). |
 | `koe.jobb.korrelasjons_id` | ID-en til forespørselen som opprettet jobben. Forespørselen er en oppføring i driftsloggen. |
 | `koe.innkommende_hendelse.korrelasjons_id` | ID-en til forespørselen som først lagret hendelsen. Forespørselen er en oppføring i driftsloggen. |
 | `koe.tilgangslogg.korrelasjons_id` | Serverens ID for forespørselen eller jobben kan brukes til oppslag i driftsloggen. |
 | `koe.tilgangslogg.forsoekt_subjekt` | Verifisert subjekt hos innloggingsleverandøren. Det trenger ingen registrert bruker. |
-| `koe.tilgangslogg.forsoekt_tenant` | Tenanten fra det validerte Entra-tokenet kan være ukjent for appen. |
+| `koe.tilgangslogg.forsoekt_tenant` | Skrives ikke lenger. Raden fra før #3197 viser tenanten fra et validert Entra-token. |
 
 ## Dataflyt mot Catenda
 
@@ -631,7 +604,9 @@ flowchart LR
     c_kommentar -->|"C27.2 CatendaOAuth"| t_appen
     c_kommentar -->|"C27.4 kvitterBrevkommentar"| t_koe_brevkommentar
     c_kommentar -->|"C27.5 registrerBrevkommentarForsoek"| t_koe_brevkommentar_forsoek
-    c_topic -->|"C24.2 kjoerEnJobb"| t_koe_sak_catenda_topic
+    c_topic -->|"C24.1 CatendaOAuth"| t_appen
+    c_bruker -->|"C24.2 CatendaOAuth"| t_appen
+    c_topic -->|"C24.4 kjoerEnJobb"| t_koe_sak_catenda_topic
     c_dokument -->|"C25.1 CatendaOAuth"| t_appen
     c_dokumentreferanse -->|"C25.6 CatendaOAuth"| t_appen
     c_dokument -->|"C25.8 lever"| t_koe_vedleggskvittering
@@ -671,7 +646,7 @@ flowchart LR
     end
     t_koe_innkommende_behandling -->|"C23.3 CatendaOAuth"| c_kommentar
     t_koe_leveringsoppdrag -->|"C27.3 CatendaOAuth"| c_kommentar
-    t_koe_jobb -->|"C24.1 CatendaOAuth"| c_topic
+    t_koe_jobb -->|"C24.3 CatendaOAuth"| c_topic
     t_koe_leveringsoppdrag -->|"C25.2 CatendaOAuth"| c_dokument
     t_koe_leveringsoppdrag -->|"C25.3 CatendaOAuth"| c_dokument
     t_koe_brevdokument -->|"C25.4 CatendaOAuth"| c_dokument
@@ -724,10 +699,6 @@ flowchart LR
 | --- | --- | --- | --- |
 | `koe.app_users` | C26 | — | — |
 | `koe.app_identities` | C26 | — | — |
-| `koe.entra_tenant` | — | — | — |
-| `koe.rolle` | — | — | — |
-| `koe.stillingstittel` | — | — | — |
-| `koe.hr_kopi` | — | — | — |
 | `koe.projects` | — | — | — |
 | `koe.samleprosjekt` | — | — | — |
 | `koe.app_project_memberships` | C26 | — | — |
@@ -851,16 +822,16 @@ Stien sammenlignes med hemmeligheten i konstant tid, og en feil sti gir 404 som 
 
 **Retning:** inn. **Utløses av:** Løkka i jobbkjøreren, etter jobbene: `behandleEnHendelse` i `server/jobber.ts` tar den eldste hendelsen i `koe.innkommende_hendelse` uten utfall som ikke venter etter et forsøk (W-1b.1, #819).
 
-Bare en ny topic gir en sak, og en endret topic når en tidligere hendelse for topicen ble avvist fordi tittelen har tegn PDF-en av brevet ikke kan vise, og ingen har gitt en sak (`tittel_kan_ikke_vises`, arbeidsvalgene 22.10 i #1138). Catenda signerer ikke kroppen, så av den brukes bare topic-ID-en, boardet og Catenda-prosjektet, og prosjektet tas fra koblingen mellom de to. Forfatteren, typen og tittelen leses fra topicen i Catenda, og en topic Catenda ikke finner på boardet, gir ingen sak. En topic laget av integrasjonen selv gir ingen sak (#741 punkt 17). Identiteten løses først når forfatteren står i medlemslisten fra Catenda, med navnet og e-posten derfra, og siden avgjøres med kontraktsteamene i Catenda. En topic fra TE gir en sak med bare topicens tittel (KT-U6), og saken kobles til topicen i samme transaksjon, uten jobb for en ny topic. En topic fra BH gir ingen sak (KT-U7). Hver hendelse får ett utfall i `koe.innkommende_behandling`, med boardet topicen ble slått opp på. Svarer ikke Catenda eller basen, lagres forsøket i `koe.innkommende_forsoek`, og hendelsen venter før neste forsøk, lenger for hvert forsøk (#963). Kommentaren tilbake til topicen er C23.
+Bare en ny topic gir en sak, og en endret topic når en tidligere hendelse for topicen ble avvist fordi tittelen har tegn PDF-en av brevet ikke kan vise, og ingen har gitt en sak (`tittel_kan_ikke_vises`, arbeidsvalgene 22.10 i #1138). Catenda signerer ikke kroppen, så av den brukes bare topic-ID-en, boardet og Catenda-prosjektet, og prosjektet tas fra koblingen mellom de to. Forfatteren, typen og tittelen leses fra topicen i Catenda, og en topic Catenda ikke finner på boardet, gir ingen sak. En topic laget av integrasjonen selv gir ingen sak (#741 punkt 17). Identiteten løses først når forfatteren står i medlemslisten fra Catenda, med navnet derfra, og siden avgjøres med kontraktsteamene i Catenda. En topic fra TE gir en sak med bare topicens tittel (KT-U6), og saken kobles til topicen i samme transaksjon, uten jobb for en ny topic. En topic fra BH gir ingen sak (KT-U7). Hver hendelse får ett utfall i `koe.innkommende_behandling`, med boardet topicen ble slått opp på. Svarer ikke Catenda eller basen, lagres forsøket i `koe.innkommende_forsoek`, og hendelsen venter før neste forsøk, lenger for hvert forsøk (#963). Kommentaren tilbake til topicen er C23.
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
 | C22.1 | Catenda: tilgangstoken | Appen, lagres ikke | POST /oauth2/token | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`Integrasjonsnokkel`](../../server/catenda.ts) | Integrasjonens token (`grant_type=client_credentials`), hentet på nytt før det går ut og forkastet når Catenda ikke godtar det. Det samme tokenet brukes i C23, C24 og C25. Lagres ikke. |
 | C22.2 | Catenda: innlogget bruker | Appen, lagres ikke | GET /v2/user | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Integrasjonens egen Catenda-ID (`egenId`), som skiller topics integrasjonen laget. Lagres ikke. |
 | C22.3 | Catenda: topics | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{topic_board_id}/topics/{topic_guid} | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Topicens tittel, type, forfatter (`bimsync_creation_author.user.ref`) og nummer (`bimsync_issue_number`), med integrasjonens token. Kroppen fra webhooken leses ikke for dem. 404 gir utfallet `ugyldig_hendelse` uten sak. |
-| C22.4 | Catenda: prosjektmedlemmer | Appen, lagres ikke | GET /v2/projects/{catenda_project_id}/members?userType=user (sidevis) | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Om forfatteren er medlem av prosjektet, og navnet og e-posten som sendes til `koe_api.catenda_identitet`. Uten medlemskap løses ingen identitet. |
+| C22.4 | Catenda: prosjektmedlemmer | Appen, lagres ikke | GET /v2/projects/{catenda_project_id}/members?userType=user (sidevis) | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Om forfatteren er medlem av prosjektet, og navnet som sendes til `koe_api.catenda_identitet`. Uten medlemskap løses ingen identitet. |
 | C22.5 | Catenda: team og teammedlemmer | Appen, lagres ikke | GET /v2/projects/{catenda_project_id}/teams/{team_id}/members (sidevis), for hvert kontraktsteam | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`kontraktssideUtenSesjon`](../../server/autorisasjon.ts) → [`innboksintegrasjon`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Forfatterens side og team. Blir `aktor_rolle` og `aktor_team_id` i `sak_opprettet`. |
-| C22.6 | Catenda: webhook-varsel | koe.sak_metadata, koe.hendelse, koe.sak_catenda_topic | Hendelsen i innboksen | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`opprettSak`](../../server/kommandoer.ts) | Topicens tittel blir sakstittelen i `sak_opprettet`, og topicen, boardet og topicens nummer blir koblingen i `koe.sak_catenda_topic`, skrevet av `koe_api.koble_topic` fra `koe_api.opprett_sak`. Kvitteringen i `koe.kvittering` har en kommando-ID avledet av hendelsen i innboksen. Forfatteren løses til en brukerrad med navnet og e-posten fra medlemslisten, som ved medlemssynkroniseringen, og bare for et medlem. |
+| C22.6 | Catenda: webhook-varsel | koe.sak_metadata, koe.hendelse, koe.sak_catenda_topic | Hendelsen i innboksen | [`behandleEnHendelse`](../../server/jobber.ts) → [`behandle`](../../server/hendelser.ts) → [`opprettSak`](../../server/kommandoer.ts) | Topicens tittel blir sakstittelen i `sak_opprettet`, og topicen, boardet og topicens nummer blir koblingen i `koe.sak_catenda_topic`, skrevet av `koe_api.koble_topic` fra `koe_api.opprett_sak`. Kvitteringen i `koe.kvittering` har en kommando-ID avledet av hendelsen i innboksen. Forfatteren løses til en brukerrad med navnet fra medlemslisten, som ved medlemssynkroniseringen, og bare for et medlem. |
 | C22.7 | Catenda: webhook-varsel | koe.innkommende_behandling | Hendelsen i innboksen | [`behandleEnHendelse`](../../server/jobber.ts) → [`registrerBehandling`](../../server/hendelser.ts) | Utfallet, med prosjektet, saken, topicen og boardet når de er kjent. |
 | C22.8 | Catenda: webhook-varsel | koe.innkommende_forsoek | Hendelsen i innboksen | [`behandleEnHendelse`](../../server/jobber.ts) → [`registrerForsoek`](../../server/hendelser.ts) | Steget `behandling` og feilklassen med meldingen, når Catenda eller basen ikke svarte. |
 
@@ -902,14 +873,16 @@ Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når.
 
 **Retning:** inn og ut. **Utløses av:** Løkka i jobbkjøreren: `kjoerEnJobb` i `server/jobber.ts` henter en jobb av typen `catenda_topic` med `koe_api.hent_jobb`.
 
-Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i `koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). En topic avstemmes ikke ved et nytt forsøk (#3382).
+Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i `koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). Først ser jobben etter en topic fra et tidligere forsøk: den integrasjonen har laget, med en beskrivelse som begynner med lenken til saken. Finnes den, kvitteres den. Finnes flere, eller svarer ikke Catenda, lages ingen (#3382).
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
-| C24.1 | koe.jobb | Catenda: topics | POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Tittelen (`title`), lenken til saken (`description`) og topictypen (`topic_type`). |
-| C24.2 | Catenda: topics | koe.sak_catenda_topic | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) | ID-en til topicen (`guid`), i samme form som topicene fra webhooken, og topicens nummer (`bimsync_issue_number`), som lenken til saken i Catenda bruker (U-15 i BF-44), med `koe_api.kvitter_topic`. |
+| C24.1 | Catenda: topics | Appen, lagres ikke | GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics?$search=… (sidevis) | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Beskrivelsen (`description`), forfatteren (`bimsync_creation_author`), ID-en og nummeret til topicene som treffer saks-ID-en. Lagres ikke, utenom ID-en og nummeret til den som kvitteres. |
+| C24.2 | Catenda: innlogget bruker | Appen, lagres ikke | GET /v2/user | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Integrasjonens egen Catenda-ID, som skiller topicen integrasjonen laget. Lagres ikke. |
+| C24.3 | koe.jobb | Catenda: topics | POST /opencde/bcf/3.0/projects/{catenda_board_id}/topics | [`kjoerEnJobb`](../../server/jobber.ts) → [`topicoppretter`](../../server/catenda.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Tittelen (`title`), lenken til saken (`description`) og topictypen (`topic_type`). |
+| C24.4 | Catenda: topics | koe.sak_catenda_topic | Svaret fra Catenda | [`kjoerEnJobb`](../../server/jobber.ts) | ID-en til topicen (`guid`), i samme form som topicene fra webhooken, og topicens nummer (`bimsync_issue_number`), som lenken til saken i Catenda bruker (U-15 i BF-44), med `koe_api.kvitter_topic`. |
 
-**Funn:** —. **Belegg:** L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`.
+**Funn:** —. **Belegg:** L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`. L 23.12: `finnTopic` i `server/catenda.ts`, prøvd mot Catenda (#3382).
 
 ### C25 Leveringen av brevet og vedleggene, fra jobbkjøreren i TS-serveren
 
@@ -941,10 +914,10 @@ Koden byttes mot brukerens token (`authorization_code`), og med det tokenet lese
 
 | Pil | Fra | Til | Endepunkt | Kode | Data |
 | --- | --- | --- | --- | --- | --- |
-| C26.1 | Catenda: tilgangstoken | Appen, lagres ikke | POST /oauth2/token | [`tilbakekall`](../../server/innlogging.ts) → [`CATENDA`](../../server/innlogging.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Brukerens token, byttet mot koden fra tilbakekallet (`grant_type=authorization_code`). Brukes til de tre kallene under og lagres ikke. |
-| C26.2 | Catenda: innlogget bruker | koe.app_users, koe.app_identities, koe.tilgangslogg | GET /v2/user | [`tilbakekall`](../../server/innlogging.ts) → [`CATENDA`](../../server/innlogging.ts) → [`medlemskapVedInnlogging`](../../server/innlogging.ts) → [`catendaIdentitet`](../../server/innlogging.ts) | Subjektet i `catendaId()`-formen, e-posten og navnet, til `koe_api.catenda_identitet`, som løser identiteten med `koe.resolve_identity`. Brukerraden får navnet og e-posten. Ved avvist innlogging kan tilgangsloggen få det verifiserte subjektet når en intern bruker-ID mangler. |
-| C26.3 | Catenda: brukerens prosjekter | koe.app_project_memberships, koe.app_membership_absences | GET /v2/projects (sidevis) | [`tilbakekall`](../../server/innlogging.ts) → [`CATENDA`](../../server/innlogging.ts) → [`medlemskapVedInnlogging`](../../server/innlogging.ts) → [`deaktiverVedInnlogging`](../../server/medlemskap.ts) | ID-ene til prosjektene brukeren er med i. `koe_api.koblede_prosjekter` finner de koblede prosjektene blant dem, og `koe_api.deaktiver_ved_innlogging` gjør medlemskapet inaktivt og fører fraværet i de koblede prosjektene som ikke står i listen. |
-| C26.4 | Catenda: prosjektmedlemmer | koe.app_project_memberships, koe.app_membership_sync, koe.app_membership_absences, koe.app_users, koe.app_identities | GET /v2/projects/{catenda_project_id}/members?userType=user (sidevis), for hvert koblet prosjekt | [`tilbakekall`](../../server/innlogging.ts) → [`CATENDA`](../../server/innlogging.ts) → [`medlemskapVedInnlogging`](../../server/innlogging.ts) → [`synkroniserProsjekt`](../../server/medlemskap.ts) → [`synkroniserKobling`](../../server/medlemskap.ts) → [`synkroniserMedlemskap`](../../server/medlemskap.ts) | Hele medlemslisten med subjekt, e-post, navn og rolle, til `koe_api.synkroniser_medlemskap`. Prosedyren løser identiteten for hvert medlem med `koe.resolve_identity`, skriver medlemskapet og tidspunktet for listen, og gjør medlemmene som ikke står der, inaktive. |
+| C26.1 | Catenda: tilgangstoken | Appen, lagres ikke | POST /oauth2/token | [`tilbakekall`](../../server/innlogging.ts) → [`CatendaOAuth`](../../server/catenda.ts) | Brukerens token, byttet mot koden fra tilbakekallet (`grant_type=authorization_code`). Brukes til de tre kallene under og lagres ikke. |
+| C26.2 | Catenda: innlogget bruker | koe.app_users, koe.app_identities, koe.tilgangslogg | GET /v2/user | [`tilbakekall`](../../server/innlogging.ts) → [`medlemskapVedInnlogging`](../../server/innlogging.ts) → [`catendaIdentitet`](../../server/innlogging.ts) | Subjektet i `catendaId()`-formen og navnet, til `koe_api.catenda_identitet`, som løser identiteten med `koe.resolve_identity`. Brukerraden får navnet. Ved avvist innlogging kan tilgangsloggen få det verifiserte subjektet når en intern bruker-ID mangler. |
+| C26.3 | Catenda: brukerens prosjekter | koe.app_project_memberships, koe.app_membership_absences | GET /v2/projects (sidevis) | [`tilbakekall`](../../server/innlogging.ts) → [`medlemskapVedInnlogging`](../../server/innlogging.ts) → [`deaktiverVedInnlogging`](../../server/medlemskap.ts) | ID-ene til prosjektene brukeren er med i. `koe_api.koblede_prosjekter` finner de koblede prosjektene blant dem, og `koe_api.deaktiver_ved_innlogging` gjør medlemskapet inaktivt og fører fraværet i de koblede prosjektene som ikke står i listen. |
+| C26.4 | Catenda: prosjektmedlemmer | koe.app_project_memberships, koe.app_membership_sync, koe.app_membership_absences, koe.app_users, koe.app_identities | GET /v2/projects/{catenda_project_id}/members?userType=user (sidevis), for hvert koblet prosjekt | [`tilbakekall`](../../server/innlogging.ts) → [`medlemskapVedInnlogging`](../../server/innlogging.ts) → [`synkroniserProsjekt`](../../server/medlemskap.ts) → [`synkroniserKobling`](../../server/medlemskap.ts) → [`synkroniserMedlemskap`](../../server/medlemskap.ts) | Hele medlemslisten med subjekt, navn og rolle, til `koe_api.synkroniser_medlemskap`. Prosedyren løser identiteten for hvert medlem med `koe.resolve_identity`, skriver medlemskapet og tidspunktet for listen, og gjør medlemmene som ikke står der, inaktive. |
 
-**Funn:** —. **Belegg:** L 08.11: `tilbakekall`, `CATENDA`, `medlemskapVedInnlogging` og `catendaIdentitet` i `server/innlogging.ts`, `byttKode`, `bruker`, `prosjekter` og `medlemmer` i `server/catenda.ts` og `synkroniserProsjekt`, `synkroniserMedlemskap` og `deaktiverVedInnlogging` i `server/medlemskap.ts`. K 08.11: tabellene prosedyrene skriver, i `sys.dm_sql_referenced_entities` i en testbase bygget fra migrasjonene.
+**Funn:** —. **Belegg:** L 08.11: `tilbakekall`, `medlemskapVedInnlogging` og `catendaIdentitet` i `server/innlogging.ts`, `byttKode`, `bruker`, `prosjekter` og `medlemmer` i `server/catenda.ts` og `synkroniserProsjekt`, `synkroniserMedlemskap` og `deaktiverVedInnlogging` i `server/medlemskap.ts`. K 08.11: tabellene prosedyrene skriver, i `sys.dm_sql_referenced_entities` i en testbase bygget fra migrasjonene.
 

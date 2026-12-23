@@ -5,7 +5,8 @@ import type { Innloggingshendelse } from './tilgangslogg.ts';
  * i `koe_api` fra `database/migrasjoner/20261016190000_sesjon.sql`.
  * `bruk_innloggingsforsoek` er sist definert i `20261016233000_hashparametre.sql`
  * (#700), `slett_sesjon` i `20261119210000_tilgangslogg.sql` (#1804), og
- * `opprett_sesjon` og `les_sesjon` i `20261127100000_sesjonens_varighet.sql` (#1806).
+ * `opprett_sesjon` i `20261223170000_fjern_hr_og_entra.sql` (#3197) og `les_sesjon` i
+ * `20261223180000_fjern_epost.sql` (#3372).
  * Tokenene lages
  * her, som `secrets.token_urlsafe(32)` i Python, og basen får bare SHA-256 av
  * sesjonstokenet, staten og nettlesertokenet. Sesjonens levetid og tidsavbrudd er
@@ -161,7 +162,6 @@ export async function lesSesjon(pool: Pool, sesjonstoken: string): Promise<Sesjo
       .input('inaktivitet', sql.Int, varighet.inaktivitet)
       .execute<{
         bruker: string;
-        email: string;
         name: string;
         csrf_token: string;
         utloeper: Date;
@@ -171,7 +171,7 @@ export async function lesSesjon(pool: Pool, sesjonstoken: string): Promise<Sesjo
   const rad = svar.recordset[0];
   if (!rad) return null;
   return {
-    bruker: { id: rad.bruker.toLowerCase(), email: rad.email, name: rad.name },
+    bruker: { id: rad.bruker.toLowerCase(), name: rad.name },
     csrfToken: rad.csrf_token,
     utloeper: rad.utloeper,
     sekunderIgjen: Number(rad.sekunder_igjen),

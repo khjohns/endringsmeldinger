@@ -340,14 +340,19 @@
             <Knapp variant="lenke" onclick={onavbryt}>{LEGG_TIL.avbryt}</Knapp>
           </div>
         {/snippet}
-        <Sendeknapp {flyt} onclick={send} opptatt={kjernesak.sender} ramme={knapprad}
+        {#snippet tilUtkastet()}
+          {#if iGang}<Knapp variant="lenke" kompakt onclick={oniGang}
+              >{LEGG_TIL.tilIGang[iGang.kategori]}</Knapp
+            >{/if}
+        {/snippet}
+        <Sendeknapp
+          {flyt}
+          onclick={send}
+          opptatt={kjernesak.sender}
+          ramme={knapprad}
+          handling={iGang && flyt.hindring === iGangTekst ? tilUtkastet : undefined}
           >{viderekategori(kategori) ? LEGG_TIL.gaaVidere : LEGG_TIL.leggTil}</Sendeknapp
         >
-        {#if iGang && flyt.hindring === iGangTekst}
-          <div>
-            <Knapp variant="lenke" onclick={oniGang}>{LEGG_TIL.tilIGang[iGang.kategori]}</Knapp>
-          </div>
-        {/if}
       </div>
     </Panelramme>
   {/snippet}

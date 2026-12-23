@@ -37,17 +37,11 @@ fra `aktornavn` i `server/lager.ts`, i samme transaksjon som saken (#835 punkt 2
 lagres_fra = """
 `koe.resolve_identity`, kalt gjennom `koe_api.catenda_identitet`, oppretter
 brukeren første gang en Catenda-identitet sees. Tilbakekallet fra innloggingen
-kaller den fra `catendaIdentitet` i `server/innlogging.ts` (F0b-5a, #659). En
-Entra-identitet oppretter aldri en bruker ved innloggingen: driften registrerer
-den med `koe_drift.registrer_entra_identitet`, som ny bruker eller koblet til en
-eksisterende (S-1c del 1, #831). `koe_api.entra_identitet` oppdaterer navn og
-e-post ved innloggingen. `koe_drift.koble_catenda_identitet` kobler en
-Catenda-identitet til en bruker med Entra-identitet og sletter brukeren
-identiteten stod på, når den bare har medlemskap, fravær og sesjoner (#1002)."""
-fra_catenda = "Delvis. Navn og e-post kommer fra Catenda-identiteten."
+kaller den fra `catendaIdentitet` i `server/innlogging.ts` (F0b-5a, #659)."""
+fra_catenda = "Delvis. Navnet kommer fra Catenda-identiteten."
 kan_gjenoppbygges = "nei. `id` er aktøren i journalen."
-personopplysninger = "Navn og e-post."
-skrivere = ["database/migrasjoner/20261016130000_mellomrom.sql (`koe.resolve_identity`, innført i `20261016090100_identitet.sql`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, som skriver gjennom prosedyren over)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.registrer_entra_identitet`)", "database/migrasjoner/20261020150000_entra_identitet.sql (`koe_api.entra_identitet`, som oppdaterer navn og e-post)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.koble_catenda_identitet`)"]
+personopplysninger = "Navn. E-posten lagres ikke (#3372)."
+skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe.resolve_identity`, innført i `20261016090100_identitet.sql`)", "database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, som skriver gjennom prosedyren over)"]
 funn = []
 belegg = "L 16.10: migrasjonen og søk i `server/`. L 18.10: `20261019160000_aktornavn.sql`. K 18.10: `server/tester/aktornavn.test.ts` mot testbasen."
 
@@ -57,94 +51,16 @@ lagring = "SQL Server"
 type = ["grunndata"]
 status = "uavklart"
 beskrivelse = """
-Identitetene til en bruker, unike på leverandør, issuer og subjekt. En
-Catenda-identitet og en Entra-identitet har issueren og subjektformen basen
-kontrollerer, så samme person ikke får to brukerrader (CLAUDE.md). For Entra er
-issueren v2-formen for tenanten og subjektet `oid`, begge i små bokstaver (#831)."""
-lagres_fra = "`koe.resolve_identity`, sammen med brukeren, kalt gjennom `koe_api.catenda_identitet` fra tilbakekallet i `server/innlogging.ts` (F0b-5a, #659). En Entra-identitet registreres av driften med `koe_drift.registrer_entra_identitet` og slås bare opp av `koe_api.entra_identitet` ved innloggingen (S-1c del 1, #831). Driften kobler en Catenda-identitet til en bruker med Entra-identitet med `koe_drift.koble_catenda_identitet`, som flytter identiteten bare når brukeren den stod på, ikke er brukt utover medlemskap, fravær og sesjoner; det er den eneste slettingen triggeren slipper gjennom (#1002)."
-fra_catenda = "Ja, for leverandøren `catenda`: subjektet er Catenda-ID-en. For `entra` kommer subjektet fra ID-tokenet fra Entra ID."
+Identitetene til en bruker, unike på leverandør, issuer og subjekt. Leverandøren
+er alltid Catenda, og basen kontrollerer issueren og subjektformen, så samme person
+ikke får to brukerrader (CLAUDE.md). En identitet endres og slettes ikke."""
+lagres_fra = "`koe.resolve_identity`, sammen med brukeren, kalt gjennom `koe_api.catenda_identitet` fra tilbakekallet i `server/innlogging.ts` (F0b-5a, #659)."
+fra_catenda = "Ja. Subjektet er Catenda-ID-en."
 kan_gjenoppbygges = "nei"
 personopplysninger = "Subjektet identifiserer en person."
-skrivere = ["database/migrasjoner/20261016130000_mellomrom.sql (`koe.resolve_identity`, innført i `20261016090100_identitet.sql`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, som skriver gjennom prosedyren over)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.registrer_entra_identitet`)", "database/migrasjoner/20261020150000_entra_identitet.sql (`koe_api.entra_identitet`, som oppdaterer navn og e-post)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.koble_catenda_identitet`, som sletter én Catenda-identitet når den flyttes)"]
+skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe.resolve_identity`, innført i `20261016090100_identitet.sql`)", "database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, som skriver gjennom prosedyren over)"]
 funn = []
 belegg = "L 16.10: migrasjonen og søk i `server/`."
-
-[[tabell]]
-navn = "koe.entra_tenant"
-lagring = "SQL Server"
-type = ["grunndata"]
-status = "i bruk"
-beskrivelse = """
-Tenantene i Entra ID driften har godkjent for innloggingen (S-1c del 1, #831).
-`koe_api.entra_identitet` og `koe_drift.registrer_entra_identitet` avviser en
-tenant som ikke står her.
-Kjøretiden har ingen rett på tabellen."""
-lagres_fra = "Driften, som eier. Lest av `koe_api.entra_identitet` fra `server/entra.ts`."
-fra_catenda = "Nei."
-kan_gjenoppbygges = "nei. Driftens godkjenning er kilden."
-personopplysninger = "Nei."
-skrivere = ["database/migrasjoner/20261020150000_entra_identitet.sql (tabellen); radene skrives av driften som eier"]
-funn = []
-belegg = "L 20.10: migrasjonen. K 20.10: `server/tester/entra.test.ts` mot testbasen."
-
-[[tabell]]
-navn = "koe.rolle"
-lagring = "SQL Server"
-type = ["grunndata"]
-status = "i bruk"
-beskrivelse = """
-Rollene byggherren gir fullmakt etter, med beløpsgrensen i kroner, globalt for
-byggherren (GFK-U6, GFK-U11; S-1c del 2, #831). Ingen grense er ubegrenset
-(GFK-U4). Rollen er en kode med a–z og `_`.
-Kjøretiden har ingen rett på tabellen. `koe_api.godkjenningskjede` leser grensen når
-kjeden avledes, og `koe_api.registrer_godkjenningshandling` fryser rollen og grensen i
-godkjenningen (S-1c del 3)."""
-lagres_fra = "Driften, med `koe_drift.sett_rolle` og `koe_drift.fjern_rolle`."
-fra_catenda = "Nei."
-kan_gjenoppbygges = "nei. Driftens registrering er kilden."
-personopplysninger = "Nei."
-skrivere = ["database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_rolle` og `koe_drift.fjern_rolle`)"]
-funn = []
-belegg = "L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts` mot testbasen."
-
-[[tabell]]
-navn = "koe.stillingstittel"
-lagring = "SQL Server"
-type = ["grunndata"]
-status = "i bruk"
-beskrivelse = """
-Hvilken stillingstittel (`jobTitle` i Graph) som gir hvilken rolle (S3 i #831).
-Tittelen må stemme tegn for tegn; nøkkelen er SHA-256 av tittelen, fordi `=` ser
-bort fra mellomrom til slutt. Kjøretiden leser titlene bare gjennom
-`koe_api.stillingstitler`."""
-lagres_fra = "Driften, med `koe_drift.sett_stillingstittel` og `koe_drift.fjern_stillingstittel`. Lest av `koe_api.stillingstitler` og `koe_api.synkroniser_hr` fra `server/hrdata.ts`."
-fra_catenda = "Nei."
-kan_gjenoppbygges = "nei. Driftens registrering er kilden."
-personopplysninger = "Nei."
-skrivere = ["database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.sett_stillingstittel` og `koe_drift.fjern_stillingstittel`)"]
-funn = []
-belegg = "L 20.10: migrasjonen. K 20.10: `server/tester/hrdata.test.ts` mot testbasen."
-
-[[tabell]]
-navn = "koe.hr_kopi"
-lagring = "SQL Server"
-type = ["kopi"]
-status = "i bruk"
-beskrivelse = """
-HR-kopien per bruker fra Graph (S-1c del 2, #831): tenanten, `oid`, rollen,
-lederens `oid` og når bildet ble hentet. Hver synkronisering skriver hele bildet
-for tenanten; en person uten en stilling som gir rolle, eller med deaktivert
-konto, beholder raden uten rolle og leder (GFK-U10). Kjøretiden skriver bare
-gjennom `koe_api.synkroniser_hr` og har ingen rett på tabellen. Godkjenningskjeden
-avledes av lederne i kopien (GFK-U8) i `koe_api.godkjenningskjede`, og en rad leses
-bare når den er hentet for under 24 timer siden og tenanten er godkjent (S-1c del 3)."""
-lagres_fra = "`koe_api.synkroniser_hr`, kalt av jobbkjøreren gjennom `synkroniserHr` i `server/hrdata.ts`."
-fra_catenda = "Nei. Fra Microsoft Graph."
-kan_gjenoppbygges = "ja. Neste synkronisering skriver bildet på nytt."
-personopplysninger = "Hvem som har en rolle med fullmakt, og hvem som er lederen."
-skrivere = ["server/hrdata.ts → koe_api.synkroniser_hr"]
-funn = []
-belegg = "L 20.10: migrasjonen og `server/hrdata.ts`. K 20.10: `server/tester/hrdata.test.ts` mot testbasen og en falsk Graph."
 
 [[tabell]]
 navn = "koe.projects"
@@ -230,8 +146,8 @@ inaktive med `deactivated_at` satt til tidspunktet for endringen (DL-U10).
 leserolle (#820)."""
 fra_catenda = "Ja, medlemslisten i Catenda."
 kan_gjenoppbygges = "ikke kontrollert"
-personopplysninger = "E-post og visningsnavn."
-skrivere = ["database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, innført i `20261016150000_deaktivering.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)", "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql (`koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts`)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.koble_catenda_identitet`, som flytter medlemskapene til brukeren identiteten kobles til)"]
+personopplysninger = "Visningsnavn. E-posten lagres ikke (#3372)."
+skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, innført i `20261016150000_deaktivering.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)", "database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql (`koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts`)"]
 funn = []
 belegg = "L 17.10: migrasjonen og søk i `server/`. K 17.10: `server/tester/medlemskap.test.ts` (DL-U10)."
 
@@ -320,7 +236,7 @@ modulen fra tilbakekallet i `server/innlogging.ts` (F0b-5b)."""
 fra_catenda = "Delvis. Tidspunktet er når hentingen fra Catenda begynte."
 kan_gjenoppbygges = "ja, ved en ny innlogging"
 personopplysninger = "Knyttet til en bruker gjennom `user_id`, med prosjektene brukeren ikke er med i og tidspunktene for innloggingene (`observed_at`, `updated_at`)."
-skrivere = ["database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.koble_catenda_identitet`, som flytter fraværet til brukeren identiteten kobles til)"]
+skrivere = ["database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)"]
 funn = []
 belegg = "L 16.10: migrasjonen og `server/tester/medlemskap.test.ts`."
 
@@ -345,7 +261,7 @@ lagres_fra = "`koe_api.synkroniser_medlemskap`, kalt fra `server/medlemskap.ts`,
 fra_catenda = "Delvis. Tidspunktet er når hentingen fra Catenda begynte."
 kan_gjenoppbygges = "ja, ved en ny synkronisering"
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)"]
+skrivere = ["database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`)", "database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`)"]
 funn = []
 belegg = "L 17.10: migrasjonen og `server/tester/medlemskap.test.ts`. K 17.10: DL-U10 i samme test."
 
@@ -795,14 +711,14 @@ type = ["transaksjon"]
 status = "i bruk"
 beskrivelse = """
 Et svar fra byggherren til intern godkjenning (S-1a, #818): brevet, grunnlaget
-fullmakten ble regnet av, verdien kjeden ble avledet av, saksbehandleren og teamet. Pakken er et utkast som bare
+fullmakten ble regnet av, verdien godkjenneren må ha fullmakt til, saksbehandleren og teamet. Pakken er et utkast som bare
 teamet som laget den, ser, og uten team finnes den ikke (CLAUDE.md). Den endres
 ikke; en ny pakke kan erstatte en returnert eller trukket."""
 lagres_fra = "`koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei."
 personopplysninger = "Saksbehandleren (`aktor_id`) og innholdet i svaret."
-skrivere = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_api.lag_godkjenningspakke`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`)"]
+skrivere = ["database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.lag_godkjenningspakke`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`)"]
 funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`."
 
@@ -812,13 +728,13 @@ lagring = "SQL Server"
 type = ["transaksjon"]
 status = "i bruk"
 beskrivelse = """
-Godkjennerne i en pakke i kjedens rekkefølge, avledet av hierarkiet i
-`koe.hr_kopi` da pakken ble laget (GFK-U8, GFK-U10). Endres ikke."""
+Godkjenneren saksbehandleren valgte da pakken ble laget (GFK-U34 punkt 3), i steg 1.
+Pakker laget før #3197 kan ha flere steg. Endres ikke."""
 lagres_fra = "`koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei."
 personopplysninger = "Godkjennerne (`godkjenner_id`)."
-skrivere = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_api.lag_godkjenningspakke`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`)"]
+skrivere = ["database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.lag_godkjenningspakke`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`)"]
 funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`."
 
@@ -829,16 +745,15 @@ type = ["transaksjon"]
 status = "i bruk"
 beskrivelse = """
 Hver godkjenning, retur og trekking av en pakke, i rekkefølge. En godkjenning
-fryser rollen (`fullmakt_tittel`) og grensen godkjenneren hadde i `koe.rolle` da den
-ble gitt, så den står om rollen endres senere (B-04 punkt 2). En godkjenning eller retur
-fra godkjenneren i kjeden har pakkens team i `aktor_team_id` og alltid `BH` i
-`aktor_rolle`, også når godkjenneren ikke er med i teamet eller prosjektet (GFK-U9).
+krever at godkjenneren fortsatt er medlem av prosjektet (GFK-U34 punkt 3). En godkjenning
+eller retur fra godkjenneren har pakkens team i `aktor_team_id` og alltid `BH` i
+`aktor_rolle`, også når godkjenneren er i et annet team (GFK-U9).
 Feltene sier hvilket team pakken hører til, ikke godkjennerens eget team. Endres ikke."""
 lagres_fra = "`koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`. Godkjenneren når den gjennom `POST /api/godkjenning/pakker/{pakke}/handlinger` i `server/godkjenner.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei."
 personopplysninger = "Den som handlet (`aktor_id`) og begrunnelsen for en retur."
-skrivere = ["database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_api.registrer_godkjenningshandling`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`)"]
+skrivere = ["database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.registrer_godkjenningshandling`, innført i `20261019110000_godkjenning.sql`, kalt fra `server/godkjenning.ts`)"]
 funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. K 15.11: `server/tester/godkjenner.test.ts` over HTTP."
 
@@ -1216,13 +1131,11 @@ lagres_fra = """
 `koe_api.slett_sesjon` sletter og `koe_api.rydd_utloepte` sletter utløpte rader. Kalt fra
 `server/sesjon.ts`, av tilbakekallet og utloggingen i `server/innlogging.ts` (F0b-5a, #659),
 av lesingen i `server/autorisasjon.ts` og av ryddingen i `server/jobber.ts` hvert kvarter (#1059). Triggeren `koe.app_project_memberships_tilbakekall`
-sletter sesjonene til en bruker som mister det siste aktive medlemskapet, og
-`koe_api.synkroniser_hr` sesjonene til en person som mister rollen i HR-kopien eller er
-deaktivert i Entra (#1806)."""
+sletter sesjonene til en bruker som mister det siste aktive medlemskapet (#1806)."""
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei, men tapet betyr bare at brukerne må logge inn igjen."
 personopplysninger = "Knyttet til en bruker gjennom `user_id`, med når sesjonen ble opprettet (`created_at`), sist ble brukt (`sist_brukt`) og når den utløper (`expires_at`)."
-skrivere = ["database/migrasjoner/20261016190000_sesjon.sql (`koe_api.rydd_utloepte`)", "database/migrasjoner/20261215100000_sesjonens_siste_bruk.sql (`koe_api.opprett_sesjon`, innført i `20261016190000_sesjon.sql`)", "database/migrasjoner/20261215100000_sesjonens_siste_bruk.sql (`koe_api.les_sesjon`, innført i `20261016190000_sesjon.sql`)", "database/migrasjoner/20261127100000_sesjonens_varighet.sql (triggeren `koe.app_project_memberships_tilbakekall`)", "database/migrasjoner/20261127100000_sesjonens_varighet.sql (`koe_api.synkroniser_hr`, som sletter sesjonene til en person som mister rollen eller er deaktivert)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_api.slett_sesjon`, innført i `20261016190000_sesjon.sql`)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_drift.koble_catenda_identitet`, som sletter sesjonene til brukeren identiteten flyttes fra)"]
+skrivere = ["database/migrasjoner/20261016190000_sesjon.sql (`koe_api.rydd_utloepte`)", "database/migrasjoner/20261223170000_fjern_hr_og_entra.sql (`koe_api.opprett_sesjon`, innført i `20261016190000_sesjon.sql`)", "database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.les_sesjon`, innført i `20261016190000_sesjon.sql`)", "database/migrasjoner/20261127100000_sesjonens_varighet.sql (triggeren `koe.app_project_memberships_tilbakekall`)", "database/migrasjoner/20261119210000_tilgangslogg.sql (`koe_api.slett_sesjon`, innført i `20261016190000_sesjon.sql`)"]
 funn = []
 belegg = "L 16.10: migrasjonene i `skrivere`. K 16.10: `server/tester/sesjon.test.ts`, med plantesten for oppslaget på tokenhashen (#700). K 27.11: `server/tester/sesjon.test.ts` og `server/tester/sesjonens_varighet.test.ts` for levetiden, tidsavbruddet og tilbakekallingen (#1806). K 15.12: `server/tester/sesjon.test.ts` for siste bruk mot tidsavbruddet som gjelder nå (#2499)."
 
@@ -1290,14 +1203,14 @@ status = "i bruk"
 beskrivelse = """
 Tilgangshendelser med basens UTC-klokke, utfall, fast avslagsgrunn, serverens
 korrelasjons-ID og verifiserte bruker- og prosjekt-ID-er når de er kjent.
-Ved avvist innlogging kan loggen ha et verifisert leverandørsubjekt og Entra-tenant.
+Ved avvist innlogging kan loggen ha et verifisert Catenda-subjekt. Hendelsene for Entra,
+HR, roller og stillingstitler og kolonnen `forsoekt_tenant` skrives ikke lenger (#3197).
 Direkte driftskall har SQL-innloggingen. Bruker-ID-ene beholdes som historiske
-verdier også ved en senere identitetsflytting. Rader kan ikke endres eller
+verdier. Rader kan ikke endres eller
 slettes. Bevaring avklares i B-05."""
 lagres_fra = """
 HTTP-inngangene for innlogging, utlogging og autorisasjon, prosedyrene for
-leserolle, roller, stillingstitler, identitetskoblinger, kontraktsteam, medlemskap
-og HR, og triggerne for
+leserolle, kontraktsteam og medlemskap, og triggerne for
 Catenda-prosjektkoblingen og for om kontrakten er aktiv (#3233). En gjennomført endring og loggraden skrives i samme
 transaksjon."""
 fra_catenda = "Delvis. Ved avslag kan et verifisert Catenda-subjekt lagres dersom intern bruker-ID mangler."

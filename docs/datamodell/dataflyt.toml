@@ -328,7 +328,7 @@ topic-ID-en, boardet og Catenda-prosjektet, og prosjektet tas fra koblingen mell
 to. Forfatteren, typen og tittelen leses fra topicen i Catenda, og en topic Catenda
 ikke finner på boardet, gir ingen sak. En topic laget av integrasjonen selv gir ingen
 sak (#741 punkt 17). Identiteten løses først når forfatteren står i medlemslisten fra
-Catenda, med navnet og e-posten derfra, og siden avgjøres med kontraktsteamene i Catenda. En
+Catenda, med navnet derfra, og siden avgjøres med kontraktsteamene i Catenda. En
 topic fra TE gir en sak med bare topicens tittel (KT-U6), og saken kobles til topicen
 i samme transaksjon, uten jobb for en ny topic. En topic fra BH gir ingen sak
 (KT-U7). Hver hendelse får ett utfall i `koe.innkommende_behandling`, med boardet
@@ -391,7 +391,7 @@ kode = [
     "server/catenda.ts:CatendaOAuth",
 ]
 data = """
-Om forfatteren er medlem av prosjektet, og navnet og e-posten som sendes til
+Om forfatteren er medlem av prosjektet, og navnet som sendes til
 `koe_api.catenda_identitet`. Uten medlemskap løses ingen identitet."""
 
 [[flyt.steg]]
@@ -420,7 +420,7 @@ data = """
 Topicens tittel blir sakstittelen i `sak_opprettet`, og topicen, boardet og topicens
 nummer blir koblingen i `koe.sak_catenda_topic`, skrevet av `koe_api.koble_topic` fra
 `koe_api.opprett_sak`. Kvitteringen i `koe.kvittering` har en kommando-ID avledet
-av hendelsen i innboksen. Forfatteren løses til en brukerrad med navnet og e-posten
+av hendelsen i innboksen. Forfatteren løses til en brukerrad med navnet
 fra medlemslisten, som ved medlemssynkroniseringen, og bare for et medlem."""
 
 [[flyt.steg]]
@@ -609,10 +609,34 @@ beskrivelse = """
 Integrasjonen lager topicen på boardet med sakens tittel og en lenke til saken, med
 sitt eget token. ID-en og nummeret i svaret kvitteres med `koe_api.kvitter_topic` i
 `koe.sak_catenda_topic`, i samme form som topicene fra webhooken (#819). Svarer ikke
-basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). En topic
-avstemmes ikke ved et nytt forsøk (#3382)."""
+basen, sendes den samme kvitteringen på nytt til leasen er ute (#3378). Først ser jobben
+etter en topic fra et tidligere forsøk: den integrasjonen har laget, med en beskrivelse
+som begynner med lenken til saken. Finnes den, kvitteres den. Finnes flere, eller svarer ikke Catenda, lages
+ingen (#3382)."""
 funn = []
-belegg = "L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`."
+belegg = "L 08.11: `kjoerEnJobb` i `server/jobber.ts`, `topicoppretter` og `opprettTopic` i `server/catenda.ts` og `koe_api.kvitter_topic` i `database/migrasjoner/20261020120000_vedleggsbinding_og_tom_id.sql`. L 14.11: nummeret, `database/migrasjoner/20261114200000_topicnummer.sql`. L 23.12: `finnTopic` i `server/catenda.ts`, prøvd mot Catenda (#3382)."
+
+[[flyt.steg]]
+fra = "catenda:topic"
+til = ["appen"]
+endepunkt = "GET /opencde/bcf/3.0/projects/{catenda_board_id}/topics?$search=… (sidevis)"
+kode = [
+    "server/jobber.ts:kjoerEnJobb",
+    "server/catenda.ts:topicoppretter",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Beskrivelsen (`description`), forfatteren (`bimsync_creation_author`), ID-en og nummeret til topicene som treffer saks-ID-en. Lagres ikke, utenom ID-en og nummeret til den som kvitteres."
+
+[[flyt.steg]]
+fra = "catenda:bruker"
+til = ["appen"]
+endepunkt = "GET /v2/user"
+kode = [
+    "server/jobber.ts:kjoerEnJobb",
+    "server/catenda.ts:topicoppretter",
+    "server/catenda.ts:CatendaOAuth",
+]
+data = "Integrasjonens egen Catenda-ID, som skiller topicen integrasjonen laget. Lagres ikke."
 
 [[flyt.steg]]
 fra = "koe.jobb"
@@ -798,7 +822,7 @@ listene er basens klokke før hentingen (B-04 punkt 1). Feiler et ledd, opprette
 ingen sesjon. Kallene går med brukerens token, ikke integrasjonens, og ikke gjennom
 brokeren (#715)."""
 funn = []
-belegg = "L 08.11: `tilbakekall`, `CATENDA`, `medlemskapVedInnlogging` og `catendaIdentitet` i `server/innlogging.ts`, `byttKode`, `bruker`, `prosjekter` og `medlemmer` i `server/catenda.ts` og `synkroniserProsjekt`, `synkroniserMedlemskap` og `deaktiverVedInnlogging` i `server/medlemskap.ts`. K 08.11: tabellene prosedyrene skriver, i `sys.dm_sql_referenced_entities` i en testbase bygget fra migrasjonene."
+belegg = "L 08.11: `tilbakekall`, `medlemskapVedInnlogging` og `catendaIdentitet` i `server/innlogging.ts`, `byttKode`, `bruker`, `prosjekter` og `medlemmer` i `server/catenda.ts` og `synkroniserProsjekt`, `synkroniserMedlemskap` og `deaktiverVedInnlogging` i `server/medlemskap.ts`. K 08.11: tabellene prosedyrene skriver, i `sys.dm_sql_referenced_entities` i en testbase bygget fra migrasjonene."
 
 [[flyt.steg]]
 fra = "catenda:token"
@@ -806,7 +830,6 @@ til = ["appen"]
 endepunkt = "POST /oauth2/token"
 kode = [
     "server/innlogging.ts:tilbakekall",
-    "server/innlogging.ts:CATENDA",
     "server/catenda.ts:CatendaOAuth",
 ]
 data = "Brukerens token, byttet mot koden fra tilbakekallet (`grant_type=authorization_code`). Brukes til de tre kallene under og lagres ikke."
@@ -817,14 +840,13 @@ til = ["koe.app_users", "koe.app_identities", "koe.tilgangslogg"]
 endepunkt = "GET /v2/user"
 kode = [
     "server/innlogging.ts:tilbakekall",
-    "server/innlogging.ts:CATENDA",
     "server/innlogging.ts:medlemskapVedInnlogging",
     "server/innlogging.ts:catendaIdentitet",
 ]
 data = """
-Subjektet i `catendaId()`-formen, e-posten og navnet, til `koe_api.catenda_identitet`,
-som løser identiteten med `koe.resolve_identity`. Brukerraden får navnet og
-e-posten. Ved avvist innlogging kan tilgangsloggen få det verifiserte subjektet
+Subjektet i `catendaId()`-formen og navnet, til `koe_api.catenda_identitet`,
+som løser identiteten med `koe.resolve_identity`. Brukerraden får navnet.
+Ved avvist innlogging kan tilgangsloggen få det verifiserte subjektet
 når en intern bruker-ID mangler."""
 
 [[flyt.steg]]
@@ -833,7 +855,6 @@ til = ["koe.app_project_memberships", "koe.app_membership_absences"]
 endepunkt = "GET /v2/projects (sidevis)"
 kode = [
     "server/innlogging.ts:tilbakekall",
-    "server/innlogging.ts:CATENDA",
     "server/innlogging.ts:medlemskapVedInnlogging",
     "server/medlemskap.ts:deaktiverVedInnlogging",
 ]
@@ -855,14 +876,13 @@ til = [
 endepunkt = "GET /v2/projects/{catenda_project_id}/members?userType=user (sidevis), for hvert koblet prosjekt"
 kode = [
     "server/innlogging.ts:tilbakekall",
-    "server/innlogging.ts:CATENDA",
     "server/innlogging.ts:medlemskapVedInnlogging",
     "server/medlemskap.ts:synkroniserProsjekt",
     "server/medlemskap.ts:synkroniserKobling",
     "server/medlemskap.ts:synkroniserMedlemskap",
 ]
 data = """
-Hele medlemslisten med subjekt, e-post, navn og rolle, til
+Hele medlemslisten med subjekt, navn og rolle, til
 `koe_api.synkroniser_medlemskap`. Prosedyren løser identiteten for hvert medlem med
 `koe.resolve_identity`, skriver medlemskapet og tidspunktet for listen, og gjør
 medlemmene som ikke står der, inaktive."""

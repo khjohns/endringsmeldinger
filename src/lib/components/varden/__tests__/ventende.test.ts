@@ -19,7 +19,7 @@ describe('utkastet for ny sak ved innlogging (#1678)', () => {
     const ventende = { sakId: 'sak-1', kommandoId: 'kommando-1', utkast: null };
     lagreVentende('bruker-a', 'p1', ventende);
     lagreVentende('bruker-b', 'p2', ventende);
-    getSession.mockResolvedValue({ id: 'bruker-b', email: 'b@eksempel.no', name: 'B' });
+    getSession.mockResolvedValue({ id: 'bruker-b', name: 'B' });
     await load({ url: new URL('http://localhost/p1') } as never);
     expect(sessionStorage.getItem('nysak:ventende:bruker-a:p1')).toBeNull();
     expect(lesVentende('bruker-b', 'p2')).toEqual(ventende);

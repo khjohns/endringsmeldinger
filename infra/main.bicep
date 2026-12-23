@@ -48,9 +48,6 @@ param egendefinertSertifikat string = ''
 
 param catendaClientId string = ''
 param catendaNettadresse string = ''
-param entraClientId string = ''
-param entraAuthority string = ''
-param hrTenantId string = ''
 
 @description('Kontaktperson eller team for ressursene (vises som tag i Azure).')
 param eier string = ''
@@ -239,16 +236,7 @@ var appHemmeligheter = concat(
       keyVaultUrl: '${hemmelighet}/webhook-secret-path'
       identity: identitet.id
     }
-  ],
-  empty(entraClientId)
-    ? []
-    : [
-        {
-          name: 'entra-client-secret'
-          keyVaultUrl: '${hemmelighet}/entra-client-secret'
-          identity: identitet.id
-        }
-      ]
+  ]
 )
 
 var serverensMiljoe = concat(
@@ -266,16 +254,7 @@ var serverensMiljoe = concat(
     { name: 'CATENDA_CLIENT_SECRET', secretRef: 'catenda-client-secret' }
     { name: 'WEBHOOK_SECRET_PATH', secretRef: 'webhook-secret-path' }
   ],
-  empty(entraClientId)
-    ? []
-    : [
-        { name: 'ENTRA_CLIENT_ID', value: entraClientId }
-        { name: 'ENTRA_CLIENT_SECRET', secretRef: 'entra-client-secret' }
-        { name: 'ENTRA_AUTHORITY', value: entraAuthority }
-        { name: 'ENTRA_REDIRECT_URI', value: '${adresse}/api/auth/entra/callback' }
-      ],
-  empty(catendaNettadresse) ? [] : [{ name: 'CATENDA_NETTADRESSE', value: catendaNettadresse }],
-  empty(hrTenantId) ? [] : [{ name: 'HR_TENANT_ID', value: hrTenantId }]
+  empty(catendaNettadresse) ? [] : [{ name: 'CATENDA_NETTADRESSE', value: catendaNettadresse }]
 )
 
 var startContainere = [

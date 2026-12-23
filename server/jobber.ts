@@ -8,8 +8,7 @@
  * Jobbene er topicen for en ny sak og leveringen av et brev med vedleggene (L-1b, #371;
  * V-3, #790). `koe_api.hent_jobb` henter leveringen først når saken har topicen
  * (LV-U9). Etter jobbene behandler løkka hendelsene i innboksen fra webhooken
- * (`server/hendelser.ts`, #819). Med en kilde for HR-dataene synkroniserer løkka også
- * HR-kopien, høyst én gang per `HR_INTERVALL_MS` (`server/hrdata.ts`, #831).
+ * (`server/hendelser.ts`, #819).
  * Bare en gyldig lease kvitterer (invariant 7). Et usikkert eller varig avvist
  * utfall parkeres og logges, og driften starter jobben på nytt med `koe_api.start_jobb_paa_nytt`
  * (svaret «Driften» 18.10, #371). Prosedyrene for løkka kjører som
@@ -66,7 +65,6 @@ import {
   registrerBrevkommentarForsoek,
   type Brevkommentarrad,
 } from './brevkommentar.ts';
-import { HR_INTERVALL_MS, synkroniserHr, type HrKilde } from './hrdata.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { ryddUtloepte } from './sesjon.ts';
 import { MedlemskapetLaast, UavklartRekkefoelge } from './medlemskap.ts';
@@ -85,8 +83,8 @@ const pause = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /**
  * Leveringen fornyer leasen hver tredjedel av leasetiden så lenge den pågår, fordi et oppslag
  * i biblioteket blar side for side og ikke har noen øvre tid (#877 p16). Leasen holder da
- * om én fornyelse på rad feiler, ikke to. Topicen er ett kall med tidsavbrudd (15 s) og
- * kvitteringen.
+ * om én fornyelse på rad feiler, ikke to. Topicen fornyer den ikke, og lages bare når nok av
+ * leasen er igjen etter oppslaget (#3382).
  */
 export const LEASETID_S = 120;
 const FORNYELSE_MS = (LEASETID_S * 1000) / 3;
@@ -132,8 +130,6 @@ export interface Jobbavhengigheter {
   dokumenter: Dokumentleverandoer;
   /** Oppslagene for behandlingen av innboksen (W-1b.1, #819). Uten dem behandles den ikke. */
   innboks?: Innboksoppslag;
-  /** Kilden for HR-kopien (S-1c del 2, #831). Uten den synkroniseres den ikke. */
-  hr?: HrKilde;
   /** Lenken til et brev i biblioteket i Catenda, for kommentaren (K1 i #1444). Uten den lenker ikke tittelen. */
   dokumentlenke?: Dokumentlenke;
   /** Adressen til saken i appen, for beskrivelsen i topicen (#741 punkt 15). */
@@ -284,7 +280,8 @@ export async function kjoerEnJobb(avh: Jobbavhengigheter): Promise<boolean> {
 
 async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number): Promise<boolean> {
   const lease = () => utenKontekst(avh.datalag).input('lease', sql.UniqueIdentifier, jobb.lease);
-  // Neste forsøk av en levering avstemmes mot Catenda (`lever`); en topic gjør ikke det.
+  const leasenGjelder = (omMs = 0) => performance.now() + omMs - hentet < LEASETID_S * 1000;
+  // Et tapt svar for en levering prøves igjen av seg selv; for en topic starter driften jobben på nytt.
   const avstemmes = jobb.jobbtype === 'levering';
   /**
    * Kalleren sier om steget avstemmes. Da prøves en forbigående feil igjen som `feilet`. Ellers
@@ -298,7 +295,6 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
           Object.entries(parametre).map(([navn, [, verdi]]) => [navn, verdi])
         ),
       };
-      const leasenGjelder = (omMs = 0) => performance.now() + omMs - hentet < LEASETID_S * 1000;
       for (let kanVaereLagret = false; ; kanVaereLagret = true) {
         try {
           const foresp = lease();
@@ -330,19 +326,30 @@ async function utfoerJobb(avh: Jobbavhengigheter, jobb: Jobbrad, hentet: number)
 
   try {
     if (jobb.jobbtype === 'catenda_topic') {
-      const topic = await medEndringsflagg(flagg, () =>
-        avh.catenda.opprettTopic(jobb.catenda_board_id!, {
-          tittel: jobb.tittel!,
-          beskrivelse: `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`,
-        })
-      );
+      const board = jobb.catenda_board_id!;
+      const beskrivelse = `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`;
+      // Et tidligere forsøk kan ha laget topicen uten at basen fikk vite det (#3382).
+      const funnet = await avh.catenda.finnTopic(board, jobb.sak_id, beskrivelse);
+      // Tokenet kan måtte fornyes først, så det er opptil to kall før kvitteringen.
+      if (!funnet && !leasenGjelder(2 * RESTTID_FOER_ENDRING_MS))
+        throw new UfornyetLease('Leasen kan være ute før topicen er laget');
+      const topic =
+        funnet ??
+        (await medEndringsflagg(flagg, () =>
+          avh.catenda.opprettTopic(board, { tittel: jobb.tittel!, beskrivelse })
+        ));
       // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
       const topicId = uuidMedBindestreker(topic.guid) ?? topic.guid;
       await kvittering(false)('koe_api.kvitter_topic', {
         topic_id: [sql.NVarChar(100), topicId],
         topic_nummer: [sql.Int, topic.nummer],
       });
-      loggInfo('Jobben laget topicen for saken', undefined);
+      loggInfo(
+        funnet
+          ? 'Jobben fant topicen for saken fra et tidligere forsøk'
+          : 'Jobben laget topicen for saken',
+        undefined
+      );
     } else if (jobb.jobbtype === 'levering') {
       let leasenTapt = false;
       let fornyet = hentet;
@@ -806,7 +813,6 @@ export function startJobbkjoerer(
   let stoppet = false;
   let vekker: (() => void) | null = null;
   let vekket = false;
-  let nesteHr = 0;
   let nesteRydding = 0;
   const vent = () =>
     new Promise<void>((ok) => {
@@ -842,18 +848,6 @@ export function startJobbkjoerer(
               });
             } catch (feil) {
               loggFeil('Utløpte sesjoner og innloggingsforsøk ble ikke slettet', feil, 'error');
-            }
-          });
-        }
-        if (!stoppet && avh.hr && Date.now() >= nesteHr) {
-          nesteHr = Date.now() + HR_INTERVALL_MS;
-          const hr = avh.hr;
-          await medLoggkontekst(async () => {
-            try {
-              const antall = await synkroniserHr(avh.datalag, hr);
-              loggInfo('HR-kopien er synkronisert fra Graph', { antall });
-            } catch (feil) {
-              loggFeil('HR-kopien ble ikke synkronisert', feil, 'error');
             }
           });
         }

@@ -147,7 +147,7 @@ it.each<[string, string, string, (brev: ForhaandsvistBrev) => void]>([
   );
 
   const f: Omit<Opprettelsesforespoersel, 'kropp'> = {
-    bruker: { id: 'te', email: 'te@example.test', name: 'Totalentreprenør' },
+    bruker: { id: 'te', name: 'Totalentreprenør' },
     side: { rolle: 'TE', teamId: null, kontraktsteam: { TE: new Set(), BH: new Set() } },
     prosjekt: {
       prosjektId: 'prosjekt',

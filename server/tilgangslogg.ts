@@ -1,7 +1,7 @@
 import { sql, utenKontekst, type Pool } from './datalag.ts';
 import { korrelasjonsId, loggAdvarsel, loggFeil, tilgangsfelter } from './logg.ts';
 
-export type Innloggingshendelse = 'innlogging_catenda' | 'innlogging_entra';
+export type Innloggingshendelse = 'innlogging_catenda';
 
 export type Innloggingsavvisning =
   | 'utilgjengelig'
@@ -13,7 +13,6 @@ export type Innloggingsavvisning =
 
 export interface ForsoektIdentitet {
   subjekt: string;
-  tenant?: string;
 }
 
 type Avvisning =
@@ -72,7 +71,6 @@ export async function loggAvvisning(
       .input('aktor', sql.UniqueIdentifier, aktor_id ?? null)
       .input('prosjekt', sql.NVarChar(100), prosjekt_id ?? null)
       .input('forsoekt_subjekt', sql.UniqueIdentifier, forsoekt?.subjekt ?? null)
-      .input('forsoekt_tenant', sql.UniqueIdentifier, forsoekt?.tenant ?? null)
       .execute('koe_api.logg_tilgang');
   } catch (feil) {
     loggFeil('Tilgangsavvisningen kunne ikke logges', feil, 'error', {

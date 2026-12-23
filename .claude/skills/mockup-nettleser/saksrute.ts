@@ -267,6 +267,9 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   ] as const)
     if (req.method === 'GET' && sti === `${prosjektsti}/teams/${hex(team)}/members`)
       return svarJson(res, side(url, [{ user: BRUKERE[navn] }]));
+  // Jobben ser etter en topic fra et tidligere forsøk først (`finnTopic`, #3382); her finnes ingen.
+  if (req.method === 'GET' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`)
+    return svarJson(res, []);
   if (req.method === 'POST' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`) {
     await lesKropp(req);
     return svarJson(res, { guid: randomUUID(), bimsync_issue_number: ++topicnummer });
@@ -416,11 +419,11 @@ async function svarer(url: string) {
   }
 }
 
-/** Miljøet uten de ekte Catenda- og Entra-variablene i skyøkta. */
+/** Miljøet uten de ekte Catenda-variablene i skyøkta. */
 function rentMiljoe(): NodeJS.ProcessEnv {
   return Object.fromEntries(
     Object.entries(process.env).filter(
-      ([k]) => !/^(CATENDA_|ENTRA_|AUTH_|KOE_DATALAG|DISABLE_AUTH)/.test(k)
+      ([k]) => !/^(CATENDA_|AUTH_|KOE_DATALAG|DISABLE_AUTH)/.test(k)
     )
   );
 }
@@ -609,7 +612,7 @@ try {
       `${FRONTEND}/api/auth/catenda/login?return_to=${encodeURIComponent(returTil)}`
     );
     const sesjon = await side.evaluate(async () => (await fetch('/api/auth/session')).json());
-    if (sesjon?.user?.email !== BRUKERE[navn].email)
+    if (sesjon?.user?.name !== BRUKERE[navn].name)
       throw new Error(`Innloggingen for ${navn} ga ikke sesjon: ${JSON.stringify(sesjon)}`);
     return side;
   }
@@ -829,8 +832,8 @@ try {
     ] as const) {
       const svar = await base.pool
         .request()
-        .input('epost', sql.NVarChar(320), bruker.email)
-        .query<{ id: string }>('SELECT id FROM koe.app_users WHERE email = @epost');
+        .input('subjekt', sql.NVarChar(400), hex(bruker.id))
+        .query<{ id: string }>('SELECT user_id AS id FROM koe.app_identities WHERE subject = @subjekt');
       if (svar.recordset.length !== 1) throw new Error(`${part} har ikke én bruker i basen etter innloggingen`);
       aktoerer[part] = String(svar.recordset[0]!.id).toLowerCase();
     }
@@ -1010,15 +1013,15 @@ try {
   const te = await loggInn('te', `/${katalog.prosjekt}`);
   if (values.rapport) {
     const bhSiden = await loggInn('bh', `/${katalog.prosjekt}`);
-    const brukeren = async (epost: string) => {
+    const brukeren = async (bruker: { id: string }) => {
       const svar = await r()
-        .input('epost', epost)
-        .query<{ id: string }>('SELECT id FROM koe.app_users WHERE email = @epost');
+        .input('subjekt', hex(bruker.id))
+        .query<{ id: string }>('SELECT user_id AS id FROM koe.app_identities WHERE subject = @subjekt');
       return String(svar.recordset[0]!.id).toLowerCase();
     };
     await skrivProsjektet(base.pool, katalog.prosjekt, {
-      TE: { aktor: await brukeren(BRUKERE.te.email), team: hex(katalog.teTeam) },
-      BH: { aktor: await brukeren(BRUKERE.bh.email), team: hex(katalog.bhTeam) },
+      TE: { aktor: await brukeren(BRUKERE.te), team: hex(katalog.teTeam) },
+      BH: { aktor: await brukeren(BRUKERE.bh), team: hex(katalog.bhTeam) },
     });
     await kjoerRapporten({ te, bh: bhSiden }, `${FRONTEND}/${katalog.prosjekt}`, UT);
     if (jsFeil.length) throw new Error(`JavaScript-feil i siden:\n${jsFeil.join('\n')}`);
@@ -1135,7 +1138,7 @@ try {
       await godta.first().click();
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
       await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
-      await te.getByText('Levering til Catenda').waitFor({ timeout: 30_000 });
+      await te.getByText(/evert til Catenda/).first().waitFor({ timeout: 30_000 });
       await te.waitForTimeout(500);
       await te.screenshot({ path: join(UT, 'stanset-kvittering.png'), fullPage: true });
       await ventPaaOppdragene(

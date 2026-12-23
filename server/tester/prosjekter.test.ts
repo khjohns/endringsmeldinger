@@ -75,7 +75,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
       project_id: id,
       user_id: bruker.id,
       catenda_subject: catendaId(randomUUID()),
-      user_email: `${bruker.id}@test.example`,
       display_name: 'Testbruker',
       role: 'member',
       viewer_override: leser,
@@ -87,7 +86,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
   /** En innlogget bruker uten medlemskap. */
   async function nyBruker(): Promise<Testbruker> {
     const b = { id: randomUUID(), subjekt: randomUUID(), token: randomUUID(), csrf: randomUUID() };
-    await settInn(eier, 'app_users', { id: b.id, email: `${b.id}@test.example`, name: 'Ny' });
+    await settInn(eier, 'app_users', { id: b.id, name: 'Ny' });
     await settInn(eier, 'app_sessions', {
       token_hash: sha256(b.token),
       user_id: b.id,
@@ -238,11 +237,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
     let samtidig = 0;
     let flest = 0;
     let hentinger = 0;
+    let slipp!: () => void;
+    const treHarStartet = new Promise<void>((ok) => (slipp = ok));
+    // Grensen gjør testen rød, ikke hengende, når færre enn tre går samtidig.
+    const grense = setTimeout(slipp, 5_000);
     const catenda: Catenda = {
       ...catendaFra(o.teammedlemmer),
       async medlemmer() {
-        hentinger++;
         flest = Math.max(flest, ++samtidig);
+        if (++hentinger === 3) slipp();
+        await treHarStartet;
+        // En fjerde henting rekker å starte her hvis serveren slipper den til.
         await new Promise((ferdig) => setTimeout(ferdig, 200));
         samtidig--;
         return [];
@@ -254,6 +259,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('prosjektinngangene mot testbasene', () =
       expect(hentinger).toBe(5);
       expect(flest).toBe(3);
     } finally {
+      clearTimeout(grense);
       await egen.stopp();
     }
   });
@@ -398,7 +404,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemsinngangene mot testbasene', () =>
         csrf: randomUUID(),
       };
       const d = { ...b, catendaSubjekt: catendaId(b.subjekt)! };
-      await settInn(eier, 'app_users', { id: b.id, email: `${b.id}@test.example`, name: 'X' });
+      await settInn(eier, 'app_users', { id: b.id, name: 'X' });
       // Identiteten, så synkroniseringen finner samme bruker for subjektet.
       await settInn(eier, 'app_identities', {
         id: randomUUID(),
@@ -418,7 +424,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemsinngangene mot testbasene', () =>
         project_id: id,
         user_id: b.id,
         catenda_subject: d.catendaSubjekt,
-        user_email: `${b.id}@test.example`,
         display_name: `Medlem ${i}`,
         role: rolle,
         viewer_override: leser,
@@ -454,7 +459,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemsinngangene mot testbasene', () =>
         id: admin.id,
         project_id: p.id,
         user_id: admin.id,
-        user_email: `${admin.id}@test.example`,
         display_name: 'Medlem 0',
         created_at: tid,
         updated_at: tid,
@@ -625,8 +629,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('medlemsinngangene mot testbasene', () =>
           async medlemmer(c) {
             hentetFra.push(c);
             return [
-              { subjekt: admin.catendaSubjekt, epost: 'a@test.example', navn: 'A', rolle: 'admin' },
-              { subjekt: nytt, epost: 'n@test.example', navn: 'N', rolle: 'member' },
+              { subjekt: admin.catendaSubjekt, navn: 'A', rolle: 'admin' },
+              { subjekt: nytt, navn: 'N', rolle: 'member' },
             ];
           },
         },

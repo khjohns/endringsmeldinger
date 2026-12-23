@@ -11,7 +11,15 @@
 
 import type { Avhengigheter, Forespoersel, Saksrute, Svar } from './rutetyper.ts';
 import { sesjonskontekst } from './autorisasjon.ts';
-import { sql, Tilbakerulling, transaksjon, UUID, type Kontekst, type Pool } from './datalag.ts';
+import {
+  sql,
+  Tilbakerulling,
+  transaksjon,
+  UsikkertUtfall,
+  UUID,
+  type Kontekst,
+  type Pool,
+} from './datalag.ts';
 import { feilsvar } from './inngang.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import { lesJournal, lesSaken, SakFinnesIkke, skrevetAvKjernen } from './lager.ts';
@@ -85,20 +93,28 @@ async function registrerBrevlesing(
 ): Promise<Svar> {
   if (!side || !ressurs || !UUID.test(ressurs)) return brevFinnesIkke();
   const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, side);
-  return transaksjon(avh.datalag, kontekst, async (foresp) => {
-    const journal = await lesJournal(foresp, sakId, false);
-    if (!skrevetAvKjernen(journal)) return brevFinnesIkke();
-    const brev = utledJournal(journal, avh.kjerne).journal.find(
-      (h) => h.art === 'dokument' && h.dokument.id === ressurs
-    );
-    if (brev?.art !== 'dokument') return brevFinnesIkke();
-    if (brev.dokument.avsender !== side.rolle)
-      await foresp()
-        .input('sak_id', sql.NVarChar(36), sakId)
-        .input('event_id', sql.NVarChar(36), ressurs)
-        .execute('koe_api.les_brev');
-    return [200, { success: true }];
-  });
+  const registrer = () =>
+    transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
+      const journal = await lesJournal(foresp, sakId, false);
+      if (!skrevetAvKjernen(journal)) return brevFinnesIkke();
+      const brev = utledJournal(journal, avh.kjerne).journal.find(
+        (h) => h.art === 'dokument' && h.dokument.id === ressurs
+      );
+      if (brev?.art !== 'dokument') return brevFinnesIkke();
+      if (brev.dokument.avsender !== side.rolle)
+        await foresp()
+          .input('sak_id', sql.NVarChar(36), sakId)
+          .input('event_id', sql.NVarChar(36), ressurs)
+          .execute('koe_api.les_brev');
+      return [200, { success: true }];
+    });
+  try {
+    return await registrer();
+  } catch (feil) {
+    if (!(feil instanceof UsikkertUtfall)) throw feil;
+    // `koe_api.les_brev` lagrer lesingen bare én gang (#3389).
+    return registrer();
+  }
 }
 
 export const BREVRUTER: readonly Saksrute[] = [
