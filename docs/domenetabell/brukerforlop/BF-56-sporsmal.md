@@ -12,6 +12,12 @@ Svarene gjelder med rettelsene i [kontrollen](https://github.com/khjohns/endring
 | S-1 (spørsmål 21) | «21: ja det er ønskelig. Regner med ar det er nokså enkelt å sette opp via Azure?» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967366045) |
 | S-2 | Ikke stilt. A følger av MM-U58, LV-U87 punkt 3 og GFK-U34 punkt 6 | [Kontrollen i #818](https://github.com/khjohns/endringsmeldinger/issues/818#issuecomment-7965278816) |
 | S-3 (spørsmål 22) | «22A» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7967460001) |
+| Å-8 (spørsmål 26) | «B - gjerne med et varsel på siden også.» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980738769) |
+| S-4 (spørsmål 27) | «A» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980738769) |
+| S-5 (spørsmål 37) | «37 jeg heller mot B. Tenker det er åpenbart at TE vil i noen tilfeller ønske to signaturer. Modellen vår er såpass enkel at den passer for TE også - utpek fullmaktshaver og den bekrefter selv å ha fullmakt. Det er en digitalisering av vanlig praksis.» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981489786) |
+
+Spørsmål 26, 27 og 37 ble stilt med ordlyden i #1065 ([26 og 27](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719), [37](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756)). Svarene er
+ikke ført i vedtaksregisteret ennå.
 
 **Senere svar, som retter svarene over** ([#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313), ordrett «23A (og sjekk om prototypen for fullmakt fortsatt er
 riktig da, for øvrig godkjenner jeg prototypen). 24A, 25A»):
@@ -104,7 +110,7 @@ Byggherren skal svare uten ugrunnet opphold.
 **Hva valget styrer.** A og B kan kombineres. A trenger ingen regel for når et brev haster, men noen må følge med. B krever at antallet dager blir
 bestemt, og sender også når godkjenneren alt har svart på annen måte. C krever ingenting nytt.
 
-**Skissen.** A er tegnet i `#venter` og `#epost-paaminnelse`.
+**Skissen.** A er valgt og tegnet i `#venter` og `#epost-paaminnelse`.
 
 ## Å-8. Hva skjer når bare fullmakten endres mens brevet venter?
 
@@ -133,5 +139,19 @@ Svaret er det samme, og det er godkjenneren som må ta stilling til fullmakten. 
 endringsordren, der godkjenningen begynner på nytt når fullmakten endres (EO-U49). Tabellen til svarene 20–24 anbefaler A
 for å få den samme regelen. Sendes svaret samtidig med en endringsordre, gjelder regelen for endringsordren uansett.
 
-**Skissen.** A er tegnet i `#verdien-endret`, `#verdien-endret-saksbehandler` og `#legg-fram-ny-verdi`, og B i
-`#verdien-endret-b`.
+**Skissen.** B er valgt og tegnet i `#verdien-aapen`, `#verdien-endret`, `#verdien-endret-saksbehandler`, `#verdien-lavere`,
+`#verdien-ukjent` og `#samlet-ny-verdi`. A er tatt ut. Varselet på siden vises for godkjenneren i brevet og for
+saksbehandleren i saken, som [lagt fram i #1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756) til orientering.
+
+## S-5. Skal totalentreprenøren også kunne ha intern godkjenning?
+
+**Belegg.** [GFK-U34](../../plans/vedtak.md#gfk-u34) gjelder byggherrens svar. [LV-U88](../../plans/vedtak.md#lv-u88) punkt 6 lar
+totalentreprenøren velge én eller flere underskrivere.
+
+- **A (anbefalt):** Ja, som et valg totalentreprenøren selv gjør, men etter byggherrens godkjenning. Delene som bygges for
+  byggherren nå, lages så de kan brukes av begge sider. Totalentreprenøren får en egen, kort skisse først, uten beløp og
+  fullmakt.
+- **B:** Ja, i samme skisse og bygging som byggherrens.
+- **C:** Nei. Den som skriver brevet for totalentreprenøren, sender det, som i dag.
+
+**Skissen.** B er valgt og tegnet i steg 13 og 14 i bestillingen.

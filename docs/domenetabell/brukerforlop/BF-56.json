@@ -1,7 +1,7 @@
 {
   "id": "BF-56",
-  "tittel": "Godkjenneren finner, leser og godkjenner byggherrens brev",
-  "brukerhistorie": "Saksbehandleren hos byggherren legger fram et brev og velger en godkjenner. Godkjenneren kjenner ikke saken og bruker løsningen sjelden. Godkjenneren finner brevet fra e-posten eller topplinja, leser det og brevene det bygger på, bekrefter fullmakten og sender brevet til totalentreprenøren. Flere brev kan godkjennes samlet, og et brev kan returneres til saksbehandleren.",
+  "tittel": "Godkjenneren finner, leser og godkjenner et brev før det sendes",
+  "brukerhistorie": "Saksbehandleren hos byggherren legger fram et brev og velger en godkjenner. Godkjenneren kjenner ikke saken og bruker løsningen sjelden. Godkjenneren finner brevet fra e-posten eller topplinja, leser det og brevene det bygger på, bekrefter fullmakten og sender brevet til totalentreprenøren. Flere brev kan godkjennes samlet, og et brev kan returneres til saksbehandleren. Totalentreprenøren velger selv for hvert brev om en annen skal godkjenne det.",
   "status": "planlagt",
   "utgangspunkt": {
     "start": null,
@@ -923,47 +923,6 @@
         ]
       },
       {
-        "id": "verdien-endret-a",
-        "start": "verdien-endret",
-        "dekker": [
-          "8"
-        ],
-        "handlinger": [
-          {
-            "staar": "Brevet krever nå fullmakt til"
-          },
-          {
-            "trykk": "Bytt side"
-          },
-          {
-            "klikk": "Se brevet og legg det fram",
-            "tilstand": "legg-fram-ny-verdi"
-          },
-          {
-            "staar": "Innholdet i svaret er det samme"
-          }
-        ]
-      },
-      {
-        "id": "verdien-endret-b",
-        "start": "verdien-endret-b",
-        "dekker": [
-          "8"
-        ],
-        "handlinger": [
-          {
-            "staar": "Fullmakten det krever, er økt."
-          },
-          {
-            "kryss": "Jeg har fullmakt til"
-          },
-          {
-            "klikk": "Godkjenn og send til totalentreprenøren",
-            "tilstand": "sendt"
-          }
-        ]
-      },
-      {
         "id": "bytter-godkjenner",
         "start": "venter",
         "dekker": [
@@ -1172,19 +1131,6 @@
         ]
       },
       {
-        "id": "verdien-endret-saksbehandleren",
-        "start": "verdien-endret-saksbehandler",
-        "dekker": [
-          "8"
-        ],
-        "handlinger": [
-          {
-            "klikk": "Se brevet og legg det fram",
-            "tilstand": "legg-fram-ny-verdi"
-          }
-        ]
-      },
-      {
         "id": "to-brev-returneres",
         "start": "sammen",
         "dekker": [
@@ -1233,6 +1179,402 @@
             "staar": "Krav om vederlagsjustering, versjon 2"
           }
         ]
+      },
+      {
+        "id": "verdien-aapen",
+        "start": "verdien-aapen",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "verdien-endret"
+          },
+          {
+            "staar": "Brevet er ikke sendt. Det krever nå høyere fullmakt."
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "verdien-endret"
+          },
+          {
+            "staar": "Bekreft fullmakten."
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Fullmakten brevet krever, ble endret fra"
+          }
+        ]
+      },
+      {
+        "id": "verdien-endret",
+        "start": "verdien-endret",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "staar": "Brevet krever nå høyere fullmakt."
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Brevet krever nå fullmakt til"
+          },
+          {
+            "staar": "Nina Solli må bekrefte den nye fullmakten"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Brevet krever nå høyere fullmakt."
+          }
+        ]
+      },
+      {
+        "id": "verdien-endret-saksbehandleren",
+        "start": "verdien-endret-saksbehandler",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "staar": "Du trenger ikke gjøre noe."
+          }
+        ]
+      },
+      {
+        "id": "verdien-lavere",
+        "start": "verdien-lavere",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "staar": "Brevet krever nå lavere fullmakt."
+          },
+          {
+            "kryss": "Jeg mener at anslaget"
+          },
+          {
+            "kryss": "Jeg har fullmakt til"
+          },
+          {
+            "klikk": "Godkjenn og send til totalentreprenøren",
+            "tilstand": "sendt"
+          }
+        ]
+      },
+      {
+        "id": "verdien-ukjent",
+        "start": "verdien-ukjent",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "staar": "Brevet krever nå ubegrenset fullmakt."
+          },
+          {
+            "klikk": "Returner brevet hvis du ikke har fullmakten",
+            "tilstand": "returner"
+          },
+          {
+            "klikk": "Returner brevet",
+            "tilstand": "returnert-kvittering"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Velg en godkjenner med ubegrenset fullmakt."
+          }
+        ]
+      },
+      {
+        "id": "samlet-ny-verdi",
+        "start": "samlet-ny-verdi",
+        "dekker": [
+          "12"
+        ],
+        "handlinger": [
+          {
+            "staar": "Fullmakten for et brev er endret. Bekreft fullmakten på nytt."
+          },
+          {
+            "kryss": "Jeg mener at anslaget"
+          },
+          {
+            "kryss": "Jeg har fullmakt til inntil"
+          },
+          {
+            "klikk": "Godkjenn og send 2 brev",
+            "tilstand": "samlet-sendt"
+          }
+        ]
+      },
+      {
+        "id": "te-hele-veien",
+        "start": "te-legg-fram",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "velg": "En annen skal godkjenne det først"
+          },
+          {
+            "staar": "Brevet blir ikke sendt før godkjenneren har godkjent det."
+          },
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "te-legg-fram"
+          },
+          {
+            "staar": "Velg godkjenneren."
+          },
+          {
+            "velg": "Liv Strand"
+          },
+          {
+            "klikk": "Legg fram til godkjenning",
+            "tilstand": "venter"
+          },
+          {
+            "staar": "Byggherren har ikke fått kravet eller varselet ennå."
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Du må ha fullmakt til å sende brevet"
+          },
+          {
+            "klikk": "Godkjenn og send til byggherren",
+            "tilstand": "te-les"
+          },
+          {
+            "staar": "Bekreft fullmakten."
+          },
+          {
+            "kryss": "Jeg har fullmakt til å sende dette brevet"
+          },
+          {
+            "klikk": "Godkjenn og send til byggherren",
+            "tilstand": "sendt"
+          },
+          {
+            "staar": "Brevet er sendt til byggherren"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Liv Strand bekreftet fullmakten og godkjente brevet."
+          }
+        ]
+      },
+      {
+        "id": "te-sender-alene",
+        "start": "te-legg-fram",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "sendt-saksbehandler"
+          },
+          {
+            "staar": "Brev 3 er sendt til byggherren"
+          }
+        ]
+      },
+      {
+        "id": "te-koen",
+        "start": "te-koe",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "staar": "Varselet er ikke sendt"
+          },
+          {
+            "klikk": "Bredere port mot varemottaket",
+            "tilstand": "te-les"
+          },
+          {
+            "klikk": "Alle 2 brevene i saken",
+            "tilstand": "alle-brevene"
+          },
+          {
+            "klikk": "Tilbake til brevet til godkjenning",
+            "tilstand": "te-les"
+          }
+        ]
+      },
+      {
+        "id": "te-retur",
+        "start": "te-les",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "klikk": "Returner brevet hvis du ikke har fullmakten",
+            "tilstand": "returner"
+          },
+          {
+            "klikk": "Returner brevet",
+            "tilstand": "returnert-kvittering"
+          },
+          {
+            "staar": "eller sende brevet selv"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "Liv Strand har svart at fullmakten mangler"
+          },
+          {
+            "klikk": "Velg hvem som skal sende",
+            "tilstand": "legg-fram"
+          },
+          {
+            "velg": "Jeg sender det nå"
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "sendt-saksbehandler"
+          }
+        ]
+      },
+      {
+        "id": "te-returnert",
+        "start": "te-returnert",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "staar": "En annen kan godkjenne brevet, eller du kan sende det selv."
+          }
+        ]
+      },
+      {
+        "id": "te-sendt",
+        "start": "te-sendt",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "staar": "Liv Strand godkjente brevet"
+          }
+        ]
+      },
+      {
+        "id": "te-venter-og-paaminnelse",
+        "start": "te-venter",
+        "dekker": [
+          "13",
+          "14"
+        ],
+        "handlinger": [
+          {
+            "staar": "Har ventet i 2 dager."
+          },
+          {
+            "trykk": "Send påminnelse"
+          },
+          {
+            "staar": "Påminnelsen ble sendt i dag"
+          },
+          {
+            "klikk": "Ta brevet tilbake",
+            "tilstand": "tatt-tilbake"
+          },
+          {
+            "klikk": "Se brevet og send det",
+            "tilstand": "legg-fram"
+          },
+          {
+            "klikk": "Send til byggherren",
+            "tilstand": "sendt-saksbehandler"
+          },
+          {
+            "staar": "Per Moen sendte brevet selv"
+          }
+        ]
+      },
+      {
+        "id": "te-tatt-tilbake",
+        "start": "te-tatt-tilbake",
+        "dekker": [
+          "14"
+        ],
+        "handlinger": [
+          {
+            "staar": "Byggherren har ikke fått kravet eller varselet ennå."
+          },
+          {
+            "klikk": "Se brevet og send det",
+            "tilstand": "legg-fram"
+          }
+        ]
+      },
+      {
+        "id": "bh-ser-ikke",
+        "start": "bh-ser-ikke",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "staar": "Kari Lund, Byggherren KF"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "er til godkjenning hos Liv Strand"
+          }
+        ]
+      },
+      {
+        "id": "te-ser-ikke",
+        "start": "te-ser-ikke",
+        "dekker": [
+          "13"
+        ],
+        "handlinger": [
+          {
+            "staar": "Per Moen, Totalentreprenøren AS"
+          },
+          {
+            "trykk": "Bytt side"
+          },
+          {
+            "staar": "er til godkjenning hos Ola Berg"
+          }
+        ]
       }
     ]
   },
@@ -1261,6 +1603,11 @@
       "dato": "2026-12-22",
       "forhold": "#3038",
       "hva": "Skissen versjon 5 med resten av forløpene: returen og en ny godkjenner i begge roller, avslag uten subsidiært svar, brevet som stoppes, sammenhengende brev, ventetid og historikk. Å-8 og S-4 er tegnet som åpne spørsmål."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "#1065",
+      "hva": "Skissen versjon 6 etter svarene på spørsmål 26, 27 og 37: brevet blir hos godkjenneren når fullmakten endres, påminnelsen er valgt, og totalentreprenøren har intern godkjenning."
     }
   ]
 }
