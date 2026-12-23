@@ -319,6 +319,9 @@ Når noe er avklart før:
 | IV-75 | Som IV-51, og totalentreprenøren sender så en ny versjon med P3 | Enigheten bevares. Må ta stilling til P3 i svaret på den nye versjonen | VS-U132 punkt 2 og 4, samlevedtaket for kravversjon punkt 5. Lesning |
 | IV-76 | Som IV-48. P3 viser så til et annet varsel i én versjon, og til varselet av 12. oktober i den neste | Gjelder ikke P3. Byggherren blir ikke spurt igjen | VS-U132 punkt 2. Lesning |
 | IV-77 | Som IV-49, og en ny kravpost P4 kommer i neste versjon | Må ta stilling til P4. Skjemaet viser innsigelsen av 20. oktober, som kom først | VS-U132 punkt 2, VS-U111. Lesning |
+| IV-78 | Som IV-46. P1 tas med igjen i neste versjon og trekkes i den etter, uten at byggherren har svart | Gjelder ikke P2. Må fortsatt ta stilling til P3 | VS-U132 punkt 2 og 5 |
+| IV-79 | Som IV-43. Byggherren gir i svaret på kravet uttrykkelig opp innsigelsen for P1, P2 og fyllingen. Neste versjon har en ny kravpost P4 | Gjelder ingen av dem. Byggherrens siste standpunkt til varselet er at innsigelsen er gitt opp | VS-U96 punkt 10, 33 og 34. Lesning |
+| IV-80 | Som IV-79, men byggherren gir opp innsigelsen bare for P1 | Gjelder ikke P1. Står mot P2, fyllingen og P4, med datoen 14. oktober | VS-U132 punkt 2, VS-U96 punkt 12 og 34. Lesning |
 
 ## Åpne rader
 
@@ -396,12 +399,12 @@ prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant Å-9 til Å-
 beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene. SL-27 til SL-58 er lest ut av svarene
 på spørsmål 38, 39, 46 og 47 og kontrollert av en annen uavhengig subagent samme dag. IV-08 til IV-33 er
 lest ut av svarene på spørsmål 61 og 62. En uavhengig subagent kontrollerte IV-08 til IV-32 mot vedtakene og
-NS 8407 samme dag. IV-33 kom til etter den kontrollen. IV-34 til IV-77 og
+NS 8407 samme dag. IV-33 kom til etter den kontrollen. IV-34 til IV-80 og
 IG-05 til IG-14 er lest ut av VS-U132 og vedtakene i radene. De erstatter radene som ble skrevet til det
 tidligere svaret på VS-U132, som ikke ble merget. To
 subagenter som bare hadde vedtaksteksten, vedtakene og forløpene, leste dem hver for seg. Den første kom til det
 samme utfallet i IV-34 til IV-71, og den andre i alle radene unntatt IV-72, som derfor er åpen (Å-15). En tredje leste
 de rettede setningene mot åtte av radene, med det samme utfallet. En fjerde
-kontrollerte IV-34 til IV-71 og tegningen mot vedtakene.
+kontrollerte IV-34 til IV-71 og tegningen mot vedtakene. IV-78 til IV-80 kom til etter kontrollene.
 Kjernen er ikke prøvd. En ny kravpost som viser til et eldre krav som er lagt til (VS-U131), og tilfellet der
 bare den særskilte posten trekkes og tas med igjen, er ikke dekket.
