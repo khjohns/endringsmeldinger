@@ -1,142 +1,265 @@
 /**
- * Fasiten for innsigelsen mot varselet etter § 34.3.3 og § 34.4 i de tilfeldige forløpene i
- * `trekkogsend.test.ts`. Den er skrevet ut fra VS-U96 punkt 6–10, 23, 31, 33 og 34, OV-U104 og VS-U132,
- * og leser ingenting fra kjernen: hver innsigelse følges for seg, med kravpostene den er gitt opp for.
+ * Fasiten for byggherrens innsigelser mot varslene om vederlagsjustering i de tilfeldige forløpene.
+ * Den er skrevet ut fra vedtakene, særlig VS-U96, VS-U130, VS-U132, OV-U104 og OV-U144, og leser
+ * ingenting fra kjernen.
  */
 
-type Hjemmel = '34.3.3' | '34.4';
+export type Kravposthjemmel = '34.3.3' | '34.4';
+/** Bestemmelsene med ett varsel for hele kravet, uten kravpost. */
+export type Fellesthjemmel = '34.1.2' | '34.1.3';
+export type Hjemmel = Kravposthjemmel | Fellesthjemmel;
 
 export interface Posten {
   id: string;
   /** `null` for en kravpost som ikke trenger varsel. */
-  hjemmel: Hjemmel | null;
-  /** Varselet kravposten viser til, eller et eget navn når kravet er varselet. */
+  hjemmel: Kravposthjemmel | null;
+  /** Det versjonen selv sier om varselet: et eget varsel, at kravet er varselet, eller ingenting. */
+  valg: { varsel: string } | 'kravet' | undefined;
+}
+
+export interface Uttalelse {
+  hjemmel: Hjemmel;
+  /** Med `post` gjelder uttalelsen varselet kravposten viste til i den besvarte versjonen. */
+  post?: string;
+  varsel: string | null;
+  iTide: boolean;
+}
+
+export type Hendelse =
+  | { art: 'krav'; dag: string; id: string; poster: readonly Posten[] }
+  | { art: 'trekk'; dag: string }
+  | {
+      art: 'svar';
+      dag: string;
+      lagtTil: boolean;
+      brev: string;
+      /** Kravversjonen svaret gjelder, eller `null` når det bare gjelder et varsel. */
+      krav: string | null;
+      uttalelser: readonly Uttalelse[];
+    };
+
+export interface Innsigelse {
+  hjemmel: Hjemmel;
+  /** Kravpostens ID, eller varselets ID når innsigelsen står mot varselet selv. */
+  gjelder: string;
+  /** Brevet innsigelsen først ble gjort gjeldende i. */
+  brev: string;
+}
+
+/** Kravposten med varselet den gjelder. */
+export interface VarsletPost {
+  id: string;
+  hjemmel: Kravposthjemmel;
   varsel: string;
 }
 
 export interface Versjon {
-  /** Nummeret til kravet. Et trekk av hele kravet gir et nytt nummer til det neste. */
+  id: string;
+  /** Nummeret til kravet. Kravet etter et trekk får et nytt nummer. */
   krav: number;
-  poster: readonly Posten[];
+  /** ID-en til alle kravpostene, også dem som ikke trenger varsel. */
+  poster: readonly string[];
+  varslede: readonly VarsletPost[];
 }
 
-export interface Svaret {
-  brev: string;
-  dag: string;
-  lagtTil: boolean;
-  /** Plassen til versjonen svaret gjelder, eller antallet versjoner når det bare gjelder varselet. */
-  versjon: number;
-  /** `post` mangler når svaret bare gjelder varselet. */
-  uttalelser: readonly { post?: string; hjemmel: Hjemmel; varsel: string; iTide: boolean }[];
-}
-
-interface Uttalelsen {
-  dag: string;
-  lagtTil: boolean;
-}
-
-interface Innsigelsen {
-  brev: string;
-  hjemmel: Posten['hjemmel'];
-  varsel: string;
+/** Det uavklarte om nye kravposter som viser til samme varsel (VS-U132, #3388). */
+export interface RegelenForNyePoster {
   /**
-   * Hver kravpost byggherren har gjort innsigelsen gjeldende for uten å gi den opp, med den siste
-   * uttalelsen. `null` er varselet, altså hver kravpost som viser til det.
+   * Om innsigelsen byggherren gjorde gjeldende for kravposten `fra`, også står mot kravposten `til`,
+   * som viser til samme varsel uten at byggherren har uttalt seg om den. Den siste av `versjoner` er
+   * den det spørres om.
    */
-  holdere: Map<string | null, Uttalelsen>;
+  overfoeres(fra: string, til: string, versjoner: readonly Versjon[]): boolean;
+  /** Om innsigelsen for `fra` er gitt opp, når den er gitt opp for disse av dem den er overført til. */
+  gittOppForFra(oppgitt: readonly boolean[]): boolean;
 }
 
-/** Brevet innsigelsen mot hver kravpost i den siste versjonen først ble gjort gjeldende i. */
+/** IV-34 til IV-45: `fra` er ikke tatt med i kravet, og `til` er ny etter det siste kravet med `fra`. */
+export const ETTER_VS_U132: RegelenForNyePoster = {
+  overfoeres(fra, til, versjoner) {
+    const kravene = (id: string) =>
+      versjoner.filter((v) => v.poster.includes(id)).map((v) => v.krav);
+    const sisteMedFra = Math.max(...kravene(fra));
+    return (
+      sisteMedFra < versjoner[versjoner.length - 1].krav && Math.min(...kravene(til)) > sisteMedFra
+    );
+  },
+  gittOppForFra: (oppgitt) => oppgitt.length > 0 && oppgitt.every(Boolean),
+};
+
+/** Innsigelsen følger bare kravposten den gjaldt. */
+export const UTEN_OVERFOERING: RegelenForNyePoster = {
+  overfoeres: () => false,
+  gittOppForFra: () => false,
+};
+
+/** VS-U96 punkt 22 og 23: varselet hver kravpost gjelder. `tidligere` er versjonene av samme krav. */
+function varsletePoster(
+  id: string,
+  poster: readonly Posten[],
+  tidligere: readonly Versjon[]
+): VarsletPost[] {
+  return poster.flatMap(({ id: post, hjemmel, valg }) => {
+    if (hjemmel === null) return [];
+    const medFormen = tidligere.flatMap((v) =>
+      v.varslede
+        .filter((q) => q.id === post && q.hjemmel === hjemmel)
+        .map((q) => ({ versjon: v.id, varsel: q.varsel }))
+    );
+    const forrige = medFormen[medFormen.length - 1]?.varsel;
+    const forrigeErKravet = medFormen.some((q) => q.versjon === forrige);
+    const varsel =
+      typeof valg === 'object'
+        ? valg.varsel
+        : forrige !== undefined && (valg === undefined || forrigeErKravet)
+          ? forrige
+          : id;
+    return [{ id: post, hjemmel, varsel }];
+  });
+}
+
+interface Standpunkt {
+  /** `null` er standpunktet til varselet selv, i et svar uten kravpost. */
+  post: string | null;
+  hjemmel: Hjemmel;
+  varsel: string;
+  /** `null` når innsigelsen er gitt opp, eller varselet kom i tide. */
+  innsigelse: { brev: string; nummer: number } | null;
+  dag: string;
+  lagtTil: boolean;
+}
+
+type Svar = Extract<Hendelse, { art: 'svar' }>;
+
 export function innsigelseneEtterVedtakene(
-  versjoner: readonly Versjon[],
-  svarene: readonly Svaret[]
-): (string | null)[] {
-  /** Innsigelsene i rekkefølgen de ble gjort gjeldende. */
-  const alle: Innsigelsen[] = [];
-  /** Kravpostene byggherren har uttalt seg om, etter bestemmelsen og varselet. */
-  const omtalt = new Set<string>();
-  const noekkel = (q: Posten) => `${q.id} ${q.hjemmel} ${q.varsel}`;
+  hendelser: readonly Hendelse[],
+  dag: string | null,
+  regel: RegelenForNyePoster = ETTER_VS_U132
+): Innsigelse[] {
+  const sendt = hendelser
+    .filter((h) => dag === null || h.dag <= dag)
+    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
 
-  const erMed = (post: string, i: number) =>
-    versjoner
-      .slice(0, i + 1)
-      .some((v) => v.krav === versjoner[i].krav && v.poster.some((q) => q.id === post));
-  const kravene = (post: string, i: number) =>
-    versjoner.slice(0, i + 1).flatMap((v) => (v.poster.some((q) => q.id === post) ? [v.krav] : []));
-  /** VS-U132: kravposten er ny etter at kravet med holderen ble trukket, og holderen er ikke tatt med. */
-  const overtar = (post: string, holder: string, i: number) =>
-    !erMed(holder, i) && kravene(post, i)[0] > kravene(holder, i).at(-1)!;
-
-  const gjelder = (x: Innsigelsen, q: Pick<Posten, 'hjemmel' | 'varsel'>) =>
-    x.hjemmel === q.hjemmel && x.varsel === q.varsel;
-  /** Holderen innsigelsen står mot kravposten gjennom. */
-  const holderen = (x: Innsigelsen, q: Posten, i: number): Uttalelsen | undefined => {
-    if (!gjelder(x, q)) return undefined;
-    if (omtalt.has(noekkel(q))) return x.holdere.get(q.id);
-    return [...x.holdere].find(([h]) => h === null || overtar(q.id, h, i))?.[1];
-  };
-  const foerste = (q: Posten, i: number) => alle.find((x) => holderen(x, q, i));
-
-  const ny = (s: Svaret, q: Posten, holder: string | null) =>
-    alle.push({
-      brev: s.brev,
-      hjemmel: q.hjemmel,
-      varsel: q.varsel,
-      holdere: new Map([[holder, s]]),
-    });
-  /** OV-U104: er et av to brev samme dag lagt til, er rekkefølgen ukjent, og innsigelsen står. */
-  const ukjentRekkefoelge = (a: Uttalelsen, b: Uttalelsen) =>
-    a.dag === b.dag && (a.lagtTil || b.lagtTil);
-
-  const omPosten = (s: Svaret, q: Posten, iTide: boolean, i: number) => {
-    const x = foerste(q, i);
-    if (x && ukjentRekkefoelge(holderen(x, q, i)!, s)) return;
-    omtalt.add(noekkel(q));
-    if (iTide) for (const y of alle.filter((z) => gjelder(z, q))) y.holdere.delete(q.id);
-    else if (x) x.holdere.set(q.id, s);
-    else ny(s, q, q.id);
-  };
-  const omVarselet = (s: Svaret, q: Posten, iTide: boolean) => {
-    const x = alle.find((y) => gjelder(y, q) && y.holdere.has(null));
-    if (x && ukjentRekkefoelge(x.holdere.get(null)!, s)) return;
-    if (iTide) x?.holdere.delete(null);
-    else if (x) x.holdere.set(null, s);
-    else ny(s, q, null);
-  };
-
-  const sendt = [...svarene].sort((a, b) => a.dag.localeCompare(b.dag));
-  for (const s of sendt) {
-    const i = Math.min(s.versjon, versjoner.length - 1);
-    for (const { post, iTide, ...om } of s.uttalelser) {
-      if (post !== undefined) {
-        omPosten(s, { id: post, ...om }, iTide, i);
-        continue;
-      }
-      // Svaret på varselet gjelder også hver kravpost byggherren har uttalt seg om (punkt 34).
-      for (const id of new Set(versjoner.flatMap((v) => v.poster.map((q) => q.id))))
-        if (omtalt.has(noekkel({ id, ...om }))) omPosten(s, { id, ...om }, iTide, i);
-      omVarselet(s, { id: '', ...om }, iTide);
-    }
-    // IV-45, VS-U96 punkt 10, 12 og 33: gitt opp for hver kravpost den står mot. Står innsigelsen mot
-    // varselet, har de nye kravpostene den derfra (punkt 34), og ingen annen har fått sin gitt opp.
-    const erOppgitt = (q: Posten) => omtalt.has(noekkel(q)) && !foerste(q, i);
-    for (const om of s.uttalelser.filter((u) => u.iTide)) {
-      const postene = versjoner
-        .slice(0, i + 1)
-        .flatMap((v) => v.poster)
-        .filter((q) => q.hjemmel === om.hjemmel && q.varsel === om.varsel);
-      const innsigelsene = alle.filter((x) => gjelder(x, om));
-      const motVarselet = innsigelsene.some((x) => x.holdere.has(null));
-      const oppgitt = innsigelsene.flatMap((x) =>
-        [...x.holdere.keys()].flatMap((h) => {
-          if (motVarselet ? h !== null : erMed(h!, i)) return [];
-          const mot = postene.filter((q) => h === null || overtar(q.id, h, i));
-          return mot.length && mot.every(erOppgitt) ? [() => x.holdere.delete(h)] : [];
-        })
-      );
-      for (const slett of oppgitt) slett();
+  const versjoner: Versjon[] = [];
+  const svarene: { svar: Svar; antallSendt: number }[] = [];
+  let krav = 0;
+  let kravetStaar = false;
+  for (const h of sendt) {
+    if (h.art === 'trekk') kravetStaar = false;
+    else if (h.art === 'svar') svarene.push({ svar: h, antallSendt: versjoner.length });
+    else {
+      if (!kravetStaar) krav += 1;
+      kravetStaar = true;
+      versjoner.push({
+        id: h.id,
+        krav,
+        poster: h.poster.map((q) => q.id),
+        varslede: varsletePoster(
+          h.id,
+          h.poster,
+          versjoner.filter((v) => v.krav === krav)
+        ),
+      });
     }
   }
-  const i = versjoner.length - 1;
-  return versjoner[i].poster.map((q) => foerste(q, i)?.brev ?? null);
+
+  /** Byggherrens siste standpunkt for hver kravpost og hvert varsel. */
+  const standpunkter: Standpunkt[] = [];
+  let nummer = 0;
+
+  const omVarselet = (hjemmel: Hjemmel, varsel: string) =>
+    standpunkter.filter((s) => s.hjemmel === hjemmel && s.varsel === varsel);
+  const eget = (post: string | null, hjemmel: Hjemmel, varsel: string) =>
+    omVarselet(hjemmel, varsel).find((s) => s.post === post);
+
+  /** Standpunktet med innsigelsen som står mot kravposten i den siste av versjonene. */
+  const staarMot = (q: VarsletPost, til: readonly Versjon[]): Standpunkt | undefined => {
+    const uttalt = eget(q.id, q.hjemmel, q.varsel);
+    if (uttalt) return uttalt.innsigelse ? uttalt : undefined;
+    return omVarselet(q.hjemmel, q.varsel)
+      .filter((s) => s.innsigelse && (s.post === null || regel.overfoeres(s.post, q.id, til)))
+      .sort((a, b) => a.innsigelse!.nummer - b.innsigelse!.nummer)[0];
+  };
+
+  const uttal = (
+    svar: Svar,
+    om: Pick<Standpunkt, 'post' | 'hjemmel' | 'varsel'>,
+    iTide: boolean,
+    staar: Standpunkt | undefined
+  ) => {
+    // OV-U104 og VS-U112: er rekkefølgen samme dag ukjent, står innsigelsen.
+    const sammeDag = staar?.dag === svar.dag;
+    if (iTide && sammeDag && (staar.lagtTil || svar.lagtTil)) return;
+    const nytt: Standpunkt = {
+      ...om,
+      // Punkt 6: en gjentakelse beholder det første brevet.
+      innsigelse: iTide ? null : (staar?.innsigelse ?? { brev: svar.brev, nummer: nummer++ }),
+      dag: svar.dag,
+      lagtTil: svar.lagtTil || (sammeDag && staar.lagtTil),
+    };
+    const forrige = eget(om.post, om.hjemmel, om.varsel);
+    if (forrige) Object.assign(forrige, nytt);
+    else standpunkter.push(nytt);
+  };
+
+  for (const { svar, antallSendt } of svarene) {
+    const besvart = versjoner.findIndex((v) => v.id === svar.krav);
+    if (svar.krav !== null && besvart < 0) throw new Error(`Kravet ${svar.krav} er ikke sendt`);
+    const til = versjoner.slice(0, svar.krav === null ? antallSendt : besvart + 1);
+    const gittOpp: { hjemmel: Hjemmel; varsel: string }[] = [];
+
+    for (const u of svar.uttalelser) {
+      if (u.post !== undefined) {
+        const q = til[til.length - 1]?.varslede.find(
+          (x) => x.id === u.post && x.hjemmel === u.hjemmel
+        );
+        if (!q) throw new Error(`Kravposten ${u.post} har ikke varsel etter ${u.hjemmel}`);
+        const om = { post: q.id, hjemmel: q.hjemmel, varsel: q.varsel };
+        uttal(svar, om, u.iTide, staarMot(q, til));
+        if (u.iTide) gittOpp.push(om);
+      } else {
+        if (u.varsel === null) throw new Error('Uttalelsen har verken kravpost eller varsel');
+        const varselet = { hjemmel: u.hjemmel, varsel: u.varsel };
+        // Svaret på varselet gjelder også kravpostene byggherren alt har uttalt seg om (punkt 34).
+        const postene = omVarselet(u.hjemmel, u.varsel).map((s) => s.post);
+        for (const post of new Set([null, ...postene])) {
+          const forrige = eget(post, u.hjemmel, u.varsel);
+          uttal(svar, { post, ...varselet }, u.iTide, forrige?.innsigelse ? forrige : undefined);
+        }
+      }
+    }
+
+    // Punkt 10, 12 og 33: innsigelsen er gitt opp når den er det for hver kravpost den sto mot.
+    for (const { hjemmel, varsel } of gittOpp) {
+      const postene = new Set(
+        til.flatMap((v) =>
+          v.varslede.filter((q) => q.hjemmel === hjemmel && q.varsel === varsel).map((q) => q.id)
+        )
+      );
+      const erOppgitt = (post: string) => eget(post, hjemmel, varsel)?.innsigelse === null;
+      const motVarselet = eget(null, hjemmel, varsel);
+      if (motVarselet?.innsigelse) {
+        if ([...postene].every(erOppgitt)) motVarselet.innsigelse = null;
+        continue;
+      }
+      for (const s of omVarselet(hjemmel, varsel)) {
+        if (s.post === null || !s.innsigelse) continue;
+        const fra = s.post;
+        const nye = [...postene].filter((post) => regel.overfoeres(fra, post, til));
+        if (regel.gittOppForFra(nye.map(erOppgitt))) s.innsigelse = null;
+      }
+    }
+  }
+
+  const motVarslene = standpunkter.flatMap((s) =>
+    s.post === null && s.innsigelse
+      ? [{ hjemmel: s.hjemmel, gjelder: s.varsel, brev: s.innsigelse.brev }]
+      : []
+  );
+  if (!kravetStaar) return motVarslene;
+  const motPostene = versjoner[versjoner.length - 1].varslede.flatMap((q) => {
+    const brev = staarMot(q, versjoner)?.innsigelse?.brev;
+    return brev === undefined ? [] : [{ hjemmel: q.hjemmel, gjelder: q.id, brev }];
+  });
+  return [...motVarslene, ...motPostene];
 }
