@@ -708,7 +708,7 @@ PAKKER.k17u = (() => {
 })();
 /** Det samlede brevet i KOE-17 før saksbehandleren har oppgitt anslaget. Regnes i klargjoer. */
 PAKKER.k17a = { ...PAKKER.k17, kommentar: '', verdi: undefined };
-/** Brev som får ny verdi mens de venter, uten at innholdet er endret (svar 26 B). Regnet før og etter hendelsen. */
+/** Brev som får ny verdi mens de venter, uten at innholdet er endret (GFK-U43). Regnet før og etter hendelsen. */
 const NY_VERDI = {
   hevet: { k: 'k17g', kl: '13.32', krav: 'k17', verdi: 890000, regnet: [['Kravet om vederlagsjustering', 'Beløpet totalentreprenøren krever i brev 2', kr(440000)], PAKKER.k17g.regnet[1]],
     kort: ['Byggherren har risikoen for forholdet.', 'Brevet svarer ikke på kravet om fristforlengelse i brev 1 og kravet om vederlagsjustering i brev 2.'],
@@ -903,7 +903,7 @@ const regnet = (p, endret = '') => (p.verdi === undefined
     : `<p class="stort">${kr(p.verdi)}</p>${endret}${p.grunnlag ? `<p class="dempet">${p.grunnlag}</p>` : ''}${p.regnet.length < 2 ? `<p class="dempet">${p.regnet[0][1]}</p>` : `<dl class="regnet">${p.regnet.map(([t, u, b]) => `<div><dt>${t}<small>${u}</small></dt><dd>${b}</dd></div>`).join('')}<div class="sum"><dt>Sum</dt><dd>${kr(p.verdi)}</dd></div></dl>`}`);
 /** Et avslag uten subsidiært svar har verdien 0 kr. Da er det svaret, ikke et beløp, godkjenneren må ha fullmakt til. */
 const fullmakten = (p, hvem = 'Du', ny = hvem === 'Du' && nyVerdi(S.aktiv)) => (p.te ? teFullmakten(p) : `<div class="blokk fullmakt" data-spor="U-8 · D-2${ny ? ' · U-27 · D-14' : ''}">${p.verdi === 0 ? `<h2>${hvem} må ha fullmakt til å godkjenne avslaget</h2><p class="dempet">Brevet godkjenner ingen beløp eller dager. Verdien er derfor ${kr(0)}.</p>` : `<h2${ny ? ' tabindex="-1"' : ''}>${hvem} må ha${p.verdi === null ? '' : ' fullmakt til'}${ny ? ENDRET : ''}</h2>${regnet(p, ny ? endringen(p, ny) : '')}`}${hvem === 'Du' ? `<a class="lenke liten" style="display:inline-block;margin-top:10px" href="#returner" data-gjor="utenfullmakt">Returner ${brevet(p)} hvis du ikke har fullmakten</a>` : ''}</div>`);
-/** Totalentreprenøren bekrefter fullmakten til brevet, uten beløp. Det som ikke er sendt, står først (svar 37 B). */
+/** Totalentreprenøren bekrefter fullmakten til brevet, uten beløp. Det som ikke er sendt, står først (GFK-U45). */
 const teFullmakten = (p) => `<div class="blokk fullmakt" data-spor="U-29 · D-16"><h2 style="margin-bottom:6px">Du må ha fullmakt til å sende brevet</h2><p class="dempet">Du bekrefter det selv når du godkjenner.</p><a class="lenke liten" style="display:inline-block;margin-top:10px" href="#returner" data-gjor="utenfullmakt">Returner brevet hvis du ikke har fullmakten</a></div>`;
 /** Brevet virker først når det er sendt. Siden sier det brevet har, og avgjør ikke om noe er for sent. */
 const ikkeGitt = (p) => `<b>Byggherren har ikke fått ${p.innhold} ennå.</b> ${p.varsel}`;
@@ -1006,7 +1006,7 @@ function ikkeHer(k) {
   }[e.grunn]();
 }
 
-/** Det godkjenneren selv har sendt. Kommentaren vises bare mens brevet venter (GFK-U9). */
+/** Det godkjenneren selv har sendt. Kommentaren vises bare mens brevet venter (D-7). */
 function behandletBrev() {
   const p = pk(); const s = sak(p); const e = siste(S.aktiv); if (e?.hva !== 'sendt') return ikkeHer(S.aktiv); const b = s.brev.find((x) => x.nr === p.brev[0].nr);
   return `${topp({ prosjekt: s.prosjekt.navn })}<div class="sakslinje"><div class="sakstittel"><a class="tilbake" href="#behandlet">${ik('venstre')} Behandlet</a><span class="nr">${gjelder(p)}</span><h1>${s.tittel}</h1><span class="hoeyre-lenker">${p.sammen ? '' : '<a class="lenke rolig liten" href="#saken">Åpne saken</a>'}</span></div></div><div class="arbeid kontroll les"><div class="over"></div>${p.sammen ? arkene(p, { dato: e.dato }) : sendtbrev(s, b)}<aside class="delvalg" aria-label="Godkjenningen din" style="border-radius:6px;border-bottom:var(--rule)" data-spor="U-19 · D-7"><div class="blokk"><h2 tabindex="-1">Du godkjente ${brevet(p)}</h2><dl class="fakta"><dt>Godkjent og sendt</dt><dd>${naar(e)}</dd><dt>Lagt fram av</dt><dd>${fornavnet(p)}</dd></dl></div>${p.te || p.verdi === 0 ? `<div class="blokk fullmakt"><p class="dempet">Du bekreftet at du hadde fullmakt til å ${p.te ? `sende brevet for ${TEN.navn}` : 'godkjenne avslaget'}.</p></div>` : `<div class="blokk fullmakt"><h2>Du bekreftet${p.verdi == null ? '' : ' fullmakt til'}</h2>${regnet(p)}${p.anslag ? '<p class="dempet" style="margin-top:8px">Du bekreftet også at anslaget er forsvarlig å bruke. Totalentreprenøren ser det ikke.</p>' : ''}</div>`}</aside></div>`;

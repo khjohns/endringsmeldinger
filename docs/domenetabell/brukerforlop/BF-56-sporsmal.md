@@ -16,9 +16,10 @@ Svarene gjelder med rettelsene i [kontrollen](https://github.com/khjohns/endring
 | S-4 (spørsmål 27) | «A» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980738769) |
 | S-5 (spørsmål 37) | «37 jeg heller mot B. Tenker det er åpenbart at TE vil i noen tilfeller ønske to signaturer. Modellen vår er såpass enkel at den passer for TE også - utpek fullmaktshaver og den bekrefter selv å ha fullmakt. Det er en digitalisering av vanlig praksis.» | [#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7981489786) |
 | S-6 (fem punkter om skissen) | «Ellers ja på spørsmål om skissen» | [#3038](https://github.com/khjohns/endringsmeldinger/issues/3038#issuecomment-7982778703) |
+| Knappene og meldingene i versjon 7 | «Ja, og som anbefalt» | [#3038](https://github.com/khjohns/endringsmeldinger/issues/3038#issuecomment-7983518421) |
 
 Spørsmål 26, 27 og 37 ble stilt med ordlyden i #1065 ([26 og 27](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7971946719), [37](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7980935756)). Svarene er
-ikke ført i vedtaksregisteret ennå.
+ført som [GFK-U43](../../plans/vedtak.md#gfk-u43) (Å-8), [GFK-U46](../../plans/vedtak.md#gfk-u46) (S-4) og [GFK-U45](../../plans/vedtak.md#gfk-u45) (S-5).
 
 **Senere svar, som retter svarene over** ([#1065](https://github.com/khjohns/endringsmeldinger/issues/1065#issuecomment-7968463313), ordrett «23A (og sjekk om prototypen for fullmakt fortsatt er
 riktig da, for øvrig godkjenner jeg prototypen). 24A, 25A»):
