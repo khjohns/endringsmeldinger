@@ -28,7 +28,7 @@ import {
   kravversjonenGjaldt,
   sendtFoerGjeldendeSvar,
   sendtFoerSisteKrav,
-  svaretGjaldt,
+  svaretKunneGodtas,
   svaretPaaForholdetPaaDagen,
 } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
@@ -366,7 +366,7 @@ function registreringenStrider(d: Dokument, u: Utledning, samme: SammeDag): Stri
     if (x.art !== 'aksept') continue;
     const svar = u.svar[x.gjelder]?.svar;
     const sendt = dag(x.id);
-    if (svar && (sendt === null || !svaretGjaldt(u, svar, sendt, (med) => samme(x.id, med))))
+    if (svar && (sendt === null || !svaretKunneGodtas(u, svar, sendt, (med) => samme(x.id, med))))
       strider.push({
         element: x.id,
         grunn:

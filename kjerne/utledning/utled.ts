@@ -110,6 +110,7 @@ const tomtSpor = (): Sporutledning => ({
   gjeldendeKrav: null,
   svar: [],
   gjeldendeSvar: null,
+  sisteSvar: null,
   enighet: null,
   enigheterOmEldreSvar: [],
   trukket: false,
@@ -499,18 +500,19 @@ function utledSporene(
     varsler,
     kunnskapsdatoer
   );
+  const dageneISaken = dagene(journal);
   settKunnskapsdatoene(
     svar,
     kunnskapsopplysninger,
     (id) => plass.get(id)!.versjon,
-    dagene(journal).dagen
+    dageneISaken.dagen
   );
   settForholdssvarene(
     svar,
     spor.forhold.svar,
     spor.forhold.svarUtenforRekken,
     (id) => plass.get(id)!.versjon,
-    dagene(journal)
+    dageneISaken
   );
   settEnighetene(
     spor,
@@ -582,7 +584,7 @@ function utledSporene(
     utenVirkning: [...uten].map(([element, x]) => ({ element, ...x })),
     opplysninger: opplysninger.map((o) => ({ opplysning: o })),
     spor,
-    ...forholdssvaretsVirkning(spor, svar, dokumenter),
+    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),
     inngaarIEndringsordre,
     bestridelsen,
     paaberopelserUtenVarsel3412: spor.forhold.krav

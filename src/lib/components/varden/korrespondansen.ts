@@ -17,7 +17,7 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   KRAVTEKSTENE,
   SVARTEKSTENE,
-  svaretGjaldt,
+  svaretKunneGodtas,
   type Kjernesakkontekst,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
@@ -242,10 +242,10 @@ export const fyllesUtISkjemaet = (
 
 /**
  * D-9 i BF-49, OV-U98: svarene en aksept lagt til kan gjelde, de som var byggherrens gjeldende svar
- * på dagen `dag` (`svaretGjaldt`). Før datoen er oppgitt, står alle svarene i sporet.
+ * på dagen `dag` (`svaretKunneGodtas`). Før datoen er oppgitt, står alle svarene i sporet.
  */
 export const svareneSomGjaldt = (u: Utledning, spor: Spor, dag: string) =>
-  svareneISporet(u, spor).filter((s) => !dag || svaretGjaldt(u, s, dag));
+  svareneISporet(u, spor).filter((s) => !dag || svaretKunneGodtas(u, s, dag));
 
 /** Rekkefølgen varslene står i, som i prototypen (U-5 i BF-49). */
 export const VARSELREKKEFOELGEN: readonly Varselhjemmel[] = [

@@ -109,7 +109,7 @@ fjerner en post, eller når begge sider har endret samme post ulikt (#2342).
   | `tekst.ts` | `BREVTEKST` (`Sporsbrevtekst` og `Kravsporsbrevtekst`) og standpunktene (`frosset/brevtekst.ts`), `LINJE` (`Sporslinje`, `frosset/linje.ts`) |
   | `utledning.ts` | `KONTROLLER` (`Sporskontroller`, `utledning/kontroller.ts`) |
   | `visning.ts` | `VISNING` (`Sporsvisning`, `utledning/visning.ts`) |
-  | `kommando.ts` | `KRAVFORM` (`Kravform`), `FORUTSETNINGER` (`Sporsforutsetninger`), `NYTTELAST` (`Sporsnyttelast`), `SKRIVING` (`Sporsskriving`), `STANDPUNKTER` (`Sporsstandpunkter`) og `LAG` (`Sporslag`, med `lagI<Sporet>`) i `kommandoer/` |
+  | `kommando.ts` | `KRAVFORM` (`Kravform`), `FORUTSETNINGER` (`Sporsforutsetninger`), `NYTTELAST` (`Sporsnyttelast`), `SKRIVING` (`Sporsskriving`), `STANDPUNKTER` (`Sporsstandpunkter`), `ENIGHETSVEI` (`Sporsenighetsvei`, bare i kravsporene) og `LAG` (`Sporslag`, med `lagI<Sporet>`) i `kommandoer/` |
 
   `ordlyd.ts` fyller ingen felles tabell; ordene leses av `tekst.ts` i sporet. En ny regel i ett
   spor legges i rollefilen og i typen den fyller, ikke som en gren på sporet i den felles

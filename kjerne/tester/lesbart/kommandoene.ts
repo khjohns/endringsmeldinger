@@ -145,8 +145,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   [
     'utledning/gjeldende.ts',
-    'relasjon',
-    'svaretGjaldt',
+    'predikat',
+    'svaretKunneGodtas',
     ['kommandoer/handlinger.ts:svarSomKanGodtas', 'utledning/registreringen.ts'],
   ],
   // D-7 og D-9 i BF-49, INV-MM-1: tilbudet av korrespondanse lagt til leser det samme som
@@ -1262,6 +1262,62 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['spor/forhold/utledning.ts', 'predikat', 'KONTROLLER_I_FORHOLDET', ['utledning/kontroller.ts']],
   ['spor/frist/utledning.ts', 'predikat', 'KONTROLLER_I_FRISTEN', ['utledning/kontroller.ts']],
+  // KA-U92: veien til enighet om byggherrens forrige svar i et kravspor. Av brevteksten leses bare
+  // at brevet har punktet «Forbehold».
+  ['Dokument', 'brevtekst', 'brevtekst', ['kommandoer/handlinger.ts:harForbehold']],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/handlinger.ts:harForbehold']],
+  ['Utledning', 'rad', 'journal', ['kommandoer/handlinger.ts:harForbehold']],
+  ['format/leser.ts', 'rad', 'dokumenterI', ['kommandoer/handlinger.ts:harForbehold']],
+  ['format/brevet.ts', 'brevtekst', 'FORBEHOLDET', ['kommandoer/handlinger.ts:harForbehold']],
+  ['ENIGHETSVEI', 'predikat', 'frist', ['kommandoer/handlinger.ts:enighetsveien']],
+  ['Avsnitt', 'brevtekst', 'punkt', ['kommandoer/handlinger.ts:harForbehold']],
+  ['spor/frist/kommando.ts', 'predikat', 'ENIGHETSVEI_I_FRISTEN', ['kommandoer/handlinger.ts']],
+  ['Sporutledning', 'relasjon', 'sisteSvar', ['kommandoer/handlinger.ts:enighetsveien']],
+  ['Enighetsvei', 'predikat', 'art innhold', ['kommandoer/handlinger.ts:enighetsveien']],
+  ['utledning/rettingen.ts', 'relasjon', 'sakenNaa', ['kommandoer/handlinger.ts:enighetsveien']],
+  [
+    'kommandoer/nyttelast.ts',
+    'predikat',
+    'kravsperren',
+    ['kommandoer/handlinger.ts:enighetsveien'],
+  ],
+  [
+    'utledning/dagene.ts',
+    'relasjon',
+    'datoenDetBleSendt',
+    ['kommandoer/handlinger.ts:enighetsveien'],
+  ],
+  ['Svar', 'frosset svar', 'utregning', ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN']],
+  [
+    'spor/frist/format.ts',
+    'frosset svar',
+    'dageneILagene',
+    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
+  [
+    'spor/frist/format.ts',
+    'predikat',
+    'erInnsigelseIFristen',
+    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
+  [
+    'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
+    'frosset svar',
+    'dager',
+    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
+  [
+    'spor/poster/utledning.ts',
+    'predikat',
+    'motForrigeVersjon',
+    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
+  [
+    'spor/poster/utledning.ts:motForrigeVersjon',
+    'predikat',
+    'trekker uendret',
+    ['spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN'],
+  ],
   // § 33.6.2 (VS-U19, VS-U31, HF-U1): utsagnene i saken lesereglene for forespørselen leser,
   // gjennom `Sporskontroller.saken` (#1783).
   [
@@ -1321,6 +1377,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/frist/tekst.ts',
       'spor/frist/frysing.ts',
       'spor/frist/utledning.ts',
+      'spor/frist/kommando.ts:ENIGHETSVEI_I_FRISTEN',
       'spor/frist/kommando.ts:lagIFristen',
       'spor/frist/kommando.ts:ugyldigIFristen',
     ],

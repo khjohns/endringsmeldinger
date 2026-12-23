@@ -18,7 +18,12 @@ export const BREVTEKSTEN: Lesbar[] = [
       'format/leser.ts:kontrollerBrevfeltene',
     ],
   ],
-  ['Avsnitt', 'brevtekst', 'gjelder', ['format/leser.ts', 'frosset/brevdeler.ts']],
+  [
+    'Avsnitt',
+    'brevtekst',
+    'gjelder',
+    ['format/leser.ts', 'frosset/brevdeler.ts', 'kommandoer/handlinger.ts:harForbehold'],
+  ],
   ['Avsnitt', 'brevtekst', 'laast utdypning', ['frosset/brevtekst.ts']],
   // LV-U70: leseren prøver at hvert element har ett avsnitt, eller ett per punkt, og at
   // overskriften står først i den låste delen. Teksten lager punktene.
