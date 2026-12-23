@@ -28,6 +28,7 @@ Start ikke før hver linje er i orden. Noter det som er merket **noter**.
 | Se om alle filene heter `…_tillegg.sql` | Ja: løsningen kan byttes tilbake alene | Nei: veien tilbake krever at basen gjenopprettes, og innlogging og sending kan feile i noen minutter |
 | Se etter filer som kan stoppe på data som finnes: `UNIQUE`, `CHECK`, `NOT NULL` og `THROW` utenfor prosedyrene. Lag en lesespørring for hver, og kjør den mot basen | Ingen treff | Rett opplysningene med driftsskriptet fra versjonen som kjører, før utrullingen |
 | Finn PR-en som sist ble merget til `main` | Grønn CI på PR-en. CI kjører ikke på `main` etterpå | Vent til feilen er rettet |
+| Les «Hva kan gå galt» og det som ikke er kontrollert, i PR-ene som rulles ut. **Noter** det som gjelder utrullingen | Du vet hva som kan stoppe eller vente, og hva som skal måles etterpå. «Det som gjelder neste utrulling» under er lest | Spør den som laget PR-en, eller oppdragsgiver |
 | Si fra til dem som bruker løsningen | Ingen er inne, og ingen oppretter topics i Catenda | Vent |
 | **Noter** klokka i UTC rett før du starter | Tidspunktet basen kan gjenopprettes til | Ikke start uten |
 
@@ -58,6 +59,24 @@ steget står det hvor mange linjer som er holdt tilbake. Det er normalt.
 | Send et varsel i en prøvesak | Det står i tidslinjen, og kommer til Catenda | Rad 7 |
 
 Etter den første reelle hendelsen sendes det ikke noe på prøve i en ekte sak.
+
+## Det som gjelder neste utrulling
+
+Et punkt fjernes når endringen er rullet ut og målt.
+
+**De nye tilgangsreglene i basen
+([#3387](https://github.com/khjohns/endringsmeldinger/pull/3387)):**
+
+- **Lesing og sending venter mens basen migreres.** Lokalt med lite prosessorkraft tok det
+  18–38 sekunder. En sending i det tidsrommet kan feile og må sendes på nytt, så rull ut når
+  ingen bruker løsningen.
+- **Løsningen kan ikke byttes tilbake alene.** Den forrige versjonen starter ikke mot basen
+  etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
+- **Mål etterpå.** Tallene er bare målt lokalt. Den første sendingen og den første
+  jobbhentingen etter utrullingen måles i Azure før andre bruker løsningen, og tiden skrives i
+  [#3373](https://github.com/khjohns/endringsmeldinger/issues/3373). Lokalt med 0,1 kjerne tok
+  de 12–15 og 3–4 sekunder. Stopper en av dem ved tidsgrensen, meld det der. Tidsgrensene heves
+  ikke.
 
 ## Når det stopper
 

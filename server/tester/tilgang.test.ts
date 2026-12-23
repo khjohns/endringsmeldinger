@@ -418,6 +418,35 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
       });
     });
 
+    // Kilde: «Prosjektgrensen» i `.claude/rules/tilgang.md`: medlemskapet leses for hver rad, så et
+    // tilbakekalt medlemskap gjelder også for en transaksjon som er i gang (#3373).
+    it('et medlemskap som trekkes tilbake mens transaksjonen er i gang, stenger lesingen og skrivingen i den', async () => {
+      const { s } = await lagretSak();
+      const antall = (r: Foresp) =>
+        r()
+          .input('sak', sql.NVarChar(36), s.sak_id)
+          .query<{ n: number }>('SELECT COUNT(*) AS n FROM koe.hendelse WHERE sak_id = @sak')
+          .then((x) => x.recordset[0].n);
+      const sett = (aktiv: 0 | 1) =>
+        base.pool.request().query(
+          `UPDATE koe.app_project_memberships SET active = ${aktiv}
+              WHERE project_id = N'${P1}' AND user_id = '${b.kollega}'`
+        );
+      try {
+        const feil = await avvisning(
+          iKontekst({ aktor: b.kollega }, async (r) => {
+            expect(await antall(r)).toBe(1);
+            await sett(0);
+            expect(await antall(r)).toBe(0);
+            await settInn(r, 'notat', notat(s, { aktor_id: b.kollega }));
+          })
+        );
+        expect(feil).toBe(BLOKKERT);
+      } finally {
+        await sett(1);
+      }
+    });
+
     it('konteksten gjelder ikke i en senere transaksjon på samme forbindelse', async () => {
       const { s } = await lagretSak();
       // Én batch, så begge transaksjonene går på samme forbindelse og sesjon.
