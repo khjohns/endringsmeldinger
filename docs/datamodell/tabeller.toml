@@ -1106,15 +1106,15 @@ type = ["teknisk"]
 status = "i bruk"
 beskrivelse = """
 Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør
-den samme (#3282). `oppgave` er `teamliste:` og prosjektet. Er leasen ute, kan en annen
-instans ta oppgaven."""
-lagres_fra = "`koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort."
+den samme (#3282, #3409). `oppgave` er `teamliste:` og prosjektet, eller `topickommentar:` og
+topicen i Catenda. Er leasen ute, kan en annen instans ta oppgaven."""
+lagres_fra = "`koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste`, `koe_api.neste_kommentar` og `koe_api.neste_brevkommentar`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort."
 fra_catenda = "Nei"
 kan_gjenoppbygges = "ja. En tapt lease gjør at oppgaven kan tas på nytt."
 personopplysninger = "Ingen kjente."
-skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts`)"]
+skrivere = ["database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts` og `server/jobber.ts`)"]
 funn = []
-belegg = "K 23.12: `server/tester/teamliste.test.ts`."
+belegg = "K 23.12: `server/tester/teamliste.test.ts`, `server/tester/hendelser.test.ts` og `server/tester/brevkommentar.test.ts`."
 
 [[tabell]]
 navn = "koe.webhookstatus"

@@ -28,13 +28,17 @@ export interface Brevkommentarrad {
   innhold: Record<string, unknown>;
   /** Kommentarene som er kvittert for andre brev i saken. */
   kvitterte: Set<string>;
+  /** Leasen på topicen. Bare den som har den, skriver kommentarer der (#3409). */
+  lease: string;
 }
 
 export async function nesteBrevkommentar(
   datalag: Pool,
+  leasetidSekunder: number,
   naa?: Date
 ): Promise<Brevkommentarrad | null> {
   const svar = await utenKontekst(datalag)
+    .input('leasetid_sekunder', sql.Int, leasetidSekunder)
     .input('naa', sql.DateTime2(3), naa ?? null)
     .execute<
       Omit<Brevkommentarrad, 'innhold' | 'kvitterte'> & {

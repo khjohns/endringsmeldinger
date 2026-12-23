@@ -500,7 +500,8 @@ en kommentar om at saken ikke er opprettet på grunn av en teknisk feil, med sam
 først, og har integrasjonen skrevet samme tekst der alt, skrives ingen ny; da gir et
 nytt forsøk etter et tapt svar én kommentar. Forfatteren må være integrasjonens
 e-post, så en annen kan ikke hindre kommentaren ved å skrive teksten først. Uten
-e-post kvitteres ingen kommentar, og kommentaren skrives på nytt (#972). Kommentaren skrives på boardet topicen ble slått opp på, med
+e-post kvitteres ingen kommentar, og kommentaren skrives på nytt (#972). Bare kjøreren med leasen
+på topicen i `koe.arbeidslease` leser og skriver dem (#3409). Kommentaren skrives på boardet topicen ble slått opp på, med
 integrasjonens token. Kvitteringen står i `koe.topic_kommentar`. Feiler et steg,
 lagres forsøket i `koe.innkommende_forsoek`, og utfallet venter før neste forsøk."""
 funn = []
@@ -574,8 +575,8 @@ beskrivelse = """
 Kommentaren sier hvilket brev det er, hvem som sendte eller la det til, og når. Tittelen
 er en lenke til dokumentet i biblioteket, og omtalen av saken en lenke til saken (K1 i
 #1444). Den lages av leveringsoppdraget og dokumentet i `koe.leveringskvittering`. Kommentarene på topicen leses først, og
-har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Kvitteringen står i
-`koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og
+har integrasjonen skrevet samme tekst der alt, skrives ingen ny. Bare kjøreren med leasen på
+topicen i `koe.arbeidslease` leser og skriver dem (#3409). Kvitteringen står i `koe.brevkommentar`. Feiler et steg, lagres forsøket i `koe.brevkommentar_forsoek`, og
 brevet venter før neste forsøk."""
 funn = []
 belegg = "L 17.12: `database/migrasjoner/20261217100000_brevkommentar.sql`, `server/brevkommentar.ts` og `server/jobber.ts`."

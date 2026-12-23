@@ -6,6 +6,7 @@
  */
 
 import type { Part as Rolle } from '../kjerne/typer.ts';
+import { slippArbeidslease } from './arbeidslease.ts';
 import { catendaId, type Catenda, type Kontraktsteam } from './autorisasjon.ts';
 import { CatendaAvvisning } from './catenda.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
@@ -276,10 +277,7 @@ export async function hentNesteTeamliste(db: Pool, catenda: Teamoppslag): Promis
   const { prosjekt, catenda_prosjekt: catendaProsjekt, lease } = oppdrag;
   const team = (JSON.parse(oppdrag.team) as { team_id: string }[]).map((t) => t.team_id);
   const utfall = await hentTeamliste(db, catenda, { prosjekt, catendaProsjekt }, team);
-  if (utfall !== 'ikke_lagret')
-    await utenKontekst(db)
-      .input('lease', sql.UniqueIdentifier, lease)
-      .execute('koe_api.slipp_arbeidslease');
+  if (utfall !== 'ikke_lagret') await slippArbeidslease(db, lease);
   return true;
 }
 

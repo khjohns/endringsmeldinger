@@ -66,6 +66,7 @@ import {
   registrerBrevkommentarForsoek,
   type Brevkommentarrad,
 } from './brevkommentar.ts';
+import { slippArbeidslease } from './arbeidslease.ts';
 import { LaasFeilet, LaasIkkeGitt } from './kommandoer.ts';
 import { startLoekke, type Loekke } from './loekke.ts';
 import { ryddUtloepte } from './sesjon.ts';
@@ -561,16 +562,33 @@ const feilmelding = (feil: unknown) =>
  */
 export async function skrivEnKommentar(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  const rad = await nesteKommentar(avh.datalag, avh.klokke?.());
+  const foerEndring = leasevakt();
+  const rad = await nesteKommentar(avh.datalag, LEASETID_S, avh.klokke?.());
   if (!rad) return false;
   return medLoggkontekst(
-    () => utfoerKommentar(avh, rad),
+    () => utfoerKommentar(avh, rad, foerEndring).finally(() => slippTopicen(avh, rad.lease)),
     {
       korrelasjons_id: rad.korrelasjons_id,
       prosjekt_id: rad.prosjekt_id ?? undefined,
       innkommende_hendelse_id: rad.id,
     },
     avh.logg
+  );
+}
+
+/** Kaster når så lite er igjen av leasen at en annen kjører kan ha fått topicen før svaret kommer. */
+function leasevakt(): () => void {
+  const hentet = performance.now();
+  return () => {
+    if (performance.now() - hentet > LEASETID_S * 1000 - RESTTID_FOER_ENDRING_MS)
+      throw new Error('Leasen på topicen er nesten ute, så kommentaren prøves igjen senere');
+  };
+}
+
+/** Feiler det, går leasen ut av seg selv. */
+async function slippTopicen({ datalag }: Jobbavhengigheter, lease: string): Promise<void> {
+  await slippArbeidslease(datalag, lease).catch((feil: unknown) =>
+    loggFeil('Leasen på topicen kunne ikke slippes', feil, 'warn')
   );
 }
 
@@ -584,23 +602,33 @@ async function skrivEnGang(
   board: string,
   topic: string,
   tekst: string,
+  foerEndring: () => void,
   kvitterte: ReadonlySet<string> = new Set()
 ) {
   const epost = await innboks.integrasjonensEpost();
-  const funnet = (await innboks.kommentarer(board, topic)).find(
+  const skrevet = (await innboks.kommentarer(board, topic)).find(
     (k) => !kvitterte.has(k.id) && appensKommentar(k, tekst, epost)
   );
-  return funnet?.id ?? (await innboks.opprettKommentar(board, topic, tekst));
+  if (skrevet) return skrevet.id;
+  foerEndring();
+  return innboks.opprettKommentar(board, topic, tekst);
 }
 
 async function utfoerKommentar(
   avh: Jobbavhengigheter,
-  rad: NonNullable<Awaited<ReturnType<typeof nesteKommentar>>>
+  rad: NonNullable<Awaited<ReturnType<typeof nesteKommentar>>>,
+  foerEndring: () => void
 ): Promise<boolean> {
   const tekst = kommentartekst(rad, avh.saksadresse);
   try {
     if (!tekst) throw new Error(`Utfallet ${rad.utfall} har ingen kommentar`);
-    const id = await skrivEnGang(avh.innboks!, rad.catenda_board_id, rad.catenda_topic_id, tekst);
+    const id = await skrivEnGang(
+      avh.innboks!,
+      rad.catenda_board_id,
+      rad.catenda_topic_id,
+      tekst,
+      foerEndring
+    );
     await kvitterKommentar(avh.datalag, rad.id, id);
     loggInfo('Kommentaren for hendelsen i innboksen er skrevet', undefined);
   } catch (feil) {
@@ -617,16 +645,21 @@ async function utfoerKommentar(
  */
 export async function skrivEnBrevkommentar(avh: Jobbavhengigheter): Promise<boolean> {
   if (!avh.innboks) return false;
-  const rad = await nesteBrevkommentar(avh.datalag, avh.klokke?.());
+  const foerEndring = leasevakt();
+  const rad = await nesteBrevkommentar(avh.datalag, LEASETID_S, avh.klokke?.());
   if (!rad) return false;
   return medLoggkontekst(
-    () => utfoerBrevkommentar(avh, rad),
+    () => utfoerBrevkommentar(avh, rad, foerEndring).finally(() => slippTopicen(avh, rad.lease)),
     { prosjekt_id: rad.prosjekt_id },
     avh.logg
   );
 }
 
-async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad) {
+async function utfoerBrevkommentar(
+  avh: Jobbavhengigheter,
+  rad: Brevkommentarrad,
+  foerEndring: () => void
+) {
   try {
     const dokument =
       rad.dokument_id && avh.dokumentlenke
@@ -642,6 +675,7 @@ async function utfoerBrevkommentar(avh: Jobbavhengigheter, rad: Brevkommentarrad
       rad.catenda_board_id,
       rad.catenda_topic_id,
       tekst,
+      foerEndring,
       rad.kvitterte
     );
     await kvitterBrevkommentar(avh.datalag, rad.id, id);
