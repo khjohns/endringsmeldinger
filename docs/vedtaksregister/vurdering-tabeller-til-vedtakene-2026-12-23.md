@@ -240,7 +240,7 @@ spunting. Kravet av 16. oktober har P1 graving, 80 000 kr, og P2 spunting, 50 00
 varselet. Byggherren sier i svaret på kravet 20. oktober at varselet kom for sent for P1, og sier ikke noe om
 varselet for P2. Totalentreprenøren trekker vederlagskravet 25. oktober og sender det på nytt 28. oktober.
 Kravpostene i det nye kravet viser til det samme varselet, og byggherren har ikke svart på det nye kravet.
-En ny kravpost har en betegnelse som ikke er brukt før i saken.
+En ny kravpost har en betegnelse som ikke er brukt før i saken (OV-U115 punkt 19. Lesning).
 
 Resultatet er ett av fire for hver kravpost:
 
@@ -250,7 +250,8 @@ Resultatet er ett av fire for hver kravpost:
   gjelder kravposten. Et svar som legges til og ikke nevner varselet, gir ikke enighet uten at
   totalentreprenøren godtar det.
 - **Gjelder ikke:** Byggherren blir ikke spurt, og et svar som ikke nevner varselet, leses uten innsigelsen.
-- **Vises:** Innsigelsen gjelder ingen kravpost i kravet, og løsningen viser den med datoen.
+- **Vises:** Innsigelsen er ikke gitt opp og gjelder ingen kravpost i kravet, og ingen kravpost er uavklart. Løsningen viser den med
+  datoen. Må byggherren ta stilling, vises den sammen med spørsmålet.
 
 | ID | Hva som skjer | Resultat | Følger av |
 | --- | --- | --- | --- |
@@ -261,15 +262,15 @@ Resultatet er ett av fire for hver kravpost:
 | IV-38 | Som IV-37, og P1 tas med i neste versjon uten at byggherren har svart | Står mot P1. Gjelder ikke P2. Må fortsatt ta stilling til fyllingen | VS-U132 punkt 1 og 2 |
 | IV-39 | P1 er tatt med, men viser til et annet varsel som byggherren ikke har uttalt seg om. P2 er tatt med | Gjelder verken P1 eller P2. Vises | VS-U132 punkt 1 og 2, VS-U96 punkt 23 |
 | IV-40 | P2 er tatt med, og gravingen er lagt inn i P2 | Gjelder ikke P2. Vises. Byggherren må selv si fra | VS-U132 punkt 2 |
-| IV-41 | Som IV-35, og byggherren svarer nei | Gjelder ikke spuntingen. Brevet sier det. Innsigelsen er ikke gitt opp for P1 | VS-U132 punkt 3 |
+| IV-41 | Som IV-35, og byggherren svarer nei | Gjelder ikke spuntingen. Brevet sier det. Vises. Innsigelsen er ikke gitt opp for P1 | VS-U132 punkt 3 |
 | IV-42 | Varselet gjelder justerte enhetspriser etter punkt 34.3.3, og byggherren sa i svaret at det kom i tide for P2. P1 og P2 er tatt med | Står mot P1. Gjelder ikke P2: «I tide» følger P2 | VS-U132 punkt 1, VS-U96 punkt 8 |
-| IV-43 | Som IV-34, men innsigelsen sto i et svar bare på varselet | Står mot P1, P2 og fyllingen | VS-U96 punkt 34, OV-U148 |
+| IV-43 | Som IV-34, men innsigelsen sto i et svar bare på varselet, sendt 14. oktober | Står mot P1, P2 og fyllingen, med datoen 14. oktober | VS-U132 punkt 2, VS-U96 punkt 34, OV-U148 |
 | IV-44 | Gravingen og spuntingen, begge som nye kravposter | Må ta stilling til hver av dem, og kan svare ulikt | VS-U132 punkt 2 |
 | IV-45 | Som IV-41, og P1 tas med i neste versjon | Står mot P1. Gjelder ikke spuntingen | VS-U132 punkt 1 til 3 |
 | IV-46 | P2 er tatt med, og gravingen er en ny kravpost (P3) | Gjelder ikke P2. Må ta stilling til P3 | VS-U132 punkt 2 |
 | IV-47 | Som IV-46. Byggherren svarer ja, og P3 økes til 90 000 kr i neste versjon | Står mot P3, med datoen 20. oktober. Byggherren blir ikke spurt igjen | VS-U132 punkt 2 og 3 |
-| IV-48 | Som IV-46. Byggherren svarer nei, og P3 økes til 90 000 kr i neste versjon | Gjelder ikke P3. Byggherren blir ikke spurt igjen | VS-U132 punkt 2 og 3 |
-| IV-49 | Som IV-48. Byggherren sier i svaret på den neste versjonen at varselet kom for sent for P3 | En ny innsigelse mot P3, med datoen for det svaret | VS-U96 punkt 6 og 13. Lesning |
+| IV-48 | Som IV-46. Byggherren svarer nei, og P3 økes til 90 000 kr i neste versjon | Gjelder ikke P3. Vises. Byggherren blir ikke spurt igjen | VS-U132 punkt 2 og 3 |
+| IV-49 | Som IV-48. Byggherren sier i svaret på den neste versjonen at varselet kom for sent for P3 | En ny innsigelse mot P3, med datoen for det svaret | VS-U132 punkt 3, VS-U96 punkt 6 og 13. Lesning |
 
 Svaret som legges til, når byggherren må ta stilling til en kravpost:
 
@@ -280,7 +281,7 @@ Svaret som legges til, når byggherren må ta stilling til en kravpost:
 | IV-52 | Som IV-50, og totalentreprenøren sender en ny versjon i stedet | Må fortsatt ta stilling til P3 | VS-U132 punkt 4 |
 | IV-53 | Som IV-50, men P1 er også tatt med, og e-posten gjentar innsigelsen for P1. Den sier ikke noe om P3 | Ikke enighet. Står mot P1. Må fortsatt ta stilling til P3 | VS-U132 punkt 4, VS-U96 punkt 6 |
 | IV-54 | Som IV-34. Byggherren godkjenner hele kravet i en e-post som ikke nevner varselet, og den legges til | Ikke enighet. Svaret leses med innsigelsen for P1. Må fortsatt ta stilling til fyllingen | VS-U132 punkt 4, VS-U96 punkt 9 |
-| IV-55 | Byggherren svarte 20. oktober i en e-post som først legges til etter at godkjenningen i IV-50 er lagt til | Enigheten om hele kravet står. Innsigelsen vises | Samlevedtaket for sendte brev, versjon 2, punkt 1 og 3. Lesning |
+| IV-55 | Byggherren svarte 20. oktober i en e-post som først legges til etter at godkjenningen i IV-50 er lagt til | Enigheten om hele kravet står. Vises. Sendes en ny versjon med P3, må byggherren ta stilling til P3 | Samlevedtaket for sendte brev, versjon 2, punkt 1 og 3, VS-U132 punkt 2. Lesning |
 
 Når bare noe eller ingenting er trukket, og når kravet falt bort eller selv var varselet:
 
@@ -292,9 +293,9 @@ Når bare noe eller ingenting er trukket, og når kravet falt bort eller selv va
 | IV-59 | Bare P1 trekkes, og tre nye kravposter kommer i samme versjon | Må ta stilling til hver av de tre, og kan svare ulikt | VS-U132 punkt 2 og 5 |
 | IV-60 | Kravet er ikke trukket, men falt bort fordi totalentreprenøren godtok avslaget på forholdet. Forholdet påberopes på nytt, og P1 og P2 er tatt med | Står mot P1. Gjelder ikke P2 | VS-U132 punkt 1 og 5, OV-U144 punkt 3, OV-U148 |
 | IV-61 | Som IV-60, men gravingen er en ny kravpost (P3), og P1 er ikke tatt med | Må ta stilling til P3. Gjelder ikke P2 | VS-U132 punkt 2 og 5 |
-| IV-62 | Som IV-60, men påberopelsen ble trukket | Gjelder verken P1 eller P2. Varselet av 12. oktober kan ikke velges | OV-U148, KA-U51 punkt 4. Lesning |
+| IV-62 | Som IV-60, men påberopelsen ble trukket | Gjelder verken P1 eller P2. Vises. Varselet av 12. oktober kan ikke velges | OV-U148, KA-U51 punkt 4. Lesning |
 | IV-63 | Det ble ikke sendt et eget varsel. Kravet av 16. oktober var selv varselet for P1 og P2. P1 er tatt med, og fyllingen er ny. Begge viser til kravet av 16. oktober | Står mot P1. Må ta stilling til fyllingen | VS-U132 punkt 1, 2 og 5, OV-U148 |
-| IV-64 | Som IV-63, men innsigelsen sto i et svar bare på varselet for P1 | Som IV-63. Svaret gjaldt varselet for P1 og ikke de andre kravpostene | VS-U132 punkt 2 og 5, VS-U96 punkt 38. Lesning |
+| IV-64 | Som IV-63. Byggherren svarte 18. oktober bare på varselet for P1 at det kom for sent, og svarte 20. oktober på kravet uten å si mer om varslene | Som IV-63, med datoen 18. oktober. Svaret gjaldt varselet for P1 og ikke de andre kravpostene | VS-U132 punkt 2 og 5, VS-U96 punkt 38. Lesning |
 | IV-65 | Som IV-63, men det nye kravet er selv varselet for P1 og fyllingen | Gjelder verken P1 eller fyllingen. Vises, som i IV-32 | VS-U96 punkt 22, OV-U148 |
 
 To trekk, og hvilket varsel en kravpost viser til:
@@ -304,13 +305,34 @@ To trekk, og hvilket varsel en kravpost viser til:
 | IV-66 | Det nye kravet har gravingen som P3 og trekkes uten at byggherren har svart. Det tredje kravet har P3, en ny kravpost P4, og P1 fra det første kravet | Står mot P1. Må ta stilling til P3 og P4 | VS-U132 punkt 1, 2 og 5 |
 | IV-67 | Som IV-66, men byggherren svarte ja for P3 før det andre trekket | Står mot P1 og P3. Må ta stilling til P4 | VS-U132 punkt 1 til 3 |
 | IV-68 | P2 viste til et annet varsel i kravet av 16. oktober. P2 er tatt med og viser nå til varselet av 12. oktober | Må ta stilling til P2 | VS-U132 punkt 2 |
-| IV-69 | Brevet av 12. oktober har også et varsel etter punkt 34.3.3. En ny kravpost med justerte enhetspriser viser til det | Gjelder ikke den nye kravposten. Det er et annet varsel | VS-U96 punkt 2. Lesning |
-| IV-70 | P1 og P2 er tatt med. Byggherren gir uttrykkelig opp innsigelsen for P1. Neste versjon har en ny kravpost | Gjelder ingen av dem | VS-U132 punkt 2, VS-U96 punkt 10 og 31 |
+| IV-69 | Brevet av 12. oktober har også et varsel etter punkt 34.3.3. Det nye kravet har bare en ny kravpost med justerte enhetspriser, som viser til det | Gjelder ikke den nye kravposten. Vises. Varselet etter en annen bestemmelse er et annet varsel | VS-U132 punkt 1 og 2, VS-U96 punkt 2 |
+| IV-70 | P1 og P2 er tatt med. Byggherren gir uttrykkelig opp innsigelsen for P1. Neste versjon har en ny kravpost | Gjelder ingen av dem. Den er gitt opp | VS-U132 punkt 2, VS-U96 punkt 10 og 31 |
 | IV-71 | Som IV-46, og en ny kravpost P4 er selv varslet i kravet. Byggherren svarer bare på varselet for P4 | Svaret kan sendes. Må fortsatt ta stilling til P3 i svaret på kravet | VS-U96 punkt 33, 38 og 39, VS-U132 punkt 2. Lesning |
+| IV-72 | Kravet av 16. oktober var selv varselet, og ingenting er trukket. Byggherren svarte 18. oktober bare på varselet for P1 at det kom for sent. Nå svarer byggherren på det samme kravet | Står mot P1, med datoen 18. oktober. **Åpen** for P2 | VS-U96 punkt 38, [Å-15](#å-15) |
+| IV-73 | Som IV-72, men kravet trekkes før byggherren har svart på det. P1 og P2 er tatt med, og begge viser til kravet av 16. oktober | Står mot P1, med datoen 18. oktober. **Åpen** for P2 | VS-U132 punkt 1, VS-U96 punkt 38, [Å-15](#å-15) |
+
+Når noe er avklart før:
+
+| ID | Hva som skjer | Resultat | Følger av |
+| --- | --- | --- | --- |
+| IV-74 | P1, P2 og gravingen som P3 er med. Byggherren svarer ja for P3, og gir i neste svar opp innsigelsen for P1, men ikke for P3. Neste versjon har en ny kravpost P4 | Gjelder verken P1 eller P2. Står mot P3. Må ta stilling til P4 | VS-U132 punkt 2 |
+| IV-75 | Som IV-51, og totalentreprenøren sender så en ny versjon med P3 | Enigheten bevares. Må ta stilling til P3 i svaret på den nye versjonen | VS-U132 punkt 2 og 4, samlevedtaket for kravversjon punkt 5. Lesning |
+| IV-76 | Som IV-48. P3 viser så til et annet varsel i én versjon, og til varselet av 12. oktober i den neste | Gjelder ikke P3. Byggherren blir ikke spurt igjen | VS-U132 punkt 2. Lesning |
+| IV-77 | Som IV-49, og en ny kravpost P4 kommer i neste versjon | Må ta stilling til P4. Skjemaet viser innsigelsen av 20. oktober, som kom først | VS-U132 punkt 2, VS-U111. Lesning |
 
 ## Åpne rader
 
-Ingen.
+### <a id="å-15"></a>Å-15 (IV-72 og IV-73). Må byggherren ta stilling til de andre kravpostene i kravet innsigelsen gjaldt?
+
+Kravet på graving (P1) og spunting (P2) av 16. oktober er selv varselet. Byggherren svarer 18. oktober bare på
+varselet, og sier at det kom for sent for P1. Byggherren sier ikke noe om P2. Så svarer byggherren på kravet, eller
+kravet trekkes og sendes på nytt med P1 og P2.
+
+- **A (anbefalt):** Nei. P2 sto i kravet da byggherren gjorde innsigelsen, og byggherren gjorde den bare for P1.
+  Har byggherren ingen innsigelse mot varselet etter punkt 34.4, trenger byggherren ikke svare (VS-U96 punkt 31).
+  Koster: Glemte byggherren P2, får byggherren ingen påminnelse.
+- **B:** Ja. Byggherren har ikke svart på P2 ennå. Koster: Byggherren må svare om hver kravpost i kravet etter et svar
+  bare på varselet for én av dem, også når ingenting er sendt på nytt.
 
 ## Rader oppdragsgiver har avgjort
 
@@ -374,8 +396,12 @@ prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant Å-9 til Å-
 beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene. SL-27 til SL-58 er lest ut av svarene
 på spørsmål 38, 39, 46 og 47 og kontrollert av en annen uavhengig subagent samme dag. IV-08 til IV-33 er
 lest ut av svarene på spørsmål 61 og 62. En uavhengig subagent kontrollerte IV-08 til IV-32 mot vedtakene og
-NS 8407 samme dag. IV-33 kom til etter den kontrollen. IV-34 til IV-71 og
+NS 8407 samme dag. IV-33 kom til etter den kontrollen. IV-34 til IV-77 og
 IG-05 til IG-14 er lest ut av VS-U132 og vedtakene i radene. De erstatter radene som ble skrevet til det
-tidligere svaret på VS-U132, som ikke ble merget. De er ikke
-kontrollert uavhengig ennå. Tilfellet der bare den særskilte posten
-trekkes og tas med igjen, er ikke dekket.
+tidligere svaret på VS-U132, som ikke ble merget. To
+subagenter som bare hadde vedtaksteksten, vedtakene og forløpene, leste dem hver for seg. Den første kom til det
+samme utfallet i IV-34 til IV-71, og den andre i alle radene unntatt IV-72, som derfor er åpen (Å-15). En tredje leste
+de rettede setningene mot åtte av radene, med det samme utfallet. En fjerde
+kontrollerte IV-34 til IV-71 og tegningen mot vedtakene.
+Kjernen er ikke prøvd. En ny kravpost som viser til et eldre krav som er lagt til (VS-U131), og tilfellet der
+bare den særskilte posten trekkes og tas med igjen, er ikke dekket.
