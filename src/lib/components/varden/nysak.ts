@@ -84,6 +84,12 @@ export interface VedleggForNySak {
   slett(vedleggId: string): Promise<unknown>;
 }
 
+/** Filnavnene som lastes opp, og feilene fra den siste opplastingen, slik filvalget viser dem. */
+export interface Opplastingsstatus {
+  venter: string[];
+  feil: string[];
+}
+
 /**
  * Grensen for vedleggene i et skjema i en sak som finnes. Et vedlegg i mellomlageret som ikke
  * bindes av kommandoen, blir liggende (#3329).

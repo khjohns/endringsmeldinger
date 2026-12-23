@@ -71,7 +71,7 @@
   const medVedlegg = $derived(
     brev.filter((b) => b.vedlegg.length && u.spor.forhold.krav.some((k) => k.dokument === b.id))
   );
-  const laster = $derived(valg.opplasting.laster);
+  const laster = $derived(valg.opplasting.status.venter.length > 0);
   let ventet = $state(false);
 
   function forkast() {
@@ -162,6 +162,7 @@
           etikett={NYVERSJON.vedlegg}
           hjelp={NYVERSJON.vedleggHjelp(medVedlegg)}
           grense={valg.opplasting.grense}
+          status={valg.opplasting.status}
           feil={ventet && laster ? NYSAK.ventPaaOpplastingen : null}
           valgfri
           bind:vedlegg={valg.vedlegg}

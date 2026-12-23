@@ -1,15 +1,15 @@
 /**
- * Vedleggene i et utkast i en sak som finnes (#1653): grensen for filvalget, om noe lastes opp, og
+ * Vedleggene i et utkast i en sak som finnes (#1653): grensen og statusen for filvalget, og
  * `forkast`, som sletter vedleggene fra mellomlageret. Den hører til utkastet, ikke til skjemaet,
  * for en opplasting går videre når parten forlater skjemaet.
  */
 
 import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-import type { Kjernevedlegg, VedleggForNySak } from './nysak';
+import type { Kjernevedlegg, Opplastingsstatus, VedleggForNySak } from './nysak';
 import { MOTTATT } from './tekster';
 
 export interface Utkastvedlegg {
-  readonly laster: boolean;
+  status: Opplastingsstatus;
   grense: VedleggForNySak;
   forkast(vedlegg: readonly Kjernevedlegg[]): void;
 }
@@ -17,7 +17,7 @@ export interface Utkastvedlegg {
 export function utkastvedlegg(
   kjernesak: Pick<Kjernesakkontekst, 'lastOppVedlegg' | 'slettVedlegg'>
 ): Utkastvedlegg {
-  let paagaar = $state(0);
+  const status = $state<Opplastingsstatus>({ venter: [], feil: [] });
   let forkastet = false;
   // Feilen hindrer at filvalget legger vedlegget i et utkast som er borte.
   const kontroller = () => {
@@ -27,21 +27,14 @@ export function utkastvedlegg(
   // Et vedlegg som ikke lar seg slette, ligger ubundet i mellomlageret og ved ikke noe brev.
   const slettStille = (v: Kjernevedlegg) => void slett(v.vedlegg_id).catch(() => {});
   return {
-    get laster() {
-      return paagaar > 0;
-    },
+    status,
     grense: {
       async lastOpp(fil) {
         kontroller();
-        paagaar += 1;
-        try {
-          const lastet = await kjernesak.lastOppVedlegg(fil);
-          if (forkastet) slettStille(lastet);
-          kontroller();
-          return lastet;
-        } finally {
-          paagaar -= 1;
-        }
+        const lastet = await kjernesak.lastOppVedlegg(fil);
+        if (forkastet) slettStille(lastet);
+        kontroller();
+        return lastet;
       },
       slett,
     },

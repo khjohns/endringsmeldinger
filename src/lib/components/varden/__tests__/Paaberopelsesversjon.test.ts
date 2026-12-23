@@ -458,9 +458,9 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
   }
   const oppdater = async () =>
     fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
-  const velgFil = (navn: string) =>
+  const velgFil = (...navn: string[]) =>
     fireEvent.change(screen.getByLabelText(/^Vedlegg/, { selector: 'input' }), {
-      target: { files: [new File(['%PDF-1.4'], navn, { type: 'application/pdf' })] },
+      target: { files: navn.map((n) => new File(['%PDF-1.4'], n, { type: 'application/pdf' })) },
     });
   const lastOpp = async (navn: string) => {
     await velgFil(navn);
@@ -551,9 +551,10 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
       await new Promise<void>((r) => (ferdig = r));
       return demosak.lastOppVedlegg(...arg);
     });
-    await velgFil('sen.pdf');
+    await velgFil('sen.pdf', 'neste.pdf');
     await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til forholdet' }));
     await oppdater();
+    expect(screen.getByText('Laster opp sen.pdf …')).toBeTruthy();
     await fireEvent.submit(screen.getByRole('form'));
     expect(screen.getByText('Vent til vedleggene er lastet opp.')).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
@@ -561,6 +562,28 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
     await oppdater();
     ferdig();
     await vi.waitFor(() => expect(slettVedlegg).toHaveBeenCalledTimes(1));
+    // Den andre fila er valgt i utkastet som er forkastet, så den lastes ikke opp i det nye.
+    await new Promise((r) => setTimeout(r));
+    expect(lastOppVedlegg).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: /^Fjern / })).toBeNull();
+    expect(screen.queryByText(/ble ikke lastet opp/)).toBeNull();
+  });
+
+  it('feilen fra en opplasting og vedlegget som ble lastet opp mens TE var på oversikten, står i utkastet når TE kommer tilbake (#1653)', async () => {
+    const { demosak, lastOppVedlegg } = await aapneUtkastet();
+    let avvis = () => {};
+    lastOppVedlegg
+      .mockImplementation(demosak.lastOppVedlegg)
+      .mockImplementationOnce(
+        () => new Promise((_, nei) => (avvis = () => nei(new Error('Filen er tom.'))))
+      );
+    await velgFil('tom.pdf', 'hel.pdf');
+    await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til forholdet' }));
+    avvis();
+    await vi.waitFor(() => expect(lastOppVedlegg).toHaveBeenCalledTimes(2));
+    await oppdater();
+    expect(await screen.findByText('tom.pdf ble ikke lastet opp. Filen er tom.')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Fjern hel.pdf' })).toBeTruthy();
+    expect(screen.queryByText(/^Laster opp/)).toBeNull();
   });
 });
