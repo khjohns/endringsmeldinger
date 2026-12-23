@@ -62,6 +62,21 @@ const laastTekst = async (tittel: RegExp) =>
       .querySelectorAll('p'),
   ].map((p) => p.textContent ?? '');
 
+/** jsdom har ikke den modale dialogen. */
+function medDialog() {
+  vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (
+    this: HTMLDialogElement
+  ) {
+    this.setAttribute('open', '');
+  });
+  vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (
+    this: HTMLDialogElement
+  ) {
+    this.removeAttribute('open');
+    this.dispatchEvent(new Event('close'));
+  });
+}
+
 beforeEach(() => vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Ingen nettverk.'))));
 afterEach(() => {
   cleanup();
@@ -190,18 +205,7 @@ describe('TE oppdaterer påberopelsen i Varden (BF-10)', () => {
   });
 
   it('«Forkast utkast» står nederst i utkastet og bekreftes i en dialog, der «Behold utkastet» lar teksten stå (oppdragsgiver 06.11 og 07.11, PR 1650)', async () => {
-    // jsdom har ikke den modale dialogen.
-    vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (
-      this: HTMLDialogElement
-    ) {
-      this.setAttribute('open', '');
-    });
-    vi.spyOn(HTMLDialogElement.prototype, 'close').mockImplementation(function (
-      this: HTMLDialogElement
-    ) {
-      this.removeAttribute('open');
-      this.dispatchEvent(new Event('close'));
-    });
+    medDialog();
     aapne('BF-02C', 'te-vil-sende-ny-versjon');
     await tilForholdet();
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
@@ -430,5 +434,156 @@ describe('primærhandlingen i «Det du kan gjøre nå» (#1649)', () => {
       await screen.findByRole('heading', { name: /^(?:\d+\. )?Vederlagsjustering$/, level: 3 })
     ).toBeTruthy();
     expect(screen.queryByText(HANDLINGENE.ikkeBygget)).toBeNull();
+  });
+});
+
+describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => {
+  async function aapneUtkastet() {
+    const demosak = lagDemosak(finnForloep('BF-02C')!, 'te-vil-sende-ny-versjon', 'TE');
+    const lastOppVedlegg = vi.fn(demosak.lastOppVedlegg);
+    const slettVedlegg = vi.fn(demosak.slettVedlegg);
+    const kjernesak = lagKjernesak({
+      sakId: demosak.sakId,
+      prosjektId: 'demo',
+      part: 'TE',
+      hent: demosak.hent,
+      send: demosak.send,
+      lastOppVedlegg,
+      slettVedlegg,
+    });
+    await kjernesak.last();
+    render(Vardensak, { kjernesak, spor: 'forhold' });
+    await oppdater();
+    return { demosak, lastOppVedlegg, slettVedlegg };
+  }
+  const oppdater = async () =>
+    fireEvent.click(await screen.findByRole('button', { name: 'Oppdater påberopelse' }));
+  const velgFil = (...navn: string[]) =>
+    fireEvent.change(screen.getByLabelText(/^Vedlegg/, { selector: 'input' }), {
+      target: { files: navn.map((n) => new File(['%PDF-1.4'], n, { type: 'application/pdf' })) },
+    });
+  const lastOpp = async (navn: string) => {
+    await velgFil(navn);
+    await screen.findByRole('button', { name: `Fjern ${navn}` });
+  };
+  const seBrevet = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+  const forkast = async () => {
+    await fireEvent.click(
+      within(screen.getByRole('form')).getByRole('button', { name: 'Forkast utkast' })
+    );
+    const dialogen = within(screen.getByRole('dialog', { name: 'Forkaste utkastet?' }));
+    expect(
+      dialogen.getByText('Begrunnelsen og vedleggene i utkastet slettes. Det kan ikke gjøres om.')
+    ).toBeTruthy();
+    await fireEvent.click(dialogen.getByRole('button', { name: 'Forkast utkast' }));
+  };
+
+  it('vedlegget står i brevkontrollen, i utkastet når TE går tilbake, og i brevet som sendes; den neste versjonen starter uten vedlegg, og det sendte brevet beholder sitt (U-8, VS-U38)', async () => {
+    const { demosak, slettVedlegg } = await aapneUtkastet();
+    expect(screen.queryByText(/De tidligere vedleggene/)).toBeNull();
+    await lastOpp('pålegget.pdf');
+    await seBrevet();
+    const brevet = await screen.findByRole('article', { name: /^Påberopelse av/ });
+    expect(brevet).toHaveTextContent('pålegget.pdf');
+    await fireEvent.click(screen.getByRole('link', { name: /Tilbake til utkastet/ }));
+    expect(screen.getByRole('button', { name: 'Fjern pålegget.pdf' })).toBeTruthy();
+    await seBrevet();
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await screen.findByText(/Brevet er sendt til byggherren/);
+    const dokumentene = () =>
+      demosak
+        .journal()
+        .filter((r) => r.event_type === 'dokument_registrert')
+        .map((r) => JSON.stringify(r));
+    const sendt = dokumentene().at(-1)!;
+    expect(sendt).toContain('pålegget.pdf');
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
+    await oppdater();
+    expect(screen.queryByRole('button', { name: /^Fjern / })).toBeNull();
+    expect(
+      screen.getByText(/^Legg ved det som er nytt\. De tidligere vedleggene står i brev 3\. /)
+    ).toBeTruthy();
+    await fireEvent.input(teksten(), { target: { value: 'Ny begrunnelse.' } });
+    await seBrevet();
+    const neste = await screen.findByRole('article', { name: /^Påberopelse av/ });
+    expect(neste).not.toHaveTextContent('pålegget.pdf');
+    expect(dokumentene().at(-1)).toBe(sendt);
+
+    // Brev 4 har også vedlegg, så brev 5 viser til begge brevene.
+    await fireEvent.click(screen.getByRole('link', { name: /Tilbake til utkastet/ }));
+    await lastOpp('tegning.pdf');
+    await seBrevet();
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
+    await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    await oppdater();
+    expect(screen.getByText(/ De tidligere vedleggene står i brev 3 og brev 4\. /)).toBeTruthy();
+    expect(slettVedlegg).not.toHaveBeenCalled();
+  });
+
+  it('«Forkast utkast» sletter vedleggene i utkastet, og «Fjern» sletter vedlegget som fjernes (#1653)', async () => {
+    medDialog();
+    const { lastOppVedlegg, slettVedlegg } = await aapneUtkastet();
+    for (const navn of ['a.pdf', 'b.pdf', 'c.pdf']) await lastOpp(navn);
+    const [a, b, c] = await Promise.all(
+      lastOppVedlegg.mock.results.map(async (r) => (await r.value).vedlegg_id)
+    );
+    await fireEvent.click(screen.getByRole('button', { name: 'Fjern b.pdf' }));
+    expect(slettVedlegg.mock.calls.map(([, id]) => id)).toEqual([b]);
+    await forkast();
+    expect(slettVedlegg.mock.calls.map(([, id]) => id)).toEqual([b, a, c]);
+    await oppdater();
+    expect(screen.queryByRole('button', { name: /^Fjern / })).toBeNull();
+  });
+
+  it('brevkontrollen venter på opplastingen og sier hvorfor, også når TE har vært på oversikten, og et vedlegg som er lastet opp etter at utkastet er forkastet, slettes (MM-U32, #1653)', async () => {
+    medDialog();
+    const { demosak, lastOppVedlegg, slettVedlegg } = await aapneUtkastet();
+    let ferdig = () => {};
+    lastOppVedlegg.mockImplementation(async (...arg) => {
+      await new Promise<void>((r) => (ferdig = r));
+      return demosak.lastOppVedlegg(...arg);
+    });
+    await velgFil('sen.pdf', 'neste.pdf');
+    await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til forholdet' }));
+    await oppdater();
+    expect(screen.getByText('Laster opp sen.pdf …')).toBeTruthy();
+    await fireEvent.submit(screen.getByRole('form'));
+    expect(screen.getByText('Vent til vedleggene er lastet opp.')).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+    await forkast();
+    await oppdater();
+    ferdig();
+    await vi.waitFor(() => expect(slettVedlegg).toHaveBeenCalledTimes(1));
+    // Den andre fila er valgt i utkastet som er forkastet, så den lastes ikke opp i det nye.
+    await new Promise((r) => setTimeout(r));
+    expect(lastOppVedlegg).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: /^Fjern / })).toBeNull();
+    expect(screen.queryByText(/ble ikke lastet opp/)).toBeNull();
+  });
+
+  it('feilen fra en opplasting og vedlegget som ble lastet opp mens TE var på oversikten, står i utkastet når TE kommer tilbake (#1653)', async () => {
+    const { demosak, lastOppVedlegg } = await aapneUtkastet();
+    let avvis = () => {};
+    lastOppVedlegg
+      .mockImplementation(demosak.lastOppVedlegg)
+      .mockImplementationOnce(
+        () => new Promise((_, nei) => (avvis = () => nei(new Error('Filen er tom.'))))
+      );
+    await velgFil('tom.pdf', 'hel.pdf');
+    await fireEvent.click(screen.getByRole('link', { name: 'Tilbake til forholdet' }));
+    avvis();
+    await vi.waitFor(() => expect(lastOppVedlegg).toHaveBeenCalledTimes(2));
+    await oppdater();
+    expect(await screen.findByText('tom.pdf ble ikke lastet opp. Filen er tom.')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Fjern hel.pdf' })).toBeTruthy();
+    expect(screen.queryByText(/^Laster opp/)).toBeNull();
   });
 });

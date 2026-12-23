@@ -96,6 +96,108 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.screenshot({ path: `${ut}/blankett-soek-te.png` });
     },
   },
+  'vedlegg-ny-versjon': {
+    tittel: 'Pålagt flytting av heissjakten',
+    formaal:
+      '#1653: vedleggene til en ny versjon av påberopelsen: opplastingen, forhåndsvisningen, det sendte brevet, en neste versjon uten vedleggene (U-8 i BF-10), og at «Fjern» og «Forkast utkast» sletter de ubundne vedleggene fra mellomlageret.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren ga pålegg om å flytte heissjakten.',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const pdf = (name: string) => ({
+        name,
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+      });
+      const mellomlageret = async (hva: string, forventet: string[]) => {
+        const sti = new URL(saksrute).pathname.split('/').filter(Boolean);
+        const svar = await te.evaluate(
+          async ([prosjekt, sak]: string[]) => {
+            const r = await fetch(`/api/kjerne/saker/${sak}/vedlegg`, {
+              headers: { 'X-Project-ID': prosjekt },
+            });
+            return { status: r.status, kropp: await r.json() };
+          },
+          sti
+        );
+        const ubundne = (
+          (svar.kropp.vedlegg ?? []) as { filnavn: string; bundet_av_event_id: string | null }[]
+        )
+          .filter((v) => !v.bundet_av_event_id)
+          .map((v) => v.filnavn)
+          .sort();
+        console.log(`TE  ubundne vedlegg ${hva}: ${svar.status} ${JSON.stringify(ubundne)}`);
+        if (svar.status !== 200 || JSON.stringify(ubundne) !== JSON.stringify(forventet))
+          throw new Error(`Mellomlageret ${hva}: ventet ${JSON.stringify(forventet)}`);
+      };
+      const lastOpp = async (...navn: string[]) => {
+        await te.locator('input[type=file]').setInputFiles(navn.map(pdf));
+        for (const n of navn)
+          await te.getByRole('button', { name: `Fjern ${n}` }).waitFor({ timeout: 30_000 });
+      };
+      const bilder = async (navn: string) => {
+        await te.screenshot({ path: `${ut}/${navn}.png`, fullPage: true });
+        await te.setViewportSize({ width: 390, height: 844 });
+        await te.screenshot({ path: `${ut}/${navn}-390.png`, fullPage: true });
+        await te.setViewportSize({ width: 1440, height: 900 });
+      };
+      const slettinger = async (antall: number, handling: () => Promise<void>) => {
+        let slettet = 0;
+        const ferdig = te.waitForResponse(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (r: any) => r.request().method() === 'DELETE' && r.status() === 200 && ++slettet === antall,
+          { timeout: 30_000 }
+        );
+        await Promise.all([ferdig, handling()]);
+      };
+      const oppdater = () =>
+        te.getByRole('button', { name: 'Oppdater påberopelse' }).first().click({ timeout: 30_000 });
+
+      await te.goto(saksrute);
+      await oppdater();
+      await te
+        .getByRole('textbox', { name: 'Begrunnelse' })
+        .fill('Pålegget i byggemøtet er vedlagt, sammen med tegningen som viser den nye plasseringen.');
+      await bilder('vedlegg-skjema-tomt-te');
+      await lastOpp('Pålegg om heissjakten.pdf', 'Tegning A-204.pdf');
+      await mellomlageret('etter opplastingen', ['Pålegg om heissjakten.pdf', 'Tegning A-204.pdf']);
+      await bilder('vedlegg-skjema-te');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      const kontrollert = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+      await kontrollert.waitFor({ timeout: 30_000 });
+      await te.getByText('Tegning A-204.pdf').first().waitFor();
+      await bilder('vedlegg-kontroll-te');
+      await kontrollert.check();
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor({ timeout: 30_000 });
+      await mellomlageret('etter sendingen', []);
+      await te.getByRole('button', { name: 'Tilbake til saken' }).click();
+
+      await oppdater();
+      await te.getByText('De tidligere vedleggene står i brev 2.', { exact: false }).waitFor();
+      await lastOpp('Bilde 1.pdf', 'Bilde 2.pdf', 'Bilde 3.pdf');
+      await slettinger(1, () => te.getByRole('button', { name: 'Fjern Bilde 2.pdf' }).click());
+      await mellomlageret('etter «Fjern»', ['Bilde 1.pdf', 'Bilde 3.pdf']);
+      await bilder('vedlegg-neste-versjon-te');
+      await te.getByRole('button', { name: 'Forkast utkast' }).first().click();
+      const dialogen = te.getByRole('dialog');
+      await dialogen.waitFor();
+      await te.screenshot({ path: `${ut}/vedlegg-forkast-te.png` });
+      await slettinger(2, () => dialogen.getByRole('button', { name: 'Forkast utkast' }).click());
+      await mellomlageret('etter «Forkast utkast»', []);
+
+      await bh.goto(saksrute);
+      await bh.getByText('Tegning A-204.pdf').first().waitFor({ timeout: 30_000 });
+      await bh.screenshot({ path: `${ut}/vedlegg-sendt-bh.png`, fullPage: true });
+    },
+  },
   'varsel-32-2-utenfor': {
     tittel: 'Endret fundamentering i akse 4',
     formaal:
