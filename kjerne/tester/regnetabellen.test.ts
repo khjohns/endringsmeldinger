@@ -661,6 +661,118 @@ describe('partene er enige om svaret på fristen etter en ny kravversjon (KA-U92
   });
 });
 
+describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-U92)', () => {
+  /** Veien i KOE-2 etter svaret på det siste kravet i `steg`, og et nytt krav med `nye`. */
+  async function veien(
+    steg: readonly Handling[],
+    svarene: Data[],
+    nye: Data[],
+    mer: { svar?: Data; krav?: Data } = {}
+  ) {
+    const k = await kjoert([
+      ...steg,
+      svaret({
+        spor: 'vederlag',
+        kravposter: svarene.map((s, i) => ({ post: `P${i + 1}`, ...s })),
+        ...mer.svar,
+      }),
+      { ...kravet(2, nye, mer.krav), navn: 'K2-v2' },
+    ]);
+    const vei = enighetsveien(
+      utledJournal(await k.saker.get('KOE-2')!.journal(), KJERNE),
+      'vederlag'
+    );
+    return k.navn.navngi(vei);
+  }
+  const delvis = (belop: number) => ({ vurdering: 'delvis', godkjent_belop: belop });
+  const nullet = { ...delvis(0), blir_null: true };
+  const avslaget = { vurdering: 'avslaatt' };
+  const p1 = (belop: number) => ({ post: 'P1', belop });
+
+  it('posten skal bli 0 kr, så byggherren sender et nytt svar først (EO-U73 ledd 2)', async () => {
+    expect(await veien(posten180(), [nullet], [p1(280_000)])).toMatchObject({
+      art: 'nytt_svar',
+      grunn: 'blir_null',
+    });
+  });
+
+  it('avslaget lar posten stå, så kravet trekkes (EO-U73 ledd 1)', async () => {
+    expect(await veien(posten180(), [avslaget], [p1(280_000)])).toMatchObject({ art: 'trekk' });
+  });
+
+  it('beløpet kan kreves når det er lavere enn posten, og bekreftes ved sendingen (EO-U73 ledd 3)', async () => {
+    expect(await veien(posten180(), [delvis(150_000)], [p1(280_000)])).toMatchObject({
+      art: 'nytt_krav',
+      innhold: { kravposter: [{ betegnelse: 'P1', bestrider: 'V1', beloep: 150_000 }] },
+    });
+  });
+
+  it('mot et fradrag med beløp kreves tillegget byggherren godkjente (EO-U58)', async () => {
+    expect(await veien(fradraget100(40_000), [delvis(25_000)], [p1(30_000)])).toMatchObject({
+      art: 'nytt_krav',
+      innhold: { kravposter: [{ betegnelse: 'P1', beloep: 25_000 }] },
+    });
+  });
+
+  it('kravet om særskilt vederlagsjustering er trukket og kan ikke tas inn igjen, så byggherren sender et nytt svar først (EO-U59 regel 6)', async () => {
+    const steg = [
+      endringsordren(
+        1,
+        [],
+        [post('V1', 180_000), post('V2', 50_000, { saerskilt: 'produktivitet' })]
+      ),
+      bestridelsen(2, 1, ['V1', 'V2']),
+      kravet(2, [{ belop: 300_000 }], { produktivitet: 80_000 }),
+    ];
+    const svar = { produktivitet: { varslet_i_tide: true, ...delvis(60_000) } };
+    const etter = (krav: Data) => veien(steg, [delvis(200_000)], [p1(280_000)], { svar, krav });
+    expect(await etter({ produktivitet: 70_000 }), 'kontrollsak').toMatchObject({
+      art: 'nytt_krav',
+      innhold: { saerskilt: { produktivitet: { beloep: 60_000 } } },
+    });
+    expect(await etter({ trekker_saerskilt: true })).toMatchObject({
+      art: 'nytt_svar',
+      grunn: 'sperret',
+    });
+  });
+
+  describe('to bestridte poster (EO-U75)', () => {
+    const steg = [
+      endringsordren(1, [], [post('V1', 180_000), post('V2', 50_000)]),
+      bestridelsen(2, 1, ['V1', 'V2']),
+      kravet(2, [
+        { bestrider: 'V1', belop: 300_000 },
+        { bestrider: 'V2', belop: 80_000 },
+      ]),
+    ];
+
+    it('kravposten gjelder den posten byggherren svarte på, også når den nye versjonen sier en annen', async () => {
+      const nye = [
+        { ...p1(280_000), bestrider: 'V2' },
+        { post: 'P2', bestrider: 'V2', belop: 70_000 },
+      ];
+      expect(await veien(steg, [delvis(200_000), avslaget], nye)).toMatchObject({
+        art: 'nytt_krav',
+        innhold: {
+          kravposter: [{ betegnelse: 'P1', bestrider: 'V1', beloep: 200_000 }],
+          trekker: ['K2-v2#P2'],
+        },
+      });
+    });
+
+    it('den ene posten skal bli 0 kr, så byggherren sender et nytt svar først', async () => {
+      const nye = [
+        { ...p1(280_000), bestrider: 'V1' },
+        { post: 'P2', bestrider: 'V2', belop: 70_000 },
+      ];
+      expect(await veien(steg, [delvis(200_000), nullet], nye)).toMatchObject({
+        art: 'nytt_svar',
+        grunn: 'blir_null',
+      });
+    });
+  });
+});
+
 describe('et fradrag bak to avslag (EO-U63)', () => {
   it('erstattes av en post når kravene mot det samlet er større enn fradraget', async () => {
     const kravposter = [{ belop: 60_000 }, { belop: 60_000 }];
