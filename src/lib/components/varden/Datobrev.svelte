@@ -4,11 +4,26 @@
   (BF-50). Utkastkortet har opplysningen brevet gjelder, hva brevet gjør med saken, datofeltet og
   forklaringen, med knappen til brevkontrollen og «Forkast utkast» nederst (#3065). Panelet til
   høyre har hovedlinjene over tidslinja. Brevet en rad viser til, åpnes ved siden av, med pilene fra
-  sporsiden (`Brevpanel`, #3066). Kalleren lager kommandoen, kontrollerer datoen og sender.
+  sporsiden (`Brevpanel`, #3066). Kalleren har kommandoen, reglene for datoen og tekstene.
 -->
+<script module lang="ts">
+  /** Tekstene skjemaet trenger, som `RETTING`, `KUNNSKAPSDATO` og `KORRIGERING` har. */
+  type Datobrevtekster = Record<
+    | 'datoHjelp'
+    | 'forklaring'
+    | 'forklaringHjelp'
+    | 'panel'
+    | 'panelTom'
+    | 'linjeForklaring'
+    | 'kanIkkeLages'
+    | 'seBrevet'
+    | 'forkastTekst',
+    string
+  >;
+</script>
+
 <script lang="ts">
   import { FileText } from 'lucide-svelte';
-  import type { Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
@@ -27,46 +42,72 @@
   import Tekstomraade from './Tekstomraade.svelte';
   import Utkastkort from './Utkastkort.svelte';
   import type { utkastetsHode } from './utkastetsHode';
+  import type { Spor } from '#kjerne/typer.ts';
+  import type { ComponentProps } from 'svelte';
+  import type { TilBrevkontrollen } from './Brevkontroll.svelte';
+  import Sendeknapp from './Sendeknapp.svelte';
+  import Tidslinje from './Tidslinje.svelte';
+  import type { Korrigeringsvalg } from './kommandoer';
+  import { datoerISporet } from './lesing';
+  import { sendeflyt } from './sendeflyt.svelte';
+  import { dagensDato } from './tekster';
 
   let {
-    id,
     kjernesak,
     u,
     hode,
-    onsubmit,
+    spor,
+    kommando,
+    datofeil,
+    tekster: T,
+    etikett,
     rader,
     virkninger,
-    dato,
-    datoen = $bindable(),
-    forklaring,
-    forklaringen = $bindable(),
-    panel,
-    sendeknapp,
-    tidslinje,
-    forkastTekst,
+    virkningerIKontrollen = virkninger,
+    linjer,
+    utfylt = () => [],
+    valg = $bindable(),
+    onbrevkontroll,
     onforkast,
   }: {
-    /** Prefikset for ID-ene; datofeltet har `${id}-dato`. */
-    id: string;
     kjernesak: Kjernesakkontekst;
     u: Utledning;
     hode: ReturnType<typeof utkastetsHode>;
-    onsubmit: () => void;
+    /** Sporet tidslinja viser. */
+    spor: Spor;
+    kommando: Record<string, unknown>;
+    /** Det som hindrer brevet, etter reglene kalleren har for datoen (MM-U32). */
+    datofeil: string | null;
+    tekster: Datobrevtekster;
+    etikett: string;
     /** Opplysningen brevet gjelder, som rader med etikett og verdi. `brev` gjør verdien til en lenke. */
     rader: { dt: string; dd: string; brev?: { id: string } }[];
     /** Hva brevet gjør med saken, ett avsnitt per linje. */
     virkninger: string[];
-    dato: { etikett: string; hjelp: string; maks: string; feil: string | null };
-    /** «2026-09-20», tom før TE har skrevet den. */
-    datoen: string;
-    forklaring: { etikett: string; hjelp: string };
-    forklaringen: string;
-    panel: { tittel: string; tom: string; linjer: { tekst: string; lag: null }[] };
-    sendeknapp: Snippet;
-    tidslinje: Snippet;
-    forkastTekst: string;
+    virkningerIKontrollen?: string[];
+    /** Hovedlinjene og raden i tidslinja for datoen, når den kan sendes. */
+    linjer: () => string[];
+    utfylt?: () => ComponentProps<typeof Tidslinje>['utfylt'];
+    /** Datoen og forklaringen står når TE går til brevkontrollen og tilbake. */
+    valg: Korrigeringsvalg;
+    onbrevkontroll: (k: TilBrevkontrollen) => void;
+    /** TE har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
   } = $props();
+  const id = $props.id();
+  const flyt = sendeflyt(() => kjernesak, `${id}-hindring`);
+  const hovedlinjer = $derived(
+    datofeil ? [] : [...linjer(), ...(valg.forklaring.trim() ? [T.linjeForklaring] : [])]
+  );
+  function seBrevet() {
+    return flyt.send({
+      mangler: datofeil ? () => document.getElementById(`${id}-dato`) : null,
+      kommando,
+      kanIkkeLages: T.kanIkkeLages,
+      tilBrevkontrollen: (brevet) =>
+        onbrevkontroll({ kommando, ...brevet, virkninger: virkningerIKontrollen }),
+    });
+  }
   const smal = medietreff(SMAL);
   const radbrev = $derived(rader.find((r) => r.brev)?.brev ?? null);
   const aapnes = $derived(brevene(u).find((b) => b.id === radbrev?.id) ?? null);
@@ -83,6 +124,9 @@
   }
 </script>
 
+{#snippet sendeknapp()}
+  <Sendeknapp {flyt} onclick={seBrevet}>{T.seBrevet}</Sendeknapp>
+{/snippet}
 {#snippet lesepanel(iRaden: boolean)}
   <Brevpanel
     id={leseId}
@@ -98,8 +142,8 @@
 
 <Arbeidsflate leser={!!valgt && !smal.treff}>
   {#snippet hoved()}
-    {#if smal.treff}<Skjemasteg onkontroll={onsubmit} />{/if}
-    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" {onsubmit}>
+    {#if smal.treff}<Skjemasteg onkontroll={seBrevet} />{/if}
+    <Utkastkort id={`${id}-tittel`} {...hode} avsender="TE" onsubmit={seBrevet}>
       <div class="gjelder">
         <FileText size={16} aria-hidden="true" />
         <dl>
@@ -134,26 +178,26 @@
 
         <Datofelt
           id={`${id}-dato`}
-          etikett={dato.etikett}
-          hjelp={dato.hjelp}
-          maks={dato.maks}
-          bind:verdi={datoen}
+          {etikett}
+          hjelp={T.datoHjelp}
+          maks={dagensDato()}
+          bind:verdi={valg.dato}
           paakrevd
-          feil={dato.feil}
+          feil={(flyt.forsoekt && datofeil) || null}
         />
 
         <Tekstomraade
           id={`${id}-forklaring`}
-          etikett={forklaring.etikett}
+          etikett={T.forklaring}
           valgfri
-          hjelp={forklaring.hjelp}
+          hjelp={T.forklaringHjelp}
           rader={4}
-          bind:verdi={forklaringen}
+          bind:verdi={valg.forklaring}
         />
       </div>
 
       <Skjemafot knapp={sendeknapp}>
-        <Forkastutkast tekst={forkastTekst} {onforkast} />
+        <Forkastutkast tekst={T.forkastTekst} {onforkast} />
       </Skjemafot>
     </Utkastkort>
   {/snippet}
@@ -162,15 +206,19 @@
     {#if valgt && !smal.treff}
       {@render lesepanel(false)}
     {:else}
-      <Panelramme fast stegene onkontroll={onsubmit}>
+      <Panelramme fast stegene onkontroll={seBrevet}>
         <Hovedlinjer
-          tittel={panel.tittel}
-          tom={panel.tom}
-          linjer={panel.linjer}
+          tittel={T.panel}
+          tom={T.panelTom}
+          linjer={hovedlinjer.map((tekst) => ({ tekst, lag: null }))}
           alternativer={false}
         />
       </Panelramme>
-      {@render tidslinje()}
+      <Tidslinje
+        brev={brevene(u).filter((b) => b.spor.includes(spor))}
+        datoer={datoerISporet(u, spor)}
+        utfylt={datofeil ? [] : utfylt()}
+      />
     {/if}
   {/snippet}
 </Arbeidsflate>

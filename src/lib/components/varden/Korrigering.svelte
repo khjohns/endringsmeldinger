@@ -11,12 +11,9 @@
   import { utkastetsHode } from './utkastetsHode';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
-  import { sendeflyt } from './sendeflyt.svelte';
   import Datobrev from './Datobrev.svelte';
-  import Sendeknapp from './Sendeknapp.svelte';
-  import Tidslinje from './Tidslinje.svelte';
   import { korrigeringen, type Korrigeringsvalg } from './kommandoer';
-  import { brevene, datoerISporet, datoopplysningene } from './lesing';
+  import { brevene, datoopplysningene } from './lesing';
   import { FORHOLDET, KORRIGERING, dagensDato } from './tekster';
 
   let {
@@ -37,7 +34,6 @@
     /** TE har bekreftet at utkastet skal forkastes. */
     onforkast: () => void;
   } = $props();
-  const uid = $props.id();
 
   const opplysningen = $derived(datoopplysningene(u).find((o) => o.id === gjelder)!);
   const svarbrevet = $derived.by(() => {
@@ -45,7 +41,6 @@
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
   const lukket = $derived(avsluttetAvTe(u));
-  const sporbrev = $derived(brevene(u).filter((b) => b.spor.includes('forhold')));
 
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-3).
   const idag = dagensDato();
@@ -64,47 +59,17 @@
           ? KORRIGERING.etterIdag
           : null
   );
-  const flyt = sendeflyt(() => kjernesak, `${uid}-hindring`);
-  const visDatofeil = $derived(flyt.forsoekt ? datofeil : null);
-
-  const linjer = $derived(
-    valg.dato && !datofeil
-      ? [
-          { tekst: KORRIGERING.linjeNy(opplysningen.hva, valg.dato), lag: null },
-          { tekst: KORRIGERING.linjeTidligere(opplysningen), lag: null },
-          ...(valg.forklaring.trim() ? [{ tekst: KORRIGERING.linjeForklaring, lag: null }] : []),
-        ]
-      : []
-  );
-
-  function seBrevet() {
-    return flyt.send({
-      mangler: datofeil ? () => document.getElementById(`${uid}-dato`) : null,
-      kommando,
-      kanIkkeLages: KORRIGERING.kanIkkeLages,
-      tilBrevkontrollen: (brevet) =>
-        onbrevkontroll({
-          kommando,
-          ...brevet,
-          virkninger: [FORHOLDET.korrigeringenStaar(lukket, svarbrevet)].filter((v) => v !== null),
-        }),
-    });
-  }
 </script>
-
-{#snippet sendeknapp()}
-  <Sendeknapp {flyt} onclick={seBrevet}>{KORRIGERING.seBrevet}</Sendeknapp>
-{/snippet}
-{#snippet tidslinje()}
-  <Tidslinje brev={sporbrev} datoer={datoerISporet(u, 'forhold')} />
-{/snippet}
 
 <Datobrev
   {kjernesak}
   {u}
-  id={uid}
   {hode}
-  onsubmit={seBrevet}
+  spor="forhold"
+  {kommando}
+  {datofeil}
+  tekster={KORRIGERING}
+  etikett={KORRIGERING.nyDato(opplysningen.hva)}
   rader={[
     { dt: KORRIGERING.duKorrigerer, dd: KORRIGERING.opplysningen(opplysningen) },
     {
@@ -114,18 +79,14 @@
     },
   ]}
   virkninger={[KORRIGERING.straks, ...(lukket ? [KORRIGERING.lukket] : [])]}
-  dato={{
-    etikett: KORRIGERING.nyDato(opplysningen.hva),
-    hjelp: KORRIGERING.datoHjelp,
-    maks: idag,
-    feil: visDatofeil || null,
-  }}
-  bind:datoen={valg.dato}
-  forklaring={{ etikett: KORRIGERING.forklaring, hjelp: KORRIGERING.forklaringHjelp }}
-  bind:forklaringen={valg.forklaring}
-  panel={{ tittel: KORRIGERING.panel, tom: KORRIGERING.panelTom, linjer }}
-  {sendeknapp}
-  {tidslinje}
-  forkastTekst={KORRIGERING.forkastTekst}
+  virkningerIKontrollen={[FORHOLDET.korrigeringenStaar(lukket, svarbrevet)].filter(
+    (v) => v !== null
+  )}
+  linjer={() => [
+    KORRIGERING.linjeNy(opplysningen.hva, valg.dato),
+    KORRIGERING.linjeTidligere(opplysningen),
+  ]}
+  bind:valg
+  {onbrevkontroll}
   {onforkast}
 />
