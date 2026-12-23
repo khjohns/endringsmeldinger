@@ -38,16 +38,18 @@ godta, trekke, bruke notatene og utkastene til teamet sitt og godkjenne internt.
 | TL-06 | Personen fjernes klokka 10.01, og Catenda svarer ikke løsningen fra klokka 10.02 | Som ellers til lista er hentet på nytt eller er eldre enn 72 timer | Punkt 1 og 2 |
 | TL-07 | Personen flyttes til et team hos byggherren klokka 10.01 | Totalentreprenørens side til klokka 10.05, også brev, notater og utkast. Så bare byggherrens | Punkt 1, DL-U4. Lesning |
 | TL-08 | Personen flyttes til et annet team hos totalentreprenøren klokka 10.01 | Det gamle teamet til klokka 10.05, også for notatene og utkastene. Så bare det nye | Punkt 1, DL-U4. Lesning |
-| TL-09 | Personen står i team på begge sider i lista | Ingenting vises, og ingenting kan sendes | DL-U4, DL-U17 punkt 1 |
+| TL-09 | Personen står i team på begge sider i lista | Ingenting vises, og ingenting kan sendes | DL-U4, DL-U17 punkt 1. Lesning |
 | TL-10 | Personen står i to team på samme side i lista | Kan lese og sende. Brevet står uten team, og notater og utkast er stengt | DL-U4, «Sikkerhetsinvarianter» i `CLAUDE.md` |
 | TL-11 | Personen legges til i teamet klokka 10.01 og åpner saken klokka 10.02 | Løsningen spør Catenda med en gang. Som ellers | BD |
-| TL-12 | Som TL-11, men Catenda svarer ikke | Ingenting vises, og ingenting kan sendes | Punkt 1, DL-U17 punkt 1 |
+| TL-12 | Som TL-11, men Catenda har aldri svart for personen, og svarer ikke nå | Ingenting vises, og ingenting kan sendes | Punkt 1, DL-U17 punkt 1 |
+| TL-23 | Som TL-11. Catenda slutter å svare klokka 10.03, og personen åpner saken igjen klokka 10.10 | Som ellers. Svaret klokka 10.02 er lagret i lista | Punkt 1, BD. Lesning |
 | TL-13 | Personen må logge inn på nytt, og Catenda svarer ikke | Kommer ikke inn | Spørsmålet («Det løser ikke») |
-| TL-14 | Klokka 10.05 svarer Catenda for alle teamene unntatt ett | Lista fra klokka 10.00 gjelder, med den alderen den har | Punkt 1 og 2. Lesning |
-| TL-15 | Ett av teamene er slettet i Catenda | **Åpen**. Med TL-14 stenges alle etter 72 timer | Punkt 2 |
-| TL-16 | Personen står i lista, men er ute av prosjektet i medlemslisten løsningen har lagret | Ingenting vises, og ingenting kan sendes | DL-U17 punkt 1 og 6 |
+| TL-14 | Klokka 10.05 svarer Catenda for alle teamene unntatt ett. Personen er i et team Catenda svarte for, eller i teamet uten svar | Svaret fra klokka 10.05 gjelder straks: En som er fjernet, mister tilgangen. For teamet uten svar gjelder svaret fra klokka 10.00. Lista regnes som hentet klokka 10.00 | Punkt 1 og 2, DL-U17 punkt 6. Lesning |
+| TL-22 | Personen flyttes klokka 10.01 fra et team hos totalentreprenøren som ikke svarer, til et hos byggherren som svarer klokka 10.05 | Står på begge sider, så det er stengt som i TL-09 til begge teamene har svart | Punkt 1, DL-U4. Lesning |
+| TL-15 | Ett av teamene er slettet i Catenda | **Åpen**. Etter ordlyden stenges alle etter 72 timer | Punkt 2 |
+| TL-16 | Personen står i lista, men er ute av prosjektet i medlemslisten løsningen har lagret | Ingenting vises, og ingenting kan sendes | DL-U17 punkt 1 og 6. Lesning |
 | TL-17 | Bare medlemslisten kan ikke hentes | Som ellers | DL-U17 punkt 8 |
-| TL-18 | Personen har leserolle | Leser som før, også når lista er eldre enn 72 timer | DL-U17 punkt 1. Lesning |
+| TL-18 | Personen har leserolle | Leser som før til lista er eldre enn 72 timer. Om det så stenges, er **åpent**. Etter ordlyden i punkt 2 stenges det | Punkt 2, DL-U17 punkt 1 |
 | TL-19 | Koblingen til Catenda-prosjektet endres | Stengt til en ny liste er hentet fra det koblede prosjektet | DL-U17 punkt 9. At det gjelder lista over teamene, er en lesning |
 | TL-20 | Kontrakten er inaktiv, og Catenda svarer ikke | Sakene kan leses, og et innlegg som bestrider en opplysning, kan sendes. Ikke noe annet | Punkt 1, DL-U17 punkt 10 |
 | TL-21 | Godkjenneren godkjente svaret klokka 10.00 og fjernes klokka 10.01 | Svaret er sendt og står | GFK-U7, DL-U17 punkt 6 |
