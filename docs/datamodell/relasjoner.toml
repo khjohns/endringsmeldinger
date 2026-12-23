@@ -850,6 +850,16 @@ funn = []
 belegg = "L 13.11: migrasjonen. K 13.11: `server/tester/kontraktsfrister.test.ts`."
 
 [[relasjon]]
+fra = "koe.dagmulktsats.prosjekt_id"
+til = "koe.projects.id"
+art = "fremmednøkkel"
+antall = "mange til én"
+beskrivelse = """
+Prosjektet satsen gjelder i, med høyst én rad for hver type frist (GFK-U29, #3248)."""
+funn = []
+belegg = "L 22.12: migrasjonen. K 22.12: `server/tester/registrering.test.ts`."
+
+[[relasjon]]
 fra = "koe.kontraktssum.prosjekt_id"
 til = "koe.projects.id"
 art = "fremmednøkkel"

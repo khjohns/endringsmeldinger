@@ -273,6 +273,26 @@
      }
     ]
    },
+   "koe.dagmulktsats": {
+    "kolonner": [
+     ["prosjekt_id", "nvarchar(100)", "NOT NULL"],
+     ["fristtype", "nvarchar(20)", "NOT NULL"],
+     ["promille", "decimal(9,4)", "NULL"],
+     ["minstebeloep", "decimal(15,2)", "NULL"],
+     ["beloep_per_dag", "decimal(15,2)", "NULL"]
+    ],
+    "primærnøkkel": ["prosjekt_id", "fristtype"],
+    "unike": [],
+    "unike_indekser": [],
+    "fremmednøkler": [
+     {
+      "kolonner": ["prosjekt_id"],
+      "til": "koe.projects",
+      "til_kolonner": ["id"],
+      "ved_sletting": "NO ACTION"
+     }
+    ]
+   },
    "koe.entra_tenant": {
     "kolonner": [
      ["tenant_id", "uniqueidentifier", "NOT NULL"],
@@ -640,11 +660,8 @@
      ["navn", "nvarchar(200)", "NOT NULL"],
      ["dato", "date", "NOT NULL"],
      ["dagmulktbelagt", "bit", "NOT NULL"],
-     ["satsgrunnlag", "nvarchar(20)", "NULL"],
-     ["promille", "decimal(9,4)", "NULL"],
-     ["minstebeloep", "decimal(15,2)", "NULL"],
      ["delens_verdi", "decimal(15,2)", "NULL"],
-     ["beloep_per_dag", "decimal(15,2)", "NULL"]
+     ["fristtype", "nvarchar(20)", "NOT NULL"]
     ],
     "primærnøkkel": ["prosjekt_id", "frist_id"],
     "unike": [
