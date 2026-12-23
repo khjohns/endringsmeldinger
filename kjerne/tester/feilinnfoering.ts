@@ -4668,9 +4668,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en handling mot et krav, svar eller varsel får et annet spor enn elementet (#1713)',
     fil: `${K}/kommandoer/handlinger.ts`,
-    endringer: [
-      ['      if (e) sporet.set(e.id, spor);', "      if (e) sporet.set(e.id, 'vederlag');"],
-    ],
+    endringer: [['      sporet.set(e.id, spor);', "      sporet.set(e.id, 'vederlag');"]],
     mal: ['et element som viser til svaret utenfor rekken, får sporet til svaret'],
   },
   {
@@ -5998,7 +5996,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F769',
     feilklasse: 'et varsel står når sporet har et krav (MM-U38, #2277)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['  u.spor[spor].gjeldendeKrav === null &&\n  harVarsel', '  harVarsel']],
+    endringer: [
+      [
+        '  u.spor[spor].gjeldendeKrav === null &&\n  !kravetErTrukketForSeg',
+        '  !kravetErTrukketForSeg',
+      ],
+    ],
     mal: ['et krav er ikke et varsel uten krav'],
   },
   {
@@ -12758,6 +12761,22 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [['  return fraLoesningen && avsluttetAvTe(u)', '  return false as boolean']],
     mal: ['SL-01, SL-02, SL-05, SL-07'],
+  },
+  {
+    id: 'F3324i',
+    feilklasse:
+      'et trukket krav vises ikke som trukket når varselet står (KA-U51 punkt 2, OV-U144)',
+    fil: `${K}/utledning/slikdenvises.ts`,
+    endringer: [['  if (erKravspor(spor) && kravetErTrukketForSeg(u, spor)) return true;\n', '']],
+    mal: ['et trukket fristkrav vises som trukket når varselet etter punkt 33.4 står'],
+  },
+  {
+    id: 'F3324j',
+    feilklasse:
+      'det første av to varsler etter samme bestemmelse som er falt bort, forsvinner (OV-U144 punkt 5)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [['      if (forrige) s.tidligereVarsler.push(forrige);\n', '']],
+    mal: ['hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort'],
   },
 ];
 /** En kopi av arbeidstreet. */

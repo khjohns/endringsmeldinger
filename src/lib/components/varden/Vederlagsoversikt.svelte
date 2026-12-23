@@ -10,7 +10,6 @@
     avsluttetAvTeFoer,
     brevtraaden,
     beggeDelene,
-    slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
@@ -67,8 +66,6 @@
     varselblokk,
     forslag,
   }: Sideprops = $props();
-  /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
-  const saken = $derived(slikDenVises(u));
 
   const alle = $derived(brevene(u));
   const traad = $derived(brevITraaden(alle, 'vederlag'));
