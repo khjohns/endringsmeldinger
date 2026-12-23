@@ -40,7 +40,8 @@
  *   eller en metode som en subklasse overstyrer, når subklassen er deklarert i en
  *   fil som har lov.
  * - `pdf-lib` og `@pdf-lib/fontkit` importeres bare i `brevpdf.ts`, som lager PDF-en
- *   av brevet med skriften bygd inn (#371, #799).
+ *   av brevet med skriften bygd inn (#371, #799), og `pdf-lib` også i `pdfa.ts`, som
+ *   merker den som PDF/A (#3318).
  * - `fflate` importeres bare i `xlsx.ts`, som pakker Excel-fila, og i leseren testene bruker (#3099).
  *
  * - Alderen på medlemslisten røper om et prosjekt er koblet og når listen ble
@@ -142,6 +143,7 @@ export function forbudteImporter(fil: string, kilde: string): string[] {
         PAKKER.has(i) ||
         (i === 'mssql' && datalaget(fil)) ||
         (PDF.has(i) && relative(SERVER, fil) === 'brevpdf.ts') ||
+        (i === 'pdf-lib' && relative(SERVER, fil) === 'pdfa.ts') ||
         (OIDC.has(i) &&
           ['entra.ts', 'tester/entra.test.ts'].includes(
             relative(SERVER, fil).split(sep).join('/')
@@ -591,6 +593,7 @@ describe('grensene rundt TS-serveren', () => {
     ["const sql = require('mssql');", 'tester/register.test.ts'],
     ["import { PDFDocument } from 'pdf-lib';", 'levering.ts'],
     ["import fontkit from '@pdf-lib/fontkit';", 'jobber.ts'],
+    ["import fontkit from '@pdf-lib/fontkit';", 'pdfa.ts'],
     ["import { zipSync } from 'fflate';", 'rapport.ts'],
     ["import pg from 'pg';", 'lager.ts'],
     ["import type { Pool } from 'pg';", 'app.ts'],
