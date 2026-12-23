@@ -44,7 +44,7 @@
     gap: var(--spacing-3);
     padding: var(--spacing-3) var(--spacing-4);
     border-left: 3px solid var(--ink);
-    background: var(--surface-inset);
+    background: var(--meldingsflate, var(--surface-inset));
     color: var(--ink);
     font-size: 14px;
   }
