@@ -4,7 +4,7 @@ import { KORRESPONDANSETYPEN, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Korrespondansetype } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, GRENSEN_FOR_VEDLEGG, brevref, brevrefStor } from './felles';
-import { dato, punkt, haerdet } from './format';
+import { dato, punkt, haerdet, oppramset } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
 import { SKJEMA, VARSELNAVNET } from './svaret';
@@ -108,6 +108,9 @@ export const KRAVSKJEMA = haerdet({
   /** Utkastet når et annet krav er blitt gjeldende mens det sto (svaret på spørsmål 53 i #1065). */
   oppdatertMed: (brev: Brevref) =>
     `Utkastet er oppdatert med kravet i ${brevref(brev)}. Det du selv har skrevet eller endret, står.`,
+  /** Postene og fristene kravet i brevet ikke har (svaret 23.12 i #3342). */
+  staarEndret: (brev: Brevref, poster: string[]) =>
+    `${stor(oppramset(poster))} er ikke med i kravet i ${brevref(brev)}, men står i utkastet fordi du har endret ${poster.length > 1 ? 'dem' : 'den'}.`,
   // OV-U118 og OV-U119: et krav lagt til, sendt før det siste kravet i saken.
   eldre: (forrige: Brevref | null, sendt: string) =>
     forrige
@@ -116,10 +119,12 @@ export const KRAVSKJEMA = haerdet({
   sammeKravpost: 'Er dette en kravpost i et annet krav i saken?',
   sammeKravpostHjelp: 'Da får den samme betegnelse, og byggherren ser at det er samme kravpost.',
   sammeNy: 'Nei, en ny kravpost',
+  nyttNavn: (post: string) => `Kravposten heter nå ${post}.`,
   sammeSom: (post: string, beskrivelse: string) => `Ja, ${post} · ${beskrivelse}`,
   // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U106, OV-U115 punkt 3).
   saerskilt: 'Særskilt vederlagsjustering',
   saerskiltKort: 'Særskilt',
+  saerskiltBestemt: 'den særskilte vederlagsjusteringen',
   saerskiltHjemmel: ['34.1.3 annet ledd'],
   saerskiltIntro:
     'Økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid.',
@@ -158,7 +163,7 @@ export const KRAVSKJEMA = haerdet({
     // Datoen heter etter det som skjer: varselet er ikke sendt før brevet sendes (språkfila).
     varsles: 'Varsles',
   },
-  virkningVarselet: 'Kravet tapes hvis varselet kommer for sent.',
+  virkningVarselet: 'Kravet kan tapes hvis varselet kommer for sent.',
   utenKravpost: (hjemmel: string) =>
     `Saken har et varsel etter ${punkt(hjemmel)} som ingen kravpost viser til.`,
   seVarselet: (post: string) => `Se på varselet for ${post}`,

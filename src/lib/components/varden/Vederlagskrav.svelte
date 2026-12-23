@@ -131,7 +131,7 @@
     type Oppgjoersvalg,
     type Varselvalg,
   } from './vederlagskrav';
-  import { oppdatertVederlagskrav } from './oppdatertkrav';
+  import { fjernetFraUtkastet, oppdatertVederlagskrav } from './oppdatertkrav';
 
   let {
     kjernesak,
@@ -317,8 +317,11 @@
   );
   let aapentVarsel = $state<string | null>(null);
 
+  /** Kravposten der svaret på om den er samme kravpost, sist ga den en annen betegnelse. */
+  let byttet = $state<string | null>(null);
   async function aapne(p: Kravpostvalg, felt = 'beskrivelse') {
     aapen = p.noekkel;
+    byttet = null;
     await fokuser(() => document.getElementById(id(`${felt}-${p.noekkel}`)));
   }
   async function lukk(p: Kravpostvalg) {
@@ -338,6 +341,7 @@
   async function fjernNy(p: Kravpostvalg) {
     if (!lagtTil) fjernVarselvalget(v, p.noekkel);
     v.poster = v.poster.filter((q) => q !== p);
+    fjernetFraUtkastet(v, p.id);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
@@ -375,6 +379,7 @@
   async function fjernSaerskilt() {
     if (!lagtTil) fjernVarselvalget(v, '34.1.3');
     v.saerskilt = null;
+    fjernetFraUtkastet(v, SAERSKILT);
     saerskiltAapen = false;
     await fokuser(() => document.getElementById(id('legg-til-saerskilt')));
   }
@@ -867,10 +872,15 @@
             if (!q && foer && p.beskrivelse === foer.beskrivelse) p.beskrivelse = '';
             p.id = q?.id ?? null;
             p.betegnelse = q?.betegnelse ?? null;
+            byttet = n;
             if (q && !p.beskrivelse.trim()) p.beskrivelse = q.beskrivelse;
           }
         }
       />
+      <!-- Overskriften over spørsmålet bytter betegnelse, og det leses opp her. -->
+      <p class="visually-hidden" aria-live="polite">
+        {byttet === n ? KRAVSKJEMA.nyttNavn(navnet(p)) : ''}
+      </p>
     {/if}
     <Linjefelt
       id={id(`beskrivelse-${n}`)}
@@ -1276,6 +1286,11 @@
         : null}
   {lagtTil}
   oppdatertMed={brevMed(u.spor.vederlag.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
+  staarEndret={(v.staar ?? []).flatMap((x) => {
+    if (x === SAERSKILT) return [KRAVSKJEMA.saerskiltBestemt];
+    const p = v.poster.find((q) => q.id === x);
+    return p ? [navnet(p)] : [];
+  })}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}

@@ -457,7 +457,7 @@ describe('kravet lagt til (OV-U80, OV-U98)', () => {
     );
     expect(datoene.getByText('Varslet')).toBeTruthy();
     expect(datoene.getByText('Tid brukt').nextElementSibling).toHaveTextContent('15 kalenderdager');
-    expect(within(rad).queryByText('Kravet tapes hvis varselet kommer for sent.')).toBeNull();
+    expect(within(rad).queryByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeNull();
     expect(screen.queryByText('I dag når du sender')).toBeNull();
     expect(screen.getByText('Kravet ble sendt')).toBeTruthy();
   });

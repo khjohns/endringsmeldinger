@@ -759,6 +759,7 @@
           <Varselstandpunkt
             varselId={`${uid}-varsel`}
             justeringId={`${uid}-justering`}
+            overskrift={`${uid}-sp-varsel`}
             hjemmel="33.4"
             foer={{ iTide: false, brev: innsigelsesbrevet, ikkeGitt: false }}
             bind:varsletITide={valg.varselITide}

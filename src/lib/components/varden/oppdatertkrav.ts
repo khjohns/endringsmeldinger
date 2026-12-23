@@ -8,7 +8,12 @@ import type { Krav, Kravspor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
 import { valgFraKravet as fristeneFra, type Fristkravvalg, type Fristpostvalg } from './fristkrav';
-import { valgFraKravet as postene, type Kravpostvalg, type Kravvalg } from './vederlagskrav';
+import {
+  SAERSKILT,
+  valgFraKravet as postene,
+  type Kravpostvalg,
+  type Kravvalg,
+} from './vederlagskrav';
 
 /** Kravet utkastet er fylt ut fra, og kravet det sist fulgte med til. */
 export interface Kravgrunnlag {
@@ -16,6 +21,8 @@ export interface Kravgrunnlag {
   bygger: string | null;
   /** Kravet utkastet er oppdatert med etterpå. */
   oppdatertMed?: string;
+  /** Postene og fristene det kravet ikke har, og som står fordi TE har endret dem. */
+  staar?: string[];
 }
 
 const lik = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -129,24 +136,40 @@ function oppdater<V extends Kravgrunnlag>(
   spor: Kravspor,
   eldre: Eldrekrav | null,
   fra: (krav: Krav | null) => V,
-  flettet: (v: V, foer: V, naa: V) => V
+  flettet: (v: V, foer: V, naa: V) => V,
+  idene: (v: V) => string[]
 ): V {
   const naa = utgangspunktet(u, spor, eldre);
   // Er kravet trukket uten et nytt, står utkastet.
   if ((naa?.id ?? null) === v.bygger || (!naa && !eldre)) return v;
   const { krav, kravUtenforRekken } = u.spor[spor];
   const foer = [...krav, ...kravUtenforRekken].find((k) => k.id === v.bygger) ?? null;
+  const [foerValg, naaValg] = [fra(foer), fra(naa)];
+  const ny = flettet(v, foerValg, naaValg);
+  const fraFoer = [...idene(foerValg), ...(v.staar ?? [])];
   return {
-    ...flettet(v, fra(foer), fra(naa)),
+    ...ny,
     bygger: naa?.id ?? null,
     oppdatertMed: naa?.id,
+    staar: idene(ny).filter((id) => fraFoer.includes(id) && !idene(naaValg).includes(id)),
   };
 }
 
+const idene = (poster: readonly { id: string | null }[]) =>
+  poster.flatMap((p) => (p.id === null ? [] : [p.id]));
+
 export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekrav | null = null) =>
-  oppdater(v, u, 'vederlag', eldre, postene, vederlaget);
+  oppdater(v, u, 'vederlag', eldre, postene, vederlaget, (x) => [
+    ...idene(x.poster),
+    ...(x.saerskilt ? [SAERSKILT] : []),
+  ]);
 export const oppdatertFristkrav = (
   v: Fristkravvalg,
   u: Utledning,
   eldre: Eldrekrav | null = null
-) => oppdater(v, u, 'frist', eldre, fristeneFra, fristkravet);
+) => oppdater(v, u, 'frist', eldre, fristeneFra, fristkravet, (x) => idene(x.frister));
+
+/** TE har fjernet posten. Tas den med igjen, står den ikke lenger fordi TE har endret den. */
+export function fjernetFraUtkastet(v: Kravgrunnlag, id: string | null) {
+  v.staar = v.staar?.filter((x) => x !== id);
+}

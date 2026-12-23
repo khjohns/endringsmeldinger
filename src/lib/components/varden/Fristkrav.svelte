@@ -56,7 +56,7 @@
     type Fristkravvalg,
     type Fristpostvalg,
   } from './fristkrav';
-  import { oppdatertFristkrav } from './oppdatertkrav';
+  import { fjernetFraUtkastet, oppdatertFristkrav } from './oppdatertkrav';
   import {
     gjeldendeFrist,
     kravetOgSvaretIFristen,
@@ -159,6 +159,9 @@
       }
     }
   });
+  /** Bare en frist i forrige versjon kan trekkes. En annen fjernes fra utkastet. */
+  const iForrige = (p: Fristpostvalg) =>
+    utgangspunkt !== null && innholdIFristen(utgangspunkt).frister.some((f) => f.id === p.id);
   // En frist som var registrert i forrige versjon, er fast. En som ikke var det, kan byttes med en
   // frist i fristtabellen (`fristeneStrider` i kjernen).
   const fastFrist = (p: Fristpostvalg) =>
@@ -220,16 +223,26 @@
       : (kjernesak.tilbudte.find((h) => h.type === 'svare_paa_foresporsel')?.gjelder ?? null)
   );
   const foresporselsbrev = $derived(foresporsel ? brevMedUtsagn(u, foresporsel) : null);
-  /** Varselet alene, svaret etter punkt 33.6.2 annet ledd b, eller kravet med dagene. */
+  /**
+   * Varselet alene, svaret etter punkt 33.6.2 annet ledd b, eller kravet med dagene. Før TE har
+   * svart på om dagene kan beregnes, er skjemaet `ubesvart` og viser bare spørsmålet (#3338).
+   */
   const modus = $derived(
-    v.hva === 'varsel' ? 'varsel' : foresporselsbrev && v.bokstav === 'b' ? 'svar' : 'krav'
+    v.hva === 'varsel'
+      ? 'varsel'
+      : !foresporselsbrev || v.bokstav === 'a'
+        ? 'krav'
+        : v.bokstav === 'b'
+          ? 'svar'
+          : 'ubesvart'
   );
   const varsel = $derived(modus === 'varsel');
   const bokstavB = $derived(modus === 'svar');
+  const medDagene = $derived(modus === 'krav');
   // Varselet alene registreres bare når kjernen tilbyr det (VS-U16). I kravet kan varselet gitt
   // før, utenfor løsningen, oppgis når saken ikke har et (U-6, OV-U5).
   const utenfor = $derived(
-    !lagtTil && (varsel ? kanRegistrere : !varselbrev && !bokstavB) ? v.utenfor : null
+    !lagtTil && (varsel ? kanRegistrere : !varselbrev && medDagene) ? v.utenfor : null
   );
   const registreres = $derived(varsel && utenfor !== null);
 
@@ -273,7 +286,7 @@
   const vedleggLagtTil = $derived(vedleggskart(lagtTil?.vedlegg ?? []));
   const kommando = $derived(fristkravet(gjeldende, foresporsel));
   // LV-U74: forbeholdet står sist i kravet. Et krav lagt til har ikke noe forbehold (OV-U80).
-  const medForbehold = $derived(!varsel && !bokstavB && !lagtTil);
+  const medForbehold = $derived(medDagene && !lagtTil);
   const vedlegg = $derived(vedleggIFristkravet(gjeldende));
   const foersteMangel = $derived(mangler[0]);
   /**
@@ -285,13 +298,15 @@
   const ventendePunkt = $derived(
     !foersteMangel
       ? undefined
-      : foersteMangel.felt === id('grunn-b')
-        ? 'grunn-b'
-        : foersteMangel.felt === id('begrunnelse')
-          ? 'begrunnelse'
-          : foersteMangel.post || foersteMangel.felt === id('legg-til')
-            ? 'frister'
-            : '33.4'
+      : foersteMangel.felt === id('bokstav')
+        ? 'bokstav'
+        : foersteMangel.felt === id('grunn-b')
+          ? 'grunn-b'
+          : foersteMangel.felt === id('begrunnelse')
+            ? 'begrunnelse'
+            : foersteMangel.post || foersteMangel.felt === id('legg-til')
+              ? 'frister'
+              : '33.4'
   );
   const flyt = sendeflyt(() => kjernesak, id('hindring'));
   const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
@@ -324,9 +339,19 @@
     return d === undefined ? FRISTKRAV.dagerMangler : dager(d);
   };
   const skjemapunkter = $derived([
+    ...(modus === 'ubesvart'
+      ? [
+          {
+            punkt: 'bokstav',
+            navn: FRISTKRAV.kanBeregne,
+            aktiv: true,
+            linjer: [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
+          },
+        ]
+      : []),
     // Skjemaets rekkefølge, uten brevets numre: fristene, varselet og begrunnelsen (U-6 og U-8 i
     // BF-20). Svaret etter bokstav b har varselet før grunnen.
-    ...(!varsel && !bokstavB
+    ...(medDagene
       ? [
           {
             punkt: 'frister',
@@ -337,7 +362,7 @@
           },
         ]
       : []),
-    ...(!lagtTil && (!bokstavB || varselbrev)
+    ...(!lagtTil && (varsel || medDagene || varselbrev)
       ? [
           {
             punkt: '33.4',
@@ -368,7 +393,7 @@
           },
         ]
       : []),
-    ...(!varsel && !bokstavB && !lagtTil
+    ...(medDagene && !lagtTil
       ? [
           {
             punkt: 'begrunnelse',
@@ -395,7 +420,8 @@
   ]);
   // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet,
   // og en frist til raden (#2944).
-  const anker = (punkt: string) => id(punkt === '33.4' ? 'sp-varsel' : `sp-${punkt}`);
+  const anker = (punkt: string) =>
+    id(punkt === '33.4' ? 'sp-varsel' : punkt === 'bokstav' ? punkt : `sp-${punkt}`);
   const panelet = $derived(
     skjemapunkter.map((p) => ({
       id: anker(p.punkt),
@@ -527,6 +553,7 @@
   async function fjern(p: Fristpostvalg) {
     const i = v.frister.indexOf(p);
     v.frister.splice(i, 1);
+    fjernetFraUtkastet(v, p.id);
     aapen = null;
     await fokuser(() => document.getElementById(id('legg-til')));
   }
@@ -780,7 +807,7 @@
       )}
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(p)}>{FRISTKRAV.ferdig}</Knapp>
-        {#if p.id !== null}
+        {#if iForrige(p)}
           <Knapp variant="lenke" iFlukt dempet onclick={() => trekk(p)}
             >{FRISTKRAV.trekkTekst}</Knapp
           >
@@ -853,7 +880,7 @@
 
 <Brevskjema
   id={id('tittel')}
-  tittel={modus === 'krav' ? KRAVTITTEL.frist : FRISTKRAV.titler[modus]}
+  tittel={modus === 'krav' || modus === 'ubesvart' ? KRAVTITTEL.frist : FRISTKRAV.titler[modus]}
   {kjernesak}
   {u}
   avsender="TE"
@@ -875,6 +902,12 @@
   oppdatertMed={varsel
     ? null
     : brevMed(u.spor.frist.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
+  staarEndret={(v.staar ?? []).flatMap((x) => {
+    const p = v.frister.find((q) => q.id === x);
+    if (!p) return [];
+    const d = delene(p);
+    return [d.navn ? FRISTKRAV.omtale(d.nummer, d.navn) : navnet(p)];
+  })}
   avbrudd={onavbrudd ? { hva: 'krav', leggTil: onavbrudd } : null}
   part={kjernesak.part}
   {onendre}
@@ -928,12 +961,19 @@
         spoersmaal={FRISTKRAV.kanBeregne}
         hjemmel={['33.6.2 annet ledd']}
         valg={FRISTKRAV.bokstavValg}
-        bind:verdi={() => v.bokstav, (x) => (v.bokstav = x ?? 'a')}
+        bind:verdi={
+          () => v.bokstav,
+          (x) => {
+            if (v.bokstav === null) flyt.nullstillForsoeket();
+            v.bokstav = x;
+          }
+        }
+        feil={feil('bokstav')}
       />
     </Spoersmaal>
   {/if}
 
-  {#if !varsel && !bokstavB}
+  {#if medDagene}
     <Spoersmaal
       id={id('sp-frister')}
       tittel={FRISTKRAV.fristerTittel}
@@ -973,7 +1013,7 @@
     </Spoersmaal>
   {/if}
 
-  {#if !lagtTil && (!bokstavB || varselbrev)}
+  {#if !lagtTil && (varsel || medDagene || varselbrev)}
     <Spoersmaal
       id={id('sp-varsel')}
       tittel={FRISTKRAV.varselTittel}
@@ -1063,7 +1103,7 @@
     </Spoersmaal>
   {/if}
 
-  {#if !varsel && !bokstavB}
+  {#if medDagene}
     {#if kommandoLagtTil}
       <Lagttilmerknader
         {kjernesak}

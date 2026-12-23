@@ -46,6 +46,7 @@
     sendes = true,
     lagtTil = null,
     oppdatertMed = null,
+    staarEndret = [],
     avbrudd = null,
     part = null,
     onendre = () => {},
@@ -79,6 +80,8 @@
     lagtTil?: Korrespondansevalg | null;
     /** Brevet med kravet utkastet er oppdatert med (`oppdatertkrav.ts`), eller `null`. */
     oppdatertMed?: Brevet | null;
+    /** Postene og fristene det brevet ikke har, og som står fordi TE har endret dem. */
+    staarEndret?: string[];
     /** U-9 i BF-49: spørsmålet når skjemaet for kravet eller svaret lagt til lukkes. */
     avbrudd?: ComponentProps<typeof Forkastutkast>['avbrudd'];
     part?: Part | null;
@@ -188,7 +191,10 @@
           <Lagttillinje {part} valg={lagtTil} {onendre} />
         {/if}
         {#if oppdatertMed}
-          <Melding art="info" levende={false}>{KRAVSKJEMA.oppdatertMed(oppdatertMed)}</Melding>
+          <Melding art="info" levende={false}>
+            {KRAVSKJEMA.oppdatertMed(oppdatertMed)}
+            {staarEndret.length ? KRAVSKJEMA.staarEndret(oppdatertMed, staarEndret) : ''}
+          </Melding>
         {/if}
         {#if knapp && flyt.forsoekt && mangler.length}
           <Manglene

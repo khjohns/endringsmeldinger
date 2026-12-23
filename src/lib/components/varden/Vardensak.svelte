@@ -1150,6 +1150,12 @@
   const aktivtSkjema = $derived(skjemalista.find((s) => s.vises(arbeid))?.skjema ?? null);
   /** Et utkast vises på oversikten bare når skjemaet for det kan åpnes nå. */
   const kanAapnes = (utkast: Skjemaarbeid) => skjemalista.some((s) => s.vises(utkast));
+  /** Partens egne utkast først, så korrespondansen og det som legges til fra den. */
+  const utkasterekka = $derived.by(() => {
+    const fraKorrespondanse = (a: Skjemaarbeid) => a.art === 'korrespondanse' || erLagtTil(a);
+    const kort = utkastArbeid[valgt].filter(kanAapnes);
+    return [...kort.filter((a) => !fraKorrespondanse(a)), ...kort.filter(fraKorrespondanse)];
+  });
   /**
    * Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`), så utkastet står bare med
    * valget om å forkaste det (#2104).
@@ -1869,7 +1875,7 @@
 {/snippet}
 
 {#snippet utkastkortene()}
-  {#each utkastArbeid[valgt].filter(kanAapnes) as utkast (utkastnoekkel(utkast))}
+  {#each utkasterekka as utkast (utkastnoekkel(utkast))}
     <section class="utkastkort" aria-label={SAKEN.utkast}>
       <h2 id={`${uid}-utkast-${utkastnoekkel(utkast)}`}>{utkasttittel(utkast)}</h2>
       <Knapp
