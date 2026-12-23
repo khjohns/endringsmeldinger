@@ -108,6 +108,9 @@ Kjernen har to måter å bygge en sak i minnet på (#2121). Velg etter hva teste
 - **Én kommando, avvisningen av den eller teksten i det frosne brevet**: `sak()` i
   `kjerne/tester/brevsak.ts`, med kommandoene og tekstene som står der.
 
+Prøv en regel gjennom kommandoen, ikke bare utregningen. Prøv en tekst i brevet mot hele
+setningen, ikke et ord i den.
+
 Lag ikke en tredje. En ny test står i fila for temaet sitt, og et nytt tema får en egen fil i
 stedet for å gjøre en annen stor.
 
