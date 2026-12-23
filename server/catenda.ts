@@ -463,14 +463,22 @@ export class CatendaOAuth {
     return normaliserMedlemmer(await this.samling(sti, token, { userType: 'user' }));
   }
 
+  /** Subjektene i teamet, eller `null` når Catenda ikke finner det (404). */
   async teammedlemmer(
     catendaProsjektId: string,
     teamId: string,
     token: string
-  ): Promise<Set<string>> {
+  ): Promise<Set<string> | null> {
     const sti = `/v2/projects/${kravId(catendaProsjektId)}/teams/${kravId(teamId)}/members`;
     const subjekter = new Set<string>();
-    for (const rad of await this.samling(sti, token)) {
+    let rader: Rad[];
+    try {
+      rader = await this.samling(sti, token);
+    } catch (feil) {
+      if (feil instanceof CatendaAvvisning && feil.status === 404) return null;
+      throw feil;
+    }
+    for (const rad of rader) {
       const subjekt = individueltSubjekt(rad.user);
       if (!subjekt) throw new CatendaUtilgjengelig('Forventet individuelle teammedlemmer');
       subjekter.add(subjekt);

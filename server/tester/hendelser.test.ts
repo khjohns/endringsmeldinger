@@ -48,7 +48,14 @@ import { lesJournal } from '../lager.ts';
 import { FORSOEK_VED_UAVKLART, hentemerke, synkroniserMedlemskap } from '../medlemskap.ts';
 import { avvisning, basensKlokkeEtter, nyeHentemerker } from './sqlserver_migrert.ts';
 import { mottaHendelse } from '../webhook.ts';
-import { catendaFra, lagOppsett, rydd, somJobbkjoerer, type Oppsett } from './testbase.ts';
+import {
+  catendaFra,
+  glemTeamlista,
+  lagOppsett,
+  rydd,
+  somJobbkjoerer,
+  type Oppsett,
+} from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 const INTEGRASJONEN = randomUUID().replaceAll('-', '');
@@ -616,6 +623,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       { sak_id: foerste.sakId, catenda_board_id: board, catenda_topic_nummer: nummerFor(topic) },
     ]);
     // Kontrollsak: uten kvittering gir samme forfatter nå ingen side.
+    await glemTeamlista(o);
     const kontroll = await motta(kropp(randomUUID()));
     expect(await behandleEnHendelse(senere(2, utenTeam))).toBe(true);
     expect(await utfallFor(kontroll)).toEqual([expect.objectContaining({ utfall: 'ukjent_side' })]);
@@ -681,7 +689,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
         ];
       },
       teammedlemmer: async (c, team) => {
-        const medlemmer = await innboks.teammedlemmer(c, team);
+        const medlemmer = (await innboks.teammedlemmer(c, team))!;
         return team === catendaId(o.prosjekt.teTeam)
           ? new Set([...medlemmer, ...iTeTeamet])
           : medlemmer;
@@ -839,8 +847,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
         },
       },
     };
+    await glemTeamlista(o);
     expect(await behandleEnHendelse(nede)).toBe(true);
     expect(await sakerForTopic(topic)).toEqual([]);
+    await glemTeamlista(o);
     expect(await behandleEnHendelse(senere(1))).toBe(true);
     expect(await sakerForTopic(topic)).toHaveLength(1);
     expect(await behandleEnHendelse(senere(2))).toBe(false);
@@ -863,7 +873,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       ...avh,
       innboks: {
         ...innboks,
-        teammedlemmer: async () => {
+        topic: async () => {
           throw feil();
         },
       },
@@ -921,7 +931,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       ...avh,
       innboks: {
         ...innboks,
-        teammedlemmer: async () => {
+        topic: async () => {
           throw new TransaksjonAvbrutt('rullet tilbake', { cause: feilFraBasen(547) });
         },
       },

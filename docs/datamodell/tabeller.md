@@ -55,6 +55,10 @@ Hver tabell i appens databaser, og data som ligger utenfor dem. Feltene og typen
 | [`koe.prosjekt_med_saker`](#koeprosjekt_med_saker) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.sak_aapen`](#koesak_aapen) | SQL Server | avledet | i bruk | Nei | Nei |
 | [`koe.saksantall`](#koesaksantall) | SQL Server | teknisk | i bruk | Nei | Nei |
+| [`koe.teamliste`](#koeteamliste) | SQL Server | grunndata | i bruk | Nei | Ja |
+| [`koe.teammedlem`](#koeteammedlem) | SQL Server | grunndata | i bruk | Nei | Ja |
+| [`koe.teamhenting`](#koeteamhenting) | SQL Server | teknisk | i bruk | Nei | Nei |
+| [`koe.arbeidslease`](#koearbeidslease) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.webhookstatus`](#koewebhookstatus) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.skrivetidspunkt`](#koeskrivetidspunkt) | SQL Server | teknisk | i bruk | Nei | Nei |
 | [`koe.toemmingsvern`](#koetoemmingsvern) | SQL Server | teknisk | i bruk | Nei | Nei |
@@ -109,7 +113,7 @@ Entreprisekontraktene (BF-54, D-1). `id` er prosjektgrensen i alle tabellene med
 | Status | uavklart |
 | Hvor fra appen lagres og redigeres | Driften registrerer prosjektet med skriptet `server/driftsskript.ts`, som kaller `koe_drift.registrer_prosjekt`; bare `koe_driftsrolle` kan kjøre den (F-1, #820). En ny registrering skriver over navnet og beskrivelsen, men endrer ikke virksomheten eller om kontrakten er aktiv. Det siste gjør bare `koe_drift.sett_kontrakt_aktiv`, kalt fra `server/kontraktsstatus.ts` (DL-U20, #3233). Skriptet sier fra når `--organisasjon` er en annen (#836). Prosedyren kan ta imot prosjektet kontrakten hører til, og `koe_drift.flytt_kontrakt` bytter det. Skriptet bruker ikke dem ennå (#3245). |
 | Data fra Catenda | Nei. Navnet oppgis av driften med `--navn` til `server/driftsskript.ts`. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (id). Viser til: samleprosjekt_id → koe.samleprosjekt.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.dagmulktsats.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.saksantall.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.webhookstatus.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (id). Viser til: samleprosjekt_id → koe.samleprosjekt.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.app_membership_absences.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_membership_sync.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.app_project_memberships.project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_contract_teams.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.catenda_project_configs.internal_project_id (fremmednøkkel, ON DELETE NO ACTION); koe.dagmulktsats.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsfrist.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktsparter.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.kontraktssum.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_brev.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.prosjekt_med_saker.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_kode.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.sak_metadata.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.saksantall.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.teamhenting.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.teamliste.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.tilgangslogg.prosjekt_id (uten fremmednøkkel); koe.vedlegg_uten_sak.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION); koe.webhookstatus.prosjekt_id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei |
 | Personopplysninger | Ingen kjente. |
 | Skrives av | database/migrasjoner/20261222190000_leste_kontraktsteam.sql (`koe_drift.registrer_prosjekt`, kalt fra `server/registrering.ts` gjennom `registrer_kontrakt`); database/migrasjoner/20261222170000_kontraktsforkortelse.sql (`koe_drift.rett_prosjektnavn`, kalt fra `server/registrering.ts`); database/migrasjoner/20261222150000_inaktiv_kontrakt.sql (`koe_drift.sett_kontrakt_aktiv`); database/migrasjoner/20261222100000_samleprosjekt.sql (`koe_drift.flytt_kontrakt`) |
@@ -146,13 +150,13 @@ Medlemskapet i et prosjekt, fra Catenda. Leserollen er `viewer_override`. `serve
 | Relasjoner | Nøkler: primærnøkkel (project_id, user_id); unik (project_id, catenda_subject). Viser til: project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION); user_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ikke kontrollert |
 | Personopplysninger | Visningsnavn. E-posten lagres ikke (#3372). |
-| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, innført i `20261016150000_deaktivering.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`); database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql (`koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts`) |
+| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261221120000_hentemerke_innlogging.sql (`koe_api.deaktiver_ved_innlogging`, innført i `20261016150000_deaktivering.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`); database/migrasjoner/20261208110000_aktivt_prosjekt_og_medlemskap.sql (`koe_api.sett_leserolle`, kalt fra `server/prosjekter.ts`) |
 | Funn | — |
 | Belegg | L 17.10: migrasjonen og søk i `server/`. K 17.10: `server/tester/medlemskap.test.ts` (DL-U10). |
 
 ### `koe.catenda_contract_teams`
 
-Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har `catenda_id()`-formen, som `aktor_team_id` i journalen. `server/autorisasjon.ts` leser prosjektets kontraktsteam med `koe_api.kontraktsteam`, bare for en aktør med aktivt medlemskap uten leserollen (#658).
+Kontraktssiden (TE eller BH) for hvert Catenda-team i et prosjekt. Teamet har `catenda_id()`-formen, som `aktor_team_id` i journalen. `server/teamliste.ts` leser prosjektets kontraktsteam med `koe_api.teamtilhoerighet`, for en part bare med aktivt medlemskap uten leserollen (#658).
 
 | Felt | Innhold |
 | --- | --- |
@@ -214,7 +218,7 @@ Når medlemslisten for prosjektet sist ble hentet, og fra hvilket Catenda-prosje
 | Relasjoner | Nøkler: primærnøkkel (project_id). Viser til: project_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, ved en ny synkronisering |
 | Personopplysninger | Ingen kjente. |
-| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261221120000_hentemerke_innlogging.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Skrives av | database/migrasjoner/20261223180000_fjern_epost.sql (`koe_api.synkroniser_medlemskap`, innført i `20261016140000_medlemskap.sql`, kalt fra `server/medlemskap.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
 | Funn | — |
 | Belegg | L 17.10: migrasjonen og `server/tester/medlemskap.test.ts`. K 17.10: DL-U10 i samme test. |
 
@@ -863,6 +867,74 @@ Hvor mange saker hver kontrakt har. En kontrakt uten saker har ingen rad. Radsik
 | Skrives av | database/migrasjoner/20261222120000_kontraktsoversikt.sql (triggeren `koe.sak_metadata_saksantall`) |
 | Funn | — |
 | Belegg | K 22.12: `server/tester/kontraktsoversikt.test.ts`. |
+
+### `koe.teamliste`
+
+Når Catenda sist svarte for hvert av kontraktsteamene, med hentemerkene fra `koe.hentemerke` før og etter hentingen (DL-U21, #3282). Svarene for teamene hentes hver for seg, og lista er like gammel som det eldste. Et eldre svar skriver ikke over et nyere. Er lista eldre enn 72 timer, er partene stengt ute. Endres koblingen til Catenda-prosjektet, slettes radene.
+
+| Felt | Innhold |
+| --- | --- |
+| Type | grunndata |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | `koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts` hvert femte minutt, og når en forespørsel trenger en nyere liste. Triggeren `koe.catenda_project_configs_kobling_endret` sletter radene. |
+| Data fra Catenda | Delvis. Teamet og tidspunktet for svaret; medlemmene står i `koe.teammedlem`. Dataflyt: fra Catenda i C22, C29 (arket Dataflyt). |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id, team_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.teammedlem.(prosjekt_id, team_id) (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | ja, ved en ny henting |
+| Personopplysninger | Ingen kjente. |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Funn | — |
+| Belegg | K 23.12: `server/tester/teamliste.test.ts`. |
+
+### `koe.teammedlem`
+
+Hvem som er i hvert kontraktsteam etter det siste svaret fra Catenda (DL-U21, #3282). `koe_api.teamtilhoerighet` avgjør av den hvilket team og hvilken side aktøren er på. Tilgangen krever fortsatt aktivt medlemskap i prosjektet. En godkjenner som står i et team for totalentreprenøren, avvises også uten medlemskap.
+
+| Felt | Innhold |
+| --- | --- |
+| Type | grunndata |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | `koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`. Triggeren `koe.catenda_project_configs_kobling_endret` sletter radene når koblingen endres. |
+| Data fra Catenda | Ja Dataflyt: fra Catenda i C22, C29 (arket Dataflyt). |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id, team_id, subjekt). Viser til: (prosjekt_id, team_id) → koe.teamliste.(prosjekt_id, team_id) (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | ja, ved en ny henting |
+| Personopplysninger | Catenda-ID-en til personen, som knyttes til brukeren gjennom `koe.app_identities`. Også for en som ikke har logget inn. ID-en slettes når personen ikke lenger er i teamet. |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Funn | — |
+| Belegg | K 23.12: `server/tester/teamliste.test.ts`. |
+
+### `koe.teamhenting`
+
+Når lista over teamene i prosjektet sist ble forsøkt hentet, om noen av teamene manglet svar, og om alle har svart siden koblingen til Catenda-prosjektet ble satt (DL-U21, #3282). Før det gjelder ikke lista. En henting som begynte før koblingen ble endret, skrives ikke (DL-U17 punkt 9).
+
+| Felt | Innhold |
+| --- | --- |
+| Type | teknisk |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | `koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`, og triggeren `koe.catenda_project_configs_kobling_endret`. |
+| Data fra Catenda | Delvis. Om Catenda svarte for alle teamene. Dataflyt: fra Catenda i C22, C29 (arket Dataflyt). |
+| Relasjoner | Nøkler: primærnøkkel (prosjekt_id). Viser til: prosjekt_id → koe.projects.id (fremmednøkkel, ON DELETE NO ACTION). |
+| Kan bygges opp igjen | ja, ved en ny henting |
+| Personopplysninger | Ingen kjente. |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`); database/migrasjoner/20261223200000_teamliste.sql (triggeren `koe.catenda_project_configs_kobling_endret`, innført i `20261017230000_koblingen.sql`) |
+| Funn | — |
+| Belegg | K 23.12: `server/tester/teamliste.test.ts`. |
+
+### `koe.arbeidslease`
+
+Leasen på en oppgave som ikke er en jobb i `koe.jobb`, så to instanser av serveren ikke gjør den samme (#3282). `oppgave` er `teamliste:` og prosjektet. Er leasen ute, kan en annen instans ta oppgaven.
+
+| Felt | Innhold |
+| --- | --- |
+| Type | teknisk |
+| Status | i bruk |
+| Hvor fra appen lagres og redigeres | `koe.ta_arbeidslease`, kalt fra `koe_api.neste_teamliste`. `koe_api.slipp_arbeidslease` sletter raden når oppgaven er gjort. |
+| Data fra Catenda | Nei Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
+| Relasjoner | Nøkler: primærnøkkel (oppgave); unik (lease). Ingen relasjoner til andre tabeller. |
+| Kan bygges opp igjen | ja. En tapt lease gjør at oppgaven kan tas på nytt. |
+| Personopplysninger | Ingen kjente. |
+| Skrives av | database/migrasjoner/20261223200000_teamliste.sql (`koe.ta_arbeidslease` og `koe_api.slipp_arbeidslease`, kalt fra `server/teamliste.ts`) |
+| Funn | — |
+| Belegg | K 23.12: `server/tester/teamliste.test.ts`. |
 
 ### `koe.webhookstatus`
 

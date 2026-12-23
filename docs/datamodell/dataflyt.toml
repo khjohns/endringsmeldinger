@@ -398,16 +398,18 @@ Om forfatteren er medlem av prosjektet, og navnet som sendes til
 
 [[flyt.steg]]
 fra = "catenda:team"
-til = ["appen"]
+til = ["koe.teamliste", "koe.teammedlem", "koe.teamhenting"]
 endepunkt = "GET /v2/projects/{catenda_project_id}/teams/{team_id}/members (sidevis), for hvert kontraktsteam"
 kode = [
     "server/jobber.ts:behandleEnHendelse",
     "server/hendelser.ts:behandle",
     "server/autorisasjon.ts:kontraktssideUtenSesjon",
-    "server/catenda.ts:innboksintegrasjon",
     "server/catenda.ts:CatendaOAuth",
+    "server/teamliste.ts:hentOgLagre",
 ]
-data = "Forfatterens side og team. Blir `aktor_rolle` og `aktor_team_id` i `sak_opprettet`."
+data = """
+Bare når forfatteren ikke står i den lagrede lista, eller lista må hentes på nytt (C29).
+Forfatterens side og team leses fra den, og blir `aktor_rolle` og `aktor_team_id` i `sak_opprettet`."""
 
 [[flyt.steg]]
 fra = "catenda:webhook"
@@ -444,6 +446,41 @@ kode = [
     "server/hendelser.ts:registrerForsoek",
 ]
 data = "Steget `behandling` og feilklassen med meldingen, når Catenda eller basen ikke svarte."
+
+[[flyt]]
+id = "C29"
+navn = "Lista over kontraktsteamene i TS-serveren"
+retning = "inn"
+utloses_av = "Løkka i `server/teamliste.ts` hvert femte minutt. En forespørsel henter lista selv når løkka ikke har gått, og når brukeren ikke står i den."
+beskrivelse = """
+Løsningen henter hvem som er i kontraktsteamene, og tilgangskontrollen bruker den siste
+lista, også når Catenda ikke svarer (DL-U21, #3282). Leasen i `koe.arbeidslease` gjør at
+bare én instans henter i løkka. Et team uten svar beholder det forrige."""
+funn = []
+belegg = "K 23.12: `server/tester/teamliste.test.ts`, med Catenda erstattet i testen."
+
+[[flyt.steg]]
+fra = "catenda:token"
+til = ["appen"]
+endepunkt = "POST /oauth2/token"
+kode = [
+    "server/teamliste.ts:startTeamhenting",
+    "server/catenda.ts:integrasjonen",
+    "server/catenda.ts:Integrasjonsnokkel",
+]
+data = "Integrasjonens token, som i C22. Lagres ikke."
+
+[[flyt.steg]]
+fra = "catenda:team"
+til = ["koe.teamliste", "koe.teammedlem", "koe.teamhenting"]
+endepunkt = "GET /v2/projects/{catenda_project_id}/teams/{team_id}/members (sidevis), for hvert kontraktsteam"
+kode = [
+    "server/teamliste.ts:startTeamhenting",
+    "server/catenda.ts:integrasjonen",
+    "server/catenda.ts:CatendaOAuth",
+    "server/teamliste.ts:hentOgLagre",
+]
+data = "Catenda-ID-ene til medlemmene i teamet. 404 er et team som ikke finnes, og det regnes som tomt når de andre teamene har svart."
 
 [[flyt]]
 id = "C23"

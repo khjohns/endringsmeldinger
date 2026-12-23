@@ -8,8 +8,8 @@
  *   `koe_api.prosjektmedlemskap`, `prosjekt_id` i nyttelasten og hver sak det
  *   vises til med `koe_api.saker_i_prosjektet`, uavhengig av siden (#1106);
  * - `require_contract_role` (`lib/auth/contract_role.py`) og
- *   `AuthService.contract_membership`: kontraktssiden fra
- *   `koe_api.kontraktsteam` og teammedlemskapet i Catenda.
+ *   `AuthService.contract_membership`: kontraktssiden fra den lagrede lista over
+ *   teamene (`teamliste.ts`, DL-U21).
  *
  * Catenda står bak grensesnittet `Catenda`. Er medlemslisten ikke fersk, hentes
  * den på nytt fra Catenda-prosjektet i koblingen kontrollen alt har lest
@@ -44,14 +44,15 @@ import {
 import { heltallFraTekst } from './heltall.ts';
 import { lesSesjon, type Sesjon } from './sesjon.ts';
 import { likeIKonstantTid } from './sjekksum.ts';
+import { TeamtilhoerighetUkjent, teamtilhoerighet } from './teamliste.ts';
 
 export { type Bruker } from './bruker.ts';
 
 export interface Catenda {
   /** Medlemmene i Catenda-prosjektet, hentet med integrasjonens eget token (`AuthService.sync`). */
   medlemmer(catendaProsjektId: string): Promise<Medlem[]>;
-  /** Subjektene i et Catenda-team. */
-  teammedlemmer(catendaProsjektId: string, teamId: string): Promise<Set<string>>;
+  /** Subjektene i et Catenda-team, eller `null` når Catenda ikke finner teamet. */
+  teammedlemmer(catendaProsjektId: string, teamId: string): Promise<Set<string> | null>;
 }
 
 /** Et svar som avslutter forespørselen før ruta. */
@@ -232,6 +233,11 @@ export async function medlemslistensAlder(
 /** Hentingene fra Catenda som pågår, per base og kobling, så samtidige forespørsler deler én (#726 punkt 3). */
 const hentinger = new WeakMap<Pool, Map<string, Promise<Synkronisering | null>>>();
 
+/** Så lenge brukes den lagrede listen etter en feil før Catenda spørres igjen, så forespørslene ikke venter på et tidsavbrudd hver (TL-17). */
+const PAUSE_ETTER_FEIL_MS = 60_000;
+/** Når hentingen sist feilet, per base og kobling, i millisekunder. */
+const sisteFeil = new WeakMap<Pool, Map<string, number>>();
+
 /** Når aldersvarselet sist ble skrevet for prosjektet, i millisekunder. */
 const sisteVarsel = new Map<string, number>();
 
@@ -310,7 +316,11 @@ async function oppdaterMedlemslisten(
   let iBasen = hentinger.get(db);
   if (!iBasen) hentinger.set(db, (iBasen = new Map()));
   const noekkel = JSON.stringify([prosjekt, catendaProsjekt]);
-  let henting = iBasen.get(noekkel);
+  let feil = sisteFeil.get(db);
+  if (!feil) sisteFeil.set(db, (feil = new Map()));
+  const feilet = feil;
+  const nyligFeilet = Date.now() - (feilet.get(noekkel) ?? -Infinity) < PAUSE_ETTER_FEIL_MS;
+  let henting = nyligFeilet ? Promise.resolve(null) : iBasen.get(noekkel);
   const egen = !henting;
   if (!henting) {
     const paagaar = iBasen;
@@ -318,6 +328,7 @@ async function oppdaterMedlemslisten(
       .catch((feil: unknown) => {
         if (feil instanceof FeilCatendaProsjekt) throw feil;
         loggFeil('Medlemslisten fra Catenda kunne ikke synkroniseres', feil);
+        feilet.set(noekkel, Date.now());
         return null;
       })
       .finally(() => paagaar.delete(noekkel));
@@ -435,6 +446,9 @@ function prosjektFraHodet(foresporsel: IncomingMessage): string {
  */
 export function utilgjengelig(hva: string, feil: unknown): never {
   if (feil instanceof Nektet) throw feil;
+  // Hentingen er alt logget, og brukeren får vite hva som hindrer (DL-U21).
+  if (feil instanceof TeamtilhoerighetUkjent)
+    throw new Nektet(503, 'CONTRACT_ACCESS_UNAVAILABLE', feil.message);
   loggFeil(hva, feil);
   throw new Nektet(503, 'ACCESS_UNAVAILABLE', 'Tilgang kunne ikke bekreftes. Prøv igjen senere.');
 }
@@ -524,13 +538,11 @@ async function lesKontraktsside(
   catenda: Catenda,
   tilgang: Prosjekttilgang
 ): Promise<Kontraktstilgang | null> {
-  let funnet: [Rolle | null, string | null, Kontraktsteam | null];
   try {
-    funnet = await kontraktsside(db, catenda, tilgang);
-  } catch {
-    throw new Nektet(503, 'CONTRACT_ACCESS_UNAVAILABLE', 'Teamtilknytning kunne ikke bekreftes.');
+    return await kontraktsside(db, catenda, tilgang);
+  } catch (feil) {
+    utilgjengelig('Kontraktssiden kunne ikke avgjøres', feil);
   }
-  return somKontraktstilgang(funnet);
 }
 
 /** Meldingen i 403-svaret når `kontraktsside` ikke gir én entydig side. */
@@ -573,13 +585,14 @@ export interface HentetMedlemsliste {
 
 /**
  * Siden og teamet for en aktør uten sesjon, som forfatteren av en topic (#819), med samme
- * oppslag som `lesKontraktsside` og en medlemsliste som er like fersk som i
+ * oppslag som `krevKontraktsrolle` og en medlemsliste som er like fersk som i
  * `krevProsjekttilgang` (B-04). `null` uten aktivt medlemskap i prosjektet eller uten
  * entydig side.
  *
  * `liste` skrives når den lagrede listen mangler eller er for gammel, og når aktøren
  * ikke har medlemskap etter den lagrede listen, så et medlem som er lagt til i Catenda
- * etter siste synkronisering, får siden sin (#963). Catenda kalles her for listen bare
+ * etter siste synkronisering, får siden sin (#963). Av samme grunn hentes lista over teamene når
+ * aktøren ikke står i den: utfallet er endelig. Catenda kalles her for listen bare
  * når hentingen overlappet hentingen av den lagrede listen, så rekkefølgen er uavklart (#1129).
  */
 export async function kontraktssideUtenSesjon(
@@ -604,15 +617,8 @@ export async function kontraktssideUtenSesjon(
     medlemskap = await prosjektmedlemskap(db, aktor, prosjektId);
   }
   if (!medlemskap) return null;
-  return somKontraktstilgang(
-    await kontraktsside(db, catenda, {
-      prosjektId,
-      aktor,
-      rolle: medlemskap.rolle,
-      oppsett,
-      medlemskap,
-    })
-  );
+  const tilgang = { prosjektId, aktor, rolle: medlemskap.rolle, oppsett, medlemskap };
+  return kontraktsside(db, catenda, tilgang, true);
 }
 
 async function prosjektmedlemskap(
@@ -627,87 +633,40 @@ async function prosjektmedlemskap(
   return svar.recordset[0];
 }
 
-function somKontraktstilgang([rolle, teamId, kontraktsteam]: [
-  Rolle | null,
-  string | null,
-  Kontraktsteam | null,
-]): Kontraktstilgang | null {
-  return (rolle === 'TE' || rolle === 'BH') && kontraktsteam
-    ? { rolle, teamId, kontraktsteam }
-    : null;
-}
-
 /**
- * Prosjektets kontraktsteam per side, med `koe_api.kontraktsteam`. Tomt uten aktivt medlemskap,
- * og med leserollen når `medLeserolle` er `false`.
- */
-async function kontraktsteamene(
-  db: Pool,
-  aktor: string,
-  prosjektId: string,
-  medLeserolle: boolean
-): Promise<Record<Rolle, Set<string>>> {
-  const svar = await utenKontekst(db)
-    .input('aktor', sql.UniqueIdentifier, aktor)
-    .input('prosjekt', sql.NVarChar(4000), prosjektId)
-    .input('med_leserolle', sql.Bit, medLeserolle)
-    .execute<{ team: string; side: Rolle }>('koe_api.kontraktsteam');
-  const team: Record<Rolle, Set<string>> = { TE: new Set(), BH: new Set() };
-  for (const rad of svar.recordset) {
-    const id = catendaId(rad.team);
-    if (id && rad.side in team) team[rad.side].add(id);
-  }
-  return team;
-}
-
-/** Teamene blant `teamene` subjektet er med i i Catenda, slått opp samtidig (#716 punkt 5). */
-async function teamMedSubjektet(
-  catenda: Pick<Catenda, 'teammedlemmer'>,
-  catendaProsjekt: string,
-  subjekt: string,
-  teamene: Partial<Record<Rolle, Set<string>>>
-): Promise<[Rolle, string][]> {
-  const treff = await Promise.all(
-    (['TE', 'BH'] as const).flatMap((rolle) =>
-      [...(teamene[rolle] ?? [])].map(async (teamId): Promise<[Rolle, string] | null> => {
-        const medlemmer = await catenda.teammedlemmer(catendaProsjekt, teamId);
-        return [...medlemmer].map(catendaId).includes(subjekt) ? [rolle, teamId] : null;
-      })
-    )
-  );
-  return treff.filter((t) => t !== null);
-}
-
-/**
- * Siden og teamet. Teamet er ett av prosjektets kontraktsteam på den siden
- * aktøren er på, og `null` når aktøren er med i flere av dem, så det kan
- * settes som `koe_team` (#53, DL-U4).
+ * Siden og teamet, eller `null` uten entydig side. Teamet er ett av prosjektets kontraktsteam på
+ * den siden aktøren er på, og `null` når aktøren er med i flere av dem, så det kan settes som
+ * `koe_team` (#53, DL-U4).
  */
 async function kontraktsside(
   db: Pool,
   catenda: Pick<Catenda, 'teammedlemmer'>,
-  { prosjektId, aktor, oppsett, medlemskap }: Prosjekttilgang
-): Promise<[Rolle | null, string | null, Kontraktsteam | null]> {
-  if (medlemskap.leserolle) return [null, null, null];
-  const subjekt = catendaId(medlemskap.subjekt);
-  if (!subjekt) return [null, null, null];
-  const team = await kontraktsteamene(db, aktor, prosjektId, false);
-  if (!team.TE.size || !team.BH.size || [...team.TE].some((t) => team.BH.has(t)))
-    return [null, null, null];
-  const treff = await teamMedSubjektet(catenda, oppsett.catendaProsjekt, subjekt, team);
+  { prosjektId, aktor, oppsett, medlemskap }: Prosjekttilgang,
+  endelig = false
+): Promise<Kontraktstilgang | null> {
+  if (medlemskap.leserolle) return null;
+  const { team, treff } = await teamtilhoerighet(
+    db,
+    catenda,
+    aktor,
+    { prosjekt: prosjektId, catendaProsjekt: oppsett.catendaProsjekt },
+    { endelig }
+  );
+  if (!team.TE.size || !team.BH.size) return null;
   const roller = new Set(treff.map(([r]) => r));
-  if (roller.size !== 1) return [null, null, null];
-  const lag = new Set(treff.map(([, t]) => t));
-  return [[...roller][0], lag.size === 1 ? [...lag][0] : null, team];
+  if (roller.size !== 1) return null;
+  return {
+    rolle: treff[0][0],
+    teamId: treff.length === 1 ? treff[0][1] : null,
+    kontraktsteam: team,
+  };
 }
 
 /**
  * Hvorfor aktøren ikke kan godkjenne i prosjektet, eller `null` når hen kan: prosjektet er
- * ukjent, eller aktøren er medlem og med i et av prosjektets team for totalentreprenøren i
- * Catenda, også med leserollen (kravet 20.10 i #831, punkt 1). Medlemslisten gjøres fersk
- * først. Kan den ikke det, kaster den, også når en lagret liste finnes: en person som
- * er lagt i et team for totalentreprenøren etter siste synkronisering, står ikke i den
- * (B-04 punkt 4, til B-09 er avgjort). Et oppslag som feiler, kaster.
+ * ukjent, eller aktøren står i et av prosjektets team for totalentreprenøren i den siste lista,
+ * også med leserollen og uten medlemskap i prosjektet (kravet 20.10 i #831, punkt 1). Når Catenda
+ * ikke svarer, gjelder lista som for partene (DL-U21). Et oppslag som feiler, kaster.
  */
 export async function hindringForGodkjenner(
   db: Pool,
@@ -718,19 +677,14 @@ export async function hindringForGodkjenner(
   const oppsett = await lesKobling(db, prosjektId);
   // Godkjenneren leser og godkjenner bare når kontrakten er aktiv, også uten medlemskap (GFK-U9).
   if (!oppsett?.kontraktAktiv) return 'ukjent_prosjekt';
-  if (
-    (await oppdaterMedlemslisten(db, catenda, prosjektId, oppsett.catendaProsjekt)) ===
-    'synkronisering_feilet'
-  )
-    throw new Error('Godkjenneren kan ikke kontrolleres mot en medlemsliste som ikke er fersk');
-  const [medlemskap, { TE: te }] = await Promise.all([
-    prosjektmedlemskap(db, aktor, prosjektId),
-    kontraktsteamene(db, aktor, prosjektId, true),
-  ]);
-  const subjekt = medlemskap ? catendaId(medlemskap.subjekt) : null;
-  if (!subjekt || !te.size) return null;
-  const treff = await teamMedSubjektet(catenda, oppsett.catendaProsjekt, subjekt, { TE: te });
-  return treff.length ? 'te_team' : null;
+  const { treff } = await teamtilhoerighet(
+    db,
+    catenda,
+    aktor,
+    { prosjekt: prosjektId, catendaProsjekt: oppsett.catendaProsjekt },
+    { godkjenner: true }
+  );
+  return treff.some(([side]) => side === 'TE') ? 'te_team' : null;
 }
 
 /** Meldingen når godkjenneren er med i et team for totalentreprenøren i prosjektet. */

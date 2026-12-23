@@ -31,7 +31,7 @@ hvordan TS-serveren håndhever dem, og hva den mangler.
 `server/autorisasjon.ts` kontrollerer sesjonen, prosjektet og kontraktsrollen, i
 den rekkefølgen: prosjektgrensen,
 også for sakene det vises til, avgjøres før kontraktsrollen, så en sak i et annet
-prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
+prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106).
 
 - **Registeret.** Hver inngang i TS-serveren står i `RUTER` i `server/app.ts`
   med prosjektrollen og kontraktsrollen den krever, eller en skriftlig
@@ -42,13 +42,22 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   mot en sak i et annet prosjekt, uten kontraktsteam og med leserolle.
 - **Lesingen av saker og brev** (DL-U15) har `kontraktsrolle: 'lesing'` i
   registeret: et team for TE eller BH, som `kreves`, eller leserolle
-  (`krevLesing` i `server/autorisasjon.ts`). Uten bekreftet team gir den 403,
-  og svarer ikke Catenda, 503. Det gjelder saken, sakslisten, rapporten for prosjektet med Excel-fila (#3099) og brevet som PDF (#1054).
+  (`krevLesing` i `server/autorisasjon.ts`). Siden og teamet leses fra den siste lista
+  over teamene (DL-U21). Uten entydig side gir den 403. Er lista eldre enn 72 timer, eller
+  mangler personen i lista og Catenda ikke svarer, 503. Det gjelder saken, sakslisten, rapporten for prosjektet med Excel-fila (#3099) og brevet som PDF (#1054).
   Lesefilteret i basen (`koe_sikkerhet.medlem`) krever det samme: siden i konteksten,
   med et av prosjektets kontraktsteam på den siden, eller leserollen (#1056). Ellers
   slipper bare godkjenneren i en åpen pakke i saken gjennom (GFK-U9). Hver lesing
   får siden i konteksten med `sesjonskontekst` i `server/autorisasjon.ts`. Skrivingen og
   vedleggene krever siden uten leserollen (`koe_sikkerhet.kontraktsmedlem`).
+- **Lista over teamene** (DL-U21, `server/teamliste.ts`): `startTeamhenting` henter den fra
+  Catenda hvert femte minutt, og `teamtilhoerighet` leser den for alle inngangene. Ikke spør
+  Catenda om et team noe annet sted. En som er fjernet fra et team, har derfor tilgang til
+  lista er hentet på nytt. En forespørsel henter lista selv når løkka ikke har gått, når
+  personen ikke står i den, og når den er eldre enn 72 timer, og de to siste høyst hvert halve
+  minutt per prosjekt. Svarer Catenda bare for noen av teamene, gjelder svarene for dem straks.
+  Endres koblingen til Catenda-prosjektet, slettes lista, og ingen part slipper inn før
+  Catenda har svart for alle teamene. Leserollen følger ikke lista.
 - **En inaktiv kontrakt** (DL-U17 punkt 10): `koe.projects.is_active` er 0, og koblingen til Catenda
   står. Lesingen bruker `koe_sikkerhet.koblet_prosjekt` og `medlemskap`, og handlingene
   `aktivt_prosjekt` og `aktivt_medlemskap`. Bare innlegget kan sendes (`koe_sikkerhet.innlegg`). En
@@ -66,14 +75,15 @@ prosjekt gir `FORBIDDEN` uten at Catenda spørres om teamet (#1106).
   `koe_godkjenneroppslag` og filtrerer selv på aktøren fra sesjonen (G2), og serveren tar
   bort pakkene i et prosjekt der aktøren er i et TE-team. `koe_api.godkjenner_i_pakken`
   kjører som samme bruker, så en pakke som er lukket, vises som lukket for godkjenneren. TE-teamene
-  leses med `koe_api.kontraktsteam` og `@med_leserolle`, også med leserollen.
+  leses fra lista med `koe_api.teamtilhoerighet` og `@godkjenner`, også med leserollen og uten
+  medlemskap i prosjektet.
 - **Serverstemplede felt.** En kommando har ingen aktør, ID eller tidspunkt.
   Kroppen avvises med ukjente felt, og kjernens skjema avviser ukjente felt i
   kommandoen. Aktøren er `app_users.id` fra sesjonen.
 - **Oppslagene i SQL Server.** Kjøretiden har ingen rett på koblingen,
   medlemskapet eller kontraktsteamene, og leser dem med `koe_api.prosjektkobling`,
-  `koe_api.prosjektmedlemskap` og `koe_api.kontraktsteam`. De to siste gir bare
-  rader for aktøren som spør. Om sakene det vises til er i prosjektet, og saken i
+  `koe_api.prosjektmedlemskap` og `koe_api.teamtilhoerighet`. De to siste gir bare
+  svar for aktøren som spør. Om sakene det vises til er i prosjektet, og saken i
   kvitteringen for en kommando, leses uavhengig av siden med
   `koe_api.saker_i_prosjektet` og `koe_api.kvittert_sak`. De kjører som
   `koe_grenseoppslag`, en bruker uten innlogging som predikatene slipper gjennom for

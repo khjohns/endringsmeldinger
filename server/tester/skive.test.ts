@@ -32,8 +32,8 @@ import { gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
 import { kanonisk, sjekksum } from '../sjekksum.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
+import { medRundt } from './rundt.ts';
 import {
-  catendaFra,
   kall,
   lagOppsett,
   opprettKjernesak,
@@ -531,17 +531,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#73
   });
 
   /**
-   * Serveren der eieren slår av koblingen når kontraktsrollen spør Catenda, etter
+   * Serveren der eieren slår av koblingen når kontraktsrollen har lest lista over teamene, etter
    * prosjekttilgangen. DL-U10 gjør medlemskapene inaktive i samme transaksjon, og eieren
    * setter dem aktive igjen: slik ser en skrivetransaksjon basen når koblingen slås av
    * etter at den har lest saken og før den leser leveringsmålet.
    */
   async function kommandoMedKobling(aktiv: boolean, sakId: string) {
-    const catenda = catendaFra(o.teammedlemmer);
-    const server = await startServer(o, {
-      catenda: {
-        ...catenda,
-        async teammedlemmer(prosjekt, team) {
+    let slaaAv = false;
+    const datalag = medRundt(
+      o.datalag.kjoeretid.pool,
+      'koe_api.teamtilhoerighet',
+      async (kjoer) => {
+        const svar = await kjoer();
+        if (slaaAv)
           await o.datalag.base.pool
             .request()
             .input('p', sql.NVarChar(100), o.prosjekt.id)
@@ -549,10 +551,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#73
               UPDATE koe.catenda_project_configs SET is_active = @a WHERE internal_project_id = @p;
               UPDATE koe.app_project_memberships SET active = 1, deactivated_at = NULL
                WHERE project_id = @p;`);
-          return catenda.teammedlemmer(prosjekt, team);
-        },
-      },
+        return svar;
+      }
+    );
+    const server = await startServer(o, { datalag });
+    // Lista er hentet når kommandoen kommer, så den leses bare én gang.
+    await kall(server.url, `/api/kjerne/saker/${sakId}`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
     });
+    slaaAv = true;
     try {
       return await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
         bruker: o.te,

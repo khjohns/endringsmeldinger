@@ -372,6 +372,14 @@ describe('teammedlemmene', () => {
     ).rejects.toBeInstanceOf(CatendaUtilgjengelig);
   });
 
+  it('TL-15 i DL-U21: et team Catenda ikke finner (404), er ikke en feil, og det er et team Catenda avviser (403)', async () => {
+    svar = () => ({ status: 404, json: { code: 20 } });
+    const oauth = new CatendaOAuth(oppsett());
+    expect(await oauth.teammedlemmer(PROSJEKT, TEAM, 't')).toBeNull();
+    svar = () => ({ status: 403, json: { code: 21 } });
+    await expect(oauth.teammedlemmer(PROSJEKT, TEAM, 't')).rejects.toMatchObject({ status: 403 });
+  });
+
   it('en ugyldig team-ID kaller ikke Catenda', async () => {
     await expect(
       new CatendaOAuth(oppsett()).teammedlemmer(PROSJEKT, 'x/../y', 't')

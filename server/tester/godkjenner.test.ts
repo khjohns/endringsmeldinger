@@ -28,6 +28,7 @@ import { tapSvaretNaarLagret } from './forbindelse.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
   catendaFra,
+  glemTeamlista,
   kall,
   lagOppsett,
   opprettKjernesak,
@@ -408,12 +409,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     });
     try {
       const pakke = await nyPakke(EN, o.te.id);
+      await glemTeamlista(o);
       const liste = (url: string) =>
         kall(url, '/api/godkjenning/pakker', { bruker: o.te, prosjektId: null }).then((s) =>
           (s.kropp.pakker as { pakke_id: string }[]).map((p) => p.pakke_id)
         );
       expect(await liste(server.url)).not.toContain(pakke);
       // Kontrollsaken: samme bruker og pakke, men Catenda har ikke brukeren i TE-teamet.
+      await glemTeamlista(o);
       expect(await liste(utenTeam.url)).toContain(pakke);
     } finally {
       await utenTeam.stopp();
@@ -732,6 +735,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, leser);
     const bruker = { id: leser, subjekt, token: ny.token, csrf: ny.csrfToken };
     o.teammedlemmer[o.prosjekt.teTeam].push(subjekt);
+    await glemTeamlista(o);
     try {
       const pakke = await nyPakke(EN, leser);
       await endreMedlem(leser, 'viewer_override = 1');
@@ -740,6 +744,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
       expect(svar.kropp.message).toMatch(/team for totalentreprenøren/);
     } finally {
       o.teammedlemmer[o.prosjekt.teTeam].pop();
+      await glemTeamlista(o);
     }
   });
 

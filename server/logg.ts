@@ -53,6 +53,11 @@ type Loggfelter = {
   /** Prosjektet linjen gjelder, når det ikke er prosjektet i konteksten. */
   prosjekt_id?: string;
   alder_sekunder?: number;
+  /** Teamet i Catenda linjen gjelder (#3282). */
+  team_id?: string;
+  /** Hvor mange som er lagt til i og fjernet fra lista over teamene (#3282). */
+  lagt_til?: number;
+  fjernet?: number;
   /** ID-ene Catenda svarte med, når kvitteringen for dem ble avvist. */
   catenda_svar?: Record<string, unknown>;
   hindringer?: string[];
