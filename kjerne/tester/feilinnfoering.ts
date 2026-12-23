@@ -97,9 +97,9 @@ const MUTASJONER: Mutasjon[] = [
         "import type { Utledning } from '../utledning/typer.ts';\nimport { visning } from '../utledning/visning.ts';",
       ],
       [
-        '  const sperret = lukket(u);',
+        '  const sperren = sperret(u);',
         // Statusen leses uten å endre utfallet, så bare arkitekturtestene skal feile (#1122).
-        '  const sperret = visning(u, { versjon: 0, gjelderVarslingsplikten: () => true, gjelderVarslingspliktenForVederlag: () => true }).status !== undefined ? lukket(u) : null;',
+        '  const sperren = visning(u, { versjon: 0, gjelderVarslingsplikten: () => true, gjelderVarslingspliktenForVederlag: () => true }).status !== undefined ? sperret(u) : null;',
       ],
     ],
     mal: [
@@ -252,8 +252,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/registreringen.ts`,
     endringer: [
       [
-        "  if (u.spor[k.spor].trukket) return 'en kravversjon etter at kravet er trukket (GR-U5)';\n",
-        "  if (u.spor[k.spor].trukket) return 'en kravversjon etter at kravet er trukket (GR-U5)';\n  if (u.spor[k.spor].enighet) return 'en ny kravversjon i et spor med enighet';\n",
+        '  if (l) return `en kravversjon etter at ${l}`;\n',
+        "  if (l) return `en kravversjon etter at ${l}`;\n  if (u.spor[k.spor].enighet) return 'en ny kravversjon i et spor med enighet';\n",
       ],
     ],
     mal: ['TE kan sende en ny kravversjon i et spor med enighet ved aksept eller sammenfall'],
@@ -262,9 +262,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F13',
     feilklasse:
       'saken kan inngå i en endringsordre etter at TE har godtatt avslaget på forholdet (GR-U27, MM-U34 punkt 20)',
-    fil: `${K}/spor/forhold/utledning.ts`,
+    fil: `${K}/utledning/predikater.ts`,
     endringer: [
-      ['    !u.forholdAvvist &&\n    !u.spor.forhold.trukket &&', '    !u.spor.forhold.trukket &&'],
+      [
+        '    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null\n',
+        '    u.spor.forhold.gjeldendeKrav !== null && true && u.inngaarIEndringsordre === null\n',
+      ],
     ],
     mal: ['ikke når TE har godtatt avslaget på forholdet (GR-U27, MM-U34 punkt 20)'],
   },
@@ -310,8 +313,13 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F17',
     feilklasse:
       'saken kan inngå i en endringsordre etter at TE har trukket forholdet (GR-U27, MM-U34 punkt 20)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['    !u.spor.forhold.trukket &&\n', '']],
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [
+      [
+        '    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null\n',
+        '    (u.spor.forhold.gjeldendeKrav !== null || paaberopelsenErTrukket(u)) &&\n    (!avsluttetAvTe(u) || paaberopelsenErTrukket(u)) &&\n    u.inngaarIEndringsordre === null\n',
+      ],
+    ],
     mal: ['ikke når TE har trukket forholdet (GR-U27, MM-U34 punkt 20)'],
   },
   {
@@ -390,8 +398,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        '    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),',
-        "    ...forholdssvaretsVirkning(spor, svar, dokumenter, dageneISaken.dagen),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
+        '    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar, dokumenter),',
+        "    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar, dokumenter),\n    endringsordre: spor.forhold.svar.some((svaret) => svaret.beslutningsgrunnlag.sammenfall && regler.gjelderVarslingsplikten(String(spor.forhold.gjeldendeKrav?.innhold.hovedkategori), String(spor.forhold.gjeldendeKrav?.innhold.underkategori)) && !erRegistrert(dokumenter.get(svaret.dokument)!.opplysninger)) ? 'ja' : 'nei',",
       ],
     ],
     mal: ['F-MM-G15'],
@@ -413,9 +421,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en ny påberopelsesversjon tar bort sperren mot trekk etter en godkjenning som er en endringsordre (EO-U12)',
     fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [
-      ['endringsordre: spor.forhold.svar.some(', 'endringsordre: (gSvar ? [gSvar] : []).some('],
-    ],
+    endringer: [['endringsordre: alleSvar.some(', 'endringsordre: (gSvar ? [gSvar] : []).some(']],
     mal: ['etter en ny påberopelsesversjon kan TE fortsatt ikke trekke forholdet'],
   },
   // F27–F47 er formatet (#273): feilklassene i 7.2 i designnotatet, GR-U12, registeret (#320) og samspillsreviewet.
@@ -762,12 +768,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F67',
     feilklasse:
-      'en hendelse som endrer utfallet etter at saken er lukket, leses med virkning (MM-U43 punkt 6, SK-01, KA-U11)',
+      'en kravversjon etter at avslaget på forholdet er godtatt, gjør saken ikke forstått, som før OV-U144 (#3324)',
     fil: `${K}/utledning/registreringen.ts`,
     endringer: [
       [
-        "  u.forholdAvvist\n    ? 'totalentreprenøren har godtatt svaret",
-        "  false\n    ? 'totalentreprenøren har godtatt svaret",
+        '  if (l) return `en kravversjon etter at ${l}`;\n',
+        "  if (l) return `en kravversjon etter at ${l}`;\n  if (u.forholdAvvist) return 'en kravversjon etter at avslaget er godtatt';\n",
       ],
     ],
     mal: ['F-MM-U326h'],
@@ -821,9 +827,14 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F92',
-    feilklasse: 'en kravversjon etter trekk leses med virkning (MM-U43 punkt 6, GR-U5)',
+    feilklasse: 'en kravversjon etter trekket gjør saken ikke forstått, som før OV-U144 (#3324)',
     fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['  if (u.spor[k.spor].trukket)', '  if (u.spor[k.spor].trukket && !k)']],
+    endringer: [
+      [
+        '  if (l) return `en kravversjon etter at ${l}`;\n',
+        "  if (l) return `en kravversjon etter at ${l}`;\n  if (u.bortfalt[k.spor].krav.length) return 'en kravversjon etter at kravet er trukket';\n",
+      ],
+    ],
     mal: ['F-MM-IK6b'],
   },
   {
@@ -1031,17 +1042,17 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F135',
     feilklasse:
-      'et svar i et trukket spor, i en rad som ikke er registrert, er ikke en strid (MM-U43 punkt 6)',
+      'et svar på et krav som er falt bort, i en rad som ikke er registrert, er ikke en strid (MM-U43 punkt 6, OV-U144)',
     fil: `${K}/utledning/registreringen.ts`,
-    endringer: [['  if (u.spor[s.spor].trukket) return', '  if (false) return']],
+    endringer: [['  if (u.bortfall[s.gjelder]) return', '  if (false) return']],
     mal: ['F-MM-U20a', 'F-MM-U20c', 'F-MM-U20d'],
   },
   {
     id: 'F136',
     feilklasse:
-      'en aksept av et svar i et trukket spor, i en rad som ikke er registrert, er ikke en strid (MM-U43 punkt 6)',
+      'en aksept av et svar på et krav som er falt bort, i en rad som ikke er registrert, er ikke en strid (MM-U43 punkt 6, OV-U144)',
     fil: `${K}/utledning/aksepten.ts`,
-    endringer: [['  if (sporet && u.spor[sporet].trukket)', '  if (sporet && false)']],
+    endringer: [['  if (svaret && u.bortfall[svaret.gjelder])', '  if (svaret && false)']],
     mal: ['F-MM-U20b'],
   },
   {
@@ -1655,8 +1666,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
       [
-        "  if (k.spor !== 'forhold' || !u.spor.forhold.gjeldendeKrav) return null;",
-        "  if (k.spor !== 'forhold' || !u.spor.forhold.gjeldendeKrav || u) return null;",
+        "  if (k.spor !== 'forhold' || !siste) return null;",
+        "  if (k.spor !== 'forhold' || !siste || u) return null;",
       ],
     ],
     mal: ['irregulær endring til svikt', 'svikt til andre forhold', 'F-MM-G39'],
@@ -1687,10 +1698,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F235',
     feilklasse:
-      'utledningen sier at en påberopelsesversjon venter på svar når saken er lukket (GR-U27, #510, #580)',
+      'en påberopelsesversjon venter på svar etter at totalentreprenøren har godtatt avslaget på den forrige (KA-U92, #510, #580)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [[' && !s.trukket && !sporetErLukket(u);', ' && !s.trukket;']],
-    mal: ['SK-01: når TE godtar avslaget av forholdet, venter ubesvarte krav'],
+    endringer: [["    !(spor === 'forhold' && u.forholdAvvist) &&\n", '']],
+    mal: ['GT-25: aksepten av et svar som'],
   },
   {
     id: 'F236',
@@ -1954,10 +1965,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F278',
     feilklasse:
-      'en aksept av et svar i et trukket spor gir ingen strid (MM-U43 punkt 6, GR-U5, #669)',
+      'en aksept av et svar på et krav som er falt bort, gir ingen strid (MM-U43 punkt 6, OV-U144, #669)',
     fil: `${K}/utledning/aksepten.ts`,
-    endringer: [['  if (sporet && u.spor[sporet].trukket)', '  if (false)']],
-    mal: ['en aksept av et svar i et spor etter at kravet er trukket (MM-U43, GR-U5)'],
+    endringer: [['  if (svaret && u.bortfall[svaret.gjelder])', '  if (false)']],
+    mal: ['en aksept av et svar på et krav som er falt bort (MM-U43, OV-U144)'],
   },
   {
     id: 'F279',
@@ -1966,8 +1977,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/utled.ts`,
     endringer: [
       [
-        '  kontrollerHenvisningene(henvisninger, elementer, besvart, bakover, ugyldig);',
-        '  kontrollerHenvisningene(henvisninger.filter((x) => !uten.has(x.gjelder)), elementer, besvart, bakover, ugyldig);',
+        '  kontrollerHenvisningene(henvisninger, elementer, besvart, stod, ugyldig);',
+        '  kontrollerHenvisningene(henvisninger.filter((x) => !uten.has(x.gjelder)), elementer, besvart, stod, ugyldig);',
       ],
     ],
     mal: ['et innlegg som viser til svaret uten virkning i stedet for brevet'],
@@ -2120,14 +2131,19 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F306',
     feilklasse: 'et spor uten krav hindrer at kravene er avgjort (OV-U3, #493)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [['(n) => !sendt(n) || u.spor[n].trukket ||', '(n) => u.spor[n].trukket ||']],
+    endringer: [['(n) => !staar(n) || enighetensVirkning', '(n) => enighetensVirkning']],
     mal: ['et spor uten krav hindrer ikke'],
   },
   {
     id: 'F307',
     feilklasse: 'kravene er avgjort uten et sendt vederlags- eller fristkrav (OV-U3, #493)',
     fil: `${K}/utledning/predikater.ts`,
-    endringer: [['    KRAVSPOR.some(sendt) &&', '    true &&']],
+    endringer: [
+      [
+        '    KRAVSPOR.some((n) => staar(n) || bortfalletISporet(u, n)?.spor === n) &&',
+        '    true &&',
+      ],
+    ],
     mal: ['uten et sendt vederlags- eller fristkrav er kravene ikke avgjort'],
   },
   {
@@ -2147,15 +2163,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F311',
     feilklasse:
       'endringsordren krever registrert enighet i vederlag eller frist, som før MM-U34 punkt 20',
-    fil: `${K}/spor/forhold/utledning.ts`,
+    fil: `${K}/utledning/predikater.ts`,
     endringer: [
       [
-        "import { innholdIForholdet, oppgittDato } from './format.ts';",
-        "import { KRAVSPOR } from '../../typer.ts';\nimport { innholdIForholdet, oppgittDato } from './format.ts';",
-      ],
-      [
-        '    u.spor.forhold.gjeldendeKrav !== null &&\n    !u.forholdAvvist &&',
-        '    u.spor.forhold.gjeldendeKrav !== null &&\n    KRAVSPOR.some((n) => u.spor[n].enighet !== null) &&\n    !u.forholdAvvist &&',
+        '    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null\n',
+        '    KRAVSPOR.some((n) => u.spor[n].enighet !== null) &&\n    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null\n',
       ],
     ],
     mal: ['også uten registrert enighet i noe spor, men ikke før forholdet er sendt'],
@@ -2164,9 +2176,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F311b',
     feilklasse:
       'et frafall etter § 32.3 c hindrer at saken inngår i en endringsordre, som før GR-U28',
-    fil: `${K}/spor/forhold/utledning.ts`,
+    fil: `${K}/utledning/predikater.ts`,
     endringer: [
-      ['    !u.spor.forhold.trukket &&\n', '    !u.spor.forhold.trukket &&\n    !u.frafalt &&\n'],
+      [
+        '    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null\n',
+        '    !u.frafalt &&\n    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null\n',
+      ],
     ],
     mal: [
       'også når byggherren har frafalt pålegget etter § 32.3 c (GR-U28)',
@@ -2176,14 +2191,9 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F312',
     feilklasse:
-      'et krav venter på svar og et svar står som ikke godtatt etter at avslaget av forholdet er godtatt (SK-01, #1050, #1067)',
-    fil: `${K}/utledning/predikater.ts`,
-    endringer: [
-      [
-        '  u.forholdAvvist || u.inngaarIEndringsordre !== null;',
-        '  (u.forholdAvvist && false) || u.inngaarIEndringsordre !== null;',
-      ],
-    ],
+      'kravene står, venter på svar og kan godtas etter at avslaget på forholdet er godtatt (OV-U144 punkt 2, SK-01, #1050, #1067)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [["? [{ ...felles, art: 'aksept', spor: 'forhold' }]", '? []']],
     mal: [
       'SK-01: når TE godtar avslaget av forholdet, venter ubesvarte krav',
       'SK-01: når TE godtar avslaget av forholdet i forløp A',
@@ -2193,14 +2203,16 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F341',
     feilklasse: 'en ubesvart forespørsel etter § 33.6.2 gir ikke betegnelsen (MM-U30, #1043)',
     fil: `${K}/spor/frist/visning.ts`,
-    endringer: [['u.spor.frist.foresporsler.some(erUbesvart)', 'false']],
+    endringer: [['slikDenVises(u).spor.frist.foresporsler.some(erUbesvart)', 'false']],
     mal: ['en ubesvart forespørsel etter § 33.6.2 går foran varselet'],
   },
   {
     id: 'F342',
     feilklasse: 'et trukket forhold gir «Trukket» i et spor der ingenting er sendt (GR-U25, #1137)',
     fil: `${K}/utledning/visning.ts`,
-    endringer: [['u.spor[spor].trukket && sendt(u, spor)', 'u.spor[spor].trukket']],
+    endringer: [
+      ['erTrukket(u, spor) && sendt(u, spor)', 'erTrukket(u, spor) || paaberopelsenErTrukket(u)'],
+    ],
     mal: ['et trukket forhold gir ingen betegnelse i et spor der ingenting er sendt'],
   },
   {
@@ -2210,8 +2222,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '!u.spor.forhold.trukket && !sporetErLukket(u) && visningI(spor).kravetErEtterspurt(u)',
-        '!u.spor.forhold.trukket && visningI(spor).kravetErEtterspurt(u)',
+        '    !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
+        '    !paaberopelsenErTrukket(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
       ],
     ],
     mal: ['en ubesvart forespørsel etter § 33.6.2 gir ingen betegnelse etter at avslaget'],
@@ -2223,8 +2235,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '!u.spor.forhold.trukket && !sporetErLukket(u) && visningI(spor).kravetErEtterspurt(u)',
-        '!sporetErLukket(u) && visningI(spor).kravetErEtterspurt(u)',
+        '    !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
+        '    !u.forholdAvvist && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),',
       ],
     ],
     mal: [
@@ -2233,12 +2245,13 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F313',
-    feilklasse: 'svarIkkeGodtatt leser ikke at sporet er lukket (SK-01, OV-U3, #1050)',
-    fil: `${K}/utledning/predikater.ts`,
+    feilklasse:
+      'vederlagskravet og svaret på det står etter at avslaget på forholdet er godtatt (OV-U144 punkt 2, SK-01, #1050)',
+    fil: `${K}/utledning/bortfallet.ts`,
     endringer: [
       [
-        '    !sporetErLukket(u) &&\n    kontrollerI(spor).svaretKanGodtas(u)',
-        '    kontrollerI(spor).svaretKanGodtas(u)',
+        '    omfatter(a, e) && !senere(a, e)',
+        '    omfatter(a, e) && !u.spor.vederlag.krav.some((k) => k.id === e.id) && !senere(a, e)',
       ],
     ],
     mal: ['SK-01: når TE godtar avslaget av forholdet i forløp A'],
@@ -2600,8 +2613,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/visning.ts`,
     endringer: [
       [
-        "!u.spor.frist.varsler['33.4'] && u.spor.frist.krav.length === 0",
-        "!u.spor.frist.varsler['33.4']",
+        "!slikDenVises(u).spor.frist.varsler['33.4'] && slikDenVises(u).spor.frist.krav.length === 0",
+        "!slikDenVises(u).spor.frist.varsler['33.4']",
       ],
     ],
     mal: ['står ikke etter fristkravet'],
@@ -2650,10 +2663,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'en ny forespørsel godtas etter TEs begrunnelse (VS-U30)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
-      [
-        '      if (u.spor.frist.foresporsler.some((f) => f.svar !== null && !f.medKrav))',
-        '      if (false)',
-      ],
+      ['      if (foresporsler.some((f) => f.svar !== null && !f.medKrav))', '      if (false)'],
     ],
     mal: ['VS-U30: etter TEs begrunnelse avvises en ny forespørsel'],
   },
@@ -2716,7 +2726,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F345',
     feilklasse: 'en ny forespørsel godtas når saken alt har en fra appen (VS-U31)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['      if (u.spor.frist.foresporsler.length)', '      if (false)']],
+    endringer: [['      if (foresporsler.length)', '      if (false)']],
     mal: ['VS-U31: en ny forespørsel fra appen avvises'],
   },
   {
@@ -2744,8 +2754,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/visning.ts`,
     endringer: [
       [
-        "    if (virkning && !u.spor.forhold.trukket) ut.push('enige');",
-        "    if (u.forholdAvklart) ut.push('avklart');\n    if (virkning && !u.spor.forhold.trukket) ut.push('enige');",
+        "    if (virkning && !paaberopelsenErTrukket(u)) ut.push('enige');",
+        "    if (u.forholdAvklart) ut.push('avklart');\n    if (virkning && !paaberopelsenErTrukket(u)) ut.push('enige');",
       ],
     ],
     mal: ['en virksom enighet og et avklart forhold gir verken'],
@@ -2826,7 +2836,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'sporet har ett registrert varsel, så det særskilte varselet sperrer varselet etter § 34.1.2 (SK-12)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
-    endringer: [['if (s.varsler[hjemmel])', 'if (Object.keys(s.varsler).length)']],
+    endringer: [
+      ['if (s.varsler[hjemmel] && !(sendt', 'if (Object.keys(s.varsler).length && !(sendt'],
+    ],
     mal: ['saken har ett registrert varsel per hjemmel'],
   },
   {
@@ -4857,14 +4869,9 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F571',
-    feilklasse: 'kravet står i en sak der påberopelsen er trukket (#1779, GR-U5)',
-    fil: `${K}/utledning/visning.ts`,
-    endringer: [
-      [
-        'u.forstaatt && (u.forholdAvvist || u.spor.forhold.trukket)',
-        'u.forstaatt && u.forholdAvvist',
-      ],
-    ],
+    feilklasse: 'saken er ikke avsluttet når påberopelsen er trukket (OV-U144 punkt 2, #1779)',
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [['  paaberopelsenErTrukket(u) ||\n  (u.forholdAvvist', '  (u.forholdAvvist']],
     mal: ['er saken avsluttet og ingen krav står'],
   },
   {
@@ -4944,8 +4951,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        '    svare: (u, f, avslaget) => {\n',
-        '    svare: (u, f, avslaget) => {\n      if (u) return null;\n',
+        '    svare: (_, f, sperren) => {\n',
+        '    svare: (_, f, sperren) => {\n      if (f) return null;\n',
       ],
     ],
     mal: ['KA-U1, VS-U27: én begrunnelse per forespørsel'],
@@ -5187,11 +5194,11 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F594',
     feilklasse: 'et trukket fristkrav forlenger fristen (GFK-U26, KA-U6)',
-    fil: `${K}/spor/frist/utledning.ts`,
+    fil: `${K}/utledning/bortfallet.ts`,
     endringer: [
       [
-        '  if (s.trukket || !s.gjeldendeKrav || !s.gjeldendeSvar) return { tattMed, ikkeTattMed };',
-        '  if (!s.gjeldendeKrav || !s.gjeldendeSvar) return { tattMed, ikkeTattMed };',
+        "    return spor ? [{ ...felles, art: 'trekk', spor }] : [];",
+        "    return spor && spor !== 'frist' ? [{ ...felles, art: 'trekk', spor }] : [];",
       ],
     ],
     mal: ['et trukket krav gir ingen forlengelse'],
@@ -5499,12 +5506,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F685',
     feilklasse:
-      'en aksept lagt til av et avslag på grunnlaget som byggherren senere har erstattet, lukker saken (OV-U112, GR-U27)',
-    fil: `${K}/kommandoer/forutsetninger.ts`,
+      'en aksept lagt til av et avslag på forholdet som byggherren senere har erstattet, lar kravene falle bort (OV-U112, OV-U146 punkt 1)',
+    fil: `${K}/utledning/bortfallet.ts`,
     endringer: [
       [
-        "  if (u.forholdAvvist) return avvis('FORHOLD_AVVIST', AVSLAGET_GODTATT);",
-        "  if (u.forholdAvvist || u.spor.forhold.enigheterOmEldreSvar.some((e) => e.grunnlag.kilde === 'aksept')) return avvis('FORHOLD_AVVIST', AVSLAGET_GODTATT);",
+        '      const { sisteSvar } = u.spor.forhold;\n      return sisteSvar?.id === x.gjelder && avslaarForholdet(sisteSvar)',
+        "      const sisteSvar = u.svar[x.gjelder]?.svar;\n      return sisteSvar?.spor === 'forhold' && avslaarForholdet(sisteSvar)",
       ],
     ],
     mal: [
@@ -5518,8 +5525,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '  byggherren_har_svart: (u, spor) => u.spor[spor].gjeldendeSvar !== null,',
-        '  byggherren_har_svart: (u, spor) => u.spor[spor].gjeldendeSvar !== null && !u.forholdAvvist,',
+        'slikDenVises(u).spor[spor].gjeldendeSvar !== null,\n',
+        'slikDenVises(u).spor[spor].gjeldendeSvar !== null && !u.forholdAvvist,\n',
       ],
     ],
     mal: ['et besvart spor uten enighet fortsatt «Byggherren har svart»'],
@@ -5540,8 +5547,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '  varslet: (u, spor) => harVarsel(u, spor) && u.spor[spor].krav.length === 0,',
-        '  varslet: harVarsel,',
+        'harVarsel(slikDenVises(u), spor) && slikDenVises(u).spor[spor].krav.length === 0,',
+        'harVarsel(slikDenVises(u), spor),',
       ],
     ],
     mal: ['også med et varsel i sporet'],
@@ -6671,8 +6678,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        '  const tidligere = [...u.spor.vederlag.krav, ...u.spor.vederlag.kravUtenforRekken];',
-        '  const tidligere = u.spor.vederlag.krav;',
+        "  const tidligere = alleKraveneMedEldre(u, 'vederlag');\n  const betegnelsen",
+        '  const tidligere = u.spor.vederlag.krav;\n  const betegnelsen',
       ],
     ],
     mal: ['en senere kravversjon kan utelate Stillas uten trekk, eller ta den med som P3'],
@@ -6817,8 +6824,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        'kravpostvarseletStrider(k, krav.slice(0, i), foer(k), eldre(k));',
-        'kravpostvarseletStrider(k, krav.slice(0, i), foer(k), []);',
+        'kravpostvarseletStrider(k, iRekken, foer(k), eldre(k));',
+        'kravpostvarseletStrider(k, iRekken, foer(k), []);',
       ],
     ],
     mal: ['en lagret versjon som viser til et annet varsel for P1 enn brevet før den'],
@@ -7658,7 +7665,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
-        'hjemmel && (viserTil === undefined || !varslene.has(viserTil))',
+        "hjemmel && (viserTil === undefined || !varseletMedId(u, 'vederlag', viserTil))",
         'hjemmel && viserTil !== null',
       ],
     ],
@@ -8821,10 +8828,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'brevtråden viser et varsel som gjeldende etter at et krav har fulgt (#2560)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
-      [
-        "if (aapen && s.krav.length === 0 && !s.trukket) d.tilstand = 'gjeldende_varsel';",
-        "if (aapen && !s.trukket) d.tilstand = 'gjeldende_varsel';",
-      ],
+      ['if (aapen && !falt && s.krav.length === 0) d.tilstand', 'if (aapen && !falt) d.tilstand'],
     ],
     mal: ['resultat 3: et varsel uten krav er gjeldende'],
   },
@@ -9260,7 +9264,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/forhold/kommando.ts`,
     endringer: [
       [
-        "  if (u.spor.forhold.trukket)\n    return avvis(\n      'KRAV_TRUKKET',\n      'Totalentreprenøren har trukket påberopelsen",
+        "  if (paaberopelsenErTrukket(u))\n    return avvis(\n      'KRAV_TRUKKET',\n      'Totalentreprenøren har trukket påberopelsen",
         "  if (false as boolean)\n    return avvis(\n      'KRAV_TRUKKET',\n      'Totalentreprenøren har trukket påberopelsen",
       ],
     ],
@@ -10481,8 +10485,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: 'kjerne/kommandoer/forutsetninger.ts',
     endringer: [
       [
-        "  if (u.inngaarIEndringsordre) return avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE);",
-        "  if (u.inngaarIEndringsordre && false) return avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE);",
+        "  u.inngaarIEndringsordre ? avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE) : null;",
+        "  u.inngaarIEndringsordre && false ? avvis('INNGAAR_I_ENDRINGSORDRE', INNGAAR_I_ENDRINGSORDRE) : null;",
       ],
     ],
     mal: [
@@ -10493,10 +10497,13 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2999b',
     feilklasse:
-      'lukkingen regner bare godtatt avslag, så forholdet venter på svar i en sak som inngår i en sendt endringsordre (EO-U49 punkt 9, #2999)',
+      'forholdet venter på svar i en sak som inngår i en sendt endringsordre (EO-U49 punkt 9, #2999)',
     fil: 'kjerne/utledning/predikater.ts',
     endringer: [
-      ['  u.forholdAvvist || u.inngaarIEndringsordre !== null;', '  u.forholdAvvist || false;'],
+      [
+        'u.forholdAvvist) &&\n    u.inngaarIEndringsordre === null',
+        'u.forholdAvvist) &&\n    true',
+      ],
     ],
     mal: ['forholdet venter ikke lenger på svar'],
   },
@@ -10504,8 +10511,13 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2999c',
     feilklasse:
       'en sak som alt inngår i en sendt endringsordre, kan tas med i en ny (EO-U49 punkt 7 og 8, #2999)',
-    fil: 'kjerne/spor/forhold/utledning.ts',
-    endringer: [['    u.inngaarIEndringsordre === null\n', '    true\n']],
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [
+      [
+        '    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && u.inngaarIEndringsordre === null\n',
+        '    u.spor.forhold.gjeldendeKrav !== null && !avsluttetAvTe(u) && true\n',
+      ],
+    ],
     mal: ['saken kan ikke tas med i en ny endringsordre', 'F-EO-27'],
   },
   {
@@ -10522,10 +10534,7 @@ const MUTASJONER: Mutasjon[] = [
       'kravet i en sak som inngår i en sendt endringsordre, teller i nøkkeltallene (MM-U38, #2999)',
     fil: 'kjerne/utledning/visning.ts',
     endringer: [
-      [
-        '  !avsluttetAvTe(u) &&\n  u.inngaarIEndringsordre === null;\n\n/**\n * Et varsel',
-        '  !avsluttetAvTe(u);\n\n/**\n * Et varsel',
-      ],
+      ['gjeldendeKrav !== null && u.inngaarIEndringsordre === null;', 'gjeldendeKrav !== null;'],
     ],
     mal: ['MM-U38: kravene i en sak som inngår i en sendt endringsordre'],
   },
@@ -10534,7 +10543,9 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en aksept lagt til etter endringsordren får virkning i den lukkede saken (EO-U49 punkt 12, MM-U43 punkt 9, #2999)',
     fil: 'kjerne/utledning/registreringen.ts',
-    endringer: [['    : u.inngaarIEndringsordre\n', '    : false && u.inngaarIEndringsordre\n']],
+    endringer: [
+      ['  u.inngaarIEndringsordre\n    ? ', '  u.inngaarIEndringsordre && false\n    ? '],
+    ],
     mal: ['en aksept lagt til etter endringsordren står uten virkning'],
   },
   {
@@ -12391,9 +12402,10 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F1651c',
-    feilklasse: 'en aksept av avslaget sendt før den nye versjonen lukker saken (DT-10)',
-    fil: `${K}/spor/forhold/utledning.ts`,
-    endringer: [['foerDagen(sendt, dagen(gjeldendeKrav)) ? null : sisteSvar', 'sisteSvar']],
+    feilklasse:
+      'påberopelsen før aksepten står ved siden av den nye versjonen (DT-10, OV-U144 punkt 3 og 4)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [['    if (paaNytt.size)', '    if (false)']],
     mal: ['DT-10: sendt før den nye versjonen'],
   },
   {
@@ -12664,6 +12676,100 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bestridelsen.ts`,
     endringer: [['!k.bestrider.every((id) => godtatt.has(id))', 'k']],
     mal: ['en ny endringsordre omfatter KOE-en uten å ta stilling', 'RT-42'],
+  },
+  {
+    id: 'F3324a',
+    feilklasse:
+      'et krav sendt samme dag som aksepten av avslaget eller trekket, står (OV-U144 punkt 4, SL-08)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [
+      [
+        '    return foerDagen(a.sendt, dag, () => lagtTil && samme(med[0], med[1]));',
+        '    return !foerDagen(dag, a.sendt, () => lagtTil && samme(med[0], med[1]));',
+      ],
+    ],
+    mal: ['SL-08'],
+  },
+  {
+    id: 'F3324b',
+    feilklasse:
+      'et krav sendt etter aksepten av avslaget faller bort når aksepten legges til (OV-U144 punkt 4, SL-03)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [
+      [
+        'if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) falt.set(e.id, a);',
+        'if (omfatter(a, e) && !besvartSenere(e.id)) falt.set(e.id, a);',
+      ],
+    ],
+    mal: ['SL-03'],
+  },
+  {
+    id: 'F3324c',
+    feilklasse:
+      'et krav byggherren har svart på etter aksepten, faller bort (OV-U146 punkt 1, SL-25)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [
+      [
+        'if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) falt.set(e.id, a);',
+        'if (omfatter(a, e) && !senere(a, e)) falt.set(e.id, a);',
+      ],
+    ],
+    mal: ['SL-25'],
+  },
+  {
+    id: 'F3324d',
+    feilklasse:
+      'et krav lagt til, sendt før aksepten av avslaget, står når aksepten alt er registrert (OV-U143, SL-10)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [['[...tidligere, ...nye].find(', 'nye.find(']],
+    mal: ['SL-10'],
+  },
+  {
+    id: 'F3324e',
+    feilklasse:
+      'et krav kontrolleres mot varslene som står nå, ikke mot dem som sto da det ble sendt (OV-U144 punkt 4)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      [
+        'const stod: Bakover = (fra, til) => bakover(fra, til) && !faltFoer(fra, til);',
+        'const stod: Bakover = (fra, til) => bakover(fra, til) && !falt.has(til);',
+      ],
+    ],
+    mal: ['kravet viser til et varsel som falt bort da aksepten ble lagt til senere'],
+  },
+  {
+    id: 'F3324f',
+    feilklasse:
+      'et varsel som er falt bort, teller som varselet saken har etter bestemmelsen (OV-U144 punkt 3, SK-12)',
+    fil: `${K}/utledning/kontroller.ts`,
+    endringer: [
+      [
+        'varslene.slice(0, i).some((x) => !faltFoer(v.id, x.id))',
+        'varslene.slice(0, i).length > 0',
+      ],
+    ],
+    mal: ['varselet etter punkt 33.4 gis på nytt når saken er tatt opp igjen'],
+  },
+  {
+    id: 'F3324g',
+    feilklasse:
+      'en avsluttet sak kan tas med i en endringsordre før den er åpen igjen (OV-U146 punkt 3, SL-14)',
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [
+      [
+        '  (u.forholdAvvist && KRAVSPOR.every((n) => !u.spor[n].krav.length && !harVarsel(u, n)));',
+        '  false;',
+      ],
+    ],
+    mal: ['SL-13, SL-14'],
+  },
+  {
+    id: 'F3324h',
+    feilklasse:
+      'et krav tas imot i en avsluttet sak før forholdet er påberopt på nytt (OV-U144 punkt 3, SL-01)',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
+    endringer: [['  return fraLoesningen && avsluttetAvTe(u)', '  return false as boolean']],
+    mal: ['SL-01, SL-02, SL-05, SL-07'],
   },
 ];
 /** En kopi av arbeidstreet. */
