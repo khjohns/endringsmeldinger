@@ -812,8 +812,9 @@
   ) {
     const brevetMed = (x: Krav | Svar | null | undefined) =>
       skjema === kravetI[s] ? brev.find((b) => b.id === x?.dokument) : undefined;
-    const kravet = brevetMed(saken?.spor[s].gjeldendeKrav);
-    const svaret = brevetMed(saken?.spor[s].gjeldendeSvar);
+    // Et nytt krav etter et trekk er ikke en ny versjon av det som er falt bort (OV-U144 punkt 3).
+    const kravet = brevetMed(u?.spor[s].gjeldendeKrav);
+    const svaret = brevetMed(u?.spor[s].gjeldendeSvar);
     melding = null;
     tilArbeid({
       art: 'kontroll',
@@ -1589,7 +1590,7 @@
       bind:valg={utkastene.nyversjon}
       onforkast={() => forkastUtkast('nyversjon')}
       onbrevkontroll={(k) => {
-        const svaret = brev.find((b) => b.id === saken!.spor.forhold.gjeldendeSvar?.dokument);
+        const svaret = brev.find((b) => b.id === u.spor.forhold.gjeldendeSvar?.dokument);
         const kravet = brev.find((b) => b.id === saken!.spor.forhold.gjeldendeKrav?.dokument);
         melding = null;
         tilArbeid({

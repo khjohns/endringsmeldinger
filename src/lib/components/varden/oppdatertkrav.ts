@@ -171,6 +171,10 @@ const staarIgjen = <P extends { id: string | null; trukket: boolean }>(
 const idene = (poster: readonly { id: string | null }[]) =>
   poster.flatMap((p) => (p.id === null ? [] : [p.id]));
 
+/** Kravposten skjemaet åpner med eller TE har lagt til, uten at noe er fylt ut. */
+export const erTomKravpost = (v: Kravvalg, p: Kravpostvalg): boolean =>
+  p.id === null && lik(utfylt(p), utfylt(nyKravpost({ ...v })));
+
 export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekrav | null = null) =>
   oppdater(
     v,
@@ -181,8 +185,7 @@ export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekr
     vederlaget,
     (x) => [...idene(x.poster), ...(x.saerskilt ? [SAERSKILT] : [])],
     (x, nyttKrav) => {
-      const tom = utfylt(nyKravpost({ ...x }));
-      const poster = staarIgjen(x.poster, nyttKrav, (p) => lik(utfylt(p), tom));
+      const poster = staarIgjen(x.poster, nyttKrav, (p) => erTomKravpost(x, p));
       const ny = { ...x, poster, trekkerSaerskilt: false };
       if (!poster.length && !x.saerskilt && !nyttKrav) ny.poster.push(nyKravpost(ny));
       return ny;

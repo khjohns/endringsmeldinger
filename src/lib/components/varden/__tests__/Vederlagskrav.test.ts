@@ -293,6 +293,31 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ).toBeTruthy();
   });
 
+  it('etter et trekk tas kravposten med igjen i stedet for den tomme skjemaet åpner med, og kravet kan sendes (OV-U144 punkt 3, KA-U75)', async () => {
+    const demosak = await aapneSomTe('te-har-mottatt-svaret');
+    await fireEvent.click(await screen.findByRole('button', { name: /^Trekk kravet/ }));
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    await fireEvent.click(knapp('Send til byggherren'));
+    await screen.findByText('Brevet er sendt til byggherren.');
+    await fireEvent.click(knapp('Tilbake til saken'));
+    await aapneKravet();
+    await fireEvent.click(await screen.findByRole('button', { name: /^Ta med igjen P1/ }));
+    await fireEvent.click(knapp('Ferdig'));
+    await fireEvent.click(knapp('Se brevet før sending'));
+    await fireEvent.click(
+      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+    );
+    expect(screen.queryByText('Forrige brev')).toBeNull();
+    expect(screen.queryByText('Viser til')).toBeNull();
+    await fireEvent.click(knapp('Send til byggherren'));
+    await screen.findByText('Brevet er sendt til byggherren.');
+    expect(sistSendt(demosak().journal()).kravposter).toEqual([
+      expect.objectContaining({ betegnelse: 'P1' }),
+    ]);
+  });
+
   it('for en ny post med justerte enhetspriser kan TE oppgi at varselet er gitt i et dokument, og dokumentet legges ved kravet (VS-U50, VS-U51, VS-U53, D-19)', async () => {
     const demosak = await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));

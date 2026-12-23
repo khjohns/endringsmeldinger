@@ -909,6 +909,7 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
     expect(datoenDetBleSendt(s.u(), s.u().spor.forhold.varsler['32.2']!)).toBe(
       `2026-10-${String(dag).padStart(2, '0')}`
     );
+    expect(() => s.avvisning('TE', varselet(dag + 1)), 'saken er forstått').not.toThrow();
     expect(s.avvisning('TE', varselet(dag + 1))).toMatchObject({ regel: 'VARSEL_REGISTRERT' });
   });
 });

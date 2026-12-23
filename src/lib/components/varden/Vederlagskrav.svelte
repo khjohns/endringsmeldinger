@@ -133,7 +133,7 @@
     type Oppgjoersvalg,
     type Varselvalg,
   } from './vederlagskrav';
-  import { fjernetFraUtkastet, oppdatertVederlagskrav } from './oppdatertkrav';
+  import { erTomKravpost, fjernetFraUtkastet, oppdatertVederlagskrav } from './oppdatertkrav';
 
   let {
     kjernesak,
@@ -339,7 +339,9 @@
   }
   async function taMedIgjen(q: Kravpost) {
     const p = fraKravpost(q);
-    v.poster.push(p);
+    const tomme = v.poster.filter((x) => erTomKravpost(v, x));
+    if (!lagtTil) for (const x of tomme) fjernVarselvalget(v, x.noekkel);
+    v.poster = [...v.poster.filter((x) => !tomme.includes(x)), p];
     await aapne(p);
   }
   async function fjernNy(p: Kravpostvalg) {
@@ -1394,7 +1396,7 @@
         ><Plus size={16} aria-hidden="true" />{KRAVSKJEMA.leggTil}</Knapp
       >
       {#each trukne as q (q.id)}
-        <Knapp variant="lenke" onclick={() => taMedIgjen(q)}
+        <Knapp variant="lenke" kompakt onclick={() => taMedIgjen(q)}
           >{KRAVSKJEMA.taMedIgjen(q.betegnelse, q.beskrivelse)}</Knapp
         >
       {/each}
