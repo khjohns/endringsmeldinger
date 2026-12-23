@@ -93,6 +93,27 @@ const VARDEN = [
     ),
   },
   {
+    navn: 'Varden: en ny versjon av påberopelsen med et vedlegg og en feil ved vedlegget (BF-10)',
+    vei: iVarden(
+      'te-vil-sende-ny-versjon',
+      async (page) => {
+        await fane(page, /^Forholdet/, /^Forholdet/).click();
+        await page.getByRole('button', { name: 'Oppdater påberopelse' }).first().click();
+        const fil = (name, stoerrelse) => ({
+          name,
+          mimeType: 'application/pdf',
+          buffer: Buffer.alloc(stoerrelse),
+        });
+        await page
+          .locator('input[type=file]')
+          .setInputFiles([fil('tegning.pdf', 100), fil('for stor.pdf', 15 * 1024 * 1024 + 1)]);
+        await page.getByRole('button', { name: 'Fjern tegning.pdf' }).waitFor();
+        await page.getByText(/^for stor\.pdf/).waitFor();
+      },
+      'BF-02C'
+    ),
+  },
+  {
     navn: 'Varden: svaret på påberopelsen med endringsordren (BF-08)',
     vei: iVarden(
       'bh-har-mottatt-paaberopelsen',
