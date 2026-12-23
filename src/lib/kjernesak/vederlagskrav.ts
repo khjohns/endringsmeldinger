@@ -20,11 +20,18 @@ import {
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
-import { kraveneI, slikDenVises, varseletMedId } from '#kjerne/utledning/visning.ts';
+import {
+  alleKraveneMedEldre,
+  beggeDelene,
+  kraveneI,
+  slikDenVises,
+  varseletMedId,
+} from '#kjerne/utledning/visning.ts';
 import { varseletForKunnskapsdatoen } from '#kjerne/spor/vederlag/kommando.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
 import {
+  innsigelserUtenKravpost as innsigelseneUtenKravpost,
   standpunkteneTilVarslene,
   standpunktetTilFristvarselet,
   varseletGjelderOgsaa3412,
@@ -215,8 +222,28 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
-/** Innsigelsene som ikke står mot noen kravpost, for tidslinja (VS-U131). */
-export { innsigelserUtenKravpost } from '#kjerne/utledning/innsigelser.ts';
+/**
+ * Innsigelsene som ikke står mot noen kravpost, for tidslinja (VS-U131), med navnet på kravpostene
+ * brevet gjorde dem gjeldende for, slik de sto i kravet det svarte på.
+ */
+export const innsigelserUtenKravpost = (u: Utledning) =>
+  innsigelseneUtenKravpost(sakenNaa(u)).map(({ poster, ...i }) => {
+    const svaret = beggeDelene(u, 'vederlag')
+      .flatMap((s) => [...s.svar, ...s.svarUtenforRekken, ...s.svarPaaVarsler])
+      .find((s) => s.dokument === i.dokument);
+    const gjaldt = (id: string) =>
+      poster.includes(id) &&
+      !!svaret?.standpunkter.some(
+        (x) => x.art === 'rettidighet' && x.hjemmel === i.hjemmel && !x.iTide && x.gjelder === id
+      );
+    const krav = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === svaret?.gjelder);
+    return {
+      ...i,
+      kravposter: (krav ? kravposterI(krav) : [])
+        .filter((p) => gjaldt(p.id))
+        .map((p) => `${p.betegnelse} ${p.beskrivelse}`),
+    };
+  });
 
 /** U-15 i BF-49, OV-U120: kravpostene et eldre krav er varselet for, med brevet og datoen. */
 export { varseleneIEldreKrav } from '#kjerne/spor/vederlag/visning.ts';

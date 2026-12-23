@@ -2,7 +2,7 @@ import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { VarseletErGitt } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Brevref } from '../lesing';
 import { SAKSDELEN, brevref } from './felles';
-import { haerdet, hjemmelsmerke } from './format';
+import { haerdet, hjemmelsmerke, oppramset } from './format';
 import { LEGG_TIL } from './korrespondansen';
 import { liten } from './fristkrav';
 import { innsigelsesordene } from './svaret';
@@ -46,6 +46,16 @@ export const VARSLENE = haerdet({
   /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (VS-U121, VS-U131). */
   innsigelse: (hjemmel: '34.3.3' | '34.4', ikkeGitt: boolean) =>
     `Byggherren gjorde gjeldende at varselet etter punkt ${hjemmel} ${innsigelsesordene(hjemmel, ikkeGitt)}`,
+  /** Det innsigelsen gjaldt da den ble fremsatt: kravpostene i kravet, ellers arbeidet i varselet. */
+  innsigelsenGjaldt: (kravposter: string[], arbeid: string | null) =>
+    kravposter.length
+      ? {
+          etikett: kravposter.length === 1 ? 'For kravpost:' : 'For kravpostene:',
+          navn: oppramset(kravposter),
+        }
+      : arbeid
+        ? { etikett: 'Arbeidet varselet gjelder:', navn: arbeid }
+        : null,
   /** Før lenken til brevet. */
   innsigelsenUtenKravpost: 'Gjelder ingen kravpost i kravet nå. Fremsatt i',
   /** Lenken til brevet i tråden. */

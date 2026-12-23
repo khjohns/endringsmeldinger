@@ -90,12 +90,17 @@ describe('Tidslinje', () => {
   });
 
   it.each([
-    ['34.3.3', true, 'kom for sent'],
-    ['34.4', true, 'ikke ble gitt eller kom for sent'],
-    ['34.4', false, 'kom for sent'],
+    ['34.3.3', ['P1 Graving'], 'kom for sent', 'For kravpost: P1 Graving'],
+    [
+      '34.4',
+      ['P1 Graving', 'P2 Spunting'],
+      'ikke ble gitt eller kom for sent',
+      'For kravpostene: P1 Graving og P2 Spunting',
+    ],
+    ['34.4', [], 'kom for sent', 'Arbeidet varselet gjelder: Arbeid ved akse D'],
   ] as const)(
-    'innsigelsen etter punkt %s som ikke står mot noen kravpost, står med datoen og brevet (IV-32, VS-U121)',
-    (hjemmel, ikkeGitt, ordene) => {
+    'innsigelsen etter punkt %s mot %j som ikke står mot noen kravpost, står med datoen, det den gjaldt og brevet (IV-32, VS-U121)',
+    (hjemmel, kravposter, ordene, gjaldt) => {
       const brev = { id: 'brev-4', nummer: 4, registrert: '2026-10-20', sendt: null, art: 'svar' };
       render(Tidslinje, {
         brev: [],
@@ -105,21 +110,19 @@ describe('Tidslinje', () => {
             noekkel: 'i',
             naar: '2026-10-20',
             hjemmel,
-            ikkeGitt,
-            arbeid: 'Graving',
+            ikkeGitt: kravposter.length > 0,
+            kravposter: [...kravposter],
+            arbeid: 'Arbeid ved akse D',
             brev: { ...brev, avsnitt: ['Tekst'] } as unknown as Brevet,
           },
         ],
         onles: vi.fn(),
       });
-      expect(
-        screen.getByText(`Byggherren gjorde gjeldende at varselet etter punkt ${hjemmel} ${ordene}`)
-      ).toBeInTheDocument();
-      expect(screen.getByText('20. oktober 2026')).toBeInTheDocument();
-      expect(screen.getByText('Graving')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'brev 4' }).closest('p')).toHaveTextContent(
-        'Gjelder ingen kravpost i kravet nå. Fremsatt i brev 4'
+      const raden = screen.getByRole('listitem');
+      expect(raden).toHaveTextContent(
+        `20. oktober 2026 Byggherren gjorde gjeldende at varselet etter punkt ${hjemmel} ${ordene} ${gjaldt} Gjelder ingen kravpost i kravet nå. Fremsatt i brev 4`
       );
+      expect(screen.getByRole('button', { name: 'brev 4' })).toBeInTheDocument();
     }
   );
 

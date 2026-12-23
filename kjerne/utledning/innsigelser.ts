@@ -391,8 +391,8 @@ export interface InnsigelseUtenKravpost {
   varsel: string;
   /** Brevet den først ble gjort gjeldende i. */
   dokument: string;
-  /** Den ble gjort gjeldende for en kravpost, og ikke bare i svaret på varselet (VS-U121). */
-  forKravpost: boolean;
+  /** Kravpostene den er gjort gjeldende for uten å være gitt opp. Tom når den bare gjelder varselet. */
+  poster: string[];
 }
 
 /**
@@ -425,8 +425,10 @@ export function innsigelserUtenKravpost(saken: SakenPaaDagen): InnsigelseUtenKra
   for (const x of uten) {
     const { hjemmel, varsel, dokument } = x;
     if (varsel === undefined || !erKravpostvarselhjemmel(hjemmel)) continue;
-    const forKravpost = uten.some((y) => noekkel(y) === noekkel(x) && y.gjelder !== varsel);
-    ut.set(noekkel(x), { hjemmel, varsel, dokument, forKravpost });
+    const poster = uten.flatMap((y) =>
+      noekkel(y) === noekkel(x) && y.gjelder !== varsel ? [y.gjelder] : []
+    );
+    ut.set(noekkel(x), { hjemmel, varsel, dokument, poster });
   }
   return [...ut.values()];
 }

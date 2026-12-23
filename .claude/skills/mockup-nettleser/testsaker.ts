@@ -123,6 +123,22 @@ function slettingerFor(te: Side) {
   };
 }
 
+/** Linja om innsigelsen i «Varsler og datoer» hos begge partene. */
+const visInnsigelsen =
+  (navn: string): NonNullable<Testsak['iNettleseren']> =>
+  async ({ te, bh, saksrute, ut }) => {
+    for (const [side, part] of [
+      [te, 'te'],
+      [bh, 'bh'],
+    ] as const) {
+      await side.goto(saksrute);
+      await side.getByText('Varsler og datoer').first().click({ timeout: 30_000 });
+      await side.getByText(/^Byggherren gjorde gjeldende at varselet/).waitFor();
+      await side.screenshot({ path: `${ut}/${navn}-${part}.png`, fullPage: true });
+    }
+    await kontrollerAxe(te, 'tidslinja med innsigelsen');
+  };
+
 export const TESTSAKER: Record<string, Testsak> = {
   'blankett-forholdet': {
     tittel: 'Manglende rydding av østfløyen',
@@ -3476,7 +3492,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         handling: 'varsel',
         spor: 'vederlag',
         hjemmel: '34.4',
-        arbeid: 'Ekstra graving i akse D',
+        arbeid: 'Graving ved akse D',
         navn: 'V-1',
       },
       {
@@ -3489,7 +3505,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       {
         handling: 'krav',
         spor: 'vederlag',
-        kravposter: [{ oppgjoersform: 'regningsarbeid', varsel: 'V-1' }],
+        kravposter: [{ beskrivelse: 'Ekstra graving i akse D', oppgjoersform: 'regningsarbeid', varsel: 'V-1' }],
         navn: 'K-v1',
       },
       {
@@ -3508,22 +3524,63 @@ export const TESTSAKER: Record<string, Testsak> = {
       {
         handling: 'krav',
         spor: 'vederlag',
-        kravposter: [{ post: 'P1', oppgjoersform: 'regningsarbeid', varsel: 'V-2' }],
+        kravposter: [{ post: 'P1', beskrivelse: 'Graving og bortkjøring i akse D', oppgjoersform: 'regningsarbeid', varsel: 'V-2' }],
         navn: 'K-v2',
       },
     ],
-    async iNettleseren({ te, bh, saksrute, ut }) {
-      for (const [side, navn] of [
-        [te, 'te'],
-        [bh, 'bh'],
-      ] as const) {
-        await side.goto(saksrute);
-        await side.getByText('Varsler og datoer').first().click({ timeout: 30_000 });
-        await side.getByText(/^Byggherren gjorde gjeldende at varselet/).waitFor();
-        await side.screenshot({ path: `${ut}/innsigelsen-uten-kravpost-${navn}.png`, fullPage: true });
-      }
-      await kontrollerAxe(te, 'tidslinja med innsigelsen');
-    },
+    iNettleseren: visInnsigelsen('innsigelsen-uten-kravpost'),
+  },
+  'innsigelsen-mot-varselet': {
+    tittel: 'Graving i akse D',
+    formaal:
+      '#3324: byggherren svarer bare på varselet at det kom for sent, og kravet viser til et annet varsel (IV-25). «Varsler og datoer» viser innsigelsen med arbeidet varselet gjelder, uten en kravpost.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'prosjektering',
+        navn: 'K-g1',
+        utdypning: 'Tegningene for fundamentet i akse D er endret.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Graving ved akse D',
+        navn: 'V-1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D3',
+        svar: [
+          {
+            spor: 'vederlag',
+            navn: 'S-v1',
+            gjelder: 'V-1#varsel',
+            varslet_i_tide: false,
+            utdypning: 'Varselet kom etter at gravingen var i gang.',
+          },
+        ],
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.4',
+        arbeid: 'Graving og bortkjøring i akse D',
+        navn: 'V-2',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        kravposter: [
+          { beskrivelse: 'Graving og bortkjøring i akse D', oppgjoersform: 'regningsarbeid', varsel: 'V-2' },
+        ],
+        navn: 'K-v1',
+      },
+    ],
+    iNettleseren: visInnsigelsen('innsigelsen-mot-varselet'),
   },
   'innsigelsen-fra-tidligere-svar': {
     tittel: 'Pumping i byggegropa',

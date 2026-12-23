@@ -53,6 +53,8 @@
     kilde: string;
     /** Arbeidet et varsel gjelder, under navnet. */
     arbeid?: string | null;
+    /** Det en innsigelse gjaldt da den ble fremsatt. */
+    gjaldt?: { etikett: string; navn: string } | null;
     /** Brevet kilden lenker til. */
     brev?: Brevet;
   };
@@ -96,7 +98,7 @@
           naar: i.naar,
           merke: i.brev.art === 'registrert' ? 'registrert' : 'sendt',
           hva: VARSLENE.innsigelse(i.hjemmel, i.ikkeGitt),
-          arbeid: i.arbeid,
+          gjaldt: VARSLENE.innsigelsenGjaldt(i.kravposter, i.arbeid),
           kilde: VARSLENE.innsigelsenUtenKravpost,
           brev: i.brev,
         })
@@ -156,6 +158,7 @@
                 <p class="naar">{dato(o.naar)}</p>
                 <p class="hva">{o.hva}</p>
                 {#if o.arbeid}<p class="arbeid">{o.arbeid}</p>{/if}
+                {#if o.gjaldt}<p class="arbeid">{o.gjaldt.etikett} <em>{o.gjaldt.navn}</em></p>{/if}
                 {#if o.brev}
                   {@const b = o.brev}
                   <p class="kilde">

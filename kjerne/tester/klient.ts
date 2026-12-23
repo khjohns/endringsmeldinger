@@ -412,7 +412,7 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
     return {
       kravposter: (h.kravposter as Record<string, unknown>[]).map((p) => ({
         ...(typeof p.post === 'string' ? { id: idFor(p.post) } : {}),
-        beskrivelse: 'Kravposten i bevis-saken',
+        beskrivelse: p.beskrivelse ?? 'Kravposten i bevis-saken',
         oppgjoersform: p.oppgjoersform ?? 'tilbud',
         ...(p.justert === undefined ? {} : { justert: p.justert }),
         ...(p.belop === undefined ? {} : { beloep: p.belop }),

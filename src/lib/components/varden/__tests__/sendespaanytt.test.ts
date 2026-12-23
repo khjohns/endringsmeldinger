@@ -7,7 +7,11 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { varslenePerKravpost, varslerUtenKravpost } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  innsigelserUtenKravpost,
+  varslenePerKravpost,
+  varslerUtenKravpost,
+} from '#lib/kjernesak/vederlagskrav.ts';
 import {
   fraKravpost,
   gjeldendeVarselvalg,
@@ -133,4 +137,37 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
       expect(varslerUtenKravpost(s.u())).toEqual([]);
     }
   );
+
+  it('innsigelsen som ikke gjelder noen kravpost, har navnet på kravposten slik den sto i kravet brevet svarte på', () => {
+    const s = medPaaberopelsen('34.4');
+    const varsel = s.u().spor.vederlag.kravpostvarsler[0].id;
+    s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Bortkjøring' }],
+    });
+    const nytt = s.u().spor.vederlag.kravpostvarsler[1].id;
+    const krav = (beskrivelse: string, valgt: string, id?: string) => ({
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          {
+            ...(id ? { id } : {}),
+            beskrivelse,
+            oppgjoersform: 'regningsarbeid',
+            varsel: { art: 'gitt', varsel: valgt },
+          },
+        ],
+      },
+    });
+    s.send('TE', krav('Graving', varsel));
+    const gjeldende = s.u().spor.vederlag.gjeldendeKrav!;
+    const [{ id }] = kravposterI(gjeldende);
+    const v = { kravposter: [{ gjelder: id, aksepterer: true, varslet_i_tide: false }] };
+    const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
+    const resultat = regnUtSvar('vederlag', v, { krav: gjeldende, paaberopelse }, KJERNE.regler);
+    s.send('BH', { type: 'brev', svar: [svar('vederlag', gjeldende.id, v, resultat)] });
+    s.send('TE', krav('Graving og bortkjøring', nytt, id));
+    expect(innsigelserUtenKravpost(s.u())).toMatchObject([{ varsel, kravposter: ['P1 Graving'] }]);
+  });
 });

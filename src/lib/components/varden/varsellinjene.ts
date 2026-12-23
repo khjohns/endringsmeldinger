@@ -68,6 +68,9 @@ export interface Innsigelseslinje {
   hjemmel: '34.3.3' | '34.4';
   /** Innsigelsen sier også at varselet ikke ble gitt (VS-U121). */
   ikkeGitt: boolean;
+  /** Kravpostene den gjaldt da den ble fremsatt. Tom når den bare gjaldt varselet. */
+  kravposter: string[];
+  /** Arbeidet varselet gjelder. */
   arbeid: string | null;
   brev: Brevet;
 }
@@ -75,22 +78,21 @@ export interface Innsigelseslinje {
 /** Innsigelsene som ikke står mot noen kravpost i det gjeldende kravet (`innsigelserUtenKravpost`). */
 export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsigelseslinje[] {
   const varslene = varsleneIVederlaget(u);
-  return innsigelserUtenKravpost(sakenNaa(u)).flatMap(
-    ({ hjemmel, varsel, dokument, forKravpost }) => {
-      const brev = alle.find((b) => b.id === dokument);
-      if (!brev) return [];
-      return [
-        {
-          noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,
-          naar: brev.sendt ?? brev.registrert,
-          hjemmel,
-          ikkeGitt: forKravpost,
-          arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
-          brev,
-        },
-      ];
-    }
-  );
+  return innsigelserUtenKravpost(u).flatMap(({ hjemmel, varsel, dokument, kravposter }) => {
+    const brev = alle.find((b) => b.id === dokument);
+    if (!brev) return [];
+    return [
+      {
+        noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,
+        naar: brev.sendt ?? brev.registrert,
+        hjemmel,
+        ikkeGitt: kravposter.length > 0,
+        kravposter,
+        arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
+        brev,
+      },
+    ];
+  });
 }
 
 /** Kravet i sporet med ID-en, i rekken eller utenfor den. */
