@@ -497,7 +497,7 @@ function utledSporene(
     kravMedUten,
     besvart,
   };
-  for (const n of SPOR) kontrollerI(n).saken(saken, stod, ugyldig);
+  for (const n of SPOR) kontrollerI(n).saken(saken, bakover, stod, ugyldig);
   kontrollerVarslene(varsler, faltFoer, ugyldig);
   kontrollerKorrigeringene(korrigeringer, kravMedUten, elementer, bakover, ugyldig);
   kontrollerRettingene(rettinger, elementer, dokumenter, bakover, ugyldig);

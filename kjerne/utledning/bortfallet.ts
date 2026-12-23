@@ -116,7 +116,7 @@ function akseptenAvAvslaget(u: Utledning): Avslutning | null {
  * OV-U144 punkt 3: en påberopelse i et brev sendt på dagen `p.dag`, eller fra løsningen, påberoper
  * forholdet på nytt etter at totalentreprenøren har godtatt avslaget på det.
  */
-export function paaberopesPaaNytt({ saken, dag }: SakenPaaDagen): boolean {
+export function paaberopesPaaNytt({ saken, dag }: Pick<SakenPaaDagen, 'saken' | 'dag'>): boolean {
   const aksepten = akseptenAvAvslaget(saken);
   return aksepten !== null && (dag === null || foerDagen(aksepten.sendt, dag));
 }
@@ -163,7 +163,9 @@ export function bortfalletVed(
       if (!foerDagen(a.sendt, f.sendt)) falt.set(f.foresporsel, a);
   }
   for (const e of egne) {
-    const a = [...tidligere, ...nye].find((x) => omfatter(x, e) && !senere(x, e));
+    const a = [...tidligere, ...nye].find(
+      (x) => (omfatter(x, e) || paaberoptPaaNyttEtter(x, u, e)) && !senere(x, e)
+    );
     if (a) falt.set(e.id, a);
   }
 
@@ -178,6 +180,17 @@ export function bortfalletVed(
         if (!paaNytt.has(e) && (medKrav || !e.erKrav)) falt.set(e.id, aksepten);
   }
   return falt;
+}
+
+/**
+ * Forholdet er påberopt eller varslet på nytt etter aksepten `a`, så det tidligere falt bort. Da faller
+ * også en påberopelse eller et varsel sendt før den bort når det legges til (OV-U143, OV-U144 punkt 3).
+ */
+function paaberoptPaaNyttEtter(a: Avslutning, u: Utledning, e: Sporelement): boolean {
+  if (a.art !== 'aksept' || e.spor !== 'forhold') return false;
+  const { forhold } = u.bortfalt;
+  const falt = e.erKrav ? kraveneI(forhold) : [...kraveneI(forhold), ...varsleneI(forhold)];
+  return falt.some((x) => u.bortfall[x.id].utsagn === a.utsagn);
 }
 
 const gjelder = (s: Svar, id: string): boolean =>

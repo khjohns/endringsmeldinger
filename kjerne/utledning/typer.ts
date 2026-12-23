@@ -409,8 +409,11 @@ export interface Sporskontroller {
   leserDatoen: boolean;
   /** TE kan godta svaret i sporet som ellers kan godtas (`svarIkkeGodtatt`). */
   svaretKanGodtas(u: Utledning): boolean;
-  /** Lesereglene i 4.2 for utsagnene i saken som er sporets egne, som forespørselen i fristen. */
-  saken(s: Saksutsagn, bakover: Bakover, ugyldig: Ugyldig): void;
+  /**
+   * Lesereglene i 4.2 for utsagnene i saken som er sporets egne, som forespørselen i fristen. `stod` er
+   * `bakover` for det som ikke var falt bort (OV-U144).
+   */
+  saken(s: Saksutsagn, bakover: Bakover, stod: Bakover, ugyldig: Ugyldig): void;
 }
 
 /** Utsagnene i saken en kontroll i sporet (`Sporskontroller.saken`) kan lese. */

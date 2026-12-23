@@ -51,7 +51,7 @@ export const KONTROLLER_I_FRISTEN = {
   },
   leserDatoen: false,
   svaretKanGodtas: () => true,
-  saken: (s, bakover, ugyldig) => {
+  saken: (s, bakover, stod, ugyldig) => {
     // VS-U88 punkt 3: kravene om dager, også de lagt til og de uten virkning.
     const fristkrav: Krav[] = [];
     for (const d of s.dokumenter) for (const k of d.krav) if (k.spor === 'frist') fristkrav.push(k);
@@ -62,6 +62,7 @@ export const KONTROLLER_I_FRISTEN = {
       s.elementer,
       s.besvart,
       bakover,
+      stod,
       ugyldig
     );
   },
@@ -98,11 +99,12 @@ function kontrollerSvaretPaaForesporselen(
   elementer: Record<string, Element>,
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
+  stod: Bakover,
   ugyldig: Ugyldig
 ): void {
   for (const k of kravMedUten.values()) {
     if (k.gjelder === undefined) continue;
-    if (elementer[k.gjelder]?.art !== 'foresporsel' || !bakover(k.id, k.gjelder))
+    if (elementer[k.gjelder]?.art !== 'foresporsel' || !stod(k.id, k.gjelder))
       ugyldig(k.id, 'fristkravet viser ikke til en forespørsel etter punkt 33.6.2 før kravet');
     else if (!besvart.some((f) => f.foresporsel === k.gjelder && f.svar === k.id))
       ugyldig(k.id, 'fristkravet viser til en forespørsel etter punkt 33.6.2 som alt er besvart');
@@ -112,7 +114,7 @@ function kontrollerSvaretPaaForesporselen(
       k.gjelder === undefined &&
       besvart.some(
         (f) =>
-          bakover(k.id, f.foresporsel) &&
+          stod(k.id, f.foresporsel) &&
           (f.svar === null || !bakover(k.id, f.svar)) &&
           // OV-U109: kravet sendt før forespørselen, og kravene etter det, svarer ikke på den.
           (f.kravFoer === null || (f.kravFoer !== k.id && !bakover(k.id, f.kravFoer)))

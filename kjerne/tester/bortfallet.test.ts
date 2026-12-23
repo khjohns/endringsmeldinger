@@ -384,6 +384,67 @@ describe('trekket (OV-U144 punkt 2 og 3, OV-U123 punkt 3)', () => {
   });
 });
 
+describe('reglene for det som står, sammen med det som er falt bort', () => {
+  it('etter trekket av fristkravet som svarte på en forespørsel, er det nok å sende et nytt krav (OV-U144 punkt 3)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    s.send('TE', FRISTKRAV);
+    expect(s.u().spor.frist.foresporsler[0].svar, 'forutsetning').toBe(s.krav('frist'));
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    expect(s.u().spor.frist.krav).toHaveLength(1);
+  });
+
+  it('innsigelsen mot varselet etter punkt 33.4 står når bare fristkravet er trukket (VS-U96 punkt 6 og 7)', () => {
+    const s = sakMedKrav();
+    const forSent = {
+      frist_varsel_ok: false,
+      spesifisert_krav_ok: true,
+      vilkar_oppfylt: true,
+      dager: 20,
+    };
+    s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'frist', forSent)] });
+    const hjemlene = () => innsigelseneFoer(sakenNaa(s.u()), 'frist').map((i) => i.hjemmel);
+    expect(hjemlene(), 'forutsetning').toEqual(['33.4']);
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    expect(hjemlene()).toEqual(['33.4']);
+    s.send('TE', { type: 'trekk', spor: 'forhold' });
+    expect(hjemlene(), 'varselet er falt bort').toEqual([]);
+  });
+
+  it('en påberopelse sendt før aksepten og lagt til etter at saken er tatt opp igjen, er falt bort (OV-U143, OV-U144 punkt 3)', () => {
+    const s = medGodtattAvslag(); // aksepten 6. oktober
+    s.send('TE', PAABEROPELSE); // 7. oktober
+    const ny = s.krav('forhold');
+    s.send('TE', lagtTil(PAABEROPELSE, 4));
+    const u = s.u();
+    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+    expect([...u.spor.forhold.krav, ...u.spor.forhold.kravUtenforRekken].map((k) => k.id)).toEqual([
+      ny,
+    ]);
+  });
+
+  it.each([
+    ['trekket', (s: Sak) => s.send('TE', { type: 'trekk', spor: 'forhold' })],
+    ['aksepten', (s: Sak) => s.send('TE', aksepten(s, 'forhold'))],
+  ])(
+    'datoen pålegget ble mottatt, oppgis på nytt når forholdet påberopes på nytt etter %s (OV-U144 punkt 3)',
+    (_navn, avslutt) => {
+      const s = medAvslag();
+      const medDato = {
+        ...PAABEROPELSE,
+        innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-30' },
+      };
+      expect(s.avvist('TE', medDato), 'kontrollsak: en ny versjon').toBe('DATOEN_KAN_IKKE_ENDRES');
+      avslutt(s);
+      s.send('TE', medDato);
+      expect(s.u().datoopplysninger.at(-1)?.dato).toBe('2026-09-30');
+    }
+  );
+});
+
 describe('visningen av det som er falt bort (OV-U144)', () => {
   it('et trukket fristkrav vises som trukket når varselet etter punkt 33.4 står, til et nytt krav er sendt (KA-U51 punkt 2)', () => {
     const s = sakMedKrav();

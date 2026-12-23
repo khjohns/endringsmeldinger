@@ -4,7 +4,11 @@
  * står i `regler/forhold.ts`.
  */
 
-import { alleKravene, paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
+import {
+  alleKravene,
+  paaberopelsenErTrukket,
+  paaberopesPaaNytt,
+} from '../../utledning/bortfallet.ts';
 import { etikett } from '../../frosset/ordlyd.ts';
 import { standpunkterISvaret } from '../../format/leser.ts';
 import { innsigelserSvaretLesesMed, virkninger } from '../../frosset/standpunkt.ts';
@@ -167,7 +171,9 @@ function datosperre(
   const felt = oppgittDato(k.innhold.hovedkategori, k.innhold.underkategori);
   if (felt === null) return null;
   const siste = sisteDatoopplysning(u, felt);
-  if (siste === null) return sendtFoerEgenDato(k, felt, sendt);
+  // OV-U144 punkt 3: påberopes forholdet på nytt, oppgis datoen på nytt.
+  if (siste === null || paaberopelsenErTrukket(u) || paaberopesPaaNytt({ saken: u, dag: sendt }))
+    return sendtFoerEgenDato(k, felt, sendt);
   if (sendtFoerSisteKrav(u, 'forhold', sendt)) {
     const opplysningen = kalenderdag(siste.dato);
     return opplysningen !== null && foerDagen(sendt, opplysningen)

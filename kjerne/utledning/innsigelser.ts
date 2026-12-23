@@ -11,7 +11,14 @@ import type { InnsigelseFoer, StandpunktTilVarselet } from '../frosset/standpunk
 import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { standpunkteneISvarene } from '../spor/vederlag/utledning.ts';
-import type { Innsigelseshjemmel, Spor, Svar, Varselhjemmel } from '../typer.ts';
+import {
+  erKravpostvarselhjemmel,
+  erVarselhjemmel,
+  type Innsigelseshjemmel,
+  type Spor,
+  type Svar,
+  type Varselhjemmel,
+} from '../typer.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import { varseletFoerBrevet } from './varslene.ts';
@@ -36,8 +43,35 @@ const PAABEROPELSENE_I_FRISTEN: readonly Innsigelseshjemmel[] = ['33.4', '33.6.2
  */
 export const svareneFoer = (p: SakenPaaDagen, spor: Spor): SvaretFoer[] => {
   const { svar, svarUtenforRekken, svarPaaVarsler } = p.saken.spor[spor];
-  return tilOgMedDagen(p, [...svar, ...svarUtenforRekken, ...svarPaaVarsler], svarPaaVarsler);
+  return [
+    ...svarOmVarselSomStaar(p, spor),
+    ...tilOgMedDagen(p, [...svar, ...svarUtenforRekken, ...svarPaaVarsler], svarPaaVarsler),
+  ];
 };
+
+/**
+ * Svarene på et krav totalentreprenøren har trukket for seg, med det de sier om varsler som står.
+ * Innsigelsen gjelder varselet og står mot hver senere kravversjon (VS-U96 punkt 6 og 7).
+ */
+function svarOmVarselSomStaar(p: SakenPaaDagen, spor: Spor): SvaretFoer[] {
+  const { bortfall, bortfalt } = p.saken;
+  if (spor === 'forhold') return [];
+  const { svar, svarUtenforRekken } = bortfalt[spor];
+  return tilOgMedDagen(
+    p,
+    [...svar, ...svarUtenforRekken].filter((s) => bortfall[s.gjelder]?.spor === spor),
+    []
+  ).flatMap((x) => {
+    const standpunkter = x.s.standpunkter.filter(
+      (st) =>
+        st.art === 'rettidighet' &&
+        erVarselhjemmel(st.hjemmel) &&
+        !erKravpostvarselhjemmel(st.hjemmel) &&
+        !bortfall[st.gjelder]
+    );
+    return standpunkter.length ? [{ ...x, s: { ...x.s, standpunkter } }] : [];
+  });
+}
 
 /**
  * Svarene på kravene i sporet som står før brevet: svarene med virkning på et krav, sendt til og
