@@ -1,63 +1,74 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1541" width="720" height="1541" font-family="Inter, Arial, Helvetica, sans-serif">
-<title>2. Regningsarbeid</title>
-<rect width="720" height="1541" fill="#fff"/>
-<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">2. Regningsarbeid</text>
-<text x="24" y="92" font-size="27" fill="#5b6470" text-anchor="start">Punkt 34.4. Pigging av fjell. Det finnes ingen</text>
-<text x="24" y="126" font-size="27" fill="#5b6470" text-anchor="start">enhetspris.</text>
-<rect x="24" y="178" width="26" height="26" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
-<text x="60" y="200" font-size="25" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
-<rect x="302" y="178" width="26" height="26" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
-<text x="338" y="200" font-size="25" fill="#5b6470" text-anchor="start">Byggherren</text>
-<rect x="484" y="178" width="26" height="26" rx="4" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
-<text x="520" y="200" font-size="25" fill="#5b6470" text-anchor="start">Det som skjer</text>
-<line x1="143" y1="246" x2="143" y2="698" stroke="#aab3bd" stroke-width="4"/>
-<text x="24" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">12. okt</text>
-<rect x="168" y="226" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
-<circle cx="143" cy="258" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
-<text x="186" y="267" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Varsler regningsarbeid</text>
-<text x="186" y="302" font-size="28" fill="#16202c" text-anchor="start">Varselet gjelder piggingen</text>
-<text x="24" y="377" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">15. okt</text>
-<rect x="168" y="336" width="528" height="94" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
-<circle cx="143" cy="368" r="10" fill="#fff" stroke="#6c7580" stroke-width="4"/>
-<text x="186" y="377" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Piggingen starter</text>
-<text x="186" y="412" font-size="28" fill="#16202c" text-anchor="start">Fristen er ute</text>
-<text x="24" y="487" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">26. okt</text>
-<rect x="168" y="446" width="528" height="94" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
-<circle cx="143" cy="478" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
-<text x="186" y="487" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Krever regningsarbeid</text>
-<text x="186" y="522" font-size="28" fill="#16202c" text-anchor="start">Overslag: 90 000 kr</text>
-<text x="24" y="597" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">2. nov</text>
-<rect x="168" y="556" width="528" height="94" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
-<circle cx="143" cy="588" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
-<text x="186" y="597" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Godtar regningsarbeid</text>
-<text x="186" y="632" font-size="28" fill="#16202c" text-anchor="start">Har ingen innsigelse mot varselet</text>
-<text x="24" y="707" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Siden</text>
-<rect x="168" y="666" width="528" height="129" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
-<circle cx="143" cy="698" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
-<text x="186" y="707" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Sender oppgaver hver uke</text>
-<text x="186" y="742" font-size="28" fill="#16202c" text-anchor="start">Byggherren kontrollerer dem innen</text>
-<text x="186" y="777" font-size="28" fill="#16202c" text-anchor="start">14 dager</text>
-<rect x="24" y="821" width="672" height="308" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
-<text x="42" y="865" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Kontrakten</text>
-<text x="42" y="911" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Frist til</text>
-<text x="176" y="911" font-size="28" fill="#16202c" text-anchor="start">arbeidet settes i gang</text>
-<text x="42" y="959" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
-<text x="176" y="959" font-size="28" fill="#16202c" text-anchor="start">kontrakten sier ikke hva som skjer</text>
-<text x="42" y="1007" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
-<text x="176" y="1007" font-size="28" fill="#16202c" text-anchor="start">byggherren trenger ikke svare på</text>
-<text x="176" y="1041" font-size="28" fill="#16202c" text-anchor="start">varselet</text>
-<text x="42" y="1089" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Gjelder</text>
-<text x="176" y="1089" font-size="28" fill="#16202c" text-anchor="start">arbeidet</text>
-<rect x="24" y="1149" width="672" height="362" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
-<text x="42" y="1193" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Løsningen i dag</text>
-<text x="42" y="1239" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Likt</text>
-<text x="176" y="1239" font-size="28" fill="#16202c" text-anchor="start">brevet nevner ingen følge når</text>
-<text x="176" y="1273" font-size="28" fill="#16202c" text-anchor="start">varselet mangler</text>
-<text x="42" y="1321" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Mangler</text>
-<text x="176" y="1321" font-size="28" fill="#16202c" text-anchor="start">dagen arbeidet startet står ikke i</text>
-<text x="176" y="1355" font-size="28" fill="#16202c" text-anchor="start">varselet eller kravet</text>
-<text x="42" y="1403" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Ulikt</text>
-<text x="176" y="1403" font-size="28" fill="#16202c" text-anchor="start">nytt arbeid kan få en innsigelse</text>
-<text x="176" y="1437" font-size="28" fill="#16202c" text-anchor="start">byggherren gjorde før arbeidet var</text>
-<text x="176" y="1471" font-size="28" fill="#16202c" text-anchor="start">nevnt</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1834" width="720" height="1834" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>Regningsarbeid: varselet etter punkt 34.4</title>
+<rect width="720" height="1834" fill="#fff"/>
+<text x="24" y="52" font-size="42" fill="#16202c" font-weight="700">2. Regningsarbeid</text>
+<text x="24" y="94" font-size="27" fill="#5b6470">Punkt 34.4. Pigging av fjell. Kontrakten har ingen</text>
+<text x="24" y="129" font-size="27" fill="#5b6470">enhetspris for det.</text>
+<rect x="24" y="168" width="26" height="26" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="60" y="190" font-size="25" fill="#5b6470">Totalentreprenøren</text>
+<rect x="294" y="168" width="26" height="26" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="330" y="190" font-size="25" fill="#5b6470">Byggherren</text>
+<rect x="490" y="168" width="26" height="26" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="526" y="190" font-size="25" fill="#5b6470">Det som skjer</text>
+<line x1="134" y1="250" x2="134" y2="734" stroke="#aab3bd" stroke-width="4"/>
+<text x="24" y="259" font-size="26" fill="#16202c" font-weight="700">12. okt</text>
+<rect x="162" y="218" width="534" height="96" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="180" y="259" font-size="29" fill="#16202c" font-weight="700">Varsler regningsarbeid</text>
+<text x="180" y="295" font-size="28" fill="#16202c">Varselet gjelder piggingen</text>
+<circle cx="134" cy="250" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="24" y="371" font-size="26" fill="#16202c" font-weight="700">15. okt</text>
+<rect x="162" y="330" width="534" height="96" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="180" y="371" font-size="29" fill="#16202c" font-weight="700">Piggingen starter</text>
+<text x="180" y="407" font-size="28" fill="#16202c">Fristen er ute</text>
+<circle cx="134" cy="362" r="10" fill="#fff" stroke="#6c7580" stroke-width="4"/>
+<text x="24" y="483" font-size="26" fill="#16202c" font-weight="700">26. okt</text>
+<rect x="162" y="442" width="534" height="96" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="180" y="483" font-size="29" fill="#16202c" font-weight="700">Krever regningsarbeid</text>
+<text x="180" y="519" font-size="28" fill="#16202c">Overslag: 90 000 kr</text>
+<circle cx="134" cy="474" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<text x="24" y="595" font-size="26" fill="#16202c" font-weight="700">2. nov</text>
+<rect x="162" y="554" width="534" height="132" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="180" y="595" font-size="29" fill="#16202c" font-weight="700">Godtar regningsarbeid</text>
+<text x="180" y="631" font-size="28" fill="#16202c">Enige om oppgjørsformen, ikke om</text>
+<text x="180" y="667" font-size="28" fill="#16202c">beløpet</text>
+<circle cx="134" cy="586" r="10" fill="#8a6a14" stroke="#8a6a14" stroke-width="4"/>
+<text x="24" y="743" font-size="26" fill="#16202c" font-weight="700">Siden</text>
+<rect x="162" y="702" width="534" height="168" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="180" y="743" font-size="29" fill="#16202c" font-weight="700">Sender oppgaver hver uke</text>
+<text x="180" y="779" font-size="28" fill="#16202c">Byggherren kontrollerer dem innen</text>
+<text x="180" y="815" font-size="28" fill="#16202c">14 dager. Ellers legges de som regel</text>
+<text x="180" y="851" font-size="28" fill="#16202c">til grunn</text>
+<circle cx="134" cy="734" r="10" fill="#2b568c" stroke="#2b568c" stroke-width="4"/>
+<rect x="24" y="896" width="672" height="353" rx="8" fill="#fff" stroke="#b3261e" stroke-width="2"/>
+<text x="42" y="940" font-size="31" fill="#b3261e" font-weight="700">Hvis varselet først kom 19. oktober</text>
+<text x="42" y="984" font-size="27" fill="#5b6470" font-weight="700">Byggherren</text>
+<text x="228" y="984" font-size="28" fill="#16202c">må si fra skriftlig uten ugrunnet</text>
+<text x="228" y="1019" font-size="28" fill="#16202c">opphold. Ellers regnes varselet</text>
+<text x="228" y="1054" font-size="28" fill="#16202c">som gitt i tide</text>
+<text x="42" y="1103" font-size="27" fill="#5b6470" font-weight="700">Følgen</text>
+<text x="228" y="1103" font-size="28" fill="#16202c">står ikke i kontrakten</text>
+<text x="42" y="1152" font-size="27" fill="#5b6470" font-weight="700">Enighet</text>
+<text x="228" y="1152" font-size="28" fill="#16202c">først når totalentreprenøren</text>
+<text x="228" y="1187" font-size="28" fill="#16202c">godtar svaret, eller byggherren</text>
+<text x="228" y="1222" font-size="28" fill="#16202c">gir opp innsigelsen</text>
+<rect x="24" y="1273" width="672" height="213" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1317" font-size="31" fill="#16202c" font-weight="700">Kontrakten</text>
+<text x="42" y="1361" font-size="27" fill="#5b6470" font-weight="700">Fristen</text>
+<text x="228" y="1361" font-size="28" fill="#16202c">før arbeidet starter</text>
+<text x="42" y="1410" font-size="27" fill="#5b6470" font-weight="700">Gjelder</text>
+<text x="228" y="1410" font-size="28" fill="#16202c">arbeidet</text>
+<text x="42" y="1459" font-size="27" fill="#5b6470" font-weight="700">Svarplikt</text>
+<text x="228" y="1459" font-size="28" fill="#16202c">nei</text>
+<rect x="24" y="1510" width="672" height="304" rx="8" fill="#f2f4f6" stroke="#2f3b48" stroke-width="2"/>
+<text x="42" y="1554" font-size="31" fill="#16202c" font-weight="700">Løsningen i dag</text>
+<text x="42" y="1598" font-size="27" fill="#5b6470" font-weight="700">Som i</text>
+<text x="42" y="1633" font-size="27" fill="#5b6470" font-weight="700">kontrakten</text>
+<text x="228" y="1598" font-size="28" fill="#16202c">brevet nevner ingen følge når</text>
+<text x="228" y="1633" font-size="28" fill="#16202c">varselet er sent</text>
+<text x="42" y="1682" font-size="27" fill="#5b6470" font-weight="700">Uten grunn i</text>
+<text x="42" y="1717" font-size="27" fill="#5b6470" font-weight="700">kontrakten</text>
+<text x="228" y="1682" font-size="28" fill="#16202c">svarer byggherren bare på</text>
+<text x="228" y="1717" font-size="28" fill="#16202c">varselet at det kom for sent,</text>
+<text x="228" y="1752" font-size="28" fill="#16202c">følger innsigelsen med til nytt</text>
+<text x="228" y="1787" font-size="28" fill="#16202c">arbeid</text>
 </svg>
