@@ -6087,10 +6087,7 @@ const MUTASJONER: Mutasjon[] = [
       'innsigelsen etter § 34.4 i et svar lagt til utenfor rekken telles ikke (VS-U77 punkt 12, OV-U103, OV-U105, #2278)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      [
-        '[...svar, ...svarUtenforRekken, ...svarPaaVarsler, ...falt]',
-        '[...svar, ...svarPaaVarsler, ...falt]',
-      ],
+      ['[...svareneI(s), ...s.svarPaaVarsler, ...falt]', '[...svar, ...svarPaaVarsler, ...falt]'],
     ],
     mal: ['VS-U63: en innsigelse etter punkt 34.4 i et svar lagt til utenfor rekken'],
   },
@@ -7870,7 +7867,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        '[...svar, ...svarUtenforRekken, ...svarPaaVarsler, ...falt]',
+        '[...svareneI(s), ...s.svarPaaVarsler, ...falt]',
         '[...svar, ...svarUtenforRekken, ...falt]',
       ],
     ],
