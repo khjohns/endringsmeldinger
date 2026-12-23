@@ -184,6 +184,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
           nummer,
           navn,
           dato: '2027-06-30',
+          fristtype: 'overtakelsesfrist',
           dagmulktbelagt: false,
         });
     });

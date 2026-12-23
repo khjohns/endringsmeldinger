@@ -375,19 +375,22 @@ describe('verdien av dagene per frist (GFK-U17–GFK-U21, GFK-U24)', () => {
   const INGEN = { tattMed: [], ikkeTattMed: [] };
   const tabell = (endret: Partial<Fristtabell['frister'][number]> = {}): Fristtabell => ({
     kontraktssum: null,
+    satser: { overtakelsesfrist: null, delfrist: null },
     frister: [
       {
         ...FRISTTABELLEN[0]!,
         dato: DATOEN,
         dagmulktbelagt: true,
-        satsopplysninger: null,
+        fristtype: 'overtakelsesfrist',
+        delensVerdi: null,
         sats: SATS,
       },
       {
         ...FRISTTABELLEN[1]!,
         dato: '2026-12-16',
         dagmulktbelagt: true,
-        satsopplysninger: null,
+        fristtype: 'overtakelsesfrist',
+        delensVerdi: null,
         sats: 1000,
         ...endret,
       },

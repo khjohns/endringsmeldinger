@@ -86,6 +86,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
   beforeAll(async () => {
     o = await lagOppsett();
     await iTransaksjon(o.datalag.base.pool, null, async (r) => {
+      await settInn(r, 'dagmulktsats', {
+        prosjekt_id: o.prosjekt.id,
+        fristtype: 'overtakelsesfrist',
+        beloep_per_dag: 1000,
+      });
       // `FRISTTABELLEN` i `kjerne/tester/kjoerer.ts` har fristen 1, som sakene viser til.
       await settInn(r, 'kontraktsfrist', {
         prosjekt_id: o.prosjekt.id,
@@ -94,8 +99,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
         navn: 'Overtakelse',
         dato: '2026-12-16',
         dagmulktbelagt: true,
-        satsgrunnlag: 'fast_beloep',
-        beloep_per_dag: 1000,
+        fristtype: 'overtakelsesfrist',
       });
     });
     avtalt = await sak(fristsaken(3, true));
@@ -196,6 +200,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('fristgrunnlaget for fullmakten i SQL Ser
         frist_id: 1,
         navn: 'Overtakelse',
         dato: '2026-12-16',
+        fristtype: 'overtakelsesfrist',
         dagmulktbelagt: false,
       })
     );
