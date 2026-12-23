@@ -465,14 +465,20 @@
     untrack(() => kjernesak),
     () => [utkastene, korrespondansene, paaberopelsesvedlegg, u?.journal]
   );
-  // Innlegget er ett i saken, og kravet om fristforlengelse kan stå når varselet i det forkastes.
+  // Innlegget er ett i saken.
   const vedleggsnoekkel = $derived(
-    arbeid.art === 'innlegg'
-      ? 'innlegg'
-      : `${valgt}:${utkastnoekkel(arbeid)}:${arbeid.art === 'fristkrav' ? utkastene.fristkrav?.hva : ''}`
+    arbeid.art === 'innlegg' ? 'innlegg' : `${valgt}:${utkastnoekkel(arbeid)}`
   );
-  const grense = $derived(vedleggene.grense(vedleggsnoekkel));
-  const forkastVedleggene = () => vedleggene.forkast(vedleggsnoekkel);
+  // Et nytt utkast med samme nøkkel får en ny grense.
+  let forkastede = $state(0);
+  const grense = $derived.by(() => {
+    void forkastede;
+    return vedleggene.grense(vedleggsnoekkel);
+  });
+  function forkastVedleggene() {
+    vedleggene.forkast(vedleggsnoekkel);
+    forkastede += 1;
+  }
   function fjernUtkastene(s: Spor, treffer: (a: Arbeid) => boolean) {
     utkastArbeid[s] = utkastArbeid[s].filter((utkast) => !treffer(utkast));
     historikk.oppdater((v) =>

@@ -65,7 +65,7 @@ async function forkast(knapp = 'Forkast utkast') {
 }
 const VARSELET = 'Varselet er gitt før';
 
-describe.each<[string, Parameters<typeof vis>, string[]]>([
+describe.each<[string, Parameters<typeof vis>, string[], string[]?]>([
   ['innlegget', ['BF-01', 'te-har-mottatt-svaret', 'vederlag'], ['Send innlegg']],
   [
     'vederlagskravet',
@@ -82,8 +82,8 @@ describe.each<[string, Parameters<typeof vis>, string[]]>([
     ['BF-37', 'te-skal-varsle', 'vederlag'],
     ['Send varsel før regningsarbeidet settes i gang', 'Legg til et varsel du har sendt før'],
   ],
-  ['den første påberopelsen i saken', ['BF-01', 'start', 'forhold'], []],
-])('vedleggene i %s (#3329)', (_, saken, veien) => {
+  ['den første påberopelsen i saken', ['BF-01', 'start', 'forhold'], [], ['Oppdater påberopelse']],
+])('vedleggene i %s (#3329)', (_, saken, veien, nyttUtkast = veien) => {
   it('«Fjern» sletter vedlegget, og «Forkast utkast» sletter resten', async () => {
     const { filene } = await vis(...saken);
     for (const navn of veien) await trykk(navn);
@@ -93,6 +93,10 @@ describe.each<[string, Parameters<typeof vis>, string[]]>([
     await waitFor(() => expect(filene()).toEqual(['b.pdf']));
     await forkast();
     await waitFor(() => expect(filene()).toEqual([]));
+    // Et nytt utkast av samme slag tar imot vedlegg.
+    for (const navn of nyttUtkast) await trykk(navn);
+    await lastOpp('c.pdf');
+    expect(filene()).toEqual(['c.pdf']);
   });
 });
 
@@ -241,6 +245,25 @@ describe('en opplasting eller en sending som er i gang (#3329)', () => {
     await trykk(VARSELET);
     await lastOpp('varselet.pdf');
     expect(filene()).toEqual(['varselet.pdf']);
+  });
+
+  it('filen kommer ikke i et nytt krav når hele utkastet er forkastet fra varselet', async () => {
+    const { ferdig, slipp } = signal();
+    const { filene, slettVedlegg } = await vis('BF-51', 'sporene-er-tomme', 'frist', {
+      lastetOpp: ferdig,
+    });
+    await trykk('Send krav om fristforlengelse');
+    await trykk(VARSELET);
+    await velg('stor.pdf');
+    await til(/^Fristforlengelse/);
+    await trykk(/^Send varsel/);
+    await forkast();
+    await trykk('Send krav om fristforlengelse');
+    await trykk(VARSELET);
+    slipp();
+    await waitFor(() => expect(slettVedlegg).toHaveBeenCalledTimes(1));
+    expect(filene()).toEqual([]);
+    expect(screen.queryByRole('button', { name: 'Fjern stor.pdf' })).toBeNull();
   });
 
   it('vedlegget i påberopelsen står når korrespondanse blir lagt til før forholdet er valgt', async () => {
