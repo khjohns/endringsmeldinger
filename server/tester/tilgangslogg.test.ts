@@ -9,8 +9,6 @@ import { lagOppsett, rydd, startServer, type Oppsett } from './testbase.ts';
 describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS-02)', () => {
   let o: Oppsett;
   let drift: Awaited<ReturnType<typeof opprettKjoeretid>>;
-  const tenant = randomUUID();
-  const oid = randomUUID();
   const fremmedKorrelasjon = randomUUID();
   const catendaSubjekt = randomUUID();
   const eier = () => o.datalag.base.pool;
@@ -19,15 +17,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
   beforeAll(async () => {
     o = await lagOppsett();
     drift = await opprettKjoeretid(o.datalag.base, { rolle: 'koe_driftsrolle' });
-    await settInn(() => eier().request(), 'entra_tenant', { tenant_id: tenant });
-    await eier()
-      .request()
-      .input('tenant', sql.UniqueIdentifier, tenant)
-      .input('oid', sql.UniqueIdentifier, oid)
-      .input('epost', '')
-      .input('navn', '')
-      .output('bruker', sql.UniqueIdentifier, o.te.id)
-      .execute('koe_drift.registrer_entra_identitet');
     for (const bruker of [o.te, o.leser]) {
       await settInn(() => eier().request(), 'app_identities', {
         id: randomUUID(),
@@ -427,9 +416,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
     expect(await raderFor(korrelasjon)).toEqual([]);
   });
 
-  it('driftsrollen logger rolle, team og prosjektkobling, og ytre tilbakeføring fjerner både endring og loggrad', async () => {
+  it('driftsrollen logger team og prosjektkobling, og ytre tilbakeføring fjerner både endring og loggrad', async () => {
     const p = `logg-${randomUUID()}`;
-    const role = 'tilgangstest_rolle';
     const team = JSON.stringify([
       { team_id: 'a'.repeat(32), contract_role: 'BH' },
       { team_id: 'b'.repeat(32), contract_role: 'TE' },
@@ -443,7 +431,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
       drift.pool
         .request()
         .input('p', p)
-        .input('rolle', role)
         .input('team', team)
         .input('catenda', sql.UniqueIdentifier, catenda)
         .input('bibliotek', sql.UniqueIdentifier, bibliotek)
@@ -459,57 +446,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangsloggen i SQL Server (OBS-01, OBS
           'SELECT hendelse, prosjekt_id FROM koe.tilgangslogg WHERE driftsidentitet = @navn ORDER BY id'
         );
 
-    await kommando(
-      `BEGIN TRANSACTION; EXEC koe_drift.sett_rolle @rolle, 5000; ${registrer} ROLLBACK;`
-    );
+    await kommando(`BEGIN TRANSACTION; ${registrer} ROLLBACK;`);
     expect((await logg()).recordset).toEqual([]);
     expect(
-      (
-        await eier()
-          .request()
-          .input('p', p)
-          .input('rolle', role)
-          .query(
-            'SELECT id FROM koe.projects WHERE id = @p; SELECT rolle FROM koe.rolle WHERE rolle = @rolle;'
-          )
-      ).recordsets
-    ).toEqual([[], []]);
+      (await eier().request().input('p', p).query('SELECT id FROM koe.projects WHERE id = @p;'))
+        .recordset
+    ).toEqual([]);
 
-    await kommando(`EXEC koe_drift.sett_rolle @rolle, 5000;
-      EXEC koe_drift.sett_stillingstittel N'Testtittel', @rolle;
-      ${registrer}
-      EXEC koe_drift.fjern_stillingstittel N'Testtittel';
-      EXEC koe_drift.fjern_rolle @rolle;`);
+    await kommando(registrer);
     expect((await logg()).recordset).toEqual([
-      { hendelse: 'rolle_satt', prosjekt_id: null },
-      { hendelse: 'stillingstittel_satt', prosjekt_id: null },
       { hendelse: 'prosjektkobling', prosjekt_id: p },
       { hendelse: 'kontraktsteam', prosjekt_id: p },
-      { hendelse: 'stillingstittel_fjernet', prosjekt_id: null },
-      { hendelse: 'rolle_fjernet', prosjekt_id: null },
-    ]);
-  });
-
-  it('endringer i identitetskobling logger driftsaktør og berørt bruker, og gjentakelse gir ingen rad', async () => {
-    const nyOid = randomUUID();
-    const subjekt = catendaId(randomUUID())!;
-    const kall = () =>
-      drift.pool
-        .request()
-        .input('tenant', sql.UniqueIdentifier, tenant)
-        .input('oid', sql.UniqueIdentifier, nyOid)
-        .input('subjekt', subjekt).query(`DECLARE @bruker uniqueidentifier;
-        EXEC koe_drift.registrer_entra_identitet @tenant, @oid, NULL, NULL, @bruker OUTPUT;
-        EXEC koe_drift.koble_catenda_identitet @subjekt, @bruker;
-        SELECT @bruker AS bruker;`);
-    const { bruker } = (await kall()).recordset[0];
-    await kall();
-    const rader = await eier().request().input('bruker', sql.UniqueIdentifier, bruker)
-      .query(`SELECT hendelse, driftsidentitet FROM koe.tilgangslogg
-               WHERE beroert_bruker_id = @bruker ORDER BY id`);
-    expect(rader.recordset).toEqual([
-      { hendelse: 'entra_identitet_koblet', driftsidentitet: expect.any(String) },
-      { hendelse: 'catenda_identitet_koblet', driftsidentitet: expect.any(String) },
     ]);
   });
 

@@ -1,22 +1,11 @@
 /**
- * Kjeden fra hierarkiet og godkjenningspakkene (S-1a, #818, og S-1c, #831) mot en base
- * bygget fra migrasjonene. Forventningene har kilde i:
+ * Godkjenningspakkene (S-1a, #818) mot en base bygget fra migrasjonene. Forventningene har kilde i:
  * - invarianten om utkast i CLAUDE.md: pakken finnes bare for teamet som laget den,
  *   og uten entydig team finnes den ikke;
- * - GFK-U9: godkjenneren i kjeden når saken og pakken mens pakken er åpen, også uten
- *   medlemskap og team; etterpå bare sin egen handling; ingen interne notater;
- * - GFK-U10 og kravet fra reviewet av #1013 i #831: driften varsles med prosjektet,
- *   brukeren og tenanten der kjeden stoppet, også når driften ikke har roller;
- * - GFK-U8: kjeden starter hos lederen til saksbehandleren og går til og med den første
- *   med en grense som dekker verdien; GFK-U4: saksbehandlerens egen rolle kan være nok;
- *   vedtaket 23.09: en verdi som ikke er tallfestet, krever hele kjeden;
- * - GFK-U2 og GFK-U10 med svarene 20.10 i #831: uten registrerte roller, med en rolle
- *   som mangler i kjeden eller en kopi eldre enn 24 timer lages ingen pakke; kjeden
- *   fryses; en godkjenner som har mistet rollen, avvises, og bare den siste i kjeden må
- *   fortsatt ha en grense som dekker verdien;
- * - B-04 punkt 1 og 2: en gitt godkjenning står når rollen endres senere, og uten rolle
- *   gis ingen ny godkjenning;
- * - arbeidsvalget i #818: rollen og grensen fryses i godkjenningen når den gis;
+ * - GFK-U9: godkjenneren når saken og pakken mens pakken er åpen, også uten team i
+ *   konteksten; etterpå bare sin egen handling; ingen interne notater;
+ * - GFK-U34 punkt 1 og 3: saksbehandleren velger godkjenneren, som er en annen enn
+ *   saksbehandleren og medlem av prosjektet, også når godkjenningen gis;
  * - B-04 punkt 3 og svaret 18.10 i #818: alle i teamet kan trekke pakken, også når alle
  *   steg er godkjent;
  * - det tekniske valget 18.10 i #818: en pakke erstattes bare én gang, og teamet har
@@ -30,7 +19,10 @@
  *   når pakken lages, fordi godkjenneren ikke leser fristtabellen.
  */
 import { randomBytes, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { catendaId } from '../autorisasjon.ts';
 import { feilnummer, transaksjon, type Kontekst } from '../datalag.ts';
 import { lesFristgrunnlaget, type Brevverdi } from '../fullmakt.ts';
@@ -38,17 +30,14 @@ import { KJERNE } from '../../kjerne/versjon.ts';
 import {
   erGodkjent,
   ventendeGodkjenner,
-  IngenRoller,
   type LagretHandling,
   type LagretPakke,
   lagPakke,
-  lesGodkjenningskjede,
   lesPakke,
   PakkeAvsluttet,
-  PakkeKanIkkeLages,
   PakkeNektet,
   registrerHandling,
-  RollenMistet,
+  IkkeLengerMedlem,
   UgyldigPakke,
   type NyPakke,
 } from '../godkjenning.ts';
@@ -56,18 +45,14 @@ import { lagOppsett, opprettKjernesak, rydd, type Oppsett } from './testbase.ts'
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon, settInn, type Foresp } from './sqlserver_migrert.ts';
 
-describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Server', () => {
+describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningspakkene i SQL Server', () => {
   let o: Oppsett;
   let sakId: string;
-  // Hierarkiet i HR-kopien: saksbehandleren `bh` har lederen `leder`, som har
-  // `direktoer`. Rådgiveren er på byggherresiden i et annet team og står ikke i kopien.
+  // Lederen er godkjenneren saksbehandleren `bh` velger. Rådgiveren er på byggherresiden i et
+  // annet team. Alle er medlem av prosjektet.
   const leder = randomUUID();
-  const direktoer = randomUUID();
   const raadgiver = randomUUID();
   const raadgiverteam = randomBytes(16).toString('hex');
-  const tenant = randomUUID();
-  const oid = { bh: randomUUID(), leder: randomUUID(), direktoer: randomUUID() };
-  // Verdier kjeden dekker hos lederen og hos direktøren.
   const EN: Brevverdi = { beloep: 300000, gulv: 300000 };
   const TO: Brevverdi = { beloep: 2000000, gulv: 2000000 };
 
@@ -82,46 +67,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     transaksjon(o.datalag.kjoeretid.pool, k, arbeid);
   const eier = <T>(arbeid: Parameters<typeof iTransaksjon<T>>[2]) =>
     iTransaksjon(o.datalag.base.pool, null, arbeid);
-  const pakke = (verdi: Brevverdi, forrige: string | null = null): NyPakke => ({
+  const pakke = (
+    verdi: Brevverdi,
+    forrige: string | null = null,
+    godkjennerId: string = leder
+  ): NyPakke => ({
     pakkeId: randomUUID(),
     sakId,
     forrigePakkeId: forrige,
     brev: { svar: [] },
     fullmaktsgrunnlag: { beloep: verdi.beloep },
     verdi,
+    godkjennerId,
   });
-  const kjede = (verdi: Brevverdi, aktor = o.bh.id) =>
-    i(som(aktor), (f) => lesGodkjenningskjede(f, verdi));
   const endre = (sql: string) => eier((r) => r().query(sql));
-
-  // Driften registrerer rollene (GFK-U6, GFK-U11), og synkroniseringen skriver kopien.
-  // Kalles også etter en test som har endret dem.
-  const registrerHierarki = () =>
-    eier(async (r) => {
-      await r().input('tenant', tenant).query(`DELETE koe.hr_kopi; DELETE koe.rolle;
-                IF NOT EXISTS (SELECT 1 FROM koe.entra_tenant WHERE tenant_id = @tenant)
-                  INSERT koe.entra_tenant (tenant_id) VALUES (@tenant);`);
-      for (const [rolle, grense] of [
-        ['saksbehandler', 200000],
-        ['seksjonsleder', 1500000],
-        ['direktoer', null],
-      ] as const)
-        await settInn(r, 'rolle', { rolle, grense });
-      const naa = new Date();
-      for (const [bruker_id, egen, rolle, leder_oid] of [
-        [o.bh.id, oid.bh, 'saksbehandler', oid.leder],
-        [leder, oid.leder, 'seksjonsleder', oid.direktoer],
-        [direktoer, oid.direktoer, 'direktoer', null],
-      ] as const)
-        await settInn(r, 'hr_kopi', {
-          bruker_id,
-          tenant_id: tenant,
-          oid: egen,
-          rolle,
-          leder_oid,
-          hentet: naa,
-        });
-    });
 
   beforeAll(async () => {
     o = await lagOppsett();
@@ -131,7 +90,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
         team_id: raadgiverteam,
         contract_role: 'BH',
       });
-      for (const id of [leder, direktoer, raadgiver]) {
+      for (const id of [leder, raadgiver]) {
         await settInn(r, 'app_users', { id, email: `${id}@test.example`, name: 'Testbruker' });
         await settInn(r, 'app_project_memberships', {
           project_id: o.prosjekt.id,
@@ -145,7 +104,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
         });
       }
     });
-    await registrerHierarki();
     await eier(async (r) => {
       await settInn(r, 'dagmulktsats', {
         prosjekt_id: o.prosjekt.id,
@@ -170,161 +128,56 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     if (o) await rydd(o);
   }, 60_000);
 
-  it('en leser kan ikke avlede godkjenningskjeden', async () => {
-    const leser = randomUUID();
+  const nyttMedlem = async (viewer_override: boolean) => {
+    const id = randomUUID();
     await eier(async (r) => {
-      await settInn(r, 'app_users', {
-        id: leser,
-        email: `${leser}@test.example`,
-        name: 'Testbruker',
-      });
+      await settInn(r, 'app_users', { id, email: `${id}@test.example`, name: 'Testbruker' });
       await settInn(r, 'app_project_memberships', {
         project_id: o.prosjekt.id,
-        user_id: leser,
+        user_id: id,
         catenda_subject: randomBytes(16).toString('hex'),
-        user_email: `${leser}@test.example`,
+        user_email: `${id}@test.example`,
         display_name: 'Testbruker',
         role: 'member',
-        viewer_override: true,
+        viewer_override,
         active: true,
       });
     });
-    await expect(i(som(leser), (f) => lesGodkjenningskjede(f, EN))).rejects.toThrow(PakkeNektet);
+    return id;
+  };
+
+  // Kilde: vilkåret i #818 og #3197: basen kan ikke prøve teamet og fullmakten (GFK-U34 punkt 3 og
+  // 4), så ingen kode i serveren lager en pakke før #818 bygger kontrollen.
+  it('ingen kode i serveren lager en godkjenningspakke', () => {
+    const mappe = fileURLToPath(new URL('..', import.meta.url));
+    const kallere = readdirSync(mappe)
+      .filter((f) => f.endsWith('.ts'))
+      .filter((f) => /lagPakke|lag_godkjenningspakke/.test(readFileSync(join(mappe, f), 'utf8')));
+    expect(kallere).toEqual(['godkjenning.ts']);
   });
 
-  it('GFK-U8: kjeden starter hos lederen og går til og med den første med en grense som dekker verdien', async () => {
-    expect(await kjede(EN)).toEqual([{ brukerId: leder, rolle: 'seksjonsleder', grense: 1500000 }]);
-    expect(await kjede({ beloep: 1500000, gulv: 1500000 })).toEqual([
-      { brukerId: leder, rolle: 'seksjonsleder', grense: 1500000 },
-    ]);
-    expect(await kjede(TO)).toEqual([
-      { brukerId: leder, rolle: 'seksjonsleder', grense: 1500000 },
-      { brukerId: direktoer, rolle: 'direktoer', grense: null },
-    ]);
-    // Kjeden er hierarkiet over saksbehandleren, ikke over den med lavest grense.
-    expect((await kjede(TO, leder)).map((g) => g.brukerId)).toEqual([direktoer]);
+  it('en leser kan ikke lage en pakke', async () => {
+    const leser = await nyttMedlem(true);
+    await expect(i(som(leser), (f) => lagPakke(f, pakke(EN)))).rejects.toThrow(PakkeNektet);
   });
 
-  it('GFK-U4: dekker saksbehandlerens egen rolle verdien, trengs ingen kjede og ingen pakke', async () => {
-    expect(await kjede({ beloep: 200000, gulv: 200000 })).toEqual([]);
-    expect(await kjede({ beloep: null, gulv: 9000000 }, direktoer)).toEqual([]);
-    await expect(
-      i(som(o.bh.id), (f) => lagPakke(f, pakke({ beloep: 200000, gulv: 200000 })))
-    ).rejects.toThrow(UgyldigPakke);
+  it('GFK-U34 punkt 1 og 3: godkjenneren er en annen enn saksbehandleren og et medlem av prosjektet uten leserolle', async () => {
+    const lag = (godkjenner: string) =>
+      i(som(o.bh.id), (f) => lagPakke(f, pakke(EN, null, godkjenner)));
+    for (const godkjenner of [o.bh.id, o.utenfor.id, await nyttMedlem(true), randomUUID()])
+      await expect(lag(godkjenner)).rejects.toThrow(UgyldigPakke);
+    // Kontrollsaken: samme saksbehandler, sak og verdi, med et medlem.
+    await lag(leder);
   });
 
-  it('en verdi som ikke er tallfestet, går gjennom hele kjeden, og den siste må dekke gulvet (23.09)', async () => {
-    expect((await kjede({ beloep: null, gulv: 0 })).map((g) => g.brukerId)).toEqual([
-      leder,
-      direktoer,
-    ]);
-    try {
-      await endre(`UPDATE koe.rolle SET grense = 1000000 WHERE rolle = N'direktoer'`);
-      expect((await kjede({ beloep: null, gulv: 1000000 })).map((g) => g.brukerId)).toEqual([
-        leder,
-        direktoer,
-      ]);
-      await expect(kjede({ beloep: null, gulv: 1000001 })).rejects.toThrow(PakkeKanIkkeLages);
-      await expect(kjede(TO)).rejects.toThrow(PakkeKanIkkeLages);
-    } finally {
-      await registrerHierarki();
-    }
-  });
-
-  it('GFK-U10 og svaret 20.10: mangler en rolle i kjeden, eller er kopien eldre enn 24 timer, lages ingen pakke, og det logges', async () => {
-    const logg = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const avvist = async (oppsett: string, verdi = TO) => {
-      try {
-        await endre(oppsett);
-        logg.mockClear();
-        await expect(i(som(o.bh.id), (f) => lagPakke(f, pakke(verdi)))).rejects.toThrow(
-          PakkeKanIkkeLages
-        );
-        expect(JSON.parse(String(logg.mock.calls[0][0]))).toMatchObject({
-          sted: 'Godkjenningspakken kan ikke lages',
-          feilnummer: 52071,
-        });
-      } finally {
-        await registrerHierarki();
-      }
-    };
-    try {
-      // Kontrollsaken: 23 timer gammel kopi er fersk.
-      await endre(`UPDATE koe.hr_kopi SET hentet = DATEADD(hour, -23, SYSUTCDATETIME())`);
-      expect(await kjede(TO)).toHaveLength(2);
-      await avvist(`UPDATE koe.hr_kopi SET hentet = DATEADD(hour, -25, SYSUTCDATETIME())
-                     WHERE bruker_id = '${direktoer}'`);
-      await avvist(`UPDATE koe.hr_kopi SET hentet = DATEADD(hour, -25, SYSUTCDATETIME())
-                     WHERE bruker_id = '${o.bh.id}'`);
-      await avvist(
-        `UPDATE koe.hr_kopi SET rolle = NULL, leder_oid = NULL WHERE bruker_id = '${leder}'`
-      );
-      await avvist(
-        `UPDATE koe.hr_kopi SET rolle = NULL, leder_oid = NULL WHERE bruker_id = '${o.bh.id}'`
-      );
-      await avvist(`DELETE koe.hr_kopi WHERE bruker_id = '${direktoer}'`);
-      // Lederen er i en annen tenant enn saksbehandleren.
-      await avvist(`UPDATE koe.hr_kopi SET tenant_id = NEWID() WHERE bruker_id = '${leder}'`);
-      await avvist(`DELETE koe.entra_tenant WHERE tenant_id = '${tenant}'`);
-      // Kjeden går i ring, og verdien er ikke tallfestet, så den går til toppen.
-      await avvist(
-        `UPDATE koe.hr_kopi SET leder_oid = '${oid.bh}' WHERE bruker_id = '${direktoer}'`,
-        {
-          beloep: null,
-          gulv: 0,
-        }
-      );
-      // Meldingen sier hvor kjeden stoppet, og feilen har bare setningen.
-      await endre(
-        `UPDATE koe.hr_kopi SET rolle = NULL, leder_oid = NULL WHERE bruker_id = '${leder}'`
-      );
-      logg.mockClear();
-      const feil = await i(som(o.bh.id), (f) => lagPakke(f, pakke(TO))).catch((e: unknown) => e);
-      expect(feil).toBeInstanceOf(PakkeKanIkkeLages);
-      expect((feil as Error).message).toBe('En leder i kjeden har ingen rolle i en fersk HR-kopi');
-      const linje = String(logg.mock.calls[0][0]);
-      expect(JSON.parse(linje)).toMatchObject({
-        sted: 'Godkjenningspakken kan ikke lages',
-        feilnummer: 52071,
-        aarsak: 'En leder i kjeden har ingen rolle i en fersk HR-kopi',
-        driftsdetaljer: `prosjekt=${o.prosjekt.id}; bruker=${o.bh.id}; tenant=${tenant}; leder_oid=${oid.leder}`,
-      });
-      await registrerHierarki();
-      // Rådgiveren står ikke i kopien, og når kjeden bare leses, sier loggen det.
-      logg.mockClear();
-      await expect(
-        i(som(raadgiver, { team: raadgiverteam }), (f) => lesGodkjenningskjede(f, EN))
-      ).rejects.toThrow(PakkeKanIkkeLages);
-      const kjedelogg = String(logg.mock.calls[0][0]);
-      expect(JSON.parse(kjedelogg)).toMatchObject({
-        sted: 'Godkjenningskjeden kan ikke avledes',
-        feilnummer: 52071,
-      });
-      expect(JSON.parse(kjedelogg).driftsdetaljer).toMatch(/^prosjekt=.*; tenant=/);
-    } finally {
-      logg.mockRestore();
-    }
-  });
-
-  it('GFK-U2 og GFK-U10: har driften ikke registrert roller, lages ingen pakke, og driften varsles', async () => {
-    const logg = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      await endre('DELETE koe.hr_kopi; DELETE koe.rolle;');
-      await expect(kjede(EN)).rejects.toThrow(IngenRoller);
-      logg.mockClear();
-      await expect(i(som(o.bh.id), (f) => lagPakke(f, pakke(EN)))).rejects.toThrow(
-        'Driften har ikke registrert roller'
-      );
-      const linje = String(logg.mock.calls[0][0]);
-      expect(JSON.parse(linje)).toMatchObject({
-        sted: 'Godkjenningspakken kan ikke lages',
-        feilnummer: 52070,
-      });
-      expect(linje).not.toContain('tenant=');
-    } finally {
-      logg.mockRestore();
-      await registrerHierarki();
-    }
+  it('en ugyldig verdi avvises', async () => {
+    for (const verdi of [
+      { beloep: -1, gulv: -1 },
+      { beloep: 300000, gulv: 200000 },
+    ])
+      await expect(i(som(o.bh.id), (f) => lagPakke(f, pakke(verdi)))).rejects.toThrow(UgyldigPakke);
+    // Kontrollsaken: en verdi som ikke er tallfestet, har bare gulvet.
+    await i(som(o.bh.id), (f) => lagPakke(f, pakke({ beloep: null, gulv: 200000 })));
   });
 
   it('pakken finnes bare for teamet som laget den', async () => {
@@ -354,25 +207,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     await expect(i(te, (f) => lagPakke(f, pakke(EN)))).rejects.toThrow(PakkeNektet);
   });
 
-  it('stegene godkjennes i rekkefølge, og pakken er godkjent når alle er det', async () => {
+  it('bare den valgte godkjenneren godkjenner, og pakken er da godkjent', async () => {
     const p = pakke(TO);
     await i(som(o.bh.id), (f) => lagPakke(f, p));
-    expect(
-      (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!.kjede.map((s) => s.godkjennerId)
-    ).toEqual([leder, direktoer]);
-    await expect(
-      i(som(direktoer), (f) => registrerHandling(f, p.pakkeId, 'godkjent'))
-    ).rejects.toThrow(PakkeNektet);
     await expect(
       i(som(o.bh.id), (f) => registrerHandling(f, p.pakkeId, 'godkjent'))
     ).rejects.toThrow(PakkeNektet);
     await i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
-    await i(som(direktoer), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
     const lest = (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!;
     expect(erGodkjent(lest)).toBe(true);
-    expect(lest.handlinger.map((h) => [h.handling, h.steg, h.aktorId, h.fullmakt])).toEqual([
-      ['godkjent', 1, leder, { tittel: 'seksjonsleder', grense: 1500000 }],
-      ['godkjent', 2, direktoer, { tittel: 'direktoer', grense: null }],
+    expect(lest.handlinger.map((h) => [h.handling, h.steg, h.aktorId])).toEqual([
+      ['godkjent', 1, leder],
     ]);
     await expect(
       i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'returnert'))
@@ -403,12 +248,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     });
   const utenMedlemskap = () =>
     endre(`UPDATE koe.app_project_memberships SET active = 0
-            WHERE user_id IN ('${leder}', '${direktoer}')`);
+            WHERE user_id = '${leder}'`);
   const medMedlemskap = () =>
     endre(`UPDATE koe.app_project_memberships SET active = 1
-            WHERE user_id IN ('${leder}', '${direktoer}')`);
+            WHERE user_id = '${leder}'`);
 
-  it('GFK-U9: godkjenneren i kjeden når saken og pakken mens pakken er åpen, uten medlemskap og team, og ser ingen interne notater', async () => {
+  it('GFK-U9: godkjenneren når saken og pakken mens pakken er åpen, uten medlemskap og team, og ser ingen interne notater', async () => {
     const p = pakke(TO);
     await iTransaksjon(
       o.datalag.base.pool,
@@ -425,7 +270,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
         })
     );
     try {
-      await utenMedlemskap();
       const [saker, hendelser, notater] = await synlig(som(o.bh.id));
       expect([saker, notater]).toEqual([1, 1]);
       expect(hendelser).toBeGreaterThan(0);
@@ -433,17 +277,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
       expect(await synlig(godkjenner(leder))).toEqual([0, 0, 0]);
 
       await i(som(o.bh.id), (f) => lagPakke(f, p));
-      for (const k of [
-        godkjenner(leder),
-        godkjenner(direktoer),
-        godkjenner(leder, { side: 'BH', team: raadgiverteam }),
-      ]) {
+      await utenMedlemskap();
+      for (const k of [godkjenner(leder), godkjenner(leder, { side: 'BH', team: raadgiverteam })]) {
         expect(await synlig(k)).toEqual([1, hendelser, 0]);
         expect(
           (await i(k, (f) => lesPakke(f, p.pakkeId)))?.kjede.map((s) => s.godkjennerId)
-        ).toEqual([leder, direktoer]);
+        ).toEqual([leder]);
       }
-      // Entreprenørsiden, et annet prosjekt og en som ikke står i kjeden, når ingenting.
+      // Entreprenørsiden, et annet prosjekt og en som ikke er valgt, når ingenting.
       const ingen = [
         godkjenner(leder, { side: 'TE', team: catendaId(o.prosjekt.teTeam)! }),
         godkjenner(leder, { prosjekt: o.annetProsjekt.id }),
@@ -463,19 +304,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
       await expect(
         i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, 'trukket'))
       ).rejects.toThrow(PakkeNektet);
-      await i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
-      await i(godkjenner(direktoer, { side: 'BH', team: raadgiverteam }), (f) =>
+      await medMedlemskap();
+      await i(godkjenner(leder, { side: 'BH', team: raadgiverteam }), (f) =>
         registrerHandling(f, p.pakkeId, 'godkjent')
       );
       const lest = (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!;
       expect(erGodkjent(lest)).toBe(true);
-      expect(lest.handlinger.map((h) => [h.steg, h.aktorId])).toEqual([
-        [1, leder],
-        [2, direktoer],
-      ]);
+      expect(lest.handlinger.map((h) => [h.steg, h.aktorId])).toEqual([[1, leder]]);
 
       // Pakken er lukket: godkjenneren ser bare sin egen handling.
-      for (const k of [godkjenner(leder), godkjenner(direktoer)]) {
+      await utenMedlemskap();
+      for (const k of [godkjenner(leder)]) {
         expect(await synlig(k)).toEqual([0, 0, 0]);
         expect(await i(k, (f) => lesPakke(f, p.pakkeId))).toBe(null);
         expect(await egneHandlinger(k, p.pakkeId)).toEqual(['godkjent']);
@@ -511,14 +350,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     const annenSak = await opprettKjernesak(o);
     const p = pakke(TO);
     try {
-      await utenMedlemskap();
       await i(som(o.bh.id), (f) => lagPakke(f, { ...p, sakId: annenSak }));
+      await utenMedlemskap();
       expect(await synlig(godkjenner(leder))).toEqual([0, 0, 0]);
+      await medMedlemskap();
       await i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, 'returnert'));
+      await utenMedlemskap();
       expect(await i(godkjenner(leder), (f) => lesPakke(f, p.pakkeId))).toBe(null);
-      expect(await i(godkjenner(direktoer), (f) => lesPakke(f, p.pakkeId))).toBe(null);
       expect(await egneHandlinger(godkjenner(leder), p.pakkeId)).toEqual(['returnert']);
-      expect(await egneHandlinger(godkjenner(direktoer), p.pakkeId)).toEqual([]);
     } finally {
       await medMedlemskap();
     }
@@ -526,85 +365,32 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
 
   it('GFK-U9: en saksbehandler som er godkjenner i et annet teams åpne pakke, kan lage sin egen pakke i saken', async () => {
     await i(som(o.bh.id), (f) => lagPakke(f, pakke(TO)));
-    // Lederen står i kjeden til pakken over og ser den, men den er ikke teamets.
-    const egen = pakke(TO);
+    // Lederen er godkjenneren i pakken over og ser den, men den er ikke teamets.
+    const egen = pakke(TO, null, raadgiver);
     await i(som(leder, { team: raadgiverteam }), (f) => lagPakke(f, egen));
     expect(
       (await i(som(leder, { team: raadgiverteam }), (f) => lesPakke(f, egen.pakkeId)))?.kjede.map(
         (s) => s.godkjennerId
       )
-    ).toEqual([direktoer]);
+    ).toEqual([raadgiver]);
   });
 
-  it('GFK-U10: kjeden er fryst når pakken er laget, også når hierarkiet endres', async () => {
-    const p = pakke(EN);
-    await i(som(o.bh.id), (f) => lagPakke(f, p));
-    try {
-      await endre(
-        `UPDATE koe.hr_kopi SET leder_oid = '${oid.direktoer}' WHERE bruker_id = '${o.bh.id}'`
-      );
-      expect((await kjede(EN)).map((g) => g.brukerId)).toEqual([direktoer]);
-      expect(
-        (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!.kjede.map((s) => s.godkjennerId)
-      ).toEqual([leder]);
-      await i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
-    } finally {
-      await registrerHierarki();
-    }
-  });
-
-  it('B-04 og GFK-U10: en gitt godkjenning står når rollen endres; uten rolle eller med for gammel kopi avvises godkjenningen', async () => {
-    const p = pakke(TO);
-    await i(som(o.bh.id), (f) => lagPakke(f, p));
-    await i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
-    const avvist = async (oppsett: string) => {
+  it('GFK-U34 punkt 3: en godkjenner som ikke lenger er medlem eller har fått leserolle, kan verken godkjenne eller returnere, og teamet kan trekke pakken', async () => {
+    for (const setning of ['active = 0', 'viewer_override = 1']) {
+      const p = { ...pakke(EN), sakId: await opprettKjernesak(o) };
+      await i(som(o.bh.id), (f) => lagPakke(f, p));
       try {
-        await endre(oppsett);
-        await expect(
-          i(som(direktoer), (f) => registrerHandling(f, p.pakkeId, 'godkjent'))
-        ).rejects.toThrow(RollenMistet);
+        await endre(`UPDATE koe.app_project_memberships SET ${setning} WHERE user_id = '${leder}'`);
+        for (const handling of ['godkjent', 'returnert'] as const)
+          await expect(
+            i(godkjenner(leder), (f) => registrerHandling(f, p.pakkeId, handling)),
+            `${handling} ${setning}`
+          ).rejects.toThrow(IkkeLengerMedlem);
+        await i(som(o.bh.id), (f) => registrerHandling(f, p.pakkeId, 'trukket'));
       } finally {
-        await registrerHierarki();
+        await endre(`UPDATE koe.app_project_memberships SET active = 1, viewer_override = 0
+                      WHERE user_id = '${leder}'`);
       }
-    };
-    await avvist(`UPDATE koe.rolle SET grense = 100000 WHERE rolle = N'seksjonsleder';
-                  UPDATE koe.hr_kopi SET rolle = NULL, leder_oid = NULL WHERE bruker_id = '${direktoer}'`);
-    await avvist(`UPDATE koe.hr_kopi SET hentet = DATEADD(hour, -25, SYSUTCDATETIME())
-                   WHERE bruker_id = '${direktoer}'`);
-    const lest = (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!;
-    expect(lest.handlinger.map((h) => h.fullmakt)).toEqual([
-      { tittel: 'seksjonsleder', grense: 1500000 },
-    ]);
-    expect(erGodkjent(lest)).toBe(false);
-    // Returen krever ingen rolle.
-    try {
-      await endre(`DELETE koe.hr_kopi WHERE bruker_id = '${direktoer}'`);
-      await i(som(direktoer), (f) => registrerHandling(f, p.pakkeId, 'returnert'));
-    } finally {
-      await registrerHierarki();
-    }
-  });
-
-  it('svaret 20.10: bare den siste i kjeden må fortsatt ha en grense som dekker verdien', async () => {
-    const p = pakke(TO);
-    await i(som(o.bh.id), (f) => lagPakke(f, p));
-    try {
-      await endre(`UPDATE koe.rolle SET grense = 100000 WHERE rolle = N'seksjonsleder';
-                   UPDATE koe.rolle SET grense = 1999999 WHERE rolle = N'direktoer';`);
-      await i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
-      await expect(
-        i(som(direktoer), (f) => registrerHandling(f, p.pakkeId, 'godkjent'))
-      ).rejects.toThrow(RollenMistet);
-      await endre(`UPDATE koe.rolle SET grense = 2000000 WHERE rolle = N'direktoer'`);
-      await i(som(direktoer), (f) => registrerHandling(f, p.pakkeId, 'godkjent'));
-      const lest = (await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!;
-      expect(lest.handlinger.map((h) => h.fullmakt)).toEqual([
-        { tittel: 'seksjonsleder', grense: 100000 },
-        { tittel: 'direktoer', grense: 2000000 },
-      ]);
-      expect(erGodkjent(lest)).toBe(true);
-    } finally {
-      await registrerHierarki();
     }
   });
 
@@ -660,7 +446,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     ).rejects.toThrow(PakkeNektet);
     await i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'trukket'));
     expect((await i(som(o.bh.id), (f) => lesPakke(f, p.pakkeId)))!.handlinger).toMatchObject([
-      { handling: 'trukket', steg: null, aktorId: leder, fullmakt: null },
+      { handling: 'trukket', steg: null, aktorId: leder },
     ]);
 
     const godkjent = pakke(EN, p.pakkeId);
@@ -672,7 +458,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     expect(erGodkjent(lest)).toBe(false);
   });
 
-  it('GFK-U9: en i et annet team som ikke står i kjeden, kan ikke godkjenne pakken; godkjenneren kan', async () => {
+  it('GFK-U9: en i et annet team som ikke er valgt, kan ikke godkjenne pakken; godkjenneren kan', async () => {
     const p = pakke(EN);
     await i(som(o.bh.id), (f) => lagPakke(f, p));
     await expect(
@@ -801,9 +587,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
         handling: 'godkjent',
         steg: 1,
         aktor_id: leder,
-        fullmakt_tittel: 'seksjonsleder',
-        fullmakt_grense: 1500000,
-        fullmakt_ubegrenset: false,
       }),
       () => i(som(leder), (f) => registrerHandling(f, p.pakkeId, 'godkjent'))
     );
@@ -821,16 +604,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
     avsluttetMed2601(feil);
   });
 
-  // #2800, punkt 1 og 2: sidevilkåret for godkjenneren og den ferske fullmakten har ett
-  // hjem hver, som i arbeidsvalget 08.12 i #2765. En modul som leser HR-kopien, står her med
-  // grunnen til at den ikke går gjennom `koe.fersk_fullmakt`; en ny modul gjør testen rød.
-  it('bare koe_sikkerhet.godkjennerside avgjør sidevilkåret, og bare modulene med en grunn leser HR-kopien direkte', async () => {
-    const HR_KOPIEN: Record<string, string> = {
-      'koe.fersk_fullmakt': 'hjemmet',
-      'koe_api.godkjenningskjede': 'tenanten i feilmeldingen, også fra en gammel kopi',
-      'koe_api.synkroniser_hr': 'skriver kopien',
-      'koe_drift.fjern_rolle': 'prøver om rollen er i bruk',
-    };
+  // #2800 punkt 1: sidevilkåret for godkjenneren har ett hjem, som i arbeidsvalget 08.12 i #2765.
+  it('bare koe_sikkerhet.godkjennerside avgjør sidevilkåret, og ingen modul leser HR-dataene (GFK-U34)', async () => {
     const moduler = (...moenstre: string[]) =>
       eier(async (r) => {
         const navn = new Set<string>();
@@ -851,18 +626,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kjeden og godkjenningspakkene i SQL Serv
         "%SESSION[_]CONTEXT(N'koe[_]side') IS NOT NULL%"
       )
     ).toEqual(['koe_sikkerhet.godkjennerside']);
-    expect(await moduler('%koe.hr[_]kopi%')).toEqual(Object.keys(HR_KOPIEN).sort());
+    expect(
+      await moduler('%hr[_]kopi%', '%fersk[_]fullmakt%', '%koe.rolle%', '%entra[_]tenant%')
+    ).toEqual([]);
   });
 });
 
-// Kilde: #829 punkt 5. Pakken er godkjent når hvert steg i kjeden har en godkjenning,
+// Kilde: #829 punkt 5. Pakken er godkjent når hvert steg har en godkjenning,
 // uavhengig av de unike indeksene som hindrer to godkjenninger i samme steg.
 describe('erGodkjent', () => {
   const godkjent = (steg: number): LagretHandling => ({
     handling: 'godkjent',
     steg,
     aktorId: randomUUID(),
-    fullmakt: { tittel: 'Seksjonsleder', grense: null },
     begrunnelse: null,
     tidspunkt: new Date(0),
   });
@@ -884,7 +660,7 @@ describe('erGodkjent', () => {
   it('godkjent i hvert steg er godkjent', () => {
     expect(erGodkjent(pakke(2, [godkjent(1), godkjent(2)]))).toBe(true);
   });
-  it('to godkjenninger i samme steg dekker ikke kjeden', () => {
+  it('to godkjenninger i samme steg dekker ikke det andre', () => {
     expect(erGodkjent(pakke(2, [godkjent(1), godkjent(1)]))).toBe(false);
   });
   it('et steg uten godkjenning er ikke godkjent', () => {
@@ -914,7 +690,6 @@ describe('ventendeGodkjenner', () => {
     handling: 'godkjent',
     steg,
     aktorId: randomUUID(),
-    fullmakt: { tittel: 'Seksjonsleder', grense: null },
     begrunnelse: null,
     tidspunkt: new Date(0),
   });
