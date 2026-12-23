@@ -1,6 +1,6 @@
 <!--
-  Datoene ved spørsmålet om varselet i svarskjemaet: når TE ble klar over forholdet, når kravet
-  ble sendt og avstanden mellom dem. Er datoen for kravet eller varselet rettet, står datoen som
+  Datoene ved spørsmålet om varselet i svarskjemaet: når TE ble klar over forholdet, når varselet
+  og kravet ble sendt, og tiden til varselet, eller til kravet når det er varselet. Er datoen for kravet eller varselet rettet, står datoen som
   gjelder, med brevet den kommer fra (U-6 i BF-50, MM-U63). Byggherren vurderer selv om varselet kom
   i tide.
 -->
