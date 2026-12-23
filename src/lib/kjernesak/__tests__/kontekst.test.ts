@@ -563,7 +563,7 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(await sak.last()).toBe(false);
     const nyAarsak = 'Brevet er lagret, men saken kunne ikke lastes på nytt. Serveren svarte ikke.';
     expect(sak.utdatert).toBe(true);
-    expect(sak.lagretMenIkkeVist).toBe(true);
+    expect(sak.manglerBrev).toBe('siste');
     expect(sak.feil).toBe(nyAarsak);
     sak.fjernFeil();
     expect(sak.feil).toBe(nyAarsak);
@@ -617,8 +617,8 @@ describe('sakskonteksten for en TS-sak', () => {
     expect(sak.feil).toBe('Brevet ble ikke sendt. Saken er endret. Serveren svarte ikke.');
     sak.fjernFeil();
     expect(sak.utdatert).toBe(true);
-    // Det siste brevet er det avviste, så saken sier ikke at det er lagret (#3380).
-    expect(sak.lagretMenIkkeVist).toBe(false);
+    // Det siste brevet er det avviste, så saken sier at det er et tidligere som er lagret (#3380).
+    expect(sak.manglerBrev).toBe('tidligere');
     expect(sak.feil).toBe(
       'Brevet er lagret, men saken kunne ikke lastes på nytt. Serveren svarte ikke.'
     );

@@ -774,9 +774,13 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get utdatert() {
       return utdatertAarsak !== null;
     },
-    /** Det siste brevet er lagret, men mangler i saken som vises (#3380). */
-    get lagretMenIkkeVist() {
-      return utdatert?.fordi === IKKE_LASTET && !utdatert.nyttForsoek;
+    /**
+     * Et lagret brev mangler i saken som vises (#3380): det siste, eller et tidligere når en senere
+     * sending ikke er lagret.
+     */
+    get manglerBrev(): 'siste' | 'tidligere' | null {
+      if (utdatert?.fordi !== IKKE_LASTET) return null;
+      return utdatert.nyttForsoek ? 'tidligere' : 'siste';
     },
     get lesteBrev() {
       return lesteBrev;

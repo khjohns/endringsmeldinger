@@ -34,8 +34,12 @@ export const SAKEN = haerdet({
     'Beklager, vi fikk ikke svar fra serveren. Kontroller nettforbindelsen, og prøv igjen.',
   lastefeilDetaljer: (aarsak: string) => `Teknisk melding: ${aarsak}`,
   sistForsoekt: (d: string) => `Sist forsøkt ${kl(d)}.`,
-  lagretMenIkkeVist:
-    'Brevet er lagret, men vi fikk ikke hentet saken på nytt. Derfor vises det ikke her ennå.',
+  manglerBrev: {
+    siste:
+      'Brevet er lagret, men vi fikk ikke hentet saken på nytt. Derfor vises det ikke her ennå.',
+    tidligere:
+      'Et brev du sendte tidligere, er lagret, men vi fikk ikke hentet saken på nytt. Derfor vises det ikke her ennå.',
+  },
   utdatert: 'Vi fikk ikke hentet saken på nytt, så den kan være endret siden du åpnet den.',
   proevIgjen: 'Prøv igjen',
   proever: 'Prøver igjen …',

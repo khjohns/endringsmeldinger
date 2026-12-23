@@ -854,11 +854,15 @@
     // Knappen forsvinner når saken er hentet. Har brukeren flyttet fokus imens, blir det der.
     await tick();
     if (!hentet || (document.activeElement && document.activeElement !== document.body)) return;
-    await fokuser(() =>
-      melding && !kvittertBrev
-        ? meldingen
-        : arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]')
-    );
+    await fokuser(() => {
+      if (melding && !kvittertBrev) return meldingen;
+      // Kvitteringen og endringsordren har ingen overskrift som kan få fokus fra før.
+      const overskrift =
+        arbeidsflate?.querySelector<HTMLElement>('h2[tabindex="-1"]') ??
+        arbeidsflate?.querySelector<HTMLElement>('h2');
+      if (overskrift) overskrift.tabIndex = -1;
+      return overskrift;
+    });
   }
 
   function sendt(k: Kontroll, s: Spor) {
@@ -2172,7 +2176,9 @@
       <!-- Brevkontrollen viser selv feilen fra sendingen (#3380). -->
       {#if kjernesak.utdatert && arbeid.art !== 'kontroll'}<div class="melding">
           <Melding art="info">
-            <p>{kjernesak.lagretMenIkkeVist ? SAKEN.lagretMenIkkeVist : SAKEN.utdatert}</p>
+            <p>
+              {kjernesak.manglerBrev ? SAKEN.manglerBrev[kjernesak.manglerBrev] : SAKEN.utdatert}
+            </p>
             <div class="lastehandlinger">
               <Knapp opptatt={proever} onclick={proevIgjen}
                 >{proever ? SAKEN.proever : SAKEN.proevIgjen}</Knapp
