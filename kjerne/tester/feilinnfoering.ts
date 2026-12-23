@@ -2830,7 +2830,7 @@ const MUTASJONER: Mutasjon[] = [
       'sporet har ett registrert varsel, så det særskilte varselet sperrer varselet etter § 34.1.2 (SK-12)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [
-      ['if (s.varsler[hjemmel] && !(sendt', 'if (Object.keys(s.varsler).length && !(sendt'],
+      ['if (s.varsler[hjemmel] && !paaNytt)', 'if (Object.keys(s.varsler).length && !paaNytt)'],
     ],
     mal: ['saken har ett registrert varsel per hjemmel'],
   },
@@ -6396,7 +6396,7 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/kontroller.ts`,
     endringer: [
       [
-        '    const varslene = new Set(spor[n].svarPaaVarsler.map(svarkjeden));',
+        '    const varslene = new Set(spor[n].svarPaaVarsler.map(kjeden));',
         '    const varslene = new Set<string>();',
       ],
     ],
@@ -6965,8 +6965,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/utledning.ts`,
     endringer: [
       [
-        '    if (k !== foerste && kunnskapsdatoIKravet(k) !== undefined)',
-        '    if (false && kunnskapsdatoIKravet(k) !== undefined)',
+        '    if (kunnskapsdatoIKravet(k) !== undefined && k !== foerste(k))',
+        '    if (kunnskapsdatoIKravet(k) !== undefined && false)',
       ],
     ],
     mal: ['en lagret senere kravversjon med datoen'],
@@ -12975,6 +12975,58 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['nye.every(erOppgitt)', 'nye.some(erOppgitt)']],
     mal: ['gir byggherren den opp mot bare én av to nye kravposter'],
+  },
+  {
+    id: 'F3324af',
+    feilklasse:
+      'svarene bare på varselet i kravet før og etter et trekk leses som én kjede (OV-U144 punkt 3)',
+    fil: `${K}/utledning/kontroller.ts`,
+    endringer: [["`${svarkjeden(s)} ${bortfaltVed(s.gjelder) ?? ''}`", 'svarkjeden(s)']],
+    mal: ['byggherren svarer bare på varselet i kravet om vederlag som er sendt på nytt'],
+  },
+  {
+    id: 'F3324ag',
+    feilklasse: 'kunnskapsdatoen i et nytt krav regnes mot det trukne kravet (VS-U86 punkt 14)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [['harProduktivitetspost(x) && !faltFoer(k.id, x.id)', 'harProduktivitetspost(x)']],
+    mal: ['datoen for når utgiftene ble kjent, står i det første kravet som ikke er falt bort'],
+  },
+  {
+    id: 'F3324ah',
+    feilklasse: 'et trukket krav er subsidiært til et avslag som er falt bort (GR-U1)',
+    fil: `${K}/utledning/utfylling.ts`,
+    endringer: [['gjaldtDetStaaende || !spor.forhold.krav.length', '!spor.forhold.krav.length']],
+    mal: ['et trukket krav er ikke subsidiært når byggherren godkjente den nye påberopelsen'],
+  },
+  {
+    id: 'F3324ai',
+    feilklasse:
+      'varselet etter punkt 32.2 sendt etter aksepten måles mot påberopelsen før den (OV-U144 punkt 3)',
+    fil: `${K}/spor/forhold/kommando.ts`,
+    endringer: [['if (paaberopesPaaNytt({ saken: u, dag: kalenderdag(sendt) })) return null;', '']],
+    mal: ['SL-34: varselet etter punkt 32.2 sendt etter aksepten legges til, og bare ett'],
+  },
+  {
+    id: 'F3324aj',
+    feilklasse: 'forholdet varsles på nytt to ganger etter den samme aksepten',
+    fil: `${K}/kommandoer/forutsetninger.ts`,
+    endringer: [[' && !varsletPaaNytt(u)', '']],
+    mal: ['SL-34: varselet etter punkt 32.2 sendt etter aksepten legges til, og bare ett'],
+  },
+  {
+    id: 'F3324ak',
+    feilklasse: 'en ny påberopelse etter et trekk kan bestride et annet utsagn (EO-U55)',
+    fil: `${K}/kommandoer/bestridelse.ts`,
+    endringer: [["if (alleKravene(u, 'forhold').length)", 'if (u.spor.forhold.krav.length)']],
+    mal: ['forholdet påberopt på nytt etter et trekk kan ikke bestride et annet utsagn'],
+  },
+  {
+    id: 'F3324al',
+    feilklasse:
+      'innsigelsen byggherren har gitt opp, vises som en innsigelse uten kravpost (VS-U96 punkt 10)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['!x.iTide && !staar.has(noekkel(x))', '!staar.has(noekkel(x))']],
+    mal: ['vises ikke når byggherren har gitt den opp'],
   },
   {
     id: 'F3324x',

@@ -215,6 +215,9 @@ export const varseletFoer = (
 export const innsigelseneSomStaar = (u: Utledning, sendt: string | null) =>
   standpunkteneTilVarslene(sakenPaaDagen(u, sendt)).filter((x) => !x.iTide);
 
+/** Innsigelsene som ikke står mot noen kravpost, for tidslinja (VS-U131). */
+export { innsigelserUtenKravpost } from '#kjerne/utledning/innsigelser.ts';
+
 /** U-15 i BF-49, OV-U120: kravpostene et eldre krav er varselet for, med brevet og datoen. */
 export { varseleneIEldreKrav } from '#kjerne/spor/vederlag/visning.ts';
 

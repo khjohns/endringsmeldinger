@@ -63,7 +63,6 @@ export { detSomRettes } from '#kjerne/kommandoer/rettingen.ts';
 export { korrespondansenFraByggherren } from '#kjerne/kommandoer/nyttelast.ts';
 export { datoenDetBleSendt, datoenSomGjelder } from '#kjerne/utledning/dagene.ts';
 export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
-export { innsigelserUtenKravpost } from '#kjerne/utledning/innsigelser.ts';
 /**
  * Saken slik den var dagen et svar lagt til oppgir (OV-U98), for svarskjemaet i Varden, og datoen
  * etter rettingene for et varsel i tidslinja (U-8 i BF-52).

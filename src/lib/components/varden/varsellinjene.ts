@@ -11,7 +11,6 @@ import {
   akseptfristen,
   datoenSomGjelder,
   datoEtterRettingene,
-  innsigelserUtenKravpost,
   sakenNaa,
   slikDenVises,
   type VarseletErGitt,
@@ -19,6 +18,7 @@ import {
   varsleneISporet,
   varsleneIVederlaget,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import { innsigelserUtenKravpost } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
 import { VARSLENE } from './tekster';

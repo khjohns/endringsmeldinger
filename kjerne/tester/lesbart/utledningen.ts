@@ -45,6 +45,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utsagn spor',
     [
       BORTFALLET,
+      'utledning/utled.ts:utledSporene',
       'utledning/utled.ts:utledSporene.faltFoer',
       'kommandoer/forutsetninger.ts:ingenKrav',
       TRUKKET_FOR_SEG,
@@ -140,6 +141,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'beggeDelene alleKravene alleKraveneMedEldre harInnhold kraveneI varseletMedId varsleneI',
     [
+      // EO-U55: bestridelsen står i den første påberopelsen.
+      'kommandoer/bestridelse.ts:bestridelsen',
       'kommandoer/handlinger.ts',
       'kommandoer/rettingen.ts',
       'kommandoer/skriving.ts',
@@ -154,7 +157,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     BORTFALLET,
     'predikat',
-    'bortfalletISporet kravetErTrukketForSeg paaberopelsenErTrukket paaberopesPaaNytt',
+    'bortfalletISporet kravetErTrukketForSeg paaberopelsenErTrukket paaberopesPaaNytt varsletPaaNytt',
     [
       'kommandoer/endringsordre.ts:hindrer',
       'kommandoer/forutsetninger.ts',
@@ -163,6 +166,8 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/forhold/kommando.ts:korrigering',
       // OV-U144 punkt 3: datoen oppgis på nytt når forholdet påberopes på nytt.
       'spor/forhold/kommando.ts:datosperre',
+      // OV-U144 punkt 3: varselet etter aksepten gjelder ikke påberopelsen før den.
+      'spor/forhold/kommando.ts:varseletEtter322',
       'utledning/predikater.ts',
       'utledning/telling.ts:stillingen',
     ],
