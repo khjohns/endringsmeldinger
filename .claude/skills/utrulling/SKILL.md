@@ -123,9 +123,21 @@ Et punkt fjernes når endringen er rullet ut og målt.
   og kopien i `koe.app_project_memberships` er borte etterpå. Brukerne, navnene, medlemskapene,
   sakene, brevene og kontaktopplysningene for partene står. Sikkerhetskopiene fra før
   utrullingen har e-posten til de er utløpt.
-- **Innlogging feiler fra basen er migrert til den nye versjonen kjører**, fordi den gamle sender
-  e-posten til basen. En ny sak fra Catenda venter så lenge. Endringen stopper ikke dem som alt er
-  logget inn.
+- **Ingen må opprette saker i Catenda mens det rulles ut.** Fra basen er migrert til den nye
+  versjonen kjører, sender den gamle fortsatt e-posten, og basen avviser kallet. En ny topic fra
+  det tidsrommet blir aldri en sak i løsningen, og Catenda viser ingen feil. Innlogging feiler
+  også så lenge. Endringen stopper ikke dem som alt er logget inn.
+- **Kjør denne spørringen når den nye versjonen kjører**, med tidspunktet utrullingen startet, i
+  UTC. Den leser bare:
+
+  ```sql
+  SELECT h.mottatt, h.hendelsestype, JSON_VALUE(h.kropp, '$.issue.id') AS topic
+    FROM koe.innkommende_behandling b
+    JOIN koe.innkommende_hendelse h ON h.id = b.innkommende_hendelse_id
+   WHERE b.utfall = N'feilet' AND b.behandlet >= '<ÅÅÅÅ-MM-DDTTT:MM:SS>';
+  ```
+
+  Er en topic med `issue.created` i svaret, må totalentreprenøren opprette den på nytt i Catenda.
 - **Løsningen kan ikke byttes tilbake alene.** Den forrige versjonen starter ikke mot basen
   etterpå. Gå tilbake etter punkt 2 i «Å gå tilbake».
 - **Se etter etterpå:** logg ut og inn igjen, og se at navnet ditt står i topplinja.
