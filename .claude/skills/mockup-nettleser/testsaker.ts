@@ -145,6 +145,18 @@ export const TESTSAKER: Record<string, Testsak> = {
         await side.screenshot({ path: `${ut}/${navn}-390.png`, fullPage: true });
         await side.setViewportSize({ width: 1440, height: 900 });
       };
+      /** WCAG 2.1 A og AA med axe, som `uu.mjs` gjør i demoruta. */
+      const axe = async (side: Side, hva: string) => {
+        await side.addScriptTag({ path: createRequire(import.meta.url).resolve('axe-core/axe.min.js') });
+        const brudd = await side.evaluate(async () => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const r = await (window as any).axe.run(document, {
+            runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+          });
+          return r.violations.map((v: { id: string }) => v.id);
+        });
+        await kontroller(`axe ${hva}`, brudd, []);
+      };
       const fyllUt = async (
         side: Side,
         { fil, dato, tekst, hva }: { fil: string; dato: string; tekst: string; hva: string | RegExp }
@@ -214,6 +226,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await til(te, 'vederlag');
       await kontroller('TE  utkastene ved siden av hverandre', (await kortene(te)).length, 2);
       await bilder(te, 'korrespondanse-to-utkast-te');
+      await axe(te, 'på kortene');
 
       // Et krav til i samme spor stopper til det første er lagt til eller forkastet.
       await trykk(te, 'Legg til korrespondanse');
@@ -221,6 +234,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await trykk(te, 'Gå videre');
       await te.getByText('Du holder på å legge til kravet i', { exact: false }).first().waitFor(vent);
       await bilder(te, 'korrespondanse-hindret-te');
+      await axe(te, 'på hindringen');
       await trykk(te, 'Fortsett utkastet til kravet');
       await te.getByRole('button', { name: 'Legg til kravpost' }).click();
       await te.getByRole('textbox', { name: /Beskrivelse av posten/ }).fill('Ekstra avstivning');
@@ -239,6 +253,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByText('Utkastet er oppdatert med kravet i', { exact: false }).waitFor(vent);
       await te.getByText('Ekstra avstivning').first().waitFor(vent);
       await bilder(te, 'korrespondanse-oppdatert-te');
+      await axe(te, 'på det oppdaterte kravet');
       await trykk(te, 'Se brevet før sending');
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor(vent);
 

@@ -87,6 +87,8 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
     }),
     saerskilt: uroertSaerskilt ? naa.saerskilt : v.saerskilt,
     trekkerSaerskilt: v.trekkerSaerskilt && naa.saerskilt !== null,
+    // Den tomme posten i `naa` har en nøkkel fra telleren.
+    nye: Math.max(v.nye, naa.nye),
   };
 }
 
@@ -132,7 +134,8 @@ function oppdater<V extends Kravgrunnlag>(
   const naa = utgangspunktet(u, spor, eldre);
   // Er kravet trukket uten et nytt, står utkastet.
   if ((naa?.id ?? null) === v.bygger || (!naa && !eldre)) return v;
-  const foer = u.spor[spor].krav.find((k) => k.id === v.bygger) ?? null;
+  const { krav, kravUtenforRekken } = u.spor[spor];
+  const foer = [...krav, ...kravUtenforRekken].find((k) => k.id === v.bygger) ?? null;
   return {
     ...flettet(v, fra(foer), fra(naa)),
     bygger: naa?.id ?? null,
