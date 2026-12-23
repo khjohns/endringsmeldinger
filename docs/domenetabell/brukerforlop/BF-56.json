@@ -1195,7 +1195,7 @@
             "tilstand": "verdien-endret"
           },
           {
-            "staar": "Brevet er ikke sendt. Det krever nå høyere fullmakt."
+            "staar": "Brevet er ikke sendt."
           },
           {
             "klikk": "Godkjenn og send til totalentreprenøren",
@@ -1227,7 +1227,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Brevet er ikke sendt. Det krever nå høyere fullmakt."
+            "staar": "Brevet er ikke sendt."
           },
           {
             "trykk": "Bytt side"
@@ -1242,7 +1242,7 @@
             "trykk": "Bytt side"
           },
           {
-            "staar": "Brevet er ikke sendt. Det krever nå høyere fullmakt."
+            "staar": "Brevet er ikke sendt."
           }
         ]
       },
@@ -1266,7 +1266,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Det krever nå lavere fullmakt."
+            "staar": "Før 385"
           },
           {
             "kryss": "Jeg mener at anslaget"
@@ -1288,7 +1288,7 @@
         ],
         "handlinger": [
           {
-            "staar": "Det krever nå ubegrenset fullmakt."
+            "staar": "Før 690"
           },
           {
             "klikk": "Se det nye kravet",
@@ -1350,7 +1350,7 @@
             "velg": "En annen godkjenner og sender det"
           },
           {
-            "staar": "Brevet blir ikke sendt før godkjenneren har godkjent det."
+            "staar": "Byggherren får ikke brevet før godkjenneren har godkjent det."
           },
           {
             "klikk": "Legg fram til godkjenning",
@@ -1429,6 +1429,12 @@
           {
             "klikk": "Bredere port mot varemottaket",
             "tilstand": "te-les"
+          },
+          {
+            "staar": "Byggherren har ikke fått kravet eller varselet ennå."
+          },
+          {
+            "staar": "Returner brevet med en gang hvis du ikke kan ta stilling nå."
           },
           {
             "klikk": "Alle 2 brevene i saken",
@@ -1673,6 +1679,11 @@
       "dato": "2026-12-23",
       "forhold": "#1065",
       "hva": "Skissen versjon 6 etter svarene på spørsmål 26, 27 og 37: brevet blir hos godkjenneren når fullmakten endres, påminnelsen er valgt, og totalentreprenøren har intern godkjenning."
+    },
+    {
+      "dato": "2026-12-23",
+      "forhold": "#3307",
+      "hva": "Skissen versjon 7 etter tilbakemeldingen fra oppdragsgiver: knappene under teksten på kortene, meldingene inn i høyrepanelet og «kan tapes»."
     }
   ]
 }

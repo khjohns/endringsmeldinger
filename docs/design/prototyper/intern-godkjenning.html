@@ -178,8 +178,7 @@ input[type=checkbox]:checked{background:var(--ink) url("data:image/svg+xml,%3Csv
 .sporhode p{font-size:14px;color:var(--ink-3)}
 .kortene{display:grid;gap:12px;margin-bottom:28px}
 .historikk h4{font-size:14px;font-weight:600;margin-top:16px}
-.utkastkort{border:1px dashed var(--draft);border-radius:6px;background:var(--draft-bg);padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center}
-.utkastkort .knapp{grid-column:2;grid-row:1/span 4}
+.utkastkort{border:1px dashed var(--draft);border-radius:6px;background:var(--draft-bg);padding:16px 20px;display:grid;gap:4px}
 .utkastkort.venter{background:var(--surface);border:var(--rule-strong)}
 .utkastkort h3{font-size:16px;font-weight:600}
 .utkastkort p{font-size:14px;color:var(--ink-2)}
@@ -338,6 +337,7 @@ dialog div{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .bytte a{display:grid;place-content:center;min-height:42px;padding:4px 18px;text-align:center;line-height:1.25;color:var(--ink-2);text-decoration:none;border-radius:6px;border:1.5px solid transparent;font-size:14px}
 .bytte a:hover{background:rgba(255,255,255,.65);color:var(--ink)}
 .bytte a[aria-current]{background:var(--surface);border-color:var(--ink);color:var(--ink);box-shadow:var(--knapperad-skygge);font-weight:500}
+.over>.utvalget{max-width:calc(100% - var(--panel) - var(--rom))}
 .utvalget{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;margin-top:14px;padding:12px 16px;background:var(--surface);border-left:3px solid var(--ink);font-size:14px}
 .lesernaa{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;padding:12px 16px;background:var(--surface);border:var(--rule);border-bottom:0;font-size:14px}
 .lesernaa .lenke{margin-left:auto}
@@ -355,7 +355,13 @@ dialog div{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 
 /* Panelet til godkjenneren */
 .kommentar{font-size:14px;display:grid;gap:4px}
-.varselblokk{font-size:14px;display:grid;gap:8px;border-left:3px solid var(--ink);background:var(--surface-inset)}
+/* Den første delen av panelet står for seg, så den kan stå over arket på smal skjerm. */
+.delvalg.foerst+.delvalg{margin-top:0;border-radius:0}
+.delvalg.foerst{border-bottom:var(--rule)}
+.delvalg.foerst+.delvalg{border-top:0}
+.fullmakt .foer{font-size:14px;color:var(--ink-2);margin-bottom:8px}
+.fullmakt h2 .merke,.utkastkort .merke{margin-right:4px}
+.fullmakt h2 .merke{margin-left:8px;vertical-align:1px}
 .kommentar blockquote{margin:0;white-space:pre-line}
 .dempet{font-size:14px;color:var(--ink-3)}
 .fullmakt .stort{font-size:24px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
@@ -414,9 +420,8 @@ dialog div{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .sakene thead th{border-top:0;color:var(--ink-3);font-size:12px;font-weight:500;padding-top:0}
 .sakene :is(th,td):last-child{padding-right:0}
 .sakene small{display:block;font-size:12px;color:var(--ink-3)}
-.utkastkort .kortknapper{grid-column:2;grid-row:1/span 4;display:grid;gap:8px}
-.utkastkort.uten{grid-template-columns:minmax(0,1fr)}
-.utkastkort .kortknapper .knapp{grid-column:1;grid-row:auto}
+.kortknapper{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:10px}
+.kortknapper .lenke{min-height:44px;display:inline-flex;align-items:center}
 
 /* Sporbarheten */
 body.spor [data-spor]{outline:2px solid #b3261e;outline-offset:2px;position:relative}
@@ -452,8 +457,7 @@ body.spor [data-spor]:not(tr)::after{content:attr(data-spor);position:absolute;i
   .faner a{font-size:14px;padding:0 6px 0 12px}
   .faner .lang{display:none}.faner .kort{display:grid}
   .skjemahode h2,.sporhode h2{font-size:24px}
-  .utkastkort{grid-template-columns:minmax(0,1fr)}
-  .utkastkort .knapp{grid-column:1;grid-row:auto;margin-top:10px}.utkastkort .kortknapper{grid-column:1;grid-row:auto}.historikk li{grid-template-columns:minmax(0,1fr)}.historikk blockquote{grid-column:1}.historikk time{grid-row:auto}
+  .historikk li{grid-template-columns:minmax(0,1fr)}.historikk blockquote{grid-column:1}.historikk time{grid-row:auto}
   .brevrad{padding:14px 12px 14px 56px}.ring{left:12px;top:14px}.brevrad:not(:last-child)::after{left:27.5px;top:50px}
   .sendeknapp{padding:12px 16px}
 }
@@ -466,8 +470,10 @@ h2[tabindex]:focus{outline:none}
 
 /* Smale skjermer, for sidene over */
 @media (max-width:1180px){
+  .over>.utvalget{max-width:none}
   .panelet{position:static;grid-area:deler;top:auto!important}
-  .arbeid.kontroll.les{grid-template-areas:"over" "ark" "deler" "send"}
+  .arbeid.kontroll.les{grid-template-areas:"over" "foerst" "ark" "deler" "send"}
+  .arbeid.kontroll.les .delvalg.foerst{grid-area:foerst;border-radius:6px}
   .arbeid.kontroll.les .delvalg{border-radius:6px 6px 0 0;border-bottom:0}
   .arbeid.kontroll.les .sendepanel{margin-top:0;border-radius:0 0 6px 6px}
   .arbeid.kontroll.les .sendeknapp{position:static;padding:0;border:0}
@@ -491,7 +497,7 @@ h2[tabindex]:focus{outline:none}
 </style>
 </head>
 <body>
-<div class="skisse" role="region" aria-label="Om skissen"><span>Skisse, versjon 6. Ingenting sendes eller lagres.</span><label>Tilstand <select id="velger"></select></label><button id="bytt" type="button">Bytt side</button><button id="visforloep" type="button" aria-expanded="false" aria-controls="forloep">Forløpene</button><label><input type="checkbox" id="sporbryter"> Vis sporbarhet</label><span role="status" id="beskjed"></span></div>
+<div class="skisse" role="region" aria-label="Om skissen"><span>Skisse, versjon 7. Ingenting sendes eller lagres.</span><label>Tilstand <select id="velger"></select></label><button id="bytt" type="button">Bytt side</button><button id="visforloep" type="button" aria-expanded="false" aria-controls="forloep">Forløpene</button><label><input type="checkbox" id="sporbryter"> Vis sporbarhet</label><span role="status" id="beskjed"></span></div>
 <nav class="forloep" id="forloep" aria-label="Forløpene" hidden></nav>
 <main id="app"></main>
 <script>
@@ -684,7 +690,7 @@ const PAKKER = {
 /** Totalentreprenørens brev. Det har et krav og et varsel, og byggherrens verdiberegning gjelder ikke (GFK-U34). */
 PAKKER.t22 = { sak: 'k22', te: true, til: 'Liv Strand', om: 'vf', anker: 'te-les', lagt: '7. oktober 2026', kl: '15.10', tittel: 'Krav om vederlagsjustering med varsel om fristforlengelse',
   kort: ['Totalentreprenøren krever 90' + NB + '000' + NB + 'kr for en bredere port.', 'Totalentreprenøren varsler krav om fristforlengelse.'],
-  innhold: 'kravet eller varselet', varsel: 'Kravet på fristforlengelse tapes hvis varselet kommer for sent.',
+  innhold: 'kravet eller varselet', varsel: 'Kravet på fristforlengelse kan tapes hvis varselet kommer for sent.',
   kommentar: 'Leverandøren sa 6. oktober at den nye porten blir forsinket. Derfor varsler vi om fristforlengelse i det samme brevet.',
   brev: [{ nr: 3, fra: 'te', tittel: 'Krav om vederlagsjustering med varsel om fristforlengelse', svarer: '', vedlegg: ['Tilbud port.pdf'],
     deler: [['Forholdet', f('Brev 1 av 14. september 2026', 'Påberopt i') + f('I brev 2 av 23. september 2026 svarte byggherren at byggherren har risikoen for forholdet.', 'Byggherrens svar')],
@@ -867,7 +873,7 @@ function ark(s, b, { stempel = '', dato = b.dato, godkjent = b.godkjent || '', t
   const overskrift = (t) => (t ? `<div class="tit"><i>${++nr}</i> ${t}</div>` : '');
   return `<article class="ark${stempel ? ' utkast' : ' sendt'}" aria-label="${b.tittel}"><div class="arkinn">${stempel ? `<div class="arkstempel"><span class="stempel">${stempel}</span></div>` : ''}
     <div class="prosj"><b>${s.prosjekt.navn}</b><span>${s.prosjekt.kontrakt} · Totalentreprise</span></div>
-    <div class="arktittel"><strong>${b.tittel}${b.kode ? '' : ` i sak <span style="white-space:nowrap">${s.kode}</span>`}</strong><span>Beløp eks. mva.</span></div>
+    <div class="arktittel"><strong>${b.tittel}${b.kode ? '' : ` i sak <bdi style="white-space:nowrap">${s.kode}</bdi>`}</strong><span>Beløp eks. mva.</span></div>
     <div class="bl"><div class="celler c3"><div><span class="et">Sak</span>${b.kode ?? s.kode} ${b.saktittel ?? s.tittel}</div><div><span class="et">Brev</span>${r}</div><div><span class="et">Dato</span>${dato}</div></div>
     <div class="celler c2"><div><span class="et">Fra</span>${fra.navn} (${fra.part})<br>v/ ${to ? godkjenner : forfatter}</div><div><span class="et">Til</span>${til.navn} (${til.part})<br>v/ ${bh ? te.v : s.saksbehandler}</div></div>${b.svarer ? f(b.svarer, 'Svarer på') : ''}</div>
     ${b.sammendrag ? `<div class="bl"><div class="tit">Sammendrag</div><table><thead><tr><th scope="col">Del</th><th scope="col">Totalentreprenørens krav</th><th scope="col">Byggherrens svar</th></tr></thead><tbody>${b.sammendrag.map(([a, k, v]) => `<tr><th scope="row">${a}</th><td>${k}</td><td>${v}</td></tr>`).join('')}</tbody></table></div>` : ''}
@@ -890,20 +896,20 @@ function bytte(p, her) {
   const s = sak(p); const v = [[p.anker, 'Brevet til godkjenning', 'brevet'], ...(p.svarerPaa ? [['svarer-paa', `Kravet i brev ${p.svarerPaa}`, 'svarer-paa']] : []), ...(s.brev.length > 1 ? [['alle-brevene', `Alle ${s.brev.length} brevene i saken`, 'alle']] : [])];
   return `<nav class="bytte" aria-label="Brevene" data-spor="U-6">${v.map(([a, t, id]) => `<a href="#${a}"${her === id ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`;
 }
-const regnet = (p) => (p.verdi === undefined
+const regnet = (p, endret = '') => (p.verdi === undefined
   ? '<p class="stort">Ikke beregnet ennå</p><p class="dempet">Beløpet kan beregnes når du har oppgitt et anslag for P2.</p>'
   : p.verdi == null
-    ? `<p class="stort">Ubegrenset fullmakt</p><p class="dempet">${p.hvorfor}</p>`
-    : `<p class="stort">${kr(p.verdi)}</p>${p.grunnlag ? `<p class="dempet">${p.grunnlag}</p>` : ''}${p.regnet.length < 2 ? `<p class="dempet">${p.regnet[0][1]}</p>` : `<dl class="regnet">${p.regnet.map(([t, u, b]) => `<div><dt>${t}<small>${u}</small></dt><dd>${b}</dd></div>`).join('')}<div class="sum"><dt>Sum</dt><dd>${kr(p.verdi)}</dd></div></dl>`}`);
+    ? `<p class="stort">Ubegrenset fullmakt</p>${endret}<p class="dempet">${p.hvorfor}</p>`
+    : `<p class="stort">${kr(p.verdi)}</p>${endret}${p.grunnlag ? `<p class="dempet">${p.grunnlag}</p>` : ''}${p.regnet.length < 2 ? `<p class="dempet">${p.regnet[0][1]}</p>` : `<dl class="regnet">${p.regnet.map(([t, u, b]) => `<div><dt>${t}<small>${u}</small></dt><dd>${b}</dd></div>`).join('')}<div class="sum"><dt>Sum</dt><dd>${kr(p.verdi)}</dd></div></dl>`}`);
 /** Et avslag uten subsidiært svar har verdien 0 kr. Da er det svaret, ikke et beløp, godkjenneren må ha fullmakt til. */
-const fullmakten = (p, hvem = 'Du') => (p.te ? teFullmakten(p) : `<div class="blokk fullmakt" data-spor="U-8 · D-2">${p.verdi === 0 ? `<h2>${hvem} må ha fullmakt til å godkjenne avslaget</h2><p class="dempet">Brevet godkjenner ingen beløp eller dager. Verdien er derfor ${kr(0)}.</p>` : `<h2>${hvem} må ha${p.verdi === null ? '' : ' fullmakt til'}</h2>${regnet(p)}`}${hvem === 'Du' ? `<a class="lenke liten" style="display:inline-block;margin-top:10px" href="#returner" data-gjor="utenfullmakt">Returner ${brevet(p)} hvis du ikke har fullmakten</a>` : ''}</div>`);
+const fullmakten = (p, hvem = 'Du', ny = hvem === 'Du' && nyVerdi(S.aktiv)) => (p.te ? teFullmakten(p) : `<div class="blokk fullmakt" data-spor="U-8 · D-2${ny ? ' · U-27 · D-14' : ''}">${p.verdi === 0 ? `<h2>${hvem} må ha fullmakt til å godkjenne avslaget</h2><p class="dempet">Brevet godkjenner ingen beløp eller dager. Verdien er derfor ${kr(0)}.</p>` : `<h2${ny ? ' tabindex="-1"' : ''}>${hvem} må ha${p.verdi === null ? '' : ' fullmakt til'}${ny ? ENDRET : ''}</h2>${regnet(p, ny ? endringen(p, ny) : '')}`}${hvem === 'Du' ? `<a class="lenke liten" style="display:inline-block;margin-top:10px" href="#returner" data-gjor="utenfullmakt">Returner ${brevet(p)} hvis du ikke har fullmakten</a>` : ''}</div>`);
 /** Totalentreprenøren bekrefter fullmakten til brevet, uten beløp. Det som ikke er sendt, står først (svar 37 B). */
 const teFullmakten = (p) => `<div class="blokk fullmakt" data-spor="U-29 · D-16"><h2 style="margin-bottom:6px">Du må ha fullmakt til å sende brevet</h2><p class="dempet">Du bekrefter det selv når du godkjenner.</p><a class="lenke liten" style="display:inline-block;margin-top:10px" href="#returner" data-gjor="utenfullmakt">Returner brevet hvis du ikke har fullmakten</a></div>`;
 /** Brevet virker først når det er sendt. Siden sier det brevet har, og avgjør ikke om noe er for sent. */
 const ikkeGitt = (p) => `<b>Byggherren har ikke fått ${p.innhold} ennå.</b> ${p.varsel}`;
 const sakene = (p) => `<table class="sakene" data-spor="U-18"><caption class="skjult">Sakene endringsordren omfatter</caption><thead><tr><th scope="col">Sak</th><th scope="col">Krevd</th><th scope="col">I endringsordren</th></tr></thead><tbody>${p.sakene.map(([k, t, a, b]) => `<tr><th scope="row"><b>${k}</b><small>${t}</small></th><td>${a}</td><td>${b}</td></tr>`).join('')}</tbody></table>`;
-const omBrevet = (p) => `${p.varsel ? `<div class="blokk varselblokk" data-spor="U-30 · D-17"><p>${ikkeGitt(p)}</p><p>Returner brevet med en gang hvis du ikke kan ta stilling nå. ${fornavnet(p)} kan da sende det selv.</p></div>` : ''}<div class="blokk"><h2 tabindex="-1">${p.sammen ? 'To brev til godkjenning' : 'Brev til godkjenning'}</h2>${p.kort.map((t) => `<p style="font-size:14px;margin-bottom:6px">${t}</p>`).join('')}${p.sakene ? sakene(p) : ''}<dl class="fakta" style="margin-top:12px"><dt>Lagt fram av</dt><dd>${fornavnet(p)}, ${naar(framme(S.aktiv))}</dd><dt>Mottaker</dt><dd>${mottaker(p)}</dd>${p.te ? '' : `<dt>Kravet ble sendt</dt><dd>${sak(p).brev.find((b) => b.nr === p.svarerPaa).dato}</dd>${nyVerdi(S.aktiv) && NY_VERDI[nyVerdi(S.aktiv).navn].krav ? `<dt>Nytt krav</dt><dd>${IDAG}, i brev 2</dd>` : ''}`}</dl></div>
-  ${framme(S.aktiv).tekst ? `<div class="blokk kommentar" data-spor="U-9"><h2 style="margin:0">Kommentar fra ${fornavnet(p)}</h2><blockquote>${esc(framme(S.aktiv).tekst)}</blockquote></div>` : ''}`;
+const omBrevet = (p) => `<div class="blokk"><h2 tabindex="-1">${p.sammen ? 'To brev til godkjenning' : 'Brev til godkjenning'}</h2>${p.kort.map((t) => `<p style="font-size:14px;margin-bottom:6px">${t}</p>`).join('')}${p.varsel ? `<p style="font-size:14px" data-spor="U-30 · D-17">${ikkeGitt(p)}</p>` : ''}${p.sakene ? sakene(p) : ''}<dl class="fakta" style="margin-top:12px"><dt>Lagt fram av</dt><dd>${fornavnet(p)}, ${naar(framme(S.aktiv))}</dd><dt>Mottaker</dt><dd>${mottaker(p)}</dd>${p.te ? '' : `<dt>Kravet ble sendt</dt><dd>${sak(p).brev.find((b) => b.nr === p.svarerPaa).dato}</dd>${nyVerdi(S.aktiv) && NY_VERDI[nyVerdi(S.aktiv).navn].krav ? `<dt>Nytt krav</dt><dd>${IDAG}, i brev 2</dd>` : ''}`}</dl></div>`;
+const kommentaren = (p) => `${framme(S.aktiv).tekst ? `<div class="blokk kommentar" data-spor="U-9"><h2 style="margin:0">Kommentar fra ${fornavnet(p)}</h2><blockquote>${esc(framme(S.aktiv).tekst)}</blockquote></div>` : ''}`;
 const kryss = (k, felt, t) => `<label class="bekreft${S.feil[`${k}.${felt}`] ? ' ugyldig' : ''}"><input type="checkbox" data-ok="${k}.${felt}"${S.ok[`${k}.${felt}`] ? ' checked' : ''}><span>${t}</span></label>${S.feil[`${k}.${felt}`] ? `<p class="feil" role="alert">${S.feil[`${k}.${felt}`]}</p>` : ''}`;
 const fullmaktkryss = (k) => kryss(k, 'fullmakt', PAKKER[k].te ? `Jeg har fullmakt til å sende dette brevet for ${TEN.navn}` : PAKKER[k].verdi === 0 ? 'Jeg har fullmakt til å godkjenne avslaget' : PAKKER[k].verdi == null ? 'Jeg har ubegrenset fullmakt' : `Jeg har fullmakt til ${kr(PAKKER[k].verdi)}`);
 const anslagkryss = (k) => (PAKKER[k].anslag ? `<span data-spor="D-3">${kryss(k, 'anslag', `Jeg mener at anslaget på ${kr(PAKKER[k].anslag)} er forsvarlig å bruke når fullmakten beregnes`)}</span>` : '');
@@ -914,7 +920,7 @@ function vilSendes(p) {
 function beslutning(p) {
   const k = S.aktiv; const flere = S.koe.length > 1 && !p.sammen;
   if (S.valgt[k]) return `<aside class="sendepanel" aria-label="Godkjenning"><div class="blokk laast" data-spor="U-11"><h2 style="margin:0">Valgt til samlet godkjenning</h2><p class="dempet">Brevet er ikke sendt. Du bekrefter fullmakten når du godkjenner brevene samlet.</p><a class="knapp primaer" href="#samlet">Gå til samlet godkjenning (${valgte().length})</a><button class="lenke liten" data-gjor="velgbort:${k}">Ta brevet ut av utvalget</button></div></aside>`;
-  return `<aside class="sendepanel" aria-label="Godkjenning">${vilSendes(p)}<div class="blokk">${anslagkryss(k)}${fullmaktkryss(k)}<div class="knapper sendeknapp"><a class="knapp primaer" href="#${p.sammen ? 'sammen-sendt' : 'sendt'}" data-gjor="send">${ik('send')} Godkjenn og send til ${mot(p)}</a>${flere ? `<a class="knapp" href="#${nesteAnker(k)}" data-gjor="velg:${k}" data-spor="U-11">Velg til samlet godkjenning</a>` : ''}<a class="lenke" href="#returner">Returner til ${fornavnet(p)}</a></div></div></aside>`;
+  return `<aside class="sendepanel" aria-label="Godkjenning">${vilSendes(p)}<div class="blokk">${anslagkryss(k)}${fullmaktkryss(k)}<div class="knapper sendeknapp"><a class="knapp primaer" href="#${p.sammen ? 'sammen-sendt' : 'sendt'}" data-gjor="send">${ik('send')} Godkjenn og send til ${mot(p)}</a>${flere ? `<a class="knapp" href="#${nesteAnker(k)}" data-gjor="velg:${k}" data-spor="U-11">Velg til samlet godkjenning</a>` : ''}<a class="lenke" href="#returner">Returner til ${fornavnet(p)}</a></div>${p.varsel ? `<p class="dempet" style="margin-top:8px" data-spor="U-30">Returner brevet med en gang hvis du ikke kan ta stilling nå. ${fornavnet(p)} kan da sende det selv.</p>` : ''}</div></aside>`;
 }
 /** Etter valget går godkjenneren til neste brev som ikke er valgt, ellers til den samlede siden. */
 function nesteAnker(k) { const rest = S.koe.filter((x) => x !== k && !S.valgt[x]); const i = S.koe.indexOf(k); const n = rest.find((x) => S.koe.indexOf(x) > i) ?? rest[0]; return n ? PAKKER[n].anker : 'samlet'; }
@@ -935,14 +941,22 @@ function sidenSist(k) {
 /** Rettingen i KOE-12 følger med til alle sidene etter at saksbehandleren har rettet brevet. */
 /** Rettingen i KOE-12 følger med til alle sidene etter at saksbehandleren har rettet brevet. */
 const medRettingen = (h) => (S.rettet ? h.replaceAll('Byggherren godkjenner prisen fra det tilbudet.</div>', `Byggherren godkjenner prisen fra det tilbudet, 8${NB}750${NB}kr per dør.</div>`) : h);
-/** Varselet til godkjenneren når fullmakten er endret mens brevet venter. */
 const fullmaktsord = (v) => (v == null ? 'ubegrenset fullmakt' : `fullmakt til ${kr(v)}`);
-const verdimelding = (p, e) => melding(`Brevet er ikke sendt. Det krever nå ${e.til == null ? 'ubegrenset' : e.til > e.fra ? 'høyere' : 'lavere'} fullmakt.`, `${e.til == null ? 'Før krevde det' : `Du må ha ${fullmaktsord(e.til)}. Før var det`} ${e.til == null ? fullmaktsord(e.fra) : kr(e.fra)}. ${NY_VERDI[e.navn].fordi}. Innholdet i brevet er det samme.${NY_VERDI[e.navn].krav ? ` Det har fått nummer ${p.brev[0].nr}, fordi det nye kravet er brev 2. <a class="lenke liten" href="#tidligere-brev" data-gjor="brev:2">Se det nye kravet</a>` : ''}`, 'U-27 · D-14');
+const ENDRET = '<span class="merke">Endret</span>';
+/** Endringen står ved beløpet som skal bekreftes, og delen kommer først i panelet. */
+const endringen = (p, e) => `<p class="foer">Før ${e.fra === null ? 'ubegrenset fullmakt' : kr(e.fra)}</p><p style="font-size:14px;margin-bottom:8px"><b>Brevet er ikke sendt.</b> ${NY_VERDI[e.navn].fordi}. Innholdet i brevet er det samme.${NY_VERDI[e.navn].krav ? ` Det har fått nummer ${p.brev[0].nr}, fordi det nye kravet er brev 2. <a class="lenke liten" href="#tidligere-brev" data-gjor="brev:2">Se det nye kravet</a>` : ''}</p>`;
+/** På smal skjerm står den første delen av panelet over arket, også i rekkefølgen for tastaturet. */
+const SMAL = matchMedia('(max-width:1180px)'); SMAL.onchange = () => tegn();
+function panelet(p, deler) {
+  const [del, ...resten] = deler.filter((x) => x.trim());
+  const foerst = `<aside class="delvalg foerst" aria-label="Om brevet" data-spor="U-33">${del}</aside>`;
+  return [SMAL.matches ? foerst : '', `<div class="panelet">${SMAL.matches ? '' : foerst}<aside class="delvalg" aria-label="Mer om brevet">${resten.join('')}</aside>${beslutning(p)}</div>`];
+}
 function les({ over = '', siden = sidenSist(S.aktiv) } = {}) {
   const p = pk(); if (!over && S.aktiv === 'k12' && S.pakker.includes('k12f') && status('k12f') === 'sendt') over = melding('Brevet har fått nytt nummer.', `Det er nå brev ${p.brev[0].nr}. Innholdet er det samme.`, 'U-21');
   if (S.aktiv === 'k21') return sammen();
-  if (!over && nyVerdi(S.aktiv)) over = verdimelding(p, nyVerdi(S.aktiv));
-  return godkjenneren(p, `<div class="arkplass" data-spor="U-5 · D-5${p.deler ? ' · D-6' : ''}">${ark(sak(p), p.brev[0], { stempel: 'Til godkjenning · ikke sendt', dato: IDAG, to: true })}${vedleggsrad(p.brev[0].vedlegg)}</div>`, `<div class="panelet"><aside class="delvalg" aria-label="Om brevet">${siden}${omBrevet(p)}${fullmakten(p)}</aside>${beslutning(p)}</div>`, 'brevet', over);
+  const [foerst, panel] = panelet(p, [siden, ...(nyVerdi(S.aktiv) ? [fullmakten(p), omBrevet(p), kommentaren(p)] : [omBrevet(p), kommentaren(p), fullmakten(p)])]);
+  return godkjenneren(p, `${foerst}<div class="arkplass" data-spor="U-5 · D-5${p.deler ? ' · D-6' : ''}">${ark(sak(p), p.brev[0], { stempel: 'Til godkjenning · ikke sendt', dato: IDAG, to: true })}${vedleggsrad(p.brev[0].vedlegg)}</div>`, panel, 'brevet', over);
 }
 const ikkeDette = (p, nr) => `<aside class="delvalg" aria-label="Om brevet" style="border-radius:6px;border-bottom:var(--rule)"><div class="blokk laast" data-spor="U-7"><h2 tabindex="-1" style="margin:0">${nr ? `Brev ${nr} er sendt tidligere` : 'Brevene i saken'}</h2><p class="dempet">${nr ? 'Det er ikke brevet du skal godkjenne.' : 'Brevene under er sendt. Brevet du skal godkjenne, er ikke sendt ennå.'}</p><a class="knapp" href="#${p.anker}">Tilbake til brevet til godkjenning</a></div></aside>`;
 const PARTEN = { te: 'totalentreprenøren', bh: 'byggherren' };
@@ -954,7 +968,7 @@ function alleBrevene() {
   const p = pk(); const s = sak(p); const l = s.brev.toReversed(); const om = l.filter((b) => b.om.includes(p.om ?? 'v')); const andre = l.filter((b) => !b.om.includes(p.om ?? 'v'));
   return godkjenneren(p, `<div class="arkplass"><div class="brevliste" data-spor="U-6"><h3>Brev om samme krav</h3><ol>${om.map((b) => brevrad(b, b.nr === p.svarerPaa ? 'svarer-paa' : 'tidligere-brev')).join('')}</ol>${andre.length ? `<h3>Andre brev i saken</h3><ol>${andre.map((b) => brevrad(b, 'tidligere-brev')).join('')}</ol>` : ''}</div></div>`, ikkeDette(p), 'alle');
 }
-const kortet = (t, linjer, knapp, kl = 'venter', spor = 'U-15') => `<section class="utkastkort ${kl}${knapp ? '' : ' uten'}" data-spor="${spor}"><h3>${t}</h3>${linjer.filter(Boolean).map((l) => `<p>${l}</p>`).join('')}${knapp}</section>`;
+const kortet = (t, linjer, knapp, kl = 'venter', spor = 'U-15') => `<section class="utkastkort ${kl}" data-spor="${spor}"><h3>${t}</h3>${linjer.filter(Boolean).map((l) => `<p>${l}</p>`).join('')}${knapp ? `<div class="kortknapper">${knapp}</div>` : ''}</section>`;
 /** Sporsiden slik saken ser ut for alle på byggherrens side, med kortet for brevet som venter. */
 function saken({ kort = null, bruker = MEG, antall, etter = '', motpart = null } = {}) {
   const p = pk(); const s = sak(p); const l = s.brev.toReversed(); const b = s.brev.find((x) => x.nr === S.brevnr) ?? l[0]; const jeg = bruker === MEG && !motpart; const her = motpart ? 'te-mottar' : jeg ? 'saken' : 'venter';
@@ -1037,7 +1051,8 @@ function samletSendt({ stoppet = null } = {}) {
 // ── Brev som sendes sammen ───────────────────────────────────
 function sammen() {
   const p = PAKKER.k21; S.aktiv = 'k21'; if (!S.koe.includes('k21')) return ikkeHer('k21'); const n = S.sammenNr ?? 0; const b = p.brev[n];
-  return `${topp({ prosjekt: SKOLEN.navn })}${sakslinje(p)}<div class="arbeid kontroll les"><div class="over"><nav class="bytte" aria-label="Brevene som sendes sammen">${p.brev.map((x, i) => `<a href="#sammen" data-gjor="sammen:${i}"${i === n ? ' aria-current="page"' : ''}>${i + 1} av 2: ${i ? 'Endringsordre EO-03' : 'Svar i KOE-21'}</a>`).join('')}</nav></div><div class="arkplass">${ark(sak(p), b, { stempel: 'Til godkjenning · ikke sendt', dato: IDAG, to: true })}</div><div class="panelet"><aside class="delvalg" aria-label="Om brevene"><div class="blokk laast" data-spor="U-18 · D-8" style="background:var(--surface-inset)"><p style="font-size:14px"><b>Brevene sendes samtidig.</b> Du godkjenner eller returnerer begge.</p></div>${omBrevet(p)}${fullmakten(p)}</aside>${beslutning(p)}</div></div>`;
+  const [foerst, panel] = panelet(p, [`<div class="blokk laast" data-spor="U-18 · D-8" style="background:var(--surface-inset)"><p style="font-size:14px"><b>Brevene sendes samtidig.</b> Du godkjenner eller returnerer begge.</p></div>${omBrevet(p)}`, kommentaren(p), fullmakten(p)]);
+  return `${topp({ prosjekt: SKOLEN.navn })}${sakslinje(p)}<div class="arbeid kontroll les"><div class="over"><nav class="bytte" aria-label="Brevene som sendes sammen">${p.brev.map((x, i) => `<a href="#sammen" data-gjor="sammen:${i}"${i === n ? ' aria-current="page"' : ''}>${i + 1} av 2: ${i ? 'Endringsordre EO-03' : 'Svar i KOE-21'}</a>`).join('')}</nav></div>${foerst}<div class="arkplass">${ark(sak(p), b, { stempel: 'Til godkjenning · ikke sendt', dato: IDAG, to: true })}</div>${panel}</div>`;
 }
 const sammenSendt = () => { const p = PAKKER.k21; S.aktiv = 'k21'; const e = siste('k21'); if (e.hva !== 'sendt') return sammen(); return hinder('Begge brevene er sendt til totalentreprenøren', [`Svaret i KOE-21 og endringsordre EO-03 ble sendt ${naar(e)}.`, `Du godkjente dem med fullmakt til ${kr(p.verdi)}. KOE-19 og KOE-21 er lukket. Kari Lund har fått beskjed.`], tilKoen(), 'U-13 · D-8'); };
 
@@ -1051,10 +1066,10 @@ const sendervalget = (p) => { const selv = senderSelv(p); return `<fieldset data
 const anslagsfeltet = () => `<fieldset data-spor="U-24"><legend class="feltlabel">Hva vil P2 Masseutskifting koste?</legend><p class="hjelp" style="margin:-4px 0 8px">Posten gjøres opp etter enhetspriser. Anslaget vises ikke for totalentreprenøren.</p><div class="valgliste"><label><input type="radio" name="anslag-${felles}" value="belop" data-anslag${S.anslagValg === 'belop' ? ' checked' : ''}><span>Jeg kan anslå kostnaden</span></label><label><input type="radio" name="anslag-${felles}" value="ikke" data-anslag${S.anslagValg === 'ikke' ? ' checked' : ''}><span>Kostnaden kan ikke anslås</span><small>Godkjenneren må da ha ubegrenset fullmakt</small></label></div>${S.anslagValg === 'belop' ? `<div class="felt" style="margin-top:12px"><label class="feltlabel" for="anslagbelop-${felles}">Anslag</label><div class="tall"><input id="anslagbelop-${felles}" inputmode="numeric" autocomplete="off" data-anslagbelop value="${esc(S.anslagBelop ?? '')}"><span>kr</span></div></div>` : ''}${S.feil.anslag ? `<p class="feil" role="alert">${S.feil.anslag}</p>` : ''}</fieldset>`;
 function leggFram({ paaNytt = false, endret = '', sperre = null, ingen = false } = {}) {
   const p = pk(); const g = S.godkjenner ?? (paaNytt ? framme(S.aktiv).til : ''); const mangler = hendelser(S.aktiv).filter((e) => e.grunn === 'fullmakt').map((e) => e.av); const v = p.brev[0].vedlegg.length; const selv = senderSelv(p); const valg = (p.te ? TEAMET_TE.slice(1) : VELGES).filter((n) => !S.borte?.includes(n));
-  return somKari(`<div class="arkplass">${ark(sak(p), p.brev[0], { stempel: 'Utkast · ikke sendt', dato: '<span class="gr">Settes ved sending</span>', godkjent: g || '<span class="gr">Settes ved godkjenning</span>', to: !selv })}</div><aside class="delvalg" aria-label="${p.te ? 'Om brevet' : 'Fullmakten'}">${endret}${p.te ? `<div class="blokk"><h2>Brevet</h2>${p.kort.map((x) => `<p style="font-size:14px">${x}</p>`).join('')}</div>${selv ? '' : `<div class="blokk varselblokk" data-spor="U-30 · D-17"><p><b>Brevet blir ikke sendt før godkjenneren har godkjent det.</b> ${p.varsel}</p></div>`}` : fullmakten(p, 'Godkjenneren')}</aside>
+  return somKari(`<div class="arkplass">${ark(sak(p), p.brev[0], { stempel: 'Utkast · ikke sendt', dato: '<span class="gr">Settes ved sending</span>', godkjent: g || '<span class="gr">Settes ved godkjenning</span>', to: !selv })}</div><aside class="delvalg" aria-label="${p.te ? 'Om brevet' : 'Fullmakten'}">${endret}${p.te ? `<div class="blokk"><h2>Brevet</h2>${p.kort.map((x) => `<p style="font-size:14px">${x}</p>`).join('')}</div>` : fullmakten(p, 'Godkjenneren')}</aside>
     <aside class="sendepanel" style="position:static" aria-label="Til godkjenning"><div class="blokk skjemafelt" data-spor="U-15 · D-10">${S.aktiv === 'k17a' ? anslagsfeltet() : ''}${p.te ? sendervalget(p) : ''}${selv ? '' : ingen ? `<div class="melding" data-spor="U-25"><b>Ingen kan velges som godkjenner</b><p>Godkjenneren må være en annen enn deg og være med i et av byggherrens team i prosjektet. Du er den eneste som er med nå.</p><p>Be den som administrerer prosjektet i Catenda, om å legge til en person. Utkastet er lagret.</p></div>` : `<fieldset><legend class="feltlabel">Godkjenner</legend><p class="hjelp" style="margin:-4px 0 8px">Velg en annen enn deg selv i ${egen(p)} team i prosjektet. Listen viser ikke hvem som har fullmakten.</p><div class="valgliste">${valg.map((n) => `<label><input type="radio" name="godkjenner-${felles}" value="${n}" data-godkjenner${n === g ? ' checked' : ''}><span>${n}</span>${mangler.includes(n) ? '<small>Svarte at fullmakten mangler</small>' : ''}</label>`).join('')}</div>${S.feil.godkjenner ? `<p class="feil" role="alert">${S.feil.godkjenner}</p>` : ''}</fieldset>`}
       ${selv ? '' : `<div class="felt"><div class="feltlinje"><label class="feltlabel" for="innst-${felles}">Kommentar til godkjenneren</label><span class="valgfri">Valgfri</span></div><textarea id="innst-${felles}" rows="4" data-tekst="innstilling">${esc(standardkommentar(S.aktiv))}</textarea></div>`}</div>
-      ${selv ? `<div class="blokk"><h2>Når du sender</h2><div class="virkninger"><p>Brev ${p.brev[0].nr} og vedlegget sendes til ${mottaker(p)} med det samme.</p><p>Du står som avsender.</p></div></div><div class="blokk"><div class="knapper"><a class="knapp primaer" href="#sendt-saksbehandler" data-gjor="sendselv">${ik('send')} Send til byggherren</a></div></div></aside>` : `<div class="blokk"><h2>Når du legger fram brevet</h2><div class="virkninger"><p>Godkjenneren får en e-post og ser brevet, ${v ? `${v === 1 ? 'vedlegget' : 'vedleggene'}${p.te ? ' ' : ', '}` : ''}${p.te ? 'og kommentaren' : 'kommentaren og beregningen av fullmakten'}.</p><p>Interne notater og andre utkast følger ikke med.</p><p>Brevet sendes til ${mot(p)} når godkjenneren har godkjent det.</p></div></div>
+      ${selv ? `<div class="blokk"><h2>Når du sender</h2><div class="virkninger"><p>Brev ${p.brev[0].nr} og vedlegget sendes til ${mottaker(p)} med det samme.</p><p>Du står som avsender.</p></div></div><div class="blokk"><div class="knapper"><a class="knapp primaer" href="#sendt-saksbehandler" data-gjor="sendselv">${ik('send')} Send til byggherren</a></div></div></aside>` : `<div class="blokk"><h2>Når du legger fram brevet</h2><div class="virkninger"><p>Godkjenneren får en e-post og ser brevet, ${v ? `${v === 1 ? 'vedlegget' : 'vedleggene'}${p.te ? ' ' : ', '}` : ''}${p.te ? 'og kommentaren' : 'kommentaren og beregningen av fullmakten'}.</p><p>Interne notater og andre utkast følger ikke med.</p>${p.te ? `<p data-spor="U-30 · D-17"><b>Byggherren får ikke brevet før godkjenneren har godkjent det.</b> ${p.varsel}</p>` : `<p>Brevet sendes til ${mot(p)} når godkjenneren har godkjent det.</p>`}</div></div>
       <div class="blokk">${sperre ? `<div class="melding" data-spor="U-22 · D-12"><b>${sperre[0]}</b><p>${sperre[1]}</p><a class="knapp" href="#venter">Se brevet som venter</a></div>` : ingen ? '<div class="knapper"><a class="knapp" href="#foelger-opp">Tilbake til sakene</a></div>' : '<div class="knapper"><a class="knapp primaer" href="#venter" data-gjor="leggfram">Legg fram til godkjenning</a></div>'}</div></aside>`}`, p);
 }
 const DELTEKST = 'Fremdriftsplanen er ikke gjennomgått ennå. Send svaret på vederlagsjusteringen først.';
@@ -1065,9 +1080,12 @@ function sakskort(k) {
   const p = PAKKER[k]; const e = siste(k); const N = navnet(p); const kari = fornavnet(p); const merket = `, ${N.toLowerCase()}`; const INGENTING = ingenting(p);
   if (!e) return kortet(`${N} er et utkast`, [INGENTING], '<a class="knapp primaer" href="#legg-fram">Fortsett utkastet</a>', '');
   if (e.hva === 'fram') {
+    /** Brevet er hos en annen, så ingen av knappene er primær. Hos totalentreprenøren er det å ta det tilbake veien ut når varselet haster. */
+    const tilbake = (kl) => `<a class="${kl}" href="#tatt-tilbake" data-gjor="tilbake:${k}" aria-label="Ta ${brevet(p)} tilbake${merket}">Ta ${brevet(p)} tilbake</a>`;
+    const minn = (kl) => `<button class="${kl}" data-gjor="paaminn:${k}" data-spor="U-31" aria-label="Send påminnelse${merket}">Send påminnelse</button>`;
     const n = dagerSiden(e); const ny = nyVerdi(k); const minnet = hendelser(k).findLast((x) => x.hva === 'paaminn' && ts(x) > ts(e));
-    return kortet(`${N} er til godkjenning hos ${e.til}`, [n ? `<span data-spor="U-23">Lagt fram ${naar(e)}. Har ventet i ${ventet(n)}.</span>` : `Lagt fram i dag kl. ${e.kl}.`, p.te ? `<span data-spor="U-30 · D-17">${ikkeGitt(p)}</span>` : `Kravet ble sendt ${sak(p).brev.find((b) => b.nr === p.svarerPaa).dato}.`, ny ? `<span data-spor="U-27 · D-14"><b>Brevet krever nå ${fullmaktsord(ny.til)}, før ${kr(ny.fra)}.</b> ${NY_VERDI[ny.navn].fordi}. Du trenger ikke gjøre noe. ${e.til} må bekrefte den nye fullmakten eller returnere brevet.</span>` : '', minnet ? `<span role="status">Påminnelsen ble sendt i dag kl. ${minnet.kl}.</span>` : '', p.te ? 'Alle i teamet kan ta brevet tilbake og sende det selv.' : `Alle i teamet kan ta ${brevet(p)} tilbake til ${p.sammen ? 'de' : 'det'} er sendt.`],
-      `<span class="kortknapper"><a class="knapp" href="#tatt-tilbake" data-gjor="tilbake:${k}" aria-label="Ta ${brevet(p)} tilbake${merket}">Ta ${brevet(p)} tilbake</a><button class="knapp" data-gjor="paaminn:${k}" data-spor="U-31" aria-label="Send påminnelse${merket}">Send påminnelse</button></span>`, 'venter', 'U-15 · U-22 · D-11 · D-12');
+    return kortet(`${N} er til godkjenning hos ${e.til}`, [`<span data-spor="U-23">${n ? `Lagt fram ${naar(e)}. Har ventet i ${ventet(n)}.` : `Lagt fram i dag kl. ${e.kl}.`}${p.te ? '' : ` Kravet ble sendt ${sak(p).brev.find((b) => b.nr === p.svarerPaa).dato}.`}</span>`, p.te ? `<span data-spor="U-30 · D-17">${ikkeGitt(p)}</span>` : '', ny ? `<span data-spor="U-27 · D-14">${ENDRET} <b>Brevet krever nå ${fullmaktsord(ny.til)}, før ${kr(ny.fra)}.</b> ${NY_VERDI[ny.navn].fordi}. ${e.til} må bekrefte den nye fullmakten. Du trenger ikke gjøre noe.</span>` : '', minnet ? `<span role="status">Påminnelsen ble sendt i dag kl. ${minnet.kl}.</span>` : '', p.te ? 'Alle i teamet kan ta brevet tilbake og sende det selv.' : `Alle i teamet kan ta ${brevet(p)} tilbake til ${p.sammen ? 'de' : 'det'} er sendt.`],
+      (p.te ? [tilbake('knapp'), minn('lenke')] : [minn('knapp'), tilbake('lenke')]).join(''), 'venter', 'U-15 · U-22 · D-11 · D-12');
   }
   if (p.te && e.hva === 'tilbake') return kortet(`${N} er et utkast igjen`, [`${kari} tok brevet tilbake fra ${framme(k).til} i dag kl. ${e.kl}.`, ikkeGitt(p)], `<a class="knapp primaer" href="#legg-fram" data-gjor="aapne:${k}">Se brevet og send det</a>`, '', 'U-28 · D-11');
   if (p.te && e.hva === 'sendt') return kortet(`Brev ${p.brev[0].nr} er sendt til byggherren`, [e.selv ? `${e.av} sendte brevet ${naar(e)}.` : `${e.av} godkjente brevet ${naar(e)}.`], '', 'venter', 'U-15');
@@ -1320,7 +1338,7 @@ const G = {
     meld(k, E.retur(MEG, S.grunn, S.returtekst?.trim() ?? '', S.grunn === 'ut' ? ut : [], klokka('13.20'))); delete S.valgt[k]; nullstillSkjema();
   },
   tilbake: (k) => { S.aktiv = k; meld(k, E.tilbake(klokka('13.50'))); nullstillSkjema(); },
-  paaminn: (k) => { meld(k, { ...E.paaminn(klokka('14.05')), til: framme(k).til }); tegn('.utkastkort button'); return false; },
+  paaminn: (k) => { meld(k, { ...E.paaminn(klokka('14.05')), til: framme(k).til }); tegn(`[data-gjor="paaminn:${k}"]`); return false; },
   rett: (k) => { S.aktiv = k; nullstillSkjema(); if (k === 'k12') S.rettet = true; if (k === 'k17') bytt('k17', 'k17u'); },
   leggfram: () => {
     S.feil = {}; const k = S.aktiv; const v = document.getElementById(felles).querySelector('[data-godkjenner]:checked')?.value; klargjoer();
