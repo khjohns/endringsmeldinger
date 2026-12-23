@@ -1284,6 +1284,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       async function bilde(side: Side, sted: Side, fil: string) {
         for (const bredde of [1440, 390]) {
           await side.setViewportSize({ width: bredde, height: bredde < 500 ? 844 : 900 });
+          // Brikken i knapperaden glir til plassen etter at bredden er endret.
+          await side.waitForTimeout(400);
           await sted.scrollIntoViewIfNeeded();
           await side.screenshot({ path: `${ut}/${fil}${bredde < 500 ? '-390' : ''}.png` });
         }
@@ -1977,6 +1979,10 @@ export const TESTSAKER: Record<string, Testsak> = {
       });
       await te.getByText('kravet.pdf').waitFor({ timeout: 30_000 });
       await te.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Kravet om riving.');
+      await te.getByRole('radio', { name: /^Dokumentasjon/ }).check();
+      await te.setViewportSize({ width: 390, height: 844 });
+      await te.getByRole('group', { name: /^Gjelder/ }).screenshot({ path: `${ut}/korrespondanse-gjelder-390.png` });
+      await te.setViewportSize({ width: 1440, height: 900 });
       await te.getByRole('radio', { name: 'Krav', exact: true }).check();
       await te.getByRole('button', { name: 'Gå videre' }).click();
       await te.getByText(/^Kravpostene er hentet fra /).waitFor({ timeout: 10_000 });
