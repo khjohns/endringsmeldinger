@@ -26,6 +26,7 @@ import {
   type Oppsett,
   rydd,
   sendKommando,
+  somJobbkjoerer,
   startServer,
   type Testbruker,
 } from './testbase.ts';
@@ -384,6 +385,86 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('opprettelsen av en sak over HTTP (#370)'
     } finally {
       await feilende.stopp();
     }
+  });
+
+  describe('vekkingen av jobbkjøreren når et brev sendes i en sak som finnes (#3379)', () => {
+    /**
+     * Sender `brev` i en ny sak. `klareVedVekking` er antall klare leveringer i saken da
+     * jobbkjøreren ble vekket, lest av en annen forbindelse som hopper over det som ikke er committet.
+     */
+    async function send(
+      brev: (sakId: string) => Promise<Record<string, unknown>>,
+      vekkingen: () => void = () => {}
+    ) {
+      const sakId = (await opprett({ kommando: OPPRETT })).kropp.sak_id as string;
+      const klare = async () =>
+        (
+          await somJobbkjoerer<{ n: number }>(
+            o,
+            `SELECT COUNT(*) AS n FROM koe.jobb WITH (READPAST)
+              WHERE sak_id = @sak AND jobbtype = N'levering' AND tilstand = N'venter'
+                AND neste_forsoek <= SYSUTCDATETIME()`,
+            { sak: sakId }
+          )
+        ).recordset[0].n;
+      const vedVekking: Promise<number>[] = [];
+      const egen = await startServer(o, {
+        vekkJobbkjoereren: () => {
+          vedVekking.push(klare());
+          vekkingen();
+        },
+      });
+      try {
+        const svar = await kall(egen.url, `${SAKER}/${sakId}/kommandoer`, {
+          bruker: o.te,
+          prosjektId: o.prosjekt.id,
+          kropp: { kommando_id: randomUUID(), ...(await brev(sakId)) },
+        });
+        return { svar, klareVedVekking: await Promise.all(vedVekking), klare: await klare() };
+      } finally {
+        await egen.stopp();
+      }
+    }
+    const gyldig = async (sakId: string) => ({
+      expected_version: 1,
+      kommando: await medLaastTekst(o, sakId),
+    });
+
+    // Kilde: forventet resultat 1 i #3379.
+    it('et sendt brev vekker jobbkjøreren én gang, etter at leveringen er lagret', async () => {
+      const { svar, klareVedVekking } = await send(gyldig);
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+      expect(klareVedVekking).toEqual([1]);
+    });
+
+    // Kilde: forventet resultat 2 i #3379.
+    it('feiler vekkingen, er svaret 201, og leveringen ligger klar til neste runde', async () => {
+      const { svar, klareVedVekking, klare } = await send(gyldig, () => {
+        throw new Error('Jobbkjøreren svarer ikke');
+      });
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+      expect(klareVedVekking).toHaveLength(1);
+      expect(klare).toBe(1);
+    });
+
+    // Kilde: forventet resultat 3 i #3379.
+    it.each<[string, number, (sakId: string) => Promise<Record<string, unknown>>]>([
+      [
+        'saken er endret siden den ble åpnet',
+        409,
+        async (sakId) => ({ ...(await gyldig(sakId)), expected_version: 0 }),
+      ],
+      [
+        'kjernen avviser brevet',
+        400,
+        async () => ({ expected_version: 1, kommando: { type: 'ukjent' } }),
+      ],
+    ])('et brev som ikke lagres fordi %s, vekker ikke jobbkjøreren', async (_n, status, brev) => {
+      const { svar, klareVedVekking, klare } = await send(brev);
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(status);
+      expect(klareVedVekking).toEqual([]);
+      expect(klare).toBe(0);
+    });
   });
 
   // Kilde: forventet resultat 1–3 i #3380. Lesingen av saken får tidsavbrudd, som på en base
