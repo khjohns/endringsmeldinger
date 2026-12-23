@@ -76,8 +76,8 @@ export const vedleggskart = (vedlegg: readonly Kjernevedlegg[]) =>
   );
 
 /**
- * Grensen for vedleggene før saken finnes (#1037): `lastOppVedleggForNySak` og
- * `slettVedleggForNySak` i saksruta, og minnet i demoruta.
+ * Grensen for vedleggene i et utkast. Før saken finnes (#1037), er den `lastOppVedleggForNySak` og
+ * `slettVedleggForNySak` i saksruta, og minnet i demoruta. I en sak er den `utkastvedlegg`.
  */
 export interface VedleggForNySak {
   lastOpp(fil: File): Promise<Kjernevedlegg>;
@@ -89,14 +89,6 @@ export interface Opplastingsstatus {
   venter: string[];
   feil: string[];
 }
-
-/**
- * Grensen for vedleggene i et skjema i en sak som finnes. Et vedlegg i mellomlageret som ikke
- * bindes av kommandoen, blir liggende (#3329).
- */
-export const vedleggsgrense = (
-  lastOpp: (fil: File) => Promise<Kjernevedlegg>
-): VedleggForNySak => ({ lastOpp, slett: async () => {} });
 
 /**
  * Grensen skjemaet sender gjennom, som `send?` i `lagKjernesak`. Den gir saken som ble

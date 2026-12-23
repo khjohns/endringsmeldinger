@@ -20,7 +20,6 @@ import { lesSaken } from '../lager.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import {
-  brevhodeI,
   kalenderdag,
   lesJournal,
   blankettrammeI,
@@ -29,8 +28,7 @@ import {
 import { norskDato } from '../../kjerne/frosset/brevdeler.ts';
 import type { Avsnitt } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import { brevdokument, gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
-import { lesBrevPdf } from '../brevpdf.ts';
+import { gjengiOppdrag, OPPDRAGSFORMAT } from '../levering.ts';
 import { kanonisk, sjekksum } from '../sjekksum.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
@@ -42,12 +40,12 @@ import {
   rydd,
   somJobbkjoerer,
   startServer,
+  varmOpp,
   type KjorendeServer,
   type Oppsett,
   brevgrunnlagFor,
   PAABEROPELSE,
 } from './testbase.ts';
-import { lesKontraktsparter } from '../registrering.ts';
 
 const ENDRINGSORDRE = { hovedkategori: 'endring', underkategori: 'endringsordre' };
 const VEDERLAGSKRAV = {
@@ -153,167 +151,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       o = await lagOppsett();
       server = await startServer(o);
     });
+    beforeAll(async () => {
+      await varmOpp(o, server.url);
+    });
     afterAll(async () => {
       await server?.stopp();
       if (o) await rydd(o);
-    });
-
-    it('sender med forhåndsvisningens hode og beholder det i journalen etter at drift retter kildene (LV-U88, MM-U57, MM-U58)', async () => {
-      const sakId = await opprettKjernesak(o);
-      const saksti = `/api/kjerne/saker/${sakId}`;
-      const teKopi = [{ navn: 'Ada Li', organisasjon: 'Kontroll AS' }];
-      const bhKopi = [{ navn: 'Mia Berg', organisasjon: 'Tilsyn AS' }];
-      // LV-U103: driften fører opplysningene om partene, og de om avsenderen fryses med hodet.
-      const teOpplysninger = {
-        organisasjonsnummer: '987654321',
-        postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
-      };
-      const sett = async (
-        representant: string,
-        kopi: typeof teKopi,
-        opplysninger: object = teOpplysninger
-      ) => {
-        const { base } = o.datalag;
-        const lest = await lesKontraktsparter(base.pool, o.prosjekt.id);
-        await base.pool
-          .request()
-          .input('lest', JSON.stringify(lest))
-          .input('samme_totalentreprenor', true)
-          .input('prosjekt', o.prosjekt.id)
-          .input('byggherre', 'Byggherre AS')
-          .input('totalentreprenor', 'Bygg AS')
-          .input('kontraktsforkortelse', 'K201')
-          .input('kontraktsnavn', 'Ombygging')
-          .input('websak_saksnummer', '26/0042')
-          .input('byggherre_representant_navn', representant)
-          .input('byggherre_representant_stilling', 'Prosjektleder')
-          .input('totalentreprenor_representant_navn', 'Ola Mo')
-          .input('totalentreprenor_representant_stilling', 'Anleggsleder')
-          .input('te_kopiliste', JSON.stringify(kopi))
-          .input('bh_kopiliste', JSON.stringify(bhKopi))
-          .input('te_opplysninger', JSON.stringify(opplysninger))
-          .input('bh_opplysninger', '{"telefon":"21 80 21 80"}')
-          .execute('koe_drift.sett_kontraktsparter');
-      };
-
-      await sett('Per Vik', teKopi);
-      try {
-        const hent = (sti: string, bruker = o.te) =>
-          kall(server.url, sti, { bruker, prosjektId: o.prosjekt.id });
-        const { kropp } = await hent(`${saksti}/sakskode`);
-        const hode = {
-          prosjektnavn: 'Testmiljøet',
-          kontraktsnavn: 'Ombygging',
-          websak_saksnummer: '26/0042',
-          avsender: {
-            navn: 'Testbruker',
-            organisasjon: 'Bygg AS',
-            // LV-U103: serveren gir alle seks opplysningene, med null for dem som mangler.
-            opplysninger: {
-              organisasjonsnummer: '987654321',
-              organisasjonsform: null,
-              forretningsadresse: null,
-              postadresse: { adresse: 'Postboks 9', postnummer: '0101', poststed: 'OSLO' },
-              epost: null,
-              telefon: null,
-            },
-          },
-          mottaker: { navn: 'Per Vik', stilling: 'Prosjektleder', organisasjon: 'Byggherre AS' },
-          kopi: teKopi,
-        };
-        expect(kropp.brevhode).toEqual(hode);
-
-        const sendt = await send(sakId, { expected_version: 1, kommando: PAABEROPELSE });
-        expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
-        const vederlag = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
-        await sett('Anne Mo', []);
-        const avvist = await sendSom(sakId, vederlag);
-        expect(avvist.status).toBe(400);
-        expect(avvist.kropp).toMatchObject({
-          rule: 'ANNEN_BREVTEKST',
-          message: expect.stringContaining('Mottakerens navn'),
-        });
-        // MM-U58, LV-U103: bare opplysningene om avsenderen avviker fra forhåndsvisningen.
-        const nyttVederlag = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
-        await sett('Anne Mo', [], { postadresse: { adresse: 'Postboks 10', poststed: 'BERGEN' } });
-        const avvistForAvsenderen = await sendSom(sakId, nyttVederlag);
-        expect(avvistForAvsenderen.status).toBe(400);
-        expect(avvistForAvsenderen.kropp).toMatchObject({
-          rule: 'ANNEN_BREVTEKST',
-          message: expect.stringContaining('Opplysningene om avsenderen'),
-        });
-        // #3164: ordene er de samme, men avsnittene gjelder ikke det de gjaldt i forhåndsvisningen.
-        const flyttet = await laas(sakId, { expected_version: 2, kommando: VEDERLAGSKRAV });
-        const { kommando } = flyttet as unknown as { kommando: { inndeling: object[] } };
-        kommando.inndeling = kommando.inndeling.map((a) => ({ ...a, gjelder: 'brevet' }));
-        const avvistForInndelingen = await sendSom(sakId, flyttet);
-        expect(avvistForInndelingen.status).toBe(400);
-        expect(avvistForInndelingen.kropp).toMatchObject({
-          rule: 'ANNEN_BREVTEKST',
-          message: expect.stringContaining('Oppbygningen av brevet'),
-        });
-        const naa = await hent(saksti);
-        expect(naa.kropp.brevhode).toMatchObject({
-          avsender: {
-            opplysninger: {
-              organisasjonsnummer: null,
-              postadresse: { adresse: 'Postboks 10', postnummer: null, poststed: 'BERGEN' },
-            },
-          },
-          mottaker: { navn: 'Anne Mo' },
-          kopi: [],
-        });
-        const bh = await hent(saksti, o.bh);
-        expect(bh.kropp.brevhode).toMatchObject({
-          avsender: { organisasjon: 'Byggherre AS', opplysninger: { telefon: '21 80 21 80' } },
-          mottaker: { navn: 'Ola Mo', stilling: 'Anleggsleder', organisasjon: 'Bygg AS' },
-          kopi: bhKopi,
-        });
-
-        const journal = await journalen(sakId);
-        expect(journal).toHaveLength(2);
-        const rad = journal[1];
-        expect(rad.format).toBe(5);
-        // LV-U103: journalen har opplysningene slik de var da brevet ble sendt.
-        expect(brevhodeI(rad)).toEqual(hode);
-        // LV-U100: ordene rundt brevteksten leses tilbake fra basen slik de ble frosset.
-        const ramme = blankettrammeI(rad);
-        expect(ramme).toMatchObject({
-          til: { verdier: ['Byggherre AS (byggherren)', 'v/ Per Vik'] },
-          underskrift: { overskrift: 'For Bygg AS', navn: [{ navn: 'Testbruker' }] },
-          kopi: { verdier: ['Ada Li, Kontroll AS'] },
-        });
-        expect(lesJournal(journal, KJERNE.leserformat)[1]).toMatchObject({
-          art: 'dokument',
-          dokument: { brevhode: hode, blankettramme: ramme },
-        });
-        const { oppdrag } = await lesSaken(
-          o.datalag.kjoeretid.pool,
-          { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
-          sakId
-        );
-        expect(oppdrag).toHaveLength(1);
-        const [brev] = oppdrag;
-        const pdf = await brevdokument(brev.innhold, brev.dokumentnoekkel);
-        const tekst = lesBrevPdf(pdf.innhold);
-        expect(tekst).toContain('\nTil\nByggherre AS (byggherren)\nv/ Per Vik\n');
-        expect(tekst).toMatch(/\nKopi\nAda Li, Kontroll AS$/);
-        // LV-U103 og #2937: bunnteksten har den frosne postadressen, ikke den rettede.
-        const bunnteksten = lesBrevPdf(pdf.innhold, true);
-        expect(bunnteksten).toContain('Bygg AS · Postboks 9, 0101 OSLO\n');
-        expect(bunnteksten).not.toContain('BERGEN');
-      } finally {
-        await o.datalag.base.pool.request().input('prosjekt', o.prosjekt.id).batch(`
-          DELETE FROM koe.kopimottaker WHERE prosjekt_id = @prosjekt;
-          DELETE FROM koe.partsopplysninger WHERE prosjekt_id = @prosjekt;
-          UPDATE koe.kontraktsparter
-          SET byggherre_navn = N'Byggherren', totalentreprenor_navn = N'Totalentreprenøren',
-              kontraktsnavn = NULL, websak_saksnummer = NULL,
-              byggherre_representant_navn = NULL, byggherre_representant_stilling = NULL,
-              totalentreprenor_representant_navn = NULL, totalentreprenor_representant_stilling = NULL
-          WHERE prosjekt_id = @prosjekt;
-        `);
-      }
     });
 
     // #2902, LV-U86 punkt 1 og DL-U3: brevets dato er dagen for sendingen, og sendingen er

@@ -35,6 +35,7 @@ import {
   sendKommando,
   sendMedTekst,
   startServer,
+  varmOpp,
 } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
@@ -47,6 +48,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('sakens kode og løpenummer (#1497)', () 
   beforeAll(async () => {
     o = await lagOppsett();
     server = await startServer(o);
+  });
+  beforeAll(async () => {
+    await varmOpp(o, server.url);
   });
   afterAll(async () => {
     await server?.stopp();

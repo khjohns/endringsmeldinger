@@ -14,6 +14,7 @@ import type { Part } from '#kjerne/typer.ts';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Forholdssvar from '#lib/components/varden/Forholdssvar.svelte';
 import Korrespondanseskjema from '#lib/components/varden/Korrespondanseskjema.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Korrespondansevalg } from '#lib/components/varden/korrespondansen.ts';
 import { FORHOLDSSVAR, LEGG_TIL, SAKEN, SKJEMA } from '#lib/components/varden/tekster/index.ts';
@@ -324,6 +325,7 @@ describe('aksepten lagt til gjelder svaret som gjaldt på dagen (D-9, G-7)', () 
     const { kjernesak } = await saken('bh-har-svart-paa-kravet', 'TE');
     render(Korrespondanseskjema, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       spor: 'vederlag',
       onneste: () => {},
@@ -409,6 +411,7 @@ describe('kravet om forholdet lagt til (D-5, G-8)', () => {
     const { kjernesak } = await saken('te-aapner-traaden', 'TE');
     render(Korrespondanseskjema, {
       kjernesak,
+      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       spor: 'forhold',
       onneste: () => {
