@@ -4,6 +4,10 @@ Vurderingen til [#3410](https://github.com/khjohns/endringsmeldinger/issues/3410
 `3e3b02594`. Den er ikke et vedtak. Framleggingen til oppdragsgiver står i
 [framlegging.md](framlegging.md), og tegningen i [grunnen.svg](grunnen.svg). Ordlyden i NS 8407 gjengis ikke.
 
+**Svarene:** Oppdragsgiver valgte A på alle tre spørsmålene 23.12, ført som [VS-U134](../../plans/vedtak.md#vs-u134),
+[VS-U135](../../plans/vedtak.md#vs-u135) og [VS-U136](../../plans/vedtak.md#vs-u136). Tilfellene med ID står i
+[beslutningstabellen](../../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md). «I dag» under er før vedtakene.
+
 ## Kontrakten
 
 Lest i sin helhet: punkt 5, 34.2.2 og 34.3.1–34.4, og kontraktsgrunnlaget del II søkt for enhetspriser,

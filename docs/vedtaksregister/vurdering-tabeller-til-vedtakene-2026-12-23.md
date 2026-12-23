@@ -186,13 +186,16 @@ V1 ved en feil. I IV-25 til IV-28, IV-31 og IV-32 legges det ikke til et eldre k
 | IV-28 | Som IV-25, og en ny kravpost P2 om graving viser til V1 | Innsigelsen mot V1 står mot P2 | VS-U96 punkt 34 |
 | IV-29 | P1 skifter fra justerte enhetspriser til regningsarbeid i en ny versjon. Det eldre kravet legges ikke til | Innsigelsen etter punkt 34.3.3 blir ikke en innsigelse etter punkt 34.4. P1 varsles for seg | VS-U96 punkt 2 og 22. Lesning |
 | IV-30 | Byggherren gir opp innsigelsen på grunn av det eldre kravet. Totalentreprenøren retter så datoen for det til 18. oktober, så kravet av 16. oktober er varselet igjen | Den er gitt opp og må fremsettes på nytt, med ny dato | VS-U96 punkt 6 og 13, som IV-06. Lesning |
-| IV-31 | Totalentreprenøren ga varselet for P1 for seg, og innsigelsen står i svaret på kravet. Bare vederlagskravet trekkes. P1 tas med igjen med samme betegnelse og viser til det samme varselet | Den står mot P1. Er arbeidet en ny kravpost, må byggherren ta stilling, som i IV-35 | VS-U132 punkt 1 og 2, OV-U148, VS-U96 punkt 7 |
+| IV-31 | Totalentreprenøren ga varselet for P1 for seg, og innsigelsen står i svaret på kravet. Bare vederlagskravet trekkes. P1 tas med igjen med samme betegnelse og viser til det samme varselet | Den står mot P1. Er arbeidet en ny kravpost med samme grunn, gjelder innsigelsen også den, som i [EP-09](vurdering-tabeller-enhetsprisene-2026-12-23.md#tabellen) | VS-U132 punkt 1, VS-U134, OV-U148, VS-U96 punkt 7 |
 | IV-32 | Som IV-31, men P1 i det nye kravet er selv varselet | Den står ikke mot P1. Løsningen viser den med datoen | OV-U148. Lesning |
 
 ## <a id="innsigelsen-trukket-krav"></a>Innsigelsen mot ett varsel for flere kravposter (VS-U132 og VS-U133)
 
 Innsigelsen gjelder varselet etter punkt 34.3.3 eller 34.4. En annen kravpost enn den innsigelsen
 gjaldt, får den ikke av seg selv.
+
+**For punkt 34.3.3** gjelder innsigelsen grunnen til justeringen, etter [VS-U134](../plans/vedtak.md#vs-u134).
+Tilfellene står i [tabellen om enhetsprisene](vurdering-tabeller-enhetsprisene-2026-12-23.md#tabellen), og den går foran radene her.
 
 ### <a id="innsigelsens-gang"></a>Tegningen: fra varselet til enigheten
 
@@ -311,7 +314,7 @@ To trekk, og hvilket varsel en kravpost viser til:
 | IV-72 | Kravet av 16. oktober var selv varselet, og ingenting er trukket. Byggherren svarte 18. oktober bare på varselet for P1 at det kom for sent. Nå svarer byggherren på det samme kravet | Står mot P1, med datoen 18. oktober. Gjelder ikke P2 | VS-U133 ([Å-15](#å-15)), VS-U96 punkt 38 |
 | IV-73 | Som IV-72, men kravet trekkes før byggherren har svart på det. P1 og P2 er tatt med, og begge viser til kravet av 16. oktober | Står mot P1, med datoen 18. oktober. Gjelder ikke P2 | VS-U132 punkt 1 og 5, VS-U133 ([Å-15](#å-15)). Lesning |
 | IV-82 | Som IV-72. I svaret på kravet 20. oktober sier byggherren at varselet også kom for sent for P2 | Står mot P1 med datoen 18. oktober, og mot P2 med datoen 20. oktober | VS-U133, VS-U96 punkt 6 og 22. Lesning |
-| IV-81 | Som IV-72, men P1 og P2 har justerte enhetspriser, og kravet er varselet etter punkt 34.3.3 | Står mot P1, med datoen 18. oktober. **Åpen** for P2 | VS-U96 punkt 38, [Å-16](#å-16) |
+| IV-81 | Som IV-72, men P1 og P2 har justerte enhetspriser, og kravet er varselet etter punkt 34.3.3 | Sier byggherren at innsigelsen bare gjelder P1, står den mot P1 med datoen 18. oktober, og gjelder ikke P2. Ellers gjelder den alle kravpostene med samme grunn. Nevner byggherren bare P1, er det åpent i [EP-28](vurdering-tabeller-enhetsprisene-2026-12-23.md#åpne-rader) | VS-U134, [Å-16](#å-16) |
 
 Når noe er avklart før:
 
@@ -327,15 +330,7 @@ Når noe er avklart før:
 
 ## Åpne rader
 
-### <a id="å-16"></a>Å-16 (IV-81). Gjelder svaret på Å-15 også varselet etter punkt 34.3.3?
-
-Som Å-15, men P1 og P2 har justerte enhetspriser. Byggherren har svarplikt på det varselet, og må uansett ta
-stilling til justeringen for P2 når byggherren godtar oppgjørsformen. Byggherren må ikke si noe om varselet kom i tide.
-
-- **A (anbefalt):** Ja. P2 sto i det samme brevet, og byggherren gjorde innsigelsen bare for P1. Koster: Glemte
-  byggherren P2, får byggherren ingen påminnelse, og innsigelsen kan være tapt.
-- **B:** Nei. Byggherren må ta stilling til P2 før svaret på kravet kan sendes. Koster: Det blir én regel for hver
-  bestemmelse.
+Ingen.
 
 ## Rader oppdragsgiver har avgjort
 
@@ -396,6 +391,19 @@ var nei.
 
 **Avgjort: nei, for regningsarbeid (IV-72).** Oppdragsgiver svarte 23.12, ført som
 [VS-U133](../plans/vedtak.md#vs-u133). IV-73 er lest ut av svaret og VS-U132 punkt 5.
+
+### <a id="å-16"></a>Å-16 (IV-81). Gjelder svaret på Å-15 også varselet etter punkt 34.3.3?
+
+**Falt bort.** Oppdragsgiver valgte 23.12 at innsigelsen gjelder grunnen til justeringen, ført som
+[VS-U134](../plans/vedtak.md#vs-u134). Alternativene under ble ikke stilt.
+
+Som Å-15, men P1 og P2 har justerte enhetspriser. Byggherren har svarplikt på det varselet, og må uansett ta
+stilling til justeringen for P2 når byggherren godtar oppgjørsformen. Byggherren må ikke si noe om varselet kom i tide.
+
+- **A (anbefalt):** Ja. P2 sto i det samme brevet, og byggherren gjorde innsigelsen bare for P1. Koster: Glemte
+  byggherren P2, får byggherren ingen påminnelse, og innsigelsen kan være tapt.
+- **B:** Nei. Byggherren må ta stilling til P2 før svaret på kravet kan sendes. Koster: Det blir én regel for hver
+  bestemmelse.
 
 ## Verifikasjon og grenser
 

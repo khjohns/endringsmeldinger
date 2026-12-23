@@ -19150,7 +19150,7 @@ svar = '''
 Oppdragsgiver 23.12, ordrett: «ja til vedtaksteksten, nei for spuntingen, og merge #3374». «Nei for spuntingen» er alternativ A. Resten gjelder VS-U132.'''
 forhold = [{ art = "presiserer", vedtak = "vs-u132" }]
 folge = '''
-Presiserer VS-U132 punkt 2: Når kravet selv er varselet etter punkt 34.4, og byggherren har svart bare på varselet at det kom for sent for én kravpost, trenger ikke byggherren si noe om varselet for de andre kravpostene i det kravet før svaret på kravet sendes. Innsigelsen gjelder ikke dem. En kravpost som ikke sto i kravet, følger VS-U132 punkt 2. Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord: (a) Det er det samme når kravet kommer i en ny versjon, trekkes eller faller bort før byggherren har svart på det, og kravpostene fortsatt har det kravet som varsel (VS-U132 punkt 5). (b) Gjør byggherren innsigelse for en av de andre kravpostene senere, er det et nytt utsagn med ny dato, på samme måte som i VS-U96 punkt 6 og 13. Ikke avgjort: om det samme gjelder varselet etter punkt 34.3.3, der byggherren har svarplikt ([Å-16](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#å-16)). [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#innsigelsen-tabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324.'''
+Presiserer VS-U132 punkt 2: Når kravet selv er varselet etter punkt 34.4, og byggherren har svart bare på varselet at det kom for sent for én kravpost, trenger ikke byggherren si noe om varselet for de andre kravpostene i det kravet før svaret på kravet sendes. Innsigelsen gjelder ikke dem. En kravpost som ikke sto i kravet, følger VS-U132 punkt 2. Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord: (a) Det er det samme når kravet kommer i en ny versjon, trekkes eller faller bort før byggherren har svart på det, og kravpostene fortsatt har det kravet som varsel (VS-U132 punkt 5). (b) Gjør byggherren innsigelse for en av de andre kravpostene senere, er det et nytt utsagn med ny dato, på samme måte som i VS-U96 punkt 6 og 13. Varselet etter punkt 34.3.3, der byggherren har svarplikt, følger [VS-U134](#vs-u134). [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#innsigelsen-tabellen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3324.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "A"
@@ -19162,6 +19162,102 @@ anbefalt = true
 navn = "B"
 tekst = '''
 Ja. Byggherren må ta stilling til spuntingen før svaret kan sendes.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U134"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3410"]
+klasse = "vedtak"
+designdel = "at byggherren svarer én gang for grunnen i skjemaet, og hvordan skjemaet viser hvilke kravposter innsigelsen gjelder"
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12 som spørsmål 1 av 3 i framleggingen ([8006836829](https://github.com/khjohns/endringsmeldinger/issues/3410#issuecomment-8006836829)), ordrett: «Hva gjelder innsigelsen om at varselet etter punkt 34.3.3 kom for sent?» Alternativ A var anbefalt. Eksempelet i framleggingen, ordrett: «Kontraktens pris for graving er 1 000 kr per tonn. 16. oktober krever totalentreprenøren 1 300 kr for P1 (200 tonn) og P2 (100 tonn) fordi det er stein i massen. Kravet er selv varselet. Byggherren mener at det kom for sent, og at byggherren bare måtte forstå 1 100 kr. I dag må innsigelsen gjøres for hver post, og P2 kan bli glemt. Med forslaget svarer byggherren én gang: prinsipalt 220 000 kr for P1 og 110 000 kr for P2. 20. november krever totalentreprenøren 150 kr mer per tonn for P2 på grunn av vinterarbeid. I dag kan ikke den nye grunnen varsles i kravet. Med forslaget får den sin egen dato, og innsigelsen mot stein rammer den ikke.» Det sterkeste argumentet imot, ordrett: «Partene kan være uenige om hvor én grunn slutter, og en vid grunn kan brukes til å dekke nytt arbeid. Med kravposten er grensen klar.»'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «A» ([8006917210](https://github.com/khjohns/endringsmeldinger/issues/3410#issuecomment-8006917210)).'''
+forhold = [
+  { art = "endrer", vedtak = "vs-u132" },
+  { art = "endrer", vedtak = "vs-u96" },
+  { art = "endrer", vedtak = "ov-u115" },
+  { art = "presiserer", vedtak = "vs-u105" },
+  { art = "presiserer", vedtak = "vs-u113" },
+  { art = "presiserer", vedtak = "lv-u98" },
+]
+folge = '''
+Gjelder bare totalentreprenørens varsel etter punkt 34.3.3. Byggherrens eget varsel hører til #2714. **Endrer det som gjaldt, bare for punkt 34.3.3:** VS-U132 punkt 2 til 4: Innsigelsen gjelder også en ny kravpost som bygger på grunnen, og byggherren må ikke ta stilling til den på nytt. VS-U96 punkt 38 og OV-U115 punkt 23: Innsigelsen gjelder grunnen, ikke én kravpost. VS-U96 punkt 7 gjelder igjen slik det står, også for en innsigelse i svaret på kravet. **Presiserer:** VS-U96 punkt 30 og 36: Standpunktet til justeringen kan gis for hver grunn, og innsigelsen gjør bare den delen av justeringen som bygger på grunnen, subsidiær. VS-U105 og LV-U98 punkt 2: «Forholdet» i punkt 34.3.3 er grunnen til justeringen, og ikke forholdet totalentreprenøren påberoper. VS-U113: Svaret bare på varselet gjelder varselet for grunnen. **Står:** VS-U133 og reglene for varselet etter punkt 34.4, VS-U132 punkt 1 og 5, VS-U96 punkt 4, 6, 9, 10, 12 til 14, 33, 34 og 37, VS-U131, MM-U64 og OV-U115 punkt 25. Avgjør [Å-16](../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md#å-16): Byggherren sier hvilke kravposter innsigelsen gjelder når den ikke gjelder alle. **Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord:** (a) Mot en ny kravpost står innsigelsen med datoen den først ble fremsatt (VS-U96 punkt 6). (b) Gir byggherren opp innsigelsen for én kravpost, gjelder den fortsatt de andre og en ny kravpost med samme grunn. (c) Har byggherren sagt at innsigelsen bare gjelder noen av kravpostene, gjelder den ikke en ny kravpost. (d) Velger totalentreprenøren en annen grunn for kravposten, gjelder det byggherren har sagt om varselet for den grunnen, som i VS-U131. (e) Tidsrommet i VS-U96 punkt 33 regnes for hver grunn, fordi kravposten ikke gjaldt varselet for den nye grunnen før den bygget på den. [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tabellen) og [tegningen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tegningen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3413.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Et varsel gjelder én grunn til justeringen. Innsigelsen gjelder alle kravpostene som bygger på grunnen, også nye. Sier byggherren at den bare gjelder noen av dem, gjelder den bare dem. Byggherren kan også gjøre gjeldende at en kravpost bygger på en annen grunn enn varselet, og at det derfor ikke er varslet for den, med samme følge som når varselet kom for sent. Byggherren tar stilling til justeringen for hver kravpost, og kan gjøre det for hver grunn.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Innsigelsen gjelder kravposten den er gjort for, som i dag. Da gjenstår om byggherren skal minnes på P2.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U135"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3410"]
+klasse = "vedtak"
+designdel = "hvordan skjemaet spør om grunnen, og hvordan totalentreprenøren velger samme grunn for flere kravposter"
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12 som spørsmål 2 av 3 i framleggingen ([8006836829](https://github.com/khjohns/endringsmeldinger/issues/3410#issuecomment-8006836829)), ordrett: «Hva gjelder når kravet selv er varselet om justerte enhetspriser (punkt 34.3.3)?» I framleggingen, ordrett: «Hva når kravet selv er varselet?» Alternativ A var anbefalt.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «A» ([8006917210](https://github.com/khjohns/endringsmeldinger/issues/3410#issuecomment-8006917210)).'''
+forhold = [
+  { art = "endrer", vedtak = "vs-u96" },
+  { art = "utvider", vedtak = "vs-u105" },
+]
+folge = '''
+Gjelder bare totalentreprenørens varsel etter punkt 34.3.3. **Endrer det som gjaldt, bare for punkt 34.3.3:** VS-U96 punkt 22: Kravet er også varselet for en ny grunn når kravposten hadde justerte enhetspriser i en tidligere versjon. VS-U96 punkt 23 og beslutningsdelen: Kravposten kan vise til flere varsler, ett for hver grunn. **Utvider** VS-U105: Også når kravet er varselet, står grunnen i brevet, og den er valgfri når kravet legges til. **Står:** VS-U96 punkt 22 og 23 for punkt 34.4, og punkt 25 om at et varsel gitt før kravet ikke gjentas. **Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord:** (a) Et krav fra løsningen kan ikke sendes uten grunnen når kravet er varselet. (b) Varselet for grunnen fra den tidligere versjonen står med sin egen dato. (c) Løsningen avgjør ikke om to grunner er den samme, og leser ikke av teksten hva varselet gjelder (VS-U96 punkt 27). [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tabellen) og [tegningen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tegningen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3413.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Totalentreprenøren oppgir grunnen i kravet. En kravpost kan bygge på flere grunner. En ny grunn kan varsles i en ny versjon av kravet, og varselet har da datoen den versjonen ble sendt. I et krav sendt utenfor løsningen og lagt til kan grunnen utelates.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+En kravpost har én grunn. En ny grunn varsles i et eget brev og får sin egen kravpost.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U136"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3410"]
+klasse = "vedtak"
+designdel = "at skjemaet krever enhetsprisen eller lar den være valgfri, og hvor feltet står"
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12 som spørsmål 3 av 3 i framleggingen ([8006836829](https://github.com/khjohns/endringsmeldinger/issues/3410#issuecomment-8006836829)), ordrett: «Skal totalentreprenøren oppgi enhetsprisen?» Alternativ A var anbefalt.'''
+valgt = "A"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «A» ([8006917210](https://github.com/khjohns/endringsmeldinger/issues/3410#issuecomment-8006917210)).'''
+forhold = [
+  { art = "utvider", vedtak = "ov-u115" },
+]
+folge = '''
+**Utvider** OV-U115 punkt 19 med en opplysning på kravposten. **Lest ut av svaret og vedtakene, og ikke oppdragsgivers ord:** (a) Enhetsprisen er en opplysning og ikke et krav, på samme måte som anslaget, og byggherrens svar på justeringen godkjenner den ikke (OV-U115 punkt 5 og VS-U96 punkt 30). (b) To kravposter med samme enhetspris har ikke av den grunn samme varsel (VS-U134). [Beslutningstabellen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tabellen) og [tegningen](../vedtaksregister/vurdering-tabeller-enhetsprisene-2026-12-23.md#tegningen) viser tilfellene. Teksten her gjelder ved motstrid. Bygges i #3413.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ja, én eller flere for hver kravpost med justerte enhetspriser, for eksempel «Graving, 1 000 kr per tonn». Ellers, og i et krav sendt utenfor løsningen og lagt til, er det valgfritt. Løsningen kontrollerer ikke prisen, regner ikke med den og bruker den ikke til å avgjøre hva et varsel gjelder.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Nei, den kan stå i beskrivelsen av kravposten.'''
 forkastet = true
 
 [[gruppe]]
