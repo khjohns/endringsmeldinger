@@ -352,7 +352,7 @@ Alle endepunkter har base URL `https://api.catenda.com`.
 | Hent topic board | `GET /opencde/bcf/3.0/projects/{topic_board_id}` |
 | Hent typer og statuser | `GET /opencde/bcf/3.0/projects/{topic_board_id}/extensions` |
 | Hent board + custom fields | `GET /v2/projects/{catenda_project_id}/issues/boards/{topic_board_id}?include=customFields,customFieldInstances` |
-| List/opprett topics | `GET/POST /opencde/bcf/3.0/projects/{topic_board_id}/topics` |
+| List/opprett topics | `GET/POST /opencde/bcf/3.0/projects/{topic_board_id}/topics`. Lista tar `$search`, `$top` (høyst 500) og `$skip`. `$` må stå ukodet: Catenda overser `%24search` og gir hele lista (prøvd 23.12, #3382) |
 | List topics på tvers av boards i prosjekt | `GET /opencde/bcf/3.0/bimsync-projects/{catenda_project_id}/topics` |
 | Hent/oppdater topic | `GET/PUT /opencde/bcf/3.0/projects/{topic_board_id}/topics/{topic_guid}` |
 | List/opprett kommentarer | `GET/POST /opencde/bcf/3.0/projects/{topic_board_id}/topics/{topic_guid}/comments` |

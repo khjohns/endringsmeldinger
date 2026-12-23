@@ -197,6 +197,8 @@ async function forespoersel(
   for (const [navn, verdi] of Object.entries(valg.parametre ?? {})) {
     adresse.searchParams.set(navn, verdi);
   }
+  // Catenda overser en OData-parameter med `%24` i navnet (levende prøve 23.12, #3382).
+  adresse.search = adresse.search.replace(/([?&])%24/g, '$1$');
   const hoder: Record<string, string> = { Accept: 'application/json' };
   if (valg.token) hoder.Authorization = `Bearer ${valg.token}`;
   let kropp: BodyInit | undefined;
@@ -245,6 +247,24 @@ async function forespoersel(
     throw new CatendaUtilgjengelig('Catenda svarte med feil');
   }
 }
+
+/** Hvordan en samling deles i sider, og hvilken ID radene har. */
+interface Sidevis {
+  sideparametre: (side: number) => Record<string, string>;
+  radnoekkel: (rad: Rad) => unknown;
+}
+const ETTER_SIDENUMMER: Sidevis = {
+  sideparametre: (side) => ({ page: String(side), pageSize: String(SIDESTOERRELSE) }),
+  radnoekkel: (rad) => rad.id || (erObjekt(rad.user) ? rad.user.id : undefined),
+};
+/** Topicene i BCF-API-et. */
+const ETTER_ODATA: Sidevis = {
+  sideparametre: (side) => ({
+    $top: String(SIDESTOERRELSE),
+    $skip: String((side - 1) * SIDESTOERRELSE),
+  }),
+  radnoekkel: (rad) => rad.guid,
+};
 
 /** OAuth med brukerens token. Tokenet sendes med hvert kall og lagres ikke. */
 export class CatendaOAuth {
@@ -317,20 +337,19 @@ export class CatendaOAuth {
   async samling(
     sti: string,
     token: string,
-    parametre: Record<string, string> = {}
+    parametre: Record<string, string> = {},
+    { sideparametre, radnoekkel }: Sidevis = ETTER_SIDENUMMER
   ): Promise<Rad[]> {
     const resultat: Rad[] = [];
     const sett = new Set<string>();
     for (let side = 1; side <= MAKS_SIDER; side++) {
       const rader = await forespoersel(this.#oppsett, 'GET', sti, {
         token,
-        parametre: { ...parametre, page: String(side), pageSize: String(SIDESTOERRELSE) },
+        parametre: { ...parametre, ...sideparametre(side) },
       });
       if (!Array.isArray(rader)) throw new CatendaUtilgjengelig('Ugyldig samling');
       for (const rad of rader) {
-        const noekkel = erObjekt(rad)
-          ? rad.id || (erObjekt(rad.user) ? rad.user.id : undefined)
-          : undefined;
+        const noekkel = erObjekt(rad) ? radnoekkel(rad) : undefined;
         if (typeof noekkel !== 'string' || !noekkel || sett.has(noekkel)) {
           throw new CatendaUtilgjengelig('Ufullstendig samling');
         }
@@ -597,13 +616,10 @@ export class CatendaOAuth {
     // Et svar som aldri blir gyldig, er varig, så hendelsen ikke stenger innboksen.
     if (!erObjekt(svar) || catendaId(svar.guid) !== catendaId(topicId))
       throw new VarigCatendaavvik('Ugyldig topic');
-    const forfatter = erObjekt(svar.bimsync_creation_author)
-      ? svar.bimsync_creation_author.user
-      : undefined;
     return {
       tittel: tekst(svar.title),
       type: tekst(svar.topic_type),
-      forfatter: erObjekt(forfatter) ? catendaId(forfatter.ref) : null,
+      forfatter: topicforfatter(svar),
       nummer: topicnummer(svar),
     };
   }
@@ -672,6 +688,43 @@ export class CatendaOAuth {
       guid: idFraSvar(svar, 'guid', 'Catenda svarte uten topic'),
       nummer: topicnummer(svar),
     };
+  }
+
+  /**
+   * Topicen `forfatter` har laget på boardet med en beskrivelse som begynner med `beskrivelse`,
+   * eller `null` (#3382). `soek` er et ord i beskrivelsen. Catenda søker også i tittelen og
+   * andres topicer (levende prøve 23.12), og en topic for en annen sak kan ha fått lenken, så
+   * treffene prøves her.
+   *
+   * @throws VarigCatendaavvik når flere topicer passer, eller et treff mangler forfatteren
+   */
+  async finnTopic(
+    boardId: string,
+    soek: string,
+    beskrivelse: string,
+    forfatter: string,
+    token: string
+  ): Promise<LagetTopic | null> {
+    const rader = await this.samling(
+      `${boardsti(boardId)}/topics`,
+      token,
+      { $search: soek },
+      ETTER_ODATA
+    );
+    const treff = rader.filter((rad) => {
+      if (!tekst(rad.description).startsWith(beskrivelse)) return false;
+      const laget = topicforfatter(rad);
+      if (!laget) throw new VarigCatendaavvik('En topic med lenken til saken mangler forfatter');
+      return laget === forfatter;
+    });
+    if (treff.length > 1)
+      throw new VarigCatendaavvik(
+        `Flere topicer i Catenda har lenken til saken: ${treff
+          .slice(0, 5)
+          .map((rad) => lestId(rad.guid))
+          .join(', ')}`.slice(0, 400)
+      );
+    return treff.length ? { guid: lestId(treff[0].guid), nummer: topicnummer(treff[0]) } : null;
   }
 
   /**
@@ -1019,6 +1072,13 @@ export function topicnummer(svar: unknown): number | null {
     : null;
 }
 
+/** Den som laget topicen (`bimsync_creation_author`), i `catendaId()`-formen. */
+function topicforfatter(topic: Rad): string | null {
+  const laget = topic.bimsync_creation_author;
+  const bruker = erObjekt(laget) ? laget.user : undefined;
+  return erObjekt(bruker) ? catendaId(bruker.ref) : null;
+}
+
 /** Typen topicen for en sak fra appen får (#741 punkt 15). */
 export const TOPICTYPE = 'Krav om endringsordre';
 
@@ -1285,9 +1345,20 @@ async function medToken<T>(catenda: Integrasjon, kall: (token: string) => Promis
   }
 }
 
+/** Integrasjonens egen bruker, hentet fra Catenda én gang. */
+function husketEgenBruker(catenda: Integrasjon): () => Promise<EgenBruker> {
+  let egen: EgenBruker | null = null;
+  return async () => (egen ??= await medToken(catenda, (t) => catenda.oauth.egenBruker(t)));
+}
+
 /** Topicene for sakene fra appen lages av integrasjonen, med dens eget token (#741 punkt 16). */
 export function topicoppretter(catenda: Integrasjon): Topicoppretter {
+  const egenBruker = husketEgenBruker(catenda);
   return {
+    async finnTopic(boardId, sakId, beskrivelse) {
+      const { id } = await egenBruker();
+      return medToken(catenda, (t) => catenda.oauth.finnTopic(boardId, sakId, beskrivelse, id, t));
+    },
     opprettTopic: (boardId, topic) =>
       medToken(catenda, (t) => catenda.oauth.opprettTopic(boardId, topic, t)),
   };
@@ -1295,6 +1366,8 @@ export function topicoppretter(catenda: Integrasjon): Topicoppretter {
 
 /** `opprettTopic` endrer noe i Catenda og kaller `merkEndring` før forespørselen sendes. */
 export interface Topicoppretter {
+  /** Topicen integrasjonen har laget på boardet med beskrivelsen, som har saks-ID-en, eller null. */
+  finnTopic(boardId: string, sakId: string, beskrivelse: string): Promise<LagetTopic | null>;
   opprettTopic(boardId: string, topic: NyTopic): Promise<LagetTopic>;
 }
 
@@ -1343,9 +1416,7 @@ export interface Innboksoppslag extends Catenda {
 }
 
 export function innboksintegrasjon(catenda: Integrasjon): Innboksoppslag {
-  let egen: EgenBruker | null = null;
-  const egenBruker = async () =>
-    (egen ??= await medToken(catenda, (t) => catenda.oauth.egenBruker(t)));
+  const egenBruker = husketEgenBruker(catenda);
   return {
     ...integrasjonen(catenda),
     integrasjonensBruker: async () => (await egenBruker()).id,

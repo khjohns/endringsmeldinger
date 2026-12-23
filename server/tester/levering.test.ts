@@ -161,7 +161,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
   const kjoer = (topic = { guid: `topic-${randomUUID()}`, nummer: null as number | null }) =>
     kjoerEnJobb({
       datalag: o.datalag.kjoeretid.pool,
-      catenda: { opprettTopic: async () => topic },
+      catenda: { finnTopic: async () => null, opprettTopic: async () => topic },
       dokumenter: catenda,
       saksadresse: () => 'x',
       logg,
@@ -1486,7 +1486,7 @@ describe('kjøreren og en jobbtype den ikke kjenner (#778)', () => {
     expect(
       await kjoerEnJobb({
         datalag,
-        catenda: { opprettTopic: ikkeKall },
+        catenda: { finnTopic: ikkeKall, opprettTopic: ikkeKall },
         dokumenter: {
           finnMappe: ikkeKall,
           opprettMappe: ikkeKall,
@@ -1560,7 +1560,7 @@ describe('kjøreren og feil fra basen (#795)', () => {
     };
     await kjoerEnJobb({
       datalag,
-      catenda: { opprettTopic: ikkeKall },
+      catenda: { finnTopic: ikkeKall, opprettTopic: ikkeKall },
       dokumenter: {
         finnMappe: ikkeKall,
         opprettMappe: ikkeKall,
@@ -1653,6 +1653,7 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
       kjoerEnJobb({
         datalag,
         catenda: {
+          finnTopic: async () => null,
           opprettTopic: async () => ({ guid: 'topic', nummer: null }),
           ...tillegg.catenda,
         },
@@ -1739,7 +1740,7 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
     }
   });
 
-  // Kilde: #876 r3 og #3378. Topicen kan ikke avstemmes, så et nytt forsøk ville laget en til.
+  // Kilde: #876 r3 og #3378. Topicen er laget, så forsøket registreres ikke som feilet.
   it('en vranglås som varer til leasen er ute, sender kvitteringen av topicen på nytt til da, og registreres ikke som feilet', async () => {
     const opprettTopic = vi.fn(async () => ({ guid: 'topic', nummer: null }));
     const base = falskBase(
