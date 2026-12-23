@@ -310,6 +310,7 @@ To trekk, og hvilket varsel en kravpost viser til:
 | IV-71 | Som IV-46, og en ny kravpost P4 er selv varslet i kravet. Byggherren svarer bare på varselet for P4 | Svaret kan sendes. Må fortsatt ta stilling til P3 i svaret på kravet | VS-U96 punkt 33, 38 og 39, VS-U132 punkt 2. Lesning |
 | IV-72 | Kravet av 16. oktober var selv varselet, og ingenting er trukket. Byggherren svarte 18. oktober bare på varselet for P1 at det kom for sent. Nå svarer byggherren på det samme kravet | Står mot P1, med datoen 18. oktober. Gjelder ikke P2 | VS-U133 ([Å-15](#å-15)), VS-U96 punkt 38 |
 | IV-73 | Som IV-72, men kravet trekkes før byggherren har svart på det. P1 og P2 er tatt med, og begge viser til kravet av 16. oktober | Står mot P1, med datoen 18. oktober. Gjelder ikke P2 | VS-U132 punkt 1 og 5, VS-U133 ([Å-15](#å-15)). Lesning |
+| IV-82 | Som IV-72. I svaret på kravet 20. oktober sier byggherren at varselet også kom for sent for P2 | Står mot P1 med datoen 18. oktober, og mot P2 med datoen 20. oktober | VS-U133, VS-U96 punkt 6 og 22. Lesning |
 | IV-81 | Som IV-72, men P1 og P2 har justerte enhetspriser, og kravet er varselet etter punkt 34.3.3 | Står mot P1, med datoen 18. oktober. **Åpen** for P2 | VS-U96 punkt 38, [Å-16](#å-16) |
 
 Når noe er avklart før:
@@ -393,7 +394,8 @@ var nei.
 
 ### <a id="å-15"></a>Å-15 (IV-72 og IV-73). Må byggherren ta stilling til de andre kravpostene i kravet innsigelsen gjaldt?
 
-**Avgjort: nei, for regningsarbeid.** Oppdragsgiver svarte 23.12, ført som [VS-U133](../plans/vedtak.md#vs-u133).
+**Avgjort: nei, for regningsarbeid (IV-72).** Oppdragsgiver svarte 23.12, ført som
+[VS-U133](../plans/vedtak.md#vs-u133). IV-73 er lest ut av svaret og VS-U132 punkt 5.
 
 ## Verifikasjon og grenser
 
@@ -402,13 +404,13 @@ prøvde forløpene og regnet regnetabellen på nytt 23.12. Den fant Å-9 til Å-
 beløpene. Koden er ikke endret, så kjernen gir ennå ikke utfallene. SL-27 til SL-58 er lest ut av svarene
 på spørsmål 38, 39, 46 og 47 og kontrollert av en annen uavhengig subagent samme dag. IV-08 til IV-33 er
 lest ut av svarene på spørsmål 61 og 62. En uavhengig subagent kontrollerte IV-08 til IV-32 mot vedtakene og
-NS 8407 samme dag. IV-33 kom til etter den kontrollen. IV-34 til IV-81 og
+NS 8407 samme dag. IV-33 kom til etter den kontrollen. IV-34 til IV-82 og
 IG-05 til IG-14 er lest ut av VS-U132, VS-U133 og vedtakene i radene. De erstatter radene som ble skrevet til det
 tidligere svaret på VS-U132, som ikke ble merget. To
 subagenter som bare hadde vedtaksteksten, vedtakene og forløpene, leste dem hver for seg. Den første kom til det
 samme utfallet i IV-34 til IV-71, og den andre i alle radene til IV-77 unntatt IV-72, som oppdragsgiver så avgjorde
 (Å-15). En tredje leste
 de rettede setningene mot åtte av radene, med det samme utfallet. En fjerde
-kontrollerte IV-34 til IV-71 og tegningen mot vedtakene. IV-78 til IV-81 kom til etter kontrollene.
+kontrollerte IV-34 til IV-71 og tegningen mot vedtakene. IV-78 til IV-82 kom til etter kontrollene.
 Kjernen er ikke prøvd. En ny kravpost som viser til et eldre krav som er lagt til (VS-U131), og tilfellet der
 bare den særskilte posten trekkes og tas med igjen, er ikke dekket.
