@@ -53,6 +53,7 @@ versjon av kravet.
 | EP-08 | Byggherren gir den opp for alle kravpostene, og P3 legges til | Gjelder ingen av dem | VS-U134, VS-U96 punkt 10, som IV-79. Lesning |
 | EP-09 | Vederlagskravet trekkes 1. november og sendes på nytt 3. november. P1 er tatt med, og gravingen for kum 7 er en ny kravpost. Begge viser til varselet av 16. oktober | Gjelder begge, med datoen 18. oktober | VS-U134, VS-U132 punkt 1 og 5. Lesning |
 | EP-10 | Kravet av 16. oktober har både stein (P1) og vinterarbeid (P2) som grunn. Byggherren sier bare at varselet om stein kom for sent | Gjelder P1. Gjelder ikke P2. At byggherren ikke nevner vinterarbeidet, betyr ikke at det varselet kom i tide | VS-U134, VS-U96 punkt 4 og 12 |
+| EP-31 | Byggherren svarer i skjemaet at varselet om stein kom i tide, og P3 legges til 1. desember med samme grunn | Ingen innsigelse gjelder P3. Brevet sier ikke noe om at varselet kom i tide, når byggherren ikke har gjort innsigelse før. Byggherren kan bestride at P3 bygger på stein, som i EP-05, eller senere gjøre innsigelse med ny dato | VS-U134, VS-U96 punkt 8 og 13, VS-U108. Lesning |
 
 ### Flere grunner og nye grunner
 
@@ -60,7 +61,7 @@ versjon av kravet.
 | --- | --- | --- | --- |
 | EP-11 | Den nye versjonen 20. november varsler vinterarbeid for P2, som alt har justerte enhetspriser | Kravet er varselet om vinterarbeid, med datoen 20. november. Varselet om stein har fortsatt datoen 16. oktober. Innsigelsen mot stein gjelder ikke vinter: krevd 145 000 kr for P2, prinsipalt 125 000 kr | VS-U135, VS-U134 |
 | EP-12 | Som EP-11. Byggherren svarer 25. november at varselet om vinterarbeid også kom for sent, og at byggherren måtte forstå 50 kr | To innsigelser for P2, med datoene 18. oktober og 25. november. Prinsipalt 115 000 kr | VS-U134 |
-| EP-13 | Som EP-11, men byggherrens svar er en e-post som legges til og ikke nevner varselet om vinterarbeid | Ingen innsigelse mot det varselet, og heller ikke et standpunkt om at det kom i tide. Innsigelsen mot stein står | VS-U96 punkt 4, 9 og 12, VS-U119. Lesning |
+| EP-13 | Som EP-11, men byggherrens svar er en e-post som legges til og ikke nevner varselet om vinterarbeid | Ingen innsigelse mot det varselet, og heller ikke et standpunkt om at det kom i tide. Innsigelsen mot stein står | VS-U96 punkt 4, 9 og 12. Lesning |
 | EP-14 | Som EP-11, og byggherren vil svare bare på varselet om vinterarbeid, etter å ha svart på kravet av 16. oktober | Byggherren kan det, fram til byggherren har svart på en kravversjon der P2 bygger på vinterarbeid | VS-U96 punkt 33 og 38, VS-U134. Lesning |
 | EP-15 | Som EP-11. Byggherren godtar justeringen for stein og bestrider den for vinterarbeid | Svaret tas imot. Enighet registreres ikke uten at totalentreprenøren godtar hele svaret | VS-U134, OV-U115 punkt 25. Lesning |
 | EP-16 | Som EP-11. Byggherren godtar justeringen for P2 samlet | Svaret tas imot uten at det fordeles på grunnene. Innsigelsen mot stein står, og gjør bare den delen subsidiær | VS-U134, VS-U96 punkt 9 og 36. Lesning |
@@ -69,6 +70,9 @@ versjon av kravet.
 | EP-19 | Totalentreprenøren retter grunnen for P2 fra stein til vinterarbeid | Det byggherren har sagt om varselet om vinterarbeid, gjelder P2. Innsigelsen mot stein gjelder P1 | VS-U134, VS-U131, som IV-25. Lesning |
 | EP-20 | P2 skifter til regningsarbeid | Innsigelsen etter punkt 34.3.3 følger ikke med. P2 varsles for seg etter punkt 34.4 | VS-U96 punkt 2 og 22, som IV-29. Lesning |
 | EP-21 | Vinterarbeid gjelder også en annen sak | Varselet sendes eller registreres i hver sak. Innsigelsen i den ene saken gjelder ikke i den andre | VS-U96, beslutningsdelen. Lesning |
+| EP-32 | 1. november legges et eldre krav av 5. oktober til. Det krever justering for P1 på grunn av stein | Det eldre kravet er varselet om stein for P1. Innsigelsen av 18. oktober står også mot det fra og med det neste svaret | VS-U134, VS-U131. Lesning |
+| EP-33 | Som EP-32, men det eldre kravet oppgir bare vinterarbeid som grunn | Det eldre kravet er varselet om vinterarbeid, ikke om stein. Innsigelsen mot stein står ikke mot det | VS-U134, VS-U135. Lesning |
+| EP-34 | Som EP-32, og totalentreprenøren retter så datoen for det eldre kravet til 17. oktober, så kravet av 16. oktober igjen er varselet om stein | Innsigelsen står, med datoen 18. oktober | VS-U134, MM-U64. Lesning |
 
 ### Grunnen og enhetsprisen i kravet
 
@@ -83,27 +87,31 @@ versjon av kravet.
 
 ## Åpne rader
 
-Radene følger ikke av svarene. De er stilt til orkestratoren og må være besvart før delen bygges.
+Radene følger ikke av svarene eller av andre vedtak.
 
 | ID | Hva som skjer | Resultat |
 | --- | --- | --- |
 | EP-28 | Byggherrens e-post av 18. oktober legges til. Den sier «varselet for P1 kom for sent», og ikke noe om P2 | **Åpen** ([Å-17](#å-17)) |
-| EP-29 | Kravet av 16. oktober legges til uten grunnen, og har både P1 og P2 med justerte enhetspriser. Byggherren sier at varselet kom for sent for P1 | **Åpen** ([Å-18](#å-18)) |
+| EP-29 | Kravet av 16. oktober legges til uten grunnen, og har både P1 og P2 med justerte enhetspriser. Byggherren sier at varselet i kravet kom for sent. P3 legges til 1. desember og viser til det samme kravet | **Åpen** for P3 ([Å-18](#å-18)) |
 | EP-30 | Kravet av 16. oktober oppgir stein for P1. 1. november legges en e-post av 5. oktober til, der P1 er krevd med justerte enhetspriser uten at grunnen er oppgitt | **Åpen** ([Å-19](#å-19)) |
 
 ### <a id="å-17"></a>Å-17 (EP-28). Gjelder en innsigelse som bare nevner P1, også P2?
+
+Fra løsningen velger byggherren omfanget selv. Spørsmålet gjelder et svar som legges til. B er nærmest ordene i VS-U134, der
+innsigelsen gjelder alle når byggherren ikke har avgrenset den. For A taler VS-U96 punkt 14: et utsagn gjelder det det
+viser til.
 
 - **A (anbefalt):** Nei. Innsigelsen gjelder de kravpostene byggherren har nevnt. Nevner byggherren bare varselet eller
   grunnen, gjelder den alle. Koster: Glemte byggherren P2, gjelder innsigelsen ikke P2.
 - **B:** Ja. Innsigelsen gjelder alle kravpostene med samme grunn når byggherren ikke uttrykkelig har sagt at den bare
   gjelder P1. Koster: Løsningen fører en innsigelse for P2 som byggherren ikke har skrevet.
 
-### <a id="å-18"></a>Å-18 (EP-29). Hva gjelder innsigelsen når kravet ikke sier hva grunnen er?
+### <a id="å-18"></a>Å-18 (EP-29). Er et krav uten oppgitt grunn ett varsel, eller ett for hver kravpost?
 
-- **A (anbefalt):** Er grunnen ikke oppgitt, er kravet varselet for hver kravpost for seg. Innsigelsen gjelder de
-  kravpostene byggherren sier. Koster: Byggherren må nevne både P1 og P2.
-- **B:** Kravet er ett varsel, og innsigelsen gjelder alle kravpostene det er varselet for. Koster: Kravpostene kan ha
-  ulike grunner uten at det framgår.
+- **A (anbefalt):** Ett for hver kravpost. Innsigelsen gjelder kravpostene som sto i kravet, og ikke en ny kravpost som
+  viser til det. Koster: Byggherren må ta stilling til P3 selv når grunnen er den samme.
+- **B:** Ett varsel. Innsigelsen gjelder alle kravpostene som viser til kravet, også P3. Koster: Kravpostene kan ha ulike
+  grunner uten at det framgår.
 
 ### <a id="å-19"></a>Å-19 (EP-30). Blir et eldre krav varselet for en grunn det ikke oppgir?
 

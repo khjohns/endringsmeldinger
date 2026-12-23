@@ -330,7 +330,8 @@ Når noe er avklart før:
 
 ## Åpne rader
 
-Ingen.
+Ingen for punkt 34.4. For punkt 34.3.3 står de i
+[tabellen om enhetsprisene](vurdering-tabeller-enhetsprisene-2026-12-23.md#åpne-rader).
 
 ## Rader oppdragsgiver har avgjort
 
@@ -394,7 +395,8 @@ var nei.
 
 ### <a id="å-16"></a>Å-16 (IV-81). Gjelder svaret på Å-15 også varselet etter punkt 34.3.3?
 
-**Falt bort.** Oppdragsgiver valgte 23.12 at innsigelsen gjelder grunnen til justeringen, ført som
+**Falt bort for et svar fra løsningen.** Et svar som er lagt til og bare nevner én kravpost, står åpent som
+[Å-17](vurdering-tabeller-enhetsprisene-2026-12-23.md#å-17). Oppdragsgiver valgte 23.12 at innsigelsen gjelder grunnen til justeringen, ført som
 [VS-U134](../plans/vedtak.md#vs-u134). Alternativene under ble ikke stilt.
 
 Som Å-15, men P1 og P2 har justerte enhetspriser. Byggherren har svarplikt på det varselet, og må uansett ta
