@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Korrespondansen i en sak som har gått på e-post, skisse</title>
-<!-- Skisse v1 for #3353. A: partene lister brevene først. B: ett brev om gangen med en veiledning.
+<!-- Skisse v2 for #3353, bestillingen er docs/domenetabell/brukerforlop/BF-58.md. A: partene lister brevene først. B: ett brev om gangen med en veiledning.
+     C: ett brev om gangen, og et spørsmål når byggherren legger til et svar.
      Ingenting er vedtatt. Hver tilstand er et anker. Teksten er prototypetekst, og eksempelsaken er
      oppdiktet. Ingenting sendes eller lagres. -->
 <style>
@@ -335,15 +336,16 @@ const aGlemt = () => ramme({ part: 'totalentreprenøren' }, flate(`
   <div class="panel"><h3>Et brev som ble glemt</h3><p>Varselet står i saken med datoen 3. september 2026 etter at du har lagt det til.</p><p>Byggherren ser det og kan ta stilling til det i et nytt svar.</p></div>`));
 
 /* B */
-const bSkjema = (dato, fil, ekstra = '') => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
+const bKnapper = '<a class="knapp" href="#b-nyeste">Gå videre</a><a class="lenke" href="#b-nyeste">Avbryt</a>';
+const bSkjema = (dato, fil, ekstra = '', knapper = bKnapper, veiledning = true) => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
   <h2>Legg til korrespondanse</h2>
   <p class="ingress">Dokumentet legges til slik det er. Innholdet vurderes ikke.</p>
-  <div class="melding" style="margin-top:20px"><div><b>Begynn med det eldste</b>Har du flere brev å legge til, tar du dem i rekkefølgen de ble sendt. Rekkefølgen kan avgjøre om saken viser enighet.</div></div>
+  ${veiledning ? '<div class="melding" style="margin-top:20px"><div><b>Begynn med det eldste</b>Har du flere brev å legge til, tar du dem i rekkefølgen de ble sendt. Rekkefølgen kan avgjøre om saken viser enighet.</div></div>' : '<div style="height:24px"></div>'}
   <div class="felt"><span class="etikett">Hvem sendte det?</span><div class="rad"><span>Totalentreprenøren</span><span class="valgt">Byggherren</span></div></div>
   <div class="felt"><label for="bd">Datoen det ble sendt</label><input class="inn dato" id="bd" value="${dato}"></div>
   <div class="felt"><span class="etikett">Dokumentet</span><div class="filrad">${ik('fil')}${fil}</div></div>
   <fieldset class="felt"><legend>Hva er det etter kontrakten?</legend><div class="valg en">${radio('bh', 'Dokumentasjon', false, 'For eksempel en avklaring')}${radio('bh', 'Svar', true)}</div></fieldset>${ekstra}`, `
-  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span><div class="knapper" style="margin-top:0"><a class="knapp" href="#b-nyeste">Gå videre</a><a class="lenke" href="#b-nyeste">Avbryt</a></div></div>`));
+  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span><div class="knapper" style="margin-top:0">${knapper}</div></div>`));
 const bNyeste = () => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
   <div class="melding" role="status"><div><b>Svaret er lagt til.</b>Svaret på 25 dager står i saken med datoen 25. september 2026.</div></div>
   <h2>Fristforlengelse</h2>
@@ -357,6 +359,15 @@ const bEldre = () => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, fla
   <div class="felt"><span class="etikett">Ble det varslet uten ugrunnet opphold? <span class="dempet" style="font-weight:400;font-size:14px">pkt.${NB}33.4</span></span><div class="rad"><span>Ja</span><span class="valgt">Nei, kravet er tapt</span><span>Ikke omtalt</span></div></div>`, `
   <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span><div class="knapper" style="margin-top:0"><a class="knapp" href="#sammenligning">Legg til svaret</a><a class="lenke" href="#b-nyeste">Avbryt</a></div>
   <div class="etter"><p>Partene står fortsatt som enige om 25 dager.</p></div></div>`));
+
+/* C */
+const cSpoersmaal = () => bSkjema(
+  '25.09.2026',
+  'SV Krav 25 dager.eml',
+  `<fieldset class="felt"><legend>Har byggherren sendt et eldre svar på fristen som ikke er lagt til?</legend><div class="valg en">${radio('eldre', 'Ja', true, 'Legg til det eldste først, og dette etterpå.')}${radio('eldre', 'Nei')}</div></fieldset>`,
+  '<a class="knapp" href="#b-eldre">Legg til det eldste</a><a class="lenke" href="#c-sporsmal">Avbryt</a>',
+  false
+);
 
 /* Sammenligningen og forløpet */
 const sammenligning = () => `<main><div class="bred"><h2>De samme brevene, to resultater</h2>
@@ -424,6 +435,7 @@ const TILSTANDER = {
   'b-skjema': ['B · Byggherren begynner med det nyeste, mot rådet', () => bSkjema('25.09.2026', 'SV Krav 25 dager.eml')],
   'b-nyeste': ['B · Det nyeste svaret er lagt til først', bNyeste],
   'b-eldre': ['B · Det eldste svaret legges til etterpå', bEldre],
+  'c-sporsmal': ['C · Bare et spørsmål når byggherren legger til et svar', cSpoersmaal],
 };
 const velger = document.getElementById('velger');
 velger.innerHTML = Object.entries(TILSTANDER).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
