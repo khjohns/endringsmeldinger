@@ -12855,6 +12855,14 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['et trukket krav er ikke fulgt opp av det neste, også når det neste er trukket'],
   },
+  {
+    id: 'F3324r',
+    feilklasse:
+      'innsigelsen mot varselet for en kravpost forsvinner når bare kravet trekkes og sendes på nytt med samme varsel (IV-31, VS-U96 punkt 7)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['        ? posteneMedSammeVarsel(p, x.s, st.gjelder)\n', '        ? []\n']],
+    mal: ['IV-31, punkt 34.4', 'IV-31, punkt 34.3.3'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

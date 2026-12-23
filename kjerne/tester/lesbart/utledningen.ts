@@ -21,6 +21,7 @@ const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
 
 /** VS-U96 punkt 6 og 7: innsigelsen mot et varsel som står, når bare kravet er trukket. */
 const SVAR_OM_VARSELET = 'utledning/innsigelser.ts:svarOmVarselSomStaar';
+const SAMME_VARSEL = 'utledning/innsigelser.ts:posteneMedSammeVarsel';
 
 /** Stedene som skiller et trekk av kravet i sporet fra et trekk av påberopelsen. */
 const FALT_BORT = [
@@ -60,6 +61,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/bestridelsen.ts',
       'utledning/telling.ts:stillingen',
       SVAR_OM_VARSELET,
+      SAMME_VARSEL,
       // VS-U84: kunnskapsdatoen kan oppgis i en avsluttet sak.
       'spor/vederlag/kommando.ts:varseletForKunnskapsdatoen',
     ],
@@ -122,6 +124,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
       'utledning/predikater.ts',
       'utledning/telling.ts:stillingen',
+      SAMME_VARSEL,
     ],
   ],
   [
@@ -470,7 +473,11 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/vederlag/utledning.ts',
     'relasjon',
     'varseletForKravposten',
-    ['utledning/utled.ts:utledSporene', 'spor/vederlag/kommando.ts:varselForKravposteneISvaret'],
+    [
+      'utledning/utled.ts:utledSporene',
+      'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
+      SAMME_VARSEL,
+    ],
   ],
   ['utledning/kontroller.ts:kontrollerRettingene(elementer)', 'relasjon', '*'],
   [

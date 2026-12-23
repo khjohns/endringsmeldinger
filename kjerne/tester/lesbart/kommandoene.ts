@@ -495,6 +495,8 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:lagIVederlaget',
       // #3207: kravet et nytt svar gjelder, er det samme som svaret før gjaldt.
       'spor/vederlag/utledning.ts:standpunkteneISvarene',
+      // IV-31: posten i det nye kravet som viser til det samme varselet.
+      'utledning/innsigelser.ts:posteneMedSammeVarsel',
       'kommandoer/handlinger.ts:kravversjonGjaldt',
     ],
   ],

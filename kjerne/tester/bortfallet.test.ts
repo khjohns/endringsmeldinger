@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import type { Kravspor, Spor } from '../typer.ts';
 import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.ts';
@@ -568,6 +569,80 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
     expect(hjemlene()).toEqual(['33.4']);
     s.send('TE', { type: 'trekk', spor: 'forhold' });
     expect(hjemlene(), 'varselet er falt bort').toEqual([]);
+  });
+
+  describe('innsigelsen mot varselet for en kravpost når bare vederlagskravet er trukket og sendt på nytt', () => {
+    const regningsarbeid = {
+      post: { oppgjoersform: 'regningsarbeid' },
+      varselet: { hjemmel: '34.4', arbeid: 'Graving' },
+      vurdering: { aksepterer: true, varslet_i_tide: false },
+    };
+    const enhetspriser = {
+      post: { oppgjoersform: 'enhetspriser', justert: true },
+      varselet: { hjemmel: '34.3.3', arbeid: 'Graving' },
+      vurdering: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
+    };
+    const kravet = (post: Data, varsel?: Data): Data => ({
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { betegnelse: 'P1', beskrivelse: 'Graving', ...post, ...(varsel ? { varsel } : {}) },
+        ],
+      },
+    });
+    const varselMed = (s: Sak, x: Data) => {
+      s.send('TE', { type: 'send_varsel', varsler: [x] });
+      return s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
+    };
+    const mot = (s: Sak) => {
+      const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id;
+      return innsigelseneFoer(sakenNaa(s.u()), 'vederlag').filter((i) => i.gjelder === post);
+    };
+    /** Kravet med P1, som viser til varselet, og innsigelsen mot det. */
+    const medInnsigelsen = ({ post, varselet, vurdering }: typeof regningsarbeid) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const varsel = varselMed(s, varselet);
+      s.send('TE', kravet(post, { art: 'gitt', varsel }));
+      const vurderinger = { kravposter: [{ gjelder: 'P1', ...vurdering }] };
+      s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', vurderinger)] });
+      const [innsigelsen] = mot(s);
+      expect(innsigelsen?.hjemmel, 'forutsetning').toBe(varselet.hjemmel);
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      return { s, varsel, innsigelsen };
+    };
+
+    it.each([
+      ['34.4', regningsarbeid],
+      ['34.3.3', enhetspriser],
+    ])(
+      'IV-31, punkt %s: den står når posten viser til det samme varselet, også i en ny versjon',
+      (_h, x) => {
+        const { s, varsel, innsigelsen } = medInnsigelsen(x);
+        s.send('TE', kravet(x.post, { art: 'gitt', varsel }));
+        const { hjemmel, dokument } = innsigelsen;
+        expect(mot(s)).toMatchObject([{ hjemmel, dokument }]);
+        s.send('TE', kravet({ ...x.post, betegnelse: 'P2', beskrivelse: 'Graving ved porten' }));
+        expect(mot(s), 'ny versjon').toMatchObject([{ hjemmel, dokument }]);
+      }
+    );
+
+    it.each([
+      ['34.4', regningsarbeid],
+      ['34.3.3', enhetspriser],
+    ])('IV-32, SL-49, punkt %s: den står ikke når kravet selv er varselet', (_h, x) => {
+      const { s } = medInnsigelsen(x);
+      s.send('TE', kravet(x.post, { art: 'kravet' }));
+      expect(mot(s)).toEqual([]);
+    });
+
+    it('SL-49: den står ikke når posten viser til et annet varsel', () => {
+      const { s } = medInnsigelsen(regningsarbeid);
+      const nytt = varselMed(s, regningsarbeid.varselet);
+      s.send('TE', kravet(regningsarbeid.post, { art: 'gitt', varsel: nytt }));
+      expect(mot(s)).toEqual([]);
+    });
   });
 
   it('en påberopelse sendt før aksepten og lagt til etter at saken er tatt opp igjen, er falt bort (OV-U143, OV-U144 punkt 3)', () => {

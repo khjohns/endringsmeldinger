@@ -10,7 +10,8 @@ import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/lese
 import type { InnsigelseFoer, StandpunktTilVarselet } from '../frosset/standpunkt.ts';
 import { paaberopelsenSomStaar } from '../spor/frist/frysing.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
-import { standpunkteneISvarene } from '../spor/vederlag/utledning.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { standpunkteneISvarene, varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import {
   erKravpostvarselhjemmel,
   erVarselhjemmel,
@@ -19,8 +20,9 @@ import {
   type Svar,
   type Varselhjemmel,
 } from '../typer.ts';
+import { kraveneI } from './bortfallet.ts';
 import type { SakenPaaDagen } from './rettingen.ts';
-import { varselEtter3412KrevesIkke } from './gjeldende.ts';
+import { kravversjonenPaaDagen, varselEtter3412KrevesIkke } from './gjeldende.ts';
 import { varseletFoerBrevet } from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
@@ -62,15 +64,32 @@ function svarOmVarselSomStaar(p: SakenPaaDagen, spor: Spor): SvaretFoer[] {
     [...svar, ...svarUtenforRekken].filter((s) => bortfall[s.gjelder]?.spor === spor),
     []
   ).flatMap((x) => {
-    const standpunkter = x.s.standpunkter.filter(
-      (st) =>
-        st.art === 'rettidighet' &&
-        erVarselhjemmel(st.hjemmel) &&
-        !erKravpostvarselhjemmel(st.hjemmel) &&
-        !bortfall[st.gjelder]
-    );
+    const standpunkter = x.s.standpunkter.flatMap((st) => {
+      if (st.art !== 'rettidighet' || !erVarselhjemmel(st.hjemmel)) return [];
+      const gjelder = erKravpostvarselhjemmel(st.hjemmel)
+        ? posteneMedSammeVarsel(p, x.s, st.gjelder)
+        : [st.gjelder];
+      return gjelder.filter((id) => !bortfall[id]).map((id) => ({ ...st, gjelder: id }));
+    });
     return standpunkter.length ? [{ ...x, s: { ...x.s, standpunkter } }] : [];
   });
+}
+
+/**
+ * Kravpostene i kravet som gjelder på dagen, som viser til det samme varselet som `post` i kravet
+ * `svaret` gjelder. Det kravet er falt bort, og var det selv varselet, er det ingen.
+ */
+function posteneMedSammeVarsel(p: SakenPaaDagen, svaret: Svar, post: string): string[] {
+  const { bortfalt } = p.saken;
+  const besvart = kraveneI(bortfalt.vederlag).find((k) => k.id === svaret.gjelder);
+  const kravet = kravversjonenPaaDagen(p, 'vederlag');
+  if (!besvart || !kravet) return [];
+  const daKravetSto = { ...p, saken: { ...p.saken, spor: bortfalt } };
+  const varselet = varseletForKravposten(daKravetSto, besvart, post);
+  if (varselet === undefined) return [];
+  return kravposterI(kravet)
+    .map((q) => q.id)
+    .filter((id) => varseletForKravposten(p, kravet, id) === varselet);
 }
 
 /**

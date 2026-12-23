@@ -295,7 +295,12 @@ export const UTREGNINGEN: Lesbar[] = [
   ['Bygde', 'relasjon', 'paaberopelse', ['kommandoer/skriving.ts:svar']],
   ['spor/forhold/format.ts:kategori', 'utsagn', 'hovedkategori underkategori'],
   // OV-U23, OV-U115 punkt 19: kravet har kravposter i vederlagsjusteringen.
-  ['spor/vederlag/format.ts', 'regelsett', 'kravposterI', ['spor/vederlag/frysing.ts']],
+  [
+    'spor/vederlag/format.ts',
+    'regelsett',
+    'kravposterI',
+    ['spor/vederlag/frysing.ts', 'utledning/innsigelser.ts:posteneMedSammeVarsel'],
+  ],
   [
     'Svarvurdering',
     'utsagn',
