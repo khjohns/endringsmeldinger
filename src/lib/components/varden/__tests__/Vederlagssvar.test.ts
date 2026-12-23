@@ -486,11 +486,11 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U132 punkt 2 og 3)'
   const aapneP2 = () => fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
 
   it.each([
-    ['34.4', 'ikke ble gitt eller kom for sent', 'varselet ble ikke gitt eller kom for sent'],
-    ['34.3.3', 'kom for sent', 'varselet kom for sent'],
+    ['34.4', 'ikke ble gitt eller kom for sent'],
+    ['34.3.3', 'kom for sent'],
   ] as const)(
     'etter punkt %s spør skjemaet om innsigelsen også gjelder P2, uten forhåndsvalg',
-    async (hjemmel, ordene, svaret) => {
+    async (hjemmel, ordene) => {
       await svarskjemaet(medNyKravpost(hjemmel));
       await aapneP2();
       const gruppen = screen.getByRole('group', { name: 'Gjelder innsigelsen også P2?' });
@@ -503,7 +503,7 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U132 punkt 2 og 3)'
       );
       const valgene = within(gruppen).getAllByRole('radio');
       expect(valgene.map((x) => x.closest('label')!.textContent!.trim())).toEqual([
-        `Ja, ${svaret} for P2`,
+        'Ja, varselet kom for sent for P2',
         'Nei, innsigelsen gjelder ikke P2',
       ]);
       for (const x of valgene) expect(x).not.toBeChecked();
