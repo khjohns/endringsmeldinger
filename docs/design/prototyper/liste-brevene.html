@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korrespondansen i en sak som har gått på e-post, skisse</title>
+<!-- Skisse v1 for #3353. A: partene lister brevene først. B: ett brev om gangen med en veiledning.
+     Ingenting er vedtatt. Hver tilstand er et anker. Teksten er prototypetekst, og eksempelsaken er
+     oppdiktet. Ingenting sendes eller lagres. -->
+<style>
+/* Fargene og målene er kopiert fra src/lib/termino.css, så skissen kan åpnes alene. */
+@font-face{font-family:Geist;src:url(../../../src/lib/skrift/Geist-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --brand:#174d44;--brand-hover:#1d6054;--on-brand:#fff;
+  --canvas:#e9efec;--surface:#fff;--surface-warm:#f8faf9;--surface-inset:#f2f6f4;--surface-selected:#eff6f2;
+  --knapperad-spor:#e4ece8;--ink:#162925;--ink-2:#314840;--ink-3:#496057;--ink-4:#54665f;
+  --rule-color:#d8e1dc;--rule-strong-color:#b6c8c0;--rule:1px solid var(--rule-color);
+  --danger:#a52a32;--draft:#5f4a00;--draft-bg:#fff1c8;--draft-border:#9e7f12;
+  --control-border-color:#71837b;--control-focus:#2656b8;--knappekant-sekundaer:#537b75;
+  --flate-gjeldende:#dbe7e4;--traadstrek:#a4bbb1;
+  --kant:max(50px,calc((100vw - 1372px)/2));
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--surface);color:var(--ink);font:400 14px/1.5 Geist,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,dl,dd,fieldset{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+legend{padding:0}
+b,strong{font-weight:600}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+svg{flex:none;display:block}
+:focus-visible{outline:2px solid var(--control-focus);outline-offset:2px}
+
+.skisse{background:#22252b;color:#f2f3f5;font:400 13px/1.4 system-ui,sans-serif;padding:8px var(--kant);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+.skisse label{min-width:0;max-width:100%}
+.skisse select{background:#33373f;color:#fff;border:1px solid #6d7480;border-radius:4px;padding:4px 8px;min-height:30px;max-width:100%}
+.skisse :focus-visible{outline-color:#9db9ff}
+
+.topp{height:60px;border-bottom:var(--rule);padding:0 var(--kant);display:flex;align-items:center;gap:24px}
+.topp .prosjekt{border-left:var(--rule);padding-left:24px;line-height:43px;font-weight:500}
+.topp .part{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.sak{padding:0 var(--kant);min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sak a{display:inline-flex;gap:6px;align-items:center;text-decoration:none;font-weight:500;color:var(--ink-2);margin-right:16px;min-height:44px}
+.sak .nr{font-weight:500;color:var(--ink-3)}
+.sak h1{font-size:16px;font-weight:600}
+.faner{padding:0 var(--kant);display:flex;gap:36px;border-bottom:var(--rule)}
+.faner span{line-height:41px;border-bottom:3px solid transparent;color:var(--ink-2)}
+.faner .valgt{border-color:var(--brand);color:var(--brand);font-weight:600}
+.flate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);min-height:760px}
+.hoved{padding:30px 48px 56px var(--kant)}
+.side{background:var(--canvas);padding:28px var(--kant) 48px 48px}
+h2{font-size:27px;line-height:1.25;letter-spacing:-.015em;font-weight:700}
+h3{font-size:18px;font-weight:700}
+.ingress{color:var(--ink-3);margin-top:6px;max-width:60ch}
+.dempet{color:var(--ink-3)}
+.liten{font-size:12px;color:var(--ink-3)}
+
+.knapp{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:6px;border:1px solid var(--brand);background:var(--brand);color:var(--on-brand);font-size:16px;font-weight:500;text-decoration:none;cursor:pointer}
+.knapp:hover{background:var(--brand-hover)}
+.knapp.sek{background:var(--surface);color:var(--ink);border-color:var(--knappekant-sekundaer)}
+.knapp.sek:hover{background:var(--surface-warm)}
+.knapp[aria-disabled]{background:var(--surface-inset);border-color:var(--rule-strong-color);color:var(--ink-4);cursor:default}
+.lenke{display:inline-flex;align-items:center;min-height:44px;color:var(--brand);font-weight:500;text-underline-offset:3px}
+.lenke.stille{text-decoration:none}
+.lenke.stille:hover{text-decoration:underline}
+.knapper{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+
+.utkast{background:var(--surface);border:1px dashed var(--draft-border);padding:26px;border-radius:2px}
+.stempel{display:inline-block;border:1px dashed var(--draft-border);background:var(--draft-bg);color:var(--draft);border-radius:2px;font-size:12px;font-weight:500;padding:1px 8px;margin-bottom:14px}
+.panel{background:var(--surface);border:var(--rule);padding:26px;border-radius:2px}
+.panel h3,.utkast h3{margin-bottom:10px}
+.panel .knapper,.utkast .knapper{margin-top:18px}
+.rekke li{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:10px 0;border-top:var(--rule)}
+.rekke li:first-child{border-top:0}
+.rekke .n{font-weight:600;color:var(--ink-3)}
+.rekke .naa{font-weight:600}
+.rekke .naa .n{color:var(--brand)}
+.side p+p{margin-top:8px}
+.side .etter{margin-top:16px;padding-top:14px;border-top:var(--rule);color:var(--ink-2)}
+
+/* Lista */
+.liste{margin-top:24px;border-bottom:var(--rule)}
+.linje{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-top:var(--rule);padding:12px 0;min-height:68px}
+.linje .dato{color:var(--ink-2);align-self:start;padding-top:1px}
+.linje .hva b{display:block;font-size:16px;line-height:1.4}
+.linje .fil{color:var(--ink-3)}
+.linje .hoeyre{text-align:right}
+.status{display:inline-flex;gap:6px;align-items:center;color:var(--ink-2);white-space:nowrap}
+.status.gjort{color:var(--brand);font-weight:500}
+.status.venter{color:var(--ink-3)}
+.linje .grunn{grid-column:2/-1;color:var(--ink-2)}
+.linje.neste{position:relative}
+.linje.neste::before,.aapen::before{content:"";position:absolute;left:-18px;top:0;bottom:0;width:3px;background:var(--brand)}
+.aapen{position:relative;border-top:var(--rule);padding:20px 0 14px}
+.felt{margin-bottom:20px}
+.felt>label,.felt>legend,.felt .etikett{display:block;font-size:16px;font-weight:600;margin-bottom:6px}
+.felt .hjelp{color:var(--ink-3);margin:-4px 0 8px}
+.inn{min-height:44px;border:1px solid var(--control-border-color);border-radius:4px;background:var(--surface);padding:0 12px;font-size:16px}
+.inn.dato{width:192px}
+.tall{display:inline-flex}.tall .inn{width:96px;text-align:right;border-radius:4px 0 0 4px;border-right:0}
+.tall span{display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--control-border-color);border-radius:0 4px 4px 0;background:var(--surface-inset)}
+.valg{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.valg.en{grid-template-columns:1fr}
+.valg label{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 12px;border-radius:4px;font-size:16px;border:1px solid transparent;cursor:pointer}
+.valg label:has(:checked){background:var(--surface-selected);border-color:var(--ink)}
+.valg small{display:block;font-size:14px;color:var(--ink-3)}
+input[type=radio]{appearance:none;width:20px;height:20px;flex:none;margin:0;border:1.5px solid var(--ink-3);border-radius:50%;background:var(--surface)}
+input[type=radio]:checked{border-color:var(--ink);background:radial-gradient(circle,var(--ink) 0 5px,transparent 5.6px)}
+.kort label{border-color:var(--control-border-color)}
+.kort{gap:8px}
+.rad{display:inline-flex;background:var(--knapperad-spor);border:1px solid var(--control-border-color);border-radius:6px;padding:3px}
+.rad span{padding:0 18px;line-height:40px;border-radius:4px;border:1px solid transparent;font-size:16px;color:var(--ink-2)}
+.rad .valgt{background:var(--surface);border-color:var(--ink);color:var(--ink)}
+.filrad{display:flex;gap:8px;align-items:center;min-height:44px;flex-wrap:wrap}
+.foten{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.melding{background:var(--surface-inset);border-radius:6px;padding:14px 18px;margin-bottom:22px;color:var(--ink-2);display:flex;gap:4px 24px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.melding b{color:var(--ink);display:block}
+.melding>div{flex:1 1 320px}
+.samme{border:var(--rule);border-radius:6px;padding:18px 20px;margin-top:-1px;background:var(--surface-inset);margin-bottom:12px}
+.steg{font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:4px}
+.kilde{border-top:var(--rule);border-bottom:var(--rule);padding:12px 0;margin:18px 0 24px}
+
+/* Tråden */
+.traad{margin-top:14px;position:relative}
+.brev{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:14px 18px;border-radius:4px;margin-bottom:6px}
+.brev.gjelder{background:var(--flate-gjeldende)}
+.brev .hvem{width:32px;height:32px;border:1.5px solid var(--ink-2);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--surface);margin:5px 0}
+.brev .bh{background:var(--ink);color:#fff;border-color:var(--ink)}
+.brev .ring{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--brand)}
+.brev .meta{font-size:12px;color:var(--ink-3)}
+.brev .meta b{color:var(--ink)}
+.brev h4{font-size:16px;font-weight:600;line-height:1.4}
+.resultat{border-top:3px solid var(--ink);padding-top:12px;margin-top:20px}
+.resultat b{font-size:20px;letter-spacing:-.01em;font-weight:700;display:block}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:56px;padding:32px var(--kant) 48px}
+.to>section{min-width:0}
+.bred{padding:32px var(--kant) 0}
+.steglinje{counter-reset:s;margin:14px 0 0}
+.steglinje li{counter-increment:s;padding:7px 0 7px 26px;position:relative;border-top:var(--rule)}
+.steglinje li::before{content:counter(s);position:absolute;left:0;font-weight:600;color:var(--ink-3)}
+table.forskjell{border-collapse:collapse;width:calc(100% - 2*var(--kant));margin:0 var(--kant) 56px}
+.forskjell th,.forskjell td{text-align:left;vertical-align:top;padding:11px 24px 11px 0;border-top:var(--rule)}
+.forskjell thead th{border-top:0;font-weight:600}
+.forskjell tbody th{font-weight:600;width:22%}
+.forskjell td{width:39%}
+
+/* Forløpet */
+.kart{position:relative;margin:26px var(--kant) 8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:44px;row-gap:30px}
+.kart svg.piler{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.kart .bane{font-size:14px;font-weight:600;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.kart .boks{position:relative;border:1px solid var(--rule-strong-color);border-radius:6px;background:var(--surface);padding:12px 14px;align-self:start;color:var(--ink-2)}
+.kart .boks b{display:block;color:var(--ink);line-height:1.35;margin-bottom:3px}
+.kart .sak-hendelse{background:var(--flate-gjeldende);border-color:var(--flate-gjeldende)}
+.kart .vent{border-style:dashed;border-color:var(--draft-border)}
+.kart .slutt{background:var(--brand);border-color:var(--brand);color:#fff}.kart .slutt b{color:#fff}
+.kart .hvem2{display:none}
+.unntak{margin:36px var(--kant) 56px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 44px}
+.unntak h3{grid-column:1/-1;margin-bottom:14px}
+.unntak div{border-top:var(--rule);padding:12px 0 20px}
+.unntak b{display:block;margin-bottom:2px}
+.unntak p{color:var(--ink-2)}
+
+@media (max-width:1180px){
+  .flate{grid-template-columns:1fr;min-height:0}
+  .hoved{padding:26px var(--kant) 32px}.side{padding:24px var(--kant) 40px}
+  .to{grid-template-columns:1fr;gap:44px}
+}
+@media (max-width:860px){
+  :root{--kant:18px}
+  h2{font-size:24px}
+  .topp{gap:14px}.topp .prosjekt{padding-left:14px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topp .part{display:none}
+  .sak{padding-bottom:10px;gap:0 8px}.sak a{margin-right:8px}.sak h1{flex-basis:100%}
+  .faner{gap:24px}
+  .linje{grid-template-columns:minmax(0,1fr) auto;min-height:0}
+  .linje .dato{grid-column:1/-1;font-size:12px;color:var(--ink-3)}
+  .linje .grunn{grid-column:1/-1}
+  .linje.bred-status .hoeyre{grid-column:1/-1;text-align:left}
+  .linje.neste::before,.aapen::before{left:-18px}
+  .valg{grid-template-columns:1fr}
+  .utkast,.panel{padding:18px}
+  .brev{padding:12px;gap:10px}
+  .kart{grid-template-columns:1fr;row-gap:26px}
+  .kart svg.piler,.kart .bane{display:none}
+  .kart .boks{grid-column:1!important;grid-row:auto!important}
+  .kart .boks:not(:last-child)::after{content:"↓";position:absolute;left:50%;bottom:-25px;color:var(--ink-3);font-size:16px;transform:translateX(-50%)}
+  .kart .hvem2{display:block;font-size:12px;font-weight:600;color:var(--ink-3);margin-bottom:2px}
+  .kart .slutt .hvem2{color:#fff}
+  .unntak{grid-template-columns:1fr}
+  .forskjell,.forskjell tbody,.forskjell tr,.forskjell td,.forskjell tbody th{display:block;width:auto}
+  .forskjell thead{display:none}
+  .forskjell td{border-top:0;padding:2px 0 8px}.forskjell td::before{content:attr(data-k) ": ";font-weight:600}
+  .forskjell tbody th{padding-bottom:2px}
+}
+</style>
+</head>
+<body>
+<div class="skisse"><span id="bildetekst" role="status"></span><label>Vis <select id="velger" aria-label="Velg skjermbilde"></select></label></div>
+<div id="app"></div>
+<script>
+const MERKET = '<svg width="111" height="26" viewBox="0 0 111 26" role="img" aria-label="Termino"><g transform="scale(1.625)"><rect width="16" height="16" rx="3" fill="#162925"/><path fill="#FFF8E5" d="M2 7h7v2H2z"/><path fill="#FFBF30" d="M11 3h2v10h-2z"/></g><path fill="#162925" transform="translate(34 20.1) scale(0.02)" d="M223 0V-582H11V-710H589V-582H376V0ZM816 12Q734 12 674 -23Q613 -58 580 -120Q546 -183 546 -268Q546 -352 579 -415Q612 -478 672 -513Q733 -548 815 -548Q895 -548 954 -513Q1013 -478 1046 -413Q1078 -348 1078 -258V-228H701Q704 -164 736 -133Q767 -102 819 -102Q897 -102 919 -167L1070 -158Q1048 -78 980 -33Q913 12 816 12ZM701 -320H924Q921 -379 892 -408Q862 -437 815 -437Q768 -437 738 -406Q707 -376 701 -320ZM1160 0V-536H1302L1306 -429Q1322 -485 1353 -510Q1384 -536 1433 -536H1482V-412H1433Q1370 -412 1340 -386Q1310 -361 1310 -301V0ZM1547 0V-536H1682L1685 -449Q1705 -496 1744 -522Q1782 -548 1831 -548Q1889 -548 1928 -518Q1967 -489 1984 -439Q2003 -492 2042 -520Q2082 -548 2135 -548Q2217 -548 2266 -496Q2315 -444 2315 -345V0H2165V-303Q2165 -429 2084 -429Q2043 -429 2020 -396Q1998 -362 1998 -301V0H1863V-301Q1863 -363 1845 -396Q1827 -429 1783 -429Q1742 -429 1720 -395Q1697 -361 1697 -301V0ZM2431 0V-536H2581V0ZM2428 -602V-722H2583V-602ZM2708 0V-536H2843L2846 -447Q2868 -502 2910 -525Q2952 -548 3005 -548Q3092 -548 3140 -493Q3187 -438 3187 -345V0H3037V-295Q3037 -359 3020 -394Q3002 -429 2955 -429Q2908 -429 2883 -394Q2858 -359 2858 -295V0ZM3539 12Q3457 12 3396 -22Q3335 -57 3301 -120Q3267 -183 3267 -268Q3267 -353 3301 -416Q3335 -478 3396 -513Q3457 -548 3539 -548Q3621 -548 3682 -513Q3744 -478 3778 -416Q3811 -353 3811 -268Q3811 -183 3778 -120Q3744 -57 3682 -22Q3621 12 3539 12ZM3539 -103Q3595 -103 3626 -146Q3657 -190 3657 -268Q3657 -346 3626 -390Q3595 -433 3539 -433Q3483 -433 3452 -390Q3421 -346 3421 -268Q3421 -190 3452 -146Q3483 -103 3539 -103Z"/></svg>';
+const NB = '\u00a0';
+const ik = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${{
+  tilbake: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+  hake: '<path d="M20 6 9 17l-5-5"/>',
+  klokke: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  fil: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  pluss: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+}[n]}</svg>`;
+
+/* Rammen */
+const ramme = ({ part, nr = 'KOE-07', fane = null }, inni) => `
+  <header class="topp">${MERKET}<span class="prosjekt">Operatunnelen — Parsell 3</span><span class="part">Innlogget for ${part}</span></header>
+  <div class="sak"><a href="#forloep">${ik('tilbake')}Saker</a><span class="nr">${nr}</span><h1>Feil i tegningene for drensledningen</h1></div>
+  ${nr === 'Ny sak' ? '<div class="faner"></div>' : `<nav class="faner" aria-label="Kravene i saken">${['Forholdet', 'Vederlagsjustering', 'Fristforlengelse'].map((f) => `<span${f === fane ? ' class="valgt" aria-current="page"' : ''}>${f}</span>`).join('')}</nav>`}
+  <main>${inni}</main>`;
+const flate = (hoved, side) => `<div class="flate"><div class="hoved">${hoved}</div><aside class="side" aria-label="Utkastet">${side}</aside></div>`;
+const linje = ({ dato, hva, fil, hoeyre = '', grunn = '', art = '' }) => `<li class="linje ${art}"><span class="dato">${dato}</span><span class="hva"><b>${hva}</b><span class="fil">${fil}</span></span><span class="hoeyre">${hoeyre}</span>${grunn ? `<span class="grunn">${grunn}</span>` : ''}</li>`;
+const endre = '<a class="lenke stille" href="#a-liste">Endre</a>';
+const gjort = `<span class="status gjort">${ik('hake')}Lagt til</span>`;
+const venter = '<span class="status venter">Ikke lagt til</span>';
+const rekke = (r) => `<ol class="rekke">${r.map(([t, s], i) => `<li${s ? ' class="naa"' : ''}><span class="n">${i + 1}</span><span>${t}${s ? `<br><span class="liten">${s}</span>` : ''}</span></li>`).join('')}</ol>`;
+const radio = (navn, tekst, valgt, under = '') => `<label><input type="radio" name="${navn}"${valgt ? ' checked' : ''}><span>${tekst}${under ? `<small>${under}</small>` : ''}</span></label>`;
+const leggTil = `<a class="lenke stille" href="#a-liste">${ik('pluss')}&nbsp;Legg til et brev</a>`;
+
+const TE1 = { dato: '1. sep. 2026', hva: 'Påberopelse', fil: 'Feil i tegningene.eml' };
+const TE2 = { dato: '10. sep. 2026', hva: 'Krav om fristforlengelse', fil: 'Krav 20 dager.eml' };
+const TE3 = { dato: '20. sep. 2026', hva: 'Krav om fristforlengelse', fil: 'Krav 25 dager.eml' };
+const BH1 = { dato: '5. sep. 2026', hva: 'Svar på påberopelsen', fil: 'SV Feil i tegningene.eml' };
+const BH2 = { dato: '15. sep. 2026', hva: 'Svar på kravet om fristforlengelse', fil: 'SV Krav 20 dager.eml' };
+const BH3 = { dato: '25. sep. 2026', hva: 'Svar på kravet om fristforlengelse', fil: 'SV Krav 25 dager.eml' };
+
+const LISTETITTEL = 'Korrespondansen i saken';
+const TEAM = 'Lista er synlig for teamet ditt. Et brev står i saken når du har lagt det til.';
+const lukk = '<a class="lenke" href="#a-fortsett">Lukk og fortsett senere</a>';
+
+/* A */
+const aListe = () => ramme({ part: 'totalentreprenøren', nr: 'Ny sak' }, flate(`
+  <h2>List korrespondansen</h2>
+  <p class="ingress">Ta med det totalentreprenøren har sendt byggherren om forholdet. Skjemaene åpnes etterpå, med det eldste først.</p>
+  <ol class="liste">
+    ${linje({ ...TE1, hoeyre: endre })}${linje({ ...TE2, hoeyre: endre })}
+    <li class="aapen">
+      <div class="felt"><label for="dato">Datoen det ble sendt</label><input class="inn dato" id="dato" value="20.09.2026"></div>
+      <fieldset class="felt"><legend>Hva er det etter kontrakten?</legend><div class="valg">
+        ${radio('hva', 'Påberopelse')}${radio('hva', 'Krav om vederlagsjustering')}${radio('hva', 'Varsel')}${radio('hva', 'Krav om fristforlengelse', true)}${radio('hva', 'Aksept')}${radio('hva', 'Dokumentasjon')}</div></fieldset>
+      <div class="felt"><span class="etikett">Dokumentet</span><div class="filrad">${ik('fil')}Krav 25 dager.eml <a class="lenke stille" href="#a-liste" aria-label="Fjern Krav 25 dager.eml">Fjern</a></div></div>
+      <div class="foten"><a class="knapp sek" href="#a-liste">Ferdig</a><a class="lenke stille" href="#a-liste">Fjern fra lista</a></div>
+    </li>
+  </ol>${leggTil}`, `
+  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span><h3>Rekkefølgen</h3>
+  ${rekke([['Påberopelse, 1. september 2026'], ['Krav om fristforlengelse, 10. september 2026'], ['Krav om fristforlengelse, 20. september 2026']])}
+  <div class="knapper"><a class="knapp" href="#a-skjema">Fyll ut det første</a>${lukk}</div>
+  <div class="etter"><p>${TEAM}</p><p>Saken får nummer når det første er lagt til. Byggherren får da et brev om at saken er registrert.</p></div></div>`));
+
+const aSammeDag = () => ramme({ part: 'totalentreprenøren', nr: 'Ny sak' }, flate(`
+  <h2>List korrespondansen</h2>
+  <p class="ingress">Ta med det totalentreprenøren har sendt byggherren om forholdet. Skjemaene åpnes etterpå, med det eldste først.</p>
+  <ol class="liste">${linje({ ...TE1, hoeyre: endre })}${linje({ ...TE2, hoeyre: endre })}${linje({ ...TE3, fil: 'Krav 22 dager.eml', hoeyre: endre })}${linje({ ...TE3, hoeyre: endre })}</ol>
+  <fieldset class="samme" style="margin-top:20px"><legend style="font-size:16px;font-weight:600;float:left;width:100%">Hvilket krav ble sendt først 20. september 2026?</legend>
+    <p class="dempet" style="margin-bottom:10px">To krav har samme dato. Det siste blir gjeldende krav.</p>
+    <div class="valg en kort">${radio('forst', 'Krav 22 dager.eml')}${radio('forst', 'Krav 25 dager.eml')}</div></fieldset>
+  ${leggTil}`, `
+  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span><h3>Rekkefølgen</h3>
+  ${rekke([['Påberopelse, 1. september 2026'], ['Krav om fristforlengelse, 10. september 2026'], ['To krav, 20. september 2026', 'Velg hvilket som ble sendt først']])}
+  <div class="knapper"><a class="knapp" href="#a-skjema">Fyll ut det første</a>${lukk}</div></div>`));
+
+const lista = (gjorte, na) => rekke(['Påberopelse, 1. september 2026', 'Krav om fristforlengelse, 10. september 2026', 'Krav om fristforlengelse, 20. september 2026'].map((t, i) => [i < gjorte ? `<span class="status gjort" style="float:right">${ik('hake')}Lagt til</span>${t}` : t, i === na ? 'Fylles ut nå' : '']));
+const aSkjema = () => ramme({ part: 'totalentreprenøren', fane: 'Fristforlengelse' }, flate(`
+  <p class="steg">2 av 3 på lista</p>
+  <h2>Krav om fristforlengelse</h2>
+  <div class="kilde"><b>Legges til fra e-post sendt 10. september 2026.</b><div class="filrad">${ik('fil')}Krav 20 dager.eml</div>
+  <p class="dempet">Det lages ingen brevtekst. Der skjemaet og dokumentet spriker, er det dokumentet som er sendt.</p></div>
+  <div class="felt"><label for="dager">Antall dager fristen skal forlenges</label><span class="tall"><input class="inn" id="dager" value="20"><span>dager</span></span></div>
+  <div class="felt"><span class="etikett">Varsel om fristforlengelse <span class="dempet" style="font-weight:400;font-size:14px">pkt.${NB}33.4</span></span><p>Gis i dette brevet. <a class="lenke" href="#a-skjema" style="min-height:0">Varselet er gitt før</a></p></div>`, `
+  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span>
+  <div class="knapper" style="margin-top:0"><a class="knapp" href="#a-neste">Legg til kravet</a>${lukk}</div>
+  <div class="etter"><h3>Lista</h3>${lista(1, 1)}</div></div>`));
+
+const aNeste = () => ramme({ part: 'totalentreprenøren' }, flate(`
+  <div class="melding" role="status"><div><b>Kravet er lagt til.</b>Kravet på 20 dager står i saken med datoen 10. september 2026.</div></div>
+  <h2>${LISTETITTEL}</h2><p class="ingress">2 av 3 er lagt til.</p>
+  <ol class="liste">${linje({ ...TE1, hoeyre: gjort })}${linje({ ...TE2, hoeyre: gjort })}${linje({ ...TE3, art: 'neste', hoeyre: '<a class="knapp" href="#a-skjema">Fyll ut</a>' })}</ol>${leggTil}`, `
+  <div class="panel"><h3>Byggherren kan begynne</h3><p>Saken er registrert som KOE-07. Byggherren kan legge til svarene sine mens du fyller ut resten.</p>
+  <div class="knapper">${lukk}</div></div>`));
+
+const aBhKravet = () => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
+  <p class="steg">3 av 3 på lista</p>
+  <h2>Svar på kravet om fristforlengelse</h2>
+  <div class="kilde"><b>Legges til fra e-post sendt 25. september 2026.</b><div class="filrad">${ik('fil')}SV Krav 25 dager.eml</div></div>
+  <fieldset class="felt"><legend>Hvilket krav gjelder svaret?</legend><div class="valg en">
+    ${radio('krav', 'Kravet av 10. september 2026', false, '20 dager')}${radio('krav', 'Kravet er ikke lagt til', true, 'Svaret blir stående på lista til totalentreprenøren har lagt til kravet.')}</div></fieldset>`, `
+  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span>
+  <div class="knapper" style="margin-top:0"><a class="knapp" href="#a-bh-liste">La svaret vente</a><a class="lenke" href="#a-bh-liste">Avbryt</a></div>
+  <div class="etter"><p>Mangler det et krav i saken, kan du si fra til totalentreprenøren i et innlegg.</p></div></div>`));
+
+const aBhListe = () => ramme({ part: 'byggherren' }, flate(`
+  <h2>${LISTETITTEL}</h2><p class="ingress">1 av 3 er lagt til. Svarene legges til i rekkefølgen de ble sendt.</p>
+  <ol class="liste">${linje({ ...BH1, hoeyre: gjort })}
+  ${linje({ ...BH2, art: 'bred-status', hoeyre: `<span class="status">${ik('klokke')}Til godkjenning</span>`, grunn: 'Kari Nes fikk svaret 6. oktober 2026.' })}
+  ${linje({ ...BH3, art: 'bred-status', hoeyre: venter, grunn: 'Kan fylles ut etter at svaret av 15. september 2026 er godkjent.' })}</ol>${leggTil}`, `
+  <div class="panel"><h3>Svaret venter på godkjenning</h3><p>Svaret står i saken som dokumentasjon til det er godkjent. Det får da datoen det ble sendt, 15. september 2026.</p>
+  <div class="knapper"><a class="knapp sek" href="#a-bh-liste">Send påminnelse</a><a class="lenke" href="#a-bh-liste">Ta svaret tilbake</a></div></div>`));
+
+const brev = ({ hvem, ring, gjelder, meta, tittel, tekst }) => `<li class="brev${gjelder ? ' gjelder' : ''}"><span class="hvem${hvem === 'BH' ? ' bh' : ''}${ring ? ' ring' : ''}" aria-hidden="true">${hvem}</span><div><p class="meta">${meta}</p><h4>${tittel}</h4><p>${tekst}</p></div></li>`;
+const T = {
+  svar25A: brev({ hvem: 'BH', gjelder: 1, meta: 'Sendt 25. sep. 2026 · <b>gjeldende svar</b>', tittel: 'Svar på kravet om fristforlengelse', tekst: '25 dager subsidiært. Innsigelsen fra 15. september 2026 står.' }),
+  krav25A: brev({ hvem: 'TE', gjelder: 1, meta: 'Sendt 20. sep. 2026 · <b>gjeldende krav</b>', tittel: 'Oppdatert krav om fristforlengelse', tekst: '25 dager' }),
+  svar25B: brev({ hvem: 'BH', ring: 1, meta: 'Sendt 25. sep. 2026 · godkjenner kravet av 20. sep.', tittel: 'Svar på kravet om fristforlengelse', tekst: '25 dager' }),
+  krav25B: brev({ hvem: 'TE', ring: 1, meta: 'Sendt 20. sep. 2026 · godkjent 25. sep.', tittel: 'Oppdatert krav om fristforlengelse', tekst: '25 dager' }),
+  svar15: brev({ hvem: 'BH', meta: 'Sendt 15. sep. 2026 · svar på kravet av 10. sep.', tittel: 'Svar på kravet om fristforlengelse', tekst: 'Varselet kom for sent.' }),
+  krav10: brev({ hvem: 'TE', meta: 'Sendt 10. sep. 2026', tittel: 'Krav om fristforlengelse', tekst: '20 dager' }),
+};
+const traad = (...b) => `<ol class="traad">${b.join('')}</ol>`;
+const aFerdig = () => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
+  <div class="melding" role="status"><div><b>Alt på lista er lagt til.</b>Nye brev sender du herfra.</div></div>
+  <h2>Fristforlengelse</h2>
+  <div class="foten" style="margin-top:22px"><h3>Brevene</h3><a class="lenke stille" href="#a-glemt">Legg til korrespondanse</a></div>
+  ${traad(T.svar25A, T.krav25A, T.svar15, T.krav10)}`, `
+  <div class="panel"><h3>Kravet og svaret</h3><p>Totalentreprenøren krever 25 dager.</p><p>Byggherren mener at varselet kom for sent, og godkjenner 25 dager subsidiært.</p></div>`));
+
+const aFortsett = () => ramme({ part: 'totalentreprenøren', fane: 'Fristforlengelse' }, flate(`
+  <div class="melding"><div><b>1 av 3 på lista er ikke lagt til</b>Neste er kravet om fristforlengelse sendt 20. september 2026.</div><a class="knapp sek" href="#a-neste">Fortsett med lista</a></div>
+  <h2>Fristforlengelse</h2>
+  <div class="foten" style="margin-top:22px"><h3>Brevene</h3><a class="lenke stille" href="#a-neste">Legg til korrespondanse</a></div>
+  ${traad(brev({ hvem: 'TE', gjelder: 1, meta: 'Sendt 10. sep. 2026 · <b>gjeldende krav</b>, venter på svar', tittel: 'Krav om fristforlengelse', tekst: '20 dager' }))}`, `
+  <div class="panel"><h3>Kravet og svaret</h3><p>Totalentreprenøren krever 20 dager.</p><p>Byggherren har ikke svart på dette kravet.</p></div>`));
+
+const aGlemt = () => ramme({ part: 'totalentreprenøren' }, flate(`
+  <h2>${LISTETITTEL}</h2><p class="ingress">3 av 4 er lagt til.</p>
+  <ol class="liste">${linje({ ...TE1, hoeyre: gjort })}
+  ${linje({ dato: '3. sep. 2026', hva: 'Varsel om fristforlengelse', fil: 'Varsel om forsinkelse.eml', art: 'neste', hoeyre: '<a class="knapp" href="#a-glemt">Fyll ut</a>', grunn: 'Sendt før brev som alt er lagt til. Byggherrens svar i saken står som de er.' })}
+  ${linje({ ...TE2, hoeyre: gjort })}${linje({ ...TE3, hoeyre: gjort })}</ol>${leggTil}`, `
+  <div class="panel"><h3>Et brev som ble glemt</h3><p>Varselet står i saken med datoen 3. september 2026 etter at du har lagt det til.</p><p>Byggherren ser det og kan ta stilling til det i et nytt svar.</p></div>`));
+
+/* B */
+const bSkjema = (dato, fil, ekstra = '') => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
+  <h2>Legg til korrespondanse</h2>
+  <p class="ingress">Dokumentet legges til slik det er. Innholdet vurderes ikke.</p>
+  <div class="melding" style="margin-top:20px"><div><b>Begynn med det eldste</b>Har du flere brev å legge til, tar du dem i rekkefølgen de ble sendt. Rekkefølgen kan avgjøre om saken viser enighet.</div></div>
+  <div class="felt"><span class="etikett">Hvem sendte det?</span><div class="rad"><span>Totalentreprenøren</span><span class="valgt">Byggherren</span></div></div>
+  <div class="felt"><label for="bd">Datoen det ble sendt</label><input class="inn dato" id="bd" value="${dato}"></div>
+  <div class="felt"><span class="etikett">Dokumentet</span><div class="filrad">${ik('fil')}${fil}</div></div>
+  <fieldset class="felt"><legend>Hva er det etter kontrakten?</legend><div class="valg en">${radio('bh', 'Dokumentasjon', false, 'For eksempel en avklaring')}${radio('bh', 'Svar', true)}</div></fieldset>${ekstra}`, `
+  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span><div class="knapper" style="margin-top:0"><a class="knapp" href="#b-nyeste">Gå videre</a><a class="lenke" href="#b-nyeste">Avbryt</a></div></div>`));
+const bNyeste = () => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
+  <div class="melding" role="status"><div><b>Svaret er lagt til.</b>Svaret på 25 dager står i saken med datoen 25. september 2026.</div></div>
+  <h2>Fristforlengelse</h2>
+  <div class="foten" style="margin-top:22px"><h3>Brevene</h3><a class="lenke stille" href="#b-eldre">Legg til korrespondanse</a></div>
+  ${traad(T.svar25B, T.krav25B, T.krav10)}`, `
+  <div class="panel"><h3>Kravet og svaret</h3><p>Partene er enige om 25 dager.</p></div>`));
+const bEldre = () => ramme({ part: 'byggherren', fane: 'Fristforlengelse' }, flate(`
+  <h2>Svar på kravet om fristforlengelse</h2>
+  <div class="kilde"><b>Legges til fra e-post sendt 15. september 2026.</b><div class="filrad">${ik('fil')}SV Krav 20 dager.eml</div></div>
+  <div class="melding"><div>Svaret er sendt før byggherrens gjeldende svar på kravet. Det blir ikke gjeldende og erstatter ikke det nyere svaret.</div></div>
+  <div class="felt"><span class="etikett">Ble det varslet uten ugrunnet opphold? <span class="dempet" style="font-weight:400;font-size:14px">pkt.${NB}33.4</span></span><div class="rad"><span>Ja</span><span class="valgt">Nei, kravet er tapt</span><span>Ikke omtalt</span></div></div>`, `
+  <div class="utkast"><span class="stempel">Utkast · ikke lagt til</span><div class="knapper" style="margin-top:0"><a class="knapp" href="#sammenligning">Legg til svaret</a><a class="lenke" href="#b-nyeste">Avbryt</a></div>
+  <div class="etter"><p>Partene står fortsatt som enige om 25 dager.</p></div></div>`));
+
+/* Sammenligningen og forløpet */
+const sammenligning = () => `<main><div class="bred"><h2>De samme brevene, to resultater</h2>
+  <p class="ingress">Byggherren legger til to svar på kravet om fristforlengelse. Svaret av 15. september sier at varselet kom for sent. Svaret av 25. september godkjenner 25 dager uten å nevne varselet.</p></div>
+  <div class="to"><section><h3>A. Det eldste først</h3><ol class="steglinje"><li>Svaret av 15. september legges til</li><li>Svaret av 25. september legges til</li></ol>${traad(T.svar25A, T.krav25A, T.svar15, T.krav10)}<div class="resultat"><b>Ingen enighet</b>Byggherrens innsigelse mot varselet står.</div></section>
+  <section><h3>B. Det nyeste først, mot rådet</h3><ol class="steglinje"><li>Svaret av 25. september legges til</li><li>Svaret av 15. september legges til</li></ol>${traad(T.svar25B, T.krav25B, T.svar15, T.krav10)}<div class="resultat"><b>Enige om 25 dager</b>Enigheten sto alt da det eldste svaret ble lagt til.</div></section></div>
+  <table class="forskjell"><thead><tr><th scope="col"></th><th scope="col">A. Liste først</th><th scope="col">B. Veiledning</th></tr></thead><tbody>
+  ${[['Hvem styrer rekkefølgen', 'Løsningen, etter datoene i lista', 'Den som legger til brevene'],
+    ['To brev samme dag', 'Løsningen spør hvilket som kom først', 'Det som legges til sist, gjelder'],
+    ['Byggherrens godkjenning', 'Neste svar på fristen venter til det forrige er godkjent', 'Det samme'],
+    ['Et brev som er glemt', 'Kan fortsatt gi et annet resultat', 'Kan fortsatt gi et annet resultat'],
+    ['Det som må bygges', 'En ny skjerm, og en liste som lagres til den er ferdig', 'En tekst i skjemaet som finnes']].map(([a, b, c]) => `<tr><th scope="row">${a}</th><td data-k="A">${b}</td><td data-k="B">${c}</td></tr>`).join('')}</tbody></table></main>`;
+
+const BANER = ['Totalentreprenøren', 'Dette står i saken', 'Byggherren', 'Byggherrens godkjenner'];
+const STEG = [
+  // id, bane, rad, tittel, tekst, art
+  ['opprett', 0, 2, 'Oppretter saken', 'Velger at partene alt har skrevet om forholdet.'],
+  ['tliste', 0, 3, 'Lister sine egne brev', 'Dato, hva det er etter kontrakten, og fil.'],
+  ['tforste', 0, 4, 'Fyller ut det eldste', 'Påberopelsen av 1. september.'],
+  ['kode', 1, 4, 'Påberopelsen og registreringsbrevet', 'Saken får nummer, og byggherren får brevet.', 'sak-hendelse'],
+  ['trest', 0, 5, 'Fyller ut resten, ett om gangen', 'Kommer tilbake til lista etter hvert skjema.'],
+  ['tkrav', 1, 5, 'Kravene av 10. og 20. september', 'Hvert krav står med datoen det ble sendt.', 'sak-hendelse'],
+  ['bliste', 2, 5, 'Lister sine egne svar', 'Kan begynne nå, før totalentreprenøren er ferdig.'],
+  ['bsvar', 2, 6, 'Fyller ut det eldste svaret', 'Er kravet ikke lagt til ennå, venter svaret på totalentreprenøren.'],
+  ['godkjenn', 3, 6, 'Godkjenner svaret', 'Eller sender det tilbake til saksbehandleren.', 'vent'],
+  ['bstaar', 1, 7, 'Svaret, med datoen det ble sendt', 'Det står som dokumentasjon til det er godkjent.', 'sak-hendelse'],
+  ['bneste', 2, 7, 'Fyller ut det neste svaret', 'Et nytt svar på fristen kan legges fram etter at det forrige er godkjent. Det godkjennes på samme måte.'],
+  ['ajour', 1, 8, 'Saken er ajour', 'Alt på begge listene er lagt til. Nye brev sendes fra løsningen.', 'slutt'],
+];
+const PILER = [['opprett', 'tliste'], ['tliste', 'tforste'], ['tforste', 'kode'], ['tforste', 'trest'], ['kode', 'bliste'], ['trest', 'tkrav'], ['bliste', 'bsvar'], ['bsvar', 'godkjenn'], ['godkjenn', 'bstaar'], ['bstaar', 'bneste'], ['bneste', 'ajour']];
+const forloep = () => `<main><div class="bred"><h2>Forløpet for A, fra saken opprettes til den er ajour</h2><p class="ingress">Hver part legger til sine egne brev. Rekkefølgen følger datoene på partens egne brev.</p></div>
+  <div class="kart" id="kart"><svg class="piler" aria-hidden="true"></svg>${BANER.map((b, i) => `<div class="bane" style="grid-column:${i + 1};grid-row:1">${b}</div>`).join('')}
+  ${STEG.map(([id, b, r, t, x, a = '']) => `<div class="boks ${a}" id="s-${id}" style="grid-column:${b + 1};grid-row:${r}"><span class="hvem2">${BANER[b]}</span><b>${t}</b>${x}</div>`).join('')}</div>
+  <section class="unntak"><h3>Når noe skjer underveis</h3>
+  ${[['To brev samme dag', 'Løsningen spør den som lister dem, hvilket som ble sendt først.'],
+    ['Et brev er glemt', 'Det kan legges til senere med datoen det ble sendt. Svar og enighet som alt står i saken, endres ikke.'],
+    ['En part avbryter', 'Lista og utkastet står til teamet kommer tilbake. Saken viser hvor mange brev som gjenstår. Det som er lagt til, står.'],
+    ['Godkjenneren sender svaret tilbake', 'Saksbehandleren retter det og legger det fram på nytt. Det neste svaret på fristen venter.'],
+    ['Totalentreprenøren mangler et krav', 'Byggherrens svar på kravet venter på lista. Byggherren kan si fra i et innlegg.'],
+    ['Bare den ene parten bruker løsningen', 'Parten kan legge til det motparten har sendt, som dokumentasjon.']].map(([a, b]) => `<div><b>${a}</b><p>${b}</p></div>`).join('')}</section></main>`;
+function tegnPiler() {
+  const k = document.getElementById('kart'); if (!k) return;
+  const o = k.getBoundingClientRect();
+  const r = (id) => { const b = document.getElementById('s-' + id).getBoundingClientRect(); return { v: b.left - o.left, h: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top, mx: b.left - o.left + b.width / 2, my: b.top - o.top + b.height / 2 }; };
+  const d = PILER.map(([fra, til]) => { const a = r(fra), b = r(til);
+    if (Math.abs(a.mx - b.mx) < 4) return `M${a.mx} ${a.b}V${b.t - 3}`;
+    if (Math.abs(a.t - b.t) < 4 && b.v > a.h) return `M${a.h} ${Math.min(a.t, b.t) + 26}H${b.v - 3}`;
+    if (b.v > a.h) return `M${a.h} ${a.t + 26}H${b.mx}V${b.t - 3}`;
+    const y = b.t - 15; return `M${a.mx} ${a.b}V${y}H${b.mx}V${b.t - 3}`; });
+  k.querySelector('svg').innerHTML = `<defs><marker id="p" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 8 4 0 8z" fill="#496057"/></marker></defs>` + d.map((x) => `<path d="${x}" fill="none" stroke="#496057" stroke-width="1.5" marker-end="url(#p)"/>`).join('');
+}
+
+const TILSTANDER = {
+  'forloep': ['Forløpet for A', forloep],
+  'sammenligning': ['A og B side om side', sammenligning],
+  'a-liste': ['A · Totalentreprenøren lister brevene', aListe],
+  'a-samme-dag': ['A · To brev samme dag', aSammeDag],
+  'a-skjema': ['A · Skjemaet for det neste på lista', aSkjema],
+  'a-neste': ['A · Tilbake på lista når skjemaet er ferdig', aNeste],
+  'a-fortsett': ['A · Totalentreprenøren kommer tilbake etter et avbrudd', aFortsett],
+  'a-bh-krav': ['A · Byggherren svarer på et krav som ikke er lagt til', aBhKravet],
+  'a-bh-liste': ['A · Byggherrens liste mens et svar er til godkjenning', aBhListe],
+  'a-ferdig': ['A · Alt er lagt til', aFerdig],
+  'a-glemt': ['A · Et brev som ble glemt', aGlemt],
+  'b-skjema': ['B · Byggherren begynner med det nyeste, mot rådet', () => bSkjema('25.09.2026', 'SV Krav 25 dager.eml')],
+  'b-nyeste': ['B · Det nyeste svaret er lagt til først', bNyeste],
+  'b-eldre': ['B · Det eldste svaret legges til etterpå', bEldre],
+};
+const velger = document.getElementById('velger');
+velger.innerHTML = Object.entries(TILSTANDER).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
+velger.onchange = () => { location.hash = velger.value; };
+function vis() {
+  const k = TILSTANDER[location.hash.slice(1)] ? location.hash.slice(1) : 'forloep';
+  velger.value = k;
+  document.getElementById('bildetekst').textContent = 'Skisse · ' + TILSTANDER[k][0];
+  document.getElementById('app').innerHTML = TILSTANDER[k][1]();
+  scrollTo(0, 0); tegnPiler();
+}
+addEventListener('hashchange', vis); addEventListener('resize', tegnPiler); document.fonts.ready.then(tegnPiler); vis();
+</script>
+</body>
+</html>
