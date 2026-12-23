@@ -257,8 +257,8 @@ GO
 GRANT EXECUTE ON koe_api.lagre_teamliste TO koe_runtime;
 GO
 
--- Kontraktsteamene i prosjektet, med siden og om aktøren står i lista for teamet, og så tilstanden
--- til lista. For en part er teamene tomme uten et aktivt medlemskap og med leserollen. For en
+-- Kontraktsteamene i prosjektet, med siden, om aktøren står i lista for teamet og om Catenda aldri
+-- har svart for det, og så tilstanden til lista. For en part er teamene tomme uten et aktivt medlemskap og med leserollen. For en
 -- godkjenner kreves ikke medlemskap (GFK-U9). `alder_sekunder` er alderen på det eldste svaret, og
 -- NULL til alle teamene har svart. Et team uten svar regnes fra da driften registrerte det.
 CREATE PROCEDURE koe_api.teamtilhoerighet
@@ -291,7 +291,9 @@ BEGIN
   SELECT t.team_id AS team, t.contract_role AS side,
          CAST(CASE WHEN EXISTS (SELECT 1 FROM koe.teammedlem m JOIN @subjekt s ON s.subjekt = m.subjekt
                                  WHERE m.prosjekt_id = t.internal_project_id AND m.team_id = t.team_id)
-                   THEN 1 ELSE 0 END AS bit) AS er_medlem
+                   THEN 1 ELSE 0 END AS bit) AS er_medlem,
+         CAST(CASE WHEN EXISTS (SELECT 1 FROM koe.team_uten_svar(@prosjekt) u WHERE u.team_id = t.team_id)
+                   THEN 1 ELSE 0 END AS bit) AS uten_svar
     FROM koe.catenda_contract_teams t
    CROSS APPLY koe_sikkerhet.koblet_prosjekt(t.internal_project_id) p
    WHERE t.internal_project_id = @prosjekt

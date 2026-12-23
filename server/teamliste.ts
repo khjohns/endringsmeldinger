@@ -155,8 +155,10 @@ interface Tilstand {
 }
 
 interface Lest {
-  team: Record<Rolle, Set<string>>;
+  team: Kontraktsteam;
   treff: [Rolle, string][];
+  /** Sidene med et team Catenda aldri har svart for. */
+  utenSvar: Set<Rolle>;
   /** Alderen på det eldste svaret, eller `null` når lista ikke er hentet for koblingen. */
   alder: number | null;
   forsoekt: number | null;
@@ -171,14 +173,15 @@ async function les(db: Pool, aktor: string, prosjekt: string, godkjenner: boolea
     .input('godkjenner', sql.Bit, godkjenner)
     .execute('koe_api.teamtilhoerighet');
   const [rader, [tilstand]] = svar.recordsets as unknown as [
-    { team: string; side: Rolle; er_medlem: boolean }[],
+    { team: string; side: Rolle; er_medlem: boolean; uten_svar: boolean }[],
     Tilstand[],
   ];
-  const team: Lest['team'] = { TE: new Set(), BH: new Set() };
+  const team: Record<Rolle, Set<string>> = { TE: new Set(), BH: new Set() };
   for (const rad of rader) team[rad.side].add(rad.team);
   return {
     team,
     treff: rader.filter((r) => r.er_medlem).map((r) => [r.side, r.team]),
+    utenSvar: new Set(rader.filter((r) => r.uten_svar).map((r) => r.side)),
     alder: tilstand?.alder_sekunder ?? null,
     forsoekt: tilstand?.forsoekt_sekunder ?? null,
     feilet: tilstand?.feilet ?? false,
@@ -198,7 +201,8 @@ const aldersvarsel = lagAldersvarsel('Lista over teamene fra Catenda er utdatert
  * `endelig` hentes lista alltid når aktøren ikke står i den, fordi kalleren ikke prøver igjen.
  *
  * @throws TeamtilhoerighetUkjent når lista er eldre enn 72 timer eller aldri er hentet, og når en
- * part ikke står i den og Catenda ikke svarte for alle teamene
+ * part ikke står i den og Catenda ikke svarte for alle teamene. For en godkjenner gjelder det
+ * siste et team for totalentreprenøren Catenda aldri har svart for
  */
 export async function teamtilhoerighet(
   db: Pool,
@@ -206,7 +210,7 @@ export async function teamtilhoerighet(
   aktor: string,
   kobling: Kobling,
   { godkjenner = false, endelig = false }: { godkjenner?: boolean; endelig?: boolean } = {}
-): Promise<{ team: Kontraktsteam; treff: [Rolle, string][] }> {
+): Promise<Pick<Lest, 'team' | 'treff'>> {
   const { prosjekt } = kobling;
   let lest = await les(db, aktor, prosjekt, godkjenner);
   const alle = [...lest.team.TE, ...lest.team.BH];
@@ -226,8 +230,10 @@ export async function teamtilhoerighet(
   }
   if (lest.alder !== null) aldersvarsel(prosjekt, lest.alder, VARSEL_OM_ALDER_S);
   if (forGammel(lest)) throw new TeamtilhoerighetUkjent(lest.alder !== null);
-  if (!godkjenner && !lest.treff.length && (!hentet || lest.feilet))
-    throw new TeamtilhoerighetUkjent(false);
+  const ukjent = godkjenner
+    ? lest.utenSvar.has('TE') && !lest.treff.some(([side]) => side === 'TE')
+    : !lest.treff.length && (!hentet || lest.feilet);
+  if (ukjent) throw new TeamtilhoerighetUkjent(false);
   return lest;
 }
 

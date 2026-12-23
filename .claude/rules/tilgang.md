@@ -76,7 +76,7 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   bort pakkene i et prosjekt der aktøren er i et TE-team. `koe_api.godkjenner_i_pakken`
   kjører som samme bruker, så en pakke som er lukket, vises som lukket for godkjenneren. TE-teamene
   leses fra lista med `koe_api.teamtilhoerighet` og `@godkjenner`, også med leserollen og uten
-  medlemskap i prosjektet.
+  medlemskap i prosjektet. Har Catenda aldri svart for et av dem, gir inngangen 503.
 - **Serverstemplede felt.** En kommando har ingen aktør, ID eller tidspunkt.
   Kroppen avvises med ukjente felt, og kjernens skjema avviser ukjente felt i
   kommandoen. Aktøren er `app_users.id` fra sesjonen.

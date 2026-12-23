@@ -444,6 +444,43 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
       await femMinutterSenere();
       expect(await hindring(o.utenfor)).toBe('te_team');
     });
+
+    // /code-review av #3416: uten svar for teamet vet ikke løsningen om godkjenneren er i det.
+    it.each(['TE', 'BH'] as const)(
+      'TL-12: et nytt %s-team Catenda aldri har svart for, stenger for godkjenneren bare når det er TE-teamet',
+      async (side) => {
+        const nytt = catendaId(randomUUID())!;
+        svar[nytt] = new CatendaUtilgjengelig('Catenda svarte ikke');
+        await etter(60);
+        await settInn(() => o.datalag.base.pool.request(), 'catenda_contract_teams', {
+          internal_project_id: o.prosjekt.id,
+          team_id: nytt,
+          contract_role: side,
+        });
+        try {
+          for (const godkjenner of [o.utenTeam, o.bh])
+            if (side === 'BH') expect(await hindring(godkjenner)).toBeNull();
+            else
+              await expect(hindring(godkjenner)).rejects.toMatchObject({
+                message: expect.stringContaining('Catenda svarer ikke'),
+              });
+          expect(await hindring(o.te)).toBe('te_team');
+          svar[nytt] = [o.utenTeam.subjekt];
+          await femMinutterSenere();
+          svar[nytt] = new CatendaUtilgjengelig('Catenda svarte ikke');
+          await femMinutterSenere();
+          expect(await hindring(o.utenTeam)).toBe(side === 'TE' ? 'te_team' : null);
+        } finally {
+          await eier()
+            .input('t', nytt)
+            .query(
+              `DELETE koe.teammedlem WHERE prosjekt_id = @p AND team_id = @t;
+               DELETE koe.teamliste WHERE prosjekt_id = @p AND team_id = @t;
+               DELETE koe.catenda_contract_teams WHERE internal_project_id = @p AND team_id = @t;`
+            );
+        }
+      }
+    );
   });
 
   describe('hentingen', () => {
