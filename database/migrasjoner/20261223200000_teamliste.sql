@@ -276,7 +276,8 @@ BEGIN
     THROW 51422, N'Det må sies om oppslaget gjelder en godkjenner', 1;
   DECLARE @subjekt TABLE (subjekt nvarchar(400) NOT NULL PRIMARY KEY);
   INSERT @subjekt (subjekt)
-  SELECT subject FROM koe.app_identities WHERE user_id = @aktor AND provider = N'catenda'
+  SELECT subject FROM koe.app_identities
+   WHERE user_id = @aktor AND provider = N'catenda' AND issuer = N'https://api.catenda.com'
   UNION
   SELECT catenda_subject FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor);
 
