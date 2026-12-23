@@ -47856,6 +47856,91 @@ tekst = '''
 Som A, men bare når ingen saker er åpne.'''
 
 [[gruppe.vedtak]]
+id = "DL-U21"
+dato = 2026-12-23
+hvem = "oppdragsgiver"
+kilde = ["#3282"]
+klasse = "vedtak"
+beslutningsdel = "punkt 3, at lista hentes hvert 5. minutt, og at løsningen spør Catenda med en gang når personen ikke står i den, og at et slettet team regnes som tomt"
+sporsmal = '''
+Stilt i tekst av orkestratoren 23.12, etter at oppdragsgiver selv hadde pekt på modellen, ordrett: «La oss tenke en gang til. Hvor ofte synkes det mot Catenda? Hvis Catenda svarer ikke, kommer neppe brukere heller inn på Catenda. Team kan da ikke endres der. Hvis løsningen synker ofte, er det i realiteten bare et lite smutthull for at en person endrer team, uten at løsningen får det med seg». Spørsmålet ordrett ([8006231942](https://github.com/khjohns/endringsmeldinger/issues/3282#issuecomment-8006231942)):
+
+Du har rett, og det peker på en feil i selve modellen. Jeg antok at det løsningen vet om teamene, blir eldre og mer usikkert mens Catenda er nede. Det blir det ikke: Når ingen kommer inn i Catenda, kan ingen endre team der heller.
+
+**Slik er det i dag (lest i koden):**
+- **Medlemslista** hentes på nytt når den er eldre enn 15 minutter og noen bruker løsningen. Den lagres.
+- **Teamene** hentes ikke jevnlig og lagres ikke. Løsningen spør Catenda hver gang noen åpner eller sender noe. Derfor stopper alt når Catenda ikke svarer.
+
+**Ny anbefaling:** Løsningen henter teamene hvert 5. minutt i bakgrunnen og bruker alltid den siste lista. Da trenger vi ingen egen ordning for når Catenda er nede. Hullet blir det du beskriver: høyst fem minutter.
+
+**Dette faller bort:** unntaket for å godta og trekke, regelen for intern godkjenning, sperren for notater og utkast, funksjonen for å stenge en person, og spørsmål 3. Saker kan også åpnes raskere, fordi løsningen slipper å spørre Catenda hver gang. Dette ligger dessuten nærmere det dere alt har vedtatt: DL-U17 punkt 8 sier at alle fortsatt kan handle når synkroniseringen feiler.
+
+**Hvorfor vi fortsatt trenger en grense:** Catenda kan være oppe for alle andre, men ikke svare løsningen, for eksempel ved en nettverksfeil eller et utløpt passord. Da kan team endres uten at vi ser det. Driften varsles med en gang, og grensen på 72 timer står som siste sikring.
+
+**Vedtaksteksten blir kortere:**
+
+> 1. Løsningen henter jevnlig fra Catenda hvem som er i totalentreprenørens og byggherrens team, og bruker den siste lista den har fått. Det gjelder også når Catenda ikke svarer eller avviser oppslaget. Partene kan da gjøre det samme som ellers.
+> 2. Er den siste lista eldre enn 72 timer, vises ingenting, og ingenting kan sendes.
+> 3. Driften varsles når lista ikke kan hentes.
+> 4. Ellers gjelder DL-U17, også punkt 6, 8, 9 og 10.
+
+**Det du sier ja til:**
+- **En som fjernes fra et team, kan ha tilgang i inntil fem minutter til, også når alt virker.** I dag stoppes personen ved neste handling. Det er det sterkeste argumentet imot.
+- En som legges til, slipper å vente: Står ikke personen i lista, spør løsningen Catenda med en gang.
+
+**Det løser ikke:** Innloggingen går fortsatt gjennom Catenda. Den som ikke har brukt løsningen på 24 timer, kommer ikke inn mens Catenda er nede.
+
+**Kostnaden:** en tabell for teamene, en jobb i bakgrunnen og en egen sikkerhetsgjennomgang. Jeg vet ikke om Catenda begrenser hvor mange oppslag vi kan gjøre. Det sjekkes først, og kan endre de fem minuttene.
+
+Sier du ja, skriver økta om #3399 og lar Codex prøve modellen uten å få vite anbefalingen. Finner den noe som endrer innholdet, kommer jeg tilbake til deg. Ellers merger jeg.
+
+Er den nye modellen og vedtaksteksten riktig, også at en som fjernes, kan ha tilgang i inntil fem minutter, og kan jeg merge #3399 når den er skrevet om og CI er grønn?
+
+**Oppfølgingen samme dag, ordrett slik orkestratoren stilte den:**
+
+> **1. Noen fjerner løsningen fra Catenda-prosjektet med vilje.** A: Driften får en ny funksjon som stenger hele prosjektet. B (anbefalt): Ingen ny funksjon. Driften varsles med en gang. Et utløpt passord fornyes, og lista er oppdatert fem minutter etter. Er løsningen fjernet med vilje, kan driften gjøre kontrakten inaktiv. Det finnes i dag, og da kan ingen sende noe. De kan fortsatt lese i inntil 72 timer. C (Codex): Alt stenges med en gang når Catenda avviser oppslaget.
+>
+> **2. Et team er slettet i Catenda.** A (anbefalt): Teamet regnes som tomt når Catenda svarer at det ikke finnes, og de andre teamene kan hentes. Medlemmene mister tilgangen, og de andre fortsetter. B: Alle stoppes etter 72 timer, til driften får lov til å fjerne et slettet team.
+>
+> **Skal de med leserolle også stenges ute når lista er eldre enn 72 timer?** Vedtaksteksten sier «vises ingenting», uten unntak. Leserollen gis i løsningen og avhenger ikke av teamene i Catenda. A (anbefalt): Nei. De kan lese som før. En leser kan da se saken i en periode der partene ikke kan. B: Ja. Alle stenges ute.'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 23.12, ordrett: «Ja - men er såpass med anslag kostnadsdrivende i Azure? Se bicep konfigurasjon» ([8006231942](https://github.com/khjohns/endringsmeldinger/issues/3282#issuecomment-8006231942)). Orkestratoren kontrollerte `infra/main.bicep` og svarte nei. På oppfølgingen svarte oppdragsgiver samme dag, ordrett: «1B 2A» og «Leserolle A». Svaret erstatter svaret på det første spørsmålet samme dag, som ordrett var «Catenda: B» ([8000609025](https://github.com/khjohns/endringsmeldinger/issues/3282#issuecomment-8000609025)) og aldri ble merget. Alternativene der er ført under med navnene «#3282 A» til «#3282 D».'''
+forhold = [{ art = "presiserer", vedtak = "dl-u17" }, { art = "snevrer inn", vedtak = "dl-u17" }]
+folge = '''
+**Presiserer:** DL-U17 punkt 1, siste setning: Teamet er bekreftet når personen står i den siste lista, og den ikke er eldre enn 72 timer. **Snevrer inn:** DL-U17 punkt 8, som lar alle handle når synkroniseringen feiler, uten en grense. For lista over teamene er grensen 72 timer. Hvor gammel medlemslisten kan bli, hører til B-09. **Står:** DL-U17 punkt 6: En som er fjernet, mister retten når løsningen har lagret endringen. DL-U17 punkt 7, 9 og 10. DL-U4: Siden må være entydig, og teamet føres når det er entydig, begge etter lista. **Beslutningsdel:** Lista hentes hvert 5. minutt. Grensen Catenda har for antall oppslag, er ikke kjent og kan endre tallet. Står ikke personen i den, spør løsningen Catenda med en gang. Svarer Catenda at et team ikke finnes, og de andre teamene kan hentes, regnes teamet som tomt: Medlemmene mister tilgangen, og de andre fortsetter (svar 2A). Oppdragsgiver har bekreftet at en som fjernes, kan ha tilgang i inntil fem minutter til, også når alt virker. **Avviser Catenda oppslaget fordi løsningen med vilje er fjernet fra Catenda-prosjektet,** gjelder punkt 1 og 2 som ellers (svar 1B). DL-U20 står: Driften gjør kontrakten inaktiv når begge partene har bekreftet det skriftlig. **Leserollen:** Punkt 2 gjelder partene. Leserollen følger ikke lista og leser også når den er eldre enn 72 timer (svar «Leserolle A»). **Lest ut av svaret, og ikke oppdragsgivers ord:** (a) Svarer Catenda bare for noen av teamene, gjelder svaret for dem straks, så en som er fjernet, mister tilgangen (DL-U17 punkt 6). For de andre teamene gjelder det forrige svaret, og lista er like gammel som det eldste svaret. (b) En som bytter side eller team, står i det gamle teamet til lista er hentet på nytt, også for notatene og utkastene. (c) Personen må fortsatt være medlem av prosjektet i medlemslisten løsningen har lagret. (d) Innsnevringen av DL-U17 punkt 8. **Det første spørsmålet:** A–D gjaldt en egen ordning for når Catenda ikke svarer, og falt bort med modellen. Når Catenda ikke svarer, gir den nye modellen samme virkning som «#3282 C»: Alt kan sendes. [Tabellen og tegningen](../vedtaksregister/vurdering-naar-catenda-ikke-svarer-2026-12-23.md) viser hvem som har tilgang når. Vedtaksteksten gjelder ved motstrid. Bygges i #3282.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+tekst = '''
+1. Løsningen henter jevnlig fra Catenda hvem som er i totalentreprenørens og byggherrens team, og bruker den siste lista den har fått. Det gjelder også når Catenda ikke svarer eller avviser oppslaget. Partene kan da gjøre det samme som ellers. 2. Er den siste lista eldre enn 72 timer, vises ingenting, og ingenting kan sendes. 3. Driften varsles når lista ikke kan hentes. 4. Ellers gjelder DL-U17, også punkt 6, 8, 9 og 10.'''
+anbefalt = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "#3282 A"
+tekst = '''
+Ingenting, som i dag. Koster: En part med frist samme dag må varsle på annen måte, for eksempel e-post, og legge det til etterpå.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "#3282 B"
+tekst = '''
+Bruker den sist kjente siden i inntil 72 timer. Partene kan lese og sende varsler, krav og svar, men ikke aksept, trekk eller endringsordre. Koster: En som nettopp er fjernet, kan i den tiden lese nye brev og sende et varsel for sin gamle side.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "#3282 C"
+tekst = '''
+Som B, men alt kan sendes. Koster: En som nettopp er fjernet, kan også binde parten, for eksempel med en aksept.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "#3282 D"
+tekst = '''
+Bare lesing. Koster: Fristen kan fortsatt gå tapt.'''
+forkastet = true
+
+[[gruppe.vedtak]]
 id = "EO-U70"
 dato = 2026-12-22
 hvem = "oppdragsgiver"

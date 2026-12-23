@@ -516,7 +516,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
             'avviser et prosjekt uten board og fryser boardet i jobben (KT-U4)',
           ],
           'koe_api.registrer_behandling': [
-            2,
+            1,
             'boardet for kommentaren, som også kan være boardet i topickoblingen (#972 punkt 8)',
           ],
           'koe_drift.registrer_prosjekt': [1, 'gir driften boardet som ble lagret'],

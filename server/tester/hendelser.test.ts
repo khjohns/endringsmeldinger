@@ -30,6 +30,7 @@ import {
 import {
   CommitIkkeSendt,
   FristUtloept,
+  sql,
   TransaksjonAvbrutt,
   transaksjon,
   type Forbindelse,
@@ -45,7 +46,7 @@ import {
 } from '../hendelser.ts';
 import { lesJournal } from '../lager.ts';
 import { FORSOEK_VED_UAVKLART, hentemerke, synkroniserMedlemskap } from '../medlemskap.ts';
-import { basensKlokkeEtter, nyeHentemerker } from './sqlserver_migrert.ts';
+import { avvisning, basensKlokkeEtter, nyeHentemerker } from './sqlserver_migrert.ts';
 import { mottaHendelse } from '../webhook.ts';
 import { catendaFra, lagOppsett, rydd, somJobbkjoerer, type Oppsett } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
@@ -145,7 +146,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     );
     for (const { id } of recordset)
       await registrerBehandling(avh.datalag, { id } as Innkommende, {
-        utfall: 'feilet',
+        utfall: 'avvist',
         melding: 'Uten utfall da testen var ferdig',
       });
   });
@@ -242,6 +243,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
         { id, steg }
       )
     ).recordset[0].antall;
+  const uventedeForsoek = async (id: string) =>
+    (
+      await somEier<{ melding: string }>(
+        'SELECT melding FROM koe.innkommende_forsoek WHERE innkommende_hendelse_id = @id AND uventet = 1',
+        { id }
+      )
+    ).recordset;
   /** Løkka `timer` timer fram, forbi ventetiden etter forsøkene så langt. */
   const senere = (timer: number, fra = avh): Jobbavhengigheter => ({
     ...fra,
@@ -867,7 +875,46 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
   });
 
-  it('#1009: TransaksjonAvbrutt etter en feil fra basen som ikke går over (547), gir utfallet feilet', async () => {
+  /**
+   * Parameteren har et annet navn i basen enn i kallet, som når basen er migrert og den gamle
+   * versjonen fortsatt kjører. Gir funksjonen som setter prosedyren tilbake.
+   */
+  const nyParameter = async (prosedyre: string, parameter: string) => {
+    const { definisjon } = (
+      await somEier<{ definisjon: string }>(
+        'SELECT definition AS definisjon FROM sys.sql_modules WHERE object_id = OBJECT_ID(@p)',
+        { p: prosedyre }
+      )
+    ).recordset[0];
+    const endre = (tekst: string) =>
+      o.datalag.base.pool
+        .request()
+        .batch(tekst.replace(/CREATE\s+(OR\s+ALTER\s+)?PROCEDURE/i, 'ALTER PROCEDURE'));
+    await endre(definisjon.replaceAll(parameter, `${parameter}_ny`));
+    return () => endre(definisjon);
+  };
+
+  // Kilde: forventet resultat 1 og 4 i #3407.
+  it('#3407: avviser basen kallet fordi prosedyren er endret, blir topicen en sak når versjonen passer, og andre hendelser behandles imens', async () => {
+    const [topic, fraBh] = [randomUUID(), randomUUID()];
+    const id = await motta(kropp(topic));
+    const andre = await motta(kropp(fraBh, { type: 'Endringsordre' }));
+    const settTilbake = await nyParameter('koe_api.catenda_identitet', '@navn');
+    try {
+      while (await behandleEnHendelse(avh));
+      expect(await utfallFor(id)).toEqual([]);
+      expect(await utfallFor(andre)).toEqual([
+        expect.objectContaining({ utfall: 'sakstype_ikke_stoettet' }),
+      ]);
+    } finally {
+      await settTilbake();
+    }
+    expect(await behandleEnHendelse(senere(1))).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+  });
+
+  it('#1009 og #3407: TransaksjonAvbrutt etter en feil fra basen som ikke går over (547), lagres som et uventet forsøk og gir ikke noe utfall', async () => {
     const topic = randomUUID();
     const id = await motta(kropp(topic));
     const avbrutt = {
@@ -880,8 +927,154 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       },
     };
     expect(await behandleEnHendelse(avbrutt)).toBe(true);
+    expect(await utfallFor(id)).toEqual([]);
+    expect(await uventedeForsoek(id)).toEqual([{ melding: 'Uventet feil i behandlingen' }]);
+  });
+
+  /** Så mange uventede feil før hendelsen får utfallet `feilet`, som for en levering (#1791). */
+  const FORSOEK = 24;
+  /** Oppslaget av topicen feiler uventet, som en feil i vår egen kode. */
+  const medFeil = (iLoggen: unknown[] = []): Jobbavhengigheter => ({
+    ...avh,
+    innboks: {
+      ...innboks,
+      topic: async () => {
+        throw new TypeError('Rystelser fra spuntingen');
+      },
+    },
+    logg: { ...logg, error: (...linje: unknown[]) => void iLoggen.push(...linje) },
+  });
+  /** Prøver til hendelsen har utfallet `feilet`. */
+  const brukOppForsoekene = async (id: string, iLoggen: unknown[] = []) => {
+    for (let i = 1; i < FORSOEK; i++) {
+      expect(await behandleEnHendelse(senere(i, medFeil(iLoggen)))).toBe(true);
+      expect(await utfallFor(id)).toEqual([]);
+    }
+    expect(iLoggen).toEqual([]);
+    expect(await behandleEnHendelse(senere(FORSOEK, medFeil(iLoggen)))).toBe(true);
     expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'feilet' })]);
-    expect(await forsoekFor(id)).toBe(0);
+  };
+  const startPaaNytt = (id: string) =>
+    o.datalag.base.pool
+      .request()
+      .input('innkommende_hendelse_id', id)
+      .execute('koe_api.start_innkommende_paa_nytt');
+  const IKKE_FEILET = 54004;
+
+  // Kilde: forventet resultat 2 i #3407, og svar A 11.11 i #1791 om antallet.
+  it('#3407: en uventet feil som varer, gir utfallet feilet ved forsøk 24 og en feil i loggen, og prøves ikke igjen', async () => {
+    const id = await motta(kropp(randomUUID()));
+    const iLoggen: unknown[] = [];
+    await brukOppForsoekene(id, iLoggen);
+    expect(iLoggen).toHaveLength(1);
+    expect(JSON.stringify(iLoggen)).toContain('har brukt opp forsøkene og venter på driften');
+    expect(JSON.stringify(iLoggen)).not.toContain('Rystelser');
+    expect(await uventedeForsoek(id)).toHaveLength(FORSOEK - 1);
+    expect(await behandleEnHendelse(senere(100))).toBe(false);
+  });
+
+  // Kilde: forventet resultat 2 i #3407. Et avbrudd i Catenda er ikke en uventet feil.
+  it('#3407: forsøk der Catenda var nede, teller ikke mot de 24', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    const nede = {
+      ...avh,
+      innboks: {
+        ...innboks,
+        topic: async () => {
+          throw new CatendaUtilgjengelig('nede');
+        },
+      },
+    };
+    for (let i = 1; i <= FORSOEK; i++) expect(await behandleEnHendelse(senere(i, nede))).toBe(true);
+    expect(await behandleEnHendelse(senere(FORSOEK + 1, medFeil()))).toBe(true);
+    expect(await utfallFor(id)).toEqual([]);
+    expect(await behandleEnHendelse(senere(FORSOEK + 2))).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+  });
+
+  // Kilde: forventet resultat 3 i #3407.
+  it('#3407: driften starter en hendelse med utfallet feilet på nytt, og topicen får én sak', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    expect(await avvisning(startPaaNytt(id))).toBe(IKKE_FEILET);
+    await brukOppForsoekene(id);
+    // To starter samtidig gir én: den andre venter på låsen til den første er lagret.
+    const foerste = new sql.Transaction(o.datalag.base.pool);
+    await foerste.begin();
+    await foerste
+      .request()
+      .input('innkommende_hendelse_id', id)
+      .execute('koe_api.start_innkommende_paa_nytt');
+    const andre = avvisning(startPaaNytt(id));
+    await expect
+      .poll(async () => {
+        const svar = await somEier<{ antall: number }>(
+          `SELECT COUNT(*) AS antall FROM sys.dm_exec_requests
+            WHERE database_id = DB_ID() AND blocking_session_id <> 0`,
+          {}
+        );
+        return svar.recordset[0].antall;
+      })
+      .toBe(1);
+    await foerste.commit();
+    expect(await andre).toBe(IKKE_FEILET);
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    expect(await behandleEnHendelse(senere(100))).toBe(false);
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+    expect(await avvisning(startPaaNytt(id))).toBe(IKKE_FEILET);
+  });
+
+  it('#3407: feiler hendelsen også etter en ny start, kan driften starte den igjen, med ID-en til den gamle eller den nye raden', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    const nyeste = async () =>
+      (
+        await somEier<{ id: string }>(
+          'SELECT CONVERT(nvarchar(20), MAX(id)) AS id FROM koe.innkommende_hendelse',
+          {}
+        )
+      ).recordset[0].id;
+    await brukOppForsoekene(id);
+    await startPaaNytt(id);
+    const andre = await nyeste();
+    await brukOppForsoekene(andre);
+    await startPaaNytt(andre);
+    const tredje = await nyeste();
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    expect(await utfallFor(tredje)).toEqual([expect.objectContaining({ utfall: 'sak_opprettet' })]);
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+  });
+
+  // Kilde: forventet resultat 3 i #3407. Saken er lagret, men utfallet lar seg ikke registrere.
+  it('#3407: er saken lagret før forsøkene ble brukt opp, finner en ny start den i kvitteringen', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    await somEier(
+      `ALTER TABLE koe.innkommende_behandling WITH NOCHECK
+         ADD CONSTRAINT proeve_uten_sak CHECK (utfall <> N'sak_opprettet')`,
+      {}
+    );
+    try {
+      for (let i = 1; i <= FORSOEK; i++) expect(await behandleEnHendelse(senere(i))).toBe(true);
+      expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'feilet' })]);
+      expect(await sakerForTopic(topic)).toHaveLength(1);
+    } finally {
+      await somEier('ALTER TABLE koe.innkommende_behandling DROP CONSTRAINT proeve_uten_sak', {});
+    }
+    while (await skrivEnKommentar(avh));
+    expect(kommentarerPaa(topic)).toEqual([]);
+    await startPaaNytt(id);
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    const { recordset } = await somEier<{ utfall: string; sak_id: string }>(
+      `SELECT b.utfall, b.sak_id FROM koe.innkommende_behandling b
+         JOIN koe.innkommende_hendelse i ON i.id = b.innkommende_hendelse_id
+        WHERE i.opprinnelig_id = @id`,
+      { id }
+    );
+    const saker = await sakerForTopic(topic);
+    expect(saker).toHaveLength(1);
+    expect(recordset).toEqual([{ utfall: 'sak_opprettet', sak_id: saker[0].sak_id }]);
   });
 
   /**
@@ -1038,6 +1231,113 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
       TEGNKOMMENTAR,
       expect.stringMatching(SAKEN_ER_OPPRETTET),
     ]);
+  });
+
+  // Kilde: svar A 23.12 i #3407, med teksten.
+  it('#3407: når forsøkene er brukt opp, får topicen én kommentar om at saken ikke er opprettet, og kommentaren om saken etter en ny start', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    expect(await behandleEnHendelse(senere(1, medFeil()))).toBe(true);
+    await skrivKommentarene();
+    expect(kommentarerPaa(topic)).toEqual([]);
+    for (let i = 2; i <= FORSOEK; i++) await behandleEnHendelse(senere(i, medFeil()));
+    await skrivKommentarene();
+    await skrivKommentarene();
+    const teknisk =
+      '**Saken er ikke opprettet i Termino**\nDet skyldes en teknisk feil. ' +
+      'Totalentreprenøren kan opprette saken i Termino. ' +
+      'Denne saken i Catenda er ikke et varsel eller krav i Termino.';
+    expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([teknisk]);
+    expect(await kvitteringFor(id)).toHaveLength(1);
+    await startPaaNytt(id);
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    await skrivKommentarene();
+    expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
+      teknisk,
+      expect.stringMatching(SAKEN_ER_OPPRETTET),
+    ]);
+  });
+
+  it('#3407: gir en ny start saken før kommentaren om den tekniske feilen er skrevet, skrives bare kommentaren om saken', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    await brukOppForsoekene(id);
+    await startPaaNytt(id);
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    await skrivKommentarene();
+    expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
+      expect.stringMatching(SAKEN_ER_OPPRETTET),
+    ]);
+  });
+
+  // Kilde: KT-U12 punkt 4. To kjørere samtidig, som under et revisjonsbytte (Codex-reviewet av #3408).
+  it('#3407: lagrer en annen kjører feilet mens saken opprettes, får topicen likevel kommentaren med lenken til saken', async () => {
+    const topic = randomUUID();
+    const id = await motta(kropp(topic));
+    for (let i = 1; i < FORSOEK; i++) await behandleEnHendelse(senere(i, medFeil()));
+    const samtidig = {
+      ...avh,
+      innboks: {
+        ...innboks,
+        medlemmer: async (p: string) => {
+          await registrerBehandling(avh.datalag, { id } as Innkommende, { utfall: 'feilet' });
+          return innboks.medlemmer(p);
+        },
+      },
+    };
+    expect(await behandleEnHendelse(senere(FORSOEK, samtidig))).toBe(true);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'feilet' })]);
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+    expect(await behandleEnHendelse(avh)).toBe(true);
+    expect(await behandleEnHendelse(senere(100))).toBe(false);
+    await skrivKommentarene();
+    expect(await sakerForTopic(topic)).toHaveLength(1);
+    expect(kommentarerPaa(topic).map((k) => k.tekst)).toEqual([
+      expect.stringMatching(SAKEN_ER_OPPRETTET),
+    ]);
+  });
+
+  // Kilde: svar A 23.12 i #3407 gjelder en topic som ikke ble en sak.
+  it.each<[string, (topic: string) => Promise<string>]>([
+    [
+      'topicen alt har en sak, også når topicboardet er byttet',
+      async (topic) => {
+        expect((await behandleKropp(kropp(topic))).utfall).toBe('sak_opprettet');
+        const id = await motta(kropp(topic));
+        const settBoard = (b: string) =>
+          somEier(
+            'UPDATE koe.catenda_project_configs SET topic_board_id = @b WHERE internal_project_id = @p',
+            { b, p: o.prosjekt.id }
+          );
+        await settBoard(randomUUID());
+        try {
+          await brukOppForsoekene(id);
+        } finally {
+          await settBoard(board);
+        }
+        return id;
+      },
+    ],
+    [
+      'hendelsen er en endring av en topic som ikke skal behandles',
+      async (topic) => {
+        const id = await motta(kropp(topic), 'issue.modified');
+        const settTilbake = await nyParameter('koe_api.tittel_avvist_for_topic', '@prosjekt_id');
+        try {
+          for (let i = 1; i <= FORSOEK; i++) await behandleEnHendelse(senere(i));
+        } finally {
+          await settTilbake();
+        }
+        return id;
+      },
+    ],
+  ])('#3407: utfallet feilet gir ingen kommentar når %s', async (_, feilet) => {
+    const topic = randomUUID();
+    const id = await feilet(topic);
+    expect(await utfallFor(id)).toEqual([expect.objectContaining({ utfall: 'feilet' })]);
+    await skrivKommentarene();
+    expect(await kvitteringFor(id)).toEqual([]);
+    expect(kommentarerPaa(topic).filter((k) => k.tekst.includes('teknisk feil'))).toEqual([]);
   });
 
   it('#1138: er tittelen rettet og saken opprettet før kommentaren om tegnene er skrevet, skrives bare kommentaren om saken', async () => {

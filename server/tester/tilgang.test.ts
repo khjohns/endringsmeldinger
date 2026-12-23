@@ -898,6 +898,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'koe_api.registrer_brevkommentar_forsoek',
         'koe_api.registrer_innkommende_forsoek',
         'koe_api.registrer_jobbfeil',
+        'koe_api.start_innkommende_paa_nytt',
         'koe_api.start_jobb_paa_nytt',
         'koe_api.tittel_avvist_for_topic',
         'koe_api.topicens_prosjekt',
