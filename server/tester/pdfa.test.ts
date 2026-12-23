@@ -1,5 +1,5 @@
 /**
- * Identiteten, fargeprofilen, språket og tittelen i PDF-en av brevet (#3318, #3333). Nivået kontrolleres av
+ * Identiteten, fargeprofilen, språket og tittelen i PDF-en av brevet (#3318, #3332). Nivået kontrolleres av
  * `verapdf.test.ts`.
  */
 
@@ -41,8 +41,8 @@ describe('merkingen av brevet som PDF/A (#3318)', () => {
   });
 });
 
-// Kilde: resultat 1 i #3333, og ISO 32000-1, 14.9.2 om `Lang` og tabell 150 om `DisplayDocTitle`.
-describe('språket og tittelen i PDF-en (#3333)', () => {
+// Kilde: #3332, og ISO 32000-1, 14.9.2 om `Lang` og tabell 150 om `DisplayDocTitle`.
+describe('språket og tittelen i PDF-en (#3332)', () => {
   const lest = async (brevtittel: string | undefined) => {
     const rad = kravMedPoster();
     const { innhold } = lagOppdrag(rad, {} as never, 'sendt' as never, KJERNE, () => 'o1');

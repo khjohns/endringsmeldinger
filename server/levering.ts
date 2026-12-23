@@ -385,7 +385,7 @@ export async function brevdokument(
         ? 'Skriften eller logoen er endret siden brevet ble sendt'
         : 'Oppdraget har ingen brevprofil med skriften og logoen brevet ble sendt med'
     );
-  // Skjermleseren og visningsprogrammet viser tittelen på dokumentet (#3333).
+  // Skjermleseren og visningsprogrammet viser tittelen på dokumentet (#3332).
   const tittel = brev.dokument?.brevtittel || `${grunnnavn(innhold)}.pdf`;
   const hode = gjengiBrevhodet(brev);
   const frosne = brevteksten({ ...brev, brevtekst: brev.brevtekst });

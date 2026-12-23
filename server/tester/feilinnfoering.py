@@ -391,7 +391,7 @@ FEILINNFOERINGER = [
     ("S3318a", "identiteten i traileren er den samme for alle brev (#3318)", "server/pdfa.ts",
      "sha256(await lagre()).slice(0, 32)", "'0'.repeat(32)",
      "har samme identitet for samme brev og en annen for et annet brev"),
-    ("S3333a", "PDF-en har filnavnet som tittel også når brevet har en (#3333)", "server/levering.ts",
+    ("S3332a", "PDF-en har filnavnet som tittel også når brevet har en (#3332)", "server/levering.ts",
      "brev.dokument?.brevtittel || `", "`",
      "har bokmål som språk og brevets tittel"),
     ("S98", "radene før brevet kvitteres under handlingens ID (VS-U53, KT-U5)", "server/kommandoer.ts",
