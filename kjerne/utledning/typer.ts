@@ -274,7 +274,7 @@ export interface Utledning {
   datoerVedSvar: Record<string, DatoVedSvar[]>;
   /**
    * MM-U43 punkt 9: elementer i et registrert brev
-   * som strider mot en enighet eller mot at saken er lukket. Brevet bevares og
+   * som strider mot en enighet eller mot at saken er sperret. Brevet bevares og
    * vises, elementet har ingen virkning på utfallet, og ingenting sperres. Det er
    * appens vurdering, atskilt fra det parten sa (HF-U2, MM-U12 (opphevet av MM-U50)).
    */
@@ -302,7 +302,7 @@ export interface Utledning {
   forholdAvvist: boolean;
   /**
    * EO-U49 punkt 9 og 12: saken inngår i en endringsordre byggherren har sendt i en EO-sak, etter
-   * henvisningsraden i saken (#2998). Saken er lukket. Merket i visningen leses av denne, og ingen
+   * henvisningsraden i saken (#2998). Saken er sperret. Merket i visningen leses av denne, og ingen
    * regel leser merket (EO-U13).
    */
   inngaarIEndringsordre: InngaarIEndringsordre | null;

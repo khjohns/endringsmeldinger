@@ -230,7 +230,7 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // KA-U92: avslaget på forholdet kan være godtatt etter en ny versjon av påberopelsen.
   enige: (u, spor) =>
     slikDenVises(u).spor[spor].enighet !== null || (spor === 'forhold' && u.forholdAvvist),
-  // MM-U30, OV-U99 punkt 6: byggherren har et gjeldende svar, også i en lukket sak (MM-U31; svar
+  // MM-U30, OV-U99 punkt 6: byggherren har et gjeldende svar, også i en avsluttet sak (MM-U31; svar
   // S2 15.11 i #2017).
   byggherren_har_svart: (u, spor) => slikDenVises(u).spor[spor].gjeldendeSvar !== null,
   // MM-U30: totalentreprenøren har varslet og ikke krevd (svar S4 16.11 i #2017).
@@ -815,7 +815,7 @@ export interface BrevetISporet {
 /**
  * Brevenes del i hvert spor, per dokument, i rekkefølgen `SPOR` (MM-U10): et brev med krav, svar
  * eller varsel i flere spor har én del per spor. Tilstanden er `null` når saken ikke er forstått
- * (MM-U2), når TE har avsluttet saken, og når kravet er trukket. En virksom enighet ved aksept gjør
+ * (MM-U2), når TE har avsluttet saken, og når kravet er falt bort. En virksom enighet ved aksept gjør
  * svaret og aksepten enige, og kravet har da ingen tilstand (#2582). En betinget enighet gir den
  * aktive tonen, og en enighet uten virkning ingen tilstand. Et nytt krav etter enigheten gjør
  * brevene med den til eldre brev (KA-U52). Delene står ved registreringen tråden viser (OV-U132).
@@ -954,8 +954,7 @@ export interface Foreligger {
 }
 
 /**
- * Kravet står: saken er forstått og ikke avsluttet, og kravet er ikke trukket (svar 2 fra
- * oppdragsgiver 20.10 i #1029). Nøkkeltallene i Varden leser flagget (#1068, #1861).
+ * Kravet står (`kravetStaar`). Nøkkeltallene i Varden leser flagget (#1068, #1861).
  */
 interface Staaende {
   kravet_staar: boolean;

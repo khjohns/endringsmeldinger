@@ -2250,8 +2250,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/bortfallet.ts`,
     endringer: [
       [
-        '    omfatter(a, e) && !senere(a, e)',
-        '    omfatter(a, e) && !u.spor.vederlag.krav.some((k) => k.id === e.id) && !senere(a, e)',
+        'omfatter(a, e) && !senere(a, e)',
+        'omfatter(a, e) && !u.spor.vederlag.krav.some((k) => k.id === e.id) && !senere(a, e)',
       ],
     ],
     mal: ['SK-01: når TE godtar avslaget av forholdet i forløp A'],

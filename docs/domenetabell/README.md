@@ -189,6 +189,8 @@ lagringsformatet står under.
 | `UTREGNING` i `format/format.ts`, `UTREGNING_I_VEDERLAGET` og `UTREGNING_I_FRISTEN` i `spor/<spor>/format.ts` | `UTREGNINGSSKJEMA`, `UTREGNINGSSKJEMA_I_VEDERLAGET` og `UTREGNINGSSKJEMA_I_FRISTEN` (#1783) | Én navneregel per rolle. `UTREGNING` og `UTREGNING_I_<SPOR>` er utregningen i `frosset/utregning.ts` og `spor/<spor>/frysing.ts` |
 | `forholdet` i `spor/forhold/utledning.ts` | `forholdssvaretsVirkning` (#1783) | `forholdet` i `spor/forhold/tekst.ts` er forholdet med kjernens kode |
 | `vederlagssvaret` i `spor/vederlag/frysing.ts` | `svaretFraVurderingene` (#1783) | `vederlagssvaret` i `spor/vederlag/visning.ts` er svaret slik visningen viser det |
+| `Sporutledning.trukket` | `Utledning.bortfalt` og `Utledning.bortfall`, og `erTrukket` for visningen (#3324) | [OV-U144](../plans/vedtak.md#ov-u144): `spor` har bare det som står, og et nytt krav leses som i en ny sak |
+| `sporetErLukket` i `utledning/predikater.ts`, og `lukket` i `kommandoer/forutsetninger.ts` og `utledning/registreringen.ts` | `sperret` (#3324) | [OV-U144](../plans/vedtak.md#ov-u144) punkt 1: bare en endringsordre sperrer. At saken er avsluttet, leses av `avsluttetAvTe` |
 
 ### Navn i lagringsformatet
 
